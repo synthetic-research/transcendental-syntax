@@ -1,0 +1,52 @@
+References
+[1] David Baelde. Least and greatest fixed points in linear logic. ACM Trans. Comput. Logic,
+13(1):2:1–2:44, January 2012. URL: http://doi.acm.org/10.1145/2071368.2071370, doi:
+10.1145/2071368.2071370.
+[2] David Baelde, Amina Doumane, and Alexis Saurin. Least and greatest fixed points in ludics.
+In Stephan Kreuzer, editor, Proceedings of the 24th Annual EACSL Conference on Computer
+Science Logic (CSL’15), pages 549–566, Berlin, Germany, September 2015. URL: http://
+www.lsv.ens-cachan.fr/Publis/PAPERS/PDF/BDS-csl15.pdf, doi:10.4230/LIPIcs.CSL.
+2015.549.
+[3] Michele Basaldella and Claudia Faggian. Ludics with repetitions (exponentials, interactive
+types and completeness). Logical Methods in Computer Science, 7(2), 2011.
+15
+
+[4] Michele Basaldella and Kazushige Terui. On the meaning of logical completeness. Logical
+Methods in Computer Science, 6(4), 2010.
+[5] Pierre Clairambault. Least and greatest fixpoints in game semantics. In Foundations of
+Software Science and Computational Structures, 12th International Conference (FOSSACS
+2009). Proceedings, pages 16–31, 2009.
+[6] Pierre-Louis Curien. Introduction to linear logic and ludics, part II. CoRR, abs/cs/0501039,
+2005.
+[7] Claudia Faggian and Martin Hyland. Designs, disputes and strategies. In CSL, pages 442–457,
+2002.
+[8] Christophe Fouqueré and Myriam Quatrini. Incarnation in ludics and maximal cliques of
+paths. Logical Methods in Computer Sciences, 9(4), 2013.
+[9] Christophe Fouqueré and Myriam Quatrini. Study of behaviours via visitable paths. CoRR,
+abs/1403.3772v3, 2016. URL: https://arxiv.org/abs/1403.3772v3.
+[10] Jean-Yves Girard. Geometry of interaction. I. Interpretation of system f. In Proc. Logic
+Colloquium ’88, pages 221–260, North-Holland, Amsterdam, 1989.
+[11] Jean-Yves Girard. Locus solum: From the rules of logic to the logic of rules. Mathematical
+Structures in Computer Science, 11(3):301–506, 2001.
+[12] Martin Hyland and Luke Ong. On full abstraction for PCF: I, II, and III. Information and
+Computation, 163(2):285–408, 2000.
+[13] Jean-Louis Krivine. Realizability in classical logic. Panoramas et synthèses, 27:197–229, 2009.
+URL: https://hal.archives-ouvertes.fr/hal-00154500.
+[14] Paul-André Melliès and Jerome Vouillon. Recursive polymorphic types and parametricity in
+an operational framework. In 20th IEEE Symposium on Logic in Computer Science (LICS
+2005), 26-29 June 2005, Chicago, IL, USA, Proceedings, pages 82–91, 2005. URL: http:
+//dx.doi.org/10.1109/LICS.2005.42, doi:10.1109/LICS.2005.42.
+[15] Robin Milner. A theory of type polymorphism in programming. Journal of Computer and
+System Sciences, 17:348–375, 1978.
+[16] Eugenia Sironi. Types in Ludics. PhD thesis, Aix-Marseille Université, January 2015.
+[17] Kazushige Terui. Computational ludics. Theor. Comput. Sci., 412(20):2048–2071, 2011.
+
+16
+
+In the appendix, we adopt Barendregt’s variable convention; that is, among objects in a given
+context, we will always assume that:
+1. no variable appears both free and bound, and
+2. bound variables have all distinct names.
+This affects designs, multi-designs, representations of designs as trees, and paths.
+
+A

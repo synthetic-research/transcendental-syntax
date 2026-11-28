@@ -1,0 +1,8 @@
+2 -> 2 {'tests': 360, 'decided': 360, 'overflow': 0, 'mismatch': 0, 'engine_disagree': 0, 'passes': 66, 'pairs': 0, 'pair_tests': 396, 'pair_sep': 0, 'pair_informative': 73, 'pair_overflow': 0}
+1 -> 2 {'tests': 720, 'decided': 720, 'overflow': 0, 'mismatch': 0, 'engine_disagree': 0, 'passes': 96, 'pairs': 0, 'pair_tests': 540, 'pair_sep': 0, 'pair_informative': 91, 'pair_overflow': 0}
+2 -> 3 {'tests': 1080, 'decided': 1080, 'overflow': 0, 'mismatch': 0, 'engine_disagree': 0, 'passes': 157, 'pairs': 0, 'pair_tests': 816, 'pair_sep': 0, 'pair_informative': 132, 'pair_overflow': 0}
+3 -> 2 {'tests': 1440, 'decided': 1440, 'overflow': 0, 'mismatch': 0, 'engine_disagree': 0, 'passes': 205, 'pairs': 0, 'pair_tests': 1308, 'pair_sep': 0, 'pair_informative': 197, 'pair_overflow': 0}
+2 -> (2x2) {'tests': 1800, 'decided': 1800, 'overflow': 0, 'mismatch': 0, 'engine_disagree': 0, 'passes': 230, 'pairs': 0, 'pair_tests': 1860, 'pair_sep': 0, 'pair_informative': 219, 'pair_overflow': 0}
+2 -> 1 {'tests': 2160, 'decided': 2160, 'overflow': 0, 'mismatch': 0, 'engine_disagree': 0, 'passes': 261, 'pairs': 0, 'pair_tests': 2232, 'pair_sep': 0, 'pair_informative': 242, 'pair_overflow': 0}
+TOTAL {'tests': 2160, 'decided': 2160, 'overflow': 0, 'mismatch': 0, 'engine_disagree': 0, 'passes': 261, 'pairs': 0, 'pair_tests': 2232, 'pair_sep': 0, 'pair_informative': 242, 'pair_overflow': 0}
+engines (VTa, VTb): {'judged': 4392, 'undecided': 0, 'both_exact': 3889, 'both_exact_disagree': 0, 'vtb_bounded': 503, 'vtb_bounded_disagree': 0, 'vta_overflow_vtb_exact': 0}

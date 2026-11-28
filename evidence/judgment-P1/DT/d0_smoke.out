@@ -1,0 +1,47 @@
+== 1. composites of f = [+i(x), -o(v)] (A = 1, B = 2): Study 8 example
+delta_B o f       : [-o0(e2_0), -o1(e2_0), +i(e2_1)] | ovf False diagrams 1 frozen 0
+(f par f) o delta : [-o1(e7_0), +i(e7_1), -o0(e7_2)] | ovf False diagrams 1 frozen 0
+Diag_B o f        : [-o(pair(e10_0,e10_0)), +i(e10_1)] | frozen 0
+(f x f) o Diag_A  : [-o(pair(e21_0,e21_1)), +i(e21_2)] | frozen 0
+eps_B o f         : [+i(e24_0)] | frozen 0
+
+== 2. the same through VTb execution (varrows.cut), compared up to ~ps
+id_2                   delta o f: mine == VTb True | (f par f) o delta: mine == VTb True
+    delta o f       = [-o0(e27_0), -o1(e27_0), +i(e27_0)]
+    (f par f) o del = [-o1(e32_0), +i(e32_0), -o0(e32_0)]
+swap                   delta o f: mine == VTb True | (f par f) o delta: mine == VTb True
+    delta o f       = [-o0(a), -o1(a), +i(b)] + [-o0(b), -o1(b), +i(a)]
+    (f par f) o del = [-o1(a), +i(b), -o0(a)] + [-o1(b), +i(a), -o0(b)]
+fresh 1->2             delta o f: mine == VTb True | (f par f) o delta: mine == VTb True
+    delta o f       = [-o0(e52_0), -o1(e52_0), +i(e52_1)]
+    (f par f) o del = [-o1(e57_0), +i(e57_1), -o0(e57_2)]
+partial a->v           delta o f: mine == VTb True | (f par f) o delta: mine == VTb True
+    delta o f       = [-o0(e61_0), -o1(e61_0), +i(a)]
+    (f par f) o del = [-o1(e66_0), +i(a), -o0(e66_1)]
+a->a, b->v             delta o f: mine == VTb True | (f par f) o delta: mine == VTb True
+    delta o f       = [-o0(e71_0), -o1(e71_0), +i(b)] + [-o0(a), -o1(a), +i(a)]
+    (f par f) o del = [-o1(e80_0), +i(b), -o0(e80_1)] + [-o1(a), +i(a), -o0(a)]
+2 -> 2x2 pair(x,v)     delta o f: mine == VTb True | (f par f) o delta: mine == VTb True
+    delta o f       = [-o0(pair(e86_0,e86_1)), -o1(pair(e86_0,e86_1)), +i(e86_0)]
+    (f par f) o del = [-o1(pair(e91_0,e91_1)), +i(e91_0), -o0(pair(e91_0,e91_2))]
+all composites agree with VTb execution: True
+
+== 3. verdict engines: graph probes on f = [+i(x), -o(v)] at {i:1, o:2}
+probe d=a: ('pass', True, True, True)
+probe d=b: ('pass', True, True, True)
+
+== 4. the shared/independent tree test at {i:1, o0:2, o1:2}
+delta o f        : ('fail', False, True, True)
+(f par f) o delta: ('pass', True, True, True)
+same values a,a  : ('pass', True, True, True) ('pass', True, True, True)
+
+== 5. x-form graph probe at {i:1, o:2x2}, d = pair(a,b)
+Diag o f        : ('fail', False, True, True)
+(f x f) o Diag  : ('pass', True, True, True)
+
+== 6. typed-universe check of the composites alone
+delta o f          (True, '')
+(f par f) o delta  (True, '')
+Diag o f           (True, '')
+(f x f) o Diag     (True, '')
+eps o f            (True, '')

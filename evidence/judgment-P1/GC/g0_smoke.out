@@ -1,0 +1,34 @@
+gen+eps                id       gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+eps                eta      gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+eps                eta_lab  gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+[a]                id       gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+[a]                eta      gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+[a]                eta_lab  gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+a+[a]                  id       gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+a+[a]                  eta      gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+a+[a]                  eta_lab  gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+a+[b]                  id       gcx=False {'classes': 0, 'comps': [0]} cover=False {'classes': 0, 'exact': True}      brute=False {'classes': 0, 'overflow': False}
+a+[b]                  eta      gcx=False {'classes': 0, 'comps': [0]} cover=False {'classes': 0, 'exact': True}      brute=False {'classes': 0, 'overflow': False}
+a+[b]                  eta_lab  gcx=False {'classes': 0, 'comps': [0]} cover=False {'classes': 0, 'exact': True}      brute=False {'classes': 0, 'overflow': False}
+a+[b]+[]               id       gcx=True  {'classes': 1, 'comps': [0, 1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+a+[b]+[]               eta      gcx=True  {'classes': 1, 'comps': [0, 1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+a+[b]+[]               eta_lab  gcx=True  {'classes': 1, 'comps': [0, 1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+relay[-p(u),+q(a)]     id       gcx=False {'classes': 'inf', 'comps': ['inf']} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 4, 'overflow': True}
+relay[-p(u),+q(a)]     eta      gcx=False {'classes': 'inf', 'comps': ['inf']} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 4, 'overflow': True}
+relay[-p(u),+q(a)]     eta_lab  gcx=False {'classes': 'inf', 'comps': ['inf']} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 4, 'overflow': True}
+relay[-p(u),+q(u)]     id       gcx=False {'classes': 'inf', 'comps': ['inf']} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 4, 'overflow': True}
+relay[-p(u),+q(u)]     eta      gcx=False {'classes': 'inf', 'comps': ['inf']} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 4, 'overflow': True}
+relay[-p(u),+q(u)]     eta_lab  gcx=False {'classes': 'inf', 'comps': ['inf']} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 4, 'overflow': True}
+relay[-p(u),+q(u)]+[]  id       gcx=False {'classes': 'inf', 'comps': ['inf', 1]} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 5, 'overflow': True}
+relay[-p(u),+q(u)]+[]  eta      gcx=False {'classes': 'inf', 'comps': ['inf', 1]} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 5, 'overflow': True}
+relay[-p(u),+q(u)]+[]  eta_lab  gcx=False {'classes': 'inf', 'comps': ['inf', 1]} cover=False {'classes': 'inf', 'exact': True}  brute=False {'classes': 5, 'overflow': True}
+empty                  id       gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+empty                  eta      gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+empty                  eta_lab  gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+split              id       gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+split              eta      gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+split              eta_lab  gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+labcover           id       gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+labcover           eta      gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+gen+labcover           eta_lab  gcx=True  {'classes': 1, 'comps': [1]} cover=True  {'classes': 1, 'exact': True}      brute=True  {'classes': 1, 'overflow': False}
+agreement (brute overflow tolerated): 33 / 33

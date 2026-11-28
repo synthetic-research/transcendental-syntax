@@ -1,0 +1,9 @@
+(a) 2 -> 2 par 2, 180 tests: {'cands': 3000, 'typed': 3000, 'members': 190, 'member_not_shape': 0, 'shape_not_member': 0, 'undecided': 0}
+(a) 1 -> 2 par 2, 72 tests: {'cands': 3000, 'typed': 3000, 'members': 181, 'member_not_shape': 0, 'shape_not_member': 0, 'undecided': 0}
+(a) 2 -> 2 par 1, 90 tests: {'cands': 3000, 'typed': 2998, 'members': 202, 'member_not_shape': 0, 'shape_not_member': 0, 'undecided': 0}
+(b) 1 -> 2 par 2: {'cands': 40, 'tree_tests': 160, 'tree_mismatch': 0, 'undecided': 0, 'pairs': 10, 'bat': 2000, 'bat_undecided': 0, 'bat_informative': 759, 'bat_separations': 0, 'marginal_equal_joint_differ': 120, 'mj_separated': 120}
+(b) 2 -> 2 par 2: {'cands': 40, 'tree_tests': 320, 'tree_mismatch': 0, 'undecided': 0, 'pairs': 29, 'bat': 5800, 'bat_undecided': 1, 'bat_informative': 2179, 'bat_separations': 0, 'marginal_equal_joint_differ': 14, 'mj_separated': 14}
+(b) 2 -> 2 par 3: {'cands': 40, 'tree_tests': 480, 'tree_mismatch': 0, 'undecided': 0, 'pairs': 29, 'bat': 5800, 'bat_undecided': 0, 'bat_informative': 2181, 'bat_separations': 0, 'marginal_equal_joint_differ': 0, 'mj_separated': 0}
+(b) 3 -> 2 par 1: {'cands': 40, 'tree_tests': 240, 'tree_mismatch': 0, 'undecided': 0, 'pairs': 39, 'bat': 7800, 'bat_undecided': 0, 'bat_informative': 3013, 'bat_separations': 0, 'marginal_equal_joint_differ': 0, 'mj_separated': 0}
+engines (VTa, VTb): {'judged': 120656, 'undecided': 2, 'both_exact': 118168, 'both_exact_disagree': 0, 'vtb_bounded': 2486, 'vtb_bounded_disagree': 0, 'vta_overflow_vtb_exact': 0}
+time 244 s

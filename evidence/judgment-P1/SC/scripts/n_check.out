@@ -1,0 +1,12 @@
+== bounds: VB = 10; |P| = 10 points; |F| = 201 well-formed tests; |M| = 112 malformed
+(1) Theorem 1 for N: 2010 point-test pairs, 0 mismatches, 0 overflowed; malformed tests passed by some point: 0
+(2) Bas^perp within F: 4 tests; Bas^perpperp within C: ['0', 's(0)', 's(s(0))', 's(s(s(0)))', 's(s(s(s(0))))', 's(s(s(s(s(0)))))', 'v:N', 's(v:N)', 's(s(v:N))', 's(s(s(v:N)))']
+(3) X_1 = {0..0}: X^perp has 67 tests; X^perpperp within C = ['0']
+(3) X_2 = {0..1}: X^perp has 32 tests; X^perpperp within C = ['0', 's(0)']
+(3) X_3 = {0..2}: X^perp has 15 tests; X^perpperp within C = ['0', 's(0)', 's(s(0))']
+(3) X_4 = {0..3}: X^perp has 8 tests; X^perpperp within C = ['0', 's(0)', 's(s(0))', 's(s(s(0)))']
+(4) {0, s(v)}: X^perp has 27 tests; X^perpperp within C = ['0', 'v:N', 's(v:N)']
+(4) {0, s(0), s^2(v), s(v)}: X^perp has 10 tests; X^perpperp within C = ['0', 's(0)', 'v:N', 's(v:N)', 's(s(v:N))']
+(4) {v}: X^perp has 67 tests; X^perpperp within C = ['v:N']
+(5) Theorem 2 for N on 60 random finite X: 0 mismatches
+elapsed 7 s

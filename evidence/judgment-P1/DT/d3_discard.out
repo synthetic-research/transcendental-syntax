@@ -1,0 +1,29 @@
+== curated
+  empty, 2 -> 2                            f = (empty)
+      eps o f = [pad(e1_0)] (frozen 1, in U_c False) | exhaustive False | separated from eps_A True
+  partial a |-> v, 2 -> 2                  f = [+i(a), -o(v)]
+      eps o f = [+i(a)] (frozen 0, in U_c True) | exhaustive False | separated from eps_A True
+  total fresh x |-> v, 2 -> 2              f = [+i(x), -o(v)]
+      eps o f = [+i(e7_0)] (frozen 0, in U_c True) | exhaustive True | separated from eps_A False
+  split a |-> b, b |-> v                   f = [+i(a), -o(b)] + [+i(b), -o(v)]
+      eps o f = [+i(b)] + [+i(a)] (frozen 0, in U_c True) | exhaustive True | separated from eps_A False
+  3: inl(y) |-> a only                     f = [+i(inl(y)), -o(a)]
+      eps o f = [+i(inl(e15_0))] (frozen 0, in U_c True) | exhaustive False | separated from eps_A True
+  2x2: pair(x,x) |-> a only                f = [+i(pair(x,x)), -o(a)]
+      eps o f = [+i(pair(e18_0,e18_0))] (frozen 0, in U_c True) | exhaustive False | separated from eps_A True
+  2x2: diagonal + off-diagonal             f = [+i(pair(x,x)), -o(a)] + [+i(pair(a,b)), -o(b)] + [+i(pair(b,a)), -o(v)]
+      eps o f = [+i(pair(b,a))] + [+i(pair(a,b))] + [+i(pair(e25_0,e25_0))] (frozen 0, in U_c True) | exhaustive True | separated from eps_A False
+curated: {'cands': 7, 'exhaustive': 3, 'members': 3, 'frozen': 1, 'point_tests': 90, 'bat': 600, 'bat_informative': 348}
+
+== random
+1 -> 2 (12 sequent tests): {'cands': 40, 'exhaustive': 40, 'members': 40, 'point_tests': 80, 'bat': 8000, 'bat_informative': 4753}
+2 -> 2 (30 sequent tests): {'cands': 40, 'exhaustive': 27, 'members': 27, 'point_tests': 200, 'bat': 5400, 'bat_informative': 3231}
+2 -> 3 (30 sequent tests): {'cands': 40, 'exhaustive': 25, 'members': 25, 'point_tests': 200, 'bat': 5000, 'bat_informative': 2961}
+3 -> 2 (47 sequent tests): {'cands': 40, 'exhaustive': 26, 'members': 26, 'point_tests': 320, 'bat': 5200, 'bat_informative': 3083}
+2 -> 1 (15 sequent tests): {'cands': 40, 'exhaustive': 28, 'members': 28, 'point_tests': 200, 'bat': 5600, 'bat_informative': 3319}
+(2x2) -> 2 (186 sequent tests): {'cands': 40, 'exhaustive': 30, 'members': 30, 'point_tests': 1240, 'bat': 6000, 'bat_informative': 3595}
+1 -> (2x2) (16 sequent tests): {'cands': 40, 'exhaustive': 40, 'members': 40, 'point_tests': 80, 'bat': 8000, 'bat_informative': 4730}
+(1+(1x1)) -> 2 (54 sequent tests): {'cands': 40, 'exhaustive': 31, 'members': 31, 'point_tests': 360, 'bat': 6200, 'bat_informative': 3645}
+TOTAL random: {'cands': 320, 'exhaustive': 247, 'members': 247, 'point_tests': 2680, 'bat': 49400, 'bat_informative': 29317}
+engines (VTa, VTb): {'judged': 117948, 'undecided': 0, 'both_exact': 117948, 'both_exact_disagree': 0, 'vtb_bounded': 0, 'vtb_bounded_disagree': 0, 'vta_overflow_vtb_exact': 0}
+time 55 s

@@ -1,0 +1,259 @@
+--- chunk 1 (delete) after: ...an infinite sequence of regular behaviours such that
+    arXiv: S
+    CSL  : 
+--- chunk 2 (insert) after: ...⊆ |An+1 |; the simplicity hypothesis is not
+    arXiv: 
+    CSL  : S
+--- chunk 3 (insert) after: ...a union of behaviours, A satisfies this condition.
+    arXiv: 
+    CSL  : I Lemma 53.
+--- chunk 4 (replace) after: ...∈ N, VAn ⊆ VAn+1 . S 2.
+    arXiv: VSn∈N
+    CSL  : VS
+--- chunk 5 (insert) after: ...S 2. VSn∈N An = n∈N VAn .
+    arXiv: 
+    CSL  : n∈N
+--- chunk 6 (delete) after: ...| n∈N An | = n∈N |An |.
+    arXiv: Lemma 90.
+    CSL  : 
+--- chunk 7 (replace) after: ...item, thus s ∈ VAn . c Hence
+    arXiv: eS
+    CSL  : if we take e
+--- chunk 8 (replace) after: .... c Hence eS = pp∼sqq , we
+    arXiv: haveS
+    CSL  : have
+--- chunk 9 (replace) after: ...n ≥ m by monotonicity. We deduce T
+    arXiv: if we take
+    CSL  : S S
+--- chunk 10 (insert) after: ...contradicts the fact that d ∈ |An |.
+    arXiv: 
+    CSL  : J A. Pavaux 34:19
+--- chunk 11 (insert) after: ...the fact that d ∈ |An |. ∼
+    arXiv: 
+    CSL  : S S ⊥ = V I
+--- chunk 12 (replace) after: ...fact that d ∈ |An |. ∼ Lemma
+    arXiv: 91. VSn∈N
+    CSL  : 54. VS n∈N
+--- chunk 13 (replace) after: ...|An |. ∼ Lemma 91. VSn∈N An =
+    arXiv: V(Sn∈N
+    CSL  : V n∈N
+--- chunk 14 (replace) after: ...∼ Lemma 91. VSn∈N An = V(Sn∈N An
+    arXiv: )⊥ = V(Sn∈N
+    CSL  : ( n∈N
+--- chunk 15 (replace) after: ...we use the alternative definition of regularity (Proposition
+    arXiv: 75).
+    CSL  : 52).
+--- chunk 16 (delete) after: ...that the inclusion VA ⊆ VA⊥ is immediate.
+    arXiv: ∼ ⊥
+    CSL  : 
+--- chunk 17 (replace) after: ...s ∈ VA⊥ and let us show that
+    arXiv: s
+    CSL  : ∼s
+--- chunk 18 (replace) after: ...that s ∈ VA . Let e ∈
+    arXiv: |A
+    CSL  : |A⊥
+--- chunk 19 (replace) after: ...s is a path of e. By Lemma
+    arXiv: 74
+    CSL  : 51
+--- chunk 20 (replace) after: ...in the shuffle of anti-shuffles of trivial views
+    arXiv: t1
+    CSL  : ≈1
+--- chunk 21 (replace) after: ...trivial views t1 , . . . ,
+    arXiv: tk
+    CSL  : ≈k
+--- chunk 22 (replace) after: ...A⊥ . For every i ≤ k, suppose
+    arXiv: ti
+    CSL  : ≈i
+--- chunk 23 (replace) after: ...in he ← di i, i.e., such that
+    arXiv: ti
+    CSL  : ≈i
+--- chunk 24 (delete) after: ..., dk ∈ An , and note that
+    arXiv: ∼
+    CSL  : 
+--- chunk 25 (replace) after: ...e ∈ An ⊥ . For all i,
+    arXiv: ti
+    CSL  : ∼ ≈i
+--- chunk 26 (insert) after: ...⊥ . For all i, ti is a
+    arXiv: 
+    CSL  : ∼
+--- chunk 27 (delete) after: ...is a trivial view of An . By
+    arXiv: ∼ ∼ ∼
+    CSL  : 
+--- chunk 28 (replace) after: ...∼ ∼ ∼ regularity of An we have
+    arXiv: ti
+    CSL  : ≈i
+--- chunk 29 (replace) after: ...∼s is in the anti-shuffle of shuffles of
+    arXiv: t1
+    CSL  : ∼ ≈1
+--- chunk 30 (replace) after: ...shuffles of t1 , . . . ,
+    arXiv: tk
+    CSL  : ∼ ≈k
+--- chunk 31 (replace) after: .... , tk , we have ∼s ∈
+    arXiv: V ∼ An
+    CSL  : VAn
+--- chunk 32 (insert) after: ...∼s ∈ V ∼ An using regularity again.
+    arXiv: 
+    CSL  : ∼
+--- chunk 33 (replace) after: ...regularity again. Therefore s ∈ VA by Lemma
+    arXiv: 90.
+    CSL  : 53. J
+--- chunk 34 (insert) after: ...s ∈ VA by Lemma 90. S S
+    arXiv: 
+    CSL  : I
+--- chunk 35 (replace) after: ...∈ VA by Lemma 90. S S Lemma
+    arXiv: 92.
+    CSL  : 55.
+--- chunk 36 (replace) after: ...A⊥ is regular using the equivalent definition (Proposition
+    arXiv: 75). •
+    CSL  : 52).
+--- chunk 37 (replace) after: ...using the equivalent definition (Proposition 75). • Let
+    arXiv: t
+    CSL  : ≈
+--- chunk 38 (delete) after: ...argument as in the proof above, there exists
+    arXiv: ∼ ∼
+    CSL  : 
+--- chunk 39 (replace) after: ...exists ∼ ∼ n ∈ N such that
+    arXiv: t
+    CSL  : ∼ ≈
+--- chunk 40 (replace) after: ...is a trivial view of An , thus
+    arXiv: t
+    CSL  : ∼ ≈
+--- chunk 41 (replace) after: ...t ∈ VAn ⊆ VA . By Lemma
+    arXiv: 91 t
+    CSL  : 54 ≈
+--- chunk 42 (delete) after: ...By Lemma 91 t ∈ VA⊥ . ∼
+    arXiv: •
+    CSL  : 
+--- chunk 43 (replace) after: ...s , t ∈ VA⊥ . By Lemma
+    arXiv: 91,
+    CSL  : 54,
+--- chunk 44 (replace) after: ...∼s , t ∈ VA . By Lemma
+    arXiv: 90(2),
+    CSL  : 53(2),
+--- chunk 45 (delete) after: ...90(2), there exists n ∈ N such that
+    arXiv: ∼ ∼
+    CSL  : 
+--- chunk 46 (replace) after: ...∈ N such that ∼ ∼ ∼s ,
+    arXiv: t
+    CSL  : ∼t
+--- chunk 47 (delete) after: ...have ∼s ∼t , ∼s ∼t ⊆ V
+    arXiv: t,
+    CSL  : 
+--- chunk 48 (insert) after: ...n An ⊆ VA , in other words
+    arXiv: 
+    CSL  : ∼ ∼
+--- chunk 49 (replace) after: ...An ⊆ VA , in other words s
+    arXiv: ∼
+    CSL  : t ,
+--- chunk 50 (replace) after: ...∼ s t ⊆ VA . By Lemma
+    arXiv: 91
+    CSL  : 54
+--- chunk 51 (delete) after: ...hence VA⊥ is stable under shuffle and anti-shuffle.
+    arXiv:      
+    CSL  : 
+--- chunk 52 (insert) after: ...is regular since regularity is stable under orthogonality.
+    arXiv: 
+    CSL  : J      
+--- chunk 53 (replace) after: ...to the case when s is finite (see
+    arXiv: § B.1.1).
+    CSL  : §A.1).
+--- chunk 54 (replace) after: ...of a simple behaviour is a view. Proof
+    arXiv: (Theorem 30).
+    CSL  : of Theorem 30.
+--- chunk 55 (replace) after: .../ A. First note the following: by Lemmas
+    arXiv: 91
+    CSL  : 54
+--- chunk 56 (replace) after: ...First note the following: by Lemmas 91 and
+    arXiv: 92,
+    CSL  : 55,
+--- chunk 57 (insert) after: ...show how they all lead to a contradiction.
+    arXiv: 
+    CSL  : 34:20 Inductive and Functional Types in Ludics
+--- chunk 58 (delete) after: ...number of maximal slices then: P − →
+    arXiv: •
+    CSL  : 
+--- chunk 59 (replace) after: ...deduce by regularity of A⊥⊥ and using Lemma
+    arXiv: 71
+    CSL  : 48
+--- chunk 60 (replace) after: ...also in A⊥⊥ , we deduce by Lemma
+    arXiv: 72
+    CSL  : 49
+--- chunk 61 (insert) after: ...d0 has an infinite number of slices: contradiction.
+    arXiv: 
+    CSL  : −
+--- chunk 62 (delete) after: ...slices: contradiction. + − + − + −
+    arXiv: − •
+    CSL  : 
+--- chunk 63 (replace) after: ...two names a ∈ A such that pa
+    arXiv: 6=
+    CSL  : = 6
+--- chunk 64 (insert) after: ...Let vi be the prefix of v ending
+    arXiv: 
+    CSL  : +
+--- chunk 65 (replace) after: ...vi be the prefix of v ending on
+    arXiv: κ+ i
+    CSL  : κi
+--- chunk 66 (delete) after: ...this case, for all i and all negative
+    arXiv: − −
+    CSL  : 
+--- chunk 67 (replace) after: ...all i and all negative − − action
+    arXiv: κ
+    CSL  : κ−
+--- chunk 68 (replace) after: ...negative − − action κ such that vi
+    arXiv: κ
+    CSL  : κ−
+--- chunk 69 (replace) after: ...prefix of a view of d0 by Lemma
+    arXiv: 72,
+    CSL  : 49,
+--- chunk 70 (insert) after: ...would have an infinite number of slices, which
+    arXiv: 
+    CSL  : pp∼qqc
+--- chunk 71 (delete) after: ...of slices, which is impossible since the An
+    arXiv: c S
+    CSL  : 
+--- chunk 72 (replace) after: ...c S are simple. Thus consider e =
+    arXiv: pp∼vqq
+    CSL  : v
+--- chunk 73 (insert) after: ...= pp∼vqq : since all the vi are
+    arXiv: 
+    CSL  : ∼ S
+--- chunk 74 (delete) after: ...of designs in |A| = n∈N |An |
+    arXiv: ∼ ∼
+    CSL  : 
+--- chunk 75 (insert) after: ...the An are simple, the sequences vi are
+    arXiv: 
+    CSL  : ∼
+--- chunk 76 (replace) after: ...≤ k there exist an ∞-path si that
+    arXiv: visits
+    CSL  : visit
+--- chunk 77 (delete) after: ...s are views of c, is an ∞-path:
+    arXiv: •
+    CSL  : 
+--- chunk 78 (delete) after: ...fact that we are in only one slice,
+    arXiv: •
+    CSL  : 
+--- chunk 79 (delete) after: ...its views are views of designs in |A|)
+    arXiv: •
+    CSL  : 
+--- chunk 80 (delete) after: ...tree, and κ+ is proper. Then 2 cases:
+    arXiv: •
+    CSL  : 
+--- chunk 81 (delete) after: ...The reason of divergence cannot be infinite chattering,
+    arXiv: ∼
+    CSL  : 
+--- chunk 82 (insert) after: ...an infinite ∞-path t in d such that
+    arXiv: 
+    CSL  : ∼
+--- chunk 83 (delete) after: ...number of steps either, leading to a contradiction.
+    arXiv: •
+    CSL  : 
+--- chunk 84 (insert) after: ...si is in no design of A. In
+    arXiv: 
+    CSL  : c
+--- chunk 85 (delete) after: ...is in no design of A. In this
+    arXiv: c
+    CSL  : 
+--- chunk 86 (replace) after: ...but d 6⊥ e by infinite chattering, contradiction.
+    arXiv: C.3
+    CSL  : J
+total differing chunks: 86; words arXiv 2170, CSL 2182; ratio 0.9536

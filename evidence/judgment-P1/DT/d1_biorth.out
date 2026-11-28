@@ -1,0 +1,5 @@
+1 -> 2: {'tests': 1500, 'all_fun_pass': 357, 'undecided': 0, 'member_checks': 4284, 'member_fail': 0, 'cyclic_kept': 0}
+2 -> 2: {'tests': 1500, 'all_fun_pass': 337, 'undecided': 0, 'member_checks': 4044, 'member_fail': 0, 'cyclic_kept': 0}
+2 -> 3: {'tests': 1500, 'all_fun_pass': 362, 'undecided': 0, 'member_checks': 4344, 'member_fail': 0, 'cyclic_kept': 0}
+3 -> 2: {'tests': 1500, 'all_fun_pass': 377, 'undecided': 0, 'member_checks': 4524, 'member_fail': 0, 'cyclic_kept': 0}
+engines (VTa, VTb): {'judged': 51696, 'undecided': 0, 'both_exact': 47401, 'both_exact_disagree': 0, 'vtb_bounded': 4295, 'vtb_bounded_disagree': 0, 'vta_overflow_vtb_exact': 0}

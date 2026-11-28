@@ -1,0 +1,105 @@
+== (A) beyond R_c shape: several output rays per star
+  1 -> 1: [+i(x), -o(*), -o(*)]
+    delta o P       = [-o0(*), -o1(*), +i(e2_0), -o0(*), -o1(*)]
+    (P par P) o del = [-o1(*), -o1(*), +i(e7_0), -o0(*), -o0(*)]
+    copy law on the nose (~ps): True
+    eps o P = [+i(e10_0)] ; ~ps eps_A: True
+    discard law up to ~=_c, battery at {i}: {'tests': 100, 'undecided': 0, 'informative': 63, 'separations': 0}
+    sequent test [-i(c)] + eps: P -> fail ; every admissible arrow (1 ground functions) -> ['pass']
+  1 -> 2: [+i(x), -o(a), -o(b)]
+    delta o P       = [-o0(b), -o1(b), +i(e13_0), -o0(a), -o1(a)]
+    (P par P) o del = [-o1(a), -o1(b), +i(e18_0), -o0(a), -o0(b)]
+    copy law on the nose (~ps): True
+    eps o P = [+i(e21_0)] ; ~ps eps_A: True
+    discard law up to ~=_c, battery at {i}: {'tests': 100, 'undecided': 0, 'informative': 60, 'separations': 0}
+    sequent test [-i(c)] + eps: P -> fail ; every admissible arrow (2 ground functions) -> ['pass']
+  2 -> 2: a |-> (a, b), b |-> (b, b)
+    delta o P       = [-o0(b), -o1(b), +i(b), -o0(b), -o1(b)] + [-o0(b), -o1(b), +i(a), -o0(a), -o1(a)]
+    (P par P) o del = [-o1(b), -o1(b), +i(b), -o0(b), -o0(b)] + [-o1(a), -o1(b), +i(a), -o0(a), -o0(b)]
+    copy law on the nose (~ps): True
+    eps o P = [+i(b)] + [+i(a)] ; ~ps eps_A: False
+    discard law up to ~=_c, battery at {i}: {'tests': 100, 'undecided': 0, 'informative': 55, 'separations': 0}
+    sequent test [-i(c)] + eps: P -> fail ; every admissible arrow (4 ground functions) -> ['pass']
+  bystander output: [+i(x)] + [-o(a)]
+    delta o P = [-o0(a), -o1(a)] + [+i(e45_0)] | (P par P) o delta = [-o1(a)] + [+i(e54_0)] + [-o0(a)] | eps o P = [] + [+i(e60_0)]
+      separating test: [-i(h_1), +o1(inl(h_1))] + [+o0(c_2)]
+      separating test: [-i(p85)] + [+o0(c_2)] + [+o1(b)]
+    copy law ~=_c battery: {'tests': 100, 'undecided': 0, 'informative': 30, 'separations': 26}
+      separating test: [-i(t_1)]
+      separating test: [-i(t_1)]
+    discard law ~=_c battery: {'tests': 100, 'undecided': 0, 'informative': 64, 'separations': 64}
+  no output: [+i(x)]
+    delta o P = [-o0(e63_0), -o1(e63_0), pad(e63_0)] + [+i(e64_0)] | (P par P) o delta = [+i(e69_0)] | eps o P = [pad(e72_0)] + [+i(e73_0)]
+      separating test: [-i(*)]
+      separating test: [-i(*)]
+    copy law ~=_c battery: {'tests': 100, 'undecided': 0, 'informative': 11, 'separations': 11}
+      separating test: [-i(*)]
+      separating test: [-i(*)]
+    discard law ~=_c battery: {'tests': 100, 'undecided': 0, 'informative': 59, 'separations': 59}
+
+== (B) par-stage domains {i0:A0, i1:A1, o:B}
+  first projection: [+i0(x), -o(x)] + [+i1(y)]
+    member: True
+    delta o f = [-o0(e77_0), -o1(e77_0), +i0(e77_0)] + [+i1(e78_0)]
+    (f par f) o delta = [+i1(e87_0)] + [-o1(e88_0), +i0(e88_0), -o0(e88_0)]
+    copy: on the nose True; tree-test separation None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 10, 'separations': 0}
+    eps o f = [+i0(e92_0)] + [+i1(e93_0)] ; discard separation at par-point None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 7, 'separations': 0}
+  fresh output: [+i0(x), -o(v)] + [+i1(y)]
+    member: True
+    delta o f = [-o0(e97_0), -o1(e97_0), +i0(e97_1)] + [+i1(e98_0)]
+    (f par f) o delta = [+i1(e107_0)] + [-o1(e108_0), +i0(e108_1), -o0(e108_2)]
+    copy: on the nose False; tree-test separation b b b a
+    eps o f = [+i0(e112_0)] + [+i1(e113_0)] ; discard separation at par-point None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 2, 'separations': 0}
+  partial consumer: [+i0(x), -o(x)] + [+i1(a)]
+    member: False
+    delta o f = [-o0(e117_0), -o1(e117_0), +i0(e117_0)] + [+i1(a)]
+    (f par f) o delta = [+i1(a)] + [-o1(e128_0), +i0(e128_0), -o0(e128_0)]
+    copy: on the nose True; tree-test separation None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 24, 'separations': 0}
+    eps o f = [+i0(e132_0)] + [+i1(a)] ; discard separation at par-point b b
+  split consumer: [+i0(x), -o(x)] + [+i1(a)] + [+i1(b)]
+    member: True
+    delta o f = [-o0(e138_0), -o1(e138_0), +i0(e138_0)] + [+i1(b)] + [+i1(a)]
+    (f par f) o delta = [+i1(b)] + [+i1(a)] + [-o1(e154_0), +i0(e154_0), -o0(e154_0)]
+    copy: on the nose True; tree-test separation None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 15, 'separations': 0}
+    eps o f = [+i0(e159_0)] + [+i1(b)] + [+i1(a)] ; discard separation at par-point None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 8, 'separations': 0}
+  outputs on i1, split at i0 consumer: [+i0(a)] + [+i0(b)] + [+i1(y), -o(y)]
+    member: True
+    delta o f = [-o0(e166_0), -o1(e166_0), +i1(e166_0)] + [+i0(b)] + [+i0(a)]
+    (f par f) o delta = [-o1(e180_0), +i1(e180_0), -o0(e180_0)] + [+i0(b)] + [+i0(a)]
+    copy: on the nose True; tree-test separation None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 15, 'separations': 0}
+    eps o f = [+i1(e187_0)] + [+i0(b)] + [+i0(a)] ; discard separation at par-point None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 6, 'separations': 0}
+  out of shape, pack: [+i0(x), +i1(y), -o(pair(x,y))]
+    member: False
+    delta o f = [-o0(pair(e192_0,e192_1)), -o1(pair(e192_0,e192_1)), +i0(e192_0), +i1(e192_1)]
+    (f par f) o delta = [-o1(pair(e198_0,e198_1)), +i0(e198_0), +i1(e198_1), -o0(pair(e198_0,e198_1))]
+    copy: on the nose True; tree-test separation None
+      battery: {'tests': 100, 'undecided': 0, 'informative': 34, 'separations': 0}
+    eps o f = [+i0(e201_0), +i1(e201_1)] ; discard separation at par-point b b
+
+== (C) the untyped universe (typing off; VH junk co-points)
+  the point side: generic point [-l(v)] against [+l(l)] + []: ('fail', False) | closed point a: ('pass', True)
+  identity 2                           typed member: True | untyped: [-i(c)] + [+o(l)] + [] for each closed c -> [('pass', True), ('pass', True)]
+  swap 2                               typed member: True | untyped: [-i(c)] + [+o(l)] + [] for each closed c -> [('pass', True), ('pass', True)]
+  fresh x |-> v (2 -> 2)               typed member: True | untyped: [-i(c)] + [+o(l)] + [] for each closed c -> [('fail', False), ('fail', False)]
+  one-value fresh x |-> v:1 (2 -> 1)   typed member: True | untyped: [-i(c)] + [+o(l)] + [] for each closed c -> [('fail', False), ('fail', False)]
+  const * (2 -> 1)                     typed member: True | untyped: [-i(c)] + [+o(l)] + [] for each closed c -> [('pass', True), ('pass', True)]
+
+== (D) the one-value precision
+  2 -> 1: x |-> v:1                            f ~=_c f[values]: {'tests': 150, 'undecided': 0, 'informative': 65, 'separations': 0} | copy law ~=_c: {'tests': 150, 'undecided': 0, 'informative': 63, 'separations': 0} | on the nose: False
+  1 -> 1x1: x |-> v:1x1                        f ~=_c f[values]: {'tests': 150, 'undecided': 0, 'informative': 55, 'separations': 0} | copy law ~=_c: {'tests': 150, 'undecided': 0, 'informative': 51, 'separations': 0} | on the nose: False
+  2 -> 2x1: x |-> pair(x, v:1)                 f ~=_c f[values]: {'tests': 150, 'undecided': 0, 'informative': 71, 'separations': 0} | copy law ~=_c: {'tests': 150, 'undecided': 0, 'informative': 50, 'separations': 0} | on the nose: False
+  2 -> 1+(1x1): a |-> inr(v:1x1), b |-> inl(*) f ~=_c f[values]: {'tests': 150, 'undecided': 0, 'informative': 74, 'separations': 0} | copy law ~=_c: {'tests': 150, 'undecided': 0, 'informative': 50, 'separations': 0} | on the nose: False
+  1 -> (1x1)x1: x |-> w                        f ~=_c f[values]: {'tests': 150, 'undecided': 0, 'informative': 56, 'separations': 0} | copy law ~=_c: {'tests': 150, 'undecided': 0, 'informative': 52, 'separations': 0} | on the nose: False
+  a fresh variable of a sort with >= 2 values: some closed c has two passing graph probes
+    1 -> 2: x |-> v                max number of passing probes at one c: 2 (a determinate arrow has at most 1)
+    2 -> 2x1: x |-> pair(v, *)     max number of passing probes at one c: 2 (a determinate arrow has at most 1)
+    3 -> 3: inl(y) |-> inl(v)      max number of passing probes at one c: 2 (a determinate arrow has at most 1)
+engines (VTa, VTb): {'judged': 7313, 'undecided': 0, 'both_exact': 7042, 'both_exact_disagree': 0, 'vtb_bounded': 271, 'vtb_bounded_disagree': 0, 'vta_overflow_vtb_exact': 0}

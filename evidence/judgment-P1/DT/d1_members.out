@@ -1,0 +1,7 @@
+(E) 1 -> 2, 12 sequent tests: {'cands': 3445, 'typed': 3445, 'members': 12, 'overflow': 0, 'member_not_rc': 0, 'rc_not_member': 0, 'vtb_member_disagree': 0, 'vtb_nonmember_checked': 93, 'vtb_nonmember_disagree': 0}
+(E) 2 -> 1, 15 sequent tests: {'cands': 3445, 'typed': 3445, 'members': 8, 'overflow': 0, 'member_not_rc': 0, 'rc_not_member': 0, 'vtb_member_disagree': 0, 'vtb_nonmember_checked': 93, 'vtb_nonmember_disagree': 0}
+(E) 2 -> 2, 30 sequent tests: {'cands': 10132, 'typed': 10132, 'members': 24, 'overflow': 0, 'member_not_rc': 0, 'rc_not_member': 0, 'vtb_member_disagree': 0, 'vtb_nonmember_checked': 272, 'vtb_nonmember_disagree': 0}
+(M) 2 -> 2, 30 sequent tests: {'cands': 6000, 'typed': 6000, 'members': 357, 'overflow': 0, 'member_not_rc': 0, 'rc_not_member': 0, 'vtb_member_disagree': 0, 'vtb_nonmember_checked': 525, 'vtb_nonmember_disagree': 0, 'member_shapes': 85}
+(M) 3 -> 2, 48 sequent tests: {'cands': 6000, 'typed': 6000, 'members': 373, 'overflow': 0, 'member_not_rc': 0, 'rc_not_member': 0, 'vtb_member_disagree': 0, 'vtb_nonmember_checked': 509, 'vtb_nonmember_disagree': 0, 'member_shapes': 156}
+(M) 2 -> 3, 30 sequent tests: {'cands': 6000, 'typed': 6000, 'members': 382, 'overflow': 0, 'member_not_rc': 0, 'rc_not_member': 0, 'vtb_member_disagree': 0, 'vtb_nonmember_checked': 511, 'vtb_nonmember_disagree': 0, 'member_shapes': 118}
+time 37 s

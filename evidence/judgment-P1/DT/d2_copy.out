@@ -1,0 +1,103 @@
+== curated candidates
+  Study 8: 1 -> 2, x |-> v                         f = [+i(x), -o(v)]
+      delta o f        = [-o0(e2_0), -o1(e2_0), +i(e2_1)]
+      (f par f) o delta= [-o1(e7_0), +i(e7_1), -o0(e7_2)]
+      Diag o f         = [-o(pair(e10_0,e10_0)), +i(e10_1)]
+      (f x f) o Diag   = [-o(pair(e21_0,e21_1)), +i(e21_2)]
+      fibres <= 1: False | determinate: False | on the nose: False, False
+  one-value: 2 -> 1, x |-> v:1                     f = [+i(x), -o(v)]
+      delta o f        = [-o0(e24_0), -o1(e24_0), +i(e24_1)]
+      (f par f) o delta= [-o1(e29_0), +i(e29_1), -o0(e29_2)]
+      Diag o f         = [-o(pair(e32_0,e32_0)), +i(e32_1)]
+      (f x f) o Diag   = [-o(pair(e43_0,e43_1)), +i(e43_2)]
+      fibres <= 1: True | determinate: False | on the nose: False, False
+  one-value: 1 -> 1x1, x |-> v:1x1                 f = [+i(x), -o(v)]
+      delta o f        = [-o0(e46_0), -o1(e46_0), +i(e46_1)]
+      (f par f) o delta= [-o1(e51_0), +i(e51_1), -o0(e51_2)]
+      Diag o f         = [-o(pair(e54_0,e54_0)), +i(e54_1)]
+      (f x f) o Diag   = [-o(pair(e65_0,e65_1)), +i(e65_2)]
+      fibres <= 1: True | determinate: False | on the nose: False, False
+  one-value: 2 -> 2x1, x |-> pair(x, v:1)          f = [+i(x), -o(pair(x,v))]
+      delta o f        = [-o0(pair(e68_0,e68_1)), -o1(pair(e68_0,e68_1)), +i(e68_0)]
+      (f par f) o delta= [-o1(pair(e73_0,e73_1)), +i(e73_0), -o0(pair(e73_0,e73_2))]
+      Diag o f         = [-o(pair(pair(e76_0,e76_1),pair(e76_0,e76_1))), +i(e76_0)]
+      (f x f) o Diag   = [-o(pair(pair(e87_0,e87_1),pair(e87_0,e87_2))), +i(e87_0)]
+      fibres <= 1: True | determinate: False | on the nose: False, False
+  two-value fresh in pair: 2 -> 2x2, pair(x, v)    f = [+i(x), -o(pair(x,v))]
+      delta o f        = [-o0(pair(e90_0,e90_1)), -o1(pair(e90_0,e90_1)), +i(e90_0)]
+      (f par f) o delta= [-o1(pair(e95_0,e95_1)), +i(e95_0), -o0(pair(e95_0,e95_2))]
+      Diag o f         = [-o(pair(pair(e98_0,e98_1),pair(e98_0,e98_1))), +i(e98_0)]
+      (f x f) o Diag   = [-o(pair(pair(e109_0,e109_1),pair(e109_0,e109_2))), +i(e109_0)]
+      fibres <= 1: False | determinate: False | on the nose: False, False
+  correlated: 1 -> 2x2, pair(v, v)                 f = [+i(x), -o(pair(v,v))]
+      delta o f        = [-o0(pair(e112_0,e112_0)), -o1(pair(e112_0,e112_0)), +i(e112_1)]
+      (f par f) o delta= [-o1(pair(e117_0,e117_0)), +i(e117_1), -o0(pair(e117_2,e117_2))]
+      Diag o f         = [-o(pair(pair(e120_0,e120_0),pair(e120_0,e120_0))), +i(e120_1)]
+      (f x f) o Diag   = [-o(pair(pair(e131_0,e131_0),pair(e131_1,e131_1))), +i(e131_2)]
+      fibres <= 1: False | determinate: False | on the nose: False, False
+  independent: 1 -> 2x2, pair(v, w)                f = [+i(x), -o(pair(v,w))]
+      delta o f        = [-o0(pair(e134_0,e134_1)), -o1(pair(e134_0,e134_1)), +i(e134_2)]
+      (f par f) o delta= [-o1(pair(e139_0,e139_1)), +i(e139_2), -o0(pair(e139_3,e139_4))]
+      Diag o f         = [-o(pair(pair(e142_0,e142_1),pair(e142_0,e142_1))), +i(e142_2)]
+      (f x f) o Diag   = [-o(pair(pair(e153_0,e153_1),pair(e153_2,e153_3))), +i(e153_4)]
+      fibres <= 1: False | determinate: False | on the nose: False, False
+  partial determinate: 2 -> 2, a |-> b             f = [+i(a), -o(b)]
+      delta o f        = [-o0(b), -o1(b), +i(a)]
+      (f par f) o delta= [-o1(b), +i(a), -o0(b)]
+      Diag o f         = [-o(pair(b,b)), +i(a)]
+      (f x f) o Diag   = [-o(pair(b,b)), +i(a)]
+      fibres <= 1: True | determinate: True | on the nose: True, True
+  partial fresh: 2 -> 2, a |-> v                   f = [+i(a), -o(v)]
+      delta o f        = [-o0(e178_0), -o1(e178_0), +i(a)]
+      (f par f) o delta= [-o1(e183_0), +i(a), -o0(e183_1)]
+      Diag o f         = [-o(pair(e186_0,e186_0)), +i(a)]
+      (f x f) o Diag   = [-o(pair(e197_0,e197_1)), +i(a)]
+      fibres <= 1: False | determinate: False | on the nose: False, False
+  mixed: 2 -> 2, a |-> a, b |-> v                  f = [+i(a), -o(a)] + [+i(b), -o(v)]
+      delta o f        = [-o0(e201_0), -o1(e201_0), +i(b)] + [-o0(a), -o1(a), +i(a)]
+      (f par f) o delta= [-o1(e210_0), +i(b), -o0(e210_1)] + [-o1(a), +i(a), -o0(a)]
+      Diag o f         = [-o(pair(e215_0,e215_0)), +i(b)] + [-o(pair(a,a)), +i(a)]
+      (f x f) o Diag   = [-o(pair(a,a)), +i(a)] + [-o(pair(e241_0,e241_1)), +i(b)]
+      fibres <= 1: False | determinate: False | on the nose: False, False
+  identity 2                                       f = [+i(x), -o(x)]
+      delta o f        = [-o0(e244_0), -o1(e244_0), +i(e244_0)]
+      (f par f) o delta= [-o1(e249_0), +i(e249_0), -o0(e249_0)]
+      Diag o f         = [-o(pair(e252_0,e252_0)), +i(e252_0)]
+      (f x f) o Diag   = [-o(pair(e263_0,e263_0)), +i(e263_0)]
+      fibres <= 1: True | determinate: True | on the nose: True, True
+  swap 2                                           f = [+i(a), -o(b)] + [+i(b), -o(a)]
+      delta o f        = [-o0(a), -o1(a), +i(b)] + [-o0(b), -o1(b), +i(a)]
+      (f par f) o delta= [-o1(a), +i(b), -o0(a)] + [-o1(b), +i(a), -o0(b)]
+      Diag o f         = [-o(pair(a,a)), +i(b)] + [-o(pair(b,b)), +i(a)]
+      (f x f) o Diag   = [-o(pair(b,b)), +i(a)] + [-o(pair(a,a)), +i(b)]
+      fibres <= 1: True | determinate: True | on the nose: True, True
+  3 -> 3: inl(y) |-> inl(v), inr(*) |-> inr(*)     f = [+i(inl(y)), -o(inl(v))] + [+i(b), -o(b)]
+      delta o f        = [-o0(b), -o1(b), +i(b)] + [-o0(inl(e312_0)), -o1(inl(e312_0)), +i(inl(e312_1))]
+      (f par f) o delta= [-o1(b), +i(b), -o0(b)] + [-o1(inl(e321_0)), +i(inl(e321_1)), -o0(inl(e321_2))]
+      Diag o f         = [-o(pair(b,b)), +i(b)] + [-o(pair(inl(e326_0),inl(e326_0))), +i(inl(e326_1))]
+      (f x f) o Diag   = [-o(pair(inl(e350_0),inl(e350_1))), +i(inl(e350_2))] + [-o(pair(b,b)), +i(b)]
+      fibres <= 1: False | determinate: False | on the nose: False, False
+curated: {'cands': 13, 'rel_equal': 6, 'determinate': 3, 'rel_vs_syntax_mismatch': 0, 'exec_overflow': 0, 'frozen': 0, 'composite_not_in_Uc': 0, 'engine_disagree': 0, 'nose_vs_determinate_mismatch': 0, 'parL_tests': 146, 'parL_overflow': 0, 'parL_mismatch': 0, 'parR_tests': 146, 'parR_overflow': 0, 'parR_mismatch': 0, 'xL_tests': 146, 'xL_overflow': 0, 'xL_mismatch': 0, 'xR_tests': 146, 'xR_overflow': 0, 'xR_mismatch': 0, 'par_bat': 1200, 'par_bat_overflow': 0, 'par_bat_informative': 438, 'par_bat_separations': 0, 'x_bat': 1200, 'x_bat_overflow': 0, 'x_bat_informative': 524, 'x_bat_separations': 0}
+
+== random candidates
+1 -> 2: {'cands': 30, 'rel_equal': 14, 'determinate': 10, 'parL_tests': 120, 'parR_tests': 120, 'xL_tests': 120, 'xR_tests': 120, 'par_bat': 2800, 'par_bat_informative': 1056, 'x_bat': 2800, 'x_bat_informative': 1218}
+2 -> 2: {'cands': 30, 'rel_equal': 16, 'determinate': 11, 'parL_tests': 240, 'parR_tests': 240, 'xL_tests': 240, 'xR_tests': 240, 'par_bat': 3200, 'par_bat_informative': 1160, 'x_bat': 3200, 'x_bat_informative': 1389}
+2 -> 3: {'cands': 30, 'rel_equal': 8, 'determinate': 3, 'parL_tests': 540, 'parR_tests': 540, 'xL_tests': 540, 'xR_tests': 540, 'par_bat': 1600, 'par_bat_informative': 554, 'x_bat': 1600, 'x_bat_informative': 724}
+3 -> 2: {'cands': 30, 'rel_equal': 6, 'determinate': 4, 'parL_tests': 360, 'parR_tests': 360, 'xL_tests': 360, 'xR_tests': 360, 'par_bat': 1200, 'par_bat_informative': 429, 'x_bat': 1200, 'x_bat_informative': 516}
+1 -> 1: {'cands': 30, 'rel_equal': 30, 'determinate': 16, 'parL_tests': 30, 'parR_tests': 30, 'xL_tests': 30, 'xR_tests': 30, 'par_bat': 6000, 'par_bat_informative': 2292, 'x_bat': 6000, 'x_bat_informative': 2750}
+2 -> 1: {'cands': 30, 'rel_equal': 30, 'determinate': 11, 'parL_tests': 60, 'parR_tests': 60, 'xL_tests': 60, 'xR_tests': 60, 'par_bat': 6000, 'par_bat_informative': 2240, 'x_bat': 6000, 'x_bat_informative': 2731}
+1 -> (2x2): {'cands': 30, 'rel_equal': 2, 'parL_tests': 480, 'parR_tests': 480, 'xL_tests': 480, 'xR_tests': 480, 'par_bat': 400, 'par_bat_informative': 152, 'x_bat': 400, 'x_bat_informative': 185}
+2 -> (2x1): {'cands': 30, 'rel_equal': 6, 'determinate': 2, 'parL_tests': 240, 'parR_tests': 240, 'xL_tests': 240, 'xR_tests': 240, 'par_bat': 1200, 'par_bat_informative': 440, 'x_bat': 1200, 'x_bat_informative': 527}
+1 -> (1x1): {'cands': 30, 'rel_equal': 30, 'determinate': 3, 'parL_tests': 30, 'parR_tests': 30, 'xL_tests': 30, 'xR_tests': 30, 'par_bat': 6000, 'par_bat_informative': 2224, 'x_bat': 6000, 'x_bat_informative': 2748}
+(2x2) -> 2: {'cands': 30, 'rel_equal': 21, 'determinate': 17, 'parL_tests': 480, 'parR_tests': 480, 'xL_tests': 480, 'xR_tests': 480, 'par_bat': 4200, 'par_bat_informative': 1535, 'x_bat': 4200, 'x_bat_informative': 1852}
+TOTAL random: {'cands': 300, 'rel_equal': 163, 'determinate': 77, 'parL_tests': 2580, 'parR_tests': 2580, 'xL_tests': 2580, 'xR_tests': 2580, 'par_bat': 32600, 'par_bat_informative': 12082, 'x_bat': 32600, 'x_bat_informative': 14640}
+
+== the empty candidate
+  delta o 0 = [-o0(e9821_0), -o1(e9821_0), pad(e9821_0)] (frozen 1) | (0 par 0) o delta = [pad(e9823_0), +i(e9823_0), pad(e9823_0)] (frozen 2)
+  test [-i(c)]: delta o 0 -> ('fail', False, True, True) | (0 par 0) o delta -> ('fail', False, True, True)
+  U_c alone: (False, 'untyped') (False, 'untyped')
+  delta o 0 = [-o0(e9825_0), -o1(e9825_0), pad(e9825_0)] (frozen 1) | (0 par 0) o delta = [pad(e9827_0), +i(e9827_0), pad(e9827_0)] (frozen 2)
+  test [-i(c)]: delta o 0 -> ('fail', False, True, True) | (0 par 0) o delta -> ('fail', False, True, True)
+  U_c alone: (False, 'untyped') (False, 'untyped')
+engines (VTa, VTb): {'judged': 146108, 'undecided': 0, 'both_exact': 140392, 'both_exact_disagree': 0, 'vtb_bounded': 5716, 'vtb_bounded_disagree': 0, 'vta_overflow_vtb_exact': 0}
+time 282 s

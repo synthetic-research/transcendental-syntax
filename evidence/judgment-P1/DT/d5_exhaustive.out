@@ -1,0 +1,9 @@
+1 -> 1: {'cands': 5, 'rel_fn': 5, 'copy_par': 5, 'copy_x': 5, 'discard': 5, 'laws': 5, 'cong_adm': 5, 'rel_vs_stellar_copy': 0, 'par_vs_x': 0, 'rel_vs_stellar_discard': 0, 'theorem_violations': 0, 'adm_battery_sep': 0}
+1 -> 2: {'cands': 12, 'rel_fn': 10, 'copy_par': 10, 'copy_x': 10, 'discard': 12, 'laws': 10, 'cong_adm': 10, 'rel_vs_stellar_copy': 0, 'par_vs_x': 0, 'rel_vs_stellar_discard': 0, 'theorem_violations': 0, 'adm_battery_sep': 0}
+2 -> 1: {'cands': 37, 'rel_fn': 27, 'copy_par': 37, 'copy_x': 37, 'discard': 27, 'laws': 27, 'cong_adm': 27, 'rel_vs_stellar_copy': 0, 'par_vs_x': 0, 'rel_vs_stellar_discard': 0, 'theorem_violations': 0, 'adm_battery_sep': 0}
+2 -> 2: {'cands': 174, 'rel_fn': 105, 'copy_par': 125, 'copy_x': 125, 'discard': 150, 'laws': 105, 'cong_adm': 105, 'rel_vs_stellar_copy': 0, 'par_vs_x': 0, 'rel_vs_stellar_discard': 0, 'theorem_violations': 0, 'adm_battery_sep': 0}
+1 -> (1x1): {'cands': 17, 'rel_fn': 17, 'copy_par': 17, 'copy_x': 17, 'discard': 17, 'laws': 17, 'cong_adm': 17, 'rel_vs_stellar_copy': 0, 'par_vs_x': 0, 'rel_vs_stellar_discard': 0, 'theorem_violations': 0, 'adm_battery_sep': 0}
+2 -> 3: {'cands': 408, 'rel_fn': 232, 'copy_par': 262, 'copy_x': 262, 'discard': 370, 'laws': 232, 'cong_adm': 232, 'rel_vs_stellar_copy': 0, 'par_vs_x': 0, 'rel_vs_stellar_discard': 0, 'theorem_violations': 0, 'adm_battery_sep': 0}
+TOTAL: {'cands': 653, 'rel_fn': 396, 'copy_par': 456, 'copy_x': 456, 'discard': 581, 'laws': 396, 'cong_adm': 396, 'rel_vs_stellar_copy': 0, 'par_vs_x': 0, 'rel_vs_stellar_discard': 0, 'theorem_violations': 0, 'adm_battery_sep': 0}
+engines (VTa, VTb): {'judged': 347144, 'undecided': 24, 'both_exact': 332996, 'both_exact_disagree': 0, 'vtb_bounded': 14124, 'vtb_bounded_disagree': 0, 'vta_overflow_vtb_exact': 0}
+time 492 s

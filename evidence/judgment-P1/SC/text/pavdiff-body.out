@@ -1,0 +1,787 @@
+--- chunk 1 (replace) after: ...Introduction 1.1 Context and Contributions
+    arXiv: Context
+    CSL  : Context.
+--- chunk 2 (replace) after: ...and Contributions Context Ludics was introduced by Girard
+    arXiv: [11]
+    CSL  : [10]
+--- chunk 3 (replace) after: ...logical systems and programming languages, among which PCF
+    arXiv: [12].
+    CSL  : [11].
+--- chunk 4 (replace) after: ...types is similar to what exists in realisability
+    arXiv: [13]
+    CSL  : [12]
+--- chunk 5 (replace) after: ...exists in realisability [13] or geometry of interaction
+    arXiv: [10].
+    CSL  : [9].
+--- chunk 6 (replace) after: ...to computational phenomena. In particular, data and functions
+    arXiv: [17, 16],
+    CSL  : [16, 15],
+--- chunk 7 (replace) after: ...data types are defined inductively, for example: Listing
+    arXiv: 1:
+    CSL  : 1
+--- chunk 8 (replace) after: ...OCaml > type nat = Zero | Succ
+    arXiv: o f
+    CSL  : of
+--- chunk 9 (replace) after: ...nat = Zero | Succ o f nat
+    arXiv: ; ;
+    CSL  : ;;
+--- chunk 10 (replace) after: ...Succ o f nat ; ; > type
+    arXiv: ’ a l i s t
+    CSL  : ’a list
+--- chunk 11 (replace) after: ...type ’ a l i s t =
+    arXiv: N i l
+    CSL  : Nil
+--- chunk 12 (replace) after: ...s t = N i l | Cons
+    arXiv: o f ’ a ∗ ’ a l i s t ; ;
+    CSL  : of ’a * ’a list ;;
+--- chunk 13 (replace) after: ...l i s t ; ; > type
+    arXiv: ’ a t r e e
+    CSL  : ’a tree
+--- chunk 14 (replace) after: ...t r e e = Empty | Node
+    arXiv: o f ’ a ∗
+    CSL  : of ’a *
+--- chunk 15 (replace) after: ...o f ’ a ∗ ( ’ a
+    arXiv: t r e e
+    CSL  : tree
+--- chunk 16 (replace) after: ...( ’ a t r e e )
+    arXiv: l i s t ; ; ∗ Extended version of the paper accepted for publication
+    CSL  : list ;; © Alice Pavaux; licensed under Creative Commons License CC-BY 26th EACSL Annual Conference on Computer Science Logic (CSL 2017). Editors: Valentin Goranko and Mads Dam; Article No. 34; pp. 34:1–34:20 Leibniz International Proceedings
+--- chunk 17 (replace) after: ...version of the paper accepted for publication in
+    arXiv: CSL 2017.
+    CSL  : Informatics Schloss Dagstuhl – Leibniz-Zentrum für Informatik, Dagstuhl Publishing, Germany 34:2 Inductive and Functional Types in Ludics
+--- chunk 18 (replace) after: ...the interpretation of fixed points than HO games
+    arXiv: [5]. Contributions
+    CSL  : [4]. Contributions.
+--- chunk 19 (delete) after: ...main contributions of this article are the following:
+    arXiv: •
+    CSL  : 
+--- chunk 20 (delete) after: ...the least fixed points in ludics (Proposition 34).
+    arXiv: •
+    CSL  : 
+--- chunk 21 (delete) after: ...[1, 2] – i.e., MALL with fixed points.
+    arXiv: •
+    CSL  : 
+--- chunk 22 (replace) after: ...in the term-calculus reformulation of ludics by Terui
+    arXiv: [17]
+    CSL  : [16]
+--- chunk 23 (replace) after: ...programs call each argument at most once. Related
+    arXiv: Work
+    CSL  : Work.
+--- chunk 24 (replace) after: ...also mention the work of Melliès and Vouillon
+    arXiv: [14]
+    CSL  : [13]
+--- chunk 25 (replace) after: ...functions in ludics has been studied previously. Terui
+    arXiv: [17]
+    CSL  : [16]
+--- chunk 26 (replace) after: ...not considered at the level of behaviours. Sironi
+    arXiv: [16]
+    CSL  : [15]
+--- chunk 27 (replace) after: ...order functions types. 1.2 Background Behaviours and Internal
+    arXiv: Completeness
+    CSL  : Completeness.
+--- chunk 28 (insert) after: ...⊥⊥-closure for the sets constructed to be behaviours.
+    arXiv: 
+    CSL  : A. Pavaux 34:3
+--- chunk 29 (replace) after: ...constructed to be behaviours. Paths: Ludics as Game
+    arXiv: Semantics
+    CSL  : Semantics.
+--- chunk 30 (replace) after: ...been investigated in many pieces of work [3,
+    arXiv: 7, 8]
+    CSL  : 6, 7]
+--- chunk 31 (replace) after: ...Following this idea, Fouqueré and Quatrini define paths
+    arXiv: [8],
+    CSL  : [7],
+--- chunk 32 (replace) after: ...hoc: it was introduced by Fouqueré and Quatrini
+    arXiv: [9]
+    CSL  : [8]
+--- chunk 33 (replace) after: ...yield only regular behaviours (Proposition 33). Purity: Type
+    arXiv: Safety
+    CSL  : Safety.
+--- chunk 34 (replace) after: ...stop (see for example the notes of Curien
+    arXiv: [6]).
+    CSL  : [5]).
+--- chunk 35 (replace) after: ...ensure that “well typed programs cannot go wrong”
+    arXiv: [15].
+    CSL  : [14].
+--- chunk 36 (replace) after: ...more” and continue the computation. Introduced by Sironi
+    arXiv: [16]
+    CSL  : [15]
+--- chunk 37 (replace) after: ...is related to the notions of winning designs
+    arXiv: [11]
+    CSL  : [10]
+--- chunk 38 (replace) after: ...notions of winning designs [11] and pure designs
+    arXiv: [17],
+    CSL  : [16],
+--- chunk 39 (replace) after: ...of the paper, in the formalism of Terui
+    arXiv: [17].
+    CSL  : [16].
+--- chunk 40 (insert) after: ...called interaction. The behaviours, corresponding to the types
+    arXiv: 
+    CSL  : 34:4 Inductive and Functional Types in Ludics
+--- chunk 41 (insert) after: ...proper if it is neither z nor Ω.
+    arXiv: 
+    CSL  : I
+--- chunk 42 (delete) after: ..., . . . , nar(a) i |
+    arXiv: n0 |ahn1 , . . . , nar(a) i
+    CSL  : 
+--- chunk 43 (insert) after: ...a(x1 , . . . , xar(a) ).pa
+    arXiv: 
+    CSL  : n0 |ahn1 , . . . , nar(a) i
+--- chunk 44 (replace) after: ...a ∈ S binds ar(a) variables. − −
+    arXiv: n i) instead of
+    CSL  : x ) (resp. ah→
+--- chunk 45 (replace) after: ...up to α-equivalence. We will often write a(→
+    arXiv: x ) (resp. ah→
+    CSL  : n i) instead of
+--- chunk 46 (delete) after: ...Negative designs can be written as partial sums,
+    arXiv: for example
+    CSL  : 
+--- chunk 47 (insert) after: ...as partial sums, for example P → −
+    arXiv: 
+    CSL  : for example
+--- chunk 48 (insert) after: ...and it has no free variable. A subdesign
+    arXiv: 
+    CSL  : −
+--- chunk 49 (replace) after: ...d is a subterm of d. A cut
+    arXiv: −
+    CSL  : in d is a subdesign of d of the form n0 |ah→
+--- chunk 50 (delete) after: ...design is cut-free if it has no cut.
+    arXiv: in d is a subdesign of d of the form n0 |ah→
+    CSL  : 
+--- chunk 51 (insert) after: ...following when writing “design” we mean “linear design”.
+    arXiv: 
+    CSL  : I
+--- chunk 52 (replace) after: ...a design, defined below, exists and is unique
+    arXiv: [17].
+    CSL  : [16]. I
+--- chunk 53 (insert) after: ...behaviours are sets of designs closed by bi-orthogonal.
+    arXiv: 
+    CSL  : In the following, the symbols d, e, . . . refer to designs of any polarity, while p, q, . . . and m, n, . . . are specifically for positive and negative designs respectively. A. Pavaux 34:5 I
+--- chunk 54 (insert) after: ...{d | ∀e ∈ E, d ⊥ e}.
+    arXiv: 
+    CSL  : I
+--- chunk 55 (delete) after: ...negative depending on the polarity of its designs.
+    arXiv: 1 In the following, the symbols d, e, . . . refer to designs of any polarity, while p, q, . . . and m, n, . . . are specifically for positive and negative designs respectively. 2 Symbols A, B, . . . will designate behaviours of any polarity, while M, N . . . and P, Q, . . . will be for negative and positive behaviours respectively.
+    CSL  : 
+--- chunk 56 (insert) after: ...substituting positive subdesigns for some occurrences of Ω.
+    arXiv: 
+    CSL  : I
+--- chunk 57 (delete) after: ...be a behaviour and d ∈ B cut-free.
+    arXiv: •
+    CSL  : 
+--- chunk 58 (delete) after: ...we say that d is incarnated in B.
+    arXiv: •
+    CSL  : 
+--- chunk 59 (delete) after: ...repercussion on the behaviour’s inherent properties. Given a
+    arXiv: k-ary name
+    CSL  : 
+--- chunk 60 (replace) after: ...properties. Given a k-ary name → − −
+    arXiv: − n i | ni ∈ Ni }, and write a(→ x ).P for
+    CSL  : k-ary name
+--- chunk 61 (insert) after: ...i or even ah Ni for {x0 |ah→
+    arXiv: 
+    CSL  : n i | ni ∈ Ni }, and write
+--- chunk 62 (insert) after: ...for {x0 |ah→ P − →a → −
+    arXiv: 
+    CSL  : → − a( x ).P for
+--- chunk 63 (delete) after: ...a(x ).pa and a name a ∈ S,
+    arXiv: we denote by na
+    CSL  : 
+--- chunk 64 (insert) after: ...na → − P − → − →
+    arXiv: 
+    CSL  : we denote by na
+--- chunk 65 (insert) after: ...(that is a(xa ).pa + b6=a b(xb ).Ω).
+    arXiv: 
+    CSL  : I
+--- chunk 66 (insert) after: ...⊕ N = (ι1 hMi ∪ ι2 hNi)
+    arXiv: 
+    CSL  : ⊥⊥
+--- chunk 67 (delete) after: ...= (ι1 hMi ∪ ι2 hNi) (negative shift)
+    arXiv: ⊥⊥
+    CSL  : 
+--- chunk 68 (insert) after: ...∪ ι2 hNi) (negative shift) ⊥⊥ (plus) ⊥⊥
+    arXiv: 
+    CSL  : (tensor) ⊥ ⊥ (linear map)
+--- chunk 69 (delete) after: ...(plus) ⊥⊥ M ⊗ N = •hM, Ni
+    arXiv: (tensor)
+    CSL  : 
+--- chunk 70 (replace) after: ...Ni (tensor) N ( P = (N ⊗
+    arXiv: P⊥ )⊥ (linear map)
+    CSL  : P )
+--- chunk 71 (replace) after: ...and ⊗ match exactly those defined by Terui
+    arXiv: [17],
+    CSL  : [16],
+--- chunk 72 (insert) after: ...to close by bi-orthogonal. For each connective, we
+    arXiv: 
+    CSL  : Symbols A, B, . . . will designate behaviours of any polarity, while M, N . . . and P, Q, . . . will be for negative and positive behaviours respectively. 34:6 Inductive and Functional Types in Ludics
+--- chunk 73 (insert) after: ...full behaviour, the other with the behaviour’s incarnation.
+    arXiv: 
+    CSL  : I
+--- chunk 74 (delete) after: ...⊗ N| = •h|M|, |N|i ∪ {z} x
+    arXiv: z y1 |dhi x1 |dhi az1 (x3 , x4 ) cz1 (y1 ) cz2 (y2 ) x2 |bhz1 , z2 i a view ax0 (x1 , x2 ) a path Figure 1: Representation of design d from Example 10, with a path and a view of d.
+    CSL  : 
+--- chunk 75 (replace) after: ...the definitions of path and visitable path from
+    arXiv: [8]
+    CSL  : [7]
+--- chunk 76 (replace) after: ...Location is a primitive idea in Girard’s ludics
+    arXiv: [11]
+    CSL  : [10]
+--- chunk 77 (delete) after: ...call located actions, and which are necessary to:
+    arXiv: •
+    CSL  : 
+--- chunk 78 (delete) after: ...– actually, forests – in a satisfactory way,
+    arXiv: •
+    CSL  : 
+--- chunk 79 (insert) after: ...a satisfactory way, • define views and paths.
+    arXiv: 
+    CSL  : I
+--- chunk 80 (delete) after: ...to a located action. Similarly to notations for
+    arXiv: designs,
+    CSL  : 
+--- chunk 81 (insert) after: ...action. Similarly to notations for designs, − −
+    arXiv: 
+    CSL  : designs,
+--- chunk 82 (insert) after: ...(x1 , . . . , xn ).
+    arXiv: 
+    CSL  : I
+--- chunk 83 (replace) after: ...there is a ∈ S such that pa
+    arXiv: 6=
+    CSL  : = 6
+--- chunk 84 (insert) after: ...This way, negative actions from the same subdesign,
+    arXiv: 
+    CSL  : Located actions will often be denoted by symbol κ, sometimes with its polarity: κ+ or κ− . A. Pavaux 34:7 z y1 |dhi x1 |dhi az1 (x3 , x4 ) cz1 (y1 ) cz2 (y2 ) x2 |bhz1 , z2 i a view ax0 (x1 , x2 ) a path Figure 1 Representation of design d from Example 10, with a path and a view of d.
+--- chunk 85 (delete) after: ...bottom-up: a proper action κ is justified if
+    arXiv: 3 Located actions will often be denoted by symbol κ, sometimes with its polarity: κ+ or κ− .
+    CSL  : 
+--- chunk 86 (replace) after: ...address is bound by an action of opposite
+    arXiv: polarity
+    CSL  : polarities
+--- chunk 87 (replace) after: ...though. Views correspond to chronicles in original ludics
+    arXiv: [11].
+    CSL  : [10].
+--- chunk 88 (delete) after: ...to chronicles in original ludics [11]. − −
+    arXiv: − y i define κ+ = ax (→
+    CSL  : 
+--- chunk 89 (delete) after: ...= ax (→ y ), and similarly if
+    arXiv: κ− = ax (→ y)
+    CSL  : 
+--- chunk 90 (insert) after: ...For every positive proper action κ+ = x|ah→
+    arXiv: 
+    CSL  : y i define κ+ = ax (→ → −
+--- chunk 91 (insert) after: ...proper action κ+ = x|ah→ → − −
+    arXiv: 
+    CSL  : κ = ax ( y )
+--- chunk 92 (replace) after: ...action κ+ = x|ah→ → − − define
+    arXiv: κ
+    CSL  : κ−
+--- chunk 93 (delete) after: ...written ∼s , is the sequence defined by:
+    arXiv: •
+    CSL  : 
+--- chunk 94 (delete) after: ...z if s does not end with z,
+    arXiv: •
+    CSL  : 
+--- chunk 95 (insert) after: ...initial actions also apply in sequences of actions.
+    arXiv: 
+    CSL  : I
+--- chunk 96 (delete) after: ...is a finite sequence of actions such that:
+    arXiv: •
+    CSL  : 
+--- chunk 97 (delete) after: ...such that: • (Alternation) Polarities of actions alternate.
+    arXiv: •
+    CSL  : 
+--- chunk 98 (delete) after: ...it is the last action of s .
+    arXiv: •
+    CSL  : 
+--- chunk 99 (insert) after: ...is no ambiguity on the sequence we consider.
+    arXiv: 
+    CSL  : I
+--- chunk 100 (delete) after: ...view of an aj-sequence is given inductively by:
+    arXiv: •
+    CSL  : 
+--- chunk 101 (delete) after: ...= , where  is the empty sequence,
+    arXiv: •
+    CSL  : 
+--- chunk 102 (delete) after: ...• ps κ+ q = ps qκ+ ,
+    arXiv: •
+    CSL  : 
+--- chunk 103 (insert) after: ...y, is defined symmetrically by reversing the role
+    arXiv: 
+    CSL  : ∼
+--- chunk 104 (delete) after: ...is defined symmetrically by reversing the role played
+    arXiv: ∼
+    CSL  : 
+--- chunk 105 (insert) after: ...by polarities; equivalently xs y = p∼s q.
+    arXiv: 
+    CSL  : 34:8 Inductive and Functional Types in Ludics I
+--- chunk 106 (delete) after: ...A path s is a positive-ended aj-sequence satisfying:
+    arXiv: •
+    CSL  : 
+--- chunk 107 (delete) after: ...s , just(κ+ ) ∈ ps 0 q
+    arXiv: •
+    CSL  : 
+--- chunk 108 (insert) after: ...orthogonality is then given by the following proposition.
+    arXiv: 
+    CSL  : I
+--- chunk 109 (insert) after: ...of B and a design of B⊥ .
+    arXiv: 
+    CSL  : I
+--- chunk 110 (insert) after: ...a weaker form called quasi-purity is always preserved.
+    arXiv: 
+    CSL  : I
+--- chunk 111 (delete) after: ...is regular if the following conditions are satisfied:
+    arXiv: •
+    CSL  : 
+--- chunk 112 (delete) after: ...path s of d, s ∈ VB ,
+    arXiv: •
+    CSL  : 
+--- chunk 113 (delete) after: ...path s of d, s ∈ VB⊥ ,
+    arXiv: •
+    CSL  : 
+--- chunk 114 (delete) after: ...sets VB and VB⊥ are stable under shuffle.
+    arXiv: 
+    CSL  : 
+--- chunk 115 (insert) after: ...respecting alternation of polarities, and is defined below.
+    arXiv: 
+    CSL  : 
+--- chunk 116 (replace) after: ...sets of paths of same polarity. We define:
+    arXiv: 
+    CSL  : s
+--- chunk 117 (delete) after: ...= t } if s , t negative,
+    arXiv: •
+    CSL  : 
+--- chunk 118 (delete) after: ...} if s , t negative, • s
+    arXiv: 
+    CSL  : 
+--- chunk 119 (replace) after: ..., t negative, • s  t =
+    arXiv: {κ
+    CSL  : {κ+
+--- chunk 120 (replace) after: ...= {κ u path | u ∈ s
+    arXiv: 
+    CSL  : 0
+--- chunk 121 (insert) after: ...u path | u ∈ s  t
+    arXiv: 
+    CSL  : 0
+--- chunk 122 (replace) after: ...∈ s  t } if s =
+    arXiv: κ
+    CSL  : κ+
+--- chunk 123 (insert) after: ... t } if s = κ s
+    arXiv: 
+    CSL  : 0
+--- chunk 124 (replace) after: ...if s = κ s and t =
+    arXiv: κ
+    CSL  : κ+
+--- chunk 125 (insert) after: ...= κ s and t = κ t
+    arXiv: 
+    CSL  : 0
+--- chunk 126 (delete) after: ...= κ t positive with same first action,
+    arXiv: •
+    CSL  : 
+--- chunk 127 (delete) after: ...t positive with same first action, • S
+    arXiv: 
+    CSL  : 
+--- chunk 128 (delete) after: ...∈ S, ∃t ∈ T such that s
+    arXiv: 
+    CSL  : 
+--- chunk 129 (delete) after: ... t is defined and u ∈ s
+    arXiv: 
+    CSL  : 
+--- chunk 130 (replace) after: ...defined and u ∈ s  t },
+    arXiv: • s + + 0 + 0
+    CSL  :      
+--- chunk 131 (insert) after: ...regular if and only if B⊥ is regular.
+    arXiv: 
+    CSL  : I
+--- chunk 132 (insert) after: ...∈ VB then s z ∈ VB .
+    arXiv: 
+    CSL  : A. Pavaux 34:9 I
+--- chunk 133 (insert) after: ...stable under ´, ˆ, ⊕, ⊗ and (.
+    arXiv: 
+    CSL  : I
+--- chunk 134 (insert) after: ...form of purity holds for N ( P.
+    arXiv: 
+    CSL  : I
+--- chunk 135 (insert) after: ...in s1 are hereditarily justified by κ0 .
+    arXiv: 
+    CSL  : I
+--- chunk 136 (delete) after: ...| a ∈ S 0 } which contains
+    arXiv: a
+    CSL  : 
+--- chunk 137 (insert) after: ...} which contains a −→ P − →
+    arXiv: 
+    CSL  : a
+--- chunk 138 (insert) after: ...each a ∈ S 0 , i.e., such
+    arXiv: 
+    CSL  : −
+--- chunk 139 (delete) after: ...S 0 , i.e., such that a is
+    arXiv: − x i}, thus C is regular and pure.
+    CSL  : 
+--- chunk 140 (replace) after: ...not the name of a connective. Remark that
+    arXiv: V
+    CSL  : VCa
+--- chunk 141 (insert) after: ...a connective. Remark that V = {z ,
+    arXiv: 
+    CSL  : x0 |ah→
+--- chunk 142 (replace) after: ...connective. Remark that V = {z , x
+    arXiv: |ah→
+    CSL  : i}, thus
+--- chunk 143 (replace) after: ...that V = {z , x |ah→ Ca
+    arXiv: a
+    CSL  : is regular and pure. I
+--- chunk 144 (insert) after: ...pattern A ∈ P is denoted by FV(A).
+    arXiv: 
+    CSL  : I
+--- chunk 145 (insert) after: ...the positive behaviour defined by: JXKσ = σ(X)
+    arXiv: 
+    CSL  : σ JaK = Ca JµX.AKσ = lfp(φA σ)
+--- chunk 146 (delete) after: ...⊕+ BKσ = (ˆJAKσ ) ⊕ (ˆJBKσ )
+    arXiv: JaKσ = Ca
+    CSL  : 
+--- chunk 147 (replace) after: ...⊗+ BKσ = (ˆJAKσ ) ⊗ (ˆJBKσ )
+    arXiv: JµX.AKσ = lfp(φA σ)
+    CSL  : 34:10 Inductive and Functional Types in Ludics
+--- chunk 148 (delete) after: ...least fixed point, and the function φA is
+    arXiv: well
+    CSL  : 
+--- chunk 149 (insert) after: ...: B → B , P 7→ JAK
+    arXiv: 
+    CSL  : well
+--- chunk 150 (insert) after: ...function f : E → F between two
+    arXiv: 
+    CSL  : CPOs is Scott-continuous
+--- chunk 151 (insert) after: ...: E → F between two (or simply
+    arXiv: 
+    CSL  : W W
+--- chunk 152 (delete) after: ...between two (or simply continuous) if for every
+    arXiv: W CPOs is Scott-continuous W
+    CSL  : 
+--- chunk 153 (insert) after: ...x∈D f (x) = f ( x∈D x).
+    arXiv: 
+    CSL  : I
+--- chunk 154 (replace) after: ...and let f : L → L be
+    arXiv: Scott-continuous.
+    CSL  : Scottcontinuous.
+--- chunk 155 (insert) after: ...has a least fixed point, defined by _
+    arXiv: 
+    CSL  : f n (⊥)
+--- chunk 156 (delete) after: ...fixed point, defined by _ lfp(f ) =
+    arXiv: f n (⊥)
+    CSL  : 
+--- chunk 157 (insert) after: ...(⊥) n∈N The set B + ordered by
+    arXiv: 
+    CSL  : ⊆ is a CPO,
+--- chunk 158 (replace) after: ...subset P ⊆ B + , it W
+    arXiv: ⊆ is aSCPO, ⊥⊥
+    CSL  : S
+--- chunk 159 (replace) after: ...is directed and we have P = (
+    arXiv: P)
+    CSL  : P)⊥⊥
+--- chunk 160 (insert) after: ...proposition proves that we can apply the theorem.
+    arXiv: 
+    CSL  : I
+--- chunk 161 (insert) after: ...B+ , the function φA σ is Scott-continuous.
+    arXiv: 
+    CSL  : I
+--- chunk 162 (replace) after: ...V and σ : FV(A) \ {X} →
+    arXiv: B +
+    CSL  : B+
+--- chunk 163 (insert) after: ...[ n n ⊥⊥ JµX.AKσ = (φA (φA
+    arXiv: 
+    CSL  : .
+--- chunk 164 (replace) after: ...degenerate ones. Consider for example ListA 0 =
+    arXiv: µX.(A⊗+
+    CSL  : µX.(A ⊗+
+--- chunk 165 (insert) after: ...basis; this will be formalised in Lemma 37.
+    arXiv: 
+    CSL  : I
+--- chunk 166 (delete) after: ...smallest subset P s ⊆ P such that:
+    arXiv: •
+    CSL  : 
+--- chunk 167 (delete) after: ...⊆ P such that: • S0 ⊆ Ps
+    arXiv: •
+    CSL  : 
+--- chunk 168 (replace) after: ...JBKσ is pure if σ is pure, then
+    arXiv: A ⊕+
+    CSL  : A⊕+
+--- chunk 169 (delete) after: ...s and B ⊕+ A ∈ P s
+    arXiv: •
+    CSL  : 
+--- chunk 170 (delete) after: ...s then A ⊗+ B ∈ P s
+    arXiv: •
+    CSL  : 
+--- chunk 171 (insert) after: ...of purity, i.e., type safety; the basis will
+    arXiv: 
+    CSL  : A. Pavaux 34:11
+--- chunk 172 (insert) after: ...patterns can represent every type of finite data.
+    arXiv: 
+    CSL  : I
+--- chunk 173 (insert) after: ...large incarnations is a behaviour: ⊥⊥-closure is useless.
+    arXiv: 
+    CSL  : I
+--- chunk 174 (replace) after: ...is a behaviour: ⊥⊥-closure is useless. Definition 29.
+    arXiv: •
+    CSL  : − x ).pa ,
+--- chunk 175 (delete) after: ...negative subdesigns are either Ω− or of the
+    arXiv: → −
+    CSL  : 
+--- chunk 176 (replace) after: ...either Ω− or of the → − form
+    arXiv: a( x ).pa ,
+    CSL  : a(→
+--- chunk 177 (delete) after: ...c0 , we have c = c0 .
+    arXiv: •
+    CSL  : 
+--- chunk 178 (replace) after: ...(in particular we have An ⊆ An+1 ).
+    arXiv: S
+    CSL  : I
+--- chunk 179 (insert) after: ...⊆ An+1 ). S Theorem 30. The set
+    arXiv: 
+    CSL  : S
+--- chunk 180 (delete) after: ...the simplicity condition. Moreover, our proof for this
+    arXiv: S
+    CSL  : 
+--- chunk 181 (replace) after: ...condition. Moreover, our proof for this S theorem
+    arXiv: reliesSstrongly onSregularity.
+    CSL  : relies strongly on regularity.
+--- chunk 182 (insert) after: ...reliesSstrongly onSregularity. Under the same hypotheses we can
+    arXiv: 
+    CSL  : S S S
+--- chunk 183 (replace) after: ...onSregularity. Under the same hypotheses we can prove
+    arXiv: VSn∈N
+    CSL  : VS
+--- chunk 184 (replace) after: ...= n∈N |An |, hence the following corollary.
+    arXiv: S
+    CSL  : n∈N I
+--- chunk 185 (replace) after: ...|, hence the following corollary. S Corollary 31.
+    arXiv: •
+    CSL  : S
+--- chunk 186 (delete) after: ...• n∈N An is simple and regular; S
+    arXiv: •
+    CSL  : 
+--- chunk 187 (insert) after: ...simple if its image contains only simple behaviours.
+    arXiv: 
+    CSL  : I
+--- chunk 188 (delete) after: ...σ : FV(A) \ {X} → B +
+    arXiv: simple and regular4 ,
+    CSL  : 
+--- chunk 189 (insert) after: ...N we have n A n+1 |(φA (z)|
+    arXiv: 
+    CSL  : .
+--- chunk 190 (insert) after: ...|(φA (z)| σ ) (z)| ⊆ |(φσ )
+    arXiv: 
+    CSL  : I
+--- chunk 191 (insert) after: ...simple regular environment σ, JAKσ is simple regular.
+    arXiv: 
+    CSL  : 34:12 Inductive and Functional Types in Ludics
+--- chunk 192 (insert) after: ...A = µX.A0 . By induction hypothesis, for
+    arXiv: 
+    CSL  : σ,X7→P
+--- chunk 193 (delete) after: ...µX.A0 . By induction hypothesis, for every simple
+    arXiv: σ,X7→P
+    CSL  : 
+--- chunk 194 (replace) after: ...B + we have φA simple regular. From
+    arXiv: this, it is straightσ
+    CSL  : σ
+--- chunk 195 (replace) after: ...is straightσ (P) = JA0 K 0 n
+    arXiv: forward
+    CSL  : this, it is straightforward
+--- chunk 196 (delete) after: ...∈ N, (φA σ ) (z) is simple
+    arXiv: regular. Moreover, for
+    CSL  : 
+--- chunk 197 (insert) after: ...simple regular. Moreover, for A0 n A0 n+1
+    arXiv: 
+    CSL  : regular. Moreover, for
+--- chunk 198 (replace) after: ...A0 n+1 every n ∈ N we have
+    arXiv: |(φ
+    CSL  : |(φσ
+--- chunk 199 (replace) after: ...∈ N we have |(φ ) (z)| ⊆
+    arXiv: |(φ
+    CSL  : |(φσ
+--- chunk 200 (replace) after: ...) (z)| ⊆ |(φ ) (z)| by Lemma
+    arXiv: 32,Sthus
+    CSL  : 32, thus W S n ⊥⊥ 0 n
+--- chunk 201 (replace) after: ...(z)| by Lemma 32,Sthus by Corollary 26 and
+    arXiv: Theσ S Wσ n A0 n ⊥⊥ 0 n orem
+    CSL  : Theorem
+--- chunk 202 (delete) after: ...Kσ = n∈N (φA ) (z) = (
+    arXiv: (φ ) (z)) =
+    CSL  : 
+--- chunk 203 (insert) after: ...= ( (φ ) (z)) = n∈N (φA
+    arXiv: 
+    CSL  : =
+--- chunk 204 (insert) after: ...) (z)) = n∈N (φA σ σ )
+    arXiv: 
+    CSL  : (z)) S A0 n σ J n∈N (φσ )
+--- chunk 205 (delete) after: ...= n∈N (φA σ σ ) (z). Consequently,
+    arXiv: n∈N σ
+    CSL  : 
+--- chunk 206 (replace) after: ...(z). Consequently, n∈N σ by Corollary 31, JµX.A0
+    arXiv: Kσ
+    CSL  : K
+--- chunk 207 (replace) after: ...interpreting data patterns µX.A admit an explicit construction:
+    arXiv: 4 The hypothesis “simple and regular” has been added, compared to the CSL version of this article, for correction.
+    CSL  : I
+--- chunk 208 (insert) after: ...\ X → B + is simple regular,
+    arXiv: 
+    CSL  : JµX.AKσ =
+--- chunk 209 (delete) after: ...→ B + is simple regular, [ n
+    arXiv: JµX.AKσ =
+    CSL  : 
+--- chunk 210 (insert) after: ...n JµX.AKσ = (φA σ ) (z) n∈N
+    arXiv: 
+    CSL  : I
+--- chunk 211 (insert) after: ...z-ended paths) the notion of extensible visitable path.
+    arXiv: 
+    CSL  : I
+--- chunk 212 (delete) after: ...path. Definition 36. Let B be a behaviour.
+    arXiv: •
+    CSL  : 
+--- chunk 213 (delete) after: ...VB of which s is a strict prefix.
+    arXiv: •
+    CSL  : 
+--- chunk 214 (insert) after: ...maximal, i.e., non extensible, visitable paths of B.
+    arXiv: 
+    CSL  : I
+--- chunk 215 (delete) after: ...for all simple regular environment σ we have
+    arXiv: •
+    CSL  : 
+--- chunk 216 (delete) after: ...σ we have • B ⊆ JAKσ ,
+    arXiv: •
+    CSL  : 
+--- chunk 217 (delete) after: ...z-free extending s (in particular B pure), max
+    arXiv: •
+    CSL  : 
+--- chunk 218 (replace) after: ...pure), max • VBmax ⊆ VJAK σ. Proof
+    arXiv: (idea).
+    CSL  : (Idea).
+--- chunk 219 (insert) after: ...its basis is the same as A0 .
+    arXiv: 
+    CSL  : J I
+--- chunk 220 (insert) after: ...FV(A) \ X → B + simple regular,
+    arXiv: 
+    CSL  : JµX.AKσ =
+--- chunk 221 (delete) after: ...X → B + simple regular, [ n
+    arXiv: JµX.AKσ =
+    CSL  : 
+--- chunk 222 (insert) after: ...⊆ JAKσ,X→z = φA σ (z). The Scott-continuity
+    arXiv: 
+    CSL  : A n n A n+1
+--- chunk 223 (replace) after: ...= φA σ (z). The Scott-continuity of the
+    arXiv: A n n+1 A n ) (z) ⊆ (φ ) (B) ⊆ (φA (z) for all n ∈ N.
+    CSL  : function φA
+--- chunk 224 (replace) after: ...N. implies that it is increasing, thus (φ
+    arXiv: function φA σ σ)
+    CSL  : ) (z) ⊆ (φA (z)
+--- chunk 225 (insert) after: ...thus (φ function φA σ σ) σ σ
+    arXiv: 
+    CSL  : σ ) (B) ⊆ (φσ )
+--- chunk 226 (insert) after: ...function φA σ σ) σ σ S S
+    arXiv: 
+    CSL  : σ A
+--- chunk 227 (insert) after: ...σ) σ σ S S n A n
+    arXiv: 
+    CSL  : for all n ∈ N.
+--- chunk 228 (replace) after: ...σ σ S S n A n Hence
+    arXiv: JAKσ
+    CSL  : JAK
+--- chunk 229 (replace) after: ...S n A n Hence JAKσ = n∈N
+    arXiv: (φA
+    CSL  : (φσ
+--- chunk 230 (replace) after: ...Hence JAKσ = n∈N (φA ) (z) =
+    arXiv: (φ
+    CSL  : n∈N (φσ
+--- chunk 231 (replace) after: ...n∈N (φA ) (z) = (φ ) (B).
+    arXiv: σ n∈N σ
+    CSL  : J I
+--- chunk 232 (insert) after: ...simple regular pure environment σ, JAKσ is pure.
+    arXiv: 
+    CSL  : A. Pavaux 34:13
+--- chunk 233 (insert) after: ...hypothesis and Proposition 33, for every simple, regular
+    arXiv: 
+    CSL  : σ,X7→P
+--- chunk 234 (delete) after: ...and Proposition 33, for every simple, regular and
+    arXiv: σ,X7→P
+    CSL  : 
+--- chunk 235 (delete) after: ...we have φA simple, regular and pure, hence
+    arXiv: it is easy
+    CSL  : 
+--- chunk 236 (replace) after: ...it is easy σ (P) = JA0 K
+    arXiv: A0
+    CSL  : 0
+--- chunk 237 (insert) after: ...easy σ (P) = JA0 K A0 n
+    arXiv: 
+    CSL  : it is easy
+--- chunk 238 (replace) after: ...by induction that for every n ∈ N,
+    arXiv: (φσ
+    CSL  : (φA σ
+--- chunk 239 (insert) after: ...) (B0 ) is as well. Moreover, for
+    arXiv: 
+    CSL  : A0 n+1 0 n
+--- chunk 240 (delete) after: ...well. Moreover, for every n ∈ N we
+    arXiv: A0 n+1 0 n
+    CSL  : 
+--- chunk 241 (delete) after: ...|(φA (B0 )| similarly to Lemma 32, replacing
+    arXiv: z by the basis B0 .
+    CSL  : 
+--- chunk 242 (replace) after: .... σ ) (B0 )| ⊆ |(φσ )
+    arXiv: σ
+    CSL  : z by the basis B0 .
+--- chunk 243 (replace) after: ...⊆ |(φσ ) σ Finally, by Corollary 31,
+    arXiv: JAK
+    CSL  : JAKσ
+--- chunk 244 (insert) after: ...σ Finally, by Corollary 31, JAK is pure.
+    arXiv: 
+    CSL  : J I
+--- chunk 245 (insert) after: ...is pure. Corollary 40. Data behaviours are pure.
+    arXiv: 
+    CSL  : I
+--- chunk 246 (insert) after: ...Q M, N ::= XP ::= ⊥ P
+    arXiv: 
+    CSL  : |
+--- chunk 247 (delete) after: ...M, N ::= XP ::= ⊥ P ⊥
+    arXiv: |
+    CSL  : 
+--- chunk 248 (delete) after: ...XP ::= ⊥ P ⊥ | XN |
+    arXiv: 1
+    CSL  : 
+--- chunk 249 (delete) after: ...⊥ P ⊥ | XN | 1 |
+    arXiv: 0
+    CSL  : 
+--- chunk 250 (insert) after: ...write D for the set of data behaviours.
+    arXiv: 
+    CSL  : 34:14 Inductive and Functional Types in Ludics I
+--- chunk 251 (insert) after: ...| P ⊗+ Q | P (+ Q
+    arXiv: 
+    CSL  : .
+--- chunk 252 (insert) after: ...and 21 we easily deduce the following result.
+    arXiv: 
+    CSL  : I
+--- chunk 253 (insert) after: ...| P ⊗+ C | P (+ C
+    arXiv: 
+    CSL  : . I
+--- chunk 254 (replace) after: ...C2 [Q1 (+ Q2 ] (+ R ]
+    arXiv: Figure 2: Representation of path s from Example 44 in the style of a legal play
+    CSL  : .
+--- chunk 255 (insert) after: ...consider the following example which illustrates the proposition.
+    arXiv: 
+    CSL  : I
+--- chunk 256 (insert) after: ...in Bool before the execution of p0 terminates,
+    arXiv: 
+    CSL  : A. Pavaux 34:15 Figure 2 Representation of path s from Example 44 in the style of a legal play.
+--- chunk 257 (replace) after: ...42 functional behaviours are quasi-pure, therefore the maximal
+    arXiv: zended
+    CSL  : z-ended
+--- chunk 258 (replace) after: ...purely functional programs, safety is however guaranteed. Further
+    arXiv: Work
+    CSL  : Work.
+--- chunk 259 (delete) after: ...Work Two directions for future research arise naturally:
+    arXiv: •
+    CSL  : 
+--- chunk 260 (insert) after: ...the inductive ones. However it is intuitively clear
+    arXiv: 
+    CSL  : 34:16 Inductive and Functional Types in Ludics
+--- chunk 261 (delete) after: ...succ(dω ) = x0 |ι2 hˆ(x).dω x i.
+    arXiv: •
+    CSL  : 
+--- chunk 262 (replace) after: ...it is the denotation of a µMALL formula.
+    arXiv: Acknowledgement
+    CSL  : Acknowledgements.
+total differing chunks: 262; words arXiv 8658, CSL 8736; ratio 0.9341

@@ -1,0 +1,76 @@
+====================================================================================================
+(K1) f before a split g: f = [+p(x:1), -c(v:2)], K, g = eta_2 at {d, q}
+   f: [+p(u), -c(v)]
+   K: [+c(zc), -d(zc)]
+   g: [+d(a), -q(a)] + [+d(b), -q(b)]
+   cut union: gcx 2 correct diagrams in 1 skeleton component(s); vtbnd 2 correct saturated diagrams in 1 shadow class(es), overflow False
+   plain Ex   = [-q(a), +p(w0)] + [-q(b), +p(w0)]
+   R_c re-inference on plain Ex: (False, 'unifiable guards (inferred split)')
+   Ex_sl      = [-q(a), +p(w0)]{x0} + [-q(b), +p(w0)]{x0}
+   vtbnd Ex_sl = [-q(b), +p(w0)]{s0} + [-q(a), +p(w0)]{s0}   (~ps equal to gcx Ex_sl: True)
+   test [-p(*)] + eps           left(unexecuted)=(True, 1)       Ex: (False, 'unifiable guards (inferred split)')  Ex_sl: (True, 1)
+   test [-p(*)] + [+q(a)]       left(unexecuted)=(True, 1)       Ex: (False, 'unifiable guards (inferred split)')  Ex_sl: (True, 1)
+   test [-p(*)] + empty         left(unexecuted)=(True, 1)       Ex: (False, 'unifiable guards (inferred split)')  Ex_sl: (True, 1)
+   f itself against the same tests (f should be ~ g o f, since g ~ id):
+      [-p(*)] + eps          (True, 1)
+      [-p(*)] + [+q(a)]      (True, 1)
+      [-p(*)] + empty        (True, 1)
+====================================================================================================
+(K1') f before g' = [a -> pair(a,b), b -> pair(b,a)]
+   f: [+p(u), -c(v)]
+   K: [+c(zc), -d(zc)]
+   g: [+d(a), -q(pair(a,b))] + [+d(b), -q(pair(b,a))]
+   cut union: gcx 2 correct diagrams in 1 skeleton component(s); vtbnd 2 correct saturated diagrams in 1 shadow class(es), overflow False
+   plain Ex   = [-q(pair(a,b)), +p(w0)] + [-q(pair(b,a)), +p(w0)]
+   R_c re-inference on plain Ex: (False, 'unifiable guards (inferred split)')
+   Ex_sl      = [-q(pair(a,b)), +p(w0)]{x1} + [-q(pair(b,a)), +p(w0)]{x1}
+   vtbnd Ex_sl = [-q(pair(b,a)), +p(w0)]{s1} + [-q(pair(a,b)), +p(w0)]{s1}   (~ps equal to gcx Ex_sl: True)
+   ground relation of Ex_sl(f, g') = [('*', 'pair(a,b)'), ('*', 'pair(b,a)')]
+   fibre at * = ['pair(a,b)', 'pair(b,a)']; equal to the instance set of some term of T_(2x2): False  (all 10 instance sets of T_(2x2) enumerated)
+====================================================================================================
+(K2) the generic point v:2 against the split eta_2 (point at pt, K = [+pt(z), -p(z)])
+   a: [-pt(v)]
+   K: [+pt(zk), -p(zk)]
+   f: [+p(a), -q(a)] + [+p(b), -q(b)]
+   cut union: gcx 2 correct diagrams in 1 skeleton component(s); vtbnd 2 correct saturated diagrams in 1 shadow class(es), overflow False
+   plain Ex   = [-q(a)] + [-q(b)]
+   R_c re-inference on plain Ex: (True, [1, 1])
+   Ex_sl      = [-q(a)]{x2} + [-q(b)]{x2}
+   vtbnd Ex_sl = [-q(b)]{s2} + [-q(a)]{s2}   (~ps equal to gcx Ex_sl: True)
+   test empty                   left(unexecuted)=(True, 1)       Ex: (False, 2)                          Ex_sl: (True, 1)
+   test eps                     left(unexecuted)=(True, 1)       Ex: (False, 'two skeleton partners')    Ex_sl: (True, 1)
+   test [+q(a)]                 left(unexecuted)=(True, 1)       Ex: (False, 'two skeleton partners')    Ex_sl: (True, 1)
+   test [+q(a)] + []            left(unexecuted)=(False, 2)      Ex: (False, 'two skeleton partners')    Ex_sl: (False, 2)
+   test split a|b               left(unexecuted)=(True, 1)       Ex: (False, 'two skeleton partners')    Ex_sl: (True, 1)
+====================================================================================================
+(K3) pi_1 and its ground split, at {p: 2x2, q: 2}, are ~c:
+   30 sequent-style tests, 0 separate them
+====================================================================================================
+(K3a) pi_1 applied to pair(v,v)
+   a: [-pt(pair(v,v))]
+   K: [+pt(zk), -p(zk)]
+   f: [+p(pair(x,y)), -q(x)]
+   cut union: gcx 1 correct diagrams in 1 skeleton component(s); vtbnd 1 correct saturated diagrams in 1 shadow class(es), overflow False
+   plain Ex   = [-q(w0)]
+   R_c re-inference on plain Ex: (True, [1])
+   Ex_sl      = [-q(w0)]
+   vtbnd Ex_sl = [-q(w0)]   (~ps equal to gcx Ex_sl: True)
+   test empty                   left(unexecuted)=None            Ex: (True, 1)                           Ex_sl: (True, 1)
+   test eps                     left(unexecuted)=None            Ex: (True, 1)                           Ex_sl: (True, 1)
+   test [+q(a)]                 left(unexecuted)=None            Ex: (True, 1)                           Ex_sl: (True, 1)
+   test [+q(b)] + []            left(unexecuted)=None            Ex: (False, 2)                          Ex_sl: (False, 2)
+====================================================================================================
+(K3b) the ground split of pi_1 applied to pair(v,v)
+   a: [-pt(pair(v,v))]
+   K: [+pt(zk), -p(zk)]
+   f: [+p(pair(a,a)), -q(a)] + [+p(pair(a,b)), -q(a)] + [+p(pair(b,a)), -q(b)] + [+p(pair(b,b)), -q(b)]
+   cut union: gcx 2 correct diagrams in 1 skeleton component(s); vtbnd 2 correct saturated diagrams in 1 shadow class(es), overflow False
+   plain Ex   = [-q(a)] + [-q(b)]
+   R_c re-inference on plain Ex: (True, [1, 1])
+   Ex_sl      = [-q(a)]{x3} + [-q(b)]{x3}
+   vtbnd Ex_sl = [-q(b)]{s3} + [-q(a)]{s3}   (~ps equal to gcx Ex_sl: True)
+   test empty                   left(unexecuted)=(True, 1)       Ex: (False, 2)                          Ex_sl: (True, 1)
+   test eps                     left(unexecuted)=(True, 1)       Ex: (False, 'two skeleton partners')    Ex_sl: (True, 1)
+   test [+q(a)]                 left(unexecuted)=(True, 1)       Ex: (False, 'two skeleton partners')    Ex_sl: (True, 1)
+   test [+q(b)] + []            left(unexecuted)=(False, 2)      Ex: (False, 'two skeleton partners')    Ex_sl: (False, 2)
+   instance sets: Ex(pi_1) ['a', 'b']; Ex_sl(ground split) ['a', 'b']
