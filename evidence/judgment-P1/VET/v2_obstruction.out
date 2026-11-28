@@ -1,0 +1,34 @@
+== (A) the obstruction: f = empty : 0 -> B, g = id_B, T = empty ==
+  B=1      g=id   K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(u0), pad(u0)] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=1      g=eta  K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(*), pad(*)] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=2      g=id   K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(u0), pad(u0)] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=2      g=eta  K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(b), pad(b)] + [-q(a), pad(a)] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=3      g=id   K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(u0), pad(u0)] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=3      g=eta  K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(b), pad(b)] + [-q(inl(b)), pad(inl(b))] + [-q(inl(a)), pad(inl(a))] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=(1+0)  g=id   K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(u0), pad(u0)] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=(1+0)  g=eta  K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(a), pad(a)] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=(2x1)  g=id   K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(u0), pad(u0)] -> |_ empty: pads exempt pass, pads sorted untyped
+  B=(2x1)  g=eta  K+g passes [vx, vta, gcx] = [pass, pass, True]; g o0 empty = (empty) -> |_ empty: fail; frozen g o empty = [-q(pair(b,*)), pad(pair(b,*))] + [-q(pair(a,*)), pad(pair(a,*))] -> |_ empty: pads exempt pass, pads sorted untyped
+== (B) Resolution A: Ex_sl with freezing, pads exempt: (B2) at f = empty, pole unchanged ==
+   {'g': 300, 'tests': 13821, 'mismatch': 0, 'ovf_or_inf': 0}
+  identity law at 2: id o empty = [-q(u0), pad(u0)]; separating tests from empty: 6, e.g. (empty); []; [-q(a)]; [-q(b)]; [-q(wT)]; [pad(L)]
+    under pad sorting, id o empty |_ [] : untyped
+  identity law at 3: id o empty = [-q(u0), pad(u0)]; separating tests from empty: 7, e.g. (empty); []; [-q(inl(a))]; [-q(inl(b))]; [-q(b)]; [-q(wT)]
+    under pad sorting, id o empty |_ [] : untyped
+== (C) Resolution B: Ex0 and the pole after iterated concealing at {c, d} ==
+   {'pairs': 168, 'empty_f': 24, 'tests': 11688, 'fail_B': 0, 'fail_plain': 224, 'fail_plain_nonempty_f': 0, 'ovf': 0}
+== (D) Resolution C: the ported dead constellation D_B = [-q(w), +k(a)] + [-k(b)], k : 2 ==
+  (B2) at D_B, P_sh unchanged: {'g': 40, 'tests': 1096, 'fail': 0, 'ovf': 0}
+  C=2: D_C vs empty: 14 separating (e.g. [+q(a)]); portless dead vs empty: 0 separating
+  C=3: D_C vs empty: 26 separating (e.g. [+q(inl(a))]); portless dead vs empty: 0 separating
+  portless dead, g = id_2, T = empty: left pass, right (g o D0 = D0) fail
+== (E) open problem 1: the degenerate canonical arrow e = [] + [] (and [] + [pad]) ==
+  e = []+[]: {'pairs': 109, 'tests': 2932, 'left_pass': 0, 'right_pass': 0, 'mismatch': 0, 'nose_fail': 0, 'freeze_sep': 0, 'freeze_untyped_r00': 109}; e o e (through 0) = [] + [] + [] + [], separating tests from e: 0
+  e = []+[pad]: {'pairs': 109, 'tests': 2932, 'left_pass': 0, 'right_pass': 0, 'mismatch': 0, 'nose_fail': 0, 'freeze_sep': 0, 'freeze_untyped_r00': 109}; e o e (through 0) = [pad(L)] + [] + [pad(L)] + [], separating tests from e: 0
+  [] + [] alone at {p:0, q:1}: fail (2 classes, finite: in the universe; no sequent test)
+  [] + [] alone at {p:0, q:2}: fail (2 classes, finite: in the universe; no sequent test)
+== (F) the repaired statement: every located typed e out of 0 meeting the three requirements (B2 with id_B and the two constants into 2, E8 up to =c) fails every test ==
+  B=1: {'constellations': 147, 'in_universe': 68, 'satisfy': 51, 'satisfy_nondegenerate': 0, 'degenerate': 55, 'degenerate_satisfy': 51}; examples: ['(degenerate) [+q(*)] + []', '(degenerate) [+q(*)] + [pad(L)]', '(degenerate) [-q(*)] + [-q(*)]']
+  B=2: {'constellations': 2075, 'in_universe': 405, 'satisfy': 269, 'satisfy_nondegenerate': 0, 'degenerate': 271, 'degenerate_satisfy': 269}; examples: ['(degenerate) [+q(x0E)] + []', '(degenerate) [+q(x0E)] + [pad(L)]', '(degenerate) [-q(x0E)] + [-q(x0E)]']
+verdict counter: {'verdicts': 67073, 'overflow': 0}
+vx verdict counters (overflow counted apart): {'verdicts': 147726, 'pass': 18573, 'fail': 88848, 'untyped': 666, 'h3c': 39507, 'inf': 132}

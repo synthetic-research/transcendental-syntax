@@ -1,0 +1,2 @@
+{'g': 159, 'tests': 4054, 'right_disagree': 0, 'left_disagree': 0, 'gcx_unknown': 0}
+vx verdict counters (overflow counted apart): {'verdicts': 8108, 'pass': 2832, 'fail': 5276}

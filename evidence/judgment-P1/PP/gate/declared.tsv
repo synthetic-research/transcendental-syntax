@@ -1,0 +1,26 @@
+# Declared changes: final name, field (type, value, binders, kind, missing), reason.
+# A difference listed here is reported as DECLARED by gate_compare.py. Porters add their own rows.
+# The hM drops of homOfFamHom, famHomOfHom and identificationTransfer need no row: R2 and R3 apply
+# to values too, so those compare equal when ported as planned.
+TranscendentalSyntax.MLL.LocalisedStellar.InM	value	abbreviation of TermCategory.M (addendum section 3, E7)
+TranscendentalSyntax.MLL.LocalisedStellar.InM	kind	def to abbrev (addendum section 3, E7)
+TranscendentalSyntax.MLL.LocalisedStellar.IsUnary	value	abbreviation of TermCategory.OneVar (addendum section 3, E7)
+TranscendentalSyntax.MLL.LocalisedStellar.IsUnary	kind	def to abbrev (addendum section 3, E7)
+TranscendentalSyntax.MLL.LocalisedStellar.substX	value	abbreviation of TermCategory.inst with its arguments exchanged (addendum section 3, E7)
+TranscendentalSyntax.MLL.LocalisedStellar.substX	kind	def to abbrev (addendum section 3, E7)
+TranscendentalSyntax.MLL.LocalisedStellar.leafPayload	type	the global Nonempty instance becomes an explicit witness (package section 5, E2); the E2 porter lists the rows it reaches
+TranscendentalSyntax.MLL.LocalisedStellar.leafPayload	binders	same
+TranscendentalSyntax.MLL.LocalisedStellar.leafPayload	value	same
+# If FamHom becomes TermCategory.Hom over ctxOfList (E15, or E7; report of 2026-11-28), uncomment:
+# TranscendentalSyntax.MLL.LocalisedStellar.FamHom	kind	structure to abbrev
+# TranscendentalSyntax.MLL.LocalisedStellar.FamHom	value	TermCategory.Hom (ctxOfList δs) (ctxOfList γs)
+# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.typed	kind	field to theorem
+# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.id	value	TermCategory.Hom.id
+# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.comp	value	TermCategory.Hom.comp
+# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.fst	value	built as a TermCategory.Hom
+# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.snd	value	built as a TermCategory.Hom
+# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.pair	value	built as a TermCategory.Hom
+# TranscendentalSyntax.MLL.LocalisedStellar.famIndexDotX	value	built as a TermCategory.Hom (its where fields att, term)
+# TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.tail	value	anonymous constructor now TermCategory.Hom.mk
+# TranscendentalSyntax.MLL.LocalisedStellar.homOfFamHom	value	the identity
+# TranscendentalSyntax.MLL.LocalisedStellar.famHomOfHom	value	the identity

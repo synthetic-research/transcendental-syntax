@@ -1,0 +1,16 @@
+== const a: pieces ['pair(n0,inl(n1))'] (execution E1 = E2 = unification: True)
+   P = (Nx2); legs admissible and exhaustive: True; square on the nose: E1 True, E2 True
+   cones from stages 1, 2, N (random pools, window numerals <= 14): {'pairs': 644, 'cones': 232, 'med_total_iff_cone_fail': 0, 'beta_fail': 0}
+== 0->b, 1->a, s2(x)->a: pieces ['pair(0,inr(n0))', 'pair(1,inl(n0))', 'pair(n0+2,inl(n1))'] (execution E1 = E2 = unification: True)
+   P = (1+(2+(Nx2))); legs admissible and exhaustive: True; square on the nose: E1 True, E2 True
+   cones from stages 1, 2, N (random pools, window numerals <= 14): {'pairs': 644, 'cones': 165, 'med_total_iff_cone_fail': 0, 'beta_fail': 0}
+== is zero? (eventually b): pieces ['pair(0,inl(n0))', 'pair(n0+1,inr(n1))'] (execution E1 = E2 = unification: True)
+   P = (2+(Nx1)); legs admissible and exhaustive: True; square on the nose: E1 True, E2 True
+   cones from stages 1, 2, N (random pools, window numerals <= 14): {'pairs': 644, 'cones': 188, 'med_total_iff_cone_fail': 0, 'beta_fail': 0}
+== const b: pieces ['pair(n0,inr(n1))'] (execution E1 = E2 = unification: True)
+   P = (Nx1); legs admissible and exhaustive: True; square on the nose: E1 True, E2 True
+   cones from stages 1, 2, N (random pools, window numerals <= 14): {'pairs': 644, 'cones': 160, 'med_total_iff_cone_fail': 0, 'beta_fail': 0}
+== pred along const 0: pieces ['pair(n0,0)', 'pair(n0,1)'] (execution E1 = E2 = unification: True)
+   P = (N+N); legs admissible and exhaustive: True; square on the nose: E1 True, E2 True
+   cones from stages 1, 2, N (random pools, window numerals <= 14): {'pairs': 644, 'cones': 250, 'med_total_iff_cone_fail': 0, 'beta_fail': 0}
+time 2.3s

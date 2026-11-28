@@ -1,0 +1,20 @@
+(a) copy law: {'cand': 42, 'onnose_eq': 1, 'onnose_pred_ok': 42, 'sep_found': 35, 'sep_pred': 35, 'sep_mismatch': 0, 'frozen': 0, 'e1e2_ps_disagree': 0, 'undecided': 0, 'onevalue_tests': 280}
+(b) discard law (eps o f ~c eps iff exhaustive): {'cand': 35, 'exh': 21, 'agree': 35, 'mismatch': 0, 'undecided': 0}
+(c) renamed presentations with equal graphs: {'pairs': 14, 'tests': 560, 'sep': 0, 'undecided': 0}
+(c') [x -> (x, w)] vs its guard refinement, w : N fresh: 120 tests, 0 separations, 0 undecided
+(d) fixed-point test [-i(x), +o(x)] + [] at {i: N, o: N} (hand: pass iff no periodic orbit)
+    succ                 hand pass  E1(VB=8) ovf    E2(K=2) inexact-pass
+    succ                 hand pass  E1(VB=12) ovf    E2(K=3) inexact-pass
+    n+2                  hand pass  E1(VB=8) ovf    E2(K=2) inexact-pass
+    n+2                  hand pass  E1(VB=12) ovf    E2(K=3) inexact-pass
+    id                   hand fail  E1(VB=8) fail   E2(K=2) fail
+    id                   hand fail  E1(VB=12) fail   E2(K=3) fail
+    pred                 hand fail  E1(VB=8) fail   E2(K=2) fail
+    pred                 hand fail  E1(VB=12) fail   E2(K=3) fail
+    const 3              hand fail  E1(VB=8) fail   E2(K=2) fail
+    const 3              hand fail  E1(VB=12) fail   E2(K=3) fail
+    swap01               hand fail  E1(VB=8) fail   E2(K=2) fail
+    swap01               hand fail  E1(VB=12) fail   E2(K=3) fail
+    0->1,s(x)->s(s(x))   hand pass  E1(VB=8) ovf    E2(K=2) inexact-pass
+    0->1,s(x)->s(s(x))   hand pass  E1(VB=12) ovf    E2(K=3) inexact-pass
+time 7.3s

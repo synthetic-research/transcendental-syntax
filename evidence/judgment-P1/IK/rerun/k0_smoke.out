@@ -1,0 +1,15 @@
+== typing: pred on E1 typed: True  on E2: True
+probes passed by pred : ['0->0', '1->0', '2->1']
+probes passed by succ : ['0->1', '1->2']
+probes passed by id   : ['0->0', '1->1', '2->2']
+probes passed by eta  : ['0->0', '1->1', '2->2']
+pred vs [-i(v)] +  : ('pass', 'pass', 'pass')
+pred vs [-i(v)] + [+o(w:N)] : ('pass', 'pass', 'pass')
+pred vs [-i(v)] + [+o(0)] + [+o(s(y:N))] : ('pass', 'pass', 'pass')
+pred vs [-i(v)] + [+o(0)] + [+o(s(0))] + [+o(s(s(y:N)))] : ('pass', 'pass', 'pass')
+pred.pred: E1 0->0 | 1->0 | w0+2->w0 | E2 w0+2->w0 | 1->0 | 0->0 | branchwise 0->0 | 1->0 | x+2->x | same ps: True frozen 0 0
+pred.succ: E1 w0->w0 | E2 w0->w0 | branchwise x->x | same ps: True frozen 0 0
+succ.pred: E1 0->1 | w0+1->w0+1 | E2 w0+1->w0+1 | 0->1 | branchwise 0->1 | x+1->x+1 | same ps: True frozen 0 0
+N x 2 -> N + N typed E1/E2: True True
+member-ish test generic: ('pass', 'pass', 'pass')
+time 0.0s

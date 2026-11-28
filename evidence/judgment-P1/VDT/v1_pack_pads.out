@@ -1,0 +1,39 @@
+== (A) pack = [+i0(x), +i1(y), -o(pair(x, y))] at {i0:2, i1:2, o:2x2}
+  DT execution, VB= 8: overflow=True, correct saturated diagrams=1, frozen=0, stars:
+        [-o1(pair(e5_0,e5_1)), +i0(e5_0), +i1(e5_1), -o0(pair(e5_0,e5_1))]
+  DT execution, VB=12: overflow=True, correct saturated diagrams=1, frozen=0, stars:
+        [-o1(pair(e10_0,e10_1)), +i0(e10_0), +i1(e10_1), -o0(pair(e10_0,e10_1))]
+  DT execution, VB=16: overflow=True, correct saturated diagrams=2, frozen=0, stars:
+        [-o1(pair(e15_0,e15_1)), +i0(e15_0), +i1(e15_1), -o0(pair(e15_0,e15_2)), -o0(pair(e15_3,e15_1)), +i1(e15_2), +i0(e15_3), -o1(pair(e15_3,e15_2))]
+        [-o1(pair(e16_0,e16_1)), +i0(e16_0), +i1(e16_1), -o0(pair(e16_0,e16_1))]
+  DT execution, VB=20: overflow=True, correct saturated diagrams=2, frozen=0, stars:
+        [-o1(pair(e21_0,e21_1)), +i0(e21_0), +i1(e21_1), -o0(pair(e21_0,e21_2)), -o0(pair(e21_3,e21_1)), +i1(e21_2), +i0(e21_3), -o1(pair(e21_3,e21_2))]
+        [-o1(pair(e22_0,e22_1)), +i0(e22_0), +i1(e22_1), -o0(pair(e22_0,e22_1))]
+  DT execution, VB=24: overflow=True, correct saturated diagrams=3, frozen=0, stars:
+        [-o1(pair(e27_0,e27_1)), +i0(e27_0), +i1(e27_1), -o0(pair(e27_0,e27_2)), -o0(pair(e27_3,e27_1)), +i1(e27_2), +i0(e27_3), -o1(pair(e27_4,e27_2)), -o1(pair(e27_3,e27_5)), +i0(e27_4), +i1(e27_5), -o0(pair(e27_4,e27_5))]
+        [-o1(pair(e28_0,e28_1)), +i0(e28_0), +i1(e28_1), -o0(pair(e28_0,e28_2)), -o0(pair(e28_3,e28_1)), +i1(e28_2), +i0(e28_3), -o1(pair(e28_3,e28_2))]
+        [-o1(pair(e29_0,e29_1)), +i0(e29_0), +i1(e29_1), -o0(pair(e29_0,e29_1))]
+  my execution, VB= 8: overflow=True, infinite (a correct saturated diagram with a cycle)=True, diagrams=1
+  my execution, VB=12: overflow=True, infinite (a correct saturated diagram with a cycle)=True, diagrams=1
+  my execution, VB=16: overflow=True, infinite (a correct saturated diagram with a cycle)=True, diagrams=2
+  delta o pack (mine): [-o0(pair(e4_0:2,e4_1:2)), -o1(pair(e4_0:2,e4_1:2)), +i0(e4_0:2), +i1(e4_1:2)] overflow False infinite False
+
+== (B) pads and the copy law on the nose
+  2->2 id with a pad  [+i(x), -o(x), pad(l)]
+    DT: delta o f        = [-o0(e32_0), -o1(e32_0), +i(e32_0), pad(l())]
+    DT: (f par f) o delta = [-o1(e37_0), pad(l()), +i(e37_0), -o0(e37_0), pad(l())]
+    DT canon_ps equal: False ; equal after strip_pads: True ; my canon_ps equal: False ; determinate: True
+    DT: Diag o f = [-o(pair(e40_0,e40_0)), +i(e40_0), pad(l())] | (f x f) o Diag = [-o(pair(e51_0,e51_0)), +i(e51_0)] | my ~ps: False
+  2->2 swap, one alternative padded
+    DT: delta o f        = [-o0(a), -o1(a), +i(b)] + [-o0(b), -o1(b), +i(a), pad(l())]
+    DT: (f par f) o delta = [-o1(a), +i(b), -o0(a)] + [-o1(b), pad(l()), +i(a), -o0(b), pad(l())]
+    DT canon_ps equal: DT canon_ps crashed: '<' not supported between instances of 'str' and 'int' ; equal after strip_pads: True ; my canon_ps equal: False ; determinate: True
+    DT: Diag o f = [-o(pair(a,a)), +i(b)] + [-o(pair(b,b)), +i(a), pad(l())] | (f x f) o Diag = [-o(pair(b,b)), +i(a)] + [-o(pair(a,a)), +i(b)] | my ~ps: False
+  1->2 const a with pad(h(r:R))
+    DT: delta o f        = [-o0(a), -o1(a), +i(e98_0), pad(h(e98_1))]
+    DT: (f par f) o delta = [-o1(a), pad(h(e103_0)), +i(e103_1), -o0(a), pad(h(e103_2))]
+    DT canon_ps equal: DT canon_ps crashed: 'NoneType' object is not subscriptable ; equal after strip_pads: True ; my canon_ps equal: False ; determinate: True
+    DT: Diag o f = [-o(pair(a,a)), +i(e106_0), pad(h(e106_1))] | (f x f) o Diag = [-o(pair(a,a)), +i(e117_0)] | my ~ps: False
+  mine: 2->2 id with a pad: delta o f = [-o0(e5_0:2), -o1(e5_0:2), +i(e5_0:2), pad(l)] | (f par f) o delta = [-o1(e6_0:2), pad(l), +i(e6_0:2), -o0(e6_0:2), pad(l)] | ~ps False | typed True True
+  mine (f x f keeping pads): Diag o f = [-o(pair(e7_0:2,e7_0:2)), +i(e7_0:2), pad(l)] | (f x f) o Diag = [-o(pair(e11_0:2,e11_0:2)), pad(l), pad(l), +i(e11_0:2)] | ~ps False
+  padded id is a member against [-i(c)]+eps and [-i(c)]+0: ['pass', 'pass', 'pass', 'pass']

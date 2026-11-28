@@ -1,0 +1,18 @@
+== the family p = [+p(inl w), -q(a)] : (1+1)+0 -> 1+1 ==
+  RA True, exhaustive True
+  Theta=0 sigma=(empty): |Tm| = 1 (formula 1)
+  Theta=1 sigma=[+p(*), -q(a)]: |Tm| = 2 (formula 2)
+  Theta=1 sigma=[+p(*), -q(b)]: |Tm| = 0 (formula 0)
+  sections: {'sigmas': 18, 'count_mismatch': 0}
+  PB along (empty) at Theta=0: P = 0 (|P| = 0)
+  PB along [+p(*), -q(a)] at Theta=1: P = 2 (|P| = 2)
+  PB along [+p(*), -q(b)] at Theta=1: P = 0 (|P| = 0)
+  pullbacks of p: {'size_mismatch': 0, 'exec_mismatch': 0, 'legs_not_member': 0, 'square_fail': 0, 'cones': 98, 'arrows_into_P': 98, 'bij_fail': 0}
+  one-rule const_a         P = (2x2)        {'size_mismatch': 0, 'exec_mismatch': 0, 'legs_not_member': 0, 'square_fail': 0, 'cones': 9, 'arrows_into_P': 9, 'bij_fail': 0}
+  one-rule const_b         P = 0            {'size_mismatch': 0, 'exec_mismatch': 0, 'legs_not_member': 0, 'square_fail': 0, 'cones': 1, 'arrows_into_P': 1, 'bij_fail': 0}
+  one-rule id_B            P = 2            {'size_mismatch': 0, 'exec_mismatch': 0, 'legs_not_member': 0, 'square_fail': 0, 'cones': 5, 'arrows_into_P': 5, 'bij_fail': 0}
+  one-rule const_b on 1+0  P = 0            {'size_mismatch': 0, 'exec_mismatch': 0, 'legs_not_member': 0, 'square_fail': 0, 'cones': 1, 'arrows_into_P': 1, 'bij_fail': 0}
+  general cospans: {'cospans': 120, 'empty': 49, 'size_mismatch': 0, 'exec_mismatch': 0, 'legs_not_member': 0, 'square_fail': 0, 'cones': 271, 'arrows_into_P': 271, 'bij_fail': 0}
+  stability: {'cases': 40, 'size_mismatch': 0}
+  copairing and A + 0 = A: {'f': 17, 'beta_inl_fail': 0, 'beta_inr_fail': 0, 'iso_fail': 0}
+vx verdict counters (overflow counted apart): {'verdicts': 0}

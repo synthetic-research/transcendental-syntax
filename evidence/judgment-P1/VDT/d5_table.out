@@ -1,0 +1,8 @@
+| A->B | candidates | total functions | copy (par and x) | discard | ~=_c-admissible | disagreements |
+| 1->1 | 5 | 5 | 5 | 5 | 5 | 0 |
+| 1->2 | 12 | 10 | 10 | 12 | 10 | 0 |
+| 2->1 | 37 | 27 | 37 | 27 | 27 | 0 |
+| 2->2 | 174 | 105 | 125 | 150 | 105 | 0 |
+| 1->(1x1) | 17 | 17 | 17 | 17 | 17 | 0 |
+| 2->3 | 408 | 232 | 262 | 370 | 232 | 0 |
+totals: {'cands': 653, 'disagreements': 0, 'formula_mismatch': 0, 'not_in_Uc': 0, 'frozen': 0, 'infinite': 0, 'bat_tests': 56670, 'bat_sep': 0, 'bat_ovf': 0, 'bat_inf': 24236, 'witness_fail': 0} (262s)

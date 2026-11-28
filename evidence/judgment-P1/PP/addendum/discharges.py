@@ -91,7 +91,8 @@ def main(argv):
     extra = {"TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bt_reach_ctxOfList",
              "TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.homOfFamHom",
              "TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.famHomOfHom",
-             "TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bt_l4T"}
+             "TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bt_l4T",
+             "TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bt_reach_all"}
     section = [("(hM : MIffInMStatement)", PROVED["MIffInMStatement"]),
                ("(hBij : HomFamHomBijectionStatement)", PROVED["HomFamHomBijectionStatement"]),
                ("(hFun : HomFamHomFunctorStatement)", PROVED["HomFamHomFunctorStatement"])]

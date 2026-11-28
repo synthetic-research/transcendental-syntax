@@ -1,0 +1,8 @@
+(1) counting formula: 92 terms, 0 mismatches
+    one-value sorts among 51 sorts of size <= 4: 9; all products of 1: True; every product of 1 one-value: True
+(2) first projection   member True  | copy: on the nose True; separated by a tree test: None | discard: eps o f = [+i0(e4_0:2)] + [+i1(e5_0:2)], separated at par-point None
+(2) fresh output       member True  | copy: on the nose False; separated by a tree test: b b b a | discard: eps o f = [+i0(e10_0:2)] + [+i1(e11_0:2)], separated at par-point None
+(2) partial consumer   member False | copy: on the nose True; separated by a tree test: None | discard: eps o f = [+i0(e16_0:2)] + [+i1(a)], separated at par-point b b
+(2) split consumer     member True  | copy: on the nose True; separated by a tree test: None | discard: eps o f = [+i0(e24_0:2)] + [+i1(b)] + [+i1(a)], separated at par-point None
+(2) outputs on i1      member True  | copy: on the nose True; separated by a tree test: None | discard: eps o f = [+i1(e33_0:2)] + [+i0(b)] + [+i0(a)], separated at par-point None
+(2) pack               member False | copy: RHS execution infinite (correct cyclic diagram), overflow=True | discard: eps o f = [+i0(e38_0:2), +i1(e38_1:2)], separated at par-point b b

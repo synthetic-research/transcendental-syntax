@@ -1,0 +1,3 @@
+{'membership_cands': 1162, 'membership_disagree': 0, 'verdicts': 22848, 'verdict_disagree': 0, 'observer_verdicts': 10119, 'observer_disagree': 0}
+engine counters (ET): verdict engines: {'vta_calls': 32967, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 0, 'gcx_unknown': 0, 'vtb_calls': 0, 'vtb_inexact': 0}
+vx verdict counters (overflow counted apart): {'verdicts': 32967, 'pass': 25976, 'fail': 6991}

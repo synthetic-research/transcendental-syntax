@@ -1,0 +1,3 @@
+composition of copy-satisfying members: {'pairs': 360, 'infinite': 0, 'frozen': 0, 'untyped_or_bad_split': 0, 'rel_mismatch': 0, 'with_onevalue_fresh': 217}
+id_2 output x (no fresh variable at all) meets 2 guards of the split eta_2; eta o id = [-o(b), +i(b)] + [-o(a), +i(a)]
+swap o [+i(x), -o(v:2)] = [-o(a), +i(e535_0:1)] + [-o(b), +i(e536_0:1)] ; valid split: (False, 'unifiable guards')

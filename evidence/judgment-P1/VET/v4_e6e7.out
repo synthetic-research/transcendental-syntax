@@ -1,0 +1,92 @@
+== (A) RA arrows, membership and exhaustiveness (R1(c), (d)) ==
+  0      -> 0      RA   1, members   1, graph classes  1
+  0      -> 1      RA   1, members   1, graph classes  1
+  0      -> 2      RA   1, members   1, graph classes  1
+  0      -> (1+0)  RA   1, members   1, graph classes  1
+  0      -> (0+1)  RA   1, members   1, graph classes  1
+  0      -> (0x2)  RA   1, members   1, graph classes  1
+  0      -> (2+0)  RA   1, members   1, graph classes  1
+  1      -> 0      RA   1, members   0, graph classes  0
+  1      -> 1      RA   4, members   3, graph classes  1
+  1      -> 2      RA   7, members   6, graph classes  2
+  1      -> (1+0)  RA   4, members   3, graph classes  1
+  1      -> (0+1)  RA   4, members   3, graph classes  1
+  1      -> (0x2)  RA   1, members   0, graph classes  0
+  1      -> (2+0)  RA   5, members   4, graph classes  2
+  2      -> 0      RA   1, members   0, graph classes  0
+  2      -> 1      RA  17, members  10, graph classes  1
+  2      -> 2      RA  52, members  39, graph classes  4
+  2      -> (1+0)  RA  17, members  10, graph classes  1
+  2      -> (0+1)  RA  17, members  10, graph classes  1
+  2      -> (0x2)  RA   1, members   0, graph classes  0
+  2      -> (2+0)  RA  28, members  19, graph classes  4
+  (1+0)  -> 0      RA   1, members   0, graph classes  0
+  (1+0)  -> 1      RA   5, members   4, graph classes  1
+  (1+0)  -> 2      RA   9, members   8, graph classes  2
+  (1+0)  -> (1+0)  RA   6, members   5, graph classes  1
+  (1+0)  -> (0+1)  RA   5, members   4, graph classes  1
+  (1+0)  -> (0x2)  RA   1, members   0, graph classes  0
+  (1+0)  -> (2+0)  RA   7, members   6, graph classes  2
+  (0+1)  -> 0      RA   1, members   0, graph classes  0
+  (0+1)  -> 1      RA   5, members   4, graph classes  1
+  (0+1)  -> 2      RA   9, members   8, graph classes  2
+  (0+1)  -> (1+0)  RA   5, members   4, graph classes  1
+  (0+1)  -> (0+1)  RA   6, members   5, graph classes  1
+  (0+1)  -> (0x2)  RA   1, members   0, graph classes  0
+  (0+1)  -> (2+0)  RA   7, members   6, graph classes  2
+  (0x2)  -> 0      RA   1, members   1, graph classes  1
+  (0x2)  -> 1      RA   1, members   1, graph classes  1
+  (0x2)  -> 2      RA   1, members   1, graph classes  1
+  (0x2)  -> (1+0)  RA   1, members   1, graph classes  1
+  (0x2)  -> (0+1)  RA   1, members   1, graph classes  1
+  (0x2)  -> (0x2)  RA   1, members   1, graph classes  1
+  (0x2)  -> (2+0)  RA   1, members   1, graph classes  1
+  (2+0)  -> 0      RA   1, members   0, graph classes  0
+  (2+0)  -> 1      RA  11, members   6, graph classes  1
+  (2+0)  -> 2      RA  30, members  21, graph classes  4
+  (2+0)  -> (1+0)  RA  11, members   6, graph classes  1
+  (2+0)  -> (0+1)  RA  11, members   6, graph classes  1
+  (2+0)  -> (0x2)  RA   1, members   0, graph classes  0
+  (2+0)  -> (2+0)  RA  15, members  10, graph classes  4
+  totals: {'pairs': 49, 'ra': 321, 'members': 224, 'member_not_exh': 0, 'exh_not_member': 0, 'empty_member_inhabited_A': 0, 'empty_member_uninhabited_A': 14}
+  empty at 1 -> 2 against [-p(*)] + [+q(w)]: fail (detail {'classes': 2, 'ovf': False, 'v': 'fail'})
+  empty at 2 -> 0 against [-p(a)] + []: fail (detail {'classes': 2, 'ovf': False, 'v': 'fail'})
+  empty at (1+0) -> 1 against [-p(a)] + [+q(w)]: fail (detail {'classes': 2, 'ovf': False, 'v': 'fail'})
+== (B) id_0 = empty, under Ex0 and freezing, with either wiring on 0 ==
+  B=0   conceal wiring empty : (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=0   conceal wiring exempt: (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=0   freeze  wiring empty : (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=0   freeze  wiring exempt: (0->B) o id_0 = [pad(u0), pad(u0)]     separated from empty by the empty test: True
+  B=1   conceal wiring empty : (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=1   conceal wiring exempt: (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=1   freeze  wiring empty : (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=1   freeze  wiring exempt: (0->B) o id_0 = [pad(u0), pad(u0)]     separated from empty by the empty test: True
+  B=2   conceal wiring empty : (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=2   conceal wiring exempt: (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=2   freeze  wiring empty : (0->B) o id_0 = (empty)                separated from empty by the empty test: False
+  B=2   freeze  wiring exempt: (0->B) o id_0 = [pad(u0), pad(u0)]     separated from empty by the empty test: True
+  freeze: id_1 o empty = [-q(u0), pad(u0)]
+  freeze: id_2 o empty = [-q(u0), pad(u0)]
+== (C) =in against graphs and the battery on R_c-shaped candidates (R5(a)) ==
+  1 -> 2: 11 candidates, 26 anchored observers, 78 battery tests; classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  2 -> 1: 38 candidates, 24 anchored observers, 72 battery tests; classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  2 -> 2: 127 candidates, 52 anchored observers, 156 battery tests; classes graph 16, =in 16, battery 16; graph==in True, in==battery True
+  (1+0) -> 2: 16 candidates, 26 anchored observers, 104 battery tests; classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  2 -> (1+0): 52 candidates, 28 anchored observers, 84 battery tests; classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  (2+0) -> 1: 20 candidates, 24 anchored observers, 60 battery tests; classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+== (C2) =in strictly coarser off the candidates: [] vs [] + [] ==
+  2 -> 2: =in-equal True; the empty test: pass vs fail
+  1 -> 1: =in-equal True; the empty test: pass vs fail
+  (1+0) -> 2: =in-equal True; the empty test: pass vs fail
+== (C3) not a congruence under plain Ex0 with non-determinate members (GC K1) ==
+  id_2 =in eta_2: True
+  id_2 o f = [-q(u0), +p(u1)] ; eta_2 o f = [-q(b), +p(u0)] + [-q(a), +p(u0)] ; =in-equal: False
+  under Ex0_sl, eta_2 o f (one labelled bundle) vs id_2 o f: anchored observers separating: 0
+== (D) incarnation: members at inhabited domains are material; out of 0 the empty arrow is a member ==
+   {'members': 515, 'proper_subs': 2587, 'member_subs': 0}
+  empty is a member of |- 0^bot, 1: True; [-q(a)] is too: True
+  empty is a member of |- 0^bot, 2: True; [-q(a)] is too: True
+== (E) R3 and R4 ==
+  [+q(b)] against empty: pass, against [-q(a)]: fail
+  4 functions 2 -> 2: classes under the 20 sequent tests 1; under 156 battery tests 4
+vx verdict counters (overflow counted apart): {'verdicts': 76812, 'fail': 32495, 'pass': 44316, 'h3c': 1}

@@ -1,0 +1,23 @@
+start 2026-11-28T09:34:37Z
+d5_table exit 0 491s
+d1b_cyclic exit 124 900s (timeout 900)
+d6_beyond exit 0 536s
+d1d_par exit 0 391s
+s0_smoke exit 0 1s
+s1_terms exit 0 0s
+s2_misc exit 0 1s
+s3_mixed exit 0 0s
+d1d_marg exit 0 1s
+d4_compose exit 0 0s
+d6_min2 exit 0 1s
+d1e_biorth exit 0 479s
+xcheck exit 0 127s
+s7_cyclic_rest exit 0 236s
+v1_pack_pads exit 0 1s
+d1a_members exit 0 79s
+s4_enlarged exit 0 3s
+s5_other_exec exit 0 7s
+s6_d1e_more exit 0 60s
+d1b_check exit 0 2415s
+all done 2026-11-28T10:14:52Z
+d1b_cyclic (second run) exit 124 1800s (timeout 1800)

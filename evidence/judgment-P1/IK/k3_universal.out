@@ -1,0 +1,11 @@
+(1) products C -> N x X, pi_i o <f,g> against f, g: {'cases': 12, 'ps_e1e2_mismatch': 0, 'fun_mismatch': 0, 'tests': 480, 'sep': 0, 'undecided': 1, 'nonmember_shape': 0}
+(2) coproducts, [f,g] o inl ~ps f and [f,g] o inr ~ps g on E1 and E2: {'cases': 24, 'beta_ps_fail': 0}
+(3) [z,s] o u executed: E1 0->0 | w0+1->w0+1 | E2 w0+1->w0+1 | 0->0; ~ps eta_N: True
+    u o [z,s] executed: E1 inl(w0)->a | inr(w0)->inr(w0) | E2 inr(w0)->inr(w0) | inl(w0)->a
+    batteries: [z,s] o u vs id_N: 120 tests, 0 separations, 0 undecided; u o [z,s] vs id_(1+N): 120 tests, 0 separations, 0 undecided
+    membership of [z,s] and u (sequent tests, both executors): True, True
+(4) j o i = pair(w0,a)->pair(w0,a) | pair(w0,b)->pair(w0,b) ; i o j = inl(w0)->inl(w0) | inr(w0)->inr(w0) ; vs identities: 0 and 0 separations (100 tests each; 0, 0 undecided)
+(5) arrows A -> 1 against !_A: {'cases': 8, 'sep': 0, 'undecided': 0}
+(6a) random located P at {p0: N, p1: 2, o: N x 2} (1-3 stars), functional on par-points (s <= 2) with outputs in the window (numerals <= 3): {'P': 1489, 'functional': 32, 'constant': 15, 'on_p0': 16, 'on_p1': 1, 'joint': 0, 'undecided': 0}
+(6b) rectangle lemma: 49 terms of N x N (entries 0, 1, 2, x, s(x), y, s(y)); missing exactly one point of [0,5]^2: 0
+time 4.7s

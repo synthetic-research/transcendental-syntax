@@ -1,0 +1,3 @@
+vx verdict categories: {'fail': 1375, 'h3c': 990, 'pass': 507, 'inf': 128}
+{'unions': 3000, 'vta_agree': 3000, 'vta_differ': 0, 'gcx_cmp': 1553, 'gcx_agree': 1553, 'gcx_differ': 0, 'gcx_unknown': 0, 'vx_overflow': 0}
+vx verdict counters (overflow counted apart): {'verdicts': 3000, 'fail': 1375, 'h3c': 990, 'pass': 507, 'inf': 128}

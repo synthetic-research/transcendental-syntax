@@ -1,0 +1,5 @@
+2 -> 3: {'tests': 180, 'passes': 38, 'overflow': 0, 'mismatch': 0} (36s)
+3 -> 2: {'tests': 180, 'passes': 42, 'overflow': 0, 'mismatch': 0} (92s)
+3 -> 3: {'tests': 180, 'passes': 30, 'overflow': 0, 'mismatch': 0} (118s)
+(2x2) -> 2: {'tests': 180, 'passes': 20, 'overflow': 0, 'mismatch': 0} (137s)
+2 -> (2x2): {'tests': 180, 'passes': 3, 'overflow': 0, 'mismatch': 0} (168s)

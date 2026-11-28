@@ -1,0 +1,24 @@
+id vs [-i(a)]+[+o(w)]                         pass     {'why': '1 classes', 'ndiag': 1}
+id vs probe (a,b)                             fail     {'why': '0 classes', 'ndiag': 0}
+id vs probe (a,b) + []                        pass     {'why': '1 classes', 'ndiag': 1}
+eta vs [-i(v)]+[+o(w)]                        pass     {'why': '1 classes', 'ndiag': 2}
+gen vs probe (a,b)                            pass     {'why': '1 classes', 'ndiag': 1}
+gen vs probe (a,a)                            pass     {'why': '1 classes', 'ndiag': 1}
+id vs cyclic [-i(u), +o(a)]                   fail     {'why': 'inf', 'ndiag': 5}
+id vs cyclic [-i(u), +o(a)] + []              fail     {'why': 'inf', 'ndiag': 6}
+swap vs cyclic [-i(b), +o(a)] + []            fail     {'why': 'inf', 'ndiag': 6}
+const a vs cyclic [-i(b), +o(a)] + [] (walk b-a-b) fail     {'why': 'inf', 'ndiag': 6}
+const b vs cyclic [-i(b), +o(a)] + [] (no walk) pass     {'why': '1 classes', 'ndiag': 1}
+id vs [-i(a)] + eps + eps (two consumers)     fail     {'why': 'test split: unifiable guards'}
+P=[+i(x),-o(*),-o(*)] vs [-i(*)]+eps          fail     {'why': 'H3_c: skeleton ray with 2 partners'}
+empty vs [-i(a)]                              pass     {'why': '1 classes', 'ndiag': 1}
+empty vs [-i(a)]+eps                          fail     {'why': '2 classes', 'ndiag': 2}
+untyped junk test                             fail     {'why': 'untyped'}
+delta o f        : [-o0(a), -o1(a), +i(b)] + [-o0(e1_0:2), -o1(e1_0:2), +i(a)] {'overflow': False, 'infinite': False, 'ndiag': 2, 'frozen': 0}
+(f par f) o delta: [-o1(a), +i(b), -o0(a)] + [-o1(e3_0:2), +i(a), -o0(e3_1:2)] {'overflow': False, 'infinite': False, 'ndiag': 2, 'frozen': 0}
+Diag o f         : [-o(pair(a,a)), +i(b)] + [-o(pair(e5_0:2,e5_0:2)), +i(a)]
+(f x f) o Diag   : [-o(pair(e14_0:2,e14_1:2)), +i(a)] + [-o(pair(a,a)), +i(b)]
+eps o f          : [+i(b)] + [+i(a)] 0
+eps o empty      : [pad(e18_0:2)] 1 typed: False
+delta o empty    : [-o0(e19_0:2), -o1(e19_0:2), pad(e19_0:2)] | (0 par 0) o delta: [pad(e20_0:2), +i(e20_0:2), pad(e20_0:2)]
+mismatches: 0

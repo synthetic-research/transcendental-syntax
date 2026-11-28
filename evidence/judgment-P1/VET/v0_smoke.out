@@ -1,0 +1,26 @@
+id_2 vs [-p(a)]+[+q(a)]                                      pass       expected pass       ok
+id_2 vs [-p(a)]+[+q(b)]                                      fail       expected fail       ok
+eta_2 vs [-p(a)]+[+q(a)]                                     pass       expected pass       ok
+eta_2 vs [-p(x)]+[+q(w)]                                     pass       expected pass       ok
+id_2 vs [-p(x)]+[+q(w)]                                      pass       expected pass       ok
+empty vs [-p(a)]+[+q(w)]                                     fail       expected fail       ok
+empty vs [-p(a)]                                             pass       expected pass       ok
+[+q(x),-q(y)] alone at {q:2}                                 inf        expected inf        ok
+[] alone                                                     pass       expected pass       ok
+[]+[] alone                                                  fail       expected fail       ok
+empty alone                                                  fail       expected fail       ok
+id_2 vs [-p(v),+q(a)]                                        inf        expected inf        ok
+eta_2 vs [-p(v),+q(a)]                                       inf        expected inf        ok
+eta_2 vs copycat                                             h3c        expected h3c        ok
+  K1 composite: [-q(b), +p(u0)] + [-q(a), +p(u0)] {'diagrams': 2, 'concealed': 0, 'frozen': 0}
+K1: two stars                                                2          expected 2          ok
+K1: eta o f vs [-p(*)]+eps                                   h3c        expected h3c        ok
+K1: f vs [-p(*)]+eps                                         pass       expected pass       ok
+K1 sliced vs [-p(*)]+eps                                     pass       expected pass       ok
+id_2 o0 empty (conceal)                                      (empty)    expected (empty)    ok
+  id_2 o empty (freeze): [-q(u0), pad(u0)]
+id_2 o empty (freeze) one star                               1          expected 1          ok
+  swap o id_2: [-q(a), +p(b)] + [-q(b), +p(a)]
+swap o id_2 ~ps swap                                         True       expected True       ok
+graph swap                                                   [('a', 'b'), ('b', 'a')] expected [('a', 'b'), ('b', 'a')] ok
+ALL OK

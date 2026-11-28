@@ -1,0 +1,13 @@
+(A) dangling-ray lemma: {'unions': 600, 'diagrams': 1120, 'free_cut_rays': 590, 'lemma_violations': 0, 'onesided_unions': 320, 'cyclic_or_ovf': 0}
+(B) Ex0 = Ex on non-empty R_c-shaped composites: {'pairs': 420, 'differ': 0, 'concealed': 0, 'frozen': 0, 'undefined': 0}
+(C) absorption: {'h': 661, 'conceal_nonempty': 0, 'freeze_empty': 0, 'freeze_sep_exempt': 661, 'freeze_untyped_r00': 661, 'e': 661, 'pre_nonempty': 0}
+(D) M0: {'pairs': 1509, 'not_RA': 0, 'not_exh': 0, 'graph_mismatch': 0, 'triples': 1894, 'assoc_fail': 0, 'unit_fail': 0}
+(E) ('2', '2', '2', '2', 'conceal') {'triples': 200, 'assoc_fail': 0, 'fail_with_empty_mid': 0, 'fail_without_empty_mid': 0, 'empty_mid': 6, 'rel_fail': 0, 'undefined': 0}
+(E) ('2', '2', '2', '2', 'freeze') {'triples': 200, 'assoc_fail': 6, 'fail_with_empty_mid': 6, 'fail_without_empty_mid': 0, 'empty_mid': 6, 'rel_fail': 0, 'undefined': 0}
+(E) ('2', '3', '2', '2', 'conceal') {'triples': 200, 'assoc_fail': 0, 'fail_with_empty_mid': 0, 'fail_without_empty_mid': 0, 'empty_mid': 16, 'rel_fail': 0, 'undefined': 0}
+(E) ('2', '3', '2', '2', 'freeze') {'triples': 200, 'assoc_fail': 16, 'fail_with_empty_mid': 16, 'fail_without_empty_mid': 0, 'empty_mid': 16, 'rel_fail': 0, 'undefined': 0}
+(E) ('1', '2', '2', '1', 'conceal') {'triples': 200, 'assoc_fail': 0, 'fail_with_empty_mid': 0, 'fail_without_empty_mid': 0, 'empty_mid': 22, 'rel_fail': 0, 'undefined': 0}
+(E) ('1', '2', '2', '1', 'freeze') {'triples': 200, 'assoc_fail': 22, 'fail_with_empty_mid': 22, 'fail_without_empty_mid': 0, 'empty_mid': 22, 'rel_fail': 0, 'undefined': 0}
+(E) ('3', '2', '3', '2', 'conceal') {'triples': 200, 'assoc_fail': 0, 'fail_with_empty_mid': 0, 'fail_without_empty_mid': 0, 'empty_mid': 22, 'rel_fail': 0, 'undefined': 0}
+(E) ('3', '2', '3', '2', 'freeze') {'triples': 200, 'assoc_fail': 22, 'fail_with_empty_mid': 22, 'fail_without_empty_mid': 0, 'empty_mid': 22, 'rel_fail': 0, 'undefined': 0}
+vx verdict counters (overflow counted apart): {'verdicts': 1983, 'pass': 661, 'fail': 661, 'untyped': 661}

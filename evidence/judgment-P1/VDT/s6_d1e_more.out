@@ -1,0 +1,3 @@
+(2x2) -> 2 (16 ground functions): {'tests': 300, 'in_adm_perp': 57, 'overflow': 0, 'member_checks': 342, 'member_fail': 0, 'cyclic_in_adm_perp': 0} (47s)
+1 -> (2x2) (4 ground functions): {'tests': 300, 'in_adm_perp': 59, 'overflow': 0, 'member_checks': 354, 'member_fail': 0, 'cyclic_in_adm_perp': 0} (48s)
+3 -> 3 (27 ground functions): {'tests': 300, 'in_adm_perp': 54, 'overflow': 0, 'member_checks': 324, 'member_fail': 0, 'cyclic_in_adm_perp': 0} (64s)

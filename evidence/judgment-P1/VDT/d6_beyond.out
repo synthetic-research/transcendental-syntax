@@ -1,0 +1,35 @@
+== (P)
+  delta o P        = [-o0(*), -o1(*), +i(e0_0:1), -o0(*), -o1(*)]
+  (P par P) o delta = [-o1(*), -o1(*), +i(e1_0:1), -o0(*), -o0(*)]
+  eps o P          = [+i(e2_0:1)]  frozen 0
+  copy law: holds (nose)
+  discard law: holds (nose)
+  member: False ; against [-i(*)] + eps: ('fail', {'why': 'H3_c: skeleton ray with 2 partners'})
+  2->2: a |-> (a,b), b |-> (b,b): copy holds (nose) ; discard holds (bounded, 72 tests) ; member False
+  1->2: [+i(x), -o(a), -o(b)]: copy holds (nose) ; discard holds (nose) ; member False
+== (O) the one-value precision
+  2 -> 1: x |-> v:1                f ~=_c f[value]: holds (bounded, 116 tests) | copy law: holds (bounded, 188 tests) | on the nose: False
+  1 -> 1x1: x |-> v:1x1            f ~=_c f[value]: holds (bounded, 122 tests) | copy law: holds (bounded, 374 tests) | on the nose: False
+  2 -> 2x1: x |-> pair(x, v:1)     f ~=_c f[value]: holds (bounded, 248 tests) | copy law: holds (bounded, 2432 tests) | on the nose: False
+== (U) the untyped universe (typing off; typed duality kept)
+  [+l(l)] + [] : generic point fail ; closed a pass ; closed b pass
+  id_2                                 ['closed output', 'closed output']
+  swap                                 ['closed output', 'closed output']
+  fresh x |-> v:2                      ["co-point part passes all closed points: True; f: fail; ground functions: ['pass']", "co-point part passes all closed points: True; f: fail; ground functions: ['pass']"]
+  fresh x |-> inl(v:1)                 ["co-point part passes all closed points: True; f: fail; ground functions: ['pass']", "co-point part passes all closed points: True; f: fail; ground functions: ['pass']"]
+  one-value fresh x |-> v:1 (2 -> 1)   ["co-point part passes all closed points: True; f: fail; ground functions: ['pass']", "co-point part passes all closed points: True; f: fail; ground functions: ['pass']"]
+  const * (2 -> 1)                     ['closed output', 'closed output']
+  partial point inl(u:1) of 2 against [+l(inl(l))] + []: fail
+== (M) minimality sweep at 1 -> 1 (<= 3 rays in all)
+   {'constellations': 2056, 'typed': 2056, 'members': 10, 'nonmembers': 2046, 'both_laws': 10}
+   non-member satisfying both laws: 3 rays: [+i(*), -o(*), -o(*)] | copy holds (nose) | discard holds (bounded, 26 tests)
+   non-member satisfying both laws: 3 rays: [+i(*), -o(*), -o(x:1)] | copy holds (bounded, 74 tests) | discard holds (bounded, 26 tests)
+   non-member satisfying both laws: 3 rays: [+i(*), -o(x:1), -o(x:1)] | copy holds (bounded, 74 tests) | discard holds (bounded, 26 tests)
+   non-member satisfying both laws: 3 rays: [+i(*), -o(x:1), -o(y:1)] | copy holds (bounded, 74 tests) | discard holds (bounded, 26 tests)
+   non-member satisfying both laws: 3 rays: [+i(x:1), -o(*), -o(*)] | copy holds (nose) | discard holds (nose)
+   non-member satisfying both laws: 3 rays: [+i(x:1), -o(*), -o(x:1)] | copy holds (nose) | discard holds (nose)
+   non-member satisfying both laws: 3 rays: [+i(x:1), -o(*), -o(y:1)] | copy holds (bounded, 74 tests) | discard holds (nose)
+   non-member satisfying both laws: 3 rays: [+i(x:1), -o(x:1), -o(x:1)] | copy holds (nose) | discard holds (nose)
+   non-member satisfying both laws: 3 rays: [+i(x:1), -o(x:1), -o(y:1)] | copy holds (bounded, 74 tests) | discard holds (nose)
+   non-member satisfying both laws: 3 rays: [+i(x:1), -o(y:1), -o(y:1)] | copy holds (bounded, 74 tests) | discard holds (nose)
+(301s)

@@ -1,0 +1,19 @@
+  A=1      B=0      Z2:    153 constellations,    153 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=1      B=0      Z1:    465 constellations,    465 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=1      B=(1x0)  Z2:    153 constellations,    153 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=1      B=(1x0)  Z1:   2346 constellations,   1596 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=2      B=0      Z2:   2346 constellations,   1830 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=2      B=0      Z1:   4371 constellations,   3655 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=2      B=(1x0)  Z2:   2346 constellations,   1830 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=2      B=(1x0)  Z1:  12090 constellations,   9180 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=(1+0)  B=0      Z2:    465 constellations,    351 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=(1+0)  B=0      Z1:   2346 constellations,   1596 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=(1+0)  B=(1x0)  Z2:    465 constellations,    351 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=(1+0)  B=(1x0)  Z1:   7503 constellations,   4851 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=3      B=0      Z2:   4371 constellations,   2145 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=3      B=0      Z1:   7503 constellations,   4465 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=3      B=(1x0)  Z2:   4371 constellations,   2145 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=3      B=(1x0)  Z1:  18528 constellations,  11628 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  Z1: [+p(inr z), -q(z)] typed True, against [-p(a)]: fail, against [-p(a)] + []: pass
+  Z1: arrows 0 -> 2 and their verdicts on [-p(y:0)] + [+q(c)], empty, []: {'empty': ('fail', 'fail', 'fail', 'pass'), '[+p(z),-q(a)]': ('pass', 'fail', 'pass', 'fail'), '[+p(z),-q(b)]': ('fail', 'pass', 'pass', 'fail')}
+vx verdict counters (overflow counted apart): {'verdicts': 47806, 'pass': 1404, 'fail': 11313, 'h3c': 34689, 'inf': 400}

@@ -1,0 +1,14 @@
+(A) 1 -> 2: {'tests': 400, 'in_adm_perp': 73, 'overflow': 0, 'member_checks': 584, 'member_fail': 0, 'cyclic_in_adm_perp': 0} ; cyclic sweep: {'single_hubs': 9, 'single_in_adm_perp': 0, 'split_hubs': 16, 'split_in_adm_perp': 0, 'overflow': 0}
+(A) 2 -> 2: {'tests': 400, 'in_adm_perp': 63, 'overflow': 0, 'member_checks': 504, 'member_fail': 0, 'cyclic_in_adm_perp': 0} ; cyclic sweep: {'single_hubs': 21, 'single_in_adm_perp': 0, 'split_hubs': 100, 'split_in_adm_perp': 0, 'overflow': 0}
+(A) 2 -> 3: {'tests': 400, 'in_adm_perp': 60, 'overflow': 0, 'member_checks': 480, 'member_fail': 0, 'cyclic_in_adm_perp': 0} ; cyclic sweep: {'single_hubs': 32, 'single_in_adm_perp': 0, 'split_hubs': 50, 'split_in_adm_perp': 0, 'overflow': 0}
+(A) 3 -> 2: {'tests': 400, 'in_adm_perp': 84, 'overflow': 0, 'member_checks': 672, 'member_fail': 0, 'cyclic_in_adm_perp': 0} ; cyclic sweep: {'single_hubs': 32, 'single_in_adm_perp': 0, 'split_hubs': 144, 'split_in_adm_perp': 0, 'overflow': 0}
+(473s)
+(B) 1 -> 2: {'tests': 1, 'fun_checks': 2, 'fun_fail': 0, 'mem_checks': 10, 'mem_expected_fail': 10, 'mem_fail': 10, 'mem_pass_when_no_pair': 0, 'overflow': 0} ; co-point part: closed points all pass / generic point: [(True, 'fail')]
+(B) 2 -> 2: {'tests': 2, 'fun_checks': 8, 'fun_fail': 0, 'mem_checks': 20, 'mem_expected_fail': 17, 'mem_fail': 17, 'mem_pass_when_no_pair': 0, 'overflow': 0} ; co-point part: closed points all pass / generic point: [(True, 'fail')]
+(B) 2 -> 3: {'tests': 6, 'fun_checks': 54, 'fun_fail': 0, 'mem_checks': 60, 'mem_expected_fail': 43, 'mem_fail': 43, 'mem_pass_when_no_pair': 0, 'overflow': 0} ; co-point part: closed points all pass / generic point: [(True, 'fail')]
+(B) 1 -> (2x2): {'tests': 6, 'fun_checks': 24, 'fun_fail': 0, 'mem_checks': 60, 'mem_expected_fail': 55, 'mem_fail': 55, 'mem_pass_when_no_pair': 0, 'overflow': 0} ; co-point part: closed points all pass / generic point: [(True, 'fail')]
+    example test: [-i(*)] + [+o(a), -q(a), -qq(b)] + [+o(b), -q(b), -qq(a)] + [+q(y:2), +qq(y:2)] + []
+    generic output [+i(x), -o(v:2)]      ('fail', {'why': 'inf', 'ndiag': 2})
+    const a                              ('pass', {'why': '1 classes', 'ndiag': 1})
+    const b                              ('pass', {'why': '1 classes', 'ndiag': 1})
+(479s)

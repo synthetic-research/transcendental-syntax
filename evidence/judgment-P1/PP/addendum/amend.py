@@ -117,6 +117,8 @@ def main(argv):
                   "K3 as one equivalence theorem, against TermCategory (review 33, amendment 6)", "theorem"])
     added.append(["G2", "(new)", "(new)", "TranscendentalSyntax.SourceStellar.Term.ground_iff_forall_not_hasVar",
                   "new", "FreeTermLifts.Ground's form of Term.Ground (planned in the package)", "theorem"])
+    added.append(["E0", "(new)", "(new)", LS + "CategoryData.categoryLaws", "new",
+                  "the link lemma: every CategoryData is a case of CategoryLaws (decision of 7237456343)", "theorem"])
     allrows = rows + added + accounted
     research = [r[2] for r in allrows if r[2] != "(new)"]
     missing = [n for n in decl_mod if n not in set(research)]

@@ -1,0 +1,7 @@
+A -> B           cands total fn copy(Rel)  discard  copy dis.  discard dis.
+N -> 2             152       39        81       84          0             0
+2 -> N              28        6        10       20          0             0
+N -> N             102       21        49       52          0             0
+undecided verdict pairs (counted apart): 0
+bounds: fibres and exhaustiveness on numerals <= 6; executors E1 VB 8, E2 K 3
+time 5.2s

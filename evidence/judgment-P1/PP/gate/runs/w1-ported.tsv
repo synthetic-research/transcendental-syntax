@@ -1,0 +1,52 @@
+TranscendentalSyntax.SourceStellar.ClassLinearity.DependencyDart.not_reverses_self	theorem	760637651	{σ} {Φ} {B} (t)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.DependencyDart.reverses_symm	theorem	2538037122	{σ} {Φ} {B} {t} {u} (h)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.LWalk	inductive	3347446974	{σ} {Φ} {B} (a) (a) (a)	14394751221846303854	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.LWalk.exists_cyclic	theorem	48433563	{σ} {Φ} {B} (N) (n) (a) {t} {l} (a) (a)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.LWalk.of_dependencyWalk	theorem	4283828744	{σ} {Φ} {B} {t} {l} (h)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.LWalk.snoc_inv	theorem	753331780	{σ} {Φ} {B} {n} {t} {l} (a)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.LWalk.unrestrict	theorem	4161899821	{σ} {Φ} {B} {K} {n} {t} {l} (h)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.Lifts	def	3020838376	{σ} {Φ} {B} (δ) (d) (t)	1030402822	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.RawConstellation.classLinearity	theorem	521450785	{σ} {Φ} {B} {N} {o} (hN) (hup) (hfin) (d) (ho)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.RawConstellation.classLinearity_atMostOnePartner	theorem	1109835825	{σ} {Φ} {B} {N} {o} (hN) (hone) (hfin) (d) (ho)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.dHeadPos	def	1325874683	{σ} {Φ} {B} (δ) (d)	2035546427	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.dHeadPos_reverse	theorem	3008508852	{σ} {Φ} {B} {δ} (e) (b)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.dTailPos	def	1325874683	{σ} {Φ} {B} (δ) (d)	2453911049	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.dTailPos_reverse	theorem	451951387	{σ} {Φ} {B} {δ} (e) (b)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.dartHead_reverse	theorem	3631870529	{σ} {Φ} {B} {δ} (e) (b)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.exists_lift	theorem	605960791	{σ} {Φ} {B} {δ} (hup) (hsat) {t} {v} (hv)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.exists_lift_walk	theorem	1087348516	{σ} {Φ} {B} {δ} (hup) (hsat) {n} {t} {l} (a) {v} (a)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.RawConstellation.exists_onCycle_of_not_treeComponent	theorem	4133006286	{σ} {Φ} {B} {N} {o} (hup) (δ) (hsat) {v₀} (hv₀) (h)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.hasVertexAt_across	theorem	1586090285	{σ} {R} {R'} {S} {S'} (h) (d) {j} (a)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.hasVertexAt_across_iff	theorem	4245121959	{σ} {R} {R'} {S} {S'} (h) (d) {j}	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.iter	def	1251401339	{α} (F) (a) (a)	18227890484362963196	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.iter_add	theorem	493676922	{α} (F) (m) (n) (x)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.lift_forward	theorem	2070142128	{σ} {Φ} {B} {δ} {d} {d'} {t} {u} (hd) (hd') (hf)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.linkPattern_component_eq	theorem	2492683467	{σ} {R} {R'} {S} {S'} (h) (N) (o)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.linkPattern_restrict	theorem	3104043089	{σ} {R} {R'} {S} {S'} (h) (K)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.linkPattern_treeComponent_iff	theorem	4130106890	{σ} {R} {R'} {S} {S'} {N} {o} (h)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.ClassLinearity.nonBacktracking_append	theorem	3862980960	{g} {u} {v} {w} {ds₁} {ds₂} {a} {b} (a) (a) (a) (a) (a)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.RawConstellation.treeComponent_of_class	theorem	1492803892	{σ} {Φ} {B} {N} {o} (hup) (hfin) (d) (ho)	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.SourceStellar.RawConstellation.unique_class_at	theorem	2005970249	{σ} {Φ} {B} {N} (hN) (hone) (hfin) {d} {d'} {j} (hd) (hd')	-	TranscendentalSyntax.ClassLinearity
+TranscendentalSyntax.PermutationCount.allPerms	def	1598589137	{α} (a)	13555951620615416312	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.erase_of_mem_insertEverywhere	theorem	1804746553	{α} [inst] {a} {l} {s} (ha) (h)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.exists_factorial_add_lt_sq	theorem	2538331909	(m)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.exists_injective_fin_of_mem	theorem	2184353642	{α} (M)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.exists_injective_fin_sq	theorem	2418685401	(a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.exists_injective_of_nodup	theorem	874727728	{α} {M} (h)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.factorial	def	2546708756	(a)	14010630437764860942	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.factorial_doubling	theorem	1404295599	(m) (k)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.factorial_pos	theorem	2033322695	(n)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.factorial_succ	theorem	1480724855	(n)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.insertEverywhere	def	742862727	{α} (a) (a)	1541128286044796182	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.length_allPerms	theorem	2117379012	{α} (l)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.length_flatMap_const	theorem	2571777271	{α} {β} {f} {k} {L} (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.length_insertEverywhere	theorem	1813654049	{α} (a) (l)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.length_of_mem_allPerms	theorem	1690874994	{α} {l} {s} (h)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.mem_allPerms	theorem	1587421666	{α} {l} {s}	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.mem_insertEverywhere	theorem	2379344425	{α} {a} {l} {s}	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.nodup_allPerms	theorem	2837237053	{α} {l} (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.nodup_flatMap_of	theorem	2793167527	{α} {β} {f} {L} (a) (a) (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.nodup_insertEverywhere	theorem	2398398510	{α} {a} {l} (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.nodup_map_of_injective	theorem	3791651497	{α} {β} {f} (hf) {l} (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.not_injective_sq	theorem	1768150860	{S} {T} {a} {b} (hS) (hT) (hab)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.two_mul_le_sq	theorem	3527189464	{n} {m} (h)	-	TranscendentalSyntax.PermutationCount

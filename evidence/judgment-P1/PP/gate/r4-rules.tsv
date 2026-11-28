@@ -1,0 +1,12 @@
+# R4: the package's G2 vocabulary, research constant -> final constant (exact names; they take
+# precedence over the prefix renaming). FreeTermLifts.HasVar and Term.HasVar take their arguments in
+# the same order (x, then the term), and so do Ground and Term.Ground, so no permutation is needed.
+TranscendentalSyntax.SourceStellar.FreeTermLifts.HasVar	TranscendentalSyntax.SourceStellar.Term.HasVar
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Ground	TranscendentalSyntax.SourceStellar.Term.Ground
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection	TranscendentalSyntax.SourceStellar.IndexBijection
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection.mk	TranscendentalSyntax.SourceStellar.IndexBijection.mk
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection.toFun	TranscendentalSyntax.SourceStellar.IndexBijection.forward
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection.invFun	TranscendentalSyntax.SourceStellar.IndexBijection.backward
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection.left_inv	TranscendentalSyntax.SourceStellar.IndexBijection.leftInv
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection.right_inv	TranscendentalSyntax.SourceStellar.IndexBijection.rightInv
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection.trans	TranscendentalSyntax.SourceStellar.IndexBijection.trans

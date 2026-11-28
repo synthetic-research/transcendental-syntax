@@ -1,0 +1,5 @@
+(C) cyclic test, points a, b, v, inl(x), inr(x):
+    P_sh        : ['pass', 'pass', 'inf', 'pass', 'pass']
+    Resolution B: ['pass', 'pass', 'inf', 'pass', 'pass']
+(T) {'tests': 3309, 'changed_by_B': 1686, 'tree_reject_P_sh': 0, 'cyclic_generic_reject_P_sh': 0, 'in_basis_perp_P_sh': 82, 'tree_reject_B': 0, 'cyclic_generic_reject_B': 0, 'in_basis_perp_B': 1007}
+vx verdict counters (overflow counted apart): {'verdicts': 33100, 'pass': 7470, 'inf': 1033, 'h3c': 17730, 'fail': 6867}

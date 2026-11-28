@@ -1,0 +1,3 @@
+gvh crashes on a pad inside a split alternative, rerun with pads erased: 144
+internal-site replicating tests: {'n': 109, 'tfa_ovf': 30, 'tfb_ovf': 30, 'mine_ovf': 0, 'tfa_dis': 0, 'tfb_dis': 0}
+copy-law tree tests: {'n': 900, 'tfa_ovf': 0, 'tfb_ovf': 0, 'mine_ovf': 0, 'tfa_dis': 0, 'tfb_dis': 0}

@@ -1,0 +1,40 @@
+TranscendentalSyntax.SourceStellar.Term.ground_subst	theorem	2393226988	{σ} {α} (hα) (t)	-	Probe.SeparationTerms
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Lifts	def	1369115882	{σ} {K} (A) (p) (s)	2613121265	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Lifts.precomp	def	2739660947	{σ} {K} {A} {A'} {τ} (hτ) {p} {s} (u)	3606361589	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Solvable	def	1358541279	{σ} {K} (A) (p) (s)	708643361	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Solvable.precomp	theorem	1738063884	{σ} {K} {A} {A'} {τ} (hτ) {p} {s} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Subterm	def	3763791283	{σ} (s) (t)	2345777507	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Subterm.refl	theorem	2479832866	{σ} (t)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.TuplePresentation	structure	1126822843	(σ) (K) (HomΔE) (HomEΓ) (HomΔΓ)	8021869185314557883	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.TuplePresentation.exists_iff_solvable	theorem	3902401863	{σ} {K} {HomΔE} {HomEΓ} {HomΔΓ} (P) (p) (s)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.TuplePresentation.sections_bijection	theorem	3713566778	{σ} {K} {HomΔE} {HomEΓ} {HomΔΓ} (P) (p) (s)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.TuplePresentation.liftsOfArrows	def	2593305923	{σ} {K} {HomΔE} {HomEΓ} {HomΔΓ} (P) (p) (s)	1793399181	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Typed	def	1684914188	{σ} (A) (u)	3707143842	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.UnusedAssignment	def	3845286871	{σ} {K} (A) (p)	4123142830	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.UnusedAssignment.ext	theorem	4195247027	{σ} {K} {A} {p} {v} {v'} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.UnusedAssignment.precomp	def	2580457400	{σ} {K} {A} {A'} {τ} (hτ) {p} (v)	2101396845	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Used	def	3853961447	{σ} {K} (p) (y)	2451687936	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.agree_of_lifts	theorem	2672664560	{σ} {K} {p} {s} {u} {u'} (hu) (hu') {y} (hy)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.comp	def	2805084577	{σ} {K} (p) (u) (a)	560883490	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.comp_eq_iff_agree	theorem	1690520863	{σ} {K} {p} {s} {u} {u'} (hu)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.comp_eq_of_agree	theorem	1899502628	{σ} {K} {p} {s} {u} {u'} (hu) (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.comp_precomp	theorem	59256853	{σ} {K} (p) (u) (τ)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.eq_of_subst_eq	theorem	219261014	{σ} {x} {t} {θ} {θ'} (hx) (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.hasVar_iff_subterm	theorem	1607867506	{σ} {x} {t}	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.hasVar_subst	theorem	2525366490	{σ} {θ} {y} {t}	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.lifts_bijection	theorem	3578720325	{σ} {K} (A) (p) (s)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.liftsBijection	def	4133939003	{σ} {K} (A) (p) (s)	2690175820	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.precomp	def	359680676	{σ} (u) (τ) (a)	1383470376	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.restrict	def	170742939	{σ} {K} {A} {p} {s} (u)	3287316713	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.restrict_precomp	theorem	3812614264	{σ} {K} {A} {A'} {τ} (hτ) {p} {s} (u)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subst_eq_self	theorem	2669052745	{σ} {t} {θ} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subst_eq_subst_iff	theorem	3710086989	{σ} {t} {θ} {θ'}	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.Term.subst_of_ground	theorem	2119278580	{σ} {t} (h) (θ)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt	def	95779641	{σ} (a) (a)	2836836022161685462	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt_app_cons	theorem	1732883600	{σ} (head) (args) (i) (π)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt_nil	theorem	3059851431	{σ} (t)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt_subst	theorem	3271622166	{σ} (θ) {t} {s} {π} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt_var_cons	theorem	2920949143	{σ} (y) (i) (π)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subterm_subst	theorem	734290334	{σ} (θ) {s} {t} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subterm_subst_of_hasVar	theorem	595882453	{σ} (θ) {x} {t} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.termTuples	def	2659136186	{σ} (A) (K)	1477862363	Probe.FreeTermLifts

@@ -1,0 +1,653 @@
+part 1, 1 -> 2: 3366 constellations, |S_fin| = 12: {'typed': 3366, 'nec_survivors': 12, 'members': 12, 'overflow': 0, 'member_not_shape': 0, 'shape_not_member': 0} (3s)
+part 1, 2 -> 1: 15674 constellations, |S_fin| = 15: {'typed': 15674, 'nec_survivors': 42, 'members': 42, 'overflow': 0, 'member_not_shape': 0, 'shape_not_member': 0} (9s)
+part 1, 2 -> 2: 23484 constellations, |S_fin| = 30: {'typed': 23484, 'nec_survivors': 72, 'members': 72, 'overflow': 0, 'member_not_shape': 0, 'shape_not_member': 0} (20s)
+  part 2, 2 -> 2 (|S_fin| = 30):
+     +o in one star                                          n=  36 members=   0 shape=   0
+     +o in one star + bystander                              n=   1 members=   0 shape=   0
+     +o in one star + duplicated star                        n=   3 members=   0 shape=   0
+     +o in one star + extra ray in every alternative         n=   2 members=   0 shape=   0
+     +o in one star + merged outputs                         n=   1 members=   0 shape=   0
+     +o in one star + no output in one star                  n=   1 members=   0 shape=   0
+     +o in one star + overlapping guard                      n=   3 members=   0 shape=   0
+     +o in one star + partial                                n=   1 members=   0 shape=   0
+     +o in one star + second +i                              n=   2 members=   0 shape=   0
+     +o in one star + second -o in one star                  n=   2 members=   0 shape=   0
+     +o in one star + unchanged                              n=   1 members=   0 shape=   0
+     R00 pad                                                 n=  24 members=  24 shape=  24
+     R00 pad + +o in one star                                n=   2 members=   0 shape=   0
+     R00 pad + R00 pad                                       n=   1 members=   1 shape=   1
+     R00 pad + bystander                                     n=   1 members=   0 shape=   0
+     R00 pad + merged outputs                                n=   1 members=   0 shape=   0
+     R00 pad + overlapping guard                             n=   4 members=   0 shape=   0
+     R00 pad + partial                                       n=   1 members=   0 shape=   0
+     R00 pad + second +i                                     n=   2 members=   0 shape=   0
+     R00 pad + second -o in one star                         n=   3 members=   0 shape=   0
+     R00 pad + unchanged                                     n=   2 members=   2 shape=   2
+     bystander                                               n=  37 members=   0 shape=   0
+     bystander + +o in one star                              n=   1 members=   0 shape=   0
+     bystander + R00 pad                                     n=   1 members=   0 shape=   0
+     bystander + extra ray in every alternative              n=   3 members=   0 shape=   0
+     bystander + ill-sorted pad                              n=   2 members=   0 shape=   0
+     bystander + partial                                     n=   2 members=   1 shape=   1
+     bystander + second -o in every alternative              n=   2 members=   0 shape=   0
+     bystander + unchanged                                   n=   1 members=   0 shape=   0
+     duplicated star                                         n=  27 members=   0 shape=   0
+     duplicated star + +o in one star                        n=   1 members=   0 shape=   0
+     duplicated star + extra ray in every alternative        n=   2 members=   0 shape=   0
+     duplicated star + ill-sorted pad                        n=   1 members=   0 shape=   0
+     duplicated star + no output in one star                 n=   1 members=   0 shape=   0
+     duplicated star + partial                               n=   1 members=   1 shape=   1
+     duplicated star + second -o in every alternative        n=   1 members=   0 shape=   0
+     duplicated star + unchanged                             n=   1 members=   0 shape=   0
+     extra ray in every alternative                          n=  25 members=   0 shape=   0
+     extra ray in every alternative + +o in one star         n=   1 members=   0 shape=   0
+     extra ray in every alternative + R00 pad                n=   1 members=   0 shape=   0
+     extra ray in every alternative + bystander              n=   2 members=   0 shape=   0
+     extra ray in every alternative + merged outputs         n=   1 members=   0 shape=   0
+     extra ray in every alternative + overlapping guard      n=   1 members=   1 shape=   1
+     extra ray in every alternative + partial                n=   2 members=   0 shape=   0
+     extra ray in every alternative + second +i              n=   1 members=   0 shape=   0
+     extra ray in every alternative + unchanged              n=   2 members=   0 shape=   0
+     ill-sorted pad                                          n=  30 members=   0 shape=   0
+     ill-sorted pad + R00 pad                                n=   1 members=   0 shape=   0
+     ill-sorted pad + duplicated star                        n=   1 members=   0 shape=   0
+     ill-sorted pad + ill-sorted pad                         n=   2 members=   0 shape=   0
+     ill-sorted pad + merged outputs                         n=   1 members=   0 shape=   0
+     merged outputs                                          n=  42 members=  12 shape=  12
+     merged outputs + +o in one star                         n=   1 members=   0 shape=   0
+     merged outputs + R00 pad                                n=   2 members=   1 shape=   1
+     merged outputs + duplicated star                        n=   1 members=   0 shape=   0
+     merged outputs + ill-sorted pad                         n=   3 members=   0 shape=   0
+     merged outputs + merged outputs                         n=   2 members=   1 shape=   1
+     merged outputs + partial                                n=   1 members=   0 shape=   0
+     merged outputs + second -o in every alternative         n=   4 members=   0 shape=   0
+     merged outputs + second -o in one star                  n=   2 members=   0 shape=   0
+     no output in one star                                   n=  26 members=   0 shape=   0
+     no output in one star + +o in one star                  n=   1 members=   0 shape=   0
+     no output in one star + R00 pad                         n=   2 members=   0 shape=   0
+     no output in one star + bystander                       n=   2 members=   0 shape=   0
+     no output in one star + duplicated star                 n=   3 members=   0 shape=   0
+     no output in one star + no output in one star           n=   1 members=   0 shape=   0
+     no output in one star + partial                         n=   1 members=   0 shape=   0
+     no output in one star + second +i                       n=   1 members=   0 shape=   0
+     no output in one star + second -o in one star           n=   1 members=   0 shape=   0
+     overlapping guard                                       n=  28 members=   7 shape=   7
+     overlapping guard + +o in one star                      n=   2 members=   0 shape=   0
+     overlapping guard + R00 pad                             n=   1 members=   1 shape=   1
+     overlapping guard + bystander                           n=   1 members=   0 shape=   0
+     overlapping guard + duplicated star                     n=   1 members=   0 shape=   0
+     overlapping guard + merged outputs                      n=   2 members=   1 shape=   1
+     overlapping guard + no output in one star               n=   1 members=   0 shape=   0
+     overlapping guard + second +i                           n=   4 members=   0 shape=   0
+     overlapping guard + second -o in every alternative      n=   1 members=   0 shape=   0
+     overlapping guard + second -o in one star               n=   1 members=   0 shape=   0
+     overlapping guard + unchanged                           n=   2 members=   1 shape=   1
+     partial                                                 n=  33 members=   8 shape=   8
+     partial + +o in one star                                n=   2 members=   0 shape=   0
+     partial + bystander                                     n=   1 members=   0 shape=   0
+     partial + duplicated star                               n=   1 members=   0 shape=   0
+     partial + extra ray in every alternative                n=   1 members=   0 shape=   0
+     partial + overlapping guard                             n=   2 members=   2 shape=   2
+     partial + partial                                       n=   1 members=   1 shape=   1
+     partial + second -o in one star                         n=   1 members=   0 shape=   0
+     second +i                                               n=  26 members=   0 shape=   0
+     second +i + +o in one star                              n=   1 members=   0 shape=   0
+     second +i + bystander                                   n=   2 members=   0 shape=   0
+     second +i + merged outputs                              n=   1 members=   0 shape=   0
+     second +i + no output in one star                       n=   2 members=   0 shape=   0
+     second +i + partial                                     n=   1 members=   0 shape=   0
+     second +i + second -o in every alternative              n=   1 members=   0 shape=   0
+     second +i + second -o in one star                       n=   3 members=   0 shape=   0
+     second +i + unchanged                                   n=   2 members=   0 shape=   0
+     second -o in every alternative                          n=  24 members=   0 shape=   0
+     second -o in every alternative + +o in one star         n=   1 members=   0 shape=   0
+     second -o in every alternative + duplicated star        n=   2 members=   0 shape=   0
+     second -o in every alternative + ill-sorted pad         n=   3 members=   0 shape=   0
+     second -o in every alternative + merged outputs         n=   1 members=   0 shape=   0
+     second -o in every alternative + no output in one star  n=   1 members=   0 shape=   0
+     second -o in every alternative + overlapping guard      n=   2 members=   0 shape=   0
+     second -o in every alternative + partial                n=   1 members=   0 shape=   0
+     second -o in every alternative + second +i              n=   1 members=   0 shape=   0
+     second -o in every alternative + unchanged              n=   2 members=   0 shape=   0
+     second -o in one star                                   n=  33 members=   0 shape=   0
+     second -o in one star + +o in one star                  n=   2 members=   0 shape=   0
+     second -o in one star + R00 pad                         n=   2 members=   0 shape=   0
+     second -o in one star + ill-sorted pad                  n=   1 members=   0 shape=   0
+     second -o in one star + no output in one star           n=   2 members=   0 shape=   0
+     second -o in one star + overlapping guard               n=   3 members=   0 shape=   0
+     second -o in one star + second +i                       n=   1 members=   0 shape=   0
+     second -o in one star + second -o in every alternative  n=   1 members=   0 shape=   0
+     second -o in one star + second -o in one star           n=   2 members=   0 shape=   0
+     second -o in one star + unchanged                       n=   2 members=   0 shape=   0
+     unchanged                                               n=  31 members=  31 shape=  31
+     unchanged + duplicated star                             n=   1 members=   0 shape=   0
+     unchanged + extra ray in every alternative              n=   4 members=   0 shape=   0
+     unchanged + ill-sorted pad                              n=   1 members=   0 shape=   0
+     unchanged + overlapping guard                           n=   2 members=   0 shape=   0
+     unchanged + second +i                                   n=   1 members=   0 shape=   0
+     unchanged + second -o in every alternative              n=   2 members=   0 shape=   0
+     unchanged + unchanged                                   n=   1 members=   1 shape=   1
+  part 2, 3 -> 2 (|S_fin| = 48):
+     +o in one star                                          n=  32 members=   0 shape=   0
+     +o in one star + R00 pad                                n=   2 members=   0 shape=   0
+     +o in one star + bystander                              n=   2 members=   0 shape=   0
+     +o in one star + duplicated star                        n=   1 members=   0 shape=   0
+     +o in one star + extra ray in every alternative         n=   1 members=   0 shape=   0
+     +o in one star + ill-sorted pad                         n=   1 members=   0 shape=   0
+     +o in one star + merged outputs                         n=   1 members=   0 shape=   0
+     +o in one star + no output in one star                  n=   1 members=   0 shape=   0
+     +o in one star + partial                                n=   1 members=   0 shape=   0
+     +o in one star + second -o in every alternative         n=   1 members=   0 shape=   0
+     +o in one star + second -o in one star                  n=   2 members=   0 shape=   0
+     +o in one star + unchanged                              n=   1 members=   0 shape=   0
+     R00 pad                                                 n=  25 members=  25 shape=  25
+     R00 pad + +o in one star                                n=   1 members=   0 shape=   0
+     R00 pad + bystander                                     n=   1 members=   0 shape=   0
+     R00 pad + duplicated star                               n=   1 members=   0 shape=   0
+     R00 pad + extra ray in every alternative                n=   1 members=   0 shape=   0
+     R00 pad + ill-sorted pad                                n=   1 members=   0 shape=   0
+     R00 pad + no output in one star                         n=   1 members=   0 shape=   0
+     R00 pad + overlapping guard                             n=   2 members=   1 shape=   1
+     R00 pad + second +i                                     n=   4 members=   0 shape=   0
+     R00 pad + second -o in one star                         n=   5 members=   0 shape=   0
+     R00 pad + unchanged                                     n=   1 members=   1 shape=   1
+     bystander                                               n=  36 members=   0 shape=   0
+     bystander + +o in one star                              n=   1 members=   0 shape=   0
+     bystander + R00 pad                                     n=   1 members=   0 shape=   0
+     bystander + bystander                                   n=   3 members=   0 shape=   0
+     bystander + duplicated star                             n=   1 members=   0 shape=   0
+     bystander + ill-sorted pad                              n=   1 members=   0 shape=   0
+     bystander + no output in one star                       n=   1 members=   0 shape=   0
+     bystander + overlapping guard                           n=   1 members=   0 shape=   0
+     bystander + second +i                                   n=   2 members=   0 shape=   0
+     bystander + second -o in every alternative              n=   1 members=   0 shape=   0
+     bystander + second -o in one star                       n=   2 members=   0 shape=   0
+     bystander + unchanged                                   n=   1 members=   0 shape=   0
+     duplicated star                                         n=  39 members=   0 shape=   0
+     duplicated star + R00 pad                               n=   1 members=   0 shape=   0
+     duplicated star + duplicated star                       n=   1 members=   0 shape=   0
+     duplicated star + extra ray in every alternative        n=   2 members=   0 shape=   0
+     duplicated star + merged outputs                        n=   1 members=   0 shape=   0
+     duplicated star + second +i                             n=   2 members=   0 shape=   0
+     duplicated star + second -o in every alternative        n=   1 members=   0 shape=   0
+     extra ray in every alternative                          n=  31 members=   0 shape=   0
+     extra ray in every alternative + +o in one star         n=   2 members=   0 shape=   0
+     extra ray in every alternative + R00 pad                n=   2 members=   0 shape=   0
+     extra ray in every alternative + duplicated star        n=   1 members=   0 shape=   0
+     extra ray in every alternative + extra ray in every alternative n=   1 members=   0 shape=   0
+     extra ray in every alternative + overlapping guard      n=   2 members=   1 shape=   1
+     extra ray in every alternative + second -o in every alternative n=   2 members=   0 shape=   0
+     ill-sorted pad                                          n=  27 members=   0 shape=   0
+     ill-sorted pad + +o in one star                         n=   1 members=   0 shape=   0
+     ill-sorted pad + R00 pad                                n=   1 members=   0 shape=   0
+     ill-sorted pad + bystander                              n=   1 members=   0 shape=   0
+     ill-sorted pad + duplicated star                        n=   1 members=   0 shape=   0
+     ill-sorted pad + no output in one star                  n=   2 members=   0 shape=   0
+     ill-sorted pad + overlapping guard                      n=   1 members=   0 shape=   0
+     ill-sorted pad + partial                                n=   2 members=   0 shape=   0
+     ill-sorted pad + second +i                              n=   1 members=   0 shape=   0
+     ill-sorted pad + unchanged                              n=   1 members=   0 shape=   0
+     merged outputs                                          n=  28 members=  10 shape=  10
+     merged outputs + +o in one star                         n=   2 members=   0 shape=   0
+     merged outputs + R00 pad                                n=   1 members=   0 shape=   0
+     merged outputs + bystander                              n=   3 members=   0 shape=   0
+     merged outputs + duplicated star                        n=   1 members=   0 shape=   0
+     merged outputs + extra ray in every alternative         n=   1 members=   0 shape=   0
+     merged outputs + ill-sorted pad                         n=   1 members=   0 shape=   0
+     merged outputs + merged outputs                         n=   1 members=   1 shape=   1
+     merged outputs + no output in one star                  n=   1 members=   0 shape=   0
+     merged outputs + overlapping guard                      n=   4 members=   1 shape=   1
+     merged outputs + partial                                n=   3 members=   1 shape=   1
+     merged outputs + second -o in every alternative         n=   2 members=   0 shape=   0
+     merged outputs + second -o in one star                  n=   1 members=   0 shape=   0
+     merged outputs + unchanged                              n=   1 members=   0 shape=   0
+     no output in one star                                   n=  23 members=   0 shape=   0
+     no output in one star + bystander                       n=   1 members=   0 shape=   0
+     no output in one star + duplicated star                 n=   3 members=   0 shape=   0
+     no output in one star + extra ray in every alternative  n=   1 members=   0 shape=   0
+     no output in one star + ill-sorted pad                  n=   2 members=   0 shape=   0
+     no output in one star + partial                         n=   2 members=   0 shape=   0
+     no output in one star + second +i                       n=   1 members=   0 shape=   0
+     no output in one star + second -o in every alternative  n=   2 members=   0 shape=   0
+     no output in one star + unchanged                       n=   2 members=   0 shape=   0
+     overlapping guard                                       n=  29 members=  11 shape=  11
+     overlapping guard + duplicated star                     n=   1 members=   0 shape=   0
+     overlapping guard + merged outputs                      n=   1 members=   1 shape=   1
+     overlapping guard + no output in one star               n=   1 members=   0 shape=   0
+     overlapping guard + second +i                           n=   1 members=   0 shape=   0
+     overlapping guard + second -o in every alternative      n=   1 members=   0 shape=   0
+     partial                                                 n=  26 members=   4 shape=   4
+     partial + +o in one star                                n=   1 members=   0 shape=   0
+     partial + R00 pad                                       n=   1 members=   0 shape=   0
+     partial + bystander                                     n=   2 members=   0 shape=   0
+     partial + merged outputs                                n=   2 members=   0 shape=   0
+     partial + no output in one star                         n=   1 members=   0 shape=   0
+     partial + partial                                       n=   1 members=   1 shape=   1
+     partial + second -o in every alternative                n=   1 members=   0 shape=   0
+     partial + second -o in one star                         n=   2 members=   0 shape=   0
+     second +i                                               n=  28 members=   0 shape=   0
+     second +i + +o in one star                              n=   1 members=   0 shape=   0
+     second +i + R00 pad                                     n=   2 members=   0 shape=   0
+     second +i + bystander                                   n=   1 members=   0 shape=   0
+     second +i + duplicated star                             n=   2 members=   0 shape=   0
+     second +i + ill-sorted pad                              n=   1 members=   0 shape=   0
+     second +i + partial                                     n=   1 members=   0 shape=   0
+     second +i + second +i                                   n=   1 members=   0 shape=   0
+     second +i + second -o in every alternative              n=   3 members=   0 shape=   0
+     second +i + second -o in one star                       n=   1 members=   0 shape=   0
+     second +i + unchanged                                   n=   1 members=   0 shape=   0
+     second -o in every alternative                          n=  30 members=   0 shape=   0
+     second -o in every alternative + +o in one star         n=   1 members=   0 shape=   0
+     second -o in every alternative + bystander              n=   1 members=   0 shape=   0
+     second -o in every alternative + duplicated star        n=   1 members=   0 shape=   0
+     second -o in every alternative + ill-sorted pad         n=   2 members=   0 shape=   0
+     second -o in every alternative + merged outputs         n=   2 members=   0 shape=   0
+     second -o in every alternative + overlapping guard      n=   1 members=   0 shape=   0
+     second -o in every alternative + partial                n=   1 members=   0 shape=   0
+     second -o in every alternative + second +i              n=   1 members=   0 shape=   0
+     second -o in one star                                   n=  28 members=   0 shape=   0
+     second -o in one star + R00 pad                         n=   2 members=   0 shape=   0
+     second -o in one star + duplicated star                 n=   2 members=   0 shape=   0
+     second -o in one star + extra ray in every alternative  n=   2 members=   0 shape=   0
+     second -o in one star + merged outputs                  n=   2 members=   0 shape=   0
+     second -o in one star + no output in one star           n=   1 members=   0 shape=   0
+     second -o in one star + overlapping guard               n=   1 members=   0 shape=   0
+     second -o in one star + second -o in one star           n=   2 members=   0 shape=   0
+     second -o in one star + unchanged                       n=   2 members=   0 shape=   0
+     unchanged                                               n=  39 members=  39 shape=  39
+     unchanged + bystander                                   n=   2 members=   0 shape=   0
+     unchanged + ill-sorted pad                              n=   2 members=   0 shape=   0
+     unchanged + merged outputs                              n=   1 members=   0 shape=   0
+     unchanged + partial                                     n=   1 members=   0 shape=   0
+     unchanged + second +i                                   n=   1 members=   0 shape=   0
+     unchanged + second -o in every alternative              n=   2 members=   0 shape=   0
+     unchanged + second -o in one star                       n=   2 members=   0 shape=   0
+     unchanged + unchanged                                   n=   2 members=   2 shape=   2
+  part 2, 2 -> 3 (|S_fin| = 60):
+     +o in one star                                          n=  31 members=   0 shape=   0
+     +o in one star + +o in one star                         n=   1 members=   0 shape=   0
+     +o in one star + ill-sorted pad                         n=   1 members=   0 shape=   0
+     +o in one star + merged outputs                         n=   1 members=   0 shape=   0
+     +o in one star + overlapping guard                      n=   3 members=   0 shape=   0
+     +o in one star + partial                                n=   1 members=   0 shape=   0
+     +o in one star + second +i                              n=   1 members=   0 shape=   0
+     +o in one star + second -o in every alternative         n=   1 members=   0 shape=   0
+     +o in one star + second -o in one star                  n=   3 members=   0 shape=   0
+     +o in one star + unchanged                              n=   2 members=   0 shape=   0
+     R00 pad                                                 n=  34 members=  34 shape=  34
+     R00 pad + R00 pad                                       n=   2 members=   2 shape=   2
+     R00 pad + duplicated star                               n=   1 members=   0 shape=   0
+     R00 pad + extra ray in every alternative                n=   2 members=   0 shape=   0
+     R00 pad + ill-sorted pad                                n=   2 members=   0 shape=   0
+     R00 pad + merged outputs                                n=   1 members=   1 shape=   1
+     R00 pad + partial                                       n=   3 members=   1 shape=   1
+     R00 pad + second -o in one star                         n=   1 members=   0 shape=   0
+     bystander                                               n=  32 members=   0 shape=   0
+     bystander + ill-sorted pad                              n=   1 members=   0 shape=   0
+     bystander + merged outputs                              n=   1 members=   1 shape=   1
+     bystander + no output in one star                       n=   2 members=   0 shape=   0
+     bystander + second +i                                   n=   1 members=   0 shape=   0
+     duplicated star                                         n=  30 members=   0 shape=   0
+     duplicated star + duplicated star                       n=   1 members=   0 shape=   0
+     duplicated star + extra ray in every alternative        n=   1 members=   0 shape=   0
+     duplicated star + ill-sorted pad                        n=   1 members=   0 shape=   0
+     duplicated star + merged outputs                        n=   1 members=   0 shape=   0
+     duplicated star + no output in one star                 n=   2 members=   0 shape=   0
+     duplicated star + overlapping guard                     n=   1 members=   0 shape=   0
+     duplicated star + second +i                             n=   3 members=   0 shape=   0
+     duplicated star + second -o in every alternative        n=   1 members=   0 shape=   0
+     duplicated star + second -o in one star                 n=   1 members=   0 shape=   0
+     extra ray in every alternative                          n=  29 members=   0 shape=   0
+     extra ray in every alternative + +o in one star         n=   1 members=   0 shape=   0
+     extra ray in every alternative + R00 pad                n=   1 members=   0 shape=   0
+     extra ray in every alternative + duplicated star        n=   2 members=   0 shape=   0
+     extra ray in every alternative + ill-sorted pad         n=   3 members=   0 shape=   0
+     extra ray in every alternative + merged outputs         n=   1 members=   0 shape=   0
+     extra ray in every alternative + no output in one star  n=   1 members=   0 shape=   0
+     extra ray in every alternative + partial                n=   4 members=   0 shape=   0
+     extra ray in every alternative + second -o in one star  n=   1 members=   0 shape=   0
+     extra ray in every alternative + unchanged              n=   1 members=   0 shape=   0
+     ill-sorted pad                                          n=  22 members=   0 shape=   0
+     ill-sorted pad + R00 pad                                n=   1 members=   0 shape=   0
+     ill-sorted pad + extra ray in every alternative         n=   1 members=   0 shape=   0
+     ill-sorted pad + no output in one star                  n=   3 members=   0 shape=   0
+     ill-sorted pad + unchanged                              n=   2 members=   0 shape=   0
+     merged outputs                                          n=  33 members=   6 shape=   6
+     merged outputs + R00 pad                                n=   1 members=   0 shape=   0
+     merged outputs + extra ray in every alternative         n=   1 members=   0 shape=   0
+     merged outputs + ill-sorted pad                         n=   1 members=   0 shape=   0
+     merged outputs + no output in one star                  n=   1 members=   0 shape=   0
+     merged outputs + overlapping guard                      n=   1 members=   0 shape=   0
+     merged outputs + partial                                n=   3 members=   1 shape=   1
+     merged outputs + second -o in every alternative         n=   1 members=   0 shape=   0
+     merged outputs + second -o in one star                  n=   1 members=   0 shape=   0
+     merged outputs + unchanged                              n=   1 members=   0 shape=   0
+     no output in one star                                   n=  33 members=   0 shape=   0
+     no output in one star + R00 pad                         n=   2 members=   0 shape=   0
+     no output in one star + bystander                       n=   2 members=   0 shape=   0
+     no output in one star + duplicated star                 n=   1 members=   0 shape=   0
+     no output in one star + no output in one star           n=   1 members=   0 shape=   0
+     no output in one star + partial                         n=   1 members=   0 shape=   0
+     no output in one star + unchanged                       n=   2 members=   0 shape=   0
+     overlapping guard                                       n=  31 members=   8 shape=   8
+     overlapping guard + +o in one star                      n=   1 members=   0 shape=   0
+     overlapping guard + R00 pad                             n=   2 members=   1 shape=   1
+     overlapping guard + bystander                           n=   2 members=   0 shape=   0
+     overlapping guard + extra ray in every alternative      n=   1 members=   0 shape=   0
+     overlapping guard + merged outputs                      n=   1 members=   0 shape=   0
+     overlapping guard + no output in one star               n=   1 members=   0 shape=   0
+     overlapping guard + overlapping guard                   n=   1 members=   0 shape=   0
+     overlapping guard + partial                             n=   1 members=   0 shape=   0
+     overlapping guard + second +i                           n=   1 members=   0 shape=   0
+     overlapping guard + second -o in every alternative      n=   3 members=   0 shape=   0
+     overlapping guard + second -o in one star               n=   1 members=   0 shape=   0
+     overlapping guard + unchanged                           n=   1 members=   0 shape=   0
+     partial                                                 n=  28 members=   6 shape=   6
+     partial + +o in one star                                n=   1 members=   0 shape=   0
+     partial + bystander                                     n=   1 members=   0 shape=   0
+     partial + ill-sorted pad                                n=   2 members=   0 shape=   0
+     partial + merged outputs                                n=   1 members=   0 shape=   0
+     partial + overlapping guard                             n=   3 members=   3 shape=   3
+     partial + second +i                                     n=   2 members=   0 shape=   0
+     partial + second -o in one star                         n=   2 members=   0 shape=   0
+     second +i                                               n=  31 members=   0 shape=   0
+     second +i + R00 pad                                     n=   2 members=   0 shape=   0
+     second +i + bystander                                   n=   3 members=   0 shape=   0
+     second +i + duplicated star                             n=   2 members=   0 shape=   0
+     second +i + extra ray in every alternative              n=   2 members=   0 shape=   0
+     second +i + ill-sorted pad                              n=   1 members=   0 shape=   0
+     second +i + overlapping guard                           n=   2 members=   0 shape=   0
+     second +i + partial                                     n=   1 members=   0 shape=   0
+     second +i + second +i                                   n=   2 members=   0 shape=   0
+     second +i + second -o in every alternative              n=   2 members=   0 shape=   0
+     second +i + second -o in one star                       n=   1 members=   0 shape=   0
+     second +i + unchanged                                   n=   2 members=   0 shape=   0
+     second -o in every alternative                          n=  31 members=   0 shape=   0
+     second -o in every alternative + R00 pad                n=   1 members=   0 shape=   0
+     second -o in every alternative + bystander              n=   1 members=   0 shape=   0
+     second -o in every alternative + duplicated star        n=   1 members=   0 shape=   0
+     second -o in every alternative + extra ray in every alternative n=   1 members=   0 shape=   0
+     second -o in every alternative + ill-sorted pad         n=   2 members=   0 shape=   0
+     second -o in every alternative + merged outputs         n=   1 members=   0 shape=   0
+     second -o in every alternative + no output in one star  n=   2 members=   0 shape=   0
+     second -o in every alternative + overlapping guard      n=   1 members=   0 shape=   0
+     second -o in every alternative + partial                n=   1 members=   0 shape=   0
+     second -o in every alternative + second +i              n=   1 members=   0 shape=   0
+     second -o in every alternative + second -o in every alternative n=   1 members=   0 shape=   0
+     second -o in every alternative + second -o in one star  n=   1 members=   0 shape=   0
+     second -o in one star                                   n=  34 members=   0 shape=   0
+     second -o in one star + +o in one star                  n=   1 members=   0 shape=   0
+     second -o in one star + R00 pad                         n=   1 members=   0 shape=   0
+     second -o in one star + bystander                       n=   1 members=   0 shape=   0
+     second -o in one star + duplicated star                 n=   1 members=   0 shape=   0
+     second -o in one star + ill-sorted pad                  n=   2 members=   0 shape=   0
+     second -o in one star + no output in one star           n=   1 members=   0 shape=   0
+     second -o in one star + second +i                       n=   3 members=   0 shape=   0
+     second -o in one star + second -o in one star           n=   3 members=   0 shape=   0
+     unchanged                                               n=  29 members=  29 shape=  29
+     unchanged + +o in one star                              n=   1 members=   0 shape=   0
+     unchanged + R00 pad                                     n=   1 members=   1 shape=   1
+     unchanged + merged outputs                              n=   2 members=   1 shape=   1
+     unchanged + partial                                     n=   4 members=   1 shape=   1
+     unchanged + second +i                                   n=   2 members=   0 shape=   0
+     unchanged + unchanged                                   n=   2 members=   2 shape=   2
+  part 2, (2x2) -> 2 (|S_fin| = 186):
+     +o in one star                                          n=  23 members=   0 shape=   0
+     +o in one star + +o in one star                         n=   2 members=   0 shape=   0
+     +o in one star + R00 pad                                n=   2 members=   0 shape=   0
+     +o in one star + bystander                              n=   1 members=   0 shape=   0
+     +o in one star + ill-sorted pad                         n=   1 members=   0 shape=   0
+     +o in one star + merged outputs                         n=   1 members=   0 shape=   0
+     +o in one star + no output in one star                  n=   1 members=   0 shape=   0
+     +o in one star + partial                                n=   1 members=   0 shape=   0
+     +o in one star + second -o in every alternative         n=   1 members=   0 shape=   0
+     +o in one star + second -o in one star                  n=   2 members=   0 shape=   0
+     +o in one star + unchanged                              n=   1 members=   0 shape=   0
+     R00 pad                                                 n=  24 members=  24 shape=  24
+     R00 pad + +o in one star                                n=   2 members=   0 shape=   0
+     R00 pad + bystander                                     n=   1 members=   0 shape=   0
+     R00 pad + extra ray in every alternative                n=   2 members=   0 shape=   0
+     R00 pad + ill-sorted pad                                n=   1 members=   0 shape=   0
+     R00 pad + merged outputs                                n=   1 members=   1 shape=   1
+     R00 pad + no output in one star                         n=   2 members=   0 shape=   0
+     R00 pad + overlapping guard                             n=   3 members=   1 shape=   1
+     R00 pad + second -o in every alternative                n=   1 members=   0 shape=   0
+     R00 pad + unchanged                                     n=   1 members=   1 shape=   1
+     bystander                                               n=  33 members=   0 shape=   0
+     bystander + bystander                                   n=   1 members=   0 shape=   0
+     bystander + duplicated star                             n=   1 members=   0 shape=   0
+     bystander + ill-sorted pad                              n=   1 members=   0 shape=   0
+     bystander + merged outputs                              n=   2 members=   0 shape=   0
+     bystander + no output in one star                       n=   2 members=   0 shape=   0
+     bystander + second +i                                   n=   1 members=   0 shape=   0
+     bystander + second -o in every alternative              n=   4 members=   0 shape=   0
+     duplicated star                                         n=  33 members=   0 shape=   0
+     duplicated star + R00 pad                               n=   2 members=   0 shape=   0
+     duplicated star + duplicated star                       n=   3 members=   0 shape=   0
+     duplicated star + extra ray in every alternative        n=   1 members=   0 shape=   0
+     duplicated star + ill-sorted pad                        n=   2 members=   0 shape=   0
+     duplicated star + merged outputs                        n=   2 members=   0 shape=   0
+     duplicated star + no output in one star                 n=   1 members=   0 shape=   0
+     duplicated star + partial                               n=   2 members=   2 shape=   2
+     duplicated star + second -o in every alternative        n=   1 members=   0 shape=   0
+     duplicated star + second -o in one star                 n=   4 members=   0 shape=   0
+     duplicated star + unchanged                             n=   1 members=   0 shape=   0
+     extra ray in every alternative                          n=  32 members=   0 shape=   0
+     extra ray in every alternative + R00 pad                n=   1 members=   0 shape=   0
+     extra ray in every alternative + bystander              n=   3 members=   0 shape=   0
+     extra ray in every alternative + extra ray in every alternative n=   1 members=   0 shape=   0
+     extra ray in every alternative + merged outputs         n=   2 members=   0 shape=   0
+     extra ray in every alternative + no output in one star  n=   1 members=   0 shape=   0
+     extra ray in every alternative + overlapping guard      n=   3 members=   0 shape=   0
+     extra ray in every alternative + second -o in every alternative n=   2 members=   0 shape=   0
+     extra ray in every alternative + unchanged              n=   1 members=   0 shape=   0
+     ill-sorted pad                                          n=  27 members=   0 shape=   0
+     ill-sorted pad + R00 pad                                n=   1 members=   0 shape=   0
+     ill-sorted pad + duplicated star                        n=   3 members=   0 shape=   0
+     ill-sorted pad + extra ray in every alternative         n=   1 members=   0 shape=   0
+     ill-sorted pad + merged outputs                         n=   1 members=   0 shape=   0
+     ill-sorted pad + no output in one star                  n=   1 members=   0 shape=   0
+     ill-sorted pad + partial                                n=   2 members=   0 shape=   0
+     ill-sorted pad + second +i                              n=   1 members=   0 shape=   0
+     ill-sorted pad + second -o in every alternative         n=   2 members=   0 shape=   0
+     ill-sorted pad + second -o in one star                  n=   2 members=   0 shape=   0
+     ill-sorted pad + unchanged                              n=   1 members=   0 shape=   0
+     merged outputs                                          n=  37 members=  15 shape=  15
+     merged outputs + +o in one star                         n=   1 members=   0 shape=   0
+     merged outputs + R00 pad                                n=   1 members=   1 shape=   1
+     merged outputs + ill-sorted pad                         n=   1 members=   0 shape=   0
+     merged outputs + no output in one star                  n=   1 members=   0 shape=   0
+     merged outputs + second +i                              n=   2 members=   0 shape=   0
+     merged outputs + second -o in every alternative         n=   1 members=   0 shape=   0
+     merged outputs + second -o in one star                  n=   1 members=   0 shape=   0
+     merged outputs + unchanged                              n=   1 members=   0 shape=   0
+     no output in one star                                   n=  33 members=   0 shape=   0
+     no output in one star + +o in one star                  n=   1 members=   0 shape=   0
+     no output in one star + duplicated star                 n=   1 members=   0 shape=   0
+     no output in one star + extra ray in every alternative  n=   1 members=   0 shape=   0
+     no output in one star + ill-sorted pad                  n=   1 members=   0 shape=   0
+     no output in one star + overlapping guard               n=   1 members=   0 shape=   0
+     no output in one star + partial                         n=   1 members=   0 shape=   0
+     no output in one star + second +i                       n=   1 members=   0 shape=   0
+     no output in one star + second -o in every alternative  n=   1 members=   0 shape=   0
+     no output in one star + second -o in one star           n=   1 members=   1 shape=   1
+     no output in one star + unchanged                       n=   1 members=   0 shape=   0
+     overlapping guard                                       n=  33 members=  13 shape=  13
+     overlapping guard + +o in one star                      n=   2 members=   0 shape=   0
+     overlapping guard + R00 pad                             n=   1 members=   0 shape=   0
+     overlapping guard + bystander                           n=   1 members=   0 shape=   0
+     overlapping guard + ill-sorted pad                      n=   1 members=   0 shape=   0
+     overlapping guard + merged outputs                      n=   1 members=   0 shape=   0
+     overlapping guard + no output in one star               n=   6 members=   0 shape=   0
+     overlapping guard + partial                             n=   1 members=   0 shape=   0
+     overlapping guard + second -o in every alternative      n=   2 members=   0 shape=   0
+     overlapping guard + unchanged                           n=   1 members=   0 shape=   0
+     partial                                                 n=  27 members=  14 shape=  14
+     partial + bystander                                     n=   2 members=   0 shape=   0
+     partial + extra ray in every alternative                n=   1 members=   0 shape=   0
+     partial + no output in one star                         n=   2 members=   0 shape=   0
+     partial + overlapping guard                             n=   1 members=   1 shape=   1
+     partial + partial                                       n=   2 members=   2 shape=   2
+     partial + second +i                                     n=   2 members=   0 shape=   0
+     partial + second -o in one star                         n=   1 members=   0 shape=   0
+     second +i                                               n=  26 members=   0 shape=   0
+     second +i + +o in one star                              n=   1 members=   0 shape=   0
+     second +i + R00 pad                                     n=   1 members=   0 shape=   0
+     second +i + duplicated star                             n=   1 members=   0 shape=   0
+     second +i + no output in one star                       n=   3 members=   0 shape=   0
+     second +i + overlapping guard                           n=   1 members=   0 shape=   0
+     second +i + second +i                                   n=   1 members=   0 shape=   0
+     second +i + second -o in one star                       n=   1 members=   0 shape=   0
+     second -o in every alternative                          n=  28 members=   0 shape=   0
+     second -o in every alternative + +o in one star         n=   3 members=   0 shape=   0
+     second -o in every alternative + R00 pad                n=   1 members=   0 shape=   0
+     second -o in every alternative + bystander              n=   1 members=   0 shape=   0
+     second -o in every alternative + extra ray in every alternative n=   1 members=   0 shape=   0
+     second -o in every alternative + ill-sorted pad         n=   1 members=   0 shape=   0
+     second -o in every alternative + second -o in every alternative n=   1 members=   0 shape=   0
+     second -o in one star                                   n=  26 members=   0 shape=   0
+     second -o in one star + +o in one star                  n=   2 members=   0 shape=   0
+     second -o in one star + R00 pad                         n=   2 members=   0 shape=   0
+     second -o in one star + bystander                       n=   1 members=   0 shape=   0
+     second -o in one star + ill-sorted pad                  n=   1 members=   0 shape=   0
+     second -o in one star + merged outputs                  n=   3 members=   0 shape=   0
+     second -o in one star + overlapping guard               n=   1 members=   0 shape=   0
+     second -o in one star + partial                         n=   1 members=   0 shape=   0
+     second -o in one star + second +i                       n=   1 members=   0 shape=   0
+     second -o in one star + second -o in every alternative  n=   2 members=   0 shape=   0
+     second -o in one star + second -o in one star           n=   2 members=   0 shape=   0
+     second -o in one star + unchanged                       n=   1 members=   0 shape=   0
+     unchanged                                               n=  37 members=  37 shape=  37
+     unchanged + +o in one star                              n=   3 members=   0 shape=   0
+     unchanged + R00 pad                                     n=   2 members=   2 shape=   2
+     unchanged + bystander                                   n=   1 members=   0 shape=   0
+     unchanged + extra ray in every alternative              n=   1 members=   0 shape=   0
+     unchanged + merged outputs                              n=   1 members=   0 shape=   0
+     unchanged + overlapping guard                           n=   1 members=   1 shape=   1
+     unchanged + second +i                                   n=   2 members=   0 shape=   0
+     unchanged + second -o in every alternative              n=   2 members=   0 shape=   0
+     unchanged + second -o in one star                       n=   1 members=   0 shape=   0
+  part 2, 1 -> (2x2) (|S_fin| = 400):
+     +o in one star                                          n=  34 members=   0 shape=   0
+     +o in one star + +o in one star                         n=   1 members=   0 shape=   0
+     +o in one star + R00 pad                                n=   1 members=   0 shape=   0
+     +o in one star + duplicated star                        n=   1 members=   0 shape=   0
+     +o in one star + extra ray in every alternative         n=   2 members=   0 shape=   0
+     +o in one star + ill-sorted pad                         n=   1 members=   0 shape=   0
+     +o in one star + merged outputs                         n=   1 members=   0 shape=   0
+     +o in one star + no output in one star                  n=   1 members=   0 shape=   0
+     +o in one star + overlapping guard                      n=   2 members=   0 shape=   0
+     R00 pad                                                 n=  30 members=  30 shape=  30
+     R00 pad + duplicated star                               n=   1 members=   0 shape=   0
+     R00 pad + ill-sorted pad                                n=   1 members=   0 shape=   0
+     R00 pad + merged outputs                                n=   1 members=   1 shape=   1
+     R00 pad + no output in one star                         n=   1 members=   0 shape=   0
+     R00 pad + second -o in one star                         n=   2 members=   0 shape=   0
+     R00 pad + unchanged                                     n=   1 members=   1 shape=   1
+     bystander                                               n=  34 members=   0 shape=   0
+     bystander + bystander                                   n=   2 members=   0 shape=   0
+     bystander + duplicated star                             n=   2 members=   0 shape=   0
+     bystander + ill-sorted pad                              n=   4 members=   0 shape=   0
+     bystander + no output in one star                       n=   1 members=   0 shape=   0
+     bystander + partial                                     n=   1 members=   1 shape=   1
+     bystander + second -o in every alternative              n=   2 members=   0 shape=   0
+     duplicated star                                         n=  34 members=   0 shape=   0
+     duplicated star + +o in one star                        n=   1 members=   0 shape=   0
+     duplicated star + R00 pad                               n=   1 members=   0 shape=   0
+     duplicated star + bystander                             n=   3 members=   0 shape=   0
+     duplicated star + duplicated star                       n=   2 members=   0 shape=   0
+     duplicated star + extra ray in every alternative        n=   1 members=   0 shape=   0
+     duplicated star + merged outputs                        n=   1 members=   0 shape=   0
+     duplicated star + no output in one star                 n=   1 members=   0 shape=   0
+     duplicated star + overlapping guard                     n=   1 members=   0 shape=   0
+     duplicated star + second -o in every alternative        n=   1 members=   0 shape=   0
+     duplicated star + second -o in one star                 n=   4 members=   0 shape=   0
+     extra ray in every alternative                          n=  27 members=   0 shape=   0
+     extra ray in every alternative + +o in one star         n=   1 members=   0 shape=   0
+     extra ray in every alternative + R00 pad                n=   2 members=   0 shape=   0
+     extra ray in every alternative + bystander              n=   1 members=   0 shape=   0
+     extra ray in every alternative + duplicated star        n=   2 members=   0 shape=   0
+     extra ray in every alternative + ill-sorted pad         n=   3 members=   0 shape=   0
+     extra ray in every alternative + merged outputs         n=   1 members=   0 shape=   0
+     extra ray in every alternative + second -o in every alternative n=   2 members=   0 shape=   0
+     extra ray in every alternative + unchanged              n=   1 members=   0 shape=   0
+     ill-sorted pad                                          n=  40 members=   0 shape=   0
+     ill-sorted pad + extra ray in every alternative         n=   1 members=   0 shape=   0
+     ill-sorted pad + second -o in every alternative         n=   1 members=   0 shape=   0
+     ill-sorted pad + second -o in one star                  n=   2 members=   0 shape=   0
+     ill-sorted pad + unchanged                              n=   3 members=   0 shape=   0
+     merged outputs                                          n=  31 members=  31 shape=  31
+     merged outputs + bystander                              n=   1 members=   0 shape=   0
+     merged outputs + extra ray in every alternative         n=   2 members=   0 shape=   0
+     merged outputs + ill-sorted pad                         n=   1 members=   0 shape=   0
+     merged outputs + no output in one star                  n=   1 members=   0 shape=   0
+     merged outputs + overlapping guard                      n=   2 members=   2 shape=   2
+     merged outputs + second +i                              n=   4 members=   0 shape=   0
+     merged outputs + unchanged                              n=   1 members=   1 shape=   1
+     no output in one star                                   n=  31 members=   0 shape=   0
+     no output in one star + R00 pad                         n=   1 members=   0 shape=   0
+     no output in one star + duplicated star                 n=   2 members=   0 shape=   0
+     no output in one star + extra ray in every alternative  n=   1 members=   0 shape=   0
+     no output in one star + ill-sorted pad                  n=   2 members=   0 shape=   0
+     no output in one star + merged outputs                  n=   1 members=   0 shape=   0
+     no output in one star + partial                         n=   2 members=   0 shape=   0
+     no output in one star + second +i                       n=   4 members=   0 shape=   0
+     no output in one star + unchanged                       n=   4 members=   0 shape=   0
+     overlapping guard                                       n=  32 members=  32 shape=  32
+     overlapping guard + +o in one star                      n=   1 members=   0 shape=   0
+     overlapping guard + R00 pad                             n=   2 members=   2 shape=   2
+     overlapping guard + bystander                           n=   2 members=   0 shape=   0
+     overlapping guard + merged outputs                      n=   1 members=   1 shape=   1
+     overlapping guard + second +i                           n=   2 members=   0 shape=   0
+     overlapping guard + second -o in every alternative      n=   4 members=   0 shape=   0
+     overlapping guard + unchanged                           n=   1 members=   1 shape=   1
+     partial                                                 n=  28 members=  28 shape=  28
+     partial + R00 pad                                       n=   1 members=   1 shape=   1
+     partial + bystander                                     n=   2 members=   0 shape=   0
+     partial + duplicated star                               n=   1 members=   0 shape=   0
+     partial + partial                                       n=   1 members=   1 shape=   1
+     partial + second -o in one star                         n=   1 members=   0 shape=   0
+     partial + unchanged                                     n=   3 members=   3 shape=   3
+     second +i                                               n=  24 members=   0 shape=   0
+     second +i + R00 pad                                     n=   2 members=   0 shape=   0
+     second +i + bystander                                   n=   1 members=   0 shape=   0
+     second +i + duplicated star                             n=   1 members=   0 shape=   0
+     second +i + extra ray in every alternative              n=   1 members=   0 shape=   0
+     second +i + ill-sorted pad                              n=   1 members=   0 shape=   0
+     second +i + merged outputs                              n=   1 members=   0 shape=   0
+     second +i + overlapping guard                           n=   1 members=   1 shape=   1
+     second +i + partial                                     n=   2 members=   0 shape=   0
+     second +i + second +i                                   n=   1 members=   0 shape=   0
+     second +i + second -o in every alternative              n=   1 members=   0 shape=   0
+     second +i + unchanged                                   n=   1 members=   0 shape=   0
+     second -o in every alternative                          n=  29 members=   0 shape=   0
+     second -o in every alternative + +o in one star         n=   1 members=   0 shape=   0
+     second -o in every alternative + R00 pad                n=   2 members=   0 shape=   0
+     second -o in every alternative + bystander              n=   1 members=   0 shape=   0
+     second -o in every alternative + duplicated star        n=   2 members=   0 shape=   0
+     second -o in every alternative + merged outputs         n=   2 members=   0 shape=   0
+     second -o in every alternative + no output in one star  n=   2 members=   0 shape=   0
+     second -o in every alternative + partial                n=   1 members=   0 shape=   0
+     second -o in every alternative + second -o in every alternative n=   1 members=   0 shape=   0
+     second -o in every alternative + second -o in one star  n=   1 members=   0 shape=   0
+     second -o in every alternative + unchanged              n=   2 members=   0 shape=   0
+     second -o in one star                                   n=  35 members=   0 shape=   0
+     second -o in one star + R00 pad                         n=   1 members=   0 shape=   0
+     second -o in one star + duplicated star                 n=   1 members=   0 shape=   0
+     second -o in one star + extra ray in every alternative  n=   1 members=   0 shape=   0
+     second -o in one star + merged outputs                  n=   1 members=   0 shape=   0
+     second -o in one star + overlapping guard               n=   1 members=   0 shape=   0
+     second -o in one star + second +i                       n=   1 members=   0 shape=   0
+     second -o in one star + second -o in one star           n=   3 members=   0 shape=   0
+     unchanged                                               n=  27 members=  27 shape=  27
+     unchanged + R00 pad                                     n=   1 members=   1 shape=   1
+     unchanged + duplicated star                             n=   1 members=   0 shape=   0
+     unchanged + extra ray in every alternative              n=   1 members=   0 shape=   0
+     unchanged + ill-sorted pad                              n=   1 members=   0 shape=   0
+     unchanged + merged outputs                              n=   1 members=   1 shape=   1
+     unchanged + no output in one star                       n=   2 members=   0 shape=   0
+     unchanged + overlapping guard                           n=   1 members=   1 shape=   1
+     unchanged + second +i                                   n=   1 members=   0 shape=   0
+     unchanged + second -o in one star                       n=   1 members=   0 shape=   0
+     unchanged + unchanged                                   n=   1 members=   1 shape=   1
+part 2 totals: {'typed': 0, 'nec_survivors': 578, 'members': 578, 'overflow': 0, 'member_not_shape': 0, 'shape_not_member': 0} (80s)

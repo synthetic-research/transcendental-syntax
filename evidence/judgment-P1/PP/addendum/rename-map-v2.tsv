@@ -1663,6 +1663,7 @@ E2	Probe.SeparationTerms	TranscendentalSyntax.MLL.ProbeR00.InstanceOn.trans	Tran
 E13	Probe.UniformDuplicatorProof	TranscendentalSyntax.MLL.R00Obstructions.theoremN2General	TranscendentalSyntax.MLL.LocalisedStellar.no_uniform_duplicator_of_atMostOnePartner_both	kept (re-audit)	the symmetric general form, L3's phase-1 statement (7227273746): kept as a short corollary, its U_b hypothesis unused	theorem
 E12	(new)	(new)	TranscendentalSyntax.MLL.LocalisedStellar.famF_isEquivalence	new	K3 as one equivalence theorem, against TermCategory (review 33, amendment 6)	theorem
 G2	(new)	(new)	TranscendentalSyntax.SourceStellar.Term.ground_iff_forall_not_hasVar	new	FreeTermLifts.Ground's form of Term.Ground (planned in the package)	theorem
+E0	(new)	(new)	TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.categoryLaws	new	the link lemma: every CategoryData is a case of CategoryLaws (decision of 7237456343)	theorem
 -	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.d2bStrong	-	unpromoted	an intermediate probe step (D2 (b) with apartness, no count); neither D's formulation nor the strongest form	theorem
 -	Probe.DuplicatorLinks	TranscendentalSyntax.MLL.R00Obstructions.exists_wiring_ray	-	unpromoted	an unused helper of N2's proof; an immediate consequence of the model's rayRef_wiring	theorem
 -	Probe.FamM	TranscendentalSyntax.MLL.ProbeFamM.arity_dot	-	unpromoted	an rfl fact about main's signature, written for local simp; unused	theorem

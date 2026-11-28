@@ -1,0 +1,23 @@
+TranscendentalSyntax.PermutationCount.allPerms	def	1598589137	{α} (a)	13555951620615416312	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.erase_of_mem_insertEverywhere	theorem	1804746553	{α} [inst] {a} {l} {s} (ha) (h)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.exists_factorial_add_lt_sq	theorem	2538331909	(m)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.exists_injective_fin_of_mem	theorem	2184353642	{α} (M)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.exists_injective_fin_sq	theorem	2418685401	(a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.exists_injective_of_nodup	theorem	874727728	{α} {M} (h)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.factorial	def	2546708756	(a)	14010630437764860942	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.factorial_doubling	theorem	1404295599	(m) (k)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.factorial_pos	theorem	2033322695	(n)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.factorial_succ	theorem	1480724855	(n)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.insertEverywhere	def	742862727	{α} (a) (a)	1541128286044796182	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.length_allPerms	theorem	2117379012	{α} (l)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.length_flatMap_const	theorem	2571777271	{α} {β} {f} {k} {L} (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.length_insertEverywhere	theorem	1813654049	{α} (a) (l)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.length_of_mem_allPerms	theorem	1690874994	{α} {l} {s} (h)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.mem_allPerms	theorem	1587421666	{α} {l} {s}	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.mem_insertEverywhere	theorem	2379344425	{α} {a} {l} {s}	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.nodup_allPerms	theorem	2837237053	{α} {l} (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.nodup_flatMap_of	theorem	2793167527	{α} {β} {f} {L} (a) (a) (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.nodup_insertEverywhere	theorem	2398398510	{α} {a} {l} (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.nodup_map_of_injective	theorem	3791651497	{α} {β} {f} (hf) {l} (a)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.not_injective_sq	theorem	1768150860	{S} {T} {a} {b} (hS) (hT) (hab)	-	TranscendentalSyntax.PermutationCount
+TranscendentalSyntax.PermutationCount.two_mul_le_sq	theorem	3527189464	{n} {m} (h)	-	TranscendentalSyntax.PermutationCount

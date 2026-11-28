@@ -1,0 +1,3 @@
+finite-type regression: 540 verdict/composite records (119 E1 passes); differences after adding N: 0
+E1/E2 agreement on decided records: 0 disagreements
+time 0.4s

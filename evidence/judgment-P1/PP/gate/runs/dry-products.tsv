@@ -1,0 +1,1317 @@
+TranscendentalSyntax.MLL.LocalisedStellar.Connected.closed	theorem	1049820421	{P} {Q} (hc) {U} (hPU) (hQU) {u₀} (hu₀) (hd₀) {x} (hx)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar	inductive	906093149	(a)	13239692891110983786	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.Tree.not_double	theorem	2654883501	{N} {P} {Q} (hP) (hQ) (ht) {x} {y} (hx) (hy) (hxy) (hp) (hq)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.dualWitFamily_negPar_eq	theorem	3748316761	{Θ} (a) {W} (a) {x} {y} (a)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.holdsSite_isSome	theorem	1290611087	{Φ} {s} {k} {ℓ} (hk)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.negParArrow_shape	theorem	2234003095	{N} {a} {Θ} {Φ} (hN) (hΘN) (h)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.literal_facts	theorem	149740163	{C} {w} (hC)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.placedTensors_negPar	theorem	400011113	{Θ} (a)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.placed_holdsSite_mem	theorem	2196404380	{Θ} {Φ} (h) {k} {ℓ} (hk)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.placed_input_exists	theorem	2486207616	{a} {Θ} {Φ} {C} (hΘN) (hΘ) (h) {k} (hk)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.placed_literal_star_holds_other	theorem	865101500	{C} {w} {Θ} {Φ} (hC) (hΘ) (hne) (h) {k} (hk)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.placed_negPar_input_unique	theorem	2203399352	{N} {a} {Θ} {Φ} (hN) (hΘ) (h) {k} {x} {y} (hx) (hy) (hxN) (hyN)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.placed_tree	theorem	2643560964	{Θ} {Φ} (hΘ) (hne) (h) {N} (hN) {W} (hW)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.tensorCount_dual_negPar	theorem	2138570273	{N} (a)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.tensorCount_negPar	theorem	17736060	{N} (a)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.wit_dual_negPar_eq	theorem	1064217351	{N} (a) {w} {W} (a) {x} {y} (a)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.wit_negPar_block	theorem	695385896	{N} (a) {w} {W} (a) {x} {y} (a) (a)	-	Probe.R00LemmaS
+TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.dom	theorem	1625392845	{Θ} {V} (hv) (ℓ)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.exists_star	theorem	4088038567	{Θ} {V} (hv) {ℓ} (h)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.isPart	theorem	808388789	{Θ} {V} (hv)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.located	theorem	3773225623	{Θ} {V} (hv)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.payload_plain	theorem	3597821452	{Θ} {V} (hv) {k} {ℓ} (h)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.payload_plain'	theorem	2872690535	{Θ} {V} (hv) {ℓ} (h)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.blank_hub_universe	theorem	3978793996	{Θ} {Q} {N} (hQ) (hN) {f} (hf)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.block_linksSolved	theorem	815104484	{Θ} {Q} {N} {V} {S} (hQ) (hv) {k₀} (hS) (b)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.admissibleArrow_separation	theorem	3685202345	(Θ) (Φ₁) (Φ₂) (a) (a) (a)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.erasedEquivalent_iff_orthogonal_shaped	theorem	1502031688	{Θ} {Φ₁} {Φ₂} (h₁) (h₂)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.exists_test_alpha	theorem	3243720275	{Θ} {V₁} {V₂} (hv₁) (hv₂) {a} {b} (h₁ab) (h₂ab)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.exists_test_beta	theorem	4134161400	{Θ} {V₁} {V₂} (hv₁) (hv₂) (hP) {k₁} (hk₁) (b) (hu) (hnot)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.exists_test_delta	theorem	1975632013	{Θ} {V₁} {V₂} (hv₁) (hv₂) (hsub) {a} {b} (h₂ab) (h₁ab)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.exists_test_extra	theorem	4011533905	{Θ} {V₁} {V₂} (hv₁) (hv₂) {Q} {N} (hQ) (hN) (ht₂) {ℓ₀} (hℓ₀) {g} (hgp) (h₁) (h₂)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.exists_test_flip	theorem	741279357	{Θ} {V₁} {V₂} (hv₁) (hv₂) (hP) {k₁} (hk₁) (b) (hu) (hnot)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.exists_test_gamma	theorem	592899790	{Θ} {V₁} {V₂} (hv₁) (hv₂) (hP) {ℓ₀} (hℓ₀) (b) (h₁)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.exists_test_of_not_erasedEquivalent	theorem	2486708731	{Θ} {Φ₁} {Φ₂} (h₁) (h₂) (hE)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.exists_transversalAt	theorem	3074286570	{Θ} {P} {a} (hP) (hdom) {z} (hz)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.frame_extra_rayRef	theorem	3594336988	{Θ} {Q} {N} {f} {V} {ℓ₀} {g} {i} {p} {x} {x'} (h) (h')	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.freezeAt	def	443300493	(k₀) (b) (a) (a)	2974568860	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.groundPay	def	2339014148	(S) (b) (t) (a)	2660897499	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.groundPay_cases	theorem	3566241275	{S} {b} {t} (ℓ)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.groundPay_of_mem	theorem	3544542734	{S} {b} {t} {ℓ} (h)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.groundPay_of_not_mem	theorem	3453333465	{S} {b} {t} {ℓ} (h)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.groundPay_plain	theorem	1487145576	{Θ} {S} {b} {t} (ht) (ℓ) (a)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.holds_iff_of_partition	theorem	170121505	{Θ} {V₁} {V₂} (hv₁) (hv₂) (hP) {k₁} {k₂} {a} (ha) (hb) {ℓ}	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.hubPart	def	1244807652	(Θ) (P) (a)	3634744268	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_extra_rayRef	theorem	3029228429	{Θ} {Q} {N} {f} {ℓ₀} {g} {m} {p} {x} {x'} (h) (h')	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.hub_extra_linkCorrespondence	theorem	4007893633	{Θ} {Q} {N} {f} {V} {ℓ₀} {g} (hQ) (hf) (hv) (hgp) (hno)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.leafPart_hubPart	theorem	634385412	{Θ} {P} {a} (ha)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.located_frame	theorem	1450263018	{L} {A} {B} (hA) (hB)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.mem_of_ground	theorem	731927217	{S} {b} {t} {ℓ} (h)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.noClass_of_orthogonal_blank	theorem	3419957153	{L} {T} {Ψ} (ho)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.not_dual_extra	theorem	1399713371	{Θ} {Q} {N} {f} {V} {ℓ₀} {g} (hQ) (hf) (hv) (hgp) (hno) {j} {q} {y} (hy)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.not_orthogonal_varHub_of_doubleLink	theorem	3351437603	{Θ} {Q} {N} {V} (hQ) (hN) (hv) {x} {y} (hxy) (hQxy) (hP)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.not_orthogonal_varHub_of_not_connected	theorem	1422638373	{Θ} {Q} {N} {V} (hQ) (hN) (hv) (hc)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_blank_of_noClass	theorem	961443451	{Θ} {Q} {N} {V} (hQ) (hN) (hv) {f} (hf) (hno)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_block	theorem	1615499910	{Θ} {Q} {N} {V} {S} (hQ) (hN) (hv) (ht) {k₀} (hS) (b)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_erase_iff	theorem	3160684466	(L) (T) (Φ)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_varHub	theorem	274471124	{Θ} {Q} {N} {V} (hQ) (hN) (hv) (ht)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.separated_both_ways	theorem	1370369008	{Θ} {Φ₁} {Φ₂} (h₁) (h₂) (hE)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.transversalAt	def	3154584180	(Θ) (P) (a) (a)	2589811767	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.transversalAt_site	theorem	1064972060	{Θ} {P} {a} (ha) {x} (h)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.transversalAt_unique	theorem	1892694726	{Θ} {P} {a} (hP) {x} {y} (hx) (hy) (hxy)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.tree_hubPart	theorem	3072385646	{Θ} {P} {a} {N} (hP) (hdom) (hN)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.unifiable_freezeTerm_iff	theorem	2567587529	{w} {u} {b} (hw) (hu)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.unifiable_groundPay	theorem	1830378064	{S} {b} {t} {w} {ℓ} (h)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.unifiable_var_right	theorem	2543872037	(t) (z)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.varHub_linksSolved	theorem	2058984081	{Θ} {Q} {N} {V} (hQ) (hv)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.varHub_siteMatched	theorem	1895656981	{Θ} {Q} {N} {V} (hQ) (hN) (hv)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.varPay	def	174524959	(a)	447702648	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.varPay_plain	theorem	3767837980	{Θ} (ℓ) (a)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.AdmissibleShaped.erase	theorem	1680215960	{Θ} {Φ} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.AdmissibleShaped.holds_site	theorem	2545208300	{Θ} {Φ} (h) {k} {ℓ} (hk)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide	structure	1468719626	(Θ) (Ψ)	17419970404282512044	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.holds_site	theorem	3172420208	{Θ} {Ψ} (hv) {k} {ℓ} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.admissibleShaped_of_isAdmissibleArrow	theorem	2116499433	{Θ} {Φ} (hne) (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.atMostOneRayPerSite_erasePlain	theorem	1921445870	{Φ} {s} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.atMostOneRayPerSite_of_presentationEquiv	theorem	2607599821	{Φ} {Ψ} {s} (h) (e)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.leafPayloadsVariant_erasePlain	theorem	3229044497	{Θ} {Φ₁} {Φ₂} (h₁) (h₂) (hB)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.blocks_of_erasedEquivalent	theorem	494039806	{Θ} {Φ} {Φ'} (h₁) (h₂) (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.erasedEquivalent_iff_blocks	theorem	3851561385	{Θ} {Φ₁} {Φ₂} (h₁) (h₂)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.erasedEquivalent_iff_presentationEquivalent	theorem	521293938	{Φ} {Φ'}	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.holdsSite_erasePlain_iff	theorem	282383041	{Φ} {s} {k} {ℓ}	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.holds_of_shapeTransfer	theorem	1296787120	{Θ} {Ψ} {Ψ'} (hv) (hv') (hP) {o} {ℓ} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.holds_shapeLeaf	theorem	550086839	{Θ} {Ψ} (hv) (o) (i)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.holds_shapeTransfer	theorem	398338940	{Θ} {Ψ} {Ψ'} (hv) (hv') (hP) {o} {ℓ} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.mapRays_forgetSite_erasePlain	theorem	3909290634	(Φ)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.leafPayload_eq	theorem	540308855	{Φ} {s} (hu) {k} {p} {ℓ} {t} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.leafPayload_erasePlain	theorem	2195691608	{Φ} {s} (hu) {ℓ} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.leafPayload_spec	theorem	1606009797	{Φ} {s} (hu) {k} {ℓ} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.posOfLeaf_shapeLeaf	theorem	2874552248	{Θ} {Ψ} (hv) (o) (i)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.presentationEquivalent_of_blocks	theorem	1717813216	{Θ} {Ψ} {Ψ'} (hv) (hv') (hP) (hB)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.rayRef_erasePlain	theorem	740673016	{Φ} {k} {p} {x} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.rayRef_shape	theorem	2927707090	{Θ} {Ψ} (hv) (o) (i)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapeLeaf	def	642813896	(Ψ) (o) (i)	758893400	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapeLeaf_posOfLeaf	theorem	3366429137	{Θ} {Ψ} (hv) {o} {ℓ} (h)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapeLeaf_shapeRayBij	theorem	3549504018	{Θ} {Ψ} {Ψ'} (hv) (hv') (hP) (o) (i)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapeOccBij	def	836129728	{Θ} {Ψ} {Ψ'} (hv) (hv') (hP)	662035539	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapePay	def	1956227915	(Ψ) (o) (i)	1029567415	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapePay_eq	theorem	3630901751	{Θ} {Ψ} (hv) (o) (i)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapeRayBij	def	3341188891	{Θ} {Ψ} {Ψ'} (hv) (hv') (hP) (o)	213193084	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapeStarVariant	def	2023296509	{Θ} {Ψ} {Ψ'} {hv} {hv'} {hP} (hB) (o)	3168042829	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapeTransfer	def	3948661263	{Θ} {Ψ} {Ψ'} (hv) (hv') (o)	534773519	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.shapeTransfer_shapeTransfer	theorem	3122117843	{Θ} {Ψ} {Ψ'} (hv) (hv') (hP) (o)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.starAt_eq_shape	theorem	1872530473	{Θ} {Ψ} (hv) (o) (i)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_erasePlain	theorem	1091992770	{Φ} (s)	-	Probe.AdmissibleShape
+TranscendentalSyntax.MLL.LocalisedStellar.holdsSite_hubTree_iff	theorem	2697205259	{Θ} {Q} {N} {f} (hN) (hd) {m} {ℓ}	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubExtra	def	1535447650	(Θ) (Q) (e) (m)	9029018774906227318	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubFamily	def	1670667690	(Θ) (V) (μ) (a) (a)	2674416711	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubFamily_even	theorem	1926160915	(Θ) (V) (μ) (k)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubFamily_odd	theorem	3989250483	(Θ) (V) (μ) (k) (z)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubStar	def	1101429797	(Θ) (Q) (N) (f) (e) (m)	3836365743	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree	def	4294355556	(Θ) (Q) (N) (f) (e)	292033995	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_extra	theorem	4073976911	{Θ} {Q} {N} {f} {ℓ₀} {g} (hl)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_holds	theorem	3884951346	{Θ} {Q} {N} {f} (hQ) (hN) {m} (hm)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_isSome	theorem	540901995	{Θ} {Q} {N} {f} {e} {m}	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_located	theorem	4039565669	{Θ} {Q} {N} {f} {e} (hQ) (hf) (he)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_ray	theorem	2190500091	{Θ} {Q} {N} {f} {e} {ℓ} (hl) (hN)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_rayRef	theorem	3914473135	{Θ} {Q} {N} {f} {e} {m} {i} {x} (h)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_rayRef_eq	theorem	1540533567	{Θ} {Q} {N} {f} {e} {m} {i} (hm)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_sign	theorem	3082917732	{Θ} {Q} {N} {f} {e} {m} {i} {b} {ℓ} {t} (h)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_siteRay	theorem	1387316895	{Θ} {Q} {N} {f} {m} {i} {b} {ℓ} {t} (h)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_supportBelow	theorem	1605422209	{Θ} {Q} {N} {f} {e} (hQ) (hN)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_testSide	theorem	1773708859	{Θ} {Q} {N} {f} (hQ) (hf)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hubTree_universe	theorem	519519538	{Θ} {Q} {N} {f} {e} (hQ) (hN) (hf) (he)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hub_frame_facts	theorem	4267713658	{Θ} {Q} {N} {f} {V} (hQ) (hN) (hf) (hv)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hub_linksSolved	theorem	3117338074	{Θ} {Q} {N} {f} {V} (hQ) (hf) (hv) {μ} (hfv) (hμ)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hub_siteMatched	theorem	3345821100	{Θ} {Q} {N} {f} {V} (hQ) (hN) (hf) (hv) (hu)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.hub_uniquePartners	theorem	957686772	{Θ} {Q} {N} {f} {V} (hQ) (hN) (hf) (hv) (H)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.noClass_hub	theorem	4210228904	{Θ} {Q} {N} {f} {V} (hQ) (hN) (hf) (hv) (hu) (ht) {k} (hk) (hg) (hnot)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.not_orthogonal_hub_of_doubleLink	theorem	3928895722	{Θ} {Q} {N} {f} {V} (hQ) (hN) (hf) (hv) (hu) {κ} (hκ) {x} {y} (hxy) (hQxy) (hP)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_hub	theorem	1429088619	{Θ} {Q} {N} {f} {V} (hQ) (hN) (hf) (hv) (hu) (ht) (hne) {κ} (hκ)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_of_frame	theorem	1968078729	{L} {T} {Ψ} (hu) (hs)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.singleClass_frame_of_orthogonal	theorem	2205815686	{L} {T} {Ψ} (h)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.starOfLeaf	def	3704937752	(V) (s) (ℓ)	3798335690	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.starOfLeaf_eq	theorem	7835291	{Θ} {V} (hv) {k} {ℓ} (h)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_hubTree	theorem	1256941636	{Θ} {Q} {N} {f} (hQ) (hN)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.universe_frame_of_orthogonal	theorem	1305474323	{L} {T} {Ψ} (h)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.AdmissibleShaped	structure	1468719626	(Θ) (Φ)	1146356323499690131	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.LeafPayloadsVariant	def	2564752067	(Θ) (Φ) (Φ')	4285895827	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.instNonemptyTermSignature_probe	theorem	432505535		-	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.leafPayload	def	2227994890	(Φ) (s) (ℓ)	3110843272	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.InstanceOn	def	3580907502	(S) (t) (t')	3886682202	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.SymbolsBelow	def	3103330907	{σ} (n) (a)	15503863789083146365	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.SymbolsBelow.mono	theorem	3782041012	{σ} {n} {m} (hnm) {t} (a)	-	Probe.SeparationTerms
+TranscendentalSyntax.SourceStellar.Term.ground_subst	theorem	2393226988	{σ} {α} (hα) (t)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.Term.subst_var_of_subst_subst	theorem	44010162	{σ} {α} {τ} {u} (a) (x) (a)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.VariantOn	def	3580907502	(S) (t) (t')	3649484103	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.exists_bound_family	theorem	733454078	{n} (f)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.exists_symbolsBelow	theorem	3321542219	{σ} (t)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.exists_symbolsBelow_tuple	theorem	249201149	{σ} (S) (t) (N) (hN)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.freezeTerm	def	2100506860	(b) (t)	1621106876	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.freezeTermVar	def	59308955	(b) (x)	2777733662	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.ground_freezeTerm	theorem	2937722743	(b) (t)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.ground_freezeTermVar	theorem	448282039	(b) (x)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.instanceOn_of_freezeTerm	theorem	59328588	{S} {t} {t'} {b} (ht) (ht') (h)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.mem_tupleVars	theorem	737473947	{S} {t} {N} (hN) {x}	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.not_instanceOn_of_not_variantOn	theorem	1104328408	{S} {t} {t'} {N} (hN) (h)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.plainTerm_freezeTerm	theorem	2208654636	(b) {t} (ht)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.plainTerm_freezeTermVar	theorem	3813595550	(b) (x)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.tupleVars	def	2408979336	(S) (t) (N)	3444303253	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.unfreezeTerm	def	2100506860	(b) (a)	11682921685744363935	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.unfreezeTerm_freezeTerm	theorem	3544249893	(b) {u} (hu)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.unfreezeTerm_freezeTermVar	theorem	3724309958	(b) (x)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.unfreezeTerm_subst	theorem	264300641	(b) (α) {u} (a)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.unifiable_ground_iff	theorem	758613166	{t} {s} (hs)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.variantOn_of_instanceOn	theorem	2155196177	{S} {t} {t'} {N} (hN) (h) (h')	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.CommParComonoid	def	2923305041	(hMGU) (A) (δ) (ε)	573444465	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.CounitCocomm	def	2923305041	(hMGU) (A) (δ) (ε)	145144453	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow	def	2710804854	(A)	2399491514	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.copyStar	def	3806941022	(π)	2386466345	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow	def	2710804854	(A)	4222753377	Probe.R00Statements
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.dual_route_positive	theorem	460159171	{A} (hA) {π} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.literalAt	theorem	2419401296	{A} (a) {π} (a)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.rootIdent_eq	theorem	1001825970	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.route_negative	theorem	4193151445	{A} (a) {π} (a)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.wires_eq	theorem	1014009647	{A} (a) (w) (w')	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.wit_dual_discrete	theorem	142318660	{A} (a) {w} {W} (a) (x) (y)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.wit_oneBlock	theorem	1624665867	{A} (a) {w} {W} (a) (x) (y)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coF	abbrev	2710804854	(A)	3764127956	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coF4	abbrev	2710804854	(A)	824451112	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coF4a	abbrev	2710804854	(A)	4159569634	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coF_rayRef	theorem	3506330372	{A} {k} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coG	abbrev	2710804854	(A)	2064714103	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coG_rayRef	theorem	319978507	{A} {k} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.coassoc_contracted_equivalent	theorem	383257895	(hMGU) {A} {N} (H)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.coassoc_dual	theorem	1534997104	{A} {a} {b} {v} {w} (hv) (hw) (hd)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.coassoc_frozenCut	theorem	2904305922	(hMGU) {A} {N} (H)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.coassoc_linked_half	theorem	2043926992	{A} {i} {j} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.coassoc_selected	theorem	380972286	{A} {a} {v} (hv) (hs)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.coassoc_solved	theorem	1931679856	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.coassoc_star_variant	theorem	3590826455	(hMGU) {A} {N} (H) {k} {π} (hπ) (hi)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coStarF	def	3280393345	(π)	3105334372	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coStarG	def	3280393345	(π)	2162210678	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coStarT	def	3280393345	(π)	333420680	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coT	abbrev	2710804854	(A)	2600553107	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coTPlacement	abbrev	521790066	(A)	1684417182	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.coT_located	theorem	1781815501	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow3	abbrev	2710804854	(A)	4281021413	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow3_noDual	theorem	597585463	{A} {k} {p} {k'} {p'} {x} {y} (hx) (hy)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow3_rayRef	theorem	4210173551	{A} {k} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_classes	theorem	2082462651	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_coassoc	theorem	499687333	(hMGU) {A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_cocomm	theorem	1813410141	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_cocomm_equivalent	theorem	874442133	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_comp_a_b	theorem	1405187057	(hMGU) {A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_comp_b	theorem	2005779074	(hMGU) {A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_counit_a	theorem	1437603702	(hMGU) {A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_counit_b	theorem	973318205	(hMGU) {A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_cover	theorem	4018845452	{A} (hA) {ℓ} (hℓ)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_holds	theorem	3601895409	{A} (hA) {k} (hk)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_holds_iff	theorem	3565307855	{A} (hA) {k} {ℓ}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_isAdmissibleArrow	theorem	3262185267	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_isSome	theorem	106666985	{A} {k}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_located	theorem	3404656906	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_mem	theorem	3253185704	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_mem_cutFirst	theorem	180281038	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_rayRef	theorem	3239934017	{A} {k} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_rayRef'	theorem	1103627704	{A} {k} {p} {x} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_rayRef_of	theorem	272262946	{A} {k} {p} {π} (hπ) (hp)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_sign	theorem	531324235	{A} (hA) {p} {π} (hπ) (hp)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_starPartition_iff	theorem	4291658749	{A} (hA) {x} {y}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_tree	theorem	3357220181	{A} (hA) {N} (hN)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_variableSide	theorem	2976327672	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_vars	theorem	2222718825	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_vehicleSide	theorem	4202694897	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyPlacement_atom	theorem	2076146674	{A} (hA) {π} (hπ)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyPlacement_sign	theorem	4082533289	{A} (hA) {π} (hπ)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyPlacement_sites	theorem	3447773530	{A} {ℓ}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyStar3	def	3806941022	(π)	2132361975	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyStar_swap_variant	theorem	3809906332	(π)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyX	def	593500740	(A)	1941736511	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyY	def	593500740	(A)	3314815979	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copy_dualWitFamily	theorem	1622180783	{A} (hA) {W} (hW)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitPendants	def	2710804854	(A)	1670037268	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitPendantsData	def	1749822800	{A}	169293588	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitPendants_rayRef	theorem	1040193668	{A} {q} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitPendants_solvableForest	theorem	3276597921	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitPendants_solved	theorem	272759936	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitPendants_union_dual	theorem	42997270	{A} {a} {b} {v} {w} (hv) (hw) (hd)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitPendants_union_selected	theorem	2545408209	{A} {a} {v} (hv) (hs)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitTarget	def	2710804854	(A)	1859446898	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counitUnion_free	theorem	2779318347	{A} {a} {x} (hx) (hfree)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.counit_frozenCut	theorem	3944470518	(hMGU) {A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.routeOf	def	3098688172	(ℓ)	842021678	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.routeOf_address	theorem	3203380084	(k) (π)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.swap12	def	2546708756	(k)	555641129	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.swap12_injective	theorem	855554384	{i} {j} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.swap12_involutive	theorem	2726963003	(k)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.swap12Reloc	def	3819971950		3071166809	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.swap12Reloc_map	theorem	3050057492	(k) (π)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.swap12Reloc_moves	theorem	1399749473	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.transp	def	3512939730	(a) (b) (k)	2411541784	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.transpReloc	def	233001226	(a) (b)	328819524	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.transpReloc_03_moves	theorem	1880853617	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.transpReloc_23_moves	theorem	4225962318	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.transpReloc_map	theorem	2808710593	(a) (b) (k) (π)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.transp_injective	theorem	661441745	(a) (b) {i} {j} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.transp_involutive	theorem	554842257	(a) (b) (k)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.address_root_eq	theorem	1180602194	{r} {r'} {π} {π'} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.formulaSites_root	theorem	3211613758	{C} {k} {ℓ}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.commParComonoid_copyArrow	theorem	1430234441	(hMGU) (A) (a)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.getElem?_four	theorem	4142872096	{a} {b} {c} {d} {x} {p}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.getElem?_three	theorem	3067526808	{a} {b} {c} {x} {p}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.ofList_equivalent	theorem	3186886368	{L} {L'} (hl) (hv)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.rayRef_ofList	theorem	2072182119	{L} {k} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.rayRef_routes	theorem	2404374454	{A} {rs} {k} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.relocate_routes	theorem	3705701740	(ρ) (A) (rs)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.route_index_inj	theorem	3552990150	{A} {k} {k'} {π} (h) (h')	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.tableReloc_map	theorem	2288153776	{l} {hl} {n} {x} (h) (π)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_classes	theorem	346365664	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_cover	theorem	4283942576	{A} (hA) {ℓ} (hℓ)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_holds	theorem	743511503	{A} (hA) {k} (hk)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_holds_iff	theorem	3743004923	{A} (hA) {k} {ℓ}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_isAdmissibleArrow	theorem	2853805628	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_isSome	theorem	1478280337	{A} {k}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_mem	theorem	3317118060	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_rayRef	theorem	3916564075	{A} {k} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_rayRef'	theorem	2159678072	{A} {k} {p} {x} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_tree	theorem	3518266499	{A} (hA) {N}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_variableSide	theorem	3697885998	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_vars	theorem	801042441	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_vehicleSide	theorem	904210413	{A} (hA)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardAt	def	2600874220	(A) (k)	1911419233	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardAt_rayRef	theorem	1360483623	{A} {k} {q} {p} {x}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardPlacement_sign	theorem	450235517	{A} (hA) {π} (hπ)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discardPlacement_sites	theorem	1543215366	{A} {ℓ}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.discard_dualWitFamily	theorem	1805313886	{A} (hA) {W} (hW)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.erasePlain_copyArrow3	theorem	1357978822	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.erasePlain_counitCut	theorem	70572072	{A} (hMGU) {N} (H)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.erasePlain_counitPendants	theorem	1112077044	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.erasePlain_counitUnion	theorem	3608470671	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.erasePlain_freeze_copyArrow3	theorem	1281691481	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.formulaSites_root3_address	theorem	1186277061	{A} {r} {π} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.formulaSites_root5_address	theorem	2967408814	{A} {r} {π} (h)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.relocate_coF4_45	theorem	2495217117	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.relocate_coT_0312	theorem	88233156	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.relocate_copyArrow_041	theorem	676982158	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.relocate_copyArrow_23	theorem	1944407281	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.relocate_copyArrow_24	theorem	3337546583	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.relocate_copyArrow_523	theorem	20807945	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.relocate_discardArrow_03	theorem	1765452312	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.swap_pos_eq	theorem	2193255843	(A)	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_comonoid_and_noTensor	theorem	3497844809	(hMGU) (A)	-	Probe.ReusableAssembly
+TranscendentalSyntax.MLL.LocalisedStellar.copy_payloads	theorem	267971008	(hMGU) (A) (δ) (ε) (a) (π) (a)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.copy_signs	theorem	1385279654	(hMGU) (A) (δ) (ε) (a)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.counit_chain	theorem	4147872764	{A} {δ} {ε} (hε) {π} (hπ)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.counit_cocomm_payloads	theorem	790697391	(hMGU) {A} {δ} {ε} (h) {π} (hπ) {k} (hk0) (hk1) (hk2)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.counit_composite_isAdmissibleArrow	theorem	2432698860	(hMGU) {A} {δ} {ε} (hδ) (hε)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.counit_composite_payload	theorem	3077946789	(hMGU) {A} {δ} {ε} (h) {π} (hπ)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.counit_wire	theorem	2215948897	{A} {π} (hπ)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.cutSites_high	theorem	1123523523	{A} {π} (hπ) {i} (hi)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.discardRel	abbrev	1707562970	(A)	2151814886	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.discardRel_map	theorem	2931026716	(A) (π)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.discardRel_moves	theorem	2986109901	(A)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.eq_var_of_subst_eq_var	theorem	2555952773	{θ} {t} {w} (h)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.exists_origin_payload_frozen	theorem	3082349767	(hMGU) {R} {L} {S} {N} (H) (hloc) {k} {p} {b} {ℓ} {u} (h)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.isNegPar_of	theorem	3600685831	(A) (a) (a)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.leafSign_discard	theorem	1949822281	{A} {π} (hπ)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.leaf_copy	theorem	4061416747	{A} {π} (hπ) {i} (hi)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.leaf_ident	theorem	346172137	{A} {π} (hπ) {i} (hi)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.mem_cutWirePairs_iff	theorem	1001348661	(A) (w) (w') {e}	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.not_two_positive_var	theorem	2814101583	{Θ} {Ψ} (hΘ) (hne) (ha) {k} {p} {p'} {z} {ℓ} {ℓ'} (hℓ) (hr) (hr')	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.payloadAt_ofPairs	theorem	1548802825	{l} {s} (hu) {k} {ℓ} (h)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.principalSubst_ne_of_free	theorem	3486812591	(hMGU) {R} {N} {B} (H) {i} (hi) {z₀} {x₀} (hzx) (hfree)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.relocate_holds_payload	theorem	1833870633	{ρ} {Φ} {s} (hu) (hu') {k} {ℓ} (hk) (hs)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.rename_eq_var	theorem	61996132	{ν} {t} {v} (h)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.rootIdent_isAdmissibleArrow	theorem	2513498344	(A)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.value_of_patterned_adm	theorem	4046882077	{Θ} {Ψ} {g} (hg) (hΘ) (ha) {T} (hT) (hcov) (hpat) {κ} (hκ) {k} {q} {z} {c} {x} (hq)	-	Probe.ReusablePayloads
+TranscendentalSyntax.MLL.LocalisedStellar.copyPlacement	abbrev	521790066	(A)	1242272184	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.copy_leaf	theorem	3964680152	{A} {ℓ} (h)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.copy_noTensor	theorem	4165357598	(hMGU) (A) (δ) (ε) (a)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.copy_symmetry	theorem	1421275730	(hMGU) (A) (δ) (ε) (a) (π) (π') (a) (a)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.copy_triples	theorem	1904880432	(hMGU) (A) (δ) (ε) (a) (π) (a) (k) (a) (ℓ)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.counitAt3	abbrev	2562774575	(A) (ε)	3211157422	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.counitCocomm_of_commParComonoid	theorem	3188261189	(hMGU) {A} {δ} {ε} (h)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.counit_cut_facts	theorem	1732542126	(hMGU) {A} {δ} {ε} (hδ) (hε)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.counit_partition	theorem	1853091026	(hMGU) (A) (δ) (ε) (a) (π) (a) (ℓ)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.cutUnion_offCut	theorem	1399592110	{A} {δ} {ε} (hK) (hY) {n} {p} {b} {ℓ} {t} (h) (hℓ)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.discardPlacement	abbrev	521790066	(A)	866008780	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.exists_origin_of_holdsSite_frozen	theorem	3588932469	(hMGU) {R} {L} {S} {N} (H) (hloc) {s} {k} {ℓ} (h)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.holdsSite_frozen_of_linkReach	theorem	449394090	(hMGU) {R} {L} {S} {N} (H) (hloc) {s} (o) {a} {ℓ} {t} (ha) (hℓ) (hr)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.holdsSite_ofPairs_iff	theorem	661752979	{l} {s} {k} {ℓ}	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.holdsSite_relocate_iff	theorem	236743349	{ρ} {Φ} {S} (hl) {s} {k} {ℓ}	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.leafCount_eq	theorem	3750252011	(C)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.leafSign_copy	theorem	2712548494	{A} (hΘ) {π} (hπ) {i} (hi)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.linkReach_eq_of_isolated	theorem	4110737516	{Φ} {B} {i} {j} (hiso) (h)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.not_cutSites_low	theorem	671469059	{A} {i} (hi) (π)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.not_dual_outside	theorem	1655934747	{L} {b} {ℓ} {t} (ht) (hℓ) (y)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.pairEnds_getElem?_even	theorem	3235616690	(l) (i)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.pairEnds_getElem?_odd	theorem	3485021955	(l) (i)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.placedSign_copy_low	theorem	580170686	{A} (hΘ) {π} (hπ) {i} (hi)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.placedSign_ident	theorem	1023950051	{A} {π} (hπ)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.placedTensors_copy	theorem	1339104678	(A)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.plainTerm_underlying	theorem	427397799	(t)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_counit	theorem	3671470222	(hMGU) {A} {δ} {ε} (hδ)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.starCount_copy	theorem	2759868426	{A} {δ} (h) {M} (hM)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_congr_sign	theorem	1133322083	{Φ} {s} {s'} {x} {y} (hx) (hy)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_frozen_iff	theorem	1274010136	(hMGU) {R} {L} {S} {N} (H) (hloc) {s} {ℓ} {ℓ'} (hℓ) (hℓ')	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_of_erasedEquivalent	theorem	2552110846	{X} {Y} (h) (s)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_relocate_iff	theorem	2674164875	{ρ} {Φ} {S} (hl) {s} {x} {y}	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_rootIdent	theorem	1291868852	{A} {π} (hπ) (ℓ)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.swapPos	abbrev	156814941	(A)	4116984180	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.swapRel	abbrev	1707562970	(A)	1688638764	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.swapRel_moves	theorem	2036535814	(A)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.tensorCount_eq_zero_of_commParComonoid	theorem	2586323280	(hMGU) {A} {δ} {ε} (h)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.InTriple	def	2195505526	(π) (x)	2048822522	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.commParComonoid_noPlain	theorem	2168676551	(hMGU) {A} {δ} {ε} (h)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.commParComonoid_unique	theorem	4004481320	(hMGU) {A} {δ} {ε} (h)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.copy_star_triple	theorem	919589496	(hMGU) {A} {δ} {ε} (h) {k} (hk)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.counitCocomm_unique	theorem	4078169892	(hMGU) {A} {δ} {ε} (h)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.counit_composite_noPlain	theorem	2211298980	{A} {C} (hps) (k) (p) (y) (a)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.counit_discrete	theorem	3607686420	(hMGU) {A} {δ} {ε} (h) {m} {x} {y} (hx) (hy)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.counit_plain_composite	theorem	786073849	(hMGU) {A} {δ} {ε} (hδ) (hε) {o} (ho) {a} {x} (hx) (hpl) (hr)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.counit_reach	theorem	188642492	(hMGU) {A} {δ} {ε} (h) {π} (hπ) {k₀} (hk₀) {m} (hm)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.comonoid_classification	theorem	3405683390	(hMGU) (A)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.decide_true_of	theorem	714362103	{p} (inst) (hp)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.discard_leaf	theorem	3248410199	{A} {ℓ} (h)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.erasePlain_eq_self	theorem	770444003	{Φ} (h)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.exists_perm_var	theorem	2501583065	(x) (x')	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.inTriple_address	theorem	4152874343	{π} {i} (hi)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_copy_iff	theorem	214112509	(hMGU) {A} {δ} {ε} (h) (x) (y)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_discard_iff	theorem	312460969	(hMGU) {A} {δ} {ε} (h) (x) (y)	-	Probe.ReusableUniqueness
+TranscendentalSyntax.MLL.LocalisedStellar.CObj	structure	1353880133	{α} (S)	11915682187803738842	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor	structure	1353880133	{α} (S)	8482424052924549417	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.IsTerminalIn	def	4078048175	{α} {S} (O) (T₀)	2790283086	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.comp_mid₁	theorem	3467584679	{α} {S} (T) {A} {B} {a} {b} (h)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.comp_mid₂	theorem	4204941870	{α} {S} (T) {A} {B} {a} {b} {c} (h)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.comp_mid₃	theorem	2269199133	{α} {S} (T) {A} {B} {a} {b} {c} {d} (h)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.comp_mid₄	theorem	1919180306	{α} {S} (T) {A} {B} {a} {b} {c} {d} {f} (h)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.ex_parDeltaRaw₁	theorem	3905081448	{α} {S} (T) {x} {y} {dx} {ex} {dy} (lx)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.ex_parDeltaRaw₂	theorem	1240548418	{α} {S} (T) {x} {y} {dx} {ex} {dy} (lx)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.ey_dy₁	theorem	1225362948	{α} {S} (T) {x} {y} {dy} {ey} (ly)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.ey_dy₂	theorem	4131802651	{α} {S} (T) {x} {y} {dy} {ey} (ly)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.fox	theorem	503370431	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.fox_delta	theorem	150960247	{α} {S} (T) {X} {Y} (Γ) {h} {h'} (hh) (hh') (e₁) (e₂)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.fox_eps	theorem	2041250952	{α} {S} (T) {X} {Y} (Γ) (f) (g) (hf) (hg)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.mid₁_inj	theorem	1993894385	{α} {S} (T) {A} {B} {a} {b} {h} {h'} (e)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.mid₁_surj	theorem	2187445259	{α} {S} (T) {A} {B} {a} {b} (k)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.mid₂_inj	theorem	3085016221	{α} {S} (T) {A} {B} {a} {b} {c} {h} {h'} (e)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.mid₂_surj	theorem	1196105270	{α} {S} (T) {A} {B} {a} {b} {c} (k)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.mid₃_inj	theorem	3616691870	{α} {S} (T) {A} {B} {a} {b} {c} {d} {h} {h'} (e)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.mid₄_inj	theorem	4182793062	{α} {S} (T) {A} {B} {a} {b} {c} {d} {f} {h} {h'} (e)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.no_terminal	theorem	1813603656	{α} {S} (T) (O) (hO) (hne)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.pack	def	475326629	{α} {S} (T) {A} {B} (Λ) (k)	138250648	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.pair	def	1965205098	{α} {S} (T) (Γ) {A} {B} (f) (g)	2333071389	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.pairRaw	def	4283707848	{α} {S} (Γ) {A} {B} (f) (g)	3169783573	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.pair_eq_parArrow	theorem	2701492196	{α} {S} (T) (Γ) {A} {B} (f) (g)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.pair_isCMor	theorem	762974366	{α} {S} (T) {X} {Y} (Γ) (f) (g) (hf) (hg)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.pair_presDelta	theorem	913043780	{α} {S} (T) {X} {Y} (Γ) (f) (g) (hf) (hg)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.pair_presEps	theorem	3595096998	{α} {S} (T) {X} {Y} (Γ) (f) (g) (hf) (hg)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.pair_proj	theorem	2888698522	{α} {S} (T) {X} {Y} (Γ) (h) (hh)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parArrow	def	1902660062	{α} {S} (T) {A} {B} {C} {D} (f) (g)	227995214	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parArrow_idt	theorem	2805898515	{α} {S} (T) (A) (B)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parArrow_ucomp	theorem	2913524705	{α} {S} (T) {A} {B} {C} {D} {C'} {D'} (f) (g) (f') (g')	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parDelta	def	3231781410	{α} {S} (T) (X) (Y)	3154556660	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parDeltaRaw	def	424095889	{α} {S} (T) (X) (Y)	1834385607	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parDeltaRaw_symm	theorem	3090740859	{α} {S} (T) {x} {y} {dx} {ex} {dy} {ey} (lx) (ly)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parDelta_coassoc	theorem	1879031009	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parDelta_cocomm	theorem	892542326	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parDelta_counit_left	theorem	2642232191	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parDelta_counit_right	theorem	3631794647	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parEps	def	1829794639	{α} {S} (T) (X) (Y)	2377858166	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.parObj	def	1453512844	{α} {S} (T) (X) (Y)	3719654159	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₁	def	1610533202	{α} {S} (T) (X) (Y)	107134465	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₁_isCMor	theorem	1314018971	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₁_pair	theorem	2029459887	{α} {S} (T) {X} {Y} (Γ) (f) (g) (hg)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₁_presDelta	theorem	314707747	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₁_presEps	theorem	936716952	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₂	def	3885567024	{α} {S} (T) (X) (Y)	4165249600	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₂_isCMor	theorem	1818884991	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₂_pair	theorem	1902105696	{α} {S} (T) {X} {Y} (Γ) (f) (g) (hf)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₂_presDelta	theorem	2481246229	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₂_presEps	theorem	1272295792	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.proj₂_proj₁_parDelta	theorem	1602116461	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.unpack_pack	theorem	1451998124	{α} {S} (T) {A} {B} (Λ) (k)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.unpack_pair	theorem	3914307930	{α} {S} (T) (Γ) {A} {B} (f) (g)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.unpack_parArrow	theorem	2392139520	{α} {S} (T) {A} {B} {C} {D} (f) (g)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.unpack_parDelta	theorem	2651728813	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.unpack_parDelta_swapped	theorem	3072490615	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.unpack_proj₁_parDelta	theorem	2214311010	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.unpack_proj₂_parDelta	theorem	973589094	{α} {S} (T) (X) (Y)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.IsCMor	def	841458931	{α} {S} (X) (Y) (f)	2544088383	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.IsComonoid	structure	2231174136	{α} (S) (A) (δ) (ε)	2191371192389801222	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.PresDelta	def	841458931	{α} {S} (X) (Y) (f)	961449941	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.PresDelta.ucomp	theorem	3679650417	{α} {S} {X} {Y} {Z} {f} {g} (hf) (hg)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.PresEps	def	841458931	{α} {S} (X) (Y) (f)	4070123595	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.PresEps.ucomp	theorem	210497197	{α} {S} {X} {Y} {Z} {f} {g} (hf) (hg)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly	structure	232905561	(α)	13434597617684919463	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.act_act	theorem	58249337	{α} (S) {Γ} {Γ'} {Γ''} (σ) (τ) (x)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.act_comp	theorem	2554530747	{α} (S) (A) (Δ₁) (Δ₂) (Ψ) (Ψ') (ρ) (hρ) (hσ) (τ) (hτ) (g) (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.act_congr	theorem	4284056425	{α} (S) {Γ} {Γ'} (σ) (τ) (h) (x)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.act_eq_self	theorem	2255601325	{α} (S) {Γ} (σ) (h) (x)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.act_inj	theorem	1590829628	{α} (S) {Γ} {Γ'} {σ} (τ) (hτ) {a} {b} (h)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.act_ofEq	theorem	2086094128	{α} (S) {Γ} {Γ'} (h) (x)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.comp_act	theorem	1718961967	{α} (S) (A) (Δ₁) (Δ₂) (Δ₁') (Δ₂') (Ψ) (σ) (hσ) (τ) (hτ) (g) (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.comp_idt	theorem	950879559	{α} (S) {A} {Ψ} (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.eq_act_of_eq_act	theorem	4024291659	{α} (S) {Γ} {Γ'} {σ} (τ) (hτ) {a} {b} (h)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.idt	def	2490224792	{α} (S) (A)	3054494479	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.idt_comp₁	theorem	1359062438	{α} (S) {X} {B} (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.idt_comp₁₃	theorem	1874084050	{α} (S) {X} {Y} {B} (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.idt_comp₁₄	theorem	3553695379	{α} (S) {X} {Y} {Z} {B} (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.idt_comp₂	theorem	2057729668	{α} (S) {X} {Y} {B} (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.idt_ucomp	theorem	921213691	{α} (S) {A} {B} (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.ucomp	def	957604629	{α} (S) {A} {B} {C} (g) (f)	914076126	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.ucomp_assoc	theorem	4036202862	{α} (S) {A} {B} {C} {D} (h) (g) (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.StarPoly.ucomp_idt	theorem	2932994198	{α} (S) {A} {B} (f)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.four	def	3391734539	{α} {S} {γ} {A} {B} {C} {E} (dγ) (a) (b) (c) (d)	2245314302	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.four_eq	theorem	3477709938	{α} {S} {γ} {dγ} {A} {B} {C} {E} (a) (b) (c) (d)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.four_swap	theorem	2622729958	{α} {S} {γ} {dγ} {eγ} {A} {B} {C} {E} (lγ) (a) (b) (c) (d)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.medial	theorem	820145666	{α} {S} {γ} {dγ} {eγ} (lγ)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.presDelta_idt	theorem	2137862282	{α} {S} (X)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.presEps_idt	theorem	677582351	{α} {S} (X)	-	Probe.R00Fox
+TranscendentalSyntax.MLL.LocalisedStellar.admCotensor	def	1825685912	(hMGU)	2807600999	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.admStar	def	4054705687	(hMGU)	150308738	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.cotensor_apart	theorem	1377419653	(C) (D) (Λ)	-	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.cotensor_inj	theorem	3620813459	{hMGU} (C) (D) (Λ) (h) (h') (e)	-	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.cotensor_surj	theorem	3688606997	{hMGU} (C) (D) (Λ) (k)	-	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.exists_unname	theorem	2575356110	{Γ} {Q} (hQ) (hn)	-	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.admCotensor_fox	theorem	2558980415	(hMGU) (X) (Y)	-	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.named_rootCotensor	theorem	165116576	(C) (D) (Λ)	-	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_cotensor	theorem	895401380	{hMGU} (C) (D) (Λ) {f} (hf)	-	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.unname	theorem	4230824755	{Γ} {Q} {ρ} (hρ) {f} (hf) (hQ) (hn)	-	Probe.R00FoxModel
+TranscendentalSyntax.MLL.LocalisedStellar.etaWires_bystander_facts	theorem	2592976200	(C) {v} {v'} {u} {x} (hvv') (hu) (hx) (D)	-	Probe.R00NoTerminal
+TranscendentalSyntax.MLL.LocalisedStellar.etaWires_star	theorem	1484848185	(C) (v) (v') {e} (he)	-	Probe.R00NoTerminal
+TranscendentalSyntax.MLL.LocalisedStellar.named_swapCotensor	theorem	2910815965	(A)	-	Probe.R00NoTerminal
+TranscendentalSyntax.MLL.LocalisedStellar.admCotensor_noTerminal	theorem	687437562	(hMGU) (O) (hO)	-	Probe.R00NoTerminal
+TranscendentalSyntax.MLL.LocalisedStellar.pairEnds_getElem?_of_getElem?	theorem	3558262081	(l) (i) {e} (a)	-	Probe.R00NoTerminal
+TranscendentalSyntax.MLL.LocalisedStellar.admCotensor_proj_ne	theorem	881641338	(hMGU) (Tc)	-	Probe.R00NoTerminal
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_forgetSite	theorem	639687963	(Φ) (s)	-	Probe.R00NoTerminal
+TranscendentalSyntax.MLL.LocalisedStellar.starPartition_plainSite	theorem	2507752751	{Φ} {Φ'} (h) (s)	-	Probe.R00NoTerminal
+TranscendentalSyntax.MLL.LocalisedStellar.CObj.eq_of_structure	theorem	2432746590	{α} {S} {c} {δ} {δ'} {ε} {ε'} {l} {l'} (hδ) (hε)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.Cotensor.isProductIn	theorem	1805277205	{α} {S} (T) (X) (Y)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.Generated	inductive	436376764	(hMGU) (a)	4602617542246944893	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.IsProductIn	def	3782199343	{α} {S} (X) (Y) (P) (p₁) (p₂)	2280515693	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.IsProductIn.of_structure	theorem	778174934	{α} {S} {X} {Y} {P} {δ'} {ε'} {l'} {p₁} {p₂} (hδ) (hε) (h)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.IsReusable	def	436376764	(hMGU) (Z)	1086325621	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.IsReusable.par	theorem	444116812	(hMGU) {X} {Y} (hX) (hY)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.admStar_idt	theorem	848105210	(hMGU) (A)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.cobj_nonempty	theorem	1221475388	(hMGU)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.eq_negParObj	theorem	560327661	(hMGU) {A} (hA) (Z) (hZ)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.exists_commParComonoid_of_isComonoid	theorem	2134574515	(hMGU) {A} {δ} {ε} (h)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.fox_literals	theorem	1080447947	(hMGU) (i) (j)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.fox_negPar	theorem	515343296	(hMGU) {A} {B} (hA) (hB)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.fox_negPar_canonical	theorem	3022145243	(hMGU) {A} {B} (hA) (hB)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.isComonoid_of_commParComonoid	theorem	665192046	(hMGU) {A} {δ} {ε} (h)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.isReusable_iff	theorem	4192286094	(hMGU) (Z)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.literalObj	def	1336071784	(hMGU) (i)	3822520678	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.negParObj	def	4175707918	(hMGU) (A) (hA)	3014018941	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.noTerminal_C	theorem	34194974	(hMGU)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.noTerminal_generated	theorem	2696114279	(hMGU)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.noTerminal_negPar	theorem	145539309	(hMGU)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.parObj_negParObj	theorem	605708311	(hMGU) {A} {B} (hA) (hB)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.proj_ne_literal	theorem	2518809222	(hMGU) (i)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.structure_eq_negParObj	theorem	2712769710	(hMGU) {A} (hA) {δ} {ε} (l)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_negAtom	theorem	366091332	(i)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_negAtom_isAdmissibleArrow	theorem	2146108782	(i)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_negAtom	theorem	3456555782	(i)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_negAtom_isAdmissibleArrow	theorem	2033047245	(i)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.eq_typedClass_of_isCMor	theorem	1268962230	(hMGU) {i} {i'} {f} (hf)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.exists_listStar_of_admissible	theorem	3803263946	{i} {i'} {φ} (hφ)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.exists_typedArrow_of_presEps	theorem	3145639740	(hMGU) {i} {i'} {rs} (hrs) (hε)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.isUnary_of_presDelta	theorem	2218718633	(hMGU) {i} {i'} {q} (hq) (hqp) (hδ)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.eq_one_of_indexBijection	theorem	2117127338	{n} (π)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.exists_lt_of_list	theorem	4236020666	(l)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.exists_varBound	theorem	3097192360	(rs)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.free_of_eraseIdx	theorem	3673380147	{P} {rs} {c} (h) (p) (hp) (a)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.isCMor_of_eq	theorem	2136363636	{α} {S} {X} {Y} {f} {g} (e) (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.listStar_singleton_snd	theorem	860174509	(a) (j)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.listStar_snd_mem	theorem	969032679	(L) (j)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.listStar_two_variant	theorem	3600444126	(a) (q)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.named_listStar	theorem	703096772	{Γ} {Q} (hQ) {l} {hl} (hm) {rs} (hloc)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.named_three	theorem	1518064966	{C₀} {C₁} {C₂} {a} {b} {c} (habc) {b₀} {b₁} {b₂} {p₀} {p₁} {p₂} (hloc) {Q} (hQ)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.named_two	theorem	2164236555	{C₀} {C₁} {a} {b} (hab) {b₀} {b₁} {p₀} {p₁} (hloc) {Q} (hQ)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.not_selected_address	theorem	1561573232	{j} {w} {w'} {v} {b} {p} (hp) (h₁) (h₂)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.payload_of_mem_one	theorem	1703897382	{u} {p₀} {p₁} {p₂} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.payload_of_mem_two	theorem	1080616800	{u} {p₀} {p₁} {p₂} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.placedSites_literals	theorem	4020605383	{i} {i'} {ℓ} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.plainSiteEquivalent_oneStar	theorem	2819075907	{L} {L'} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.rayRef_listStar	theorem	3315654378	{rs} {k} {p} {x}	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.rayRef_listStar_succ	theorem	2641442196	(rs) (k) (p)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.rayRef_listStar_zero	theorem	2967764257	(rs) (p)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.sameRay_siteRay	theorem	3417195680	{b} {ℓ} {t} {r} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.subst_cutSubst_X	theorem	2747951361	(u) (N)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.subst_cutSubst_X_of_unary	theorem	1013434328	{t} (ht) (N)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.subst_cutSubst_of_unary	theorem	3215326588	{t} {u} (ht) (N)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.subst_eq_on_hasVar	theorem	2250590091	{θ} {η} {t} (h) (y) (a)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.swapFn	def	9906956	(a) (x)	2066704912	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.swapFn_swapFn	theorem	1528968256	(a) (x)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.swapZero	def	3453267541	(a)	3573180531	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.varBound_one	theorem	3972164428	{b} {ℓ} {w} (h) (y) (a)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.literal_listStar_shape	theorem	708539361	{i} {i'} {rs} (hrs)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.named_discard_M2	theorem	688380475	(i) (i')	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.named_typedArrow	theorem	473241627	{i} {i'} {a} {b} (hab) {t} (hT) {Q} (hQ)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.presDelta_cls_iff	theorem	872171489	(hMGU) {i} {i'} {q} (hq) (hqp) {N} (hN0) (hN)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_copy_typed	theorem	1458369584	(hMGU) {i} {i'} {q} (hq)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_discard	theorem	3891593429	(hMGU) {i} {i'} {rs} (hrs) {c₁} (hc₁) {u} (hu) (hfree) {N} (hN)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_discard_typed	theorem	2758772309	(hMGU) {i} {i'} {t} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_oneStar	theorem	3278139822	(hMGU) {j} {Ψ₁} {Ψ₂} {Δ₁} {Δ₂} {f} {g} (hf) (hg) {rs₁} {rs₂} (ef) (eg) {c₁} {c₂} (hc₁) (hc₂) {u} (hu₁) (hu₂) (hfree₁) (hfree₂) {N} (hN)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_plainSite_congr	theorem	3741870905	(hMGU) {A} {Ψ₁} {Ψ₂} {Δ₁} {Δ₂} {g} {g'} {f} {f'} (hg) (hf)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_typed_copy	theorem	2900722033	(hMGU) {i} {i'} {q} (hq) (hqp)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_typed_inner	theorem	672023957	(hMGU) {i} {i'} {q} {s} (hq) (hqp) (hsp) (hs) {N} (hN0) (hN)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.repComp_typed_typed	theorem	373862338	(hMGU) {i} {i'} {i''} {t} {t'} (h) (h')	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.typedArrow_eq	theorem	3903177400	(t)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.typedClass_comp	theorem	2737180893	(hMGU) {i} {i'} {i''} {t} {t'} (h) (h')	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.typedClass_isCMor	theorem	60876025	(hMGU) {i} {i'} {t} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.typedClass_presDelta	theorem	750555502	(hMGU) {i} {i'} {t} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.typedClass_presEps	theorem	751162484	(hMGU) {i} {i'} {t} (h)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.unaryF_fullyFaithful	theorem	671280150	(hMGU)	-	Probe.R00Composites
+TranscendentalSyntax.MLL.LocalisedStellar.erasedPos	def	9906956	(c) (p)	4269061696	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.erasedPos_inj	theorem	3697534893	{c} {p} {q} (hp) (hq) (h)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.erasedPos_lt	theorem	3257878588	{c} {p} {n} (hp) (hc) (hpc)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.erasedPos_unerasedPos	theorem	1231005757	(c) (k)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.freeze_oneStarRays	theorem	1589340454	{j} {w} {w'} {rs₁} {rs₂} {c₁} {c₂} {u} {N} (hu) (hc₁) (hc₂) (hfree₁) (hfree₂)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.getElem_eraseIdx_erasedPos	theorem	1814344534	{α} {l} {c} {p} (hp) (hc) (hpc)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.getElem_oneStarRays_left	theorem	1465623579	{rs₁} {rs₂} {c₁} {c₂} {u} {N} (hc₁) {p} (hp) (hpc) (h)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.getElem_oneStarRays_right	theorem	549083718	{rs₁} {rs₂} {c₁} {c₂} {u} {N} (hc₁) (hc₂) {q} (hq) (hqc) (h)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.length_oneStarRays	theorem	2222708614	{rs₁} {rs₂} {c₁} {c₂} {u} {N} (hc₁) (hc₂)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarRays	abbrev	3172146749	(rs₁) (rs₂) (c₁) (c₂) (u) (N)	3692385856	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarRays_cases	theorem	734222804	{rs₁} {rs₂} {c₁} {c₂} {u} {N} (hc₁) (hc₂) {k} (hk)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarSolution	def	1107390734	(u) (N) (a) (a)	16812193796129871768	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion	abbrev	228679360	(j) (w) (w') (rs₁) (rs₂)	1300399238	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_dual	theorem	2909783156	{j} {w} {w'} {rs₁} {rs₂} {c₁} {c₂} {u} (hww) (hu) (hc₁) (hc₂) (hu₁) (hu₂) (hfree₁) (hfree₂) {a} {b} {x} {y} (hx) (hy) (hd)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_isSome	theorem	1842976648	{j} {w} {w'} {rs₁} {rs₂} {k} (h)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_linkReach	theorem	1931025205	{j} {w} {w'} {rs₁} {rs₂} {c₁} {c₂} {u} (hu) (hc₁) (hc₂) (hu₁) (hu₂) {k} (hk)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_link₁	theorem	3905751109	{j} {w} {w'} {u} (hu)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_link₂	theorem	1186713513	{j} {w} {w'}	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_rayRef	theorem	970266856	{j} {w} {w'} {rs₁} {rs₂} {k} {p} {x}	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_rayRef_cut₁	theorem	1113171375	{j} {w} {w'} {rs₁} {rs₂} {c₁} {u} (hc₁) (hu₁)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_rayRef_cut₂	theorem	346604639	{j} {w} {w'} {rs₁} {rs₂} {c₂} (hc₂) (hu₂)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_rayRef_wire₀	theorem	4011901048	{j} {w} {w'} {rs₁} {rs₂}	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_rayRef_wire₁	theorem	937814200	{j} {w} {w'} {rs₁} {rs₂}	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_selected	theorem	445854183	{j} {w} {w'} {rs₁} {rs₂} {c₁} {c₂} {u} (hc₁) (hc₂) (hu₁) (hu₂) (hfree₁) (hfree₂) {a} {x} (hx) (hs)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStarUnion_solved	theorem	156832590	{j} {w} {w'} {rs₁} {rs₂} {c₁} {c₂} {u} (hww) (hu) (hc₁) (hc₂) (hu₁) (hu₂) (hfree₁) (hfree₂) (N)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStar_contracted_equivalent	theorem	2069677305	(hMGU) {j} {w} {w'} {rs₁} {rs₂} {c₁} {c₂} {u} {N} {M} (hww) (hu) (hc₁) (hc₂) (hu₁) (hu₂) (hfree₁) (hfree₂) (hN) (H)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStar_frozenContraction	theorem	929589966	(hMGU) {j} {w} {w'} {rs₁} {rs₂} {c₁} {c₂} {u} {N} {M} (hww) (hu) (hc₁) (hc₂) (hu₁) (hu₂) (hfree₁) (hfree₂) (hN) (H)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStar_plainTerm_cutSubst	theorem	3785861208	{u} (hu) (N) (z)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStar_star_variant	theorem	1360520832	(hMGU) {j} {w} {w'} {rs₁} {rs₂} {c₁} {c₂} {u} {N} {M} (hww) (hu) (hc₁) (hc₂) (hu₁) (hu₂) (hfree₁) (hfree₂) (hN) (H) (h0)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.oneStar_wiring_rayRef	theorem	1037153228	{j} {w} {w'} {i} {p} {x}	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.unerasedPos	def	9906956	(c) (k)	2504134079	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.unerasedPos_lt	theorem	4251713363	{c} {k} {n} (hk) (hc)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.unerasedPos_ne	theorem	123955271	(c) (k)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.wiredCut_oneStar	theorem	1088293969	(hMGU) {j} {w} {w'} {Γ} {Δ} (_hap) {rs₁} {rs₂} {c₁} {c₂} (hc₁) (hc₂) (_hX) (_hY) {u} (_hu₁) (_hu₂) (_hfree₁) (_hfree₂) {N} (_hN)	-	Probe.R00OneStarCut
+TranscendentalSyntax.MLL.LocalisedStellar.cutSubst	def	3826526837	(u) (N) (a)	3379967128	Probe.R00OneStarStatement
+TranscendentalSyntax.MLL.LocalisedStellar.VarsAtZero	def	2322780356	{σ} (Φ)	1648777157	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.hasSiteRay_typedStar	theorem	3111213477	{t} {u} {v} {b} {ℓ}	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.hasVar_of_siteRay	theorem	2579595680	{b} {ℓ} {w} {x} (h)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.inM_of_typedStar_placed	theorem	1709989621	{u} {v} {i} {i'} {t} (huv) (ht) (h)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.linkedRefs_typedUnion	theorem	3300315257	{u} {v} {t} (huv) {g} {s} (hg) (ht) (hs) (a) (b) (h)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.literal_arrow_one_star	theorem	2057617915	{i} {i'} {Φ} (h)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_typedStar	theorem	89289467	{u} {v} {i} {i'} {t} (huv) (h) {a} {b} (ha) (hb)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.rename_of_isUnary	theorem	1807438692	{t} {ρ} (hρ) (ht)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.rootPlacement_literals	theorem	2121904666	(i) (i')	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.solvable_of_class_varsAtZero	theorem	3708096638	{σ} {B} {Φ} (P) (hU) (hone) (hreach) (D)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedArrow	abbrev	958818250	(t)	2442080572	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedArrow_isAdmissibleArrow	theorem	274849970	{i} {i'} {t} (h)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedArrow_isAdmissibleArrow_iff	theorem	33748276	{i} {i'} {t} (ht)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedArrow_payloads	theorem	2887544816	{i} {i'} {t} (h)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedClass	def	463866	{i} {i'} {t} (hMGU) (h)	1412565191	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedClass_X	theorem	2219704917	(hMGU) (i)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedClass_inj	theorem	1290443067	{i} {i'} (hMGU) {t} {t'} (h) (h') (e)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedPath	def	3055162635	{u} {v} {t} {g} {s} (hg) (ht) (hs) (hts)	7744002423055026658	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedPath_not_solvable	theorem	1725827924	{u} {v} {i'} {t} {g} (hg) (hfix) (ht) (hts) (hn)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedStar	abbrev	3676719366	(u) (v) (t)	3681806609	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedStar_placed	theorem	2367188649	{u} {v} {i} {i'} {t} (huv) (h)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedStar_placed_iff	theorem	4052422372	{u} {v} {i} {i'} {t} (huv) (ht)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedStar_universe	theorem	1316765152	{u} {v} {i} {i'} {t} (huv) (ht)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedUnion	abbrev	537905703	(u) (v) (g) (t) (s)	4070471485	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedUnion_atMostOnePartner	theorem	16750418	{u} {v} {t} (huv) {g} {s} (hg) (ht) (hs)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedUnion_not_singleClass	theorem	1977998508	{u} {v} {t} (huv) {g} {s} (hg) (ht) (hs) (hts)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedUnion_rays	theorem	2613502272	(u) (v) (g) (t) (s)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedUnion_reach	theorem	2177900419	{u} {v} {t} {g} {s} (hg) (ht) (hs) (hts) (o)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedUnion_supportBelow	theorem	3556203374	(u) (v) (g) (t) (s)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedUnion_varsAtZero	theorem	88820852	{u} {v} {t} {g} {s} (hg) (ht) (hs)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom	structure	2759745277	(δs) (γs)	15446037245792978831	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.comp	def	3694336522	{δs} {γs} {εs} (g) (f)	1444761248	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.comp_assoc	theorem	3066577711	{δs} {γs} {εs} {ζs} (h) (g) (f)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.comp_id	theorem	2931125268	{δs} {γs} (f)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.ext	theorem	3439394922	{δs} {γs} {f} {g} (hφ) (ht)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.fst	def	2916528000	(δs) (δs')	3520994957	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.fst_pair	theorem	507110432	{δs} {γs} {γs'} (f) (g)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.id	def	2964828302	(δs)	2139726997	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.id_comp	theorem	914784339	{δs} {γs} (f)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.pair	def	3305519445	{δs} {γs} {γs'} (f) (g)	1430794611	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.pair_fst_snd	theorem	432465148	{δs} {γs} {γs'} (h)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.snd	def	963060046	(δs) (δs')	177956096	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.snd_pair	theorem	3481683370	{δs} {γs} {γs'} (f) (g)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.InM	def	1894587570	(i) (i') (t)	507091710	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.InM.isUnary	theorem	657614567	{i} {i'} {t} (h)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.IsUnary	def	2085003330	(t)	2451227758	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.IsUnary.substX	theorem	1950518490	{t'} {t} (h') (h)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.X_substX	theorem	2648787906	{t} (h)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.eq_dot_of_subst_eq_dot	theorem	1683052223	{θ} {t} {a} {b} (ht) (e)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.groundIndex_facts	theorem	140997614	(i) (b)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.hasVar_subst	theorem	3502905933	{θ} {t} {v} (a)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.inM_X	theorem	1373171353	(i)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.inM_iff	theorem	2435150736	{i} {i'} {t}	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.inM_of_ground	theorem	607901303	{i} {i'} {t} (ht) (h)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.inM_of_typed	theorem	634657990	{i} {i'} {t} (ht) (h)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.inM_substX	theorem	846076217	{i} {i'} {i''} {t} {t'} (h) (h')	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.isUnary_X	theorem	410725776		-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.substX	def	1436214304	(t') (t)	514584308	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.substX_X	theorem	498562634	(t)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.substX_assoc	theorem	1841020876	(t'') (t') (t)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.substX_dot	theorem	918411002	(a) (b) (t)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.substX_indexTerm	theorem	1851482318	(i) (t)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.substX_inj_of_hasVar	theorem	803985118	{s} {u₁} {u₂} (a) (a)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.subst_of_noVar	theorem	2986145274	{θ} {s} (h)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.unifiable_of_inM	theorem	3773277015	{i} {i'} {t} (h) {u} (hu)	-	Probe.R00TypedTerms
+TranscendentalSyntax.MLL.LocalisedStellar.unaryF	def	1924700100	(hMGU) (i) (i') (a)	919881618	Probe.R00UnaryK3
+TranscendentalSyntax.MLL.LocalisedStellar.unaryF_functor	theorem	3692353963	(hMGU)	-	Probe.R00UnaryK3
+TranscendentalSyntax.MLL.LocalisedStellar.unaryF_injective	theorem	2727036417	(hMGU) (i) (i') {a} {b} (e)	-	Probe.R00UnaryK3
+TranscendentalSyntax.MLL.LocalisedStellar.unaryF_surjective	theorem	3674658861	(hMGU) (i) (i') (f)	-	Probe.R00UnaryK3
+TranscendentalSyntax.MLL.LocalisedStellar.CHom	abbrev	1401057899	(hMGU) (X) (Y)	3161336806	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.CHom.comp	def	2130286785	{hMGU} {X} {Y} {Z} (g) (f)	3413728364	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.CHom.comp_assoc	theorem	3237743488	{hMGU} {W} {X} {Y} {Z} (h) (g) (f)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.CHom.comp_id	theorem	2990826968	{hMGU} {X} {Y} (f)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.CHom.id	def	1806332900	{hMGU} (X)	3049858503	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.CHom.id_comp	theorem	3385605554	{hMGU} {X} {Y} (f)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famHead	def	2055521969	(hMGU) (i) (j) (l)	2650009417	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famObj	def	1275708801	(hMGU) (l)	3120786622	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famObj_isProduct	theorem	2906602078	(hMGU) (Z) (i) (l) (g)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famObj_isProductIn	theorem	2505651657	(hMGU) (i) (j) (l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famProj	def	2399357946	(hMGU) (i) (l) (k)	16446959554446398225	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famProj_injective	theorem	3551879722	(hMGU) (Z) (i) (l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famProj_oneInputF	theorem	804948880	(hMGU) (i) (j) (l) (ts) (k)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famProj_succ	theorem	1511176514	(hMGU) (i) (j) (l) (k)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famProj_surjective	theorem	1619006660	(hMGU) (Z) (i) (l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famTail	def	1629466052	(hMGU) (i) (j) (l)	3564271682	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.fam_fin_singleton_eq	theorem	3436619850	{i} (a)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.fam_pair_exists	theorem	2471446970	(hMGU) (Z) (i) (j) (l) (f) (g)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.fam_pair_ext	theorem	4147981751	(hMGU) (Z) (i) (j) (l) {h} {h'} (e₁) (e₂)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.fam_singleton_getElem	theorem	3738356440	(i) (k)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.fam_typed_singleton	theorem	3371645430	{i} {l} (f) (k)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.isNegPar_parList	theorem	1878076760	(l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputF	def	672406073	(hMGU) (i) (j) (l) (ts)	3790713440	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputF_comp_unaryF	theorem	2373080058	(hMGU) (i'') (i) (j) (l) (ts) (s)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputF_eq_iff	theorem	935564627	(hMGU) (i) (j) (l) (ts) (h)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputF_injective	theorem	94448296	(hMGU) (i) (j) (l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputF_singleton	theorem	992878855	(hMGU) (i) (j) (ts)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputF_surjective	theorem	4234160580	(hMGU) (i) (j) (l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputFamF	def	262868980	(hMGU) (i) (j) (l) (f)	3122866967	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputFamF_bijective	theorem	1156804475	(hMGU) (i) (j) (l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputFamF_comp	theorem	276659744	(hMGU) (i) (i') (j) (l) (f) (g)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputFamF_comp_unary	theorem	2876993711	(hMGU) (i'') (i) (j) (l) (f) (s)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputFamF_id	theorem	3120438742	(hMGU) (i)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputFamF_injective	theorem	3881001924	(hMGU) (i) (j) (l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputFamF_nil_fails	theorem	3765313209	(hMGU) (i)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.oneInputFamF_surjective	theorem	3914020771	(hMGU) (i) (j) (l)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.parList	def	2586904887	(a)	17129194938458497659	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.unaryF_comp_famProj_oneInputF	theorem	2027548414	(hMGU) (i) (i') (j) (l) (ts) (k) (t')	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData	structure	320204754	(A) (w) (w') (m)	6859976812980204095	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.a_inj	theorem	2495611619	{A} {w} {w'} {m} (D) {q} {q'} (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.contracted_equivalent	theorem	1003680179	{A} {w} {w'} {m} (D) (hMGU) {N} {M} (hN) (H)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.dual	theorem	3775877508	{A} {w} {w'} {m} (D) {e} {e'} {x} {y} (hx) (hy) (hd)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.freeze_fused	theorem	4093948950	{A} {w} {w'} {m} (D) (N)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.frozenContraction_equivalent	theorem	2722711773	{A} {w} {w'} {m} (D) (hMGU) {N} {M} (hN) (H)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.fused_not_selected	theorem	1489753165	{A} {w} {w'} {m} (D) (N) (s) (x) (a)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.isSome_cases	theorem	3810661587	{A} {w} {w'} {m} (D) {k} (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.isSome_x	theorem	2330273015	{A} {w} {w'} {m} (D) (s)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.linked_classOf	theorem	3195270363	{A} {w} {w'} {m} (D) {i} {j} (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.link₁	theorem	1529507400	{A} {w} {w'} {m} (D) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.rayRef_cases	theorem	859011664	{A} {w} {w'} {m} (D) {k} {p} {x} (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.rayRef_cutX	theorem	333413652	{A} {w} {w'} {m} (D) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.rayRef_cutY	theorem	4220014752	{A} {w} {w'} {m} (D) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.rayRef_w	theorem	2614331886	{A} {w} {w'} {m} (D) (q) (p)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.rayRef_wire₀	theorem	3835077512	{A} {w} {w'} {m} (D) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.rayRef_wire₁	theorem	3147729924	{A} {w} {w'} {m} (D) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.rayRef_x	theorem	3334780473	{A} {w} {w'} {m} (D) (s) (p)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.rayRef_y	theorem	2786522617	{A} {w} {w'} {m} (D) (q) (p)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.reach_classOf	theorem	189425287	{A} {w} {w'} {m} (D) {i} {j} (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.reach_w	theorem	2036765022	{A} {w} {w'} {m} (D) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.reach_y	theorem	2422089169	{A} {w} {w'} {m} (D) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.selected	theorem	2052722718	{A} {w} {w'} {m} (D) {e} {x} (hx) (hs)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.solved	theorem	310345567	{A} {w} {w'} {m} (D) (N)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.star_variant	theorem	1091337584	{A} {w} {w'} {m} (D) (hMGU) {N} {M} (hN) (H) (s) (h0)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.star_variant_none	theorem	2228209608	{A} {w} {w'} {m} (D) (hMGU) {M} (H) (s) (hs) (h0)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.star_variant_some	theorem	3980382947	{A} {w} {w'} {m} (D) (hMGU) {N} {M} (hN) (H) (q) (h0)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCutData.union	abbrev	935138754	{A} {w} {w'} {m} (D)	4078054531	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.classOf	def	1474756114	{n} {m} (a) (k)	3795506261	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.classOf_w	theorem	2429925949	{n} {m} (a) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.classOf_x	theorem	1946762216	{n} {m} (a) (s)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.classOf_y	theorem	362426883	{n} {m} (a) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.fused	abbrev	3172146749	(l₁) (l₂) (c₁) (c₂) (u) (N)	3692385856	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.fused_cases	theorem	1520568277	{l₁} {l₂} {c₁} {c₂} {u} {N} (hc₁) (hc₂) {k} (hk)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.getElem_fused_left	theorem	3963448750	{l₁} {l₂} {c₁} {c₂} {u} {N} (hc₁) {p} (hp) (hpc) (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.getElem_fused_right	theorem	4214400131	{l₁} {l₂} {c₁} {c₂} {u} {N} (hc₁) (hc₂) {p} (hp) (hpc) (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.isNegativeRoute_of_negPar	theorem	4193151445	{A} (a) {π} (a)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.isSome_starsOf	theorem	4057552006	{n} (F) (s)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.length_fused	theorem	475487692	{l₁} {l₂} {c₁} {c₂} {u} {N} (hc₁) (hc₂)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.link₂	theorem	294239337	{A} (w) (w') (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.lt_of_starsOf	theorem	2338941826	{n} (F) {i} (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.ownerAt	def	1474756114	{n} {m} (a) (i)	1415265800	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.ownerAt_fin	theorem	1496172999	{n} {m} (a) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.cutPayload	def	4255362383	{n} (u) (i)	36968061	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.cutPayload_fin	theorem	1546995158	{n} (u) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.rayRef_starsOf	theorem	1600256911	{n} (F) (i) (p)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.rayRef_starsOf_fin	theorem	143264124	{n} (F) (s) (p)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.rayRef_wiring_negPar	theorem	1567180661	{A} (hA) {w} {w'} {q} {p} {x}	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.route_inj	theorem	3027869738	{A} {v} {q} {q'} (h)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.solution	def	3347469953	{n} (u) (N) (k) (a)	1687945128	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.solution_w	theorem	2929551514	{n} (u) (N) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.solution_x	theorem	1555878176	{n} (u) (N) (s)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.solution_y	theorem	1115103221	{n} (u) (N) (q)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.starsOf_apply	theorem	2475971075	{n} (F) (i)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.starsOf_starAt	theorem	4041645619	{n} (F) (o)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.wiredCut_multi	theorem	2347534409	(hMGU) {A} (_hA) {w} {w'} {Γ} {Δ} {m} (_hap) (xs) (ys) (_hX) (_hY) (a) (b) (_hab) (c) (d) (hc) (hd) (u) (_hu) (_hv) (_hfreeX) (_hfreeY) {N} (_hN)	-	Probe.R00MultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.fusedRays	def	985129591	{m} {n} (xs) (ys) (b) (c) (d) (u) (N) (a)	6093924303878148868	Probe.R00MultiCutStatement
+TranscendentalSyntax.MLL.LocalisedStellar.starsOf	def	3953035514	{n} (f)	1912784037	Probe.R00MultiCutStatement
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.copyArrow_eq	theorem	2402702157	(N)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.copyRays	def	4021381827	(N) (r₀) (r₁) (r₂) (s)	1869136804	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.copyRays_reloc	theorem	1471826982	{l} {hl} (N) (r₀) (r₁) (r₂) (s)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.cotRays	def	4021381827	(N) (r₀) (a) (b) (s)	2702539760	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.cotRays_reloc	theorem	246960547	{l} {hl} (N) (r₀) (a) (b) (s)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.cotensor_equiv	theorem	246009821	(i) (j) (l) (a) (b)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.discardArrow_eq	theorem	2217619777	(N)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.discardRays	def	2470941135	(N) (r₀) (s)	3395693684	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.discardRays_reloc	theorem	2205518155	{l} {hl} (N) (r₀) (s)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.exists_route	theorem	1220224040	{A} {w} {ℓ} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.exists_starsOf	theorem	1452486068	{N} (hN) {γ} {φ} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.free_X	theorem	3661514116	{A} {w} {w'} {Γ} {Δ} (hap) {m} {xs} (hX) (a) (c) (hc) (u) (hu) (s) (p) (hp) (a)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.free_Y	theorem	2370624291	{A} {w} {w'} {Γ} {Δ} (hap) {ys} (hY) (d) (hd) (hv) (q) (p) (hp) (a)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.ground_branchTerm	theorem	3395478388	(b)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.innerRays	def	1481179810	(N) (r₀) (r₁) (r₂) (j₀) (t) (s)	1814750361	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.innerRays_reloc	theorem	1877847602	{l} {hl} (N) (r₀) (r₁) (r₂) (j₀) (t) (s)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.isUnary_of_presDelta_starsOf	theorem	4136902713	(hMGU) {N} (hN) {γ} {j₀} (hj₀) {q} (hqp) (hQ) (hδ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.leafRoutes_cons	theorem	789418719	(i) (j) (l)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.leafRoutes_length	theorem	477136876	(i) (l)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.length_cons	theorem	1774284013	(i) (j) (l)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.litIdx	def	1321845123	{m} (α) (k) (_q)	2412608587	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.litPred	def	3823718277	{m} (α) (k) (s)	2123718624	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.litPred_iff	theorem	1200875250	{m} (α) (k) (s) (q)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.literalAt_parList	theorem	4004434502	(i) (l) (w) (k) (hk) (hk')	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.map_eq_ofFn	theorem	2675834247	{α} {β} (L) (F)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.named_starsOf	theorem	530854922	{Γ} {Q} (hQ) {l} {hl} (hm) {f} (hf) {n} {xs} (e)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.normal_of_presEps	theorem	3983465355	(hMGU) {N} (hN) {γ} {zs} (hZ) (hin) (hε)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.oneLinkStar	theorem	300788787	(u) (v)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.outRays	def	2639277041	(N) (j₀) (t₁) (t₂) (s)	2287591484	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.outRays_mem_one	theorem	220657656	{N} {j₀} {t₁} {t₂} {u} {s} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.outRays_mem_two	theorem	1137843045	{N} {j₀} {t₁} {t₂} {u} {s} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.plainSite_of_eq	theorem	3956522542	{Φ} {Φ'} (e)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.plainSite_starsOf	theorem	986308812	{m} {n} {f} {g} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.predIdx	def	3527730431	(i) (j) (l) (s)	2378806626	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.predIdx_iff	theorem	4083331273	(i) (j) (l) (s) (q)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.predIdx_succ	theorem	2049541406	(i) (j) (l) (q)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.predIdx_zero	theorem	3885321728	(i) (j) (l) (s) (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.pred_lt	theorem	1693380902	{i} {j} {l} {n} (hn) (h0)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.presDelta	theorem	3043462862	(hMGU) {N} (hN) {γ} {j₀} (hj₀) {q} (hQ) {M} (hM0) (hM) (hδ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rayRef_starsOf_eq_some	theorem	3105140886	{n} {f} {k} {p} {x}	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rayRef_starsOf_of	theorem	3393875490	{n} {f} (s) {p} (hp)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rays	def	3562939369	(N) (r₀) (r₁) (k) (t) (s)	3134559669	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rays_inj	theorem	3082588300	{N} {j} {j'} (hj) {t} {t'} (ht) (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rays_mem_in	theorem	2509485182	{N} {r₀} {r₁} {k} {t} {u} {s} {π} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rays_mem_out	theorem	1964779952	{N} {r₀} {r₁} {k} {t} {u} {s} {π} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rays_reloc	theorem	2198466670	{l} {hl} (N) (r₀) (r₁) (k) (t) (s)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rays_singleton	theorem	943075705	(i)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.rays_varBound	theorem	1744104081	{N} {r₀} {r₁} {j₀} {q} {B} (hB) (hB0) (s) (r) (a) (y) (a)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.relocate_starsOf	theorem	541383930	(ρ) {n} (f)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_copy	theorem	2284564621	(hMGU) {N} {γ} {j₀} (hj₀) {q} (hQ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_discard_starsOf	theorem	3324796681	(hMGU) {N} {γ} {zs} (hZ) {s₀} {c₀} (hc₀) {q} (hq)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_head	theorem	825299619	(hMGU) (i) (j) (l)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_inner	theorem	978957251	(hMGU) {N} (hN) {γ} {j₀} {q} (hQ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_starsOf	theorem	2140229430	(hMGU) {A} (hA) {Ψ₁} {Ψ₂} {Δ₁} {Δ₂} {f} {g} (hf) (hg) {m} {xs} {ys} (ef) (eg) (a) (b) (hab) (c) (d) (hc) (hd) (u) (hu) (hv) {N} (hN)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_outer	theorem	1376873036	(hMGU) {N} (hN) {γ} {j₀} {q} {t} (hQ) (hI) {M} (hM0) (hM)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_succ	theorem	3187513188	(hMGU) (i) (j) (l) (k) (δ) (hP) (hR)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_tail	theorem	920795060	(hMGU) (i) (j) (l)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.repComp_typed	theorem	262726179	(hMGU) (N) {j} (hj) (δ) (γ) {t} (ht) (hP)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.route_inj	theorem	2719239934	{N} {s} {s'} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.sign_in	theorem	3644053403	{N} (hN) (γ) {π} (hπ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.sign_out	theorem	13089078	(N) (γ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.sites	theorem	3120334553	{N} {γ} {ℓ}	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.starAt_starsOf	theorem	681059010	{n} (f) (o)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.starsOf_eq	theorem	3723357499	{n} (f)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.starsOf_equiv	theorem	3498092601	{n} {f} {g} (h)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.starsOf_isSome	theorem	2156593252	{n} (f) {k}	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.succIdx	def	2676366337	(i) (j) (l) (q)	1884774559	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.tableReloc_ray	theorem	823720995	{l} {hl} (b) (n) (π) (t)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.tailRays	def	2311369821	(N) (r₀) (b) (s)	789305883	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.tailRays_reloc	theorem	2645372361	{l} {hl} (N) (r₀) (b) (s)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.typedArrow_eq_starsOf	theorem	768704651	(δ) (t)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.typedRays	def	2776153547	(δ) (r₀) (r₁) (t) (_q)	279202602	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.typedRays_reloc	theorem	3827644083	{l} {hl} (δ) (r₀) (r₁) (t) (q)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.varBound_X	theorem	2591485091	{b} {ℓ} (y) (a)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.variant_one	theorem	3854817825	(a) (π)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.variant_two	theorem	3036611176	(a) (π) (q)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.wires_negPar	theorem	1014009647	{D} (a) (v) (v')	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.decompF_eq_cls	theorem	3369565927	(hMGU) (i) (l) (γ) (p)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.decompF_injective	theorem	4164421500	(hMGU) (i) (l) (γ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.decompF_surjective	theorem	399301615	(hMGU) (i) (l) (γ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.decompF_bijective	theorem	13904754	(hMGU) (i) (l) (γ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.famCMor_eq_cls	theorem	639954597	(hMGU) (i) (l) (γ) (f)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.famProj_eq_cls	theorem	835402992	(hMGU) (i) (l) (k)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.inM_of_rays_admissible	theorem	3751648494	{i} {l} {γ} (k) {q} (hq) (hQ)	-	Probe.R00Decomposition
+TranscendentalSyntax.MLL.LocalisedStellar.decompF	def	1232715589	(hMGU) (i) (l) (γ) (a)	3743225296	Probe.R00DecompositionStatement
+TranscendentalSyntax.MLL.LocalisedStellar.decompF_singleton	theorem	1847985876	(hMGU) (i) (γ) (a) (t) (ht) (ht')	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famHom_nil_input_fails	theorem	1275291946	(hMGU) (j) (l')	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famF	def	3326381793	(hMGU) (i) (l) (j) (l') (f)	2747032448	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famF_comp	theorem	1689616602	(hMGU) (i) (l) (j) (l') (m) (l'') (f) (g)	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famF_eq_iff	theorem	1257559959	(hMGU) (i) (l) (j) (l') (f) (h)	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famF_id	theorem	3119878667	(hMGU) (i) (l)	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famF_injective	theorem	2452475329	(hMGU) (i) (l) (j) (l')	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famF_singleton	theorem	694057460	(hMGU) (i) (j) (l') (f)	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famF_surjective	theorem	1185401293	(hMGU) (i) (l) (j) (l')	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famProj_famF	theorem	2904568828	(hMGU) (i) (l) (j) (l') (f) (k)	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.famF_fullyFaithful	theorem	1441608088	(hMGU)	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.unaryF_X	theorem	347262900	(hMGU) (i)	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.unaryF_comp_unaryF	theorem	3012596307	(hMGU) {i} {i'} {i''} (a) (b)	-	Probe.R00K3General
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.cutStar	def	1921698913	{i} {l} {j} {l'} (f) (q)	517173714	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.admissible_of_qRays	theorem	821871354	(hMGU) {i} {l} {j} {j'} {l''} (f) (hP)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.cutPos	def	617390660	{i} {l} {j} {l'} (f) (q)	932578941	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.cutPos_lt	theorem	3522051317	{i} {l} {j} {l'} (f) (q)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.cls	theorem	103681295	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.famTail_famF	theorem	2717217316	(hMGU) {i} {l} {j} {j'} {l''} (f)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.finRange_cast	theorem	2847569889	{n} {n'} (h)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.genFused_eq	theorem	655438867	{i} {l} {j} {j'} {l''} (f) (s)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.genHeld	theorem	2358040611	{i} {l} {j} {l'} (f) (s)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.held	def	184943653	{i} {l} {j} {l'} (f) (s)	3239811339	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.held_cons	theorem	1518364988	{i} {l} {j} {j'} {l''} (f) (s)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.cutRay_eq	theorem	2396893221	{i} {l} {j} {l'} (f) (q)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.isCMor_of_structure	theorem	1109712048	{α} {S} {Γ} {c} {δ} {δ'} {ε} {ε'} {l₁} {l₂} {h} (hδ) (hε) (H)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.kept	theorem	3824750684	{i} {l} {j} {l'} (f) (s)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.mem_held	theorem	668041837	{i} {l} {j} {l'} (f) (q)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.nodup_held	theorem	850998988	{i} {l} {j} {l'} (f) (s)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.out	def	294138173	{i} {l} {j} {l'} (f) (r) (k)	973240693	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.qOut	def	3393496685	{i} {l} {j} {l'} (f) (r₁) (r₂) (k)	1418045856	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.qOut_succ	theorem	3144591672	{i} {l} {j} {j'} {l''} (f) (r₁) (r₂) (k)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.qRays	def	2941535163	{i} {l} {j} {l'} (f) (r₀) (r₁) (r₂) (s)	1571593928	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.qRays_reloc	theorem	1606995596	{i} {l} {j} {j'} {l''} (f) {ρ} (h₀) (h₁) (h₂) (s)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.rays	def	2458233630	{i} {l} {j} {l'} (f) (r₀) (r₁) (s)	1393084189	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.rays_reloc	theorem	783298452	{i} {l} {j} {l'} {L} {hL} (f) (r₀) (r₁) (s)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.rays_varBound	theorem	1280873068	{i} {l} {j} {l'} (f) (r₀) (r₁) (s) (r) (a) (y) (a)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.rays_zero_one	theorem	2901351129	{i} {l} {j} {l'} (f)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.repComp_cot	theorem	1099446601	(hMGU) {i} {l} {j} {j'} {l''} (f) (hE)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.repComp_gen	theorem	2659594140	(hMGU) {A} (hA) {Ψ₁} {Ψ₂} {Δ₁} {Δ₂} {f} {g} (hf) (hg) {m} {xs} {ys} (ef) (eg) (a) (c) (d) (hc) (hd) (u) (hu) (hv) {N} (hN) {K} (hK)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.repComp_outer	theorem	1046046411	(hMGU) {i} {l} {j} {j'} {l''} (f) (hT) (hI)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.route_succ	theorem	3165595064	{j} {j'} {l''} (k)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.route_succ_nat	theorem	262905441	{j} {j'} {l''} (n) (h) (h')	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.route_zero	theorem	2984718651	{j} {j'} {l''} (k) (hk)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.subst_out	theorem	162553733	{i} {l} {j} {l'} (f) (r) (N) (k)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.tail	def	597204170	{i} {l} {j} {j'} {l''} (f)	508514417	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.explicitRaysOneOutput	theorem	1841024445	(i) (l) (j) (f) (s)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.explicitRays_isAdmissibleArrow	theorem	2598342524	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.explicitRays_isCMor	theorem	3579325424	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.famF_eq_cls_explicitRays	theorem	2465822480	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00ExplicitRep
+TranscendentalSyntax.MLL.LocalisedStellar.explicitRays	def	2378314185	{i} {l} {j} {l'} (f) (s)	1664482413	Probe.R00ExplicitRepStatements
+TranscendentalSyntax.MLL.LocalisedStellar.genFusedRays	def	3449628323	{m} {n} (xs) (ys) (a) (c) (d) (u) (N) (K) (a)	3985730438	Probe.R00ExplicitRepStatements
+TranscendentalSyntax.MLL.LocalisedStellar.genHeldLeaves	def	3571793572	{m} {n} (a) (s)	2910451480	Probe.R00ExplicitRepStatements
+TranscendentalSyntax.MLL.LocalisedStellar.genKeptRays	def	3093946859	{m} {n} (xs) (a) (c) (s)	4232778969	Probe.R00ExplicitRepStatements
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData	structure	320204754	(A) (w) (w') (m)	11925680186294784373	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.contracted_equivalent	theorem	2782253853	{A} {w} {w'} {m} (D) (hMGU) {N} {K} {M} (hN) (hK) (H)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.dual	theorem	1468783262	{A} {w} {w'} {m} (D) {e} {e'} {x} {y} (hx) (hy) (hd)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.freeze_fused	theorem	29605410	{A} {w} {w'} {m} (D) (N) (K)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.frozenContraction_equivalent	theorem	3505995304	{A} {w} {w'} {m} (D) (hMGU) {N} {K} {M} (hN) (hK) (H)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.fused_eq_map	theorem	3324670641	{A} {w} {w'} {m} (D) (N) (K) (s)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.fused_not_selected	theorem	2916039795	{A} {w} {w'} {m} (D) (N) (K) (s) (x) (a)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.isSome_cases	theorem	4123629244	{A} {w} {w'} {m} (D) {k} (h)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.isSome_x	theorem	1726630377	{A} {w} {w'} {m} (D) (s)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.linked_classOf	theorem	2247137719	{A} {w} {w'} {m} (D) {i} {j} (h)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.link₁	theorem	3999020855	{A} {w} {w'} {m} (D) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.mem_refs_x	theorem	704563429	{A} {w} {w'} {m} (D) {s} {p} (hp) (hk)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.mem_refs_y	theorem	2603199431	{A} {w} {w'} {m} (D) {s} {q} {p} (hq) (hp) (hpd)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.rayRef_cases	theorem	3644841480	{A} {w} {w'} {m} (D) {k} {p} {x} (h)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.rayRef_cutX	theorem	3876965978	{A} {w} {w'} {m} (D) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.rayRef_cutY	theorem	2167552789	{A} {w} {w'} {m} (D) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.rayRef_w	theorem	1446817100	{A} {w} {w'} {m} (D) (q) (p)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.rayRef_wire₀	theorem	350860070	{A} {w} {w'} {m} (D) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.rayRef_wire₁	theorem	2629977949	{A} {w} {w'} {m} (D) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.rayRef_x	theorem	3567458556	{A} {w} {w'} {m} (D) (s) (p)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.rayRef_y	theorem	1295730090	{A} {w} {w'} {m} (D) (q) (p)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.reach_classOf	theorem	1713650511	{A} {w} {w'} {m} (D) {i} {j} (h)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.reach_w	theorem	4094129905	{A} {w} {w'} {m} (D) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.reach_y	theorem	3414241634	{A} {w} {w'} {m} (D) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.refs	def	1154337395	{A} {w} {w'} {m} (D) (s)	1390462243	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.refs_cases	theorem	3605404071	{A} {w} {w'} {m} (D) {s} {e} (he)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.refs_nodup	theorem	564565784	{A} {w} {w'} {m} (D) (s)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.selected	theorem	3093884649	{A} {w} {w'} {m} (D) {e} {x} (hx) (hs)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.solved	theorem	248451542	{A} {w} {w'} {m} (D) (N) (K)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.star_variant	theorem	385205851	{A} {w} {w'} {m} (D) (hMGU) {N} {K} {M} (hN) (hK) (H) (s) (h0)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.union	abbrev	2224116595	{A} {w} {w'} {m} (D)	187881534	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.val	def	3568419669	{A} {w} {w'} {m} (D) (N) (K) (e)	3459814954	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.val_x	theorem	2678895371	{A} {w} {w'} {m} (D) (N) (K) {s} {p} (hp)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.val_y	theorem	1042212622	{A} {w} {w'} {m} (D) (N) (K) (q) {p} (hp)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.getElem_eraseIdx	theorem	2884517561	{α} {l} {c} {k} (hc) (hk)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.idxOf_getElem	theorem	1881233805	{α} [inst] [inst] {l} (hl) {i} (hi)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.solution	def	844276143	{n} (u) (N) (K) (k) (a)	3775112362	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.solution_w	theorem	2580703256	{n} (u) (N) (K) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.solution_x	theorem	4282760965	{n} (u) (N) (K) (s)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.solution_y	theorem	1002039230	{n} (u) (N) (K) (q)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.unerasedPos_erasedPos	theorem	862259445	{c} {p} (hpc)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.unerasedPos_inj	theorem	2736685314	{c} {k} {k'} (h)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.LocalisedStellar.wiredCut_genMulti	theorem	688739161	(hMGU) {A} (_hA) {w} {w'} {Γ} {Δ} {m} (_hap) (xs) (ys) (_hX) (_hY) (a) (c) (d) (hc) (hd) (u) (_hu) (_hv) (_hfreeX) (_hfreeY) {N} (_hN) {K} (_hK)	-	Probe.R00GenMultiCut
+TranscendentalSyntax.MLL.TermCategory.Carrable	def	2056625499	{E} {Γ} (Ob) (p)	995794163	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Cone	structure	2147157251	{E} {Γ} {Δ} (p) (σ) (D)	10202629492904037506	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Cone.IsPullback	def	2957042806	{E} {Γ} {Δ} (Ob) {p} {σ} {P} (c)	551564734	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Ctx	structure	3931117990		4938080293703690791	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Ctx.append	abbrev	3624369380	(Γ) (B)	3525133531	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Ctx.append_sort_castAdd	theorem	2057990144	(Γ) (B) (k)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Ctx.append_sort_natAdd	theorem	3965862785	(Γ) (B) (j)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Ctx.toUnused	def	1372525314	(E) {n} (φ)	3763368010	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Ctx.unused	abbrev	1672969787	(E) {n} (φ)	1820703342	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.HasPullback	def	1051746215	{E} {Γ} {Δ} (Ob) (p) (σ)	649285542	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom	structure	2159889696	(Δ) (Γ)	9607466829572924679	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.IsIso	def	2105050181	{Γ} {Δ} (f)	454669451	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.IsIso.comp	theorem	1510395149	{E} {Γ} {Δ} {g} {f} (hg) (hf)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.comp	def	3531088210	{E} {Γ} {Δ} (g) (f)	1757970457	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.comp_assoc	theorem	1743822946	{C} {D} {E} {Γ} (h) (g) (f)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.comp_att	theorem	4173694328	{E} {Γ} {Δ} (g) (f) (k)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.comp_id	theorem	3688019684	{E} {Γ} (g)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.comp_term	theorem	3242293162	{E} {Γ} {Δ} (g) (f) (k)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.ext	theorem	674007009	{Γ} {Δ} {f} {g} (h₁) (h₂)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.id	def	3832501535	(Γ)	792301509	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.id_att	theorem	4070696172	(Γ) (k)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.id_comp	theorem	531853955	{Γ} {Δ} (f)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.id_term	theorem	2412023586	(Γ) (k)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.isIso_of_bijective	theorem	2638053562	{Γ} {Δ} (f) (hX) (hi) (hs)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Hom.parId	def	3810207263	{Δ} {Γ} (σ) (B)	1004682235	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M	def	1894587570	(i) (i') (t)	3607937290	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M.comp	theorem	2730174571	{i} {i'} {i''} {w} {t} (hw) (ht)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M.ne_l_ll	theorem	1572996233	{i} {i'} {t} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M.of_ground	theorem	1155108682	{i} {i'} {t} (h) (hg) (j)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M.of_inst	theorem	694798970	{b} {v} {d} {δ} {e} (hb) (hv) (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M.oneVar	theorem	584799795	{i} {i'} {t} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M.sort_unique	theorem	1575230572	{d} {e} {e'} {t} (h) (h')	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M_X	theorem	229120191	(i)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M_X_iff	theorem	1276178780	{i} {i'}	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M_dot	theorem	2460928864	(i) (i') {b} (hb)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.M_two_constants	theorem	1223722690	(i) (i')	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.ObC	def	3492473136	(Γ)	510366609	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.ObCPlus	def	3492473136	(x)	349058821	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.OneVar	def	2085003330	(b)	2451227758	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.OneVar.inst_X	theorem	2190380633	{b} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.OneVar.of_dot	theorem	471634165	{t} {u} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.branchTerm_left_ne_right	theorem	184858851		-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.branchTerm_ne_var	theorem	504946080	(b) (y)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.dot_ne_branchTerm	theorem	1448263833	(t) (u) (b)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.dot_ne_var	theorem	3062286907	(t) (u) (y)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.eq_dot_of_subst_eq_dot	theorem	3342498126	{θ} {b} {t} {u} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.fst	def	3668255496	(Γ) (B)	222921598	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.funext_addCases	theorem	2348838774	{m} {n} {α} {f} {g} (h₁) (h₂)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.getElem_unusedIndex	theorem	2512111985	{n} {m} (φ) (j) (hj)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.ground_branchTerm	theorem	3395478388	(b)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.ground_dot	theorem	671292588	{t} {u} (ht) (hu)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.hasVar_dot	theorem	2888821185	{y} {t} {u}	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.indexTerm_ne_left	theorem	1196122372	(n)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.inst	def	1436214304	(w) (t)	1920269553	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.inst_X	theorem	58540316	(w)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.inst_branchTerm	theorem	751879377	(w) (b)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.inst_dot	theorem	2284290752	(w) (t) (u)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.inst_indexTerm	theorem	961151070	(w) (n)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.inst_injective	theorem	4019527149	{t} (ht)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.inst_inst	theorem	3899049394	(w) (v) (t)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.inst_of_ground	theorem	2271232896	{t} (h) (w)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.mem_unusedList	theorem	1883391062	{n} {m} {φ} {j}	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.nodup_unusedList	theorem	2381278081	{n} {m} (φ)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.not_M_of_subterm_indexTerm	theorem	2461105281	{s} {n} {d} {δ} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.oneVar_X	theorem	2327069116		-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.oneVar_branchTerm	theorem	2773387173	(b)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.oneVar_dot	theorem	836209008	{t} {u} (ht) (hu)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.oneVar_indexTerm	theorem	1290300888	(n)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.oneVar_inst	theorem	708098682	{w} {b} (hw) (hb)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.oneVar_of_ground	theorem	4289321853	{b} (hp) (hg)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.plainTerm_of_dot	theorem	1080194667	{t} {u} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.single	abbrev	1722492745	(i)	3888503507	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.subtermAt_branchTerm_cons	theorem	771812105	(b) (i) (π)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.subterm_branchTerm	theorem	2633128215	{s} {b} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.subterm_dot	theorem	1503887071	{s} {t} {u} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.subterm_indexTerm	theorem	1011682929	{s} {n} (a)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.subterm_ll	theorem	2953091455	{s} (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.unusedIndex	def	81258447	{n} {m} (φ) (j) (hj)	3828060082	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.unusedIndex_getElem	theorem	2493335719	{n} {m} (φ) (i) (h)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.unusedList	def	3120346828	{n} {m} (φ)	4092500763	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.unused_getElem	theorem	618372264	{n} {m} (φ) (i) (k)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.withUnused	def	3253811382	{n} {m} (φ) (a)	3407880215	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.withUnused_injective	theorem	4048899221	{n} {m} {φ} (hφ)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.withUnused_surjective	theorem	3003452010	{n} {m} (φ)	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.Carrable.comp_isIso	theorem	903811701	{E} {E'} {Γ} {Ob} {p} (hp) {θ} (hθ)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.Carrable.injective_and_X	theorem	3498649521	{E} {Γ} {Ob} (hY) {p} (hp)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.HasSlicePullback	def	3813961875	{E} {Γ} {Δ} {B₀} (Ob) (γ) (p) (σ)	2728013067	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.SliceCarrable	def	555034056	{E} {Γ} {B₀} (Ob) (γ) (p)	1418601207	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.SliceCone	structure	1111642633	{E} {Γ} {Δ} {B₀} (γ) (p) (σ) (D) (d)	15894548421967552191	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.SliceCone.IsPullback	def	3201560868	{E} {Γ} {Δ} {B₀} (Ob) {γ} {p} {σ} {P} {π} (c)	3683831241	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.carrablePlus_iff_projection	theorem	536086841	{E} {Γ} (p)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.carrable_fst	theorem	2454125154	{Ob} (hOb) (Γ) (B)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.carrable_iff_injective_X	theorem	4134070972	{E} {Γ} {Ob} (hY) (hOb) (p)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.carrable_iff_projection	theorem	3073026359	{E} {Γ} (p)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.carrable_of_isIso	theorem	3011402143	{E} {Γ} (Ob) {p} (hp)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.constMap	def	3658359888	(Γ) (b) (hb)	1931472073	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.constMap_comp_term	theorem	2342702011	(Γ) (b) (hb) (hg) {D} (τ) (k)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.exists_const_ne	theorem	1499790198	(t) (γ)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.exists_projection_of_injective	theorem	2607874265	{E} {Γ} {p} (hX) (hi)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.fstCone	def	1801764658	{Γ} {Δ} (σ) (B)	357841908	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.fstCone_isPullback	theorem	4242233006	{Γ} {Δ} (Ob) (σ) (B)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.fst_isIso_of_len_zero	theorem	1650637396	(Γ) (B) (h)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.ground_indexDot	theorem	2665926802	{γ} {b} (hb)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.ground_ll	theorem	449385129		-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.hasSlicePullback_iff	theorem	508992315	{E} {Γ} {Δ} {B₀} (Ob) (γ) (p) (σ)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.inst_ne_const	theorem	674618400	{e} {γ} {d} {e'} {t} {w} {b} (ht) (htX) (hb) (hne) (hw)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.no_cone_of_not_injective	theorem	3429270144	{E} {Γ} (p) (hX) {k₁} {k₂} (hne) (heq)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.no_cone_of_term_ne_X	theorem	170557033	{E} {Γ} (p) {k₀} (hk₀)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.obC_append	theorem	2173390775	{Δ} (B) (h)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.sliceCarrable_iff	theorem	2796577731	{E} {Γ} {B₀} (Ob) (γ) (p)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.sliceCarrable_iff_projection	theorem	3134943059	{E} {Γ} {B₀} (γ) (p)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.Carrable.carrableZero	theorem	4068796892	{E} {Γ} {p} (hp)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.CarrableZero	def	305389154	{E} {Γ} (p)	531656342	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.CarrableZero.not_ground	theorem	2697182155	{E} {Γ} {p} (hp) (k)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.ConeZero	structure	341602273	{E} {Γ} {Δ} (p) (σ) (D)	5810255401581007565	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.ConeZero.IsPullback	def	1700898090	{E} {Γ} {Δ} {p} {σ} {P} (c)	822605769	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.Ctx.resort	abbrev	2090042124	(Δ) (k) (e)	281095940	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.Ctx.resort_sort_ne	theorem	1271595456	(Δ) {k} {j} (e) (h)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.Ctx.resort_sort_self	theorem	4197750180	(Δ) (k) (e)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.HasPullbackZero	def	848473327	{E} {Γ} {Δ} (p) (σ)	3970012091	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.Hom.toZero	def	2918817750	{Δ} {Γ} (f)	1576863483	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.HomZero	def	2053401771	(a) (a)	10698043246445797600	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.HomZero.comp	def	255953495	{A} {B} {C} (g) (f)	2329391277907930588	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.ObZero	def	1088288641	(a)	16844844491151408166	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.Sections	def	1720936758	{E} {Γ} {Δ} (p) (σ)	994024338	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.Sections.precomp	def	504545212	{E} {Γ} {Δ} {Δ'} {p} {σ} (u) (τ)	4061418534	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.append_single_sort_star	theorem	3767655232	(E)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.carrableZero_iff	theorem	1914354701	{E} {Γ} (p)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.carrableZero_indexDotX	theorem	1641096796	(i) (e)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.carrableZero_rDotX	theorem	1717491139	(e)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.comp_eq_of_agree	theorem	1602042601	{E} {Γ} {Δ} {p} {σ} {u} {u'} (hu) (h)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.cone_indexDotX	theorem	893460828	{Δ} {i} {e} {σ} {D} (d)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.encode	def	235265825	{Δ} {Γ} (f) (a)	2287452284	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.encodeSubst	def	201461161	{Δ} {E} (u) (a)	456738536	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.encode_comp	theorem	6268792	{D} {E} {Γ} (g) (f)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.encode_not_injective	theorem	2799598632		-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.fin_one_eq	theorem	3148668483	(a) (b)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.glue	def	2653329247	{E} {Γ} {Δ} (p) (u₀) (v)	2662181984	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.glue_unused	theorem	2140976353	{E} {Γ} {Δ} (p) (u₀) (v) (i)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.glue_used	theorem	442140407	{E} {Γ} {Δ} (p) (u₀) (v) (k)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.groundSigma	def	3044673803	{E} {Γ} (p) (k₀) (hg)	4069320043	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.hasPullbackZero_iff	theorem	1669065067	{E} {Γ} {Δ} (p) (σ)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.hasPullbackZero_of_initial	theorem	1841846178	{E} {Γ} (p) (σ)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.hasPullback_indexDotX_of_X	theorem	3623595892	{Δ} {i} {e} (σ) (hΔ) (hk) (hs)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.hasPullback_indexDotX_of_mem	theorem	2349723984	{Δ} {i} {e} (σ) (hΔ) {b} (hs) (hb)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.indexDotX	def	713874523	(i) (e)	2618146916	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.no_cone_indexDotX	theorem	2439897774	{Δ} {i} {e} (σ) {b} (hs) (hb) (hnb) (D) (a)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.no_weak_pullback_of_ground	theorem	1426484284	{E} {Γ} (p) {k₀} (hg) {R} (c) (hc)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.not_carrableZero_of_ground	theorem	3882727697	{E} {Γ} (p) {k₀} (hg)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.not_carrable_indexDotX	theorem	3085111527	(i) (e)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.not_carrable_of_ground	theorem	2476692130	{E} {Γ} {Ob} (hY) (p) {k₀} (hg) (hE)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.pairCone	def	1040794367	{E} {Γ} (p) {k₀} (hg) (u) (w) (hw)	2109694144	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.pairMap	def	4066920204	{E} (u) (w) (hw)	979554283	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.sectionsBijection	def	1918514329	{E} {Γ} {Δ} (p) (hp) (σ)	3683273022	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.sections_agree	theorem	2368122327	{E} {Γ} {Δ} {p} (hp) {σ} {u} {u'} (hu) (hu') (k)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.sections_indexDotX_id	theorem	2595577734	(i) (e) (a)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.sections_indexDotX_self	theorem	1742296344	(i) (e)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.sections_of_carrableZero	theorem	271417457	{E} {Γ} {Δ} {p} (hp) (σ)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.star	def	736336006	(E)	556272464	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.toUnused_comp_glue	theorem	2070751051	{E} {Γ} {Δ} (p) (u₀) (v)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.TermCategory.toUnused_comp_precomp	theorem	1569281894	{E} {Γ} {Δ} {Δ'} {p} {σ} (u) (τ)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.IsProd	def	3902277610	{hMGU} {P} {X} {Y} (p₁) (p₂)	1775081142	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cancel_left	theorem	2426592689	{hMGU} {X} {Y} {Z} {u} (hu) {a} {b} (e)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryLists.ctx_ext	theorem	2765946364	{Γ} {Γ'} (h) (hs)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famGroundSigma	def	1002056688	{δs} {γs} (f) (k₀) (hg)	1881563584	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famObj_append_isProd	theorem	3404505252	(hMGU) (j) (l') (i) (l)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.getElem_groundAtt_ne	theorem	2485854974	{δs} {γs} (f) {k₀} {k} (h)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.getElem_groundAtt_self	theorem	152221632	{δs} {γs} (f) (k₀)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.groundAtt	def	637594863	{δs} {γs} (f) (k₀) (k)	2377699097	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.groundAtt_val	theorem	105794160	{δs} {γs} (f) (k₀) (k)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.InM.of_ground	theorem	1425031412	{i} {i'} {t} (h) (hg) (j)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isIso_id	theorem	3080896582	{hMGU} (X)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_assoc	theorem	316484171	{hMGU} {A} {B} {C} {P} {Q} {T} {a} {q} (hP) {b} {c} (hQ) {t₁} {t₂} (hT)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_iso	theorem	681308886	{hMGU} {X} {Y} {P} {Q} {p₁} {p₂} {q₁} {q₂} (hP) (hQ)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_of_isProductIn	theorem	4212424536	{hMGU} {X} {Y} {P} {p₁} {p₂} (h)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_postIso	theorem	1530838310	{hMGU} {X} {Y} {X'} {Y'} {P} {p₁} {p₂} (hP) {u} {v} (hu) (hv)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.iso_famObj_append	theorem	276997159	{hMGU} {X} {Y} {P} {p₁} {p₂} (hP) {lB} {lC} (hB) (hC) {θB} (hθB) {θC} (hθC)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.leafAtoms_length	theorem	2398867089	(A)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.leafAtoms_ne_nil	theorem	426301448	(A)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.leafAtoms_parList	theorem	724114902	(i) (l)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.ctxOfList_spec	theorem	3971079941		-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.everyObjectReusable	theorem	3152945686	(hMGU) (Z)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.famGroundSigma_exists	theorem	608481559	(δs) (γs) (f) (k₀) (a)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.famGroundSigma_matches	theorem	2811175183	(δs) (γs) (f) (k₀) (hg) (σ)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.homFamHom_bijection	theorem	3115333176	(δs) (γs)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.homFamHom_functor	theorem	3907275622		-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.leafAtoms_spec	theorem	4249038276		-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.mIffInM	theorem	322621302	(i) (i') (t)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.negParIsoFamObj	theorem	837891961	(hMGU) (A) (hA)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.reusableIsoFamObj	theorem	3129140976	(hMGU) (Z) (a)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.CCarrable	def	2727286151	{hMGU} {E} {Γ} (Ob) (p)	4153782432	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CCone	structure	1499688620	{hMGU} {E} {Γ} {Δ} (p) (σ) (D)	10899393428671677060	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CCone.IsPullback	def	820440030	{hMGU} {E} {Γ} {Δ} (Ob) {p} {σ} {P} (c)	4209933953	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CHasPullback	def	3759042007	{hMGU} {E} {Γ} {Δ} (Ob) (p) (σ)	3708666189	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CHasSlicePullback	def	2813100792	{hMGU} {E} {Γ} {Δ} {B₀} (Ob) (γ) (p) (σ)	1185965471	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CIsIso	def	2993349456	{hMGU} {X} {Y} (f)	437868783	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CSliceCarrable	def	2227140784	{hMGU} {E} {Γ} {B₀} (Ob) (γ) (p)	3685122623	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CSliceCone	structure	3664054059	{hMGU} {E} {Γ} {Δ} {B₀} (γ) (p) (σ) (D) (d)	7091854839459243445	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CSliceCone.IsPullback	def	3412618622	{hMGU} {E} {Γ} {Δ} {B₀} (Ob) {γ} {p} {σ} {P} {π} (c)	1256875080	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.IsFamGroundSigma	def	1112492808	{δs} {γs} (f) (k₀) (σ)	336349621	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.ctxOfList	def	1395248009	(l)	2475725365	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.famHomOfHom	def	1302744938	{δs} {γs} (f)	2734736826	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.famIndexDotX	def	64478522	(i) (e)	2614813354	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.homOfFamHom	def	2749175572	{δs} {γs} (f)	984086111	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.leafAtoms	def	2112709700	(a)	15616253186992214741	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.listOfCtx	def	3945951887	(Γ)	765251645	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.parProj₁	def	1358972241	{hMGU} (Γ) (B)	1225009483	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.appendIso	def	1581928668	(γs) (βs)	2155349614	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.appendIso_isIso	theorem	1226377540	(γs) (βs)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cCarrable_iff	theorem	1313313844	(hMGU) {E} {Γ} (Ob) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.comonoidCat	def	3671723431	(hMGU)	620434688	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cHasPullback_iff	theorem	1147740003	(hMGU) {E} {Γ} {Δ} (Ob) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cHasSlicePullback_iff	theorem	3467893342	(hMGU) {B₀} {E} {Γ} {Δ} (Ob) (γ) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cNoCone_iff	theorem	1242525661	(hMGU) {E} {Γ} {Δ} (Ob) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cNoWeak	theorem	1964316664	(hMGU) {E} {Γ} {Δ} {Ob} {S} {p} {σ} (h) (R) (hR) (c) (hc)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cSliceCarrable_iff	theorem	3710071376	(hMGU) {B₀} {E} {Γ} (Ob) (γ) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.carrable_parProj	theorem	2462706975	(hMGU) {E} {Γ} {B} (hB) {θ} (hθ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.ctx_cases	theorem	2060784447	(B) (hB)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.familyCat	def	859828209		1473068587	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famObj_reusable	theorem	1310434102	(hMGU) (l)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famProjection	theorem	3944563432	(hMGU) {e₀} {g₀} {es} {gs} (f) (hf)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.fam_isProd	theorem	256861039	(Ob) (γs) (γs')	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.fox_isProd	theorem	3685311673	(hMGU) (Ob) (Γ) (B)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.fst_appendIso	theorem	873510612	(γs) (βs)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.indexDotX_comp	theorem	2878933197	(i) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.indexDotX_eq	theorem	2218928267	(i) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_famAppend	theorem	2036446401	(hMGU) (g₀) (gs) (b₀) (bs)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famFTransfer	def	1299668364	(hMGU)	1190070812	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termCarrable_iff	theorem	3230890450	{E} {Γ} (Ob) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termCat	def	859828209		4281251867	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termHasPullback_iff	theorem	1376787343	{E} {Γ} {Δ} (Ob) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termNoCone_iff	theorem	1147142614	{E} {Γ} {Δ} (Ob) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termNoWeak	theorem	2066468847	{E} {Γ} {Δ} {S} {p} {σ} (h)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.identificationTransfer	def	892060664		3496594559	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.parProj₂	def	1366351940	(hMGU) (Γ) (B)	1506884640	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.projection_of_carrable	theorem	344234134	(hMGU) {E} {Γ} (hE) (hΓ) {p} (hp)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_ctxOfList	theorem	2568023090		-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_famObj	theorem	351791548	(hMGU)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_obC	theorem	177536998		-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_reusable	theorem	421055503	(hMGU)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reindex	def	1386219910	(Δ) (Γ) (hlen) (hsort)	906168319	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reindex_isIso	theorem	237903097	(Δ) (Γ) (hlen) (hsort)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.single	def	799153713	(e)	2023973230	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.single'	def	2254367056	(e)	4222520253	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.single'_isIso	theorem	1266243342	(e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.single_isIso	theorem	1695655319	(e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.starIso	def	3321920916	(δs)	3064471582	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.starIso_isIso	theorem	3643750524	(δs)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_famF_iff	theorem	2089770826	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_iff_projection	theorem	3530279442	(hMGU) (E) (Γ) (a) (a) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_famF_iff_carrable	theorem	1150611991	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.indexDotX_cPullback_or_noCone	theorem	2553569474	(hMGU) (i) (e) (Δ) (a) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.no_weak_cPullback_of_ground	theorem	3252597282	(hMGU) (i) (l) (j) (l') (f) (k₀) (a) (σ) (a) (R) (c) (a)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.no_weak_cPullback_of_ground_reusable	theorem	404146047	(hMGU) (i) (l) (j) (l') (f) (k₀) (a) (σ) (a) (R) (a) (c) (a)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.not_cCarrable_indexDotX	theorem	3865825275	(hMGU) (i) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.not_cCarrable_of_ground	theorem	3668599163	(hMGU) (i) (l) (j) (l') (f) (k₀) (a)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.cSliceCarrable_iff_projection	theorem	405583417	(hMGU) (B₀) (E) (Γ) (a) (a) (γ) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Lifts	def	1369115882	{σ} {K} (A) (p) (s)	2613121265	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Lifts.precomp	def	2739660947	{σ} {K} {A} {A'} {τ} (hτ) {p} {s} (u)	3606361589	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Solvable	def	1358541279	{σ} {K} (A) (p) (s)	708643361	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Solvable.precomp	theorem	1738063884	{σ} {K} {A} {A'} {τ} (hτ) {p} {s} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Subterm	def	3763791283	{σ} (s) (t)	2345777507	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Subterm.refl	theorem	2479832866	{σ} (t)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.TuplePresentation	structure	1126822843	(σ) (K) (HomΔE) (HomEΓ) (HomΔΓ)	8021869185314557883	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.TuplePresentation.exists_iff_solvable	theorem	3902401863	{σ} {K} {HomΔE} {HomEΓ} {HomΔΓ} (P) (p) (s)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.TuplePresentation.sections_bijection	theorem	3713566778	{σ} {K} {HomΔE} {HomEΓ} {HomΔΓ} (P) (p) (s)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.TuplePresentation.liftsOfArrows	def	2593305923	{σ} {K} {HomΔE} {HomEΓ} {HomΔΓ} (P) (p) (s)	1793399181	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Typed	def	1684914188	{σ} (A) (u)	3707143842	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.UnusedAssignment	def	3845286871	{σ} {K} (A) (p)	4123142830	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.UnusedAssignment.ext	theorem	4195247027	{σ} {K} {A} {p} {v} {v'} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.UnusedAssignment.precomp	def	2580457400	{σ} {K} {A} {A'} {τ} (hτ) {p} (v)	2101396845	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.Used	def	3853961447	{σ} {K} (p) (y)	2451687936	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.agree_of_lifts	theorem	2672664560	{σ} {K} {p} {s} {u} {u'} (hu) (hu') {y} (hy)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.comp	def	2805084577	{σ} {K} (p) (u) (a)	560883490	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.comp_eq_iff_agree	theorem	1690520863	{σ} {K} {p} {s} {u} {u'} (hu)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.comp_eq_of_agree	theorem	1899502628	{σ} {K} {p} {s} {u} {u'} (hu) (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.comp_precomp	theorem	59256853	{σ} {K} (p) (u) (τ)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.eq_of_subst_eq	theorem	219261014	{σ} {x} {t} {θ} {θ'} (hx) (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.hasVar_iff_subterm	theorem	1607867506	{σ} {x} {t}	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.hasVar_subst	theorem	2525366490	{σ} {θ} {y} {t}	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.lifts_bijection	theorem	3578720325	{σ} {K} (A) (p) (s)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.liftsBijection	def	4133939003	{σ} {K} (A) (p) (s)	2690175820	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.precomp	def	359680676	{σ} (u) (τ) (a)	1383470376	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.restrict	def	170742939	{σ} {K} {A} {p} {s} (u)	3287316713	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.restrict_precomp	theorem	3812614264	{σ} {K} {A} {A'} {τ} (hτ) {p} {s} (u)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subst_eq_self	theorem	2669052745	{σ} {t} {θ} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subst_eq_subst_iff	theorem	3710086989	{σ} {t} {θ} {θ'}	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.Term.subst_of_ground	theorem	2119278580	{σ} {t} (h) (θ)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt	def	95779641	{σ} (a) (a)	2836836022161685462	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt_app_cons	theorem	1732883600	{σ} (head) (args) (i) (π)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt_nil	theorem	3059851431	{σ} (t)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt_subst	theorem	3271622166	{σ} (θ) {t} {s} {π} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subtermAt_var_cons	theorem	2920949143	{σ} (y) (i) (π)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subterm_subst	theorem	734290334	{σ} (θ) {s} {t} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.subterm_subst_of_hasVar	theorem	595882453	{σ} (θ) {x} {t} (h)	-	Probe.FreeTermLifts
+TranscendentalSyntax.SourceStellar.FreeTermLifts.termTuples	def	2659136186	{σ} (A) (K)	1477862363	Probe.FreeTermLifts
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData	structure	1772266319		9063922323592744132	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Carrable	def	4230312732	(𝒞) (Ob) {E} {Γ} (p)	1224205810	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Carrable.comp_iso	theorem	1368882301	{𝒞} {Ob} {E} {E'} {Γ} {p} (hp) {α} (hα)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Carrable.iso_comp	theorem	4094002878	{𝒞} {Ob} {E} {Γ} {Γ'} {p} (hp) {ψ} (hψ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Carrable.mono	theorem	1093166441	{𝒞} {Ob} {Ob'} {E} {Γ} {p} (h) (h₁) (h₂)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Cone	structure	114127928	(𝒞) {E} {Γ} {Δ} (p) (σ) (D)	7984512698374649610	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Cone.precomp	abbrev	3325320772	{𝒞} {E} {Γ} {Δ} {P} {D} {p} {σ} (c) (m)	1497828559	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.CospanEquiv	structure	3206575808	(𝒞) {E} {Γ} {Δ} {E'} {Γ'} {Δ'} (p) (σ) (p') (σ')	8587666872870395687	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.CospanEquiv.ofIsos	def	197579778	{𝒞} {E} {Γ} {Δ} {E'} {Δ'} {p} {σ} {α} {β} (hα) (hβ) {p'} {σ'} (hp) (hσ)	855973420	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.CospanEquiv.ofTarget	def	2011310675	{𝒞} {E} {Γ} {Δ} {Γ'} {p} {σ} {ψ} (hψ) {p'} {σ'} (hp) (hσ)	2766726191	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.CospanEquiv.symm	def	76103902	{𝒞} {E} {Γ} {Δ} {E'} {Γ'} {Δ'} {p} {σ} {p'} {σ'} (e)	193771167	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.HasPullback	def	4200887635	(𝒞) (Ob) {E} {Γ} {Δ} (p) (σ)	3149712022	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.HasPullback.mono	theorem	3099429621	{𝒞} {Ob} {Ob'} {E} {Γ} {Δ} {p} {σ} (h) (h₁) (h₂)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.HasPullback.transport	theorem	2033320266	{𝒞} {E} {Γ} {Δ} {E'} {Γ'} {Δ'} {p} {σ} {p'} {σ'} {Ob} (h) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsIso	def	3834408362	(𝒞) {X} {Y} (f)	89599265	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsIso.comp	theorem	710447536	{𝒞} {X} {Y} {Z} {g} {f} (hg) (hf)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsProd	def	3834379794	(𝒞) (Ob) {P} {Γ} {B} (π₁) (π₂)	4158535909	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsProd.comp_iso	theorem	3431035875	{𝒞} {Ob} {P} {E} {Γ} {B} {π₁} {π₂} (h) {θ} (hθ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsProd.iso	theorem	331962330	{𝒞} {Ob} {P} {P'} {Γ} {B} {π₁} {π₂} {π₁'} {π₂'} (h) (h') (hP) (hP')	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsProd.iso_comp	theorem	1933506098	{𝒞} {Ob} {P} {Γ} {Γ'} {B} {π₁} {π₂} (h) {ψ} (hψ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsProd.mono	theorem	1922631083	{𝒞} {Ob} {Ob'} {P} {Γ} {B} {π₁} {π₂} (h) (hr)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsPullback	def	3073726355	(𝒞) (Ob) {E} {Γ} {Δ} {P} {p} {σ} (c)	2742351651	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsPullback.mono_test	theorem	3913580109	{𝒞} {Ob} {Ob'} {E} {Γ} {Δ} {P} {p} {σ} {c} (hc) (hr)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.IsPullback.precomp_iso	theorem	3442400599	{𝒞} {Ob} {E} {Γ} {Δ} {P} {P'} {p} {σ} {c} (hc) {ψ} (hψ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.NoCone	def	4200887635	(𝒞) (Ob) {E} {Γ} {Δ} (p) (σ)	1129851559	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.NoCone.mono	theorem	765577768	{𝒞} {Ob} {Ob'} {E} {Γ} {Δ} {p} {σ} (h) (hr)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.NoCone.transport	theorem	2424107780	{𝒞} {E} {Γ} {Δ} {E'} {Γ'} {Δ'} {p} {σ} {p'} {σ'} {Ob} (h) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.NoWeak	def	887178361	(𝒞) (Ob) {E} {Γ} {Δ} (p) (σ) (S)	3697407780	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.NoWeak.mono	theorem	891339786	{𝒞} {Ob} {Ob'} {E} {Γ} {Δ} {S} {p} {σ} (h) (hr)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.NoWeak.of_iso	theorem	1968279642	{𝒞} {Ob} {E} {Γ} {Δ} {S} {S'} {p} {σ} (h) {κ} (hκ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.NoWeak.transport	theorem	3673591131	{𝒞} {E} {Γ} {Δ} {E'} {Γ'} {Δ'} {p} {σ} {p'} {σ'} {Ob} {S} (h) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Reach	def	3020641934	(𝒞) (Ob) (Ob')	3320637336	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Weak	def	1527356289	(𝒞) {E} {Γ} {Δ} {R} {p} {σ} (c) (S)	2365028607	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.Weak.of_iso	theorem	89186486	{𝒞} {E} {Γ} {Δ} {R} {S} {S'} {p} {σ} {c} (h) {κ} (hκ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.cancel	theorem	2696735424	{𝒞} {X} {Y} {Z} {a} {b} (h) (u)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.carrable_of_isIso	theorem	4086961498	{𝒞} (Ob) {E} {Γ} {p} (hp)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.carrable_of_isProd	theorem	428443479	{𝒞} {Ob} {E} {Γ} {B} {p} {q} (hpq) (hprod)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.CategoryData.isIso_id	theorem	1813350963	{𝒞} (X)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer	structure	2585777841	(𝒜) (ℬ)	5410789583542071657	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.InA	abbrev	1454433488	{𝒜} {ℬ} (T) (D)	336224424	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.InB	abbrev	963901226	{𝒜} {ℬ} (T) (D)	2026655086	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.carrable_iff	theorem	1633397983	{𝒜} {ℬ} {T} {x} {y} (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.comm_iff	theorem	3683618555	{𝒜} {ℬ} {T} {x} {y} {z} {w} (p) (σ) (u) (v)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.hasPullback_iff	theorem	1282717568	{𝒜} {ℬ} {T} {x} {y} {z} (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.isIso_iff	theorem	1718013122	{𝒜} {ℬ} {T} {x} {y} (f)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.isProd_map	theorem	564835459	{𝒜} {ℬ} {T} {w} {y} {v} {π₁} {π₂} (h)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.noCone_iff	theorem	3951712515	{𝒜} {ℬ} {T} {x} {y} {z} (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.FullyFaithfulTransfer.noWeak_iff	theorem	3610766361	{𝒜} {ℬ} {T} {x} {y} {z} {s} (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.erasedEquivalent_iff_orthogonal_apart	theorem	2970442911	(Θ) (Φ₁) (Φ₂) (a) (a) (a) (a)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.LocalisedStellar.separated_both_ways_starCount	theorem	4242893583	(Θ) (Φ₁) (Φ₂) (M) (a) (a) (a) (a) (a) (a) (a) (a)	-	Probe.AdmissibleSeparation
+TranscendentalSyntax.MLL.TermCategory.Hom.ext_iff'	theorem	1551212916	{Γ} {Δ} {f} {g}	-	Probe.FamM
+TranscendentalSyntax.MLL.TermCategory.comp_term_of_ground	theorem	2443311637	{Γ} {σ} (hσ) {D} (τ) (k)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.SliceCone.over_snd	theorem	1523779258	{E} {Γ} {Δ} {B₀} {γ} {p} {σ} {D} {d} (c)	-	Probe.FamMCarrable
+TranscendentalSyntax.MLL.TermCategory.indexDotX_zero_term	theorem	12706109	(e) (k)	-	Probe.FamMZero
+TranscendentalSyntax.MLL.LocalisedStellar.not_singleClass_hub_of_not_reach	theorem	1567513638	{Φ} {M} (hN) (hone) {κ} (hκ) (hac) {o} {o'} (hr)	-	Probe.PayloadTrees
+TranscendentalSyntax.MLL.LocalisedStellar.inst_eq_substX	theorem	2143496152	(w) (t)	-	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_all	theorem	2115986301	(hMGU)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.famObj_singleton	theorem	4245121536	(hMGU) (i)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famProj_nil	theorem	3542117901	(hMGU) (i) (h)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.famProj_zero	theorem	3258359572	(hMGU) (i) (j) (l) (h)	-	Probe.R00K3Fam
+TranscendentalSyntax.MLL.LocalisedStellar.negParObj_carrier	theorem	4233603279	(hMGU) (A) (hA)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.Generated.isReusable	theorem	3800602751	(hMGU) {Z} (h)	-	Probe.R00Objects
+TranscendentalSyntax.MLL.LocalisedStellar.typedStar_X	theorem	3023991676	(u) (v)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.typedClass_X_isCMor	theorem	3982675916	(hMGU) (i)	-	Probe.R00TypedArrows
+TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.tensorCount_eq_zero	theorem	17736060	{A} (a)	-	Probe.ReusableAssembly
+TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_polar	theorem	112072177	{A}	-	Probe.ReusableObjects
+TranscendentalSyntax.MLL.LocalisedStellar.ReusableShape.placedTensors_discard	theorem	1004209527	(A)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.starCount_discard	theorem	3947556293	{A} {ε} (h) {M} (hM)	-	Probe.ReusableShape
+TranscendentalSyntax.MLL.LocalisedStellar.VariantOn.instanceOn	theorem	2103484496	{S} {t} {t'} (h)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.VariantOn.symm	theorem	975569435	{S} {t} {t'} (h)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.instanceOn_freezeTerm	theorem	4186227583	(S) (t) (b)	-	Probe.SeparationTerms
+TranscendentalSyntax.MLL.LocalisedStellar.InstanceOn.trans	theorem	3296931108	{S} {t} {t'} {t''} (h) (h')	-	Probe.SeparationTerms

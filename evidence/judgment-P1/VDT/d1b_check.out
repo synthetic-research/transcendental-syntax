@@ -1,0 +1,9 @@
+1 -> 2: {'tests': 2400, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 916, 'cyclic_tests': 677, 'cyclic_passes': 32, 'uc_dep': 0}  (18s)
+2 -> 2: {'tests': 2400, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 951, 'cyclic_tests': 660, 'cyclic_passes': 38, 'uc_dep': 0}  (232s)
+2 -> 3: {'tests': 2400, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 859, 'cyclic_tests': 656, 'cyclic_passes': 42, 'uc_dep': 0}  (372s)
+3 -> 2: {'tests': 2400, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 914, 'cyclic_tests': 662, 'cyclic_passes': 39, 'uc_dep': 0}  (519s)
+(2x2) -> 2: {'tests': 2400, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 940, 'cyclic_tests': 626, 'cyclic_passes': 25, 'uc_dep': 0}  (597s)
+2 -> (2x2): {'tests': 2400, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 939, 'cyclic_tests': 660, 'cyclic_passes': 28, 'uc_dep': 0}  (1020s)
+(1+(1x1)) -> 2: {'tests': 2400, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 874, 'cyclic_tests': 718, 'cyclic_passes': 31, 'uc_dep': 0}  (1073s)
+1 -> (1x1): {'tests': 2400, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 963, 'cyclic_tests': 643, 'cyclic_passes': 0, 'uc_dep': 0}  (1118s)
+TOTAL {'tests': 19200, 'overflow': 0, 'mismatch': 0, 'unhandled': 0, 'passes': 7356, 'cyclic_tests': 5302, 'cyclic_passes': 235, 'uc_dep': 0, 'req_pairs': 1422, 'req_tests': 56880, 'req_sep': 0, 'req_ovf': 0, 'req_informative': 21867}

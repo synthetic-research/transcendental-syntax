@@ -1,0 +1,11 @@
+1          |T| up to renaming =   2 ; |V| = 1 ; |Real+| =  1 of  1 nonempty subsets ; exhaustive splits (<=3) = 0
+2          |T| up to renaming =   5 ; |V| = 2 ; |Real+| =  3 of  3 nonempty subsets ; exhaustive splits (<=3) = 4
+3          |T| up to renaming =   8 ; |V| = 3 ; |Real+| =  5 of  7 nonempty subsets ; exhaustive splits (<=3) = 10
+   Real+ = [('b',), ('b', 'inl(a)', 'inl(b)'), ('inl(a)',), ('inl(a)', 'inl(b)'), ('inl(b)',)]
+   not realisable: [{'inl(a)', 'b'}, {'b', 'inl(b)'}]
+(1x1)      |T| up to renaming =   6 ; |V| = 1 ; |Real+| =  1 of  1 nonempty subsets ; exhaustive splits (<=3) = 0
+(2x2)      |T| up to renaming =  31 ; |V| = 4 ; |Real+| = 10 of 15 nonempty subsets ; exhaustive splits (<=3) = 233
+   Real+ = [('pair(a,a)',), ('pair(a,a)', 'pair(a,b)'), ('pair(a,a)', 'pair(a,b)', 'pair(b,a)', 'pair(b,b)'), ('pair(a,a)', 'pair(b,a)'), ('pair(a,a)', 'pair(b,b)'), ('pair(a,b)',), ('pair(a,b)', 'pair(b,b)'), ('pair(b,a)',), ('pair(b,a)', 'pair(b,b)'), ('pair(b,b)',)]
+   not realisable: [{'pair(b,a)', 'pair(a,b)'}, {'pair(a,a)', 'pair(b,a)', 'pair(a,b)'}, {'pair(a,a)', 'pair(b,b)', 'pair(a,b)'}, {'pair(b,b)', 'pair(a,a)', 'pair(b,a)'}, {'pair(b,b)', 'pair(b,a)', 'pair(a,b)'}]
+(1+(1x1))  |T| up to renaming =   9 ; |V| = 2 ; |Real+| =  3 of  3 nonempty subsets ; exhaustive splits (<=3) = 12
+copoints of 2: 6 ; sequent tests 2 -> 2: 30

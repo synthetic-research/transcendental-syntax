@@ -1,0 +1,50 @@
+E15Probe.lean:185:38: warning: This simp argument is unused:
+  ProbeFamM.Ctx.append_sort_castAdd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.addCases_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+E15Probe.lean:188:39: warning: This simp argument is unused:
+  ProbeFamM.Ctx.append_sort_natAdd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.addCases_right]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+E15Probe.lean:204:78: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+E15Probe.lean:211:4: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+E15Probe.lean:215:80: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+E15Probe.lean:222:4: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+as elaborated: true; up to proof irrelevance: true
+ statement: ∀ (δs γs εs : List Nat) (g : E15.FamHom γs εs) (f : E15.FamHom δs γs) (l : Fin εs.length),
+  (g.comp f).φ l = f.φ (g.φ l) ∧ (g.comp f).t l = substX (g.t l) (f.t (g.φ l))
+as elaborated: false; up to proof irrelevance: true
+ statement: ∀ (δs γs : List Nat) (f : E15.FamHom δs γs) (k : Fin γs.length), InM δs[f.φ k] γs[k] (f.t k)
+as elaborated: true; up to proof irrelevance: true
+ statement: ∀ (δs γs : List Nat) (f g : E15.FamHom δs γs), f.φ = g.φ → f.t = g.t → f = g
+id: as elaborated: true; up to proof irrelevance: true
+comp: as elaborated: true; up to proof irrelevance: true
+fst: as elaborated: true; up to proof irrelevance: true
+snd: as elaborated: true; up to proof irrelevance: true
+pair: as elaborated: true; up to proof irrelevance: true
+id_comp: as elaborated: true; up to proof irrelevance: true
+comp_id: as elaborated: true; up to proof irrelevance: true
+comp_assoc: as elaborated: true; up to proof irrelevance: true
+fst_pair: as elaborated: true; up to proof irrelevance: true
+snd_pair: as elaborated: true; up to proof irrelevance: true
+pair_fst_snd: as elaborated: true; up to proof irrelevance: true
+ext: as elaborated: true; up to proof irrelevance: true
+typed: as elaborated: false; up to proof irrelevance: true

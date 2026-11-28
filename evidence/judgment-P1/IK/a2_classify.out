@@ -1,0 +1,6 @@
+(1) pairwise non-unifiable pattern sets (size <= 4, constants <= 5): 112; exhaustive: 4; exhaustive but not a split_k, or conversely: 0
+(2a) same function, different presentations: {'pairs': 32, 'tests': 1280, 'sep': 0, 'undecided': 1, 'disagree': 0}
+(2b) different functions, graph probe at the first differing argument: {'pairs': 27, 'probe_sep': 27, 'notsep': 0}
+(3) random presentations N -> 2 and N -> N (case trees, <= 5 refinement steps): 300, tail law violated on [0, 60]: 0
+bounds: E1 VB 8, E2 K 3; batteries of 40 tests (graph probes, probe+blank, point+co-point, random typed interface tests with two-ray stars); numerals <= 3 in tests
+time 4.3s

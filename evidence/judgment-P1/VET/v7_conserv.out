@@ -1,0 +1,7 @@
+(A) copy/discard and D4: {'candidates': 176, 'D4_fail_freeze': 0, 'D4_fail_conceal': 0, 'law_verdicts_differ': 0, 'undefined': 0}
+  empty candidate at 2->2, conceal: delta o empty = (empty) ; (empty par empty) o delta = (empty) ; eps o empty = (empty)
+     copy (=c, pads sorted) True ; ~ps True ; discard (=c) False
+  empty candidate at 2->2, freeze: delta o empty = [-q0(u0), -q1(u0), pad(u0)] ; (empty par empty) o delta = [pad(u0), +p(u0), pad(u0)] ; eps o empty = [pad(u0)]
+     copy (=c, pads sorted) True ; ~ps False ; discard (=c) False
+(B) closure at 0 (R5(e)): {'members': 242, 'pairs': 2875, 'undefined': 0, 'conceal_typed': 2875, 'conceal_universe': 2875, 'freeze_typed_r00': 2168, 'freeze_typed_exempt': 2875, 'freeze_universe_exempt': 2875}
+vx verdict counters (overflow counted apart): {'verdicts': 79530, 'fail': 42253, 'pass': 34227, 'untyped': 1987, 'inf': 132, 'h3c': 931}

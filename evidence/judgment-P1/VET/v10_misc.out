@@ -1,0 +1,8 @@
+(1) e = [-q(a)] + [-q(b)], a member of |- 0^bot, 2: alone fail
+    Ex0_sl: undefined (cut union outside U_c: two skeleton partners)
+    plain Ex0: [-q(b)] + [-q(a)]
+(2) e = [-q(a)]        passes  8 tests; (B2)+identity with id_2: 0 mismatches; id_2 o0 e ~ps e: True; const_a vs const_b through (B2): 8 separating tests
+(2) e = [-q(x)] + []   passes  0 tests; (B2)+identity with id_2: 0 mismatches; id_2 o0 e ~ps e: True; const_a vs const_b through (B2): 4 separating tests
+(2) e = [-q(x)]        passes  8 tests; (B2)+identity with id_2: 0 mismatches; id_2 o0 e ~ps e: True; const_a vs const_b through (B2): 8 separating tests
+(3) p against 24 sequent tests: 24 pass
+vx verdict counters (overflow counted apart): {'verdicts': 610, 'fail': 502, 'pass': 108}

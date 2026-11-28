@@ -1,0 +1,6 @@
+after single-leaf families: {'pairs': 1500, 'mine_ovf': 0, 'vta_ovf': 0, 'vtb_inexact': 154, 'mine_vs_vta_disagree': 0, 'mine_vs_vtb_disagree': 0, 'compared_vta': 1500, 'compared_vtb': 1346} (156s)
+after par-codomain: {'pairs': 1800, 'mine_ovf': 0, 'vta_ovf': 0, 'vtb_inexact': 190, 'mine_vs_vta_disagree': 0, 'mine_vs_vtb_disagree': 0, 'compared_vta': 1800, 'compared_vtb': 1610} (162s)
+after internal-site tests: {'pairs': 1918, 'mine_ovf': 0, 'vta_ovf': 0, 'vtb_inexact': 264, 'mine_vs_vta_disagree': 0, 'mine_vs_vtb_disagree': 0, 'compared_vta': 1918, 'compared_vtb': 1654} (165s)
+after mutants: {'pairs': 2818, 'mine_ovf': 0, 'vta_ovf': 0, 'vtb_inexact': 264, 'mine_vs_vta_disagree': 0, 'mine_vs_vtb_disagree': 0, 'compared_vta': 2818, 'compared_vtb': 2554} (165s)
+composites, mine vs DT execution: {'cands': 203, 'mismatch': 0} (168s)
+FINAL {'pairs': 2818, 'mine_ovf': 0, 'vta_ovf': 0, 'vtb_inexact': 264, 'mine_vs_vta_disagree': 0, 'mine_vs_vtb_disagree': 0, 'compared_vta': 2818, 'compared_vtb': 2554}
