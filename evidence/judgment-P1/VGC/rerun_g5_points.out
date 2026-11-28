@@ -1,0 +1,23 @@
+(1) points at {l} (random single and bundle points over 2, 3, 2x2, 1+2):
+   eq_pairs             150
+   eq_tests             3000
+   eq_sep               0
+   diff_pairs           74
+   diff_sep_by_closed   74
+(2) [+l(pair(a,b))]: pair(v,v) False, pair(v,w) True, bundle {pair(a,a), pair(b,b)} False
+    one-valued repeated variable: pair(inl(u),inl(u)) vs pair(inl(u_0),inl(u_1)): instance sets equal True, separated by closed consumers/empty/eps: False
+    one-valued repeated variable: pair(u,u) vs pair(u_0,u_1): instance sets equal True, separated by closed consumers/empty/eps: False
+    random correlated terms s vs their decorrelations:
+      ('instance sets differ', 'some repeated var has >=2 values', 'separated')                  141
+      ('instance sets equal', 'repeated vars one-valued', 'not separated')                       20
+    ⅋-points against [+p0(a)] + [+p1(b)]: correlated False, decorrelated True
+(3) internal completeness at {l} in U_c^nd (enumerated candidate families):
+   tau=2: 18 tests; co-points 7, all of them the empty test or a cover without blank stars: True (covers in the family: 7)
+      members among candidates [candidates, members]: {'single': [3, 3], 'bundle': [4, 4], 'two unlabelled': [3, 0], 'two-ray star': [3, 0], 'point + blank': [1, 0]}
+      distinct unions among members: 3 (nonempty subsets of CP: 3)
+   tau=(2x2): 224 tests; co-points 39, all of them the empty test or a cover without blank stars: True (covers in the family: 39)
+      members among candidates [candidates, members]: {'single': [8, 8], 'bundle': [84, 84], 'two unlabelled': [28, 0], 'two-ray star': [28, 0], 'point + blank': [1, 0]}
+      distinct unions among members: 15 (nonempty subsets of CP: 15)
+(4) biorthogonal X^⊥⊥ against the formula, tau = 2x2:
+   920 of 920 (X, b) pairs agree with the formula
+executor disagreements: 0

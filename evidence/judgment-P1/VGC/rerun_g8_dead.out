@@ -1,0 +1,4 @@
+(i) dead point at {q}: verdict = [T has exactly one blank star] in 200 / 200 tests
+(ii) partial candidates, closure principle [tests, disagreements with Ex_sl^dead, with Ex_sl]: {'>=1 guard': [2835, 0, 0], '0 guards': [165, 0, 136]}
+(iii) partial composites read off by closed probes = relational composite: 150 / 150 (empty relations: 24)
+executor disagreements: 0

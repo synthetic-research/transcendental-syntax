@@ -1,0 +1,59 @@
+gen+eps                id       vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+gen+eps                eta      vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+gen+eps                eta_lab  vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+gen+[a]                id       vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+gen+[a]                eta      vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+gen+[a]                eta_lab  vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+a+[a]                  id       vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+a+[a]                  eta      vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+a+[a]                  eta_lab  vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+a+[b]                  id       vgx=False    {'classes': 0, 'overflow': False}    gcx=False  vtb=False
+a+[b]                  eta      vgx=False    {'classes': 0, 'overflow': False}    gcx=False  vtb=False
+a+[b]                  eta_lab  vgx=False    {'classes': 0, 'overflow': False}    gcx=False
+a+[b]+[]               id       vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+a+[b]+[]               eta      vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+a+[b]+[]               eta_lab  vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+relay[-p(u),+q(a)]     id       vgx=False    {'classes': 4, 'overflow': True}     gcx=False  vtb=False
+relay[-p(u),+q(a)]     eta      vgx=False    {'classes': 4, 'overflow': True}     gcx=False  vtb=False
+relay[-p(u),+q(a)]     eta_lab  vgx=False    {'classes': 4, 'overflow': True}     gcx=False
+relay[-p(u),+q(u)]     id       vgx=False    {'classes': 4, 'overflow': True}     gcx=False  vtb=False
+relay[-p(u),+q(u)]     eta      vgx=False    {'classes': 4, 'overflow': True}     gcx=False  vtb=False
+relay[-p(u),+q(u)]     eta_lab  vgx=False    {'classes': 4, 'overflow': True}     gcx=False
+relay[-p(u),+q(u)]+[]  id       vgx=False    {'classes': 5, 'overflow': True}     gcx=False  vtb=False
+relay[-p(u),+q(u)]+[]  eta      vgx=False    {'classes': 5, 'overflow': True}     gcx=False  vtb=False
+relay[-p(u),+q(u)]+[]  eta_lab  vgx=False    {'classes': 5, 'overflow': True}     gcx=False
+empty                  id       vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+empty                  eta      vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+empty                  eta_lab  vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+gen+split              id       vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+gen+split              eta      vgx=True     {'classes': 1, 'overflow': False}    gcx=True  vtb=True
+gen+split              eta_lab  vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+gen+labcover           id       vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+gen+labcover           eta      vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+gen+labcover           eta_lab  vgx=True     {'classes': 1, 'overflow': False}    gcx=True
+agreement: 33 / 33
+==========================================================================================
+K1  g = eta_2
+   plain Ex = [-q(b), +p(w0)] + [-q(a), +p(w0)] {'diagrams': 2, 'classes': 1}
+   plain Ex in U_c: False unifiable guards in an inferred split
+   Ex_sl    = [-q(b), +p(w0)]{E0} + [-q(a), +p(w0)]{E0}
+   R(Ex_sl) = [('*', 'a'), ('*', 'b')]
+   [-p(*)]+eps    plain: (False, {'why': 'unifiable guards in an inferred split'}) sl: (True, {'classes': 1, 'overflow': False})
+   [-p(*)]        plain: (False, {'why': 'unifiable guards in an inferred split'}) sl: (True, {'classes': 1, 'overflow': False})
+K1' g' = [a->ab, b->ba]
+   plain Ex = [-q(pair(b,a)), +p(w0)] + [-q(pair(a,b)), +p(w0)] {'diagrams': 2, 'classes': 1}
+   plain Ex in U_c: False unifiable guards in an inferred split
+   Ex_sl    = [-q(pair(b,a)), +p(w0)]{E1} + [-q(pair(a,b)), +p(w0)]{E1}
+   R(Ex_sl) = [('*', 'pair(a,b)'), ('*', 'pair(b,a)')]
+   [-p(*)]+eps    plain: (False, {'why': 'unifiable guards in an inferred split'}) sl: (True, {'classes': 1, 'overflow': False})
+   [-p(*)]        plain: (False, {'why': 'unifiable guards in an inferred split'}) sl: (True, {'classes': 1, 'overflow': False})
+K2: generic point v:2 against eta_2, and K3: pair(v,v) against pi_1 and its ground split
+   K2 plain Ex = [-q(b)] + [-q(a)]   Ex_sl = [-q(b)]{E2} + [-q(a)]{E2}
+   test empty    unexecuted (True, {'classes': 1, 'overflow': False}) plain (False, {'classes': 2, 'overflow': False})         sl (True, {'classes': 1, 'overflow': False})
+   test eps      unexecuted (True, {'classes': 1, 'overflow': False}) plain (False, {'why': 'a ray has partners in two skeleton vertices'}) sl (True, {'classes': 1, 'overflow': False})
+   test [+q(a)]  unexecuted (True, {'classes': 1, 'overflow': False}) plain (False, {'why': 'a ray has partners in two skeleton vertices'}) sl (True, {'classes': 1, 'overflow': False})
+   test split    unexecuted (True, {'classes': 1, 'overflow': False}) plain (False, {'why': 'a ray has partners in two skeleton vertices'}) sl (True, {'classes': 1, 'overflow': False})
+   K3 pi_1         at pair(v,v): plain Ex = [-q(w0)]               (vs empty: True)   Ex_sl = [-q(w0)]                   (vs empty: True) U = ['a', 'b']
+   K3 ground split at pair(v,v): plain Ex = [-q(b)] + [-q(a)]      (vs empty: False)   Ex_sl = [-q(b)]{E3} + [-q(a)]{E3}  (vs empty: True) U = ['a', 'b']
+   smallest K3: id_2   at v:2: plain Ex = [-q(w0)], against empty: (True, {'classes': 1, 'overflow': False})
+   smallest K3: eta_2  at v:2: plain Ex = [-q(b)] + [-q(a)], against empty: (False, {'classes': 2, 'overflow': False})

@@ -1,0 +1,28 @@
+(B1) absolute points.  key: (f exhaustive?, guards met, point kind) -> [decided tests, disagreements under Ex_sl, disagreements under plain Ex]
+   ('exh', '1', 'bundle')                   [315, 0, 200]
+   ('exh', '1', 'closed')                   [465, 0, 0]
+   ('exh', '1', 'correlated')               [30, 0, 0]
+   ('exh', '1', 'generic/partial')          [730, 0, 0]
+   ('exh', '>=2', 'bundle')                 [760, 0, 493]
+   ('exh', '>=2', 'closed')                 [145, 0, 100]
+   ('exh', '>=2', 'correlated')             [25, 0, 17]
+   ('exh', '>=2', 'generic/partial')        [990, 0, 688]
+   ('partial', '0', 'closed')               [5, 2, 2]
+   ('partial', '0', 'generic/partial')      [20, 18, 18]
+   ('partial', '1', 'bundle')               [190, 0, 100]
+   ('partial', '1', 'closed')               [80, 0, 0]
+   ('partial', '1', 'correlated')           [5, 0, 0]
+   ('partial', '1', 'generic/partial')      [245, 0, 0]
+   ('partial', '>=2', 'bundle')             [125, 0, 84]
+   ('partial', '>=2', 'closed')             [25, 0, 16]
+   ('partial', '>=2', 'generic/partial')    [245, 0, 169]
+   total [4400, 20, 1887]
+(B2) arrows (members f, g; tests at {p, q}):
+   pairs            150
+   tests            900
+   dis_sl           0
+   dis_plain        326
+   cyclic_tests     221
+   dis_sl_cyclic    0
+   middle_dis       0
+executor disagreements: 0 ; VTb cover verdicts bounded (non-exact): 32

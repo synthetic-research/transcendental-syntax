@@ -1,0 +1,2 @@
+(1) unlabelled R_c+ unions, my verdict (brute, VB 8) vs TFb gvh.py (VB 8, overflow = fail, so compared only without overflow): {'unions': 500, 'gvh_overflow': 113, 'compared': 387, 'agree': 387, 'mine_unknown': 0, 'cyclic': 123}
+(2) f (x) g: relation = R_f x R_g in 60 / 60; (f' x g') o (f x g) ~ (f' o f) x (g' o g) (relations) in 60 / 60

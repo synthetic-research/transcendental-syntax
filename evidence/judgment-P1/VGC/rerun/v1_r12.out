@@ -1,0 +1,35 @@
+(1) terms of T_(2x2) enumerated: 65; distinct instance sets: 10
+     ['pair(a,a)']                  e.g. pair(inl(u1),inl(u1))
+     ['pair(a,b)']                  e.g. pair(inl(u1),inr(u1))
+     ['pair(b,a)']                  e.g. pair(inr(u1),inl(u1))
+     ['pair(b,b)']                  e.g. pair(inr(u1),inr(u1))
+     ['pair(a,a)', 'pair(a,b)']     e.g. pair(inl(u1),x)
+     ['pair(a,a)', 'pair(b,a)']     e.g. pair(x,inl(u1))
+     ['pair(a,a)', 'pair(b,b)']     e.g. pair(x,x)
+     ['pair(a,b)', 'pair(b,b)']     e.g. pair(x,inr(u1))
+     ['pair(b,a)', 'pair(b,b)']     e.g. pair(inr(u1),x)
+     ['pair(a,a)', 'pair(a,b)', 'pair(b,a)', 'pair(b,b)'] e.g. z
+    {ab, ba} is an instance set: False
+(2) single stars at {p:1, q:2x2}: 130 typed; distinct fibres at *: 10; all are instance sets: True; {ab,ba} among them: False
+(3) pool: 702 constellations (<= 2 stars, <= 2 rays each, 7 typed rays); members against P+empty, P+eps, P+split: 6
+    every member is one star [+p(.), -q(.)]: True
+       [+p(u), -q(pair(a,b))]
+       [+p(u), -q(pair(x,y))]
+       [+p(u), -q(pair(x,x))]
+       [+p(*), -q(pair(a,b))]
+       [+p(*), -q(pair(x,y))]
+       [+p(*), -q(pair(x,x))]
+(4) h = [+p(u), -q(pair(y,z)), -k(pair(y,z))] + [+k(pair(a,b))] + [+k(pair(b,a))]  (internal case-typed site k : 2x2)
+    probes [-p(*)] + [+q(e)]:
+      e = pair(a,a)  h: False   f+K+g': False
+      e = pair(a,b)  h: True    f+K+g': True
+      e = pair(b,a)  h: True    f+K+g': True
+      e = pair(b,b)  h: False   f+K+g': False
+    closure principle, h against T versus g' against f+K+T, 400 interface tests at {p, q}:
+      {'tests': 400, 'agree_vgx': 400, 'unknown_vgx': 0, 'agree_gcx': 400, 'agree_vtb': 400, 'cyclic': 111, 'passes': 200}
+    h against P+empty : (True, {'classes': 1, 'overflow': False})
+    h against P+eps   : (True, {'classes': 1, 'overflow': False})
+    h against P+split : (True, {'classes': 1, 'overflow': False})
+    h + (P + eps) in U_c (typed, splits, H3_c): True None
+(5) eta_2 against [-p(v)] + [+q(a)]: P_sh True; demonic on ALL alternatives (eta_2 read demonically): False
+    (B1) with a demonic reading of LABELLED bundles only: unexecuted eta_2 against v+K+[+q(a)] (no labels): True; executed Ex_sl = [-q(b)]{E0} + [-q(a)]{E0} against [+q(a)]: angelic True, demonic False

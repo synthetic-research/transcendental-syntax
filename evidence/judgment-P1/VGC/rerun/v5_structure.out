@@ -1,0 +1,18 @@
+(1) 2 -> 2: total relations 9, (2^|B|-1)^|A| = 9, distinct closed-probe signatures of their ground bundles 9
+(1) 1 -> (2x2): total relations 15, (2^|B|-1)^|A| = 15, distinct closed-probe signatures of their ground bundles 15
+(1) 2 -> (2+1): total relations 49, (2^|B|-1)^|A| = 49, distinct closed-probe signatures of their ground bundles 49
+(1) (2+1) -> 2: total relations 27, (2^|B|-1)^|A| = 27, distinct closed-probe signatures of their ground bundles 27
+(1) 1 -> (2+1): total relations 7, (2^|B|-1)^|A| = 7, distinct closed-probe signatures of their ground bundles 7
+(2) functoriality, 200 random composable ground bundles 2 -> 3 -> 2: 200 agree with Rel
+    terminal: members A -> 1 with relation A x 1: 40 / 40
+    coproduct: {'n': 40, 'beta_l': 40, 'beta_r': 40, 'eta': 40}
+(3) |Hom(1, 2x2)| = 15; |Hom(1, 2)|^2 = 9; values of 2^n - 1 for n = 1..5: [1, 3, 7, 15, 31]
+    pi1 o pair(v,v) and pi1 o pair(v,w): relations equal True
+    pi2 o pair(v,v) and pi2 o pair(v,w): relations equal True
+    [-p(*)] + [+q(pair(a,b))]: pair(v,v) False, pair(v,w) True
+(4) comonoid laws: key -> [members, Diag-natural, !-natural, delta-natural (C_c), Diag failures separated by a closed probe]
+     ('function', 'R_c+') [59, 59, 59, 59, 0]
+     ('function', 'labelled') [16, 16, 16, 16, 0]
+     ('not a function', 'R_c+') [26, 0, 26, 0, 26]
+     ('not a function', 'labelled') [19, 0, 19, 0, 19]
+(5) R14, plain Ex, R_c-shaped candidates: {'cands': 100, 'both_in_Uc': 100, 'copy_iff_fibres': 100, 'copy_tests': 500, 'copy_sep_when_equal': 0, 'eps_iff_exh': 100, 'eps_tests': 0, 'eps_sep_when_exh': 0, 'members': 87}

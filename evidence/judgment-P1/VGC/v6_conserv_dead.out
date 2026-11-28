@@ -1,0 +1,14 @@
+(1) unlabelled unions: {'unions': 400, 'outside': 55, 'passes': 181, 'mine_b_vs_vtb': 400, 'mine_s_vs_vtb': 400, 'gcx_vs_vtb': 400, 'vtb_nonexact': 13, 'unknown': 0}
+(2) determinate f, admissible g, Ex_sl vs plain Ex: {'pairs': 120, 'loose_equal': 120, 'strict_equal': 91, 'plain_in_Uc': 120, 'tests': 600, 'verdict_dis': 0}
+(3) ~ on R_c-shaped arrows (U_c^nd tests, labelled ones included): {'pairs': 100, 'tests': 1200, 'sep': 0, 'labelled_tests': 464, 'diff_pairs': 66, 'diff_sep_closed': 66}
+(4) M_c^gen(2, 2): 4 classes separated by closed probes; |B|^|A| = 4
+(4) M_c^gen((2x2), 2): 16 classes separated by closed probes; |B|^|A| = 16
+(4) M_c^gen((2+1), 2): 8 classes separated by closed probes; |B|^|A| = 8
+(4) M_c^gen(2, (2+1)): 9 classes separated by closed probes; |B|^|A| = 9
+(5) dead point [-q(dv), +k(a)] + [-k(b)] : typed True
+    verdict against random tests at {q}, keyed (verdict, exactly one blank star): {(True, True): 58, (False, False): 92}
+    in U_c^nd with a consumer: True
+    dead point against the empty test:  (False, {'classes': 0, 'overflow': False}) ; the empty constellation against the empty test: (False, {'classes': 0, 'overflow': False})
+(6) points meeting no guard of a partial candidate: {'points0': 23, 'tests': 115, 'dis_dead': 0, 'dis_plain_sl': 101}
+    partial composites with the dead repair: {'pairs': 120, 'rel_ok': 120, 'empty': 1, 'assoc_rel': 120, 'triples': 120}
+(7) dead arrow [+p(dx40962), -q(dy40963), +dk(a)] + [-dk(b)] vs empty constellation against [-p(a)]: False True ; sites of the dead arrow outside {p, q}: ['dk']

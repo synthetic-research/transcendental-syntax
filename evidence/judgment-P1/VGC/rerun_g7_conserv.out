@@ -1,0 +1,7 @@
+(1) unlabelled unions (mismatch counts against VTb unmodified): {'unions': 400, 'gcx_vs_orig': 0, 'vtbnd_vs_orig': 0, 'outside_Uc': 125, 'passes': 124}
+(2) determinate f, admissible g: Ex_sl vs plain Ex: {'pairs': 150, 'ps_equal': 150, 'tests': 900, 'verdict_dis': 0}
+(3) ~ on determinate arrows under U_c^nd tests: {'pairs': 120, 'tests': 1800, 'sep_same_function': 0, 'diff_pairs': 75, 'diff_separated': 75, 'disagree': 0}
+(4) M_c^gen(2, 2): 4 classes (|B|^|A| = 4)
+(4) M_c^gen((2x2), 2): 16 classes (|B|^|A| = 16)
+(4) M_c^gen((2+1), 2): 8 classes (|B|^|A| = 8)
+(4) M_c^gen(2, (2+1)): 9 classes (|B|^|A| = 9)

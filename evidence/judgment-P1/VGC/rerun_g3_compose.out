@@ -1,0 +1,25 @@
+random member triples over ['2', '(2+1)', '(2x2)', '(1+2)', '1']
+  pairs                      250
+  exec_agree                 250
+  rel_ok                     250
+  assoc_ok                   250
+  assoc_w_ok                 50
+  assoc_w_n                  50
+  unit_ok                    250
+  cong_rel_ok                250
+  cong_tests                 1500
+  cong_sep                   0
+  member                     250
+  plain_leaves_Uc            179
+  plain_leaves_Uc_nondet     146
+  plain_leaves_Uc_det        33
+  w_overflow                 0
+  plain Ex: (pairs, pairs whose composite is not re-inferred by R_c) by category:
+     f:lab-det g:lab                (12, 12)
+     f:lab-det g:rc                 (13, 12)
+     f:lab-nondet g:lab             (26, 26)
+     f:lab-nondet g:rc              (51, 46)
+     f:rc-det g:lab                 (14, 9)
+     f:rc-det g:rc                  (22, 0)
+     f:rc-nondet g:lab              (59, 53)
+     f:rc-nondet g:rc               (53, 21)

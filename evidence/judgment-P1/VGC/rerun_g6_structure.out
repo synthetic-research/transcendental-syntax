@@ -1,0 +1,19 @@
+(1) hom-sets: realised total relations, pairwise separated by closed probes
+   2 -> 2: total relations 9 (Rel_tot predicts 9); distinct probe signatures 9
+   1 -> (2x2): total relations 15 (Rel_tot predicts 15); distinct probe signatures 15
+   2 -> (2+1): total relations 49 (Rel_tot predicts 49); distinct probe signatures 49
+   (2+1) -> 2: total relations 27 (Rel_tot predicts 27); distinct probe signatures 27
+   1 -> (2+1): total relations 7 (Rel_tot predicts 7); distinct probe signatures 7
+(2) functoriality on all 1323 composable pairs of ground bundles 2 -> 3 -> 2: 1323 agree with Rel
+    vtbnd Ex_sl ~ps gcx Ex_sl on 20 of them: 20
+(3) members A -> 1 with relation A x 1 (so ~ !_A): 50 / 50
+    coproduct: {'n': 60, 'beta_l': 60, 'beta_r': 60, 'eta': 60}
+(4) pair(v,v), pair(v,w): 1 -> 2x2 have equal projections: True; separated by [-p(*)] + [+q(pair(a,b))]: False vs True
+    |Hom(1, 2x2)| = 15, |Hom(1,2)|^2 = 9; 2^n - 1 = 9 has no solution n: no product object of 2 and 2 in Rel_tot
+(5) comonoid laws.  key -> [members, Diag-natural, !-natural, delta-natural (C_c), equal: random tests agree; unequal: a closed probe separates]
+   ('function', 'R_c+')               [51, 51, 51, 51, 51]
+   ('function', 'labelled')           [6, 6, 6, 6, 6]
+   ('not a function', 'R_c+')         [82, 0, 82, 0, 82]
+   ('not a function', 'labelled')     [61, 0, 61, 0, 61]
+    R_c+ members: plain-Ex delta composites both in U_c (inferred splits): 60 / 60
+executor disagreements: 0

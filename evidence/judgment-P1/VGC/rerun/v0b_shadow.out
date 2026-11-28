@@ -1,0 +1,2 @@
+{'n': 500, 'brute_eq_shadow': 500, 'brute_unknown': 0, 'shadow_unknown': 0, 'gcx_eq': 500, 'gcx_cmp': 500, 'count_eq': 391, 'count_cmp': 391, 'cyclic': 114, 'passes': 267} time 1.1s
+problems: 0

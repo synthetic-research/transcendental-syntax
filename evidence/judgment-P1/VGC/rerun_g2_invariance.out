@@ -1,0 +1,19 @@
+U_c^nd, random candidates over [('2', '2'), ('2', '(2x2)'), ('(2x2)', '2'), ('(2+1)', '2'), ('(1+2)', '(2x2)'), ('1', '(2x2)'), ('(2x2)', '(2x2)')]
+  pairs_equal                765
+  tests                      22950
+  sep_equal                  0
+  disagree                   0
+  unknown                    0
+  nonexact                   708
+  pairs_diff                 245
+  diff_separated_by_probe    245
+  verdict breakdown (all single verdicts, both members of each pair):
+     fail:classes=0                           1593
+     fail:classes=2                           9896
+     fail:classes=inf                         10926
+     pass                                     23975
+R_c+ alone (unlabelled candidates and tests; vtbnd with labels=None is VTb unchanged):
+  pairs                      28
+  tests                      840
+  sep                        0
+  disagree_vtb               0

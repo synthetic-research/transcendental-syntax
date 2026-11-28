@@ -1,0 +1,11 @@
+(1) points at {l}: {'eq_pairs': 120, 'eq_tests': 1440, 'eq_sep': 0, 'unknown': 0, 'diff_pairs': 75, 'diff_sep': 75}
+(2) correlated terms and their decorrelations:
+     ('subset', 'differ', 'repeated var >=2 values', 'separated') 11
+     ('subset', 'equal', 'one-valued repeats', 'not separated') 8
+    par-points: [-p0(v), -p1(v)] vs [-p0(v), -p1(w)] against [+p0(a)] + [+p1(b)]: False True
+(3) U(Ex_sl(a+K+f)) = R_f[U(a)]: 150 / 150
+(4) tau = 2: 7 points, 24 tests; co-points 6; all are the empty test or a cover without blank stars: True
+      members among candidates [candidates, members]: {'single': [6, 6], 'bundle': [1, 1], 'two unlabelled': [1, 0], 'two-ray star': [1, 0], 'point + blank': [1, 0], 'producer + consumer': [1, 0]} ; distinct U among members: 3 (2^|V| - 1 = 3)
+(4) tau = (2x2): 48 points, 120 tests; co-points 7; all are the empty test or a cover without blank stars: True
+      members among candidates [candidates, members]: {'single': [17, 17], 'bundle': [11, 11], 'two unlabelled': [6, 0], 'two-ray star': [6, 0], 'point + blank': [1, 0], 'producer + consumer': [1, 0]} ; distinct U among members: 15 (2^|V| - 1 = 15)
+(5) biorthogonal formula: 360 / 360 (X, b) pairs agree
