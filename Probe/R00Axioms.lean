@@ -8,6 +8,7 @@ import Probe.R00TypedArrows
 import Probe.R00UnaryK3
 import Probe.R00K3Fam
 import Probe.R00GeneralK3
+import Probe.R00Bridge
 
 /-!
 # Research probe (#58, C3): the axioms of the headline theorems of review 29's R00 probe
@@ -142,3 +143,19 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms famK3F_injective
 #print axioms famK3F_surjective
 #print axioms generalK3
+
+-- the bridge from Fam_x(M) to R00's C
+#print axioms mIffInM
+#print axioms homFamHom_bijection
+#print axioms homFamHom_functor
+#print axioms everyObjectReusable
+#print axioms negParIsoFamObj
+#print axioms reusableIsoFamObj
+#print axioms carrable_transfer_R00
+#print axioms carrable_iff_injective_X_R00
+#print axioms carrable_iff_projection_R00
+#print axioms sliceCarrable_iff_projection_R00
+#print axioms not_carrable_of_ground_R00
+#print axioms no_weak_pullback_of_ground_R00
+#print axioms not_carrable_indexDotX_R00
+#print axioms indexDotX_pullback_or_noCone_R00
