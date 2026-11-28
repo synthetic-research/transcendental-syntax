@@ -145,7 +145,9 @@ map, `LocalisedStellar.LinearCalculus` the calculus G_lin of linear generalised 
 `LocalisedStellar.ErasedSeparation` the completeness of `~E` on the sign-tested sector,
 `LocalisedStellar.NegParArrows` Lemma S, the shape of the admissible arrows between negative
 `⅋`-products, `LocalisedStellar.CarrableTransfer` the transfer of universal properties along
-fully faithful functors, `LocalisedStellar.AdmissibleSeparation` Theorem D2, the pass/fail
+fully faithful functors, `LocalisedStellar.ComonoidCategory` the commutative `⅋`-comonoids of an
+abstract `∗`-polycategory and their morphisms, `LocalisedStellar.FoxTheorem` Fox's theorem and
+Theorem T there, with a cotensor, `LocalisedStellar.AdmissibleSeparation` Theorem D2, the pass/fail
 separation of admissible-shaped constellations, with its terms, its shape and its hub tests in
 `LocalisedStellar.InstanceTerms`, `LocalisedStellar.AdmissibleShape` and
 `LocalisedStellar.HubTests`, and `LocalisedStellar.CutDerivationExamples`,
@@ -310,10 +312,13 @@ are in `LocalisedStellar.LinearSector`, `LocalisedStellar.LinearTests`,
 on the sign-tested sector, which is in `LocalisedStellar.ErasedSeparation`; Lemma S, the shape of
 the admissible arrows between negative `⅋`-products, which is in `LocalisedStellar.NegParArrows`;
 the transfer of universal properties along fully faithful functors, which is in
-`LocalisedStellar.CarrableTransfer`; Theorem D2, the pass/fail separation of admissible-shaped
-constellations up to `~E`, which is in `LocalisedStellar.AdmissibleSeparation`, with its terms,
-its shape and its hub tests, which are in `LocalisedStellar.InstanceTerms`,
-`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`;
+`LocalisedStellar.CarrableTransfer`; the commutative `⅋`-comonoids of an abstract
+`∗`-polycategory, their morphisms and the medial law, and Fox's theorem and Theorem T there, with a
+cotensor, which are in `LocalisedStellar.ComonoidCategory` and `LocalisedStellar.FoxTheorem`;
+Theorem D2, the pass/fail separation of admissible-shaped constellations up to `~E`, which is in
+`LocalisedStellar.AdmissibleSeparation`, with its terms, its shape and its hub tests, which are in
+`LocalisedStellar.InstanceTerms`, `LocalisedStellar.AdmissibleShape` and
+`LocalisedStellar.HubTests`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of

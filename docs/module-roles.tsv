@@ -577,6 +577,8 @@ Experiments.LocalisedStellar.LinearCalculus	X
 Experiments.LocalisedStellar.ErasedSeparation	X
 Experiments.LocalisedStellar.NegParArrows	X
 Experiments.LocalisedStellar.CarrableTransfer	X
+Experiments.LocalisedStellar.ComonoidCategory	X
+Experiments.LocalisedStellar.FoxTheorem	X
 Experiments.LocalisedStellar.InstanceTerms	X
 Experiments.LocalisedStellar.AdmissibleShape	X
 Experiments.LocalisedStellar.HubTests	X

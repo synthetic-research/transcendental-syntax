@@ -159,6 +159,8 @@ import Experiments.LocalisedStellar.LinearCalculus
 import Experiments.LocalisedStellar.ErasedSeparation
 import Experiments.LocalisedStellar.NegParArrows
 import Experiments.LocalisedStellar.CarrableTransfer
+import Experiments.LocalisedStellar.ComonoidCategory
+import Experiments.LocalisedStellar.FoxTheorem
 import Experiments.LocalisedStellar.InstanceTerms
 import Experiments.LocalisedStellar.AdmissibleShape
 import Experiments.LocalisedStellar.HubTests
