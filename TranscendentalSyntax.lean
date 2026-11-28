@@ -91,6 +91,7 @@ import TranscendentalSyntax.ExecutionMatching
 import TranscendentalSyntax.ExecutionLinkPaths
 import TranscendentalSyntax.WireFusion
 import TranscendentalSyntax.DependencyCycles
+import TranscendentalSyntax.ClassLinearity
 import TranscendentalSyntax.ConflictPreservation
 import TranscendentalSyntax.Orthogonality
 import TranscendentalSyntax.ProofStructureOrthogonality

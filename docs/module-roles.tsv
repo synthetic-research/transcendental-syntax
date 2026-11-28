@@ -76,6 +76,7 @@ TranscendentalSyntax.ExecutionMatching	P	root
 TranscendentalSyntax.ExecutionLinkPaths	P	root
 TranscendentalSyntax.WireFusion	P	root
 TranscendentalSyntax.DependencyCycles	P	root
+TranscendentalSyntax.ClassLinearity	P	root
 TranscendentalSyntax.ConflictPreservation	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
