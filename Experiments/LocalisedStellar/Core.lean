@@ -145,7 +145,9 @@ map, `LocalisedStellar.LinearCalculus` the calculus G_lin of linear generalised 
 `LocalisedStellar.ErasedSeparation` the completeness of `~E` on the sign-tested sector,
 `LocalisedStellar.NegParArrows` Lemma S, the shape of the admissible arrows between negative
 `⅋`-products, `LocalisedStellar.CarrableTransfer` the transfer of universal properties along
-fully faithful functors, and `LocalisedStellar.CutDerivationExamples`,
+fully faithful functors, `LocalisedStellar.TermCategory`, `LocalisedStellar.TermCategoryCarrable`
+and `LocalisedStellar.TermCategoryZero` R00's term category Fam_×(M), its carrable maps and its
+formal empty object, and `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -307,7 +309,10 @@ are in `LocalisedStellar.LinearSector`, `LocalisedStellar.LinearTests`,
 on the sign-tested sector, which is in `LocalisedStellar.ErasedSeparation`; Lemma S, the shape of
 the admissible arrows between negative `⅋`-products, which is in `LocalisedStellar.NegParArrows`;
 the transfer of universal properties along fully faithful functors, which is in
-`LocalisedStellar.CarrableTransfer`;
+`LocalisedStellar.CarrableTransfer`; R00's term category Fam_×(M), its carrable maps (F3.4), its
+formal empty object, the sections of its maps and the encoding of its arrows by term tuples
+(F3.6–F3.8), which are in `LocalisedStellar.TermCategory`, `LocalisedStellar.TermCategoryCarrable`
+and `LocalisedStellar.TermCategoryZero`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
