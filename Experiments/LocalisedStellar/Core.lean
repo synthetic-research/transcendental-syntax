@@ -142,7 +142,9 @@ of static composition with execution, `LocalisedStellar.LinearSector` the linear
 `LocalisedStellar.LinearComposition` composition on the linear G-nets,
 `LocalisedStellar.LinearPairings` the pairings of linear members and the fibres of the forgetful
 map, `LocalisedStellar.LinearCalculus` the calculus G_lin of linear generalised axioms,
-`LocalisedStellar.ErasedSeparation` the completeness of `~E` on the sign-tested sector, and
+`LocalisedStellar.ErasedSeparation` the completeness of `~E` on the sign-tested sector,
+`LocalisedStellar.CarrableTransfer` the transfer of universal properties along fully faithful
+functors, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -302,7 +304,8 @@ linear G-nets, their pairings and the fibres of the forgetful map, and the calcu
 are in `LocalisedStellar.LinearSector`, `LocalisedStellar.LinearTests`,
 `LocalisedStellar.LinearCut`, `LocalisedStellar.LinearComposition`,
 `LocalisedStellar.LinearPairings` and `LocalisedStellar.LinearCalculus`; the completeness of `~E`
-on the sign-tested sector, which is in `LocalisedStellar.ErasedSeparation`;
+on the sign-tested sector, which is in `LocalisedStellar.ErasedSeparation`; the transfer of
+universal properties along fully faithful functors, which is in `LocalisedStellar.CarrableTransfer`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
