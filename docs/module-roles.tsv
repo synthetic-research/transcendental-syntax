@@ -211,6 +211,7 @@ TranscendentalSyntax.DerivationConnectedness	P	root
 TranscendentalSyntax.PartitionOrthogonality	P	root
 TranscendentalSyntax.PartitionTreeCount	P	root
 TranscendentalSyntax.PartitionForestCount	P	root
+TranscendentalSyntax.PermutationCount	P	root
 TranscendentalSyntax.DerivationPartitions	P	root
 TranscendentalSyntax.StructureRepresentation	P	root
 TranscendentalSyntax.NamedSwitchingGraphs	P	root

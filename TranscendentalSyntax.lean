@@ -180,6 +180,7 @@ import TranscendentalSyntax.DerivationConnectedness
 import TranscendentalSyntax.PartitionOrthogonality
 import TranscendentalSyntax.PartitionTreeCount
 import TranscendentalSyntax.PartitionForestCount
+import TranscendentalSyntax.PermutationCount
 import TranscendentalSyntax.DerivationPartitions
 import TranscendentalSyntax.StructureRepresentation
 import TranscendentalSyntax.NamedSwitchingGraphs
