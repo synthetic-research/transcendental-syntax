@@ -1,0 +1,7 @@
+P1 = [+i(0), -o(c)] + [+i(1), -o(c)] + [+i(s^2(y)), -k(y)] + [+k(0), -o(a)] + [+k(1), -o(b)] + [+k(s^2(y)), -k(y)]  shape: B_rec  computes g on 0..15
+P2 = [+i(0), -o(c)] + [+i(s(y)), -m(y)] + [+m(0), -o(c)] + [+m(s(y)), -k(y)] + [+k(0), -o(a)] + [+k(1), -o(b)] + [+k(s^2(y)), -k(y)]  shape: B_rec  computes g on 0..15
+T = [-i(v)] + [+o(c)]; universe True True
+VB= 6  P1 (i) pass? 1 cls, (ii) pass?   |   P2 (i) fail 2 cls, (ii) pass?
+VB= 8  P1 (i) pass? 1 cls, (ii) pass?   |   P2 (i) fail 2 cls, (ii) pass?
+VB=10  P1 (i) pass? 1 cls, (ii) pass?   |   P2 (i) fail 2 cls, (ii) pass?
+closed probes n <= 5, d in {a,b,c}: disagreements 0

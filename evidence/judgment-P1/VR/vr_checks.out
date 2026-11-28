@@ -1,0 +1,60 @@
+== C1  RE 1.4: Phi' (one acyclic internal link) versus Psi (that link executed)
+  Phi' = [+i(0), -o(a)] + [+i(1), -k(0)] + [+i(s^2(y)), -o(b)] + [+k(0), -o(b)]  shape: B_rec
+  Psi  = [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(s^2(y)), -o(b)]  shape: B_rec
+  same function on 0..4: ['a', 'b', 'b', 'b', 'b']
+  Phi' vs [-i(v)]+[+o(w)]            i:fail(2 cls)  ii:pass(1 cls)
+  Psi vs [-i(v)]+[+o(w)]             i:pass(1 cls)  ii:pass(1 cls)
+  Phi' vs [-i(v)]                    i:fail(2 cls)  ii:pass(1 cls)
+  Psi vs [-i(v)]                     i:pass(1 cls)  ii:pass(1 cls)
+  Phi' vs [+o(b)]                    i:fail(2 cls)  ii:pass(1 cls)
+  Psi vs [+o(b)]                     i:pass(1 cls)  ii:pass(1 cls)
+  Phi' vs [+o(a)]                    i:pass(1 cls)  ii:pass(1 cls)
+  Psi vs [+o(a)]                     i:pass(1 cls)  ii:pass(1 cls)
+  Phi' vs empty test                 i:fail(2 cls)  ii:pass(1 cls)
+  Psi vs empty test                  i:pass(1 cls)  ii:pass(1 cls)
+  Phi' vs [-i(s v)]+[+o(w)]          i:fail(2 cls)  ii:pass(1 cls)
+  Psi vs [-i(s v)]+[+o(w)]           i:pass(1 cls)  ii:pass(1 cls)
+  closed probes [-i(c)]+[+o(d)], c<=3, d in {a,b}: disagreements under (i): 0
+== C2  two presentations of doubling (not PM), separated under (i)
+  D1 = [+i(y), -k(pair(y,0))] + [+k(pair(0,x)), -o(x)] + [+k(pair(s(y),x)), -k(pair(y,s^2(x)))]  shape: B_rec
+  D3 = [+i(0), -o(0)] + [+i(1), -o(2)] + [+i(s^2(y)), -k(pair(y,4))] + [+k(pair(0,x)), -o(x)] + [+k(pair(s(y),x)), -k(pair(y,s^2(x)))]  shape: B_rec
+  both compute n -> 2n on n <= 11 (runs)
+  T = [-i(v)] + ([+o(0)] + [+o(2)]) (consumer split at o); universe: True True
+  D1 vs T, VB=6                      i:fail(2 cls, ovf)  ii:pass?(1 cls, ovf)
+  D3 vs T, VB=6                      i:pass?(1 cls, ovf)  ii:pass?(1 cls, ovf)
+  D1 vs T, VB=8                      i:fail(2 cls, ovf)  ii:pass?(1 cls, ovf)
+  D3 vs T, VB=8                      i:pass?(1 cls, ovf)  ii:pass?(1 cls, ovf)
+  D1 vs T, VB=10                     i:fail(2 cls, ovf)  ii:pass?(1 cls, ovf)
+  D3 vs T, VB=10                     i:pass?(1 cls, ovf)  ii:pass?(1 cls, ovf)
+    D1 class (i): 5 vertices
+    D1 class (i): 4 vertices
+  closed probes [-i(n)]+[+o(m)], n<=3, m<=7, VB 10: mismatches with the graph of doubling: 0
+  D1 vs [+o(0)]+[+o(2)]              i:fail(2 cls, ovf)  ii:pass?(1 cls, ovf)
+  D3 vs [+o(0)]+[+o(2)]              i:pass?(1 cls, ovf)  ii:pass?(1 cls, ovf)
+== C3  partial execution with an internal site whose only caller is unreachable
+  g <> f = [+i(x), -o(a)] + [+k(0), -o(b)]  shape: ['S6 no caller at k']
+  g ._K f = [+i(x), -c(0)] + [+c(z), -d(z)] + [+d(0), -o(a)] + [+d(1), -k(0)] + [+d(s^2(y)), -o(b)] + [+k(0), -o(b)]  shape: B_rec
+  c=0 [-i(c)]+[+o(w)]              cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=0 [-i(c)]                      cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=0 [-i(c)]+([+o(a)]+[+o(b)])    cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=0 [-i(c)]+[+o(a)]              cut-union pass/pass  partial-exec pass/pass  pruned pass/pass
+  c=1 [-i(c)]+[+o(w)]              cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=1 [-i(c)]                      cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=1 [-i(c)]+([+o(a)]+[+o(b)])    cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=1 [-i(c)]+[+o(a)]              cut-union pass/pass  partial-exec pass/pass  pruned pass/pass
+  c=2 [-i(c)]+[+o(w)]              cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=2 [-i(c)]                      cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=2 [-i(c)]+([+o(a)]+[+o(b)])    cut-union pass/pass  partial-exec fail/fail  pruned pass/pass
+  c=2 [-i(c)]+[+o(a)]              cut-union pass/pass  partial-exec pass/pass  pruned pass/pass
+== C4  H's is-even against [-i(v)]+[+o(w)]: (i) classes grow with VB, (ii) one class
+  is-even vs generic, VB=4           i:fail(2 cls, ovf)  ii:pass?(1 cls, ovf)
+  is-even vs generic, VB=6           i:fail(4 cls, ovf)  ii:pass?(1 cls, ovf)
+  is-even vs generic, VB=8           i:fail(6 cls, ovf)  ii:pass?(1 cls, ovf)
+  is-even vs generic, VB=10          i:fail(8 cls, ovf)  ii:pass?(1 cls, ovf)
+  is-even vs [-i(0)]+[+o(w)]: (i) pass?, (ii) pass?
+  is-even vs [-i(1)]+[+o(w)]: (i) pass?, (ii) pass?
+  is-even vs [-i(2)]+[+o(w)]: (i) pass?, (ii) pass?
+  is-even vs [-i(3)]+[+o(w)]: (i) pass?, (ii) pass?
+  is-even vs [-i(4)]+[+o(w)]: (i) pass?, (ii) pass?
+  is-even vs [-i(5)]+[+o(w)]: (i) pass?, (ii) pass?
+time 0.1s

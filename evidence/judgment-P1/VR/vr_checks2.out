@@ -1,0 +1,28 @@
+== C3b  g1 = [+i(0),-o(a)] + [+i(s y),-k(y)] + [+k(x),-o(b)]  (N -> 2, k : N, every split exhaustive)
+  g1 shape B_rec  g1 on 0..3: ['a', 'b', 'b', 'b']
+  g1 <> f = [+i(x), -o(a)] + [+k(x), -o(b)]  shape ['S6 no caller at k']
+  g1 ._K f shape B_rec
+  c=0 [-i(c)]+[+o(w)]              cut-union pass/pass   partial-exec fail/fail
+  c=0 [-i(c)]                      cut-union pass/pass   partial-exec fail/fail
+  c=0 [-i(c)]+([+o(a)]+[+o(b)])    cut-union pass/pass   partial-exec fail/fail
+  c=1 [-i(c)]+[+o(w)]              cut-union pass/pass   partial-exec fail/fail
+  c=1 [-i(c)]                      cut-union pass/pass   partial-exec fail/fail
+  c=1 [-i(c)]+([+o(a)]+[+o(b)])    cut-union pass/pass   partial-exec fail/fail
+  c=2 [-i(c)]+[+o(w)]              cut-union pass/pass   partial-exec fail/fail
+  c=2 [-i(c)]                      cut-union pass/pass   partial-exec fail/fail
+  c=2 [-i(c)]+([+o(a)]+[+o(b)])    cut-union pass/pass   partial-exec fail/fail
+  [RE engine] g1 shape B_rec sct True exhaustive {'i': True, 'k': True}
+  [RE engine] partial_exec = [+i(x0), -o(a)] + [+g.k(x0), -o(b)]  shape_check ['S6 no caller of internal site g.k']
+  [RE engine] cut_union shape_check B_rec
+  [RE engine] c=0 [-i(c)]+[+o(w)]: cut-union pass, partial-exec ('fail', {'universe': 'member not in B_rec'})
+  [RE engine] c=1 [-i(c)]+[+o(w)]: cut-union pass, partial-exec ('fail', {'universe': 'member not in B_rec'})
+== C5  RJ 1.4: rec-const-a versus const-a (N -> 2), on VR's executor
+  [-i(v)]+[+o(w)]  VB= 6  rec-const-a (i) fail 4 cls   const-a (i) pass 1 cls   rec-const-a (ii) pass?
+  [-i(v)]+[+o(w)]  VB= 8  rec-const-a (i) fail 6 cls   const-a (i) pass 1 cls   rec-const-a (ii) pass?
+  [-i(v)]+[+o(w)]  VB=10  rec-const-a (i) fail 8 cls   const-a (i) pass 1 cls   rec-const-a (ii) pass?
+  [-i(v)]+[+o(w)]  VB=12  rec-const-a (i) fail 10 cls   const-a (i) pass 1 cls   rec-const-a (ii) pass?
+  [+o(a)]          VB= 6  rec-const-a (i) fail 5 cls   const-a (i) pass 1 cls   rec-const-a (ii) pass?
+  [+o(a)]          VB= 8  rec-const-a (i) fail 7 cls   const-a (i) pass 1 cls   rec-const-a (ii) pass?
+  [+o(a)]          VB=10  rec-const-a (i) fail 9 cls   const-a (i) pass 1 cls   rec-const-a (ii) pass?
+  [+o(a)]          VB=12  rec-const-a (i) fail 11 cls   const-a (i) pass 1 cls   rec-const-a (ii) pass?
+  closed probes c <= 5: disagreements 0
