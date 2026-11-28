@@ -107,9 +107,10 @@ a415129, unchanged but for these:
   use `fusionLaws`; `hMGU` stays the first explicit argument;
 - the probe's copies of lemmas that `main` has are not ported: `blockRay`,
   `presentationEquivalent_trans`, `isFusion_fuseBlocks`, `cells_presents` and `GDeriv.blocks_cast`
-  are `LocalisedStellar.StaticFusion`'s `StaticFusion.blockEntryRay`,
-  `LocalisedStellar.GNetStaticComposition`'s `presentationEquivalent_trans`,
-  `GNetStaticComposition.cells_presents` and `GNetStaticComposition.blocks_cast`, and
+  are `LocalisedStellar.StaticFusion`'s `StaticFusion.blockEntryRay`, `presentationEquivalent_trans`
+  (`LocalisedStellar.Core`, moved there from `LocalisedStellar.GNetStaticComposition` by PR E3 of
+  the R00 promotion), `GNetStaticComposition.cells_presents` and
+  `GNetStaticComposition.blocks_cast`, and
   `LocalisedStellar.StaticFusion`'s `isFusion_fuseBlocks`;
 - `main`'s forms: the argument order of `principalSubst`; `ClosedClass.named_over` with `hMGU`
   explicit; `erasePlain_eq_self_of_not_plain` with its hypothesis's binders explicit;
