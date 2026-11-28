@@ -13,7 +13,8 @@ The P1 record is #58 issuecomment-7236434619. The source study SC is issuecommen
   - SC, the P2–P4 source study;
   - the verifiers VDT and VGC;
   - ET, the empty type (P2), and its verifier VET;
-  - IF and IK, P3's two agents, and their verifiers VIF and VIK.
+  - IF and IK, P3's two agents, and their verifiers VIF and VIK;
+  - RJ and RE, P4's two agents on recursion (plan: the P3 synthesis, issuecomment-7238924693).
 - `DT/`: DT's report (`final-report.md`), its executor `dt.py`, its scripts and outputs, and unmodified copies of the verifiers' executors in `ex/`.
 - `GC/`: GC's report, its executor `gcx.py`, `vtbnd.py` (VTb's `vtb.py` with GC's marked label extension), the independent Rel model `relmodel.py`, and its scripts and outputs.
 - Downloads, renders and copies of papers are left out.
