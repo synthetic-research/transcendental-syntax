@@ -1,0 +1,20 @@
+(a) composition: {'pairs': 120, 'exec_eq_branchwise_ps': 120, 'frozen': 0, 'ovf': 0, 'typed_det_disj_exh': 120, 'computes_gf': 120}
+(a) laws: {'triples': 60, 'assoc_ps': 60, 'left_unit_ps': 60, 'right_unit_ps': 60}
+(a) congruence: {'pairs': 20, 'tests_exact': 491, 'separated': 0, 'inexact': 9}
+(b) [z,s] o u = 0->0 | x+1->x+1   frozen 0
+(b) u o [z,s] = inl(w)->a | inr(y)->inr(y)   frozen 0
+    [z,s] o u ~ps eta_N: True
+    [z,s] o u vs id_N      150 random tests: 150 exact, 0 separating, 0 inexact
+    u o [z,s] vs id_1+N    150 random tests: 148 exact, 0 separating, 2 inexact
+    [z,s] exhaustive/disjoint/determinate: True True True  u: True True True
+(c) beta: {'copair': 30, 'copair_beta_ps': 30, 'pair': 30, 'pair_beta_fun': 30, 'pair_beta_ps': 9}
+(d) copy law at N:
+    {'cases': 32, 'nose_eq': 16, 'nose_eq_iff_determinate': 32, 'frozen': 0, 'rel_pred_diff': 15, 'witnessed': 15, 'rel_pred_eq': 17, 'eq_tests_sep': 0}
+(d) discard law at N: {'cases': 24, 'discard_iff_exhaustive': 24}
+(e) comonoid laws at N ((J-H4)), executed, on the nose:
+   N        coassoc ~ps triple: True / True   counit (eps par id) o delta ~ps id: True   cocommutative: True
+   (1+N)    coassoc ~ps triple: True / True   counit (eps par id) o delta ~ps id: True   cocommutative: True
+   (Nx2)    coassoc ~ps triple: True / True   counit (eps par id) o delta ~ps id: True   cocommutative: True
+(f) pred o [x -> w] = x->0 | x->y  frozen 0  disjoint guards: False
+    fails 100 of 100 random tests; universe: unifiable guards
+time 10.8s

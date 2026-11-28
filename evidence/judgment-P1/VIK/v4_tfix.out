@@ -1,0 +1,23 @@
+== (a) T_fix at {i:N, o:N}
+  id                         oracle=fail  cover(K=4)=fail
+  eta_N                      oracle=fail  cover(K=4)=fail
+  succ                       oracle=pass  cover(K=4)=pass?
+  n+2                        oracle=pass  cover(K=4)=pass?
+  pred                       oracle=fail  cover(K=4)=fail
+  const 3                    oracle=fail  cover(K=4)=fail
+  swap01                     oracle=fail  cover(K=4)=fail
+  0->5, n+1->n+2             oracle=pass  cover(K=4)=pass?
+  0->1,1->2,2->0, tail n+1   oracle=fail  cover(K=4)=fail
+  pred2 (n-2)                oracle=fail  cover(K=4)=fail
+  300 random endomaps of N: (oracle, cover K=3) -> {('fail', 'fail'): 273, ('fail', 'pass?'): 6, ('pass', 'pass?'): 21}
+== (b) finite types: every endomap fails T_fix
+  1      1 endomaps: {'fail': 1}
+  2      4 endomaps: {'fail': 4}
+  (2+1)  27 endomaps: {'fail': 27}
+  (2x2)  256 endomaps: {'fail': 256}
+== (c) counter machines: f_M passes T_M iff M does not halt from (q0,0,0)
+  halts in 3 steps                       f_M admissible+exhaustive=True  f_M+T_M in U_c=True (ok)  halts after 3 steps  cover(K=4)=fail  (predicted: fail)
+  runs forever (c1 grows)                f_M admissible+exhaustive=True  f_M+T_M in U_c=True (ok)  halts after None steps  cover(K=4)=pass?  (predicted: pass)
+  periodic configuration, never halts    f_M admissible+exhaustive=True  f_M+T_M in U_c=True (ok)  halts after None steps  cover(K=4)=pass?  (predicted: pass)
+  halts in 5 steps (c2)                  f_M admissible+exhaustive=True  f_M+T_M in U_c=True (ok)  halts after 5 steps  cover(K=5)=fail  (predicted: fail)
+time 3.2s

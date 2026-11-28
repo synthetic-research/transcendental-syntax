@@ -1,0 +1,5 @@
+  cover=fail   brute=fail    : 650
+  cover=pass?  brute=ovf     : 8
+  cover=pass?  brute=pass    : 42
+  contradictions between exact verdicts: 0
+time 45.7s

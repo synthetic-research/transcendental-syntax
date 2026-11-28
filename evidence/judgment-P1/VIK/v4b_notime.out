@@ -1,0 +1,2 @@
+f admissible+exhaustive: True  universe: ok
+verdict without the time counter (K=3): fail (the machine never halts, but (q0,0,0) -> (q1,1,0) -> (q0,0,0) closes a walk)

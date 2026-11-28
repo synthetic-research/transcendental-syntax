@@ -1,0 +1,4 @@
+(A) same-function pairs: {'pairs': 64, 'tests': 2560, 'both_exact': 2360, 'separated': 0, 'inexact': 200, 'passes': 294, 'cyclic_exact': 180}
+(B) different-function pairs: {'pairs': 62, 'probe_separates': 62}
+(C) cyclic two-ray tests at {i:N, o:N}: {'pairs': 60, 'tests': 720, 'oracle_pass': 135, 'oracle_fail': 585, 'cover_contradicts_oracle': 0, 'cover_inexact_on_oracle_pass': 270, 'cover_inexact_on_oracle_fail': 8, 'oracle_separates_pair': 0}
+time 16.5s

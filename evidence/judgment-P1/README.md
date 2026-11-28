@@ -4,7 +4,7 @@ Review 32 (#58 issuecomment-7235747978) closed the finite type-former experiment
 - derive determinacy from structural laws (agent DT);
 - investigate compositionality at generic and correlated points (agent GC).
 
-The P1 record is #58 issuecomment-7236434619. The source study SC is issuecomment-7236457831, and the phase report issuecomment-7236462179. Review 32's P2, the empty type, was answered by agent ET: record issuecomment-7237443079. The promotion package's addendum is issuecomment-7237456343. The verifications are VGC (issuecomment-7237143897), VDT (issuecomment-7238091634) and VET (issuecomment-7238094827). For P3, agent IF's record is issuecomment-7238256438 and agent IK's issuecomment-7238107856; their verifiers VIF and VIK are running.
+The P1 record is #58 issuecomment-7236434619. The source study SC is issuecomment-7236457831, and the phase report issuecomment-7236462179. Review 32's P2, the empty type, was answered by agent ET: record issuecomment-7237443079. The promotion package's addendum is issuecomment-7237456343. The verifications are VGC (issuecomment-7237143897), VDT (issuecomment-7238091634) and VET (issuecomment-7238094827). For P3, agent IF's record is issuecomment-7238256438 and agent IK's issuecomment-7238107856; IK's verifier VIK posted issuecomment-7238822093, and IF's verifier VIF is running.
 
 ## Contents
 - `briefs/`: the briefs of DT and GC. Also the briefs of the agents that ran alongside them:
@@ -22,6 +22,7 @@ The P1 record is #58 issuecomment-7236434619. The source study SC is issuecommen
 - `PP/`: the promotion package: its report, `rename-map-final.tsv`, `unpromoted.tsv`, sizes, closures and imports, and its scripts. Three lists of main's declarations (about 2 MB each) are left out; `maindecls.py` regenerates them.
 - `ET/`: the empty type (P2): ET's report, its code (`et.py`, `gcx0.py`, `members0.py`), its scripts `e0`–`e9` with their outputs, `run_all.sh`, its slips log, and unmodified executor copies in `ex/`. Paper copies, renders and text extractions are left out.
 - `IF/`: P3's infinite formation and internal completeness: IF's report, its modules `nx.py` and `ifsem.py` and its executor copies in `exec/`, its scripts, and its outputs in `out/`. Paper copies, renders and text extractions are left out.
+- `VIK/`: the verification of IK: its report, its engine (`vikx.py`, `vikgen.py`, `vikorac.py`), its scripts and outputs, its rerun log, and in `ikadapter/` the adapter that runs IK's test families on its engine (`iklib_vik.py`, the `*_vik.py` scripts and outputs). Its copy of IK's folder, the download and the renders are left out.
 - `IK/`: P3's arrows with N and infinite categorical structure: IK's report, `iklib.py`, its scripts and outputs, my rerun outputs in `IK/rerun/`, and unmodified executor copies in `ex/`. Paper copies, renders and text extractions are left out.
 - `PP/addendum/`: PP's addendum on review 33's amendments 3–8: its report, `rename-map-v2.tsv` (which supersedes `rename-map-final.tsv` from wave 2 on), `api-reaudit.tsv`, `discharges.tsv`, and its scripts. `discharges.tsv` now has 70 rows, and `rename-map-v2.tsv` adds `CategoryData.categoryLaws`.
 - `PP/gate/` and `PP/e15/`: PP's comparison tools for the cumulative gate (steps 5–7), with their test runs and the planted-mismatch scratch module, and its Lean probe of `FamHom` as an abbreviation of `TermCategory.Hom`.
@@ -37,6 +38,7 @@ The P1 record is #58 issuecomment-7236434619. The source study SC is issuecommen
 - **VET:** I ran its `run_all.sh` from copies: all 14 outputs are byte-identical (`VET/rerun-log.txt`).
 - **IK:** I ran its `run_all.sh` from copies: all 12 outputs are identical apart from timing lines (`IK/rerun/`).
 - **IF:** I ran its `run_all.sh` from copies: all 12 outputs are identical apart from timing and exit lines (`IF/rerun-log.txt`).
+- **VIK:** I ran its `run_all.sh` from copies: all 30 outputs are identical apart from timing lines (`VIK/rerun-log.txt`).
 - **To rerun:** copy an agent's folder, `cd` into the copy, and run `python3 -I <script>.py > <script>.out`. DT's scripts take the environment parameters listed in its report, §4.
 
 A research branch: not to be merged, and nothing here runs in CI.

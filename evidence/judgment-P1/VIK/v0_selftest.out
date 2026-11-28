@@ -1,0 +1,29 @@
+== calibration (hand verdicts)
+  point s(0) vs eps (at {l:N})       cover=pass   brute=pass   expected=pass OK
+  point s(v) vs empty                cover=pass   brute=pass   expected=pass OK
+  point 1 vs blank                   cover=fail   brute=fail   expected=fail OK
+  point 1 vs split_2                 cover=pass   brute=pass   expected=pass OK
+  point v vs [+l(0)] + blank         cover=fail   brute=fail   expected=fail OK
+  point 3 vs [+l(0)] + blank         cover=pass   brute=pass   expected=pass OK
+  two-ray point fails eps            cover=fail   brute=fail   expected=fail OK
+== T_fix = [-i(u), +o(u)] + [] at {i:N, o:N}
+  id             cover(K=4)=fail   brute(VB=10)=fail
+  eta_N          cover(K=4)=fail   brute(VB=10)=fail
+  pred           cover(K=4)=fail   brute(VB=10)=fail
+  const 3        cover(K=4)=fail   brute(VB=10)=fail
+  swap01         cover(K=4)=fail   brute(VB=10)=fail
+  succ           cover(K=4)=pass?  brute(VB=10)=ovf
+  n+2            cover(K=4)=pass?  brute(VB=10)=ovf
+  succ refined   cover(K=4)=pass?  brute(VB=10)=ovf
+== probes for pred: [-i(c)] + [+o(d)]
+  c=0  0:pass/pass  1:fail/fail  2:fail/fail
+  c=1  0:pass/pass  1:fail/fail  2:fail/fail
+  c=2  0:fail/fail  1:pass/pass  2:fail/fail
+== random cross-check, cover (K=3) vs brute (VB=8)
+  cover=fail   brute=fail    : 1156
+  cover=fail   brute=ovf     : 8
+  cover=pass   brute=pass    : 318
+  cover=pass?  brute=ovf     : 5
+  cover=pass?  brute=pass    : 13
+  contradictions between exact verdicts: 0
+time 16.3s

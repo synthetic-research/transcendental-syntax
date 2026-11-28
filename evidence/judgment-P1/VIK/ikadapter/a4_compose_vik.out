@@ -1,0 +1,8 @@
+(1) composition by execution over ['N', '2', '(1+N)', '(Nx2)', '(N+N)', '(NxN)']: {'pairs': 120, 'e1_e2_bw_ps_mismatch': 0, 'frozen': 0, 'untyped': 0, 'nondet': 0, 'overlap': 0, 'nonexh': 0, 'fun_mismatch': 0}
+(2) associativity and units, up to ~ps (E1): {'triples': 60, 'assoc_fail': 0, 'unit_fail': 0}
+(3) congruence (f vs an eta-refinement of f, then g o -): {'pairs': 16, 'fun_mismatch': 0, 'tests': 480, 'sep': 0, 'undecided': 0}
+(4) [x -> w] (w : N fresh) then pred, executed: E1 x->0 | x->y | E2 x->0 | x->y; guards pairwise non-unifiable: False
+    against [-i(2)] + [+o(0)]        E1 fail, E2 fail; E1 why: unifiable guards
+    against [-i(2)]                  E1 fail, E2 fail; E1 why: unifiable guards
+    against [-i(v)]                  E1 fail, E2 fail; E1 why: unifiable guards
+time 1.7s

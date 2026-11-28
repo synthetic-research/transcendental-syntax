@@ -1,0 +1,18 @@
+== (0) compression lemma: coverage on the exact window vs a larger window
+  400 random families: coverage agrees on W and W+4 in 400; unifiable <-> common instance in the window: 0 disagreements
+== (1) Lemma N1, and IK a2 (1): sets of <= 4 pairwise non-unifiable patterns from {s^n(0), s^n(y) : n <= 5}
+  pairwise non-unifiable sets: 112; exhaustive: 4: [['y'], ['0', 'y+1'], ['0', '1', 'y+2'], ['0', '1', '2', 'y+3']]
+  all exhaustive disjoint families from {s^n(0), s^n(y): n<=4} (exact cover, window 5): 5: [['0', '1', '2', '3', 'y+4'], ['0', '1', '2', 'y+3'], ['0', '1', 'y+2'], ['0', 'y+1'], ['y']]
+== (2) Lemma L: exact search for exhaustive disjoint families containing an inf-repeat pattern
+N x N, consts/offsets <= 2         sort (NxN)          pool   46 (non-linear inf-repeat   9)  window <= 6 (49 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 16
+N x N, consts/offsets <= 3         sort (NxN)          pool   81 (non-linear inf-repeat  16)  window <= 8 (81 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 28
+N x (N x N), <= 1                  sort (Nx(NxN))      pool  125 (non-linear inf-repeat  56)  window <= 6 (343 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 61
+(N + N) x N, <= 2                  sort ((N+N)xN)      pool   96 (non-linear inf-repeat  18)  window <= 6 (98 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 31
+N x (2 x N), <= 2                  sort (Nx(2xN))      pool  141 (non-linear inf-repeat  27)  window <= 6 (98 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 40
+(N x 2) x N, <= 2                  sort ((Nx2)xN)      pool  141 (non-linear inf-repeat  27)  window <= 6 (98 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 40
+(N + 1) x (N + 1), <= 2            sort ((N+1)x(N+1))  pool   74 (non-linear inf-repeat  10)  window <= 6 (64 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 24
+N + (N x N), <= 2                  sort (N+(NxN))      pool   53 (non-linear inf-repeat   9)  window <= 6 (56 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 19
+(N x N) x 2, <= 2                  sort ((NxN)x2)      pool  138 (non-linear inf-repeat  27)  window <= 6 (98 values)  families containing a non-linear pattern: 0   control family found: yes   nodes 40
+  control: (2 x 2) x N, patterns repeating a FINITE-sort variable that occur in some exhaustive family: 3 of 4
+total families containing an inf-repeat pattern: 0
+time 29.1s

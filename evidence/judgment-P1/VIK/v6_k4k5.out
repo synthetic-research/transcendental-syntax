@@ -1,0 +1,20 @@
+== (a) pullbacks with N (pieces by unification; checks by execution and exact function equality)
+  const a  : N -> 2, p           P = (Nx2)                        pieces exec==unif: True  legs adm+exh: True  square ~ps: True  cones 88 (mediator total + beta: 88)  non-cones 152 (mediator not total: 152)
+  0->b,1->a,s2x->a, p            P = (1+(2+(Nx2)))                pieces exec==unif: True  legs adm+exh: True  square ~ps: True  cones 69 (mediator total + beta: 69)  non-cones 171 (mediator not total: 171)
+  is-zero, p                     P = (2+(Nx1))                    pieces exec==unif: True  legs adm+exh: True  square ~ps: True  cones 61 (mediator total + beta: 61)  non-cones 179 (mediator not total: 179)
+  const b, p                     P = (Nx1)                        pieces exec==unif: True  legs adm+exh: True  square ~ps: True  cones 98 (mediator total + beta: 98)  non-cones 142 (mediator not total: 142)
+  const 0 : N -> N, pred         P = (N+N)                        pieces exec==unif: True  legs adm+exh: True  square ~ps: True  cones 97 (mediator total + beta: 97)  non-cones 143 (mediator not total: 143)
+  pred, pred (kernel pair)       P = (1+(1+(1+N)))                pieces exec==unif: True  legs adm+exh: True  square ~ps: True  cones 72 (mediator total + beta: 72)  non-cones 168 (mediator not total: 168)
+  pi1 : N x N -> N, succ         P = (NxN)                        pieces exec==unif: True  legs adm+exh: True  square ~ps: True  cones 27 (mediator total + beta: 27)  non-cones 213 (mediator not total: 213)
+== (b) display maps p : E -> N: fibre sizes (symbolic, from linear N-only cells), checked on windows
+   {'maps': 400, 'eventually_constant_by_40': 400, 'window_agrees': 400, 'linear_cells': 400}
+  tri step PM (exh, disj, det): True True True
+  log step PM (exh, disj, det): True True True
+  triangular root correct on [0,300]: True
+  floor(log2(n+1)) correct on [0,300]: True
+  folds PM on [100,300]? tri: False  log2: False  doubling: False  halving: False
+  fibre sizes of tri root (first 8): [1, 2, 3, 4, 5, 6, 7, 8]  of log2: [1, 2, 4, 8, 16, 32, 64, 128]
+== (c) K5: parity
+  presentations N -> 2 of depth <= 9: 2046; satisfying h(0)=a, h(n+1)=not h(n) on [0,25]: 0
+  20 random h: h o [z,s] and [a,not] o (1+h) separated by a probe: 20
+time 118.5s

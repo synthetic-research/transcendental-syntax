@@ -1,0 +1,32 @@
+start 2026-11-28T11:48:27Z
+run_all 126s 2026-11-28T11:50:40Z
+v0_selftest.out identical apart from timing lines
+v0b_splits.out identical apart from timing lines
+v1_lemmaL.out identical apart from timing lines
+v2_membership.out identical apart from timing lines
+v3_separation.out identical apart from timing lines
+v4_tfix.out identical apart from timing lines
+v4b_notime.out identical
+v5_compose.out identical apart from timing lines
+v6_k4k5.out identical apart from timing lines
+v7_misc.out identical apart from timing lines
+ikcopy/a1_membership.out identical apart from timing lines
+ikcopy/a1_membership_vik.out identical
+ikcopy/a2_classify.out identical apart from timing lines
+ikcopy/a2_classify_vik.out identical apart from timing lines
+ikcopy/a3_determinacy.out identical apart from timing lines
+ikcopy/a3_determinacy_vik.out identical apart from timing lines
+ikcopy/a3b_table.out identical apart from timing lines
+ikcopy/a4_compose.out identical apart from timing lines
+ikcopy/a4_compose_vik.out identical apart from timing lines
+ikcopy/k0_smoke.out identical apart from timing lines
+ikcopy/k1_points.out identical apart from timing lines
+ikcopy/k1_points_vik.out identical apart from timing lines
+ikcopy/k2_adequacy.out identical apart from timing lines
+ikcopy/k3_universal.out identical apart from timing lines
+ikcopy/k3_universal_vik.out identical apart from timing lines
+ikcopy/k4_pullbacks.out identical apart from timing lines
+ikcopy/k4_pullbacks_vik.out identical apart from timing lines
+ikcopy/k5_recursion.out identical apart from timing lines
+ikcopy/k5_recursion_vik.out identical apart from timing lines
+ikcopy/k6_conserv.out identical apart from timing lines

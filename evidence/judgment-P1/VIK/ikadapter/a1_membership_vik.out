@@ -1,0 +1,27 @@
+N          -> 2          E35/35 p30/35 E35/35 p30/35 E35/35 p35/35 E35/35 p30/35 E35/35 p30/35 E35/35 p25/35
+2          -> N          E30/30 p25/30 E30/30 p15/30 E30/30 p25/30 E30/30 p25/30 E30/30 p15/30 E30/30 p15/30
+N          -> N          E35/35 p30/35 E35/35 p35/35 E35/35 p30/35 E35/35 p25/35 E35/35 p25/35 E35/35 p30/35
+(1+N)      -> N          E40/40 p35/40 E40/40 p35/40 E40/40 p35/40 E40/40 p35/40 E40/40 p35/40 E40/40 p35/40
+N          -> (1+N)      E35/35 p30/35 E35/35 p35/35 E35/35 p35/35 E35/35 p30/35 E35/35 p30/35 E35/35 p20/35
+(Nx2)      -> (N+N)      E50/50 p35/50 E50/50 p45/50 E50/50 E50/50 p40/50 E50/50 p35/50 E50/50 p45/50
+(N+N)      -> N          E50/50 p30/50 E50/50 p40/50 E50/50 p45/50 E50/50 p30/50 E50/50 p40/50 E50/50 p40/50
+N          -> (NxN)      E35/35 p20/35 E35/35 p20/35 E35/35 p30/35 E35/35 p30/35 E35/35 p30/35 E35/35 p35/35
+(NxN)      -> N          E65/65 p55/65 E65/65 E65/65 p50/65 E65/65 p55/65 E65/65 E65/65 p55/65
+N          -> (Nx2)      E35/35 p25/35 E35/35 p25/35 E35/35 p35/35 E35/35 p30/35 E35/35 p35/35 E35/35 p20/35
+3          -> N          E35/35 p30/35 E35/35 p30/35 E35/35 p30/35 E35/35 p25/35 E35/35 p30/35 E35/35 p30/35
+(NxN)      -> (NxN)      E65/65 p55/65 E65/65 E65/65 E65/65 p50/65 E65/65 p30/65 E65/65 p50/65
+
+bounds: E1 vertex bound 8, E2 cover sheets 3; points: closed values with numerals <= 2, generic, partial, 3 random terms; co-points: none, eps, 3 random exhaustive splits
+  arrows           139
+  exh              72
+  nonexh           67
+  tests            5810
+  disagree         0
+  e1_ovf           0
+  e2_inexact       0
+  exh_fail         0
+  nonexh_pass_all  7
+  witness_ok       67
+  witness_bad      0
+time 4.1s
+(non-exhaustive variants that pass every bounded sequent test have their uncovered values beyond the points window; each is rejected by the witness test at an uncovered closed value)
