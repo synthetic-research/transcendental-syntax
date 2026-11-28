@@ -1,0 +1,31 @@
+== R15: eta campaigns ==
+  <pi1, pi2> computed by joint refinement: [+p(pair(w0,w1)), -q(pair(w0,w1))]
+  id_{2x3} vs <pi1, pi2>                        1500 tests: 1482 decided (1086 pass),  18 bounded, 0 separate
+  id_{1+2} vs [inl, inr]                        1500 tests: 1462 decided (1062 pass),  38 bounded, 0 separate
+  [h o inl, h o inr] = [-q(pair(inl(w0),a)), +p(inl(w0))] + [-q(pair(inr(w0),a)), +p(inr(w0))]
+  h vs [h o inl, h o inr]                       1000 tests:  961 decided ( 700 pass),  39 bounded, 0 separate
+  id_{2x2} vs its ground split                  1500 tests: 1467 decided (1083 pass),  33 bounded, 0 separate
+  pi1 vs a non-linear presentation              1500 tests: 1481 decided (1098 pass),  19 bounded, 0 separate
+== R14: beta by execution ==
+  pi1 o <f1,f2>: ~ps f1 True; same function True; frozen 0; composite [-q(b), +p(pair(b,b))] + [-q(b), +p(pair(b,a))] + [-q(b), +p(pair(a,b))] + [-q(a), +p(pair(a,a))]
+  pi2 o <f1,f2>: ~ps f2 False; same function True; frozen 0; composite [-q(inr(b)), +p(pair(b,b))] + [-q(inr(b)), +p(pair(b,a))] + [-q(inr(a)), +p(pair(a,b))] + [-q(inr(a)), +p(pair(a,a))]
+  [f,g] o inl ~ps f: True (correct diagrams 1, frozen 0)
+  [f,g] o inr ~ps g: True (correct diagrams 1, frozen 0)
+== R16: necessity (brute enumerator VB = 8; first two columns: changed regime; last: P_sh) ==
+  no typed universe              [-p(l)] + [+q(w14466)]
+      changed: True  False | P_sh: False False | {'n_diagrams': 1, 'classes': 1, 'overflow': False} | {'n_diagrams': 0, 'classes': 0, 'overflow': False}
+  no nested sorting, depth 2     [-p(pair(l,w14467))] + [+q(z14468)]
+      changed: True  False | P_sh: False False | {'n_diagrams': 1, 'classes': 1, 'overflow': False} | {'n_diagrams': 0, 'classes': 0, 'overflow': False}
+  no nested sorting, depth 1     [-p(pair(l,w14469))] + [+q(w14470)]
+      changed: True  True  | P_sh: False False | {'n_diagrams': 1, 'classes': 1, 'overflow': False} | {'n_diagrams': 1, 'classes': 1, 'overflow': False}
+  two-sort names allowed         [-p(pair(v,v))] + [+q(z14472)]
+      changed: True  False | P_sh: False False | {'n_diagrams': 1, 'classes': 1, 'overflow': False} | {'n_diagrams': 0, 'classes': 0, 'overflow': False}
+  ES2022 duality                 [-p(a)] + [+q(w14473)]
+      changed: True  False | P_sh: True  True  | {'n_diagrams': 1, 'classes': 1, 'overflow': False} | {'n_diagrams': 2, 'classes': 2, 'overflow': False}
+  exact counting                 [-p(u14474)] + [+q(w14473)]
+      changed: True  False | P_sh: True  True  | {'n_diagrams': 1, 'classes': 1, 'overflow': False} | {'n_diagrams': 2, 'classes': 2, 'overflow': False}
+  no partner condition           [-p(a), -p(inr(a))] + [+q(w14473)]
+      changed: True  True  | P_sh: False False | {'n_diagrams': 1, 'classes': 1, 'overflow': False} | {'n_diagrams': 1, 'classes': 1, 'overflow': False}
+  H3 on plain stars, no bundles  [-p(a), -p(inr(a))] + [+q(w14473)]
+      changed: False True  | P_sh: False False | {'why': 'ray meets a star twice'} | {'n_diagrams': 1, 'classes': 1, 'overflow': False}
+  no partner condition: 1500 random tests (40% with a double query): 1344 decided, 156 overflow, 0 separate

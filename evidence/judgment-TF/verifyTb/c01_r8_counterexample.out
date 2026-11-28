@@ -1,0 +1,29 @@
+P = [+p0(x), +p1(y), -o(pair(u,v)), -k(pair(pair(x,u),pair(y,v)))] + [+k(pair(pair(a,b),w))] + [+k(pair(pair(b,a),w))] + [+k(pair(pair(a,a),pair(a,b)))] + [+k(pair(pair(a,a),pair(b,a)))] + [+k(pair(pair(b,b),pair(a,b)))] + [+k(pair(pair(b,b),pair(b,a)))] + []
+split accepts exactly d != pair(s,t): True | accepted tuples: 12 of 16
+guards pairwise non-unifiable: True
+typed (P alone): True
+[cover {'K': 3}] passes exactly at d = pair(s,t): True
+    ('a', 'a', 'pair(a,a)', True, {'classes': 1, 'exact': False, 'comps': [0, 1]})
+    ('a', 'a', 'pair(a,b)', False, {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]})
+    ('a', 'a', 'pair(b,a)', False, {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]})
+    ('a', 'a', 'pair(b,b)', False, {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]})
+[brute {'VB': 8}] passes exactly at d = pair(s,t): True
+    ('a', 'a', 'pair(a,a)', True, {'n_diagrams': 1, 'classes': 1, 'overflow': False})
+    ('a', 'a', 'pair(a,b)', False, {'n_diagrams': 3, 'classes': 3, 'overflow': True})
+    ('a', 'a', 'pair(b,a)', False, {'n_diagrams': 3, 'classes': 3, 'overflow': True})
+    ('a', 'a', 'pair(b,b)', False, {'n_diagrams': 3, 'classes': 3, 'overflow': True})
+[brute {'VB': 10}] passes exactly at d = pair(s,t): True
+    ('a', 'a', 'pair(a,a)', True, {'n_diagrams': 1, 'classes': 1, 'overflow': False})
+    ('a', 'a', 'pair(a,b)', False, {'n_diagrams': 3, 'classes': 3, 'overflow': True})
+    ('a', 'a', 'pair(b,a)', False, {'n_diagrams': 3, 'classes': 3, 'overflow': True})
+    ('a', 'a', 'pair(b,b)', False, {'n_diagrams': 3, 'classes': 3, 'overflow': True})
+[cover] s=a t=a: eps False {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]}; empty False {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]}
+[cover] s=a t=b: eps False {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]}; empty False {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]}
+[cover] s=b t=a: eps False {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]}; empty False {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]}
+[cover] s=b t=b: eps False {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]}; empty False {'classes': 'inf', 'exact': True, 'comps': ['inf', 1]}
+[brute] s=a t=a: eps False {'n_diagrams': 6, 'classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'classes': 3, 'overflow': True}
+[brute] s=a t=b: eps False {'n_diagrams': 6, 'classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'classes': 3, 'overflow': True}
+[brute] s=b t=a: eps False {'n_diagrams': 6, 'classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'classes': 3, 'overflow': True}
+[brute] s=b t=b: eps False {'n_diagrams': 6, 'classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'classes': 3, 'overflow': True}
+without the blank star, passes: 0 of 16
+K=4 at (a,b,pair(a,b)): True {'classes': 1, 'exact': False, 'comps': [0, 1]}

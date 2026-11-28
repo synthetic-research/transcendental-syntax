@@ -1,0 +1,12 @@
+(A) rectangle lemma: instance sets of terms at AxB versus complements of a point
+   (2x2): 31 terms (sharing included), instance-set sizes [1, 2, 4], complements of a point: 0
+   (2x(2+1)): 48 terms (sharing included), instance-set sizes [1, 2, 3, 4, 6], complements of a point: 0
+   ((2+1)x(2+1)): 76 terms (sharing included), instance-set sizes [1, 2, 3, 4, 6, 9], complements of a point: 0
+   ((2x2)x2): 215 terms (sharing included), instance-set sizes [1, 2, 4, 8], complements of a point: 0
+   ((1+(1x1))x2): 58 terms (sharing included), instance-set sizes [1, 2, 4], complements of a point: 0
+   ((2+2)x2): 66 terms (sharing included), instance-set sizes [1, 2, 4, 8], complements of a point: 0
+(B) single star Y = [+p0(phi), +p1(psi), -o(chi)] at A = B = 2
+   1677 triples; functional (exactly one d outside at every (s,t)): 0; jointly dependent: 0; (s,t) cells with exactly one d outside: 0
+   executor check (cover counter) of "Y + [] passes iff not an instance": 960 probes, 0 mismatches
+(C) random located constellations at {p0:2, p1:2, o:2x2}
+   6000 random constellations; in the universe for some probe: 2826; functional: 52; by dependence: {'const': 37, 's': 7, 't': 8}

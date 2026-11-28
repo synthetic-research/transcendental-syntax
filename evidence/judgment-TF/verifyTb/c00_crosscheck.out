@@ -1,0 +1,9 @@
+arrows      pairs  700 decided  634 (passes 499, fallbacks   0): cover=brute  634, cover=gvh  634, cover=tfsorts  634, brute=gvh  634
+R00 output  pairs  250 decided  231 (passes 164, fallbacks  21): cover=brute  231, cover=gvh  231, cover=tfsorts  231, brute=gvh  231
+par         pairs  300 decided  187 (passes  66, fallbacks   0): cover=brute  187, cover=gvh  187, cover=tfsorts  187, brute=gvh  187
+internal k  pairs  200 decided    0 (passes   0, fallbacks   0): cover=brute    0, cover=gvh    0, cover=tfsorts    0, brute=gvh    0
+lenient comparison (overflow counts as failure, bounded 0 counts as 0), all pairs:
+arrows       700 pairs: cover=brute  700, cover=gvh  700, cover=tfsorts  700
+R00 output   250 pairs: cover=brute  250, cover=gvh  250, cover=tfsorts  250
+par          300 pairs: cover=brute  300, cover=gvh  300, cover=tfsorts  300
+internal k   200 pairs: cover=brute  200, cover=gvh  200, cover=tfsorts  200

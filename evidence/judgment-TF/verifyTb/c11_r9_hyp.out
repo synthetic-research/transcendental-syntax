@@ -1,0 +1,4 @@
+  (a) f partial, g exhaustive                composite non-empty: 952 decided, 0 disagree
+  (b) f exhaustive, g partial                composite empty: 146 decided, 52 disagree; composite non-empty: 803 decided, 0 disagree
+  (c) f fresh outputs, g one star            composite non-empty: 960 decided, 0 disagree
+  (d) f fresh outputs, g a split             composite non-empty: 977 decided, 551 disagree

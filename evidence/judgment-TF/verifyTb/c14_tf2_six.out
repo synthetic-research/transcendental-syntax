@@ -1,0 +1,6 @@
+[+p1(b), +k(a)] + [+p0(a), -k(inr(e))]                                      eps-member True  | passing d per (s,t): {('a', 'a'): 4, ('a', 'b'): 4, ('b', 'a'): 4, ('b', 'b'): 4}
+[+p1(a), -q0(z)] + [] + [+p0(a), +k(a), -k(b)]                              eps-member True  | passing d per (s,t): {('a', 'a'): 4, ('a', 'b'): 4, ('b', 'a'): 4, ('b', 'b'): 4}
+[] + [+p1(inl(e)), -q0(pair(y,b)), +k(a), -k(inr(e))] + [+p0(b)]            eps-member True  | passing d per (s,t): {('a', 'a'): 4, ('a', 'b'): 4, ('b', 'a'): 4, ('b', 'b'): 4}
+[+p1(inl(e)), +k(b), -k(inl(e))] + [+p0(inr(e))]                            eps-member True  | passing d per (s,t): {('a', 'a'): 4, ('a', 'b'): 4, ('b', 'a'): 4, ('b', 'b'): 4}
+[+p1(inl(e)), -q0(z)] + [] + [+p0(inr(e)), +k(b), -k(inl(e))]               eps-member True  | passing d per (s,t): {('a', 'a'): 4, ('a', 'b'): 4, ('b', 'a'): 4, ('b', 'b'): 4}
+[+p0(b), -q0(z), +k(a)] + [+p1(a), -k(b)] + []                              eps-member True  | passing d per (s,t): {('a', 'a'): 4, ('a', 'b'): 4, ('b', 'a'): 4, ('b', 'b'): 4}

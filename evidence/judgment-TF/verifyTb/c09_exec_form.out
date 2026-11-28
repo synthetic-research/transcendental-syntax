@@ -1,0 +1,4 @@
+(1) pack passes 0 of 27 sequent tests; e.g. {'classes': 'inf', 'exact': True, 'comps': ['inf']}
+    Ex(pi(a,b) + K + pack): 2 stars within VB 9, overflow True
+(2) 4000 random constellations without internal links: execution not ~=c a closed point at some (s,t): 3116; point-valued by dependence: {'const': 44, 's': 7, 't': 4}
+(3) coordinator's P: Ex(pi(a,b) + K + P) has 3 stars within VB 9, overflow True

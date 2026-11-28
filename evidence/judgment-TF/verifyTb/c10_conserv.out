@@ -1,0 +1,10 @@
+== (a) the R00 fragment ==
+  1500 random R00 pairs (13 passing): P_sh = R00 pole (mine) 1499; R00 pole mine = gvh.r00 1500
+== (b) B4's case types ==
+  id_B vs eta_B: 780 decided, 0 separate; id_B verdicts mine = gvh 800 of 800, mine = tfsorts 800
+== (c) B ~= 2, E ~= 1+2, U ~= 1 ==
+  B ~= 2: j o i vs id_B: function = id True, 292 decided, 0 separate; i o j vs id_2: function = id True, 296 decided, 0 separate
+  E ~= (1+2): j o i vs id_E: function = id True, 289 decided, 0 separate; i o j vs id_(1+2): function = id True, 290 decided, 0 separate
+  U ~= 1: j o i vs id_U: function = id True, 300 decided, 0 separate; i o j vs id_1: function = id True, 300 decided, 0 separate
+== (d) mixed placement: id_2 x id_Y vs eta_2 x id_Y ==
+  680 decided, 0 separate

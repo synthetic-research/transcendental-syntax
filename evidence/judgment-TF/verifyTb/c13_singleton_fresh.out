@@ -1,0 +1,4 @@
+f determinate: False | const_a determinate: True
+f vs const_a: 1424 decided random tests, 0 separate; closed probes separating: 0
+(f x f) o delta = [-s1(inl(w0)), +p(w1), -s0(inl(w2))] | delta o f = [-s0(inl(w0)), -s1(inl(w0)), +p(w1)] | ~ps: False
+(f x f) o delta vs delta o f: 1347 decided random tests, 0 separate

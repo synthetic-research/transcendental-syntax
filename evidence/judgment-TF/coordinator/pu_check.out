@@ -1,0 +1,15 @@
+stars: 13  typed: True
+  VB=10 pass at s=a t=a d=pair(a,a): {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  VB=10 pass at s=a t=b d=pair(a,b): {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  VB=10 pass at s=b t=a d=pair(b,a): {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  VB=10 pass at s=b t=b d=pair(b,b): {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+VB=10: passes exactly at d = pair(s, t): True
+  VB=12 pass at s=a t=a d=pair(a,a): {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  VB=12 pass at s=a t=b d=pair(a,b): {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  VB=12 pass at s=b t=a d=pair(b,a): {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  VB=12 pass at s=b t=b d=pair(b,b): {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+VB=12: passes exactly at d = pair(s, t): True
+s=a t=a: eps (True, 1, False), empty (True, 1, False), ground split (True, 1, False)
+s=a t=b: eps (True, 1, False), empty (True, 1, False), ground split (True, 1, False)
+s=b t=a: eps (True, 1, False), empty (True, 1, False), ground split (True, 1, False)
+s=b t=b: eps (True, 1, False), empty (True, 1, False), ground split (True, 1, False)

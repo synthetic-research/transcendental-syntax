@@ -1,0 +1,9 @@
+functional constellations by (dependence, passes all eps tests):
+   ('joint', False) 5
+   ('s', False) 10
+   ('s', True) 188
+jointly dependent AND eps-passing: 0
+  example without eps: [+p0(x), +p1(y), -o(pair(u,v)), -k(pair(pair(x,u),pair(y,v)))] + [+k(pair(pair(a,inl(g1)),pair(b,g2)))] + [+k(pair(pair(a,b),pair(b,b)))] + [+k(pair(pair(a,g2),pair(a,inl(g1))))] + [+k(pair(pair(inr(g1),inl(g1)),pair(inr(g1),inr(g1))))] + [+k(pair(pair(inr(g1),b),g2x2))] + [+k(pair(pair(b,a),pair(a,a)))] + [+k(pair(pair(a,b),pair(a,b)))] + []
+     c = {('a', 'a'): 'pair(a,b)', ('a', 'b'): 'pair(b,a)', ('b', 'a'): 'pair(a,b)', ('b', 'b'): 'pair(a,a)'}
+  example without eps: [+p0(x), +p1(y), -o(pair(u,v)), -k(pair(pair(u,x),pair(v,y)))] + [+k(pair(pair(a,a),pair(b,b)))] + [+k(pair(pair(a,a),pair(a,b)))] + [+k(pair(pair(a,b),pair(b,b)))] + [+k(pair(pair(b,b),pair(a,a)))] + [+k(pair(pair(a,a),pair(a,a)))] + [+k(pair(pair(a,b),pair(a,a)))] + [+k(pair(pair(b,inr(g1)),pair(b,b)))] + [+k(pair(pair(b,a),pair(b,a)))] + [+k(pair(pair(a,a),pair(b,a)))] + [+k(pair(pair(b,b),pair(b,a)))] + [+k(pair(pair(b,b),pair(a,b)))] + [+k(pair(pair(b,a),pair(b,b)))] + []
+     c = {('a', 'a'): 'pair(b,a)', ('a', 'b'): 'pair(b,a)', ('b', 'a'): 'pair(a,b)', ('b', 'b'): 'pair(a,a)'}

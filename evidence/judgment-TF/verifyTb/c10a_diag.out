@@ -1,0 +1,11 @@
+M = [-k(h(Y)), +i(.(.(l,r),h(r))), +k(Y)]
+T = [+i(.(.(r,Z),h(Y))), -i(h(inl(X))), -i(r)]
+cover: True {'classes': 1, 'exact': False, 'comps': [0, 1]}
+brute exact r00: False {'n_diagrams': 1, 'classes': 1, 'overflow': True}
+brute exact r00 VB=10: (False, {'n_diagrams': 1, 'classes': 1, 'overflow': True})
+brute exact r00 VB=12: (False, {'n_diagrams': 1, 'classes': 1, 'overflow': True})
+brute exact r00 VB=14: (False, {'n_diagrams': 1, 'classes': 1, 'overflow': True})
+cover K=4: (True, {'classes': 1, 'exact': False, 'comps': [0, 1]})
+cover K=5: (True, {'classes': 1, 'exact': False, 'comps': [0, 1]})
+brute shadow VB=10: (False, {'n_diagrams': 1, 'classes': 1, 'overflow': True})
+gvh P_sh: (False, {'n_diagrams': 1, 'n_classes': 1, 'overflow': True})

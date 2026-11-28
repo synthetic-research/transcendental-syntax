@@ -1,0 +1,9 @@
+P = [+p0(x), +p1(y), -q0(pair(u,v)), -k(pair(pair(x,u),pair(y,v)))] + [+k(pair(pair(inl(*),inr(*)),w))] + [+k(pair(pair(inr(*),inl(*)),w))] + [+k(pair(pair(inl(*),inl(*)),pair(inl(*),inr(*))))] + [+k(pair(pair(inl(*),inl(*)),pair(inr(*),inl(*))))] + [+k(pair(pair(inr(*),inr(*)),pair(inl(*),inr(*))))] + [+k(pair(pair(inr(*),inr(*)),pair(inr(*),inl(*))))] + []
+typed: True
+VB=6: passes exactly at d = pair(s, t): True
+VB=8: passes exactly at d = pair(s, t): True
+VB=10: passes exactly at d = pair(s, t): True
+s=inl(*) t=inl(*): eps False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}
+s=inl(*) t=inr(*): eps False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}
+s=inr(*) t=inl(*): eps False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}
+s=inr(*) t=inr(*): eps False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}

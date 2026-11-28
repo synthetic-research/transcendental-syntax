@@ -1,0 +1,3 @@
+X = [+p0(x0), -o(pair(x0,x0))] + [+p1(y1)] | member of |- (2 par 2)^perp, 2x2 (typed par-points x co-points): True
+X o delta = [+p(w0), -o(pair(w0,w0))] (frozen 0)
+image of the generic point under X o delta: [-o(pair(w0,w0))]

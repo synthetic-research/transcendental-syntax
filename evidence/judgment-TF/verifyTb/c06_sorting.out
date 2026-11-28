@@ -1,0 +1,11 @@
+(1) test [-p(pair(u,u))] + [+q(z1)] : u has ONE declared sort (1) but sits at a 2-position and a 1-position
+    full typing: {'why': 'untyped'}
+    nosort regime, id_{2x1}          (True, {'n_diagrams': 1, 'classes': 1, 'overflow': False})
+    nosort regime, its ground split  (False, {'n_diagrams': 0, 'classes': 0, 'overflow': False})
+    control, a mis-sorted variable used once: [-p(pair(u,k2))] + [+q(z3)]
+    nosort regime, id_{2x1}          (True, {'n_diagrams': 1, 'classes': 1, 'overflow': False})
+    nosort regime, its ground split  (True, {'n_diagrams': 2, 'classes': 1, 'overflow': False})
+    random tests with every variable mis-sorted and used once: 1360 decided, 0 separate id_{2x2} from its ground split
+(2) R16 two-sort witness on the agents' executors (copies)
+    id            mine False | gvh (False, {'why': 'untyped'}) | tfsorts (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+    ground split  mine False | gvh (False, {'why': 'untyped'}) | tfsorts (False, {'n_diagrams': 0, 'n_classes': 0, 'overflow': False})

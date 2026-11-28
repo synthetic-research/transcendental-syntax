@@ -1,0 +1,14 @@
+P has 13 stars; typed: True
+mine brute VB10      passes exactly at d = pair(s,t): True   (passes: 4 of 16)
+mine brute VB12      passes exactly at d = pair(s,t): True   (passes: 4 of 16)
+mine cover/fallback  passes exactly at d = pair(s,t): True   (passes: 4 of 16)
+gvh VB10             passes exactly at d = pair(s,t): True   (passes: 4 of 16)
+gvh VB12             passes exactly at d = pair(s,t): True   (passes: 4 of 16)
+tfsorts VB12         passes exactly at d = pair(s,t): True   (passes: 4 of 16)
+  detail at (a, b, pair(a,b)), brute VB12: {'n_diagrams': 1, 'classes': 1, 'overflow': False}
+  detail at (a, b, pair(b,b)), brute VB12: {'n_diagrams': 0, 'classes': 0, 'overflow': False}
+mine brute VB12      sequent tests passed (of 10 par-points each): {'empty': 10, 'eps': 10, 'eps-expanded': 10, 'ground split': 10, 'diagonal split': 10}
+gvh VB12             sequent tests passed (of 10 par-points each): {'empty': 10, 'eps': 10, 'eps-expanded': 10, 'ground split': 10, 'diagonal split': 10}
+tfsorts VB12         sequent tests passed (of 10 par-points each): {'empty': 10, 'eps': 10, 'eps-expanded': 10, 'ground split': 10, 'diagonal split': 10}
+  correct saturated diagrams at (a,b,pair(a,b)): 1 (overflow False); vertices [9]; par-point copies [1]; consumer copies [2]
+  Ex(pi(a,b) + K + P): 4 stars, overflow False: [-o(pair(b,b)), -k(j), -o(pair(a,b)), -k2(j)] + [-o(pair(b,b)), -k(j), -o(pair(a,a)), -k2(j)] + [-o(pair(a,b)), -k(j), -o(pair(a,b)), -k2(j)] + [-o(pair(a,b)), -k(j), -o(pair(a,a)), -k2(j)]

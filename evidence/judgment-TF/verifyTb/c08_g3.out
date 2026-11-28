@@ -1,0 +1,21 @@
+== R1: admissible arrows vs their ground splits ==
+  40 arrows (some partial): 966 decided tests, 0 separations
+== R2: separation in T1 form, with the three probe shapes ==
+  same function: 40 pairs, 948 decided random tests + probes, 0 separations
+  different functions: 50 pairs, separated both ways by the probe shapes: 50
+  probe shapes used (first found, per direction): {('[]', 'probe'): 2, ('probe', 'probe+[]'): 42, ('[]', 'probe+[]'): 6}
+== congruence for composition (f ~=c f' => g o f ~=c g o f', and on the other side) ==
+  873 decided tests, 0 separations
+== R3: copairing ==
+  18 copairings: beta ~ps on both sides 18; admissible, exhaustive 18; 25 random h vs [h o inl, h o inr]: 0 separations
+== R5: XOR and the 16 functions 2x2 -> 2 ==
+  16 ground splits: members of the sequent (all 31 typed points x 4 co-points): 16; ordered pairs separated by a closed probe: 240 of 240
+  XOR non-linear: member True; same table True; vs ground: 398 decided, 0 separate
+  XOR case-first: member True; same table True; vs ground: 395 decided, 0 separate
+== R6: the par contrast at {p0: 2, p1: 2, q: 2} ==
+  separable arrows: 8 of 8 members (30 sequent tests); XOR as two-input stars passes 0; the two-input star [+p0(x),+p1(y),-q(x)] passes 0
+  XOR two-input stars against [-p0(a),-p1(b)] + eps: {'why': 'unifiable guards'}
+  28 pairs of separable arrows, separated by probes and hub tests: 28; distinct functions: 6
+== R7: product, coproduct, terminal ==
+  24 pairings: admissible and exhaustive 24, members 24; beta: same function 48 of 48, 467 decided, 0 separate; uniqueness: 230 decided, 0 separate; terminal: 240 decided, 0 separate
+  <pi1, pi2> = [+p(pair(w0,w1)), -q(pair(w0,w1))]

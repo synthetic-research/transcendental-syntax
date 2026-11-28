@@ -1,0 +1,37 @@
+== 1. R9 ==
+  determinate, exhaustive    decided  965 (bounded  35): (a)=(c)  965  (b)=(c)  965  (a)=(b)  965
+  f with fresh outputs       decided  976 (bounded  24): (a)=(c)  623  (b)=(c)  623  (a)=(b)  976
+     e.g. f=[+p(inl(r2084)), -q(fo2086)] + [+p(b), -q(fo2087)] | g=[+p(a), -q(b)] + [+p(b), -q(b)] | gof=[-q(b), +p(b)] + [-q(b), +p(inl(w0))] + [-q(b), +p(b)] + [-q(b), +p(inl(w0))] | T=[-p(g2093)] + [+q(inl(r2095))] + [+q(b)] | left True {'classes': 1, 'exact': True, 'comps': [1]} | right False {'why': 'unifiable guards'}
+     e.g. f=[+p(inl(r2084)), -q(fo2086)] + [+p(b), -q(fo2087)] | g=[+p(a), -q(b)] + [+p(b), -q(b)] | gof=[-q(b), +p(b)] + [-q(b), +p(inl(w0))] + [-q(b), +p(b)] + [-q(b), +p(inl(w0))] | T=[-p(g2097)] | left True {'classes': 1, 'exact': True, 'comps': [1]} | right False {'why': 'unifiable guards'}
+  g partial                  decided  958 (bounded  42): (a)=(c)  921  (b)=(c)  921  (a)=(b)  958
+     e.g. f=[+p(r4466), -q(a)] | g=[+p(b), -q(b)] | gof=(empty) | T=[+q(e4472)] | left False {'classes': 0, 'exact': True, 'comps': [0]} | right True {'classes': 1, 'exact': True, 'comps': [1]}
+     e.g. f=[+p(r4466), -q(a)] | g=[+p(b), -q(b)] | gof=(empty) | T=[-p(t_(2x2))] | left False {'classes': 0, 'exact': True, 'comps': [0]} | right True {'classes': 1, 'exact': True, 'comps': [1]}
+  (1s)
+== 2. R10 ==
+  point relayed by K versus the point directly at p: same verdict 6714 of 6714
+  closed       guards unifying 0  : points   15, with a disagreeing T   15, bounded 0
+  closed       guards unifying 1  : points  163, with a disagreeing T    0, bounded 0
+  non-closed   guards unifying 0  : points    3, with a disagreeing T    3, bounded 0
+  non-closed   guards unifying 1  : points  130, with a disagreeing T    0, bounded 0
+  non-closed   guards unifying >=2: points   42, with a disagreeing T   42, bounded 0
+  (2s)
+== 3. R11 ==
+  60 arrows (45 exhaustive): (i), (ii), (iii) agree in 60; non-determinate members: 17; exhaustive proper splits whose generic-point execution is not in B: 27
+== 4. R13, SB2 ==
+  (a) as printed: T = [+l(a), -q(c1)] + [+l(b), -q(c2)] + [+q(c1)] ; Ex(T) = [+l(a)] + [+l(b), -q(c2)]
+      a: vs T {'fallback': 'brute', 'n_diagrams': 1, 'classes': 1, 'overflow': False} ; vs Ex(T) {'why': 'uneven split'}
+      b: vs T {'fallback': 'brute', 'n_diagrams': 1, 'classes': 1, 'overflow': False} ; vs Ex(T) {'why': 'uneven split'}
+      v: vs T {'fallback': 'brute', 'n_diagrams': 2, 'classes': 2, 'overflow': False} ; vs Ex(T) {'why': 'uneven split'}
+  (b) adjunction form, wired, q untyped
+      a: left True {'fallback': 'brute', 'n_diagrams': 1, 'classes': 1, 'overflow': False} | Ex = [-q(c1)] | right True {'classes': 1, 'exact': True, 'comps': [1]}
+      b: left True {'fallback': 'brute', 'n_diagrams': 1, 'classes': 1, 'overflow': False} | Ex = [-q(c2)] | right False {'classes': 2, 'exact': True, 'comps': [1, 1]}
+      v: left False {'fallback': 'brute', 'n_diagrams': 2, 'classes': 2, 'overflow': False} | Ex = [-q(c2)] + [-q(c1)] | right False {'classes': 2, 'exact': True, 'comps': [1, 1]}
+  (b) adjunction form, wired, q typed 2
+      a: left True {'classes': 1, 'exact': True, 'comps': [1]} | Ex = [-q(a)] | right True {'classes': 1, 'exact': True, 'comps': [1]}
+      b: left False {'classes': 0, 'exact': True, 'comps': [0]} | Ex = [-q(b)] | right False {'classes': 0, 'exact': True, 'comps': [0]}
+      v: left True {'classes': 1, 'exact': True, 'comps': [1]} | Ex = [-q(b)] + [-q(a)] | right False {'why': 'two skeleton partners'}
+  (c) test-side execution without wiring, q typed: Ex = [+l(a)] + [+l(b), -q(b)]
+      a: vs Psi+[+q(a)] {'classes': 1, 'exact': True, 'comps': [1]} ; vs Ex {'why': 'uneven split'}
+      b: vs Psi+[+q(a)] {'classes': 0, 'exact': True, 'comps': [0]} ; vs Ex {'why': 'uneven split'}
+      v: vs Psi+[+q(a)] {'classes': 1, 'exact': True, 'comps': [1]} ; vs Ex {'why': 'uneven split'}
+  (3s)
