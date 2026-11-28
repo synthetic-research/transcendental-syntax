@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ClassLinearity
 import TranscendentalSyntax.ExecutionLinkPaths
 import TranscendentalSyntax.LinearFreezing
 import TranscendentalSyntax.PartialExecutionTreeComponents
@@ -113,12 +114,12 @@ section Representative
 variable {R' : RawConstellation σ} {S S' : Bool → Nat → Prop}
 
 /-- **A class at a star moves across a link-for-link correspondence**, with its star: the
-representative moved across keeps its vertex labels. -/
+representative moved across keeps its vertex labels. An alias of the main library's
+`SourceStellar.ClassLinearity.hasVertexAt_across`, kept for this module's two uses. -/
 theorem hasVertexAt_across (h : R.LinkCorrespondence R' S S')
     {c : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S} {j : Nat} (hc : c.HasVertexAt j) :
     (c.across h).HasVertexAt j := by
-  obtain ⟨v, hv⟩ := hc.of_class (presentedDiagramOver c.onRaw) c.onRaw_class
-  exact ⟨presentedDiagramOver (c.onRaw.across h), rfl, v, hv⟩
+  exact SourceStellar.ClassLinearity.hasVertexAt_across h c hc
 
 /-- The representative of a class on `R` is correct, and saturated as no free port is linkable. -/
 theorem onRaw_correct_saturated (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) B) :
