@@ -1,0 +1,8 @@
+== (A) gcx0 patch on sorts without 0: digests of 3000 verdicts ==
+  engine=orig: 3000 verdicts, 578 pass, 0 unknown (Betti >= 2, counted apart); digest 18cd437c3363242a
+  engine=patched: 3000 verdicts, 578 pass, 0 unknown (Betti >= 2, counted apart); digest 18cd437c3363242a
+== (B) DT's copy and discard laws under freezing and under Ex0 ==
+  {'candidates': 226, 'D4_fail_freeze': 0, 'D4_fail_conceal': 0, 'law_verdicts_differ': 0, 'differ_nonempty': 0, 'gcx_disagree': 0, 'empty: freeze (copy, discard, copy ~ps)': (True, False, False), 'empty: conceal (copy, discard, copy ~ps)': (True, False, True)}
+== (C) GC's sliced composition of members: Ex0_sl = Ex_sl ==
+  {'pairs': 600, 'raised': 0, 'differ': 0, 'rel_fail': 0}
+  verdict engines: {'vta_calls': 131100, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 65550, 'gcx_unknown': 0, 'vtb_calls': 0, 'vtb_inexact': 0}

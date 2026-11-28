@@ -1,0 +1,25 @@
+== terms (Z2) ==
+  T_0: 0 terms, 0 closed values: 
+  T_(1+0): 3 terms, 1 closed values: a, x0, inl(x0)
+  T_(0+1): 3 terms, 1 closed values: b, x0, inr(x0)
+  T_(2x0): 0 terms, 0 closed values: 
+  T_(2+0): 6 terms, 2 closed values: x0, inl(a), inl(b), inl(x0), inl(inl(x0)), inl(inr(x0))
+  T_((1+0)x2): 18 terms, 2 closed values: x0, pair(a,a), pair(a,b), pair(a,x0), pair(x0,a), pair(x0,b)
+== verdicts on both executors: points of 2 against consumer tests at {q} ==
+  42 agreements, 0 disagreements
+== composites ==
+  swap o id_2 [conceal]: [-q(a), +p(b)] + [-q(b), +p(a)]  {'diagrams': 2, 'inf': False, 'overflow': False, 'concealed': 0, 'frozen': 0}
+  swap o (empty 0->2) [conceal]: (empty)  {'diagrams': 2, 'inf': False, 'overflow': False, 'concealed': 2, 'frozen': 0}
+  empty o empty through 0, exempt wire [conceal]: (empty)  {'diagrams': 1, 'inf': False, 'overflow': False, 'concealed': 1, 'frozen': 0}
+  empty o empty through 0, empty wiring [conceal]: (empty)  {'diagrams': 0, 'inf': False, 'overflow': False, 'concealed': 0, 'frozen': 0}
+  swap o id_2 [freeze]: [-q(a), +p(b)] + [-q(b), +p(a)]  {'diagrams': 2, 'inf': False, 'overflow': False, 'concealed': 0, 'frozen': 0}
+  swap o (empty 0->2) [freeze]: [-q(a), pad(b)] + [-q(b), pad(a)]  {'diagrams': 2, 'inf': False, 'overflow': False, 'concealed': 0, 'frozen': 2}
+  empty o empty through 0, exempt wire [freeze]: [pad(w0), pad(w0)]  {'diagrams': 1, 'inf': False, 'overflow': False, 'concealed': 0, 'frozen': 2}
+  empty o empty through 0, empty wiring [freeze]: (empty)  {'diagrams': 0, 'inf': False, 'overflow': False, 'concealed': 0, 'frozen': 0}
+== gcx0 composites ==
+  swap o empty [conceal]: (empty)  {'components': 1, 'diagrams': 2, 'concealed': 2, 'frozen': 0}
+  swap o id_2 [conceal]: [-q(b), +p(a)]{y1000002} + [-q(a), +p(b)]{y1000002}  {'components': 1, 'diagrams': 2, 'concealed': 0, 'frozen': 0}
+  swap o empty [freeze]: [-q(b)]{y1000004} + [-q(a)]{y1000004}  {'components': 1, 'diagrams': 2, 'concealed': 0, 'frozen': 2}
+  swap o id_2 [freeze]: [-q(b), +p(a)]{y1000006} + [-q(a), +p(b)]{y1000006}  {'components': 1, 'diagrams': 2, 'concealed': 0, 'frozen': 0}
+  swap o empty [dead]: DEAD  {'components': 1, 'diagrams': 2, 'concealed': 0, 'frozen': 2}
+  swap o id_2 [dead]: [-q(b), +p(a)]{y1000010} + [-q(a), +p(b)]{y1000010}  {'components': 1, 'diagrams': 2, 'concealed': 0, 'frozen': 0}

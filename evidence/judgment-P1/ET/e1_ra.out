@@ -1,0 +1,96 @@
+== (A) RA arrows, membership, hom-sets; candidates with at most 3 stars ==
+  0       -> 0      :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  0       -> 1      :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  0       -> 2      :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  0       -> (1+0)  :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  0       -> (0+1)  :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  0       -> (0x2)  :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  0       -> (2+0)  :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  1       -> 0      :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  1       -> 1      :    6 candidates,    4 RA (1 empty),    3 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  1       -> 2      :   13 candidates,    7 RA (1 empty),    6 RA members,   2 graph classes (|V_B|^|V_A| = 2); empty RA arrow member: False; gcx0 disagreements 0
+  1       -> (1+0)  :    8 candidates,    4 RA (1 empty),    3 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  1       -> (0+1)  :    8 candidates,    4 RA (1 empty),    3 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  1       -> (0x2)  :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  1       -> (2+0)  :   15 candidates,    7 RA (1 empty),    6 RA members,   2 graph classes (|V_B|^|V_A| = 2); empty RA arrow member: False; gcx0 disagreements 0
+  2       -> 0      :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  2       -> 1      :   38 candidates,   17 RA (1 empty),   10 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  2       -> 2      :  175 candidates,   52 RA (1 empty),   39 RA members,   4 graph classes (|V_B|^|V_A| = 4); empty RA arrow member: False; gcx0 disagreements 0
+  2       -> (1+0)  :   67 candidates,   17 RA (1 empty),   10 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  2       -> (0+1)  :   67 candidates,   17 RA (1 empty),   10 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  2       -> (0x2)  :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  2       -> (2+0)  :  232 candidates,   52 RA (1 empty),   39 RA members,   4 graph classes (|V_B|^|V_A| = 4); empty RA arrow member: False; gcx0 disagreements 0
+  (1+0)   -> 0      :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  (1+0)   -> 1      :    8 candidates,    5 RA (1 empty),    4 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (1+0)   -> 2      :   18 candidates,    9 RA (1 empty),    8 RA members,   2 graph classes (|V_B|^|V_A| = 2); empty RA arrow member: False; gcx0 disagreements 0
+  (1+0)   -> (1+0)  :   12 candidates,    6 RA (1 empty),    5 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (1+0)   -> (0+1)  :   11 candidates,    5 RA (1 empty),    4 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (1+0)   -> (0x2)  :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  (1+0)   -> (2+0)  :   21 candidates,    9 RA (1 empty),    8 RA members,   2 graph classes (|V_B|^|V_A| = 2); empty RA arrow member: False; gcx0 disagreements 0
+  (0+1)   -> 0      :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  (0+1)   -> 1      :    8 candidates,    5 RA (1 empty),    4 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (0+1)   -> 2      :   18 candidates,    9 RA (1 empty),    8 RA members,   2 graph classes (|V_B|^|V_A| = 2); empty RA arrow member: False; gcx0 disagreements 0
+  (0+1)   -> (1+0)  :   11 candidates,    5 RA (1 empty),    4 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (0+1)   -> (0+1)  :   12 candidates,    6 RA (1 empty),    5 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (0+1)   -> (0x2)  :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  (0+1)   -> (2+0)  :   21 candidates,    9 RA (1 empty),    8 RA members,   2 graph classes (|V_B|^|V_A| = 2); empty RA arrow member: False; gcx0 disagreements 0
+  (0x2)   -> 0      :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  (0x2)   -> 1      :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  (0x2)   -> 2      :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  (0x2)   -> (1+0)  :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  (0x2)   -> (0+1)  :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  (0x2)   -> (0x2)  :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  (0x2)   -> (2+0)  :    1 candidates,    1 RA (1 empty),    1 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: True; gcx0 disagreements 0
+  (2+0)   -> 0      :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  (2+0)   -> 1      :   40 candidates,   18 RA (1 empty),   11 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (2+0)   -> 2      :  180 candidates,   54 RA (1 empty),   41 RA members,   4 graph classes (|V_B|^|V_A| = 4); empty RA arrow member: False; gcx0 disagreements 0
+  (2+0)   -> (1+0)  :   70 candidates,   18 RA (1 empty),   11 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (2+0)   -> (0+1)  :   70 candidates,   18 RA (1 empty),   11 RA members,   1 graph classes (|V_B|^|V_A| = 1); empty RA arrow member: False; gcx0 disagreements 0
+  (2+0)   -> (0x2)  :    1 candidates,    1 RA (1 empty),    0 RA members,   0 graph classes (|V_B|^|V_A| = 0); empty RA arrow member: False; gcx0 disagreements 0
+  (2+0)   -> (2+0)  :  239 candidates,   55 RA (1 empty),   42 RA members,   4 graph classes (|V_B|^|V_A| = 4); empty RA arrow member: False; gcx0 disagreements 0
+  totals: {'cands': 1392, 'ra': 436, 'members_vta': 317, 'gcx_disagree': 0, 'ra_member_not_exh': 0, 'exh_ra_not_member': 0}
+== (B) id_0 = empty, on the nose ==
+  B=0      conceal  wire on 0 True : (0->B) o id_0 = (empty)
+  B=0      conceal  wire on 0 False: (0->B) o id_0 = (empty)
+  B=0      freeze   wire on 0 True : (0->B) o id_0 = [pad(w0), pad(w0)]
+  B=0      freeze   wire on 0 False: (0->B) o id_0 = (empty)
+  B=1      conceal  wire on 0 True : (0->B) o id_0 = (empty)
+  B=1      conceal  wire on 0 False: (0->B) o id_0 = (empty)
+  B=1      freeze   wire on 0 True : (0->B) o id_0 = [pad(w0), pad(w0)]
+  B=1      freeze   wire on 0 False: (0->B) o id_0 = (empty)
+  B=2      conceal  wire on 0 True : (0->B) o id_0 = (empty)
+  B=2      conceal  wire on 0 False: (0->B) o id_0 = (empty)
+  B=2      freeze   wire on 0 True : (0->B) o id_0 = [pad(w0), pad(w0)]
+  B=2      freeze   wire on 0 False: (0->B) o id_0 = (empty)
+  B=(1+0)  conceal  wire on 0 True : (0->B) o id_0 = (empty)
+  B=(1+0)  conceal  wire on 0 False: (0->B) o id_0 = (empty)
+  B=(1+0)  freeze   wire on 0 True : (0->B) o id_0 = [pad(w0), pad(w0)]
+  B=(1+0)  freeze   wire on 0 False: (0->B) o id_0 = (empty)
+  id_B o (empty 0 -> B), the left identity law at B, for comparison:
+  B=1      conceal : id_B o empty = (empty)
+  B=1      freeze  : id_B o empty = [-q(w0), pad(w0)]
+  B=2      conceal : id_B o empty = (empty)
+  B=2      freeze  : id_B o empty = [-q(w0), pad(w0)]
+  B=(1+0)  conceal : id_B o empty = (empty)
+  B=(1+0)  freeze  : id_B o empty = [-q(w0), pad(w0)]
+  B=3      conceal : id_B o empty = (empty)
+  B=3      freeze  : id_B o empty = [-q(w0), pad(w0)]
+== (C) strictness: no member of |- A^bot, B with A inhabited and B uninhabited ==
+  (every typed located constellation from the pool, at most 2 stars of at most 2 rays; Z2 and Z1)
+  A=1      B=0      Z2:   153 constellations,   153 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=1      B=0      Z1:   465 constellations,   351 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=1      B=(1x0)  Z2:   153 constellations,   153 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=1      B=(1x0)  Z1:  2346 constellations,  1176 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=2      B=0      Z2:  2346 constellations,  1830 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=2      B=0      Z1:  4371 constellations,  2701 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=2      B=(1x0)  Z2:  2346 constellations,  1830 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=2      B=(1x0)  Z1: 12090 constellations,  5778 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=(1+0)  B=0      Z2:   465 constellations,   351 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=(1+0)  B=0      Z1:  2346 constellations,  1176 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=(1+0)  B=(1x0)  Z2:   465 constellations,   351 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=(1+0)  B=(1x0)  Z1:  7503 constellations,  2485 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=3      B=0      Z2:  4371 constellations,  3321 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=3      B=0      Z1:  7503 constellations,  4851 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=3      B=(1x0)  Z2:  4371 constellations,  3321 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  A=3      B=(1x0)  Z1: 18528 constellations,  9316 typed, passing both [-p(a)] and [-p(a)] + []: 0
+  verdict engines: {'vta_calls': 6165, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 6095, 'gcx_unknown': 0, 'vtb_calls': 0, 'vtb_inexact': 0}

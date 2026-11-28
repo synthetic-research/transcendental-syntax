@@ -1,0 +1,24 @@
+== (A) the family p = [const_a, !] : (1+1)+0 -> 1+1 ==
+  p = [+p(inl(w)), -q(a)]; RA True, exhaustive True, member True (18 sequent tests, vta)
+  fibres at stage 1 (sections counted through executed cuts p o u): Tm_1(a) = 2, Tm_1(b) = 0
+  pullbacks along sigma : Theta -> B (full ground splits):
+    Theta=0      sigma=(empty)          P = 0            |P| = 0; pieces []
+    Theta=1      sigma=[+p(*), -q(a)]   P = 2            |P| = 2; pieces ['pair(*,inl(j0))']
+    Theta=1      sigma=[+p(*), -q(b)]   P = 0            |P| = 0; pieces []
+    Theta=2      sigma=[+p(a), -q(a)] + [+p(b), -q(b)] P = 2            |P| = 2; pieces ['pair(a,inl(j0))']
+    Theta=2      sigma=[+p(a), -q(b)] + [+p(b), -q(a)] P = 2            |P| = 2; pieces ['pair(b,inl(j0))']
+  {'sigmas': 18, 'P_empty': 6, 'size_mismatch': 0, 'exec_pieces_mismatch': 0, 'sections_mismatch': 0, 'repr_mismatch': 0}
+  universal property (stages 0, 1, 2, 1+0) of every P at Theta of at most 2 values: {'stages': 40, 'cones': 66, 'arrows_into_P': 66, 'bij_fail': 0, 'mediator_fail': 0, 'noncone_total': 0, 'square_fail': 0}
+  one-rule presentations:
+    const_a        : P = (2x2)          pieces ['pair(j0,inl(j1))']; universal: {'stages': 3, 'cones': 21, 'arrows_into_P': 21, 'bij_fail': 0, 'mediator_fail': 0, 'noncone_total': 0, 'square_fail': 0}
+    const_b        : P = 0              pieces []; universal: {'stages': 3, 'cones': 1, 'arrows_into_P': 1, 'bij_fail': 0, 'mediator_fail': 0, 'noncone_total': 0, 'square_fail': 0}
+    id_B           : P = 2              pieces ['pair(a,inl(j0))']; universal: {'stages': 3, 'cones': 7, 'arrows_into_P': 7, 'bij_fail': 0, 'mediator_fail': 0, 'noncone_total': 0, 'square_fail': 0}
+    const_b on 1+0 : P = 0              pieces []; universal: {'stages': 3, 'cones': 1, 'arrows_into_P': 1, 'bij_fail': 0, 'mediator_fail': 0, 'noncone_total': 0, 'square_fail': 0}
+== (C) stability: P_{sigma o tau} against the pullback of pi1^sigma along tau ==
+  {'cases': 41, 'size_mismatch': 0, 'oracle_mismatch': 0}
+== (D) general cospans (random full ground splits), 0 included ==
+  {'cospans': 160, 'empty': 66, 'size_mismatch': 0, 'exec_mismatch': 0, 'tsgen_compared': 29, 'tsgen_mismatch': 0, 'tsgen_none_where_empty': 2}
+  universal property at stages 0 and 1 (cospans with |V_D||V_X| <= 6): {'stages': 304, 'cones': 373, 'arrows_into_P': 373, 'bij_fail': 0, 'mediator_fail': 0, 'noncone_total': 0, 'square_fail': 0}
+== (E) the copairing [f, !] and A + 0 = A ==
+  {'f': 56, 'beta_inl_fail': 0, 'beta_inr_fail': 0, 'eta_fail': 0, 'out_inl_fail': 0, 'inl_out_fail': 0}
+  verdict engines: {'vta_calls': 18, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 0, 'gcx_unknown': 0, 'vtb_calls': 0, 'vtb_inexact': 0}

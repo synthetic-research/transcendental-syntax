@@ -1,0 +1,24 @@
+== (A) obstruction: (B2) at f = empty, g = id_B, T = empty ==
+  B=1      g=id       : empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, True];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=1      g=eta-split: empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, True];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=2      g=id       : empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, True];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=2      g=eta-split: empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, True];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=3      g=id       : empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, True];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=3      g=eta-split: empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, True];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=(1+0)  g=id       : empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, None];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=(1+0)  g=eta-split: empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, None];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=(2x1)  g=id       : empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, True];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+  B=(2x1)  g=eta-split: empty |_ (K + g + empty) [vta, gcx0, vtbnd] = [True, True, True];  (g o0 empty) = (empty), |_ empty [vta, gcx0] = [False, False]
+== (B) resolution A: Ex_sl with freezing (pads exempt): (B2) at f = empty ==
+  {'g': 129, 'tests': 2268, 'mismatch_vta_gcx': 0, 'mismatch_gcx_lab': 0, 'mismatch_vtb_lab': 0, 'eng_disagree': 0, 'vtbnd_na': 289}
+  identity law: id_2 o empty (Ex_sl, frozen) vs empty: 5 separating tests at {p: 0, q}, e.g. (empty); anchored observers at {p: 0}: none, so the two are =in
+  identity law: id_3 o empty (Ex_sl, frozen) vs empty: 5 separating tests at {p: 0, q}, e.g. (empty); anchored observers at {p: 0}: none, so the two are =in
+== (C) resolution B: Ex0 and the pole after iterated concealing: (B2) for RA members ==
+  {'pairs': 76, 'tests': 4136, 'fail_vta': 0, 'fail_gcx': 0, 'fail_plain_pole_vta': 84, 'empty_f_pairs': 12}
+  (fail_plain_pole: the same check with the pole unchanged; fail_plain_pole_nonempty_f counts those failures whose f is not empty, absent when 0)
+== (D) resolution C: the ported dead constellation (GC R13) ==
+  (B2) at D_B with P_sh unchanged: {'g': 24, 'tests': 426, 'fail_vta': 0, 'fail_gcx': 0}
+  C=2: D_C vs empty: 12 separating tests (e.g. [+q(a)]); portless dead vs empty: 0 separating tests
+  C=3: D_C vs empty: 24 separating tests (e.g. [+q(inl(a))]); portless dead vs empty: 0 separating tests
+  portless dead D0 with g = id_2, T = empty: D0 |_ (K + g + empty) = True, while (g o D0) = D0 =c empty fails the empty test: (B2) fails as for the empty arrow
+  verdict engines: {'vta_calls': 15733, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 13772, 'gcx_unknown': 0, 'vtb_calls': 4255, 'vtb_inexact': 0}

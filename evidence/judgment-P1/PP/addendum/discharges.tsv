@@ -1,0 +1,70 @@
+pr	research_of	final	statement_hypotheses := proved	other_binders	wrapper	wrapper_body
+E6	eq_negParObj_of_D4Unique	MLL.LocalisedStellar.eq_negParObj	(hu : D4Unique hMGU A) := (comonoid_classification hMGU A).2.2.2 (research: d4Unique hMGU A)	A hA Z hZ	eq_negParObj	eq_negParObj_of_D4Unique hMGU hA (d4Unique hMGU A) Z hZ
+E6	fox_negPar_canonical_of_D4Unique	MLL.LocalisedStellar.fox_negPar_canonical	(hu : D4Unique hMGU (.par A B)) := (comonoid_classification hMGU (.par A B)).2.2.2 (research: d4Unique hMGU (.par A B))	A B hA hB	fox_negPar_canonical	fox_negPar_canonical_of_D4Unique hMGU hA hB (d4Unique hMGU _)
+E6	parObj_negParObj_of_D4Unique	MLL.LocalisedStellar.parObj_negParObj	(hu : D4Unique hMGU (.par A B)) := (comonoid_classification hMGU (.par A B)).2.2.2 (research: d4Unique hMGU (.par A B))	A B hA hB	parObj_negParObj	parObj_negParObj_of_D4Unique hMGU hA hB (d4Unique hMGU _)
+E6	structure_eq_of_D4Unique	MLL.LocalisedStellar.structure_eq_negParObj	(hu : D4Unique hMGU A) := (comonoid_classification hMGU A).2.2.2 (research: d4Unique hMGU A)	A hA δ ε l		
+E7	eq_typedClass_of_isCMor_of	MLL.LocalisedStellar.eq_typedClass_of_isCMor	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' f hf	eq_typedClass_of_isCMor	eq_typedClass_of_isCMor_of hMGU (wiredCut_oneStar hMGU) hf
+E7	exists_typedArrow_of_presEps_of	MLL.LocalisedStellar.exists_typedArrow_of_presEps	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' rs hrs hε		
+E7	isUnary_of_presDelta_of	MLL.LocalisedStellar.isUnary_of_presDelta	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' q hq hqp hδ		
+E7	presDelta_cls_iff_of	MLL.LocalisedStellar.presDelta_cls_iff	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' q hq hqp N hN0 hN		
+E7	repComp_copy_typed_of	MLL.LocalisedStellar.repComp_copy_typed	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' q hq		
+E7	repComp_discard_of	MLL.LocalisedStellar.repComp_discard	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' rs hrs c₁ hc₁ u hu hfree N hN		
+E7	repComp_discard_typed_of	MLL.LocalisedStellar.repComp_discard_typed	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' t h		
+E7	repComp_oneStar_of	MLL.LocalisedStellar.repComp_oneStar	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	j Ψ₁ Ψ₂ Δ₁ Δ₂ f g hf hg rs₁ rs₂ ef eg c₁ c₂ hc₁ hc₂ u hu₁ hu₂ hfree₁ hfree₂ N hN		
+E7	repComp_typed_copy_of	MLL.LocalisedStellar.repComp_typed_copy	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' q hq hqp		
+E7	repComp_typed_inner_of	MLL.LocalisedStellar.repComp_typed_inner	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' q s hq hqp hsp hs N hN0 hN		
+E7	repComp_typed_typed_of	MLL.LocalisedStellar.repComp_typed_typed	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' i'' t t' h h'		
+E7	typedClass_comp_of	MLL.LocalisedStellar.typedClass_comp	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' i'' t t' h h'	typedClass_comp	typedClass_comp_of hMGU (wiredCut_oneStar hMGU) h h'
+E7	typedClass_isCMor_of	MLL.LocalisedStellar.typedClass_isCMor	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' t h	typedClass_isCMor	typedClass_isCMor_of hMGU (wiredCut_oneStar hMGU) h
+E7	typedClass_presDelta_of	MLL.LocalisedStellar.typedClass_presDelta	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' t h		
+E7	typedClass_presEps_of	MLL.LocalisedStellar.typedClass_presEps	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU	i i' t h		
+E7	unaryK3_of	MLL.LocalisedStellar.unaryF_fullyFaithful	(T : OneStarCutStatement hMGU) := wiredCut_oneStar hMGU		unaryK3	unaryK3_of hMGU (wiredCut_oneStar hMGU)
+E9	dc_isUnary_of_presDelta_of	MLL.LocalisedStellar.Decomposition.isUnary_of_presDelta_starsOf	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	N hN γ j₀ hj₀ q hqp hQ hδ		
+E9	dc_normal_of_presEps	MLL.LocalisedStellar.Decomposition.normal_of_presEps	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	N hN γ zs hZ hin hε		
+E9	dc_presDelta_of	MLL.LocalisedStellar.Decomposition.presDelta	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	N hN γ j₀ hj₀ q hQ M hM0 hM hδ		
+E9	dc_repComp_copy_of	MLL.LocalisedStellar.Decomposition.repComp_copy	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	N γ j₀ hj₀ q hQ		
+E9	dc_repComp_discard_of	MLL.LocalisedStellar.Decomposition.repComp_discard_starsOf	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	N γ zs hZ s₀ c₀ hc₀ q hq		
+E9	dc_repComp_head_of	MLL.LocalisedStellar.Decomposition.repComp_head	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i j l		
+E9	dc_repComp_inner_of	MLL.LocalisedStellar.Decomposition.repComp_inner	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	N hN γ j₀ q hQ		
+E9	dc_repComp_of	MLL.LocalisedStellar.Decomposition.repComp_starsOf	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	A hA Ψ₁ Ψ₂ Δ₁ Δ₂ f g hf hg m xs ys ef eg a b hab c d hc hd u hu hv N hN		
+E9	dc_repComp_outer_of	MLL.LocalisedStellar.Decomposition.repComp_outer	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	N hN γ j₀ q t hQ hI M hM0 hM		
+E9	dc_repComp_succ_of	MLL.LocalisedStellar.Decomposition.repComp_succ	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i j l k δ hP hR		
+E9	dc_repComp_tail_of	MLL.LocalisedStellar.Decomposition.repComp_tail	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i j l		
+E9	dc_repComp_typed_of	MLL.LocalisedStellar.Decomposition.repComp_typed	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	N j hj δ γ t ht hP		
+E9	decompF_eq_cls_of	MLL.LocalisedStellar.decompF_eq_cls	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i l γ p		
+E9	decompF_injective_of	MLL.LocalisedStellar.decompF_injective	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i l γ		
+E9	decompF_surjective_of	MLL.LocalisedStellar.decompF_surjective	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i l γ		
+E9	decomposition_of	MLL.LocalisedStellar.decompF_bijective	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU		decomposition	decomposition_of hMGU (wiredCut_multi hMGU)
+E9	famCMor_eq_cls_of	MLL.LocalisedStellar.famCMor_eq_cls	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i l γ f		
+E9	famProj_eq_cls_of	MLL.LocalisedStellar.famProj_eq_cls	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i l k		
+E9	famK3F_injective_of	MLL.LocalisedStellar.famF_injective	(D : DecompositionStatement hMGU) := fun i l γ => decompF_bijective hMGU i l γ (research: decomposition hMGU)	i l j l'		
+E9	famK3F_surjective_of	MLL.LocalisedStellar.famF_surjective	(D : DecompositionStatement hMGU) := fun i l γ => decompF_bijective hMGU i l γ (research: decomposition hMGU)	i l j l'	famK3F_surjective	famK3F_surjective_of hMGU (decomposition hMGU) i l j l'
+E9	generalK3_of	MLL.LocalisedStellar.famF_fullyFaithful	(D : DecompositionStatement hMGU) := fun i l γ => decompF_bijective hMGU i l γ (research: decomposition hMGU)		generalK3	generalK3_of hMGU (decomposition hMGU)
+E10	er_cls_of	MLL.LocalisedStellar.ExplicitRepresentative.cls	(G : GenMultiCutStatement hMGU) := wiredCut_genMulti hMGU	i l j l' f		
+E10	er_repComp_cot_of	MLL.LocalisedStellar.ExplicitRepresentative.repComp_cot	(G : GenMultiCutStatement hMGU) := wiredCut_genMulti hMGU	i l j j' l'' f hE		
+E10	er_repComp_gen_of	MLL.LocalisedStellar.ExplicitRepresentative.repComp_gen	(G : GenMultiCutStatement hMGU) := wiredCut_genMulti hMGU	A hA Ψ₁ Ψ₂ Δ₁ Δ₂ f g hf hg m xs ys ef eg a c d hc hd u hu hv N hN K hK		
+E10	er_repComp_outer_of	MLL.LocalisedStellar.ExplicitRepresentative.repComp_outer	(T₂ : MultiCutStatement hMGU) := wiredCut_multi hMGU	i l j j' l'' f hT hI		
+E10	explicitRepCMor_of	MLL.LocalisedStellar.explicitRays_isCMor	(G : GenMultiCutStatement hMGU) := wiredCut_genMulti hMGU		explicitRepCMor	explicitRepCMor_of hMGU (wiredCut_genMulti hMGU)
+E10	explicitRep_of	MLL.LocalisedStellar.famF_eq_cls_explicitRays	(G : GenMultiCutStatement hMGU) := wiredCut_genMulti hMGU		explicitRep	explicitRep_of hMGU (wiredCut_genMulti hMGU)
+E7	famHomOfHom	MLL.LocalisedStellar.famHomOfHom	(hM : MIffInMStatement) := mIffInM	δs γs f		
+E7	homOfFamHom	MLL.LocalisedStellar.homOfFamHom	(hM : MIffInMStatement) := mIffInM	δs γs f		
+E12	bt_ctx_cases	MLL.LocalisedStellar.TermCategoryBridge.ctx_cases	(hCtx : CtxOfListStatement) := ctxOfList_spec	B hB		
+E12	bt_famProjection	MLL.LocalisedStellar.TermCategoryBridge.famProjection	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU	e₀ g₀ es gs f hf		
+E12	bt_fst_appendIso	MLL.LocalisedStellar.TermCategoryBridge.fst_appendIso	(hM : MIffInMStatement) := mIffInM	γs βs		
+E12	bt_indexDotX_comp	MLL.LocalisedStellar.TermCategoryBridge.indexDotX_comp	(hM : MIffInMStatement) := mIffInM	i e		
+E12	bt_indexDotX_eq	MLL.LocalisedStellar.TermCategoryBridge.indexDotX_eq	(hM : MIffInMStatement) := mIffInM	i e		
+E12	bt_isProd_famAppend	MLL.LocalisedStellar.TermCategoryBridge.isProd_famAppend	(hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU	g₀ gs b₀ bs		
+E12	bt_l4T	MLL.LocalisedStellar.TermCategoryBridge.identificationTransfer	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor			
+E12	bt_projection_of_carrable	MLL.LocalisedStellar.TermCategoryBridge.projection_of_carrable	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU	E Γ hE hΓ p hp		
+E12	bt_reach_ctxOfList	MLL.LocalisedStellar.TermCategoryBridge.reach_ctxOfList	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor			
+E12	bt_reach_obC	MLL.LocalisedStellar.TermCategoryBridge.reach_obC	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec			
+E12	bt_reach_reusable	MLL.LocalisedStellar.TermCategoryBridge.reach_reusable	(hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU			
+E12	carrableIffInjectiveX_of	MLL.LocalisedStellar.cCarrable_famF_iff	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU			
+E12	carrableIffProjection_of	MLL.LocalisedStellar.cCarrable_iff_projection	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU			
+E12	carrableTransfer_of	MLL.LocalisedStellar.cCarrable_famF_iff_carrable	(hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU			
+E12	indexDotXPullbackOrNoCone_of	MLL.LocalisedStellar.indexDotX_cPullback_or_noCone	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU			
+E12	noWeakPullbackOfGround_of	MLL.LocalisedStellar.no_weak_cPullback_of_ground	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU ; (hEvery : EveryObjectReusableStatement hMGU) := everyObjectReusable hMGU ; (hMatch : FamGroundSigmaMatchesStatement) := famGroundSigma_matches			
+E12	noWeakPullbackOfGround_reusable_of	MLL.LocalisedStellar.no_weak_cPullback_of_ground_reusable	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU ; (hMatch : FamGroundSigmaMatchesStatement) := famGroundSigma_matches			
+E12	notCarrableIndexDotX_of	MLL.LocalisedStellar.not_cCarrable_indexDotX	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU			
+E12	notCarrableOfGround_of	MLL.LocalisedStellar.not_cCarrable_of_ground	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU			
+E12	sliceCarrableIffProjection_of	MLL.LocalisedStellar.cSliceCarrable_iff_projection	(hM : MIffInMStatement) := mIffInM ; (hBij : HomFamHomBijectionStatement) := homFamHom_bijection ; (hFun : HomFamHomFunctorStatement) := homFamHom_functor ; (hCtx : CtxOfListStatement) := ctxOfList_spec ; (hR : ReusableIsoFamObjStatement hMGU) := reusableIsoFamObj hMGU			

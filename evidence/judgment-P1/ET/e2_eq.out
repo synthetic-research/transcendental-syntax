@@ -1,0 +1,28 @@
+== (A) candidates at inhabited domains: graph = =in = battery ==
+  1      -> 2      [vta]:  13 candidates (46 observers, 17 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  1      -> 2      [gcx0]:  13 candidates (46 observers, 17 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  2      -> 1      [vta]:  38 candidates (42 observers, 16 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  2      -> 1      [gcx0]:  38 candidates (42 observers, 16 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  2      -> 2      [vta]: 175 candidates (87 observers, 34 anchored): classes graph 16, =in 16, battery 16; graph==in True, in==battery True
+  2      -> 2      [gcx0]: 175 candidates (87 observers, 34 anchored): classes graph 16, =in 16, battery 16; graph==in True, in==battery True
+  (1+0)  -> 2      [vta]:  18 candidates (58 observers, 17 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  (1+0)  -> 2      [gcx0]:  18 candidates (58 observers, 17 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  2      -> (1+0)  [vta]:  67 candidates (54 observers, 20 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  2      -> (1+0)  [gcx0]:  67 candidates (54 observers, 20 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  (2+0)  -> 1      [vta]:  40 candidates (48 observers, 16 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+  (2+0)  -> 1      [gcx0]:  40 candidates (48 observers, 16 anchored): classes graph 4, =in 4, battery 4; graph==in True, in==battery True
+== (B) members of |- A^bot, B with A uninhabited (no sequent test: members = the universe) ==
+  A=0      B=2     : 22 typed located constellations sampled, 0 sequent tests, 21 members (excluded: [+q(x), -q(y)] [inf]); battery classes among the members 11; =in classes 1 (0 anchored observers)
+  A=0      B=1     : 11 typed located constellations sampled, 0 sequent tests, 10 members (excluded: [+q(x), -q(y)] [inf]); battery classes among the members  5; =in classes 1 (0 anchored observers)
+  A=0      B=(1+0) : 14 typed located constellations sampled, 0 sequent tests, 13 members (excluded: [+q(x), -q(y)] [inf]); battery classes among the members  5; =in classes 1 (0 anchored observers)
+  A=(0x1)  B=2     : 22 typed located constellations sampled, 0 sequent tests, 21 members (excluded: [+q(x), -q(y)] [inf]); battery classes among the members 11; =in classes 1 (0 anchored observers)
+== (C) =in strictly coarser than =c off the candidates ==
+  2 -> 2 [vta]: [] vs [] + []: anchored observers separating 0, anchored observers passed by either 0; the empty test separates: True
+  2 -> 2 [gcx0]: [] vs [] + []: anchored observers separating 0, anchored observers passed by either 0; the empty test separates: True
+  1 -> 1 [vta]: [] vs [] + []: anchored observers separating 0, anchored observers passed by either 0; the empty test separates: True
+  1 -> 1 [gcx0]: [] vs [] + []: anchored observers separating 0, anchored observers passed by either 0; the empty test separates: True
+  (1+0) -> 2 [vta]: [] vs [] + []: anchored observers separating 0, anchored observers passed by either 0; the empty test separates: True
+  (1+0) -> 2 [gcx0]: [] vs [] + []: anchored observers separating 0, anchored observers passed by either 0; the empty test separates: True
+== (D) Seiller's equivalence transported literally collapses |- 2^bot, 2 ==
+  4 functions 2 -> 2 (full ground splits), 15 sequent tests: classes under the sequent tests 1; under the battery 4
+  verdict engines: {'vta_calls': 34640, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 33308, 'gcx_unknown': 0, 'vtb_calls': 0, 'vtb_inexact': 0}

@@ -1,0 +1,5 @@
+== (A) members at inhabited domains are material ==
+  {'members': 409, 'proper_subs_checked': 1139, 'member_subs_vta': 0, 'member_subs_gcx': 0}
+== (B) at uninhabited domains the incarnation of every member is the empty arrow ==
+  {'members': 44, 'excluded': 3, 'empty_is_member': 3} (members = the sampled constellations in the universe, the sequent having no test; the empty constellation is a sub-constellation of every member and a member, so it is the intersection)
+  verdict engines: {'vta_calls': 10123, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 2864, 'gcx_unknown': 0, 'vtb_calls': 0, 'vtb_inexact': 0}

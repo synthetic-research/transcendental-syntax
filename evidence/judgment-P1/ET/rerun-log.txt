@@ -1,0 +1,12 @@
+start 2026-11-28T09:35:23Z
+run_all exit 0 281s 2026-11-28T09:40:10Z
+e0_smoke.out identical
+e1_ra.out identical
+e2_eq.out identical
+e3_exec.out identical
+e4_assoc.out identical
+e5_closure.out identical
+e6_family.out identical
+e7_conserv.out identical
+e8_members0.out identical
+e9_incarnation.out identical

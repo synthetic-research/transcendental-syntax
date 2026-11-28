@@ -1,0 +1,24 @@
+== (A) the minimal example ==
+  [mine, conceal] g o f = (empty); h o (g o f) = (empty); (h o g) o f = (empty); ~ps equal: True; separating tests (pads exempt): 0
+  [mine, freeze] g o f = (empty); h o (g o f) = [-q(w0), pad(w0)]; (h o g) o f = (empty); ~ps equal: False; separating tests (pads exempt): 10
+  [gcx0, conceal] h o (g o f) = (empty); (h o g) o f = (empty); ~ps equal: True
+  [gcx0, freeze] h o (g o f) = [-q(w0)]; (h o g) o f = (empty); ~ps equal: False
+  [gcx0, dead] h o (g o f) = DEAD; (h o g) o f = (empty); ~ps equal: False
+== (B) random triples in the sliced regime ==
+  2 -> 2 -> 2 -> 2:
+    conceal  {'triples': 300, 'assoc_fail': 0, 'fail_with_empty_mid': 0, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 21}
+    freeze   {'triples': 300, 'assoc_fail': 14, 'fail_with_empty_mid': 14, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 14}
+    dead     {'triples': 300, 'assoc_fail': 14, 'fail_with_empty_mid': 14, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 14}
+  2 -> 3 -> 2 -> 2:
+    conceal  {'triples': 300, 'assoc_fail': 0, 'fail_with_empty_mid': 0, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 42}
+    freeze   {'triples': 300, 'assoc_fail': 38, 'fail_with_empty_mid': 38, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 38}
+    dead     {'triples': 300, 'assoc_fail': 36, 'fail_with_empty_mid': 36, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 38}
+  1 -> 2 -> 2 -> 1:
+    conceal  {'triples': 300, 'assoc_fail': 0, 'fail_with_empty_mid': 0, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 56}
+    freeze   {'triples': 300, 'assoc_fail': 26, 'fail_with_empty_mid': 26, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 26}
+    dead     {'triples': 300, 'assoc_fail': 18, 'fail_with_empty_mid': 18, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 26}
+  3 -> 2 -> 3 -> 2:
+    conceal  {'triples': 300, 'assoc_fail': 0, 'fail_with_empty_mid': 0, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 40}
+    freeze   {'triples': 300, 'assoc_fail': 39, 'fail_with_empty_mid': 39, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 39}
+    dead     {'triples': 300, 'assoc_fail': 35, 'fail_with_empty_mid': 35, 'fail_without_empty_mid': 0, 'rel_fail': 0, 'empty_mid': 39}
+  verdict engines: {'vta_calls': 348, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 0, 'gcx_unknown': 0, 'vtb_calls': 0, 'vtb_inexact': 0}

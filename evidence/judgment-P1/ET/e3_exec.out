@@ -1,0 +1,11 @@
+== (A) conservativity: Ex0 = Ex on non-empty candidates ==
+  {'pairs': 420, 'differ': 0, 'concealed': 0, 'frozen': 0, 'gcx_raise': 0, 'gcx_differ': 0, 'inf_or_ovf': 0}
+== (B) absorption: h o0 empty = empty; the frozen composite is separated from empty ==
+  {'h': 5003, 'conceal_nonempty': 0, 'gcx_conceal_nonempty': 0, 'freeze_equal_empty': 0, 'sep_exempt_vta': 5003, 'sep_exempt_gcx': 5003, 'sep_r00': 5003, 'sep_dead_gcx': 5003}
+  (separations counted per h: some test of the battery at {p: 0, q: C} separates the frozen h o empty from empty)
+== (C) pre-composition: empty o0 e = empty ==
+  {'e': 5003, 'nonempty': 0, 'gcx_nonempty': 0, 'freeze_nonempty': 5003}
+== (D) M0: closure, graphs and associativity with uninhabited types ==
+  {'pairs': 800, 'not_RA': 0, 'not_exh': 0, 'graph_mismatch': 0, 'gcx_mismatch': 0, 'triples': 2821, 'assoc_fail': 0}
+  (RA members with at most 2 stars, at most 6 per hom-set for pairs and 3 for triples; types 0, 1, 2, (1+0), (0x2))
+  verdict engines: {'vta_calls': 38950, 'vta_overflow': 0, 'vta_inf': 0, 'gcx_calls': 18938, 'gcx_unknown': 0, 'vtb_calls': 0, 'vtb_inexact': 0}

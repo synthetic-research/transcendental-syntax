@@ -1,0 +1,137 @@
+# set	research name	class	PR	final name or replacement	reason (one line)
+outside	L1.d2a	a	E2	erasedEquivalent_iff_orthogonal_apart	D's formulation of D2 (a) (record 7224838632, §3.1), with its PlacedApart and Θ ≠ [] hypotheses
+outside	L1.d2b	a	E2	separated_both_ways_starCount	D's formulation of D2 (b), with its equal star counts
+outside	L1.d2bStrong	b	-	-	an intermediate probe step (D2 (b) with apartness, no count); neither D's formulation nor the strongest form
+outside	L3.exists_wiring_ray	b	-	-	an unused helper of N2's proof; an immediate consequence of the model's rayRef_wiring
+outside	L3.singleClass_hasVertexAt	a	E13	singleClass_hasVertexAt	the defining property of the promoted construction singleClass (its one vertex is at o)
+outside	L4.arity_dot	b	-	-	an rfl fact about main's signature, written for local simp; unused
+outside	L4.arity_branchTerm	b	-	-	an rfl fact about main's signature, written for local simp; unused
+outside	L4.Hom.ext_iff'	a	E11	TermCategory.Hom.ext_iff'	pointwise extensionality of the canonical Hom
+outside	L4.comp_term_of_ground	a	E11	TermCategory.comp_term_of_ground	precomposition keeps ground outputs: the behaviour F3.7 and F3.8 rest on
+outside	L4.SliceCone.over_snd	a	E11	TermCategory.SliceCone.over_snd	the commutation over the base of the promoted SliceCone
+outside	L4.indexDotX_zero_term	a	E11	TermCategory.indexDotX_zero_term	the i = 0 instance r·x of indexDotX (F's E2 and E's κ), beside carrableZero_rDotX
+outside	SourceStellar.FreeTermLifts.Bijection.toFun_injective	b	-	IndexBijection.forward_injective	a copy of the library lemma
+outside	L1.not_singleClass_of_not_reach	a	E2	not_singleClass_hub_of_not_reach	one of the four hub-test verdicts the module header lists (renamed as the header names it; the old name is a main declaration)
+outside	L3.posCount_dual	a	E14	posCount_dual	the duality of the promoted count posCount, beside the model's parCount_dual
+outside	L2.inst_eq_substX	a	E7	inst_eq_substX	the term-level identification of the two presentations (rfl), recorded with FamHom
+outside	L2.bt_reach_all	a	E12	TermCategoryBridge.reach_all	essential surjectivity in the transfer core's form; used by the equivalence theorem's proof
+outside	(macro cut⟦…⟧)	b	E5	(local notation)	syntax of R00Fox's proofs; it travels with the file, not a declaration
+outside	L2.famK3F_injective	a	E9	famF_injective	kept: the discharged famK3F_injective_of takes this name and statement
+outside	L2.famObj_singleton	a	E8	famObj_singleton	famObj [i] is Yᵢ by definition, as the module header states
+outside	L2.famProj_nil	a	E8	famProj_nil	the definitional characterisation of famProj, as the header states
+outside	L2.famProj_zero	a	E8	famProj_zero	the definitional characterisation of famProj, as the header states
+outside	L2.negParObj_carrier	a	E6	negParObj_carrier	the carrier of the promoted negParObj (rfl)
+outside	L2.Generated.isReusable	a	E6	Generated.isReusable	the generated subcategory lies in the reusable class; a recorded result (R00Axioms list)
+outside	L1.D2aStatement	b	E2	(inlined into erasedEquivalent_iff_orthogonal_apart)	a statement proposition
+outside	L1.D2bStatement	b	E2	(inlined into separated_both_ways_starCount)	a statement proposition
+outside	L1.D2bStrongStatement	b	-	-	the statement of d2bStrong, dropped with it
+outside	L2.typedStar_X	a	E7	typedStar_X	h_x is the axiom's vehicle wire u v (rfl): K3's identity in the model's own terms
+outside	L2.typedClass_X_isCMor	a	E7	typedClass_X_isCMor	F(x) is a comonoid morphism; a recorded result (7228641003), implied by typedClass_isCMor
+outside	L2.typedClass_presEps	a	E7	typedClass_presEps	kept: the discharged typedClass_presEps_of takes this name and statement
+outside	L2.typedClass_presDelta	a	E7	typedClass_presDelta	kept: the discharged typedClass_presDelta_of takes this name and statement
+outside	L1.IsNegPar.tensorCount_eq_zero	a	E4	IsNegPar.tensorCount_eq_zero	a ⅋ of negative literals has no tensor: the easy direction of D4's no-tensor step
+outside	L1.copyArrow_polar	a	E3	copyArrow_polar	δ_A has a polar pair in every star, so it is a G-net's star set; stated in the module header
+outside	L1.placedTensors_discard	b	E4	ReusableShape.placedTensors_discard	a helper; ported only as starCount_discard's dependency
+outside	L1.starCount_discard	a	E4	starCount_discard	D4's step 1 for ε, listed with starCount_copy in the record (7227598704)
+outside	L1.VariantOn.instanceOn	a	E2	VariantOn.instanceOn	API of the promoted VariantOn: a variant is an instance
+outside	L1.VariantOn.symm	a	E2	VariantOn.symm	API of the promoted VariantOn: symmetry
+outside	L1.instanceOn_freeze	a	E2	instanceOn_freezeTerm	a generic ground instance is an instance: the easy converse of Lemma G
+outside	L1.InstanceOn.trans	a	E2	InstanceOn.trans	API of the promoted InstanceOn: transitivity
+outside	L3.TheoremN2General	b	E13	(inlined into no_uniform_duplicator_of_atMostOnePartner_both)	a statement proposition
+outside	L3.theoremN2General	a	E13	no_uniform_duplicator_of_atMostOnePartner_both	the symmetric general form, L3's phase-1 statement (7227273746): kept as a short corollary, its U_b hypothesis unused
+merged	L1.fact0	b	E2	erasedEquivalent_iff_blocks	the same statement with its binders closed; one interface kept
+merged	L1.shapedOfAdmissible	b	E2	admissibleShaped_of_isAdmissibleArrow	the same statement with its binders closed
+merged	L2.d4Unique	b	E6	commParComonoid_unique	exactly commParComonoid_unique (D4 step 8), restated as a closed statement
+merged	L2.decomposition	b	E9	decompF_bijective	the same statement with its binders closed
+merged	L2.decompF_bijective	a	E9	decompF_bijective	name kept (the discharged decomposition_of)
+merged	L2.eq_negParObj	a	E6	eq_negParObj	name and statement kept (the discharged _of_D4Unique form)
+merged	L2.fox_negPar_canonical	a	E6	fox_negPar_canonical	name and statement kept
+merged	L2.parObj_negParObj	a	E6	parObj_negParObj	name and statement kept
+merged	L2.structure_eq_negParObj	a	E6	structure_eq_negParObj	name and statement kept
+merged	L2.eq_typedClass_of_isCMor	a	E7	eq_typedClass_of_isCMor	name and statement kept
+merged	L2.typedClass_comp	a	E7	typedClass_comp	name and statement kept
+merged	L2.typedClass_isCMor	a	E7	typedClass_isCMor	name and statement kept
+merged	L2.unaryK3	a	E7	unaryF_fullyFaithful	statement kept under the final name
+merged	L2.famK3F_surjective	a	E9	famF_surjective	statement kept under the final name
+merged	L2.generalK3	a	E9	famF_fullyFaithful	statement kept under the final name
+merged	L2.explicitRep	a	E10	famF_eq_cls_explicitRays	statement kept under the final name
+merged	L2.explicitRepCMor	a	E10	explicitRays_isCMor	statement kept under the final name
+merged	L2.carrable_transfer_R00	a	E12	cCarrable_famF_iff_carrable	statement kept under the final name
+merged	L2.carrable_iff_injective_X_R00	a	E12	cCarrable_famF_iff	statement kept under the final name
+merged	L2.carrable_iff_projection_R00	a	E12	cCarrable_iff_projection	statement kept under the final name
+merged	L2.sliceCarrable_iff_projection_R00	a	E12	cSliceCarrable_iff_projection	statement kept under the final name
+merged	L2.not_carrable_of_ground_R00	a	E12	not_cCarrable_of_ground	statement kept under the final name
+merged	L2.no_weak_pullback_of_ground_R00	a	E12	no_weak_cPullback_of_ground	statement kept under the final name
+merged	L2.not_carrable_indexDotX_R00	a	E12	not_cCarrable_indexDotX	statement kept under the final name
+merged	L2.indexDotX_pullback_or_noCone_R00	a	E12	indexDotX_cPullback_or_noCone	statement kept under the final name
+inlined	D2AdmissibleStatement	b	E2	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	Fact0Statement	b	E2	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	ShapedOfAdmissibleStatement	b	E2	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4ForwardStatement	b	E3	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4Statement	b	E4	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4CounitPartitionStatement	b	E4	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4NoTensorStatement	b	E4	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4PayloadStatement	b	E4	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4SignStatement	b	E4	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4SymmetryStatement	b	E4	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4TriplesStatement	b	E4	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	D4Unique	b	E6	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	OneStarCutStatement	b	E7	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	MultiCutStatement	b	E8	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	DecompositionStatement	b	E9	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	ExplicitRaysOneOutputStatement	b	E10	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	ExplicitRepCMorStatement	b	E10	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	ExplicitRepStatement	b	E10	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	GenMultiCutStatement	b	E10	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	CarrableIffInjectiveXStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	CarrableIffProjectionStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	CarrableTransferStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	CtxOfListStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	EveryObjectReusableStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	FamGroundSigmaExistsStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	FamGroundSigmaMatchesStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	HomFamHomBijectionStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	HomFamHomFunctorStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	IndexDotXPullbackOrNoConeStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	LeafListStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	MIffInMStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	NegParIsoFamObjStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	NoWeakPullbackOfGroundStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	NotCarrableIndexDotXStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	NotCarrableOfGroundStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	ReusableIsoFamObjStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	SliceCarrableIffProjectionStatement	b	E12	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	TheoremN2	b	E13	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+inlined	TheoremN2GeneralOneUnion	b	E13	(written out in the theorem it typed)	a statement proposition; its content is the theorem's type, and no hypothesis uses it after the discharges
+copy	L1.isSome_erasePlain	b	E2	LocalisedStellar.isSome_erasePlain (model, Recognition)	a copy, dropped for the declaration named
+copy	L1.rename_siteRay	b	E2	LocalisedStellar.rename_siteRay (model, Interface)	a copy, dropped for the declaration named
+copy	L1.Term.ground_subst	a	G2	SourceStellar.Term.ground_subst	more general than the model's ground_subst (any signature): kept in the main library beside Term.subst_of_ground
+copy	L1.Term.subst_of_ground	b	E2	SourceStellar.Term.subst_of_ground (G2, stated with Term.Ground)	a copy, dropped for the declaration named
+copy	L1.Term.subst_subst	b	E2	SourceStellar.SourceDualDescent.subst_subst (main)	a copy, dropped for the declaration named
+copy	L1.IsNegPar	b	E3	LocalisedStellar.IsNegPar (one inductive, in E1)	a copy, dropped for the declaration named
+copy	L1.d4_subst_siteRay	b	E3	LocalisedStellar.subst_siteRay (model, GNetFusion)	a copy, dropped for the declaration named
+copy	L1.subst_siteRay	b	E4	LocalisedStellar.subst_siteRay (model, GNetFusion)	a copy, dropped for the declaration named
+copy	L1.tensorCount_dual	b	E4	LocalisedStellar.tensorCount_dual (model, SignTestedCut)	a copy, dropped for the declaration named
+copy	L2.isNegPar_iff_L1	b	E6	Iff.rfl once IsNegPar is one inductive	a copy, dropped for the declaration named
+copy	L2.k3_plainTerm_cutSubst	b	E7	oneStar_plainTerm_cutSubst (R00OneStarCut, E7)	a copy, dropped for the declaration named
+copy	L2.mc_erasedPos	b	E8	erasedPos (R00OneStarCut, E7)	a copy, dropped for the declaration named
+copy	L2.mc_erasedPos_inj	b	E8	erasedPos_inj	a copy, dropped for the declaration named
+copy	L2.mc_erasedPos_lt	b	E8	erasedPos_lt	a copy, dropped for the declaration named
+copy	L2.mc_erasedPos_unerasedPos	b	E8	erasedPos_unerasedPos	a copy, dropped for the declaration named
+copy	L2.mc_getElem_eraseIdx_erasedPos	b	E8	getElem_eraseIdx_erasedPos	a copy, dropped for the declaration named
+copy	L2.mc_plainTerm_cutSubst	b	E8	oneStar_plainTerm_cutSubst (R00OneStarCut, E7)	a copy, dropped for the declaration named
+copy	L2.mc_unerasedPos	b	E8	unerasedPos	a copy, dropped for the declaration named
+copy	L2.mc_unerasedPos_lt	b	E8	unerasedPos_lt	a copy, dropped for the declaration named
+copy	L2.mc_unerasedPos_ne	b	E8	unerasedPos_ne	a copy, dropped for the declaration named
+copy	L2.dc_rayRef_starsOf	b	E9	rayRef_starsOf (from mc_, E8)	a copy, dropped for the declaration named
+copy	L2.dc_starsOf_apply	b	E9	starsOf_apply (from mc_, E8)	a copy, dropped for the declaration named
+copy	L2.dc_subst_siteRay	b	E9	LocalisedStellar.subst_siteRay (model, GNetFusion)	a copy, dropped for the declaration named
+copy	L4.ground_indexTerm	b	E11	LocalisedStellar.ground_indexTerm (model, TestFrames), once Ground is Term.Ground	a copy, dropped for the declaration named
+copy	L4.hasVar_iff_main	b	E11	Iff.rfl once HasVar is main's	a copy, dropped for the declaration named
+copy	L3.parCount_dual	b	E14	LocalisedStellar.parCount_dual (model, MemberCount)	a copy, dropped for the declaration named
+copy	SourceStellar.FreeTermLifts.Bijection	b	G2	SourceStellar.IndexBijection (main, Indexing)	a copy, dropped for the declaration named
+copy	SourceStellar.FreeTermLifts.Bijection.trans	b	G2	SourceStellar.IndexBijection.trans	a copy, dropped for the declaration named
+copy	SourceStellar.FreeTermLifts.Ground	b	G2	SourceStellar.Term.Ground (main; G1 moves it to TermVariables; G2 adds Term.ground_iff_forall_not_hasVar)	a copy, dropped for the declaration named
+copy	SourceStellar.FreeTermLifts.HasVar	b	G2	SourceStellar.Term.HasVar (main; G1 moves it to TermVariables)	a copy, dropped for the declaration named
+copy	SourceStellar.FreeTermLifts.subst_congr	b	G2	SourceStellar.Term.subst_congr_hasVar (main; moved by G1)	a copy, dropped for the declaration named
+copy	SourceStellar.FreeTermLifts.subst_subst	b	G2	SourceStellar.SourceDualDescent.subst_subst (main, RayDuality)	a copy, dropped for the declaration named

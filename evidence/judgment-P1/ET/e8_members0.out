@@ -1,0 +1,2 @@
+  {'members': 44, 'excluded': 3, 'pairs': 582, 'undefined': 0, 'conceal_member': 582, 'conceal_typed': 582, 'conceal_located': 582, 'freeze_typed_r00': 300, 'freeze_typed_exempt': 582, 'freeze_located': 582, 'excluded [+q(x), -q(y)] [inf]': 3}
+  (undefined: a cyclic correct saturated diagram or an overflow at VB 12; counted apart)
