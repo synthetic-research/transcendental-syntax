@@ -164,6 +164,10 @@ import Experiments.LocalisedStellar.FoxTheorem
 import Experiments.LocalisedStellar.TermCategory
 import Experiments.LocalisedStellar.TermCategoryCarrable
 import Experiments.LocalisedStellar.TermCategoryZero
+import Experiments.LocalisedStellar.InstanceTerms
+import Experiments.LocalisedStellar.AdmissibleShape
+import Experiments.LocalisedStellar.HubTests
+import Experiments.LocalisedStellar.AdmissibleSeparation
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
