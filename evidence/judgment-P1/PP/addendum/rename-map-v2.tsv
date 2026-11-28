@@ -54,7 +54,7 @@ E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.not_orthogonal_v
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.not_orthogonal_varHub_of_not_connected	TranscendentalSyntax.MLL.LocalisedStellar.not_orthogonal_varHub_of_not_connected	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.orthogonal_blank_of_noClass	TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_blank_of_noClass	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.orthogonal_block	TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_block	essential		theorem
-E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.orthogonal_erase_iff	TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_erase_iff	essential		theorem
+E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.orthogonal_erase_iff	-	replaceable	LocalisedStellar.orthogonal_erasePlain_iff (model, PlainRayErasure): the same statement, with the same type hash and binders, found by E2's duplicate check (#457)	theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.orthogonal_varHub	TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_varHub	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.separated_both_ways	TranscendentalSyntax.MLL.LocalisedStellar.separated_both_ways	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.transversalAt	TranscendentalSyntax.MLL.LocalisedStellar.transversalAt	essential		def
@@ -144,7 +144,7 @@ E2	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.BlocksVariant	Transcend
 E2	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.D2AdmissibleStatement	-	inlined		def
 E2	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.Fact0Statement	-	inlined		def
 E2	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.ShapedOfAdmissibleStatement	-	inlined		def
-E2	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.instNonemptyTermSignature_probe	TranscendentalSyntax.MLL.LocalisedStellar.instNonemptyTermSignature_probe	essential		instance
+E2	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.instNonemptyTermSignature_probe	-	replaceable	the probes' global instance Nonempty (Term signature): not ported; its only users, leafPayload and shapePay, give Classical.epsilon the witness X explicitly (PP's report §8, risk 4); values equal up to proof irrelevance (E2, #457)	instance
 E2	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.payloadAt	TranscendentalSyntax.MLL.LocalisedStellar.leafPayload	essential		def
 E2	Probe.SeparationTerms	TranscendentalSyntax.MLL.ProbeR00.InstanceOn	TranscendentalSyntax.MLL.LocalisedStellar.InstanceOn	essential		def
 E2	Probe.SeparationTerms	TranscendentalSyntax.MLL.ProbeR00.SymbolsBelow	TranscendentalSyntax.MLL.LocalisedStellar.SymbolsBelow	essential		def
@@ -1110,7 +1110,7 @@ E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.exists_projection_of_i
 E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.fstCone	TranscendentalSyntax.MLL.TermCategory.fstCone	essential		def
 E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.fstCone_isPullback	TranscendentalSyntax.MLL.TermCategory.fstCone_isPullback	essential		theorem
 E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.fst_isIso_of_len_zero	TranscendentalSyntax.MLL.TermCategory.fst_isIso_of_len_zero	essential		theorem
-E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.ground_indexDot	TranscendentalSyntax.MLL.TermCategory.ground_indexDot	essential		theorem
+E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.ground_indexDot	-	replaceable	LocalisedStellar.ground_dot_indexTerm (model, TestFrames): the same statement (type hash), with the index explicit there and implicit in the probe, found by E11's duplicate check (#456)	theorem
 E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.ground_ll	TranscendentalSyntax.MLL.TermCategory.ground_ll	essential		theorem
 E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.hasSlicePullback_iff	TranscendentalSyntax.MLL.TermCategory.hasSlicePullback_iff	essential		theorem
 E11	Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.inst_ne_const	TranscendentalSyntax.MLL.TermCategory.inst_ne_const	essential		theorem
