@@ -144,7 +144,8 @@ of static composition with execution, `LocalisedStellar.LinearSector` the linear
 map, `LocalisedStellar.LinearCalculus` the calculus G_lin of linear generalised axioms,
 `LocalisedStellar.ErasedSeparation` the completeness of `~E` on the sign-tested sector,
 `LocalisedStellar.NegParArrows` Lemma S, the shape of the admissible arrows between negative
-`⅋`-products, and `LocalisedStellar.CutDerivationExamples`,
+`⅋`-products, `LocalisedStellar.CarrableTransfer` the transfer of universal properties along
+fully faithful functors, and `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -305,6 +306,8 @@ are in `LocalisedStellar.LinearSector`, `LocalisedStellar.LinearTests`,
 `LocalisedStellar.LinearPairings` and `LocalisedStellar.LinearCalculus`; the completeness of `~E`
 on the sign-tested sector, which is in `LocalisedStellar.ErasedSeparation`; Lemma S, the shape of
 the admissible arrows between negative `⅋`-products, which is in `LocalisedStellar.NegParArrows`;
+the transfer of universal properties along fully faithful functors, which is in
+`LocalisedStellar.CarrableTransfer`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of

@@ -3,6 +3,7 @@ import TranscendentalSyntax.ConstellationIdentity
 import TranscendentalSyntax.ConstellationUnion
 import TranscendentalSyntax.ConstellationLists
 import TranscendentalSyntax.RayDuality
+import TranscendentalSyntax.FreeTermLifts
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.AcyclicConstellation
