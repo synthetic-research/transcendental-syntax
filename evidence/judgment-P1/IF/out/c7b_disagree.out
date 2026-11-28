@@ -1,0 +1,18 @@
+cases: 440 (points 240, arrows 120, R00 80); passing before: A 108, B 108, C 110
+verdict differences before/after loading the extension: 0
+three-executor agreement on these cases (before): 438 of 440
+elapsed 0 s
+TY {}
+  M: [-q(c)]
+  T: [-p(x), +p(g(x,y))]
+  A: (False, {'n_diagrams': 1, 'n_classes': 1, 'overflow': True})
+  B: ('overflow', {'n_correct': 1, 'overflow': True, 'n_classes': 1, 'v': 'overflow'})
+  C cover: (True, {'classes': 1, 'exact': False, 'comps': [1, 0]})
+  C brute: (False, {'n_diagrams': 1, 'classes': 1, 'overflow': True})
+TY {}
+  M: [-q(x), +q(f(x))]
+  T: [+p(g(x,y))]
+  A: (False, {'n_diagrams': 1, 'n_classes': 1, 'overflow': True})
+  B: ('overflow', {'n_correct': 1, 'overflow': True, 'n_classes': 1, 'v': 'overflow'})
+  C cover: (True, {'classes': 1, 'exact': False, 'comps': [0, 1]})
+  C brute: (False, {'n_diagrams': 1, 'classes': 1, 'overflow': True})

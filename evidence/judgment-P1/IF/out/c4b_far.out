@@ -1,0 +1,82 @@
+== T_0
+   0       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   1       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   2       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   3       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   4       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   5       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   v       expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s(v)    expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   s^2(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   s^3(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   s^4(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+== T_1
+   0       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   1       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   2       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   3       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   4       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   5       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   v       expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s(v)    expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s^2(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   s^3(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   s^4(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+== T_2
+   0       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   1       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   2       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   3       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   4       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   5       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   v       expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s(v)    expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s^2(v)  expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s^3(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   s^4(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+== T_3
+   0       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   1       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   2       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   3       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   4       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   5       expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+   v       expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s(v)    expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s^2(v)  expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s^3(v)  expected fail  A(VB=8)=fail(>=2 classes)  A(VB=10)=fail(>=2 classes)  B=inf    C=inf        
+   s^4(v)  expected pass  A(VB=8)=pass               A(VB=10)=pass               B=pass   C=pass       
+mismatches: 0; undecided (overflow without 2 classes) entries: 0
+== controls on T_1
+   0       without blank: A=fail(0 classes)  B=fail   C=fail(0)    | tree variant: A=pass             B=pass   C=pass
+   1       without blank: A=fail(0 classes)  B=fail   C=fail(0)    | tree variant: A=fail(2 classes)  B=fail   C=fail(2)
+   3       without blank: A=fail(0 classes)  B=fail   C=fail(0)    | tree variant: A=fail(2 classes)  B=fail   C=fail(2)
+   v       without blank: A=overflow         B=inf    C=inf        | tree variant: A=fail(2 classes)  B=fail   C=fail(2)
+   s(v)    without blank: A=overflow         B=inf    C=inf        | tree variant: A=fail(2 classes)  B=fail   C=fail(2)
+   s^2(v)  without blank: A=fail(0 classes)  B=fail   C=fail(0)    | tree variant: A=fail(2 classes)  B=fail   C=fail(2)
+elapsed 0 s
+T_3  0         expected pass B=pass  C=pass 
+T_3  9         expected pass B=pass  C=pass 
+T_3  30        expected pass B=pass  C=pass 
+T_3  50        expected pass B=pass  C=pass 
+T_3  s^9(v)    expected pass B=pass  C=pass 
+T_3  s^10(v)   expected pass B=pass  C=pass 
+T_3  s^13(v)   expected pass B=pass  C=pass 
+T_3  s^26(v)   expected pass B=pass  C=pass 
+T_12 0         expected pass B=pass  C=pass 
+T_12 9         expected pass B=pass  C=pass 
+T_12 30        expected pass B=pass  C=pass 
+T_12 50        expected pass B=pass  C=pass 
+T_12 s^9(v)    expected fail B=inf   C=inf 
+T_12 s^10(v)   expected fail B=inf   C=inf 
+T_12 s^13(v)   expected pass B=pass  C=pass 
+T_12 s^26(v)   expected pass B=pass  C=pass 
+T_25 0         expected pass B=pass  C=pass 
+T_25 9         expected pass B=pass  C=pass 
+T_25 30        expected pass B=pass  C=pass 
+T_25 50        expected pass B=pass  C=pass 
+T_25 s^9(v)    expected fail B=inf   C=inf 
+T_25 s^10(v)   expected fail B=inf   C=inf 
+T_25 s^13(v)   expected fail B=inf   C=inf 
+T_25 s^26(v)   expected pass B=pass  C=pass 
+far-range mismatches: 0

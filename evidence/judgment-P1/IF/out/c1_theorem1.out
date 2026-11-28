@@ -1,0 +1,14 @@
+== N: 10 points, 201 well-formed tests (<= 3 guards, k in (0, 1, 2)), 153 malformed; max depth 5, window 14
+   executor A: 2010 pairs, 0 mismatches, 0 overflow; malformed passed: 0
+   executor B: 2010 pairs, 0 mismatches, 0 overflow; malformed passed: 0
+== N x N: 31 points, 780 well-formed tests (<= 2 guards, k in (0, 1)), 155 malformed; max depth 3, window 14
+   executor A: 24180 pairs, 0 mismatches, 0 overflow; malformed passed: 0
+   executor B: 24180 pairs, 0 mismatches, 0 overflow; malformed passed: 0
+== N + N: 11 points, 276 well-formed tests (<= 3 guards, k in (0, 1)), 157 malformed; max depth 3, window 12
+   executor A: 3036 pairs, 0 mismatches, 0 overflow; malformed passed: 0
+   executor B: 3036 pairs, 0 mismatches, 0 overflow; malformed passed: 0
+== L2: 10 points, 92 well-formed tests (<= 2 guards, k in (0, 1)), 145 malformed; max depth 3, window 12
+   executor A: 920 pairs, 0 mismatches, 0 overflow; malformed passed: 0
+   executor B: 920 pairs, 0 mismatches, 0 overflow; malformed passed: 0
+== N on executor C (cover, K = 3): 2010 pairs, 0 mismatches
+elapsed 54 s

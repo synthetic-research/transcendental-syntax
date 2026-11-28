@@ -1,0 +1,24 @@
+N     3              vs G=['3']                        k=0  A=pass     B=pass     C=pass     expected pass
+N     3              vs G=['y']                        k=0  A=pass     B=pass     C=pass     expected pass
+N     3              vs G=['3']                        k=1  A=fail     B=fail     C=fail     expected fail
+N     3              vs G=['2']                        k=1  A=pass     B=pass     C=pass     expected pass
+N     v              vs G=['0']                        k=0  A=pass     B=pass     C=pass     expected pass
+N     v              vs G=['0']                        k=1  A=fail     B=fail     C=fail     expected fail
+N     v              vs G=[]                           k=0  A=pass     B=pass     C=pass     expected pass
+N     v              vs G=[]                           k=1  A=fail     B=fail     C=fail     expected fail
+N     s^2(v)         vs G=['1']                        k=1  A=pass     B=pass     C=pass     expected pass
+N     s^2(v)         vs G=['1', 's^2(y)']              k=0  A=pass     B=pass     C=pass     expected pass
+N     s^2(v)         vs G=['0', '1']                   k=0  A=fail     B=fail     C=fail     expected fail
+('x', 'N', 'N') (v,v)          vs G=['(0,1)']                    k=1  A=pass     B=pass     C=pass     expected pass
+('x', 'N', 'N') (v,v)          vs G=['(1,1)']                    k=1  A=fail     B=fail     C=fail     expected fail
+('x', 'N', 'N') (v,w)          vs G=['(0,1)']                    k=1  A=fail     B=fail     C=fail     expected fail
+('x', 'N', 'N') (v,s(v))       vs G=['(x1,x1)']                  k=1  A=pass     B=pass     C=pass     expected pass
+('x', 'N', 'N') (v,s(v))       vs G=['(x1,s(x1))']               k=0  A=pass     B=pass     C=pass     expected pass
+('+', 'N', 'N') inl(v)         vs G=['inr(y)']                   k=1  A=pass     B=pass     C=pass     expected pass
+('+', 'N', 'N') w              vs G=['inr(y)']                   k=1  A=fail     B=fail     C=fail     expected fail
+('+', 'N', 'N') w              vs G=['inr(y)', 'inl(0)']         k=0  A=pass     B=pass     C=pass     expected pass
+L2    a:wl           vs G=['[]']                       k=1  A=pass     B=pass     C=pass     expected pass
+L2    a:wl           vs G=['xa:[]']                    k=0  A=pass     B=pass     C=pass     expected pass
+L2    xa:xa:[]       vs G=['a:b:[]']                   k=1  A=pass     B=pass     C=pass     expected pass
+L2    xa:xa:[]       vs G=['a:a:[]']                   k=1  A=fail     B=fail     C=fail     expected fail
+mismatches: 0 of 23

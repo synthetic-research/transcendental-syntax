@@ -1,0 +1,30 @@
+== bounds: VB = 10; F: 143 tests (<= 3 closed guards of length <= 2, single closed guards of length 3 with a blank star, 4 pattern guards); 14 candidates; window: lists of length < 5
+---- executor A
+(a) phi_L^0(empty) = [] OK
+(a) phi_L^1(empty) = ['[]'] OK
+(a) phi_L^2(empty) = ['[]', 'a:[]', 'b:[]', 'x:[]'] OK
+(a) phi_L^3(empty) = ['[]', 'a:[]', 'a:a:[]', 'a:b:[]', 'b:[]', 'x:[]', 'x:b:[]', 'x:x:[]'] OK
+(b) (closed lists of length <= 4)^perpperp: 14 of 14 candidates; all: True
+(c) phi_L^0({w}) = ['w'] OK
+(c) phi_L^1({w}) = ['[]', 'a:w', 'b:w', 'w', 'x:w'] OK
+(c) phi_L^2({w}) = ['[]', 'a:[]', 'a:a:[]', 'a:b:[]', 'a:b:w', 'a:w', 'b:[]', 'b:w', 'w', 'x:[]', 'x:b:[]', 'x:w', 'x:x:[]', 'x:x:w'] MISMATCH (formula ['[]', 'a:[]', 'a:b:w', 'a:w', 'b:[]', 'b:w', 'w', 'x:[]', 'x:w', 'x:x:w'])
+---- executor B
+(a) phi_L^0(empty) = [] OK
+(a) phi_L^1(empty) = ['[]'] OK
+(a) phi_L^2(empty) = ['[]', 'a:[]', 'b:[]', 'x:[]'] OK
+(a) phi_L^3(empty) = ['[]', 'a:[]', 'a:a:[]', 'a:b:[]', 'b:[]', 'x:[]', 'x:b:[]', 'x:x:[]'] OK
+(b) (closed lists of length <= 4)^perpperp: 14 of 14 candidates; all: True
+(c) phi_L^0({w}) = ['w'] OK
+(c) phi_L^1({w}) = ['[]', 'a:w', 'b:w', 'w', 'x:w'] OK
+(c) phi_L^2({w}) = ['[]', 'a:[]', 'a:a:[]', 'a:b:[]', 'a:b:w', 'a:w', 'b:[]', 'b:w', 'w', 'x:[]', 'x:b:[]', 'x:w', 'x:x:[]', 'x:x:w'] MISMATCH (formula ['[]', 'a:[]', 'a:b:w', 'a:w', 'b:[]', 'b:w', 'w', 'x:[]', 'x:w', 'x:x:w'])
+elapsed 2 s
+(d) targeted separations for the n = 2 step of (c):
+   executor A: t = a:a:[]   |Y_t| = 14; every generator member passes: True; t fails: True
+   executor A: t = a:b:[]   |Y_t| = 14; every generator member passes: True; t fails: True
+   executor A: t = x:x:[]   |Y_t| = 13; every generator member passes: True; t fails: True
+   executor A: t = x:b:[]   |Y_t| = 13; every generator member passes: True; t fails: True
+   executor B: t = a:a:[]   |Y_t| = 14; every generator member passes: True; t fails: True
+   executor B: t = a:b:[]   |Y_t| = 14; every generator member passes: True; t fails: True
+   executor B: t = x:x:[]   |Y_t| = 13; every generator member passes: True; t fails: True
+   executor B: t = x:b:[]   |Y_t| = 13; every generator member passes: True; t fails: True
+elapsed 3 s

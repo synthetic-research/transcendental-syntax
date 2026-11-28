@@ -1,0 +1,4 @@
+cases: 440 (points 240, arrows 120, R00 80); passing before: A 108, B 108, C 110
+verdict differences before/after loading the extension: 0
+three-executor agreement on these cases (before): 438 of 440
+elapsed 0 s

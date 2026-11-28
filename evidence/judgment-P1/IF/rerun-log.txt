@@ -1,0 +1,14 @@
+start 2026-11-28T10:56:44Z
+run_all 168s 2026-11-28T10:59:39Z
+c0_smoke.out identical
+c1_theorem1.out identical apart from timing and exit lines
+c2_kleene.out identical apart from timing and exit lines
+c3_theorem2.out identical apart from timing and exit lines
+c4_chatter.out identical
+c4b_far.out identical
+c4c_decided.out identical
+c5_nxn.out identical apart from timing and exit lines
+c6_lists.out identical apart from timing and exit lines
+c7_conserv.out identical
+c7b_disagree.out identical
+sc_n_check.rerun.out identical apart from timing and exit lines

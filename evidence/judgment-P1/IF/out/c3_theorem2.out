@@ -1,0 +1,9 @@
+== N, executor A: 20 random finite X (1-3 members from 7 candidates), family of 59 tests: 0 mismatches
+== N, executor B: 20 random finite X (1-3 members from 7 candidates), family of 59 tests: 0 mismatches
+== N + N, executor A: 20 random finite X (1-3 members from 8 candidates), family of 97 tests: 0 mismatches
+== N + N, executor B: 20 random finite X (1-3 members from 8 candidates), family of 97 tests: 0 mismatches
+== L2, executor A: 20 random finite X (1-3 members from 9 candidates), family of 139 tests: 0 mismatches
+== L2, executor B: 20 random finite X (1-3 members from 9 candidates), family of 139 tests: 0 mismatches
+== N x N, executor A: 12 random finite X (1-3 members from 21 candidates), family of 1409 tests: 0 mismatches
+== N x N, executor B: 12 random finite X (1-3 members from 21 candidates), family of 1409 tests: 0 mismatches
+elapsed 24 s

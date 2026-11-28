@@ -1,0 +1,36 @@
+== bounds: VB = 10; F: 509 tests (every realisable guard set of depth <= 6, k <= 1, plus the empty test); C: 11 points (s^<=5(0), s^<=4(v)) and 6 non-points
+---- executor A
+(a) phi^0(empty) = []  [expected []] OK  perp=509 ovf=0
+(a) phi^1(empty) = ['0']  [expected ['0']] OK  perp=255 ovf=0
+(a) phi^2(empty) = ['0', '1']  [expected ['0', '1']] OK  perp=128 ovf=0
+(a) phi^3(empty) = ['0', '1', '2']  [expected ['0', '1', '2']] OK  perp=65 ovf=0
+(a) phi^4(empty) = ['0', '1', '2', '3']  [expected ['0', '1', '2', '3']] OK  perp=34 ovf=0
+(a) phi^5(empty) = ['0', '1', '2', '3', '4']  [expected ['0', '1', '2', '3', '4']] OK  perp=19 ovf=0
+(b) Bas(0..6)^perpperp = 11 candidates; all points and no non-point: True  perp=9 ovf=0
+(c) phi^0({v}) = ['v']  OK  perp=255 ovf=0
+(c) phi^1({v}) = ['0', 'v', 's(v)']  OK  perp=128 ovf=0
+(c) phi^2({v}) = ['0', '1', 'v', 's(v)', 's^2(v)']  OK  perp=65 ovf=0
+(c) phi^3({v}) = ['0', '1', '2', 'v', 's(v)', 's^2(v)', 's^3(v)']  OK  perp=34 ovf=0
+(d) phi formula on 25 random finite W (within C): 0 mismatches
+(e) psi^0(empty) = []  OK
+(e) psi^1(empty) = ['0']  OK
+(e) psi^2(empty) = ['0', '2']  OK
+(e) psi^3(empty) = ['0', '2', '4']  OK
+---- executor B
+(a) phi^0(empty) = []  [expected []] OK  perp=509 ovf=0
+(a) phi^1(empty) = ['0']  [expected ['0']] OK  perp=255 ovf=0
+(a) phi^2(empty) = ['0', '1']  [expected ['0', '1']] OK  perp=128 ovf=0
+(a) phi^3(empty) = ['0', '1', '2']  [expected ['0', '1', '2']] OK  perp=65 ovf=0
+(a) phi^4(empty) = ['0', '1', '2', '3']  [expected ['0', '1', '2', '3']] OK  perp=34 ovf=0
+(a) phi^5(empty) = ['0', '1', '2', '3', '4']  [expected ['0', '1', '2', '3', '4']] OK  perp=19 ovf=0
+(b) Bas(0..6)^perpperp = 11 candidates; all points and no non-point: True  perp=9 ovf=0
+(c) phi^0({v}) = ['v']  OK  perp=255 ovf=0
+(c) phi^1({v}) = ['0', 'v', 's(v)']  OK  perp=128 ovf=0
+(c) phi^2({v}) = ['0', '1', 'v', 's(v)', 's^2(v)']  OK  perp=65 ovf=0
+(c) phi^3({v}) = ['0', '1', '2', 'v', 's(v)', 's^2(v)', 's^3(v)']  OK  perp=34 ovf=0
+(d) phi formula on 25 random finite W (within C): 0 mismatches
+(e) psi^0(empty) = []  OK
+(e) psi^1(empty) = ['0']  OK
+(e) psi^2(empty) = ['0', '2']  OK
+(e) psi^3(empty) = ['0', '2', '4']  OK
+elapsed 72 s

@@ -1,0 +1,8 @@
+M=2 executor A: |Y_M| =  2 guards; every member of X_M passes (Y_M,0): True; pair(v,v): fail (0 classes); pair(v, s v): pass
+M=2 executor B: |Y_M| =  2 guards; every member of X_M passes (Y_M,0): True; pair(v,v): fail (0 classes); pair(v, s v): pass
+M=3 executor A: |Y_M| =  6 guards; every member of X_M passes (Y_M,0): True; pair(v,v): fail (0 classes); pair(v, s v): pass
+M=3 executor B: |Y_M| =  6 guards; every member of X_M passes (Y_M,0): True; pair(v,v): fail (0 classes); pair(v, s v): pass
+M=4 executor A: |Y_M| = 12 guards; every member of X_M passes (Y_M,0): True; pair(v,v): fail (0 classes); pair(v, s v): pass
+M=4 executor B: |Y_M| = 12 guards; every member of X_M passes (Y_M,0): True; pair(v,v): fail (0 classes); pair(v, s v): pass
+(b) diagonal-avoiding shapes with parameters <= d (d = 0..5): 210 checked, 0 contain (d+1, 2d+3) [window 20]
+elapsed 1 s
