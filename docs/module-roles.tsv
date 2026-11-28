@@ -125,6 +125,7 @@ TranscendentalSyntax.ProofStructureOrthogonality	P	root
 TranscendentalSyntax.ProofStructureVehicle	P	root
 TranscendentalSyntax.ProofStructures	P	root
 TranscendentalSyntax.RayDuality	P	root
+TranscendentalSyntax.FreeTermLifts	P	root
 TranscendentalSyntax.RayInjectiveSaturation	P	root
 TranscendentalSyntax.ScopedElementaryUnification	P	root
 TranscendentalSyntax.ScopedGroundUnification	P	root

@@ -3,7 +3,8 @@ import TranscendentalSyntax.Syntax
 /-!
 # Variables and groundness of a term
 
-Two predicates on the library's terms, for any signature, and three lemmas on the first:
+Two predicates on the library's terms, for any signature, with three lemmas on the first and
+three on the second:
 - **Occurrence** (`Term.HasVar`): the variable `x` occurs in a term, at any depth, below plain
   and coloured heads alike.
 - **Renaming** (`Term.HasVar.rename`): if `x` occurs in `t`, then `ρ x` occurs in
@@ -14,30 +15,49 @@ Two predicates on the library's terms, for any signature, and three lemmas on th
   occurring in `t` give the same instance of `t`.
 - **Groundness** (`Term.Ground`): no variable occurs anywhere in the term, including below
   coloured heads; colours and polarities are kept, not erased.
+- **Groundness by occurrence** (`Term.ground_iff_forall_not_hasVar`): `t` is ground exactly
+  when no variable occurs in it.
+- **Ground terms are fixed** (`Term.subst_of_ground`): no substitution moves a ground term.
+- **Ground substitutions** (`Term.ground_subst`): if every value of `α` is ground, then so is
+  `Term.subst α t`, for every term `t`.
 
-These five are the module's public interface; it has no other declarations.
+These eight are the module's public interface; it has no other declarations.
 
-**Hypotheses.** None beyond the signature `σ`: each statement holds for all terms, renamings
-and substitutions. Equality is syntactic equality of terms.
+**Hypotheses.** None beyond the signature `σ` and those each statement names, for all terms,
+renamings and substitutions: `t.HasVar x` in `Term.HasVar.rename`,
+`(Term.underlying t).HasVar x` in `Term.HasVar.of_underlying`, agreement on the variables of `t`
+(`∀ x, t.HasVar x → θ x = η x`) in `Term.subst_congr_hasVar`, `Term.Ground t` in
+`Term.subst_of_ground`, and `∀ x, Term.Ground (α x)` in `Term.ground_subst`. Equality is
+syntactic equality of terms.
 
 **Sources.** The terms are ES2022's rays as `Syntax` defines them (Defs 2.1–2.2, colours as
 heads), with `Syntax`'s `Term.rename`, `Term.underlying` and `Term.subst`. The two predicates
 are the library's own: this module states no source result.
 
-**Its place.** A supporting module (role S), with one import, `Syntax`. Its declarations were
-moved here unchanged, with their names, statements and proofs: `Term.HasVar` and its three
-lemmas from `PartialExecutionFragment` (#184), and `Term.Ground` from
+**Its place.** A supporting module (role S), with one import, `Syntax`. Its first five
+declarations were moved here unchanged, with their names, statements and proofs: `Term.HasVar`
+and its three lemmas from `PartialExecutionFragment` (#184), and `Term.Ground` from
 `ContractionGroundValues` (#73). Both modules import this one. Later #58 (C3) promotion PRs,
 Lemma U and R00's term category among them, use these names without either module's
 imports. The move is PR G1 of the promotion package of review 32, planned in #58
 (issuecomment-7236523004) and approved by review 33 (issuecomment-7236752909).
 
+The last three are properties of syntax that came with Lemma U (`FreeTermLifts`, PR G2 of the
+same package), proved from `Syntax` and this module alone:
+- `Term.ground_iff_forall_not_hasVar` is new. It gives `Term.Ground` in the form that the
+  research probes defined groundness, `∀ x, ¬ t.HasVar x`.
+- `Term.subst_of_ground` is the Lemma U probe's (`Probe/FreeTermLifts.lean`), stated with
+  `Term.Ground`. `Term.ground_subst` is the D2 probe's (`Probe/SeparationTerms.lean`),
+  unchanged but for its namespace. Both probes are on `research/c3-r00-products` at 408998d.
+- `Term.ground_subst` is kept beside the localised stellar model's `ground_subst`
+  (`Experiments`), which states it for that model's signature only.
+
 **Not claimed.** `Term.HasVar` is occurrence in one term: nothing here concerns variables
-shared between rays or stars. `Term.Ground` is the structural notion. That a ground term is
-fixed by every substitution is not stated here: `ScopedTerm.subst_ground`
-(`ScopedGroundUnification`) states it for scoped terms, and on the localised stellar model's
-signature `LocalisedStellar.ground_iff_forall_subst_eq` (`Experiments`) shows the two
-notions agree.
+shared between rays or stars. `Term.Ground` is the structural notion. The converse of
+`Term.subst_of_ground`, that a term fixed by every substitution is ground, is not stated here:
+on the localised stellar model's signature, `LocalisedStellar.ground_iff_forall_subst_eq`
+(`Experiments`) states both directions. For scoped terms, `ScopedTerm.subst_ground`
+(`ScopedGroundUnification`) states that a ground term is fixed by every substitution.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -80,9 +100,40 @@ theorem Term.subst_congr_hasVar (θ η : Nat → Term σ) {t : Term σ}
       exact congrArg (Term.app head) (funext fun i => ih i fun x hx => h x ⟨i, hx⟩)
 
 /-- A source term is ground if it contains no variables anywhere, including
-below coloured constructors. -/
+below coloured constructors. Groundness does not depend on the colouring: the definition
+looks only at the variables, and treats plain and coloured heads alike. -/
 def Term.Ground {σ : Signature} : Term σ → Prop
   | .var _ => False
   | .app head args => ∀ i : Fin head.arity, Ground (args i)
+
+/-- A term is ground exactly when no variable occurs in it. -/
+theorem Term.ground_iff_forall_not_hasVar {t : Term σ} :
+    Term.Ground t ↔ ∀ x, ¬ t.HasVar x := by
+  induction t with
+  | var y =>
+      constructor
+      · intro h
+        exact h.elim
+      · intro h
+        exact h y rfl
+  | app head args ih =>
+      constructor
+      · rintro h x ⟨i, hx⟩
+        exact (ih i).mp (h i) x hx
+      · intro h i
+        exact (ih i).mpr fun x hx => h x ⟨i, hx⟩
+
+/-- A ground term is fixed by every substitution. -/
+theorem Term.subst_of_ground {t : Term σ} (h : Term.Ground t) (θ : Nat → Term σ) :
+    Term.subst θ t = t := by
+  rw [Term.subst_congr_hasVar θ (fun x => .var x)
+    (fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp h x))]
+  exact Term.subst_var t
+
+/-- A ground substitution grounds a term. -/
+theorem Term.ground_subst {α : Nat → Term σ} (hα : ∀ x, Term.Ground (α x)) :
+    ∀ t : Term σ, Term.Ground (Term.subst α t)
+  | .var x => hα x
+  | .app _ args => fun i => Term.ground_subst hα (args i)
 
 end TranscendentalSyntax.SourceStellar
