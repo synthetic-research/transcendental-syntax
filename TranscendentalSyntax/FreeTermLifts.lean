@@ -84,10 +84,20 @@ substitutions. Beyond these, the theorems assume exactly the following:
 - `lifts_bijection`, `subst_eq_subst_iff`, `hasVar_iff_subterm`, `hasVar_subst`, `comp_precomp`,
   `Subterm.refl`, `subtermAt_nil`, `subtermAt_var_cons` and `subtermAt_app_cons`: nothing.
 
-**Variables.** Substitutions act on all variables `Nat`. For a tuple in `E`'s variables
-`y₁ … y_m` only, with values in the terms over a stage `Δ`, take `A y` to be the terms over `Δ` of
-`y`'s sort for each `y_j`, and `A y := (· = .var y)` for every other `y`: those variables are
-unused, and their factors in `UnusedAssignment` are singletons.
+**Variables, and the padding of unused slots.** Substitutions act on all variables `Nat`. For a
+tuple in `E`'s variables `y₁ … y_m` only, with values in the terms over a stage `Δ`, take `A y` to
+be the terms over `Δ` of `y`'s sort for each `y_j`, and `A y := (· = .var y)` for every other `y`:
+those variables are unused, and their factors in `UnusedAssignment` are singletons.
+- **This padding is pointwise.** It is correct for the bijection at one stage, but it is not
+  automatically compatible with an arbitrary substitution of the stage. For example, let `E` use
+  the variable 0 only, let `Δ` use the variable 1, and let `τ` send 1 to `.var 2`. The slot
+  `y = 1` lies outside `E`, so it is padded with `.var 1`. If `A'` pads it the same way, then `hτ`
+  fails at `y = 1`: `(.var 1).subst τ` is `.var 2`, which `A' 1` excludes.
+- **Naturality for finite contexts** therefore needs a compatible padding, for example a reserved
+  dummy variable that every reindexing fixes, or an explicit transport or normalisation of the
+  inactive slots. Neither is formalised here. The naturality results (`Lifts.precomp`,
+  `UnusedAssignment.precomp`, `restrict_precomp` and `Solvable.precomp`) are conditional on `hτ`,
+  as they should be.
 
 **Source contract.** The library's terms: ES2022's rays (Defs 2.1–2.6, colours as heads), as
 `Syntax` defines them, for any signature `σ` and any index type `K`, with `Syntax`'s `Term.subst`
@@ -102,6 +112,13 @@ No `hMGU`.
   Lemma U excludes *varying* proof relevance only, not proof relevance (review 29's correction,
   #58 issuecomment-7226312781, §1). Over every `s` with a lift, the lifts are in bijection with one
   set, which depends on `A` and `p` but not on `s`.
+- That this set is independent of the stage. At a fixed stage, `UnusedAssignment A p` does not
+  depend on `s`; it can depend on the stage, which the typing `A` encodes. This matters for any
+  later claim about categories with families.
+- Naturality of the abstract form. A `TuplePresentation` presents three hom-sets at one stage, and
+  supplies no maps between stages, so `TuplePresentation.sections_bijection` is pointwise: a
+  bijection at that stage. The naturality square is proved only for the concrete lifts, along a
+  substitution `τ` that satisfies `hτ` (`restrict_precomp`).
 - The record's corollary, that in such a category every family with comprehension is a
   proposition times a constant type: it is a hand argument, not stated here.
 - That R00's term category Fam_×(M) is an instance. Encoded by their term tuples, its arrows satisfy
@@ -169,7 +186,9 @@ given explicitly.
   `TermVariables`, stated with `Term.Ground` for the probe's `Ground t := ∀ x, ¬ HasVar x t`. In
   its proof, `h x` becomes `Term.ground_iff_forall_not_hasVar.mp h x`.
 - **Docstrings.** The header is new. `subst_eq_subst_iff`'s docstring names its right-to-left half,
-  and `termTuples`' says how the abstract form applies to it, with the new names.
+  and `termTuples`' says how the abstract form applies to it, with the new names. After the review
+  of #452, `restrict_precomp`'s docstring states its condition `hτ`, and
+  `TuplePresentation.sections_bijection`'s that it is pointwise.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.FreeTermLifts
@@ -456,7 +475,8 @@ def UnusedAssignment.precomp (hτ : ∀ y v, A y v → A' y (v.subst τ)) {p : K
   fun y => ⟨(v y).1.subst τ, hτ y.1 _ (v y).2⟩
 
 /-- **Lemma U(c)**: restriction commutes with precomposition, so the bijection of Lemma U(b) is
-natural in the stage. -/
+natural in the stage, along every `τ` that satisfies `hτ`. The module header's section on
+variables shows a padding of the unused slots for which `hτ` fails. -/
 theorem restrict_precomp (hτ : ∀ y v, A y v → A' y (v.subst τ)) {p s : K → Term σ}
     (u : Lifts A p s) : restrict (u.precomp hτ) = (restrict u).precomp hτ :=
   rfl
@@ -517,7 +537,9 @@ theorem exists_iff_solvable (p : HomEΓ) (s : HomΔΓ) :
     fun ⟨θ, hθ⟩ => let u := (P.liftsOfArrows p s).backward ⟨θ, hθ⟩; ⟨u.1, u.2⟩⟩
 
 /-- **Lemma U, abstract form**: under (U1)–(U4), the arrows `u : Δ → E` with `p ∘ u = s` are none,
-or in bijection with the typed assignments of the variables that `p`'s tuple does not use. -/
+or in bijection with the typed assignments of the variables that `p`'s tuple does not use. The
+bijection is pointwise, at the presentation's one stage `Δ`: a `TuplePresentation` supplies no
+maps between stages, and no naturality is stated for it (compare `restrict_precomp`). -/
 theorem sections_bijection (p : HomEΓ) (s : HomΔΓ) :
     Nonempty (IndexBijection {u : HomΔE // P.comp p u = s}
       (PLift (∃ u, P.comp p u = s) × UnusedAssignment P.sort (P.tupleEΓ p))) :=

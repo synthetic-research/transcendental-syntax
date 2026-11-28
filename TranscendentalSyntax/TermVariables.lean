@@ -100,7 +100,8 @@ theorem Term.subst_congr_hasVar (θ η : Nat → Term σ) {t : Term σ}
       exact congrArg (Term.app head) (funext fun i => ih i fun x hx => h x ⟨i, hx⟩)
 
 /-- A source term is ground if it contains no variables anywhere, including
-below coloured constructors. -/
+below coloured constructors. Groundness does not depend on the colouring: the definition
+looks only at the variables, and treats plain and coloured heads alike. -/
 def Term.Ground {σ : Signature} : Term σ → Prop
   | .var _ => False
   | .app head args => ∀ i : Fin head.arity, Ground (args i)
