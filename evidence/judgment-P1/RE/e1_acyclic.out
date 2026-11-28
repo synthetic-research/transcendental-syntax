@@ -1,0 +1,14 @@
+Phi' = [+i(0), -o(a)] + [+i(1), -k(0)] + [+i(y+2), -o(b)] + [+k(0), -o(b)]   SCT True  acyclic call graph: True
+Psi  = [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(y+2), -o(b)]  (the link at k executed)
+(i): separating tests by kind: {'generic': 8, 'free': 3}
+      [-i(v)] + none         Phi': fail  (2 classes)   Psi: pass  (1 classes)
+      [-i(v)] + eps          Phi': fail  (2 classes)   Psi: pass  (1 classes)
+      [-i(v)] + [+o(b)]      Phi': fail  (2 classes)   Psi: pass  (1 classes)
+      point-free none        Phi': fail  (2 classes)   Psi: pass  (1 classes)
+      point-free eps         Phi': fail  (2 classes)   Psi: pass  (1 classes)
+      point-free [+o(b)]     Phi': fail  (2 classes)   Psi: pass  (1 classes)
+(ii): separating tests by kind: none
+
+Phi'' = [+i(0), -k(0)] + [+k(0), -o(a)] + [+i(y+1), -o(b)]  (0 routed through k instead of 1)
+(i): Phi' vs Phi'' separated by 6 tests, e.g. [-i(v)] + [+o(b)]: fail (2 classes) vs pass (1 classes)
+(ii): Phi' vs Phi'' separated by 0 tests

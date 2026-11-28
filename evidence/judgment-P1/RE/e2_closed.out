@@ -1,0 +1,36 @@
+Bounds: inputs n = 0..nmax per constellation; RE anchored search VB = run length + 4;
+        unanchored searches (RE and VIK) VB = run length + 4.
+  is-even (H)          n=0..7 done (1s)
+  fold(2,a,not)        n=0..5 done (2s)
+  doubling             n=0..4 done (3s)
+  fold(Nx2) halving    n=0..4 done (4s)
+  fold(NxN) troot      n=0..4 done (10s)
+
+(A) RE anchored at the point: 270/270 cases agree with the run prediction; overflow in 0
+(B) RE unanchored:            270/270 agree on point-diagrams; 0 correct saturated diagrams without the point (blank stars excluded); overflow in 270 (generic chains)
+(C) VIK enumerate_diagrams:   270/270 agree on point-diagrams; 0 correct saturated diagrams without the point (blank stars excluded); overflow in 270 (generic chains)
+
+(D) VH diagrams() on is-even, typed duality Dc, against [-i(n)] + [+o(w)]:
+   n=0 VB=5: correct saturated with the point: 1 ['[]']; without the point: 0; overflow True
+   n=1 VB=6: correct saturated with the point: 1 ['[]']; without the point: 0; overflow True
+   n=2 VB=7: correct saturated with the point: 1 ['[]']; without the point: 0; overflow True
+   n=3 VB=8: correct saturated with the point: 1 ['[]']; without the point: 0; overflow True
+   n=4 VB=9: correct saturated with the point: 1 ['[]']; without the point: 0; overflow True
+   n=5 VB=10: correct saturated with the point: 1 ['[]']; without the point: 0; overflow True
+   n=6 VB=11: correct saturated with the point: 1 ['[]']; without the point: 0; overflow True
+(10s)
+
+(D2) VH, thesis 61.3 form: Ex(is-even + [-i(n)]) with no consumer (the free -o ray is the output):
+   n=0: ['[-o(a^)]']   (diagrams without the point: 0; overflow True)
+   n=1: ['[-o(b^)]']   (diagrams without the point: 0; overflow True)
+   n=2: ['[-o(a^)]']   (diagrams without the point: 0; overflow True)
+   n=3: ['[-o(b^)]']   (diagrams without the point: 0; overflow True)
+   n=4: ['[-o(a^)]']   (diagrams without the point: 0; overflow True)
+   n=5: ['[-o(b^)]']   (diagrams without the point: 0; overflow True)
+   n=6: ['[-o(a^)]']   (diagrams without the point: 0; overflow True)
+
+(E) RE anchored search: number of SOLVABLE partial diagrams containing the point, against
+    the run length (prediction: run length + 1 prefixes, + 1 with the consumer eps):
+   is-even (H)        n:visited/run-length  0:3/1  1:3/1  2:4/2  3:4/2  4:5/3  5:5/3  6:6/4  7:6/4
+   fold(2,a,not)      n:visited/run-length  0:4/2  1:5/3  2:6/4  3:7/5  4:8/6  5:9/7
+   doubling           n:visited/run-length  0:4/2  1:5/3  2:6/4  3:7/5  4:8/6

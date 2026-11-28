@@ -1,0 +1,60 @@
+Part 1. Composites g.f (cut kept) and partial execution; functions checked on n = 0..30.
+        Full execution: correct saturated diagrams of the union alone at vertex bounds 6/10/14.
+  is-even o s                cut-union: 8 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   5 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [7, 15, 23]
+                               sample of the normal form: [+i(0), -o(b)]  [+i(1), -o(a)]  [+i(2), -o(b)]  [+i(3), -o(a)]
+  is-even o pred             cut-union: 9 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   7 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [9, 17, 25]
+  is-even o (n+2)            cut-union: 8 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   4 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [6, 14, 22]
+  is-even o const0           cut-union: 8 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   4 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [1, 1, 1]
+  not o is-even              cut-union: 9 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   6 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [8, 16, 24]
+  const a o is-even          cut-union: 8 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   6 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [8, 16, 24]
+  pi1 o fold(Nx2) = halving  cut-union: 6 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   4 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [3, 7, 11]
+  pi1 o fold(NxN) = troot    cut-union: 6 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   4 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [3, 7, 11]
+  is-even o doubling         cut-union: 10 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   8 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [2, 4, 6]
+  halving o doubling         cut-union: 8 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   6 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [1, 2, 4]
+                               sample of the normal form: [+i(0), -o(0)]  [+i(1), -o(1)]
+  doubling o halving         cut-union: 8 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   6 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [2, 4, 7]
+  is-even o troot            cut-union: 11 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   9 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [3, 6, 10]
+  troot o doubling           cut-union: 8 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   6 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [1, 2, 4]
+  pred o s (PM o PM)         cut-union: 4 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             partial:   1 stars, B_rec=yes det=True disj=True exh=True SCT=True; 0 mismatches
+                             full execution of the cut-union, diagrams at VB 6/10/14: [1, 1, 1]
+                               sample of the normal form: [+i(x), -o(x)]
+  (8s)
+
+Part 2. Closure principle on the union f + K + g + T, four forms: member g.f (cut kept) |
+        member f, test K+g+T | member g, test f+K+T | member: the partial execution of g.f.
+        Closed sequent tests (judgment (b)); generic points (existential, for the equality);
+        H's literal inst (a remark on (a)).  Vertex bound 12; inst groundings at depth 2.
+  is-even o s            (ii): closed tests 16/16 agree; generic points 8/8 agree; H-inst changes the f-half on 12 and the g-half on 12 closed tests
+  is-even o s            (i): closed tests 16/16 agree; generic points 8/8 agree
+  not o is-even          (ii): closed tests 16/16 agree; generic points 8/8 agree; H-inst changes the f-half on 12 and the g-half on 12 closed tests
+  not o is-even          (i): closed tests 16/16 agree; generic points 8/8 agree
+  is-even o doubling     (ii): closed tests 16/16 agree; generic points 8/8 agree; H-inst changes the f-half on 12 and the g-half on 12 closed tests
+  is-even o doubling     (i): closed tests 16/16 agree; generic points 8/8 agree
+  (11s)

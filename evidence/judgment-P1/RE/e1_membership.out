@@ -1,0 +1,7 @@
+is-even, reading (i), closed points 0..6 (judgment (b))        verdicts: {'pass': 21}
+is-even, reading (i), generic and partial points v, s v, ss v  verdicts: {'fail': 9}
+is-even, reading (ii), closed points 0..6 (judgment (b))        verdicts: {'pass': 21}
+is-even, reading (ii), generic and partial points v, s v, ss v  verdicts: {'pass?': 9}
+
+f0 (RJ)                                shape violations: ['S2 shape: [+i(b)]']; universe: (False, 'member not in B_rec')
+f0 with a tail at a head-less site k   shape violations: ['S7 no head at internal site k']; universe: (False, 'member not in B_rec')
