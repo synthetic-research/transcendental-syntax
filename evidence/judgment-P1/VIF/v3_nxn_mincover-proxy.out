@@ -1,0 +1,23 @@
+(a) compactness (SC):
+   M = 2: |Y_M| =  2; every member of X_M passes (Y_M, 0): True; pair(v, v): fail
+   M = 3: |Y_M| =  6; every member of X_M passes (Y_M, 0): True; pair(v, v): fail
+   M = 4: |Y_M| = 12; every member of X_M passes (Y_M, 0): True; pair(v, v): fail
+   M = 5: |Y_M| = 20; every member of X_M passes (Y_M, 0): True; pair(v, v): fail
+(b) least number of D-avoiding sets meeting every member of the truncation X_M:
+   SC: off-diagonal points          t = pair(s^0 x, s^0 x), criterion: member                     M=3:4 M=4:6 M=5:8 M=6:>8 M=8:>8 M=10:>8
+   rows {p} x up(p+1)               t = pair(s^0 x, s^0 x), criterion: non-member (Delta_1)       M=3:1 M=4:1 M=5:1 M=6:1 M=8:1 M=10:1
+   rows {p} x up(2p+1)              t = pair(s^0 x, s^0 x), criterion: member                     M=3:1 M=4:1 M=5:1 M=6:1 M=8:1 M=10:1
+   points (p, p+1)                  t = pair(s^0 x, s^0 x), criterion: non-member (Delta_1)       M=3:1 M=4:1 M=5:1 M=6:1 M=8:1 M=10:1
+   points (p, 2p+1)                 t = pair(s^0 x, s^0 x), criterion: member                     M=3:3 M=4:4 M=5:5 M=6:6 M=8:8 M=10:>8
+   (even, odd) points: TFa (x)      t = pair(s^1 x, s^1 x), criterion: member                     M=3:2 M=4:3 M=5:4 M=6:5 M=8:7 M=10:>8
+   quadrants up(p) x up(p+3)        t = pair(s^0 x, s^0 x), criterion: non-member (one diagonal)  M=3:1 M=4:1 M=5:1 M=6:1 M=8:1 M=10:1
+   points (p, p+1) and (p+1, p)     t = pair(s^0 x, s^0 x), criterion: non-member (Delta_1, Delta_-1) M=3:2 M=4:2 M=5:2 M=6:2 M=8:2 M=10:2
+   columns up(q+1+q) x {q}          t = pair(s^0 x, s^0 x), criterion: member                     M=3:1 M=4:1 M=5:1 M=6:1 M=8:1 M=10:1
+    executor checks of the separating tests (members up to depth 7, pair(x, y) included):
+     rows {p} x up(p+1)             guards ['(x,s(x))']: members pass True, pair(v, v) fail
+     points (p, p+1)                guards ['(x,s(x))']: members pass True, pair(v, v) fail
+     quadrants up(p) x up(p+3)      guards ['(x,s(x))']: members pass True, pair(v, v) fail
+     points (p, p+1) and (p+1, p)   guards ['(x,s(x))', '(s(x),x)']: members pass True, pair(v, v) fail
+(c) G1 at N x N inside a family: Bas = closed points in [0, 5]^2
+   family 1384 tests, Bas^perp in it: 9 tests (all exhaustive or empty: True); members among 8 candidates: ['(1,2)', '(v,v)', '(s(v),v)', '(v,s^2(v))', '(x,y)', 'w', '(1,v)', '(s^2(v),1)']
+total mismatches 0; elapsed 6 s

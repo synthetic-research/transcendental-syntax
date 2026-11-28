@@ -1,0 +1,48 @@
+0 vs empty test          expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+0 vs blank               expected fail     got fail     {'n_correct': 2, 'overflow': False, 'n_classes': 2} 
+0 vs eps                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+v vs eps                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+v vs ({0},1)             expected fail     got fail     {'n_correct': 2, 'overflow': False, 'n_classes': 2} 
+3 vs ({0},1)             expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s2v vs ({0,1},0)         expected fail     got fail     {'n_correct': 0, 'overflow': False, 'n_classes': 0} 
+s2v vs D_2               expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+v vs D_2 + blank         expected fail     got fail     {'n_correct': 4, 'overflow': False, 'n_classes': 2} 
+unifiable guards         expected h3c      got h3c      {} 
+- ray in test            expected fail     got fail     {'n_correct': 2, 'overflow': False, 'n_classes': 2} 
+two + rays one star      expected h3c      got h3c      {} 
+ill-typed                expected untyped  got untyped  {} 
+0 vs T_0                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+1 vs T_0                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+2 vs T_0                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+3 vs T_0                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+4 vs T_0                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^0(v) vs T_0            expected inf      got inf      {'n_correct': 2, 'overflow': False, 'why': 'P1'} 
+s^1(v) vs T_0            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^2(v) vs T_0            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^3(v) vs T_0            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^4(v) vs T_0            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+0 vs T_1                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+1 vs T_1                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+2 vs T_1                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+3 vs T_1                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+4 vs T_1                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^0(v) vs T_1            expected inf      got inf      {'n_correct': 2, 'overflow': False, 'why': 'P1'} 
+s^1(v) vs T_1            expected inf      got inf      {'n_correct': 2, 'overflow': False, 'why': 'P1'} 
+s^2(v) vs T_1            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^3(v) vs T_1            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^4(v) vs T_1            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+0 vs T_2                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+1 vs T_2                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+2 vs T_2                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+3 vs T_2                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+4 vs T_2                 expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^0(v) vs T_2            expected inf      got inf      {'n_correct': 2, 'overflow': False, 'why': 'P1'} 
+s^1(v) vs T_2            expected inf      got inf      {'n_correct': 2, 'overflow': False, 'why': 'P1'} 
+s^2(v) vs T_2            expected inf      got inf      {'n_correct': 2, 'overflow': False, 'why': 'P1'} 
+s^3(v) vs T_2            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+s^4(v) vs T_2            expected pass     got pass     {'n_correct': 1, 'overflow': False, 'n_classes': 1} 
+TFa cyclic at 2: a      expected pass  got pass
+TFa cyclic at 2: b      expected pass  got pass
+TFa cyclic at 2: w      expected inf   got inf
+TFa cyclic at 2: inl(u1) expected pass  got pass
+mismatches: 0; elapsed 0.0 s

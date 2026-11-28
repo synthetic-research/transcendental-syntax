@@ -1,0 +1,30 @@
+(a) T_m, m <= 4: closed n <= 8, s^j(v) j <= 6, VB = 8 and 10
+   T_0: 0:pass 1:pass 2:pass 3:pass 4:pass 5:pass 6:pass 7:pass 8:pass v:inf s(v):pass s^2(v):pass s^3(v):pass s^4(v):pass s^5(v):pass s^6(v):pass
+   T_1: 0:pass 1:pass 2:pass 3:pass 4:pass 5:pass 6:pass 7:pass 8:pass v:inf s(v):inf s^2(v):pass s^3(v):pass s^4(v):pass s^5(v):pass s^6(v):pass
+   T_2: 0:pass 1:pass 2:pass 3:pass 4:pass 5:pass 6:pass 7:pass 8:pass v:inf s(v):inf s^2(v):inf s^3(v):pass s^4(v):pass s^5(v):pass s^6(v):pass
+   T_3: 0:pass 1:pass 2:pass 3:pass 4:pass 5:pass 6:pass 7:pass 8:pass v:inf s(v):inf s^2(v):inf s^3(v):inf s^4(v):pass s^5(v):pass s^6(v):pass
+   T_4: 0:pass 1:pass 2:pass 3:pass 4:pass 5:pass 6:pass 7:pass 8:pass v:inf s(v):inf s^2(v):inf s^3(v):inf s^4(v):inf s^5(v):pass s^6(v):pass
+   far pairs (m in 7, 15, 30; n up to 60; j up to 31): 42 checked
+   controls on T_1:
+     0      without blank: fail   tree variant: pass
+     1      without blank: fail   tree variant: fail
+     3      without blank: fail   tree variant: fail
+     v      without blank: inf    tree variant: fail
+     s(v)   without blank: inf    tree variant: fail
+     s^2(v) without blank: fail   tree variant: fail
+(a) mismatches 0, undecided (overflow) 0
+(b) two closed guards C(c1, c2) at three sorts
+   N                      guards 2, 5: 2:pass 5:pass 4:pass v:inf s^3(v):pass s^5(v):pass s^2(v):inf
+   ('x', 'N', 'N')        guards (1,1), (2,3): (1,1):pass (2,3):pass (p,p):pass (p,r):inf (s(p),s(p)):pass (p,s^2(p)):pass (s(p),s^2(p)):pass
+   ('x', ('+', '1', '1'), 'N') guards (a,0), (b,0): (a,0):pass (c,0):inf (c,1):pass (a,p):pass
+(b) mismatches 0
+(c) phi at L': T_0 in ({z} u s(X))^perp for every X of points; v fails T_0
+   z and s(t) for 12 sample points t (closed 0..5, s^j(v) j <= 5) pass T_0: True; v against T_0: inf
+   so v is in no phi(X) at L', the chain from {v} is not increasing ({v} not in phi({v})), and T_N is not phi-closed (among points)
+(d) co-points at L'
+   every numeral 0..9 passes T_0..T_3: True
+   v: eps pass, T_2 inf;  observer []: empty test pass, T_2 inf;  s^3(v): T_2 pass, T_3 inf
+(e) eta-ref at L': eps vs D_1 vs D_2 against random member-side observers
+   1500 typed observers, 154 pass at least one, 0 separating, 0 with an overflow (skipped)
+(f) Lemma C at L': [-l(v), -q(a)] against the empty test: pass, against eps: pass
+total mismatches 0; elapsed 1 s

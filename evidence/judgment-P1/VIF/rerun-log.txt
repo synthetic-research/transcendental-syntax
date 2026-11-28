@@ -1,0 +1,18 @@
+start 2026-11-28T11:57:11Z
+v0_smoke exit 0
+v1_theorem1 exit 0
+v2_kleene exit 0
+v3_nxn exit 0
+v4_chatter exit 0
+v5_exact_lists_sums exit 0
+v6_conserv_cmp exit 0
+run_all 62s 2026-11-28T11:58:20Z
+v0_smoke.out identical
+v1_theorem1.out identical apart from timing lines
+v2_kleene.out identical apart from timing lines
+v2_kleene_edge-artefact.out (not rerun: an earlier run kept by VIF)
+v3_nxn.out identical apart from timing lines
+v3_nxn_mincover-proxy.out (not rerun: an earlier run kept by VIF)
+v4_chatter.out identical apart from timing lines
+v5_exact_lists_sums.out identical apart from timing lines
+v6_conserv_cmp.out identical

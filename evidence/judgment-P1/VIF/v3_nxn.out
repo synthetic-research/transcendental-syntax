@@ -1,0 +1,27 @@
+(a) compactness (SC):
+   M = 2: |Y_M| =  2; every member of X_M passes (Y_M, 0): True; pair(v, v): fail
+   M = 3: |Y_M| =  6; every member of X_M passes (Y_M, 0): True; pair(v, v): fail
+   M = 4: |Y_M| = 12; every member of X_M passes (Y_M, 0): True; pair(v, v): fail
+   M = 5: |Y_M| = 20; every member of X_M passes (Y_M, 0): True; pair(v, v): fail
+(b) the escape criterion, exactly: for each parameter bound Q, the number of members of the
+    truncation X_M that miss W_Q (unbounded in M for every Q  <=>  t in X^perpperp):
+   SC: off-diagonal points        t = pair(s^0 x, s^0 x), criterion member                         misses at M = 6/12/24: Q=1:6/72/420  Q=3:0/20/272  Q=6:0/0/110
+   rows {p} x up(p+1)             t = pair(s^0 x, s^0 x), criterion non-member (Delta_1)           misses at M = 6/12/24: Q=1:0/0/0  Q=3:0/0/0  Q=6:0/0/0
+   rows {p} x up(2p+1)            t = pair(s^0 x, s^0 x), criterion member                         misses at M = 6/12/24: Q=1:4/10/22  Q=3:2/8/20  Q=6:0/5/17
+   points (p, p+1)                t = pair(s^0 x, s^0 x), criterion non-member (Delta_1)           misses at M = 6/12/24: Q=1:0/0/0  Q=3:0/0/0  Q=6:0/0/0
+   points (p, 2p+1)               t = pair(s^0 x, s^0 x), criterion member                         misses at M = 6/12/24: Q=1:4/10/22  Q=3:2/8/20  Q=6:0/5/17
+   (even, odd) points: TFa (x)    t = pair(s^1 x, s^1 x), criterion member                         misses at M = 6/12/24: Q=1:1/16/100  Q=3:0/4/64  Q=6:0/0/30
+   quadrants up(p) x up(p+3)      t = pair(s^0 x, s^0 x), criterion non-member (one diagonal)      misses at M = 6/12/24: Q=1:0/0/0  Q=3:0/0/0  Q=6:0/0/0
+   points (p, p+1) and (p+1, p)   t = pair(s^0 x, s^0 x), criterion non-member (Delta_1, Delta_-1) misses at M = 6/12/24: Q=1:0/0/0  Q=3:0/0/0  Q=6:0/0/0
+   columns up(2q+1) x {q}         t = pair(s^0 x, s^0 x), criterion member                         misses at M = 6/12/24: Q=1:4/10/22  Q=3:2/8/20  Q=6:0/5/17
+   diagonal rays D(p, 2p+1)       t = pair(s^0 x, s^0 x), criterion member                         misses at M = 6/12/24: Q=1:4/10/22  Q=3:2/8/20  Q=6:0/5/17
+    executor checks of the separating tests (members up to depth 7, pair(x, y) included):
+     rows {p} x up(p+1)             guards ['(x,s(x))']: members pass True, pair(v, v) fail
+     points (p, p+1)                guards ['(x,s(x))']: members pass True, pair(v, v) fail
+     quadrants up(p) x up(p+3)      guards ['(x,s(x))']: members pass True, pair(v, v) fail
+     points (p, p+1) and (p+1, p)   guards ['(x,s(x))', '(s(x),x)']: members pass True, pair(v, v) fail
+(c) G1 at N x N inside a family: Bas = closed points in [0, 5]^2
+   family 1384 tests, Bas^perp in it: 9 tests (all exhaustive or empty: True); members among 8 candidates: ['(1,2)', '(v,v)', '(s(v),v)', '(v,s^2(v))', '(x,y)', 'w', '(1,v)', '(s^2(v),1)']
+(d) Theorem 2 for random FINITE X at N x N (correlated members and candidates included)
+   25 random X (1-3 members from 40 pool terms), 1000 candidate checks: 0 mismatches
+total mismatches 0; elapsed 13 s

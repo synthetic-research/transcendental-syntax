@@ -1,0 +1,21 @@
+(a) complements of terms without a repeated infinite-sort variable:
+   N                            120 terms: 120 complements exact on the window; executor: 15 of 15 separate
+   ('x', 'N', 'N')              112 terms: 112 complements exact on the window; executor: 15 of 15 separate
+   ('+', 'N', 'N')              120 terms: 120 complements exact on the window; executor: 15 of 15 separate
+   ('x', ('+', '1', '1'), 'N')  120 terms: 120 complements exact on the window; executor: 15 of 15 separate
+   ('x', ('x', ('+', '1', '1'), 'N'), ('+', '1', '1')) 120 terms: 120 complements exact on the window; executor: 15 of 15 separate
+   L2                           120 terms: 120 complements exact on the window; executor: 15 of 15 separate
+   LN                           114 terms: 114 complements exact on the window; executor: 15 of 15 separate
+   TR                            99 terms:  99 complements exact on the window; executor: 15 of 15 separate
+(b) lists over 2, phi_L stages; window: lists of length < 6
+   phi_L^0(empty) = []
+   phi_L^1(empty)   predicted on the 15 candidates: ['[]']; perp in F_L: 44; all confirmed
+   phi_L^2(empty)   predicted on the 15 candidates: ['[]', 'a:[]', 'b:[]', 'x:[]']; perp in F_L: 12; all confirmed
+   phi_L^3(empty)   predicted on the 15 candidates: ['[]', 'a:[]', 'a:a:[]', 'a:b:[]', 'b:[]', 'x:[]', 'x:b:[]', 'x:x:[]']; perp in F_L: 4; all confirmed
+   phi_L^0({w}) = [w]
+   phi_L^1({w})     predicted on the 15 candidates: ['[]', 'a:w', 'b:w', 'w', 'x:w']; perp in F_L: 15; all confirmed
+   phi_L^2({w})     predicted on the 15 candidates: ['[]', 'a:[]', 'a:b:w', 'a:w', 'b:[]', 'b:w', 'w', 'x:[]', 'x:w', 'x:x:w']; perp in F_L: 4; all confirmed
+(c) N + N: the sum formula for G, H in B_N (random finite generators)
+   member check family F_S: 627 tests (<= 3 guards from inl/inr of 0..3 and s^j(y), j <= 3, and w)
+   30 random (G, H), 15 candidates each: 0 mismatches
+total mismatches 0; elapsed 19 s

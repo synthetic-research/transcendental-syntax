@@ -1,0 +1,16 @@
+Part A: Theorem 1 (my executor, VB = 10)
+== N            10 points,  201 tests (<= 3 guards, k in (0, 1, 2)), 153 malformed:   2010 pairs, 0 mismatches, 0 overflow; malformed passed 0
+== N x N        31 points,  780 tests (<= 2 guards, k in (0, 1)), 155 malformed:  24180 pairs, 0 mismatches, 0 overflow; malformed passed 0
+== N + N        11 points,  276 tests (<= 3 guards, k in (0, 1)), 157 malformed:   3036 pairs, 0 mismatches, 0 overflow; malformed passed 0
+== L2           10 points,   92 tests (<= 2 guards, k in (0, 1)), 145 malformed:    920 pairs, 0 mismatches, 0 overflow; malformed passed 0
+== 2 x N         6 points,   48 tests (<= 3 guards, k in (0, 1)), 159 malformed:    288 pairs, 0 mismatches, 0 overflow; malformed passed 0
+== lists over N  7 points,   40 tests (<= 2 guards, k in (0, 1)), 157 malformed:    280 pairs, 0 mismatches, 0 overflow; malformed passed 0
+Part B: Lemma A(ii) at seven sorts (random typed terms, renamed apart)
+== N                   400 pairs agree, 0 disagree (window 18, 18 values)
+== ('x', 'N', 'N')     400 pairs agree, 0 disagree (window 12, 144 values)
+== ('+', 'N', 'N')     400 pairs agree, 0 disagree (window 14, 28 values)
+== ('x', ('+', '1', '1'), 'N')  325 pairs agree, 0 disagree (window 12, 24 values)
+== L2                  328 pairs agree, 0 disagree (window 10, 31 values)
+== LN                  330 pairs agree, 0 disagree (window 10, 781 values)
+== TR                  400 pairs agree, 0 disagree (window 4, 677 values)
+elapsed 42 s
