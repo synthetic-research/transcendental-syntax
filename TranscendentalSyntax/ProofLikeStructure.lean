@@ -1,5 +1,6 @@
 import TranscendentalSyntax.EtaStructure
 import TranscendentalSyntax.LocatedSwitchingBridge
+import TranscendentalSyntax.PermutationCount
 
 /-!
 # The proof-structure of a linking of the atoms of `⊢ Γ`
@@ -189,9 +190,10 @@ theorem at?_of_mem_routes : ∀ (A : Formula) (π : List Branch), π ∈ routes 
       · exact at?_of_mem_routes a ρ hρ
       · exact at?_of_mem_routes b ρ hρ
 
+/-- An alias of the library's canonical form, `PermutationCount.nodup_map_of_injective`. -/
 theorem nodup_map_of_inj {α β : Type} {f : α → β} (hf : ∀ a b, f a = f b → a = b) {l : List α}
     (h : l.Nodup) : (l.map f).Nodup :=
-  List.pairwise_map.mpr (h.imp fun hne e => hne (hf _ _ e))
+  PermutationCount.nodup_map_of_injective hf h
 
 theorem routes_nodup : ∀ A : Formula, (routes A).Nodup
   | .atom _ | .negAtom _ => by simp [routes]

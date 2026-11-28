@@ -51,8 +51,8 @@ covers.
   (`not_orthogonalFin_of_onCycle`). Without one, every cover is closed and its entry is
   `[]`: counted as a set, Example 4.21's `Σ_{i=1}^∞ []` is the one entry `[]`
   (`CyclicCoversExamples.loop_singleEntry`).
-- **Counting**, in general: an injection between `Fin`s (`fin_le_of_injective`,
-  `IndexBijection.eq_of_fin`), and an injective sequence in no list
+- **Counting**, in general: an index bijection between `Fin`s (`IndexBijection.eq_of_fin`,
+  through `Indexing`'s `fin_le_of_injective`), and an injective sequence in no list
   (`List.not_forall_mem_of_injective`).
 
 Scope: general stellar mathematics on the ray-injective reconstruction of ES2022's
@@ -75,17 +75,6 @@ variable {σ : Signature}
 /-! ## Counting -/
 
 section Counting
-
-/-- **An injection from `Fin m` to `Fin n` has `m ≤ n`.** -/
-theorem fin_le_of_injective {m n : Nat} (f : Fin m → Fin n) (hf : Function.Injective f) :
-    m ≤ n := by
-  by_cases h : m ≤ n
-  · exact h
-  · have hle : n + 1 ≤ m := by omega
-    exact (no_injection_fin_succ n (fun i => f ⟨i.val, Nat.lt_of_lt_of_le i.isLt hle⟩)
-      fun i j hij => Fin.ext (by
-        have h := congrArg Fin.val (hf hij)
-        exact h)).elim
 
 /-- **An index bijection between `Fin m` and `Fin n` has `m = n`.** -/
 theorem IndexBijection.eq_of_fin {m n : Nat} (π : IndexBijection (Fin m) (Fin n)) : m = n :=
