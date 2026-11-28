@@ -538,8 +538,10 @@ theorem exists_test_delta (hv₁ : ShapedSide Θ V₁) (hv₂ : ShapedSide Θ V�
   have hbb : starPartition V₁ (placedSign Θ) b b := (hv₁.dom b).mpr hb
   exact h₁ab (hv₁.isPart.symm (closed (hcon b a (.inl hbb) (.inl ((hv₁.dom a).mpr ha))) hbb))
 
-/-- **(H3) at a leaf, `V₁`'s payload unifies with a ground `g` and `V₂`'s does not**: the fresh hub
-with the extra ray `∓ℓ₀(g)`. `V₁`'s ray at `ℓ₀` has two partners; `V₂` sees no change. -/
+/-- **(H3) at a leaf, `V₁`'s payload unifies with a plain term `g` and `V₂`'s does not**: the fresh
+hub with the extra ray `∓ℓ₀(g)`. `V₁`'s ray at `ℓ₀` has two partners; `V₂` sees no change. The
+lemma asks only that `g` be plain (`hgp`), with the two unifiability verdicts; D2's case H3 supplies
+a ground `g`, a generic ground instance of `V₁`'s payload. -/
 theorem exists_test_extra (hv₁ : ShapedSide Θ V₁) (hv₂ : ShapedSide Θ V₂) {Q : Part} {N : Nat}
     (hQ : LeafPart Θ Q) (hN : ∀ ℓ, placedSites Θ ℓ → ℓ.key < N)
     (ht₂ : Tree N (starPartition V₂ (placedSign Θ)) Q) {ℓ₀ : StableSite} (hℓ₀ : placedSites Θ ℓ₀)
@@ -886,8 +888,8 @@ theorem exists_test_beta (hv₁ : ShapedSide Θ V₁) (hv₂ : ShapedSide Θ V�
   obtain ⟨d, -⟩ := singleClass_frame_of_orthogonal ho
   exact hno d
 
-/-- **(flip) `V₂`'s payloads not an instance, jointly, of `V₁`'s generic ground instance**: `blank ⊎`
-the hub with `tθ` on the block. `V₁` beside the hub is a solved tree, so with the blank two
+/-- **(flip) `V₁`'s generic ground instance an instance of `V₂`'s payloads at each leaf (`hu`), but
+not jointly (`hnot`)**: `blank ⊎` the hub with `tθ` on the block. `V₁` beside the hub is a solved tree, so with the blank two
 classes; `V₂` beside the hub has no class, so with the blank exactly one. -/
 theorem exists_test_flip (hv₁ : ShapedSide Θ V₁) (hv₂ : ShapedSide Θ V₂)
     (hP : starPartition V₁ (placedSign Θ) = starPartition V₂ (placedSign Θ)) {k₁ : Nat}
