@@ -1,0 +1,34 @@
+GATE 1
+  p ~ps [const_a, const_b]: True
+  p against S: 48 / 48, overflow 0
+  p vs its full split: 648 tests, separating 0, passes 385/385, overflow 1
+  one-leaf: (p x p) o delta_E ~ps delta_B o p: True | ((1+1)+1) -> ((1+1)x(1+1)) : [inl(w696:(1+1)) |-> pair(a,a)] + [inr(w697:1) |-> pair(b,b)]
+  !_B o p = ((1+1)+1) -> 1 : [inl(w1:(1+1)) |-> *] + [inr(w2:1) |-> *] ; ~ps !_E: False ; battery vs !_E: 516 tests, sep 0, overflow 8
+  eps_B o p vs eps_E: 16 point(+blank) tests at {i : E}, separating 0
+  150 random admissible arrows: one-leaf delta-naturality failures 0, par-form failures 0
+  a fresh output [x |-> v]: (f x f) o delta = (1+1) -> ((1+1)x(1+1)) : [x1841:(1+1) |-> pair(v1842:(1+1),v1842:(1+1))] ; delta o f = (1+1) -> ((1+1)x(1+1)) : [x1841:(1+1) |-> pair(y695:(1+1),y695:(1+1))] ; ~ps: False
+
+GATE 2: sections through executed cuts; FinSet reference 2^{#sigma^-1(a)}
+  stage 1              sections per sigma (sigma-bar : #classes): a:2 b:1 a:2 b:1 b:1 a:2 b:1 b:1
+  stage (1+1)          sections per sigma (sigma-bar : #classes): aa:4 ab:2 ba:2 bb:1 aa:4 bb:1 aa:4 aa:4 ab:2 aa:4
+  stage ((1+1)+1)      sections per sigma (sigma-bar : #classes): aaa:8 aab:4 aba:4 abb:2 baa:4 bab:2 bba:2 bbb:1 abb:2 bbb:1 aaa:8 abb:2 bba:2 bba:2
+  stage (1+(1+1))      sections per sigma (sigma-bar : #classes): aaa:8 aab:4 aba:4 abb:2 baa:4 bab:2 bba:2 bbb:1 bbb:1 bba:2 abb:2 abb:2 aba:4 bba:2
+  stage ((1+1)x(1+1))  sections per sigma (sigma-bar : #classes): aaaa:16 aaab:8 aaba:8 aabb:4 abaa:8 abab:4 abba:4 abbb:2 baaa:8 baab:4 baba:4 babb:2 bbaa:4 bbab:2 bbba:2 bbbb:1
+  totals: {'cuts': 272, 'correct': 783, 'frozen': 0, 'mismatch': 0, 'batt': 8192, 'batt_sep': 0, 'batt_ov': 0, 'probes': 272, 'probe_bad': 0}
+
+VJ's artefact: arrows into 1 at single-leaf stages
+  C(1, 1): 7 presentations, 1 function(s)
+  C((1+1), 1): 7 presentations, 1 function(s)
+  C(((1+1)+1), 1): 7 presentations, 1 function(s)
+  C(((1+1)x(1+1)), 1): 7 presentations, 1 function(s)
+  id_1 vs const *: 304 tests, separating 0, passes 165, overflow 4
+
+Is determinacy load-bearing for the counts? A non-determinate MEMBER u = [x |-> inl(v)] : 1 -> E
+  admissible? (False, 'not determinate')
+  u against S at {i : 1, o : E}: 24 / 24, overflow 0
+  p o u (executed) = 1 -> (1+1) : [x10573:1 |-> a] | ~ps const a: True
+  probe (*, inl(a)): u True ; section inl(a) True ; section inl(b) False
+  probe (*, inl(b)): u True ; section inl(a) False ; section inl(b) True
+  probe (*, b): u False ; section inl(a) False ; section inl(b) False
+  so over members, Tm_1(a) would have at least 3 classes (TS: 2, over determinate arrows)
+v12 done in 11.3s

@@ -1,0 +1,178 @@
+TS3: pullbacks of p along sigma, uniformly in sigma (construction by unification)
+B    sigma = id (one rule [x|->x])                                   [a,b]
+      P = ((1+1)+1) (size 3, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 3): True
+      pi1 = ((1+1)+1) -> (1+1) : [inl(j20:(1+1)) |-> inl(*)] + [inr(j21:1) |-> inr(*)]
+      pi2 = ((1+1)+1) -> ((1+1)+1) : [inl(j20:(1+1)) |-> inl(j20:(1+1))] + [inr(j21:1) |-> inr(j21:1)]
+      r0  = ((1+1)x((1+1)+1)) -> ((1+1)+1) : [pair(inl(*),inl(j20:(1+1))) |-> inl(j20:(1+1))] + [pair(inr(*),inr(j21:1)) |-> inr(j21:1)]
+      universality: 1: 3 arrows into P, 3 cones; (1+1): 9 arrows into P, 9 cones; ((1+1)+1): 27 arrows into P, 27 cones; ((1+1)x(1+1)): 81 arrows into P, 81 cones
+B    sigma = eta_B                                                   [a,b]
+      P = ((1+1)+1) (size 3, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 3): True
+      universality: 1: 3 arrows into P, 3 cones; (1+1): 9 arrows into P, 9 cones; ((1+1)+1): 27 arrows into P, 27 cones; ((1+1)x(1+1)): 81 arrows into P, 81 cones
+B    sigma = swap (split with variables)                             [b,a]
+      P = (1+(1+1)) (size 3, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 3): True
+      universality: 1: 3 arrows into P, 3 cones; (1+1): 9 arrows into P, 9 cones; ((1+1)+1): 27 arrows into P, 27 cones; ((1+1)x(1+1)): 81 arrows into P, 81 cones
+B    sigma = swap (full split)                                       [b,a]
+      P = (1+(1+1)) (size 3, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 3): True
+      universality: 1: 3 arrows into P, 3 cones; (1+1): 9 arrows into P, 9 cones; ((1+1)+1): 27 arrows into P, 27 cones; ((1+1)x(1+1)): 81 arrows into P, 81 cones
+B    sigma = const a (one rule)                                      [a,a]
+      P = ((1+1)x(1+1)) (size 4, 1 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (1/1 correct diagrams); closed points of P <-> FinSet pullback (size 4): True
+      pi1 = ((1+1)x(1+1)) -> (1+1) : [pair(j38601:(1+1),j38602:(1+1)) |-> j38601:(1+1)]
+      pi2 = ((1+1)x(1+1)) -> ((1+1)+1) : [pair(j38601:(1+1),j38602:(1+1)) |-> inl(j38602:(1+1))]
+      r0  = ((1+1)x((1+1)+1)) -> ((1+1)x(1+1)) : [pair(j38601:(1+1),inl(j38602:(1+1))) |-> pair(j38601:(1+1),j38602:(1+1))]
+      universality: 1: 4 arrows into P, 4 cones; (1+1): 16 arrows into P, 16 cones; ((1+1)+1): 64 arrows into P, 64 cones; ((1+1)x(1+1)): 256 arrows into P, 256 cones
+B    sigma = const a (full split)                                    [a,a]
+      P = ((1+1)+(1+1)) (size 4, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 4): True
+      universality: 1: 4 arrows into P, 4 cones; (1+1): 16 arrows into P, 16 cones; ((1+1)+1): 64 arrows into P, 64 cones; ((1+1)x(1+1)): 256 arrows into P, 256 cones
+B    sigma = const b (one rule)                                      [b,b]
+      P = ((1+1)x1) (size 2, 1 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (1/1 correct diagrams); closed points of P <-> FinSet pullback (size 2): True
+      universality: 1: 2 arrows into P, 2 cones; (1+1): 4 arrows into P, 4 cones; ((1+1)+1): 8 arrows into P, 8 cones; ((1+1)x(1+1)): 16 arrows into P, 16 cones
+B    sigma = const b (full split)                                    [b,b]
+      P = (1+1) (size 2, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 2): True
+      universality: 1: 2 arrows into P, 2 cones; (1+1): 4 arrows into P, 4 cones; ((1+1)+1): 8 arrows into P, 8 cones; ((1+1)x(1+1)): 16 arrows into P, 16 cones
+E    sigma = p itself                                                [a,a,b]
+      P = (((1+1)x(1+1))+(1x1)) (size 5, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      pi1 = (((1+1)x(1+1))+(1x1)) -> ((1+1)+1) : [inl(pair(j55809:(1+1),j55810:(1+1))) |-> inl(j55809:(1+1))] + [inr(pair(j55811:1,j55812:1)) |-> inr(j55811:1)]
+      pi2 = (((1+1)x(1+1))+(1x1)) -> ((1+1)+1) : [inl(pair(j55809:(1+1),j55810:(1+1))) |-> inl(j55810:(1+1))] + [inr(pair(j55811:1,j55812:1)) |-> inr(j55812:1)]
+      r0  = (((1+1)+1)x((1+1)+1)) -> (((1+1)x(1+1))+(1x1)) : [pair(inl(j55809:(1+1)),inl(j55810:(1+1))) |-> inl(pair(j55809:(1+1),j55810:(1+1)))] + [pair(inr(j55811:1),inr(j55812:1)) |-> inr(pair(j55811:1,j55812:1))]
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+E    sigma = [inl(w) |-> w, inr(w') |-> a] (output variable of sort B) [a,b,a]
+      P = ((1+1)+(1+(1x(1+1)))) (size 5, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      pi1 = ((1+1)+(1+(1x(1+1)))) -> ((1+1)+1) : [inl(j66670:(1+1)) |-> inl(inl(*))] + [inr(inl(j66671:1)) |-> inl(inr(*))] + [inr(inr(pair(j66672:1,j66673:(1+1)))) |-> inr(j66672:1)]
+      pi2 = ((1+1)+(1+(1x(1+1)))) -> ((1+1)+1) : [inl(j66670:(1+1)) |-> inl(j66670:(1+1))] + [inr(inl(j66671:1)) |-> inr(j66671:1)] + [inr(inr(pair(j66672:1,j66673:(1+1)))) |-> inl(j66673:(1+1))]
+      r0  = (((1+1)+1)x((1+1)+1)) -> ((1+1)+(1+(1x(1+1)))) : [pair(inl(inl(*)),inl(j66670:(1+1))) |-> inl(j66670:(1+1))] + [pair(inl(inr(*)),inr(j66671:1)) |-> inr(inl(j66671:1))] + [pair(inr(j66672:1),inl(j66673:(1+1))) |-> inr(inr(pair(j66672:1,j66673:(1+1))))]
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+E    sigma = const b (one rule)                                      [b,b,b]
+      P = (((1+1)+1)x1) (size 3, 1 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (1/1 correct diagrams); closed points of P <-> FinSet pullback (size 3): True
+      universality: 1: 3 arrows into P, 3 cones; (1+1): 9 arrows into P, 9 cones; ((1+1)+1): 27 arrows into P, 27 cones; ((1+1)x(1+1)): 81 arrows into P, 81 cones
+E    sigma = full split                                              [a,a,a]
+      P = ((1+1)+((1+1)+(1+1))) (size 6, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+E    sigma = full split                                              [a,a,b]
+      P = ((1+1)+((1+1)+1)) (size 5, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+E    sigma = full split                                              [a,b,a]
+      P = ((1+1)+(1+(1+1))) (size 5, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+E    sigma = full split                                              [a,b,b]
+      P = ((1+1)+(1+1)) (size 4, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 4): True
+      universality: 1: 4 arrows into P, 4 cones; (1+1): 16 arrows into P, 16 cones; ((1+1)+1): 64 arrows into P, 64 cones; ((1+1)x(1+1)): 256 arrows into P, 256 cones
+E    sigma = full split                                              [b,a,a]
+      P = (1+((1+1)+(1+1))) (size 5, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+E    sigma = full split                                              [b,a,b]
+      P = (1+((1+1)+1)) (size 4, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 4): True
+      universality: 1: 4 arrows into P, 4 cones; (1+1): 16 arrows into P, 16 cones; ((1+1)+1): 64 arrows into P, 64 cones; ((1+1)x(1+1)): 256 arrows into P, 256 cones
+E    sigma = full split                                              [b,b,a]
+      P = (1+(1+(1+1))) (size 4, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 4): True
+      universality: 1: 4 arrows into P, 4 cones; (1+1): 16 arrows into P, 16 cones; ((1+1)+1): 64 arrows into P, 64 cones; ((1+1)x(1+1)): 256 arrows into P, 256 cones
+E    sigma = full split                                              [b,b,b]
+      P = (1+(1+1)) (size 3, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 3): True
+      universality: 1: 3 arrows into P, 3 cones; (1+1): 9 arrows into P, 9 cones; ((1+1)+1): 27 arrows into P, 27 cones; ((1+1)x(1+1)): 81 arrows into P, 81 cones
+BxB  sigma = pi1 (one rule)                                          [a,a,b,b]
+      P = (((1+1)x(1+1))+((1+1)x1)) (size 6, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      pi1 = (((1+1)x(1+1))+((1+1)x1)) -> ((1+1)x(1+1)) : [inl(pair(j156035:(1+1),j156036:(1+1))) |-> pair(inl(*),j156035:(1+1))] + [inr(pair(j156037:(1+1),j156038:1)) |-> pair(inr(*),j156037:(1+1))]
+      pi2 = (((1+1)x(1+1))+((1+1)x1)) -> ((1+1)+1) : [inl(pair(j156035:(1+1),j156036:(1+1))) |-> inl(j156036:(1+1))] + [inr(pair(j156037:(1+1),j156038:1)) |-> inr(j156038:1)]
+      r0  = (((1+1)x(1+1))x((1+1)+1)) -> (((1+1)x(1+1))+((1+1)x1)) : [pair(pair(inl(*),j156035:(1+1)),inl(j156036:(1+1))) |-> inl(pair(j156035:(1+1),j156036:(1+1)))] + [pair(pair(inr(*),j156037:(1+1)),inr(j156038:1)) |-> inr(pair(j156037:(1+1),j156038:1))]
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = pi2 (one rule)                                          [a,b,a,b]
+      P = (((1+1)x(1+1))+((1+1)x1)) (size 6, 2 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (2/2 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = XOR (four pair patterns with variables)                 [b,a,a,b]
+      P = ((1x(1x1))+((1x(1x(1+1)))+((1x(1x(1+1)))+(1x(1x1))))) (size 6, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      pi1 = ((1x(1x1))+((1x(1x(1+1)))+((1x(1x(1+1)))+(1x(1x1))))) -> ((1+1)x(1+1)) : [inl(pair(j185677:1,pair(j185678:1,j185679:1))) |-> pair(inl(j185677:1),inl(j185678:1))] + [inr(inl(pair(j185680:1,pair(j185681:1,j185682:(1+1))))) |-> pair(inl(j185680:1),inr(j185681:1))] + [inr(inr(inl(pair(j185683:1,pair(j185684:1,j185685:(1+1)))))) |-> pair(inr(j185683:1),inl(j185684:1))] + [inr(inr(inr(pair(j185686:1,pair(j185687:1,j185688:1))))) |-> pair(inr(j185686:1),inr(j185687:1))]
+      pi2 = ((1x(1x1))+((1x(1x(1+1)))+((1x(1x(1+1)))+(1x(1x1))))) -> ((1+1)+1) : [inl(pair(j185677:1,pair(j185678:1,j185679:1))) |-> inr(j185679:1)] + [inr(inl(pair(j185680:1,pair(j185681:1,j185682:(1+1))))) |-> inl(j185682:(1+1))] + [inr(inr(inl(pair(j185683:1,pair(j185684:1,j185685:(1+1)))))) |-> inl(j185685:(1+1))] + [inr(inr(inr(pair(j185686:1,pair(j185687:1,j185688:1))))) |-> inr(j185688:1)]
+      r0  = (((1+1)x(1+1))x((1+1)+1)) -> ((1x(1x1))+((1x(1x(1+1)))+((1x(1x(1+1)))+(1x(1x1))))) : [pair(pair(inl(j185677:1),inl(j185678:1)),inr(j185679:1)) |-> inl(pair(j185677:1,pair(j185678:1,j185679:1)))] + [pair(pair(inl(j185680:1),inr(j185681:1)),inl(j185682:(1+1))) |-> inr(inl(pair(j185680:1,pair(j185681:1,j185682:(1+1)))))] + [pair(pair(inr(j185683:1),inl(j185684:1)),inl(j185685:(1+1))) |-> inr(inr(inl(pair(j185683:1,pair(j185684:1,j185685:(1+1))))))] + [pair(pair(inr(j185686:1),inr(j185687:1)),inr(j185688:1)) |-> inr(inr(inr(pair(j185686:1,pair(j185687:1,j185688:1)))))]
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = EQ (non-linear guard pair(e,e))                         [a,b,b,a]
+      P = (((1+1)x(1+1))+(1+1)) (size 6, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      pi1 = (((1+1)x(1+1))+(1+1)) -> ((1+1)x(1+1)) : [inl(pair(j197990:(1+1),j197991:(1+1))) |-> pair(j197990:(1+1),j197990:(1+1))] + [inr(inl(j197992:1)) |-> pair(inl(*),inr(*))] + [inr(inr(j197993:1)) |-> pair(inr(*),inl(*))]
+      pi2 = (((1+1)x(1+1))+(1+1)) -> ((1+1)+1) : [inl(pair(j197990:(1+1),j197991:(1+1))) |-> inl(j197991:(1+1))] + [inr(inl(j197992:1)) |-> inr(j197992:1)] + [inr(inr(j197993:1)) |-> inr(j197993:1)]
+      r0  = (((1+1)x(1+1))x((1+1)+1)) -> (((1+1)x(1+1))+(1+1)) : [pair(pair(j197990:(1+1),j197990:(1+1)),inl(j197991:(1+1))) |-> inl(pair(j197990:(1+1),j197991:(1+1)))] + [pair(pair(inl(*),inr(*)),inr(j197992:1)) |-> inr(inl(j197992:1))] + [pair(pair(inr(*),inl(*)),inr(j197993:1)) |-> inr(inr(j197993:1))]
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = AND-like [pair(inl n, x) |-> x, pair(inr n, x) |-> b]   [a,b,b,b]
+      P = ((1x(1+1))+((1x1)+(1x((1+1)x1)))) (size 5, 3 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (3/3 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+BxB  sigma = full split                                              [a,a,a,a]
+      P = ((1+1)+((1+1)+((1+1)+(1+1)))) (size 8, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 8): True
+      universality: 1: 8 arrows into P, 8 cones; (1+1): 64 arrows into P, 64 cones; ((1+1)+1): 512 arrows into P, 512 cones; ((1+1)x(1+1)): 4096 arrows into P, 4096 cones
+BxB  sigma = full split                                              [a,a,a,b]
+      P = ((1+1)+((1+1)+((1+1)+1))) (size 7, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 7): True
+      universality: 1: 7 arrows into P, 7 cones; (1+1): 49 arrows into P, 49 cones; ((1+1)+1): 343 arrows into P, 343 cones; ((1+1)x(1+1)): 2401 arrows into P, 2401 cones
+BxB  sigma = full split                                              [a,a,b,a]
+      P = ((1+1)+((1+1)+(1+(1+1)))) (size 7, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 7): True
+      universality: 1: 7 arrows into P, 7 cones; (1+1): 49 arrows into P, 49 cones; ((1+1)+1): 343 arrows into P, 343 cones; ((1+1)x(1+1)): 2401 arrows into P, 2401 cones
+BxB  sigma = full split                                              [a,a,b,b]
+      P = ((1+1)+((1+1)+(1+1))) (size 6, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = full split                                              [a,b,a,a]
+      P = ((1+1)+(1+((1+1)+(1+1)))) (size 7, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 7): True
+      universality: 1: 7 arrows into P, 7 cones; (1+1): 49 arrows into P, 49 cones; ((1+1)+1): 343 arrows into P, 343 cones; ((1+1)x(1+1)): 2401 arrows into P, 2401 cones
+BxB  sigma = full split                                              [a,b,a,b]
+      P = ((1+1)+(1+((1+1)+1))) (size 6, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = full split                                              [a,b,b,a]
+      P = ((1+1)+(1+(1+(1+1)))) (size 6, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = full split                                              [a,b,b,b]
+      P = ((1+1)+(1+(1+1))) (size 5, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+BxB  sigma = full split                                              [b,a,a,a]
+      P = (1+((1+1)+((1+1)+(1+1)))) (size 7, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 7): True
+      universality: 1: 7 arrows into P, 7 cones; (1+1): 49 arrows into P, 49 cones; ((1+1)+1): 343 arrows into P, 343 cones; ((1+1)x(1+1)): 2401 arrows into P, 2401 cones
+BxB  sigma = full split                                              [b,a,a,b]
+      P = (1+((1+1)+((1+1)+1))) (size 6, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = full split                                              [b,a,b,a]
+      P = (1+((1+1)+(1+(1+1)))) (size 6, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = full split                                              [b,a,b,b]
+      P = (1+((1+1)+(1+1))) (size 5, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+BxB  sigma = full split                                              [b,b,a,a]
+      P = (1+(1+((1+1)+(1+1)))) (size 6, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 6): True
+      universality: 1: 6 arrows into P, 6 cones; (1+1): 36 arrows into P, 36 cones; ((1+1)+1): 216 arrows into P, 216 cones; ((1+1)x(1+1)): 1296 arrows into P, 1296 cones
+BxB  sigma = full split                                              [b,b,a,b]
+      P = (1+(1+((1+1)+1))) (size 5, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+BxB  sigma = full split                                              [b,b,b,a]
+      P = (1+(1+(1+(1+1)))) (size 5, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 5): True
+      universality: 1: 5 arrows into P, 5 cones; (1+1): 25 arrows into P, 25 cones; ((1+1)+1): 125 arrows into P, 125 cones; ((1+1)x(1+1)): 625 arrows into P, 625 cones
+BxB  sigma = full split                                              [b,b,b,b]
+      P = (1+(1+(1+1))) (size 4, 4 pieces); legs ok True; square sigma o pi1 ~ps p o pi2: True (4/4 correct diagrams); closed points of P <-> FinSet pullback (size 4): True
+      universality: 1: 4 arrows into P, 4 cones; (1+1): 16 arrows into P, 16 cones; ((1+1)+1): 64 arrows into P, 64 cones; ((1+1)x(1+1)): 256 arrows into P, 256 cones
+
+summary over 40 presentations of sigma:
+   sigmas               40
+   legs_bad             0
+   square_bad           0
+   keylemma_bad         0
+   pieces_bad           0
+   stages               160
+   cones                43594
+   arrows               43594
+   unique_bad           0
+   image_bad            0
+   med_bad              0
+   beta_bad             0
+   stellar              908
+   stellar_bad          0
+   rand_cones           640
+   rand_bad             0
+   noncone              400
+   noncone_total        0
+   noncone_test_pass    0
+   retr_bad             0
+   skipped              0
+   noncone_empty        81
+   empty_pointtest_pass 81
+reading: legs_bad, square_bad, keylemma_bad, pieces_bad, unique_bad, image_bad, med_bad, beta_bad, stellar_bad, rand_bad, noncone_total, noncone_test_pass, retr_bad should all be 0
+
+eta-instances behind the beta laws and the retraction (battery, VB 8)
+   const a at stage B, cone (id_B, inl_E): mediator m = (1+1) -> ((1+1)x(1+1)) : [w0:(1+1) |-> pair(w0:(1+1),w0:(1+1))]
+   pi1 o m vs id_B                                                 230 tests: separating 0, passes 149 / 149, overflow 1
+   pi2 o m vs inl_E                                                260 tests: separating 0, passes 182 / 182, overflow 0
+   id_B, cone (p, id_E): mediator m = ((1+1)+1) -> ((1+1)+1) : [inl(w0:(1+1)) |-> inl(w0:(1+1))] + [inr(w0:1) |-> inr(w0:1)] (an iso E -> P_id = E)
+   pi2 o m vs id_E                                                 260 tests: separating 0, passes 186 / 186, overflow 0
+   const a (full split): P = ((1+1)+(1+1)) ; r o <pi1,pi2> = ((1+1)+(1+1)) -> ((1+1)+(1+1)) : [inl(w0:(1+1)) |-> inl(w0:(1+1))] + [inr(w0:(1+1)) |-> inr(w0:(1+1))]
+   r o <pi1, pi2> vs id_P                                          260 tests: separating 0, passes 177 / 177, overflow 1
+TS3 done in 102.3s

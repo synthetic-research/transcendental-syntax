@@ -1,0 +1,47 @@
+== (U) VH untyped test ==
+  2          [+l(l)]+[] untyped: all closed points pass True; non-closed points rejected 1 of 3; typed universe verdicts {'untyped'} | [+l(t[x:=l])]+[]: failures 0 of 3
+  3          [+l(l)]+[] untyped: all closed points pass True; non-closed points rejected 1 of 5; typed universe verdicts {'untyped'} | [+l(t[x:=l])]+[]: failures 0 of 5
+  (1x1)      [+l(l)]+[] untyped: all closed points pass True; non-closed points rejected 1 of 5; typed universe verdicts {'untyped'} | [+l(t[x:=l])]+[]: failures 0 of 5
+  (2x1)      [+l(l)]+[] untyped: all closed points pass True; non-closed points rejected 1 of 11; typed universe verdicts {'untyped'} | [+l(t[x:=l])]+[]: failures 0 of 11
+  (1+(1x1))  [+l(l)]+[] untyped: all closed points pass True; non-closed points rejected 1 of 7; typed universe verdicts {'untyped'} | [+l(t[x:=l])]+[]: failures 0 of 7
+  (2x2)      [+l(l)]+[] untyped: all closed points pass True; non-closed points rejected 1 of 27; typed universe verdicts {'untyped'} | [+l(t[x:=l])]+[]: failures 0 of 27
+== (Q) SB extra-site test, generalised (q an R00 site) ==
+  2           1 points with >= 2 instances: SB-type test not passed by Bas or not rejecting: 0; 2 single-instance non-closed points vs their instance, differences 0
+  3           2 points with >= 2 instances: SB-type test not passed by Bas or not rejecting: 0; 3 single-instance non-closed points vs their instance, differences 0
+  (1x1)       0 points with >= 2 instances: SB-type test not passed by Bas or not rejecting: 0; 5 single-instance non-closed points vs their instance, differences 0
+  (2x1)       3 points with >= 2 instances: SB-type test not passed by Bas or not rejecting: 0; 8 single-instance non-closed points vs their instance, differences 0
+  (1+(1x1))   1 points with >= 2 instances: SB-type test not passed by Bas or not rejecting: 0; 6 single-instance non-closed points vs their instance, differences 0
+  (2x2)      11 points with >= 2 instances: SB-type test not passed by Bas or not rejecting: 0; 16 single-instance non-closed points vs their instance, differences 0
+== (C) the cyclic test with case-typed extra sites q, qq : 2 ==
+  point a        4:overflow 6:pass 8:pass 10:pass 12:pass 14:pass; point component of the skeleton a tree: False
+  point b        4:overflow 6:pass 8:pass 10:pass 12:pass 14:pass; point component of the skeleton a tree: False
+  point x0       4:overflow 6:inf 8:inf 10:inf 12:inf 14:inf; point component of the skeleton a tree: False
+  point inl(x0)  4:overflow 6:pass 8:pass 10:pass 12:pass 14:pass; point component of the skeleton a tree: False
+  point inr(x0)  4:overflow 6:pass 8:pass 10:pass 12:pass 14:pass; point component of the skeleton a tree: False
+== (T) random structured tests at L u {q1, q2} ==
+  case-typed q1:2, q2:2  s=2   {'tests': 1157, 'in Bas^perp': 515, 'tree': 515, 'tree & rejects': 0, 'cyclic': 0, 'cyclic & rejects': 0, 'overflow': 0}; 1 s
+  case-typed q1:2, q2:2  s=3   {'tests': 958, 'in Bas^perp': 405, 'tree': 403, 'tree & rejects': 0, 'cyclic': 2, 'cyclic & rejects': 0, 'overflow': 0}; 2 s
+  case-typed q1:3, q2:1  s=2   {'tests': 1116, 'in Bas^perp': 635, 'tree': 634, 'tree & rejects': 0, 'cyclic': 1, 'cyclic & rejects': 0, 'overflow': 0}; 1 s
+  case-typed q1:3, q2:1  s=3   {'tests': 1020, 'in Bas^perp': 511, 'tree': 510, 'tree & rejects': 0, 'cyclic': 1, 'cyclic & rejects': 0, 'overflow': 0}; 2 s
+  R00 q1, q2             s=2   {'tests': 1500, 'in Bas^perp': 662, 'tree': 658, 'tree & rejects': 131, 'cyclic': 4, 'cyclic & rejects': 2, 'overflow': 0}; 1 s
+     e.g. ('TREE', '[+l(a), -q1(l)] + [+l(b), -q1(h(l))] + [+q1(l)]', ['x0'])
+     e.g. ('TREE', '[+l(inl(x0)), -q2(l)] + [+l(inr(x0)), -q2(h(l))] + [+q2(l), -q1(rz)]', ['x0'])
+     e.g. ('TREE', '[+l(a), -q1(r)] + [+l(inr(x0)), -q1(l)] + [+q1(l), -q2(r)]', ['x0'])
+  R00 q1, q2             s=3   {'tests': 1500, 'in Bas^perp': 747, 'tree': 745, 'tree & rejects': 258, 'cyclic': 2, 'cyclic & rejects': 2, 'overflow': 0}; 3 s
+     e.g. ('TREE', '[+l(inr(x0)), -q1(rz), -q2(l)] + [+l(inl(a)), -q1(r), -q2(rz)] + [+l(inl(inr(x0))), -q1(h(l)), -q2(rz)] + [+q1(r)] + [+q2(l)]', ['x0', 'inl(x0)'])
+     e.g. ('TREE', '[+l(inr(x0)), -q1(h(l))] + [+l(inl(b)), -q1(r)] + [+l(inl(inl(x0))), -q1(r)] + [+q1(h(l))]', ['x0'])
+     e.g. ('TREE', '[+l(b), -q1(l)] + [+l(inl(inl(x0))), -q1(h(l))] + [+l(inl(inr(x0))), -q1(rz)] + [+q1(r), +q2(l)]', ['x0', 'inl(x0)'])
+== (T2) deliberately cyclic tests: split at l with - rays at q1 and q2, and one star [+q1, +q2] ==
+  q:2   s=2   {'tests': 600, 'in Bas^perp': 85, 'tree': 0, 'tree & rejects': 0, 'cyclic & rejects': 23, 'rejects the generic point': 23}; 1 s
+     e.g. ('[+l(a), -q1(a), -q2(b)] + [+l(b), -q1(b), -q2(a)] + [+q1(z), +q2(z)] + []', ['x0'])
+     e.g. ('[+l(inl(x0)), -q1(a), -q2(b)] + [+l(inr(x0)), -q1(b), -q2(a)] + [+q1(z), +q2(z)] + []', ['x0'])
+  q:2   s=3   {'tests': 600, 'in Bas^perp': 43, 'tree': 0, 'tree & rejects': 0, 'cyclic & rejects': 16, 'rejects the generic point': 16}; 1 s
+     e.g. ('[+l(inr(x0)), -q1(b), -q2(a)] + [+l(inl(a)), -q1(b), -q2(a)] + [+l(inl(b)), -q1(a), -q2(b)] + [+q1(z), +q2(z)] + []', ['x0', 'inl(x0)'])
+     e.g. ('[+l(inr(x0)), -q1(b), -q2(a)] + [+l(inl(b)), -q1(a), -q2(b)] + [+l(inl(inl(x0))), -q1(b), -q2(a)] + [+q1(z), +q2(z)] + []', ['x0', 'inl(x0)'])
+  q:3   s=2   {'tests': 600, 'in Bas^perp': 125, 'tree': 0, 'tree & rejects': 0, 'cyclic & rejects': 13, 'rejects the generic point': 13}; 1 s
+     e.g. ('[+l(inl(x0)), -q1(inl(b)), -q2(inl(a))] + [+l(inr(x0)), -q1(inl(a)), -q2(inl(b))] + [+q1(z), +q2(z)] + []', ['x0'])
+     e.g. ('[+l(b), -q1(inl(a)), -q2(inl(b))] + [+l(inl(x0)), -q1(inl(b)), -q2(inl(a))] + [+q1(z), +q2(z)] + []', ['x0'])
+  q:3   s=3   {'tests': 600, 'in Bas^perp': 97, 'tree': 0, 'tree & rejects': 0, 'cyclic & rejects': 29, 'rejects the generic point': 29}; 2 s
+     e.g. ('[+l(b), -q1(inl(b)), -q2(inl(a))] + [+l(inl(a)), -q1(b), -q2(inl(a))] + [+l(inl(inr(x0))), -q1(inl(a)), -q2(inl(b))] + [+q1(z), +q2(z)] + []', ['x0'])
+     e.g. ('[+l(inr(x0)), -q1(b), -q2(inl(a))] + [+l(inl(inl(x0))), -q1(inl(a)), -q2(b)] + [+l(inl(inr(x0))), -q1(inl(b)), -q2(b)] + [+q1(z), +q2(z)] + []', ['x0'])
+total time 15 s

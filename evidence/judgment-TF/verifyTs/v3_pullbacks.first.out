@@ -1,0 +1,55 @@
+V3 (a): the presentations of TS section 1.3, against p; P read literally
+   40 presentations
+   B    id (one rule)                    P = ((1+1)+1)                                |P| = 3
+   B    eta_B                            P = ((1+1)+1)                                |P| = 3
+   B    swap                             P = (1+(1+1))                                |P| = 3
+   B    swap (full split)                P = (1+(1+1))                                |P| = 3
+   B    const a (one rule)               P = ((1+1)x(1+1))                            |P| = 4
+   B    const a (full)                   P = ((1+1)+(1+1))                            |P| = 4
+   B    const b (one rule)               P = ((1+1)x1)                                |P| = 2
+   B    const b (full)                   P = (1+1)                                    |P| = 2
+   E    p (kernel pair)                  P = (((1+1)x(1+1))+(1x1))                    |P| = 5
+   E    [inl(w) |-> w, inr(w') |-> a]    P = ((1+1)+(1+(1x(1+1))))                    |P| = 5
+   E    const b (one rule)               P = (((1+1)+1)x1)                            |P| = 3
+   BxB  pi1                              P = (((1+1)x(1+1))+((1+1)x1))                |P| = 6
+   BxB  pi2                              P = (((1+1)x(1+1))+((1+1)x1))                |P| = 6
+   BxB  XOR                              P = ((1x(1x1))+((1x(1x(1+1)))+((1x(1x(1+1)))+(1x(1x1))))) |P| = 6
+   BxB  EQ (non-linear)                  P = (((1+1)x(1+1))+(1+1))                    |P| = 6
+   BxB  AND-like                         P = ((1x(1+1))+((1x1)+(1x((1+1)x1))))        |P| = 5
+   counters so far: {'arrows_into_P': 2601, 'beta_ps_full': 2601, 'bij_bad': 0, 'cones': 2601, 'count_bad': 0, 'key_bad': 0, 'legs_bad': 0, 'med_bad': 0, 'mediators': 2601, 'pieces_overlap': 0, 'pieces_vs_cut_bad': 0, 'pullbacks': 40, 'square_bad': 0, 'unique_bad': 0}
+
+V3 (b): TS's table, literally
+   id_B (one rule): P = ((1+1)+1) ; pi1 ~ps p: True ; pi2 ~ps eta_E: True
+   const a (one rule) at 1: P = (1x(1+1)) ; const b: P = (1x1)
+   const a (one rule) at (1+1): P = ((1+1)x(1+1)) ; const b: P = ((1+1)x1)
+   const a (one rule) at ((1+1)+1): P = (((1+1)+1)x(1+1)) ; const b: P = (((1+1)+1)x1)
+   const a (one rule) at ((1+1)x(1+1)): P = (((1+1)x(1+1))x(1+1)) ; const b: P = (((1+1)x(1+1))x1)
+   full splits out of E: P = +_d A(sigma(d)) literally: failures 0
+   full splits out of BxB too: failures 0
+
+V3 (c): random GENERAL cospans sigma : D -> G <- X : q (nested sorts, non-linear guards, variable outputs), stages 1 and B
+   220 cospans; changes in counters: {'arrows_into_P': 3757, 'beta_ps_full': 3181, 'cones': 3757, 'mediators': 3181, 'no_object': 25, 'pullbacks': 195}
+
+V3 (d): hand-built hard cases
+   diagonal vs id (output correlated): sigma = (1+1) -> ((1+1)x(1+1)) : [x3453:(1+1) |-> pair(x3453:(1+1),x3453:(1+1))] ; q = ((1+1)x(1+1)) -> ((1+1)x(1+1)) : [x3454:((1+1)x(1+1)) |-> x3454:((1+1)x(1+1))]
+   P = (1+1) ; pi1 = (1+1) -> (1+1) : [j3467:(1+1) |-> j3467:(1+1)] ; pi2 = (1+1) -> ((1+1)x(1+1)) : [j3467:(1+1) |-> pair(j3467:(1+1),j3467:(1+1))]
+     changes: {'arrows_into_P': 6, 'beta_ps_full': 6, 'cones': 6, 'mediators': 6, 'pullbacks': 1}
+   diagonal vs swap: sigma = (1+1) -> ((1+1)x(1+1)) : [x3453:(1+1) |-> pair(x3453:(1+1),x3453:(1+1))] ; q = ((1+1)x(1+1)) -> ((1+1)x(1+1)) : [pair(p3455:(1+1),q3456:(1+1)) |-> pair(q3457:(1+1),p3458:(1+1))]
+   P = ((1+1)x((1+1)x(1+1))) ; pi1 = ((1+1)x((1+1)x(1+1))) -> (1+1) : [pair(j3469:(1+1),pair(j3470:(1+1),j3471:(1+1))) |-> j3469:(1+1)] ; pi2 = ((1+1)x((1+1)x(1+1))) -> ((1+1)x(1+1)) : [pair(j3469:(1+1),pair(j3470:(1+1),j3471:(1+1))) |-> pair(j3470:(1+1),j3471:(1+1))]
+     changes: {'arrows_into_P': 72, 'bij_bad': 1, 'count_bad': 2, 'key_bad': 8, 'pullbacks': 1, 'square_bad': 1}
+   EQ-guard sigma with shared output: sigma = ((1+1)x(1+1)) -> (1+1) : [pair(e9:(1+1),e9:(1+1)) |-> e9:(1+1)] + [pair(a,b) |-> b] + [pair(b,a) |-> a] ; q = ((1+1)+1) -> (1+1) : [inl(w3459:(1+1)) |-> a] + [inr(w3460:1) |-> b]
+   P = ((1+1)+(1+(1+(1+1)))) ; pi1 = ((1+1)+(1+(1+(1+1)))) -> ((1+1)x(1+1)) : [inl(j3473:(1+1)) |-> pair(a,a)] + [inr(inl(j3474:1)) |-> pair(b,b)] + [inr(inr(inl(j3475:1))) |-> pair(a,b)] + [inr(inr(inr(j3476:(1+1)))) |-> pair(b,a)] ; pi2 = ((1+1)+(1+(1+(1+1)))) -> ((1+1)+1) : [inl(j3473:(1+1)) |-> inl(j3473:(1+1))] + [inr(inl(j3474:1)) |-> inr(j3474:1)] + [inr(inr(inl(j3475:1))) |-> inr(j3475:1)] + [inr(inr(inr(j3476:(1+1)))) |-> inl(j3476:(1+1))]
+     changes: {'arrows_into_P': 42, 'beta_ps_full': 42, 'cones': 42, 'mediators': 42, 'pullbacks': 1}
+   non-linear q too: sigma = ((1+1)x(1+1)) -> (1+1) : [pair(e9:(1+1),e9:(1+1)) |-> a] + [pair(a,b) |-> b] + [pair(b,a) |-> b] ; q = ((1+1)x(1+1)) -> (1+1) : [pair(f3461:(1+1),f3462:(1+1)) |-> b] + [pair(a,b) |-> a] + [pair(b,a) |-> a]
+   P = ((1+1)+((1+1)+(((1+1)x(1+1))+((1+1)x(1+1))))) ; pi1 = ((1+1)+((1+1)+(((1+1)x(1+1))+((1+1)x(1+1))))) -> ((1+1)x(1+1)) : [inl(j3478:(1+1)) |-> pair(j3478:(1+1),j3478:(1+1))] + [inr(inl(j3479:(1+1))) |-> pair(j3479:(1+1),j3479:(1+1))] + [inr(inr(inl(pair(j3480:(1+1),j3481:(1+1))))) |-> pair(a,b)] + [inr(inr(inr(pair(j3482:(1+1),j3483:(1+1))))) |-> pair(b,a)] ; pi2 = ((1+1)+((1+1)+(((1+1)x(1+1))+((1+1)x(1+1))))) -> ((1+1)x(1+1)) : [inl(j3478:(1+1)) |-> pair(a,b)] + [inr(inl(j3479:(1+1))) |-> pair(b,a)] + [inr(inr(inl(pair(j3480:(1+1),j3481:(1+1))))) |-> pair(j3480:(1+1),j3481:(1+1))] + [inr(inr(inr(pair(j3482:(1+1),j3483:(1+1))))) |-> pair(j3482:(1+1),j3483:(1+1))]
+     changes: {'arrows_into_P': 156, 'beta_ps_full': 20, 'bij_bad': 1, 'cones': 20, 'count_bad': 2, 'key_bad': 8, 'mediators': 20, 'pullbacks': 1, 'square_bad': 1}
+   nested: E x B -> E (pair(x, y) |-> x) vs id_E: sigma = (((1+1)+1)x(1+1)) -> ((1+1)+1) : [pair(k3463:((1+1)+1),l3464:(1+1)) |-> k3465:((1+1)+1)] ; q = ((1+1)+1) -> ((1+1)+1) : [x3466:((1+1)+1) |-> x3466:((1+1)+1)]
+   P = (((1+1)+1)x((1+1)x((1+1)+1))) ; pi1 = (((1+1)+1)x((1+1)x((1+1)+1))) -> (((1+1)+1)x(1+1)) : [pair(j3485:((1+1)+1),pair(j3486:(1+1),j3487:((1+1)+1))) |-> pair(j3485:((1+1)+1),j3486:(1+1))] ; pi2 = (((1+1)+1)x((1+1)x((1+1)+1))) -> ((1+1)+1) : [pair(j3485:((1+1)+1),pair(j3486:(1+1),j3487:((1+1)+1))) |-> j3487:((1+1)+1)]
+     changes: {'arrows_into_P': 342, 'bij_bad': 1, 'count_bad': 2, 'key_bad': 18, 'pullbacks': 1, 'square_bad': 1}
+
+V3 (e): non-cones. m = r0 o <tau, u> executed; is it ever EMPTY, and what does the point test do?
+   non-cones: 117 with EMPTY m (point test [-i(c)] passes 117 of them; [-i(c)] + eps fails 117); 167 with non-empty m (point test fails 167)
+
+final counters: {'arrows_into_P': 6976, 'beta_ps_full': 5850, 'bij_bad': 3, 'cones': 6426, 'count_bad': 6, 'fullsplit_table_bad': 0, 'key_bad': 34, 'legs_bad': 0, 'med_bad': 0, 'mediators': 5850, 'no_object': 25, 'no_object_but_nonempty': 0, 'pieces_overlap': 0, 'pieces_vs_cut_bad': 0, 'pullbacks': 240, 'square_bad': 3, 'unique_bad': 0}
+reading: every *_bad, pieces_overlap, no_object_but_nonempty counter should be 0
+V3 done in 15.7s

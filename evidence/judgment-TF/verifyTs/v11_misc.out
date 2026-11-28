@@ -1,0 +1,45 @@
+Lemma B with non-linear refinement families (BxB)
+   id_BxB vs non-linear split                                    600 tests, separating 0, passes 452 / 452, overflow 0 []
+   pi1 vs non-linear presentation                                450 tests, separating 0, passes 296 / 296, overflow 1 []
+TS's example: sigma = const a (one rule), stage B, cone (id_B, inl_E)
+   executed mediator m = (1+1) -> ((1+1)x(1+1)) : [j60256:(1+1) |-> pair(j60256:(1+1),j60256:(1+1))]
+   pi1 o m vs id_B                                               330 tests, separating 0, passes 191 / 191, overflow 0 []
+   pi2 o m vs inl_E                                              350 tests, separating 0, passes 214 / 214, overflow 1 []
+beta for random (non-full-split) cones, by batteries (Lemma B / D)
+   cone 1: tau ((1+1)+1) -> ((1+1)x(1+1)) : [inl(a) |-> pair(a,b)] + [inl(b) |-> pair(b,a)] + [b |-> pair(b,b)] ; u ((1+1)+1) -> ((1+1)+1) : [inl(a) |-> b] + [inl(b) |-> b] + [b |-> inl(b)] ; beta ~ps: True, True
+        pi1 o m vs tau                                           156 tests, separating 0, passes 124 / 124, overflow 0 []
+        pi2 o m vs u                                             140 tests, separating 0, passes 111 / 111, overflow 0 []
+   cone 2: tau ((1+1)+1) -> ((1+1)x(1+1)) : [inl(inl(a76646:1)) |-> pair(inr(a76646:1),inl(a76646:1))] + [inl(inr(a76647:1)) |-> pair(inl(a76647:1),a)] + [b |-> pair(a,b)] ; u ((1+1)+1) -> ((1+1)+1) : [inl(inl(a76648:1)) |-> inr(a76648:1)] + [inl(inr(a76649:1)) |-> inl(inl(a76649:1))] + [inr(a76650:1) |-> b] ; beta ~ps: False, False
+        pi1 o m vs tau                                           156 tests, separating 0, passes 128 / 128, overflow 0 []
+        pi2 o m vs u                                             140 tests, separating 0, passes 112 / 112, overflow 0 []
+   cone 3: tau (1+1) -> (1+1) : [a88945:(1+1) |-> b] ; u (1+1) -> ((1+1)+1) : [a |-> inl(b)] + [inr(a88946:1) |-> inl(inr(a88946:1))] ; beta ~ps: False, True
+        pi1 o m vs tau                                            90 tests, separating 0, passes 65 / 65, overflow 0 []
+        pi2 o m vs u                                             110 tests, separating 0, passes 85 / 85, overflow 0 []
+   cone 4: tau ((1+1)+1) -> ((1+1)x(1+1)) : [inl(a89731:(1+1)) |-> pair(a89731:(1+1),a89731:(1+1))] + [inr(a89732:1) |-> pair(b,b)] ; u ((1+1)+1) -> ((1+1)+1) : [inl(inl(a89733:1)) |-> inl(b)] + [inl(b) |-> inl(a)] + [inr(a89734:1) |-> inl(inl(a89734:1))] ; beta ~ps: False, True
+        pi1 o m vs tau                                           156 tests, separating 0, passes 124 / 124, overflow 0 []
+        pi2 o m vs u                                             140 tests, separating 0, passes 110 / 110, overflow 0 []
+   cone 5: tau ((1+1)+1) -> (1+1) : [inl(a102006:(1+1)) |-> b] + [inr(a102007:1) |-> b] ; u ((1+1)+1) -> ((1+1)+1) : [inl(inl(a102008:1)) |-> inl(b)] + [inl(inr(a102009:1)) |-> inl(b)] + [b |-> inl(b)] ; beta ~ps: False, True
+        pi1 o m vs tau                                           108 tests, separating 0, passes 76 / 76, overflow 0 []
+        pi2 o m vs u                                             140 tests, separating 0, passes 109 / 109, overflow 0 []
+   cone 6: tau ((1+1)x(1+1)) -> ((1+1)x(1+1)) : [pair(a102778:(1+1),inl(a102779:1)) |-> pair(a102778:(1+1),a102778:(1+1))] + [pair(inl(a102780:1),inr(a102781:1)) |-> pair(inl(a102780:1),a)] + [pair(inr(a102782:1),b) |-> pair(inr(a102782:1),b)] ; u ((1+1)x(1+1)) -> ((1+1)+1) : [pair(a,a102783:(1+1)) |-> inl(a)] + [pair(b,a102784:(1+1)) |-> inl(a)] ; beta ~ps: False, False
+        pi1 o m vs tau                                           360 tests, separating 0, passes 330 / 330, overflow 0 []
+        pi2 o m vs u                                             310 tests, separating 0, passes 280 / 280, overflow 0 []
+   cone 7: tau ((1+1)+1) -> ((1+1)+1) : [inl(inl(a115327:1)) |-> b] + [inl(b) |-> b] + [inr(a115328:1) |-> inl(inl(a115328:1))] ; u ((1+1)+1) -> ((1+1)+1) : [inl(a) |-> b] + [inl(inr(a115329:1)) |-> inr(a115329:1)] + [inr(a115330:1) |-> inl(inr(a115330:1))] ; beta ~ps: False, False
+        pi1 o m vs tau                                           140 tests, separating 0, passes 109 / 109, overflow 0 []
+        pi2 o m vs u                                             140 tests, separating 0, passes 100 / 100, overflow 1 []
+   cone 8: tau (1+1) -> ((1+1)+1) : [inl(a116445:1) |-> inr(a116445:1)] + [b |-> b] ; u (1+1) -> ((1+1)+1) : [inl(a116446:1) |-> inr(a116446:1)] + [inr(a116447:1) |-> inr(a116447:1)] ; beta ~ps: True, False
+        pi1 o m vs tau                                           110 tests, separating 0, passes 76 / 76, overflow 0 []
+        pi2 o m vs u                                             110 tests, separating 0, passes 80 / 80, overflow 0 []
+   cone 9: tau ((1+1)+1) -> (1+1) : [inl(inl(a117608:1)) |-> inl(a117608:1)] + [inl(b) |-> b] + [inr(a117609:1) |-> b] ; u ((1+1)+1) -> ((1+1)+1) : [inl(inl(a117610:1)) |-> inl(inr(a117610:1))] + [inl(b) |-> inl(b)] + [inr(a117611:1) |-> inl(inl(a117611:1))] ; beta ~ps: True, True
+        pi1 o m vs tau                                           108 tests, separating 0, passes 71 / 71, overflow 1 []
+        pi2 o m vs u                                             140 tests, separating 0, passes 112 / 112, overflow 0 []
+   cone 10: tau ((1+1)+1) -> ((1+1)+1) : [inl(inl(a118398:1)) |-> b] + [inl(inr(a118399:1)) |-> b] + [b |-> b] ; u ((1+1)+1) -> ((1+1)+1) : [a118400:((1+1)+1) |-> b] ; beta ~ps: True, False
+        pi1 o m vs tau                                           140 tests, separating 0, passes 98 / 98, overflow 0 []
+        pi2 o m vs u                                             140 tests, separating 0, passes 105 / 105, overflow 0 []
+   cone 11: tau (1+1) -> ((1+1)x(1+1)) : [a |-> pair(b,a)] + [b |-> pair(a,b)] ; u (1+1) -> ((1+1)+1) : [a |-> b] + [b |-> b] ; beta ~ps: True, True
+        pi1 o m vs tau                                           120 tests, separating 0, passes 86 / 86, overflow 1 []
+        pi2 o m vs u                                             110 tests, separating 0, passes 82 / 82, overflow 0 []
+   cone 12: tau (1+1) -> (1+1) : [a |-> b] + [inr(a131799:1) |-> inr(a131799:1)] ; u (1+1) -> ((1+1)+1) : [a131800:(1+1) |-> b] ; beta ~ps: False, False
+        pi1 o m vs tau                                            90 tests, separating 0, passes 64 / 64, overflow 0 []
+        pi2 o m vs u                                             110 tests, separating 0, passes 80 / 80, overflow 0 []
+v11 done in 7.6s

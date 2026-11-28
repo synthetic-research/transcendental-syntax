@@ -1,0 +1,26 @@
+== (S) (star) beyond the interface ==
+  S = [-l(a), +q(a)] + [-q(b)]
+  VTa executor: points of A vs S: ['pass'] | pair points vs S^up (guards lift): ['untyped']
+  VTa executor: points of A vs S: ['pass'] | pair points vs S^up (all lift): ['pass']
+  TFa executor: points of A vs S: ['pass'] | pair points vs S^up (guards lift): ['fail']
+  TFa executor: points of A vs S: ['pass'] | pair points vs S^up (all lift): ['pass']
+  TFb executor: points of A vs S: ['pass'] | pair points vs S^up (guards lift): ['fail']
+  TFb executor: points of A vs S: ['pass'] | pair points vs S^up (all lift): ['pass']
+  random tests at {l, q:2} with - rays at l: {'tests': 228, 'passed by every point of A': 6, 'guards-lift mismatches': 36, 'all-lift mismatches': 0}
+  random tests at {l, q:3} with - rays at l: {'tests': 215, 'passed by every point of A': 5, 'guards-lift mismatches': 30, 'all-lift mismatches': 0}
+== (I) (star) at the interface, both lifts ==
+  2 x 2: 2340 (test, pair point) pairs, 78 tests; mismatches {'guards': 0, 'all': 0}
+  3 x 1: 4446 (test, pair point) pairs, 234 tests; mismatches {'guards': 0, 'all': 0}
+  2 x (1x1): 3120 (test, pair point) pairs, 78 tests; mismatches {'guards': 0, 'all': 0}
+== (P) superposition at A + B ==
+  2 + 1: 27 tests (Q, k) of A: superposition lemma failures 0; unequal blank counts: 216 naive superpositions, restricting correctly on both sides: 0
+  2 + 2: 27 tests (Q, k) of A: superposition lemma failures 0; unequal blank counts: 972 naive superpositions, restricting correctly on both sides: 0
+  3 + (1x1): 96 tests (Q, k) of A: superposition lemma failures 0; unequal blank counts: 2304 naive superpositions, restricting correctly on both sides: 0
+== (G) the general formulas, against the executor ==
+  (inl G u inr H)^perpperp at (2+2): 12 random behaviour pairs, formula mismatches 0
+  (inl G u inr H)^perpperp at 3: 12 random behaviour pairs, formula mismatches 0
+  pair(G, H)^perpperp at 2x2: 20 random behaviour pairs, formula (unshared, rectangle, Var) mismatches 0
+== (R) BF route and correlated points, G = H = {v}^perpperp at 2 ==
+  G^perp has 19 tests; pair(v,v) passes all 38 lifted tests: True
+  anti-diagonal split: passed by pair(v,w): pass; by pair(v,v): fail
+total time 45 s

@@ -1,0 +1,23 @@
+== (E) the empty basis ==
+  {l}: 3741 candidates, passing both empty and []: 0 | {i, o}: 800 random constellations, passing both: 0
+== (Z1) variables of sort 0 allowed ==
+  T_{1+0} (Z1) = ['a', 'x0', 'inl(x0)', 'inr(x0)']
+  [+l(inr z)] + []: closed point inl(*): pass; generic w: fail
+  id_{1+0} vs [+i(inl x), -o(inl x)] against [-i(inr z)] + [+o(w2)]: pass vs fail
+  arrows 0 -> 1 (Z1): 2 candidates, pairwise separated 1 of 1; {'empty': (False, True, False, True), 'const *': (True, False, True, True)}
+  arrows 0 -> 2 (Z1): 3 candidates, pairwise separated 3 of 3; {'empty': (False, True, False, False, True), 'const a': (True, False, True, False, True), 'const b': (True, False, False, True, True)}
+== (Z2) no variable of an uninhabited sort ==
+  T_0 = [] ; is [-l(z:0)] typed: False ; any closed value of 0: ()
+  (1+0)        T = ['a', 'x0', 'inl(x0)']; Bas^perpperp (within 7 tests of Bas^perp) = T: True
+  (0+2)        T = ['x0', 'inr(a)', 'inr(b)', 'inr(x0)', 'inr(inl(x0))', 'inr(inr(x0))']; Bas^perpperp (within 13 tests of Bas^perp) = T: True
+  ((1+0)x2)    T = ['x0', 'pair(a,a)', 'pair(a,b)', 'pair(a,x0)', 'pair(x0,a)', 'pair(x0,b)', 'pair(x0,x1)', 'pair(a,inl(x0))', 'pair(a,inr(x0))', 'pair(inl(x0),a)', 'pair(inl(x0),b)', 'pair(inl(x0),x1)', 'pair(x0,inl(x1))', 'pair(x0,inr(x1))', 'pair(inl(x0),inl(x0))', 'pair(inl(x0),inl(x1))', 'pair(inl(x0),inr(x0))', 'pair(inl(x0),inr(x1))']; Bas^perpperp (within 80 tests of Bas^perp) = T: True
+  ((1x0)+1)    T = ['b', 'inr(x0)', 'x0']; Bas^perpperp (within 7 tests of Bas^perp) = T: True
+  A = 2: inl o out = [+i(inl(x)), -o(inl(x))] versus id_{A+0}: differences on 1102 random typed tests at {i, o}: 0
+  A = (1x2): inl o out = [+i(inl(x)), -o(inl(x))] versus id_{A+0}: differences on 1057 random typed tests at {i, o}: 0
+  h : 2 -> 2, h o (empty) = [pad(y), -o(y)]: verdicts on 5 observers at {o}: pads R00-sorted ['untyped', 'untyped', 'untyped', 'untyped', 'untyped']; pads exempt ['pass', 'fail', 'pass', 'pass', 'pass']; the empty constellation ['fail', 'pass', 'pass', 'pass', 'pass']
+  h : 2 -> 1, h o (empty) = [pad(inl(x)), -o(*)] + [pad(inr(x)), -o(*)]: verdicts on 4 observers at {o}: pads R00-sorted ['untyped', 'untyped', 'untyped', 'untyped']; pads exempt ['fail', 'fail', 'h3c', 'h3c']; the empty constellation ['fail', 'pass', 'pass', 'pass']
+== (C3) the translation phi ==
+  3000 random typed pairs at {i:B, o:E, y:R00}: 81 pass; verdict differences under phi 0; overflow 6
+== (C6) id_1 versus const * ==
+  1500 random typed tests at {i:1, o:1}: differences 0
+total time 1 s

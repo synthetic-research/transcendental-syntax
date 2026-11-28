@@ -1,0 +1,14 @@
+(b) representability C(D, G.s) = Sum_{f in C(D,G)} Tm_D(s o f), all composites executed
+    {'inverse_bad': 0, 'nat_bad': 0, 'nat_checks': 84, 'nat_inv_bad': 0, 'repr_bad': 0, 'repr_cases': 42}
+(c) stability: q(t) = r0_s o <t o pi1^{st}, pi2^{st}>; left square a pullback; functoriality
+    {'funct_bad': 0, 'left_pb_bad': 0, 'obj_bad': 0, 'q_bad': 0, 'qid_bad': 0, 'stab_cases': 178}
+(d) strict reindexing
+    {'P_from_both_bad': 0, 'assoc_ps_bad': 0, 'canon_nose_bad': 0, 'no_sort_order_dependence': 103, 'ps_invariance_bad': 0, 'ri_n': 200, 'terms_bad': 0}
+(e) the terminal context
+    1.A[a] = (1+1) (canonical) ; (1x(1+1)) (one rule) ; closed terms 2
+    1.A[b] = 1 (canonical) ; (1x1) (one rule) ; closed terms 1
+(f) D1: Tm_{D1+D2}(s) = Tm_D1(s o inl) x Tm_D2(s o inr), executed
+    {'d1_bad': 0, 'd1_beta_bad': 0, 'd1_cases': 36, 'd1_dist_bad': 0, 'rebracket_bad': 0}
+    u = (1+1) -> ((1+1)+1) : [x8200:(1+1) |-> inl(x8200:(1+1))] vs [u o inl, u o inr] = (1+1) -> ((1+1)+1) : [inl(x8201:1) |-> inl(inl(x8201:1))] + [inr(y8202:1) |-> inl(inr(y8202:1))]: 360 tests, separating 0, passes 207, overflow 0
+all counters: {'P_from_both_bad': 0, 'assoc_ps_bad': 0, 'canon_nose_bad': 0, 'd1_bad': 0, 'd1_beta_bad': 0, 'd1_cases': 36, 'd1_dist_bad': 0, 'funct_bad': 0, 'inverse_bad': 0, 'left_pb_bad': 0, 'nat_bad': 0, 'nat_checks': 84, 'nat_inv_bad': 0, 'no_sort_order_dependence': 103, 'obj_bad': 0, 'ps_invariance_bad': 0, 'q_bad': 0, 'qid_bad': 0, 'rebracket_bad': 0, 'repr_bad': 0, 'repr_cases': 42, 'ri_n': 200, 'stab_cases': 178, 'terms_bad': 0}
+v4 done in 38.9s

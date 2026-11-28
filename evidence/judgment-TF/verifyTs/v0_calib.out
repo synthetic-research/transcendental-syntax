@@ -1,0 +1,22 @@
+p = ((1+1)+1) -> (1+1) : [inl(w1:(1+1)) |-> a] + [inr(w2:1) |-> b] | admissible (True, 'ok') | exhaustive True
+(1) id_B vs eta_B: {'n': 330, 'sep': 0, 'pass1': 205, 'pass2': 205, 'overflow': 0} []
+(2) id_B against probe (a, a): True
+(2) id_B against probe (a, b): False
+(2) id_B against probe (b, a): False
+(2) id_B against probe (b, b): True
+(2b) partial [a|->a] against [-i(b)] + [+o(a)] + []: (True, {'why': '', 'n_diagrams': 1, 'n_classes': 1, 'overflow': False}) ; eta_B: (True, {'why': '', 'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+(3) copycat against id_B: (False, {'why': 'H3c', 'overflow': False}) ; against eta_B: (False, {'why': 'H3c', 'overflow': False})
+(4) [-i(u), +o(a)] against id_B (solvable cycle): (False, {'why': '', 'n_diagrams': 3, 'n_classes': 3, 'overflow': True}) (False, {'why': '', 'n_diagrams': 4, 'n_classes': 4, 'overflow': True})
+(5) p against S at {i:E, o:B}: 48 / 48 pass, overflow 0, first failure None
+    p without inr: 36 / 48 pass, overflow 0, first failure [-i(inr(g38:1))]
+    overlapping guards admissible? (False, 'overlapping guards')
+    overlapping guards: 0 / 48 pass
+(6) p o inl = (1+1) -> (1+1) : [w1:(1+1) |-> a] | correct 1 of 2 saturated, frozen 0 | ~ps const_a: True
+    p o inr = 1 -> (1+1) : [w2:1 |-> b] | correct 1 of 2, ~ps const_b: True
+    p o id_E ~ps p: True (2 of 2)
+(7) (p par p) o delta_E: [+i(inl(w60:(1+1))), -q1(a), -q2(a)] + [+i(inr(w61:1)), -q1(b), -q2(b)] | 4 saturated, 2 correct, 0 frozen | ~ps delta_B o p: True
+(8) non-determinate [x |-> v] admissible? (False, 'not determinate')
+    probe (a, a): True ; (a, b): True
+    probe (b, a): True ; (b, b): True
+    [x |-> v] against S: 30 / 30
+v0 done in 0.2s

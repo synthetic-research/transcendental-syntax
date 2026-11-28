@@ -1,0 +1,17 @@
+(A) member of S <=> exhaustive; points: all typed points of the domain (capped at 60)
+   ((1+1)+1) -> (1+1) done
+   ((1+1)x(1+1)) -> (1+1) done
+   (1+1) -> ((1+1)+1) done
+   ((1+1)+1) -> ((1+1)+1) done
+   ((1+1)x(1+1)) -> ((1+1)x(1+1)) done
+   (((1+1)x(1+1))+(1x1)) -> ((1+1)+1) done
+   ((1+1)+1) -> (((1+1)x(1+1))+(1x1)) done
+   (((1+1)x(1+1))+((1+1)x1)) -> ((1+1)x(1+1)) done
+   ((1+1)x(1+1)) -> (((1+1)x(1+1))+((1+1)x1)) done
+   {'arrows': 174, 'exh': 90, 'mismatch': 0, 'tests': 115528, 'overflow': 0, 'empty_pt_pass': 9, 'empty_eps_fail': 9, 'nonexh_pt_fail': 84}
+(B) co-points at {o}, bounded enumeration
+   (1+1)        {'tests': 406, 'copoints': 100, 'mismatch': 0, 'overflow': 0}
+   ((1+1)+1)    {'tests': 412, 'copoints': 87, 'mismatch': 0, 'overflow': 0}
+   ((1+1)x(1+1)) {'tests': 423, 'copoints': 86, 'mismatch': 0, 'overflow': 0}
+   (1+(1+1))    {'tests': 412, 'copoints': 74, 'mismatch': 0, 'overflow': 0}
+v9 done in 71.9s

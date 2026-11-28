@@ -1,0 +1,22 @@
+== (a) Theorem 1 families at {l} ==
+  1: 4000 tests x 2 points                       8000 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 1 s
+  2: 4000 tests x 5 points                      20000 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 2 s
+  3: 108 tests x 8 points                         864 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 0 s
+  (1x1): 27 tests x 6 points                      162 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 0 s
+  (2x1): 127 tests x 12 points                   1524 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 1 s
+  (1+(1x1)): 75 tests x 9 points                  675 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 0 s
+  (2x2): 600 tests x 12 points                   7200 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 4 s
+== (b) the sequent 2 -> 2 ==
+  28 constellations x 30 sequent tests            840 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 3, 'TFb': 3}; crashes {'TFa': 0, 'TFb': 0}; 1 s
+== (c) the par-codomain 2 par 2 ==
+  1500 tests x 2 random par-points each          3000 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 0 s
+== (d) location tests ==
+  cyclic test, VB=6: a: VTa pass, TFa pass, TFb pass | b: VTa pass, TFa pass, TFb pass | x0: VTa inf, TFa overflow, TFb overflow | inl(x0): VTa pass, TFa pass, TFb pass | inr(x0): VTa pass, TFa pass, TFb pass
+  cyclic test, VB=10: a: VTa pass, TFa pass, TFb pass | b: VTa pass, TFa pass, TFb pass | x0: VTa inf, TFa overflow, TFb overflow | inl(x0): VTa pass, TFa pass, TFb pass | inr(x0): VTa pass, TFa pass, TFb pass
+  SB-type test at 2 for x0                          3 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 0 s
+  SB-type test at 3 for x0                          4 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 0 s
+  SB-type test at 3 for inl(x0)                     4 unions; disagreements {'VTa/TFa': 0, 'VTa/TFb': 0}; overflow {'VTa': 0, 'TFa': 0, 'TFb': 0}; crashes {'TFa': 0, 'TFb': 0}; 0 s
+== (e) TFa's skel patch ==
+  (e1) no pad in any alternative: VH unmodified vs TFa patched (typing off): identical verdicts 5000 of 5000
+  (e2) pads inside alternatives: {'unmodified crashes': 1812, 'patched == mine': 1812, 'patched == pad-stripped (patched)': 1812, 'n': 1812}
+total time 10 s

@@ -1,0 +1,21 @@
+== (E) exhaustive families ==
+  1: <= 3 stars, two-ray stars, pads 2 kinds     typed tests   37820 | Bas^perp     7 | T^perp     7 | listed     7 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 1 s
+  2: <= 2 stars, two-ray stars, pads 1 kinds     typed tests   20706 | Bas^perp    19 | T^perp    19 | listed    19 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 1 s
+  (1x1): <= 2 stars, one-ray stars, pads 1 kinds typed tests     378 | Bas^perp    13 | T^perp    13 | listed    13 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  3: <= 2 stars, one-ray stars, pads 1 kinds     typed tests     630 | Bas^perp    11 | T^perp    11 | listed    11 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  2: 3..4 one-ray stars                          typed tests   14674 | Bas^perp     0 | T^perp     0 | listed     0 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 1 s
+  3: 3..3 one-ray stars                          typed tests    7140 | Bas^perp    64 | T^perp    64 | listed    64 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  (1x1): 3..3 one-ray stars                      typed tests    3276 | Bas^perp     0 | T^perp     0 | listed     0 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+== (M) targeted mutations of the listed co-points ==
+  2: 6 listed co-points and their mutations      typed tests     173 | Bas^perp    50 | T^perp    50 | listed    50 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  3: 12 listed co-points and their mutations     typed tests     620 | Bas^perp   154 | T^perp   154 | listed   154 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  (2x1): 29 listed co-points and their mutations typed tests    1381 | Bas^perp   447 | T^perp   447 | listed   447 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 1 s
+  (1+(1x1)): 14 listed co-points and their mutations typed tests     549 | Bas^perp   186 | T^perp   186 | listed   186 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  (2x2): 120 listed co-points and their mutations typed tests   14752 | Bas^perp  2555 | T^perp  2555 | listed  2555 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 14 s
+== (R) random tests ==
+  2: 3000 random tests (1-5 stars, <= 3 rays)    typed tests    2512 | Bas^perp    46 | T^perp    46 | listed    46 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  3: 3000 random tests (1-5 stars, <= 3 rays)    typed tests    2364 | Bas^perp    27 | T^perp    27 | listed    27 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  (2x1): 3000 random tests (1-5 stars, <= 3 rays) typed tests    2169 | Bas^perp    55 | T^perp    55 | listed    55 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  (1+(1x1)): 3000 random tests (1-5 stars, <= 3 rays) typed tests    2241 | Bas^perp    42 | T^perp    42 | listed    42 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+  (2x2): 3000 random tests (1-5 stars, <= 3 rays) typed tests    2033 | Bas^perp    11 | T^perp    11 | listed    11 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+total time 19 s

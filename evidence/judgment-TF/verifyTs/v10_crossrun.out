@@ -1,0 +1,27 @@
+cross-run, my executor vs TFa's (copy), VB 8
+   p                                                           108 tests, disagreements 0
+   full split of p                                             108 tests, disagreements 0
+   id_B                                                         90 tests, disagreements 0
+   eta_B                                                        90 tests, disagreements 0
+   pi1 of PB(const a)                                          210 tests, disagreements 0
+   pi2 of PB(const a)                                          210 tests, disagreements 0
+   mediator for const a                                        120 tests, disagreements 0
+   mediator for const a                                        120 tests, disagreements 0
+   pi1 of PB(id_B)                                             108 tests, disagreements 0
+   pi2 of PB(id_B)                                             140 tests, disagreements 0
+   mediator for id_B                                           110 tests, disagreements 0
+   mediator for id_B                                           110 tests, disagreements 0
+   pi1 of PB(p (kernel pair))                                  210 tests, disagreements 0
+   pi2 of PB(p (kernel pair))                                  210 tests, disagreements 0
+   mediator for p (kernel pair)                                110 tests, disagreements 0
+   mediator for p (kernel pair)                                110 tests, disagreements 0
+   pi1 of PB(EQ)                                               210 tests, disagreements 0
+   pi2 of PB(EQ)                                               210 tests, disagreements 0
+   mediator for EQ                                             110 tests, disagreements 0
+   mediator for EQ                                             110 tests, disagreements 0
+   EMPTY mediator (non-cone)                                   120 tests, disagreements 0
+   non-determinate [x |-> inl(v)] : 1 -> E                      80 tests, disagreements 0
+   non-determinate [x |-> v] : B -> B                           90 tests, disagreements 0
+
+totals: {'pairs': 3094, 'agree': 3091, 'disagree': 0, 'overflow_either': 3}
+v10 done in 4.4s

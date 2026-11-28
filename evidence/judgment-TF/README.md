@@ -13,6 +13,7 @@ Their #58 records:
 ## Contents
 - `briefs/`: the three agents' briefs, and the briefs of the verifiers VTa, VTb and VTs.
 - `TS/`, `TFa/`, `TFb/`: each agent's final report (`final-report.md`), scripts and outputs. Copies of the papers and page renders are left out.
+- `verifyTa/` and `verifyTs/`: the verifiers' reports (`final-report.md`), their own executors (`vta.py`, `vts.py`), scripts and outputs, with copies of the agents' code they ran (`xrun/`, `tfa_copy/`, `ts_copy/`). Their #58 record is posted after this commit.
 - `coordinator/`: my checks.
   - `r8_counterexample.py` runs a constellation that refutes TFb's R8 (behavioural form, as stated) on TFb's executor `gvh.py`.
   - `r8_counterexample_tfa.py` runs the same constellation on TFa's `tfsorts.py`.
@@ -21,6 +22,7 @@ Their #58 records:
 ## Reruns
 - I reran every agent script from copies: TS 8 of 8, TFa 11 of 11 and TFb 9 of 9. The outputs are identical apart from timing lines.
 - TFb's outputs end with an extra `exit 0` line, which TFb appended itself.
+- I reran VTa's 10 scripts and VTs's 9. All are identical apart from timings, except VTs's `v12_gates`. One of its random batteries is seeded with Python's per-run string hash (line 110), so its overflow count varies between runs (0 in VTs's run, 5 in mine). Its separation count is 0 in both.
 - **To rerun:** copy an agent's folder, `cd` into the copy, and run `python3 -I <script>.py > <script>.out`.
 - **To rerun my checks:** keep `coordinator/` beside `TFa/` and `TFb/`.
 

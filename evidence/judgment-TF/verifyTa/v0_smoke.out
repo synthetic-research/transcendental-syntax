@@ -1,0 +1,37 @@
+1          |V|=1 |T|=2  e.g. ['*', 'x0']
+2          |V|=2 |T|=5  e.g. ['a', 'b', 'x0', 'inl(x0)', 'inr(x0)']
+3          |V|=3 |T|=8  e.g. ['b', 'inr(x0)', 'x0', 'inl(a)', 'inl(b)', 'inl(x0)']
+(1x1)      |V|=1 |T|=6  e.g. ['x0', 'pair(*,*)', 'pair(*,x0)', 'pair(x0,*)', 'pair(x0,x0)', 'pair(x0,x1)']
+(2x1)      |V|=2 |T|=13  e.g. ['x0', 'pair(a,*)', 'pair(b,*)', 'pair(x0,*)', 'pair(a,x0)', 'pair(inl(x0),*)']
+(1+(1x1))  |V|=2 |T|=9  e.g. ['a', 'inl(x0)', 'x0', 'inr(x0)', 'inr(pair(*,*))', 'inr(pair(*,x0))']
+(2+2)      |V|=4 |T|=11  e.g. ['inl(a)', 'inl(b)', 'inl(x0)', 'inr(a)', 'inr(b)', 'inr(x0)']
+(2x2)      |V|=4 |T|=31  e.g. ['x0', 'pair(a,a)', 'pair(a,b)', 'pair(a,x0)', 'pair(b,a)', 'pair(b,b)']
+(2x(1x2))  |V|=4 |T|=90  e.g. ['x0', 'pair(a,x0)', 'pair(b,x0)', 'pair(x0,x1)', 'pair(inl(x0),x1)', 'pair(inr(x0),x1)']
+generic v vs empty         pass     expected pass   OK
+generic v vs eps           pass     expected pass   OK
+generic v vs blank         fail     expected fail   OK
+a vs [+a]                  pass     expected pass   OK
+a vs [+b]                  fail     expected fail   OK
+a vs [+b]+[]               pass     expected pass   OK
+v vs [+a]+[]               fail     expected fail   OK
+v vs split a,b             pass     expected pass   OK
+a vs - ray                 fail     expected fail   OK
+a vs two + rays            h3c      expected h3c    OK
+a vs unifiable guards      h3c      expected h3c    OK
+a vs pad in alt            pass     expected pass   OK
+a vs pad-only              fail     expected fail   OK
+VH A1: sigma pass  refinement h3c (expected pass, h3c)
+generic par-point vs [+o1(a),+o2(b)]: inf (expected inf)
+cyclic test, point a        VB= 6: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+cyclic test, point a        VB= 8: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+cyclic test, point a        VB=12: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+cyclic test, point b        VB= 6: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+cyclic test, point b        VB= 8: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+cyclic test, point b        VB=12: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+cyclic test, point v        VB= 6: inf {'n_correct': 1, 'overflow': True, 'v': 'inf'}
+cyclic test, point v        VB= 8: inf {'n_correct': 1, 'overflow': True, 'v': 'inf'}
+cyclic test, point v        VB=12: inf {'n_correct': 1, 'overflow': True, 'v': 'inf'}
+cyclic test, point inl(x:1) VB= 6: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+cyclic test, point inl(x:1) VB= 8: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+cyclic test, point inl(x:1) VB=12: pass {'n_correct': 1, 'overflow': False, 'n_classes': 1, 'v': 'pass'}
+time 0.0 s

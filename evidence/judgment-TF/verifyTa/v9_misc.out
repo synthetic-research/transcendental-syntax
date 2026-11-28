@@ -1,0 +1,15 @@
+== (A) co-points versus eps over random typed observers at {o} ==
+  2           10 co-points (0 with a non-linear guard in the full list) x 400 observers (eps passes 21): differences from eps 0; overflow 0; the empty test separated from eps by 63 observers; 0 s
+  3           16 co-points (0 with a non-linear guard in the full list) x 400 observers (eps passes 24): differences from eps 0; overflow 0; the empty test separated from eps by 59 observers; 0 s
+  (2x1)       33 co-points (9 with a non-linear guard in the full list) x 400 observers (eps passes 19): differences from eps 0; overflow 0; the empty test separated from eps by 83 observers; 1 s
+  (1+(1x1))   18 co-points (2 with a non-linear guard in the full list) x 400 observers (eps passes 18): differences from eps 0; overflow 0; the empty test separated from eps by 75 observers; 0 s
+  (2x2)       65 co-points (97 with a non-linear guard in the full list) x 400 observers (eps passes 23): differences from eps 0; overflow 0; the empty test separated from eps by 95 observers; 2 s
+== (B) dropping blank stars ==
+  2          19 blank-free tests; upward-closed formula mismatches 0 (30 sets); candidates passing empty, [+l(x)], [-l(y)]: 0 of 3741
+  3          64 blank-free tests; upward-closed formula mismatches 0 (30 sets); candidates passing empty, [+l(x)], [-l(y)]: 0 of 6903
+  (2x1)      69 blank-free tests; upward-closed formula mismatches 0 (30 sets); candidates passing empty, [+l(x)], [-l(y)]: 0 of 6903
+  (2x2)      1036 blank-free tests; upward-closed formula mismatches 0 (30 sets); candidates passing empty, [+l(x)], [-l(y)]: 0 of 3321
+== (C) larger exhaustive co-point families ==
+  2: two one-ray stars + one two-ray star        typed tests   45540 | Bas^perp     0 | T^perp     0 | listed     0 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 1 s
+  (1x1): <= one one-ray star + one two-ray star  typed tests   10368 | Bas^perp     0 | T^perp     0 | listed     0 | Bas^perp != T^perp: 0 | Bas^perp != list: 0 | overflow verdicts 0 | 0 s
+total time 9 s

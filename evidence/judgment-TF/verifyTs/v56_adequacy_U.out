@@ -1,0 +1,19 @@
+GATE 5: presentations per class of B -> B (linear guard families)
+   class aa    : 10 ~ps-classes of presentations
+   class ab    : 10 ~ps-classes of presentations
+   class ba    : 9 ~ps-classes of presentations
+   class bb    : 10 ~ps-classes of presentations
+   comparison functor: faithful/full on B -> B: 4 classes = |B|^|B| = 4
+   E -> B: 8 classes (FinSet 8); presentations per class: [27, 27, 30, 30, 30, 30, 31, 31]
+   the absolute-point difference at {o : BxB}:
+     [-o(pair(v15:(1+1),v15:(1+1)))] against [+o(pair(a,b))] + [+o(pair(b,a))] + []: pass True, 1 classes
+     [-o(pair(v15:(1+1),w17:(1+1)))] against [+o(pair(a,b))] + [+o(pair(b,a))] + []: pass False, 2 classes
+
+GATE 6: Lemma U
+   (U4) every one-rule presentation E -> B (exhaustive single guard):
+      ['aaa', 'bbb'] (p is aab)
+   29 single-rule display maps X -> B over 13 types (linear guards): not prop x const: 0
+   with non-linear exhaustive single guards at singleton sorts: total 38, not prop x const 0
+   the iff in M_c^gen: equal inhabited fibres  <=>  iso over B to B x K or const K (FinSet side)
+   functions X -> B over 5 types: 24 with equal inhabited fibres, 28 with unequal
+v56 done in 77.9s
