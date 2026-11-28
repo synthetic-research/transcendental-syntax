@@ -1,6 +1,7 @@
 import TranscendentalSyntax.ContractionFreePortValues
 import TranscendentalSyntax.ContractionTwoStep
 import TranscendentalSyntax.ScopedGroundUnification
+import TranscendentalSyntax.TermVariables
 
 /-!
 # Source-level two-step value coherence for ground fully coloured rays
@@ -26,12 +27,6 @@ silently identified across contracted scopes.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
-
-/-- A fully coloured source term has no variables anywhere, including
-inside arguments under coloured constructors. -/
-def Term.Ground {σ : Signature} : Term σ → Prop
-  | .var _ => False
-  | .app head args => ∀ i : Fin head.arity, Ground (args i)
 
 /-- Applying the source's scope allocation to a raw term preserves
 (and reflects) variable-freeness regardless of vertex scope. -/

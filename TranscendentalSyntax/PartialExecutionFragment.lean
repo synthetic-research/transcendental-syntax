@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ExecutedColours
+import TranscendentalSyntax.TermVariables
 
 /-!
 # The fragment for partial execution
@@ -219,41 +220,6 @@ theorem rayInjectiveExecutionRaw_objective
 end Execution
 
 /-! ## Separation -/
-
-/-- The variable `x` occurs in a term. -/
-def Term.HasVar (x : Nat) : Term σ → Prop
-  | .var y => y = x
-  | .app _ args => ∃ i, Term.HasVar x (args i)
-
-theorem Term.HasVar.rename (ρ : Nat → Nat) {x : Nat} {t : Term σ} (h : t.HasVar x) :
-    (Term.rename ρ t).HasVar (ρ x) := by
-  induction t with
-  | var y =>
-      change y = x at h
-      subst h
-      rfl
-  | app head args ih =>
-      obtain ⟨i, hi⟩ := h
-      exact ⟨i, ih i hi⟩
-
-/-- Colour erasure keeps the variables. -/
-theorem Term.HasVar.of_underlying {x : Nat} {t : Term σ} (h : (Term.underlying t).HasVar x) :
-    t.HasVar x := by
-  induction t with
-  | var y => exact h
-  | app head args ih =>
-      obtain ⟨i, hi⟩ := h
-      exact ⟨i, ih i hi⟩
-
-/-- Substitutions that agree on the variables of a term agree on it. -/
-theorem Term.subst_congr_hasVar (θ η : Nat → Term σ) {t : Term σ}
-    (h : ∀ x, t.HasVar x → θ x = η x) : Term.subst θ t = Term.subst η t := by
-  induction t with
-  | var y => exact h y rfl
-  | app head args ih =>
-      change Term.app head (fun i => Term.subst θ (args i)) =
-        Term.app head (fun i => Term.subst η (args i))
-      exact congrArg (Term.app head) (funext fun i => ih i fun x hx => h x ⟨i, hx⟩)
 
 /-- The variables of a term, in order of occurrence. -/
 def Term.varList : Term σ → List Nat
