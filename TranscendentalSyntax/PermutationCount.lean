@@ -34,9 +34,11 @@ Counting with no semantics, for the two bounds of Q's Theorem 1 and for N2 (#58,
 `mem_allPerms`, `length_allPerms` and `nodup_allPerms`, with the two definitions they are stated
 with, `factorial` and `allPerms`. The other declarations are their proof machinery. As the
 promotion's rename map files them, they stay public, in this module's own namespace
-`TranscendentalSyntax.PermutationCount`. Two of them are also used downstream:
-`exists_injective_fin_of_mem` by Q's Theorem 1 and N2, and `exists_injective_of_nodup` by Q's
-Theorem 1.
+`TranscendentalSyntax.PermutationCount`. Three of them are also used elsewhere:
+- `nodup_map_of_injective` is the library's canonical form of its statement, by which
+  `MLL.ProofLikeStructure.nodup_map_of_inj` is proved;
+- `exists_injective_fin_of_mem` is used by Q's Theorem 1 and N2;
+- `exists_injective_of_nodup` is used by Q's Theorem 1.
 
 **Hypotheses.** Every type is in `Type`. The headlines assume exactly the following:
 - `exists_factorial_add_lt_sq`: nothing, for every `m : Nat`;
@@ -44,9 +46,18 @@ Theorem 1.
 - `mem_allPerms` and `length_allPerms`: nothing;
 - `nodup_allPerms`: `l.Nodup`, with no decidable equality, since the proof is classical.
 
-The machinery's hypotheses are in its statements: `a ∉ l` for `nodup_insertEverywhere`, together
-with `DecidableEq α` for `erase_of_mem_insertEverywhere`; `M.Nodup` for
-`exists_injective_of_nodup`; and `2 * m + 1 ≤ n` for `two_mul_le_sq`.
+The machinery assumes exactly the following:
+- `factorial_succ`, `factorial_pos`, `factorial_doubling`, `length_insertEverywhere`,
+  `mem_insertEverywhere`, `exists_injective_fin_of_mem` and `exists_injective_fin_sq`: nothing;
+- `length_of_mem_allPerms`: `s ∈ allPerms l`;
+- `length_flatMap_const`: `(f x).length = k` for every member `x` of `L`;
+- `nodup_map_of_injective`: `f` injective, as `∀ x y, f x = f y → x = y`, and `l.Nodup`;
+- `nodup_insertEverywhere`: `a ∉ l`;
+- `erase_of_mem_insertEverywhere`: `DecidableEq α`, `a ∉ l` and `s ∈ insertEverywhere a l`;
+- `nodup_flatMap_of`: `L.Nodup`, `(f x).Nodup` for every member `x` of `L`, and that two members of
+  `L` whose images share an element are equal;
+- `exists_injective_of_nodup`: `M.Nodup`;
+- `two_mul_le_sq`: `2 * m + 1 ≤ n`.
 
 **Its place.** Public theory (role P) in the main library: pure counting, with no semantics (#58,
 C3; review 32's promotion package, PR G4). It serves Q's Theorem 1 and N2, the localised stellar
@@ -79,8 +90,13 @@ declarations, with statements and proofs unchanged but for two things.
   `factorial_doubling` and `exists_factorial_add_lt_sq`, for the probe's `fact`, `fact_succ`,
   `fact_pos`, `fact_doubling` and `exists_fact_add_lt_sq`.
 
-Neither the library nor core Lean (v4.35.0) has a factorial or an enumeration of permutations, and
-none of the 23 declarations duplicates a library one. The header is new.
+Neither the library nor core Lean (v4.35.0, `Init` and `Std`) has a factorial or an enumeration of
+permutations. One declaration restated a library one: `MLL.ProofLikeStructure.nodup_map_of_inj`
+has the statement of `nodup_map_of_injective`, up to the names of bound variables, and core has no
+lemma of that statement in any form. `nodup_map_of_injective` is now the library's canonical form.
+`ProofLikeStructure` imports this module, and its `nodup_map_of_inj` keeps its name and statement,
+with the canonical lemma as its proof. No other theorem here has a library theorem's statement. The
+header is new.
 -/
 
 namespace TranscendentalSyntax.PermutationCount
