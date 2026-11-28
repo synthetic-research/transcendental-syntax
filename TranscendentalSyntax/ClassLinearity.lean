@@ -40,24 +40,26 @@ signature `σ` and selection `B`, each with its exact hypotheses:
 states, and they restrict the constellation:
 - **Bounded support**: every star is at an index below `N`, so there are finitely many (thesis
   §62.9's finiteness).
-- **At most one partner** for `B`: no ray is dual for `B` to two ray occurrences. This is thesis
-  §62.9's determinism and ES2022 Def 3.9's monovalence read on ray occurrences, a stronger
-  restriction than those definitions. It excludes ES2022's own Example 3.10(3),
-  `[X, −c(X)] + [+c(f(Y))] + [+c(g(Y))]`, whose ray `−c(X)` has two partners. **Unique partners**
-  asks moreover that every ray with a colour in `B` have a partner.
+- **At most one partner** for `B`: a ray is dual for `B` to at most one ray, as one star
+  occurrence and one position. This is thesis §62.9's determinism and ES2022 Def 3.9's monovalence
+  read on ray occurrences, a stronger restriction than those definitions. It excludes ES2022's own
+  Example 3.10(3), `[X, −c(X)] + [+c(f(Y))] + [+c(g(Y))]`, whose ray `−c(X)` has two partners.
+  **Unique partners** asks moreover that every ray with a colour in `B` have a partner.
 - **Finitely many classes** for `B`. The uniqueness needs it: #207's loop `[+b(X), −b(X)]` has
   bounded support and unique partners, and its star lies in two different classes
   (`TreeComponentsExamples.loop_two_classes`, in `Calibration`), of infinitely many
   (`CyclicCoversExamples.loop_not_finiteClasses`).
 
-**What the library already had.** The tree half: over a tree component, a ray-injective saturated
-diagram is isomorphic to the component's diagram (`RawConstellation.TreeComponent.iso`, a covering
-argument, #207) and uses each star once (`RawConstellation.TreeComponent.vertex_injective`). The
-step from a cycle: a correct saturated ray-injective diagram with an edge on a cycle gives
-infinitely many classes (`RawConstellation.not_finiteClasses_of_onCycle`, #231). And tree
-components from finitely many classes, but only when every diagram is correct
-(`RawConstellation.not_finiteClasses_of_not_treeComponent`, under renaming links, and
-`RawConstellation.dependencyAcyclic_of_finiteClasses_of_diagramsCorrect`, #238).
+**What the library already had.** The tree half: under bounded support and unique partners, a
+ray-injective saturated diagram with a vertex at a star whose component is a tree is isomorphic to
+the component's diagram (`RawConstellation.TreeComponent.iso`, a covering argument, #207), and over
+a tree component a ray-injective diagram uses each star once
+(`RawConstellation.TreeComponent.vertex_injective`). The step from a cycle: a correct saturated
+ray-injective diagram with an edge on a cycle gives infinitely many classes
+(`RawConstellation.not_finiteClasses_of_onCycle`, #231). And tree components from finitely many
+classes, but only when every diagram is correct: under renaming links
+(`RawConstellation.not_finiteClasses_of_not_treeComponent`, #238), or for diagrams all correct
+(`RawConstellation.dependencyAcyclic_of_finiteClasses_of_diagramsCorrect`, #243).
 
 **What is new here: the cyclic half** (`exists_onCycle_of_not_treeComponent`), by lifting walks:
 - a closed non-backtracking walk of the component (from `¬ TreeComponent`) is cut down to a
@@ -93,9 +95,10 @@ isomorphism. General stellar mathematics: no MGU hypothesis (`hMGU`), no MLL, an
 to the localised stellar model (`Experiments`) or to its regime R00.
 
 **What is not claimed.**
-- ES2022 Def 2.16's simple links. A diagram in which one ray carries several links, as the
-  template-simple reading admits (`docs/module-ownership-blueprint.md`, §3), is not a class of this
-  execution, and nothing is said of such diagrams.
+- ES2022 Def 2.16's simple links. Def 2.16 admits diagrams in which one ray carries several links;
+  the library's execution restricts it to ray-injective diagrams
+  (`docs/module-ownership-blueprint.md`, §2's execution rows and §3), and nothing is said of the
+  others.
 - Anything about entries: the results count classes.
 - That the hypotheses hold for a given constellation: no instance is proved here. The use in the
   localised stellar model's regime R00, for agent N's Theorem N2, comes in a later PR of #58's
@@ -120,14 +123,21 @@ the promotion's rename map has it (#58, review 33). `ClassLinearity.DependencyDa
 is likewise `CorrectionGraphs`' `DependencyDart.Reverses.symm` for any signature, under another
 name.
 
+**One lemma here is canonical for the localised stellar model.** `ClassLinearity.hasVertexAt_across`
+states what `LocalisedStellar.hasVertexAt_across` (`Experiments.LocalisedStellar.ForestContraction`)
+states, there with the class implicit. Review 33 asks for one canonical form, and the main library
+is its only possible home, since `Experiments` may import the main library but not the reverse. The
+model's lemma is therefore an alias: it is proved by this one, and kept, with its name and
+statement, for that module's two uses.
+
 **Its place.** Public theory (role P) in the main library: a theorem about the library's execution
 that #58's results cite.
 
 **The records.** Agent N stated Lemma CL (#58, issuecomment-7223562759). Agent L3 proved it in Lean
 (issuecomment-7227273746) and applied it, for Theorem N2, in the union `U_a` only
 (issuecomment-7228250117). Review 32 decided to promote it; agent PP's package plan
-(issuecomment-7236523004) and review 33 (issuecomment-7236752909) fixed its names, its hypotheses
-and its contract.
+(issuecomment-7236523004) and review 33 (issuecomment-7236752909) set its names, its hypotheses and
+its contract.
 
 **Changes from the research proofs.** All 29 declarations of the probe `Probe/ClassLinearity.lean`
 of branch `research/c3-r00-obstructions` at 3af604e, with their statements and proofs unchanged but
@@ -137,8 +147,9 @@ five headlines, whose proofs keep their text through `open ClassLinearity`. The 
 patterns and on moving classes across, which the probe placed beside the last two headlines, come
 before the headlines here, so that each namespace is opened once. In the docstrings, the probe's
 "main's" gives way to the library's names, its "(H3)", the localised stellar model's label for at
-most one partner, is dropped, and `DependencyDart.not_reverses_self`'s notes the overlap above. Of
-the probe's three imports, `ExecutionLinkPaths` is dropped: the module uses nothing it defines.
+most one partner, is dropped, `DependencyDart.not_reverses_self`'s notes the overlap above, and
+`hasVertexAt_across`'s notes its alias. Of the probe's three imports, `ExecutionLinkPaths` is
+dropped: the module uses nothing it defines.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -449,7 +460,10 @@ theorem linkPattern_treeComponent_iff (h : R.LinkPattern R' S S') :
   exact DependencyAcyclic.linkPattern_iff (linkPattern_restrict h _)
 
 /-- **A class has a vertex at a star exactly when its image across does**: moving a diagram
-across keeps its vertex labels. -/
+across keeps its vertex labels.
+
+The canonical form: the localised stellar model's `LocalisedStellar.hasVertexAt_across`
+(`Experiments`) is an alias of this lemma. -/
 theorem hasVertexAt_across (h : R.LinkCorrespondence R' S S')
     (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) {j : Nat} :
     d.HasVertexAt j → (d.across h).HasVertexAt j := fun hd => by
