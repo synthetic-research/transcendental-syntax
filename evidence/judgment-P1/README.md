@@ -4,14 +4,14 @@ Review 32 (#58 issuecomment-7235747978) closed the finite type-former experiment
 - derive determinacy from structural laws (agent DT);
 - investigate compositionality at generic and correlated points (agent GC).
 
-The P1 record is posted after this commit.
+The P1 record is #58 issuecomment-7236434619.
 
 ## Contents
 - `briefs/`: the briefs of DT and GC. Also the briefs of the agents that ran alongside them:
   - PP, the promotion package;
   - PR, the phase-report draft;
   - SC, the P2–P4 source study;
-  - and, once launched, the verifiers VDT and VGC.
+  - the verifiers VDT and VGC.
 - `DT/`: DT's report (`final-report.md`), its executor `dt.py`, its scripts and outputs, and unmodified copies of the verifiers' executors in `ex/`.
 - `GC/`: GC's report, its executor `gcx.py`, `vtbnd.py` (VTb's `vtb.py` with GC's marked label extension), the independent Rel model `relmodel.py`, and its scripts and outputs.
 - Downloads, renders and copies of papers are left out.
