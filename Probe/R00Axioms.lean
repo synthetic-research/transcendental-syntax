@@ -9,6 +9,7 @@ import Probe.R00UnaryK3
 import Probe.R00K3Fam
 import Probe.R00GeneralK3
 import Probe.R00Bridge
+import Probe.R00ExplicitRepFinal
 
 /-!
 # Research probe (#58, C3): the axioms of the headline theorems of review 29's R00 probe
@@ -159,3 +160,12 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms no_weak_pullback_of_ground_R00
 #print axioms not_carrable_indexDotX_R00
 #print axioms indexDotX_pullback_or_noCone_R00
+
+-- K3's explicit representative
+#print axioms wiredCut_genMulti
+#print axioms explicitRaysOneOutput
+#print axioms explicitRays_isAdmissibleArrow
+#print axioms explicitRep_of
+#print axioms explicitRepCMor_of
+#print axioms explicitRep
+#print axioms explicitRepCMor
