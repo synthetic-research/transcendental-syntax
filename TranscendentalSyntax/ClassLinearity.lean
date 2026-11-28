@@ -1,5 +1,5 @@
-import TranscendentalSyntax.DependencyCycles
-import TranscendentalSyntax.ProofStructureAddressColour
+import TranscendentalSyntax.CorrectionGraphsCuts
+import TranscendentalSyntax.LinearLocated
 
 /-!
 # Class linearity: a class is its star's tree component
@@ -114,14 +114,15 @@ out of `SourceStellar`: `LWalk` (a walk of `D[Φ; B]` with its length), `LWalk.o
 `exists_lift_walk`, `iter`, `iter_add`, `linkPattern_restrict`, `linkPattern_component_eq`,
 `linkPattern_treeComponent_iff`, `hasVertexAt_across` and `hasVertexAt_across_iff`.
 
-**One name overlaps along the namespace chain.** `ClassLinearity.DependencyDart.not_reverses_self`,
-for any signature, stands beside `SourceStellar.DependencyDart.not_reverses_self`
-(`CorrectionGraphs`), the same statement for the MLL signature `signature` only. Inside
-`ClassLinearity` the unqualified name means this module's lemma, since the innermost namespace
-shadows the outer ones; outside, it means `CorrectionGraphs`'. The overlap is kept, documented, as
-the promotion's rename map has it (#58, review 33). `ClassLinearity.DependencyDart.reverses_symm`
-is likewise `CorrectionGraphs`' `DependencyDart.Reverses.symm` for any signature, under another
-name.
+**Two lemmas generalise `CorrectionGraphs`' to any signature.** `CorrectionGraphs` proves
+`SourceStellar.DependencyDart.not_reverses_self` and `SourceStellar.DependencyDart.Reverses.symm`
+for the MLL signature `signature` only (`{Φ : RawConstellation signature}`). This module's
+`ClassLinearity.DependencyDart.not_reverses_self` and `ClassLinearity.DependencyDart.reverses_symm`
+state the same for any signature `σ`. Both names are kept, as the promotion's rename map has them
+(#58, review 33); a later consolidation is to move the generic forms to their owning module, with
+compatibility wrappers. One name overlaps along the namespace chain: inside `ClassLinearity` the
+unqualified `DependencyDart.not_reverses_self` means this module's lemma, since the innermost
+namespace shadows the outer ones; outside, it means `CorrectionGraphs`'.
 
 **One lemma here is canonical for the localised stellar model.** `ClassLinearity.hasVertexAt_across`
 states what `LocalisedStellar.hasVertexAt_across` (`Experiments.LocalisedStellar.ForestContraction`)
@@ -140,16 +141,26 @@ that #58's results cite.
 its contract.
 
 **Changes from the research proofs.** All 29 declarations of the probe `Probe/ClassLinearity.lean`
-of branch `research/c3-r00-obstructions` at 3af604e, with their statements and proofs unchanged but
-for the names. The probe's namespace `SourceStellar.R00Obstructions` becomes
+of branch `research/c3-r00-obstructions` at 3af604e, with their statements unchanged, and their
+proofs unchanged but for the names and one inlined step (below). The probe's namespace
+`SourceStellar.R00Obstructions` becomes
 `SourceStellar.ClassLinearity` for the proof machinery and `SourceStellar.RawConstellation` for the
 five headlines, whose proofs keep their text through `open ClassLinearity`. The lemmas on link
 patterns and on moving classes across, which the probe placed beside the last two headlines, come
 before the headlines here, so that each namespace is opened once. In the docstrings, the probe's
 "main's" gives way to the library's names, its "(H3)", the localised stellar model's label for at
-most one partner, is dropped, `DependencyDart.not_reverses_self`'s notes the overlap above, and
-`hasVertexAt_across`'s notes its alias. Of the probe's three imports, `ExecutionLinkPaths` is
-dropped: the module uses nothing it defines.
+most one partner, is dropped, `DependencyDart.not_reverses_self`'s and `reverses_symm`'s note the
+generalisation above, and `hasVertexAt_across`'s notes its alias.
+
+**Imports.** The module imports the owners of the generic material it uses: `LinearLocated`, for
+the colour erasure of the unlinked rays (it imports `DependencyCycles` and `ExecutionRecolouring`),
+and `CorrectionGraphsCuts`, for patterns of links. The probe imported `DependencyCycles`,
+`ExecutionLinkPaths`, from which it used nothing, and `ProofStructureAddressColour`, an MLL
+construction. From the last it used one generic lemma, declared there:
+`RawConstellation.LinkCorrespondence.finiteClasses`. In `classLinearity_atMostOnePartner` that
+lemma's five-line argument is inlined instead: finitely many classes go across, along the bijection
+of classes (`RayInjectiveCorrectSaturatedDiagram.acrossBijection`, #205), as `LinearLocated` and
+`ExecutionLinkPaths` inline it. That is the one proof step that changed; the statement did not.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -193,16 +204,20 @@ theorem LWalk.snoc_inv : ∀ {n : Nat} {t l : DependencyDart Φ B}, LWalk (n + 1
           obtain ⟨k, hk, hc, hf⟩ := LWalk.snoc_inv rest
           exact ⟨k, .cons chain forward hk, hc, hf⟩
 
-/-- **Traversing back is symmetric.** -/
+/-- **Traversing back is symmetric.**
+
+For any signature: it generalises `CorrectionGraphs`' `SourceStellar.DependencyDart.Reverses.symm`,
+which is for the MLL signature `signature` only. -/
 theorem DependencyDart.reverses_symm {t u : DependencyDart Φ B} (h : t.Reverses u) :
     u.Reverses t :=
   ⟨h.2.2.1.symm, h.2.2.2.symm, h.1.symm, h.2.1.symm⟩
 
 /-- **No traversal traverses itself back**: its two rays would be one ray, dual to itself.
 
-For any signature. `CorrectionGraphs` states the same for the MLL signature `signature` only, as
-`SourceStellar.DependencyDart.not_reverses_self`. Inside `ClassLinearity` the unqualified name means
-this lemma, the innermost namespace shadowing the outer ones. -/
+For any signature: it generalises `CorrectionGraphs`'
+`SourceStellar.DependencyDart.not_reverses_self`, which is for the MLL signature `signature` only.
+Inside `ClassLinearity` the unqualified name means this lemma, the innermost namespace shadowing the
+outer ones. -/
 theorem DependencyDart.not_reverses_self (t : DependencyDart Φ B) : ¬ t.Reverses t := fun h => by
   have hk : t.tailRay.2.key = t.headRay.2.key := by
     rw [t.tailRay_key, t.headRay_key, h.1, h.2.1]
@@ -674,8 +689,15 @@ theorem classLinearity_atMostOnePartner (hN : Φ.SupportBelow N) (hone : Φ.AtMo
       Function.Injective d.onRaw.presentation.map.vertex := by
   have hc := RawConstellation.linkCorrespondence_eraseUnlinked (Φ := Φ) (B := B)
   have hp := hc.linkPattern
+  -- finitely many classes go across: the classes correspond one to one (#205)
+  have hfinE : (Φ.eraseUnlinked B).FiniteClasses B := by
+    obtain ⟨L, hL⟩ := hfin
+    let b := RayInjectiveCorrectSaturatedDiagram.acrossBijection hc
+    refine ⟨L.map b.forward, fun e => ?_⟩
+    rw [← b.rightInv e]
+    exact List.mem_map_of_mem (hL _)
   obtain ⟨htreeE, hstarsE, huniqE, -⟩ :=
-    classLinearity hN.eraseUnlinked hone.uniquePartners_eraseUnlinked (hc.finiteClasses hfin)
+    classLinearity hN.eraseUnlinked hone.uniquePartners_eraseUnlinked hfinE
       (d.across hc) (hasVertexAt_across hc d ho)
   have htree : Φ.TreeComponent B N o := (linkPattern_treeComponent_iff hp).mpr htreeE
   obtain ⟨v, hv⟩ := ho.of_class (presentedDiagramOver d.onRaw) d.onRaw_class
