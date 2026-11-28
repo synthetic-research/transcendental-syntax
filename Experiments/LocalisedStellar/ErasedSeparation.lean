@@ -184,11 +184,6 @@ theorem posOfLeaf_leafOfPos (hv : VariableSide Θ Ψ) (o : Ψ.Occurrence) (i : F
   simp only [Prod.mk.injEq] at e
   exact e.2
 
-theorem holds_isSome {s : StableSite → Bool} {k : Nat} {ℓ : StableSite}
-    (h : HoldsSite Ψ s k ℓ) : (Ψ k).isSome :=
-  let ⟨_, _, hp⟩ := h
-  RawConstellation.isSome_of_rayRef hp
-
 theorem holds_site (hv : VariableSide Θ Ψ) {k : Nat} {ℓ : StableSite}
     (h : HoldsSite Ψ (placedSign Θ) k ℓ) : placedSites Θ ℓ :=
   let ⟨_, _, hp⟩ := h

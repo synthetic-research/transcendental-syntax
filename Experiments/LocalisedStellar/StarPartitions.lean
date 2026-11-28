@@ -138,6 +138,11 @@ def HoldsSite (Φ : RawConstellation signature) (s : StableSite → Bool) (k : N
     (ℓ : StableSite) : Prop :=
   ∃ p t, Φ.rayRef k p = some (siteRay (s ℓ) ℓ t)
 
+theorem holds_isSome {Ψ : RawConstellation signature} {s : StableSite → Bool} {k : Nat}
+    {ℓ : StableSite} (h : HoldsSite Ψ s k ℓ) : (Ψ k).isSome :=
+  let ⟨_, _, hp⟩ := h
+  RawConstellation.isSome_of_rayRef hp
+
 /-- **The star partition of `Φ` for the signs `s`**: two sites in one block when one star holds
 the rays of sign `s` at both. -/
 def starPartition (Φ : RawConstellation signature) (s : StableSite → Bool) : Part :=
