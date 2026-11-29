@@ -1219,16 +1219,16 @@ E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.CarrableIffInjectiveXStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.CarrableIffProjectionStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.CarrableTransferStatement	-	inlined		def
-E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.CtxOfListStatement	-	inlined		def
+E7	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.CtxOfListStatement	-	inlined	moved to E7 with the identification (addendum section 3)	def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.EveryObjectReusableStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.FamGroundSigmaExistsStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.FamGroundSigmaMatchesStatement	-	inlined		def
-E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.HomFamHomBijectionStatement	-	inlined		def
-E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.HomFamHomFunctorStatement	-	inlined		def
+E7	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.HomFamHomBijectionStatement	-	inlined	moved to E7 with the identification (addendum section 3)	def
+E7	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.HomFamHomFunctorStatement	-	inlined	moved to E7 with the identification (addendum section 3)	def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.IndexDotXPullbackOrNoConeStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.IsFamGroundSigma	TranscendentalSyntax.MLL.LocalisedStellar.IsFamGroundSigma	essential		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.LeafListStatement	-	inlined		def
-E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.MIffInMStatement	-	inlined		def
+E7	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.MIffInMStatement	-	inlined	moved to E7 with the identification (addendum section 3)	def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.NegParIsoFamObjStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.NoWeakPullbackOfGroundStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.NotCarrableIndexDotXStatement	-	inlined		def
