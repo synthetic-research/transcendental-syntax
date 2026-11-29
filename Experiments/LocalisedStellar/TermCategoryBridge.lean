@@ -140,9 +140,10 @@ helpers in its sub-namespace `TermCategoryBridge`.
   here the pairs `(i, l)`, not a functor on the image objects (E0's header). `famFTransfer` and
   `identificationTransfer` have the indices `Nat × List Nat`, so their objects are the nonempty
   families only.
-- *Pointwise and functorial.* The bijections of `famF_isEquivalence` are on each hom-set; what is
-  functorial is `famF` with `famObj`, by its identity and composition conjuncts. Nothing about
-  naturality in the families is stated beyond these.
+- *On each hom-set, and functorial.* The bijections of `famF_isEquivalence` are on each hom-set,
+  and `famF` with `famObj` is functorial, by its identity and composition conjuncts. No naturality
+  theorem is packaged separately: the naturality squares of the bijections in both objects follow
+  from the composition conjunct by functoriality, a remark not proved here as a separate theorem.
 - `FamHom δs γs` is TermCategory's ordinary `Hom` from `ctxOfList δs` to `ctxOfList γs` over every
   pair of lists (E7's abbreviation, with K3's accessors `φ`, `t` and `typed`), not `HomZero`.
   Between nonempty lists it is a hom of `Fam_×(M)`, as in every statement of K3 and of `C` here.
@@ -245,8 +246,10 @@ F3.6. Each refutes the specific construction, not every conceivable one.
   terminality (the review of #462, follow-up 2); none is added here. What the model recovers is
   nonempty context combination, through Fox's binary products; a terminal completion is extra
   structure.
-- Naturality beyond what is stated: no natural isomorphism, quasi-inverse, equivalence record or
-  functor record is built, and the transfers are functors between reindexed categories.
+- Structure beyond what is stated: no natural-isomorphism record, quasi-inverse, equivalence record
+  or functor record is built, and no naturality theorem is packaged separately (its squares follow
+  from the composition conjunct by functoriality, a remark not proved here as a separate theorem);
+  the transfers are functors between reindexed categories.
 - The C⁰ results, F3.8, and C⁺'s terminal object, as above.
 - An exponential modality, or natural copying for arbitrary arrows.
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are

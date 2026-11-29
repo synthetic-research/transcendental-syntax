@@ -86,8 +86,13 @@ its R00 form is E6's, and nothing here is claimed as new beyond its formalisatio
 - `CHom` is not a second category: its hom-sets, composite, identities and laws are the adapter's.
 - "Faithfulness" and "fullness" in the docstrings, and the `_injective`, `_surjective` and
   `_bijective` theorems, are injectivity and surjectivity on each hom-set, for each `i`, `j` and
-  `l`; `oneInputFamF_bijective` is the conjunction of the two, pointwise, not a natural isomorphism
-  nor a functor (no `FullyFaithfulTransfer` is built).
+  `l`; `oneInputFamF_bijective` is the conjunction of the two, on each hom-set, and not a functor
+  record (no `FullyFaithfulTransfer` is built). No naturality theorem is packaged separately. Of its
+  squares, the composites below prove the one in the input, `oneInputFamF_comp_unary`
+  (pre-composition by a hom `[i″] → [i]`), and the one in the outputs for a hom into one output,
+  `oneInputFamF_comp`; for every nonempty family of outputs, the square follows from E9's
+  `famF_comp` with `famF_singleton` (`LocalisedStellar.FamilyFunctor`) by functoriality, a remark
+  not proved here as a separate theorem.
 - `FamHom δs γs` is TermCategory's ordinary `Hom` from `ctxOfList δs` to `ctxOfList γs` over every
   pair of lists (E7's abbreviation, with K3's accessors `φ`, `t` and `typed`), not `HomZero`, the
   arrows of the completion with a formal empty object. K3 uses it between nonempty lists, where it
@@ -147,9 +152,11 @@ these results hold for Eng–Seiller's calculus without qualification.
 - That `famObj []` is terminal, a unit, or an object for the empty family: the fixture
   `oneInputFamF_nil_fails` refutes K3 for the empty output family with that junk value, not with
   every conceivable object for `[]`.
-- Naturality: the bijections are pointwise, and no comprehension, exponential modality or natural
-  copying for arbitrary arrows is stated or suggested; copying commutes with the comonoid morphisms
-  only, by (M1), which is what makes them arrows of `C`.
+- A naturality theorem packaged separately, or a natural-isomorphism or functor record: none is
+  built, and the squares follow from the composites by functoriality (above), a remark not proved
+  here as a separate theorem. No comprehension, exponential modality or natural copying for
+  arbitrary arrows is stated or suggested; copying commutes with the comonoid morphisms only, by
+  (M1), which is what makes them arrows of `C`.
 - A product among all unary arrows: the products are in `C`, among comonoid morphisms.
 - Anything of Lemma S or D2 beyond their use inside E7's K3 on the literals, which this module uses
   as E7 states it (`unaryF_injective`, `unaryF_surjective`, `typedClass_X`, `typedClass_comp`);
@@ -213,7 +220,8 @@ proofs unchanged but for these.
   value; `CHom`'s, `CHom.comp`'s and `CHom.id`'s name the adapter, and the three laws have
   docstrings; `famObj_isProductIn`'s gives its reading as `IsProd`; `famObj_isProduct`'s says among
   which arrows the factorisation is unique; `fam_singleton_getElem`'s says what it states;
-  `oneInputFamF`'s names `FamHom`; `oneInputFamF_bijective`'s says that it is pointwise; and
+  `oneInputFamF`'s names `FamHom`; `oneInputFamF_bijective`'s says that it is on each hom-set,
+  and how its naturality squares follow, with no such theorem packaged; and
   `oneInputFamF_nil_fails`' says what it refutes, and that `FamHom [i] []` is a hom-set of C⁺, not
   of `Fam_×(M)` (as the review of #463 asked of `FamHom`'s domain).
 
@@ -526,8 +534,11 @@ theorem oneInputFamF_surjective (i j : Nat) (l : List Nat) :
   exact ⟨⟨fun _ => ⟨0, Nat.zero_lt_one⟩, fun k => (ts k).1, fun k => (ts k).2⟩, rfl⟩
 
 /-- **K3 for one input**: for each `i`, `j` and `l`, `oneInputFamF` is a bijection from the homs
-`[i] → j :: l` of `Fam_×(M)` onto `C(Yᵢ, famObj (j :: l))`; pointwise, not a natural
-isomorphism. -/
+`[i] → j :: l` of `Fam_×(M)` onto `C(Yᵢ, famObj (j :: l))`, on each hom-set. No naturality theorem
+is packaged separately: its squares follow by functoriality from the composites below
+(`oneInputFamF_comp_unary` in the input, `oneInputFamF_comp` for one output) and from E9's
+`famF_comp` for every nonempty family of outputs, a remark not proved here as a separate
+theorem. -/
 theorem oneInputFamF_bijective (i j : Nat) (l : List Nat) :
     Function.Injective (oneInputFamF hMGU i j l) ∧ Function.Surjective (oneInputFamF hMGU i j l) :=
   ⟨oneInputFamF_injective hMGU i j l, oneInputFamF_surjective hMGU i j l⟩

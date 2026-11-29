@@ -35,9 +35,13 @@ the module namespace `Decomposition`.
 Its domain is the pairs of an input position `j` of `i :: l` and a typed term `t ∈ M((i :: l)ⱼ, γ)`
 (a subtype, so the typing is part of the data); its codomain is the hom-set
 `C(famObj (i :: l), Y_γ)` of the comonoid morphisms `famObj (i :: l) → Y_γ`. It is a bijection for
-each `i`, `l` and `γ`: pointwise, with nothing stated about naturality. Its type is the probe's
-statement proposition `DecompositionStatement hMGU` written out, binder names included, so later
-PRs of the package discharge `D : DecompositionStatement hMGU` by
+each `i`, `l` and `γ`, on each hom-set. No naturality theorem is packaged separately:
+`decompF (j, t)` is the composite `F(t) ∘ π_j` by definition (`decompF_eq_cls` for the classes),
+and its squares, in `γ` and in the family, follow from it by functoriality, with unary composition
+(E7's `typedClass_comp`, whose `CHom` form is E9's `unaryF_comp_unaryF`) and E9's `famProj_famF`
+and `famF_comp` (`LocalisedStellar.FamilyFunctor`), a remark not proved here as a separate
+theorem. Its type is the probe's statement proposition `DecompositionStatement hMGU` written out,
+binder names included, so later PRs of the package discharge `D : DecompositionStatement hMGU` by
 `fun i l γ => decompF_bijective hMGU i l γ`.
 
 **The representatives.** Write `N = parList (i :: l)`, `π_s` for its leaf route `s`, `[…]` for the
@@ -131,8 +135,8 @@ the composite (`free_X`, `free_Y`, `repComp_starsOf`, `named_starsOf`, `tableRel
 
 **What some names mean, exactly.**
 - `decompF_bijective` is the conjunction of the injectivity and the surjectivity of
-  `decompF hMGU i l γ`, for each `i`, `l` and `γ`: a bijection on each hom-set, pointwise, not a
-  natural isomorphism.
+  `decompF hMGU i l γ`, for each `i`, `l` and `γ`: a bijection on each hom-set, with no naturality
+  theorem packaged separately (above).
 - `Decomposition.rays N r₀ r₁ k t` is defined for every formula, roots, index and term. It is
   `Q_{k,t}` at the roots `0, 1`, and it represents `decompF (k, t)` for `N = parList (i :: l)` and
   `t ∈ M((i :: l)ₖ, γ)` (`decompF_eq_cls`).
@@ -213,8 +217,10 @@ without qualification.
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are
   up to `~ps`.
 - That `famObj []` is terminal, a unit, or an object for the empty family.
-- Naturality: `decompF` is a bijection on each hom-set, pointwise; no naturality in `i :: l` or `γ`
-  is stated.
+- A naturality theorem packaged separately, or a natural-isomorphism record: `decompF` is a
+  bijection on each hom-set, and its squares in `i :: l` and in `γ` follow from its definition as
+  the composite `F(t) ∘ π_j` and E9's `famF_comp` by functoriality (above), a remark not proved
+  here as a separate theorem.
 - Dependent comprehension, an exponential modality, natural copying for arbitrary arrows, or the
   recovery of a terminal object from unrestricted interaction.
 - Anything of Lemma S or D2 beyond their use here. Lemma S is E1's `negParArrow_shape`, as E1
