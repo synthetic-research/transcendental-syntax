@@ -160,6 +160,13 @@ cocommutativity up to `~E`, or a commutative `⅋`-comonoid in 𝐀 up to `~ps`,
 negative `⅋`-product, the structure being then the canonical one, up to `~E` in the first case and
 up to `~ps` in the second, with D4's converse in `LocalisedStellar.ReusableShape` and
 `LocalisedStellar.ReusablePayloads`,
+`LocalisedStellar.ComonoidCategoryData` the category `C` of commutative `⅋`-comonoids of an
+abstract `∗`-polycategory as `CategoryData`, with Fox's theorem as a product there,
+`LocalisedStellar.AdmissibleCotensor` R00's admissible arrows as a `∗`-polycategory with a cotensor,
+and Fox's theorem in R00's `C`, `LocalisedStellar.NoTerminal` Theorem T in R00: the full
+subcategory of R00's `C` on any class of its objects closed under Fox's `⅋` has no terminal object,
+`LocalisedStellar.ReusableComonoids` the reusable objects of R00's `C`, with Fox's products and
+Theorem T on them, and every object on a negative `⅋`-product the canonical one, by D4,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -345,7 +352,13 @@ a formula carries one counit law and cocommutativity up to `~E`, or a commutativ
 𝐀 up to `~ps`, exactly when it is a negative `⅋`-product, with the structure then unique, up to
 `~E` in the first case and up to `~ps` in the second, which is in
 `LocalisedStellar.ReusableUniqueness`, with D4's converse, the shape, the payloads and the signs, in
-`LocalisedStellar.ReusableShape` and `LocalisedStellar.ReusablePayloads`; Q's Theorem 1, no
+`LocalisedStellar.ReusableShape` and `LocalisedStellar.ReusablePayloads`; the category `C` of
+commutative `⅋`-comonoids of an abstract `∗`-polycategory as `CategoryData`, with Fox's theorem as a
+product there, which are in `LocalisedStellar.ComonoidCategoryData`; R00's admissible arrows as a
+`∗`-polycategory with a cotensor, Fox's theorem in R00's `C`, Theorem T there, that the full
+subcategory of `C` on a class of its objects closed under Fox's `⅋` has no terminal object, and the
+reusable objects of R00's `C`, which are in `LocalisedStellar.AdmissibleCotensor`,
+`LocalisedStellar.NoTerminal` and `LocalisedStellar.ReusableComonoids`; Q's Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at
 most one site ray at each site duplicates separately at most one admissible member up to `~E`, and

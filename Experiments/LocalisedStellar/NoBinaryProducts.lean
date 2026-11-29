@@ -115,7 +115,8 @@ units; every atom and every formula. Everything is static except `no_binary_prod
   `−1`, so that step 1 fails there. Nothing here bears on Fox's theorem either (`Cotensor.fox`,
   `LocalisedStellar.FoxTheorem`), by which `A ⅋ B` is a product of `A` and `B` in the category `C`
   of commutative `⅋`-comonoids and comonoid morphisms of a `∗`-polycategory with a cotensor; its
-  reading in R00, with the cotensor of the admissible arrows, is a later PR of the package (E6).
+  reading in R00, with the cotensor of the admissible arrows, is in
+  `LocalisedStellar.AdmissibleCotensor` (E6).
 - Products `A × B` with `A ≠ B`, weak or not, and products in subcategories. Weak self-products
   are excluded, by `no_surjective_pairing` (above); the statements quantify over every formula `B`
   or use the test objects. Q's record studies subcategories by hand

@@ -590,6 +590,10 @@ Experiments.LocalisedStellar.ReusableObjects	X
 Experiments.LocalisedStellar.ReusableShape	X
 Experiments.LocalisedStellar.ReusablePayloads	X
 Experiments.LocalisedStellar.ReusableUniqueness	X
+Experiments.LocalisedStellar.ComonoidCategoryData	X
+Experiments.LocalisedStellar.AdmissibleCotensor	X
+Experiments.LocalisedStellar.NoTerminal	X
+Experiments.LocalisedStellar.ReusableComonoids	X
 Experiments.LocalisedStellar.NoBinaryProducts	X
 Experiments.LocalisedStellar.ErasedMatching	X
 Experiments.LocalisedStellar.ErasedStarSites	X
