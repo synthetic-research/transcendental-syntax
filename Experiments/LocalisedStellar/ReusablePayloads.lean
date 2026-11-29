@@ -42,7 +42,7 @@ argument of each of the module's 7 declarations that take it; it is never discha
 of a site ray of sign `s ℓ` at `ℓ` in `Φ`, chosen by Hilbert's `ε` with the witness `X`; with at
 most one such ray it is that ray's payload (`leafPayload_eq`, `leafPayload_spec`). Admissible
 arrows over a nonempty placement have exactly one site ray of the members' sign at each leaf (D's
-note), so step 6 is about the actual payloads of `δ` and `ε`. `payloadAt_ofPairs` is a statement
+note), so step 6 is about the actual payloads of `δ` and `ε`. `leafPayload_ofPairs` is a statement
 about `leafPayload` too: its name keeps the probes' `payloadAt`, and does not refer to the model's
 `payloadAt`.
 
@@ -104,7 +104,7 @@ keeps them:
 - the wiring of the counit law's cut: `mem_cutWirePairs_iff`, `counit_wire`, `discardRel`,
   `discardRel_moves`, `discardRel_map`, `leafSign_discard` and `counit_chain`;
 - payloads in a frozen contraction: `exists_origin_payload_frozen` and `principalSubst_ne_of_free`;
-- the payloads of the counit law and of cocommutativity: `payloadAt_ofPairs`, `rename_eq_var`,
+- the payloads of the counit law and of cocommutativity: `leafPayload_ofPairs`, `rename_eq_var`,
   `eq_var_of_subst_eq_var`, `rootIdent_isAdmissibleArrow`, `counit_composite_isAdmissibleArrow`,
   `leaf_ident`, `leaf_copy`, `counit_composite_payload`, `relocate_holds_payload`,
   `counit_cocomm_payloads` and `cutSites_high`;
@@ -124,13 +124,13 @@ addendum (issuecomment-7237456343) set their names and contracts.
 changed in 86f8b23), with their statements and proofs unchanged but for the names: the probe's
 namespace `MLL.ProbeR00` is the model's, `MLL.LocalisedStellar`, and the payload at a leaf is
 `leafPayload` (PR E2's name for the probes' `payloadAt`, with `leafPayload_eq` and
-`leafPayload_spec` for `payloadAt_eq` and `payloadAt_spec`). E4's own `payloadAt_ofPairs` keeps its
-name, as the promotion's map lists it. The statement propositions `D4PayloadStatement` and
+`leafPayload_spec` for `payloadAt_eq` and `payloadAt_spec`). E4's own `payloadAt_ofPairs` follows
+the same rule, as `leafPayload_ofPairs`. The statement propositions `D4PayloadStatement` and
 `D4SignStatement` of `Probe/ReusableShape.lean` are not ported: they are written out as the types
 of `copy_payloads` and `copy_signs`.
 
 The module header is new. Docstrings are made exact, with no change to any statement: the two
-steps carry their statements' docstrings, `payloadAt_ofPairs` says which payload it is about, and
+steps carry their statements' docstrings, `leafPayload_ofPairs` says which payload it is about, and
 "main's" model lemmas are the model's. Lines longer than 100 characters are broken, with no other
 change.
 
@@ -385,7 +385,7 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 /-- **Every payload of a list of binary stars is `X`**, with at most one ray at each site. The
 payload is `leafPayload`: the name keeps the probes' `payloadAt`, and is not about the model's
 `payloadAt`. -/
-theorem payloadAt_ofPairs {l : List (SignedSite × SignedSite)} {s : StableSite → Bool}
+theorem leafPayload_ofPairs {l : List (SignedSite × SignedSite)} {s : StableSite → Bool}
     (hu : AtMostOneRayPerSite (ofPairs l) s) {k : Nat} {ℓ : StableSite}
     (h : HoldsSite (ofPairs l) s k ℓ) : leafPayload (ofPairs l) s ℓ = X := by
   obtain ⟨p, t, hp⟩ := h
@@ -472,7 +472,7 @@ theorem counit_composite_payload {A : Formula} {δ ε : RawConstellation signatu
     have huI := sI.uniq
     unfold rootIdent at huI hkI ⊢
     rw [etaWires_eq_ofPairs] at huI hkI ⊢
-    exact payloadAt_ofPairs huI hkI
+    exact leafPayload_ofPairs huI hkI
   have e₀ := hν _ hk0
   have e₁ := hν _ h1'
   rw [hX (.inl rfl)] at e₀
