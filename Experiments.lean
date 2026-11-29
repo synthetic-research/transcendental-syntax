@@ -176,6 +176,11 @@ import Experiments.LocalisedStellar.ComonoidCategoryData
 import Experiments.LocalisedStellar.AdmissibleCotensor
 import Experiments.LocalisedStellar.NoTerminal
 import Experiments.LocalisedStellar.ReusableComonoids
+import Experiments.LocalisedStellar.TypedTerms
+import Experiments.LocalisedStellar.TermCategoryLists
+import Experiments.LocalisedStellar.TypedArrows
+import Experiments.LocalisedStellar.OneStarCut
+import Experiments.LocalisedStellar.UnaryComposites
 import Experiments.LocalisedStellar.NoBinaryProducts
 import Experiments.LocalisedStellar.ErasedMatching
 import Experiments.LocalisedStellar.ErasedStarSites

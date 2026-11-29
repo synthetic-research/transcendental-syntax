@@ -594,6 +594,11 @@ Experiments.LocalisedStellar.ComonoidCategoryData	X
 Experiments.LocalisedStellar.AdmissibleCotensor	X
 Experiments.LocalisedStellar.NoTerminal	X
 Experiments.LocalisedStellar.ReusableComonoids	X
+Experiments.LocalisedStellar.TypedTerms	X
+Experiments.LocalisedStellar.TermCategoryLists	X
+Experiments.LocalisedStellar.TypedArrows	X
+Experiments.LocalisedStellar.OneStarCut	X
+Experiments.LocalisedStellar.UnaryComposites	X
 Experiments.LocalisedStellar.NoBinaryProducts	X
 Experiments.LocalisedStellar.ErasedMatching	X
 Experiments.LocalisedStellar.ErasedStarSites	X
