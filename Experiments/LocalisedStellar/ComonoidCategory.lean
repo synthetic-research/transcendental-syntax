@@ -15,8 +15,9 @@ The module is model-free. It imports only `LocalisedStellar.StarPolycategoryLaws
 is about stellar resolution or the localised stellar model ((V0) in #58, C3).
 `LocalisedStellar.ArrowStarPolycategory` proves the records for the model's admissible arrows, up to
 the equality of the `∗`-polycategory and under `hMGU` (`admissibleArrows_rightStarUnits`); reading
-this module there, with R00's objects of `C`, is a later PR of the package (E6). Being
-model-independent does not put the module in the main library (review 33): like
+this module there, with R00's objects of `C`, is in `LocalisedStellar.AdmissibleCotensor` and
+`LocalisedStellar.ReusableComonoids` (E6). Being model-independent does not put the module in the
+main library (review 33): like
 `LocalisedStellar.StarPolycategoryLaws`, it is in the experiments (role X).
 
 **Conventions.** An arrow from `A` to the list `Δ` is an element of `S.Hom (S.dual A :: Δ)`:
@@ -52,9 +53,10 @@ Its arrows `X → Y` are the unary arrows `f` with (M1) `δ_Y ∘ f = f ∘₂ (
 `PresEps.ucomp`). So, with `idt` and `ucomp`, the comonoid morphisms form a category, and so do the
 arrows with (M1) only and those with (M2) only, `C_δ` and `C_ε`. What the names mean here,
 exactly:
-- `C` is not a Lean object. No record bundles it, neither `LocalisedStellar.LawRecords`'
-  `CategoryLaws` nor `LocalisedStellar.CarrableTransfer`'s `CategoryData`: it is given by the
-  definitions and the closure lemmas above.
+- `C` is given here by the definitions and the closure lemmas above, not as a Lean object.
+  `LocalisedStellar.ComonoidCategoryData` bundles it, once, as a `CategoryData` of
+  `LocalisedStellar.CarrableTransfer` (`comonoidCategory`), with these lemmas as its laws; `C_δ` and
+  `C_ε` are not bundled.
 - A `⅋`-comonoid is a comonoid in the polycategorical sense: its comultiplication is one arrow with
   two outputs, `δ ∈ P(A; A, A)`, not an arrow into an object `A ⅋ A`. No cotensor is needed to state
   it, and there is no tensor of arrows: (M1)'s `(f ⅋ f) ∘ δ_X` is `f` composed into each output.
@@ -98,9 +100,11 @@ right-sided `∗`-polycategories, from #58's research. No model, and no `hMGU`.
 
 **What is not claimed.**
 - Nothing about stellar resolution, its execution, the localised stellar model or R00. R00's
-  `StarPoly`, its cotensor and its objects of `C` are a later PR of the package (E6); that R00's `C`
-  has objects is recorded in issuecomment-7228641003.
-- No category record for `C`, `C_δ` or `C_ε`, and nothing about which objects carry a commutative
+  `StarPoly` and its cotensor are in `LocalisedStellar.AdmissibleCotensor`, and its objects of `C`
+  in `LocalisedStellar.ReusableComonoids` (E6); that R00's `C` has objects is recorded in
+  issuecomment-7228641003.
+- No category record for `C`, `C_δ` or `C_ε` in this module (`C`'s is `comonoidCategory`, in
+  `LocalisedStellar.ComonoidCategoryData`), and nothing about which objects carry a commutative
   `⅋`-comonoid or how many they carry: in R00 that is D4, in later PRs of the package (E3, E4).
 - Nothing of Shulman's beyond Definition 7.2 for right-sided sequents: no other sides, no two-sided
   hom-sets, no tensor or cotensor, no units of either.
@@ -139,7 +143,7 @@ of docstring change: `StarPoly`'s called the records "main's", and they are thos
 `LocalisedStellar.StarPolycategoryLaws`, a module of the experiments; and the citations of agent K's
 report by section are shortened to the agent, whose #58 record is above. The module header is new.
 The probe's header also called the records main's, and cited `Probe/R00FoxModel.lean`, its instance
-in R00, which is a later PR of the package (E6). The local syntax stays local;
+in R00, which is `LocalisedStellar.AdmissibleCotensor` (E6). The local syntax stays local;
 `LocalisedStellar.FoxTheorem`, which needs it too, has its own copy of `law`, `law'` and `cut⟦…⟧`.
 
 **Imports.** The module imports only `LocalisedStellar.StarPolycategoryLaws`, as the probe did. It

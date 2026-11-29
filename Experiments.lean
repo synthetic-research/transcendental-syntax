@@ -172,6 +172,10 @@ import Experiments.LocalisedStellar.ReusableObjects
 import Experiments.LocalisedStellar.ReusableShape
 import Experiments.LocalisedStellar.ReusablePayloads
 import Experiments.LocalisedStellar.ReusableUniqueness
+import Experiments.LocalisedStellar.ComonoidCategoryData
+import Experiments.LocalisedStellar.AdmissibleCotensor
+import Experiments.LocalisedStellar.NoTerminal
+import Experiments.LocalisedStellar.ReusableComonoids
 import Experiments.LocalisedStellar.NoBinaryProducts
 import Experiments.LocalisedStellar.ErasedMatching
 import Experiments.LocalisedStellar.ErasedStarSites

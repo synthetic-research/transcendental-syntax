@@ -15,8 +15,11 @@ morphisms of that module:
 
 The module is model-free. It imports only `LocalisedStellar.ComonoidCategory`, and nothing in it is
 about stellar resolution or the localised stellar model ((V0) in #58, C3). Its reading in R00, with
-the cotensor of the admissible arrows, R00's objects of `C` and projections that differ, is a later
-PR of the package (E6). Like `LocalisedStellar.ComonoidCategory`, it is in the experiments (role X).
+the cotensor of the admissible arrows, R00's objects of `C` and projections that differ, is in
+`LocalisedStellar.AdmissibleCotensor`, `LocalisedStellar.NoTerminal` and
+`LocalisedStellar.ReusableComonoids` (E6); `Cotensor.fox` read as a product of `CategoryData` is
+`Cotensor.fox_isProd`, in `LocalisedStellar.ComonoidCategoryData`. Like
+`LocalisedStellar.ComonoidCategory`, it is in the experiments (role X).
 
 **The classical arguments, and what is new here.** Fox's theorem proper (T. Fox, *Coalgebras and
 cartesian categories*, 1976) is about symmetric monoidal categories: there the cocommutative
@@ -124,10 +127,11 @@ transcription to right-sided `∗`-polycategories is agent K's, from #58's resea
 **What is not claimed.**
 - That any `∗`-polycategory has a cotensor, or that `C` has objects; without objects the theorems
   hold vacuously. In R00 the cotensor (from `tensorArrow_isCotensor`, in
-  `LocalisedStellar.ArrowTensor`), the objects of `C` (issuecomment-7228641003) and Fox's theorem
-  there are a later PR of the package (E6).
+  `LocalisedStellar.ArrowTensor`) and Fox's theorem there are in
+  `LocalisedStellar.AdmissibleCotensor`, and the objects of `C` (issuecomment-7228641003) in
+  `LocalisedStellar.ReusableComonoids` (E6).
 - That the two projections of `X ⅋ X` differ anywhere. Theorem T reduces the absence of a terminal
-  object to that inequality, which in R00 is a later PR of the package (E6).
+  object to that inequality, which in R00 is in `LocalisedStellar.NoTerminal` (E6).
 - A product among all unary arrows: `A ⅋ B` is a product in `C`, among comonoid morphisms, and each
   half needs its law (K1, above).
 - A unit of `⅋`, a terminal object, or that a cotensor is unique up to isomorphism.
