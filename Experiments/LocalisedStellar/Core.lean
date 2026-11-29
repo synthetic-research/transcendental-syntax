@@ -152,8 +152,10 @@ Theorem T there, with a cotensor, `LocalisedStellar.TermCategory`,
 category Fam_×(M), its carrable maps and its formal empty object,
 `LocalisedStellar.AdmissibleSeparation` Theorem D2, the pass/fail separation of admissible-shaped
 constellations, with its terms, its shape and its hub tests in `LocalisedStellar.InstanceTerms`,
-`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`, and
-`LocalisedStellar.CutDerivationExamples`,
+`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`,
+`LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
+no category-wide binary products,
+and `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -324,7 +326,10 @@ its maps and the encoding of its arrows by term tuples (F3.6–F3.8), which are 
 `LocalisedStellar.TermCategoryZero`; Theorem D2, the pass/fail separation of admissible-shaped
 constellations up to `~E`, which is in `LocalisedStellar.AdmissibleSeparation`, with its terms,
 its shape and its hub tests, which are in `LocalisedStellar.InstanceTerms`,
-`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`;
+`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`; Q's Theorem 1, no
+self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
+its counts, which is in
+`LocalisedStellar.NoBinaryProducts`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
