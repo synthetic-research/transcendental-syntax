@@ -238,9 +238,6 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
   (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) (N₁ : GNet ((A, w) :: Γ))
   (N₂ : GNet ((A.dual, v) :: Δ))
 
-theorem subst_siteRay (θ : Nat → Term signature) (b : Bool) (ℓ : StableSite) (t : Term signature) :
-    Term.subst θ (siteRay b ℓ t) = siteRay b ℓ (Term.subst θ t) := rfl
-
 theorem cutUnion_siteVariableRays : SiteVariableRays (cutUnion A w v N₁.stars N₂.stars) :=
   siteVariableRays_disjointUnion (siteVariableRays_disjointUnion (GNet.siteVariableRays N₁)
     (siteVariableRays_wiring A w v)) (GNet.siteVariableRays N₂)

@@ -153,6 +153,8 @@ category Fam_×(M), its carrable maps and its formal empty object,
 `LocalisedStellar.AdmissibleSeparation` Theorem D2, the pass/fail separation of admissible-shaped
 constellations, with its terms, its shape and its hub tests in `LocalisedStellar.InstanceTerms`,
 `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`,
+`LocalisedStellar.ReusableObjects` the reusable objects, D4's forward direction: the canonical
+copy and discard make a negative `⅋`-product a commutative `⅋`-comonoid,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -331,7 +333,9 @@ its maps and the encoding of its arrows by term tuples (F3.6–F3.8), which are 
 `LocalisedStellar.TermCategoryZero`; Theorem D2, the pass/fail separation of admissible-shaped
 constellations up to `~E`, which is in `LocalisedStellar.AdmissibleSeparation`, with its terms,
 its shape and its hub tests, which are in `LocalisedStellar.InstanceTerms`,
-`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`; Q's Theorem 1, no
+`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`; the reusable objects, D4's
+forward direction, the canonical copy and discard of a negative `⅋`-product as a commutative
+`⅋`-comonoid in 𝐀 up to `~ps`, which are in `LocalisedStellar.ReusableObjects`; Q's Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at
 most one site ray at each site duplicates separately at most one admissible member up to `~E`, and
@@ -449,6 +453,9 @@ theorem subst_underlying_siteRay (θ : Nat → Term signature) (b : Bool) (ℓ :
   show Term.app (.plain ℓ.colour) (fun _ => Term.subst θ (Term.underlying t)) = _
   rw [PlainTerm.underlying_eq ht]
 
+theorem subst_siteRay (θ : Nat → Term signature) (b : Bool) (ℓ : StableSite) (t : Term signature) :
+    Term.subst θ (siteRay b ℓ t) = siteRay b ℓ (Term.subst θ t) := rfl
+
 /-- **`±ℓ(t)` and `∓ℓ'(s)` are linked exactly when `ℓ = ℓ'`, the signs are opposite and the
 payloads unify.** -/
 theorem dual_siteRay_iff {b b' : Bool} {ℓ ℓ' : StableSite} {t s : Term signature}
@@ -542,6 +549,25 @@ theorem Located.objective {L : StableSite → Prop} {Φ : RawConstellation signa
   · exact .inl hp
 
 end Rays
+
+/-! ## Presentation equivalence -/
+
+section Presentation
+
+theorem presentationEquivalent_refl (Φ : RawConstellation signature) : Φ.PresentationEquivalent Φ :=
+  ⟨RawConstellation.PresentationEquiv.refl Φ⟩
+
+theorem presentationEquivalent_symm {Φ Φ' : RawConstellation signature}
+    (h : Φ.PresentationEquivalent Φ') : Φ'.PresentationEquivalent Φ :=
+  let ⟨e⟩ := h
+  ⟨e.symm⟩
+
+theorem presentationEquivalent_trans {Φ Φ' Φ'' : RawConstellation signature}
+    (h : Φ.PresentationEquivalent Φ') (h' : Φ'.PresentationEquivalent Φ'') :
+    Φ.PresentationEquivalent Φ'' :=
+  let ⟨e⟩ := h; let ⟨e'⟩ := h'; ⟨e.trans e'⟩
+
+end Presentation
 
 /-! ## One-ray constellations -/
 

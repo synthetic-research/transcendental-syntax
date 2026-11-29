@@ -168,11 +168,6 @@ theorem presentationEquiv_refMap (e : Φ.PresentationEquiv Φ') :
     obtain ⟨k, hk⟩ := o
     exact ⟨k, hk, (hκ k hk).trans (congrArg Subtype.val hr)⟩
 
-theorem presentationEquivalent_symm (h : Φ.PresentationEquivalent Φ') :
-    Φ'.PresentationEquivalent Φ :=
-  let ⟨e⟩ := h
-  ⟨e.symm⟩
-
 end Presentation
 
 /-! ## The conditions of a G-net do not depend on the presentation -/

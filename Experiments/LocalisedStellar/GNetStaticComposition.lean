@@ -86,7 +86,8 @@ but for these:
     them (`netCompP_mk`, `netActP_mk`, `netActP_refl`, `netActP_trans`);
   - the probe's namespace `FusionClosure` is `GNetStaticComposition`;
   - `pe_refl`, `pe_trans` and `bpe_of_eq` are `presentationEquivalent_refl`,
-    `presentationEquivalent_trans` and `BlocksPresEquiv.of_eq`;
+    `presentationEquivalent_trans` and `BlocksPresEquiv.of_eq`; the first two are generic, and
+    PR E3 of the R00 promotion (#58, C3) moved them unchanged to `LocalisedStellar.Core`;
   - `blk_fuse`, `blk_act`, `blk_act_ofEq` and `stars_of_blk` are `GNet.blocks_fuse`,
     `GNet.blocks_act`, `GNet.blocks_act_ofEq` and `GNet.stars_of_blocks`;
   - `links_of_moves` is `links_of_movesPlacement`, and `main`'s names of the lemmas used
@@ -100,7 +101,8 @@ but for these:
   `fuseClosed_of`, `GNet.actBlocks_gnet_of` and `actClosed_of`, and each has a new companion with no
   hypothesis: `GNet.fuseBlocks_gnet`, `fuseClosed`, `GNet.actBlocks_gnet` and `actClosed`;
 - the probe's copies of lemmas that `main` has are not ported: `pe_symm` is
-  `presentationEquivalent_symm` (`LocalisedStellar.GNetConditions`); `fuseBlocks_congr`,
+  `presentationEquivalent_symm` (`LocalisedStellar.Core`, moved there from
+  `LocalisedStellar.GNetConditions` by PR E3 of the R00 promotion); `fuseBlocks_congr`,
   `permAddr_trans`, `permAddr_zipIdx`, `permAddr_ofEq`, `map_move_map_move` and `map_move_id` are
   `LocalisedStellar.GStaticNetsWithCuts`' `presEquiv_fuseBlocks_congr` and the lemmas of the same
   names; `bpe_of_perm`, `bpe_map_move` and `bpe_append` are its `BlocksPresEquiv.of_perm`,
@@ -306,14 +308,6 @@ end Identity
 /-! ## Presentations: constellations and blocks -/
 
 section Presentations
-
-theorem presentationEquivalent_refl (Φ : RawConstellation signature) : Φ.PresentationEquivalent Φ :=
-  ⟨RawConstellation.PresentationEquiv.refl Φ⟩
-
-theorem presentationEquivalent_trans {Φ Φ' Φ'' : RawConstellation signature}
-    (h : Φ.PresentationEquivalent Φ') (h' : Φ'.PresentationEquivalent Φ'') :
-    Φ.PresentationEquivalent Φ'' :=
-  let ⟨e⟩ := h; let ⟨e'⟩ := h'; ⟨e.trans e'⟩
 
 theorem BlocksPresEquiv.of_eq {bs bs' : List Block} (h : bs = bs') : BlocksPresEquiv bs bs' :=
   BlocksPresEquiv.of_perm (h ▸ List.Perm.refl bs)
