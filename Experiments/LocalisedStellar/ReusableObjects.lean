@@ -200,8 +200,9 @@ names: the probes' namespace `MLL.ProbeR00` is the model's, `MLL.LocalisedStella
   `CommParComonoid`. Its copy of `IsNegPar` is not ported: the one inductive of
   `LocalisedStellar.NegParArrows` (PR E1), with the same constructors, takes its place. Its
   statement proposition `D4ForwardStatement` is not ported: `commParComonoid_copyArrow` states it,
-  as its type. Its other statement of D4, `D4Statement`, comes with the converse (E4, `comonoid_classification`); its part on
-  D2 is in `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.AdmissibleSeparation`.
+  as its type. Its other statement of D4, `D4Statement`, comes with the converse (E4,
+  `comonoid_classification`); its part on D2 is in `LocalisedStellar.AdmissibleShape` and
+  `LocalisedStellar.AdmissibleSeparation`.
 - From `Probe/ReusableObjects.lean` (blob af2ffbf; its declarations unchanged since d78c257, and
   its header changed in 7d5beff), every declaration but one. `d4_forward` is
   `commParComonoid_copyArrow`; the probe's prefixes `d4_`, `d4…` and `coR_` become the module's
