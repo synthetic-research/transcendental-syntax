@@ -136,8 +136,8 @@ interpretation of stellar resolution, or that these results hold for Eng–Seill
 qualification.
 
 **What is not claimed.**
-- Composites where a star holds several cut rays, or where the second side is not one star for each
-  leaf: a later PR of the package (E10).
+- Composites where a star holds several cut rays: `LocalisedStellar.GeneralMultiCut` (E10), whose
+  second side is still one star for each leaf; composites where it is not are not computed.
 - Anything about classes: the composite is computed on representatives. Its use for the classes of
   `admStar`, K3 for several inputs, is in `LocalisedStellar.Decomposition` and
   `LocalisedStellar.FamilyFunctor` (E9); K3 for one input is `LocalisedStellar.FamilyProducts`',

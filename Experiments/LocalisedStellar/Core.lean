@@ -185,6 +185,11 @@ is `F(t) ∘ π_j` for exactly one input `j` and one typed unary term `t`, by a 
 hom-set, pointwise, `LocalisedStellar.FamilyFunctor` K3 for every nonempty family: `famF` is a
 bijection on each hom-set between nonempty families that preserves identities and composition, a
 fully faithful functor into R00's `C`, not an equivalence,
+`LocalisedStellar.GeneralMultiCut` the multi-link composite with several cut rays per star, the
+stars of the first constellation holding the cut rays of any number of leaves,
+`LocalisedStellar.ExplicitRepresentative` K3's explicit representative: `famF f` is the class of
+one constellation, one star for each input leaf carrying its outputs, proved admissible and
+identified, not assumed,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -394,6 +399,12 @@ for exactly one input `j` and one typed unary term `t`, by a bijection on each h
 and K3 for every nonempty family, that `famF` is a bijection on each hom-set between nonempty
 families that preserves identities and composition, a fully faithful functor into R00's `C`, not
 an equivalence, which are in `LocalisedStellar.Decomposition` and `LocalisedStellar.FamilyFunctor`;
+the multi-link composite with several cut rays per star, the wired cut at a negative `⅋`-product,
+one link per leaf, of two constellations, the stars of the first holding the cut rays of any number
+of leaves, which is in `LocalisedStellar.GeneralMultiCut`; K3's explicit representative, that
+`famF f` is the class of one constellation with one star for each input leaf, which carries that
+leaf's outputs, shown admissible and identified, not assumed, which is in
+`LocalisedStellar.ExplicitRepresentative`;
 Q's Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at

@@ -131,7 +131,7 @@ results hold for Eng–Seiller's calculus without qualification.
 
 **What is not claimed.**
 - The explicit representative of `F(φ, t)`, the class of the one constellation
-  `⊎ⱼ [+pⱼ(x), −q_k(t_k) : φ(k) = j]`: a later PR of the package (E10).
+  `⊎ⱼ [+pⱼ(x), −q_k(t_k) : φ(k) = j]`: `LocalisedStellar.ExplicitRepresentative` (E10).
 - The equivalence of categories stated as one theorem, and essential surjectivity onto all the
   objects of `C`: a later PR (E12's `famF_isEquivalence` and `reusableIsoFamObj`).
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are

@@ -38,8 +38,8 @@ for instance, has the stages `ObCPlus` (C⁺, `LocalisedStellar.TermCategory`), 
 is a formal terminal object; it is not an object of `C`. Since `C` has no terminal object, K3,
 which relates `C` to that term category (on the literals in `LocalisedStellar.UnaryComposites`,
 E7, for one input in `LocalisedStellar.FamilyProducts`, E8, and for several inputs in
-`LocalisedStellar.FamilyFunctor`, E9, with the explicit representative in a later PR of the
-package, E10), is stated for nonempty families.
+`LocalisedStellar.FamilyFunctor`, E9, with the explicit representative in
+`LocalisedStellar.ExplicitRepresentative`, E10), is stated for nonempty families.
 
 **The proof** (agent K's, by hand; agent L2's, in Lean). For an object `T` with carrier `A`, write
 `∂` for the root cotensor over `(A ⅋ A)^⊥, A, A`, `π₁ = ε ∘_{T₂} ∂` and `π₂ = ε ∘_{T₁} ∂`.
