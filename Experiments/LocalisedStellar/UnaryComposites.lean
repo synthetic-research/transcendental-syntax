@@ -147,9 +147,9 @@ interpretation of stellar resolution, or that these results hold for Eng–Seill
 qualification.
 
 **What is not claimed.**
-- An equivalence of categories stated as one theorem: that is a later PR's (E12's
-  `famF_isEquivalence`, from `famF_fullyFaithful`, in `LocalisedStellar.FamilyFunctor` (E9), and
-  E12's `reusableIsoFamObj`).
+- An equivalence of categories stated as one theorem: that is `famF_isEquivalence`, in
+  `LocalisedStellar.TermCategoryBridge` (E12), from `famF_fullyFaithful`, in
+  `LocalisedStellar.FamilyFunctor` (E9), and `reusableIsoFamObj` (E12).
 - K3 for nonempty families: for one input in `LocalisedStellar.FamilyProducts` (E8), and for
   several inputs in `LocalisedStellar.FamilyFunctor`, through K3's decomposition in
   `LocalisedStellar.Decomposition` (E9). The empty family is not an object of `C`: a

@@ -185,6 +185,10 @@ is `F(t) ∘ π_j` for exactly one input `j` and one typed unary term `t`, by a 
 hom-set, pointwise, `LocalisedStellar.FamilyFunctor` K3 for every nonempty family: `famF` is a
 bijection on each hom-set between nonempty families that preserves identities and composition, a
 fully faithful functor into R00's `C`, not an equivalence,
+`LocalisedStellar.TermCategoryBridge` the bridge from R00's term category to `C`: F3.4, F3.7 and
+F3.6 without the formal `0`, carried to `C` through K3, and K3 as one equivalence theorem: `famF`,
+with `(i, l) ↦ famObj (i :: l)` on the nonempty families, is fully faithful and essentially
+surjective onto R00's `C`, given as a conjunction,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -394,6 +398,10 @@ for exactly one input `j` and one typed unary term `t`, by a bijection on each h
 and K3 for every nonempty family, that `famF` is a bijection on each hom-set between nonempty
 families that preserves identities and composition, a fully faithful functor into R00's `C`, not
 an equivalence, which are in `LocalisedStellar.Decomposition` and `LocalisedStellar.FamilyFunctor`;
+the bridge from R00's term category to `C`, which carries F3.4, F3.7 and F3.6 without the formal
+`0` to `C` through K3, and K3 as one equivalence theorem, that `famF`, with
+`(i, l) ↦ famObj (i :: l)` on the nonempty families, is a fully faithful and essentially surjective
+functor onto R00's `C`, given as a conjunction, which are in `LocalisedStellar.TermCategoryBridge`;
 Q's Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at

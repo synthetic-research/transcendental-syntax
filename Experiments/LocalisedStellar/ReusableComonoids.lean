@@ -122,7 +122,7 @@ composites by `repComp`.
   `LocalisedStellar.UnaryComposites` (E7), from a literal to a family in
   `LocalisedStellar.FamilyProducts` (E8), and between families in `LocalisedStellar.FamilyFunctor`
   (E9), with the explicit representative in a later PR of the package (E10); the named equivalence
-  with the term category is E12's.
+  with the term category is `famF_isEquivalence`, in `LocalisedStellar.TermCategoryBridge` (E12).
 - That Fox's object is the canonical one without D4: that uses D4's uniqueness up to `~ps`.
 - Naturality of copying for arbitrary arrows (above), or a terminal completion of `C` (above).
 - Closure under isomorphism beyond `C`: agent D's consequence, that the class of formulas carrying
@@ -141,7 +141,9 @@ composites by `repComp`.
 - K3, the term category of R00, or any relation between them and `C`: K3 on the literals is
   `LocalisedStellar.UnaryComposites` (E7), K3 for one input is `LocalisedStellar.FamilyProducts`
   (E8), K3 for every nonempty family is `LocalisedStellar.FamilyFunctor`, with K3's decomposition
-  in `LocalisedStellar.Decomposition` (E9), and the rest is in later PRs of the package (E10–E12).
+  in `LocalisedStellar.Decomposition` (E9), the explicit representative is in a later PR of the
+  package (E10), and the bridge to the term category, with K3 as one equivalence theorem, is
+  `LocalisedStellar.TermCategoryBridge` (E12).
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
   `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
   interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus
@@ -194,9 +196,10 @@ and proofs of its declarations unchanged but for these.
   `Probe/R00BridgeBasics.lean` of the same branch (blob 15bbcc0, unchanged since its one commit,
   edab0e3), with E4's `comonoid_classification` for L1's `d4` and without `isNegPar_iff_L1`. The
   map gave it to a later PR of the package (E12, the bridge); the user's review of #462
-  (issuecomment-7256397472) asked for it here, at the owner of `IsReusable`, and the bridge will
-  use it from here. Its statement proposition, `EveryObjectReusableStatement`, is not ported: it
-  is the theorem's type. `negParObjBijection` is new, from the same review.
+  (issuecomment-7256397472) asked for it here, at the owner of `IsReusable`, and the bridge,
+  `LocalisedStellar.TermCategoryBridge`, uses it from here. Its statement proposition,
+  `EveryObjectReusableStatement`, is not ported: it is the theorem's type. `negParObjBijection`
+  is new, from the same review.
 - The probe's four model-free declarations, `IsProductIn`, `Cotensor.isProductIn`,
   `CObj.eq_of_structure` and `IsProductIn.of_structure`, are in
   `LocalisedStellar.ComonoidCategoryData`, with the adapter of which `IsProductIn` is a view.

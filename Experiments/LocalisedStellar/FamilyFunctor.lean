@@ -19,7 +19,7 @@ printed; (c) stays the established reconstruction in the main library.
 
 `FamilyFunctor`: stated with `FamHom`, which abbreviates `TermCategory.Hom` over `ctxOfList` (E7),
 and `CHom`, the arrows of E6's adapter `comonoidCategory (admStar hMGU)` (E8). The equivalence
-theorem is E12's `famF_isEquivalence`, in a later PR of the package.
+theorem is `famF_isEquivalence`, in `LocalisedStellar.TermCategoryBridge` (E12).
 
 **What it proves**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`.
 - *K3 on the literals, on `CHom`* (`unaryF_X`, `unaryF_comp_unaryF`): `F(x) = 1_{Yᵢ}` and
@@ -80,10 +80,11 @@ an uncommitted scratch file).
   identities to identities; and it sends composites to composites. With `famObj` on the objects,
   these say that `famF` is a fully faithful functor from `Fam_×(M)` on the nonempty families into
   `C`, onto the full subcategory on the objects `famObj (i :: l)`, in the standard sense, but stated
-  on K3's list view (`FamHom` between lists `i :: l`), not on TermCategory's objects (E12 reads it
-  through `famHomOfHom`). It is not an equivalence of categories with `C`: that needs every object
-  of `C` isomorphic to some `famObj (i :: l)` (E12's `reusableIsoFamObj`), and the equivalence as
-  one theorem is E12's `famF_isEquivalence`.
+  on K3's list view (`FamHom` between lists `i :: l`), not on TermCategory's objects
+  (`LocalisedStellar.TermCategoryBridge` reads it through `famHomOfHom`). It is not an equivalence
+  of categories with `C`: that needs every object of `C` isomorphic to some `famObj (i :: l)`
+  (`reusableIsoFamObj`, with E6's `cobj_isReusable`), and the equivalence as one theorem is
+  `famF_isEquivalence`, both in `LocalisedStellar.TermCategoryBridge` (E12).
 - *Pointwise and functorial.* `famF_injective` and `famF_surjective` are bijections on each
   hom-set, pointwise; what is functorial is `famF` with `famObj`, by `famF_id` and `famF_comp`.
   Nothing about naturality in the families is stated beyond these.
@@ -133,7 +134,8 @@ results hold for Eng–Seiller's calculus without qualification.
 - The explicit representative of `F(φ, t)`, the class of the one constellation
   `⊎ⱼ [+pⱼ(x), −q_k(t_k) : φ(k) = j]`: a later PR of the package (E10).
 - The equivalence of categories stated as one theorem, and essential surjectivity onto all the
-  objects of `C`: a later PR (E12's `famF_isEquivalence` and `reusableIsoFamObj`).
+  objects of `C`: `famF_isEquivalence` and `reusableIsoFamObj`, in
+  `LocalisedStellar.TermCategoryBridge` (E12).
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are
   up to `~ps`.
 - That `famObj []` is terminal, a unit, or an object for the empty family: the fixture refutes K3
@@ -397,9 +399,10 @@ comonoid morphisms `famObj (i :: l) → famObj (j :: l′)`, on each hom-set (`f
 `famObj` on the objects, that is a fully faithful functor from `Fam_×(M)` on the nonempty families
 into `C`, onto the full subcategory on the objects `famObj (i :: l)`, stated as these conjuncts on
 K3's list view, not as a functor record. It is not an equivalence of categories with `C`: every
-object of `C` isomorphic to some `famObj (i :: l)`, and the equivalence as one theorem, are a later
-PR's (E12). `famF` is characterised by its projections (`famF_eq_iff`); the identities and
-composition do not need the decomposition, the bijectivity does. -/
+object of `C` isomorphic to some `famObj (i :: l)`, and the equivalence as one theorem, are
+`LocalisedStellar.TermCategoryBridge`'s (E12: `reusableIsoFamObj`, `famF_isEquivalence`). `famF`
+is characterised by its projections (`famF_eq_iff`); the identities and composition do not need
+the decomposition, the bijectivity does. -/
 theorem famF_fullyFaithful :
     (∀ (i : Nat) (l : List Nat) (j : Nat) (l' : List Nat),
         Function.Injective (famF hMGU i l j l') ∧ Function.Surjective (famF hMGU i l j l')) ∧

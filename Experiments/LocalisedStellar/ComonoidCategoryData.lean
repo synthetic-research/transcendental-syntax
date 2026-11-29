@@ -78,7 +78,9 @@ it nor its reading as a product is claimed as new. No model, and no `hMGU`.
 universal properties and their transfer are stated (`LocalisedStellar.CarrableTransfer`), whereas
 `LocalisedStellar.LawRecords`' `CategoryLaws` records laws up to a relation before any quotient.
 `comonoidCategory` is the one `CategoryData` of `C`: no other record of `C` is defined, and the
-bridge of R00 to its term category, a later PR of the package (E12), is to read `C` through it.
+bridge of R00 to its term category, `LocalisedStellar.TermCategoryBridge` (E12), reads `C` through
+it, under the name `TermCategoryBridge.comonoidCat`, an abbreviation of
+`comonoidCategory (admStar hMGU)`.
 
 **What is not claimed.**
 - Naturality of copying for arbitrary arrows. (M1), `δ_Y ∘ f = f ∘₂ (f ∘₁ δ_X)`, is asked of the

@@ -18,7 +18,8 @@ model, this is an experimental alternative in the blueprint's sense (role X), no
 
 `Decomposition`: stated with `CHom`, the arrows of E6's adapter `comonoidCategory (admStar hMGU)`
 (E8), and with E7's typed terms (`InM`, which abbreviates TermCategory's `M`); `FamHom` does not
-occur here. The equivalence theorem is E12's `famF_isEquivalence`, in a later PR of the package.
+occur here. The equivalence theorem is `famF_isEquivalence`, in
+`LocalisedStellar.TermCategoryBridge` (E12).
 
 **What it proves**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with its tools in
 the module namespace `Decomposition`.
@@ -207,7 +208,8 @@ without qualification.
 - The explicit representative of `F(φ, t)` for several outputs, and composites where a star holds
   several cut rays: a later PR of the package (E10).
 - The equivalence of categories stated as one theorem, and essential surjectivity onto all the
-  objects of `C`: a later PR (E12's `famF_isEquivalence` and `reusableIsoFamObj`).
+  objects of `C`: `famF_isEquivalence` and `reusableIsoFamObj`, in
+  `LocalisedStellar.TermCategoryBridge` (E12).
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are
   up to `~ps`.
 - That `famObj []` is terminal, a unit, or an object for the empty family.

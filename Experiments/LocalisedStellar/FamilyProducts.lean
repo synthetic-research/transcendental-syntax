@@ -16,7 +16,7 @@ established reconstruction in the main library.
 
 `FamilyProducts`: stated with `FamHom`, which abbreviates `TermCategory.Hom` over `ctxOfList` (E7),
 and `CHom`, the arrows of E6's adapter `comonoidCategory (admStar hMGU)`. The equivalence theorem is
-E12's `famF_isEquivalence`, in a later PR of the package.
+`famF_isEquivalence`, in `LocalisedStellar.TermCategoryBridge` (E12).
 
 **What it proves**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`.
 - *The objects* (`parList`, `famObj`). For a list `l` of indices, `parList l` is the right-nested
@@ -140,7 +140,8 @@ these results hold for Eng–Seiller's calculus without qualification.
 - The family equivalence, with composition, identities, full faithfulness and essential
   surjectivity through E6's one adapter, and an equivalence of categories stated as one theorem:
   `LocalisedStellar.FamilyFunctor`'s `famF_fullyFaithful` (E9) gives the full faithfulness with
-  identities and composition, and the rest is a later PR's (E12's `famF_isEquivalence`).
+  identities and composition, and the rest is `LocalisedStellar.TermCategoryBridge`'s (E12:
+  `famF_isEquivalence`).
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are
   up to `~ps`.
 - That `famObj []` is terminal, a unit, or an object for the empty family: the fixture

@@ -110,11 +110,13 @@ constellation, no execution and no `hMGU`. **The C⁰ results are abstract-model
 `carrableZero_indexDotX`, `carrableZero_rDotX`, `carrableZero_iff`, `sections_of_carrableZero`,
 `not_carrableZero_of_ground`, `Carrable.carrableZero`, `sections_indexDotX_id` and
 `sections_indexDotX_self`, with everything else stated with `ObZero`, `HomZero` or `CarrableZero`.
-R00's `C` has no `0` and no terminal object (agent K's Theorem T), so a later PR of the package
-(E12) carries F3.4, F3.7 and `not_carrable_indexDotX` to `C`, but not these, and nothing replaces
-them there (issuecomment-7231409837, §3). Fam_×(M) is the term level of the localised stellar
-model's regime R00 ((V0) in #58, C3), as `LocalisedStellar.TermCategory`'s header says. An
-experimental alternative (role X), not ES2022 as printed; (c) stays the established reconstruction.
+R00's `C` has no `0` and no terminal object (agent K's Theorem T), so the bridge,
+`LocalisedStellar.TermCategoryBridge` (E12), carries F3.4, F3.7 and `not_carrable_indexDotX` to
+`C`, and of `carrableZero_iff` for `indexDotX` only its `0`-free content
+(`indexDotX_cPullback_or_noCone`), but not these, and nothing replaces them there
+(issuecomment-7231409837, §3). Fam_×(M) is the term level of the localised stellar model's regime
+R00 ((V0) in #58, C3), as `LocalisedStellar.TermCategory`'s header says. An experimental
+alternative (role X), not ES2022 as printed; (c) stays the established reconstruction.
 R00 is one of the regimes investigated (R00, R10, R01 and R11; `docs/phase-report-foundational.md`,
 §2.4); nothing here claims that R00 is the correct interpretation of stellar resolution, or that
 these results hold for Eng–Seiller's calculus without qualification.

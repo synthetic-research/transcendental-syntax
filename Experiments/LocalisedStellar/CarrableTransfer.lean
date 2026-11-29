@@ -11,10 +11,10 @@ ends and with Lean's equality (`CategoryData.categoryLaws`, below).
 
 The module is model-free. It imports only `LocalisedStellar.LawRecords`, for that link, and nothing
 in it is about stellar resolution or the localised stellar model ((V0) in #58, C3). It serves the
-bridge of the model's regime R00, a later PR (E12 of the promotion of R00), which reads it in the
-model's categories. It is not a library of general category theory: it holds the notions that the
-bridge states, in the form in which the bridge states them, and it is not meant to compete with
-one. Like `LocalisedStellar.LawRecords`, it is in the experiments (role X).
+bridge of the model's regime R00, `LocalisedStellar.TermCategoryBridge` (E12 of the promotion of
+R00), which reads it in the model's categories. It is not a library of general category theory: it
+holds the notions that the bridge states, in the form in which the bridge states them, and it is not
+meant to compete with one. Like `LocalisedStellar.LawRecords`, it is in the experiments (role X).
 
 **Categories as data** (`CategoryData`): objects `Obj`, arrows `Hom X Y`, a composition `comp g f`
 (`g ∘ f`), identities `id X`, and the two unit laws and associativity, as equalities. On it:
@@ -137,7 +137,7 @@ whether two ends meet.
 **What is not claimed.**
 - Nothing about stellar resolution, its execution, the localised stellar model or R00. The
   categories that the bridge reads this in, its transfers, its stages and the theorems it carries to
-  R00's `C` are the bridge's (E12).
+  R00's `C` are the bridge's (`LocalisedStellar.TermCategoryBridge`, E12).
 - No general category theory: no functors between whole categories, no natural transformations, no
   universal properties but these, no adjunctions and no equivalences of categories. Pullbacks and
   products are relative to a given class of stages or test objects, not to all objects, and the
