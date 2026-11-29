@@ -823,7 +823,7 @@ E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_exists_starsOf	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.exists_starsOf	essential		theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_free_X	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.free_X	essential		theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_free_Y	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.free_Y	essential		theorem
-E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_ground_branchTerm	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.ground_branchTerm	essential		theorem
+E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_ground_branchTerm	-	replaceable	TermCategory.ground_branchTerm (E11, LocalisedStellar.TermCategory: the same statement, type hash 3395478388; found by E9's duplicate check)	theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_innerRays	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.innerRays	essential		def
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_innerRays_reloc	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.innerRays_reloc	essential		theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_isUnary_of_presDelta_of	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.isUnary_of_presDelta_starsOf	discharged		theorem
@@ -889,7 +889,7 @@ E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_varBound_X	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.varBound_X	essential		theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_variant_one	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.variant_one	essential		theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_variant_two	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.variant_two	essential		theorem
-E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_wires_negPar	TranscendentalSyntax.MLL.LocalisedStellar.Decomposition.wires_negPar	essential		theorem
+E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dc_wires_negPar	-	replaceable	IsNegPar.wires_eq (E3, LocalisedStellar.ReusableObjects: the same statement, type hash 1014009647; found by E9's duplicate check)	theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.decompF_eq_cls_of	TranscendentalSyntax.MLL.LocalisedStellar.decompF_eq_cls	discharged		theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.decompF_injective_of	TranscendentalSyntax.MLL.LocalisedStellar.decompF_injective	discharged		theorem
 E9	Probe.R00Decomposition	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.decompF_surjective_of	TranscendentalSyntax.MLL.LocalisedStellar.decompF_surjective	discharged		theorem
