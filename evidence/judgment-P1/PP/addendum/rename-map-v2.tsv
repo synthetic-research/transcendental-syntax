@@ -16,7 +16,7 @@ E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.tensorCoun
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.tensorCount_negPar	TranscendentalSyntax.MLL.LocalisedStellar.tensorCount_negPar	essential		theorem
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.wit_dual_negPar_eq	TranscendentalSyntax.MLL.LocalisedStellar.wit_dual_negPar_eq	essential		theorem
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.wit_negPar_block	TranscendentalSyntax.MLL.LocalisedStellar.wit_negPar_block	essential		theorem
-E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.ShapedSide.dom	TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.dom	essential		theorem
+E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.ShapedSide.dom	TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.dom	essential	moved unchanged to LocalisedStellar.AdmissibleShape by E4 (review of #461, 55b54717)	theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.ShapedSide.exists_star	TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.exists_star	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.ShapedSide.isPart	TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.isPart	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.ShapedSide.located	TranscendentalSyntax.MLL.LocalisedStellar.ShapedSide.located	essential		theorem
@@ -46,7 +46,7 @@ E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.hubPart	Transcen
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.hubTree_extra_rayRef	TranscendentalSyntax.MLL.LocalisedStellar.hubTree_extra_rayRef	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.hub_extra_linkCorrespondence	TranscendentalSyntax.MLL.LocalisedStellar.hub_extra_linkCorrespondence	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.leafPart_hubPart	TranscendentalSyntax.MLL.LocalisedStellar.leafPart_hubPart	essential		theorem
-E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.located_frame	TranscendentalSyntax.MLL.LocalisedStellar.located_frame	essential		theorem
+E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.located_frame	TranscendentalSyntax.MLL.LocalisedStellar.located_frame	essential	moved unchanged to LocalisedStellar.TestFrames by E4 (review of #461, 55b54717)	theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.mem_of_ground	TranscendentalSyntax.MLL.LocalisedStellar.mem_of_ground	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.noClass_of_orthogonal_blank	TranscendentalSyntax.MLL.LocalisedStellar.noClass_of_orthogonal_blank	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.not_dual_extra	TranscendentalSyntax.MLL.LocalisedStellar.not_dual_extra	essential		theorem
@@ -63,7 +63,7 @@ E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.transversalAt_un
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.tree_hubPart	TranscendentalSyntax.MLL.LocalisedStellar.tree_hubPart	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.unifiable_freeze_iff	TranscendentalSyntax.MLL.LocalisedStellar.unifiable_freezeTerm_iff	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.unifiable_groundPay	TranscendentalSyntax.MLL.LocalisedStellar.unifiable_groundPay	essential		theorem
-E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.unifiable_var_right	TranscendentalSyntax.MLL.LocalisedStellar.unifiable_var_right	essential		theorem
+E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.unifiable_var_right	TranscendentalSyntax.MLL.LocalisedStellar.unifiable_var_right	essential	moved unchanged to LocalisedStellar.TestFrames by E4 (review of #461, 55b54717)	theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.varHub_linksSolved	TranscendentalSyntax.MLL.LocalisedStellar.varHub_linksSolved	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.varHub_siteMatched	TranscendentalSyntax.MLL.LocalisedStellar.varHub_siteMatched	essential		theorem
 E2	Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.varPay	TranscendentalSyntax.MLL.LocalisedStellar.varPay	essential		def
@@ -505,7 +505,7 @@ E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.etaWir
 E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.etaWires_star	TranscendentalSyntax.MLL.LocalisedStellar.etaWires_star	essential		theorem
 E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.named_swapCotensor	TranscendentalSyntax.MLL.LocalisedStellar.named_swapCotensor	essential		theorem
 E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.noTerminal_R00	TranscendentalSyntax.MLL.LocalisedStellar.admCotensor_noTerminal	essential		theorem
-E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.pairEnds_getElem?	TranscendentalSyntax.MLL.LocalisedStellar.pairEnds_getElem?_of_getElem?	essential		theorem
+E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.pairEnds_getElem?	-	replaceable	MLL.getElem?_pairEnds (main, LocatedCutElimination): the same statement (type hash), with e explicit there, found by E6's duplicate check	theorem
 E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.proj_ne_R00	TranscendentalSyntax.MLL.LocalisedStellar.admCotensor_proj_ne	essential		theorem
 E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.starPartition_forgetSite	TranscendentalSyntax.MLL.LocalisedStellar.starPartition_forgetSite	essential		theorem
 E6	Probe.R00NoTerminal	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.starPartition_plainSite	TranscendentalSyntax.MLL.LocalisedStellar.starPartition_plainSite	essential		theorem
