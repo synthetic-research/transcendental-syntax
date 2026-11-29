@@ -567,7 +567,7 @@ E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_pla
 E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_plainTerm_cutSubst	-	replaceable	oneStar_plainTerm_cutSubst (R00OneStarCut, E7)	theorem
 E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_rayRef_listStar	TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.rayRef_listStar	essential		theorem
 E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_rayRef_listStar_succ	TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.rayRef_listStar_succ	essential		theorem
-E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_rayRef_listStar_zero	TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.rayRef_listStar_zero	essential		theorem
+E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_rayRef_listStar_zero	-	replaceable	MLL.rayRef_ofList_listStar_zero (main, LocatedSwitchingBridge): the same statement (type hash 2967764257), found by E7's duplicate check (#463)	theorem
 E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_sameRay_siteRay	TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.sameRay_siteRay	essential		theorem
 E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_subst_cutSubst_X	TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.subst_cutSubst_X	essential		theorem
 E7	Probe.R00Composites	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.k3_subst_cutSubst_X_of_unary	TranscendentalSyntax.MLL.LocalisedStellar.UnaryComposites.subst_cutSubst_X_of_unary	essential		theorem
