@@ -1198,7 +1198,7 @@ E12	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bb_
 E12	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bb_leafAtoms_parList	TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.leafAtoms_parList	essential		theorem
 E12	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bb_oneVar_iff_isUnary	-	dropped	rfl once IsUnary abbreviates TermCategory.OneVar	theorem
 E7	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.ctxOfList_spec	TranscendentalSyntax.MLL.LocalisedStellar.ctxOfList_spec	essential		theorem
-E12	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.everyObjectReusable	TranscendentalSyntax.MLL.LocalisedStellar.everyObjectReusable	essential		theorem
+E6	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.everyObjectReusable	TranscendentalSyntax.MLL.LocalisedStellar.cobj_isReusable	essential	moved from E12 to E6 and renamed at the review of #462 (issuecomment-7256397472)	theorem
 E12	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.famGroundSigma_exists	TranscendentalSyntax.MLL.LocalisedStellar.famGroundSigma_exists	essential		theorem
 E12	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.famGroundSigma_matches	TranscendentalSyntax.MLL.LocalisedStellar.famGroundSigma_matches	essential		theorem
 E7	Probe.R00BridgeBasics	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.homFamHom_bijection	TranscendentalSyntax.MLL.LocalisedStellar.homFamHom_bijection	essential		theorem
@@ -1220,7 +1220,7 @@ E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.CarrableIffProjectionStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.CarrableTransferStatement	-	inlined		def
 E7	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.CtxOfListStatement	-	inlined	moved to E7 with the identification (addendum section 3)	def
-E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.EveryObjectReusableStatement	-	inlined		def
+E6	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.EveryObjectReusableStatement	-	inlined	moved to E6 with cobj_isReusable (review of #462)	def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.FamGroundSigmaExistsStatement	-	inlined		def
 E12	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.FamGroundSigmaMatchesStatement	-	inlined		def
 E7	Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.HomFamHomBijectionStatement	-	inlined	moved to E7 with the identification (addendum section 3)	def
