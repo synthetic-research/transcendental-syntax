@@ -35,8 +35,9 @@ reconstruction in the main library.
   `FamHom.fst_pair`, `FamHom.snd_pair` and `FamHom.pair_fst_snd`: a hom into `γs ++ γs'` is exactly
   a pair of homs, the term level of Fox's theorem with `⅋` as the concatenation of lists. These
   are K3's projections over `δs ++ δs'`, built as `TermCategory.Hom`s, with the probe's index
-  arithmetic. This is the product of `Fam_×(M)`, on lists; in R00's `C` the one product source is
-  E6's `admCotensor_fox_isProd`, and relating the two is a later PR's (E12).
+  arithmetic. It holds for all lists: for nonempty ones it is the binary product of `Fam_×(M)`,
+  and with an empty list it concerns C⁺, not R00's objects. In R00's `C` the one product source
+  is E6's `admCotensor_fox_isProd`, and relating the two is a later PR's (E12).
 - *The identification.* `homOfFamHom` and `famHomOfHom` are the identity between `FamHom δs γs`
   and `TermCategory.Hom (ctxOfList δs) (ctxOfList γs)`; `homFamHom_bijection` (inverse both ways)
   and `homFamHom_functor` (identities and composites preserved) hold by `rfl`; `mIffInM`
@@ -53,11 +54,13 @@ reconstruction in the main library.
 - `FamHom` is TermCategory's ordinary family `Hom`, between the families `ctxOfList δs` and
   `ctxOfList γs`. It is not `HomZero`, the arrows of the completion with a formal empty object
   (`LocalisedStellar.TermCategoryZero`), which nothing here concerns.
-- `FamHom` is defined for every pair of lists, the empty one included; the objects of `Fam_×(M)`
-  are the families `ctxOfList l` with `l ≠ []` (`ctxOfList_spec`). What the model recovers is
-  nonempty context combination: the reusable objects of R00's `C`, with Fox's binary products
-  (E4, E6). The empty family, C⁺'s formal terminal object (`ObCPlus`), is extra structure, which
-  R00's `C` does not have (E6's `noTerminal_C`).
+- `FamHom` is the ordinary `Hom` over every pair of lists, the empty one included. The objects of
+  `Fam_×(M)` are the families `ctxOfList l` with `l ≠ []` (`ctxOfList_spec`), and K3 and R00 use
+  `FamHom` between nonempty lists. With an empty list it is a hom of C⁺, not an arrow between
+  objects of `Fam_×(M)` or of R00's `C`: for example, the empty family map in `FamHom [i] []`.
+  What the model recovers is nonempty context combination: the reusable objects of R00's `C`,
+  with Fox's binary products (E4, E6). The empty family, C⁺'s formal terminal object
+  (`ObCPlus`), is extra structure, which R00's `C` does not have (E6's `noTerminal_C`).
 
 **Hypotheses.** Beyond the lists, families and homs that each statement names, the theorems assume
 exactly: `TermCategoryLists.ctx_ext`: `h : Γ.len = Γ'.len` and
@@ -178,9 +181,12 @@ end Lists
 
 section Fam
 
-/-- **A hom of `Fam_×(M)` from `δs` to `γs`**, in K3's list view: `TermCategory.Hom` between the
-families of the two lists. For each output `k`, the input `φ k` that it comes from, and a typed
-term `t k ∈ M(δ_{φ k}, γ_k)`. -/
+/-- **K3's homs from `δs` to `γs`**, in K3's list view: `TermCategory.Hom` between the families of
+the two lists. For each output `k`, the input `φ k` that it comes from, and a typed term
+`t k ∈ M(δ_{φ k}, γ_k)`. It is the ordinary `Hom` over every pair of lists: between nonempty lists
+a hom of `Fam_×(M)` (`ctxOfList_spec`), as K3 and R00 use it; with an empty list a hom of C⁺, not
+an arrow between objects of `Fam_×(M)` or of R00's `C` (for example, the empty family map in
+`FamHom [i] []`). It is not `HomZero`. -/
 abbrev FamHom (δs γs : List Nat) : Type :=
   TermCategory.Hom (ctxOfList δs) (ctxOfList γs)
 
@@ -282,8 +288,10 @@ theorem snd_pair (f : FamHom δs γs) (g : FamHom δs γs') : comp (snd γs γs'
     congr 1
     exact Fin.ext (by simp)
 
-/-- **Concatenation is a product in `Fam_×(M)`**: a hom into `γs ++ γs'` is the pairing of its two
-projections. With `fst_pair` and `snd_pair`, the bijection with pairs of homs. -/
+/-- **Concatenation is a product**: a hom into `γs ++ γs'` is the pairing of its two projections.
+With `fst_pair` and `snd_pair`, the bijection with pairs of homs. It holds for all lists: for
+nonempty ones it is the binary product of `Fam_×(M)`, and with an empty list it concerns C⁺, not
+R00's objects. -/
 theorem pair_fst_snd (h : FamHom δs (γs ++ γs')) :
     pair (comp (fst γs γs') h) (comp (snd γs γs') h) = h := by
   refine ext (funext fun k => ?_) (funext fun k => ?_)

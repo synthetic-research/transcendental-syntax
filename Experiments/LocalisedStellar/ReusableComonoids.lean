@@ -121,8 +121,13 @@ composites by `repComp`.
   `LocalisedStellar.FamilyProducts` (E8), and between families in later PRs of the package (E9,
   E10); the named equivalence with the term category is E12's.
 - That Fox's object is the canonical one without D4: that uses D4's uniqueness up to `~ps`.
-- Naturality of copying for arbitrary arrows (above), a terminal completion of `C` (above), or a
-  closure of the reusable objects under isomorphism.
+- Naturality of copying for arbitrary arrows (above), or a terminal completion of `C` (above).
+- Closure under isomorphism beyond `C`: agent D's consequence, that the class of formulas carrying
+  the structure is closed under isomorphism, is not formalised (as in
+  `LocalisedStellar.ReusableShape`), and no theorem transports the structure along admissible
+  arrows that are not arrows of `C`. Within `C` the closure is immediate, since every object is
+  reusable (`cobj_isReusable`), and is not stated separately. Nothing is claimed of `Generated`
+  under isomorphism: it is the closure under Fox's `⅋` on the nose (above).
 - From D4 or from these objects, a general exponential modality, natural copying for arbitrary
   arrows, or dependent comprehension: nothing here states or suggests any of them. Nor do the
   reusable objects make `C` a cartesian category: Fox gives binary products, and `C` has no terminal
