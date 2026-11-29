@@ -52,7 +52,10 @@ E12's `famF_isEquivalence`, in a later PR of the package.
   having one element (`fam_fin_singleton_eq`); its terms are typed out of `i`
   (`fam_typed_singleton`). For each `i`, `j` and `l`, `oneInputFamF hMGU i j l` is a bijection from
   `FamHom [i] (j :: l)` onto `CHom hMGU (literalObj hMGU i) (famObj hMGU (j :: l))`
-  (`oneInputFamF_injective`, `oneInputFamF_surjective`).
+  (`oneInputFamF_injective`, `oneInputFamF_surjective`). Both lists are nonempty, so these are homs
+  of `Fam_×(M)` and arrows between objects of `C`; the empty output family is excluded (below).
+  Faithfulness compares both fields of a hom, its input `φ` and its term `t` (`FamHom.ext`): with
+  one input `φ` is forced, and no quotient by the values of the terms is taken.
 - *Identities and unary composites, as stated* (`oneInputF_singleton`, `oneInputFamF_id`,
   `unaryF_comp_famProj_oneInputF`, `oneInputFamF_comp`, `oneInputF_comp_unaryF`,
   `oneInputFamF_comp_unary`). One output is K3 on the literals; the identity of `[i]` goes to
@@ -61,9 +64,9 @@ E12's `famF_isEquivalence`, in a later PR of the package.
   pre-composition by one, `oneInputF ts ∘ F(s) = oneInputF (tₖ[s/x])ₖ`, and on `Fam_×(M)` for
   `s : [i″] → [i]`. The general composition law needs K3 for several inputs, a later PR's (E9).
 - *The empty family, excluded on purpose* (`oneInputFamF_nil_fails`), the fixture beside the
-  theorems it bounds (PP's §6): `FamHom [i] []` has one element, while `C(Yᵢ, famObj [])`, with the
-  junk value `Y₀`, has the two distinct elements `F(0·x)` and `F(0·(0·x))`, so no map from the first
-  onto the second exists.
+  theorems it bounds (PP's §6): `FamHom [i] []`, a hom-set of C⁺ and not of `Fam_×(M)`, has one
+  element, the empty family map, while `C(Yᵢ, famObj [])`, with the junk value `Y₀`, has the two
+  distinct elements `F(0·x)` and `F(0·(0·x))`, so no map from the first onto the second exists.
 
 **Products in `C`, read in the adapter.** `famObj_isProductIn` is E6's `IsProductIn`, which
 `isProductIn_iff_isProd` (`LocalisedStellar.ComonoidCategoryData`) makes the product predicate
@@ -84,9 +87,12 @@ its R00 form is E6's, and nothing here is claimed as new beyond its formalisatio
   `_bijective` theorems, are injectivity and surjectivity on each hom-set, for each `i`, `j` and
   `l`; `oneInputFamF_bijective` is the conjunction of the two, pointwise, not a natural isomorphism
   nor a functor (no `FullyFaithfulTransfer` is built).
-- `FamHom [i] l` is TermCategory's ordinary family `Hom` from `ctxOfList [i]` to `ctxOfList l` (E7's
-  abbreviation, with K3's accessors `φ`, `t` and `typed`), not `HomZero`, the arrows of the
-  completion with a formal empty object.
+- `FamHom δs γs` is TermCategory's ordinary `Hom` from `ctxOfList δs` to `ctxOfList γs` over every
+  pair of lists (E7's abbreviation, with K3's accessors `φ`, `t` and `typed`), not `HomZero`, the
+  arrows of the completion with a formal empty object. K3 uses it between nonempty lists, where it
+  is a hom of `Fam_×(M)`, as here between `[i]` and `j :: l`; with an empty list it is a hom of C⁺,
+  not an arrow between objects of `Fam_×(M)` or of R00's `C`: for example, the empty family map in
+  `FamHom [i] []`, the fixture's domain.
 - `famObj` combines nonempty contexts, through Fox's binary products: `famObj []` is a junk value,
   neither terminal nor a unit, and `C` has no terminal object (E6's `noTerminal_C`). A terminal
   completion would be extra structure, which nothing here adds.
@@ -124,11 +130,14 @@ R00 is one of the regimes investigated (R00, R10, R01 and R11; `docs/phase-repor
 these results hold for Eng–Seiller's calculus without qualification.
 
 **What is not claimed.**
-- K3 for several inputs, `C(famObj δs, famObj γs)` against `FamHom δs γs`, and the general
-  composition law: a later PR of the package (E9).
+- K3 for several inputs, `C(famObj δs, famObj γs)` against `FamHom δs γs` for nonempty `δs` and
+  `γs`, and the general composition law: a later PR of the package (E9). There the chosen input
+  occurrence, `FamHom`'s `φ`, is part of the morphism even when the output term is ground, and
+  faithfulness must distinguish such homs; nothing here quotients by the values of the terms.
 - The explicit representative of the class `F(φ, t)`: a later PR (E10).
-- An equivalence of categories stated as one theorem: that is a later PR's (E12's
-  `famF_isEquivalence`).
+- The family equivalence, with composition, identities, full faithfulness and essential
+  surjectivity through E6's one adapter, and an equivalence of categories stated as one theorem:
+  later PRs of the package (E9, and E12's `famF_isEquivalence`).
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are
   up to `~ps`.
 - That `famObj []` is terminal, a unit, or an object for the empty family: the fixture
@@ -200,7 +209,8 @@ proofs unchanged but for these.
   docstrings; `famObj_isProductIn`'s gives its reading as `IsProd`; `famObj_isProduct`'s says among
   which arrows the factorisation is unique; `fam_singleton_getElem`'s says what it states;
   `oneInputFamF`'s names `FamHom`; `oneInputFamF_bijective`'s says that it is pointwise; and
-  `oneInputFamF_nil_fails`' says what it refutes.
+  `oneInputFamF_nil_fails`' says what it refutes, and that `FamHom [i] []` is a hom-set of C⁺, not
+  of `Fam_×(M)` (as the review of #463 asked of `FamHom`'s domain).
 
 **Imports.** The module imports the two modules that own what it uses and that no other of them
 imports, minimised by the build and CheckImports:
@@ -593,9 +603,10 @@ end Compatibility
 section Empty
 
 /-- **Why the family is nonempty**: with the junk value `famObj [] = Y₀`, there is no map from
-`FamHom [i] []`, which has one element, onto `C(Yᵢ, Y₀)`, which has the two distinct elements
-`F(0·x)` and `F(0·(0·x))`. It refutes K3 for the empty output family with that junk value, not
-with every conceivable object for `[]`; that `C` has no terminal object is E6's `noTerminal_C`. -/
+`FamHom [i] []`, a hom-set of C⁺ (not of `Fam_×(M)`) whose one element is the empty family map,
+onto `C(Yᵢ, Y₀)`, which has the two distinct elements `F(0·x)` and `F(0·(0·x))`. It refutes K3 for
+the empty output family with that junk value, not with every conceivable object for `[]`; that `C`
+has no terminal object is E6's `noTerminal_C`. -/
 theorem oneInputFamF_nil_fails (i : Nat) :
     ¬ ∃ F : FamHom [i] [] → CHom hMGU (literalObj hMGU i) (famObj hMGU []),
       Function.Surjective F := by

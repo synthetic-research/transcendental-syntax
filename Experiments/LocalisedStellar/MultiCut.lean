@@ -34,8 +34,9 @@ is.
 
 **The proof**: the one-star proof of `LocalisedStellar.OneStarCut`, leaf by leaf.
 - *The wires* (`MultiCut.rayRef_wiring_negPar`): at a leaf of a negative `⅋`-product the literal is
-  negative (`MultiCut.isNegativeRoute_of_negPar`), so by the model's `rayRef_wiring` the star `q` of
-  `wiring A w w'` is the wire `[+w·π_q(X), −w′·π_q(X)]` of the leaf `q`, in leaf order.
+  negative (`IsNegPar.route_negative`, `LocalisedStellar.NegParArrows`), so by the model's
+  `rayRef_wiring` the star `q` of `wiring A w w'` is the wire `[+w·π_q(X), −w′·π_q(X)]` of the leaf
+  `q`, in leaf order.
 - *The union* (`MultiCutData.union`, the model's `cutUnion`, `(X ⊎ W) ⊎ Y` for the wiring `W`) has
   the star `s` of `X` at `2(2s)`, the wire of `q` at `2(2q + 1)` and the star `ys q` at `2q + 1`
   (`rayRef_x`, `rayRef_w`, `rayRef_y`, `rayRef_cases`). Its rays with a colour of the interface are
@@ -48,17 +49,17 @@ is.
   of `q` (`reach_w`, `reach_y`). So there is one class for each star `s` of `X`: `{s}` if
   `b s = none`, and `s` with the wire and the star of `Y` of `q`, joined by two links, if
   `b s = some q`.
-- *The star of a class* (`star_variant`). For a three-star class (`star_variant_some`) the argument
-  is the one-star one, run inside the larger union with the class's own principal substitutions:
-  the family `MultiCut.solution u N` (the identity on `X`, `u q` on the wire of `q` and
-  `cutSubst (u q) N` on `ys q`) solves every link (`solved`), so it factors through the principal
-  substitutions (the model's `exists_factor_principalSubst`); back, `μ` is `θ_{a q}` below `N` and
-  `θ_{ys q}` shifted by `N` above, since the two links of `q` make `θ_{a q} (u q) = θ_{ys q} X`. The
-  rays correspond one to one through `LocalisedStellar.OneStarCut`'s `erasedPos` (the model's
-  `freeRayRef_inj` and
-  `exists_freeRayRef_of_hasVertexAt`), and the model's `rawStar_variant_of_mutual_instances`
-  concludes. A class `{s}` (`star_variant_none`) contracts to its star, up to a variant, its
-  principal substitution being the substitution back.
+- *The star of a class* (`star_variant`). For a three-star class (`star_variant_some`), whose fused
+  star is the one-star composite's, `oneStarRays (xs (a q)) (ys q) (c q) (d q) (u q) N`
+  (`LocalisedStellar.OneStarCut`), the argument is the one-star one, run inside the larger union
+  with the class's own principal substitutions: the family `MultiCut.solution u N` (the identity on
+  `X`, `u q` on the wire of `q` and `cutSubst (u q) N` on `ys q`) solves every link (`solved`), so
+  it factors through the principal substitutions (the model's `exists_factor_principalSubst`);
+  back, `μ` is `θ_{a q}` below `N` and `θ_{ys q}` shifted by `N` above, since the two links of `q`
+  make `θ_{a q} (u q) = θ_{ys q} X`. The rays correspond one to one through `erasedPos` (the
+  model's `freeRayRef_inj` and `exists_freeRayRef_of_hasVertexAt`), and the model's
+  `rawStar_variant_of_mutual_instances` concludes. A class `{s}` (`star_variant_none`) contracts to
+  its star, up to a variant, its principal substitution being the substitution back.
 - *The contraction* (`contracted_equivalent`) has one star for each class, so an `IndexBijection`
   between the classes and the stars of `X`, and the main library's `RawConstellation.ofFamilyEquiv`,
   present it as `⊎ₛ [fusedRays … s]`.
@@ -69,14 +70,15 @@ is.
 - *The wired cut*: the model's `wiredCut_contraction` gives the solvable forest and presents the
   wired cut by the frozen contraction of the union.
 
-**The tools**, in the module namespace `MultiCut`, stated for any lists and indices: the rays of a
-fused star (`MultiCut.fused`, `length_fused`, `getElem_fused_left`, `getElem_fused_right`,
-`fused_cases`); one star for each index (`starsOf_apply`, `rayRef_starsOf`, `rayRef_starsOf_fin`,
-`lt_of_starsOf`, `isSome_starsOf`, `starsOf_starAt`); the wires of a negative `⅋`-product
-(`isNegativeRoute_of_negPar`, `rayRef_wiring_negPar`, `route_inj`, `link₂`); and the solution of the
-links and the classes (`cutPayload`, `solution`, `ownerAt`, `classOf`, with their values on the
-stars of `X`, the wires and the stars of `Y`). The positions in a list with one entry removed are
-`LocalisedStellar.OneStarCut`'s (`erasedPos`, `unerasedPos` and their lemmas).
+**The tools**, in the module namespace `MultiCut`, stated for any lists and indices: one star for
+each index (`starsOf_apply`, `rayRef_starsOf`, `rayRef_starsOf_fin`, `lt_of_starsOf`,
+`isSome_starsOf`, `starsOf_starAt`); the wires of a negative `⅋`-product (`rayRef_wiring_negPar`,
+`route_inj`, `link₂`); and the solution of the links and the classes (`cutPayload`, `solution`,
+`ownerAt`, `classOf`, with their values on the stars of `X`, the wires and the stars of `Y`). The
+rays of a fused star and the positions in a list with one entry removed are
+`LocalisedStellar.OneStarCut`'s (`oneStarRays`, `length_oneStarRays`, `getElem_oneStarRays_left`,
+`getElem_oneStarRays_right`, `oneStarRays_cases`; `erasedPos`, `unerasedPos` and their lemmas), and
+the negativity of the leaves is `LocalisedStellar.NegParArrows`' (`IsNegPar.route_negative`).
 
 **What some names mean, exactly.**
 - `starsOf f` is the constellation with one star `listStar (f i)` for each `i : Fin n`, in order
@@ -116,13 +118,8 @@ the theorems assume exactly:
   ray of the union with a colour of the interface; `dual`: two rays of the union and a link between
   them; `isSome_cases`: a star of the union; `linked_classOf`: a link of the union;
   `reach_classOf`: a path of links; `a_inj`: equal images under `a`; the others nothing more;
-- the tools: `MultiCut.length_fused`: `c₁ < l₁.length` and `c₂ < l₂.length`;
-  `getElem_fused_left`: `c₁ < l₁.length`, `p < l₁.length`, `p ≠ c₁`; `getElem_fused_right`: the
-  two bounds, `p < l₂.length` and `p ≠ c₂`; `fused_cases`: the two bounds and a position of the
-  fused star;
-  `isNegativeRoute_of_negPar`: `IsNegPar A` and `π ∈ A.leafRoutes`; `rayRef_wiring_negPar`:
-  `IsNegPar A`; `route_inj`: equal addresses of two leaves; `lt_of_starsOf`: a star of `starsOf F`;
-  the others nothing.
+- the tools: `MultiCut.rayRef_wiring_negPar`: `IsNegPar A`; `route_inj`: equal addresses of two
+  leaves; `lt_of_starsOf`: a star of `starsOf F`; the others nothing.
 
 **Source contract** (agent PP's package, §5). The localised stellar model of
 `LocalisedStellar.Core`, whose header states its contract in full, in the regime R00, the repaired
@@ -148,27 +145,26 @@ qualification.
   the order of the fused rays is canonical: the equality is up to presentation.
 - That `erasedPos` means anything at the removed position.
 
-**The public surface.** All 58 declarations are public, as the promotion's map keeps them: 31 in
-the model's namespace (the structure `MultiCutData` and 27 in its namespace among them), and the
-module's 27 tools in `MultiCut`.
+**The public surface.** All 52 declarations are public, as the promotion's map keeps them, with
+the six rows that the coordinator reclassified after this PR's duplicate check (below): 31 in the
+model's namespace (the structure `MultiCutData` and 27 in its namespace among them), and the
+module's 21 tools in `MultiCut`.
 - the statement's definitions and the headline: `starsOf`, `fusedRays` and `wiredCut_multi`;
 - the data and the proof: `MultiCutData`, and in its namespace `union`, `rayRef_x`, `rayRef_w`,
   `rayRef_y`, `rayRef_cutX`, `rayRef_cutY`, `rayRef_wire₀`, `rayRef_wire₁`, `rayRef_cases`,
   `isSome_cases`, `isSome_x`, `a_inj`, `selected`, `dual`, `link₁`, `solved`, `reach_w`, `reach_y`,
   `linked_classOf`, `reach_classOf`, `star_variant_some`, `star_variant_none`, `star_variant`,
   `contracted_equivalent`, `fused_not_selected`, `freeze_fused` and `frozenContraction_equivalent`;
-- the tools: `MultiCut.fused`, `length_fused`, `getElem_fused_left`, `getElem_fused_right`,
-  `fused_cases`, `starsOf_apply`, `rayRef_starsOf`, `rayRef_starsOf_fin`, `lt_of_starsOf`,
-  `isSome_starsOf`, `starsOf_starAt`, `isNegativeRoute_of_negPar`, `rayRef_wiring_negPar`,
-  `route_inj`, `link₂`, `cutPayload`, `cutPayload_fin`, `solution`, `solution_x`, `solution_w`,
-  `solution_y`, `ownerAt`, `ownerAt_fin`, `classOf`, `classOf_x`, `classOf_w` and `classOf_y`.
+- the tools: `MultiCut.starsOf_apply`, `rayRef_starsOf`, `rayRef_starsOf_fin`, `lt_of_starsOf`,
+  `isSome_starsOf`, `starsOf_starAt`, `rayRef_wiring_negPar`, `route_inj`, `link₂`, `cutPayload`,
+  `cutPayload_fin`, `solution`, `solution_x`, `solution_w`, `solution_y`, `ownerAt`, `ownerAt_fin`,
+  `classOf`, `classOf_x`, `classOf_w` and `classOf_y`.
 
 **Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`, and equal, for
-each of the 58, to its research form's. All three for `wiredCut_multi`, for `MultiCutData`'s
+each of the 52, to its research form's. All three for `wiredCut_multi` and for `MultiCutData`'s
 `star_variant_some`, `star_variant_none`, `star_variant`, `contracted_equivalent`,
-`fused_not_selected`, `freeze_fused` and `frozenContraction_equivalent`, and for
-`MultiCut.getElem_fused_left` and `getElem_fused_right`; `propext` and `Quot.sound`, or fewer, for
-the others.
+`fused_not_selected`, `freeze_fused` and `frozenContraction_equivalent`; `propext` and
+`Quot.sound`, or fewer, for the others.
 
 **The records** (#58). Agent K stated K3 by hand, with `C_neg ≃ Fam_×(M)` on nonempty families
 (issuecomment-7224838632). Agent L2 stated the multi-link composite before its proof (as the
@@ -188,14 +184,24 @@ branch `research/c3-r00-products` at 408998d, with statements and proofs unchang
   ported: its content, with its binder names, is the type of `wiredCut_multi`, which the probe typed
   by it. `starsOf` and `fusedRays` come from the statement's probe.
 - *Names.* The probe's namespace `…LocalisedStellar.ProbeR00` is the model's, and its prefix `mc_`
-  the module namespace `MultiCut`, with `isNegativeRoute_of_negPar`, `cutPayload`, `cutPayload_fin`
-  and `rayRef_wiring_negPar` for `mc_isNegativeRoute`, `mc_payloadAt`, `mc_payloadAt_fin` and
-  `mc_rayRef_wiring` (the package's clash fixes).
-- *Nine copies are dropped*, for `LocalisedStellar.OneStarCut`'s declarations with the same
-  statements (the map's replacements): the probe's positions `mc_erasedPos`, `mc_unerasedPos`,
-  `mc_erasedPos_lt`, `mc_erasedPos_inj`, `mc_unerasedPos_ne`, `mc_unerasedPos_lt`,
-  `mc_erasedPos_unerasedPos` and `mc_getElem_eraseIdx_erasedPos`, for `erasedPos` and its lemmas,
-  and `mc_plainTerm_cutSubst`, for `oneStar_plainTerm_cutSubst`.
+  the module namespace `MultiCut`, with `cutPayload`, `cutPayload_fin` and `rayRef_wiring_negPar`
+  for `mc_payloadAt`, `mc_payloadAt_fin` and `mc_rayRef_wiring` (the package's clash fixes).
+- *Fifteen copies are dropped*, for declarations with the same statements (and, for the
+  definitions, the same values). The probe restated them so that it imported only the one-star
+  composite's statement, an import that this module does not need to avoid.
+  - Nine, as the map replaces them, for `LocalisedStellar.OneStarCut`'s: the probe's positions
+    `mc_erasedPos`, `mc_unerasedPos`, `mc_erasedPos_lt`, `mc_erasedPos_inj`, `mc_unerasedPos_ne`,
+    `mc_unerasedPos_lt`, `mc_erasedPos_unerasedPos` and `mc_getElem_eraseIdx_erasedPos`, for
+    `erasedPos` and its lemmas, and `mc_plainTerm_cutSubst`, for `oneStar_plainTerm_cutSubst`.
+  - Six that the map ported, found by this PR's duplicate check and reclassified as replaceable on
+    the coordinator's decision: `mc_fused`, `mc_length_fused`, `mc_getElem_fused_left`,
+    `mc_getElem_fused_right` and `mc_fused_cases`, for `LocalisedStellar.OneStarCut`'s
+    `oneStarRays`, `length_oneStarRays`, `getElem_oneStarRays_left`, `getElem_oneStarRays_right`
+    and `oneStarRays_cases`; and `mc_isNegativeRoute`, for `IsNegPar.route_negative`, which this
+    PR moves, unchanged, from E3's `LocalisedStellar.ReusableObjects` to E1's
+    `LocalisedStellar.NegParArrows`, the owner of `IsNegPar`. `star_variant_some`'s statement thus
+    names `oneStarRays` for the probe's `mc_fused`, which the comparison with the research build
+    reads as the same constant.
 - The module header is new. Docstrings are made exact, with no change to any statement:
   `fusedRays`'s names its cases; "a `⅋` of negative literals" is "a negative `⅋`-product"
   (`IsNegPar`); `MultiCutData`'s names `wiredCut_multi` for the probe's statement proposition;
@@ -207,20 +213,21 @@ branch `research/c3-r00-products` at 408998d, with statements and proofs unchang
 
 **Imports.** The module imports the two modules that own what it uses and that no other of them
 imports, minimised by the build and CheckImports, as the probes imported their research forms:
-- `LocalisedStellar.OneStarCut`, which owns `cutSubst`, `erasedPos`, `unerasedPos`, their lemmas and
-  `oneStar_plainTerm_cutSubst`; in its closure are the model's `BlockFusion` (`cutSites`,
-  `cutUnion`, `wiredCut_contraction`, `contracted_star_rays`), `WiredCut` (`wiring`, `wiredCut`),
-  `WiringRelocation` (`rayRef_wiring`, `exists_route_of_wiring`, `dual_siteColours_iff`),
-  `UnionContraction` (the rays and stars of a disjoint union), `ForestContraction`
-  (`SolvableForest`, `forestClass`, `principalSubst`, `contractedStar`, `freeRayRef` and their
-  lemmas), `FrozenCut`
-  (`frozenContraction`), `Freezing` (`freeze`, `freeze_presentationEquiv`), `ContractionStages`
-  (`rawStar_variant_of_mutual_instances`), `ExternalCoverage` (`isNegativeRoute`), `TestFrames`
-  (`Located.rayRef_siteRay`, `subst_underlying_siteRay_inj`), `Interpretation` (`placed`),
-  `SiteColours` and `Core`; and the main library's modules of constellations, diagrams and execution
-  (among them `MultiLeafTransport`, `Formula.leafRoutes_nodup`; `ExecutionConstellation`,
-  `RawConstellation.ofFamilyEquiv`; `Indexing`, `IndexBijection.ofBijective`);
-- `LocalisedStellar.NegParArrows`, which owns `IsNegPar`, and is not in the closure of the first.
+- `LocalisedStellar.OneStarCut`, which owns `cutSubst`, `erasedPos`, `unerasedPos`, their lemmas,
+  `oneStarRays` and its lemmas, and `oneStar_plainTerm_cutSubst`; in its closure are the model's
+  `BlockFusion` (`cutSites`, `cutUnion`, `wiredCut_contraction`, `contracted_star_rays`),
+  `WiredCut` (`wiring`, `wiredCut`), `WiringRelocation` (`rayRef_wiring`, `exists_route_of_wiring`,
+  `dual_siteColours_iff`), `UnionContraction` (the rays and stars of a disjoint union),
+  `ForestContraction` (`SolvableForest`, `forestClass`, `principalSubst`, `contractedStar`,
+  `freeRayRef` and their lemmas), `FrozenCut` (`frozenContraction`), `Freezing` (`freeze`,
+  `freeze_presentationEquiv`), `ContractionStages` (`rawStar_variant_of_mutual_instances`),
+  `TestFrames` (`Located.rayRef_siteRay`, `subst_underlying_siteRay_inj`), `Interpretation`
+  (`placed`), `SiteColours` and `Core`; and the main library's modules of constellations, diagrams
+  and execution (among them `MultiLeafTransport`, `Formula.leafRoutes_nodup`;
+  `ExecutionConstellation`, `RawConstellation.ofFamilyEquiv`; `Indexing`,
+  `IndexBijection.ofBijective`);
+- `LocalisedStellar.NegParArrows`, which owns `IsNegPar` and, from this PR on,
+  `IsNegPar.route_negative`, and is not in the closure of the first.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -241,61 +248,6 @@ def fusedRays {m n : Nat} (xs : Fin m → List (Term signature)) (ys : Fin n →
   fun s => match b s with
     | some q => (xs s).eraseIdx (c q) ++ ((ys q).eraseIdx (d q)).map (Term.subst (cutSubst (u q) N))
     | none => xs s
-
-/-! ## The rays of a fused star -/
-
-section Fused
-
-variable {l₁ l₂ : List (Term signature)} {c₁ c₂ : Nat} {u : Term signature} {N : Nat}
-
-/-- **The rays of a fused star**: those of the star of `X` without its cut ray, then those of the
-star of `Y` without its cut ray, under `cutSubst u N`. -/
-abbrev MultiCut.fused (l₁ l₂ : List (Term signature)) (c₁ c₂ : Nat) (u : Term signature) (N : Nat) :
-    List (Term signature) :=
-  l₁.eraseIdx c₁ ++ (l₂.eraseIdx c₂).map (Term.subst (cutSubst u N))
-
-theorem MultiCut.length_fused (hc₁ : c₁ < l₁.length) (hc₂ : c₂ < l₂.length) :
-    (MultiCut.fused l₁ l₂ c₁ c₂ u N).length = (l₁.length - 1) + (l₂.length - 1) := by
-  rw [List.length_append, List.length_map, List.length_eraseIdx_of_lt hc₁,
-    List.length_eraseIdx_of_lt hc₂]
-
-/-- **A ray of the star of `X` off its cut ray**, in the fused star. -/
-theorem MultiCut.getElem_fused_left (hc₁ : c₁ < l₁.length) {p : Nat} (hp : p < l₁.length)
-    (hpc : p ≠ c₁) (h : erasedPos c₁ p < (MultiCut.fused l₁ l₂ c₁ c₂ u N).length) :
-    (MultiCut.fused l₁ l₂ c₁ c₂ u N)[erasedPos c₁ p] = l₁[p] := by
-  have h₁ : erasedPos c₁ p < (l₁.eraseIdx c₁).length := by
-    rw [List.length_eraseIdx_of_lt hc₁]; exact erasedPos_lt hp hc₁ hpc
-  rw [List.getElem_append_left h₁]
-  exact getElem_eraseIdx_erasedPos hp hc₁ hpc
-
-/-- **A ray of the star of `Y` off its cut ray**, in the fused star, under `cutSubst u N`. -/
-theorem MultiCut.getElem_fused_right (hc₁ : c₁ < l₁.length) (hc₂ : c₂ < l₂.length) {p : Nat}
-    (hp : p < l₂.length) (hpc : p ≠ c₂)
-    (h : l₁.length - 1 + erasedPos c₂ p < (MultiCut.fused l₁ l₂ c₁ c₂ u N).length) :
-    (MultiCut.fused l₁ l₂ c₁ c₂ u N)[l₁.length - 1 + erasedPos c₂ p] =
-      Term.subst (cutSubst u N) l₂[p] := by
-  have h₁ : (l₁.eraseIdx c₁).length ≤ l₁.length - 1 + erasedPos c₂ p := by
-    rw [List.length_eraseIdx_of_lt hc₁]; omega
-  rw [List.getElem_append_right h₁]
-  simp only [List.length_eraseIdx_of_lt hc₁, Nat.add_sub_cancel_left, List.getElem_map]
-  rw [getElem_eraseIdx_erasedPos hp hc₂ hpc]
-
-/-- **Every position of the fused star is one of these.** -/
-theorem MultiCut.fused_cases (hc₁ : c₁ < l₁.length) (hc₂ : c₂ < l₂.length) {k : Nat}
-    (hk : k < (MultiCut.fused l₁ l₂ c₁ c₂ u N).length) :
-    (∃ p, p < l₁.length ∧ p ≠ c₁ ∧ erasedPos c₁ p = k) ∨
-      ∃ p, p < l₂.length ∧ p ≠ c₂ ∧ l₁.length - 1 + erasedPos c₂ p = k := by
-  rw [MultiCut.length_fused hc₁ hc₂] at hk
-  by_cases h : k < l₁.length - 1
-  · exact .inl ⟨unerasedPos c₁ k, unerasedPos_lt h hc₁, unerasedPos_ne c₁ k,
-      erasedPos_unerasedPos c₁ k⟩
-  · refine .inr ⟨unerasedPos c₂ (k - (l₁.length - 1)), unerasedPos_lt (by omega) hc₂,
-      unerasedPos_ne _ _, ?_⟩
-    rw [erasedPos_unerasedPos]
-    omega
-
-
-end Fused
 
 /-! ## One star per index -/
 
@@ -356,16 +308,6 @@ end Stars
 
 section Wiring
 
-/-- **At a leaf of a negative `⅋`-product, the literal is negative.** -/
-theorem MultiCut.isNegativeRoute_of_negPar : ∀ {A : Formula}, IsNegPar A → ∀ {π : List Branch},
-    π ∈ A.leafRoutes → isNegativeRoute A π = true
-  | _, .negAtom _, _, _ => rfl
-  | _, .par hA hB, π, h => by
-      simp only [Formula.leafRoutes, List.mem_append, List.mem_map] at h
-      rcases h with ⟨π', h', rfl⟩ | ⟨π', h', rfl⟩
-      · exact MultiCut.isNegativeRoute_of_negPar hA h'
-      · exact MultiCut.isNegativeRoute_of_negPar hB h'
-
 /-- **The rays of the wiring of a negative `⅋`-product, in leaf order**: its star `q` is the
 wire `[+w·π_q(X), −w'·π_q(X)]` of the leaf `q`. -/
 theorem MultiCut.rayRef_wiring_negPar {A : Formula} (hA : IsNegPar A) {w w' : SequentVertex}
@@ -377,11 +319,11 @@ theorem MultiCut.rayRef_wiring_negPar {A : Formula} (hA : IsNegPar A) {w w' : Se
   constructor
   · rintro ⟨π, hπ, hx⟩
     obtain ⟨hq, rfl⟩ := List.getElem?_eq_some_iff.mp hπ
-    rw [MultiCut.isNegativeRoute_of_negPar hA (List.getElem_mem hq)] at hx
+    rw [hA.route_negative (List.getElem_mem hq)] at hx
     exact ⟨hq, hx⟩
   · rintro ⟨hq, hx⟩
     refine ⟨_, List.getElem?_eq_getElem hq, ?_⟩
-    rw [MultiCut.isNegativeRoute_of_negPar hA (List.getElem_mem hq)]
+    rw [hA.route_negative (List.getElem_mem hq)]
     exact hx
 
 /-- **Two leaves at one address of `A` are one leaf.** -/
@@ -772,7 +714,7 @@ theorem star_variant_some {N M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.Ha
     (H : SolvableForest D.union (siteColours (cutSites A w w')) M) (q : Fin A.leafRoutes.length)
     (h0 : (D.union (2 * (2 * (D.a q).val))).isSome) :
     (contractedStar hMGU (forestClass H ⟨2 * (2 * (D.a q).val), h0⟩)).Variant
-      (listStar (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)) := by
+      (listStar (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)) := by
   -- the cut rays, the wire's rays, and the two links
   have r₁ := D.rayRef_cutX q
   have r₂ := D.rayRef_cutY q
@@ -848,9 +790,9 @@ theorem star_variant_some {N M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.Ha
     rw [h]
     exact ite_eq_right fun e =>
       absurd (show 2 * q.val + 1 = 2 * (2 * (D.a q).val) from e) (by omega)
-  have hlen := MultiCut.length_fused (u := D.u q) (N := N) hc hd
+  have hlen := length_oneStarRays (u := D.u q) (N := N) hc hd
   have hGlt :
-      ∀ g, G g < (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N).length :=
+      ∀ g, G g < (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N).length :=
     fun g => by
       rw [hlen]
       rcases hport g with ⟨p, h, hp, hpc⟩ | ⟨p, h, hp, hpc⟩
@@ -892,10 +834,10 @@ theorem star_variant_some {N M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.Ha
     funext fun z => (hτ ⟨_, h1⟩ hcl₁ z).trans (congrFun (MultiCut.solution_y D.u N q) z)
   -- the ray of the class at each free port, both ways
   have hray : ∀ g, Term.subst τ ((contractedStar hMGU dc).2 g) =
-        (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)[G g]'(hGlt g) ∧
+        (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)[G g]'(hGlt g) ∧
       (contractedStar hMGU dc).2 g =
         Term.subst μ
-          ((MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)[G g]'(hGlt g)) := by
+          ((oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)[G g]'(hGlt g)) := by
     intro g
     rcases hport g with ⟨p, h, hp, hpc⟩ | ⟨p, h, hp, hpc⟩
     · have hx : D.union.rayRef (freeRayRef dc g).1 (freeRayRef dc g).2 =
@@ -905,10 +847,10 @@ theorem star_variant_some {N M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.Ha
       have hc' : (contractedStar hMGU dc).2 g =
           Term.subst (principalSubst hMGU H (2 * (2 * (D.a q).val))) (D.xs (D.a q))[p] :=
         (contractedStar_freeRayRef hMGU H dc g hx).trans (by rw [h])
-      have hE : (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)[G g]'(hGlt g) =
+      have hE : (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)[G g]'(hGlt g) =
           (D.xs (D.a q))[p] := by
         rw [getElem_congr_idx (hG₀ g p h)]
-        exact MultiCut.getElem_fused_left hc hp hpc _
+        exact getElem_oneStarRays_left hc hp hpc _
       rw [hc', hE, SourceDualDescent.subst_subst, hτ₀, Term.subst_var]
       exact ⟨rfl, (hμ _ fun y hy => hN _ _ (List.getElem_mem hp) y hy).symm⟩
     · have hx : D.union.rayRef (freeRayRef dc g).1 (freeRayRef dc g).2 = some (D.ys q)[p] := by
@@ -917,15 +859,15 @@ theorem star_variant_some {N M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.Ha
       have hc' : (contractedStar hMGU dc).2 g =
           Term.subst (principalSubst hMGU H (2 * q.val + 1)) (D.ys q)[p] :=
         (contractedStar_freeRayRef hMGU H dc g hx).trans (by rw [h])
-      have hE : (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)[G g]'(hGlt g) =
+      have hE : (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)[G g]'(hGlt g) =
           Term.subst (cutSubst (D.u q) N) (D.ys q)[p] := by
         rw [getElem_congr_idx (hG₁ g p h)]
-        exact MultiCut.getElem_fused_right hc hd hp hpc _
+        exact getElem_oneStarRays_right hc hd hp hpc _
       rw [hc', hE, SourceDualDescent.subst_subst, hτ₁, SourceDualDescent.subst_subst]
       exact ⟨rfl, congrArg (fun θ => Term.subst θ (D.ys q)[p]) (funext hμ₁).symm⟩
   -- the correspondence of the rays
   let F : Fin (freePortCount dc) →
-      Fin (listStar (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).1 :=
+      Fin (listStar (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).1 :=
     fun g => ⟨G g, hGlt g⟩
   have hinj : Function.Injective F := by
     intro g g' e
@@ -949,10 +891,10 @@ theorem star_variant_some {N M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.Ha
   have hv₁ : (forestClass H ⟨2 * (2 * (D.a q).val), h0⟩).HasVertexAt (2 * q.val + 1) :=
     hcl₁ ▸ forestClass_hasVertexAt H ⟨_, h1⟩
   have hsurj :
-      ∀ k : Fin (listStar (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).1,
+      ∀ k : Fin (listStar (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).1,
         ∃ g, F g = k := by
     intro ⟨k, hk⟩
-    rcases MultiCut.fused_cases hc hd hk with ⟨p, hp, hpc, rfl⟩ | ⟨p, hp, hpc, rfl⟩
+    rcases oneStarRays_cases hc hd hk with ⟨p, hp, hpc, rfl⟩ | ⟨p, hp, hpc, rfl⟩
     · obtain ⟨g, hg⟩ := exists_freeRayRef_of_hasVertexAt H (a := (2 * (2 * (D.a q).val), p))
         ((D.rayRef_x (D.a q) p).trans (List.getElem?_eq_getElem hp)) hv₀
         fun _ _ _ hd' => D.hfreeX (D.a q) p hp
@@ -963,24 +905,24 @@ theorem star_variant_some {N M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.Ha
         fun _ _ _ hd' => D.hfreeY q p hp hpc hd'.1
       exact ⟨g, Fin.ext (hG₁ g p hg)⟩
   let πb : IndexBijection (Fin (freePortCount dc))
-      (Fin (listStar (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).1) :=
+      (Fin (listStar (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).1) :=
     IndexBijection.ofBijective F hinj hsurj
   have h : ∀ g, Term.subst τ ((contractedStar hMGU dc).2 g) =
-      (listStar (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).2
+      (listStar (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).2
         (πb.forward g) :=
     fun g => (hray g).1
   have h' : ∀ k, Term.subst μ
-      ((listStar (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).2 k) =
+      ((listStar (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).2 k) =
         (contractedStar hMGU dc).2 (πb.backward k) := by
     intro k
     rw [(hray (πb.backward k)).2]
     show _ = Term.subst μ
-      ((listStar (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).2
+      ((listStar (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).2
         (πb.forward (πb.backward k)))
     rw [πb.rightInv k]
   exact rawStar_variant_of_mutual_instances
     (a := fun g : Fin (freePortCount dc) => (contractedStar hMGU dc).2 g)
-    (b := (listStar (MultiCut.fused (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).2) πb h h'
+    (b := (listStar (oneStarRays (D.xs (D.a q)) (D.ys q) (D.c q) (D.d q) (D.u q) N)).2) πb h h'
 
 /-- **The class of a star of `X` that holds no cut ray is that star alone**, and contracts to it, up
 to a variant: no ray of it has a colour of the interface, so all are free; the identity solves the
@@ -1095,8 +1037,8 @@ theorem star_variant {N M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.HasVar 
       exact D.star_variant_none hMGU H s hb h0
   | some q =>
       have e : fusedRays D.xs D.ys D.b D.c D.d D.u N s =
-          MultiCut.fused (D.xs s) (D.ys q) (D.c q) (D.d q) (D.u q) N := by
-        simp only [fusedRays, hb, MultiCut.fused]
+          oneStarRays (D.xs s) (D.ys q) (D.c q) (D.d q) (D.u q) N := by
+        simp only [fusedRays, hb, oneStarRays]
       have hq : D.a q = s := (D.hab s q).mp hb
       subst hq
       rw [e]
@@ -1179,8 +1121,8 @@ theorem fused_not_selected (N : Nat) (s : Fin m) :
   | some q =>
       have hq : D.a q = s := (D.hab s q).mp hb
       have e : fusedRays D.xs D.ys D.b D.c D.d D.u N s =
-          MultiCut.fused (D.xs s) (D.ys q) (D.c q) (D.d q) (D.u q) N := by
-        simp only [fusedRays, hb, MultiCut.fused]
+          oneStarRays (D.xs s) (D.ys q) (D.c q) (D.d q) (D.u q) N := by
+        simp only [fusedRays, hb, oneStarRays]
       rw [e] at hx
       rcases List.mem_append.mp hx with hx | hx
       · obtain ⟨p, hp, hpc, rfl⟩ := List.mem_eraseIdx_iff_getElem.mp hx

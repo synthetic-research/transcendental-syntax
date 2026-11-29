@@ -61,6 +61,11 @@ statement (issuecomment-7228052142).
 - Its counts. A negative `⅋`-product has no tensor (`tensorCount_negPar`), and nor has a placement
   of them (`placedTensors_negPar`); its dual has one tensor fewer than it has leaves
   (`tensorCount_dual_negPar`).
+- The signs of its leaves. Every leaf of a negative `⅋`-product is negative
+  (`IsNegPar.route_negative`: `isNegativeRoute A π = true` for `π ∈ A.leafRoutes`), and every leaf
+  of its dual is positive (`IsNegPar.dual_route_positive`). Both were E3's, in
+  `LocalisedStellar.ReusableObjects`; PR E8 of the promotion moved them here unchanged, beside
+  `IsNegPar`, so that `LocalisedStellar.MultiCut` uses them without D4's machinery.
 - Two facts about the main library's partitions, with no constellation in them.
   `Tree.not_double`: for two partitions `P` and `Q` (`hP`, `hQ`) whose incidence multigraph is a
   tree below `N` (`ht : Tree N P Q`), two distinct sites with keys below `N` never lie in one block
@@ -111,8 +116,12 @@ The general form and the two statements on input leaves hold for every member, a
 **The public surface.** The four headlines above, and the supporting results: `IsNegPar` (with
 `IsNegPar.negAtom` and `IsNegPar.par`), `wit_negPar_block`, `wit_dual_negPar_eq`,
 `dualWitFamily_negPar_eq`, `tensorCount_negPar`, `tensorCount_dual_negPar`,
-`placedTensors_negPar`, `Tree.not_double`, `Connected.closed`, `placed_holdsSite_mem`,
-`placed_tree` and `literal_facts`. No declaration of the module is private.
+`placedTensors_negPar`, `IsNegPar.route_negative` and `IsNegPar.dual_route_positive` (moved here by
+E8), `Tree.not_double`, `Connected.closed`, `placed_holdsSite_mem`, `placed_tree` and
+`literal_facts`. No declaration of the module is private.
+
+**Axioms** (`#print axioms`) of the two moved theorems: `propext` and `Quot.sound`, as in
+`LocalisedStellar.ReusableObjects`, their types and values unchanged by the move.
 
 **Its place.** An experimental alternative (role X), in `Experiments`, as the rest of the model.
 The two facts about partitions are about the main library's partitions only, but all their uses
@@ -142,15 +151,19 @@ with the main branch found it. It is not ported: `holds_isSome` moves unchanged 
 `HoldsSite`, and the later parts of the promotion use it there. In the docstrings, the two
 citations of the agents' own reports (K's §4.1 and F's §1) are shortened to the agents, whose #58
 records are above, and `placedTensors_negPar` gains one. The module header is new.
+`IsNegPar.route_negative` and `IsNegPar.dual_route_positive` come from E3's probe
+`Probe/ReusableObjects.lean` of the same branch, by way of `LocalisedStellar.ReusableObjects`, with
+their names, statements and proofs unchanged; their docstrings record the move.
 
 **Imports.** The module imports `LocalisedStellar.MemberCount`, as the probe did. It owns the
 counts that the proof uses (`admissible_starCount`, `starCount`, `leafCount`, `tensorCount`,
 `placedTensors`), at most one ray per site (`placed_atMostOneRayPerSite`) and the coverage of a
 leaf as the star partition (`leafCoverage_iff_starPartition`). Every other module that owns a
 declaration the proofs use is in its import closure, so the build needs no other import: in the
-model, `StarPartitions`, `SequentStarPartitions`, `Admissibility`, `ExternalCoverage`,
-`CutArrows`, `FrozenWires`, `Placements`, `Interpretation` and `Core`; in the main library, the
-partitions of `PartitionOrthogonality`, `PartitionTreeCount`, `CellNetPartitions` and
+model, `StarPartitions`, `SequentStarPartitions`, `Admissibility`, `ExternalCoverage` (also
+`isNegativeRoute` and `isNegativeRoute_dual`, for the two moved theorems, so the move adds no
+import), `CutArrows`, `FrozenWires`, `Placements`, `Interpretation` and `Core`; in the main
+library, the partitions of `PartitionOrthogonality`, `PartitionTreeCount`, `CellNetPartitions` and
 `DerivationPartitions`, and the placements, sites, signs, formulas and terms below them.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes,
@@ -240,6 +253,28 @@ theorem placedTensors_negPar : ∀ {Θ : Placement}, (∀ c ∈ Θ, IsNegPar c.1
       have e₂ := placedTensors_negPar (Θ := Θ) fun c hc => hΘ c (List.mem_cons_of_mem _ hc)
       simp only [placedTensors, List.map_cons, List.sum_cons] at e₂ ⊢
       omega
+
+/-- **Every leaf of a `⅋` of negative literals is negative.** Moved here unchanged, with
+`IsNegPar.dual_route_positive`, from `LocalisedStellar.ReusableObjects` by PR E8 of the R00
+promotion, beside `IsNegPar`. -/
+theorem IsNegPar.route_negative : ∀ {A : Formula}, IsNegPar A → ∀ {π : List Branch},
+    π ∈ A.leafRoutes → LocalisedStellar.isNegativeRoute A π = true
+  | _, .negAtom _, π, h => by
+      simp only [Formula.leafRoutes, List.mem_singleton] at h
+      subst h
+      rfl
+  | _, .par hB hC, π, h => by
+      simp only [Formula.leafRoutes, List.mem_append, List.mem_map] at h
+      rcases h with ⟨π', hπ', rfl⟩ | ⟨π', hπ', rfl⟩
+      · exact hB.route_negative hπ'
+      · exact hC.route_negative hπ'
+
+/-- **Every leaf of its dual is positive.** Moved here unchanged, with `IsNegPar.route_negative`,
+from `LocalisedStellar.ReusableObjects` by PR E8 of the R00 promotion. -/
+theorem IsNegPar.dual_route_positive {A : Formula} (hA : IsNegPar A) {π : List Branch}
+    (h : π ∈ A.leafRoutes) : LocalisedStellar.isNegativeRoute A.dual π = false := by
+  rw [isNegativeRoute_dual A h, hA.route_negative h]
+  rfl
 
 end NegPar
 
