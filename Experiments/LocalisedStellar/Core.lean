@@ -180,6 +180,11 @@ link per leaf, of two constellations whose stars hold at most one cut ray each,
 `LocalisedStellar.FamilyProducts` the products of literals in R00's `C` and K3 for one input: the
 comonoid morphisms `Yᵢ → famObj (j :: l)` are the tuples of typed unary terms, by a bijection on
 each hom-set, pointwise, for nonempty families,
+`LocalisedStellar.Decomposition` K3's decomposition: every comonoid morphism `famObj (i :: l) → Y_γ`
+is `F(t) ∘ π_j` for exactly one input `j` and one typed unary term `t`, by a bijection on each
+hom-set, pointwise, `LocalisedStellar.FamilyFunctor` K3 for every nonempty family: `famF` is a
+bijection on each hom-set between nonempty families that preserves identities and composition, a
+fully faithful functor into R00's `C`, not an equivalence,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -383,8 +388,13 @@ by a bijection on each hom-set that preserves identities and composition, which 
 `⅋`-product, one link per leaf, of two constellations whose stars hold at most one cut ray each,
 which is in `LocalisedStellar.MultiCut`; the products of literals in R00's `C` and K3 for one input,
 that the comonoid morphisms from a literal to a nonempty family are the tuples of typed unary terms,
-by a bijection on each hom-set, pointwise, which are in `LocalisedStellar.FamilyProducts`; Q's
-Theorem 1, no
+by a bijection on each hom-set, pointwise, which are in `LocalisedStellar.FamilyProducts`; K3's
+decomposition, that every comonoid morphism from a nonempty family into a literal is `F(t) ∘ π_j`
+for exactly one input `j` and one typed unary term `t`, by a bijection on each hom-set, pointwise,
+and K3 for every nonempty family, that `famF` is a bijection on each hom-set between nonempty
+families that preserves identities and composition, a fully faithful functor into R00's `C`, not
+an equivalence, which are in `LocalisedStellar.Decomposition` and `LocalisedStellar.FamilyFunctor`;
+Q's Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at
 most one site ray at each site duplicates separately at most one admissible member up to `~E`, and

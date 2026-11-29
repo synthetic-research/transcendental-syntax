@@ -601,6 +601,8 @@ Experiments.LocalisedStellar.OneStarCut	X
 Experiments.LocalisedStellar.UnaryComposites	X
 Experiments.LocalisedStellar.MultiCut	X
 Experiments.LocalisedStellar.FamilyProducts	X
+Experiments.LocalisedStellar.Decomposition	X
+Experiments.LocalisedStellar.FamilyFunctor	X
 Experiments.LocalisedStellar.NoBinaryProducts	X
 Experiments.LocalisedStellar.ErasedMatching	X
 Experiments.LocalisedStellar.ErasedStarSites	X

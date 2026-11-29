@@ -69,8 +69,9 @@ wired cut, under the hypotheses H1–H4; not ES2022 as printed, nor unrestricted
 Terms only, with syntactic equality. The contract of K3, agent PP's package (§5): `hMGU` wherever
 a composite occurs, R00's `C` up to `~ps`, nonempty families; its theorems on constellations are
 in `LocalisedStellar.TypedArrows` and `LocalisedStellar.UnaryComposites`, on the literals, in
-`LocalisedStellar.FamilyProducts` for one input (E8), and in later PRs of the package for several
-inputs (E9, E10). R00 is one of the regimes investigated (R00, R10,
+`LocalisedStellar.FamilyProducts` for one input (E8), and in `LocalisedStellar.Decomposition` and
+`LocalisedStellar.FamilyFunctor` for several inputs (E9), with the explicit representative in a
+later PR of the package (E10). R00 is one of the regimes investigated (R00, R10,
 R01 and R11; `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the
 correct interpretation of stellar resolution, or that these results hold for Eng–Seiller's
 calculus without qualification.

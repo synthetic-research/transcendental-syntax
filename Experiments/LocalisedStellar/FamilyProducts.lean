@@ -62,7 +62,8 @@ E12's `famF_isEquivalence`, in a later PR of the package.
   `1_{Yᵢ}`; post-composition by a unary comonoid morphism on one coordinate,
   `F(t′) ∘ πₖ ∘ oneInputF ts = F(t′[tₖ/x])`, and on `Fam_×(M)` for `g : j :: l → [i′]`; and
   pre-composition by one, `oneInputF ts ∘ F(s) = oneInputF (tₖ[s/x])ₖ`, and on `Fam_×(M)` for
-  `s : [i″] → [i]`. The general composition law needs K3 for several inputs, a later PR's (E9).
+  `s : [i″] → [i]`. The general composition law needs K3 for several inputs: `famF_comp`, in
+  `LocalisedStellar.FamilyFunctor` (E9).
 - *The empty family, excluded on purpose* (`oneInputFamF_nil_fails`), the fixture beside the
   theorems it bounds (PP's §6): `FamHom [i] []`, a hom-set of C⁺ and not of `Fam_×(M)`, has one
   element, the empty family map, while `C(Yᵢ, famObj [])`, with the junk value `Y₀`, has the two
@@ -131,13 +132,15 @@ these results hold for Eng–Seiller's calculus without qualification.
 
 **What is not claimed.**
 - K3 for several inputs, `C(famObj δs, famObj γs)` against `FamHom δs γs` for nonempty `δs` and
-  `γs`, and the general composition law: a later PR of the package (E9). There the chosen input
-  occurrence, `FamHom`'s `φ`, is part of the morphism even when the output term is ground, and
-  faithfulness must distinguish such homs; nothing here quotients by the values of the terms.
+  `γs`, and the general composition law: `LocalisedStellar.FamilyFunctor` (E9), through K3's
+  decomposition in `LocalisedStellar.Decomposition`. There the chosen input occurrence, `FamHom`'s
+  `φ`, is part of the morphism even when the output term is ground, and faithfulness distinguishes
+  such homs (`famF_injective`); nothing here quotients by the values of the terms.
 - The explicit representative of the class `F(φ, t)`: a later PR (E10).
 - The family equivalence, with composition, identities, full faithfulness and essential
   surjectivity through E6's one adapter, and an equivalence of categories stated as one theorem:
-  later PRs of the package (E9, and E12's `famF_isEquivalence`).
+  `LocalisedStellar.FamilyFunctor`'s `famF_fullyFaithful` (E9) gives the full faithfulness with
+  identities and composition, and the rest is a later PR's (E12's `famF_isEquivalence`).
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are
   up to `~ps`.
 - That `famObj []` is terminal, a unit, or an object for the empty family: the fixture
@@ -180,7 +183,8 @@ morphisms are the typed unary term maps, `C_neg ≃ Fam_×(M)` on nonempty famil
 (issuecomment-7224838632). Agent L2 proved, in its phase 3, K3 on the literals and, here, the
 products of literals and K3 for one input, with the empty output family excluded
 (issuecomment-7229628964) [Lean research, branch `research/c3-r00-products`]; its phase 4
-(issuecomment-7230482761) proved K3 for every nonempty family, a later PR's (E9). Review 32
+(issuecomment-7230482761) proved K3 for every nonempty family, which
+`LocalisedStellar.Decomposition` and `LocalisedStellar.FamilyFunctor` port (E9). Review 32
 (issuecomment-7235747978) decided to promote the R00 results; agent PP's package
 (issuecomment-7236523004, PR E8, its contract in §5), review 33 (issuecomment-7236752909), PP's
 addendum (issuecomment-7237456343) and PP's gate tools (issuecomment-7238176614) set their names,

@@ -8,8 +8,8 @@ In the localised stellar model ((V0) in #58, C3), in its regime R00: the wired c
 `⅋`-product, through one wire per leaf, of two constellations whose stars hold at most one cut ray
 each, computed explicitly, up to presentation: the constellation of the fused stars. It extends the
 one-star composite of `LocalisedStellar.OneStarCut`, at a negative literal with one link, to a
-negative `⅋`-product with one link per leaf. A later PR of the package (E9) computes K3's
-composites into families through it. Like the rest of the model, this is an experimental
+negative `⅋`-product with one link per leaf. K3's decomposition (`LocalisedStellar.Decomposition`,
+E9) computes its composites through it. Like the rest of the model, this is an experimental
 alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established
 reconstruction in the main library.
 
@@ -139,8 +139,9 @@ qualification.
 - Composites where a star holds several cut rays, or where the second side is not one star for each
   leaf: a later PR of the package (E10).
 - Anything about classes: the composite is computed on representatives. Its use for the classes of
-  `admStar`, K3 for several inputs, is a later PR's (E9); K3 for one input is
-  `LocalisedStellar.FamilyProducts`', which does not use this module.
+  `admStar`, K3 for several inputs, is in `LocalisedStellar.Decomposition` and
+  `LocalisedStellar.FamilyFunctor` (E9); K3 for one input is `LocalisedStellar.FamilyProducts`',
+  which does not use this module.
 - That `fusedRays … s` is the star of a class outside the hypotheses of `wiredCut_multi`, or that
   the order of the fused rays is canonical: the equality is up to presentation.
 - That `erasedPos` means anything at the removed position.

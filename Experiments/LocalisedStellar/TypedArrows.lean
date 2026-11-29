@@ -110,7 +110,8 @@ calculus without qualification.
 - Fact 0, or D2, beyond admissible-shaped constellations: they are used as proved, for `h_t` and
   `h_t′`, which are admissible.
 - K3 for families: for one input in `LocalisedStellar.FamilyProducts` (E8), and for several inputs
-  in a later PR of the package (E9).
+  in `LocalisedStellar.FamilyFunctor`, through K3's decomposition in
+  `LocalisedStellar.Decomposition` (E9).
 
 **The public surface.** All 32 declarations are public, as the promotion's map and its re-audit
 keep them: `VarsAtZero`, `solvable_of_class_varsAtZero`, `typedStar`, `typedStar_X` (kept by the
