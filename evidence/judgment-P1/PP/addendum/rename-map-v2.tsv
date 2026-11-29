@@ -1342,7 +1342,7 @@ E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.plainSiteEquiv
 E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.restrictPortMap	TranscendentalSyntax.MLL.LocalisedStellar.restrictPortMap	essential		def
 E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.single	TranscendentalSyntax.MLL.LocalisedStellar.singleStar	essential		abbrev
 E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.singleClass	TranscendentalSyntax.MLL.LocalisedStellar.singleClass	essential		def
-E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.singleClass_hasVertexAt_iff	TranscendentalSyntax.MLL.LocalisedStellar.singleClass_hasVertexAt_iff	essential		theorem
+E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.singleClass_hasVertexAt_iff	TranscendentalSyntax.MLL.LocalisedStellar.eq_of_singleClass_hasVertexAt	essential	renamed after the user's review of #459: it proves one direction only	theorem
 E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.singleEquiv	TranscendentalSyntax.MLL.LocalisedStellar.singleEquiv	essential		def
 E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.single_starAt	TranscendentalSyntax.MLL.LocalisedStellar.single_starAt	essential		theorem
 E13	Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.single_val	TranscendentalSyntax.MLL.LocalisedStellar.single_val	essential		theorem
