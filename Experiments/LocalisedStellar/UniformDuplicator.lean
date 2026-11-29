@@ -152,8 +152,8 @@ its re-audit keep them: the headlines `no_uniform_duplicator`,
 `partner_of_member`, `partner_of_wireLeft`, `partner_of_wireRight`, `partner_of_duplicator`,
 `atMostOnePartner_of_atMostOneSiteRay` and `supportBelow_of_finiteClasses`. The 47th,
 `exists_lt_of_list` (a list of numbers is bounded), is private, as the map places it: it is a copy
-of a lemma that a later PR of the package (E7) ports, kept here to avoid a dependency across the
-package's tracks.
+of a lemma that E7 ports (`UnaryComposites.exists_lt_of_list`), kept here to avoid a dependency
+across the package's tracks.
 
 **Its place.** An experimental alternative (role X), in `Experiments`, as the rest of the model. Its
 tools are in `LocalisedStellar.ErasedMatching`, `LocalisedStellar.ErasedStarSites` and
