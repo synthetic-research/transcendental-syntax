@@ -153,12 +153,13 @@ category Fam_×(M), its carrable maps and its formal empty object,
 `LocalisedStellar.AdmissibleSeparation` Theorem D2, the pass/fail separation of admissible-shaped
 constellations, with its terms, its shape and its hub tests in `LocalisedStellar.InstanceTerms`,
 `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`,
-`LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator with at most one site ray at each
-site duplicates separately at most one admissible member up to `~E`, and in general, if it has
-bounded support and duplicates separately one admissible member `a` with at most one partner in
-its union with `a`, every admissible member it duplicates separately is `~E` to `a`; with its
-tools in `LocalisedStellar.ErasedMatching`, `LocalisedStellar.ErasedStarSites` and
-`LocalisedStellar.DuplicatorLinks`, and
+`LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
+no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
+with at most one site ray at each site duplicates separately at most one admissible member up to
+`~E`, and in general, if it has bounded support and duplicates separately one admissible member
+`a` with at most one partner in its union with `a`, every admissible member it duplicates
+separately is `~E` to `a`; with its tools in `LocalisedStellar.ErasedMatching`,
+`LocalisedStellar.ErasedStarSites` and `LocalisedStellar.DuplicatorLinks`, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -330,12 +331,13 @@ its maps and the encoding of its arrows by term tuples (F3.6–F3.8), which are 
 `LocalisedStellar.TermCategoryZero`; Theorem D2, the pass/fail separation of admissible-shaped
 constellations up to `~E`, which is in `LocalisedStellar.AdmissibleSeparation`, with its terms,
 its shape and its hub tests, which are in `LocalisedStellar.InstanceTerms`,
-`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`; Theorem N2, that a duplicator
-with at most one site ray at each site duplicates separately at most one admissible member up to
-`~E`, and its general form, relative to one duplicated member with at most one partner in its
-union, which are in
-`LocalisedStellar.UniformDuplicator`, with its tools, `~E` star by star, the sites of stars up to
-`~E` and the links of the cut's union, which are in `LocalisedStellar.ErasedMatching`,
+`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`; Q's Theorem 1, no
+self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
+its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at
+most one site ray at each site duplicates separately at most one admissible member up to `~E`, and
+its general form, relative to one duplicated member with at most one partner in its union, which
+are in `LocalisedStellar.UniformDuplicator`, with its tools, `~E` star by star, the sites of stars
+up to `~E` and the links of the cut's union, which are in `LocalisedStellar.ErasedMatching`,
 `LocalisedStellar.ErasedStarSites` and `LocalisedStellar.DuplicatorLinks`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
