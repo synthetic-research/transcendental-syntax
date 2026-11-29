@@ -46,8 +46,7 @@ equivalent up to the sites of plain rays (`PlainSiteEquivalent`,
 - **A star with no partner is a class on its own.** `singleClass o h`, for an occurrence `o` of `Φ`
   none of whose rays is dual, for `selectStable`, to a ray of `Φ` (`h`): the one-vertex class at
   `o`, with its vertex at `o` (`singleClass_hasVertexAt`) and no other
-  (`singleClass_hasVertexAt_iff`, which is one direction only, despite its name: a vertex at `j`
-  gives `j = o.val`).
+  (`eq_of_singleClass_hasVertexAt`: a vertex at `j` gives `j = o.val`).
 - `occurrenceBijection h`: two constellations over any signature with stars at the same indices
   (`h : ∀ i, (Ψ i).isSome = (Φ i).isSome`) have the same occurrences, as an `IndexBijection`.
 
@@ -78,7 +77,7 @@ them: `occurrenceBijection`, `singleStar`, `single_val`, `single_starAt`, `singl
 `freezeStar_variant`, `frozenExecution_starAt`, `frozenEntry_eq`, `LinkClosed`, `restrictPortMap`,
 `unrestrictPortMap`, `exists_class_restrict`, `exists_class_unrestrict`, `singleClass`,
 `singleClass_hasVertexAt` (kept by the re-audit: the defining property of `singleClass`) and
-`singleClass_hasVertexAt_iff`. No declaration of the module is private.
+`eq_of_singleClass_hasVertexAt`. No declaration of the module is private.
 
 **Its place.** An experimental alternative (role X), in `Experiments`, as the rest of the model. The
 tools hold for any constellation, but their only use is N2, so they stay beside it, as the
@@ -98,8 +97,9 @@ names: the probes' namespace `MLL.R00Obstructions` is the model's, `MLL.Localise
 `single` is `singleStar` (the main library has `SitePartition.single`, which modules of the model
 open). In the docstrings, the probe's "main's" names the model, `frozenEntry_eq` states the equality
 it proves (the probe said "`~E` frozen entries"), `exists_class_restrict` names bounded support,
-`singleClass_hasVertexAt` gains one, and `singleClass_hasVertexAt_iff` says that it is one
-direction. The module header is new.
+`singleClass_hasVertexAt` gains one, and the probe's `singleClass_hasVertexAt_iff`, which proves
+one direction, is renamed `eq_of_singleClass_hasVertexAt` (the user's review of PR 459). The module
+header is new.
 
 **Imports.** `LocalisedStellar.ErasureCongruence`, which owns `ErasedEquivalent` and its API
 (`ErasedEquivalent.refl`, `.symm`, `.trans`, `.of_equivalent`, `.of_plainSite`), `starKeep`,
@@ -501,9 +501,9 @@ theorem singleClass_hasVertexAt (o : Φ.Occurrence)
       ¬ Dual selectStable r.value s.value) : (singleClass o h).HasVertexAt o.val :=
   ⟨DiagramOver.single selectStable o, rfl, ⟨0, Nat.zero_lt_one⟩, rfl⟩
 
-/-- **Its only star is `o`**: a vertex at `j` gives `j = o.val`. One direction only, despite the
-name; with `singleClass_hasVertexAt` it gives the equivalence. -/
-theorem singleClass_hasVertexAt_iff (o : Φ.Occurrence)
+/-- **Its only star is `o`**: a vertex at `j` gives `j = o.val`. With `singleClass_hasVertexAt`, it
+gives the equivalence. -/
+theorem eq_of_singleClass_hasVertexAt (o : Φ.Occurrence)
     (h : ∀ (r : IndexedRay Φ o.val) {j : Nat} (s : IndexedRay Φ j),
       ¬ Dual selectStable r.value s.value) {j : Nat} :
     (singleClass o h).HasVertexAt j → j = o.val := fun hj => by

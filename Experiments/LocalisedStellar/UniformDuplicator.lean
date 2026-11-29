@@ -1202,7 +1202,7 @@ theorem supportBelow_of_finiteClasses (h1 : AtMostOneSiteRay d)
         (s : IndexedRay (compose x (wiring A w w') d) j), ¬ Dual selectStable r.value s.value :=
       fun r {j} s hrs => hlink ⟨r, j, s, hrs⟩
     have hfo : f (singleClass o hno) = composeDuplicatorIndex m :=
-      singleClass_hasVertexAt_iff o hno (Classical.choose_spec (hvert (singleClass o hno)))
+      eq_of_singleClass_hasVertexAt o hno (Classical.choose_spec (hvert (singleClass o hno)))
     have := hM _ (List.mem_append.mpr (.inl (List.mem_map.mpr ⟨singleClass o hno, hL _, hfo⟩)))
     have h' : 2 * m + 1 < M := this
     omega
