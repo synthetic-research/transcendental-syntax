@@ -19,8 +19,9 @@ stays the established reconstruction in the main library.
 **The headlines**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with their exact
 hypotheses. Both are stated as `∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists
 signature (Fin n)) (A : Formula) (δ ε : RawConstellation signature), CounitCocomm hMGU A δ ε → …`:
-`hMGU`, the library's assumption on unification, which every composite needs (the first explicit
-argument of each of the module's 7 declarations that take it; it is never discharged), and D4 (i).
+`hMGU`, the library's assumption that every solvable single equation over `Fin n` admits a
+principal unifier, which every composite needs (the first explicit argument of each of the
+module's 7 declarations that take it; it is never discharged), and D4 (i).
 - Step 6, the payloads (`copy_payloads`): for every leaf route `π` of `A`, some variable `x` is
   `leafPayload δ (placedSign (copyPlacement A)) (.address (i, π))` for each `i < 3`, and some
   variable `w` is `leafPayload ε (placedSign (discardPlacement A)) (.address (0, π))`: one variable
@@ -76,8 +77,8 @@ arrows are closed under the exchange (the model's `ClosedClass.act_mem` for
 `isAdmissibleArrow_closed`); the counit law's composite, admissible since they are closed under
 `repComp` (`counit_composite_isAdmissibleArrow`, the model's `repComp_mem`); and the identity
 (`rootIdent_isAdmissibleArrow`). No congruence of `~E` under composition is used: the counit law and
-cocommutativity are hypotheses. The module also uses `located_frame`, which
-`LocalisedStellar.AdmissibleSeparation` hosts (see `LocalisedStellar.ReusableShape`).
+cocommutativity are hypotheses. The module also uses `located_frame`, of
+`LocalisedStellar.TestFrames`.
 
 **Source contract.** The localised stellar model of `LocalisedStellar.Core`, whose header states
 its contract in full, in the regime R00: intrinsic polarity, the one-class pole, H3 and static
@@ -137,12 +138,12 @@ change.
 **Imports.** The module imports `LocalisedStellar.ReusableShape`, which owns steps 1–5, and in whose
 closure is every other module that owns a declaration the proofs use: in the model,
 `ReusableObjects` (`CounitCocomm`), `NegParArrows` (`IsNegPar`), `AdmissibleShape` (`leafPayload`,
-Fact 0, D's note), `AdmissibleSeparation` (`located_frame`), `VariableMembers`
+Fact 0, D's note), `VariableMembers`
 (`exists_patternedTest`), `PlacementTrees` (`placed_test_oneClassTree`, `placedTests_universe`),
 `ForestContraction` (the principal substitutions), `BlockFusion`, `ArrowOperad`
 (`isAdmissibleArrow_closed`), `ArrowStarPolycategory`, `CutWirings`, `GNetConditions`,
-`TestFrames` and `Core`, among others; in the main library, the constellations, placements, sites
-and terms below them.
+`TestFrames` (`located_frame`) and `Core`, among others; in the main library, the constellations,
+placements, sites and terms below them.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes,
 on the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as

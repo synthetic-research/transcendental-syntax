@@ -23,8 +23,9 @@ stays the established reconstruction in the main library.
 
 **The headlines**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with their exact
 hypotheses. `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)` is the
-library's assumption on unification, which every composite needs: the first explicit argument of
-each of the module's 11 declarations that take it, and never discharged.
+library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
+which every composite needs: the first explicit argument of each of the module's 11 declarations
+that take it, and never discharged.
 - `comonoid_classification`, stated as `∀ (hMGU) (A : Formula), ((∃ δ ε, CounitCocomm hMGU A δ ε)
   ↔ IsNegPar A) ∧ ((∃ δ ε, CommParComonoid hMGU A δ ε) ↔ IsNegPar A) ∧ (∀ δ ε, CounitCocomm hMGU A
   δ ε → ErasedEquivalent δ (copyArrow A) ∧ ErasedEquivalent ε (discardArrow A)) ∧ (∀ δ ε,
@@ -74,9 +75,8 @@ the given representatives, not a category of comonoids.
 
 **Theorem D2 is not used.** Fact 0 is applied only to admissible arrows over nonempty placements,
 whose shape D's note (`admissibleShaped_of_isAdmissibleArrow`) proves: `δ`, `ε`, `δ_A` and `ε_A`.
-No congruence of `~E` under composition is used. The module also uses two lemmas that
-`LocalisedStellar.AdmissibleSeparation` hosts: `located_frame` and `unifiable_var_right` (see
-`LocalisedStellar.ReusableShape`).
+No congruence of `~E` under composition is used. The module also uses two generic lemmas of
+`LocalisedStellar.TestFrames`, `located_frame` and `unifiable_var_right`.
 
 **Source contract.** The localised stellar model of `LocalisedStellar.Core`, whose header states
 its contract in full, in the regime R00: intrinsic polarity, the one-class pole, H3 and static
@@ -150,7 +150,7 @@ broken, with no other change.
 in whose closure is every other module that owns a declaration the proofs use: in the model,
 `ReusableShape` (steps 1–5), `ReusableObjects` (`copyArrow`, `discardArrow`,
 `commParComonoid_copyArrow`), `NegParArrows` (`IsNegPar`), `AdmissibleShape` (Fact 0, D's note),
-`AdmissibleSeparation` (`located_frame`, `unifiable_var_right`), `Recognition`
+`TestFrames` (`located_frame`, `unifiable_var_right`), `Recognition`
 (`erasePlain_eq_self_of_not_plain`), `PlainSiteEquivalence`, `PlainRayErasure`, `GNetConditions`,
 `BlockFusion`, `ForestContraction` and `Core`, among others; in the main library, the
 constellations, placements, sites and terms below them.

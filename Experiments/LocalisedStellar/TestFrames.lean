@@ -64,6 +64,13 @@ rank on the frame, the probe's `gl_glue`, which the promotion does not use. Stat
 research probes `Probe/V0Nested.lean` (its frame), `Probe/V0Tree.lean` (its terms) and
 `Probe/V0Contraction.lean` (branch `research/c3-v0-completeness`, unchanged), under the names
 here.
+
+**Moved here.** `unifiable_var_right` (every payload unifies with a variable, on the right) and
+`located_frame` (the frame of two constellations located at `L` is located at `L`) come from the
+probe `Probe/AdmissibleSeparation.lean` (branch `research/c3-r00-products` at 408998d), through
+Theorem D2's module `LocalisedStellar.AdmissibleSeparation` (PR E2). PR E4 of the R00 promotion
+(#58, C3) moved them here unchanged, beside `unifiable_var` and `frame`, since the proofs of D4
+use them without D2.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -173,6 +180,11 @@ theorem subst_underlying_siteRay_inj {α β : Nat → Term signature} {b b' : Bo
 theorem unifiable_var (n : Nat) (s : Term signature) : Unifiable (.var n) s :=
   ⟨fun _ => s, fun x => .var x, by rw [Term.subst_var]; rfl⟩
 
+/-- **Every payload unifies with a variable**, on the right. Moved here unchanged from
+`LocalisedStellar.AdmissibleSeparation` by PR E4 of the R00 promotion (#58, C3). -/
+theorem unifiable_var_right (t : Term signature) (z : Nat) : Unifiable t (.var z) :=
+  (unifiable_var z t).symm
+
 /-- **A site ray of a located constellation** has a plain payload and a site in the location. -/
 theorem Located.rayRef_siteRay {L : StableSite → Prop} {Φ : RawConstellation signature}
     (h : Located L Φ) {k p : Nat} {b : Bool} {ℓ : StableSite} {t : Term signature}
@@ -225,6 +237,15 @@ structure TestSide (T : RawConstellation signature) (S : StableSite → Prop)
 
 /-- **The frame `V ⊎ T`**: `V`'s stars at even indices, `T`'s at odd ones. -/
 abbrev frame (V T : RawConstellation signature) : RawConstellation signature := V.disjointUnion T
+
+/-- **The frame of two constellations located at `L` is located at `L`.** Moved here unchanged from
+`LocalisedStellar.AdmissibleSeparation` by PR E4 of the R00 promotion (#58, C3). -/
+theorem located_frame {L : StableSite → Prop} {A B : RawConstellation signature}
+    (hA : Located L A) (hB : Located L B) : Located L (frame A B) := fun n p x hx => by
+  rw [RawConstellation.rayRef_disjointUnion] at hx
+  split at hx
+  · exact hA _ _ _ hx
+  · exact hB _ _ _ hx
 
 theorem frame_located (hV : VehicleSide V S σ) (hT : TestSide T S σ) : Located S (frame V T) :=
   fun n p x hx => by
