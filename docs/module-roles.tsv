@@ -587,6 +587,7 @@ Experiments.LocalisedStellar.AdmissibleShape	X
 Experiments.LocalisedStellar.HubTests	X
 Experiments.LocalisedStellar.AdmissibleSeparation	X
 Experiments.LocalisedStellar.ReusableObjects	X
+Experiments.LocalisedStellar.NoBinaryProducts	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

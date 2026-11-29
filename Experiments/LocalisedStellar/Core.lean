@@ -154,8 +154,9 @@ category Fam_×(M), its carrable maps and its formal empty object,
 constellations, with its terms, its shape and its hub tests in `LocalisedStellar.InstanceTerms`,
 `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`,
 `LocalisedStellar.ReusableObjects` the reusable objects, D4's forward direction: the canonical
-copy and discard make a negative `⅋`-product a commutative `⅋`-comonoid, and
-`LocalisedStellar.CutDerivationExamples`,
+copy and discard make a negative `⅋`-product a commutative `⅋`-comonoid,
+`LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
+no category-wide binary products, and `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -328,7 +329,9 @@ constellations up to `~E`, which is in `LocalisedStellar.AdmissibleSeparation`, 
 its shape and its hub tests, which are in `LocalisedStellar.InstanceTerms`,
 `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`; the reusable objects, D4's
 forward direction, the canonical copy and discard of a negative `⅋`-product as a commutative
-`⅋`-comonoid in 𝐀 up to `~ps`, which are in `LocalisedStellar.ReusableObjects`;
+`⅋`-comonoid in 𝐀 up to `~ps`, which are in `LocalisedStellar.ReusableObjects`; Q's Theorem 1, no
+self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
+its counts, which is in `LocalisedStellar.NoBinaryProducts`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
