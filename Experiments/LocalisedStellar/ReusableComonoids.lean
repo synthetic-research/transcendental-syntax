@@ -136,8 +136,8 @@ composites by `repComp`.
 - That interaction tests alone determine the reusable sector: admissibility is supplied from
   outside, as the class of admissible arrows, and the objects are built on it.
 - K3, the term category of R00, or any relation between them and `C`: K3 on the literals is
-  `LocalisedStellar.UnaryComposites` (E7), K3 for one input `LocalisedStellar.FamilyProducts` (E8),
-  and the rest is in later PRs of the package (E9–E12).
+  `LocalisedStellar.UnaryComposites` (E7), K3 for one input is `LocalisedStellar.FamilyProducts`
+  (E8), and the rest is in later PRs of the package (E9–E12).
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
   `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
   interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus

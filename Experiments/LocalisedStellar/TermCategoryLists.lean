@@ -77,8 +77,8 @@ interpretation of stellar resolution.
 
 **What is not claimed.**
 - Anything about R00's `C`: K3 on the literals is `LocalisedStellar.UnaryComposites`, and K3 for
-  one input `LocalisedStellar.FamilyProducts` (E8); K3 for several inputs, and the equivalence of
-  `Fam_×(M)` on nonempty families with `C`, are later PRs of the package (E9 and E12).
+  one input is `LocalisedStellar.FamilyProducts` (E8); K3 for several inputs, and the equivalence
+  of `Fam_×(M)` on nonempty families with `C`, are later PRs of the package (E9 and E12).
 - A relation between `FamHom.fst`, `snd`, `pair` and TermCategory's `fst` over `Ctx.append` (above).
 - That `ctxOfList` and `listOfCtx` are inverse by `rfl`: the second equation is propositional.
 - A category with families, or comprehension.
