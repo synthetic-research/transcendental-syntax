@@ -108,17 +108,24 @@ hypotheses H1–H4; not ES2022 as printed. It works on the library's ray-injecti
 Def 2.27 read through ES2020 Def 18 and thesis §49.16), with ES2022's correctness, counting correct
 saturated classes. The contract of Fox's theorem, Theorem T and the objects in R00, as agent PP's
 package (§5) states it: `hMGU` is taken wherever a composite occurs, and never discharged; R00's `C`
-is up to `~ps`; and `C` has no terminal object, so K3, in later PRs of the package (E7–E10), is for
-nonempty families. D4 is used as `LocalisedStellar.ReusableUniqueness` states it, for formulas
-without units and composites by `repComp`.
+is up to `~ps`; and `C` has no terminal object, so K3 is for nonempty families: on the literals in
+`LocalisedStellar.UnaryComposites` (E7), and for families in later PRs of the package (E8–E10).
+D4 is used as `LocalisedStellar.ReusableUniqueness` states it, for formulas without units and
+composites by `repComp`.
 
 **What is not claimed.**
 - An equivalence of categories: `negParObjBijection` is a bijection of the types of objects, and
-  says nothing about the arrows. The arrows of `C` are classified by K3 (later PRs of the package,
-  E7–E10), and the named equivalence with the term category is E12's.
+  says nothing about the arrows. The arrows of `C` are classified by K3, between literals in
+  `LocalisedStellar.UnaryComposites` (E7) and between families in later PRs of the package
+  (E8–E10); the named equivalence with the term category is E12's.
 - That Fox's object is the canonical one without D4: that uses D4's uniqueness up to `~ps`.
-- Naturality of copying for arbitrary arrows (above), a terminal completion of `C` (above), or a
-  closure of the reusable objects under isomorphism.
+- Naturality of copying for arbitrary arrows (above), or a terminal completion of `C` (above).
+- Closure under isomorphism beyond `C`: agent D's consequence, that the class of formulas carrying
+  the structure is closed under isomorphism, is not formalised (as in
+  `LocalisedStellar.ReusableShape`), and no theorem transports the structure along admissible
+  arrows that are not arrows of `C`. Within `C` the closure is immediate, since every object is
+  reusable (`cobj_isReusable`), and is not stated separately. Nothing is claimed of `Generated`
+  under isomorphism: it is the closure under Fox's `⅋` on the nose (above).
 - From D4 or from these objects, a general exponential modality, natural copying for arbitrary
   arrows, or dependent comprehension: nothing here states or suggests any of them. Nor do the
   reusable objects make `C` a cartesian category: Fox gives binary products, and `C` has no terminal
@@ -126,8 +133,8 @@ without units and composites by `repComp`.
 - Fox's universal property among all admissible arrows: it holds among the arrows of `C`.
 - That interaction tests alone determine the reusable sector: admissibility is supplied from
   outside, as the class of admissible arrows, and the objects are built on it.
-- K3, the term category of R00, or any relation between them and `C`: later PRs of the package
-  (E7–E12).
+- K3, the term category of R00, or any relation between them and `C`: K3 on the literals is
+  `LocalisedStellar.UnaryComposites` (E7), and the rest is in later PRs of the package (E8–E12).
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
   `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
   interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus

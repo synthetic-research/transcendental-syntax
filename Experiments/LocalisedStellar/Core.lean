@@ -167,6 +167,14 @@ and Fox's theorem in R00's `C`, `LocalisedStellar.NoTerminal` Theorem T in R00: 
 subcategory of R00's `C` on any class of its objects closed under Fox's `⅋` has no terminal object,
 `LocalisedStellar.ReusableComonoids` the reusable objects of R00's `C`, with Fox's products and
 Theorem T on them, and every object on a negative `⅋`-product the canonical one, by D4,
+`LocalisedStellar.TypedTerms` K3's term level, the typed unary terms `M(i, i′)` and Lemma M, as
+K3's names for R00's term category, `LocalisedStellar.TermCategoryLists` K3's list view `FamHom` of
+that term category, identified with its canonical presentation, `LocalisedStellar.TypedArrows`
+K3's unary arrows `h_t`: Lemma M in the model, their classes `F(t)`, and Lemma S at the literals,
+`LocalisedStellar.OneStarCut` the one-star composite, the wired cut at a negative literal of two
+one-star members with one link, `LocalisedStellar.UnaryComposites` K3 on the literals: the comonoid
+morphisms `Yᵢ → Yᵢ′` of R00's `C` are the classes of the typed unary terms, by a bijection on each
+hom-set that preserves identities and composition,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -358,7 +366,15 @@ product there, which are in `LocalisedStellar.ComonoidCategoryData`; R00's admis
 `∗`-polycategory with a cotensor, Fox's theorem in R00's `C`, Theorem T there, that the full
 subcategory of `C` on a class of its objects closed under Fox's `⅋` has no terminal object, and the
 reusable objects of R00's `C`, which are in `LocalisedStellar.AdmissibleCotensor`,
-`LocalisedStellar.NoTerminal` and `LocalisedStellar.ReusableComonoids`; Q's Theorem 1, no
+`LocalisedStellar.NoTerminal` and `LocalisedStellar.ReusableComonoids`; K3's term level, the typed
+unary terms `M(i, i′)` with Lemma M, as K3's names for R00's term category, and K3's list view of
+that category, identified with its canonical presentation, which are in
+`LocalisedStellar.TypedTerms` and `LocalisedStellar.TermCategoryLists`; K3's unary arrows, with
+Lemma M in the model and Lemma S at the literals, the one-star composite, and K3 on the literals,
+that the comonoid morphisms between literals of R00's `C` are the classes of the typed unary terms,
+by a bijection on each hom-set that preserves identities and composition, which are in
+`LocalisedStellar.TypedArrows`, `LocalisedStellar.OneStarCut` and
+`LocalisedStellar.UnaryComposites`; Q's Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at
 most one site ray at each site duplicates separately at most one admissible member up to `~E`, and

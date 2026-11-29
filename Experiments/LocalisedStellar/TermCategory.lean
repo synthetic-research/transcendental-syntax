@@ -5,8 +5,8 @@ import Experiments.LocalisedStellar.TestFrames
 # R00's term category Fam_×(M): its canonical presentation
 
 The canonical presentation of Fam_×(M): sorts `M`, families `Ctx`, homs `Hom`, and the stages
-`ObC`, `ObCPlus`. K3's list-indexed view `FamHom` is defined in a later PR of the package (E7), as
-an abbreviation of `TermCategory.Hom`.
+`ObC`, `ObCPlus`. K3's list-indexed view `FamHom` is defined in
+`LocalisedStellar.TermCategoryLists` (E7), as an abbreviation of `TermCategory.Hom`.
 
 The namespace is `TranscendentalSyntax.MLL.TermCategory`, beside the model's
 `TranscendentalSyntax.MLL.LocalisedStellar`, whose `Hom` is another notion.
@@ -87,25 +87,28 @@ statement names, the theorems assume:
 
 No `hMGU`.
 
-**Source contract** (the promotion package's §5 for this group). Terms, families and arrows only:
-no constellation, no execution and no `hMGU`. Fam_×(M) is the term level of the regime R00 of the
-localised stellar model ((V0) in #58, C3). Later PRs of the package identify it, on nonempty
-families, with the comonoid morphisms between negative `⅋`-products in R00's `C` (K3, E7–E10, with
-`hMGU`, on the library's ray-injective execution: ES2022 Def 2.27 read through ES2020 Def 18 and
-thesis §49.16, with ES2022's correctness), and carry its results to `C` (the bridge, E12). R00 is
-intrinsic polarity, the one-class pole, H3 and static saturation, under the hypotheses H1–H4 of
-`LocalisedStellar.Core`'s header. Like the rest of the model, this is an experimental alternative in
-the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction in
-the main library. R00 is one of the regimes investigated (R00, R10, R01 and R11;
+**Source contract** (the promotion package's §5 for this group). Terms, families and arrows only: no
+constellation, no execution and no `hMGU`. Fam_×(M) is the term level of the regime R00 of the
+localised stellar model ((V0) in #58, C3). K3 identifies it, on nonempty families, with the comonoid
+morphisms between negative `⅋`-products in R00's `C`: on the literals in
+`LocalisedStellar.UnaryComposites` (E7), and for families in later PRs of the package (E8–E10), with
+`hMGU`, on the library's ray-injective execution (ES2022 Def 2.27 read through ES2020 Def 18 and
+thesis §49.16, with ES2022's correctness); a later PR carries its results to `C` (the bridge, E12).
+R00 is intrinsic polarity, the one-class pole, H3 and static saturation, under the hypotheses H1–H4
+of `LocalisedStellar.Core`'s header. Like the rest of the model, this is an experimental alternative
+in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction
+in the main library. R00 is one of the regimes investigated (R00, R10, R01 and R11;
 `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
 interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus without
 qualification.
 
 **What is not claimed.**
-- Anything about constellations, execution or R00's `C`: that `M` types the comonoid morphisms (K3)
-  and that results here hold in `C` are later PRs' (E7–E10, E12).
+- Anything about constellations, execution or R00's `C`: that `M` types the comonoid morphisms
+  (K3) is `LocalisedStellar.UnaryComposites`' (E7) on the literals and later PRs' (E8–E10) for
+  families, and that results here hold in `C` is a later PR's (E12).
 - That `M` is more than its definition: agent K's Lemma M is taken as the definition here, and its
-  stellar characterisation comes with K3.
+  stellar characterisation, the membership and admissibility of K3's arrows, is in
+  `LocalisedStellar.TypedArrows` (E7).
 - The product property of `Ctx.append` and the terminal object of C⁺, as theorems (above).
 - Pullbacks among all families. The cones, pullbacks and carrability here are relative to a class
   of stages, and they are the term level's own predicates, stated on `Hom` directly. Field for field
