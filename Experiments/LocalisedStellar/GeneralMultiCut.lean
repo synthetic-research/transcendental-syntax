@@ -68,11 +68,12 @@ the payloads `u q` are plain because `X` is a member, so its rays are located, a
 
 **The tools**, in the module namespace `GeneralMultiCut`: positions in a list with one entry
 removed, beside E7's `erasedPos` and `unerasedPos` (`unerasedPos_erasedPos`, `unerasedPos_inj`,
-`getElem_eraseIdx`); the index of an entry of a list with no repetition (`idxOf_getElem`); and the
-solution of the links, one offset per leaf (`solution`, `solution_x`, `solution_w`,
-`solution_y`). E8's `MultiCut` tools (one star for each index, the wires, `MultiCut.classOf`,
-`MultiCut.cutPayload`) and E7's positions (`erasedPos`, `unerasedPos`, `erasedPos_lt`,
-`unerasedPos_lt`, `unerasedPos_ne`, `erasedPos_unerasedPos`) are used as their modules state them.
+`getElem_eraseIdx`); and the solution of the links, one offset per leaf (`solution`,
+`solution_x`, `solution_w`, `solution_y`). E8's `MultiCut` tools (one star for each index, the
+wires, `MultiCut.classOf`, `MultiCut.cutPayload`) and E7's positions (`erasedPos`, `unerasedPos`,
+`erasedPos_lt`, `unerasedPos_lt`, `unerasedPos_ne`, `erasedPos_unerasedPos`) are used as their
+modules state them, and so is Lean core's `List.Nodup.idxOf_getElem`, the index of an entry of a
+list with no repetition.
 
 **What some names mean, exactly.**
 - `genHeldLeaves a s`, `genKeptRays xs a c s` and `genFusedRays xs ys a c d u N K s` are defined
@@ -85,8 +86,6 @@ solution of the links, one offset per leaf (`solution`, `solution_x`, `solution_
   not a notion of the sources.
 - `GeneralMultiCut.solution` reads an index of the union in its three blocks, and it means what its
   docstring says only at the union's stars.
-- `GeneralMultiCut.idxOf_getElem` restates Lean core's `List.Nodup.idxOf_getElem` (the same type
-  hash), with its index `i` implicit where core's is explicit.
 
 **Hypotheses.** `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)`, the
 library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
@@ -94,7 +93,7 @@ is explicit wherever a contraction or the wired cut occurs, and it is never disc
 first explicit argument of `wiredCut_genMulti`; in `GenMultiCutData.star_variant`,
 `contracted_equivalent` and `frozenContraction_equivalent` it is the first explicit argument after
 the data `D : GenMultiCutData A w w' m`, the namespace's variable, as on the research branch and as
-in E8's `MultiCutData`. The other 42 declarations do not take it. Beyond it, and the formulas,
+in E8's `MultiCutData`. The other 41 declarations do not take it. Beyond it, and the formulas,
 vertices, lists, indices and terms that each statement names, the theorems assume exactly:
 - `wiredCut_genMulti`: `IsNegPar A` (`_hA`); the apartness of `(A, w), (A, w′), Γ, Δ` (`_hap`);
   `starsOf xs` placed at `(A, w), Γ` (`_hX`) and `starsOf ys` at `(A^⊥, w′), Δ` (`_hY`);
@@ -115,9 +114,8 @@ vertices, lists, indices and terms that each statement names, the theorems assum
   `val_y`: a position (`hp`); `mem_refs_x`: a position off the cut positions (`hp`, `hk`);
   `mem_refs_y`: a held leaf and a position off `d q` (`hq`, `hp`, `hpd`); `refs_cases`: a
   reference (`he`); the others nothing more;
-- the tools: `idxOf_getElem`: no repetition (`hl`) and an index (`hi`); `unerasedPos_erasedPos`:
-  `p ≠ c` (`hpc`); `unerasedPos_inj`: equal images (`h`); `getElem_eraseIdx`: `c` and `k` in range
-  (`hc`, `hk`); the others nothing.
+- the tools: `unerasedPos_erasedPos`: `p ≠ c` (`hpc`); `unerasedPos_inj`: equal images (`h`);
+  `getElem_eraseIdx`: `c` and `k` in range (`hc`, `hk`); the others nothing.
 
 **Source contract** (agent PP's package, §5). The localised stellar model of
 `LocalisedStellar.Core`, whose header states its contract in full, in the regime R00, the repaired
@@ -148,9 +146,10 @@ Eng–Seiller's calculus without qualification.
 - Anything of Lemma S or D2: neither is used, and `IsNegPar` is E1's one inductive.
 - Anything about other regimes.
 
-**The public surface.** All 46 declarations are public, as the promotion's map keeps them: 38 in
-the model's namespace (the structure `GenMultiCutData` and 33 in its namespace among them), and
-the module's 8 tools in `GeneralMultiCut`.
+**The public surface.** All 45 declarations are public, as the promotion's map keeps them, less
+the row that this PR's duplicate check reclassifies as replaceable (below): 38 in the model's
+namespace (the structure `GenMultiCutData` and 33 in its namespace among them), and the module's 7
+tools in `GeneralMultiCut`.
 - the statement's definitions and the headline: `genHeldLeaves`, `genKeptRays`, `genFusedRays` and
   `wiredCut_genMulti`;
 - the data and the proof: `GenMultiCutData`, and in its namespace `union`, `rayRef_x`, `rayRef_w`,
@@ -159,15 +158,15 @@ the module's 8 tools in `GeneralMultiCut`.
   `linked_classOf`, `reach_classOf`, `refs`, `val`, `val_x`, `val_y`, `mem_refs_x`, `mem_refs_y`,
   `refs_cases`, `refs_nodup`, `fused_eq_map`, `star_variant`, `contracted_equivalent`,
   `fused_not_selected`, `freeze_fused` and `frozenContraction_equivalent`;
-- the tools: `GeneralMultiCut.idxOf_getElem`, `unerasedPos_erasedPos`, `unerasedPos_inj`,
-  `getElem_eraseIdx`, `solution`, `solution_x`, `solution_w` and `solution_y`.
+- the tools: `GeneralMultiCut.unerasedPos_erasedPos`, `unerasedPos_inj`, `getElem_eraseIdx`,
+  `solution`, `solution_x`, `solution_w` and `solution_y`.
 
 **Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`, and equal, for
-each of the 46, to its research form's. All three for `wiredCut_genMulti` (as the research build's
+each of the 45, to its research form's. All three for `wiredCut_genMulti` (as the research build's
 record has it), for `GenMultiCutData`'s `star_variant`, `contracted_equivalent`, `fused_eq_map`,
 `fused_not_selected`, `freeze_fused`, `frozenContraction_equivalent` and `refs_nodup`, and for
 `GeneralMultiCut.getElem_eraseIdx`; none for `genHeldLeaves`, `genKeptRays`, `genFusedRays` and
-`GeneralMultiCut.solution`; `propext` and `Quot.sound` for the other 33.
+`GeneralMultiCut.solution`; `propext` and `Quot.sound` for the other 32.
 
 **The records** (#58). Agent K stated K3 by hand, with `C_neg ≃ Fam_×(M)` on nonempty families
 (issuecomment-7224838632). Agent L2 proved E8's multi-link composite in its phase 4
@@ -198,15 +197,19 @@ and proofs unchanged but for these.
   `mc_payloadAt`, `mc_payloadAt_fin` and `mc_rayRef_wiring`; E7's `erasedPos`, `unerasedPos`,
   `erasedPos_lt`, `unerasedPos_lt`, `unerasedPos_ne` and `erasedPos_unerasedPos` for the copies
   that E8's map replaced; and E7's `oneStar_plainTerm_cutSubst` for `mc_plainTerm_cutSubst`.
+- *One copy is dropped*, found by this PR's duplicate check and reclassified as replaceable on the
+  coordinator's decision: the probe's `gm_idxOf_getElem` states Lean core's
+  `List.Nodup.idxOf_getElem` (the same type hash, 2456746165), with the index `i` implicit where
+  core's is explicit. Its one use, in `GenMultiCutData.star_variant`, is core's lemma,
+  `(D.refs_nodup s).idxOf_getElem k hk'`, as the probe itself uses it in `er_kept`.
 - The module header is new. Docstrings are made exact, with no change to any statement: they name
   `wiredCut_genMulti` for the probe's statement proposition and E8's `fusedRays`, `MultiCutData`
   and `MultiCut.solution`; `genKeptRays`' and `genFusedRays`' remarks are marked as not proved
   here; `genFusedRays`' says where it is the star of a class; `GenMultiCutData`'s says it is a
   proof device; "a `⅋` of negative literals" is "a negative `⅋`-product" (`IsNegPar`);
   `wiredCut_genMulti`'s states its hypotheses and says that the equality is up to presentation; the
-  three solution lemmas, which had none, have one; `GeneralMultiCut.idxOf_getElem`'s names the core
-  lemma it restates. Lines longer than 100 characters after the renames are broken, with no other
-  change.
+  three solution lemmas, which had none, have one. Lines longer than 100 characters after the
+  renames are broken, with no other change.
 
 **Imports.** `LocalisedStellar.MultiCut` (E8) only, which owns `starsOf` and the `MultiCut` tools,
 minimised by the build and CheckImports. In its closure are E7's `LocalisedStellar.OneStarCut`
@@ -267,13 +270,6 @@ def genFusedRays {m n : Nat} (xs : Fin m → List (Term signature))
 /-! ## Positions -/
 
 section Positions
-
-/-- **In a list with no repetition, the position of an entry is its index.** It restates Lean
-core's `List.Nodup.idxOf_getElem`, where the index `i` is explicit. -/
-theorem GeneralMultiCut.idxOf_getElem {α : Type _} [BEq α] [LawfulBEq α] {l : List α} (hl : l.Nodup)
-    {i : Nat} (hi : i < l.length) : l.idxOf l[i] = i := by
-  have h := List.idxOf_lt_length_of_mem (List.getElem_mem hi)
-  exact hl.eq_of_getElem_eq h hi (List.getElem_idxOf h)
 
 /-- **`unerasedPos` inverts `erasedPos`** off the erased position. -/
 theorem GeneralMultiCut.unerasedPos_erasedPos {c p : Nat} (hpc : p ≠ c) :
@@ -908,8 +904,7 @@ theorem star_variant {N K M : Nat} (hN : ∀ s, ∀ r ∈ D.xs s, ∀ y, r.HasVa
     have hk' : k < (D.refs s).length := by
       have h2 : k < ((D.refs s).map (D.val N K)).length := hk
       rwa [List.length_map] at h2
-    have hidxk : (D.refs s).idxOf (D.refs s)[k] = k :=
-      GeneralMultiCut.idxOf_getElem (D.refs_nodup s) hk'
+    have hidxk : (D.refs s).idxOf (D.refs s)[k] = k := (D.refs_nodup s).idxOf_getElem k hk'
     rcases D.refs_cases (List.getElem_mem hk') with ⟨p, hpe, hp, hkp⟩ |
       ⟨q, p, hq, hpe, hp, hpd⟩
     · obtain ⟨g, hg⟩ := exists_freeRayRef_of_hasVertexAt H (a := (2 * (2 * s.val), p))
