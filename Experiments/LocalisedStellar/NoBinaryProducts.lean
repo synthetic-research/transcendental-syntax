@@ -1,7 +1,7 @@
 import Experiments.LocalisedStellar.GNetStarPolycategory
 
 /-!
-# The localised stellar model: no binary products in the sign-tested sector (Q's Theorem 1)
+# The localised stellar model: no self-products in the sign-tested sector (Q's Theorem 1)
 
 **Q's Theorem 1** (`not_injective_pairing_testObject`). Write `S(A, B)` for the arrows `A → B` of
 the sign-tested sector up to `~E` (`SHom A B`). Let `A` and `P` be formulas with arrows both ways,
@@ -9,9 +9,14 @@ fix an atom `X`, and let `Γ_N = X^{⊗N} ⊗ (X^{⊗N} ⊸ A)`, with `B ⊸ C =
 (`testObject x A n`, for `N = n + 1`). Then for all large `N` no map
 `S(Γ_N, A) × S(Γ_N, A) → S(Γ_N, P)` is injective: there are at least `N!` arrows `Γ_N → A` and at
 most `(N + m)!` arrows `Γ_N → P`, with `m = pos(A) + neg(P)`, and `(N + m)! < N!²` for all large
-`N`. So no formula `P` is a product `A × A` in the sector (`no_binary_product`): there is not even
+`N`. So no formula `P` is a product `A × A` in the sector (`no_binary_product`), and the sector has
+no binary products as a category: there is not even
 a family of surjections `S(B, P) → S(B, A) × S(B, A)`, one for every `B`, natural or not
-(`no_surjective_pairing`). And no formula represents `S(−, X) × S(−, X)` (`not_representable_sq`).
+(`no_surjective_pairing`), so no weak product `A × A` either: a weak product makes the pairing
+induced by its projections surjective at every stage, and asks no uniqueness. And no formula
+represents `S(−, X) × S(−, X)` (`not_representable_sq`, Q's atom formulation); by
+`no_surjective_pairing` the same holds for `S(−, A) × S(−, A)` with any formula `A`. All of these
+are about self-products: products `A × B` with `A ≠ B` are not excluded here.
 
 In the localised stellar model ((V0) in #58, C3), in its regime R00. Like the rest of the model,
 this is an experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c)
@@ -111,8 +116,9 @@ units; every atom and every formula. Everything is static except `no_binary_prod
   `LocalisedStellar.FoxTheorem`), by which `A ⅋ B` is a product of `A` and `B` in the category `C`
   of commutative `⅋`-comonoids and comonoid morphisms of a `∗`-polycategory with a cotensor; its
   reading in R00, with the cotensor of the admissible arrows, is a later PR of the package (E6).
-- Products `A × B` with `A ≠ B`, weak products, and products in subcategories: the statements
-  quantify over every formula `B` or use the test objects. Q's record studies subcategories by hand
+- Products `A × B` with `A ≠ B`, weak or not, and products in subcategories. Weak self-products
+  are excluded, by `no_surjective_pairing` (above); the statements quantify over every formula `B`
+  or use the test objects. Q's record studies subcategories by hand
   and by computation; none of that is formalised here.
 - Q's bound: the upper bound here is coarser, as above.
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
