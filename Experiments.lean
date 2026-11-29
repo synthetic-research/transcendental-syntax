@@ -169,6 +169,10 @@ import Experiments.LocalisedStellar.AdmissibleShape
 import Experiments.LocalisedStellar.HubTests
 import Experiments.LocalisedStellar.AdmissibleSeparation
 import Experiments.LocalisedStellar.NoBinaryProducts
+import Experiments.LocalisedStellar.ErasedMatching
+import Experiments.LocalisedStellar.ErasedStarSites
+import Experiments.LocalisedStellar.DuplicatorLinks
+import Experiments.LocalisedStellar.UniformDuplicator
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
