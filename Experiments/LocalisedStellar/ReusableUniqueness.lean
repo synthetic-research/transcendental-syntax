@@ -92,8 +92,8 @@ without units; (i) is up to `~E` and (ii) up to `~ps`.
 - Uniqueness up to `~ps` under (i) alone: under (i) only uniqueness up to `~E` is proved.
 - Anything about formulas with units, or about composites other than `repComp`.
 - A category of comonoids, comonoid morphisms, or the naturality of copying for arbitrary arrows:
-  D4 is about the structures on one formula. R00's comonoid objects are a later PR of the package
-  (E6).
+  D4 is about the structures on one formula. R00's comonoid objects are in
+  `LocalisedStellar.ReusableComonoids` (E6).
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
   `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
   interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus
@@ -110,7 +110,7 @@ keeps them:
 - the uniqueness: `exists_perm_var`, `counit_composite_noPlain` and `counit_plain_composite`.
 
 **Its place.** An experimental alternative (role X), in `Experiments`, as the rest of the model.
-A later PR of the package builds on it: R00's comonoid objects (E6).
+`LocalisedStellar.ReusableComonoids` (E6) builds on it: R00's comonoid objects.
 
 **The records** (#58). Theorem D4 is agent D's, by hand (issuecomment-7224838632, §1); its forward
 half is the comonoid N9 (the same record, §4). Agent L1 proved D4 up to "no tensor" in Lean in its

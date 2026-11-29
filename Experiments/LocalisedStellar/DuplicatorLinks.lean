@@ -82,8 +82,8 @@ L3 proved it in Lean, with these facts (issuecomment-7228250117). Review 32
 unchanged since its one commit, 94010e6), with their statements and proofs unchanged but for the
 names: the probes' namespace `MLL.R00Obstructions` is the model's, `MLL.LocalisedStellar`; `iA`,
 `iK` and `iD` are `composeMemberIndex`, `composeWiringIndex` and `composeDuplicatorIndex`; `leafAt`
-is `routeSite`; and `pairEnds_getElem?` is `pairEnds_getElem?_two_mul_add` (a later PR of the
-package, E6, has another `pairEnds_getElem?`, which the map names `pairEnds_getElem?_of_getElem?`).
+is `routeSite`; and `pairEnds_getElem?` is `pairEnds_getElem?_two_mul_add` (the probe of R00's
+objects has another `pairEnds_getElem?`, which E6 replaced by main's `getElem?_pairEnds`).
 The 23rd, `exists_wiring_ray`, is not promoted: an unused helper of the proof (the map). The three
 indices get a docstring each, and the two statements that the renames pushed past 100 characters are
 re-wrapped. The module header is new.

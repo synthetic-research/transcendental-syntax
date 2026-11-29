@@ -183,7 +183,7 @@ map keeps them:
 
 **Its place.** An experimental alternative (role X), in `Experiments`, as the rest of the model.
 Later modules build on it: D4's converse and uniqueness (`LocalisedStellar.ReusableUniqueness`,
-E4), and R00's comonoid objects (a later PR of the package, E6).
+E4), and R00's comonoid objects (`LocalisedStellar.ReusableComonoids`, E6).
 
 **The records** (#58). Theorem D4 is agent D's, by hand (issuecomment-7224838632, §1); its
 forward half is the comonoid N9 (the same record, §4). Agent L1 proved the forward half in Lean in
