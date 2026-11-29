@@ -155,6 +155,11 @@ constellations, with its terms, its shape and its hub tests in `LocalisedStellar
 `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`,
 `LocalisedStellar.ReusableObjects` the reusable objects, D4's forward direction: the canonical
 copy and discard make a negative `⅋`-product a commutative `⅋`-comonoid,
+`LocalisedStellar.ReusableUniqueness` Theorem D4: a formula carries one counit law and
+cocommutativity up to `~E`, or a commutative `⅋`-comonoid in 𝐀 up to `~ps`, exactly when it is a
+negative `⅋`-product, the structure being then the canonical one, up to `~E` in the first case and
+up to `~ps` in the second, with D4's converse in `LocalisedStellar.ReusableShape` and
+`LocalisedStellar.ReusablePayloads`,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -335,7 +340,12 @@ constellations up to `~E`, which is in `LocalisedStellar.AdmissibleSeparation`, 
 its shape and its hub tests, which are in `LocalisedStellar.InstanceTerms`,
 `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`; the reusable objects, D4's
 forward direction, the canonical copy and discard of a negative `⅋`-product as a commutative
-`⅋`-comonoid in 𝐀 up to `~ps`, which are in `LocalisedStellar.ReusableObjects`; Q's Theorem 1, no
+`⅋`-comonoid in 𝐀 up to `~ps`, which are in `LocalisedStellar.ReusableObjects`; Theorem D4, that
+a formula carries one counit law and cocommutativity up to `~E`, or a commutative `⅋`-comonoid in
+𝐀 up to `~ps`, exactly when it is a negative `⅋`-product, with the structure then unique, up to
+`~E` in the first case and up to `~ps` in the second, which is in
+`LocalisedStellar.ReusableUniqueness`, with D4's converse, the shape, the payloads and the signs, in
+`LocalisedStellar.ReusableShape` and `LocalisedStellar.ReusablePayloads`; Q's Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at
 most one site ray at each site duplicates separately at most one admissible member up to `~E`, and

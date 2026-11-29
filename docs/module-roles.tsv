@@ -587,6 +587,9 @@ Experiments.LocalisedStellar.AdmissibleShape	X
 Experiments.LocalisedStellar.HubTests	X
 Experiments.LocalisedStellar.AdmissibleSeparation	X
 Experiments.LocalisedStellar.ReusableObjects	X
+Experiments.LocalisedStellar.ReusableShape	X
+Experiments.LocalisedStellar.ReusablePayloads	X
+Experiments.LocalisedStellar.ReusableUniqueness	X
 Experiments.LocalisedStellar.NoBinaryProducts	X
 Experiments.LocalisedStellar.ErasedMatching	X
 Experiments.LocalisedStellar.ErasedStarSites	X

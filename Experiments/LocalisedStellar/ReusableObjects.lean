@@ -13,8 +13,9 @@ discard, `δ_A = ⊎_π [+π@0(X), −π@1(X), −π@2(X)]` and `ε_A = ⊎_π [
 each leaf route `π` of `A` (`copyArrow`, `discardArrow`), are admissible arrows over `⊢ A^⊥, A, A`
 at the roots `0, 1, 2` and over `⊢ A^⊥` at the root `0`, and they make `A` a commutative
 `⅋`-comonoid in 𝐀, every law up to `~ps` (`CommParComonoid`). This is the forward half of agent
-D's Theorem D4 on the reusable objects; the converse and the uniqueness of the structure are a
-later PR of the package (E4).
+D's Theorem D4 on the reusable objects; the converse and the uniqueness of the structure are in
+`LocalisedStellar.ReusableShape`, `LocalisedStellar.ReusablePayloads` and
+`LocalisedStellar.ReusableUniqueness` (E4).
 
 In the localised stellar model ((V0) in #58, C3), in its regime R00. Like the rest of the model,
 this is an experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c)
@@ -25,8 +26,9 @@ hypotheses.
 - `commParComonoid_copyArrow`, stated as `∀ (hMGU : ∀ n : Nat,
   ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula), IsNegPar A →
   CommParComonoid hMGU A (copyArrow A) (discardArrow A)`. Two hypotheses: `hMGU`, the library's
-  assumption that every single equation over `Fin n` has a most general unifier, which every
-  composite needs (the first explicit argument; it is never discharged here); and `IsNegPar A`.
+  assumption that every solvable single equation over `Fin n` admits a principal unifier, which
+  every composite needs (the first explicit argument; it is never discharged here); and
+  `IsNegPar A`.
   Its conclusion is six laws, each a theorem of the module with the binders
   `{A : Formula} (hA : IsNegPar A)`, preceded by `hMGU` in the three that compose (3–5):
   1. `copyArrow_isAdmissibleArrow`: `δ_A ∈ 𝐀(A; A, A)`, that is
@@ -59,7 +61,8 @@ hypotheses.
   comonoid morphism and no uniqueness is stated here.
 - `CounitCocomm hMGU A δ ε` is D4 (i): `δ` and `ε` admissible as above, with the counit law at the
   second output and cocommutativity, both up to `ErasedEquivalent` (`~E`). It is defined here with
-  D4's other notions, and the converse uses it (E4); nothing here is proved about it.
+  D4's other notions, and the converse uses it (`LocalisedStellar.ReusableShape`, E4); nothing
+  here is proved about it.
 
 **The proofs.**
 - *Membership and admissibility* (`copyArrow_isAdmissibleArrow`, `discardArrow_isAdmissibleArrow`).
@@ -123,8 +126,9 @@ library's composition lemma of partition trees (`PartitionOrthogonality`). The m
 use Theorem D2 (`LocalisedStellar.AdmissibleSeparation`).
 
 **What is not claimed.**
-- D4's converse, (i) ⇒ (iii) and (ii) ⇒ (iii), and the uniqueness of the structure: a later PR of
-  the package (E4).
+- D4's converse, (i) ⇒ (iii) and (ii) ⇒ (iii), and the uniqueness of the structure: not here, but
+  in `LocalisedStellar.ReusableShape`, `LocalisedStellar.ReusablePayloads` and
+  `LocalisedStellar.ReusableUniqueness` (E4).
 - Closure under isomorphism: agent D's consequence that the class of formulas carrying the
   structure is closed under isomorphism is not formalised; nor is uniqueness up to `~ps` under (i)
   alone.
@@ -178,8 +182,8 @@ map keeps them:
   `coassoc_contracted_equivalent` and `coassoc_frozenCut`.
 
 **Its place.** An experimental alternative (role X), in `Experiments`, as the rest of the model.
-Later PRs of the package build on it: D4's converse and uniqueness (E4), and R00's comonoid
-objects (E6).
+Later modules build on it: D4's converse and uniqueness (`LocalisedStellar.ReusableUniqueness`,
+E4), and R00's comonoid objects (a later PR of the package, E6).
 
 **The records** (#58). Theorem D4 is agent D's, by hand (issuecomment-7224838632, §1); its
 forward half is the comonoid N9 (the same record, §4). Agent L1 proved the forward half in Lean in
@@ -197,8 +201,9 @@ names: the probes' namespace `MLL.ProbeR00` is the model's, `MLL.LocalisedStella
   `CommParComonoid`. Its copy of `IsNegPar` is not ported: the one inductive of
   `LocalisedStellar.NegParArrows` (PR E1), with the same constructors, takes its place. Its
   statement proposition `D4ForwardStatement` is not ported: `commParComonoid_copyArrow` states it,
-  as its type. Its other statement of D4, `D4Statement`, comes with the converse (E4); its part on
-  D2 is in `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.AdmissibleSeparation`.
+  as its type. Its other statement of D4, `D4Statement`, comes with the converse (E4,
+  `comonoid_classification`); its part on D2 is in `LocalisedStellar.AdmissibleShape` and
+  `LocalisedStellar.AdmissibleSeparation`.
 - From `Probe/ReusableObjects.lean` (blob af2ffbf; its declarations unchanged since d78c257, and
   its header changed in 7d5beff), every declaration but one. `d4_forward` is
   `commParComonoid_copyArrow`; the probe's prefixes `d4_`, `d4…` and `coR_` become the module's
