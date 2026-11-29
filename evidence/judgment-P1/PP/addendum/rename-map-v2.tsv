@@ -998,7 +998,7 @@ E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GenM
 E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GenMultiCutData.val_x	TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.val_x	essential		theorem
 E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GenMultiCutData.val_y	TranscendentalSyntax.MLL.LocalisedStellar.GenMultiCutData.val_y	essential		theorem
 E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.gm_getElem_eraseIdx	TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.getElem_eraseIdx	essential		theorem
-E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.gm_idxOf_getElem	TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.idxOf_getElem	essential		theorem
+E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.gm_idxOf_getElem	-	replaceable	List.Nodup.idxOf_getElem (Lean core: the same statement, type hash 2456746165, with i explicit there; found by E10's duplicate check)	theorem
 E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.gm_solution	TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.solution	essential		def
 E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.gm_solution_w	TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.solution_w	essential		theorem
 E10	Probe.R00GenMultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.gm_solution_x	TranscendentalSyntax.MLL.LocalisedStellar.GeneralMultiCut.solution_x	essential		theorem
