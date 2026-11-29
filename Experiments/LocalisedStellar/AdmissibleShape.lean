@@ -89,8 +89,9 @@ all public, as the promotion's map keeps them: `atMostOneRayPerSite_of_presentat
 `blocks_of_erasedEquivalent`, `shapeLeaf`, `shapePay`, `starAt_eq_shape`, `rayRef_shape`,
 `holds_shapeLeaf`, `shapePay_eq`, `shapeLeaf_posOfLeaf`, `posOfLeaf_shapeLeaf`, `shapeTransfer`,
 `holds_shapeTransfer`, `shapeTransfer_shapeTransfer`, `holds_of_shapeTransfer`, `shapeOccBij`,
-`shapeRayBij`, `shapeLeaf_shapeRayBij`, `shapeStarVariant`, `presentationEquivalent_of_blocks` and
-`leafPayloadsVariant_erasePlain`. No declaration of the module is private.
+`shapeRayBij`, `shapeLeaf_shapeRayBij`, `shapeStarVariant`, `presentationEquivalent_of_blocks`,
+`leafPayloadsVariant_erasePlain` and `ShapedSide.dom` (moved here, below). No declaration of the
+module is private.
 
 **Its place.** An experimental alternative (role X), in `Experiments`, as the rest of the model.
 Theorem D2 is in `LocalisedStellar.AdmissibleSeparation`, with its hub tests in
@@ -123,6 +124,10 @@ names: the probes' namespace `MLL.ProbeR00` is the model's, `MLL.LocalisedStella
   `leafPayloadsVariant_erasePlain`). Two are copies of the model's lemmas and are not ported:
   `isSome_erasePlain` is the model's (`LocalisedStellar.Recognition`), whose `Φ` is explicit, and
   `rename_siteRay` is the model's (`LocalisedStellar.Interface`).
+- From `Probe/AdmissibleSeparation.lean` (blob 6e2ced2, last changed in e88344e),
+  `ShapedSide.dom`: ported with Theorem D2 into `LocalisedStellar.AdmissibleSeparation` (PR E2),
+  and moved here unchanged by PR E4, as a fact about `ShapedSide` that the proofs of D4 use
+  without D2.
 
 The module header is new. In the docstrings, the citations of D's report (§1) are shortened to
 the agent, whose #58 record is above; the probe's "Main's `VariableSide`" is the model's, and
@@ -314,6 +319,13 @@ theorem ShapedSide.holds_site (hv : ShapedSide Θ Ψ) {k : Nat} {ℓ : StableSit
     (h : HoldsSite Ψ (placedSign Θ) k ℓ) : placedSites Θ ℓ :=
   let ⟨_, _, hp⟩ := h
   (hv.side.rayRef_siteRay hp).2.1
+
+/-- **The domain of a shaped side's star partition is the leaves**: a site is in the domain of
+`starPartition V (placedSign Θ)` exactly when it is a leaf of `Θ`. Moved here unchanged from
+`LocalisedStellar.AdmissibleSeparation` by PR E4 of the R00 promotion (#58, C3). -/
+theorem ShapedSide.dom {V : RawConstellation signature} (hv : ShapedSide Θ V) :
+    ∀ ℓ, starPartition V (placedSign Θ) ℓ ℓ ↔ placedSites Θ ℓ :=
+  fun ℓ => ⟨fun ⟨_, h, _⟩ => hv.holds_site h, fun h => let ⟨k, hk⟩ := hv.cover ℓ h; ⟨k, hk, hk⟩⟩
 
 /-- **A site held by an admissible-shaped constellation is a leaf.** -/
 theorem AdmissibleShaped.holds_site (h : AdmissibleShaped Θ Φ) {k : Nat} {ℓ : StableSite}

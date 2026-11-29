@@ -26,8 +26,9 @@ hypotheses.
 - `commParComonoid_copyArrow`, stated as `∀ (hMGU : ∀ n : Nat,
   ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula), IsNegPar A →
   CommParComonoid hMGU A (copyArrow A) (discardArrow A)`. Two hypotheses: `hMGU`, the library's
-  assumption that every single equation over `Fin n` has a most general unifier, which every
-  composite needs (the first explicit argument; it is never discharged here); and `IsNegPar A`.
+  assumption that every solvable single equation over `Fin n` admits a principal unifier, which
+  every composite needs (the first explicit argument; it is never discharged here); and
+  `IsNegPar A`.
   Its conclusion is six laws, each a theorem of the module with the binders
   `{A : Formula} (hA : IsNegPar A)`, preceded by `hMGU` in the three that compose (3–5):
   1. `copyArrow_isAdmissibleArrow`: `δ_A ∈ 𝐀(A; A, A)`, that is

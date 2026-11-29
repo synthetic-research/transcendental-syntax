@@ -89,7 +89,7 @@ are exhaustive. D2 (a)'s other direction is the invariance of orthogonality unde
 
 **The supporting results.** The transversal through one leaf (`transversalAt`) and its hub partition
 (`hubPart`), a tree with the side's partition (`tree_hubPart`); the facts about shaped sides
-(`ShapedSide.isPart`, `.dom`, `.payload_plain`, `.payload_plain'`, `.exists_star`, `.located`);
+(`ShapedSide.isPart`, `.payload_plain`, `.payload_plain'`, `.exists_star`, `.located`);
 the hub with fresh variables (`varPay`) and its verdicts (`orthogonal_varHub`,
 `not_orthogonal_varHub_of_doubleLink`, `not_orthogonal_varHub_of_not_connected`); the extra ray
 (`hubTree_extra_rayRef`, `frame_extra_rayRef`, `not_dual_extra`, `hub_extra_linkCorrespondence`);
@@ -126,17 +126,20 @@ most general unifiers are used: no `hMGU` appears.
 **The public surface.** The six headlines above and the supporting results, all public, as the
 promotion's map keeps them: `transversalAt`, `transversalAt_site`, `exists_transversalAt`,
 `transversalAt_unique`, `hubPart`, `leafPart_hubPart`, `tree_hubPart`, `ShapedSide.isPart`,
-`ShapedSide.dom`, `ShapedSide.payload_plain`, `ShapedSide.payload_plain'`, `ShapedSide.exists_star`,
-`varPay`, `unifiable_var_right`, `varPay_plain`, `varHub_linksSolved`, `varHub_siteMatched`,
+`ShapedSide.payload_plain`, `ShapedSide.payload_plain'`, `ShapedSide.exists_star`,
+`varPay`, `varPay_plain`, `varHub_linksSolved`, `varHub_siteMatched`,
 `orthogonal_varHub`, `not_orthogonal_varHub_of_doubleLink`,
 `not_orthogonal_varHub_of_not_connected`,
-`ShapedSide.located`, `located_frame`, `hubTree_extra_rayRef`, `frame_extra_rayRef`,
+`ShapedSide.located`, `hubTree_extra_rayRef`, `frame_extra_rayRef`,
 `not_dual_extra`, `hub_extra_linkCorrespondence`, `exists_test_alpha`, `exists_test_delta`,
 `exists_test_extra`, `groundPay`, `groundPay_of_mem`, `groundPay_of_not_mem`, `groundPay_plain`,
 `groundPay_cases`, `mem_of_ground`, `unifiable_groundPay`, `freezeAt`, `block_linksSolved`,
 `orthogonal_block`, `orthogonal_blank_of_noClass`, `noClass_of_orthogonal_blank`,
 `blank_hub_universe`, `holds_iff_of_partition`, `exists_test_gamma`, `exists_test_beta`,
-`exists_test_flip` and `unifiable_freezeTerm_iff`. No declaration of the module is private.
+`exists_test_flip` and `unifiable_freezeTerm_iff`. No declaration of the module is private. Three
+generic lemmas that the module first hosted, `ShapedSide.dom`, `unifiable_var_right` and
+`located_frame`, are now in `LocalisedStellar.AdmissibleShape` and `LocalisedStellar.TestFrames`
+(below).
 
 **Its place.** An experimental alternative (role X), in `Experiments`, as the rest of the model.
 
@@ -164,6 +167,10 @@ substitutions is the main library's `SourceDualDescent.subst_subst`, for the pro
   main branch found it, and the proof uses the model's lemma. And `d2bStrong`, D2 (b) with
   apartness and no count, an intermediate step that `separated_both_ways` implies, with its
   statement `D2bStrongStatement`.
+- Moved out by PR E4 of the promotion, unchanged, to the modules of their notions, since the
+  proofs of D4 use them and not Theorem D2: `ShapedSide.dom` to `LocalisedStellar.AdmissibleShape`,
+  and `unifiable_var_right` and `located_frame` to `LocalisedStellar.TestFrames`. The 53 above
+  count them.
 
 The module header is new. It keeps the probe's case analysis, and states each headline's exact
 hypotheses: the probe's header said "for a nonempty apart placement", which only D's two
@@ -173,10 +180,11 @@ whose #58 record is above, and the probe's "main's" names the model or the main 
 **Imports.** The module imports `LocalisedStellar.HubTests`, which owns the hub tests, and
 `LocalisedStellar.InstanceTerms`, which owns Lemma G, mutual instances and the generic ground
 instance. Every other module that owns a declaration the proofs use is in their import closure, so
-the build needs no other import: in the model, `AdmissibleShape` (the shape and Fact 0),
-`ErasedSeparation` (M2.9's transversals and colour trees), `MemberCount` (`starCount`),
-`Admissibility`, `ColourTests` (`blank_union_singleClass_iff`), `ErasureCongruence`,
-`PlainRayErasure`, `Recognition`, `TestFrames`, `StarPartitions` and `Core`; in the main library,
+the build needs no other import: in the model, `AdmissibleShape` (the shape, Fact 0 and
+`ShapedSide.dom`), `ErasedSeparation` (M2.9's transversals and colour trees), `MemberCount`
+(`starCount`), `Admissibility`, `ColourTests` (`blank_union_singleClass_iff`),
+`ErasureCongruence`, `PlainRayErasure`, `Recognition`, `TestFrames` (`located_frame`,
+`unifiable_var_right`), `StarPartitions` and `Core`; in the main library,
 the partitions of `PartitionOrthogonality`, the executions and dependency graphs below them, and
 the terms.
 
@@ -254,10 +262,6 @@ variable {Θ : Placement} {V : RawConstellation signature}
 theorem ShapedSide.isPart (hv : ShapedSide Θ V) : IsPart (starPartition V (placedSign Θ)) :=
   isPart_starPartition ⟨hv.side.uniq⟩
 
-theorem ShapedSide.dom (hv : ShapedSide Θ V) :
-    ∀ ℓ, starPartition V (placedSign Θ) ℓ ℓ ↔ placedSites Θ ℓ :=
-  fun ℓ => ⟨fun ⟨_, h, _⟩ => hv.holds_site h, fun h => let ⟨k, hk⟩ := hv.cover ℓ h; ⟨k, hk, hk⟩⟩
-
 theorem ShapedSide.payload_plain (hv : ShapedSide Θ V) {k : Nat} {ℓ : StableSite}
     (h : HoldsSite V (placedSign Θ) k ℓ) : PlainTerm (leafPayload V (placedSign Θ) ℓ) := by
   obtain ⟨p, hp⟩ := leafPayload_spec ⟨hv.side.uniq⟩ h
@@ -284,9 +288,6 @@ variable {Θ : Placement} {Q : Part} {N : Nat} {V : RawConstellation signature}
 
 /-- **Fresh variables**: the variable `ℓ.key` at each leaf `ℓ`. -/
 def varPay : StableSite → Term signature := fun ℓ => .var ℓ.key
-
-theorem unifiable_var_right (t : Term signature) (z : Nat) : Unifiable t (.var z) :=
-  (unifiable_var z t).symm
 
 variable (hQ : LeafPart Θ Q) (hN : ∀ ℓ, placedSites Θ ℓ → ℓ.key < N)
 
@@ -353,13 +354,6 @@ variable {Θ : Placement} {Q : Part} {N : Nat} {f : StableSite → Term signatur
 theorem ShapedSide.located (hv : ShapedSide Θ V) : Located (placedSites Θ) V :=
   let ⟨_, hM⟩ := hv.support
   (hv.side.universe hM).2
-
-theorem located_frame {L : StableSite → Prop} {A B : RawConstellation signature}
-    (hA : Located L A) (hB : Located L B) : Located L (frame A B) := fun n p x hx => by
-  rw [RawConstellation.rayRef_disjointUnion] at hx
-  split at hx
-  · exact hA _ _ _ hx
-  · exact hB _ _ _ hx
 
 /-- **The hub trees with and without the extra ray agree but at the extra position.** -/
 theorem hubTree_extra_rayRef {m p : Nat} {x x' : Term signature}

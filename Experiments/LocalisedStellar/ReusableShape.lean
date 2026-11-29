@@ -1,4 +1,4 @@
-import Experiments.LocalisedStellar.AdmissibleSeparation
+import Experiments.LocalisedStellar.AdmissibleShape
 import Experiments.LocalisedStellar.ReusableObjects
 
 /-!
@@ -24,9 +24,9 @@ stays the established reconstruction in the main library.
 hypotheses. Steps 2–5 are each stated as `∀ (hMGU : ∀ n : Nat,
 ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula)
 (δ ε : RawConstellation signature), CounitCocomm hMGU A δ ε → …`. Two hypotheses: `hMGU`, the
-library's assumption that every single equation over `Fin n` has a most general unifier, which
-every composite needs (the first explicit argument of each of the module's 11 declarations that
-take it; it is never discharged); and D4 (i) for `δ`, `ε`.
+library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
+which every composite needs (the first explicit argument of each of the module's 11 declarations
+that take it; it is never discharged); and D4 (i) for `δ`, `ε`.
 - Step 1, the counts. `starCount_copy`, with the binders `{A} {δ}
   (h : IsAdmissibleArrow (copyPlacement A) δ) {M} (hM : δ.SupportBelow M)`:
   `starCount M δ = parCount A + 2 * tensorCount A + 1`. `starCount_discard`, with
@@ -92,10 +92,10 @@ composition of comonoids and no canonical choice of representative is defined, h
 **Theorem D2 is not used.** From D2's development the proofs use only results of
 `LocalisedStellar.AdmissibleShape`: D's note (`admissibleShaped_of_isAdmissibleArrow`), applied to
 admissible arrows, the shape's coverage and erasure (`AdmissibleShaped.cover`,
-`AdmissibleShaped.erase`, `starPartition_erasePlain`) and
-`erasedEquivalent_iff_presentationEquivalent`; and two lemmas that
-`LocalisedStellar.AdmissibleSeparation` hosts (see the imports). No separation theorem of D2 is
-used, and none is generalised.
+`AdmissibleShaped.erase`, `starPartition_erasePlain`),
+`erasedEquivalent_iff_presentationEquivalent` and `ShapedSide.dom`; and `located_frame`, of
+`LocalisedStellar.TestFrames`. No separation theorem of D2 is used, none is generalised, and D2's
+module, `LocalisedStellar.AdmissibleSeparation`, is not imported.
 
 **Source contract.** The localised stellar model of `LocalisedStellar.Core`, whose header states
 its contract in full, in the regime R00: intrinsic polarity, the one-class pole, H3 and static
@@ -168,15 +168,19 @@ model lemmas are the model's. Lines longer than 100 characters are broken, with 
 **Imports.** The module imports the two modules that own what it uses and that no other of them
 imports, minimised by the build and CheckImports:
 - `LocalisedStellar.ReusableObjects`, which owns `CounitCocomm` and `CommParComonoid` (PR E3);
-- `LocalisedStellar.AdmissibleSeparation`, Theorem D2's module, for two lemmas it hosts and this
-  module uses: `located_frame`, the locatedness of a frame from that of its two parts, and
-  `ShapedSide.dom`, the leaves as the domain of a shaped side's star partition. Both are generic
-  for their notions (`Located`, and `ShapedSide` of `LocalisedStellar.AdmissibleShape`), and
-  consolidation candidates; the import adds three modules, `AdmissibleSeparation`, `HubTests` and
-  `InstanceTerms`, to a closure of 363.
+- `LocalisedStellar.AdmissibleShape`, which owns D's note, the erasure and `ShapedSide.dom`, the
+  leaves as the domain of a shaped side's star partition.
+
+`ShapedSide.dom` and `located_frame`, with `unifiable_var_right`, which
+`LocalisedStellar.ReusableUniqueness` uses, were first in Theorem D2's module,
+`LocalisedStellar.AdmissibleSeparation`. PR E4 of the promotion moved them unchanged to the
+modules of their notions, `AdmissibleShape` (`ShapedSide`) and `LocalisedStellar.TestFrames`
+(`frame`, beside `unifiable_var`), so that the imports do not suggest that D4 needs D2. The
+import closure has 363 modules, three fewer than with D2's module (`AdmissibleSeparation`,
+`HubTests` and `InstanceTerms`).
 
 Every other module that owns a declaration the proofs use is in their closure: in the model,
-`AdmissibleShape` (D's note, the erasure), `MemberCount` (`admissible_starCount`,
+`TestFrames` (`located_frame`), `MemberCount` (`admissible_starCount`,
 `blockCount_starPartition`), `BlockFusion` (`wiredCut_contraction`, `contracted_star_rays`,
 `frozenContraction_ray_origin`), `ForestContraction`, `ArrowStarPolycategory` (`repComp`, `named`),
 `AdmissibleCategory` (`rootIdent`), `CanonicalIdentity`, `GNetConditions`, `ErasureCongruence`,
