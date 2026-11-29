@@ -277,7 +277,7 @@ E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.d4_rayRef_ofList	Tran
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.d4_rayRef_routes	TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.rayRef_routes	essential		theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.d4_relocate_routes	TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.relocate_routes	essential		theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.d4_route_index_inj	TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.route_index_inj	essential		theorem
-E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.d4_subst_siteRay	-	replaceable	LocalisedStellar.subst_siteRay (model, GNetFusion)	theorem
+E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.d4_subst_siteRay	-	replaceable	LocalisedStellar.subst_siteRay (model, Core since #460; it was in GNetFusion)	theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.d4_tableReloc_map	TranscendentalSyntax.MLL.LocalisedStellar.ReusableObjects.tableReloc_map	essential		theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.discardArrow_classes	TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_classes	essential		theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.discardArrow_cover	TranscendentalSyntax.MLL.LocalisedStellar.discardArrow_cover	essential		theorem
@@ -333,7 +333,7 @@ E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.leaf_copy	Transcende
 E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.leaf_ident	TranscendentalSyntax.MLL.LocalisedStellar.leaf_ident	essential		theorem
 E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.mem_cutWirePairs_iff	TranscendentalSyntax.MLL.LocalisedStellar.mem_cutWirePairs_iff	essential		theorem
 E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.not_two_positive_var	TranscendentalSyntax.MLL.LocalisedStellar.not_two_positive_var	essential		theorem
-E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.payloadAt_ofPairs	TranscendentalSyntax.MLL.LocalisedStellar.payloadAt_ofPairs	essential		theorem
+E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.payloadAt_ofPairs	TranscendentalSyntax.MLL.LocalisedStellar.leafPayload_ofPairs	essential	renamed by E2's rule (payloadAt -> leafPayload) before the review of #461	theorem
 E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.principalSubst_ne_of_free	TranscendentalSyntax.MLL.LocalisedStellar.principalSubst_ne_of_free	essential		theorem
 E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.relocate_holds_payload	TranscendentalSyntax.MLL.LocalisedStellar.relocate_holds_payload	essential		theorem
 E4	Probe.ReusablePayloads	TranscendentalSyntax.MLL.ProbeR00.rename_eq_var	TranscendentalSyntax.MLL.LocalisedStellar.rename_eq_var	essential		theorem
@@ -378,7 +378,7 @@ E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.starPartition_frozen_if
 E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.starPartition_of_erasedEquivalent	TranscendentalSyntax.MLL.LocalisedStellar.starPartition_of_erasedEquivalent	essential		theorem
 E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.starPartition_relocate_iff	TranscendentalSyntax.MLL.LocalisedStellar.starPartition_relocate_iff	essential		theorem
 E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.starPartition_rootIdent	TranscendentalSyntax.MLL.LocalisedStellar.starPartition_rootIdent	essential		theorem
-E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.subst_siteRay	-	replaceable	LocalisedStellar.subst_siteRay (model, GNetFusion)	theorem
+E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.subst_siteRay	-	replaceable	LocalisedStellar.subst_siteRay (model, Core since #460; it was in GNetFusion)	theorem
 E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.swapPos	TranscendentalSyntax.MLL.LocalisedStellar.swapPos	essential		abbrev
 E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.swapRel	TranscendentalSyntax.MLL.LocalisedStellar.swapRel	essential		abbrev
 E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.swapRel_moves	TranscendentalSyntax.MLL.LocalisedStellar.swapRel_moves	essential		theorem
@@ -394,9 +394,9 @@ E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.counit_discrete	Tr
 E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.counit_plain_composite	TranscendentalSyntax.MLL.LocalisedStellar.counit_plain_composite	essential		theorem
 E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.counit_reach	TranscendentalSyntax.MLL.LocalisedStellar.counit_reach	essential		theorem
 E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.d4	TranscendentalSyntax.MLL.LocalisedStellar.comonoid_classification	essential		theorem
-E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.decide_true_of	TranscendentalSyntax.MLL.LocalisedStellar.decide_true_of	essential		theorem
+E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.decide_true_of	-	replaceable	decide_eq_true (Lean core): its only user, erasePlain_eq_self, is replaced (E4, #461)	theorem
 E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.discard_leaf	TranscendentalSyntax.MLL.LocalisedStellar.discard_leaf	essential		theorem
-E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.erasePlain_eq_self	TranscendentalSyntax.MLL.LocalisedStellar.erasePlain_eq_self	essential		theorem
+E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.erasePlain_eq_self	-	replaceable	LocalisedStellar.erasePlain_eq_self_of_not_plain (model, Recognition): the same statement (type hash), found by E4's duplicate check (#461)	theorem
 E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.exists_perm_var	TranscendentalSyntax.MLL.LocalisedStellar.exists_perm_var	essential		theorem
 E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.inTriple_address	TranscendentalSyntax.MLL.LocalisedStellar.inTriple_address	essential		theorem
 E4	Probe.ReusableUniqueness	TranscendentalSyntax.MLL.ProbeR00.starPartition_copy_iff	TranscendentalSyntax.MLL.LocalisedStellar.starPartition_copy_iff	essential		theorem
@@ -1652,7 +1652,7 @@ E6	Probe.R00Objects	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.negParObj
 E6	Probe.R00Objects	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.Generated.isReusable	TranscendentalSyntax.MLL.LocalisedStellar.Generated.isReusable	kept (re-audit)	the generated subcategory lies in the reusable class; a recorded result (R00Axioms list)	theorem
 E7	Probe.R00TypedArrows	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.typedStar_X	TranscendentalSyntax.MLL.LocalisedStellar.typedStar_X	kept (re-audit)	h_x is the axiom's vehicle wire u v (rfl): K3's identity in the model's own terms	theorem
 E7	Probe.R00TypedArrows	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.typedClass_X_isCMor	TranscendentalSyntax.MLL.LocalisedStellar.typedClass_X_isCMor	kept (re-audit)	F(x) is a comonoid morphism; a recorded result (7228641003), implied by typedClass_isCMor	theorem
-E4	Probe.ReusableAssembly	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.tensorCount_eq_zero	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.tensorCount_eq_zero	kept (re-audit)	a ⅋ of negative literals has no tensor: the easy direction of D4's no-tensor step	theorem
+E4	Probe.ReusableAssembly	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.tensorCount_eq_zero	-	replaceable	LocalisedStellar.tensorCount_negPar (model, NegParArrows, E1): the same statement (type hash), found by E4's duplicate check (#461)	theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.copyArrow_polar	TranscendentalSyntax.MLL.LocalisedStellar.copyArrow_polar	kept (re-audit)	δ_A has a polar pair in every star, so it is a G-net's star set; stated in the module header	theorem
 E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.placedTensors_discard	TranscendentalSyntax.MLL.LocalisedStellar.ReusableShape.placedTensors_discard	kept (dependency)	a helper; ported only as starCount_discard's dependency	theorem
 E4	Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.starCount_discard	TranscendentalSyntax.MLL.LocalisedStellar.starCount_discard	kept (re-audit)	D4's step 1 for ε, listed with starCount_copy in the record (7227598704)	theorem
