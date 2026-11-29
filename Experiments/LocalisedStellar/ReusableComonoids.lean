@@ -21,7 +21,10 @@ reconstruction in the main library.
   equality of classes (`cls_eq`, `cls_eq_iff`), Shulman's composite of classes is the class of the
   composite of representatives (`homComp_cls`), the action is naming (`homAct_cls`), and `1_A` is
   the class of the canonical identity at the roots (`admStar_idt`, from `homAct_swap_homIdent`).
-  `CommParComonoid` stays a predicate on representatives, not a second category of comonoids.
+  `CommParComonoid` stays a predicate on representatives, not a second category of comonoids: its
+  comonoids meet the abstract `IsComonoid`, `StarPoly` and cotensor interfaces through this bridge,
+  up to `~ps`, and they are objects of the one canonical adapter,
+  `comonoidCategory (admStar hMGU)` (`LocalisedStellar.ComonoidCategoryData`).
 - *The objects* (`negParObj`, `literalObj`, `cobj_nonempty`). For a negative `⅋`-product `A`
   (`IsNegPar A`, the one inductive of `LocalisedStellar.NegParArrows`), `negParObj hMGU A hA` is
   `A` with the classes of the canonical `δ_A` and `ε_A` (`copyArrow A`, `discardArrow A`), an object
@@ -30,7 +33,9 @@ reconstruction in the main library.
 - *Fox's theorem, non-vacuously* (`fox_negPar`, `fox_literals`). On two reusable objects, Fox's
   object `parObj`, with Fox's projections, is a product in `C` (`IsProductIn`, which is `IsProd`
   in `comonoidCategory (admStar hMGU)` by `isProductIn_iff_isProd`); for instance `Yᵢ ⅋ Yⱼ` of `Yᵢ`
-  and `Yⱼ`. The projections of `Yᵢ ⅋ Yᵢ` differ (`proj_ne_literal`).
+  and `Yⱼ`. The universal property holds among the arrows of `C`, which preserve both copy and
+  discard (`IsCMor`: `PresDelta` and `PresEps`), not among all admissible arrows. The projections
+  of `Yᵢ ⅋ Yᵢ` differ (`proj_ne_literal`).
 - *Fox's structure is the canonical one* (`structure_eq_negParObj`, `eq_negParObj`,
   `parObj_negParObj`, `fox_negPar_canonical`). Every commutative `⅋`-comonoid of `admStar` on a
   negative `⅋`-product is the canonical one, so every object of `C` on it is `negParObj`; in
@@ -49,7 +54,9 @@ after it use D4's uniqueness up to `~ps`, for D4 (ii), `CommParComonoid`: the la
 `comonoid_classification`, which is `commParComonoid_unique`. Its equality, `~ps`, is the equality
 of `admStar`'s classes, so it gives equal classes. D4's uniqueness up to `~E` for (i),
 `CounitCocomm`, to which E4's `counitCocomm_of_commParComonoid` weakens (ii), is not used here:
-`~E` compares the erasures of plain rays, and it is not the equality of `admStar`'s classes.
+`~E` compares the erasures of plain rays, and it is not the equality of `admStar`'s classes. The
+classification of the objects (`structure_eq_negParObj`, `eq_negParObj`, `isReusable_iff`) is thus
+derived from D4, `comonoid_classification`, through the bridge; nothing of D4's proof is repeated.
 
 **What some names mean, exactly.**
 - `IsReusable Z` is `∃ A, ∃ hA : IsNegPar A, Z = negParObj hMGU A hA`, an object equal to a
@@ -64,8 +71,9 @@ of `admStar`'s classes, so it gives equal classes. D4's uniqueness up to `~E` fo
   `LocalisedStellar.TermCategory`), and exclude none; nor do they exclude weakly terminal objects.
 
 **Hypotheses.** `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)`, the
-library's assumption on unification, is the first explicit argument of every declaration here, and
-it is never discharged. Beyond it, and the objects and formulas named, the theorems assume exactly:
+library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
+is the first explicit argument of every declaration here, and it is never discharged. Beyond it,
+and the objects and formulas named, the theorems assume exactly:
 - `isComonoid_of_commParComonoid`: `h : CommParComonoid hMGU A δ ε`;
   `exists_commParComonoid_of_isComonoid`: `h : IsComonoid (admStar hMGU) A δ ε`;
 - `negParObj_carrier`: `hA : IsNegPar A`; `fox_negPar`, `parObj_negParObj` and
@@ -79,15 +87,16 @@ it is never discharged. Beyond it, and the objects and formulas named, the theor
 
 `negParObj` takes `hA : IsNegPar A`, and `literalObj` an index.
 
-**Copying.** The comonoid laws hold for the objects; copying commutes with the comonoid morphisms
-only, by (M1), which is what makes them arrows of `C`. Nothing here says that copying commutes with
-arbitrary admissible arrows. Nor is it N2's separate duplication of arbitrary admissible members by
-one device (`LocalisedStellar.UniformDuplicator`), a different law, excluded there under its
-hypotheses.
+**Copying.** The comonoid laws hold for the objects; the arrows of `C` preserve both copy and
+discard, by (M1) and (M2), which is what makes them arrows of `C`. Nothing here says that copying
+commutes with arbitrary admissible arrows. Nor is it N2's separate duplication of arbitrary
+admissible members by one device (`LocalisedStellar.UniformDuplicator`), a different law, excluded
+there under its hypotheses.
 
 **Source contract.** The localised stellar model of `LocalisedStellar.Core`, whose header states
-its contract in full, in the regime R00: intrinsic polarity, the one-class pole, H3 and static
-saturation, under the hypotheses H1–H4. It works on the library's ray-injective execution (ES2022
+its contract in full, in the regime R00, the repaired model: intrinsic polarity, the one-class
+pole, the localised universe, admissibility, static saturation and the wired cut, under the
+hypotheses H1–H4; not ES2022 as printed. It works on the library's ray-injective execution (ES2022
 Def 2.27 read through ES2020 Def 18 and thesis §49.16), with ES2022's correctness, counting correct
 saturated classes. The contract of Fox's theorem, Theorem T and the objects in R00, as agent PP's
 package (§5) states it: `hMGU` is taken wherever a composite occurs, and never discharged; R00's `C`
@@ -102,6 +111,13 @@ without units and composites by `repComp`.
 - That Fox's object is the canonical one without D4: that uses D4's uniqueness up to `~ps`.
 - Naturality of copying for arbitrary arrows (above), a terminal completion of `C` (above), or a
   closure of the reusable objects under isomorphism.
+- From D4 or from these objects, a general exponential modality, natural copying for arbitrary
+  arrows, or dependent comprehension: nothing here states or suggests any of them. Nor do the
+  reusable objects make `C` a cartesian category: Fox gives binary products, and `C` has no terminal
+  object.
+- Fox's universal property among all admissible arrows: it holds among the arrows of `C`.
+- That interaction tests alone determine the reusable sector: admissibility is supplied from
+  outside, as the class of admissible arrows, and the objects are built on it.
 - K3, the term category of R00, or any relation between them and `C`: later PRs of the package
   (E7–E12).
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
@@ -159,8 +175,9 @@ The module header is new. Docstrings are made exact, with no change to any state
 "in L1's sense" and "in this probe's sense" name `CommParComonoid` and `IsComonoid`; "a `⅋` of
 negative literals" is "a negative `⅋`-product", `IsNegPar`; `negParObj`'s names its structure;
 `Generated`'s says that it is a class of objects; the four discharged theorems drop "given D4's
-uniqueness" and name it; and the docstrings of `negParObj_carrier` and `isReusable_iff` are new.
-Lines longer than 100 characters are broken, with no other change.
+uniqueness" and name it; the three `noTerminal` theorems say that they are relative; and the
+docstrings of `negParObj_carrier` and `isReusable_iff` are new. Lines longer than 100 characters are
+broken, with no other change.
 
 **Imports.** The module imports the two modules that own what it uses and that no other of them
 imports, minimised by the build and CheckImports:
@@ -305,12 +322,14 @@ inductive Generated : CObj (admStar hMGU) → Prop
       Generated ((admCotensor hMGU).parObj X Y)
 
 /-- **Theorem T on the generated subcategory**: the class contains every `Yᵢ`, and the full
-subcategory of `C` on it has no terminal object. -/
+subcategory of `C` on it has no terminal object. Relative: about the objects of `C`, not about a
+formal completion with a terminal object. -/
 theorem noTerminal_generated :
     (∀ i, Generated hMGU (literalObj hMGU i)) ∧ ¬ ∃ T₀, Cotensor.IsTerminalIn (Generated hMGU) T₀ :=
   ⟨Generated.literal, admCotensor_noTerminal hMGU (Generated hMGU) fun _ _ hX hY => .par hX hY⟩
 
-/-- **Theorem T in `C`, non-vacuously**: `C` has objects, and no terminal object. -/
+/-- **Theorem T in `C`, non-vacuously**: `C` has objects, and no object of `C` is terminal in `C`.
+Relative: about the objects of `C`, not about a formal completion with a terminal object. -/
 theorem noTerminal_C :
     Nonempty (CObj (admStar hMGU)) ∧
       ¬ ∃ T₀, Cotensor.IsTerminalIn (fun _ : CObj (admStar hMGU) => True) T₀ :=
@@ -388,7 +407,8 @@ theorem Generated.isReusable {Z : CObj (admStar hMGU)} (h : Generated hMGU Z) :
 
 /-- **Theorem T for all reusable objects**: the class of the reusable objects, the objects of `C`
 whose carrier is a negative `⅋`-product, contains every `Yᵢ`, and the full subcategory of `C` on
-it has no terminal object. -/
+it has no terminal object. Relative: about the objects of `C`, not about a formal completion with a
+terminal object. -/
 theorem noTerminal_negPar :
     (∀ i, IsReusable hMGU (literalObj hMGU i)) ∧
       ¬ ∃ T₀, Cotensor.IsTerminalIn (IsReusable hMGU) T₀ :=

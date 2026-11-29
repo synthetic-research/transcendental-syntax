@@ -15,7 +15,8 @@ model, this is an experimental alternative in the blueprint's sense (role X), no
 
 **The headlines**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with their exact
 hypotheses. `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)`, the
-library's assumption on unification, is the first explicit argument of both, and never discharged.
+library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
+is the first explicit argument of both, and never discharged.
 - `admCotensor_proj_ne`, with the binders `(hMGU) (Tc : CObj (admStar hMGU))`:
   `(admCotensor hMGU).proj₁ Tc Tc ≠ (admCotensor hMGU).proj₂ Tc Tc`.
 - `admCotensor_noTerminal`, with the binders `(hMGU) (O : CObj (admStar hMGU) → Prop)` and
@@ -59,8 +60,9 @@ nonempty families.
   `hx : x.1 ≠ v.1 ∧ x.1 ≠ v'.1`, for formulas `(C)` and `(D)`.
 
 **Source contract.** The localised stellar model of `LocalisedStellar.Core`, whose header states
-its contract in full, in the regime R00: intrinsic polarity, the one-class pole, H3 and static
-saturation, under the hypotheses H1–H4. It works on the library's ray-injective execution (ES2022
+its contract in full, in the regime R00, the repaired model: intrinsic polarity, the one-class
+pole, the localised universe, admissibility, static saturation and the wired cut, under the
+hypotheses H1–H4; not ES2022 as printed. It works on the library's ray-injective execution (ES2022
 Def 2.27 read through ES2020 Def 18 and thesis §49.16), with ES2022's correctness, counting correct
 saturated classes. The contract of Fox's theorem, Theorem T and the objects in R00, as agent PP's
 package (§5) states it: `hMGU` is taken wherever a composite occurs, and never discharged; R00's `C`
@@ -74,6 +76,9 @@ K's argument, in #58's research.
   that these theorems are not vacuous.
 - That weakly terminal objects are excluded, or that a formal completion with a terminal object is
   (above).
+- That interaction tests alone determine the arrows: the inequality uses admissibility, supplied
+  from outside as the class of admissible arrows, so nothing here shows that the tests determine
+  the reusable sector.
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
   `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
   interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus

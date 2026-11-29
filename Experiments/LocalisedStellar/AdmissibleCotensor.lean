@@ -16,7 +16,8 @@ main library.
 
 **The headlines**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with their exact
 hypotheses. `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)` is the
-library's assumption on unification, which every composite needs; it is never discharged.
+library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
+which every composite needs; it is never discharged.
 - `admStar hMGU : StarPoly Formula`, R00's admissible `∗`-polycategory: the duality
   `Formula.dual`; the hom-sets `Hom hMGU (isAdmissibleArrow_closed hMGU) Γ`, the classes of the
   admissible arrows over the root placement of `Γ` up to `PlainSiteEquivalent` (`~ps`); Shulman's
@@ -60,8 +61,10 @@ library's assumption on unification, which every composite needs; it is never di
 **The abstract interfaces, in R00.** `admStar hMGU` is a `StarPoly` whose hom-sets are classes, so
 E5's notions are read on classes: `IsComonoid (admStar hMGU)`, `PresDelta`, `PresEps` and `IsCMor`
 are equations of classes, that is `~ps` of representatives; `CObj (admStar hMGU)` are the objects
-of R00's `C`; and `comonoidCategory (admStar hMGU)` is R00's `C` itself, as `CategoryData`. Which
-objects `C` has, and how E3's comonoids on representatives (`CommParComonoid`) are objects of it, is
+of R00's `C`; and `comonoidCategory (admStar hMGU)` is R00's `C` itself, as `CategoryData`, the one
+canonical adapter. Its arrows preserve both the copy and the discard of their objects: `IsCMor` is
+(M1), `PresDelta`, and (M2), `PresEps`. Which objects `C` has, and how E3's comonoids on
+representatives (`CommParComonoid`, up to `~ps`) are objects of it, is
 `LocalisedStellar.ReusableComonoids`.
 
 **The other declarations' hypotheses.** `hMGU` is the first argument of each declaration that
@@ -77,8 +80,9 @@ takes it: explicit in the four headlines, and implicit, inferred from the other 
 - `cotensor_surj`, `named_rootCotensor` and `cotensor_apart`: nothing more.
 
 **Source contract.** The localised stellar model of `LocalisedStellar.Core`, whose header states
-its contract in full, in the regime R00: intrinsic polarity, the one-class pole, H3 and static
-saturation, under the hypotheses H1–H4. It works on the library's ray-injective execution (ES2022
+its contract in full, in the regime R00, the repaired model: intrinsic polarity, the one-class
+pole, the localised universe, admissibility, static saturation and the wired cut, under the
+hypotheses H1–H4; not ES2022 as printed. It works on the library's ray-injective execution (ES2022
 Def 2.27 read through ES2020 Def 18 and thesis §49.16), with ES2022's correctness, counting correct
 saturated classes. The contract of Fox's theorem, Theorem T and the objects in R00, as agent PP's
 package (§5) states it: `hMGU` is taken wherever a composite occurs, and never discharged; R00's `C`
@@ -94,9 +98,14 @@ research, and no priority is claimed.
   that copying commutes with an arrow, is asked of the comonoid morphisms only, and holds for them
   by definition. Nothing here says that `δ` commutes with an admissible arrow that is not a
   comonoid morphism.
-- A product among all admissible unary arrows: the product is among comonoid morphisms.
+- A product among all admissible unary arrows: Fox's universal property holds in `C`, among the
+  arrows that preserve copy and discard, not among all admissible arrows.
 - A terminal object, a unit of `⅋`, that the cotensor is unique up to isomorphism, or that its
   bijections are natural in `Λ`.
+- An exponential modality, or dependent comprehension: nothing here states or suggests either.
+- That interaction tests alone determine these arrows: admissibility is supplied from outside, as
+  the class of admissible arrows (`isAdmissibleArrow_closed`), so nothing here shows that the tests
+  determine the reusable sector.
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
   `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
   interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus

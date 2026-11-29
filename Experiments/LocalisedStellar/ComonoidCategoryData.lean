@@ -14,14 +14,16 @@ arrows, is that product (`isProductIn_iff_isProd`).
 The module is model-free. It imports only `LocalisedStellar.FoxTheorem` and
 `LocalisedStellar.CarrableTransfer`, and nothing in it is about stellar resolution or the localised
 stellar model ((V0) in #58, C3). R00's `C` is `comonoidCategory (admStar hMGU)`, and Fox's theorem
-in it is `admCotensor_fox_isProd` (`LocalisedStellar.AdmissibleCotensor`). Being model-independent
-does not put the module in the main library (review 33): like the two it imports, it is in the
-experiments (role X).
+in it is `admCotensor_fox_isProd` (`LocalisedStellar.AdmissibleCotensor`); R00's comonoids on
+representatives (E3's `CommParComonoid`, up to `~ps`) are objects of it through the bridge of
+`LocalisedStellar.ReusableComonoids`. Being model-independent does not put the module in the main
+library (review 33): like the two it imports, it is in the experiments (role X).
 
 **The adapter** (`comonoidCategory S`), exactly:
 - its objects are `CObj S`, the commutative `⅋`-comonoids `(A, δ, ε)`;
 - its arrows `X → Y` are the unary arrows that are comonoid morphisms, as a subtype,
-  `{f : S.Hom [S.dual X.carrier, Y.carrier] // IsCMor X Y f}`: (M1) and (M2);
+  `{f : S.Hom [S.dual X.carrier, Y.carrier] // IsCMor X Y f}`: (M1), `PresDelta`, and (M2),
+  `PresEps`, so that they preserve both the copy and the discard;
 - its composite `comp g f` is the unary composite `S.ucomp g.1 f.1`, a comonoid morphism by
   `PresDelta.ucomp` and `PresEps.ucomp`; its identity at `X` is `S.idt X.carrier`, one by
   `presDelta_idt` and `presEps_idt`;
@@ -88,6 +90,7 @@ bridge of R00 to its term category, a later PR of the package (E12), is to read 
 - A terminal object, a unit of `⅋`, a monoidal structure, a functor or any universal property but
   binary products; nor that a cotensor exists or that `C` has objects. In R00 the cotensor and the
   objects are in `LocalisedStellar.AdmissibleCotensor` and `LocalisedStellar.ReusableComonoids`.
+- An exponential modality, or dependent comprehension: nothing here states or suggests either.
 - The types are in `Type`, not in an arbitrary universe, as in the modules imported.
 
 **The public surface.** All seven declarations are public: the three new ones,
