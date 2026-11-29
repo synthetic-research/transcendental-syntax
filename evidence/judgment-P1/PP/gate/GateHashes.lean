@@ -204,8 +204,10 @@ partial def unfoldInlined (ctx : Ctx) (e : Expr) : Expr :=
     | .const c us =>
       match ctx.bodies.get? c with
       | some (ps, v) =>
-        let v := (v.instantiateLevelParams ps us).beta e.getAppArgs
-        some (unfoldInlined ctx (removeMIff ctx.miff (eraseArgs ctx.erase v)))
+        -- R2 erases the body's own arguments before the (already erased) arguments are substituted,
+        -- so that it is applied once to each occurrence.
+        let v := (eraseArgs ctx.erase (v.instantiateLevelParams ps us)).beta e.getAppArgs
+        some (unfoldInlined ctx (removeMIff ctx.miff v))
       | none => none
     | _ => none
 
@@ -267,7 +269,9 @@ def valueHash (env : Environment) (xf : Expr → MetaM Expr) (rn : Name → Name
 /-- The research-side form of a proof-erased expression: R2, R1 (with R2 after each unfolding), the
 renaming, and the namespace fallback for research constants the map does not list. -/
 def researchForm (ctx : Ctx) (e : Expr) : Expr × Array Name × Array Name :=
-  let e := removeMIff ctx.miff (eraseArgs ctx.erase e)
+  -- E12's fix: the callers have already applied R2's erasure; a second pass would erase the next
+  -- argument of `homOfFamHom` and `famHomOfHom` where they occur directly.
+  let e := removeMIff ctx.miff e
   let e := unfoldInlined ctx e
   let left := e.getUsedConstants.filter fun c => ctx.inlined.contains c || c == ctx.miff
   let e := renameExpr ctx.renames e
