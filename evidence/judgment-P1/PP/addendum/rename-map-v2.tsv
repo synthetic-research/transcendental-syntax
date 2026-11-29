@@ -180,10 +180,10 @@ E3	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.IsNegPar	-	replaceable	
 E3	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.copyArrow	TranscendentalSyntax.MLL.LocalisedStellar.copyArrow	essential		def
 E3	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.copyStar	TranscendentalSyntax.MLL.LocalisedStellar.copyStar	essential		def
 E3	Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.discardArrow	TranscendentalSyntax.MLL.LocalisedStellar.discardArrow	essential		def
-E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.dual_route_positive	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.dual_route_positive	essential		theorem
+E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.dual_route_positive	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.dual_route_positive	essential	moved to NegParArrows by E8 (#464), name, statement and proof unchanged	theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.literalAt	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.literalAt	essential		theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.rootIdent_eq	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.rootIdent_eq	essential		theorem
-E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.route_negative	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.route_negative	essential		theorem
+E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.route_negative	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.route_negative	essential	moved to NegParArrows by E8 (#464), name, statement and proof unchanged	theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.wires_eq	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.wires_eq	essential		theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.wit_dual_discrete	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.wit_dual_discrete	essential		theorem
 E3	Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.wit_oneBlock	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar.wit_oneBlock	essential		theorem
@@ -778,14 +778,14 @@ E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_erase
 E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_erasedPos_inj	-	replaceable	erasedPos_inj	theorem
 E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_erasedPos_lt	-	replaceable	erasedPos_lt	theorem
 E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_erasedPos_unerasedPos	-	replaceable	erasedPos_unerasedPos	theorem
-E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_fused	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.fused	essential		abbrev
-E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_fused_cases	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.fused_cases	essential		theorem
+E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_fused	-	replaceable	oneStarRays (R00OneStarCut, E7)	abbrev
+E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_fused_cases	-	replaceable	oneStarRays_cases	theorem
 E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_getElem_eraseIdx_erasedPos	-	replaceable	getElem_eraseIdx_erasedPos	theorem
-E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_getElem_fused_left	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.getElem_fused_left	essential		theorem
-E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_getElem_fused_right	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.getElem_fused_right	essential		theorem
-E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_isNegativeRoute	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.isNegativeRoute_of_negPar	essential		theorem
+E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_getElem_fused_left	-	replaceable	getElem_oneStarRays_left	theorem
+E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_getElem_fused_right	-	replaceable	getElem_oneStarRays_right	theorem
+E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_isNegativeRoute	-	replaceable	IsNegPar.route_negative (NegParArrows, moved there from ReusableObjects by E8)	theorem
 E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_isSome_starsOf	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.isSome_starsOf	essential		theorem
-E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_length_fused	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.length_fused	essential		theorem
+E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_length_fused	-	replaceable	length_oneStarRays	theorem
 E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_link₂	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.link₂	essential		theorem
 E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_lt_of_starsOf	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.lt_of_starsOf	essential		theorem
 E8	Probe.R00MultiCut	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.mc_ownerAt	TranscendentalSyntax.MLL.LocalisedStellar.MultiCut.ownerAt	essential		def
