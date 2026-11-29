@@ -141,13 +141,16 @@ use Theorem D2 (`LocalisedStellar.AdmissibleSeparation`).
 - A result of the sources: D4 is agent D's theorem in #58's research, not a statement of ES2022 or
   the thesis; no priority is claimed for it.
 
-**The public surface.** All 137 declarations are public, and none is private, as the promotion's
-map keeps them:
+**The public surface.** All 135 declarations are public, and none is private, as the promotion's
+map keeps them. Two more were here: `IsNegPar.route_negative` and `IsNegPar.dual_route_positive`,
+the signs of the leaves of a negative `⅋`-product and of its dual, moved unchanged to
+`LocalisedStellar.NegParArrows`, the owner of `IsNegPar`, by PR E8 of the promotion, so that
+`LocalisedStellar.MultiCut` uses them without D4's machinery; this module uses them through its
+import of `LocalisedStellar.NegParArrows`.
 - the headline `commParComonoid_copyArrow` and its six laws above;
 - the notions `copyStar`, `copyArrow`, `discardArrow`, `CounitCocomm` and `CommParComonoid`;
-- on negative `⅋`-products: `IsNegPar.route_negative`, `IsNegPar.dual_route_positive`,
-  `IsNegPar.wit_oneBlock`, `IsNegPar.wit_dual_discrete`, `IsNegPar.literalAt`, `IsNegPar.wires_eq`
-  and `IsNegPar.rootIdent_eq`;
+- on negative `⅋`-products: `IsNegPar.wit_oneBlock`, `IsNegPar.wit_dual_discrete`,
+  `IsNegPar.literalAt`, `IsNegPar.wires_eq` and `IsNegPar.rootIdent_eq`;
 - membership and admissibility: `copyArrow_rayRef`, `discardArrow_rayRef`, `copyArrow_isSome`,
   `discardArrow_isSome`, `copyPlacement_sites`, `discardPlacement_sites`, `copyPlacement_sign`,
   `discardPlacement_sign`, `copyArrow_rayRef'`, `copyArrow_rayRef_of`, `copyArrow_sign`,
@@ -376,31 +379,6 @@ theorem discardArrow_isSome {A : Formula} {k : Nat} :
   rw [RawConstellation.ofList_isSome_iff, List.length_map]
 
 end Rays
-
-/-! ## A `⅋` of negative literals -/
-
-section NegPar
-
-/-- **Every leaf of a `⅋` of negative literals is negative.** -/
-theorem IsNegPar.route_negative : ∀ {A : Formula}, IsNegPar A → ∀ {π : List Branch},
-    π ∈ A.leafRoutes → LocalisedStellar.isNegativeRoute A π = true
-  | _, .negAtom _, π, h => by
-      simp only [Formula.leafRoutes, List.mem_singleton] at h
-      subst h
-      rfl
-  | _, .par hB hC, π, h => by
-      simp only [Formula.leafRoutes, List.mem_append, List.mem_map] at h
-      rcases h with ⟨π', hπ', rfl⟩ | ⟨π', hπ', rfl⟩
-      · exact hB.route_negative hπ'
-      · exact hC.route_negative hπ'
-
-/-- **Every leaf of its dual is positive.** -/
-theorem IsNegPar.dual_route_positive {A : Formula} (hA : IsNegPar A) {π : List Branch}
-    (h : π ∈ A.leafRoutes) : LocalisedStellar.isNegativeRoute A.dual π = false := by
-  rw [isNegativeRoute_dual A h, hA.route_negative h]
-  rfl
-
-end NegPar
 
 /-! ## The placements of the canonical structure -/
 

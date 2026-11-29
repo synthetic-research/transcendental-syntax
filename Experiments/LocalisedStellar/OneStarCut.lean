@@ -99,7 +99,9 @@ results hold for Eng–Seiller's calculus without qualification.
 
 **What is not claimed.**
 - Composites of constellations with more than one star, or with more than one link between them:
-  later PRs of the package (E8, E10).
+  at a negative `⅋`-product, one link per leaf, with at most one cut ray in each star, in
+  `LocalisedStellar.MultiCut` (E8), and with several cut rays in a star in a later PR of the
+  package (E10).
 - Anything about classes: the composite is computed on representatives; its use for classes of
   `admStar` is `LocalisedStellar.UnaryComposites`'.
 - That `erasedPos` means anything at the removed position.

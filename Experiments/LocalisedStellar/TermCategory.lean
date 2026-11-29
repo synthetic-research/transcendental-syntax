@@ -91,9 +91,10 @@ No `hMGU`.
 constellation, no execution and no `hMGU`. Fam_×(M) is the term level of the regime R00 of the
 localised stellar model ((V0) in #58, C3). K3 identifies it, on nonempty families, with the comonoid
 morphisms between negative `⅋`-products in R00's `C`: on the literals in
-`LocalisedStellar.UnaryComposites` (E7), and for families in later PRs of the package (E8–E10), with
-`hMGU`, on the library's ray-injective execution (ES2022 Def 2.27 read through ES2020 Def 18 and
-thesis §49.16, with ES2022's correctness); a later PR carries its results to `C` (the bridge, E12).
+`LocalisedStellar.UnaryComposites` (E7), for one input in `LocalisedStellar.FamilyProducts` (E8),
+and for several inputs in later PRs of the package (E9, E10), with `hMGU`, on the library's
+ray-injective execution (ES2022 Def 2.27 read through ES2020 Def 18 and thesis §49.16, with
+ES2022's correctness); a later PR carries its results to `C` (the bridge, E12).
 R00 is intrinsic polarity, the one-class pole, H3 and static saturation, under the hypotheses H1–H4
 of `LocalisedStellar.Core`'s header. Like the rest of the model, this is an experimental alternative
 in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction
@@ -104,8 +105,9 @@ qualification.
 
 **What is not claimed.**
 - Anything about constellations, execution or R00's `C`: that `M` types the comonoid morphisms
-  (K3) is `LocalisedStellar.UnaryComposites`' (E7) on the literals and later PRs' (E8–E10) for
-  families, and that results here hold in `C` is a later PR's (E12).
+  (K3) is `LocalisedStellar.UnaryComposites`' (E7) on the literals,
+  `LocalisedStellar.FamilyProducts`' (E8) for one input and later PRs' (E9, E10) for several
+  inputs, and that results here hold in `C` is a later PR's (E12).
 - That `M` is more than its definition: agent K's Lemma M is taken as the definition here, and its
   stellar characterisation, the membership and admissibility of K3's arrows, is in
   `LocalisedStellar.TypedArrows` (E7).

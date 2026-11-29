@@ -181,6 +181,8 @@ import Experiments.LocalisedStellar.TermCategoryLists
 import Experiments.LocalisedStellar.TypedArrows
 import Experiments.LocalisedStellar.OneStarCut
 import Experiments.LocalisedStellar.UnaryComposites
+import Experiments.LocalisedStellar.MultiCut
+import Experiments.LocalisedStellar.FamilyProducts
 import Experiments.LocalisedStellar.NoBinaryProducts
 import Experiments.LocalisedStellar.ErasedMatching
 import Experiments.LocalisedStellar.ErasedStarSites
