@@ -109,15 +109,17 @@ Def 2.27 read through ES2020 Def 18 and thesis §49.16), with ES2022's correctne
 saturated classes. The contract of Fox's theorem, Theorem T and the objects in R00, as agent PP's
 package (§5) states it: `hMGU` is taken wherever a composite occurs, and never discharged; R00's `C`
 is up to `~ps`; and `C` has no terminal object, so K3 is for nonempty families: on the literals in
-`LocalisedStellar.UnaryComposites` (E7), and for families in later PRs of the package (E8–E10).
+`LocalisedStellar.UnaryComposites` (E7), for one input in `LocalisedStellar.FamilyProducts` (E8),
+and for several inputs in later PRs of the package (E9, E10).
 D4 is used as `LocalisedStellar.ReusableUniqueness` states it, for formulas without units and
 composites by `repComp`.
 
 **What is not claimed.**
 - An equivalence of categories: `negParObjBijection` is a bijection of the types of objects, and
   says nothing about the arrows. The arrows of `C` are classified by K3, between literals in
-  `LocalisedStellar.UnaryComposites` (E7) and between families in later PRs of the package
-  (E8–E10); the named equivalence with the term category is E12's.
+  `LocalisedStellar.UnaryComposites` (E7), from a literal to a family in
+  `LocalisedStellar.FamilyProducts` (E8), and between families in later PRs of the package (E9,
+  E10); the named equivalence with the term category is E12's.
 - That Fox's object is the canonical one without D4: that uses D4's uniqueness up to `~ps`.
 - Naturality of copying for arbitrary arrows (above), a terminal completion of `C` (above), or a
   closure of the reusable objects under isomorphism.
@@ -129,7 +131,8 @@ composites by `repComp`.
 - That interaction tests alone determine the reusable sector: admissibility is supplied from
   outside, as the class of admissible arrows, and the objects are built on it.
 - K3, the term category of R00, or any relation between them and `C`: K3 on the literals is
-  `LocalisedStellar.UnaryComposites` (E7), and the rest is in later PRs of the package (E8–E12).
+  `LocalisedStellar.UnaryComposites` (E7), K3 for one input `LocalisedStellar.FamilyProducts` (E8),
+  and the rest is in later PRs of the package (E9–E12).
 - Anything about other regimes: R00 is one of the regimes investigated (R00, R10, R01 and R11;
   `docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
   interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus

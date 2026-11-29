@@ -149,9 +149,9 @@ qualification.
 **What is not claimed.**
 - An equivalence of categories stated as one theorem: that is a later PR's (E12's
   `famF_isEquivalence`, from E9's `famF_fullyFaithful` and E12's `reusableIsoFamObj`).
-- K3 for nonempty families: later PRs of the package (E8, E9). The empty family is not an
-  object of `C`: a terminal completion would be extra structure, which `C` does not have (E6's
-  `noTerminal_C`).
+- K3 for nonempty families: for one input in `LocalisedStellar.FamilyProducts` (E8), and for
+  several inputs in a later PR of the package (E9). The empty family is not an object of `C`: a
+  terminal completion would be extra structure, which `C` does not have (E6's `noTerminal_C`).
 - The injectivity of `i ↦ Yᵢ`, or of `famObj`, on objects.
 - That the explicit ray order is canonical: classes are up to `~ps`.
 - Naturality of anything: `F` is a bijection on each hom-set with identities and composition

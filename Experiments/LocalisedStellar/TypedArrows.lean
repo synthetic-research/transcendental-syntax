@@ -109,7 +109,8 @@ calculus without qualification.
 - That Lemma S gives the two-ray normal form of an arrow, or classifies its payloads (above).
 - Fact 0, or D2, beyond admissible-shaped constellations: they are used as proved, for `h_t` and
   `h_t′`, which are admissible.
-- K3 for families: later PRs of the package (E8, E9).
+- K3 for families: for one input in `LocalisedStellar.FamilyProducts` (E8), and for several inputs
+  in a later PR of the package (E9).
 
 **The public surface.** All 32 declarations are public, as the promotion's map and its re-audit
 keep them: `VarsAtZero`, `solvable_of_class_varsAtZero`, `typedStar`, `typedStar_X` (kept by the

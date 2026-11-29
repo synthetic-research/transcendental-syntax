@@ -599,6 +599,8 @@ Experiments.LocalisedStellar.TermCategoryLists	X
 Experiments.LocalisedStellar.TypedArrows	X
 Experiments.LocalisedStellar.OneStarCut	X
 Experiments.LocalisedStellar.UnaryComposites	X
+Experiments.LocalisedStellar.MultiCut	X
+Experiments.LocalisedStellar.FamilyProducts	X
 Experiments.LocalisedStellar.NoBinaryProducts	X
 Experiments.LocalisedStellar.ErasedMatching	X
 Experiments.LocalisedStellar.ErasedStarSites	X

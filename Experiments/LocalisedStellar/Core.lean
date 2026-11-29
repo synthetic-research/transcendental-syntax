@@ -175,6 +175,11 @@ K3's unary arrows `h_t`: Lemma M in the model, their classes `F(t)`, and Lemma S
 one-star members with one link, `LocalisedStellar.UnaryComposites` K3 on the literals: the comonoid
 morphisms `Yᵢ → Yᵢ′` of R00's `C` are the classes of the typed unary terms, by a bijection on each
 hom-set that preserves identities and composition,
+`LocalisedStellar.MultiCut` the multi-link composite, the wired cut at a negative `⅋`-product, one
+link per leaf, of two constellations whose stars hold at most one cut ray each,
+`LocalisedStellar.FamilyProducts` the products of literals in R00's `C` and K3 for one input: the
+comonoid morphisms `Yᵢ → famObj (j :: l)` are the tuples of typed unary terms, by a bijection on
+each hom-set, pointwise, for nonempty families,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -374,7 +379,12 @@ Lemma M in the model and Lemma S at the literals, the one-star composite, and K3
 that the comonoid morphisms between literals of R00's `C` are the classes of the typed unary terms,
 by a bijection on each hom-set that preserves identities and composition, which are in
 `LocalisedStellar.TypedArrows`, `LocalisedStellar.OneStarCut` and
-`LocalisedStellar.UnaryComposites`; Q's Theorem 1, no
+`LocalisedStellar.UnaryComposites`; the multi-link composite, the wired cut at a negative
+`⅋`-product, one link per leaf, of two constellations whose stars hold at most one cut ray each,
+which is in `LocalisedStellar.MultiCut`; the products of literals in R00's `C` and K3 for one input,
+that the comonoid morphisms from a literal to a nonempty family are the tuples of typed unary terms,
+by a bijection on each hom-set, pointwise, which are in `LocalisedStellar.FamilyProducts`; Q's
+Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at
 most one site ray at each site duplicates separately at most one admissible member up to `~E`, and
