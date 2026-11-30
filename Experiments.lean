@@ -5,6 +5,8 @@ import Experiments.CaseTyped.Constellations
 import Experiments.CaseTyped.Bundles
 import Experiments.CaseTyped.Diagrams
 import Experiments.CaseTyped.Shadows
+import Experiments.CaseTyped.Behaviours
+import Experiments.CaseTyped.Execution
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
