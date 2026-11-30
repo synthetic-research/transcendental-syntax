@@ -341,8 +341,9 @@ def ArrowRel (L : Location S) (i o : StableSite) (Φ : RawConstellation signatur
       s.2 q = LocalisedStellar.siteRay false o t ∧
       ∃ σ, ClosedSorted S Γ σ ∧ Term.subst σ π = a ∧ Term.subst σ t = b
 
-/-- **Exhaustive at the input `i` of sort `τ`** (B19, H report l. 196; ledger S0.sequent): every
-closed value of `τ` is an instance of some star's guard at `i`. -/
+/-- **Exhaustive at the input `i` of sort `τ`** (B19; ledger S0.sequent; H report l. 60, "every
+ground point meets exactly one alternative", and ll. 474–475): every closed value of `τ` is an
+instance of some star's guard at `i`. -/
 def ExhaustiveAt (L : Location S) (i : StableSite) (τ : CaseSort S.Base)
     (Φ : RawConstellation signature) : Prop :=
   ∀ a, IsValue S τ a → ∃ k s Γ p π, Φ k = some s ∧ (∀ j, RayTyped S L Γ (s.2 j)) ∧

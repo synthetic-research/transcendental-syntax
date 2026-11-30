@@ -16,7 +16,8 @@ Definitions only.
   Lemma B: "a set G of one-ray consumers"; DT's candidates). `WellSortedFamily`: each in `T_τ`.
   `DisjointFamily`: pairwise non-unifiable, with R00's `Unifiable` (variables kept apart).
 - *Covering*: `FamilyCovers G v`, `v ∈ ⟦G⟧`; `ExhaustiveFamily`: every closed value of `τ` is
-  covered (H report l. 196, "exhaustive"; TFa brief l. 96).
+  covered (H report l. 346: "exhaustively and disjointly over ground τ-values"; TFa brief ll. 27,
+  83).
 - *Realisable sets* (`Realisable`): `⟦G⟧` for a nonempty, well-sorted, disjoint guard family (IF
   record 7238256438, l. 11, and IF report l. 16: "⟦G⟧ for some finite such G"; the empty set is not
   realisable, VIF report l. 17 and VIF record 7238905935 §3, l. 89, so the family is nonempty).
@@ -74,8 +75,8 @@ def DisjointFamily (G : GuardFamily S) : Prop :=
 def FamilyCovers (G : GuardFamily S) (v : Term signature) : Prop :=
   ∃ g ∈ G, InstanceSet S g.1 g.2 v
 
-/-- **An exhaustive family** (B19, H report l. 196; ledger S0.pres): every closed value of `τ` is an
-instance of some guard. -/
+/-- **An exhaustive family** (B19; ledger S0.pres; H report l. 346; TFa brief ll. 27, 83): every
+closed value of `τ` is an instance of some guard. -/
 def ExhaustiveFamily (τ : CaseSort S.Base) (G : GuardFamily S) : Prop :=
   ∀ v, IsValue S τ v → FamilyCovers S G v
 

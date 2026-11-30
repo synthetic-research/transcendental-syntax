@@ -133,7 +133,8 @@ def HMGU : Prop := ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature
 /-! ## The supplied syntax (B22) -/
 
 /-- **The copy `δ` at `i`**, `[+i(x), −o₀(x), −o₁(x)]` (B22; ledger S1.syntax): one star duplicating
-its input; `x` takes the sort of the sites (DT report l. 51; synthesis 7240184179 §4). -/
+its input; `x` takes the sort of the sites (DT report l. 56, `δ_B∘f`; synthesis 7240184179 §4).
+-/
 def copyStar (i o₀ o₁ : StableSite) : RawConstellation signature :=
   RawConstellation.ofList [listStar [LocalisedStellar.siteRay true i X,
     LocalisedStellar.siteRay false o₀ X, LocalisedStellar.siteRay false o₁ X]]
@@ -150,7 +151,8 @@ def diagStar (i o : StableSite) : RawConstellation signature :=
     LocalisedStellar.siteRay false o (pairTerm X X)]]
 
 /-- **`f ⅋ f`** (B22; ledger S1.syntax): two copies of `f`, relocated by `ρ₀` and `ρ₁` (DT report
-l. 52: "(f⅋f)∘δ renames [the fresh variables] apart"; each star keeps its own variables). -/
+l. 57: in "(f⅋f)∘δ_A", "t̃_k has its fresh variables renamed apart"; each star keeps its own
+variables). -/
 noncomputable def parTwice (ρ₀ ρ₁ : SiteRelocation) (f : RawConstellation signature) :
     RawConstellation signature :=
   (ρ₀.relocate f).disjointUnion (ρ₁.relocate f)
