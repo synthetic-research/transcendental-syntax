@@ -443,8 +443,9 @@ formula `C` and every address `w`, the members of `C^⊥` are the tests of `C`.
 - *Location*: both sides live at the formula's own location, since `C` and `C^⊥` have one
   (`formulaLocation_dual`, proved in `CaseTyped.Roles`).
 - *Disjointness*: none is assumed. The operands of a connective sit at the two children of `w`,
-  whose sites are apart (R00's `formulaSites_apart`), and the unions of their tests are tests at the
-  union, which is what `parC`'s second closure needs (`parC_iff`, proved in `CaseTyped.Roles`).
+  whose sites are apart (R00's `formulaSites_apart`), so a union of their tests has no link across
+  and is a test at the union: the hypothesis under which `parC`'s second closure changes nothing
+  (`parC_iff`, proved in `CaseTyped.Roles`), which a proof of this target discharges.
 - *Content*: an equality of members of `MemberUniverse` with tests of `TestUniverse`, so it includes
   that no member of an interpretation has an internal link: every site of the location is probed by
   a test with a ray there (VTb (d), plan §1.4, A1 (c)). At a case-typed literal it is
