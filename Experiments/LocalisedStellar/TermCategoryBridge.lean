@@ -176,10 +176,11 @@ in `C`'s notions (`CIsIso`, `parProj₁`, `CCone`, `CCone.IsPullback`, `CHasPull
 and the four slice notions) and the product lemmas (`TermCategoryBridge.IsProd`,
 `isProd_of_isProductIn`, `isIso_id`, `cancel_left`, `isProd_postIso`, `isProd_iso`,
 `isProd_assoc` and `iso_famObj_append`), 18 declarations, it is implicit, read off the arrows'
-types, as on the research branch. The 38 others do not take it, nor did the five that #468's S2
+types, as on the research branch. The 38 others do not take it; nor do the five that #468's S2
 moved to `LocalisedStellar.TermCategoryData` (`TermCategoryBridge.termCat` and TermCategory's four
-bridges), whose hypotheses its header states. Beyond it, and the indices, lists, families, objects,
-arrows, terms, homs and classes of stages that each statement names, the theorems assume exactly:
+bridges), whose hypotheses that module's header states. Beyond it, and the indices, lists,
+families, objects, arrows, terms, homs and classes of stages that each statement names, the
+theorems assume exactly:
 - `TermCategoryBridge.isProd_of_isProductIn`: `IsProductIn X Y P p₁ p₂`; `cancel_left`:
   `CIsIso u` and `u.comp a = u.comp b`; `isProd_postIso`: `IsProd p₁ p₂`, `CIsIso u` and
   `CIsIso v`; `isProd_iso`: `IsProd p₁ p₂` and `IsProd q₁ q₂`; `isProd_assoc`: `IsProd a q`,
@@ -420,8 +421,9 @@ statement and no import changes.
   `LocalisedStellar.TermCategoryCarrable`, which imports it, so that TermCategory's
   `Hom.IsIso.comp`, `carrable_of_isIso` and `Carrable.comp_isIso` can be `CategoryData`'s lemmas
   read in `termCat` instead of proofs of their own (the plan's choice 2, as approved). This module
-  has it in its closure, through `LocalisedStellar.TermCategoryZero`, and uses the five under the
-  same names; the variable declaration of the four bridges goes with them.
+  has `LocalisedStellar.TermCategoryData` in its closure, through
+  `LocalisedStellar.TermCategoryZero`, and uses the five under the same names; the variable
+  declaration of the four bridges goes with them.
 - *Headings*: those of sections 2 and 8 say where the five are.
 - *The header*: the public surface (89 declarations), the count of those that do not take `hMGU`
   (38), the hypotheses, the paragraphs that name `termCat` and the four bridges, and the imports'
