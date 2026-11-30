@@ -380,6 +380,7 @@ CaseTyped.b18TestFamilies	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.
 CaseTyped.biorthogonalFormula	Experiments.CaseTyped.Targets	base	target	G0.biorth	S0.*	7230024791,7238256438	target
 CaseTyped.copoints	Experiments.CaseTyped.Targets	base	target	G0.copoints	S0.*	7230024791,7230621504	target
 CaseTyped.copyLaw	Experiments.CaseTyped.Targets	base	target	G1.D4	S0.*,S1.syntax,S1.wire,L.hMGU	7236434619,7238091634	target
+CaseTyped.copyLawExecutions	Experiments.CaseTyped.Targets	base	target	G1.D4	S0.*,S1.syntax,S1.wire,L.hMGU	7236434619,7238091634	target
 CaseTyped.dEqualsDc	Experiments.CaseTyped.Targets	base	target	G0.DDc	S0.*,S1.wire	7227551312,7228702956,7284732686	target
 CaseTyped.equivCIffRel	Experiments.CaseTyped.Targets	base	target	G1.eqc	S0.*	7236434619,7238091634	target
 CaseTyped.exactness	Experiments.CaseTyped.Targets	base	target	G3.exact	S0.*	7238256438,7238905935	target

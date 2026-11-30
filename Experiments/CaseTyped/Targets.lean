@@ -36,6 +36,9 @@ parts of the definitions (the decision's requirements 1 and 5).
   candidates, `≃_c` is equality of the relations `R_f`.
 - `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
   `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive.
+- `copyLawExecutions` (G1.D4; the review of #474): on `copyLaw`'s domain, each of its cuts has an
+  execution, and every execution lies in the members' universe where `copyLaw` compares it, so the
+  law cannot hold by vacuity.
 - `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
@@ -75,7 +78,9 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
 
 **Choices made here, where the sources leave them open.**
 - *Executions are quantified universally* in `copyLaw` ("every execution of the cut"): executions
-  are unique up to presentation, a theorem to come, and `HMGU` gives one.
+  are unique up to presentation, a theorem to come, and `HMGU` gives one. That one exists, and lies
+  in the universe, is the separate target `copyLawExecutions`, so that the universal quantifier is
+  not vacuous (the review of #474).
 - *`≃_c` between tests* (in `copoints`) is `EquivC`, B20's one `≃_c`: the co-point stands in the
   member's slot and the interface tests observe it. The sources compare co-points this way (IF
   report l. 154: "∅ ≄_c ε: the observer [] separates them"), which the symmetry of P_sh (VH report
@@ -99,11 +104,11 @@ role swaps get from the definitions alone.
 `CaseTyped.PointTests` or `CaseTyped.Roles` proves them): `lemmaB` and `negativeTestRejection`
 (G0.lemmaB, the latter proved), `copoints` (G0.copoints), `typeMembers` (G0.members),
 `biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact,
-stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` (G1.D4), `dEqualsDc` (G0.DDc), and
-`polarGalois` (proved), `pshSymm`, `b18TestFamilies`, `interpDualC`, `testsDualC` and
-`arrowSequentTests` (G0.roles). Calibrations: the fixtures and their constellations,
-`fixtureNegativeSingleton` proved. Support: `rootSite`, `leafSite` and `theorem2Formula`. Supplied
-here: nothing. Generated here: nothing.
+stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and `copyLawExecutions` (G1.D4),
+`dEqualsDc` (G0.DDc), and `polarGalois` (proved), `pshSymm`, `b18TestFamilies`, `interpDualC`,
+`testsDualC` and `arrowSequentTests` (G0.roles). Calibrations: the fixtures and their
+constellations, `fixtureNegativeSingleton` proved. Support: `rootSite`, `leafSite` and
+`theorem2Formula`. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
 `CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
@@ -287,7 +292,11 @@ R_c-shaped candidate `f : A → B` between generated types, at `i = (0, [])` and
   copies of `f` relocated by `ρ₀` (to `(5, [l])` and `(3, [l])`) and `ρ₁` (to `(5, [r])` and
   `(3, [r])`);
 - *discard*: `ε_B ∘ f ≃_c ε_A` at `{i : A}` iff `f` is exhaustive; `ε_B` is `discardStar (2, [])`,
-  cut at `B` as above, and `ε_A` is `discardStar i`. -/
+  cut at `B` as above, and `ε_A` is `discardStar i`.
+
+The executions are quantified universally, for independence of the representative; that they exist
+on this domain and lie in the universe, so that neither side holds by vacuity, is the separate
+target `copyLawExecutions` (the review of #474). -/
 def copyLaw : Prop :=
   HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
@@ -307,6 +316,45 @@ def copyLaw : Prop :=
       ((∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
           EquivC (Location.single (rootSite 0) A) E (discardStar (rootSite 0))) ↔
         ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f)
+
+/-- **`copyLaw`'s executions exist and are adequate** (target; ledger G1.D4; the review of #474,
+issuecomment-7288615250: "add a separate execution existence/adequacy target on its domain so the
+law cannot be certified by vacuity"): with principal unifiers, on `copyLaw`'s domain (the same
+hypotheses), each of its three cuts, `δ_B ∘ f`, `(f ⅋ f) ∘ δ_A` and `ε_B ∘ f`, has an execution in
+the sense of `IsExecution` (`WiredCutExecution`: one star for each diagram class of the cut union, a
+variant of the frozen actualisation of a representative); and every execution of each lies in the
+members' universe at the location where `copyLaw` compares it, typed and with finite support.
+
+Without the first clause, `copyLaw`'s quantification over executions would hold because there is
+none; without the second, its `≃_c` would hold because both sides fail every test. Both are expected
+on this domain: an R_c-shaped `f` has one input and one output ray in each star, so every cut ray
+meets a wire, each diagram class is one star of `f` (two, one from each copy, for `f ⅋ f`) with its
+wires and the copy or the discard, nothing is frozen, and the actualised payloads keep their
+sorts. -/
+def copyLawExecutions : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
+    ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      ((∃ E₁, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁) ∧
+          ∀ E₁, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+            MemberUniverse ((Location.single (rootSite 0) A).union
+              ((Location.single (leafSite 3 .left) B).union
+                (Location.single (leafSite 3 .right) B))) E₁) ∧
+      ((∃ E₂, WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂) ∧
+          ∀ E₂, WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+            MemberUniverse ((Location.single (rootSite 0) A).union
+              ((Location.single (leafSite 3 .left) B).union
+                (Location.single (leafSite 3 .right) B))) E₂) ∧
+      ((∃ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E) ∧
+          ∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
+            MemberUniverse (Location.single (rootSite 0) A) E)
 
 /-- **`D = D_c` on the admissible wired-cut domain** (target; ledger G0.DDc, an addition: the
 decision's requirement 5; H's T3 setting, H report ll. 257–289; H report l. 189 and VH report §1.2
