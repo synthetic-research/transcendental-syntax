@@ -210,7 +210,8 @@ without qualification.
 - K3 for every nonempty family, `famF` with its bijections on the hom-sets between families and
   its identities and composites: `LocalisedStellar.FamilyFunctor`, which uses this module.
 - The explicit representative of `F(φ, t)` for several outputs, and composites where a star holds
-  several cut rays: a later PR of the package (E10).
+  several cut rays: `LocalisedStellar.ExplicitRepresentative` and
+  `LocalisedStellar.GeneralMultiCut` (E10).
 - The equivalence of categories stated as one theorem, and essential surjectivity onto all the
   objects of `C`: `famF_isEquivalence` and `reusableIsoFamObj`, in
   `LocalisedStellar.TermCategoryBridge` (E12).

@@ -603,6 +603,8 @@ Experiments.LocalisedStellar.MultiCut	X
 Experiments.LocalisedStellar.FamilyProducts	X
 Experiments.LocalisedStellar.Decomposition	X
 Experiments.LocalisedStellar.FamilyFunctor	X
+Experiments.LocalisedStellar.GeneralMultiCut	X
+Experiments.LocalisedStellar.ExplicitRepresentative	X
 Experiments.LocalisedStellar.TermCategoryBridge	X
 Experiments.LocalisedStellar.NoBinaryProducts	X
 Experiments.LocalisedStellar.ErasedMatching	X

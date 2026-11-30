@@ -141,7 +141,8 @@ these results hold for Eng–Seiller's calculus without qualification.
   decomposition in `LocalisedStellar.Decomposition`. There the chosen input occurrence, `FamHom`'s
   `φ`, is part of the morphism even when the output term is ground, and faithfulness distinguishes
   such homs (`famF_injective`); nothing here quotients by the values of the terms.
-- The explicit representative of the class `F(φ, t)`: a later PR (E10).
+- The explicit representative of the class `F(φ, t)`: `LocalisedStellar.ExplicitRepresentative`
+  (E10).
 - The family equivalence, with composition, identities, full faithfulness and essential
   surjectivity through E6's one adapter, and an equivalence of categories stated as one theorem:
   `LocalisedStellar.FamilyFunctor`'s `famF_fullyFaithful` (E9) gives the full faithfulness with

@@ -185,6 +185,11 @@ is `F(t) ∘ π_j` for exactly one input `j` and one typed unary term `t`, by a 
 hom-set, pointwise, `LocalisedStellar.FamilyFunctor` K3 for every nonempty family: `famF` is a
 bijection on each hom-set between nonempty families that preserves identities and composition, a
 fully faithful functor into R00's `C`, not an equivalence,
+`LocalisedStellar.GeneralMultiCut` the multi-link composite with several cut rays per star, the
+stars of the first constellation holding the cut rays of any number of leaves,
+`LocalisedStellar.ExplicitRepresentative` K3's explicit representative: `famF f` is the class of
+one constellation, one star for each input leaf carrying its outputs, proved admissible and
+identified, not assumed,
 `LocalisedStellar.TermCategoryBridge` the bridge from R00's term category to `C`: F3.4, F3.7 and
 F3.6 without the formal `0`, carried to `C` through K3, and K3 as one equivalence theorem: `famF`,
 with `(i, l) ↦ famObj (i :: l)` on the nonempty families, is fully faithful and essentially
@@ -398,6 +403,12 @@ for exactly one input `j` and one typed unary term `t`, by a bijection on each h
 and K3 for every nonempty family, that `famF` is a bijection on each hom-set between nonempty
 families that preserves identities and composition, a fully faithful functor into R00's `C`, not
 an equivalence, which are in `LocalisedStellar.Decomposition` and `LocalisedStellar.FamilyFunctor`;
+the multi-link composite with several cut rays per star, the wired cut at a negative `⅋`-product,
+one link per leaf, of two constellations, the stars of the first holding the cut rays of any number
+of leaves, which is in `LocalisedStellar.GeneralMultiCut`; K3's explicit representative, that
+`famF f` is the class of one constellation with one star for each input leaf, which carries that
+leaf's outputs, shown admissible and identified, not assumed, which is in
+`LocalisedStellar.ExplicitRepresentative`;
 the bridge from R00's term category to `C`, which carries F3.4, F3.7 and F3.6 without the formal
 `0` to `C` through K3, and K3 as one equivalence theorem, that `famF`, with
 `(i, l) ↦ famObj (i :: l)` on the nonempty families, is a fully faithful and essentially surjective
