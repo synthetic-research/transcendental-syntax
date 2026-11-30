@@ -12,9 +12,11 @@ ends and with Lean's equality (`CategoryData.categoryLaws`, below).
 The module is model-free. It imports only `LocalisedStellar.LawRecords`, for that link, and nothing
 in it is about stellar resolution or the localised stellar model ((V0) in #58, C3). It serves the
 bridge of the model's regime R00, `LocalisedStellar.TermCategoryBridge` (E12 of the promotion of
-R00), which reads it in the model's categories. It is not a library of general category theory: it
-holds the notions that the bridge states, in the form in which the bridge states them, and it is not
-meant to compete with one. Like `LocalisedStellar.LawRecords`, it is in the experiments (role X).
+R00), which reads it in the model's categories; from #468's S2 on, R00's term category is read in it
+below the bridge, by `LocalisedStellar.TermCategoryData`. It is not a library of general category
+theory: it holds the notions that the bridge states, in the form in which the bridge states them,
+and it is not meant to compete with one. Like `LocalisedStellar.LawRecords`, it is in the
+experiments (role X).
 
 **Categories as data** (`CategoryData`): objects `Obj`, arrows `Hom X Y`, a composition `comp g f`
 (`g ∘ f`), identities `id X`, and the two unit laws and associativity, as equalities. On it:
@@ -100,8 +102,10 @@ its four structures, and the link lemma, as the promotion's rename map files the
 lemmas that #468's S1 adds to `CategoryData`'s namespace, `IsIso.cancel_left`, `IsProd.swap` and
 `IsProd.assoc`. The headline theorems are the transfer theorems of `FullyFaithfulTransfer` and the
 link lemma. The invariance theorems are what the bridge uses to change the stages and the objects
-up to isomorphism, S1's three are what the bridge's product lemmas wrap, and the other
-declarations are the definitions they are stated with and the lemmas of their proofs.
+up to isomorphism, S1's three are what the bridge's product lemmas wrap, `IsIso.comp`,
+`carrable_of_isIso` and `Carrable.comp_iso` are what three of TermCategory's lemmas wrap, from
+#468's S2 on, and the other declarations are the definitions they are stated with and the lemmas of
+their proofs.
 
 **Hypotheses.** Every type is in `Type`: `Obj`, each `Hom X Y`, and the indices `I` of a transfer.
 Besides one category `𝒞`, or two, `𝒜` and `ℬ`, with a transfer `T`, and the objects, arrows and
@@ -137,11 +141,12 @@ The definitions `CospanEquiv.ofIsos` and `CospanEquiv.ofTarget` take isomorphism
 sources, with `𝒞.comp p α = p'` and `𝒞.comp σ β = σ'`, or an isomorphism `ψ` of the target, with
 `𝒞.comp ψ p = p'` and `𝒞.comp ψ σ = σ'`. No `hMGU`.
 
-**Axioms** (`#print axioms`), the same as on the research branch for the probe's 48: none, but
-`Classical.choice` for `CospanEquiv.ofIsos`, `CospanEquiv.ofTarget`, `Carrable.comp_iso`,
-`Carrable.iso_comp` and `Carrable.mono`, through `Classical.choose` in the two definitions. The link
-lemma uses `propext`, `Classical.choice` and `Quot.sound`, through the classical decision of
-whether two ends meet. The three lemmas of #468's S1 use none.
+**Axioms** (`#print axioms`): none, but `Classical.choice` for `CospanEquiv.ofIsos`,
+`CospanEquiv.ofTarget`, `Carrable.iso_comp` and `Carrable.mono`, through `Classical.choose` in the
+two definitions. For the probe's 48, these are the axioms on the research branch, but for
+`Carrable.comp_iso`, which used `Classical.choice` there, through `CospanEquiv.ofIsos`, and uses
+none from #468's S2 on (below). The link lemma uses `propext`, `Classical.choice` and `Quot.sound`,
+through the classical decision of whether two ends meet. The three lemmas of #468's S1 use none.
 
 **What is not claimed.**
 - Nothing about stellar resolution, its execution, the localised stellar model or R00. The
@@ -217,6 +222,25 @@ bridge's five product lemmas, `TermCategoryBridge.isIso_id`, `cancel_left`, `isP
 `IsProd.iso_comp` with `IsProd.swap`, `IsProd.iso` and `IsProd.assoc`, with their statements
 unchanged (`LocalisedStellar.TermCategoryBridge`'s header). The module stays what it was, the
 notions and lemmas that the bridge states and uses, not a library of general category theory.
+
+**Changes in #468's S2** (the plan of #468's section 2, issuecomment-7278319056, S2, approved with
+its constraints in issuecomment-7285254931). One proof changes; no statement, name or import does.
+- *`Carrable.comp_iso` is proved without choice.* Its proof was `HasPullback.transport` along
+  `CospanEquiv.ofIsos`, which takes the inverse of `α` by `Classical.choose`. It now takes the
+  inverse apart from `hα` inside the proof, as TermCategory's direct proof of
+  `Carrable.comp_isIso` did, and builds with it, explicitly, the equivalence of cospans from
+  `(p, σ)` to `(p ∘ α, σ)`, the identity on the second source; then `HasPullback.transport`, as
+  before. Its axioms shrink, from `Classical.choice` to none.
+- *Why.* TermCategory's `Hom.IsIso.comp`, `carrable_of_isIso` and `Carrable.comp_isIso` become
+  wrappers of `IsIso.comp`, `carrable_of_isIso` and `Carrable.comp_iso`, read in
+  `TermCategoryBridge.termCat`, which moves to the new `LocalisedStellar.TermCategoryData`. The
+  approval's constraints let no declaration gain an axiom through the consolidation, and
+  TermCategory's direct proofs used `propext` and `Quot.sound` only, as `termCat` does: through
+  the old `Carrable.comp_iso`, the wrapper of `Carrable.comp_isIso` would have gained
+  `Classical.choice`.
+- *Unchanged*, as the approval's constraints ask: `Carrable.iso_comp` and `Carrable.mono`, which go
+  through `CospanEquiv.ofTarget` and `CospanEquiv.ofIsos`, with `Classical.choice`; and the two
+  definitions themselves.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -650,10 +674,17 @@ def CospanEquiv.symm (e : 𝒞.CospanEquiv p σ p' σ') : 𝒞.CospanEquiv p' σ
 
 end CospanEquiv
 
-/-- **Carrability is invariant under an isomorphism of the source.** -/
+/-- **Carrability is invariant under an isomorphism of the source.** The equivalence of cospans
+from `(p, σ)` to `(p ∘ α, σ)` is built with the inverse that `hα` gives, taken apart inside the
+proof, so the proof chooses nothing (`CospanEquiv.ofIsos` would choose the inverse). -/
 theorem Carrable.comp_iso {Ob : 𝒞.Obj → Prop} {E E' Γ : 𝒞.Obj} {p : 𝒞.Hom E Γ}
-    (hp : 𝒞.Carrable Ob p) {α : 𝒞.Hom E' E} (hα : 𝒞.IsIso α) : 𝒞.Carrable Ob (𝒞.comp p α) :=
-  fun Δ hΔ σ => (hp Δ hΔ σ).transport (CospanEquiv.ofIsos hα (isIso_id Δ) rfl (𝒞.comp_id σ))
+    (hp : 𝒞.Carrable Ob p) {α : 𝒞.Hom E' E} (hα : 𝒞.IsIso α) : 𝒞.Carrable Ob (𝒞.comp p α) := by
+  obtain ⟨α', hαα', hα'α⟩ := hα
+  intro Δ hΔ σ
+  refine (hp Δ hΔ σ).transport
+    ⟨α', α, 𝒞.id Δ, 𝒞.id Δ, hα'α, hαα', 𝒞.id_comp _, 𝒞.id_comp _, fun u v h => ?_, fun u v h => ?_⟩
+  · rw [𝒞.assoc, 𝒞.cancel hαα', 𝒞.id_comp, h]
+  · rw [𝒞.id_comp, ← 𝒞.assoc, h]
 
 /-- **Carrability is invariant under an isomorphism of the target.** -/
 theorem Carrable.iso_comp {Ob : 𝒞.Obj → Prop} {E Γ Γ' : 𝒞.Obj} {p : 𝒞.Hom E Γ}
