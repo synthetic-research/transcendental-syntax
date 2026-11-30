@@ -336,8 +336,9 @@ in the category. It is `Cotensor.no_terminal`, with its hypotheses, read through
 theorem Cotensor.no_isTerminal (T : Cotensor S) (O : CObj S → Prop)
     (hO : ∀ X Y, O X → O Y → O (T.parObj X Y))
     (hne : ∀ X : CObj S, O X → T.proj₁ X X ≠ T.proj₂ X X) :
-    ¬ ∃ T₀, (comonoidCategory S).IsTerminal O T₀ :=
-  fun ⟨T₀, h⟩ => T.no_terminal O hO hne ⟨T₀, (isTerminalIn_iff_isTerminal O T₀).mpr h⟩
+    ¬ ∃ T₀, (comonoidCategory S).IsTerminal O T₀ := by
+  rintro ⟨T₀, h⟩
+  exact T.no_terminal O hO hne ⟨T₀, (isTerminalIn_iff_isTerminal O T₀).mpr h⟩
 
 end Terminal
 
