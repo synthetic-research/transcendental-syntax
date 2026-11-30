@@ -84,7 +84,8 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
 - *`≃_c` between tests* (in `copoints`) is `EquivC`, B20's one `≃_c`: the co-point stands in the
   member's slot and the interface tests observe it. The sources compare co-points this way (IF
   report l. 154: "∅ ≄_c ε: the observer [] separates them"), which the symmetry of P_sh (VH report
-  l. 255), the target `pshSymm`, makes the same as observing them by members.
+  l. 255), the target `pshSymm`, proved in `CaseTyped.Symmetry`, makes the same as observing them by
+  members.
 - *Sites.* The arrows' input is `(0, [])` and their output `(1, [])`, R00's root placement of
   `⊢ A^⊥, B`; the fixtures use the same, and `(2, [])` for an R00 site or a second case-typed site.
 
@@ -101,15 +102,15 @@ fixtures restate script verdicts; that the definitions reproduce them is what th
 (plan §5, "Risks": "A spec fixture may disagree with a script verdict"). Gate 0 proves three of
 them, elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton` in
 `CaseTyped.PointTests`, and `polarGalois` in `CaseTyped.Roles`, which also proves what the other
-role swaps get from the definitions alone.
+role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseTyped.Symmetry`.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
-`CaseTyped.PointTests` or `CaseTyped.Roles` proves them): `lemmaB` and `negativeTestRejection`
-(G0.lemmaB, the latter proved), `copoints` (G0.copoints), `typeMembers` (G0.members),
-`biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact,
-stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and `copyLawExecutions` (G1.D4),
-`dEqualsDc` (G0.DDc), and `polarGalois` (proved), `pshSymm`, `b18TestFamilies`, `interpDualC`,
-`testsDualC` and `arrowSequentTests` (G0.roles). Calibrations: the fixtures and their
+`CaseTyped.PointTests`, `CaseTyped.Roles` or `CaseTyped.Symmetry` proves them): `lemmaB` and
+`negativeTestRejection` (G0.lemmaB, the latter proved), `copoints` (G0.copoints), `typeMembers`
+(G0.members), `biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness`
+(G3.exact, stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and `copyLawExecutions`
+(G1.D4), `dEqualsDc` (G0.DDc), and `polarGalois` and `pshSymm` (proved), `b18TestFamilies`,
+`interpDualC`, `testsDualC` and `arrowSequentTests` (G0.roles). Calibrations: the fixtures and their
 constellations, `fixtureNegativeSingleton` proved. Support: `rootSite`, `leafSite` and
 `theorem2Formula`. Supplied here: nothing. Generated here: nothing.
 
@@ -385,7 +386,9 @@ convention, transported (`CaseTyped.Behaviours`), swaps roles in three places: `
 `membersOf` of `posLiteral`, again members standing as tests; and `parC` closes a second time. The
 targets below state what those uses need, as R00 proves it for its own interpretation: the polar
 Galois connection by role, the symmetry of `P_sh`, B18's test families, `interp_dual` and
-`tests_dual`, and the sequent's tests. No definition changes to make them hold. -/
+`tests_dual`, and the sequent's tests. No definition changes to make them hold. The Galois
+connection is proved in `CaseTyped.Roles` (`polarGalois_holds`), and the symmetry of `P_sh` in
+`CaseTyped.Symmetry` (`pshSymm_holds`). -/
 
 /-- **The negations by role form a Galois connection, with their own codomains** (target, proved in
 `CaseTyped.Roles`; ledger G0.roles, an addition: the review of #474, issuecomment-7288615250, its P1
@@ -408,11 +411,15 @@ def polarGalois : Prop :=
     (∀ B : PreBehaviour signature, (∀ T, B T → TestUniverse L T) →
       ∀ M, membersOf L (testsOf L (membersOf L B)) M ↔ membersOf L B M)
 
-/-- **`P_sh` is symmetric** (target; ledger G0.roles; plan §1.1, B15: "Swapping sides keeps it
-symmetric"; VH report l. 255): swapping the member and the test keeps the verdict, at every
-location. `PSh` puts the member first, as vh's `verdict` does, and nothing in its definition depends
-on the order but the indices of the union and the sides of the splits, which a swap exchanges. The
-role swaps below rest on it; by itself it does not identify `testsOf` with `membersOf`. -/
+/-- **`P_sh` is symmetric** (target, proved in `CaseTyped.Symmetry`: `pshSymm_holds`; ledger
+G0.roles; plan §1.1, B15: "Swapping sides keeps it symmetric"; VH report l. 255): swapping the
+member and the test keeps the verdict, at every location. `PSh` puts the member first, as vh's
+`verdict` does, and nothing in its definition depends on the order but the indices of the union and
+the sides of the splits, which a swap exchanges. The proof relabels the stars of each diagram by the
+swap of `2i` and `2i + 1`, flips the side of each split in the vertex labels and the skeleton keys,
+keeps the partners and the edge-end labels, and carries the class count across
+(`ClassCount.transfer`). The role swaps below rest on it; by itself it does not identify `testsOf`
+with `membersOf`. -/
 def pshSymm : Prop :=
   ∀ (S : SortSignature) (L : Location S) (M T : RawConstellation signature), PSh L M T ↔ PSh L T M
 
