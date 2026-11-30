@@ -44,7 +44,9 @@ constraints (issuecomment-7285254931).
 
 TermCategory's `Hom.IsIso` is `termCat`'s `IsIso` by definition, as its composite and identities
 are `termCat`'s. Its `Cone`, `HasPullback` and `Carrable` are its own, related to `CategoryData`'s
-by the bridges above, not by definition.
+by the bridges above, not by definition. So are its slice notions, which F3.4's module defines;
+their bridge, `TermCategoryBridge.termHasSlicePullback_iff`, is there, beside them, from #468's S3
+on (`LocalisedStellar.TermCategoryCarrable`).
 
 **Hypotheses.** Beyond the families, arrows and classes of stages that each statement names, the
 theorems assume exactly:
@@ -114,7 +116,10 @@ bridge too.
   `Hom.IsIso`, `Cone`, `HasPullback` and `Carrable`;
 - `LocalisedStellar.CarrableTransfer` (E0), which owns `CategoryData`, its `IsIso`, `Cone`,
   `HasPullback`, `Carrable`, `NoCone` and `NoWeak`, and `CategoryData.IsIso.comp`. Its one import
-  is `LocalisedStellar.LawRecords`, so it adds two modules to TermCategory's closure.
+  is `LocalisedStellar.LawRecords`, which imports nothing. So this module's closure is
+  TermCategory's with these two modules added: they are added to the adapter's closure, relative to
+  TermCategory's, not to TermCategory's own closure, which does not change (corrected in #468's S3,
+  as the review of #473 asks).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
