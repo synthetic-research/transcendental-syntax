@@ -81,16 +81,19 @@ and GC's results; any sort signature for Lemma B, for IF's exactness theorem (wi
 finite signature and inhabited sorts, with Z2 built into `InT`) and for `D = D_c`. Single-leaf
 stages only; `⅋`-stages and the `×` form of the copy law are later (plan §3, D-5 and "⅋-stages").
 
-**What is not claimed.** That any target or fixture holds: they are statements for review. The
+**What is not claimed here.** That any target or fixture holds: they are statements for review. The
 fixtures restate script verdicts; that the definitions reproduce them is what the proofs will check
-(plan §5, "Risks": "A spec fixture may disagree with a script verdict").
+(plan §5, "Risks": "A spec fixture may disagree with a script verdict"). Gate 0 proves two of them,
+elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton`, in
+`CaseTyped.PointTests`.
 
-**Ledger** (plan §4). Scope: base. Targets (kind target, lean target): `lemmaB` and
-`negativeTestRejection` (G0.lemmaB), `copoints` (G0.copoints), `typeMembers` (G0.members),
-`biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact,
-stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` (G1.D4) and `dEqualsDc` (G0.DDc).
-Calibrations: the fixtures and their constellations. Support: `rootSite`, `leafSite` and
-`theorem2Formula`. Supplied here: nothing. Generated here: nothing yet.
+**Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
+`CaseTyped.PointTests` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, the latter
+proved), `copoints` (G0.copoints), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
+`memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel`
+(G1.eqc), `copyLaw` (G1.D4) and `dEqualsDc` (G0.DDc). Calibrations: the fixtures and their
+constellations, `fixtureNegativeSingleton` proved. Support: `rootSite`, `leafSite` and
+`theorem2Formula`. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
 `CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
