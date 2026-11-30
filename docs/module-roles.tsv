@@ -426,6 +426,8 @@ Experiments.CaseTyped.Shadows	X
 Experiments.CaseTyped.Behaviours	X
 Experiments.CaseTyped.Execution	X
 Experiments.CaseTyped.Targets	X
+Experiments.CaseTyped.Roles	X
+Experiments.CaseTyped.PointTests	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

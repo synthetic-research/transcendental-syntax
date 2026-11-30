@@ -14,9 +14,14 @@ Internal completeness, determinacy, D1-b, the copy law and `D = D_c` are theorem
 parts of the definitions (the decision's requirements 1 and 5).
 
 **The targets** (§3's Gate 0), each with its ledger item and the record it comes from.
-- `lemmaB` (IC1, Lemma B; G0.lemmaB; TFa record 7230024791 §1): a typed interface test against a
-  point is, up to pads, a disjoint family `G` of one-ray consumers and `k` blank stars, and the
-  shadow classes number `[G = ∅ or t unifies with a guard] + k`.
+- `lemmaB` (IC1, Lemma B; G0.lemmaB; TFa record 7230024791 §1, as corrected on 30 November 2026
+  after the review of #474, issuecomment-7288615250): a typed interface test with no `−` ray at the
+  site (`NoMinusRayAt`), against a point, is, up to pads, a disjoint family `G` of one-ray consumers
+  and `k` blank stars, and the shadow classes number `[G = ∅ or t unifies with a guard] + k`. For
+  every test of the universe the statement is false (`Fixtures.fixtureNegativeSingleton`).
+- `negativeTestRejection` (IC1's other branch; G0.lemmaB; the same correction): at `{o : τ}`, a test
+  with a `−` ray at `o` has no `+` ray there, and every point fails it, with at least two shadow
+  classes.
 - `copoints` (IC2, G2′; G0.copoints; TFa record §1): the co-points of a generated type are `∅` and
   the exhaustive disjoint families of consumers, and up to `≃_c` only `∅` and `ε` remain.
 - `typeMembers` (IC3 with G1 and IC5; G0.members; TFa record §3): the members of `⟦τ⟧` are the
@@ -31,17 +36,36 @@ parts of the definitions (the decision's requirements 1 and 5).
   candidates, `≃_c` is equality of the relations `R_f`.
 - `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
   `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive.
+- `copyLawExecutions` (G1.D4; the review of #474): on `copyLaw`'s domain, each of its cuts has an
+  execution, and every execution lies in the members' universe where `copyLaw` compares it, so the
+  law cannot hold by vacuity.
 - `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
 
+**The role swaps** (G0.roles, an addition: the review of #474, its P1 gate requirement), stated
+before any proof wave relies on the transported sequent convention: `polarGalois`, the negations by
+role as a Galois connection with their own codomains; `pshSymm`, the symmetry of `P_sh`;
+`b18TestFamilies`, the role swap of `posLiteral` and B18's test families, the points and the
+co-points; `interpDualC` and `testsDualC`, R00's `interp_dual` and `tests_dual` transported, at the
+formula's location; and `arrowSequentTests`, the tests of `⊢ A^⊥, B` as points ⊙ co-points.
+
 **The fixtures** (§3's Gate 0, and the decision's requirement 3), in `CaseTyped.Fixtures`, each a
 `Prop` with the script verdict it pins: E1 and E2 against `pred` (H report ll. 16–17, with B4's `N`
 as a signature instance); the copycat against `η_B` and `id_B` (H report l. 180); VH's A1, A1b, A2
-and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`, ll. 299–304);
-`[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report l. 169; H report l. 452); VH's
-t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its output, ll. 7–10); and two rays at
-one `(site, sign)` counting as two.
+and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`, ll. 299–304); the
+negative singleton, the review's counterexample to the unrestricted Lemma B (the review of #474,
+issuecomment-7288615250, P1); `[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report
+l. 169; H report l. 452); VH's t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its
+output, ll. 7–10); and two rays at one `(site, sign)` counting as two.
+
+**The audit of IC2–IC6 after the correction of Lemma B** (the review of #474). The unrestricted
+Lemma B was false, so each target that its record derives from it was re-read: `copoints`,
+`typeMembers`, `biorthogonalFormula` with `theorem2Formula`, `memberIffExhaustive` and `exactness`.
+Each statement stands, with the reason in its docstring: these targets apply Lemma B only to tests
+that some point passes (a co-point, or a test of a non-empty set of points), and such a test has no
+`−` ray at the site (`negativeTestRejection`), so the corrected `lemmaB` covers it. None of them was
+restated.
 
 **What the multiplicity fixture shows, and why at the level of shadows.** Under H3_c, two rays of
 one alternative at one `(site, sign)` can both be linked to one vertex only by two parallel edges,
@@ -54,11 +78,13 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
 
 **Choices made here, where the sources leave them open.**
 - *Executions are quantified universally* in `copyLaw` ("every execution of the cut"): executions
-  are unique up to presentation, a theorem to come, and `HMGU` gives one.
+  are unique up to presentation, a theorem to come, and `HMGU` gives one. That one exists, and lies
+  in the universe, is the separate target `copyLawExecutions`, so that the universal quantifier is
+  not vacuous (the review of #474).
 - *`≃_c` between tests* (in `copoints`) is `EquivC`, B20's one `≃_c`: the co-point stands in the
   member's slot and the interface tests observe it. The sources compare co-points this way (IF
   report l. 154: "∅ ≄_c ε: the observer [] separates them"), which the symmetry of P_sh (VH report
-  l. 255), a theorem to come, makes the same as observing them by members.
+  l. 255), the target `pshSymm`, makes the same as observing them by members.
 - *Sites.* The arrows' input is `(0, [])` and their output `(1, [])`, R00's root placement of
   `⊢ A^⊥, B`; the fixtures use the same, and `(2, [])` for an R00 site or a second case-typed site.
 
@@ -66,17 +92,26 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
 and GC's results; any sort signature for Lemma B, for IF's exactness theorem (with its hypotheses: a
 finite signature and inhabited sorts, with Z2 built into `InT`) and for `D = D_c`. Single-leaf
 stages only; `⅋`-stages and the `×` form of the copy law are later (plan §3, D-5 and "⅋-stages").
+Conservativity over R00 (plan §1.2 (f)) is a later target too, to be stated on the fragment common
+to R00 and R_c⁺, the payloads with no reserved constructor symbol (`NoGenCtor`), not from the
+numbering of the symbols (the review of #474).
 
-**What is not claimed.** That any target or fixture holds: they are statements for review. The
+**What is not claimed here.** That any target or fixture holds: they are statements for review. The
 fixtures restate script verdicts; that the definitions reproduce them is what the proofs will check
-(plan §5, "Risks": "A spec fixture may disagree with a script verdict").
+(plan §5, "Risks": "A spec fixture may disagree with a script verdict"). Gate 0 proves three of
+them, elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton` in
+`CaseTyped.PointTests`, and `polarGalois` in `CaseTyped.Roles`, which also proves what the other
+role swaps get from the definitions alone.
 
-**Ledger** (plan §4). Scope: base. Targets (kind target, lean target): `lemmaB` (G0.lemmaB),
-`copoints` (G0.copoints), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
-`memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel`
-(G1.eqc), `copyLaw` (G1.D4) and `dEqualsDc` (G0.DDc). Calibrations: the fixtures and their
-constellations. Support: `rootSite`, `leafSite` and `theorem2Formula`. Supplied here: nothing.
-Generated here: nothing yet.
+**Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
+`CaseTyped.PointTests` or `CaseTyped.Roles` proves them): `lemmaB` and `negativeTestRejection`
+(G0.lemmaB, the latter proved), `copoints` (G0.copoints), `typeMembers` (G0.members),
+`biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact,
+stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and `copyLawExecutions` (G1.D4),
+`dEqualsDc` (G0.DDc), and `polarGalois` (proved), `pshSymm`, `b18TestFamilies`, `interpDualC`,
+`testsDualC` and `arrowSequentTests` (G0.roles). Calibrations: the fixtures and their
+constellations, `fixtureNegativeSingleton` proved. Support: `rootSite`, `leafSite` and
+`theorem2Formula`. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
 `CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
@@ -99,7 +134,13 @@ def leafSite (n : Nat) (b : Branch) : StableSite := .address (n, [b])
 /-- **Theorem 2's formula at `τ`, at the site `o`** (support; ledger G0.biorth; TFa record
 7230024791 §3; IF report ll. 157–159, Theorem 2_N): for every set `X` of points of `τ`, a point
 `[−o(t)]`, `t ∈ T_τ`, is a member of `X^⊥⊥` iff `⟦t⟧` contains some `⟦x⟧`, `x ∈ X`, and lies inside
-their union. -/
+their union.
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands, and did not rest on the unrestricted Lemma B. For `X` empty both sides are false:
+every interface test is a test of `X`, and no point passes `[] ⊎ []`. For `X` non-empty, a test of
+`X` passes a point, so it has no `−` ray at `o` (`negativeTestRejection`), and the corrected
+`lemmaB` gives its shape and its count, which is all the proof reads (TFa record §3). -/
 def theorem2Formula (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) : Prop :=
   ∀ X : SortCtx S → Term signature → Prop, (∀ Γ x, X Γ x → InT S Γ τ x) →
     ∀ Γ t, InT S Γ τ t →
@@ -109,14 +150,23 @@ def theorem2Formula (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) 
 
 /-! ## The targets (plan §3, Gate 0) -/
 
-/-- **IC1, Lemma B** (target; ledger G0.lemmaB; TFa record 7230024791 §1, "Why (Lemma B, checked)";
-TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface test at `{o : τ}` with the pair
-in `𝒰_c` (typing and H3_c) is, up to pads and renaming, a family `G` of one-ray consumers with
-pairwise non-unifiable guards together with `k` blank stars, and the pair has
-`[G = ∅, or t unifies with a guard of G] + k` shadow classes. -/
+/-- **IC1, Lemma B, for the tests with no `−` ray at the site** (target; ledger G0.lemmaB; TFa
+record 7230024791 §1, "Why (Lemma B, checked)", as corrected on 30 November 2026 after the review of
+#474, issuecomment-7288615250; TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface
+test at `{o : τ}` with no `−` ray at `o` (`NoMinusRayAt`), the pair in `𝒰_c` (typing and H3_c), is,
+up to pads and renaming, a family `G` of one-ray consumers with pairwise non-unifiable guards
+together with `k` blank stars, and the pair has `[G = ∅, or t unifies with a guard of G] + k`
+shadow classes. In this branch every site ray of the test is a `+` ray at `o`, a partner of the
+point's ray: H3_c rules out two of them in one star (clause (iii)) and asks the guards of a split to
+be disjoint (clause (i)), which give the normal form and the count.
+
+The statement for every test of the universe is false, and so was its source: a test with a `−` ray
+at `o` is no such family, since `~E` keeps the sign of a site ray, and every point fails it. That is
+the other branch, `negativeTestRejection`, and the review's counterexample is
+`Fixtures.fixtureNegativeSingleton`. -/
 def lemmaB : Prop :=
   ∀ (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) (Γ : SortCtx S) (t : Term signature),
-    InT S Γ τ t → ∀ T, TestUniverse (Location.single o τ) T →
+    InT S Γ τ t → ∀ T, TestUniverse (Location.single o τ) T → NoMinusRayAt o T →
       PairUniverseCore (Location.single o τ) (point o t) T →
       ∃ (G : GuardFamily S) (k : Nat), WellSortedFamily S τ G ∧ DisjointFamily S G ∧
         LocalisedStellar.ErasedEquivalent T ((familyConsumers o G).disjointUnion (blanks k)) ∧
@@ -125,11 +175,40 @@ def lemmaB : Prop :=
           (¬ (G = [] ∨ ∃ g ∈ G, LocalisedStellar.Unifiable t g.2) ∧
             ShadowClassCount (Location.single o τ) (point o t) T k))
 
+/-- **IC1's other branch: the negative-test rejection** (target; ledger G0.lemmaB; TFa record
+7230024791 §1, as corrected on 30 November 2026 after the review of #474,
+issuecomment-7288615250, P1): at the single case-typed site `{o : τ}`, a test of the universe with a
+`−` ray at `o`
+- has no `+` ray at `o`: at a case-typed site any two site rays of opposite signs are dual under
+  `D_c` (typed duality), and a test has no internal links (`NoInternalLinks`);
+- is failed by every point `[−o(t)]`, `t ∈ T_τ`: the pair has at least two shadow classes, so not
+  exactly one. No ray of `[−o(t)] ⊎ T` has a partner, since every site ray of either side is a `−`
+  ray at `o`; so its correct saturated diagrams are its stars, standing apart, the point's and at
+  least one of the test's.
+
+"At least two" is the lower bound: every count of the shadow classes is at least `2`. With finite
+support the classes are exactly the stars of `[−o(t)] ⊎ T`, so a count exists; this target claims
+only the bound. -/
+def negativeTestRejection : Prop :=
+  ∀ (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) (T : RawConstellation signature),
+    TestUniverse (Location.single o τ) T → LocalisedStellar.HasSiteRay T false o →
+      ¬ LocalisedStellar.HasSiteRay T true o ∧
+        ∀ (Γ : SortCtx S) (t : Term signature), InT S Γ τ t →
+          (∀ n, ShadowClassCount (Location.single o τ) (point o t) T n → 2 ≤ n) ∧
+            ¬ PSh (Location.single o τ) (point o t) T
+
 /-- **IC2, G2′, the co-points** (target; ledger G0.copoints; TFa record 7230024791 §1): at a
 generated type `τ` at its own site `o`, the tests that every member of `⟦τ⟧` passes are, up to pads
 and renaming, `∅` and the nonempty exhaustive disjoint families of consumers (the total single
 consumers, `ε` among them, and the exhaustive splits); and each is `≃_c` to `∅` or to `ε` (by
-η-ref). -/
+η-ref).
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands. Its proof applies Lemma B to co-points only, and a co-point passes every point of
+`⟦τ⟧`, the closed points among them (the generated types are inhabited); so it has no `−` ray at `o`
+(`negativeTestRejection`), and the corrected `lemmaB` applies. TFa's classification already excludes
+the tests with a `−` ray (record 7230024791 §1: "No test with a blank star, a − ray, … is a
+co-point"). -/
 def copoints : Prop :=
   ∀ (τ : CaseSort genSignature.Base) (o : StableSite) (T : RawConstellation signature),
     (coPoints τ o T ↔ TestUniverse (Location.single o τ) T ∧
@@ -143,20 +222,36 @@ def copoints : Prop :=
 /-- **IC3, G1 and IC5, the members of a type** (target; ledger G0.members; TFa record 7230024791
 §3): the members of `⟦τ⟧ = Bas_τ^⊥⊥` at `{o : τ}`, in the typed universe, are exactly the
 constellations of the universe that are, up to pads and renaming, a point `[−o(t)]` with `t ∈ T_τ`:
-generic, partial and correlated points included. -/
+generic, partial and correlated points included.
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands. Its (⇒) half rests on a member passing `∅` and `ε`, which forces one star with one
+`−` ray (TFa record §3), and on `ε` being a test of the closed points, a case of the corrected
+`lemmaB` (`ε` has no `−` ray). Its (⇐) half is that every point passes every co-point, through
+`copoints`, audited above. -/
 def typeMembers : Prop :=
   ∀ (τ : CaseSort genSignature.Base) (o : StableSite) (Φ : RawConstellation signature),
     caseType τ o Φ ↔ UniverseOne (Location.single o τ) Φ ∧
       ∃ Γ t, InT genSignature Γ τ t ∧ LocalisedStellar.ErasedEquivalent Φ (point o t)
 
 /-- **IC5, Theorem 2, the biorthogonal formula** (target; ledger G0.biorth; TFa record 7230024791
-§3): at every generated type, `X^⊥⊥` is given by instance sets, for every set `X` of points. -/
+§3): at every generated type, `X^⊥⊥` is given by instance sets, for every set `X` of points.
+
+*Audited after the correction of Lemma B*: the statement stands; see `theorem2Formula`, which reads
+Lemma B only for the tests of a non-empty set of points, and those have no `−` ray at `o`. -/
 def biorthogonalFormula : Prop :=
   ∀ (τ : CaseSort genSignature.Base) (o : StableSite), theorem2Formula genSignature τ o
 
 /-- **IC6, member iff exhaustive**, (TS-H4) = (J-H6) (target; ledger G0.exhaustive; TFa record
 7230024791 §1): an R_c-admissible arrow `A → B` between generated types is a member of `⊢ A^⊥, B`
-exactly when it is exhaustive at its input. -/
+exactly when it is exhaustive at its input.
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands. Lemma B enters only through the co-points (`copoints`, audited above). TFa's proof
+reads the sequent's tests as the points at the input with the co-points at the output (B18); its
+(⇒) test, a point that no guard covers with `∅`, is one of them. That reading is the role swap of
+the transported sequent convention, which this proof now needs as targets of their own:
+`arrowSequentTests`, which follows from `b18TestFamilies`. -/
 def memberIffExhaustive : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
     κ a = some A → κ b = some B → ∀ f, RcAdmissible κ (arrowPlacement a b) f →
@@ -166,7 +261,12 @@ def memberIffExhaustive : Prop :=
 7238256438 §2; VIF report l. 13): over a finite sort signature with every base sort inhabited, and
 Z2 (built into `InT`), at every sort `τ`: (i) Theorem 2's formula holds for every set of points ⟺
 (ii) for every `t ∈ T_τ`, `V_τ ∖ ⟦t⟧` is empty or realisable ⟺ (iii) no `t ∈ T_τ` repeats a
-variable of an infinite sort. -/
+variable of an infinite sort.
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands. Its (i) is `theorem2Formula`, whose audit carries over to every sort signature:
+Lemma B is read only for the tests of a non-empty set of points, which have no `−` ray at `o`; (ii)
+and (iii) are about patterns alone. -/
 def exactness : Prop :=
   ∀ (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite), FiniteCtors S → BasesInhabited S →
     (theorem2Formula S τ o ↔ ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) ∧
@@ -195,7 +295,11 @@ R_c-shaped candidate `f : A → B` between generated types, at `i = (0, [])` and
   copies of `f` relocated by `ρ₀` (to `(5, [l])` and `(3, [l])`) and `ρ₁` (to `(5, [r])` and
   `(3, [r])`);
 - *discard*: `ε_B ∘ f ≃_c ε_A` at `{i : A}` iff `f` is exhaustive; `ε_B` is `discardStar (2, [])`,
-  cut at `B` as above, and `ε_A` is `discardStar i`. -/
+  cut at `B` as above, and `ε_A` is `discardStar i`.
+
+The executions are quantified universally, for independence of the representative; that they exist
+on this domain and lie in the universe, so that neither side holds by vacuity, is the separate
+target `copyLawExecutions` (the review of #474). -/
 def copyLaw : Prop :=
   HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
@@ -216,6 +320,45 @@ def copyLaw : Prop :=
           EquivC (Location.single (rootSite 0) A) E (discardStar (rootSite 0))) ↔
         ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f)
 
+/-- **`copyLaw`'s executions exist and are adequate** (target; ledger G1.D4; the review of #474,
+issuecomment-7288615250: "add a separate execution existence/adequacy target on its domain so the
+law cannot be certified by vacuity"): with principal unifiers, on `copyLaw`'s domain (the same
+hypotheses), each of its three cuts, `δ_B ∘ f`, `(f ⅋ f) ∘ δ_A` and `ε_B ∘ f`, has an execution in
+the sense of `IsExecution` (`WiredCutExecution`: one star for each diagram class of the cut union, a
+variant of the frozen actualisation of a representative); and every execution of each lies in the
+members' universe at the location where `copyLaw` compares it, typed and with finite support.
+
+Without the first clause, `copyLaw`'s quantification over executions would hold because there is
+none; without the second, its `≃_c` would hold because both sides fail every test. Both are expected
+on this domain: an R_c-shaped `f` has one input and one output ray in each star, so every cut ray
+meets a wire, each diagram class is one star of `f` (two, one from each copy, for `f ⅋ f`) with its
+wires and the copy or the discard, nothing is frozen, and the actualised payloads keep their
+sorts. -/
+def copyLawExecutions : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
+    ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      ((∃ E₁, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁) ∧
+          ∀ E₁, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+            MemberUniverse ((Location.single (rootSite 0) A).union
+              ((Location.single (leafSite 3 .left) B).union
+                (Location.single (leafSite 3 .right) B))) E₁) ∧
+      ((∃ E₂, WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂) ∧
+          ∀ E₂, WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+            MemberUniverse ((Location.single (rootSite 0) A).union
+              ((Location.single (leafSite 3 .left) B).union
+                (Location.single (leafSite 3 .right) B))) E₂) ∧
+      ((∃ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E) ∧
+          ∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
+            MemberUniverse (Location.single (rootSite 0) A) E)
+
 /-- **`D = D_c` on the admissible wired-cut domain** (target; ledger G0.DDc, an addition: the
 decision's requirement 5; H's T3 setting, H report ll. 257–289; H report l. 189 and VH report §1.2
 (a), ll. 95–97: "the wiring's payloads are variables"): for R_c-admissible `f`, with `A` at `w`, and
@@ -231,6 +374,110 @@ def dEqualsDc : Prop :=
       (cutUnion A w w' f g).rayRef j q = some y →
       (DualD x y ↔ DualC ((placedLocation κ ((A, w) :: Θf)).union
         (placedLocation κ ((A.dual, w') :: Θg))) x y)
+
+/-! ## The role swaps (the review of #474, its P1 gate requirement)
+
+The negations by role have different codomains: `testsOf L` returns interface tests, which have no
+internal links (`TestUniverse`), and `membersOf L` returns members, which may have some
+(`MemberUniverse`). So the symmetry of `P_sh` alone does not make them one operation. R00's sequent
+convention, transported (`CaseTyped.Behaviours`), swaps roles in three places: `posLiteral` takes
+`membersOf` of a type, a set of members standing as tests; `negLiteral`'s R00 branch takes
+`membersOf` of `posLiteral`, again members standing as tests; and `parC` closes a second time. The
+targets below state what those uses need, as R00 proves it for its own interpretation: the polar
+Galois connection by role, the symmetry of `P_sh`, B18's test families, `interp_dual` and
+`tests_dual`, and the sequent's tests. No definition changes to make them hold. -/
+
+/-- **The negations by role form a Galois connection, with their own codomains** (target, proved in
+`CaseTyped.Roles`; ledger G0.roles, an addition: the review of #474, issuecomment-7288615250, its P1
+gate requirement): at every location `L`,
+- `testsOf L` returns tests of `TestUniverse L`, and `membersOf L` members of `MemberUniverse L`;
+- for members `A` and tests `B` in those universes, `A ⊆ membersOf L B` iff `B ⊆ testsOf L A`;
+- each closure is idempotent on its own side: `testsOf ∘ membersOf ∘ testsOf` is `testsOf` on sets
+  of members, and `membersOf ∘ testsOf ∘ membersOf` is `membersOf` on sets of tests.
+No symmetry of `P_sh` is used, and the two negations are not identified. The side conditions are the
+codomains: a set with a constellation outside the members' universe has no test at all. -/
+def polarGalois : Prop :=
+  ∀ (S : SortSignature) (L : Location S),
+    (∀ (A : PreBehaviour signature) T, testsOf L A T → TestUniverse L T) ∧
+    (∀ (B : PreBehaviour signature) M, membersOf L B M → MemberUniverse L M) ∧
+    (∀ A B : PreBehaviour signature, (∀ M, A M → MemberUniverse L M) →
+      (∀ T, B T → TestUniverse L T) →
+      ((∀ M, A M → membersOf L B M) ↔ (∀ T, B T → testsOf L A T))) ∧
+    (∀ A : PreBehaviour signature, (∀ M, A M → MemberUniverse L M) →
+      ∀ T, testsOf L (membersOf L (testsOf L A)) T ↔ testsOf L A T) ∧
+    (∀ B : PreBehaviour signature, (∀ T, B T → TestUniverse L T) →
+      ∀ M, membersOf L (testsOf L (membersOf L B)) M ↔ membersOf L B M)
+
+/-- **`P_sh` is symmetric** (target; ledger G0.roles; plan §1.1, B15: "Swapping sides keeps it
+symmetric"; VH report l. 255): swapping the member and the test keeps the verdict, at every
+location. `PSh` puts the member first, as vh's `verdict` does, and nothing in its definition depends
+on the order but the indices of the union and the sides of the splits, which a swap exchanges. The
+role swaps below rest on it; by itself it does not identify `testsOf` with `membersOf`. -/
+def pshSymm : Prop :=
+  ∀ (S : SortSignature) (L : Location S) (M T : RawConstellation signature), PSh L M T ↔ PSh L T M
+
+/-- **B18's test families are the intended points and co-points** (target; ledger G0.roles; plan
+§1.1, B18: "The sequent's tests are points ⊙ co-points"; TFa record 7230024791 §1): at a case-typed
+literal `i` of sort `τ` at the address `w`, over a signature whose base sorts are inhabited,
+- the positive literal `Xᵢ` (`posLiteral`, the members orthogonal to every member of `⟦τ⟧`, these
+  standing as tests) is the set of co-points of `τ`, as members: the role swap of `posLiteral`;
+- the tests of `Xᵢ` are the members of `⟦τ⟧`, the points (`typeMembers`), standing as tests;
+- the tests of `Xᵢ^⊥` are the co-points of `τ` (by the definitions, once the formula's location is
+  `{w : τ}`: `testsC_negAtom_iff`, proved in `CaseTyped.Roles`).
+The first two need the symmetry of `P_sh` (`pshSymm`), and that no member of `⟦τ⟧` and no member of
+`posLiteral` has an internal link: such a member fails `ε`, or a closed point, since a ray of it
+would have two partners in two skeleton keys (H3_c (ii); VTb (d), plan §1.4, A1 (c)). Inhabited
+sorts give the closed points that probe `posLiteral`. The location is the literal's own,
+`formulaLocation κ (.atom i) w = {w : τ}`, as R00's `tests` takes each formula at its own sites. -/
+def b18TestFamilies : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)) (i : Nat) (τ : CaseSort S.Base)
+    (w : SequentVertex), BasesInhabited S → κ i = some τ →
+    (∀ Φ, posLiteral κ i (.address w) Φ ↔ coPoints τ (.address w) Φ) ∧
+    (∀ T, testsC κ (.atom i) w T ↔ caseType τ (.address w) T) ∧
+    (∀ T, testsC κ (.negAtom i) w T ↔ coPoints τ (.address w) T)
+
+/-- **`⟦C^⊥⟧ = ¬⟦C⟧`: R00's `interp_dual`, transported** (target; ledger G0.roles; R00's
+`LocalisedStellar.interp_dual`; the review of #474, its P1 gate requirement): over a signature whose
+base sorts are inhabited, for every assignment `κ` of sorts to atoms (case-typed or R00 ones), every
+formula `C` and every address `w`, the members of `C^⊥` are the tests of `C`.
+- *Location*: both sides live at the formula's own location, since `C` and `C^⊥` have one
+  (`formulaLocation_dual`, proved in `CaseTyped.Roles`).
+- *Disjointness*: none is assumed. The operands of a connective sit at the two children of `w`,
+  whose sites are apart (R00's `formulaSites_apart`), so a union of their tests has no link across
+  and is a test at the union: the hypothesis under which `parC`'s second closure changes nothing
+  (`parC_iff`, proved in `CaseTyped.Roles`), which a proof of this target discharges.
+- *Content*: an equality of members of `MemberUniverse` with tests of `TestUniverse`, so it includes
+  that no member of an interpretation has an internal link: every site of the location is probed by
+  a test with a ray there (VTb (d), plan §1.4, A1 (c)). At a case-typed literal it is
+  `b18TestFamilies`; at an R00 literal, the generic `[+ℓ(X)]` and `[−ℓ(X)]` probe the internal
+  links; at `⊗` and `⅋` it needs `pshSymm` and `polarGalois`. -/
+def interpDualC : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)), BasesInhabited S →
+    ∀ (C : Formula) (w : SequentVertex) (Φ : RawConstellation signature),
+      interpC κ C.dual w Φ ↔ testsC κ C w Φ
+
+/-- **The tests of `C^⊥` are the members of `C`: R00's `tests_dual`, transported** (target; ledger
+G0.roles; R00's `LocalisedStellar.tests_dual`), with `interpDualC`'s hypotheses; it is
+`interpDualC` at `C^⊥`, read through `C^⊥⊥ = C`. -/
+def testsDualC : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)), BasesInhabited S →
+    ∀ (C : Formula) (w : SequentVertex) (Φ : RawConstellation signature),
+      testsC κ C.dual w Φ ↔ interpC κ C w Φ
+
+/-- **The sequent-test characterisation of B18** (target; ledger G0.roles; plan §1.1, B18; TFa
+record 7230024791 §1: "the sequent's tests are exactly VH's and TS's family S, together with the
+total consumers"): the tests of `⊢ A^⊥, B` at its root placement, `A` and `B` the sorts of the
+case-typed atoms `a` and `b`, are the unions `P ⊎ (Q ⊎ ∅)` of a member `P` of `⟦A⟧` at the input
+`(0, [])`, a point (`typeMembers`), and a co-point `Q` of `B` at the output `(1, [])` (`copoints`).
+The two conclusions sit at the apart roots `(0, [])` and `(1, [])`, and each factor is taken at its
+own formula's location, as in R00's `placedTests`. It follows from `b18TestFamilies`
+(`arrowSequentTests_of_b18TestFamilies`, proved in `CaseTyped.Roles`). -/
+def arrowSequentTests : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A B : CaseSort S.Base),
+    BasesInhabited S → κ a = some A → κ b = some B →
+    ∀ T, placedTestsC κ (arrowPlacement a b) T ↔
+      ∃ P Q, caseType A (rootSite 0) P ∧ coPoints B (rootSite 1) Q ∧
+        T = P.disjointUnion (Q.disjointUnion (emptyConstellation signature))
 
 /-! ## The fixtures (plan §3, Gate 0; the decision's requirement 3)
 
@@ -450,6 +697,31 @@ def fixtureLemmaBVerdicts : Prop :=
     PSh (Location.single (rootSite 1) two) pointInl (emptyConstellation signature) ∧
     PSh (Location.single (rootSite 1) two) pointInl
       (consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm])
+
+/-! ### The negative singleton (the review of #474, issuecomment-7288615250, P1) -/
+
+/-- **The location `{o : 1}`**, `o = (1, [])`, over the generated types (calibration; ledger
+S0.interface). -/
+def locUnit : Location genSignature := Location.single (rootSite 1) .one
+
+/-- **The point `[−o(⋆)]`** of `1`, at `o = (1, [])` (calibration; ledger G0.lemmaB): the member of
+the negative singleton and, unchanged, its test. -/
+def pointUnit : RawConstellation signature := point (rootSite 1) unitTerm
+
+/-- **The negative singleton: the test `[−o(⋆)]` against the point `[−o(⋆)]` at `{o : 1}`**
+(fixture; ledger G0.lemmaB; the review of #474, issuecomment-7288615250, P1, a hand derivation
+against these definitions; TFa record 7230024791 §1, its correction of 30 November 2026). The test
+is an interface test, since no two of its rays are dual, and the pair is in `PairUniverseCore`: no
+ray has a partner, so H3_c holds vacuously. The two stars stand apart, so there are two shadow
+classes. And the test is `~E` to no family of consumers with blank stars: `~E` keeps the sign of a
+site ray, and those families have no `−` ray. So the pair meets every hypothesis of the unrestricted
+Lemma B (with `t = ⋆ ∈ T_1`) and its conclusion fails: the counterexample that restricts `lemmaB` to
+the tests with no `−` ray at the site, an instance of `negativeTestRejection`. -/
+def fixtureNegativeSingleton : Prop :=
+  TestUniverse locUnit pointUnit ∧ PairUniverseCore locUnit pointUnit pointUnit ∧
+    ShadowClassCount locUnit pointUnit pointUnit 2 ∧
+    ∀ (G : GuardFamily genSignature) (k : Nat), ¬ LocalisedStellar.ErasedEquivalent pointUnit
+      ((familyConsumers (rootSite 1) G).disjointUnion (blanks k))
 
 /-! ### `[] ⊎ []` (VET record 7238094827 §2) -/
 

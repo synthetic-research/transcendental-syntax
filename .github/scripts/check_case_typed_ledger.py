@@ -73,6 +73,8 @@ SUBTREE_SCOPES = {"Sliced": "sliced", "Empty": "empty", "Naturals": "naturals",
 
 # The synthesis's §4 (issuecomment-7240184179), one id per bullet, with the plan's
 # additions (G0.*, the base results, and L.*, which are Lean-only), each with its scope.
+# G0.roles, the role swaps of the transported sequent convention, is the review of #474's
+# addition (issuecomment-7288615250, its P1 gate requirement).
 SUPPLIED = {
     "S0.regime": "base", "S0.duality": "base", "S0.universe": "base", "S0.H3c": "base",
     "S0.interface": "base", "S0.sequent": "base", "S0.exec": "base", "S0.sorts": "base",
@@ -86,7 +88,7 @@ SUPPLIED = {
     "L.hMGU": "base", "L.encoding": "base",
 }
 GENERATED = {
-    "G0.lemmaB", "G0.copoints", "G0.members", "G0.biorth", "G0.exhaustive", "G0.DDc",
+    "G0.lemmaB", "G0.copoints", "G0.members", "G0.biorth", "G0.exhaustive", "G0.DDc", "G0.roles",
     "G1.rel", "G1.eqc", "G1.D4", "G1.comp", "G1.cmor",
     "G2.T0", "G2.notest", "G2.strict", "G2.absorb", "G2.FinSet", "G2.trilemma",
     "G3.Kleene", "G3.IC", "G3.exact", "G3.PM", "G3.noinit", "G3.U",
