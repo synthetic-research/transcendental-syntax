@@ -316,7 +316,7 @@ theorem not_hasSiteRay_false_consumers_blanks (ℓ o : StableSite) (G : GuardFam
 
 namespace Fixtures
 
-/-- **The point `[−o(⋆)]` is typed at `{o : 1}`** (support; ledger S0.universe). -/
+/-- **The point `[−o(⋆)]` is typed at `{o : 1}`** (calibration; ledger G0.lemmaB). -/
 theorem typed_pointUnit : Typed genSignature locUnit pointUnit := by
   have hsort : locUnit.sortAt (rootSite 1) = some .one := by
     show (if rootSite 1 = rootSite 1 then some CaseSort.one else none) = some .one
@@ -329,7 +329,7 @@ theorem typed_pointUnit : Typed genSignature locUnit pointUnit := by
         .inl ⟨.one, hsort, InTWith.unit⟩⟩⟩
   | succ k => cases hs
 
-/-- **The point `[−o(⋆)]` has no `+` ray** (support; ledger S0.pres). -/
+/-- **The point `[−o(⋆)]` has no `+` ray** (calibration; ledger G0.lemmaB). -/
 theorem not_plus_pointUnit : ¬ LocalisedStellar.HasSiteRay pointUnit true (rootSite 1) := by
   rintro ⟨k, p, u, h⟩
   obtain ⟨-, -, he⟩ := LocalisedStellar.oneRay_rayRef h
