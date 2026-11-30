@@ -2453,4 +2453,481 @@ theorem equivC_replaceStar (hσ : Φ i₀ = some σ) (hΦ : Typed S L Φ) (hR : 
 
 end RefineUniverse
 
+/-! ## Sorts read back through a substitution -/
+
+/-- **Sorts read back through a substitution** (support; ledger S0.sorts): if `t ∈ T_τ` with the
+variable `x` at sort `s`, and `ζ t ∈ T_τ` under another condition, then `ζ x ∈ T_s` under it. The
+variable condition must give each variable one sort, as a sort context does. With `ζ` the identity
+this says that two sort contexts typing one term agree on its variables. -/
+theorem InTWith.subst_inv {V V' : Nat → CaseSort S.Base → Prop}
+    (hV : ∀ x s s', V x s → V x s' → s = s') {τ : CaseSort S.Base} {t : Term signature}
+    (h : InTWith S V τ t) {ζ : Nat → Term signature} :
+    InTWith S V' τ (Term.subst ζ t) → ∀ {x : Nat} {s : CaseSort S.Base}, t.HasVar x → V x s →
+      InTWith S V' s (ζ x) := by
+  induction h with
+  | var hy =>
+      intro h' x s hx hs
+      cases hx
+      rw [hV _ _ _ hs hy]
+      exact h'
+  | unit =>
+      intro _ x s hx
+      obtain ⟨_, j, _⟩ := hx
+      exact j.elim0
+  | @inl a b u _ ih =>
+      intro h' x s hx hs
+      obtain ⟨_, hx⟩ := hx
+      rcases InTWith.inv_ctorTerm (f := GenCtor.inl.symbol) h' with ⟨e, -⟩ | ⟨-, a', b', he, hu'⟩ |
+        ⟨e, -⟩ | ⟨e, -⟩ | ⟨c, -, e, -⟩
+      · exact absurd e (by decide)
+      · injection he with h₁ h₂
+        subst h₁ h₂
+        exact ih hu' hx hs
+      · exact absurd e (by decide)
+      · exact absurd e (by decide)
+      · exact absurd e (GenCtor.symbol_ne_baseSymbol _ _)
+  | @inr a b u _ ih =>
+      intro h' x s hx hs
+      obtain ⟨_, hx⟩ := hx
+      rcases InTWith.inv_ctorTerm (f := GenCtor.inr.symbol) h' with ⟨e, -⟩ | ⟨e, -⟩ |
+        ⟨-, a', b', he, hu'⟩ | ⟨e, -⟩ | ⟨c, -, e, -⟩
+      · exact absurd e (by decide)
+      · exact absurd e (by decide)
+      · injection he with h₁ h₂
+        subst h₁ h₂
+        exact ih hu' hx hs
+      · exact absurd e (by decide)
+      · exact absurd e (GenCtor.symbol_ne_baseSymbol _ _)
+  | @pair a b u v _ _ ih₁ ih₂ =>
+      intro h' x s hx hs
+      rw [subst_pairTerm] at h'
+      rcases InTWith.inv_ctorTerm (f := GenCtor.pair.symbol) h' with ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ |
+        ⟨-, a', b', u₁, u₂, hd, he, h₁, h₂⟩ | ⟨c, -, e, -⟩
+      · exact absurd e (by decide)
+      · exact absurd e (by decide)
+      · exact absurd e (by decide)
+      · obtain ⟨rfl, rfl⟩ := dot_inj hd
+        injection he with ha hb
+        subst ha hb
+        obtain ⟨_, ⟨j, hj⟩, hx⟩ := hx
+        by_cases h0 : j = 0
+        · subst h0
+          exact ih₁ h₁ hx hs
+        · have hj1 : (if j = 0 then u else v) = v := ite_eq_right h0
+          exact ih₂ h₂ (by rw [← hj1]; exact hx) hs
+      · exact absurd e (GenCtor.symbol_ne_baseSymbol _ _)
+  | @base c us _ ih =>
+      intro h' x s hx hs
+      rw [subst_baseTerm] at h'
+      obtain ⟨_, hx⟩ := hx
+      obtain ⟨i, hi⟩ := exists_hasVar_of_argsTerm _ us hx
+      rcases InTWith.inv_ctorTerm (f := baseSymbol (S.code c)) h' with ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ |
+        ⟨e, -⟩ | ⟨c', us', e, hu, -, hus⟩
+      · exact absurd e.symm (GenCtor.symbol_ne_baseSymbol _ _)
+      · exact absurd e.symm (GenCtor.symbol_ne_baseSymbol _ _)
+      · exact absurd e.symm (GenCtor.symbol_ne_baseSymbol _ _)
+      · exact absurd e.symm (GenCtor.symbol_ne_baseSymbol _ _)
+      · cases S.code_injective (baseSymbol_injective e)
+        have he := argsTerm_injective _ hu
+        have hi' := hus i
+        rw [← congrFun he i] at hi'
+        exact ih i hi' hi hs
+
+/-- **A typed payload's variable has its sort in every typing** (support; ledger S0.sorts): two
+sort contexts under which one term lies in `T_τ` give each of its variables the same sort. -/
+theorem InT.ctx_eq {Γ Γ' : SortCtx S} {τ : CaseSort S.Base} {t : Term signature}
+    (h : InT S Γ τ t) (h' : InT S Γ' τ t) {x : Nat} (hx : t.HasVar x) : Γ x = Γ' x := by
+  obtain ⟨s, hs⟩ := InTWith.exists_of_hasVar h hx
+  have hv : InTWith S (Z2Var S Γ') s (Term.subst (fun y => .var y) (.var x)) :=
+    InTWith.subst_inv (fun _ _ _ h₁ h₂ => Option.some.inj (h₁.1.symm.trans h₂.1)) h
+      (by rw [Term.subst_var]; exact h') hx hs
+  exact hs.1.trans (InTWith.inv_var hv).1.symm
+
+/-- **Two sort contexts typing one ray agree on its variables** (support; ledger S0.universe). -/
+theorem RayTyped.ctx_eq {L : Location S} {Γ Γ' : SortCtx S} {r : Term signature}
+    (h : RayTyped S L Γ r) (h' : RayTyped S L Γ' r) {x : Nat} (hx : r.HasVar x) : Γ x = Γ' x := by
+  rcases h with ⟨b, ℓ, t, rfl, -, ⟨τ, hτ, ht⟩ | ⟨hτ, ht⟩⟩ | hpad
+  · rcases payload_of_rayTyped h' with ⟨τ', hτ', ht'⟩ | ⟨hτ', -⟩
+    · rw [hτ] at hτ'
+      cases hτ'
+      obtain ⟨_, hx⟩ := hx
+      exact ht.ctx_eq ht' hx
+    · rw [hτ] at hτ'
+      cases hτ'
+  · rcases payload_of_rayTyped h' with ⟨τ', hτ', -⟩ | ⟨-, ht'⟩
+    · rw [hτ] at hτ'
+      cases hτ'
+    · obtain ⟨_, hx⟩ := hx
+      exact (ht.2.1 x hx).trans (ht'.2.1 x hx).symm
+  · rcases h' with ⟨b, ℓ, t, rfl, -⟩ | hpad'
+    · exact absurd hpad.1 LocalisedStellar.siteRay_not_plain
+    · exact (hpad.2.1 x hx).trans (hpad'.2.1 x hx).symm
+
+/-- **Colour erasure commutes with substitution** (support; ledger S0.sorts), up to erasing the
+images. -/
+theorem underlying_subst (θ : Nat → Term signature) :
+    ∀ t : Term signature, Term.underlying (Term.subst θ t) =
+      Term.subst (fun x => Term.underlying (θ x)) (Term.underlying t)
+  | .var _ => rfl
+  | .app _ args => congrArg (Term.app _) (funext fun i => underlying_subst θ (args i))
+
+/-! ## Instances of a star refine it -/
+
+section Instances
+
+variable {L : Location S} {σ : RawStar signature} {Γ : SortCtx S}
+
+theorem starRayAt_instanceStar (θ : Nat → Term signature) (p : Nat) :
+    starRayAt (instanceStar σ θ) p = (starRayAt σ p).map (Term.subst θ) :=
+  starRayAt_mapRays σ _ p
+
+/-- **An instance keeps a ray whose variables it fixes** (support; ledger S0.universe). -/
+theorem subst_eq_of_fix {θ : Nat → Term signature} {t : Term signature}
+    (h : ∀ y, t.HasVar y → θ y = .var y) : Term.subst θ t = t :=
+  (Term.subst_congr_hasVar θ (fun y => .var y) h).trans (Term.subst_var t)
+
+/-- **The instance's variables: sorted ones get terms of their sort, R00 ones stay R00**
+(support; ledger S0.sorts): if `σ` is typed under `Γ`, its instance under `Γ'`, and the instance
+fixes `σ`'s R00 variables, then a variable of sort `s` goes to a term of `T_s` under `Γ'`, and an R00
+variable stays an R00 variable of `Γ'`. -/
+theorem instance_ctx (hΓ : ∀ i, RayTyped S L Γ (σ.2 i)) {θ : Nat → Term signature}
+    (hfix : ∀ y, y ∈ starVars σ → Γ y = none → θ y = .var y) {Γ' : SortCtx S}
+    (hΓ' : ∀ i, RayTyped S L Γ' ((instanceStar σ θ).2 i)) {y : Nat} (hy : y ∈ starVars σ) :
+    (∀ s, Γ y = some s → InT S Γ' s (θ y)) ∧ (Γ y = none → Γ' y = none) := by
+  obtain ⟨i, hi⟩ := mem_starVars.mp hy
+  have h₁ := hΓ i
+  have h₂ := hΓ' i
+  change RayTyped S L Γ' (Term.subst θ (σ.2 i)) at h₂
+  have fixR : ∀ t, R00Payload S Γ t → (∀ y, t.HasVar y → y ∈ starVars σ) →
+      Term.subst θ t = t := fun t ht hv =>
+    subst_eq_of_fix fun z hz => hfix z (hv z hz) (ht.2.1 z hz)
+  rcases h₁ with ⟨b, ℓ, t, he, hℓ, ⟨τ, hτ, ht⟩ | ⟨hτ, ht⟩⟩ | hpad
+  · rw [he] at h₂ hi
+    obtain ⟨_, hi⟩ := hi
+    rcases payload_of_rayTyped h₂ with ⟨τ', hτ', ht'⟩ | ⟨hτ', -⟩
+    · rw [hτ] at hτ'
+      cases hτ'
+      refine ⟨fun s hs => ?_, fun hn => ?_⟩
+      · obtain ⟨s', hs'⟩ := InTWith.exists_of_hasVar ht hi
+        obtain ⟨hs'', hinh⟩ := hs'
+        rw [hs] at hs''
+        cases hs''
+        exact InTWith.subst_inv (fun _ _ _ h₁ h₂ => Option.some.inj (h₁.1.symm.trans h₂.1)) ht ht'
+          hi ⟨hs, hinh⟩
+      · obtain ⟨s', hs', -⟩ := InTWith.exists_of_hasVar ht hi
+        rw [hn] at hs'
+        cases hs'
+    · rw [hτ] at hτ'
+      cases hτ'
+  · rw [he] at h₂ hi
+    obtain ⟨_, hi'⟩ := hi
+    have hvars : ∀ z, t.HasVar z → z ∈ starVars σ := fun z hz =>
+      mem_starVars.mpr ⟨i, by rw [he]; exact hasVar_siteRay hz⟩
+    have e : Term.subst θ (LocalisedStellar.siteRay b ℓ t) = LocalisedStellar.siteRay b ℓ t := by
+      rw [LocalisedStellar.subst_siteRay, fixR t ht hvars]
+    rw [e] at h₂
+    have hy := ht.2.1 y hi'
+    refine ⟨fun s hs => (by rw [hy] at hs; cases hs), fun _ => ?_⟩
+    have := RayTyped.ctx_eq (.inl ⟨b, ℓ, t, rfl, hℓ, .inr ⟨hτ, ht⟩⟩) h₂ (hasVar_siteRay hi')
+    rw [← this, hy]
+  · have hvars : ∀ z, (σ.2 i).HasVar z → z ∈ starVars σ := fun z hz => mem_starVars.mpr ⟨i, hz⟩
+    have e := fixR _ hpad hvars
+    rw [e] at h₂
+    have hy := hpad.2.1 y hi
+    refine ⟨fun s hs => (by rw [hy] at hs; cases hs), fun _ => ?_⟩
+    rw [← RayTyped.ctx_eq (.inr hpad) h₂ hi, hy]
+
+/-- **An instance has `σ`'s rays up to case-typed payloads** (support; ledger S0.duality; H report
+l. 349, step 1: "Payloads at R00 positions are unchanged, because the variables are sorted"). -/
+theorem instance_agree (hΓ : ∀ i, RayTyped S L Γ (σ.2 i)) {θ : Nat → Term signature}
+    (hfix : ∀ y, y ∈ starVars σ → Γ y = none → θ y = .var y)
+    (hθ : StarTyped S L (instanceStar σ θ)) (p : Nat) (r r' : Term signature)
+    (hr : starRayAt σ p = some r) (hr' : starRayAt (instanceStar σ θ) p = some r') :
+    RayAgrees L r r' := by
+  rw [starRayAt_instanceStar, hr] at hr'
+  cases hr'
+  obtain ⟨i, rfl, -⟩ := exists_of_starRayAt hr
+  obtain ⟨Γ', hΓ'⟩ := hθ
+  have h₂ := hΓ' i
+  change RayTyped S L Γ' (Term.subst θ (σ.2 i)) at h₂
+  have hvars : ∀ z, (σ.2 i).HasVar z → z ∈ starVars σ := fun z hz => mem_starVars.mpr ⟨i, hz⟩
+  rcases hΓ i with ⟨b, ℓ, t, he, hℓ, ⟨τ, hτ, ht⟩ | ⟨hτ, ht⟩⟩ | hpad
+  · rw [he] at h₂ hvars ⊢
+    rw [LocalisedStellar.subst_siteRay] at h₂ ⊢
+    rcases payload_of_rayTyped h₂ with ⟨_, _, ht'⟩ | ⟨_, ht'⟩
+    · exact .inr ⟨b, ℓ, t, _, ⟨τ, hℓ, hτ⟩, InTWith.plainTerm ht, InTWith.plainTerm ht', rfl, rfl⟩
+    · exact .inr ⟨b, ℓ, t, _, ⟨τ, hℓ, hτ⟩, InTWith.plainTerm ht, ht'.1, rfl, rfl⟩
+  · refine .inl (subst_eq_of_fix fun z hz => ?_)
+    have hz' := hz
+    rw [he] at hz'
+    obtain ⟨_, hzt⟩ := hz'
+    exact hfix z (hvars z hz) (ht.2.1 z hzt)
+  · exact .inl (subst_eq_of_fix fun z hz => hfix z (hvars z hz) (hpad.2.1 z hz))
+
+/-- **Ground rays of an instance** (support; ledger S0.pres): under `ρ`, the instance's ground rays
+are `σ`'s under `ζ` when `ζ` is `θ` followed by `ρ` on `σ`'s variables, `θ`'s images there being
+plain. -/
+theorem instance_matching {θ ρ ζ : Nat → Term signature}
+    (hplain : ∀ y, y ∈ starVars σ → PlainTerm (θ y))
+    (hag : ∀ y, y ∈ starVars σ → Term.subst ρ (θ y) = ζ y) (p : Nat) (r r' : Term signature)
+    (hr : starRayAt σ p = some r) (hr' : starRayAt (instanceStar σ θ) p = some r') :
+    Term.subst ρ (Term.underlying r') = Term.subst ζ (Term.underlying r) := by
+  rw [starRayAt_instanceStar, hr] at hr'
+  cases hr'
+  obtain ⟨i, rfl, -⟩ := exists_of_starRayAt hr
+  rw [underlying_subst, SourceDualDescent.subst_subst]
+  refine Term.subst_congr_hasVar _ _ fun y hy => ?_
+  have hy' : y ∈ starVars σ := mem_starVars.mpr ⟨i, Term.HasVar.of_underlying hy⟩
+  rw [PlainTerm.underlying_eq (hplain y hy'), hag y hy']
+
+/-- **Each sorted ground instance of an instance is one of the star** (support; ledger S0.pres; VH
+report l. 51, step 3: "Take ξ := ξ′∘θ_k at each vertex"): the refinement is sound. -/
+theorem instance_back (hΓ : ∀ i, RayTyped S L Γ (σ.2 i)) {θ : Nat → Term signature}
+    (hfix : ∀ y, y ∈ starVars σ → Γ y = none → θ y = .var y) {ρ : Nat → Term signature}
+    (hρ : StarGround L (instanceStar σ θ) ρ) :
+    ∃ ζ, StarGround L σ ζ ∧ ∀ p r r', starRayAt σ p = some r →
+      starRayAt (instanceStar σ θ) p = some r' →
+        Term.subst ρ (Term.underlying r') = Term.subst ζ (Term.underlying r) := by
+  obtain ⟨Γρ, hΓρ, hcl, hr00⟩ := hρ
+  have hctx := fun {y} (hy : y ∈ starVars σ) => instance_ctx hΓ hfix hΓρ hy
+  have hplain : ∀ y, y ∈ starVars σ → PlainTerm (θ y) := by
+    intro y hy
+    cases hs : Γ y with
+    | some s => exact InTWith.plainTerm ((hctx hy).1 s hs)
+    | none => rw [hfix y hy hs]; exact .var y
+  let ζ : Nat → Term signature := fun y =>
+    if y ∈ starVars σ then Term.subst ρ (θ y) else branchTerm .left
+  have hζ : ∀ y, y ∈ starVars σ → ζ y = Term.subst ρ (θ y) := fun y hy => ite_eq_left hy
+  refine ⟨ζ, ⟨restrictCtx Γ σ, RayTyped.restrictCtx hΓ, fun y s hy => ?_, fun y hy => ?_⟩,
+    instance_matching hplain (fun y hy => (hζ y hy).symm)⟩
+  · unfold restrictCtx at hy
+    split at hy
+    · rename_i hmem
+      rw [hζ y hmem]
+      exact ((hctx hmem).1 s hy).subst fun z s' hz => InTWith.mono (fun _ _ h => h.elim)
+        (hcl z s' hz.1)
+    · cases hy
+  · unfold restrictCtx at hy
+    by_cases hmem : y ∈ starVars σ
+    · rw [ite_eq_left hmem] at hy
+      rw [hζ y hmem, hfix y hmem hy]
+      obtain ⟨hg, hR⟩ := hr00 y ((hctx hmem).2 hy)
+      exact ⟨hg, hR.1, fun z hz => absurd hz (Term.ground_iff_forall_not_hasVar.mp hg z), hR.2.2⟩
+    · have e : ζ y = branchTerm .left := ite_eq_right hmem
+      rw [e]
+      exact ⟨ground_branchTerm _, plainTerm_branchTerm _, fun z hz =>
+        absurd hz (Term.ground_iff_forall_not_hasVar.mp (ground_branchTerm _) z),
+        noGenCtor_branchTerm _⟩
+
+/-- **Instances of a star refine it** (support; ledger S0.psh): typed instances that fix `σ`'s R00
+variables, one of which every sorted ground instance of `σ` factors through (exhaustiveness), form a
+refinement of `σ`. -/
+theorem starRefinement_of_instances (hΓ : ∀ i, RayTyped S L Γ (σ.2 i))
+    {θs : List (Nat → Term signature)} (hne : θs ≠ [])
+    (hfix : ∀ θ ∈ θs, ∀ y, y ∈ starVars σ → Γ y = none → θ y = .var y)
+    (htyped : ∀ θ ∈ θs, StarTyped S L (instanceStar σ θ))
+    (hexh : ∀ ζ, StarGround L σ ζ → ∃ θ ∈ θs, ∃ ρ, StarGround L (instanceStar σ θ) ρ ∧
+      ∀ y, y ∈ starVars σ → Term.subst ρ (θ y) = ζ y) :
+    StarRefinement L σ (θs.map (instanceStar σ)) where
+  nonempty := by
+    intro h
+    exact hne (List.map_eq_nil_iff.mp h)
+  shape := by
+    intro σ' hσ'
+    obtain ⟨θ, hθ, rfl⟩ := List.mem_map.mp hσ'
+    exact ⟨rfl, instance_agree hΓ (hfix θ hθ) (htyped θ hθ)⟩
+  typed := by
+    intro σ' hσ'
+    obtain ⟨θ, hθ, rfl⟩ := List.mem_map.mp hσ'
+    exact htyped θ hθ
+  forth := by
+    intro ζ hζ
+    obtain ⟨θ, hθ, ρ, hρ, hag⟩ := hexh ζ hζ
+    refine ⟨instanceStar σ θ, List.mem_map.mpr ⟨θ, hθ, rfl⟩, ρ, hρ, ?_⟩
+    obtain ⟨Γρ, hΓρ, -⟩ := hρ
+    refine instance_matching (fun y hy => ?_) hag
+    cases hs : Γ y with
+    | some s => exact InTWith.plainTerm ((instance_ctx hΓ (hfix θ hθ) hΓρ hy).1 s hs)
+    | none => rw [hfix θ hθ y hy hs]; exact .var y
+  back := by
+    intro σ' hσ' ρ hρ
+    obtain ⟨θ, hθ, rfl⟩ := List.mem_map.mp hσ'
+    exact instance_back hΓ (hfix θ hθ) hρ
+
+end Instances
+
+/-! ## Corollaries: VH's repaired η-ref, and the one-value substitution -/
+
+section EtaRef
+
+variable {L : Location S} {Φ : RawConstellation signature} {i₀ : Nat} {σ : RawStar signature}
+
+/-- **A guard's payload is in its site's term language** (support; ledger S0.universe). -/
+theorem inT_of_guard {Γ : SortCtx S} (hΓ : ∀ i, RayTyped S L Γ (σ.2 i)) {p₀ : Nat}
+    {d : StableSite} {π : Term signature} (hd : L.IsCaseTyped d)
+    (hguard : starRayAt σ p₀ = some (LocalisedStellar.siteRay true d π)) :
+    ∃ τ, InT S Γ τ π := by
+  obtain ⟨i, hi, -⟩ := exists_of_starRayAt hguard
+  have h := hΓ i
+  rw [hi] at h
+  rcases payload_of_rayTyped h with ⟨τ, -, hπ⟩ | ⟨hn, -⟩
+  · exact ⟨τ, hπ⟩
+  · obtain ⟨τ, -, hτ⟩ := hd
+    rw [hn] at hτ
+    cases hτ
+
+/-- **VH's repaired η-ref** (generated; ledger G1.eqc; H report ll. 340–355, Theorem η-ref; VH report
+ll. 276–280, repair 1). Let `Φ` be typed, and `σ`, its star `i₀`, have exactly one `+` ray at a
+case-typed site: its guard `π` at the site `d` (position `p₀`). Let either `σ` be an alternative at
+`d` already, or no two of its rays share a site and sign. Let `θs` refine `π`'s variables
+(`θ y = y` off them), each refined star typed, exhaustively (every sorted ground instance of `σ`
+factors through some `θ`) and disjointly (the refined guards `πθ` pairwise non-unifiable). Then
+`Φ ⊥_c T ⇔ Φ′ ⊥_c T` for every `T`, `Φ′` being `Φ` with `σ` replaced by the `σθ`.
+A reading choice: exhaustiveness "over ground τ-values" (H report l. 344) is read on `σ`'s sorted
+ground instances, which each factor through some `θ`; with fresh variables, as VH assumes (VH
+report l. 45), this is the factoring of every ground value of `π` through some `πθ`. Typing of the
+refined stars is asked for, as the sorting of the fresh variables. With `Classical.choice`. -/
+theorem psh_iff_etaRef (hσ : Φ i₀ = some σ) (hΦ : Typed S L Φ) {d : StableSite} {p₀ : Nat}
+    {π : Term signature} (hd : L.IsCaseTyped d)
+    (hguard : starRayAt σ p₀ = some (LocalisedStellar.siteRay true d π))
+    (honly : ∀ p d' π', L.IsCaseTyped d' →
+      starRayAt σ p = some (LocalisedStellar.siteRay true d' π') → p = p₀)
+    (hkeys : IsAlternative L Φ i₀ d ∨ ∀ p q b ℓ t u,
+      starRayAt σ p = some (LocalisedStellar.siteRay b ℓ t) →
+        starRayAt σ q = some (LocalisedStellar.siteRay b ℓ u) → p = q)
+    {θs : List (Nat → Term signature)} (hne : θs ≠ [])
+    (hvars : ∀ θ ∈ θs, ∀ y, ¬ π.HasVar y → θ y = .var y)
+    (htyped : ∀ θ ∈ θs, StarTyped S L (instanceStar σ θ))
+    (hexh : ∀ ζ, StarGround L σ ζ → ∃ θ ∈ θs, ∃ ρ, StarGround L (instanceStar σ θ) ρ ∧
+      ∀ y, y ∈ starVars σ → Term.subst ρ (θ y) = ζ y)
+    (hdisj : ∀ (i j : Nat) θi θj, i ≠ j → θs[i]? = some θi → θs[j]? = some θj →
+      ¬ LocalisedStellar.Unifiable (Term.subst θi π) (Term.subst θj π))
+    (T : RawConstellation signature) :
+    PSh L Φ T ↔ PSh L (replaceStar Φ i₀ (θs.map (instanceStar σ))) T := by
+  obtain ⟨Γ, hΓ⟩ := hΦ i₀ σ hσ
+  obtain ⟨τ, hπ⟩ := inT_of_guard hΓ hd hguard
+  have hfix : ∀ θ ∈ θs, ∀ y, y ∈ starVars σ → Γ y = none → θ y = .var y := by
+    intro θ hθ y _ hn
+    refine hvars θ hθ y fun hπy => ?_
+    obtain ⟨s, hs, -⟩ := InTWith.exists_of_hasVar hπ hπy
+    rw [hn] at hs
+    cases hs
+  refine psh_iff_replaceStar hσ hΦ (starRefinement_of_instances hΓ hne hfix htyped hexh)
+    (fun _ => ⟨d, p₀, hd, ⟨π, hguard⟩, honly, hkeys, ?_⟩) T
+  intro i j σi σj πi πj hij hi hj hπi hπj
+  rw [List.getElem?_map] at hi hj
+  obtain ⟨θi, hθi, rfl⟩ := Option.map_eq_some_iff.mp hi
+  obtain ⟨θj, hθj, rfl⟩ := Option.map_eq_some_iff.mp hj
+  rw [starRayAt_instanceStar, hguard] at hπi hπj
+  injection hπi with hπi
+  injection hπj with hπj
+  obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj hπi
+  obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj hπj
+  exact hdisj i j θi θj hij hθi hθj
+
+/-- **VH's repaired η-ref, as `≃_c`** (generated; ledger G1.eqc; VH report l. 276: "Φ ⊥_c T ⇔
+Φ′ ⊥_c T for every T, so Φ ≃_c Φ′"). -/
+theorem equivC_etaRef (hσ : Φ i₀ = some σ) (hΦ : Typed S L Φ) {d : StableSite} {p₀ : Nat}
+    {π : Term signature} (hd : L.IsCaseTyped d)
+    (hguard : starRayAt σ p₀ = some (LocalisedStellar.siteRay true d π))
+    (honly : ∀ p d' π', L.IsCaseTyped d' →
+      starRayAt σ p = some (LocalisedStellar.siteRay true d' π') → p = p₀)
+    (hkeys : IsAlternative L Φ i₀ d ∨ ∀ p q b ℓ t u,
+      starRayAt σ p = some (LocalisedStellar.siteRay b ℓ t) →
+        starRayAt σ q = some (LocalisedStellar.siteRay b ℓ u) → p = q)
+    {θs : List (Nat → Term signature)} (hne : θs ≠ [])
+    (hvars : ∀ θ ∈ θs, ∀ y, ¬ π.HasVar y → θ y = .var y)
+    (htyped : ∀ θ ∈ θs, StarTyped S L (instanceStar σ θ))
+    (hexh : ∀ ζ, StarGround L σ ζ → ∃ θ ∈ θs, ∃ ρ, StarGround L (instanceStar σ θ) ρ ∧
+      ∀ y, y ∈ starVars σ → Term.subst ρ (θ y) = ζ y)
+    (hdisj : ∀ (i j : Nat) θi θj, i ≠ j → θs[i]? = some θi → θs[j]? = some θj →
+      ¬ LocalisedStellar.Unifiable (Term.subst θi π) (Term.subst θj π)) :
+    EquivC L Φ (replaceStar Φ i₀ (θs.map (instanceStar σ))) :=
+  fun T _ => psh_iff_etaRef hσ hΦ hd hguard honly hkeys hne hvars htyped hexh hdisj T
+
+/-- **The one-value substitution of `x` by `v`** (support; ledger S0.pres): `v` for `x`, every other
+variable kept. -/
+def oneValueSubst (x : Nat) (v : Term signature) : Nat → Term signature :=
+  fun y => if y = x then v else .var y
+
+/-- **Substituting a value of `x`'s sort keeps a star typed** (support; ledger S0.universe). -/
+theorem rayTyped_oneValue {Γ : SortCtx S} {x : Nat} {τ : CaseSort S.Base} (hxτ : Γ x = some τ)
+    {v : Term signature} (hv : IsValue S τ v) {r : Term signature} (h : RayTyped S L Γ r) :
+    RayTyped S L Γ (Term.subst (oneValueSubst x v) r) := by
+  have hfixR : ∀ t, R00Payload S Γ t → Term.subst (oneValueSubst x v) t = t := fun t ht =>
+    subst_eq_of_fix fun y hy => by
+      have hyx : y ≠ x := fun e => by
+        have := ht.2.1 y hy
+        rw [e, hxτ] at this
+        cases this
+      exact ite_eq_right hyx
+  rcases h with ⟨b, ℓ, t, rfl, hℓ, ⟨τ₁, hτ₁, ht⟩ | ⟨hτ₁, ht⟩⟩ | hpad
+  · refine .inl ⟨b, ℓ, _, rfl, hℓ, .inl ⟨τ₁, hτ₁, ht.subst fun y s hy => ?_⟩⟩
+    by_cases hyx : y = x
+    · subst hyx
+      obtain ⟨hy', -⟩ := hy
+      rw [hxτ] at hy'
+      cases hy'
+      have e : oneValueSubst y v y = v := ite_eq_left rfl
+      rw [e]
+      exact InTWith.mono (fun _ _ h => h.elim) hv
+    · have e : oneValueSubst x v y = .var y := ite_eq_right hyx
+      rw [e]
+      exact .var hy
+  · rw [LocalisedStellar.subst_siteRay, hfixR t ht]
+    exact .inl ⟨b, ℓ, t, rfl, hℓ, .inr ⟨hτ₁, ht⟩⟩
+  · rw [hfixR _ hpad]
+    exact .inr hpad
+
+/-- **The one-value substitution keeps the verdicts** (generated; ledger G1.eqc; VH report l. 169,
+(J-H3c): "Refine both guards by u ↦ û (m = 1) … and the repaired η-ref applies"; DT report l. 376:
+"one-value fresh variables … are ≃_c to their values"). Let `x` be a variable of `σ`, star `i₀` of a
+typed `Φ`, of a sort `τ` with exactly one closed value `v`. Then substituting `v` for `x` in `σ`
+keeps `P_sh` against every `T`. A refinement by one star: no split is made, and `x` need not be in a
+guard, nor `σ` have a guard at all. With `Classical.choice`. -/
+theorem psh_iff_oneValue (hσ : Φ i₀ = some σ) (hΦ : Typed S L Φ) {Γ : SortCtx S}
+    (hΓ : ∀ i, RayTyped S L Γ (σ.2 i)) {x : Nat} (hx : x ∈ starVars σ) {τ : CaseSort S.Base}
+    (hxτ : Γ x = some τ) {v : Term signature} (hv : IsValue S τ v)
+    (hone : ∀ w, IsValue S τ w → w = v) (T : RawConstellation signature) :
+    PSh L Φ T ↔ PSh L (replaceStar Φ i₀ [instanceStar σ (oneValueSubst x v)]) T := by
+  have hfix : ∀ θ ∈ [oneValueSubst x v], ∀ y, y ∈ starVars σ → Γ y = none → θ y = .var y := by
+    intro θ hθ y _ hn
+    rw [List.mem_singleton.mp hθ]
+    exact ite_eq_right fun e => by rw [e, hxτ] at hn; cases hn
+  have htyped : ∀ θ ∈ [oneValueSubst x v], StarTyped S L (instanceStar σ θ) := by
+    intro θ hθ
+    rw [List.mem_singleton.mp hθ]
+    exact ⟨Γ, fun i => rayTyped_oneValue hxτ hv (hΓ i)⟩
+  have hexh : ∀ ζ, StarGround L σ ζ → ∃ θ ∈ [oneValueSubst x v], ∃ ρ,
+      StarGround L (instanceStar σ θ) ρ ∧ ∀ y, y ∈ starVars σ → Term.subst ρ (θ y) = ζ y := by
+    intro ζ hζ
+    obtain ⟨Γζ, hΓζ, hcl, hr00⟩ := hζ
+    have hxζ : Γζ x = some τ := by
+      obtain ⟨i, hi⟩ := mem_starVars.mp hx
+      rw [← RayTyped.ctx_eq (hΓ i) (hΓζ i) hi, hxτ]
+    have hζx : ζ x = v := hone _ (hcl x τ hxζ)
+    refine ⟨_, List.mem_singleton_self _, ζ,
+      ⟨Γζ, fun i => rayTyped_oneValue hxζ hv (hΓζ i), hcl, hr00⟩, fun y _ => ?_⟩
+    by_cases hyx : y = x
+    · subst hyx
+      have e : oneValueSubst y v y = v := ite_eq_left rfl
+      rw [e, Term.subst_of_ground (ground_of_isValue hv), hζx]
+    · have e : oneValueSubst x v y = .var y := ite_eq_right hyx
+      rw [e]
+      rfl
+  refine psh_iff_replaceStar hσ hΦ
+    (starRefinement_of_instances hΓ (List.cons_ne_nil _ _) hfix htyped hexh) (fun hm => ?_) T
+  simp only [List.map_cons, List.map_nil, List.length_singleton] at hm
+  omega
+
+/-- **The one-value substitution, as `≃_c`** (generated; ledger G1.eqc). -/
+theorem equivC_oneValue (hσ : Φ i₀ = some σ) (hΦ : Typed S L Φ) {Γ : SortCtx S}
+    (hΓ : ∀ i, RayTyped S L Γ (σ.2 i)) {x : Nat} (hx : x ∈ starVars σ) {τ : CaseSort S.Base}
+    (hxτ : Γ x = some τ) {v : Term signature} (hv : IsValue S τ v)
+    (hone : ∀ w, IsValue S τ w → w = v) :
+    EquivC L Φ (replaceStar Φ i₀ [instanceStar σ (oneValueSubst x v)]) :=
+  fun T _ => psh_iff_oneValue hσ hΦ hΓ hx hxτ hv hone T
+
+end EtaRef
+
 end TranscendentalSyntax.MLL.CaseTyped
