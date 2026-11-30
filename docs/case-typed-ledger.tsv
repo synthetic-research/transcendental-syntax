@@ -335,7 +335,7 @@ CaseTyped.Fixtures.fixtureA1	Experiments.CaseTyped.Targets	base	calibration	S0.H
 CaseTyped.Fixtures.fixtureA1b	Experiments.CaseTyped.Targets	base	calibration	S0.H3c	S0.*	7228702956	target
 CaseTyped.Fixtures.fixtureA2	Experiments.CaseTyped.Targets	base	calibration	S0.H3c	S0.*	7228702956	target
 CaseTyped.Fixtures.fixtureA3	Experiments.CaseTyped.Targets	base	calibration	S0.universe	S0.*	7228702956	target
-CaseTyped.Fixtures.fixtureBlankPair	Experiments.CaseTyped.Targets	base	calibration	S0.psh	S0.*	7238094827	target
+CaseTyped.Fixtures.fixtureBlankPair	Experiments.CaseTyped.Targets	base	calibration	S0.psh	S0.*	7238094827	proved
 CaseTyped.Fixtures.fixtureCopycat	Experiments.CaseTyped.Targets	base	calibration	S0.H3c	S0.*	7227551312,7228702956	target
 CaseTyped.Fixtures.fixtureE1	Experiments.CaseTyped.Targets	base	calibration	S0.duality	S0.*	7227551312,7228702956	target
 CaseTyped.Fixtures.fixtureE2	Experiments.CaseTyped.Targets	base	calibration	S0.duality	S0.*	7227551312,7228702956	target
@@ -675,3 +675,7 @@ CaseTyped.shadowEquiv_of_tree_of_skelMap	Experiments.CaseTyped.TreeComponents	ba
 CaseTyped.single_correctSaturated_of_isolated	Experiments.CaseTyped.TreeComponents	base	support	S0.psh	S0.H3c,S0.duality,S0.psh	7284732686	proved
 CaseTyped.skelOf_unique	Experiments.CaseTyped.TreeComponents	base	support	S0.H3c	S0.H3c,S0.duality	7228702956,7284732686	proved
 CaseTyped.vertexLabelOf_unique	Experiments.CaseTyped.TreeComponents	base	support	S0.H3c	S0.H3c,S0.duality	7228702956,7284732686	proved
+CaseTyped.Fixtures.fixtureBlankPair_holds	Experiments.CaseTyped.Examples	base	calibration	S0.psh	S0.*	7238094827	proved
+CaseTyped.not_altIn_of_blank	Experiments.CaseTyped.Examples	base	support	S0.H3c	S0.H3c,S0.interface	-	proved
+CaseTyped.not_indexedRay_of_blank	Experiments.CaseTyped.Examples	base	support	S0.interface	S0.interface	-	proved
+CaseTyped.rayRef_of_blank	Experiments.CaseTyped.Examples	base	support	S0.interface	S0.interface	-	proved

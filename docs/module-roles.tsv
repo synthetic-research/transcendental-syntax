@@ -430,6 +430,7 @@ Experiments.CaseTyped.Roles	X
 Experiments.CaseTyped.PointTests	X
 Experiments.CaseTyped.Grounding	X
 Experiments.CaseTyped.TreeComponents	X
+Experiments.CaseTyped.Examples	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
