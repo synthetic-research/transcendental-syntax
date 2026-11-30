@@ -6,9 +6,133 @@ import Experiments.CaseTyped.Grounding
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module is F3 of the R_c⁺ Lean plan
-(issuecomment-7284732686, §0 Finding 3 and §3, "F: foundations"). This first part defines the
-skeleton as a graph and proves the tree lemma, H's T2, with the hypotheses it needs; the module
-docstring is completed with the rest of F3.
+(issuecomment-7284732686, §0 Finding 3 and §3, "F: foundations"): isolated bundles, the tree lemma
+(H's T2) and component decomposition. None of it reads a payload equation: correctness enters only
+as the pole's filter, and F1's grounding is not needed.
+
+**What it defines.**
+- *The skeleton as a graph* (plan §1.2). Its vertices are the skeleton vertices, the vertex labels
+  of the trace shadows: a split `(side, d)`, or a star that is no alternative (`SkelKey.vertex`).
+  Its edges are the linked pairs of skeleton keys (`SkelLink`: a ray of one key is a partner under
+  `D_c` of a ray of the other), each between its two keys' vertices. A linked pair of keys is one
+  edge, however many partner pairs of rays it holds: a split's bundle facing a consumer is one edge,
+  as VH's (J-H6) counts it (VH report l. 179). Two linked pairs between the same two vertices are
+  two edges, as two parallel edges of a trace shadow count twice, so a double link is a cycle (VH
+  report l. 82). Adjacency, walks and components: `SkelAdj`, `SkelWalk`, `SkelJoined`,
+  `SkelVertex`; walks that do not go back, the library's `FiniteMultigraph.NonBacktracking` on the
+  skeleton (`SkelNonBacktracking`).
+- *Forest and tree* (`SkeletonForest`, `SkeletonTree`): a forest has no closed walk of positive
+  length that does not go back, the library's criterion for a dependency graph
+  (`DependencyAcyclic`, `PartitionOrthogonality.Forest`), with loops and parallel edges as cycles;
+  a tree is a connected forest.
+- *The map of a diagram into the skeleton* (`LinkDiagram.SkelMap`): the skeleton vertex of each
+  vertex and the key of each edge end. `LinkDiagram.Replicating`: two vertices on one skeleton
+  vertex (H report l. 123, after ES2022 Def 3.9; l. 204). `LinkDiagram.Covers`: the skeleton
+  vertices a diagram covers.
+- *The hypotheses*: `OneSplit`, H3_c (i)'s one split per star; `KeyRaysApart`, no star meeting a
+  key in two rays with partners, and its R00 part `BundleRaysApart`; `KeysReached`, every star
+  meeting each linked key of its skeleton vertex in a ray with a partner, and its R00 part
+  `BundleRaysReached`; `Labelled`, every star's skeleton vertex settled.
+- *Components*: `Isolated` (a split or star none of whose rays has a partner),
+  `LinkDiagram.LiesIn`, `ShadowClassCountIn` (the shadow classes on a set of skeleton vertices).
+
+**What it proves.**
+- *The graph part of T2* (`SkeletonForest.backtracks`): a closed walk in a forest backtracks. No
+  solution enters. With it: a forest has no loop (`SkeletonForest.vertex_ne`), and each of its edges
+  is a bridge (`SkeletonForest.mem_of_nonBacktracking`).
+- *T2, the tree lemma* (`LinkDiagram.not_replicating`): over a forest skeleton, given `OneSplit`
+  and `KeyRaysApart`, no diagram is replicating, correct and saturated or not. The proof is H's and
+  VH's: a walk that does not go back between two vertices on one skeleton vertex maps to a closed
+  walk of the skeleton (`SkelMap.nonBacktracking`), which in a forest backtracks; at the turning
+  vertex both edges use one key, so one ray, which ray-injectivity forbids (`SkelMap.eq_of_key`).
+  Under H3_c (`LinkDiagram.not_replicating_of_h3c`): with `BundleRaysApart`, using H3_c (i) (one
+  split per star) and (iii) (at the turning vertex of an alternative's bundle at a case-typed site:
+  `keyRaysApart_of_h3c`), not (ii).
+- *The single shadow* (VH report l. 179). Exactly: over a forest, given `OneSplit` and
+  `KeyRaysApart`, two diagrams are shadow-isomorphic iff they cover the same skeleton vertices
+  (`shadowEquiv_iff_covers`); each is a copy of the skeleton's subgraph on them. Saturation reaches
+  the whole component given H3_c (ii) and `KeysReached` (`SkelMap.covers_of_joined`), so saturated
+  diagrams in one component have one shadow (`shadowEquiv_of_saturated`). For a pair of the
+  universe whose skeleton is a tree, with `BundleRaysApart` and `BundleRaysReached`: any two
+  correct saturated diagrams are `ShadowEquiv` (`shadowEquiv_of_tree`), so given one,
+  `ShadowClassCount L M T 1` (`shadowClassCount_one_of_tree_of_labelled`) and `PSh`
+  (`pSh_of_tree`). `keysReached_of_universe` gets `KeysReached` from the even split (H3_c (i)) and
+  the typing at case-typed sites.
+- *Isolated bundles and components* (plan §3, F3). A split or star whose rays have no partner
+  gives only one-vertex diagrams (`LinkDiagram.eq_of_isolated`; over any link relation,
+  `LinkDiagram.eq_of_noLinkAt`), correct, saturated and of one shadow: one shadow class
+  (`shadowClassCountIn_isolated`). Every diagram lives in one component
+  (`LinkDiagram.skelJoined_of_covers`). Over a splitting of the skeleton closed along its edges (a
+  component and the rest, `shadowClassCount_add_component`), shadow class counts add
+  (`shadowClassCount_add`, from `ClassCount.add`, which assumes no equivalence), and the pair passes
+  iff one part has one class and the other none (`pSh_iff_split`). Over a forest, the verdict is
+  computed component by component: the pair passes iff its correct saturated diagrams all lie in one
+  component, and there is one (`pSh_iff_of_forest`).
+
+**The hypotheses beyond the sources' are needed, at R00 sites only.** H and VH state T2 with H3_c
+and a forest skeleton alone, and VH infers the single shadow from a tree skeleton. Both fail when an
+alternative holds two rays at one R00 signed site, since partners there are by unification and H3_c
+(iii) does not apply ("one bundle with one partner ray", VH report l. 196, need not hold). Two
+counterexamples, by hand against these definitions, at `{d : B, d' : B, y}` with `y` an R00 site:
+- *T2*: `M = [+d(â), −y(l), −y(r)] ⊎ [+d(b̂), −y(l), −y(r)]`, `T = [+d'(â), +y(l)] ⊎ [+d'(b̂),
+  +y(r)]`. Both sides are splits; H3_c holds; the skeleton is one edge between the two splits, a
+  tree. Every correct saturated diagram, `[+d'(â), +y(l)]`–`[+d(â), −y(l), −y(r)]`–`[+d'(b̂),
+  +y(r)]` or its twin, is replicating: the test's two alternatives sit on one skeleton vertex. The
+  pair even passes (one shadow class). `BundleRaysApart` fails. The fixture
+  `Fixtures.fixtureTwoRaysCountTwice` is another: H3_c, a path-shaped skeleton, and a double link
+  whose covers are replicating, correct and saturated.
+- *The single shadow*: `M = [+d(â), −y(l)] ⊎ [+d(b̂), −y(r)]`, `T = [+y(l)]`. H3_c holds and the
+  skeleton is a tree with one edge, but `[+d(b̂), −y(r)]` alone is a correct saturated diagram
+  beside `[+d(â), −y(l)]`–`[+y(l)]`: two shadow classes. `BundleRaysReached` fails.
+At case-typed sites both hypotheses follow from H3_c and the typing, so the sources' uses at
+case-typed sites, VH's (J-H6) among them, stand.
+
+**Choices made here.**
+- *The skeleton's edges are linked pairs of keys*, counted once each (above); this is the reading
+  under which VH's (J-H6) skeleton is a tree.
+- *Hypotheses are stated where they act*: `KeyRaysApart` and `KeysReached` on the skeleton map, with
+  `BundleRaysApart` and `BundleRaysReached` their R00 parts, disjunctive at the site so that no
+  excluded middle is needed.
+- *Choice.* Whether a star is an alternative is not decided without choice (its site's being
+  case-typed is a proposition of the location). T2 is a negation and decides its diagram's stars
+  under a double negation (`not_not_forall_fin`), so it uses no choice. The positive results take
+  the stars' skeleton vertices as data (`Labelled`, `LinkDiagram.SkelMap`) and use no choice;
+  `labelled_classical` supplies them by excluded middle, and only it and the theorems through it
+  (`shadowEquiv_of_tree`, `shadowClassCount_one_of_tree`, `pSh_of_tree`, `pSh_iff_of_forest`) use
+  `Classical.choice`.
+
+**Source contract.** The regime's sources, on the evidence branch `research/c3-judgment-evidence` at
+934b2761, cited by the plan's labels (§0), and the #58 records by comment id.
+- T2: "Suppose two vertices of a diagram fall on one skeleton vertex. The path between them maps
+  to a closed walk, which in a forest backtracks. At the turning vertex, both edges use one skeleton
+  ray (H3_c), hence one ray of that star. Ray-injectivity forbids this" (H report ll. 203–205, after
+  thesis Prop 62.12); verified with "both halves of H3_c" (VH report ll. 192–197, and l. 23).
+- Its use: "The skeleton is a tree. So by T2 every correct saturated diagram covers it with a single
+  shadow" (VH report l. 179).
+- The skeleton: "collapses each split to one vertex; a ray of an alternative becomes its bundle
+  (split, site, sign)" (H report ll. 176–177); vh `skel`, ll. 269–272; rc `skel_ray`, ll. 362–367;
+  vh `h3c_ok`, ll. 275–286; vh `verdict`, ll. 432–460.
+- The plan's F3 (§3) and Finding 3 (§0, l. 55).
+
+**What is not claimed.** Cycles: H's (P1), that a cycle of a correct saturated diagram gives
+infinitely many shadow classes (H report ll. 481–484; VH report §1.4), and VTb's covering lemma for
+H's open problem 6 (H report ll. 207, 558; VTb 7230968090), come later (plan §3, C1). That the
+forest criterion is equivalent to having no cycle in the usual sense: the library's note on
+`DependencyAcyclic`. Which components carry a correct saturated diagram: that is each pair's own
+computation, and F3 says nothing about correctness.
+
+**Ledger** (plan §4). Scope: base. Support, proved: every declaration here, given S0.H3c, S0.psh,
+S0.duality and S0.universe as each rests on them (`docs/case-typed-ledger.tsv`; the tree lemma and
+the single shadow cite VH's record 7228702956 and the plan 7284732686).
+Supplied here: nothing. Generated here: nothing; F3 is a foundation lemma, with no item of its own
+in the synthesis's §4.
+
+**Imports.** `CaseTyped.Grounding`, for `LinkDiagram.rayRef_endPort` and `typed_pairUnion`; through
+it the diagram layer (`LinkDiagram`, `PairDiagram`, saturation, correctness), the trace shadows
+(`VertexLabelOf`, `EndLabelOf`, `ShadowIso`, `ShadowEquiv`, `ShadowClassCount`, `ClassCount`,
+`PSh`), the skeleton keys and H3_c (`AltIn`, `SkelOf`, `PartnerC`, `H3c`), `exists_fin_family`,
+and the library's `FiniteMultigraph`, `Walk`, `Connected`, `NonBacktracking`, `RayPort` and
+`IndexBijection`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -86,10 +210,6 @@ theorem eq_or_nonBacktracking {g : FiniteMultigraph} {u w : Fin g.vertexCount}
       rcases adjacent with ⟨hs, ht⟩ | ⟨ht, hs⟩
       · exact extendNonBacktracking (e, false) hs.symm ht.symm ih
       · exact extendNonBacktracking (e, true) ht.symm hs.symm ih
-
-/-- **The tail of a traversal is the vertex of its first end** (support; no ledger item). -/
-theorem dartTail_eq (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) :
-    g.dartTail d = if d.2 then g.target d.1 else g.source d.1 := rfl
 
 /-! ## Rays with partners -/
 
@@ -804,8 +924,9 @@ def BundleRaysReached (L : Location S) (M T : RawConstellation signature) : Prop
   ∀ k k' d p b ℓ t, AltIn L M T k d → AltIn L M T k' d → sideOf k = sideOf k' →
     (pairUnion M T).rayRef k p = some (LocalisedStellar.siteRay b ℓ t) →
     HasPartner L (pairUnion M T) k p →
-      L.IsCaseTyped ℓ ∨ ∃ p' t', (pairUnion M T).rayRef k' p' = some (LocalisedStellar.siteRay b ℓ t') ∧
-        HasPartner L (pairUnion M T) k' p'
+      L.IsCaseTyped ℓ ∨ ∃ p' t',
+        (pairUnion M T).rayRef k' p' = some (LocalisedStellar.siteRay b ℓ t') ∧
+          HasPartner L (pairUnion M T) k' p'
 
 /-- **H3_c (ii): a key is linked to at most one key** (support; ledger S0.H3c; H report l. 177,
 "AtMostOnePartner on the skeleton"). -/
@@ -845,8 +966,8 @@ theorem exists_siteRay_of_alternative {Φ : RawConstellation signature} (hw : Sp
   obtain ⟨e, he⟩ := hw.even i i' d _ _ hi hi' r.found r'.found
   have hq : SiteRayAt ⟨r.count, r.star⟩ r.index b ℓ := ⟨t, hrv⟩
   obtain ⟨t', ht'⟩ := (he ⟨r.index, b, ℓ, hq⟩ b ℓ).mp hq
-  exact ⟨_, t', (IndexedRay.rayRef_eq ⟨r'.count, r'.star, r'.found, (e.forward ⟨r.index, b, ℓ, hq⟩).1⟩).trans
-    (congrArg some ht')⟩
+  let r'' : IndexedRay Φ i' := ⟨r'.count, r'.star, r'.found, (e.forward ⟨r.index, b, ℓ, hq⟩).1⟩
+  exact ⟨_, t', r''.rayRef_eq.trans (congrArg some ht')⟩
 
 /-- **The even split, on `M ⊎ T`** (support; ledger S0.H3c): two alternatives of one side's split
 hold rays at the same signed sites. -/
@@ -1049,6 +1170,14 @@ theorem shadowClassCount_one_of_tree_of_labelled (hU : PairUniverseCore L M T)
   have := i.isLt
   have := j.isLt
   omega
+
+/-- **One shadow class over a tree** (support; ledger S0.psh): as
+`shadowClassCount_one_of_tree_of_labelled`, with the stars labelled classically, so with
+`Classical.choice`. -/
+theorem shadowClassCount_one_of_tree (hU : PairUniverseCore L M T) (hR : BundleRaysApart L M T)
+    (hR' : BundleRaysReached L M T) (hT : SkeletonTree L M T)
+    (h : ∃ δ : PairDiagram L M T, δ.CorrectSaturated) : ShadowClassCount L M T 1 :=
+  shadowClassCount_one_of_tree_of_labelled hU labelled_classical hR hR' hT h
 
 /-- **The pole over a tree** (support; ledger S0.psh; VH report l. 179): a pair of the universe
 whose skeleton is a tree, with `BundleRaysApart` and `BundleRaysReached`, passes as soon as it has
@@ -1341,8 +1470,8 @@ theorem ClassCount.one_cases {α : Type} {P Q₁ Q₂ : α → Prop} {r : α →
     rwa [hi0 i] at hi
   have hp0 := hp ⟨0, Nat.one_pos⟩
   have one : ∀ {Q : α → Prop}, Q (rep ⟨0, Nat.one_pos⟩) → ClassCount (fun a => P a ∧ Q a) r 1 :=
-    fun hq => ⟨rep, fun i => by rw [hi0 i]; exact ⟨hp0, hq⟩, fun i j _ => (hi0 i).trans (hi0 j).symm,
-      fun a ha => ⟨⟨0, Nat.one_pos⟩, h0 a ha.1⟩⟩
+    fun hq => ⟨rep, fun i => by rw [hi0 i]; exact ⟨hp0, hq⟩,
+      fun i j _ => (hi0 i).trans (hi0 j).symm, fun a ha => ⟨⟨0, Nat.one_pos⟩, h0 a ha.1⟩⟩
   rcases hcov _ hp0 with hq | hq
   · refine .inl ⟨one hq, Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun a ha => ?_⟩
     exact (hdisj _ hp0 hq ((hinv _ _ ha.1 hp0 (h0 a ha.1)).2.mp ha.2)).elim
