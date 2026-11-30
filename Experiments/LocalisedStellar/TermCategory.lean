@@ -61,8 +61,9 @@ The namespace is `TranscendentalSyntax.MLL.TermCategory`, beside the model's
   of `M i i'` lies in every `M j i'` (`M.of_ground`).
 - *The category laws*, as Lean equalities of arrows: `Hom.comp_id`, `Hom.id_comp` and
   `Hom.comp_assoc`, with extensionality (`Hom.ext`, and pointwise `Hom.ext_iff'`). Isomorphisms
-  (`Hom.IsIso`, an arrow with a two-sided inverse) compose (`Hom.IsIso.comp`), and an arrow with the
-  term `x` everywhere and a bijective `att` is one (`Hom.isIso_of_bijective`).
+  (`Hom.IsIso`, an arrow with a two-sided inverse) compose (`Hom.IsIso.comp`, in
+  `LocalisedStellar.TermCategoryData` from #468's S2 on), and an arrow with the term `x` everywhere
+  and a bijective `att` is one (`Hom.isIso_of_bijective`).
 - *Concatenation is a product* (`fst_pair`, `snd_pair`, `pair_fst_snd`): an arrow `Δ → Γ ⅋ B` is
   exactly the pairing of its two projections, for every family `Δ`; for nonempty families this is
   the binary product of Fam_×(M), and with an empty one it concerns C⁺. `snd`, `pair` and these
@@ -84,8 +85,8 @@ statement names, the theorems assume:
 - `M.oneVar` and `M.ne_l_ll`: `M i i' t`; `M.comp`: `M i i' w` and `M i' i'' t`; `M.of_ground`:
   `M i i' t` and `Term.Ground t`; `M.sort_unique`: `M d e t` and `M d e' t`; `inst_injective`:
   `Term.HasVar 0 t`; `M.of_inst`: `OneVar b`, `M d δ v` and `M d e (inst v b)`;
-- `Hom.ext`: `f.att = g.att` and `f.term = g.term`; `Hom.IsIso.comp`: `g.IsIso` and `f.IsIso`;
-  `Hom.isIso_of_bijective`: `∀ k, f.term k = X`, and `f.att` injective and surjective;
+- `Hom.ext`: `f.att = g.att` and `f.term = g.term`; `Hom.isIso_of_bijective`: `∀ k, f.term k = X`,
+  and `f.att` injective and surjective;
 - `funext_addCases`: agreement on every `Fin.castAdd n i` and on every `Fin.natAdd m j`;
   `getElem_unusedIndex`: `∀ k, φ k ≠ j` (also the definition `unusedIndex`'s);
   `unusedIndex_getElem`: `∀ k, φ k ≠ (unusedList φ)[i]`; `withUnused_injective`: `φ` injective;
@@ -125,14 +126,16 @@ qualification.
 - Pullbacks among all families. The cones, pullbacks and carrability here are relative to a class
   of stages, and they are the term level's own predicates, stated on `Hom` directly. Field for field
   they are `LocalisedStellar.CategoryData`'s (`LocalisedStellar.CarrableTransfer`) read in this
-  category, but no adapter between the two is stated here: `LocalisedStellar.TermCategoryBridge`
-  (E12) relates them (`TermCategoryBridge.termCat` and its bridges), as the review of #453 asks.
+  category, but no adapter between the two is stated here: `LocalisedStellar.TermCategoryData`
+  relates them (`TermCategoryBridge.termCat` and its bridges, which were
+  `LocalisedStellar.TermCategoryBridge`'s, E12, until #468's S2), as the review of #453 asks.
 - A category with families, or comprehension: nothing here defines either.
 - A result of the sources: this is new mathematics from #58's research.
 
-**The public surface** (review 33): all 90 declarations, the 85 that the promotion's map keeps and
-the five that the bridge's PR (E12) adds; none is private. With the fields of the structures `Ctx`
-(`len`, `sort`), `Hom` (`att`, `term`, `typed`) and `Cone` (`fst`, `snd`, `comm`):
+**The public surface** (review 33): all 89 declarations, 84 of the 85 that the promotion's map keeps
+and the five that the bridge's PR (E12) adds; none is private. The 85th, `Hom.IsIso.comp`, is
+`LocalisedStellar.TermCategoryData`'s from #468's S2 on, under its name. With the fields of the
+structures `Ctx` (`len`, `sort`), `Hom` (`att`, `term`, `typed`) and `Cone` (`fst`, `snd`, `comm`):
 - the definitions: `M`, `OneVar`, `inst`, `Ctx`, `ObC`, `ObCPlus`, `single`, `Hom`, `Hom.id`,
   `Hom.comp`, `Hom.IsIso`, `Ctx.append`, `fst`, `snd`, `pair`, `Hom.parId`, `Cone`,
   `Cone.IsPullback`, `HasPullback`, `Carrable`, `unusedList`, `unusedIndex`, `Ctx.unused`,
@@ -147,9 +150,9 @@ the five that the bridge's PR (E12) adds; none is private. With the fields of th
   `M.oneVar`, `M.comp`, `M.of_ground`, `M.sort_unique`, `M_two_constants`, `M.ne_l_ll`,
   `inst_injective`, `not_M_of_subterm_indexTerm` and `M.of_inst`;
 - the category: `Hom.ext`, `Hom.ext_iff'`, `Hom.comp_att`, `Hom.comp_term`, `Hom.id_att`,
-  `Hom.id_term`, `Hom.comp_id`, `Hom.id_comp`, `Hom.comp_assoc`, `Hom.IsIso.comp`,
-  `Hom.isIso_of_bijective`, `funext_addCases`, `Ctx.append_sort_castAdd`,
-  `Ctx.append_sort_natAdd`, `fst_pair`, `snd_pair` and `pair_fst_snd`;
+  `Hom.id_term`, `Hom.comp_id`, `Hom.id_comp`, `Hom.comp_assoc`, `Hom.isIso_of_bijective`,
+  `funext_addCases`, `Ctx.append_sort_castAdd`, `Ctx.append_sort_natAdd`, `fst_pair`, `snd_pair`
+  and `pair_fst_snd`;
 - the unused components: `mem_unusedList`, `nodup_unusedList`, `unused_getElem`,
   `getElem_unusedIndex`, `unusedIndex_getElem`, `withUnused_injective` and `withUnused_surjective`.
 
@@ -159,7 +162,10 @@ extensionality.
 **Its place.** An experimental alternative (role X), in `Experiments`, beside the model, whose index
 numerals it uses; review 32 placed R00's term category there. F3.4 is in
 `LocalisedStellar.TermCategoryCarrable`, and the formal empty object, F3.6–F3.8 and the encoding of
-arrows by term tuples are in `LocalisedStellar.TermCategoryZero`.
+arrows by term tuples are in `LocalisedStellar.TermCategoryZero`. From #468's S2 on, its reading as
+`LocalisedStellar.CategoryData` is `LocalisedStellar.TermCategoryData`, above it, so that this
+module, the owner of the canonical syntax, does not import the transfer machinery
+(`LocalisedStellar.CarrableTransfer`).
 
 **The records** (#58). Agent K stated Lemma M and K3 by hand (issuecomment-7224838632, §2). Agents
 F and E gave (M-a)–(M-c) and the two lemmas above in their B3 reports, whose records are
@@ -195,6 +201,22 @@ proofs unchanged but for the following.
 - *Not from the probe*: `snd`, `pair`, `fst_pair`, `snd_pair` and `pair_fst_snd`, added by the
   bridge's PR (E12) at TermCategory's owner, as the review of #463 (P2) asks for the operations
   that TermCategory lacked, rather than another category.
+
+**Changes in #468's S2** (the plan of #468's section 2, issuecomment-7278319056, S2, approved with
+its constraints in issuecomment-7285254931). One declaration moves out; nothing else changes, the
+imports included.
+- *`Hom.IsIso.comp` moves* to `LocalisedStellar.TermCategoryData`, under its name and with its
+  statement unchanged. There it is `CategoryData.IsIso.comp` read in `TermCategoryBridge.termCat`,
+  whose `IsIso` is `Hom.IsIso` by definition; its proof here is deleted. Nothing in this module
+  used it, and its one user, F3.4's `carrable_iff_projection`, is in
+  `LocalisedStellar.TermCategoryCarrable`, which imports that module. So, of the probe's 89
+  declarations, 84 are here.
+- *Why there*: the plan's choice 2, as approved. `termCat` is in a thin module above this one, so
+  that this module, the owner of the canonical syntax, does not import
+  `LocalisedStellar.CarrableTransfer`, and `Hom.IsIso.comp` can be `CategoryData`'s only where
+  `termCat` is.
+- *The header*: the public surface (89 declarations), the hypotheses, the paragraphs on
+  isomorphisms and on `CategoryData`, and its place.
 
 **Imports.** `TranscendentalSyntax.FreeTermLifts`, for Lemma U's positions and substitution lemmas
 (`FreeTermLifts.Subterm`, `subtermAt`, `subtermAt_nil`, `subtermAt_app_cons`, `eq_of_subst_eq`,
@@ -618,14 +640,6 @@ theorem comp_assoc (h : Hom E Γ) (g : Hom D E) (f : Hom C D) :
 /-- **An isomorphism.** -/
 def IsIso (f : Hom Δ Γ) : Prop :=
   ∃ g : Hom Γ Δ, f.comp g = Hom.id Γ ∧ g.comp f = Hom.id Δ
-
-theorem IsIso.comp {g : Hom E Γ} {f : Hom Δ E} (hg : g.IsIso) (hf : f.IsIso) :
-    (g.comp f).IsIso := by
-  obtain ⟨g', hg₁, hg₂⟩ := hg
-  obtain ⟨f', hf₁, hf₂⟩ := hf
-  refine ⟨f'.comp g', ?_, ?_⟩
-  · rw [comp_assoc, ← comp_assoc f, hf₁, id_comp, hg₁]
-  · rw [comp_assoc, ← comp_assoc g', hg₂, id_comp, hf₂]
 
 /-- **An arrow with the term `x` everywhere and a bijective `att` is an isomorphism**: a
 permutation of components. -/

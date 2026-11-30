@@ -1,4 +1,4 @@
-import Experiments.LocalisedStellar.TermCategory
+import Experiments.LocalisedStellar.TermCategoryData
 
 /-!
 # R00's term category Fam_×(M): the carrable maps (F3.4)
@@ -42,7 +42,8 @@ hypotheses (beyond the families and arrows it names):
 - Conversely: the pullback of `fst Γ B` along `σ` is `Δ ⅋ B` (`fstCone`, with `fstCone_isPullback`
   for every class of stages), so projections are carrable when the stages are closed under `⅋`
   (`carrable_fst`); isomorphisms are carrable (`carrable_of_isIso`); and carrability is invariant
-  under an isomorphism of the source (`Carrable.comp_isIso`).
+  under an isomorphism of the source (`Carrable.comp_isIso`). From #468's S2 on, these two are
+  `LocalisedStellar.CategoryData`'s, read in `TermCategoryBridge.termCat`.
 - Slices: a cone in the slice over `B₀` (`SliceCone`) is a cone whose first leg lies over `B₀`; its
   second leg then does too (`SliceCone.over_snd`). Pullbacks in a slice are the pullbacks of
   Fam_×(M) (`hasSlicePullback_iff`), and so is carrability (`sliceCarrable_iff`).
@@ -127,10 +128,31 @@ unchanged but for the following.
   `Term.ground_iff_forall_not_hasVar`.
 - *Docstrings.* The module header is new.
 
-**Imports.** `LocalisedStellar.TermCategory`, as the probe imported `Probe.FamM`. Everything else
-that the proofs use is in its import closure: `FreeTermLifts.Subterm` and
-`FreeTermLifts.subterm_subst_of_hasVar`, `Term.Ground` and `Term.ground_iff_forall_not_hasVar`,
-`LocalisedStellar.indexTerm` and `LocalisedStellar.ground_dot_indexTerm`, and the vehicle terms.
+**Changes in #468's S2** (the plan of #468's section 2, issuecomment-7278319056, S2, approved with
+its constraints in issuecomment-7285254931). No statement or name changes.
+- *Two wrappers.* `carrable_of_isIso` and `Carrable.comp_isIso` are
+  `CategoryData.carrable_of_isIso` and `CategoryData.Carrable.comp_iso`
+  (`LocalisedStellar.CarrableTransfer`), read in `TermCategoryBridge.termCat` through
+  `TermCategoryBridge.termCarrable_iff` (`LocalisedStellar.TermCategoryData`), with their
+  statements unchanged; their own proofs here are deleted. Their axioms are unchanged, `propext`
+  and `Quot.sound`, which `termCat` and `termCarrable_iff` use: `CategoryData.carrable_of_isIso`
+  uses none, and so does `CategoryData.Carrable.comp_iso`, which S2 proves without choice so that
+  this wrapper gains no axiom (`LocalisedStellar.CarrableTransfer`'s header).
+- *The import* is `LocalisedStellar.TermCategoryData`, for `LocalisedStellar.TermCategory`, which
+  it imports: `termCat` and `termCarrable_iff` are that module's, and so is TermCategory's
+  `Hom.IsIso.comp` from S2 on, which `carrable_iff_projection` uses. The proof of
+  `carrable_iff_projection` is unchanged.
+- *Docstrings*: the two wrappers' say what they read, and the paragraph on the converse of F3.4
+  says it too.
+
+**Imports.** `LocalisedStellar.TermCategoryData`, from #468's S2 on, for
+`TermCategoryBridge.termCat`, `termCarrable_iff` and `Hom.IsIso.comp`; it imports
+`LocalisedStellar.TermCategory`, which this module imported until then, as the probe imported
+`Probe.FamM`, and `LocalisedStellar.CarrableTransfer`, which owns `CategoryData.carrable_of_isIso`
+and `CategoryData.Carrable.comp_iso`. Everything else that the proofs use is in TermCategory's
+import closure: `FreeTermLifts.Subterm` and `FreeTermLifts.subterm_subst_of_hasVar`, `Term.Ground`
+and `Term.ground_iff_forall_not_hasVar`, `LocalisedStellar.indexTerm` and
+`LocalisedStellar.ground_dot_indexTerm`, and the vehicle terms.
 -/
 
 namespace TranscendentalSyntax.MLL.TermCategory
@@ -377,33 +399,21 @@ theorem carrable_fst {Ob : Ctx → Prop} (hOb : ∀ Δ B, Ob Δ → Ob (Δ.appen
     Carrable Ob (fst Γ B) :=
   fun Δ hΔ σ => ⟨Δ.append B, hOb Δ B hΔ, fstCone σ B, fstCone_isPullback Ob σ B⟩
 
-/-- **Isomorphisms are carrable**: the pullback along `σ` is `Δ`. -/
-theorem carrable_of_isIso (Ob : Ctx → Prop) {p : Hom E Γ} (hp : p.IsIso) : Carrable Ob p := by
-  obtain ⟨q, hpq, hqp⟩ := hp
-  intro Δ hΔ σ
-  refine ⟨Δ, hΔ, ⟨q.comp σ, Hom.id Δ, ?_⟩, fun D _ d => ⟨d.snd, ⟨?_, Hom.id_comp _⟩,
-    fun m' _ h₂ => by rw [← h₂, Hom.id_comp]⟩⟩
-  · rw [← Hom.comp_assoc, hpq, Hom.id_comp, Hom.comp_id]
-  · rw [Hom.comp_assoc, ← d.comm, ← Hom.comp_assoc, hqp, Hom.id_comp]
+/-- **Isomorphisms are carrable**: the pullback along `σ` is `Δ`. `CategoryData.carrable_of_isIso`,
+read in `TermCategoryBridge.termCat` through `TermCategoryBridge.termCarrable_iff`. -/
+theorem carrable_of_isIso (Ob : Ctx → Prop) {p : Hom E Γ} (hp : p.IsIso) : Carrable Ob p :=
+  (LocalisedStellar.TermCategoryBridge.termCarrable_iff Ob p).mpr
+    (LocalisedStellar.CategoryData.carrable_of_isIso
+      (𝒞 := LocalisedStellar.TermCategoryBridge.termCat) Ob hp)
 
-/-- **Carrability is invariant under an isomorphism of the source.** -/
+/-- **Carrability is invariant under an isomorphism of the source.**
+`CategoryData.Carrable.comp_iso`, read in `TermCategoryBridge.termCat` through
+`TermCategoryBridge.termCarrable_iff`. -/
 theorem Carrable.comp_isIso {Ob : Ctx → Prop} {p : Hom E Γ} (hp : Carrable Ob p) {θ : Hom E' E}
-    (hθ : θ.IsIso) : Carrable Ob (p.comp θ) := by
-  obtain ⟨θ', hθθ', hθ'θ⟩ := hθ
-  intro Δ hΔ σ
-  obtain ⟨P, hP, c, hc⟩ := hp Δ hΔ σ
-  have hcomm : (p.comp θ).comp (θ'.comp c.fst) = σ.comp c.snd := by
-    rw [Hom.comp_assoc, ← Hom.comp_assoc θ, hθθ', Hom.id_comp, c.comm]
-  refine ⟨P, hP, ⟨θ'.comp c.fst, c.snd, hcomm⟩, fun D hD d => ?_⟩
-  obtain ⟨m, ⟨hm₁, hm₂⟩, hu⟩ :=
-    hc D hD ⟨θ.comp d.fst, d.snd, by rw [← Hom.comp_assoc]; exact d.comm⟩
-  have hm₁' : c.fst.comp m = θ.comp d.fst := hm₁
-  refine ⟨m, ⟨?_, hm₂⟩, fun m' h₁ h₂ => hu m' ?_ h₂⟩
-  · change (θ'.comp c.fst).comp m = d.fst
-    rw [Hom.comp_assoc, hm₁', ← Hom.comp_assoc, hθ'θ, Hom.id_comp]
-  · change (θ'.comp c.fst).comp m' = d.fst at h₁
-    show c.fst.comp m' = θ.comp d.fst
-    rw [← h₁, ← Hom.comp_assoc, ← Hom.comp_assoc, hθθ', Hom.id_comp]
+    (hθ : θ.IsIso) : Carrable Ob (p.comp θ) :=
+  (LocalisedStellar.TermCategoryBridge.termCarrable_iff Ob (p.comp θ)).mpr
+    (LocalisedStellar.CategoryData.Carrable.comp_iso
+      ((LocalisedStellar.TermCategoryBridge.termCarrable_iff Ob p).mp hp) hθ)
 
 end Projections
 

@@ -171,6 +171,7 @@ import Experiments.LocalisedStellar.CarrableTransfer
 import Experiments.LocalisedStellar.ComonoidCategory
 import Experiments.LocalisedStellar.FoxTheorem
 import Experiments.LocalisedStellar.TermCategory
+import Experiments.LocalisedStellar.TermCategoryData
 import Experiments.LocalisedStellar.TermCategoryCarrable
 import Experiments.LocalisedStellar.TermCategoryZero
 import Experiments.LocalisedStellar.InstanceTerms
