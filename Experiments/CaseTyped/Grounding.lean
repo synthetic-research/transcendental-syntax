@@ -110,9 +110,10 @@ The closure lemma is the shape-and-inhabitedness part of "`T_τ` is closed under
 per variable of the image is not proved.
 
 **Ledger** (plan §4). Scope: base. Support, proved: every declaration here, given S0.sorts, S0.pres,
-S0.universe, S0.duality and S0.psh as each rests on them (`docs/case-typed-ledger.tsv`). Supplied
-here: nothing. Generated here: nothing; F1 is a foundation lemma, with no item of its own in the
-synthesis's §4.
+S0.universe, S0.interface, S0.duality and S0.psh as each rests on them
+(`docs/case-typed-ledger.tsv`; F1's theorems and the closure lemma cite VH's record 7228702956 and
+the plan). Supplied here: nothing. Generated here: nothing; F1 is a foundation lemma, with no item
+of its own in the synthesis's §4.
 
 **Imports.** `CaseTyped.Shadows`, for `PairUniverse` (B12, the pairs whose diagrams the pole
 counts); through it the diagram layer (`LinkDiagram`, `PairDiagram`, `LinkDiagram.equation`,
