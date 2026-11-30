@@ -65,7 +65,9 @@ statement (issuecomment-7228052142).
   (`IsNegPar.route_negative`: `isNegativeRoute A π = true` for `π ∈ A.leafRoutes`), and every leaf
   of its dual is positive (`IsNegPar.dual_route_positive`). Both were E3's, in
   `LocalisedStellar.ReusableObjects`; PR E8 of the promotion moved them here unchanged, beside
-  `IsNegPar`, so that `LocalisedStellar.MultiCut` uses them without D4's machinery.
+  `IsNegPar`, so that the multi-link composite (`LocalisedStellar.MultiCut`) uses them without D4's
+  machinery. From #468's C2 on, the composite's lemma on the wires that uses them,
+  `MultiCut.rayRef_wiring_negPar`, is `LocalisedStellar.GeneralMultiCut`'s.
 - Two facts about the main library's partitions, with no constellation in them.
   `Tree.not_double`: for two partitions `P` and `Q` (`hP`, `hQ`) whose incidence multigraph is a
   tree below `N` (`ht : Tree N P Q`), two distinct sites with keys below `N` never lie in one block

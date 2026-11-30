@@ -283,14 +283,15 @@ but for these.
   and the headlines' say what they state and use; and the four lemmas the probe left without one
   have one. Lines longer than 100 characters after the renames are broken, with no other change.
 
-**Imports.** The module imports the two modules that own what it uses and that no other of them
-imports, minimised by the build and CheckImports:
+**Imports.** The module imports the two modules that own what it uses, minimised by the build and
+CheckImports; when this module was ported, neither was in the other's closure:
 - `LocalisedStellar.FamilyFunctor` (E9), which owns `famF`, `famF_eq_iff` and `famProj_famF`; in
   its closure are E9's `LocalisedStellar.Decomposition` (`decompF`, `decompF_eq_cls` and the
   `Decomposition` tools), E8's `LocalisedStellar.FamilyProducts` (`parList`, `isNegPar_parList`,
-  `famObj`, `CHom` and its laws, `famTail`) and `LocalisedStellar.MultiCut` (`starsOf`,
-  `fusedRays`, `wiredCut_multi`), E7's `LocalisedStellar.TermCategoryLists` (`FamHom` and its
-  accessors), `LocalisedStellar.UnaryComposites` (`UnaryComposites.isCMor_of_eq`,
+  `famObj`, `CHom` and its laws, `famTail`) and `LocalisedStellar.MultiCut` (`wiredCut_multi`;
+  `starsOf` and `fusedRays` are E10's module's from #468's C2 on), E7's
+  `LocalisedStellar.TermCategoryLists` (`FamHom` and its accessors),
+  `LocalisedStellar.UnaryComposites` (`UnaryComposites.isCMor_of_eq`,
   `UnaryComposites.subst_cutSubst_X_of_unary`, `repComp_plainSite_congr`),
   `LocalisedStellar.TypedArrows` (`hasVar_of_siteRay`) and `LocalisedStellar.OneStarCut`
   (`cutSubst`), E6's `LocalisedStellar.ReusableComonoids` (`literalObj`, `structure_eq_negParObj`)
@@ -303,7 +304,11 @@ imports, minimised by the build and CheckImports:
   `rootCotensor_isCotensor`; `Admissibility`: `IsAdmissibleArrow.relocate`;
   `PlacementRelocation`: `exists_movesPlacement`);
 - `LocalisedStellar.GeneralMultiCut` (this PR), which owns `genHeldLeaves`, `genKeptRays`,
-  `genFusedRays` and `wiredCut_genMulti`, and is not in the closure of the first.
+  `genFusedRays` and `wiredCut_genMulti`, and, from #468's C2 on, `starsOf` and `fusedRays`. It was
+  not in the closure of the first when this module was ported. From #468's C2 on it is, through
+  `LocalisedStellar.MultiCut`, which imports E10's module by way of
+  `LocalisedStellar.MultiCutSpecialisation`; the direct import is kept, for E10's composite, which
+  this module uses itself.
 
 The probe `Probe/R00ExplicitRep.lean` imported `Probe/R00ExplicitRepStatements.lean`, which imports
 the bridge's probe `Probe/R00Bridge.lean` (E12's, `LocalisedStellar.TermCategoryBridge`); no
