@@ -24,7 +24,8 @@ so a split is a property of one constellation). Definitions only.
   `[−ℓ(t)]` and consumers `[+ℓ(g)]`, one or one per guard of a family (`familyConsumers`) (tfsorts
   `point`, `test`, ll. 290–296; TFa brief ll. 14–28), the basis `Bas_τ` of closed points
   (`basisPoints`). Values carry `−` and consumers `+`, after R00's negative literals (H report
-  l. 152).
+  l. 152). `NoMinusRayAt ℓ Φ`: `Φ` has no `−` ray at `ℓ`, the restriction of Lemma B to the tests
+  of its normal form (TFa record 7230024791 §1, as corrected after the review of #474).
 - *Splits of one constellation* (B10): `IsAlternative` (the stars holding a `+` ray at a case-typed
   site, when there are at least two; H report ll. 154–159, repair R6; vh `splits`, ll. 236–266) and
   the shape `SplitsWellShaped` (one guard per alternative, pairwise non-unifiable guards, one split
@@ -77,7 +78,8 @@ ll. 186–209; tfsorts `typed`, ll. 124–135; gvh `typed`, ll. 289–316), S0.H
 constellation; H report ll. 154–159; vh `splits`, ll. 236–266; rc `splits`, ll. 334–359),
 S0.interface (B5, B6; TFa brief ll. 7, 97; H report §1.11), S0.pres (B8; tfsorts ll. 290–296), and
 S0.sequent's arrow shapes (B19; TFa brief ll. 72–76; H report ll. 191–196; B4 synthesis ll. 21–25;
-R00's `AdmissibleShaped`; DT report ll. 12–16 for candidates and `R_f`). Generated here: nothing.
+R00's `AdmissibleShaped`; DT report ll. 12–16 for candidates and `R_f`). Support: `NoMinusRayAt`
+(G0.lemmaB; TFa record 7230024791 §1, as corrected). Generated here: nothing.
 
 **Imports.** `CaseTyped.Patterns`; `LocalisedStellar.Core`, for `siteRay`, `oneRay`, `Unifiable`;
 `LocalisedStellar.AdmissibleShape`, for `AdmissibleShaped`, applied branch by branch.
@@ -205,6 +207,14 @@ def consumers (ℓ : StableSite) (G : List (Term signature)) : RawConstellation 
 the shape `G` of Lemma B's tests (TFa record 7230024791 §1). -/
 def familyConsumers (ℓ : StableSite) (G : GuardFamily S) : RawConstellation signature :=
   consumers ℓ (G.map Prod.snd)
+
+/-- **No `−` ray at `ℓ`** (support; ledger G0.lemmaB; TFa record 7230024791 §1, as corrected on
+30 November 2026 after the review of #474, issuecomment-7288615250): `Φ` has no site ray `−ℓ(t)`,
+whatever its payload (R00's `HasSiteRay`, with the sign `false`). Lemma B's normal form is for the
+tests at `{o : τ}` with no `−` ray at `o` (`lemmaB`); a test with one is the other branch
+(`negativeTestRejection`, in `CaseTyped.Targets`). -/
+def NoMinusRayAt (ℓ : StableSite) (Φ : RawConstellation signature) : Prop :=
+  ¬ LocalisedStellar.HasSiteRay Φ false ℓ
 
 variable (S)
 

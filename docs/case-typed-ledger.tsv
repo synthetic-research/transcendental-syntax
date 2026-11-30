@@ -168,6 +168,7 @@ CaseTyped.Location.single	Experiments.CaseTyped.Constellations	base	supplied	S0.
 CaseTyped.Location.sites	Experiments.CaseTyped.Constellations	base	supplied	S0.interface	-	7230024791	target
 CaseTyped.Location.sortAt	Experiments.CaseTyped.Constellations	base	supplied	S0.interface	-	7230024791	target
 CaseTyped.Location.union	Experiments.CaseTyped.Constellations	base	supplied	S0.interface	-	7230024791	target
+CaseTyped.NoMinusRayAt	Experiments.CaseTyped.Constellations	base	support	G0.lemmaB	-	7230024791	target
 CaseTyped.OneInputPerStar	Experiments.CaseTyped.Constellations	base	supplied	S0.sequent	-	7227551312,7230024791,7236434619	target
 CaseTyped.R00Payload	Experiments.CaseTyped.Constellations	base	supplied	S0.universe	-	7227551312,7228702956	target
 CaseTyped.RayTyped	Experiments.CaseTyped.Constellations	base	supplied	S0.universe	-	7227551312,7228702956	target
@@ -339,6 +340,7 @@ CaseTyped.Fixtures.fixtureE2	Experiments.CaseTyped.Targets	base	calibration	S0.d
 CaseTyped.Fixtures.fixtureIdU	Experiments.CaseTyped.Targets	base	calibration	S0.interface	S0.*	7228702956	target
 CaseTyped.Fixtures.fixtureLemmaBCounts	Experiments.CaseTyped.Targets	base	calibration	G0.lemmaB	S0.*	7230024791	target
 CaseTyped.Fixtures.fixtureLemmaBVerdicts	Experiments.CaseTyped.Targets	base	calibration	G0.lemmaB	S0.*	7230024791	target
+CaseTyped.Fixtures.fixtureNegativeSingleton	Experiments.CaseTyped.Targets	base	calibration	G0.lemmaB	S0.*	7230024791	target
 CaseTyped.Fixtures.fixtureT7c2	Experiments.CaseTyped.Targets	base	calibration	S0.psh	S0.*	7228702956	target
 CaseTyped.Fixtures.fixtureTwoRaysCountTwice	Experiments.CaseTyped.Targets	base	calibration	S0.psh	S0.*	7284732686	target
 CaseTyped.Fixtures.hatA	Experiments.CaseTyped.Targets	base	calibration	L.encoding	-	7227551312	target
@@ -349,11 +351,13 @@ CaseTyped.Fixtures.lTerm	Experiments.CaseTyped.Targets	base	calibration	-	-	-	ta
 CaseTyped.Fixtures.locBR00	Experiments.CaseTyped.Targets	base	calibration	S0.interface	-	-	target
 CaseTyped.Fixtures.locIO	Experiments.CaseTyped.Targets	base	calibration	S0.interface	-	-	target
 CaseTyped.Fixtures.locMult	Experiments.CaseTyped.Targets	base	calibration	S0.interface	-	-	target
+CaseTyped.Fixtures.locUnit	Experiments.CaseTyped.Targets	base	calibration	S0.interface	-	-	target
 CaseTyped.Fixtures.minusRay	Experiments.CaseTyped.Targets	base	calibration	-	-	-	target
 CaseTyped.Fixtures.multMember	Experiments.CaseTyped.Targets	base	calibration	S0.psh	-	7284732686	target
 CaseTyped.Fixtures.multTest	Experiments.CaseTyped.Targets	base	calibration	S0.psh	-	7284732686	target
 CaseTyped.Fixtures.plusRay	Experiments.CaseTyped.Targets	base	calibration	-	-	-	target
 CaseTyped.Fixtures.pointInl	Experiments.CaseTyped.Targets	base	calibration	G0.lemmaB	-	7230024791	target
+CaseTyped.Fixtures.pointUnit	Experiments.CaseTyped.Targets	base	calibration	G0.lemmaB	-	7230024791	target
 CaseTyped.Fixtures.pred	Experiments.CaseTyped.Targets	base	calibration	S0.duality	-	7227551312,7228702956	target
 CaseTyped.Fixtures.rTerm	Experiments.CaseTyped.Targets	base	calibration	-	-	-	target
 CaseTyped.Fixtures.sortB	Experiments.CaseTyped.Targets	base	calibration	S0.sorts	-	7227551312	target
@@ -379,6 +383,7 @@ CaseTyped.exactness	Experiments.CaseTyped.Targets	base	target	G3.exact	S0.*	7238
 CaseTyped.leafSite	Experiments.CaseTyped.Targets	base	support	S0.sequent	-	-	target
 CaseTyped.lemmaB	Experiments.CaseTyped.Targets	base	target	G0.lemmaB	S0.*	7230024791,7230621504	target
 CaseTyped.memberIffExhaustive	Experiments.CaseTyped.Targets	base	target	G0.exhaustive	S0.*	7230024791,7230621504	target
+CaseTyped.negativeTestRejection	Experiments.CaseTyped.Targets	base	target	G0.lemmaB	S0.*	7230024791	target
 CaseTyped.rootSite	Experiments.CaseTyped.Targets	base	support	S0.sequent	-	-	target
 CaseTyped.theorem2Formula	Experiments.CaseTyped.Targets	base	support	G0.biorth	-	7230024791,7238256438	target
 CaseTyped.typeMembers	Experiments.CaseTyped.Targets	base	target	G0.members	S0.*	7230024791,7230621504	target

@@ -14,9 +14,14 @@ Internal completeness, determinacy, D1-b, the copy law and `D = D_c` are theorem
 parts of the definitions (the decision's requirements 1 and 5).
 
 **The targets** (§3's Gate 0), each with its ledger item and the record it comes from.
-- `lemmaB` (IC1, Lemma B; G0.lemmaB; TFa record 7230024791 §1): a typed interface test against a
-  point is, up to pads, a disjoint family `G` of one-ray consumers and `k` blank stars, and the
-  shadow classes number `[G = ∅ or t unifies with a guard] + k`.
+- `lemmaB` (IC1, Lemma B; G0.lemmaB; TFa record 7230024791 §1, as corrected on 30 November 2026
+  after the review of #474, issuecomment-7288615250): a typed interface test with no `−` ray at the
+  site (`NoMinusRayAt`), against a point, is, up to pads, a disjoint family `G` of one-ray consumers
+  and `k` blank stars, and the shadow classes number `[G = ∅ or t unifies with a guard] + k`. For
+  every test of the universe the statement is false (`Fixtures.fixtureNegativeSingleton`).
+- `negativeTestRejection` (IC1's other branch; G0.lemmaB; the same correction): at `{o : τ}`, a test
+  with a `−` ray at `o` has no `+` ray there, and every point fails it, with at least two shadow
+  classes.
 - `copoints` (IC2, G2′; G0.copoints; TFa record §1): the co-points of a generated type are `∅` and
   the exhaustive disjoint families of consumers, and up to `≃_c` only `∅` and `ε` remain.
 - `typeMembers` (IC3 with G1 and IC5; G0.members; TFa record §3): the members of `⟦τ⟧` are the
@@ -38,8 +43,9 @@ parts of the definitions (the decision's requirements 1 and 5).
 **The fixtures** (§3's Gate 0, and the decision's requirement 3), in `CaseTyped.Fixtures`, each a
 `Prop` with the script verdict it pins: E1 and E2 against `pred` (H report ll. 16–17, with B4's `N`
 as a signature instance); the copycat against `η_B` and `id_B` (H report l. 180); VH's A1, A1b, A2
-and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`, ll. 299–304);
-`[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report l. 169; H report l. 452); VH's
+and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`, ll. 299–304); the
+negative singleton, the review's counterexample to the unrestricted Lemma B (the review of #474,
+issuecomment-7288615250, P1); `[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report l. 169; H report l. 452); VH's
 t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its output, ll. 7–10); and two rays at
 one `(site, sign)` counting as two.
 
@@ -71,8 +77,8 @@ stages only; `⅋`-stages and the `×` form of the copy law are later (plan §3,
 fixtures restate script verdicts; that the definitions reproduce them is what the proofs will check
 (plan §5, "Risks": "A spec fixture may disagree with a script verdict").
 
-**Ledger** (plan §4). Scope: base. Targets (kind target, lean target): `lemmaB` (G0.lemmaB),
-`copoints` (G0.copoints), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
+**Ledger** (plan §4). Scope: base. Targets (kind target, lean target): `lemmaB` and
+`negativeTestRejection` (G0.lemmaB), `copoints` (G0.copoints), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
 `memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel`
 (G1.eqc), `copyLaw` (G1.D4) and `dEqualsDc` (G0.DDc). Calibrations: the fixtures and their
 constellations. Support: `rootSite`, `leafSite` and `theorem2Formula`. Supplied here: nothing.
@@ -109,14 +115,23 @@ def theorem2Formula (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) 
 
 /-! ## The targets (plan §3, Gate 0) -/
 
-/-- **IC1, Lemma B** (target; ledger G0.lemmaB; TFa record 7230024791 §1, "Why (Lemma B, checked)";
-TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface test at `{o : τ}` with the pair
-in `𝒰_c` (typing and H3_c) is, up to pads and renaming, a family `G` of one-ray consumers with
-pairwise non-unifiable guards together with `k` blank stars, and the pair has
-`[G = ∅, or t unifies with a guard of G] + k` shadow classes. -/
+/-- **IC1, Lemma B, for the tests with no `−` ray at the site** (target; ledger G0.lemmaB; TFa
+record 7230024791 §1, "Why (Lemma B, checked)", as corrected on 30 November 2026 after the review of
+#474, issuecomment-7288615250; TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface
+test at `{o : τ}` with no `−` ray at `o` (`NoMinusRayAt`), the pair in `𝒰_c` (typing and H3_c), is,
+up to pads and renaming, a family `G` of one-ray consumers with pairwise non-unifiable guards
+together with `k` blank stars, and the pair has `[G = ∅, or t unifies with a guard of G] + k`
+shadow classes. In this branch every site ray of the test is a `+` ray at `o`, a partner of the
+point's ray: H3_c rules out two of them in one star (clause (iii)) and asks the guards of a split to
+be disjoint (clause (i)), which give the normal form and the count.
+
+The statement for every test of the universe is false, and so was its source: a test with a `−` ray
+at `o` is no such family, since `~E` keeps the sign of a site ray, and every point fails it. That is
+the other branch, `negativeTestRejection`, and the review's counterexample is
+`Fixtures.fixtureNegativeSingleton`. -/
 def lemmaB : Prop :=
   ∀ (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) (Γ : SortCtx S) (t : Term signature),
-    InT S Γ τ t → ∀ T, TestUniverse (Location.single o τ) T →
+    InT S Γ τ t → ∀ T, TestUniverse (Location.single o τ) T → NoMinusRayAt o T →
       PairUniverseCore (Location.single o τ) (point o t) T →
       ∃ (G : GuardFamily S) (k : Nat), WellSortedFamily S τ G ∧ DisjointFamily S G ∧
         LocalisedStellar.ErasedEquivalent T ((familyConsumers o G).disjointUnion (blanks k)) ∧
@@ -124,6 +139,28 @@ def lemmaB : Prop :=
             ShadowClassCount (Location.single o τ) (point o t) T (1 + k)) ∨
           (¬ (G = [] ∨ ∃ g ∈ G, LocalisedStellar.Unifiable t g.2) ∧
             ShadowClassCount (Location.single o τ) (point o t) T k))
+
+/-- **IC1's other branch: the negative-test rejection** (target; ledger G0.lemmaB; TFa record
+7230024791 §1, as corrected on 30 November 2026 after the review of #474,
+issuecomment-7288615250, P1): at the single case-typed site `{o : τ}`, a test of the universe with a
+`−` ray at `o`
+- has no `+` ray at `o`: at a case-typed site any two site rays of opposite signs are dual under
+  `D_c` (typed duality), and a test has no internal links (`NoInternalLinks`);
+- is failed by every point `[−o(t)]`, `t ∈ T_τ`: the pair has at least two shadow classes, so not
+  exactly one. No ray of `[−o(t)] ⊎ T` has a partner, since every site ray of either side is a `−`
+  ray at `o`; so its correct saturated diagrams are its stars, standing apart, the point's and at
+  least one of the test's.
+
+"At least two" is the lower bound: every count of the shadow classes is at least `2`. With finite
+support the classes are exactly the stars of `[−o(t)] ⊎ T`, so a count exists; this target claims
+only the bound. -/
+def negativeTestRejection : Prop :=
+  ∀ (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) (T : RawConstellation signature),
+    TestUniverse (Location.single o τ) T → LocalisedStellar.HasSiteRay T false o →
+      ¬ LocalisedStellar.HasSiteRay T true o ∧
+        ∀ (Γ : SortCtx S) (t : Term signature), InT S Γ τ t →
+          (∀ n, ShadowClassCount (Location.single o τ) (point o t) T n → 2 ≤ n) ∧
+            ¬ PSh (Location.single o τ) (point o t) T
 
 /-- **IC2, G2′, the co-points** (target; ledger G0.copoints; TFa record 7230024791 §1): at a
 generated type `τ` at its own site `o`, the tests that every member of `⟦τ⟧` passes are, up to pads
@@ -450,6 +487,31 @@ def fixtureLemmaBVerdicts : Prop :=
     PSh (Location.single (rootSite 1) two) pointInl (emptyConstellation signature) ∧
     PSh (Location.single (rootSite 1) two) pointInl
       (consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm])
+
+/-! ### The negative singleton (the review of #474, issuecomment-7288615250, P1) -/
+
+/-- **The location `{o : 1}`**, `o = (1, [])`, over the generated types (calibration; ledger
+S0.interface). -/
+def locUnit : Location genSignature := Location.single (rootSite 1) .one
+
+/-- **The point `[−o(⋆)]`** of `1`, at `o = (1, [])` (calibration; ledger G0.lemmaB): the member of
+the negative singleton and, unchanged, its test. -/
+def pointUnit : RawConstellation signature := point (rootSite 1) unitTerm
+
+/-- **The negative singleton: the test `[−o(⋆)]` against the point `[−o(⋆)]` at `{o : 1}`**
+(fixture; ledger G0.lemmaB; the review of #474, issuecomment-7288615250, P1, a hand derivation
+against these definitions; TFa record 7230024791 §1, its correction of 30 November 2026). The test
+is an interface test, since no two of its rays are dual, and the pair is in `PairUniverseCore`: no ray
+has a partner, so H3_c holds vacuously. The two stars stand apart, so there are two shadow classes.
+And the test is `~E` to no family of consumers with blank stars: `~E` keeps the sign of a site ray,
+and those families have no `−` ray. So the pair meets every hypothesis of the unrestricted Lemma B
+(with `t = ⋆ ∈ T_1`) and its conclusion fails: the counterexample that restricts `lemmaB` to the
+tests with no `−` ray at the site, an instance of `negativeTestRejection`. -/
+def fixtureNegativeSingleton : Prop :=
+  TestUniverse locUnit pointUnit ∧ PairUniverseCore locUnit pointUnit pointUnit ∧
+    ShadowClassCount locUnit pointUnit pointUnit 2 ∧
+    ∀ (G : GuardFamily genSignature) (k : Nat), ¬ LocalisedStellar.ErasedEquivalent pointUnit
+      ((familyConsumers (rootSite 1) G).disjointUnion (blanks k))
 
 /-! ### `[] ⊎ []` (VET record 7238094827 §2) -/
 
