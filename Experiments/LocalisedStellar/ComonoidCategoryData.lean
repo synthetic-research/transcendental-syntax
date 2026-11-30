@@ -12,7 +12,9 @@ product (`Cotensor.fox_isProd`). The product predicate `IsProductIn`, stated on 
 arrows, is that product (`isProductIn_iff_isProd`). From #468's S4 on, it reads Theorem T there
 too: the terminal objects of a full subcategory of `C`, `Cotensor.IsTerminalIn`, are the
 category's terminal objects relative to a class (`isTerminalIn_iff_isTerminal`), and under Theorem
-T's hypotheses there are none (`Cotensor.no_isTerminal`).
+T's hypotheses there are none (`Cotensor.no_isTerminal`); and it holds two lemmas on comonoid
+morphisms along equalities, moved here from the modules that first used them
+(`ExplicitRepresentative.isCMor_of_structure`, `UnaryComposites.isCMor_of_eq`).
 
 The module is model-free. It imports only `LocalisedStellar.FoxTheorem` and
 `LocalisedStellar.CarrableTransfer`, and nothing in it is about stellar resolution or the localised
@@ -52,7 +54,11 @@ by a comonoid morphism, uniquely among comonoid morphisms. For arrows `π₁ : P
 `IsProductIn X Y P π₁.1 π₂.1` holds exactly when `(π₁, π₂)` is `IsProd (fun _ => True)` there.
 Fox's theorem as `IsProductIn` (`Cotensor.isProductIn`) is proved through it, from
 `Cotensor.fox_isProd`. `CObj.eq_of_structure` and `IsProductIn.of_structure` say that an object,
-and a product, may be read with its structure replaced by an equal one.
+and a product, may be read with its structure replaced by an equal one. From #468's S4 on,
+`ExplicitRepresentative.isCMor_of_structure` says the same of a comonoid morphism and the structure
+of its target, and `UnaryComposites.isCMor_of_eq` that being a comonoid morphism is a property of
+the arrow, carried along an equality of arrows; both keep the names under which E10 and E7 had
+them.
 
 **Terminal objects in `C`, as a view of the adapter** (#468's S4). `Cotensor.IsTerminalIn O T₀`
 (`LocalisedStellar.FoxTheorem`) asks that `T₀` be in the class `O` and that every object of `O`
@@ -81,7 +87,11 @@ statements name, the theorems assume exactly:
   `(T₀ : CObj S)`, nothing more;
 - `Cotensor.no_isTerminal` (#468's S4): a cotensor `(T : Cotensor S)`, a class
   `(O : CObj S → Prop)`, `hO : ∀ X Y, O X → O Y → O (T.parObj X Y)` and
-  `hne : ∀ X : CObj S, O X → T.proj₁ X X ≠ T.proj₂ X X`, those of `Cotensor.no_terminal`.
+  `hne : ∀ X : CObj S, O X → T.proj₁ X X ≠ T.proj₂ X X`, those of `Cotensor.no_terminal`;
+- `ExplicitRepresentative.isCMor_of_structure` (moved here by #468's S4): `hδ : δ = δ'`,
+  `hε : ε = ε'` and `H : IsCMor Γ ⟨c, δ, ε, l₁⟩ h`, for the targets `⟨c, δ, ε, l₁⟩` and
+  `⟨c, δ', ε', l₂⟩`;
+- `UnaryComposites.isCMor_of_eq` (moved here by #468's S4): `e : f = g` and `h : IsCMor X Y f`.
 
 **Source contract.** As `LocalisedStellar.ComonoidCategory`'s and `LocalisedStellar.FoxTheorem`'s:
 Shulman's Definition 7.2 (arXiv 1806.06082, §7) for right-sided sequents, as
@@ -129,18 +139,22 @@ relative to a class (`CategoryData.IsTerminal`), not a record of its own.
 - An exponential modality, or dependent comprehension: nothing here states or suggests either.
 - The types are in `Type`, not in an arbitrary universe, as in the modules imported.
 
-**The public surface.** All nine declarations are public: the three new ones,
+**The public surface.** All eleven declarations are public: the three new ones,
 `comonoidCategory`, `Cotensor.fox_isProd` and `isProductIn_iff_isProd`, which are the headlines;
 four of the promotion's rename map, `IsProductIn`, `Cotensor.isProductIn`, `CObj.eq_of_structure`
-and `IsProductIn.of_structure`; and the two that #468's S4 adds, `isTerminalIn_iff_isTerminal` and
-`Cotensor.no_isTerminal`.
+and `IsProductIn.of_structure`; the two that #468's S4 adds, `isTerminalIn_iff_isTerminal` and
+`Cotensor.no_isTerminal`; and the two that #468's S4 moves here, under their full names,
+`ExplicitRepresentative.isCMor_of_structure` (from `LocalisedStellar.ExplicitRepresentative`) and
+`UnaryComposites.isCMor_of_eq` (from `LocalisedStellar.UnaryComposites`).
 
 **Axioms** (`#print axioms`). `propext` and `Quot.sound` for `comonoidCategory`, `IsProductIn`,
-`isProductIn_iff_isProd`, `CObj.eq_of_structure`, `IsProductIn.of_structure` and
-`isTerminalIn_iff_isTerminal`; `propext`, `Classical.choice` and `Quot.sound` for
-`Cotensor.fox_isProd` and `Cotensor.isProductIn`, through the pairing's `Classical.choose`, and for
-`Cotensor.no_isTerminal`, through `Cotensor.no_terminal` and Fox's object `parObj`, whose
-comultiplication is chosen. The four declarations of the map have the research's axioms.
+`isProductIn_iff_isProd`, `CObj.eq_of_structure`, `IsProductIn.of_structure`,
+`isTerminalIn_iff_isTerminal`, `ExplicitRepresentative.isCMor_of_structure` and
+`UnaryComposites.isCMor_of_eq`, the last two as before their move; `propext`, `Classical.choice`
+and `Quot.sound` for `Cotensor.fox_isProd` and `Cotensor.isProductIn`, through the pairing's
+`Classical.choose`, and for `Cotensor.no_isTerminal`, through `Cotensor.no_terminal` and Fox's
+object `parObj`, whose comultiplication is chosen. The four declarations of the map have the
+research's axioms.
 
 **Records** (#58).
 - issuecomment-7224838632 records agent K's results by hand: the category `C` of commutative
@@ -186,8 +200,8 @@ No declaration of the three libraries has the statement of a new one here (by ty
 #468's S4 included.
 
 **Changes in #468's S4** (the plan of #468's section 2, issuecomment-7278319056, S4, approved with
-its constraints in issuecomment-7285254931). Two theorems are new; no other declaration changes,
-and the imports are unchanged.
+its constraints in issuecomment-7285254931). Two theorems are new, and two lemmas move here; no
+other declaration changes, and the imports are unchanged.
 - *Terminal objects through the adapter*, in a section of their own after the products, as the
   review of #462 (issuecomment-7256397472, follow-up 2) asks: `isTerminalIn_iff_isTerminal`, the
   equivalence of `Cotensor.IsTerminalIn O T₀` with `(comonoidCategory S).IsTerminal O T₀`
@@ -199,6 +213,15 @@ and the imports are unchanged.
   `Cotensor.IsTerminalIn` does, and both are about any `S` with a cotensor. No form for R00 is
   added, here or elsewhere: R00's `admCotensor_noTerminal`, `noTerminal_C`, `noTerminal_generated`
   and `noTerminal_negPar` keep their statements, and R00, C⁺ and C⁰ stay apart (above).
+- *Two lemmas move here*, next to `CObj.eq_of_structure`, to the comonoid owner that #468 names:
+  `ExplicitRepresentative.isCMor_of_structure`, from `LocalisedStellar.ExplicitRepresentative`
+  (E10), and `UnaryComposites.isCMor_of_eq`, from `LocalisedStellar.UnaryComposites` (E7). Their
+  full names, statements, proofs and docstrings are unchanged; only their module changes. They are
+  model-free facts about the comonoid morphisms of any `S`, which their old modules, about R00,
+  used as tools. Their users, `ExplicitRepresentative.cls` and `explicitRays_isCMor` (E10),
+  `famCMor_eq_cls` (E9, `LocalisedStellar.Decomposition`) and `eq_typedClass_of_isCMor` (E7), see
+  this module through their imports already, by way of `LocalisedStellar.AdmissibleCotensor`, so no
+  import is added anywhere. The section on equal structures is renamed for them.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -318,7 +341,13 @@ theorem Cotensor.no_isTerminal (T : Cotensor S) (O : CObj S → Prop)
 
 end Terminal
 
-/-! ## Objects with an equal structure -/
+/-! ## Equal structures and equal arrows
+
+An object, a comonoid morphism and a product may be read with the structure of an object replaced
+by an equal one, and a comonoid morphism with its arrow replaced by an equal one.
+`ExplicitRepresentative.isCMor_of_structure` and `UnaryComposites.isCMor_of_eq` are here from
+#468's S4 on, under their names, moved from `LocalisedStellar.ExplicitRepresentative` and
+`LocalisedStellar.UnaryComposites`. -/
 
 /-- **Two objects of `C` on one carrier with the same structure are equal.** -/
 theorem CObj.eq_of_structure {α : Type} {S : StarPoly α} {c : α}
@@ -327,6 +356,20 @@ theorem CObj.eq_of_structure {α : Type} {S : StarPoly α} {c : α}
     (⟨c, δ, ε, l⟩ : CObj S) = ⟨c, δ', ε', l'⟩ := by
   subst hδ hε
   rfl
+
+/-- **A comonoid morphism stays one when the structure of its target is replaced by an equal
+one.** -/
+theorem ExplicitRepresentative.isCMor_of_structure {α : Type} {S : StarPoly α} {Γ : CObj S} {c : α}
+    {δ δ' : S.Hom [S.dual c, c, c]} {ε ε' : S.Hom [S.dual c]} {l₁ : IsComonoid S c δ ε}
+    {l₂ : IsComonoid S c δ' ε'} {h : S.Hom [S.dual Γ.carrier, c]} (hδ : δ = δ') (hε : ε = ε')
+    (H : IsCMor Γ ⟨c, δ, ε, l₁⟩ h) : IsCMor Γ ⟨c, δ', ε', l₂⟩ h := by
+  subst hδ hε
+  exact H
+
+/-- **Being a comonoid morphism is a property of the arrow.** -/
+theorem UnaryComposites.isCMor_of_eq {α : Type} {S : StarPoly α} {X Y : CObj S}
+    {f g : S.Hom [S.dual X.carrier, Y.carrier]} (e : f = g) (h : IsCMor X Y f) : IsCMor X Y g :=
+  e ▸ h
 
 /-- **A product stays one when the structure of its object is replaced by an equal one.** -/
 theorem IsProductIn.of_structure {α : Type} {S : StarPoly α} {X Y P : CObj S}
