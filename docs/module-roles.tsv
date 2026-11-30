@@ -419,6 +419,8 @@ Calibration.UniquePartnersExamples	C
 Experiments.ActiveColourErasure	X
 Experiments.CaseTyped.Sorts	X
 Experiments.CaseTyped.Patterns	X
+Experiments.CaseTyped.Constellations	X
+Experiments.CaseTyped.Bundles	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
