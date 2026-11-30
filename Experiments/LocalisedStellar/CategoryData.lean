@@ -1,7 +1,7 @@
 import Experiments.LocalisedStellar.LawRecords
 
 /-!
-# The localised stellar model: the transfer of universal properties along fully faithful functors
+# The localised stellar model: categories as data, relative universal properties and their transfer
 
 Categories with hom-types and Lean's equality: universal properties, and their transfer along fully
 faithful functors between reindexed categories. For laws up to a relation with no quotient, see
@@ -14,8 +14,11 @@ in it is about stellar resolution or the localised stellar model ((V0) in #58, C
 bridge of the model's regime R00, `LocalisedStellar.TermCategoryBridge` (E12 of the promotion of
 R00), which reads it in the model's categories; from #468's S2 on, R00's term category is read in it
 below the bridge, by `LocalisedStellar.TermCategoryData`. It is not a library of general category
-theory: it holds the notions that the bridge states, in the form in which the bridge states them,
-and it is not meant to compete with one. Like `LocalisedStellar.LawRecords`, it is in the
+theory, and it is not meant to compete with one: it holds the record `CategoryData`, the universal
+properties relative to a class of objects that the bridge and the adapters state (isomorphisms,
+pullbacks and carrability, products, slices and terminal objects), and their transfer along fully
+faithful functors, in the form in which they state them. The adapters are
+`LocalisedStellar.TermCategoryData` and `LocalisedStellar.ComonoidCategoryData`. Like `LocalisedStellar.LawRecords`, it is in the
 experiments (role X).
 
 **Categories as data** (`CategoryData`): objects `Obj`, arrows `Hom X Y`, a composition `comp g f`
@@ -311,6 +314,13 @@ nothing else changes for them.
   added. The module stays what it was, the notions and lemmas that the bridge states and uses, not
   a library of general category theory; `IsTerminal` is stated for E6's adapter, through which the
   bridge reads `C`, and the bridge itself states no terminal object.
+
+**Changes in the rename after #468's S4** (the review of #476, issuecomment-7290546652, which
+recommends it as a separate, mechanical PR). The module was `LocalisedStellar.CarrableTransfer`.
+Section 2 made it the owner of `CategoryData` and of its relative universal properties, of which
+carrability is one, so it now bears the record's name, as its adapters do. No declaration is
+renamed or changed, and nothing is split or added: only the module's name, its title and its scope
+sentence change, with the imports and the references to it.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

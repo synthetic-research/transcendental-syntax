@@ -139,12 +139,12 @@ unchanged but for the following.
 its constraints in issuecomment-7285254931). No statement or name changes.
 - *Two wrappers.* `carrable_of_isIso` and `Carrable.comp_isIso` are
   `CategoryData.carrable_of_isIso` and `CategoryData.Carrable.comp_iso`
-  (`LocalisedStellar.CarrableTransfer`), read in `TermCategoryBridge.termCat` through
+  (`LocalisedStellar.CategoryData`), read in `TermCategoryBridge.termCat` through
   `TermCategoryBridge.termCarrable_iff` (`LocalisedStellar.TermCategoryData`), with their
   statements unchanged; their own proofs here are deleted. Their axioms are unchanged, `propext`
   and `Quot.sound`, which `termCat` and `termCarrable_iff` use: `CategoryData.carrable_of_isIso`
   uses none, and so does `CategoryData.Carrable.comp_iso`, which S2 proves without choice so that
-  this wrapper gains no axiom (`LocalisedStellar.CarrableTransfer`'s header).
+  this wrapper gains no axiom (`LocalisedStellar.CategoryData`'s header).
 - *The import* is `LocalisedStellar.TermCategoryData`, for `LocalisedStellar.TermCategory`, which
   it imports: `termCat` and `termCarrable_iff` are that module's, and so is TermCategory's
   `Hom.IsIso.comp` from S2 on, which `carrable_iff_projection` uses. The proof of
@@ -161,7 +161,7 @@ changes, and the import is unchanged.
   is here, beside the slice notions it repacks, in the namespace of TermCategory's other bridges.
 - *Three wrappers.* `SliceCone.over_snd`, `hasSlicePullback_iff` and `sliceCarrable_iff` are
   `CategoryData.SliceCone.over_snd`, `CategoryData.hasSlicePullback_iff` and
-  `CategoryData.sliceCarrable_iff` (`LocalisedStellar.CarrableTransfer`, new in S3), read in
+  `CategoryData.sliceCarrable_iff` (`LocalisedStellar.CategoryData`, new in S3), read in
   `termCat`: the first on the slice cone repacked, the other two through
   `termHasSlicePullback_iff`, with `TermCategoryBridge.termHasPullback_iff` and `termCarrable_iff`.
   Their statements are unchanged, and their own proofs here are deleted. Their axioms are
@@ -175,7 +175,7 @@ changes, and the import is unchanged.
 **Imports.** `LocalisedStellar.TermCategoryData`, from #468's S2 on, for
 `TermCategoryBridge.termCat`, `termHasPullback_iff`, `termCarrable_iff` and `Hom.IsIso.comp`; it
 imports `LocalisedStellar.TermCategory`, which this module imported until then, as the probe
-imported `Probe.FamM`, and `LocalisedStellar.CarrableTransfer`, which owns
+imported `Probe.FamM`, and `LocalisedStellar.CategoryData`, which owns
 `CategoryData.carrable_of_isIso` and `CategoryData.Carrable.comp_iso`, and, from #468's S3 on,
 `CategoryData.SliceCone`, `HasSlicePullback`, `SliceCone.over_snd`, `hasSlicePullback_iff` and
 `sliceCarrable_iff`. Everything else that the proofs use is in TermCategory's import closure:

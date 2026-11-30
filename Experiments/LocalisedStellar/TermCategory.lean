@@ -125,7 +125,7 @@ qualification.
 - The terminal object of C⁺, as a theorem (above).
 - Pullbacks among all families. The cones, pullbacks and carrability here are relative to a class
   of stages, and they are the term level's own predicates, stated on `Hom` directly. Field for field
-  they are `LocalisedStellar.CategoryData`'s (`LocalisedStellar.CarrableTransfer`) read in this
+  they are `CategoryData`'s (`LocalisedStellar.CategoryData`) read in this
   category, but no adapter between the two is stated here: `LocalisedStellar.TermCategoryData`
   relates them (`TermCategoryBridge.termCat` and its bridges, which were
   `LocalisedStellar.TermCategoryBridge`'s, E12, until #468's S2), as the review of #453 asks.
@@ -165,7 +165,7 @@ numerals it uses; review 32 placed R00's term category there. F3.4 is in
 arrows by term tuples are in `LocalisedStellar.TermCategoryZero`. From #468's S2 on, its reading as
 `LocalisedStellar.CategoryData` is `LocalisedStellar.TermCategoryData`, above it, so that this
 module, the owner of the canonical syntax, does not import the transfer machinery
-(`LocalisedStellar.CarrableTransfer`).
+(`LocalisedStellar.CategoryData`).
 
 **The records** (#58). Agent K stated Lemma M and K3 by hand (issuecomment-7224838632, §2). Agents
 F and E gave (M-a)–(M-c) and the two lemmas above in their B3 reports, whose records are
@@ -213,7 +213,7 @@ imports included.
   declarations, 84 are here.
 - *Why there*: the plan's choice 2, as approved. `termCat` is in a thin module above this one, so
   that this module, the owner of the canonical syntax, does not import
-  `LocalisedStellar.CarrableTransfer`, and `Hom.IsIso.comp` can be `CategoryData`'s only where
+  `LocalisedStellar.CategoryData`, and `Hom.IsIso.comp` can be `CategoryData`'s only where
   `termCat` is.
 - *An import-level change of API* (recorded in #468's S3, as the review of #473 asks, its P2). The
   move keeps the lemma's name and statement, but not the module that provides it: a client that
