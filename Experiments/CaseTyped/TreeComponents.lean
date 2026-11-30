@@ -1068,4 +1068,391 @@ theorem pSh_of_tree (hU : PairUniverseCore L M T) (hR : BundleRaysApart L M T)
 
 end Shadows
 
+/-! ## Isolated stars and bundles -/
+
+namespace LinkDiagram
+
+variable {X : RawConstellation signature} {R : LinkRelation}
+
+/-- **The diagram of one star, with no edge** (support; ledger S0.psh): one vertex, at the star `k`
+of `X`. Moved here unchanged from `CaseTyped.PointTests`, when F3 became its second consumer. -/
+def single (X : RawConstellation signature) (R : LinkRelation) (k : Nat) (hk : Occurs X k) :
+    LinkDiagram X R where
+  graph := ⟨1, 0, Fin.elim0, Fin.elim0⟩
+  map :=
+    { vertex := fun _ => k
+      vertexDefined := fun _ => hk
+      edge := Fin.elim0
+      preservesSource := fun e => e.elim0
+      preservesTarget := fun e => e.elim0 }
+  connected := FiniteMultigraph.singleton_connected
+  rayInjective := fun e => e.elim0
+
+/-- **The diagram of one star is correct** (support; ledger S0.psh): it has no equation. -/
+theorem single_correct (k : Nat) (hk : Occurs X k) : (single X R k hk).Correct :=
+  ⟨fun v x => .var v x, fun e => e.elim0⟩
+
+/-- **With no link at its star, the diagram of one star is saturated** (support; ledger S0.psh): no
+port is linkable. -/
+theorem single_saturated {k : Nat} (hk : Occurs X k)
+    (h : ∀ d : LinkEdge X R, d.source ≠ k ∧ d.target ≠ k) : (single X R k hk).Saturated := by
+  rintro _ ⟨out, d, hd, -⟩
+  cases out
+  · exact absurd hd (h d).2
+  · exact absurd hd (h d).1
+
+/-- **A diagram with no link at a vertex's star is that vertex alone** (support; ledger S0.psh; plan
+§3, F3, "isolated bundles"): it has no edge and no other vertex, over any link relation. -/
+theorem eq_of_noLinkAt (δ : LinkDiagram X R) (v : Fin δ.graph.vertexCount)
+    (h : ∀ d : LinkEdge X R, d.source ≠ δ.map.vertex v ∧ d.target ≠ δ.map.vertex v) :
+    (∀ w, w = v) ∧ δ.graph.edgeCount = 0 := by
+  have hend : ∀ e, δ.graph.source e ≠ v ∧ δ.graph.target e ≠ v := fun e =>
+    ⟨fun hs => (h (δ.map.edge e)).1 (by rw [δ.map.preservesSource, hs]),
+      fun ht => (h (δ.map.edge e)).2 (by rw [δ.map.preservesTarget, ht])⟩
+  have hall : ∀ w, w = v := fun w => by
+    cases δ.connected.2 v w with
+    | refl => rfl
+    | step e adjacent _ =>
+        rcases adjacent with ⟨hs, -⟩ | ⟨ht, -⟩
+        · exact ((hend e).1 hs.symm).elim
+        · exact ((hend e).2 ht.symm).elim
+  exact ⟨hall, Nat.eq_zero_of_not_pos fun hpos => (hend ⟨0, hpos⟩).1 (hall _)⟩
+
+end LinkDiagram
+
+section Isolated
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **An isolated skeleton vertex** (support; ledger S0.H3c; plan §3, F3, "isolated bundles"): no
+ray of a star on it has a partner. For a split, no bundle of it has a partner; for a star that is
+no alternative, none of its rays. It is a component of the skeleton on its own. -/
+def Isolated (L : Location S) (M T : RawConstellation signature) (V : VertexLabel) : Prop :=
+  ∀ k p, VertexLabelOf L M T k V → ¬ HasPartner L (pairUnion M T) k p
+
+/-- **No link of `D_c[M ⊎ T]` ends at a star on an isolated skeleton vertex** (support; ledger
+S0.H3c). -/
+theorem noLinkAt_of_isolated {k : Nat} {V : VertexLabel} (hk : VertexLabelOf L M T k V)
+    (hiso : Isolated L M T V) (d : LinkEdge (pairUnion M T) (DualC L)) :
+    d.source ≠ k ∧ d.target ≠ k := by
+  constructor
+  · intro hs
+    apply hiso k d.left.index.val hk
+    rw [← hs]
+    exact ⟨d.target, d.right.index.val, _, _, d.left.rayRef_eq, d.right.rayRef_eq, d.link⟩
+  · intro ht
+    apply hiso k d.right.index.val hk
+    rw [← ht]
+    exact ⟨d.source, d.left.index.val, _, _, d.right.rayRef_eq, d.left.rayRef_eq, d.link.symm⟩
+
+/-- **A bundle or star with no partner gives only one-vertex diagrams** (support; ledger S0.psh;
+plan §3, F3): a diagram with a vertex on an isolated skeleton vertex is that vertex alone, with no
+edge. -/
+theorem LinkDiagram.eq_of_isolated (δ : PairDiagram L M T) {v : Fin δ.graph.vertexCount}
+    {V : VertexLabel} (hv : VertexLabelOf L M T (δ.map.vertex v) V) (hiso : Isolated L M T V) :
+    (∀ w, w = v) ∧ δ.graph.edgeCount = 0 :=
+  δ.eq_of_noLinkAt v (noLinkAt_of_isolated hv hiso)
+
+/-- **The diagram of a star on an isolated skeleton vertex is correct and saturated** (support;
+ledger S0.psh). -/
+theorem single_correctSaturated_of_isolated {k : Nat} {V : VertexLabel}
+    (hk : Occurs (pairUnion M T) k) (hkV : VertexLabelOf L M T k V) (hiso : Isolated L M T V) :
+    (LinkDiagram.single (pairUnion M T) (DualC L) k hk).CorrectSaturated :=
+  ⟨LinkDiagram.single_correct k hk, LinkDiagram.single_saturated hk (noLinkAt_of_isolated hkV hiso)⟩
+
+/-- **Diagrams on an isolated skeleton vertex have one trace shadow** (support; ledger S0.psh): each
+is one vertex on it, with no edge; the alternatives of an isolated split are not told apart, a star
+that is no alternative keeps its identity (plan §1.2 (a), (c)). -/
+theorem shadowEquiv_of_isolated (hs : OneSplit L M T) {V : VertexLabel} (hiso : Isolated L M T V)
+    {δ ε : PairDiagram L M T} (hδ : δ.Covers V) (hε : ε.Covers V) : ShadowEquiv L M T δ ε := by
+  obtain ⟨v, hv⟩ := hδ
+  obtain ⟨w, hw⟩ := hε
+  obtain ⟨hvall, hvz⟩ := δ.eq_of_isolated hv hiso
+  obtain ⟨hwall, hwz⟩ := ε.eq_of_isolated hw hiso
+  have hδe : Fin δ.graph.edgeCount → False := fun e =>
+    Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq e.isLt hvz)
+  have hεe : Fin ε.graph.edgeCount → False := fun e =>
+    Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq e.isLt hwz)
+  refine ⟨{ vertex := ⟨fun _ => w, fun _ => v, fun x => (hvall x).symm, fun y => (hwall y).symm⟩
+            edge := ⟨fun e => (hδe e).elim, fun e => (hεe e).elim, fun e => (hδe e).elim,
+              fun e => (hεe e).elim⟩
+            vertexLabel := fun x lab => ?_
+            edgeEnds := fun e => (hδe e).elim }⟩
+  rw [hvall x]
+  exact ⟨fun h => vertexLabelOf_unique hs hv h ▸ hw, fun h => vertexLabelOf_unique hs hw h ▸ hv⟩
+
+end Isolated
+
+/-! ## Components -/
+
+section Components
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **A diagram lies on the skeleton vertices `C`** (support; ledger S0.psh): each of its vertices
+lies on a skeleton vertex in `C`. -/
+def LinkDiagram.LiesIn (δ : PairDiagram L M T) (C : VertexLabel → Prop) : Prop :=
+  ∀ v, ∃ V, VertexLabelOf L M T (δ.map.vertex v) V ∧ C V
+
+/-- **The number of shadow classes on the skeleton vertices `C`** (support; ledger S0.psh): the
+correct saturated diagrams that lie in `C`, by trace shadows. For a component, or a union of
+components, these are the shadow classes the component contributes. -/
+def ShadowClassCountIn (L : Location S) (M T : RawConstellation signature)
+    (C : VertexLabel → Prop) (n : Nat) : Prop :=
+  ClassCount (fun δ : PairDiagram L M T => δ.CorrectSaturated ∧ δ.LiesIn C) (ShadowEquiv L M T) n
+
+/-- **A shadow isomorphism keeps where a diagram lies** (support; ledger S0.psh). -/
+theorem ShadowIso.liesIn_iff {δ ε : PairDiagram L M T} (i : ShadowIso L M T δ ε)
+    (C : VertexLabel → Prop) : δ.LiesIn C ↔ ε.LiesIn C := by
+  constructor
+  · intro h w
+    obtain ⟨V, hV, hC⟩ := h (i.vertex.backward w)
+    have h' := (i.vertexLabel _ V).mp hV
+    rw [i.vertex.rightInv] at h'
+    exact ⟨V, h', hC⟩
+  · intro h v
+    obtain ⟨V, hV, hC⟩ := h (i.vertex.forward v)
+    exact ⟨V, (i.vertexLabel v V).mpr hV, hC⟩
+
+/-- **A diagram lies in at most one of two disjoint sets of skeleton vertices** (support; ledger
+S0.psh). -/
+theorem LinkDiagram.liesIn_disjoint (hs : OneSplit L M T) (δ : PairDiagram L M T)
+    {C₁ C₂ : VertexLabel → Prop} (hdisj : ∀ V, C₁ V → C₂ V → False) (h₁ : δ.LiesIn C₁)
+    (h₂ : δ.LiesIn C₂) : False := by
+  obtain ⟨V₁, hV₁, hC₁⟩ := h₁ ⟨0, δ.connected.1⟩
+  obtain ⟨V₂, hV₂, hC₂⟩ := h₂ ⟨0, δ.connected.1⟩
+  exact hdisj V₁ hC₁ (vertexLabelOf_unique hs hV₂ hV₁ ▸ hC₂)
+
+/-- **A set of skeleton vertices closed along edges is closed along walks** (support; ledger
+S0.H3c). -/
+theorem SkelJoined.closed {C : VertexLabel → Prop} (hcl : ∀ V W, SkelAdj L M T V W → C V → C W)
+    {V W : VertexLabel} (h : SkelJoined L M T V W) (hV : C V) : C W := by
+  induction h with
+  | refl _ => exact hV
+  | step adj _ ih => exact ih (hcl _ _ adj hV)
+
+/-- **A correct saturated diagram lives in one component of the skeleton** (support; ledger
+S0.H3c; plan §3, F3): any two skeleton vertices it covers are joined. Every diagram does. -/
+theorem LinkDiagram.skelJoined_of_covers (hs : OneSplit L M T) (hl : Labelled L M T)
+    (δ : PairDiagram L M T) {V W : VertexLabel} (hV : δ.Covers V) (hW : δ.Covers W) :
+    SkelJoined L M T V W := by
+  obtain ⟨m⟩ := LinkDiagram.SkelMap.ofLabelled hl δ
+  obtain ⟨v, hv⟩ := hV
+  rw [(m.vertexLabelOf_iff hs v V).mp hv]
+  exact m.joined_of_covers hs v hW
+
+/-- **A diagram lies in one part of a splitting of the skeleton** (support; ledger S0.H3c): if two
+sets of skeleton vertices are closed along edges and every star lies in one of them, every diagram
+lies in one of them. A component and its complement are such a splitting. -/
+theorem LinkDiagram.liesIn_or (hs : OneSplit L M T) {C₁ C₂ : VertexLabel → Prop}
+    (hcl₁ : ∀ V W, SkelAdj L M T V W → C₁ V → C₁ W)
+    (hcl₂ : ∀ V W, SkelAdj L M T V W → C₂ V → C₂ W)
+    (hcov : ∀ k, Occurs (pairUnion M T) k → ∃ V, VertexLabelOf L M T k V ∧ (C₁ V ∨ C₂ V))
+    (δ : PairDiagram L M T) : δ.LiesIn C₁ ∨ δ.LiesIn C₂ := by
+  obtain ⟨m⟩ := LinkDiagram.SkelMap.nonempty δ fun v =>
+    let ⟨V, hV, _⟩ := hcov _ (δ.map.vertexDefined v)
+    ⟨V, hV⟩
+  let v₀ : Fin δ.graph.vertexCount := ⟨0, δ.connected.1⟩
+  obtain ⟨V₀, hV₀, hC⟩ := hcov _ (δ.map.vertexDefined v₀)
+  rw [(m.vertexLabelOf_iff hs v₀ V₀).mp hV₀] at hC
+  rcases hC with hC | hC
+  · exact .inl fun v => ⟨m.vertex v, m.vertexLabel v, (m.joined hs v₀ v).closed hcl₁ hC⟩
+  · exact .inr fun v => ⟨m.vertex v, m.vertexLabel v, (m.joined hs v₀ v).closed hcl₂ hC⟩
+
+/-- **Two finite families, one after the other** (support; no ledger item). -/
+def finAppend {α : Type} {m n : Nat} (f : Fin m → α) (g : Fin n → α) (i : Fin (m + n)) : α :=
+  if h : i.val < m then f ⟨i.val, h⟩ else g ⟨i.val - m, by have := i.isLt; omega⟩
+
+/-- **An index of an appended family is one of the first or one of the second** (support; no ledger
+item). -/
+theorem finAppend_cases {α : Type} {m n : Nat} (f : Fin m → α) (g : Fin n → α) (i : Fin (m + n)) :
+    (∃ j : Fin m, i.val = j.val ∧ finAppend f g i = f j) ∨
+      (∃ j : Fin n, i.val = m + j.val ∧ finAppend f g i = g j) := by
+  unfold finAppend
+  split
+  · rename_i h
+    exact .inl ⟨⟨i.val, h⟩, rfl, rfl⟩
+  · rename_i h
+    exact .inr ⟨⟨i.val - m, by have := i.isLt; omega⟩, by simp only; omega, rfl⟩
+
+/-- **The first family, in the appended one** (support; no ledger item). -/
+theorem finAppend_left {α : Type} {m n : Nat} (f : Fin m → α) (g : Fin n → α) (j : Fin m)
+    (h : j.val < m + n) : finAppend f g ⟨j.val, h⟩ = f j := by
+  unfold finAppend
+  split
+  · rfl
+  · rename_i h'
+    exact absurd j.isLt h'
+
+/-- **The second family, in the appended one** (support; no ledger item). -/
+theorem finAppend_right {α : Type} {m n : Nat} (f : Fin m → α) (g : Fin n → α) (j : Fin n)
+    (h : m + j.val < m + n) : finAppend f g ⟨m + j.val, h⟩ = g j := by
+  unfold finAppend
+  split
+  · rename_i h'
+    exact absurd h' (by simp only; omega)
+  · congr 1
+    exact Fin.ext (Nat.add_sub_cancel_left ..)
+
+/-- **Class counts add over a splitting** (support; ledger S0.psh): if `r` relates no member of one
+part to a member of the other, the classes of the whole are those of the two parts. For any `r`; no
+equivalence is assumed. -/
+theorem ClassCount.add {α : Type} {P Q₁ Q₂ : α → Prop} {r : α → α → Prop}
+    (hdisj : ∀ a, P a → Q₁ a → Q₂ a → False)
+    (hinv : ∀ a b, P a → P b → r a b → (Q₁ a ↔ Q₁ b) ∧ (Q₂ a ↔ Q₂ b))
+    (hcov : ∀ a, P a → Q₁ a ∨ Q₂ a) {n₁ n₂ : Nat}
+    (h₁ : ClassCount (fun a => P a ∧ Q₁ a) r n₁) (h₂ : ClassCount (fun a => P a ∧ Q₂ a) r n₂) :
+    ClassCount P r (n₁ + n₂) := by
+  obtain ⟨rep₁, hp₁, hu₁, hc₁⟩ := h₁
+  obtain ⟨rep₂, hp₂, hu₂, hc₂⟩ := h₂
+  refine ⟨finAppend rep₁ rep₂, fun i => ?_, fun i j hij => ?_, fun a ha => ?_⟩
+  · rcases finAppend_cases rep₁ rep₂ i with ⟨j, -, he⟩ | ⟨j, -, he⟩
+    · rw [he]
+      exact (hp₁ j).1
+    · rw [he]
+      exact (hp₂ j).1
+  · rcases finAppend_cases rep₁ rep₂ i with ⟨i', hi, hei⟩ | ⟨i', hi, hei⟩ <;>
+      rcases finAppend_cases rep₁ rep₂ j with ⟨j', hj, hej⟩ | ⟨j', hj, hej⟩ <;>
+      rw [hei, hej] at hij
+    · exact Fin.ext (by rw [hi, hj, hu₁ i' j' hij])
+    · exact (hdisj _ (hp₂ j').1 ((hinv _ _ (hp₁ i').1 (hp₂ j').1 hij).1.mp (hp₁ i').2)
+        (hp₂ j').2).elim
+    · exact (hdisj _ (hp₁ j').1 (hp₁ j').2
+        ((hinv _ _ (hp₂ i').1 (hp₁ j').1 hij).2.mp (hp₂ i').2)).elim
+    · exact Fin.ext (by rw [hi, hj, hu₂ i' j' hij])
+  · rcases hcov a ha with hq | hq
+    · obtain ⟨i, hi⟩ := hc₁ a ⟨ha, hq⟩
+      exact ⟨⟨i.val, by have := i.isLt; omega⟩, by rw [finAppend_left]; exact hi⟩
+    · obtain ⟨i, hi⟩ := hc₂ a ⟨ha, hq⟩
+      exact ⟨⟨n₁ + i.val, by have := i.isLt; omega⟩, by rw [finAppend_right]; exact hi⟩
+
+/-- **One class lies in one part** (support; ledger S0.psh): if the whole has exactly one class,
+one part has it and the other none. -/
+theorem ClassCount.one_cases {α : Type} {P Q₁ Q₂ : α → Prop} {r : α → α → Prop}
+    (hdisj : ∀ a, P a → Q₁ a → Q₂ a → False)
+    (hinv : ∀ a b, P a → P b → r a b → (Q₁ a ↔ Q₁ b) ∧ (Q₂ a ↔ Q₂ b))
+    (hcov : ∀ a, P a → Q₁ a ∨ Q₂ a) (h : ClassCount P r 1) :
+    (ClassCount (fun a => P a ∧ Q₁ a) r 1 ∧ ClassCount (fun a => P a ∧ Q₂ a) r 0) ∨
+      (ClassCount (fun a => P a ∧ Q₁ a) r 0 ∧ ClassCount (fun a => P a ∧ Q₂ a) r 1) := by
+  obtain ⟨rep, hp, -, hc⟩ := h
+  have hi0 : ∀ i : Fin 1, i = ⟨0, Nat.one_pos⟩ := fun i => Fin.ext (by have := i.isLt; omega)
+  have h0 : ∀ a, P a → r a (rep ⟨0, Nat.one_pos⟩) := fun a ha => by
+    obtain ⟨i, hi⟩ := hc a ha
+    rwa [hi0 i] at hi
+  have hp0 := hp ⟨0, Nat.one_pos⟩
+  have one : ∀ {Q : α → Prop}, Q (rep ⟨0, Nat.one_pos⟩) → ClassCount (fun a => P a ∧ Q a) r 1 :=
+    fun hq => ⟨rep, fun i => by rw [hi0 i]; exact ⟨hp0, hq⟩, fun i j _ => (hi0 i).trans (hi0 j).symm,
+      fun a ha => ⟨⟨0, Nat.one_pos⟩, h0 a ha.1⟩⟩
+  rcases hcov _ hp0 with hq | hq
+  · refine .inl ⟨one hq, Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun a ha => ?_⟩
+    exact (hdisj _ hp0 hq ((hinv _ _ ha.1 hp0 (h0 a ha.1)).2.mp ha.2)).elim
+  · refine .inr ⟨⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun a ha => ?_⟩, one hq⟩
+    exact (hdisj _ hp0 ((hinv _ _ ha.1 hp0 (h0 a ha.1)).1.mp ha.2) hq).elim
+
+/-- **The pair's shadow classes are the union of those of the parts of a splitting** (support;
+ledger S0.psh; plan §3, F3): if every correct saturated diagram lies in one of two disjoint sets of
+skeleton vertices (`LinkDiagram.liesIn_or`: for instance a component and the rest), the counts add.
+-/
+theorem shadowClassCount_add (hs : OneSplit L M T) {C₁ C₂ : VertexLabel → Prop}
+    (hdisj : ∀ V, C₁ V → C₂ V → False)
+    (hcov : ∀ δ : PairDiagram L M T, δ.CorrectSaturated → δ.LiesIn C₁ ∨ δ.LiesIn C₂) {n₁ n₂ : Nat}
+    (h₁ : ShadowClassCountIn L M T C₁ n₁) (h₂ : ShadowClassCountIn L M T C₂ n₂) :
+    ShadowClassCount L M T (n₁ + n₂) :=
+  ClassCount.add (fun δ _ h h' => δ.liesIn_disjoint hs hdisj h h')
+    (fun _ _ _ _ ⟨i⟩ => ⟨i.liesIn_iff C₁, i.liesIn_iff C₂⟩) hcov h₁ h₂
+
+/-- **The verdict, part by part** (support; ledger S0.psh; plan §3, F3): over a splitting of the
+skeleton, the pair passes exactly when it is in the universe and one part has one shadow class and
+the other none. -/
+theorem pSh_iff_split (hs : OneSplit L M T) {C₁ C₂ : VertexLabel → Prop}
+    (hdisj : ∀ V, C₁ V → C₂ V → False)
+    (hcov : ∀ δ : PairDiagram L M T, δ.CorrectSaturated → δ.LiesIn C₁ ∨ δ.LiesIn C₂) :
+    PSh L M T ↔ PairUniverse L M T ∧
+      ((ShadowClassCountIn L M T C₁ 1 ∧ ShadowClassCountIn L M T C₂ 0) ∨
+        (ShadowClassCountIn L M T C₁ 0 ∧ ShadowClassCountIn L M T C₂ 1)) := by
+  have hd : ∀ δ : PairDiagram L M T, δ.CorrectSaturated → δ.LiesIn C₁ → δ.LiesIn C₂ → False :=
+    fun δ _ h h' => δ.liesIn_disjoint hs hdisj h h'
+  have hi : ∀ δ ε : PairDiagram L M T, δ.CorrectSaturated → ε.CorrectSaturated →
+      ShadowEquiv L M T δ ε → (δ.LiesIn C₁ ↔ ε.LiesIn C₁) ∧ (δ.LiesIn C₂ ↔ ε.LiesIn C₂) :=
+    fun _ _ _ _ ⟨i⟩ => ⟨i.liesIn_iff C₁, i.liesIn_iff C₂⟩
+  constructor
+  · rintro ⟨hU, h⟩
+    exact ⟨hU, ClassCount.one_cases hd hi hcov h⟩
+  · rintro ⟨hU, ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩
+    · exact ⟨hU, ClassCount.add hd hi hcov h₁ h₂⟩
+    · exact ⟨hU, ClassCount.add hd hi hcov h₁ h₂⟩
+
+/-- **A component and the rest split the skeleton** (support; ledger S0.H3c): the shadow classes of
+the pair are those of the component of `V₀` and those of the rest. Whether a skeleton vertex is in
+the component is taken as decided, as it is by excluded middle. -/
+theorem shadowClassCount_add_component (hs : OneSplit L M T) (hl : Labelled L M T)
+    (V₀ : VertexLabel) (hdec : ∀ V, SkelJoined L M T V₀ V ∨ ¬ SkelJoined L M T V₀ V) {n₁ n₂ : Nat}
+    (h₁ : ShadowClassCountIn L M T (SkelJoined L M T V₀) n₁)
+    (h₂ : ShadowClassCountIn L M T (fun V => ¬ SkelJoined L M T V₀ V) n₂) :
+    ShadowClassCount L M T (n₁ + n₂) :=
+  shadowClassCount_add hs (fun _ h h' => h' h)
+    (fun δ _ => δ.liesIn_or hs (fun _ _ adj h => h.trans (.step adj (.refl _)))
+      (fun _ _ adj h h' => h (h'.trans (.step adj.symm (.refl _))))
+      (fun k hk => let ⟨V, hV⟩ := hl k hk; ⟨V, hV, hdec V⟩)) h₁ h₂
+
+/-- **An isolated skeleton vertex contributes one shadow class** (support; ledger S0.psh; plan §3,
+F3): the diagrams on it are its stars alone, correct, saturated and of one shadow. -/
+theorem shadowClassCountIn_isolated (hs : OneSplit L M T) {V : VertexLabel}
+    (hiso : Isolated L M T V) (hV : SkelVertex L M T V) : ShadowClassCountIn L M T (· = V) 1 := by
+  obtain ⟨k, hk, hkV⟩ := hV
+  refine ⟨fun _ => LinkDiagram.single _ _ k hk,
+    fun _ => ⟨single_correctSaturated_of_isolated hk hkV hiso, fun _ => ⟨V, hkV, rfl⟩⟩,
+    fun i j _ => Fin.ext (by have := i.isLt; have := j.isLt; omega), fun δ hδ => ⟨⟨0, Nat.one_pos⟩,
+      shadowEquiv_of_isolated hs hiso ?_ ⟨⟨0, Nat.one_pos⟩, hkV⟩⟩⟩
+  obtain ⟨W, hW, rfl⟩ := hδ.2 ⟨0, δ.connected.1⟩
+  exact ⟨_, hW⟩
+
+/-- **The verdict of a pair whose skeleton is a forest, component by component** (support; ledger
+S0.psh; plan §3, F3; VH report l. 179): each component of a forest carries at most one shadow class
+(`shadowEquiv_of_saturated`), so the pair passes exactly when its correct saturated diagrams all
+lie in one component and there is one. A component whose stars give no correct saturated diagram
+contributes nothing; an isolated one always contributes its stars' class
+(`shadowClassCountIn_isolated`). Choice-free, with the stars labelled. -/
+theorem pSh_iff_of_forest_of_labelled (hU : PairUniverseCore L M T) (hl : Labelled L M T)
+    (hR : BundleRaysApart L M T) (hR' : BundleRaysReached L M T) (hF : SkeletonForest L M T) :
+    PSh L M T ↔ ∃ V₀, (∃ δ : PairDiagram L M T, δ.CorrectSaturated ∧ δ.Covers V₀) ∧
+      ∀ δ : PairDiagram L M T, δ.CorrectSaturated → ∀ V, δ.Covers V → SkelJoined L M T V₀ V := by
+  have hs := hU.h3c.oneSplit
+  constructor
+  · rintro ⟨-, rep, hrep, -, hcov⟩
+    obtain ⟨m₀⟩ := LinkDiagram.SkelMap.ofLabelled hl (rep ⟨0, Nat.one_pos⟩)
+    refine ⟨m₀.vertex ⟨0, (rep ⟨0, Nat.one_pos⟩).connected.1⟩,
+      ⟨_, hrep _, _, m₀.vertexLabel _⟩, fun δ hδ V hV => ?_⟩
+    obtain ⟨i, ⟨iso⟩⟩ := hcov δ hδ
+    have hi : i = ⟨0, Nat.one_pos⟩ := Fin.ext (by have := i.isLt; omega)
+    subst hi
+    obtain ⟨v, hv⟩ := hV
+    exact m₀.joined_of_covers hs _ ⟨_, (iso.vertexLabel v V).mp hv⟩
+  · rintro ⟨V₀, ⟨δ₀, h₀, -⟩, hall⟩
+    have hA := keyRaysApart_of_h3c hU.h3c hR
+    have hK := keysReached_of_universe hU hR'
+    have heq : ∀ δ ε : PairDiagram L M T, δ.CorrectSaturated → ε.CorrectSaturated →
+        ShadowEquiv L M T δ ε := by
+      intro δ ε hδ hε
+      obtain ⟨mδ⟩ := LinkDiagram.SkelMap.ofLabelled hl δ
+      obtain ⟨mε⟩ := LinkDiagram.SkelMap.ofLabelled hl ε
+      exact shadowEquiv_of_saturated hU.h3c hA hK hF mδ mε hδ.2 hε.2
+        ⟨⟨0, δ.connected.1⟩, ⟨0, ε.connected.1⟩,
+          (hall δ hδ _ ⟨_, mδ.vertexLabel _⟩).symm.trans (hall ε hε _ ⟨_, mε.vertexLabel _⟩)⟩
+    have hc : ShadowClassCount L M T 1 :=
+      ⟨fun _ => δ₀, fun _ => h₀, fun i j _ => Fin.ext (by have := i.isLt; have := j.isLt; omega),
+        fun δ hδ => ⟨⟨0, Nat.one_pos⟩, heq δ δ₀ hδ h₀⟩⟩
+    exact ⟨⟨hU, 1, hc⟩, hc⟩
+
+/-- **The verdict over a forest, component by component** (support; ledger S0.psh): as
+`pSh_iff_of_forest_of_labelled`, with the stars labelled classically, so with `Classical.choice`.
+-/
+theorem pSh_iff_of_forest (hU : PairUniverseCore L M T) (hR : BundleRaysApart L M T)
+    (hR' : BundleRaysReached L M T) (hF : SkeletonForest L M T) :
+    PSh L M T ↔ ∃ V₀, (∃ δ : PairDiagram L M T, δ.CorrectSaturated ∧ δ.Covers V₀) ∧
+      ∀ δ : PairDiagram L M T, δ.CorrectSaturated → ∀ V, δ.Covers V → SkelJoined L M T V₀ V :=
+  pSh_iff_of_forest_of_labelled hU labelled_classical hR hR' hF
+
+end Components
+
 end TranscendentalSyntax.MLL.CaseTyped
