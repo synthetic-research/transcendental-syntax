@@ -98,6 +98,11 @@ its constraints in issuecomment-7285254931). The module is new; its declarations
   `Hom.IsIso.comp`, now `CategoryData.IsIso.comp` read in `termCat`; its own proof is deleted.
   Nothing in TermCategory used it. Its one user, F3.4's `carrable_iff_projection`, is in
   `LocalisedStellar.TermCategoryCarrable`, which imports this module.
+- *For F3.4's module*: through `termCat` and `termCarrable_iff`, TermCategory's
+  `carrable_of_isIso` and `Carrable.comp_isIso` (`LocalisedStellar.TermCategoryCarrable`) are
+  wrappers of `CategoryData.carrable_of_isIso` and `CategoryData.Carrable.comp_iso`, which S2
+  proves without choice (`LocalisedStellar.CarrableTransfer`'s header). So TermCategory proves
+  none of the three generic lemmas again.
 
 **Its place.** An experimental alternative (role X), in `Experiments`, between TermCategory and
 F3.4: above `LocalisedStellar.TermCategory` and `LocalisedStellar.CarrableTransfer`, and below
