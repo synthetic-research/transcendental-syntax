@@ -171,11 +171,11 @@ research's axioms.
   review of #453 asks of specialised predicates.
 
 **Changes from the research proofs.** The module, its header and three declarations are new:
-`comonoidCategory`, `Cotensor.fox_isProd` and `isProductIn_iff_isProd`. The four others are the
-model-free declarations of the probe `Probe/R00Objects.lean` of branch `research/c3-r00-products`
-at 408998d (blob 9b6cfbc, last changed in 7a45ba8), with their statements unchanged but for the
-namespace, the model's `TranscendentalSyntax.MLL.LocalisedStellar` for the probe's
-`…LocalisedStellar.ProbeR00`:
+`comonoidCategory`, `Cotensor.fox_isProd` and `isProductIn_iff_isProd`. The promotion's four others
+are the model-free declarations of the probe `Probe/R00Objects.lean` of branch
+`research/c3-r00-products` at 408998d (blob 9b6cfbc, last changed in 7a45ba8), with their
+statements unchanged but for the namespace, the model's `TranscendentalSyntax.MLL.LocalisedStellar`
+for the probe's `…LocalisedStellar.ProbeR00`:
 - `IsProductIn`, `CObj.eq_of_structure` and `IsProductIn.of_structure`, with their proofs
   unchanged;
 - `Cotensor.isProductIn`, proved through the adapter (`isProductIn_iff_isProd` and

@@ -294,8 +294,9 @@ new declarations, and nothing else changes for them.
 
 **Changes in #468's S4** (the plan of #468's section 2, issuecomment-7278319056, S4, approved with
 its constraints in issuecomment-7285254931). One definition is new, in `CategoryData`'s namespace,
-with no axiom; no other declaration changes, and the import is unchanged. The modules that import
-this one see it, and nothing else changes for them.
+with no axiom, and no declaration of the three libraries has its type (by type hash); no other
+declaration changes, and the import is unchanged. The modules that import this one see it, and
+nothing else changes for them.
 - *Terminal objects*, after `IsProd`: `IsTerminal Ob T₀` says that `T₀` is in `Ob` and that every
   object of `Ob` has exactly one arrow to it, written as the module's other universal properties
   are, an arrow and every arrow equal to it. It is relative, as the pullbacks and the products are:
