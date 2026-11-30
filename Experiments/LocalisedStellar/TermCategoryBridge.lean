@@ -85,13 +85,18 @@ helpers in its sub-namespace `TermCategoryBridge`.
   accepts ("research-level views as proved consequences", follow-up 4). `CIsIso`, `CCone`,
   `CCone.IsPullback`, `CHasPullback` and `CCarrable` are TermCategory's notions read in `C`, field
   for field, as the probes state them; they are `CategoryData`'s in the adapter:
-  `TermCategoryBridge.cIsIso_iff` (by `Iff.rfl`), `cHasPullback_iff`, `cCarrable_iff` and
-  `cNoCone_iff`, and `cNoWeak`, one way. From #468's S1 on, `CIsIso` is an abbreviation of the
-  adapter's `IsIso`, no longer written out. `TermCategoryBridge.IsProd`, `C`'s binary product in
-  `CHom` terms, is the adapter's `IsProd (fun _ => True)` (`TermCategoryBridge.isProd_iff`). The
-  slice versions `CSliceCone`, `CSliceCone.IsPullback`, `CHasSlicePullback` and `CSliceCarrable`
-  have no `CategoryData` counterpart; `cHasSlicePullback_iff` and `cSliceCarrable_iff` reduce them
-  to `C`'s.
+  `TermCategoryBridge.cIsIso_iff`, `cHasPullback_iff`, `cCarrable_iff` and `cNoCone_iff`, all by
+  `Iff.rfl`, and `cNoWeak`, one way. They are abbreviations of the adapter's `IsIso`, from #468's
+  S1 on, and of its `Cone`, `IsPullback`, `HasPullback` and `Carrable`, from #468's S3 on, no
+  longer written out; `CCone` keeps its projections `CCone.fst`, `CCone.snd` and `CCone.comm`, as
+  wrappers of the adapter's. `TermCategoryBridge.IsProd`, `C`'s binary product in `CHom` terms, is
+  the adapter's `IsProd (fun _ => True)` (`TermCategoryBridge.isProd_iff`). The slice versions
+  `CSliceCone`, `CSliceCone.IsPullback`, `CHasSlicePullback` and `CSliceCarrable` are TermCategory's
+  slice notions read in `C`; from #468's S3 on, they are abbreviations of the adapter's
+  `SliceCone`, `SliceCone.IsPullback`, `HasSlicePullback` and `SliceCarrable`, `CSliceCone` keeping
+  its projections `CSliceCone.toCCone` and `CSliceCone.over` as wrappers, and
+  `cHasSlicePullback_iff` and `cSliceCarrable_iff`, which reduce them to `C`'s, are
+  `CategoryData.hasSlicePullback_iff` and `CategoryData.sliceCarrable_iff` in the adapter.
 - *TermCategory is one source of structure.* `TermCategoryBridge.termCat` is TermCategory as
   `CategoryData`, on all families. `TermCategoryBridge.familyCat` is K3's list view, on all lists:
   since `FamHom δs γs` is `TermCategory.Hom (ctxOfList δs) (ctxOfList γs)` (E7), with TermCategory's
@@ -173,9 +178,10 @@ library's assumption that every solvable single equation over `Fin n` admits a p
 is taken wherever an object, an arrow, a composite or a class of `admStar hMGU` occurs, and it is
 never discharged. It is the first explicit argument of the 33 declarations that take it explicitly;
 in `C`'s notions (`CIsIso`, `parProj₁`, `CCone`, `CCone.IsPullback`, `CHasPullback`, `CCarrable`
-and the four slice notions) and the product lemmas (`TermCategoryBridge.IsProd`,
+and the four slice notions), the five projections of `CCone` and `CSliceCone` (declarations of
+their own from #468's S3 on) and the product lemmas (`TermCategoryBridge.IsProd`,
 `isProd_of_isProductIn`, `isIso_id`, `cancel_left`, `isProd_postIso`, `isProd_iso`,
-`isProd_assoc` and `iso_famObj_append`), 18 declarations, it is implicit, read off the arrows'
+`isProd_assoc` and `iso_famObj_append`), 23 declarations, it is implicit, read off the arrows'
 types, as on the research branch. The 38 others do not take it; nor do the five that #468's S2
 moved to `LocalisedStellar.TermCategoryData` (`TermCategoryBridge.termCat` and TermCategory's four
 bridges), whose hypotheses that module's header states. Beyond it, and the indices, lists,
@@ -271,16 +277,18 @@ F3.6. Each refutes the specific construction, not every conceivable one.
   objects in `C` (all of them) and `ObC` in TermCategory.
 - Anything about other regimes.
 
-**The public surface.** All 89 declarations are public: the 87 that the promotion's map ports (67
+**The public surface.** All 94 declarations are public: the 87 that the promotion's map ports (67
 essential, 19 discharged, and `TermCategoryBridge.reach_all`, kept by the re-audit) but five,
 `TermCategoryBridge.termCat` and TermCategory's four bridges, which are
-`LocalisedStellar.TermCategoryData`'s from #468's S2 on; the new `famF_isEquivalence`; and six new
+`LocalisedStellar.TermCategoryData`'s from #468's S2 on; the new `famF_isEquivalence`; six new
 lemmas that the reviews asked for (`TermCategoryBridge.cIsIso_iff`, `isProd_iff`,
 `ctxOfList_append`, `TermCategoryBridge.appendIso_eq_cast`, `snd_appendIso` and
-`pair_appendIso`). With the fields of the structures `CCone` (`fst`, `snd`, `comm`) and
-`CSliceCone` (`toCCone`, `over`):
-- `C`'s notions: `CIsIso`, `parProj₁`, `CCone`, `CCone.IsPullback`, `CHasPullback`, `CCarrable`,
-  `CSliceCone`, `CSliceCone.IsPullback`, `CHasSlicePullback`, `CSliceCarrable`;
+`pair_appendIso`); and the five projections of `CCone` and `CSliceCone`, `CCone.fst`, `CCone.snd`,
+`CCone.comm`, `CSliceCone.toCCone` and `CSliceCone.over`, the two structures' fields until #468's
+S3 and wrappers of the adapter's projections since:
+- `C`'s notions: `CIsIso`, `parProj₁`, `CCone`, `CCone.fst`, `CCone.snd`, `CCone.comm`,
+  `CCone.IsPullback`, `CHasPullback`, `CCarrable`, `CSliceCone`, `CSliceCone.toCCone`,
+  `CSliceCone.over`, `CSliceCone.IsPullback`, `CHasSlicePullback`, `CSliceCarrable`;
 - the categories and the transfers: `TermCategoryBridge.familyCat`, `comonoidCat`, `famFTransfer`,
   `identificationTransfer`;
 - essential surjectivity: `leafAtoms`, `TermCategoryBridge.leafAtoms_length`, `leafAtoms_ne_nil`,
@@ -429,6 +437,54 @@ statement and no import changes.
   (38), the hypotheses, the paragraphs that name `termCat` and the four bridges, and the imports'
   closure.
 
+**Changes in #468's S3** (the plan of #468's section 2, issuecomment-7278319056, S3, approved with
+its constraints in issuecomment-7285254931, with the user's choice 1: `CCone` and `CSliceCone` as
+aliases). Every name and every theorem's statement is unchanged, and so is the elaborated type of
+every declaration that stays; the imports are unchanged. The changes are of three kinds, recorded
+apart.
+- *Mathematics: the proofs are `CategoryData`'s.* `TermCategoryBridge.cHasPullback_iff`,
+  `cCarrable_iff` and `cNoCone_iff` are `Iff.rfl`. `TermCategoryBridge.cHasSlicePullback_iff` and
+  `cSliceCarrable_iff` are `CategoryData.hasSlicePullback_iff` and `CategoryData.sliceCarrable_iff`
+  in the adapter (`LocalisedStellar.CarrableTransfer`, new in S3), so the slice reduction is proved
+  once, there, and no more here. `TermCategoryBridge.cNoWeak` passes its cone and its hypothesis to
+  `NoWeak` as they are. Their own proofs, which repacked cones field for field, are deleted.
+- *Representation: aliases and wrappers*, declared changes of kind and value, with every type
+  unchanged.
+  - `CCone` and `CSliceCone`, structures until S3, abbreviate the adapter's `Cone` and `SliceCone`:
+    `(comonoidCategory (admStar hMGU)).Cone p σ D` and
+    `(comonoidCategory (admStar hMGU)).SliceCone γ p σ D d`.
+  - `CCone.IsPullback`, `CHasPullback`, `CCarrable`, `CSliceCone.IsPullback`, `CHasSlicePullback`
+    and `CSliceCarrable`, definitions written out until S3, abbreviate the adapter's `IsPullback`,
+    `HasPullback`, `Carrable`, `SliceCone.IsPullback`, `HasSlicePullback` and `SliceCarrable`. The
+    old values quantified over the structures `CCone` and `CSliceCone`, types of their own, so they
+    were equivalent to the adapter's notions, by the repackings that the old proofs of the bridges
+    did, not equal to them; the new values are the adapter's notions themselves.
+  - The five projections keep their names and binders, `self` included, as wrappers of the
+    adapter's. `CCone.fst`, `CCone.snd` and `CSliceCone.toCCone` abbreviate `Cone.fst`,
+    `Cone.snd` and `SliceCone.toCone`, as reducible as the projections were. `CCone.comm` and
+    `CSliceCone.over` are theorems, as they were, proved by `Cone.comm` and `SliceCone.over`. None
+    of the five is registered as a structure projection any more. So `c.fst.comp m` still
+    elaborates to `CHom.comp (CCone.fst c) m`, in the statements of `cNoWeak`,
+    `no_weak_cPullback_of_ground_reusable` and `no_weak_cPullback_of_ground`.
+- *The generated API, removed*: a declared change of generated API, which the user allowed after
+  an audit of its consumers. For each of `CCone` and `CSliceCone`, `mk`, `rec`, `casesOn`, `recOn`,
+  `noConfusion`, `noConfusionType`, `ctorIdx`, `mk.inj`, `mk.injEq`, `mk.noConfusion` and
+  `mk.sizeOf_spec` go, with the internal `mk._flat_ctor`, `_sizeOf_1` and the `SizeOf` instance
+  `_sizeOf_inst`. In the three libraries, their consumers were these declarations themselves and
+  four proofs here: `cHasPullback_iff`, `cNoCone_iff` and `cNoWeak` built `CCone`s with anonymous
+  constructors (`CCone.mk`), and `cHasSlicePullback_iff` built `CSliceCone`s (`CSliceCone.mk`).
+  Their proofs change as above; no statement used the generated API.
+- *The import surface.* This module's imports are unchanged, and so is the list of modules that
+  import it (`Experiments` alone). What they see changes as above: `CCone` and `CSliceCone` unfold,
+  at reducible transparency, to the adapter's structures, whose generated API stands in for theirs
+  (an anonymous constructor or `cases` on a `CCone` builds or takes apart the adapter's `Cone`, and
+  `e.fst`, for a `CSliceCone` `e`, is the adapter's `Cone.fst` of `e`'s parent cone, equal by `rfl`
+  to `e.toCCone.fst`); the five projections are declarations of their own; and the six other
+  notions unfold to the adapter's.
+- *Docstrings*: `C`'s notions' say what they abbreviate, and the five wrappers' and the six bridges'
+  what they are; so do the header's paragraphs on `C`'s notions, the hypotheses (23 declarations
+  with `hMGU` implicit) and the public surface (94 declarations).
+
 **Imports.** The module imports the two modules that own what it uses and that neither imports,
 minimised by the build and CheckImports, as the probe `Probe/R00BridgeStatements.lean` imported
 their research forms (`Probe/R00GeneralK3.lean` and `Probe/FamMZero.lean`):
@@ -443,8 +499,9 @@ their research forms (`Probe/R00GeneralK3.lean` and `Probe/FamMZero.lean`):
   `fox_negPar_canonical`, `cobj_isReusable`), `LocalisedStellar.AdmissibleCotensor` (`admStar`,
   `admCotensor`, `admCotensor_fox_isProd`) and `LocalisedStellar.ComonoidCategoryData`
   (`comonoidCategory`, `IsProductIn`, `isProductIn_iff_isProd`), E0's
-  `LocalisedStellar.CarrableTransfer` (`CategoryData`, `FullyFaithfulTransfer` and their lemmas),
-  E1's `LocalisedStellar.NegParArrows` (`IsNegPar`), and the main library's `Formula.leafRoutes`;
+  `LocalisedStellar.CarrableTransfer` (`CategoryData`, `FullyFaithfulTransfer` and their lemmas,
+  the slice notions and their reductions among them from #468's S3 on), E1's
+  `LocalisedStellar.NegParArrows` (`IsNegPar`), and the main library's `Formula.leafRoutes`;
 - `LocalisedStellar.TermCategoryZero` (E11), which owns `indexDotX`, `fin_one_eq`, `star`,
   `groundSigma`, `carrableZero_iff`, `carrableZero_indexDotX`, `not_carrable_indexDotX`,
   `no_weak_pullback_of_ground` and `not_carrable_of_ground`; in its closure are
@@ -1029,7 +1086,9 @@ end Stages
 /-! ## 8. The notions of `C` and of TermCategory are those of `CategoryData`
 
 TermCategory's, `TermCategoryBridge.termHasPullback_iff`, `termCarrable_iff`, `termNoCone_iff` and
-`termNoWeak`, are `LocalisedStellar.TermCategoryData`'s from #468's S2 on, under their names. -/
+`termNoWeak`, are `LocalisedStellar.TermCategoryData`'s from #468's S2 on, under their names. `C`'s
+are abbreviations of the adapter's from #468's S3 on, so that three of its bridges below are
+`Iff.rfl`. -/
 
 section Bridges
 

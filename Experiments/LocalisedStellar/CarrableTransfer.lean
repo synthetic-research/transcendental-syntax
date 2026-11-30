@@ -37,7 +37,13 @@ experiments (role X).
   cospans that carry commuting squares to commuting squares, both ways. Each is an equivalence of
   the legs that preserves cones, not in general an isomorphism of cospans, since it has no
   isomorphism of the targets. They are given by isomorphisms of the sources (`CospanEquiv.ofIsos`)
-  or of the target (`CospanEquiv.ofTarget`), and reversed by `CospanEquiv.symm`.
+  or of the target (`CospanEquiv.ofTarget`), and reversed by `CospanEquiv.symm`;
+- slices over an object `B₀` (#468's S3), relative to a class `Ob` of stages as the pullbacks
+  are, and read through their cones: a cone in the slice (`SliceCone`), from a stage `(D, d)` with
+  `d : D → B₀`, over `p : (E, γ ∘ p) → (Γ, γ)` and `σ : (Δ, γ ∘ σ) → (Γ, γ)`, is a cone whose first
+  leg is a map over `B₀`; a pullback cone in the slice (`SliceCone.IsPullback`: every cone in the
+  slice from a stage in `Ob` factors through it by a unique map over `B₀`), having one with its
+  apex in `Ob` (`HasSlicePullback`), and carrability in the slice (`SliceCarrable`).
 
 **What is proved about them.**
 - *The stages, up to isomorphism.* A pullback cone stays one for stages each isomorphic to one of
@@ -61,6 +67,10 @@ experiments (role X).
   a product of `A` and `Q`, `Q` one of `B` and `C`, and `T` one of `A` and `B`, then `P` is a
   product of `T` and `C`, with the pairing `P → T` and `P → Q → C`, when `P` is in `Ob`: the
   pairing is `T`'s factorisation at the test object `P` (`IsProd.assoc`).
+- *Slices* (#468's S3). The second leg of a cone in the slice is a map over `B₀` too
+  (`SliceCone.over_snd`). Pullbacks in a slice are the pullbacks of the category
+  (`hasSlicePullback_iff`), and so is carrability (`sliceCarrable_iff`), for the same class of
+  stages; `B₀` need not be in it.
 
 **Fully faithful functors between reindexed categories** (`FullyFaithfulTransfer 𝒜 ℬ`): indices
 `I`, objects `a x` of `𝒜` and `b x` of `ℬ`, and maps `F x y : 𝒜.Hom (a x) (a y) → ℬ.Hom (b x) (b y)`
@@ -98,14 +108,18 @@ morphisms of `LocalisedStellar.AdmissibleCategory`.
 
 **The public API.** Every declaration here is public: the probe's 48 declarations named above
 (`CategoryData` with 37 in its namespace, and `FullyFaithfulTransfer` with 9), with the fields of
-its four structures, and the link lemma, as the promotion's rename map files them; and the three
+its four structures, and the link lemma, as the promotion's rename map files them; the three
 lemmas that #468's S1 adds to `CategoryData`'s namespace, `IsIso.cancel_left`, `IsProd.swap` and
-`IsProd.assoc`. The headline theorems are the transfer theorems of `FullyFaithfulTransfer` and the
-link lemma. The invariance theorems are what the bridge uses to change the stages and the objects
-up to isomorphism, S1's three are what the bridge's product lemmas wrap, `IsIso.comp`,
+`IsProd.assoc`; and the seven declarations that #468's S3 adds to it, the structure `SliceCone`
+(with its field `over`, and its parent `Cone`'s fields), `SliceCone.over_snd`,
+`SliceCone.IsPullback`, `HasSlicePullback`, `SliceCarrable`, `hasSlicePullback_iff` and
+`sliceCarrable_iff`. The headline theorems are the transfer theorems of `FullyFaithfulTransfer` and
+the link lemma. The invariance theorems are what the bridge uses to change the stages and the
+objects up to isomorphism, S1's three are what the bridge's product lemmas wrap, `IsIso.comp`,
 `carrable_of_isIso` and `Carrable.comp_iso` are what three of TermCategory's lemmas wrap, from
-#468's S2 on, and the other declarations are the definitions they are stated with and the lemmas of
-their proofs.
+#468's S2 on, S3's three slice lemmas are what TermCategory's three slice lemmas and the bridge's
+two slice reductions wrap, from #468's S3 on, and the other declarations are the definitions they
+are stated with and the lemmas of their proofs.
 
 **Hypotheses.** Every type is in `Type`: `Obj`, each `Hom X Y`, and the indices `I` of a transfer.
 Besides one category `𝒞`, or two, `𝒜` and `ℬ`, with a transfer `T`, and the objects, arrows and
@@ -135,6 +149,8 @@ classes their statements name, the theorems assume exactly the following:
   `𝒞.CospanEquiv p σ p' σ'`;
 - `Carrable.comp_iso`: `𝒞.Carrable Ob p` and `𝒞.IsIso α`, for `α : E' → E`; `Carrable.iso_comp`:
   `𝒞.Carrable Ob p` and `𝒞.IsIso ψ`, for `ψ : Γ → Γ'`;
+- `SliceCone.over_snd`, `hasSlicePullback_iff` and `sliceCarrable_iff` (#468's S3): nothing, for
+  every object `B₀`, in `Ob` or not;
 - `isProd_map`: `𝒜.IsProd T.InA π₁ π₂`.
 
 The definitions `CospanEquiv.ofIsos` and `CospanEquiv.ofTarget` take isomorphisms `α`, `β` of the
@@ -146,7 +162,8 @@ sources, with `𝒞.comp p α = p'` and `𝒞.comp σ β = σ'`, or an isomorphi
 two definitions. For the probe's 48, these are the axioms on the research branch, but for
 `Carrable.comp_iso`, which used `Classical.choice` there, through `CospanEquiv.ofIsos`, and uses
 none from #468's S2 on (below). The link lemma uses `propext`, `Classical.choice` and `Quot.sound`,
-through the classical decision of whether two ends meet. The three lemmas of #468's S1 use none.
+through the classical decision of whether two ends meet. The three lemmas of #468's S1 use none,
+and neither do the seven declarations of #468's S3.
 
 **What is not claimed.**
 - Nothing about stellar resolution, its execution, the localised stellar model or R00. The
@@ -156,6 +173,8 @@ through the classical decision of whether two ends meet. The three lemmas of #46
   universal properties but these, no adjunctions and no equivalences of categories. Pullbacks and
   products are relative to a given class of stages or test objects, not to all objects, and the
   uniqueness of their factorisations is Lean's equality of arrows.
+- No slice category and no general limits (#468's S3): a slice is read through its cones, its
+  pullbacks and its carrable maps over a fixed `B₀`, and is not built as a `CategoryData`.
 - A `FullyFaithfulTransfer` is a functor between the categories reindexed on `I`, not in general
   between the images of `a` and `b`. It is asked nothing on objects: neither injectivity nor
   surjectivity, nor that `a x = a y` force `b x = b y`. Products are carried one way
@@ -241,6 +260,29 @@ its constraints in issuecomment-7285254931). One proof changes; no statement, na
 - *Unchanged*, as the approval's constraints ask: `Carrable.iso_comp` and `Carrable.mono`, which go
   through `CospanEquiv.ofTarget` and `CospanEquiv.ofIsos`, with `Classical.choice`; and the two
   definitions themselves.
+
+**Changes in #468's S3** (the plan of #468's section 2, issuecomment-7278319056, S3, approved with
+its constraints in issuecomment-7285254931). Seven declarations are new, in `CategoryData`'s
+namespace, with no axiom, and so is the generated API of the structure `SliceCone`; no other
+declaration changes, and the import is unchanged. The modules that import this one,
+`LocalisedStellar.ComonoidCategoryData` and `LocalisedStellar.TermCategoryData` among them, see the
+new declarations, and nothing else changes for them.
+- *Slices*, after `Carrable.mono`: `SliceCone`, `SliceCone.over_snd`, `SliceCone.IsPullback`,
+  `HasSlicePullback`, `SliceCarrable`, `hasSlicePullback_iff` and `sliceCarrable_iff`. They are
+  TermCategory's slice notions and the proofs of its three slice lemmas
+  (`LocalisedStellar.TermCategoryCarrable`, its section on slices), read in a category given as
+  data, with `𝒞.comp` and `𝒞.assoc` for TermCategory's `Hom.comp` and `Hom.comp_assoc`. Like
+  `IsPullback`, `HasPullback` and `Carrable`, they are relative to a class `Ob` of stages, and the
+  base `B₀` need not be in it.
+- *Why.* The slice reduction was proved twice, in TermCategory's `hasSlicePullback_iff` and in the
+  bridge's `TermCategoryBridge.cHasSlicePullback_iff`. Now TermCategory's three slice lemmas are
+  these lemmas read in `TermCategoryBridge.termCat`, through a repacking of TermCategory's slice
+  cones, and the bridge's two slice reductions are these lemmas in E6's adapter, of whose slice
+  notions `C`'s are abbreviations (`LocalisedStellar.TermCategoryCarrable`'s and
+  `LocalisedStellar.TermCategoryBridge`'s headers).
+- *Scope.* Only what that needs: no slice category is built as a `CategoryData`, and no general
+  limits are added. The module stays what it was, the notions and lemmas that the bridge states and
+  uses, not a library of general category theory.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

@@ -46,7 +46,10 @@ hypotheses (beyond the families and arrows it names):
   `LocalisedStellar.CategoryData`'s, read in `TermCategoryBridge.termCat`.
 - Slices: a cone in the slice over `B₀` (`SliceCone`) is a cone whose first leg lies over `B₀`; its
   second leg then does too (`SliceCone.over_snd`). Pullbacks in a slice are the pullbacks of
-  Fam_×(M) (`hasSlicePullback_iff`), and so is carrability (`sliceCarrable_iff`).
+  Fam_×(M) (`hasSlicePullback_iff`), and so is carrability (`sliceCarrable_iff`). From #468's S3
+  on, these three are `LocalisedStellar.CategoryData`'s slice lemmas, read in
+  `TermCategoryBridge.termCat`, through the repacking of TermCategory's slice notions
+  (`TermCategoryBridge.termHasSlicePullback_iff`).
 - Steps 1 and 2 show more than the absence of a pullback: no cone exists at all, from any stage.
 
 **The hypotheses**, exactly. Beyond the families, arrows, terms and classes of stages that each
@@ -88,8 +91,9 @@ qualification.
 - Closure of the carrable maps under composition and pullback: not stated.
 - A result of the sources: this is new mathematics from #58's research.
 
-**The public surface** (review 33): all 28 declarations, as the promotion's map keeps them; none is
-private. With the fields of the structure `SliceCone` (`toCone`, `over`):
+**The public surface** (review 33): all 29 declarations, the 28 that the promotion's map keeps and
+the one that #468's S3 adds; none is private. With the fields of the structure `SliceCone`
+(`toCone`, `over`):
 - the four headlines above;
 - the definitions: `constMap`, `fstCone`, `SliceCone`, `SliceCone.IsPullback`, `HasSlicePullback`
   and `SliceCarrable`;
@@ -97,7 +101,10 @@ private. With the fields of the structure `SliceCone` (`toCone`, `over`):
   `inst_ne_const`, `no_cone_of_term_ne_X`, `no_cone_of_not_injective`, `Carrable.injective_and_X`,
   `exists_projection_of_injective`, `fst_isIso_of_len_zero`, `fstCone_isPullback`, `carrable_fst`,
   `carrable_of_isIso`, `Carrable.comp_isIso`, `obC_append`, `SliceCone.over_snd`,
-  `hasSlicePullback_iff` and `sliceCarrable_iff`.
+  `hasSlicePullback_iff` and `sliceCarrable_iff`;
+- the bridge of the slice notions, from #468's S3 on: `TermCategoryBridge.termHasSlicePullback_iff`,
+  in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, as TermCategory's other bridges
+  are (`LocalisedStellar.TermCategoryData`).
 
 `comp_term_of_ground` and `SliceCone.over_snd` are kept by the promotion's re-audit of the public
 API: the behaviour that F3.7 and F3.8 rest on, and the commutation over the base of `SliceCone`.
@@ -145,13 +152,35 @@ its constraints in issuecomment-7285254931). No statement or name changes.
 - *Docstrings*: the two wrappers' say what they read, and the paragraph on the converse of F3.4
   says it too.
 
+**Changes in #468's S3** (the plan of #468's section 2, issuecomment-7278319056, S3, approved with
+its constraints in issuecomment-7285254931). One lemma is new; no other statement and no name
+changes, and the import is unchanged.
+- *The repacking*, new: `TermCategoryBridge.termHasSlicePullback_iff`, TermCategory's
+  `HasSlicePullback` is `CategoryData.HasSlicePullback` in `TermCategoryBridge.termCat`, the slice
+  cones repacked field for field, as `TermCategoryBridge.termHasPullback_iff` repacks the cones. It
+  is here, beside the slice notions it repacks, in the namespace of TermCategory's other bridges.
+- *Three wrappers.* `SliceCone.over_snd`, `hasSlicePullback_iff` and `sliceCarrable_iff` are
+  `CategoryData.SliceCone.over_snd`, `CategoryData.hasSlicePullback_iff` and
+  `CategoryData.sliceCarrable_iff` (`LocalisedStellar.CarrableTransfer`, new in S3), read in
+  `termCat`: the first on the slice cone repacked, the other two through
+  `termHasSlicePullback_iff`, with `TermCategoryBridge.termHasPullback_iff` and `termCarrable_iff`.
+  Their statements are unchanged, and their own proofs here are deleted. Their axioms are
+  unchanged, `propext` and `Quot.sound`, which `termCat` uses; the generic lemmas use none.
+- *Unchanged*: TermCategory's slice notions, `SliceCone`, `SliceCone.IsPullback`,
+  `HasSlicePullback` and `SliceCarrable`, which stay its own, as views of the generic ones, and
+  `sliceCarrable_iff_projection`.
+- *Docstrings*: the three wrappers' say what they read (`SliceCone.over_snd` had none), and so does
+  the paragraph on slices.
+
 **Imports.** `LocalisedStellar.TermCategoryData`, from #468's S2 on, for
-`TermCategoryBridge.termCat`, `termCarrable_iff` and `Hom.IsIso.comp`; it imports
-`LocalisedStellar.TermCategory`, which this module imported until then, as the probe imported
-`Probe.FamM`, and `LocalisedStellar.CarrableTransfer`, which owns `CategoryData.carrable_of_isIso`
-and `CategoryData.Carrable.comp_iso`. Everything else that the proofs use is in TermCategory's
-import closure: `FreeTermLifts.Subterm` and `FreeTermLifts.subterm_subst_of_hasVar`, `Term.Ground`
-and `Term.ground_iff_forall_not_hasVar`, `LocalisedStellar.indexTerm` and
+`TermCategoryBridge.termCat`, `termHasPullback_iff`, `termCarrable_iff` and `Hom.IsIso.comp`; it
+imports `LocalisedStellar.TermCategory`, which this module imported until then, as the probe
+imported `Probe.FamM`, and `LocalisedStellar.CarrableTransfer`, which owns
+`CategoryData.carrable_of_isIso` and `CategoryData.Carrable.comp_iso`, and, from #468's S3 on,
+`CategoryData.SliceCone`, `HasSlicePullback`, `SliceCone.over_snd`, `hasSlicePullback_iff` and
+`sliceCarrable_iff`. Everything else that the proofs use is in TermCategory's import closure:
+`FreeTermLifts.Subterm` and `FreeTermLifts.subterm_subst_of_hasVar`, `Term.Ground` and
+`Term.ground_iff_forall_not_hasVar`, `LocalisedStellar.indexTerm` and
 `LocalisedStellar.ground_dot_indexTerm`, and the vehicle terms.
 -/
 
