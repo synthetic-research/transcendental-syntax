@@ -318,10 +318,11 @@ for these.
 
 **Imports.** The module imports the two modules that own what it uses and that no other of them
 imports, minimised by the build and CheckImports, as the probe imported their research forms:
-- `LocalisedStellar.MultiCut` (E8), which owns `starsOf`, `fusedRays`, `wiredCut_multi`,
-  `MultiCut.starsOf_apply` and `MultiCut.rayRef_starsOf`; in its closure are E7's
-  `LocalisedStellar.OneStarCut` (`cutSubst`) and E1's `LocalisedStellar.NegParArrows`
-  (`IsNegPar`, `negParArrow_shape`, `IsNegPar.dual_route_positive`);
+- `LocalisedStellar.MultiCut` (E8), which owns `wiredCut_multi`; in its closure are E10's
+  `LocalisedStellar.GeneralMultiCut`, which owns `starsOf`, `fusedRays`, `MultiCut.starsOf_apply`
+  and `MultiCut.rayRef_starsOf` from #468's C2 on, E7's `LocalisedStellar.OneStarCut` (`cutSubst`,
+  `oneStarRays`) and E1's `LocalisedStellar.NegParArrows` (`IsNegPar`, `negParArrow_shape`,
+  `IsNegPar.dual_route_positive`);
 - `LocalisedStellar.FamilyProducts` (E8), which owns `parList`, `isNegPar_parList`, `famObj`,
   `CHom`, `CHom.comp`, `famProj` and `famTail`, and is not in the closure of the first; in its
   closure are E7's `LocalisedStellar.UnaryComposites` (`unaryF`, `typedArrow_eq`,
@@ -340,10 +341,17 @@ imports, minimised by the build and CheckImports, as the probe imported their re
   `LocalisedStellar.VariableMembers`: `exists_patternedTest`; `LocalisedStellar.StarPartitions`:
   `holds_isSome`), and the main library's modules of constellations, placements and execution.
 
-The probe imported `Probe/R00MultiCutStatement.lean` (now `LocalisedStellar.MultiCut`),
+The probe imported `Probe/R00MultiCutStatement.lean` (now `LocalisedStellar.MultiCut`, with
+`starsOf` and `fusedRays` in `LocalisedStellar.GeneralMultiCut` from #468's C2 on),
 `Probe/R00DecompositionStatement.lean`, through which `Probe/R00K3Fam.lean` (now
 `LocalisedStellar.FamilyProducts`), and `Probe/R00Composites.lean` (now part of
 `LocalisedStellar.UnaryComposites`, in the closure of `LocalisedStellar.FamilyProducts`).
+
+**#468's C2.** `fusedRays`' `some` branch is E7's `oneStarRays` from then on, a declared change of
+its value (C4, the review of #464), so seven proofs here that unfold `fusedRays`
+(`Decomposition.repComp_head`, `repComp_tail`, `repComp_succ`, `repComp_typed`, `repComp_copy`,
+`repComp_inner` and `repComp_outer`) unfold `oneStarRays` too. No statement changes, and
+`wiredCut_multi` keeps its statement, proved from E10's composite.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -912,7 +920,7 @@ theorem Decomposition.repComp_head (i j : Nat) (l : List Nat) :
       split at hr <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hr <;>
         rcases hr with rfl | rfl <;> exact Decomposition.varBound_X)
   refine h.trans (Decomposition.plainSite_of_eq (congrArg starsOf (funext fun s => ?_)))
-  unfold fusedRays
+  unfold fusedRays oneStarRays
   by_cases h0 : s.val = 0
   · rw [Decomposition.predIdx_zero i j l s h0]
     simp [Decomposition.cotRays, Decomposition.rays, h0]
@@ -975,7 +983,7 @@ theorem Decomposition.repComp_tail (i j : Nat) (l : List Nat) :
       split at hr <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hr <;>
         rcases hr with rfl | rfl <;> exact Decomposition.varBound_X)
   refine h.trans (Decomposition.plainSite_of_eq (congrArg starsOf (funext fun s => ?_)))
-  unfold fusedRays Decomposition.litPred
+  unfold fusedRays oneStarRays Decomposition.litPred
   by_cases h0' : s = ⟨0, h0⟩
   · subst h0'
     simp [Decomposition.cotRays, Decomposition.tailRays, Decomposition.discardRays]
@@ -1026,7 +1034,7 @@ theorem Decomposition.repComp_succ (i j : Nat) (l : List Nat) (k δ : Nat)
       · subst hr; exact Decomposition.varBound_X
       · rcases hr with rfl | rfl <;> exact Decomposition.varBound_X)
   refine h.trans (Decomposition.plainSite_of_eq (congrArg starsOf (funext fun s => ?_)))
-  unfold fusedRays
+  unfold fusedRays oneStarRays
   by_cases h0 : s.val = 0
   · rw [Decomposition.predIdx_zero i j l s h0]
     simp [Decomposition.tailRays, Decomposition.rays, h0]
@@ -1191,7 +1199,7 @@ theorem Decomposition.repComp_typed (N : Formula) {j : Nat}
       · rcases hr with rfl | rfl <;> exact Decomposition.varBound_X
       · subst hr; exact Decomposition.varBound_X)
   refine h.trans (Decomposition.plainSite_of_eq (congrArg starsOf (funext fun s => ?_)))
-  unfold fusedRays Decomposition.litPred
+  unfold fusedRays oneStarRays Decomposition.litPred
   by_cases hs : s = ⟨j, hj⟩
   · subst hs
     simp [Decomposition.rays, Decomposition.typedRays, subst_siteRay,
@@ -1760,7 +1768,7 @@ theorem Decomposition.repComp_copy {N : Formula} {γ j₀ : Nat}
     (Decomposition.rays_varBound (fun y hy => Nat.lt_succ_of_lt (hB q List.mem_cons_self y hy))
       (by omega))
   refine h.trans (Decomposition.plainSite_of_eq (congrArg starsOf (funext fun s => ?_)))
-  unfold fusedRays Decomposition.litPred
+  unfold fusedRays oneStarRays Decomposition.litPred
   by_cases hs : s = ⟨j₀, hj₀⟩
   · subst hs
     simp [Decomposition.rays, Decomposition.outRays, Decomposition.copyRays, subst_siteRay,
@@ -1804,7 +1812,7 @@ theorem Decomposition.repComp_inner {N : Formula} (hN : IsNegPar N)
       simp only [Decomposition.copyRays, List.mem_cons, List.not_mem_nil, or_false] at hr
       rcases hr with rfl | rfl | rfl <;> exact Decomposition.varBound_X)
   refine h.trans (Decomposition.plainSite_of_eq (congrArg starsOf (funext fun s => ?_)))
-  unfold fusedRays
+  unfold fusedRays oneStarRays
   unfold Decomposition.rays Decomposition.innerRays
   by_cases hs : s.val = j₀
   · simp [hs, Decomposition.copyRays, subst_siteRay]
@@ -1859,7 +1867,7 @@ theorem Decomposition.repComp_outer {N : Formula} (hN : IsNegPar N)
         · have : 0 = y := hasVar_of_siteRay hy
           omega)
   refine h.trans (Decomposition.plainSite_of_eq (congrArg starsOf (funext fun s => ?_)))
-  unfold fusedRays
+  unfold fusedRays oneStarRays
   unfold Decomposition.rays Decomposition.innerRays Decomposition.outRays
   by_cases hs : s.val = j₀
   · simp [hs, subst_siteRay]
