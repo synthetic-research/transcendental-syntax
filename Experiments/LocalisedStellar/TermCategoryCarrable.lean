@@ -481,10 +481,13 @@ structure SliceCone (γ : Hom Γ B₀) (p : Hom E Γ) (σ : Hom Δ Γ) (D : Ctx)
     extends Cone p σ D where
   over : (γ.comp p).comp fst = d
 
+/-- **The second leg of a slice cone is a map over `B₀` too**: `CategoryData.SliceCone.over_snd`,
+read in `TermCategoryBridge.termCat`, on the same cone repacked as a cone in its slice. -/
 theorem SliceCone.over_snd {γ : Hom Γ B₀} {p : Hom E Γ} {σ : Hom Δ Γ} {D : Ctx} {d : Hom D B₀}
     (c : SliceCone γ p σ D d) : (γ.comp σ).comp c.snd = d :=
-  (show (γ.comp σ).comp c.snd = (γ.comp p).comp c.fst by
-    rw [Hom.comp_assoc, Hom.comp_assoc, c.comm]).trans c.over
+  LocalisedStellar.CategoryData.SliceCone.over_snd
+    (⟨⟨c.fst, c.snd, c.comm⟩, c.over⟩ :
+      LocalisedStellar.TermCategoryBridge.termCat.SliceCone γ p σ D d)
 
 /-- **A pullback cone in the slice**: every slice cone from an object over `B₀` factors through it
 by a unique map over `B₀`. -/
@@ -503,31 +506,45 @@ every map `σ : (Δ, γ ∘ σ) → (Γ, γ)`. -/
 def SliceCarrable (Ob : Ctx → Prop) (γ : Hom Γ B₀) (p : Hom E Γ) : Prop :=
   ∀ Δ, Ob Δ → ∀ σ : Hom Δ Γ, HasSlicePullback Ob γ p σ
 
-/-- **Pullbacks in a slice are the pullbacks in `Fam_×(M)`** (agent F: "cones in C/B₀ are the
-cones in C"). -/
-theorem hasSlicePullback_iff (Ob : Ctx → Prop) (γ : Hom Γ B₀) (p : Hom E Γ) (σ : Hom Δ Γ) :
-    HasSlicePullback Ob γ p σ ↔ HasPullback Ob p σ := by
+/-- **TermCategory's `HasSlicePullback` is `HasSlicePullback` in `TermCategoryBridge.termCat`**:
+the slice cones repacked, field for field, as `TermCategoryBridge.termHasPullback_iff` repacks the
+cones. -/
+theorem _root_.TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termHasSlicePullback_iff
+    (Ob : TermCategory.Ctx → Prop) (γ : TermCategory.Hom Γ B₀) (p : TermCategory.Hom E Γ)
+    (σ : TermCategory.Hom Δ Γ) :
+    TermCategory.HasSlicePullback Ob γ p σ ↔
+      LocalisedStellar.TermCategoryBridge.termCat.HasSlicePullback Ob γ p σ := by
   constructor
   · rintro ⟨P, hP, π, c, hc⟩
-    refine ⟨P, hP, c.toCone, fun D hD e => ?_⟩
-    obtain ⟨m, ⟨-, hm₁, hm₂⟩, hu⟩ := hc D hD _ ⟨e, rfl⟩
-    refine ⟨m, ⟨hm₁, hm₂⟩, fun m' h₁ h₂ => hu m' ?_ h₁ h₂⟩
-    rw [← c.over, Hom.comp_assoc]
-    exact congrArg (fun f => (γ.comp p).comp f) h₁
-  · rintro ⟨P, hP, c, hc⟩
-    refine ⟨P, hP, (γ.comp p).comp c.fst, ⟨c, rfl⟩, fun D hD d e => ?_⟩
-    obtain ⟨m, ⟨hm₁, hm₂⟩, hu⟩ := hc D hD e.toCone
-    refine ⟨m, ⟨?_, hm₁, hm₂⟩, fun m' _ h₁ h₂ => hu m' h₁ h₂⟩
-    rw [Hom.comp_assoc]
-    change (γ.comp p).comp (c.fst.comp m) = d
-    rw [hm₁]
-    exact e.over
+    exact ⟨P, hP, π, ⟨⟨c.fst, c.snd, c.comm⟩, c.over⟩,
+      fun D hD d e => hc D hD d ⟨⟨e.fst, e.snd, e.comm⟩, e.over⟩⟩
+  · rintro ⟨P, hP, π, c, hc⟩
+    exact ⟨P, hP, π, ⟨⟨c.fst, c.snd, c.comm⟩, c.over⟩,
+      fun D hD d e => hc D hD d ⟨⟨e.fst, e.snd, e.comm⟩, e.over⟩⟩
 
-/-- **Carrability in a slice is carrability in `Fam_×(M)`.** -/
+/-- **Pullbacks in a slice are the pullbacks in `Fam_×(M)`** (agent F: "cones in C/B₀ are the
+cones in C"). `CategoryData.hasSlicePullback_iff`, read in `TermCategoryBridge.termCat` through
+`TermCategoryBridge.termHasSlicePullback_iff` and `TermCategoryBridge.termHasPullback_iff`. -/
+theorem hasSlicePullback_iff (Ob : Ctx → Prop) (γ : Hom Γ B₀) (p : Hom E Γ) (σ : Hom Δ Γ) :
+    HasSlicePullback Ob γ p σ ↔ HasPullback Ob p σ :=
+  (LocalisedStellar.TermCategoryBridge.termHasSlicePullback_iff Ob γ p σ).trans
+    ((LocalisedStellar.CategoryData.hasSlicePullback_iff
+      (𝒞 := LocalisedStellar.TermCategoryBridge.termCat) Ob γ p σ).trans
+      (LocalisedStellar.TermCategoryBridge.termHasPullback_iff Ob p σ).symm)
+
+/-- **Carrability in a slice is carrability in `Fam_×(M)`.** `CategoryData.sliceCarrable_iff`, read
+in `TermCategoryBridge.termCat` through `TermCategoryBridge.termHasSlicePullback_iff`, at every
+`σ`, and `TermCategoryBridge.termCarrable_iff`. -/
 theorem sliceCarrable_iff (Ob : Ctx → Prop) (γ : Hom Γ B₀) (p : Hom E Γ) :
     SliceCarrable Ob γ p ↔ Carrable Ob p :=
-  ⟨fun h Δ hΔ σ => (hasSlicePullback_iff Ob γ p σ).mp (h Δ hΔ σ),
-    fun h Δ hΔ σ => (hasSlicePullback_iff Ob γ p σ).mpr (h Δ hΔ σ)⟩
+  ⟨fun h => (LocalisedStellar.TermCategoryBridge.termCarrable_iff Ob p).mpr
+      ((LocalisedStellar.CategoryData.sliceCarrable_iff
+        (𝒞 := LocalisedStellar.TermCategoryBridge.termCat) Ob γ p).mp fun Δ hΔ σ =>
+          (LocalisedStellar.TermCategoryBridge.termHasSlicePullback_iff Ob γ p σ).mp (h Δ hΔ σ)),
+    fun h Δ hΔ σ => (LocalisedStellar.TermCategoryBridge.termHasSlicePullback_iff Ob γ p σ).mpr
+      ((LocalisedStellar.CategoryData.sliceCarrable_iff
+        (𝒞 := LocalisedStellar.TermCategoryBridge.termCat) Ob γ p).mpr
+          ((LocalisedStellar.TermCategoryBridge.termCarrable_iff Ob p).mp h) Δ hΔ σ)⟩
 
 /-- **F3.4 in every slice** over an object `B₀`: the carrable maps over `(Γ, γ)` are those of
 `Fam_×(M)`, the projections up to isomorphism and the isomorphisms. The isomorphism `θ` and its
