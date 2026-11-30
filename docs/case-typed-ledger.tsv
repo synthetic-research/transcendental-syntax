@@ -6,9 +6,10 @@
 # scope: base, sliced, empty, naturals, recursion or shared-input;
 # kind: supplied, generated, support, calibration (fixtures and their data) or target;
 # item: the synthesis's id (S0.*–S4.*, G1.*–G4.*), or the plan's additions, G0.* (the base
-#   results: G0.lemmaB, G0.copoints, G0.members, G0.biorth, G0.exhaustive, and G0.DDc, the
-#   user's requirement that D = D_c on the admissible wired-cut domain) and L.hMGU,
-#   L.encoding (Lean-only); `-` for a helper;
+#   results: G0.lemmaB, G0.copoints, G0.members, G0.biorth, G0.exhaustive; G0.DDc, the
+#   user's requirement that D = D_c on the admissible wired-cut domain; and G0.roles, the
+#   role swaps of the transported sequent convention that the review of #474 asked for)
+#   and L.hMGU, L.encoding (Lean-only); `-` for a helper;
 # given: the supplied ids a generated or target row rests on (`S0.*` is the family);
 # records: #58 comment ids; lean: target (stated, not proved), proved or hand.
 declaration	module	scope	kind	item	given	records	lean
@@ -374,19 +375,32 @@ CaseTyped.Fixtures.testE2	Experiments.CaseTyped.Targets	base	calibration	S0.dual
 CaseTyped.Fixtures.two	Experiments.CaseTyped.Targets	base	calibration	S0.sorts	-	7230024791	target
 CaseTyped.Fixtures.varY	Experiments.CaseTyped.Targets	base	calibration	-	-	-	target
 CaseTyped.Fixtures.zeroN	Experiments.CaseTyped.Targets	base	calibration	L.encoding	-	7227551312	target
+CaseTyped.arrowSequentTests	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.*	7230024791,7284732686	target
+CaseTyped.b18TestFamilies	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.*	7230024791,7284732686	target
 CaseTyped.biorthogonalFormula	Experiments.CaseTyped.Targets	base	target	G0.biorth	S0.*	7230024791,7238256438	target
 CaseTyped.copoints	Experiments.CaseTyped.Targets	base	target	G0.copoints	S0.*	7230024791,7230621504	target
 CaseTyped.copyLaw	Experiments.CaseTyped.Targets	base	target	G1.D4	S0.*,S1.syntax,S1.wire,L.hMGU	7236434619,7238091634	target
 CaseTyped.dEqualsDc	Experiments.CaseTyped.Targets	base	target	G0.DDc	S0.*,S1.wire	7227551312,7228702956,7284732686	target
 CaseTyped.equivCIffRel	Experiments.CaseTyped.Targets	base	target	G1.eqc	S0.*	7236434619,7238091634	target
 CaseTyped.exactness	Experiments.CaseTyped.Targets	base	target	G3.exact	S0.*	7238256438,7238905935	target
+CaseTyped.interpDualC	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.*	7284732686	target
 CaseTyped.leafSite	Experiments.CaseTyped.Targets	base	support	S0.sequent	-	-	target
 CaseTyped.lemmaB	Experiments.CaseTyped.Targets	base	target	G0.lemmaB	S0.*	7230024791,7230621504	target
 CaseTyped.memberIffExhaustive	Experiments.CaseTyped.Targets	base	target	G0.exhaustive	S0.*	7230024791,7230621504	target
 CaseTyped.negativeTestRejection	Experiments.CaseTyped.Targets	base	target	G0.lemmaB	S0.*	7230024791	proved
+CaseTyped.polarGalois	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.interface,S0.psh	7284732686	proved
+CaseTyped.pshSymm	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.psh,S0.universe	7228702956,7284732686	target
 CaseTyped.rootSite	Experiments.CaseTyped.Targets	base	support	S0.sequent	-	-	target
+CaseTyped.testsDualC	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.*	7284732686	target
 CaseTyped.theorem2Formula	Experiments.CaseTyped.Targets	base	support	G0.biorth	-	7230024791,7238256438	target
 CaseTyped.typeMembers	Experiments.CaseTyped.Targets	base	target	G0.members	S0.*	7230024791,7230621504	target
+CaseTyped.arrowSequentTests_of_b18TestFamilies	Experiments.CaseTyped.Roles	base	support	G0.roles	-	-	proved
+CaseTyped.formulaLocation_dual	Experiments.CaseTyped.Roles	base	support	S0.sequent	-	-	proved
+CaseTyped.formulaLocation_literal	Experiments.CaseTyped.Roles	base	support	S0.sequent	-	-	proved
+CaseTyped.literalLocation_eq	Experiments.CaseTyped.Roles	base	support	S0.sequent	-	-	proved
+CaseTyped.parC_iff	Experiments.CaseTyped.Roles	base	support	S0.sequent	-	-	proved
+CaseTyped.polarGalois_holds	Experiments.CaseTyped.Roles	base	generated	G0.roles	S0.interface,S0.psh	7284732686	proved
+CaseTyped.testsC_negAtom_iff	Experiments.CaseTyped.Roles	base	generated	G0.roles	S0.sequent,S0.pres,S0.interface	7230024791	proved
 CaseTyped.Fixtures.fixtureNegativeSingleton_holds	Experiments.CaseTyped.PointTests	base	calibration	G0.lemmaB	S0.*	7230024791	proved
 CaseTyped.Fixtures.not_plus_pointUnit	Experiments.CaseTyped.PointTests	base	calibration	G0.lemmaB	-	7230024791	proved
 CaseTyped.Fixtures.typed_pointUnit	Experiments.CaseTyped.PointTests	base	calibration	G0.lemmaB	-	7230024791	proved

@@ -32,7 +32,13 @@ only; that a type's members are `T_τ`, the co-points and "member iff exhaustive
 **Choices made here.**
 - *Roles in the connectives*: a negation of members gives tests (`testsOf`) and a negation of tests
   gives members (`membersOf`), so R00's `neg` is replaced, level by level, by the one of the right
-  role (plan §1.4, universes by role).
+  role (plan §1.4, universes by role). The two have different codomains, since tests have no
+  internal links, and three places swap roles: `posLiteral` takes `membersOf` of a type, whose
+  members stand as tests; `negLiteral`'s R00 branch takes `membersOf` of `posLiteral`, likewise; and
+  `parC` closes twice. That these give the intended behaviours is not assumed: it is the targets
+  `b18TestFamilies`, `interpDualC` and `testsDualC`, on the symmetry `pshSymm`, and `parC`'s second
+  closure is idempotent by the Galois connection (`parC_iff`), all in `CaseTyped.Targets` and
+  `CaseTyped.Roles` (the review of #474, issuecomment-7288615250, its P1 gate requirement).
 - *R00 atoms* keep R00's generators `[+ℓ(X)]` and `[+ℓ(i·Y)]` (R00's item 7), with R_c⁺'s pole: off
   case-typed sites the pole is R00's (§1.2 (f), a target), so this is R00's basis there.
 - *The arrows' sequent* `⊢ A^⊥, B` places `A^⊥` at `(0, [])` and `B` at `(1, [])` (R00's root
@@ -47,7 +53,9 @@ is followed, with the plan's choices (§§1.4–1.5).
 **What is not claimed.** That a type's members are its points, that the co-points are `∅`, `ε`
 and the exhaustive splits, or that membership is exhaustiveness: these are the targets
 `typeMembers`, `copoints` and `memberIffExhaustive`, never parts of the definitions. Nor that
-`interp_dual` and `tests_dual` carry over; they are to be re-proved (plan §2).
+`interp_dual` and `tests_dual` carry over, nor that the role swaps above give the intended families:
+these are the targets `interpDualC`, `testsDualC`, `b18TestFamilies` and `arrowSequentTests` (plan
+§2: "re-proved").
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.pres (B16; TFa brief l. 14; VH report
 ll. 203–210), S0.interface (B17, B20; TFa brief ll. 7, 97, 103), S0.sequent (B18, B23; TFa record
@@ -99,8 +107,9 @@ def literalLocation (i : Nat) (ℓ : StableSite) : Location S :=
   ⟨(· = ℓ), fun ℓ' => if ℓ' = ℓ then κ i else none⟩
 
 /-- **The positive literal `Xᵢ` at `ℓ`** (B18; ledger S0.sequent): for a case-typed index, `τ^⊥`,
-the members orthogonal to every point of `⟦τ⟧` (the co-points, as members); for an R00 index, R00's
-basis `{[+ℓ(X)], [+ℓ(i·Y)]}^⊥⊥`, re-instantiated. -/
+the members orthogonal to every member of `⟦τ⟧`, these standing as tests; for an R00 index, R00's
+basis `{[+ℓ(X)], [+ℓ(i·Y)]}^⊥⊥`, re-instantiated. That the case-typed one is the set of co-points,
+as members, is a role swap, the target `b18TestFamilies`. -/
 def posLiteral (i : Nat) (ℓ : StableSite) : PreBehaviour signature :=
   match κ i with
   | some τ => membersOf (literalLocation κ i ℓ) (caseType τ ℓ)
@@ -109,7 +118,8 @@ def posLiteral (i : Nat) (ℓ : StableSite) : PreBehaviour signature :=
 
 /-- **The negative literal `Xᵢ^⊥` at `ℓ`** (B18; ledger S0.sequent): for a case-typed index, the
 type `⟦τ⟧` (values carry `−`: H report l. 152); for an R00 index, the members orthogonal to R00's
-basis. -/
+basis, its members standing as tests. That this is R00's negation of the basis is a role swap,
+`interpDualC` at the literal. -/
 def negLiteral (i : Nat) (ℓ : StableSite) : PreBehaviour signature :=
   match κ i with
   | some τ => caseType τ ℓ
@@ -121,7 +131,9 @@ def tensorC (L₁ L₂ : Location S) (A B : PreBehaviour signature) : PreBehavio
   membersOf (L₁.union L₂) (testsOf (L₁.union L₂) (A.pretensor B))
 
 /-- **The local par** `(¬_{L₁}A ⊗ ¬_{L₂}B)^⊥` at `L₁ ∪ L₂` (B18; ledger S0.sequent; R00's `par`,
-each operand negated at its own location), with the negations by role. -/
+each operand negated at its own location), with the negations by role. Its second closure changes
+nothing when the operands' tests unite into tests at `L₁ ∪ L₂` (`parC_iff`, in `CaseTyped.Roles`).
+-/
 def parC (L₁ L₂ : Location S) (A B : PreBehaviour signature) : PreBehaviour signature :=
   membersOf (L₁.union L₂) (testsOf (L₁.union L₂)
     (membersOf (L₁.union L₂) ((testsOf L₁ A).pretensor (testsOf L₂ B))))

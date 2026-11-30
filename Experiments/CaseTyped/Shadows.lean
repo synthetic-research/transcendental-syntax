@@ -58,8 +58,9 @@ line numbers; the #58 records by comment id. Where the text and the scripts diff
 is followed, with the plan's choices (§§1.4–1.5).
 
 **What is not claimed.** That shadow equivalence is an equivalence relation, that `P_sh` is
-symmetric (VH report l. 255) or conservative over R00 (§1.2 (f)): theorems to come. The pole
-counts shadow classes; no definition here identifies them with diagram classes.
+symmetric (VH report l. 255; the target `pshSymm`) or conservative over R00 (§1.2 (f)): theorems to
+come. The pole counts shadow classes; no definition here identifies them with diagram classes. The
+negations by role have different codomains, so the symmetry would not identify them either.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.psh (B14, B15 and §1.2; H report ll. 182–185;
 TFa brief ll. 71, 84; VH report ll. 254–255, 282; vh ll. 418–460; rc ll. 395–438), S0.universe
@@ -187,12 +188,14 @@ def PSh (L : Location S) (M T : RawConstellation signature) : Prop :=
 abbrev OrthogonalC (L : Location S) (M T : RawConstellation signature) : Prop := PSh L M T
 
 /-- **The tests of a set of members** (B15, B17, §1.4; ledger S0.interface): the interface tests at
-`L` orthogonal to each of them. -/
+`L` orthogonal to each of them. Its codomain is `TestUniverse L`, tests with no internal links, not
+`membersOf`'s; the two form a Galois connection (`polarGalois`). -/
 def testsOf (L : Location S) (A : PreBehaviour signature) : PreBehaviour signature :=
   PreBehaviour.orthogonalIn (TestUniverse L) (fun M T => PSh L M T) A
 
 /-- **The members of a set of tests** (B15, §1.4; ledger S0.interface): the members of the universe
-at `L` orthogonal to each of them. -/
+at `L` orthogonal to each of them. Its codomain is `MemberUniverse L`, whose members may have
+internal links. -/
 def membersOf (L : Location S) (B : PreBehaviour signature) : PreBehaviour signature :=
   PreBehaviour.orthogonalIn (MemberUniverse L) (fun T M => PSh L M T) B
 

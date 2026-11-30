@@ -8,6 +8,7 @@ import Experiments.CaseTyped.Shadows
 import Experiments.CaseTyped.Behaviours
 import Experiments.CaseTyped.Execution
 import Experiments.CaseTyped.Targets
+import Experiments.CaseTyped.Roles
 import Experiments.CaseTyped.PointTests
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample

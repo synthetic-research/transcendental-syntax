@@ -40,6 +40,13 @@ parts of the definitions (the decision's requirements 1 and 5).
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
 
+**The role swaps** (G0.roles, an addition: the review of #474, its P1 gate requirement), stated
+before any proof wave relies on the transported sequent convention: `polarGalois`, the negations by
+role as a Galois connection with their own codomains; `pshSymm`, the symmetry of `P_sh`;
+`b18TestFamilies`, the role swap of `posLiteral` and B18's test families, the points and the
+co-points; `interpDualC` and `testsDualC`, R00's `interp_dual` and `tests_dual` transported, at the
+formula's location; and `arrowSequentTests`, the tests of `⊢ A^⊥, B` as points ⊙ co-points.
+
 **The fixtures** (§3's Gate 0, and the decision's requirement 3), in `CaseTyped.Fixtures`, each a
 `Prop` with the script verdict it pins: E1 and E2 against `pred` (H report ll. 16–17, with B4's `N`
 as a signature instance); the copycat against `η_B` and `id_B` (H report l. 180); VH's A1, A1b, A2
@@ -72,7 +79,7 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
 - *`≃_c` between tests* (in `copoints`) is `EquivC`, B20's one `≃_c`: the co-point stands in the
   member's slot and the interface tests observe it. The sources compare co-points this way (IF
   report l. 154: "∅ ≄_c ε: the observer [] separates them"), which the symmetry of P_sh (VH report
-  l. 255), a theorem to come, makes the same as observing them by members.
+  l. 255), the target `pshSymm`, makes the same as observing them by members.
 - *Sites.* The arrows' input is `(0, [])` and their output `(1, [])`, R00's root placement of
   `⊢ A^⊥, B`; the fixtures use the same, and `(2, [])` for an R00 site or a second case-typed site.
 
@@ -83,17 +90,20 @@ stages only; `⅋`-stages and the `×` form of the copy law are later (plan §3,
 
 **What is not claimed here.** That any target or fixture holds: they are statements for review. The
 fixtures restate script verdicts; that the definitions reproduce them is what the proofs will check
-(plan §5, "Risks": "A spec fixture may disagree with a script verdict"). Gate 0 proves two of them,
-elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton`, in
-`CaseTyped.PointTests`.
+(plan §5, "Risks": "A spec fixture may disagree with a script verdict"). Gate 0 proves three of
+them, elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton` in
+`CaseTyped.PointTests`, and `polarGalois` in `CaseTyped.Roles`, which also proves what the other
+role swaps get from the definitions alone.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
-`CaseTyped.PointTests` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, the latter
-proved), `copoints` (G0.copoints), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
-`memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel`
-(G1.eqc), `copyLaw` (G1.D4) and `dEqualsDc` (G0.DDc). Calibrations: the fixtures and their
-constellations, `fixtureNegativeSingleton` proved. Support: `rootSite`, `leafSite` and
-`theorem2Formula`. Supplied here: nothing. Generated here: nothing.
+`CaseTyped.PointTests` or `CaseTyped.Roles` proves them): `lemmaB` and `negativeTestRejection`
+(G0.lemmaB, the latter proved), `copoints` (G0.copoints), `typeMembers` (G0.members),
+`biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact,
+stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` (G1.D4), `dEqualsDc` (G0.DDc), and
+`polarGalois` (proved), `pshSymm`, `b18TestFamilies`, `interpDualC`, `testsDualC` and
+`arrowSequentTests` (G0.roles). Calibrations: the fixtures and their constellations,
+`fixtureNegativeSingleton` proved. Support: `rootSite`, `leafSite` and `theorem2Formula`. Supplied
+here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
 `CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
@@ -232,7 +242,8 @@ exactly when it is exhaustive at its input.
 statement stands. Lemma B enters only through the co-points (`copoints`, audited above). TFa's proof
 reads the sequent's tests as the points at the input with the co-points at the output (B18); its
 (⇒) test, a point that no guard covers with `∅`, is one of them. That reading is the role swap of
-the transported sequent convention, which this proof now needs as a target of its own. -/
+the transported sequent convention, which this proof now needs as targets of their own:
+`arrowSequentTests`, which follows from `b18TestFamilies`. -/
 def memberIffExhaustive : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
     κ a = some A → κ b = some B → ∀ f, RcAdmissible κ (arrowPlacement a b) f →
@@ -312,6 +323,109 @@ def dEqualsDc : Prop :=
       (cutUnion A w w' f g).rayRef j q = some y →
       (DualD x y ↔ DualC ((placedLocation κ ((A, w) :: Θf)).union
         (placedLocation κ ((A.dual, w') :: Θg))) x y)
+
+/-! ## The role swaps (the review of #474, its P1 gate requirement)
+
+The negations by role have different codomains: `testsOf L` returns interface tests, which have no
+internal links (`TestUniverse`), and `membersOf L` returns members, which may have some
+(`MemberUniverse`). So the symmetry of `P_sh` alone does not make them one operation. R00's sequent
+convention, transported (`CaseTyped.Behaviours`), swaps roles in three places: `posLiteral` takes
+`membersOf` of a type, a set of members standing as tests; `negLiteral`'s R00 branch takes
+`membersOf` of `posLiteral`, again members standing as tests; and `parC` closes a second time. The
+targets below state what those uses need, as R00 proves it for its own interpretation: the polar
+Galois connection by role, the symmetry of `P_sh`, B18's test families, `interp_dual` and
+`tests_dual`, and the sequent's tests. No definition changes to make them hold. -/
+
+/-- **The negations by role form a Galois connection, with their own codomains** (target, proved in
+`CaseTyped.Roles`; ledger G0.roles, an addition: the review of #474, issuecomment-7288615250, its P1
+gate requirement): at every location `L`,
+- `testsOf L` returns tests of `TestUniverse L`, and `membersOf L` members of `MemberUniverse L`;
+- for members `A` and tests `B` in those universes, `A ⊆ membersOf L B` iff `B ⊆ testsOf L A`;
+- each closure is idempotent on its own side: `testsOf ∘ membersOf ∘ testsOf` is `testsOf` on sets
+  of members, and `membersOf ∘ testsOf ∘ membersOf` is `membersOf` on sets of tests.
+No symmetry of `P_sh` is used, and the two negations are not identified. The side conditions are the
+codomains: a set with a constellation outside the members' universe has no test at all. -/
+def polarGalois : Prop :=
+  ∀ (S : SortSignature) (L : Location S),
+    (∀ (A : PreBehaviour signature) T, testsOf L A T → TestUniverse L T) ∧
+    (∀ (B : PreBehaviour signature) M, membersOf L B M → MemberUniverse L M) ∧
+    (∀ A B : PreBehaviour signature, (∀ M, A M → MemberUniverse L M) →
+      (∀ T, B T → TestUniverse L T) →
+      ((∀ M, A M → membersOf L B M) ↔ (∀ T, B T → testsOf L A T))) ∧
+    (∀ A : PreBehaviour signature, (∀ M, A M → MemberUniverse L M) →
+      ∀ T, testsOf L (membersOf L (testsOf L A)) T ↔ testsOf L A T) ∧
+    (∀ B : PreBehaviour signature, (∀ T, B T → TestUniverse L T) →
+      ∀ M, membersOf L (testsOf L (membersOf L B)) M ↔ membersOf L B M)
+
+/-- **`P_sh` is symmetric** (target; ledger G0.roles; plan §1.1, B15: "Swapping sides keeps it
+symmetric"; VH report l. 255): swapping the member and the test keeps the verdict, at every
+location. `PSh` puts the member first, as vh's `verdict` does, and nothing in its definition depends
+on the order but the indices of the union and the sides of the splits, which a swap exchanges. The
+role swaps below rest on it; by itself it does not identify `testsOf` with `membersOf`. -/
+def pshSymm : Prop :=
+  ∀ (S : SortSignature) (L : Location S) (M T : RawConstellation signature), PSh L M T ↔ PSh L T M
+
+/-- **B18's test families are the intended points and co-points** (target; ledger G0.roles; plan
+§1.1, B18: "The sequent's tests are points ⊙ co-points"; TFa record 7230024791 §1): at a case-typed
+literal `i` of sort `τ` at the address `w`, over a signature whose base sorts are inhabited,
+- the positive literal `Xᵢ` (`posLiteral`, the members orthogonal to every member of `⟦τ⟧`, these
+  standing as tests) is the set of co-points of `τ`, as members: the role swap of `posLiteral`;
+- the tests of `Xᵢ` are the members of `⟦τ⟧`, the points (`typeMembers`), standing as tests;
+- the tests of `Xᵢ^⊥` are the co-points of `τ` (by the definitions, once the formula's location is
+  `{w : τ}`: `testsC_negAtom_iff`, proved in `CaseTyped.Roles`).
+The first two need the symmetry of `P_sh` (`pshSymm`), and that no member of `⟦τ⟧` and no member of
+`posLiteral` has an internal link: such a member fails `ε`, or a closed point, since a ray of it
+would have two partners in two skeleton keys (H3_c (ii); VTb (d), plan §1.4, A1 (c)). Inhabited
+sorts give the closed points that probe `posLiteral`. The location is the literal's own,
+`formulaLocation κ (.atom i) w = {w : τ}`, as R00's `tests` takes each formula at its own sites. -/
+def b18TestFamilies : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)) (i : Nat) (τ : CaseSort S.Base)
+    (w : SequentVertex), BasesInhabited S → κ i = some τ →
+    (∀ Φ, posLiteral κ i (.address w) Φ ↔ coPoints τ (.address w) Φ) ∧
+    (∀ T, testsC κ (.atom i) w T ↔ caseType τ (.address w) T) ∧
+    (∀ T, testsC κ (.negAtom i) w T ↔ coPoints τ (.address w) T)
+
+/-- **`⟦C^⊥⟧ = ¬⟦C⟧`: R00's `interp_dual`, transported** (target; ledger G0.roles; R00's
+`LocalisedStellar.interp_dual`; the review of #474, its P1 gate requirement): over a signature whose
+base sorts are inhabited, for every assignment `κ` of sorts to atoms (case-typed or R00 ones), every
+formula `C` and every address `w`, the members of `C^⊥` are the tests of `C`.
+- *Location*: both sides live at the formula's own location, since `C` and `C^⊥` have one
+  (`formulaLocation_dual`, proved in `CaseTyped.Roles`).
+- *Disjointness*: none is assumed. The operands of a connective sit at the two children of `w`,
+  whose sites are apart (R00's `formulaSites_apart`), and the unions of their tests are tests at the
+  union, which is what `parC`'s second closure needs (`parC_iff`, proved in `CaseTyped.Roles`).
+- *Content*: an equality of members of `MemberUniverse` with tests of `TestUniverse`, so it includes
+  that no member of an interpretation has an internal link: every site of the location is probed by
+  a test with a ray there (VTb (d), plan §1.4, A1 (c)). At a case-typed literal it is
+  `b18TestFamilies`; at an R00 literal, the generic `[+ℓ(X)]` and `[−ℓ(X)]` probe the internal
+  links; at `⊗` and `⅋` it needs `pshSymm` and `polarGalois`. -/
+def interpDualC : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)), BasesInhabited S →
+    ∀ (C : Formula) (w : SequentVertex) (Φ : RawConstellation signature),
+      interpC κ C.dual w Φ ↔ testsC κ C w Φ
+
+/-- **The tests of `C^⊥` are the members of `C`: R00's `tests_dual`, transported** (target; ledger
+G0.roles; R00's `LocalisedStellar.tests_dual`), with `interpDualC`'s hypotheses; it is
+`interpDualC` at `C^⊥`, read through `C^⊥⊥ = C`. -/
+def testsDualC : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)), BasesInhabited S →
+    ∀ (C : Formula) (w : SequentVertex) (Φ : RawConstellation signature),
+      testsC κ C.dual w Φ ↔ interpC κ C w Φ
+
+/-- **The sequent-test characterisation of B18** (target; ledger G0.roles; plan §1.1, B18; TFa
+record 7230024791 §1: "the sequent's tests are exactly VH's and TS's family S, together with the
+total consumers"): the tests of `⊢ A^⊥, B` at its root placement, `A` and `B` the sorts of the
+case-typed atoms `a` and `b`, are the unions `P ⊎ (Q ⊎ ∅)` of a member `P` of `⟦A⟧` at the input
+`(0, [])`, a point (`typeMembers`), and a co-point `Q` of `B` at the output `(1, [])` (`copoints`).
+The two conclusions sit at the apart roots `(0, [])` and `(1, [])`, and each factor is taken at its
+own formula's location, as in R00's `placedTests`. It follows from `b18TestFamilies`
+(`arrowSequentTests_of_b18TestFamilies`, proved in `CaseTyped.Roles`). -/
+def arrowSequentTests : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A B : CaseSort S.Base),
+    BasesInhabited S → κ a = some A → κ b = some B →
+    ∀ T, placedTestsC κ (arrowPlacement a b) T ↔
+      ∃ P Q, caseType A (rootSite 0) P ∧ coPoints B (rootSite 1) Q ∧
+        T = P.disjointUnion (Q.disjointUnion (emptyConstellation signature))
 
 /-! ## The fixtures (plan §3, Gate 0; the decision's requirement 3)
 
