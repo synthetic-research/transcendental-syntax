@@ -643,4 +643,429 @@ theorem not_replicating_of_h3c (hH : H3c L M T) (hR : BundleRaysApart L M T)
 
 end LinkDiagram
 
+/-! ## Shadows over a forest skeleton -/
+
+section Shadows
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **Every star of the pair has its skeleton vertex** (support; ledger S0.H3c): whether each star
+is an alternative is settled. It holds by excluded middle (`labelled_classical`), and for a concrete
+pair by computation; the theorems that need it take it as a hypothesis, so that they use no choice
+of their own. -/
+def Labelled (L : Location S) (M T : RawConstellation signature) : Prop :=
+  ∀ k, Occurs (pairUnion M T) k → ∃ V, VertexLabelOf L M T k V
+
+/-- **Every pair is labelled, classically** (support; ledger S0.H3c): through `Classical.em`, so
+with `Classical.choice`. -/
+theorem labelled_classical : Labelled L M T := fun k _ => by
+  by_cases h : ∃ d, AltIn L M T k d
+  · obtain ⟨d, hd⟩ := h
+    exact ⟨.alt (sideOf k) d, .inl ⟨d, hd, rfl⟩⟩
+  · exact ⟨.star k, .inr ⟨h, rfl⟩⟩
+
+/-- **Every diagram of a labelled pair maps into the skeleton** (support; ledger S0.H3c). -/
+theorem LinkDiagram.SkelMap.ofLabelled (hl : Labelled L M T) (δ : PairDiagram L M T) :
+    Nonempty δ.SkelMap :=
+  SkelMap.nonempty δ fun v => hl _ (δ.map.vertexDefined v)
+
+namespace LinkDiagram
+
+/-- **A diagram covers a skeleton vertex** (support; ledger S0.psh): one of its vertices lies on it.
+Shadow-isomorphic diagrams cover the same skeleton vertices; over a forest, conversely
+(`shadowEquiv_iff_covers`). -/
+def Covers (δ : PairDiagram L M T) (V : VertexLabel) : Prop :=
+  ∃ v, VertexLabelOf L M T (δ.map.vertex v) V
+
+variable {δ : PairDiagram L M T}
+
+/-- **A vertex's skeleton vertex is the map's** (support; ledger S0.H3c). -/
+theorem SkelMap.vertexLabelOf_iff (hs : OneSplit L M T) (m : δ.SkelMap)
+    (v : Fin δ.graph.vertexCount) (lab : VertexLabel) :
+    VertexLabelOf L M T (δ.map.vertex v) lab ↔ lab = m.vertex v :=
+  ⟨fun h => vertexLabelOf_unique hs h (m.vertexLabel v), fun h => h ▸ m.vertexLabel v⟩
+
+/-- **A diagram covers the skeleton vertex of each edge end** (support; ledger S0.H3c). -/
+theorem SkelMap.covers_key (hs : OneSplit L M T) (m : δ.SkelMap) (e : Fin δ.graph.edgeCount)
+    (b : Bool) : δ.Covers (m.key e b).vertex :=
+  ⟨(δ.map.endPort e b).vertex, by rw [m.key_vertex hs]; exact m.vertexLabel _⟩
+
+/-- **Over a forest, two edge ends with one key are one end** (support; ledger S0.H3c): they lie on
+one skeleton vertex, so at one vertex (`SkelMap.vertex_injective`). -/
+theorem SkelMap.end_eq_of_key (hs : OneSplit L M T) (hA : KeyRaysApart L M T)
+    (hF : SkeletonForest L M T) (m : δ.SkelMap) {e e' : Fin δ.graph.edgeCount} {b b' : Bool}
+    (hk : m.key e b = m.key e' b') : e = e' ∧ b = b' :=
+  m.eq_of_key hA (m.vertex_injective hs hA hF (by rw [← m.key_vertex hs, ← m.key_vertex hs, hk])) hk
+
+/-- **Over a forest, a diagram that covers both ends of a link has an edge on it** (support; ledger
+S0.H3c): a walk that does not go back between the two ends maps to one in the skeleton, which
+traverses the link (`SkeletonForest.mem_of_nonBacktracking`). -/
+theorem SkelMap.exists_edge (hs : OneSplit L M T) (hA : KeyRaysApart L M T)
+    (hF : SkeletonForest L M T) (m : δ.SkelMap) {K K' : SkelKey} (hl : SkelLink L M T K K')
+    (hK : δ.Covers K.vertex) (hK' : δ.Covers K'.vertex) :
+    ∃ e c, m.key e c = K ∧ m.key e (!c) = K' := by
+  obtain ⟨u, hu⟩ := hK
+  obtain ⟨w, hw⟩ := hK'
+  have hu' : m.vertex u = K.vertex := vertexLabelOf_unique hs (m.vertexLabel u) hu
+  have hw' : m.vertex w = K'.vertex := vertexLabelOf_unique hs (m.vertexLabel w) hw
+  rcases eq_or_nonBacktracking (δ.connected.2 u w) with huw | ⟨ds, hds⟩
+  · subst huw
+    exact absurd (hu'.symm.trans hw') (hF.vertex_ne hl)
+  · have h := m.nonBacktracking hs hA hds
+    rw [hu', hw'] at h
+    obtain ⟨d, -, hd⟩ := List.mem_map.mp (hF.mem_of_nonBacktracking hl h)
+    exact ⟨d.1, d.2, congrArg Prod.fst hd, congrArg Prod.snd hd⟩
+
+end LinkDiagram
+
+/-- **Over a forest, a trace shadow is the set of skeleton vertices it covers** (support; ledger
+S0.psh; plan §1.2; VH report l. 179): two diagrams, correct and saturated or not, are
+shadow-isomorphic exactly when they cover the same skeleton vertices. By T2 each diagram lies
+injectively over the skeleton vertices it covers, and its edges lie injectively over the links
+between them (`SkelMap.end_eq_of_key`), all of which it uses (`SkelMap.exists_edge`): it is a copy
+of the skeleton's subgraph on those vertices, labels included, since a shadow labels a vertex by its
+skeleton vertex and an edge end by its key (`endLabelOf_iff_of_skelOf`). The maps into the skeleton
+are given, so no choice is made. -/
+theorem shadowEquiv_iff_covers (hs : OneSplit L M T) (hA : KeyRaysApart L M T)
+    (hF : SkeletonForest L M T) {δ ε : PairDiagram L M T} (mδ : δ.SkelMap) (mε : ε.SkelMap) :
+    ShadowEquiv L M T δ ε ↔ ∀ V, δ.Covers V ↔ ε.Covers V := by
+  constructor
+  · rintro ⟨i⟩ V
+    constructor
+    · rintro ⟨v, hv⟩
+      exact ⟨i.vertex.forward v, (i.vertexLabel v V).mp hv⟩
+    · rintro ⟨w, hw⟩
+      refine ⟨i.vertex.backward w, (i.vertexLabel _ V).mpr ?_⟩
+      rw [i.vertex.rightInv]
+      exact hw
+  · intro hcov
+    obtain ⟨ev, hev⟩ := exists_indexBijection
+      (R := fun (v : Fin δ.graph.vertexCount) (w : Fin ε.graph.vertexCount) =>
+        mε.vertex w = mδ.vertex v)
+      (fun v => by
+        obtain ⟨w, hw⟩ := (hcov _).mp ⟨v, mδ.vertexLabel v⟩
+        exact ⟨w, ((mε.vertexLabelOf_iff hs w _).mp hw).symm⟩)
+      (fun w => by
+        obtain ⟨v, hv⟩ := (hcov _).mpr ⟨w, mε.vertexLabel w⟩
+        exact ⟨v, (mδ.vertexLabelOf_iff hs v _).mp hv⟩)
+      (fun _ _ _ h h' => mε.vertex_injective hs hA hF (h.trans h'.symm))
+      (fun _ _ _ h h' => mδ.vertex_injective hs hA hF (h.symm.trans h'))
+    obtain ⟨ee, hee⟩ := exists_indexBijection
+      (R := fun (e : Fin δ.graph.edgeCount) (e' : Fin ε.graph.edgeCount) =>
+        ∃ c, mε.key e' c = mδ.key e false ∧ mε.key e' (!c) = mδ.key e true)
+      (fun e => mε.exists_edge hs hA hF (mδ.skelLink_dart (e, false))
+        ((hcov _).mp (mδ.covers_key hs e false)) ((hcov _).mp (mδ.covers_key hs e true)))
+      (fun e' => by
+        obtain ⟨e, c, h₀, h₁⟩ := mδ.exists_edge hs hA hF (mε.skelLink_dart (e', false))
+          ((hcov _).mpr (mε.covers_key hs e' false)) ((hcov _).mpr (mε.covers_key hs e' true))
+        refine ⟨e, c, ?_, ?_⟩ <;> cases c
+        · exact h₀.symm
+        · exact h₁.symm
+        · exact h₁.symm
+        · exact h₀.symm)
+      (fun _ _ _ ⟨_, h, _⟩ ⟨_, h', _⟩ => (mε.end_eq_of_key hs hA hF (h.trans h'.symm)).1)
+      (fun e₁ e₂ _ ⟨c₁, h₁, h₁'⟩ ⟨c₂, h₂, h₂'⟩ => by
+        cases c₁ <;> cases c₂
+        · exact (mδ.end_eq_of_key hs hA hF (h₁.symm.trans h₂)).1
+        · exact absurd (mδ.end_eq_of_key hs hA hF (h₁'.symm.trans h₂)).2 Bool.noConfusion
+        · exact absurd (mδ.end_eq_of_key hs hA hF (h₁.symm.trans h₂')).2 Bool.noConfusion
+        · exact (mδ.end_eq_of_key hs hA hF (h₁.symm.trans h₂)).1)
+    refine ⟨{ vertex := ev, edge := ee, vertexLabel := fun v lab => ?_, edgeEnds := fun e => ?_ }⟩
+    · rw [mδ.vertexLabelOf_iff hs, mε.vertexLabelOf_iff hs, hev v]
+    · obtain ⟨c, hc₀, hc₁⟩ := hee e
+      refine ⟨c, fun b => ?_⟩
+      have hk : mε.key (ee.forward e) (b ^^ c) = mδ.key e b := by
+        cases b <;> cases c
+        · exact hc₀
+        · exact hc₀
+        · exact hc₁
+        · exact hc₁
+      have hε := mε.keyOf (ee.forward e) (b ^^ c)
+      rw [hk] at hε
+      refine ⟨mε.vertex_injective hs hA hF ?_, endLabelOf_iff_of_skelOf (mδ.keyOf e b) hε⟩
+      rw [hev, ← mε.key_vertex hs, hk, mδ.key_vertex hs]
+
+/-- **Every star meets each linked key of its skeleton vertex in a ray with a partner** (support;
+ledger S0.H3c): so a saturated diagram, which links every such ray, reaches along every edge of the
+skeleton at each of its vertices (`SkelMap.covers_of_joined`). Automatic for a star that is no
+alternative; for an alternative, the even split and the typing give it at a case-typed site, and
+`BundleRaysReached` at an R00 site (`keysReached_of_universe`). -/
+def KeysReached (L : Location S) (M T : RawConstellation signature) : Prop :=
+  ∀ k V K K', Occurs (pairUnion M T) k → VertexLabelOf L M T k V → K.vertex = V →
+    SkelLink L M T K K' → ∃ p, SkelOf L M T k p K ∧ HasPartner L (pairUnion M T) k p
+
+/-- **If one alternative of a split meets a bundle at an R00 site in a ray with a partner, so does
+every alternative of the split** (support; ledger S0.H3c), unless the site is case-typed. The
+hypothesis that the single shadow needs beyond H3_c: at a case-typed site the even split and the
+typing give it, since there a ray is dual to every opposite ray; at an R00 site partners are by
+unification, and an alternative whose ray there has no partner is a saturated diagram's end (the
+module docstring's counterexample). -/
+def BundleRaysReached (L : Location S) (M T : RawConstellation signature) : Prop :=
+  ∀ k k' d p b ℓ t, AltIn L M T k d → AltIn L M T k' d → sideOf k = sideOf k' →
+    (pairUnion M T).rayRef k p = some (LocalisedStellar.siteRay b ℓ t) →
+    HasPartner L (pairUnion M T) k p →
+      L.IsCaseTyped ℓ ∨ ∃ p' t', (pairUnion M T).rayRef k' p' = some (LocalisedStellar.siteRay b ℓ t') ∧
+        HasPartner L (pairUnion M T) k' p'
+
+/-- **H3_c (ii): a key is linked to at most one key** (support; ledger S0.H3c; H report l. 177,
+"AtMostOnePartner on the skeleton"). -/
+theorem H3c.skelLink_unique (hH : H3c L M T) {K K₁ K₂ : SkelKey} (h₁ : SkelLink L M T K K₁)
+    (h₂ : SkelLink L M T K K₂) : K₁ = K₂ :=
+  let ⟨_, _, _, _, ha, hb, hp⟩ := h₁
+  let ⟨_, _, _, _, ha', hb', hp'⟩ := h₂
+  hH.skeleton _ _ _ _ _ _ _ _ _ _ _ ha ha' hp hp' hb hb'
+
+/-- **A site ray of a typed pair has a plain payload** (support; ledger S0.universe). -/
+theorem plainTerm_of_typed (hM : Typed S L M) (hT : Typed S L T) {k p : Nat} {b : Bool}
+    {ℓ : StableSite} {t : Term signature}
+    (hr : (pairUnion M T).rayRef k p = some (LocalisedStellar.siteRay b ℓ t)) : PlainTerm t := by
+  obtain ⟨r, -, hrv⟩ := RawConstellation.exists_ray_of_rayRef hr
+  obtain ⟨Γ, hΓ⟩ := typed_pairUnion hM hT k _ r.found
+  have h : RayTyped S L Γ (LocalisedStellar.siteRay b ℓ t) := hrv ▸ hΓ r.index
+  rcases payload_of_rayTyped h with ⟨_, -, hin⟩ | ⟨-, hr00⟩
+  · exact hin.plainTerm
+  · exact hr00.1
+
+/-- **The rays of `M ⊎ T` are those of its two sides** (support; ledger S0.universe). -/
+theorem rayRef_pairUnion (k p : Nat) :
+    (pairUnion M T).rayRef k p = if k % 2 = 0 then M.rayRef (k / 2) p else T.rayRef (k / 2) p := by
+  unfold RawConstellation.rayRef pairUnion RawConstellation.disjointUnion
+  by_cases h : k % 2 = 0 <;> simp [h]
+
+/-- **The even split: two alternatives of one split hold rays at the same signed sites** (support;
+ledger S0.H3c; H report l. 159; one side). -/
+theorem exists_siteRay_of_alternative {Φ : RawConstellation signature} (hw : SplitsWellShaped L Φ)
+    {i i' : Nat} {d : StableSite} (hi : IsAlternative L Φ i d) (hi' : IsAlternative L Φ i' d)
+    {p : Nat} {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (hr : Φ.rayRef i p = some (LocalisedStellar.siteRay b ℓ t)) :
+    ∃ p' t', Φ.rayRef i' p' = some (LocalisedStellar.siteRay b ℓ t') := by
+  obtain ⟨r, -, hrv⟩ := RawConstellation.exists_ray_of_rayRef hr
+  obtain ⟨_, _, hp₀⟩ := hi'.2.1
+  obtain ⟨r', -, -⟩ := RawConstellation.exists_ray_of_rayRef hp₀
+  obtain ⟨e, he⟩ := hw.even i i' d _ _ hi hi' r.found r'.found
+  have hq : SiteRayAt ⟨r.count, r.star⟩ r.index b ℓ := ⟨t, hrv⟩
+  obtain ⟨t', ht'⟩ := (he ⟨r.index, b, ℓ, hq⟩ b ℓ).mp hq
+  exact ⟨_, t', (IndexedRay.rayRef_eq ⟨r'.count, r'.star, r'.found, (e.forward ⟨r.index, b, ℓ, hq⟩).1⟩).trans
+    (congrArg some ht')⟩
+
+/-- **The even split, on `M ⊎ T`** (support; ledger S0.H3c): two alternatives of one side's split
+hold rays at the same signed sites. -/
+theorem exists_siteRay_of_altIn (hH : H3c L M T) {k k' : Nat} {d : StableSite}
+    (hk : AltIn L M T k d) (hk' : AltIn L M T k' d) (hside : sideOf k = sideOf k') {p : Nat}
+    {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (hr : (pairUnion M T).rayRef k p = some (LocalisedStellar.siteRay b ℓ t)) :
+    ∃ p' t', (pairUnion M T).rayRef k' p' = some (LocalisedStellar.siteRay b ℓ t') := by
+  rw [rayRef_pairUnion] at hr
+  unfold sideOf at hside
+  rcases hk with ⟨h0, hi⟩ | ⟨h1, hi⟩ <;> rcases hk' with ⟨h0', hi'⟩ | ⟨h1', hi'⟩
+  · rw [ite_eq_left h0] at hr
+    obtain ⟨p', t', h⟩ := exists_siteRay_of_alternative hH.splitsMember hi hi' hr
+    exact ⟨p', t', by rw [rayRef_pairUnion, ite_eq_left h0']; exact h⟩
+  · rw [h0, h1'] at hside
+    exact absurd hside (by decide)
+  · rw [h1, h0'] at hside
+    exact absurd hside (by decide)
+  · rw [ite_eq_right (show ¬ k % 2 = 0 by omega)] at hr
+    obtain ⟨p', t', h⟩ := exists_siteRay_of_alternative hH.splitsTest hi hi' hr
+    exact ⟨p', t', by rw [rayRef_pairUnion, ite_eq_right (show ¬ k' % 2 = 0 by omega)]; exact h⟩
+
+/-- **The universe and `BundleRaysReached` give `KeysReached`** (support; ledger S0.H3c): at a
+case-typed site, an alternative holds a ray at the signed site of a linked bundle by the even split
+(H3_c (i)), with a plain payload by the typing, and that ray is dual to the bundle's partners. -/
+theorem keysReached_of_universe (hU : PairUniverseCore L M T) (hR : BundleRaysReached L M T) :
+    KeysReached L M T := by
+  intro k V K K' _ hV hKV hl
+  obtain ⟨k₁, p₁, j, q, hk₁, -, hp⟩ := hl
+  cases K with
+  | ray k₀ p₀ =>
+      rcases hV with ⟨_, _, rfl⟩ | ⟨_, rfl⟩
+      · cases hKV
+      · have hKV' : VertexLabel.star k₀ = .star k := hKV
+        injection hKV' with hk
+        rcases hk₁ with ⟨_, _, _, _, _, _, heq⟩ | ⟨hn₁, heq⟩
+        · cases heq
+        · injection heq with hk₀ hp₀
+          refine ⟨p₀, ?_, j, q, ?_⟩
+          · rw [← hk]
+            exact .inr ⟨hk₀ ▸ hn₁, rfl⟩
+          · rw [← hk, hk₀, hp₀]
+            exact hp
+  | bundle s d ℓ b =>
+      rcases hV with ⟨d', hd', rfl⟩ | ⟨_, rfl⟩
+      · have hKV' : VertexLabel.alt s d = .alt (sideOf k) d' := hKV
+        injection hKV' with hs hd
+        rw [← hd] at hd'
+        rcases hk₁ with ⟨d₁, hd₁, b₁, ℓ₁, t₁, hr₁, heq⟩ | ⟨_, heq⟩
+        · injection heq with hs₁ hd₁' hℓ hb
+          rw [← hℓ, ← hb] at hr₁
+          rw [← hd₁'] at hd₁
+          have hside : sideOf k₁ = sideOf k := hs₁.symm.trans hs
+          have hkey : SkelKey.bundle s d ℓ b = .bundle (sideOf k) d ℓ b := by rw [hs]
+          rcases hR k₁ k d p₁ b ℓ t₁ hd₁ hd' hside hr₁ ⟨j, q, hp⟩ with hc | ⟨p', t', hr', hp'⟩
+          · obtain ⟨p', t', hr'⟩ := exists_siteRay_of_altIn hU.h3c hd₁ hd' hside hr₁
+            obtain ⟨x, y, hx, hy, hxy⟩ := hp
+            rw [hr₁] at hx
+            obtain ⟨u, rfl, -, hu, -⟩ := hxy.of_siteRay (Option.some.inj hx).symm
+            exact ⟨p', .inl ⟨d, hd', b, ℓ, t', hr', hkey⟩, j, q, _, _, hr', hy,
+              dualC_of_caseTyped hc (plainTerm_of_typed hU.member.1 hU.test.1 hr') hu⟩
+          · exact ⟨p', .inl ⟨d, hd', b, ℓ, t', hr', hkey⟩, hp'⟩
+        · cases heq
+      · cases hKV
+
+namespace LinkDiagram
+
+variable {δ : PairDiagram L M T}
+
+/-- **A ray with a partner is a linkable port** (support; ledger S0.psh): `D_c[X]` has an edge with
+an end there. -/
+theorem linkable_of_hasPartner {v : Fin δ.graph.vertexCount} {p : Nat}
+    (h : HasPartner L (pairUnion M T) (δ.map.vertex v) p) : δ.Linkable ⟨v, p⟩ := by
+  obtain ⟨_, _, _, _, hx, hy, hxy⟩ := h
+  obtain ⟨r, hrp, hrv⟩ := RawConstellation.exists_ray_of_rayRef hx
+  obtain ⟨r', -, hr'v⟩ := RawConstellation.exists_ray_of_rayRef hy
+  exact ⟨true, ⟨_, _, r, r', by rw [hrv, hr'v]; exact hxy⟩, rfl, hrp⟩
+
+/-- **A saturated diagram reaches along every edge of the skeleton** (support; ledger S0.H3c): from
+a vertex on a skeleton vertex, `KeysReached` gives a ray with a partner in each linked key, which
+saturation links, and H3_c (ii) sends the link to the edge's other end. -/
+theorem SkelMap.covers_of_skelAdj (hH : H3c L M T) (hK : KeysReached L M T) (hsat : δ.Saturated)
+    (m : δ.SkelMap) {V W : VertexLabel} (hadj : SkelAdj L M T V W) (hV : δ.Covers V) :
+    δ.Covers W := by
+  obtain ⟨K, K', hl, rfl, rfl⟩ := hadj
+  obtain ⟨u, hu⟩ := hV
+  obtain ⟨p, hp, hpart⟩ := hK _ _ K K' (δ.map.vertexDefined u) hu rfl hl
+  obtain ⟨e, b, heb⟩ := hsat ⟨u, p⟩ (linkable_of_hasPartner hpart)
+  have hkey : m.key e b = K := by
+    have h := m.keyOf e b
+    rw [heb] at h
+    exact skelOf_unique hH.oneSplit h hp
+  have hlink : SkelLink L M T (m.key e b) (m.key e (!b)) := m.skelLink_dart (e, b)
+  rw [hkey] at hlink
+  have hK' : m.key e (!b) = K' := hH.skelLink_unique hlink hl
+  exact ⟨(δ.map.endPort e (!b)).vertex, hK' ▸ (m.keyOf e (!b)).vertexLabelOf⟩
+
+/-- **A saturated diagram covers the whole component of each skeleton vertex it covers** (support;
+ledger S0.H3c): saturation reaches the whole component. -/
+theorem SkelMap.covers_of_joined (hH : H3c L M T) (hK : KeysReached L M T) (hsat : δ.Saturated)
+    (m : δ.SkelMap) {V W : VertexLabel} (h : SkelJoined L M T V W) (hV : δ.Covers V) :
+    δ.Covers W := by
+  induction h with
+  | refl _ => exact hV
+  | step adj _ ih => exact ih (m.covers_of_skelAdj hH hK hsat adj hV)
+
+/-- **A walk of a diagram maps to a walk of the skeleton** (support; ledger S0.H3c). -/
+theorem SkelMap.joined_of_walk (hs : OneSplit L M T) (m : δ.SkelMap)
+    {u w : Fin δ.graph.vertexCount} (walk : δ.graph.Walk u w) :
+    SkelJoined L M T (m.vertex u) (m.vertex w) := by
+  induction walk with
+  | refl _ => exact .refl _
+  | step e adjacent _ ih =>
+      refine .step ?_ ih
+      rcases adjacent with ⟨hu, hv⟩ | ⟨hu, hv⟩
+      · refine ⟨m.key e false, m.key e true, m.skelLink_dart (e, false), ?_, ?_⟩
+        · rw [m.key_vertex hs, hu]
+          rfl
+        · rw [m.key_vertex hs, hv]
+          rfl
+      · refine ⟨m.key e true, m.key e false, m.skelLink_dart (e, true), ?_, ?_⟩
+        · rw [m.key_vertex hs, hu]
+          rfl
+        · rw [m.key_vertex hs, hv]
+          rfl
+
+/-- **A diagram lives in one component of the skeleton** (support; ledger S0.H3c; plan §3, F3):
+the skeleton vertices of any two of its vertices are joined. -/
+theorem SkelMap.joined (hs : OneSplit L M T) (m : δ.SkelMap) (u w : Fin δ.graph.vertexCount) :
+    SkelJoined L M T (m.vertex u) (m.vertex w) :=
+  m.joined_of_walk hs (δ.connected.2 u w)
+
+/-- **A diagram covers skeleton vertices of one component only** (support; ledger S0.H3c). -/
+theorem SkelMap.joined_of_covers (hs : OneSplit L M T) (m : δ.SkelMap)
+    (u : Fin δ.graph.vertexCount) {V : VertexLabel} (hV : δ.Covers V) :
+    SkelJoined L M T (m.vertex u) V := by
+  obtain ⟨v, hv⟩ := hV
+  rw [(m.vertexLabelOf_iff hs v V).mp hv]
+  exact m.joined hs u v
+
+end LinkDiagram
+
+/-- **Over a forest, saturated diagrams in one component have one trace shadow** (support; ledger
+S0.psh; VH report l. 179, per component): each covers its whole component
+(`SkelMap.covers_of_joined`), so the same skeleton vertices (`shadowEquiv_iff_covers`). Correctness
+is not needed. -/
+theorem shadowEquiv_of_saturated (hH : H3c L M T) (hA : KeyRaysApart L M T)
+    (hK : KeysReached L M T) (hF : SkeletonForest L M T) {δ ε : PairDiagram L M T}
+    (mδ : δ.SkelMap) (mε : ε.SkelMap) (hδ : δ.Saturated) (hε : ε.Saturated)
+    (hj : ∃ v w, SkelJoined L M T (mδ.vertex v) (mε.vertex w)) : ShadowEquiv L M T δ ε := by
+  obtain ⟨v, w, hvw⟩ := hj
+  refine (shadowEquiv_iff_covers hH.oneSplit hA hF mδ mε).mpr fun V => ⟨fun hV => ?_, fun hV => ?_⟩
+  · exact mε.covers_of_joined hH hK hε (hvw.symm.trans (mδ.joined_of_covers hH.oneSplit v hV))
+      ⟨w, mε.vertexLabel w⟩
+  · exact mδ.covers_of_joined hH hK hδ (hvw.trans (mε.joined_of_covers hH.oneSplit w hV))
+      ⟨v, mδ.vertexLabel v⟩
+
+/-- **Over a tree, saturated diagrams have one trace shadow** (support; ledger S0.psh; VH report
+l. 179, "The skeleton is a tree. So by T2 every correct saturated diagram covers it with a single
+shadow"), given the maps into the skeleton. -/
+theorem shadowEquiv_of_tree_of_skelMap (hH : H3c L M T) (hA : KeyRaysApart L M T)
+    (hK : KeysReached L M T) (hT : SkeletonTree L M T) {δ ε : PairDiagram L M T}
+    (mδ : δ.SkelMap) (mε : ε.SkelMap) (hδ : δ.Saturated) (hε : ε.Saturated) :
+    ShadowEquiv L M T δ ε :=
+  shadowEquiv_of_saturated hH hA hK hT.forest mδ mε hδ hε
+    ⟨⟨0, δ.connected.1⟩, ⟨0, ε.connected.1⟩, hT.connected _ _
+      ⟨_, δ.map.vertexDefined _, mδ.vertexLabel _⟩ ⟨_, ε.map.vertexDefined _, mε.vertexLabel _⟩⟩
+
+/-- **The single shadow, for the pole's own notions** (support; ledger S0.psh; VH report l. 179;
+plan §0, Finding 3): for a pair in the universe whose skeleton is a tree, with `BundleRaysApart` and
+`BundleRaysReached` at its R00 bundles, any two correct saturated diagrams are `ShadowEquiv`. The
+stars' skeleton vertices are given (`Labelled`), so no choice is made. -/
+theorem shadowEquiv_of_tree_of_labelled (hU : PairUniverseCore L M T) (hl : Labelled L M T)
+    (hR : BundleRaysApart L M T) (hR' : BundleRaysReached L M T) (hT : SkeletonTree L M T)
+    {δ ε : PairDiagram L M T} (hδ : δ.CorrectSaturated) (hε : ε.CorrectSaturated) :
+    ShadowEquiv L M T δ ε :=
+  let ⟨mδ⟩ := LinkDiagram.SkelMap.ofLabelled hl δ
+  let ⟨mε⟩ := LinkDiagram.SkelMap.ofLabelled hl ε
+  shadowEquiv_of_tree_of_skelMap hU.h3c (keyRaysApart_of_h3c hU.h3c hR)
+    (keysReached_of_universe hU hR') hT mδ mε hδ.2 hε.2
+
+/-- **The single shadow** (support; ledger S0.psh; VH report l. 179): as
+`shadowEquiv_of_tree_of_labelled`, with the stars labelled classically (`labelled_classical`), so
+with `Classical.choice`. -/
+theorem shadowEquiv_of_tree (hU : PairUniverseCore L M T) (hR : BundleRaysApart L M T)
+    (hR' : BundleRaysReached L M T) (hT : SkeletonTree L M T) {δ ε : PairDiagram L M T}
+    (hδ : δ.CorrectSaturated) (hε : ε.CorrectSaturated) : ShadowEquiv L M T δ ε :=
+  shadowEquiv_of_tree_of_labelled hU labelled_classical hR hR' hT hδ hε
+
+/-- **One shadow class over a tree** (support; ledger S0.psh; VH report l. 179): given one correct
+saturated diagram, the correct saturated diagrams form exactly one shadow class. Choice-free, with
+the stars labelled. -/
+theorem shadowClassCount_one_of_tree_of_labelled (hU : PairUniverseCore L M T)
+    (hl : Labelled L M T) (hR : BundleRaysApart L M T) (hR' : BundleRaysReached L M T)
+    (hT : SkeletonTree L M T) (h : ∃ δ : PairDiagram L M T, δ.CorrectSaturated) :
+    ShadowClassCount L M T 1 := by
+  obtain ⟨δ₀, h₀⟩ := h
+  refine ⟨fun _ => δ₀, fun _ => h₀, fun i j _ => Fin.ext ?_, fun δ hδ => ⟨⟨0, Nat.one_pos⟩,
+    shadowEquiv_of_tree_of_labelled hU hl hR hR' hT hδ h₀⟩⟩
+  have := i.isLt
+  have := j.isLt
+  omega
+
+/-- **The pole over a tree** (support; ledger S0.psh; VH report l. 179): a pair of the universe
+whose skeleton is a tree, with `BundleRaysApart` and `BundleRaysReached`, passes as soon as it has
+a correct saturated diagram. Choice-free, with the stars labelled. -/
+theorem pSh_of_tree_of_labelled (hU : PairUniverseCore L M T) (hl : Labelled L M T)
+    (hR : BundleRaysApart L M T) (hR' : BundleRaysReached L M T) (hT : SkeletonTree L M T)
+    (h : ∃ δ : PairDiagram L M T, δ.CorrectSaturated) : PSh L M T :=
+  have hc := shadowClassCount_one_of_tree_of_labelled hU hl hR hR' hT h
+  ⟨⟨hU, 1, hc⟩, hc⟩
+
+/-- **The pole over a tree** (support; ledger S0.psh): as `pSh_of_tree_of_labelled`, with the stars
+labelled classically, so with `Classical.choice`. -/
+theorem pSh_of_tree (hU : PairUniverseCore L M T) (hR : BundleRaysApart L M T)
+    (hR' : BundleRaysReached L M T) (hT : SkeletonTree L M T)
+    (h : ∃ δ : PairDiagram L M T, δ.CorrectSaturated) : PSh L M T :=
+  pSh_of_tree_of_labelled hU labelled_classical hR hR' hT h
+
+end Shadows
+
 end TranscendentalSyntax.MLL.CaseTyped
