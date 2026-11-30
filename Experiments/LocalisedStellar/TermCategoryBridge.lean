@@ -487,10 +487,12 @@ end CNotions
 
 /-! ## 2. The three categories, as `CategoryData` -/
 
-/-- **K3's list view of `Fam_×(M)`, as `CategoryData`**, on all lists: `FamHom`, `FamHom.comp`,
-`FamHom.id` and their laws. `FamHom δs γs` abbreviates `TermCategory.Hom (ctxOfList δs)
-(ctxOfList γs)` (E7), and `FamHom.comp`, `FamHom.id` and the laws are TermCategory's, so this is
-`termCat` reindexed along `ctxOfList`: its data are TermCategory's. -/
+/-- **K3's list view of C⁺, as `CategoryData`**, on all lists, the empty one included: `FamHom`,
+`FamHom.comp`, `FamHom.id` and their laws. `FamHom δs γs` abbreviates
+`TermCategory.Hom (ctxOfList δs) (ctxOfList γs)` (E7), and `FamHom.comp`, `FamHom.id` and the laws
+are TermCategory's, so this is `termCat` reindexed along `ctxOfList`: its data are TermCategory's.
+R00's term category `Fam_×(M)` is its full subcategory on the nonempty lists, the objects of
+`famFTransfer` and `identificationTransfer`. -/
 def TermCategoryBridge.familyCat : CategoryData where
   Obj := List Nat
   Hom := FamHom
@@ -500,9 +502,10 @@ def TermCategoryBridge.familyCat : CategoryData where
   comp_id := FamHom.comp_id
   assoc h g f := (FamHom.comp_assoc h g f).symm
 
-/-- **R00's term category `Fam_×(M)` in its canonical presentation, as `CategoryData`**, on all
-families, the empty one included: TermCategory's `Ctx`, `Hom`, `Hom.comp`, `Hom.id` and its laws.
--/
+/-- **C⁺, TermCategory on all families, in its canonical presentation, as `CategoryData`**:
+TermCategory's `Ctx`, `Hom`, `Hom.comp`, `Hom.id` and its laws, the empty family included, which is
+C⁺'s formal terminal object (`TermCategory.ObCPlus`). R00's term category `Fam_×(M)` is its full
+subcategory on the nonempty families, the objects `TermCategory.ObC`. -/
 def TermCategoryBridge.termCat : CategoryData where
   Obj := TermCategory.Ctx
   Hom := TermCategory.Hom
