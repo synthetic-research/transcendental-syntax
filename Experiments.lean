@@ -1,4 +1,6 @@
 import Experiments.ActiveColourErasure
+import Experiments.CaseTyped.Sorts
+import Experiments.CaseTyped.Patterns
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

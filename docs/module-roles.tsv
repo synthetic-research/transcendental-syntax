@@ -417,6 +417,8 @@ Calibration.TwoParsExamples	C
 Calibration.TwoPlusTwo	C
 Calibration.UniquePartnersExamples	C
 Experiments.ActiveColourErasure	X
+Experiments.CaseTyped.Sorts	X
+Experiments.CaseTyped.Patterns	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
