@@ -215,6 +215,11 @@ imports included.
   that this module, the owner of the canonical syntax, does not import
   `LocalisedStellar.CarrableTransfer`, and `Hom.IsIso.comp` can be `CategoryData`'s only where
   `termCat` is.
+- *An import-level change of API* (recorded in #468's S3, as the review of #473 asks, its P2). The
+  move keeps the lemma's name and statement, but not the module that provides it: a client that
+  imports only `LocalisedStellar.TermCategory` no longer gets `TermCategory.Hom.IsIso.comp`, and
+  must import `LocalisedStellar.TermCategoryData`, or a module above it. The layering is kept, so
+  the change is recorded, not reversed.
 - *The header*: the public surface (89 declarations), the hypotheses, the paragraphs on
   isomorphisms and on `CategoryData`, and its place.
 
