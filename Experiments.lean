@@ -183,6 +183,8 @@ import Experiments.LocalisedStellar.OneStarCut
 import Experiments.LocalisedStellar.UnaryComposites
 import Experiments.LocalisedStellar.MultiCut
 import Experiments.LocalisedStellar.FamilyProducts
+import Experiments.LocalisedStellar.Decomposition
+import Experiments.LocalisedStellar.FamilyFunctor
 import Experiments.LocalisedStellar.NoBinaryProducts
 import Experiments.LocalisedStellar.ErasedMatching
 import Experiments.LocalisedStellar.ErasedStarSites

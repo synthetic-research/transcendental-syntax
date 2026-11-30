@@ -76,9 +76,11 @@ which the K3 PRs read it. R00 is one of the regimes investigated (R00, R10, R01 
 interpretation of stellar resolution.
 
 **What is not claimed.**
-- Anything about R00's `C`: K3 on the literals is `LocalisedStellar.UnaryComposites`, and K3 for
-  one input is `LocalisedStellar.FamilyProducts` (E8); K3 for several inputs, and the equivalence
-  of `Fam_×(M)` on nonempty families with `C`, are later PRs of the package (E9 and E12).
+- Anything about R00's `C`: K3 on the literals is `LocalisedStellar.UnaryComposites`, K3 for one
+  input is `LocalisedStellar.FamilyProducts` (E8), and K3 for several inputs is
+  `LocalisedStellar.FamilyFunctor`, through K3's decomposition in `LocalisedStellar.Decomposition`
+  (E9); the equivalence of `Fam_×(M)` on nonempty families with `C` is a later PR of the package
+  (E12).
 - A relation between `FamHom.fst`, `snd`, `pair` and TermCategory's `fst` over `Ctx.append` (above).
 - That `ctxOfList` and `listOfCtx` are inverse by `rfl`: the second equation is propositional.
 - A category with families, or comprehension.
