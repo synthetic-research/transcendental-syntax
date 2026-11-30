@@ -50,6 +50,8 @@ each sort, B1–B4 of the plan (issuecomment-7284732686, §1.1), statement first
   `tvar_occ`, ll. 158–166, 300–306): a list of source terms is sorted by one context exactly when no
   name occurs with two sorts in it (`GTerm.exists_sortedBy_iff`).
 - *Inhabitedness*: when every base sort is inhabited, every sort is (`sortInhabited_of_bases`).
+- *Sorted terms are plain* (`InTWith.plainTerm`), moved here from `CaseTyped.PointTests` once
+  `CaseTyped.Grounding` also needed it.
 
 **The named hypotheses.** Sorting: `GTerm.SortedBy Γ t`, every variable occurrence of `t` carries
 the sort `Γ` gives its name. Z2: `GTerm.VarsInhabited t`, no variable of `t` has an uninhabited
@@ -351,7 +353,9 @@ def SortInhabited (τ : CaseSort S.Base) : Prop := ∃ v, IsValue S τ v
 
 /-- **Inhabitedness, the named hypothesis** (ledger S0.sorts): every base sort has a closed value.
 With it every sort is inhabited (`sortInhabited_of_bases`); it is VH's second fact of step 4 (VH
-report ll. 52–53), which grounding needs (plan §0, Finding 3). -/
+report ll. 52–53), which Z2 alone does not give. Grounding does not need it: Z2 keeps the sort
+of every variable inhabited, which is all that grounding uses
+(`pairDiagram_correct_iff_groundCorrect`, in `CaseTyped.Grounding`; plan §0, Finding 3). -/
 def BasesInhabited : Prop := ∀ b : S.Base, SortInhabited S (.base b)
 
 /-- **A sort context** (B3, B5; ledger S0.sorts): the sort of each variable name of one star, or
@@ -389,6 +393,19 @@ theorem sortInhabited_of_bases (h : BasesInhabited S) : ∀ τ : CaseSort S.Base
       let ⟨_, hw⟩ := sortInhabited_of_bases h b
       ⟨_, InTWith.pair hv hw⟩
   | .base b => h b
+
+/-- **The terms of a sort are plain** (support; ledger S0.sorts): they are built from variables and
+the plain constructor symbols. Moved here from `CaseTyped.PointTests` once `CaseTyped.Grounding`
+also needed it. -/
+theorem InTWith.plainTerm {V : Nat → CaseSort S.Base → Prop} {τ : CaseSort S.Base}
+    {t : Term signature} (h : InTWith S V τ t) : PlainTerm t := by
+  induction h with
+  | var _ => exact .var _
+  | unit => exact plainTerm_ctorTerm (plainTerm_branchTerm _)
+  | inl _ ih => exact plainTerm_ctorTerm ih
+  | inr _ ih => exact plainTerm_ctorTerm ih
+  | pair _ _ ih₁ ih₂ => exact plainTerm_ctorTerm (plainTerm_dot ih₁ ih₂)
+  | base _ ih => exact plainTerm_ctorTerm (plainTerm_argsTerm _ ih)
 
 /-- **Inversion at a constructor head** (ledger S0.sorts): a term `h_f(u)` of `T_τ` is `⋆`, an
 `inl`, an `inr`, a `pair` or a base constructor, at the matching sort. -/

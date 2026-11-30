@@ -90,6 +90,7 @@ CaseTyped.InTWith.inv_ctorTerm	Experiments.CaseTyped.Sorts	base	support	S0.sorts
 CaseTyped.InTWith.inv_var	Experiments.CaseTyped.Sorts	base	support	S0.sorts	-	-	proved
 CaseTyped.InTWith.mono	Experiments.CaseTyped.Sorts	base	support	S0.sorts	-	-	proved
 CaseTyped.InTWith.pair	Experiments.CaseTyped.Sorts	base	supplied	S0.sorts	-	7230024791	target
+CaseTyped.InTWith.plainTerm	Experiments.CaseTyped.Sorts	base	support	S0.sorts	-	-	proved
 CaseTyped.InTWith.unit	Experiments.CaseTyped.Sorts	base	supplied	S0.sorts	-	7230024791	target
 CaseTyped.InTWith.var	Experiments.CaseTyped.Sorts	base	supplied	S0.sorts	-	7230024791	target
 CaseTyped.InstanceSet	Experiments.CaseTyped.Sorts	base	supplied	S0.pres	-	7230024791	target
@@ -405,7 +406,6 @@ CaseTyped.testsC_negAtom_iff	Experiments.CaseTyped.Roles	base	generated	G0.roles
 CaseTyped.Fixtures.fixtureNegativeSingleton_holds	Experiments.CaseTyped.PointTests	base	calibration	G0.lemmaB	S0.*	7230024791	proved
 CaseTyped.Fixtures.not_plus_pointUnit	Experiments.CaseTyped.PointTests	base	calibration	G0.lemmaB	-	7230024791	proved
 CaseTyped.Fixtures.typed_pointUnit	Experiments.CaseTyped.PointTests	base	calibration	G0.lemmaB	-	7230024791	proved
-CaseTyped.InTWith.plainTerm	Experiments.CaseTyped.PointTests	base	support	S0.sorts	-	-	proved
 CaseTyped.LinkDiagram.edgeCount_eq_zero	Experiments.CaseTyped.PointTests	base	support	S0.psh	-	-	proved
 CaseTyped.LinkDiagram.noEdge	Experiments.CaseTyped.PointTests	base	support	S0.psh	-	-	proved
 CaseTyped.LinkDiagram.single	Experiments.CaseTyped.PointTests	base	support	S0.psh	-	-	proved
@@ -537,7 +537,6 @@ CaseTyped.pattern_ofArgs	Experiments.CaseTyped.Grounding	base	support	S0.sorts	S
 CaseTyped.payload_of_rayTyped	Experiments.CaseTyped.Grounding	base	support	S0.universe	S0.sorts,S0.universe,S0.interface	-	proved
 CaseTyped.plainHeadSymbol?	Experiments.CaseTyped.Grounding	base	support	S0.sorts	S0.sorts,S0.pres	-	proved
 CaseTyped.plainHeadSymbol?_eq_some	Experiments.CaseTyped.Grounding	base	support	S0.sorts	S0.sorts,S0.pres	-	proved
-CaseTyped.plainTerm_of_inTWith	Experiments.CaseTyped.Grounding	base	support	S0.sorts	S0.sorts,S0.pres	-	proved
 CaseTyped.r00Project	Experiments.CaseTyped.Grounding	base	support	S0.universe	S0.sorts,S0.universe	-	proved
 CaseTyped.r00Project_ground	Experiments.CaseTyped.Grounding	base	support	S0.universe	S0.sorts,S0.universe	-	proved
 CaseTyped.r00Project_noGenCtor	Experiments.CaseTyped.Grounding	base	support	S0.universe	S0.sorts,S0.universe	-	proved

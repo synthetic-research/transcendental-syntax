@@ -510,18 +510,6 @@ theorem InTWith.congr_vars {V V' : Nat → CaseSort S.Base → Prop} {τ : CaseS
       exact fun hV => .base fun i => ih i fun x s hx =>
         hV x s ⟨⟨0, lt_arity_of_six_le (six_le_baseSymbol _)⟩, hasVar_argsTerm _ us i hx⟩
 
-/-- **The terms of a sort are plain** (support; ledger S0.sorts). The statement of `PointTests`'
-`InTWith.plainTerm`, which this module cannot import (`PointTests` imports `Targets`). -/
-theorem plainTerm_of_inTWith {V : Nat → CaseSort S.Base → Prop} {τ : CaseSort S.Base}
-    {t : Term signature} (h : InTWith S V τ t) : PlainTerm t := by
-  induction h with
-  | var _ => exact .var _
-  | unit => exact plainTerm_ctorTerm (plainTerm_branchTerm _)
-  | inl _ ih => exact plainTerm_ctorTerm ih
-  | inr _ ih => exact plainTerm_ctorTerm ih
-  | pair _ _ ih₁ ih₂ => exact plainTerm_ctorTerm (plainTerm_dot ih₁ ih₂)
-  | base _ ih => exact plainTerm_ctorTerm (plainTerm_argsTerm _ ih)
-
 /-- **Values are closed** (support; ledger S0.pres). -/
 theorem ground_of_isValue {τ : CaseSort S.Base} {v : Term signature} (h : IsValue S τ v) :
     Term.Ground v :=
