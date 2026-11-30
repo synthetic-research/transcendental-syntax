@@ -1,0 +1,8 @@
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_famF_iff	theorem	2089770826	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00Bridge
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_iff_projection	theorem	3530279442	(hMGU) (E) (Γ) (a) (a) (p)	-	Probe.R00Bridge
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_famF_iff_carrable	theorem	1150611991	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00Bridge
+TranscendentalSyntax.MLL.LocalisedStellar.indexDotX_cPullback_or_noCone	theorem	2553569474	(hMGU) (i) (e) (Δ) (a) (σ)	-	Probe.R00Bridge
+TranscendentalSyntax.MLL.LocalisedStellar.no_weak_cPullback_of_ground	theorem	3252597282	(hMGU) (i) (l) (j) (l') (f) (k₀) (a) (σ) (a) (R) (c) (a)	-	Probe.R00Bridge
+TranscendentalSyntax.MLL.LocalisedStellar.not_cCarrable_indexDotX	theorem	3865825275	(hMGU) (i) (e)	-	Probe.R00Bridge
+TranscendentalSyntax.MLL.LocalisedStellar.not_cCarrable_of_ground	theorem	3668599163	(hMGU) (i) (l) (j) (l') (f) (k₀) (a)	-	Probe.R00Bridge
+TranscendentalSyntax.MLL.LocalisedStellar.cSliceCarrable_iff_projection	theorem	405583417	(hMGU) (B₀) (E) (Γ) (a) (a) (γ) (p)	-	Probe.R00Bridge

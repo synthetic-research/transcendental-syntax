@@ -1,0 +1,24 @@
+The research side for all 1,545 rows (products 1,299: E0-E12 and G2; obstructions 246: E13, E14, G3, G4),
+with three revisions of GateHashes.lean: orig = blob 7ea5b03 (before the fix), pfix = the researchForm
+change alone, gate = blob 66afef7 (the fix, deb47365). Inputs: work/ prepared from
+../addendum/rename-map-v2.tsv at 82a627b4. Research builds: c3-r00-products 408998d, c3-r00-obstructions 3af604e.
+
+sha256 (first 16 hex digits) of the output and the report:
+  products      orig  99676a23121e699c  c329a18c0b937ae1
+  products      pfix  744572af63ca478b  c329a18c0b937ae1
+  products      gate  744572af63ca478b  c329a18c0b937ae1
+  obstructions  orig  3c07074ac683df9c  e3b0c44298fc1c14
+  obstructions  pfix  3c07074ac683df9c  e3b0c44298fc1c14
+  obstructions  gate  3c07074ac683df9c  e3b0c44298fc1c14
+
+Rows whose output differs between orig and gate (all four are E12's; pfix = gate on every row):
+  orig: TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.fst_appendIso	theorem	873510612	(γs) (βs)	-
+  orig: TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.indexDotX_comp	theorem	2878933197	(i) (e)	-
+  orig: TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.indexDotX_eq	theorem	2218928267	(i) (e)	-
+  gate: TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.fst_appendIso	theorem	1850889589	(γs) (βs)	-
+  gate: TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.indexDotX_comp	theorem	2557897097	(i) (e)	-
+  gate: TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.indexDotX_eq	theorem	2698128144	(i) (e)	-
+  orig: TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.identificationTransfer	def	892060664		3496594559
+  gate: TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.identificationTransfer	def	892060664		675283640
+
+The 697 rows of E0, E6, E7, E8, E9, E10 and E11 (48 + 44 + 169 + 93 + 96 + 83 + 164) are byte-identical across the three.

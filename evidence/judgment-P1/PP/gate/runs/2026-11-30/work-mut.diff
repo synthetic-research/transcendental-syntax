@@ -1,0 +1,10 @@
+diff -r work/discharged.tsv work-mut/discharged.tsv
+1c1
+< TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.eq_negParObj_of_D4Unique	TranscendentalSyntax.MLL.LocalisedStellar.eq_negParObj	hu
+---
+> TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.eq_negParObj_of_D4Unique	TranscendentalSyntax.MLL.LocalisedStellar.eq_negParObj	hv
+58d57
+< TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bt_reach_ctxOfList	TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_ctxOfList	hM,hBij,hFun
+diff -r work/inlined.txt work-mut/inlined.txt
+13d12
+< TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.OneStarCutStatement

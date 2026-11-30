@@ -1,0 +1,4 @@
+BINDERS	TranscendentalSyntax.PermutationCount.exists_injective_of_nodup	{α} {M} (h) | {α} (M) (h)
+TYPE	TranscendentalSyntax.PermutationCount.not_injective_sq	1768150860 vs 2501377383
+VALUE	TranscendentalSyntax.PermutationCount.factorial	14010630437764860942 vs 1507797351992907500
+summary: BINDERS 1, OK 20, TYPE 1, VALUE 1

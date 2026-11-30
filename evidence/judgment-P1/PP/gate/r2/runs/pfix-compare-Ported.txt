@@ -1,0 +1,3 @@
+TYPE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.outer	1464381305 vs 3280450418
+TYPE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.subst	1464381305 vs 3280450418
+summary: OK 5, R3 OK 6, TYPE 2

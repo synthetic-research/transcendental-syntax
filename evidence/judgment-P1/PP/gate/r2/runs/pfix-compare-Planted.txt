@@ -1,0 +1,8 @@
+TYPE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.directType	3280450418 vs 645148963
+TYPE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.outer	1464381305 vs 645148963
+TYPE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.subst	1464381305 vs 645148963
+TYPE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.unfold	3280450418 vs 645148963
+VALUE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.direct	1697677498 vs 2780105476
+VALUE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.directBack	1541065701 vs 3836210332
+VALUE	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.nested	3134946144 vs 3060360481
+summary: R3 OK 6, TYPE 4, VALUE 3

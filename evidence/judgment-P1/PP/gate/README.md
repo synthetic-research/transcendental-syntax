@@ -13,10 +13,11 @@ run no lake and no build, and they write nothing in any worktree.
 | `GateHashes.lean` | the meta program: one run reads one build and hashes the rows in scope |
 | `run_side.sh` | runs `GateHashes.lean` against a worktree's build, read-only |
 | `gate_compare.py` | compares a research run with a ported run, and reports |
-| `declared.tsv` | the declared changes, which are reported as `DECLARED` rather than failing |
+| `declared.tsv` | the declared changes, which are reported as `DECLARED` rather than failing; since 2026-11-30 the cumulative table of E7, E8, E10 and E12 |
 | `work/` | the prepared inputs (regenerate them when the tables change) |
-| `runs/` | the outputs of the test runs below |
+| `runs/` | the outputs of the test runs below (`runs/2026-11-30/`: the reruns after R2's fix) |
 | `scratch/` | the planted-mismatch module and its `.olean` (test only) |
+| `r2/` | the regression for R2's erasure: test modules, inputs, `run.sh` and its outputs (test only) |
 
 ## What is compared
 
@@ -36,8 +37,10 @@ disappear from the hash. Its binder stays in the binder signature.
   - A row outside `discharged.tsv` that has such a binder is reported `R3-UNLISTED`.
 - **R2** erases the `hM` argument of `homOfFamHom` and `famHomOfHom`, and the three arguments of
   `bt_l4T`. It then removes every non-dependent binder typed by `MIffInMStatement`, at any depth.
+  The erasure is positional and not idempotent (a second pass over `homOfFamHom δs γs f` erases
+  `δs`), so it is applied once to each occurrence (since 2026-11-30; tests below).
 - **R1** unfolds the 42 inlined statement propositions (`work/inlined.txt`), repeatedly. R2 is
-  applied again to each unfolding.
+  applied to each unfolded body before its arguments, which are already erased, are substituted.
   - Any of these constants left afterwards is reported `R1R2-LEFT`.
 - **R4 and the renaming** use `work/renames.tsv`: the map, the resolved copies, then `r4-rules.tsv`.
   - Names are matched exactly first, then by prefix, so auxiliary constants follow their
@@ -122,6 +125,73 @@ elaborated.
    - `work-mut/` is a copy of the inputs with one discharge row's binder renamed, one row deleted
      and one inlined proposition removed. It reports `R3 MISMATCH`, `R3-UNLISTED` and `UNMAPPED`
      (`runs/mutr-research-report.tsv`).
+
+## Tests run (2026-11-30): R2 applied once per occurrence (the review of #467)
+
+**The fix** (deb47365, `GateHashes.lean` blob 7ea5b03 → 66afef7) changes two places:
+- `researchForm` no longer erases R2's positions. Both its callers have erased them already, and a
+  second pass erased the next argument of a direct `homOfFamHom` or `famHomOfHom` application. This
+  is what E12's three `TYPE` and one `VALUE` failures were.
+- `unfoldInlined` erases each inlined body before substituting the (already erased) arguments, not
+  after. Before, an affected application in an argument was erased again once substituted.
+
+The inputs are `work/` as prepared from `../addendum/rename-map-v2.tsv` at 82a627b4. The research
+builds are `c3-r00-products` at 408998d and `c3-r00-obstructions` at 3af604e.
+
+1. **The regression, `r2/`.** Run it as `bash r2/run.sh RESEARCH_WT PORTED_WT WORK TOOL NAME`. Its
+   inputs are `rows.tsv`, `discharged.tsv`, `inlined-extra.txt` and `renames-extra.tsv`.
+   - **`GateR2.Research`** has seven rows, written as the research writes them:
+     - `direct`, `directBack` and `nested`: direct applications in values, one of them nested in a
+       retained argument of another;
+     - `directType`: direct applications in a type, as in E12's `fst_appendIso`, `indexDotX_eq` and
+       `indexDotX_comp`;
+     - `unfold`: applications that R1 introduces from an inlined statement's own body;
+     - `subst`: applications in the arguments of an inlined statement, which R1 substitutes into its
+       body;
+     - `outer`: the same one level down, where an inlined body passes applications to another
+       inlined statement.
+   - **The retained arguments are distinguishable:** the lists `[0]` and `[1, 2]` (or `[3]` and
+     `[4, 5]`), and two homs per row.
+   - **`GateR2.Ported`** has the promised forms. **`GateR2.Planted`** changes one retained argument
+     per row (`g` to `f`, or `b` to `a`).
+   - **Results** (ported build: E9's at 51e7dd3, `runs/`), all with `R3 OK 6`:
+
+     | tool | against `Ported` (must be `OK 7`) | against `Planted` (must fail all 7) |
+     |---|---|---|
+     | before the fix (7ea5b03; `orig-*`) | `OK 1, TYPE 3, VALUE 3` | `TYPE 4, VALUE 3` |
+     | the `researchForm` change alone (`pfix-*`) | `OK 5, TYPE 2` (`subst`, `outer`) | `TYPE 4, VALUE 3` |
+     | the fix (66afef7, this folder; `gate-*`) | **`OK 7`** | **`TYPE 4, VALUE 3`** |
+
+   - **The `SHOW` lines of the research reports give the forms.**
+     - With the fix, every application reads `homOfFamHom [0] [1, 2] f`.
+     - Before it, they read `homOfFamHom [1, 2] f`, and `homOfFamHom f` in `subst`, which was
+       erased three times.
+     - With the `researchForm` change alone, `subst` and `outer` still read `homOfFamHom [1, 2] f`.
+2. **The planted mismatches of 2026-11-28, rerun with the fix** (`runs/2026-11-30/`). The results
+   are the same with the tool before the fix.
+   - `scratch/Mut/PermutationCount.lean`, unchanged, compiled against E9's build, gives
+     `BINDERS 1, OK 20, TYPE 1, VALUE 1` (`mut-compare.txt`), identical to `runs/mut-compare.txt`.
+     The control against the real module gives `OK 23` (`g4-compare.txt`).
+   - `work-mut` (PP's planted inputs; `work-mut.diff` against PP's `work/` is exactly the three
+     changes) on E6, E7 and E12 gives `R3 MISMATCH`, `R3-UNLISTED` and `UNMAPPED`. The report is
+     byte-identical to `runs/mutr-research-report.tsv`. The outputs differ from the old tool's only
+     in E12's four rows (`mutr-research.tsv`).
+3. **No other row changes** (`all-rows.txt`). The research side was run for all 1,545 rows of both
+   trees with the three tools above.
+   - The reports are byte-identical, and so are the outputs, except four E12 rows: the types of
+     `TermCategoryBridge.fst_appendIso`, `indexDotX_eq` and `indexDotX_comp`, and the value of
+     `identificationTransfer`.
+   - This covers the 697 rows of E0 and E6–E11, which are the porter's 698 less the E10 row that
+     82a627b4 made replaceable.
+   - The `unfoldInlined` change alone changes no row.
+4. **E12 at its head c1b1a19e, with the fix** (`runs/2026-11-30/e12-*`):
+   - The comparison gives `DECLARED 4, OK 84, R3 OK 21`, exit 0. The four rows above are `OK`, and
+     none of them is declared.
+   - The declared entries cover three declarations in four entries: `TermCategoryBridge.comonoidCat`
+     (value and kind), `famIndexDotX` (value) and `TermCategoryBridge.famGroundSigma` (value).
+     `declared.tsv` is now the table used, with E7's, E8's and E10's rows as well.
+   - The eight merged wrappers, against the discharged theorems that replace them, give `OK 8`
+     (`w12-*`; the W12 rows are in `w12-rows.tsv`).
 
 ## Limits
 

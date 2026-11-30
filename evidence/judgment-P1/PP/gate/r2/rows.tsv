@@ -1,0 +1,7 @@
+R2T	products	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GateR2.direct	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.direct	test	def
+R2T	products	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GateR2.directBack	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.directBack	test	def
+R2T	products	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GateR2.nested	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.nested	test	def
+R2T	products	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GateR2.directType	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.directType	test	theorem
+R2T	products	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GateR2.unfold	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.unfold	test	theorem
+R2T	products	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GateR2.subst	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.subst	test	theorem
+R2T	products	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.GateR2.outer	TranscendentalSyntax.MLL.LocalisedStellar.GateR2.outer	test	theorem

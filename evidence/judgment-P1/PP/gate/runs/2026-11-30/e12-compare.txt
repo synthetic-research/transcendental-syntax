@@ -1,0 +1,5 @@
+DECLARED	TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.comonoidCat	620434688 vs 2454257453 (E6's adapter, comonoidCategory (admStar hMGU), for the probe's structure with C's fields: objects CObj, and E8's CHom, CHom.comp, CHom.id and their laws, which are the adapter's (E12; one category, the reviews of #455, #460, #462 and #464))
+DECLARED	TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.comonoidCat	def vs abbrev (def to abbrev: comonoidCat abbreviates the adapter (E12), as InM abbreviates TermCategory.M (E7))
+DECLARED	TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famGroundSigma	1881563584 vs 2953295886 (built as a TermCategory.Hom (its where fields att, term), FamHom being E7's abbreviation of TermCategory.Hom over ctxOfList)
+DECLARED	TranscendentalSyntax.MLL.LocalisedStellar.famIndexDotX	2614813354 vs 4268964093 (built as a TermCategory.Hom (its where fields att, term), FamHom being E7's abbreviation of TermCategory.Hom over ctxOfList; anticipated in this file's FamHom block)
+summary: DECLARED 4, OK 84, R3 OK 21

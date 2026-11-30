@@ -1,0 +1,87 @@
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.IsProd	def	3902277610	{hMGU} {P} {X} {Y} (p₁) (p₂)	1775081142	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cancel_left	theorem	2426592689	{hMGU} {X} {Y} {Z} {u} (hu) {a} {b} (e)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famGroundSigma	def	1002056688	{δs} {γs} (f) (k₀) (hg)	1881563584	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famObj_append_isProd	theorem	3404505252	(hMGU) (j) (l') (i) (l)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.getElem_groundAtt_ne	theorem	2485854974	{δs} {γs} (f) {k₀} {k} (h)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.getElem_groundAtt_self	theorem	152221632	{δs} {γs} (f) (k₀)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.groundAtt	def	637594863	{δs} {γs} (f) (k₀) (k)	2377699097	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.groundAtt_val	theorem	105794160	{δs} {γs} (f) (k₀) (k)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.InM.of_ground	theorem	1425031412	{i} {i'} {t} (h) (hg) (j)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isIso_id	theorem	3080896582	{hMGU} (X)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_assoc	theorem	316484171	{hMGU} {A} {B} {C} {P} {Q} {T} {a} {q} (hP) {b} {c} (hQ) {t₁} {t₂} (hT)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_iso	theorem	681308886	{hMGU} {X} {Y} {P} {Q} {p₁} {p₂} {q₁} {q₂} (hP) (hQ)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_of_isProductIn	theorem	4212424536	{hMGU} {X} {Y} {P} {p₁} {p₂} (h)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_postIso	theorem	1530838310	{hMGU} {X} {Y} {X'} {Y'} {P} {p₁} {p₂} (hP) {u} {v} (hu) (hv)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.iso_famObj_append	theorem	276997159	{hMGU} {X} {Y} {P} {p₁} {p₂} (hP) {lB} {lC} (hB) (hC) {θB} (hθB) {θC} (hθC)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.leafAtoms_length	theorem	2398867089	(A)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.leafAtoms_ne_nil	theorem	426301448	(A)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.leafAtoms_parList	theorem	724114902	(i) (l)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.famGroundSigma_exists	theorem	608481559	(δs) (γs) (f) (k₀) (a)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.famGroundSigma_matches	theorem	2811175183	(δs) (γs) (f) (k₀) (hg) (σ)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.leafAtoms_spec	theorem	4249038276		-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.negParIsoFamObj	theorem	837891961	(hMGU) (A) (hA)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.reusableIsoFamObj	theorem	3129140976	(hMGU) (Z) (a)	-	Probe.R00BridgeBasics
+TranscendentalSyntax.MLL.LocalisedStellar.CCarrable	def	2727286151	{hMGU} {E} {Γ} (Ob) (p)	4153782432	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CCone	structure	1499688620	{hMGU} {E} {Γ} {Δ} (p) (σ) (D)	10899393428671677060	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CCone.IsPullback	def	820440030	{hMGU} {E} {Γ} {Δ} (Ob) {p} {σ} {P} (c)	4209933953	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CHasPullback	def	3759042007	{hMGU} {E} {Γ} {Δ} (Ob) (p) (σ)	3708666189	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CHasSlicePullback	def	2813100792	{hMGU} {E} {Γ} {Δ} {B₀} (Ob) (γ) (p) (σ)	1185965471	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CIsIso	def	2993349456	{hMGU} {X} {Y} (f)	437868783	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CSliceCarrable	def	2227140784	{hMGU} {E} {Γ} {B₀} (Ob) (γ) (p)	3685122623	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CSliceCone	structure	3664054059	{hMGU} {E} {Γ} {Δ} {B₀} (γ) (p) (σ) (D) (d)	7091854839459243445	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.CSliceCone.IsPullback	def	3412618622	{hMGU} {E} {Γ} {Δ} {B₀} (Ob) {γ} {p} {σ} {P} {π} (c)	1256875080	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.IsFamGroundSigma	def	1112492808	{δs} {γs} (f) (k₀) (σ)	336349621	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.famIndexDotX	def	64478522	(i) (e)	2614813354	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.leafAtoms	def	2112709700	(a)	15616253186992214741	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.parProj₁	def	1358972241	{hMGU} (Γ) (B)	1225009483	Probe.R00BridgeStatements
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.appendIso	def	1581928668	(γs) (βs)	2155349614	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.appendIso_isIso	theorem	1226377540	(γs) (βs)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cCarrable_iff	theorem	1313313844	(hMGU) {E} {Γ} (Ob) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.comonoidCat	def	3671723431	(hMGU)	620434688	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cHasPullback_iff	theorem	1147740003	(hMGU) {E} {Γ} {Δ} (Ob) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cHasSlicePullback_iff	theorem	3467893342	(hMGU) {B₀} {E} {Γ} {Δ} (Ob) (γ) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cNoCone_iff	theorem	1242525661	(hMGU) {E} {Γ} {Δ} (Ob) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cNoWeak	theorem	1964316664	(hMGU) {E} {Γ} {Δ} {Ob} {S} {p} {σ} (h) (R) (hR) (c) (hc)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.cSliceCarrable_iff	theorem	3710071376	(hMGU) {B₀} {E} {Γ} (Ob) (γ) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.carrable_parProj	theorem	2462706975	(hMGU) {E} {Γ} {B} (hB) {θ} (hθ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.ctx_cases	theorem	2060784447	(B) (hB)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.familyCat	def	859828209		1473068587	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famObj_reusable	theorem	1310434102	(hMGU) (l)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famProjection	theorem	3944563432	(hMGU) {e₀} {g₀} {es} {gs} (f) (hf)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.fam_isProd	theorem	256861039	(Ob) (γs) (γs')	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.fox_isProd	theorem	3685311673	(hMGU) (Ob) (Γ) (B)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.fst_appendIso	theorem	1850889589	(γs) (βs)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.indexDotX_comp	theorem	2557897097	(i) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.indexDotX_eq	theorem	2698128144	(i) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.isProd_famAppend	theorem	2036446401	(hMGU) (g₀) (gs) (b₀) (bs)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famFTransfer	def	1299668364	(hMGU)	1190070812	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termCarrable_iff	theorem	3230890450	{E} {Γ} (Ob) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termCat	def	859828209		4281251867	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termHasPullback_iff	theorem	1376787343	{E} {Γ} {Δ} (Ob) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termNoCone_iff	theorem	1147142614	{E} {Γ} {Δ} (Ob) (p) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.termNoWeak	theorem	2066468847	{E} {Γ} {Δ} {S} {p} {σ} (h)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.identificationTransfer	def	892060664		675283640	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.parProj₂	def	1366351940	(hMGU) (Γ) (B)	1506884640	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.projection_of_carrable	theorem	344234134	(hMGU) {E} {Γ} (hE) (hΓ) {p} (hp)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_ctxOfList	theorem	2568023090		-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_famObj	theorem	351791548	(hMGU)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_obC	theorem	177536998		-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_reusable	theorem	421055503	(hMGU)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reindex	def	1386219910	(Δ) (Γ) (hlen) (hsort)	906168319	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reindex_isIso	theorem	237903097	(Δ) (Γ) (hlen) (hsort)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.single	def	799153713	(e)	2023973230	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.single'	def	2254367056	(e)	4222520253	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.single'_isIso	theorem	1266243342	(e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.single_isIso	theorem	1695655319	(e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.starIso	def	3321920916	(δs)	3064471582	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.starIso_isIso	theorem	3643750524	(δs)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_famF_iff	theorem	2089770826	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_iff_projection	theorem	3530279442	(hMGU) (E) (Γ) (a) (a) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.cCarrable_famF_iff_carrable	theorem	1150611991	(hMGU) (i) (l) (j) (l') (f)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.indexDotX_cPullback_or_noCone	theorem	2553569474	(hMGU) (i) (e) (Δ) (a) (σ)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.no_weak_cPullback_of_ground	theorem	3252597282	(hMGU) (i) (l) (j) (l') (f) (k₀) (a) (σ) (a) (R) (c) (a)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.no_weak_cPullback_of_ground_reusable	theorem	404146047	(hMGU) (i) (l) (j) (l') (f) (k₀) (a) (σ) (a) (R) (a) (c) (a)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.not_cCarrable_indexDotX	theorem	3865825275	(hMGU) (i) (e)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.not_cCarrable_of_ground	theorem	3668599163	(hMGU) (i) (l) (j) (l') (f) (k₀) (a)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.cSliceCarrable_iff_projection	theorem	405583417	(hMGU) (B₀) (E) (Γ) (a) (a) (γ) (p)	-	Probe.R00BridgeTransport
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.reach_all	theorem	2115986301	(hMGU)	-	Probe.R00BridgeTransport

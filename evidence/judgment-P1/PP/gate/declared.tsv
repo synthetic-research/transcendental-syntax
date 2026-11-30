@@ -12,15 +12,23 @@ TranscendentalSyntax.MLL.LocalisedStellar.leafPayload	type	the global Nonempty i
 TranscendentalSyntax.MLL.LocalisedStellar.leafPayload	binders	same
 TranscendentalSyntax.MLL.LocalisedStellar.leafPayload	value	same
 # If FamHom becomes TermCategory.Hom over ctxOfList (E15, or E7; report of 2026-11-28), uncomment:
-# TranscendentalSyntax.MLL.LocalisedStellar.FamHom	kind	structure to abbrev
-# TranscendentalSyntax.MLL.LocalisedStellar.FamHom	value	TermCategory.Hom (ctxOfList δs) (ctxOfList γs)
-# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.typed	kind	field to theorem
-# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.id	value	TermCategory.Hom.id
-# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.comp	value	TermCategory.Hom.comp
-# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.fst	value	built as a TermCategory.Hom
-# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.snd	value	built as a TermCategory.Hom
-# TranscendentalSyntax.MLL.LocalisedStellar.FamHom.pair	value	built as a TermCategory.Hom
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom	kind	structure to abbrev
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom	value	TermCategory.Hom (ctxOfList δs) (ctxOfList γs)
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.typed	kind	field to theorem
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.id	value	TermCategory.Hom.id
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.comp	value	TermCategory.Hom.comp
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.fst	value	built as a TermCategory.Hom
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.snd	value	built as a TermCategory.Hom
+TranscendentalSyntax.MLL.LocalisedStellar.FamHom.pair	value	built as a TermCategory.Hom
 # TranscendentalSyntax.MLL.LocalisedStellar.famIndexDotX	value	built as a TermCategory.Hom (its where fields att, term)
 # TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.tail	value	anonymous constructor now TermCategory.Hom.mk
-# TranscendentalSyntax.MLL.LocalisedStellar.homOfFamHom	value	the identity
-# TranscendentalSyntax.MLL.LocalisedStellar.famHomOfHom	value	the identity
+TranscendentalSyntax.MLL.LocalisedStellar.homOfFamHom	value	the identity
+TranscendentalSyntax.MLL.LocalisedStellar.famHomOfHom	value	the identity
+TranscendentalSyntax.MLL.LocalisedStellar.CHom	value	the hom-set of E6's adapter, (comonoidCategory (admStar hMGU)).Hom X Y, for the probe's subtype (E8; the reviews of #455, #460 and #462)
+TranscendentalSyntax.MLL.LocalisedStellar.CHom.comp	value	the adapter's composite, (comonoidCategory (admStar hMGU)).comp g f (E8)
+TranscendentalSyntax.MLL.LocalisedStellar.CHom.id	value	the adapter's identity, (comonoidCategory (admStar hMGU)).id X (E8)
+TranscendentalSyntax.MLL.LocalisedStellar.ExplicitRepresentative.tail	value	anonymous constructor now TermCategory.Hom.mk, its fields over Fin (ctxOfList (j' :: l'')).len (E7's FamHom abbreviation; the row PP's declared.tsv anticipated)
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.comonoidCat	value	E6's adapter, comonoidCategory (admStar hMGU), for the probe's structure with C's fields: objects CObj, and E8's CHom, CHom.comp, CHom.id and their laws, which are the adapter's (E12; one category, the reviews of #455, #460, #462 and #464)
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.comonoidCat	kind	def to abbrev: comonoidCat abbreviates the adapter (E12), as InM abbreviates TermCategory.M (E7)
+TranscendentalSyntax.MLL.LocalisedStellar.famIndexDotX	value	built as a TermCategory.Hom (its where fields att, term), FamHom being E7's abbreviation of TermCategory.Hom over ctxOfList; anticipated in this file's FamHom block
+TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famGroundSigma	value	built as a TermCategory.Hom (its where fields att, term), FamHom being E7's abbreviation of TermCategory.Hom over ctxOfList
