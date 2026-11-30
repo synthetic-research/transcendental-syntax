@@ -9,7 +9,10 @@ For any right-sided `∗`-polycategory with units `S : StarPoly α`
 `⅋`-comonoids and comonoid morphisms of that module, once, as a `CategoryData` of
 `LocalisedStellar.CarrableTransfer` (`comonoidCategory S`), and reads Fox's theorem there as a
 product (`Cotensor.fox_isProd`). The product predicate `IsProductIn`, stated on the underlying
-arrows, is that product (`isProductIn_iff_isProd`).
+arrows, is that product (`isProductIn_iff_isProd`). From #468's S4 on, it reads Theorem T there
+too: the terminal objects of a full subcategory of `C`, `Cotensor.IsTerminalIn`, are the
+category's terminal objects relative to a class (`isTerminalIn_iff_isTerminal`), and under Theorem
+T's hypotheses there are none (`Cotensor.no_isTerminal`).
 
 The module is model-free. It imports only `LocalisedStellar.FoxTheorem` and
 `LocalisedStellar.CarrableTransfer`, and nothing in it is about stellar resolution or the localised
@@ -51,6 +54,17 @@ Fox's theorem as `IsProductIn` (`Cotensor.isProductIn`) is proved through it, fr
 `Cotensor.fox_isProd`. `CObj.eq_of_structure` and `IsProductIn.of_structure` say that an object,
 and a product, may be read with its structure replaced by an equal one.
 
+**Terminal objects in `C`, as a view of the adapter** (#468's S4). `Cotensor.IsTerminalIn O T₀`
+(`LocalisedStellar.FoxTheorem`) asks that `T₀` be in the class `O` and that every object of `O`
+have exactly one comonoid morphism to `T₀`, unique for Lean's equality in `S.Hom`: a terminal
+object of the full subcategory of `C` on `O`. `isTerminalIn_iff_isTerminal` says that it holds
+exactly when `T₀` is `IsTerminal O` in `comonoidCategory S` (`CategoryData.IsTerminal`), the
+membership `O T₀` being part of both sides; its proof repacks the arrows as elements of the
+subtype. Through it, Theorem T (`Cotensor.no_terminal`) reads in the category
+(`Cotensor.no_isTerminal`): if `O` is closed under `⅋` and the two projections of `X ⅋ X` differ
+for every `X` in `O`, no object is `IsTerminal O` there. With `O` every object, `IsTerminal O` is
+terminality in the whole category.
+
 **Hypotheses.** Every declaration takes `α : Type` and `S : StarPoly α`, implicit but in
 `comonoidCategory`, where `S` is explicit. Beyond them, and the objects and arrows that their
 statements name, the theorems assume exactly:
@@ -62,7 +76,12 @@ statements name, the theorems assume exactly:
 - `CObj.eq_of_structure`: `hδ : δ = δ'` and `hε : ε = ε'`, for the objects `⟨c, δ, ε, l⟩` and
   `⟨c, δ', ε', l'⟩`;
 - `IsProductIn.of_structure`: `hδ : P.δ = δ'`, `hε : P.ε = ε'` and
-  `h : IsProductIn X Y P p₁ p₂`.
+  `h : IsProductIn X Y P p₁ p₂`;
+- `isTerminalIn_iff_isTerminal` (#468's S4): a class `(O : CObj S → Prop)` and an object
+  `(T₀ : CObj S)`, nothing more;
+- `Cotensor.no_isTerminal` (#468's S4): a cotensor `(T : Cotensor S)`, a class
+  `(O : CObj S → Prop)`, `hO : ∀ X Y, O X → O Y → O (T.parObj X Y)` and
+  `hne : ∀ X : CObj S, O X → T.proj₁ X X ≠ T.proj₂ X X`, those of `Cotensor.no_terminal`.
 
 **Source contract.** As `LocalisedStellar.ComonoidCategory`'s and `LocalisedStellar.FoxTheorem`'s:
 Shulman's Definition 7.2 (arXiv 1806.06082, §7) for right-sided sequents, as
@@ -70,9 +89,12 @@ Shulman's Definition 7.2 (arXiv 1806.06082, §7) for right-sided sequents, as
 cotensor of his Definition 2.9 read on `P(; Λ, −)`; the commutative `⅋`-comonoids, (M1), (M2) and
 Fox's data are agent K's transcription to right-sided `∗`-polycategories, from #58's research. The
 products are `CategoryData.IsProd`'s: binary products relative to a class of test objects, here
-every object, with their uniqueness for Lean's equality of arrows. Fox's theorem is classical
-(T. Fox, *Coalgebras and cartesian categories*, 1976, for symmetric monoidal categories); neither
-it nor its reading as a product is claimed as new. No model, and no `hMGU`.
+every object, with their uniqueness for Lean's equality of arrows. The terminal objects, from
+#468's S4 on, are `CategoryData.IsTerminal`'s: relative to a class of objects, the candidate in
+it, with the uniqueness of its arrows for Lean's equality. Fox's theorem is classical (T. Fox,
+*Coalgebras and cartesian categories*, 1976, for symmetric monoidal categories), and Theorem T is
+the elementary obstruction that two distinct arrows into a terminal object give; neither they nor
+their readings in the category are claimed as new. No model, and no `hMGU`.
 
 **One category record.** `CategoryData` is a category with hom-types and Lean's equality, on which
 universal properties and their transfer are stated (`LocalisedStellar.CarrableTransfer`), whereas
@@ -80,7 +102,8 @@ universal properties and their transfer are stated (`LocalisedStellar.CarrableTr
 `comonoidCategory` is the one `CategoryData` of `C`: no other record of `C` is defined, and the
 bridge of R00 to its term category, `LocalisedStellar.TermCategoryBridge` (E12), reads `C` through
 it, under the name `TermCategoryBridge.comonoidCat`, an abbreviation of
-`comonoidCategory (admStar hMGU)`.
+`comonoidCategory (admStar hMGU)`. Terminality there, from #468's S4 on, is a property of an object
+relative to a class (`CategoryData.IsTerminal`), not a record of its own.
 
 **What is not claimed.**
 - Naturality of copying for arbitrary arrows. (M1), `δ_Y ∘ f = f ∘₂ (f ∘₁ δ_X)`, is asked of the
@@ -89,21 +112,35 @@ it, under the name `TermCategoryBridge.comonoidCat`, an abbreviation of
   (M1) for its two components (`Cotensor.pair_presDelta`), not by any naturality of copying.
 - A product among all unary arrows: `IsProd` is in `comonoidCategory S`, among comonoid
   morphisms, and each half of the universal property needs its law (`LocalisedStellar.FoxTheorem`).
-- A terminal object, a unit of `⅋`, a monoidal structure, a functor or any universal property but
-  binary products; nor that a cotensor exists or that `C` has objects. In R00 the cotensor and the
-  objects are in `LocalisedStellar.AdmissibleCotensor` and `LocalisedStellar.ReusableComonoids`.
+- That a terminal object exists: under Theorem T's hypotheses there is none
+  (`Cotensor.no_isTerminal`), and nothing here gives one otherwise. Nor a unit of `⅋`, a monoidal
+  structure, a functor or any universal property but binary products and relative terminal
+  objects; nor that a cotensor exists or that `C` has objects. In R00 the cotensor and the objects
+  are in `LocalisedStellar.AdmissibleCotensor` and `LocalisedStellar.ReusableComonoids`.
+- Anything about R00, C⁺ or C⁰ (#468's S4). `isTerminalIn_iff_isTerminal` and
+  `Cotensor.no_isTerminal` are abstract, for any `S` with a cotensor. R00's Theorem T keeps its
+  forms with `Cotensor.IsTerminalIn` (`admCotensor_noTerminal`, in `LocalisedStellar.NoTerminal`;
+  `noTerminal_C`, `noTerminal_generated` and `noTerminal_negPar`, in
+  `LocalisedStellar.ReusableComonoids`), and none of them is restated through the adapter. C⁺,
+  R00's term category on all families, its empty family a formal terminal object
+  (`LocalisedStellar.TermCategory`), and C⁰, Fam_×(M) with a formal object `0`
+  (`LocalisedStellar.TermCategoryZero`), extend R00's term category and are not `C`: nothing here
+  is carried to them, or from them to `C`.
 - An exponential modality, or dependent comprehension: nothing here states or suggests either.
 - The types are in `Type`, not in an arbitrary universe, as in the modules imported.
 
-**The public surface.** All seven declarations are public: the three new ones,
+**The public surface.** All nine declarations are public: the three new ones,
 `comonoidCategory`, `Cotensor.fox_isProd` and `isProductIn_iff_isProd`, which are the headlines;
-and four of the promotion's rename map, `IsProductIn`, `Cotensor.isProductIn`,
-`CObj.eq_of_structure` and `IsProductIn.of_structure`.
+four of the promotion's rename map, `IsProductIn`, `Cotensor.isProductIn`, `CObj.eq_of_structure`
+and `IsProductIn.of_structure`; and the two that #468's S4 adds, `isTerminalIn_iff_isTerminal` and
+`Cotensor.no_isTerminal`.
 
 **Axioms** (`#print axioms`). `propext` and `Quot.sound` for `comonoidCategory`, `IsProductIn`,
-`isProductIn_iff_isProd`, `CObj.eq_of_structure` and `IsProductIn.of_structure`; `propext`,
-`Classical.choice` and `Quot.sound` for `Cotensor.fox_isProd` and `Cotensor.isProductIn`, through
-the pairing's `Classical.choose`. The four declarations of the map have the research's axioms.
+`isProductIn_iff_isProd`, `CObj.eq_of_structure`, `IsProductIn.of_structure` and
+`isTerminalIn_iff_isTerminal`; `propext`, `Classical.choice` and `Quot.sound` for
+`Cotensor.fox_isProd` and `Cotensor.isProductIn`, through the pairing's `Classical.choose`, and for
+`Cotensor.no_isTerminal`, through `Cotensor.no_terminal` and Fox's object `parObj`, whose
+comultiplication is chosen. The four declarations of the map have the research's axioms.
 
 **Records** (#58).
 - issuecomment-7224838632 records agent K's results by hand: the category `C` of commutative
@@ -138,12 +175,30 @@ its proof.
 
 **Imports.** The module imports the two modules that own what it uses:
 - `LocalisedStellar.FoxTheorem`, which owns `Cotensor`, `Cotensor.fox`, `Cotensor.pair`,
-  `Cotensor.parObj`, `Cotensor.proj₁_isCMor` and `Cotensor.proj₂_isCMor`; in its closure is
+  `Cotensor.parObj`, `Cotensor.proj₁_isCMor` and `Cotensor.proj₂_isCMor`, and, for #468's S4,
+  `Cotensor.IsTerminalIn` and `Cotensor.no_terminal`; in its closure is
   `LocalisedStellar.ComonoidCategory`, which owns `StarPoly`, `CObj`, `IsComonoid`, `IsCMor`,
   `PresDelta`, `PresEps` and the closure and unit lemmas;
-- `LocalisedStellar.CarrableTransfer`, which owns `CategoryData` and `CategoryData.IsProd`.
+- `LocalisedStellar.CarrableTransfer`, which owns `CategoryData`, `CategoryData.IsProd` and, from
+  #468's S4 on, `CategoryData.IsTerminal`.
 
-No declaration of the three libraries has the statement of a new one here (by type hash).
+No declaration of the three libraries has the statement of a new one here (by type hash), those of
+#468's S4 included.
+
+**Changes in #468's S4** (the plan of #468's section 2, issuecomment-7278319056, S4, approved with
+its constraints in issuecomment-7285254931). Two theorems are new; no other declaration changes,
+and the imports are unchanged.
+- *Terminal objects through the adapter*, in a section of their own after the products, as the
+  review of #462 (issuecomment-7256397472, follow-up 2) asks: `isTerminalIn_iff_isTerminal`, the
+  equivalence of `Cotensor.IsTerminalIn O T₀` with `(comonoidCategory S).IsTerminal O T₀`
+  (`CategoryData.IsTerminal`, new in `LocalisedStellar.CarrableTransfer`), by repacking the arrows
+  as elements of the subtype; and `Cotensor.no_isTerminal`, Theorem T read through it, with
+  `Cotensor.no_terminal`'s hypotheses. It is the one corollary of `Cotensor.no_terminal` that the
+  approval's constraints allow.
+- *Relative, and abstract.* Both keep the class `O` and the membership of `T₀`, as
+  `Cotensor.IsTerminalIn` does, and both are about any `S` with a cotensor. No form for R00 is
+  added, here or elsewhere: R00's `admCotensor_noTerminal`, `noTerminal_C`, `noTerminal_generated`
+  and `noTerminal_negPar` keep their statements, and R00, C⁺ and C⁰ stay apart (above).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -228,6 +283,40 @@ theorem Cotensor.isProductIn (T : Cotensor S) (X Y : CObj S) :
     ⟨T.proj₂ X Y, T.proj₂_isCMor X Y⟩).mpr (T.fox_isProd X Y)
 
 end Products
+
+/-! ## Terminal objects in `C`, as a view of the adapter -/
+
+section Terminal
+
+variable {α : Type} {S : StarPoly α}
+
+/-- **`Cotensor.IsTerminalIn` is `IsTerminal` in `comonoidCategory S`**: `T₀` is a terminal object
+of the full subcategory of `C` on the class `O`, among the comonoid morphisms, exactly when it is
+one relative to `O` in the category, the membership `O T₀` being part of both. The arrows are
+repacked as elements of the subtype of comonoid morphisms, and back. -/
+theorem isTerminalIn_iff_isTerminal (O : CObj S → Prop) (T₀ : CObj S) :
+    Cotensor.IsTerminalIn O T₀ ↔ (comonoidCategory S).IsTerminal O T₀ := by
+  constructor
+  · rintro ⟨hT₀, h⟩
+    refine ⟨hT₀, fun Z hZ => ?_⟩
+    obtain ⟨f, hf, hu⟩ := h Z hZ
+    exact ⟨⟨f, hf⟩, fun f' => Subtype.ext (hu f'.1 f'.2)⟩
+  · rintro ⟨hT₀, h⟩
+    refine ⟨hT₀, fun Z hZ => ?_⟩
+    obtain ⟨f, hu⟩ := h Z hZ
+    exact ⟨f.1, f.2, fun f' hf' => congrArg Subtype.val (hu ⟨f', hf'⟩)⟩
+
+/-- **Theorem T, as `IsTerminal` in `comonoidCategory S`**: if the two projections of `X ⅋ X`
+differ for every object `X` of a class `O` closed under `⅋`, no object is terminal relative to `O`
+in the category. It is `Cotensor.no_terminal`, with its hypotheses, read through
+`isTerminalIn_iff_isTerminal`. -/
+theorem Cotensor.no_isTerminal (T : Cotensor S) (O : CObj S → Prop)
+    (hO : ∀ X Y, O X → O Y → O (T.parObj X Y))
+    (hne : ∀ X : CObj S, O X → T.proj₁ X X ≠ T.proj₂ X X) :
+    ¬ ∃ T₀, (comonoidCategory S).IsTerminal O T₀ :=
+  fun ⟨T₀, h⟩ => T.no_terminal O hO hne ⟨T₀, (isTerminalIn_iff_isTerminal O T₀).mpr h⟩
+
+end Terminal
 
 /-! ## Objects with an equal structure -/
 
