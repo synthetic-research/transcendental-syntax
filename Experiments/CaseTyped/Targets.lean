@@ -45,9 +45,17 @@ parts of the definitions (the decision's requirements 1 and 5).
 as a signature instance); the copycat against `η_B` and `id_B` (H report l. 180); VH's A1, A1b, A2
 and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`, ll. 299–304); the
 negative singleton, the review's counterexample to the unrestricted Lemma B (the review of #474,
-issuecomment-7288615250, P1); `[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report l. 169; H report l. 452); VH's
-t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its output, ll. 7–10); and two rays at
-one `(site, sign)` counting as two.
+issuecomment-7288615250, P1); `[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report
+l. 169; H report l. 452); VH's t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its
+output, ll. 7–10); and two rays at one `(site, sign)` counting as two.
+
+**The audit of IC2–IC6 after the correction of Lemma B** (the review of #474). The unrestricted
+Lemma B was false, so each target that its record derives from it was re-read: `copoints`,
+`typeMembers`, `biorthogonalFormula` with `theorem2Formula`, `memberIffExhaustive` and `exactness`.
+Each statement stands, with the reason in its docstring: these targets apply Lemma B only to tests
+that some point passes (a co-point, or a test of a non-empty set of points), and such a test has no
+`−` ray at the site (`negativeTestRejection`), so the corrected `lemmaB` covers it. None of them was
+restated.
 
 **What the multiplicity fixture shows, and why at the level of shadows.** Under H3_c, two rays of
 one alternative at one `(site, sign)` can both be linked to one vertex only by two parallel edges,
@@ -78,11 +86,11 @@ fixtures restate script verdicts; that the definitions reproduce them is what th
 (plan §5, "Risks": "A spec fixture may disagree with a script verdict").
 
 **Ledger** (plan §4). Scope: base. Targets (kind target, lean target): `lemmaB` and
-`negativeTestRejection` (G0.lemmaB), `copoints` (G0.copoints), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
-`memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel`
-(G1.eqc), `copyLaw` (G1.D4) and `dEqualsDc` (G0.DDc). Calibrations: the fixtures and their
-constellations. Support: `rootSite`, `leafSite` and `theorem2Formula`. Supplied here: nothing.
-Generated here: nothing yet.
+`negativeTestRejection` (G0.lemmaB), `copoints` (G0.copoints), `typeMembers` (G0.members),
+`biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact,
+stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` (G1.D4) and `dEqualsDc` (G0.DDc).
+Calibrations: the fixtures and their constellations. Support: `rootSite`, `leafSite` and
+`theorem2Formula`. Supplied here: nothing. Generated here: nothing yet.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
 `CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
@@ -105,7 +113,13 @@ def leafSite (n : Nat) (b : Branch) : StableSite := .address (n, [b])
 /-- **Theorem 2's formula at `τ`, at the site `o`** (support; ledger G0.biorth; TFa record
 7230024791 §3; IF report ll. 157–159, Theorem 2_N): for every set `X` of points of `τ`, a point
 `[−o(t)]`, `t ∈ T_τ`, is a member of `X^⊥⊥` iff `⟦t⟧` contains some `⟦x⟧`, `x ∈ X`, and lies inside
-their union. -/
+their union.
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands, and did not rest on the unrestricted Lemma B. For `X` empty both sides are false:
+every interface test is a test of `X`, and no point passes `[] ⊎ []`. For `X` non-empty, a test of
+`X` passes a point, so it has no `−` ray at `o` (`negativeTestRejection`), and the corrected
+`lemmaB` gives its shape and its count, which is all the proof reads (TFa record §3). -/
 def theorem2Formula (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) : Prop :=
   ∀ X : SortCtx S → Term signature → Prop, (∀ Γ x, X Γ x → InT S Γ τ x) →
     ∀ Γ t, InT S Γ τ t →
@@ -166,7 +180,14 @@ def negativeTestRejection : Prop :=
 generated type `τ` at its own site `o`, the tests that every member of `⟦τ⟧` passes are, up to pads
 and renaming, `∅` and the nonempty exhaustive disjoint families of consumers (the total single
 consumers, `ε` among them, and the exhaustive splits); and each is `≃_c` to `∅` or to `ε` (by
-η-ref). -/
+η-ref).
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands. Its proof applies Lemma B to co-points only, and a co-point passes every point of
+`⟦τ⟧`, the closed points among them (the generated types are inhabited); so it has no `−` ray at `o`
+(`negativeTestRejection`), and the corrected `lemmaB` applies. TFa's classification already excludes
+the tests with a `−` ray (record 7230024791 §1: "No test with a blank star, a − ray, … is a
+co-point"). -/
 def copoints : Prop :=
   ∀ (τ : CaseSort genSignature.Base) (o : StableSite) (T : RawConstellation signature),
     (coPoints τ o T ↔ TestUniverse (Location.single o τ) T ∧
@@ -180,20 +201,35 @@ def copoints : Prop :=
 /-- **IC3, G1 and IC5, the members of a type** (target; ledger G0.members; TFa record 7230024791
 §3): the members of `⟦τ⟧ = Bas_τ^⊥⊥` at `{o : τ}`, in the typed universe, are exactly the
 constellations of the universe that are, up to pads and renaming, a point `[−o(t)]` with `t ∈ T_τ`:
-generic, partial and correlated points included. -/
+generic, partial and correlated points included.
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands. Its (⇒) half rests on a member passing `∅` and `ε`, which forces one star with one
+`−` ray (TFa record §3), and on `ε` being a test of the closed points, a case of the corrected
+`lemmaB` (`ε` has no `−` ray). Its (⇐) half is that every point passes every co-point, through
+`copoints`, audited above. -/
 def typeMembers : Prop :=
   ∀ (τ : CaseSort genSignature.Base) (o : StableSite) (Φ : RawConstellation signature),
     caseType τ o Φ ↔ UniverseOne (Location.single o τ) Φ ∧
       ∃ Γ t, InT genSignature Γ τ t ∧ LocalisedStellar.ErasedEquivalent Φ (point o t)
 
 /-- **IC5, Theorem 2, the biorthogonal formula** (target; ledger G0.biorth; TFa record 7230024791
-§3): at every generated type, `X^⊥⊥` is given by instance sets, for every set `X` of points. -/
+§3): at every generated type, `X^⊥⊥` is given by instance sets, for every set `X` of points.
+
+*Audited after the correction of Lemma B*: the statement stands; see `theorem2Formula`, which reads
+Lemma B only for the tests of a non-empty set of points, and those have no `−` ray at `o`. -/
 def biorthogonalFormula : Prop :=
   ∀ (τ : CaseSort genSignature.Base) (o : StableSite), theorem2Formula genSignature τ o
 
 /-- **IC6, member iff exhaustive**, (TS-H4) = (J-H6) (target; ledger G0.exhaustive; TFa record
 7230024791 §1): an R_c-admissible arrow `A → B` between generated types is a member of `⊢ A^⊥, B`
-exactly when it is exhaustive at its input. -/
+exactly when it is exhaustive at its input.
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands. Lemma B enters only through the co-points (`copoints`, audited above). TFa's proof
+reads the sequent's tests as the points at the input with the co-points at the output (B18); its
+(⇒) test, a point that no guard covers with `∅`, is one of them. That reading is the role swap of
+the transported sequent convention, which this proof now needs as a target of its own. -/
 def memberIffExhaustive : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
     κ a = some A → κ b = some B → ∀ f, RcAdmissible κ (arrowPlacement a b) f →
@@ -203,7 +239,12 @@ def memberIffExhaustive : Prop :=
 7238256438 §2; VIF report l. 13): over a finite sort signature with every base sort inhabited, and
 Z2 (built into `InT`), at every sort `τ`: (i) Theorem 2's formula holds for every set of points ⟺
 (ii) for every `t ∈ T_τ`, `V_τ ∖ ⟦t⟧` is empty or realisable ⟺ (iii) no `t ∈ T_τ` repeats a
-variable of an infinite sort. -/
+variable of an infinite sort.
+
+*Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
+statement stands. Its (i) is `theorem2Formula`, whose audit carries over to every sort signature:
+Lemma B is read only for the tests of a non-empty set of points, which have no `−` ray at `o`; (ii)
+and (iii) are about patterns alone. -/
 def exactness : Prop :=
   ∀ (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite), FiniteCtors S → BasesInhabited S →
     (theorem2Formula S τ o ↔ ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) ∧
@@ -501,12 +542,12 @@ def pointUnit : RawConstellation signature := point (rootSite 1) unitTerm
 /-- **The negative singleton: the test `[−o(⋆)]` against the point `[−o(⋆)]` at `{o : 1}`**
 (fixture; ledger G0.lemmaB; the review of #474, issuecomment-7288615250, P1, a hand derivation
 against these definitions; TFa record 7230024791 §1, its correction of 30 November 2026). The test
-is an interface test, since no two of its rays are dual, and the pair is in `PairUniverseCore`: no ray
-has a partner, so H3_c holds vacuously. The two stars stand apart, so there are two shadow classes.
-And the test is `~E` to no family of consumers with blank stars: `~E` keeps the sign of a site ray,
-and those families have no `−` ray. So the pair meets every hypothesis of the unrestricted Lemma B
-(with `t = ⋆ ∈ T_1`) and its conclusion fails: the counterexample that restricts `lemmaB` to the
-tests with no `−` ray at the site, an instance of `negativeTestRejection`. -/
+is an interface test, since no two of its rays are dual, and the pair is in `PairUniverseCore`: no
+ray has a partner, so H3_c holds vacuously. The two stars stand apart, so there are two shadow
+classes. And the test is `~E` to no family of consumers with blank stars: `~E` keeps the sign of a
+site ray, and those families have no `−` ray. So the pair meets every hypothesis of the unrestricted
+Lemma B (with `t = ⋆ ∈ T_1`) and its conclusion fails: the counterexample that restricts `lemmaB` to
+the tests with no `−` ray at the site, an instance of `negativeTestRejection`. -/
 def fixtureNegativeSingleton : Prop :=
   TestUniverse locUnit pointUnit ∧ PairUniverseCore locUnit pointUnit pointUnit ∧
     ShadowClassCount locUnit pointUnit pointUnit 2 ∧
