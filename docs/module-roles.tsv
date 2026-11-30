@@ -421,6 +421,8 @@ Experiments.CaseTyped.Sorts	X
 Experiments.CaseTyped.Patterns	X
 Experiments.CaseTyped.Constellations	X
 Experiments.CaseTyped.Bundles	X
+Experiments.CaseTyped.Diagrams	X
+Experiments.CaseTyped.Shadows	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

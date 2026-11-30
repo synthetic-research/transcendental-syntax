@@ -3,6 +3,8 @@ import Experiments.CaseTyped.Sorts
 import Experiments.CaseTyped.Patterns
 import Experiments.CaseTyped.Constellations
 import Experiments.CaseTyped.Bundles
+import Experiments.CaseTyped.Diagrams
+import Experiments.CaseTyped.Shadows
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
