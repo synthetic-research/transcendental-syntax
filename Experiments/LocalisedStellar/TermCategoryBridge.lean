@@ -18,7 +18,7 @@ as printed; (c) stays the established reconstruction in the main library.
 `TermCategoryBridge`: the transported statements and the equivalence theorem, against TermCategory
 on its objects `ObC`. `C` is read through E6's adapter `comonoidCategory (admStar hMGU)`, under the
 bridge's name `TermCategoryBridge.comonoidCat`, and TermCategory through
-`TermCategoryBridge.termCat`.
+`TermCategoryBridge.termCat` (`LocalisedStellar.TermCategoryData`'s from #468's S2 on).
 
 **What it proves**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with the probes'
 helpers in its sub-namespace `TermCategoryBridge`.
@@ -67,10 +67,11 @@ helpers in its sub-namespace `TermCategoryBridge`.
   `pair` (`TermCategoryBridge.pair_appendIso`). TermCategory's `snd`, `pair` and their laws
   `fst_pair`, `snd_pair` and `pair_fst_snd` are added at TermCategory's owner,
   `LocalisedStellar.TermCategory`, by this PR.
-- *The tools*: `C`'s own notions and their bridges, the three categories and the two transfers, the
-  stages, the products, the slices and the reindexings of TermCategory's families (`reindex`, the
-  isomorphisms `single`, `single'`, `appendIso`, `starIso`), and `groundSigma` on `FamHom`
-  (`TermCategoryBridge.groundAtt`, `famGroundSigma`, `famGroundSigma_exists`,
+- *The tools*: `C`'s own notions and their bridges, the three categories (`termCat` with
+  TermCategory's bridges in `LocalisedStellar.TermCategoryData`, from #468's S2 on) and the two
+  transfers, the stages, the products, the slices and the reindexings of TermCategory's families
+  (`reindex`, the isomorphisms `single`, `single'`, `appendIso`, `starIso`), and `groundSigma` on
+  `FamHom` (`TermCategoryBridge.groundAtt`, `famGroundSigma`, `famGroundSigma_exists`,
   `famGroundSigma_matches`); listed under the public surface below.
 
 **One category and one product source** (the reviews of #453, #455, #460, #462, #463 and #464).
@@ -97,7 +98,9 @@ helpers in its sub-namespace `TermCategoryBridge`.
   identities, composite and laws, it is `termCat` reindexed along `ctxOfList`, and its data are
   TermCategory's. TermCategory's own predicates (`Cone`, `HasPullback`, `Carrable`) are
   `CategoryData`'s in `termCat` (`termHasPullback_iff`, `termCarrable_iff`, `termNoCone_iff`, and
-  `termNoWeak`, one way).
+  `termNoWeak`, one way). From #468's S2 on, `termCat` and these four bridges are
+  `LocalisedStellar.TermCategoryData`'s, under their names, below TermCategory's F3.4 module, which
+  reads TermCategory's generic lemmas from `CategoryData`'s through them.
 - *The two transfers* are instances of E0's `FullyFaithfulTransfer`: `famFTransfer` (K3, E9's
   `famF_fullyFaithful`) from `familyCat` to `comonoidCat`, and `identificationTransfer` (E7's
   identification) from `familyCat` to `termCat`, which is the identity on every hom-set.
@@ -157,8 +160,9 @@ helpers in its sub-namespace `TermCategoryBridge`.
   The statements over all lists, `TermCategoryBridge.familyCat`, `fam_isProd`, the `groundSigma`
   lemmas and the `appendIso` lemmas, include the empty lists, where it is a hom of C⁺, not an arrow
   between objects of `Fam_×(M)` or of R00's `C`.
-- `cNoWeak` and `termNoWeak` go one way, from `NoWeak` to its reading on cones and from
-  TermCategory's statement to `NoWeak`; they are not equivalences.
+- `cNoWeak`, and `termNoWeak` (`LocalisedStellar.TermCategoryData`'s from #468's S2 on), go one
+  way, from `NoWeak` to its reading on cones and from TermCategory's statement to `NoWeak`; they are
+  not equivalences.
 - `IsFamGroundSigma f k₀ σ` characterises TermCategory's `groundSigma` on `FamHom`, by the values
   of the attachment and the terms; `TermCategoryBridge.famGroundSigma` is a witness.
 - `parProj₁` and `TermCategoryBridge.parProj₂` are Fox's projections of `(admCotensor hMGU).parObj`,
@@ -172,9 +176,10 @@ in `C`'s notions (`CIsIso`, `parProj₁`, `CCone`, `CCone.IsPullback`, `CHasPull
 and the four slice notions) and the product lemmas (`TermCategoryBridge.IsProd`,
 `isProd_of_isProductIn`, `isIso_id`, `cancel_left`, `isProd_postIso`, `isProd_iso`,
 `isProd_assoc` and `iso_famObj_append`), 18 declarations, it is implicit, read off the arrows'
-types, as on the research branch. The 43 others do not take it. Beyond it, and the indices, lists,
-families, objects, arrows, terms, homs and classes of stages that each statement names, the
-theorems assume exactly:
+types, as on the research branch. The 38 others do not take it, nor did the five that #468's S2
+moved to `LocalisedStellar.TermCategoryData` (`TermCategoryBridge.termCat` and TermCategory's four
+bridges), whose hypotheses its header states. Beyond it, and the indices, lists, families, objects,
+arrows, terms, homs and classes of stages that each statement names, the theorems assume exactly:
 - `TermCategoryBridge.isProd_of_isProductIn`: `IsProductIn X Y P p₁ p₂`; `cancel_left`:
   `CIsIso u` and `u.comp a = u.comp b`; `isProd_postIso`: `IsProd p₁ p₂`, `CIsIso u` and
   `CIsIso v`; `isProd_iso`: `IsProd p₁ p₂` and `IsProd q₁ q₂`; `isProd_assoc`: `IsProd a q`,
@@ -187,8 +192,7 @@ theorems assume exactly:
 - `TermCategoryBridge.reindex` and `reindex_isIso`: `hlen : Γ.len = Δ.len` and `hsort`, the sorts
   agreeing along `Fin.cast hlen`;
 - `TermCategoryBridge.ctx_cases`: `ObC B`; `cNoWeak`: `NoWeak` in `comonoidCat`, `Ob R` and that
-  every cone from `S` factors through `c`; `termNoWeak`: the conclusion of TermCategory's
-  `no_weak_pullback_of_ground` for `p` and `σ`;
+  every cone from `S` factors through `c`;
 - `TermCategoryBridge.famProjection`: carrability of `famF f` with the reusable stages;
   `projection_of_carrable`: `IsReusable hMGU E`, `IsReusable hMGU Γ` and carrability of `p`;
   `carrable_parProj`: `IsReusable hMGU B` and `CIsIso θ`;
@@ -266,16 +270,18 @@ F3.6. Each refutes the specific construction, not every conceivable one.
   objects in `C` (all of them) and `ObC` in TermCategory.
 - Anything about other regimes.
 
-**The public surface.** All 94 declarations are public: the 87 that the promotion's map ports (67
-essential, 19 discharged, and `TermCategoryBridge.reach_all`, kept by the re-audit), the new
-`famF_isEquivalence`, and six new lemmas that the reviews asked for
-(`TermCategoryBridge.cIsIso_iff`, `isProd_iff`, `ctxOfList_append`,
-`TermCategoryBridge.appendIso_eq_cast`, `snd_appendIso` and `pair_appendIso`). With the fields
-of the structures `CCone` (`fst`, `snd`, `comm`) and `CSliceCone` (`toCCone`, `over`):
+**The public surface.** All 89 declarations are public: the 87 that the promotion's map ports (67
+essential, 19 discharged, and `TermCategoryBridge.reach_all`, kept by the re-audit) but five,
+`TermCategoryBridge.termCat` and TermCategory's four bridges, which are
+`LocalisedStellar.TermCategoryData`'s from #468's S2 on; the new `famF_isEquivalence`; and six new
+lemmas that the reviews asked for (`TermCategoryBridge.cIsIso_iff`, `isProd_iff`,
+`ctxOfList_append`, `TermCategoryBridge.appendIso_eq_cast`, `snd_appendIso` and
+`pair_appendIso`). With the fields of the structures `CCone` (`fst`, `snd`, `comm`) and
+`CSliceCone` (`toCCone`, `over`):
 - `C`'s notions: `CIsIso`, `parProj₁`, `CCone`, `CCone.IsPullback`, `CHasPullback`, `CCarrable`,
   `CSliceCone`, `CSliceCone.IsPullback`, `CHasSlicePullback`, `CSliceCarrable`;
-- the categories and the transfers: `TermCategoryBridge.familyCat`, `termCat`, `comonoidCat`,
-  `famFTransfer`, `identificationTransfer`;
+- the categories and the transfers: `TermCategoryBridge.familyCat`, `comonoidCat`, `famFTransfer`,
+  `identificationTransfer`;
 - essential surjectivity: `leafAtoms`, `TermCategoryBridge.leafAtoms_length`, `leafAtoms_ne_nil`,
   `leafAtoms_parList`, `leafAtoms_spec`, `negParIsoFamObj`, `reusableIsoFamObj`;
 - products: `TermCategoryBridge.IsProd`, `isProd_iff`, `isProd_of_isProductIn`, `isIso_id`,
@@ -287,8 +293,7 @@ of the structures `CCone` (`fst`, `snd`, `comm`) and `CSliceCone` (`toCCone`, `o
 - the stages: `TermCategoryBridge.famObj_reusable`, `reach_reusable`, `reach_famObj`, `reach_all`,
   `ctx_cases`, `reach_obC`, `reach_ctxOfList`;
 - the bridges of the notions: `TermCategoryBridge.cIsIso_iff`, `cHasPullback_iff`,
-  `cCarrable_iff`, `cNoCone_iff`, `cNoWeak`, `termHasPullback_iff`, `termCarrable_iff`,
-  `termNoCone_iff`, `termNoWeak`, `cHasSlicePullback_iff`, `cSliceCarrable_iff`;
+  `cCarrable_iff`, `cNoCone_iff`, `cNoWeak`, `cHasSlicePullback_iff`, `cSliceCarrable_iff`;
 - the reindexings and the list projections: `TermCategoryBridge.reindex`, `reindex_isIso`,
   `single`, `single'`, `appendIso`, `starIso`, `single_isIso`, `single'_isIso`, `appendIso_isIso`,
   `starIso_isIso`, `fst_appendIso`, `indexDotX_eq`, `indexDotX_comp`, `ctxOfList_append`,
@@ -405,6 +410,23 @@ its constraints in issuecomment-7285254931). Every name and every statement is u
   adapter's `IsIso`, the five lemmas' name the lemmas they wrap, and the paragraphs on `C`'s notions
   and on the product source say both.
 
+**Changes in #468's S2** (the plan of #468's section 2, issuecomment-7278319056, S2, approved with
+its constraints in issuecomment-7285254931). Five declarations move out; no other declaration, no
+statement and no import changes.
+- *`TermCategoryBridge.termCat` and TermCategory's four bridges*, `termHasPullback_iff`,
+  `termCarrable_iff`, `termNoCone_iff` and `termNoWeak`, move to the new
+  `LocalisedStellar.TermCategoryData`, with their full names, statements, values, proofs and
+  docstrings unchanged. That module is below TermCategory's F3.4 module,
+  `LocalisedStellar.TermCategoryCarrable`, which imports it, so that TermCategory's
+  `Hom.IsIso.comp`, `carrable_of_isIso` and `Carrable.comp_isIso` can be `CategoryData`'s lemmas
+  read in `termCat` instead of proofs of their own (the plan's choice 2, as approved). This module
+  has it in its closure, through `LocalisedStellar.TermCategoryZero`, and uses the five under the
+  same names; the variable declaration of the four bridges goes with them.
+- *Headings*: those of sections 2 and 8 say where the five are.
+- *The header*: the public surface (89 declarations), the count of those that do not take `hMGU`
+  (38), the hypotheses, the paragraphs that name `termCat` and the four bridges, and the imports'
+  closure.
+
 **Imports.** The module imports the two modules that own what it uses and that neither imports,
 minimised by the build and CheckImports, as the probe `Probe/R00BridgeStatements.lean` imported
 their research forms (`Probe/R00GeneralK3.lean` and `Probe/FamMZero.lean`):
@@ -423,9 +445,12 @@ their research forms (`Probe/R00GeneralK3.lean` and `Probe/FamMZero.lean`):
   E1's `LocalisedStellar.NegParArrows` (`IsNegPar`), and the main library's `Formula.leafRoutes`;
 - `LocalisedStellar.TermCategoryZero` (E11), which owns `indexDotX`, `fin_one_eq`, `star`,
   `groundSigma`, `carrableZero_iff`, `carrableZero_indexDotX`, `not_carrable_indexDotX`,
-  `no_weak_pullback_of_ground` and `not_carrable_of_ground`; in its closure is
+  `no_weak_pullback_of_ground` and `not_carrable_of_ground`; in its closure are
   `LocalisedStellar.TermCategoryCarrable` (`carrable_iff_injective_X`, `carrable_iff_projection`,
-  `obC_append`). It adds only itself and `TermCategoryCarrable` to the first one's closure.
+  `obC_append`) and, from #468's S2 on, `LocalisedStellar.TermCategoryData`
+  (`TermCategoryBridge.termCat`, `termHasPullback_iff`, `termCarrable_iff`, `termNoCone_iff`,
+  `termNoWeak`). It adds only itself, `TermCategoryCarrable` and `TermCategoryData` to the first
+  one's closure.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -521,7 +546,10 @@ def CSliceCarrable (Ob : CObj (admStar hMGU) → Prop) (γ : CHom hMGU Γ B₀) 
 
 end CNotions
 
-/-! ## 2. The three categories, as `CategoryData` -/
+/-! ## 2. The three categories, as `CategoryData`
+
+The third, `TermCategoryBridge.termCat`, TermCategory as `CategoryData`, is
+`LocalisedStellar.TermCategoryData`'s from #468's S2 on, under its name. -/
 
 /-- **K3's list view of C⁺, as `CategoryData`**, on all lists, the empty one included: `FamHom`,
 `FamHom.comp`, `FamHom.id` and their laws. `FamHom δs γs` abbreviates
@@ -537,19 +565,6 @@ def TermCategoryBridge.familyCat : CategoryData where
   id_comp := FamHom.id_comp
   comp_id := FamHom.comp_id
   assoc h g f := (FamHom.comp_assoc h g f).symm
-
-/-- **C⁺, TermCategory on all families, in its canonical presentation, as `CategoryData`**:
-TermCategory's `Ctx`, `Hom`, `Hom.comp`, `Hom.id` and its laws, the empty family included, which is
-C⁺'s formal terminal object (`TermCategory.ObCPlus`). R00's term category `Fam_×(M)` is its full
-subcategory on the nonempty families, the objects `TermCategory.ObC`. -/
-def TermCategoryBridge.termCat : CategoryData where
-  Obj := TermCategory.Ctx
-  Hom := TermCategory.Hom
-  comp g f := g.comp f
-  id := TermCategory.Hom.id
-  id_comp := TermCategory.Hom.id_comp
-  comp_id := TermCategory.Hom.comp_id
-  assoc := TermCategory.Hom.comp_assoc
 
 /-- **`C`, as `CategoryData`**: E6's adapter `comonoidCategory (admStar hMGU)` itself, under the
 bridge's name. Its objects are `CObj (admStar hMGU)`, its arrows E8's `CHom`, with `CHom.comp`,
@@ -985,7 +1000,10 @@ theorem TermCategoryBridge.reach_ctxOfList :
 
 end Stages
 
-/-! ## 8. The notions of `C` and of TermCategory are those of `CategoryData` -/
+/-! ## 8. The notions of `C` and of TermCategory are those of `CategoryData`
+
+TermCategory's, `TermCategoryBridge.termHasPullback_iff`, `termCarrable_iff`, `termNoCone_iff` and
+`termNoWeak`, are `LocalisedStellar.TermCategoryData`'s from #468's S2 on, under their names. -/
 
 section Bridges
 
@@ -1027,40 +1045,6 @@ theorem TermCategoryBridge.cNoWeak {Ob : CObj (admStar hMGU) → Prop} {S : CObj
     (hc : ∀ d : CCone p σ S, ∃ m : CHom hMGU S R, c.fst.comp m = d.fst ∧ c.snd.comp m = d.snd) :
     False :=
   h R hR ⟨c.fst, c.snd, c.comm⟩ fun d => hc ⟨d.fst, d.snd, d.comm⟩
-
-variable {E Γ Δ : TermCategory.Ctx}
-
-/-- **TermCategory's `HasPullback` is `HasPullback` in `TermCategoryBridge.termCat`.** -/
-theorem TermCategoryBridge.termHasPullback_iff (Ob : TermCategory.Ctx → Prop)
-    (p : TermCategory.Hom E Γ) (σ : TermCategory.Hom Δ Γ) :
-    TermCategory.HasPullback Ob p σ ↔ termCat.HasPullback Ob p σ := by
-  constructor
-  · rintro ⟨P, hP, c, hc⟩
-    exact ⟨P, hP, ⟨c.fst, c.snd, c.comm⟩, fun D hD d => hc D hD ⟨d.fst, d.snd, d.comm⟩⟩
-  · rintro ⟨P, hP, c, hc⟩
-    exact ⟨P, hP, ⟨c.fst, c.snd, c.comm⟩, fun D hD d => hc D hD ⟨d.fst, d.snd, d.comm⟩⟩
-
-/-- **TermCategory's `Carrable` is `Carrable` in `TermCategoryBridge.termCat`.** -/
-theorem TermCategoryBridge.termCarrable_iff (Ob : TermCategory.Ctx → Prop)
-    (p : TermCategory.Hom E Γ) : TermCategory.Carrable Ob p ↔ termCat.Carrable Ob p :=
-  ⟨fun h Δ hΔ σ => (termHasPullback_iff Ob p σ).mp (h Δ hΔ σ),
-    fun h Δ hΔ σ => (termHasPullback_iff Ob p σ).mpr (h Δ hΔ σ)⟩
-
-/-- **Having no TermCategory `Cone` is `NoCone` in `TermCategoryBridge.termCat`.** -/
-theorem TermCategoryBridge.termNoCone_iff (Ob : TermCategory.Ctx → Prop)
-    (p : TermCategory.Hom E Γ) (σ : TermCategory.Hom Δ Γ) :
-    (∀ D, Ob D → TermCategory.Cone p σ D → False) ↔ termCat.NoCone Ob p σ :=
-  ⟨fun h D hD d => h D hD ⟨d.fst, d.snd, d.comm⟩, fun h D hD d => h D hD ⟨d.fst, d.snd, d.comm⟩⟩
-
-/-- **The conclusion of TermCategory's `no_weak_pullback_of_ground` is `NoWeak` in
-`TermCategoryBridge.termCat`**, for all apexes: one way, from the conclusion to `NoWeak`. -/
-theorem TermCategoryBridge.termNoWeak {S : TermCategory.Ctx} {p : TermCategory.Hom E Γ}
-    {σ : TermCategory.Hom Δ Γ}
-    (h : ∀ (R : TermCategory.Ctx) (c : TermCategory.Cone p σ R),
-      (∀ d : TermCategory.Cone p σ S, ∃ m : TermCategory.Hom S R,
-        c.fst.comp m = d.fst ∧ c.snd.comp m = d.snd) → False) :
-    termCat.NoWeak (fun _ => True) p σ S :=
-  fun R _ c hc => h R ⟨c.fst, c.snd, c.comm⟩ fun d => hc ⟨d.fst, d.snd, d.comm⟩
 
 end Bridges
 

@@ -1,4 +1,4 @@
-import Experiments.LocalisedStellar.TermCategory
+import Experiments.LocalisedStellar.TermCategoryData
 
 /-!
 # R00's term category Fam_×(M): the carrable maps (F3.4)
@@ -127,8 +127,17 @@ unchanged but for the following.
   `Term.ground_iff_forall_not_hasVar`.
 - *Docstrings.* The module header is new.
 
-**Imports.** `LocalisedStellar.TermCategory`, as the probe imported `Probe.FamM`. Everything else
-that the proofs use is in its import closure: `FreeTermLifts.Subterm` and
+**Changes in #468's S2** (the plan of #468's section 2, issuecomment-7278319056, S2, approved with
+its constraints in issuecomment-7285254931). No statement or name changes.
+- *The import* is `LocalisedStellar.TermCategoryData`, for `LocalisedStellar.TermCategory`, which
+  it imports: TermCategory's `Hom.IsIso.comp`, which `carrable_iff_projection` uses, is that
+  module's from S2 on, beside `TermCategoryBridge.termCat`. The proof of `carrable_iff_projection`
+  is unchanged.
+
+**Imports.** `LocalisedStellar.TermCategoryData`, from #468's S2 on, for `Hom.IsIso.comp`; it
+imports `LocalisedStellar.TermCategory`, which this module imported until then, as the probe
+imported `Probe.FamM`, and `LocalisedStellar.CarrableTransfer`. Everything else that the proofs use
+is in TermCategory's import closure: `FreeTermLifts.Subterm` and
 `FreeTermLifts.subterm_subst_of_hasVar`, `Term.Ground` and `Term.ground_iff_forall_not_hasVar`,
 `LocalisedStellar.indexTerm` and `LocalisedStellar.ground_dot_indexTerm`, and the vehicle terms.
 -/
