@@ -83,19 +83,28 @@ routes `π_s`, `M = parList (j :: l′)`, with the leaf routes `π′_k`, `±r(�
   `UnaryComposites.isCMor_of_eq`).
 
 **The tools**, in the module namespace `ExplicitRepresentative`, stated for any homs, roots and
-indices: the rays at any roots (`held`, `out`, `rays`, `rays_zero_one`, `rays_reloc`,
-`rays_varBound`, `subst_out`); the hom on the outputs after the first and the unpacked pairing
-(`tail`, `qOut`, `qRays`, `held_cons`, `route_succ_nat`, `route_succ`, `route_zero`, `qOut_succ`,
-`qRays_reloc`); the composites (`admissible_of_qRays`, `repComp_outer`, `repComp_gen`,
-`repComp_cot`); the data of the cut at the compound output (`cutStar`, `cutPos`, `mem_held`,
-`nodup_held`, `cutPos_lt`, `cutRay_eq`, `kept`, `finRange_cast`, `genHeld`, `genFused_eq`); and the
-class (`famTail_famF`, `isCMor_of_structure`, `cls`).
+indices: the one constructor of the stars, at any roots, and its tools (`held`, `out`, `rays`,
+`rays_zero_one`, `rays_reloc`, `rays_varBound`, `subst_out`); the hom on the outputs after the
+first and the unpacked pairing (`tail`, `qOut`, `qRays`, `held_cons`, `route_succ_nat`,
+`route_succ`, `route_zero`, `qOut_succ`, `qRays_reloc`); the composites (`admissible_of_qRays`,
+`repComp_outer`, `repComp_gen`, `repComp_cot`); the data of the cut at the compound output
+(`cutStar`, `cutPos`, `mem_held`, `nodup_held`, `cutPos_lt`, `cutRay_eq`, `kept`, `finRange_cast`,
+`genHeld`, `genFused_eq`); and the class (`famTail_famF`, `isCMor_of_structure`, `cls`).
 
 **What some names mean, exactly.**
 - `explicitRays f s` is the star of the input leaf `s` as a list of rays: the ray order (the input
   ray first, then the outputs in increasing `k`) is a choice, that of E9's `Decomposition.rays`,
   and it is not canonical, since classes are taken up to `~ps`, which matches the rays of each star
   by a bijection.
+- `explicitRays f s` is `ExplicitRepresentative.rays f 0 1 s` by definition, from #468's C3 on:
+  `ExplicitRepresentative.rays f r₀ r₁` is the one constructor of the stars, at any roots, and
+  `explicitRays` its view at the roots `0, 1` (`rays_zero_one`, by definition). The categorical
+  `famF f` and this representative stay two things, linked by the proved equation
+  `famF_eq_cls_explicitRays`.
+- `ExplicitRepresentative.held f s`, the outputs that the star of `s` holds, is the cut layer's
+  fibre enumeration `genHeldLeaves` (`LocalisedStellar.GeneralMultiCut`) of `φ`, read at the leaves
+  of `parList (i :: l)` through `Fin.cast` along E9's `Decomposition.leafRoutes_length`, from
+  #468's C3 on.
 - `famF_eq_cls_explicitRays` and `explicitRays_isCMor` are existential in the admissibility proof
   `h`, as the research statements are; `explicitRays_isAdmissibleArrow` gives one, and by proof
   irrelevance any `h` gives the same class.
@@ -269,10 +278,11 @@ but for these.
   statements keep their text. `ExplicitRepresentative.genFused_eq`, `held_cons`, `cutRay_eq` and
   `repComp_outer`, and the definition `explicitRays`, which PP's addendum (§3) listed as items that
   a later change of `FamHom` would restate, keep their text, type hashes and binders, and
-  `explicitRays` its value hash. One value changes, declared: `ExplicitRepresentative.tail`'s
-  anonymous constructor now builds a `TermCategory.Hom` (`TermCategory.Hom.mk`, its fields over
-  `Fin (ctxOfList (j′ :: l″)).len`) where the probe's built its structure `FamHom`, with the same
-  text, type and fields.
+  `explicitRays` its value hash, as E10 ported them (#468's C3 changes `explicitRays`' value, and
+  `cutRay_eq`'s type hash nominally: below). One value changes, declared:
+  `ExplicitRepresentative.tail`'s anonymous constructor now builds a `TermCategory.Hom`
+  (`TermCategory.Hom.mk`, its fields over `Fin (ctxOfList (j′ :: l″)).len`) where the probe's built
+  its structure `FamHom`, with the same text, type and fields.
 - The probe's `example`s, on closed homs by `rfl`, are not ported (they are not rows; one of them
   uses the bridge's `famIndexDotX`, E12's).
 - The module header is new. Docstrings are made exact, with no change to any statement: the
@@ -282,6 +292,40 @@ but for these.
   `isAdmissibleArrow_par_iff`, not the main library's; `explicitRaysOneOutput`'s, `tail`'s, `cls`'s
   and the headlines' say what they state and use; and the four lemmas the probe left without one
   have one. Lines longer than 100 characters after the renames are broken, with no other change.
+
+**Changes in #468's C3**: one parameterised constructor of the explicit rays (the plan,
+issuecomment-7272529235, C3; its review, issuecomment-7272779396; the review of #466,
+issuecomment-7260771042, "Architecture", item 3). Every statement is unchanged, and so are the
+names.
+- *`explicitRays` is the view at the roots `0, 1` of `ExplicitRepresentative.rays`*, a declared
+  change of value: `explicitRays f s` is `ExplicitRepresentative.rays f 0 1 s`. It was written out,
+  `+0(π_s)(x)` followed by the output rays at the root `1` of the outputs that the star holds, with
+  the filter of `held` and the rays of `out` inlined; `rays_zero_one` equated the two by `rfl`, and
+  now holds by definition. The new value is equal to the old one by definition, `held`'s new value
+  (below) included. `ExplicitRepresentative.held`, `out` and `rays` come first in the module, so
+  that `explicitRays` can be defined through them.
+- *`ExplicitRepresentative.held` is the cut layer's fibre enumeration*, a declared change of value:
+  `held f s` is `genHeldLeaves φ' s`, the outputs `k` with `φ' k = s`, for
+  `φ' k = Fin.cast (Decomposition.leafRoutes_length i l).symm (f.φ k)`, `φ k` cast to the leaves of
+  `parList (i :: l)`. It was
+  `(List.finRange (j :: l′).length).filter fun k => decide ((f.φ k).val = s.val)`, equal to the new
+  value by definition: Lean core decides an equality of `Fin`s by deciding that of their values, and
+  `Fin.cast` keeps the value. The two conditions still differ as terms, so the proofs that rewrite
+  with them change (below). It takes one cast, on the values of `φ`. `genHeld` keeps its
+  statement, now the transport of one fibre enumeration to the other along `Fin.cast` of the
+  outputs.
+- *The proofs that unfold the two definitions*: `explicitRaysOneOutput` unfolds `rays`, `held`,
+  `genHeldLeaves` and `out` as well; it and `held_cons` read the decided equality of `Fin`s as the
+  equality of their values (`decide_eq_decide`, `Fin.ext_iff`); `mem_held` and `genHeld` unfold
+  `genHeldLeaves`; `kept` takes the star of a held output from the filter, with no `Fin.ext`.
+  `nodup_held`'s source is unchanged; its term holds `held`'s new filter.
+- *Auxiliary proofs*, a remark: Lean names an auxiliary proof (here those of the bounds for `π_s`
+  and `π′_k`, and of the cast along `Decomposition.leafRoutes_length`) after the first declaration
+  of the module that needs it. With `held`, `out` and `rays` first, those are named after them
+  (`ExplicitRepresentative.held._proof_1`, `out._proof_1`, `out._proof_2`, `rays._proof_1`,
+  `rays._proof_2`), where they were named after `explicitRays` (`explicitRays._proof_1` to
+  `_proof_5`). The statements of `kept`, `cutRay_eq` and `route_succ`, and the equations of `out`
+  and `rays`, cite them: proofs of the same statements.
 
 **Imports.** The module imports the two modules that own what it uses, minimised by the build and
 CheckImports; when this module was ported, neither was in the other's closure:
@@ -320,28 +364,57 @@ namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
 
+/-! ## The constructor, at any roots -/
+
+section Constructor
+
+variable {i : Nat} {l : List Nat} {j : Nat} {l' : List Nat}
+
+/-- **The outputs that the star of the input leaf `s` holds**: the `k` with `φ k = s`, in increasing
+order. It is the cut layer's fibre enumeration, `genHeldLeaves`, of `φ` read at the leaves of
+`parList (i :: l)`: `φ k` is cast along E9's `Decomposition.leafRoutes_length`. -/
+def ExplicitRepresentative.held (f : FamHom (i :: l) (j :: l'))
+    (s : Fin (parList (i :: l)).leafRoutes.length) :
+    List (Fin (j :: l').length) :=
+  genHeldLeaves (fun k => Fin.cast (Decomposition.leafRoutes_length i l).symm (f.φ k)) s
+
+/-- **The output ray of `k` at the root `r`**: `−r(π′_k)(t_k)`. -/
+def ExplicitRepresentative.out (f : FamHom (i :: l) (j :: l')) (r : Nat)
+    (k : Fin (j :: l').length) :
+    Term signature :=
+  siteRay false
+    (.address (r,
+      (parList (j :: l')).leafRoutes[Fin.cast (Decomposition.leafRoutes_length j l').symm k]))
+    (f.t k)
+
+/-- **The star of the input leaf `s` at the roots `r₀, r₁`**: `+r₀(π_s)(x)`, then the output rays
+at `r₁` of the outputs that it holds. The one constructor of the representative's stars:
+`explicitRays` is its view at the roots `0, 1`. -/
+def ExplicitRepresentative.rays (f : FamHom (i :: l) (j :: l')) (r₀ r₁ : Nat)
+    (s : Fin (parList (i :: l)).leafRoutes.length) : List (Term signature) :=
+  siteRay true (.address (r₀, (parList (i :: l)).leafRoutes[s])) X ::
+    (ExplicitRepresentative.held f s).map (ExplicitRepresentative.out f r₁)
+
+end Constructor
+
 /-! ## The explicit representative -/
 
 /-- **The explicit representative of `famF f`, star by star.** For `f : FamHom (i :: l) (j :: l′)`
 and the input leaf `s`, the star is `+0(π_s)(x)`, followed by `−1(π′_k)(t_k)` for each output `k`
 with `φ k = s`, in increasing `k`. An input that no output uses keeps the discard `[+0(π_s)(x)]`.
 The star of `s` carries exactly the outputs `k` with `f.φ k = s`, whatever their terms, ground ones
-included: the input occurrence is part of the data.
+included: the input occurrence is part of the data. It is the view at the roots `0, 1` of the one
+parameterised constructor, `ExplicitRepresentative.rays f 0 1 s`.
 
 The indices. The stars are indexed by the leaves of `parList (i :: l)`, as in E9's
 `Decomposition.rays`, while `f` is indexed by `Fin (i :: l).length` and `Fin (j :: l′).length`. The
 lengths agree, but not by definition (E9's `Decomposition.leafRoutes_length`). So `φ k = s`
-compares the values, and `π′_k` reads the leaf routes of `parList (j :: l′)` at `k` through
-`Fin.cast`. -/
+compares the values (`ExplicitRepresentative.held`), and `π′_k` reads the leaf routes of
+`parList (j :: l′)` at `k` through `Fin.cast` (`ExplicitRepresentative.out`). -/
 def explicitRays {i : Nat} {l : List Nat} {j : Nat} {l' : List Nat}
     (f : FamHom (i :: l) (j :: l')) (s : Fin (parList (i :: l)).leafRoutes.length) :
     List (Term signature) :=
-  siteRay true (.address (0, (parList (i :: l)).leafRoutes[s])) X ::
-    ((List.finRange (j :: l').length).filter fun k => decide ((f.φ k).val = s.val)).map fun k =>
-      siteRay false
-        (.address (1,
-          (parList (j :: l')).leafRoutes[Fin.cast (Decomposition.leafRoutes_length j l').symm k]))
-        (f.t k)
+  ExplicitRepresentative.rays f 0 1 s
 
 /-! ## One output -/
 
@@ -357,9 +430,13 @@ theorem explicitRaysOneOutput :
         Decomposition.rays (parList (i :: l)) 0 1 (f.φ ⟨0, Nat.zero_lt_one⟩).val
           (f.t ⟨0, Nat.zero_lt_one⟩) s := by
   intro i l j f s
-  unfold explicitRays Decomposition.rays
+  unfold explicitRays ExplicitRepresentative.rays ExplicitRepresentative.held genHeldLeaves
+    ExplicitRepresentative.out Decomposition.rays
   have h1 : List.finRange ([j] : List Nat).length = [⟨0, Nat.zero_lt_one⟩] := rfl
-  rw [h1, List.filter_cons, List.filter_nil]
+  have hd : decide (Fin.cast (Decomposition.leafRoutes_length i l).symm
+      (f.φ ⟨0, Nat.zero_lt_one⟩) = s) = decide ((f.φ ⟨0, Nat.zero_lt_one⟩).val = s.val) :=
+    decide_eq_decide.mpr Fin.ext_iff
+  rw [h1, List.filter_cons, List.filter_nil, hd]
   by_cases h : (f.φ ⟨0, Nat.zero_lt_one⟩).val = s.val
   · rw [ite_eq_left (decide_eq_true h), ite_eq_left h.symm]
     rfl
@@ -371,28 +448,6 @@ theorem explicitRaysOneOutput :
 section Rays
 
 variable {i : Nat} {l : List Nat} {j : Nat} {l' : List Nat}
-
-/-- **The outputs that the star of the input leaf `s` holds**: the `k` with `φ k = s`, in increasing
-order. -/
-def ExplicitRepresentative.held (f : FamHom (i :: l) (j :: l'))
-    (s : Fin (parList (i :: l)).leafRoutes.length) :
-    List (Fin (j :: l').length) :=
-  (List.finRange (j :: l').length).filter fun k => decide ((f.φ k).val = s.val)
-
-/-- **The output ray of `k` at the root `r`**: `−r(π′_k)(t_k)`. -/
-def ExplicitRepresentative.out (f : FamHom (i :: l) (j :: l')) (r : Nat)
-    (k : Fin (j :: l').length) :
-    Term signature :=
-  siteRay false
-    (.address (r,
-      (parList (j :: l')).leafRoutes[Fin.cast (Decomposition.leafRoutes_length j l').symm k]))
-    (f.t k)
-
-/-- **`explicitRays` at the roots `r₀, r₁`**: `+r₀(π_s)(x)`, then the output rays at `r₁`. -/
-def ExplicitRepresentative.rays (f : FamHom (i :: l) (j :: l')) (r₀ r₁ : Nat)
-    (s : Fin (parList (i :: l)).leafRoutes.length) : List (Term signature) :=
-  siteRay true (.address (r₀, (parList (i :: l)).leafRoutes[s])) X ::
-    (ExplicitRepresentative.held f s).map (ExplicitRepresentative.out f r₁)
 
 /-- **At the roots `0, 1` it is `explicitRays`**, by definition. -/
 theorem ExplicitRepresentative.rays_zero_one (f : FamHom (i :: l) (j :: l')) :
@@ -462,8 +517,11 @@ theorem ExplicitRepresentative.held_cons {j' : Nat} {l'' : List Nat}
   have hfr : List.finRange (j :: j' :: l'').length =
       (⟨0, Nat.zero_lt_succ _⟩ : Fin (j :: j' :: l'').length) ::
         (List.finRange (j' :: l'').length).map Fin.succ := List.finRange_succ
-  unfold ExplicitRepresentative.held
-  rw [hfr, List.filter_cons, List.filter_map]
+  have hd : decide (Fin.cast (Decomposition.leafRoutes_length i l).symm
+      (f.φ ⟨0, Nat.zero_lt_succ _⟩) = s) = decide ((f.φ ⟨0, Nat.zero_lt_succ _⟩).val = s.val) :=
+    decide_eq_decide.mpr Fin.ext_iff
+  unfold ExplicitRepresentative.held genHeldLeaves
+  rw [hfr, List.filter_cons, List.filter_map, hd]
   by_cases h : (f.φ ⟨0, Nat.zero_lt_succ _⟩).val = s.val
   · rw [ite_eq_left (decide_eq_true h), ite_eq_left h]
     rfl
@@ -753,7 +811,7 @@ theorem ExplicitRepresentative.mem_held (f : FamHom (i :: l) (j :: l'))
     (q : Fin (parList (j :: l')).leafRoutes.length) :
     Fin.cast (Decomposition.leafRoutes_length j l') q ∈
       ExplicitRepresentative.held f (ExplicitRepresentative.cutStar f q) := by
-  unfold ExplicitRepresentative.held ExplicitRepresentative.cutStar
+  unfold ExplicitRepresentative.held genHeldLeaves ExplicitRepresentative.cutStar
   rw [List.mem_filter]
   exact ⟨List.mem_finRange _, decide_eq_true rfl⟩
 
@@ -813,7 +871,7 @@ theorem ExplicitRepresentative.kept (f : FamHom (i :: l) (j :: l'))
   have hk := List.getElem_mem hp
   rw [← hq] at hk
   have haq : ExplicitRepresentative.cutStar f q = s :=
-    Fin.ext (of_decide_eq_true (List.mem_filter.mp hk).2)
+    of_decide_eq_true (List.mem_filter.mp hk).2
   refine hall q haq ?_
   show p = (ExplicitRepresentative.held f (ExplicitRepresentative.cutStar f q)).idxOf
     (Fin.cast (Decomposition.leafRoutes_length j l') q) + 1
@@ -832,7 +890,7 @@ theorem ExplicitRepresentative.genHeld (f : FamHom (i :: l) (j :: l'))
     (s : Fin (parList (i :: l)).leafRoutes.length) :
     (genHeldLeaves (ExplicitRepresentative.cutStar f) s).map
       (Fin.cast (Decomposition.leafRoutes_length j l')) = ExplicitRepresentative.held f s := by
-  unfold genHeldLeaves ExplicitRepresentative.held
+  unfold ExplicitRepresentative.held genHeldLeaves
   rw [← ExplicitRepresentative.finRange_cast (Decomposition.leafRoutes_length j l'),
     List.filter_map]
   congr 1

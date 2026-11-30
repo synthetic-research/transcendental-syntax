@@ -49,10 +49,10 @@ leaves of `A` at `w` are apart from those at `w′` because the placement is.
   `MultiCutData.toGen`, which forgets `b` and `hab`. The union is E10's, literally:
   `cutUnion A w w' (starsOf xs) (starsOf ys)`.
 - *The union, the links and the classes* (`rayRef_x` to `reach_classOf`): each lemma is its
-  counterpart of `GenMultiCutData` at `D.toGen`, in one line. `solved` reads E8's solution
-  `MultiCut.solution u N` as E10's `GeneralMultiCut.solution u N 0`, which it is by definition
-  (`N + q·0` reduces to `N`); this reading is used there only. `a_inj` keeps its own proof, from
-  `hab`.
+  counterpart of `GenMultiCutData` at `D.toGen`, in one line. `solved` is E10's at the offset
+  `K = 0`: E8's solution `MultiCut.solution u N` is E10's `GeneralMultiCut.solution u N 0`, by its
+  definition from #468's C3 on (before C3 the two were equal by definition too, `N + q·0` reducing
+  to `N`). In this module `solved` alone uses it. `a_inj` keeps its own proof, from `hab`.
 - *The star of a class, the contraction and the freeze*: E8's seven lemmas, each from its
   counterpart of `GenMultiCutData` at `D.toGen` and the renaming of the fused stars.
   - `star_variant_some`, `star_variant`, `contracted_equivalent` and
@@ -67,7 +67,8 @@ leaves of `A` at `w` are apart from those at `w′` because the placement is.
   - `fused_not_selected`, which has no bound either, is E10's at `N` and `K = 1` through
     `MultiCutSpecialisation.not_selected_fusedRays`, which holds for every bound and uses
     `D.hplain`; any `K` would serve. `freeze_fused` follows from it by
-    `MultiCutSpecialisation.freeze_starsOf`.
+    `MultiCutSpecialisation.freeze_starsOf`, `LocalisedStellar.GeneralMultiCut`'s from #468's C3
+    on, through which E10's `freeze_fused` is proved too.
 - E8's own proof is deleted, so that the proof owner is single: E7's one-star argument run leaf by
   leaf, with the class's principal substitutions and the family `MultiCut.solution`. Its proofs of
   the seven lemmas above took 397 lines, and take 31 now; those of the other lemmas but `a_inj` and
@@ -224,19 +225,28 @@ them, but for these.
   where its two derived facts come from, without E8's proof; the lemmas' docstrings say how each
   is derived; `wiredCut_multi`'s says that it is proved from `wiredCut_genMulti`.
 
+**Changes in #468's C3**, in the module below (the review of #470, issuecomment-7276160842, P2):
+none of this module's declarations changes, in statement or proof.
+- `MultiCut.solution u N`, `LocalisedStellar.GeneralMultiCut`'s, is defined as
+  `GeneralMultiCut.solution u N 0`, so `solved` reads it at the offset `K = 0` by its definition.
+- `MultiCutSpecialisation.freeze_starsOf`, which `freeze_fused` uses, moved to
+  `LocalisedStellar.GeneralMultiCut` under its name, and E10's `freeze_fused` is proved through it
+  too: one freezing lemma for both freeze proofs.
+- *Docstrings.* The header and `solved`'s say so.
+
 **Imports.** `LocalisedStellar.MultiCutSpecialisation` (#468, C1) only, minimised by the build and
 CheckImports. It owns the steps of the derivation (`MultiCutSpecialisation.exists_familyVarBound`,
 `payload_varBound`, `variant_oneStarRays`, `variant_genFusedRays`,
-`presentationEquivalent_genFusedRays`, `genFusedRays_of_none`, `not_selected_fusedRays` and
-`freeze_starsOf`). In its closure are E10's `LocalisedStellar.GeneralMultiCut` (`wiredCut_genMulti`,
-`GenMultiCutData` and its lemmas, `genFusedRays`, and `starsOf`, `fusedRays`, `MultiCut.solution`
-and `MultiCut.classOf`), E7's `LocalisedStellar.OneStarCut` (`oneStarRays`), E1's
-`LocalisedStellar.NegParArrows` (`IsNegPar`), and the model's modules of the wired cut and its
-contraction (among them `BlockFusion`: `cutSites`, `cutUnion`; `WiredCut`: `wiring`, `wiredCut`;
-`ForestContraction`: `SolvableForest`, `forestClass`, `contractedStar`, `contracted`; `FrozenCut`:
-`frozenContraction`; `Freezing`: `freeze`; `Interpretation`: `placed`). Before #468's C2 the module
-imported E7's `LocalisedStellar.OneStarCut` and E1's `LocalisedStellar.NegParArrows`, which
-`LocalisedStellar.GeneralMultiCut` imports now.
+`presentationEquivalent_genFusedRays`, `genFusedRays_of_none` and `not_selected_fusedRays`). In its
+closure are E10's `LocalisedStellar.GeneralMultiCut` (`wiredCut_genMulti`, `GenMultiCutData` and its
+lemmas, `genFusedRays`, `starsOf`, `fusedRays`, `MultiCut.solution`, `MultiCut.classOf` and, from
+#468's C3 on, the derivation's last step, `MultiCutSpecialisation.freeze_starsOf`), E7's
+`LocalisedStellar.OneStarCut` (`oneStarRays`), E1's `LocalisedStellar.NegParArrows` (`IsNegPar`),
+and the model's modules of the wired cut and its contraction (among them `BlockFusion`: `cutSites`,
+`cutUnion`; `WiredCut`: `wiring`, `wiredCut`; `ForestContraction`: `SolvableForest`, `forestClass`,
+`contractedStar`, `contracted`; `FrozenCut`: `frozenContraction`; `Freezing`: `freeze`;
+`Interpretation`: `placed`). Before #468's C2 the module imported E7's `LocalisedStellar.OneStarCut`
+and E1's `LocalisedStellar.NegParArrows`, which `LocalisedStellar.GeneralMultiCut` imports now.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -399,7 +409,7 @@ theorem link₁ (q : Fin A.leafRoutes.length) :
 /-- **The family `MultiCut.solution D.u N` solves the links**: both links of the leaf `q` equate
 `u q` with the `X` of the wire, and `cutSubst (u q) N` sends the `X` of the cut ray of `Y` to
 `u q`. It is E10's `GenMultiCutData.solved` at the offset `K = 0`: `MultiCut.solution u N` is
-`GeneralMultiCut.solution u N 0` by definition, `N + q·0` reducing to `N`. -/
+defined as `GeneralMultiCut.solution u N 0` (#468's C3), `N + q·0` reducing to `N`. -/
 theorem solved (N : Nat) :
     D.union.LinksSolvedBySubstitutions (siteColours (cutSites A w w'))
       (MultiCut.solution D.u N) :=
