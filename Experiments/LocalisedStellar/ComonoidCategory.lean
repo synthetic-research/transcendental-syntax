@@ -55,7 +55,7 @@ arrows with (M1) only and those with (M2) only, `C_δ` and `C_ε`. What the name
 exactly:
 - `C` is given here by the definitions and the closure lemmas above, not as a Lean object.
   `LocalisedStellar.ComonoidCategoryData` bundles it, once, as a `CategoryData` of
-  `LocalisedStellar.CarrableTransfer` (`comonoidCategory`), with these lemmas as its laws; `C_δ` and
+  `LocalisedStellar.CategoryData` (`comonoidCategory`), with these lemmas as its laws; `C_δ` and
   `C_ε` are not bundled.
 - A `⅋`-comonoid is a comonoid in the polycategorical sense: its comultiplication is one arrow with
   two outputs, `δ ∈ P(A; A, A)`, not an arrow into an object `A ⅋ A`. No cotensor is needed to state

@@ -1,11 +1,11 @@
 import Experiments.LocalisedStellar.TermCategory
-import Experiments.LocalisedStellar.CarrableTransfer
+import Experiments.LocalisedStellar.CategoryData
 
 /-!
 # R00's term category Fam_×(M): its reading as `CategoryData`
 
 R00's term category in its canonical presentation (`LocalisedStellar.TermCategory`), read as a
-category given as data, E0's `CategoryData` (`LocalisedStellar.CarrableTransfer`):
+category given as data, E0's `CategoryData` (`LocalisedStellar.CategoryData`):
 `TermCategoryBridge.termCat`; the bridges between TermCategory's own cones, pullbacks and
 carrability and `CategoryData`'s in it; and TermCategory's `Hom.IsIso.comp`, which is
 `CategoryData.IsIso.comp` read in it. Fam_×(M) is the term level of the localised stellar model's
@@ -15,17 +15,17 @@ main library.
 
 **Why a module of its own** (#468, section 2, S2). TermCategory stays the owner of the canonical
 syntax, its terms, families and arrows, and it does not import the transfer machinery:
-imported there, `LocalisedStellar.CarrableTransfer` would join, with `LocalisedStellar.LawRecords`,
+imported there, `LocalisedStellar.CategoryData` would join, with `LocalisedStellar.LawRecords`,
 the import closure of TermCategory and of every module above it that lacks them. So `termCat` is
 here, in a thin module above both, which F3.4's module, `LocalisedStellar.TermCategoryCarrable`,
 imports, so that TermCategory's generic lemmas are read from `CategoryData`'s instead of proved
 again. Until S2, `termCat` and its bridges were the bridge's (`LocalisedStellar.TermCategoryBridge`,
 E12), above F3.4's module, and TermCategory proved `Hom.IsIso.comp`, `carrable_of_isIso` and
 `Carrable.comp_isIso` directly. The review of #467 asks for this module if importing
-`CarrableTransfer` into term syntax would break the layering (issuecomment-7260826055,
-"Architecture / consolidation", item 3); the plan of #468's section 2 proposes it
-(issuecomment-7278319056, S2 and its choice 2), and the user approved it, with the plan's
-constraints (issuecomment-7285254931).
+`CarrableTransfer` (now `LocalisedStellar.CategoryData`) into term syntax would break the
+layering (issuecomment-7260826055, "Architecture / consolidation", item 3); the plan of #468's
+section 2 proposes it (issuecomment-7278319056, S2 and its choice 2), and the user approved it,
+with the plan's constraints (issuecomment-7285254931).
 
 **What it holds**, each declaration under the name it had before #468's S2 moved it here.
 - `TermCategoryBridge.termCat`, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`: C⁺,
@@ -103,18 +103,18 @@ its constraints in issuecomment-7285254931). The module is new; its declarations
 - *For F3.4's module*: through `termCat` and `termCarrable_iff`, TermCategory's
   `carrable_of_isIso` and `Carrable.comp_isIso` (`LocalisedStellar.TermCategoryCarrable`) are
   wrappers of `CategoryData.carrable_of_isIso` and `CategoryData.Carrable.comp_iso`, which S2
-  proves without choice (`LocalisedStellar.CarrableTransfer`'s header). So TermCategory proves
+  proves without choice (`LocalisedStellar.CategoryData`'s header). So TermCategory proves
   none of the three generic lemmas again.
 
 **Its place.** An experimental alternative (role X), in `Experiments`, between TermCategory and
-F3.4: above `LocalisedStellar.TermCategory` and `LocalisedStellar.CarrableTransfer`, and below
+F3.4: above `LocalisedStellar.TermCategory` and `LocalisedStellar.CategoryData`, and below
 `LocalisedStellar.TermCategoryCarrable`, so below `LocalisedStellar.TermCategoryZero` and the
 bridge too.
 
 **Imports.** The two modules that own what it reads, neither of which imports the other:
 - `LocalisedStellar.TermCategory` (E11), which owns `Ctx`, `Hom`, `Hom.comp`, `Hom.id`, their laws,
   `Hom.IsIso`, `Cone`, `HasPullback` and `Carrable`;
-- `LocalisedStellar.CarrableTransfer` (E0), which owns `CategoryData`, its `IsIso`, `Cone`,
+- `LocalisedStellar.CategoryData` (E0), which owns `CategoryData`, its `IsIso`, `Cone`,
   `HasPullback`, `Carrable`, `NoCone` and `NoWeak`, and `CategoryData.IsIso.comp`. Its one import
   is `LocalisedStellar.LawRecords`, which imports nothing. So this module's closure is
   TermCategory's with these two modules added: they are added to the adapter's closure, relative to

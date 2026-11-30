@@ -351,7 +351,7 @@ unchanged but for these.
 - *Not ported here, ported earlier*: the identification (`ctxOfList`, `listOfCtx`, `homOfFamHom`,
   `famHomOfHom`, `mIffInM`, `homFamHom_bijection`, `homFamHom_functor`, `inst_eq_substX`), in E7;
   `everyObjectReusable`, E6's `cobj_isReusable`; and the transfer core (`R00BridgeTransport`'s
-  §§1–2), E0's `CarrableTransfer`.
+  §§1–2), E0's `LocalisedStellar.CategoryData`.
 - *One category* (above). `comonoidCat` is the adapter, for the probe's structure with `C`'s
   fields; its type is unchanged, and its value and kind (an abbreviation) change, declared. No
   statement changes by it: the 87 ported rows' types and binders equal their research forms.
@@ -409,7 +409,7 @@ its constraints in issuecomment-7285254931). Every name and every statement is u
   `TermCategoryBridge.isProd_iff`: the bridge's `IsProd` is over all objects, the adapter's
   `IsProd (fun _ => True)`, so the generic lemmas' membership hypotheses hold by `trivial`. Their
   own proofs on `CHom` are deleted. `IsIso.cancel_left`, `IsProd.swap` and `IsProd.assoc` are new,
-  in `LocalisedStellar.CarrableTransfer`, relative to a class of test objects.
+  in `LocalisedStellar.CategoryData`, relative to a class of test objects.
 - *Two proofs, changed by the abbreviation* (incidental):
   `TermCategoryBridge.projection_of_carrable` and `indexDotX_cPullback_or_noCone` take an
   isomorphism from `reusableIsoFamObj` apart. Its inverse now has the adapter's hom-type, and its
@@ -446,7 +446,7 @@ apart.
 - *Mathematics: the proofs are `CategoryData`'s.* `TermCategoryBridge.cHasPullback_iff`,
   `cCarrable_iff` and `cNoCone_iff` are `Iff.rfl`. `TermCategoryBridge.cHasSlicePullback_iff` and
   `cSliceCarrable_iff` are `CategoryData.hasSlicePullback_iff` and `CategoryData.sliceCarrable_iff`
-  in the adapter (`LocalisedStellar.CarrableTransfer`, new in S3), so the slice reduction is proved
+  in the adapter (`LocalisedStellar.CategoryData`, new in S3), so the slice reduction is proved
   once, there, and no more here. `TermCategoryBridge.cNoWeak` passes its cone and its hypothesis to
   `NoWeak` as they are. Their own proofs, which repacked cones field for field, are deleted.
 - *Representation: aliases and wrappers*, declared changes of kind and value, with every type
@@ -524,7 +524,7 @@ their research forms (`Probe/R00GeneralK3.lean` and `Probe/FamMZero.lean`):
   `fox_negPar_canonical`, `cobj_isReusable`), `LocalisedStellar.AdmissibleCotensor` (`admStar`,
   `admCotensor`, `admCotensor_fox_isProd`) and `LocalisedStellar.ComonoidCategoryData`
   (`comonoidCategory`, `IsProductIn`, `isProductIn_iff_isProd`), E0's
-  `LocalisedStellar.CarrableTransfer` (`CategoryData`, `FullyFaithfulTransfer` and their lemmas,
+  `LocalisedStellar.CategoryData` (`CategoryData`, `FullyFaithfulTransfer` and their lemmas,
   the slice notions and their reductions among them from #468's S3 on), E1's
   `LocalisedStellar.NegParArrows` (`IsNegPar`), and the main library's `Formula.leafRoutes`;
 - `LocalisedStellar.TermCategoryZero` (E11), which owns `indexDotX`, `fin_one_eq`, `star`,
