@@ -32,3 +32,4 @@ TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.comonoidCat	value	E
 TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.comonoidCat	kind	def to abbrev: comonoidCat abbreviates the adapter (E12), as InM abbreviates TermCategory.M (E7)
 TranscendentalSyntax.MLL.LocalisedStellar.famIndexDotX	value	built as a TermCategory.Hom (its where fields att, term), FamHom being E7's abbreviation of TermCategory.Hom over ctxOfList; anticipated in this file's FamHom block
 TranscendentalSyntax.MLL.LocalisedStellar.TermCategoryBridge.famGroundSigma	value	built as a TermCategory.Hom (its where fields att, term), FamHom being E7's abbreviation of TermCategory.Hom over ctxOfList
+TranscendentalSyntax.MLL.LocalisedStellar.fusedRays	value	its some branch is E7's oneStarRays, whose body is the former branch (#468 C4; the review of #464, P2.2)
