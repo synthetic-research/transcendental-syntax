@@ -145,8 +145,9 @@ use Theorem D2 (`LocalisedStellar.AdmissibleSeparation`).
 map keeps them. Two more were here: `IsNegPar.route_negative` and `IsNegPar.dual_route_positive`,
 the signs of the leaves of a negative `⅋`-product and of its dual, moved unchanged to
 `LocalisedStellar.NegParArrows`, the owner of `IsNegPar`, by PR E8 of the promotion, so that
-`LocalisedStellar.MultiCut` uses them without D4's machinery; this module uses them through its
-import of `LocalisedStellar.NegParArrows`.
+`LocalisedStellar.MultiCut` uses them without D4's machinery (from #468's C2 on, through
+`MultiCut.rayRef_wiring_negPar`, which `LocalisedStellar.GeneralMultiCut` owns); this module uses
+them through its import of `LocalisedStellar.NegParArrows`.
 - the headline `commParComonoid_copyArrow` and its six laws above;
 - the notions `copyStar`, `copyArrow`, `discardArrow`, `CounitCocomm` and `CommParComonoid`;
 - on negative `⅋`-products: `IsNegPar.wit_oneBlock`, `IsNegPar.wit_dual_discrete`,

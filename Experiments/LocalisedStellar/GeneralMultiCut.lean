@@ -1,4 +1,5 @@
-import Experiments.LocalisedStellar.MultiCut
+import Experiments.LocalisedStellar.OneStarCut
+import Experiments.LocalisedStellar.NegParArrows
 
 /-!
 # The localised stellar model: the multi-link composite, several cut rays per star
@@ -6,19 +7,22 @@ import Experiments.LocalisedStellar.MultiCut
 In the localised stellar model ((V0) in #58, C3), in its regime R00: the wired cut at a negative
 `⅋`-product, through one wire per leaf, of two constellations, each star of the second holding the
 cut ray of its leaf and each star of the first the cut rays of any number of leaves, computed
-explicitly, up to presentation: the constellation of the fused stars. It extends E8's multi-link
-composite (`LocalisedStellar.MultiCut`), whose stars hold at most one cut ray each, to stars that
-hold several. K3's explicit representative (`LocalisedStellar.ExplicitRepresentative`) computes
-its composite `∂ ∘ E` through it, where one star of `E` holds the cut rays of all the outputs that
-come from its input. Like the rest of the model, this is an experimental alternative in the
-blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction in the
-main library.
+explicitly, up to presentation: the constellation of the fused stars. From #468's C2 on, this is
+the one proof of the multi-link composite in the model, and this module owns the definitions and
+tools that the composites share. E8's multi-link composite (`LocalisedStellar.MultiCut`), whose
+stars hold at most one cut ray each, is derived from it for an injective `a`, through the renaming
+of the fused stars of `LocalisedStellar.MultiCutSpecialisation`; both modules are above this one.
+K3's explicit representative (`LocalisedStellar.ExplicitRepresentative`) computes its composite
+`∂ ∘ E` through it, where one star of `E` holds the cut rays of all the outputs that come from its
+input. Like the rest of the model, this is an experimental alternative in the blueprint's sense
+(role X), not ES2022 as printed; (c) stays the established reconstruction in the main library.
 
 **What it proves**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with its tools
-in the module namespace `GeneralMultiCut`.
+in the module namespaces `GeneralMultiCut` and, for the tools it shares with E8's composite,
+`MultiCut`.
 
 **The multi-link composite, several cut rays per star** (`wiredCut_genMulti hMGU`). Let `A` be a
-negative `⅋`-product (`IsNegPar A`), `X = ⊎ₛ [xs s]` (E8's `starsOf xs`, one star for each
+negative `⅋`-product (`IsNegPar A`), `X = ⊎ₛ [xs s]` (`starsOf xs`, one star for each
 `s : Fin m`) a member of `⊢ A, Γ` with `A` at `w`, and `Y = ⊎_q [ys q]` (one star for each leaf
 `q : Fin A.leafRoutes.length`) a member of `⊢ A^⊥, Δ` with `A^⊥` at `w′`, the placement
 `(A, w), (A, w′), Γ, Δ` apart. For each leaf `q`, let the star `ys q` hold the cut ray
@@ -35,16 +39,25 @@ other variable `y ↦ y + N + q·K`). A star that holds no cut ray is kept. No h
 the payloads `u q` are plain because `X` is a member, so its rays are located, and the leaves of
 `A` at `w` are apart from those at `w′` because the placement is.
 
-**The proof**: that of E8's `wiredCut_multi`, with larger classes.
-- *The union and its links* (`GenMultiCutData.union`, `rayRef_x`, `rayRef_w`, `rayRef_y`,
-  `rayRef_cases`, `selected`, `dual`, `solved`): those of E8's `MultiCutData`, restated without
-  its `b`; none of them used that `a` is injective. Two leaves at one address are one (E8's
-  `MultiCut.route_inj`), and the leaves at `w` are apart from those at `w′`.
-- *The classes*: links keep E8's `MultiCut.classOf a` (`linked_classOf`, `reach_classOf`), and the
-  star `a q` reaches the wire and the star of `Y` of `q` (`reach_w`, `reach_y`). So there is one
-  class for each star `s` of `X`: `s`, with the wire and the star of `Y` of every leaf that `s`
-  holds, a star-shaped tree with one branch of two links per held leaf. A star that holds no cut
-  ray is a class alone.
+**The proof**: the wired cut contracts the union of `X`, the wiring and `Y`, one class for each star
+of `X`; the classes are contracted by their principal substitutions, and the contraction is frozen.
+- *The union and its links* (`GenMultiCutData.union`, the model's `cutUnion`, `(X ⊎ W) ⊎ Y` for the
+  wiring `W`; `rayRef_x`, `rayRef_w`, `rayRef_y`, `rayRef_cases`, `selected`, `dual`, `solved`). The
+  star `s` of `X` is at `2(2s)`, the wire of `q` at `2(2q + 1)` and the star `ys q` at `2q + 1`. At
+  a leaf of a negative `⅋`-product the literal is negative (`IsNegPar.route_negative`,
+  `LocalisedStellar.NegParArrows`), so by the model's `rayRef_wiring` the star `q` of the wiring is
+  the wire `[+w·π_q(X), −w′·π_q(X)]` of the leaf `q`, in leaf order
+  (`MultiCut.rayRef_wiring_negPar`). The rays of the union with a colour of the interface are the
+  cut rays and the wires' rays, and its links are, for each leaf `q`, the cut ray of `X` with the
+  first ray of the wire of `q`, and the second ray of that wire with the cut ray of `Y`: two leaves
+  at one address are one (`MultiCut.route_inj`, from the main library's `Formula.leafRoutes_nodup`),
+  and the leaves at `w` are apart from those at `w′`. None of these uses that `a` is injective, and
+  E8's `MultiCutData` has them through `MultiCutData.toGen`.
+- *The classes*: links keep `MultiCut.classOf a`, the star of `X` that a star of the union goes
+  with (`linked_classOf`, `reach_classOf`), and the star `a q` reaches the wire and the star of `Y`
+  of `q` (`reach_w`, `reach_y`). So there is one class for each star `s` of `X`: `s`, with the wire
+  and the star of `Y` of every leaf that `s` holds, a star-shaped tree with one branch of two links
+  per held leaf. A star that holds no cut ray is a class alone.
 - *The rays of a fused star, by reference* (`refs`, `val`, `fused_eq_map`). `refs s` lists the
   references in the union of the rays of `genFusedRays … s`, in its order: `(2(2s), p)` for the
   positions `p` of `xs s` off the cut positions, in increasing `p`, then `(2q + 1, p)` for the
@@ -62,30 +75,54 @@ the payloads `u q` are plain because `X` is a member, so its rays are located, a
   `contracted_star_rays`), so it is a ray of `xs s` off the cut positions or of a held `ys q` off
   `d q`; the free ports and the positions of the fused star correspond one to one through the
   position in `refs s` (the model's `freeRayRef_inj` and `exists_freeRayRef_of_hasVertexAt`).
-- *The contraction* (`contracted_equivalent`), *the freeze* (`fused_not_selected`,
-  `freeze_fused`, `frozenContraction_equivalent`) and *the wired cut* (the model's
-  `wiredCut_contraction`): as in E8's `wiredCut_multi`, with `genFusedRays` for `fusedRays`.
+- *The contraction* (`contracted_equivalent`) has one star for each class, so an `IndexBijection`
+  between the classes and the stars of `X`, and the main library's `RawConstellation.ofFamilyEquiv`,
+  present it as `⊎ₛ [genFusedRays … s]`.
+- *The freeze* (`fused_not_selected`, `freeze_fused`, `frozenContraction_equivalent`): no ray of a
+  fused star has a colour of the interface, each `cutSubst (u q) (N + q·K)` being plain
+  (`oneStar_plainTerm_cutSubst`), so freezing keeps them, and the model's
+  `freeze_presentationEquiv` carries the contraction over.
+- *The wired cut*: the model's `wiredCut_contraction` gives the solvable forest and presents the
+  wired cut by the frozen contraction of the union.
+
+**The definitions and tools shared with E8's composite**, owned here from #468's C2 on, moved
+unchanged and under their names from `LocalisedStellar.MultiCut` (E8's module, above this one):
+- `starsOf`, in both composites' statements, and E8's `fusedRays`, the fused stars when each star
+  of `X` holds at most one cut ray. One value changed in the move, as declared (C4, below):
+  `fusedRays`' `some` branch is E7's `oneStarRays`.
+- E8's tools, in the module namespace `MultiCut`, stated for any lists and indices: one star for
+  each index (`starsOf_apply`, `rayRef_starsOf`, `rayRef_starsOf_fin`, `lt_of_starsOf`,
+  `isSome_starsOf`, `starsOf_starAt`); the wires of a negative `⅋`-product (`rayRef_wiring_negPar`,
+  `route_inj`, `link₂`); and the payloads, E8's solution of the links and the classes
+  (`cutPayload`, `cutPayload_fin`, `solution`, `solution_x`, `solution_w`, `solution_y`, `ownerAt`,
+  `ownerAt_fin`, `classOf`, `classOf_x`, `classOf_w`, `classOf_y`). `MultiCut.solution u N`, the
+  identity on `X`, `u q` on the wire of `q` and `cutSubst (u q) N` on `ys q`, is the family that
+  E8's `MultiCutData.solved` states solves the links.
 
 **The tools**, in the module namespace `GeneralMultiCut`: positions in a list with one entry
 removed, beside E7's `erasedPos` and `unerasedPos` (`unerasedPos_erasedPos`, `unerasedPos_inj`,
 `getElem_eraseIdx`); and the solution of the links, one offset per leaf (`solution`,
-`solution_x`, `solution_w`, `solution_y`). E8's `MultiCut` tools (one star for each index, the
-wires, `MultiCut.classOf`, `MultiCut.cutPayload`) and E7's positions (`erasedPos`, `unerasedPos`,
-`erasedPos_lt`, `unerasedPos_lt`, `unerasedPos_ne`, `erasedPos_unerasedPos`) are used as their
-modules state them, and so is Lean core's `List.Nodup.idxOf_getElem`, the index of an entry of a
-list with no repetition.
+`solution_x`, `solution_w`, `solution_y`). The tools in `MultiCut` above, E7's positions
+(`erasedPos`, `unerasedPos`, `erasedPos_lt`, `unerasedPos_lt`, `unerasedPos_ne`,
+`erasedPos_unerasedPos`) and Lean core's `List.Nodup.idxOf_getElem`, the index of an entry of a
+list with no repetition, are used as they are stated.
 
 **What some names mean, exactly.**
+- `starsOf f` is the constellation with one star `listStar (f i)` for each `i : Fin n`, in order
+  (`RawConstellation.ofList`); a star may have no ray.
+- `fusedRays xs ys b c d u N s` is defined for every `s`; it is the star of the class of `s` only
+  under the hypotheses of E8's `wiredCut_multi`.
 - `genHeldLeaves a s`, `genKeptRays xs a c s` and `genFusedRays xs ys a c d u N K s` are defined
   for every argument; `genFusedRays … s` is the star of the class of `s` only under the hypotheses
   of `wiredCut_genMulti`.
 - `GenMultiCutData A w w' m` bundles the data and hypotheses of `wiredCut_genMulti` but for the
   placements and the bounds `N` and `K`, with the two facts that its proof derives from the
-  placements (`hplain`, the payloads plain; `hww`, the leaves at `w` apart from those at `w′`), as
-  E8's `MultiCutData` does for `wiredCut_multi`, without its `b` and `hab`. It is a proof device,
-  not a notion of the sources.
-- `GeneralMultiCut.solution` reads an index of the union in its three blocks, and it means what its
-  docstring says only at the union's stars.
+  placements (`hplain`, the payloads plain; `hww`, the leaves at `w` apart from those at `w′`). E8's
+  `MultiCutData` is it with an inverse `b` of `a` (`hab`), and `MultiCutData.toGen` forgets them. It
+  is a proof device, not a notion of the sources.
+- `MultiCut.cutPayload u i` and `MultiCut.ownerAt a i` take the junk values `X` and `0` past the
+  leaves. `MultiCut.solution`, `MultiCut.classOf` and `GeneralMultiCut.solution` read an index of
+  the union in its three blocks, and they mean what their docstrings say only at the union's stars.
 
 **Hypotheses.** `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)`, the
 library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
@@ -93,7 +130,7 @@ is explicit wherever a contraction or the wired cut occurs, and it is never disc
 first explicit argument of `wiredCut_genMulti`; in `GenMultiCutData.star_variant`,
 `contracted_equivalent` and `frozenContraction_equivalent` it is the first explicit argument after
 the data `D : GenMultiCutData A w w' m`, the namespace's variable, as on the research branch and as
-in E8's `MultiCutData`. The other 41 declarations do not take it. Beyond it, and the formulas,
+in E8's `MultiCutData`. The other 64 declarations do not take it. Beyond it, and the formulas,
 vertices, lists, indices and terms that each statement names, the theorems assume exactly:
 - `wiredCut_genMulti`: `IsNegPar A` (`_hA`); the apartness of `(A, w), (A, w′), Γ, Δ` (`_hap`);
   `starsOf xs` placed at `(A, w), Γ` (`_hX`) and `starsOf ys` at `(A^⊥, w′), Δ` (`_hY`);
@@ -114,8 +151,10 @@ vertices, lists, indices and terms that each statement names, the theorems assum
   `val_y`: a position (`hp`); `mem_refs_x`: a position off the cut positions (`hp`, `hk`);
   `mem_refs_y`: a held leaf and a position off `d q` (`hq`, `hp`, `hpd`); `refs_cases`: a
   reference (`he`); the others nothing more;
-- the tools: `unerasedPos_erasedPos`: `p ≠ c` (`hpc`); `unerasedPos_inj`: equal images (`h`);
-  `getElem_eraseIdx`: `c` and `k` in range (`hc`, `hk`); the others nothing.
+- the tools: `GeneralMultiCut.unerasedPos_erasedPos`: `p ≠ c` (`hpc`); `unerasedPos_inj`: equal
+  images (`h`); `getElem_eraseIdx`: `c` and `k` in range (`hc`, `hk`);
+  `MultiCut.rayRef_wiring_negPar`: `IsNegPar A`; `MultiCut.route_inj`: equal addresses of two
+  leaves; `MultiCut.lt_of_starsOf`: a star of `starsOf F`; the others nothing.
 
 **Source contract** (agent PP's package, §5). The localised stellar model of
 `LocalisedStellar.Core`, whose header states its contract in full, in the regime R00, the repaired
@@ -138,20 +177,23 @@ Eng–Seiller's calculus without qualification.
 - A cut theorem beyond the stated hypotheses: the second side has one star for each leaf, holding
   that leaf's cut ray; composites outside these hypotheses are not computed here.
 - That `genFusedRays … s` is the star of a class outside the hypotheses of `wiredCut_genMulti`, or
-  that the order of the fused rays is canonical: the equality is up to presentation.
-- That E8's `wiredCut_multi` is a corollary of `wiredCut_genMulti`: for an injective `a` the fused
-  stars of the two are variants (`genFusedRays`' docstring), a remark that is not proved here; the
-  two composites are separate theorems, and E8's is used as E8 states it.
+  `fusedRays … s` outside those of E8's `wiredCut_multi`, or that the order of the fused rays is
+  canonical: the equality is up to presentation.
+- Here, anything about E8's composite beyond the definitions and tools it shares: its derivation
+  from this one is above this module, in `LocalisedStellar.MultiCutSpecialisation` (the renaming of
+  the fused stars) and `LocalisedStellar.MultiCut` (`wiredCut_multi` and the wrappers of
+  `MultiCutData`).
 - That `erasedPos` or `unerasedPos` means anything at the removed position.
 - Anything of Lemma S or D2: neither is used, and `IsNegPar` is E1's one inductive.
 - Anything about other regimes.
 
-**The public surface.** All 45 declarations are public, as the promotion's map keeps them, less
-the row that this PR's duplicate check reclassifies as replaceable (below): 38 in the model's
-namespace (the structure `GenMultiCutData` and 33 in its namespace among them), and the module's 7
-tools in `GeneralMultiCut`.
-- the statement's definitions and the headline: `genHeldLeaves`, `genKeptRays`, `genFusedRays` and
-  `wiredCut_genMulti`;
+**The public surface.** All 68 declarations are public: E10's 45, as the promotion's map keeps
+them, less the row that E10's duplicate check reclassified as replaceable (below), and the 23 that
+#468's C2 moved here from `LocalisedStellar.MultiCut`. 40 are in the model's namespace (the
+structure `GenMultiCutData` and 33 in its namespace among them), the module's 7 tools in
+`GeneralMultiCut`, and E8's 21 tools in `MultiCut`.
+- the statements' definitions and the headline: `starsOf` and `fusedRays` (moved), and
+  `genHeldLeaves`, `genKeptRays`, `genFusedRays` and `wiredCut_genMulti`;
 - the data and the proof: `GenMultiCutData`, and in its namespace `union`, `rayRef_x`, `rayRef_w`,
   `rayRef_y`, `rayRef_cutX`, `rayRef_cutY`, `rayRef_wire₀`, `rayRef_wire₁`, `rayRef_cases`,
   `isSome_cases`, `isSome_x`, `selected`, `dual`, `link₁`, `solved`, `reach_w`, `reach_y`,
@@ -159,14 +201,20 @@ tools in `GeneralMultiCut`.
   `refs_cases`, `refs_nodup`, `fused_eq_map`, `star_variant`, `contracted_equivalent`,
   `fused_not_selected`, `freeze_fused` and `frozenContraction_equivalent`;
 - the tools: `GeneralMultiCut.unerasedPos_erasedPos`, `unerasedPos_inj`, `getElem_eraseIdx`,
-  `solution`, `solution_x`, `solution_w` and `solution_y`.
+  `solution`, `solution_x`, `solution_w` and `solution_y`; and, moved, `MultiCut.starsOf_apply`,
+  `rayRef_starsOf`, `rayRef_starsOf_fin`, `lt_of_starsOf`, `isSome_starsOf`, `starsOf_starAt`,
+  `rayRef_wiring_negPar`, `route_inj`, `link₂`, `cutPayload`, `cutPayload_fin`, `solution`,
+  `solution_x`, `solution_w`, `solution_y`, `ownerAt`, `ownerAt_fin`, `classOf`, `classOf_x`,
+  `classOf_w` and `classOf_y`.
 
-**Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`, and equal, for
-each of the 45, to its research form's. All three for `wiredCut_genMulti` (as the research build's
-record has it), for `GenMultiCutData`'s `star_variant`, `contracted_equivalent`, `fused_eq_map`,
+**Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`; for each of
+E10's 45, equal to its research form's, and for each of the 23 moved, to what it was in
+`LocalisedStellar.MultiCut`. All three for `wiredCut_genMulti` (as the research build's record has
+it), for `GenMultiCutData`'s `star_variant`, `contracted_equivalent`, `fused_eq_map`,
 `fused_not_selected`, `freeze_fused`, `frozenContraction_equivalent` and `refs_nodup`, and for
-`GeneralMultiCut.getElem_eraseIdx`; none for `genHeldLeaves`, `genKeptRays`, `genFusedRays` and
-`GeneralMultiCut.solution`; `propext` and `Quot.sound` for the other 32.
+`GeneralMultiCut.getElem_eraseIdx`; none for `fusedRays`, `genHeldLeaves`, `genKeptRays`,
+`genFusedRays`, `GeneralMultiCut.solution`, `MultiCut.cutPayload`, `cutPayload_fin`, `solution`,
+`ownerAt`, `ownerAt_fin` and `classOf`; `propext` and `Quot.sound` for the other 48.
 
 **The records** (#58). Agent K stated K3 by hand, with `C_neg ≃ Fam_×(M)` on nonempty families
 (issuecomment-7224838632). Agent L2 proved E8's multi-link composite in its phase 4
@@ -180,6 +228,10 @@ package (issuecomment-7236523004, PR E10, its contract in §5), review 33
 (issuecomment-7238176614) set their names, contracts and checks. The review of #464
 (issuecomment-7258382249) kept the case of several cut rays per star for E10, and read E8's
 composite as a presentation equivalence of representatives, not a general multi-port theorem.
+#468, the C3 consolidation after E10 and E12, made this module the one owner of the cut layer:
+its plan (issuecomment-7272529235, C2 and C4), the plan's review (issuecomment-7272779396, "C2: one
+proof owner, preserve the API"), and the review of its step C1 (#469, issuecomment-7274210284,
+"C2 follow-ups").
 
 **Changes from the research proofs.** The probes `Probe/R00ExplicitRepStatements.lean` (blob
 024ca65, last changed in a8c8df1), its first section, and `Probe/R00GenMultiCut.lean` (blob
@@ -197,7 +249,7 @@ and proofs unchanged but for these.
   `mc_payloadAt`, `mc_payloadAt_fin` and `mc_rayRef_wiring`; E7's `erasedPos`, `unerasedPos`,
   `erasedPos_lt`, `unerasedPos_lt`, `unerasedPos_ne` and `erasedPos_unerasedPos` for the copies
   that E8's map replaced; and E7's `oneStar_plainTerm_cutSubst` for `mc_plainTerm_cutSubst`.
-- *One copy is dropped*, found by this PR's duplicate check and reclassified as replaceable on the
+- *One copy is dropped*, found by E10's duplicate check and reclassified as replaceable on the
   coordinator's decision: the probe's `gm_idxOf_getElem` states Lean core's
   `List.Nodup.idxOf_getElem` (the same type hash, 2456746165), with the index `i` implicit where
   core's is explicit. Its one use, in `GenMultiCutData.star_variant`, is core's lemma,
@@ -211,25 +263,76 @@ and proofs unchanged but for these.
   three solution lemmas, which had none, have one. Lines longer than 100 characters after the
   renames are broken, with no other change.
 
-**Imports.** `LocalisedStellar.MultiCut` (E8) only, which owns `starsOf` and the `MultiCut` tools,
-minimised by the build and CheckImports. In its closure are E7's `LocalisedStellar.OneStarCut`
-(`cutSubst`, `erasedPos`, `unerasedPos` and their lemmas, `oneStar_plainTerm_cutSubst`), E1's
-`LocalisedStellar.NegParArrows` (`IsNegPar`), and the model's modules that E8's composite uses:
-`BlockFusion` (`cutSites`, `cutUnion`, `wiredCut_contraction`, `contracted_star_rays`), `WiredCut`
-(`wiring`, `wiredCut`), `WiringRelocation` (`exists_route_of_wiring`, `dual_siteColours_iff`),
-`UnionContraction`, `ForestContraction`, `FrozenCut`, `Freezing`, `ContractionStages`,
-`TestFrames`, `Interpretation`, `SiteColours` and `Core`, with the main library's modules of
-constellations, diagrams and execution (`IndexBijection.ofBijective`,
-`RawConstellation.ofFamilyEquiv`). The probe imported `Probe/R00ExplicitRepStatements.lean`, which
-imports the bridge's probe `Probe/R00Bridge.lean` (E12's, `LocalisedStellar.TermCategoryBridge`);
-no declaration of the bridge is used here.
+**Changes in #468's C2**, which made this module the one owner of the cut layer.
+- *The shared definitions and tools moved here* from `LocalisedStellar.MultiCut`: `starsOf`,
+  `fusedRays` and the 21 `MultiCut` tools above, before the import between the two modules was
+  reversed. Their names are kept, a module move not entailing a namespace migration (the review's
+  decision, issuecomment-7272779396), so `MultiCut.starsOf_apply`, for example, is still
+  `MultiCut.starsOf_apply`, filed here. Their statements, proofs and docstrings are unchanged, but
+  for `fusedRays`' value and docstring (C4).
+- *`fusedRays`' `some` branch is E7's `oneStarRays (xs s) (ys q) (c q) (d q) (u q) N`* (C4, the
+  review of #464, P2.2), a declared change of value: E8's module had it written out,
+  `(xs s).eraseIdx (c q) ++ ((ys q).eraseIdx (d q)).map (Term.subst (cutSubst (u q) N))`, which
+  is `oneStarRays`' value at these arguments. Seven of the proofs that unfold `fusedRays`, in E9's
+  `LocalisedStellar.Decomposition`, unfold `oneStarRays` too.
+- *E8's composite is derived from this one*, above this module: the renaming of the fused stars
+  (`LocalisedStellar.MultiCutSpecialisation`, C1) and E8's `wiredCut_multi` and `MultiCutData`
+  lemmas as its wrappers (`LocalisedStellar.MultiCut`). E8's own proof, the one-star argument run
+  leaf by leaf, is deleted.
+- *The wires' lemmas come after `GenMultiCutData`*, a remark on the order: the statements of
+  `MultiCut.route_inj`, `MultiCut.link₂`, `GenMultiCutData` and its lemmas contain one auxiliary
+  proof, of `q < A.leafRoutes.length` for `A.leafRoutes[q]`, which Lean names after the first
+  declaration of the module that needs it. In this order it keeps E10's name,
+  `GenMultiCutData._proof_1`, and `route_inj` and `link₂` cite it where E8's module had
+  `MultiCut.route_inj._proof_1`, a proof of the same statement.
+- *Docstrings.* `fusedRays`' names `oneStarRays`; `genKeptRays`' and `genFusedRays`' remarks say
+  where they are proved for an injective `a`. No statement changes.
+
+**Imports.** The module imports the two modules that own what it uses and that no other of them
+imports, minimised by the build and CheckImports, as E8's module imported them before #468's C2:
+- `LocalisedStellar.OneStarCut` (E7), which owns `cutSubst`, `erasedPos`, `unerasedPos`, their
+  lemmas, `oneStarRays` and `oneStar_plainTerm_cutSubst`; in its closure are the model's
+  `BlockFusion` (`cutSites`, `cutUnion`, `wiredCut_contraction`, `contracted_star_rays`),
+  `WiredCut` (`wiring`, `wiredCut`), `WiringRelocation` (`rayRef_wiring`, `exists_route_of_wiring`,
+  `dual_siteColours_iff`), `UnionContraction` (the rays and stars of a disjoint union),
+  `ForestContraction` (`SolvableForest`, `forestClass`, `principalSubst`, `contractedStar`,
+  `freeRayRef` and their lemmas), `FrozenCut` (`frozenContraction`), `Freezing` (`freeze`,
+  `freeze_presentationEquiv`), `ContractionStages` (`rawStar_variant_of_mutual_instances`),
+  `TestFrames` (`Located.rayRef_siteRay`, `subst_underlying_siteRay_inj`), `Interpretation`
+  (`placed`), `SiteColours` and `Core`; and the main library's modules of constellations, diagrams
+  and execution (among them `MultiLeafTransport`, `Formula.leafRoutes_nodup`;
+  `ExecutionConstellation`, `RawConstellation.ofFamilyEquiv`; `Indexing`,
+  `IndexBijection.ofBijective`);
+- `LocalisedStellar.NegParArrows` (E1), which owns `IsNegPar` and `IsNegPar.route_negative`, and is
+  not in the closure of the first.
+
+Before #468's C2 the module imported `LocalisedStellar.MultiCut` (E8) only, for `starsOf` and the
+`MultiCut` tools, which are now here. The probe imported `Probe/R00ExplicitRepStatements.lean`,
+which imports the bridge's probe `Probe/R00Bridge.lean` (E12's,
+`LocalisedStellar.TermCategoryBridge`); no declaration of the bridge is used here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
 
-/-! ## The statement's definitions -/
+/-! ## The statements' definitions -/
+
+/-- **One star per index**: the constellation `[f 0] ⊎ … ⊎ [f (n − 1)]`. -/
+def starsOf {n : Nat} (f : Fin n → List (Term signature)) : RawConstellation signature :=
+  RawConstellation.ofList ((List.finRange n).map fun i => listStar (f i))
+
+/-- **The fused stars of a multi-link cut**, E8's: the star `s` of `X` is kept when it holds no cut
+ray (`b s = none`); when it holds the cut ray of the leaf `q` (`b s = some q`), it is fused with
+`ys q` as in E7's one-star composite, `oneStarRays (xs s) (ys q) (c q) (d q) (u q) N`: its rays
+without the one at `c q`, then those of `ys q` without the one at `d q`, under `cutSubst (u q) N`.
+-/
+def fusedRays {m n : Nat} (xs : Fin m → List (Term signature)) (ys : Fin n → List (Term signature))
+    (b : Fin m → Option (Fin n)) (c d : Fin n → Nat) (u : Fin n → Term signature) (N : Nat) :
+    Fin m → List (Term signature) :=
+  fun s => match b s with
+    | some q => oneStarRays (xs s) (ys q) (c q) (d q) (u q) N
+    | none => xs s
 
 /-- **The leaves whose cut rays the star `s` of `X` holds**: the `q` with `a q = s`, in increasing
 order. -/
@@ -241,7 +344,9 @@ positions `p` with `p ≠ c q` for every leaf `q` that `s` holds, the predicate 
 `wiredCut_genMulti`'s `_hfreeX`. The encoding is a filter on the positions (`List.zipIdx`): it
 needs no further data, and no hypothesis on `c` beyond those of `wiredCut_genMulti`. It is defined
 for every `xs`, `a`, `c` and `s`. A remark, not proved here: when `s` holds no leaf, it is `xs s`;
-when `s` holds one leaf `q`, it is `(xs s).eraseIdx (c q)`. -/
+when `s` holds one leaf `q`, it is `(xs s).eraseIdx (c q)`. For an injective `a` both cases are
+proved above this module, in `LocalisedStellar.MultiCutSpecialisation` (`genKeptRays_of_none`,
+`genKeptRays_of_some`). -/
 def genKeptRays {m n : Nat} (xs : Fin m → List (Term signature)) (a : Fin n → Fin m)
     (c : Fin n → Nat) (s : Fin m) : List (Term signature) :=
   ((xs s).zipIdx.filter fun e => decide (∀ q, a q = s → e.2 ≠ c q)).map Prod.fst
@@ -257,15 +362,72 @@ The offsets. Take the variables of `X` below `N` and those of every `ys q` below
 `[N + q·K + 1, N + (q + 1)·K)`. So the attached stars are apart from `X` and from each other.
 
 E8's `fusedRays` is the case of an injective `a`, with its inverse `b`, up to a renaming. There the
-star `s` with `b s = some q` is `(xs s).eraseIdx (c q)` followed by `(ys q).eraseIdx (d q)` under
-`cutSubst (u q) N`, where this has `cutSubst (u q) (N + q·K)`. The two stars are variants, by the
-permutation of the variables that exchanges `y + N` and `y + N + q·K` for `0 < y < K`: a remark,
-not proved here. -/
+star `s` with `b s = some q` is E7's `oneStarRays (xs s) (ys q) (c q) (d q) (u q) N`,
+`(xs s).eraseIdx (c q)` followed by `(ys q).eraseIdx (d q)` under `cutSubst (u q) N`, where this
+has `cutSubst (u q) (N + q·K)`. When the variables of `X` and of the payloads are below `N` and
+those of `Y` below `K`, the two stars are variants, by the permutation of the variables that
+exchanges `y + N` and `y + N + q·K` for `0 < y < K`. That is proved above this module, in
+`LocalisedStellar.MultiCutSpecialisation` (`variant_genFusedRays`), not here. -/
 def genFusedRays {m n : Nat} (xs : Fin m → List (Term signature))
     (ys : Fin n → List (Term signature)) (a : Fin n → Fin m) (c d : Fin n → Nat)
     (u : Fin n → Term signature) (N K : Nat) : Fin m → List (Term signature) :=
   fun s => genKeptRays xs a c s ++ (genHeldLeaves a s).flatMap fun q =>
     ((ys q).eraseIdx (d q)).map (Term.subst (cutSubst (u q) (N + q.val * K)))
+
+/-! ## One star per index -/
+
+section Stars
+
+variable {n : Nat} (F : Fin n → List (Term signature))
+
+/-- **The star `i` of `starsOf F`** is `F i`, for `i < n`, and there is none beyond. -/
+theorem MultiCut.starsOf_apply (i : Nat) :
+    starsOf F i = if h : i < n then some (listStar (F ⟨i, h⟩)) else none := by
+  unfold starsOf RawConstellation.ofList
+  split
+  · rename_i h
+    simp [h]
+  · rename_i h
+    simp [h]
+
+/-- **The rays of `starsOf F`**: those of `F i` at the star `i`. -/
+theorem MultiCut.rayRef_starsOf (i p : Nat) :
+    (starsOf F).rayRef i p = if h : i < n then (F ⟨i, h⟩)[p]? else none := by
+  unfold RawConstellation.rayRef
+  rw [MultiCut.starsOf_apply]
+  by_cases h : i < n
+  · rw [dite_eq_left h, dite_eq_left h]
+    simp only [listStar]
+    by_cases hp : p < (F ⟨i, h⟩).length
+    · simp [hp]
+    · simp [hp]
+  · rw [dite_eq_right h, dite_eq_right h]
+
+/-- **The rays of the star `s`**, for an index `s : Fin n`. -/
+theorem MultiCut.rayRef_starsOf_fin (s : Fin n) (p : Nat) :
+    (starsOf F).rayRef s.val p = (F s)[p]? := by
+  rw [MultiCut.rayRef_starsOf, dite_eq_left s.isLt]
+
+/-- **The stars of `starsOf F` are below `n`.** -/
+theorem MultiCut.lt_of_starsOf {i : Nat} (h : (starsOf F i).isSome) : i < n := by
+  rw [MultiCut.starsOf_apply] at h
+  split at h
+  · assumption
+  · cases h
+
+/-- **Every index is a star**, possibly with no ray. -/
+theorem MultiCut.isSome_starsOf (s : Fin n) : (starsOf F s.val).isSome := by
+  rw [MultiCut.starsOf_apply, dite_eq_left s.isLt]
+  rfl
+
+/-- **The star of `starsOf F` at an occurrence `o`** is `F o`. -/
+theorem MultiCut.starsOf_starAt (o : (starsOf F).Occurrence) :
+    (starsOf F).starAt o = listStar (F ⟨o.val, MultiCut.lt_of_starsOf F o.property⟩) := by
+  have e : starsOf F o.val = some (listStar (F ⟨o.val, MultiCut.lt_of_starsOf F o.property⟩)) := by
+    rw [MultiCut.starsOf_apply, dite_eq_left (MultiCut.lt_of_starsOf F o.property)]
+  exact Option.get_of_eq_some _ e
+
+end Stars
 
 /-! ## Positions -/
 
@@ -300,6 +462,80 @@ theorem GeneralMultiCut.getElem_eraseIdx {α : Type _} {l : List α} {c k : Nat}
     exact getElem_congr_idx (by unfold unerasedPos; rw [ite_eq_right h])
 
 end Positions
+
+/-! ## The solution of the links, and the classes -/
+
+section Solution
+
+variable {n m : Nat}
+
+/-- **The payload of the leaf `i`**, and `X` past the leaves. -/
+def MultiCut.cutPayload (u : Fin n → Term signature) (i : Nat) : Term signature :=
+  if h : i < n then u ⟨i, h⟩ else X
+
+/-- **The family that solves the links of the union**: the identity on the star `s` of `X` (at
+`2(2s)`), `u q` on the wire of the leaf `q` (at `2(2q + 1)`), and `cutSubst (u q) N` on the star of
+`Y` of the leaf `q` (at `2q + 1`). -/
+def MultiCut.solution (u : Fin n → Term signature) (N k : Nat) : Nat → Term signature :=
+  if k % 2 = 1 then cutSubst (MultiCut.cutPayload u (k / 2)) N
+  else if k / 2 % 2 = 1 then fun _ => MultiCut.cutPayload u (k / 2 / 2)
+  else Term.var
+
+theorem MultiCut.cutPayload_fin (u : Fin n → Term signature) (q : Fin n) :
+    MultiCut.cutPayload u q.val = u q := by
+  unfold MultiCut.cutPayload
+  rw [dite_eq_left q.isLt]
+
+theorem MultiCut.solution_x (u : Fin n → Term signature) (N s : Nat) :
+    MultiCut.solution u N (2 * (2 * s)) = Term.var := by
+  unfold MultiCut.solution
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+
+theorem MultiCut.solution_w (u : Fin n → Term signature) (N : Nat) (q : Fin n) :
+    MultiCut.solution u N (2 * (2 * q.val + 1)) = fun _ => u q := by
+  unfold MultiCut.solution
+  rw [ite_eq_right (by omega), ite_eq_left (by omega),
+    show 2 * (2 * q.val + 1) / 2 / 2 = q.val by omega, MultiCut.cutPayload_fin]
+
+theorem MultiCut.solution_y (u : Fin n → Term signature) (N : Nat) (q : Fin n) :
+    MultiCut.solution u N (2 * q.val + 1) = cutSubst (u q) N := by
+  unfold MultiCut.solution
+  rw [ite_eq_left (by omega), show (2 * q.val + 1) / 2 = q.val by omega, MultiCut.cutPayload_fin]
+
+/-- **The star of `X` that holds the cut ray of the leaf `i`**, and `0` past the leaves. -/
+def MultiCut.ownerAt (a : Fin n → Fin m) (i : Nat) : Nat :=
+  if h : i < n then (a ⟨i, h⟩).val else 0
+
+/-- **The star of `X` in the class of a star of the union**: itself, for a star of `X`, and the star
+that holds the cut ray of its leaf, for a wire or a star of `Y`. Under the data of a multi-link
+cut, links keep it (`MultiCutData.linked_classOf`). -/
+def MultiCut.classOf (a : Fin n → Fin m) (k : Nat) : Nat :=
+  if k % 2 = 1 then MultiCut.ownerAt a (k / 2)
+  else if k / 2 % 2 = 1 then MultiCut.ownerAt a (k / 2 / 2) else k / 2 / 2
+
+theorem MultiCut.ownerAt_fin (a : Fin n → Fin m) (q : Fin n) :
+    MultiCut.ownerAt a q.val = (a q).val := by
+  unfold MultiCut.ownerAt
+  rw [dite_eq_left q.isLt]
+
+theorem MultiCut.classOf_x (a : Fin n → Fin m) (s : Nat) :
+    MultiCut.classOf a (2 * (2 * s)) = s := by
+  unfold MultiCut.classOf
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+  omega
+
+theorem MultiCut.classOf_w (a : Fin n → Fin m) (q : Fin n) :
+    MultiCut.classOf a (2 * (2 * q.val + 1)) = (a q).val := by
+  unfold MultiCut.classOf
+  rw [ite_eq_right (by omega), ite_eq_left (by omega),
+    show 2 * (2 * q.val + 1) / 2 / 2 = q.val by omega, MultiCut.ownerAt_fin]
+
+theorem MultiCut.classOf_y (a : Fin n → Fin m) (q : Fin n) :
+    MultiCut.classOf a (2 * q.val + 1) = (a q).val := by
+  unfold MultiCut.classOf
+  rw [ite_eq_left (by omega), show (2 * q.val + 1) / 2 = q.val by omega, MultiCut.ownerAt_fin]
+
+end Solution
 
 /-! ## The solution of the links, one offset per leaf -/
 
@@ -365,6 +601,49 @@ structure GenMultiCutData (A : Formula) (w w' : SequentVertex) (m : Nat) where
   hplain : ∀ q, PlainTerm (u q)
   hww : ∀ q q' : Fin A.leafRoutes.length,
     StableSite.address (w.1, w.2 ++ A.leafRoutes[q]) ≠ .address (w'.1, w'.2 ++ A.leafRoutes[q'])
+
+/-! ## The wires of a cut at a negative `⅋`-product
+
+E8's lemmas, moved here by #468's C2. They come after `GenMultiCutData`, whose statements cite the
+same auxiliary proof of `q < A.leafRoutes.length`: in this order it keeps E10's name (the header's
+remark on the order). -/
+
+section Wiring
+
+/-- **The rays of the wiring of a negative `⅋`-product, in leaf order**: its star `q` is the
+wire `[+w·π_q(X), −w'·π_q(X)]` of the leaf `q`. -/
+theorem MultiCut.rayRef_wiring_negPar {A : Formula} (hA : IsNegPar A) {w w' : SequentVertex}
+    {q p : Nat} {x : Term signature} :
+    (wiring A w w').rayRef q p = some x ↔ ∃ h : q < A.leafRoutes.length,
+      (p = 0 ∧ x = siteRay true (.address (w.1, w.2 ++ A.leafRoutes[q])) X) ∨
+        (p = 1 ∧ x = siteRay false (.address (w'.1, w'.2 ++ A.leafRoutes[q])) X) := by
+  rw [rayRef_wiring]
+  constructor
+  · rintro ⟨π, hπ, hx⟩
+    obtain ⟨hq, rfl⟩ := List.getElem?_eq_some_iff.mp hπ
+    rw [hA.route_negative (List.getElem_mem hq)] at hx
+    exact ⟨hq, hx⟩
+  · rintro ⟨hq, hx⟩
+    refine ⟨_, List.getElem?_eq_getElem hq, ?_⟩
+    rw [hA.route_negative (List.getElem_mem hq)]
+    exact hx
+
+/-- **Two leaves at one address of `A` are one leaf.** -/
+theorem MultiCut.route_inj {A : Formula} {v : SequentVertex} {q q' : Fin A.leafRoutes.length}
+    (h : StableSite.address (v.1, v.2 ++ A.leafRoutes[q]) =
+      .address (v.1, v.2 ++ A.leafRoutes[q'])) : q = q' := by
+  have e := List.append_cancel_left (Prod.mk.inj (StableSite.address.inj h)).2
+  exact Fin.ext ((Formula.leafRoutes_nodup A).getElem_inj.mp e)
+
+/-- **The link at `w'·π_q`**: the second ray of the wire of the leaf `q` and the cut ray of `Y`. -/
+theorem MultiCut.link₂ {A : Formula} (w w' : SequentVertex) (q : Fin A.leafRoutes.length) :
+    Dual (siteColours (cutSites A w w'))
+      (siteRay false (.address (w'.1, w'.2 ++ A.leafRoutes[q])) X)
+      (siteRay true (.address (w'.1, w'.2 ++ A.leafRoutes[q])) X) :=
+  (dual_siteColours_iff plainTerm_X plainTerm_X).mpr
+    ⟨.inr (formulaSites_of_route A w' (List.getElem_mem q.isLt)), rfl, rfl, unifiable_X X⟩
+
+end Wiring
 
 namespace GenMultiCutData
 

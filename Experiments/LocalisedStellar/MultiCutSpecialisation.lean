@@ -6,21 +6,16 @@ import Experiments.LocalisedStellar.GeneralMultiCut
 In the localised stellar model ((V0) in #58, C3), in its regime R00: E10's multi-link composite
 with several cut rays per star (`LocalisedStellar.GeneralMultiCut`) for an injective `a`, which is
 E8's (`LocalisedStellar.MultiCut`). The fused stars of the two are related directly, by a renaming
-of each star, independently of both cut computations, and E8's composite is derived from E10's
-with a finite bound on the variables of `Y`. Like the rest of the model, this is an experimental
-alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established
-reconstruction in the main library.
+of each star, independently of both cut computations. From #468's C2 on, this module is between
+the two: E10's module, below it, owns the definitions both composites share, and E8's module, above
+it, derives `wiredCut_multi` and the lemmas of `MultiCutData` from E10's through the steps proved
+here, with a finite bound on the variables of `Y`. Like the rest of the model, this is an
+experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
+established reconstruction in the main library.
 
 **What it proves**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with its tools
 in the module namespace `MultiCutSpecialisation`. Throughout, `a : Fin n → Fin m` and
 `b : Fin m → Option (Fin n)` are inverse (`hab : ∀ s q, b s = some q ↔ a q = s`), as in E8.
-- **E8's composite from E10's** (`wiredCut_multi_of_genMulti hMGU`): exactly the statement of E8's
-  `wiredCut_multi`, with its binders and names, proved from E10's `wiredCut_genMulti`. A bound `K`
-  on the variables of the stars of `Y` exists, since they are finitely many rays
-  (`exists_familyVarBound`). With it, `wiredCut_genMulti` presents the wired cut by
-  `⊎ₛ [genFusedRays … N K s]`, an equivalent presentation of `⊎ₛ [fusedRays … N s]`
-  (`presentationEquivalent_genFusedRays`), and the two equivalences compose. No hypothesis is
-  added.
 - **The held leaves and the kept rays** (`genHeldLeaves_eq_toList`, `genKeptRays_of_none`,
   `genKeptRays_of_some`). The star `s` holds the leaves `(b s).toList`. It keeps all its rays when
   `b s = none`, and those off `c q` when `b s = some q`: the remark of `genKeptRays`' docstring.
@@ -40,9 +35,8 @@ in the module namespace `MultiCutSpecialisation`. Throughout, `a : Fin n → Fin
   are `siteRay false (ℓ q) (u q)` and the variables of `X` are below `N` (`payload_varBound`).
 - **A bound** (`exists_familyVarBound`): the variables of the rays of a finite family of lists are
   bounded.
-- **Building blocks for the wrappers of E8's variant and freezing lemmas** (`variant_oneStarRays`,
-  `not_selected_fusedRays`, `freeze_starsOf`), after a remark on what each wrapper would need from
-  E10's counterpart.
+- **The steps of E8's wrappers** (`variant_oneStarRays`, `not_selected_fusedRays`,
+  `freeze_starsOf`), after a remark on what each of E8's variant and freezing lemmas uses.
 - **A regression on concrete data** (`MultiCutSpecialisation.Regression`), checked by kernel
   reduction (`rfl` and `decide`): two leaves, `q = 0` and `q = 1`, three stars of `X`, one of them
   holding no leaf, `N = 2` and `K = 3`, and a free variable `y ≠ 0` of `Y` at each leaf, `2` at the
@@ -53,24 +47,30 @@ in the module namespace `MultiCutSpecialisation`. Throughout, `a : Fin n → Fin
   identity (`starRenaming_values`). E10's fused stars are E8's renamed, by computation
   (`rename_leafOne`) and by `genFusedRays_eq_map_rename` with its hypotheses discharged on the
   data (`inverse`, `varBound_xs`, `varBound_ys`, `varBound_payloads`; `rename_stars`,
-  `fused_presentationEquivalent`). A last regression, an `example` that adds no declaration,
-  compares the two composites through one wired cut, by `wiredCut_multi` and `wiredCut_genMulti`:
-  a regression, not the bridge.
+  `fused_presentationEquivalent`).
+
+**E8's composite from E10's** is `LocalisedStellar.MultiCut`'s `wiredCut_multi`, above this
+module, from #468's C2 on: exactly E8's statement, proved from E10's `wiredCut_genMulti`. A bound
+`K` on the variables of the stars of `Y` exists, since they are finitely many rays
+(`exists_familyVarBound`). With it, `wiredCut_genMulti` presents the wired cut by
+`⊎ₛ [genFusedRays … N K s]`, an equivalent presentation of `⊎ₛ [fusedRays … N s]`
+(`presentationEquivalent_genFusedRays`), and the two equivalences compose. No hypothesis is added.
+This module's first version (#469, C1) proved it here, as `wiredCut_multi_of_genMulti`; C2 made it
+the proof of `wiredCut_multi` and removed that theorem, so that one theorem carries the statement.
 
 **The proof of the renaming** uses only the definitions of the two composites' statements
 (`fusedRays`, `genFusedRays`, `genHeldLeaves`, `genKeptRays`, `starsOf`, and E7's `cutSubst` and
-`oneStarRays`), E8's tools on `starsOf` (`MultiCut.starsOf_apply`; `MultiCut.rayRef_starsOf` for
-`freeze_starsOf`), the library's facts on renaming and substitution (`renameRawConstellation`,
-`RawConstellation.PresentationEquiv.rename`, `RawStar.VariantMap.rename`, `Term.rename_id`,
-`Term.rename_eq_self`, `SourceDualDescent.rename_subst`, `Term.subst_congr_hasVar`), and Lean core's
-lemmas on lists. It uses no lemma of `MultiCutData` or `GenMultiCutData`, and neither cut
-computation. `wiredCut_genMulti` is used in `wiredCut_multi_of_genMulti`, and `wiredCut_multi`
-in no declaration: only the final transitivity regression, an `example`, uses both theorems. So
-E8's composite is a corollary of E10's: the equivalence of the two fused constellations by
-transitivity through one `wiredCut`, which would use both theorems, is not used for it. Nor is the
-observation at `K = 0`: `K` is a bound on the variables of `Y`. A remark, not proved here: when
-`A` has a leaf, the cut ray of `Y` holds the variable `X`, so every such bound is positive, and
-`0` is none.
+`oneStarRays`), the tools on `starsOf` that E10's module owns from #468's C2 on
+(`MultiCut.starsOf_apply`; `MultiCut.rayRef_starsOf` for `freeze_starsOf`), the library's facts on
+renaming and substitution (`renameRawConstellation`, `RawConstellation.PresentationEquiv.rename`,
+`RawStar.VariantMap.rename`, `Term.rename_id`, `Term.rename_eq_self`,
+`SourceDualDescent.rename_subst`, `Term.subst_congr_hasVar`), and Lean core's lemmas on lists. It
+uses no lemma of `GenMultiCutData` and neither cut computation, and, being below
+`LocalisedStellar.MultiCut`, nothing of `MultiCutData` or `wiredCut_multi`. So E8's composite is a
+corollary of E10's: the equivalence of the two fused constellations by transitivity through one
+`wiredCut`, which would use both theorems, is not used for it. Nor is the observation at `K = 0`:
+`K` is a bound on the variables of `Y`. A remark, not proved here: when `A` has a leaf, the cut ray
+of `Y` holds the variable `X`, so every such bound is positive, and `0` is none.
 
 **What some names mean, exactly.**
 - `blockSwap N K M` sends `z` with `N < z < N + K` to `z + M`, otherwise `z` with
@@ -86,13 +86,9 @@ observation at `K = 0`: `K` is a bound on the variables of `Y`. A remark, not pr
 - `Regression.xs`, `ys`, `a`, `b`, `c`, `d` and `u` are the regression's data, defined by cases on
   the value of the index, the last case being the last index.
 
-**Hypotheses.** `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)`, the
-library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
-is the first explicit argument of `wiredCut_multi_of_genMulti`, the one theorem here with a wired
-cut, and it is never discharged; no other declaration takes it. Beyond it, and the lists, indices
-and terms that each statement names, the theorems assume exactly:
-- `wiredCut_multi_of_genMulti`: the hypotheses of `wiredCut_multi`, as E8's header lists them, and
-  no other;
+**Hypotheses.** No declaration here takes `hMGU`, the library's assumption that every solvable
+single equation over `Fin n` admits a principal unifier: from #468's C2 on, the module has no wired
+cut. Beyond the lists, indices and terms that each statement names, the theorems assume exactly:
 - `genHeldLeaves_eq_toList`: `hab`; `genKeptRays_of_none` and `genFusedRays_of_none`: `hab` and
   `b s = none`; `genKeptRays_of_some` and `genFusedRays_of_some`: `hab` and `b s = some q`;
   `fusedRays_of_none` and `fusedRays_of_some`: `b s = none` and `b s = some q`;
@@ -106,8 +102,7 @@ and terms that each statement names, the theorems assume exactly:
   star (`h`); `freeze_starsOf`: no colour of `L₁` in the lists (`h`);
 - `blockSwap_of_le`: `z ≤ N`; `blockSwap_block`: `0 < y < K`; `blockSwap_of_le_one`: `K ≤ 1`;
   `blockSwap_blockSwap`: `M = 0 ∨ K ≤ M`; the regression's theorems, about fixed data, nothing;
-  the others nothing. The regression's `example` assumes the hypotheses of `wiredCut_multi` and
-  of `wiredCut_genMulti` together.
+  the others nothing.
 
 **Source contract** (agent PP's package, §5, as for E8 and E10). The localised stellar model of
 `LocalisedStellar.Core`, whose header states its contract in full, in the regime R00, the repaired
@@ -115,19 +110,17 @@ model: intrinsic polarity, the one-class pole, the localised universe, admissibi
 saturation and the wired cut, under the hypotheses H1–H4; not ES2022 as printed, nor unrestricted
 stellar resolution. It works on the library's ray-injective execution (ES2022 Def 2.27 read through
 ES2020 Def 18 and thesis §49.16), with ES2022's correctness, counting correct saturated classes.
-`hMGU` wherever the wired cut occurs, never discharged. The equality is up to presentation, on
-representatives, for the cut at a negative `⅋`-product through one wire per leaf, of two
-constellations whose stars hold at most one cut ray each, with the hypotheses exactly as
-`wiredCut_multi` states them. R00 is one of the regimes investigated (R00, R10, R01 and R11;
-`docs/phase-report-foundational.md`, §2.4). Nothing here claims that R00 is the correct
-interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus
-without qualification.
+`hMGU` wherever the wired cut occurs, never discharged; it occurs in E8's and E10's modules, not
+here. The equality is up to presentation, on representatives, for the cut at a negative
+`⅋`-product through one wire per leaf, of two constellations whose stars hold at most one cut ray
+each, with the hypotheses exactly as `wiredCut_multi` states them. R00 is one of the regimes
+investigated (R00, R10, R01 and R11; `docs/phase-report-foundational.md`, §2.4). Nothing here
+claims that R00 is the correct interpretation of stellar resolution, or that these results hold for
+Eng–Seiller's calculus without qualification.
 
 **What is not claimed.**
-- The wrappers of the consolidation: E8's `wiredCut_multi` and the lemmas of `MultiCutData` keep
-  their own proofs, and no existing module changes. `wiredCut_multi_of_genMulti` states
-  `wiredCut_multi` again, proved from E10's. The remark before the building blocks says what each
-  wrapper would need; no wrapper is proved here.
+- Here, E8's composite or the lemmas of `MultiCutData`: they are `LocalisedStellar.MultiCut`'s,
+  above this module, from #468's C2 on, which proves them with this module's steps.
 - That `fusedRays … s` or `genFusedRays … s` is the star of a class outside the composites'
   hypotheses, or that the order of the fused rays is canonical. The renaming keeps the order of
   the rays.
@@ -137,9 +130,8 @@ without qualification.
 - Anything about classes, or about other regimes.
 - Anything beyond its data from the regression: it checks one instance.
 
-**The public surface.** All 49 declarations are public: one in the model's namespace,
-`wiredCut_multi_of_genMulti`, 30 tools in `MultiCutSpecialisation`, and the regression's 18 in
-`MultiCutSpecialisation.Regression`:
+**The public surface.** All 48 declarations are public: 30 tools in `MultiCutSpecialisation`, and
+the regression's 18 in `MultiCutSpecialisation.Regression`:
 - the injective case: `genHeldLeaves_eq_toList`, `map_fst_filter_zipIdx`, `genKeptRays_of_none`,
   `genKeptRays_of_some`, `genFusedRays_of_none`, `genFusedRays_of_some`, `fusedRays_of_none` and
   `fusedRays_of_some`;
@@ -150,7 +142,8 @@ without qualification.
   `genFusedRays_eq_map_rename`, `listStar_genFusedRays`, `variant_genFusedRays`,
   `starsOf_genFusedRays` and `presentationEquivalent_genFusedRays`;
 - the bound: `exists_familyVarBound`;
-- the building blocks: `variant_oneStarRays`, `not_selected_fusedRays` and `freeze_starsOf`;
+- the steps of E8's wrappers: `variant_oneStarRays`, `not_selected_fusedRays` and
+  `freeze_starsOf`;
 - the regression: the data `Regression.xs`, `ys`, `a`, `b`, `c`, `d` and `u`, and
   `Regression.fused_leafOne`, `fused_leafZero`, `fused_unattached`, `starRenaming_values`,
   `rename_leafOne`, `inverse`, `varBound_xs`, `varBound_ys`, `varBound_payloads`,
@@ -158,9 +151,8 @@ without qualification.
 
 **Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`; the kernel
 checks the regression's `rfl` and `decide`, with no `native_decide`. All three for
-`wiredCut_multi_of_genMulti`, as for `wiredCut_multi`, and for `genHeldLeaves_eq_toList`,
-`map_fst_filter_zipIdx`, `genKeptRays_of_some`, `genFusedRays_of_none`, `genFusedRays_of_some`,
-`blockSwap_block`, `blockSwap_blockSwap`, `leafRenaming`, `starRenaming`,
+`genHeldLeaves_eq_toList`, `map_fst_filter_zipIdx`, `genKeptRays_of_some`, `genFusedRays_of_none`,
+`genFusedRays_of_some`, `blockSwap_block`, `blockSwap_blockSwap`, `leafRenaming`, `starRenaming`,
 `genFusedRays_eq_map_rename`, `listStar_genFusedRays`, `variant_genFusedRays`,
 `starsOf_genFusedRays`, `presentationEquivalent_genFusedRays`, `variant_oneStarRays`,
 `not_selected_fusedRays`, `freeze_starsOf`, and the regression's `starRenaming_values`,
@@ -170,7 +162,7 @@ for `genKeptRays_of_none`, `blockSwap_of_le`, `blockSwap_of_le_one`, `renameRawS
 `fused_leafOne`, `fused_leafZero`, `fused_unattached`, `varBound_xs`, `varBound_ys` and
 `varBound_payloads`; `propext` alone for `fusedRays_of_none`, `fusedRays_of_some`, and the
 regression's `a`, `b` and `inverse`; none for `blockSwap`, `blockSwap_zero`, `mul_eq_zero_or_le`,
-`renamingAt`, and the regression's `c`, `d` and `u`.
+`renamingAt`, and the regression's `c`, `d` and `u`. No set changed in #468's C2.
 
 **Sources.** #468 (the C3 consolidation after E10 and E12), section 1, item 2: the specialisation
 of `genFusedRays` to `fusedRays` for an injective `a`. The review of #466 asks for it
@@ -185,18 +177,33 @@ transitivity comparison as a regression only. The module is new, not ported from
 probe. For an injective `a`, and under the bounds, it proves the remarks of E10's
 docstrings of `genKeptRays` and `genFusedRays`, which E10 marks as not proved there.
 
-**Imports.** `LocalisedStellar.GeneralMultiCut` (E10) only, which owns `genHeldLeaves`,
-`genKeptRays`, `genFusedRays` and `wiredCut_genMulti`, minimised by the build and CheckImports. In
-its closure are E8's `LocalisedStellar.MultiCut` (`starsOf`, `fusedRays`, `MultiCut.starsOf_apply`,
-`MultiCut.rayRef_starsOf`), E7's `LocalisedStellar.OneStarCut` (`cutSubst`, `oneStarRays`,
-`oneStar_plainTerm_cutSubst`), the model's `LocalisedStellar.Freezing` (`freeze`,
-`freezeRay_of_not_selected`), and the main library's `ConstellationIdentity` (`renameRawStar`,
-`renameRawConstellation`, `RawStar.VariantMap.rename`, `RawConstellation.PresentationEquiv.rename`),
-`RayDuality` (`SourceDualDescent.rename_subst`, `HasSelectedColour.subst`), `ExecutionOneVariable`
-(`Term.rename_eq_self`), `TermVariables` (`Term.subst_congr_hasVar`), `ExecutedColours`
-(`HasSelectedColour.of_subst_plain`), `SequentTestCorrespondence`
-(`RawConstellation.mapRays_eq_self`), `PartialExecutionFragment` (`Term.varList`,
-`Term.mem_varList`) and `NamedSwitchingGraphs` (`le_sum_of_mem_nat`). E7's
+**Changes in #468's C2** (the plan's C2, and the review of C1, #469, issuecomment-7274210284, its
+"C2 follow-ups").
+- *`wiredCut_multi_of_genMulti` is removed*: its proof is now `wiredCut_multi`'s, in
+  `LocalisedStellar.MultiCut`, with the same statement, so that one theorem carries it.
+- *The comparison of the two composites through one wired cut is removed*: it was an `example`
+  that used `wiredCut_multi` and `wiredCut_genMulti`, a regression, not the bridge. Once
+  `wiredCut_multi` is derived from `wiredCut_genMulti`, it no longer compares two independent
+  proofs (the review's follow-up 1), and this module, below E8's, cannot import `wiredCut_multi`.
+  The concrete regressions stay.
+- *The definitions this module states things with moved below it*: `starsOf`, `fusedRays` and
+  the tools on `starsOf` are `LocalisedStellar.GeneralMultiCut`'s, under their names, so this
+  module imports E10's only and no longer has E8's in its closure. `fusedRays`' `some` branch is
+  E7's `oneStarRays` (C4), which `fusedRays_of_some` states already.
+- *Docstrings.* The header, the remark on the steps of E8's wrappers and `freeze_starsOf`'s say
+  that `LocalisedStellar.MultiCut` uses them. No statement changes.
+
+**Imports.** `LocalisedStellar.GeneralMultiCut` (E10) only, minimised by the build and
+CheckImports, which owns `genHeldLeaves`, `genKeptRays`, `genFusedRays` and, from #468's C2 on,
+`starsOf`, `fusedRays`, `MultiCut.starsOf_apply` and `MultiCut.rayRef_starsOf`. In its closure are
+E7's `LocalisedStellar.OneStarCut` (`cutSubst`, `oneStarRays`, `oneStar_plainTerm_cutSubst`), the
+model's `LocalisedStellar.Freezing` (`freeze`, `freezeRay_of_not_selected`), and the main library's
+`ConstellationIdentity` (`renameRawStar`, `renameRawConstellation`, `RawStar.VariantMap.rename`,
+`RawConstellation.PresentationEquiv.rename`), `RayDuality` (`SourceDualDescent.rename_subst`,
+`HasSelectedColour.subst`), `ExecutionOneVariable` (`Term.rename_eq_self`), `TermVariables`
+(`Term.subst_congr_hasVar`), `ExecutedColours` (`HasSelectedColour.of_subst_plain`),
+`SequentTestCorrespondence` (`RawConstellation.mapRays_eq_self`), `PartialExecutionFragment`
+(`Term.varList`, `Term.mem_varList`) and `NamedSwitchingGraphs` (`le_sum_of_mem_nat`). E7's
 `UnaryComposites.exists_varBound` bounds the variables of one list. It is not used: importing
 `LocalisedStellar.UnaryComposites` (K3 on the literals) would add 93 modules to the closure of this
 module. The bound for a family is proved here from the main library's `Term.varList` instead.
@@ -572,12 +579,12 @@ theorem MultiCutSpecialisation.exists_familyVarBound {n : Nat}
   have h := le_sum_of_mem_nat hmem
   omega
 
-/-! ## Building blocks for `MultiCutData`'s wrappers
+/-! ## The steps of E8's wrappers
 
-A remark, not proved here: what the wrappers of E8's seven variant and freezing lemmas would need,
-in the consolidation of #468, once the data of `MultiCutData` are read as those of
-`GenMultiCutData` with `b` and `hab`, so that the two unions are one. Beyond E10's counterpart,
-with `huN` from `payload_varBound`:
+A remark, not proved here: what `LocalisedStellar.MultiCut`'s wrappers of E8's seven variant and
+freezing lemmas use, from #468's C2 on. The data of `MultiCutData` are read as those of
+`GenMultiCutData` with `b` and `hab` (`MultiCutData.toGen`), so the two unions are one. Beyond
+E10's counterpart at `D.toGen`, with `huN` from `payload_varBound`:
 - `star_variant_some hMGU hN H q h0`: a bound `K` on the variables of `D.ys`
   (`exists_familyVarBound`), then `variant_oneStarRays`, after `GenMultiCutData.star_variant` at
   `D.a q`;
@@ -585,12 +592,11 @@ with `huN` from `payload_varBound`:
   `D.ys` (`exists_familyVarBound`) for `GenMultiCutData.star_variant`, then `genFusedRays_of_none`;
 - `star_variant hMGU hN H s h0` and `contracted_equivalent hMGU hN H`: a bound `K`, then
   `variant_genFusedRays` and `presentationEquivalent_genFusedRays`, reversed;
-- `fused_not_selected N s`, which has no bound: `not_selected_fusedRays`, for any `K`, with
-  `D.hplain`;
+- `fused_not_selected N s`, which has no bound: `not_selected_fusedRays`, which holds for any `K`,
+  with `D.hplain`;
 - `freeze_fused N`: `freeze_starsOf`, from `fused_not_selected`;
 - `frozenContraction_equivalent hMGU hN H`: E10's, with a bound `K`, then
-  `presentationEquivalent_genFusedRays` reversed; or E8's proof, from the wrapped
-  `contracted_equivalent` and `freeze_fused` and the model's `freeze_presentationEquiv`.
+  `presentationEquivalent_genFusedRays` reversed.
 
 Colours and freezing are unchanged by a renaming in the library already (`hasSelectedColour_rename`,
 `rename_freezeRay`, `freeze_presentationEquiv`). The lemmas above with no bound go through the
@@ -643,7 +649,8 @@ theorem MultiCutSpecialisation.not_selected_fusedRays {S : Bool → Nat → Prop
             hsel).subst _)
 
 /-- **Freezing keeps `starsOf F` when no ray has a colour of `L₁`**: the step from
-`fused_not_selected` to `freeze_fused`, which E8 and E10 each prove for their fused stars. -/
+`fused_not_selected` to `freeze_fused`. E10 proves its own for its fused stars, and E8's
+`MultiCutData.freeze_fused` is this lemma for its fused stars, from #468's C2 on. -/
 theorem MultiCutSpecialisation.freeze_starsOf {k : Nat} (L₁ : StableSite → Prop)
     (F : Fin k → List (Term signature))
     (h : ∀ s, ∀ x ∈ F s, ¬ HasSelectedColour (siteColours L₁) x) :
@@ -659,46 +666,6 @@ theorem MultiCutSpecialisation.freeze_starsOf {k : Nat} (L₁ : StableSite → P
 
 end Wrappers
 
-/-! ## E8's multi-link composite from E10's -/
-
-/-- **E8's multi-link composite from E10's**: exactly the statement of E8's `wiredCut_multi`,
-proved from E10's `wiredCut_genMulti`. Take a bound `K` on the variables of the stars of `Y`, which
-exists since they are finitely many rays (`MultiCutSpecialisation.exists_familyVarBound`): then
-`wiredCut_genMulti` presents the wired cut by E10's fused stars with that `K`, and these are
-equivalent presentations of E8's (`MultiCutSpecialisation.presentationEquivalent_genFusedRays`),
-the payloads' variables being below `N` (`MultiCutSpecialisation.payload_varBound`). No hypothesis
-is added, and neither `wiredCut_multi` nor any lemma of `MultiCutData` or `GenMultiCutData` is
-used. -/
-theorem wiredCut_multi_of_genMulti
-    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) :
-    ∀ {A : Formula} (_hA : IsNegPar A) {w w' : SequentVertex} {Γ Δ : Placement} {m : Nat}
-      (_hap : PlacedApart ((A, w) :: (A, w') :: (Γ ++ Δ)))
-      (xs : Fin m → List (Term signature)) (ys : Fin A.leafRoutes.length → List (Term signature))
-      (_hX : placed ((A, w) :: Γ) (starsOf xs)) (_hY : placed ((A.dual, w') :: Δ) (starsOf ys))
-      (a : Fin A.leafRoutes.length → Fin m) (b : Fin m → Option (Fin A.leafRoutes.length))
-      (_hab : ∀ s q, b s = some q ↔ a q = s)
-      (c d : Fin A.leafRoutes.length → Nat) (hc : ∀ q, c q < (xs (a q)).length)
-      (hd : ∀ q, d q < (ys q).length) (u : Fin A.leafRoutes.length → Term signature)
-      (_hu : ∀ q, (xs (a q))[c q]'(hc q) =
-        siteRay false (.address (w.1, w.2 ++ A.leafRoutes[q])) (u q))
-      (_hv : ∀ q, (ys q)[d q]'(hd q) = siteRay true (.address (w'.1, w'.2 ++ A.leafRoutes[q])) X)
-      (_hfreeX : ∀ (s : Fin m) (p : Nat) (hp : p < (xs s).length), (∀ q, a q = s → p ≠ c q) →
-        ¬ HasSelectedColour (siteColours (cutSites A w w')) (xs s)[p])
-      (_hfreeY : ∀ (q : Fin A.leafRoutes.length) (p : Nat) (hp : p < (ys q).length), p ≠ d q →
-        ¬ HasSelectedColour (siteColours (cutSites A w w')) (ys q)[p])
-      {N : Nat} (_hN : ∀ s, ∀ r ∈ xs s, ∀ y, r.HasVar y → y < N),
-      (wiredCut hMGU A w w' (starsOf xs) (starsOf ys)).PresentationEquivalent
-        (starsOf (fusedRays xs ys b c d u N)) := by
-  intro A hA w w' Γ Δ m hap xs ys hX hY a b hab c d hc hd u hu hv hfreeX hfreeY N hN
-  obtain ⟨K, hK⟩ := MultiCutSpecialisation.exists_familyVarBound ys
-  obtain ⟨e₁⟩ := wiredCut_genMulti hMGU hA hap xs ys hX hY a c d hc hd u hu hv hfreeX hfreeY hN hK
-  have huN := MultiCutSpecialisation.payload_varBound hc
-    (fun q => .address (w.1, w.2 ++ A.leafRoutes[q])) hu hN
-  obtain ⟨e₂⟩ : (starsOf (fusedRays xs ys b c d u N)).PresentationEquivalent
-      (starsOf (genFusedRays xs ys a c d u N K)) :=
-    MultiCutSpecialisation.presentationEquivalent_genFusedRays hab hN hK huN
-  exact ⟨e₁.trans e₂.symm⟩
-
 /-! ## A regression on concrete data
 
 The bridge on small concrete stars, checked by kernel reduction (`rfl` and `decide`): two leaves,
@@ -711,8 +678,6 @@ a variable `y ≠ 0` of `ys q` to `y + N`, and E10 to `y + N + q·K`; both send 
 `genFusedRays_eq_map_rename` with its hypotheses discharged on the data. A remark: on unary data
 (`K = 1`), as in K3's explicit representatives, no variable of `Y` but `X` would be left to
 rename.
-
-The last regression, an `example`, compares the two composites through one wired cut instead.
 -/
 
 namespace MultiCutSpecialisation.Regression
@@ -843,34 +808,5 @@ theorem fused_presentationEquivalent :
   presentationEquivalent_genFusedRays inverse varBound_xs varBound_ys varBound_payloads
 
 end MultiCutSpecialisation.Regression
-
-/-- **A regression, not the bridge.** Under the joint hypotheses of `wiredCut_multi` and
-`wiredCut_genMulti`, E8's and E10's constellations of fused stars are equivalent presentations, by
-symmetry and transitivity through the one wired cut that both theorems present. It uses E8's proof
-of `wiredCut_multi`, so it cannot replace it; the bridge is `presentationEquivalent_genFusedRays`,
-which uses neither cut computation. An `example`, so it adds no declaration. -/
-example (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
-    {A : Formula} (hA : IsNegPar A) {w w' : SequentVertex} {Γ Δ : Placement} {m : Nat}
-    (hap : PlacedApart ((A, w) :: (A, w') :: (Γ ++ Δ)))
-    (xs : Fin m → List (Term signature)) (ys : Fin A.leafRoutes.length → List (Term signature))
-    (hX : placed ((A, w) :: Γ) (starsOf xs)) (hY : placed ((A.dual, w') :: Δ) (starsOf ys))
-    (a : Fin A.leafRoutes.length → Fin m) (b : Fin m → Option (Fin A.leafRoutes.length))
-    (hab : ∀ s q, b s = some q ↔ a q = s)
-    (c d : Fin A.leafRoutes.length → Nat) (hc : ∀ q, c q < (xs (a q)).length)
-    (hd : ∀ q, d q < (ys q).length) (u : Fin A.leafRoutes.length → Term signature)
-    (hu : ∀ q, (xs (a q))[c q]'(hc q) =
-      siteRay false (.address (w.1, w.2 ++ A.leafRoutes[q])) (u q))
-    (hv : ∀ q, (ys q)[d q]'(hd q) = siteRay true (.address (w'.1, w'.2 ++ A.leafRoutes[q])) X)
-    (hfreeX : ∀ (s : Fin m) (p : Nat) (hp : p < (xs s).length), (∀ q, a q = s → p ≠ c q) →
-      ¬ HasSelectedColour (siteColours (cutSites A w w')) (xs s)[p])
-    (hfreeY : ∀ (q : Fin A.leafRoutes.length) (p : Nat) (hp : p < (ys q).length), p ≠ d q →
-      ¬ HasSelectedColour (siteColours (cutSites A w w')) (ys q)[p])
-    {N K : Nat} (hN : ∀ s, ∀ r ∈ xs s, ∀ y, r.HasVar y → y < N)
-    (hK : ∀ q, ∀ r ∈ ys q, ∀ y, r.HasVar y → y < K) :
-    (starsOf (fusedRays xs ys b c d u N)).PresentationEquivalent
-      (starsOf (genFusedRays xs ys a c d u N K)) := by
-  obtain ⟨e₁⟩ := wiredCut_multi hMGU hA hap xs ys hX hY a b hab c d hc hd u hu hv hfreeX hfreeY hN
-  obtain ⟨e₂⟩ := wiredCut_genMulti hMGU hA hap xs ys hX hY a c d hc hd u hu hv hfreeX hfreeY hN hK
-  exact ⟨e₁.symm.trans e₂⟩
 
 end TranscendentalSyntax.MLL.LocalisedStellar
