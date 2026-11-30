@@ -37,9 +37,15 @@ each sort, B1–B4 of the plan (issuecomment-7284732686, §1.1), statement first
   Lean-level `T_τ` exactly when it has sort `τ` and satisfies Z2) and `GTerm.exists_of_inT` (every
   Lean term of `T_τ` is the encoding of such a source term); for values, `GTerm.isValue_encode_iff`
   and `GTerm.exists_of_isValue` (`V_τ` is the image of the closed source terms of sort `τ`).
-- *No confusion with R00's payloads, both ways*: R00's payloads, whose symbols lie below `6`, have
-  no generated constructor (`noGenCtor_of_symbolsBelow`), and no encoded constructor term is such a
-  payload (`not_symbolsBelow_ctorTerm`, `GTerm.not_symbolsBelow_encode`).
+- *The common fragment with R00, named*: R00's universe admits any plain payload (its `LocatedRay`
+  asks only `PlainTerm`), so R00's payloads are not limited to symbols below `6`, and the reserved
+  symbols `6`, `8`, `10` and `12` are symbols of the ambient `signature`. The fragment that R00 and
+  R_c⁺ share is therefore named, not inferred from the numbering: the payloads with no reserved
+  constructor symbol (`NoGenCtor`), which is what R_c⁺ asks at R00 positions. The payloads of R00's
+  own constructions, whose symbols lie below `6`, are in it (`noGenCtor_of_symbolsBelow`), and no
+  encoded constructor term has its symbols below `6` (`not_symbolsBelow_ctorTerm`,
+  `GTerm.not_symbolsBelow_encode`). Conservativity over R00 (plan §1.2 (f)), a target to come, is
+  claimed on this fragment only (the review of #474, issuecomment-7288615250).
 - *The two-sort rejection*, per occurrence (plan §1.4, following the text, TFa brief l. 85, and gvh
   `tvar_occ`, ll. 158–166, 300–306): a list of source terms is sorted by one context exactly when no
   name occurs with two sorts in it (`GTerm.exists_sortedBy_iff`).
@@ -55,9 +61,10 @@ the second fact of VH's step 4, which Z2 alone does not give). Each theorem stat
   symbols `6`, `8`, `10`, `12` serve `⋆`, `inl`, `inr`, `pair`, and `14 + 2k` the base constructor
   of code `k`: all are plain and unary in R00's `signature` (arity one outside `{1, 2, 3, 5}`), and
   none is a colour (the colours are `0`, `4` and `7 + 4k`). They are ES2022's position symbols `p_v`
-  of the proof translation (`ProofStructureVehicle`), which R00's localised model does not use in
-  payloads; `signature` has no symbol that no construction names, so freshness is relative to R00's
-  payloads (`noGenCtor_of_symbolsBelow`), as for R00's own `freezeTermVar`.
+  of the proof translation (`ProofStructureVehicle`), which R00's own constructions do not use in
+  payloads. They are not fresh for R00's universe, which admits any plain payload: `signature` has
+  no symbol that no construction names. So nothing is claimed from the numbering alone; the common
+  fragment with R00 is the payloads with no reserved constructor symbol (`NoGenCtor`, above).
 - *Arguments.* A base constructor has a list of argument sorts, encoded as `l`, `a` or
   `a·(b·…)`; with zero, one and two arguments this is exactly B2′'s pattern.
 - *Sorts of variables.* A sort context `Γ : Nat → Option (CaseSort S.Base)` gives each name of a
@@ -83,9 +90,9 @@ correspondence theorems (H report ll. 142–145; B4 synthesis l. 14). Generated 
 **Scope.** First-order terms over R00's `signature`, with syntactic equality; no constellation, no
 diagram and no `hMGU`. Not ES2022 as printed: the constructors and sorts are supplied (TFa §4).
 
-**Imports.** `LocalisedStellar.InstanceTerms`, for `SymbolsBelow` (freshness relative to R00's
-payloads); through it the library's terms (`Term`, `Term.subst`, `PlainTerm`) and R00's `signature`,
-`dot`, `branchTerm` and `siteRay`.
+**Imports.** `LocalisedStellar.InstanceTerms`, for `SymbolsBelow` (the symbols of R00's own
+constructions); through it the library's terms (`Term`, `Term.subst`, `PlainTerm`) and R00's
+`signature`, `dot`, `branchTerm` and `siteRay`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -126,7 +133,8 @@ structure SortSignature where
   code_injective : ∀ {c c' : Ctor}, code c = code c' → c = c'
 
 /-- **The generated constructors** (B2; ledger S0.sorts): `⋆`, `inl`, `inr` and `pair`, fresh
-symbols that are supplied (TFa brief l. 88; tfsorts `GEN_CTORS`, l. 22). -/
+symbols in the sources, supplied (TFa brief l. 88; tfsorts `GEN_CTORS`, l. 22); in Lean, reserved
+symbols of R00's `signature` (`GenCtor.symbol`). -/
 inductive GenCtor where
   /-- `⋆`, the point of `1`. -/
   | unit
@@ -140,7 +148,8 @@ inductive GenCtor where
 
 /-- **The symbol of a generated constructor** (B2′; ledger L.encoding): `6`, `8`, `10` and `12`,
 plain and unary in R00's `signature`, never a colour. A choice: the sources fix no number (H report
-ll. 142–145). -/
+ll. 142–145). They are symbols of `signature`, which R00's plain payloads may use, so nothing is
+claimed from the numbering: the common fragment with R00 is `NoGenCtor`. -/
 def GenCtor.symbol : GenCtor → Nat
   | .unit => 6
   | .inl => 8
@@ -864,14 +873,16 @@ section R00Positions
 /-- **No generated constructor in a term** (B3; ledger S0.universe): no head of `t` is `h_⋆`,
 `h_inl`, `h_inr` or `h_pair`, the check that tfsorts makes at R00 positions and in pads
 (`sorted_ctors`, ll. 19, 118–135). Base constructors are not generated (tfsorts `GEN_CTORS`, l. 22).
--/
+It names the payloads common to R00 and R_c⁺: conservativity over R00 is claimed for the payloads
+with no reserved constructor symbol, not for every plain payload, and not from the numbering. -/
 def NoGenCtor : Term signature → Prop
   | .var _ => True
   | .app head args => ¬ IsGenSymbol head.underlying ∧ ∀ i, NoGenCtor (args i)
 
-/-- **R00's own payloads have no generated constructor** (ledger L.encoding): a term whose symbols
-lie below `6`, as R00's payloads over `·`, `l`, `r` and the variables are, has none (the freshness
-of B2′, relative to R00, through `LocalisedStellar.SymbolsBelow`). -/
+/-- **The payloads of R00's own constructions have no generated constructor** (ledger L.encoding):
+a term whose symbols lie below `6`, as those payloads over `·`, `l`, `r` and the variables are, has
+none (through `LocalisedStellar.SymbolsBelow`). R00's universe admits other plain payloads too,
+which may carry the reserved symbols; the common fragment is `NoGenCtor`, not the numbering. -/
 theorem noGenCtor_of_symbolsBelow : ∀ {t : Term signature}, LocalisedStellar.SymbolsBelow 6 t →
     NoGenCtor t
   | .var _, _ => trivial
@@ -879,15 +890,16 @@ theorem noGenCtor_of_symbolsBelow : ∀ {t : Term signature}, LocalisedStellar.S
       ⟨fun ⟨g, hg⟩ => absurd (hg ▸ GenCtor.six_le_symbol g) (by omega),
         fun i => noGenCtor_of_symbolsBelow (h' i)⟩
 
-/-- **No encoded constructor is an R00 payload** (ledger L.encoding): `h_f(u)`, with `f` a
-constructor's symbol, has a symbol above those of R00's payloads, so it is none of them (the
-converse of `noGenCtor_of_symbolsBelow`, for base constructors too). -/
+/-- **No encoded constructor has its symbols below `6`** (ledger L.encoding): `h_f(u)`, with `f` a
+constructor's symbol, has a symbol above those of R00's own constructions, so it is none of their
+payloads (the converse of `noGenCtor_of_symbolsBelow`, for base constructors too). It says nothing
+of R00's universe, whose plain payloads may use any symbol. -/
 theorem not_symbolsBelow_ctorTerm {f : Nat} (hf : 6 ≤ f) (u : Term signature) :
     ¬ LocalisedStellar.SymbolsBelow 6 (ctorTerm f u) :=
   fun h => absurd h.1 (show ¬ f < 6 by omega)
 
-/-- **The encoding of a source term with a constructor at its head is no R00 payload** (ledger
-L.encoding). -/
+/-- **The encoding of a source term with a constructor at its head has a symbol not below `6`**
+(ledger L.encoding), so it is no payload of R00's own constructions. -/
 theorem GTerm.not_symbolsBelow_encode {S : SortSignature} :
     ∀ {t : GTerm S}, (∀ x s, t ≠ .var x s) → ¬ LocalisedStellar.SymbolsBelow 6 t.encode
   | .var x s, h => absurd rfl (h x s)

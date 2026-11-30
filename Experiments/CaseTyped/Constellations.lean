@@ -58,9 +58,15 @@ so a split is a property of one constellation). Definitions only.
   "drop determinacy and exhaustiveness"; this reads its second half as DT's "partial coverage
   allowed" (DT report l. 12), which admissibility allows too. A reading choice, listed in the
   report.
-- *`∅` is not R_c-shaped*: its one branch, `∅`, covers no leaf (`AdmissibleShaped.cover`), as ET's
-  RA = R_c-admissible ∪ {∅} presupposes. DT counts `∅` among its candidates (DT report §1.8 (f));
-  the targets that use candidates take non-empty ones, as DT's statements do.
+- *The empty constellation, and the setting of the targets.* Over a placement with a leaf, as the
+  arrows' `⊢ A^⊥, B` with its two, `∅` is not R_c-shaped: its one branch, `∅`, covers no leaf
+  (`AdmissibleShaped.cover`), as ET's RA = R_c-admissible ∪ {∅} presupposes for arrows. That is no
+  claim about every placement: over the empty placement, which has no leaf, `∅` is R_c-shaped,
+  vacuously, a case that no target uses. (A blank star is R_c-shaped at no placement, since each
+  star needs an input ray.) The targets that use candidates (`equivCIffRel`, `copyLaw`,
+  `copyLawExecutions`) work in the nonempty single-leaf setting: the arrows' placement, single-leaf
+  types, and the explicit hypothesis that the candidate has a star, as DT's statements do. DT
+  counts `∅` among its candidates (DT report §1.8 (f)); that hypothesis excludes it.
 
 **Source contract.** The regime's sources, on the evidence branch
 `research/c3-judgment-evidence` at 934b2761, cited by the plan's labels (§0): TFa's brief, H's
@@ -316,7 +322,9 @@ def IsBranch (L : Location S) (Φ B : RawConstellation signature) : Prop :=
 (DT report l. 12), R_c-admissibility without determinacy. Typed at the placement's location, with
 well-shaped splits, one input leaf per star, splits only at case-typed inputs, and every branch
 admissible-shaped in R00's sense (`AdmissibleShaped`), branch by branch (TFa brief l. 76; plan
-§1.5, item 13: the brief, not `AdmissibleAt`). -/
+§1.5, item 13: the brief, not `AdmissibleAt`). Whether `∅` is R_c-shaped depends on `Θ`: not over a
+placement with a leaf, as the arrows', and vacuously yes over the empty placement; the targets fix
+the arrows' placement and ask a candidate with a star. -/
 structure RcShaped (κ : Nat → Option (CaseSort S.Base)) (Θ : Placement)
     (Φ : RawConstellation signature) : Prop where
   /-- Finite support. -/

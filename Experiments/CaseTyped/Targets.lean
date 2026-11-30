@@ -92,6 +92,9 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
 and GC's results; any sort signature for Lemma B, for IF's exactness theorem (with its hypotheses: a
 finite signature and inhabited sorts, with Z2 built into `InT`) and for `D = D_c`. Single-leaf
 stages only; `⅋`-stages and the `×` form of the copy law are later (plan §3, D-5 and "⅋-stages").
+Conservativity over R00 (plan §1.2 (f)) is a later target too, to be stated on the fragment common
+to R00 and R_c⁺, the payloads with no reserved constructor symbol (`NoGenCtor`), not from the
+numbering of the symbols (the review of #474).
 
 **What is not claimed here.** That any target or fixture holds: they are statements for review. The
 fixtures restate script verdicts; that the definitions reproduce them is what the proofs will check

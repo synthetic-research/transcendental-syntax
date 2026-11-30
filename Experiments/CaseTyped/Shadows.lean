@@ -59,8 +59,11 @@ is followed, with the plan's choices (§§1.4–1.5).
 
 **What is not claimed.** That shadow equivalence is an equivalence relation, that `P_sh` is
 symmetric (VH report l. 255; the target `pshSymm`) or conservative over R00 (§1.2 (f)): theorems to
-come. The pole counts shadow classes; no definition here identifies them with diagram classes. The
-negations by role have different codomains, so the symmetry would not identify them either.
+come. Conservativity is to be stated on the fragment common to R00 and R_c⁺, the payloads with no
+reserved constructor symbol (`NoGenCtor`), and nothing is claimed from the numbering of the symbols:
+R00's universe admits plain payloads with any symbol. The pole counts shadow classes; no definition
+here identifies them with diagram classes. The negations by role have different codomains, so the
+symmetry would not identify them either.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.psh (B14, B15 and §1.2; H report ll. 182–185;
 TFa brief ll. 71, 84; VH report ll. 254–255, 282; vh ll. 418–460; rc ll. 395–438), S0.universe

@@ -40,7 +40,10 @@ only; that a type's members are `T_τ`, the co-points and "member iff exhaustive
   closure is idempotent by the Galois connection (`parC_iff`), all in `CaseTyped.Targets` and
   `CaseTyped.Roles` (the review of #474, issuecomment-7288615250, its P1 gate requirement).
 - *R00 atoms* keep R00's generators `[+ℓ(X)]` and `[+ℓ(i·Y)]` (R00's item 7), with R_c⁺'s pole: off
-  case-typed sites the pole is R00's (§1.2 (f), a target), so this is R00's basis there.
+  case-typed sites, on the fragment common to R00 and R_c⁺, the payloads with no reserved
+  constructor symbol (`NoGenCtor`), the pole is R00's (§1.2 (f), a target to come), so this is R00's
+  basis there. Nothing is claimed from the numbering of the symbols alone: R00's universe admits
+  plain payloads with any symbol.
 - *The arrows' sequent* `⊢ A^⊥, B` places `A^⊥` at `(0, [])` and `B` at `(1, [])` (R00's root
   placement), so the input site is `address (0, [])` and the output site `address (1, [])`.
 
