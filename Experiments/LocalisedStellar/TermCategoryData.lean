@@ -80,10 +80,10 @@ calculus without qualification.
 `termHasPullback_iff`, `termCarrable_iff`, `termNoCone_iff` and `termNoWeak`, and
 `TermCategory.Hom.IsIso.comp`.
 
-**Axioms** (`#print axioms`): `propext` and `Quot.sound`, for all six, through TermCategory's laws
-`Hom.id_comp`, `Hom.comp_id` and `Hom.comp_assoc`, which `termCat` takes as its own. Each has the
-set it had before #468's S2, in the bridge or in TermCategory; `CategoryData.IsIso.comp`, through
-which `Hom.IsIso.comp` is now proved, uses none.
+**Axioms** (`#print axioms`): `propext` and `Quot.sound`, for all six. `termCat` has them from
+TermCategory's laws `Hom.id_comp`, `Hom.comp_id` and `Hom.comp_assoc`, which use both, and the five
+others all read `termCat`. Each has the set it had before #468's S2, in the bridge or in
+TermCategory; `CategoryData.IsIso.comp`, through which `Hom.IsIso.comp` is now proved, uses none.
 
 **Changes in #468's S2** (the plan of #468's section 2, issuecomment-7278319056, S2, approved with
 its constraints in issuecomment-7285254931). The module is new; its declarations are not.
