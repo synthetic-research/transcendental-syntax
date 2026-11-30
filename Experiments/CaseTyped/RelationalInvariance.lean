@@ -778,4 +778,639 @@ theorem psh_iff (C : RelationalCorrespondence L M T M' T') (hU : PairUniverseCor
 
 end RelationalCorrespondence
 
+/-! ## Keys and labels, and H3_c's skeleton clauses along a correspondence -/
+
+/-- **The vertex label a key carries** (support; ledger S0.H3c): its split, or its star. -/
+def SkelKey.vertexLabel : SkelKey → VertexLabel
+  | .bundle s d _ _ => .alt s d
+  | .ray k _ => .star k
+
+/-- **The end label a key carries** (support; ledger S0.H3c): its bundle's `(site, sign)`, or its
+position. -/
+def SkelKey.endLabel : SkelKey → EndLabel
+  | .bundle _ _ ℓ b => .bundle ℓ b
+  | .ray _ p => .position p
+
+/-- **A key is a vertex label and an end label** (support; ledger S0.H3c): the skeleton key of a
+ray is the pair of the trace-shadow labels of its star and of its end (§1.2, steps 2–3). -/
+theorem skelOf_iff_labels {L : Location S} {M T : RawConstellation signature} {k p : Nat}
+    {K : SkelKey} :
+    SkelOf L M T k p K ↔ VertexLabelOf L M T k K.vertexLabel ∧ EndLabelOf L M T k p K.endLabel := by
+  cases K with
+  | bundle s d ℓ b =>
+      constructor
+      · rintro (⟨d₀, hd, b₀, ℓ₀, t, hr, he⟩ | ⟨-, he⟩)
+        · injection he with h₁ h₂ h₃ h₄
+          subst h₁ h₂ h₃ h₄
+          exact ⟨.inl ⟨d, hd, rfl⟩, .inl ⟨⟨d, hd⟩, b, ℓ, t, hr, rfl⟩⟩
+        · cases he
+      · rintro ⟨⟨d₁, hd₁, he₁⟩ | ⟨-, he₁⟩, ⟨-, b', ℓ', t, hr, he₂⟩ | ⟨-, he₂⟩⟩
+        · injection he₁ with h₁ h₂
+          injection he₂ with h₃ h₄
+          subst h₁ h₂ h₃ h₄
+          exact .inl ⟨d, hd₁, b, ℓ, t, hr, rfl⟩
+        · cases he₂
+        · cases he₁
+        · cases he₁
+  | ray k₀ p₀ =>
+      constructor
+      · rintro (⟨_, _, _, _, _, _, he⟩ | ⟨hn, he⟩)
+        · cases he
+        · injection he with h₁ h₂
+          subst h₁ h₂
+          exact ⟨.inr ⟨hn, rfl⟩, .inr ⟨hn, rfl⟩⟩
+      · rintro ⟨⟨_, _, he₁⟩ | ⟨hn, he₁⟩, ⟨_, _, _, _, _, he₂⟩ | ⟨_, he₂⟩⟩
+        · cases he₁
+        · cases he₁
+        · cases he₂
+        · injection he₁ with h₁
+          injection he₂ with h₂
+          subst h₁ h₂
+          exact .inr ⟨hn, rfl⟩
+
+/-- **A star is an alternative of at most one split** (support; ledger S0.H3c), when both sides'
+splits are well-shaped. -/
+theorem AltIn.unique {L : Location S} {M T : RawConstellation signature}
+    (hM : SplitsWellShaped L M) (hT : SplitsWellShaped L T) {k : Nat} {d d' : StableSite}
+    (h : AltIn L M T k d) (h' : AltIn L M T k d') : d = d' := by
+  rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rcases h' with ⟨h₁', h₂'⟩ | ⟨h₁', h₂'⟩
+  · exact hM.oneSplit _ _ _ h₂ h₂'
+  · omega
+  · omega
+  · exact hT.oneSplit _ _ _ h₂ h₂'
+
+/-- **A star has at most one vertex label** (support; ledger S0.psh), when the splits are
+well-shaped. -/
+theorem VertexLabelOf.unique {L : Location S} {M T : RawConstellation signature}
+    (hM : SplitsWellShaped L M) (hT : SplitsWellShaped L T) {k : Nat} {lab lab' : VertexLabel}
+    (h : VertexLabelOf L M T k lab) (h' : VertexLabelOf L M T k lab') : lab = lab' := by
+  rcases h with ⟨d, hd, rfl⟩ | ⟨hn, rfl⟩ <;> rcases h' with ⟨d', hd', rfl⟩ | ⟨hn', rfl⟩
+  · rw [AltIn.unique hM hT hd hd']
+  · exact absurd ⟨d, hd⟩ hn'
+  · exact absurd ⟨d', hd'⟩ hn
+  · rfl
+
+/-- **A ray has at most one end label** (support; ledger S0.psh). -/
+theorem EndLabelOf.unique {L : Location S} {M T : RawConstellation signature} {k p : Nat}
+    {lab lab' : EndLabel} (h : EndLabelOf L M T k p lab) (h' : EndLabelOf L M T k p lab') :
+    lab = lab' := by
+  rcases h with ⟨hd, b, ℓ, t, hr, rfl⟩ | ⟨hn, rfl⟩ <;>
+    rcases h' with ⟨hd', b', ℓ', t', hr', rfl⟩ | ⟨hn', rfl⟩
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj (hr.symm.trans hr'))
+    rfl
+  · exact absurd hd hn'
+  · exact absurd hd' hn
+  · rfl
+
+/-- **Two rays with one key share their labels** (support; ledger S0.H3c), when the splits are
+well-shaped. -/
+theorem sameLabels_of_skelOf {L : Location S} {M T : RawConstellation signature}
+    (hM : SplitsWellShaped L M) (hT : SplitsWellShaped L T) {k p j q : Nat} {K : SkelKey}
+    (h₁ : SkelOf L M T k p K) (h₂ : SkelOf L M T j q K) :
+    SameVertexLabel L M T k j ∧ SameEndLabel L M T k p j q := by
+  obtain ⟨v₁, e₁⟩ := skelOf_iff_labels.mp h₁
+  obtain ⟨v₂, e₂⟩ := skelOf_iff_labels.mp h₂
+  refine ⟨fun lab => ⟨fun h => ?_, fun h => ?_⟩, fun lab => ⟨fun h => ?_, fun h => ?_⟩⟩
+  · rw [VertexLabelOf.unique hM hT h v₁]; exact v₂
+  · rw [VertexLabelOf.unique hM hT h v₂]; exact v₁
+  · rw [EndLabelOf.unique h e₁]; exact e₂
+  · rw [EndLabelOf.unique h e₂]; exact e₁
+
+/-- **Shared labels carry the key** (support; ledger S0.H3c). -/
+theorem skelOf_of_sameLabels {L : Location S} {M T : RawConstellation signature} {k p j q : Nat}
+    {K : SkelKey} (h : SkelOf L M T k p K) (hv : SameVertexLabel L M T k j)
+    (he : SameEndLabel L M T k p j q) : SkelOf L M T j q K := by
+  obtain ⟨v, e⟩ := skelOf_iff_labels.mp h
+  exact skelOf_iff_labels.mpr ⟨(hv _).mp v, (he _).mp e⟩
+
+/-- **Every site ray has a key** (support; ledger S0.H3c). Classical: whether its star is an
+alternative is decided by excluded middle. -/
+theorem exists_skelOf {L : Location S} {M T : RawConstellation signature} {k p : Nat} {b : Bool}
+    {ℓ : StableSite} {t : Term signature}
+    (hr : (pairUnion M T).rayRef k p = some (LocalisedStellar.siteRay b ℓ t)) :
+    ∃ K, SkelOf L M T k p K := by
+  rcases Classical.em (∃ d, AltIn L M T k d) with ⟨d, hd⟩ | hn
+  · exact ⟨_, .inl ⟨d, hd, b, ℓ, t, hr, rfl⟩⟩
+  · exact ⟨_, .inr ⟨hn, rfl⟩⟩
+
+/-- **Partners, the other way round** (support; ledger S0.H3c). -/
+theorem PartnerC.symm {L : Location S} {X : RawConstellation signature} {k p j q : Nat}
+    (h : PartnerC L X k p j q) : PartnerC L X j q k p :=
+  let ⟨x, y, hx, hy, hxy⟩ := h
+  ⟨y, x, hy, hx, hxy.symm⟩
+
+/-- **A partner's ray is a site ray** (support; ledger S0.duality). -/
+theorem PartnerC.siteRay {L : Location S} {X : RawConstellation signature} {k p j q : Nat}
+    (h : PartnerC L X k p j q) :
+    ∃ b ℓ t, X.rayRef k p = some (LocalisedStellar.siteRay b ℓ t) := by
+  obtain ⟨x, y, hx, -, b, ℓ, t, -, rfl, -⟩ := h
+  exact ⟨b, ℓ, t, hx⟩
+
+/-- **H3_c's skeleton clauses along a correspondence** (support; ledger S0.H3c; VH report l. 58,
+step 6 as repaired: "H3_c and typing depend only on the skeleton", which holds when the skeleton is
+kept): if every star of the target stands for one of the source, partners correspond ray by ray,
+and the target's splits are well-shaped, then H3_c transfers. Clause (i), the splits' shape, is
+the hypothesis; it is what VH's A1 and A1b break. Classical, through `exists_skelOf`. -/
+theorem RelationalCorrespondence.h3c {L : Location S} {M T M' T' : RawConstellation signature}
+    (C : RelationalCorrespondence L M T M' T')
+    (hst : ∀ k', Occurs (pairUnion M' T') k' → ∃ k, C.star k k')
+    (hpart : ∀ {k k' j j' p p' q q'}, C.star k k' → C.star j j' → C.port k k' p p' →
+      C.port j j' q q' →
+        (PartnerC L (pairUnion M T) k p j q ↔ PartnerC L (pairUnion M' T') k' p' j' q'))
+    (h : H3c L M T) (hM' : SplitsWellShaped L M') (hT' : SplitsWellShaped L T') :
+    H3c L M' T' := by
+  have pull : ∀ {k' p' j' q'}, PartnerC L (pairUnion M' T') k' p' j' q' →
+      ∃ k p j q, C.star k k' ∧ C.port k k' p p' ∧ C.star j j' ∧ C.port j j' q q' ∧
+        PartnerC L (pairUnion M T) k p j q := by
+    intro k' p' j' q' hkj
+    have ⟨x, y, hx, hy, _⟩ := hkj
+    obtain ⟨k, hk⟩ := hst k' (RawConstellation.isSome_of_rayRef hx)
+    obtain ⟨j, hj⟩ := hst j' (RawConstellation.isSome_of_rayRef hy)
+    obtain ⟨p, hp⟩ := C.port_total' hk ⟨_, _, hkj⟩
+    obtain ⟨q, hq⟩ := C.port_total' hj ⟨_, _, hkj.symm⟩
+    exact ⟨k, p, j, q, hk, hp, hj, hq, (hpart hk hj hp hq).mpr hkj⟩
+  refine ⟨hM', hT', ?_, ?_⟩
+  · intro k' p' a' b' j' q' c' d' K K₁ K₂ hK hK' hp₁ hp₂ hK₁ hK₂
+    obtain ⟨k, p, j, q, hk, hp, hj, hq, hkj⟩ := pull hp₁
+    obtain ⟨a, b, c, d, ha, hb, hc, hd, hac⟩ := pull hp₂
+    obtain ⟨v', e'⟩ := sameLabels_of_skelOf hM' hT' hK hK'
+    have hv : SameVertexLabel L M T k a := (C.vertexLabel hk ha).mpr v'
+    have he : SameEndLabel L M T k p a b := (C.endLabel hk ha hv hp hb).mpr e'
+    obtain ⟨b₀, ℓ₀, t₀, hr⟩ := hkj.siteRay
+    obtain ⟨K₀, hK₀⟩ := exists_skelOf (L := L) hr
+    obtain ⟨b₁, ℓ₁, t₁, hr₁⟩ := hkj.symm.siteRay
+    obtain ⟨K₃, hK₃⟩ := exists_skelOf (L := L) hr₁
+    obtain ⟨b₂, ℓ₂, t₂, hr₂⟩ := hac.symm.siteRay
+    obtain ⟨K₄, hK₄⟩ := exists_skelOf (L := L) hr₂
+    have h34 := h.skeleton _ _ _ _ _ _ _ _ _ _ _ hK₀ (skelOf_of_sameLabels hK₀ hv he) hkj hac hK₃ hK₄
+    subst h34
+    obtain ⟨vjc, ejc⟩ := sameLabels_of_skelOf h.splitsMember h.splitsTest hK₃ hK₄
+    have vjc' : SameVertexLabel L M' T' j' c' := (C.vertexLabel hj hc).mp vjc
+    have ejc' : SameEndLabel L M' T' j' q' c' d' := (C.endLabel hj hc vjc hq hd).mp ejc
+    have := skelOf_of_sameLabels hK₁ vjc' ejc'
+    obtain ⟨v₁, e₁⟩ := skelOf_iff_labels.mp this
+    obtain ⟨v₂, e₂⟩ := skelOf_iff_labels.mp hK₂
+    cases K₁ <;> cases K₂ <;> simp only [SkelKey.vertexLabel, SkelKey.endLabel] at v₁ e₁ v₂ e₂
+    · have hv := VertexLabelOf.unique hM' hT' v₁ v₂
+      have he := EndLabelOf.unique e₁ e₂
+      injection hv with h₁ h₂
+      injection he with h₃ h₄
+      rw [h₁, h₂, h₃, h₄]
+    · exact absurd (VertexLabelOf.unique hM' hT' v₁ v₂) (by intro h; cases h)
+    · exact absurd (VertexLabelOf.unique hM' hT' v₁ v₂) (by intro h; cases h)
+    · have hv := VertexLabelOf.unique hM' hT' v₁ v₂
+      have he := EndLabelOf.unique e₁ e₂
+      injection hv with h₁
+      injection he with h₂
+      rw [h₁, h₂]
+  · intro k' p' j' q₁' q₂' h₁ h₂
+    obtain ⟨k, p, j, q₁, hk, hp, hj, hq₁, hkj₁⟩ := pull h₁
+    obtain ⟨q₂, hq₂⟩ := C.port_total' hj ⟨_, _, h₂.symm⟩
+    have hkj₂ := (hpart hk hj hp hq₂).mpr h₂
+    have := h.oneRayPerStar _ _ _ _ _ hkj₁ hkj₂
+    subst this
+    exact C.port_functional hj hq₁ hq₂
+
+/-! ## Refining one star: the setting -/
+
+/-- **The ray of a star at a position**, if any (support; ledger S0.psh). -/
+def starRayAt (s : RawStar signature) (p : Nat) : Option (Term signature) :=
+  if h : p < s.1 then some (s.2 ⟨p, h⟩) else none
+
+theorem rayRef_eq_rayAt {X : RawConstellation signature} {k : Nat} {s : RawStar signature}
+    (h : X k = some s) (p : Nat) : X.rayRef k p = starRayAt s p :=
+  LocalisedStellar.rayRef_of_some h p
+
+theorem rayRef_congr {X Y : RawConstellation signature} {x y : Nat} (h : X x = Y y) (p : Nat) :
+    X.rayRef x p = Y.rayRef y p := by
+  unfold RawConstellation.rayRef
+  rw [h]
+
+theorem starRayAt_mapRays (s : RawStar signature) (f : Term signature → Term signature)
+    (p : Nat) : (starRayAt (s.mapRays f)) p = (starRayAt s p).map f := by
+  unfold starRayAt RawStar.mapRays
+  by_cases hp : p < s.1
+  · rw [dite_eq_left hp, dite_eq_left hp]
+    rfl
+  · rw [dite_eq_right hp, dite_eq_right hp]
+    rfl
+
+theorem exists_starRayAt {s s' : RawStar signature} (h : s'.1 = s.1) {p : Nat}
+    {r : Term signature} (hr : starRayAt s p = some r) : ∃ r', starRayAt s' p = some r' := by
+  unfold starRayAt at hr ⊢
+  by_cases hp : p < s.1
+  · exact ⟨_, dite_eq_left (h ▸ hp)⟩
+  · rw [dite_eq_right hp] at hr
+    cases hr
+
+/-- **`Φ` without its star `i₀`** (support; ledger S0.psh). -/
+def eraseStar (Φ : RawConstellation signature) (i₀ : Nat) : RawConstellation signature :=
+  fun k => if k = i₀ then none else Φ k
+
+/-- **`Φ` with its star `i₀` replaced by the stars `σs`** (support; ledger S0.psh; H report
+l. 345, "Φ′ replaces σ by {σθ_k}"): the other stars at even indices, the `σs` at odd ones. Any
+other placement of the stars is an equivalent presentation. -/
+def replaceStar (Φ : RawConstellation signature) (i₀ : Nat) (σs : List (RawStar signature)) :
+    RawConstellation signature :=
+  (eraseStar Φ i₀).disjointUnion (RawConstellation.ofList σs)
+
+theorem pairUnion_member (M T : RawConstellation signature) (k : Nat) :
+    pairUnion M T (2 * k) = M k :=
+  RawConstellation.disjointUnion_even M T k
+
+theorem pairUnion_test (M T : RawConstellation signature) (j : Nat) :
+    pairUnion M T (2 * j + 1) = T j :=
+  RawConstellation.disjointUnion_odd M T j
+
+theorem replaceStar_other (Φ : RawConstellation signature) {i₀ k : Nat}
+    (σs : List (RawStar signature)) (hk : k ≠ i₀) : replaceStar Φ i₀ σs (2 * k) = Φ k := by
+  unfold replaceStar
+  rw [RawConstellation.disjointUnion_even]
+  exact ite_eq_right hk
+
+theorem replaceStar_self (Φ : RawConstellation signature) (i₀ : Nat)
+    (σs : List (RawStar signature)) : replaceStar Φ i₀ σs (2 * i₀) = none := by
+  unfold replaceStar
+  rw [RawConstellation.disjointUnion_even]
+  exact ite_eq_left rfl
+
+theorem replaceStar_copy (Φ : RawConstellation signature) (i₀ : Nat)
+    (σs : List (RawStar signature)) (j : Nat) : replaceStar Φ i₀ σs (2 * j + 1) = σs[j]? := by
+  unfold replaceStar
+  rw [RawConstellation.disjointUnion_odd]
+  rfl
+
+/-- **Two rays agree off the case-typed payloads** (support; ledger S0.duality): one ray, or two
+site rays of one sign at one case-typed site with plain payloads. Typed duality cannot tell them
+apart (`RayAgrees.dualC_iff`): at a case-typed site it reads only the site and the sign (H report
+l. 349, step 1: "σθ_k has σ's partners ray for ray"). -/
+def RayAgrees (L : Location S) (r r' : Term signature) : Prop :=
+  r' = r ∨ ∃ b d t t', L.IsCaseTyped d ∧ PlainTerm t ∧ PlainTerm t' ∧
+    r = LocalisedStellar.siteRay b d t ∧ r' = LocalisedStellar.siteRay b d t'
+
+theorem RayAgrees.refl (L : Location S) (r : Term signature) : RayAgrees L r r := .inl rfl
+
+theorem RayAgrees.symm {L : Location S} {r r' : Term signature} (h : RayAgrees L r r') :
+    RayAgrees L r' r := by
+  rcases h with rfl | ⟨b, d, t, t', hd, ht, ht', rfl, rfl⟩
+  · exact .inl rfl
+  · exact .inr ⟨b, d, t', t, hd, ht', ht, rfl, rfl⟩
+
+/-- **A ray agreeing with a site ray is a site ray of its sign and site** (support; ledger
+S0.duality), with a plain payload equal to the original's off case-typed sites. -/
+theorem RayAgrees.siteRay {L : Location S} {r r' : Term signature} (h : RayAgrees L r r')
+    {b : Bool} {ℓ : StableSite} {t : Term signature} (hr : r = LocalisedStellar.siteRay b ℓ t)
+    (ht : PlainTerm t) :
+    ∃ t', r' = LocalisedStellar.siteRay b ℓ t' ∧ PlainTerm t' ∧ (L.IsCaseTyped ℓ ∨ t' = t) := by
+  rcases h with rfl | ⟨b₁, d, t₁, t₁', hd, -, ht₁', rfl, rfl⟩
+  · exact ⟨t, hr, ht, .inr rfl⟩
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hr
+    exact ⟨t₁', rfl, ht₁', .inl hd⟩
+
+/-- **Agreeing rays have the same partners** (support; ledger S0.duality; VH report ll. 42–45,
+step 1: "θ_k substitutes only τ-variables, and sortedness puts them only at τ-positions"). -/
+theorem RayAgrees.dualC_iff {L : Location S} {r r' z z' : Term signature}
+    (h₁ : RayAgrees L r r') (h₂ : RayAgrees L z z') : DualC L r z ↔ DualC L r' z' := by
+  have key : ∀ {r r' z z' : Term signature}, RayAgrees L r r' → RayAgrees L z z' →
+      DualC L r z → DualC L r' z' := by
+    intro r r' z z' h₁ h₂ ⟨b, ℓ, t, u, hr, hz, ht, hu, hc⟩
+    obtain ⟨t', rfl, ht', ht''⟩ := h₁.siteRay hr ht
+    obtain ⟨u', rfl, hu', hu''⟩ := h₂.siteRay hz hu
+    refine ⟨b, ℓ, t', u', rfl, rfl, ht', hu', ?_⟩
+    rcases ht'' with hℓ | rfl
+    · exact .inl hℓ
+    rcases hu'' with hℓ | rfl
+    · exact .inl hℓ
+    exact hc
+  exact ⟨key h₁ h₂, key h₁.symm h₂.symm⟩
+
+/-- **A refinement of one star** (support; ledger S0.psh): the data of η-ref generalised. Each star
+of `σs` has `σ`'s rays, position by position, up to the payloads at case-typed sites (H's step 1),
+and is typed; and the ground port relation of `σ` is the union of theirs: every sorted ground
+instance of `σ` is one of some star of `σs`, ray by ray (exhaustiveness, H's step 4), and back
+(each refines `σ`). -/
+structure StarRefinement (L : Location S) (σ : RawStar signature) (σs : List (RawStar signature)) :
+    Prop where
+  /-- Some star refines `σ`. -/
+  nonempty : σs ≠ []
+  /-- The rays of `σ`, positions kept, up to case-typed payloads. -/
+  shape : ∀ σ' ∈ σs, σ'.1 = σ.1 ∧
+    ∀ p r r', starRayAt σ p = some r → starRayAt σ' p = some r' → RayAgrees L r r'
+  /-- Each refining star is typed. -/
+  typed : ∀ σ' ∈ σs, StarTyped S L σ'
+  /-- Exhaustive: each ground instance of `σ` is one of a refining star. -/
+  forth : ∀ ζ, StarGround L σ ζ → ∃ σ' ∈ σs, ∃ ζ', StarGround L σ' ζ' ∧
+    ∀ p r r', starRayAt σ p = some r → starRayAt σ' p = some r' →
+      Term.subst ζ' (Term.underlying r') = Term.subst ζ (Term.underlying r)
+  /-- Each ground instance of a refining star is one of `σ`. -/
+  back : ∀ σ' ∈ σs, ∀ ζ', StarGround L σ' ζ' → ∃ ζ, StarGround L σ ζ ∧
+    ∀ p r r', starRayAt σ p = some r → starRayAt σ' p = some r' →
+      Term.subst ζ' (Term.underlying r') = Term.subst ζ (Term.underlying r)
+
+/-- **When the refinement makes a split** (support; ledger S0.H3c; VH report ll. 276–280, repair
+1): `σ` has exactly one `+` ray at a case-typed site, its guard at `p₀` and site `d`; either `σ` is
+already an alternative there, or no two of its rays share a site and sign; and the refined guards
+are pairwise non-unifiable (disjointness). VH's A1, A2 and A1b break these three clauses. -/
+structure NewSplit (L : Location S) (Φ : RawConstellation signature) (i₀ : Nat)
+    (σ : RawStar signature) (σs : List (RawStar signature)) (d : StableSite) (p₀ : Nat) : Prop where
+  /-- `d` is case-typed. -/
+  caseTyped : L.IsCaseTyped d
+  /-- The guard of `σ` at `d`. -/
+  guard : ∃ π, starRayAt σ p₀ = some (LocalisedStellar.siteRay true d π)
+  /-- No other `+` ray of `σ` at a case-typed site. -/
+  onlyGuard : ∀ p d' π, L.IsCaseTyped d' → starRayAt σ p = some (LocalisedStellar.siteRay true d' π) →
+    p = p₀
+  /-- `σ` is an alternative at `d`, or its rays are at distinct signed sites. -/
+  keys : IsAlternative L Φ i₀ d ∨ ∀ p q b ℓ t u, starRayAt σ p = some (LocalisedStellar.siteRay b ℓ t) →
+    starRayAt σ q = some (LocalisedStellar.siteRay b ℓ u) → p = q
+  /-- The refined guards are pairwise non-unifiable. -/
+  disjoint : ∀ (i j : Nat) σi σj πi πj, i ≠ j → σs[i]? = some σi → σs[j]? = some σj →
+    starRayAt σi p₀ = some (LocalisedStellar.siteRay true d πi) →
+    starRayAt σj p₀ = some (LocalisedStellar.siteRay true d πj) → ¬ LocalisedStellar.Unifiable πi πj
+
+/-! ## Refining one star: the correspondence of stars and rays -/
+
+section Refine
+
+variable {L : Location S} {Φ T : RawConstellation signature} {i₀ : Nat} {σ : RawStar signature}
+  {σs : List (RawStar signature)}
+
+/-- **Which star of `Φ′ ⊎ T` stands for which of `Φ ⊎ T`** (support; ledger S0.psh): every other
+star for itself, at its new index; every refining star for `σ`; the test's stars for themselves. -/
+def refineStar (i₀ : Nat) (σs : List (RawStar signature)) (x x' : Nat) : Prop :=
+  (∃ k, k ≠ i₀ ∧ x = 2 * k ∧ x' = 2 * (2 * k)) ∨ (x = 2 * i₀ ∧ ∃ j, j < σs.length ∧
+    x' = 2 * (2 * j + 1)) ∨ (∃ j, x = 2 * j + 1 ∧ x' = 2 * j + 1)
+
+/-- **The corresponding stars carry agreeing rays** (support; ledger S0.psh), position by position,
+both ways. -/
+theorem refine_rays (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs) {x x' : Nat}
+    (h : refineStar i₀ σs x x') :
+    (∀ p r, (pairUnion Φ T).rayRef x p = some r →
+      ∃ r', (pairUnion (replaceStar Φ i₀ σs) T).rayRef x' p = some r' ∧ RayAgrees L r r') ∧
+    (∀ p r', (pairUnion (replaceStar Φ i₀ σs) T).rayRef x' p = some r' →
+      ∃ r, (pairUnion Φ T).rayRef x p = some r ∧ RayAgrees L r r') := by
+  rcases h with ⟨k, hk, rfl, rfl⟩ | ⟨rfl, j, hj, rfl⟩ | ⟨j, rfl, rfl⟩
+  · have e : pairUnion (replaceStar Φ i₀ σs) T (2 * (2 * k)) = pairUnion Φ T (2 * k) := by
+      rw [pairUnion_member, pairUnion_member, replaceStar_other _ _ hk]
+    exact ⟨fun p r hr => ⟨r, (rayRef_congr e p).trans hr, .refl L r⟩,
+      fun p r' hr' => ⟨r', (rayRef_congr e p).symm.trans hr', .refl L r'⟩⟩
+  · have hσ' : σs[j]? = some σs[j] := List.getElem?_eq_getElem hj
+    have hmem : σs[j] ∈ σs := List.getElem_mem hj
+    obtain ⟨hlen, hsh⟩ := hR.shape _ hmem
+    have e₁ : pairUnion Φ T (2 * i₀) = some σ := by rw [pairUnion_member, hσ]
+    have e₂ : pairUnion (replaceStar Φ i₀ σs) T (2 * (2 * j + 1)) = some σs[j] := by
+      rw [pairUnion_member, replaceStar_copy, hσ']
+    refine ⟨fun p r hr => ?_, fun p r' hr' => ?_⟩
+    · rw [rayRef_eq_rayAt e₁] at hr
+      obtain ⟨r', hr'⟩ := exists_starRayAt hlen hr
+      exact ⟨r', (rayRef_eq_rayAt e₂ p).trans hr', hsh p r r' hr hr'⟩
+    · rw [rayRef_eq_rayAt e₂] at hr'
+      obtain ⟨r, hr⟩ := exists_starRayAt hlen.symm hr'
+      exact ⟨r, (rayRef_eq_rayAt e₁ p).trans hr, hsh p r r' hr hr'⟩
+  · have e : pairUnion (replaceStar Φ i₀ σs) T (2 * j + 1) = pairUnion Φ T (2 * j + 1) := by
+      rw [pairUnion_test, pairUnion_test]
+    exact ⟨fun p r hr => ⟨r, (rayRef_congr e p).trans hr, .refl L r⟩,
+      fun p r' hr' => ⟨r', (rayRef_congr e p).symm.trans hr', .refl L r'⟩⟩
+
+/-- **Every star has a star standing for it** (support; ledger S0.psh). -/
+theorem refine_total (hR : StarRefinement L σ σs) (x : Nat) : ∃ x', refineStar i₀ σs x x' := by
+  rcases Nat.mod_two_eq_zero_or_one x with h | h
+  · by_cases hk : x / 2 = i₀
+    · have hlen : 0 < σs.length := List.length_pos_iff.mpr hR.nonempty
+      exact ⟨2 * (2 * 0 + 1), .inr (.inl ⟨by omega, 0, hlen, rfl⟩)⟩
+    · exact ⟨2 * (2 * (x / 2)), .inl ⟨x / 2, hk, by omega, rfl⟩⟩
+  · exact ⟨x, .inr (.inr ⟨x / 2, by omega, by omega⟩)⟩
+
+/-- **Every star of `Φ′ ⊎ T` stands for a star** (support; ledger S0.psh). -/
+theorem refine_total' {x' : Nat} (hx : Occurs (pairUnion (replaceStar Φ i₀ σs) T) x') :
+    ∃ x, refineStar i₀ σs x x' := by
+  rcases Nat.mod_two_eq_zero_or_one x' with h | h
+  · rcases Nat.mod_two_eq_zero_or_one (x' / 2) with h' | h'
+    · by_cases hk : x' / 2 / 2 = i₀
+      · exfalso
+        have e : x' = 2 * (2 * i₀) := by omega
+        unfold Occurs at hx
+        rw [e, pairUnion_member, replaceStar_self] at hx
+        cases hx
+      · exact ⟨2 * (x' / 2 / 2), .inl ⟨x' / 2 / 2, hk, rfl, by omega⟩⟩
+    · have e : x' = 2 * (2 * (x' / 2 / 2) + 1) := by omega
+      have hj : x' / 2 / 2 < σs.length := by
+        unfold Occurs at hx
+        rw [e, pairUnion_member, replaceStar_copy] at hx
+        rcases Nat.lt_or_ge (x' / 2 / 2) σs.length with h₁ | h₁
+        · exact h₁
+        · rw [List.getElem?_eq_none h₁] at hx
+          cases hx
+      exact ⟨2 * i₀, .inr (.inl ⟨rfl, _, hj, e⟩)⟩
+  · exact ⟨x', .inr (.inr ⟨x' / 2, by omega, by omega⟩)⟩
+
+/-- **Partners correspond ray by ray** (support; ledger S0.duality; H report l. 349, step 1: "D_c[Φ′⊎T]
+is D_c[Φ⊎T] with σ blown up into copies with the same adjacency"). -/
+theorem refine_partnerC (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs) {x x' y y' p q : Nat}
+    (hx : refineStar i₀ σs x x') (hy : refineStar i₀ σs y y') :
+    PartnerC L (pairUnion Φ T) x p y q ↔
+      PartnerC L (pairUnion (replaceStar Φ i₀ σs) T) x' p y' q := by
+  constructor
+  · rintro ⟨r, z, hr, hz, hrz⟩
+    obtain ⟨r', hr', ar⟩ := (refine_rays hσ hR hx).1 p r hr
+    obtain ⟨z', hz', az⟩ := (refine_rays hσ hR hy).1 q z hz
+    exact ⟨r', z', hr', hz', (ar.dualC_iff az).mp hrz⟩
+  · rintro ⟨r', z', hr', hz', hrz⟩
+    obtain ⟨r, hr, ar⟩ := (refine_rays hσ hR hx).2 p r' hr'
+    obtain ⟨z, hz, az⟩ := (refine_rays hσ hR hy).2 q z' hz'
+    exact ⟨r, z, hr, hz, (ar.dualC_iff az).mpr hrz⟩
+
+end Refine
+
+/-! ## Refining one star: the alternatives and the splits' shape -/
+
+/-- **A ray at a position is a ray of the star** (support; ledger S0.psh). -/
+theorem exists_of_starRayAt {s : RawStar signature} {p : Nat} {r : Term signature}
+    (h : starRayAt s p = some r) : ∃ i : Fin s.1, s.2 i = r ∧ i.val = p := by
+  unfold starRayAt at h
+  by_cases hp : p < s.1
+  · rw [dite_eq_left hp] at h
+    exact ⟨⟨p, hp⟩, Option.some.inj h, rfl⟩
+  · rw [dite_eq_right hp] at h
+    cases h
+
+theorem starRayAt_val (s : RawStar signature) (i : Fin s.1) : starRayAt s i.val = some (s.2 i) := by
+  unfold starRayAt
+  rw [dite_eq_left i.isLt]
+
+/-- **A ray agreeing with a site ray is a site ray of its sign and site** (support; ledger
+S0.duality), whatever the payloads. -/
+theorem RayAgrees.siteRay_sign {L : Location S} {r r' : Term signature} (h : RayAgrees L r r')
+    {b : Bool} {ℓ : StableSite} {t : Term signature} (hr : r = LocalisedStellar.siteRay b ℓ t) :
+    ∃ t', r' = LocalisedStellar.siteRay b ℓ t' := by
+  rcases h with rfl | ⟨b₁, d, t₁, t₁', -, -, -, rfl, rfl⟩
+  · exact ⟨t, hr⟩
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hr
+    exact ⟨t₁', rfl⟩
+
+/-- **Unifiable payloads of typed stars meet in sorted ground instances** (support; ledger
+S0.pres; VH report ll. 52–53, step 4, through F1's projection): if two typed stars have site rays
+at one site with unifiable payloads, sorted ground instances of the two stars make the payloads
+equal. -/
+theorem exists_starGround_of_unifiable {L : Location S} (O : SortOracle S)
+    {s₁ s₂ : RawStar signature} (h₁ : StarTyped S L s₁) (h₂ : StarTyped S L s₂) {p₁ p₂ : Nat}
+    {b₁ b₂ : Bool} {ℓ : StableSite} {π₁ π₂ : Term signature}
+    (hr₁ : starRayAt s₁ p₁ = some (LocalisedStellar.siteRay b₁ ℓ π₁))
+    (hr₂ : starRayAt s₂ p₂ = some (LocalisedStellar.siteRay b₂ ℓ π₂))
+    (hu : LocalisedStellar.Unifiable π₁ π₂) :
+    ∃ ζ₁ ζ₂, StarGround L s₁ ζ₁ ∧ StarGround L s₂ ζ₂ ∧ Term.subst ζ₁ π₁ = Term.subst ζ₂ π₂ := by
+  obtain ⟨Γ₁, hΓ₁⟩ := h₁
+  obtain ⟨Γ₂, hΓ₂⟩ := h₂
+  obtain ⟨α, β, he⟩ := hu
+  have t₁ := RayTyped.restrictCtx hΓ₁
+  have t₂ := RayTyped.restrictCtx hΓ₂
+  obtain ⟨i₁, hi₁, -⟩ := exists_of_starRayAt hr₁
+  obtain ⟨i₂, hi₂, -⟩ := exists_of_starRayAt hr₂
+  have k₁ := t₁ i₁
+  have k₂ := t₂ i₂
+  rw [hi₁] at k₁
+  rw [hi₂] at k₂
+  exact ⟨_, _, ⟨_, t₁, O.closedSorted_sortedGrounding
+      (fun _ _ hx => sortInhabited_of_restrictCtx hΓ₁ hx) α, fun x hx => O.r00_sortedGrounding α hx⟩,
+    ⟨_, t₂, O.closedSorted_sortedGrounding
+      (fun _ _ hx => sortInhabited_of_restrictCtx hΓ₂ hx) β, fun x hx => O.r00_sortedGrounding β hx⟩,
+    O.sortedGrounding_link k₁ k₂ he⟩
+
+/-- **A site ray's payload in a sorted ground instance of a typed star** (support; ledger
+S0.duality): equal uncoloured ground rays at one site have equal ground payloads. -/
+theorem subst_payload_of_starGround {L : Location S} {s s' : RawStar signature}
+    {ζ ζ' : Nat → Term signature} (h : StarGround L s ζ) (h' : StarGround L s' ζ') {p p' : Nat}
+    {b b' : Bool} {ℓ : StableSite} {π π' : Term signature}
+    (hr : starRayAt s p = some (LocalisedStellar.siteRay b ℓ π))
+    (hr' : starRayAt s' p' = some (LocalisedStellar.siteRay b' ℓ π'))
+    (he : Term.subst ζ' (Term.underlying (LocalisedStellar.siteRay b' ℓ π')) =
+      Term.subst ζ (Term.underlying (LocalisedStellar.siteRay b ℓ π))) :
+    Term.subst ζ' π' = Term.subst ζ π := by
+  have plain : ∀ {s : RawStar signature} {ζ : Nat → Term signature} {p : Nat} {b : Bool}
+      {π : Term signature}, StarGround L s ζ →
+        starRayAt s p = some (LocalisedStellar.siteRay b ℓ π) → PlainTerm π := by
+    intro s ζ p b π h hr
+    obtain ⟨Γ, hΓ, -⟩ := h
+    obtain ⟨i, hi, -⟩ := exists_of_starRayAt hr
+    have hi' := hΓ i
+    rw [hi] at hi'
+    rcases payload_of_rayTyped hi' with ⟨_, _, hin⟩ | ⟨_, hR⟩
+    · exact InTWith.plainTerm hin
+    · exact hR.1
+  exact subst_eq_of_underlying_siteRay (plain h' hr') (plain h hr) he
+
+section RefineAlternatives
+
+variable {L : Location S} {Φ : RawConstellation signature} {i₀ : Nat} {σ : RawStar signature}
+  {σs : List (RawStar signature)}
+
+theorem holdsPlusAt_replace_other {k : Nat} (hk : k ≠ i₀) {d : StableSite} :
+    HoldsPlusAt (replaceStar Φ i₀ σs) (2 * k) d ↔ HoldsPlusAt Φ k d := by
+  unfold HoldsPlusAt
+  rw [show (fun p => ∃ t, (replaceStar Φ i₀ σs).rayRef (2 * k) p = _) =
+    fun p => ∃ t, Φ.rayRef k p = some (LocalisedStellar.siteRay true d t) from
+      funext fun p => by rw [rayRef_congr (replaceStar_other Φ σs hk) p]]
+
+theorem not_holdsPlusAt_replace_self {d : StableSite} :
+    ¬ HoldsPlusAt (replaceStar Φ i₀ σs) (2 * i₀) d := by
+  rintro ⟨p, t, h⟩
+  unfold RawConstellation.rayRef at h
+  rw [replaceStar_self] at h
+  cases h
+
+theorem holdsPlusAt_replace_copy (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs) {j : Nat}
+    {d : StableSite} :
+    HoldsPlusAt (replaceStar Φ i₀ σs) (2 * j + 1) d ↔ j < σs.length ∧ HoldsPlusAt Φ i₀ d := by
+  constructor
+  · rintro ⟨p, t, h⟩
+    rw [rayRef_congr (replaceStar_copy Φ i₀ σs j)] at h
+    rcases Nat.lt_or_ge j σs.length with hj | hj
+    · have e : σs[j]? = some σs[j] := List.getElem?_eq_getElem hj
+      rw [rayRef_eq_rayAt e] at h
+      obtain ⟨hlen, hsh⟩ := hR.shape _ (List.getElem_mem hj)
+      obtain ⟨r, hr⟩ := exists_starRayAt hlen.symm h
+      obtain ⟨t₀, rfl⟩ := (hsh p r _ hr h).symm.siteRay_sign rfl
+      exact ⟨hj, p, t₀, (rayRef_eq_rayAt hσ p).trans hr⟩
+    · unfold RawConstellation.rayRef at h
+      rw [List.getElem?_eq_none hj] at h
+      cases h
+  · rintro ⟨hj, p, t, h⟩
+    rw [rayRef_eq_rayAt hσ] at h
+    have e : σs[j]? = some σs[j] := List.getElem?_eq_getElem hj
+    obtain ⟨hlen, hsh⟩ := hR.shape _ (List.getElem_mem hj)
+    obtain ⟨r', hr'⟩ := exists_starRayAt hlen h
+    obtain ⟨t', rfl⟩ := (hsh p _ r' h hr').siteRay_sign rfl
+    exact ⟨p, t', (rayRef_congr (replaceStar_copy Φ i₀ σs j) p).trans
+      ((rayRef_eq_rayAt e p).trans hr')⟩
+
+/-- **Another holder of a `+` ray in the refined constellation** (support; ledger S0.H3c). -/
+theorem exists_holder_replace_iff (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs)
+    {x : Nat} {d : StableSite} :
+    (∃ k', k' ≠ x ∧ HoldsPlusAt (replaceStar Φ i₀ σs) k' d) ↔
+      (∃ k, k ≠ i₀ ∧ 2 * k ≠ x ∧ HoldsPlusAt Φ k d) ∨
+        (HoldsPlusAt Φ i₀ d ∧ ∃ j, j < σs.length ∧ 2 * j + 1 ≠ x) := by
+  constructor
+  · rintro ⟨k', hk', hh⟩
+    obtain ⟨k, rfl | rfl⟩ : ∃ k, k' = 2 * k ∨ k' = 2 * k + 1 := ⟨k' / 2, by omega⟩
+    · by_cases hki : k = i₀
+      · subst hki
+        exact absurd hh not_holdsPlusAt_replace_self
+      · exact .inl ⟨k, hki, hk', (holdsPlusAt_replace_other hki).mp hh⟩
+    · obtain ⟨hj, hh'⟩ := (holdsPlusAt_replace_copy hσ hR).mp hh
+      exact .inr ⟨hh', k, hj, hk'⟩
+  · rintro (⟨k, hk, hkx, hh⟩ | ⟨hh, j, hj, hjx⟩)
+    · exact ⟨2 * k, hkx, (holdsPlusAt_replace_other hk).mpr hh⟩
+    · exact ⟨2 * j + 1, hjx, (holdsPlusAt_replace_copy hσ hR).mpr ⟨hj, hh⟩⟩
+
+/-- **The other stars keep their splits** (support; ledger S0.H3c). -/
+theorem isAlternative_replace_other (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs) {k : Nat}
+    (hk : k ≠ i₀) {d : StableSite} :
+    IsAlternative L (replaceStar Φ i₀ σs) (2 * k) d ↔ IsAlternative L Φ k d := by
+  have hlen : 0 < σs.length := List.length_pos_iff.mpr hR.nonempty
+  unfold IsAlternative
+  rw [holdsPlusAt_replace_other hk, exists_holder_replace_iff hσ hR]
+  constructor
+  · rintro ⟨hd, hh, ⟨k₀, -, hk₀, hh₀⟩ | ⟨hh₀, -⟩⟩
+    · exact ⟨hd, hh, k₀, fun h => hk₀ (by rw [h]), hh₀⟩
+    · exact ⟨hd, hh, i₀, fun h => hk h.symm, hh₀⟩
+  · rintro ⟨hd, hh, k₀, hk₀, hh₀⟩
+    by_cases hki : k₀ = i₀
+    · subst hki
+      exact ⟨hd, hh, .inr ⟨hh₀, 0, hlen, by omega⟩⟩
+    · exact ⟨hd, hh, .inl ⟨k₀, hki, by omega, hh₀⟩⟩
+
+/-- **The refining stars' splits** (support; ledger S0.H3c): a refining star is an alternative at
+`d` iff `σ` holds a `+` ray at the case-typed `d` and there is another holder, a star of `Φ` or a
+second refining star. -/
+theorem isAlternative_replace_copy (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs) {j : Nat}
+    {d : StableSite} :
+    IsAlternative L (replaceStar Φ i₀ σs) (2 * j + 1) d ↔ L.IsCaseTyped d ∧ j < σs.length ∧
+      HoldsPlusAt Φ i₀ d ∧ ((∃ k, k ≠ i₀ ∧ HoldsPlusAt Φ k d) ∨ 2 ≤ σs.length) := by
+  unfold IsAlternative
+  rw [holdsPlusAt_replace_copy hσ hR, exists_holder_replace_iff hσ hR]
+  constructor
+  · rintro ⟨hd, ⟨hj, hh⟩, ⟨k, hk, -, hk'⟩ | ⟨-, j', hj', hjj⟩⟩
+    · exact ⟨hd, hj, hh, .inl ⟨k, hk, hk'⟩⟩
+    · exact ⟨hd, hj, hh, .inr (by omega)⟩
+  · rintro ⟨hd, hj, hh, ⟨k, hk, hk'⟩ | hm⟩
+    · exact ⟨hd, ⟨hj, hh⟩, .inl ⟨k, hk, by omega, hk'⟩⟩
+    · refine ⟨hd, ⟨hj, hh⟩, .inr ⟨hh, if j = 0 then 1 else 0, ?_, ?_⟩⟩
+      · split <;> omega
+      · split <;> omega
+
+/-- **With one refining star the splits are unchanged** (support; ledger S0.H3c). -/
+theorem isAlternative_replace_single (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs)
+    (hm : σs.length = 1) {d : StableSite} :
+    IsAlternative L (replaceStar Φ i₀ σs) (2 * 0 + 1) d ↔ IsAlternative L Φ i₀ d := by
+  rw [isAlternative_replace_copy hσ hR]
+  unfold IsAlternative
+  constructor
+  · rintro ⟨hd, -, hh, ⟨k, hk, hk'⟩ | hm'⟩
+    · exact ⟨hd, hh, k, hk, hk'⟩
+    · omega
+  · rintro ⟨hd, hh, k, hk, hk'⟩
+    exact ⟨hd, by omega, hh, .inl ⟨k, hk, hk'⟩⟩
+
+end RefineAlternatives
+
 end TranscendentalSyntax.MLL.CaseTyped
