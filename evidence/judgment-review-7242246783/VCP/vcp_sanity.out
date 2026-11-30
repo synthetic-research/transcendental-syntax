@@ -1,0 +1,16 @@
+ok   point v vs (['a'], 0): (True, 1, 1, False, True)
+ok   point v vs (['a'], 1): (False, 2, 2, False, True)
+ok   point v vs (['a', 'b'], 0): (True, 1, 2, False, True)
+ok   point a vs (['b'], 1): (True, 1, 1, False, True)
+ok   point a vs ([], 1): (False, 2, 2, False, True)
+ok   point inl(x) vs (['a'], 0): (True, 1, 1, False, True)
+ok   point v vs (['inl(x)', 'inr(y)'], 0): (True, 1, 2, False, True)
+ok   Phi' against [-i(v)] + eps: 2 classes (VR: 2), 3 diagrams, overflow False
+ok   Psi against [-i(v)] + eps: 1 classes (VR: 1), 3 diagrams, overflow False
+ok   rec-const-a at v, (VB, classes, overflow): [(6, 4, True), (8, 6, True), (10, 8, True)] (RJ: 4, 6, 8 at VB 6-10)
+ok   C(a,b) at L' against a: pass True, classes 1, overflow False (VIF: pass)
+ok   C(a,b) at L' against b: pass True, classes 1, overflow False (VIF: pass)
+ok   C(a,b) at L' against v: pass False, classes inf, overflow True (VIF: fail)
+ok   unifiable guards a, u in one split: outside the universe
+time 0.0s
+all checks passed

@@ -1,0 +1,5 @@
+f = [+i(x), -k(x)] + [+k(0), -o(a)] + [+k(s(z)), -o(b)];  NF_int(f) = [+i(0), -o(a)] + [+i(s(x0)), -o(b)];  U = [-i(s(y))]
+   typed duality at i     f + U          correct saturated diagrams: 1  [+i(x), -k(x)] + [-i(s(y))] + [+k(s(z)), -o(b)]
+   typed duality at i     NF_int(f) + U  correct saturated diagrams: 1  [+i(s(x0)), -o(b)] + [-i(s(y))]
+   ES2022's duality at i  f + U          correct saturated diagrams: 1  [+i(x), -k(x)] + [-i(s(y))] + [+k(s(z)), -o(b)]
+   ES2022's duality at i  NF_int(f) + U  correct saturated diagrams: 2  [+i(0), -o(a)]; [+i(s(x0)), -o(b)] + [-i(s(y))]

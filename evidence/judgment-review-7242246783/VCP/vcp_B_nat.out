@@ -1,0 +1,6 @@
+N: 11 points, 174 tests, 1914 point-test pairs vs (F1): mismatches 0
+   closed points isolated by (G_c,0): True; 4 non-closed points in X_t^pp: True;  0.4s
+NxN: 21 points, 217 tests, 4557 point-test pairs vs (F1): mismatches 0
+   closed points isolated by (G_c,0): True; 17 non-closed points in X_t^pp: True;  3.3s
+TOTAL MISMATCHES: 0   (3.7s)
+all checks passed

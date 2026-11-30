@@ -1,0 +1,13 @@
+lollipop NF_int (K-diagrams up to 7 vertices):
+   2 vertices, 1 automorphic canonical orders: [+i(x0), -o(x0)]
+   4 vertices, 2 automorphic canonical orders: [+i(x0), -o(x0), +i(x0), -o(x0)]
+   6 vertices, 3 automorphic canonical orders: [+i(x0), -o(x0), +i(x0), -o(x0), +i(x0), -o(x0)]
+   VB 6 [-i(u)] + [-i(a)]            raw 5, NF side 6, nf_only 1, raw_only 0, ambiguous 3, bijection False
+   VB 6 [+o(a)] + [+o(u)]            raw 5, NF side 6, nf_only 1, raw_only 0, ambiguous 3, bijection False
+   VB 6 [-i(a)] + [+o(w)]            raw 1, NF side 1, nf_only 0, raw_only 0, ambiguous 0, bijection True
+   VB 6 [-i(u)] + [-i(u)] + [+o(w)]  raw 2, NF side 2, nf_only 0, raw_only 0, ambiguous 0, bijection True
+   VB 7 [-i(u)] + [-i(a)]            raw 5, NF side 6, nf_only 1, raw_only 0, ambiguous 3, bijection False
+   VB 7 [+o(a)] + [+o(u)]            raw 5, NF side 6, nf_only 1, raw_only 0, ambiguous 3, bijection False
+   VB 7 [-i(a)] + [+o(w)]            raw 1, NF side 1, nf_only 0, raw_only 0, ambiguous 0, bijection True
+   VB 7 [-i(u)] + [-i(u)] + [+o(w)]  raw 2, NF side 2, nf_only 0, raw_only 0, ambiguous 0, bijection True
+time 0.0s

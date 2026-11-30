@@ -1,0 +1,8 @@
+== C13. Presentations of one function: tests on which the verdicts differ ==
+rec-const-a  vs const-a       i: 10 (10 exact) e.g. [-i(v)]+0, [-i(v)]+eps, [-i(v)]+sp | ii: 0 (0 exact) | ext: 0 (0 exact)
+Phi'         vs Psi           i: 10 (10 exact) e.g. [-i(v)]+0, [-i(v)]+eps, [-i(v)]+sp | ii: 0 (0 exact) | ext: 0 (0 exact)
+Fold(N,0,s)  vs id_N          i: 9 (9 exact) e.g. [-i(v)]+0, [-i(v)]+eps, [-i(v)]+sp | ii: 0 (0 exact) | ext: 0 (0 exact)
+D1           vs D3            i: 0 (0 exact) | ii: 0 (0 exact) | ext: 0 (0 exact)
+div          vs stuck         i: 0 (0 exact) | ii: 0 (0 exact) | ext: 0 (0 exact)
+div          vs partial       i: 0 (0 exact) | ii: 0 (0 exact) | ext: 0 (0 exact)
+is-even      vs is-even_E     i: 0 (0 exact) | ii: 0 (0 exact) | ext: 0 (0 exact)

@@ -1,0 +1,26 @@
+   is-even      done, 89 tests so far
+   is-even_E    done, 178 tests so far
+      at the bound (NF-2): rec-const-a [+o(a), -i(3)] pass? fail(4)
+      at the bound (NF-3(3)): rec-const-a [+o(a), -i(3)] pass? pass? fail(4)
+   rec-const-a  done, 267 tests so far
+   Phi'         done, 356 tests so far
+   Psi          done, 445 tests so far
+   const-a      done, 534 tests so far
+   D1           done, 624 tests so far
+   D3           done, 714 tests so far
+      at the bound (NF-2): Fold(N,0,s) [+o(3), -i(u)] pass? fail(4)
+   Fold(N,0,s)  done, 804 tests so far
+   id_N         done, 894 tests so far
+   div          done, 983 tests so far
+   stuck        done, 1072 tests so far
+   partial      done, 1161 tests so far
+   dom0         done, 1250 tests so far
+   deadend      done, 1339 tests so far
+   cyc          done, 1417 tests so far
+== NF-2 and NF-3 on 1417 member-test pairs (raw VB 8, NF_int truncated at 10 vertices) ==
+   tests outside U_c^rec: 504
+   NF-2, P_ext = (ii): 1417 pairs, 0 exact disagreements, 2 undecided at the bound
+   NF-3(1), (i) passes exactly => P_ext passes: 223 pairs, 0 violations
+   NF-3(3), closed -i payloads => (i) = (ii) = P_ext: 529 pairs, 0 exact violations, 1 at the bound
+   NF-3(2), exact differences P_ext pass / (i) fail: 136, of the wrong shape 0
+time 115.9s

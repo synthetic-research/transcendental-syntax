@@ -1,0 +1,6 @@
+== NF-5: 150 random constellations x 2 orders, raw bound 7 ==
+   pruning none: stepwise = one-shot in 255 of 300
+   pruning one : stepwise = one-shot in 273 of 300
+   pruning two : stepwise = one-shot in 300 of 300
+   e.g. a one-sided mismatch: ('[+k2(x), -k2(x)] + [+k1(1), -k2(0)] + [+i(x), -k1(1)]', 'k2')
+time 0.7s

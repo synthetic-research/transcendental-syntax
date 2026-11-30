@@ -1,0 +1,6 @@
+type 2   : complement splits ok for 2 values; f_t checked at 1 non-closed points; p_c checked for 2 closed values; mismatches so far 0
+type 3   : complement splits ok for 3 values; f_t checked at 2 non-closed points; p_c checked for 3 closed values; mismatches so far 0
+type 2x2 : complement splits ok for 4 values; f_t checked at 11 non-closed points; p_c checked for 4 closed values; mismatches so far 0
+type 2+2 : complement splits ok for 4 values; f_t checked at 3 non-closed points; p_c checked for 4 closed values; mismatches so far 0
+TOTAL MISMATCHES: 0
+all checks passed

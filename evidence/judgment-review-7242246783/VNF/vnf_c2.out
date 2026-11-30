@@ -1,0 +1,23 @@
+== NF-1: diagram bijection, raw VB 7 ==
+   is-even      done (12 tests so far, 12 bijections)
+   is-even_E    done (24 tests so far, 24 bijections)
+   rec-const-a  done (36 tests so far, 36 bijections)
+   Phi'         done (48 tests so far, 48 bijections)
+   div          done (60 tests so far, 60 bijections)
+   stuck        done (72 tests so far, 72 bijections)
+   dom0         done (84 tests so far, 84 bijections)
+   deadend      done (96 tests so far, 96 bijections)
+   D1           done (103 tests so far, 103 bijections)
+   D3           done (110 tests so far, 110 bijections)
+   Fold(N,0,s)  done (117 tests so far, 117 bijections)
+   cyc          [-i(a)] + [+o(b)]                {'raw': 7, 'nf': 7, 'ambiguous': 6, 'missing_nf_star': 0, 'collapsed': 7, 'collapse_not_injective': 0, 'nf_only': 0, 'raw_only': 0, 'overflow': (True, False, True), 'bijection': True}
+   cyc          [-i(v)] + [+o(w)]                {'raw': 8, 'nf': 8, 'ambiguous': 6, 'missing_nf_star': 0, 'collapsed': 8, 'collapse_not_injective': 0, 'nf_only': 0, 'raw_only': 0, 'overflow': (True, False, True), 'bijection': True}
+   cyc          [-i(x), +o(x)]                   {'raw': 10, 'nf': 10, 'ambiguous': 6, 'missing_nf_star': 0, 'collapsed': 10, 'collapse_not_injective': 0, 'nf_only': 0, 'raw_only': 0, 'overflow': (True, True, True), 'bijection': True}
+   cyc          []                               {'raw': 9, 'nf': 9, 'ambiguous': 6, 'missing_nf_star': 0, 'collapsed': 9, 'collapse_not_injective': 0, 'nf_only': 0, 'raw_only': 0, 'overflow': (True, False, True), 'bijection': True}
+   cyc          done (121 tests so far, 121 bijections)
+   orphan(S6 fails) done (133 tests so far, 133 bijections) clauses {'S2': True, 'S3': True, 'S4': True, 'S6': False, 'S7': True}
+   S7 fails         done (145 tests so far, 145 bijections) clauses {'S2': True, 'S3': True, 'S4': True, 'S6': True, 'S7': False}
+   X4 nondet        done (157 tests so far, 157 bijections) clauses {'S2': True, 'S3': False, 'S4': True, 'S6': True, 'S7': True}
+   no head          done (169 tests so far, 169 bijections) clauses {'S2': True, 'S3': True, 'S4': True, 'S6': True, 'S7': True}
+total: 169 of 169 tests with an exact bijection (within the bound)
+time 9.8s

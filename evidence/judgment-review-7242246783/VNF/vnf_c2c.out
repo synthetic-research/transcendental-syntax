@@ -1,0 +1,14 @@
+   is-even      done (9 tests so far, 9 bijections, 0s)
+   is-even_E    done (18 tests so far, 18 bijections, 0s)
+   rec-const-a  done (27 tests so far, 27 bijections, 0s)
+   Phi'         done (36 tests so far, 36 bijections, 0s)
+   div          done (45 tests so far, 45 bijections, 0s)
+   stuck        done (54 tests so far, 54 bijections, 0s)
+   dom0         done (63 tests so far, 63 bijections, 0s)
+   deadend      done (72 tests so far, 72 bijections, 0s)
+   nohead       done (81 tests so far, 81 bijections, 0s)
+   D1           done (87 tests so far, 87 bijections, 0s)
+   D3           done (93 tests so far, 93 bijections, 0s)
+   Fold(N,0,s)  done (99 tests so far, 99 bijections, 0s)
+total at raw bound 11: 99 of 99 tests with an exact bijection, 425 raw diagram classes in all
+time 0.7s

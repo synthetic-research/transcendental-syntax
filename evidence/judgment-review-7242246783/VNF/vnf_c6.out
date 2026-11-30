@@ -1,0 +1,20 @@
+== C15: untyped interface site i (ES2022 duality there) ==
+   NF_int(f) = [+i(0), -o(a)] + [+i(s(x0)), -o(b)]
+   typed i  : f + U has 1 correct saturated diagrams; NF_int(f) + U has 1
+   untyped i: f + U has 1 correct saturated diagrams; NF_int(f) + U has 2
+
+== X4: f = [+i(x), -k(y)] + [+k(0), -o(a)] + [+k(s(z)), -o(b)] (fails (S3)) ==
+   clauses {'S2': True, 'S3': False, 'S4': True, 'S6': True, 'S7': True}  NF_int = [+i(x0), -o(a)] + [+i(x0), -o(b)]
+   20 tests: P_ext fails where (i) and (ii) pass: 14; P_ext with one labelled bundle = (ii): 20
+
+== CP's witness f_t at A = 2, t = v: [+i(a), -k(star)] + [+i(b), -o(star)] + [+k(star), -o(star)] ==
+   [-i(v)] + [+o(w)]    (i) fail(2)    (ii) pass       P_ext pass
+   [-i(v)]              (i) fail(2)    (ii) pass       P_ext pass
+   [-i(a)] + [+o(w)]    (i) pass       (ii) pass       P_ext pass
+   [-i(b)] + [+o(w)]    (i) pass       (ii) pass       P_ext pass
+   NF_int(f_t) = [+i(b), -o(star)] + [+i(a), -o(star)]
+
+== NF-1 for a member violating (S4): [+i(x), -k(x)] + [+k(y), -o(a)] + [+k(0), -o(b)] ==
+   clauses {'S2': True, 'S3': True, 'S4': False, 'S6': True, 'S7': True}
+   bijection in 5 of 5 tests
+time 0.1s

@@ -1,0 +1,64 @@
+== B. A member without a head at i: f0 = [+k(s(x)), -k(x)] + [+k(0), -o(a)] at {i : N, o : 2; k : N} ==
+   clauses {'S2': True, 'S3': True, 'S4': True, 'S6': True, 'S7': True}  ports [('o', -1)]  NF_int (empty)
+   (i) fiat          passes 15 of 15 sequent tests [-i(t)] + C, t in {0,1,2,v,s(v)}, C in {0, eps, split}
+   (ii) fiat         passes 15 of 15 sequent tests [-i(t)] + C, t in {0,1,2,v,s(v)}, C in {0, eps, split}
+   (ii) own ports    passes 15 of 15 sequent tests [-i(t)] + C, t in {0,1,2,v,s(v)}, C in {0, eps, split}
+   P_ext own ports   passes 15 of 15 sequent tests [-i(t)] + C, t in {0,1,2,v,s(v)}, C in {0, eps, split}
+   P_ext fiat ports  passes  0 of 15 sequent tests [-i(t)] + C, t in {0,1,2,v,s(v)}, C in {0, eps, split}
+   detail against [-i(0)] + [+o(w)]: (i) pass?, (ii) pass?, P_ext own ports pass, P_ext fiat fail(0)
+   [-i(0), -i(1)]         (ii) fiat fail(U:H3c)  (ii) own ports pass?        P_ext own pass         P_ext fiat fail(U:H3c)
+   [-i(0)] + [-i(1)]      (ii) fiat fail(U:H3c)  (ii) own ports fail(2)      P_ext own fail(2)      P_ext fiat fail(U:H3c)
+   [-i(0)] + [+o(w)]      (ii) fiat pass?        (ii) own ports pass?        P_ext own pass         P_ext fiat fail(0)
+   empty domains, [-i(0)] + [+o(w)]    dom0 fail(0)    f0 pass       f0 with b pass       (P_ext own ports)
+   empty domains, [+o(a)]              dom0 fail(0)    f0 fail(0)    f0 with b fail(0)    (P_ext own ports)
+   empty domains, [+o(a)] + []         dom0 pass       f0 pass       f0 with b pass       (P_ext own ports)
+   notail [-i(0)]              (i) fail(0)?   (ii) fail(0)?   P_ext own fail(0)    P_ext fiat fail(0)
+   notail [-i(0)] + [+o(w)]    (i) pass?      (ii) pass?      P_ext own pass       P_ext fiat fail(0)
+
+== C. The block form against tests with a + ray at i ==
+   id_N     then const-a    [+i(1)] + [+o(b)]            (g.f) pass       f-side pass       g-side fail(U:side 1: unifiable guards) per block pass         <-- differs
+   id_N     then const-a    [+i(3)] + [+o(w)]            (g.f) fail(2)    f-side fail(2)    g-side fail(U:side 1: unifiable guards) per block fail(2)   
+   id_N     then const-a    [+i(1)] + [+i(2)] + [+o(b)]  (g.f) pass       f-side pass       g-side fail(U:side 1: unifiable guards) per block pass         <-- differs
+   id_N     then const-a    [-i(1)] + [+o(w)]            (g.f) pass       f-side pass       g-side pass                   per block pass      
+   id_N     then const-a    [-i(v)] + [+o(a)] + [+o(b)]  (g.f) pass       f-side pass       g-side pass                   per block pass      
+   id_N     then const-a    [+o(a)]                      (g.f) pass       f-side pass       g-side pass                   per block pass      
+   id_N     then const-a    [] + [-i(2)]                 (g.f) fail(2)    f-side fail(2)    g-side fail(2)                per block fail(2)   
+   id_N     then is-even_E  [+i(1)] + [+o(b)]            (g.f) fail(2)    f-side fail(2)    g-side fail(U:side 1: unifiable guards) per block fail(2)   
+   id_N     then is-even_E  [+i(3)] + [+o(w)]            (g.f) fail(2)    f-side fail(2)    g-side fail(U:side 1: unifiable guards) per block fail(2)   
+   id_N     then is-even_E  [+i(1)] + [+i(2)] + [+o(b)]  (g.f) fail(2)    f-side fail(2)    g-side fail(U:side 1: unifiable guards) per block fail(2)   
+   id_N     then is-even_E  [-i(1)] + [+o(w)]            (g.f) pass       f-side pass       g-side pass                   per block pass      
+   id_N     then is-even_E  [-i(v)] + [+o(a)] + [+o(b)]  (g.f) pass       f-side pass       g-side pass                   per block pass      
+   id_N     then is-even_E  [+o(a)]                      (g.f) pass       f-side pass       g-side pass                   per block pass      
+   id_N     then is-even_E  [] + [-i(2)]                 (g.f) fail(2)    f-side fail(2)    g-side fail(2)                per block fail(2)   
+   D1       then is-even    [+i(1)] + [+o(b)]            (g.f) pass       f-side pass       g-side fail(U:side 1: unifiable guards) per block pass         <-- differs
+   D1       then is-even    [+i(3)] + [+o(w)]            (g.f) fail(2)    f-side fail(2)    g-side fail(U:side 1: unifiable guards) per block fail(2)   
+   D1       then is-even    [+i(1)] + [+i(2)] + [+o(b)]  (g.f) pass       f-side pass       g-side fail(U:side 1: unifiable guards) per block pass         <-- differs
+   D1       then is-even    [-i(1)] + [+o(w)]            (g.f) pass       f-side pass       g-side pass                   per block pass      
+   D1       then is-even    [-i(v)] + [+o(a)] + [+o(b)]  (g.f) pass       f-side pass       g-side pass                   per block pass      
+   D1       then is-even    [+o(a)]                      (g.f) pass       f-side pass       g-side pass                   per block pass      
+   D1       then is-even    [] + [-i(2)]                 (g.f) fail(2)    f-side fail(2)    g-side fail(2)                per block fail(2)   
+   const0   then g1         [+i(1)] + [+o(b)]            (g.f) pass       f-side pass       g-side fail(U:side 1: unifiable guards) per block pass         <-- differs
+   const0   then g1         [+i(3)] + [+o(w)]            (g.f) fail(2)    f-side fail(2)    g-side fail(U:side 1: unifiable guards) per block fail(2)   
+   const0   then g1         [+i(1)] + [+i(2)] + [+o(b)]  (g.f) pass       f-side pass       g-side fail(U:side 1: unifiable guards) per block pass         <-- differs
+   const0   then g1         [-i(1)] + [+o(w)]            (g.f) pass       f-side pass       g-side pass                   per block pass      
+   const0   then g1         [-i(v)] + [+o(a)] + [+o(b)]  (g.f) pass       f-side pass       g-side pass                   per block pass      
+   const0   then g1         [+o(a)]                      (g.f) pass       f-side pass       g-side pass                   per block pass      
+   const0   then g1         [] + [-i(2)]                 (g.f) fail(2)    f-side fail(2)    g-side fail(2)                per block fail(2)   
+
+== D. Coherence: NF_int(g .K f) = Ex_{c,d}(NF(f)[o:=c] + W + NF(g)[i:=d]), ghost ports kept ==
+   D1          then is-even     one-shot [+i(0), -o(a)] + [+i(1), -o(a)] + [+i(2), -o(a)] ... | composite of NFs (ghosts) [+i(0), -o(a)] + [+i(1), -o(a)] + [+i(2), -o(a)] ... | equal on inputs <= 4: True; without ghosts: [+i(0), -o(a)] + [+i(1), -o(a)] + [+i(2), -o(a)]
+   Fold(N,0,s) then is-even     one-shot [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(2), -o(a)] ... | composite of NFs (ghosts) [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(2), -o(a)] ... | equal on inputs <= 5: True; without ghosts: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(2), -o(a)]
+   id_N        then rec-const-a one-shot [+i(0), -o(a)] + [+i(1), -o(a)] + [+i(2), -o(a)] ... | composite of NFs (ghosts) [+i(0), -o(a)] + [+i(1), -o(a)] + [+i(2), -o(a)] ... | equal on inputs <= 5: True; without ghosts: [+i(0), -o(a)] + [+i(1), -o(a)] + [+i(2), -o(a)]
+   const0      then g1          one-shot [+i(x0), -o(a)]                                    | composite of NFs (ghosts) [+i(x0), -o(a)] | equal on inputs <= 5: True; without ghosts: [+i(x0), -o(a)]
+   dom0        then const-a     one-shot (empty)                                            | composite of NFs (ghosts) (empty) | equal on inputs <= -1: True; without ghosts: [+c(x0), -o(a)]
+   const0      then nohead      one-shot [+i(x0), -d(0)]                                    | composite of NFs (ghosts) [+i(x0), -d(0)] | equal on inputs <= 5: True; without ghosts: [+i(x0), -d(0)]
+
+== E. Idempotence: NF_int(NF_int(f)) = NF_int(f) as indexed families ==
+   is-even      |NF| 16, |NF(NF)| 16, equal True
+   rec-const-a  |NF|  8, |NF(NF)|  8, equal True
+   Phi'         |NF|  3, |NF(NF)|  3, equal True
+   cyc          |NF|  9, |NF(NF)|  9, equal True
+   dom0         |NF|  0, |NF(NF)|  0, equal True
+   D1           |NF|  7, |NF(NF)|  7, equal True
+   orphan       NF [+i(x0), -o(a)] + [+k(x0), -o(b)]  NF(NF) equal True
+time 0.5s

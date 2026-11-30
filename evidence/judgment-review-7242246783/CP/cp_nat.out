@@ -1,0 +1,25 @@
+(1) points: 13  tests: 231
+    pairs run: 3003  mismatches: 0
+(2) pass/fail preorder = instance-set equality (on the 10 resolved points): True
+(3) count order = instance containment: True ; minimal for the executed count order: ['0', 's(0)', 's(s(0))', 's(s(s(0)))', 's(s(s(s(0))))', 's(s(s(s(s(0)))))']
+(4) one diagram against every D_m (m <= 4) iff numeral: True
+(5) complement tests isolate each numeral n <= 4, and each s^n(y) passes every test passed by its numerals up to 8: True
+(6) copy law at N (72 closed probes at N x N) holds iff numeral: True
+    D_4-presentation of id applied to y: 5 stars
+    D_4-presentation of id applied to s(y): 4 stars
+    D_4-presentation of id applied to s(s(y)): 3 stars
+    D_4-presentation of id applied to s(s(s(y))): 2 stars
+(7) plain Ex of a split presentation of id_N at t is a point iff t is a numeral: True
+(8) is-even against [-i(c)] + eps, c <= 8, anchored search: one diagram and one class each, no overflow: True
+    is-even at y       (VB, classes, overflow): [(6, 3, True), (8, 5, True), (10, 7, True), (12, 9, True), (14, 11, True)]
+    is-even at s(y)    (VB, classes, overflow): [(6, 3, True), (8, 5, True), (10, 7, True), (12, 9, True), (14, 11, True)]
+    is-even at s(s(y)) (VB, classes, overflow): [(6, 2, True), (8, 4, True), (10, 6, True), (12, 8, True), (14, 10, True)]
+    unanchored vh.verdict at c = 2: classes 1, overflow True (point-free backward chains, never saturated)
+    f_y at y: 2 classes, 2 diagrams; one class at every numeral c <= 3; closed probes: const a
+    f_s(y) at s(y): 2 classes, 2 diagrams; one class at every numeral c <= 4; closed probes: const a
+    f_s(s(y)) at s(s(y)): 2 classes, 2 diagrams; one class at every numeral c <= 5; closed probes: const a
+    RE's Phi' against [-i(v)] + eps: 2 classes (RE: 2)
+(9) f_t fails the sequent test at its non-closed point and passes at numerals: True
+time 6.4s
+TOTAL MISMATCHES: 0
+all checks passed

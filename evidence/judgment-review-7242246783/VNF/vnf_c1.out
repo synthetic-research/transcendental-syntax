@@ -1,0 +1,80 @@
+== 1. NF_int on the examples (K-diagrams up to 9 vertices) ==
+is-even      B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 18 stars (0 blank), overflow True, max automorphisms 1
+   first: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(2), -o(a)] + [+i(3), -o(b)] + [+i(4), -o(a)] + [+i(5), -o(b)]
+is-even_E    B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 16 stars (0 blank), overflow True, max automorphisms 1
+   first: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(2), -o(a)] + [+i(3), -o(b)] + [+i(4), -o(a)] + [+i(5), -o(b)]
+rec-const-a  B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 9 stars (0 blank), overflow True, max automorphisms 1
+   first: [+i(0), -o(a)] + [+i(1), -o(a)] + [+i(2), -o(a)] + [+i(3), -o(a)] + [+i(4), -o(a)] + [+i(5), -o(a)]
+const-a      B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 1 stars (0 blank), overflow False, max automorphisms 1
+   first: [+i(x0), -o(a)]
+Phi'         B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 3 stars (0 blank), overflow False, max automorphisms 1
+   first: [+i(0), -o(a)] + [+i(ss(x0)), -o(b)] + [+i(1), -o(b)]
+Psi          B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 3 stars (0 blank), overflow False, max automorphisms 1
+   first: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(ss(x0)), -o(b)]
+id_N         B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 1 stars (0 blank), overflow False, max automorphisms 1
+   first: [+i(x0), -o(x0)]
+Fold(N,0,s)  B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 8 stars (0 blank), overflow True, max automorphisms 1
+   first: [+i(0), -o(0)] + [+i(1), -o(1)] + [+i(2), -o(2)] + [+i(3), -o(3)] + [+i(4), -o(4)] + [+i(5), -o(5)]
+D1           B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 8 stars (0 blank), overflow True, max automorphisms 1
+   first: [+i(0), -o(0)] + [+i(1), -o(2)] + [+i(2), -o(4)] + [+i(3), -o(6)] + [+i(4), -o(8)] + [+i(5), -o(10)]
+cyc          B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 10 stars (9 blank), overflow True, max automorphisms 9
+   first: [+i(x0), -o(x0)] + 9 blank
+div          B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 1 stars (0 blank), overflow True, max automorphisms 1
+   first: [+i(0), -o(a)]
+stuck        B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 1 stars (0 blank), overflow False, max automorphisms 1
+   first: [+i(0), -o(a)]
+dom0         B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 0 stars (0 blank), overflow False, max automorphisms 0
+   first: (empty)
+deadend      B_rec S2S3S4S6S7  ports [('i', 1), ('o', -1)]
+   NF_int: 0 stars (0 blank), overflow False, max automorphisms 0
+   first: (empty)
+nohead       B_rec S2S3S4S6S7  ports [('o', -1)]
+   NF_int: 0 stars (0 blank), overflow True, max automorphisms 0
+   first: (empty)
+notail       B_rec S2S3S4S6S7  ports [('i', 1)]
+   NF_int: 0 stars (0 blank), overflow True, max automorphisms 0
+   first: (empty)
+
+== 2. NF_int(Phi') = Psi literally, as indexed families ==
+   equal up to renaming and order: True
+
+== 3. X1, multiplicity: cyc = [+i(x), -o(x)] + [+k(y), -k(y)] against [-i(a)] + [+o(b)] ==
+   VB 6: |NF| = 7 (6 blank); (i) fail(6)  (ii) fail(6)  P_ext family fail(6)  P_ext set pass  P_ext primitive-only pass
+   VB 8: |NF| = 9 (8 blank); (i) fail(8)  (ii) fail(8)  P_ext family fail(8)  P_ext set pass  P_ext primitive-only pass
+
+== 4. X2, ports: dom0 = [+i(x), -k(s(x))] + [+k(0), -o(a)] (empty domain) ==
+   NF_int(dom0) = (empty)  ports [('i', 1), ('o', -1)]
+   [-i(0)]                    (i) fail(0)      (ii) fail(0)      P_ext: no ports pass       saturation only fail(0)      saturation + H3_c fail(0)
+   [+o(a)]                    (i) fail(0)      (ii) fail(0)      P_ext: no ports pass       saturation only fail(0)      saturation + H3_c fail(0)
+   [-i(x)] + [+o(w)]          (i) fail(0)      (ii) fail(0)      P_ext: no ports fail(2)    saturation only fail(0)      saturation + H3_c fail(0)
+   [-i(0)] + [-i(1)] + []     (i) fail(U:H3c)  (ii) fail(U:H3c)  P_ext: no ports fail(3)    saturation only pass         saturation + H3_c fail(U:H3c)
+   [+o(a)] + [+o(b)] + []     (i) pass         (ii) pass         P_ext: no ports fail(2)    saturation only pass         saturation + H3_c pass
+
+== 5. Stepwise execution: the dead end, and VR orphan ==
+   dead end f = [+i(x), -k2(x)] + [+k2(y), -k1(s(y))] + [+k1(0), -o(a)]  B_rec {'S2': True, 'S3': True, 'S4': True, 'S6': True, 'S7': True}
+   one-shot NF_int: (empty)
+   NF_{k1}(f): [+i(x0), -k2(x0)]
+   prune none: NF_{k2}(..) = [+i(x0), -k2(x0)]        against [-i(0)]: pass
+   prune one : NF_{k2}(..) = [+i(x0), -k2(x0)]        against [-i(0)]: pass
+   prune two : NF_{k2}(..) = (empty)                  against [-i(0)]: fail(0)
+   reference against [-i(0)]: (i) fail(0), one-shot P_ext with ports fail(0)
+   VR orphan: cut-union g1 . const0 = [+i(x), -c(0)] + [+c(z), -d(z)] + [+d(0), -o(a)] + [+d(s(y)), -k(y)] + [+k(x), -o(b)]  B_rec {'S2': True, 'S3': True, 'S4': True, 'S6': True, 'S7': True}
+   one-shot: [+i(x0), -o(a)]    NF_{c,d}: [+k(x0), -o(b)] + [+i(x0), -o(a)]
+   prune none: [+k(x0), -o(b)] + [+i(x0), -o(a)]  against [-i(2)] + [+o(w)]: fail(U:H3c)
+   prune one : [+i(x0), -o(a)]                    against [-i(2)] + [+o(w)]: pass
+   prune two : [+i(x0), -o(a)]                    against [-i(2)] + [+o(w)]: pass
+   one-shot P_ext against it: pass
+time 0.0s

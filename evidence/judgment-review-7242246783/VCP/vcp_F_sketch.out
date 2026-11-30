@@ -1,0 +1,4 @@
+2 -> 2: 42368 candidates; 108 pass every closed sequent test; of these 108 pass every generic one; 45811 verdicts, 658 overflowed, 0 of them on the generic tests of those candidates; 0 still inexact at VB 10;  3.9s
+2 -> 1: 16683 candidates; 39 pass every closed sequent test; of these 39 pass every generic one; 17435 verdicts, 224 overflowed, 0 of them on the generic tests of those candidates; 0 still inexact at VB 10;  1.1s
+TOTAL MISMATCHES: 0   (5.1s)
+all checks passed

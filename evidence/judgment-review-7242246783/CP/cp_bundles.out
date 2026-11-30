@@ -1,0 +1,41 @@
+==============================================================================
+type 2
+  bundle points: 27  tests: 22
+  (a) bundle-test pairs: 594  mismatches: 0
+  (b) equal verdict rows iff equal unions: True ; ground bundle of all closed values has the generic point's row: True
+  classes of bundle points: 3  (2^2 - 1 = 3)
+  (c) isolated classes = one-instance classes: True ; every other class is in the biorthogonal of its singletons: True
+      all subsets of the 3 classes: 2 generate, all contain the 2 singletons: True
+  (d) bundle ['inl(*)']                   against ({inl(*)}, 0): 1 diagram(s), 1 class(es), pass True
+  (d) bundle ['inl(*)', 'inl(*)']         against ({inl(*)}, 0): 2 diagram(s), 1 class(es), pass True
+  (e) copy law, Ex_sl(delta o S) =~ S (x) S (9 probes) iff |U(S)| = 1: True
+  (f) Ex_sl of the ground split of id at S has the verdicts of S, for every class: True
+  time 0.9s
+==============================================================================
+type 3
+  bundle points: 38  tests: 40
+  (a) bundle-test pairs: 1520  mismatches: 0
+  (b) equal verdict rows iff equal unions: True ; ground bundle of all closed values has the generic point's row: True
+  classes of bundle points: 7  (2^3 - 1 = 7)
+  (c) isolated classes = one-instance classes: True ; every other class is in the biorthogonal of its singletons: True
+      all subsets of the 7 classes: 16 generate, all contain the 3 singletons: True
+  (d) bundle ['inl(inl(*))']              against ({inl(inl(*))}, 0): 1 diagram(s), 1 class(es), pass True
+  (d) bundle ['inl(inl(*))', 'inl(inl(*))'] against ({inl(inl(*))}, 0): 2 diagram(s), 1 class(es), pass True
+  (e) copy law, Ex_sl(delta o S) =~ S (x) S (19 probes) iff |U(S)| = 1: True
+  (f) Ex_sl of the ground split of id at S has the verdicts of S, for every class: True
+  time 4.9s
+==============================================================================
+type 2x2
+  bundle points: 498  tests: 110
+  (a) bundle-test pairs: 54780  mismatches: 0
+  (b) equal verdict rows iff equal unions: True ; ground bundle of all closed values has the generic point's row: True
+  classes of bundle points: 15  (2^4 - 1 = 15)
+  (c) isolated classes = one-instance classes: True ; every other class is in the biorthogonal of its singletons: True
+  (d) bundle ['pair(inl(*),inl(*))']      against ({pair(inl(*),inl(*))}, 0): 1 diagram(s), 1 class(es), pass True
+  (d) bundle ['pair(inl(*),inl(*))', 'pair(inl(*),inl(*))'] against ({pair(inl(*),inl(*))}, 0): 2 diagram(s), 1 class(es), pass True
+  (e) copy law, Ex_sl(delta o S) =~ S (x) S (33 probes) iff |U(S)| = 1: True
+  (f) Ex_sl of the ground split of id at S has the verdicts of S, for every class: True
+  time 226.6s
+==============================================================================
+TOTAL MISMATCHES: 0
+all checks passed

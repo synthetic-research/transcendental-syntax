@@ -1,0 +1,809 @@
+== C1. B_rec clauses and NF_int (truncated at 9 vertices) ==
+is-even      [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(ss(y)), -k(y)] + [+k(0), -o(a)] + [+k(1), -o(b)] + [+k(ss(y)), -k(y)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 18 stars (18 interface, 0 blank, 0 with internal rays), overflow=True
+   first: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(2), -o(a)] + [+i(3), -o(b)] + [+i(4), -o(a)]
+is-even_E    [+i(x), -k(x)] + [+k(0), -o(a)] + [+k(1), -o(b)] + [+k(ss(y)), -k(y)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 16 stars (16 interface, 0 blank, 0 with internal rays), overflow=True
+   first: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(2), -o(a)] + [+i(3), -o(b)] + [+i(4), -o(a)]
+rec-const-a  [+i(0), -o(a)] + [+i(s(y)), -k(y)] + [+k(0), -o(a)] + [+k(s(y)), -k(y)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 9 stars (9 interface, 0 blank, 0 with internal rays), overflow=True
+   first: [+i(0), -o(a)] + [+i(1), -o(a)] + [+i(2), -o(a)] + [+i(3), -o(a)] + [+i(4), -o(a)]
+const-a      [+i(x), -o(a)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 1 stars (1 interface, 0 blank, 0 with internal rays), overflow=False
+   first: [+i(x0), -o(a)]
+Phi'         [+i(0), -o(a)] + [+i(1), -k(0)] + [+i(ss(y)), -o(b)] + [+k(0), -o(b)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 3 stars (3 interface, 0 blank, 0 with internal rays), overflow=False
+   first: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(ss(x0)), -o(b)]
+Psi          [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(ss(y)), -o(b)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 3 stars (3 interface, 0 blank, 0 with internal rays), overflow=False
+   first: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(ss(x0)), -o(b)]
+id_N         [+i(x), -o(x)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 1 stars (1 interface, 0 blank, 0 with internal rays), overflow=False
+   first: [+i(x0), -o(x0)]
+Fold(N,0,s)  [+i(y), -k(pair(y,0))] + [+k(pair(0,x)), -o(x)] + [+k(pair(s(y),x)), -k(pair(y,s(x)))]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 8 stars (8 interface, 0 blank, 0 with internal rays), overflow=True
+   first: [+i(0), -o(0)] + [+i(1), -o(1)] + [+i(2), -o(2)] + [+i(3), -o(3)] + [+i(4), -o(4)]
+D1           [+i(y), -k(pair(y,0))] + [+k(pair(0,x)), -o(x)] + [+k(pair(s(y),x)), -k(pair(y,ss(x)))]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 8 stars (8 interface, 0 blank, 0 with internal rays), overflow=True
+   first: [+i(0), -o(0)] + [+i(1), -o(2)] + [+i(2), -o(4)] + [+i(3), -o(6)] + [+i(4), -o(8)]
+D3           [+i(0), -o(0)] + [+i(1), -o(2)] + [+i(ss(y)), -k(pair(y,4))] + [+k(pair(0,x)), -o(x)] + [+k(pair(s(y),x)), -k(pair(y,ss(x)))]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 10 stars (10 interface, 0 blank, 0 with internal rays), overflow=True
+   first: [+i(0), -o(0)] + [+i(1), -o(2)] + [+i(2), -o(4)] + [+i(3), -o(6)] + [+i(4), -o(8)]
+cyc          [+i(x), -o(x)] + [+k(y), -k(y)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 10 stars (1 interface, 9 blank, 0 with internal rays), overflow=True
+   first: [+i(x0), -o(x0)]
+div          [+i(0), -o(a)] + [+i(s(x)), -k(x)] + [+k(y), -k(s(y))]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 1 stars (1 interface, 0 blank, 0 with internal rays), overflow=True
+   first: [+i(0), -o(a)]
+stuck        [+i(0), -o(a)] + [+i(s(x)), -k(s(x))] + [+k(0), -o(b)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 1 stars (1 interface, 0 blank, 0 with internal rays), overflow=False
+   first: [+i(0), -o(a)]
+partial      [+i(0), -o(a)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 1 stars (1 interface, 0 blank, 0 with internal rays), overflow=False
+   first: [+i(0), -o(a)]
+dom0         [+i(x), -k(s(x))] + [+k(0), -o(a)]
+   clauses: S2=y S3=y S4=y S6=y S7=y
+   NF_int: 0 stars (0 interface, 0 blank, 0 with internal rays), overflow=False
+   first: (none)
+nondet       [+i(x), -k(y)] + [+k(0), -o(a)] + [+k(s(z)), -o(b)]
+   clauses: S2=y S3=n S4=y S6=y S7=y
+   NF_int: 2 stars (2 interface, 0 blank, 0 with internal rays), overflow=False
+   first: [+i(x0), -o(a)] + [+i(x0), -o(b)]
+
+== C2. The normalisation lemma: diagram bijection f+T <-> NF_int(f)+T (VB=8) ==
+is-even      S6=True S7=True ghost=False: 38 tests, raw diagrams 201, NF diagrams 201, mismatches 0
+is-even_E    S6=True S7=True ghost=False: 38 tests, raw diagrams 175, NF diagrams 175, mismatches 0
+rec-const-a  S6=True S7=True ghost=False: 38 tests, raw diagrams 112, NF diagrams 112, mismatches 0
+const-a      S6=True S7=True ghost=False: 38 tests, raw diagrams 40, NF diagrams 40, mismatches 0
+Phi'         S6=True S7=True ghost=False: 38 tests, raw diagrams 62, NF diagrams 62, mismatches 0
+Psi          S6=True S7=True ghost=False: 38 tests, raw diagrams 62, NF diagrams 62, mismatches 0
+id_N         S6=True S7=True ghost=False: 50 tests, raw diagrams 53, NF diagrams 53, mismatches 0
+Fold(N,0,s)  S6=True S7=True ghost=False: 50 tests, raw diagrams 113, NF diagrams 113, mismatches 0
+D1           S6=True S7=True ghost=False: 50 tests, raw diagrams 100, NF diagrams 100, mismatches 0
+D3           S6=True S7=True ghost=False: 50 tests, raw diagrams 128, NF diagrams 128, mismatches 0
+cyc          S6=True S7=True ghost=False: 24 tests, raw diagrams 227, NF diagrams 227, mismatches 0
+div          S6=True S7=True ghost=False: 38 tests, raw diagrams 21, NF diagrams 21, mismatches 0
+stuck        S6=True S7=True ghost=False: 38 tests, raw diagrams 21, NF diagrams 21, mismatches 0
+partial      S6=True S7=True ghost=False: 38 tests, raw diagrams 21, NF diagrams 21, mismatches 0
+dom0         S6=True S7=True ghost=True: 38 tests, raw diagrams 7, NF diagrams 7, mismatches 0
+nondet       S6=True S7=True ghost=False: 24 tests, raw diagrams 53, NF diagrams 53, mismatches 0
+   total: 628/628 tests with an exact bijection
+
+== C3. Verdicts: (i) trace, (ii) interface, P_ext (NF_int then trace pole) ==
+   VB=8 for diagrams; NF truncated at 9 vertices; "?" = some diagram reached VB.
+   ext = P_ext with R_c+'s inferred split; extB = P_ext with one labelled bundle (GC).
+is-even
+    [-i(0)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(1,a)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,b)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(2,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(2,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(3,a)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,b)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(v)]+0          (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+eps        (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+sp         (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(8)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+eps       (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+sp        (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(8)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    pointfree:0        (i)fail(8)?   (ii)pass?      ext pass         extB pass      
+    pointfree:eps      (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:sp       (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(a)]  (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(b)]  (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    blank              (i)fail(9)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+is-even_E
+    [-i(0)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(1,a)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,b)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(2,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(2,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(3,a)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,b)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(v)]+0          (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+eps        (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+sp         (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(7)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+eps       (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+sp        (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(7)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    pointfree:0        (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:eps      (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    pointfree:sp       (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(a)]  (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(b)]  (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    blank              (i)fail(8)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+rec-const-a
+    [-i(0)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(1,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(1,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(2,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(2,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(3,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(3,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+eps        (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+sp         (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(8)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+eps       (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+sp        (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(7)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    pointfree:0        (i)fail(8)?   (ii)pass?      ext pass         extB pass      
+    pointfree:eps      (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:sp       (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(a)]  (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(b)]  (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)   
+    blank              (i)fail(9)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+const-a
+    [-i(0)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(1,a)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(1,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(2,a)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(2,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(3,a)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(3,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+eps        (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+sp         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+eps       (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+sp        (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    pointfree:0        (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:eps      (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:sp       (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(a)]  (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(b)]  (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    blank              (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+Phi'
+    [-i(0)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(1,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(1,b)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(2,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(2,b)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(3,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(3,b)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(v)]+0          (i)fail(2)    (ii)pass       ext pass         extB pass      
+    [-i(v)]+eps        (i)fail(2)    (ii)pass       ext pass         extB pass      
+    [-i(v)]+sp         (i)fail(2)    (ii)pass       ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(3)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(2)    (ii)pass       ext pass         extB pass      
+    [-i(sv)]+eps       (i)fail(2)    (ii)pass       ext pass         extB pass      
+    [-i(sv)]+sp        (i)fail(2)    (ii)pass       ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(3)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    pointfree:0        (i)fail(2)    (ii)pass       ext pass         extB pass      
+    pointfree:eps      (i)fail(2)    (ii)pass       ext pass         extB pass      
+    pointfree:sp       (i)fail(2)    (ii)pass       ext pass         extB pass      
+    pointfree:[+o(a)]  (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(b)]  (i)fail(2)    (ii)pass       ext pass         extB pass      
+    blank              (i)fail(3)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+Psi
+    [-i(0)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(1,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(1,b)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(2,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(2,b)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(3,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(3,b)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(v)]+0          (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+eps        (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+sp         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+eps       (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+sp        (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    pointfree:0        (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:eps      (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:sp       (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(a)]  (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(b)]  (i)pass       (ii)pass       ext pass         extB pass      
+    blank              (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+id_N
+    [-i(0)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(0,0)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(0,1)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(0,2)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(0,4)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(1,0)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(1,1)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(1,2)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(1,4)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(2,0)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(2,1)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(2,2)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(2,4)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(3,0)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(3,1)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(3,2)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(3,4)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+eps        (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+sp         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+eps       (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+sp        (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    pointfree:0        (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:eps      (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:sp       (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(0)]  (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(1)]  (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(2)]  (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(4)]  (i)pass       (ii)pass       ext pass         extB pass      
+    blank              (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    Tfix               (i)fail(4)?   (ii)fail(4)?   ext fail(4)?     extB fail(4)?  
+    Tfix+[]            (i)fail(5)?   (ii)fail(5)?   ext fail(5)?     extB fail(5)?  
+Fold(N,0,s)
+    [-i(0)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(0,0)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(0,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(0,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(0,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(1,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,1)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(1,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(2,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,2)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(2,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(3,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+eps        (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+sp         (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(7)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+eps       (i)fail(4)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+sp        (i)fail(4)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(6)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    pointfree:0        (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:eps      (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    pointfree:sp       (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(0)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(1)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(2)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(4)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    blank              (i)fail(8)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    Tfix               (i)fail(8)?   (ii)fail(2)?   ext fail(4)?     extB fail(4)?  
+    Tfix+[]            (i)fail(9)?   (ii)fail(3)?   ext fail(5)?     extB fail(5)?  
+D1
+    [-i(0)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(0,0)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(0,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(0,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(0,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(1,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,2)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(1,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(2,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,4)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(3,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+eps        (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+sp         (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(7)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(5)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+eps       (i)fail(4)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+sp        (i)fail(4)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(6)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    pointfree:0        (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:eps      (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    pointfree:sp       (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(0)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(1)]  (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)   
+    pointfree:[+o(2)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(4)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    blank              (i)fail(8)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    Tfix               (i)fail(2)?   (ii)fail(2)?   ext fail(4)?     extB fail(4)?  
+    Tfix+[]            (i)fail(3)?   (ii)fail(3)?   ext fail(5)?     extB fail(5)?  
+D3
+    [-i(0)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(0,0)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(0,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(0,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(0,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(1)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(1,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,2)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(1,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(2)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(2,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,4)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(3)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(3,0)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,1)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,2)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,4)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+eps        (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+sp         (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(8)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+eps       (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+sp        (i)fail(6)?   (ii)pass?      ext pass         extB pass      
+    [-i(sv)]+[]        (i)fail(8)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    pointfree:0        (i)fail(8)?   (ii)pass?      ext pass         extB pass      
+    pointfree:eps      (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:sp       (i)fail(7)?   (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(0)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(1)]  (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)   
+    pointfree:[+o(2)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(4)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    blank              (i)fail(9)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    Tfix               (i)fail(4)?   (ii)fail(4)?   ext fail(4)?     extB fail(4)?  
+    Tfix+[]            (i)fail(5)?   (ii)fail(5)?   ext fail(5)?     extB fail(5)?  
+cyc
+    [-i(a)]+0          (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)    closed inputs
+    [-i(a)]+eps        (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)    closed inputs
+    [-i(a)]+sp         (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)    closed inputs
+    [-i(a)]+[]         (i)fail(10)?  (ii)fail(10)?  ext fail(11)     extB fail(11)    closed inputs
+    probe(a,a)         (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)    closed inputs
+    probe(a,b)         (i)fail(8)?   (ii)fail(8)?   ext fail(9)      extB fail(9)     closed inputs
+    [-i(b)]+0          (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)    closed inputs
+    [-i(b)]+eps        (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)    closed inputs
+    [-i(b)]+sp         (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)    closed inputs
+    [-i(b)]+[]         (i)fail(10)?  (ii)fail(10)?  ext fail(11)     extB fail(11)    closed inputs
+    probe(b,a)         (i)fail(8)?   (ii)fail(8)?   ext fail(9)      extB fail(9)     closed inputs
+    probe(b,b)         (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)    closed inputs
+    [-i(v)]+0          (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)  
+    [-i(v)]+eps        (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)  
+    [-i(v)]+sp         (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)  
+    [-i(v)]+[]         (i)fail(10)?  (ii)fail(10)?  ext fail(11)     extB fail(11)  
+    pointfree:0        (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)  
+    pointfree:eps      (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)  
+    pointfree:sp       (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)  
+    pointfree:[+o(a)]  (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)  
+    pointfree:[+o(b)]  (i)fail(9)?   (ii)fail(9)?   ext fail(10)     extB fail(10)  
+    blank              (i)fail(10)?  (ii)fail(10)?  ext fail(11)     extB fail(11)  
+    Tfix               (i)fail(12)?  (ii)fail(12)?  ext fail(13)?    extB fail(13)? 
+    Tfix+[]            (i)fail(13)?  (ii)fail(13)?  ext fail(14)?    extB fail(14)? 
+div
+    [-i(0)]+0          (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+eps        (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+sp         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+[]         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(1,a)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(1,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+eps        (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+sp         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+[]         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(2,a)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(2,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+eps        (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+sp         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+[]         (i)pass?      (ii)pass?      ext pass         extB pass        closed inputs
+    probe(3,a)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    probe(3,b)         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)pass?      (ii)pass?      ext pass         extB pass      
+    [-i(v)]+eps        (i)pass?      (ii)pass?      ext pass         extB pass      
+    [-i(v)]+sp         (i)pass?      (ii)pass?      ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)   
+    [-i(sv)]+eps       (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)   
+    [-i(sv)]+sp        (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)   
+    [-i(sv)]+[]        (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:0        (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:eps      (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:sp       (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(a)]  (i)pass?      (ii)pass?      ext pass         extB pass      
+    pointfree:[+o(b)]  (i)fail(0)?   (ii)fail(0)?   ext fail(0)      extB fail(0)   
+    blank              (i)fail(2)?   (ii)fail(2)?   ext fail(2)      extB fail(2)   
+stuck
+    [-i(0)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(1,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(1,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(2,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(2,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(3,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(3,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+eps        (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+sp         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+eps       (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+sp        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+[]        (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:0        (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:eps      (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:sp       (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(a)]  (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(b)]  (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    blank              (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+partial
+    [-i(0)]+0          (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+eps        (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+sp         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    [-i(0)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)     closed inputs
+    probe(0,a)         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(0,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(1,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(1,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(2,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(2,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(3,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(3,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+eps        (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+sp         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(v)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+    [-i(sv)]+0         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+eps       (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+sp        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+[]        (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:0        (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:eps      (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:sp       (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(a)]  (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:[+o(b)]  (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    blank              (i)fail(2)    (ii)fail(2)    ext fail(2)      extB fail(2)   
+dom0
+    [-i(0)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(0)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(0)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(0)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(0,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(0,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(1)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(1,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(1,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(2)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(2,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(2,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(3)]+[]         (i)pass       (ii)pass       ext pass         extB pass        closed inputs
+    probe(3,a)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    probe(3,b)         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)     closed inputs
+    [-i(v)]+0          (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(v)]+eps        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(v)]+sp         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(v)]+[]         (i)pass       (ii)pass       ext pass         extB pass      
+    [-i(sv)]+0         (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+eps       (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+sp        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    [-i(sv)]+[]        (i)pass       (ii)pass       ext pass         extB pass      
+    pointfree:0        (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    pointfree:eps      (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    pointfree:sp       (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    pointfree:[+o(a)]  (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    pointfree:[+o(b)]  (i)fail(0)    (ii)fail(0)    ext fail(0)      extB fail(0)   
+    blank              (i)pass       (ii)pass       ext pass         extB pass      
+nondet   (not determinate: S3 fails)
+    [-i(a)]+0          (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    [-i(a)]+eps        (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    [-i(a)]+sp         (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    [-i(a)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(U:NF split) extB fail(2)     closed inputs
+    probe(a,a)         (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    probe(a,b)         (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    [-i(b)]+0          (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    [-i(b)]+eps        (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    [-i(b)]+sp         (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    [-i(b)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(U:NF split) extB fail(2)     closed inputs
+    probe(b,a)         (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    probe(b,b)         (i)pass       (ii)pass       ext fail(U:NF split) extB pass        closed inputs
+    [-i(v)]+0          (i)pass       (ii)pass       ext fail(U:NF split) extB pass      
+    [-i(v)]+eps        (i)pass       (ii)pass       ext fail(U:NF split) extB pass      
+    [-i(v)]+sp         (i)pass       (ii)pass       ext fail(U:NF split) extB pass      
+    [-i(v)]+[]         (i)fail(2)    (ii)fail(2)    ext fail(U:NF split) extB fail(2)   
+    pointfree:0        (i)pass       (ii)pass       ext fail(U:NF split) extB pass      
+    pointfree:eps      (i)pass       (ii)pass       ext fail(U:NF split) extB pass      
+    pointfree:sp       (i)pass       (ii)pass       ext fail(U:NF split) extB pass      
+    pointfree:[+o(a)]  (i)pass       (ii)pass       ext fail(U:NF split) extB pass      
+    pointfree:[+o(b)]  (i)pass       (ii)pass       ext fail(U:NF split) extB pass      
+    blank              (i)fail(2)    (ii)fail(2)    ext fail(U:NF split) extB fail(2)   
+    Tfix               (i)fail(2)?   (ii)fail(2)?   ext fail(U:NF split) extB fail(4)?  
+    Tfix+[]            (i)fail(3)?   (ii)fail(3)?   ext fail(U:NF split) extB fail(5)?  
+
+== Summary (determinate members: is-even, is-even_E, rec-const-a, const-a, Phi', Psi, id_N, Fold(N,0,s), D1, D3, cyc, div, stuck, partial, dom0) ==
+(F1) (i) passes, exactly => P_ext passes: 135 cases, 0 violations
+(E2) P_ext = (ii): 604 cases, 0 exact disagreements, 0 disagreements at the bound
+(F3) every -i ray of T closed => P_ext = (i): 380 cases, 0 exact disagreements, 0 at the bound
+(F2) exact differences between P_ext and (i): 69; violating the shape of (F2): 0
+      is-even      [-i(v)]+0            (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      is-even      [-i(v)]+eps          (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even      [-i(v)]+sp           (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even      [-i(sv)]+0           (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      is-even      [-i(sv)]+eps         (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even      [-i(sv)]+sp          (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even      pointfree:0          (i)fail(8)?   (ii)pass?      ext pass       #(i)=8 #(ii)=1
+      is-even      pointfree:eps        (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      is-even      pointfree:sp         (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      is-even      pointfree:[+o(a)]    (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      is-even      pointfree:[+o(b)]    (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      is-even_E    [-i(v)]+0            (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even_E    [-i(v)]+eps          (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      is-even_E    [-i(v)]+sp           (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      is-even_E    [-i(sv)]+0           (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even_E    [-i(sv)]+eps         (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      is-even_E    [-i(sv)]+sp          (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      is-even_E    pointfree:0          (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      is-even_E    pointfree:eps        (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even_E    pointfree:sp         (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even_E    pointfree:[+o(a)]    (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      is-even_E    pointfree:[+o(b)]    (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      rec-const-a  [-i(v)]+0            (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      rec-const-a  [-i(v)]+eps          (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      rec-const-a  [-i(v)]+sp           (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      rec-const-a  [-i(sv)]+0           (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      rec-const-a  [-i(sv)]+eps         (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      rec-const-a  [-i(sv)]+sp          (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      rec-const-a  pointfree:0          (i)fail(8)?   (ii)pass?      ext pass       #(i)=8 #(ii)=1
+      rec-const-a  pointfree:eps        (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      rec-const-a  pointfree:sp         (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      rec-const-a  pointfree:[+o(a)]    (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      Phi'         [-i(v)]+0            (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         [-i(v)]+eps          (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         [-i(v)]+sp           (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         [-i(sv)]+0           (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         [-i(sv)]+eps         (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         [-i(sv)]+sp          (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         pointfree:0          (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         pointfree:eps        (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         pointfree:sp         (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Phi'         pointfree:[+o(b)]    (i)fail(2)    (ii)pass       ext pass       #(i)=2 #(ii)=1
+      Fold(N,0,s)  [-i(v)]+0            (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      Fold(N,0,s)  [-i(v)]+eps          (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      Fold(N,0,s)  [-i(v)]+sp           (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      Fold(N,0,s)  [-i(sv)]+0           (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      Fold(N,0,s)  [-i(sv)]+eps         (i)fail(4)?   (ii)pass?      ext pass       #(i)=4 #(ii)=1
+      Fold(N,0,s)  [-i(sv)]+sp          (i)fail(4)?   (ii)pass?      ext pass       #(i)=4 #(ii)=1
+      Fold(N,0,s)  pointfree:0          (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      Fold(N,0,s)  pointfree:eps        (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      Fold(N,0,s)  pointfree:sp         (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      D1           [-i(v)]+0            (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      D1           [-i(v)]+eps          (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      D1           [-i(v)]+sp           (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      D1           [-i(sv)]+0           (i)fail(5)?   (ii)pass?      ext pass       #(i)=5 #(ii)=1
+      D1           [-i(sv)]+eps         (i)fail(4)?   (ii)pass?      ext pass       #(i)=4 #(ii)=1
+      D1           [-i(sv)]+sp          (i)fail(4)?   (ii)pass?      ext pass       #(i)=4 #(ii)=1
+      D1           pointfree:0          (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      D1           pointfree:eps        (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      D1           pointfree:sp         (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      D3           [-i(v)]+0            (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      D3           [-i(v)]+eps          (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      D3           [-i(v)]+sp           (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      D3           [-i(sv)]+0           (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      D3           [-i(sv)]+eps         (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      D3           [-i(sv)]+sp          (i)fail(6)?   (ii)pass?      ext pass       #(i)=6 #(ii)=1
+      D3           pointfree:0          (i)fail(8)?   (ii)pass?      ext pass       #(i)=8 #(ii)=1
+      D3           pointfree:eps        (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+      D3           pointfree:sp         (i)fail(7)?   (ii)pass?      ext pass       #(i)=7 #(ii)=1
+All members, P_ext with one labelled bundle = (ii): 628 cases, 0 disagreements
+time 6.1s

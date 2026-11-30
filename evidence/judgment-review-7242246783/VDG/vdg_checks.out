@@ -1,0 +1,28 @@
+== 0. engine calibration
+   runs, B_rec clauses (S2,S3,S4,S6,S7), exhaustiveness and SCT agree with RE's calibration; BAD1 [+k(y),-k(y)] and BAD2 [+k(s y),-k(ss y)] fail SCT
+== 1. Lemma P: Phi (x) D, clause by clause, and f x id_D
+   90 tensors (9 constellations x 5 parameter types x both sides): (S2),(S3),(S4),(S6),(S7), exhaustiveness and SCT hold, and each computes f x id_D (resp. id_D x f)
+== 2. products and pairing of recursive arrows through Lemma P
+   is-even x halving and <is-even, halving> are in B_rec, exhaustive, SCT, and compute the product/pairing
+== 3. sigma_k as pattern clauses on right-nested N^k; colex successor; disjointness
+   for k = 1..5: clauses linear, determinate, pairwise non-unifiable, exhaustive on boxes; sigma_k is exactly the colex successor on every shell S_d (d up to 40/18/10/7/6) and maps max S_d to min S_{d+1}
+== 4. route B: pi_E as clauses, e_E = pi_E . Fold(N^k, 0, sigma_k), <e_E, id> as one carried fold
+   E = 1: k = 1, |pi clauses| = 1; e_E hits all 1 values with numerals <= 2 within 4 steps; <e_E, id_N> correct
+   E = N: k = 1, |pi clauses| = 1; e_E hits all 3 values with numerals <= 2 within 4 steps; <e_E, id_N> correct
+   E = ('+', '1', '1'): k = 2, |pi clauses| = 2; e_E hits all 2 values with numerals <= 2 within 21 steps; <e_E, id_N> correct
+   E = ('+', 'N', '1'): k = 2, |pi clauses| = 2; e_E hits all 4 values with numerals <= 2 within 21 steps; <e_E, id_N> correct
+   E = ('+', 'N', 'N'): k = 2, |pi clauses| = 2; e_E hits all 6 values with numerals <= 2 within 21 steps; <e_E, id_N> correct
+   E = ('x', 'N', 'N'): k = 2, |pi clauses| = 1; e_E hits all 9 values with numerals <= 2 within 21 steps; <e_E, id_N> correct
+   E = ('x', 'N', ('+', '1', '1')): k = 3, |pi clauses| = 2; e_E hits all 6 values with numerals <= 2 within 120 steps; <e_E, id_N> correct
+   E = ('+', ('x', 'N', 'N'), '1'): k = 3, |pi clauses| = 2; e_E hits all 10 values with numerals <= 2 within 120 steps; <e_E, id_N> correct
+   E = ('x', ('+', 'N', 'N'), 'N'): k = 3, |pi clauses| = 2; e_E hits all 18 values with numerals <= 2 within 120 steps; <e_E, id_N> correct
+   E = ('+', ('+', 'N', '1'), ('x', ('+', '1', '1'), 'N')): k = 4, |pi clauses| = 4; e_E hits all 10 values with numerals <= 2 within 715 steps; <e_E, id_N> correct
+   E = ('x', ('x', 'N', 'N'), 'N'): k = 3, |pi clauses| = 1; e_E hits all 27 values with numerals <= 2 within 120 steps; <e_E, id_N> correct
+== 5. Corollary D': N a PM retract of X; t_Y fixed-point free
+   retracts r_X s_X = id on 4 types; t_Y is a PM split (disjoint, exhaustive) with no fixed point on 5 types
+== 6. Proposition S on richer random PM families (non-grid partitions, variable patterns, Y = N, N x N, 2)
+   600 random PM families ev : (N x N) x N -> Y (tree-refined, not only grids): every row is constant or injective from K on, and misses the arrow y0 up to K, y1 after
+   coverage: rows constant 10793, injective 4207; single whole-pair-variable families 183 (output uses it: 10); non-grid families 470
+== 7. Proposition F on a finite exponent: Y^m with ev(pair(y, x_j)) = y_j, transposes by pairing
+   ev is a PM split on Y^3 x X (|X| = 3), and ev(lambda g(z), x_j) = g(z, x_j)
+all VDG checks passed

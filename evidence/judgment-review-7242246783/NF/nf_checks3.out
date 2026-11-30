@@ -1,0 +1,40 @@
+== C10. Random interface tests (VB=7, NF truncated at 9) ==
+tests: 495 (universe failures under (ii): 181)
+(E2) P_ext = (ii): 495 cases; exact disagreements 0; at the bound 0
+(F1) (i) passes exactly => P_ext passes: 56 cases, 0 violations
+(F3) all -i rays closed => P_ext = (i): 132 cases, 0 exact disagreements, 0 at the bound
+(F2) exact differences P_ext vs (i): 49; of the wrong shape: 0
+(NL) diagram bijection on 132 random tests: 0 mismatches
+
+Split-point tests (a test split at o whose alternatives carry closed input points):
+   is-even      [-i(0), +o(a)] + [-i(1), +o(b)]                  (i)fail(3)?   (ii)fail(3)?   ext fail(3)?
+   is-even      [-i(2), +o(a)] + [-i(3), +o(b)] + [-i(0)]        (i)fail(U:H3c) (ii)fail(U:H3c) ext fail(U:H3c)
+   is-even      [-i(0), +o(a)] + [-i(3), +o(b)] + []             (i)fail(6)?   (ii)fail(4)?   ext fail(4)?
+   rec-const-a  [-i(0), +o(a)] + [-i(1), +o(b)]                  (i)fail(3)?   (ii)fail(3)?   ext fail(3)?
+   rec-const-a  [-i(2), +o(a)] + [-i(3), +o(b)] + [-i(0)]        (i)fail(U:H3c) (ii)fail(U:H3c) ext fail(U:H3c)
+   rec-const-a  [-i(0), +o(a)] + [-i(3), +o(b)] + []             (i)fail(4)?   (ii)fail(4)?   ext fail(4)?
+   Phi'         [-i(0), +o(a)] + [-i(1), +o(b)]                  (i)fail(5)?   (ii)fail(3)?   ext fail(3)?
+   Phi'         [-i(2), +o(a)] + [-i(3), +o(b)] + [-i(0)]        (i)fail(U:H3c) (ii)fail(U:H3c) ext fail(U:H3c)
+   Phi'         [-i(0), +o(a)] + [-i(3), +o(b)] + []             (i)fail(4)?   (ii)fail(4)?   ext fail(4)?
+
+== C11. Ghost ports in H3_c ==
+   dom0 against [-i(0)] + [-i(1)] + []         (ii) fail(U:H3c) P_ext, ports in saturation only: pass     ports also in H3_c: fail(U:H3c(ports))
+   dom0 against [+o(a)] + [+o(b)] + []         (ii) pass       P_ext, ports in saturation only: pass     ports also in H3_c: pass
+
+== C12. The normalisation lemma beyond B_rec ==
+orphan: [+i(x), -o(a)] + [+k(x), -o(b)]   clauses {'S2': True, 'S4': True, 'S6': False, 'S7': True, 'S3': True}
+   NF_int: [+i(x0), -o(a)] + [+k(x0), -o(b)]
+   bijection f+T <-> NF_int(f)+T (ports as ghosts) on 25 random tests: 0 mismatches
+   against [-i(0)] + [+o(w)]        (i) fail(2)    P_ext fail(U:H3c)
+   against [-i(x)] + [+o(w)]        (i) fail(2)    P_ext fail(U:H3c)
+dead end: [+i(0), -o(a)] + [+i(s(x)), -k(x)]   clauses {'S2': True, 'S4': True, 'S6': True, 'S7': False, 'S3': True}
+   NF_int: [+i(0), -o(a)] + [+i(s(x0)), -k(x0)]
+   bijection f+T <-> NF_int(f)+T (ports as ghosts) on 25 random tests: 0 mismatches
+   against [-i(0)] + [+o(w)]        (i) pass       P_ext fail(U:NF split)
+   against [-i(x)] + [+o(w)]        (i) fail(2)    P_ext fail(U:NF split)
+lollipop: [+i(x), -o(x), -m(x)] + [+k(y), -k(y), +m(y)]   clauses {'S2': False, 'S4': True, 'S6': True, 'S7': True, 'S3': True}
+   NF_int: [+i(x0), -o(x0)] + [+i(x0), -o(x0), +i(x0), -o(x0)] + [+i(x0), -o(x0), +i(x0), -o(x0), +i(x0), -o(x0)] + [+i(x0), -o(x0), +i(x0), -o(x0), +i(x0), -o(x0), +i(x0), -o(x0)]
+   bijection f+T <-> NF_int(f)+T (ports as ghosts) on 25 random tests: 3 mismatches
+   against [-i(a)] + [+o(w)]        (i) pass?      P_ext fail(U:NF split)
+   against [-i(x)] + [+o(w)]        (i) pass?      P_ext fail(U:NF split)
+time 28.7s

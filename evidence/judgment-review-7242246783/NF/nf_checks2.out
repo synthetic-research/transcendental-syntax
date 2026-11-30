@@ -1,0 +1,77 @@
+== C4. Counterexamples to naive conventions ==
+X1 (multiplicity). f = [+i(x), -o(x)] + [+k(y), -k(y)] at {i:2, o:2; k:2}; T = [-i(a)] + [+o(b)]
+   NF_int as an indexed family: 11 stars, 10 blank (one per correct cycle diagram, covers included)
+   NF_int as a set of stars:    [+i(x0), -o(x0)] + []
+   (i): fail(8)?   (ii): fail(8)?   P_ext (family): fail(10)   P_ext (set): pass
+   -> the set convention turns a member with a correct cycle into one that passes T.
+X2 (ghost ports). f = [+i(x), -k(s(x))] + [+k(0), -o(a)] at {i:N, o:2; k:N}; NF_int(f) = (empty); ports [('i', 1), ('o', -1)]
+   T = [-i(0)]                    (i): fail(0)  P_ext without ghosts: pass     with ghosts: fail(0)
+   T = [+o(a)]                    (i): fail(0)  P_ext without ghosts: pass     with ghosts: fail(0)
+   T = [-i(x)] + [+o(w)]          (i): fail(0)  P_ext without ghosts: fail(2)  with ghosts: fail(0)
+   -> without the ports, an everywhere-stuck member is judged as the empty constellation.
+
+== C5. Stepwise execution of the internal sites ==
+VR's orphan: g1 . const0 = [+i(x), -c(0)] + [+c(z), -d(z)] + [+d(0), -o(a)] + [+d(s(y)), -k(y)] + [+k(x), -o(b)]
+   one-shot NF_int: [-o(a), +i(v0)]
+   cut sites first, then k, pruning none : [-o(a), +i(v0)] + [-o(b), +k(v0)]   DIFFERENT
+   cut sites first, then k, pruning head : [-o(a), +i(v0)]   equal
+   cut sites first, then k, pruning two  : [-o(a), +i(v0)]   equal
+   against [-i(2)] + [+o(w)]: one-shot pass, stepwise(none) fail(U:H3c)
+   against [-i(2)] + [+o(w)]: one-shot pass, stepwise(two) pass
+Dead end: f = [+i(x), -k2(x)] + [+k2(y), -k1(s(y))] + [+k1(0), -o(a)] (B_rec: {'S2': True, 'S4': True, 'S6': True, 'S7': True, 'S3': True})
+   one-shot NF_int: (empty)
+   k1 first, then k2, pruning none : [-k2(v0), +i(v0)]      against [-i(0)]: pass (one-shot with ports: fail(0); (i): fail(0))
+   k1 first, then k2, pruning head : [-k2(v0), +i(v0)]      against [-i(0)]: pass (one-shot with ports: fail(0); (i): fail(0))
+   k1 first, then k2, pruning two  : (empty)                against [-i(0)]: fail(0) (one-shot with ports: fail(0); (i): fail(0))
+Random B_rec constellations with (S2), (S4), (S6), (S7), two internal sites, both orders:
+   120 constellations x 2 orders: equal to one-shot NF_int: no pruning 221, one-sided 225, two-sided 240 (of 240)
+   120 constellations violating (S6) or (S7), relative two-sided pruning: 240 of 240 equal
+
+== C6. Idempotence: NF_int(NF_int(f)) = NF_int(f), as indexed families ==
+   is-even      |NF| = 20, |NF(NF)| = 20, equal: True
+   is-even_E    |NF| = 18, |NF(NF)| = 18, equal: True
+   rec-const-a  |NF| = 10, |NF(NF)| = 10, equal: True
+   const-a      |NF| =  1, |NF(NF)| =  1, equal: True
+   Phi'         |NF| =  3, |NF(NF)| =  3, equal: True
+   Psi          |NF| =  3, |NF(NF)| =  3, equal: True
+   id_N         |NF| =  1, |NF(NF)| =  1, equal: True
+   Fold(N,0,s)  |NF| =  9, |NF(NF)| =  9, equal: True
+   D1           |NF| =  9, |NF(NF)| =  9, equal: True
+   D3           |NF| = 11, |NF(NF)| = 11, equal: True
+   cyc          |NF| = 11, |NF(NF)| = 11, equal: True
+   div          |NF| =  1, |NF(NF)| =  1, equal: True
+   stuck        |NF| =  1, |NF(NF)| =  1, equal: True
+   partial      |NF| =  1, |NF(NF)| =  1, equal: True
+   dom0         |NF| =  0, |NF(NF)| =  0, equal: True
+   nondet       |NF| =  2, |NF(NF)| =  2, equal: True
+   orphan [+i(x), -o(a)] + [+k(x), -o(b)]: NF = [+i(x0), -o(a)] + [+k(x0), -o(b)], NF(NF) equal: True
+
+== C7. Coherence with the cut-union: NF_int(g . f) = Ex_W(NF_int(f) + W + NF_int(g)) ==
+   D1           then is-even     : one-shot  5 stars, composite of normal forms  5 stars, equal: True
+   Fold(N,0,s)  then is-even     : one-shot  6 stars, composite of normal forms  6 stars, equal: True
+   id_N         then rec-const-a : one-shot 10 stars, composite of normal forms 10 stars, equal: True
+   D3           then is-even_E   : one-shot  5 stars, composite of normal forms  5 stars, equal: True
+   id_N         then is-even     : one-shot 20 stars, composite of normal forms 20 stars, equal: True
+   D1           then D1          : one-shot  3 stars, composite of normal forms  3 stars, equal: True
+   const 0      then g1          : one-shot [+i(x0), -o(a)] ; composite of normal forms [+i(x0), -o(a)]
+
+== C8. The closure principle in block form, under P_ext ==
+   f, g in {D1, Fold(N,0,s), id_N, D3} x {is-even, is-even_E, rec-const-a}: 190 tests of g o f;
+   P_trace(NF(f) + W + NF(g) + T) = P_trace(NF(g . f) + T) in 190 of 190
+
+== C9. Theorem C recovered: P_ext(f, T) = P_trace(Gr(f) + T) (ground graph, numerals <= 6) ==
+   is-even      Gr has  7 stars; 38 of 38 tests agree
+   is-even_E    Gr has  7 stars; 38 of 38 tests agree
+   rec-const-a  Gr has  7 stars; 38 of 38 tests agree
+   const-a      Gr has  7 stars; 38 of 38 tests agree
+   Phi'         Gr has  7 stars; 38 of 38 tests agree
+   Psi          Gr has  7 stars; 38 of 38 tests agree
+   id_N         Gr has  7 stars; 50 of 50 tests agree
+   Fold(N,0,s)  Gr has  7 stars; 50 of 50 tests agree
+   D1           Gr has  7 stars; 50 of 50 tests agree
+   D3           Gr has  7 stars; 50 of 50 tests agree
+   stuck        Gr has  1 stars; 38 of 38 tests agree
+   partial      Gr has  1 stars; 38 of 38 tests agree
+   div          Gr has  1 stars; 38 of 38 tests agree
+   total 542 of 542
+time 14.9s

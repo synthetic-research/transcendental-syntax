@@ -1,0 +1,11 @@
+   f = D1          U = W + is-even  + [-i(2)] + [+o(w)]          raw   1, NF side   1, bijection True
+   f = D1          U = W + is-even  + [-i(v)] + [+o(a)] + [+o(b)] raw   3, NF side   3, bijection True
+   f = D1          U = W + is-even  + [+o(a)]                    raw   3, NF side   3, bijection True
+   f = D1          U = W + is-even  + [-i(1)] + []               raw   2, NF side   2, bijection True
+   f = Phi'        U = W + not2     + [-i(v)] + [+o(w)]          raw   3, NF side   3, bijection True
+   f = Phi'        U = W + not2     + [+o(a)]                    raw   2, NF side   2, bijection True
+   f = Phi'        U = W + not2     + [-i(1)]                    raw   1, NF side   1, bijection True
+   f = Fold(N,0,s) U = W + g1       + [-i(v)] + [+o(w)]          raw   4, NF side   4, bijection True
+   f = Fold(N,0,s) U = W + g1       + [-i(3)] + [+o(b)]          raw   1, NF side   1, bijection True
+total at raw bound 10: 9 of 9 contexts with an exact bijection
+time 0.2s

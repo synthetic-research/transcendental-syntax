@@ -1,0 +1,49 @@
+== VB 6 ==
+   is-even      [-i(v)] + [+o(w)]              (i) fail(4)    [8 diagrams]  (ii) pass?       P_ext pass
+   is-even      [-i(2)] + [+o(w)]              (i) pass?      [1 diagrams]  (ii) pass?       P_ext pass
+   Phi'         [-i(v)] + [+o(w)]              (i) fail(2)    [3 diagrams]  (ii) pass        P_ext pass
+   Psi          [-i(v)] + [+o(w)]              (i) pass       [3 diagrams]  (ii) pass        P_ext pass
+   Phi'         [+o(b)]                        (i) fail(2)    [2 diagrams]  (ii) pass        P_ext pass
+   Phi'         [+o(a)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+   Phi'         (empty)                        (i) fail(2)    [3 diagrams]  (ii) pass        P_ext pass
+   D1           [-i(v)] + [+o(0)] + [+o(2)]    (i) fail(2)    [2 diagrams]  (ii) pass?       P_ext pass
+   D3           [-i(v)] + [+o(0)] + [+o(2)]    (i) pass?      [2 diagrams]  (ii) pass?       P_ext pass
+   D1           [+o(0)] + [+o(2)]              (i) fail(2)    [2 diagrams]  (ii) pass?       P_ext pass
+   rec-const-a  [+o(a)]                        (i) fail(5)    [5 diagrams]  (ii) pass?       P_ext pass
+   const-a      [+o(a)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+   rec-const-a  [-i(v)] + [+o(w)]              (i) fail(4)    [4 diagrams]  (ii) pass?       P_ext pass
+   Fold(N,0,s)  [-i(v)]                        (i) fail(4)    [4 diagrams]  (ii) pass?       P_ext pass
+   id_N         [-i(v)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+== VB 8 ==
+   is-even      [-i(v)] + [+o(w)]              (i) fail(6)    [12 diagrams]  (ii) pass?       P_ext pass
+   is-even      [-i(2)] + [+o(w)]              (i) pass?      [1 diagrams]  (ii) pass?       P_ext pass
+   Phi'         [-i(v)] + [+o(w)]              (i) fail(2)    [3 diagrams]  (ii) pass        P_ext pass
+   Psi          [-i(v)] + [+o(w)]              (i) pass       [3 diagrams]  (ii) pass        P_ext pass
+   Phi'         [+o(b)]                        (i) fail(2)    [2 diagrams]  (ii) pass        P_ext pass
+   Phi'         [+o(a)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+   Phi'         (empty)                        (i) fail(2)    [3 diagrams]  (ii) pass        P_ext pass
+   D1           [-i(v)] + [+o(0)] + [+o(2)]    (i) fail(2)    [2 diagrams]  (ii) pass?       P_ext pass
+   D3           [-i(v)] + [+o(0)] + [+o(2)]    (i) pass?      [2 diagrams]  (ii) pass?       P_ext pass
+   D1           [+o(0)] + [+o(2)]              (i) fail(2)    [2 diagrams]  (ii) pass?       P_ext pass
+   rec-const-a  [+o(a)]                        (i) fail(7)    [7 diagrams]  (ii) pass?       P_ext pass
+   const-a      [+o(a)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+   rec-const-a  [-i(v)] + [+o(w)]              (i) fail(6)    [6 diagrams]  (ii) pass?       P_ext pass
+   Fold(N,0,s)  [-i(v)]                        (i) fail(6)    [6 diagrams]  (ii) pass?       P_ext pass
+   id_N         [-i(v)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+== VB 10 ==
+   is-even      [-i(v)] + [+o(w)]              (i) fail(8)    [16 diagrams]  (ii) pass?       P_ext pass
+   is-even      [-i(2)] + [+o(w)]              (i) pass?      [1 diagrams]  (ii) pass?       P_ext pass
+   Phi'         [-i(v)] + [+o(w)]              (i) fail(2)    [3 diagrams]  (ii) pass        P_ext pass
+   Psi          [-i(v)] + [+o(w)]              (i) pass       [3 diagrams]  (ii) pass        P_ext pass
+   Phi'         [+o(b)]                        (i) fail(2)    [2 diagrams]  (ii) pass        P_ext pass
+   Phi'         [+o(a)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+   Phi'         (empty)                        (i) fail(2)    [3 diagrams]  (ii) pass        P_ext pass
+   D1           [-i(v)] + [+o(0)] + [+o(2)]    (i) fail(2)    [2 diagrams]  (ii) pass?       P_ext pass
+   D3           [-i(v)] + [+o(0)] + [+o(2)]    (i) pass?      [2 diagrams]  (ii) pass?       P_ext pass
+   D1           [+o(0)] + [+o(2)]              (i) fail(2)    [2 diagrams]  (ii) pass?       P_ext pass
+   rec-const-a  [+o(a)]                        (i) fail(9)    [9 diagrams]  (ii) pass?       P_ext pass
+   const-a      [+o(a)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+   rec-const-a  [-i(v)] + [+o(w)]              (i) fail(8)    [8 diagrams]  (ii) pass?       P_ext pass
+   Fold(N,0,s)  [-i(v)]                        (i) fail(8)    [8 diagrams]  (ii) pass?       P_ext pass
+   id_N         [-i(v)]                        (i) pass       [1 diagrams]  (ii) pass        P_ext pass
+time 0.4s

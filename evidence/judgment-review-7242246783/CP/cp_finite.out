@@ -1,0 +1,81 @@
+==============================================================================
+type 1 = 1
+  closed values: 1   terms (points) up to renaming: 2
+  tests: 86
+  (1) point-test pairs run: 172  mismatches so far: 0
+  (2) pass/fail preorder = equality of instance sets on all 4 pairs: yes
+  (3) count order = instance containment: yes ; minimal points = points with one instance: True (2 of 2 points)
+  (4) co-points in the family: 42 (non-empty: 41 ); one diagram against every exhaustive split iff closed: True ; unrefined count passes every exhaustive split iff closed: True
+  (5) classes of points: 1 ; isolated = closed: True ; closed points generate the type: True
+      all 2 subsets of classes enumerated: 1 generate, and every one contains the 1 closed classes: True
+  (6) copy law delta o p =c <p,p> (3 probes each) iff closed: True
+  (7) plain Ex of the ground split of id at p passes the empty test iff closed: True
+  time 0.1s
+==============================================================================
+type 2 = (1+1)
+  closed values: 2   terms (points) up to renaming: 5
+  tests: 92
+  (1) point-test pairs run: 460  mismatches so far: 0
+  (2) pass/fail preorder = equality of instance sets on all 25 pairs: yes
+  (3) count order = instance containment: yes ; minimal points = points with one instance: True (4 of 5 points)
+  (4) co-points in the family: 21 (non-empty: 20 ); one diagram against every exhaustive split iff closed: True ; unrefined count passes every exhaustive split iff closed: True
+  (5) classes of points: 3 ; isolated = closed: True ; closed points generate the type: True
+      all 8 subsets of classes enumerated: 2 generate, and every one contains the 2 closed classes: True
+  (6) copy law delta o p =c <p,p> (9 probes each) iff closed: True
+  (7) plain Ex of the ground split of id at p passes the empty test iff closed: True
+  time 0.3s
+==============================================================================
+type 3 = ((1+1)+1)
+  closed values: 3   terms (points) up to renaming: 8
+  tests: 104
+  (1) point-test pairs run: 832  mismatches so far: 0
+  (2) pass/fail preorder = equality of instance sets on all 64 pairs: yes
+  (3) count order = instance containment: yes ; minimal points = points with one instance: True (6 of 8 points)
+  (4) co-points in the family: 8 (non-empty: 7 ); one diagram against every exhaustive split iff closed: True ; unrefined count passes every exhaustive split iff closed: True
+  (5) classes of points: 5 ; isolated = closed: True ; closed points generate the type: True
+      all 32 subsets of classes enumerated: 4 generate, and every one contains the 3 closed classes: True
+  (6) copy law delta o p =c <p,p> (19 probes each) iff closed: True
+  (7) plain Ex of the ground split of id at p passes the empty test iff closed: True
+  time 0.5s
+==============================================================================
+type 1x2 = (1*(1+1))
+  closed values: 2   terms (points) up to renaming: 13
+  tests: 92
+  (1) point-test pairs run: 1196  mismatches so far: 0
+  (2) pass/fail preorder = equality of instance sets on all 169 pairs: yes
+  (3) count order = instance containment: yes ; minimal points = points with one instance: True (10 of 13 points)
+  (4) co-points in the family: 20 (non-empty: 19 ); one diagram against every exhaustive split iff closed: True ; unrefined count passes every exhaustive split iff closed: True
+  (5) classes of points: 3 ; isolated = closed: True ; closed points generate the type: True
+      all 8 subsets of classes enumerated: 2 generate, and every one contains the 2 closed classes: True
+  (6) copy law delta o p =c <p,p> (9 probes each) iff closed: True
+  (7) plain Ex of the ground split of id at p passes the empty test iff closed: True
+  time 1.0s
+==============================================================================
+type 2+2 = ((1+1)+(1+1))
+  closed values: 4   terms (points) up to renaming: 11
+  tests: 108
+  (1) point-test pairs run: 1188  mismatches so far: 0
+  (2) pass/fail preorder = equality of instance sets on all 121 pairs: yes
+  (3) count order = instance containment: yes ; minimal points = points with one instance: True (8 of 11 points)
+  (4) co-points in the family: 5 (non-empty: 4 ); one diagram against every exhaustive split iff closed: True ; unrefined count passes every exhaustive split iff closed: True
+  (5) classes of points: 7 ; isolated = closed: True ; closed points generate the type: True
+      all 128 subsets of classes enumerated: 8 generate, and every one contains the 4 closed classes: True
+  (6) copy law delta o p =c <p,p> (33 probes each) iff closed: True
+  (7) plain Ex of the ground split of id at p passes the empty test iff closed: True
+  time 2.0s
+==============================================================================
+type 2x2 = ((1+1)*(1+1))
+  closed values: 4   terms (points) up to renaming: 31
+  tests: 108
+  (1) point-test pairs run: 3348  mismatches so far: 0
+  (2) pass/fail preorder = equality of instance sets on all 961 pairs: yes
+  (3) count order = instance containment: yes ; minimal points = points with one instance: True (20 of 31 points)
+  (4) co-points in the family: 7 (non-empty: 6 ); one diagram against every exhaustive split iff closed: True ; unrefined count passes every exhaustive split iff closed: True
+  (5) classes of points: 10 ; isolated = closed: True ; closed points generate the type: True
+      all 1024 subsets of classes enumerated: 64 generate, and every one contains the 4 closed classes: True
+  (6) copy law delta o p =c <p,p> (33 probes each) iff closed: True
+  (7) plain Ex of the ground split of id at p passes the empty test iff closed: True
+  time 5.0s
+==============================================================================
+TOTAL MISMATCHES: 0
+all checks passed

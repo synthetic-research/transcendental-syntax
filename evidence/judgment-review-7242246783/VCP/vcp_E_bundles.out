@@ -1,0 +1,10 @@
+2: 60 bundle points, 121 tests (splits, overlapping labelled bundles, blank bundle), 7260 pairs vs (F1 with U): mismatches 0
+   classes 3 = 2^2 - 1; isolated = singletons: True; 2 of 8 subsets generate, all supersets of the singletons: True; ground bundles with U = V have v's row: True; {a,a}: 2 diagrams, a: 1, both 1 class;  1.1s
+   VIF observers C(c1,c2) at {l,q,r}: 60 of 60 bundle verdicts as predicted (pass iff U(S) does not contain both);  0.1s
+3: 172 bundle points, 375 tests (splits, overlapping labelled bundles, blank bundle), 64500 pairs vs (F1 with U): mismatches 0
+   classes 7 = 2^3 - 1; isolated = singletons: True; 16 of 128 subsets generate, all supersets of the singletons: True; ground bundles with U = V have v's row: True; {b,b}: 2 diagrams, b: 1, both 1 class;  12.3s
+   VIF observers C(c1,c2) at {l,q,r}: 516 of 516 bundle verdicts as predicted (pass iff U(S) does not contain both);  0.7s
+2x2: 558 bundle points, 661 tests (splits, overlapping labelled bundles, blank bundle), 368838 pairs vs (F1 with U): mismatches 0
+   classes 15 = 2^4 - 1; isolated = singletons: True; not enumerated; ground bundles with U = V have v's row: True; {pair(a,a),pair(a,a)}: 2 diagrams, pair(a,a): 1, both 1 class;  69.5s
+TOTAL MISMATCHES: 0   (83.6s)
+all checks passed

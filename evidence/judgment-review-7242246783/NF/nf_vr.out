@@ -1,0 +1,8 @@
+D1           T = [-i(x)] + [+o(0)] + [+o(2)]          (i) fail(2)?   (ii) pass?      P_ext pass
+D3           T = [-i(x)] + [+o(0)] + [+o(2)]          (i) pass?      (ii) pass?      P_ext pass
+D1           T = [+o(0)] + [+o(2)]                    (i) fail(2)?   (ii) pass?      P_ext pass
+D3           T = [+o(0)] + [+o(2)]                    (i) pass?      (ii) pass?      P_ext pass
+rec-const-a  T = [+o(a)]                              (i) fail(8)?   (ii) pass?      P_ext pass
+const-a      T = [+o(a)]                              (i) pass       (ii) pass       P_ext pass
+Phi'         T = [-i(x)] + [+o(w)]                    (i) fail(2)    (ii) pass       P_ext pass
+Psi          T = [-i(x)] + [+o(w)]                    (i) pass       (ii) pass       P_ext pass

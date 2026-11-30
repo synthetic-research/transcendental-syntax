@@ -1,0 +1,34 @@
+1: 2 points (2 closed), 1 closed values, 3 guard sets, 9 tests, 18 point-test pairs vs (F1): mismatches 0
+   (A3) 300 raw tests of other shapes; 15 passed by some point, each equal in verdicts and counts to a (G, k<=1) test
+   classes 1 (closed 1); all 2 subsets of classes: 1 generate, each containing every closed class: True
+   (A4) isolated = closed: True; (A6) count order = containment, minimal = closed; (A7) multiplicity: True; (A8) witness: True; (A9): True;  0.0s
+2: 5 points (4 closed), 2 closed values, 10 guard sets, 30 tests, 150 point-test pairs vs (F1): mismatches 0
+   (A3) 300 raw tests of other shapes; 26 passed by some point, each equal in verdicts and counts to a (G, k<=1) test
+   classes 3 (closed 2); all 8 subsets of classes: 2 generate, each containing every closed class: True
+   (A4) isolated = closed: True; (A6) count order = containment, minimal = closed; (A7) multiplicity: True; (A8) witness: True; (A9): True;  0.0s
+3: 8 points (6 closed), 3 closed values, 31 guard sets, 93 tests, 744 point-test pairs vs (F1): mismatches 0
+   (A3) 300 raw tests of other shapes; 39 passed by some point, each equal in verdicts and counts to a (G, k<=1) test
+   classes 5 (closed 3); all 32 subsets of classes: 4 generate, each containing every closed class: True
+   (A4) isolated = closed: True; (A6) count order = containment, minimal = closed; (A7) multiplicity: True; (A8) witness: True; (A9): True;  0.1s
+1x2: 13 points (10 closed), 2 closed values, 39 guard sets, 117 tests, 1521 point-test pairs vs (F1): mismatches 0
+   (A3) 300 raw tests of other shapes; 29 passed by some point, each equal in verdicts and counts to a (G, k<=1) test
+   classes 3 (closed 2); all 8 subsets of classes: 2 generate, each containing every closed class: True
+   (A4) isolated = closed: True; (A6) count order = containment, minimal = closed; (A7) multiplicity: True; (A8) witness: True; (A9): True;  0.2s
+2+2: 11 points (8 closed), 4 closed values, 101 guard sets, 303 tests, 3333 point-test pairs vs (F1): mismatches 0
+   (A3) 300 raw tests of other shapes; 24 passed by some point, each equal in verdicts and counts to a (G, k<=1) test
+   classes 7 (closed 4); all 128 subsets of classes: 8 generate, each containing every closed class: True
+   (A4) isolated = closed: True; (A6) count order = containment, minimal = closed; (A7) multiplicity: True; (A8) witness: True; (A9): True;  0.4s
+2x2: 31 points (20 closed), 4 closed values, 1630 guard sets, 4890 tests, 151590 point-test pairs vs (F1): mismatches 0
+   (A3) 300 raw tests of other shapes; 33 passed by some point, each equal in verdicts and counts to a (G, k<=1) test
+   classes 10 (closed 4); all 1024 subsets of classes: 64 generate, each containing every closed class: True
+   (A4) isolated = closed: True; (A6) count order = containment, minimal = closed; (A7) multiplicity: True; (A8) witness: True; (A9): True;  31.2s
+2+(1x2): 19 points (14 closed), 4 closed values, 391 guard sets, 1173 tests, 22287 point-test pairs vs (F1): mismatches 0
+   (A3) 300 raw tests of other shapes; 37 passed by some point, each equal in verdicts and counts to a (G, k<=1) test
+   classes 7 (closed 4); all 128 subsets of classes: 8 generate, each containing every closed class: True
+   (A4) isolated = closed: True; (A6) count order = containment, minimal = closed; (A7) multiplicity: True; (A8) witness: True; (A9): True;  4.5s
+3x1: 20 points (15 closed), 3 closed values, 231 guard sets, 693 tests, 13860 point-test pairs vs (F1): mismatches 0
+   (A3) 300 raw tests of other shapes; 30 passed by some point, each equal in verdicts and counts to a (G, k<=1) test
+   classes 5 (closed 3); all 32 subsets of classes: 4 generate, each containing every closed class: True
+   (A4) isolated = closed: True; (A6) count order = containment, minimal = closed; (A7) multiplicity: True; (A8) witness: True; (A9): True;  4.8s
+TOTAL MISMATCHES: 0   (41.3s)
+all checks passed

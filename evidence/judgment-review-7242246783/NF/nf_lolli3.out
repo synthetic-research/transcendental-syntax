@@ -1,0 +1,12 @@
+VB=6
+   T = [-i(u)] + [-i(u)] + [+o(w)]          raw   2, NF   2, bijection True 
+   T = [-i(a)] + [-i(b)] + [+o(w)]          raw   2, NF   2, bijection True 
+   T = [-i(u)] + [+o(a)] + [+o(b)]          raw   2, NF   2, bijection True 
+   T = [-i(u)] + [-i(a)]                    raw   5, NF   6, bijection False {'unmatched': 0, 'raw_only': 0, 'nf_only': 1, 'dup': 0}
+   T = [+o(a)] + [+o(u)]                    raw   5, NF   6, bijection False {'unmatched': 0, 'raw_only': 0, 'nf_only': 1, 'dup': 0}
+VB=8
+   T = [-i(u)] + [-i(u)] + [+o(w)]          raw   5, NF   6, bijection False {'unmatched': 0, 'raw_only': 0, 'nf_only': 1, 'dup': 0}
+   T = [-i(a)] + [-i(b)] + [+o(w)]          raw   4, NF   4, bijection True 
+   T = [-i(u)] + [+o(a)] + [+o(b)]          raw   4, NF   4, bijection True 
+   T = [-i(u)] + [-i(a)]                    raw   5, NF   6, bijection False {'unmatched': 0, 'raw_only': 0, 'nf_only': 1, 'dup': 0}
+   T = [+o(a)] + [+o(u)]                    raw   5, NF   6, bijection False {'unmatched': 0, 'raw_only': 0, 'nf_only': 1, 'dup': 0}

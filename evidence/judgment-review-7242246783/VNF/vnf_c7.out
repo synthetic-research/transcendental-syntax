@@ -1,0 +1,10 @@
+   lollipop + [-i(a)] + [+o(w)], VB 7: 1 correct saturated diagrams (sizes [4]), overflow True
+   lollipop + [-i(a)] + [+o(w)], VB 8: 2 correct saturated diagrams (sizes [4, 8]), overflow True
+   lollipop + [-i(a)] + [+o(w)], VB 9: 2 correct saturated diagrams (sizes [4, 8]), overflow True
+   P_ext: fail(U:side 0: two guards)
+
+== point-free tests: (i) and P_ext differ although no input point is non-closed ==
+   rec-const-a  [+o(a)]    (i) fail(7)    P_ext pass
+   Phi'         [+o(b)]    (i) fail(2)    P_ext pass
+   Phi'         (empty)    (i) fail(2)    P_ext pass
+time 0.0s

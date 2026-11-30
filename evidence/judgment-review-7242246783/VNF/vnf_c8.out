@@ -1,0 +1,11 @@
+   notail  [+o(a), +o(b)]       (ii) fixed ports fail(U:H3c)  (ii) own ports pass?        P_ext own ports pass         P_ext fixed ports fail(U:H3c)
+   notail  [+o(a)] + [+o(b)]    (ii) fixed ports pass?        (ii) own ports pass?        P_ext own ports pass         P_ext fixed ports fail(0)
+   notail  [-i(0)]              (ii) fixed ports fail(0)?     (ii) own ports fail(0)?     P_ext own ports fail(0)      P_ext fixed ports fail(0)
+   notail  [-i(0)] + [+o(w)]    (ii) fixed ports pass?        (ii) own ports pass?        P_ext own ports pass         P_ext fixed ports fail(0)
+   notail  []                   (ii) fixed ports pass?        (ii) own ports pass?        P_ext own ports pass         P_ext fixed ports pass
+   nohead  [-i(0), -i(1)]       (ii) fixed ports fail(U:H3c)  (ii) own ports pass?        P_ext own ports pass         P_ext fixed ports fail(U:H3c)
+   nohead  [-i(0)] + [+o(w)]    (ii) fixed ports pass?        (ii) own ports pass?        P_ext own ports pass         P_ext fixed ports fail(0)
+   nohead  [+o(a)] + []         (ii) fixed ports pass?        (ii) own ports pass?        P_ext own ports pass         P_ext fixed ports pass
+   nohead against the closed probes [-i(c)] + [+o(d)], c <= 3, d in {a, b}: (i) passes 8 of 8, P_ext (own ports) passes 8 of 8
+   two empty functions against the closed probe [-i(0)] + [+o(a)] under (i): dom0 fail(0), nohead pass?
+time 0.1s

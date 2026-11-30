@@ -1,0 +1,7 @@
+L=7: NF has 3 stars (overflow True); sizes [2, 4, 6]
+L=9: NF has 4 stars (overflow True); sizes [2, 4, 6, 8]
+L=13: NF has 6 stars (overflow True); sizes [2, 4, 6, 8, 10, 12]
+K-saturated correct diagrams of the lollipop alone (VB 7):
+   verts (0, 1), 2 links
+   verts (0, 1, 1, 0), 4 links
+   verts (0, 1, 1, 1, 0, 0), 6 links

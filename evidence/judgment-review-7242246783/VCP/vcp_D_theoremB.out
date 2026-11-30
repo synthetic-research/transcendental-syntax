@@ -1,0 +1,17 @@
+2: f_t at 1 non-closed points (clauses, 2 classes, closed inputs pass, ! passes, B=2 variant); p_c for 2 closed values; mismatches so far 0
+3: f_t at 2 non-closed points (clauses, 2 classes, closed inputs pass, ! passes, B=2 variant); p_c for 3 closed values; mismatches so far 0
+1x2: f_t at 3 non-closed points (clauses, 2 classes, closed inputs pass, ! passes, B=2 variant); p_c for 2 closed values; mismatches so far 0
+2+2: f_t at 3 non-closed points (clauses, 2 classes, closed inputs pass, ! passes, B=2 variant); p_c for 4 closed values; mismatches so far 0
+2x2: f_t at 11 non-closed points (clauses, 2 classes, closed inputs pass, ! passes, B=2 variant); p_c for 4 closed values; mismatches so far 0
+2+(1x2): f_t at 5 non-closed points (clauses, 2 classes, closed inputs pass, ! passes, B=2 variant); p_c for 4 closed values; mismatches so far 0
+N: f_t at 3 non-closed points (clauses, 2 classes, closed inputs pass, ! passes, B=2 variant); p_c for 9 closed values; mismatches so far 0
+NxN: f_t at 3 non-closed points (clauses, 2 classes, closed inputs pass, ! passes, B=2 variant); p_c for 9 closed values; mismatches so far 0
+   is-even at v      (VB, classes, overflow): [(6, 3, True), (8, 5, True), (10, 7, True), (12, 9, True)]
+   is-even at s1(v)  (VB, classes, overflow): [(6, 3, True), (8, 5, True), (10, 7, True), (12, 9, True)]
+   is-even at s2(v)  (VB, classes, overflow): [(6, 2, True), (8, 4, True), (10, 6, True), (12, 8, True)]
+   is-even at v against co-point []                                       classes at VB 6, 8, 10: [4, 6, 8]
+   is-even at v against co-point [['a'], ['b']]                           classes at VB 6, 8, 10: [3, 5, 7]
+   is-even at v against co-point [['inl(p)'], ['inr(q)']]                 classes at VB 6, 8, 10: [3, 5, 7]
+   is-even at v against co-point [['a'], ['inr(q)']]                      classes at VB 6, 8, 10: [3, 5, 7]
+TOTAL MISMATCHES: 0   (2.1s)
+all checks passed

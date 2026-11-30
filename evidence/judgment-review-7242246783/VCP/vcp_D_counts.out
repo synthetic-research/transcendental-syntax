@@ -1,0 +1,4 @@
+2  x0: 2 diagrams, 2 classes
+3  x0: 2 diagrams, 2 classes; inl(x0): 2 diagrams, 2 classes
+2+2  x0: 3 diagrams, 2 classes; inl(x0): 2 diagrams, 2 classes; inr(x0): 2 diagrams, 2 classes
+2x2  x0: 3 diagrams, 2 classes; pair(a,x0): 2 diagrams, 2 classes; pair(b,x0): 2 diagrams, 2 classes; pair(x0,a): 2 diagrams, 2 classes; pair(x0,b): 2 diagrams, 2 classes; pair(x0,x0): 2 diagrams, 2 classes; pair(x0,x1): 3 diagrams, 2 classes; pair(inl(x0),x1): 2 diagrams, 2 classes; pair(inr(x0),x1): 2 diagrams, 2 classes; pair(x0,inl(x1)): 2 diagrams, 2 classes; pair(x0,inr(x1)): 2 diagrams, 2 classes
