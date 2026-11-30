@@ -9,8 +9,8 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module is F2, the second foundation lemma of the R_c⁺ Lean
 plan (issuecomment-7284732686, §0 Finding 3 and §3, "F: foundations"): relational invariance (RIT),
 "If a bijection of bundles preserves sides, the skeleton and the ground port relations, then the
-verdicts agree". It generalises H's proof of η-ref, steps 1–5 (H report ll. 349–355), with VH's
-repairs (VH report ll. 40–72, 275–283).
+verdicts agree", with its corollaries. It generalises H's proof of η-ref, steps 1–6 (H report
+ll. 349–355), with VH's repairs (VH report ll. 40–72, 275–283).
 
 **What it defines.**
 - *Ground port relations* (`StarGround`, `GroundPortRel`): the tuples of ground rays, position by
@@ -22,6 +22,10 @@ repairs (VH report ll. 40–72, 275–283).
 - *Relational correspondences* (`RelationalCorrespondence`): RIT's data, a bijection of the two
   pairs' skeletons given star by star and ray by ray, keeping the partner structure and the ground
   port relations.
+- *The refinement of one star* (`replaceStar`, `StarRefinement`, `NewSplit`): a star replaced by
+  stars with its rays up to case-typed payloads (`RayAgrees`), whose ground port relations it is
+  the union of, and VH's hypotheses for when they make a split; its correspondence
+  (`refineCorrespondence`). The one-value substitution (`oneValueSubst`).
 
 **What it proves.**
 - *Ground correctness depends on a star only through its ground port relation*
@@ -37,21 +41,38 @@ repairs (VH report ll. 40–72, 275–283).
   correspondence gives them the same verdict; forwards it needs only the target pair in `𝒰_c`
   (`RelationalCorrespondence.psh_of`). `psh_iff_of_oracle` is the same with a sort oracle and no
   choice.
+- *H's step 6, repaired*: H3_c's skeleton clauses transfer along a correspondence whose target
+  splits are well-shaped (`RelationalCorrespondence.h3c`); a key is the pair of its star's and its
+  end's labels (`skelOf_iff_labels`).
+- *η-ref, generalised* (`psh_iff_replaceStar`, `equivC_replaceStar`): for a typed member, refining
+  one star keeps `P_sh` against every test, so `≃_c`, both pairs being in `𝒰_c` together
+  (`pairUniverseCore_replace`, `pairUniverseCore_of_replace`; the splits' shape through F1's
+  projection, `splitsWellShaped_replace`, `splitsWellShaped_of_replace`).
+- *Corollary (a), VH's repaired η-ref* (`psh_iff_etaRef`, `equivC_etaRef`): the refinement by
+  substitutions of the guard's variables, under VH's hypotheses (repair 1).
+- *Corollary (c), the one-value substitution* (`psh_iff_oneValue`, `equivC_oneValue`): a variable of
+  a sort with one closed value may be replaced by it (VH's (J-H3c), DT's one-value precision).
+- *Sorts read back through a substitution* (`InTWith.subst_inv`), so two sort contexts typing one
+  ray agree on its variables (`RayTyped.ctx_eq`); instances of a star refine it
+  (`starRefinement_of_instances`).
 
 **The hypotheses of RIT, and VH's counterexamples** (VH report ll. 59–70; the fixtures
-`Fixtures.fixtureA1`, `fixtureA1b`, `fixtureA2` and `fixtureA3` of `CaseTyped.Targets`).
+`Fixtures.fixtureA1`, `fixtureA1b`, `fixtureA2` and `fixtureA3` of `CaseTyped.Targets`, calibrated
+in `CaseTyped.RefinementCounterexamples`).
 - *The target pair in `𝒰_c`* (`PairUniverseCore`). A1: `σ = [+d1(u), +d2(u)]` and its refinement
   at `u` correspond (one star for two, positions kept, the same partners and ground tuples, and
   the labels' bijection), the source pair is in `𝒰_c` and passes, but in the target each copy is
   an alternative of two splits, so H3_c (i) fails. A1b: the refinement's split at `d2` has
-  unifiable guards, H3_c (i) again.
+  unifiable guards, H3_c (i) again. In η-ref these are `NewSplit.onlyGuard` and the source of
+  `NewSplit.disjoint`.
 - *A skeleton-preserving bijection* (the clauses `vertexLabel` and `endLabel`). A2: refining
   `σ = [+i(u), −y(l), −y(r)]` puts both `−y` rays in one bundle; their two keys become one, so no
-  correspondence keeps the end labels apart (and H3_c (ii) fails in the target).
+  correspondence keeps the end labels apart (and H3_c (ii) fails in the target). In η-ref this is
+  `NewSplit.keys`.
 - *Typing* (in `PairUniverseCore`, and through the sorted ground instances). A3: the ill-sorted
   `σ = [+i(u), −y(u)]` has no sorted ground instance, so its ground port relation is empty and no
   correspondence relates it to its refinement; read with unsorted instances one would, and only the
-  typing of the pair would separate the verdicts.
+  typing of the pair would separate the verdicts. In η-ref this is `Typed S L Φ`.
 
 **Choices made here.**
 - *The bijection of bundles is given ray by ray* (`RelationalCorrespondence.port`), with the
@@ -63,6 +84,14 @@ repairs (VH report ll. 40–72, 275–283).
   skeleton clauses keep up to the bijection; the proof never uses them otherwise.
 - *Ground port relations over sorted ground instances*, as F1 grounds diagrams (`StarGround`, the
   star form of `LinkDiagram.SortedGroundAt`), so an ill-sorted star realises nothing.
+- *The refined constellation* is `replaceStar Φ i₀ σs`: the other stars at even indices, the
+  refining ones at odd indices. Another placement is another presentation of it.
+- *VH's exhaustiveness* ("exhaustively and disjointly over ground τ-values", H report l. 344) is
+  read on `σ`'s sorted ground instances: each factors through some refining substitution. With
+  fresh variables, as VH assumes (VH report l. 45), this is the factoring of every ground value of
+  the guard. Disjointness is the refined guards' pairwise non-unifiability, as H3_c asks.
+- *η-ref generalised* asks VH's hypotheses only when the refinement makes a split (two stars or
+  more); with one star the splits are unchanged and none is needed (the one-value substitution).
 
 **Source contract.** The regime's sources, on the evidence branch `research/c3-judgment-evidence`
 at 934b2761, cited by the plan's labels (§0), and the #58 records by comment id.
@@ -72,27 +101,38 @@ at 934b2761, cited by the plan's labels (§0), and the #58 records by comment id
   correspond bijectively, and finiteness transfers. 6. The universe."
 - VH's verification of it (VH report ll. 40–58), its counterexamples A1–A3 (ll. 59–70), and the
   repairs (ll. 275–283), in particular 1 (η-ref's hypotheses) and 6 ("≃_c ⊇ ~E: holds between typed
-  constellations, or with plain rays exempt from sorting").
+  constellations, or with plain rays exempt from sorting"); (J-H3c) (l. 169).
+- DT's one-value precision (DT report l. 376), and the record 7236434619.
 - The plan's statement (§0 Finding 3; §3, F2) and its trace shadow (§1.2).
 - The executors: `vh` (`skel`, `h3c_ok`, `partners`, `verdict`, ll. 224–231, 269–286, 432–460) and
   `rc` (`skel_ray`, `h3c`, ll. 362–385), for the skeleton and the shadows.
 
 **What is not claimed.** That the target pair is in `𝒰_c`: RIT assumes it (VH's step 6 is false in
 general, A1). Anything about diagram classes (execution's), as opposed to shadow classes. Anything
-needing the sequent interpretation (`interpDualC`, B18).
+needing the sequent interpretation (`interpDualC`, B18). The plan's corollaries (b), `~E ⇒ ≃_c`
+between typed constellations (VH's repair 6), and (d), `~ps` invariance, are not proved here.
 
-**Choice.** `SortOracle.classical`, through F1, and the theorems through it, `psh_of` and
-`psh_iff`, use `Classical.choice`; the `_of_oracle` forms use none.
+**Choice.** `Classical.choice` is used by `SortOracle.classical`, through F1, and so by
+`RelationalCorrespondence.psh_of` and `psh_iff`; by `exists_skelOf`, which decides by excluded
+middle whether a star is an alternative, and so by `RelationalCorrespondence.h3c`; and by the
+refinement's
+labels (`refine_vertexLabel`, `refine_altIn_iff`, `refineCorrespondence`), and so by every
+refinement theorem and corollary: `pairUniverseCore_replace`, `pairUniverseCore_of_replace`,
+`psh_iff_replaceStar`, `equivC_replaceStar`, `psh_iff_etaRef`, `equivC_etaRef`, `psh_iff_oneValue`
+and `equivC_oneValue`. The rest, the `_of_oracle` forms of RIT and the transfer included, uses none.
 
-**Ledger** (plan §4). Scope: base. Support, proved: every declaration here, given S0.sorts,
-S0.pres, S0.universe, S0.interface, S0.duality and S0.psh as each rests on them
-(`docs/case-typed-ledger.tsv`). Supplied here: nothing. Generated here: nothing; RIT is a
-foundation lemma, with no item of its own in the synthesis's §4.
+**Ledger** (plan §4). Scope: base. Support, proved: the foundation, given S0.sorts, S0.pres,
+S0.universe, S0.interface, S0.duality, S0.H3c and S0.psh as each rests on them
+(`docs/case-typed-ledger.tsv`). Generated, proved: the `≃_c` corollaries `equivC_replaceStar`,
+`equivC_etaRef` and `equivC_oneValue` (G1.eqc, given S0.*): pieces of "≃_c as graph equality", the
+(⇐) direction of D1-b. Supplied here: nothing.
 
 **Imports.** `CaseTyped.Grounding`, for F1 (`LinkDiagram.groundCorrect_of_correct`,
-`LinkDiagram.correct_of_groundCorrect`, `LinkDiagram.SortedGroundAt`), the sort oracles and
-`exists_fin_family`; through it the diagram layer, the shadows and the pole (`PairDiagram`,
-`ShadowIso`, `ShadowClassCount`, `PairUniverseCore`, `PSh`).
+`LinkDiagram.correct_of_groundCorrect`, `LinkDiagram.SortedGroundAt`), the sort oracles, the sort
+projection's grounding (`SortOracle.sortedGrounding_link`) and `exists_fin_family`; through it the
+diagram layer, the shadows and the pole (`PairDiagram`, `ShadowIso`, `ShadowClassCount`,
+`PairUniverseCore`, `PSh`). `CaseTyped.Behaviours`, for `EquivC` only: nothing here uses the
+sequent interpretation.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -130,7 +170,8 @@ S0.universe). -/
 theorem noGenCtor_subst : ∀ {t : Term signature}, NoGenCtor t → ∀ {ζ : Nat → Term signature},
     (∀ x, t.HasVar x → NoGenCtor (ζ x)) → NoGenCtor (Term.subst ζ t)
   | .var x, _, _, hζ => hζ x rfl
-  | .app _ _, ⟨hh, hargs⟩, _, hζ => ⟨hh, fun i => noGenCtor_subst (hargs i) fun x hx => hζ x ⟨i, hx⟩⟩
+  | .app _ _, ⟨hh, hargs⟩, _, hζ =>
+      ⟨hh, fun i => noGenCtor_subst (hargs i) fun x hx => hζ x ⟨i, hx⟩⟩
 
 /-- **A term with ground images of its variables is ground** (support; ledger S0.pres). -/
 theorem ground_subst {t : Term signature} {ζ : Nat → Term signature}
@@ -686,7 +727,8 @@ theorem transfer (C : RelationalCorrespondence L M T M' T') (O : SortOracle S)
     · exact ⟨rfl, (hF _).1, (hE e).2.2.2⟩
   · refine δ'.correct_of_groundCorrect
       (δ'.groundCorrect_iff_groundPortRel.mpr ⟨fun v => (F v).2, fun v => (hF v).2.1, fun e => ?_⟩)
-    show (F (δ.graph.source e)).2 (E e).left.index.val = (F (δ.graph.target e)).2 (E e).right.index.val
+    show (F (δ.graph.source e)).2 (E e).left.index.val =
+      (F (δ.graph.target e)).2 (E e).right.index.val
     rw [(hF _).2.2 _ _ (hE e).2.2.1, (hF _).2.2 _ _ (hE e).2.2.2]
     exact hge e
   · intro p hp
@@ -943,7 +985,8 @@ theorem RelationalCorrespondence.h3c {L : Location S} {M T M' T' : RawConstellat
     obtain ⟨K₃, hK₃⟩ := exists_skelOf (L := L) hr₁
     obtain ⟨b₂, ℓ₂, t₂, hr₂⟩ := hac.symm.siteRay
     obtain ⟨K₄, hK₄⟩ := exists_skelOf (L := L) hr₂
-    have h34 := h.skeleton _ _ _ _ _ _ _ _ _ _ _ hK₀ (skelOf_of_sameLabels hK₀ hv he) hkj hac hK₃ hK₄
+    have h34 := h.skeleton _ _ _ _ _ _ _ _ _ _ _ hK₀ (skelOf_of_sameLabels hK₀ hv he) hkj hac hK₃
+      hK₄
     subst h34
     obtain ⟨vjc, ejc⟩ := sameLabels_of_skelOf h.splitsMember h.splitsTest hK₃ hK₄
     have vjc' : SameVertexLabel L M' T' j' c' := (C.vertexLabel hj hc).mp vjc
@@ -1119,11 +1162,12 @@ structure NewSplit (L : Location S) (Φ : RawConstellation signature) (i₀ : Na
   /-- The guard of `σ` at `d`. -/
   guard : ∃ π, starRayAt σ p₀ = some (LocalisedStellar.siteRay true d π)
   /-- No other `+` ray of `σ` at a case-typed site. -/
-  onlyGuard : ∀ p d' π, L.IsCaseTyped d' → starRayAt σ p = some (LocalisedStellar.siteRay true d' π) →
-    p = p₀
+  onlyGuard : ∀ p d' π, L.IsCaseTyped d' →
+    starRayAt σ p = some (LocalisedStellar.siteRay true d' π) → p = p₀
   /-- `σ` is an alternative at `d`, or its rays are at distinct signed sites. -/
-  keys : IsAlternative L Φ i₀ d ∨ ∀ p q b ℓ t u, starRayAt σ p = some (LocalisedStellar.siteRay b ℓ t) →
-    starRayAt σ q = some (LocalisedStellar.siteRay b ℓ u) → p = q
+  keys : IsAlternative L Φ i₀ d ∨ ∀ p q b ℓ t u,
+    starRayAt σ p = some (LocalisedStellar.siteRay b ℓ t) →
+      starRayAt σ q = some (LocalisedStellar.siteRay b ℓ u) → p = q
   /-- The refined guards are pairwise non-unifiable. -/
   disjoint : ∀ (i j : Nat) σi σj πi πj, i ≠ j → σs[i]? = some σi → σs[j]? = some σj →
     starRayAt σi p₀ = some (LocalisedStellar.siteRay true d πi) →
@@ -1205,8 +1249,8 @@ theorem refine_total' {x' : Nat} (hx : Occurs (pairUnion (replaceStar Φ i₀ σ
       exact ⟨2 * i₀, .inr (.inl ⟨rfl, _, hj, e⟩)⟩
   · exact ⟨x', .inr (.inr ⟨x' / 2, by omega, by omega⟩)⟩
 
-/-- **Partners correspond ray by ray** (support; ledger S0.duality; H report l. 349, step 1: "D_c[Φ′⊎T]
-is D_c[Φ⊎T] with σ blown up into copies with the same adjacency"). -/
+/-- **Partners correspond ray by ray** (support; ledger S0.duality; H report l. 349, step 1:
+"D_c[Φ′⊎T] is D_c[Φ⊎T] with σ blown up into copies with the same adjacency"). -/
 theorem refine_partnerC (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs) {x x' y y' p q : Nat}
     (hx : refineStar i₀ σs x x') (hy : refineStar i₀ σs y y') :
     PartnerC L (pairUnion Φ T) x p y q ↔
@@ -1272,9 +1316,11 @@ theorem exists_starGround_of_unifiable {L : Location S} (O : SortOracle S)
   rw [hi₁] at k₁
   rw [hi₂] at k₂
   exact ⟨_, _, ⟨_, t₁, O.closedSorted_sortedGrounding
-      (fun _ _ hx => sortInhabited_of_restrictCtx hΓ₁ hx) α, fun x hx => O.r00_sortedGrounding α hx⟩,
+      (fun _ _ hx => sortInhabited_of_restrictCtx hΓ₁ hx) α,
+      fun x hx => O.r00_sortedGrounding α hx⟩,
     ⟨_, t₂, O.closedSorted_sortedGrounding
-      (fun _ _ hx => sortInhabited_of_restrictCtx hΓ₂ hx) β, fun x hx => O.r00_sortedGrounding β hx⟩,
+      (fun _ _ hx => sortInhabited_of_restrictCtx hΓ₂ hx) β,
+      fun x hx => O.r00_sortedGrounding β hx⟩,
     O.sortedGrounding_link k₁ k₂ he⟩
 
 /-- **A site ray's payload in a sorted ground instance of a typed star** (support; ledger
@@ -1408,7 +1454,7 @@ theorem isAlternative_replace_single (hσ : Φ i₀ = some σ) (hR : StarRefinem
   constructor
   · rintro ⟨hd, -, hh, ⟨k, hk, hk'⟩ | hm'⟩
     · exact ⟨hd, hh, k, hk, hk'⟩
-    · omega
+    · exact absurd hm' (by omega)
   · rintro ⟨hd, hh, k, hk, hk'⟩
     exact ⟨hd, by omega, hh, .inl ⟨k, hk, hk'⟩⟩
 
@@ -1463,7 +1509,8 @@ end RefineAlternatives
 theorem EvenProfiles.refl (s : RawStar signature) : EvenProfiles s s :=
   ⟨IndexBijection.identity _, fun _ _ _ => Iff.rfl⟩
 
-theorem EvenProfiles.symm {s s' : RawStar signature} (h : EvenProfiles s s') : EvenProfiles s' s := by
+theorem EvenProfiles.symm {s s' : RawStar signature} (h : EvenProfiles s s') :
+    EvenProfiles s' s := by
   obtain ⟨e, he⟩ := h
   refine ⟨e.symm, fun q b ℓ => ?_⟩
   have := he (e.backward q) b ℓ
@@ -1808,7 +1855,7 @@ theorem altIn_member {L : Location S} {M T : RawConstellation signature} {k : Na
   constructor
   · rintro (⟨-, h⟩ | ⟨h, -⟩)
     · exact h
-    · omega
+    · exact absurd h (by omega)
   · exact fun h => .inl ⟨by omega, h⟩
 
 theorem altIn_test {L : Location S} {M T : RawConstellation signature} {j : Nat}
@@ -1817,7 +1864,7 @@ theorem altIn_test {L : Location S} {M T : RawConstellation signature} {j : Nat}
   rw [show (2 * j + 1) / 2 = j by omega]
   constructor
   · rintro (⟨h, -⟩ | ⟨-, h⟩)
-    · omega
+    · exact absurd h (by omega)
     · exact h
   · exact fun h => .inr ⟨by omega, h⟩
 
@@ -1987,7 +2034,8 @@ only holder of a `+` ray at its site. -/
 theorem refineLabel_inj (hσ : Φ i₀ = some σ) {d₀ : StableSite} {p₀ : Nat}
     (hns : 2 ≤ σs.length → NewSplit L Φ i₀ σ σs d₀ p₀) {x y : Nat} {lab₁ lab₂ : VertexLabel}
     (h₁ : VertexLabelOf L Φ T x lab₁) (h₂ : VertexLabelOf L Φ T y lab₂)
-    (he : refineLabel i₀ (refineSigmaLabel σs d₀) lab₁ = refineLabel i₀ (refineSigmaLabel σs d₀) lab₂) :
+    (he : refineLabel i₀ (refineSigmaLabel σs d₀) lab₁ =
+      refineLabel i₀ (refineSigmaLabel σs d₀) lab₂) :
     lab₁ = lab₂ := by
   -- `σ`'s own label and a split's label never meet under the map
   have cross : ∀ {x y s d}, VertexLabelOf L Φ T x (.alt s d) →
@@ -2020,7 +2068,7 @@ theorem refineLabel_inj (hσ : Φ i₀ = some σ) {d₀ : StableSite} {p₀ : Na
         have hd₀ : IsAlternative L Φ (x / 2) d₀ := by
           rcases hd' with ⟨-, h'⟩ | ⟨h', -⟩
           · exact h'
-          · omega
+          · exact absurd h' (by omega)
         obtain ⟨π, hπ⟩ := (hns hm).guard
         by_cases hxi : x / 2 = i₀
         · rw [hxi] at hd₀
@@ -2069,19 +2117,19 @@ theorem refineLabel_inj (hσ : Φ i₀ = some σ) {d₀ : StableSite} {p₀ : Na
             split at he
             · split at he <;> cases he
             · split at he
-              · injection he with he; omega
-              · injection he with he; omega
+              · injection he with he; exact absurd he (by omega)
+              · injection he with he; exact absurd he (by omega)
           · rw [ite_eq_right hx, ite_eq_left hy] at he
             split at he
             · split at he
               · cases he
-              · injection he with he; omega
+              · injection he with he; exact absurd he (by omega)
             · split at he
               · cases he
-              · injection he with he; omega
+              · injection he with he; exact absurd he (by omega)
           · rw [ite_eq_right hx, ite_eq_right hy] at he
-            split at he <;> split at he <;> injection he with he <;> first | rfl | omega |
-              exact congrArg VertexLabel.star (by omega)
+            split at he <;> split at he <;> injection he with he <;>
+              first | rfl | exact absurd he (by omega) | exact congrArg VertexLabel.star (by omega)
 
 /-- **`σ`'s exceptional case** (support; ledger S0.psh): `σ` is no alternative and the refinement
 makes a split, so `σ`'s rays, labelled by their positions, become bundles. -/
@@ -2294,7 +2342,8 @@ def refineCorrespondence (hσ : Φ i₀ = some σ) (hR : StarRefinement L σ σs
         unfold EndLabelOf
         constructor
         · rintro (⟨-, b₁, ℓ₁, t₁, h₁, rfl⟩ | ⟨hn, -⟩)
-          · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj (hr'.symm.trans h₁))
+          · obtain ⟨rfl, rfl, -⟩ :=
+              LocalisedStellar.siteRay_inj (Option.some.inj (hr'.symm.trans h₁))
             rfl
           · exact absurd halt' hn
         · rintro rfl
@@ -2444,8 +2493,8 @@ theorem psh_iff_replaceStar (hσ : Φ i₀ = some σ) (hΦ : Typed S L Φ) (hR :
     exact (refineCorrespondence hσ hR hns).symm.psh_of
       (pairUniverseCore_of_replace (SortOracle.classical S) hσ hΦ hR hns h.1.core) h
 
-/-- **Refining one star keeps `≃_c`** (generated; ledger G1.eqc; VH report l. 276, repair 1: "Φ ⊥_c T
-⇔ Φ′ ⊥_c T for every T, so Φ ≃_c Φ′"): `psh_iff_replaceStar` for every interface test. -/
+/-- **Refining one star keeps `≃_c`** (generated; ledger G1.eqc; VH report l. 276, repair 1:
+"Φ ⊥_c T ⇔ Φ′ ⊥_c T for every T, so Φ ≃_c Φ′"): `psh_iff_replaceStar` for every interface test. -/
 theorem equivC_replaceStar (hσ : Φ i₀ = some σ) (hΦ : Typed S L Φ) (hR : StarRefinement L σ σs)
     (hsplit : 2 ≤ σs.length → ∃ d p₀, NewSplit L Φ i₀ σ σs d p₀) :
     EquivC L Φ (replaceStar Φ i₀ σs) :=
@@ -2588,8 +2637,8 @@ theorem subst_eq_of_fix {θ : Nat → Term signature} {t : Term signature}
 
 /-- **The instance's variables: sorted ones get terms of their sort, R00 ones stay R00**
 (support; ledger S0.sorts): if `σ` is typed under `Γ`, its instance under `Γ'`, and the instance
-fixes `σ`'s R00 variables, then a variable of sort `s` goes to a term of `T_s` under `Γ'`, and an R00
-variable stays an R00 variable of `Γ'`. -/
+fixes `σ`'s R00 variables, then a variable of sort `s` goes to a term of `T_s` under `Γ'`, and an
+R00 variable stays an R00 variable of `Γ'`. -/
 theorem instance_ctx (hΓ : ∀ i, RayTyped S L Γ (σ.2 i)) {θ : Nat → Term signature}
     (hfix : ∀ y, y ∈ starVars σ → Γ y = none → θ y = .var y) {Γ' : SortCtx S}
     (hΓ' : ∀ i, RayTyped S L Γ' ((instanceStar σ θ).2 i)) {y : Nat} (hy : y ∈ starVars σ) :
@@ -2776,7 +2825,7 @@ theorem inT_of_guard {Γ : SortCtx S} (hΓ : ∀ i, RayTyped S L Γ (σ.2 i)) {p
     rw [hn] at hτ
     cases hτ
 
-/-- **VH's repaired η-ref** (generated; ledger G1.eqc; H report ll. 340–355, Theorem η-ref; VH report
+/-- **VH's repaired η-ref** (support; ledger S0.psh; H report ll. 340–355, Theorem η-ref; VH report
 ll. 276–280, repair 1). Let `Φ` be typed, and `σ`, its star `i₀`, have exactly one `+` ray at a
 case-typed site: its guard `π` at the site `d` (position `p₀`). Let either `σ` be an alternative at
 `d` already, or no two of its rays share a site and sign. Let `θs` refine `π`'s variables
@@ -2879,7 +2928,7 @@ theorem rayTyped_oneValue {Γ : SortCtx S} {x : Nat} {τ : CaseSort S.Base} (hx�
   · rw [hfixR _ hpad]
     exact .inr hpad
 
-/-- **The one-value substitution keeps the verdicts** (generated; ledger G1.eqc; VH report l. 169,
+/-- **The one-value substitution keeps the verdicts** (support; ledger S0.psh; VH report l. 169,
 (J-H3c): "Refine both guards by u ↦ û (m = 1) … and the repaired η-ref applies"; DT report l. 376:
 "one-value fresh variables … are ≃_c to their values"). Let `x` be a variable of `σ`, star `i₀` of a
 typed `Φ`, of a sort `τ` with exactly one closed value `v`. Then substituting `v` for `x` in `σ`
