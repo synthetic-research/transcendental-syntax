@@ -1,0 +1,8 @@
+== CE1 (no replication on a forest skeleton): typed=True h3c=True verdict=True info={'n_diagrams': 2, 'n_classes': 1, 'overflow': False}
+   alternatives (star -> split): {0: (0, 'd'), 1: (0, 'd'), 2: (1, 'dp'), 3: (1, 'dp')}
+   diagram stars=[0, 2, 3] links=4 replicating=True
+   diagram stars=[1, 2, 3] links=4 replicating=True
+== CE2 (single shadow on a tree skeleton): typed=True h3c=True verdict=False info={'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+   alternatives (star -> split): {0: (0, 'd'), 1: (0, 'd')}
+   diagram stars=[1] links=0 replicating=False
+   diagram stars=[0, 2] links=2 replicating=False
