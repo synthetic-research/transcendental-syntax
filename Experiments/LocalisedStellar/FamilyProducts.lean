@@ -234,7 +234,7 @@ imports, minimised by the build and CheckImports:
   `inM_substX`), E6's `LocalisedStellar.ReusableComonoids` (`negParObj`, `literalObj`,
   `fox_negPar_canonical`), `LocalisedStellar.AdmissibleCotensor` (`admStar`, `admCotensor`) and
   `LocalisedStellar.ComonoidCategoryData` (`comonoidCategory`, `IsProductIn`), with
-  `LocalisedStellar.CarrableTransfer` (`CategoryData`), `LocalisedStellar.ComonoidCategory`
+  `LocalisedStellar.CategoryData` (`CategoryData`), `LocalisedStellar.ComonoidCategory`
   (`StarPoly`, `CObj`, `IsCMor`) and `LocalisedStellar.FoxTheorem` (`Cotensor.proj₁`,
   `Cotensor.proj₂`), E1's `LocalisedStellar.NegParArrows` (`IsNegPar`) and the model's `Core`
   (`indexTerm`); and in the main library `ProofStructureVehicle` (`X`, `dot`) and `CorrectionGraphs`
