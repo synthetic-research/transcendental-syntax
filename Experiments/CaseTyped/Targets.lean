@@ -51,7 +51,8 @@ co-points; `interpDualC` and `testsDualC`, R00's `interp_dual` and `tests_dual` 
 formula's location; and `arrowSequentTests`, the tests of `⊢ A^⊥, B` as points ⊙ co-points.
 `polarGalois`, `b18TestFamilies` and `arrowSequentTests` are proved in `CaseTyped.Roles`, B18's
 families by the route of the re-review of #477 (issuecomment-7290506708, §2), and `pshSymm` in
-`CaseTyped.Symmetry`.
+`CaseTyped.Symmetry`. `interpDualC` and `testsDualC` stay open research targets (the same review,
+P2): their content at compound formulas needs a probing lemma of its own, and no proof uses them.
 
 **The fixtures** (§3's Gate 0, and the decision's requirement 3), in `CaseTyped.Fixtures`, each a
 `Prop` with the script verdict it pins: E1 and E2 against `pred` (H report ll. 16–17, with B4's `N`
@@ -393,7 +394,8 @@ Galois connection by role, the symmetry of `P_sh`, B18's test families, `interp_
 `tests_dual`, and the sequent's tests. No definition changes to make them hold. The Galois
 connection is proved in `CaseTyped.Roles` (`polarGalois_holds`), the symmetry of `P_sh` in
 `CaseTyped.Symmetry` (`pshSymm_holds`), and B18's test families and the sequent's tests in
-`CaseTyped.Roles` (`b18TestFamilies_holds`, `arrowSequentTests_holds`). -/
+`CaseTyped.Roles` (`b18TestFamilies_holds`, `arrowSequentTests_holds`). `interpDualC` and
+`testsDualC` are open research targets, which no proof uses (see `interpDualC`). -/
 
 /-- **The negations by role form a Galois connection, with their own codomains** (target, proved in
 `CaseTyped.Roles`; ledger G0.roles, an addition: the review of #474, issuecomment-7288615250, its P1
@@ -457,29 +459,40 @@ def b18TestFamilies : Prop :=
     (∀ T, testsC κ (.atom i) w T ↔ caseType τ (.address w) T) ∧
     (∀ T, testsC κ (.negAtom i) w T ↔ coPoints τ (.address w) T)
 
-/-- **`⟦C^⊥⟧ = ¬⟦C⟧`: R00's `interp_dual`, transported** (target; ledger G0.roles; R00's
-`LocalisedStellar.interp_dual`; the review of #474, its P1 gate requirement): over a signature whose
-base sorts are inhabited, for every assignment `κ` of sorts to atoms (case-typed or R00 ones), every
-formula `C` and every address `w`, the members of `C^⊥` are the tests of `C`.
+/-- **`⟦C^⊥⟧ = ¬⟦C⟧`: R00's `interp_dual`, transported** (target, an open research target; ledger
+G0.roles; R00's `LocalisedStellar.interp_dual`; the review of #474, its P1 gate requirement; the
+re-review of #477, issuecomment-7290506708, §2, P2): over a signature whose base sorts are
+inhabited, for every assignment `κ` of sorts to atoms (case-typed or R00 ones), every formula `C`
+and every address `w`, the members of `C^⊥` are the tests of `C`.
 - *Location*: both sides live at the formula's own location, since `C` and `C^⊥` have one
   (`formulaLocation_dual`, proved in `CaseTyped.Roles`).
 - *Disjointness*: none is assumed. The operands of a connective sit at the two children of `w`,
   whose sites are apart (R00's `formulaSites_apart`), so a union of their tests has no link across
   and is a test at the union: the hypothesis under which `parC`'s second closure changes nothing
-  (`parC_iff`, proved in `CaseTyped.Roles`), which a proof of this target discharges.
-- *Content*: an equality of members of `MemberUniverse` with tests of `TestUniverse`, so it includes
-  that no member of an interpretation has an internal link: every site of the location is probed by
-  a test with a ray there (VTb (d), plan §1.4, A1 (c)). At a case-typed literal it is
-  `b18TestFamilies`; at an R00 literal, the generic `[+ℓ(X)]` and `[−ℓ(X)]` probe the internal
-  links; at `⊗` and `⅋` it needs `pshSymm` and `polarGalois`. -/
+  (`parC_iff`, proved in `CaseTyped.Roles`), which a proof of this target discharges. Apartness
+  justifies this union hypothesis for well-formed formula locations; it does not give the probes
+  below.
+- *Content, not proved*: an equality of members of `MemberUniverse` with tests of `TestUniverse`,
+  so it also claims that no member of any interpretation has an internal link. Neither the Galois
+  connection nor the apartness of the children establishes that, and the reading that every site
+  is probed by a test with a ray there is a heuristic, not a result. A proof needs, at compound
+  formulas, a separate lemma that no member has an internal link, proved without this target (a
+  probing lemma), ideally by simultaneous induction with the construction of the canonical probes.
+  At an R00 site, a test with a ray at the site does not suffice: the probe's ray must be dual to
+  the member's ray, for instance through a generic variable payload. At a case-typed site, sign and
+  site suffice; at a case-typed literal the content is `b18TestFamilies`, proved. No proof uses this
+  target, or builds a probe from it. If it fails, the outcome is a scoped obstruction, reported,
+  with the role universes kept as supplied. -/
 def interpDualC : Prop :=
   ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)), BasesInhabited S →
     ∀ (C : Formula) (w : SequentVertex) (Φ : RawConstellation signature),
       interpC κ C.dual w Φ ↔ testsC κ C w Φ
 
-/-- **The tests of `C^⊥` are the members of `C`: R00's `tests_dual`, transported** (target; ledger
-G0.roles; R00's `LocalisedStellar.tests_dual`), with `interpDualC`'s hypotheses; it is
-`interpDualC` at `C^⊥`, read through `C^⊥⊥ = C`. -/
+/-- **The tests of `C^⊥` are the members of `C`: R00's `tests_dual`, transported** (target, an open
+research target with `interpDualC`; ledger G0.roles; R00's `LocalisedStellar.tests_dual`), with
+`interpDualC`'s hypotheses. It is `interpDualC` at `C^⊥`, read through `C^⊥⊥ = C`: the dual
+instance, not independent evidence for `interpDualC` (the re-review of #477,
+issuecomment-7290506708, §2, P2). -/
 def testsDualC : Prop :=
   ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)), BasesInhabited S →
     ∀ (C : Formula) (w : SequentVertex) (Φ : RawConstellation signature),
