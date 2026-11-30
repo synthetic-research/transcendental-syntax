@@ -50,7 +50,9 @@ as the pole's filter, and F1's grounding is not needed.
   `keyRaysApart_of_h3c`), not (ii).
 - *The single shadow* (VH report l. 179). Exactly: over a forest, given `OneSplit` and
   `KeyRaysApart`, two diagrams are shadow-isomorphic iff they cover the same skeleton vertices
-  (`shadowEquiv_iff_covers`); each is a copy of the skeleton's subgraph on them. Saturation reaches
+  (`shadowEquiv_iff_covers`); each is a copy of the skeleton's subgraph on them. So the pair has one
+  shadow class iff it has a correct saturated diagram and all of them cover the same skeleton
+  vertices (`shadowClassCount_one_iff_covers`): the exact hypothesis. Saturation reaches
   the whole component given H3_c (ii) and `KeysReached` (`SkelMap.covers_of_joined`), so saturated
   diagrams in one component have one shadow (`shadowEquiv_of_saturated`). For a pair of the
   universe whose skeleton is a tree, with `BundleRaysApart` and `BundleRaysReached`: any two
@@ -1135,6 +1137,32 @@ theorem shadowEquiv_of_tree_of_skelMap (hH : H3c L M T) (hA : KeyRaysApart L M T
   shadowEquiv_of_saturated hH hA hK hT.forest mδ mε hδ hε
     ⟨⟨0, δ.connected.1⟩, ⟨0, ε.connected.1⟩, hT.connected _ _
       ⟨_, δ.map.vertexDefined _, mδ.vertexLabel _⟩ ⟨_, ε.map.vertexDefined _, mε.vertexLabel _⟩⟩
+
+/-- **One shadow class over a forest, exactly** (support; ledger S0.psh; VH report l. 179): given
+T2's hypotheses, the correct saturated diagrams form one shadow class exactly when there is one and
+all of them cover the same skeleton vertices. Over a tree, saturation reaching the whole tree is the
+case that `shadowClassCount_one_of_tree_of_labelled` gets from `KeysReached`. -/
+theorem shadowClassCount_one_iff_covers (hs : OneSplit L M T) (hA : KeyRaysApart L M T)
+    (hF : SkeletonForest L M T) (hl : Labelled L M T) :
+    ShadowClassCount L M T 1 ↔ ∃ δ₀ : PairDiagram L M T, δ₀.CorrectSaturated ∧
+      ∀ δ : PairDiagram L M T, δ.CorrectSaturated → ∀ V, δ.Covers V ↔ δ₀.Covers V := by
+  constructor
+  · rintro ⟨rep, hrep, -, hcov⟩
+    refine ⟨rep ⟨0, Nat.one_pos⟩, hrep _, fun δ hδ => ?_⟩
+    obtain ⟨i, hi⟩ := hcov δ hδ
+    have h0 : i = ⟨0, Nat.one_pos⟩ := Fin.ext (by have := i.isLt; omega)
+    subst h0
+    obtain ⟨mδ⟩ := LinkDiagram.SkelMap.ofLabelled hl δ
+    obtain ⟨m₀⟩ := LinkDiagram.SkelMap.ofLabelled hl (rep ⟨0, Nat.one_pos⟩)
+    exact (shadowEquiv_iff_covers hs hA hF mδ m₀).mp hi
+  · rintro ⟨δ₀, h₀, hall⟩
+    refine ⟨fun _ => δ₀, fun _ => h₀, fun i j _ => Fin.ext ?_, fun δ hδ => ⟨⟨0, Nat.one_pos⟩, ?_⟩⟩
+    · have := i.isLt
+      have := j.isLt
+      omega
+    · obtain ⟨mδ⟩ := LinkDiagram.SkelMap.ofLabelled hl δ
+      obtain ⟨m₀⟩ := LinkDiagram.SkelMap.ofLabelled hl δ₀
+      exact (shadowEquiv_iff_covers hs hA hF mδ m₀).mpr (hall δ hδ)
 
 /-- **The single shadow, for the pole's own notions** (support; ledger S0.psh; VH report l. 179;
 plan §0, Finding 3): for a pair in the universe whose skeleton is a tree, with `BundleRaysApart` and

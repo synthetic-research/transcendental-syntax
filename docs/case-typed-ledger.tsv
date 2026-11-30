@@ -664,6 +664,7 @@ CaseTyped.rayRef_pairUnion	Experiments.CaseTyped.TreeComponents	base	support	S0.
 CaseTyped.shadowClassCountIn_isolated	Experiments.CaseTyped.TreeComponents	base	support	S0.psh	S0.H3c,S0.duality,S0.psh	7284732686	proved
 CaseTyped.shadowClassCount_add	Experiments.CaseTyped.TreeComponents	base	support	S0.psh	S0.H3c,S0.duality,S0.psh	7284732686	proved
 CaseTyped.shadowClassCount_add_component	Experiments.CaseTyped.TreeComponents	base	support	S0.psh	S0.H3c,S0.duality,S0.psh	7284732686	proved
+CaseTyped.shadowClassCount_one_iff_covers	Experiments.CaseTyped.TreeComponents	base	support	S0.psh	S0.H3c,S0.duality,S0.psh	7228702956,7284732686	proved
 CaseTyped.shadowClassCount_one_of_tree	Experiments.CaseTyped.TreeComponents	base	support	S0.psh	S0.H3c,S0.duality,S0.psh,S0.universe	7228702956,7284732686	proved
 CaseTyped.shadowClassCount_one_of_tree_of_labelled	Experiments.CaseTyped.TreeComponents	base	support	S0.psh	S0.H3c,S0.duality,S0.psh,S0.universe	7228702956,7284732686	proved
 CaseTyped.shadowEquiv_iff_covers	Experiments.CaseTyped.TreeComponents	base	support	S0.psh	S0.H3c,S0.duality,S0.psh	7228702956,7284732686	proved
