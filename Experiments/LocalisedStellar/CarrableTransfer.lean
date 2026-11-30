@@ -32,6 +32,8 @@ experiments (role X).
   `Ob` (`NoWeak`);
 - products relative to a class `Ob` of test objects (`IsProd`: every pair of arrows from an object
   of `Ob` factors through the two projections, uniquely);
+- terminal objects relative to a class `Ob` of objects (#468's S4; `IsTerminal`: an object of `Ob`
+  into which every object of `Ob` has exactly one arrow), those of the full subcategory on `Ob`;
 - `Reach Ob Ob'`: every object of `Ob` receives an isomorphism from an object of `Ob'`;
 - equivalences of cospans (`CospanEquiv`): mutually inverse arrows between the sources of two
   cospans that carry commuting squares to commuting squares, both ways. Each is an equivalence of
@@ -113,13 +115,15 @@ lemmas that #468's S1 adds to `CategoryData`'s namespace, `IsIso.cancel_left`, `
 `IsProd.assoc`; and the seven declarations that #468's S3 adds to it, the structure `SliceCone`
 (with its field `over`, and its parent `Cone`'s fields), `SliceCone.over_snd`,
 `SliceCone.IsPullback`, `HasSlicePullback`, `SliceCarrable`, `hasSlicePullback_iff` and
-`sliceCarrable_iff`. The headline theorems are the transfer theorems of `FullyFaithfulTransfer` and
-the link lemma. The invariance theorems are what the bridge uses to change the stages and the
-objects up to isomorphism, S1's three are what the bridge's product lemmas wrap, `IsIso.comp`,
-`carrable_of_isIso` and `Carrable.comp_iso` are what three of TermCategory's lemmas wrap, from
-#468's S2 on, S3's three slice lemmas are what TermCategory's three slice lemmas and the bridge's
-two slice reductions wrap, from #468's S3 on, and the other declarations are the definitions they
-are stated with and the lemmas of their proofs.
+`sliceCarrable_iff`; and the definition that #468's S4 adds to it, `IsTerminal`. The headline
+theorems are the transfer theorems of `FullyFaithfulTransfer` and the link lemma. The invariance
+theorems are what the bridge uses to change the stages and the objects up to isomorphism, S1's
+three are what the bridge's product lemmas wrap, `IsIso.comp`, `carrable_of_isIso` and
+`Carrable.comp_iso` are what three of TermCategory's lemmas wrap, from #468's S2 on, S3's three
+slice lemmas are what TermCategory's three slice lemmas and the bridge's two slice reductions wrap,
+from #468's S3 on, `IsTerminal` is what E6's adapter proves its `Cotensor.IsTerminalIn` equivalent
+to, from #468's S4 on (`LocalisedStellar.ComonoidCategoryData`), and the other declarations are the
+definitions they are stated with and the lemmas of their proofs.
 
 **Hypotheses.** Every type is in `Type`: `Obj`, each `Hom X Y`, and the indices `I` of a transfer.
 Besides one category `𝒞`, or two, `𝒜` and `ℬ`, with a transfer `T`, and the objects, arrows and
@@ -163,7 +167,7 @@ two definitions. For the probe's 48, these are the axioms on the research branch
 `Carrable.comp_iso`, which used `Classical.choice` there, through `CospanEquiv.ofIsos`, and uses
 none from #468's S2 on (below). The link lemma uses `propext`, `Classical.choice` and `Quot.sound`,
 through the classical decision of whether two ends meet. The three lemmas of #468's S1 use none,
-and neither do the seven declarations of #468's S3.
+and neither do the seven declarations of #468's S3, nor `IsTerminal`, of #468's S4.
 
 **What is not claimed.**
 - Nothing about stellar resolution, its execution, the localised stellar model or R00. The
@@ -171,10 +175,14 @@ and neither do the seven declarations of #468's S3.
   R00's `C` are the bridge's (`LocalisedStellar.TermCategoryBridge`, E12).
 - No general category theory: no functors between whole categories, no natural transformations, no
   universal properties but these, no adjunctions and no equivalences of categories. Pullbacks and
-  products are relative to a given class of stages or test objects, not to all objects, and the
-  uniqueness of their factorisations is Lean's equality of arrows.
+  products are relative to a given class of stages or test objects, and terminal objects to a
+  given class of objects, not to all objects; the uniqueness of their factorisations, and of the
+  arrow to a terminal object, is Lean's equality of arrows.
 - No slice category and no general limits (#468's S3): a slice is read through its cones, its
   pullbacks and its carrable maps over a fixed `B₀`, and is not built as a `CategoryData`.
+- No terminal category and no nullary or finite products (#468's S4): `IsTerminal` is a property
+  of an object relative to a class, with the object in the class; no category record is added for
+  it, and neither the product of no objects nor products of finitely many are defined.
 - A `FullyFaithfulTransfer` is a functor between the categories reindexed on `I`, not in general
   between the images of `a` and `b`. It is asked nothing on objects: neither injectivity nor
   surjectivity, nor that `a x = a y` force `b x = b y`. Products are carried one way
@@ -283,6 +291,26 @@ new declarations, and nothing else changes for them.
 - *Scope.* Only what that needs: no slice category is built as a `CategoryData`, and no general
   limits are added. The module stays what it was, the notions and lemmas that the bridge states and
   uses, not a library of general category theory.
+
+**Changes in #468's S4** (the plan of #468's section 2, issuecomment-7278319056, S4, approved with
+its constraints in issuecomment-7285254931). One definition is new, in `CategoryData`'s namespace,
+with no axiom, and no declaration of the three libraries has its type (by type hash); no other
+declaration changes, and the import is unchanged. The modules that import this one see it, and
+nothing else changes for them.
+- *Terminal objects*, after `IsProd`: `IsTerminal Ob T₀` says that `T₀` is in `Ob` and that every
+  object of `Ob` has exactly one arrow to it, written as the module's other universal properties
+  are, an arrow and every arrow equal to it. It is relative, as the pullbacks and the products are:
+  a terminal object of the full subcategory on `Ob`, the membership of `T₀` included, and nothing is
+  asked of the objects outside `Ob`.
+- *Why.* The review of #462 (issuecomment-7256397472, follow-up 2) asks for terminality through
+  E6's adapter once `CategoryData` has it, relative to a full subcategory, with the candidate's
+  membership, and with no other category record. `LocalisedStellar.ComonoidCategoryData` proves
+  its predicate `Cotensor.IsTerminalIn` equivalent to `IsTerminal` in `comonoidCategory S`, and
+  reads Theorem T through it.
+- *Scope.* Only that: no category record, no nullary or finite products and no general limits are
+  added. The module stays what it was, the notions and lemmas that the bridge states and uses, not
+  a library of general category theory; `IsTerminal` is stated for E6's adapter, through which the
+  bridge reads `C`, and the bridge itself states no terminal object.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -362,6 +390,12 @@ def IsProd (Ob : 𝒞.Obj → Prop) {P Γ B : 𝒞.Obj} (π₁ : 𝒞.Hom P Γ) 
   ∀ Z, Ob Z → ∀ (f : 𝒞.Hom Z Γ) (g : 𝒞.Hom Z B), ∃ h : 𝒞.Hom Z P,
     (𝒞.comp π₁ h = f ∧ 𝒞.comp π₂ h = g) ∧
       ∀ h' : 𝒞.Hom Z P, 𝒞.comp π₁ h' = f → 𝒞.comp π₂ h' = g → h' = h
+
+/-- **A terminal object**, relative to the class `Ob` of objects: an object of `Ob` into which
+every object of `Ob` has exactly one arrow, that is, a terminal object of the full subcategory on
+`Ob`. -/
+def IsTerminal (Ob : 𝒞.Obj → Prop) (T₀ : 𝒞.Obj) : Prop :=
+  Ob T₀ ∧ ∀ Z, Ob Z → ∃ f : 𝒞.Hom Z T₀, ∀ f' : 𝒞.Hom Z T₀, f' = f
 
 /-- **Every object of `Ob` is isomorphic to one of `Ob'`**: it receives an isomorphism from
 one. -/

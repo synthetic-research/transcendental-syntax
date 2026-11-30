@@ -85,7 +85,9 @@ namings, the cut indices (`1`, `3`, `3`, `3`, `2`) and the results.
   naturality theorem is packaged separately: the naturality squares of `F`'s bijections on the
   hom-sets follow from it by functoriality, a remark not proved here as a separate theorem.
 - `UnaryComposites.…` are the module's helpers, for one-star constellations, their namings, rays
-  and variable bounds; they stay in the module's namespace, as the promotion's map puts them.
+  and variable bounds; they stay in the module's namespace, as the promotion's map puts them. One
+  more name in that namespace, `UnaryComposites.isCMor_of_eq`, is
+  `LocalisedStellar.ComonoidCategoryData`'s from #468's S4 on.
 
 **Hypotheses.** `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)`, the
 library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
@@ -123,7 +125,7 @@ assume exactly:
   `subst_cutSubst_X_of_unary`: no variable but `0`; `sameRay_siteRay`: `SameRayUpToSite`;
   `plainSiteEquivalent_oneStar`: `~ps` of two one-star constellations; `subst_eq_on_hasVar`: equal
   substitutions of `t`; `payload_of_mem_one` and `payload_of_mem_two`: membership in the three-ray
-  list; `placedSites_literals`: a site of the placement; `isCMor_of_eq`: `f = g` and `IsCMor X Y f`;
+  list; `placedSites_literals`: a site of the placement;
 - the others: nothing.
 
 **Source contract** (agent PP's package, §5, for K3). The localised stellar model of
@@ -168,8 +170,10 @@ qualification.
 - That `CommParComonoid`, the representative-level predicate, is used here: the objects are E6's,
   on classes; and uniqueness up to `~E` is not used.
 
-**The public surface.** All 57 declarations are public: 30 in the model's namespace and the module's
-27 helpers in `UnaryComposites`, as the promotion's map keeps them:
+**The public surface.** All 56 declarations are public: 30 in the model's namespace and the module's
+26 helpers in `UnaryComposites`, as the promotion's map keeps them; the map's 27th helper,
+`UnaryComposites.isCMor_of_eq`, is `LocalisedStellar.ComonoidCategoryData`'s from #468's S4 on,
+under its name:
 - the headline and `F` on the hom-sets: `unaryF_fullyFaithful`, `unaryF`, `unaryF_injective`,
   `unaryF_surjective` and `unaryF_functor`;
 - the steps: `typedClass_presEps`, `typedClass_presDelta`, `typedClass_isCMor`, `typedClass_comp`,
@@ -187,7 +191,7 @@ qualification.
   `rayRef_listStar_succ`, `rayRef_listStar`, `listStar_snd_mem`, `listStar_singleton_snd`,
   `swapFn`, `swapFn_swapFn`, `swapZero`, `eq_one_of_indexBijection`, `sameRay_siteRay`,
   `plainSiteEquivalent_oneStar`, `subst_eq_on_hasVar`, `payload_of_mem_one`, `payload_of_mem_two`,
-  `listStar_two_variant`, `isCMor_of_eq` and `placedSites_literals`.
+  `listStar_two_variant` and `placedSites_literals`.
 
 **Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`. The headlines
 `unaryF_fullyFaithful`, `unaryF_injective`, `unaryF_surjective`, `unaryF_functor`,
@@ -245,6 +249,7 @@ imports, minimised by the build and CheckImports:
   `LocalisedStellar.ReusableObjects` (`copyArrow`, `discardArrow`, their admissibility,
   `ReusableObjects.ofList_equivalent`), E1's `LocalisedStellar.NegParArrows`
   (`negParArrow_shape`), `LocalisedStellar.ComonoidCategory` (`IsCMor`, `PresDelta`, `PresEps`),
+  `LocalisedStellar.ComonoidCategoryData` (`UnaryComposites.isCMor_of_eq`, from #468's S4 on),
   `LocalisedStellar.ArrowStarPolycategory` (`repComp`, `repComp_eq`, `repComp_mem`, `named`,
   `leftNames`, `rightNames`), `LocalisedStellar.CutNamings` (`cutIdx`),
   `LocalisedStellar.PlainSiteEquivalence` (`PlainSiteEquivalent` and its congruences),
@@ -258,6 +263,24 @@ Two generic facts come through the closure from subject modules: `presentationEq
 `rayRef_ofList_listStar_zero` (`LocatedSwitchingBridge`); no import is added for either. The
 probes imported `Probe/R00TypedArrows.lean` and `Probe/R00OneStarStatement.lean`
 (`Probe/R00Composites.lean`) and `Probe/R00OneStarCut.lean` (`Probe/R00UnaryK3.lean`).
+
+**Changes in #468's S4** (the plan of #468's section 2, issuecomment-7278319056, S4, approved with
+its constraints in issuecomment-7285254931). One lemma moves out; no other declaration, no
+statement and no import changes.
+- *`UnaryComposites.isCMor_of_eq`* moves to `LocalisedStellar.ComonoidCategoryData`, next to
+  `CObj.eq_of_structure`, with its full name, statement, proof and docstring unchanged: being a
+  comonoid morphism is a property of the arrow, a model-free fact about the comonoid morphisms of
+  any `S`, so it belongs with E6's adapter, the comonoid owner, beside
+  `ExplicitRepresentative.isCMor_of_structure`, which moves there too.
+- *Its users* keep it under the same name, each through the imports it has: here
+  `eq_typedClass_of_isCMor`, since this module has `LocalisedStellar.ComonoidCategoryData` in its
+  closure, through `LocalisedStellar.TypedArrows`, `LocalisedStellar.ReusableComonoids`,
+  `LocalisedStellar.NoTerminal` and `LocalisedStellar.AdmissibleCotensor`; and, above, E9's
+  `famCMor_eq_cls` (`LocalisedStellar.Decomposition`) and E10's `explicitRays_isCMor`
+  (`LocalisedStellar.ExplicitRepresentative`). No import is added anywhere.
+- *The header*: the helpers' namespace, the hypotheses, the public surface (56 declarations, 26
+  helpers) and the imports' closure. The account of the research port keeps the names of that
+  time.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -949,11 +972,6 @@ end Rays
 /-! ## Every comonoid morphism `Yᵢ → Yᵢ′` is some `F(t)` -/
 
 section Fullness
-
-/-- **Being a comonoid morphism is a property of the arrow.** -/
-theorem UnaryComposites.isCMor_of_eq {α : Type} {S : StarPoly α} {X Y : CObj S}
-    {f g : S.Hom [S.dual X.carrier, Y.carrier]} (e : f = g) (h : IsCMor X Y f) : IsCMor X Y g :=
-  e ▸ h
 
 /-- **An admissible arrow of `Yᵢ^⊥, Yᵢ′` is one star**, up to presentation. -/
 theorem exists_listStar_of_admissible {i i' : Nat} {φ : RawConstellation signature}

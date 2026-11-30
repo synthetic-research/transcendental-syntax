@@ -260,10 +260,11 @@ F3.6. Each refutes the specific construction, not every conceivable one.
 - Dependent comprehension, a category with families, or any comprehension structure: nothing here
   states or suggests one.
 - A terminal object recovered from unrestricted interaction (the review of #464): `C` has none
-  (E6's `noTerminal_C`), and terminality through the adapter waits until `CategoryData` has
-  terminality (the review of #462, follow-up 2); none is added here. What the model recovers is
-  nonempty context combination, through Fox's binary products; a terminal completion is extra
-  structure.
+  (E6's `noTerminal_C`). Terminality through the adapter (the review of #462, follow-up 2) is
+  `LocalisedStellar.ComonoidCategoryData`'s from #468's S4 on, abstractly
+  (`isTerminalIn_iff_isTerminal`, and Theorem T through it, `Cotensor.no_isTerminal`); no form of
+  it for R00 is added here. What the model recovers is nonempty context combination, through Fox's
+  binary products; a terminal completion is extra structure.
 - Structure beyond what is stated: no natural-isomorphism record, quasi-inverse, equivalence record
   or functor record is built, and no naturality theorem is packaged separately (its squares follow
   from the composition conjunct by functoriality, a remark not proved here as a separate theorem);
@@ -474,16 +475,40 @@ apart.
   four proofs here: `cHasPullback_iff`, `cNoCone_iff` and `cNoWeak` built `CCone`s with anonymous
   constructors (`CCone.mk`), and `cHasSlicePullback_iff` built `CSliceCone`s (`CSliceCone.mk`).
   Their proofs change as above; no statement used the generated API.
-- *The import surface.* This module's imports are unchanged, and so is the list of modules that
-  import it (`Experiments` alone). What they see changes as above: `CCone` and `CSliceCone` unfold,
-  at reducible transparency, to the adapter's structures, whose generated API stands in for theirs
-  (an anonymous constructor or `cases` on a `CCone` builds or takes apart the adapter's `Cone`, and
-  `e.fst`, for a `CSliceCone` `e`, is the adapter's `Cone.fst` of `e`'s parent cone, equal by `rfl`
-  to `e.toCCone.fst`); the five projections are declarations of their own; and the six other
-  notions unfold to the adapter's.
+- *The import surface, and what is claimed for clients* (worded to the scope of the review of #475,
+  issuecomment-7289143391, P2, in #468's S4). This module's imports are unchanged, and so is the
+  list of modules that import it (`Experiments` alone). What they see changes as above: `CCone` and
+  `CSliceCone` unfold, at reducible transparency, to the adapter's structures; the five projections
+  are declarations of their own; and the six other notions unfold to the adapter's. Compatibility is
+  claimed only for the in-tree clients, which the audit covered and which are all in this module,
+  and for the declared interfaces, the five wrappers with their names, binders and types. It is not
+  claimed for nominal identity with the old structures, for their projection metadata, or for every
+  external syntax and tactic: the elaborated types are compared declaration by declaration, each in
+  its own environment. What a client can write is calibrated by compile-only examples at the end of
+  section 1 (from #468's S4 on): an anonymous constructor or `cases` on either alias builds or
+  takes apart the adapter's `Cone` or `SliceCone`; `c.fst` and `c.snd` are the wrappers; and, for a
+  `CSliceCone` `e`, `e.toCCone` is the wrapper of the parent cone, and the inherited `e.fst` is the
+  adapter's `Cone.fst` of that cone, equal by `rfl` to `e.toCCone.fst`.
 - *Docstrings*: `C`'s notions' say what they abbreviate, and the five wrappers' and the six bridges'
   what they are; so do the header's paragraphs on `C`'s notions, the hypotheses (23 declarations
   with `hMGU` implicit) and the public surface (94 declarations).
+
+**Changes in #468's S4** (the plan of #468's section 2, issuecomment-7278319056, S4, approved with
+its constraints in issuecomment-7285254931; the review of #475, issuecomment-7289143391, P2). No
+declaration, no statement and no import changes.
+- *Client examples*, at the end of section 1: compile-only `example`s, on both `CCone` and
+  `CSliceCone`, of an anonymous constructor, of `cases`, and of the projections a client reads,
+  `c.fst` and `c.snd`, `e.toCCone`, and the inherited `e.fst` and `e.snd`. They keep the behaviour
+  that S3's import-surface paragraph documents from drifting unnoticed. An `example` adds no
+  declaration, so the public surface stays at 94; no structure is resurrected, and no compatibility
+  shim is added.
+- *The client paragraph*, S3's on the import surface, is worded to the review's scope: the
+  compatibility claimed is for the audited in-tree clients and the declared interfaces only, not
+  for nominal identity with the old structures, their projection metadata, or every external
+  syntax.
+- *Terminality*: the paragraph on what is not claimed names the terminality through the adapter
+  that `LocalisedStellar.ComonoidCategoryData` gains in S4; the bridge adds no form of it for R00,
+  and `C` has no terminal object, as before.
 
 **Imports.** The module imports the two modules that own what it uses and that neither imports,
 minimised by the build and CheckImports, as the probe `Probe/R00BridgeStatements.lean` imported
@@ -626,6 +651,60 @@ object of `Ob`. It abbreviates the adapter's `SliceCarrable`, from #468's S3 on.
 abbrev CSliceCarrable (Ob : CObj (admStar hMGU) → Prop) (γ : CHom hMGU Γ B₀)
     (p : CHom hMGU E Γ) : Prop :=
   (comonoidCategory (admStar hMGU)).SliceCarrable Ob γ p
+
+/-! ### What a client writes with `CCone` and `CSliceCone`
+
+Compile-only examples, from #468's S4 on (the review of #475, P2). They keep durable the client
+behaviour that the header documents for the two aliases since #468's S3, on both, and they add no
+declaration. An anonymous constructor builds the adapter's `Cone` or `SliceCone`, and `cases` takes
+it apart into the adapter's fields; `c.fst` and `c.snd` are the wrappers `CCone.fst` and
+`CCone.snd`; and on a `CSliceCone` `e`, `e.toCCone` is the wrapper of the adapter's parent cone,
+whose legs `e.fst` and `e.snd` are, inherited. They calibrate the audited behaviour only: no
+structure is resurrected for them, and no compatibility shim is added. -/
+
+section ClientExamples
+
+variable {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ} {D : CObj (admStar hMGU)}
+
+/-- An anonymous constructor builds a `CCone`, here from the wrappers' values. -/
+example (c : CCone p σ D) : CCone p σ D :=
+  ⟨c.fst, c.snd, c.comm⟩
+
+/-- An anonymous constructor on the wrappers' values gives the cone back, by `rfl`. -/
+example (c : CCone p σ D) : (⟨c.fst, c.snd, c.comm⟩ : CCone p σ D) = c :=
+  rfl
+
+/-- `cases` takes a `CCone` apart into the adapter's fields. -/
+example (c : CCone p σ D) : p.comp c.fst = σ.comp c.snd := by
+  cases c with
+  | mk _ _ h => exact h
+
+/-- `c.fst` and `c.snd` are the wrappers, equal by `rfl` to the adapter's projections. -/
+example (c : CCone p σ D) : c.fst = CategoryData.Cone.fst c ∧ c.snd = CategoryData.Cone.snd c :=
+  ⟨rfl, rfl⟩
+
+/-- An anonymous constructor builds a `CSliceCone` from a cone and its equation over `B₀`. -/
+example (γ : CHom hMGU Γ B₀) (c : CCone p σ D) : CSliceCone γ p σ D ((γ.comp p).comp c.fst) :=
+  ⟨c, rfl⟩
+
+/-- `cases` takes a `CSliceCone` apart into its parent cone and its equation over `B₀`. -/
+example (γ : CHom hMGU Γ B₀) {d : CHom hMGU D B₀} (e : CSliceCone γ p σ D d) :
+    (γ.comp p).comp e.toCCone.fst = d := by
+  cases e with
+  | mk _ h => exact h
+
+/-- `e.toCCone` is the wrapper of the adapter's parent cone. -/
+example (γ : CHom hMGU Γ B₀) {d : CHom hMGU D B₀} (e : CSliceCone γ p σ D d) :
+    e.toCCone = CategoryData.SliceCone.toCone e :=
+  rfl
+
+/-- `e.fst` and `e.snd`, inherited from the parent cone, are its legs: equal by `rfl` to
+`e.toCCone.fst` and `e.toCCone.snd`. -/
+example (γ : CHom hMGU Γ B₀) {d : CHom hMGU D B₀} (e : CSliceCone γ p σ D d) :
+    e.fst = e.toCCone.fst ∧ e.snd = e.toCCone.snd :=
+  ⟨rfl, rfl⟩
+
+end ClientExamples
 
 end CNotions
 

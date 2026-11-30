@@ -80,7 +80,7 @@ routes `π_s`, `M = parList (j :: l′)`, with the leaf routes `π′_k`, `±r(�
     (`ExplicitRepresentative.genFused_eq`).
 - *The corollary* (`explicitRays_isCMor hMGU`): the class of `E` is a comonoid morphism
   `famObj (i :: l) → famObj (j :: l′)`, `(famF f).2` transported along the class equation (E7's
-  `UnaryComposites.isCMor_of_eq`).
+  `UnaryComposites.isCMor_of_eq`, `LocalisedStellar.ComonoidCategoryData`'s from #468's S4 on).
 
 **The tools**, in the module namespace `ExplicitRepresentative`, stated for any homs, roots and
 indices: the one constructor of the stars, at any roots, and its tools (`held`, `out`, `rays`,
@@ -89,7 +89,9 @@ first and the unpacked pairing (`tail`, `qOut`, `qRays`, `held_cons`, `route_suc
 `route_succ`, `route_zero`, `qOut_succ`, `qRays_reloc`); the composites (`admissible_of_qRays`,
 `repComp_outer`, `repComp_gen`, `repComp_cot`); the data of the cut at the compound output
 (`cutStar`, `cutPos`, `mem_held`, `nodup_held`, `cutPos_lt`, `cutRay_eq`, `kept`, `finRange_cast`,
-`genHeld`, `genFused_eq`); and the class (`famTail_famF`, `isCMor_of_structure`, `cls`).
+`genHeld`, `genFused_eq`); and the class (`famTail_famF`, `cls`). The class also uses
+`isCMor_of_structure`, in the same namespace, which is `LocalisedStellar.ComonoidCategoryData`'s
+from #468's S4 on.
 
 **What some names mean, exactly.**
 - `explicitRays f s` is the star of the input leaf `s` as a list of rays: the ray order (the input
@@ -123,15 +125,17 @@ first and the unpacked pairing (`tail`, `qOut`, `qRays`, `held_cons`, `route_suc
   here is `i :: l`.
 - `ExplicitRepresentative.isCMor_of_structure` rewrites the structure of the target object along
   equalities of its comultiplication and counit; it is not a statement about isomorphic objects.
+  From #468's S4 on it is `LocalisedStellar.ComonoidCategoryData`'s, under the same name.
 
 **Hypotheses.** `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)`, the
 library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
 is the first explicit argument wherever a composite, a class or an arrow of `admStar hMGU` occurs,
 and it is never discharged: in the 9 declarations `explicitRays_isAdmissibleArrow`,
 `famF_eq_cls_explicitRays`, `explicitRays_isCMor`, and `ExplicitRepresentative.admissible_of_qRays`,
-`repComp_outer`, `repComp_gen`, `repComp_cot`, `famTail_famF` and `cls`. The other 29 do not take
-it. Beyond it, and the indices, lists, homs, formulas, constellations and arrows that each statement
-names, the theorems assume exactly:
+`repComp_outer`, `repComp_gen`, `repComp_cot`, `famTail_famF` and `cls`. The other 28 do not take
+it, nor does `ExplicitRepresentative.isCMor_of_structure`, `LocalisedStellar.ComonoidCategoryData`'s
+from #468's S4 on, whose hypotheses that module's header states. Beyond it, and the indices, lists,
+homs, formulas, constellations and arrows that each statement names, the theorems assume exactly:
 - `explicitRays_isAdmissibleArrow`, `famF_eq_cls_explicitRays`, `explicitRays_isCMor`,
   `explicitRaysOneOutput`, `ExplicitRepresentative.cls` and `ExplicitRepresentative.famTail_famF`:
   nothing more;
@@ -140,10 +144,9 @@ names, the theorems assume exactly:
   `repComp_cot`: `E` admissible (`hE`); `repComp_gen`: `IsNegPar A` (`hA`), the operands
   admissible (`hf`, `hg`) and, named, `~ps` to constellations given by lists (`ef`, `eg`), the cut
   data (`hc`, `hd`, `hu`, `hv`) and the bounds `hN` and `hK` on the variables of the two sides;
-- the tools: `isCMor_of_structure`: equal comultiplications and counits (`hδ`, `hε`) and a
-  comonoid morphism (`H`); `qRays_reloc`: the relocation's three moves (`h₀`, `h₁`, `h₂`);
-  `route_succ_nat`: two bounds (`h`, `h'`); `route_zero`: `k = 0` (`hk`); `finRange_cast`: `n = n'`
-  (`h`); `rays_reloc`: the table's `hL : L.Nodup` (implicit); the others nothing more.
+- the tools: `qRays_reloc`: the relocation's three moves (`h₀`, `h₁`, `h₂`); `route_succ_nat`: two
+  bounds (`h`, `h'`); `route_zero`: `k = 0` (`hk`); `finRange_cast`: `n = n'` (`h`); `rays_reloc`:
+  the table's `hL : L.Nodup` (implicit); the others nothing more.
 
 The admissibility hypotheses of the composite lemmas (`hP`, `hT`, `hI`, `hE`, `hf`, `hg`) are
 about their operands, and each is discharged where the lemma is used: in
@@ -196,24 +199,26 @@ qualification.
   `δ_N` is E3's `copyArrow`, admissible by E3's `commParComonoid_copyArrow`.
 - Anything about other regimes.
 
-**The public surface.** All 38 declarations are public, as the promotion's map keeps them: 5 in
-the model's namespace and 33 tools in `ExplicitRepresentative`.
+**The public surface.** All 37 declarations are public, as the promotion's map keeps them: 5 in
+the model's namespace and 32 tools in `ExplicitRepresentative`. The map's 38th,
+`ExplicitRepresentative.isCMor_of_structure`, is `LocalisedStellar.ComonoidCategoryData`'s from
+#468's S4 on, under its name.
 - the representative and the headlines: `explicitRays`, `explicitRaysOneOutput`,
   `explicitRays_isAdmissibleArrow`, `famF_eq_cls_explicitRays` and `explicitRays_isCMor`;
 - in `ExplicitRepresentative`: `held`, `out`, `rays`, `rays_zero_one`, `rays_reloc`,
   `rays_varBound`, `subst_out`, `tail`, `qOut`, `qRays`, `held_cons`, `route_succ_nat`,
   `route_succ`, `route_zero`, `qOut_succ`, `qRays_reloc`, `admissible_of_qRays`, `repComp_outer`,
   `cutStar`, `cutPos`, `mem_held`, `nodup_held`, `cutPos_lt`, `cutRay_eq`, `kept`, `finRange_cast`,
-  `genHeld`, `genFused_eq`, `repComp_gen`, `repComp_cot`, `famTail_famF`, `isCMor_of_structure` and
-  `cls`.
+  `genHeld`, `genFused_eq`, `repComp_gen`, `repComp_cot`, `famTail_famF` and `cls`.
 
 **Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`, and equal, for
-each of the 38, to its research form's. All three for the headlines
+each of the 37, to its research form's. All three for the headlines
 `explicitRays_isAdmissibleArrow`, `famF_eq_cls_explicitRays` and `explicitRays_isCMor`, as the
 research build's record has them for `explicitRays_isAdmissibleArrow`, `explicitRep_of`,
 `explicitRepCMor_of` and the two wrappers, and for 15 of the tools; `propext` and `Quot.sound` for
-`explicitRays`, `explicitRaysOneOutput` (as the record has it) and 17 of the tools; `propext` alone
-for `ExplicitRepresentative.route_succ_nat`.
+`explicitRays`, `explicitRaysOneOutput` (as the record has it) and 16 of the tools; `propext` alone
+for `ExplicitRepresentative.route_succ_nat`. The moved `isCMor_of_structure` keeps its `propext` and
+`Quot.sound`.
 
 **The records** (#58). Agent K stated K3 by hand: between negative `⅋`-products, the comonoid
 morphisms are the typed unary term maps, `C_neg ≃ Fam_×(M)` on nonempty families
@@ -335,11 +340,12 @@ CheckImports; when this module was ported, neither was in the other's closure:
   `famObj`, `CHom` and its laws, `famTail`) and `LocalisedStellar.MultiCut` (`wiredCut_multi`;
   `starsOf` and `fusedRays` are E10's module's from #468's C2 on), E7's
   `LocalisedStellar.TermCategoryLists` (`FamHom` and its accessors),
-  `LocalisedStellar.UnaryComposites` (`UnaryComposites.isCMor_of_eq`,
-  `UnaryComposites.subst_cutSubst_X_of_unary`, `repComp_plainSite_congr`),
-  `LocalisedStellar.TypedArrows` (`hasVar_of_siteRay`) and `LocalisedStellar.OneStarCut`
-  (`cutSubst`), E6's `LocalisedStellar.ReusableComonoids` (`literalObj`, `structure_eq_negParObj`)
-  and `LocalisedStellar.AdmissibleCotensor` (`admStar`, `admCotensor`), E5's
+  `LocalisedStellar.UnaryComposites` (`UnaryComposites.subst_cutSubst_X_of_unary`,
+  `repComp_plainSite_congr`), `LocalisedStellar.TypedArrows` (`hasVar_of_siteRay`) and
+  `LocalisedStellar.OneStarCut` (`cutSubst`), E6's `LocalisedStellar.ReusableComonoids`
+  (`literalObj`, `structure_eq_negParObj`), `LocalisedStellar.AdmissibleCotensor` (`admStar`,
+  `admCotensor`) and, from #468's S4 on, `LocalisedStellar.ComonoidCategoryData`
+  (`ExplicitRepresentative.isCMor_of_structure`, `UnaryComposites.isCMor_of_eq`), E5's
   `LocalisedStellar.FoxTheorem` (`Cotensor.fox`, `Cotensor.pair`, `Cotensor.inj`,
   `Cotensor.unpack_pair`) and `LocalisedStellar.ComonoidCategory` (`IsCMor`, `IsComonoid`), E3's
   `LocalisedStellar.ReusableObjects` (`copyArrow`, `commParComonoid_copyArrow`), and the model's
@@ -358,6 +364,22 @@ The probe `Probe/R00ExplicitRep.lean` imported `Probe/R00ExplicitRepStatements.l
 the bridge's probe `Probe/R00Bridge.lean` (E12's, `LocalisedStellar.TermCategoryBridge`); no
 declaration of the bridge is used here, and `Probe/R00ExplicitRepFinal.lean` imported both
 research modules.
+
+**Changes in #468's S4** (the plan of #468's section 2, issuecomment-7278319056, S4, approved with
+its constraints in issuecomment-7285254931). One lemma moves out; no other declaration, no
+statement and no import changes.
+- *`ExplicitRepresentative.isCMor_of_structure`* moves to `LocalisedStellar.ComonoidCategoryData`,
+  next to `CObj.eq_of_structure`, with its full name, statement, proof and docstring unchanged. It
+  is a model-free fact about the comonoid morphisms of any `S`, so it belongs with E6's adapter, the
+  comonoid owner, as #468 asks.
+- *Its one user*, `ExplicitRepresentative.cls`, here, uses it under the same name: this module has
+  `LocalisedStellar.ComonoidCategoryData` in its closure, through `LocalisedStellar.FamilyFunctor`
+  and, below it, `LocalisedStellar.AdmissibleCotensor`. No other declaration of the three libraries
+  used it. `explicitRays_isCMor` uses `UnaryComposites.isCMor_of_eq`, which moves there from
+  `LocalisedStellar.UnaryComposites` in the same step, likewise.
+- *The header*: the tools, the hypotheses (28 declarations here without `hMGU`), the public surface
+  (37 declarations), the axioms (16 tools with `propext` and `Quot.sound`) and the imports' closure.
+  The account of the research port keeps the names and owners of that time.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -1036,15 +1058,6 @@ theorem ExplicitRepresentative.famTail_famF {i : Nat} {l : List Nat} {j j' : Nat
   refine (famF_eq_iff hMGU i l j' l'' (ExplicitRepresentative.tail f) _).mpr fun k => ?_
   rw [CHom.comp_assoc]
   exact famProj_famF hMGU i l j (j' :: l'') f k.succ
-
-/-- **A comonoid morphism stays one when the structure of its target is replaced by an equal
-one.** -/
-theorem ExplicitRepresentative.isCMor_of_structure {α : Type} {S : StarPoly α} {Γ : CObj S} {c : α}
-    {δ δ' : S.Hom [S.dual c, c, c]} {ε ε' : S.Hom [S.dual c]} {l₁ : IsComonoid S c δ ε}
-    {l₂ : IsComonoid S c δ' ε'} {h : S.Hom [S.dual Γ.carrier, c]} (hδ : δ = δ') (hε : ε = ε')
-    (H : IsCMor Γ ⟨c, δ, ε, l₁⟩ h) : IsCMor Γ ⟨c, δ', ε', l₂⟩ h := by
-  subst hδ hε
-  exact H
 
 /-- **The class of the explicit representative is `famF f`**: `(famF f).1` is the class of `E`,
 with the admissibility proof `explicitRays_isAdmissibleArrow`. By induction on the outputs. One
