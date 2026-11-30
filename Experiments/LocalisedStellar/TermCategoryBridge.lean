@@ -485,66 +485,90 @@ noncomputable def parProj₁ (Γ B : CObj (admStar hMGU)) :
 variable {E Γ Δ : CObj (admStar hMGU)}
 
 /-- **A cone of `C`** over the cospan `E →p Γ ←σ Δ`, from the stage `D` (TermCategory's `Cone`
-read in `C`): a commuting square. -/
-structure CCone (p : CHom hMGU E Γ) (σ : CHom hMGU Δ Γ) (D : CObj (admStar hMGU)) where
-  /-- The leg into `E`. -/
-  fst : CHom hMGU D E
-  /-- The leg into `Δ`. -/
-  snd : CHom hMGU D Δ
-  /-- The square commutes. -/
-  comm : p.comp fst = σ.comp snd
+read in `C`): a commuting square. It abbreviates the adapter's `Cone`, from #468's S3 on, and keeps
+its projections, `CCone.fst`, `CCone.snd` and `CCone.comm`, as wrappers of the adapter's. -/
+abbrev CCone (p : CHom hMGU E Γ) (σ : CHom hMGU Δ Γ) (D : CObj (admStar hMGU)) : Type :=
+  (comonoidCategory (admStar hMGU)).Cone p σ D
+
+/-- **The leg into `E`** of a cone of `C`: the adapter's `Cone.fst`. -/
+abbrev CCone.fst {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ} {D : CObj (admStar hMGU)}
+    (self : CCone p σ D) : CHom hMGU D E :=
+  CategoryData.Cone.fst self
+
+/-- **The leg into `Δ`** of a cone of `C`: the adapter's `Cone.snd`. -/
+abbrev CCone.snd {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ} {D : CObj (admStar hMGU)}
+    (self : CCone p σ D) : CHom hMGU D Δ :=
+  CategoryData.Cone.snd self
+
+/-- **The square of a cone of `C` commutes**: the adapter's `Cone.comm`. -/
+theorem CCone.comm {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ} {D : CObj (admStar hMGU)}
+    (self : CCone p σ D) : p.comp self.fst = σ.comp self.snd :=
+  CategoryData.Cone.comm self
 
 /-- **A pullback cone of `C`**, relative to the class `Ob` of stages (TermCategory's
-`Cone.IsPullback` read in `C`): every cone from a stage in `Ob` factors through it, uniquely. -/
-def CCone.IsPullback (Ob : CObj (admStar hMGU) → Prop) {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ}
-    {P : CObj (admStar hMGU)} (c : CCone p σ P) : Prop :=
-  ∀ D, Ob D → ∀ d : CCone p σ D, ∃ m : CHom hMGU D P,
-    (c.fst.comp m = d.fst ∧ c.snd.comp m = d.snd) ∧
-      ∀ m' : CHom hMGU D P, c.fst.comp m' = d.fst → c.snd.comp m' = d.snd → m' = m
+`Cone.IsPullback` read in `C`): every cone from a stage in `Ob` factors through it, uniquely. It
+abbreviates the adapter's `IsPullback`, from #468's S3 on. -/
+abbrev CCone.IsPullback (Ob : CObj (admStar hMGU) → Prop) {p : CHom hMGU E Γ}
+    {σ : CHom hMGU Δ Γ} {P : CObj (admStar hMGU)} (c : CCone p σ P) : Prop :=
+  (comonoidCategory (admStar hMGU)).IsPullback Ob c
 
 /-- **`p` has a pullback along `σ` in `C`**, relative to `Ob` (TermCategory's `HasPullback` read in
-`C`): a pullback cone whose apex is in `Ob`. -/
-def CHasPullback (Ob : CObj (admStar hMGU) → Prop) (p : CHom hMGU E Γ) (σ : CHom hMGU Δ Γ) :
+`C`): a pullback cone whose apex is in `Ob`. It abbreviates the adapter's `HasPullback`, from
+#468's S3 on. -/
+abbrev CHasPullback (Ob : CObj (admStar hMGU) → Prop) (p : CHom hMGU E Γ) (σ : CHom hMGU Δ Γ) :
     Prop :=
-  ∃ P, Ob P ∧ ∃ c : CCone p σ P, c.IsPullback Ob
+  (comonoidCategory (admStar hMGU)).HasPullback Ob p σ
 
 /-- **`p` is carrable in `C`**, relative to `Ob` (TermCategory's `Carrable` read in `C`): it has a
-pullback along every arrow into its codomain from an object of `Ob`. -/
-def CCarrable (Ob : CObj (admStar hMGU) → Prop) (p : CHom hMGU E Γ) : Prop :=
-  ∀ Δ, Ob Δ → ∀ σ : CHom hMGU Δ Γ, CHasPullback Ob p σ
+pullback along every arrow into its codomain from an object of `Ob`. It abbreviates the adapter's
+`Carrable`, from #468's S3 on. -/
+abbrev CCarrable (Ob : CObj (admStar hMGU) → Prop) (p : CHom hMGU E Γ) : Prop :=
+  (comonoidCategory (admStar hMGU)).Carrable Ob p
 
 variable {B₀ : CObj (admStar hMGU)}
 
 /-- **A cone in the slice of `C` over `B₀`** (TermCategory's `SliceCone` read in `C`). It starts
 from the stage `(D, d)` and lies over `p : (E, γ ∘ p) → (Γ, γ)` and `σ : (Δ, γ ∘ σ) → (Γ, γ)`. It
-is a cone whose first leg is a map over `B₀`. -/
-structure CSliceCone (γ : CHom hMGU Γ B₀) (p : CHom hMGU E Γ) (σ : CHom hMGU Δ Γ)
-    (D : CObj (admStar hMGU)) (d : CHom hMGU D B₀) extends CCone p σ D where
-  /-- The first leg is a map over `B₀`. -/
-  over : (γ.comp p).comp fst = d
+is a cone whose first leg is a map over `B₀`. It abbreviates the adapter's `SliceCone`, from
+#468's S3 on, and keeps its projections, `CSliceCone.toCCone` and `CSliceCone.over`, as wrappers of
+the adapter's. -/
+abbrev CSliceCone (γ : CHom hMGU Γ B₀) (p : CHom hMGU E Γ) (σ : CHom hMGU Δ Γ)
+    (D : CObj (admStar hMGU)) (d : CHom hMGU D B₀) : Type :=
+  (comonoidCategory (admStar hMGU)).SliceCone γ p σ D d
+
+/-- **The cone of `C` under a cone in the slice**: the adapter's `SliceCone.toCone`. -/
+abbrev CSliceCone.toCCone {γ : CHom hMGU Γ B₀} {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ}
+    {D : CObj (admStar hMGU)} {d : CHom hMGU D B₀} (self : CSliceCone γ p σ D d) : CCone p σ D :=
+  CategoryData.SliceCone.toCone self
+
+/-- **The first leg of a cone in the slice is a map over `B₀`**: the adapter's
+`SliceCone.over`. -/
+theorem CSliceCone.over {γ : CHom hMGU Γ B₀} {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ}
+    {D : CObj (admStar hMGU)} {d : CHom hMGU D B₀} (self : CSliceCone γ p σ D d) :
+    (γ.comp p).comp self.toCCone.fst = d :=
+  CategoryData.SliceCone.over self
 
 /-- **A pullback cone in the slice of `C`** (TermCategory's `SliceCone.IsPullback` read in `C`):
-every slice cone from an object of `Ob` over `B₀` factors through it by a unique map over `B₀`. -/
-def CSliceCone.IsPullback (Ob : CObj (admStar hMGU) → Prop) {γ : CHom hMGU Γ B₀}
+every slice cone from an object of `Ob` over `B₀` factors through it by a unique map over `B₀`. It
+abbreviates the adapter's `SliceCone.IsPullback`, from #468's S3 on. -/
+abbrev CSliceCone.IsPullback (Ob : CObj (admStar hMGU) → Prop) {γ : CHom hMGU Γ B₀}
     {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ} {P : CObj (admStar hMGU)} {π : CHom hMGU P B₀}
     (c : CSliceCone γ p σ P π) : Prop :=
-  ∀ D, Ob D → ∀ (d : CHom hMGU D B₀) (e : CSliceCone γ p σ D d), ∃ m : CHom hMGU D P,
-    (π.comp m = d ∧ c.fst.comp m = e.fst ∧ c.snd.comp m = e.snd) ∧
-      ∀ m' : CHom hMGU D P, π.comp m' = d → c.fst.comp m' = e.fst → c.snd.comp m' = e.snd →
-        m' = m
+  CategoryData.SliceCone.IsPullback (𝒞 := comonoidCategory (admStar hMGU)) Ob c
 
 /-- **`p` has a pullback along `σ` in the slice of `C` over `B₀`** (TermCategory's
-`HasSlicePullback` read in `C`). -/
-def CHasSlicePullback (Ob : CObj (admStar hMGU) → Prop) (γ : CHom hMGU Γ B₀) (p : CHom hMGU E Γ)
-    (σ : CHom hMGU Δ Γ) : Prop :=
-  ∃ P, Ob P ∧ ∃ (π : CHom hMGU P B₀) (c : CSliceCone γ p σ P π), c.IsPullback Ob
+`HasSlicePullback` read in `C`). It abbreviates the adapter's `HasSlicePullback`, from #468's S3
+on. -/
+abbrev CHasSlicePullback (Ob : CObj (admStar hMGU) → Prop) (γ : CHom hMGU Γ B₀)
+    (p : CHom hMGU E Γ) (σ : CHom hMGU Δ Γ) : Prop :=
+  (comonoidCategory (admStar hMGU)).HasSlicePullback Ob γ p σ
 
 /-- **`p : (E, γ ∘ p) → (Γ, γ)` is carrable in the slice of `C` over `B₀`** (TermCategory's
 `SliceCarrable` read in `C`): it has a pullback along every map `σ : (Δ, γ ∘ σ) → (Γ, γ)` from an
-object of `Ob`. -/
-def CSliceCarrable (Ob : CObj (admStar hMGU) → Prop) (γ : CHom hMGU Γ B₀) (p : CHom hMGU E Γ) :
-    Prop :=
-  ∀ Δ, Ob Δ → ∀ σ : CHom hMGU Δ Γ, CHasSlicePullback Ob γ p σ
+object of `Ob`. It abbreviates the adapter's `SliceCarrable`, from #468's S3 on. -/
+abbrev CSliceCarrable (Ob : CObj (admStar hMGU) → Prop) (γ : CHom hMGU Γ B₀)
+    (p : CHom hMGU E Γ) : Prop :=
+  (comonoidCategory (admStar hMGU)).SliceCarrable Ob γ p
 
 end CNotions
 
@@ -1018,35 +1042,34 @@ theorem TermCategoryBridge.cIsIso_iff {X Y : CObj (admStar hMGU)} (f : CHom hMGU
     CIsIso f ↔ (comonoidCategory (admStar hMGU)).IsIso f :=
   Iff.rfl
 
-/-- **`CHasPullback` is `HasPullback` in `TermCategoryBridge.comonoidCat`.** -/
+/-- **`CHasPullback` is `HasPullback` in `TermCategoryBridge.comonoidCat`**, by definition:
+`CHasPullback` abbreviates it, from #468's S3 on. -/
 theorem TermCategoryBridge.cHasPullback_iff (Ob : CObj (admStar hMGU) → Prop) (p : CHom hMGU E Γ)
-    (σ : CHom hMGU Δ Γ) : CHasPullback Ob p σ ↔ (comonoidCat hMGU).HasPullback Ob p σ := by
-  constructor
-  · rintro ⟨P, hP, c, hc⟩
-    exact ⟨P, hP, ⟨c.fst, c.snd, c.comm⟩, fun D hD d => hc D hD ⟨d.fst, d.snd, d.comm⟩⟩
-  · rintro ⟨P, hP, c, hc⟩
-    exact ⟨P, hP, ⟨c.fst, c.snd, c.comm⟩, fun D hD d => hc D hD ⟨d.fst, d.snd, d.comm⟩⟩
+    (σ : CHom hMGU Δ Γ) : CHasPullback Ob p σ ↔ (comonoidCat hMGU).HasPullback Ob p σ :=
+  Iff.rfl
 
-/-- **`CCarrable` is `Carrable` in `TermCategoryBridge.comonoidCat`.** -/
+/-- **`CCarrable` is `Carrable` in `TermCategoryBridge.comonoidCat`**, by definition: `CCarrable`
+abbreviates it, from #468's S3 on. -/
 theorem TermCategoryBridge.cCarrable_iff (Ob : CObj (admStar hMGU) → Prop) (p : CHom hMGU E Γ) :
     CCarrable Ob p ↔ (comonoidCat hMGU).Carrable Ob p :=
-  ⟨fun h Δ hΔ σ => (cHasPullback_iff hMGU Ob p σ).mp (h Δ hΔ σ),
-    fun h Δ hΔ σ => (cHasPullback_iff hMGU Ob p σ).mpr (h Δ hΔ σ)⟩
+  Iff.rfl
 
-/-- **Having no `CCone` is `NoCone` in `TermCategoryBridge.comonoidCat`.** -/
+/-- **Having no `CCone` is `NoCone` in `TermCategoryBridge.comonoidCat`**, by definition: `CCone`
+abbreviates the adapter's `Cone`, from #468's S3 on. -/
 theorem TermCategoryBridge.cNoCone_iff (Ob : CObj (admStar hMGU) → Prop) (p : CHom hMGU E Γ)
     (σ : CHom hMGU Δ Γ) :
     (∀ D, Ob D → CCone p σ D → False) ↔ (comonoidCat hMGU).NoCone Ob p σ :=
-  ⟨fun h D hD d => h D hD ⟨d.fst, d.snd, d.comm⟩, fun h D hD d => h D hD ⟨d.fst, d.snd, d.comm⟩⟩
+  Iff.rfl
 
 /-- **`NoWeak` in `TermCategoryBridge.comonoidCat`, read on `CCone`**: one way, from `NoWeak` to its
-reading on `CCone`. -/
+reading on `CCone`. From #468's S3 on, the cone `c` and the weak-pullback hypothesis are passed to
+`NoWeak` as they are, `CCone` and its projections being the adapter's. -/
 theorem TermCategoryBridge.cNoWeak {Ob : CObj (admStar hMGU) → Prop} {S : CObj (admStar hMGU)}
     {p : CHom hMGU E Γ} {σ : CHom hMGU Δ Γ} (h : (comonoidCat hMGU).NoWeak Ob p σ S)
     (R : CObj (admStar hMGU)) (hR : Ob R) (c : CCone p σ R)
     (hc : ∀ d : CCone p σ S, ∃ m : CHom hMGU S R, c.fst.comp m = d.fst ∧ c.snd.comp m = d.snd) :
     False :=
-  h R hR ⟨c.fst, c.snd, c.comm⟩ fun d => hc ⟨d.fst, d.snd, d.comm⟩
+  h R hR c hc
 
 end Bridges
 
@@ -1085,32 +1108,20 @@ section Slices
 variable {B₀ E Γ Δ : CObj (admStar hMGU)}
 
 /-- **Pullbacks in a slice of `C` are the pullbacks of `C`** (TermCategory's
-`hasSlicePullback_iff`, read in `C`). -/
+`hasSlicePullback_iff`, read in `C`): `CategoryData.hasSlicePullback_iff` in the adapter, of whose
+`HasSlicePullback` and `HasPullback` `CHasSlicePullback` and `CHasPullback` are abbreviations, from
+#468's S3 on. -/
 theorem TermCategoryBridge.cHasSlicePullback_iff (Ob : CObj (admStar hMGU) → Prop)
     (γ : CHom hMGU Γ B₀) (p : CHom hMGU E Γ) (σ : CHom hMGU Δ Γ) :
-    CHasSlicePullback Ob γ p σ ↔ CHasPullback Ob p σ := by
-  constructor
-  · rintro ⟨P, hP, π, c, hc⟩
-    refine ⟨P, hP, c.toCCone, fun D hD e => ?_⟩
-    obtain ⟨m, ⟨-, hm₁, hm₂⟩, hu⟩ := hc D hD _ ⟨e, rfl⟩
-    refine ⟨m, ⟨hm₁, hm₂⟩, fun m' h₁ h₂ => hu m' ?_ h₁ h₂⟩
-    rw [← c.over, ← CHom.comp_assoc]
-    exact congrArg (fun f => (γ.comp p).comp f) h₁
-  · rintro ⟨P, hP, c, hc⟩
-    refine ⟨P, hP, (γ.comp p).comp c.fst, ⟨c, rfl⟩, fun D hD d e => ?_⟩
-    obtain ⟨m, ⟨hm₁, hm₂⟩, hu⟩ := hc D hD e.toCCone
-    refine ⟨m, ⟨?_, hm₁, hm₂⟩, fun m' _ h₁ h₂ => hu m' h₁ h₂⟩
-    rw [← CHom.comp_assoc]
-    change (γ.comp p).comp (c.fst.comp m) = d
-    rw [hm₁]
-    exact e.over
+    CHasSlicePullback Ob γ p σ ↔ CHasPullback Ob p σ :=
+  CategoryData.hasSlicePullback_iff (𝒞 := comonoidCat hMGU) Ob γ p σ
 
 /-- **Carrability in a slice of `C` is carrability in `C`** (TermCategory's `sliceCarrable_iff`,
-read in `C`). -/
+read in `C`): `CategoryData.sliceCarrable_iff` in the adapter, of whose `SliceCarrable` and
+`Carrable` `CSliceCarrable` and `CCarrable` are abbreviations, from #468's S3 on. -/
 theorem TermCategoryBridge.cSliceCarrable_iff (Ob : CObj (admStar hMGU) → Prop)
     (γ : CHom hMGU Γ B₀) (p : CHom hMGU E Γ) : CSliceCarrable Ob γ p ↔ CCarrable Ob p :=
-  ⟨fun h Δ hΔ σ => (cHasSlicePullback_iff hMGU Ob γ p σ).mp (h Δ hΔ σ),
-    fun h Δ hΔ σ => (cHasSlicePullback_iff hMGU Ob γ p σ).mpr (h Δ hΔ σ)⟩
+  CategoryData.sliceCarrable_iff (𝒞 := comonoidCat hMGU) Ob γ p
 
 end Slices
 
