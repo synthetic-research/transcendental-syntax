@@ -1,0 +1,547 @@
+import Experiments.CaseTyped.Behaviours
+import Experiments.CaseTyped.Execution
+
+/-!
+# R_c⁺: Gate 0's target statements and the sources' computed cases
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module states, for review before any proof, the targets of
+the plan's Gate 0 and the sources' computed cases as fixtures (plan issuecomment-7284732686, §3,
+"Gate 0"; the user's decision of 30 November 2026). Every target and every fixture is a
+`def … : Prop`: **nothing is proved here, and nothing here is a hypothesis of any definition.**
+Internal completeness, determinacy, D1-b, the copy law and `D = D_c` are theorems to come, never
+parts of the definitions (the decision's requirements 1 and 5).
+
+**The targets** (§3's Gate 0), each with its ledger item and the record it comes from.
+- `lemmaB` (IC1, Lemma B; G0.lemmaB; TFa record 7230024791 §1): a typed interface test against a
+  point is, up to pads, a disjoint family `G` of one-ray consumers and `k` blank stars, and the
+  shadow classes number `[G = ∅ or t unifies with a guard] + k`.
+- `copoints` (IC2, G2′; G0.copoints; TFa record §1): the co-points of a generated type are `∅` and
+  the exhaustive disjoint families of consumers, and up to `≃_c` only `∅` and `ε` remain.
+- `typeMembers` (IC3 with G1 and IC5; G0.members; TFa record §3): the members of `⟦τ⟧` are the
+  points of `T_τ`, generic, partial and correlated ones included, up to pads.
+- `biorthogonalFormula` (IC5, Theorem 2; G0.biorth; TFa record §3): `X^⊥⊥` by instance sets.
+- `memberIffExhaustive` (IC6, (TS-H4) = (J-H6); G0.exhaustive; TFa record §1): an R_c-admissible
+  arrow is a member of `⊢ A^⊥, B` iff it is exhaustive.
+- `exactness` (IC7; G3.exact; IF record 7238256438 §2, IF report §1.3, confirmed by VIF, report
+  l. 13): Theorem 2's formula for every set ⟺ every complement empty or realisable ⟺ no repeated
+  variable of an infinite sort.
+- `equivCIffRel` (D-2, D1-b; G1.eqc; DT/GC record 7236434619 §1): on non-empty R_c-shaped
+  candidates, `≃_c` is equality of the relations `R_f`.
+- `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
+  `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive.
+- `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
+  (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
+  `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
+
+**The fixtures** (§3's Gate 0, and the decision's requirement 3), in `CaseTyped.Fixtures`, each a
+`Prop` with the script verdict it pins: E1 and E2 against `pred` (H report ll. 16–17, with B4's `N`
+as a signature instance); the copycat against `η_B` and `id_B` (H report l. 180); VH's A1, A1b, A2
+and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`, ll. 299–304);
+`[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report l. 169; H report l. 452); VH's
+t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its output, ll. 7–10); and two rays at
+one `(site, sign)` counting as two.
+
+**What the multiplicity fixture shows, and why at the level of shadows.** Under H3_c, two rays of
+one alternative at one `(site, sign)` can both be linked to one vertex only by two parallel edges,
+which form a cycle; a correct saturated diagram with a cycle has covers of every size, with pairwise
+distinct shadows (H's (P1), H report ll. 481–484; VH report l. 155). So in a pair with finitely many
+classes no such diagram is correct and saturated, and keeping or dropping the multiplicity changes
+no verdict there. `Fixtures.fixtureTwoRaysCountTwice` pins it where it acts: two correct saturated
+diagrams of one pair, one with the two parallel edges and one with one, which a reading by sets of
+labelled edges would identify, lie in different shadow classes; the pair fails, by finiteness.
+
+**Choices made here, where the sources leave them open.**
+- *Executions are quantified universally* in `copyLaw` ("every execution of the cut"): executions
+  are unique up to presentation, a theorem to come, and `HMGU` gives one.
+- *`≃_c` between tests* (in `copoints`) is `EquivC`, B20's one `≃_c`: the co-point stands in the
+  member's slot and the interface tests observe it. The sources compare co-points this way (IF
+  report l. 154: "∅ ≄_c ε: the observer [] separates them"), which the symmetry of P_sh (VH report
+  l. 255), a theorem to come, makes the same as observing them by members.
+- *Sites.* The arrows' input is `(0, [])` and their output `(1, [])`, R00's root placement of
+  `⊢ A^⊥, B`; the fixtures use the same, and `(2, [])` for an R00 site or a second case-typed site.
+
+**Scope of each target.** As in its record: generated finite types (`genSignature`) for TFa's, DT's
+and GC's results; any sort signature for Lemma B, for IF's exactness theorem (with its hypotheses: a
+finite signature and inhabited sorts, with Z2 built into `InT`) and for `D = D_c`. Single-leaf
+stages only; `⅋`-stages and the `×` form of the copy law are later (plan §3, D-5 and "⅋-stages").
+
+**What is not claimed.** That any target or fixture holds: they are statements for review. The
+fixtures restate script verdicts; that the definitions reproduce them is what the proofs will check
+(plan §5, "Risks": "A spec fixture may disagree with a script verdict").
+
+**Ledger** (plan §4). Scope: base. Targets (kind target, lean target): `lemmaB` (G0.lemmaB),
+`copoints` (G0.copoints), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
+`memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel`
+(G1.eqc), `copyLaw` (G1.D4) and `dEqualsDc` (G0.DDc). Calibrations: the fixtures and their
+constellations. Support: `rootSite`, `leafSite` and `theorem2Formula`. Supplied here: nothing.
+Generated here: nothing yet.
+
+**Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
+`CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+/-! ## Helpers for the statements -/
+
+/-- **The site at the root of conclusion `n`** (ledger S0.sequent), `address (n, [])` (support):
+R00's root placement puts the `n`-th formula there. -/
+def rootSite (n : Nat) : StableSite := .address (n, [])
+
+/-- **The site at a child of the root of conclusion `n`** (ledger S0.sequent), `address (n, [b])`
+(support). -/
+def leafSite (n : Nat) (b : Branch) : StableSite := .address (n, [b])
+
+/-- **Theorem 2's formula at `τ`, at the site `o`** (support; ledger G0.biorth; TFa record
+7230024791 §3; IF report ll. 157–159, Theorem 2_N): for every set `X` of points of `τ`, a point
+`[−o(t)]`, `t ∈ T_τ`, is a member of `X^⊥⊥` iff `⟦t⟧` contains some `⟦x⟧`, `x ∈ X`, and lies inside
+their union. -/
+def theorem2Formula (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) : Prop :=
+  ∀ X : SortCtx S → Term signature → Prop, (∀ Γ x, X Γ x → InT S Γ τ x) →
+    ∀ Γ t, InT S Γ τ t →
+      (membersOf (Location.single o τ) (testsOf (Location.single o τ) (pointsOf o X)) (point o t) ↔
+        (∃ Γ' x, X Γ' x ∧ ∀ v, InstanceSet S Γ' x v → InstanceSet S Γ t v) ∧
+          ∀ v, InstanceSet S Γ t v → ∃ Γ' x, X Γ' x ∧ InstanceSet S Γ' x v)
+
+/-! ## The targets (plan §3, Gate 0) -/
+
+/-- **IC1, Lemma B** (target; ledger G0.lemmaB; TFa record 7230024791 §1, "Why (Lemma B, checked)";
+TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface test at `{o : τ}` with the pair
+in `𝒰_c` (typing and H3_c) is, up to pads and renaming, a family `G` of one-ray consumers with
+pairwise non-unifiable guards together with `k` blank stars, and the pair has
+`[G = ∅, or t unifies with a guard of G] + k` shadow classes. -/
+def lemmaB : Prop :=
+  ∀ (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) (Γ : SortCtx S) (t : Term signature),
+    InT S Γ τ t → ∀ T, TestUniverse (Location.single o τ) T →
+      PairUniverseCore (Location.single o τ) (point o t) T →
+      ∃ (G : GuardFamily S) (k : Nat), WellSortedFamily S τ G ∧ DisjointFamily S G ∧
+        LocalisedStellar.ErasedEquivalent T ((familyConsumers o G).disjointUnion (blanks k)) ∧
+        (((G = [] ∨ ∃ g ∈ G, LocalisedStellar.Unifiable t g.2) ∧
+            ShadowClassCount (Location.single o τ) (point o t) T (1 + k)) ∨
+          (¬ (G = [] ∨ ∃ g ∈ G, LocalisedStellar.Unifiable t g.2) ∧
+            ShadowClassCount (Location.single o τ) (point o t) T k))
+
+/-- **IC2, G2′, the co-points** (target; ledger G0.copoints; TFa record 7230024791 §1): at a
+generated type `τ` at its own site `o`, the tests that every member of `⟦τ⟧` passes are, up to pads
+and renaming, `∅` and the nonempty exhaustive disjoint families of consumers (the total single
+consumers, `ε` among them, and the exhaustive splits); and each is `≃_c` to `∅` or to `ε` (by
+η-ref). -/
+def copoints : Prop :=
+  ∀ (τ : CaseSort genSignature.Base) (o : StableSite) (T : RawConstellation signature),
+    (coPoints τ o T ↔ TestUniverse (Location.single o τ) T ∧
+      (LocalisedStellar.ErasedEquivalent T (emptyConstellation signature) ∨
+        ∃ G : GuardFamily genSignature, G ≠ [] ∧ WellSortedFamily genSignature τ G ∧
+          DisjointFamily genSignature G ∧ ExhaustiveFamily genSignature τ G ∧
+          LocalisedStellar.ErasedEquivalent T (familyConsumers o G))) ∧
+    (coPoints τ o T → EquivC (Location.single o τ) T (emptyConstellation signature) ∨
+      EquivC (Location.single o τ) T (discardStar o))
+
+/-- **IC3, G1 and IC5, the members of a type** (target; ledger G0.members; TFa record 7230024791
+§3): the members of `⟦τ⟧ = Bas_τ^⊥⊥` at `{o : τ}`, in the typed universe, are exactly the
+constellations of the universe that are, up to pads and renaming, a point `[−o(t)]` with `t ∈ T_τ`:
+generic, partial and correlated points included. -/
+def typeMembers : Prop :=
+  ∀ (τ : CaseSort genSignature.Base) (o : StableSite) (Φ : RawConstellation signature),
+    caseType τ o Φ ↔ UniverseOne (Location.single o τ) Φ ∧
+      ∃ Γ t, InT genSignature Γ τ t ∧ LocalisedStellar.ErasedEquivalent Φ (point o t)
+
+/-- **IC5, Theorem 2, the biorthogonal formula** (target; ledger G0.biorth; TFa record 7230024791
+§3): at every generated type, `X^⊥⊥` is given by instance sets, for every set `X` of points. -/
+def biorthogonalFormula : Prop :=
+  ∀ (τ : CaseSort genSignature.Base) (o : StableSite), theorem2Formula genSignature τ o
+
+/-- **IC6, member iff exhaustive**, (TS-H4) = (J-H6) (target; ledger G0.exhaustive; TFa record
+7230024791 §1): an R_c-admissible arrow `A → B` between generated types is a member of `⊢ A^⊥, B`
+exactly when it is exhaustive at its input. -/
+def memberIffExhaustive : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B → ∀ f, RcAdmissible κ (arrowPlacement a b) f →
+      (arrowSequent κ a b f ↔ ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f)
+
+/-- **IC7, IF's exactness theorem** (target; ledger G3.exact; IF report §1.3, ll. 168–171; IF record
+7238256438 §2; VIF report l. 13): over a finite sort signature with every base sort inhabited, and
+Z2 (built into `InT`), at every sort `τ`: (i) Theorem 2's formula holds for every set of points ⟺
+(ii) for every `t ∈ T_τ`, `V_τ ∖ ⟦t⟧` is empty or realisable ⟺ (iii) no `t ∈ T_τ` repeats a
+variable of an infinite sort. -/
+def exactness : Prop :=
+  ∀ (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite), FiniteCtors S → BasesInhabited S →
+    (theorem2Formula S τ o ↔ ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) ∧
+      ((∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) ↔
+        ∀ Γ t, InT S Γ τ t → ¬ RepeatsInfiniteVar S Γ t)
+
+/-- **D-2, D1-b: `≃_c` is equality of the relations** (target; ledger G1.eqc; DT/GC record
+7236434619 §1; DT report §1.5, ll. 193–219): two non-empty R_c-shaped candidates at
+`{i : A, o : B}`, between generated types, are `≃_c` exactly when their closed-point relations
+`R_f` are equal. -/
+def equivCIffRel : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B → ∀ f g, RcShaped κ (arrowPlacement a b) f →
+      RcShaped κ (arrowPlacement a b) g → (∃ k, (f k).isSome) → (∃ k, (g k).isSome) →
+      (EquivC (arrowLocation κ a b) f g ↔
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)
+
+/-- **D-4, the copy and discard laws** (target; ledger G1.D4; DT/GC record 7236434619 §1; DT report
+§§1.8–1.9, D2 and D3, as VDT corrects them, 7238091634 §3): with principal unifiers, for a non-empty
+R_c-shaped candidate `f : A → B` between generated types, at `i = (0, [])` and `o = (1, [])`:
+- *copy*, in `⅋` form: `δ_B ∘ f ≃_c (f ⅋ f) ∘ δ_A` at `{i : A, (3, [l]) : B, (3, [r]) : B}` iff
+  every fibre of `R_f` has at most one element. `δ_B` is `copyStar` from `(2, [])` to `(3, [l])` and
+  `(3, [r])`, cut against `f` at `B` (`(1, [])` against `(2, [])`); `δ_A` is `copyStar` from `i` to
+  `(4, [l])` and `(4, [r])`, cut at `A ⅋ A` (`(4, [])` against `(5, [])`) against `f ⅋ f`, the
+  copies of `f` relocated by `ρ₀` (to `(5, [l])` and `(3, [l])`) and `ρ₁` (to `(5, [r])` and
+  `(3, [r])`);
+- *discard*: `ε_B ∘ f ≃_c ε_A` at `{i : A}` iff `f` is exhaustive; `ε_B` is `discardStar (2, [])`,
+  cut at `B` as above, and `ε_A` is `discardStar i`. -/
+def copyLaw : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
+    ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      ((∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+          WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+          EquivC ((Location.single (rootSite 0) A).union
+            ((Location.single (leafSite 3 .left) B).union
+              (Location.single (leafSite 3 .right) B))) E₁ E₂) ↔
+        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y') ∧
+      ((∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
+          EquivC (Location.single (rootSite 0) A) E (discardStar (rootSite 0))) ↔
+        ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f)
+
+/-- **`D = D_c` on the admissible wired-cut domain** (target; ledger G0.DDc, an addition: the
+decision's requirement 5; H's T3 setting, H report ll. 257–289; H report l. 189 and VH report §1.2
+(a), ll. 95–97: "the wiring's payloads are variables"): for R_c-admissible `f`, with `A` at `w`, and
+`g`, with `A^⊥` at `w'`, at apart addresses, any two rays of the cut union `f ⊎ K ⊎ g` are linked by
+ES2022's `D` exactly when they are linked by the typed `D_c` at the union of the two placements'
+locations. No definition assumes it: execution uses `D`. -/
+def dEqualsDc : Prop :=
+  ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)) (A : Formula) (w w' : SequentVertex)
+    (Θf Θg : Placement) (f g : RawConstellation signature),
+    PlacedApart ((A, w) :: (A.dual, w') :: (Θf ++ Θg)) →
+    RcAdmissible κ ((A, w) :: Θf) f → RcAdmissible κ ((A.dual, w') :: Θg) g →
+    ∀ k p j q x y, (cutUnion A w w' f g).rayRef k p = some x →
+      (cutUnion A w w' f g).rayRef j q = some y →
+      (DualD x y ↔ DualC ((placedLocation κ ((A, w) :: Θf)).union
+        (placedLocation κ ((A.dual, w') :: Θg))) x y)
+
+/-! ## The fixtures (plan §3, Gate 0; the decision's requirement 3)
+
+Each fixture is a `Prop` that restates a verdict of the sources' computations; its constellations
+are calibration data (ledger kind calibration).
+-/
+
+namespace Fixtures
+
+/-- `+ℓ(t)` (calibration, no ledger item). -/
+abbrev plusRay (ℓ : StableSite) (t : Term signature) : Term signature :=
+  LocalisedStellar.siteRay true ℓ t
+
+/-- `−ℓ(t)` (calibration, no ledger item). -/
+abbrev minusRay (ℓ : StableSite) (t : Term signature) : Term signature :=
+  LocalisedStellar.siteRay false ℓ t
+
+/-- **A constellation from a list of stars, each a list of rays** (calibration, no ledger item). -/
+def stars (l : List (List (Term signature))) : RawConstellation signature :=
+  RawConstellation.ofList (l.map listStar)
+
+/-- The variable `y`, the second variable of a star; `X` is the first (calibration, no ledger item).
+-/
+def varY : Term signature := .var 1
+
+/-- The R00 constant `l` (calibration, no ledger item). -/
+def lTerm : Term signature := branchTerm .left
+
+/-- The R00 constant `r` (calibration, no ledger item). -/
+def rTerm : Term signature := branchTerm .right
+
+/-- **B4's `0`** (calibration; ledger L.encoding; H report l. 143), encoded as `h_0(l)`. -/
+def zeroN : Term signature := baseTerm b4Signature B4Ctor.zero Fin.elim0
+
+/-- **B4's `s(t)`** (calibration; ledger L.encoding; H report l. 143), encoded as `h_s(t)`. -/
+def succN (t : Term signature) : Term signature := baseTerm b4Signature B4Ctor.succ fun _ => t
+
+/-- **B4's `â`** (calibration; ledger L.encoding), encoded as `h_a(l)`. -/
+def hatA : Term signature := baseTerm b4Signature B4Ctor.a Fin.elim0
+
+/-- **B4's `b̂`** (calibration; ledger L.encoding), encoded as `h_b(l)`. -/
+def hatB : Term signature := baseTerm b4Signature B4Ctor.b Fin.elim0
+
+/-- **B4's `û`** (calibration; ledger L.encoding), encoded as `h_u(l)`. -/
+def hatU : Term signature := baseTerm b4Signature B4Ctor.u Fin.elim0
+
+/-- B4's sort `N` (calibration; ledger S0.sorts). -/
+def sortN : CaseSort b4Signature.Base := .base B4Sort.N
+
+/-- B4's sort `B` (calibration; ledger S0.sorts). -/
+def sortB : CaseSort b4Signature.Base := .base B4Sort.B
+
+/-- B4's sort `U` (calibration; ledger S0.sorts). -/
+def sortU : CaseSort b4Signature.Base := .base B4Sort.U
+
+/-- The generated type `2 = 1 + 1` (calibration; ledger S0.sorts; TFa brief l. 89). -/
+def two : CaseSort genSignature.Base := .sum .one .one
+
+/-- **The interface location `{(0, []) : A, (1, []) : B}`** of an arrow (calibration; ledger
+S0.interface). -/
+def locIO {S : SortSignature} (A B : CaseSort S.Base) : Location S :=
+  (Location.single (rootSite 0) A).union (Location.single (rootSite 1) B)
+
+/-- **The location `{(0, []) : B, (1, [])}`**, with `(1, [])` an R00 site (calibration; ledger
+S0.interface): VH's A2, A3 and t7 (c2), whose `i` is B-typed and `y` an R00 site. -/
+def locBR00 : Location b4Signature :=
+  (Location.single (rootSite 0) sortB).union (Location.r00 (rootSite 1))
+
+/-! ### E1 and E2 against `pred` (H report ll. 16–17) -/
+
+/-- **`pred = [+p(0), −o(0)] ⊎ [+p(s(x)), −o(x)] : N → N`** (calibration; ledger S0.duality; H brief
+l. 132), with `p = (0, [])` and `o = (1, [])`. -/
+def pred : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) zeroN, minusRay (rootSite 1) zeroN],
+    [plusRay (rootSite 0) (succN X), minusRay (rootSite 1) X]]
+
+/-- **`E1 = [−p(0)] ⊎ [+o(w)]`** (calibration; ledger S0.duality; H report l. 16). -/
+def testE1 : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) zeroN], [plusRay (rootSite 1) X]]
+
+/-- **`E2 = [−p(0)] ⊎ [+o(s(w))]`** (calibration; ledger S0.duality; H report l. 17). -/
+def testE2 : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) zeroN], [plusRay (rootSite 1) (succN X)]]
+
+/-- **E1 passes `pred`** (fixture; ledger S0.duality; H report l. 16, "must pass"; H report §1.2,
+"Why", ll. 164–166: one correct saturated diagram under `D_c`). -/
+def fixtureE1 : Prop := PSh (locIO sortN sortN) pred testE1
+
+/-- **E2 fails `pred`** (fixture; ledger S0.duality; H report l. 17, "must fail": no correct
+saturated diagram). -/
+def fixtureE2 : Prop := ¬ PSh (locIO sortN sortN) pred testE2
+
+/-! ### The copycat against `η_B` and `id_B` (H report l. 180) -/
+
+/-- **`id = [+i(x), −o(x)]`** (calibration; ledger S0.H3c), at `i = (0, [])` and `o = (1, [])`. -/
+def idArrow : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) X]]
+
+/-- **`η_B = [+i(â), −o(â)] ⊎ [+i(b̂), −o(b̂)]`**, the split of `id_B` (calibration; ledger S0.H3c).
+-/
+def etaB : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) hatA, minusRay (rootSite 1) hatA],
+    [plusRay (rootSite 0) hatB, minusRay (rootSite 1) hatB]]
+
+/-- **The copycat `[−i(â), −i(b̂)] ⊎ [+o(w)]`** (calibration; ledger S0.H3c; H report l. 180). -/
+def copycat : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) hatA, minusRay (rootSite 0) hatB], [plusRay (rootSite 1) X]]
+
+/-- **Under H3_c the copycat fails both `id_B` and `η_B`, by H3_c** (fixture; ledger S0.H3c; H
+report l. 180: without the bundle half it "makes η_B pass, while id_B fails it by H3"; VH report
+l. 223, the row "H3 kept for non-alternative rays, no bundle clause"): `id_B`'s `+i` ray meets two
+rays of one test star, and so does each guard of `η_B`. -/
+def fixtureCopycat : Prop :=
+  (¬ PSh (locIO sortB sortB) idArrow copycat ∧ ¬ H3c (locIO sortB sortB) idArrow copycat) ∧
+    (¬ PSh (locIO sortB sortB) etaB copycat ∧ ¬ H3c (locIO sortB sortB) etaB copycat)
+
+/-! ### VH's A1–A3 (VH report ll. 59–70) -/
+
+/-- **A1's star `[+d1(u), +d2(u)]`** (calibration; ledger S0.H3c), `d1 = (0, [])` and `d2 = (1, [])`
+of sort `B`. -/
+def a1Star : RawConstellation signature := stars [[plusRay (rootSite 0) X, plusRay (rootSite 1) X]]
+
+/-- **A1's test `[−d1(â)] ⊎ [−d2(â)]`** (calibration; ledger S0.H3c). -/
+def a1Test : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) hatA], [minusRay (rootSite 1) hatA]]
+
+/-- **A1's refinement** `{[+d1(â), +d2(â)], [+d1(b̂), +d2(b̂)]}` (calibration; ledger S0.H3c): each
+star an alternative of two splits. -/
+def a1Refined : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) hatA, plusRay (rootSite 1) hatA],
+    [plusRay (rootSite 0) hatB, plusRay (rootSite 1) hatB]]
+
+/-- **A1** (fixture; ledger S0.H3c; VH report ll. 60–62): `σ` passes `T`, with one class, and its
+refinement fails it, since each copy is an alternative of two splits. -/
+def fixtureA1 : Prop :=
+  PSh (locIO sortB sortB) a1Star a1Test ∧ ¬ PSh (locIO sortB sortB) a1Refined a1Test
+
+/-- **A1b's refinement** `{[+d1(â), +d2(v)], [+d1(b̂), +d2(v)]}` of `[+d1(u), +d2(v)]` at `u`
+(calibration; ledger S0.H3c). -/
+def a1bRefined : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) hatA, plusRay (rootSite 1) varY],
+    [plusRay (rootSite 0) hatB, plusRay (rootSite 1) varY]]
+
+/-- **A1b** (fixture; ledger S0.H3c; VH report l. 63): the refinement has a split at `d2` with
+unifiable guards, so it fails every test. -/
+def fixtureA1b : Prop := ∀ T, ¬ PSh (locIO sortB sortB) a1bRefined T
+
+/-- **A2's star `[+i(u), −y(l), −y(r)]`** (calibration; ledger S0.H3c), `i = (0, [])` of sort `B`
+and `y = (1, [])` an R00 site. -/
+def a2Star : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) lTerm, minusRay (rootSite 1) rTerm]]
+
+/-- **A2's test `[−i(â)] ⊎ [+y(l)] ⊎ [+y(r)]`** (calibration; ledger S0.H3c). -/
+def a2Test : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) hatA], [plusRay (rootSite 1) lTerm], [plusRay (rootSite 1) rTerm]]
+
+/-- **A2's refinement** `{[+i(â), −y(l), −y(r)], [+i(b̂), −y(l), −y(r)]}` (calibration; ledger
+S0.H3c). -/
+def a2Refined : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) hatA, minusRay (rootSite 1) lTerm, minusRay (rootSite 1) rTerm],
+    [plusRay (rootSite 0) hatB, minusRay (rootSite 1) lTerm, minusRay (rootSite 1) rTerm]]
+
+/-- **A2** (fixture; ledger S0.H3c; VH report ll. 64–66): `σ` passes `T`; in the refinement both
+`−y` rays fall into one bundle with two skeleton partners, so H3_c fails. -/
+def fixtureA2 : Prop := PSh locBR00 a2Star a2Test ∧ ¬ PSh locBR00 a2Refined a2Test
+
+/-- **A3's ill-sorted star `[+i(u), −y(u)]`** (calibration; ledger S0.universe). -/
+def a3Star : RawConstellation signature := stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) X]]
+
+/-- **A3's refinement** `{[+i(â), −y(â)], [+i(b̂), −y(b̂)]}` (calibration; ledger S0.universe); `â`
+is a base constructor, allowed at an R00 site (only generated constructors are kept out: plan §1.4).
+-/
+def a3Refined : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) hatA, minusRay (rootSite 1) hatA],
+    [plusRay (rootSite 0) hatB, minusRay (rootSite 1) hatB]]
+
+/-- **A3's test `[−i(â)] ⊎ [+y(q)]`** (calibration; ledger S0.universe). -/
+def a3Test : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) hatA], [plusRay (rootSite 1) X]]
+
+/-- **A3** (fixture; ledger S0.universe; VH report ll. 67–70): the ill-sorted `σ` fails every test,
+and its refinement passes `[−i(â)] ⊎ [+y(q)]`; so `≃_c` needs `Φ` typed. -/
+def fixtureA3 : Prop := (∀ T, ¬ PSh locBR00 a3Star T) ∧ PSh locBR00 a3Refined a3Test
+
+/-! ### Lemma B's counts (tfsorts `predict`, ll. 299–304) -/
+
+/-- **The point `[−o(inl(⋆))]`** of `2 = 1 + 1`, at `o = (1, [])` (calibration; ledger G0.lemmaB).
+-/
+def pointInl : RawConstellation signature := point (rootSite 1) (inlTerm unitTerm)
+
+/-- **Lemma B's counts** (fixture; ledger G0.lemmaB; TFa record 7230024791 §1; tfsorts `predict`,
+ll. 299–304): against `[−o(inl ⋆)]` at `{o : 2}`, the shadow classes number
+`[G = ∅ or the point meets a guard] + k`: `1` for `(G, k) = ({inl ⋆}, 0)`, `0` for `({inr ⋆}, 0)`,
+`1` for `({inr ⋆}, 1)`, `2` for `(∅, 1)`, `1` for `(∅, 0)`, and `1` for the split
+`({inl ⋆, inr ⋆}, 0)`. -/
+def fixtureLemmaBCounts : Prop :=
+  ShadowClassCount (Location.single (rootSite 1) two) pointInl
+      (consumers (rootSite 1) [inlTerm unitTerm]) 1 ∧
+    ShadowClassCount (Location.single (rootSite 1) two) pointInl
+      (consumers (rootSite 1) [inrTerm unitTerm]) 0 ∧
+    ShadowClassCount (Location.single (rootSite 1) two) pointInl
+      ((consumers (rootSite 1) [inrTerm unitTerm]).disjointUnion (blanks 1)) 1 ∧
+    ShadowClassCount (Location.single (rootSite 1) two) pointInl (blanks 1) 2 ∧
+    ShadowClassCount (Location.single (rootSite 1) two) pointInl (emptyConstellation signature) 1 ∧
+    ShadowClassCount (Location.single (rootSite 1) two) pointInl
+      (consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm]) 1
+
+/-- **Lemma B's verdicts** (fixture; ledger G0.lemmaB; tfsorts `predict`, ll. 299–304: with `G = ∅`
+pass iff `k = 0`, otherwise pass iff (the point meets `G` and `k = 0`) or (it does not and
+`k = 1`)), on the tests of `fixtureLemmaBCounts`: pass, fail, pass, fail, pass, pass. -/
+def fixtureLemmaBVerdicts : Prop :=
+  PSh (Location.single (rootSite 1) two) pointInl (consumers (rootSite 1) [inlTerm unitTerm]) ∧
+    ¬ PSh (Location.single (rootSite 1) two) pointInl (consumers (rootSite 1) [inrTerm unitTerm]) ∧
+    PSh (Location.single (rootSite 1) two) pointInl
+      ((consumers (rootSite 1) [inrTerm unitTerm]).disjointUnion (blanks 1)) ∧
+    ¬ PSh (Location.single (rootSite 1) two) pointInl (blanks 1) ∧
+    PSh (Location.single (rootSite 1) two) pointInl (emptyConstellation signature) ∧
+    PSh (Location.single (rootSite 1) two) pointInl
+      (consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm])
+
+/-! ### `[] ⊎ []` (VET record 7238094827 §2) -/
+
+/-- **`[] ⊎ []` fails every test** (fixture; ledger S0.psh; VET record 7238094827 §2, ll. 37–40:
+"Take e = [] ⊎ [], two blank stars … Both sides contain the two blank stars, so both always fail";
+plan §1.2 (c)): its two blank stars keep their identity, so they give two shadow classes, at every
+location. -/
+def fixtureBlankPair : Prop :=
+  ∀ (S : SortSignature) (L : Location S) (T : RawConstellation signature), ¬ PSh L (blanks 2) T
+
+/-! ### `id_U ≃_c const û` (VH report l. 169) -/
+
+/-- **`const û = [+i(x), −o(û)]`** (calibration; ledger S0.interface). -/
+def constU : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) hatU]]
+
+/-- **`id_U ≃_c const û`, which are not `~E`** (fixture; ledger S0.interface; H report l. 452; VH
+report l. 169, (J-H3c), "Refine both guards by u ↦ û (m = 1)"), at `{i : U, o : U}`. -/
+def fixtureIdU : Prop :=
+  EquivC (locIO sortU sortU) idArrow constU ∧ ¬ LocalisedStellar.ErasedEquivalent idArrow constU
+
+/-! ### VH's t7 (c2) (VH report l. 253; `VH-t7_common.py`, ll. 75–83) -/
+
+/-- **t7's first alternative `[+i(â), −y(l), −y(r)]`** (calibration; ledger S0.psh; `A1`,
+`VH-t7_common.py` l. 77), `i = (0, [])` of sort `B`, `y = (1, [])` an R00 site. -/
+def t7Alt1 : List (Term signature) :=
+  [plusRay (rootSite 0) hatA, minusRay (rootSite 1) lTerm, minusRay (rootSite 1) rTerm]
+
+/-- **t7's second alternative `[+i(b̂), −y(l), −y(r)]`** (calibration; ledger S0.psh; `A2`, l. 78).
+-/
+def t7Alt2 : List (Term signature) :=
+  [plusRay (rootSite 0) hatB, minusRay (rootSite 1) lTerm, minusRay (rootSite 1) rTerm]
+
+/-- **The second alternative in the other ray order, `[+i(b̂), −y(r), −y(l)]`** (calibration; ledger
+S0.psh; `A2r`, l. 79). -/
+def t7Alt2r : List (Term signature) :=
+  [plusRay (rootSite 0) hatB, minusRay (rootSite 1) rTerm, minusRay (rootSite 1) lTerm]
+
+/-- **t7's test `[−i(v)] ⊎ [+y(l)]`** (calibration; ledger S0.psh; l. 80). -/
+def t7Test : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) X], [plusRay (rootSite 1) lTerm]]
+
+/-- **VH's t7 (c2): two `~E`-equal splits get the same verdict** (fixture; ledger S0.psh; the
+decision's requirement 3; VH report l. 253 and repair 7, l. 282). The two presentations differ only
+in the order of the second alternative's rays; under the scripts' rank labels they got 1 and 2
+classes (`VH-t7_common.out` ll. 8–10: "~E-equivalent members: True", aligned order 1 class,
+misaligned order 2). Under bundle labels both pass. -/
+def fixtureT7c2 : Prop :=
+  LocalisedStellar.ErasedEquivalent (stars [t7Alt1, t7Alt2]) (stars [t7Alt1, t7Alt2r]) ∧
+    (PSh locBR00 (stars [t7Alt1, t7Alt2]) t7Test ↔ PSh locBR00 (stars [t7Alt1, t7Alt2r]) t7Test) ∧
+    PSh locBR00 (stars [t7Alt1, t7Alt2]) t7Test
+
+/-! ### Two rays at one `(site, sign)` count as two (the decision's requirement 3) -/
+
+/-- **The location `{i : B, d : B, y}`** (calibration; ledger S0.psh): `i = (0, [])`, `d = (1, [])`,
+and `y = (2, [])` an R00 site. -/
+def locMult : Location b4Signature :=
+  (Location.single (rootSite 0) sortB).union
+    ((Location.single (rootSite 1) sortB).union (Location.r00 (rootSite 2)))
+
+/-- **The member** `[+i(â), −y(l), −y(r)] ⊎ [+i(b̂), −y(l·l), −y(r·r)] ⊎ [−d(w)]` (calibration;
+ledger S0.psh): a split at `i` whose first alternative has two rays at `(y, −)`, both linkable, and
+whose second has one linkable. -/
+def multMember : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) hatA, minusRay (rootSite 2) lTerm, minusRay (rootSite 2) rTerm],
+    [plusRay (rootSite 0) hatB, minusRay (rootSite 2) (dot lTerm lTerm),
+      minusRay (rootSite 2) (dot rTerm rTerm)],
+    [minusRay (rootSite 1) X]]
+
+/-- **The test** `[−i(v)] ⊎ [+d(â), +y(l), +y(r)] ⊎ [+d(b̂), +y(l·l), +y(l·r)]` (calibration; ledger
+S0.psh): a split at `d` whose alternatives face the member's alternatives ray for ray. -/
+def multTest : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) X],
+    [plusRay (rootSite 1) hatA, plusRay (rootSite 2) lTerm, plusRay (rootSite 2) rTerm],
+    [plusRay (rootSite 1) hatB, plusRay (rootSite 2) (dot lTerm lTerm),
+      plusRay (rootSite 2) (dot lTerm rTerm)]]
+
+/-- **Two rays at one `(site, sign)` count as two** (fixture; ledger S0.psh; the decision's
+requirement 3, in the coordinator's reading: "every ray is its own edge end"). The pair is in H3_c.
+Its correct saturated diagrams include `[−i(v)]`–`A`–`B`–`[−d(w)]`, with two parallel edges between
+the first alternatives `A` and `B`, both labelled `(y, −)`–`(y, +)`, and
+`[−i(v)]`–`A′`–`B′`–`[−d(w)]`, with one: the same labelled vertices, the same set of labelled edges,
+and one edge fewer. Every ray is its own edge end, so they lie in different shadow classes; a
+reading by sets of labelled edges would identify them. The pair fails, because the two parallel
+edges form a cycle (H's (P1)): finitely many classes fail, whatever the reading. -/
+def fixtureTwoRaysCountTwice : Prop :=
+  H3c locMult multMember multTest ∧
+    (∃ δ₁ δ₂ : PairDiagram locMult multMember multTest, δ₁.CorrectSaturated ∧ δ₂.CorrectSaturated ∧
+      δ₁.graph.vertexCount = 4 ∧ δ₂.graph.vertexCount = 4 ∧ δ₁.graph.edgeCount = 4 ∧
+      δ₂.graph.edgeCount = 3 ∧ ¬ ShadowEquiv locMult multMember multTest δ₁ δ₂) ∧
+    ¬ PSh locMult multMember multTest
+
+end Fixtures
+
+end TranscendentalSyntax.MLL.CaseTyped

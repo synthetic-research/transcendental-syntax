@@ -7,6 +7,7 @@ import Experiments.CaseTyped.Diagrams
 import Experiments.CaseTyped.Shadows
 import Experiments.CaseTyped.Behaviours
 import Experiments.CaseTyped.Execution
+import Experiments.CaseTyped.Targets
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
