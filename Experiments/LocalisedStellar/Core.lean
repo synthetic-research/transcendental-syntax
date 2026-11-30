@@ -144,7 +144,7 @@ of static composition with execution, `LocalisedStellar.LinearSector` the linear
 map, `LocalisedStellar.LinearCalculus` the calculus G_lin of linear generalised axioms,
 `LocalisedStellar.ErasedSeparation` the completeness of `~E` on the sign-tested sector,
 `LocalisedStellar.NegParArrows` Lemma S, the shape of the admissible arrows between negative
-`⅋`-products, `LocalisedStellar.CarrableTransfer` the transfer of universal properties along
+`⅋`-products, `LocalisedStellar.CategoryData` the transfer of universal properties along
 fully faithful functors, `LocalisedStellar.ComonoidCategory` the commutative `⅋`-comonoids of an
 abstract `∗`-polycategory and their morphisms, `LocalisedStellar.FoxTheorem` Fox's theorem and
 Theorem T there, with a cotensor, `LocalisedStellar.TermCategory`,
@@ -363,7 +363,7 @@ are in `LocalisedStellar.LinearSector`, `LocalisedStellar.LinearTests`,
 on the sign-tested sector, which is in `LocalisedStellar.ErasedSeparation`; Lemma S, the shape of
 the admissible arrows between negative `⅋`-products, which is in `LocalisedStellar.NegParArrows`;
 the transfer of universal properties along fully faithful functors, which is in
-`LocalisedStellar.CarrableTransfer`; the commutative `⅋`-comonoids of an abstract
+`LocalisedStellar.CategoryData`; the commutative `⅋`-comonoids of an abstract
 `∗`-polycategory, their morphisms and the medial law, and Fox's theorem and Theorem T there, with a
 cotensor, which are in `LocalisedStellar.ComonoidCategory` and `LocalisedStellar.FoxTheorem`;
 R00's term category Fam_×(M), its carrable maps (F3.4), its formal empty object, the sections of

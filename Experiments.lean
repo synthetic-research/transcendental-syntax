@@ -167,7 +167,7 @@ import Experiments.LocalisedStellar.LinearPairings
 import Experiments.LocalisedStellar.LinearCalculus
 import Experiments.LocalisedStellar.ErasedSeparation
 import Experiments.LocalisedStellar.NegParArrows
-import Experiments.LocalisedStellar.CarrableTransfer
+import Experiments.LocalisedStellar.CategoryData
 import Experiments.LocalisedStellar.ComonoidCategory
 import Experiments.LocalisedStellar.FoxTheorem
 import Experiments.LocalisedStellar.TermCategory

@@ -1,5 +1,5 @@
 import Experiments.LocalisedStellar.FoxTheorem
-import Experiments.LocalisedStellar.CarrableTransfer
+import Experiments.LocalisedStellar.CategoryData
 
 /-!
 # The localised stellar model: the category of commutative ⅋-comonoids, as `CategoryData`
@@ -7,7 +7,7 @@ import Experiments.LocalisedStellar.CarrableTransfer
 For any right-sided `∗`-polycategory with units `S : StarPoly α`
 (`LocalisedStellar.ComonoidCategory`), this module bundles the category `C` of commutative
 `⅋`-comonoids and comonoid morphisms of that module, once, as a `CategoryData` of
-`LocalisedStellar.CarrableTransfer` (`comonoidCategory S`), and reads Fox's theorem there as a
+`LocalisedStellar.CategoryData` (`comonoidCategory S`), and reads Fox's theorem there as a
 product (`Cotensor.fox_isProd`). The product predicate `IsProductIn`, stated on the underlying
 arrows, is that product (`isProductIn_iff_isProd`). From #468's S4 on, it reads Theorem T there
 too: the terminal objects of a full subcategory of `C`, `Cotensor.IsTerminalIn`, are the
@@ -17,7 +17,7 @@ morphisms along equalities, moved here from the modules that first used them
 (`ExplicitRepresentative.isCMor_of_structure`, `UnaryComposites.isCMor_of_eq`).
 
 The module is model-free. It imports only `LocalisedStellar.FoxTheorem` and
-`LocalisedStellar.CarrableTransfer`, and nothing in it is about stellar resolution or the localised
+`LocalisedStellar.CategoryData`, and nothing in it is about stellar resolution or the localised
 stellar model ((V0) in #58, C3). R00's `C` is `comonoidCategory (admStar hMGU)`, and Fox's theorem
 in it is `admCotensor_fox_isProd` (`LocalisedStellar.AdmissibleCotensor`); R00's comonoids on
 representatives (E3's `CommParComonoid`, up to `~ps`) are objects of it through the bridge of
@@ -107,7 +107,7 @@ the elementary obstruction that two distinct arrows into a terminal object give;
 their readings in the category are claimed as new. No model, and no `hMGU`.
 
 **One category record.** `CategoryData` is a category with hom-types and Lean's equality, on which
-universal properties and their transfer are stated (`LocalisedStellar.CarrableTransfer`), whereas
+universal properties and their transfer are stated (`LocalisedStellar.CategoryData`), whereas
 `LocalisedStellar.LawRecords`' `CategoryLaws` records laws up to a relation before any quotient.
 `comonoidCategory` is the one `CategoryData` of `C`: no other record of `C` is defined, and the
 bridge of R00 to its term category, `LocalisedStellar.TermCategoryBridge` (E12), reads `C` through
@@ -193,7 +193,7 @@ its proof.
   `Cotensor.IsTerminalIn` and `Cotensor.no_terminal`; in its closure is
   `LocalisedStellar.ComonoidCategory`, which owns `StarPoly`, `CObj`, `IsComonoid`, `IsCMor`,
   `PresDelta`, `PresEps` and the closure and unit lemmas;
-- `LocalisedStellar.CarrableTransfer`, which owns `CategoryData`, `CategoryData.IsProd` and, from
+- `LocalisedStellar.CategoryData`, which owns `CategoryData`, `CategoryData.IsProd` and, from
   #468's S4 on, `CategoryData.IsTerminal`.
 
 No declaration of the three libraries has the statement of a new one here (by type hash), those of
@@ -205,7 +205,7 @@ other declaration changes, and the imports are unchanged.
 - *Terminal objects through the adapter*, in a section of their own after the products, as the
   review of #462 (issuecomment-7256397472, follow-up 2) asks: `isTerminalIn_iff_isTerminal`, the
   equivalence of `Cotensor.IsTerminalIn O T₀` with `(comonoidCategory S).IsTerminal O T₀`
-  (`CategoryData.IsTerminal`, new in `LocalisedStellar.CarrableTransfer`), by repacking the arrows
+  (`CategoryData.IsTerminal`, new in `LocalisedStellar.CategoryData`), by repacking the arrows
   as elements of the subtype; and `Cotensor.no_isTerminal`, Theorem T read through it, with
   `Cotensor.no_terminal`'s hypotheses: the one corollary of `Cotensor.no_terminal` that the
   approval's constraints ask for, and the only one added.
