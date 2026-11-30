@@ -207,8 +207,8 @@ other declaration changes, and the imports are unchanged.
   equivalence of `Cotensor.IsTerminalIn O T₀` with `(comonoidCategory S).IsTerminal O T₀`
   (`CategoryData.IsTerminal`, new in `LocalisedStellar.CarrableTransfer`), by repacking the arrows
   as elements of the subtype; and `Cotensor.no_isTerminal`, Theorem T read through it, with
-  `Cotensor.no_terminal`'s hypotheses. It is the one corollary of `Cotensor.no_terminal` that the
-  approval's constraints allow.
+  `Cotensor.no_terminal`'s hypotheses: the one corollary of `Cotensor.no_terminal` that the
+  approval's constraints ask for, and the only one added.
 - *Relative, and abstract.* Both keep the class `O` and the membership of `T₀`, as
   `Cotensor.IsTerminalIn` does, and both are about any `S` with a cotensor. No form for R00 is
   added, here or elsewhere: R00's `admCotensor_noTerminal`, `noTerminal_C`, `noTerminal_generated`
