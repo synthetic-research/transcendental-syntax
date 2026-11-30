@@ -54,6 +54,11 @@ meant to compete with one. Like `LocalisedStellar.LawRecords`, it is in the expe
   in `Ob`, are isomorphic over the projections (`IsProd.iso`). Isomorphisms are carrable
   (`carrable_of_isIso`). A product projection is carrable when every stage has a product with the
   other factor, in the stages (`carrable_of_isProd`).
+- *Cancellation, and products exchanged and regrouped* (#468's S1). An isomorphism cancels on the
+  left (`IsIso.cancel_left`). The factors of a product can be exchanged (`IsProd.swap`). If `P` is
+  a product of `A` and `Q`, `Q` one of `B` and `C`, and `T` one of `A` and `B`, then `P` is a
+  product of `T` and `C`, with the pairing `P → T` and `P → Q → C`, when `P` is in `Ob`: the
+  pairing is `T`'s factorisation at the test object `P` (`IsProd.assoc`).
 
 **Fully faithful functors between reindexed categories** (`FullyFaithfulTransfer 𝒜 ℬ`): indices
 `I`, objects `a x` of `𝒜` and `b x` of `ℬ`, and maps `F x y : 𝒜.Hom (a x) (a y) → ℬ.Hom (b x) (b y)`
@@ -89,13 +94,14 @@ and their transfer are stated with Lean's equality. The converse does not hold i
 `CategoryLaws` instance has no hom-types until a quotient by `Same` is taken, as for the admissible
 morphisms of `LocalisedStellar.AdmissibleCategory`.
 
-**The public API.** Every declaration here is public, as the promotion's rename map files it: the
-probe's 48 declarations named above (`CategoryData` with 37 in its namespace, and
-`FullyFaithfulTransfer` with 9), with the fields of its four structures, and the link lemma. The
-headline theorems are the transfer theorems of `FullyFaithfulTransfer` and the link lemma. The
-invariance theorems are what the bridge uses to change the stages and the objects up to
-isomorphism, and the other declarations are the definitions they are stated with and the lemmas of
-their proofs.
+**The public API.** Every declaration here is public: the probe's 48 declarations named above
+(`CategoryData` with 37 in its namespace, and `FullyFaithfulTransfer` with 9), with the fields of
+its four structures, and the link lemma, as the promotion's rename map files them; and the three
+lemmas that #468's S1 adds to `CategoryData`'s namespace, `IsIso.cancel_left`, `IsProd.swap` and
+`IsProd.assoc`. The headline theorems are the transfer theorems of `FullyFaithfulTransfer` and the
+link lemma. The invariance theorems are what the bridge uses to change the stages and the objects
+up to isomorphism, S1's three are what the bridge's product lemmas wrap, and the other
+declarations are the definitions they are stated with and the lemmas of their proofs.
 
 **Hypotheses.** Every type is in `Type`: `Obj`, each `Hom X Y`, and the indices `I` of a transfer.
 Besides one category `𝒞`, or two, `𝒜` and `ℬ`, with a transfer `T`, and the objects, arrows and
@@ -104,7 +110,8 @@ classes their statements name, the theorems assume exactly the following:
   `hasPullback_iff`, `noCone_iff`, `carrable_iff` and `noWeak_iff`: nothing, for arrows between
   indexed objects in the transfer's case;
 - `IsIso.comp`: `𝒞.IsIso g` and `𝒞.IsIso f`;
-- `cancel`: `𝒞.comp a b = 𝒞.id X`;
+- `cancel`: `𝒞.comp a b = 𝒞.id X`; `IsIso.cancel_left`: `𝒞.IsIso u` and
+  `𝒞.comp u a = 𝒞.comp u b`;
 - `IsPullback.mono_test`: `𝒞.IsPullback Ob c` and `𝒞.Reach Ob' Ob`;
 - `HasPullback.mono` and `Carrable.mono`: the property for `Ob`, `𝒞.Reach Ob Ob'` and
   `𝒞.Reach Ob' Ob`;
@@ -115,6 +122,8 @@ classes their statements name, the theorems assume exactly the following:
 - `IsProd.comp_iso`: `𝒞.IsProd Ob π₁ π₂` and `𝒞.IsIso θ`, for `θ : E → P`; `IsProd.iso_comp`:
   `𝒞.IsProd Ob π₁ π₂` and `𝒞.IsIso ψ`, for `ψ : Γ → Γ'`;
 - `IsProd.iso`: `𝒞.IsProd Ob π₁ π₂`, `𝒞.IsProd Ob π₁' π₂'`, `Ob P` and `Ob P'`;
+- `IsProd.swap`: `𝒞.IsProd Ob π₁ π₂`; `IsProd.assoc`: `𝒞.IsProd Ob a q`, `𝒞.IsProd Ob b c`,
+  `𝒞.IsProd Ob t₁ t₂` and `Ob P`, for `a : P → A` and `q : P → Q`;
 - `carrable_of_isIso`: `𝒞.IsIso p`, for every class `Ob`;
 - `carrable_of_isProd`: `𝒞.IsProd Ob p q`, and, for every `Δ` with `Ob Δ`, an object `Q` with
   `Ob Q` and arrows `ρ₁ : Q → Δ` and `ρ₂ : Q → B` with `𝒞.IsProd Ob ρ₁ ρ₂`;
@@ -132,7 +141,7 @@ sources, with `𝒞.comp p α = p'` and `𝒞.comp σ β = σ'`, or an isomorphi
 `Classical.choice` for `CospanEquiv.ofIsos`, `CospanEquiv.ofTarget`, `Carrable.comp_iso`,
 `Carrable.iso_comp` and `Carrable.mono`, through `Classical.choose` in the two definitions. The link
 lemma uses `propext`, `Classical.choice` and `Quot.sound`, through the classical decision of
-whether two ends meet.
+whether two ends meet. The three lemmas of #468's S1 use none.
 
 **What is not claimed.**
 - Nothing about stellar resolution, its execution, the localised stellar model or R00. The
@@ -187,6 +196,27 @@ and this module imports only `LocalisedStellar.LawRecords`, for the link lemma, 
 rest of the probe, the three categories, the two transfers, the stages and the transported
 theorems, is the bridge's. The main library has no categorical structure, and no declaration of
 the three libraries has the statement of one here (by type hash).
+
+**Changes in #468's S1** (the plan of #468's section 2, issuecomment-7278319056, S1, approved with
+its constraints in issuecomment-7285254931): three lemmas in `CategoryData`'s namespace, new, with
+no axiom. No other declaration changes, and the import is unchanged.
+- `IsIso.cancel_left`, after `cancel`: an isomorphism cancels on the left, by `cancel` with its
+  inverse.
+- `IsProd.swap`, after `IsProd.iso`: the factors of a product can be exchanged, for the same test
+  objects.
+- `IsProd.assoc`, after it: a product of a product is a product of the regrouped factors. It is
+  relative, as the other product lemmas are: its test objects are the class `Ob`, and it asks
+  `Ob P` of the pairing's source `P`, since `T`'s universal property gives the pairing `P → T` at
+  the test object `P`. It returns the pairing's two equations with the product, as `IsProd.iso`
+  returns its equations over the projections.
+
+They are the generic forms of the bridge's `TermCategoryBridge.cancel_left` and of the steps of
+its `isProd_postIso` and `isProd_assoc`, which were proved on `C`'s arrows, over all objects. The
+bridge's five product lemmas, `TermCategoryBridge.isIso_id`, `cancel_left`, `isProd_postIso`,
+`isProd_iso` and `isProd_assoc`, are now wrappers of `isIso_id`, `IsIso.cancel_left`,
+`IsProd.iso_comp` with `IsProd.swap`, `IsProd.iso` and `IsProd.assoc`, with their statements
+unchanged (`LocalisedStellar.TermCategoryBridge`'s header). The module stays what it was, the
+notions and lemmas that the bridge states and uses, not a library of general category theory.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -298,6 +328,13 @@ theorem IsIso.comp {X Y Z : 𝒞.Obj} {g : 𝒞.Hom Y Z} {f : 𝒞.Hom X Y} (hg 
 theorem cancel {X Y Z : 𝒞.Obj} {a : 𝒞.Hom Y X} {b : 𝒞.Hom X Y} (h : 𝒞.comp a b = 𝒞.id X)
     (u : 𝒞.Hom Z X) : 𝒞.comp a (𝒞.comp b u) = u := by
   rw [← 𝒞.assoc, h, 𝒞.id_comp]
+
+/-- **An isomorphism cancels on the left**: `u ∘ a = u ∘ b` gives `a = b` when `u` is an
+isomorphism, by `cancel` with its inverse. -/
+theorem IsIso.cancel_left {X Y Z : 𝒞.Obj} {u : 𝒞.Hom Y Z} (hu : 𝒞.IsIso u) {a b : 𝒞.Hom X Y}
+    (e : 𝒞.comp u a = 𝒞.comp u b) : a = b := by
+  obtain ⟨u', -, hu₂⟩ := hu
+  exact (𝒞.cancel hu₂ a).symm.trans ((congrArg (𝒞.comp u') e).trans (𝒞.cancel hu₂ b))
 
 /-! ### Changing the stages -/
 
@@ -422,6 +459,37 @@ theorem IsProd.iso {Ob : 𝒞.Obj → Prop} {P P' Γ B : 𝒞.Obj} {π₁ : 𝒞
       hu' (𝒞.id P') (𝒞.comp_id _) (𝒞.comp_id _)]
   · rw [hu (𝒞.comp θ' θ) (by rw [← 𝒞.assoc, hθ₁', hθ₁]) (by rw [← 𝒞.assoc, hθ₂', hθ₂]),
       hu (𝒞.id P) (𝒞.comp_id _) (𝒞.comp_id _)]
+
+/-- **The factors of a product can be exchanged**: `(π₂, π₁)` is a product of `B` and `Γ`, for the
+same test objects. -/
+theorem IsProd.swap {Ob : 𝒞.Obj → Prop} {P Γ B : 𝒞.Obj} {π₁ : 𝒞.Hom P Γ} {π₂ : 𝒞.Hom P B}
+    (h : 𝒞.IsProd Ob π₁ π₂) : 𝒞.IsProd Ob π₂ π₁ := by
+  intro Z hZ g f
+  obtain ⟨k, ⟨hk₁, hk₂⟩, hu⟩ := h Z hZ f g
+  exact ⟨k, ⟨hk₂, hk₁⟩, fun k' h₂ h₁ => hu k' h₁ h₂⟩
+
+/-- **A product of a product is a product of the regrouped factors**: if `P` is a product of `A`
+and `Q`, with `a` and `q`, `Q` one of `B` and `C`, with `b` and `c`, and `T` one of `A` and `B`,
+with `t₁` and `t₂`, then `P` is a product of `T` and `C`, with the pairing `r : P → T` of `a` and
+`b ∘ q` (`t₁ ∘ r = a` and `t₂ ∘ r = b ∘ q`) and with `c ∘ q`. The test objects are those of `Ob`,
+and `P` must be one of them: the pairing is `T`'s factorisation at the test object `P`. -/
+theorem IsProd.assoc {Ob : 𝒞.Obj → Prop} {A B C P Q T : 𝒞.Obj} {a : 𝒞.Hom P A}
+    {q : 𝒞.Hom P Q} (haq : 𝒞.IsProd Ob a q) {b : 𝒞.Hom Q B} {c : 𝒞.Hom Q C}
+    (hbc : 𝒞.IsProd Ob b c) {t₁ : 𝒞.Hom T A} {t₂ : 𝒞.Hom T B} (ht : 𝒞.IsProd Ob t₁ t₂)
+    (hP : Ob P) :
+    ∃ r : 𝒞.Hom P T, (𝒞.comp t₁ r = a ∧ 𝒞.comp t₂ r = 𝒞.comp b q) ∧
+      𝒞.IsProd Ob r (𝒞.comp c q) := by
+  obtain ⟨r, ⟨er₁, er₂⟩, -⟩ := ht P hP a (𝒞.comp b q)
+  refine ⟨r, ⟨er₁, er₂⟩, fun Z hZ f g => ?_⟩
+  obtain ⟨k, ⟨ek₁, ek₂⟩, hk⟩ := hbc Z hZ (𝒞.comp t₂ f) g
+  obtain ⟨m, ⟨em₁, em₂⟩, hm⟩ := haq Z hZ (𝒞.comp t₁ f) k
+  obtain ⟨_, -, hu⟩ := ht Z hZ (𝒞.comp t₁ f) (𝒞.comp t₂ f)
+  have erm : 𝒞.comp r m = f :=
+    (hu (𝒞.comp r m) (by rw [← 𝒞.assoc, er₁, em₁])
+      (by rw [← 𝒞.assoc, er₂, 𝒞.assoc, em₂, ek₁])).trans (hu f rfl rfl).symm
+  refine ⟨m, ⟨erm, by rw [𝒞.assoc, em₂, ek₂]⟩, fun m' e₁ e₂ => hm m' ?_ ?_⟩
+  · rw [← e₁, ← 𝒞.assoc, er₁]
+  · exact hk (𝒞.comp q m') (by rw [← 𝒞.assoc, ← er₂, 𝒞.assoc, e₁]) (by rw [← 𝒞.assoc, e₂])
 
 /-- **Isomorphisms are carrable**: the pullback along `σ` is the source of `σ`. -/
 theorem carrable_of_isIso (Ob : 𝒞.Obj → Prop) {E Γ : 𝒞.Obj} {p : 𝒞.Hom E Γ}

@@ -85,10 +85,12 @@ helpers in its sub-namespace `TermCategoryBridge`.
   `CCone.IsPullback`, `CHasPullback` and `CCarrable` are TermCategory's notions read in `C`, field
   for field, as the probes state them; they are `CategoryData`'s in the adapter:
   `TermCategoryBridge.cIsIso_iff` (by `Iff.rfl`), `cHasPullback_iff`, `cCarrable_iff` and
-  `cNoCone_iff`, and `cNoWeak`, one way. `TermCategoryBridge.IsProd`, `C`'s binary product in `CHom`
-  terms, is the adapter's `IsProd (fun _ => True)` (`TermCategoryBridge.isProd_iff`). The slice
-  versions `CSliceCone`, `CSliceCone.IsPullback`, `CHasSlicePullback` and `CSliceCarrable` have no
-  `CategoryData` counterpart; `cHasSlicePullback_iff` and `cSliceCarrable_iff` reduce them to `C`'s.
+  `cNoCone_iff`, and `cNoWeak`, one way. From #468's S1 on, `CIsIso` is an abbreviation of the
+  adapter's `IsIso`, no longer written out. `TermCategoryBridge.IsProd`, `C`'s binary product in
+  `CHom` terms, is the adapter's `IsProd (fun _ => True)` (`TermCategoryBridge.isProd_iff`). The
+  slice versions `CSliceCone`, `CSliceCone.IsPullback`, `CHasSlicePullback` and `CSliceCarrable`
+  have no `CategoryData` counterpart; `cHasSlicePullback_iff` and `cSliceCarrable_iff` reduce them
+  to `C`'s.
 - *TermCategory is one source of structure.* `TermCategoryBridge.termCat` is TermCategory as
   `CategoryData`, on all families. `TermCategoryBridge.familyCat` is K3's list view, on all lists:
   since `FamHom δs γs` is `TermCategory.Hom (ctxOfList δs) (ctxOfList γs)` (E7), with TermCategory's
@@ -106,6 +108,11 @@ helpers in its sub-namespace `TermCategoryBridge`.
     test objects (`CategoryData.IsProd.mono`);
   - `TermCategoryBridge.isProd_of_isProductIn` reads E6's `IsProductIn` through
     `isProductIn_iff_isProd` and `TermCategoryBridge.isProd_iff`;
+  - the algebra of products is `CategoryData`'s, from #468's S1 on: `TermCategoryBridge.isIso_id`,
+    `cancel_left`, `isProd_postIso`, `isProd_iso` and `isProd_assoc` are wrappers of
+    `CategoryData.isIso_id`, `IsIso.cancel_left`, `IsProd.iso_comp` with `IsProd.swap`,
+    `IsProd.iso` and `IsProd.assoc` in the adapter, the product ones through
+    `TermCategoryBridge.isProd_iff`, every object being a test object;
   - `TermCategoryBridge.famObj_append_isProd` regroups E8's `famObj_isProductIn` (whose source is
     E6's `fox_negPar_canonical`, derived through the adapter from `admCotensor_fox_isProd`) by
     `isProd_assoc`;
@@ -370,6 +377,34 @@ unchanged but for these.
   is or is not stated; and the fixtures' say what they refute. Lines longer than 100 characters are
   broken, with no other change.
 
+**Changes in #468's S1** (the plan of #468's section 2, issuecomment-7278319056, S1, approved with
+its constraints in issuecomment-7285254931). Every name and every statement is unchanged.
+- *`CIsIso` is an abbreviation of the adapter's `IsIso`*,
+  `(comonoidCategory (admStar hMGU)).IsIso f`: a declared change of value and kind, from a
+  definition to an abbreviation, with its type unchanged. It was written out,
+  `∃ g : CHom hMGU Y X, f.comp g = CHom.id Y ∧ g.comp f = CHom.id X`, which is equal to the new
+  value by definition, since `CHom.comp` and `CHom.id` are the adapter's composite and identity
+  (E8). `TermCategoryBridge.cIsIso_iff` keeps its statement and its proof, `Iff.rfl`.
+- *The five product lemmas are wrappers of `CategoryData`'s*, read in the adapter:
+  `TermCategoryBridge.isIso_id` of `CategoryData.isIso_id`; `cancel_left` of
+  `CategoryData.IsIso.cancel_left`; `isProd_postIso` of `IsProd.iso_comp`, on the first factor,
+  then on the second between two exchanges of the factors (`IsProd.swap`); `isProd_iso` of
+  `IsProd.iso`, whose equations over the projections it drops; and `isProd_assoc` of
+  `IsProd.assoc`, whose pairing equations it drops. The product ones go through
+  `TermCategoryBridge.isProd_iff`: the bridge's `IsProd` is over all objects, the adapter's
+  `IsProd (fun _ => True)`, so the generic lemmas' membership hypotheses hold by `trivial`. Their
+  own proofs on `CHom` are deleted. `IsIso.cancel_left`, `IsProd.swap` and `IsProd.assoc` are new,
+  in `LocalisedStellar.CarrableTransfer`, relative to a class of test objects.
+- *Two proofs, changed by the abbreviation* (incidental):
+  `TermCategoryBridge.projection_of_carrable` and `indexDotX_cPullback_or_noCone` take an
+  isomorphism from `reusableIsoFamObj` apart. Its inverse now has the adapter's hom-type, and its
+  equations the adapter's composite and identity, so the two proofs' `obtain`s state the `CHom`
+  forms that the rest of each proof uses (`θ' : CHom hMGU _ Δ` and `θ'.comp θ = CHom.id Δ`, and
+  the like), checked by definition. The proofs are otherwise unchanged.
+- *Docstrings*: `CIsIso`'s and `TermCategoryBridge.cIsIso_iff`'s say that `CIsIso` abbreviates the
+  adapter's `IsIso`, the five lemmas' name the lemmas they wrap, and the paragraphs on `C`'s notions
+  and on the product source say both.
+
 **Imports.** The module imports the two modules that own what it uses and that neither imports,
 minimised by the build and CheckImports, as the probe `Probe/R00BridgeStatements.lean` imported
 their research forms (`Probe/R00GeneralK3.lean` and `Probe/FamMZero.lean`):
@@ -406,9 +441,10 @@ section CNotions
 variable {hMGU}
 
 /-- **An isomorphism of `C`**, TermCategory's `Hom.IsIso` read in `C`: a comonoid morphism with a
-two-sided inverse. It is the adapter's `IsIso` (`TermCategoryBridge.cIsIso_iff`). -/
-def CIsIso {X Y : CObj (admStar hMGU)} (f : CHom hMGU X Y) : Prop :=
-  ∃ g : CHom hMGU Y X, f.comp g = CHom.id Y ∧ g.comp f = CHom.id X
+two-sided inverse. It abbreviates the adapter's `IsIso`, from #468's S1 on
+(`TermCategoryBridge.cIsIso_iff`). -/
+abbrev CIsIso {X Y : CObj (admStar hMGU)} (f : CHom hMGU X Y) : Prop :=
+  (comonoidCategory (admStar hMGU)).IsIso f
 
 /-- **Fox's first projection `π₁ : Γ ⅋ B → Γ`, as an arrow of `C`**: the R00 analogue of
 TermCategory's `fst Γ B`, Fox's `(admCotensor hMGU).parObj Γ B` standing for TermCategory's
@@ -622,70 +658,47 @@ theorem TermCategoryBridge.isProd_of_isProductIn {X Y P : CObj (admStar hMGU)}
     IsProd (⟨p₁, h.1⟩ : CHom hMGU P X) (⟨p₂, h.2.1⟩ : CHom hMGU P Y) :=
   (isProd_iff hMGU _ _).mpr ((isProductIn_iff_isProd ⟨p₁, h.1⟩ ⟨p₂, h.2.1⟩).mp h)
 
-/-- **The identity is an isomorphism.** -/
+/-- **The identity is an isomorphism**: `CategoryData.isIso_id` in the adapter. -/
 theorem TermCategoryBridge.isIso_id (X : CObj (admStar hMGU)) : CIsIso (CHom.id X) :=
-  ⟨CHom.id X, CHom.id_comp _, CHom.id_comp _⟩
+  (comonoidCategory (admStar hMGU)).isIso_id X
 
-/-- **An isomorphism cancels on the left.** -/
+/-- **An isomorphism cancels on the left**: `CategoryData.IsIso.cancel_left` in the adapter. -/
 theorem TermCategoryBridge.cancel_left {X Y Z : CObj (admStar hMGU)} {u : CHom hMGU Y Z}
-    (hu : CIsIso u) {a b : CHom hMGU X Y} (e : u.comp a = u.comp b) : a = b := by
-  obtain ⟨u', -, hu₂⟩ := hu
-  rw [← CHom.id_comp a, ← CHom.id_comp b, ← hu₂, ← CHom.comp_assoc, ← CHom.comp_assoc, e]
+    (hu : CIsIso u) {a b : CHom hMGU X Y} (e : u.comp a = u.comp b) : a = b :=
+  CategoryData.IsIso.cancel_left hu e
 
 /-- **A product stays one after isomorphisms on its factors**: if `P` is a product of `X` and `Y`,
 with `p₁` and `p₂`, and `u : X → X′` and `v : Y → Y′` are isomorphisms, then `P` is a product of
-`X′` and `Y′`, with `u ∘ p₁` and `v ∘ p₂`. -/
+`X′` and `Y′`, with `u ∘ p₁` and `v ∘ p₂`. In the adapter, every object a test object
+(`TermCategoryBridge.isProd_iff`): `CategoryData.IsProd.iso_comp` on the first factor, then on the
+second between two exchanges of the factors (`CategoryData.IsProd.swap`). -/
 theorem TermCategoryBridge.isProd_postIso {X Y X' Y' P : CObj (admStar hMGU)}
     {p₁ : CHom hMGU P X} {p₂ : CHom hMGU P Y} (hP : IsProd p₁ p₂) {u : CHom hMGU X X'}
-    {v : CHom hMGU Y Y'} (hu : CIsIso u) (hv : CIsIso v) : IsProd (u.comp p₁) (v.comp p₂) := by
-  refine ⟨fun Z f g => ?_, fun Z h h' e₁ e₂ => hP.2 Z h h' ?_ ?_⟩
-  · obtain ⟨u', hu₁, -⟩ := hu
-    obtain ⟨v', hv₁, -⟩ := hv
-    obtain ⟨h, e₁, e₂⟩ := hP.1 Z (u'.comp f) (v'.comp g)
-    refine ⟨h, ?_, ?_⟩
-    · rw [← CHom.comp_assoc, e₁, CHom.comp_assoc, hu₁, CHom.id_comp]
-    · rw [← CHom.comp_assoc, e₂, CHom.comp_assoc, hv₁, CHom.id_comp]
-  · rw [← CHom.comp_assoc, ← CHom.comp_assoc] at e₁
-    exact cancel_left hu e₁
-  · rw [← CHom.comp_assoc, ← CHom.comp_assoc] at e₂
-    exact cancel_left hv e₂
+    {v : CHom hMGU Y Y'} (hu : CIsIso u) (hv : CIsIso v) : IsProd (u.comp p₁) (v.comp p₂) :=
+  (isProd_iff hMGU _ _).mpr ((((isProd_iff hMGU _ _).mp hP).iso_comp hu).swap.iso_comp hv).swap
 
 /-- **Two products of the same factors are isomorphic**: the uniqueness of products up to
-isomorphism. -/
+isomorphism, `CategoryData.IsProd.iso` in the adapter, every object a test object
+(`TermCategoryBridge.isProd_iff`), without its equations over the projections. -/
 theorem TermCategoryBridge.isProd_iso {X Y P Q : CObj (admStar hMGU)} {p₁ : CHom hMGU P X}
     {p₂ : CHom hMGU P Y} {q₁ : CHom hMGU Q X} {q₂ : CHom hMGU Q Y} (hP : IsProd p₁ p₂)
     (hQ : IsProd q₁ q₂) : ∃ θ : CHom hMGU P Q, CIsIso θ := by
-  obtain ⟨θ, eθ₁, eθ₂⟩ := hQ.1 P p₁ p₂
-  obtain ⟨η, eη₁, eη₂⟩ := hP.1 Q q₁ q₂
-  refine ⟨θ, η, hQ.2 Q _ _ ?_ ?_, hP.2 P _ _ ?_ ?_⟩
-  · rw [CHom.comp_assoc, eθ₁, eη₁, CHom.comp_id]
-  · rw [CHom.comp_assoc, eθ₂, eη₂, CHom.comp_id]
-  · rw [CHom.comp_assoc, eη₁, eθ₁, CHom.comp_id]
-  · rw [CHom.comp_assoc, eη₂, eθ₂, CHom.comp_id]
+  obtain ⟨θ, hθ, -⟩ :=
+    ((isProd_iff hMGU _ _).mp hP).iso ((isProd_iff hMGU _ _).mp hQ) trivial trivial
+  exact ⟨θ, hθ⟩
 
 /-- **A product of a product is a product of the regrouped factors**: if `P` is a product of `A`
 and `Q` (with `a`, `q`), `Q` one of `B` and `C` (with `b`, `c`), and `T` one of `A` and `B`, then
-`P` is a product of `T` and `C`, with the pairing `⟨a, b ∘ q⟩ : P → T` and `c ∘ q`. -/
+`P` is a product of `T` and `C`, with the pairing `⟨a, b ∘ q⟩ : P → T` and `c ∘ q`.
+`CategoryData.IsProd.assoc` in the adapter, every object a test object
+(`TermCategoryBridge.isProd_iff`), without the pairing's equations. -/
 theorem TermCategoryBridge.isProd_assoc {A B C P Q T : CObj (admStar hMGU)} {a : CHom hMGU P A}
     {q : CHom hMGU P Q} (hP : IsProd a q) {b : CHom hMGU Q B} {c : CHom hMGU Q C}
     (hQ : IsProd b c) {t₁ : CHom hMGU T A} {t₂ : CHom hMGU T B} (hT : IsProd t₁ t₂) :
     ∃ r : CHom hMGU P T, IsProd r (c.comp q) := by
-  obtain ⟨r, er₁, er₂⟩ := hT.1 P a (b.comp q)
-  refine ⟨r, fun Z f g => ?_, fun Z h h' e₁ e₂ => ?_⟩
-  · obtain ⟨k, ek₁, ek₂⟩ := hQ.1 Z (t₂.comp f) g
-    obtain ⟨h, eh₁, eh₂⟩ := hP.1 Z (t₁.comp f) k
-    refine ⟨h, hT.2 Z _ _ ?_ ?_, ?_⟩
-    · rw [CHom.comp_assoc, er₁, eh₁]
-    · rw [CHom.comp_assoc, er₂, ← CHom.comp_assoc, eh₂, ek₁]
-    · rw [← CHom.comp_assoc, eh₂, ek₂]
-  · have ea : a.comp h = a.comp h' := by
-      rw [← er₁, ← CHom.comp_assoc, ← CHom.comp_assoc, e₁]
-    have eb : b.comp (q.comp h) = b.comp (q.comp h') := by
-      rw [CHom.comp_assoc, CHom.comp_assoc, ← er₂, ← CHom.comp_assoc, ← CHom.comp_assoc, e₁]
-    have ec : c.comp (q.comp h) = c.comp (q.comp h') := by
-      rw [CHom.comp_assoc, CHom.comp_assoc]
-      exact e₂
-    exact hP.2 Z h h' ea (hQ.2 Z _ _ eb ec)
+  obtain ⟨r, -, hr⟩ := ((isProd_iff hMGU _ _).mp hP).assoc ((isProd_iff hMGU _ _).mp hQ)
+    ((isProd_iff hMGU _ _).mp hT) trivial
+  exact ⟨r, (isProd_iff hMGU _ _).mpr hr⟩
 
 end Products
 
@@ -978,8 +991,9 @@ section Bridges
 
 variable {E Γ Δ : CObj (admStar hMGU)}
 
-/-- **`CIsIso` is the adapter's `IsIso`**, by definition: `CHom.comp` and `CHom.id` are the
-adapter's composite and identity (E8). -/
+/-- **`CIsIso` is the adapter's `IsIso`**, by definition: `CIsIso` abbreviates it, from #468's S1
+on. Before, `CIsIso` was written out with `CHom.comp` and `CHom.id`, which are the adapter's
+composite and identity (E8), and this held by `Iff.rfl` too. -/
 theorem TermCategoryBridge.cIsIso_iff {X Y : CObj (admStar hMGU)} (f : CHom hMGU X Y) :
     CIsIso f ↔ (comonoidCategory (admStar hMGU)).IsIso f :=
   Iff.rfl
@@ -1460,8 +1474,10 @@ theorem TermCategoryBridge.projection_of_carrable {E Γ : CObj (admStar hMGU)}
     (hp : (comonoidCat hMGU).Carrable (IsReusable hMGU) p) :
     (∃ B, IsReusable hMGU B ∧ ∃ θ : CHom hMGU E ((admCotensor hMGU).parObj Γ B),
       CIsIso θ ∧ (parProj₁ Γ B).comp θ = p) ∨ CIsIso p := by
-  obtain ⟨e₀, es, θE, θE', hE₁, hE₂⟩ := reusableIsoFamObj hMGU E hE
-  obtain ⟨g₀, gs, θΓ, θΓ', hΓ₁, hΓ₂⟩ := reusableIsoFamObj hMGU Γ hΓ
+  obtain ⟨e₀, es, θE, (θE' : CHom hMGU _ E), hE₁, (hE₂ : θE'.comp θE = CHom.id E)⟩ :=
+    reusableIsoFamObj hMGU E hE
+  obtain ⟨g₀, gs, θΓ, (θΓ' : CHom hMGU _ Γ), hΓ₁, (hΓ₂ : θΓ'.comp θΓ = CHom.id Γ)⟩ :=
+    reusableIsoFamObj hMGU Γ hΓ
   have hp' : (comonoidCat hMGU).Carrable (IsReusable hMGU) (θΓ.comp (p.comp θE')) :=
     (hp.comp_iso ⟨θE, hE₂, hE₁⟩).iso_comp ⟨θΓ', hΓ₁, hΓ₂⟩
   obtain ⟨f, hf⟩ := famF_surjective hMGU e₀ es g₀ gs (θΓ.comp (p.comp θE'))
@@ -1684,7 +1700,8 @@ theorem indexDotX_cPullback_or_noCone :
         (∀ D, IsReusable hMGU D → CCone (famF hMGU e [] i [] (famIndexDotX i e)) σ D → False) ∨
           CHasPullback (IsReusable hMGU) (famF hMGU e [] i [] (famIndexDotX i e)) σ := by
   intro i e Δ hΔ σ
-  obtain ⟨d₀, ds, θ, θ', hθ₁, hθ₂⟩ := reusableIsoFamObj hMGU Δ hΔ
+  obtain ⟨d₀, ds, θ, (θ' : CHom hMGU _ Δ), hθ₁, (hθ₂ : θ'.comp θ = CHom.id Δ)⟩ :=
+    reusableIsoFamObj hMGU Δ hΔ
   obtain ⟨s, hs⟩ := famF_surjective hMGU d₀ ds i [] (σ.comp θ')
   have hσ : (famF hMGU d₀ ds i [] s).comp θ = σ := by
     rw [hs, ← CHom.comp_assoc, hθ₂, CHom.comp_id]
