@@ -701,6 +701,78 @@ theorem Carrable.mono {Ob Ob' : 𝒞.Obj → Prop} {E Γ : 𝒞.Obj} {p : 𝒞.H
   exact ((h Δ hΔ (𝒞.comp σ' θ)).transport (CospanEquiv.ofIsos (isIso_id E) ⟨θ, hθ₂, hθ₁⟩
     (𝒞.comp_id p) (by rw [𝒞.assoc, hθ₁, 𝒞.comp_id]))).mono h₁ h₂
 
+/-! ### Slices
+
+The slice over an object `B₀`, through its cones: no slice category is built. Its pullbacks are
+relative to a class `Ob` of stages, as the category's are, and `B₀` need not be in `Ob`. -/
+
+variable (𝒞) in
+/-- **A cone in the slice over `B₀`**, from the stage `(D, d)`, over `p : (E, γ ∘ p) → (Γ, γ)` and
+`σ : (Δ, γ ∘ σ) → (Γ, γ)`: a cone whose first leg is a map over `B₀`. Its second leg then is one
+too (`SliceCone.over_snd`). -/
+structure SliceCone {E Γ Δ B₀ : 𝒞.Obj} (γ : 𝒞.Hom Γ B₀) (p : 𝒞.Hom E Γ) (σ : 𝒞.Hom Δ Γ)
+    (D : 𝒞.Obj) (d : 𝒞.Hom D B₀) extends 𝒞.Cone p σ D where
+  /-- The first leg is a map over `B₀`. -/
+  over : 𝒞.comp (𝒞.comp γ p) fst = d
+
+/-- **The second leg of a cone in the slice is a map over `B₀` too**, since the square
+commutes. -/
+theorem SliceCone.over_snd {E Γ Δ B₀ D : 𝒞.Obj} {γ : 𝒞.Hom Γ B₀} {p : 𝒞.Hom E Γ}
+    {σ : 𝒞.Hom Δ Γ} {d : 𝒞.Hom D B₀} (c : 𝒞.SliceCone γ p σ D d) :
+    𝒞.comp (𝒞.comp γ σ) c.snd = d :=
+  (show 𝒞.comp (𝒞.comp γ σ) c.snd = 𝒞.comp (𝒞.comp γ p) c.fst by
+    rw [𝒞.assoc, 𝒞.assoc, c.comm]).trans c.over
+
+/-- **A pullback cone in the slice over `B₀`**, relative to the class `Ob` of stages: every cone in
+the slice from a stage `(D, d)`, with `D` in `Ob`, factors through it by a unique map over `B₀`. -/
+def SliceCone.IsPullback (Ob : 𝒞.Obj → Prop) {E Γ Δ B₀ P : 𝒞.Obj} {γ : 𝒞.Hom Γ B₀}
+    {p : 𝒞.Hom E Γ} {σ : 𝒞.Hom Δ Γ} {π : 𝒞.Hom P B₀} (c : 𝒞.SliceCone γ p σ P π) : Prop :=
+  ∀ D, Ob D → ∀ (d : 𝒞.Hom D B₀) (e : 𝒞.SliceCone γ p σ D d), ∃ m : 𝒞.Hom D P,
+    (𝒞.comp π m = d ∧ 𝒞.comp c.fst m = e.fst ∧ 𝒞.comp c.snd m = e.snd) ∧
+      ∀ m' : 𝒞.Hom D P, 𝒞.comp π m' = d → 𝒞.comp c.fst m' = e.fst → 𝒞.comp c.snd m' = e.snd →
+        m' = m
+
+variable (𝒞) in
+/-- **`p` has a pullback along `σ` in the slice over `B₀`**, relative to `Ob`: a pullback cone in
+the slice whose apex is in `Ob`. -/
+def HasSlicePullback (Ob : 𝒞.Obj → Prop) {E Γ Δ B₀ : 𝒞.Obj} (γ : 𝒞.Hom Γ B₀) (p : 𝒞.Hom E Γ)
+    (σ : 𝒞.Hom Δ Γ) : Prop :=
+  ∃ P, Ob P ∧ ∃ (π : 𝒞.Hom P B₀) (c : 𝒞.SliceCone γ p σ P π), c.IsPullback Ob
+
+variable (𝒞) in
+/-- **`p : (E, γ ∘ p) → (Γ, γ)` is carrable in the slice over `B₀`**, relative to `Ob`: it has a
+pullback in the slice along every map `σ : (Δ, γ ∘ σ) → (Γ, γ)` from an object of `Ob`. -/
+def SliceCarrable (Ob : 𝒞.Obj → Prop) {E Γ B₀ : 𝒞.Obj} (γ : 𝒞.Hom Γ B₀) (p : 𝒞.Hom E Γ) :
+    Prop :=
+  ∀ Δ, Ob Δ → ∀ σ : 𝒞.Hom Δ Γ, 𝒞.HasSlicePullback Ob γ p σ
+
+/-- **Pullbacks in a slice are the pullbacks of the category**, for the same class of stages: a
+pullback cone's first leg puts it over `B₀`, and a factorisation through a pullback cone is a map
+over `B₀` automatically. -/
+theorem hasSlicePullback_iff (Ob : 𝒞.Obj → Prop) {E Γ Δ B₀ : 𝒞.Obj} (γ : 𝒞.Hom Γ B₀)
+    (p : 𝒞.Hom E Γ) (σ : 𝒞.Hom Δ Γ) : 𝒞.HasSlicePullback Ob γ p σ ↔ 𝒞.HasPullback Ob p σ := by
+  constructor
+  · rintro ⟨P, hP, π, c, hc⟩
+    refine ⟨P, hP, c.toCone, fun D hD e => ?_⟩
+    obtain ⟨m, ⟨-, hm₁, hm₂⟩, hu⟩ := hc D hD _ ⟨e, rfl⟩
+    refine ⟨m, ⟨hm₁, hm₂⟩, fun m' h₁ h₂ => hu m' ?_ h₁ h₂⟩
+    rw [← c.over, 𝒞.assoc]
+    exact congrArg (fun f => 𝒞.comp (𝒞.comp γ p) f) h₁
+  · rintro ⟨P, hP, c, hc⟩
+    refine ⟨P, hP, 𝒞.comp (𝒞.comp γ p) c.fst, ⟨c, rfl⟩, fun D hD d e => ?_⟩
+    obtain ⟨m, ⟨hm₁, hm₂⟩, hu⟩ := hc D hD e.toCone
+    refine ⟨m, ⟨?_, hm₁, hm₂⟩, fun m' _ h₁ h₂ => hu m' h₁ h₂⟩
+    rw [𝒞.assoc]
+    change 𝒞.comp (𝒞.comp γ p) (𝒞.comp c.fst m) = d
+    rw [hm₁]
+    exact e.over
+
+/-- **Carrability in a slice is carrability in the category**, for the same class of stages. -/
+theorem sliceCarrable_iff (Ob : 𝒞.Obj → Prop) {E Γ B₀ : 𝒞.Obj} (γ : 𝒞.Hom Γ B₀)
+    (p : 𝒞.Hom E Γ) : 𝒞.SliceCarrable Ob γ p ↔ 𝒞.Carrable Ob p :=
+  ⟨fun h Δ hΔ σ => (hasSlicePullback_iff Ob γ p σ).mp (h Δ hΔ σ),
+    fun h Δ hΔ σ => (hasSlicePullback_iff Ob γ p σ).mpr (h Δ hΔ σ)⟩
+
 end CategoryData
 
 /-! ## 2. Fully faithful functors between reindexed categories -/
