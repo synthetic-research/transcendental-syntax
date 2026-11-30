@@ -37,7 +37,8 @@ reconstruction in the main library.
   are K3's projections over `δs ++ δs'`, built as `TermCategory.Hom`s, with the probe's index
   arithmetic. It holds for all lists: for nonempty ones it is the binary product of `Fam_×(M)`,
   and with an empty list it concerns C⁺, not R00's objects. In R00's `C` the one product source
-  is E6's `admCotensor_fox_isProd`, and relating the two is a later PR's (E12).
+  is E6's `admCotensor_fox_isProd`, and relating the two is the bridge's,
+  `LocalisedStellar.TermCategoryBridge` (E12: `TermCategoryBridge.isProd_famAppend`).
 - *The identification.* `homOfFamHom` and `famHomOfHom` are the identity between `FamHom δs γs`
   and `TermCategory.Hom (ctxOfList δs) (ctxOfList γs)`; `homFamHom_bijection` (inverse both ways)
   and `homFamHom_functor` (identities and composites preserved) hold by `rfl`; `mIffInM`
@@ -47,10 +48,11 @@ reconstruction in the main library.
 - `homFamHom_bijection` and `homFamHom_functor` record that the two presentations are one: the maps
   are identities, so the statements hold by `rfl`. They are kept as the identification's API.
 - `FamHom.fst`, `FamHom.snd` and `FamHom.pair` are over the list `δs ++ δs'`, not over
-  TermCategory's `Ctx.append`, which has only `fst`. `ctxOfList (δs ++ δs')` and
-  `(ctxOfList δs).append (ctxOfList δs')` are equal only propositionally (their lengths agree by
-  `List.length_append`, a theorem), not by `rfl`; relating the two is a later PR's (the bridge,
-  E12).
+  TermCategory's `Ctx.append`, which has its own `fst`, `snd` and `pair` (the last two added with
+  the bridge, E12). `ctxOfList (δs ++ δs')` and `(ctxOfList δs).append (ctxOfList δs')` are equal
+  only propositionally (their lengths agree by `List.length_append`, a theorem), not by `rfl`;
+  relating the two is the bridge's, `LocalisedStellar.TermCategoryBridge` (E12:
+  `ctxOfList_append`, `TermCategoryBridge.fst_appendIso`, `snd_appendIso` and `pair_appendIso`).
 - `FamHom` is TermCategory's ordinary family `Hom`, between the families `ctxOfList δs` and
   `ctxOfList γs`. It is not `HomZero`, the arrows of the completion with a formal empty object
   (`LocalisedStellar.TermCategoryZero`), which nothing here concerns.
@@ -79,9 +81,10 @@ interpretation of stellar resolution.
 - Anything about R00's `C`: K3 on the literals is `LocalisedStellar.UnaryComposites`, K3 for one
   input is `LocalisedStellar.FamilyProducts` (E8), and K3 for several inputs is
   `LocalisedStellar.FamilyFunctor`, through K3's decomposition in `LocalisedStellar.Decomposition`
-  (E9); the equivalence of `Fam_×(M)` on nonempty families with `C` is a later PR of the package
-  (E12).
-- A relation between `FamHom.fst`, `snd`, `pair` and TermCategory's `fst` over `Ctx.append` (above).
+  (E9); the equivalence of `Fam_×(M)` on nonempty families with `C` is `famF_isEquivalence`, in
+  `LocalisedStellar.TermCategoryBridge` (E12).
+- A relation between `FamHom.fst`, `snd`, `pair` and TermCategory's `fst`, `snd` and `pair` over
+  `Ctx.append`: that is the bridge's (above).
 - That `ctxOfList` and `listOfCtx` are inverse by `rfl`: the second equation is propositional.
 - A category with families, or comprehension.
 

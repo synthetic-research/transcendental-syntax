@@ -187,6 +187,7 @@ import Experiments.LocalisedStellar.Decomposition
 import Experiments.LocalisedStellar.FamilyFunctor
 import Experiments.LocalisedStellar.GeneralMultiCut
 import Experiments.LocalisedStellar.ExplicitRepresentative
+import Experiments.LocalisedStellar.TermCategoryBridge
 import Experiments.LocalisedStellar.NoBinaryProducts
 import Experiments.LocalisedStellar.ErasedMatching
 import Experiments.LocalisedStellar.ErasedStarSites

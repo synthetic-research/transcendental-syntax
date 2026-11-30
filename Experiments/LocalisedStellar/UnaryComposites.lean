@@ -81,8 +81,9 @@ namings, the cut indices (`1`, `3`, `3`, `3`, `2`) and the results.
   It is a conjunction, not a bundled functor (no `FullyFaithfulTransfer` is built), and it says
   nothing about objects: neither that `i ↦ Yᵢ` is injective, nor that `C` is equivalent to
   anything.
-- `unaryF_functor` is functoriality on the hom-sets: identities and composites preserved. It is
-  not a naturality statement.
+- `unaryF_functor` is functoriality on the hom-sets: identities and composites preserved. No
+  naturality theorem is packaged separately: the naturality squares of `F`'s bijections on the
+  hom-sets follow from it by functoriality, a remark not proved here as a separate theorem.
 - `UnaryComposites.…` are the module's helpers, for one-star constellations, their namings, rays
   and variable bounds; they stay in the module's namespace, as the promotion's map puts them.
 
@@ -147,19 +148,20 @@ interpretation of stellar resolution, or that these results hold for Eng–Seill
 qualification.
 
 **What is not claimed.**
-- An equivalence of categories stated as one theorem: that is a later PR's (E12's
-  `famF_isEquivalence`, from `famF_fullyFaithful`, in `LocalisedStellar.FamilyFunctor` (E9), and
-  E12's `reusableIsoFamObj`).
+- An equivalence of categories stated as one theorem: that is `famF_isEquivalence`, in
+  `LocalisedStellar.TermCategoryBridge` (E12), from `famF_fullyFaithful`, in
+  `LocalisedStellar.FamilyFunctor` (E9), and `reusableIsoFamObj` (E12).
 - K3 for nonempty families: for one input in `LocalisedStellar.FamilyProducts` (E8), and for
   several inputs in `LocalisedStellar.FamilyFunctor`, through K3's decomposition in
   `LocalisedStellar.Decomposition` (E9). The empty family is not an object of `C`: a
   terminal completion would be extra structure, which `C` does not have (E6's `noTerminal_C`).
 - The injectivity of `i ↦ Yᵢ`, or of `famObj`, on objects.
 - That the explicit ray order is canonical: classes are up to `~ps`.
-- Naturality of anything: `F` is a bijection on each hom-set with identities and composition
-  preserved, pointwise. No comprehension, no exponential modality, and no natural copying for
-  arbitrary arrows: copying commutes with the comonoid morphisms only, by (M1), which is what makes
-  them arrows of `C`.
+- A naturality theorem packaged separately: `F` is a bijection on each hom-set with identities and
+  composition preserved, and its naturality squares follow from `unaryF_functor` by functoriality
+  (above), a remark not proved here as a separate theorem. No comprehension, no exponential
+  modality, and no natural copying for arbitrary arrows: copying commutes with the comonoid
+  morphisms only, by (M1), which is what makes them arrows of `C`.
 - That Lemma S classifies payloads, copying or discarding, composition, the equality of arrows, or
   fullness: it gives the one star (step 1); (M2), (M1) and Lemma M give the rest.
 - That D2 is used beyond admissible-shaped constellations, or for the congruence of composition.
@@ -1190,8 +1192,9 @@ reaches all of them, is faithful, and preserves identities and composition:
 - `F(t′) ∘ F(t) = F(t′[t/x])`.
 
 So `F` is a bijection from `M(i, i′)` onto the comonoid morphisms `Yᵢ → Yᵢ′`, for each pair `i, i′`,
-preserving identities and composition: fully faithful in that pointwise sense, with no claim about
-objects, naturality or an equivalence of categories. -/
+preserving identities and composition: fully faithful in that sense, on each hom-set, with no
+claim about objects or an equivalence of categories, and no naturality theorem packaged
+separately (its squares follow from the composites by functoriality). -/
 theorem unaryF_fullyFaithful :
     (∀ {i i' : Nat} {t : Term signature} (h : InM i i' t),
         IsCMor (literalObj hMGU i) (literalObj hMGU i') (typedClass hMGU h)) ∧

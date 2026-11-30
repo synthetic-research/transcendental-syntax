@@ -190,6 +190,10 @@ stars of the first constellation holding the cut rays of any number of leaves,
 `LocalisedStellar.ExplicitRepresentative` K3's explicit representative: `famF f` is the class of
 one constellation, one star for each input leaf carrying its outputs, proved admissible and
 identified, not assumed,
+`LocalisedStellar.TermCategoryBridge` the bridge from R00's term category to `C`: F3.4, F3.7 and
+F3.6 without the formal `0`, carried to `C` through K3, and K3 as one equivalence theorem: `famF`,
+with `(i, l) ↦ famObj (i :: l)` on the nonempty families, is fully faithful and essentially
+surjective onto R00's `C`, given as a conjunction,
 `LocalisedStellar.NoBinaryProducts` Q's Theorem 1, no self-products in the sign-tested sector, hence
 no category-wide binary products, `LocalisedStellar.UniformDuplicator` Theorem N2: a duplicator
 with at most one site ray at each site duplicates separately at most one admissible member up to
@@ -405,6 +409,10 @@ of leaves, which is in `LocalisedStellar.GeneralMultiCut`; K3's explicit represe
 `famF f` is the class of one constellation with one star for each input leaf, which carries that
 leaf's outputs, shown admissible and identified, not assumed, which is in
 `LocalisedStellar.ExplicitRepresentative`;
+the bridge from R00's term category to `C`, which carries F3.4, F3.7 and F3.6 without the formal
+`0` to `C` through K3, and K3 as one equivalence theorem, that `famF`, with
+`(i, l) ↦ famObj (i :: l)` on the nonempty families, is a fully faithful and essentially surjective
+functor onto R00's `C`, given as a conjunction, which are in `LocalisedStellar.TermCategoryBridge`;
 Q's Theorem 1, no
 self-products in the sign-tested sector up to `~E`, hence no category-wide binary products, with
 its counts, which is in `LocalisedStellar.NoBinaryProducts`; Theorem N2, that a duplicator with at

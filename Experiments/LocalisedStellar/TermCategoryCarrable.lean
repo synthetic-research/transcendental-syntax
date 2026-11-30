@@ -69,15 +69,15 @@ No `hMGU`.
 
 **Source contract.** As `LocalisedStellar.TermCategory`'s: terms, families and arrows only, with no
 constellation, no execution and no `hMGU`; Fam_×(M) is the term level of the localised stellar
-model's regime R00 ((V0) in #58, C3), and a later PR of the package (E12) carries F3.4 to R00's `C`
-through K3. An experimental alternative (role X), not ES2022 as printed; (c) stays the established
-reconstruction. R00 is one of the regimes investigated (R00, R10, R01 and R11;
-`docs/phase-report-foundational.md`, §2.4); nothing here claims that R00 is the correct
+model's regime R00 ((V0) in #58, C3), and the bridge, `LocalisedStellar.TermCategoryBridge` (E12),
+carries F3.4 to R00's `C` through K3. An experimental alternative (role X), not ES2022 as printed;
+(c) stays the established reconstruction. R00 is one of the regimes investigated (R00, R10, R01 and
+R11; `docs/phase-report-foundational.md`, §2.4); nothing here claims that R00 is the correct
 interpretation of stellar resolution, or that these results hold for Eng–Seiller's calculus without
 qualification.
 
 **What is not claimed.**
-- F3.4 in R00's `C`: that is a later PR's (E12), through K3.
+- F3.4 in R00's `C`: that is `LocalisedStellar.TermCategoryBridge`'s (E12), through K3.
 - Pullbacks among all objects: the stages are a class `Ob`, which each headline fixes (`ObC`,
   `ObCPlus`), or which contains `Y₀` and is closed under `⅋`.
 - More carrable maps in a slice: `sliceCarrable_iff_projection` says that a slice has exactly those

@@ -19,7 +19,7 @@ printed; (c) stays the established reconstruction in the main library.
 
 `FamilyFunctor`: stated with `FamHom`, which abbreviates `TermCategory.Hom` over `ctxOfList` (E7),
 and `CHom`, the arrows of E6's adapter `comonoidCategory (admStar hMGU)` (E8). The equivalence
-theorem is E12's `famF_isEquivalence`, in a later PR of the package.
+theorem is `famF_isEquivalence`, in `LocalisedStellar.TermCategoryBridge` (E12).
 
 **What it proves**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`.
 - *K3 on the literals, on `CHom`* (`unaryF_X`, `unaryF_comp_unaryF`): `F(x) = 1_{Yᵢ}` and
@@ -53,6 +53,10 @@ theorem is E12's `famF_isEquivalence`, in a later PR of the package.
   comonoid morphism `h` is some `F(tₖ) ∘ π_{jₖ}`, by the surjectivity of `decompF`, and the
   `(jₖ, tₖ)` form a hom of `Fam_×(M)` whose image is `h`, by `famF_eq_iff`. Both use
   `decompF_bijective` (`LocalisedStellar.Decomposition`), which the probe took as a hypothesis.
+- *A regression for the input occurrence* (`famF_ne_of_ground_attachment`): for two inputs of one
+  sort `δ`, the homs `[δ, δ] → [γ]` with the ground term `dot (indexTerm γ) (branchTerm .left)`,
+  from the input `0` and from the input `1`, have one term and distinct images under `famF`, by
+  `famF_injective` alone.
 - *The package* (`famF_fullyFaithful`): the conjunction of the three, below.
 - *The empty family of inputs, excluded on purpose* (`famHom_nil_input_fails`), the fixture beside
   the theorems it bounds (PP's §6): `FamHom [] (j :: l′)` is empty, as there is no
@@ -71,8 +75,9 @@ positions is `Decomposition.rays_inj`, in `decompF_injective`: the input positio
 route of the input ray of the star that holds the output ray, whatever the term
 (`LocalisedStellar.Decomposition`'s header). For example, for two inputs of one sort `δ`, the two
 homs `[δ, δ] → [γ]` with the ground term `dot (indexTerm γ) (branchTerm .left)`, from the input `0`
-and from the input `1`, have distinct images under `famF`, from `famF_injective` alone (checked in
-an uncommitted scratch file).
+and from the input `1`, have distinct images under `famF`, from `famF_injective` alone: this is the
+regression `famF_ne_of_ground_attachment`, which the review of #465 (issuecomment-7259865721,
+item 2) asked to keep from E9's scratch check.
 
 **What some names mean, exactly.**
 - `famF_fullyFaithful` is a conjunction of three statements, not a structure or a functor record:
@@ -80,13 +85,16 @@ an uncommitted scratch file).
   identities to identities; and it sends composites to composites. With `famObj` on the objects,
   these say that `famF` is a fully faithful functor from `Fam_×(M)` on the nonempty families into
   `C`, onto the full subcategory on the objects `famObj (i :: l)`, in the standard sense, but stated
-  on K3's list view (`FamHom` between lists `i :: l`), not on TermCategory's objects (E12 reads it
-  through `famHomOfHom`). It is not an equivalence of categories with `C`: that needs every object
-  of `C` isomorphic to some `famObj (i :: l)` (E12's `reusableIsoFamObj`), and the equivalence as
-  one theorem is E12's `famF_isEquivalence`.
-- *Pointwise and functorial.* `famF_injective` and `famF_surjective` are bijections on each
-  hom-set, pointwise; what is functorial is `famF` with `famObj`, by `famF_id` and `famF_comp`.
-  Nothing about naturality in the families is stated beyond these.
+  on K3's list view (`FamHom` between lists `i :: l`), not on TermCategory's objects
+  (`LocalisedStellar.TermCategoryBridge` reads it through `famHomOfHom`). It is not an equivalence
+  of categories with `C`: that needs every object of `C` isomorphic to some `famObj (i :: l)`
+  (`reusableIsoFamObj`, with E6's `cobj_isReusable`), and the equivalence as one theorem is
+  `famF_isEquivalence`, both in `LocalisedStellar.TermCategoryBridge` (E12).
+- *On each hom-set, and functorial.* `famF_injective` and `famF_surjective` are bijections on
+  each hom-set, and `famF` with `famObj` is functorial, by `famF_id` and `famF_comp`. No naturality
+  theorem is packaged separately: the naturality squares of these bijections in both families,
+  `famF (g ∘ f ∘ h) = famF g ∘ famF f ∘ famF h`, follow from `famF_comp` by functoriality, a
+  remark not proved here as a separate theorem.
 - `FamHom δs γs` is TermCategory's ordinary `Hom` from `ctxOfList δs` to `ctxOfList γs` over every
   pair of lists (E7's abbreviation, with K3's accessors `φ`, `t` and `typed`), not `HomZero`, the
   arrows of the completion with a formal empty object. K3 uses it between nonempty lists, where it
@@ -101,7 +109,7 @@ an uncommitted scratch file).
 
 **Hypotheses.** `hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)`, the
 library's assumption that every solvable single equation over `Fin n` admits a principal unifier,
-is the first explicit argument of all 13 declarations, and it is never discharged. Beyond it, and
+is the first explicit argument of all 14 declarations, and it is never discharged. Beyond it, and
 the indices, lists, homs, terms and arrows that each statement names, the theorems assume exactly:
 `decompF_singleton`, the two typings of `t`, over `[i][a]` (`ht`) and over `i` (`ht'`); the others,
 nothing more. In particular `famF_injective`, `famF_surjective` and `famF_fullyFaithful` assume no
@@ -133,31 +141,36 @@ results hold for Eng–Seiller's calculus without qualification.
 - The explicit representative of `F(φ, t)`, the class of the one constellation
   `⊎ⱼ [+pⱼ(x), −q_k(t_k) : φ(k) = j]`: `LocalisedStellar.ExplicitRepresentative` (E10).
 - The equivalence of categories stated as one theorem, and essential surjectivity onto all the
-  objects of `C`: a later PR (E12's `famF_isEquivalence` and `reusableIsoFamObj`).
+  objects of `C`: `famF_isEquivalence` and `reusableIsoFamObj`, in
+  `LocalisedStellar.TermCategoryBridge` (E12).
 - The injectivity of `famObj` on objects, or that the explicit ray order is canonical: classes are
   up to `~ps`.
 - That `famObj []` is terminal, a unit, or an object for the empty family: the fixture refutes K3
   for the empty input family with that junk value, not with every conceivable object for `[]`.
-- Naturality or structure beyond the functoriality that is stated: no functor record, quasi-inverse
-  or natural isomorphism is built; no dependent comprehension, exponential modality or natural
-  copying for arbitrary arrows is stated or suggested; and no terminal object is recovered from
-  unrestricted interaction.
+- Structure beyond the functoriality that is stated: no functor record, quasi-inverse or
+  natural-isomorphism record is built, and no naturality theorem is packaged separately (its
+  squares follow from `famF_comp` by functoriality, a remark not proved here as a separate
+  theorem); no dependent comprehension, exponential modality or natural copying for arbitrary
+  arrows is stated or suggested; and no terminal object is recovered from unrestricted interaction.
 - A product property proved again: the products are E6's and E8's (`famObj_isProduct`,
   `famProj_injective`, `famProj_surjective`, from E6's one product source `admCotensor_fox_isProd`),
   used as stated, and so are E8's results for one input.
 - Anything about other regimes.
 
-**The public surface.** All 13 declarations are public, as the promotion's map keeps them:
+**The public surface.** All 14 declarations are public: the 13 that the promotion's map keeps, and
+the regression `famF_ne_of_ground_attachment`, new in E12's PR (#467):
 - K3 on the literals, on `CHom`: `unaryF_X`, `unaryF_comp_unaryF`;
 - the map: `famF`, `famProj_famF`, `famF_eq_iff`;
 - the functoriality and one input: `famF_id`, `famF_comp`, `decompF_singleton`, `famF_singleton`;
-- the bijectivity and the package: `famF_injective`, `famF_surjective`, `famF_fullyFaithful`;
+- the bijectivity, its regression and the package: `famF_injective`,
+  `famF_ne_of_ground_attachment`, `famF_surjective`, `famF_fullyFaithful`;
 - the fixture: `famHom_nil_input_fails`.
 
-**Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`, and equal, for
-each of the 13, to its research form's: all three for every one, as in the research build's record
-for `famK3F_id`, `famK3F_comp`, `famK3F_singleton`, `famK3F_injective`, `famK3F_surjective` and
-`generalK3`.
+**Axioms** (`#print axioms`): within `propext`, `Classical.choice` and `Quot.sound`. For each of the
+13 ported declarations, equal to its research form's: all three for every one, as in the research
+build's record for `famK3F_id`, `famK3F_comp`, `famK3F_singleton`, `famK3F_injective`,
+`famK3F_surjective` and `generalK3`. The regression, which has no research form, uses all three,
+through `famF_injective`.
 
 **The records** (#58). Agent K stated K3 by hand: between negative `⅋`-products, the comonoid
 morphisms are the typed unary term maps, `C_neg ≃ Fam_×(M)` on nonempty families
@@ -171,7 +184,10 @@ addendum (issuecomment-7237456343, its §5 for the discharges) and PP's gate too
 (issuecomment-7238176614) set their names, contracts and checks. The adapter is the one the reviews
 of #455, #460 and #462 asked for; the reviews of #463 (issuecomment-7257417444) and #464
 (issuecomment-7258382249) asked for the hom-level laws through it with subtype equality, for the
-input occurrence as part of the morphism, and for one input before the general composition.
+input occurrence as part of the morphism, and for one input before the general composition; the
+review of #465 (issuecomment-7259865721) asked to keep the scratch check of the input occurrence as
+a named regression (item 2), and for the wording that no naturality theorem is packaged
+separately, its squares following from functoriality (item 4).
 
 **Changes from the research proofs.** The probes `Probe/R00K3General.lean` (blob 8a3689e, last
 changed in 9f483d5) and `Probe/R00GeneralK3.lean` (blob 2cdba01, last changed in 5afc57a) of branch
@@ -203,6 +219,9 @@ changed in 9f483d5) and `Probe/R00GeneralK3.lean` (blob 2cdba01, last changed in
 - *`famF_eq_iff` and `famProj_famF`*, which PP's addendum (§3) listed as statements that a later
   change of `FamHom` would restate: with E7's abbreviation and accessors their text, type hashes and
   binders are unchanged, equal to their research forms.
+- *A regression is added* (E12's PR, #467): `famF_ne_of_ground_attachment` is new, with no research
+  form and no row in the promotion's map. It is E9's uncommitted scratch check (#465) of the input
+  occurrence, stated as a theorem, as the review of #465 asked (issuecomment-7259865721, item 2).
 - The module header is new. Docstrings are made exact, with no change to any statement: the `CHom`
   laws name the adapter and E7's `unaryF_functor`; `famF`'s, `famF_eq_iff`'s, `famF_id`'s,
   `famF_comp`'s and `famF_singleton`'s say which results they use; the bijections' are no longer
@@ -359,7 +378,8 @@ section Bijectivity
 same pair `(f.φ k, f.t k)`, by the injectivity of `decompF` (`decompF_bijective`), and `FamHom.ext`
 compares both fields. So the input occurrence `f.φ k` is part of the morphism even when `f.t k` is
 ground: two homs that differ only in which of two inputs of one sort an output comes from have
-different images (`Decomposition.rays_inj` separates the inputs by the routes of their rays). -/
+different images (`Decomposition.rays_inj` separates the inputs by the routes of their rays), as
+the regression `famF_ne_of_ground_attachment` checks for a ground term. -/
 theorem famF_injective (i : Nat) (l : List Nat) (j : Nat)
     (l' : List Nat) : Function.Injective (famF hMGU i l j l') := by
   intro f f' e
@@ -372,6 +392,29 @@ theorem famF_injective (i : Nat) (l : List Nat) (j : Nat)
         ((congrArg (CHom.comp (famProj hMGU j l' k)) e).trans (famProj_famF hMGU i l j l' f' k)))
   exact FamHom.ext (funext fun k => congrArg Sigma.fst (hk k))
     (funext fun k => congrArg (fun p => p.2.1) (hk k))
+
+/-- **A regression for the input occurrence** (the review of #465, issuecomment-7259865721,
+item 2): for two inputs of one sort `δ`, the homs `f₀, f₁ : [δ, δ] → [γ]` of `Fam_×(M)` with the
+one ground term `t = dot (indexTerm γ) (branchTerm .left)`, `f₀` reading the output from the input
+`0` and `f₁` from the input `1`, have distinct images under `famF`, by `famF_injective` alone: the
+input occurrence is part of the morphism even when the term is ground. New, with no research row:
+the scratch check of E9's PR (#465), stated as a theorem in E12's (#467). -/
+theorem famF_ne_of_ground_attachment (δ γ : Nat) :
+    let t : Term signature := dot (indexTerm γ) (branchTerm .left)
+    let f₀ : FamHom [δ, δ] [γ] :=
+      ⟨fun _ => ⟨0, by simp [ctxOfList]⟩, fun _ => t,
+        fun ⟨0, _⟩ => TermCategory.M_dot _ _ (TermCategory.oneVar_branchTerm .left)⟩
+    let f₁ : FamHom [δ, δ] [γ] :=
+      ⟨fun _ => ⟨1, by simp [ctxOfList]⟩, fun _ => t,
+        fun ⟨0, _⟩ => TermCategory.M_dot _ _ (TermCategory.oneVar_branchTerm .left)⟩
+    Term.Ground t ∧ f₀.t = f₁.t ∧ famF hMGU δ [δ] γ [] f₀ ≠ famF hMGU δ [δ] γ [] f₁ := by
+  intro t f₀ f₁
+  refine ⟨TermCategory.ground_dot (ground_indexTerm γ) (TermCategory.ground_branchTerm .left),
+    rfl, fun e => ?_⟩
+  have h := congrArg (fun f : FamHom [δ, δ] [γ] => (f.φ ⟨0, by simp⟩).val)
+    (famF_injective hMGU δ [δ] γ [] e)
+  have h01 : (0 : Nat) = 1 := h
+  exact absurd h01 (by decide)
 
 /-- **Fullness**: `famF` is surjective on each hom-set between nonempty families. Every comonoid
 morphism `h : famObj (i :: l) → famObj (j :: l′)` is `famF f` for a hom `f` of `Fam_×(M)`: at each
@@ -397,9 +440,10 @@ comonoid morphisms `famObj (i :: l) → famObj (j :: l′)`, on each hom-set (`f
 `famObj` on the objects, that is a fully faithful functor from `Fam_×(M)` on the nonempty families
 into `C`, onto the full subcategory on the objects `famObj (i :: l)`, stated as these conjuncts on
 K3's list view, not as a functor record. It is not an equivalence of categories with `C`: every
-object of `C` isomorphic to some `famObj (i :: l)`, and the equivalence as one theorem, are a later
-PR's (E12). `famF` is characterised by its projections (`famF_eq_iff`); the identities and
-composition do not need the decomposition, the bijectivity does. -/
+object of `C` isomorphic to some `famObj (i :: l)`, and the equivalence as one theorem, are
+`LocalisedStellar.TermCategoryBridge`'s (E12: `reusableIsoFamObj`, `famF_isEquivalence`). `famF`
+is characterised by its projections (`famF_eq_iff`); the identities and composition do not need
+the decomposition, the bijectivity does. -/
 theorem famF_fullyFaithful :
     (∀ (i : Nat) (l : List Nat) (j : Nat) (l' : List Nat),
         Function.Injective (famF hMGU i l j l') ∧ Function.Surjective (famF hMGU i l j l')) ∧

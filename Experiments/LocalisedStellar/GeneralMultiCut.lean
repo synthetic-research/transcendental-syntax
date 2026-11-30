@@ -221,8 +221,8 @@ minimised by the build and CheckImports. In its closure are E7's `LocalisedStell
 `TestFrames`, `Interpretation`, `SiteColours` and `Core`, with the main library's modules of
 constellations, diagrams and execution (`IndexBijection.ofBijective`,
 `RawConstellation.ofFamilyEquiv`). The probe imported `Probe/R00ExplicitRepStatements.lean`, which
-imports the bridge's probe `Probe/R00Bridge.lean` (a later PR of the package, E12); no declaration
-of the bridge is used here.
+imports the bridge's probe `Probe/R00Bridge.lean` (E12's, `LocalisedStellar.TermCategoryBridge`);
+no declaration of the bridge is used here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

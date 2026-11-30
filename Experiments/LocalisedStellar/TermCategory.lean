@@ -32,9 +32,10 @@ The namespace is `TranscendentalSyntax.MLL.TermCategory`, beside the model's
   `ObCPlus` holds of every family: the objects of C⁺, where the empty family is a formal terminal
   object. That the empty family receives exactly one arrow from each family and sends none to a
   nonempty one follows from the definition of `Hom`; it is not stated as a theorem.
-- *Concatenation*, `Ctx.append Γ B` (written `Γ ⅋ B`), with the first projection `fst Γ B` and
-  `Hom.parId σ B` (`σ ⅋ B`). Agent K's Theorem F (by hand) makes it the product of Fam_×(M); no
-  universal property of it is stated here.
+- *Concatenation*, `Ctx.append Γ B` (written `Γ ⅋ B`), with the projections `fst Γ B` and
+  `snd Γ B`, the pairing `pair f g` and `Hom.parId σ B` (`σ ⅋ B`). Agent K's Theorem F (by hand)
+  makes it the product of Fam_×(M); its universal property is stated by `fst_pair`, `snd_pair` and
+  `pair_fst_snd` (below).
 - *Cones, pullbacks and carrability, relative to a class `Ob : Ctx → Prop` of stages.* A cone over
   `E →p Γ ←σ Δ` from a stage `D` (`Cone`) is a commuting square. A pullback cone
   (`Cone.IsPullback Ob`) is one through which every cone from a stage in `Ob` factors uniquely;
@@ -62,6 +63,11 @@ The namespace is `TranscendentalSyntax.MLL.TermCategory`, beside the model's
   `Hom.comp_assoc`, with extensionality (`Hom.ext`, and pointwise `Hom.ext_iff'`). Isomorphisms
   (`Hom.IsIso`, an arrow with a two-sided inverse) compose (`Hom.IsIso.comp`), and an arrow with the
   term `x` everywhere and a bijective `att` is one (`Hom.isIso_of_bijective`).
+- *Concatenation is a product* (`fst_pair`, `snd_pair`, `pair_fst_snd`): an arrow `Δ → Γ ⅋ B` is
+  exactly the pairing of its two projections, for every family `Δ`; for nonempty families this is
+  the binary product of Fam_×(M), and with an empty one it concerns C⁺. `snd`, `pair` and these
+  three laws are added by the bridge's PR (E12), at the request of the review of #463 (P2), and
+  `LocalisedStellar.TermCategoryBridge` compares K3's list projections with them.
 - *The unused components.* `withUnused φ` is surjective, and injective when `φ` is
   (`withUnused_surjective`, `withUnused_injective`).
 
@@ -95,7 +101,8 @@ morphisms between negative `⅋`-products in R00's `C`: on the literals in
 and for several inputs in `LocalisedStellar.Decomposition` and `LocalisedStellar.FamilyFunctor`
 (E9), with the explicit representative in `LocalisedStellar.ExplicitRepresentative` (E10), with
 `hMGU`, on the library's ray-injective execution (ES2022 Def 2.27 read through ES2020 Def 18 and
-thesis §49.16, with ES2022's correctness); a later PR carries its results to `C` (the bridge, E12).
+thesis §49.16, with ES2022's correctness); the bridge, `LocalisedStellar.TermCategoryBridge` (E12),
+carries its results to `C`.
 R00 is intrinsic polarity, the one-class pole, H3 and static saturation, under the hypotheses H1–H4
 of `LocalisedStellar.Core`'s header. Like the rest of the model, this is an experimental alternative
 in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction
@@ -109,27 +116,27 @@ qualification.
   (K3) is `LocalisedStellar.UnaryComposites`' (E7) on the literals,
   `LocalisedStellar.FamilyProducts`' (E8) for one input and `LocalisedStellar.FamilyFunctor`'s
   (E9) for several inputs, with the explicit representative
-  `LocalisedStellar.ExplicitRepresentative`'s (E10), and that results here hold in `C` is a later
-  PR's (E12).
+  `LocalisedStellar.ExplicitRepresentative`'s (E10), and that results here hold in `C` is
+  `LocalisedStellar.TermCategoryBridge`'s (E12).
 - That `M` is more than its definition: agent K's Lemma M is taken as the definition here, and its
   stellar characterisation, the membership and admissibility of K3's arrows, is in
   `LocalisedStellar.TypedArrows` (E7).
-- The product property of `Ctx.append` and the terminal object of C⁺, as theorems (above).
+- The terminal object of C⁺, as a theorem (above).
 - Pullbacks among all families. The cones, pullbacks and carrability here are relative to a class
   of stages, and they are the term level's own predicates, stated on `Hom` directly. Field for field
   they are `LocalisedStellar.CategoryData`'s (`LocalisedStellar.CarrableTransfer`) read in this
-  category, but no adapter between the two is stated here: a later PR of the package (E12) relates
-  them, as the review of #453 asks.
+  category, but no adapter between the two is stated here: `LocalisedStellar.TermCategoryBridge`
+  (E12) relates them (`TermCategoryBridge.termCat` and its bridges), as the review of #453 asks.
 - A category with families, or comprehension: nothing here defines either.
 - A result of the sources: this is new mathematics from #58's research.
 
-**The public surface** (review 33): all 85 declarations, as the promotion's map keeps them; none is
-private. With the fields of the structures `Ctx` (`len`, `sort`), `Hom` (`att`, `term`, `typed`)
-and `Cone` (`fst`, `snd`, `comm`):
+**The public surface** (review 33): all 90 declarations, the 85 that the promotion's map keeps and
+the five that the bridge's PR (E12) adds; none is private. With the fields of the structures `Ctx`
+(`len`, `sort`), `Hom` (`att`, `term`, `typed`) and `Cone` (`fst`, `snd`, `comm`):
 - the definitions: `M`, `OneVar`, `inst`, `Ctx`, `ObC`, `ObCPlus`, `single`, `Hom`, `Hom.id`,
-  `Hom.comp`, `Hom.IsIso`, `Ctx.append`, `fst`, `Hom.parId`, `Cone`, `Cone.IsPullback`,
-  `HasPullback`, `Carrable`, `unusedList`, `unusedIndex`, `Ctx.unused`, `Ctx.toUnused` and
-  `withUnused`;
+  `Hom.comp`, `Hom.IsIso`, `Ctx.append`, `fst`, `snd`, `pair`, `Hom.parId`, `Cone`,
+  `Cone.IsPullback`, `HasPullback`, `Carrable`, `unusedList`, `unusedIndex`, `Ctx.unused`,
+  `Ctx.toUnused` and `withUnused`;
 - the terms: `dot_ne_var`, `branchTerm_ne_var`, `dot_ne_branchTerm`, `branchTerm_left_ne_right`,
   `indexTerm_ne_left`, `hasVar_dot`, `ground_branchTerm`, `ground_dot`, `inst_X`, `inst_dot`,
   `inst_indexTerm`, `inst_branchTerm`, `inst_inst`, `inst_of_ground`, `subtermAt_branchTerm_cons`,
@@ -141,8 +148,8 @@ and `Cone` (`fst`, `snd`, `comm`):
   `inst_injective`, `not_M_of_subterm_indexTerm` and `M.of_inst`;
 - the category: `Hom.ext`, `Hom.ext_iff'`, `Hom.comp_att`, `Hom.comp_term`, `Hom.id_att`,
   `Hom.id_term`, `Hom.comp_id`, `Hom.id_comp`, `Hom.comp_assoc`, `Hom.IsIso.comp`,
-  `Hom.isIso_of_bijective`, `funext_addCases`, `Ctx.append_sort_castAdd` and
-  `Ctx.append_sort_natAdd`;
+  `Hom.isIso_of_bijective`, `funext_addCases`, `Ctx.append_sort_castAdd`,
+  `Ctx.append_sort_natAdd`, `fst_pair`, `snd_pair` and `pair_fst_snd`;
 - the unused components: `mem_unusedList`, `nodup_unusedList`, `unused_getElem`,
   `getElem_unusedIndex`, `unusedIndex_getElem`, `withUnused_injective` and `withUnused_surjective`.
 
@@ -184,8 +191,10 @@ proofs unchanged but for the following.
   the probe's use of `Ground`'s definition goes through `Term.ground_iff_forall_not_hasVar`; and the
   probe's `subst_subst` and `subst_of_ground` are `SourceDualDescent.subst_subst` and
   `Term.subst_of_ground`.
-- *Docstrings.* The module header is new. `Ctx.append`'s docstring says that no universal property
-  of it is stated here.
+- *Docstrings.* The module header is new. `Ctx.append`'s docstring names its universal property.
+- *Not from the probe*: `snd`, `pair`, `fst_pair`, `snd_pair` and `pair_fst_snd`, added by the
+  bridge's PR (E12) at TermCategory's owner, as the review of #463 (P2) asks for the operations
+  that TermCategory lacked, rather than another category.
 
 **Imports.** `TranscendentalSyntax.FreeTermLifts`, for Lemma U's positions and substitution lemmas
 (`FreeTermLifts.Subterm`, `subtermAt`, `subtermAt_nil`, `subtermAt_app_cons`, `eq_of_subst_eq`,
@@ -647,7 +656,8 @@ theorem funext_addCases {m n : Nat} {α : Type} {f g : Fin (m + n) → α}
     | right j => exact h₂ j
 
 /-- **`Γ ⅋ B`**: the concatenation of two families. Agent K's Theorem F (Fox's theorem in C, by
-hand) makes it the product of `Fam_×(M)`; no universal property of it is stated here. -/
+hand) makes it the product of `Fam_×(M)`; its universal property is `fst_pair`, `snd_pair` and
+`pair_fst_snd`, below. -/
 abbrev Ctx.append (Γ B : Ctx) : Ctx :=
   ⟨Γ.len + B.len, Fin.addCases Γ.sort B.sort⟩
 
@@ -679,6 +689,67 @@ def Hom.parId {Δ Γ : Ctx} (σ : Hom Δ Γ) (B : Ctx) : Hom (Δ.append B) (Γ.a
     | right j =>
         simp only [Fin.addCases_right]
         exact M_X _
+
+/-- **The second projection** `π₂ : Γ ⅋ B → B`: each output of `B` from its own component in the
+second factor, with the term `x`. -/
+def snd (Γ B : Ctx) : Hom (Γ.append B) B where
+  att k := Fin.natAdd Γ.len k
+  term _ := X
+  typed k := by
+    rw [Ctx.append_sort_natAdd]
+    exact M_X _
+
+/-- **The pairing** `⟨f, g⟩ : Δ → Γ ⅋ B`: the outputs of `Γ` as in `f`, those of `B` as in `g`. -/
+def pair {Δ Γ B : Ctx} (f : Hom Δ Γ) (g : Hom Δ B) : Hom Δ (Γ.append B) where
+  att := Fin.addCases f.att g.att
+  term := Fin.addCases f.term g.term
+  typed i := by
+    induction i using Fin.addCases with
+    | left k =>
+        simp only [Fin.addCases_left]
+        exact f.typed k
+    | right j =>
+        simp only [Fin.addCases_right]
+        exact g.typed j
+
+/-- **`π₁ ∘ ⟨f, g⟩ = f`.** -/
+theorem fst_pair {Δ Γ B : Ctx} (f : Hom Δ Γ) (g : Hom Δ B) : (fst Γ B).comp (pair f g) = f := by
+  refine Hom.ext (funext fun k => ?_) (funext fun k => ?_)
+  · show Fin.addCases f.att g.att (Fin.castAdd B.len k) = f.att k
+    exact Fin.addCases_left k
+  · show inst (Fin.addCases f.term g.term (Fin.castAdd B.len k)) X = f.term k
+    exact (inst_X _).trans (Fin.addCases_left k)
+
+/-- **`π₂ ∘ ⟨f, g⟩ = g`.** -/
+theorem snd_pair {Δ Γ B : Ctx} (f : Hom Δ Γ) (g : Hom Δ B) : (snd Γ B).comp (pair f g) = g := by
+  refine Hom.ext (funext fun k => ?_) (funext fun k => ?_)
+  · show Fin.addCases f.att g.att (Fin.natAdd Γ.len k) = g.att k
+    exact Fin.addCases_right k
+  · show inst (Fin.addCases f.term g.term (Fin.natAdd Γ.len k)) X = g.term k
+    exact (inst_X _).trans (Fin.addCases_right k)
+
+/-- **Concatenation is a product**: an arrow into `Γ ⅋ B` is the pairing of its two projections.
+With `fst_pair` and `snd_pair`, the arrows `Δ → Γ ⅋ B` are exactly the pairs of arrows `Δ → Γ` and
+`Δ → B`, for every family `Δ`: for nonempty families this is the binary product of `Fam_×(M)`,
+and with an empty one it concerns C⁺. -/
+theorem pair_fst_snd {Δ Γ B : Ctx} (h : Hom Δ (Γ.append B)) :
+    pair ((fst Γ B).comp h) ((snd Γ B).comp h) = h := by
+  refine Hom.ext (funext_addCases (fun k => ?_) (fun j => ?_))
+    (funext_addCases (fun k => ?_) (fun j => ?_))
+  · show Fin.addCases (fun k => h.att (Fin.castAdd B.len k)) (fun j => h.att (Fin.natAdd Γ.len j))
+      (Fin.castAdd B.len k) = h.att (Fin.castAdd B.len k)
+    exact Fin.addCases_left k
+  · show Fin.addCases (fun k => h.att (Fin.castAdd B.len k)) (fun j => h.att (Fin.natAdd Γ.len j))
+      (Fin.natAdd Γ.len j) = h.att (Fin.natAdd Γ.len j)
+    exact Fin.addCases_right j
+  · show Fin.addCases (fun k => inst (h.term (Fin.castAdd B.len k)) X)
+      (fun j => inst (h.term (Fin.natAdd Γ.len j)) X) (Fin.castAdd B.len k) =
+        h.term (Fin.castAdd B.len k)
+    exact (Fin.addCases_left k).trans (inst_X _)
+  · show Fin.addCases (fun k => inst (h.term (Fin.castAdd B.len k)) X)
+      (fun j => inst (h.term (Fin.natAdd Γ.len j)) X) (Fin.natAdd Γ.len j) =
+        h.term (Fin.natAdd Γ.len j)
+    exact (Fin.addCases_right j).trans (inst_X _)
 
 /-! ## Cones and pullbacks -/
 

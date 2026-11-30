@@ -21,7 +21,7 @@ main library.
 
 `ExplicitRepresentative`: stated with `FamHom`, which abbreviates `TermCategory.Hom` over
 `ctxOfList` (E7), and `CHom`, the arrows of E6's adapter `comonoidCategory (admStar hMGU)` (E8). The
-equivalence theorem is E12's `famF_isEquivalence`, in a later PR of the package.
+equivalence theorem is E12's `famF_isEquivalence`, in `LocalisedStellar.TermCategoryBridge`.
 
 **What it proves**, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`, with its tools
 in the module namespace `ExplicitRepresentative`. Write `N = parList (i :: l)`, with the leaf
@@ -170,7 +170,8 @@ qualification.
 
 **What is not claimed.**
 - The equivalence of categories stated as one theorem, and essential surjectivity onto all the
-  objects of `C`: a later PR (E12's `famF_isEquivalence` and `reusableIsoFamObj`).
+  objects of `C`: E12's `famF_isEquivalence` and `reusableIsoFamObj`, in
+  `LocalisedStellar.TermCategoryBridge`.
 - That the ray order of `explicitRays` is canonical, or that the representative is unique beyond
   `~ps`: other constellations, `~ps` to it, represent the same class.
 - Composites outside the stated hypotheses of `wiredCut_multi` and `wiredCut_genMulti`.
@@ -273,7 +274,7 @@ but for these.
   `Fin (ctxOfList (j′ :: l″)).len`) where the probe's built its structure `FamHom`, with the same
   text, type and fields.
 - The probe's `example`s, on closed homs by `rfl`, are not ported (they are not rows; one of them
-  uses the bridge's `famIndexDotX`, a later PR's).
+  uses the bridge's `famIndexDotX`, E12's).
 - The module header is new. Docstrings are made exact, with no change to any statement: the
   hypotheses `G` and `T₂` are named by the theorems that discharge them (`wiredCut_genMulti`,
   `wiredCut_multi`), and the docstrings no longer say "given `G`"; `explicitRays`' no longer cites
@@ -305,8 +306,9 @@ imports, minimised by the build and CheckImports:
   `genFusedRays` and `wiredCut_genMulti`, and is not in the closure of the first.
 
 The probe `Probe/R00ExplicitRep.lean` imported `Probe/R00ExplicitRepStatements.lean`, which imports
-the bridge's probe `Probe/R00Bridge.lean` (a later PR of the package, E12); no declaration of the
-bridge is used here, and `Probe/R00ExplicitRepFinal.lean` imported both research modules.
+the bridge's probe `Probe/R00Bridge.lean` (E12's, `LocalisedStellar.TermCategoryBridge`); no
+declaration of the bridge is used here, and `Probe/R00ExplicitRepFinal.lean` imported both
+research modules.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
