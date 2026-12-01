@@ -430,6 +430,8 @@ Experiments.CaseTyped.Roles	X
 Experiments.CaseTyped.PointTests	X
 Experiments.CaseTyped.Symmetry	X
 Experiments.CaseTyped.Grounding	X
+Experiments.CaseTyped.TreeComponents	X
+Experiments.CaseTyped.Examples	X
 Experiments.CaseTyped.RelationalInvariance	X
 Experiments.CaseTyped.RefinementCounterexamples	X
 Experiments.ColouredResidualRealisation	X

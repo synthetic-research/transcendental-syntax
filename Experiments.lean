@@ -12,6 +12,8 @@ import Experiments.CaseTyped.Roles
 import Experiments.CaseTyped.PointTests
 import Experiments.CaseTyped.Symmetry
 import Experiments.CaseTyped.Grounding
+import Experiments.CaseTyped.TreeComponents
+import Experiments.CaseTyped.Examples
 import Experiments.CaseTyped.RelationalInvariance
 import Experiments.CaseTyped.RefinementCounterexamples
 import Experiments.ColouredResidualRealisation
