@@ -1387,4 +1387,323 @@ theorem composite_output_vars (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ 
 
 end StarRelation
 
+/-! ## Executions of a site chain whose classes are indexed by choices
+
+`CaseTyped.ChainExecutions` builds the executions of a site chain whose classes are keyed by the
+first slot (`SiteChain.KeyedBy`), as the copy law's cuts are. A composite's classes are not: the
+star of `f` in a class may face several stars of `g` (VDT report l. 215: id_2's output meets both
+guards of η_2). Here the classes are indexed by a family of choices, one per index. -/
+
+namespace SiteChain
+
+variable {X : RawConstellation signature} (C : SiteChain X)
+
+/-- **An execution exists, for classes indexed by choices** (support; ledger S0.exec; candidate
+to move beside `SiteChain.exists_execution`): under `HMGU`, when every valid index is below `M` and
+names a solvable choice, distinct valid indices name distinct choices, and every correct saturated
+diagram follows the choice of a valid index; one star for each valid index, the output star of the
+path it names under a principal solution. With choice, by cases on validity. -/
+theorem exists_execution_of_choices (hMGU : HMGU) (Lcut : StableSite → Prop) (hn : 0 < C.n)
+    {M : Nat} (ch : Nat → Nat → Nat) (valid : Nat → Prop)
+    (hvalid : ∀ m, valid m → m < M ∧ C.Choice (ch m) ∧ ∃ θ, C.ChainSolves θ (ch m))
+    (hsep : ∀ m m', valid m → valid m' → (∀ i, i < C.n → ch m i = ch m' i) → m = m')
+    (hcover : ∀ δ : LinkDiagram X DualD, δ.CorrectSaturated →
+      ∃ m, valid m ∧ ∀ v, δ.map.vertex v = ch m (C.slot (δ.map.vertex v))) :
+    ∃ E, IsExecution DualD Lcut X E := by
+  have hfam : ∀ i : Fin M, ∃ x : Option (Σ δ : LinkDiagram X DualD,
+      ScopedEquation.PrincipalFamilySolution δ.equation),
+      (∀ y, x = some y → y.1.CorrectSaturated ∧
+        ∀ v, y.1.map.vertex v = ch i.val (C.slot (y.1.map.vertex v))) ∧
+      (x.isSome = true ↔ valid i.val) := by
+    intro i
+    by_cases hi : valid i.val
+    · obtain ⟨-, hc, θ, hθ⟩ := hvalid i.val hi
+      obtain ⟨δ, hδ, hv⟩ := C.exists_chainDiagram hn hc hθ
+      obtain ⟨u⟩ := ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
+        (hMGU δ.graph.vertexCount) δ.graph.edgeCount δ.equation hδ.1
+      refine ⟨some ⟨δ, u⟩, fun y hy => ?_, ⟨fun _ => hi, fun _ => rfl⟩⟩
+      cases hy
+      exact ⟨hδ, hv⟩
+    · refine ⟨none, fun y hy => ?_, ⟨fun h => ?_, fun h => absurd h hi⟩⟩
+      · cases hy
+      · cases h
+  obtain ⟨F, hF⟩ := exists_fin_family hfam
+  let E : RawConstellation signature := fun k =>
+    if h : k < M then (F ⟨k, h⟩).map (fun y => y.1.outputStar y.2 Lcut) else none
+  have hlt : ∀ o : E.Occurrence, o.val < M := fun o => by
+    have h := o.property
+    by_cases hk : o.val < M
+    · exact hk
+    · have h' : E o.val = none := dite_eq_right hk
+      rw [h'] at h
+      cases h
+  have hsome : ∀ o : E.Occurrence, (F ⟨o.val, hlt o⟩).isSome = true := fun o => by
+    have h := o.property
+    have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
+      dite_eq_left (hlt o)
+    rw [h', Option.isSome_map] at h
+    exact h
+  let rep : E.Occurrence → LinkDiagram X DualD := fun o => ((F ⟨o.val, hlt o⟩).get (hsome o)).1
+  have hrep : ∀ o, (rep o).CorrectSaturated ∧
+      ∀ v, (rep o).map.vertex v = ch o.val (C.slot ((rep o).map.vertex v)) := fun o =>
+    (hF ⟨o.val, hlt o⟩).1 _ (Option.some_get (hsome o)).symm
+  have hval : ∀ o : E.Occurrence, valid o.val := fun o => (hF ⟨o.val, hlt o⟩).2.mp (hsome o)
+  refine ⟨E, rep, fun o => (hrep o).1, fun o o' hoo => ?_, fun δ hδ => ?_, fun o => ?_⟩
+  · refine Subtype.ext (hsep _ _ (hval o) (hval o') fun i hi => ?_)
+    obtain ⟨line, h₁, -⟩ := C.exists_line (hrep o).1.2
+    obtain ⟨line', h₁', -⟩ := C.exists_line (hrep o').1.2
+    have hss := C.sameSlots_of_isoRel (hrep o').1.2 hoo (line i) (line' i)
+      (by rw [h₁ i hi, h₁' i hi])
+    have e₁ := (hrep o).2 (line i)
+    have e₂ := (hrep o').2 (line' i)
+    rw [h₁ i hi] at e₁
+    rw [h₁' i hi] at e₂
+    rw [← e₁, ← e₂]
+    exact hss
+  · obtain ⟨m, hm, hvm⟩ := hcover δ hδ
+    have hmM := (hvalid m hm).1
+    have hsk : (F ⟨m, hmM⟩).isSome = true := (hF ⟨m, hmM⟩).2.mpr hm
+    have hEk : (E m).isSome = true := by
+      have h' : E m = (F ⟨m, hmM⟩).map (fun y => y.1.outputStar y.2 Lcut) := dite_eq_left hmM
+      rw [h', Option.isSome_map]
+      exact hsk
+    let o : E.Occurrence := ⟨m, hEk⟩
+    refine ⟨o, C.isoRel_of_sameSlots hδ.2 (hrep o).1.2 fun w w' hww' => ?_⟩
+    rw [hvm w, (hrep o).2 w', hww']
+  · refine ⟨((F ⟨o.val, hlt o⟩).get (hsome o)).2, ?_⟩
+    have hE : E o.val = some ((rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut) := by
+      have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
+        dite_eq_left (hlt o)
+      rw [h', option_map_eq_some_get _ _ (hsome o)]
+    have hs : E.starAt o = (rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut :=
+      Option.get_of_eq_some o.property hE
+    rw [hs]
+    exact RawStar.Variant.refl _
+
+/-- **Every execution has finite support, for classes indexed by choices** (support; ledger
+S0.exec; candidate to move beside `SiteChain.supportBelow_of_execution`): an execution's stars
+inject, through their representatives' choices, into the valid indices, which are below `M`. With
+choice (`supportBelow_of_keys`). -/
+theorem supportBelow_of_choices {M : Nat} (ch : Nat → Nat → Nat) (valid : Nat → Prop)
+    (hvalid : ∀ m, valid m → m < M)
+    (hcover : ∀ δ : LinkDiagram X DualD, δ.CorrectSaturated →
+      ∃ m, valid m ∧ ∀ v, δ.map.vertex v = ch m (C.slot (δ.map.vertex v)))
+    {Lcut : StableSite → Prop} {E : RawConstellation signature}
+    (hE : IsExecution DualD Lcut X E) : ∃ N, E.SupportBelow N := by
+  obtain ⟨rep, hcs, hiso, -, -⟩ := hE
+  refine supportBelow_of_keys (M := M)
+    (fun o m => valid m ∧ ∀ v, (rep o).map.vertex v = ch m (C.slot ((rep o).map.vertex v)))
+    (fun o => ?_) (fun o o' m ⟨_, hv⟩ ⟨_, hv'⟩ => ?_)
+  · obtain ⟨m, hm, hv⟩ := hcover (rep o) (hcs o)
+    exact ⟨m, hvalid m hm, hm, hv⟩
+  · exact hiso o o' (C.isoRel_of_sameSlots (hcs o).2 (hcs o').2 fun w w' hww' => by
+      rw [hv w, hv' w', hww'])
+
+end SiteChain
+
+/-! ## Every execution of a composite -/
+
+section Executions
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+  {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The cut sites of a composite** (support; ledger S0.exec): the roots `2` and `3`. -/
+theorem not_cutSites_composite {ℓ : StableSite} (h₂ : ℓ ≠ rootSite 2) (h₃ : ℓ ≠ rootSite 3) :
+    ¬ cutSites (.negAtom b) (2, []) (3, []) ℓ :=
+  fun hc => hc.elim h₂ h₃
+
+/-- **The choice of a composite's index** (support; ledger S0.exec): the index `j + N·k` names the
+star `k` of `f`, the wire and the star `j` of `g`, for `N` a bound of `g`'s support. -/
+def compositeChoice (N m i : Nat) : Nat :=
+  if i = 0 then 4 * (m / N) else if i = 1 then 2 else 2 * (m % N) + 1
+
+/-- **Every correct saturated diagram of a composite follows the choice of its two stars**
+(support; ledger S0.exec): its index is `j + N·k` for its star `k` of `f` and `j` of `g`, below
+`M·N` for bounds `M` and `N` of the two supports, and its choice is solvable. -/
+theorem composite_cover (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true) {M N : Nat}
+    (hM : f.SupportBelow M) (hN : g.SupportBelow N)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hδ : δ.CorrectSaturated) :
+    ∃ m, (m < M * N ∧ (f (m / N)).isSome = true ∧ (g (m % N)).isSome = true ∧
+        ∃ θ, (compositeChain hρ hA hf hfne hB hg hgne).ChainSolves θ (compositeChoice N m)) ∧
+      ∀ v, δ.map.vertex v =
+        compositeChoice N m ((compositeChain hρ hA hf hfne hB hg hgne).slot (δ.map.vertex v)) := by
+  let C := compositeChain hρ hA hf hfne hB hg hgne
+  obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
+    composite_line hρ hA hf hfne hB hg hgne hδ.2
+  have hkM := hM k hk
+  have hjN := hN j hj
+  have hN0 : 0 < N := by omega
+  have hmk : (j + N * k) / N = k := by
+    rw [Nat.add_mul_div_left _ _ hN0, Nat.div_eq_of_lt hjN, Nat.zero_add]
+  have hmj : (j + N * k) % N = j := by
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hjN]
+  have hs₀ : C.slot (δ.map.vertex v₀) = 0 := by
+    show oneCutSlot _ = 0
+    rw [hv₀, oneCutSlot_arrow]
+  have hs₁ : C.slot (δ.map.vertex v₁) = 1 := by
+    show oneCutSlot _ = 1
+    rw [hv₁]
+    rfl
+  have hs₂ : C.slot (δ.map.vertex v₂) = 2 := by
+    show oneCutSlot _ = 2
+    rw [hv₂, oneCutSlot_second]
+  have hch0 : compositeChoice N (j + N * k) 0 = δ.map.vertex v₀ := by
+    rw [hv₀]
+    simp [compositeChoice, hmk]
+  have hch1 : compositeChoice N (j + N * k) 1 = δ.map.vertex v₁ := by
+    rw [hv₁]
+    simp [compositeChoice]
+  have hch2 : compositeChoice N (j + N * k) 2 = δ.map.vertex v₂ := by
+    rw [hv₂]
+    simp [compositeChoice, hmj]
+  refine ⟨j + N * k, ⟨?_, by rw [hmk]; exact hk, by rw [hmj]; exact hj, ?_⟩, fun v => ?_⟩
+  · have h := Nat.mul_le_mul_left N (show k + 1 ≤ M by omega)
+    rw [Nat.mul_add_one, Nat.mul_comm N M] at h
+    omega
+  · obtain ⟨θ, hθ⟩ := C.exists_chainSolves hδ.2 hδ.1
+    refine ⟨θ, fun i hi p t q u hR hL => ?_⟩
+    have hi' : i + 1 < 3 := hi
+    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+    · rw [hch0] at hR
+      rw [hch1] at hL
+      have h := hθ v₀ v₁ (by rw [hs₀, hs₁]) p t q u hR hL
+      rw [hs₀, hs₁] at h
+      exact h
+    · rw [hch1] at hR
+      rw [hch2] at hL
+      have h := hθ v₁ v₂ (by rw [hs₁, hs₂]) p t q u hR hL
+      rw [hs₁, hs₂] at h
+      exact h
+  · rcases hcases v with rfl | rfl | rfl
+    · show _ = compositeChoice N _ (oneCutSlot _)
+      rw [show oneCutSlot (δ.map.vertex v) = 0 from hs₀, hch0]
+    · show _ = compositeChoice N _ (oneCutSlot _)
+      rw [show oneCutSlot (δ.map.vertex v) = 1 from hs₁, hch1]
+    · show _ = compositeChoice N _ (oneCutSlot _)
+      rw [show oneCutSlot (δ.map.vertex v) = 2 from hs₂, hch2]
+
+/-- **A composite's cut has an execution** (support; ledger S0.exec), under `HMGU`: its classes are
+indexed by the solvable pairs of a star of `f` and a star of `g`. -/
+theorem composite_exists_execution (hMGU : HMGU) (hρ : CompositeRelocations ρ₀ ρ₁)
+    (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B) (hg : RcShaped κ (arrowPlacement b c) g)
+    (hgne : ∃ j, (g j).isSome = true) :
+    ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E := by
+  obtain ⟨M, hM⟩ := hf.support
+  obtain ⟨N, hN⟩ := hg.support
+  let C := compositeChain hρ hA hf hfne hB hg hgne
+  refine C.exists_execution_of_choices hMGU _ (show 0 < 3 by decide) (M := M * N)
+    (compositeChoice N)
+    (fun m => m < M * N ∧ (f (m / N)).isSome = true ∧ (g (m % N)).isSome = true ∧
+      ∃ θ, C.ChainSolves θ (compositeChoice N m))
+    (fun m ⟨hm, hfm, hgm, hθ⟩ => ⟨hm, fun i hi => ?_, hθ⟩) (fun m m' hm hm' h => ?_)
+    (fun δ hδ => composite_cover hρ hA hf hfne hB hg hgne hM hN hδ)
+  · have hi' : i < 3 := hi
+    rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl
+    · exact ⟨compositeUnion_isSome_first hfm, oneCutSlot_arrow _⟩
+    · exact ⟨compositeUnion_isSome_wire, by simp [compositeChoice]; rfl⟩
+    · exact ⟨compositeUnion_isSome_second hgm, oneCutSlot_second _⟩
+  · have h0 := h 0 (show 0 < 3 by decide)
+    have h2 := h 2 (show 2 < 3 by decide)
+    simp only [compositeChoice] at h0 h2
+    have e₁ : m / N = m' / N := by simp at h0; omega
+    have e₂ : m % N = m' % N := by simp at h2; omega
+    rw [← Nat.mod_add_div m N, ← Nat.mod_add_div m' N, e₁, e₂]
+
+/-- **Every execution of a composite, star by star** (support; ledger S0.exec): for every
+representative and every principal solution that `IsExecution` admits, each star of the
+execution is, up to `Variant`, the output star of a class through a star `k` of `f` and a star `j`
+of `g`; it has the single-leaf arrow shape, its relation is that of `k` followed by that of `j`
+(`composite_starJointRel_iff`), and its output's variables occur in its input. Two occurrences
+whose classes pass through the same two stars are one. -/
+theorem composite_execution_stars (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    (hC : κ c = some C) (hfd : Determinate (arrowLocation κ a b) (arrowPlacement a b) f)
+    (hgd : Determinate (arrowLocation κ b c) (arrowPlacement b c) g)
+    {E : RawConstellation signature}
+    {rep : E.Occurrence → LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hcs : ∀ o, (rep o).CorrectSaturated) (hiso : ∀ o o', (rep o).IsoRel (rep o') → o = o')
+    (hvar : ∀ o, ∃ u : ScopedEquation.PrincipalFamilySolution (rep o).equation,
+      (E.starAt o).Variant ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, [])))) :
+    (∀ o : E.Occurrence, ∃ (k j : Nat) (sf sg : RawStar signature)
+      (v₀ v₂ : Fin (rep o).graph.vertexCount), f k = some sf ∧ g j = some sg ∧
+      (rep o).map.vertex v₀ = 4 * k ∧ (rep o).map.vertex v₂ = 2 * j + 1 ∧
+      StarShape (rootSite 0) [rootSite 1] (E.starAt o) ∧
+      (∀ w, StarJointRel genSignature (arrowLocation κ a c) (rootSite 0) [rootSite 1]
+          (E.starAt o) w ↔
+        ∃ y, StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1] sf
+            (pairValues (w 0) y) ∧
+          StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1] sg
+            (pairValues y (w 1))) ∧
+      ∀ i t, (E.starAt o).2 i = LocalisedStellar.siteRay false (rootSite 1) t → ∀ x, t.HasVar x →
+        ∃ i' π, (E.starAt o).2 i' = LocalisedStellar.siteRay true (rootSite 0) π ∧ π.HasVar x) ∧
+    ∀ (o o' : E.Occurrence) (k j : Nat) (v₀ v₂ : Fin (rep o).graph.vertexCount)
+      (v₀' v₂' : Fin (rep o').graph.vertexCount), (rep o).map.vertex v₀ = 4 * k →
+      (rep o).map.vertex v₂ = 2 * j + 1 → (rep o').map.vertex v₀' = 4 * k →
+      (rep o').map.vertex v₂' = 2 * j + 1 → o = o' := by
+  have hcut₀ : ¬ cutSites (.negAtom b) (2, []) (3, []) (rootSite 0) :=
+    not_cutSites_composite (by decide) (by decide)
+  have hcut₁ : ¬ cutSites (.negAtom b) (2, []) (3, []) (rootSite 1) :=
+    not_cutSites_composite (by decide) (by decide)
+  refine ⟨fun o => ?_, fun o o' k j v₀ v₂ v₀' v₂' h₀ h₂ h₀' h₂' => ?_⟩
+  · obtain ⟨u, hu⟩ := hvar o
+    obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
+      composite_line hρ hA hf hfne hB hg hgne (hcs o).2
+    obtain ⟨sf, hsf⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨sg, hsg⟩ := Option.isSome_iff_exists.mp hj
+    refine ⟨k, j, sf, sg, v₀, v₂, hsf, hsg, hv₀, hv₂,
+      (composite_starShape hρ hA hf hfne hB hg hgne (hcs o) u hcut₀ hcut₁).variant hu.symm,
+      fun w => ?_, fun i t hi x hx => ?_⟩
+    · rw [← composite_starJointRel_iff hρ hA hf hfne hB hg hgne hC (hcs o) u hcut₀ hcut₁ hv₀ hv₁
+        hv₂ hcases hsf hsg w]
+      exact ⟨StarJointRel.variant genSignature hu, StarJointRel.variant genSignature hu.symm⟩
+    · obtain ⟨π', ρ, hρ'⟩ := hu
+      have hO : ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, []))).2 (π'.forward i) =
+          LocalisedStellar.siteRay false (rootSite 1) (Term.rename ρ.forward t) := by
+        rw [← hρ', hi]
+        rfl
+      obtain ⟨i₁, π₁, hi₁, hπ₁⟩ := composite_output_vars hρ hA hf hfne hB hg hgne hC hfd hgd
+        (hcs o) u hcut₀ hcut₁ hO (hx.rename ρ.forward)
+      have hback : Term.rename ρ.forward ((E.starAt o).2 (π'.backward i₁)) =
+          LocalisedStellar.siteRay true (rootSite 0) π₁ := by
+        rw [hρ', π'.rightInv, hi₁]
+      refine ⟨π'.backward i₁, Term.rename ρ.backward π₁, eq_siteRay_of_rename hback, ?_⟩
+      have h := hπ₁.rename ρ.backward
+      rwa [ρ.leftInv] at h
+  · refine hiso o o' ((compositeChain hρ hA hf hfne hB hg hgne).isoRel_of_sameSlots (hcs o).2
+      (hcs o').2 fun w w' hww' => ?_)
+    -- the star in each slot of a class is fixed by the class's stars of `f` and `g`
+    have hslot : ∀ (δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD), δ.Saturated →
+        ∀ (x₀ x₂ w : Fin δ.graph.vertexCount), δ.map.vertex x₀ = 4 * k →
+          δ.map.vertex x₂ = 2 * j + 1 →
+          δ.map.vertex w = compositeChoice (j + 1) (j + (j + 1) * k) (oneCutSlot (δ.map.vertex w)) := by
+      intro δ hsat x₀ x₂ w hx₀ hx₂
+      have hmk : (j + (j + 1) * k) / (j + 1) = k := by
+        rw [Nat.add_mul_div_left _ _ (show 0 < j + 1 by omega), Nat.div_eq_of_lt (Nat.lt_succ_self j),
+          Nat.zero_add]
+      have hmj : (j + (j + 1) * k) % (j + 1) = j := by
+        rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (Nat.lt_succ_self j)]
+      rcases compositeUnion_slot_of_isSome (δ.map.vertexDefined w) with
+        ⟨h0, -⟩ | ⟨h1, hw⟩ | ⟨h2, -⟩
+      · have hwx : w = x₀ := (compositeChain hρ hA hf hfne hB hg hgne).vertex_eq_of_slot hsat
+          (show oneCutSlot _ = oneCutSlot _ by rw [h0, hx₀, oneCutSlot_arrow])
+        rw [h0, hwx, hx₀]
+        simp [compositeChoice, hmk]
+      · rw [h1, hw]
+        simp [compositeChoice]
+      · have hwx : w = x₂ := (compositeChain hρ hA hf hfne hB hg hgne).vertex_eq_of_slot hsat
+          (show oneCutSlot _ = oneCutSlot _ by rw [h2, hx₂, oneCutSlot_second])
+        rw [h2, hwx, hx₂]
+        simp [compositeChoice, hmj]
+    have e := hslot (rep o) (hcs o).2 v₀ v₂ w h₀ h₂
+    have e' := hslot (rep o') (hcs o').2 v₀' v₂' w' h₀' h₂'
+    rw [e, e']
+    exact congrArg (compositeChoice (j + 1) (j + (j + 1) * k)) hww'
+
+end Executions
+
 end TranscendentalSyntax.MLL.CaseTyped
