@@ -66,12 +66,12 @@ the three the review names.
 **Choice.** Every theorem about a composite uses `Classical.choice`, through the cut union's
 relocations and `composite_functionalMembers` (IC6, D1-b): `calEtaTwo_two_occurrences`,
 `calIdEtaTwo_two_pairs`, `not_caseArrow_calFreshUnit_composite`, `calFreshUnit_composite`,
-`calFreshTwo_composite` and `calFreshTwo_two_pairs`; and so do the two membership facts, `calEtaTwo_arrowSequent` and
-`calFreshOutput_arrowSequent`, through IC6. The constellations and their shape, typing, relation
-and non-determinacy use none: `genValues_two`, `calEtaTwo`, `calFreshOutput`, `calFreshCtx`,
-`calEtaTwo_isSome`, `calEtaTwo_input`, `calEtaTwo_rcShaped`, `calFreshOutput_rayRef`,
-`calFreshStar_rayTyped`, `calFreshOutput_rcShaped`, `calFreshOutput_arrowRel` and
-`not_caseArrow_calFreshOutput`.
+`calFreshTwo_composite` and `calFreshTwo_two_pairs`; and so do the two membership facts,
+`calEtaTwo_arrowSequent` and `calFreshOutput_arrowSequent`, through IC6. The constellations and
+their shape, typing, relation and non-determinacy use none: `genValues_two`, `calEtaTwo`,
+`calFreshOutput`, `calFreshCtx`, `calEtaTwo_isSome`, `calEtaTwo_input`, `calEtaTwo_rcShaped`,
+`calFreshOutput_rayRef`, `calFreshStar_rayTyped`, `calFreshOutput_rcShaped`,
+`calFreshOutput_arrowRel` and `not_caseArrow_calFreshOutput`.
 
 **Ledger** (plan §4). Scope: base. Calibration: every declaration here (G1.comp). Supplied here:
 nothing. Generated here: nothing.
