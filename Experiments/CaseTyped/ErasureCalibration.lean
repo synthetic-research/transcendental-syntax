@@ -2,9 +2,10 @@ import Experiments.CaseTyped.Examples
 import Experiments.CaseTyped.Roles
 import Experiments.CaseTyped.ErasureInvariance
 import Experiments.CaseTyped.TreeCalibration
+import Experiments.LocalisedStellar.GNetConditions
 
 /-!
-# R_c⁺: `~E ⇒ ≃_c` and VH's t7 (c2), calibrated
+# R_c⁺: `~E` against `≃_c`, calibrated
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -12,7 +13,9 @@ reconstruction in the main library. This module calibrates F2's corollary `~E �
 constellations (`equivC_of_erasedEquivalent`, in `CaseTyped.ErasureInvariance`), as the review of
 #483 asks (P2): two regressions which together show that both of its typing hypotheses are needed.
 It also proves the fixture `Fixtures.fixtureT7c2` (VH's t7 (c2)), whose `~E` clause is F2's and
-whose verdict is F3's (the review of #481, §3, and of #483, P2: positive calibration debt).
+whose verdict is F3's (the review of #481, §3, and of #483, P2: positive calibration debt), and the
+fixture `Fixtures.fixtureIdU`, `id_U ≃_c const û` though they are not `~E`, which turns the converse
+`~E` claim from hand evidence into a theorem (the review of #483, P2).
 
 **What it proves.**
 - *Pad-only stars, with blank multiplicity* (`Fixtures.erasure_padOnly_regression`): R00's erasure
@@ -32,6 +35,12 @@ whose verdict is F3's (the review of #481, §3, and of #483, P2: positive calibr
   (`pSh_of_tree_of_labelled`): the pair is in the universe, its skeleton is a tree (the split with
   the test's two stars at its two bundles), `BundleRaysApart` and `BundleRaysReached` hold (only
   `−y(l)` of each alternative has a partner), and `Fixtures.t7Diagram` is correct and saturated.
+- *`id_U ≃_c const û`, which are not `~E`* (`Fixtures.fixtureIdU_holds`): the one-value
+  substitution (`equivC_oneValue`, F2's corollary (c)) takes both `id = [+i(x), −o(x)]` and
+  `const û = [+i(x), −o(û)]` to `[+i(û), −o(û)]`, `û` being the one value of `U`
+  (`Fixtures.eq_hatU_of_isValue`); and a presentation equivalence of their erasures would send `id`'s
+  `−o(x)` to a renaming of it, which no ray of `const û` is
+  (`Fixtures.not_erasedEquivalent_idArrow_constU`, through R00's `presentationEquiv_refMap`).
 - *Support*: the erasure of a constellation given by lists (`Fixtures.erasePlain_stars`), and a pair
   of the universe whose rays are all plain and which has one star passes (`psh_of_plain_single`).
 
@@ -44,8 +53,9 @@ of #481, §3, and #483, P2.
 (`equivC_of_erasedEquivalent`). The other form of repair 6, with plain rays exempt from sorting.
 
 **Axioms.** R00's erasure decides by excluded middle whether a ray is plain, so every theorem that
-mentions `ErasedEquivalent` or `erasePlain` uses `Classical.choice` through those definitions; the
-others use none.
+mentions `ErasedEquivalent` or `erasePlain` uses `Classical.choice` through those definitions; so
+does `Fixtures.equivC_idArrow_constU`, through `equivC_oneValue` (F2's refinement labels decide by
+excluded middle whether a star is an alternative). The others use none.
 
 **Ledger** (plan §4). Scope: base. Calibration: the regressions and their data (S0.interface,
 S0.universe, S0.psh). Support: the erasure of lists and the plain pairs. Supplied here: nothing.
@@ -54,7 +64,8 @@ Generated here: nothing.
 **Imports.** `CaseTyped.ErasureInvariance`, for `~E ⇒ ≃_c` between typed pairs and `keepB`;
 `CaseTyped.Examples`, for `fixtureBlankPair`; `CaseTyped.Roles`, for `ε` passing every point
 (`psh_point_discardStar`, through `pshSymm_holds`); `CaseTyped.TreeCalibration`, for constellations
-given by lists (`Fixtures.typed_stars`, `Fixtures.rayRef_stars`).
+given by lists (`Fixtures.typed_stars`, `Fixtures.rayRef_stars`) and the tree lemma's fixtures'
+helpers; `LocalisedStellar.GNetConditions`, for `presentationEquiv_refMap`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -796,6 +807,142 @@ theorem fixtureT7c2_holds : fixtureT7c2 := by
   exact ⟨hE, psh_iff_of_erasedEquivalent (t7_typed_member (.inl rfl)) t7_typed_test
     (t7_typed_member (.inr rfl)) t7_typed_test hE (LocalisedStellar.ErasedEquivalent.refl _),
     t7_psh⟩
+
+/-! ## `id_U ≃_c const û`, which are not `~E` (`fixtureIdU`) -/
+
+/-- **`û` is a value of `U`** (calibration; ledger S0.pres). -/
+theorem isValue_hatU : IsValue b4Signature sortU hatU :=
+  InTWith.base (S := b4Signature) (c := B4Ctor.u) (us := Fin.elim0) fun i => i.elim0
+
+/-- **`û` is the one value of `U`** (calibration; ledger S0.pres; VH report l. 169, (J-H3c): "the
+singleton U"). -/
+theorem eq_hatU_of_isValue {w : Term signature} (h : IsValue b4Signature sortU w) : w = hatU := by
+  generalize hs : sortU = s at h
+  cases h with
+  | var hv => exact hv.elim
+  | unit => cases hs
+  | inl _ => cases hs
+  | inr _ => cases hs
+  | pair _ _ => cases hs
+  | @base c us _ =>
+      cases c <;> try cases hs
+      unfold hatU
+      congr 1
+      funext i
+      exact i.elim0
+
+/-- **`id = [+i(x), −o(x)]` is typed at `{i : U, o : U}`** (calibration; ledger S0.universe). -/
+theorem typed_idArrow_U : Typed b4Signature (locIO sortU sortU) idArrow :=
+  typed_stars fun s hs => ⟨fun x => if x = 0 then some sortU else none, fun r hr => by
+    rw [List.mem_singleton.mp hs] at hr
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl
+    · exact rayTyped_siteRay_of_sort (.inl rfl) rfl (InTWith.var ⟨rfl, ⟨hatU, isValue_hatU⟩⟩)
+    · exact rayTyped_siteRay_of_sort (.inr rfl) rfl (InTWith.var ⟨rfl, ⟨hatU, isValue_hatU⟩⟩)⟩
+
+/-- **`const û = [+i(x), −o(û)]` is typed at `{i : U, o : U}`** (calibration; ledger
+S0.universe). -/
+theorem typed_constU : Typed b4Signature (locIO sortU sortU) constU :=
+  typed_stars fun s hs => ⟨fun x => if x = 0 then some sortU else none, fun r hr => by
+    rw [List.mem_singleton.mp hs] at hr
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl
+    · exact rayTyped_siteRay_of_sort (.inl rfl) rfl (InTWith.var ⟨rfl, ⟨hatU, isValue_hatU⟩⟩)
+    · exact rayTyped_siteRay_of_sort (.inr rfl) rfl
+        (InTWith.base (S := b4Signature) (c := B4Ctor.u) (us := Fin.elim0) fun i => i.elim0)⟩
+
+/-- **The one-value substitution of `x` by `û` makes `id` and `const û` one constellation**
+(calibration; ledger S0.pres): both become `[+i(û), −o(û)]`. -/
+theorem replaceStar_oneValue_idArrow_constU :
+    replaceStar idArrow 0 [instanceStar (listStar [plusRay (rootSite 0) X, minusRay (rootSite 1) X])
+      (oneValueSubst 0 hatU)] =
+    replaceStar constU 0 [instanceStar (listStar [plusRay (rootSite 0) X,
+      minusRay (rootSite 1) hatU]) (oneValueSubst 0 hatU)] := by
+  have he : eraseStar idArrow 0 = eraseStar constU 0 := by
+    funext k
+    unfold eraseStar
+    split
+    · rfl
+    · rename_i hk
+      obtain ⟨k, rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+      rfl
+  unfold replaceStar
+  rw [he, instanceStar, instanceStar, LocalisedStellar.mapRays_listStar,
+    LocalisedStellar.mapRays_listStar]
+  simp only [List.map_cons, List.map_nil, LocalisedStellar.subst_siteRay,
+    Term.subst_of_ground ground_hatU]
+  rfl
+
+/-- **`id_U ≃_c const û`** (calibration; ledger S0.interface; VH report l. 169, (J-H3c): "Refine
+both guards by u ↦ û (m = 1)"): the one-value substitution (`equivC_oneValue`) takes each to
+`[+i(û), −o(û)]`, `U` having the one value `û`. -/
+theorem equivC_idArrow_constU : EquivC (locIO sortU sortU) idArrow constU := by
+  let Γ : SortCtx b4Signature := fun x => if x = 0 then some sortU else none
+  have hX : ∀ (b : Bool) (ℓ : StableSite), ℓ = rootSite 0 ∨ ℓ = rootSite 1 →
+      RayTyped b4Signature (locIO sortU sortU) Γ (LocalisedStellar.siteRay b ℓ X) := by
+    rintro b ℓ (rfl | rfl)
+    · exact rayTyped_siteRay_of_sort (.inl rfl) rfl (InTWith.var ⟨rfl, ⟨hatU, isValue_hatU⟩⟩)
+    · exact rayTyped_siteRay_of_sort (.inr rfl) rfl (InTWith.var ⟨rfl, ⟨hatU, isValue_hatU⟩⟩)
+  have hΓ₁ : ∀ i, RayTyped b4Signature (locIO sortU sortU) Γ
+      ((listStar [plusRay (rootSite 0) X, minusRay (rootSite 1) X]).2 i) := by
+    intro i
+    rcases i with ⟨_ | _ | k, hk⟩
+    · exact hX _ _ (.inl rfl)
+    · exact hX _ _ (.inr rfl)
+    · exact absurd hk (by show ¬ (_ < 2); omega)
+  have hΓ₂ : ∀ i, RayTyped b4Signature (locIO sortU sortU) Γ
+      ((listStar [plusRay (rootSite 0) X, minusRay (rootSite 1) hatU]).2 i) := by
+    intro i
+    rcases i with ⟨_ | _ | k, hk⟩
+    · exact hX _ _ (.inl rfl)
+    · exact rayTyped_siteRay_of_sort (.inr rfl) rfl
+        (InTWith.base (S := b4Signature) (c := B4Ctor.u) (us := Fin.elim0) fun i => i.elim0)
+    · exact absurd hk (by show ¬ (_ < 2); omega)
+  have h₁ := equivC_oneValue (Φ := idArrow) (i₀ := 0) rfl typed_idArrow_U hΓ₁
+    (mem_starVars.mpr ⟨⟨0, by decide⟩, hasVar_siteRay rfl⟩) rfl isValue_hatU
+    (fun _ hw => eq_hatU_of_isValue hw)
+  have h₂ := equivC_oneValue (Φ := constU) (i₀ := 0) rfl typed_constU hΓ₂
+    (mem_starVars.mpr ⟨⟨0, by decide⟩, hasVar_siteRay rfl⟩) rfl isValue_hatU
+    (fun _ hw => eq_hatU_of_isValue hw)
+  rw [replaceStar_oneValue_idArrow_constU] at h₁
+  exact fun T hT => (h₁ T hT).trans (h₂ T hT).symm
+
+/-- **`id` and `const û` are not `~E`** (calibration; ledger S0.interface): their erasures are
+themselves, and a presentation equivalence would send `id`'s ray `−o(x)` to a renaming of it, which
+`const û`'s rays, `+i(x)` and `−o(û)`, are not. -/
+theorem not_erasedEquivalent_idArrow_constU :
+    ¬ LocalisedStellar.ErasedEquivalent idArrow constU := by
+  intro h
+  obtain ⟨e⟩ := LocalisedStellar.erasedEquivalent_iff_presentationEquivalent.mp h
+  have h₁ : LocalisedStellar.erasePlain idArrow = idArrow := by
+    rw [idArrow, erasePlain_stars]
+    simp only [List.map_cons, List.map_nil, List.filter_cons, keepB_siteRay, ↓reduceIte,
+      List.filter_nil]
+  have h₂ : LocalisedStellar.erasePlain constU = constU := by
+    rw [constU, erasePlain_stars]
+    simp only [List.map_cons, List.map_nil, List.filter_cons, keepB_siteRay, ↓reduceIte,
+      List.filter_nil]
+  rw [h₁, h₂] at e
+  obtain ⟨κ, β, π, hf, -, -, -⟩ := LocalisedStellar.presentationEquiv_refMap e
+  have hr := hf (k := 0) (p := 1) (x := minusRay (rootSite 1) X) rfl
+  rw [constU, rayRef_stars, Option.bind_eq_some_iff] at hr
+  obtain ⟨s, hs, hy⟩ := hr
+  have hs' := List.mem_of_getElem? hs
+  rw [List.mem_singleton] at hs'
+  subst hs'
+  have hy' := List.mem_of_getElem? hy
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hy'
+  rw [LocalisedStellar.rename_siteRay] at hy'
+  rcases hy' with h | h
+  · exact absurd (LocalisedStellar.siteRay_inj h).1 (by decide)
+  · have := (LocalisedStellar.siteRay_inj h).2.2
+    cases this
+
+/-- **`id_U ≃_c const û`, which are not `~E`, proved** (calibration; ledger S0.interface;
+`fixtureIdU`; VH report l. 169, (J-H3c); H report l. 452): so `≃_c` does not imply `~E`, the
+converse of `equivC_of_erasedEquivalent` fails, and the review of #483's hand claim is now a
+theorem. -/
+theorem fixtureIdU_holds : fixtureIdU := ⟨equivC_idArrow_constU, not_erasedEquivalent_idArrow_constU⟩
 
 end Fixtures
 
