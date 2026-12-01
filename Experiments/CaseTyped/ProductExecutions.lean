@@ -684,6 +684,199 @@ theorem starShape_jointStar (u : ScopedEquation.PrincipalUnifier (guardEquation 
         (LocalisedStellar.siteRay_inj hj').1.symm) (by decide)
     · exact Fin.ext (h₁.trans h₂.symm)
 
+variable {L : Location S} {o : StableSite}
+
+/-- **A joint star of typed guards and outputs is typed** (support; ledger S0.universe): under a
+context of the unifier's image (`jointAt_ctx`), its guard is in `T_σ` and its pair of outputs in
+`T_{τ × τ}`. -/
+theorem jointStar_typed_of_ctx {σ τ : CaseSort S.Base} (hip : L.sites i)
+    (hσi : L.sortAt i = some σ) (ho' : L.sites o') (hτo' : L.sortAt o' = some (.prod τ τ))
+    (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) {t₁ t₂ : Term signature}
+    {Γ₁ Γ₂ Γ' : SortCtx S} (hπ₁ : InT S Γ₁ σ π₁) (ht₁ : InT S Γ₁ τ t₁) (ht₂ : InT S Γ₂ τ t₂)
+    (h₁ : ∀ y s, Γ₁ y = some s → InT S Γ' s (jointAt u 0 y))
+    (h₂ : ∀ y s, Γ₂ y = some s → InT S Γ' s (jointAt u 1 y)) :
+    ∀ j, RayTyped S L Γ' ((jointStar i o' u t₁ t₂).2 j) := by
+  intro j
+  rcases jointStar_ray_cases u t₁ t₂ j with ⟨-, he⟩ | ⟨-, he⟩ <;> rw [he]
+  · exact .inl ⟨true, i, _, rfl, hip, .inl ⟨σ, hσi, InTWith.subst hπ₁ fun x s hx => h₁ x s hx.1⟩⟩
+  · exact .inl ⟨false, o', _, rfl, ho', .inl ⟨.prod τ τ, hτo',
+      .pair (InTWith.subst ht₁ fun x s hx => h₁ x s hx.1)
+        (InTWith.subst ht₂ fun x s hx => h₂ x s hx.1)⟩⟩
+
+/-- **The joint tuples of an arrow star** (support; ledger S0.sequent): with its one guard and its
+one output, a tuple is a closed sorted instance of the two. -/
+theorem starJointRel_arrowStar_iff {s : RawStar signature} {π t : Term signature}
+    (ha : IsArrowStar i o s π t) (v : Nat → Term signature) :
+    StarJointRel S L i [o] s v ↔ ∃ Γ : SortCtx S, (∀ j, RayTyped S L Γ (s.2 j)) ∧
+      ∃ α, ClosedSorted S Γ α ∧ Term.subst α π = v 0 ∧ Term.subst α t = v 1 := by
+  obtain ⟨p, q, hp, hq, hpl⟩ := ha
+  have hin : ∀ j π', s.2 j = LocalisedStellar.siteRay true i π' → π' = π := fun j π' hj => by
+    by_cases hjp : j = p
+    · subst hjp
+      exact (LocalisedStellar.siteRay_inj (hj.symm.trans hp)).2.2
+    · by_cases hjq : j = q
+      · subst hjq
+        exact absurd (LocalisedStellar.siteRay_inj (hj.symm.trans hq)).1 (by decide)
+      · have := hpl j hjp hjq
+        rw [hj] at this
+        exact absurd this LocalisedStellar.siteRay_not_plain
+  have hout : ∀ j t', s.2 j = LocalisedStellar.siteRay false o t' → t' = t := fun j t' hj => by
+    by_cases hjq : j = q
+    · subst hjq
+      exact (LocalisedStellar.siteRay_inj (hj.symm.trans hq)).2.2
+    · by_cases hjp : j = p
+      · subst hjp
+        exact absurd (LocalisedStellar.siteRay_inj (hj.symm.trans hp)).1 (by decide)
+      · have := hpl j hjp hjq
+        rw [hj] at this
+        exact absurd this LocalisedStellar.siteRay_not_plain
+  constructor
+  · rintro ⟨Γ, hΓ, α, hα, hi, ho⟩
+    exact ⟨Γ, hΓ, α, hα, hi p π hp, ho 0 (show 0 < 1 by decide) q t hq⟩
+  · rintro ⟨Γ, hΓ, α, hα, hi, ho⟩
+    refine ⟨Γ, hΓ, α, hα, fun j π' hj => ?_, fun n hn j t' hj => ?_⟩
+    · rw [hin j π' hj]
+      exact hi
+    · have hn0 : n = 0 := by simp at hn; exact hn
+      subst hn0
+      rw [hout j t' hj]
+      exact ho
+
+/-- **The joint tuples of a joint star** (support; ledger S0.sequent; TFb's R7, TFb report l. 168;
+the review of #493, §2: the joint relation at `A×A → B×B`): `(x, pair(e₁, e₂))` exactly when
+`(x, e₁)` is a tuple of the first arrow star and `(x, e₂)` of the second, for every principal
+unifier of their guards: (⇒) through the sorted groundings of a closed instance, scope by scope;
+(⇐) through principality (`jointAt_principal`), the two instances agreeing on the guards. -/
+theorem starJointRel_jointStar_iff (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) {σ τ : CaseSort S.Base} {L₁ L₂ : Location S}
+    (hσ₁ : L₁.sortAt i = some σ) (hτ₁ : L₁.sortAt o = some τ) (hi₂ : L₂.sites i)
+    (hσ₂ : L₂.sortAt i = some σ) (ho₂ : L₂.sites o') (hτ₂ : L₂.sortAt o' = some (.prod τ τ))
+    (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) {s₁ s₂ : RawStar signature}
+    {t₁ t₂ : Term signature} (ha₁ : IsArrowStar i o s₁ π₁ t₁) (ha₂ : IsArrowStar i o s₂ π₂ t₂)
+    (hT₁ : StarTyped S L₁ s₁) (hT₂ : StarTyped S L₁ s₂) (v : Nat → Term signature) :
+    StarJointRel S L₂ i [o'] (jointStar i o' u t₁ t₂) v ↔
+      ∃ e₁ e₂, v 1 = pairTerm e₁ e₂ ∧ StarJointRel S L₁ i [o] s₁ (pairValues (v 0) e₁) ∧
+        StarJointRel S L₁ i [o] s₂ (pairValues (v 0) e₂) := by
+  obtain ⟨Γ₁, hΓ₁⟩ := hT₁
+  obtain ⟨Γ₂, hΓ₂⟩ := hT₂
+  have typ : ∀ {s : RawStar signature} {π t : Term signature} {Γ : SortCtx S},
+      IsArrowStar i o s π t → (∀ j, RayTyped S L₁ Γ (s.2 j)) → InT S Γ σ π ∧ InT S Γ τ t :=
+    fun {s π t Γ} ⟨p, q, hp, hq, _⟩ hΓ =>
+      ⟨inT_of_rayTyped hσ₁ (hp ▸ hΓ p), inT_of_rayTyped hτ₁ (hq ▸ hΓ q)⟩
+  obtain ⟨hπ₁, ht₁⟩ := typ ha₁ hΓ₁
+  obtain ⟨hπ₂, ht₂⟩ := typ ha₂ hΓ₂
+  constructor
+  · rintro ⟨Γ, hΓ, ξ, hξ, hin, hout⟩
+    have e₀ := hin ⟨0, show 0 < 2 by decide⟩ _ (jointStar_ray_zero u t₁ t₂)
+    have e₁ := hout 0 (show 0 < 1 by decide) ⟨1, show 1 < 2 by decide⟩ _ (jointStar_ray_one u t₁ t₂)
+    rw [subst_pairTerm] at e₁
+    have hT0 : InT S Γ σ (Term.subst (jointAt u 0) π₁) := by
+      have h := hΓ ⟨0, show 0 < 2 by decide⟩
+      rw [jointStar_ray_zero] at h
+      exact inT_of_rayTyped hσ₂ h
+    have hT1 : InT S Γ (.prod τ τ) (pairTerm (Term.subst (jointAt u 0) t₁)
+        (Term.subst (jointAt u 1) t₂)) := by
+      have h := hΓ ⟨1, show 1 < 2 by decide⟩
+      rw [jointStar_ray_one] at h
+      exact inT_of_rayTyped hτ₂ h
+    obtain ⟨hT1a, hT1b⟩ := InTWith.prod_pairTerm_inv hT1
+    refine ⟨Term.subst ξ (Term.subst (jointAt u 0) t₁), Term.subst ξ (Term.subst (jointAt u 1) t₂),
+      e₁.symm, (starJointRel_arrowStar_iff ha₁ _).mpr ⟨restrictCtx Γ₁ s₁,
+        RayTyped.restrictCtx hΓ₁, O.sortedGrounding (restrictCtx Γ₁ s₁)
+          (fun y => Term.subst ξ (jointAt u 0 y)),
+        O.closedSorted_sortedGrounding (fun x s hx => sortInhabited_of_restrictCtx hΓ₁ hx) _, ?_,
+        ?_⟩, (starJointRel_arrowStar_iff ha₂ _).mpr ⟨restrictCtx Γ₂ s₂,
+        RayTyped.restrictCtx hΓ₂, O.sortedGrounding (restrictCtx Γ₂ s₂)
+          (fun y => Term.subst ξ (jointAt u 1 y)),
+        O.closedSorted_sortedGrounding (fun x s hx => sortInhabited_of_restrictCtx hΓ₂ hx) _, ?_,
+        ?_⟩⟩
+    · have hπ₁' : InT S (restrictCtx Γ₁ s₁) σ π₁ := by
+        obtain ⟨p, -, hp, -, -⟩ := ha₁
+        exact inT_of_rayTyped hσ₁ (hp ▸ RayTyped.restrictCtx hΓ₁ p)
+      rw [O.subst_sortedGrounding_of_isValue hπ₁' (by
+          rw [← SourceDualDescent.subst_subst]
+          exact isValue_subst_of_closedSorted hξ hT0), ← SourceDualDescent.subst_subst]
+      exact e₀
+    · have ht₁' : InT S (restrictCtx Γ₁ s₁) τ t₁ := by
+        obtain ⟨-, q, -, hq, -⟩ := ha₁
+        exact inT_of_rayTyped hτ₁ (hq ▸ RayTyped.restrictCtx hΓ₁ q)
+      rw [O.subst_sortedGrounding_of_isValue ht₁' (by
+          rw [← SourceDualDescent.subst_subst]
+          exact isValue_subst_of_closedSorted hξ hT1a), ← SourceDualDescent.subst_subst]
+      rfl
+    · have hπ₂' : InT S (restrictCtx Γ₂ s₂) σ π₂ := by
+        obtain ⟨p, -, hp, -, -⟩ := ha₂
+        exact inT_of_rayTyped hσ₁ (hp ▸ RayTyped.restrictCtx hΓ₂ p)
+      have hval : Term.subst (fun y => Term.subst ξ (jointAt u 1 y)) π₂ = v 0 := by
+        rw [← SourceDualDescent.subst_subst, ← jointAt_solves u]
+        exact e₀
+      rw [O.subst_sortedGrounding_of_isValue hπ₂' (by
+          rw [hval, ← e₀]
+          exact isValue_subst_of_closedSorted hξ hT0), hval]
+      rfl
+    · have ht₂' : InT S (restrictCtx Γ₂ s₂) τ t₂ := by
+        obtain ⟨-, q, -, hq, -⟩ := ha₂
+        exact inT_of_rayTyped hτ₁ (hq ▸ RayTyped.restrictCtx hΓ₂ q)
+      rw [O.subst_sortedGrounding_of_isValue ht₂' (by
+          rw [← SourceDualDescent.subst_subst]
+          exact isValue_subst_of_closedSorted hξ hT1b), ← SourceDualDescent.subst_subst]
+      rfl
+  · rintro ⟨e₁, e₂, hv1, h₁, h₂⟩
+    obtain ⟨Γ₁', hΓ₁', α₁, hα₁, hπα₁, htα₁⟩ := (starJointRel_arrowStar_iff ha₁ _).mp h₁
+    obtain ⟨Γ₂', hΓ₂', α₂, hα₂, hπα₂, htα₂⟩ := (starJointRel_arrowStar_iff ha₂ _).mp h₂
+    have hπα₁ : Term.subst α₁ π₁ = v 0 := hπα₁
+    have htα₁ : Term.subst α₁ t₁ = e₁ := htα₁
+    have hπα₂ : Term.subst α₂ π₂ = v 0 := hπα₂
+    have htα₂ : Term.subst α₂ t₂ = e₂ := htα₂
+    obtain ⟨hπ₁', ht₁'⟩ := typ ha₁ hΓ₁'
+    obtain ⟨hπ₂', ht₂'⟩ := typ ha₂ hΓ₂'
+    obtain ⟨μ, hμ₁, hμ₂⟩ := jointAt_principal u (hπα₁.trans hπα₂.symm)
+    obtain ⟨Γ', hΓ'₁, hΓ'₂⟩ := jointAt_ctx O K hinh u hπ₁' hπ₂'
+    have hty := jointStar_typed_of_ctx hi₂ hσ₂ ho₂ hτ₂ u hπ₁' ht₁' ht₂' hΓ'₁ hΓ'₂
+    have hm₁ : ∀ t, Term.subst μ (Term.subst (jointAt u 0) t) = Term.subst α₁ t := fun t => by
+      rw [SourceDualDescent.subst_subst]
+      exact Term.subst_congr_hasVar _ _ fun z _ => (hμ₁ z).symm
+    have hm₂ : ∀ t, Term.subst μ (Term.subst (jointAt u 1) t) = Term.subst α₂ t := fun t => by
+      rw [SourceDualDescent.subst_subst]
+      exact Term.subst_congr_hasVar _ _ fun z _ => (hμ₂ z).symm
+    have hv0 : IsValue S σ (v 0) := by
+      rw [← hπα₁]
+      exact isValue_subst_of_closedSorted hα₁ hπ₁'
+    have he₁ : IsValue S τ e₁ := by
+      rw [← htα₁]
+      exact isValue_subst_of_closedSorted hα₁ ht₁'
+    have he₂ : IsValue S τ e₂ := by
+      rw [← htα₂]
+      exact isValue_subst_of_closedSorted hα₂ ht₂'
+    have hpi : ∀ j, (jointStar i o' u t₁ t₂).2 j = LocalisedStellar.siteRay true i
+          (Term.subst (jointAt u 0) π₁) →
+        True := fun _ _ => trivial
+    refine ⟨Γ', hty, O.sortedGrounding Γ' μ,
+      O.closedSorted_sortedGrounding (fun _ s _ => hinh s) μ, fun j π hj => ?_,
+      fun n hn j t hj => ?_⟩
+    · rcases jointStar_ray_cases u t₁ t₂ j with ⟨-, he⟩ | ⟨-, he⟩ <;> rw [he] at hj
+      · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj hj
+        have hT : InT S Γ' σ (Term.subst (jointAt u 0) π₁) := by
+          have h := hty ⟨0, show 0 < 2 by decide⟩
+          rw [jointStar_ray_zero] at h
+          exact inT_of_rayTyped hσ₂ h
+        rw [O.subst_sortedGrounding_of_isValue hT (by rw [hm₁, hπα₁]; exact hv0), hm₁, hπα₁]
+      · exact absurd (LocalisedStellar.siteRay_inj hj).1 (by decide)
+    · have hn0 : n = 0 := by simp at hn; exact hn
+      subst hn0
+      rcases jointStar_ray_cases u t₁ t₂ j with ⟨-, he⟩ | ⟨-, he⟩ <;> rw [he] at hj
+      · exact absurd (LocalisedStellar.siteRay_inj hj).1 (by decide)
+      · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj hj
+        have hT : InT S Γ' (.prod τ τ) (pairTerm (Term.subst (jointAt u 0) t₁)
+            (Term.subst (jointAt u 1) t₂)) := by
+          have h := hty ⟨1, show 1 < 2 by decide⟩
+          rw [jointStar_ray_one] at h
+          exact inT_of_rayTyped hτ₂ h
+        have hval : Term.subst μ (pairTerm (Term.subst (jointAt u 0) t₁)
+            (Term.subst (jointAt u 1) t₂)) = pairTerm e₁ e₂ := by
+          rw [subst_pairTerm, hm₁, hm₂, htα₁, htα₂]
+        rw [O.subst_sortedGrounding_of_isValue hT (by rw [hval]; exact .pair he₁ he₂), hval, hv1]
+
 end Joint
 
 end TranscendentalSyntax.MLL.CaseTyped
