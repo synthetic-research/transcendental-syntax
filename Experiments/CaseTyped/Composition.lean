@@ -387,4 +387,296 @@ def compositeChain (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
 
 end Chain
 
+/-! ## The ports, the lines and the solutions of a composite's diagrams -/
+
+section Lines
+
+variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b c : Nat}
+  {A B C : CaseSort S.Base} {f g : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
+  {hρ : CompositeRelocations ρ₀ ρ₁} {hA : κ a = some A} {hf : RcShaped κ (arrowPlacement a b) f}
+  {hfne : ∃ k, (f k).isSome = true} {hB : κ b = some B} {hg : RcShaped κ (arrowPlacement b c) g}
+  {hgne : ∃ j, (g j).isSome = true}
+
+theorem compositeChain_rPort {k p : Nat} {t : Term signature} :
+    (compositeChain hρ hA hf hfne hB hg hgne).RPort k p t ↔ oneCutSlot k + 1 < 3 ∧
+      (compositeUnion b ρ₀ ρ₁ f g).rayRef k p =
+        some (LocalisedStellar.siteRay false (compositeSite (oneCutSlot k)) t) := Iff.rfl
+
+theorem compositeChain_lPort {k p : Nat} {t : Term signature} :
+    (compositeChain hρ hA hf hfne hB hg hgne).LPort k p t ↔ 0 < oneCutSlot k ∧
+      (compositeUnion b ρ₀ ρ₁ f g).rayRef k p =
+        some (LocalisedStellar.siteRay true (compositeSite (oneCutSlot k - 1)) t) := Iff.rfl
+
+/-- **The right port of a star of `f` is its output** (support; ledger S0.exec). -/
+theorem composite_rPort_first {j p : Nat} {t : Term signature} :
+    (compositeChain hρ hA hf hfne hB hg hgne).RPort (4 * j) p t ↔
+      f.rayRef j p = some (LocalisedStellar.siteRay false (rootSite 1) t) := by
+  rw [compositeChain_rPort, compositeUnion_rayRef_first, oneCutSlot_arrow]
+  constructor
+  · rintro ⟨-, h⟩
+    rcases relocate_arrow_rays hA hf ρ₀ h with ⟨π, he, -⟩ | ⟨t', he, ht', -⟩ | ⟨hp, -⟩
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · rwa [(LocalisedStellar.siteRay_inj he).2.2]
+    · exact absurd hp LocalisedStellar.siteRay_not_plain
+  · intro h
+    refine ⟨by decide, ?_⟩
+    have e := relocate_rayRef_siteRay ρ₀ h
+    rw [hρ.2.1] at e
+    exact e
+
+theorem not_composite_lPort_first {j p : Nat} {t : Term signature} :
+    ¬ (compositeChain hρ hA hf hfne hB hg hgne).LPort (4 * j) p t := fun h => by
+  have h1 := (compositeChain_lPort.mp h).1
+  rw [oneCutSlot_arrow] at h1
+  exact Nat.lt_irrefl 0 h1
+
+theorem composite_rPort_wire {p : Nat} {t : Term signature} :
+    (compositeChain hρ hA hf hfne hB hg hgne).RPort 2 p t ↔ p = 1 ∧ t = X := by
+  rw [compositeChain_rPort]
+  constructor
+  · rintro ⟨-, h⟩
+    rcases compositeUnion_rayRef_cases hρ hA hf hB hg h with
+      ⟨h₄, -⟩ | ⟨-, ⟨-, he⟩ | ⟨rfl, he⟩⟩ | ⟨h1, -⟩
+    · exact absurd h₄ (by decide)
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · exact ⟨rfl, (LocalisedStellar.siteRay_inj he).2.2⟩
+    · exact absurd h1 (by decide)
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨by decide, compositeUnion_rayRef_wire_one⟩
+
+theorem composite_lPort_wire {p : Nat} {t : Term signature} :
+    (compositeChain hρ hA hf hfne hB hg hgne).LPort 2 p t ↔ p = 0 ∧ t = X := by
+  rw [compositeChain_lPort]
+  constructor
+  · rintro ⟨-, h⟩
+    rcases compositeUnion_rayRef_cases hρ hA hf hB hg h with
+      ⟨h₄, -⟩ | ⟨-, ⟨rfl, he⟩ | ⟨-, he⟩⟩ | ⟨h1, -⟩
+    · exact absurd h₄ (by decide)
+    · exact ⟨rfl, (LocalisedStellar.siteRay_inj he).2.2⟩
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · exact absurd h1 (by decide)
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨by decide, compositeUnion_rayRef_wire_zero⟩
+
+theorem not_composite_rPort_second {j p : Nat} {t : Term signature} :
+    ¬ (compositeChain hρ hA hf hfne hB hg hgne).RPort (2 * j + 1) p t := fun h => by
+  have h1 := (compositeChain_rPort.mp h).1
+  rw [oneCutSlot_second] at h1
+  exact absurd h1 (by decide)
+
+/-- **The left port of a star of `g` is its input** (support; ledger S0.exec). -/
+theorem composite_lPort_second {j p : Nat} {u : Term signature} :
+    (compositeChain hρ hA hf hfne hB hg hgne).LPort (2 * j + 1) p u ↔
+      g.rayRef j p = some (LocalisedStellar.siteRay true (rootSite 0) u) := by
+  rw [compositeChain_lPort, compositeUnion_rayRef_second, oneCutSlot_second]
+  constructor
+  · rintro ⟨-, h⟩
+    rcases relocate_arrow_rays hB hg ρ₁ h with ⟨u', he, hu', -⟩ | ⟨s, he, -⟩ | ⟨hp, -⟩
+    · rwa [(LocalisedStellar.siteRay_inj he).2.2]
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · exact absurd hp LocalisedStellar.siteRay_not_plain
+  · intro h
+    refine ⟨by decide, ?_⟩
+    have e := relocate_rayRef_siteRay ρ₁ h
+    rw [hρ.2.2.1] at e
+    exact e
+
+/-- **The line of a saturated diagram of a composite** (support; ledger S0.exec; H's T3 (a), H
+report ll. 260–262: "Every saturated diagram contains exactly one f-star occurrence σ, the wiring
+stars at its cut outputs, and one g-star at each"): a star `k` of `f`, the wire, a star `j` of `g`,
+and no other vertex. -/
+theorem composite_line (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hsat : δ.Saturated) :
+    ∃ (v₀ v₁ v₂ : Fin δ.graph.vertexCount) (k j : Nat),
+      δ.map.vertex v₀ = 4 * k ∧ (f k).isSome = true ∧ δ.map.vertex v₁ = 2 ∧
+        δ.map.vertex v₂ = 2 * j + 1 ∧ (g j).isSome = true ∧ ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ := by
+  let C := compositeChain hρ hA hf hfne hB hg hgne
+  obtain ⟨line, h₁, h₂⟩ := C.exists_line hsat
+  have hon := SiteChain.eq_line h₁ h₂
+  have s0 : oneCutSlot (δ.map.vertex (line 0)) = 0 := h₁ 0 (show 0 < 3 by decide)
+  have s1 : oneCutSlot (δ.map.vertex (line 1)) = 1 := h₁ 1 (show 1 < 3 by decide)
+  have s2 : oneCutSlot (δ.map.vertex (line 2)) = 2 := h₁ 2 (show 2 < 3 by decide)
+  have e0 : δ.map.vertex (line 0) % 4 = 0 ∧ (f (δ.map.vertex (line 0) / 4)).isSome = true := by
+    rcases compositeUnion_slot_of_isSome (δ.map.vertexDefined (line 0)) with
+      ⟨-, h, h'⟩ | ⟨h, -⟩ | ⟨h, -⟩
+    · exact ⟨h, h'⟩
+    · rw [s0] at h; cases h
+    · rw [s0] at h; cases h
+  have e1 : δ.map.vertex (line 1) = 2 := by
+    rcases compositeUnion_slot_of_isSome (δ.map.vertexDefined (line 1)) with
+      ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩
+    · rw [s1] at h; cases h
+    · exact h
+    · rw [s1] at h; cases h
+  have e2 : δ.map.vertex (line 2) % 2 = 1 ∧ (g (δ.map.vertex (line 2) / 2)).isSome = true := by
+    rcases compositeUnion_slot_of_isSome (δ.map.vertexDefined (line 2)) with
+      ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h, h'⟩
+    · rw [s2] at h; cases h
+    · rw [s2] at h; cases h
+    · exact ⟨h, h'⟩
+  refine ⟨line 0, line 1, line 2, δ.map.vertex (line 0) / 4, δ.map.vertex (line 2) / 2, by omega,
+    e0.2, e1, by omega, e2.2, fun v => ?_⟩
+  have hv := hon v
+  have hlt : oneCutSlot (δ.map.vertex v) < 3 := C.slot_lt _ (δ.map.vertexDefined v)
+  rcases (show oneCutSlot (δ.map.vertex v) = 0 ∨ oneCutSlot (δ.map.vertex v) = 1 ∨
+      oneCutSlot (δ.map.vertex v) = 2 by omega) with h | h | h
+  · exact .inl (hv.trans (congrArg line h))
+  · exact .inr (.inl (hv.trans (congrArg line h)))
+  · exact .inr (.inr (hv.trans (congrArg line h)))
+
+/-- **The solutions of a saturated diagram of a composite** (support; ledger S0.exec; H's T3 (b),
+"ψ = mgu{t_i = u_{j_i}}"): `f`'s output payload, the wire's two `X` and `g`'s input payload in one
+chain of equalities. -/
+theorem composite_solves_iff (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hsat : δ.Saturated) {v₀ v₁ v₂ : Fin δ.graph.vertexCount} {k j : Nat}
+    (hv₀ : δ.map.vertex v₀ = 4 * k) (hv₁ : δ.map.vertex v₁ = 2)
+    (hv₂ : δ.map.vertex v₂ = 2 * j + 1) (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂)
+    {ξ : Fin δ.graph.vertexCount → Nat → Term signature} :
+    δ.Solves ξ ↔ (∀ q t, f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+        Term.subst (ξ v₀) t = Term.subst (ξ v₁) X) ∧
+      ∀ q u, g.rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) u) →
+        Term.subst (ξ v₁) X = Term.subst (ξ v₂) u := by
+  let C := compositeChain hρ hA hf hfne hB hg hgne
+  have hs₀ : C.slot (δ.map.vertex v₀) = 0 := by
+    show oneCutSlot _ = 0
+    rw [hv₀, oneCutSlot_arrow]
+  have hs₁ : C.slot (δ.map.vertex v₁) = 1 := by
+    show oneCutSlot _ = 1
+    rw [hv₁]
+    rfl
+  have hs₂ : C.slot (δ.map.vertex v₂) = 2 := by
+    show oneCutSlot _ = 2
+    rw [hv₂, oneCutSlot_second]
+  have hat : ∀ x i, C.slot (δ.map.vertex x) = i →
+      (i = 0 → x = v₀) ∧ (i = 1 → x = v₁) ∧ (i = 2 → x = v₂) := by
+    intro x i hx
+    rcases hcases x with rfl | rfl | rfl
+    · rw [hs₀] at hx
+      subst hx
+      exact ⟨fun _ => rfl, fun h => absurd h (by decide), fun h => absurd h (by decide)⟩
+    · rw [hs₁] at hx
+      subst hx
+      exact ⟨fun h => absurd h (by decide), fun _ => rfl, fun h => absurd h (by decide)⟩
+    · rw [hs₂] at hx
+      subst hx
+      exact ⟨fun h => absurd h (by decide), fun h => absurd h (by decide), fun _ => rfl⟩
+  have hnext : ∀ u w : Fin δ.graph.vertexCount,
+      C.slot (δ.map.vertex w) = C.slot (δ.map.vertex u) + 1 →
+        (u = v₀ ∧ w = v₁) ∨ (u = v₁ ∧ w = v₂) := by
+    intro u w h
+    have hw3 : C.slot (δ.map.vertex w) < 3 := C.slot_lt _ (δ.map.vertexDefined w)
+    rcases Nat.lt_or_ge (C.slot (δ.map.vertex u)) 1 with h0 | h1
+    · exact .inl ⟨(hat u 0 (by omega)).1 rfl, (hat w 1 (by omega)).2.1 rfl⟩
+    · exact .inr ⟨(hat u 1 (by omega)).2.1 rfl, (hat w 2 (by omega)).2.2 rfl⟩
+  constructor
+  · intro hξ
+    refine ⟨fun q t hq => ?_, fun q u hq => ?_⟩
+    · obtain ⟨e, w, hJ⟩ := C.exists_joins_right hsat (u := v₀)
+        (by rw [hs₀]; show 0 + 1 < 3; decide)
+      obtain ⟨-, rfl⟩ | ⟨h, -⟩ := hnext v₀ w hJ.1
+      · refine SiteChain.eq_of_solves hξ hJ (p := q) (q := 0) ?_ ?_
+        · rw [hv₀]
+          exact composite_rPort_first.mpr hq
+        · rw [hv₁]
+          exact composite_lPort_wire.mpr ⟨rfl, rfl⟩
+      · rw [h] at hs₀
+        rw [hs₀] at hs₁
+        cases hs₁
+    · obtain ⟨e, w, hJ⟩ := C.exists_joins_right hsat (u := v₁)
+        (by rw [hs₁]; show 1 + 1 < 3; decide)
+      obtain ⟨h, -⟩ | ⟨-, rfl⟩ := hnext v₁ w hJ.1
+      · rw [h] at hs₁
+        rw [hs₁] at hs₀
+        cases hs₀
+      · refine SiteChain.eq_of_solves hξ hJ (p := 1) (q := q) ?_ ?_
+        · rw [hv₁]
+          exact composite_rPort_wire.mpr ⟨rfl, rfl⟩
+        · rw [hv₂]
+          exact composite_lPort_second.mpr hq
+  · rintro ⟨h₁, h₂⟩
+    refine SiteChain.solves_of_joins (C := C) fun e u w hJ p t q t' hR hL => ?_
+    rcases hnext u w hJ.1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [hv₀] at hR
+      rw [hv₁] at hL
+      obtain ⟨-, rfl⟩ := composite_lPort_wire.mp hL
+      exact h₁ p t (composite_rPort_first.mp hR)
+    · rw [hv₁] at hR
+      rw [hv₂] at hL
+      obtain ⟨-, rfl⟩ := composite_rPort_wire.mp hR
+      exact h₂ q t' (composite_lPort_second.mp hL)
+
+/-- **The free ports of a saturated diagram of a composite** (support; ledger S0.exec): the rays of
+the star of `f` but its output, and those of the star of `g` but its input. -/
+theorem composite_mem_freePorts (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hsat : δ.Saturated) {v₀ v₁ v₂ : Fin δ.graph.vertexCount} {k j : Nat}
+    (hv₀ : δ.map.vertex v₀ = 4 * k) (hv₁ : δ.map.vertex v₁ = 2)
+    (hv₂ : δ.map.vertex v₂ = 2 * j + 1) (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂) {q : δ.Port} :
+    q ∈ δ.freePorts ↔
+      (q.1 = v₀ ∧ ∀ t, f.rayRef k q.2.val ≠
+          some (LocalisedStellar.siteRay false (rootSite 1) t)) ∨
+        (q.1 = v₂ ∧ ∀ u, g.rayRef j q.2.val ≠
+          some (LocalisedStellar.siteRay true (rootSite 0) u)) := by
+  rw [SiteChain.mem_freePorts_iff (C := compositeChain hρ hA hf hfne hB hg hgne) hsat]
+  have h01 : v₀ ≠ v₁ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₀, hv₁] at this
+    omega
+  have h02 : v₀ ≠ v₂ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₀, hv₂] at this
+    omega
+  have h12 : v₁ ≠ v₂ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₁, hv₂] at this
+    omega
+  obtain ⟨v, p⟩ := q
+  show ((∀ t, ¬ (compositeChain hρ hA hf hfne hB hg hgne).RPort (δ.map.vertex v) p.val t) ∧
+      ∀ t, ¬ (compositeChain hρ hA hf hfne hB hg hgne).LPort (δ.map.vertex v) p.val t) ↔
+    (v = v₀ ∧ ∀ t, f.rayRef k p.val ≠ some (LocalisedStellar.siteRay false (rootSite 1) t)) ∨
+      (v = v₂ ∧ ∀ u, g.rayRef j p.val ≠ some (LocalisedStellar.siteRay true (rootSite 0) u))
+  rcases hcases v with rfl | rfl | rfl
+  · rw [hv₀]
+    constructor
+    · rintro ⟨hR, -⟩
+      exact .inl ⟨rfl, fun t ht => hR t (composite_rPort_first.mpr ht)⟩
+    · rintro (⟨-, hR⟩ | ⟨h', -⟩)
+      · exact ⟨fun t ht => hR t (composite_rPort_first.mp ht),
+          fun t ht => not_composite_lPort_first ht⟩
+      · exact absurd h' h02
+  · have hr := δ.rayRef_starAt v p
+    rw [hv₁] at hr ⊢
+    have hp : p.val = 0 ∨ p.val = 1 := by
+      rcases compositeUnion_rayRef_cases hρ hA hf hB hg hr with
+        ⟨h₄, -⟩ | ⟨-, ⟨hp, -⟩ | ⟨hp, -⟩⟩ | ⟨h1, -⟩
+      · exact absurd h₄ (by decide)
+      · exact .inl hp
+      · exact .inr hp
+      · exact absurd h1 (by decide)
+    constructor
+    · rintro ⟨hR, hL⟩
+      rcases hp with hp | hp
+      · exact absurd (composite_lPort_wire.mpr ⟨hp, rfl⟩) (hL X)
+      · exact absurd (composite_rPort_wire.mpr ⟨hp, rfl⟩) (hR X)
+    · rintro (⟨h', -⟩ | ⟨h', -⟩)
+      · exact absurd h'.symm h01
+      · exact absurd h' h12
+  · rw [hv₂]
+    constructor
+    · rintro ⟨-, hL⟩
+      exact .inr ⟨rfl, fun u hu => hL u (composite_lPort_second.mpr hu)⟩
+    · rintro (⟨h', -⟩ | ⟨-, hL⟩)
+      · exact absurd h'.symm h02
+      · exact ⟨fun t ht => not_composite_rPort_second ht,
+          fun u hu => hL u (composite_lPort_second.mp hu)⟩
+
+end Lines
+
 end TranscendentalSyntax.MLL.CaseTyped
