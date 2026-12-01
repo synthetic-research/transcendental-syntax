@@ -1,0 +1,682 @@
+import Experiments.CaseTyped.Composition
+import Experiments.CaseTyped.Realisation
+
+/-!
+# R_c⁺: the category of case-defined arrows, and `M_c^gen ≃ FinSet_{≠∅}`
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the plan's base follow-up `M_c^gen ≃
+FinSet_{≠∅}` (issuecomment-7284732686, §3, "Base follow-ups"), as the review of #496 asks for it:
+"bundle the quotient category and full/faithful/essentially-surjective comparison to finite
+nonempty sets using #495 plus #492. Keep HMGU explicit; do not replace operational composition with
+relational composition. Distinguish generated object types from arbitrary finite nonempty sets and
+account for the fixed typing assignment/indexing." It proves the target `arrowCategoryEquivFinSet`
+of `CaseTyped.Targets`.
+
+**What it proves.**
+- *The typing is immaterial* (`arrowLocation_congr`, `caseArrow_congr`; at the fixed typing,
+  `arrowLocation_arrowTyping` and `caseArrow_arrowTyping_iff`). The location of `⊢ A^⊥, B` reads
+  the assignment `κ` at its two atoms only, and so do its case-defined arrows: R_c-shape and
+  determinacy read the placement through its sites and signs, which do not depend on the atoms'
+  indices (`placedSites_arrow_congr`, `placedSign_arrow_congr`, `inputSite_arrow_congr`,
+  `inputRayAt_arrow_congr`, `admissibleShaped_arrow_congr`, `rcShaped_arrow_congr`,
+  `determinate_arrow_congr`, `rcAdmissible_arrow_congr`), and membership reads it through the
+  literals' interpretations, which at a case-typed atom read only its sort
+  (`arrowSequent_congr`). The atom of a cut is immaterial to its composites, by definition
+  (`compositeExecution_cutAtom`): R00's wiring reads only the leaves of the cut formula.
+- *The category, at the fixed typing*, from the composition targets of D-3 at a typing of three or
+  four atoms, transported by the above: composites exist under `HMGU`
+  (`exists_composite_arrowTyping`), each is a case-defined arrow with relation `R_g ∘ R_f`
+  (`composite_arrowTyping`, Lemma A), `≃_c` is a congruence (`composite_congr_arrowTyping`), the
+  identity is a unit (`units_arrowTyping`), and composition is associative (`assoc_arrowTyping`).
+- *The comparison with FinSet_{≠∅}*:
+  - `V_A`, listed by `genValues`, is a finite nonempty set (`enumeratesValues_genValues`,
+    `length_genValues_pos`);
+  - `R_f` is a function `V_A → V_B` (`valueFunction_arrowRel`): its pairs are values
+    (`isValue_of_arrowRel`), it is total, a member being exhaustive (IC6), and functional, `f` being
+    determinate (`caseArrow_functional`);
+  - two case-defined arrows are `≃_c` iff their functions are equal (D1-b at the fixed typing,
+    `equivC_iff_arrowRel_arrowTyping`);
+  - the identity's function is the diagonal (`arrowRel_identity`);
+  - it is full: the ground split of a map of terms with closed outputs is a case-defined arrow
+    whose function is the map (`caseArrow_groundSplit_values`): R_c-shaped
+    (`rcShaped_groundSplit`), determinate, having no variable, and a member, being exhaustive (IC6
+    on R_c-shaped arrows); every function, given by its graph, is read as such a map by finite
+    choice (`exists_fun_of_forall_mem`, `exists_caseArrow_of_valueFunction`);
+  - it is essentially surjective: `N_{k+1} = 1 + N_k`, with `N_1 = 1`, has `k + 1` values
+    (`sizedType`, `length_genValues_sizedType`, `exists_enumeratesValues`).
+- *The target*: `arrowCategoryEquivFinSet_holds`.
+- *Objects are syntax* (calibration): two generated types with as many values are isomorphic in
+  `M_c^gen` (`isomorphic_of_length_genValues_eq`), and `(1 + 1) + 1` and `1 + (1 + 1)` are two
+  distinct objects, isomorphic (`sumAssoc_isomorphic`).
+
+**Source contract.** The #58 records by comment id, and the reports of the Gate 0 notes, cited by
+the plan's labels (§0).
+- TS's record 7229504670, §3, l. 73: "The comparison functor to FinSet is faithful (by separation)
+  and full (by full splits). Every nonempty size is generated, so M_c^gen ≃ FinSet_{≠∅}"; l. 77,
+  "objects: they are syntax, and (1+1)+1 ≠ 1+(1+1), though the two are isomorphic". VTs confirmed
+  it: record 7230621504, l. 42, "Lemma U, and adequacy, M_c^gen ≃ FinSet_{≠∅}".
+- TFb's record 7230026267 §3, l. 103: "uniqueness, terminality and M_c^gen ≃ FinSet_{≠∅}, by
+  separation, with FinSet as an oracle only"; TFb's report §1.1, l. 127: "the comparison is full
+  (every function is a ground split), faithful (R2), and essentially surjective (every size n ≥ 1
+  is a generated type). FinSet is used as an oracle only".
+- Review 32, 7235747978, l. 11: "What it reconstructs is finite, set-level dependent mathematics:
+  M_c^gen ≃ FinSet_{≠∅}".
+- IK's report: l. 84, "Its finite part is FinSet_{≠∅}"; l. 113, "M_c^gen ≃ FinSet_{≠∅} is
+  unchanged, as the full subcategory of M_c^N on finite types"; l. 308, "every function between
+  finite sets is given by a ground split".
+- DT's report §1.10, ll. 330–332 (the K3 analogue, and composition on its classes), with the DT/GC
+  record 7236434619 §2, l. 86: "The comonoid morphisms are exactly the functions, and they form
+  M_c^gen"; and the synthesis 7240184179 §4, l. 72, whose "the comonoid morphisms as the
+  functions" is the ledger's G1.cmor.
+- The review of #496, its follow-ups, quoted above.
+
+**What is not claimed.**
+- That the arrows are the classes of all the members of `⊢ A^⊥, B`: they are those of the
+  case-defined arrows, though every member satisfying the copy law is `≃_c` to one
+  (`CaseTyped.Members`), and members that are not functional compose only into total relations
+  (GC's `Ex_sl`, not here).
+- Finite nonempty sets as objects: the objects are generated types, syntax; `(1 + 1) + 1` and
+  `1 + (1 + 1)` are two of them (`sumAssoc_isomorphic`). The comparison is an equivalence through
+  its essential surjectivity, not an isomorphism of categories, and no inverse functor is built.
+- That composition is relational: it is execution, `CompositeExecution`, existing under `HMGU`;
+  relational composition is only what the comparison computes from it.
+- Products, coproducts and universal properties (TFb's R7, later); the empty type; anything
+  univalent; `⅋`-stages; generic points.
+
+**Choices made here.**
+- *The typing* is fixed by `arrowTyping` (`CaseTyped.Targets`) and proved immaterial, rather than
+  quantified over: a hom-set then depends on its two types alone.
+- *The laws* are read off D-3's targets at the typing of three or four atoms,
+  `fun n => [A, B, C][n]?`, where those targets put all the factors; the typing lemmas carry them
+  to the fixed typing, with the cut's atom changed by `compositeExecution_cutAtom`.
+- *FinSet's functions are graphs* (`ValueFunction`), so the arrow map needs no choice; fullness
+  reads a map of terms off a graph by finite choice over `genValues A`.
+- *`V_A` is listed by `genValues`*, in its order; any list of `V_A` without repetition would do.
+- *`N_n`* is `sizedType (n − 1)`: `sizedType k` has `k + 1` values.
+
+**Choice.** The library's terms have no decidable equality, so the finite choice
+`exists_fun_of_forall_mem` decides equality of terms classically. Every theorem that reads
+composites uses `Classical.choice` through `CompositeExecution` (`SiteRelocation.relocate`,
+`freezeRay`), D1-b through `equivC_iff_arrowRel`, and IC6 through `memberIffExhaustive_holds` and
+`arrowSequent_iff_exhaustiveAt`: `compositeExecution_cutAtom`, the five laws at the fixed typing,
+`valueFunction_arrowRel`, `equivC_iff_arrowRel_arrowTyping`, `caseArrow_groundSplit_values`,
+`exists_caseArrow_of_valueFunction`, `arrowCategoryEquivFinSet_holds`,
+`isomorphic_of_length_genValues_eq` and `sumAssoc_isomorphic`. Choice-free: the typing lemmas
+(`arrowLocation_congr` to `caseArrow_arrowTyping_iff`, but `compositeExecution_cutAtom`),
+`enumeratesValues_genValues`, `length_genValues_pos`, `arrowRel_identity`, `sizedType`,
+`length_genValues_sizedType` and `exists_enumeratesValues`.
+
+**Ledger** (plan §4). Scope: base. Generated here: `arrowCategoryEquivFinSet_holds` (G1.cmor,
+given S0.*, S1.wire and L.hMGU); `valueFunction_arrowRel`, `caseArrow_groundSplit_values`,
+`exists_caseArrow_of_valueFunction` and `isomorphic_of_length_genValues_eq` (G1.cmor, given S0.*,
+and S1.wire for the last), and `exists_enumeratesValues` (G1.cmor, given S0.sorts and S0.pres);
+`equivC_iff_arrowRel_arrowTyping` (G1.eqc, given S0.*); and the laws at the fixed typing,
+`exists_composite_arrowTyping` (G1.comp, given S0.*, S1.wire and L.hMGU), `composite_arrowTyping`,
+`composite_congr_arrowTyping`, `units_arrowTyping` and `assoc_arrowTyping` (G1.comp, given S0.*
+and S1.wire). Calibration: `sumAssoc_isomorphic` (G1.cmor, proved). Support, proved: the typing
+lemmas (S0.sequent; `compositeExecution_cutAtom` S0.exec), `arrowRel_identity` (S0.sequent),
+`enumeratesValues_genValues`, `length_genValues_pos` and `length_genValues_sizedType` (S0.pres),
+`sizedType` (S0.sorts), and the finite choice `exists_fun_of_forall_mem` (no item). Supplied here:
+nothing.
+
+**Imports.** `CaseTyped.Composition`, for D-3's targets (`compositionExecutions_holds`,
+`compositionLemmaA_holds`, `compositionCongr_holds`, `compositionUnits_holds`,
+`compositionAssoc_holds`) and the identity (`idArrow_eq_listStar`, `arrowRel_idArrow`); through it
+`CaseTyped.DeterminacyCriterion` (`caseArrow_functional`, `arrowSequent_iff_exhaustiveAt`),
+`CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`),
+`CaseTyped.InternalCompleteness` (`memberIffExhaustive_holds`, `exists_occurs_of_rcShaped`),
+`CaseTyped.ArrowPlacement` (`placedSites_arrow`, `inputSite_arrow_iff`, the location's sorts,
+`arrowShape_of_rcShaped`) and F1's `CaseTyped.Grounding` (`InTWith.exists_of_hasVar`,
+`SortOracle.gen`). `CaseTyped.Realisation`, for #495's ground split (`groundSplit`,
+`groundSplit_eq_some`, `arrowShape_groundSplit`, `rcShaped_groundSplit`,
+`arrowRel_groundSplit_iff`); through it `CaseTyped.PointBiorthogonals` (`genValues`,
+`mem_genValues_iff`, `genValues_nodup`, `instanceSet_value_iff`) and `CaseTyped.CoPoints`
+(`isValue_genValue`). No calibration module is imported, and no foundation module imports this one.
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+/-! ## The typing is immaterial
+
+The location of `⊢ A^⊥, B` and its case-defined arrows read the assignment `κ` at the two atoms
+only, through their sorts, and the placement through its sites and signs only, which are the same
+for every pair of atoms. -/
+
+section Typing
+
+variable {κ κ' : Nat → Option (CaseSort genSignature.Base)} {a b a' b' : Nat}
+
+/-- **The location of `⊢ A^⊥, B` reads `κ` at its two atoms only** (support; ledger S0.sequent):
+the location is the two roots, at the sorts `κ a` and `κ b`. No choice. -/
+theorem arrowLocation_congr (ha : κ a = κ' a') (hb : κ b = κ' b') :
+    arrowLocation κ a b = arrowLocation κ' a' b' := by
+  simp only [arrowLocation, placedLocation, arrowPlacement, rootPlacement, formulaLocation, ha, hb]
+
+/-- **The sites of `⊢ A^⊥, B` do not depend on its atoms** (support; ledger S0.sequent): they are
+the two roots (`placedSites_arrow`). No choice. -/
+theorem placedSites_arrow_congr :
+    placedSites (arrowPlacement a b) = placedSites (arrowPlacement a' b') :=
+  funext fun _ => propext (placedSites_arrow.trans placedSites_arrow.symm)
+
+/-- **Nor do its signs** (support; ledger S0.sequent): a leaf's sign reads whether it is an atom
+or a negated atom, not its index, so the two are equal by definition. No axiom. -/
+theorem placedSign_arrow_congr :
+    placedSign (arrowPlacement a b) = placedSign (arrowPlacement a' b') :=
+  rfl
+
+/-- **Nor its input site** (support; ledger S0.sequent): the first root (`inputSite_arrow_iff`).
+No choice. -/
+theorem inputSite_arrow_congr :
+    InputSite (arrowPlacement a b) = InputSite (arrowPlacement a' b') :=
+  funext fun _ => propext (inputSite_arrow_iff.trans inputSite_arrow_iff.symm)
+
+/-- **Nor R00's admissible shape over it** (support; ledger S0.sequent), which reads the placement
+through its sites and signs only. No choice. -/
+theorem admissibleShaped_arrow_congr {Φ : RawConstellation signature} :
+    LocalisedStellar.AdmissibleShaped (arrowPlacement a b) Φ ↔
+      LocalisedStellar.AdmissibleShaped (arrowPlacement a' b') Φ := by
+  have hs := placedSites_arrow_congr (a := a) (b := b) (a' := a') (b' := b')
+  constructor
+  · intro h
+    exact ⟨h.support, hs ▸ h.located, h.sign, h.uniq, fun ℓ hℓ => h.cover ℓ (hs ▸ hℓ), h.holds⟩
+  · intro h
+    exact ⟨h.support, hs ▸ h.located, h.sign, h.uniq, fun ℓ hℓ => h.cover ℓ (hs ▸ hℓ), h.holds⟩
+
+/-- **Nor its input rays** (support; ledger S0.sequent). No choice. -/
+theorem inputRayAt_arrow_congr :
+    InputRayAt (arrowPlacement a b) = InputRayAt (arrowPlacement a' b') := by
+  funext s p
+  unfold InputRayAt
+  rw [inputSite_arrow_congr (a := a) (b := b) (a' := a') (b' := b')]
+
+/-- **R_c-shape at `⊢ A^⊥, B` reads `κ` at its two atoms only** (support; ledger S0.sequent): its
+location through `arrowLocation_congr`, and its placement through the sites, the input site and
+R00's admissible shape. No choice. -/
+theorem rcShaped_arrow_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
+    {f : RawConstellation signature} :
+    RcShaped κ (arrowPlacement a b) f ↔ RcShaped κ' (arrowPlacement a' b') f := by
+  have hL : placedLocation κ (arrowPlacement a b) = placedLocation κ' (arrowPlacement a' b') :=
+    arrowLocation_congr ha hb
+  have hI := inputSite_arrow_congr (a := a) (b := b) (a' := a') (b' := b')
+  have hR := inputRayAt_arrow_congr (a := a) (b := b) (a' := a') (b' := b')
+  constructor
+  · intro h
+    refine ⟨h.support, hL ▸ h.typed, hL ▸ h.splits, ?_, fun k d hd => ?_, fun B hB => ?_⟩
+    · unfold OneInputPerStar
+      rw [← hR]
+      exact h.oneInput
+    · rw [← hI]
+      exact h.splitsAtInputs k d (hL ▸ hd)
+    · exact admissibleShaped_arrow_congr.mp (h.branches B (hL ▸ hB))
+  · intro h
+    refine ⟨h.support, hL ▸ h.typed, hL ▸ h.splits, ?_, fun k d hd => ?_, fun B hB => ?_⟩
+    · unfold OneInputPerStar
+      rw [hR]
+      exact h.oneInput
+    · rw [hI]
+      exact h.splitsAtInputs k d (hL ▸ hd)
+    · exact admissibleShaped_arrow_congr.mp (h.branches B (hL ▸ hB))
+
+/-- **So does determinacy** (support; ledger S0.sequent): through the location and the input site.
+No choice. -/
+theorem determinate_arrow_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
+    {f : RawConstellation signature} :
+    Determinate (arrowLocation κ a b) (arrowPlacement a b) f ↔
+      Determinate (arrowLocation κ' a' b') (arrowPlacement a' b') f := by
+  unfold Determinate
+  rw [arrowLocation_congr ha hb, inputSite_arrow_congr (a := a) (b := b) (a' := a') (b' := b')]
+
+/-- **And R_c-admissibility** (support; ledger S0.sequent). No choice. -/
+theorem rcAdmissible_arrow_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
+    {f : RawConstellation signature} :
+    RcAdmissible κ (arrowPlacement a b) f ↔ RcAdmissible κ' (arrowPlacement a' b') f :=
+  ⟨fun h => ⟨(rcShaped_arrow_congr ha hb).mp h.toRcShaped,
+      (determinate_arrow_congr ha hb).mp h.determinate⟩,
+    fun h => ⟨(rcShaped_arrow_congr ha hb).mpr h.toRcShaped,
+      (determinate_arrow_congr ha hb).mpr h.determinate⟩⟩
+
+/-- **The members of `⊢ A^⊥, B` read `κ` at its two atoms only, through their sorts** (support;
+ledger S0.sequent): at a case-typed atom, the positive literal is the co-points' orthogonal and the
+negative literal the type, both at the literal's location, and neither reads the atom's index
+(`posLiteral`, `negLiteral`). At an R00 atom R00's generators read the index, which is why both
+atoms are asked to be case-typed. No choice. -/
+theorem arrowSequent_congr {A B : CaseSort genSignature.Base} (ha : κ a = some A)
+    (ha' : κ' a' = some A) (hb : κ b = some B) (hb' : κ' b' = some B) :
+    arrowSequent κ a b = arrowSequent κ' a' b' := by
+  simp only [arrowSequent, sequentC, placedC, placedTestsC, testsC, interpC, posLiteral,
+    negLiteral, formulaLocation, placedLocation, literalLocation, rootPlacement, ha, hb, ha', hb']
+
+/-- **The case-defined arrows `A → B` do not depend on the typing** (support; ledger S0.sequent):
+at every `κ`, `a` and `b` with `κ a = some A` and `κ b = some B` they are the same constellations.
+No choice. -/
+theorem caseArrow_congr {A B : CaseSort genSignature.Base} (ha : κ a = some A)
+    (ha' : κ' a' = some A) (hb : κ b = some B) (hb' : κ' b' = some B)
+    {f : RawConstellation signature} :
+    CaseArrow κ a b f ↔ CaseArrow κ' a' b' f := by
+  unfold CaseArrow
+  rw [rcAdmissible_arrow_congr (ha.trans ha'.symm) (hb.trans hb'.symm),
+    arrowSequent_congr ha ha' hb hb']
+
+/-- **The atom of a cut is immaterial to its composites** (support; ledger S0.exec): R00's wiring
+and the cut sites read the cut formula's leaves, not its atom's index, so the two are equal by
+definition. The statement mentions `CompositeExecution`, so it uses `Classical.choice`. -/
+theorem compositeExecution_cutAtom (b b' : Nat) (f g E : RawConstellation signature) :
+    CompositeExecution b f g E ↔ CompositeExecution b' f g E :=
+  Iff.rfl
+
+/-- **The location of `⊢ A^⊥, B` is the fixed typing's** (support; ledger S0.sequent). No
+choice. -/
+theorem arrowLocation_arrowTyping {A B : CaseSort genSignature.Base} (ha : κ a = some A)
+    (hb : κ b = some B) : arrowLocation κ a b = arrowLocation (arrowTyping A B) 0 1 :=
+  arrowLocation_congr ha hb
+
+/-- **So are its case-defined arrows** (support; ledger S0.sequent). No choice. -/
+theorem caseArrow_arrowTyping_iff {A B : CaseSort genSignature.Base} (ha : κ a = some A)
+    (hb : κ b = some B) {f : RawConstellation signature} :
+    CaseArrow κ a b f ↔ CaseArrow (arrowTyping A B) 0 1 f :=
+  caseArrow_congr ha rfl hb rfl
+
+end Typing
+
+/-! ## The category, at the fixed typing
+
+D-3's targets, stated at one assignment with the factors at distinct atoms, read at the typing of
+three or four atoms `fun n => [A, B, C][n]?` and carried to the fixed typing `arrowTyping`. -/
+
+section Category
+
+variable {A B C D : CaseSort genSignature.Base} {f g h E : RawConstellation signature}
+
+/-- **Composites exist, with principal unifiers** (generated; ledger G1.comp, given S0.*, S1.wire
+and L.hMGU): `compositionExecutions_holds` at the typing `[A, B, C]`. -/
+theorem exists_composite_arrowTyping (hMGU : HMGU) (hf : CaseArrow (arrowTyping A B) 0 1 f)
+    (hg : CaseArrow (arrowTyping B C) 0 1 g) : ∃ E, CompositeExecution 1 f g E := by
+  let κ : Nat → Option (CaseSort genSignature.Base) := fun n => [A, B, C][n]?
+  have h0 : κ 0 = some A := rfl
+  have h1 : κ 1 = some B := rfl
+  have h2 : κ 2 = some C := rfl
+  obtain ⟨⟨ρ₀, ρ₁, hρ⟩, hex, -⟩ := compositionExecutions_holds hMGU κ 0 1 2 A B C h0 h1 h2 f g
+    ((caseArrow_arrowTyping_iff h0 h1).mpr hf) ((caseArrow_arrowTyping_iff h1 h2).mpr hg)
+  obtain ⟨E, hE⟩ := hex ρ₀ ρ₁ hρ
+  exact ⟨E, ρ₀, ρ₁, hρ, hE⟩
+
+/-- **Lemma A at the fixed typing** (generated; ledger G1.comp, given S0.* and S1.wire): every
+composite of `f : A → B` and `g : B → C` is a case-defined arrow `A → C` with relation
+`R_g ∘ R_f` (`compositionLemmaA_holds` at the typing `[A, B, C]`). No principal unifiers. -/
+theorem composite_arrowTyping (hf : CaseArrow (arrowTyping A B) 0 1 f)
+    (hg : CaseArrow (arrowTyping B C) 0 1 g) (hE : CompositeExecution 1 f g E) :
+    CaseArrow (arrowTyping A C) 0 1 E ∧ ∀ x z,
+      ArrowRel genSignature (arrowLocation (arrowTyping A C) 0 1) (rootSite 0) (rootSite 1) E x z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1)
+            f x y ∧
+          ArrowRel genSignature (arrowLocation (arrowTyping B C) 0 1) (rootSite 0) (rootSite 1)
+            g y z := by
+  let κ : Nat → Option (CaseSort genSignature.Base) := fun n => [A, B, C][n]?
+  have h0 : κ 0 = some A := rfl
+  have h1 : κ 1 = some B := rfl
+  have h2 : κ 2 = some C := rfl
+  obtain ⟨hE', hrel⟩ := (compositionLemmaA_holds κ 0 1 2 A B C h0 h1 h2 f g
+    ((caseArrow_arrowTyping_iff h0 h1).mpr hf) ((caseArrow_arrowTyping_iff h1 h2).mpr hg)).2 E hE
+  refine ⟨(caseArrow_arrowTyping_iff h0 h2).mp hE', ?_⟩
+  rw [← arrowLocation_arrowTyping h0 h2, ← arrowLocation_arrowTyping h0 h1,
+    ← arrowLocation_arrowTyping h1 h2]
+  exact hrel
+
+/-- **`≃_c` is a congruence for composition, at the fixed typing** (generated; ledger G1.comp,
+given S0.* and S1.wire): `compositionCongr_holds` at the typing `[A, B, C]`. -/
+theorem composite_congr_arrowTyping {f' g' E' : RawConstellation signature}
+    (hf : CaseArrow (arrowTyping A B) 0 1 f) (hf' : CaseArrow (arrowTyping A B) 0 1 f')
+    (hg : CaseArrow (arrowTyping B C) 0 1 g) (hg' : CaseArrow (arrowTyping B C) 0 1 g')
+    (hff : EquivC (arrowLocation (arrowTyping A B) 0 1) f f')
+    (hgg : EquivC (arrowLocation (arrowTyping B C) 0 1) g g')
+    (hE : CompositeExecution 1 f g E) (hE' : CompositeExecution 1 f' g' E') :
+    EquivC (arrowLocation (arrowTyping A C) 0 1) E E' := by
+  let κ : Nat → Option (CaseSort genSignature.Base) := fun n => [A, B, C][n]?
+  have h0 : κ 0 = some A := rfl
+  have h1 : κ 1 = some B := rfl
+  have h2 : κ 2 = some C := rfl
+  rw [← arrowLocation_arrowTyping h0 h2]
+  rw [← arrowLocation_arrowTyping h0 h1] at hff
+  rw [← arrowLocation_arrowTyping h1 h2] at hgg
+  exact compositionCongr_holds κ 0 1 2 A B C h0 h1 h2 f f' g g'
+    ((caseArrow_arrowTyping_iff h0 h1).mpr hf) ((caseArrow_arrowTyping_iff h0 h1).mpr hf')
+    ((caseArrow_arrowTyping_iff h1 h2).mpr hg) ((caseArrow_arrowTyping_iff h1 h2).mpr hg')
+    hff hgg E E' hE hE'
+
+/-- **The identity is a case-defined arrow, and a unit, at the fixed typing** (generated; ledger
+G1.comp, given S0.* and S1.wire): `compositionUnits_holds` at the typings `[A, A]` and `[A, B]`,
+the cut of `ι` against `f` moved from the atom `1` to the atom `0`. -/
+theorem units_arrowTyping {ι : RawConstellation signature}
+    (hι : ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) X]]) (A : CaseSort genSignature.Base) :
+    CaseArrow (arrowTyping A A) 0 1 ι ∧
+      ∀ (B : CaseSort genSignature.Base) (f : RawConstellation signature),
+        CaseArrow (arrowTyping A B) 0 1 f →
+        (∀ E, CompositeExecution 1 ι f E → EquivC (arrowLocation (arrowTyping A B) 0 1) E f) ∧
+        ∀ E, CompositeExecution 1 f ι E → EquivC (arrowLocation (arrowTyping A B) 0 1) E f := by
+  refine ⟨(caseArrow_congr (κ := arrowTyping A A) (a := 0) (b := 0) rfl rfl rfl rfl).mp
+    (compositionUnits_holds (arrowTyping A A) 0 0 A A rfl rfl ι hι).1, fun B f hf => ?_⟩
+  obtain ⟨hl, hr⟩ := (compositionUnits_holds (arrowTyping A B) 0 1 A B rfl rfl ι hι).2 f hf
+  exact ⟨fun E hE => hl E ((compositeExecution_cutAtom 1 0 ι f E).mp hE), hr⟩
+
+/-- **Composition is associative, at the fixed typing** (generated; ledger G1.comp, given S0.* and
+S1.wire): `compositionAssoc_holds` at the typing `[A, B, C, D]`, two cuts moved from the atom `1`
+to the atom `2`. -/
+theorem assoc_arrowTyping {E₁ E₂ E₃ E₄ : RawConstellation signature}
+    (hf : CaseArrow (arrowTyping A B) 0 1 f) (hg : CaseArrow (arrowTyping B C) 0 1 g)
+    (hh : CaseArrow (arrowTyping C D) 0 1 h) (h₁ : CompositeExecution 1 f g E₁)
+    (h₂ : CompositeExecution 1 E₁ h E₂) (h₃ : CompositeExecution 1 g h E₃)
+    (h₄ : CompositeExecution 1 f E₃ E₄) :
+    EquivC (arrowLocation (arrowTyping A D) 0 1) E₂ E₄ := by
+  let κ : Nat → Option (CaseSort genSignature.Base) := fun n => [A, B, C, D][n]?
+  have h0 : κ 0 = some A := rfl
+  have h1 : κ 1 = some B := rfl
+  have h2 : κ 2 = some C := rfl
+  have h3 : κ 3 = some D := rfl
+  rw [← arrowLocation_arrowTyping h0 h3]
+  exact compositionAssoc_holds κ 0 1 2 3 A B C D h0 h1 h2 h3 f g h
+    ((caseArrow_arrowTyping_iff h0 h1).mpr hf) ((caseArrow_arrowTyping_iff h1 h2).mpr hg)
+    ((caseArrow_arrowTyping_iff h2 h3).mpr hh) E₁ E₂ E₃ E₄ h₁
+    ((compositeExecution_cutAtom 1 2 E₁ h E₂).mp h₂) ((compositeExecution_cutAtom 1 2 g h E₃).mp h₃)
+    h₄
+
+end Category
+
+/-! ## The comparison with FinSet_{≠∅}
+
+`A ↦ V_A`, `[f] ↦ R_f`: objects to finite nonempty sets, arrows to functions, faithfully, fully and
+essentially surjectively, with FinSet_{≠∅} as an oracle (`EnumeratesValues`, `ValueFunction`). -/
+
+section Comparison
+
+variable {A B : CaseSort genSignature.Base} {f g : RawConstellation signature}
+
+/-- **`genValues` lists `V_A`, each value once** (support; ledger S0.pres): by `mem_genValues_iff`
+and `genValues_nodup`, read through any `n` equal to its length. No choice. -/
+theorem enumeratesValues_genValues {n : Nat} (hn : (genValues A).length = n) :
+    EnumeratesValues A (fun i : Fin n => (genValues A)[i.1]'(hn ▸ i.2)) := by
+  refine ⟨fun i => mem_genValues_iff.mp (List.getElem_mem _), fun i j hij => Fin.ext ?_,
+    fun v hv => ?_⟩
+  · exact (List.Nodup.getElem_inj (genValues_nodup A)).mp hij
+  · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem (mem_genValues_iff.mpr hv)
+    exact ⟨⟨i, hn ▸ hi⟩, rfl⟩
+
+/-- **`V_A` is nonempty** (support; ledger S0.pres): `genValue A` is a value. No choice. -/
+theorem length_genValues_pos (A : CaseSort genSignature.Base) : 0 < (genValues A).length :=
+  List.length_pos_of_mem (mem_genValues_iff.mpr (isValue_genValue A))
+
+/-- **A case-defined arrow's relation is a function `V_A → V_B`** (generated; ledger G1.cmor, given
+S0.*; DT report §1.10, ll. 330–331): its pairs are values (`isValue_of_arrowRel`); it is total, a
+member being exhaustive (IC6, `memberIffExhaustive_holds`, with `exhaustiveAt_iff_arrowRel`); and
+functional (`caseArrow_functional`). -/
+theorem valueFunction_arrowRel (hf : CaseArrow (arrowTyping A B) 0 1 f) :
+    ValueFunction A B
+      (ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1)
+        f) := by
+  have h0 : arrowTyping A B 0 = some A := rfl
+  have h1 : arrowTyping A B 1 = some B := rfl
+  refine ⟨fun x y h => isValue_of_arrowRel (arrowLocation_sortAt_input.trans h0)
+    (arrowLocation_sortAt_output.trans h1) h, fun x hx => ?_, (caseArrow_functional h0 h1 hf).2.2⟩
+  exact (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped h0 h1 hf.1.toRcShaped)).mp
+    ((memberIffExhaustive_holds _ 0 1 A B h0 h1 f hf.1).mp hf.2) x hx
+
+/-- **D1-b at the fixed typing** (generated; ledger G1.eqc, given S0.*): two case-defined arrows
+`A → B` are `≃_c` exactly when their relations are equal (`equivC_iff_arrowRel`), each having a
+star (`exists_occurs_of_rcShaped`). -/
+theorem equivC_iff_arrowRel_arrowTyping (hf : CaseArrow (arrowTyping A B) 0 1 f)
+    (hg : CaseArrow (arrowTyping A B) 0 1 g) :
+    EquivC (arrowLocation (arrowTyping A B) 0 1) f g ↔ ∀ x y,
+      ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f x y ↔
+        ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) g
+          x y :=
+  equivC_iff_arrowRel SortOracle.gen rfl rfl hf.1.toRcShaped hg.1.toRcShaped
+    (exists_occurs_of_rcShaped hf.1.toRcShaped) (exists_occurs_of_rcShaped hg.1.toRcShaped)
+
+/-- **The identity's relation is the diagonal of `V_A`, at the fixed typing** (support; ledger
+S0.sequent): `arrowRel_idArrow` at the typing `arrowTyping A A`, whose two atoms have one sort. No
+choice. -/
+theorem arrowRel_identity {ι : RawConstellation signature}
+    (hι : ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) X]]) (A : CaseSort genSignature.Base)
+    (x y : Term signature) :
+    ArrowRel genSignature (arrowLocation (arrowTyping A A) 0 1) (rootSite 0) (rootSite 1) ι x y ↔
+      x = y ∧ IsValue genSignature A x := by
+  rw [hι, ← idArrow_eq_listStar,
+    arrowLocation_congr (κ := arrowTyping A A) (a := 0) (b := 1) (κ' := arrowTyping A A) (a' := 0)
+      (b' := 0) rfl rfl]
+  exact arrowRel_idArrow rfl
+
+/-- **Finite choice, into maps of terms** (support): a relation total on a list of terms is read as
+a map of terms on it. The library's terms have no decidable equality, so the map's cases are
+decided classically: `Classical.choice`. -/
+theorem exists_fun_of_forall_mem {P : Term signature → Term signature → Prop} :
+    ∀ {l : List (Term signature)}, (∀ x ∈ l, ∃ y, P x y) →
+      ∃ u : Term signature → Term signature, ∀ x ∈ l, P x (u x)
+  | [], _ => ⟨id, fun _ h => absurd h List.not_mem_nil⟩
+  | x :: l, h => by
+      classical
+      obtain ⟨y, hy⟩ := h x List.mem_cons_self
+      obtain ⟨u, hu⟩ := exists_fun_of_forall_mem fun z hz => h z (List.mem_cons_of_mem x hz)
+      refine ⟨fun z => if z = x then y else u z, fun z hz => ?_⟩
+      by_cases hzx : z = x
+      · subst hzx
+        simpa using hy
+      · simp only [hzx, ite_false]
+        exact hu z ((List.mem_cons.mp hz).resolve_left hzx)
+
+/-- **Every map `V_A → V_B` is realised by a case-defined arrow, its ground split with closed
+outputs** (generated; ledger G1.cmor, given S0.*; TFb report l. 127, "every function is a ground
+split"; IK report l. 308; DT report §1.5, l. 222): the ground split of `genValues A` with the output
+`u c` at each `c` (#495's `groundSplit`) is R_c-shaped (`rcShaped_groundSplit`), determinate, since
+it has no variable, and a member, being exhaustive (IC6 on R_c-shaped arrows,
+`arrowSequent_iff_exhaustiveAt`); its relation relates each value `x` of `A` to `u x` only
+(`arrowRel_groundSplit_iff`, `instanceSet_value_iff`). -/
+theorem caseArrow_groundSplit_values {u : Term signature → Term signature}
+    (hu : ∀ x, IsValue genSignature A x → IsValue genSignature B (u x)) :
+    CaseArrow (arrowTyping A B) 0 1 (groundSplit (genValues A) u) ∧ ∀ x y,
+      ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1)
+          (groundSplit (genValues A) u) x y ↔ IsValue genSignature A x ∧ y = u x := by
+  have h0 : arrowTyping A B 0 = some A := rfl
+  have h1 : arrowTyping A B 1 = some B := rfl
+  have hdom : ∀ c ∈ genValues A, IsValue genSignature A c ∧
+      InT genSignature ((fun _ => fun _ => none) c) B (u c) := fun c hc =>
+    ⟨mem_genValues_iff.mp hc, InTWith.mono (fun _ _ h => h.elim) (hu c (mem_genValues_iff.mp hc))⟩
+  have hne : genValues A ≠ [] := List.ne_nil_of_mem (mem_genValues_iff.mpr (isValue_genValue A))
+  have hshaped := rcShaped_groundSplit h0 h1 hne (genValues_nodup A) hdom
+  have hrel : ∀ x y, ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0)
+      (rootSite 1) (groundSplit (genValues A) u) x y ↔ IsValue genSignature A x ∧ y = u x :=
+    fun x y => by
+      rw [arrowRel_groundSplit_iff h0 h1 hdom, mem_genValues_iff]
+      exact and_congr_right fun hx => instanceSet_value_iff (hu x hx)
+  refine ⟨⟨⟨hshaped, ?_⟩, ?_⟩, hrel⟩
+  · intro k s hs Γ _ x τ i _ hxi
+    exfalso
+    obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+    have hcv := mem_genValues_iff.mp (List.mem_of_getElem? hc)
+    revert hxi
+    show ((if i.val = 0 then LocalisedStellar.siteRay true (rootSite 0) c
+      else LocalisedStellar.siteRay false (rootSite 1) (u c) : Term signature)).HasVar x → False
+    split
+    · intro hxi
+      obtain ⟨_, hx⟩ := hxi
+      exact (InTWith.exists_of_hasVar hcv hx).elim fun _ h => h
+    · intro hxi
+      obtain ⟨_, hx⟩ := hxi
+      exact (InTWith.exists_of_hasVar (hu c hcv) hx).elim fun _ h => h
+  · exact (arrowSequent_iff_exhaustiveAt h0 h1 hshaped).mpr
+      ((exhaustiveAt_iff_arrowRel arrowShape_groundSplit).mpr fun c hc =>
+        ⟨u c, (hrel c (u c)).mpr ⟨hc, rfl⟩⟩)
+
+/-- **Full: every function `V_A → V_B` is the relation of a case-defined arrow** (generated; ledger
+G1.cmor, given S0.*; TS record 7229504670, l. 73, "full (by full splits)"; TFb report l. 127): the
+function's graph is read as a map of terms on `genValues A` (`exists_fun_of_forall_mem`), whose
+ground split realises it (`caseArrow_groundSplit_values`). -/
+theorem exists_caseArrow_of_valueFunction {R : Term signature → Term signature → Prop}
+    (hR : ValueFunction A B R) : ∃ f, CaseArrow (arrowTyping A B) 0 1 f ∧ ∀ x y,
+      ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f x y ↔
+        R x y := by
+  obtain ⟨u, hu⟩ := exists_fun_of_forall_mem (l := genValues A) fun x hx =>
+    hR.2.1 x (mem_genValues_iff.mp hx)
+  have hu' : ∀ x, IsValue genSignature A x → R x (u x) := fun x hx =>
+    hu x (mem_genValues_iff.mpr hx)
+  obtain ⟨hcase, hrel⟩ := caseArrow_groundSplit_values (B := B)
+    fun x hx => (hR.1 x (u x) (hu' x hx)).2
+  refine ⟨_, hcase, fun x y => (hrel x y).trans ⟨?_, fun h => ?_⟩⟩
+  · rintro ⟨hx, rfl⟩
+    exact hu' x hx
+  · have hx := (hR.1 x y h).1
+    exact ⟨hx, hR.2.2 x y (u x) h (hu' x hx)⟩
+
+/-- **`N_{k+1}`, a generated type with `k + 1` values** (support; ledger S0.sorts; the review of
+#496's brief: "N_n = 1 + N_{n−1}, with N_1 = 1"): `N_1 = 1`, and `N_{k+2} = 1 + N_{k+1}`. -/
+def sizedType : Nat → CaseSort genSignature.Base
+  | 0 => .one
+  | k + 1 => .sum .one (sizedType k)
+
+/-- **`N_{k+1}` has `k + 1` values** (support; ledger S0.pres): `V_1` has one, and `V_{1 + τ}` one
+more than `V_τ`. No choice. -/
+theorem length_genValues_sizedType : ∀ k, (genValues (sizedType k)).length = k + 1
+  | 0 => rfl
+  | k + 1 => by
+      simp only [sizedType, genValues, List.length_append, List.length_map,
+        length_genValues_sizedType k, List.length_singleton]
+      omega
+
+/-- **Every nonempty finite size is generated** (generated; ledger G1.cmor, given S0.sorts and
+S0.pres; TS record 7229504670, l. 73, "Every nonempty size is generated"; TFb report l. 127, "every
+size n ≥ 1 is a generated type"): `Fin n`, `n > 0`, is in bijection with `V_{N_n}`, listed by
+`genValues`. No choice. -/
+theorem exists_enumeratesValues {n : Nat} (hn : 0 < n) :
+    ∃ (A : CaseSort genSignature.Base) (e : Fin n → Term signature), EnumeratesValues A e :=
+  ⟨_, _, enumeratesValues_genValues (A := sizedType (n - 1))
+    ((length_genValues_sizedType (n - 1)).trans (by omega))⟩
+
+end Comparison
+
+/-! ## The target -/
+
+/-- **`arrowCategoryEquivFinSet`, proved** (generated; ledger G1.cmor, given S0.*, S1.wire and
+L.hMGU; TS record 7229504670, l. 73; TFb record 7230026267 §3, l. 103; the review of #496): the
+typing and the cut's atom are immaterial (`arrowLocation_arrowTyping`, `caseArrow_arrowTyping_iff`,
+`compositeExecution_cutAtom`); the category's composites exist under `HMGU`, are case-defined
+arrows, respect `≃_c`, have the identity as a unit and associate (`exists_composite_arrowTyping`,
+`composite_arrowTyping`, `composite_congr_arrowTyping`, `units_arrowTyping`, `assoc_arrowTyping`);
+and the comparison `A ↦ V_A`, `[f] ↦ R_f` lands in FinSet_{≠∅} (`enumeratesValues_genValues`,
+`length_genValues_pos`, `valueFunction_arrowRel`), is faithful and well defined
+(`equivC_iff_arrowRel_arrowTyping`), keeps identities and composites (`arrowRel_identity`,
+`composite_arrowTyping`), and is full (`exists_caseArrow_of_valueFunction`) and essentially
+surjective (`exists_enumeratesValues`). -/
+theorem arrowCategoryEquivFinSet_holds : arrowCategoryEquivFinSet :=
+  ⟨fun _ _ _ _ _ ha hb =>
+      ⟨arrowLocation_arrowTyping ha hb, fun _ => caseArrow_arrowTyping_iff ha hb⟩,
+    compositeExecution_cutAtom,
+    fun hMGU _ _ _ _ _ hf hg => exists_composite_arrowTyping hMGU hf hg,
+    fun _ _ _ _ _ _ hf hg hE => (composite_arrowTyping hf hg hE).1,
+    fun _ _ _ _ _ _ _ _ _ hf hf' hg hg' hff hgg hE hE' =>
+      composite_congr_arrowTyping hf hf' hg hg' hff hgg hE hE',
+    fun _ hι A => units_arrowTyping hι A,
+    fun _ _ _ _ _ _ _ _ _ _ _ hf hg hh h₁ h₂ h₃ h₄ => assoc_arrowTyping hf hg hh h₁ h₂ h₃ h₄,
+    fun A => ⟨_, _, length_genValues_pos A, enumeratesValues_genValues rfl⟩,
+    fun _ _ _ hf => valueFunction_arrowRel hf,
+    fun _ _ _ _ hf hg => equivC_iff_arrowRel_arrowTyping hf hg,
+    fun _ hι A x y => arrowRel_identity hι A x y,
+    fun _ _ _ _ _ _ hf hg hE => (composite_arrowTyping hf hg hE).2,
+    fun _ _ _ hR => exists_caseArrow_of_valueFunction hR,
+    fun _ hn => exists_enumeratesValues hn⟩
+
+/-! ## Objects are syntax
+
+The objects of `M_c^gen` are generated types, not finite sets: two types with as many values are
+isomorphic objects, which the comparison sends to sets of one size, and they may be distinct. -/
+
+section Syntax
+
+variable {A B : CaseSort genSignature.Base}
+
+/-- **The pairing of `V_A` with `V_B` position by position** (support; ledger S0.pres): `x` and
+`y` sit at one position of `genValues A` and of `genValues B`. -/
+def valuePairing (A B : CaseSort genSignature.Base) (x y : Term signature) : Prop :=
+  ∃ (i : Nat) (hA : i < (genValues A).length) (hB : i < (genValues B).length),
+    (genValues A)[i] = x ∧ (genValues B)[i] = y
+
+/-- **Between types with as many values, the pairing is a function** (support; ledger S0.pres):
+`genValues` lists each type's values once. No choice. -/
+theorem valueFunction_valuePairing (hAB : (genValues A).length = (genValues B).length) :
+    ValueFunction A B (valuePairing A B) := by
+  refine ⟨fun x y ⟨i, hA, hB, hx, hy⟩ => ⟨hx ▸ mem_genValues_iff.mp (List.getElem_mem _),
+      hy ▸ mem_genValues_iff.mp (List.getElem_mem _)⟩, fun x hx => ?_,
+    fun x y y' ⟨i, hA, hB, hx, hy⟩ ⟨j, hA', hB', hx', hy'⟩ => ?_⟩
+  · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem (mem_genValues_iff.mpr hx)
+    exact ⟨_, i, hi, hAB ▸ hi, rfl, rfl⟩
+  · obtain rfl : i = j := (List.Nodup.getElem_inj (genValues_nodup A)).mp (hx.trans hx'.symm)
+    exact hy.symm.trans hy'
+
+/-- **The pairing and its converse compose to the diagonal of `V_A`** (support; ledger S0.pres):
+two positions of one value of `B` are one. No choice. -/
+theorem valuePairing_comp_iff (hAB : (genValues A).length = (genValues B).length)
+    (x z : Term signature) :
+    (∃ y, valuePairing A B x y ∧ valuePairing B A y z) ↔ x = z ∧ IsValue genSignature A x := by
+  constructor
+  · rintro ⟨y, ⟨i, hA, hB, hx, hy⟩, ⟨j, hB', hA', hy', hz⟩⟩
+    obtain rfl : i = j := (List.Nodup.getElem_inj (genValues_nodup B)).mp (hy.trans hy'.symm)
+    exact ⟨hx.symm.trans hz, hx ▸ mem_genValues_iff.mp (List.getElem_mem _)⟩
+  · rintro ⟨rfl, hx⟩
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem (mem_genValues_iff.mpr hx)
+    exact ⟨_, ⟨i, hi, hAB ▸ hi, rfl, rfl⟩, ⟨i, hAB ▸ hi, hi, rfl, rfl⟩⟩
+
+/-- **Two generated types with as many values are isomorphic in `M_c^gen`** (generated; ledger
+G1.cmor, given S0.* and S1.wire; TS record 7229504670, l. 77, "though the two are isomorphic"):
+the pairing of `genValues A` with `genValues B` and its converse (`valuePairing`) are functions,
+realised by case-defined arrows `f : A → B` and `g : B → A` (`exists_caseArrow_of_valueFunction`),
+and every composite `g ∘ f`, or `f ∘ g`, is `≃_c` to the identity: its relation is the diagonal
+(`composite_arrowTyping`, `valuePairing_comp_iff`, `arrowRel_identity`), and D1-b
+(`equivC_iff_arrowRel_arrowTyping`). Composites exist under `HMGU`
+(`exists_composite_arrowTyping`). -/
+theorem isomorphic_of_length_genValues_eq (hAB : (genValues A).length = (genValues B).length) :
+    ∃ f g, CaseArrow (arrowTyping A B) 0 1 f ∧ CaseArrow (arrowTyping B A) 0 1 g ∧
+      ∀ ι : RawConstellation signature,
+        ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+          LocalisedStellar.siteRay false (rootSite 1) X]] →
+        (∀ E, CompositeExecution 1 f g E → EquivC (arrowLocation (arrowTyping A A) 0 1) E ι) ∧
+        ∀ E, CompositeExecution 1 g f E → EquivC (arrowLocation (arrowTyping B B) 0 1) E ι := by
+  obtain ⟨f, hf, hfR⟩ := exists_caseArrow_of_valueFunction (valueFunction_valuePairing hAB)
+  obtain ⟨g, hg, hgR⟩ := exists_caseArrow_of_valueFunction (valueFunction_valuePairing hAB.symm)
+  refine ⟨f, g, hf, hg, fun ι hι => ⟨fun E hE => ?_, fun E hE => ?_⟩⟩
+  · obtain ⟨hEc, hER⟩ := composite_arrowTyping hf hg hE
+    refine (equivC_iff_arrowRel_arrowTyping hEc (units_arrowTyping hι A).1).mpr fun x z => ?_
+    rw [hER, arrowRel_identity hι A x z, ← valuePairing_comp_iff hAB]
+    exact exists_congr fun y => and_congr (hfR x y) (hgR y z)
+  · obtain ⟨hEc, hER⟩ := composite_arrowTyping hg hf hE
+    refine (equivC_iff_arrowRel_arrowTyping hEc (units_arrowTyping hι B).1).mpr fun x z => ?_
+    rw [hER, arrowRel_identity hι B x z, ← valuePairing_comp_iff hAB.symm]
+    exact exists_congr fun y => and_congr (hgR x y) (hfR y z)
+
+/-- **`(1 + 1) + 1` and `1 + (1 + 1)`: two distinct objects, isomorphic** (calibration; ledger
+G1.cmor; TS record 7229504670, l. 77: "objects: they are syntax, and (1+1)+1 ≠ 1+(1+1), though the
+two are isomorphic"): distinct types, three values each (`isomorphic_of_length_genValues_eq`). The
+comparison sends both to sets of three elements; it is an equivalence, not an isomorphism of
+categories. -/
+theorem sumAssoc_isomorphic :
+    (CaseSort.sum (.sum .one .one) .one : CaseSort genSignature.Base) ≠
+        .sum .one (.sum .one .one) ∧
+      ∃ f g,
+        CaseArrow (arrowTyping (.sum (.sum .one .one) .one) (.sum .one (.sum .one .one))) 0 1 f ∧
+        CaseArrow (arrowTyping (.sum .one (.sum .one .one)) (.sum (.sum .one .one) .one)) 0 1 g ∧
+        ∀ ι : RawConstellation signature,
+          ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+            LocalisedStellar.siteRay false (rootSite 1) X]] →
+          (∀ E, CompositeExecution 1 f g E →
+            EquivC (arrowLocation (arrowTyping (.sum (.sum .one .one) .one)
+              (.sum (.sum .one .one) .one)) 0 1) E ι) ∧
+          ∀ E, CompositeExecution 1 g f E →
+            EquivC (arrowLocation (arrowTyping (.sum .one (.sum .one .one))
+              (.sum .one (.sum .one .one))) 0 1) E ι :=
+  ⟨(by intro h; cases h), isomorphic_of_length_genValues_eq rfl⟩
+
+end Syntax
+
+end TranscendentalSyntax.MLL.CaseTyped
