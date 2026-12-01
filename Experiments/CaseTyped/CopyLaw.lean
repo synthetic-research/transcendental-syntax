@@ -122,7 +122,10 @@ and `jointRel_of_equivC`; through it `CaseTyped.ArrowRelations`, for `jointRel_s
 `copyCut_executions`; through it `CaseTyped.ChainExecutions`, the site-chain theory, and
 `CaseTyped.Targets`). The plan's §5 has `CopyLaw` import `Execution`, `Probes` and
 `RelationalInvariance`: `Probes` is #488's `ArrowRelations`, and the other two come through these
-imports.
+imports. Through both, `CaseTyped.ArrowPlacement` gives the arrows' shape (`arrowShape_of_rcShaped`,
+`arrow_rays`, `arrow_input_exists`, `arrow_output_exists`, `arrow_ray_unique`), one set of proofs
+since the layering follow-up after D4, and `CaseTyped.Constellations` gives `inT_of_rayTyped`, which
+this module's uses of `arrow_payload_inT`, its instance at the arrows' location, now take.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -1050,9 +1053,9 @@ theorem oneCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     have hΓs : ∀ j, RayTyped S (arrowLocation κ a b) Γf (s.2 j) := fun j =>
       hΓf j.val _ (by rw [rayRef_eq_rayAt hs, starRayAt_val])
     have hπk : InT S (restrictCtx Γf s) A π₀ :=
-      arrow_payload_inT (hi₀ ▸ RayTyped.restrictCtx hΓs i₀) (arrowLocation_sortAt_input.trans hA)
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ RayTyped.restrictCtx hΓs i₀)
     have htk : InT S (restrictCtx Γf s) B t₀ :=
-      arrow_payload_inT (hi₁ ▸ RayTyped.restrictCtx hΓs i₁) (arrowLocation_sortAt_output.trans hB)
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ RayTyped.restrictCtx hΓs i₁)
     let ξ : Nat → Term signature := fun y => Term.subst τ (δ.solutionAt u v₀ y)
     have hξ : ∀ t : Term signature,
         Term.subst ξ t = Term.subst τ (Term.subst (δ.solutionAt u v₀) t) :=
@@ -1087,11 +1090,11 @@ theorem oneCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     have hv0A : IsValue S A (v 0) := by
       rw [← hθπ]
       exact isValue_subst_of_closedSorted hθ'
-        (arrow_payload_inT (hi₀ ▸ hΓ' i₀) (arrowLocation_sortAt_input.trans hA))
+        (inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ hΓ' i₀))
     have hyB : IsValue S B y := by
       rw [← hθt]
       exact isValue_subst_of_closedSorted hθ'
-        (arrow_payload_inT (hi₁ ▸ hΓ' i₁) (arrowLocation_sortAt_output.trans hB))
+        (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ hΓ' i₁))
     let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w =>
       if w = v₀ then θ' else fun _ => y
     have hξ : δ.Solves ξ := by
@@ -2345,10 +2348,10 @@ theorem copyCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     obtain ⟨Γf, hΓf⟩ := arrow_typed hf hk
     have hΓs : ∀ j, RayTyped S (arrowLocation κ a b) Γf (s.2 j) := fun j => hΓf j.val _ (hstar j)
     have hπk : InT S (restrictCtx Γf s) A π₀ :=
-      arrow_payload_inT (hi₀ ▸ RayTyped.restrictCtx hΓs i₀) (arrowLocation_sortAt_input.trans hA)
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ RayTyped.restrictCtx hΓs i₀)
     have htk : InT S (restrictCtx Γf s) B t₀ :=
-      arrow_payload_inT (hi₁ ▸ RayTyped.restrictCtx hΓs i₁)
-        (arrowLocation_sortAt_output.trans hB)
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hB)
+        (hi₁ ▸ RayTyped.restrictCtx hΓs i₁)
     obtain ⟨j₀, hj₀⟩ := copyCut_outputStar_input hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ.2 u hv₀ hk hv₁
       hv₂ hv₃ hv₄ hcases
     obtain ⟨j₁, hj₁⟩ := copyCut_outputStar_left hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ.2 u hv₀ hk hv₁
@@ -2402,15 +2405,15 @@ theorem copyCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     have hA0 : IsValue S A (v 0) := by
       rw [← e₁]
       exact isValue_subst_of_closedSorted hθ₁
-        (arrow_payload_inT (hi₀ ▸ hΓ₁ i₀) (arrowLocation_sortAt_input.trans hA))
+        (inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ hΓ₁ i₀))
     have hB1 : IsValue S B (v 1) := by
       rw [← f₁]
       exact isValue_subst_of_closedSorted hθ₁
-        (arrow_payload_inT (hi₁ ▸ hΓ₁ i₁) (arrowLocation_sortAt_output.trans hB))
+        (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ hΓ₁ i₁))
     have hB2 : IsValue S B (v 2) := by
       rw [← f₂]
       exact isValue_subst_of_closedSorted hθ₂
-        (arrow_payload_inT (hi₁ ▸ hΓ₂ i₁) (arrowLocation_sortAt_output.trans hB))
+        (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ hΓ₂ i₁))
     let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w =>
       if δ.map.vertex w = 4 * k + 1 then θ₁ else if δ.map.vertex w = 4 * k + 3 then θ₂
       else fun _ => v 0

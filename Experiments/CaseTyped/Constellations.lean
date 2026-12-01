@@ -40,7 +40,10 @@ modules share (below).
 follow-up after D4:
 - *The payload of a typed site ray* (`payload_of_rayTyped`): in `T_τ` at a site of sort `τ`, an R00
   payload at an R00 site. Moved here from F1's `CaseTyped.Grounding` (the review of #481, §4), so
-  that F3 need not import F1.
+  that F3 need not import F1. Its case-typed half, at a given sort (`inT_of_rayTyped`), moved here
+  from `CaseTyped.InternalCompleteness` (the review of #487), one definition with
+  `CaseTyped.CopyLawExecutions`' `arrow_payload_inT`, its instance at the arrows' location, which is
+  gone.
 - *Blank stars are typed*, at every location (`typed_blanks`, with `blanks_apply`, the star at each
   index). Moved here from `CaseTyped.CoPoints` (the review of #485), to the owner of `blanks`; the
   copy `Fixtures.typed_blanks` of `CaseTyped.ErasureCalibration` is gone.
@@ -95,9 +98,10 @@ constellation; H report ll. 154–159; vh `splits`, ll. 236–266; rc `splits`, 
 S0.interface (B5, B6; TFa brief ll. 7, 97; H report §1.11), S0.pres (B8; tfsorts ll. 290–296), and
 S0.sequent's arrow shapes (B19; TFa brief ll. 72–76; H report ll. 191–196; B4 synthesis ll. 21–25;
 R00's `AdmissibleShaped`; DT report ll. 12–16 for candidates and `R_f`). Support: `NoMinusRayAt`
-(G0.lemmaB; TFa record 7230024791 §1, as corrected). Support, proved: `payload_of_rayTyped` and
-`typed_blanks` (S0.universe) and `blanks_apply` (S0.interface), with the rows they had in
-`CaseTyped.Grounding` and `CaseTyped.CoPoints`. Generated here: nothing.
+(G0.lemmaB; TFa record 7230024791 §1, as corrected). Support, proved: `payload_of_rayTyped`,
+`inT_of_rayTyped` and `typed_blanks` (S0.universe) and `blanks_apply` (S0.interface), with the rows
+they had in `CaseTyped.Grounding`, `CaseTyped.InternalCompleteness` and `CaseTyped.CoPoints`.
+Generated here: nothing.
 
 **Imports.** `CaseTyped.Patterns`; `LocalisedStellar.Core`, for `siteRay`, `oneRay`, `Unifiable`,
 and `siteRay_inj` and `siteRay_not_plain`, which `payload_of_rayTyped` uses;
@@ -196,7 +200,7 @@ def Typed (L : Location S) (Φ : RawConstellation signature) : Prop :=
 
 end Typing
 
-/-! ## The payload of a typed site ray -/
+/-! ## The payloads of typed site rays -/
 
 /-- **The payload of a typed site ray** (support; ledger S0.universe): in `T_τ` at a site of sort
 `τ`, an R00 payload at an R00 site. Moved here from `CaseTyped.Grounding` (F1) in the layering
@@ -209,6 +213,21 @@ theorem payload_of_rayTyped {L : Location S} {Γ : SortCtx S} {b : Bool} {ℓ : 
   · obtain ⟨-, rfl, rfl⟩ := LocalisedStellar.siteRay_inj he
     exact hsort
   · exact absurd hpad.1 LocalisedStellar.siteRay_not_plain
+
+/-- **The payload of a ray at a case-typed site of sort `τ` is in `T_τ`** (support; ledger
+S0.universe), under the context that types its star. Moved here, beside `payload_of_rayTyped`,
+from `CaseTyped.InternalCompleteness` in the layering follow-up after D4 (the review of #487): one
+definition with `CaseTyped.CopyLawExecutions`' `arrow_payload_inT`, its instance at the arrows'
+location, which is gone, its uses taking this with the two hypotheses swapped. -/
+theorem inT_of_rayTyped {L : Location S} {Γ : SortCtx S} {c : Bool} {ℓ : StableSite}
+    {τ : CaseSort S.Base} {u : Term signature} (hℓ : L.sortAt ℓ = some τ)
+    (h : RayTyped S L Γ (LocalisedStellar.siteRay c ℓ u)) : InT S Γ τ u := by
+  rcases payload_of_rayTyped h with ⟨τ', hτ', hin⟩ | ⟨hn, -⟩
+  · rw [hℓ] at hτ'
+    cases hτ'
+    exact hin
+  · rw [hℓ] at hn
+    cases hn
 
 /-! ## Rays and stars (B6–B8) -/
 

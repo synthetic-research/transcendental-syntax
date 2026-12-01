@@ -107,8 +107,10 @@ partners, labels and ground port relations (`pairUnion_odd_congr`, `dualC_siteRa
 `partnerC_iff_dualC`, `vertexLabelOf_odd_congr`, `endLabelOf_odd_congr`,
 `not_sameVertexLabel_of_mod`, `endLabelOf_of_altIn`, `groundPortRel_congr`),
 `exists_starGround_of_closedSorted` and `LinkDiagram.subst_eq_of_endPort`; through it IC6's
-`CaseTyped.InternalCompleteness` (`ArrowShape`, the pair unions, `exists_skelOf_of_siteRay`,
-`plainTerm_of_typed_rayRef`, `inT_of_rayTyped`), F2's `CaseTyped.RelationalInvariance`
+`CaseTyped.InternalCompleteness` (the pair unions, `exists_skelOf_of_siteRay`,
+`plainTerm_of_typed_rayRef`), `CaseTyped.ArrowPlacement` (`ArrowShape` and
+`ArrowShape.payload_eq`, both there since the layering follow-up after D4),
+`CaseTyped.Constellations` (`inT_of_rayTyped`, likewise), F2's `CaseTyped.RelationalInvariance`
 (`RelationalCorrespondence`, `StarGround`, `GroundPortRel`), F3's `CaseTyped.TreeComponents`
 (`pSh_of_tree`, and `skeletonForest_of_star`, moved there from `CaseTyped.TreeCalibration`, which
 this module may not import, when this module became its second consumer) and F1's

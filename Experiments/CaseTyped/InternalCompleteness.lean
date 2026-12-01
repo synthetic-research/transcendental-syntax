@@ -40,14 +40,23 @@ the review of #484 asked for (P2). It proves the targets `typeMembers` and `memb
   `arrowLocation_sortAt_input`); typing along a larger location (`RayTyped.mono`, `Typed.mono`,
   `Typed.arrow_input`, `Typed.arrow_output`).
 - *The shape of an R_c-shaped arrow* (`ArrowShape`, `arrowShape_of_rcShaped`): each of its stars is
-  a branch (`starBranch`, `isBranch_starBranch`), so admissible-shaped in R00's sense: one `+` ray
-  at the input, one `−` ray at the output, and pads. It has a star (`exists_occurs_of_rcShaped`):
+  a branch, so admissible-shaped in R00's sense: one `+` ray at the input, one `−` ray at the
+  output, and pads. Proved here first, with this module's branch of one star (`starBranch`,
+  `isBranch_starBranch`) and the alternatives of an arrow (`isAlternative_arrow_iff`); in the
+  layering follow-up after D4 (the reviews of #487 and #488) the record, the alternatives and
+  `arrowShape_of_rcShaped`, statements unchanged, moved to `CaseTyped.ArrowPlacement`, where they
+  rest on the one set of proofs that `CaseTyped.CopyLawExecutions` had given the same shape
+  (`soloBranch`, `isBranch_soloBranch`, `arrow_rays`, …), and this module's branch construction is
+  gone. It has a star (`exists_occurs_of_rcShaped`):
   with none it would be its own branch, and `AdmissibleShaped.cover` asks a star at the input. So
   `RcAdmissible` excludes `∅` at the arrows' placement, as `CaseTyped.Constellations` says, and
   IC6 needs no separate case for it.
 - *An arrow against a point with consumers* (`pointConsumers i o x G`, `[−i(x)] ⊎ G`, the sequent's
   tests in normal form): the partners (`partnerC_arrowPair`: an input ray and the point's, an output
-  ray and a consumer's), the keys (`skelOf_input_eq`, `skelOf_output_eq`, `skelOf_consumer_eq`),
+  ray and a consumer's), the keys (`skelOf_input_eq`, `skelOf_output_eq`, `skelOf_consumer_eq`; a
+  star of the arrow beside a second one is an alternative at the input by `altIn_arrow_of_ne`, in
+  `CaseTyped.ArrowPlacement`, of which this module's `altIn_arrowPair_member` was the instance at
+  `[−i(x)] ⊎ G`, gone in the layering follow-up after D4),
   H3_c (`h3c_arrowPair`), F3's bundle hypotheses, which hold at the two case-typed sites
   (`bundleRaysApart_arrowPair`, `bundleRaysReached_arrowPair`), and the skeleton, the path point –
   `f` – consumers, a tree (`skeletonTree_arrowPair`, through `skeletonForest_of_path`, a path of two
@@ -94,9 +103,10 @@ the arrow pair, the path forest, and the path diagrams with their correctness an
 given S0.*). Support: IC5 literally and the points' verdicts (G0.members); the co-points'
 separation (G0.copoints); and the lemmas on rays (S0.pres), typing (S0.universe), links
 (S0.duality), splits, keys and the skeleton (S0.H3c), diagrams, shadows and the verdicts of an
-arrow against a point with consumers (S0.psh), the arrows' placement and shape (S0.sequent) and the
-interface (S0.interface). `ArrowShape` is a structure of support (S0.sequent). Supplied here:
-nothing.
+arrow against a point with consumers (S0.psh), the arrows' placement (S0.sequent) and the
+interface (S0.interface). `ArrowShape`, a structure of support (S0.sequent), and its lemmas are in
+`CaseTyped.ArrowPlacement` now, and `inT_of_rayTyped` (S0.universe) in `CaseTyped.Constellations`,
+with the rows they had here. Supplied here: nothing.
 
 **Imports.** `CaseTyped.ArrowPlacement`, for the arrows' placement and location
 (`placedSites_arrow`, `placedSign_arrow_input`, `placedSign_arrow_output`, `inputSite_arrow_iff`,
@@ -108,6 +118,10 @@ own `arrowLocation_sites`, `arrowLocation_sortAt_input` and `arrowLocation_sortA
 integration each got one definition there (the review of #482's rule for sibling collisions). So
 `Typed.arrow_input` and `isAlternative_arrow_iff` no longer use their `κ b = some B`, nor
 `Typed.arrow_output` its `κ a = some A`; they keep them, so that their statements stay as they were.
+Since the layering follow-up after D4, `CaseTyped.ArrowPlacement` also holds the arrows' shape
+(`ArrowShape`, `arrowShape_of_rcShaped`, `isAlternative_arrow_iff`, `altIn_arrow_of_ne`,
+`ArrowShape.payload_eq`), moved there from this module and `CaseTyped.ArrowRelations`; and
+`inT_of_rayTyped`, moved from here, is in `CaseTyped.Constellations`, beside `payload_of_rayTyped`.
 `CaseTyped.CoPoints`, for the co-points (`copoints_holds`, `shape_of_coPoints`,
 `coPoints_of_shape`, `coPoints_iff_testsOf_basis`) and the families of consumers; through it
 `CaseTyped.ConsumerTests` (Lemma B), `CaseTyped.Roles` (`arrowSequentTests_holds`,
@@ -654,168 +668,6 @@ theorem Typed.arrow_output (_ha : κ a = some A) (hb : κ b = some B)
 
 end Mono
 
-/-! ## The shape of a single-leaf arrow -/
-
-/-- **The shape of a single-leaf arrow from `i` to `o`** (support; ledger S0.sequent; B19, as R00's
-`AdmissibleShaped` gives it branch by branch): every site ray is a `+` ray at `i` or a `−` ray at
-`o`, every star holds one of each, and no star holds two rays of one sign at one site. Its other
-rays are pads. -/
-structure ArrowShape (i o : StableSite) (f : RawConstellation signature) : Prop where
-  /-- The site rays: `+` at the input, `−` at the output. -/
-  sign : ∀ {k p : Nat} {c : Bool} {ℓ : StableSite} {u : Term signature},
-    f.rayRef k p = some (LocalisedStellar.siteRay c ℓ u) → (c = true ∧ ℓ = i) ∨ (c = false ∧ ℓ = o)
-  /-- An input ray in every star. -/
-  input : ∀ k, Occurs f k → ∃ p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π)
-  /-- An output ray in every star. -/
-  output : ∀ k, Occurs f k → ∃ p t, f.rayRef k p = some (LocalisedStellar.siteRay false o t)
-  /-- One ray of each signed site in each star. -/
-  uniq : ∀ {k p p' : Nat} {c : Bool} {ℓ : StableSite} {u u' : Term signature},
-    f.rayRef k p = some (LocalisedStellar.siteRay c ℓ u) →
-    f.rayRef k p' = some (LocalisedStellar.siteRay c ℓ u') → p = p'
-
-section Shape
-
-variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
-  {f : RawConstellation signature}
-
-/-- **The constellation of one star of `f`** (support; ledger S0.sequent): `f`'s star `k`, and
-nothing else; with two stars or more it keeps one alternative of the split at the input. -/
-def starBranch (f : RawConstellation signature) (k : Nat) : RawConstellation signature :=
-  fun j => if j = k then f k else none
-
-/-- **The star kept** (support; ledger S0.sequent). -/
-theorem starBranch_self (f : RawConstellation signature) (k : Nat) : starBranch f k k = f k :=
-  ite_eq_left rfl
-
-/-- **Its rays** (support; ledger S0.sequent). -/
-theorem rayRef_starBranch_self (f : RawConstellation signature) (k p : Nat) :
-    (starBranch f k).rayRef k p = f.rayRef k p := by
-  unfold RawConstellation.rayRef
-  rw [starBranch_self]
-
-/-- **No other star** (support; ledger S0.sequent). -/
-theorem starBranch_eq_none {f : RawConstellation signature} {k j : Nat} (h : j ≠ k) :
-    starBranch f k j = none :=
-  ite_eq_right h
-
-/-- **The alternatives of an R_c-shaped arrow** (support; ledger S0.H3c): its stars, at the input,
-when it has two stars or more. -/
-theorem isAlternative_arrow_iff (ha : κ a = some A) (_hb : κ b = some B)
-    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} {d : StableSite} :
-    IsAlternative (arrowLocation κ a b) f k d ↔
-      d = rootSite 0 ∧ Occurs f k ∧ ∃ k', k' ≠ k ∧ Occurs f k' := by
-  constructor
-  · intro h
-    have hd := inputSite_arrow_iff.mp (hf.splitsAtInputs k d h)
-    obtain ⟨-, ⟨p, u, hp⟩, k', hk', ⟨p', u', hp'⟩⟩ := h
-    exact ⟨hd, RawConstellation.isSome_of_rayRef hp, k', hk', RawConstellation.isSome_of_rayRef hp'⟩
-  · rintro ⟨rfl, hk, k', hk', hk'o⟩
-    exact ⟨⟨A, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩,
-      holdsPlusAt_input hf hk, k', hk', holdsPlusAt_input hf hk'o⟩
-
-/-- **One star of an R_c-shaped arrow is a branch** (support; ledger S0.sequent): every star that
-is no alternative is the star itself, and of the split at the input it keeps one alternative. -/
-theorem isBranch_starBranch (ha : κ a = some A) (hb : κ b = some B)
-    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} (hk : Occurs f k) :
-    IsBranch (arrowLocation κ a b) f (starBranch f k) := by
-  have halt : ∀ {j : Nat} {d : StableSite}, IsAlternative (arrowLocation κ a b) f j d ↔
-      d = rootSite 0 ∧ Occurs f j ∧ ∃ k', k' ≠ j ∧ Occurs f k' :=
-    fun {j d} => isAlternative_arrow_iff (k := j) (d := d) ha hb hf
-  refine ⟨fun j => ?_, fun j hj => ?_, fun j d hj => ?_, fun j j' d hj hj' hb₁ hb₂ => ?_⟩
-  · by_cases h : j = k
-    · subst h
-      exact .inl (starBranch_self f j)
-    · exact .inr (starBranch_eq_none h)
-  · by_cases h : j = k
-    · subst h
-      exact starBranch_self f j
-    · rw [starBranch_eq_none h]
-      cases hfj : f j with
-      | none => rfl
-      | some s =>
-          have hjo : Occurs f j := by
-            unfold Occurs
-            rw [hfj]
-            rfl
-          exact (hj ⟨rootSite 0, halt.mpr ⟨rfl, hjo, k, Ne.symm h, hk⟩⟩).elim
-  · obtain ⟨rfl, hjo, k', hk', hk'o⟩ := halt.mp hj
-    refine ⟨k, halt.mpr ⟨rfl, hk, ?_⟩, starBranch_self f k⟩
-    by_cases h : j = k
-    · subst h
-      exact ⟨k', hk', hk'o⟩
-    · exact ⟨j, h, hjo⟩
-  · have hjk : j = k := by
-      apply Decidable.byContradiction
-      intro h
-      rw [starBranch_eq_none h] at hb₁
-      have := (halt.mp hj).2.1
-      unfold Occurs at this; rw [← hb₁] at this
-      cases this
-    have hj'k : j' = k := by
-      apply Decidable.byContradiction
-      intro h
-      rw [starBranch_eq_none h] at hb₂
-      have := (halt.mp hj').2.1
-      unfold Occurs at this; rw [← hb₂] at this
-      cases this
-    exact hjk.trans hj'k.symm
-
-/-- **An R_c-shaped arrow `A → B` has the shape of a single-leaf arrow** (support; ledger
-S0.sequent; B19): each star is a branch (`isBranch_starBranch`), so admissible-shaped in R00's
-sense: located at the two leaves, each site ray of the members' sign there (`+` at the input, `−`
-at the output), at most one at each, and one at each. -/
-theorem arrowShape_of_rcShaped (ha : κ a = some A) (hb : κ b = some B)
-    (hf : RcShaped κ (arrowPlacement a b) f) : ArrowShape (rootSite 0) (rootSite 1) f where
-  sign {k p c ℓ u} h := by
-    have hk : Occurs f k := RawConstellation.isSome_of_rayRef h
-    have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
-    have h' : (starBranch f k).rayRef k p = some (LocalisedStellar.siteRay c ℓ u) := by
-      rw [rayRef_starBranch_self]; exact h
-    have hc := hB.sign h'
-    rcases hB.located k p _ h' with ⟨c', ℓ', u', hℓ', -, he⟩ | hpad
-    · obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
-      rcases placedSites_arrow.mp hℓ' with rfl | rfl
-      · exact .inl ⟨hc.trans placedSign_arrow_input, rfl⟩
-      · exact .inr ⟨hc.trans placedSign_arrow_output, rfl⟩
-    · exact absurd hpad LocalisedStellar.siteRay_not_plain
-  input k hk := by
-    have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
-    obtain ⟨k', p, π, hp⟩ := hB.cover (rootSite 0) (placedSites_arrow.mpr (.inl rfl))
-    have hk' : k' = k := by
-      apply Decidable.byContradiction
-      intro h
-      have := RawConstellation.isSome_of_rayRef hp
-      unfold RawConstellation.rayRef at hp
-      rw [starBranch_eq_none h] at hp
-      cases hp
-    subst hk'
-    rw [rayRef_starBranch_self, placedSign_arrow_input] at hp
-    exact ⟨p, π, hp⟩
-  output k hk := by
-    have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
-    obtain ⟨k', p, t, hp⟩ := hB.cover (rootSite 1) (placedSites_arrow.mpr (.inr rfl))
-    have hk' : k' = k := by
-      apply Decidable.byContradiction
-      intro h
-      unfold RawConstellation.rayRef at hp
-      rw [starBranch_eq_none h] at hp
-      cases hp
-    subst hk'
-    rw [rayRef_starBranch_self, placedSign_arrow_output] at hp
-    exact ⟨p, t, hp⟩
-  uniq {k p p' c ℓ u u'} h h' := by
-    have hk : Occurs f k := RawConstellation.isSome_of_rayRef h
-    have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
-    have h₁ : (starBranch f k).rayRef k p = some (LocalisedStellar.siteRay c ℓ u) := by
-      rw [rayRef_starBranch_self]; exact h
-    have h₂ : (starBranch f k).rayRef k p' = some (LocalisedStellar.siteRay c ℓ u') := by
-      rw [rayRef_starBranch_self]; exact h'
-    have hc := hB.sign h₁
-    rw [hc] at h₁ h₂
-    exact congrArg Prod.snd (hB.uniq.eq h₁ h₂)
-
-end Shape
-
 /-! ## Skeleton keys and labels, read off the rays -/
 
 section Keys
@@ -1121,17 +973,6 @@ theorem oneSplit_arrowPair (hf : ArrowShape i o f) : OneSplit L f (pointConsumer
   · exact (holdsPlusAt_pointConsumers.mp hd.2.1).1.trans
       (holdsPlusAt_pointConsumers.mp hd'.2.1).1.symm
 
-/-- **With a second star, a star of the member is an alternative at the input** (support; ledger
-S0.H3c). -/
-theorem altIn_arrowPair_member (hct : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' : Nat}
-    (hk : Occurs f k) (hk' : Occurs f k') (hne : k' ≠ k) :
-    AltIn L f (pointConsumers i o x G) (2 * k) i := by
-  refine .inl ⟨by omega, ?_⟩
-  rw [show 2 * k / 2 = k by omega]
-  obtain ⟨p, π, hp⟩ := hf.input k hk
-  obtain ⟨p', π', hp'⟩ := hf.input k' hk'
-  exact ⟨hct, ⟨p, π, hp⟩, k', hne, ⟨p', π', hp'⟩⟩
-
 /-- **With a second consumer, a consumer is an alternative at the output** (support; ledger
 S0.H3c). -/
 theorem altIn_arrowPair_consumer (hct : L.IsCaseTyped o) {j j' : Nat} (hj : j < G.length)
@@ -1164,9 +1005,9 @@ theorem skelOf_input_eq (hct : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' p 
     exact skelOf_unique hs hK hK'
   · have hk := RawConstellation.isSome_of_rayRef h
     have hk' := RawConstellation.isSome_of_rayRef h'
-    rw [skelOf_eq_bundle hs (altIn_arrowPair_member hct hf hk hk' (Ne.symm hkk))
+    rw [skelOf_eq_bundle hs (altIn_arrow_of_ne hct hf hk hk' (Ne.symm hkk))
         ((rayRef_pairUnion_even f _ k p).trans h) hK,
-      skelOf_eq_bundle hs (altIn_arrowPair_member hct hf hk' hk hkk)
+      skelOf_eq_bundle hs (altIn_arrow_of_ne hct hf hk' hk hkk)
         ((rayRef_pairUnion_even f _ k' p').trans h') hK']
     rw [sideOf_two_mul, sideOf_two_mul]
 
@@ -1183,9 +1024,9 @@ theorem skelOf_output_eq (hct : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' p
     exact skelOf_unique hs hK hK'
   · have hk := RawConstellation.isSome_of_rayRef h
     have hk' := RawConstellation.isSome_of_rayRef h'
-    rw [skelOf_eq_bundle hs (altIn_arrowPair_member hct hf hk hk' (Ne.symm hkk))
+    rw [skelOf_eq_bundle hs (altIn_arrow_of_ne hct hf hk hk' (Ne.symm hkk))
         ((rayRef_pairUnion_even f _ k p).trans h) hK,
-      skelOf_eq_bundle hs (altIn_arrowPair_member hct hf hk' hk hkk)
+      skelOf_eq_bundle hs (altIn_arrow_of_ne hct hf hk' hk hkk)
         ((rayRef_pairUnion_even f _ k' p').trans h') hK']
     rw [sideOf_two_mul, sideOf_two_mul]
 
@@ -1887,18 +1728,6 @@ theorem plainTerm_of_typed_rayRef {L : Location S} {Φ : RawConstellation signat
   rcases payload_of_rayTyped hΓ with ⟨τ, -, hin⟩ | ⟨-, hr⟩
   · exact hin.plainTerm
   · exact hr.1
-
-/-- **The payload of a ray at a case-typed site of sort `τ` is in `T_τ`** (support; ledger
-S0.universe), under the context that types its star. -/
-theorem inT_of_rayTyped {L : Location S} {Γ : SortCtx S} {c : Bool} {ℓ : StableSite}
-    {τ : CaseSort S.Base} {u : Term signature} (hℓ : L.sortAt ℓ = some τ)
-    (h : RayTyped S L Γ (LocalisedStellar.siteRay c ℓ u)) : InT S Γ τ u := by
-  rcases payload_of_rayTyped h with ⟨τ', hτ', hin⟩ | ⟨hn, -⟩
-  · rw [hℓ] at hτ'
-    cases hτ'
-    exact hin
-  · rw [hℓ] at hn
-    cases hn
 
 /-- **The empty union of empty constellations** (support; ledger S0.pres). -/
 theorem disjointUnion_empty_empty :
