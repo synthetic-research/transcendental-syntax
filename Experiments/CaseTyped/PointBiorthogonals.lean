@@ -32,8 +32,11 @@ generated types (`genSignature`), and IC4, which has no target statement. It nee
 - *IC4* (`equivC_point_iff`): two points of `T_τ` are `≃_c` iff their instance sets are equal; and,
   equivalently, a point is in the other's biorthogonal iff the instance sets are equal
   (`membersOf_testsOf_point_iff`), and the two biorthogonals coincide iff they are
-  (`biorthogonal_point_eq_iff`). Correlated points such as `pair(v, v)` are separated from
-  `pair(v, w)`.
+  (`biorthogonal_point_eq_iff`). The correlated point `pair(v, v)` is separated from the
+  independent `pair(v, w)` exactly when their instance sets differ, that is, when the component
+  sort has two closed values or more: at `(1 + 1) × (1 + 1)` they are not `≃_c`, and at `1 × 1`,
+  where both instance sets are `{pair(⋆, ⋆)}`, they are (`Fixtures.fixtureCorrelatedPair_holds`;
+  the review of #487, P2).
 - *Theorem 2's corollaries*: for a set `X` of closed points, `X^⊥⊥` is the points whose instance
   sets lie in `X` (`membersOf_testsOf_closedPoints_iff`, Terui's Lemma 4.17 in TFa's reading), so
   its closed points are `X` (`membersOf_testsOf_closedPoints_value_iff`); the generic point is a
@@ -49,24 +52,30 @@ generated types (`genSignature`), and IC4, which has no target statement. It nee
 - *The set of points of Theorem 2 is `theorem2Formula`'s*, a predicate on sort contexts and terms;
   IC4 takes it at one point, `Δ = Γ ∧ x = t`.
 
-**What is not claimed.** Theorem 2 over other sort signatures, or with base sorts: `exactness`
-(IC7) is about which sorts admit it, and `EmptySortCalibration` refutes the unrestricted formula
-when a context sorts an unused variable at an empty sort. Nor the empty-sort extension.
+**What is not claimed.** Theorem 2 over other sort signatures, or with base sorts, here: which sorts
+admit it is IC7, `exactness`, proved in `CaseTyped.Exactness` over finite signatures with inhabited
+bases; and `EmptySortCalibration` refutes the unrestricted formula when a context sorts an unused
+variable at an empty sort. Nor the empty-sort extension.
 
 **Choice.** Lemma B's normal form decides classically (`exists_normalForm`), and the verdicts decide
 whether a point unifies with a guard; so `lists_of_testsOf_points`, `pSh_point_iff_of_testLists`,
 `biorthogonalFormula_holds` and everything after it use `Classical.choice`:
 `membersOf_testsOf_point_iff`, `equivC_point_iff`, `biorthogonal_point_eq_iff`,
-`membersOf_testsOf_closedPoints_iff`, `membersOf_testsOf_closedPoints_value_iff` and
-`membersOf_testsOf_genericPoint_iff`. Theorem 2's containment filters the closed values classically.
-The lemmas on unification, instances and values use none.
+`membersOf_testsOf_closedPoints_iff`, `membersOf_testsOf_closedPoints_value_iff`,
+`membersOf_testsOf_genericPoint_iff` and `Fixtures.fixtureCorrelatedPair_holds`. Theorem 2's
+containment filters the closed values classically. The lemmas on unification, instances and values
+use none, and neither do the fixture's lemmas.
 
 **Ledger** (plan §4). Scope: base. Generated here: `biorthogonalFormula_holds`,
 `membersOf_testsOf_point_iff`, `equivC_point_iff` (IC4), `biorthogonal_point_eq_iff`,
 `membersOf_testsOf_closedPoints_iff`, `membersOf_testsOf_closedPoints_value_iff` and
 `membersOf_testsOf_genericPoint_iff` (G0.biorth, given S0.*). Support: the verdicts of a point
 against a test of points (G0.biorth), the consumer beside a blank star (G0.lemmaB), and the lemmas
-on instances and values (S0.pres) and on interface tests (S0.interface). Supplied here: nothing.
+on instances and values (S0.pres; `eq_unitTerm_of_isValue_one` among them) and on interface tests
+(S0.interface), and `pairTerm_inj` (L.encoding); these two serve the fixture and
+`CaseTyped.Exactness`. Calibration: IC4's example qualified, `Fixtures.fixtureCorrelatedPair` and
+its proof (G0.biorth), with its sorts, payloads and context (S0.sorts, S0.pres) and their lemmas
+(S0.sorts, S0.pres). Supplied here: nothing.
 
 **Imports.** `CaseTyped.CoPoints`, for the families of consumers, the consumer beside a blank star
 (`Fixtures.pairUniverseCore_consumerBlank`, `Fixtures.testLists_consumerBlank`),
@@ -452,7 +461,9 @@ as B20's `≃_c`, the regime's equality, under which two constellations are sepa
 interface test tells them apart (`equivC_point_iff`). The other readings are equivalent and are
 proved beside it: membership of one point in the other's biorthogonal is inclusion both ways, and
 the two biorthogonals coincide iff the instance sets do. All three are Theorem 2 at a one-point
-set. -/
+set. The record's separation of `pair(v, v)` from `pair(v, w)` needs two closed values at the sort
+of `v` and `w`; at a singleton sort the two points are `≃_c` (`Fixtures.fixtureCorrelatedPair`, the
+review of #487, P2). -/
 
 section Corollaries
 
@@ -495,9 +506,16 @@ theorem membersOf_testsOf_point_iff {Γ Γ' : SortCtx genSignature} {t t' : Term
 /-- **IC4: two points are `≃_c` iff their instance sets are equal** (generated; ledger G0.biorth,
 given S0.*; plan §3, IC4; TFa record 7230024791 §3, "Equality of points is equality of instance
 sets"), at a generated type at its own site, for any points of `T_τ`, generic, partial and
-correlated ones included: `[−o(pair(v, v))]` and `[−o(pair(v, w))]` are separated, and so are any
-two points with different instance sets. Equality is B20's `≃_c`; the proof reads each point as a
-member of the other's biorthogonal (`membersOf_testsOf_point_iff`, Theorem 2). -/
+correlated ones included. Equality is B20's `≃_c`; the proof reads each point as a member of the
+other's biorthogonal (`membersOf_testsOf_point_iff`, Theorem 2).
+
+*The record's example, qualified* (the review of #487, P2): the record says that `pair(v, v)` is
+separated from `pair(v, w)`, with no condition. That holds exactly when their instance sets differ,
+that is, when the sort of `v` and `w` has at least two closed values: at `(1 + 1) × (1 + 1)` the
+value `pair(inl ⋆, inr ⋆)` is an instance of `pair(v, w)` only, and the points are not `≃_c`. At a
+singleton sort they are `≃_c`: at `1 × 1` both instance sets are `{pair(⋆, ⋆)}`.
+`Fixtures.fixtureCorrelatedPair` states both cases, and `Fixtures.fixtureCorrelatedPair_holds`
+proves them from this theorem. -/
 theorem equivC_point_iff {Γ Γ' : SortCtx genSignature} {t t' : Term signature}
     (ht : InT genSignature Γ τ t) (ht' : InT genSignature Γ' τ t') :
     EquivC (Location.single o τ) (point o t) (point o t') ↔
@@ -628,5 +646,132 @@ theorem membersOf_testsOf_genericPoint_iff {X : SortCtx genSignature → Term si
       fun v hv => h v ((hgen v).mp hv)⟩
 
 end Corollaries
+
+/-! ## IC4's example, qualified (the review of #487, P2)
+
+The TFa record's example of IC4, `pair(v, v)` separated from `pair(v, w)`, holds when the sort of
+`v` and `w` has two closed values, and fails at a singleton sort. Both cases, from
+`equivC_point_iff`. -/
+
+/-- **`⋆` is the only value of `1`** (support; ledger S0.pres), at any signature. -/
+theorem eq_unitTerm_of_isValue_one {v : Term signature} (h : IsValue S .one v) : v = unitTerm := by
+  cases h with
+  | var hv => exact hv.elim
+  | unit => rfl
+
+/-- **`pair` is injective** (support; ledger L.encoding). -/
+theorem pairTerm_inj {u v u' v' : Term signature} (h : pairTerm u v = pairTerm u' v') :
+    u = u' ∧ v = v' :=
+  dot_inj (ctorTerm_inj (GenCtor.six_le_symbol .pair) h).2
+
+namespace Fixtures
+
+/-- **The generated type `1 × 1`** (calibration; ledger S0.sorts). -/
+def oneOne : CaseSort genSignature.Base := .prod .one .one
+
+/-- **The generated type `(1 + 1) × (1 + 1)`** (calibration; ledger S0.sorts). -/
+def twoTwo : CaseSort genSignature.Base := .prod two two
+
+/-- **The correlated payload `pair(v, v)`** (calibration; ledger S0.pres; TFa record 7230024791
+§3), `v` the variable `0`. -/
+def pairVV : Term signature := pairTerm (.var 0) (.var 0)
+
+/-- **The independent payload `pair(v, w)`** (calibration; ledger S0.pres; TFa record 7230024791
+§3), `v` and `w` the variables `0` and `1`. -/
+def pairVW : Term signature := pairTerm (.var 0) (.var 1)
+
+/-- **The sort context of `v` and `w`, both of sort `σ`** (calibration; ledger S0.sorts). -/
+def ctxVW (σ : CaseSort genSignature.Base) : SortCtx genSignature :=
+  fun y => if y ≤ 1 then some σ else none
+
+/-- **IC4's example, qualified** (fixture; ledger G0.biorth; TFa record 7230024791 §3, "Correlated
+points such as pair(v, v) … are separated from pair(v, w)"; the review of #487, P2): at every site
+`o`, the correlated point `[−o(pair(v, v))]` and the independent point `[−o(pair(v, w))]` are not
+`≃_c` at `(1 + 1) × (1 + 1)`, and are `≃_c` at `1 × 1`, where their instance sets coincide. -/
+def fixtureCorrelatedPair : Prop :=
+  ∀ o : StableSite,
+    ¬ EquivC (Location.single o twoTwo) (point o pairVV) (point o pairVW) ∧
+      EquivC (Location.single o oneOne) (point o pairVV) (point o pairVW)
+
+theorem ctxVW_zero (σ : CaseSort genSignature.Base) : ctxVW σ 0 = some σ := ite_eq_left (by decide)
+
+theorem ctxVW_one (σ : CaseSort genSignature.Base) : ctxVW σ 1 = some σ := ite_eq_left (by decide)
+
+/-- **`pair(v, v)` is in `T_{σ×σ}`** (calibration; ledger S0.sorts). -/
+theorem inT_pairVV (σ : CaseSort genSignature.Base) :
+    InT genSignature (ctxVW σ) (.prod σ σ) pairVV :=
+  .pair (.var ⟨ctxVW_zero σ, sortInhabited_gen σ⟩) (.var ⟨ctxVW_zero σ, sortInhabited_gen σ⟩)
+
+/-- **`pair(v, w)` is in `T_{σ×σ}`** (calibration; ledger S0.sorts). -/
+theorem inT_pairVW (σ : CaseSort genSignature.Base) :
+    InT genSignature (ctxVW σ) (.prod σ σ) pairVW :=
+  .pair (.var ⟨ctxVW_zero σ, sortInhabited_gen σ⟩) (.var ⟨ctxVW_one σ, sortInhabited_gen σ⟩)
+
+/-- **At `1 × 1`, both instance sets are `{pair(⋆, ⋆)}`** (calibration; ledger S0.pres). -/
+theorem instanceSet_oneOne_iff {t : Term signature} (ht : t = pairVV ∨ t = pairVW)
+    (v : Term signature) :
+    InstanceSet genSignature (ctxVW .one) t v ↔ v = pairTerm unitTerm unitTerm := by
+  constructor
+  · rintro ⟨θ, hθ, rfl⟩
+    have h0 := eq_unitTerm_of_isValue_one (hθ 0 _ (ctxVW_zero _))
+    have h1 := eq_unitTerm_of_isValue_one (hθ 1 _ (ctxVW_one _))
+    rcases ht with rfl | rfl
+    · show Term.subst θ (pairTerm (.var 0) (.var 0)) = _
+      rw [subst_pairTerm]
+      show pairTerm (θ 0) (θ 0) = _
+      rw [h0]
+    · show Term.subst θ (pairTerm (.var 0) (.var 1)) = _
+      rw [subst_pairTerm]
+      show pairTerm (θ 0) (θ 1) = _
+      rw [h0, h1]
+  · rintro rfl
+    refine ⟨fun _ => unitTerm, fun y s h => ?_, ?_⟩
+    · by_cases hy : y ≤ 1
+      · rw [ctxVW, ite_eq_left hy] at h
+        cases h
+        exact InTWith.unit
+      · rw [ctxVW, ite_eq_right hy] at h
+        cases h
+    · rcases ht with rfl | rfl
+      · show Term.subst _ (pairTerm (.var 0) (.var 0)) = _
+        rw [subst_pairTerm]
+        rfl
+      · show Term.subst _ (pairTerm (.var 0) (.var 1)) = _
+        rw [subst_pairTerm]
+        rfl
+
+/-- **IC4's example, qualified, proved** (calibration; ledger G0.biorth; the review of #487, P2):
+by `equivC_point_iff`, at `(1 + 1) × (1 + 1)` the value `pair(inl ⋆, inr ⋆)` is an instance of
+`pair(v, w)` and not of `pair(v, v)`; at `1 × 1` both instance sets are `{pair(⋆, ⋆)}`. -/
+theorem fixtureCorrelatedPair_holds : fixtureCorrelatedPair := by
+  intro o
+  refine ⟨fun h => ?_, (equivC_point_iff (inT_pairVV .one) (inT_pairVW .one)).mpr fun v =>
+    (instanceSet_oneOne_iff (.inl rfl) v).trans (instanceSet_oneOne_iff (.inr rfl) v).symm⟩
+  have hiff := (equivC_point_iff (o := o) (inT_pairVV two) (inT_pairVW two)).mp h
+  have hw : InstanceSet genSignature (ctxVW two) pairVW
+      (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) := by
+    refine ⟨fun y => if y = 0 then inlTerm unitTerm else inrTerm unitTerm, fun y s hy => ?_, ?_⟩
+    · by_cases hle : y ≤ 1
+      · rw [ctxVW, ite_eq_left hle] at hy
+        cases hy
+        by_cases h0 : y = 0
+        · show IsValue genSignature two (if y = 0 then _ else _)
+          rw [ite_eq_left h0]
+          exact InTWith.inl InTWith.unit
+        · show IsValue genSignature two (if y = 0 then _ else _)
+          rw [ite_eq_right h0]
+          exact InTWith.inr InTWith.unit
+      · rw [ctxVW, ite_eq_right hle] at hy
+        cases hy
+    · show Term.subst _ (pairTerm (.var 0) (.var 1)) = _
+      rw [subst_pairTerm]
+      rfl
+  obtain ⟨θ, -, he⟩ := (hiff _).mpr hw
+  rw [show pairVV = pairTerm (.var 0) (.var 0) from rfl, subst_pairTerm] at he
+  obtain ⟨h₁, h₂⟩ := pairTerm_inj he
+  have := (ctorTerm_inj (GenCtor.six_le_symbol .inr) (h₁.symm.trans h₂)).1
+  exact absurd this (by decide)
+
+end Fixtures
 
 end TranscendentalSyntax.MLL.CaseTyped
