@@ -2527,6 +2527,10 @@ CaseTyped.starRel_size	Experiments.CaseTyped.LiteralCopyLaw	base	support	S0.inte
 CaseTyped.variant_mapRays_forgetSite	Experiments.CaseTyped.LiteralCopyLaw	base	support	S0.interface	-	-	proved
 CaseTyped.variant_of_starShape_sites	Experiments.CaseTyped.LiteralCopyLaw	base	support	S0.interface	-	-	proved
 CaseTyped.calFreshArrow_literal	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
+CaseTyped.calSplitIdentity	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	-	7236434619,7238091634	proved
+CaseTyped.calSplitIdentity_copy	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
+CaseTyped.calSplitIdentity_rayRef	Experiments.CaseTyped.LiteralCalibration	base	support	S0.sequent	-	-	proved
+CaseTyped.calSplitIdentity_rcAdmissible	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
 CaseTyped.idArrowPadded_admissible	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
 CaseTyped.idArrowPadded_eq	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
 CaseTyped.idArrowPadded_par	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
@@ -2536,6 +2540,8 @@ CaseTyped.not_padFree_idArrowPadded	Experiments.CaseTyped.LiteralCalibration	bas
 CaseTyped.not_prodTwice_starP	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
 CaseTyped.not_psh_starP	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
 CaseTyped.not_rcShaped_starP	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
+CaseTyped.not_unifiable_inl_inr	Experiments.CaseTyped.LiteralCalibration	base	support	S0.H3c	S0.H3c,S0.duality	-	proved
+CaseTyped.occurs_calSplitIdentity	Experiments.CaseTyped.LiteralCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.placedTestsC_pointDiscardTest	Experiments.CaseTyped.LiteralCalibration	base	calibration	G1.D4	S0.*	7236434619,7238091634	proved
 CaseTyped.point_caseType_one	Experiments.CaseTyped.LiteralCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.starP_rayRef	Experiments.CaseTyped.LiteralCalibration	base	support	S0.sequent	-	-	proved
