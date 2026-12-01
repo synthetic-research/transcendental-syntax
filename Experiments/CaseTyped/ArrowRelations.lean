@@ -3,7 +3,113 @@ import Experiments.CaseTyped.InternalCompleteness
 /-!
 # R_c⁺: `≃_c` on arrows is equality of their relations (D-1, D-2)
 
-Docstring to come.
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is D-1 and D-2 of the R_c⁺ Lean plan
+(issuecomment-7284732686, §3, "D4: DT, with VDT": "D-1: the probes give ≃_c ⇒ R_f = R_g"; "D-2: D1-b
+in full, with (⇐) by F2"). It proves the target `equivCIffRel` of `CaseTyped.Targets`, DT's D1-b:
+two non-empty R_c-shaped candidates at the arrows' placement `{i : A, o : B}` are `≃_c` iff their
+closed-point relations `R_f` (`ArrowRel`) are equal. The plan's §5 calls the module `Probes`; it is
+named for its content, the relation of an arrow, of which the probes are one half.
+
+**What it proves.**
+- *D-2, the verdict depends on an arrow only through its relation* (`psh_iff_of_arrowRel`; DT
+  report §1.5, step 4: "The count depends on f only through Graph(f)"): for two arrow-shaped,
+  typed, non-empty constellations `f` and `g` with well-shaped splits and one relation, at any
+  location where the input and the output are case-typed, `f ⊎ T` and `g ⊎ T` have the same
+  verdict for every `T`, interface test or not. The proof is F2's RIT
+  (`RelationalCorrespondence.psh_of_oracle`) along an explicit correspondence
+  (`arrowCorrespondence`): every star of `f` stands for every star of `g`, every star of `T` for
+  itself, and rays stand for each other when they have one sign and one site (`arrowStarRel`,
+  `arrowPortRel`). Partners correspond, since the arrows' rays are at two case-typed sites, where
+  partners depend on signs and sites only (`partnerC_arrowCorr_iff`); skeleton labels correspond,
+  an arrow's stars sharing one label, its split's or its one star's, and its end labels recording
+  sign and site only (`sameVertexLabel_arrowCorr_iff`, `sameEndLabel_arrowCorr_iff`); ground port
+  relations correspond, since a ground tuple of a star of `f` is a pair of `R_f`, so of `R_g`, which
+  a star of `g` realises (`groundPortRel_arrow_transfer`). H3_c moves along it
+  (`h3c_of_arrowRel`), so `𝒰_c`'s membership of `f ⊎ T` does not depend on `f` (DT's step 1). At
+  the arrows' placement this is `equivC_of_arrowRel`.
+- *D-1, the graph probes* (`psh_graphProbe_iff`; DT report §1.5, step 5: "the probe [−i(c)]⊎[+o(d)]
+  passes iff d ∈ R_f(c)"; VDT report l. 162): the probe `graphProbe i o c d`, IC6's point with
+  consumers (`pointConsumers`) with one guard, is a typed interface test of `⊢ A^⊥, B` for closed
+  values `c` and `d` (`testUniverse_graphProbe`). An arrow passes it iff `(c, d) ∈ R_f`: forwards
+  through IC6's path diagram and F3's tree lemma (`psh_graphProbe_of_arrowRel`, by
+  `exists_correctSaturated_arrowPair` and `pSh_arrowPair`); backwards because a correct saturated
+  diagram has a vertex at a star of `f`, every edge having an end there, whose input and output
+  rays saturation links to the point and to the consumer, and a sorted ground solution (F1) sends
+  their payloads to `c` and `d` (`arrowRel_of_psh_graphProbe`). So `≃_c` arrows have one relation
+  (`arrowRel_iff_of_equivC`), the pairs of a relation being closed values (`isValue_of_arrowRel`).
+- *`equivCIffRel`* (`equivC_iff_arrowRel` at any sort signature with a sort oracle;
+  `equivCIffRel_holds` at the generated types, through `SortOracle.gen`).
+
+**How DT's cyclic case enters.** It does not. DT's proof of (⇐) (DT report §1.5, steps 2–4) reads
+the verdict through a normal form of the component of `f`: a tree, or, when the test's vertex `X`
+holding the `−i` rays is the vertex `Y` holding the `+o` rays, a 2-cycle with 0 classes or
+infinitely many (step 3), whose verdict is a closed-walk condition (step 4). RIT needs no such
+form: `RelationalCorrespondence.transfer` moves each correct saturated diagram of `f ⊎ T` over its
+own graph, cyclic covers of every number of sheets included, each sheet's copy of a star of `f`
+going to a star of `g` with the same ground tuple; shadow classes then correspond one to one
+(`RelationalCorrespondence.shadowClassCount_iff`), so for every `n` the two pairs both have `n`
+classes or neither has, finiteness included. So `X = Y` gets the same count, `0`, `1` or none,
+for both arrows, with no cycle analysis, as the plan's Finding 3 expects; C1 (H's (P1), VTb's
+covering lemma) is not used. The probes of D-1 are trees (a point, a star of the arrow, a
+consumer), so D-1 needs none either.
+
+**Source contract.**
+- DT's final report: l. 12 (R_c-shaped candidates), ll. 14–15 (`Graph(f)`, `R_f`), §1.5
+  ll. 193–219 (D1-b, its statement l. 197, the five steps ll. 203–219, Lemma 0 l. 200), l. 198 (the
+  empty candidate), l. 117 (graph probes, Study 3 §7) and l. 130 (`f ↦ R_f` embeds the
+  candidates).
+- VDT's final report, §1, claim 3, ll. 152–182 (D1-b re-derived, the probe at l. 162), and its
+  table, l. 20.
+- The DT/GC record 7236434619 §1 ("Equality (D1-b, D1-c). On non-empty R_c-shaped candidates, ≃_c
+  is exactly equality of the relation R_f"), and the VDT record 7238091634 §1.
+- The plan, §0 Finding 3 (RIT's corollaries include "the (⇐) direction of D1-b"; cycles later) and
+  §3, D-1 and D-2.
+
+**What is not claimed.**
+- D1-c, TFa's hypothesis (member classes as total maps `V_A → Real⁺(B)`, candidate classes as
+  partial maps): only its injective half, D1-b, is proved here. That the fibres are realisable sets,
+  and that every partial map is realised by a ground split, are left.
+- DT's normal form of the verdict (steps 2–3), D1-d (the `⅋`-codomain), D1-e, D1-a (the members are
+  the exhaustive splits, J1), the copy and discard laws and D4 (`copyLaw`): later steps.
+- Anything at other placements, or for the empty candidate, which the target excludes (DT report
+  l. 198: "∅ is the only candidate with empty R"; the hypothesis `∃ k, (f k).isSome`).
+
+**Choices made here.**
+- *D-2 by RIT, not by a normal form.* The plan names two routes: transfer along F2's
+  correspondence, or a normal form that both arrows reach through η-ref, `equivC_replaceStar` and
+  `equivC_oneValue`. The first is taken. It needs no normal form of candidates, which would rest on
+  η-ref's factorisation of a guard's ground instances, a lemma that F2 leaves unproved
+  (`CaseTyped.RelationalInvariance`, "VH's exhaustiveness"); and it holds against every test.
+- *The correspondence relates every star of `f` to every star of `g`*: RIT asks only that each
+  ground tuple of a star be realised by some star standing for it, which equal relations give.
+- *The probe's consumer carries the empty sort context* (`graphProbe_eq`): its guard is closed.
+- *The empty candidate is excluded* by hypothesis, as in the target.
+
+**Choice.** The correspondence and its lemmas, the ground transfer, the probes' universe and
+`arrowRel_of_psh_graphProbe` (with a choice-free oracle) use no choice.
+`RelationalCorrespondence.h3c` decides by excluded middle whether a star is an alternative, so
+`h3c_of_arrowRel`, and with it
+`psh_of_arrowRel`, `psh_iff_of_arrowRel` and `equivC_of_arrowRel`, use `Classical.choice`; so does
+IC6's `pSh_arrowPair`, through F3's `pSh_of_tree`, and with it `psh_graphProbe_of_arrowRel`,
+`psh_graphProbe_iff`, `arrowRel_of_equivC`, `arrowRel_iff_of_equivC`, `equivC_iff_arrowRel` and
+`equivCIffRel_holds`.
+
+**Ledger** (plan §4). Scope: base. Generated here: `equivCIffRel_holds`, `equivC_iff_arrowRel`,
+`equivC_of_arrowRel`, `psh_iff_of_arrowRel`, `arrowRel_iff_of_equivC`, `arrowRel_of_equivC` and
+`psh_graphProbe_iff` (G1.eqc, given S0.*). Support: the correspondence and its lemmas (S0.psh,
+S0.duality, S0.H3c, S0.sequent), the relation's ground instances (S0.sequent, S0.pres) and the
+graph probes (S0.interface, S0.psh). Supplied here: nothing.
+
+**Imports.** `CaseTyped.InternalCompleteness`, for IC6's machinery on an arrow against a point with
+consumers (`ArrowShape`, `arrowShape_of_rcShaped`, `pointConsumers`, `partnerC_arrowPair`,
+`partnerC_arrowPair_signed`, `exists_correctSaturated_arrowPair`, `pSh_arrowPair`,
+`arrowLocation_isCaseTyped`, `plainTerm_of_typed_rayRef`, `inT_of_rayTyped`); through it
+`CaseTyped.ArrowPlacement` (the arrows' location), `CaseTyped.RelationalInvariance` (F2:
+`RelationalCorrespondence`, its transfer and `h3c`, `GroundPortRel`, `StarGround`),
+`CaseTyped.TreeComponents` (F3, `LinkDiagram.partnerC_endPort`,
+`LinkDiagram.linkable_of_hasPartner`) and `CaseTyped.Grounding` (F1, `SortOracle.gen`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -649,8 +755,9 @@ theorem psh_of_arrowRel (O : SortOracle S) (hcti : L.IsCaseTyped i) (hcto : L.Is
   exact (arrowCorrespondence hcti hcto hf hg hfT hgU.1 hf₀ hg₀ hfg hgf T).psh_of_oracle O
     ⟨hgU, hU.test, h3c_of_arrowRel hcti hcto hf hg hfT hgU.1 hgs hf₀ hg₀ hfg hgf hU.h3c⟩ h
 
-/-- **Two arrows with one relation pass the same tests** (support; ledger S0.psh; DT report §1.5,
-D1-b (⇐), for every test, interface or not). -/
+/-- **Two arrows with one relation pass the same tests** (generated; ledger G1.eqc, given S0.*; DT
+report §1.5, step 4, "The count depends on f only through Graph(f)", and D1-b (⇐)): against every
+test, interface or not, at every location where the input and the output are case-typed. -/
 theorem psh_iff_of_arrowRel (O : SortOracle S) (hcti : L.IsCaseTyped i)
     (hcto : L.IsCaseTyped o) (hf : ArrowShape i o f) (hg : ArrowShape i o g)
     (hfU : UniverseOne L f) (hgU : UniverseOne L g) (hfs : SplitsWellShaped L f)

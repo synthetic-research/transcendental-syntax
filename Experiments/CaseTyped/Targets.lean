@@ -38,7 +38,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   l. 13): Theorem 2's formula for every set ⟺ every complement empty or realisable ⟺ no repeated
   variable of an infinite sort.
 - `equivCIffRel` (D-2, D1-b; G1.eqc; DT/GC record 7236434619 §1): on non-empty R_c-shaped
-  candidates, `≃_c` is equality of the relations `R_f`.
+  candidates, `≃_c` is equality of the relations `R_f`. Proved in wave 3, in
+  `CaseTyped.ArrowRelations` (`equivCIffRel_holds`).
 - `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
   `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive.
 - `copyLawExecutions` (G1.D4; the review of #474): on `copyLaw`'s domain, each of its cuts has an
@@ -122,15 +123,17 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 `fixtureLemmaBCounts` and `fixtureLemmaBVerdicts`, and `copyLawExecutions`, in
 `CaseTyped.CopyLawExecutions`; then `typeMembers` and `memberIffExhaustive`, in
 `CaseTyped.InternalCompleteness`, and `biorthogonalFormula`, in `CaseTyped.PointBiorthogonals`, at
-the generated types, the statements' scope.
+the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
+`CaseTyped.ArrowRelations`, at the generated types.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
-`CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness` or
-`CaseTyped.PointBiorthogonals` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both
+`CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
+`CaseTyped.PointBiorthogonals` or `CaseTyped.ArrowRelations` proves them): `lemmaB` and
+`negativeTestRejection` (G0.lemmaB, both
 proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved),
 `biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved),
-`exactness` (G3.exact, stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and
+`exactness` (G3.exact, stated at the base), `equivCIffRel` (G1.eqc, proved), `copyLaw` and
 `copyLawExecutions` (G1.D4, the latter proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
@@ -304,10 +307,10 @@ def exactness : Prop :=
       ((∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) ↔
         ∀ Γ t, InT S Γ τ t → ¬ RepeatsInfiniteVar S Γ t)
 
-/-- **D-2, D1-b: `≃_c` is equality of the relations** (target; ledger G1.eqc; DT/GC record
-7236434619 §1; DT report §1.5, ll. 193–219): two non-empty R_c-shaped candidates at
-`{i : A, o : B}`, between generated types, are `≃_c` exactly when their closed-point relations
-`R_f` are equal. -/
+/-- **D-2, D1-b: `≃_c` is equality of the relations** (target, proved in
+`CaseTyped.ArrowRelations`: `equivCIffRel_holds`; ledger G1.eqc; DT/GC record 7236434619 §1; DT
+report §1.5, ll. 193–219): two non-empty R_c-shaped candidates at `{i : A, o : B}`, between
+generated types, are `≃_c` exactly when their closed-point relations `R_f` are equal. -/
 def equivCIffRel : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
     κ a = some A → κ b = some B → ∀ f g, RcShaped κ (arrowPlacement a b) f →
