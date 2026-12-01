@@ -236,13 +236,14 @@ theorem functional_of_freshOutputsOneValue (hcti : L.IsCaseTyped i) (hcto : L.Is
   obtain ⟨B, -, hB⟩ := hcto
   have htB : InT S Γ B t' := inT_of_rayTyped hB (hq ▸ hΓ q)
   refine Term.subst_congr_hasVar _ _ fun z hz => ?_
-  by_cases hzπ : π'.HasVar z
-  · exact eq_of_subst_eq_of_hasVar hπ'.symm hzπ
+  by_cases hzπ : z ∈ π'.varList
+  · exact eq_of_subst_eq_of_hasVar hπ'.symm (Term.hasVar_of_mem_varList hzπ)
   · obtain ⟨τ, hzτ, -⟩ := InTWith.exists_of_hasVar htB hz
     have hzτ' : Γ' z = some τ := by
       rw [← RayTyped.ctx_eq (hΓ q) (hΓ' q) (by rw [hq]; exact hasVar_siteRay hz)]
       exact hzτ
-    exact h k' s hs Γ hΓ p π' q t' hp hq z τ hz hzπ hzτ _ _ (hσ z τ hzτ) (hσ' z τ hzτ')
+    exact h k' s hs Γ hΓ p π' q t' hp hq z τ hz (fun h => hzπ (Term.mem_varList h)) hzτ _ _
+      (hσ z τ hzτ) (hσ' z τ hzτ')
 
 /-- **DT's D2 (c), the fresh-variable criterion** (generated; ledger G1.D4, given S0.*; DT report
 §0, ll. 59–61, and §1.8 (c), l. 286; VDT report l. 192; the review of #490): for a constellation of
