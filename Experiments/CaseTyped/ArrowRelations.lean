@@ -46,8 +46,9 @@ named for its content, the relation of an arrow, of which the probes are one hal
   payload with the guard's variables sent to their values, the covering star being unique by the
   split shape (`exists_instanceSet_fibre`); and an arrow is exhaustive at its input iff `R_f` is
   total (`exhaustiveAt_iff_arrowRel`). With D1-b, `f ↦ R_f` maps the `≃_c`-classes of non-empty
-  candidates injectively to partial maps from `V_A` to realisable sets of `B`, the exhaustive ones
-  to total maps.
+  candidates injectively to partial maps from `V_A` to DT's `Real⁺(B)`, the instance sets of terms
+  of `T_B` (DT report l. 16; a single guard's, not the finite unions of `Realisable`), the
+  exhaustive ones to total maps.
 
 **How DT's cyclic case enters.** It does not. DT's proof of (⇐) (DT report §1.5, steps 2–4) reads
 the verdict through a normal form of the component of `f`: a tree, or, when the test's vertex `X`
@@ -75,7 +76,7 @@ consumer), so D-1 needs none either.
   §3, D-1 and D-2.
 
 **What is not claimed.**
-- D1-c's second half, that every partial map from `V_A` to realisable sets of `B` is realised by a
+- D1-c's second half, that every partial map from `V_A` to `Real⁺(B)` is realised by a
   candidate, a ground split `{[+i(c), −o(t_c)]}` with `⟦t_c⟧` the value at `c`: it needs that split
   shown R_c-shaped, every branch admissible-shaped in R00's sense included, and is left. So the
   correspondence of classes with maps (TFa's hypothesis) is proved injective here, not bijective.
@@ -1137,9 +1138,9 @@ DT report l. 15, "R_f(c) = ⟦t_kρ⟧ for the unique k with c = π_kρ, and ∅
 §1.5, ll. 221–222, Corollary D1-c): if `c`, closed, is related to something by an arrow with
 well-shaped splits, then the outputs related to `c` are exactly the closed instances of one term of
 `T_B`, the output payload `t` of the one star whose guard `π` covers `c`, with `π`'s variables sent
-to their values. So `R_f` is a partial map from closed inputs to realisable sets of `B` (`Real⁺(B)`,
-DT report l. 16). The star is unique since two guards with the common instance `c` unify, which
-the split shape forbids. -/
+to their values. So `R_f` is a partial map from closed inputs to DT's `Real⁺(B)` (DT report l. 16),
+the instance sets of terms of `T_B`. The star is unique since two guards with the common instance
+`c` unify, which the split shape forbids. -/
 theorem exists_instanceSet_fibre (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f)
     (hfs : SplitsWellShaped L f) {B : CaseSort S.Base} (ho : L.sortAt o = some B)
     {c d₀ : Term signature} (h₀ : ArrowRel S L i o f c d₀) :
