@@ -792,6 +792,187 @@ theorem arrowMembersRcShaped_holds : arrowMembersRcShaped := by
   have hrc := rcShaped_of_arrowSequent ha hb hmem
   exact ⟨hrc, (arrowSequent_iff_exhaustiveAt ha hb hrc).mp hmem⟩
 
+/-- **The members of `⊢ A^⊥, B` are exactly its exhaustive R_c-shaped arrows** (generated; ledger
+G1.rel, given S0.*; DT report l. 173, D1-a as an iff; DT report l. 42, "and conversely"): D1-a
+(`arrowMembersRcShaped_holds`) with IC6 on R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`), at
+generated types and every `κ`, for every constellation, on the nose. -/
+theorem arrowSequent_iff_rcShaped_exhaustiveAt (ha : κ a = some A) (hb : κ b = some B) :
+    arrowSequent κ a b f ↔ RcShaped κ (arrowPlacement a b) f ∧
+      ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f :=
+  ⟨arrowMembersRcShaped_holds κ a b A B ha hb f,
+    fun h => (arrowSequent_iff_exhaustiveAt ha hb h.1).mpr h.2⟩
+
 end Members
+
+/-! ## The K3 analogue for every member -/
+
+section K3
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {f g : RawConstellation signature}
+
+/-- **The sequent's tests are interface tests at `{i : A, o : B}`** (support; ledger S0.interface;
+B17, B18): a test of `⊢ A^⊥, B` is `P ⊎ (Q ⊎ ∅)`, with `P` a test at `{i : A}` and `Q` one at
+`{o : B}` (`placedTestsC`). The union is typed at the arrows' location, with finite support, and
+has no internal link: `P`'s site rays are at `i` and `Q`'s at `o`, and neither has a link of its
+own. -/
+theorem testUniverse_of_placedTestsC (ha : κ a = some A) (hb : κ b = some B)
+    {T : RawConstellation signature} (hT : placedTestsC κ (arrowPlacement a b) T) :
+    TestUniverse (arrowLocation κ a b) T := by
+  obtain ⟨P, R, hP, ⟨Q, E, hQ, hE, rfl⟩, rfl⟩ := hT
+  subst hE
+  have hPU : TestUniverse (Location.single (rootSite 0) A) P := by
+    have h := hP.1
+    rwa [(formulaLocation_literal ha (0, [])).1] at h
+  have hQU : TestUniverse (Location.single (rootSite 1) B) Q := by
+    have h := hQ.1
+    rwa [(formulaLocation_literal hb (1, [])).2] at h
+  obtain ⟨⟨hPT, NP, hNP⟩, hPl⟩ := hPU
+  obtain ⟨⟨hQT, NQ, hNQ⟩, hQl⟩ := hQU
+  have hsupp : (P.disjointUnion (Q.disjointUnion (emptyConstellation signature))).SupportBelow
+      (2 * NP + 4 * NQ + 2) := by
+    intro n hn
+    rcases occurs_pairUnion_cases hn with ⟨h2, h⟩ | ⟨h2, h⟩
+    · have := hNP _ h
+      omega
+    · rcases occurs_pairUnion_cases h with ⟨h2', h'⟩ | ⟨-, h'⟩
+      · have := hNQ _ h'
+        omega
+      · cases h'
+  refine ⟨⟨typed_pairUnion (hPT.arrow_input ha hb)
+      (typed_pairUnion (hQT.arrow_output ha hb) typed_empty), _, hsupp⟩, ?_⟩
+  -- No internal link: by the sites of the two factors, and their own lack of links.
+  intro k p j q x y hx hy hd
+  obtain ⟨c, ℓ, t, u, rfl, rfl, ht, hu, -⟩ := hd
+  have hside : ∀ {n r : Nat} {c' : Bool} {w : Term signature},
+      (P.disjointUnion (Q.disjointUnion (emptyConstellation signature))).rayRef n r =
+        some (LocalisedStellar.siteRay c' ℓ w) →
+      (ℓ = rootSite 0 ∧ P.rayRef (n / 2) r = some (LocalisedStellar.siteRay c' ℓ w)) ∨
+        (ℓ = rootSite 1 ∧ Q.rayRef (n / 2 / 2) r = some (LocalisedStellar.siteRay c' ℓ w)) := by
+    intro n r c' w h
+    rw [rayRef_pairUnion] at h
+    split at h
+    · exact .inl ⟨(siteRay_of_typed_single hPT h).1, h⟩
+    · rw [rayRef_pairUnion] at h
+      split at h
+      · exact .inr ⟨(siteRay_of_typed_single hQT h).1, h⟩
+      · cases h
+  rcases hside hx with ⟨hℓ, hx'⟩ | ⟨hℓ, hx'⟩ <;> rcases hside hy with ⟨hℓ', hy'⟩ | ⟨hℓ', hy'⟩
+  · subst hℓ
+    exact hPl _ _ _ _ _ _ hx' hy' ⟨c, rootSite 0, t, u, rfl, rfl, ht, hu,
+      .inl ⟨A, rfl, single_sortAt_self _ _⟩⟩
+  · exact rootSite_zero_ne_one (hℓ.symm.trans hℓ')
+  · exact rootSite_zero_ne_one (hℓ'.symm.trans hℓ)
+  · subst hℓ
+    exact hQl _ _ _ _ _ _ hx' hy' ⟨c, rootSite 1, t, u, rfl, rfl, ht, hu,
+      .inl ⟨B, rfl, single_sortAt_self _ _⟩⟩
+
+/-- **`≃_c` to a member is a member** (support; ledger S0.interface): the sequent's tests are
+interface tests at the arrows' location (`testUniverse_of_placedTestsC`), so `≃_c` keeps their
+verdicts, and a constellation that passes one, `[−i(c)] ⊎ ∅`, lies in the members' universe. -/
+theorem arrowSequent_of_equivC (ha : κ a = some A) (hb : κ b = some B)
+    (hg : arrowSequent κ a b g) (h : EquivC (arrowLocation κ a b) f g) :
+    arrowSequent κ a b f := by
+  have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
+  have hQ : coPoints B (rootSite 1) (emptyConstellation signature) :=
+    (coPoints_iff_testsOf_basis _).mpr ⟨testUniverse_empty, fun _ ⟨w, hw, hM⟩ => by
+      rw [hM]
+      exact psh_point_empty (isValue_iff_inT_none.mp hw)⟩
+  have hT₀ := (htests ((point (rootSite 0) (genValue A)).disjointUnion
+      ((emptyConstellation signature).disjointUnion (emptyConstellation signature)))).mpr
+      ⟨_, _, caseType_of_basisPoints ⟨genValue A, isValue_genValue A, rfl⟩, hQ, rfl⟩
+  have hpass : ∀ T, placedTestsC κ (arrowPlacement a b) T → PSh (arrowLocation κ a b) f T :=
+    fun T hT => (h T (testUniverse_of_placedTestsC ha hb hT)).mpr (hg.2 T hT)
+  exact ⟨(hpass _ hT₀).1.core.member, hpass⟩
+
+/-- **The K3 analogue, relationally, for every member** (generated; ledger G1.D4, given S0.*; DT
+report §1.10, ll. 330–331: "M_c^gen(A,B) = (members satisfying the copy law)/≃_c"): a member of
+`⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen` iff every fibre of its relation has at most one
+element. #492's `equivC_caseArrow_iff_member` asks the member to be R_c-shaped and non-empty; D1-a
+gives both (`arrowMembersRcShaped_holds`, `exists_occurs_of_rcShaped`). -/
+theorem equivC_caseArrow_iff_functional_of_arrowSequent (ha : κ a = some A)
+    (hb : κ b = some B) (hmem : arrowSequent κ a b f) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y' := by
+  have hrc := rcShaped_of_arrowSequent ha hb hmem
+  rw [equivC_caseArrow_iff_member ha hb hrc (exists_occurs_of_rcShaped hrc)]
+  exact ⟨fun h => h.2, fun h => ⟨hmem, h⟩⟩
+
+/-- **The K3 analogue, with the copy law, for every member** (generated; ledger G1.D4, given S0.*,
+S1.syntax, S1.wire and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619 §1, "So
+M_c^gen(A, B) = {members satisfying the copy law} / ≃_c"): with principal unifiers, a member of
+`⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen` iff it satisfies the copy law (`⅋` form, every
+execution). #492's `equivC_caseArrow_iff_member_copyLaw`, with D1-a for its shape hypotheses. -/
+theorem equivC_caseArrow_iff_copyLaw_of_arrowSequent (hMGU : HMGU) (ha : κ a = some A)
+    (hb : κ b = some B) (hmem : arrowSequent κ a b f) {ρ₀ ρ₁ : SiteRelocation}
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      ∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+        WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+          (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+        EquivC ((Location.single (rootSite 0) A).union
+          ((Location.single (leafSite 3 .left) B).union
+            (Location.single (leafSite 3 .right) B))) E₁ E₂ := by
+  have hrc := rcShaped_of_arrowSequent ha hb hmem
+  rw [equivC_caseArrow_iff_member_copyLaw hMGU ha hb hrc (exists_occurs_of_rcShaped hrc) hρ₀i
+    hρ₀o hρ₁i hρ₁o]
+  exact ⟨fun h => h.2, fun h => ⟨hmem, h⟩⟩
+
+/-- **The K3 analogue, relationally, for every constellation** (generated; ledger G1.D4, given
+S0.*; DT report §1.10, ll. 330–331): a constellation is `≃_c` to an arrow of `M_c^gen` iff it is a
+member of `⊢ A^⊥, B` whose relation's fibres have at most one element. `≃_c` to an arrow of
+`M_c^gen` makes a member (`arrowSequent_of_equivC`), so no hypothesis on the constellation is
+needed: the `≃_c`-classes of `M_c^gen(A, B)` are those of the members whose relation is
+functional. -/
+theorem equivC_caseArrow_iff_arrowSequent_functional (ha : κ a = some A) (hb : κ b = some B) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      arrowSequent κ a b f ∧
+        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' →
+            y = y' := by
+  constructor
+  · intro h
+    obtain ⟨g, hg, hfg⟩ := h
+    have hmem := arrowSequent_of_equivC ha hb hg.2 hfg
+    exact ⟨hmem, (equivC_caseArrow_iff_functional_of_arrowSequent ha hb hmem).mp ⟨g, hg, hfg⟩⟩
+  · rintro ⟨hmem, hfun⟩
+    exact (equivC_caseArrow_iff_functional_of_arrowSequent ha hb hmem).mpr hfun
+
+/-- **The K3 analogue, with the copy law, for every constellation** (generated; ledger G1.D4,
+given S0.*, S1.syntax, S1.wire and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619
+§1): with principal unifiers, a constellation is `≃_c` to an arrow of `M_c^gen` iff it is a member
+of `⊢ A^⊥, B` satisfying the copy law (`⅋` form, every execution). So `M_c^gen(A, B)` is, up to
+`≃_c`, the set of members satisfying the copy law, DT's K3 analogue, with no shape hypothesis. -/
+theorem equivC_caseArrow_iff_arrowSequent_copyLaw (hMGU : HMGU) (ha : κ a = some A)
+    (hb : κ b = some B) {ρ₀ ρ₁ : SiteRelocation}
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      arrowSequent κ a b f ∧
+        ∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+          WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+          EquivC ((Location.single (rootSite 0) A).union
+            ((Location.single (leafSite 3 .left) B).union
+              (Location.single (leafSite 3 .right) B))) E₁ E₂ := by
+  constructor
+  · intro h
+    obtain ⟨g, hg, hfg⟩ := h
+    have hmem := arrowSequent_of_equivC ha hb hg.2 hfg
+    exact ⟨hmem, (equivC_caseArrow_iff_copyLaw_of_arrowSequent hMGU ha hb hmem hρ₀i hρ₀o hρ₁i
+      hρ₁o).mp ⟨g, hg, hfg⟩⟩
+  · rintro ⟨hmem, hcopy⟩
+    exact (equivC_caseArrow_iff_copyLaw_of_arrowSequent hMGU ha hb hmem hρ₀i hρ₀o hρ₁i
+      hρ₁o).mpr hcopy
+
+end K3
 
 end TranscendentalSyntax.MLL.CaseTyped
