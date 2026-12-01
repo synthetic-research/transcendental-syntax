@@ -59,6 +59,15 @@ own and that F1 left open.
   support (`SiteChain.supportBelow_of_execution`) and, for a sorted chain, is typed
   (`SiteChain.typed_of_execution`).
 
+**In the layering follow-up after D4** (the review of #486). The generated types' inhabitedness,
+which the chain executions at `genSignature` ask, was proved here as `genSortInhabited` and in
+`CaseTyped.CoPoints` as `sortInhabited_gen`, the same statement; one definition remains,
+`sortInhabited_gen`, in `CaseTyped.Sorts`, the owner of `genSignature`, with this module's
+choice-free proof, and this module does not import `CaseTyped.CoPoints`. `SortCode` and
+`SortOracle.principal_typing` stay here: the review moves them to F1's `CaseTyped.Grounding` only
+for a consumer outside this module's import closure, and every module that uses them
+(`CaseTyped.CopyLawExecutions`, `CaseTyped.CopyLaw`) imports this one.
+
 **Source contract.** The regime's sources, on the evidence branch `research/c3-judgment-evidence` at
 934b2761, cited by the plan's labels (§0), and the #58 records by comment id.
 - B21, composition (plan §1.1): R00's wiring, then ES2022 execution under `D`, classes by diagram
@@ -180,11 +189,6 @@ def SortCode.gen : SortCode genSignature where
   decode := genSortDecode
   decode_code := genSortDecode_code
   decode_var _ := rfl
-
-/-- **Every generated type is inhabited** (support; ledger S0.sorts): `genSignature` has no base
-sort. -/
-theorem genSortInhabited (τ : CaseSort genSignature.Base) : SortInhabited genSignature τ :=
-  sortInhabited_of_bases (fun b => nomatch (b : Empty)) τ
 
 namespace SortOracle
 

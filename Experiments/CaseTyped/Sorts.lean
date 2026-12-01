@@ -49,7 +49,11 @@ each sort, B1–B4 of the plan (issuecomment-7284732686, §1.1), statement first
 - *The two-sort rejection*, per occurrence (plan §1.4, following the text, TFa brief l. 85, and gvh
   `tvar_occ`, ll. 158–166, 300–306): a list of source terms is sorted by one context exactly when no
   name occurs with two sorts in it (`GTerm.exists_sortedBy_iff`).
-- *Inhabitedness*: when every base sort is inhabited, every sort is (`sortInhabited_of_bases`).
+- *Inhabitedness*: when every base sort is inhabited, every sort is (`sortInhabited_of_bases`); so
+  every generated type is (`sortInhabited_gen`, at `genSignature`, which has no base sort). The
+  latter was proved twice, in `CaseTyped.CoPoints` (`sortInhabited_gen`) and
+  `CaseTyped.ChainExecutions` (`genSortInhabited`); the layering follow-up after D4 (the review of
+  #486) keeps one definition here, under the first name, with the second's choice-free proof.
 - *Sorted terms are plain* (`InTWith.plainTerm`), moved here from `CaseTyped.PointTests` once
   `CaseTyped.Grounding` also needed it.
 
@@ -87,7 +91,9 @@ correspondence theorems are about terms only.
 constructors and their symbols, nested sorts with Z2; TFa brief ll. 85–95; tfsorts ll. 3–4, 19–22,
 51–135; gvh ll. 73–128, 158–166, 261–316; vh ll. 31, 173–209), and S0.pres's values and instance
 sets (B4; tfsorts ll. 72–83, 274–280). Lean-only: L.encoding, the encoding B2′ and its
-correspondence theorems (H report ll. 142–145; B4 synthesis l. 14). Generated here: nothing.
+correspondence theorems (H report ll. 142–145; B4 synthesis l. 14). Support, proved: the other
+lemmas, among them `sortInhabited_gen` (S0.sorts, the row it had in `CaseTyped.CoPoints`).
+Generated here: nothing.
 
 **Scope.** First-order terms over R00's `signature`, with syntactic equality; no constellation, no
 diagram and no `hMGU`. Not ES2022 as printed: the constructors and sorts are supplied (TFa §4).
@@ -940,6 +946,16 @@ def genSignature : SortSignature where
   args := fun c => nomatch c
   code := fun c => nomatch c
   code_injective := fun {c} => nomatch c
+
+/-- **Every generated type is inhabited** (support; ledger S0.sorts): `genSignature` has no base
+sort, so `sortInhabited_of_bases` applies vacuously. One definition for the two that the generated
+types had, in the owner of `genSignature` (the layering follow-up after D4, the review of #486):
+`CaseTyped.CoPoints`' `sortInhabited_gen`, whose name and statement this keeps and which was proved
+there from `genValue`, a lemma this module does not have, and `CaseTyped.ChainExecutions`'
+`genSortInhabited`, whose proof this is and which is gone, its uses adapted. Both were choice-free,
+and so is this. -/
+theorem sortInhabited_gen (τ : CaseSort genSignature.Base) : SortInhabited genSignature τ :=
+  sortInhabited_of_bases (fun b => nomatch (b : Empty)) τ
 
 /-- **B4's base sorts** (ledger S0.sorts; H report §1.2, ll. 142–151; vh `CASE`, l. 31): `B`, `E`,
 `U` and `N`. -/

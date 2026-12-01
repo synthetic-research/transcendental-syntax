@@ -134,6 +134,7 @@ CaseTyped.pairTerm_ne_dot	Experiments.CaseTyped.Sorts	base	support	L.encoding	-	
 CaseTyped.plainTerm_argsTerm	Experiments.CaseTyped.Sorts	base	support	L.encoding	-	-	proved
 CaseTyped.plainTerm_ctorTerm	Experiments.CaseTyped.Sorts	base	support	L.encoding	-	-	proved
 CaseTyped.six_le_baseSymbol	Experiments.CaseTyped.Sorts	base	support	L.encoding	-	-	proved
+CaseTyped.sortInhabited_gen	Experiments.CaseTyped.Sorts	base	support	S0.sorts	-	-	proved
 CaseTyped.sortInhabited_of_bases	Experiments.CaseTyped.Sorts	base	support	S0.sorts	-	-	proved
 CaseTyped.subst_argsTerm	Experiments.CaseTyped.Sorts	base	support	L.encoding	-	-	proved
 CaseTyped.subst_ctorTerm	Experiments.CaseTyped.Sorts	base	support	L.encoding	-	-	proved
@@ -1150,7 +1151,6 @@ CaseTyped.rayRef_blanks	Experiments.CaseTyped.CoPoints	base	support	S0.interface
 CaseTyped.rayRef_familyConsumers	Experiments.CaseTyped.CoPoints	base	support	S0.pres	-	-	proved
 CaseTyped.rayRef_familyConsumers_of_lt	Experiments.CaseTyped.CoPoints	base	support	S0.pres	-	-	proved
 CaseTyped.shape_of_coPoints	Experiments.CaseTyped.CoPoints	base	support	G0.copoints	-	-	proved
-CaseTyped.sortInhabited_gen	Experiments.CaseTyped.CoPoints	base	support	S0.sorts	-	-	proved
 CaseTyped.splitsWellShaped_familyConsumers	Experiments.CaseTyped.CoPoints	base	support	S0.H3c	-	-	proved
 CaseTyped.starRayAt_discard	Experiments.CaseTyped.CoPoints	base	support	S0.pres	-	-	proved
 CaseTyped.starRayAt_unaryStar	Experiments.CaseTyped.CoPoints	base	support	S0.pres	-	-	proved
@@ -1542,7 +1542,6 @@ CaseTyped.encode_forFinDecode	Experiments.CaseTyped.ChainExecutions	base	support
 CaseTyped.genSortCode	Experiments.CaseTyped.ChainExecutions	base	support	S0.sorts	S0.sorts	-	proved
 CaseTyped.genSortDecode	Experiments.CaseTyped.ChainExecutions	base	support	S0.sorts	S0.sorts	-	proved
 CaseTyped.genSortDecode_code	Experiments.CaseTyped.ChainExecutions	base	support	S0.sorts	S0.sorts	-	proved
-CaseTyped.genSortInhabited	Experiments.CaseTyped.ChainExecutions	base	support	S0.sorts	S0.sorts	-	proved
 CaseTyped.genSortPairDecode	Experiments.CaseTyped.ChainExecutions	base	support	S0.sorts	S0.sorts	-	proved
 CaseTyped.inT_rename	Experiments.CaseTyped.ChainExecutions	base	support	S0.universe	S0.sorts,S0.universe,S0.interface	-	proved
 CaseTyped.liftTerm	Experiments.CaseTyped.ChainExecutions	base	support	S0.exec	S0.exec,S0.psh	-	proved

@@ -1834,16 +1834,16 @@ theorem copyLawExecutions_holds : copyLawExecutions := by
       (Location.single (leafSite 3 .right) B))).sortAt (leafSite 3 .right) = some B := by
     simp [Location.union, Location.single, leafSite, rootSite]
   refine ⟨?_, ?_, ?_⟩
-  · exact oneCut_executions hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne houts
+  · exact oneCut_executions hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne houts
       hLi hLA fun ℓ hℓ => by
         rcases List.mem_cons.mp hℓ with rfl | hℓ
         · exact ⟨hLl, hLlB⟩
         · rcases List.mem_singleton.mp hℓ with rfl
           exact ⟨hLr, hLrB⟩
-  · exact copyCut_executions hMGU SortOracle.gen SortCode.gen genSortInhabited hρ₀i hρ₀o hρ₁i hρ₁o
-      hA hB hf hne hLi hLA hLl hLlB hLr hLrB
+  · exact copyCut_executions hMGU SortOracle.gen SortCode.gen sortInhabited_gen hρ₀i hρ₀o hρ₁i
+      hρ₁o hA hB hf hne hLi hLA hLl hLlB hLr hLrB
   · rw [discardStar_eq_hub]
-    exact oneCut_executions hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne houts₀
+    exact oneCut_executions hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne houts₀
       (L := Location.single (rootSite 0) A) rfl (by simp [Location.single]) fun _ h => nomatch h
 
 end TranscendentalSyntax.MLL.CaseTyped

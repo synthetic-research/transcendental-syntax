@@ -2817,11 +2817,11 @@ end CopyLaw
 
 /-- **`copyLaw` holds** (generated; ledger G1.D4; DT report §1.8, ll. 268–300, and §1.9, ll.
 307–318; the review of #488): both clauses, over the generated sorts (`SortOracle.gen`,
-`SortCode.gen`, `genSortInhabited`): the copy law (`copy_law`) and the discard law
+`SortCode.gen`, `sortInhabited_gen`): the copy law (`copy_law`) and the discard law
 (`discard_law`). -/
 theorem copyLaw_holds : copyLaw := by
   intro hMGU κ a b A B hA hB f hf hne ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o
-  exact ⟨copy_law hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne hρ₀i hρ₀o hρ₁i
-    hρ₁o, discard_law hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne⟩
+  exact ⟨copy_law hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne hρ₀i hρ₀o hρ₁i
+    hρ₁o, discard_law hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne⟩
 
 end TranscendentalSyntax.MLL.CaseTyped

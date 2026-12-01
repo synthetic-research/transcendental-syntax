@@ -18,7 +18,9 @@ one-ray splits, and up to ≃_c only ∅ and ε remain"). It proves the target `
   the closed points, which Lemma B counts.
 - *G2′, (⇒)* (`shape_of_coPoints`): a co-point is `~E` to `∅` or to an exhaustive disjoint family of
   consumers. It has no `−` ray, since a closed point passes it (`negativeTestRejection_holds`; the
-  generated types are inhabited, `sortInhabited_gen`), so Lemma B's normal form and count apply
+  generated types are inhabited, `sortInhabited_gen`, proved here and moved to `CaseTyped.Sorts` in
+  the layering follow-up after D4, the review of #486, one definition with
+  `CaseTyped.ChainExecutions`' `genSortInhabited`), so Lemma B's normal form and count apply
   (`exists_normalForm`, `shadowClassCount_of_testLists`, in `CaseTyped.ConsumerTests`). A count of
   one is the only count (`pSh_iff_of_count`): at a closed point that unifies with a guard
   (`exists_value_of_inT`), or at any closed point when there is no consumer, it leaves no blank
@@ -147,10 +149,6 @@ def genValue (τ : CaseSort genSignature.Base) : Term signature :=
 /-- **It is a value of its type** (support; ledger S0.pres). -/
 theorem isValue_genValue (τ : CaseSort genSignature.Base) : IsValue genSignature τ (genValue τ) :=
   isValue_caseValue (fun b => nomatch (b : Empty)) τ
-
-/-- **Every generated type is inhabited** (support; ledger S0.sorts). -/
-theorem sortInhabited_gen (τ : CaseSort genSignature.Base) : SortInhabited genSignature τ :=
-  ⟨_, isValue_genValue τ⟩
 
 /-- **Every term of a generated type has a closed instance** (support; ledger S0.pres). -/
 theorem exists_value_of_inT {Γ : SortCtx genSignature} {τ : CaseSort genSignature.Base}
