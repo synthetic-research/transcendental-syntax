@@ -1,4 +1,3 @@
-import Experiments.CaseTyped.Grounding
 import Experiments.CaseTyped.Targets
 
 /-!
@@ -49,9 +48,11 @@ unchanged.
 **Ledger** (plan §4). Scope: base. Calibration: every declaration here, on S0.H3c (A1, A1b, A2) and
 S0.universe (A3), as the fixtures' rows. Supplied here: nothing. Generated here: nothing.
 
-**Imports.** `CaseTyped.Targets`, for the fixtures and their constellations; `CaseTyped.Grounding`,
-for `payload_of_rayTyped`. The proofs use nothing of `CaseTyped.RelationalInvariance`, whose
-hypotheses they calibrate, and that foundation module imports neither `Targets` nor this module.
+**Imports.** `CaseTyped.Targets`, for the fixtures and their constellations, and through it
+`payload_of_rayTyped` (`CaseTyped.Constellations`). This module imported `CaseTyped.Grounding` for
+that lemma alone until the layering follow-up after D4 moved it to the owner of `RayTyped` (the
+review of #481, §4). The proofs use nothing of `CaseTyped.RelationalInvariance`, whose hypotheses
+they calibrate, and that foundation module imports neither `Targets` nor this module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

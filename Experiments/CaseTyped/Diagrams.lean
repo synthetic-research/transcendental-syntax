@@ -13,7 +13,8 @@ express `D_c`. This module is the plan's one diagram layer, parametric in the li
 user's decision 1 of 30 November 2026; vh's own design, `partners(X, TY, duality)`, ll. 224–231): an
 X copy of the library's `DependencyEdge`, `GraphHomomorphism`, `DiagramPresentation`,
 `PresentedDiagram`, `DiagramRayInjective`, `DiagramOver.Linkable`, `correct2022` and
-`DiagramOverIsomorphism`, over one raw constellation. Definitions only. B13 of the plan's §1.1.
+`DiagramOverIsomorphism`, over one raw constellation. Definitions, and the generic facts about them
+that the later modules share (below). B13 of the plan's §1.1.
 
 **What it defines.**
 - `LinkRelation`, a relation on ray values; `LinkEdge`, `LinkHom` and `LinkDiagram` (B13), and
@@ -37,6 +38,21 @@ X copy of the library's `DependencyEdge`, `GraphHomomorphism`, `DiagramPresentat
 - *Cycles* (`LinkDiagram.OnCycle`): an edge on a cycle of the diagram's graph, the library's
   `FiniteMultigraph.OnCycle`, for H's (P1) (H report ll. 481–484), later.
 
+**What it proves.** Diagram-layer facts, over any link relation, most of which the layering
+follow-up after D4 (the review of #481, §4) moved here, their lowest owner, from the modules that
+first needed them:
+- *Every diagram is in its own class* (`LinkDiagram.Iso.refl`).
+- *The diagram of one star* (`LinkDiagram.single`), with no edge: correct
+  (`LinkDiagram.single_correct`), saturated when no link ends at its star
+  (`LinkDiagram.single_saturated`), and both when there is no link at all
+  (`LinkDiagram.single_correctSaturated`). `single` was first declared in `CaseTyped.PointTests`,
+  and moved to `CaseTyped.TreeComponents` when F3 became its second consumer; it moved here from
+  there with its first two lemmas, and the third from `CaseTyped.PointTests`, so that
+  `CaseTyped.PointTests` need not import F3.
+- *The ray at an end of an edge* (`LinkDiagram.endRay`) is the ray at its port
+  (`LinkDiagram.rayRef_endPort`), moved here from F1's `CaseTyped.Grounding`, so that F3 need not
+  import F1.
+
 **Choices made here.** Diagrams are over one raw constellation, not over its α-class: the pole
 compares diagrams of one union `M ⊎ T`, and execution one cut union. An edge's equation equates the
 two rays' uncoloured terms, as the library's `DiagramOver.underlyingEquation` does; for a site ray
@@ -48,16 +64,18 @@ brief and report, VH's report, and the executors `vh`, `tfsorts`, `gvh` and `rc`
 line numbers; the #58 records by comment id. Where the text and the scripts differ, the text
 is followed, with the plan's choices (§§1.4–1.5).
 
-**What is not claimed.** Any fact about these diagrams: that isomorphism is an equivalence,
-that a cycle gives covers (H's (P1)) or that diagrams over `D` match the library's (the plan's
-optional bridge) are theorems to come.
+**What is not claimed.** Any fact about these diagrams beyond the generic ones above: that
+isomorphism is an equivalence, that a cycle gives covers (H's (P1)) or that diagrams over `D` match
+the library's (the plan's optional bridge) are theorems to come.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.psh (B13: diagrams, saturation, correctness and
 isomorphism over a link relation; H report ll. 108–138, 163; VH report ll. 47–49; vh ll. 295–398; rc
-ll. 257–314). Generated here: nothing.
+ll. 257–314). Support, proved: the facts above (S0.psh), with the rows they had where they were
+first proved. Generated here: nothing.
 
 **Imports.** `CaseTyped.Bundles`; `TranscendentalSyntax.CyclicCovers`, for
-`FiniteMultigraph.OnCycle`; through them the library's `FiniteMultigraph`, `IndexedRay`, `RayPort`,
+`FiniteMultigraph.OnCycle`; through them the library's `FiniteMultigraph`,
+`FiniteMultigraph.singleton_connected`, `IndexedRay` with `IndexedRay.rayRef_eq`, `RayPort`,
 `IndexBijection`, `mapRayPort`, `SameUndirectedLink` and `ScopedEquation`.
 -/
 
@@ -206,6 +224,77 @@ def Iso.refl : Iso δ δ where
   rayLink e := by
     simp only [mapRayPort_identity]
     exact SameUndirectedLink.refl _ _
+
+end LinkDiagram
+
+/-! ## The diagram of one star, and the rays at an edge's ends -/
+
+namespace LinkDiagram
+
+variable {X : RawConstellation signature} {R : LinkRelation}
+
+/-- **The diagram of one star, with no edge** (support; ledger S0.psh): one vertex, at the star `k`
+of `X`. Moved here unchanged from `CaseTyped.TreeComponents` in the layering follow-up after D4 (the
+review of #481, §4: diagram-layer mathematics, unrelated to a forest or grounding), so that
+`CaseTyped.PointTests` need not import F3 for it; it was first declared in `CaseTyped.PointTests`,
+and moved to `CaseTyped.TreeComponents` when F3 became its second consumer. -/
+def single (X : RawConstellation signature) (R : LinkRelation) (k : Nat) (hk : Occurs X k) :
+    LinkDiagram X R where
+  graph := ⟨1, 0, Fin.elim0, Fin.elim0⟩
+  map :=
+    { vertex := fun _ => k
+      vertexDefined := fun _ => hk
+      edge := Fin.elim0
+      preservesSource := fun e => e.elim0
+      preservesTarget := fun e => e.elim0 }
+  connected := FiniteMultigraph.singleton_connected
+  rayInjective := fun e => e.elim0
+
+/-- **The diagram of one star is correct** (support; ledger S0.psh): it has no equation. Moved here
+from `CaseTyped.TreeComponents`, with `single`. -/
+theorem single_correct (k : Nat) (hk : Occurs X k) : (single X R k hk).Correct :=
+  ⟨fun v x => .var v x, fun e => e.elim0⟩
+
+/-- **With no link at its star, the diagram of one star is saturated** (support; ledger S0.psh): no
+port is linkable. Moved here from `CaseTyped.TreeComponents`, with `single`. -/
+theorem single_saturated {k : Nat} (hk : Occurs X k)
+    (h : ∀ d : LinkEdge X R, d.source ≠ k ∧ d.target ≠ k) : (single X R k hk).Saturated := by
+  rintro _ ⟨out, d, hd, -⟩
+  cases out
+  · exact absurd hd (h d).2
+  · exact absurd hd (h d).1
+
+/-- **With no link, the diagram of one star is correct and saturated** (support; ledger S0.psh): it
+has no equation, and no port is linkable. Moved here from `CaseTyped.PointTests`, beside `single`;
+`CaseTyped.InternalCompleteness` and `CaseTyped.ErasureCalibration` use it too. -/
+theorem single_correctSaturated (hR : LinkEdge X R → False) (k : Nat) (hk : Occurs X k) :
+    (single X R k hk).CorrectSaturated :=
+  ⟨⟨fun v x => .var v x, fun e => e.elim0⟩, fun _ ⟨_, d, _⟩ => (hR d).elim⟩
+
+variable (δ : LinkDiagram X R)
+
+/-- **The ray at an end of an edge** (support; ledger S0.psh): its source ray for `false`, its
+target ray for `true`. Moved here from `CaseTyped.Grounding` (F1) in the layering follow-up after
+D4, with `rayRef_endPort` (the review of #481, §4): F3, Lemma B, the chain executions, IC6 and D-1
+read edge ends with them, and F3 does not need F1. -/
+def endRay (e : Fin δ.graph.edgeCount) : Bool → Term signature
+  | false => (δ.map.edge e).left.value
+  | true => (δ.map.edge e).right.value
+
+/-- **The ray at an end of an edge is the ray at its port** (support; ledger S0.psh). Moved here from
+`CaseTyped.Grounding`, with `endRay`. -/
+theorem rayRef_endPort (e : Fin δ.graph.edgeCount) (b : Bool) :
+    X.rayRef (δ.map.vertex (δ.map.endPort e b).vertex) (δ.map.endPort e b).position =
+      some (δ.endRay e b) := by
+  cases b
+  · show X.rayRef (δ.map.vertex (δ.graph.source e)) (δ.map.edge e).left.index.val =
+      some (δ.map.edge e).left.value
+    rw [← δ.map.preservesSource e]
+    exact IndexedRay.rayRef_eq _
+  · show X.rayRef (δ.map.vertex (δ.graph.target e)) (δ.map.edge e).right.index.val =
+      some (δ.map.edge e).right.value
+    rw [← δ.map.preservesTarget e]
+    exact IndexedRay.rayRef_eq _
 
 end LinkDiagram
 

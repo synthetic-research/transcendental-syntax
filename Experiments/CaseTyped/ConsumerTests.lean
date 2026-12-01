@@ -1,4 +1,6 @@
 import Experiments.CaseTyped.PointTests
+import Experiments.CaseTyped.TreeComponents
+import Experiments.CaseTyped.Grounding
 import Experiments.LocalisedStellar.ErasedMatching
 
 /-!
@@ -68,11 +70,15 @@ Support: the lemmas above, on typed rays (S0.universe), links (S0.duality), the 
 `shadowClassCount_of_testLists` and `exists_normalForm` (G0.lemmaB). Supplied here: nothing.
 
 **Imports.** `CaseTyped.PointTests`, for its lemmas on typed rays (`siteRay_of_typed_single`,
-`Typed.rayTyped`); through it `CaseTyped.Targets`, for the statement, and `CaseTyped.TreeComponents`
+`Typed.rayTyped`); through it `CaseTyped.Targets`, for the statement. `CaseTyped.TreeComponents`
 (F3: `ClassCount.add`, `LinkDiagram.liesIn_or`, `shadowEquiv_of_saturated`,
-`shadowEquiv_of_isolated`, `keyRaysApart_of_h3c`, `keysReached_of_universe`).
-`LocalisedStellar.ErasedMatching`, for `~E` star by star (`erasedEquivalent_iff_stars`, `EStar`,
-`eStar_iff`, `eraseStar`).
+`shadowEquiv_of_isolated`, `keyRaysApart_of_h3c`, `keysReached_of_universe`, the skeleton and its
+map). `CaseTyped.Grounding` (F1: `LinkDiagram.Solves`, `LinkDiagram.correct_of_solves`,
+`LinkDiagram.solves_of_correct`, `LinkDiagram.edgeHolds_iff_payloads`, for the one-edge diagram and
+for `unifiable_of_edge`). Both came through `CaseTyped.PointTests` until the layering follow-up
+after D4 (the review of #481, §4), which cut `CaseTyped.PointTests` loose from F3 and F3 from F1,
+so this module, which uses both, imports them itself. `LocalisedStellar.ErasedMatching`, for `~E`
+star by star (`erasedEquivalent_iff_stars`, `EStar`, `eStar_iff`, `eraseStar`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

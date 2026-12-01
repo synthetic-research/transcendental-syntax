@@ -9,7 +9,8 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module carries B3 on constellations, B5–B8 and B19 of the
 plan (issuecomment-7284732686, §1.1), with the one-constellation half of B10 (splits are per side,
-so a split is a property of one constellation). Definitions only.
+so a split is a property of one constellation). Definitions, and the lemmas on them that the later
+modules share (below).
 
 **What it defines.**
 - *Locations* (B5): `Location S`, a set of stable sites with a sort at each case-typed one;
@@ -34,6 +35,12 @@ so a split is a property of one constellation). Definitions only.
   only at case-typed inputs, every branch admissible-shaped in R00's sense) and `RcAdmissible`
   (with determinacy), over a placement; the relation `ArrowRel` of a single-leaf candidate (DT's
   `R_f`, its closed-point graph) and `ExhaustiveAt`.
+
+**What it proves.** Lemmas on these definitions, moved here, their lowest owner, in the layering
+follow-up after D4:
+- *The payload of a typed site ray* (`payload_of_rayTyped`): in `T_τ` at a site of sort `τ`, an R00
+  payload at an R00 site. Moved here from F1's `CaseTyped.Grounding` (the review of #481, §4), so
+  that F3 need not import F1.
 
 **Choices made here, where the sources leave them open.**
 - *A star is typed when one sort context types all its rays* (`StarTyped`). The sources annotate
@@ -85,9 +92,11 @@ constellation; H report ll. 154–159; vh `splits`, ll. 236–266; rc `splits`, 
 S0.interface (B5, B6; TFa brief ll. 7, 97; H report §1.11), S0.pres (B8; tfsorts ll. 290–296), and
 S0.sequent's arrow shapes (B19; TFa brief ll. 72–76; H report ll. 191–196; B4 synthesis ll. 21–25;
 R00's `AdmissibleShaped`; DT report ll. 12–16 for candidates and `R_f`). Support: `NoMinusRayAt`
-(G0.lemmaB; TFa record 7230024791 §1, as corrected). Generated here: nothing.
+(G0.lemmaB; TFa record 7230024791 §1, as corrected). Support, proved: `payload_of_rayTyped`
+(S0.universe), with the row it had in `CaseTyped.Grounding`. Generated here: nothing.
 
-**Imports.** `CaseTyped.Patterns`; `LocalisedStellar.Core`, for `siteRay`, `oneRay`, `Unifiable`;
+**Imports.** `CaseTyped.Patterns`; `LocalisedStellar.Core`, for `siteRay`, `oneRay`, `Unifiable`,
+and `siteRay_inj` and `siteRay_not_plain`, which `payload_of_rayTyped` uses;
 `LocalisedStellar.AdmissibleShape`, for `AdmissibleShaped`, applied branch by branch.
 -/
 
@@ -182,6 +191,20 @@ def Typed (L : Location S) (Φ : RawConstellation signature) : Prop :=
   ∀ k s, Φ k = some s → StarTyped S L s
 
 end Typing
+
+/-! ## The payload of a typed site ray -/
+
+/-- **The payload of a typed site ray** (support; ledger S0.universe): in `T_τ` at a site of sort
+`τ`, an R00 payload at an R00 site. Moved here from `CaseTyped.Grounding` (F1) in the layering
+follow-up after D4 (the review of #481, §4), to the owner of `RayTyped`: F3 and most later modules
+read typed payloads with it, and F3 does not need F1. -/
+theorem payload_of_rayTyped {L : Location S} {Γ : SortCtx S} {b : Bool} {ℓ : StableSite}
+    {t : Term signature} (h : RayTyped S L Γ (LocalisedStellar.siteRay b ℓ t)) :
+    (∃ τ, L.sortAt ℓ = some τ ∧ InT S Γ τ t) ∨ (L.sortAt ℓ = none ∧ R00Payload S Γ t) := by
+  rcases h with ⟨b', ℓ', t', he, -, hsort⟩ | hpad
+  · obtain ⟨-, rfl, rfl⟩ := LocalisedStellar.siteRay_inj he
+    exact hsort
+  · exact absurd hpad.1 LocalisedStellar.siteRay_not_plain
 
 /-! ## Rays and stars (B6–B8) -/
 
