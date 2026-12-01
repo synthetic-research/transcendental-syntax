@@ -3,7 +3,114 @@ import Experiments.CaseTyped.DeterminacyCriterion
 /-!
 # R_c⁺: the members of `⊢ A^⊥, B` (J1, DT's D1-a)
 
-(Docstring to come.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is J1 of the R_c⁺ Lean plan
+(issuecomment-7284732686, §3, "Junction"): DT's D1-a, the classification of every member of the
+arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492 lists as open ("D1-a
+(all members up to appropriate presentation)"), with its two corollaries.
+
+**What it proves.**
+- *D1-a* (`arrowMembersRcShaped_holds`, the target `arrowMembersRcShaped`): every member of
+  `⊢ A^⊥, B` is R_c-shaped at the arrows' placement (`rcShaped_of_arrowSequent`) and exhaustive at
+  its input, on the nose. `RcShaped` admits pads inside the arrow stars, and a member has no other
+  pad: no blank star, no star of pads, no bystander star.
+- *DT's (⇒), step by step* (DT report ll. 175–184; VDT report ll. 117–126), against two tests of
+  the sequent only, `[−i(c)] ⊎ ∅` and `[−i(c)] ⊎ ε` with `c` closed
+  (`pSh_pointEmpty_of_arrowSequent`, `pSh_pointDiscard_of_arrowSequent`), read as IC6's
+  `pointConsumers`:
+  1. `f` has a `+i` ray (`hasPlusInput_of_pSh`). Otherwise, against `ε`, `f` needs a `−o` ray, or
+     the point and `ε` are two isolated stars of a pair with no link; then it has no `+o` ray
+     (H3_c (ii)); and against `∅` the pair has no link, and two stars, the point and one of `f`.
+  2. `f` has no `−i` ray (`not_minusInput_of_pSh`): a `+i` ray would have two partners under two
+     skeleton keys, the point's ray and the `−i` ray (H3_c (ii), `not_h3c_of_internalLink`).
+  3. Each star has at most one `+i` ray (`input_unique_of_pSh`): H3_c (iii) at the point's ray.
+  4. `f` has a `−o` ray (`hasMinusOutput_of_pSh`): otherwise `ε` is isolated, its own class,
+     beside the correct saturated diagram `P–h` of the point and a holder `h` of the input, against
+     a closed instance of `h`'s guard (`exists_correctSaturated_pointHolder`,
+     `not_shadowClassCount_one_of_isolated`). And no `+o` ray (`not_plusOutput_of_pSh`, H3_c (ii)).
+  5. Each star has exactly one `−o` ray: at most one (`output_unique_of_pSh`, H3_c (iii) at `ε`'s
+     ray), and one in every star (`output_of_occurs_of_h3c`), since with two stars or more every
+     star is an alternative of the input's split, whose even profiles (H3_c (i)) carry a `−o` ray
+     from one star to every other: DT's "one per alternative".
+  6. Every star holds a `+i` ray (`input_of_occurs_of_pSh`): a star without one is isolated
+     against `[−i(c)] ⊎ ∅`, its own class beside `P–h`.
+  7. `f` is exhaustive: DT's uncovered closed value against `∅`, which is IC6 on R_c-shaped arrows
+     (`arrowSequent_iff_exhaustiveAt`), once the shape is known.
+
+  The guards of two stars do not unify (`not_unifiable_inputs_of_h3c`, H3_c (i)), and
+  `rcShaped_of_arrowShape` turns the shape of a single-leaf arrow (`ArrowShape`) into `RcShaped`.
+- *The members are exactly the exhaustive R_c-shaped arrows*
+  (`arrowSequent_iff_rcShaped_exhaustiveAt`), with IC6 on R_c-shaped arrows: DT's D1-a, an iff.
+- *The K3 analogue for every member*: a member of `⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen`
+  iff its relation is functional (`equivC_caseArrow_iff_functional_of_arrowSequent`), iff, with
+  principal unifiers, it satisfies the copy law (`equivC_caseArrow_iff_copyLaw_of_arrowSequent`):
+  #492's forms, with D1-a for their shape hypotheses. And for every constellation
+  (`equivC_caseArrow_iff_arrowSequent_functional`, `equivC_caseArrow_iff_arrowSequent_copyLaw`):
+  the sequent's tests are interface tests at the arrows' location
+  (`testUniverse_of_placedTestsC`), so `≃_c` to a member makes a member (`arrowSequent_of_equivC`),
+  and `M_c^gen(A, B)` is, up to `≃_c`, the set of members satisfying the copy law.
+
+**Source contract.**
+- DT's final report: §0, ll. 41–45 (D1: "every member of ⊢ A^⊥, B is, up to pads, an exhaustive
+  R_c-shaped split, and conversely", l. 42; "No member has a bystander star, a blank star, two
+  rays at one site, or both signs at a site", l. 44); §1.4, ll. 168–191 (the theorem, l. 173; the
+  proof of (⇒), ll. 175–184, steps 1–7; (⇐), l. 186); §1.10, ll. 330–331 (the K3 analogue).
+- VDT's final report: l. 19 (claim 2, confirmed); claim 2, ll. 113–135 ((⇒) re-derived,
+  ll. 117–126; the search for counterexamples, from l. 130).
+- The DT/GC record 7236434619 §1 ("Members (D1-a) [checked in outline]"; "So M_c^gen(A, B) =
+  {members satisfying the copy law} / ≃_c"); the VDT record 7238091634 §1; the VTa record
+  7230621504 §1 (the sequent's tests, points ⊙ co-points, B18).
+- The review of #492: D1-a open, and the K3 analogue "correct precisely on R_c-shaped members".
+
+**What is not claimed.**
+- Anything beyond the arrows' placement (DT §3): `⅋`-codomains and `⅋`-domains, non-located
+  constellations, sort signatures other than the generated types'.
+- `≃_c` beyond D1-b and #492: that the member classes are the total maps `V_A → Real⁺(B)` is D1-b
+  with D1-c, not this module.
+- DT's "Beyond R_c shape" (DT report ll. 335–342) and `P`; the `×` form and the literal laws
+  (D-5); composition.
+
+**Choices made here.**
+- *No presentation.* The target holds on the nose, so no normal form "after removing pads" is
+  defined: DT's removal of pads is `RcShaped`'s admission of pads in its stars.
+- *The tests.* `ε` is read as IC6's `pointConsumers` with the one guard `X` under the empty sort
+  context; the context does not change the constellation. Steps 4 and 6 take a closed instance of a
+  holder's guard (`exists_value_of_inT`), so that `P–h` is correct; the other steps any closed
+  value (`genValue`).
+- *Step 5's "one per alternative"* is proved by the even split, H3_c (i), which DT's "ε's ray has
+  one partner port" leaves implicit; `ε`'s port gives the "at most one" half.
+
+**Choice.** `rcShaped_of_arrowSequent`, D1-a's shape half, and every step use no
+`Classical.choice`: whether a ray is a site ray of a given sign and site is decided by R00's
+recogniser `siteRayParts` (`siteRay_or_not`), over a star's finitely many rays
+(`starSiteRay_or_not`) and a finite support (`hasSiteRay_or_not`, with `exists_lt_or_not`); and
+`omega` closes no goal but `False`. `arrowMembersRcShaped_holds` and
+`arrowSequent_iff_rcShaped_exhaustiveAt` use it through IC6 on R_c-shaped arrows
+(`arrowSequent_iff_exhaustiveAt`), and the four K3 corollaries through #492's
+`equivC_caseArrow_iff_member`. `testUniverse_of_placedTestsC` and `arrowSequent_of_equivC` use none.
+
+**Ledger** (plan §4). Scope: base. Generated here: `arrowMembersRcShaped_holds`,
+`rcShaped_of_arrowSequent` and `arrowSequent_iff_rcShaped_exhaustiveAt` (G1.rel, given S0.*);
+`equivC_caseArrow_iff_functional_of_arrowSequent` and
+`equivC_caseArrow_iff_arrowSequent_functional` (G1.D4, given S0.*);
+`equivC_caseArrow_iff_copyLaw_of_arrowSequent` and `equivC_caseArrow_iff_arrowSequent_copyLaw`
+(G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support, proved: the steps and the helpers,
+each under the S-id its docstring names, and `exists_lt_or_not` under none. Supplied here: nothing.
+The target `arrowMembersRcShaped` (G1.rel) is proved here.
+
+**Imports.** `CaseTyped.DeterminacyCriterion`, for IC6 on R_c-shaped arrows and #492's K3
+analogue; through it `CaseTyped.FreshNormalisation` (`rcShaped_of_arrowShape`),
+`CaseTyped.InternalCompleteness` (IC6's `pointConsumers` and its lemmas,
+`not_shadowClassCount_one_of_noLink`, `noLink_of_sign`, `hasPartner_of_linkable`,
+`exists_occurs_of_rcShaped`), `CaseTyped.Roles` (`arrowSequentTests_holds`,
+`caseType_of_basisPoints`, `discardStar_coPoints`, `not_h3c_of_internalLink`,
+`formulaLocation_literal`), `CaseTyped.CoPoints` (`coPoints_iff_testsOf_basis`, `psh_point_empty`,
+`exists_value_of_inT`), `CaseTyped.TreeComponents` (`PartnerC.exists_siteRay`, `rayPort_ext`),
+`CaseTyped.Grounding` (`LinkDiagram.correct_of_solves`, `LinkDiagram.edgeHolds_iff_payloads`),
+`CaseTyped.RelationalInvariance` (`rayRef_eq_rayAt`, `exists_of_starRayAt`, `starRayAt_val`) and
+`CaseTyped.ArrowPlacement` (`ArrowShape`, the placement and location lemmas); R00's recogniser
+`LocalisedStellar.siteRayParts`. No module imports this one but `Experiments`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -74,17 +181,6 @@ theorem not_hasSiteRay_arrowPair {c : Bool} {ℓ : StableSite}
     ¬ LocalisedStellar.HasSiteRay (pairUnion f (pointConsumers i o x G)) c ℓ := fun h =>
   (hasSiteRay_pairUnion h).elim hf fun h => (hasSiteRay_pointConsumers h).elim hpt hcons
 
-/-- **The point's ray in `[−i(x)] ⊎ G`, at `(0, 0)`** (support; ledger S0.pres). -/
-theorem rayRef_pointConsumers_point :
-    (pointConsumers i o x G).rayRef 0 0 = some (LocalisedStellar.siteRay false i x) :=
-  LocalisedStellar.rayRef_oneRay_union_zero
-
-/-- **The `j`-th consumer's ray in `[−i(x)] ⊎ G`, at `(2j + 1, 0)`** (support; ledger S0.pres). -/
-theorem rayRef_pointConsumers_consumer {j : Nat} (hj : j < G.length) :
-    (pointConsumers i o x G).rayRef (2 * j + 1) 0 =
-      some (LocalisedStellar.siteRay true o (G[j]'hj).2) :=
-  (LocalisedStellar.rayRef_oneRay_union_odd j 0).trans (rayRef_familyConsumers_of_lt hj)
-
 /-- **The point is no alternative of the test** (support; ledger S0.H3c): it holds no `+` ray. -/
 theorem not_isAlternative_pointConsumers_point (d : StableSite) :
     ¬ IsAlternative L (pointConsumers i o x G) 0 d := fun h => by
@@ -147,23 +243,6 @@ theorem noLink_of_split_signs (hio : i ≠ o) {X : RawConstellation signature}
   · exact hio h'
   · exact hio h'.symm
   · cases h
-
-/-- **The point's ray is a partner of every input ray** (support; ledger S0.duality), in the order
-that H3_c (iii) reads at the point. -/
-theorem partnerC_arrowPair_point (hct : L.IsCaseTyped i) (hx : PlainTerm x) {k p : Nat}
-    {π : Term signature} (h : f.rayRef k p = some (LocalisedStellar.siteRay true i π))
-    (hπ : PlainTerm π) : PartnerC L (pairUnion f (pointConsumers i o x G)) 1 0 (2 * k) p :=
-  ⟨_, _, rayRef_arrowPair_point, (rayRef_pairUnion_even f _ k p).trans h, false, i, x, π, rfl, rfl,
-    hx, hπ, .inl hct⟩
-
-/-- **The first consumer's ray is a partner of every output ray** (support; ledger S0.duality), in
-the order that H3_c (iii) reads at the consumer. -/
-theorem partnerC_arrowPair_consumer (hct : L.IsCaseTyped o) (hG : 0 < G.length)
-    (hg : PlainTerm (G[0]'hG).2) {k p : Nat} {t : Term signature}
-    (h : f.rayRef k p = some (LocalisedStellar.siteRay false o t)) (ht : PlainTerm t) :
-    PartnerC L (pairUnion f (pointConsumers i o x G)) 3 0 (2 * k) p :=
-  ⟨_, _, rayRef_arrowPair_consumer hG, (rayRef_pairUnion_even f _ k p).trans h, true, o, _, t, rfl,
-    rfl, hg, ht, .inl hct⟩
 
 end ArrowTest
 
@@ -455,7 +534,8 @@ theorem not_plusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   have hG0 : 0 < G.length := by omega
   rintro ⟨k', p', u', hu'⟩
   obtain ⟨k, p, u, hu⟩ := hmo
-  exact not_h3c_of_internalLink hcto true hu hu' (rayRef_pointConsumers_consumer hG0)
+  exact not_h3c_of_internalLink hcto true hu hu'
+    ((LocalisedStellar.rayRef_oneRay_union_odd 0 0).trans (rayRef_familyConsumers_of_lt hG0))
     (plainTerm_of_typed_rayRef hfT hu) (plainTerm_of_typed_rayRef hfT hu')
     (hGp _ (List.getElem_mem hG0)) (not_isAlternative_pointConsumers_consumer hG)
     hε.1.core.h3c
@@ -527,7 +607,7 @@ theorem not_minusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   obtain ⟨hcti, -⟩ := arrowLocation_isCaseTyped ha hb
   rintro ⟨k', p', u', hu'⟩
   obtain ⟨k, p, u, hu⟩ := hplus
-  exact not_h3c_of_internalLink hcti false hu hu' rayRef_pointConsumers_point
+  exact not_h3c_of_internalLink hcti false hu hu' LocalisedStellar.rayRef_oneRay_union_zero
     (plainTerm_of_typed_rayRef hfT hu) (plainTerm_of_typed_rayRef hfT hu')
     (isValue_iff_inT_none.mp hv).plainTerm not_isAlternative_pointConsumers_point hemp.1.core.h3c
 
@@ -544,8 +624,8 @@ theorem input_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   obtain ⟨hcti, -⟩ := arrowLocation_isCaseTyped ha hb
   have hvp := (isValue_iff_inT_none.mp hv).plainTerm
   exact hemp.1.core.h3c.oneRayPerStar 1 0 (2 * k) p p'
-    (partnerC_arrowPair_point hcti hvp h (plainTerm_of_typed_rayRef hfT h))
-    (partnerC_arrowPair_point hcti hvp h' (plainTerm_of_typed_rayRef hfT h'))
+    (partnerC_arrowPair_input hcti hvp h (plainTerm_of_typed_rayRef hfT h)).symm
+    (partnerC_arrowPair_input hcti hvp h' (plainTerm_of_typed_rayRef hfT h')).symm
 
 /-- **Each star has at most one `−o` ray** (support; ledger S0.H3c; DT report l. 182, "one per
 alternative"; VDT report l. 122): `ε`'s ray would meet two rays of one star (H3_c (iii)). -/
@@ -559,8 +639,8 @@ theorem output_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   obtain ⟨-, hcto⟩ := arrowLocation_isCaseTyped ha hb
   have hg := hGp _ (List.getElem_mem hG0)
   exact hε.1.core.h3c.oneRayPerStar 3 0 (2 * k) p p'
-    (partnerC_arrowPair_consumer hcto hG0 hg h (plainTerm_of_typed_rayRef hfT h))
-    (partnerC_arrowPair_consumer hcto hG0 hg h' (plainTerm_of_typed_rayRef hfT h'))
+    (partnerC_arrowPair_output hcto h (plainTerm_of_typed_rayRef hfT h) hG0 hg).symm
+    (partnerC_arrowPair_output hcto h' (plainTerm_of_typed_rayRef hfT h') hG0 hg).symm
 
 /-- **DT's step 4: `f` has a `−o` ray** (support; ledger S0.psh; DT report l. 181; VDT report
 l. 122). Otherwise, for a closed instance `c` of the guard of a holder `h` of the input, `ε` is
