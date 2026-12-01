@@ -117,4 +117,47 @@ theorem idArrowPadded_par (hMGU : HMGU) {ρ₀ ρ₁ : SiteRelocation}
 
 end PaddedIdentity
 
+/-! ## Regression: a fresh output of a singleton type -/
+
+/-- **A singleton-type fresh output: its copy pairs are `≃_c` but neither `~E` nor `~ps`**
+(calibration; ledger G1.D4; the review of #493, §3: "A variable permutation cannot identify the
+two fresh images that the pre-copy side separates", at a singleton sort too; the review of #490's
+suite, "a singleton-sort fresh output (observational copy yes but literal determinacy no)"):
+`[+i(x), −o(v)]` at `1 → 1`, with principal unifiers. Both composites have executions; every two
+are `≃_c` (`calFreshArrow_unit`), and no two are `~E`, nor `~ps`, since the arrow is not literally
+determinate (`parPair_erasedEquivalent_iff`, `parPair_plainSiteEquivalent_iff`), although the
+fresh variable `v` has one value. -/
+theorem calFreshArrow_literal (hMGU : HMGU) {ρ₀ ρ₁ : SiteRelocation}
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∃ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) calFreshArrow
+        (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁) ∧
+      (∃ E₂, WiredCutExecution (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, [])
+        (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+        (parTwice ρ₀ ρ₁ calFreshArrow) E₂) ∧
+      ∀ E₁ E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) calFreshArrow
+          (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+        WiredCutExecution (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, [])
+          (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+          (parTwice ρ₀ ρ₁ calFreshArrow) E₂ →
+        EquivC ((Location.single (S := genSignature) (rootSite 0) .one).union
+            ((Location.single (S := genSignature) (leafSite 3 .left) .one).union
+              (Location.single (S := genSignature) (leafSite 3 .right) .one))) E₁ E₂ ∧
+          ¬ LocalisedStellar.ErasedEquivalent E₁ E₂ ∧
+          ¬ LocalisedStellar.PlainSiteEquivalent E₁ E₂ := by
+  have ha : calKappa .one .one 0 = some (CaseSort.one : CaseSort genSignature.Base) := rfl
+  have hb : calKappa .one .one 1 = some (CaseSort.one : CaseSort genSignature.Base) := rfl
+  have hf := calFreshArrow_rcShaped .one
+  have hne : ∃ k, (calFreshArrow k).isSome = true := ⟨0, rfl⟩
+  obtain ⟨hE₁, hE₂⟩ := parPair_executions hMGU SortOracle.gen SortCode.gen sortInhabited_gen ha hb
+    hf hne hρ₀i hρ₀o hρ₁i hρ₁o
+  refine ⟨hE₁, hE₂, fun E₁ E₂ h₁ h₂ => ⟨(calFreshArrow_unit hMGU hρ₀i hρ₀o hρ₁i hρ₁o).1 E₁ E₂ h₁ h₂,
+    fun h => ?_, fun h => ?_⟩⟩
+  · exact not_determinate_calFreshArrow
+      ((parPair_erasedEquivalent_iff ha hb hf hne hρ₀i hρ₀o hρ₁i hρ₁o h₁ h₂).mp h)
+  · exact not_determinate_calFreshArrow
+      ((parPair_plainSiteEquivalent_iff ha hb hf hne hρ₀i hρ₀o hρ₁i hρ₁o h₁ h₂).mp h).2
+
 end TranscendentalSyntax.MLL.CaseTyped
