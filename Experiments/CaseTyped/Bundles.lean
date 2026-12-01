@@ -7,7 +7,8 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. Its duality changes Def 2.11's at case-typed sites (H report
 l. 512). This module carries B9–B12 of the plan (issuecomment-7284732686, §1.1) and the universes by
-role of §1.4, all on a pair `(M, T)`, the member and the test. Definitions only.
+role of §1.4, all on a pair `(M, T)`, the member and the test. Definitions, and the symmetry of
+`D_c` and of partners.
 
 **What it defines.**
 - *The two link relations.* `DualC L`, the typed duality D_c (B9): two site rays are dual when they
@@ -23,6 +24,10 @@ role of §1.4, all on a pair `(M, T)`, the member and the test. Definitions only
 - *H3_c* (B11): `H3c`, the three clauses: both sides' splits well-shaped; AtMostOnePartner on the
   skeleton; no two partners of one ray in one star (H report ll. 175–180, repair R1; vh `h3c_ok`,
   ll. 275–286; rc `h3c`, ll. 370–385).
+- *Rays with a partner* (`HasPartner`), and the symmetry of `D_c` and of partners (`DualC.symm`,
+  `PartnerC.symm`): support that F2 (`CaseTyped.RelationalInvariance`) and F3
+  (`CaseTyped.TreeComponents`) both use, and both declared; they live here, with `DualC` and
+  `PartnerC`, in one copy each.
 - *The universes* (B12 without its finiteness clause, which needs shadows: `CaseTyped.Shadows`):
   `UniverseOne` for one constellation (typed, located, finite support: plan §1.4),
   `PairUniverseCore` on a pair, and the universes by role, `MemberUniverse` and `TestUniverse`
@@ -47,7 +52,8 @@ is the target `dEqualsDc`.
 l. 68; vh ll. 214–221; rc ll. 183–190), S0.H3c (B10, B11; H report ll. 154–159, 175–180; TFa brief
 l. 70; B4 synthesis l. 18; vh ll. 236–286; rc ll. 334–385), S0.universe (B12's typing and H3_c; H
 report ll. 170–173, 183, 294; VH report l. 255) and S0.interface (the universes by role, B17; TFa
-brief l. 97; plan §1.4). Generated here: nothing.
+brief l. 97; plan §1.4). Support, proved: `DualC.symm` (S0.duality), `PartnerC.symm` and
+`HasPartner` (S0.H3c). Generated here: nothing.
 
 **Imports.** `CaseTyped.Constellations`.
 -/
@@ -129,6 +135,35 @@ structure H3c (L : Location S) (M T : RawConstellation signature) : Prop where
   /-- (iii) No two partners of one ray in one star. -/
   oneRayPerStar : ∀ k p j q q', PartnerC L (pairUnion M T) k p j q →
     PartnerC L (pairUnion M T) k p j q' → q = q'
+
+/-! ## Partners: the symmetry of `D_c` and of partners, and rays with a partner -/
+
+section Partners
+
+variable {L : Location S}
+
+/-- **`D_c` is symmetric** (support; ledger S0.duality). Moved here from `CaseTyped.TreeComponents`
+(F3); `CaseTyped.RelationalInvariance` (F2) uses it too. -/
+theorem DualC.symm {x y : Term signature} (h : DualC L x y) : DualC L y x := by
+  obtain ⟨b, ℓ, t, u, hx, hy, ht, hu, hc⟩ := h
+  refine ⟨!b, ℓ, u, t, hy, ?_, hu, ht, hc.imp id LocalisedStellar.Unifiable.symm⟩
+  rw [Bool.not_not]
+  exact hx
+
+/-- **Partners are symmetric** (support; ledger S0.H3c). Moved here from `CaseTyped.TreeComponents`
+(F3); `CaseTyped.RelationalInvariance` (F2) uses it too. -/
+theorem PartnerC.symm {X : RawConstellation signature} {k p j q : Nat}
+    (h : PartnerC L X k p j q) : PartnerC L X j q k p :=
+  let ⟨x, y, hx, hy, hd⟩ := h
+  ⟨y, x, hy, hx, hd.symm⟩
+
+/-- **The ray at `(k, p)` of `X` has a partner under `D_c`** (support; ledger S0.H3c): it is an
+edge end of `D_c[X]`, so a saturated diagram links it. Moved here from `CaseTyped.TreeComponents`
+(F3); `CaseTyped.RelationalInvariance` (F2) uses it too. -/
+def HasPartner (L : Location S) (X : RawConstellation signature) (k p : Nat) : Prop :=
+  ∃ j q, PartnerC L X k p j q
+
+end Partners
 
 /-! ## The universes (B12, §1.4) -/
 

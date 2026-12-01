@@ -8,7 +8,7 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module carries B14, B15 and B12's finiteness clause of the
 plan (issuecomment-7284732686, §1.1), with the trace shadow made explicit in §1.2, and the negations
-by role of §1.4. Definitions only.
+by role of §1.4. Definitions, and two lemmas on class counts.
 
 **The trace shadow** (§1.2). For a pair `(M, T)`, the shadow of a diagram of `M ⊎ T` under `D_c` is
 its graph, labelled thus:
@@ -45,11 +45,19 @@ and end labels, up to the orientation of each edge.
   and `membersOf L B`, the members orthogonal to every test of `B`, with the library's
   `PreBehaviour.orthogonalIn`.
 
+**What it proves.** Class counts carry over along a correspondence: along maps both ways
+(`ClassCount.transfer`) and along a relation total both ways (`ClassCount.transferRel`), neither
+assuming that the relations are equivalences. They were proved where they were first used, the
+first for the swap of sides (`CaseTyped.Symmetry`), the second for RIT
+(`CaseTyped.RelationalInvariance`, where it was also named `ClassCount.transfer`); with two
+consumers, they live here, next to `ClassCount`.
+
 **Choices made here.**
 - The count is angelic (§1.2 (d)): a shadow class counts when it holds a correct saturated diagram.
 - Finiteness is kept for fidelity (§1.2 (e)), though one trace shadow holds finitely many diagrams.
 - `PSh L M T` keeps `M` in the member position and `T` in the test position, as vh `verdict`
-  (`side`, l. 436); its symmetry is a theorem to come (VH report l. 255).
+  (`side`, l. 436); its symmetry is the target `pshSymm` (VH report l. 255), proved in
+  `CaseTyped.Symmetry`.
 
 **Source contract.** The regime's sources, on the evidence branch
 `research/c3-judgment-evidence` at 934b2761, cited by the plan's labels (§0): TFa's brief, H's
@@ -57,20 +65,23 @@ brief and report, VH's report, and the executors `vh`, `tfsorts`, `gvh` and `rc`
 line numbers; the #58 records by comment id. Where the text and the scripts differ, the text
 is followed, with the plan's choices (§§1.4–1.5).
 
-**What is not claimed.** That shadow equivalence is an equivalence relation, that `P_sh` is
-symmetric (VH report l. 255; the target `pshSymm`) or conservative over R00 (§1.2 (f)): theorems to
-come. Conservativity is to be stated on the fragment common to R00 and R_c⁺, the payloads with no
-reserved constructor symbol (`NoGenCtor`), and nothing is claimed from the numbering of the symbols:
-R00's universe admits plain payloads with any symbol. The pole counts shadow classes; no definition
-here identifies them with diagram classes. The negations by role have different codomains, so the
-symmetry would not identify them either.
+**What is not claimed.** That shadow equivalence is an equivalence relation, or that `P_sh` is
+conservative over R00 (§1.2 (f)): theorems to come. That `P_sh` is symmetric (VH report l. 255) is
+the target `pshSymm`, proved in `CaseTyped.Symmetry`, not here. Conservativity is to be stated on
+the fragment common to R00 and R_c⁺, the payloads with no reserved constructor symbol
+(`NoGenCtor`), and nothing is claimed from the numbering of the symbols: R00's universe admits plain
+payloads with any symbol. The pole counts shadow classes; no definition here identifies them with
+diagram classes. The negations by role have different codomains, so the symmetry does not identify
+them either.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.psh (B14, B15 and §1.2; H report ll. 182–185;
 TFa brief ll. 71, 84; VH report ll. 254–255, 282; vh ll. 418–460; rc ll. 395–438), S0.universe
 (B12's finiteness clause; H report l. 294; TFa brief l. 71) and S0.interface (the negations by role,
-plan §1.4). Generated here: nothing.
+plan §1.4). Support, proved: `ClassCount.transfer` and `ClassCount.transferRel` (S0.psh). Generated
+here: nothing.
 
-**Imports.** `CaseTyped.Diagrams`; `TranscendentalSyntax.RelativeBehaviours`, for
+**Imports.** `CaseTyped.Diagrams`, and through it `exists_fin_family` (`CaseTyped.Sorts`), which
+`ClassCount.transferRel` uses; `TranscendentalSyntax.RelativeBehaviours`, for
 `PreBehaviour.orthogonalIn`.
 -/
 
@@ -97,6 +108,42 @@ def ExactlyOneClass {α : Type} (P : α → Prop) (r : α → α → Prop) : Pro
 /-- **Finitely many classes** (B12, B15; ledger S0.psh). -/
 def FinitelyManyClasses {α : Type} (P : α → Prop) (r : α → α → Prop) : Prop :=
   ∃ n, ClassCount P r n
+
+/-! ## Class counts along a correspondence -/
+
+/-- **A class count carries over along a correspondence** (support; ledger S0.psh): maps `F` and `G`
+both ways that keep the predicate, with `F` reflecting the relation and carrying `r (G b) a` to
+`s b (F a)`. A bijection `F` with inverse `G` that keeps the relation both ways is one; the swap of
+sides is one whose two maps are inverse only up to shadow isomorphism. Moved here from
+`CaseTyped.Symmetry`, beside the relational form `ClassCount.transferRel`. -/
+theorem ClassCount.transfer {α β : Type} {P : α → Prop} {Q : β → Prop} {r : α → α → Prop}
+    {s : β → β → Prop} (F : α → β) (G : β → α) (hF : ∀ a, P a → Q (F a))
+    (hG : ∀ b, Q b → P (G b)) (hs : ∀ a a', s (F a) (F a') → r a a')
+    (hr : ∀ b a, r (G b) a → s b (F a)) {n : Nat} (h : ClassCount P r n) : ClassCount Q s n := by
+  obtain ⟨rep, hP, hinj, hcov⟩ := h
+  refine ⟨fun i => F (rep i), fun i => hF _ (hP i), fun i j hij => hinj i j (hs _ _ hij),
+    fun b hb => ?_⟩
+  obtain ⟨i, hi⟩ := hcov (G b) (hG b hb)
+  exact ⟨i, hr b _ hi⟩
+
+/-- **Class counts transfer along a relation** (support; ledger S0.psh): if every `P` is related to
+a `Q` and every `Q` to a `P`, and related elements are equivalent together, then the `P`s and the
+`Q`s have the same number of classes. No choice: the representatives are a finite family
+(`exists_fin_family`). Moved here from `CaseTyped.RelationalInvariance`, where it was named
+`ClassCount.transfer`, beside the form along maps. -/
+theorem ClassCount.transferRel {α β : Type} {P : α → Prop} {Q : β → Prop} {r : α → α → Prop}
+    {r' : β → β → Prop} (rel : α → β → Prop) (forth : ∀ a, P a → ∃ b, Q b ∧ rel a b)
+    (back : ∀ b, Q b → ∃ a, P a ∧ rel a b)
+    (compat : ∀ a b a' b', rel a b → rel a' b' → r a a' → r' b b')
+    (compat' : ∀ a b a' b', rel a b → rel a' b' → r' b b' → r a a') {n : Nat}
+    (h : ClassCount P r n) : ClassCount Q r' n := by
+  obtain ⟨rep, hP, hdist, hcov⟩ := h
+  obtain ⟨rep', hrep'⟩ := exists_fin_family fun i => forth (rep i) (hP i)
+  refine ⟨rep', fun i => (hrep' i).1, fun i j hij =>
+    hdist i j (compat' _ _ _ _ (hrep' i).2 (hrep' j).2 hij), fun b hb => ?_⟩
+  obtain ⟨a, ha, hab⟩ := back b hb
+  obtain ⟨i, hi⟩ := hcov a ha
+  exact ⟨i, compat _ _ _ _ hab (hrep' i).2 hi⟩
 
 /-! ## Trace shadows (§1.2) -/
 
