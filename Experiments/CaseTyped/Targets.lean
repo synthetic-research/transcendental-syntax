@@ -42,7 +42,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   candidates, `≃_c` is equality of the relations `R_f`. Proved in wave 3, in
   `CaseTyped.ArrowRelations` (`equivCIffRel_holds`).
 - `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
-  `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive.
+  `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive. Proved in wave 3,
+  in `CaseTyped.CopyLaw` (`copyLaw_holds`), for every execution of each cut.
 - `copyLawExecutions` (G1.D4; the review of #474): on `copyLaw`'s domain, each of its cuts has an
   execution, and every execution lies in the members' universe where `copyLaw` compares it, so the
   law cannot hold by vacuity. Proved in wave 2, in `CaseTyped.CopyLawExecutions`
@@ -125,18 +126,19 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 `CaseTyped.CopyLawExecutions`; then `typeMembers` and `memberIffExhaustive`, in
 `CaseTyped.InternalCompleteness`, and `biorthogonalFormula`, in `CaseTyped.PointBiorthogonals`, at
 the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
-`CaseTyped.ArrowRelations`, at the generated types, and `exactness`, in `CaseTyped.Exactness`,
-over finite signatures with inhabited bases, its statement's scope.
+`CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types, and
+`exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
+scope.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
 `CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
-`CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations` or `CaseTyped.Exactness` proves them):
-`lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved), `copoints` (G0.copoints, proved),
-`typeMembers` (G0.members, proved), `biorthogonalFormula` (G0.biorth, proved),
-`memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated at the base,
-proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and
-`copyLawExecutions` (G1.D4, the latter proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
+`CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness` or
+`CaseTyped.CopyLaw` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved),
+`copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
+(G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
+at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and `copyLawExecutions` (G1.D4,
+both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
@@ -321,8 +323,9 @@ def equivCIffRel : Prop :=
         ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
           ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)
 
-/-- **D-4, the copy and discard laws** (target; ledger G1.D4; DT/GC record 7236434619 §1; DT report
-§§1.8–1.9, D2 and D3, as VDT corrects them, 7238091634 §3): with principal unifiers, for a non-empty
+/-- **D-4, the copy and discard laws** (target, proved in `CaseTyped.CopyLaw`: `copyLaw_holds`;
+ledger G1.D4; DT/GC record 7236434619 §1; DT report §§1.8–1.9, D2 and D3, as VDT corrects them,
+7238091634 §3): with principal unifiers, for a non-empty
 R_c-shaped candidate `f : A → B` between generated types, at `i = (0, [])` and `o = (1, [])`:
 - *copy*, in `⅋` form: `δ_B ∘ f ≃_c (f ⅋ f) ∘ δ_A` at `{i : A, (3, [l]) : B, (3, [r]) : B}` iff
   every fibre of `R_f` has at most one element. `δ_B` is `copyStar` from `(2, [])` to `(3, [l])` and
