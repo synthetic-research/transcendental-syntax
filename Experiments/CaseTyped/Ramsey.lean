@@ -15,7 +15,7 @@ about colourings of pairs of natural numbers only: no term, sort or constellatio
   triangle `a < b < d`, with `c a b = c a d = c b d`. The bound is the classical one,
   `R(3; k + 1) ≤ (k + 1)(R(3; k) − 1) + 2`, from `R(3; 0) = 2`.
 
-**Source contract.** IF's report §1.3, ll. 184–190, the step "(ii) ⇒ (iii), by Ramsey": "Colour
+**Source contract.** IF's report §1.3, ll. 182–188, the step "(ii) ⇒ (iii), by Ramsey": "Colour
 the pairs i < j of a sequence of distinct values c₁, c₂, … by a covering m. Ramsey's theorem gives
 an infinite homogeneous set H." VIF confirms the step (report ll. 13–14, and §1.1, ll. 73–80: "the
 matching substitutions on shared variables are constant on an infinite homogeneous set"). Both on

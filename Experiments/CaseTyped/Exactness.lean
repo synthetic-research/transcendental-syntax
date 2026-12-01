@@ -10,7 +10,118 @@ reconstruction in the main library. This module is IC7 of the R_c⁺ Lean plan
 (issuecomment-7284732686, §3, "Internal completeness": "IC7: IF's exactness theorem, over any sort
 signature, with its Ramsey step"). It proves the target `exactness` of `CaseTyped.Targets`.
 
-(Draft header; completed with the proofs.)
+**What it proves.**
+- *IF's exactness theorem* (`exactness_holds`, the target `exactness`): over a sort signature with
+  finitely many constructors (`FiniteCtors`) and every base sort inhabited (`BasesInhabited`), with
+  Z2 built into `InT`, at every sort `τ` and site `o`, these are equivalent: (i) Theorem 2's formula
+  `theorem2Formula S τ o`; (ii) for every `t ∈ T_τ`, `V_τ ∖ ⟦t⟧` is empty or realisable; (iii) no
+  `t ∈ T_τ` repeats a variable of an infinite sort.
+- *(i) ⟺ (ii)* (`theorem2Formula_iff_complements`), at inhabited bases, with no finiteness of the
+  signature. (ii) ⇒ (i) (`theorem2Formula_of_complements`) is `biorthogonalFormula_holds`'s proof
+  over any signature, its one step that is not general, the consumers of the closed values outside
+  `⟦t⟧` listed by `genValues`, replaced by (ii). (i) ⇒ (ii) (`complements_of_theorem2Formula`) is
+  IF's construction: the closed points outside `⟦t⟧` and the generic point; a test of them has no
+  blank star, its guards cover the complement, and unless one of them meets `⟦t⟧` they realise it.
+- *(ii) ⇒ (iii), the Ramsey step* (`not_repeatsInfiniteVar_of_complements`): one occurrence of the
+  repeated variable renamed (`ReplaceOne`, which keeps the sort) gives the plane `w(c, d)`, off
+  `⟦t⟧` exactly off the diagonal; over `ramseyBound |G|` distinct values a monochromatic triangle of
+  guards (`Ramsey.ramsey_triangle`) glues into a guard covering a diagonal point
+  (`glue_matchings`).
+- *(iii) ⇒ (ii), linear complements* (`complements_of_not_repeatsInfiniteVar`): a term whose
+  repeated variables have finite sorts is a finite union of linear patterns (`exists_lpats`); the
+  complement of such a union is a finite list of pairwise disjoint linear patterns
+  (`LPat.compList`, through `LPat.comp` and `LPat.meet`), whose nonempty ones have guards in `T_τ`
+  with the right instances (`LPat.toGuard`), pairwise non-unifiable.
+- *General forms of the generated types' lemmas*: a value of every sort (`valueOf`,
+  `exists_instanceSet`), the generic point (`instanceSet_genericPoint_iff`), and unification as a
+  common closed instance at inhabited bases (`unifiable_iff_exists_instanceSet_of_bases`).
+
+**Which lemmas of Theorem 2's proof at `genSignature` generalise, and which do not.** Stated for
+any signature already, and reused: `pSh_point_iff_of_testLists`, `lists_of_testsOf_points`,
+`isValue_of_instanceSet`, `instanceSet_value_iff`, `unifiable_of_instanceSet_instanceSet`,
+`exists_instanceSet_of_unifiable` (with the classical sort oracle), `instanceSet_of_unifiable` (with
+the chosen values), the families of consumers (`psh_point_familyConsumers`,
+`pairUniverseCore_familyConsumers`, `testLists_familyConsumers`), and the consumer beside a blank
+star. Bound to the generated types, and replaced: `genValues` with `mem_genValues_iff` and
+`genValues_nodup` (an infinite sort has no list of values; (ii) takes their place, as the review of
+#487 foresaw), `unifiable_iff_exists_instanceSet` (by
+`unifiable_iff_exists_instanceSet_of_bases`), and `exists_value_of_inT`, `genValue` and
+`sortInhabited_gen` (by `exists_instanceSet`, `valueOf` and `sortInhabited_of_bases`).
+
+**Source contract.** The IF and VIF reports, as read in the Gate 0 notes (reports/IF-final-report.md,
+reports/VIF-final-report.md; evidence branch `research/c3-judgment-evidence` at 934b2761), and the
+records 7238256438 (IF) and 7238905935 (VIF):
+- the theorem: IF report §1.3, ll. 168–171, "(ii) for every t, V_τ ∖ ⟦t⟧ is empty or realisable";
+  VIF report l. 13 (item 1, confirmed) and l. 17 (item 5: §0's "every V ∖ ⟦t⟧ is realisable" is
+  refuted as worded, "§1.3's 'empty or realisable' is right");
+- (ii) ⇒ (i): IF l. 176; VIF §1.1, ll. 52–56. (i) ⇒ (ii): IF l. 177; VIF ll. 58–60;
+- (iii) ⇒ (ii): IF ll. 178–181; VIF ll. 62–68 (item 3, l. 15);
+- (ii) ⇒ (iii), by Ramsey: IF ll. 182–188; VIF ll. 73–82 (item 2, l. 14: "Disjointness is not
+  needed");
+- realisable sets: IF report §1 ("A set is realisable if it is ⟦G⟧ for some finite such G") and
+  the `Realisable` of `CaseTyped.Patterns`, with its nonempty family (VIF l. 17).
+
+**Choices made here, where the sources leave them open.**
+- *No most general unifier in the Ramsey step.* IF meets each covering piece with the plane by an
+  mgu, reducing it to a pair term (IF l. 185). Here the piece is matched against the plane's points
+  directly: three matchings at the corners of a monochromatic triangle give a fourth, by one
+  function of the three (`mixFourth`), so a variable shared between positions gets one value. The
+  same three corners are IF's `(i₀, h)`, `(i₀, j₀)` and `(h, j₀)`.
+- *Ramsey for triangles, finite* (`CaseTyped.Ramsey`, its choice): three members of the
+  homogeneous set are all the gluing uses.
+- *Linear patterns are a datatype* (`LPat`), with anonymous variables and an empty pattern, so that
+  a meet is a pattern; their guards name the variables apart by tuple renamings (`ctxTuple`,
+  `renTuple`: the variable `y` of the `i`-th of `n` arguments becomes `n·y + i`).
+- *Repeated variables are expanded one at a time*, each of finite sort by (iii), by induction on the
+  number of variable occurrences (`exists_lpats`); a variable that occurs once stays anonymous.
+- *A sort's other constructors* come from a duplicate-free list of all constructors
+  (`exists_nodup_mem`), the data of `FiniteCtors`, and are told apart classically (`LPat.otherCtor`).
+
+**What is not claimed.**
+- Anything at a signature with an uninhabited base sort: the target asks `BasesInhabited`, and the
+  empty-sort convention stays open until P2 (`ClosedSorted` and `InstanceSet` are unchanged).
+- The classification of particular sorts (IF report l. 190: exact at N, N + N, 1 + N, 2 × N, lists
+  over 2 and the finite sorts; not at N × N, lists over N or trees): those sorts are signatures still
+  to be instantiated (P3). Only the criterion is proved.
+- Ramsey's theorem for infinite sets, and the plane's mgu.
+- Theorem 2's formula at other locations than the type's own site `{o : τ}`, where the target
+  states it.
+
+**Choice.** `Classical.choice` is used: for a value of each sort (`valueOf`), the classical sort
+oracle (in `unifiable_iff_exists_instanceSet_of_bases`), Lemma B's normal form
+(`exists_normalForm`), equality of terms (`mixFourth`), the constructor test (`LPat.otherCtor`),
+void-freeness (`LPat.voidFreeB`), an infinite sort's fresh values (`exists_injective_values`), and
+case splits on undecided properties. The declarations that depend on it: `valueOf`,
+`isValue_valueOf`, `valueSubst`, `closedSorted_valueSubst`, `exists_instanceSet`,
+`unifiable_iff_exists_instanceSet_of_bases`, `theorem2Formula_of_complements`,
+`complements_of_theorem2Formula`, `theorem2Formula_iff_complements`, `mixFourth`,
+`mixFourth_left`, `mixFourth_right`, `mixFourth_coh`, `subst_mixFourth`, `glue_matchings`,
+`exists_injective_values`, `not_repeatsInfiniteVar_of_complements`, `LPat.meet`,
+`LPat.meet_base_self`, `LPat.meet_base_ne`, `LPat.sem_meet`, `LPat.hasSort_meet`,
+`LPat.sem_tupleComp`, `LPat.otherCtor`, `LPat.otherCtor_iff`, `LPat.comp`, `LPat.hasSort_comp`,
+`LPat.sem_comp`, `LPat.disj_of_mem_comp`, `LPat.disj_comp`, `LPat.compList`,
+`LPat.hasSort_compList`, `LPat.sem_compList`, `LPat.disj_compList`,
+`LPat.not_sem_of_not_voidFree`, `LPat.voidFreeB`, `LPat.voidFreeB_iff`, `exists_lpat_of_linear`,
+`varOccurrences_subst_closed`, `exists_lpats`, `exists_nodup_mem`,
+`complements_of_not_repeatsInfiniteVar` and `exactness_holds`. The rest, the plane (`ReplaceOne`
+and its lemmas), the guards of patterns (`LPat.toGuard`, `LPat.inT_toGuard`,
+`LPat.instanceSet_toGuard_iff`), the values by their head and the linearity lemmas, use none.
+
+**Ledger** (plan §4). Scope: base. Generated here: `theorem2Formula_of_complements`,
+`complements_of_theorem2Formula`, `theorem2Formula_iff_complements`,
+`not_repeatsInfiniteVar_of_complements`, `complements_of_not_repeatsInfiniteVar` and
+`exactness_holds` (G3.exact, given S0.*; IF 7238256438, VIF 7238905935). Support: values and
+instances (S0.pres, S0.sorts), the injectivity of the encoded constructors (L.encoding), and the
+gluing, the plane, the linear patterns and their guards (G3.exact). Supplied here: nothing.
+
+**Imports.** `CaseTyped.PointBiorthogonals`, for Theorem 2's lemmas (the verdicts of a point against
+a test of points, the lists of such a test, the consumer beside a blank star, `pairTerm_inj`,
+`eq_unitTerm_of_isValue_one`), and through it `CaseTyped.CoPoints` (the families of consumers,
+`instanceSet_of_unifiable`), `CaseTyped.ConsumerTests` (Lemma B's normal form and count),
+`CaseTyped.Grounding` (sort oracles) and `CaseTyped.RelationalInvariance` (`InTWith.subst`,
+`eq_of_subst_eq_of_hasVar`); and `CaseTyped.Ramsey`, for Ramsey's theorem for triangles. It needs
+nothing of `CaseTyped.InternalCompleteness`, so it imports `CaseTyped.PointBiorthogonals` instead,
+as the brief allows.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -95,7 +206,7 @@ variable {τ : CaseSort S.Base}
 
 open Classical in
 /-- **Theorem 2's formula from realisable complements** (generated; ledger G3.exact, given S0.*;
-IF report §1.3, l. 172, "(ii) ⇒ (i) is the proof for N"; VIF report §1.1, ll. 41–46): over any sort
+IF report §1.3, l. 176, "(ii) ⇒ (i) is the proof for N"; VIF report §1.1, ll. 52–56): over any sort
 signature with inhabited bases, if every `V_τ ∖ ⟦t⟧` is empty or realisable then
 `theorem2Formula S τ o` holds. The proof is `biorthogonalFormula_holds`'s, with the generated types'
 lemmas replaced by their general forms (`exists_instanceSet`,
@@ -196,7 +307,7 @@ theorem theorem2Formula_of_complements (hB : BasesInhabited S) (o : StableSite)
 
 open Classical in
 /-- **Realisable complements from Theorem 2's formula** (generated; ledger G3.exact, given S0.*; IF
-report §1.3, ll. 173–174; VIF report §1.1, ll. 48–50): over any sort signature with inhabited
+report §1.3, l. 177; VIF report §1.1, ll. 58–60): over any sort signature with inhabited
 bases, if `theorem2Formula S τ o` holds then every `V_τ ∖ ⟦t⟧` is empty or realisable. IF's
 construction: were the complement neither, take `X` = the closed points outside `⟦t⟧` and the
 generic point. No `⟦x⟧` lies in `⟦t⟧`, so the formula excludes `t`; but `t` passes every test of
@@ -269,7 +380,7 @@ theorem complements_of_theorem2Formula (hB : BasesInhabited S) (o : StableSite)
     · exact (hGu t).mp ⟨g', hg'G, unifiable_of_instanceSet_instanceSet hvt hvg'⟩
 
 /-- **(i) ⟺ (ii) of IF's exactness theorem** (generated; ledger G3.exact, given S0.*; IF report
-§1.3, ll. 168–174): over a sort signature with inhabited bases, Theorem 2's formula holds at `τ`
+§1.3, ll. 168–177): over a sort signature with inhabited bases, Theorem 2's formula holds at `τ`
 iff every complement `V_τ ∖ ⟦t⟧` is empty or realisable. A finite signature is not needed for this
 half. -/
 theorem theorem2Formula_iff_complements (hB : BasesInhabited S) (o : StableSite) :
@@ -280,7 +391,7 @@ end Formula
 
 /-! ## Three matchings glue into a fourth (IF's Ramsey step, its gluing)
 
-IF report §1.3, ll. 186–190, and VIF report §1.1, ll. 73–80: on a homogeneous set, "the two
+IF report §1.3, ll. 186–188, and VIF report §1.1, ll. 77–80: on a homogeneous set, "the two
 matchings glue to a θ with (a₁θ, a₂θ) = (c_h, c_h)". Here without the plane's most general
 unifier: `s` is a term with two marked variables `x` and `x'`, `s[a, b]` puts `a` at `x` and `b` at
 `x'`, and a term `g` that matches `s[c₀, c₁]`, `s[c₀, c₂]` and `s[c₁, c₂]`, with `c₀ ≠ c₁ ≠ c₂`,
@@ -505,7 +616,7 @@ theorem subst_mixFourth (h01 : c₀ ≠ c₁) (h12 : c₁ ≠ c₂) (g : Term si
         (a₁ := fun i => Term.subst θ₁ (gs i)) (a₂ := fun i => Term.subst θ₂ (gs i)) hC
       exact congrArg (Term.app f) (funext fun i => ih i (ha i) rfl rfl rfl)
 
-/-- **Three matchings glue into a fourth** (support; ledger G3.exact; IF report §1.3, ll. 188–190;
+/-- **Three matchings glue into a fourth** (support; ledger G3.exact; IF report §1.3, ll. 187–188;
 VIF report §1.1, ll. 77–80): if `g` matches `s[c₀, c₁]`, `s[c₀, c₂]` and `s[c₁, c₂]`, with
 `c₀ ≠ c₁` and `c₁ ≠ c₂`, it matches `s[c₁, c₁]`. -/
 theorem glue_matchings (h01 : c₀ ≠ c₁) (h12 : c₁ ≠ c₂) {g s : Term signature}
@@ -522,7 +633,7 @@ end Gluing
 
 /-! ## One occurrence renamed: the plane of IF's Ramsey step
 
-IF report §1.3, l. 185: "Ground t's other variables, and rename the occurrence at p₂ to x′. The
+IF report §1.3, l. 184: "Ground t's other variables, and rename the occurrence at p₂ to x′. The
 instances w(c, d) with c ≠ d avoid ⟦t⟧, and the w(c, c) lie in it." Here `ReplaceOne x x' t s`
 says that `s` is `t` with one occurrence of `x` renamed `x'`; a repeated `x` leaves `s` with
 another occurrence of `x` (`exists_replaceOne_hasVar`). -/
@@ -530,7 +641,7 @@ another occurrence of `x` (`exists_replaceOne_hasVar`). -/
 section Plane
 
 /-- **`s` is `t` with one occurrence of `x` renamed `x'`** (support; ledger G3.exact; IF report §1.3,
-l. 185). -/
+l. 184). -/
 inductive ReplaceOne (x x' : Nat) : Term signature → Term signature → Prop
   /-- The occurrence itself. -/
   | here : ReplaceOne x x' (.var x) (.var x')
@@ -829,8 +940,8 @@ variable {τ : CaseSort S.Base}
 
 open Classical in
 /-- **(ii) ⇒ (iii): a repeated variable of an infinite sort leaves a complement that is neither empty
-nor realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 182–190; VIF report
-§1.1, ll. 69–82): over a sort signature with inhabited bases, if every complement at `τ` is empty
+nor realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 182–188; VIF report
+§1.1, ll. 73–82): over a sort signature with inhabited bases, if every complement at `τ` is empty
 or realisable, no term of `T_τ` repeats a variable of an infinite sort. IF's argument: let `x : σ`
 repeat in `t`, `σ` infinite. Rename one occurrence `x'` (`ReplaceOne`) and ground the other
 variables: the plane `w(c, d)` has `w(c, c) ∈ ⟦t⟧` and `w(c, d) ∉ ⟦t⟧` for `c ≠ d`, so the
@@ -956,7 +1067,7 @@ end RepeatedVariable
 
 /-! ## Linear patterns, their meets and their complements ((iii) ⇒ (ii))
 
-VIF report §1.1, ll. 57–64: "Complement of a linear term c(p₁,…,p_k): the other constructors with
+VIF report §1.1, ll. 63–67: "Complement of a linear term c(p₁,…,p_k): the other constructors with
 fresh arguments, together with, for each i, c(p₁,…,p_{i−1}, q, fresh…) for q in the complement of
 p_i. The pieces are linear, disjoint and finitely many. […] Intersections: the mgu of two linear
 terms renamed apart binds each variable to a subterm of the other term, whose variables occur once,
@@ -1348,7 +1459,7 @@ theorem not_sem_base_ne {c c' : S.Ctor} (hcc : c ≠ c') {ps : Fin (S.args c).le
 
 /-! ### Complements -/
 
-/-- **The complement of a tuple of patterns** (support; ledger G3.exact; VIF report §1.1, l. 58):
+/-- **The complement of a tuple of patterns** (support; ledger G3.exact; VIF report §1.1, l. 63):
 the tuples whose first failing component is the `i`-th, for each `i`, with `rs i` the complement of
 `ps i` and `ws i` any value. -/
 def tupleComp : (n : Nat) → (Fin n → LPat S) → (Fin n → List (LPat S)) → (Fin n → LPat S) →
@@ -1443,7 +1554,7 @@ noncomputable def otherCtor (c c' : S.Ctor) : Bool :=
 theorem otherCtor_iff {c c' : S.Ctor} : otherCtor c c' = true ↔ S.result c' = S.result c ∧ c' ≠ c :=
   @decide_eq_true_iff _ (Classical.propDecidable _)
 
-/-- **The complement of a pattern** (support; ledger G3.exact; VIF report §1.1, ll. 57–60): at a
+/-- **The complement of a pattern** (support; ledger G3.exact; VIF report §1.1, ll. 63–65): at a
 sum, the other side and the complement under this one; at a product, the first factor's complement
 beside any value, and the first factor beside the second's complement; at a base sort, the other
 constructors of the sort with any arguments (`cs` lists the constructors), and the tuple
@@ -1635,7 +1746,7 @@ theorem disj_comp (hcs : ∀ c, c ∈ cs) (hnd : cs.Nodup) {σ : CaseSort S.Base
         exact not_sem_base_ne (otherCtor_iff.mp (List.mem_filter.mp hc₁).2).2.symm h₂
 
 /-- **The complement of a finite union of patterns** (support; ledger G3.exact; VIF report §1.1,
-ll. 62–64: "Distributing intersections over disjoint unions preserves disjointness"): the meets of
+l. 67: "Distributing intersections over disjoint unions preserves disjointness"): the meets of
 the pieces of each complement. -/
 noncomputable def compList (cs : List S.Ctor) (σ : CaseSort S.Base) :
     List (LPat S) → List (LPat S)
@@ -1968,7 +2079,7 @@ theorem linear_argsTerm : ∀ (n : Nat) {us : Fin n → Term signature},
             | zero => exact hdisj y k hj hi
             | succ l => exact ih₂ k l y (fun e => hij (congrArg Fin.succ e)) hi hj
 
-/-- **A linear term of `T_σ` is a pattern** (support; ledger G3.exact; VIF report §1.1, l. 57):
+/-- **A linear term of `T_σ` is a pattern** (support; ledger G3.exact; VIF report §1.1, l. 63):
 its instances are the values of one linear pattern of sort `σ`, its variables made anonymous. -/
 theorem exists_lpat_of_linear (hB : BasesInhabited S) {Γ : SortCtx S} {σ : CaseSort S.Base}
     {t : Term signature} (ht : InT S Γ σ t) :
@@ -2095,8 +2206,8 @@ theorem varOccurrences_subst_closed {y : Nat} {c : Term signature}
       exact congrArg (fun F => (List.ofFn F).flatten) (funext ih)
 
 /-- **A term whose repeated variables have finite sorts is a finite union of patterns** (support;
-ledger G3.exact; IF report §1.3, l. 181, "Sharing of finite-sort variables expands into finitely
-many linear terms"; VIF report §1.1, l. 61): by induction on its variable occurrences, a repeated
+ledger G3.exact; IF report §1.3, l. 180, "Sharing of finite-sort variables expands into finitely
+many linear terms"; VIF report §1.1, l. 66): by induction on its variable occurrences, a repeated
 variable `y` of a finite sort is replaced, value by value, by the values of its sort. -/
 theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCtx S}
     (hfin : ∀ t, InT S Γ τ t → ∀ y s, Γ y = some s → 2 ≤ (varOccurrences t).count y →
@@ -2225,7 +2336,7 @@ variable {τ : CaseSort S.Base}
 
 /-- **(iii) ⇒ (ii): with no repeated variable of an infinite sort, every complement is empty or
 realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 178–181; VIF report
-§1.1, ll. 52–66): over a finite signature with inhabited bases. The term is a finite union of
+§1.1, ll. 62–68): over a finite signature with inhabited bases. The term is a finite union of
 linear patterns (`exists_lpats`, its repeated variables having finite sorts); the complement of
 that union in `V_τ` is a finite list of pairwise disjoint linear patterns (`LPat.compList`, with
 the finitely many constructors listed once); with their empty ones dropped, their guards are a

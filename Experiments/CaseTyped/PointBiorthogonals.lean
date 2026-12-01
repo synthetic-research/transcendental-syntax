@@ -52,9 +52,10 @@ generated types (`genSignature`), and IC4, which has no target statement. It nee
 - *The set of points of Theorem 2 is `theorem2Formula`'s*, a predicate on sort contexts and terms;
   IC4 takes it at one point, `Δ = Γ ∧ x = t`.
 
-**What is not claimed.** Theorem 2 over other sort signatures, or with base sorts: `exactness`
-(IC7) is about which sorts admit it, and `EmptySortCalibration` refutes the unrestricted formula
-when a context sorts an unused variable at an empty sort. Nor the empty-sort extension.
+**What is not claimed.** Theorem 2 over other sort signatures, or with base sorts, here: which sorts
+admit it is IC7, `exactness`, proved in `CaseTyped.Exactness` over finite signatures with inhabited
+bases; and `EmptySortCalibration` refutes the unrestricted formula when a context sorts an unused
+variable at an empty sort. Nor the empty-sort extension.
 
 **Choice.** Lemma B's normal form decides classically (`exists_normalForm`), and the verdicts decide
 whether a point unifies with a guard; so `lists_of_testsOf_points`, `pSh_point_iff_of_testLists`,
@@ -70,10 +71,11 @@ use none, and neither do the fixture's lemmas.
 `membersOf_testsOf_closedPoints_iff`, `membersOf_testsOf_closedPoints_value_iff` and
 `membersOf_testsOf_genericPoint_iff` (G0.biorth, given S0.*). Support: the verdicts of a point
 against a test of points (G0.biorth), the consumer beside a blank star (G0.lemmaB), and the lemmas
-on instances and values (S0.pres) and on interface tests (S0.interface). Calibration: IC4's example
-qualified, `Fixtures.fixtureCorrelatedPair` and its proof (G0.biorth), with its sorts, payloads and
-context (S0.sorts, S0.pres) and their lemmas (S0.sorts, S0.pres, L.encoding). Supplied here:
-nothing.
+on instances and values (S0.pres; `eq_unitTerm_of_isValue_one` among them) and on interface tests
+(S0.interface), and `pairTerm_inj` (L.encoding); these two serve the fixture and
+`CaseTyped.Exactness`. Calibration: IC4's example qualified, `Fixtures.fixtureCorrelatedPair` and
+its proof (G0.biorth), with its sorts, payloads and context (S0.sorts, S0.pres) and their lemmas
+(S0.sorts, S0.pres). Supplied here: nothing.
 
 **Imports.** `CaseTyped.CoPoints`, for the families of consumers, the consumer beside a blank star
 (`Fixtures.pairUniverseCore_consumerBlank`, `Fixtures.testLists_consumerBlank`),
