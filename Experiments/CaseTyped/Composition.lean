@@ -86,8 +86,12 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   `arrowRel_idArrow`), but that every function is realised is D1-c's realisation, not here.
 - That executions are unique up to presentation; T3 (a)'s count of saturated diagrams; T3 (d)'s
   associativity, and TFb's units, up to `~ps`: the laws are up to `≃_c` only.
-- Composition of members that are not case-defined: candidates that are not determinate, generic
-  points (DT §3, item 3; TFb l. 379), GC's `Ex_sl` and labelled bundles; and `⅋`-stages.
+- Composition of members whose relation is not functional. Determinacy is not needed:
+  `composite_copyMembers` composes the R_c-shaped members whose relations are functional,
+  non-determinate ones among them (a fresh output variable of a one-value type passes through).
+  For a non-functional first factor the composite's guards can overlap (TFb report l. 379,
+  "disjointness needs a determinate first factor"; functionality suffices). Nor generic points
+  (DT §3, item 3), GC's `Ex_sl` and labelled bundles, or `⅋`-stages.
 - `dEqualsDc`: executions are under `D`, which the definitions use, and `D_c` is not needed.
 - That the hom-sets are the classes of all members: that needs D1-a. The statements are for
   case-defined arrows (`CaseArrow`).
@@ -134,8 +138,9 @@ Supplied here: nothing.
 `arrow_guards_apart`, `relocate_arrow_rays`, `relocate_rayRef_siteRay`, `relocate_isSome`,
 `oneCutSlot`, `inT_X`), `CaseTyped.ChainExecutions` (site chains, `exists_chainDiagram`,
 `exists_chainSolves`, `outputStar_starTyped`, `typed_of_execution`, `supportBelow_of_keys`, the
-factorisation through the principal solution, `SortCode.gen`), `CaseTyped.FreshNormalisation`
-(`rcShaped_of_arrowShape`), `CaseTyped.JointRelations` (`StarShape`, `StarJointRel`,
+factorisation through the principal solution, `SortCode.gen`), `CaseTyped.ArrowPlacement`
+(`rcShaped_of_arrowShape`, moved there from `CaseTyped.FreshNormalisation` by #495),
+`CaseTyped.JointRelations` (`StarShape`, `StarJointRel`,
 `jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`,
 `exhaustiveAt_iff_arrowRel`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`),
 `CaseTyped.ErasureInvariance` (`eq_siteRay_of_rename`) and `CaseTyped.Grounding` (the sorted

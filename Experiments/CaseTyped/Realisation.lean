@@ -24,9 +24,10 @@ it (§3, "P2 / next-target correction"): it proves the target `partialMapsRealis
   the shape converse `rcShaped_of_arrowShape` of `CaseTyped.ArrowPlacement`.
 - *Its relation is the partial map* (`arrowRel_groundSplit_iff`): it relates `x` to `y` exactly
   when `x ∈ dom` and `y ∈ ⟦u x⟧`. Forwards, a pair of the relation is a star's closed guard `c` and
-  an instance of `u c` under some context typing the star, so under `Γ c` too
-  (`instanceSet_of_unifiable`, with `genValue` at the variables `u c` does not hold); backwards, an
-  instance of `u x` under `Γ x` is one of the star of `x`. Hence `partialMapsRealised_holds`.
+  an instance of `u c` under some context typing the star, a closed value of `B` that unifies with
+  `u c`; typed unifiability (`instanceSet_of_unifiable`) supplies the context-independent transfer
+  of instances, so it is an instance of `u c` under `Γ c` too. Backwards, an instance of `u x` under
+  `Γ x` is one of the star of `x`. Hence `partialMapsRealised_holds`.
 - *The correspondence* (`candidateClasses_correspond`; DT report §0, l. 46, and §1.5, ll. 221–222):
   with D1-b (`equivC_iff_arrowRel`) and D1-c's first half (`exists_instanceSet_fibre`,
   `exhaustiveAt_iff_arrowRel`), `f ↦ R_f` induces a bijection from the `≃_c`-classes of non-empty
@@ -56,7 +57,10 @@ it (§3, "P2 / next-target correction"): it proves the target `partialMapsRealis
 **What is not claimed.**
 - That the candidates' classes are the hom-sets of `M_c^gen`, fullness, or composition (the review
   of #488, §3): which constellations are the members of `⊢ A^⊥, B` is D1-a, and IC6 is stated on
-  `RcAdmissible`. So the results here are about candidate classes, not about the arrows.
+  `RcAdmissible`, Gate 0's `memberIffExhaustive`, as the review of #488 found it. #492 has since
+  extended IC6 to R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`, in
+  `CaseTyped.DeterminacyCriterion`, which this module does not import). So the results here are
+  about candidate classes, not about the arrows.
 - The empty partial map: it is realised by no candidate of this domain
   (`exists_arrowRel_of_rcShaped`); no empty arrow is added, and `RcShaped` is not weakened.
 - Anything beyond the generated types, the target's scope: the realisation reads `genValue`.
@@ -296,10 +300,12 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 /-- **The relation of a ground split is the partial map it is built from** (generated; ledger
 G1.rel, given S0.*; DT report §1.5, l. 222, "realised by ground splits with t_c chosen so that ⟦t_c⟧
 = φ(c)"; l. 15, "R_f(c) = ⟦t_kρ⟧"): it relates `x` to `y` exactly when `x ∈ dom` and `y ∈ ⟦u x⟧`
-under `Γ x`. A pair of the relation is a star's guard `c`, closed, and an instance of `u c` under a
-context that types the star; that context and `Γ c` give the variables of `u c` one sort, so the
-instance is one under `Γ c` (`instanceSet_of_unifiable`, with `genValue` at the variables `u c`
-does not hold). Distinct values are not needed here, only for the shape. -/
+under `Γ x`. A pair of the relation is a star's guard `c`, closed, and an instance of `u c` under
+some context that types the star, a closed value of `B` (`isValue_of_arrowRel`) that unifies with
+`u c`. Typed unifiability (`instanceSet_of_unifiable`) supplies the context-independent transfer of
+instances: a closed value of `B` that unifies with `u c`, a term of `T_B` under `Γ c`, is an
+instance of `u c` under `Γ c`, whichever context gave it, the sorted variables that `u c` does not
+hold taking `genValue`. Distinct values are not needed here, only for the shape. -/
 theorem arrowRel_groundSplit_iff (ha : κ a = some A) (hb : κ b = some B)
     {Γ : Term signature → SortCtx genSignature}
     (hdom : ∀ c ∈ dom, IsValue genSignature A c ∧ InT genSignature (Γ c) B (u c))
