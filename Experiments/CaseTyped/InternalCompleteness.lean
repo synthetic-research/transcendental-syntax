@@ -1247,6 +1247,273 @@ theorem h3c_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i) (hcto : L.IsCaseT
     · exact hq'.symm
     · exact hf.uniq ht₁ ht₁'
 
+/-- **Every site of a site ray of the pair is case-typed** (support; ledger S0.universe): the input
+or the output. -/
+theorem isCaseTyped_of_rayRef_arrowPair (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) {n p : Nat} {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (h : (pairUnion f (pointConsumers i o x G)).rayRef n p =
+      some (LocalisedStellar.siteRay b ℓ t)) : L.IsCaseTyped ℓ := by
+  rcases rayRef_arrowPair h with ⟨-, h'⟩ | ⟨-, -, he⟩ | ⟨j, -, -, hj, he⟩
+  · rcases hf.sign h' with ⟨-, rfl⟩ | ⟨-, rfl⟩
+    · exact hcti
+    · exact hcto
+  · rw [(LocalisedStellar.siteRay_inj he).2.1]
+    exact hcti
+  · rw [(LocalisedStellar.siteRay_inj he).2.1]
+    exact hcto
+
+/-- **`BundleRaysApart` holds on the pair** (support; ledger S0.H3c): every site is case-typed. -/
+theorem bundleRaysApart_arrowPair (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) : BundleRaysApart L f (pointConsumers i o x G) :=
+  fun _ _ _ _ _ _ _ _ _ hr _ _ _ => .inr (isCaseTyped_of_rayRef_arrowPair hcti hcto hf hr)
+
+/-- **`BundleRaysReached` holds on the pair** (support; ledger S0.H3c), likewise. -/
+theorem bundleRaysReached_arrowPair (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) : BundleRaysReached L f (pointConsumers i o x G) :=
+  fun _ _ _ _ _ _ _ _ _ _ hr _ => .inl (isCaseTyped_of_rayRef_arrowPair hcti hcto hf hr)
+
+/-- **The test has finite support** (support; ledger S0.universe). -/
+theorem supportBelow_pointConsumers :
+    (pointConsumers i o x G).SupportBelow (2 * G.length + 2) := by
+  intro m hm
+  rcases occurs_pairUnion_cases (M := point i x) (T := familyConsumers o G) hm with
+    ⟨h2, h0⟩ | ⟨h2, h1⟩
+  · have := RawConstellation.ofList_isSome_iff.mp h0
+    simp only [List.length_singleton] at this
+    omega
+  · have := occurs_familyConsumers.mp h1
+    omega
+
 end ArrowPair
+
+/-! ## A skeleton with two links in a row is a forest -/
+
+section PathForest
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **The traversals of a path of two links that follow one another without going back**
+(support; ledger S0.H3c): `K₀ → K₁` then `K₂ → K₃`, or `K₃ → K₂` then `K₁ → K₀`. -/
+theorem next_of_path {K₀ K₁ K₂ K₃ : SkelKey} (h01 : K₀.vertex ≠ K₁.vertex)
+    (h12 : K₁.vertex = K₂.vertex) (h23 : K₂.vertex ≠ K₃.vertex) (h03 : K₀.vertex ≠ K₃.vertex)
+    {d d' : SkelKey × SkelKey}
+    (hd : d = (K₀, K₁) ∨ d = (K₁, K₀) ∨ d = (K₂, K₃) ∨ d = (K₃, K₂))
+    (hd' : d' = (K₀, K₁) ∨ d' = (K₁, K₀) ∨ d' = (K₂, K₃) ∨ d' = (K₃, K₂))
+    (hv : d'.1.vertex = d.2.vertex) (hb : d' ≠ (d.2, d.1)) :
+    (d = (K₀, K₁) ∧ d' = (K₂, K₃)) ∨ (d = (K₃, K₂) ∧ d' = (K₁, K₀)) := by
+  rcases hd with rfl | rfl | rfl | rfl <;> rcases hd' with rfl | rfl | rfl | rfl <;>
+    simp only at hv hb <;> rw [← h12] at h23 <;> (try rw [← h12] at hv) <;>
+    first
+      | exact absurd rfl hb
+      | exact (h01 hv).elim
+      | exact (h01 hv.symm).elim
+      | exact (h23 hv).elim
+      | exact (h23 hv.symm).elim
+      | exact (h03 hv).elim
+      | exact (h03 hv.symm).elim
+      | exact .inl ⟨rfl, rfl⟩
+      | exact .inr ⟨rfl, rfl⟩
+
+/-- **A skeleton whose links form a path of two, `K₀ – K₁` and `K₂ – K₃` with `K₁` and `K₂` on one
+vertex, is a forest** (support; ledger S0.H3c): a walk that does not go back can cross the path once
+at most, from one end to the other. -/
+theorem skeletonForest_of_path {K₀ K₁ K₂ K₃ : SkelKey} (h01 : K₀.vertex ≠ K₁.vertex)
+    (h12 : K₁.vertex = K₂.vertex) (h23 : K₂.vertex ≠ K₃.vertex) (h03 : K₀.vertex ≠ K₃.vertex)
+    (h : ∀ K K', SkelLink L M T K K' →
+      (K, K') = (K₀, K₁) ∨ (K, K') = (K₁, K₀) ∨ (K, K') = (K₂, K₃) ∨ (K, K') = (K₃, K₂)) :
+    SkeletonForest L M T := by
+  have h13 : K₁.vertex ≠ K₃.vertex := fun e => h23 (h12.symm.trans e)
+  have hdist : ∀ {d : SkelKey × SkelKey},
+      (d = (K₀, K₁) ∨ d = (K₁, K₀) ∨ d = (K₂, K₃) ∨ d = (K₃, K₂)) → d.1.vertex ≠ d.2.vertex := by
+    rintro d (rfl | rfl | rfl | rfl)
+    · exact h01
+    · exact fun e => h01 e.symm
+    · exact h23
+    · exact fun e => h23 e.symm
+  intro V ds hw
+  match ds, hw with
+  | [d], hw =>
+      obtain ⟨hl, h1, h2⟩ := hw
+      exact hdist (h _ _ hl) (h1.trans h2.symm)
+  | [(A, B), (A', B')], hw =>
+      obtain ⟨hl, h1, hv, hb, hl', -, h2⟩ := hw
+      rcases next_of_path h01 h12 h23 h03 (h _ _ hl) (h _ _ hl') hv hb with
+        ⟨e, e'⟩ | ⟨e, e'⟩ <;> simp only [Prod.mk.injEq] at e e'
+      · obtain ⟨rfl, rfl⟩ := e
+        obtain ⟨rfl, rfl⟩ := e'
+        exact h03 (h1.trans h2.symm)
+      · obtain ⟨rfl, rfl⟩ := e
+        obtain ⟨rfl, rfl⟩ := e'
+        exact h03 (h2.trans h1.symm)
+  | (A, B) :: (A', B') :: (A'', B'') :: ds, hw =>
+      obtain ⟨hl, -, hv, hb, hl', -, hv', hb', hrest⟩ := hw
+      have hl'' : SkelLink L M T A'' B'' := by
+        cases ds with
+        | nil => exact hrest.1
+        | cons _ _ => exact hrest.1
+      rcases next_of_path h01 h12 h23 h03 (h _ _ hl) (h _ _ hl') hv hb with
+        ⟨-, e⟩ | ⟨-, e⟩ <;>
+        rcases next_of_path h01 h12 h23 h03 (h _ _ hl') (h _ _ hl'') hv' hb' with
+          ⟨e', -⟩ | ⟨e', -⟩ <;> simp only [Prod.mk.injEq] at e e'
+      · exact h01 ((congrArg SkelKey.vertex (e'.1.symm.trans e.1)).trans h12.symm)
+      · exact h23 (congrArg SkelKey.vertex (e.1.symm.trans e'.1))
+      · exact h01 (congrArg SkelKey.vertex (e'.1.symm.trans e.1))
+      · exact h13 (congrArg SkelKey.vertex (e.1.symm.trans e'.1))
+
+end PathForest
+
+/-! ## The skeleton of an arrow against a point and consumers is a tree -/
+
+section ArrowTree
+
+variable {L : Location S} {i o : StableSite} {f : RawConstellation signature}
+  {x : Term signature} {G : GuardFamily S}
+
+/-- **The point's label is its star** (support; ledger S0.psh). -/
+theorem vertexLabelOf_arrowPair_point :
+    VertexLabelOf L f (pointConsumers i o x G) 1 (.star 1) :=
+  (vertexLabelOf_iff_of_noAlt not_altIn_arrowPair_point _).mpr rfl
+
+/-- **The point's ray is its own key** (support; ledger S0.H3c). -/
+theorem skelOf_arrowPair_point_ray : SkelOf L f (pointConsumers i o x G) 1 0 (.ray 1 0) :=
+  .inr ⟨fun ⟨d, hd⟩ => not_altIn_arrowPair_point d hd, rfl⟩
+
+/-- **The links of the skeleton** (support; ledger S0.H3c): from the point's ray to the input
+rays' key `Kfi`, and, with consumers, from the output rays' key `Kfo` to the consumers' key `Kc`,
+each way round. `Kfi` and `Kfo` are the keys of one star's two rays; `Kc` is the consumers' key. -/
+theorem skelLink_arrowPair_cases (hio : i ≠ o) (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f)
+    {k₀ p₀ p₁ : Nat} {π₀ t₀ : Term signature}
+    (h₀ : f.rayRef k₀ p₀ = some (LocalisedStellar.siteRay true i π₀))
+    (h₁ : f.rayRef k₀ p₁ = some (LocalisedStellar.siteRay false o t₀)) {Kfi Kfo Kc : SkelKey}
+    (hKi : SkelOf L f (pointConsumers i o x G) (2 * k₀) p₀ Kfi)
+    (hKo : SkelOf L f (pointConsumers i o x G) (2 * k₀) p₁ Kfo)
+    (hKc : ∀ c, c < G.length → ∀ K, SkelOf L f (pointConsumers i o x G) (4 * c + 3) 0 K → K = Kc)
+    {K K' : SkelKey} (h : SkelLink L f (pointConsumers i o x G) K K') :
+    (K, K') = (.ray 1 0, Kfi) ∨ (K, K') = (Kfi, .ray 1 0) ∨
+      (0 < G.length ∧ ((K, K') = (Kfo, Kc) ∨ (K, K') = (Kc, Kfo))) := by
+  obtain ⟨k, p, j, q, hk, hj, hP⟩ := h
+  rcases partnerC_arrowPair hio hf hP with ⟨hev, ⟨π, hπ⟩, rfl, rfl⟩ | ⟨rfl, rfl, hev, π, hπ⟩ |
+      ⟨hev, ⟨t, ht⟩, c, rfl, rfl, hc⟩ | ⟨⟨c, rfl, rfl, hc⟩, hev, t, ht⟩
+  · obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
+    rw [show 2 * m / 2 = m by omega] at hπ
+    rw [skelOf_input_eq hcti hf hπ h₀ hk hKi, skelOf_arrowPair_point hj]
+    exact .inr (.inl rfl)
+  · obtain ⟨m, rfl⟩ : ∃ m, j = 2 * m := ⟨j / 2, by omega⟩
+    rw [show 2 * m / 2 = m by omega] at hπ
+    rw [skelOf_input_eq hcti hf hπ h₀ hj hKi, skelOf_arrowPair_point hk]
+    exact .inl rfl
+  · obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
+    rw [show 2 * m / 2 = m by omega] at ht
+    rw [skelOf_output_eq hcti hf ht h₁ hk hKo, hKc c hc _ hj]
+    exact .inr (.inr ⟨by omega, .inl rfl⟩)
+  · obtain ⟨m, rfl⟩ : ∃ m, j = 2 * m := ⟨j / 2, by omega⟩
+    rw [show 2 * m / 2 = m by omega] at ht
+    rw [skelOf_output_eq hcti hf ht h₁ hj hKo, hKc c hc _ hk]
+    exact .inr (.inr ⟨by omega, .inr rfl⟩)
+
+/-- **The skeleton is a forest** (support; ledger S0.H3c): one link, from the point to the input
+rays' key, with no consumer; a path of two links, through the member's skeleton vertex, with
+consumers (`skeletonForest_of_link`, `skeletonForest_of_path`). -/
+theorem skeletonForest_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hcto : L.IsCaseTyped o) (hf : ArrowShape i o f) {k₀ : Nat} (hk₀ : Occurs f k₀) :
+    SkeletonForest L f (pointConsumers i o x G) := by
+  have hs := oneSplit_arrowPair (L := L) (x := x) (G := G) hf
+  obtain ⟨p₀, π₀, h₀⟩ := hf.input k₀ hk₀
+  obtain ⟨p₁, t₀, h₁⟩ := hf.output k₀ hk₀
+  obtain ⟨Kfi, hKi⟩ := exists_skelOf_of_siteRay (L := L)
+    ((rayRef_pairUnion_even f (pointConsumers i o x G) k₀ p₀).trans h₀)
+  obtain ⟨Kfo, hKo⟩ := exists_skelOf_of_siteRay (L := L)
+    ((rayRef_pairUnion_even f (pointConsumers i o x G) k₀ p₁).trans h₁)
+  have hlab₀ := hKi.vertexLabelOf
+  have hpi : (SkelKey.ray 1 0).vertex ≠ Kfi.vertex := fun e => by
+    rcases eq_or_altIn_of_vertexLabelOf vertexLabelOf_arrowPair_point (e ▸ hlab₀) with
+      h | ⟨d, hd, -⟩
+    · omega
+    · exact not_altIn_arrowPair_point d hd
+  by_cases hG : G = []
+  · subst hG
+    refine skeletonForest_of_link hpi fun K K' h => ?_
+    rcases skelLink_arrowPair_cases hio hcti hf h₀ h₁ hKi hKo (Kc := .ray 0 0)
+        (fun c hc => absurd hc (Nat.not_lt_zero _)) h with e | e | ⟨hlt, -⟩
+    · simp only [Prod.mk.injEq] at e
+      exact .inl e
+    · simp only [Prod.mk.injEq] at e
+      exact .inr e
+    · exact absurd hlt (Nat.lt_irrefl _)
+  · have hG0 : 0 < G.length := List.length_pos_iff.mpr hG
+    obtain ⟨Kc, hKc⟩ := exists_skelOf_of_siteRay (L := L) (rayRef_arrowPair_consumer
+      (f := f) (i := i) (x := x) hG0)
+    have hKc' : ∀ c, c < G.length → ∀ K, SkelOf L f (pointConsumers i o x G) (4 * c + 3) 0 K →
+        K = Kc := fun c hc K hK => skelOf_consumer_eq hcto hf hc hG0 hK hKc
+    have hlabc := hKc.vertexLabelOf
+    have h12 : Kfi.vertex = Kfo.vertex := vertexLabelOf_unique hs hlab₀ hKo.vertexLabelOf
+    have h23 : Kfo.vertex ≠ Kc.vertex := fun e => by
+      rcases eq_or_altIn_of_vertexLabelOf hKo.vertexLabelOf (e ▸ hlabc) with h | ⟨d, -, -, hside⟩
+      · omega
+      · rw [sideOf_two_mul] at hside
+        exact absurd hside (by decide)
+    have h03 : (SkelKey.ray 1 0).vertex ≠ Kc.vertex := fun e => by
+      rcases eq_or_altIn_of_vertexLabelOf vertexLabelOf_arrowPair_point (e ▸ hlabc) with
+        h | ⟨d, hd, -⟩
+      · omega
+      · exact not_altIn_arrowPair_point d hd
+    refine skeletonForest_of_path hpi h12 h23 h03 fun K K' h => ?_
+    rcases skelLink_arrowPair_cases hio hcti hf h₀ h₁ hKi hKo hKc' h with e | e | ⟨-, e | e⟩
+    · exact .inl e
+    · exact .inr (.inl e)
+    · exact .inr (.inr (.inl e))
+    · exact .inr (.inr (.inr e))
+
+/-- **Every skeleton vertex is joined to the point's** (support; ledger S0.H3c): a star of the
+member by its input ray, linked to the point's; a consumer by its ray, linked to an output ray of
+the member. -/
+theorem skelJoined_point_arrowPair (hcti : L.IsCaseTyped i)
+    (hcto : L.IsCaseTyped o) (hf : ArrowShape i o f) (hx : PlainTerm x)
+    (hπ : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π) → PlainTerm π)
+    (ht : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false o t) → PlainTerm t)
+    (hG : ∀ g ∈ G, PlainTerm g.2) {k₀ : Nat} (hk₀ : Occurs f k₀) {V : VertexLabel}
+    (hV : SkelVertex L f (pointConsumers i o x G) V) :
+    SkelJoined L f (pointConsumers i o x G) V (.star 1) := by
+  have hs := oneSplit_arrowPair (L := L) (x := x) (G := G) hf
+  have member : ∀ {m W}, Occurs f m → VertexLabelOf L f (pointConsumers i o x G) (2 * m) W →
+      SkelJoined L f (pointConsumers i o x G) W (.star 1) := by
+    intro m W hm hW
+    obtain ⟨p, π, hp⟩ := hf.input m hm
+    have hr := (rayRef_pairUnion_even f (pointConsumers i o x G) m p).trans hp
+    obtain ⟨K, hK⟩ := exists_skelOf_of_siteRay (L := L) hr
+    have hKW : K.vertex = W := vertexLabelOf_unique hs hK.vertexLabelOf hW
+    exact .step ⟨K, .ray 1 0, ⟨_, _, _, _, hK, skelOf_arrowPair_point_ray,
+      partnerC_arrowPair_input hcti hx hp (hπ _ _ _ hp)⟩, hKW, rfl⟩ (.refl _)
+  obtain ⟨n, hn, hnV⟩ := hV
+  rcases occurs_arrowPair hn with ⟨hev, hocc⟩ | rfl | ⟨c, rfl, hc⟩
+  · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m := ⟨n / 2, by omega⟩
+    rw [show 2 * m / 2 = m by omega] at hocc
+    exact member hocc hnV
+  · rw [vertexLabelOf_unique hs hnV vertexLabelOf_arrowPair_point]
+    exact .refl _
+  · obtain ⟨p₁, t₀, h₁⟩ := hf.output k₀ hk₀
+    obtain ⟨K, hK⟩ := exists_skelOf_of_siteRay (L := L) (rayRef_arrowPair_consumer
+      (f := f) (i := i) (x := x) hc)
+    obtain ⟨Ko, hKo⟩ := exists_skelOf_of_siteRay (L := L)
+      ((rayRef_pairUnion_even f (pointConsumers i o x G) k₀ p₁).trans h₁)
+    have hKV : K.vertex = V := vertexLabelOf_unique hs hK.vertexLabelOf hnV
+    exact .step ⟨K, Ko, ⟨_, _, _, _, hK, hKo,
+      (partnerC_arrowPair_output hcto h₁ (ht _ _ _ h₁) hc (hG _ (List.getElem_mem hc))).symm⟩,
+      hKV, rfl⟩ (member hk₀ hKo.vertexLabelOf)
+
+/-- **The skeleton is a tree** (support; ledger S0.H3c; TFa record 7230024791 §1, "(⇐) The skeleton
+is the path point – f – co-point"): a forest (`skeletonForest_arrowPair`), every vertex joined to
+the point's (`skelJoined_point_arrowPair`). -/
+theorem skeletonTree_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hcto : L.IsCaseTyped o) (hf : ArrowShape i o f) (hx : PlainTerm x)
+    (hπ : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π) → PlainTerm π)
+    (ht : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false o t) → PlainTerm t)
+    (hG : ∀ g ∈ G, PlainTerm g.2) {k₀ : Nat} (hk₀ : Occurs f k₀) :
+    SkeletonTree L f (pointConsumers i o x G) :=
+  ⟨skeletonForest_arrowPair hio hcti hcto hf hk₀, fun _ _ hV hW =>
+    (skelJoined_point_arrowPair hcti hcto hf hx hπ ht hG hk₀ hV).trans
+      (skelJoined_point_arrowPair hcti hcto hf hx hπ ht hG hk₀ hW).symm⟩
+
+end ArrowTree
 
 end TranscendentalSyntax.MLL.CaseTyped
