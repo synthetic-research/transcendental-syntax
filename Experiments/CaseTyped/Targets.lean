@@ -36,7 +36,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   `CaseTyped.InternalCompleteness` (`memberIffExhaustive_holds`).
 - `exactness` (IC7; G3.exact; IF record 7238256438 §2, IF report §1.3, confirmed by VIF, report
   l. 13): Theorem 2's formula for every set ⟺ every complement empty or realisable ⟺ no repeated
-  variable of an infinite sort.
+  variable of an infinite sort. Proved in wave 3, in `CaseTyped.Exactness` (`exactness_holds`),
+  over finite signatures with inhabited bases, the statement's scope.
 - `equivCIffRel` (D-2, D1-b; G1.eqc; DT/GC record 7236434619 §1): on non-empty R_c-shaped
   candidates, `≃_c` is equality of the relations `R_f`. Proved in wave 3, in
   `CaseTyped.ArrowRelations` (`equivCIffRel_holds`).
@@ -125,18 +126,19 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 `CaseTyped.CopyLawExecutions`; then `typeMembers` and `memberIffExhaustive`, in
 `CaseTyped.InternalCompleteness`, and `biorthogonalFormula`, in `CaseTyped.PointBiorthogonals`, at
 the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
-`CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types.
+`CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types, and
+`exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
+scope.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
 `CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
-`CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations` or `CaseTyped.CopyLaw` proves them):
-`lemmaB` and
-`negativeTestRejection` (G0.lemmaB, both
-proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved),
-`biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved),
-`exactness` (G3.exact, stated at the base), `equivCIffRel` (G1.eqc, proved), `copyLaw` and
-`copyLawExecutions` (G1.D4, both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
+`CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness` or
+`CaseTyped.CopyLaw` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved),
+`copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
+(G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
+at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and `copyLawExecutions` (G1.D4,
+both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
@@ -293,11 +295,11 @@ def memberIffExhaustive : Prop :=
     κ a = some A → κ b = some B → ∀ f, RcAdmissible κ (arrowPlacement a b) f →
       (arrowSequent κ a b f ↔ ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f)
 
-/-- **IC7, IF's exactness theorem** (target; ledger G3.exact; IF report §1.3, ll. 168–171; IF record
-7238256438 §2; VIF report l. 13): over a finite sort signature with every base sort inhabited, and
-Z2 (built into `InT`), at every sort `τ`: (i) Theorem 2's formula holds for every set of points ⟺
-(ii) for every `t ∈ T_τ`, `V_τ ∖ ⟦t⟧` is empty or realisable ⟺ (iii) no `t ∈ T_τ` repeats a
-variable of an infinite sort.
+/-- **IC7, IF's exactness theorem** (target, proved in `CaseTyped.Exactness`: `exactness_holds`;
+ledger G3.exact; IF report §1.3, ll. 168–171; IF record 7238256438 §2; VIF report l. 13): over a
+finite sort signature with every base sort inhabited, and Z2 (built into `InT`), at every sort `τ`:
+(i) Theorem 2's formula holds for every set of points ⟺ (ii) for every `t ∈ T_τ`, `V_τ ∖ ⟦t⟧` is
+empty or realisable ⟺ (iii) no `t ∈ T_τ` repeats a variable of an infinite sort.
 
 *Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
 statement stands. Its (i) is `theorem2Formula`, whose audit carries over to every sort signature:

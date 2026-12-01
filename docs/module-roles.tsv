@@ -446,6 +446,8 @@ Experiments.CaseTyped.ArrowPlacement	X
 Experiments.CaseTyped.InternalCompleteness	X
 Experiments.CaseTyped.PointBiorthogonals	X
 Experiments.CaseTyped.ArrowRelations	X
+Experiments.CaseTyped.Ramsey	X
+Experiments.CaseTyped.Exactness	X
 Experiments.CaseTyped.JointRelations	X
 Experiments.CaseTyped.CopyLaw	X
 Experiments.ColouredResidualRealisation	X
