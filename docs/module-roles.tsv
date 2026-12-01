@@ -456,6 +456,7 @@ Experiments.CaseTyped.DeterminacyCriterion	X
 Experiments.CaseTyped.DeterminacyCalibration	X
 Experiments.CaseTyped.Members	X
 Experiments.CaseTyped.Realisation	X
+Experiments.CaseTyped.Composition	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
