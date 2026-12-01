@@ -535,6 +535,116 @@ theorem copyCut_fresh_apart (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left
   have := Term.var.inj h4
   omega
 
+/-- **The site rays of a class of a one-cut composite, by payload** (support; ledger S0.exec):
+the input ray of the star of `f`, renamed, and an output of the hub, carrying the output payload
+of the star of `f`, renamed by the same solution. -/
+theorem oneCut_siteRay_cases (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, (f k).isSome = true) {outs : List StableSite}
+    (houts : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2)
+    {δ : LinkDiagram (oneCutUnion b f outs) DualD} (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {v₀ v₁ v₂ : Fin δ.graph.vertexCount}
+    {k : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k) (hk : (f k).isSome = true)
+    (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 1)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂) {p₀ q₀ : Nat} {π₀ t₀ : Term signature}
+    (hp₀ : f.rayRef k p₀ = some (LocalisedStellar.siteRay true (rootSite 0) π₀))
+    (hq₀ : f.rayRef k q₀ = some (LocalisedStellar.siteRay false (rootSite 1) t₀))
+    {j : Fin (δ.outputStar u (cutSites (.negAtom b) (1, []) (2, []))).1} {c : Bool}
+    {ℓ : StableSite} {w : Term signature}
+    (hj : (δ.outputStar u (cutSites (.negAtom b) (1, []) (2, []))).2 j =
+      LocalisedStellar.siteRay c ℓ w) :
+    (c = true ∧ ℓ = rootSite 0 ∧ w = Term.subst (δ.solutionAt u v₀) π₀) ∨
+      (c = false ∧ ℓ ∈ outs ∧ w = Term.subst (δ.solutionAt u v₀) t₀) := by
+  rcases oneCut_outputStar_siteRay hA hf hne houts hsat u hv₀ hk hv₁ hv₂ hcases hj with
+    ⟨hc, hℓ, p, π, hp, hw⟩ | ⟨hc, hℓ, hw⟩
+  · obtain rfl := arrow_ray_unique hA hf hp hp₀
+    have e := (LocalisedStellar.siteRay_inj (Option.some.inj (hp.symm.trans hp₀))).2.2
+    exact .inl ⟨hc, hℓ, by rw [hw, e]⟩
+  · exact .inr ⟨hc, hℓ, hw.trans (oneCut_hub_eq hA hf hne houts hsat u hv₀ hv₁ hv₂ hcases hq₀)⟩
+
+/-- **The site rays of a class of `(f ⅋ f) ∘ δ_A`, by payload** (support; ledger S0.exec): `δ_A`'s
+input, carrying the input payload of the star of `f` renamed as in the first copy, and each copy's
+output payload, renamed by its copy. -/
+theorem copyCut_siteRay_cases (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ.graph.vertexCount} {k : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k + 1)
+    (hk : (f k).isSome = true) (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 0)
+    (hv₃ : δ.map.vertex v₃ = 6) (hv₄ : δ.map.vertex v₄ = 4 * k + 3)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄) {p₀ q₀ : Nat}
+    {π₀ t₀ : Term signature}
+    (hp₀ : f.rayRef k p₀ = some (LocalisedStellar.siteRay true (rootSite 0) π₀))
+    (hq₀ : f.rayRef k q₀ = some (LocalisedStellar.siteRay false (rootSite 1) t₀))
+    {j : Fin (δ.outputStar u (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))).1}
+    {c : Bool} {ℓ : StableSite} {w : Term signature}
+    (hj : (δ.outputStar u (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))).2 j =
+      LocalisedStellar.siteRay c ℓ w) :
+    (c = true ∧ ℓ = rootSite 0 ∧ w = Term.subst (δ.solutionAt u v₀) π₀) ∨
+      (c = false ∧ ℓ = leafSite 3 .left ∧ w = Term.subst (δ.solutionAt u v₀) t₀) ∨
+      (c = false ∧ ℓ = leafSite 3 .right ∧ w = Term.subst (δ.solutionAt u v₄) t₀) := by
+  have hout : ∀ {p : Nat} {t : Term signature},
+      f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) → t = t₀ := fun hp => by
+    obtain rfl := arrow_ray_unique hA hf hp hq₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hp.symm.trans hq₀))).2.2
+  rcases copyCut_outputStar_siteRay hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat u hv₀ hk hv₁ hv₂ hv₃ hv₄
+      hcases hj with ⟨hc, hℓ, hw, -⟩ | ⟨hc, hℓ, -, t, ht, hw⟩ | ⟨hc, hℓ, -, t, ht, hw⟩
+  · exact .inl ⟨hc, hℓ, hw.trans
+      (copyCut_hub_eq hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat u hv₀ hv₁ hv₂ hv₃ hv₄ hp₀).1⟩
+  · exact .inr (.inl ⟨hc, hℓ, by rw [hw, hout ht]⟩)
+  · exact .inr (.inr ⟨hc, hℓ, by rw [hw, hout ht]⟩)
+
+/-- **Every ray of a class of a one-cut composite is a site ray or a renamed pad of `f`** (support;
+ledger S0.exec). -/
+theorem oneCut_ray_cases (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, (f k).isSome = true) {outs : List StableSite}
+    (houts : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2)
+    {δ : LinkDiagram (oneCutUnion b f outs) DualD} (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {v₀ v₁ v₂ : Fin δ.graph.vertexCount}
+    {k : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k) (hk : (f k).isSome = true)
+    (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 1)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂)
+    (j : Fin (δ.outputStar u (cutSites (.negAtom b) (1, []) (2, []))).1) :
+    IsSiteRayPos (δ.outputStar u (cutSites (.negAtom b) (1, []) (2, []))) j ∨
+      (PlainTerm ((δ.outputStar u (cutSites (.negAtom b) (1, []) (2, []))).2 j) ∧
+        ∃ p r, f.rayRef k p = some r ∧ PlainTerm r) := by
+  have hj := LinkDiagram.outputStar_apply δ u (cutSites (.negAtom b) (1, []) (2, [])) j
+  rcases oneCut_outputRay hA hf hne houts hsat u hv₀ hk hv₁ hv₂ hcases (δ.freePortAt_mem u _ j) with
+    ⟨-, r, hr, ⟨π, -, he⟩ | ⟨hpl, hpl', he⟩⟩ | ⟨-, n, hn, -, he⟩
+  · exact .inl ⟨true, rootSite 0, _, hj.trans he⟩
+  · exact .inr ⟨by rw [hj, he]; exact hpl', _, r, hr, hpl⟩
+  · exact .inl ⟨false, _, _, hj.trans he⟩
+
+/-- **Every ray of a class of `(f ⅋ f) ∘ δ_A` is a site ray or a renamed pad of `f`** (support;
+ledger S0.exec). -/
+theorem copyCut_ray_cases (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ.graph.vertexCount} {k : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k + 1)
+    (hk : (f k).isSome = true) (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 0)
+    (hv₃ : δ.map.vertex v₃ = 6) (hv₄ : δ.map.vertex v₄ = 4 * k + 3)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄)
+    (j : Fin (δ.outputStar u (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))).1) :
+    IsSiteRayPos (δ.outputStar u (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))) j ∨
+      (PlainTerm ((δ.outputStar u (cutSites (.par (.negAtom a) (.negAtom a)) (4, [])
+          (5, []))).2 j) ∧ ∃ p r, f.rayRef k p = some r ∧ PlainTerm r) := by
+  have hj := LinkDiagram.outputStar_apply δ u (cutSites (.par (.negAtom a) (.negAtom a)) (4, [])
+    (5, [])) j
+  rcases copyCut_outputRay hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat u hv₀ hk hv₁ hv₂ hv₃ hv₄ hcases
+      (δ.freePortAt_mem u _ j) with
+    ⟨-, r, hr, ⟨t, -, he⟩ | ⟨hpl, hpl', he⟩⟩ | ⟨-, -, he⟩ | ⟨-, r, hr, ⟨t, -, he⟩ | ⟨hpl, hpl', he⟩⟩
+  · exact .inl ⟨false, _, _, hj.trans he⟩
+  · exact .inr ⟨by rw [hj, he]; exact hpl', _, r, hr, hpl⟩
+  · exact .inl ⟨true, _, _, hj.trans he⟩
+  · exact .inl ⟨false, _, _, hj.trans he⟩
+  · exact .inr ⟨by rw [hj, he]; exact hpl', _, r, hr, hpl⟩
+
 end ParClasses
 
 end TranscendentalSyntax.MLL.CaseTyped
