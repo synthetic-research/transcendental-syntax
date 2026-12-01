@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.DeterminacyCriterion
+import Experiments.LocalisedStellar.AdmissibleCategory
 import TranscendentalSyntax.FreeTermLifts
 
 /-!
@@ -13,26 +14,12 @@ open SourceStellar
 
 /-! ## The relocations of a composite -/
 
-/-- **The transposition of two indices** (support; ledger S0.exec): `m` and `n` exchanged, every
-other index kept. -/
-def swapIndex (m n i : Nat) : Nat := if i = m then n else if i = n then m else i
-
-theorem swapIndex_injective {m n i j : Nat} (h : swapIndex m n i = swapIndex m n j) : i = j := by
-  unfold swapIndex at h
-  repeat' split at h
-  all_goals omega
-
-/-- **The first factor's relocation** (support; ledger S0.exec): the roots `1` and `2` exchanged,
-R00's `rootOut` on the arrows' roots. -/
-def compositeOut : SiteRelocation := SiteRelocation.reindex (swapIndex 1 2) swapIndex_injective
-
-/-- **The second factor's relocation** (support; ledger S0.exec): the roots `0` and `3` exchanged,
-R00's `rootIn` on the arrows' roots. -/
-def compositeIn : SiteRelocation := SiteRelocation.reindex (swapIndex 0 3) swapIndex_injective
-
-/-- **Relocations of a composite exist** (support; ledger S0.exec): `compositeOut` and
-`compositeIn`. No choice. -/
-theorem compositeRelocations_out_in : CompositeRelocations compositeOut compositeIn :=
+/-- **R00's root relocations are relocations of a composite** (support; ledger S0.exec): `rootOut`
+moves the root `1` to the root `2` and keeps the root `0`, and `rootIn` moves the root `0` to the
+root `3` and keeps the root `1` (`LocalisedStellar.AdmissibleCategory`, the relocations of R00's
+root composition `rootComp`). No choice. -/
+theorem compositeRelocations_root :
+    CompositeRelocations LocalisedStellar.rootOut LocalisedStellar.rootIn :=
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ## The cut union of a composite, star by star -/
@@ -2158,14 +2145,15 @@ end Identity
 /-! ## The targets -/
 
 /-- **`compositionExecutions`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU):
-the relocations `compositeOut` and `compositeIn`; an execution for every choice of relocations
+R00's relocations `rootOut` and `rootIn`; an execution for every choice of relocations
 (`composite_exists_execution`); and every composite in the members' universe, being a case-defined
 arrow (`composite_execution`). -/
 theorem compositionExecutions_holds : compositionExecutions := by
   intro hMGU κ a b c A B C ha hb hc f g hf hg
   have hfs := hf.1.toRcShaped
   have hgs := hg.1.toRcShaped
-  refine ⟨⟨compositeOut, compositeIn, compositeRelocations_out_in⟩, fun ρ₀ ρ₁ hρ =>
+  refine ⟨⟨LocalisedStellar.rootOut, LocalisedStellar.rootIn, compositeRelocations_root⟩,
+    fun ρ₀ ρ₁ hρ =>
     composite_exists_execution hMGU hρ ha hfs (exists_occurs_of_rcShaped hfs) hb hgs
       (exists_occurs_of_rcShaped hgs), fun E ⟨ρ₀, ρ₁, hρ, hE⟩ => ?_⟩
   have hcase := (composite_execution hρ ha hb hc hf hg hE).1
