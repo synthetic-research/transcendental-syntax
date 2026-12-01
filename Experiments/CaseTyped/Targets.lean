@@ -1054,6 +1054,133 @@ def fixtureTwoRaysCountTwice : Prop :=
       δ₂.graph.edgeCount = 3 ∧ ¬ ShadowEquiv locMult multMember multTest δ₁ δ₂) ∧
     ¬ PSh locMult multMember multTest
 
+/-! ### D-5: DT's `P` and VDT's padded identity (DT report l. 83, ll. 335–340; VDT report
+ll. 198–223) -/
+
+/-- **DT's `P = [+i(x), −o(⋆), −o(⋆)]`** (calibration; ledger G1.D4; DT report l. 83: "Minimal
+counterexample: P = [+i(x), −o(⋆), −o(⋆)] at 1 → 1"; VDT report l. 28), at `i = (0, [])` and
+`o = (1, [])` of sort `1`: one star, with two `−` rays at `o`. -/
+def starP : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) unitTerm, minusRay (rootSite 1) unitTerm]]
+
+/-- **The sequent test `[−i(⋆)] ⊎ ε`** (calibration; ledger G1.D4; VDT report l. 28 and l. 219), at
+`i = (0, [])` and `o = (1, [])`: the point `[−i(⋆)]` and the generic consumer `ε = [+o(w)]`, in
+B18's shape `P ⊎ (Q ⊎ ∅)` (`arrowSequentTests`). -/
+def pointDiscardTest : RawConstellation signature :=
+  (point (rootSite 0) unitTerm).disjointUnion
+    ((discardStar (rootSite 1)).disjointUnion (emptyConstellation signature))
+
+/-- **VDT's padded identity `[+i(x), −o(x), l]`** (calibration; ledger G1.D4; VDT report l. 25 and
+l. 199: "f = [+i(x), −o(x), pad(l)] at {i: 2, o: 2}"), at `i = (0, [])` and `o = (1, [])` of sort
+`2`: `idArrow` with the pad `l`, an R00 constant, as `CaseTyped.ErasureCalibration`'s pads are. -/
+def idArrowPadded : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) X, lTerm]]
+
+/-- **DT's `P` satisfies both laws on the nose and is no member** (fixture; ledger G1.D4; DT report
+l. 83, "It satisfies both laws on the nose and is not a member", and ll. 335–340, "discard cannot
+replace membership"; VDT report l. 28 and ll. 217–223, claim 4f, confirmed: "δ∘P ~ps (P⅋P)∘δ, and
+ε∘P ~ps ε_1. Against [−i(⋆)]⊎ε, the consumer's ray has two partners, so H3_c fails. The × form is
+undefined for P: the joint refinement needs one output per star"): at `{i : 1, o : 1}`,
+- `P` is typed with finite support, but not R_c-shaped, with two rays at `o`: it lies beyond the
+  domain of `copyLaw` (DT report l. 335, "Beyond R_c shape");
+- the copy law holds on the nose, in `⅋` form, at `copyLaw`'s cuts, sites and relocations: with
+  principal unifiers, `δ_1 ∘ P` and `(P ⅋ P) ∘ δ_1` have executions, and every two are `~ps`, both
+  being `[+i(x), −o₀(⋆), −o₁(⋆), −o₀(⋆), −o₁(⋆)]` up to the order of the rays;
+- the discard law holds on the nose: `ε_1 ∘ P` has an execution, and every one is `~ps` to
+  `ε_1 = [+i(w)]`;
+- `P` fails the sequent test `[−i(⋆)] ⊎ ε` by H3_c, the consumer's one ray facing two rays of `P`'s
+  one star, so `P` is no member of `⊢ 1^⊥, 1`;
+- the `×` form is undefined: there is no `P × P` (`ProdTwice`), since `P ∘ π₁` has two outputs in
+  its star, which no joint refinement admits.
+So copy and discard, on the nose, do not characterise membership beyond R_c shape. Not stated: VDT's
+minimality (l. 222: of the 2,056 typed constellations at `{i : 1, o : 1}` with at most 3 rays,
+exactly 10 non-members satisfy both laws), an enumeration, which stays computed evidence (plan
+§6). -/
+def fixtureP : Prop :=
+  UniverseOne (locIO (S := genSignature) .one .one) starP ∧
+    (∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat), κ a = some .one →
+      κ b = some .one → ¬ RcShaped κ (arrowPlacement a b) starP ∧
+        placedTestsC κ (arrowPlacement a b) pointDiscardTest ∧ ¬ arrowSequent κ a b starP) ∧
+    ¬ H3c (locIO (S := genSignature) .one .one) starP pointDiscardTest ∧
+    ¬ PSh (locIO (S := genSignature) .one .one) starP pointDiscardTest ∧
+    (HMGU → ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      ((∃ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) starP
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁) ∧
+        (∃ E₂, WiredCutExecution (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+            (parTwice ρ₀ ρ₁ starP) E₂) ∧
+        ∀ E₁ E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) starP
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+          WiredCutExecution (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+            (parTwice ρ₀ ρ₁ starP) E₂ →
+          LocalisedStellar.PlainSiteEquivalent E₁ E₂) ∧
+      (∃ E, WiredCutExecution (.negAtom 1) (1, []) (2, []) starP (discardStar (rootSite 2)) E) ∧
+      ∀ E, WiredCutExecution (.negAtom 1) (1, []) (2, []) starP (discardStar (rootSite 2)) E →
+        LocalisedStellar.PlainSiteEquivalent E (discardStar (rootSite 0))) ∧
+    ∀ F, ¬ ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) starP F
+
+/-- **VDT's padded identity: an admissible, exhaustive member whose copy composites are `≃_c` and
+`~E`, but not `~ps`** (fixture; ledger G1.D4; VDT report l. 25, claim 4c, "refuted as stated; true
+for pad-free f", and ll. 198–205: "f = [+i(x), −o(x), pad(l)] at {i: 2, o: 2}. It is a typed,
+determinate, exhaustive member"; "(f⅋f)∘δ carries pad(l) twice, δ∘f once"; "Diag∘f keeps the pad,
+while DT's f×f drops it (or doubles it, if pads are kept)"; "The two sides are not ~ps. They are
+equal up to ~E and ≃_c"): at `{i : 2, o : 2}`,
+- `f` has a pad, and is R_c-admissible, exhaustive, and a member of `⊢ 2^⊥, 2`, at every assignment
+  `κ` of `2` to the arrow's atoms;
+- in `⅋` form, at `copyLaw`'s cuts, sites and relocations, with principal unifiers: both composites
+  have executions, and every execution of `δ_2 ∘ f` is `≃_c` at `{i : 2, (3, [l]) : 2,
+  (3, [r]) : 2}` and `~E` to every execution of `(f ⅋ f) ∘ δ_2`, but not `~ps`;
+- in `×` form, at `copyLawProduct`'s cuts and sites: `Diag_2 ∘ f` has an execution, and some
+  `f × f` has one of `(f × f) ∘ Diag_2`; every execution of `Diag_2 ∘ f` is `≃_c` at
+  `{i : 2, (3, []) : 2 × 2}` and `~E` to every execution of `(f × f) ∘ Diag_2`, for every `f × f`,
+  but not `~ps`: the first keeps the pad, and the second is pad-free.
+So `copyLawLiteral` needs its pad-freeness: `f` is admissible and exhaustive, and fails its copy
+clause. The `×` clause pins this spec's reading of the joint refinement's pads, VDT's "DT's f×f
+drops it" (`jointStar`); under the other reading `(f × f) ∘ Diag_2` would carry the pad twice, and
+be no `~ps` either. -/
+def fixturePaddedIdentity : Prop :=
+  ¬ PadFree idArrowPadded ∧
+    (∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat), κ a = some two →
+      κ b = some two → RcAdmissible κ (arrowPlacement a b) idArrowPadded ∧
+        ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) two idArrowPadded ∧
+        arrowSequent κ a b idArrowPadded) ∧
+    (HMGU → ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      (∃ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) idArrowPadded
+          (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁) ∧
+      (∃ E₂, WiredCutExecution (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, [])
+          (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+          (parTwice ρ₀ ρ₁ idArrowPadded) E₂) ∧
+      ∀ E₁ E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) idArrowPadded
+          (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+        WiredCutExecution (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, [])
+          (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+          (parTwice ρ₀ ρ₁ idArrowPadded) E₂ →
+        EquivC ((Location.single (rootSite 0) two).union
+            ((Location.single (leafSite 3 .left) two).union
+              (Location.single (leafSite 3 .right) two))) E₁ E₂ ∧
+          LocalisedStellar.ErasedEquivalent E₁ E₂ ∧
+          ¬ LocalisedStellar.PlainSiteEquivalent E₁ E₂) ∧
+    (HMGU →
+      (∃ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) idArrowPadded
+          (diagStar (rootSite 2) (rootSite 3)) E₁) ∧
+      (∃ F E₂, ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          idArrowPadded F ∧
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) ∧
+      ∀ E₁ F E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) idArrowPadded
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          idArrowPadded F →
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        EquivC ((Location.single (rootSite 0) two).union
+            (Location.single (rootSite 3) (.prod two two))) E₁ E₂ ∧
+          LocalisedStellar.ErasedEquivalent E₁ E₂ ∧
+          ¬ LocalisedStellar.PlainSiteEquivalent E₁ E₂ ∧ ¬ PadFree E₁ ∧ PadFree E₂)
+
 end Fixtures
 
 end TranscendentalSyntax.MLL.CaseTyped
