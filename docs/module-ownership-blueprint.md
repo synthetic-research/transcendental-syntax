@@ -1401,6 +1401,8 @@ There is one row per module, grouped by responsibility.
 | `CaseTyped.RelationalInvariance` | X | — | — | new: #58 (C3; wave 1 of the R_c⁺ Lean plan, issuecomment-7284732686), F2, relational invariance: a correspondence of two pairs' skeletons that keeps the partner structure and the ground port relations keeps the verdict; H3_c's skeleton clauses along it; η-ref generalised, VH's repaired η-ref and the one-value substitution, proved |
 | `CaseTyped.RefinementCounterexamples` | X | — | — | new: #58 (C3; wave 1 of the R_c⁺ Lean plan, issuecomment-7284732686), the calibration of F2: what VH's A1, A1b, A2 and A3 break, proved |
 | `CaseTyped.ErasureInvariance` | X | — | — | new: #58 (C3; wave 1 of the R_c⁺ Lean plan, issuecomment-7284732686), F2's corollaries `~E ⇒ ≃_c` between typed constellations (VH's repair 6) and `~ps` invariance, through a relational correspondence built from presentations of the erasures, proved |
+| `CaseTyped.ChainExecutions` | X | — | — | new: #58 (C3; wave 2 of the R_c⁺ Lean plan, issuecomment-7284732686), the executions under `D` of the cut unions whose links form a chain of sites, and full principal-solution typing: the image of a principal solution of `T_τ`-equations has one sort per variable, proved |
+| `CaseTyped.CopyLawExecutions` | X | — | — | new: #58 (C3; wave 2 of the R_c⁺ Lean plan, issuecomment-7284732686), `copyLawExecutions`: the copy law's three cuts have executions, and every execution, under every representative and principal solution, lies in the members' universe, proved |
 
 ## 5. Batches
 
