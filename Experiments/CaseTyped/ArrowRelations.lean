@@ -1105,4 +1105,140 @@ choice-free sort oracle `SortOracle.gen`. -/
 theorem equivCIffRel_holds : equivCIffRel :=
   fun _ _ _ _ _ ha hb _ _ hf hg hf₀ hg₀ => equivC_iff_arrowRel SortOracle.gen ha hb hf hg hf₀ hg₀
 
+/-! ## The fibres of an arrow's relation (D1-c, its first half) -/
+
+section Fibres
+
+variable {L : Location S} {i o : StableSite} {f : RawConstellation signature}
+
+/-- **A sort context cut down to a star sorts only the star's variables** (support; ledger
+S0.universe). -/
+theorem restrictCtx_eq_some {Γ : SortCtx S} {s : RawStar signature} {x : Nat}
+    {τ : CaseSort S.Base} (h : restrictCtx Γ s x = some τ) : x ∈ starVars s ∧ Γ x = some τ := by
+  unfold restrictCtx at h
+  split at h
+  · exact ⟨by assumption, h⟩
+  · cases h
+
+/-- **The fibres of an arrow's relation are instance sets** (generated; ledger G1.rel, given S0.*;
+DT report l. 15, "R_f(c) = ⟦t_kρ⟧ for the unique k with c = π_kρ, and ∅ if there is none", and
+§1.5, ll. 221–222, Corollary D1-c): if `c`, closed, is related to something by an arrow with
+well-shaped splits, then the outputs related to `c` are exactly the closed instances of one term of
+`T_B`, the output payload `t` of the one star whose guard `π` covers `c`, with `π`'s variables sent
+to their values. So `R_f` is a partial map from closed inputs to realisable sets of `B` (`Real⁺(B)`,
+DT report l. 16). The star is unique since two guards with the common instance `c` unify, which
+the split shape forbids. -/
+theorem exists_instanceSet_fibre (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f)
+    (hfs : SplitsWellShaped L f) {B : CaseSort S.Base} (ho : L.sortAt o = some B)
+    {c d₀ : Term signature} (h₀ : ArrowRel S L i o f c d₀) :
+    ∃ (Γ : SortCtx S) (u : Term signature), InT S Γ B u ∧
+      ∀ d, ArrowRel S L i o f c d ↔ InstanceSet S Γ u d := by
+  obtain ⟨k, s, Γ, hs, hΓ, p, q, π, t, hp, hq, σ₀, hσ₀, hπ₀, -⟩ := h₀
+  have hΓc : ∀ j, RayTyped S L (restrictCtx Γ s) (s.2 j) := RayTyped.restrictCtx hΓ
+  have hσ₀c : ClosedSorted S (restrictCtx Γ s) σ₀ := fun x s' hx =>
+    hσ₀ x s' (restrictCtx_eq_some hx).2
+  obtain ⟨τi, hsi, hτi⟩ := hcti
+  have hπ : InT S (restrictCtx Γ s) τi π := inT_of_rayTyped hτi (hp ▸ hΓc p)
+  have ht : InT S (restrictCtx Γ s) B t := inT_of_rayTyped ho (hq ▸ hΓc q)
+  have hground : ∀ x, x ∈ π.varList → Term.Ground (σ₀ x) := fun x hm => by
+    obtain ⟨s', hs', -⟩ := InTWith.exists_of_hasVar hπ (Term.hasVar_of_mem_varList hm)
+    exact ground_of_isValue (hσ₀c x s' hs')
+  let ρ : Nat → Term signature := fun x => if x ∈ π.varList then σ₀ x else .var x
+  have key : ∀ θ : Nat → Term signature, Term.subst θ (Term.subst ρ t) =
+      Term.subst (fun x => if x ∈ π.varList then σ₀ x else θ x) t := by
+    intro θ
+    rw [SourceDualDescent.subst_subst]
+    refine Term.subst_congr_hasVar _ _ fun x _ => ?_
+    by_cases hm : x ∈ π.varList
+    · show Term.subst θ (if x ∈ π.varList then σ₀ x else .var x) =
+        (if x ∈ π.varList then σ₀ x else θ x)
+      rw [ite_eq_left hm, ite_eq_left hm, LocalisedStellar.subst_eq_self_of_ground (hground x hm)]
+    · show Term.subst θ (if x ∈ π.varList then σ₀ x else .var x) =
+        (if x ∈ π.varList then σ₀ x else θ x)
+      rw [ite_eq_right hm, ite_eq_right hm]
+      rfl
+  have hk₀ : f.rayRef k p.val = some (LocalisedStellar.siteRay true i π) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hp]
+  have hk₁ : f.rayRef k q.val = some (LocalisedStellar.siteRay false o t) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hq]
+  refine ⟨restrictCtx Γ s, Term.subst ρ t, InTWith.subst ht fun x s' hx => ?_, fun d => ?_⟩
+  · show InTWith S (Z2Var S (restrictCtx Γ s)) s' (if x ∈ π.varList then σ₀ x else .var x)
+    by_cases hm : x ∈ π.varList
+    · rw [ite_eq_left hm]
+      exact InTWith.mono (fun _ _ h => h.elim) (hσ₀c x s' hx.1)
+    · rw [ite_eq_right hm]
+      exact .var hx
+  constructor
+  · rintro ⟨k', s', Γ', hs', hΓ', p', q', π', t', hp', hq', σ', hσ', hπ', ht'⟩
+    have hk'₀ : f.rayRef k' p'.val = some (LocalisedStellar.siteRay true i π') := by
+      rw [rayRef_eq_rayAt hs', starRayAt_val, hp']
+    have hkk : k' = k := by
+      apply Decidable.byContradiction
+      intro hne
+      have hk : Occurs f k := by
+        unfold Occurs
+        rw [hs]
+        rfl
+      have hk' : Occurs f k' := by
+        unfold Occurs
+        rw [hs']
+        rfl
+      have halt : ∀ {j j' : Nat}, Occurs f j → Occurs f j' → j' ≠ j → IsAlternative L f j i :=
+        fun {j j'} hj hj' hne' => by
+          obtain ⟨p₁, π₁, h₁⟩ := hf.input j hj
+          obtain ⟨p₂, π₂, h₂⟩ := hf.input j' hj'
+          exact ⟨⟨τi, hsi, hτi⟩, ⟨p₁, π₁, h₁⟩, j', hne', ⟨p₂, π₂, h₂⟩⟩
+      exact hfs.disjoint k k' i (halt hk hk' hne) (halt hk' hk (Ne.symm hne)) (Ne.symm hne) _ _ _
+        _ hk₀ hk'₀ ⟨σ₀, σ', hπ₀.trans hπ'.symm⟩
+    subst hkk
+    obtain rfl : s' = s := Option.some.inj (hs'.symm.trans hs)
+    have hππ : π' = π := hf.payload_eq hk'₀ hk₀
+    have htt : t' = t := hf.payload_eq
+      (by rw [rayRef_eq_rayAt hs', starRayAt_val, hq'] : f.rayRef k' q'.val = _) hk₁
+    subst hππ htt
+    refine ⟨σ', fun x s₀ hx => ?_, ?_⟩
+    · obtain ⟨hm, hΓx⟩ := restrictCtx_eq_some hx
+      obtain ⟨j, hj⟩ := mem_starVars.mp hm
+      exact hσ' x s₀ (((hΓ' j).ctx_eq (hΓ j) hj).trans hΓx)
+    · rw [key, ← ht']
+      refine Term.subst_congr_hasVar _ _ fun x _ => ?_
+      by_cases hm : x ∈ π'.varList
+      · rw [ite_eq_left hm]
+        exact eq_of_subst_eq_of_hasVar (hπ₀.trans hπ'.symm) (Term.hasVar_of_mem_varList hm)
+      · exact ite_eq_right hm
+  · rintro ⟨θ, hθ, rfl⟩
+    refine ⟨k, s, restrictCtx Γ s, hs, hΓc, p, q, π, t, hp, hq,
+      fun x => if x ∈ π.varList then σ₀ x else θ x, fun x s' hx => ?_, ?_, (key θ).symm⟩
+    · show IsValue S s' (if x ∈ π.varList then σ₀ x else θ x)
+      by_cases hm : x ∈ π.varList
+      · rw [ite_eq_left hm]
+        exact hσ₀c x s' hx
+      · rw [ite_eq_right hm]
+        exact hθ x s' hx
+    · rw [← hπ₀]
+      refine Term.subst_congr_hasVar _ _ fun x hx => ?_
+      exact ite_eq_left (Term.mem_varList hx)
+
+/-- **An arrow is exhaustive at its input iff its relation is total** (generated; ledger G1.rel,
+given S0.*; DT report §1.5, l. 222, "Member classes correspond to total maps"): every closed value
+of `A` is covered by a guard iff it is related to something, through the covering star's output
+payload. -/
+theorem exhaustiveAt_iff_arrowRel {A : CaseSort S.Base} (hf : ArrowShape i o f) :
+    ExhaustiveAt S L i A f ↔ ∀ c, IsValue S A c → ∃ d, ArrowRel S L i o f c d := by
+  constructor
+  · intro h c hc
+    obtain ⟨k, s, Γ, p, π, hs, hΓ, hp, θ, hθ, rfl⟩ := h c hc
+    have hk : Occurs f k := by
+      unfold Occurs
+      rw [hs]
+      rfl
+    obtain ⟨q, t, hq⟩ := hf.output k hk
+    obtain ⟨q', hq', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
+    exact ⟨_, k, s, Γ, hs, hΓ, p, q', π, t, hp, hq', θ, hθ, rfl, rfl⟩
+  · intro h c hc
+    obtain ⟨d, k, s, Γ, hs, hΓ, p, q, π, t, hp, -, σ, hσ, hπ, -⟩ := h c hc
+    exact ⟨k, s, Γ, p, π, hs, hΓ, hp, σ, hσ, hπ⟩
+
+end Fibres
+
 end TranscendentalSyntax.MLL.CaseTyped
