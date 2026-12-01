@@ -66,6 +66,12 @@ def JointRel (L : Location S) (i : StableSite) (os : List StableSite)
     (Φ : RawConstellation signature) (v : Nat → Term signature) : Prop :=
   ∃ k s, Φ k = some s ∧ StarJointRel S L i os s v
 
+/-- **The values `x` at the input and `y` at every output** (support; ledger S0.sequent): a tuple
+of `R_f` as a tuple of the joint relation with one output. -/
+def pairValues (x y : Term signature) : Nat → Term signature
+  | 0 => x
+  | _ + 1 => y
+
 section Relation
 
 variable {L : Location S} {i : StableSite} {os : List StableSite} {Φ : RawConstellation signature}
