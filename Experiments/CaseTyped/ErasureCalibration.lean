@@ -38,8 +38,8 @@ fixture `Fixtures.fixtureIdU`, `id_U ≃_c const û` though they are not `~E`, w
 - *`id_U ≃_c const û`, which are not `~E`* (`Fixtures.fixtureIdU_holds`): the one-value
   substitution (`equivC_oneValue`, F2's corollary (c)) takes both `id = [+i(x), −o(x)]` and
   `const û = [+i(x), −o(û)]` to `[+i(û), −o(û)]`, `û` being the one value of `U`
-  (`Fixtures.eq_hatU_of_isValue`); and a presentation equivalence of their erasures would send `id`'s
-  `−o(x)` to a renaming of it, which no ray of `const û` is
+  (`Fixtures.eq_hatU_of_isValue`); and a presentation equivalence of their erasures would send
+  `id`'s `−o(x)` to a renaming of it, which no ray of `const û` is
   (`Fixtures.not_erasedEquivalent_idArrow_constU`, through R00's `presentationEquiv_refMap`).
 - *Support*: the erasure of a constellation given by lists (`Fixtures.erasePlain_stars`), and a pair
   of the universe whose rays are all plain and which has one star passes (`psh_of_plain_single`).
@@ -345,8 +345,8 @@ theorem sharedPad_erasedEquivalent :
     show RawConstellation.ofList [unaryStar _] = RawConstellation.ofList [listStar _]
     rw [listStar_singleton]
   rw [hd, sharedPad, erasePlain_stars, erasePlain_stars]
-  simp only [List.map_cons, List.map_nil, List.filter_cons, keepB_siteRay, keepB_of_plain plainTerm_X,
-    Bool.false_eq_true, ↓reduceIte, List.filter_nil]
+  simp only [List.map_cons, List.map_nil, List.filter_cons, keepB_siteRay,
+    keepB_of_plain plainTerm_X, Bool.false_eq_true, ↓reduceIte, List.filter_nil]
 
 /-- **Regression for `~E ⇒ ≃_c`, an ill-sorted pad sharing a typed variable** (calibration; ledger
 S0.interface; the review of #483, P2): at `{o : 1}`, `ε = [+o(x)]` is typed and `[+o(x), x]` is not,
@@ -576,7 +576,8 @@ theorem t7_skeletonTree : SkeletonTree locBR00 (stars [t7Alt1, t7Alt2]) t7Test :
       (K = .bundle false (rootSite 0) (rootSite 1) false ∧ K' = .ray 3 0) ∨
       (K = .ray 3 0 ∧ K' = .bundle false (rootSite 0) (rootSite 1) false) :=
     fun ⟨_, _, _, _, hk, hj, hp⟩ => t7_skelOf_partner hp hk hj
-  have hd : AltIn locBR00 (stars [t7Alt1, t7Alt2]) t7Test 0 (rootSite 0) := t7_altIn.mpr ⟨.inl rfl, rfl⟩
+  have hd : AltIn locBR00 (stars [t7Alt1, t7Alt2]) t7Test 0 (rootSite 0) :=
+    t7_altIn.mpr ⟨.inl rfl, rfl⟩
   refine skeletonTree_of_star (.alt false (rootSite 0)) (fun K K' h => ?_)
     (fun K₁ K₁' K₂ K₂' h₁ h₂ hv hC => ?_) (fun V ⟨k, hk, hV⟩ => ?_)
   · rcases hlink h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -780,8 +781,10 @@ theorem t7_presentationEquivalent :
     simpa [hl] using this
   let e : IndexBijection (stars [t7Alt1, t7Alt2]).Occurrence
       (stars [t7Alt1, t7Alt2r]).Occurrence :=
-    { forward := fun i => ⟨i.val, occ (l := [t7Alt1, t7Alt2]) (l' := [t7Alt1, t7Alt2r]) rfl i.val i.property⟩
-      backward := fun i => ⟨i.val, occ (l := [t7Alt1, t7Alt2r]) (l' := [t7Alt1, t7Alt2]) rfl i.val i.property⟩
+    { forward := fun i =>
+        ⟨i.val, occ (l := [t7Alt1, t7Alt2]) (l' := [t7Alt1, t7Alt2r]) rfl i.val i.property⟩
+      backward := fun i =>
+        ⟨i.val, occ (l := [t7Alt1, t7Alt2r]) (l' := [t7Alt1, t7Alt2]) rfl i.val i.property⟩
       leftInv := fun _ => rfl
       rightInv := fun _ => rfl }
   refine ⟨{ occurrence := e, star := fun i => ?_ }⟩
@@ -799,7 +802,8 @@ second alternative's rays, are `~E`; so, both typed, they get one verdict agains
 (`psh_iff_of_erasedEquivalent`); and the first passes, through the tree lemma. Under the scripts'
 rank labels they got 1 and 2 classes; under bundle labels both pass. -/
 theorem fixtureT7c2_holds : fixtureT7c2 := by
-  have hE : LocalisedStellar.ErasedEquivalent (stars [t7Alt1, t7Alt2]) (stars [t7Alt1, t7Alt2r]) := by
+  have hE :
+      LocalisedStellar.ErasedEquivalent (stars [t7Alt1, t7Alt2]) (stars [t7Alt1, t7Alt2r]) := by
     refine LocalisedStellar.erasedEquivalent_iff_presentationEquivalent.mpr ?_
     rw [erasePlain_stars, erasePlain_stars]
     simpa only [List.map_cons, List.map_nil, t7Alt1, t7Alt2, t7Alt2r, List.filter_cons,
@@ -942,7 +946,8 @@ theorem not_erasedEquivalent_idArrow_constU :
 `fixtureIdU`; VH report l. 169, (J-H3c); H report l. 452): so `≃_c` does not imply `~E`, the
 converse of `equivC_of_erasedEquivalent` fails, and the review of #483's hand claim is now a
 theorem. -/
-theorem fixtureIdU_holds : fixtureIdU := ⟨equivC_idArrow_constU, not_erasedEquivalent_idArrow_constU⟩
+theorem fixtureIdU_holds : fixtureIdU :=
+  ⟨equivC_idArrow_constU, not_erasedEquivalent_idArrow_constU⟩
 
 end Fixtures
 

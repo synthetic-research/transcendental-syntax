@@ -21,9 +21,9 @@ base sort, as the review of #480 asks (§3, "Empty-sort boundary"). No definitio
 **What it proves.**
 - *F1's oracle path beyond inhabited bases* (`emptyBase_groundCorrect`): `ε = [+o(x)]`, typed by
   `ctxBad`, which carries the unused uninhabited entry, against the point `[−o(⋆)]`: every diagram
-  of the pair is correct iff it has a sorted ground solution, through `SortOracle.emptyBase`, and the
-  one-edge diagram has one. F1 restricts the context to the star's variables, so the unused entry
-  is harmless (`BasesInhabited` fails here: `emptyBase_not_basesInhabited`).
+  of the pair is correct iff it has a sorted ground solution, through `SortOracle.emptyBase`, and
+  the one-edge diagram has one. F1 restricts the context to the star's variables, so the unused
+  entry is harmless (`BasesInhabited` fails here: `emptyBase_not_basesInhabited`).
 - *The instance-set phenomenon* (`instanceSet_ctxBad_empty`, `instanceSet_ctxGood`): `⋆` is in
   `T_1` under both contexts, but `⟦⋆⟧` is empty under `ctxBad`, since a closed sorted substitution
   needs a value of `b` for the unused name, and is `{⋆}` under `ctxGood`.
