@@ -5,7 +5,135 @@ import TranscendentalSyntax.FreeTermLifts
 /-!
 # R_c⁺: composition of case-defined arrows (D-3)
 
-(Module docstring: to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is D-3 of the R_c⁺ Lean plan
+(issuecomment-7284732686, §3, "D4: DT, with VDT": "D-3: Lemma A for D4's composites, as in H's T3
+(VH report §1.2)"), the composition that the review of #492 asks for ("Proceed with … composition";
+the K3 analogue "is a characterization of classes, not yet a construction of a category or a proof
+of composition closure"). It proves the five composition targets of `CaseTyped.Targets`:
+`compositionExecutions`, `compositionLemmaA`, `compositionCongr`, `compositionUnits` and
+`compositionAssoc`.
+
+**What it proves.**
+- *The composite's cut union is a site chain* (`compositeUnion`, `compositeChain`): `f`, its output
+  moved to `(2, [])`, the wire of `B`, and `g`, its input moved to `(3, [])`, in three slots; sorted
+  at `⊢ A^⊥, C` (`compositeSorted`). R00's root relocations are relocations of a composite
+  (`compositeRelocations_root`: `rootOut`, `rootIn`).
+- *Its diagrams* (H's T3 (a)): a saturated diagram is a star `k` of `f`, the wire and a star `j` of
+  `g` (`composite_line`); a solution equates `f`'s output with `g`'s input through the wire
+  (`composite_solves_iff`); the free ports are `f`'s input and pads and `g`'s output and pads
+  (`composite_mem_freePorts`, `composite_freePort_ray`).
+- *Its output stars* (T3 (b)): the principal solution of a correct saturated diagram has plain
+  images (`composite_plain_solutionAt`), so nothing is frozen (`composite_outputRay_eq`,
+  `composite_outputStar_eq`); an output star is `[+i(πψ), −o(sψ)]` with the two stars' pads
+  (`composite_outputRay_cases`, `composite_starShape`, `composite_outputStar_payloads`); its
+  relation is that of `k` followed by that of `j` (`composite_starJointRel_iff`); and it is
+  determinate (`composite_output_vars`), as VH checked: "The composite is again determinate".
+- *Executions whose classes are indexed by choices* (`SiteChain.exists_execution_of_choices`,
+  `SiteChain.supportBelow_of_choices`): a composite's classes are pairs of a star of `f` and a star
+  of `g`, indexed by `j + N·k` (`compositeChoice`, `composite_cover`), not keyed by `f`'s star alone
+  as `CaseTyped.ChainExecutions`' `SiteChain.KeyedBy` asks, since one star of `f` may face several
+  stars of `g` (VDT report l. 215). Existence under `HMGU`: `composite_exists_execution`.
+- *Every execution, star by star* (`composite_execution_stars`): for every representative and
+  principal solution that `IsExecution` admits, each star is, up to `Variant`, the output star of
+  its class; two occurrences through the same two stars are one; a pair of instances that meet
+  keys an occurrence (`composite_exists_occurrence`).
+- *Lemma A for every execution* (`composite_execution`): a case-defined arrow `A → C` with relation
+  `R_g ∘ R_f`. Its guards are disjoint in VDT's per-input wording (R6): a closed input that two
+  guards share is related through one star of `f` (`arrow_guards_apart`) to one output (`R_f` is
+  functional, `caseArrow_functional`), which meets one guard of `g`. Nothing is frozen
+  (`composite_nothing_frozen`).
+- *The identity* `[+i(x), −o(x)]` (`Fixtures.idArrow`, `idArrow_eq_listStar`) is a case-defined
+  arrow (`caseArrow_idArrow`) whose relation is the diagonal of the values (`arrowRel_idArrow`).
+- *The targets*: `compositionExecutions_holds`, `compositionLemmaA_holds`, and, from Lemma A and
+  D1-b (`equivC_iff_arrowRel`), `compositionCongr_holds`, `compositionUnits_holds` and
+  `compositionAssoc_holds`.
+
+**Source contract.** The regime's sources, on the evidence branch `research/c3-judgment-evidence` at
+934b2761, cited by the plan's labels (§0), and the #58 records by comment id.
+- H's report: T3, ll. 258–271 ((a) ll. 260–262; (b) ll. 264–267, "Its stars are (σ⁻ ∪ ⋃ g_j⁻)ψ …
+  Their guards are pairwise disjoint"; (c) l. 269; (d) l. 271), its calibrations, ll. 273–289; and
+  l. 189: "On cut unions D_c = D, since the wiring's payloads are variables. Nothing is frozen."
+- VH's report §1.2, ll. 94–131: (a) ll. 95–100, "every diagram is a tree with at most one f-star";
+  (b) ll. 101–103, "The composite is again determinate"; l. 105, "Nothing is frozen".
+- DT's report §1.10, l. 332: "Composition by execution is well defined on these classes. An output
+  with only one-value fresh variables meets at most one guard, so R_{g∘f} = R_g∘R_f"; §3, ll.
+  403–405 (composition at generic points leaves 𝒰_c).
+- VDT's report, claim 4e, ll. 212–216 (l. 214: "Each composite is a valid split, finite, with
+  nothing frozen, and R_{g∘f} = R_g∘R_f"; l. 215: DT's wording "is false as worded … What holds,
+  per closed input, suffices"), and repairs R6 and R7, ll. 296–297.
+- TFb's report §1.10, ll. 376–379, TS's Lemma A checked: "The composites are disjoint,
+  exhaustive and typed, and compute the composite function … disjointness needs a determinate
+  first factor".
+- The DT/GC record 7236434619 (§1, the K3 analogue; §2, GC's C3 (a): "members compose; R_{g∘f} =
+  R_g∘R_f; composition is associative, and unital up to relabelling; and ≃ is a congruence") and the
+  VDT record 7238091634 ("Composition wording").
+- R00's root composition, the template for the sites (`LocalisedStellar.AdmissibleCategory`:
+  `rootComp`, the wired cut at the roots `2` and `3` of `f` relocated by `rootOut` and `g` by
+  `rootIn`).
+
+**What is not claimed.**
+- *Optional parts of the task, not done here*: the lift to every R_c-shaped member satisfying the
+  copy law (DT's "these classes", through `f°`), and the hom-sets as functions `V_A → V_B`, toward
+  TFa's `M_c^gen ≃ FinSet_{≠∅}`.
+- That executions are unique up to presentation; T3 (a)'s count of saturated diagrams; T3 (d)'s
+  associativity, and TFb's units, up to `~ps`: the laws are up to `≃_c` only.
+- Composition of members that are not case-defined: candidates that are not determinate, generic
+  points (DT §3, item 3; TFb l. 379), GC's `Ex_sl` and labelled bundles; and `⅋`-stages.
+- `dEqualsDc`: executions are under `D`, which the definitions use, and `D_c` is not needed.
+- That the hom-sets are the classes of all members: that needs D1-a. The statements are for
+  case-defined arrows (`CaseArrow`).
+
+**Choices made here.**
+- *The relocations*: the targets take any relocations that move the two roots as R00's do
+  (`CompositeRelocations`); existence is witnessed by R00's own `rootOut` and `rootIn`, which this
+  module imports rather than defining a second pair.
+- *Classes indexed by choices*: the copy law's executions keyed classes by the first slot; here the
+  index of a class is `j + N·k`, decoded by division and remainder, and the generic existence and
+  finiteness lemmas take any family of choices.
+- *Plain principal solutions*: the plainness that keeps the free rays unfrozen comes from a plain
+  solution, the sorted grounding of any solution, through principality and `PlainTerm.of_subst`,
+  rather than from the copy law's renamings, which a genuine unifier is not.
+- *Determinacy by variables*: each variable of the output payload is traced back through `g`'s
+  determinacy, the principal solution's equation of `g`'s input with `f`'s output, and `f`'s
+  determinacy.
+- *Disjointness per closed input* (VDT's R6), through the relation and the functionality of `R_f`,
+  as the copy law's executions argue, not by comparing unifiers.
+
+**Choice.** `Classical.choice` is used by every statement about the cut union, through
+`SiteRelocation.relocate`'s renaming of colours (`SiteRelocation.colourMap`, by `Exists.choose`), so
+by `compositeUnion` and every lemma that mentions it; through `freezeRay` in the output stars; by
+the generic execution lemmas (by cases on validity, and `supportBelow_of_keys`); and through IC6 and
+D1-b in `caseArrow_idArrow` and the five `_holds` theorems: 47 of the 60 public declarations.
+Choice-free: `compositeRelocations_root`, `oneCutSlot_second`, `compositeSite`,
+`compositeSite_cases`, `plainTerm_sortedGrounding_gen`, `arrow_star_payload_eq`,
+`not_cutSites_composite`, `compositeChoice`, `idArrow_eq_listStar`, `idArrow_apply`,
+`rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`.
+
+**Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems, `composite_execution`
+and `composite_nothing_frozen` (G1.comp, given S0.* and S1.wire, with L.hMGU for
+`compositionExecutions_holds`), and `caseArrow_idArrow` (G1.comp). Support, proved: every other
+declaration (S0.exec for the cut union, its chain, diagrams and executions; S0.universe for the
+sorting; S0.sequent for the stars' shape, relation and variables; S0.pres for the grounding).
+Supplied here: nothing.
+
+**Imports.** `CaseTyped.DeterminacyCriterion`, for IC6 on R_c-shaped arrows
+(`arrowSequent_iff_exhaustiveAt`) and `caseArrow_functional`; through it `CaseTyped.CopyLaw`
+(`freezeRay_of_plain`, `freezeRay_siteRay`, `oneCutSlot_arrow`, `starAt_eq_of_eq_some`),
+`CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `cutUnion_apply`, the wire's rays, `arrow_typed`,
+`arrow_guards_apart`, `relocate_arrow_rays`, `relocate_rayRef_siteRay`, `relocate_isSome`,
+`oneCutSlot`, `inT_X`), `CaseTyped.ChainExecutions` (site chains, `exists_chainDiagram`,
+`exists_chainSolves`, `outputStar_starTyped`, `typed_of_execution`, `supportBelow_of_keys`, the
+factorisation through the principal solution, `SortCode.gen`), `CaseTyped.FreshNormalisation`
+(`rcShaped_of_arrowShape`), `CaseTyped.JointRelations` (`StarShape`, `StarJointRel`,
+`jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`,
+`exhaustiveAt_iff_arrowRel`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`),
+`CaseTyped.ErasureInvariance` (`eq_siteRay_of_rename`) and `CaseTyped.Grounding` (the sorted
+grounding). `LocalisedStellar.AdmissibleCategory`, for R00's `rootOut` and `rootIn`.
+`TranscendentalSyntax.FreeTermLifts`, for `FreeTermLifts.hasVar_subst`. `PlainTerm.of_subst`
+(`TranscendentalSyntax.ContractionIteration`) and `pairIndex`'s arithmetic lemmas are in the
+import closure. No foundation module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -173,7 +301,8 @@ variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b c : Na
 moved output `(2, [])` and `g`'s moved input `(3, [])`. -/
 def compositeSite (j : Nat) : StableSite := if j = 0 then rootSite 2 else rootSite 3
 
-theorem compositeSite_cases (j : Nat) : compositeSite j = rootSite 2 ∨ compositeSite j = rootSite 3 := by
+theorem compositeSite_cases (j : Nat) :
+    compositeSite j = rootSite 2 ∨ compositeSite j = rootSite 3 := by
   unfold compositeSite
   split
   · exact .inl rfl
@@ -293,7 +422,8 @@ def compositeChain (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
           some (LocalisedStellar.siteRay bb (compositeSite i) t₀) →
           (k % 4 = 0 ∧ f.rayRef (k / 4) q = some (LocalisedStellar.siteRay false (rootSite 1) t₀)) ∨
             (k = 2 ∧ q = if bb then 0 else 1) ∨
-            (k % 2 = 1 ∧ g.rayRef (k / 2) q = some (LocalisedStellar.siteRay true (rootSite 0) t₀)) := by
+            (k % 2 = 1 ∧
+              g.rayRef (k / 2) q = some (LocalisedStellar.siteRay true (rootSite 0) t₀)) := by
       intro q t₀ hq
       rcases compositeUnion_rayRef_cases hρ hA hf hB hg hq with
         ⟨h₄, ⟨π, he, -⟩ | ⟨t', he, ht', -⟩ | ⟨hp, -⟩⟩ | ⟨rfl, ⟨rfl, he⟩ | ⟨rfl, he⟩⟩ |
@@ -1667,10 +1797,12 @@ theorem composite_execution_stars (hρ : CompositeRelocations ρ₀ ρ₁) (hA :
     have hslot : ∀ (δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD), δ.Saturated →
         ∀ (x₀ x₂ w : Fin δ.graph.vertexCount), δ.map.vertex x₀ = 4 * k →
           δ.map.vertex x₂ = 2 * j + 1 →
-          δ.map.vertex w = compositeChoice (j + 1) (j + (j + 1) * k) (oneCutSlot (δ.map.vertex w)) := by
+          δ.map.vertex w =
+            compositeChoice (j + 1) (j + (j + 1) * k) (oneCutSlot (δ.map.vertex w)) := by
       intro δ hsat x₀ x₂ w hx₀ hx₂
       have hmk : (j + (j + 1) * k) / (j + 1) = k := by
-        rw [Nat.add_mul_div_left _ _ (show 0 < j + 1 by omega), Nat.div_eq_of_lt (Nat.lt_succ_self j),
+        rw [Nat.add_mul_div_left _ _ (show 0 < j + 1 by omega),
+          Nat.div_eq_of_lt (Nat.lt_succ_self j),
           Nat.zero_add]
       have hmj : (j + (j + 1) * k) % (j + 1) = j := by
         rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (Nat.lt_succ_self j)]
@@ -1750,9 +1882,11 @@ theorem composite_exists_occurrence (hρ : CompositeRelocations ρ₀ ρ₁) (hA
   obtain ⟨line', h₁', -⟩ := C.exists_line (hcs o).2
   have hss := C.sameSlots_of_isoRel (hcs o).2 ho
   refine ⟨o, line' 0, line' 2, ?_, ?_⟩
-  · rw [← hss (line 0) (line' 0) (by rw [h₁ 0 (show _ < 3 by decide), h₁' 0 (show _ < 3 by decide)]), hv,
+  · rw [← hss (line 0) (line' 0)
+      (by rw [h₁ 0 (show _ < 3 by decide), h₁' 0 (show _ < 3 by decide)]), hv,
       h₁ 0 (show _ < 3 by decide), e0]
-  · rw [← hss (line 2) (line' 2) (by rw [h₁ 2 (show _ < 3 by decide), h₁' 2 (show _ < 3 by decide)]), hv,
+  · rw [← hss (line 2) (line' 2)
+      (by rw [h₁ 2 (show _ < 3 by decide), h₁' 2 (show _ < 3 by decide)]), hv,
       h₁ 2 (show _ < 3 by decide), e2]
 
 /-- **Nothing is frozen in a composite's executions** (support; ledger S0.exec; H report l. 189;
@@ -1766,7 +1900,8 @@ theorem composite_nothing_frozen (hρ : CompositeRelocations ρ₀ ρ₁) (hA : 
     WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E ↔
       IsExecution DualD (fun _ => False)
         (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g)) E := by
-  have key : ∀ δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g))
+  have key : ∀ δ : LinkDiagram
+      (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g))
       DualD, δ.CorrectSaturated →
       ∀ u : ScopedEquation.PrincipalFamilySolution δ.equation,
         δ.outputStar u (cutSites (.negAtom b) (2, []) (3, [])) = δ.outputStar u (fun _ => False) :=
@@ -1799,7 +1934,8 @@ composite, every execution of the wired cut, for every representative and princi
   (`arrow_guards_apart`); `R_f` is functional (`caseArrow_functional`), so `x`'s output `y` is one,
   which both stars of `g` take, so they are one; so are the classes.
 - *Determinacy*, by `composite_output_vars`; *exhaustiveness*, from the relation, `f` and `g` being
-  exhaustive (IC6 on R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`); *membership*, by IC6 again.
+  exhaustive (IC6 on R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`); *membership*, by IC6
+  again.
 No principal unifiers are assumed. -/
 theorem composite_execution (hρ : CompositeRelocations ρ₀ ρ₁) (ha : κ a = some A)
     (hb : κ b = some B) (hc : κ c = some C) (hf : CaseArrow κ a b f) (hg : CaseArrow κ b c g)
@@ -1952,7 +2088,8 @@ theorem composite_execution (hρ : CompositeRelocations ρ₀ ρ₁) (ha : κ a 
     -- one output: `R_f` is functional
     have hyy : y = y' := hffun (w 0) y y'
       ((jointRel_singleton_iff hfsh (pairValues (w 0) y)).mp ⟨κ₁, sf₁, hsf₁, hxy⟩)
-      ((jointRel_singleton_iff hfsh (pairValues (w 0) y')).mp ⟨κ₁, sf₁, hsf₁, by rw [hw0]; exact hxy'⟩)
+      ((jointRel_singleton_iff hfsh (pairValues (w 0) y')).mp
+        ⟨κ₁, sf₁, hsf₁, by rw [hw0]; exact hxy'⟩)
     subst hyy
     -- one star of `g`: both guards meet `y`
     have hj₁ : (g j₁).isSome = true := by rw [hsg₁]; rfl
@@ -2007,7 +2144,8 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a : Nat}
 /-- **`Fixtures.idArrow` is the identity written out in `compositionUnits`** (support; ledger
 S0.sequent), by definition. -/
 theorem idArrow_eq_listStar : Fixtures.idArrow = RawConstellation.ofList [listStar
-    [LocalisedStellar.siteRay true (rootSite 0) X, LocalisedStellar.siteRay false (rootSite 1) X]] :=
+    [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) X]] :=
   rfl
 
 theorem idArrow_apply {k : Nat} {s : RawStar signature} (h : Fixtures.idArrow k = some s) :
