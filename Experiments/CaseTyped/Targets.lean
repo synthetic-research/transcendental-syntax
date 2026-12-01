@@ -48,6 +48,19 @@ parts of the definitions (the decision's requirements 1 and 5).
   execution, and every execution lies in the members' universe where `copyLaw` compares it, so the
   law cannot hold by vacuity. Proved in wave 2, in `CaseTyped.CopyLawExecutions`
   (`copyLawExecutions_holds`).
+- D-5's targets (plan §3: "D4 in × form; VDT's literal form; DT's counterexample P"), stated
+  after the review of #492 ("D5's statement-first specification (including VDT's pad condition)"),
+  none proved:
+  - `copyLawProduct` (G1.D4; DT report l. 58, l. 273, l. 285): copy in `×` form, `Diag_B ∘ f ≃_c
+    (f × f) ∘ Diag_A` at `{i : A, (3, []) : B × B}`, iff every fibre of `R_f` has at most one
+    element, for every execution and every `f × f` (`ProdTwice`);
+  - `copyLawProductExecutions` (G1.D4; the review of #474): its non-vacuity target, as
+    `copyLawExecutions` is `copyLaw`'s;
+  - `copyLawLiteral` (G1.D4; VDT report l. 292, R2): the pad-free admissible arrows are exactly the
+    pad-free non-empty candidates satisfying copy on the nose (`~ps`) and discard up to `≃_c`;
+  - `copyLawLiteralErased` (G1.D4; VDT report l. 291, R1; an addition to the brief's list, after
+    the reviews of #490 and #492): the copy pair is `~ps` iff `f` is pad-free and literally
+    determinate, and `~E` iff it is literally determinate.
 - `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
@@ -70,7 +83,12 @@ and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`
 negative singleton, the review's counterexample to the unrestricted Lemma B (the review of #474,
 issuecomment-7288615250, P1); `[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report
 l. 169; H report l. 452); VH's t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its
-output, ll. 7–10); and two rays at one `(site, sign)` counting as two.
+output, ll. 7–10); and two rays at one `(site, sign)` counting as two. D-5 adds two, statements
+only: DT's `P = [+i(x), −o(⋆), −o(⋆)]`, which satisfies both laws on the nose and is no member
+(DT report l. 83, ll. 335–340; VDT report ll. 217–223), `Fixtures.fixtureP`; and VDT's padded
+identity `[+i(x), −o(x), l]`, an admissible, exhaustive member whose copy composites are `≃_c`
+and `~E` but not `~ps` (VDT report ll. 198–205), `Fixtures.fixturePaddedIdentity`, which calibrates
+`copyLawLiteral`'s pad-freeness and the joint refinement's reading of pads.
 
 **The audit of IC2–IC6 after the correction of Lemma B** (the review of #474). The unrestricted
 Lemma B was false, so each target that its record derives from it was re-read: `copoints`,
@@ -101,11 +119,31 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
   members.
 - *Sites.* The arrows' input is `(0, [])` and their output `(1, [])`, R00's root placement of
   `⊢ A^⊥, B`; the fixtures use the same, and `(2, [])` for an R00 site or a second case-typed site.
+  The `×` form adds `(3, [])`, the output of `Diag_B ∘ f` and of `f × f`, of sort `B × B`;
+  `(4, [])`, `Diag_A`'s output; `(5, [])`, the input of `f × f` and of the projections; and
+  `(6, [])`, the projections' output, cut against `f`'s input.
+- *D-5's quantifiers* are `copyLaw`'s: every execution, and every `f × f` (`ProdTwice`, a relation
+  like an execution), with existence and adequacy in `copyLawProductExecutions`. `copyLawLiteral`
+  and `copyLawLiteralErased` read `copyLaw`'s cuts, so `copyLawExecutions` (proved) already makes
+  their quantifiers non-vacuous.
+- *The cut at `A × A`* (`Diag_A` against `f × f`) is written with the atom `a`: R00's wiring reads
+  only the cut formula's leaves (`LocalisedStellar.cutWirePairs`), one here, and the wire's
+  variable takes the site's sort, so no atom of sort `A × A` is needed.
+- *"The admissible arrows"* of VDT's R2 are read as its R7, the exhaustive admissible arrows (VDT
+  report l. 297): `RcAdmissible` and `ExhaustiveAt`. Gate 0's `RcAdmissible` alone has no
+  exhaustiveness clause, and R2 is false with it, at a partial determinate arrow (see
+  `copyLawLiteral`); the definition is not changed (the review of #492).
+- *Copy on the nose* is read in `⅋` form, `copyLaw`'s, as VDT computes it for `P` and for the
+  padded identity (VDT report l. 200, l. 218), with R00's `PlainSiteEquivalent` for `~ps` (VDT
+  report l. 10: "with pads counted, as R00's PlainSiteEquivalent counts them"). The `×` form on the
+  nose is no target: it would rest on the joint refinement's reading of pads, a choice
+  (`CaseTyped.Execution`).
 
 **Scope of each target.** As in its record: generated finite types (`genSignature`) for TFa's, DT's
 and GC's results; any sort signature for Lemma B, for IF's exactness theorem (with its hypotheses: a
 finite signature and inhabited sorts, with Z2 built into `InT`) and for `D = D_c`. Single-leaf
-stages only; `⅋`-stages and the `×` form of the copy law are later (plan §3, D-5 and "⅋-stages").
+stages only: the `×` form of the copy law is stated at the single-leaf product `B × B`
+(`copyLawProduct`), and `⅋`-stages are later (plan §3, "⅋-stages").
 Conservativity over R00 (plan §1.2 (f)) is a later target too, to be stated on the fragment common
 to R00 and R_c⁺, the payloads with no reserved constructor symbol (`NoGenCtor`), not from the
 numbering of the symbols (the review of #474).
@@ -128,7 +166,15 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
 `CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types, and
 `exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
-scope.
+scope. D-5's targets and fixtures are statements only: no proof of them exists, and none is
+claimed. Nor are DT's counting form of the criterion (every fresh variable of a one-value sort,
+DT report l. 286), the `×` form beyond R_c shape or on the nose, VDT's minimality of `P` (an
+enumeration), or `Adm(A, B)` as a definition of its own.
+
+**Choice.** D-5's statements mention `WiredCutExecution` (through `LinkDiagram.outputStar` and R00's
+`freezeRay`), `parTwice` (through `SiteRelocation.relocate`) or R00's `PlainSiteEquivalent` and
+`ErasedEquivalent` (through `forgetSite`), which use `Classical.choice`; `PadFree` and the
+fixtures' constellations use none.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
@@ -138,16 +184,20 @@ scope.
 `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
 (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
 at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and `copyLawExecutions` (G1.D4,
-both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
+both proved), `copyLawProduct`, `copyLawProductExecutions`, `copyLawLiteral` and
+`copyLawLiteralErased` (G1.D4, D-5, stated), `dEqualsDc` (G0.DDc), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
 `fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`,
-`fixtureLemmaBCounts` and `fixtureLemmaBVerdicts` proved. Support: `rootSite`, `leafSite` and
-`theorem2Formula`. Supplied here: nothing. Generated here: nothing.
+`fixtureLemmaBCounts` and `fixtureLemmaBVerdicts` proved; D-5's `fixtureP` and
+`fixturePaddedIdentity` (G1.D4), with `starP`, `pointDiscardTest` and `idArrowPadded`, stated.
+Support: `rootSite`, `leafSite`, `theorem2Formula` and `PadFree` (G1.D4). Supplied here: nothing.
+Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
-`CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
+`CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `diagStar`,
+`parTwice`, and D-5's `ProdTwice`, with the projections and the joint refinement).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -496,17 +546,17 @@ R_c-admissible and exhaustive iff every execution of `δ_B ∘ f` is `~ps` to ev
 `~ps`) and every execution of `ε_B ∘ f` is `≃_c` to `ε_A` at `{i : A}`. The cuts, sites and
 relocations are `copyLaw`'s, and `copyLawExecutions` makes the quantifiers non-vacuous.
 
-*The admissible arrows* are read as VDT's R7 (l. 297, "Define Adm(A, B) as the exhaustive admissible
-arrows"): R_c-admissible and exhaustive, which `memberIffExhaustive` (proved) makes the R_c-admissible
-members, `CaseArrow`. Gate 0's `RcAdmissible` alone has no exhaustiveness clause, and with it the
-statement is false: a partial determinate arrow, as `[+i(inl ⋆), −o(⋆)]` at `1 + 1 → 1`, is
-pad-free, R_c-admissible and literally determinate, so it satisfies copy on the nose, but it fails
-discard. *Copy on the nose* is read in `⅋` form, `copyLaw`'s, as VDT computes it for `P` (l. 218)
-and for the padded identity (l. 200). On the nose it is literal determinacy: with no pad, a
-variable permutation matching the two composites matches star `k` with star `k` (the guards are
-apart), and cannot both share and separate a fresh output variable (DT report l. 294); without
-the pad-freeness the statement is false (`Fixtures.fixturePaddedIdentity`: `δ ∘ f` carries the pad
-once, `(f ⅋ f) ∘ δ` twice). -/
+*The admissible arrows* are read as VDT's R7 (l. 297, "Define Adm(A, B) as the exhaustive
+admissible arrows"): R_c-admissible and exhaustive, which `memberIffExhaustive` (proved) makes the
+R_c-admissible members, `CaseArrow`. Gate 0's `RcAdmissible` alone has no exhaustiveness clause,
+and with it the statement is false: a partial determinate arrow, as `[+i(inl ⋆), −o(⋆)]` at
+`1 + 1 → 1`, is pad-free, R_c-admissible and literally determinate, so it satisfies copy on the
+nose, but it fails discard. *Copy on the nose* is read in `⅋` form, `copyLaw`'s, as VDT computes
+it for `P` (l. 218) and for the padded identity (l. 200). On the nose it is literal determinacy:
+with no pad, a variable permutation matching the two composites matches star `k` with star `k`
+(the guards are apart), and cannot both share and separate a fresh output variable (DT report
+l. 294); without the pad-freeness the statement is false (`Fixtures.fixturePaddedIdentity`:
+`δ ∘ f` carries the pad once, `(f ⅋ f) ∘ δ` twice). -/
 def copyLawLiteral : Prop :=
   HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →

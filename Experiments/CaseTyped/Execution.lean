@@ -10,7 +10,9 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module carries B21 and B22 of the plan
 (issuecomment-7284732686, §1.1), definitions only; Lemma A (the composite of admissible arrows, H's
-T3) is later.
+T3) is later. With D-5's specification (plan §3: "D4 in × form; VDT's literal form; DT's
+counterexample P"), it also carries the syntax that the `×` form needs and Gate 0 left out: the
+projections, the joint refinement and `f × f`.
 
 **Composition (B21).** R00's wiring `K`, one wire `[−a(z), +b(z)]` per cut pair, then ES2022
 execution of `f ⊎ K ⊎ g` with branching rays, under ES2022's duality `D` (H report ll. 187–189; VH
@@ -37,29 +39,85 @@ target `dEqualsDc` (decision of 30 November 2026, requirement 5).
 
 **The supplied syntax (B22).** The copy `δ_τ` (`copyStar`), the discard `ε_τ` (`discardStar`), the
 diagonal `Diag_τ` (`diagStar`) and `f⅋f` (`parTwice`, two relocated copies of `f`), written as
-syntax, as the synthesis's §4 supplies them (7240184179 §4; DT; VDT; H report l. 549). The joint
-refinement `f×f` is TFb's R7, defined through the executed `f∘π₁` and `f∘π₂` (DT report l. 273);
-it is left to the `×`-form of D4 (plan §3, D-5), whose spec PR adds it with the projections.
+syntax, as the synthesis's §4 supplies them (7240184179 §4; DT; VDT; H report l. 549).
+
+**The supplied syntax of the `×` form (B22; plan §3, D-5).** DT's `f×f` is "the joint refinement of
+the executed f∘π₁ and f∘π₂ (TFb R7), which is supplied" (DT report l. 273; l. 391: "f×f (the joint
+refinement rule)"), and TFb's record lists the constructions among the supplied: "The constructions
+themselves (projections, pairing, injections, copairing, !) are written down as syntax, so they are
+supplied" (TFb record 7230026267 §2, l. 59).
+- *The projections* `π₁ = [+p(pair(x, y)), −q(x)]` and `π₂ = [+p(pair(x, y)), −q(y)]`
+  (`projFirstStar`, `projSecondStar`).
+- *The joint refinement* `⟨g₁, g₂⟩` (`IsJointRefinement`), TFb's pairing: for each pair of arrow
+  stars `[+i(π₁), −o₁(t₁)]` of `g₁` and `[+i(π₂), −o₂(t₂)]` of `g₂` (`IsArrowStar`, pads allowed)
+  whose guards unify, their variables apart (`guardEquation`), one star
+  `[+i(π₁θ), −o(pair(t₁θ, t₂θ))]` (`jointStar`, with `unifiedTerm`), `θ` a principal unifier of the
+  two guards: the guards' common refinement (TFb record l. 63).
+- *`f × f`* (`ProdTwice`): a joint refinement of an execution of `f ∘ π₁` and one of `f ∘ π₂`, each
+  B21's wired cut of the projection's output against `f`'s input (DT report l. 273). With `f`'s
+  stars `[+i(π_k), −o(t_k)]` its stars are `[+p(pair(π_k, π'_l)), −o'(pair(t_k, t'_l))]`, the
+  primed copy's variables apart, and `(f × f) ∘ Diag_A` has DT's outputs `pair(t_k, t̃_k)` (DT
+  report l. 58).
 
 **Source contract.** The regime's sources, on the evidence branch
 `research/c3-judgment-evidence` at 934b2761, cited by the plan's labels (§0): TFa's brief, H's
 brief and report, VH's report, and the executors `vh`, `tfsorts`, `gvh` and `rc`, with their
 line numbers; the #58 records by comment id. Where the text and the scripts differ, the text
-is followed, with the plan's choices (§§1.4–1.5).
+is followed, with the plan's choices (§§1.4–1.5). D-5's syntax follows DT's final report (§0,
+ll. 54–80, with l. 58; §1.8, ll. 268–300, with l. 273; §2, l. 391), VDT's final report (claim 4c,
+ll. 198–205, with l. 201; claim 4f, ll. 217–223, with l. 220) and TFb's record (7230026267 §2,
+ll. 59 and 63). TFb's report, which states R7, is not among this specification's sources (it is on
+the evidence branch): the rule is transcribed from its uses, as the choices below say.
 
 **What is not claimed.** That an execution exists, is unique up to presentation, or freezes
 nothing on admissible arrows (H's T3), nor that `D = D_c` on cut unions (`dEqualsDc`): theorems
-to come. Lemma A, the composite of admissible arrows, is wave 2.
+to come. Lemma A, the composite of admissible arrows, is wave 2. Nor that a joint refinement or an
+`f × f` exists (each needs principal unifiers, and arrow stars), is unique up to presentation, or
+is R_c-shaped or a member; nor pairing's β and η (TFb's G5, record ll. 61–65) or the universal
+property of products. The `×` form of the copy law is a target (`copyLawProduct`, with its
+non-vacuity target `copyLawProductExecutions`, in `CaseTyped.Targets`).
+
+**Choices made here, where the sources leave them open** (D-5's syntax).
+- *Pads are dropped by the joint refinement* (`jointStar`): VDT reads DT's rule so, "Diag∘f keeps
+  the pad, while DT's f×f drops it (or doubles it, if pads are kept)" (VDT report l. 201). The other
+  reading would keep both stars' pads. `≃_c` and `~E` do not see the difference (pads enter no
+  shadow, and `~E` erases them); `~ps` does, and `Fixtures.fixturePaddedIdentity` pins the reading
+  taken.
+- *The rule, from its uses*: for each pair of stars whose guards unify, the guards refined by a most
+  general unifier and the outputs paired (TFb record l. 63, "the common refinement"; IK report
+  l. 330, "A × B is a product, with π_i and ⟨f, g⟩ the joint refinement"; TS record 7229504670
+  l. 68, "the pairing written as a joint refinement"). The joint star's guard is the first guard's
+  image, which is the second's too; the first operand's output comes first in the pair.
+- *Its domain* is the arrow stars, one `+` ray at the input, one `−` ray at the output, and pads
+  (`IsArrowStar`): "the joint refinement needs one output per star" (VDT report l. 220). Outside it
+  no constellation is a joint refinement, so DT's `P` has no `P × P` (`Fixtures.fixtureP`).
+- *A relation*, as `IsExecution` is: the stars correspond one to one to the pairs whose guards
+  unify, each a variant of their joint star under some principal unifier
+  (`ScopedEquation.PrincipalUnifier`, at the scope `Fin 2`). No unifier is chosen.
+- *`f × f` keeps `f`'s sites*: each execution cuts the projection's output against `f`'s own input,
+  so no relocation enters, unlike `parTwice`, and the joint refinement keeps the two copies'
+  variables apart by scopes. The sites are parameters of `ProdTwice A p w w' o o'`: the cut formula
+  `A`, the projections' input `p`, the cut vertices `w` and `w'`, `f`'s output `o`, and the output
+  `o'` of `f × f`.
+- *Variables*: in the projections `x` is `X` and `y` the variable `1`, each with its factor's sort,
+  sorts being per star (`StarTyped`).
+
+**Choice.** `LinkDiagram.outputRay` and `outputStar` use `Classical.choice`, through R00's
+`freezeRay`, and so do `IsExecution`, `WiredCutExecution` and `ProdTwice`, which mention them;
+`parTwice` uses it through `SiteRelocation.relocate`. The projections, `IsArrowStar`,
+`guardEquation`, `unifiedTerm`, `jointStar` and `IsJointRefinement` use none.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.exec (B21; H report ll. 187–189, T3
-ll. 257–289; VH report §1.2; vh ll. 474–520; rc ll. 496–515), S1.syntax (B22: δ, ε and f⅋f, written
-as syntax; synthesis 7240184179 §4) and S1.wire (B21's wiring, R00's `cutWirePairs`). Lean-only:
+ll. 257–289; VH report §1.2; vh ll. 474–520; rc ll. 496–515), S1.syntax (B22: δ, ε, Diag and f⅋f,
+and the `×` form's projections, joint refinement and f × f, written as syntax; synthesis 7240184179
+§4; DT report l. 273, l. 391; TFb record 7230026267 §2, l. 59) and S1.wire (B21's wiring, R00's
+`cutWirePairs`). Support: `IsArrowStar`, `guardEquation` and `unifiedTerm` (S1.syntax). Lean-only:
 L.hMGU (`HMGU`). Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours`; `LocalisedStellar.CutWirings`, for R00's wires
 (`cutWirePairs`); `LocalisedStellar.Freezing`, for `freezeRay`; `FinitePrincipalMGUExistence`, for
-`ScopedEquation.SingleEquationMGUExists`, with `ScopedEquation.PrincipalFamilySolution` and
-`ScopeCode` in its import closure.
+`ScopedEquation.SingleEquationMGUExists`, with `ScopedEquation.PrincipalFamilySolution`,
+`ScopedEquation.PrincipalUnifier` and `ScopeCode` in its import closure.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
