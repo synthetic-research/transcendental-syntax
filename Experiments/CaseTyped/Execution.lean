@@ -77,9 +77,8 @@ brief and report, VH's report, and the executors `vh`, `tfsorts`, `gvh` and `rc`
 line numbers; the #58 records by comment id. Where the text and the scripts differ, the text
 is followed, with the plan's choices (§§1.4–1.5). D-5's syntax follows DT's final report (§0,
 ll. 54–80, with l. 58; §1.8, ll. 268–300, with l. 273; §2, l. 391), VDT's final report (claim 4c,
-ll. 198–205, with l. 201; claim 4f, ll. 217–223, with l. 220) and TFb's record (7230026267 §2,
-ll. 59 and 63). TFb's report, which states R7, is not among this specification's sources (it is on
-the evidence branch): the rule is transcribed from its uses, as the choices below say.
+ll. 198–205, with l. 201; claim 4f, ll. 217–223, with l. 220), TFb's final report, which states
+R7 (§1.3, ll. 165–168), and TFb's record (7230026267 §2, ll. 59 and 63).
 
 **What is not claimed.** That an execution exists, is unique up to presentation, or freezes
 nothing on admissible arrows (H's T3), nor that `D = D_c` on cut unions (`dEqualsDc`): theorems
@@ -95,11 +94,14 @@ non-vacuity target `copyLawProductExecutions`, in `CaseTyped.Targets`).
   reading would keep both stars' pads. `≃_c` and `~E` do not see the difference (pads enter no
   shadow, and `~E` erases them); `~ps` does, and `Fixtures.fixturePaddedIdentity` pins the reading
   taken.
-- *The rule, from its uses*: for each pair of stars whose guards unify, the guards refined by a most
-  general unifier and the outputs paired (TFb record l. 63, "the common refinement"; IK report
-  l. 330, "A × B is a product, with π_i and ⟨f, g⟩ the joint refinement"; TS record 7229504670
-  l. 68, "the pairing written as a joint refinement"). The joint star's guard is the first guard's
-  image, which is the second's too; the first operand's output comes first in the pair.
+- *The rule* is TFb's R7: "⟨f,g⟩ := the joint refinement {[+p(φθ), −q(pair(tθ, uθ)))] : θ =
+  mgu(φ, γ)}", for the stars `[+p(φ), −q(t)]` of `f` and `[+p(γ), −q(u)]` of `g`, with the
+  projections `π₁ = [+p(pair(x,y)), −q(x)]` "and π₂ likewise" (TFb report ll. 167–168; also TFb
+  record l. 63, "the common refinement"; IK report l. 330, "A × B is a product, with π_i and ⟨f, g⟩
+  the joint refinement"; TS record 7229504670 l. 68, "the pairing written as a joint refinement").
+  So the joint star's guard is the first guard's image, which is the second's too, and the first
+  operand's output comes first in the pair. R7 is stated for two-ray stars, one input and one
+  output; how pads are treated, and the domain, are the choices above and below.
 - *Its domain* is the arrow stars, one `+` ray at the input, one `−` ray at the output, and pads
   (`IsArrowStar`): "the joint refinement needs one output per star" (VDT report l. 220). Outside it
   no constellation is a joint refinement, so DT's `P` has no `P × P` (`Fixtures.fixtureP`).
@@ -122,10 +124,10 @@ non-vacuity target `copyLawProductExecutions`, in `CaseTyped.Targets`).
 **Ledger** (plan §4). Scope: base. Supplied here: S0.exec (B21; H report ll. 187–189, T3
 ll. 257–289; VH report §1.2; vh ll. 474–520; rc ll. 496–515), S1.syntax (B22: δ, ε, Diag and f⅋f,
 and the `×` form's projections, joint refinement and f × f, written as syntax; synthesis 7240184179
-§4; DT report l. 273, l. 391; TFb record 7230026267 §2, l. 59) and S1.wire (B21's wiring, R00's
-`cutWirePairs`). Lean-only: L.hMGU (`HMGU`). Support: `IsArrowStar`, `guardEquation` and
-`unifiedTerm` (S1.syntax); and, proved, the output-star lemmas above (S0.exec), with the rows they
-had in `CaseTyped.CopyLaw`. Generated here: nothing.
+§4; DT report l. 273, l. 391; TFb report l. 168; TFb record 7230026267 §2, l. 59) and S1.wire
+(B21's wiring, R00's `cutWirePairs`). Lean-only: L.hMGU (`HMGU`). Support: `IsArrowStar`,
+`guardEquation` and `unifiedTerm` (S1.syntax); and, proved, the output-star lemmas above (S0.exec),
+with the rows they had in `CaseTyped.CopyLaw`. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours`, and through it `LinkDiagram.nodup_freePorts`
 (`CaseTyped.Diagrams`), which `LinkDiagram.freePortAt_injective` uses;
@@ -330,12 +332,13 @@ def unifiedTerm {π₁ π₂ : Term signature}
     (ScopedTerm.subst u.substitution (ScopedTerm.fromTerm v t))
 
 /-- **The joint star of `[+i(π₁), −o₁(t₁)]` and `[+i(π₂), −o₂(t₂)]`**, `[+i(π₁θ), −o(pair(t₁θ,
-t₂θ))]` (B22; ledger S1.syntax; TFb's R7, as DT report l. 273 and l. 391 use it): `θ` is the
-principal unifier `u` of the two guards, their variables apart, so the guard is the guards' common
-refinement (TFb record 7230026267 l. 63: "π_i∘⟨f₁, f₂⟩ ≃_c f_i. This is ~ps only when f_i's guards
-are already the common refinement"); `π₁θ` is also `π₂θ`, `u` solving the equation. The outputs are
-paired at `o`, the first star's first; pads are dropped (DT's rule, as VDT report l. 201 reads it:
-"DT's f×f drops it"). -/
+t₂θ))]` (B22; ledger S1.syntax; TFb's R7, TFb report l. 168, "{[+p(φθ), −q(pair(tθ, uθ)))] :
+θ = mgu(φ, γ)}", as DT report l. 273 and l. 391 use it): `θ` is the principal unifier `u` of
+the two guards, their variables apart, so the guard is the guards' common refinement (TFb record
+7230026267 l. 63: "π_i∘⟨f₁, f₂⟩ ≃_c f_i. This is ~ps only when f_i's guards are already the common
+refinement"); `π₁θ` is also `π₂θ`, `u` solving the equation. The outputs are paired at `o`, the
+first star's first; pads are dropped (DT's rule, as VDT report l. 201 reads it: "DT's f×f drops
+it"). -/
 def jointStar (i o : StableSite) {π₁ π₂ : Term signature}
     (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) (t₁ t₂ : Term signature) :
     RawStar signature :=
@@ -343,14 +346,15 @@ def jointStar (i o : StableSite) {π₁ π₂ : Term signature}
     LocalisedStellar.siteRay false o (pairTerm (unifiedTerm u 0 t₁) (unifiedTerm u 1 t₂))]
 
 /-- **`F` is the joint refinement `⟨g₁, g₂⟩`**, from the input `i` to `o` (B22; ledger S1.syntax;
-TFb's R7, the pairing that TFb's record lists among the supplied constructions, 7230026267 §2,
-l. 59; DT report l. 273, l. 391; IK report l. 330, "A × B is a product, with π_i and ⟨f, g⟩ the
-joint refinement"): every star of `g₁` is an arrow star at `i → o₁` and every star of `g₂` one at
-`i → o₂`, up to pads (VDT report l. 220: "the joint refinement needs one output per star"); and
-the stars of `F` correspond one to one to the pairs of stars of `g₁` and `g₂` whose guards unify,
-their variables apart, each a variant of their `jointStar` under a principal unifier of the two
-guards. It is a relation, as `IsExecution` is, so no choice of unifier enters the definition; that
-a joint refinement exists needs principal unifiers (`HMGU`, at the scope `Fin 2`). -/
+TFb's R7, TFb report l. 168, the pairing that TFb's record lists among the supplied constructions,
+7230026267 §2, l. 59; DT report l. 273, l. 391; IK report l. 330, "A × B is a product, with π_i
+and ⟨f, g⟩ the joint refinement"): every star of `g₁` is an arrow star at `i → o₁` and every star
+of `g₂` one at `i → o₂`, up to pads (VDT report l. 220: "the joint refinement needs one output per
+star"); and the stars of `F` correspond one to one to the pairs of stars of `g₁` and `g₂` whose
+guards unify, their variables apart, each a variant of their `jointStar` under a principal unifier
+of the two guards. It is a relation, as `IsExecution` is, so no choice of unifier enters the
+definition; that a joint refinement exists needs principal unifiers (`HMGU`, at the scope
+`Fin 2`). -/
 def IsJointRefinement (i o₁ o₂ o : StableSite) (g₁ g₂ F : RawConstellation signature) : Prop :=
   (∀ k : g₁.Occurrence, ∃ π t, IsArrowStar i o₁ (g₁.starAt k) π t) ∧
     (∀ k : g₂.Occurrence, ∃ π t, IsArrowStar i o₂ (g₂.starAt k) π t) ∧
