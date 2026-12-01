@@ -4,13 +4,15 @@ import Experiments.CaseTyped.ErasureInvariance
 import Experiments.CaseTyped.TreeCalibration
 
 /-!
-# R_c⁺: `~E ⇒ ≃_c`, calibrated
+# R_c⁺: `~E ⇒ ≃_c` and VH's t7 (c2), calibrated
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module calibrates F2's corollary `~E ⇒ ≃_c` between typed
 constellations (`equivC_of_erasedEquivalent`, in `CaseTyped.ErasureInvariance`), as the review of
 #483 asks (P2): two regressions which together show that both of its typing hypotheses are needed.
+It also proves the fixture `Fixtures.fixtureT7c2` (VH's t7 (c2)), whose `~E` clause is F2's and
+whose verdict is F3's (the review of #481, §3, and of #483, P2: positive calibration debt).
 
 **What it proves.**
 - *Pad-only stars, with blank multiplicity* (`Fixtures.erasure_padOnly_regression`): R00's erasure
@@ -23,12 +25,20 @@ constellations (`equivC_of_erasedEquivalent`, in `CaseTyped.ErasureInvariance`),
   `{o : 1}`, `[+o(x), x]` erases to `ε = [+o(x)]`; `ε` is typed and passes the point `[−o(⋆)]`,
   while `[+o(x), x]`, whose `x` is sorted at `o` and occurs in a pad, is ill-sorted and fails every
   test: the second typing hypothesis is needed.
+- *VH's t7 (c2)* (`Fixtures.fixtureT7c2_holds`): the member `[+i(â), −y(l), −y(r)] ⊎
+  [+i(b̂), −y(l), −y(r)]` and its presentation with the second alternative's `−y` rays swapped are
+  `~E` (`Fixtures.t7_presentationEquivalent`); both are typed, so they get one verdict against
+  `[−i(v)] ⊎ [+y(l)]` (`psh_iff_of_erasedEquivalent`); and the first passes, through the tree lemma
+  (`pSh_of_tree_of_labelled`): the pair is in the universe, its skeleton is a tree (the split with
+  the test's two stars at its two bundles), `BundleRaysApart` and `BundleRaysReached` hold (only
+  `−y(l)` of each alternative has a partner), and `Fixtures.t7Diagram` is correct and saturated.
 - *Support*: the erasure of a constellation given by lists (`Fixtures.erasePlain_stars`), and a pair
   of the universe whose rays are all plain and which has one star passes (`psh_of_plain_single`).
 
 **Source contract.** VH's repair 6 (VH report l. 281: "≃_c ⊇ ~E: holds between typed
 constellations, or with plain rays exempt from sorting"); the plain-ray gap (VH report l. 31, row
-7b); the review of #483, P2.
+7b); VH's t7 (c2) (VH report l. 253; repair 7, l. 282; `VH-t7_common.py` ll. 75–83); the reviews
+of #481, §3, and #483, P2.
 
 **What is not claimed.** That `~E ⇒ ≃_c` fails for typed constellations: it holds
 (`equivC_of_erasedEquivalent`). The other form of repair 6, with plain rays exempt from sorting.
@@ -343,6 +353,453 @@ theorem erasure_sharedPad_regression :
     (pshSymm_holds genSignature locUnit _ _).mp (psh_point_discardStar hτ (Γ := fun _ => none)
       InTWith.unit)
   exact not_typed_sharedPad ((h _ fixtureNegativeSingleton_holds.1).mp hp).1.core.member.1
+
+/-! ## VH's t7 (c2): two `~E`-equal splits, one verdict (`fixtureT7c2`) -/
+
+/-- **The rays of t7's union** (calibration; ledger S0.psh). -/
+theorem t7_rayRef {k p : Nat} {x : Term signature}
+    (h : (pairUnion (stars [t7Alt1, t7Alt2]) t7Test).rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatA) ∨
+    (k = 0 ∧ p = 1 ∧ x = minusRay (rootSite 1) lTerm) ∨
+    (k = 0 ∧ p = 2 ∧ x = minusRay (rootSite 1) rTerm) ∨
+    (k = 2 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatB) ∨
+    (k = 2 ∧ p = 1 ∧ x = minusRay (rootSite 1) lTerm) ∨
+    (k = 2 ∧ p = 2 ∧ x = minusRay (rootSite 1) rTerm) ∨
+    (k = 1 ∧ p = 0 ∧ x = minusRay (rootSite 0) X) ∨
+    (k = 3 ∧ p = 0 ∧ x = plusRay (rootSite 1) lTerm) := by
+  rw [t7Test, rayRef_pair_iff] at h
+  simpa only [t7Alt1, t7Alt2, pairTable, sideTable, rowTable, List.cons_append, List.nil_append,
+    List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false, Nat.reduceAdd] using h
+
+/-- **The partners of t7's union** (calibration; ledger S0.duality): `+i` of each alternative and
+`−i(v)`, and `−y(l)` of each alternative and `+y(l)`; the `−y(r)` rays have none. -/
+theorem t7_partnerC {k p j q : Nat}
+    (h : PartnerC locBR00 (pairUnion (stars [t7Alt1, t7Alt2]) t7Test) k p j q) :
+    (k = 0 ∧ p = 0 ∧ j = 1 ∧ q = 0) ∨ (k = 2 ∧ p = 0 ∧ j = 1 ∧ q = 0) ∨
+    (k = 0 ∧ p = 1 ∧ j = 3 ∧ q = 0) ∨ (k = 2 ∧ p = 1 ∧ j = 3 ∧ q = 0) ∨
+    (k = 1 ∧ p = 0 ∧ j = 0 ∧ q = 0) ∨ (k = 1 ∧ p = 0 ∧ j = 2 ∧ q = 0) ∨
+    (k = 3 ∧ p = 0 ∧ j = 0 ∧ q = 1) ∨ (k = 3 ∧ p = 0 ∧ j = 2 ∧ q = 1) := by
+  obtain ⟨x, y, hx, hy, hd⟩ := h
+  rcases t7_rayRef hx with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  rcases t7_rayRef hy with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  simp_all [dualC_siteRay_iff, rootSite_eq_iff, locBR00_not_caseTyped_one, not_unifiable_l_r,
+    not_unifiable_r_l]
+
+/-- **The alternatives of t7**: the member's two stars, of its split at `i` (calibration; ledger
+S0.H3c). -/
+theorem t7_altIn {k : Nat} {d : StableSite} :
+    AltIn locBR00 (stars [t7Alt1, t7Alt2]) t7Test k d ↔ (k = 0 ∨ k = 2) ∧ d = rootSite 0 := by
+  rw [t7Test, altIn_pair_iff]
+  constructor
+  · rintro ⟨hc, ⟨p, t, h⟩, -⟩
+    rcases t7_rayRef (rayRef_pair_iff.mpr h) with ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+      ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ <;>
+    obtain ⟨hb, rfl, -⟩ := LocalisedStellar.siteRay_inj he <;>
+    first
+    | exact absurd hb (by decide)
+    | exact absurd hc locBR00_not_caseTyped_one
+    | exact ⟨.inl rfl, rfl⟩
+    | exact ⟨.inr rfl, rfl⟩
+  · rintro ⟨hk | hk, rfl⟩ <;> subst hk
+    · exact ⟨locBR00_caseTyped_zero, ⟨0, hatA, rayRef_pair_iff.mp rfl⟩, 2, 0, hatB, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+    · exact ⟨locBR00_caseTyped_zero, ⟨0, hatB, rayRef_pair_iff.mp rfl⟩, 0, 0, hatA, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+
+theorem t7_altIn_unique {k : Nat} {d d' : StableSite}
+    (h : AltIn locBR00 (stars [t7Alt1, t7Alt2]) t7Test k d)
+    (h' : AltIn locBR00 (stars [t7Alt1, t7Alt2]) t7Test k d') : d' = d :=
+  (t7_altIn.mp h').2.trans (t7_altIn.mp h).2.symm
+
+theorem t7_not_altIn_test {k : Nat} (hk : k = 1 ∨ k = 3) (d : StableSite) :
+    ¬ AltIn locBR00 (stars [t7Alt1, t7Alt2]) t7Test k d := fun h => by
+  have := (t7_altIn.mp h).1
+  exfalso
+  omega
+
+/-- **The keys of t7's partners** (calibration; ledger S0.H3c): the member's bundles `(i, +)` and
+`(y, −)`, facing the test's two stars. -/
+theorem t7_skelOf_partner {k p j q : Nat} {K K₁ : SkelKey}
+    (hp : PartnerC locBR00 (pairUnion (stars [t7Alt1, t7Alt2]) t7Test) k p j q)
+    (hk : SkelOf locBR00 (stars [t7Alt1, t7Alt2]) t7Test k p K)
+    (hj : SkelOf locBR00 (stars [t7Alt1, t7Alt2]) t7Test j q K₁) :
+    (K = .bundle false (rootSite 0) (rootSite 0) true ∧ K₁ = .ray 1 0) ∨
+    (K = .ray 1 0 ∧ K₁ = .bundle false (rootSite 0) (rootSite 0) true) ∨
+    (K = .bundle false (rootSite 0) (rootSite 1) false ∧ K₁ = .ray 3 0) ∨
+    (K = .ray 3 0 ∧ K₁ = .bundle false (rootSite 0) (rootSite 1) false) := by
+  have mem : ∀ {k p K b ℓ t}, (k = 0 ∨ k = 2) →
+      (pairUnion (stars [t7Alt1, t7Alt2]) t7Test).rayRef k p =
+        some (LocalisedStellar.siteRay b ℓ t) →
+      SkelOf locBR00 (stars [t7Alt1, t7Alt2]) t7Test k p K → K = .bundle false (rootSite 0) ℓ b :=
+    fun {k p K b ℓ t} hk hr h => by
+      have hd := t7_altIn.mpr ⟨hk, rfl⟩
+      have := (skelOf_iff_of_altIn hd (fun _ h => t7_altIn_unique hd h) hr K).mp h
+      rw [this, show sideOf k = false by rcases hk with rfl | rfl <;> rfl]
+  have tst : ∀ {k p K}, (k = 1 ∨ k = 3) →
+      SkelOf locBR00 (stars [t7Alt1, t7Alt2]) t7Test k p K → K = .ray k p :=
+    fun hk h => (skelOf_iff_of_not_altIn (t7_not_altIn_test hk) _).mp h
+  rcases t7_partnerC hp with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩
+  · exact .inl ⟨mem (.inl rfl) rfl hk, tst (.inl rfl) hj⟩
+  · exact .inl ⟨mem (.inr rfl) rfl hk, tst (.inl rfl) hj⟩
+  · exact .inr (.inr (.inl ⟨mem (.inl rfl) rfl hk, tst (.inr rfl) hj⟩))
+  · exact .inr (.inr (.inl ⟨mem (.inr rfl) rfl hk, tst (.inr rfl) hj⟩))
+  · exact .inr (.inl ⟨tst (.inl rfl) hk, mem (.inl rfl) rfl hj⟩)
+  · exact .inr (.inl ⟨tst (.inl rfl) hk, mem (.inr rfl) rfl hj⟩)
+  · exact .inr (.inr (.inr ⟨tst (.inr rfl) hk, mem (.inl rfl) rfl hj⟩))
+  · exact .inr (.inr (.inr ⟨tst (.inr rfl) hk, mem (.inr rfl) rfl hj⟩))
+
+/-- **A `+` ray of one of t7's member's stars** (calibration; ledger S0.H3c). -/
+theorem t7_guardAt_member {i p : Nat} {d : StableSite} {g : Term signature}
+    (h : GuardAt (stars [t7Alt1, t7Alt2]) i d p g) :
+    p = 0 ∧ ((i = 0 ∧ g = hatA) ∨ (i = 1 ∧ g = hatB)) := by
+  have h' : (pairUnion (stars [t7Alt1, t7Alt2]) t7Test).rayRef (2 * i) p =
+      some (LocalisedStellar.siteRay true d g) := by
+    rw [rayRef_pairUnion_even]
+    exact h
+  rcases t7_rayRef h' with ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ <;>
+  obtain ⟨hb, -, hg⟩ := LocalisedStellar.siteRay_inj he <;>
+  first
+  | exact absurd hb (by decide)
+  | (exfalso; omega)
+  | exact ⟨rfl, .inl ⟨by omega, hg⟩⟩
+  | exact ⟨rfl, .inr ⟨by omega, hg⟩⟩
+
+/-- **H3_c on t7** (calibration; ledger S0.H3c): the split at `i` is well-shaped, the test has no
+alternative, and each bundle faces one star. -/
+theorem t7_h3c : H3c locBR00 (stars [t7Alt1, t7Alt2]) t7Test where
+  splitsMember :=
+    { oneGuard := fun _ _ _ _ _ _ _ h h' =>
+        (t7_guardAt_member h).1.trans (t7_guardAt_member h').1.symm
+      disjoint := fun _ _ _ _ _ hne _ _ _ _ h h' => by
+        rcases (t7_guardAt_member h).2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+          rcases (t7_guardAt_member h').2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact absurd rfl hne
+        · exact not_unifiable_hatA_hatB
+        · exact not_unifiable_hatB_hatA
+        · exact absurd rfl hne
+      oneSplit := fun i d d' hi hi' =>
+        (t7_altIn.mp (altIn_member (T := t7Test) |>.mpr hi)).2.trans
+          (t7_altIn.mp (altIn_member (T := t7Test) |>.mpr hi')).2.symm
+      even := fun i i' d s s' hi hi' hs hs' => by
+        have h₁ := (t7_altIn.mp (altIn_member (T := t7Test) |>.mpr hi)).1
+        have h₂ := (t7_altIn.mp (altIn_member (T := t7Test) |>.mpr hi')).1
+        obtain ⟨r, hr, rfl⟩ := stars_eq_some hs
+        obtain ⟨r', hr', rfl⟩ := stars_eq_some hs'
+        have hi0 : i = 0 ∨ i = 1 := by
+          rcases h₁ with hk | hk
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+        have hi0' : i' = 0 ∨ i' = 1 := by
+          rcases h₂ with hk | hk
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+        rcases hi0 with rfl | rfl <;> rcases hi0' with rfl | rfl <;>
+        obtain rfl := (Option.some.inj hr).symm <;> obtain rfl := (Option.some.inj hr').symm <;>
+        exact evenProfiles_listStar
+          ⟨sameSignedSite_siteRay, sameSignedSite_siteRay, sameSignedSite_siteRay, trivial⟩ }
+  splitsTest := splitsWellShaped_of_noAlt fun i d hi => by
+    have := (t7_altIn.mp (altIn_test (M := stars [t7Alt1, t7Alt2]) |>.mpr hi)).1
+    exfalso
+    omega
+  skeleton k p k' p' j q j' q' K K₁ K₂ hk hk' hp hp' hj hj' := by
+    rcases t7_skelOf_partner hp hk hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    rcases t7_skelOf_partner hp' hk' hj' with ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ <;>
+    first | rfl | exact absurd h (by decide)
+  oneRayPerStar k p j q q' hp hp' := by
+    have h₁ := t7_partnerC hp
+    have h₂ := t7_partnerC hp'
+    omega
+
+/-- **`â` is a value of `B`** (calibration; ledger S0.pres). -/
+theorem isValue_hatA : IsValue b4Signature sortB hatA :=
+  InTWith.base (S := b4Signature) (c := B4Ctor.a) (us := Fin.elim0) fun i => i.elim0
+
+/-- **t7's member, in either order of its second alternative, is typed at `locBR00`**
+(calibration; ledger S0.universe). -/
+theorem t7_typed_member {l : List (Term signature)} (hl : l = t7Alt2 ∨ l = t7Alt2r) :
+    Typed b4Signature locBR00 (stars [t7Alt1, l]) :=
+  typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+    rcases hl with rfl | rfl <;> rcases hs with rfl | rfl <;>
+      simp only [t7Alt1, t7Alt2, t7Alt2r, List.mem_cons, List.not_mem_nil, or_false] at hr <;>
+      rcases hr with rfl | rfl | rfl
+    all_goals first
+      | exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl inT_hatA
+      | exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl inT_hatB
+      | exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl (r00Payload_branch _)⟩
+
+/-- **t7's test is typed at `locBR00`** (calibration; ledger S0.universe): `v` of sort `B`. -/
+theorem t7_typed_test : Typed b4Signature locBR00 t7Test :=
+  typed_stars fun s hs => by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+    rcases hs with rfl | rfl
+    · refine ⟨fun x => if x = 0 then some sortB else none, fun r hr => ?_⟩
+      rw [List.mem_singleton.mp hr]
+      exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl
+        (InTWith.var ⟨rfl, ⟨hatA, isValue_hatA⟩⟩)
+    · refine ⟨fun _ => none, fun r hr => ?_⟩
+      rw [List.mem_singleton.mp hr]
+      exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl (r00Payload_branch _)
+
+/-- **The stars of t7's union** (calibration; ledger S0.psh). -/
+theorem t7_occurs {k : Nat} (h : Occurs (pairUnion (stars [t7Alt1, t7Alt2]) t7Test) k) :
+    k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by
+  have h' := occurs_pair_iff.mp (show Occurs (pairUnion (stars [t7Alt1, t7Alt2])
+    (stars [[minusRay (rootSite 0) X], [plusRay (rootSite 1) lTerm]])) k from h)
+  simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd] at h'
+  rcases h' with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩
+  · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+    · exact .inl (by omega)
+    · exact .inr (.inr (.inl (by omega)))
+  · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+    · exact .inr (.inl (by omega))
+    · exact .inr (.inr (.inr (by omega)))
+
+/-- **t7's skeleton is a tree: the member's split, with the test's two stars at its two bundles**
+(calibration; ledger S0.H3c). -/
+theorem t7_skeletonTree : SkeletonTree locBR00 (stars [t7Alt1, t7Alt2]) t7Test := by
+  have hlink : ∀ {K K'}, SkelLink locBR00 (stars [t7Alt1, t7Alt2]) t7Test K K' →
+      (K = .bundle false (rootSite 0) (rootSite 0) true ∧ K' = .ray 1 0) ∨
+      (K = .ray 1 0 ∧ K' = .bundle false (rootSite 0) (rootSite 0) true) ∨
+      (K = .bundle false (rootSite 0) (rootSite 1) false ∧ K' = .ray 3 0) ∨
+      (K = .ray 3 0 ∧ K' = .bundle false (rootSite 0) (rootSite 1) false) :=
+    fun ⟨_, _, _, _, hk, hj, hp⟩ => t7_skelOf_partner hp hk hj
+  have hd : AltIn locBR00 (stars [t7Alt1, t7Alt2]) t7Test 0 (rootSite 0) := t7_altIn.mpr ⟨.inl rfl, rfl⟩
+  refine skeletonTree_of_star (.alt false (rootSite 0)) (fun K K' h => ?_)
+    (fun K₁ K₁' K₂ K₂' h₁ h₂ hv hC => ?_) (fun V ⟨k, hk, hV⟩ => ?_)
+  · rcases hlink h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact .inl ⟨rfl, by decide⟩
+    · exact .inr ⟨by decide, rfl⟩
+    · exact .inl ⟨rfl, by decide⟩
+    · exact .inr ⟨by decide, rfl⟩
+  · rcases hlink h₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    first
+    | exact absurd rfl hC
+    | (rcases hlink h₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        first | exact ⟨rfl, rfl⟩ | exact absurd hv (by decide))
+  · rcases t7_occurs hk with rfl | rfl | rfl | rfl
+    · exact .inl ((vertexLabelOf_iff_of_altIn hd (fun _ h => t7_altIn_unique hd h) V).mp hV)
+    · have hV' := (vertexLabelOf_iff_of_noAlt (t7_not_altIn_test (.inl rfl)) V).mp hV
+      subst hV'
+      exact .inr ⟨_, _, ⟨0, 0, 1, 0,
+        (skelOf_iff_of_altIn (t := hatA) hd (fun _ h => t7_altIn_unique hd h) rfl _).mpr rfl,
+        (skelOf_iff_of_not_altIn (t7_not_altIn_test (.inl rfl)) _).mpr rfl,
+        ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_hatA, plainTerm_X,
+          .inl locBR00_caseTyped_zero⟩⟩⟩, rfl, rfl⟩
+    · have hd' := t7_altIn.mpr ⟨.inr rfl, rfl⟩
+      exact .inl ((vertexLabelOf_iff_of_altIn hd' (fun _ h => t7_altIn_unique hd' h) V).mp hV)
+    · have hV' := (vertexLabelOf_iff_of_noAlt (t7_not_altIn_test (.inr rfl)) V).mp hV
+      subst hV'
+      exact .inr ⟨_, _, ⟨0, 1, 3, 0,
+        (skelOf_iff_of_altIn (t := lTerm) hd (fun _ h => t7_altIn_unique hd h) rfl _).mpr rfl,
+        (skelOf_iff_of_not_altIn (t7_not_altIn_test (.inr rfl)) _).mpr rfl,
+        ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _,
+          plainTerm_branchTerm _, .inr (unifiable_refl _)⟩⟩⟩, rfl, rfl⟩
+
+/-- **The rays with partners of t7** (calibration; ledger S0.duality). -/
+theorem t7_hasPartner {k p : Nat}
+    (h : HasPartner locBR00 (pairUnion (stars [t7Alt1, t7Alt2]) t7Test) k p) :
+    ((k = 0 ∨ k = 2) ∧ (p = 0 ∨ p = 1)) ∨ ((k = 1 ∨ k = 3) ∧ p = 0) := by
+  obtain ⟨j, q, hp⟩ := h
+  rcases t7_partnerC hp with ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ |
+    ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩
+  · exact .inl ⟨.inl rfl, .inl rfl⟩
+  · exact .inl ⟨.inr rfl, .inl rfl⟩
+  · exact .inl ⟨.inl rfl, .inr rfl⟩
+  · exact .inl ⟨.inr rfl, .inr rfl⟩
+  · exact .inr ⟨.inl rfl, rfl⟩
+  · exact .inr ⟨.inl rfl, rfl⟩
+  · exact .inr ⟨.inr rfl, rfl⟩
+  · exact .inr ⟨.inr rfl, rfl⟩
+
+/-- **t7 has `BundleRaysApart` and `BundleRaysReached`** (calibration; ledger S0.H3c): in each
+alternative only `−y(l)` of the bundle `(y, −)` has a partner, and each alternative has it. -/
+theorem t7_bundleRays :
+    BundleRaysApart locBR00 (stars [t7Alt1, t7Alt2]) t7Test ∧
+      BundleRaysReached locBR00 (stars [t7Alt1, t7Alt2]) t7Test := by
+  refine ⟨fun k d p p' b ℓ t t' hd hr hr' hp hp' => ?_,
+    fun k k' d p b ℓ t hd hd' _ hr hp => ?_⟩
+  · have hk := (t7_altIn.mp hd).1
+    rcases t7_hasPartner hp with ⟨-, hp0 | hp1⟩ | ⟨hk', -⟩ <;>
+      rcases t7_hasPartner hp' with ⟨-, hp0' | hp1'⟩ | ⟨hk'', -⟩
+    all_goals first
+      | (exfalso; omega)
+      | exact .inl (by omega)
+      | skip
+    · subst hp0 hp1'
+      rcases t7_rayRef hr with h | h | h | h | h | h | h | h <;>
+        rcases t7_rayRef hr' with h' | h' | h' | h' | h' | h' | h' | h' <;>
+        first
+        | (exfalso; omega)
+        | (obtain ⟨-, -, he⟩ := h; obtain ⟨-, -, he'⟩ := h'
+           obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+           obtain ⟨-, h₂, -⟩ := LocalisedStellar.siteRay_inj he'
+           exact absurd (rootSite_eq_iff.mp h₂) (by decide))
+    · subst hp1 hp0'
+      rcases t7_rayRef hr with h | h | h | h | h | h | h | h <;>
+        rcases t7_rayRef hr' with h' | h' | h' | h' | h' | h' | h' | h' <;>
+        first
+        | (exfalso; omega)
+        | (obtain ⟨-, -, he⟩ := h; obtain ⟨-, -, he'⟩ := h'
+           obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+           obtain ⟨-, h₂, -⟩ := LocalisedStellar.siteRay_inj he'
+           exact absurd (rootSite_eq_iff.mp h₂) (by decide))
+  · have hk := (t7_altIn.mp hd).1
+    have hk' := (t7_altIn.mp hd').1
+    rcases t7_hasPartner hp with ⟨-, rfl | rfl⟩ | ⟨h, -⟩
+    · rcases t7_rayRef hr with h | h | h | h | h | h | h | h <;>
+        first
+        | (exfalso; omega)
+        | (obtain ⟨-, -, he⟩ := h
+           obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+           exact .inl locBR00_caseTyped_zero)
+    · rcases t7_rayRef hr with h | h | h | h | h | h | h | h <;>
+        first
+        | (exfalso; omega)
+        | (obtain ⟨-, -, he⟩ := h
+           obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+           rcases hk' with rfl | rfl
+           · exact .inr ⟨1, lTerm, rfl, 3, 0, ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl,
+               plainTerm_branchTerm _, plainTerm_branchTerm _, .inr (unifiable_refl _)⟩⟩⟩
+           · exact .inr ⟨1, lTerm, rfl, 3, 0, ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl,
+               plainTerm_branchTerm _, plainTerm_branchTerm _, .inr (unifiable_refl _)⟩⟩⟩)
+    · exfalso; omega
+
+/-- **The links of t7's diagram on its first alternative** (calibration; ledger S0.psh): `+i(â)` to
+`−i(v)`, and `−y(l)` to `+y(l)`. -/
+def t7Link : Fin 2 → LinkEdge (pairUnion (stars [t7Alt1, t7Alt2]) t7Test) (DualC locBR00)
+  | ⟨0, _⟩ =>
+    { source := 0, target := 1, left := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_hatA, plainTerm_X,
+        .inl locBR00_caseTyped_zero⟩ }
+  | ⟨_ + 1, _⟩ =>
+    { source := 0, target := 3, left := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _, plainTerm_branchTerm _,
+        .inr (unifiable_refl _)⟩ }
+
+/-- **t7's diagram on its first alternative** `[−i(v)]`–`[+i(â), −y(l), −y(r)]`–`[+y(l)]`
+(calibration; ledger S0.psh). -/
+def t7Diagram : PairDiagram locBR00 (stars [t7Alt1, t7Alt2]) t7Test :=
+  LinkDiagram.starOf 0 rfl t7Link (fun i => by rcases i with ⟨_ | _, _⟩ <;> rfl)
+    (fun i j h => by
+      rcases i with ⟨_ | _ | i, hi⟩ <;> rcases j with ⟨_ | _ | j, hj⟩
+      · rfl
+      · exact absurd h (show ¬ ((0 : Nat) = 1) by decide)
+      · exfalso; omega
+      · exact absurd h (show ¬ ((1 : Nat) = 0) by decide)
+      · rfl
+      all_goals exfalso; omega)
+
+/-- **t7's diagram is correct and saturated** (calibration; ledger S0.psh): `v = â` and `l = l`,
+and every ray with a partner of its three stars is linked. -/
+theorem t7Diagram_correctSaturated : t7Diagram.CorrectSaturated := by
+  refine ⟨LinkDiagram.starOf_correct (fun x => .var x)
+    (fun i => if i.val = 0 then fun _ => hatA else fun x => .var x) fun i => ?_,
+    LinkDiagram.starOf_saturated (fun p hp => ?_) (fun i p hp => ?_)⟩
+  · rcases i with ⟨_ | _ | i, hi⟩
+    · show Term.subst _ (Term.underlying (plusRay (rootSite 0) hatA)) =
+        Term.subst _ (Term.underlying (minusRay (rootSite 0) X))
+      rw [LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_hatA,
+        LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_X, Term.subst_var]
+      rfl
+    · rfl
+    · exfalso; omega
+  · rcases t7_hasPartner hp with ⟨-, rfl | rfl⟩ | ⟨h, -⟩
+    · exact ⟨⟨0, by decide⟩, rfl⟩
+    · exact ⟨⟨1, by decide⟩, rfl⟩
+    · exfalso; omega
+  · rcases i with ⟨_ | _ | i, hi⟩
+    · rcases t7_hasPartner (show HasPartner locBR00 _ 1 p from hp) with ⟨h, -⟩ | ⟨-, rfl⟩
+      · exfalso; omega
+      · rfl
+    · rcases t7_hasPartner (show HasPartner locBR00 _ 3 p from hp) with ⟨h, -⟩ | ⟨-, rfl⟩
+      · exfalso; omega
+      · rfl
+    · exfalso; omega
+
+/-- **t7's stars are labelled** (calibration; ledger S0.H3c): the member's two by their split, the
+test's two by themselves. -/
+theorem t7_labelled : Labelled locBR00 (stars [t7Alt1, t7Alt2]) t7Test := fun k hk => by
+  rcases t7_occurs hk with rfl | rfl | rfl | rfl
+  · exact ⟨_, .inl ⟨_, t7_altIn.mpr ⟨.inl rfl, rfl⟩, rfl⟩⟩
+  · exact ⟨_, .inr ⟨fun ⟨d, h⟩ => t7_not_altIn_test (.inl rfl) d h, rfl⟩⟩
+  · exact ⟨_, .inl ⟨_, t7_altIn.mpr ⟨.inr rfl, rfl⟩, rfl⟩⟩
+  · exact ⟨_, .inr ⟨fun ⟨d, h⟩ => t7_not_altIn_test (.inr rfl) d h, rfl⟩⟩
+
+/-- **t7 passes, through the tree lemma** (calibration; ledger S0.psh): the pair is in the universe,
+its skeleton is a tree, `BundleRaysApart` and `BundleRaysReached` hold, and it has a correct
+saturated diagram (`pSh_of_tree_of_labelled`). -/
+theorem t7_psh : PSh locBR00 (stars [t7Alt1, t7Alt2]) t7Test :=
+  pSh_of_tree_of_labelled
+    ⟨⟨t7_typed_member (.inl rfl), _, supportBelow_stars _⟩,
+      ⟨t7_typed_test, _, supportBelow_stars _⟩, t7_h3c⟩
+    t7_labelled t7_bundleRays.1 t7_bundleRays.2 t7_skeletonTree ⟨_, t7Diagram_correctSaturated⟩
+
+/-- **The swap of t7's second alternative's two `−y` rays** (calibration; ledger S0.psh): its ray
+order against `t7Alt2r`'s. -/
+def t7Swap : IndexBijection (Fin 3) (Fin 3) where
+  forward j := if j.val = 1 then ⟨2, by decide⟩ else if j.val = 2 then ⟨1, by decide⟩ else j
+  backward j := if j.val = 1 then ⟨2, by decide⟩ else if j.val = 2 then ⟨1, by decide⟩ else j
+  leftInv := by decide
+  rightInv := by decide
+
+/-- **`t7Alt2` and `t7Alt2r` are one star up to ray order** (calibration; ledger S0.psh). -/
+def t7SwapMap : (listStar t7Alt2).VariantMap (listStar t7Alt2r) where
+  rays := t7Swap
+  permutation := VariablePermutation.identity
+  maps i := by
+    rw [show VariablePermutation.identity.forward = id from rfl, Term.rename_id]
+    rcases i with ⟨_ | _ | _ | k, hk⟩
+    · rfl
+    · rfl
+    · rfl
+    · exact absurd hk (by show ¬ (_ < 3); omega)
+
+/-- **The two presentations of t7's member are presentation-equivalent** (calibration; ledger
+S0.psh): the stars kept, the second's rays permuted. -/
+theorem t7_presentationEquivalent :
+    (stars [t7Alt1, t7Alt2]).PresentationEquivalent (stars [t7Alt1, t7Alt2r]) := by
+  have occ : ∀ {l l' : List (List (Term signature))}, l.length = l'.length → ∀ k,
+      (stars l k).isSome = true → (stars l' k).isSome = true := fun hl k h => by
+    have := RawConstellation.ofList_isSome_iff.mp h
+    refine RawConstellation.ofList_isSome_iff.mpr ?_
+    simpa [hl] using this
+  let e : IndexBijection (stars [t7Alt1, t7Alt2]).Occurrence
+      (stars [t7Alt1, t7Alt2r]).Occurrence :=
+    { forward := fun i => ⟨i.val, occ (l := [t7Alt1, t7Alt2]) (l' := [t7Alt1, t7Alt2r]) rfl i.val i.property⟩
+      backward := fun i => ⟨i.val, occ (l := [t7Alt1, t7Alt2r]) (l' := [t7Alt1, t7Alt2]) rfl i.val i.property⟩
+      leftInv := fun _ => rfl
+      rightInv := fun _ => rfl }
+  refine ⟨{ occurrence := e, star := fun i => ?_ }⟩
+  rcases i with ⟨_ | _ | k, hk⟩
+  · exact RawStar.VariantMap.refl _
+  · exact t7SwapMap
+  · exfalso
+    have := RawConstellation.ofList_isSome_iff.mp hk
+    simp at this
+    omega
+
+/-- **VH's t7 (c2), proved** (calibration; ledger S0.psh; `fixtureT7c2`; VH report l. 253 and
+repair 7, l. 282): the two presentations of the member, which differ only in the order of the
+second alternative's rays, are `~E`; so, both typed, they get one verdict against the typed test
+(`psh_iff_of_erasedEquivalent`); and the first passes, through the tree lemma. Under the scripts'
+rank labels they got 1 and 2 classes; under bundle labels both pass. -/
+theorem fixtureT7c2_holds : fixtureT7c2 := by
+  have hE : LocalisedStellar.ErasedEquivalent (stars [t7Alt1, t7Alt2]) (stars [t7Alt1, t7Alt2r]) := by
+    refine LocalisedStellar.erasedEquivalent_iff_presentationEquivalent.mpr ?_
+    rw [erasePlain_stars, erasePlain_stars]
+    simpa only [List.map_cons, List.map_nil, t7Alt1, t7Alt2, t7Alt2r, List.filter_cons,
+      keepB_siteRay, ↓reduceIte, List.filter_nil] using t7_presentationEquivalent
+  exact ⟨hE, psh_iff_of_erasedEquivalent (t7_typed_member (.inl rfl)) t7_typed_test
+    (t7_typed_member (.inr rfl)) t7_typed_test hE (LocalisedStellar.ErasedEquivalent.refl _),
+    t7_psh⟩
 
 end Fixtures
 
