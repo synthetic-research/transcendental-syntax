@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.FreshVariables
+import Experiments.CaseTyped.PointBiorthogonals
 
 /-!
 # R_c⁺: the observational normalisation `f ↦ f°` (DT's D4, its admissible partner)
@@ -22,26 +23,14 @@ def unitLike : CaseSort genSignature.Base → Bool
   | .prod a b => unitLike a && unitLike b
   | .base b => nomatch (b : Empty)
 
-/-- **`pair` is injective** (support; ledger L.encoding). -/
-theorem pairTerm_inj {u v u' v' : Term signature} (h : pairTerm u v = pairTerm u' v') :
-    u = u' ∧ v = v' :=
-  dot_inj (ctorTerm_inj (GenCtor.six_le_symbol .pair) h).2
-
 /-- **The one-value generated types are the products of `1`** (support; ledger S0.sorts; DT
 report l. 287; VDT report l. 195, "The one-value sorts are exactly the products of 1"): a sum has
 the two values `inl(v)` and `inr(w)`, and a product has one value exactly when both factors have,
 every generated type being inhabited. -/
 theorem oneValueSort_iff_unitLike :
     ∀ τ : CaseSort genSignature.Base, OneValueSort genSignature τ ↔ unitLike τ = true
-  | .one => by
-      refine ⟨fun _ => rfl, fun _ v w hv hw => ?_⟩
-      unfold IsValue at hv hw
-      cases hv with
-      | var h => exact h.elim
-      | unit =>
-          cases hw with
-          | var h => exact h.elim
-          | unit => rfl
+  | .one => ⟨fun _ => rfl, fun _ v w hv hw =>
+      (eq_unitTerm_of_isValue_one hv).trans (eq_unitTerm_of_isValue_one hw).symm⟩
   | .sum a b => by
       refine ⟨fun h => absurd (h _ _ (.inl (isValue_genValue a)) (.inr (isValue_genValue b)))
         (ctorTerm_ne_of_ne (GenCtor.six_le_symbol .inr) (by decide)), fun h => nomatch h⟩
