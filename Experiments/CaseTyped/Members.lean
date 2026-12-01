@@ -36,12 +36,22 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
   6. Every star holds a `+i` ray (`input_of_occurs_of_pSh`): a star without one is isolated
      against `[−i(c)] ⊎ ∅`, its own class beside `P–h`.
   7. `f` is exhaustive: DT's uncovered closed value against `∅`, which is IC6 on R_c-shaped arrows
-     (`arrowSequent_iff_exhaustiveAt`), once the shape is known.
+     (`arrowSequent_iff_exhaustiveAt`), once the shape is known; read from the point/empty tests
+     alone, it is `exhaustiveAt_of_pointEmptyTests`.
 
   The guards of two stars do not unify (`not_unifiable_inputs_of_h3c`, H3_c (i)), and
   `rcShaped_of_arrowShape` turns the shape of a single-leaf arrow (`ArrowShape`) into `RcShaped`.
 - *The members are exactly the exhaustive R_c-shaped arrows*
   (`arrowSequent_iff_rcShaped_exhaustiveAt`), with IC6 on R_c-shaped arrows: DT's D1-a, an iff.
+- *The criterion with two test families* (`arrowSequent_iff_pointTests`; the review of #494,
+  item 1): a constellation is a member of `⊢ A^⊥, B` iff it passes the point/empty test
+  `[−i(c)] ⊎ ∅` (`pointEmptyTests`) and the point/discard test `[−i(c)] ⊎ ε`
+  (`pointDiscardTests`) at every closed input `c`. Both families are tests of the sequent
+  (`placedTestsC_of_pointEmptyTests`, `placedTestsC_of_pointDiscardTests`). Sufficiency is against
+  the full placed-test family: the shape from DT's steps, which read only these verdicts
+  (`rcShaped_of_pointTests`, which `rcShaped_of_arrowSequent` now instantiates), coverage from the
+  uncovered-point obstruction against `[−i(c)] ⊎ ∅` (`exhaustiveAt_of_pointEmptyTests`), and then
+  every placed test by IC6 on R_c-shaped arrows.
 - *The K3 analogue for every member*: a member of `⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen`
   iff its relation is functional (`equivC_caseArrow_iff_functional_of_arrowSequent`), iff, with
   principal unifiers, it satisfies the copy law (`equivC_caseArrow_iff_copyLaw_of_arrowSequent`):
@@ -57,7 +67,11 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
   rays at one site, or both signs at a site", l. 44); §1.4, ll. 168–191 (the theorem, l. 173; the
   proof of (⇒), ll. 175–184, steps 1–7; (⇐), l. 186); §1.10, ll. 330–331 (the K3 analogue).
 - VDT's final report: l. 19 (claim 2, confirmed); claim 2, ll. 113–135 ((⇒) re-derived,
-  ll. 117–126; the search for counterexamples, from l. 130).
+  ll. 117–126; the search for counterexamples, from l. 130; l. 135, the two families as computed
+  evidence: "Every constellation surviving the 2|V_A| necessity tests also passed all of S_fin").
+- The review of #494, item 1: "Extract an explicitly named finite two-family testing criterion
+  (point/empty and point/discard for all closed inputs) … prove sufficiency against the full
+  placed-test family … without claiming test minimality".
 - The DT/GC record 7236434619 §1 ("Members (D1-a) [checked in outline]"; "So M_c^gen(A, B) =
   {members satisfying the copy law} / ≃_c"); the VDT record 7238091634 §1; the VTa record
   7230621504 §1 (the sequent's tests, points ⊙ co-points, B18).
@@ -70,6 +84,8 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
   with D1-c, not this module.
 - DT's "Beyond R_c shape" (DT report ll. 335–342) and `P`; the `×` form and the literal laws
   (D-5); composition.
+- The minimality of the two test families: that no smaller family of tests decides membership is
+  not stated.
 
 **Choices made here.**
 - *No presentation.* The target holds on the nose, so no normal form "after removing pads" is
@@ -77,21 +93,24 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
 - *The tests.* `ε` is read as IC6's `pointConsumers` with the one guard `X` under the empty sort
   context; the context does not change the constellation. Steps 4 and 6 take a closed instance of a
   holder's guard (`exists_value_of_inT`), so that `P–h` is correct; the other steps any closed
-  value (`genValue`).
+  value (`genValue`). The two families are named in that normal form, and the criterion is stated
+  for every constellation: the members' universe follows from one passed test.
 - *Step 5's "one per alternative"* is proved by the even split, H3_c (i), which DT's "ε's ray has
   one partner port" leaves implicit; `ε`'s port gives the "at most one" half.
 
-**Choice.** `rcShaped_of_arrowSequent`, D1-a's shape half, and every step use no
-`Classical.choice`: whether a ray is a site ray of a given sign and site is decided by R00's
-recogniser `siteRayParts` (`siteRay_or_not`), over a star's finitely many rays
-(`starSiteRay_or_not`) and a finite support (`hasSiteRay_or_not`, with `exists_lt_or_not`); and
-`omega` closes no goal but `False`. `arrowMembersRcShaped_holds` and
+**Choice.** `rcShaped_of_arrowSequent`, D1-a's shape half, `rcShaped_of_pointTests`, every step,
+the two families and their lemmas use no `Classical.choice`: whether a ray is a site ray of a given
+sign and site is decided by R00's recogniser `siteRayParts` (`siteRay_or_not`), over a star's
+finitely many rays (`starSiteRay_or_not`) and a finite support (`hasSiteRay_or_not`, with
+`exists_lt_or_not`); and `omega` closes no goal but `False`. `arrowMembersRcShaped_holds` and
 `arrowSequent_iff_rcShaped_exhaustiveAt` use it through IC6 on R_c-shaped arrows
-(`arrowSequent_iff_exhaustiveAt`), and the four K3 corollaries through #492's
+(`arrowSequent_iff_exhaustiveAt`), `exhaustiveAt_of_pointEmptyTests` by contradiction, and
+`arrowSequent_iff_pointTests` through both; the four K3 corollaries use it through #492's
 `equivC_caseArrow_iff_member`. `testUniverse_of_placedTestsC` and `arrowSequent_of_equivC` use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowMembersRcShaped_holds`,
-`rcShaped_of_arrowSequent` and `arrowSequent_iff_rcShaped_exhaustiveAt` (G1.rel, given S0.*);
+`rcShaped_of_arrowSequent`, `arrowSequent_iff_rcShaped_exhaustiveAt`, `rcShaped_of_pointTests` and
+`arrowSequent_iff_pointTests` (G1.rel, given S0.*);
 `equivC_caseArrow_iff_functional_of_arrowSequent` and
 `equivC_caseArrow_iff_arrowSequent_functional` (G1.D4, given S0.*);
 `equivC_caseArrow_iff_copyLaw_of_arrowSequent` and `equivC_caseArrow_iff_arrowSequent_copyLaw`
@@ -100,17 +119,18 @@ each under the S-id its docstring names, and `exists_lt_or_not` under none. Supp
 The target `arrowMembersRcShaped` (G1.rel) is proved here.
 
 **Imports.** `CaseTyped.DeterminacyCriterion`, for IC6 on R_c-shaped arrows and #492's K3
-analogue; through it `CaseTyped.FreshNormalisation` (`rcShaped_of_arrowShape`),
-`CaseTyped.InternalCompleteness` (IC6's `pointConsumers` and its lemmas,
-`not_shadowClassCount_one_of_noLink`, `noLink_of_sign`, `hasPartner_of_linkable`,
-`exists_occurs_of_rcShaped`), `CaseTyped.Roles` (`arrowSequentTests_holds`,
-`caseType_of_basisPoints`, `discardStar_coPoints`, `not_h3c_of_internalLink`,
-`formulaLocation_literal`), `CaseTyped.CoPoints` (`coPoints_iff_testsOf_basis`, `psh_point_empty`,
-`exists_value_of_inT`), `CaseTyped.TreeComponents` (`PartnerC.exists_siteRay`, `rayPort_ext`),
+analogue; through it `CaseTyped.InternalCompleteness` (IC6's `pointConsumers` and its lemmas,
+`not_shadowClassCount_one_of_noLink`, `not_shadowClassCount_one_arrowPair`, `noLink_of_sign`,
+`hasPartner_of_linkable`, `exists_occurs_of_rcShaped`), `CaseTyped.Roles`
+(`arrowSequentTests_holds`, `caseType_of_basisPoints`, `discardStar_coPoints`,
+`not_h3c_of_internalLink`, `formulaLocation_literal`), `CaseTyped.CoPoints`
+(`coPoints_iff_testsOf_basis`, `psh_point_empty`, `exists_value_of_inT`,
+`instanceSet_of_unifiable`), `CaseTyped.TreeComponents` (`PartnerC.exists_siteRay`, `rayPort_ext`),
 `CaseTyped.Grounding` (`LinkDiagram.correct_of_solves`, `LinkDiagram.edgeHolds_iff_payloads`),
 `CaseTyped.RelationalInvariance` (`rayRef_eq_rayAt`, `exists_of_starRayAt`, `starRayAt_val`) and
-`CaseTyped.ArrowPlacement` (`ArrowShape`, the placement and location lemmas); R00's recogniser
-`LocalisedStellar.siteRayParts`. No module imports this one but `Experiments`.
+`CaseTyped.ArrowPlacement` (`ArrowShape`, the shape converse `rcShaped_of_arrowShape`, which #495
+moved there from `CaseTyped.FreshNormalisation`, the placement and location lemmas); R00's
+recogniser `LocalisedStellar.siteRayParts`. No module imports this one but `Experiments`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -452,7 +472,11 @@ theorem hasSiteRay_or_not {Φ : RawConstellation signature} {N : Nat} (hN : Φ.S
 
 end Decide
 
-/-! ## The two tests from membership: `[−i(c)] ⊎ ∅` and `[−i(c)] ⊎ ε` -/
+/-! ## The two test families: `[−i(c)] ⊎ ∅` and `[−i(c)] ⊎ ε`
+
+The tests that DT's steps read (DT report l. 175: "It uses only [−i(c)]⊎∅ and [−i(c)]⊎ε with c
+closed"), named as two families after the review of #494 (item 1), and shown to be tests of the
+sequent. -/
 
 /-- **`ε ⊎ ∅` is `ε`** (support; ledger S1.syntax): `ε` has one star, at `0`, which the union keeps
 there, and the empty constellation adds none. -/
@@ -470,19 +494,36 @@ theorem discardStar_disjointUnion_empty (o : StableSite) :
       rfl
     · rfl
 
+/-- **The point/empty tests `[−i(c)] ⊎ ∅`** (support; ledger S0.sequent; DT report l. 175; the
+review of #494, item 1): for each closed value `c` of `A`, the point `[−i(c)]` at the input with
+the co-point `∅` at the output, in IC6's normal form `pointConsumers`, with no consumer. They are
+tests of `⊢ A^⊥, B` (`placedTestsC_of_pointEmptyTests`). -/
+def pointEmptyTests (A : CaseSort genSignature.Base) : PreBehaviour signature := fun T =>
+  ∃ c, IsValue genSignature A c ∧
+    T = pointConsumers (rootSite 0) (rootSite 1) c ([] : GuardFamily genSignature)
+
+/-- **The point/discard tests `[−i(c)] ⊎ ε`** (support; ledger S0.sequent; DT report l. 175; the
+review of #494, item 1): for each closed value `c` of `A`, the point `[−i(c)]` at the input with
+the co-point `ε = [+o(X)]` at the output, in IC6's normal form `pointConsumers`, `ε`'s one guard `X`
+under the empty sort context, which does not change the constellation. They are tests of
+`⊢ A^⊥, B` (`placedTestsC_of_pointDiscardTests`). -/
+def pointDiscardTests (A : CaseSort genSignature.Base) : PreBehaviour signature := fun T =>
+  ∃ c, IsValue genSignature A c ∧
+    T = pointConsumers (rootSite 0) (rootSite 1) c [((fun _ => none : SortCtx genSignature), X)]
+
 section Verdicts
 
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
 
-/-- **A member passes `[−i(c)] ⊎ ∅`** (support; ledger S0.sequent; DT report l. 175), for every
-closed value `c` of `A`: a point of `A` with the co-point `∅` is a test of the sequent
-(`arrowSequentTests_holds`), read as IC6's `pointConsumers` with no consumer. That `∅` is a
-co-point is read off the basis (`coPoints_iff_testsOf_basis`, `psh_point_empty`), with no choice. -/
-theorem pSh_pointEmpty_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
-    (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v) :
-    PSh (arrowLocation κ a b) f
-      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)) := by
+/-- **The point/empty tests are tests of `⊢ A^⊥, B`** (support; ledger S0.sequent; DT report
+l. 175): a point of `A` with the co-point `∅` is a test of the sequent (`arrowSequentTests_holds`),
+read as IC6's `pointConsumers` with no consumer. That `∅` is a co-point is read off the basis
+(`coPoints_iff_testsOf_basis`, `psh_point_empty`), with no choice. -/
+theorem placedTestsC_of_pointEmptyTests (ha : κ a = some A) (hb : κ b = some B)
+    {T : RawConstellation signature} (hT : pointEmptyTests A T) :
+    placedTestsC κ (arrowPlacement a b) T := by
+  obtain ⟨v, hv, rfl⟩ := hT
   have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
   have hQ : coPoints B (rootSite 1) (emptyConstellation signature) :=
     (coPoints_iff_testsOf_basis _).mpr ⟨testUniverse_empty, fun _ ⟨w, hw, hM⟩ => by
@@ -491,26 +532,42 @@ theorem pSh_pointEmpty_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
   have hT := (htests ((point (rootSite 0) v).disjointUnion
       ((emptyConstellation signature).disjointUnion (emptyConstellation signature)))).mpr
       ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩, hQ, rfl⟩
-  have hP := hmem.2 _ hT
-  rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := genSignature) (rootSite 1)] at hP
-  exact hP
+  rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := genSignature) (rootSite 1)] at hT
+  exact hT
 
-/-- **A member passes `[−i(c)] ⊎ ε`** (support; ledger S0.sequent; DT report l. 175), for every
-closed value `c` of `A`: a point of `A` with the co-point `ε` (`discardStar_coPoints`) is a test of
-the sequent, read as IC6's `pointConsumers` with one consumer, `ε`'s guard `X`, under any sort
-context. -/
-theorem pSh_pointDiscard_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
-    (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v)
-    (Γ : SortCtx genSignature) :
-    PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v [(Γ, X)]) := by
+/-- **The point/discard tests are tests of `⊢ A^⊥, B`** (support; ledger S0.sequent; DT report
+l. 175): a point of `A` with the co-point `ε` (`discardStar_coPoints`) is a test of the sequent,
+read as IC6's `pointConsumers` with one consumer, `ε`'s guard `X`. -/
+theorem placedTestsC_of_pointDiscardTests (ha : κ a = some A) (hb : κ b = some B)
+    {T : RawConstellation signature} (hT : pointDiscardTests A T) :
+    placedTestsC κ (arrowPlacement a b) T := by
+  obtain ⟨v, hv, rfl⟩ := hT
   have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
   have hT := (htests ((point (rootSite 0) v).disjointUnion
       ((discardStar (rootSite 1)).disjointUnion (emptyConstellation signature)))).mpr
       ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩, discardStar_coPoints (sortInhabited_gen B),
         rfl⟩
-  have hP := hmem.2 _ hT
-  rw [discardStar_disjointUnion_empty] at hP
-  exact hP
+  rw [discardStar_disjointUnion_empty] at hT
+  exact hT
+
+/-- **A member passes `[−i(c)] ⊎ ∅`** (support; ledger S0.sequent; DT report l. 175), for every
+closed value `c` of `A`: the point/empty tests are tests of the sequent
+(`placedTestsC_of_pointEmptyTests`). No choice. -/
+theorem pSh_pointEmpty_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
+    (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v) :
+    PSh (arrowLocation κ a b) f
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)) :=
+  hmem.2 _ (placedTestsC_of_pointEmptyTests ha hb ⟨v, hv, rfl⟩)
+
+/-- **A member passes `[−i(c)] ⊎ ε`** (support; ledger S0.sequent; DT report l. 175), for every
+closed value `c` of `A`: the point/discard tests are tests of the sequent
+(`placedTestsC_of_pointDiscardTests`), `ε`'s guard `X` under any sort context, which does not
+change the constellation. -/
+theorem pSh_pointDiscard_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
+    (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v)
+    (Γ : SortCtx genSignature) :
+    PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v [(Γ, X)]) :=
+  hmem.2 _ (placedTestsC_of_pointDiscardTests ha hb ⟨v, hv, rfl⟩)
 
 end Verdicts
 
@@ -809,16 +866,24 @@ section Members
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
 
-/-- **Every member of `⊢ A^⊥, B` is R_c-shaped** (generated; ledger G1.rel, given S0.*; DT report
-§1.4, ll. 175–183, steps 1–6; VDT report claim 2, ll. 117–125): DT's steps against `[−i(c)] ⊎ ∅`
-and `[−i(c)] ⊎ ε`, `c` closed, give the shape of a single-leaf arrow (`ArrowShape`): a `+i` ray
-(step 1), no `−i` ray (step 2), one `+i` ray per star (step 3), a `−o` ray and no `+o` ray
+/-- **The verdicts of the two test families give the shape** (generated; ledger G1.rel, given S0.*;
+DT report §1.4, ll. 175–183, steps 1–6; VDT report claim 2, ll. 117–125; the review of #494,
+item 1): a constellation that passes every point/empty test `[−i(c)] ⊎ ∅` and every point/discard
+test `[−i(c)] ⊎ ε` (`pointEmptyTests`, `pointDiscardTests`) is R_c-shaped at the arrows'
+placement. One passed test puts it in the members' universe (`PSh`'s pair universe), and DT's
+steps, which read no other verdict, give the shape of a single-leaf arrow (`ArrowShape`): a `+i`
+ray (step 1), no `−i` ray (step 2), one `+i` ray per star (step 3), a `−o` ray and no `+o` ray
 (step 4), one `−o` ray per star, in every star (step 5), and every star a holder (step 6). Its
 splits are well-shaped (H3_c (i)), so the guards of two stars do not unify, and
-`rcShaped_of_arrowShape` gives the shape `RcShaped`. -/
-theorem rcShaped_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
-    (hmem : arrowSequent κ a b f) : RcShaped κ (arrowPlacement a b) f := by
-  have hfU : UniverseOne (arrowLocation κ a b) f := hmem.1
+`rcShaped_of_arrowShape` gives the shape `RcShaped`. No choice. -/
+theorem rcShaped_of_pointTests (ha : κ a = some A) (hb : κ b = some B)
+    (hempT : ∀ T, pointEmptyTests A T → PSh (arrowLocation κ a b) f T)
+    (hdisT : ∀ T, pointDiscardTests A T → PSh (arrowLocation κ a b) f T) :
+    RcShaped κ (arrowPlacement a b) f := by
+  have hemp := fun v (hv : IsValue genSignature A v) => hempT _ ⟨v, hv, rfl⟩
+  have hε := fun v (hv : IsValue genSignature A v) => hdisT _ ⟨v, hv, rfl⟩
+  have hv₀ := isValue_genValue A
+  have hfU : UniverseOne (arrowLocation κ a b) f := (hemp _ hv₀).1.core.member
   have hfT := hfU.1
   obtain ⟨N, hN⟩ := hfU.2
   let G : GuardFamily genSignature := [((fun _ => none : SortCtx genSignature), X)]
@@ -828,10 +893,6 @@ theorem rcShaped_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
     rw [List.mem_singleton] at hg
     rw [hg]
     exact plainTerm_X
-  have hemp := fun v (hv : IsValue genSignature A v) => pSh_pointEmpty_of_arrowSequent ha hb hmem hv
-  have hε := fun v (hv : IsValue genSignature A v) =>
-    pSh_pointDiscard_of_arrowSequent ha hb hmem hv (fun _ => none)
-  have hv₀ := isValue_genValue A
   have huniq : ∀ {k p p' : Nat} {π π' : Term signature},
       f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
       f.rayRef k p' = some (LocalisedStellar.siteRay true (rootSite 0) π') → p = p' :=
@@ -862,6 +923,16 @@ theorem rcShaped_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
   exact rcShaped_of_arrowShape ha hb hshape hfT hfU.2 ⟨k₀, RawConstellation.isSome_of_rayRef h₀⟩
     fun hne h h' => not_unifiable_inputs_of_h3c ha hb hH hne h h'
 
+/-- **Every member of `⊢ A^⊥, B` is R_c-shaped** (generated; ledger G1.rel, given S0.*; DT report
+§1.4, ll. 175–183, steps 1–6; VDT report claim 2, ll. 117–125): a member passes the two test
+families, which are tests of the sequent (`placedTestsC_of_pointEmptyTests`,
+`placedTestsC_of_pointDiscardTests`), and their verdicts give the shape (`rcShaped_of_pointTests`),
+by DT's steps. No choice. -/
+theorem rcShaped_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
+    (hmem : arrowSequent κ a b f) : RcShaped κ (arrowPlacement a b) f :=
+  rcShaped_of_pointTests ha hb (fun _ hT => hmem.2 _ (placedTestsC_of_pointEmptyTests ha hb hT))
+    fun _ hT => hmem.2 _ (placedTestsC_of_pointDiscardTests ha hb hT)
+
 /-- **J1, DT's D1-a, proved** (generated; ledger G1.rel, given S0.*; DT report §1.4, ll. 168–191;
 VDT report claim 2, ll. 113–135; DT/GC record 7236434619 §1): `arrowMembersRcShaped`. Every member
 of `⊢ A^⊥, B` is R_c-shaped (`rcShaped_of_arrowSequent`), so IC6 on R_c-shaped arrows
@@ -883,6 +954,79 @@ theorem arrowSequent_iff_rcShaped_exhaustiveAt (ha : κ a = some A) (hb : κ b =
     fun h => (arrowSequent_iff_exhaustiveAt ha hb h.1).mpr h.2⟩
 
 end Members
+
+/-! ## The criterion with two test families
+
+The review of #494 (item 1): "Extract an explicitly named finite two-family testing criterion
+(point/empty and point/discard for all closed inputs) … prove sufficiency against the full
+placed-test family, not just necessity. … the coverage half should explicitly use the
+uncovered-point obstruction … without claiming test minimality." -/
+
+section Criterion
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
+
+/-- **The uncovered-point obstruction: the point/empty tests give coverage** (support; ledger
+S0.psh; DT report l. 184, step 7: "An uncovered closed c against ∅ gives 0 classes"; VDT report
+l. 126): an R_c-shaped arrow that passes every point/empty test `[−i(c)] ⊎ ∅` is exhaustive at its
+input. A closed value `c` that no guard covers unifies with no guard, so against `[−i(c)] ⊎ ∅`
+there is no class (`not_shadowClassCount_one_arrowPair`), the obstruction that IC6's (⇒) reads
+from membership; here it is read from the family alone. A guard that unifies with a closed value
+`c` has `c` among its instances (`instanceSet_of_unifiable`). By contradiction, so with choice. -/
+theorem exhaustiveAt_of_pointEmptyTests (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f)
+    (hempT : ∀ T, pointEmptyTests A T → PSh (arrowLocation κ a b) f T) :
+    ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f := by
+  obtain ⟨hcti, -⟩ := arrowLocation_isCaseTyped ha hb
+  have hshape := arrowShape_of_rcShaped ha hb hf
+  have hfT : Typed genSignature (arrowLocation κ a b) f := hf.typed
+  obtain ⟨k₀, hk₀⟩ := exists_occurs_of_rcShaped hf
+  have hπ : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      PlainTerm π := fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
+  intro v hv
+  apply Classical.byContradiction
+  intro hnot
+  refine not_shadowClassCount_one_arrowPair rootSite_zero_ne_one hcti hshape
+    (isValue_iff_inT_none.mp hv).plainTerm hπ hk₀ (fun k p π hp hu => hnot ?_)
+    (hempT _ ⟨v, hv, rfl⟩).2
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hp)
+  obtain ⟨Γ, hΓ⟩ := hfT k s hs
+  rw [rayRef_eq_rayAt hs] at hp
+  obtain ⟨j, hj, -⟩ := exists_of_starRayAt hp
+  have hπA : InT genSignature Γ A π :=
+    inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hj ▸ hΓ j)
+  exact ⟨k, s, Γ, j, π, hs, hΓ, hj, instanceSet_of_unifiable isValue_genValue hπA hv hu⟩
+
+/-- **The criterion with two test families** (generated; ledger G1.rel, given S0.*; DT report §1.4,
+l. 175, (⇒) "uses only [−i(c)]⊎∅ and [−i(c)]⊎ε with c closed"; VDT report claim 2, ll. 117–126,
+and l. 135: "Every constellation surviving the 2|V_A| necessity tests also passed all of S_fin";
+the review of #494, item 1): a constellation is a member of `⊢ A^⊥, B` iff it passes the
+point/empty test `[−i(c)] ⊎ ∅` and the point/discard test `[−i(c)] ⊎ ε` at every closed input `c`
+(`pointEmptyTests`, `pointDiscardTests`).
+- *Necessity*: both families are tests of the sequent (`placedTestsC_of_pointEmptyTests`,
+  `placedTestsC_of_pointDiscardTests`).
+- *Sufficiency, against the full placed-test family* `placedTestsC κ (arrowPlacement a b)`, which
+  membership asks: the shape from DT's steps, which read only these verdicts
+  (`rcShaped_of_pointTests`); coverage from the uncovered-point obstruction against `[−i(c)] ⊎ ∅`
+  (`exhaustiveAt_of_pointEmptyTests`); and then every placed test is passed, by IC6 on R_c-shaped
+  arrows (`arrowSequent_iff_exhaustiveAt`, its (⇐): the skeleton is a tree, one shadow, and
+  grounding gives a correct diagram).
+
+The statement is for every constellation, in particular every one in the members' universe: one
+passed test puts a constellation there, so the universe need not be assumed. No minimality is
+claimed: that no smaller family of tests suffices is not stated. Choice enters through the
+coverage half and IC6. -/
+theorem arrowSequent_iff_pointTests (ha : κ a = some A) (hb : κ b = some B) :
+    arrowSequent κ a b f ↔
+      (∀ T, pointEmptyTests A T → PSh (arrowLocation κ a b) f T) ∧
+        ∀ T, pointDiscardTests A T → PSh (arrowLocation κ a b) f T := by
+  refine ⟨fun hmem => ⟨fun T hT => hmem.2 T (placedTestsC_of_pointEmptyTests ha hb hT),
+    fun T hT => hmem.2 T (placedTestsC_of_pointDiscardTests ha hb hT)⟩, fun ⟨hemp, hdis⟩ => ?_⟩
+  have hrc := rcShaped_of_pointTests ha hb hemp hdis
+  exact (arrowSequent_iff_exhaustiveAt ha hb hrc).mpr (exhaustiveAt_of_pointEmptyTests ha hb hrc hemp)
+
+end Criterion
 
 /-! ## The K3 analogue for every member -/
 
