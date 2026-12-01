@@ -522,7 +522,7 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
 
 /-- **Against `ε`, no `+o` ray beside a `−o` ray** (support; ledger S0.H3c; DT report l. 177 and
-step 4, l. 181; VDT report ll. 119 and 122): a `+o` ray of `f` and `ε`'s ray would both be
+step 4, l. 181; VDT report ll. 119 and 123): a `+o` ray of `f` and `ε`'s ray would both be
 partners of a `−o` ray, under two skeleton keys (H3_c (ii), `not_h3c_of_internalLink`). -/
 theorem not_plusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
@@ -541,7 +541,7 @@ theorem not_plusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     hε.1.core.h3c
 
 /-- **DT's step 1: `f` has a `+i` ray** (support; ledger S0.psh; DT report ll. 176–178; VDT report
-ll. 117–119). Otherwise the point is isolated. Against `ε`, `f` then needs a `−o` ray, or `ε` is
+ll. 118–120). Otherwise the point is isolated. Against `ε`, `f` then needs a `−o` ray, or `ε` is
 isolated too (no link at all, two classes); and then no `+o` ray (H3_c). Against `∅` every site
 ray is then a `−` ray, so there is no link, and the point and a star of `f` give two classes. -/
 theorem hasPlusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
@@ -595,7 +595,7 @@ theorem hasPlusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
       omega
 
 /-- **DT's step 2: `f` has no `−i` ray** (support; ledger S0.H3c; DT report l. 179; VDT report
-l. 120): beside a `+i` ray, a `−i` ray of `f` and the point's ray would both be partners of it,
+l. 121): beside a `+i` ray, a `−i` ray of `f` and the point's ray would both be partners of it,
 under two skeleton keys (H3_c (ii), `not_h3c_of_internalLink`). -/
 theorem not_minusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
@@ -612,7 +612,7 @@ theorem not_minusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (isValue_iff_inT_none.mp hv).plainTerm not_isAlternative_pointConsumers_point hemp.1.core.h3c
 
 /-- **DT's step 3: each star has at most one `+i` ray** (support; ledger S0.H3c; DT report l. 180;
-VDT report l. 121): the point's ray would meet two rays of one star (H3_c (iii)). -/
+VDT report l. 122): the point's ray would meet two rays of one star (H3_c (iii)). -/
 theorem input_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
     (hv : IsValue genSignature A v)
@@ -628,7 +628,7 @@ theorem input_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (partnerC_arrowPair_input hcti hvp h' (plainTerm_of_typed_rayRef hfT h')).symm
 
 /-- **Each star has at most one `−o` ray** (support; ledger S0.H3c; DT report l. 182, "one per
-alternative"; VDT report l. 122): `ε`'s ray would meet two rays of one star (H3_c (iii)). -/
+alternative"; VDT report l. 124): `ε`'s ray would meet two rays of one star (H3_c (iii)). -/
 theorem output_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
     {G : GuardFamily genSignature} (hG0 : 0 < G.length) (hGp : ∀ g ∈ G, PlainTerm g.2)
@@ -643,7 +643,7 @@ theorem output_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (partnerC_arrowPair_output hcto h' (plainTerm_of_typed_rayRef hfT h') hG0 hg).symm
 
 /-- **DT's step 4: `f` has a `−o` ray** (support; ledger S0.psh; DT report l. 181; VDT report
-l. 122). Otherwise, for a closed instance `c` of the guard of a holder `h` of the input, `ε` is
+l. 123). Otherwise, for a closed instance `c` of the guard of a holder `h` of the input, `ε` is
 isolated against `[−i(c)] ⊎ ε`, its own class, beside the correct saturated diagram `P–h`
 (`exists_correctSaturated_pointHolder`): two classes. -/
 theorem hasMinusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
@@ -691,7 +691,7 @@ theorem hasMinusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   · rcases hδv w with h | h <;> rw [h] at hw <;> omega
 
 /-- **DT's step 6: every star of `f` holds a `+i` ray** (support; ledger S0.psh; DT report
-l. 183, "No other stars. They would be isolated"; VDT report l. 124). A star without one has no
+l. 183, "No other stars. They would be isolated"; VDT report l. 125). A star without one has no
 ray with a partner against `[−i(c)] ⊎ ∅`: no `±i` ray, no `+o` ray, and its `−o` rays meet no
 `+o` ray. So it is isolated, its own class, beside `P–h` for a holder `h` and a closed instance
 `c` of its guard: two classes. -/
@@ -757,7 +757,7 @@ theorem input_of_occurs_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   · rcases hδv w with h | h <;> rw [h] at hw <;> omega
 
 /-- **DT's step 5: every star of `f` holds a `−o` ray** (support; ledger S0.H3c; DT report l. 182,
-"All −o rays lie in the holders, one per alternative"; VDT report l. 123). Every star holds a `+i`
+"All −o rays lie in the holders, one per alternative"; VDT report l. 124). Every star holds a `+i`
 ray, so with two stars or more each is an alternative of `f`'s split at the input, and the even
 split (H3_c (i)) carries a `−o` ray of one star to one of every other. -/
 theorem output_of_occurs_of_h3c (ha : κ a = some A) (hb : κ b = some B)
