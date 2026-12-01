@@ -1401,6 +1401,8 @@ There is one row per module, grouped by responsibility.
 | `CaseTyped.RelationalInvariance` | X | — | — | new: #58 (C3; wave 1 of the R_c⁺ Lean plan, issuecomment-7284732686), F2, relational invariance: a correspondence of two pairs' skeletons that keeps the partner structure and the ground port relations keeps the verdict; H3_c's skeleton clauses along it; η-ref generalised, VH's repaired η-ref and the one-value substitution, proved |
 | `CaseTyped.RefinementCounterexamples` | X | — | — | new: #58 (C3; wave 1 of the R_c⁺ Lean plan, issuecomment-7284732686), the calibration of F2: what VH's A1, A1b, A2 and A3 break, proved |
 | `CaseTyped.ErasureInvariance` | X | — | — | new: #58 (C3; wave 1 of the R_c⁺ Lean plan, issuecomment-7284732686), F2's corollaries `~E ⇒ ≃_c` between typed constellations (VH's repair 6) and `~ps` invariance, through a relational correspondence built from presentations of the erasures, proved |
+| `CaseTyped.ConsumerTests` | X | — | — | new: #58 (C3; wave 2 of the R_c⁺ Lean plan, issuecomment-7284732686), IC1: Lemma B for the tests with no `−` ray at the site, against a point: their normal form, a disjoint family of consumers and `k` blank stars up to `~E`, and their count of shadow classes, `[G = ∅ or t unifies with a guard] + k`, proved |
+| `CaseTyped.CoPoints` | X | — | — | new: #58 (C3; wave 2 of the R_c⁺ Lean plan, issuecomment-7284732686), IC2, G2′: the co-points of a generated type at its own site are `∅` and the exhaustive disjoint families of consumers, up to `~E`, and up to `≃_c` only `∅` and `ε`; with Lemma B's fixtures, proved |
 
 ## 5. Batches
 
