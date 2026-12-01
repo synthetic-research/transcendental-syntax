@@ -802,8 +802,185 @@ theorem solutions_of_starJointRel {L : Location S} {Lcut : StableSite → Prop}
       hread l.v₂ false _ τo t j (ho _ (List.getElem_mem hn)) hj]
     exact hout n hn j _ hj
 
+/-- **A correct saturated line solves its key** (support; ledger S0.exec). -/
+theorem exists_chainSolves (hδ : δ.CorrectSaturated) :
+    ∃ θ, H.C.ChainSolves θ (H.key (δ.map.vertex l.v₀)) := by
+  obtain ⟨θ, hθ⟩ := H.C.exists_chainSolves hδ.2 hδ.1
+  refine ⟨θ, fun i hi p t q u hR hL => ?_⟩
+  rw [H.three] at hi
+  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+  · have hR' : H.C.RPort (δ.map.vertex l.v₀) p t := hR
+    have hL' : H.C.LPort (δ.map.vertex l.v₁) q u := by rw [l.wire₁]; exact hL
+    have h := hθ l.v₀ l.v₁ (by rw [l.slot₀, l.slot₁]) p t q u hR' hL'
+    rwa [l.slot₀, l.slot₁] at h
+  · have hR' : H.C.RPort (δ.map.vertex l.v₁) p t := by rw [l.wire₁]; exact hR
+    have hL' : H.C.LPort (δ.map.vertex l.v₂) q u := by rw [l.hub₂]; exact hL
+    have h := hθ l.v₁ l.v₂ (by rw [l.slot₁, l.slot₂]) p t q u hR' hL'
+    rwa [l.slot₁, l.slot₂] at h
+
 end Line
 
+/-! ## Executions of a hub chain -/
+
+/-- **A hub chain has an execution** (support; ledger S0.exec), under `HMGU`, when its support is
+finite: one star for each first-slot star that keys a solvable choice, the output star of its line
+under a principal solution. Unlike `SiteChain.exists_execution`, a first-slot star may key no
+correct diagram, as `(f × f) ∘ Diag_A`'s stars with apart factors do; whether it does is decided by
+excluded middle, so with choice. -/
+theorem exists_execution (H : HubChain U) (hMGU : HMGU) (Lcut : StableSite → Prop) {M : Nat}
+    (hM : U.SupportBelow M) : ∃ E, IsExecution DualD Lcut U E := by
+  have hfam : ∀ i : Fin M, ∃ x : Option (Σ δ : LinkDiagram U DualD,
+      ScopedEquation.PrincipalFamilySolution δ.equation),
+      (∀ y, x = some y → y.1.CorrectSaturated ∧
+        ∀ v, y.1.map.vertex v = H.key i.val (H.C.slot (y.1.map.vertex v))) ∧
+      (x.isSome = true ↔ ((U i.val).isSome = true ∧ H.C.slot i.val = 0 ∧
+        ∃ θ, H.C.ChainSolves θ (H.key i.val))) := by
+    intro i
+    by_cases hi : (U i.val).isSome = true ∧ H.C.slot i.val = 0 ∧
+        ∃ θ, H.C.ChainSolves θ (H.key i.val)
+    · obtain ⟨hk, h0, θ, hθ⟩ := hi
+      obtain ⟨δ, hδ, hv⟩ :=
+        H.C.exists_chainDiagram (by rw [H.three]; decide) (H.choice_key hk h0) hθ
+      obtain ⟨u⟩ := ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
+        (hMGU δ.graph.vertexCount) δ.graph.edgeCount δ.equation hδ.1
+      refine ⟨some ⟨δ, u⟩, fun y hy => ?_, ⟨fun _ => ⟨hk, h0, θ, hθ⟩, fun _ => rfl⟩⟩
+      cases hy
+      exact ⟨hδ, hv⟩
+    · refine ⟨none, fun y hy => ?_, ⟨fun h => ?_, fun h => absurd h hi⟩⟩
+      · cases hy
+      · cases h
+  obtain ⟨F, hF⟩ := exists_fin_family hfam
+  let E : RawConstellation signature := fun k =>
+    if h : k < M then (F ⟨k, h⟩).map (fun y => y.1.outputStar y.2 Lcut) else none
+  have hlt : ∀ o : E.Occurrence, o.val < M := fun o => by
+    have h := o.property
+    by_cases hk : o.val < M
+    · exact hk
+    · have h' : E o.val = none := dite_eq_right hk
+      rw [h'] at h
+      cases h
+  have hsome : ∀ o : E.Occurrence, (F ⟨o.val, hlt o⟩).isSome = true := fun o => by
+    have h := o.property
+    have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
+      dite_eq_left (hlt o)
+    rw [h', Option.isSome_map] at h
+    exact h
+  let rep : E.Occurrence → LinkDiagram U DualD := fun o => ((F ⟨o.val, hlt o⟩).get (hsome o)).1
+  have hrep : ∀ o, (rep o).CorrectSaturated ∧
+      ∀ v, (rep o).map.vertex v = H.key o.val (H.C.slot ((rep o).map.vertex v)) := fun o =>
+    (hF ⟨o.val, hlt o⟩).1 _ (Option.some_get (hsome o)).symm
+  have hkocc : ∀ o : E.Occurrence, (U o.val).isSome = true ∧ H.C.slot o.val = 0 := fun o =>
+    let h := (hF ⟨o.val, hlt o⟩).2.mp (hsome o)
+    ⟨h.1, h.2.1⟩
+  have hzero : ∀ o : E.Occurrence, ∃ v, H.C.slot ((rep o).map.vertex v) = 0 ∧
+      (rep o).map.vertex v = o.val := fun o => by
+    obtain ⟨v, hv⟩ := H.C.exists_slot_zero (hrep o).1.2
+    refine ⟨v, hv, ?_⟩
+    rw [(hrep o).2 v, hv]
+    rfl
+  refine ⟨E, rep, fun o => (hrep o).1, fun o o' hoo => ?_, fun δ hδ => ?_, fun o => ?_⟩
+  · obtain ⟨v, hv, hvk⟩ := hzero o
+    obtain ⟨v', hv', hvk'⟩ := hzero o'
+    have hs := H.C.sameSlots_of_isoRel (hrep o').1.2 hoo v v' (by rw [hv, hv'])
+    exact Subtype.ext (hvk.symm.trans (hs.trans hvk'))
+  · obtain ⟨l⟩ := exists_line (H := H) hδ.2
+    have hkM : δ.map.vertex l.v₀ < M := hM _ (δ.map.vertexDefined l.v₀)
+    have hsk : (F ⟨δ.map.vertex l.v₀, hkM⟩).isSome = true :=
+      (hF ⟨δ.map.vertex l.v₀, hkM⟩).2.mpr
+        ⟨δ.map.vertexDefined l.v₀, l.slot₀, l.exists_chainSolves hδ⟩
+    have hEk : (E (δ.map.vertex l.v₀)).isSome = true := by
+      have h' : E (δ.map.vertex l.v₀) = (F ⟨δ.map.vertex l.v₀, hkM⟩).map
+          (fun y => y.1.outputStar y.2 Lcut) := dite_eq_left hkM
+      rw [h', Option.isSome_map]
+      exact hsk
+    let o : E.Occurrence := ⟨δ.map.vertex l.v₀, hEk⟩
+    obtain ⟨w, hw, hwk⟩ := hzero o
+    exact ⟨o, H.C.isoRel_of_slot_zero H.keyedBy hδ (hrep o).1 l.slot₀ hw hwk.symm⟩
+  · refine ⟨((F ⟨o.val, hlt o⟩).get (hsome o)).2, ?_⟩
+    have hE : E o.val = some ((rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut) := by
+      have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
+        dite_eq_left (hlt o)
+      rw [h', option_map_eq_some_get _ _ (hsome o)]
+    have hs : E.starAt o = (rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut :=
+      Option.get_of_eq_some o.property hE
+    rw [hs]
+    exact RawStar.Variant.refl _
+
+/-- **Two occurrences of an execution with one first star are one** (support; ledger S0.exec):
+their representatives are isomorphic, the classes being keyed by the first star. -/
+theorem eq_of_key {E : RawConstellation signature}
+    {rep : E.Occurrence → LinkDiagram U DualD} (hcs : ∀ o, (rep o).CorrectSaturated)
+    (hiso : ∀ o o', (rep o).IsoRel (rep o') → o = o') {o o' : E.Occurrence}
+    {v : Fin (rep o).graph.vertexCount} {v' : Fin (rep o').graph.vertexCount}
+    (hv : H.C.slot ((rep o).map.vertex v) = 0) (hv' : H.C.slot ((rep o').map.vertex v') = 0)
+    (h : (rep o).map.vertex v = (rep o').map.vertex v') : o = o' :=
+  hiso o o' (H.C.isoRel_of_slot_zero H.keyedBy (hcs o) (hcs o') hv hv' h)
+
+/-- **Every first star that keys a solvable choice keys an occurrence of every execution**
+(support; ledger S0.exec): its line is a correct saturated diagram, so in the class of a
+representative, whose first star is the same. -/
+theorem exists_occurrence_of_key {E : RawConstellation signature}
+    {rep : E.Occurrence → LinkDiagram U DualD} (hcs : ∀ o, (rep o).CorrectSaturated)
+    (hcov : ∀ δ : LinkDiagram U DualD, δ.CorrectSaturated → ∃ o, δ.IsoRel (rep o))
+    {k : Nat} (hk : Occurs U k) (h0 : H.C.slot k = 0) (hθ : ∃ θ, H.C.ChainSolves θ (H.key k)) :
+    ∃ (o : E.Occurrence) (l : H.Line (rep o)), (rep o).map.vertex l.v₀ = k := by
+  obtain ⟨θ, hθ⟩ := hθ
+  obtain ⟨δ, hδ, hvert⟩ := H.C.exists_chainDiagram (by rw [H.three]; decide) (H.choice_key hk h0) hθ
+  obtain ⟨o, ho⟩ := hcov δ hδ
+  obtain ⟨l⟩ := exists_line (H := H) hδ.2
+  obtain ⟨l'⟩ := exists_line (H := H) (hcs o).2
+  have hs := H.C.sameSlots_of_isoRel (hcs o).2 ho l.v₀ l'.v₀ (l.slot₀.trans l'.slot₀.symm)
+  refine ⟨o, l', ?_⟩
+  rw [← hs, hvert l.v₀, l.slot₀]
+  rfl
+
 end HubChain
+
+/-! ## Well-shaped splits of an execution with one input -/
+
+/-- **Splits well-shaped from the inputs' keys** (support; ledger S0.H3c): a typed constellation
+whose stars have the shape with the input `i`, and in which two stars that realise a common input
+value are one, has well-shaped splits: two of its stars whose guards unify have a common closed
+instance, by the sorted grounding of the unifier, so they are one. -/
+theorem splitsWellShaped_of_inputs (O : SortOracle S) {L : Location S} {i : StableSite}
+    {os : List StableSite} {τi : CaseSort S.Base} (hi : L.sortAt i = some τi)
+    {E : RawConstellation signature} (hsh : ∀ k s, E k = some s → StarShape i os s)
+    (hET : Typed S L E)
+    (hinj : ∀ k k' s s' (w w' : Nat → Term signature), E k = some s → E k' = some s' →
+      StarJointRel S L i os s w → StarJointRel S L i os s' w' → w 0 = w' 0 → k = k') :
+    SplitsWellShaped L E := by
+  have hJS : JointShape i os E := JointShape.of_starShape hsh
+  refine ⟨fun k d _ p p' g g' h h' => hJS.uniq h h',
+    fun k k' d hk hk' hne' p p' g g' h h' hu => ?_,
+    fun k d d' hd hd' =>
+      (eq_of_isAlternative_joint hJS hd).trans (eq_of_isAlternative_joint hJS hd').symm,
+    fun k k' d s s' _ _ hs hs' => (hsh k s hs).evenProfiles (hsh k' s' hs')⟩
+  obtain rfl := eq_of_isAlternative_joint hJS hk
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef h)
+  obtain ⟨s', hs'⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef h')
+  obtain ⟨Γ, hΓ⟩ := hET k s hs
+  obtain ⟨Γ', hΓ'⟩ := hET k' s' hs'
+  have h₀ := h
+  have h₀' := h'
+  unfold GuardAt at h₀ h₀'
+  rw [rayRef_eq_rayAt hs] at h₀
+  rw [rayRef_eq_rayAt hs'] at h₀'
+  obtain ⟨jg, hjg, -⟩ := exists_of_starRayAt h₀
+  obtain ⟨jg', hjg', -⟩ := exists_of_starRayAt h₀'
+  have hg : InT S (restrictCtx Γ s) τi g := inT_of_rayTyped hi (hjg ▸ RayTyped.restrictCtx hΓ jg)
+  have hg' : InT S (restrictCtx Γ' s') τi g' :=
+    inT_of_rayTyped hi (hjg' ▸ RayTyped.restrictCtx hΓ' jg')
+  obtain ⟨α, β, hαβ⟩ := hu
+  have hθ := O.closedSorted_sortedGrounding (Γ := restrictCtx Γ s)
+    (fun x s₀ hx => sortInhabited_of_restrictCtx hΓ hx) α
+  have hθ' := O.closedSorted_sortedGrounding (Γ := restrictCtx Γ' s')
+    (fun x s₀ hx => sortInhabited_of_restrictCtx hΓ' hx) β
+  have heq : Term.subst (O.sortedGrounding (restrictCtx Γ s) α) g =
+      Term.subst (O.sortedGrounding (restrictCtx Γ' s') β) g' := by
+    rw [O.subst_sortedGrounding_of_inT hg, O.subst_sortedGrounding_of_inT hg', hαβ]
+  obtain ⟨w, hw, hwg⟩ := (hsh k s hs).exists_starJointRel S (RayTyped.restrictCtx hΓ) hθ
+  obtain ⟨w', hw', hwg'⟩ := (hsh k' s' hs').exists_starJointRel S (RayTyped.restrictCtx hΓ') hθ'
+  have hw0 : w 0 = w' 0 := by rw [← hwg jg g hjg, ← hwg' jg' g' hjg', heq]
+  exact hne' (hinj k k' s s' w w' hs hs' hw hw' hw0)
 
 end TranscendentalSyntax.MLL.CaseTyped
