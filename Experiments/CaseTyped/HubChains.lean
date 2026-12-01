@@ -1324,6 +1324,192 @@ def upSiteChain (hΦ : UpArrow w w' ℓh Φ) (hne : ∃ j, Occurs Φ j)
       rw [h0] at hjk
       omega
 
+/-- **An upstream cut union is a hub chain** (support; ledger S0.exec): the wire at `2`, the hub at
+`0`. -/
+def upChain (hΦ : UpArrow w w' ℓh Φ) (hne : ∃ j, Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h) :
+    HubChain (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ) where
+  C := upSiteChain hΦ hne hww hℓw hℓw' hg hh
+  three := rfl
+  wire := 2
+  hub := 0
+  wire_occurs := upCut_isSome_wire
+  hub_occurs := upCut_isSome_hub
+  slot_wire := rfl
+  slot_hub := rfl
+  eq_wire k hk h1 := by
+    rcases upCut_isSome hk with ⟨h₁, -⟩ | h' | h'
+    · have h1' : upSlot k = 1 := h1
+      rw [upSlot_arrow h₁] at h1'
+      cases h1'
+    · exact h'
+    · subst h'
+      exact absurd (show upSlot 0 = 1 from h1) (by decide)
+  eq_hub k hk h2 := by
+    rcases upCut_isSome hk with ⟨h₁, -⟩ | h' | h'
+    · have h2' : upSlot k = 2 := h2
+      rw [upSlot_arrow h₁] at h2'
+      cases h2'
+    · subst h'
+      exact absurd (show upSlot 2 = 2 from h2) (by decide)
+    · exact h'
+  wire_rPort p t hR := by
+    rcases upCut_rayRef_cases hR.2 with ⟨h', -⟩ | ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ | ⟨h', -⟩
+    · exact absurd h' (by decide)
+    · exact (LocalisedStellar.siteRay_inj he).2.2
+    · exact (LocalisedStellar.siteRay_inj he).2.2
+    · exact absurd h' (by decide)
+  wire_lPort p t hL := by
+    rcases upCut_rayRef_cases hL.2 with ⟨h', -⟩ | ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ | ⟨h', -⟩
+    · exact absurd h' (by decide)
+    · exact (LocalisedStellar.siteRay_inj he).2.2
+    · exact (LocalisedStellar.siteRay_inj he).2.2
+    · exact absurd h' (by decide)
+  wire_ports p x hx := by
+    rcases upCut_rayRef_cases hx with ⟨h', -⟩ | ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨h', -⟩
+    · exact absurd h' (by decide)
+    · exact .inl ⟨X, show upSlot 2 + 1 < 3 by decide, upCut_rayRef_wire_zero⟩
+    · exact .inr ⟨X, show 0 < upSlot 2 by decide, upCut_rayRef_wire_one⟩
+    · exact absurd h' (by decide)
+
+theorem upChain_slot (hΦ : UpArrow w w' ℓh Φ) (hne : ∃ j, Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h) (k : Nat) :
+    (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).C.slot k = upSlot k := rfl
+
+/-- **The right ports of an upstream chain's arrow side are its inputs** (support; ledger S0.exec).
+-/
+theorem upChain_rPort_arrow {hΦ : UpArrow w w' ℓh Φ} {hne : ∃ j, Occurs Φ j}
+    {hww : (StableSite.address w) ≠ .address w'} {hℓw : ℓh ≠ .address w}
+    {hℓw' : ℓh ≠ .address w'} {hg : PlainTerm g} {hh : PlainTerm h} {j p : Nat}
+    {t : Term signature} :
+    (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).C.RPort (2 * j + 1) p t ↔
+      Φ.rayRef j p = some (LocalisedStellar.siteRay true (.address w') t) := by
+  show upSlot (2 * j + 1) + 1 < 3 ∧ _ = some (LocalisedStellar.siteRay true
+    (upSite w w' (upSlot (2 * j + 1))) t) ↔ _
+  rw [upSlot_arrow (by omega), upCut_rayRef_arrow]
+  exact ⟨fun h => h.2, fun h => ⟨by decide, h⟩⟩
+
+/-- **The left port of an upstream chain's hub is its output** (support; ledger S0.exec). -/
+theorem upChain_lPort_hub {hΦ : UpArrow w w' ℓh Φ} {hne : ∃ j, Occurs Φ j}
+    {hww : (StableSite.address w) ≠ .address w'} {hℓw : ℓh ≠ .address w}
+    {hℓw' : ℓh ≠ .address w'} {hg : PlainTerm g} {hh : PlainTerm h} {q : Nat}
+    {t : Term signature} :
+    (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).C.LPort 0 q t ↔ q = 1 ∧ t = h := by
+  constructor
+  · rintro ⟨-, hq⟩
+    rcases upCut_rayRef_cases hq with ⟨h', -⟩ | ⟨h', -⟩ | ⟨-, ⟨-, he⟩ | ⟨rfl, he⟩⟩
+    · exact absurd h' (by decide)
+    · exact absurd h' (by decide)
+    · exact absurd (show (!true) = true from (LocalisedStellar.siteRay_inj he).1) (by decide)
+    · exact ⟨rfl, (LocalisedStellar.siteRay_inj he).2.2⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨show 0 < upSlot 0 by decide, upCut_rayRef_hub_one⟩
+
+/-- **The free rays of an upstream chain's arrow side** (support; ledger S0.exec): its rays other
+than its input. -/
+theorem upChain_free₀ {hΦ : UpArrow w w' ℓh Φ} {hne : ∃ j, Occurs Φ j}
+    {hww : (StableSite.address w) ≠ .address w'} {hℓw : ℓh ≠ .address w}
+    {hℓw' : ℓh ≠ .address w'} {hg : PlainTerm g} {hh : PlainTerm h} {j p : Nat}
+    {x : Term signature} :
+    (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).Free₀ (2 * j + 1) p x ↔
+      Φ.rayRef j p = some x ∧ ∀ π, x ≠ LocalisedStellar.siteRay true (.address w') π := by
+  unfold HubChain.Free₀
+  rw [upCut_rayRef_arrow]
+  constructor
+  · rintro ⟨hx, hR⟩
+    refine ⟨hx, fun π hπ => hR π (upChain_rPort_arrow.mpr (hπ ▸ hx))⟩
+  · rintro ⟨hx, hπ⟩
+    refine ⟨hx, fun t hR => ?_⟩
+    have h' := upChain_rPort_arrow.mp hR
+    rw [hx] at h'
+    exact hπ t (Option.some.inj h')
+
+/-- **The free ray of an upstream chain's hub** (support; ledger S0.exec): its `+` ray `+ℓh(g)`. -/
+theorem upChain_freeHub {hΦ : UpArrow w w' ℓh Φ} {hne : ∃ j, Occurs Φ j}
+    {hww : (StableSite.address w) ≠ .address w'} {hℓw : ℓh ≠ .address w}
+    {hℓw' : ℓh ≠ .address w'} {hg : PlainTerm g} {hh : PlainTerm h} {p : Nat}
+    {x : Term signature} :
+    (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).FreeHub p x ↔
+      p = 0 ∧ x = LocalisedStellar.siteRay true ℓh g := by
+  unfold HubChain.FreeHub
+  constructor
+  · rintro ⟨hx, hL⟩
+    have hx' : (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef 0 p =
+        some x := hx
+    rcases upCut_rayRef_cases hx' with ⟨h', -⟩ | ⟨h', -⟩ | ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    · exact absurd h' (by decide)
+    · exact absurd h' (by decide)
+    · exact ⟨rfl, rfl⟩
+    · exact absurd (upChain_lPort_hub.mpr ⟨rfl, rfl⟩) (hL h)
+  · rintro ⟨rfl, rfl⟩
+    refine ⟨upCut_rayRef_hub_zero, fun t hL => ?_⟩
+    obtain ⟨h', -⟩ := upChain_lPort_hub.mp hL
+    cases h'
+
+/-- **An upstream chain is sorted** (support; ledger S0.universe): one sort `σ` at both boundaries,
+the arrow side typed at `L` with its inputs in `T_σ`, the wire's variable of sort `σ`, and the hub
+with its output in `T_σ` and its free ray typed at `L`; the cut sites are `w` and `w'`. -/
+def upSorted {L : Location S} (hΦ : UpArrow w w' ℓh Φ) (hne : ∃ j, Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h) (σ : CaseSort S.Base)
+    (hσ : SortInhabited S σ)
+    (hΦT : ∀ j, Occurs Φ j → ∃ Γ : SortCtx S,
+      (∀ p π, Φ.rayRef j p = some (LocalisedStellar.siteRay true (.address w') π) →
+        InT S Γ σ π) ∧
+      ∀ p x, Φ.rayRef j p = some x → (∀ π, x ≠ LocalisedStellar.siteRay true (.address w') π) →
+        RayTyped S L Γ x)
+    (hhT : ∃ Γ : SortCtx S, InT S Γ σ h ∧ RayTyped S L Γ (LocalisedStellar.siteRay true ℓh g)) :
+    (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).C.Sorted L (cutSites (.negAtom a) w w') where
+  sort _ := σ
+  ctx k hk := by
+    have hcut : ∀ ℓ, ℓ ≠ .address w → ℓ ≠ .address w' → ¬ cutSites (.negAtom a) w w' ℓ :=
+      fun ℓ h₁ h₂ hc => hc.elim h₁ h₂
+    rcases upCut_isSome hk with ⟨h₁, hΦk⟩ | rfl | rfl
+    · obtain ⟨Γ, hΓin, hΓ⟩ := hΦT _ hΦk
+      have hk' : k = 2 * (k / 2) + 1 := by omega
+      refine ⟨Γ, fun p t hR => ?_, fun p t hL => ?_, fun p x hx hnR _ => ?_⟩
+      · rw [hk'] at hR
+        exact hΓin p t (upChain_rPort_arrow.mp hR)
+      · have := hL.1
+        have h0 : upSlot k = 0 := upSlot_arrow h₁
+        change 0 < upSlot k at this
+        rw [h0] at this
+        exact absurd this (Nat.lt_irrefl 0)
+      · rw [hk', upCut_rayRef_arrow] at hx
+        have hnot : ∀ π, x ≠ LocalisedStellar.siteRay true (.address w') π := fun π hπ =>
+          hnR π (by rw [hk']; exact upChain_rPort_arrow.mpr (hπ ▸ hx))
+        refine ⟨hΓ p x hx hnot, fun bb ℓ t he => ?_⟩
+        rcases hΦ.rays _ _ _ hx with ⟨π, he', -⟩ | ⟨ℓ', t', he', -, h₁ℓ, h₂ℓ, -⟩ | hp
+        · exact absurd he' (hnot π)
+        · rw [he'] at he
+          obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact hcut _ h₁ℓ h₂ℓ
+        · rw [he] at hp
+          exact absurd hp LocalisedStellar.siteRay_not_plain
+    · refine ⟨fun y => if y = 0 then some σ else none, fun p t hR => ?_, fun p t hL => ?_,
+        fun p x hx hnR hnL => ?_⟩
+      · rw [(upChain hΦ hne hww hℓw hℓw' hg hh).wire_rPort p t hR]
+        exact inT_X hσ
+      · rw [(upChain hΦ hne hww hℓw hℓw' hg hh).wire_lPort p t hL]
+        exact inT_X hσ
+      · rcases (upChain hΦ hne hww hℓw hℓw' hg hh).wire_ports p x hx with ⟨t, ht⟩ | ⟨t, ht⟩
+        · exact absurd ht (hnR t)
+        · exact absurd ht (hnL t)
+    · obtain ⟨Γ, hΓh, hΓg⟩ := hhT
+      refine ⟨Γ, fun p t hR => ?_, fun p t hL => ?_, fun p x hx _ hnL => ?_⟩
+      · exact absurd (show upSlot 0 + 1 < 3 from hR.1) (by decide)
+      · obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+        exact hΓh
+      · rcases upCut_rayRef_cases hx with ⟨h', -⟩ | ⟨h', -⟩ | ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+        · exact absurd h' (by decide)
+        · exact absurd h' (by decide)
+        · refine ⟨hΓg, fun bb ℓ t he => ?_⟩
+          obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact hcut _ hℓw hℓw'
+        · exact absurd (upChain_lPort_hub.mpr ⟨rfl, rfl⟩) (hnL h)
+
 end Upstream
 
 end TranscendentalSyntax.MLL.CaseTyped
