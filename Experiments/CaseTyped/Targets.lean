@@ -18,12 +18,14 @@ parts of the definitions (the decision's requirements 1 and 5).
   after the review of #474, issuecomment-7288615250): a typed interface test with no `−` ray at the
   site (`NoMinusRayAt`), against a point, is, up to pads, a disjoint family `G` of one-ray consumers
   and `k` blank stars, and the shadow classes number `[G = ∅ or t unifies with a guard] + k`. For
-  every test of the universe the statement is false (`Fixtures.fixtureNegativeSingleton`).
+  every test of the universe the statement is false (`Fixtures.fixtureNegativeSingleton`). Proved
+  in wave 2, in `CaseTyped.ConsumerTests` (`lemmaB_holds`).
 - `negativeTestRejection` (IC1's other branch; G0.lemmaB; the same correction): at `{o : τ}`, a test
   with a `−` ray at `o` has no `+` ray there, and every point fails it, with at least two shadow
   classes.
 - `copoints` (IC2, G2′; G0.copoints; TFa record §1): the co-points of a generated type are `∅` and
-  the exhaustive disjoint families of consumers, and up to `≃_c` only `∅` and `ε` remain.
+  the exhaustive disjoint families of consumers, and up to `≃_c` only `∅` and `ε` remain. Proved in
+  wave 2, in `CaseTyped.CoPoints` (`copoints_holds`).
 - `typeMembers` (IC3 with G1 and IC5; G0.members; TFa record §3): the members of `⟦τ⟧` are the
   points of `T_τ`, generic, partial and correlated ones included, up to pads.
 - `biorthogonalFormula` (IC5, Theorem 2; G0.biorth; TFa record §3): `X^⊥⊥` by instance sets.
@@ -111,19 +113,22 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 `Fixtures.fixtureBlankPair`, in `CaseTyped.Examples`, `Fixtures.fixtureA1b`, in
 `CaseTyped.RefinementCounterexamples`, `Fixtures.fixtureA1`, `fixtureA2`, `fixtureA3` and
 `fixtureTwoRaysCountTwice`, in `CaseTyped.TreeCalibration`, and `Fixtures.fixtureIdU` and
-`fixtureT7c2`, in `CaseTyped.ErasureCalibration`.
+`fixtureT7c2`, in `CaseTyped.ErasureCalibration`. Wave 2 proves `lemmaB`, in
+`CaseTyped.ConsumerTests`, and `copoints`, in `CaseTyped.CoPoints`, with the fixtures
+`fixtureLemmaBCounts` and `fixtureLemmaBVerdicts`.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
-`CaseTyped.PointTests`, `CaseTyped.Roles` or `CaseTyped.Symmetry` proves them): `lemmaB` and
-`negativeTestRejection` (G0.lemmaB, the latter proved), `copoints` (G0.copoints), `typeMembers`
-(G0.members), `biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness`
-(G3.exact, stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and `copyLawExecutions`
+`CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests` or
+`CaseTyped.CoPoints` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved),
+`copoints` (G0.copoints, proved), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
+`memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel`
+(G1.eqc), `copyLaw` and `copyLawExecutions`
 (G1.D4), `dEqualsDc` (G0.DDc), and `polarGalois`, `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
-`fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`, `fixtureT7c2` and `fixtureTwoRaysCountTwice`
-proved. Support: `rootSite`, `leafSite` and `theorem2Formula`. Supplied here: nothing. Generated
-here: nothing.
+`fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`,
+`fixtureLemmaBCounts` and `fixtureLemmaBVerdicts` proved. Support: `rootSite`, `leafSite` and
+`theorem2Formula`. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
 `CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
@@ -162,9 +167,10 @@ def theorem2Formula (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) 
 
 /-! ## The targets (plan §3, Gate 0) -/
 
-/-- **IC1, Lemma B, for the tests with no `−` ray at the site** (target; ledger G0.lemmaB; TFa
-record 7230024791 §1, "Why (Lemma B, checked)", as corrected on 30 November 2026 after the review of
-#474, issuecomment-7288615250; TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface
+/-- **IC1, Lemma B, for the tests with no `−` ray at the site** (target, proved in
+`CaseTyped.ConsumerTests`: `lemmaB_holds`; ledger G0.lemmaB; TFa record 7230024791 §1, "Why
+(Lemma B, checked)", as corrected on 30 November 2026 after the review of #474,
+issuecomment-7288615250; TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface
 test at `{o : τ}` with no `−` ray at `o` (`NoMinusRayAt`), the pair in `𝒰_c` (typing and H3_c), is,
 up to pads and renaming, a family `G` of one-ray consumers with pairwise non-unifiable guards
 together with `k` blank stars, and the pair has `[G = ∅, or t unifies with a guard of G] + k`
@@ -209,11 +215,11 @@ def negativeTestRejection : Prop :=
           (∀ n, ShadowClassCount (Location.single o τ) (point o t) T n → 2 ≤ n) ∧
             ¬ PSh (Location.single o τ) (point o t) T
 
-/-- **IC2, G2′, the co-points** (target; ledger G0.copoints; TFa record 7230024791 §1): at a
-generated type `τ` at its own site `o`, the tests that every member of `⟦τ⟧` passes are, up to pads
-and renaming, `∅` and the nonempty exhaustive disjoint families of consumers (the total single
-consumers, `ε` among them, and the exhaustive splits); and each is `≃_c` to `∅` or to `ε` (by
-η-ref).
+/-- **IC2, G2′, the co-points** (target, proved in `CaseTyped.CoPoints`: `copoints_holds`; ledger
+G0.copoints; TFa record 7230024791 §1): at a generated type `τ` at its own site `o`, the tests that
+every member of `⟦τ⟧` passes are, up to pads and renaming, `∅` and the nonempty exhaustive disjoint
+families of consumers (the total single consumers, `ε` among them, and the exhaustive splits); and
+each is `≃_c` to `∅` or to `ε` (by η-ref).
 
 *Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
 statement stands. Its proof applies Lemma B to co-points only, and a co-point passes every point of
@@ -713,8 +719,9 @@ def fixtureA3 : Prop := (∀ T, ¬ PSh locBR00 a3Star T) ∧ PSh locBR00 a3Refin
 -/
 def pointInl : RawConstellation signature := point (rootSite 1) (inlTerm unitTerm)
 
-/-- **Lemma B's counts** (fixture; ledger G0.lemmaB; TFa record 7230024791 §1; tfsorts `predict`,
-ll. 299–304): against `[−o(inl ⋆)]` at `{o : 2}`, the shadow classes number
+/-- **Lemma B's counts** (fixture, proved in `CaseTyped.CoPoints`:
+`Fixtures.fixtureLemmaBCounts_holds`; ledger G0.lemmaB; TFa record 7230024791 §1; tfsorts
+`predict`, ll. 299–304): against `[−o(inl ⋆)]` at `{o : 2}`, the shadow classes number
 `[G = ∅ or the point meets a guard] + k`: `1` for `(G, k) = ({inl ⋆}, 0)`, `0` for `({inr ⋆}, 0)`,
 `1` for `({inr ⋆}, 1)`, `2` for `(∅, 1)`, `1` for `(∅, 0)`, and `1` for the split
 `({inl ⋆, inr ⋆}, 0)`. -/
@@ -730,8 +737,9 @@ def fixtureLemmaBCounts : Prop :=
     ShadowClassCount (Location.single (rootSite 1) two) pointInl
       (consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm]) 1
 
-/-- **Lemma B's verdicts** (fixture; ledger G0.lemmaB; tfsorts `predict`, ll. 299–304: with `G = ∅`
-pass iff `k = 0`, otherwise pass iff (the point meets `G` and `k = 0`) or (it does not and
+/-- **Lemma B's verdicts** (fixture, proved in `CaseTyped.CoPoints`:
+`Fixtures.fixtureLemmaBVerdicts_holds`; ledger G0.lemmaB; tfsorts `predict`, ll. 299–304: with
+`G = ∅` pass iff `k = 0`, otherwise pass iff (the point meets `G` and `k = 0`) or (it does not and
 `k = 1`)), on the tests of `fixtureLemmaBCounts`: pass, fail, pass, fail, pass, pass. -/
 def fixtureLemmaBVerdicts : Prop :=
   PSh (Location.single (rootSite 1) two) pointInl (consumers (rootSite 1) [inlTerm unitTerm]) ∧
