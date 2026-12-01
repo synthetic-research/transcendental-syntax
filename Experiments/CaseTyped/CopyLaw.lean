@@ -285,13 +285,6 @@ theorem SortOracle.subst_sortedGrounding_of_isValue (O : SortOracle S) {Γ : Sor
     Term.subst (O.sortedGrounding Γ ξ) t = Term.subst ξ t := by
   rw [O.subst_sortedGrounding_of_inT ht, O.project_of_isValue O.dflt hv]
 
-/-- **A closed sorted substitution sends a term of `T_τ` to a value of `τ`** (support; ledger
-S0.pres). -/
-theorem isValue_subst_of_closedSorted {Γ : SortCtx S} {σ : Nat → Term signature}
-    (hσ : ClosedSorted S Γ σ) {τ : CaseSort S.Base} {t : Term signature} (ht : InT S Γ τ t) :
-    IsValue S τ (Term.subst σ t) :=
-  InTWith.subst ht fun z s' hz => hσ z s' hz.1
-
 /-! ## The executions of the one-cut composites, star by star -/
 
 section OneCutStars

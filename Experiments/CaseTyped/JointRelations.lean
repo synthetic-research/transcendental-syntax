@@ -72,6 +72,13 @@ def pairValues (x y : Term signature) : Nat → Term signature
   | 0 => x
   | _ + 1 => y
 
+/-- **A closed sorted substitution sends a term of `T_τ` to a value of `τ`** (support; ledger
+S0.pres). -/
+theorem isValue_subst_of_closedSorted {Γ : SortCtx S} {σ : Nat → Term signature}
+    (hσ : ClosedSorted S Γ σ) {τ : CaseSort S.Base} {t : Term signature} (ht : InT S Γ τ t) :
+    IsValue S τ (Term.subst σ t) :=
+  InTWith.subst ht fun z s' hz => hσ z s' hz.1
+
 section Relation
 
 variable {L : Location S} {i : StableSite} {os : List StableSite} {Φ : RawConstellation signature}
@@ -1440,8 +1447,9 @@ theorem ofStar_saturated {k₀ m : Nat} (hk₀ : Occurs X k₀) (r : Fin m → I
     (hinj : ∀ e e', (r e).index.val = (r e').index.val → e = e')
     (hc : ∀ p, (ofStar hk₀ r s h hinj).Linkable ⟨⟨0, Nat.succ_pos m⟩, p⟩ →
       ∃ e, (r e).index.val = p)
-    (hl : ∀ (e : Fin m) p, (ofStar hk₀ r s h hinj).Linkable ⟨⟨e.val + 1, Nat.succ_lt_succ e.isLt⟩, p⟩ →
-      p = (s e).2.index.val) :
+    (hl : ∀ (e : Fin m) p,
+      (ofStar hk₀ r s h hinj).Linkable ⟨⟨e.val + 1, Nat.succ_lt_succ e.isLt⟩, p⟩ →
+        p = (s e).2.index.val) :
     (ofStar hk₀ r s h hinj).Saturated := by
   rintro ⟨⟨w, hw⟩, pos⟩ hlk
   cases w with
@@ -1564,6 +1572,233 @@ theorem exists_correctSaturated_jointPair (hsites : (i :: os).Nodup) (hcti : L.I
         omega
     · rfl
     · rfl
+
+/-- **The tuples of the joint relation are values** (support; ledger S0.pres): the input's of its
+sort, the outputs' of theirs. -/
+theorem isValue_of_jointRel {τi τo : CaseSort S.Base} (hi : L.sortAt i = some τi)
+    (ho : ∀ o ∈ os, L.sortAt o = some τo) (hf : JointShape i os Φ)
+    (h : JointRel S L i os Φ v) :
+    IsValue S τi (v 0) ∧ ∀ n, n < os.length → IsValue S τo (v (n + 1)) := by
+  obtain ⟨k, s, hs, Γ, hΓ, σ, hσ, hin, hout⟩ := h
+  have hk : Occurs Φ k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  obtain ⟨p, π, hp⟩ := hf.input k hk
+  obtain ⟨j, hj, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+  refine ⟨?_, fun n hn => ?_⟩
+  · rw [← hin j π hj]
+    exact isValue_subst_of_closedSorted hσ (inT_of_rayTyped hi (hj ▸ hΓ j))
+  · obtain ⟨q, t, hq⟩ := hf.output k hk _ (List.getElem_mem hn)
+    obtain ⟨j', hj', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
+    rw [← hout n hn j' t hj']
+    exact isValue_subst_of_closedSorted hσ
+      (inT_of_rayTyped (ho _ (List.getElem_mem hn)) (hj' ▸ hΓ j'))
+
+/-- **A constellation of the shape passes the joint probe of a tuple of its joint relation**
+(support; ledger S0.psh; DT report §1.5, step 5, (⇐), with several outputs): the star realising
+the tuple links the point and every consumer, a correct saturated star diagram
+(`exists_correctSaturated_jointPair`), and the skeleton is a tree, so it is the one class (F3,
+`pSh_of_tree`). -/
+theorem psh_jointProbe_of_jointRel (hsites : (i :: os).Nodup) {τi τo : CaseSort S.Base}
+    (hi : L.sites i ∧ L.sortAt i = some τi) (ho : ∀ o ∈ os, L.sites o ∧ L.sortAt o = some τo)
+    (hf : JointShape i os Φ) (hfU : UniverseOne L Φ) (hfs : SplitsWellShaped L Φ)
+    (h : JointRel S L i os Φ v) : PSh L Φ (jointProbe i os v) := by
+  have hcti : L.IsCaseTyped i := ⟨τi, hi.1, hi.2⟩
+  have hcto : ∀ o ∈ os, L.IsCaseTyped o := fun o ho' => ⟨τo, (ho o ho').1, (ho o ho').2⟩
+  obtain ⟨hv0, hvo⟩ := isValue_of_jointRel hi.2 (fun o h' => (ho o h').2) hf h
+  have hvp : ∀ n, n < os.length + 1 → PlainTerm (v n) := by
+    intro n hn
+    cases n with
+    | zero => exact InTWith.plainTerm hv0
+    | succ n => exact InTWith.plainTerm (hvo n (by omega))
+  obtain ⟨k, s, hs, Γ, hΓ, σ, hσ, hin, hout⟩ := h
+  have hk : Occurs Φ k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  refine pSh_of_tree ⟨hfU, ⟨typed_jointProbe hi ho hv0 hvo, _, supportBelow_jointProbe⟩,
+      h3c_jointPair hsites hcti hf hfs⟩ (bundleRaysApart_jointPair hcti hcto hf)
+    (bundleRaysReached_jointPair hcti hcto hf)
+    (skeletonTree_jointPair hsites hcti hcto hf hfs hfU.1 hvp hk)
+    (exists_correctSaturated_jointPair hsites hcti hcto hf hfU.1 hvp hk (σ := σ)
+      (fun p π hp => ?_) (fun n hn p t hp => ?_))
+  · obtain ⟨j, hj, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+    exact hin j π hj
+  · obtain ⟨j, hj, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+    exact hout n hn j t hj
+
+/-- **A constellation of the shape passing the joint probe of a tuple realises it** (support; ledger
+S0.psh; DT report §1.5, step 5, (⇒), with several outputs): a correct saturated diagram has a
+vertex at a star of `Φ`, every edge having an end there; saturation links that star's input ray
+to the point and each output ray to its consumer; and a sorted ground solution (F1) sends their
+payloads to the probe's values. With a sort oracle. -/
+theorem jointRel_of_psh_jointProbe (O : SortOracle S) (hsites : (i :: os).Nodup)
+    (hcti : L.IsCaseTyped i) (hcto : ∀ o ∈ os, L.IsCaseTyped o) (hf : JointShape i os Φ)
+    (hfT : Typed S L Φ) {k₀ : Nat} (hk₀ : Occurs Φ k₀)
+    (hvp : ∀ n, n < os.length + 1 → PlainTerm (v n))
+    (hvg : ∀ n, n < os.length + 1 → Term.Ground (v n)) (h : PSh L Φ (jointProbe i os v)) :
+    JointRel S L i os Φ v := by
+  have hnd : os.Nodup := (List.nodup_cons.mp hsites).2
+  obtain ⟨⟨hU, -⟩, rep, hrep, -, -⟩ := h
+  have hδ := hrep ⟨0, Nat.one_pos⟩
+  generalize rep ⟨0, Nat.one_pos⟩ = δ at hδ
+  obtain ⟨ξ, hξ⟩ := δ.groundCorrect_of_correct O
+    (δ.starTyped_of_typed (typed_pairUnion hfT hU.test.1)) (LinkDiagram.siteEdges_of_dualC δ) hδ.1
+  -- a vertex at a star of `Φ`
+  obtain ⟨w, hw⟩ : ∃ w : Fin δ.graph.vertexCount, δ.map.vertex w % 2 = 0 := by
+    let v₀ : Fin δ.graph.vertexCount := ⟨0, δ.connected.1⟩
+    obtain ⟨p, hp⟩ : ∃ p, HasPartner L (pairUnion Φ (jointProbe i os v)) (δ.map.vertex v₀) p := by
+      rcases occurs_jointPair (δ.map.vertexDefined v₀) with ⟨hev, hocc⟩ | h1 | ⟨m, hm, hmlt⟩
+      · obtain ⟨p, π, hp⟩ := hf.input _ hocc
+        refine ⟨p, 1, 0, ?_⟩
+        rw [show δ.map.vertex v₀ = 2 * (δ.map.vertex v₀ / 2) by omega]
+        exact partnerC_jointPair_input hcti (hvp 0 (by omega)) hp (plainTerm_of_typed_rayRef hfT hp)
+      · obtain ⟨p, π, hp⟩ := hf.input k₀ hk₀
+        refine ⟨0, 2 * k₀, p, ?_⟩
+        rw [h1]
+        exact (partnerC_jointPair_input hcti (hvp 0 (by omega)) hp
+          (plainTerm_of_typed_rayRef hfT hp)).symm
+      · obtain ⟨p, t, hp⟩ := hf.output k₀ hk₀ _ (List.getElem_mem hmlt)
+        refine ⟨0, 2 * k₀, p, ?_⟩
+        rw [hm]
+        exact (partnerC_jointPair_output hmlt (hcto _ (List.getElem_mem hmlt))
+          (hvp (m + 1) (by omega)) hp (plainTerm_of_typed_rayRef hfT hp)).symm
+    obtain ⟨e, b, -⟩ := hδ.2 ⟨v₀, p⟩ (LinkDiagram.linkable_of_hasPartner hp)
+    rcases partnerC_jointPair hsites hf (δ.partnerC_endPort e b) with ⟨hn, -⟩ | ⟨-, -, hm, -⟩ |
+        ⟨hn, -⟩ | ⟨-, -, -, -, hm, -⟩
+    · exact ⟨_, hn⟩
+    · exact ⟨_, hm⟩
+    · exact ⟨_, hn⟩
+    · exact ⟨_, hm⟩
+  obtain ⟨k, hk⟩ : ∃ k, δ.map.vertex w = 2 * k := ⟨δ.map.vertex w / 2, by omega⟩
+  have hs : Φ k = some (δ.starAt w) := by
+    have e : pairUnion Φ (jointProbe i os v) (δ.map.vertex w) = Φ k := by
+      rw [hk, pairUnion_member]
+    exact e.symm.trans (Option.some_get (δ.map.vertexDefined w)).symm
+  have hocc : Occurs Φ k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  -- each ray of the star at `w` is linked to the probe star of its signed site
+  have linked : ∀ (j : Fin (δ.starAt w).1) (b₀ : Bool) (ℓ₀ : StableSite) (u : Term signature),
+      (δ.starAt w).2 j = LocalisedStellar.siteRay b₀ ℓ₀ u →
+      HasPartner L (pairUnion Φ (jointProbe i os v)) (δ.map.vertex w) j.val →
+      ∃ (e : Fin δ.graph.edgeCount) (b : Bool), δ.map.endPort e b = ⟨w, j.val⟩ ∧
+        PartnerC L (pairUnion Φ (jointProbe i os v)) (2 * k) j.val
+          (δ.map.vertex (δ.map.endPort e (!b)).vertex) (δ.map.endPort e (!b)).position := by
+    intro j b₀ ℓ₀ u _ hP
+    obtain ⟨e, b, he⟩ := hδ.2 ⟨w, j.val⟩ (LinkDiagram.linkable_of_hasPartner hP)
+    have hO := δ.partnerC_endPort e b
+    rw [he] at hO
+    change PartnerC L _ (δ.map.vertex w) j.val _ _ at hO
+    rw [hk] at hO
+    exact ⟨e, b, he, hO⟩
+  have hX : ∀ (j : Fin (δ.starAt w).1),
+      (pairUnion Φ (jointProbe i os v)).rayRef (δ.map.vertex w) j.val = some ((δ.starAt w).2 j) :=
+    fun j => by
+      rw [rayRef_eq_rayAt (Option.some_get (δ.map.vertexDefined w)).symm]
+      exact starRayAt_val (δ.starAt w) j
+  have hXk : ∀ (j : Fin (δ.starAt w).1), Φ.rayRef k j.val = some ((δ.starAt w).2 j) := by
+    intro j
+    have h' := hX j
+    rwa [hk, rayRef_pairUnion_even] at h'
+  obtain ⟨Γ, hΓ, hcl, -⟩ := hξ.sorted w
+  refine ⟨k, δ.starAt w, hs, Γ, hΓ, ξ w, hcl, fun j π hj => ?_, fun n hn j t hj => ?_⟩
+  · have hπ : Φ.rayRef k j.val = some (LocalisedStellar.siteRay true i π) := by rw [hXk j, hj]
+    have hπp := plainTerm_of_typed_rayRef hfT hπ
+    obtain ⟨e, b, he, hO⟩ := linked j _ _ _ hj (by
+      rw [hk]
+      exact ⟨1, 0, partnerC_jointPair_input hcti (hvp 0 (by omega)) hπ hπp⟩)
+    rcases partnerC_jointPair hsites hf hO with ⟨-, -, hm, hq⟩ | ⟨h1, -⟩ |
+        ⟨-, m, hm', ⟨t', ht'⟩, -, -⟩ | ⟨m, hm', h1, -⟩
+    · have hval := LinkDiagram.subst_eq_of_endPort hξ.solves he (by rw [hX j, hj]) hπp
+        (by rw [hm, hq]; exact rayRef_jointPair_point) (hvp 0 (by omega))
+      rw [hval, LocalisedStellar.subst_eq_self_of_ground (hvg 0 (by omega))]
+    · omega
+    · rw [show 2 * k / 2 = k by omega, hπ] at ht'
+      cases (LocalisedStellar.siteRay_inj (Option.some.inj ht')).1
+    · omega
+  · have ht : Φ.rayRef k j.val = some (LocalisedStellar.siteRay false (os[n]'hn) t) := by
+      rw [hXk j, hj]
+    have htp := plainTerm_of_typed_rayRef hfT ht
+    obtain ⟨e, b, he, hO⟩ := linked j _ _ _ hj (by
+      rw [hk]
+      exact ⟨_, 0, partnerC_jointPair_output hn (hcto _ (List.getElem_mem hn))
+        (hvp (n + 1) (by omega)) ht htp⟩)
+    rcases partnerC_jointPair hsites hf hO with ⟨-, ⟨π', hπ'⟩, -, -⟩ | ⟨h1, -⟩ |
+        ⟨-, m, hm', ⟨t', ht'⟩, hm, hq⟩ | ⟨m, hm', h1, -⟩
+    · rw [show 2 * k / 2 = k by omega, ht] at hπ'
+      cases (LocalisedStellar.siteRay_inj (Option.some.inj hπ')).1
+    · omega
+    · rw [show 2 * k / 2 = k by omega, ht] at ht'
+      have hmn : m = n :=
+        (List.Nodup.getElem_inj hnd).mp
+          (LocalisedStellar.siteRay_inj (Option.some.inj ht')).2.1.symm
+      subst hmn
+      have hval := LinkDiagram.subst_eq_of_endPort hξ.solves he (by rw [hX j, hj]) htp
+        (by rw [hm, hq]; exact rayRef_jointPair_consumer hm') (hvp (m + 1) (by omega))
+      rw [hval, LocalisedStellar.subst_eq_self_of_ground (hvg (m + 1) (by omega))]
+    · omega
+
+/-- **D1-d's probes: a constellation of the shape passes the joint probe of a tuple of values iff
+the tuple is in its joint relation** (generated; ledger G1.eqc, given S0.*; DT report §1.5,
+step 5, with several outputs; the review of #488: "probes at all three sites"): for a
+non-empty constellation of the shape at pairwise distinct case-typed sites, in the universe and
+with well-shaped splits. -/
+theorem psh_jointProbe_iff (O : SortOracle S) (hsites : (i :: os).Nodup)
+    {τi τo : CaseSort S.Base} (hi : L.sites i ∧ L.sortAt i = some τi)
+    (ho : ∀ o ∈ os, L.sites o ∧ L.sortAt o = some τo) (hf : JointShape i os Φ)
+    (hfU : UniverseOne L Φ) (hfs : SplitsWellShaped L Φ) {k₀ : Nat} (hk₀ : Occurs Φ k₀)
+    (hv0 : IsValue S τi (v 0)) (hvo : ∀ n, n < os.length → IsValue S τo (v (n + 1))) :
+    PSh L Φ (jointProbe i os v) ↔ JointRel S L i os Φ v := by
+  have hvp : ∀ n, n < os.length + 1 → PlainTerm (v n) := by
+    intro n hn
+    cases n with
+    | zero => exact InTWith.plainTerm hv0
+    | succ n => exact InTWith.plainTerm (hvo n (by omega))
+  have hvg : ∀ n, n < os.length + 1 → Term.Ground (v n) := by
+    intro n hn
+    cases n with
+    | zero => exact ground_of_isValue hv0
+    | succ n => exact ground_of_isValue (hvo n (by omega))
+  exact ⟨jointRel_of_psh_jointProbe O hsites ⟨τi, hi.1, hi.2⟩
+      (fun o ho' => ⟨τo, (ho o ho').1, (ho o ho').2⟩) hf hfU.1 hk₀ hvp hvg,
+    psh_jointProbe_of_jointRel hsites hi ho hf hfU hfs⟩
+
+/-- **D1-d's probes, one way: `≃_c` keeps the joint relation** (generated; ledger G1.eqc, given
+S0.*): a tuple of the first constellation's joint relation is a tuple of values, whose joint probe
+the first passes, so the second passes it, so the tuple is in the second's joint relation. -/
+theorem jointRel_of_equivC (O : SortOracle S) (hsites : (i :: os).Nodup)
+    {τi τo : CaseSort S.Base} (hi : L.sites i ∧ L.sortAt i = some τi)
+    (ho : ∀ o ∈ os, L.sites o ∧ L.sortAt o = some τo) {f g : RawConstellation signature}
+    (hf : JointShape i os f) (hg : JointShape i os g) (hfU : UniverseOne L f)
+    (hgU : UniverseOne L g) (hfs : SplitsWellShaped L f) (hgs : SplitsWellShaped L g)
+    {k₀ k₀' : Nat} (hf₀ : Occurs f k₀) (hg₀ : Occurs g k₀') (h : EquivC L f g)
+    {v : Nat → Term signature} (hv : JointRel S L i os f v) : JointRel S L i os g v := by
+  obtain ⟨hv0, hvo⟩ := isValue_of_jointRel hi.2 (fun o h' => (ho o h').2) hf hv
+  exact (psh_jointProbe_iff O hsites hi ho hg hgU hgs hg₀ hv0 hvo).mp
+    ((h _ (testUniverse_jointProbe hsites hi ho hv0 hvo)).mp
+      ((psh_jointProbe_iff O hsites hi ho hf hfU hfs hf₀ hv0 hvo).mpr hv))
+
+/-- **The joint characterisation: `≃_c` at the input and the outputs is equality of the joint
+relations** (generated; ledger G1.eqc, given S0.*; the review of #488: "the analogous RIT
+correspondence on signed-site profiles and joint ground tuples, with probes at all three sites"):
+for two non-empty constellations of the shape at pairwise distinct case-typed sites, in the
+universe and with well-shaped splits; the probes give (⇒) (`jointRel_of_equivC`), RIT gives (⇐)
+(`equivC_of_jointRel`). With one output this is D1-b's `equivC_iff_arrowRel`, through
+`jointRel_singleton_iff`. -/
+theorem equivC_iff_jointRel (O : SortOracle S) (hsites : (i :: os).Nodup)
+    {τi τo : CaseSort S.Base} (hi : L.sites i ∧ L.sortAt i = some τi)
+    (ho : ∀ o ∈ os, L.sites o ∧ L.sortAt o = some τo) {f g : RawConstellation signature}
+    (hf : JointShape i os f) (hg : JointShape i os g) (hfU : UniverseOne L f)
+    (hgU : UniverseOne L g) (hfs : SplitsWellShaped L f) (hgs : SplitsWellShaped L g)
+    {k₀ k₀' : Nat} (hf₀ : Occurs f k₀) (hg₀ : Occurs g k₀') :
+    EquivC L f g ↔ ∀ v, JointRel S L i os f v ↔ JointRel S L i os g v :=
+  ⟨fun h _ => ⟨jointRel_of_equivC O hsites hi ho hf hg hfU hgU hfs hgs hf₀ hg₀ h,
+      jointRel_of_equivC O hsites hi ho hg hf hgU hfU hgs hfs hg₀ hf₀ fun T hT => (h T hT).symm⟩,
+    equivC_of_jointRel O ⟨τi, hi.1, hi.2⟩ (fun o ho' => ⟨τo, (ho o ho').1, (ho o ho').2⟩) hf hg
+      hfU hgU hfs hgs hf₀ hg₀⟩
 
 end ProbeVerdicts
 
