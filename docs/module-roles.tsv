@@ -438,6 +438,7 @@ Experiments.CaseTyped.ErasureInvariance	X
 Experiments.CaseTyped.ConsumerTests	X
 Experiments.CaseTyped.CoPoints	X
 Experiments.CaseTyped.InternalCompleteness	X
+Experiments.CaseTyped.PointBiorthogonals	X
 Experiments.CaseTyped.TreeCalibration	X
 Experiments.CaseTyped.ErasureCalibration	X
 Experiments.CaseTyped.EmptySortCalibration	X
