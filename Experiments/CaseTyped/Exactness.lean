@@ -278,4 +278,680 @@ theorem theorem2Formula_iff_complements (hB : BasesInhabited S) (o : StableSite)
 
 end Formula
 
+/-! ## Three matchings glue into a fourth (IF's Ramsey step, its gluing)
+
+IF report §1.3, ll. 186–190, and VIF report §1.1, ll. 73–80: on a homogeneous set, "the two
+matchings glue to a θ with (a₁θ, a₂θ) = (c_h, c_h)". Here without the plane's most general
+unifier: `s` is a term with two marked variables `x` and `x'`, `s[a, b]` puts `a` at `x` and `b` at
+`x'`, and a term `g` that matches `s[c₀, c₁]`, `s[c₀, c₂]` and `s[c₁, c₂]`, with `c₀ ≠ c₁ ≠ c₂`,
+matches `s[c₁, c₁]`. The matching is `z ↦ mixFourth (θ₀ z) (θ₁ z) (θ₂ z)`, one function of the three
+given matchings, so a variable shared between positions of `g` gets one value. -/
+
+section Gluing
+
+/-- **The argument at a position, of any term** (support; ledger G3.exact): `argAt` at an
+application, a variable otherwise. -/
+def childAt : Term signature → Nat → Term signature
+  | .var _, _ => .var 0
+  | .app h args, i => argAt h args i
+
+theorem childAt_app {h : Head signature} {args : Fin h.arity → Term signature} (i : Fin h.arity) :
+    childAt (.app h args) i.val = args i :=
+  dite_eq_left i.isLt
+
+/-- **The arguments of two applications of one head that are equal** (support; ledger G3.exact). -/
+theorem app_args_eq {h : Head signature} {f g : Fin h.arity → Term signature}
+    (e : Term.app h f = Term.app h g) : f = g := by
+  cases e
+  rfl
+
+open Classical in
+/-- **The fourth corner from three** (support; ledger G3.exact): `b`'s value if the first two
+agree, the first if the last two agree, and otherwise the same head with the corners of the
+arguments. On the corners of a square `s[c₀, c₁]`, `s[c₀, c₂]`, `s[c₁, c₂]` it gives `s[c₁, c₁]`
+(`mixFourth_coh`). Equality of terms is decided classically. -/
+noncomputable def mixFourth : Term signature → Term signature → Term signature → Term signature
+  | .var y, b, c => if Term.var y = b then c else .var y
+  | .app h args, b, c =>
+      if Term.app h args = b then c else if b = c then .app h args
+      else .app h fun i => mixFourth (args i) (childAt b i.val) (childAt c i.val)
+
+theorem mixFourth_left (u v : Term signature) : mixFourth u u v = v := by
+  cases u <;> (unfold mixFourth; exact ite_eq_left rfl)
+
+theorem mixFourth_right (u v : Term signature) : mixFourth u v v = u := by
+  cases u with
+  | var y =>
+      unfold mixFourth
+      by_cases e : Term.var y = v
+      · rw [ite_eq_left e]
+        exact e.symm
+      · exact ite_eq_right e
+  | app h args =>
+      unfold mixFourth
+      by_cases e : Term.app h args = v
+      · rw [ite_eq_left e]
+        exact e.symm
+      · rw [ite_eq_right e, ite_eq_left rfl]
+
+/-- **`x ↦ a`, `x' ↦ b`, and `ρ` elsewhere** (support; ledger G3.exact): `s[a, b]` is
+`Term.subst (twoSubst x x' ρ a b) s`. -/
+def twoSubst (x x' : Nat) (ρ : Nat → Term signature) (a b : Term signature) :
+    Nat → Term signature :=
+  fun y => if y = x then a else if y = x' then b else ρ y
+
+variable {x x' : Nat} {ρ : Nat → Term signature}
+
+/-- **If `s[a, b] = s[a, b']` for `b ≠ b'`, then `s` does not depend on its second hole**
+(support; ledger G3.exact). -/
+theorem subst_twoSubst_right {a b b' : Term signature} (hb : b ≠ b') (a'' : Term signature)
+    (s : Term signature) :
+    Term.subst (twoSubst x x' ρ a b) s = Term.subst (twoSubst x x' ρ a b') s →
+      Term.subst (twoSubst x x' ρ a'' b) s = Term.subst (twoSubst x x' ρ a'' b') s := by
+  induction s with
+  | var y =>
+      intro h
+      change twoSubst x x' ρ a b y = twoSubst x x' ρ a b' y at h
+      show twoSubst x x' ρ a'' b y = twoSubst x x' ρ a'' b' y
+      unfold twoSubst at h ⊢
+      by_cases hy : y = x
+      · rw [ite_eq_left hy, ite_eq_left hy]
+      · rw [ite_eq_right hy, ite_eq_right hy] at h ⊢
+        by_cases hy' : y = x'
+        · rw [ite_eq_left hy', ite_eq_left hy'] at h
+          exact absurd h hb
+        · rw [ite_eq_right hy', ite_eq_right hy']
+  | app f args ih =>
+      intro h
+      change Term.app f (fun i => Term.subst _ (args i)) =
+        Term.app f (fun i => Term.subst _ (args i)) at h
+      show Term.app f (fun i => Term.subst _ (args i)) = Term.app f (fun i => Term.subst _ (args i))
+      exact congrArg (Term.app f) (funext fun i => ih i (congrFun (app_args_eq h) i))
+
+/-- **If `s[a, b] = s[a', b]` for `a ≠ a'`, then `s` does not depend on its first hole** (support;
+ledger G3.exact). -/
+theorem subst_twoSubst_left {a a' b : Term signature} (ha : a ≠ a') (b'' : Term signature)
+    (s : Term signature) :
+    Term.subst (twoSubst x x' ρ a b) s = Term.subst (twoSubst x x' ρ a' b) s →
+      Term.subst (twoSubst x x' ρ a b'') s = Term.subst (twoSubst x x' ρ a' b'') s := by
+  induction s with
+  | var y =>
+      intro h
+      change twoSubst x x' ρ a b y = twoSubst x x' ρ a' b y at h
+      show twoSubst x x' ρ a b'' y = twoSubst x x' ρ a' b'' y
+      unfold twoSubst at h ⊢
+      by_cases hy : y = x
+      · rw [ite_eq_left hy, ite_eq_left hy] at h
+        exact absurd h ha
+      · rw [ite_eq_right hy, ite_eq_right hy]
+  | app f args ih =>
+      intro h
+      change Term.app f (fun i => Term.subst _ (args i)) =
+        Term.app f (fun i => Term.subst _ (args i)) at h
+      show Term.app f (fun i => Term.subst _ (args i)) = Term.app f (fun i => Term.subst _ (args i))
+      exact congrArg (Term.app f) (funext fun i => ih i (congrFun (app_args_eq h) i))
+
+/-- **Four terms in the position of the corners of a square** (support; ledger G3.exact): the first
+two equal and the last two equal (a position that reads the first hole only), the middle two equal
+and the outer two equal (the second hole only), or the corners `s[c₀, c₁]`, `s[c₀, c₂]`,
+`s[c₁, c₂]`, `s[c₁, c₁]` of a subterm `s`. -/
+def SquareCorners (x x' : Nat) (ρ : Nat → Term signature) (c₀ c₁ c₂ : Term signature)
+    (U₀ U₁ U₂ U₃ : Term signature) : Prop :=
+  (U₀ = U₁ ∧ U₂ = U₃) ∨ (U₁ = U₂ ∧ U₀ = U₃) ∨
+    ∃ s, U₀ = Term.subst (twoSubst x x' ρ c₀ c₁) s ∧ U₁ = Term.subst (twoSubst x x' ρ c₀ c₂) s ∧
+      U₂ = Term.subst (twoSubst x x' ρ c₁ c₂) s ∧ U₃ = Term.subst (twoSubst x x' ρ c₁ c₁) s
+
+variable {c₀ c₁ c₂ : Term signature}
+
+/-- **The corners of a square at a variable** (support; ledger G3.exact): a position that reads the
+first hole, the second, or neither. -/
+theorem squareCorners_var (y : Nat) :
+    (twoSubst x x' ρ c₀ c₁ y = twoSubst x x' ρ c₀ c₂ y ∧
+        twoSubst x x' ρ c₁ c₂ y = twoSubst x x' ρ c₁ c₁ y) ∨
+      (twoSubst x x' ρ c₀ c₂ y = twoSubst x x' ρ c₁ c₂ y ∧
+        twoSubst x x' ρ c₀ c₁ y = twoSubst x x' ρ c₁ c₁ y) := by
+  by_cases hy : y = x
+  · have e : ∀ a b, twoSubst x x' ρ a b y = a := fun a b => ite_eq_left hy
+    exact .inl ⟨(e _ _).trans (e _ _).symm, (e _ _).trans (e _ _).symm⟩
+  · by_cases hy' : y = x'
+    · have e : ∀ a b, twoSubst x x' ρ a b y = b := fun a b =>
+        (ite_eq_right hy).trans (ite_eq_left hy')
+      exact .inr ⟨(e _ _).trans (e _ _).symm, (e _ _).trans (e _ _).symm⟩
+    · have e : ∀ a b, twoSubst x x' ρ a b y = ρ y := fun a b =>
+        (ite_eq_right hy).trans (ite_eq_right hy')
+      exact .inl ⟨(e _ _).trans (e _ _).symm, (e _ _).trans (e _ _).symm⟩
+
+/-- **`mixFourth` gives the fourth corner of a square** (support; ledger G3.exact), for
+`c₀ ≠ c₁` and `c₁ ≠ c₂`. -/
+theorem mixFourth_coh (h01 : c₀ ≠ c₁) (h12 : c₁ ≠ c₂) {U₀ U₁ U₂ U₃ : Term signature}
+    (hC : SquareCorners x x' ρ c₀ c₁ c₂ U₀ U₁ U₂ U₃) : mixFourth U₀ U₁ U₂ = U₃ := by
+  rcases hC with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨s, rfl, rfl, rfl, rfl⟩
+  · exact mixFourth_left _ _
+  · exact mixFourth_right _ _
+  · induction s with
+    | var y =>
+        rcases squareCorners_var (x := x) (x' := x') (ρ := ρ) (c₀ := c₀) (c₁ := c₁) (c₂ := c₂) y
+          with ⟨e₁, e₂⟩ | ⟨e₁, e₂⟩
+        · show mixFourth (twoSubst x x' ρ c₀ c₁ y) (twoSubst x x' ρ c₀ c₂ y)
+            (twoSubst x x' ρ c₁ c₂ y) = twoSubst x x' ρ c₁ c₁ y
+          rw [e₁, mixFourth_left, e₂]
+        · show mixFourth (twoSubst x x' ρ c₀ c₁ y) (twoSubst x x' ρ c₀ c₂ y)
+            (twoSubst x x' ρ c₁ c₂ y) = twoSubst x x' ρ c₁ c₁ y
+          rw [e₁, mixFourth_right, e₂]
+    | app f args ih =>
+        show mixFourth (Term.app f fun i => Term.subst (twoSubst x x' ρ c₀ c₁) (args i))
+          (Term.app f fun i => Term.subst (twoSubst x x' ρ c₀ c₂) (args i))
+          (Term.app f fun i => Term.subst (twoSubst x x' ρ c₁ c₂) (args i)) =
+            Term.app f fun i => Term.subst (twoSubst x x' ρ c₁ c₁) (args i)
+        unfold mixFourth
+        by_cases e01 : (Term.app f fun i => Term.subst (twoSubst x x' ρ c₀ c₁) (args i)) =
+            Term.app f fun i => Term.subst (twoSubst x x' ρ c₀ c₂) (args i)
+        · rw [ite_eq_left e01]
+          exact (subst_twoSubst_right h12 c₁ (.app f args) e01).symm
+        · rw [ite_eq_right e01]
+          by_cases e12 : (Term.app f fun i => Term.subst (twoSubst x x' ρ c₀ c₂) (args i)) =
+              Term.app f fun i => Term.subst (twoSubst x x' ρ c₁ c₂) (args i)
+          · rw [ite_eq_left e12]
+            exact subst_twoSubst_left h01 c₁ (.app f args) e12
+          · rw [ite_eq_right e12]
+            exact congrArg (Term.app f) (funext fun i => by rw [childAt_app, childAt_app]; exact ih i)
+
+/-- **The corners of a square, argument by argument** (support; ledger G3.exact). -/
+theorem squareCorners_args {f : Head signature} {a₀ a₁ a₂ : Fin f.arity → Term signature}
+    {U₃ : Term signature}
+    (hC : SquareCorners x x' ρ c₀ c₁ c₂ (.app f a₀) (.app f a₁) (.app f a₂) U₃) :
+    ∃ a₃ : Fin f.arity → Term signature, U₃ = .app f a₃ ∧
+      ∀ i, SquareCorners x x' ρ c₀ c₁ c₂ (a₀ i) (a₁ i) (a₂ i) (a₃ i) := by
+  rcases hC with ⟨e01, e23⟩ | ⟨e12, e03⟩ | ⟨s, h0, h1, h2, h3⟩
+  · cases app_args_eq e01
+    exact ⟨a₂, e23.symm, fun i => .inl ⟨rfl, rfl⟩⟩
+  · cases app_args_eq e12
+    exact ⟨a₀, e03.symm, fun i => .inr (.inl ⟨rfl, rfl⟩)⟩
+  · cases s with
+    | var y =>
+        rcases squareCorners_var (x := x) (x' := x') (ρ := ρ) (c₀ := c₀) (c₁ := c₁) (c₂ := c₂) y
+          with ⟨e₁, e₂⟩ | ⟨e₁, e₂⟩
+        · have e01 : Term.app f a₀ = Term.app f a₁ := h0.trans (e₁.trans h1.symm)
+          cases app_args_eq e01
+          exact ⟨a₂, h3.trans (e₂.symm.trans h2.symm), fun i => .inl ⟨rfl, rfl⟩⟩
+        · have e12 : Term.app f a₁ = Term.app f a₂ := h1.trans (e₁.trans h2.symm)
+          cases app_args_eq e12
+          exact ⟨a₀, h3.trans (e₂.symm.trans h0.symm), fun i => .inr (.inl ⟨rfl, rfl⟩)⟩
+    | app g args =>
+        injection h0 with hfg ha₀
+        subst hfg
+        cases eq_of_heq ha₀
+        cases app_args_eq h1
+        cases app_args_eq h2
+        exact ⟨fun i => Term.subst (twoSubst x x' ρ c₁ c₁) (args i), h3,
+          fun i => .inr (.inr ⟨args i, rfl, rfl, rfl, rfl⟩)⟩
+
+/-- **The fourth matching** (support; ledger G3.exact): if `θ₀`, `θ₁`, `θ₂` match `g` with three
+corners of a square, `z ↦ mixFourth (θ₀ z) (θ₁ z) (θ₂ z)` matches it with the fourth. -/
+theorem subst_mixFourth (h01 : c₀ ≠ c₁) (h12 : c₁ ≠ c₂) (g : Term signature) :
+    ∀ {θ₀ θ₁ θ₂ : Nat → Term signature} {U₀ U₁ U₂ U₃ : Term signature},
+      SquareCorners x x' ρ c₀ c₁ c₂ U₀ U₁ U₂ U₃ → Term.subst θ₀ g = U₀ →
+        Term.subst θ₁ g = U₁ → Term.subst θ₂ g = U₂ →
+          Term.subst (fun z => mixFourth (θ₀ z) (θ₁ z) (θ₂ z)) g = U₃ := by
+  induction g with
+  | var z =>
+      intro θ₀ θ₁ θ₂ U₀ U₁ U₂ U₃ hC h0 h1 h2
+      subst h0 h1 h2
+      exact mixFourth_coh h01 h12 hC
+  | app f gs ih =>
+      intro θ₀ θ₁ θ₂ U₀ U₁ U₂ U₃ hC h0 h1 h2
+      subst h0 h1 h2
+      obtain ⟨a₃, rfl, ha⟩ := squareCorners_args (f := f) (a₀ := fun i => Term.subst θ₀ (gs i))
+        (a₁ := fun i => Term.subst θ₁ (gs i)) (a₂ := fun i => Term.subst θ₂ (gs i)) hC
+      exact congrArg (Term.app f) (funext fun i => ih i (ha i) rfl rfl rfl)
+
+/-- **Three matchings glue into a fourth** (support; ledger G3.exact; IF report §1.3, ll. 188–190;
+VIF report §1.1, ll. 77–80): if `g` matches `s[c₀, c₁]`, `s[c₀, c₂]` and `s[c₁, c₂]`, with
+`c₀ ≠ c₁` and `c₁ ≠ c₂`, it matches `s[c₁, c₁]`. -/
+theorem glue_matchings (h01 : c₀ ≠ c₁) (h12 : c₁ ≠ c₂) {g s : Term signature}
+    (h₀ : ∃ θ, Term.subst θ g = Term.subst (twoSubst x x' ρ c₀ c₁) s)
+    (h₁ : ∃ θ, Term.subst θ g = Term.subst (twoSubst x x' ρ c₀ c₂) s)
+    (h₂ : ∃ θ, Term.subst θ g = Term.subst (twoSubst x x' ρ c₁ c₂) s) :
+    ∃ θ, Term.subst θ g = Term.subst (twoSubst x x' ρ c₁ c₁) s := by
+  obtain ⟨θ₀, e₀⟩ := h₀
+  obtain ⟨θ₁, e₁⟩ := h₁
+  obtain ⟨θ₂, e₂⟩ := h₂
+  exact ⟨_, subst_mixFourth h01 h12 g (.inr (.inr ⟨s, rfl, rfl, rfl, rfl⟩)) e₀ e₁ e₂⟩
+
+end Gluing
+
+/-! ## One occurrence renamed: the plane of IF's Ramsey step
+
+IF report §1.3, l. 185: "Ground t's other variables, and rename the occurrence at p₂ to x′. The
+instances w(c, d) with c ≠ d avoid ⟦t⟧, and the w(c, c) lie in it." Here `ReplaceOne x x' t s`
+says that `s` is `t` with one occurrence of `x` renamed `x'`; a repeated `x` leaves `s` with
+another occurrence of `x` (`exists_replaceOne_hasVar`). -/
+
+section Plane
+
+/-- **`s` is `t` with one occurrence of `x` renamed `x'`** (support; ledger G3.exact; IF report §1.3,
+l. 185). -/
+inductive ReplaceOne (x x' : Nat) : Term signature → Term signature → Prop
+  /-- The occurrence itself. -/
+  | here : ReplaceOne x x' (.var x) (.var x')
+  /-- Below the `i`-th argument, the others kept. -/
+  | arg {h : Head signature} {args args' : Fin h.arity → Term signature} (i : Fin h.arity) :
+      ReplaceOne x x' (args i) (args' i) → (∀ j, j ≠ i → args' j = args j) →
+      ReplaceOne x x' (.app h args) (.app h args')
+
+variable {x x' : Nat}
+
+/-- **Equal images at `x` and `x'` undo the renaming** (support; ledger G3.exact). -/
+theorem ReplaceOne.subst_eq {t s : Term signature} (hr : ReplaceOne x x' t s)
+    {σ : Nat → Term signature} (hσ : σ x = σ x') : Term.subst σ s = Term.subst σ t := by
+  induction hr with
+  | here => exact hσ.symm
+  | @arg h args args' i _ hrest ih =>
+      show Term.app h (fun j => Term.subst σ (args' j)) = Term.app h (fun j => Term.subst σ (args j))
+      refine congrArg (Term.app h) (funext fun j => ?_)
+      by_cases hj : j = i
+      · subst hj
+        exact ih
+      · rw [hrest j hj]
+
+/-- **A matching of `t` with an instance of `s` sends `x` to the image of `x'`** (support; ledger
+G3.exact): at the renamed occurrence. -/
+theorem ReplaceOne.eq_renamed {t s : Term signature} (hr : ReplaceOne x x' t s) :
+    ∀ {θ σ : Nat → Term signature}, Term.subst θ t = Term.subst σ s → θ x = σ x' := by
+  induction hr with
+  | here => exact fun h => h
+  | @arg hd args args' i _ _ ih =>
+      intro θ σ h
+      have h' : Term.app hd (fun j => Term.subst θ (args j)) =
+          Term.app hd (fun j => Term.subst σ (args' j)) := h
+      exact ih (congrFun (app_args_eq h') i)
+
+/-- **A matching of `t` with an instance of `s` sends `x` to the image of `x`** (support; ledger
+G3.exact): at an occurrence of `x` that `s` keeps. -/
+theorem ReplaceOne.eq_kept {t s : Term signature} (hr : ReplaceOne x x' t s) (hxx : x ≠ x') :
+    s.HasVar x → ∀ {θ σ : Nat → Term signature}, Term.subst θ t = Term.subst σ s → θ x = σ x := by
+  induction hr with
+  | here => exact fun hxs => absurd hxs.symm hxx
+  | @arg hd args args' i _ hrest ih =>
+      intro hxs θ σ h
+      have h' : Term.app hd (fun j => Term.subst θ (args j)) =
+          Term.app hd (fun j => Term.subst σ (args' j)) := h
+      obtain ⟨j, hj⟩ := hxs
+      by_cases hji : j = i
+      · subst hji
+        exact ih hj (congrFun (app_args_eq h') j)
+      · have hjj := congrFun (app_args_eq h') j
+        rw [hrest j hji] at hj hjj
+        exact eq_of_subst_eq_of_hasVar hjj hj
+
+theorem ReplaceOne.var_inv {y : Nat} {s : Term signature} (hr : ReplaceOne x x' (.var y) s) :
+    y = x ∧ s = .var x' := by
+  cases hr
+  exact ⟨rfl, rfl⟩
+
+theorem ReplaceOne.not_branch {b : Branch} {s : Term signature} :
+    ¬ ReplaceOne x x' (branchTerm b) s := by
+  intro hr
+  cases b with
+  | left =>
+      unfold branchTerm at hr
+      cases hr with
+      | arg i =>
+          have h0 : (Head.plain 2 : Head signature).arity = 0 := by decide
+          exact absurd (Nat.lt_of_lt_of_eq i.isLt h0) (Nat.not_lt_zero _)
+  | right =>
+      unfold branchTerm at hr
+      cases hr with
+      | arg i =>
+          have h0 : (Head.plain 3 : Head signature).arity = 0 := by decide
+          exact absurd (Nat.lt_of_lt_of_eq i.isLt h0) (Nat.not_lt_zero _)
+
+theorem ReplaceOne.ctor_inv {f : Nat} (hf : 6 ≤ f) {u s : Term signature}
+    (hr : ReplaceOne x x' (ctorTerm f u) s) : ∃ u', s = ctorTerm f u' ∧ ReplaceOne x x' u u' := by
+  unfold ctorTerm at hr
+  cases hr with
+  | @arg _ _ args' i hi _ =>
+      refine ⟨args' i, congrArg (Term.app (.plain f)) (funext fun j => ?_), hi⟩
+      rw [fin_eq_zero_of_six_le hf j (lt_arity_of_six_le hf),
+        fin_eq_zero_of_six_le hf i (lt_arity_of_six_le hf)]
+
+theorem ReplaceOne.dot_inv {u v s : Term signature} (hr : ReplaceOne x x' (dot u v) s) :
+    (∃ u', s = dot u' v ∧ ReplaceOne x x' u u') ∨ (∃ v', s = dot u v' ∧ ReplaceOne x x' v v') := by
+  unfold dot at hr
+  cases hr with
+  | @arg _ _ args' i hi hrest =>
+      have h2 : (Head.plain 1 : Head signature).arity = 2 := by decide
+      have hi2 : i.val < 2 := h2 ▸ i.isLt
+      by_cases hi0 : i.val = 0
+      · refine .inl ⟨args' i, congrArg (Term.app (.plain 1)) (funext fun j => ?_), ?_⟩
+        · by_cases hj0 : j.val = 0
+          · rw [show j = i from Fin.ext (hj0.trans hi0.symm)]
+            exact (ite_eq_left hi0).symm
+          · rw [hrest j fun e => hj0 (e ▸ hi0)]
+            exact (ite_eq_right hj0).trans (ite_eq_right hj0).symm
+        · have hi' : ReplaceOne x x' (if i.val = 0 then u else v) (args' i) := hi
+          rwa [ite_eq_left hi0] at hi'
+      · refine .inr ⟨args' i, congrArg (Term.app (.plain 1)) (funext fun j => ?_), ?_⟩
+        · by_cases hj0 : j.val = 0
+          · rw [hrest j fun e => hi0 (e ▸ hj0)]
+            exact (ite_eq_left hj0).trans (ite_eq_left hj0).symm
+          · have hj2 : j.val < 2 := h2 ▸ j.isLt
+            rw [show j = i from Fin.ext (by omega)]
+            exact (ite_eq_right hi0).symm
+        · have hi' : ReplaceOne x x' (if i.val = 0 then u else v) (args' i) := hi
+          rwa [ite_eq_right hi0] at hi'
+
+theorem ReplaceOne.argsTerm_inv : ∀ (n : Nat) {us : Fin n → Term signature} {s : Term signature},
+    ReplaceOne x x' (argsTerm n us) s → ∃ (i : Fin n) (us' : Fin n → Term signature),
+      s = argsTerm n us' ∧ ReplaceOne x x' (us i) (us' i) ∧ ∀ j, j ≠ i → us' j = us j
+  | 0, _, _, hr => absurd hr ReplaceOne.not_branch
+  | 1, _, s, hr => ⟨0, fun _ => s, rfl, hr, fun j hj => absurd (Fin.ext (by omega)) hj⟩
+  | n + 2, us, _, hr => by
+      rcases ReplaceOne.dot_inv hr with ⟨u', rfl, hu⟩ | ⟨v', rfl, hv⟩
+      · refine ⟨0, Fin.cases (motive := fun _ => Term signature) u' fun j => us j.succ, rfl, hu,
+          fun j hj => ?_⟩
+        induction j using Fin.cases with
+        | zero => exact absurd rfl hj
+        | succ k => rfl
+      · obtain ⟨i, us', rfl, hi, hrest⟩ := ReplaceOne.argsTerm_inv (n + 1) hv
+        refine ⟨i.succ, Fin.cases (motive := fun _ => Term signature) (us 0) us', rfl, hi,
+          fun j hj => ?_⟩
+        induction j using Fin.cases with
+        | zero => rfl
+        | succ k => exact hrest k fun e => hj (congrArg Fin.succ e)
+
+/-- **Renaming one occurrence keeps the sort** (support; ledger G3.exact): if `x` may stand where
+`x'` stands, and the other variables of `t` keep their condition, the renamed term is in `T_τ`. -/
+theorem ReplaceOne.inTWith {V V' : Nat → CaseSort S.Base → Prop}
+    (hxV : ∀ τ, V x τ → V' x' τ) {τ : CaseSort S.Base} {t : Term signature}
+    (ht : InTWith S V τ t) :
+    ∀ {s : Term signature}, ReplaceOne x x' t s →
+      (∀ y τ', t.HasVar y → V y τ' → V' y τ') → InTWith S V' τ s := by
+  induction ht with
+  | var hv =>
+      intro s hr _
+      obtain ⟨rfl, rfl⟩ := hr.var_inv
+      exact .var (hxV _ hv)
+  | unit =>
+      intro s hr _
+      obtain ⟨_, -, hu⟩ := hr.ctor_inv (GenCtor.six_le_symbol .unit)
+      exact absurd hu ReplaceOne.not_branch
+  | inl _ ih =>
+      intro s hr hV
+      obtain ⟨u', rfl, hu⟩ := hr.ctor_inv (GenCtor.six_le_symbol .inl)
+      exact .inl (ih hu fun y τ' hy => hV y τ' ⟨⟨0, by decide⟩, hy⟩)
+  | inr _ ih =>
+      intro s hr hV
+      obtain ⟨u', rfl, hu⟩ := hr.ctor_inv (GenCtor.six_le_symbol .inr)
+      exact .inr (ih hu fun y τ' hy => hV y τ' ⟨⟨0, by decide⟩, hy⟩)
+  | pair hu hv ih₁ ih₂ =>
+      intro s hr hV
+      obtain ⟨w, rfl, hw⟩ := hr.ctor_inv (GenCtor.six_le_symbol .pair)
+      rcases hw.dot_inv with ⟨u', rfl, hu'⟩ | ⟨v', rfl, hv'⟩
+      · exact .pair (ih₁ hu' fun y τ' hy => hV y τ' ⟨⟨0, by decide⟩, ⟨0, by decide⟩, hy⟩)
+          (hv.congr_vars fun y τ' hy => hV y τ' ⟨⟨0, by decide⟩, ⟨1, by decide⟩, hy⟩)
+      · exact .pair (hu.congr_vars fun y τ' hy => hV y τ' ⟨⟨0, by decide⟩, ⟨0, by decide⟩, hy⟩)
+          (ih₂ hv' fun y τ' hy => hV y τ' ⟨⟨0, by decide⟩, ⟨1, by decide⟩, hy⟩)
+  | @base c us hus ih =>
+      intro s hr hV
+      obtain ⟨w, rfl, hw⟩ := hr.ctor_inv (six_le_baseSymbol _)
+      obtain ⟨i, us', rfl, hi, hrest⟩ := ReplaceOne.argsTerm_inv _ hw
+      have hV' : ∀ j y τ', (us j).HasVar y → V y τ' → V' y τ' := fun j y τ' hy =>
+        hV y τ' ⟨⟨0, lt_arity_of_six_le (six_le_baseSymbol _)⟩, hasVar_argsTerm _ us j hy⟩
+      refine InTWith.base fun j => ?_
+      by_cases hji : j = i
+      · subst hji
+        exact ih j hi (hV' j)
+      · rw [hrest j hji]
+        exact (hus j).congr_vars (hV' j)
+
+/-- **A variable that occurs has an occurrence to rename** (support; ledger G3.exact). -/
+theorem exists_replaceOne {t : Term signature} (h : t.HasVar x) : ∃ s, ReplaceOne x x' t s := by
+  induction t with
+  | var y =>
+      cases h
+      exact ⟨_, .here⟩
+  | app f args ih =>
+      obtain ⟨i, hi⟩ := h
+      obtain ⟨s, hs⟩ := ih i hi
+      refine ⟨.app f fun j => if j = i then s else args j, .arg i ?_ fun j hj => ite_eq_right hj⟩
+      show ReplaceOne x x' (args i) (if i = i then s else args i)
+      rw [ite_eq_left rfl]
+      exact hs
+
+/-- **Two occurrences in a flattened family: in one member, or in two** (support; ledger G3.exact).
+-/
+theorem count_flatten_ofFn_two {y : Nat} : ∀ {n : Nat} (f : Fin n → List Nat),
+    2 ≤ (List.ofFn f).flatten.count y →
+      (∃ i, 2 ≤ (f i).count y) ∨ ∃ i j, i ≠ j ∧ y ∈ f i ∧ y ∈ f j
+  | 0, f, h => by
+      rw [List.ofFn_zero] at h
+      simp at h
+  | n + 1, f, h => by
+      rw [List.ofFn_succ, List.flatten_cons, List.count_append] at h
+      by_cases h0 : 2 ≤ (f 0).count y
+      · exact .inl ⟨0, h0⟩
+      · by_cases h1 : 1 ≤ (f 0).count y
+        · have hrest : 0 < ((List.ofFn fun i => f i.succ).flatten).count y := by omega
+          obtain ⟨l, hl, hyl⟩ := List.mem_flatten.mp (List.count_pos_iff.mp hrest)
+          obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hl
+          exact .inr ⟨0, j.succ, (Fin.succ_ne_zero j).symm, List.count_pos_iff.mp h1, hyl⟩
+        · have hrest : 2 ≤ ((List.ofFn fun i => f i.succ).flatten).count y := by omega
+          rcases count_flatten_ofFn_two (fun i => f i.succ) hrest with ⟨i, hi⟩ |
+              ⟨i, j, hij, hi, hj⟩
+          · exact .inl ⟨i.succ, hi⟩
+          · exact .inr ⟨i.succ, j.succ, fun e => hij (Fin.succ_inj.mp e), hi, hj⟩
+
+/-- **A repeated variable has an occurrence to rename and another to keep** (support; ledger
+G3.exact). -/
+theorem exists_replaceOne_hasVar {t : Term signature} (h : 2 ≤ (varOccurrences t).count x) :
+    ∃ s, ReplaceOne x x' t s ∧ s.HasVar x := by
+  induction t with
+  | var y =>
+      exfalso
+      change 2 ≤ [y].count x at h
+      rw [List.count_singleton] at h
+      split at h <;> omega
+  | app f args ih =>
+      change 2 ≤ (List.ofFn fun i => varOccurrences (args i)).flatten.count x at h
+      rcases count_flatten_ofFn_two _ h with ⟨i, hi⟩ | ⟨i, j, hij, hi, hj⟩
+      · obtain ⟨s, hs, hxs⟩ := ih i hi
+        refine ⟨.app f fun k => if k = i then s else args k, .arg i ?_ fun k hk => ite_eq_right hk,
+          ⟨i, ?_⟩⟩
+        · show ReplaceOne x x' (args i) (if i = i then s else args i)
+          rw [ite_eq_left rfl]
+          exact hs
+        · show (if i = i then s else args i).HasVar x
+          rw [ite_eq_left rfl]
+          exact hxs
+      · obtain ⟨s, hs⟩ := exists_replaceOne (x' := x') (mem_varOccurrences_iff.mp hi)
+        refine ⟨.app f fun k => if k = i then s else args k, .arg i ?_ fun k hk => ite_eq_right hk,
+          ⟨j, ?_⟩⟩
+        · show ReplaceOne x x' (args i) (if i = i then s else args i)
+          rw [ite_eq_left rfl]
+          exact hs
+        · show (if j = i then s else args j).HasVar x
+          rw [ite_eq_right fun e => hij e.symm]
+          exact mem_varOccurrences_iff.mp hj
+
+/-- **A variable above every variable of `t`** (support; ledger G3.exact). -/
+def freshVar (t : Term signature) : Nat := (varOccurrences t).foldr max 0 + 1
+
+theorem le_foldr_max {y : Nat} : ∀ {l : List Nat}, y ∈ l → y ≤ l.foldr max 0
+  | a :: l, h => by
+      rcases List.mem_cons.mp h with rfl | h
+      · exact Nat.le_max_left _ _
+      · exact Nat.le_trans (le_foldr_max h) (Nat.le_max_right _ _)
+
+theorem not_hasVar_freshVar (t : Term signature) : ¬ t.HasVar (freshVar t) := fun h => by
+  have := le_foldr_max (mem_varOccurrences_iff.mpr h)
+  unfold freshVar at this
+  omega
+
+end Plane
+
+/-! ## (ii) ⇒ (iii): a repeated variable of an infinite sort leaves a complement that is not
+realisable (IF's Ramsey step) -/
+
+section RepeatedVariable
+
+/-- **An infinite sort has any number of distinct values** (support; ledger S0.pres): `cv` is
+injective below `n`. Classical: `¬ FiniteSort` gives no value outside a list without choice. -/
+theorem exists_injective_values {σ : CaseSort S.Base} (hinf : ¬ FiniteSort S σ) :
+    ∀ n, ∃ cv : Nat → Term signature, (∀ i, i < n → IsValue S σ (cv i)) ∧
+      ∀ i j, i < n → j < n → cv i = cv j → i = j
+  | 0 => ⟨fun _ => .var 0, fun _ h => absurd h (Nat.not_lt_zero _),
+      fun _ _ h => absurd h (Nat.not_lt_zero _)⟩
+  | n + 1 => by
+      obtain ⟨cv, hv, hinj⟩ := exists_injective_values hinf n
+      obtain ⟨v, hv', hvn⟩ : ∃ v, IsValue S σ v ∧ ∀ i, i < n → cv i ≠ v :=
+        Classical.byContradiction fun hno => hinf ⟨(List.range n).map cv, fun v hvv =>
+          Classical.byContradiction fun hnot => hno ⟨v, hvv, fun i hi e =>
+            hnot (List.mem_map.mpr ⟨i, List.mem_range.mpr hi, e⟩)⟩⟩
+      refine ⟨fun i => if i = n then v else cv i, fun i hi => ?_, fun i j hi hj e => ?_⟩
+      · show IsValue S σ (if i = n then v else cv i)
+        by_cases hin : i = n
+        · rw [ite_eq_left hin]
+          exact hv'
+        · rw [ite_eq_right hin]
+          exact hv i (by omega)
+      · change (if i = n then v else cv i) = (if j = n then v else cv j) at e
+        by_cases hin : i = n <;> by_cases hjn : j = n
+        · exact hin.trans hjn.symm
+        · rw [ite_eq_left hin, ite_eq_right hjn] at e
+          exact absurd e.symm (hvn j (by omega))
+        · rw [ite_eq_right hin, ite_eq_left hjn] at e
+          exact absurd e (hvn i (by omega))
+        · rw [ite_eq_right hin, ite_eq_right hjn] at e
+          exact hinj i j (by omega) (by omega) e
+
+variable {τ : CaseSort S.Base}
+
+open Classical in
+/-- **(ii) ⇒ (iii): a repeated variable of an infinite sort leaves a complement that is neither empty
+nor realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 182–190; VIF report
+§1.1, ll. 69–82): over a sort signature with inhabited bases, if every complement at `τ` is empty
+or realisable, no term of `T_τ` repeats a variable of an infinite sort. IF's argument: let `x : σ`
+repeat in `t`, `σ` infinite. Rename one occurrence `x'` (`ReplaceOne`) and ground the other
+variables: the plane `w(c, d)` has `w(c, c) ∈ ⟦t⟧` and `w(c, d) ∉ ⟦t⟧` for `c ≠ d`, so the
+complement is not empty. Were it `⟦G⟧`, colour each pair `i < j` of `ramseyBound |G|` distinct
+values of `σ` by a guard covering `w(c_i, c_j)`. A monochromatic triangle `a < b < d`
+(`Ramsey.ramsey_triangle`) gives one guard matching `w(c_a, c_b)`, `w(c_a, c_d)` and `w(c_b, c_d)`;
+the matchings glue (`glue_matchings`), so the guard covers `w(c_b, c_b) ∈ ⟦t⟧`: a contradiction.
+Disjointness of the guards is not used (VIF report l. 82). -/
+theorem not_repeatsInfiniteVar_of_complements (hB : BasesInhabited S)
+    (hc : ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) :
+    ∀ Γ t, InT S Γ τ t → ¬ RepeatsInfiniteVar S Γ t := by
+  rintro Γ t ht ⟨x, σ, hxσ, hinf, hcount⟩
+  have hd := isValue_valueOf hB
+  -- The plane: one occurrence of `x` renamed `x'`, fresh.
+  have hx't : ¬ t.HasVar (freshVar t) := not_hasVar_freshVar t
+  have hxt : t.HasVar x := mem_varOccurrences_iff.mp (List.count_pos_iff.mp (by omega))
+  have hxx : x ≠ freshVar t := fun (e : x = freshVar t) => hx't (e ▸ hxt)
+  obtain ⟨s, hr, hxs⟩ := exists_replaceOne_hasVar (x' := freshVar t) hcount
+  let Γ' : SortCtx S := fun y => if y = freshVar t then some σ else Γ y
+  have hΓ'x : Γ' x = some σ := (ite_eq_right hxx).trans hxσ
+  have hs : InT S Γ' τ s := ReplaceOne.inTWith (V := Z2Var S Γ) (V' := Z2Var S Γ')
+    (fun τ' hτ' => ⟨(ite_eq_left rfl).trans (congrArg some
+      (Option.some.inj (hxσ.symm.trans hτ'.1))), hτ'.2⟩) ht hr
+    (fun y τ' hy hτ' => ⟨(ite_eq_right fun (e : y = freshVar t) => hx't (e ▸ hy)).trans hτ'.1,
+      hτ'.2⟩)
+  let ρ := valueSubst hB Γ
+  let w : Term signature → Term signature → Term signature := fun c d =>
+    Term.subst (twoSubst x (freshVar t) ρ c d) s
+  have hval : ∀ c d, IsValue S σ c → IsValue S σ d → IsValue S τ (w c d) := by
+    intro c d hc' hd'
+    refine InTWith.subst hs fun y τ' hy => ?_
+    show IsValue S τ' (if y = x then c else if y = freshVar t then d else ρ y)
+    by_cases hyx : y = x
+    · subst hyx
+      rw [ite_eq_left rfl]
+      cases Option.some.inj (hΓ'x.symm.trans hy.1)
+      exact hc'
+    · rw [ite_eq_right hyx]
+      by_cases hyx' : y = freshVar t
+      · rw [ite_eq_left hyx']
+        have hσ' : Γ' y = some σ := ite_eq_left hyx'
+        cases Option.some.inj (hσ'.symm.trans hy.1)
+        exact hd'
+      · rw [ite_eq_right hyx']
+        exact closedSorted_valueSubst hB Γ y τ' ((ite_eq_right hyx').symm.trans hy.1)
+  have hdiag : ∀ c, IsValue S σ c → InstanceSet S Γ t (w c c) := by
+    intro c hc'
+    refine ⟨fun y => if y = x then c else ρ y, fun y τ' hy => ?_, ?_⟩
+    · show IsValue S τ' (if y = x then c else ρ y)
+      by_cases hyx : y = x
+      · subst hyx
+        rw [ite_eq_left rfl]
+        cases Option.some.inj (hxσ.symm.trans hy)
+        exact hc'
+      · rw [ite_eq_right hyx]
+        exact closedSorted_valueSubst hB Γ y τ' hy
+    · show Term.subst _ t = Term.subst _ s
+      rw [hr.subst_eq (show twoSubst x (freshVar t) ρ c c x = twoSubst x (freshVar t) ρ c c
+        (freshVar t) from (ite_eq_left rfl).trans ((ite_eq_right fun e => hxx e.symm).trans
+          (ite_eq_left rfl)).symm)]
+      refine Term.subst_congr_hasVar _ _ fun y hy => ?_
+      show (if y = x then c else ρ y) =
+        (if y = x then c else if y = freshVar t then c else ρ y)
+      by_cases hyx : y = x
+      · rw [ite_eq_left hyx, ite_eq_left hyx]
+      · rw [ite_eq_right hyx, ite_eq_right hyx,
+          ite_eq_right fun (e : y = freshVar t) => hx't (e ▸ hy)]
+  have hoff : ∀ c d, InstanceSet S Γ t (w c d) → c = d := by
+    rintro c d ⟨θ, -, he⟩
+    have h₁ := hr.eq_renamed he
+    have h₂ := hr.eq_kept hxx hxs he
+    have e₁ : twoSubst x (freshVar t) ρ c d (freshVar t) = d :=
+      (ite_eq_right fun e => hxx e.symm).trans (ite_eq_left rfl)
+    have e₂ : twoSubst x (freshVar t) ρ c d x = c := ite_eq_left rfl
+    rw [e₁] at h₁
+    rw [e₂] at h₂
+    exact h₂.symm.trans h₁
+  rcases hc Γ t ht with hall | ⟨G, -, hws, -, hGiff⟩
+  · -- The complement is not empty: two distinct values give a point of the plane outside `⟦t⟧`.
+    obtain ⟨cv, hcv, hinj⟩ := exists_injective_values hinf 2
+    have h01 := hoff _ _ (hall _ (hval _ _ (hcv 0 (by decide)) (hcv 1 (by decide))))
+    exact absurd (hinj 0 1 (by decide) (by decide) h01) (by decide)
+  · -- Ramsey: a monochromatic triangle of guards glues into a guard covering the diagonal.
+    let N := Ramsey.ramseyBound G.length
+    obtain ⟨cv, hcv, hinj⟩ := exists_injective_values hinf N
+    have hcov : ∀ i j, i < j → j < N → ∃ m, ∃ hm : m < G.length,
+        InstanceSet S (G[m]'hm).1 (G[m]'hm).2 (w (cv i) (cv j)) := by
+      intro i j hij hj
+      have hv := hval _ _ (hcv i (by omega)) (hcv j hj)
+      have hout : ¬ InstanceSet S Γ t (w (cv i) (cv j)) := fun h =>
+        absurd (hinj i j (by omega) hj (hoff _ _ h)) (by omega)
+      obtain ⟨-, g, hgG, hg⟩ := (hGiff _).mp ⟨hv, hout⟩
+      obtain ⟨m, hm, rfl⟩ := List.getElem_of_mem hgG
+      exact ⟨m, hm, hg⟩
+    let col : Nat → Nat → Nat := fun i j =>
+      if h : i < j ∧ j < N then Classical.choose (hcov i j h.1 h.2) else 0
+    have hcol : ∀ i j (h : i < j ∧ j < N), ∃ hm : col i j < G.length,
+        InstanceSet S (G[col i j]'hm).1 (G[col i j]'hm).2 (w (cv i) (cv j)) := fun i j h => by
+      have := Classical.choose_spec (hcov i j h.1 h.2)
+      simp only [col, dite_eq_left h]
+      exact this
+    obtain ⟨a, b, d, hab, hbd, hdN, e₁, e₂⟩ := Ramsey.ramsey_triangle G.length col
+      fun i j hij hj => (hcol i j ⟨hij, hj⟩).1
+    obtain ⟨hm, hab'⟩ := hcol a b ⟨hab, by omega⟩
+    obtain ⟨hm₁, had'⟩ := hcol a d ⟨by omega, hdN⟩
+    obtain ⟨hm₂, hbd'⟩ := hcol b d ⟨hbd, hdN⟩
+    have ga : G[col a d]'hm₁ = G[col a b]'hm := by simp only [← e₁]
+    have gb : G[col b d]'hm₂ = G[col a b]'hm := by simp only [← e₂]
+    rw [ga] at had'
+    rw [gb] at hbd'
+    obtain ⟨θ₀, -, h₀⟩ := hab'
+    obtain ⟨θ₁, -, h₁⟩ := had'
+    obtain ⟨θ₂, -, h₂⟩ := hbd'
+    obtain ⟨θ, hθ⟩ := glue_matchings (x := x) (x' := freshVar t) (ρ := ρ)
+      (fun e => absurd (hinj a b (by omega) (by omega) e) (by omega))
+      (fun e => absurd (hinj b d (by omega) hdN e) (by omega)) ⟨θ₀, h₀⟩ ⟨θ₁, h₁⟩ ⟨θ₂, h₂⟩
+    have hvb := hval _ _ (hcv b (by omega)) (hcv b (by omega))
+    have hinst := instanceSet_of_unifiable hd (hws _ (List.getElem_mem hm)) hvb
+      ⟨fun y => .var y, θ, (Term.subst_var _).trans hθ.symm⟩
+    exact ((hGiff _).mpr ⟨hvb, _, List.getElem_mem hm, hinst⟩).2 (hdiag _ (hcv b (by omega)))
+
+end RepeatedVariable
+
 end TranscendentalSyntax.MLL.CaseTyped
