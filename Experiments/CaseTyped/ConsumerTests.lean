@@ -40,10 +40,13 @@ ray at `o`.
   matched one by one through their erasures (`erasedEquivalent_ofList`, `eraseStar_consumer`,
   `eraseStar_blank`).
 - `lemmaB_holds`: `lemmaB`.
-- *Shadow equivalence is an equivalence* (`ShadowIso.symm`, `ShadowIso.trans`), so a pair with one
-  shadow class has no other count (`shadowClassCount_eq_one`, from `ClassCount.eq_one`), and a pair
-  of the universe passes exactly when its count is one (`pSh_iff_of_count`): what reads Lemma B's
-  counts as verdicts (the co-points, `CaseTyped.CoPoints`).
+- *A count of one is unique*: a pair with one shadow class has no other count
+  (`shadowClassCount_eq_one`), and a pair of the universe passes exactly when its count is one
+  (`pSh_iff_of_count`): what reads Lemma B's counts as verdicts (the co-points,
+  `CaseTyped.CoPoints`). It rests on `ClassCount.eq_one` and on shadow equivalence being symmetric
+  and transitive (`ShadowEquiv.symm`, `ShadowEquiv.trans`, through `ShadowIso.symm` and
+  `ShadowIso.trans`), which were proved here and moved to `CaseTyped.Shadows`, beside `ShadowIso`
+  and `ClassCount`, in the layering follow-up after D4 (the review of #484).
 
 **Choices made here.** None: these are proofs of `lemmaB` about the definitions of
 `CaseTyped.Targets`, unchanged. The hypothesis `t ∈ T_τ` of `lemmaB` is not used: the pair's
@@ -53,8 +56,8 @@ universe types the point.
 (`Fixtures.fixtureNegativeSingleton`); their branch is `negativeTestRejection`. Anything at a
 location with more than one site, or with R00 sites.
 
-**Choice.** The count, the structure lemmas, the one-edge diagram and the shadow equivalences use no
-choice. R00's erasure decides plainness classically (`LocalisedStellar.erasePlain`, `eraseStar`), so
+**Choice.** The count, the structure lemmas, the one-edge diagram and the uniqueness of a count of
+one use no choice. R00's erasure decides plainness classically (`LocalisedStellar.erasePlain`, `eraseStar`), so
 every declaration whose statement mentions `~E`, `EStar` or `eraseStar` depends on
 `Classical.choice`: `eraseStar_of_one`, `eraseStar_of_plain`, `eStar_of_eraseStar_eq`,
 `erasedEquivalent_ofList`, `eraseStar_unaryStar`, `eraseStar_blankStar`, `eraseStar_consumer`,
@@ -70,7 +73,8 @@ Support: the lemmas above, on typed rays (S0.universe), links (S0.duality), the 
 `shadowClassCount_of_testLists` and `exists_normalForm` (G0.lemmaB). Supplied here: nothing.
 
 **Imports.** `CaseTyped.PointTests`, for its lemmas on typed rays (`siteRay_of_typed_single`,
-`Typed.rayTyped`); through it `CaseTyped.Targets`, for the statement. `CaseTyped.TreeComponents`
+`Typed.rayTyped`); through it `CaseTyped.Targets`, for the statement, and `CaseTyped.Shadows`'
+`ClassCount.eq_one`, `ShadowEquiv.symm` and `ShadowEquiv.trans`. `CaseTyped.TreeComponents`
 (F3: `ClassCount.add`, `LinkDiagram.liesIn_or`, `shadowEquiv_of_saturated`,
 `shadowEquiv_of_isolated`, `keyRaysApart_of_h3c`, `keysReached_of_universe`, the skeleton and its
 map). `CaseTyped.Grounding` (F1: `LinkDiagram.Solves`, `LinkDiagram.correct_of_solves`,
@@ -1253,77 +1257,16 @@ theorem exists_normalForm (hT : UniverseOne (Location.single o τ) T) (hm : NoMi
 
 end NormalFormTest
 
-/-! ## Shadow equivalence is an equivalence, so a count of one is unique -/
+/-! ## A count of one is unique
+
+Shadow equivalence is symmetric and transitive (`ShadowEquiv.symm`, `ShadowEquiv.trans`, from
+`ShadowIso.symm` and `ShadowIso.trans`), and a count of one class is the only count for such a
+relation (`ClassCount.eq_one`): all proved here first, and moved to `CaseTyped.Shadows`, beside
+`ShadowIso` and `ClassCount`, in the layering follow-up after D4 (the review of #484). -/
 
 section Equivalence
 
 variable {L : Location S} {M T : RawConstellation signature}
-
-/-- **The inverse of a shadow isomorphism** (support; ledger S0.psh). -/
-def ShadowIso.symm {δ ε : PairDiagram L M T} (i : ShadowIso L M T δ ε) : ShadowIso L M T ε δ where
-  vertex := i.vertex.symm
-  edge := i.edge.symm
-  vertexLabel w lab := by
-    have h := i.vertexLabel (i.vertex.backward w) lab
-    rw [i.vertex.rightInv] at h
-    exact h.symm
-  edgeEnds e := by
-    obtain ⟨c, hc⟩ := i.edgeEnds (i.edge.backward e)
-    refine ⟨c, fun b => ?_⟩
-    obtain ⟨h1, h2⟩ := hc (b ^^ c)
-    rw [Bool.xor_assoc, Bool.xor_self, Bool.xor_false, i.edge.rightInv] at h1 h2
-    exact ⟨by show i.vertex.backward _ = _; rw [← h1, i.vertex.leftInv]; rfl,
-      fun lab => (h2 lab).symm⟩
-
-/-- **The composite of two shadow isomorphisms** (support; ledger S0.psh). -/
-def ShadowIso.trans {δ γ ε : PairDiagram L M T} (i : ShadowIso L M T δ γ)
-    (i' : ShadowIso L M T γ ε) : ShadowIso L M T δ ε where
-  vertex := i.vertex.trans i'.vertex
-  edge := i.edge.trans i'.edge
-  vertexLabel v lab := (i.vertexLabel v lab).trans (i'.vertexLabel _ lab)
-  edgeEnds e := by
-    obtain ⟨c₁, hc₁⟩ := i.edgeEnds e
-    obtain ⟨c₂, hc₂⟩ := i'.edgeEnds (i.edge.forward e)
-    refine ⟨c₁ ^^ c₂, fun b => ?_⟩
-    obtain ⟨v₁, e₁⟩ := hc₁ b
-    obtain ⟨v₂, e₂⟩ := hc₂ (b ^^ c₁)
-    rw [Bool.xor_assoc] at v₂ e₂
-    refine ⟨?_, fun lab => (e₁ lab).trans (e₂ lab)⟩
-    show i'.vertex.forward (i.vertex.forward _) = _
-    rw [v₁, v₂]
-    rfl
-
-/-- **Shadow equivalence is symmetric** (support; ledger S0.psh). -/
-theorem ShadowEquiv.symm {δ ε : PairDiagram L M T} (h : ShadowEquiv L M T δ ε) :
-    ShadowEquiv L M T ε δ :=
-  let ⟨i⟩ := h
-  ⟨i.symm⟩
-
-/-- **Shadow equivalence is transitive** (support; ledger S0.psh). -/
-theorem ShadowEquiv.trans {δ γ ε : PairDiagram L M T} (h : ShadowEquiv L M T δ γ)
-    (h' : ShadowEquiv L M T γ ε) : ShadowEquiv L M T δ ε :=
-  let ⟨i⟩ := h
-  let ⟨i'⟩ := h'
-  ⟨i.trans i'⟩
-
-/-- **A count of one class is the only count** (support; ledger S0.psh), for a symmetric and
-transitive relation: two classes would both be related to the one. -/
-theorem ClassCount.eq_one {α : Type} {P : α → Prop} {r : α → α → Prop}
-    (hsymm : ∀ a b, r a b → r b a) (htrans : ∀ a b c, r a b → r b c → r a c) {n : Nat}
-    (h₁ : ClassCount P r 1) (h : ClassCount P r n) : n = 1 := by
-  obtain ⟨rep₁, hP₁, -, hcov₁⟩ := h₁
-  obtain ⟨rep, hP, hdist, hcov⟩ := h
-  rcases Nat.lt_or_ge n 1 with hn | hn
-  · obtain ⟨i, -⟩ := hcov _ (hP₁ ⟨0, Nat.one_pos⟩)
-    exact absurd i.isLt (by omega)
-  · rcases Nat.lt_or_ge n 2 with hn2 | hn2
-    · omega
-    · obtain ⟨i₀, h₀⟩ := hcov₁ _ (hP ⟨0, by omega⟩)
-      obtain ⟨i₁, h₁⟩ := hcov₁ _ (hP ⟨1, by omega⟩)
-      have hi : i₀ = i₁ := Fin.ext (by have := i₀.isLt; have := i₁.isLt; omega)
-      subst hi
-      have := hdist ⟨0, by omega⟩ ⟨1, by omega⟩ (htrans _ _ _ h₀ (hsymm _ _ h₁))
-      exact (Nat.zero_ne_one (congrArg Fin.val this)).elim
 
 /-- **A pair with one shadow class has no other count** (support; ledger S0.psh). -/
 theorem shadowClassCount_eq_one {n : Nat} (h₁ : ShadowClassCount L M T 1)

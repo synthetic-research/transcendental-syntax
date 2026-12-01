@@ -30,7 +30,9 @@ one-ray splits, and up to ≃_c only ∅ and ε remain"). It proves the target `
 - *Up to `≃_c`, only `∅` and `ε` remain*: `~E ⇒ ≃_c` (F2, `equivC_of_erasedEquivalent`) for `∅`,
   and for a family F2's η-ref (`equivC_replaceStar`): `ε`'s one star is refined into the family's
   consumers (`starRefinement_consumers`, `newSplit_consumers`), and the refined constellation
-  presents them (`equivC_familyConsumers_discard`).
+  presents them (`equivC_familyConsumers_discard`). `≃_c` is symmetric and transitive
+  (`EquivC.symm`, `EquivC.trans`): proved here, and moved to `CaseTyped.Behaviours`, beside
+  `EquivC`, in the layering follow-up after D4 (the review of #484).
 - `copoints_holds`: `copoints`.
 - *Lemma B's fixtures* (`Fixtures.fixtureLemmaBCounts_holds`,
   `Fixtures.fixtureLemmaBVerdicts_holds`): the six tests of tfsorts' `predict` against `[−o(inl ⋆)]`
@@ -59,8 +61,8 @@ also decides classically whether a closed point unifies with a guard.
 
 **Ledger** (plan §4). Scope: base. Generated here: `copoints_holds` (G0.copoints, given S0.*) and
 `equivC_familyConsumers_discard` (G1.eqc). Support: the lemmas above, on instances and values
-(S0.pres, S0.sorts), families of consumers (S0.pres, S0.universe, S0.H3c), `≃_c` (S0.interface)
-and the refinement of `ε` (S0.psh, S0.H3c); the two directions of G2′ (G0.copoints).
+(S0.pres, S0.sorts), families of consumers (S0.pres, S0.universe, S0.H3c) and the refinement of
+`ε` (S0.psh, S0.H3c); the two directions of G2′ (G0.copoints).
 Calibration: Lemma B's fixtures and their lemmas (G0.lemmaB). Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConsumerTests`, for Lemma B (`exists_normalForm`,
@@ -491,16 +493,6 @@ end CoPoints
 section Eta
 
 variable {τ : CaseSort genSignature.Base} {o : StableSite} {G : GuardFamily genSignature}
-
-/-- **`≃_c` is symmetric** (support; ledger S0.interface). -/
-theorem EquivC.symm {S : SortSignature} {L : Location S} {f g : RawConstellation signature}
-    (h : EquivC L f g) : EquivC L g f :=
-  fun T hT => (h T hT).symm
-
-/-- **`≃_c` is transitive** (support; ledger S0.interface). -/
-theorem EquivC.trans {S : SortSignature} {L : Location S} {f g k : RawConstellation signature}
-    (h : EquivC L f g) (h' : EquivC L g k) : EquivC L f k :=
-  fun T hT => (h T hT).trans (h' T hT)
 
 /-- **The consumers of a family, as refining stars** (support; ledger S0.pres): `[+o(g)]`, one per
 guard, in the family's order. -/
