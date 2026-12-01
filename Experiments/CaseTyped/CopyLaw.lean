@@ -880,8 +880,8 @@ theorem oneCut_starShape (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement 
     obtain ⟨j, hj⟩ := oneCut_outputStar_output hA hf hne houts hsat u hv₀ hk hv₁ hv₂ hcases hn
     exact ⟨j, _, hj⟩
 
-/-- **The joint tuples of a one-cut output star** (support; ledger S0.sequent; DT report §1.8,
-l. 270: "R_{δ∘f}(c) = Δ(R_f(c))"): the tuples of the star `k` of `f` that the diagram passes
+/-- **The joint tuples of a one-cut output star** (support; ledger S0.sequent; DT report §1.8
+(b), l. 282: "R_{δ∘f}(c) = Δ(R_f(c))"): the tuples of the star `k` of `f` that the diagram passes
 through, its output value copied to every output of the hub. Through the sorted grounding of the
 principal solution (⇒), and through principality (⇐): a sorted ground instance of the star,
 with the wire and the hub taking its output value, is a solution of the diagram, so an instance
@@ -1055,7 +1055,7 @@ theorem oneCut_exists_occurrence (hA : κ a = some A) (hf : RcShaped κ (arrowPl
   rfl
 
 /-- **Every execution of a one-cut composite, star by star** (support; ledger S0.exec; DT report
-§1.8, l. 270): for every representative and every principal solution that `IsExecution` admits,
+§1.8 (b), l. 282): for every representative and every principal solution that `IsExecution` admits,
 each star of the execution has the joint shape with the hub's outputs, and its joint tuples are
 those of the star `k` of `f` of its class, with the output copied to every output of the hub; and
 two occurrences whose classes pass through one star of `f` are one. -/
@@ -1099,7 +1099,7 @@ theorem starAt_eq_of_eq_some {Φ : RawConstellation signature} {k : Nat} {s : Ra
     (h : Φ k = some s) : Φ.starAt ⟨k, by rw [h]; rfl⟩ = s :=
   Option.get_of_eq_some _ h
 
-/-- **Every execution of a one-cut composite** (support; ledger S0.exec; DT report §1.8, l. 270:
+/-- **Every execution of a one-cut composite** (support; ledger S0.exec; DT report §1.8 (b), l. 282:
 "R_{δ∘f}(c) = Δ(R_f(c))"; the review of #486: the relations "for every IsExecution, preserving
 output correlations and pads/renaming"): for every representative and every principal solution
 that `IsExecution` admits, the execution has the joint shape with the hub's outputs, well-shaped
@@ -1264,7 +1264,7 @@ variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.B
   {f : RawConstellation signature}
 
 /-- **D-4, the discard law** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire, L.hMGU; DT
-report §1.8, l. 275 and §1.10; DT/GC record 7236434619 §1; the review of #488: "the discard branch
+report §1.9, ll. 307–318; DT/GC record 7236434619 §1; the review of #488: "the discard branch
 needs its own single-site observation argument"): with principal unifiers, for a non-empty
 R_c-shaped `f : A → B`, every execution of `ε_B ∘ f` is `≃_c` to `ε_A` at `{i : A}` iff `f` is
 exhaustive at its input. Every execution has the shape with the input alone, well-shaped splits
@@ -2179,11 +2179,12 @@ theorem copyCut_starShape (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
       exact ⟨j, _, hj⟩
 
 /-- **The joint tuples of an output star of `(f ⅋ f) ∘ δ_A`** (support; ledger S0.sequent; DT
-report §1.8, l. 270: "R_{(f⅋f)∘δ}(c) = R_f(c)²"): the pairs of tuples of the star `k` of `f` that
-the diagram passes through, in both copies, with one input value. Through the sorted grounding of
-the principal solution, one copy at a time (⇒), and through principality (⇐): two sorted ground
-instances of the star, one per copy, with the wires and `δ_A` taking their common input value, are
-a solution of the diagram, so an instance of the principal one. -/
+report §1.8 (b), l. 282: "R_{(f⅋f)∘δ}(c) = R_f(c)²"): the pairs of tuples of the star `k` of `f`
+that the diagram passes through, in both copies, with one input value. Through the sorted
+grounding of the principal solution, one copy at a time (⇒), and through principality (⇐): two
+sorted ground instances of the star, one per copy, with the wires and `δ_A` taking their common
+input value, are a solution of the diagram, so an instance of the principal one. The two copies'
+outputs are instantiated independently: the shared index `k` is not a shared value. -/
 theorem copyCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     (hinh : ∀ τ, SortInhabited S τ) (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
     (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
@@ -2430,7 +2431,7 @@ theorem copyCut_exists_occurrence (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5
   rfl
 
 /-- **Every execution of `(f ⅋ f) ∘ δ_A`, star by star** (support; ledger S0.exec; DT report
-§1.8, l. 270): for every representative and every principal solution that `IsExecution` admits,
+§1.8 (b), l. 282): for every representative and every principal solution that `IsExecution` admits,
 each star of the execution has the joint shape with the two copies' outputs, and its joint tuples
 are the pairs of tuples of the star `k` of `f` of its class with one input value; and two
 occurrences whose classes pass through one star of `f` are one. -/
@@ -2477,7 +2478,7 @@ theorem copyCut_execution_stars (O : SortOracle S) (K : SortCode S)
     · show copyCutSlot _ = 0
       rw [h', copyCutSlot_first]
 
-/-- **Every execution of `(f ⅋ f) ∘ δ_A`** (support; ledger S0.exec; DT report §1.8, l. 270:
+/-- **Every execution of `(f ⅋ f) ∘ δ_A`** (support; ledger S0.exec; DT report §1.8 (b), l. 282:
 "R_{(f⅋f)∘δ}(c) = R_f(c)²"; the review of #486: the relations "for every IsExecution, preserving
 output correlations and pads/renaming"): for every representative and every principal solution
 that `IsExecution` admits, the execution has the joint shape with the two copies' outputs,
@@ -2595,16 +2596,17 @@ variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.B
   {f : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
 
 /-- **D-4, the copy law** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire, L.hMGU; DT
-report §1.8, ll. 270–275; DT/GC record 7236434619 §1, as VDT corrects it, 7238091634; the review of
-#488: "D4 must compare one input with two output sites"): with principal unifiers, for a non-empty
-R_c-shaped `f : A → B` and the copy law's two relocations, every execution of `δ_B ∘ f` is `≃_c`
-to every execution of `(f ⅋ f) ∘ δ_A`, at `{(0, []) : A, (3, [l]) : B, (3, [r]) : B}`, iff `R_f`
-is functional. Both executions have the joint shape with the input `(0, [])` and the outputs
+report §0, ll. 54–61, and §1.8, ll. 268–300; DT/GC record 7236434619 §1, as VDT corrects it,
+7238091634; the review of #488: "D4 must compare one input with two output sites"): with
+principal unifiers, for a non-empty R_c-shaped `f : A → B` and the copy law's two relocations,
+every execution of `δ_B ∘ f` is `≃_c` to every execution of `(f ⅋ f) ∘ δ_A`, at
+`{(0, []) : A, (3, [l]) : B, (3, [r]) : B}`, iff `R_f` is functional (every fibre has at most
+one element). Both executions have the joint shape with the input `(0, [])` and the outputs
 `(3, [l])`, `(3, [r])`, well-shaped splits and a star; the first's joint relation is `Δ(R_f)`
 (`oneCut_execution`), the second's `R_f ×_A R_f` (`copyCut_execution`). (⇐) RIT along the
 correspondence of the two (`equivC_of_jointRel`), since the two relations agree when `R_f` is
-functional; (⇒) for `(x, y), (x, y') ∈ R_f`, the joint probe at `(x, y, y')` and the three sites,
-which the second execution passes, so the first passes it, so `y = y'`
+functional; (⇒) for `(x, y), (x, y') ∈ R_f`, the joint probe at `(x, y, y')` and the three
+sites, which the second execution passes, so the first passes it, so `y = y'`
 (`jointRel_of_equivC`). -/
 theorem copy_law (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
     (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
@@ -2695,9 +2697,10 @@ theorem copy_law (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
 
 end CopyLaw
 
-/-- **`copyLaw` holds** (generated; ledger G1.D4; DT report §1.8, ll. 270–275; the review of #488):
-both clauses, over the generated sorts (`SortOracle.gen`, `SortCode.gen`, `genSortInhabited`): the
-copy law (`copy_law`) and the discard law (`discard_law`). -/
+/-- **`copyLaw` holds** (generated; ledger G1.D4; DT report §1.8, ll. 268–300, and §1.9, ll.
+307–318; the review of #488): both clauses, over the generated sorts (`SortOracle.gen`,
+`SortCode.gen`, `genSortInhabited`): the copy law (`copy_law`) and the discard law
+(`discard_law`). -/
 theorem copyLaw_holds : copyLaw := by
   intro hMGU κ a b A B hA hB f hf hne ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o
   exact ⟨copy_law hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne hρ₀i hρ₀o hρ₁i

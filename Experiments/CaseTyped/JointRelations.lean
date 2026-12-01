@@ -15,7 +15,7 @@ variable {S : SortSignature}
 /-! ## The shape and the joint relation -/
 
 /-- **The shape of a constellation with one input `i` and the outputs `os`** (support; ledger
-S0.sequent; DT report §1.8, l. 270, the composites' stars `[+i(π_k), −o₀(t_k), −o₁(t_k)]`): every
+S0.sequent; DT report §0, ll. 55–57, the composites' stars `[+i(π_k), −o₀(t_k), −o₁(t_k)]`): every
 site ray is a `+` ray at `i` or a `−` ray at a site of `os`, every star holds one of each, and no
 star holds two rays of one sign at one site. Its other rays are pads. `ArrowShape i o` is the shape
 with the one output `o` (`ArrowShape.jointShape`). -/
@@ -58,7 +58,7 @@ def StarJointRel (L : Location S) (i : StableSite) (os : List StableSite) (s : R
 
 variable (S) in
 /-- **The joint relation of a constellation with one input and several outputs** (support; ledger
-S0.sequent; DT report §1.8, ll. 270–275: `R_{δ∘f}(c) = Δ(R_f(c))`, `R_{(f⅋f)∘δ}(c) = R_f(c)²`;
+S0.sequent; DT report §1.8 (b), l. 282: `R_{δ∘f}(c) = Δ(R_f(c))`, `R_{(f⅋f)∘δ}(c) = R_f(c)²`;
 DT/GC record 7236434619 §1, D1-d): the tuples `v` of closed values, `v 0` at the input and
 `v (n + 1)` at the `n`-th output, that a star realises under a closed sorted substitution. With one
 output it is `ArrowRel` (`jointRel_singleton_iff`). -/
@@ -1715,10 +1715,10 @@ theorem jointRel_of_psh_jointProbe (O : SortOracle S) (hsites : (i :: os).Nodup)
     · have hval := LinkDiagram.subst_eq_of_endPort hξ.solves he (by rw [hX j, hj]) hπp
         (by rw [hm, hq]; exact rayRef_jointPair_point) (hvp 0 (by omega))
       rw [hval, LocalisedStellar.subst_eq_self_of_ground (hvg 0 (by omega))]
-    · omega
+    · exact absurd h1 (by omega)
     · rw [show 2 * k / 2 = k by omega, hπ] at ht'
       cases (LocalisedStellar.siteRay_inj (Option.some.inj ht')).1
-    · omega
+    · exact absurd h1 (by omega)
   · have ht : Φ.rayRef k j.val = some (LocalisedStellar.siteRay false (os[n]'hn) t) := by
       rw [hXk j, hj]
     have htp := plainTerm_of_typed_rayRef hfT ht
@@ -1730,7 +1730,7 @@ theorem jointRel_of_psh_jointProbe (O : SortOracle S) (hsites : (i :: os).Nodup)
         ⟨-, m, hm', ⟨t', ht'⟩, hm, hq⟩ | ⟨m, hm', h1, -⟩
     · rw [show 2 * k / 2 = k by omega, ht] at hπ'
       cases (LocalisedStellar.siteRay_inj (Option.some.inj hπ')).1
-    · omega
+    · exact absurd h1 (by omega)
     · rw [show 2 * k / 2 = k by omega, ht] at ht'
       have hmn : m = n :=
         (List.Nodup.getElem_inj hnd).mp
@@ -1739,7 +1739,7 @@ theorem jointRel_of_psh_jointProbe (O : SortOracle S) (hsites : (i :: os).Nodup)
       have hval := LinkDiagram.subst_eq_of_endPort hξ.solves he (by rw [hX j, hj]) htp
         (by rw [hm, hq]; exact rayRef_jointPair_consumer hm') (hvp (m + 1) (by omega))
       rw [hval, LocalisedStellar.subst_eq_self_of_ground (hvg (m + 1) (by omega))]
-    · omega
+    · exact absurd h1 (by omega)
 
 /-- **D1-d's probes: a constellation of the shape passes the joint probe of a tuple of values iff
 the tuple is in its joint relation** (generated; ledger G1.eqc, given S0.*; DT report §1.5,
