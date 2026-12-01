@@ -64,11 +64,13 @@ remains observational".
   (`exists_bijection_of_keys`).
 
 **Choice.** The classes' sizes, rays and variants (through Gate 0's `outputStar` and the
-`⅋` pair's relocations), R00's equivalences on stars (`forgetSite`, `starKeep`), the
-correspondence (`Classical.choose`) and the laws use `Classical.choice`. The determinacy
-characterisation, the key and payload matching (`key_eq_of_starRel`, `payload_eq_of_starRel`,
-`starRel_siteRays`, `starRel_size`), `exists_perm_of_renamings`, `oneCut_line_at` and the ray
-lemmas `rayRef_of_lt`, `lt_of_rayRef` and `LinkDiagram.exists_port_of_rayRef` use none.
+`⅋` pair's relocations), the counting helpers, R00's equivalences on stars (`forgetSite`,
+`starKeep`), the correspondence (`Classical.choose`) and the laws use `Classical.choice`. The
+others use none: `eq_of_sameRayUpToSite_siteRay`, `payload_of_sameRayUpToSite`,
+`starRel_siteRays`, `starRel_size`, `starRel_of_variant`, `key_eq_of_starRel`,
+`payload_eq_of_starRel`, `exists_perm_of_renamings`, `rayRef_of_lt`, `lt_of_rayRef`,
+`LinkDiagram.exists_port_of_rayRef`, `oneCut_line_at`, `not_plain_of_sorted_hasVar`,
+`sorted_of_output_hasVar` and `determinate_iff_outputs`.
 
 **Ledger** (plan §4). Scope: base. Generated here: `parPair_plainSiteEquivalent_iff` and
 `parPair_erasedEquivalent_iff` (G1.D4, given S0.*, S1.syntax and S1.wire), `copy_law_par_literal`,

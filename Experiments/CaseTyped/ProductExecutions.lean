@@ -54,12 +54,15 @@ claimed, R1's `×` pair).
   sorts are assumed where the generated types give them (`sortInhabited_gen`).
 
 **Choice.** The executions' stars and keys (through Gate 0's `outputStar` and
-`Classical.choose`), the hub chains of the four cuts, the joint refinement's construction
-(`Classical.choose` of each star's guard and output, `Classical.choice` of each pair's unifier),
-the relations and the target use `Classical.choice`. The locations, the projections' hubs and
-contexts, the typing lemmas, the arrow-star lemmas and the joint refinement's star-by-star lemmas
-(`jointAt*`, `jointStar_*`, `starJointRel_jointStar_iff`, `jointRefinement_star`,
-`jointRefinement_jointRel_iff`) use none.
+`Classical.choose`), the hub chains of the four cuts and their sorted contexts (`projChain`,
+`projSorted`, `diagOutChain`, `diagOutSorted`, `diagInChain`, `diagInSorted`), the joint
+refinement's construction (`Classical.choose` of each star's guard and output, `Classical.choice`
+of each pair's unifier), `jointRefinement_universe`, `pairCode_inj`, the relations and the target
+use `Classical.choice`. The locations, the projections' hubs and contexts, the stars' typing
+lemmas (`arrow_typed_proj`, `arrow_typed_diagOut`, `jointShape_typed_diagIn`,
+`jointStar_typed_of_ctx`), the arrow-star lemmas, `eq_of_starJointRel_of_splits` and the joint
+refinement's star-by-star lemmas (`jointAt*`, `jointStar_*`, `starJointRel_jointStar_iff`,
+`jointRefinement_star`, `jointRefinement_jointRel_iff`) use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `copyLawProduct_executions` and
 `copyLawProductExecutions_holds` (G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support rows

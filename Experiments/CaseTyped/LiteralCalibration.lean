@@ -53,10 +53,10 @@ disjunct of `D_c`, so it holds at every location; its non-membership follows at
 `arrowLocation κ a b`.
 
 **Choice.** The padded identity's admissibility and laws, `not_prodTwice_starP`,
-`calFreshArrow_literal` and the two-star arrow's admissibility and laws use `Classical.choice`,
-through `copyLaw_holds`, IC6, `rcShaped_of_arrowShape` and the executions. `P`'s rays, shape,
-typing, H3_c and `P_sh` failures, the sequent test and non-membership, the padded identity's
-equality and pad, `upArrow_starP`, and the two-star arrow's rays and guards use none.
+`calFreshArrow_literal` and the two-star arrow's laws (`calSplitIdentity_copy`) use
+`Classical.choice`, through `copyLaw_holds`, IC6 and the executions. `P`'s rays, shape, typing,
+H3_c and `P_sh` failures, the sequent test and non-membership, the padded identity's equality and
+pad, `upArrow_starP`, and the two-star arrow's rays, guards and admissibility use none.
 
 **Ledger** (plan §4). Scope: base. Calibration: the theorems here and `calSplitIdentity` (G1.D4).
 Support: `starP_rayRef`, `starP_rayRef_output`, `calSplitIdentity_rayRef`,
