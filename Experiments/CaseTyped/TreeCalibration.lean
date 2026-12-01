@@ -3,7 +3,7 @@ import Experiments.CaseTyped.TreeComponents
 import Experiments.CaseTyped.RelationalInvariance
 
 /-!
-# R_c⁺: F3's two counterexamples, calibrated
+# R_c⁺: F3's two counterexamples and the multiplicity fixture, calibrated
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -40,11 +40,20 @@ reconstruction in the main library. This module is a calibration of F3, the tree
   saturated diagram is laid out as one of them, they lie in two shadow classes
   (`Fixtures.ce2_shadowClassCount_two`), and the pair fails `P_sh` (`Fixtures.ce2_not_psh`). So the
   single shadow over a tree, without `BundleRaysReached`, is false at R00 sites.
+- *Two rays at one `(site, sign)` count as two* (`Fixtures.fixtureTwoRaysCountTwice_holds`, the
+  fixture of `CaseTyped.Targets`, as the review of #481 asks, §3): H3_c holds; the diagram with the
+  double link (`Fixtures.multDiagramDouble`, four edges) and the one with a single link
+  (`Fixtures.multDiagramSingle`, three) are correct and saturated, not shadow-equivalent (a shadow
+  isomorphism is a bijection of edges), and the pair fails `P_sh`, since one class would hold both.
+  The skeleton is a path; the double link is in the diagram, two parallel edges over one link of
+  the skeleton, outside the tree lemma's hypotheses by `BundleRaysApart`.
 
 **Source contract.** The F3 record, issuecomment-7295017810, §§1–2, and its executor check
 (`ce_check.py` against the sources' `vh`, TFa's copy); the review of #481, §3.
 
-**What is not claimed.** Anything beyond these two pairs. The fixtures are about the definitions
+**What is not claimed.** Anything beyond these three pairs. The multiplicity fixture's failure is
+shown by counting edges, not through H's (P1) (a cycle of a correct saturated diagram gives covers
+of every size), which is not formalised. The fixtures are about the definitions
 of `CaseTyped.Targets` and the foundations, unchanged.
 
 **Axioms.** No `Classical.choice`.
@@ -1974,6 +1983,629 @@ theorem ce2_holds :
   ⟨ce2_pairUniverseCore, ce2_skeletonTree, ce2_not_bundleRaysReached,
     ce2Diagrams_correctSaturated.1, ce2Diagrams_correctSaturated.2, ce2_shadowClassCount_two,
     ce2_not_psh⟩
+
+/-! ## Two rays at one `(site, sign)` count as two (`fixtureTwoRaysCountTwice`) -/
+
+/-- **A ground pair** (support; ledger S0.duality). -/
+theorem ground_dot {t u : Term signature} (ht : Term.Ground t) (hu : Term.Ground u) :
+    Term.Ground (dot t u) := fun i => by
+  show Term.Ground (if i.val = 0 then t else u)
+  split
+  · exact ht
+  · exact hu
+
+/-- **Pairs are equal iff their components are** (support; ledger S0.duality). -/
+theorem dot_eq_dot_iff {t u t' u' : Term signature} : dot t u = dot t' u' ↔ t = t' ∧ u = u' :=
+  ⟨dot_inj, fun ⟨h₁, h₂⟩ => h₁ ▸ h₂ ▸ rfl⟩
+
+/-- **No pair is `l` or `r`** (support; ledger S0.duality). -/
+theorem dot_ne_branchTerm' (t u : Term signature) (b : Branch) : dot t u ≠ branchTerm b := by
+  intro h
+  cases b <;> (unfold dot branchTerm at h; injection h with h₁; injection h₁ with h₂; omega)
+
+theorem ground_lTerm : Term.Ground lTerm := ground_branchTerm _
+theorem ground_rTerm : Term.Ground rTerm := ground_branchTerm _
+theorem plainTerm_lTerm : PlainTerm lTerm := plainTerm_branchTerm _
+theorem plainTerm_rTerm : PlainTerm rTerm := plainTerm_branchTerm _
+theorem dot_ne_lTerm (t u : Term signature) : dot t u ≠ lTerm := dot_ne_branchTerm' t u _
+theorem dot_ne_rTerm (t u : Term signature) : dot t u ≠ rTerm := dot_ne_branchTerm' t u _
+theorem lTerm_ne_dot (t u : Term signature) : lTerm ≠ dot t u := (dot_ne_lTerm t u).symm
+theorem rTerm_ne_dot (t u : Term signature) : rTerm ≠ dot t u := (dot_ne_rTerm t u).symm
+theorem rTerm_ne_lTerm : rTerm ≠ lTerm := lTerm_ne_rTerm.symm
+
+/-- **The rays of the multiplicity fixture's union** (calibration; ledger S0.psh). -/
+theorem mult_rayRef {k p : Nat} {x : Term signature}
+    (h : (pairUnion multMember multTest).rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatA) ∨
+    (k = 0 ∧ p = 1 ∧ x = minusRay (rootSite 2) lTerm) ∨
+    (k = 0 ∧ p = 2 ∧ x = minusRay (rootSite 2) rTerm) ∨
+    (k = 2 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatB) ∨
+    (k = 2 ∧ p = 1 ∧ x = minusRay (rootSite 2) (dot lTerm lTerm)) ∨
+    (k = 2 ∧ p = 2 ∧ x = minusRay (rootSite 2) (dot rTerm rTerm)) ∨
+    (k = 4 ∧ p = 0 ∧ x = minusRay (rootSite 1) X) ∨
+    (k = 1 ∧ p = 0 ∧ x = minusRay (rootSite 0) X) ∨
+    (k = 3 ∧ p = 0 ∧ x = plusRay (rootSite 1) hatA) ∨
+    (k = 3 ∧ p = 1 ∧ x = plusRay (rootSite 2) lTerm) ∨
+    (k = 3 ∧ p = 2 ∧ x = plusRay (rootSite 2) rTerm) ∨
+    (k = 5 ∧ p = 0 ∧ x = plusRay (rootSite 1) hatB) ∨
+    (k = 5 ∧ p = 1 ∧ x = plusRay (rootSite 2) (dot lTerm lTerm)) ∨
+    (k = 5 ∧ p = 2 ∧ x = plusRay (rootSite 2) (dot lTerm rTerm)) := by
+  rw [multMember, multTest, rayRef_pair_iff] at h
+  simpa only [pairTable, sideTable, rowTable, List.cons_append, List.nil_append, List.mem_cons,
+    Prod.mk.injEq, List.not_mem_nil, or_false, Nat.reduceAdd] using h
+
+/-- **The partners of the multiplicity fixture's union** (calibration; ledger S0.duality): `+i` of
+each member alternative and the test's `−i(v)`; `−y(l)`, `−y(r)` and `−y(l·l)` and the test's `+y`
+ray with their payload; and the member's `−d(w)` and each test alternative's `+d`. The member's
+`−y(r·r)` and the test's `+y(l·r)` have none. -/
+theorem mult_partnerC {k p j q : Nat}
+    (h : PartnerC locMult (pairUnion multMember multTest) k p j q) :
+    (k = 0 ∧ p = 0 ∧ j = 1 ∧ q = 0) ∨ (k = 2 ∧ p = 0 ∧ j = 1 ∧ q = 0) ∨
+    (k = 0 ∧ p = 1 ∧ j = 3 ∧ q = 1) ∨ (k = 0 ∧ p = 2 ∧ j = 3 ∧ q = 2) ∨
+    (k = 2 ∧ p = 1 ∧ j = 5 ∧ q = 1) ∨ (k = 4 ∧ p = 0 ∧ j = 3 ∧ q = 0) ∨
+    (k = 4 ∧ p = 0 ∧ j = 5 ∧ q = 0) ∨
+    (k = 1 ∧ p = 0 ∧ j = 0 ∧ q = 0) ∨ (k = 1 ∧ p = 0 ∧ j = 2 ∧ q = 0) ∨
+    (k = 3 ∧ p = 1 ∧ j = 0 ∧ q = 1) ∨ (k = 3 ∧ p = 2 ∧ j = 0 ∧ q = 2) ∨
+    (k = 5 ∧ p = 1 ∧ j = 2 ∧ q = 1) ∨ (k = 3 ∧ p = 0 ∧ j = 4 ∧ q = 0) ∨
+    (k = 5 ∧ p = 0 ∧ j = 4 ∧ q = 0) := by
+  obtain ⟨x, y, hx, hy, hd⟩ := h
+  rcases mult_rayRef hx with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ <;>
+  rcases mult_rayRef hy with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ <;>
+  simp_all [dualC_siteRay_iff, rootSite_eq_iff, locMult_not_caseTyped_two,
+    unifiable_iff_eq_of_ground, ground_lTerm, ground_rTerm, ground_dot, dot_eq_dot_iff,
+    lTerm_ne_rTerm, rTerm_ne_lTerm, dot_ne_lTerm, dot_ne_rTerm, lTerm_ne_dot, rTerm_ne_dot]
+
+/-- **The alternatives of the multiplicity fixture** (calibration; ledger S0.H3c): the member's
+first two stars, of its split at `i`, and the test's last two, of its split at `d`. -/
+theorem mult_altIn {k : Nat} {d : StableSite} :
+    AltIn locMult multMember multTest k d ↔
+      ((k = 0 ∨ k = 2) ∧ d = rootSite 0) ∨ ((k = 3 ∨ k = 5) ∧ d = rootSite 1) := by
+  rw [multMember, multTest, altIn_pair_iff]
+  constructor
+  · rintro ⟨hc, ⟨p, t, h⟩, -⟩
+    rcases mult_rayRef (rayRef_pair_iff.mpr h) with ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+      ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+      ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ <;>
+    obtain ⟨hb, rfl, -⟩ := LocalisedStellar.siteRay_inj he <;>
+    first
+    | exact absurd hb (by decide)
+    | exact absurd hc locMult_not_caseTyped_two
+    | exact .inl ⟨.inl rfl, rfl⟩
+    | exact .inl ⟨.inr rfl, rfl⟩
+    | exact .inr ⟨.inl rfl, rfl⟩
+    | exact .inr ⟨.inr rfl, rfl⟩
+  · rintro (⟨hk | hk, rfl⟩ | ⟨hk | hk, rfl⟩) <;> subst hk
+    · exact ⟨locMult_caseTyped_zero, ⟨0, hatA, rayRef_pair_iff.mp rfl⟩, 2, 0, hatB, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+    · exact ⟨locMult_caseTyped_zero, ⟨0, hatB, rayRef_pair_iff.mp rfl⟩, 0, 0, hatA, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+    · exact ⟨locMult_caseTyped_one, ⟨0, hatA, rayRef_pair_iff.mp rfl⟩, 5, 0, hatB, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+    · exact ⟨locMult_caseTyped_one, ⟨0, hatB, rayRef_pair_iff.mp rfl⟩, 3, 0, hatA, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+
+theorem mult_altIn_unique {k : Nat} {d d' : StableSite} (h : AltIn locMult multMember multTest k d)
+    (h' : AltIn locMult multMember multTest k d') : d' = d := by
+  rcases mult_altIn.mp h with ⟨hk, rfl⟩ | ⟨hk, rfl⟩ <;>
+    rcases mult_altIn.mp h' with ⟨hk', rfl⟩ | ⟨hk', rfl⟩ <;> first | rfl | (exfalso; omega)
+
+/-- **The keys of the multiplicity fixture's rays with partners** (calibration; ledger S0.H3c). -/
+theorem mult_skelOf {k p : Nat} {K : SkelKey}
+    (hp : ∃ j q, PartnerC locMult (pairUnion multMember multTest) k p j q)
+    (hk : SkelOf locMult multMember multTest k p K) :
+    ((k = 0 ∨ k = 2) ∧ p = 0 ∧ K = .bundle false (rootSite 0) (rootSite 0) true) ∨
+    ((k = 0 ∨ k = 2) ∧ (p = 1 ∨ p = 2) ∧ K = .bundle false (rootSite 0) (rootSite 2) false) ∨
+    ((k = 3 ∨ k = 5) ∧ p = 0 ∧ K = .bundle true (rootSite 1) (rootSite 1) true) ∨
+    ((k = 3 ∨ k = 5) ∧ (p = 1 ∨ p = 2) ∧ K = .bundle true (rootSite 1) (rootSite 2) true) ∨
+    ((k = 1 ∨ k = 4) ∧ K = .ray k p) := by
+  have alt : ∀ {d}, AltIn locMult multMember multTest k d → ∀ {b ℓ t},
+      (pairUnion multMember multTest).rayRef k p = some (LocalisedStellar.siteRay b ℓ t) →
+      K = .bundle (sideOf k) d ℓ b := fun hd _ _ _ hr' =>
+    (skelOf_iff_of_altIn hd (fun _ h => mult_altIn_unique hd h) hr' K).mp hk
+  have noalt : (∀ d, ¬ AltIn locMult multMember multTest k d) → K = .ray k p := fun hn =>
+    (skelOf_iff_of_not_altIn hn K).mp hk
+  obtain ⟨j, q, hpq⟩ := hp
+  rcases mult_partnerC hpq with ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ |
+    ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ |
+    ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ |
+    ⟨rfl, rfl, -, -⟩
+  · exact .inl ⟨.inl rfl, rfl, alt (mult_altIn.mpr (.inl ⟨.inl rfl, rfl⟩)) rfl⟩
+  · exact .inl ⟨.inr rfl, rfl, alt (mult_altIn.mpr (.inl ⟨.inr rfl, rfl⟩)) rfl⟩
+  · exact .inr (.inl ⟨.inl rfl, .inl rfl, alt (mult_altIn.mpr (.inl ⟨.inl rfl, rfl⟩)) rfl⟩)
+  · exact .inr (.inl ⟨.inl rfl, .inr rfl, alt (mult_altIn.mpr (.inl ⟨.inl rfl, rfl⟩)) rfl⟩)
+  · exact .inr (.inl ⟨.inr rfl, .inl rfl, alt (mult_altIn.mpr (.inl ⟨.inr rfl, rfl⟩)) rfl⟩)
+  · refine .inr (.inr (.inr (.inr ⟨.inr rfl, noalt fun d h => ?_⟩)))
+    rcases mult_altIn.mp h with ⟨hk, -⟩ | ⟨hk, -⟩ <;> omega
+  · refine .inr (.inr (.inr (.inr ⟨.inr rfl, noalt fun d h => ?_⟩)))
+    rcases mult_altIn.mp h with ⟨hk, -⟩ | ⟨hk, -⟩ <;> omega
+  · refine .inr (.inr (.inr (.inr ⟨.inl rfl, noalt fun d h => ?_⟩)))
+    rcases mult_altIn.mp h with ⟨hk, -⟩ | ⟨hk, -⟩ <;> omega
+  · refine .inr (.inr (.inr (.inr ⟨.inl rfl, noalt fun d h => ?_⟩)))
+    rcases mult_altIn.mp h with ⟨hk, -⟩ | ⟨hk, -⟩ <;> omega
+  · exact .inr (.inr (.inr (.inl ⟨.inl rfl, .inl rfl,
+      alt (mult_altIn.mpr (.inr ⟨.inl rfl, rfl⟩)) rfl⟩)))
+  · exact .inr (.inr (.inr (.inl ⟨.inl rfl, .inr rfl,
+      alt (mult_altIn.mpr (.inr ⟨.inl rfl, rfl⟩)) rfl⟩)))
+  · exact .inr (.inr (.inr (.inl ⟨.inr rfl, .inl rfl,
+      alt (mult_altIn.mpr (.inr ⟨.inr rfl, rfl⟩)) rfl⟩)))
+  · exact .inr (.inr (.inl ⟨.inl rfl, rfl, alt (mult_altIn.mpr (.inr ⟨.inl rfl, rfl⟩)) rfl⟩))
+  · exact .inr (.inr (.inl ⟨.inr rfl, rfl, alt (mult_altIn.mpr (.inr ⟨.inr rfl, rfl⟩)) rfl⟩))
+
+/-- **Each partner pair of the multiplicity fixture joins two keys, one of three links**
+(calibration; ledger S0.H3c): the member's `(i, +)` bundle and the test's `−i(v)`; the member's
+`(y, −)` bundle and the test's `(y, +)` bundle; the member's `−d(w)` and the test's `(d, +)`
+bundle. -/
+theorem mult_skelOf_partner {k p j q : Nat} {K K₁ : SkelKey}
+    (hp : PartnerC locMult (pairUnion multMember multTest) k p j q)
+    (hk : SkelOf locMult multMember multTest k p K) (hj : SkelOf locMult multMember multTest j q K₁) :
+    (K = .bundle false (rootSite 0) (rootSite 0) true ∧ K₁ = .ray 1 0) ∨
+    (K = .ray 1 0 ∧ K₁ = .bundle false (rootSite 0) (rootSite 0) true) ∨
+    (K = .bundle false (rootSite 0) (rootSite 2) false ∧
+      K₁ = .bundle true (rootSite 1) (rootSite 2) true) ∨
+    (K = .bundle true (rootSite 1) (rootSite 2) true ∧
+      K₁ = .bundle false (rootSite 0) (rootSite 2) false) ∨
+    (K = .ray 4 0 ∧ K₁ = .bundle true (rootSite 1) (rootSite 1) true) ∨
+    (K = .bundle true (rootSite 1) (rootSite 1) true ∧ K₁ = .ray 4 0) := by
+  have h₁ := mult_skelOf ⟨j, q, hp⟩ hk
+  have h₂ := mult_skelOf ⟨k, p, hp.symm⟩ hj
+  rcases mult_partnerC hp with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ <;>
+  rcases h₁ with ⟨hk₁, hp₁, rfl⟩ | ⟨hk₁, hp₁, rfl⟩ | ⟨hk₁, hp₁, rfl⟩ | ⟨hk₁, hp₁, rfl⟩ |
+    ⟨hk₁, rfl⟩ <;>
+  rcases h₂ with ⟨hk₂, hp₂, rfl⟩ | ⟨hk₂, hp₂, rfl⟩ | ⟨hk₂, hp₂, rfl⟩ | ⟨hk₂, hp₂, rfl⟩ |
+    ⟨hk₂, rfl⟩ <;>
+  first | (exfalso; omega) | decide
+
+/-- **A `+` ray of one of the multiplicity fixture's member's stars** (calibration; ledger S0.H3c).
+-/
+theorem mult_guardAt_member {i p : Nat} {d : StableSite} {g : Term signature}
+    (h : GuardAt multMember i d p g) : p = 0 ∧ ((i = 0 ∧ g = hatA) ∨ (i = 1 ∧ g = hatB)) := by
+  have h' : (pairUnion multMember multTest).rayRef (2 * i) p =
+      some (LocalisedStellar.siteRay true d g) := by
+    rw [rayRef_pairUnion_even]
+    exact h
+  rcases mult_rayRef h' with ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ <;>
+  obtain ⟨hb, -, hg⟩ := LocalisedStellar.siteRay_inj he <;>
+  first
+  | exact absurd hb (by decide)
+  | (exfalso; omega)
+  | exact ⟨rfl, .inl ⟨by omega, hg⟩⟩
+  | exact ⟨rfl, .inr ⟨by omega, hg⟩⟩
+
+/-- **A `+` ray at `d` of one of the multiplicity fixture's test's stars** (calibration; ledger
+S0.H3c). -/
+theorem mult_guardAt_test {i p : Nat} {g : Term signature}
+    (h : GuardAt multTest i (rootSite 1) p g) :
+    p = 0 ∧ ((i = 1 ∧ g = hatA) ∨ (i = 2 ∧ g = hatB)) := by
+  have h' : (pairUnion multMember multTest).rayRef (2 * i + 1) p =
+      some (LocalisedStellar.siteRay true (rootSite 1) g) := by
+    rw [rayRef_pairUnion_odd]
+    exact h
+  rcases mult_rayRef h' with ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ <;>
+  obtain ⟨hb, hd, hg⟩ := LocalisedStellar.siteRay_inj he <;>
+  first
+  | exact absurd hb (by decide)
+  | exact absurd (rootSite_eq_iff.mp hd) (by decide)
+  | (exfalso; omega)
+  | exact ⟨rfl, .inl ⟨by omega, hg⟩⟩
+  | exact ⟨rfl, .inr ⟨by omega, hg⟩⟩
+
+/-- **H3_c on the multiplicity fixture** (calibration; ledger S0.H3c; `fixtureTwoRaysCountTwice`'s
+first clause): the splits at `i` and at `d` are well-shaped, each key's partners lie in one key, and
+no ray meets one star twice. -/
+theorem mult_h3c : H3c locMult multMember multTest where
+  splitsMember :=
+    { oneGuard := fun _ _ _ _ _ _ _ h h' =>
+        (mult_guardAt_member h).1.trans (mult_guardAt_member h').1.symm
+      disjoint := fun _ _ _ _ _ hne _ _ _ _ h h' => by
+        rcases (mult_guardAt_member h).2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+          rcases (mult_guardAt_member h').2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact absurd rfl hne
+        · exact not_unifiable_hatA_hatB
+        · exact not_unifiable_hatB_hatA
+        · exact absurd rfl hne
+      oneSplit := fun i d d' hi hi' => by
+        have h₁ := mult_altIn.mp (altIn_member (T := multTest) |>.mpr hi)
+        have h₂ := mult_altIn.mp (altIn_member (T := multTest) |>.mpr hi')
+        rcases h₁ with ⟨-, rfl⟩ | ⟨hk, -⟩ <;> rcases h₂ with ⟨-, rfl⟩ | ⟨hk', -⟩ <;>
+          first | rfl | (exfalso; omega)
+      even := fun i i' d s s' hi hi' hs hs' => by
+        have h₁ := mult_altIn.mp (altIn_member (T := multTest) |>.mpr hi)
+        have h₂ := mult_altIn.mp (altIn_member (T := multTest) |>.mpr hi')
+        obtain ⟨r, hr, rfl⟩ := stars_eq_some hs
+        obtain ⟨r', hr', rfl⟩ := stars_eq_some hs'
+        have hi0 : i = 0 ∨ i = 1 := by
+          rcases h₁ with ⟨hk | hk, -⟩ | ⟨hk, -⟩
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+          · exfalso; omega
+        have hi0' : i' = 0 ∨ i' = 1 := by
+          rcases h₂ with ⟨hk | hk, -⟩ | ⟨hk, -⟩
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+          · exfalso; omega
+        rcases hi0 with rfl | rfl <;> rcases hi0' with rfl | rfl <;>
+        obtain rfl := (Option.some.inj hr).symm <;> obtain rfl := (Option.some.inj hr').symm <;>
+        exact evenProfiles_listStar
+          ⟨sameSignedSite_siteRay, sameSignedSite_siteRay, sameSignedSite_siteRay, trivial⟩ }
+  splitsTest :=
+    { oneGuard := fun i d hi p p' g g' h h' => by
+        have h₁ := mult_altIn.mp (altIn_test (M := multMember) |>.mpr hi)
+        rcases h₁ with ⟨hk, -⟩ | ⟨-, rfl⟩
+        · exfalso; omega
+        · exact (mult_guardAt_test h).1.trans (mult_guardAt_test h').1.symm
+      disjoint := fun i i' d hi hi' hne p p' g g' h h' => by
+        have h₁ := mult_altIn.mp (altIn_test (M := multMember) |>.mpr hi)
+        rcases h₁ with ⟨hk, -⟩ | ⟨-, rfl⟩
+        · exfalso; omega
+        · rcases (mult_guardAt_test h).2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+            rcases (mult_guardAt_test h').2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+          · exact absurd rfl hne
+          · exact not_unifiable_hatA_hatB
+          · exact not_unifiable_hatB_hatA
+          · exact absurd rfl hne
+      oneSplit := fun i d d' hi hi' => by
+        have h₁ := mult_altIn.mp (altIn_test (M := multMember) |>.mpr hi)
+        have h₂ := mult_altIn.mp (altIn_test (M := multMember) |>.mpr hi')
+        rcases h₁ with ⟨hk, -⟩ | ⟨-, rfl⟩ <;> rcases h₂ with ⟨hk', -⟩ | ⟨-, rfl⟩ <;>
+          first | rfl | (exfalso; omega)
+      even := fun i i' d s s' hi hi' hs hs' => by
+        have h₁ := mult_altIn.mp (altIn_test (M := multMember) |>.mpr hi)
+        have h₂ := mult_altIn.mp (altIn_test (M := multMember) |>.mpr hi')
+        obtain ⟨r, hr, rfl⟩ := stars_eq_some hs
+        obtain ⟨r', hr', rfl⟩ := stars_eq_some hs'
+        have hi0 : i = 1 ∨ i = 2 := by
+          rcases h₁ with ⟨hk, -⟩ | ⟨hk | hk, -⟩
+          · exfalso; omega
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+        have hi0' : i' = 1 ∨ i' = 2 := by
+          rcases h₂ with ⟨hk, -⟩ | ⟨hk | hk, -⟩
+          · exfalso; omega
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+        rcases hi0 with rfl | rfl <;> rcases hi0' with rfl | rfl <;>
+        obtain rfl := (Option.some.inj hr).symm <;> obtain rfl := (Option.some.inj hr').symm <;>
+        exact evenProfiles_listStar
+          ⟨sameSignedSite_siteRay, sameSignedSite_siteRay, sameSignedSite_siteRay, trivial⟩ }
+  skeleton k p k' p' j q j' q' K K₁ K₂ hk hk' hp hp' hj hj' := by
+    rcases mult_skelOf_partner hp hk hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    rcases mult_skelOf_partner hp' hk' hj' with ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ |
+      ⟨h, rfl⟩ | ⟨h, rfl⟩ <;>
+    first | rfl | exact absurd h (by decide)
+  oneRayPerStar k p j q q' hp hp' := by
+    have h₁ := mult_partnerC hp
+    have h₂ := mult_partnerC hp'
+    omega
+
+/-- **The rays with partners of the multiplicity fixture** (calibration; ledger S0.duality). -/
+theorem mult_hasPartner {k p : Nat}
+    (h : HasPartner locMult (pairUnion multMember multTest) k p) :
+    (k = 0 ∧ (p = 0 ∨ p = 1 ∨ p = 2)) ∨ (k = 2 ∧ (p = 0 ∨ p = 1)) ∨ (k = 4 ∧ p = 0) ∨
+      (k = 1 ∧ p = 0) ∨ (k = 3 ∧ (p = 0 ∨ p = 1 ∨ p = 2)) ∨ (k = 5 ∧ (p = 0 ∨ p = 1)) := by
+  obtain ⟨j, q, hp⟩ := h
+  rcases mult_partnerC hp with ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ |
+    ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ |
+    ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ |
+    ⟨rfl, rfl, -, -⟩
+  · exact .inl ⟨rfl, .inl rfl⟩
+  · exact .inr (.inl ⟨rfl, .inl rfl⟩)
+  · exact .inl ⟨rfl, .inr (.inl rfl)⟩
+  · exact .inl ⟨rfl, .inr (.inr rfl)⟩
+  · exact .inr (.inl ⟨rfl, .inr rfl⟩)
+  · exact .inr (.inr (.inl ⟨rfl, rfl⟩))
+  · exact .inr (.inr (.inl ⟨rfl, rfl⟩))
+  · exact .inr (.inr (.inr (.inl ⟨rfl, rfl⟩)))
+  · exact .inr (.inr (.inr (.inl ⟨rfl, rfl⟩)))
+  · exact .inr (.inr (.inr (.inr (.inl ⟨rfl, .inr (.inl rfl)⟩))))
+  · exact .inr (.inr (.inr (.inr (.inl ⟨rfl, .inr (.inr rfl)⟩))))
+  · exact .inr (.inr (.inr (.inr (.inr ⟨rfl, .inr rfl⟩))))
+  · exact .inr (.inr (.inr (.inr (.inl ⟨rfl, .inl rfl⟩))))
+  · exact .inr (.inr (.inr (.inr (.inr ⟨rfl, .inl rfl⟩))))
+
+/-- **The `i`-link of an alternative of the multiplicity fixture's member** (calibration; ledger
+S0.psh): its `+i` guard and the test's `−i(v)`; `false` for `â` (star `0`), `true` for `b̂` (star
+`2`). -/
+def multLinkI : Bool → LinkEdge (pairUnion multMember multTest) (DualC locMult)
+  | false =>
+    { source := 0, target := 1, left := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_hatA, plainTerm_X,
+        .inl locMult_caseTyped_zero⟩ }
+  | true =>
+    { source := 2, target := 1, left := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_hatB, plainTerm_X,
+        .inl locMult_caseTyped_zero⟩ }
+
+/-- **The `d`-link of the multiplicity fixture's `[−d(w)]` to an alternative of the test**
+(calibration; ledger S0.psh): `false` for `[+d(â), …]` (star `3`), `true` for `[+d(b̂), …]` (star
+`5`). -/
+def multLinkD : Bool → LinkEdge (pairUnion multMember multTest) (DualC locMult)
+  | false =>
+    { source := 4, target := 3, left := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_X, plainTerm_hatA,
+        .inl locMult_caseTyped_one⟩ }
+  | true =>
+    { source := 4, target := 5, left := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_X, plainTerm_hatB,
+        .inl locMult_caseTyped_one⟩ }
+
+/-- **The `y`-links of the multiplicity fixture** (calibration; ledger S0.psh): `−y(l)` and `−y(r)`
+of the member's first alternative to `+y(l)` and `+y(r)` of the test's first (`0` and `1`), and
+`−y(l·l)` of the member's second to `+y(l·l)` of the test's second (`2`). -/
+def multLinkY : Fin 3 → LinkEdge (pairUnion multMember multTest) (DualC locMult)
+  | ⟨0, _⟩ =>
+    { source := 0, target := 3, left := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_lTerm, plainTerm_lTerm,
+        .inr (unifiable_refl _)⟩ }
+  | ⟨1, _⟩ =>
+    { source := 0, target := 3, left := ⟨_, _, rfl, ⟨2, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨2, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_rTerm, plainTerm_rTerm,
+        .inr (unifiable_refl _)⟩ }
+  | ⟨_ + 2, _⟩ =>
+    { source := 2, target := 5, left := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_dot plainTerm_lTerm plainTerm_lTerm,
+        plainTerm_dot plainTerm_lTerm plainTerm_lTerm, .inr (unifiable_refl _)⟩ }
+
+/-- **The diagram with the double link** `[−i(v)]`–`A`–`B`–`[−d(w)]` (calibration; ledger S0.psh;
+`fixtureTwoRaysCountTwice`): `A = [+i(â), −y(l), −y(r)]` at vertex `0`, `[−i(v)]` at `1`,
+`B = [+d(â), +y(l), +y(r)]` at `2` and `[−d(w)]` at `3`; edges `0`, the `i`-link, `1` and `2`, the
+two `y`-links from `A` to `B`, parallel, and `3`, the `d`-link. -/
+def multDiagramDouble : PairDiagram locMult multMember multTest where
+  graph := ⟨4, 4, fun e => if e.val = 3 then ⟨3, by decide⟩ else ⟨0, by decide⟩,
+    fun e => if e.val = 0 then ⟨1, by decide⟩ else ⟨2, by decide⟩⟩
+  map :=
+    { vertex := fun v => match v.val with
+        | 0 => 0
+        | 1 => 1
+        | 2 => 3
+        | _ => 4
+      vertexDefined := fun v => by
+        rcases v with ⟨_ | _ | _ | _ | k, hk⟩
+        · show Occurs _ 0
+          exact rfl
+        · show Occurs _ 1
+          exact rfl
+        · show Occurs _ 3
+          exact rfl
+        · show Occurs _ 4
+          exact rfl
+        · exact absurd hk (by show ¬ (_ < 4); omega)
+      edge := fun e => match e.val with
+        | 0 => multLinkI false
+        | 1 => multLinkY ⟨0, by decide⟩
+        | 2 => multLinkY ⟨1, by decide⟩
+        | _ => multLinkD false
+      preservesSource := fun e => by
+        rcases e with ⟨_ | _ | _ | _ | k, hk⟩ <;>
+          first | rfl | exact absurd hk (by show ¬ (_ < 4); omega)
+      preservesTarget := fun e => by
+        rcases e with ⟨_ | _ | _ | _ | k, hk⟩ <;>
+          first | rfl | exact absurd hk (by show ¬ (_ < 4); omega) }
+  connected := by
+    refine ⟨by decide, fun u v => ?_⟩
+    have toZero : ∀ u : Fin 4, FiniteMultigraph.Walk ⟨4, 4,
+        fun e => if e.val = 3 then ⟨3, by decide⟩ else ⟨0, by decide⟩,
+        fun e => if e.val = 0 then ⟨1, by decide⟩ else ⟨2, by decide⟩⟩ u ⟨0, by decide⟩ := by
+      intro u
+      rcases u with ⟨_ | _ | _ | _ | k, hk⟩
+      · exact .refl _
+      · exact .step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+      · exact .step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+      · exact .step ⟨3, by decide⟩ (.inl ⟨rfl, rfl⟩)
+          (.step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _))
+      · exact absurd hk (by omega)
+    exact (toZero u).trans (toZero v).symm
+  rayInjective := fun e f b c h => by
+    rcases e with ⟨_ | _ | _ | _ | k, hk⟩ <;> rcases f with ⟨_ | _ | _ | _ | k', hk'⟩ <;>
+      cases b <;> cases c <;>
+      first
+      | exact ⟨rfl, rfl⟩
+      | exact absurd hk (by show ¬ (_ < 4); omega)
+      | exact absurd hk' (by show ¬ (_ < 4); omega)
+      | (simp [LinkHom.endPort] at h <;> exact absurd h (by decide))
+
+/-- **The diagram with the single link** `[−i(v)]`–`A′`–`B′`–`[−d(w)]` (calibration; ledger S0.psh;
+`fixtureTwoRaysCountTwice`): `A′ = [+i(b̂), −y(l·l), −y(r·r)]` at vertex `0`, `[−i(v)]` at `1`,
+`B′ = [+d(b̂), +y(l·l), +y(l·r)]` at `2` and `[−d(w)]` at `3`; edges `0`, the `i`-link, `1`, the one
+`y`-link from `A′` to `B′`, and `2`, the `d`-link. -/
+def multDiagramSingle : PairDiagram locMult multMember multTest where
+  graph := ⟨4, 3, fun e => if e.val = 2 then ⟨3, by decide⟩ else ⟨0, by decide⟩,
+    fun e => if e.val = 0 then ⟨1, by decide⟩ else ⟨2, by decide⟩⟩
+  map :=
+    { vertex := fun v => match v.val with
+        | 0 => 2
+        | 1 => 1
+        | 2 => 5
+        | _ => 4
+      vertexDefined := fun v => by
+        rcases v with ⟨_ | _ | _ | _ | k, hk⟩
+        · show Occurs _ 2
+          exact rfl
+        · show Occurs _ 1
+          exact rfl
+        · show Occurs _ 5
+          exact rfl
+        · show Occurs _ 4
+          exact rfl
+        · exact absurd hk (by show ¬ (_ < 4); omega)
+      edge := fun e => match e.val with
+        | 0 => multLinkI true
+        | 1 => multLinkY ⟨2, by decide⟩
+        | _ => multLinkD true
+      preservesSource := fun e => by
+        rcases e with ⟨_ | _ | _ | k, hk⟩ <;>
+          first | rfl | exact absurd hk (by show ¬ (_ < 3); omega)
+      preservesTarget := fun e => by
+        rcases e with ⟨_ | _ | _ | k, hk⟩ <;>
+          first | rfl | exact absurd hk (by show ¬ (_ < 3); omega) }
+  connected := by
+    refine ⟨by decide, fun u v => ?_⟩
+    have toZero : ∀ u : Fin 4, FiniteMultigraph.Walk ⟨4, 3,
+        fun e => if e.val = 2 then ⟨3, by decide⟩ else ⟨0, by decide⟩,
+        fun e => if e.val = 0 then ⟨1, by decide⟩ else ⟨2, by decide⟩⟩ u ⟨0, by decide⟩ := by
+      intro u
+      rcases u with ⟨_ | _ | _ | _ | k, hk⟩
+      · exact .refl _
+      · exact .step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+      · exact .step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+      · exact .step ⟨2, by decide⟩ (.inl ⟨rfl, rfl⟩)
+          (.step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _))
+      · exact absurd hk (by omega)
+    exact (toZero u).trans (toZero v).symm
+  rayInjective := fun e f b c h => by
+    rcases e with ⟨_ | _ | _ | k, hk⟩ <;> rcases f with ⟨_ | _ | _ | k', hk'⟩ <;>
+      cases b <;> cases c <;>
+      first
+      | exact ⟨rfl, rfl⟩
+      | exact absurd hk (by show ¬ (_ < 3); omega)
+      | exact absurd hk' (by show ¬ (_ < 3); omega)
+      | (simp [LinkHom.endPort] at h <;> exact absurd h (by decide))
+
+/-- **The diagram with the double link is correct and saturated** (calibration; ledger S0.psh): its
+equations are `v = â`, `l = l`, `r = r` and `w = â`, and every ray with a partner of its four stars
+ends an edge. -/
+theorem multDiagramDouble_correctSaturated : multDiagramDouble.CorrectSaturated := by
+  constructor
+  · refine multDiagramDouble.correct_of_solves
+      (ξ := fun v => if v.val = 1 ∨ v.val = 3 then fun _ => hatA else fun x => .var x)
+      fun e => ?_
+    rcases e with ⟨_ | _ | _ | _ | k, hk⟩
+    · refine (multDiagramDouble.edgeHolds_iff_payloads rfl rfl plainTerm_hatA plainTerm_X).mpr ?_
+      exact Term.subst_var _
+    · exact (multDiagramDouble.edgeHolds_iff_payloads rfl rfl plainTerm_lTerm plainTerm_lTerm).mpr
+        rfl
+    · exact (multDiagramDouble.edgeHolds_iff_payloads rfl rfl plainTerm_rTerm plainTerm_rTerm).mpr
+        rfl
+    · refine (multDiagramDouble.edgeHolds_iff_payloads rfl rfl plainTerm_X plainTerm_hatA).mpr ?_
+      exact (Term.subst_var _).symm
+    · exact absurd hk (by show ¬ (_ < 4); omega)
+  · rintro ⟨v, pos⟩ hl
+    rw [LinkDiagram.linkable_iff_hasPartner] at hl
+    rcases v with ⟨_ | _ | _ | _ | k, hk⟩
+    · rcases mult_hasPartner (show HasPartner locMult _ 0 pos from hl) with
+        ⟨-, rfl | rfl | rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · exact ⟨⟨0, by decide⟩, false, rfl⟩
+      · exact ⟨⟨1, by decide⟩, false, rfl⟩
+      · exact ⟨⟨2, by decide⟩, false, rfl⟩
+      all_goals exact absurd h (by decide)
+    · rcases mult_hasPartner (show HasPartner locMult _ 1 pos from hl) with
+        ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact ⟨⟨0, by decide⟩, true, rfl⟩
+      all_goals exact absurd h (by decide)
+    · rcases mult_hasPartner (show HasPartner locMult _ 3 pos from hl) with
+        ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, rfl | rfl | rfl⟩ | ⟨h, -⟩
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact ⟨⟨3, by decide⟩, true, rfl⟩
+      · exact ⟨⟨1, by decide⟩, true, rfl⟩
+      · exact ⟨⟨2, by decide⟩, true, rfl⟩
+      · exact absurd h (by decide)
+    · rcases mult_hasPartner (show HasPartner locMult _ 4 pos from hl) with
+        ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact ⟨⟨3, by decide⟩, false, rfl⟩
+      all_goals exact absurd h (by decide)
+    · exact absurd hk (by show ¬ (_ < 4); omega)
+
+/-- **The diagram with the single link is correct and saturated** (calibration; ledger S0.psh): its
+equations are `v = b̂`, `l·l = l·l` and `w = b̂`; `−y(r·r)` and `+y(l·r)` have no partner. -/
+theorem multDiagramSingle_correctSaturated : multDiagramSingle.CorrectSaturated := by
+  constructor
+  · refine multDiagramSingle.correct_of_solves
+      (ξ := fun v => if v.val = 1 ∨ v.val = 3 then fun _ => hatB else fun x => .var x)
+      fun e => ?_
+    rcases e with ⟨_ | _ | _ | k, hk⟩
+    · refine (multDiagramSingle.edgeHolds_iff_payloads rfl rfl plainTerm_hatB plainTerm_X).mpr ?_
+      exact Term.subst_var _
+    · exact (multDiagramSingle.edgeHolds_iff_payloads rfl rfl
+        (plainTerm_dot plainTerm_lTerm plainTerm_lTerm)
+        (plainTerm_dot plainTerm_lTerm plainTerm_lTerm)).mpr rfl
+    · refine (multDiagramSingle.edgeHolds_iff_payloads rfl rfl plainTerm_X plainTerm_hatB).mpr ?_
+      exact (Term.subst_var _).symm
+    · exact absurd hk (by show ¬ (_ < 3); omega)
+  · rintro ⟨v, pos⟩ hl
+    rw [LinkDiagram.linkable_iff_hasPartner] at hl
+    rcases v with ⟨_ | _ | _ | _ | k, hk⟩
+    · rcases mult_hasPartner (show HasPartner locMult _ 2 pos from hl) with
+        ⟨h, -⟩ | ⟨-, rfl | rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · exact absurd h (by decide)
+      · exact ⟨⟨0, by decide⟩, false, rfl⟩
+      · exact ⟨⟨1, by decide⟩, false, rfl⟩
+      all_goals exact absurd h (by decide)
+    · rcases mult_hasPartner (show HasPartner locMult _ 1 pos from hl) with
+        ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact ⟨⟨0, by decide⟩, true, rfl⟩
+      all_goals exact absurd h (by decide)
+    · rcases mult_hasPartner (show HasPartner locMult _ 5 pos from hl) with
+        ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, rfl | rfl⟩
+      all_goals first | exact absurd h (by decide) | skip
+      · exact ⟨⟨2, by decide⟩, true, rfl⟩
+      · exact ⟨⟨1, by decide⟩, true, rfl⟩
+    · rcases mult_hasPartner (show HasPartner locMult _ 4 pos from hl) with
+        ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact ⟨⟨2, by decide⟩, false, rfl⟩
+      all_goals exact absurd h (by decide)
+    · exact absurd hk (by show ¬ (_ < 4); omega)
+
+/-- **The two diagrams lie in different shadow classes** (calibration; ledger S0.psh): a shadow
+isomorphism is a bijection of edges, and they have four and three; every ray is its own edge end,
+so the double link counts twice. -/
+theorem mult_not_shadowEquiv :
+    ¬ ShadowEquiv locMult multMember multTest multDiagramDouble multDiagramSingle :=
+  fun ⟨i⟩ => absurd (IndexBijection.eq_of_fin i.edge) (by decide)
+
+/-- **The multiplicity fixture fails `P_sh`** (calibration; ledger S0.psh): one shadow class would
+hold both correct saturated diagrams, whose edge counts differ. -/
+theorem mult_not_psh : ¬ PSh locMult multMember multTest := by
+  rintro ⟨-, rep, -, -, hcov⟩
+  obtain ⟨i, ⟨e₁⟩⟩ := hcov _ multDiagramDouble_correctSaturated
+  obtain ⟨j, ⟨e₂⟩⟩ := hcov _ multDiagramSingle_correctSaturated
+  have hij : i = j := Fin.ext (by have := i.isLt; have := j.isLt; omega)
+  subst hij
+  exact absurd ((IndexBijection.eq_of_fin e₁.edge).trans (IndexBijection.eq_of_fin e₂.edge).symm)
+    (by decide)
+
+/-- **Two rays at one `(site, sign)` count as two, proved** (calibration; ledger S0.psh;
+`fixtureTwoRaysCountTwice`; the review of #481, §3): H3_c holds; the diagram with the double link
+`[−i(v)]`–`A`–`B`–`[−d(w)]` and the one with a single link `[−i(v)]`–`A′`–`B′`–`[−d(w)]` are correct
+and saturated, with four vertices each and four and three edges; they are not shadow-equivalent;
+and the pair fails. The skeleton is a path, and the double link is in the diagram: two parallel
+edges over one link of the skeleton. The failure is shown by the count of edges, not through H's
+(P1), which is not formalised. -/
+theorem fixtureTwoRaysCountTwice_holds : fixtureTwoRaysCountTwice :=
+  ⟨mult_h3c, ⟨_, _, multDiagramDouble_correctSaturated, multDiagramSingle_correctSaturated, rfl, rfl,
+    rfl, rfl, mult_not_shadowEquiv⟩, mult_not_psh⟩
 
 end Fixtures
 
