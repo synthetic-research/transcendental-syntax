@@ -1054,11 +1054,11 @@ theorem CaseHom.length_genValues_eq_of_iso (hMGU : HMGU) {f : CaseHom A B} {g : 
     (genValues A).length = (genValues B).length := by
   have hl : ∀ x, CaseHom.toFun g (CaseHom.toFun f x) = x := fun x => by
     have h := congrFun (congrArg CaseHom.toFun hfg) x
-    simp only [CaseHom.toFun_comp, CaseHom.toFun_id] at h
+    rw [CaseHom.toFun_comp, CaseHom.toFun_id] at h
     exact h
   have hr : ∀ y, CaseHom.toFun f (CaseHom.toFun g y) = y := fun y => by
     have h := congrFun (congrArg CaseHom.toFun hgf) y
-    simp only [CaseHom.toFun_comp, CaseHom.toFun_id] at h
+    rw [CaseHom.toFun_comp, CaseHom.toFun_id] at h
     exact h
   exact Nat.le_antisymm
     (length_genValues_le_of_injective (φ := CaseHom.toFun f) fun x x' h => by
