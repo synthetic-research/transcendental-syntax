@@ -12,7 +12,7 @@ generic, partial and correlated points"; "IC6: (TS-H4) = (J-H6), by the tree lem
 completion, at case-typed sites, where F3's bundle hypotheses hold"), with the separating lemma that
 the review of #484 asked for (P2). It proves the targets `typeMembers` and `memberIffExhaustive` of
 `CaseTyped.Targets`, on the generated types (`genSignature`). Theorem 2 and the equality of points
-(IC5, IC4) are in `CaseTyped.PointBiorthogonals`, which imports this module.
+(IC5, IC4) are in `CaseTyped.PointBiorthogonals`, which needs nothing of this module.
 
 **What it proves.**
 - *Exactly two co-points* (`not_equivC_empty_discard`, `coPoints_two_classes`; the review of #484,
@@ -34,9 +34,11 @@ the review of #484 asked for (P2). It proves the targets `typeMembers` and `memb
   exhaustive family of consumers up to `~E` (`shape_of_coPoints`), and a closed instance of the
   point's payload (`exists_value_of_inT`) is an instance of a guard, which then unifies with the
   payload. Generic, partial and correlated points are included.
-- *The arrows' sequent*: its sites, signs, input and location (`placedSites_arrowPlacement`,
-  `placedSign_arrowPlacement_input`, `inputSite_arrowPlacement`, `arrowLocation_eq`); typing along a
-  larger location (`RayTyped.mono`, `Typed.mono`, `Typed.arrow_input`, `Typed.arrow_output`).
+- *The arrows' sequent*: its location (`arrowLocation_eq`), whose two roots are case-typed
+  (`arrowLocation_isCaseTyped`), with its sites, signs and input from `CaseTyped.ArrowPlacement`
+  (`placedSites_arrow`, `placedSign_arrow_input`, `inputSite_arrow_iff`, `arrowLocation_sites`,
+  `arrowLocation_sortAt_input`); typing along a larger location (`RayTyped.mono`, `Typed.mono`,
+  `Typed.arrow_input`, `Typed.arrow_output`).
 - *The shape of an R_c-shaped arrow* (`ArrowShape`, `arrowShape_of_rcShaped`): each of its stars is
   a branch (`starBranch`, `isBranch_starBranch`), so admissible-shaped in R00's sense: one `+` ray
   at the input, one `−` ray at the output, and pads. It has a star (`exists_occurs_of_rcShaped`):
@@ -96,7 +98,17 @@ arrow against a point with consumers (S0.psh), the arrows' placement and shape (
 interface (S0.interface). `ArrowShape` is a structure of support (S0.sequent). Supplied here:
 nothing.
 
-**Imports.** `CaseTyped.CoPoints`, for the co-points (`copoints_holds`, `shape_of_coPoints`,
+**Imports.** `CaseTyped.ArrowPlacement`, for the arrows' placement and location
+(`placedSites_arrow`, `placedSign_arrow_input`, `placedSign_arrow_output`, `inputSite_arrow_iff`,
+`arrowLocation_sites`, `arrowLocation_sortAt_input`, `arrowLocation_sortAt_output`) and
+`holdsPlusAt_input`, which `CaseTyped.CopyLawExecutions` uses too. This module first declared its
+own `arrowLocation_sites`, `arrowLocation_sortAt_input` and `arrowLocation_sortAt_output` (with
+`κ a = some A` and `κ b = some B` as hypotheses) and `holdsPlusAt_input`, names that
+`CaseTyped.CopyLawExecutions` declared too, and placement lemmas that stated the same as its; on
+integration each got one definition there (the review of #482's rule for sibling collisions). So
+`Typed.arrow_input` and `isAlternative_arrow_iff` no longer use their `κ b = some B`, nor
+`Typed.arrow_output` its `κ a = some A`; they keep them, so that their statements stay as they were.
+`CaseTyped.CoPoints`, for the co-points (`copoints_holds`, `shape_of_coPoints`,
 `coPoints_of_shape`, `coPoints_iff_testsOf_basis`) and the families of consumers; through it
 `CaseTyped.ConsumerTests` (Lemma B), `CaseTyped.Roles` (`arrowSequentTests_holds`,
 `caseType_of_basisPoints`, `discardStar_coPoints`, `not_h3c_of_internalLink`),

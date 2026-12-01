@@ -81,8 +81,13 @@ and the copy cut's index functions with their `decide` lemmas (`copyCutSlot`, `c
 S1.syntax, S1.wire and L.hMGU. Support, proved: every other declaration here. Supplied here:
 nothing.
 
-**Imports.** `CaseTyped.ChainExecutions`, for the site chains, their executions and the typing
-lemma, with `CaseTyped.Execution` and `CaseTyped.RelationalInvariance` in its closure;
+**Imports.** `CaseTyped.ArrowPlacement`, for the arrows' placement and location
+(`placedSites_arrow`, `placedSign_arrow_input`, `placedSign_arrow_output`, `inputSite_arrow_iff`,
+`arrowLocation_sites`, `arrowLocation_sortAt_input`, `arrowLocation_sortAt_output`) and
+`holdsPlusAt_input`: first proved here, and moved there, one definition each, once
+`CaseTyped.InternalCompleteness` declared four of the same names (the review of #482's rule for
+sibling collisions); `CaseTyped.ChainExecutions`, for the site chains, their executions and the
+typing lemma, with `CaseTyped.Execution` and `CaseTyped.RelationalInvariance` in its closure;
 `CaseTyped.Targets`, for the target `copyLawExecutions` and the sites `rootSite` and `leafSite`. No
 foundation module imports this one.
 -/
