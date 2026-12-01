@@ -112,7 +112,7 @@ def literalLocation (i : Nat) (ℓ : StableSite) : Location S :=
 /-- **The positive literal `Xᵢ` at `ℓ`** (B18; ledger S0.sequent): for a case-typed index, `τ^⊥`,
 the members orthogonal to every member of `⟦τ⟧`, these standing as tests; for an R00 index, R00's
 basis `{[+ℓ(X)], [+ℓ(i·Y)]}^⊥⊥`, re-instantiated. That the case-typed one is the set of co-points,
-as members, is a role swap, the target `b18TestFamilies`. -/
+as members, is a role swap, the target `b18TestFamilies`, proved in `CaseTyped.Roles`. -/
 def posLiteral (i : Nat) (ℓ : StableSite) : PreBehaviour signature :=
   match κ i with
   | some τ => membersOf (literalLocation κ i ℓ) (caseType τ ℓ)
