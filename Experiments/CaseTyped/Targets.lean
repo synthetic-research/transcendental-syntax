@@ -27,10 +27,13 @@ parts of the definitions (the decision's requirements 1 and 5).
   the exhaustive disjoint families of consumers, and up to `≃_c` only `∅` and `ε` remain. Proved in
   wave 2, in `CaseTyped.CoPoints` (`copoints_holds`).
 - `typeMembers` (IC3 with G1 and IC5; G0.members; TFa record §3): the members of `⟦τ⟧` are the
-  points of `T_τ`, generic, partial and correlated ones included, up to pads.
-- `biorthogonalFormula` (IC5, Theorem 2; G0.biorth; TFa record §3): `X^⊥⊥` by instance sets.
+  points of `T_τ`, generic, partial and correlated ones included, up to pads. Proved in wave 2, in
+  `CaseTyped.InternalCompleteness` (`typeMembers_holds`).
+- `biorthogonalFormula` (IC5, Theorem 2; G0.biorth; TFa record §3): `X^⊥⊥` by instance sets. Proved
+  in wave 2, in `CaseTyped.PointBiorthogonals` (`biorthogonalFormula_holds`).
 - `memberIffExhaustive` (IC6, (TS-H4) = (J-H6); G0.exhaustive; TFa record §1): an R_c-admissible
-  arrow is a member of `⊢ A^⊥, B` iff it is exhaustive.
+  arrow is a member of `⊢ A^⊥, B` iff it is exhaustive. Proved in wave 2, in
+  `CaseTyped.InternalCompleteness` (`memberIffExhaustive_holds`).
 - `exactness` (IC7; G3.exact; IF record 7238256438 §2, IF report §1.3, confirmed by VIF, report
   l. 13): Theorem 2's formula for every set ⟺ every complement empty or realisable ⟺ no repeated
   variable of an infinite sort.
@@ -117,15 +120,18 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 `fixtureT7c2`, in `CaseTyped.ErasureCalibration`. Wave 2 proves `lemmaB`, in
 `CaseTyped.ConsumerTests`, `copoints`, in `CaseTyped.CoPoints`, with the fixtures
 `fixtureLemmaBCounts` and `fixtureLemmaBVerdicts`, and `copyLawExecutions`, in
-`CaseTyped.CopyLawExecutions`.
+`CaseTyped.CopyLawExecutions`; then `typeMembers` and `memberIffExhaustive`, in
+`CaseTyped.InternalCompleteness`, and `biorthogonalFormula`, in `CaseTyped.PointBiorthogonals`, at
+the generated types, the statements' scope.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
-`CaseTyped.CoPoints` or `CaseTyped.CopyLawExecutions` proves them): `lemmaB` and
-`negativeTestRejection` (G0.lemmaB, both proved), `copoints` (G0.copoints, proved),
-`typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth), `memberIffExhaustive`
-(G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel` (G1.eqc), `copyLaw`
-and `copyLawExecutions` (G1.D4, the latter proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
+`CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness` or
+`CaseTyped.PointBiorthogonals` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both
+proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved),
+`biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved),
+`exactness` (G3.exact, stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and
+`copyLawExecutions` (G1.D4, the latter proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
@@ -240,10 +246,11 @@ def copoints : Prop :=
     (coPoints τ o T → EquivC (Location.single o τ) T (emptyConstellation signature) ∨
       EquivC (Location.single o τ) T (discardStar o))
 
-/-- **IC3, G1 and IC5, the members of a type** (target; ledger G0.members; TFa record 7230024791
-§3): the members of `⟦τ⟧ = Bas_τ^⊥⊥` at `{o : τ}`, in the typed universe, are exactly the
-constellations of the universe that are, up to pads and renaming, a point `[−o(t)]` with `t ∈ T_τ`:
-generic, partial and correlated points included.
+/-- **IC3, G1 and IC5, the members of a type** (target, proved in `CaseTyped.InternalCompleteness`:
+`typeMembers_holds`; ledger G0.members; TFa record 7230024791 §3): the members of
+`⟦τ⟧ = Bas_τ^⊥⊥` at `{o : τ}`, in the typed universe, are exactly the constellations of the universe
+that are, up to pads and renaming, a point `[−o(t)]` with `t ∈ T_τ`: generic, partial and
+correlated points included.
 
 *Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
 statement stands. Its (⇒) half rests on a member passing `∅` and `ε`, which forces one star with one
@@ -255,17 +262,20 @@ def typeMembers : Prop :=
     caseType τ o Φ ↔ UniverseOne (Location.single o τ) Φ ∧
       ∃ Γ t, InT genSignature Γ τ t ∧ LocalisedStellar.ErasedEquivalent Φ (point o t)
 
-/-- **IC5, Theorem 2, the biorthogonal formula** (target; ledger G0.biorth; TFa record 7230024791
-§3): at every generated type, `X^⊥⊥` is given by instance sets, for every set `X` of points.
+/-- **IC5, Theorem 2, the biorthogonal formula** (target, proved in `CaseTyped.PointBiorthogonals`:
+`biorthogonalFormula_holds`; ledger G0.biorth; TFa record 7230024791 §3): at every generated type,
+`X^⊥⊥` is given by instance sets, for every set `X` of points.
 
 *Audited after the correction of Lemma B*: the statement stands; see `theorem2Formula`, which reads
 Lemma B only for the tests of a non-empty set of points, and those have no `−` ray at `o`. -/
 def biorthogonalFormula : Prop :=
   ∀ (τ : CaseSort genSignature.Base) (o : StableSite), theorem2Formula genSignature τ o
 
-/-- **IC6, member iff exhaustive**, (TS-H4) = (J-H6) (target; ledger G0.exhaustive; TFa record
+/-- **IC6, member iff exhaustive**, (TS-H4) = (J-H6) (target, proved in
+`CaseTyped.InternalCompleteness`: `memberIffExhaustive_holds`; ledger G0.exhaustive; TFa record
 7230024791 §1): an R_c-admissible arrow `A → B` between generated types is a member of `⊢ A^⊥, B`
-exactly when it is exhaustive at its input.
+exactly when it is exhaustive at its input. `RcAdmissible` excludes `∅` at the arrows' placement
+(`exists_occurs_of_rcShaped`), so the (⇒) test needs no separate case for it.
 
 *Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
 statement stands. Lemma B enters only through the co-points (`copoints`, audited above). TFa's proof

@@ -24,6 +24,9 @@ import Experiments.CaseTyped.ErasureCalibration
 import Experiments.CaseTyped.EmptySortCalibration
 import Experiments.CaseTyped.ChainExecutions
 import Experiments.CaseTyped.CopyLawExecutions
+import Experiments.CaseTyped.ArrowPlacement
+import Experiments.CaseTyped.InternalCompleteness
+import Experiments.CaseTyped.PointBiorthogonals
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

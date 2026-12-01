@@ -1,3 +1,4 @@
+import Experiments.CaseTyped.ArrowPlacement
 import Experiments.CaseTyped.ChainExecutions
 import Experiments.CaseTyped.Targets
 
@@ -80,8 +81,13 @@ and the copy cut's index functions with their `decide` lemmas (`copyCutSlot`, `c
 S1.syntax, S1.wire and L.hMGU. Support, proved: every other declaration here. Supplied here:
 nothing.
 
-**Imports.** `CaseTyped.ChainExecutions`, for the site chains, their executions and the typing
-lemma, with `CaseTyped.Execution` and `CaseTyped.RelationalInvariance` in its closure;
+**Imports.** `CaseTyped.ArrowPlacement`, for the arrows' placement and location
+(`placedSites_arrow`, `placedSign_arrow_input`, `placedSign_arrow_output`, `inputSite_arrow_iff`,
+`arrowLocation_sites`, `arrowLocation_sortAt_input`, `arrowLocation_sortAt_output`) and
+`holdsPlusAt_input`: first proved here, and moved there, one definition each, once
+`CaseTyped.InternalCompleteness` declared four of the same names (the review of #482's rule for
+sibling collisions); `CaseTyped.ChainExecutions`, for the site chains, their executions and the
+typing lemma, with `CaseTyped.Execution` and `CaseTyped.RelationalInvariance` in its closure;
 `CaseTyped.Targets`, for the target `copyLawExecutions` and the sites `rootSite` and `leafSite`. No
 foundation module imports this one.
 -/
@@ -89,50 +95,6 @@ foundation module imports this one.
 namespace TranscendentalSyntax.MLL.CaseTyped
 
 open SourceStellar
-
-/-! ## The arrows' placement -/
-
-section Placement
-
-variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
-
-theorem placedSites_arrow {ℓ : StableSite} :
-    placedSites (arrowPlacement a b) ℓ ↔ ℓ = rootSite 0 ∨ ℓ = rootSite 1 := by
-  simp [placedSites, arrowPlacement, rootPlacement, formulaSites, addressSite, rootSite]
-
-theorem placedSign_arrow_input : placedSign (arrowPlacement a b) (rootSite 0) = true := by
-  simp [placedSign, arrowPlacement, rootPlacement, leafSign, isNegativeLeaf, rootSite]
-
-theorem placedSign_arrow_output : placedSign (arrowPlacement a b) (rootSite 1) = false := by
-  simp [placedSign, arrowPlacement, rootPlacement, leafSign, isNegativeLeaf, rootSite]
-
-theorem inputSite_arrow_iff {ℓ : StableSite} :
-    InputSite (arrowPlacement a b) ℓ ↔ ℓ = rootSite 0 := by
-  constructor
-  · rintro ⟨hs, hb⟩
-    rcases placedSites_arrow.mp hs with rfl | rfl
-    · rfl
-    · rw [placedSign_arrow_output] at hb
-      cases hb
-  · rintro rfl
-    exact ⟨placedSites_arrow.mpr (.inl rfl), placedSign_arrow_input⟩
-
-theorem arrowLocation_sites {ℓ : StableSite} :
-    (arrowLocation (S := S) κ a b).sites ℓ ↔ ℓ = rootSite 0 ∨ ℓ = rootSite 1 := by
-  simp [arrowLocation, placedLocation, arrowPlacement, rootPlacement, formulaLocation,
-    Location.union, Location.empty, addressSite, rootSite]
-
-theorem arrowLocation_sortAt_input :
-    (arrowLocation (S := S) κ a b).sortAt (rootSite 0) = κ a := by
-  simp [arrowLocation, placedLocation, arrowPlacement, rootPlacement, formulaLocation,
-    Location.union, Location.empty, rootSite]
-
-theorem arrowLocation_sortAt_output :
-    (arrowLocation (S := S) κ a b).sortAt (rootSite 1) = κ b := by
-  simp [arrowLocation, placedLocation, arrowPlacement, rootPlacement, formulaLocation,
-    Location.union, Location.empty, rootSite]
-
-end Placement
 
 /-! ## The stars of an R_c-shaped arrow -/
 
@@ -154,15 +116,6 @@ theorem soloBranch_rayRef_ne (Φ : RawConstellation signature) {j k : Nat} (h : 
 
 variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
   {A B : CaseSort S.Base} {f : RawConstellation signature}
-
-/-- **Every star of an arrow holds a `+` ray at the input** (support; ledger S0.sequent), from one
-input leaf per star. -/
-theorem holdsPlusAt_input (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat}
-    (hk : (f k).isSome = true) : HoldsPlusAt f k (rootSite 0) := by
-  obtain ⟨p, ⟨ℓ, t, hℓ, ht⟩, -⟩ := hf.oneInput k _ (Option.some_get hk).symm
-  obtain rfl := inputSite_arrow_iff.mp hℓ
-  refine ⟨p.val, t, ?_⟩
-  rw [rayRef_eq_rayAt (Option.some_get hk).symm, starRayAt_val, ht]
 
 /-- **Two stars of an arrow are alternatives of its split at the input** (support; ledger S0.H3c):
 the input is case-typed. -/
