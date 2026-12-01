@@ -1,3 +1,4 @@
+import Experiments.CaseTyped.ArrowPlacement
 import Experiments.CaseTyped.CoPoints
 
 /-!
@@ -551,7 +552,13 @@ theorem typeMembers_holds : typeMembers := by
       (LocalisedStellar.ErasedEquivalent.refl _)).mpr
       (psh_point_coPoint ht ((coPoints_iff_testsOf_basis T).mpr hT))
 
-/-! ## The arrows' sequent `⊢ A^⊥, B`: its placement and its location -/
+/-! ## The arrows' sequent `⊢ A^⊥, B`: its placement and its location
+
+The placement's sites, signs and input, and the location's sites and sorts, are in
+`CaseTyped.ArrowPlacement` (`placedSites_arrow`, `placedSign_arrow_input`,
+`placedSign_arrow_output`, `inputSite_arrow_iff`, `arrowLocation_sites`,
+`arrowLocation_sortAt_input`, `arrowLocation_sortAt_output`), which `CaseTyped.CopyLawExecutions`
+uses too. -/
 
 section ArrowPlacement
 
@@ -564,41 +571,6 @@ theorem rootSite_zero_ne_one : rootSite 0 ≠ rootSite 1 := by
   injection h with h
   exact absurd h (by decide)
 
-/-- **The sites of `⊢ A^⊥, B`** (support; ledger S0.sequent): the two roots. -/
-theorem placedSites_arrowPlacement (ℓ : StableSite) :
-    placedSites (arrowPlacement a b) ℓ ↔ ℓ = rootSite 0 ∨ ℓ = rootSite 1 := by
-  constructor
-  · rintro ⟨c, hc, h⟩
-    simp only [arrowPlacement, rootPlacement, List.mem_cons, List.not_mem_nil, or_false] at hc
-    rcases hc with rfl | rfl
-    · exact .inl h
-    · exact .inr h
-  · rintro (rfl | rfl)
-    · exact ⟨(.atom a, (0, [])), List.mem_cons_self, rfl⟩
-    · exact ⟨(.negAtom b, (1, [])), List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩
-
-/-- **Members of `⊢ A^⊥, B` carry `+` at its input** (support; ledger S0.sequent), `A^⊥` at
-`(0, [])`. -/
-theorem placedSign_arrowPlacement_input :
-    placedSign (arrowPlacement a b) (rootSite 0) = true := rfl
-
-/-- **And `−` at its output** (support; ledger S0.sequent), `B` at `(1, [])`. -/
-theorem placedSign_arrowPlacement_output :
-    placedSign (arrowPlacement a b) (rootSite 1) = false := rfl
-
-/-- **The input site of `⊢ A^⊥, B` is its first root** (support; ledger S0.sequent). -/
-theorem inputSite_arrowPlacement {ℓ : StableSite} :
-    InputSite (arrowPlacement a b) ℓ ↔ ℓ = rootSite 0 := by
-  unfold InputSite
-  rw [placedSites_arrowPlacement]
-  constructor
-  · rintro ⟨h | rfl, hs⟩
-    · exact h
-    · rw [placedSign_arrowPlacement_output] at hs
-      cases hs
-  · rintro rfl
-    exact ⟨.inl rfl, placedSign_arrowPlacement_input⟩
-
 /-- **The location of `⊢ A^⊥, B`** (support; ledger S0.interface): `{(0, []) : A, (1, []) : B}`. -/
 theorem arrowLocation_eq (ha : κ a = some A) (hb : κ b = some B) :
     arrowLocation κ a b =
@@ -608,37 +580,12 @@ theorem arrowLocation_eq (ha : κ a = some A) (hb : κ b = some B) :
   rw [(formulaLocation_literal ha _).1, (formulaLocation_literal hb _).2]
   rfl
 
-/-- **Its sites** (support; ledger S0.interface). -/
-theorem arrowLocation_sites (ha : κ a = some A) (hb : κ b = some B) {ℓ : StableSite} :
-    (arrowLocation κ a b).sites ℓ ↔ ℓ = rootSite 0 ∨ ℓ = rootSite 1 := by
-  rw [arrowLocation_eq ha hb]
-  show ℓ = rootSite 0 ∨ ℓ = rootSite 1 ∨ False ↔ _
-  rw [or_false]
-
-/-- **The input's sort** (support; ledger S0.interface). -/
-theorem arrowLocation_sortAt_input (ha : κ a = some A) (hb : κ b = some B) :
-    (arrowLocation κ a b).sortAt (rootSite 0) = some A := by
-  rw [arrowLocation_eq ha hb]
-  show (if rootSite 0 = rootSite 0 then some A else none).or
-    ((if rootSite 0 = rootSite 1 then some B else none).or none) = _
-  rw [ite_eq_left rfl]
-  rfl
-
-/-- **The output's sort** (support; ledger S0.interface). -/
-theorem arrowLocation_sortAt_output (ha : κ a = some A) (hb : κ b = some B) :
-    (arrowLocation κ a b).sortAt (rootSite 1) = some B := by
-  rw [arrowLocation_eq ha hb]
-  show (if rootSite 1 = rootSite 0 then some A else none).or
-    ((if rootSite 1 = rootSite 1 then some B else none).or none) = _
-  rw [ite_eq_right (Ne.symm rootSite_zero_ne_one), ite_eq_left rfl]
-  rfl
-
 /-- **Both roots are case-typed sites of `⊢ A^⊥, B`** (support; ledger S0.interface). -/
 theorem arrowLocation_isCaseTyped (ha : κ a = some A) (hb : κ b = some B) :
     (arrowLocation κ a b).IsCaseTyped (rootSite 0) ∧
       (arrowLocation κ a b).IsCaseTyped (rootSite 1) :=
-  ⟨⟨A, (arrowLocation_sites ha hb).mpr (.inl rfl), arrowLocation_sortAt_input ha hb⟩,
-    ⟨B, (arrowLocation_sites ha hb).mpr (.inr rfl), arrowLocation_sortAt_output ha hb⟩⟩
+  ⟨⟨A, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩,
+    ⟨B, arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output.trans hb⟩⟩
 
 end ArrowPlacement
 
@@ -673,24 +620,24 @@ variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.B
 
 /-- **A constellation typed at the input's own location is typed at `⊢ A^⊥, B`** (support; ledger
 S0.universe). -/
-theorem Typed.arrow_input (ha : κ a = some A) (hb : κ b = some B)
+theorem Typed.arrow_input (ha : κ a = some A) (_hb : κ b = some B)
     {Φ : RawConstellation signature} (h : Typed S (Location.single (rootSite 0) A) Φ) :
     Typed S (arrowLocation κ a b) Φ :=
   h.mono fun ℓ hℓ => by
     have hℓ' : ℓ = rootSite 0 := hℓ
     subst hℓ'
-    exact ⟨(arrowLocation_sites ha hb).mpr (.inl rfl), (arrowLocation_sortAt_input ha hb).trans
+    exact ⟨arrowLocation_sites.mpr (.inl rfl), (arrowLocation_sortAt_input.trans ha).trans
       (single_sortAt_self _ _).symm⟩
 
 /-- **A constellation typed at the output's own location is typed at `⊢ A^⊥, B`** (support; ledger
 S0.universe). -/
-theorem Typed.arrow_output (ha : κ a = some A) (hb : κ b = some B)
+theorem Typed.arrow_output (_ha : κ a = some A) (hb : κ b = some B)
     {Φ : RawConstellation signature} (h : Typed S (Location.single (rootSite 1) B) Φ) :
     Typed S (arrowLocation κ a b) Φ :=
   h.mono fun ℓ hℓ => by
     have hℓ' : ℓ = rootSite 1 := hℓ
     subst hℓ'
-    exact ⟨(arrowLocation_sites ha hb).mpr (.inr rfl), (arrowLocation_sortAt_output ha hb).trans
+    exact ⟨arrowLocation_sites.mpr (.inr rfl), (arrowLocation_sortAt_output.trans hb).trans
       (single_sortAt_self _ _).symm⟩
 
 end Mono
@@ -739,29 +686,19 @@ theorem starBranch_eq_none {f : RawConstellation signature} {k j : Nat} (h : j �
     starBranch f k j = none :=
   ite_eq_right h
 
-/-- **Each star of an R_c-shaped arrow holds a `+` ray at the input** (support; ledger
-S0.sequent): one input leaf per star, and the input is `(0, [])`. -/
-theorem holdsPlusAt_input (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} (hk : Occurs f k) :
-    HoldsPlusAt f k (rootSite 0) := by
-  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
-  obtain ⟨p, ⟨ℓ, t, hℓ, he⟩, -⟩ := hf.oneInput k s hs
-  rw [inputSite_arrowPlacement] at hℓ
-  subst hℓ
-  exact ⟨p.val, t, by rw [LocalisedStellar.rayRef_of_some hs, dite_eq_left p.isLt, he]⟩
-
 /-- **The alternatives of an R_c-shaped arrow** (support; ledger S0.H3c): its stars, at the input,
 when it has two stars or more. -/
-theorem isAlternative_arrow_iff (ha : κ a = some A) (hb : κ b = some B)
+theorem isAlternative_arrow_iff (ha : κ a = some A) (_hb : κ b = some B)
     (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} {d : StableSite} :
     IsAlternative (arrowLocation κ a b) f k d ↔
       d = rootSite 0 ∧ Occurs f k ∧ ∃ k', k' ≠ k ∧ Occurs f k' := by
   constructor
   · intro h
-    have hd := inputSite_arrowPlacement.mp (hf.splitsAtInputs k d h)
+    have hd := inputSite_arrow_iff.mp (hf.splitsAtInputs k d h)
     obtain ⟨-, ⟨p, u, hp⟩, k', hk', ⟨p', u', hp'⟩⟩ := h
     exact ⟨hd, RawConstellation.isSome_of_rayRef hp, k', hk', RawConstellation.isSome_of_rayRef hp'⟩
   · rintro ⟨rfl, hk, k', hk', hk'o⟩
-    exact ⟨⟨A, (arrowLocation_sites ha hb).mpr (.inl rfl), arrowLocation_sortAt_input ha hb⟩,
+    exact ⟨⟨A, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩,
       holdsPlusAt_input hf hk, k', hk', holdsPlusAt_input hf hk'o⟩
 
 /-- **One star of an R_c-shaped arrow is a branch** (support; ledger S0.sequent): every star that
@@ -825,13 +762,13 @@ theorem arrowShape_of_rcShaped (ha : κ a = some A) (hb : κ b = some B)
     have hc := hB.sign h'
     rcases hB.located k p _ h' with ⟨c', ℓ', u', hℓ', -, he⟩ | hpad
     · obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
-      rcases (placedSites_arrowPlacement ℓ).mp hℓ' with rfl | rfl
-      · exact .inl ⟨hc.trans placedSign_arrowPlacement_input, rfl⟩
-      · exact .inr ⟨hc.trans placedSign_arrowPlacement_output, rfl⟩
+      rcases placedSites_arrow.mp hℓ' with rfl | rfl
+      · exact .inl ⟨hc.trans placedSign_arrow_input, rfl⟩
+      · exact .inr ⟨hc.trans placedSign_arrow_output, rfl⟩
     · exact absurd hpad LocalisedStellar.siteRay_not_plain
   input k hk := by
     have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
-    obtain ⟨k', p, π, hp⟩ := hB.cover (rootSite 0) ((placedSites_arrowPlacement _).mpr (.inl rfl))
+    obtain ⟨k', p, π, hp⟩ := hB.cover (rootSite 0) (placedSites_arrow.mpr (.inl rfl))
     have hk' : k' = k := by
       apply Decidable.byContradiction
       intro h
@@ -840,11 +777,11 @@ theorem arrowShape_of_rcShaped (ha : κ a = some A) (hb : κ b = some B)
       rw [starBranch_eq_none h] at hp
       cases hp
     subst hk'
-    rw [rayRef_starBranch_self, placedSign_arrowPlacement_input] at hp
+    rw [rayRef_starBranch_self, placedSign_arrow_input] at hp
     exact ⟨p, π, hp⟩
   output k hk := by
     have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
-    obtain ⟨k', p, t, hp⟩ := hB.cover (rootSite 1) ((placedSites_arrowPlacement _).mpr (.inr rfl))
+    obtain ⟨k', p, t, hp⟩ := hB.cover (rootSite 1) (placedSites_arrow.mpr (.inr rfl))
     have hk' : k' = k := by
       apply Decidable.byContradiction
       intro h
@@ -852,7 +789,7 @@ theorem arrowShape_of_rcShaped (ha : κ a = some A) (hb : κ b = some B)
       rw [starBranch_eq_none h] at hp
       cases hp
     subst hk'
-    rw [rayRef_starBranch_self, placedSign_arrowPlacement_output] at hp
+    rw [rayRef_starBranch_self, placedSign_arrow_output] at hp
     exact ⟨p, t, hp⟩
   uniq {k p p' c ℓ u u'} h h' := by
     have hk : Occurs f k := RawConstellation.isSome_of_rayRef h
@@ -1926,7 +1863,7 @@ theorem exists_occurs_of_rcShaped (hf : RcShaped κ (arrowPlacement a b) f) : �
     ⟨fun _ => .inl rfl, fun _ _ => rfl, fun k d h => (hnoAlt k d h).elim,
       fun k _ d h => (hnoAlt k d h).elim⟩
   obtain ⟨k, hk⟩ := (hf.branches f hB).cover (rootSite 0)
-    ((placedSites_arrowPlacement _).mpr (.inl rfl))
+    (placedSites_arrow.mpr (.inl rfl))
   exact hno ⟨k, LocalisedStellar.holds_isSome hk⟩
 
 /-- **The site rays of a typed constellation have plain payloads** (support; ledger
@@ -2017,7 +1954,7 @@ theorem memberIffExhaustive_holds : memberIffExhaustive := by
       rw [hp, dite_eq_left hpl] at h
       exact (Option.some.inj h).symm
     have hπA : InT genSignature Γ A π :=
-      inT_of_rayTyped (arrowLocation_sortAt_input ha hb) (hsp ▸ hΓ ⟨p, hpl⟩)
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hsp ▸ hΓ ⟨p, hpl⟩)
     exact ⟨k, s, Γ, ⟨p, hpl⟩, π, hs, hΓ, hsp, instanceSet_of_unifiable isValue_genValue hπA hv hu⟩
   · -- (⇐): every test is passed.
     intro hexh
@@ -2071,7 +2008,7 @@ theorem memberIffExhaustive_holds : memberIffExhaustive := by
       rw [h₁, dite_eq_left hp₁] at h
       exact (Option.some.inj h).symm
     have htB : InT genSignature Γs B t :=
-      inT_of_rayTyped (arrowLocation_sortAt_output ha hb) (hsp₁ ▸ hΓs ⟨p₁, hp₁⟩)
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hb) (hsp₁ ▸ hΓs ⟨p₁, hp₁⟩)
     have hw : IsValue genSignature B (Term.subst θ t) :=
       InTWith.subst htB fun y s' hy => hθ y s' hy.1
     refine exists_correctSaturated_arrowPair hio hcti hcto hshape hx.plainTerm hGplain h₀ h₁
