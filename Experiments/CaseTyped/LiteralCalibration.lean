@@ -263,6 +263,82 @@ theorem not_prodTwice_starP (F : RawConstellation signature) :
     rw [hray hr₁] at hpl
     exact LocalisedStellar.siteRay_not_plain hpl
 
+/-- **`P` is typed with finite support at `{i : 1, o : 1}`** (calibration; ledger G1.D4): `x : 1`
+at the input and `⋆` at the outputs. -/
+theorem universeOne_starP :
+    UniverseOne (Fixtures.locIO (S := genSignature) .one .one) Fixtures.starP := by
+  refine ⟨fun k s hs => ?_, 1, fun i hi => ?_⟩
+  · match k, hs with
+    | 0, hs =>
+      have e : Fixtures.starP 0 = some (listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+          LocalisedStellar.siteRay false (rootSite 1) unitTerm,
+          LocalisedStellar.siteRay false (rootSite 1) unitTerm]) := rfl
+      obtain rfl := Option.some.inj (e.symm.trans hs)
+      refine ⟨fun n => if n = 0 then some .one else none, fun i => ?_⟩
+      match i with
+      | ⟨0, _⟩ => exact .inl ⟨true, rootSite 0, X, rfl, .inl rfl,
+          .inl ⟨.one, union_single_sortAt_left, .var ⟨rfl, sortInhabited_gen _⟩⟩⟩
+      | ⟨1, _⟩ => exact .inl ⟨false, rootSite 1, unitTerm, rfl, .inr rfl,
+          .inl ⟨.one, union_single_sortAt_right (by decide), .unit⟩⟩
+      | ⟨2, _⟩ => exact .inl ⟨false, rootSite 1, unitTerm, rfl, .inr rfl,
+          .inl ⟨.one, union_single_sortAt_right (by decide), .unit⟩⟩
+    | k + 1, hs => simp [Fixtures.starP, Fixtures.stars, RawConstellation.ofList] at hs
+  · match i, hi with
+    | 0, _ => exact Nat.zero_lt_one
+    | i + 1, hi => simp [Fixtures.starP, Fixtures.stars, RawConstellation.ofList] at hi
+
+/-- **`P` fails H3_c against `[−i(⋆)] ⊎ ε`, at every location** (calibration; ledger G1.D4; VDT
+report l. 219: "Against [−i(⋆)]⊎ε, the consumer's ray has two partners, so H3_c fails"),
+independently of `HMGU`: the consumer's ray `+o(w)` faces both of `P`'s rays `−o(⋆)` in its one
+star, whose payloads unify, against H3_c's (iii). -/
+theorem not_h3c_starP (L : Location genSignature) :
+    ¬ H3c L Fixtures.starP Fixtures.pointDiscardTest := by
+  intro h
+  have hX : (pairUnion Fixtures.starP Fixtures.pointDiscardTest).rayRef 3 0 =
+      some (LocalisedStellar.siteRay true (rootSite 1) X) := rfl
+  have h₁ : (pairUnion Fixtures.starP Fixtures.pointDiscardTest).rayRef 0 1 =
+      some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) := rfl
+  have h₂ : (pairUnion Fixtures.starP Fixtures.pointDiscardTest).rayRef 0 2 =
+      some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) := rfl
+  have hd : DualC L (LocalisedStellar.siteRay true (rootSite 1) X)
+      (LocalisedStellar.siteRay false (rootSite 1) unitTerm) :=
+    ⟨true, rootSite 1, X, unitTerm, rfl, rfl, .var 0,
+      InTWith.plainTerm (S := genSignature) (V := fun _ _ => False) .unit,
+      .inr ⟨fun _ => unitTerm, Term.var, (subst_unitTerm Term.var).symm⟩⟩
+  exact absurd (h.oneRayPerStar 3 0 0 1 2 ⟨_, _, hX, h₁, hd⟩ ⟨_, _, hX, h₂, hd⟩) (by decide)
+
+/-- **`P` fails `P_sh` against `[−i(⋆)] ⊎ ε`** (calibration; ledger G1.D4): the pole needs H3_c. -/
+theorem not_psh_starP :
+    ¬ PSh (Fixtures.locIO (S := genSignature) .one .one) Fixtures.starP Fixtures.pointDiscardTest :=
+  fun h => not_h3c_starP _ h.1.core.h3c
+
+/-- **The point `[−i(⋆)]` is a member of `⟦1⟧`** (calibration; ledger G1.D4): a basis point is in
+the biorthogonal of the basis, by the polar Galois connection (`polarGalois_holds`). -/
+theorem point_caseType_one :
+    caseType (S := genSignature) .one (rootSite 0) (point (rootSite 0) unitTerm) := by
+  have hG := polarGalois_holds genSignature (Location.single (rootSite 0) .one)
+  have hA : ∀ M, basisPoints genSignature .one (rootSite 0) M →
+      MemberUniverse (Location.single (S := genSignature) (rootSite 0) .one) M := by
+    rintro _ ⟨v, hv, rfl⟩
+    exact universeOne_point (isValue_iff_inT_none.mp hv)
+  exact (hG.2.2.1 _ _ hA fun T hT => hG.1 _ T hT).mpr (fun T hT => hT) _
+    ⟨unitTerm, .unit, rfl⟩
+
+/-- **`[−i(⋆)] ⊎ ε` is a sequent test of `⊢ 1^⊥, 1`** (calibration; ledger G1.D4; VDT report
+l. 219): a point of `⟦1⟧` and the co-point `ε` (`discardStar_coPoints`), in B18's shape
+(`arrowSequentTests_holds`). -/
+theorem placedTestsC_pointDiscardTest {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+    (ha : κ a = some .one) (hb : κ b = some .one) :
+    placedTestsC κ (arrowPlacement a b) Fixtures.pointDiscardTest :=
+  (arrowSequentTests_holds genSignature κ a b .one .one (fun _ => sortInhabited_gen _) ha hb
+    _).mpr ⟨_, _, point_caseType_one, discardStar_coPoints (sortInhabited_gen _), rfl⟩
+
+/-- **`P` is no member of `⊢ 1^⊥, 1`** (calibration; ledger G1.D4; DT report l. 83, "It ... is not
+a member"): it fails the sequent test `[−i(⋆)] ⊎ ε` by H3_c (`not_h3c_starP`). -/
+theorem not_arrowSequent_starP {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+    (ha : κ a = some .one) (hb : κ b = some .one) : ¬ arrowSequent κ a b Fixtures.starP :=
+  fun h => not_h3c_starP _ (h.2 _ (placedTestsC_pointDiscardTest ha hb)).1.core.h3c
+
 end StarP
 
 /-! ## Regression: a fresh output of a singleton type -/
