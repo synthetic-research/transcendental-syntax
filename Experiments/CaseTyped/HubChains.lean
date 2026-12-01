@@ -1510,6 +1510,79 @@ def upSorted {L : Location S} (hΦ : UpArrow w w' ℓh Φ) (hne : ∃ j, Occurs 
           exact hcut _ hℓw hℓw'
         · exact absurd (upChain_lPort_hub.mpr ⟨rfl, rfl⟩) (hnL h)
 
+/-- **A first-slot star of an upstream chain is a star of its arrow side** (support; ledger
+S0.exec). -/
+theorem upCut_slot_zero {k : Nat}
+    (hk : (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ k).isSome = true)
+    (h0 : upSlot k = 0) : ∃ j, k = 2 * j + 1 ∧ (Φ j).isSome = true := by
+  rcases upCut_isSome hk with ⟨h₁, hj⟩ | rfl | rfl
+  · exact ⟨k / 2, by omega, hj⟩
+  · exact absurd h0 (by decide)
+  · exact absurd h0 (by decide)
+
+/-- **A context of a star of the arrow side, as `upSorted` asks** (support; ledger S0.universe):
+the typing of `upSorted`'s `ctx`, for a named context. -/
+theorem upSorted_sortedCtx_arrow {L : Location S} {hΦ : UpArrow w w' ℓh Φ}
+    {hne : ∃ j, Occurs Φ j} {hww : (StableSite.address w) ≠ .address w'}
+    {hℓw : ℓh ≠ .address w} {hℓw' : ℓh ≠ .address w'} {hg : PlainTerm g} {hh : PlainTerm h}
+    {σ : CaseSort S.Base} {hσ : SortInhabited S σ}
+    {hΦT : ∀ j, Occurs Φ j → ∃ Γ : SortCtx S,
+      (∀ p π, Φ.rayRef j p = some (LocalisedStellar.siteRay true (.address w') π) →
+        InT S Γ σ π) ∧
+      ∀ p x, Φ.rayRef j p = some x → (∀ π, x ≠ LocalisedStellar.siteRay true (.address w') π) →
+        RayTyped S L Γ x}
+    {hhT : ∃ Γ : SortCtx S, InT S Γ σ h ∧ RayTyped S L Γ (LocalisedStellar.siteRay true ℓh g)}
+    {j : Nat} {Γ : SortCtx S}
+    (hΓin : ∀ p π, Φ.rayRef j p = some (LocalisedStellar.siteRay true (.address w') π) →
+      InT S Γ σ π)
+    (hΓ : ∀ p x, Φ.rayRef j p = some x →
+      (∀ π, x ≠ LocalisedStellar.siteRay true (.address w') π) → RayTyped S L Γ x) :
+    (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).C.SortedCtx
+      (upSorted hΦ hne hww hℓw hℓw' hg hh σ hσ hΦT hhT) (2 * j + 1) Γ := by
+  refine ⟨fun p t hR => hΓin p t (upChain_rPort_arrow.mp hR), fun p t hL => ?_,
+    fun p x hx hnR _ => ?_⟩
+  · have := hL.1
+    change 0 < upSlot (2 * j + 1) at this
+    rw [upSlot_arrow (by omega)] at this
+    exact absurd this (Nat.lt_irrefl 0)
+  · rw [upCut_rayRef_arrow] at hx
+    have hnot : ∀ π, x ≠ LocalisedStellar.siteRay true (.address w') π := fun π hπ =>
+      hnR π (upChain_rPort_arrow.mpr (hπ ▸ hx))
+    refine ⟨hΓ p x hx hnot, fun bb ℓ t he => ?_⟩
+    rcases hΦ.rays _ _ _ hx with ⟨π, he', -⟩ | ⟨ℓ', t', he', -, h₁ℓ, h₂ℓ, -⟩ | hp
+    · exact absurd he' (hnot π)
+    · rw [he'] at he
+      obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact fun hc => hc.elim h₁ℓ h₂ℓ
+    · rw [he] at hp
+      exact absurd hp LocalisedStellar.siteRay_not_plain
+
+/-- **A context of the hub, as `upSorted` asks** (support; ledger S0.universe). -/
+theorem upSorted_sortedCtx_hub {L : Location S} {hΦ : UpArrow w w' ℓh Φ}
+    {hne : ∃ j, Occurs Φ j} {hww : (StableSite.address w) ≠ .address w'}
+    {hℓw : ℓh ≠ .address w} {hℓw' : ℓh ≠ .address w'} {hg : PlainTerm g} {hh : PlainTerm h}
+    {σ : CaseSort S.Base} {hσ : SortInhabited S σ}
+    {hΦT : ∀ j, Occurs Φ j → ∃ Γ : SortCtx S,
+      (∀ p π, Φ.rayRef j p = some (LocalisedStellar.siteRay true (.address w') π) →
+        InT S Γ σ π) ∧
+      ∀ p x, Φ.rayRef j p = some x → (∀ π, x ≠ LocalisedStellar.siteRay true (.address w') π) →
+        RayTyped S L Γ x}
+    {hhT : ∃ Γ : SortCtx S, InT S Γ σ h ∧ RayTyped S L Γ (LocalisedStellar.siteRay true ℓh g)}
+    {Γ : SortCtx S} (hΓh : InT S Γ σ h) (hΓg : RayTyped S L Γ (LocalisedStellar.siteRay true ℓh g)) :
+    (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).C.SortedCtx
+      (upSorted hΦ hne hww hℓw hℓw' hg hh σ hσ hΦT hhT) 0 Γ := by
+  refine ⟨fun p t hR => ?_, fun p t hL => ?_, fun p x hx _ hnL => ?_⟩
+  · exact absurd (show upSlot 0 + 1 < 3 from hR.1) (by decide)
+  · obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+    exact hΓh
+  · rcases upCut_rayRef_cases hx with ⟨h', -⟩ | ⟨h', -⟩ | ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    · exact absurd h' (by decide)
+    · exact absurd h' (by decide)
+    · refine ⟨hΓg, fun bb ℓ t he => ?_⟩
+      obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact fun hc => hc.elim hℓw hℓw'
+    · exact absurd (upChain_lPort_hub.mpr ⟨rfl, rfl⟩) (hnL h)
+
 end Upstream
 
 /-! ## The downstream hub chain `Φ ⊎ K ⊎ hub`
@@ -1976,6 +2049,80 @@ def downSorted {L : Location S} (hΦ : DownArrow w w' ℓh Φ) (hne : ∃ j, Occ
         · refine ⟨hΓg, fun bb ℓ t he => ?_⟩
           obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
           exact hcut _ hℓw hℓw'
+
+/-- **A first-slot star of a downstream chain is a star of its arrow side** (support; ledger
+S0.exec). -/
+theorem downCut_slot_zero {k : Nat}
+    (hk : (cutUnion (.negAtom b) w w' Φ (twoRayStar (.address w') h ℓh g) k).isSome = true)
+    (h0 : downSlot k = 0) : ∃ j, k = 4 * j ∧ (Φ j).isSome = true := by
+  rcases downCut_isSome hk with ⟨h₁, hj⟩ | rfl | rfl
+  · exact ⟨k / 4, by omega, hj⟩
+  · exact absurd h0 (by decide)
+  · exact absurd h0 (by decide)
+
+/-- **A context of a star of the arrow side, as `downSorted` asks** (support; ledger S0.universe).
+-/
+theorem downSorted_sortedCtx_arrow {L : Location S} {hΦ : DownArrow w w' ℓh Φ}
+    {hne : ∃ j, Occurs Φ j} {hww : (StableSite.address w) ≠ .address w'}
+    {hℓw : ℓh ≠ .address w} {hℓw' : ℓh ≠ .address w'} {hg : PlainTerm g} {hh : PlainTerm h}
+    {σ : CaseSort S.Base} {hσ : SortInhabited S σ}
+    {hΦT : ∀ j, Occurs Φ j → ∃ Γ : SortCtx S,
+      (∀ p t, Φ.rayRef j p = some (LocalisedStellar.siteRay false (.address w) t) →
+        InT S Γ σ t) ∧
+      ∀ p x, Φ.rayRef j p = some x → (∀ t, x ≠ LocalisedStellar.siteRay false (.address w) t) →
+        RayTyped S L Γ x}
+    {hhT : ∃ Γ : SortCtx S, InT S Γ σ h ∧ RayTyped S L Γ (LocalisedStellar.siteRay false ℓh g)}
+    {j : Nat} {Γ : SortCtx S}
+    (hΓout : ∀ p t, Φ.rayRef j p = some (LocalisedStellar.siteRay false (.address w) t) →
+      InT S Γ σ t)
+    (hΓ : ∀ p x, Φ.rayRef j p = some x →
+      (∀ t, x ≠ LocalisedStellar.siteRay false (.address w) t) → RayTyped S L Γ x) :
+    (downChain (b := b) hΦ hne hww hℓw hℓw' hg hh).C.SortedCtx
+      (downSorted hΦ hne hww hℓw hℓw' hg hh σ hσ hΦT hhT) (4 * j) Γ := by
+  refine ⟨fun p t hR => hΓout p t (downChain_rPort_arrow.mp hR), fun p t hL => ?_,
+    fun p x hx hnR _ => ?_⟩
+  · have := hL.1
+    change 0 < downSlot (4 * j) at this
+    rw [downSlot_arrow (by omega)] at this
+    exact absurd this (Nat.lt_irrefl 0)
+  · rw [downCut_rayRef_arrow] at hx
+    have hnot : ∀ t, x ≠ LocalisedStellar.siteRay false (.address w) t := fun t ht =>
+      hnR t (downChain_rPort_arrow.mpr (ht ▸ hx))
+    refine ⟨hΓ p x hx hnot, fun bb ℓ t he => ?_⟩
+    rcases hΦ.rays _ _ _ hx with ⟨t', he', -⟩ | ⟨ℓ', π, he', -, h₁ℓ, h₂ℓ, -⟩ | hp
+    · exact absurd he' (hnot t')
+    · rw [he'] at he
+      obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact fun hc => hc.elim h₁ℓ h₂ℓ
+    · rw [he] at hp
+      exact absurd hp LocalisedStellar.siteRay_not_plain
+
+/-- **A context of the hub, as `downSorted` asks** (support; ledger S0.universe). -/
+theorem downSorted_sortedCtx_hub {L : Location S} {hΦ : DownArrow w w' ℓh Φ}
+    {hne : ∃ j, Occurs Φ j} {hww : (StableSite.address w) ≠ .address w'}
+    {hℓw : ℓh ≠ .address w} {hℓw' : ℓh ≠ .address w'} {hg : PlainTerm g} {hh : PlainTerm h}
+    {σ : CaseSort S.Base} {hσ : SortInhabited S σ}
+    {hΦT : ∀ j, Occurs Φ j → ∃ Γ : SortCtx S,
+      (∀ p t, Φ.rayRef j p = some (LocalisedStellar.siteRay false (.address w) t) →
+        InT S Γ σ t) ∧
+      ∀ p x, Φ.rayRef j p = some x → (∀ t, x ≠ LocalisedStellar.siteRay false (.address w) t) →
+        RayTyped S L Γ x}
+    {hhT : ∃ Γ : SortCtx S, InT S Γ σ h ∧ RayTyped S L Γ (LocalisedStellar.siteRay false ℓh g)}
+    {Γ : SortCtx S} (hΓh : InT S Γ σ h)
+    (hΓg : RayTyped S L Γ (LocalisedStellar.siteRay false ℓh g)) :
+    (downChain (b := b) hΦ hne hww hℓw hℓw' hg hh).C.SortedCtx
+      (downSorted hΦ hne hww hℓw hℓw' hg hh σ hσ hΦT hhT) 1 Γ := by
+  refine ⟨fun p t hR => ?_, fun p t hL => ?_, fun p x hx _ hnL => ?_⟩
+  · exact absurd (show downSlot 1 + 1 < 3 from hR.1) (by decide)
+  · obtain ⟨-, rfl⟩ := downChain_lPort_hub.mp hL
+    exact hΓh
+  · rcases downCut_rayRef_cases hx with ⟨h', -⟩ | ⟨h', -⟩ | ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    · exact absurd h' (by decide)
+    · exact absurd h' (by decide)
+    · exact absurd (downChain_lPort_hub.mpr ⟨rfl, rfl⟩) (hnL h)
+    · refine ⟨hΓg, fun bb ℓ t he => ?_⟩
+      obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact fun hc => hc.elim hℓw hℓw'
 
 end Downstream
 
