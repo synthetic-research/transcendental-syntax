@@ -2481,6 +2481,7 @@ CaseTyped.copyCut_line_at	Experiments.CaseTyped.LiteralCopyLaw	base	support	S0.e
 CaseTyped.copyCut_outputStar_size	Experiments.CaseTyped.LiteralCopyLaw	base	support	S0.exec	-	-	proved
 CaseTyped.copyCut_ray_cases	Experiments.CaseTyped.LiteralCopyLaw	base	support	S0.exec	-	-	proved
 CaseTyped.copyCut_siteRay_cases	Experiments.CaseTyped.LiteralCopyLaw	base	support	S0.exec	-	-	proved
+CaseTyped.copyLawLiteralErased_par	Experiments.CaseTyped.LiteralCopyLaw	base	generated	G1.D4	S0.*,S1.syntax,S1.wire,L.hMGU	7236434619,7238091634	proved
 CaseTyped.copyLawLiteral_holds	Experiments.CaseTyped.LiteralCopyLaw	base	generated	G1.D4	S0.*,S1.syntax,S1.wire,L.hMGU	7236434619,7238091634	proved
 CaseTyped.copy_law_literal	Experiments.CaseTyped.LiteralCopyLaw	base	generated	G1.D4	S0.*,S1.syntax,S1.wire,L.hMGU	7236434619,7238091634	proved
 CaseTyped.copy_law_par_erased	Experiments.CaseTyped.LiteralCopyLaw	base	generated	G1.D4	S0.*,S1.syntax,S1.wire,L.hMGU	7236434619,7238091634	proved

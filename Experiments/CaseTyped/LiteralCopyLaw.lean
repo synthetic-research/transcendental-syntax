@@ -14,7 +14,8 @@ sites and relocations:
   literally determinate (`parPair_plainSiteEquivalent_iff`), and `~E` iff `f` is literally
   determinate (`parPair_erasedEquivalent_iff`); no `HMGU` is needed, the executions being given.
   With `HMGU`, the quantified forms of R1's `⅋` pair (`copy_law_par_literal`,
-  `copy_law_par_erased`), at executions that exist (`parPair_executions`).
+  `copy_law_par_erased`), at executions that exist (`parPair_executions`); over the generated
+  sorts, `copyLawLiteralErased`'s first conjunct, word for word (`copyLawLiteralErased_par`).
 - *R2*: with `HMGU`, for pad-free `f`, R_c-admissible and exhaustive iff the `⅋` copy pair is
   `~ps` and the discard pair `≃_c` (`copy_law_literal`, `copyLawLiteral_holds`); the discard
   clause is observational, `copyLaw`'s (`discard_law`).
@@ -71,9 +72,9 @@ lemmas `rayRef_of_lt`, `lt_of_rayRef` and `LinkDiagram.exists_port_of_rayRef` us
 
 **Ledger** (plan §4). Scope: base. Generated here: `parPair_plainSiteEquivalent_iff` and
 `parPair_erasedEquivalent_iff` (G1.D4, given S0.*, S1.syntax and S1.wire), `copy_law_par_literal`,
-`copy_law_par_erased`, `copy_law_literal` and `copyLawLiteral_holds` (G1.D4, given S0.*,
-S1.syntax, S1.wire and L.hMGU). Support rows (S0.exec, S0.interface, S0.sequent, S0.universe,
-S0.H3c), proved, and helpers. Supplied here: nothing.
+`copy_law_par_erased`, `copy_law_literal`, `copyLawLiteral_holds` and `copyLawLiteralErased_par`
+(G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support rows (S0.exec, S0.interface,
+S0.sequent, S0.universe, S0.H3c), proved, and helpers. Supplied here: nothing.
 
 **Imports.** `CaseTyped.CopyLaw`, for the `⅋` pair's classes (`oneCut_*`, `copyCut_*`,
 `discard_law`), and through it `CaseTyped.CopyLawExecutions` (`oneCut_executions`,
@@ -1552,5 +1553,36 @@ theorem copyLawLiteral_holds : copyLawLiteral := by
   intro hMGU κ a b A B hA hB f hf hne hpad ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o
   exact copy_law_literal hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne hpad hρ₀i
     hρ₀o hρ₁i hρ₁o
+
+/-- **`copyLawLiteralErased`'s `⅋` pair holds** (generated; ledger G1.D4; VDT report §2, l. 291):
+the target's first conjunct, word for word, over the generated sorts (`copy_law_par_literal`,
+`copy_law_par_erased`). Its `×` pair, the other two conjuncts, is not claimed, so
+`copyLawLiteralErased` stays stated. -/
+theorem copyLawLiteralErased_par :
+    HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+      (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+      ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
+      ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+        ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+        ρ₁.map (rootSite 1) = leafSite 3 .right →
+        ((∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+              (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+            WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+              (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+              (parTwice ρ₀ ρ₁ f) E₂ →
+            LocalisedStellar.PlainSiteEquivalent E₁ E₂) ↔
+          PadFree f ∧ Determinate (arrowLocation κ a b) (arrowPlacement a b) f) ∧
+        ((∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+              (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+            WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+              (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+              (parTwice ρ₀ ρ₁ f) E₂ →
+            LocalisedStellar.ErasedEquivalent E₁ E₂) ↔
+          Determinate (arrowLocation κ a b) (arrowPlacement a b) f) := by
+  intro hMGU κ a b A B hA hB f hf hne ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o
+  exact ⟨copy_law_par_literal hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne hρ₀i
+      hρ₀o hρ₁i hρ₁o,
+    copy_law_par_erased hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne hρ₀i hρ₀o
+      hρ₁i hρ₁o⟩
 
 end TranscendentalSyntax.MLL.CaseTyped
