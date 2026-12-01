@@ -33,6 +33,7 @@ import Experiments.CaseTyped.Exactness
 import Experiments.CaseTyped.JointRelations
 import Experiments.CaseTyped.CopyLaw
 import Experiments.CaseTyped.FreshVariables
+import Experiments.CaseTyped.FreshNormalisation
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
