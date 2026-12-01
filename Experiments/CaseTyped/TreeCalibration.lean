@@ -2399,8 +2399,7 @@ def multDiagramDouble : PairDiagram locMult multMember multTest where
         rcases e with ⟨_ | _ | _ | _ | k, hk⟩ <;>
           first | rfl | exact absurd hk (by show ¬ (_ < 4); omega)
       preservesTarget := fun e => by
-        rcases e with ⟨_ | _ | _ | _ | k, hk⟩ <;>
-          first | rfl | exact absurd hk (by show ¬ (_ < 4); omega) }
+        rcases e with ⟨_ | _ | _ | _ | k, -⟩ <;> rfl }
   connected := by
     refine ⟨by decide, fun u v => ?_⟩
     have toZero : ∀ u : Fin 4, FiniteMultigraph.Walk ⟨4, 4,
@@ -2456,8 +2455,7 @@ def multDiagramSingle : PairDiagram locMult multMember multTest where
         rcases e with ⟨_ | _ | _ | k, hk⟩ <;>
           first | rfl | exact absurd hk (by show ¬ (_ < 3); omega)
       preservesTarget := fun e => by
-        rcases e with ⟨_ | _ | _ | k, hk⟩ <;>
-          first | rfl | exact absurd hk (by show ¬ (_ < 3); omega) }
+        rcases e with ⟨_ | _ | _ | k, -⟩ <;> rfl }
   connected := by
     refine ⟨by decide, fun u v => ?_⟩
     have toZero : ∀ u : Fin 4, FiniteMultigraph.Walk ⟨4, 3,
