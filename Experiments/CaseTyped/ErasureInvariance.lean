@@ -74,7 +74,9 @@ at 934b2761, cited by the plan's labels (§0), and the #58 records by comment id
 
 **What is not claimed.** `~E ⇒ ≃_c` with plain rays exempt from sorting, the other form of repair 6.
 The converse, `≃_c ⇒ ~E`, which fails: `id_U ≃_c const û`, which are not `~E` (VH report l. 20,
-(J-H3c)). Anything needing the sequent interpretation (`interpDualC`, B18).
+(J-H3c); proved in `CaseTyped.ErasureCalibration`, `Fixtures.fixtureIdU_holds`, with regressions
+showing that both typing hypotheses of `equivC_of_erasedEquivalent` are needed). Anything
+needing the sequent interpretation (`interpDualC`, B18).
 
 **Choice.** R00's erasure decides by excluded middle whether a ray is plain
 (`LocalisedStellar.erasePlain`, `LocalisedStellar.forgetSite`), so every declaration here that

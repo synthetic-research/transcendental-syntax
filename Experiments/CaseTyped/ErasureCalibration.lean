@@ -53,9 +53,10 @@ of #481, §3, and #483, P2.
 (`equivC_of_erasedEquivalent`). The other form of repair 6, with plain rays exempt from sorting.
 
 **Axioms.** R00's erasure decides by excluded middle whether a ray is plain, so every theorem that
-mentions `ErasedEquivalent` or `erasePlain` uses `Classical.choice` through those definitions; so
-does `Fixtures.equivC_idArrow_constU`, through `equivC_oneValue` (F2's refinement labels decide by
-excluded middle whether a star is an alternative). The others use none.
+mentions or goes through `ErasedEquivalent` or `erasePlain` (`Fixtures.not_psh_padStars_two`, by
+F2's `psh_iff_of_erasedEquivalent`) uses `Classical.choice` through those definitions; so does
+`Fixtures.equivC_idArrow_constU`, through F2's `equivC_oneValue`, which uses it (F2's refinement
+theorems do). The others use none: 14 of this module's 55 public declarations use it.
 
 **Ledger** (plan §4). Scope: base. Calibration: the regressions and their data (S0.interface,
 S0.universe, S0.psh). Support: the erasure of lists and the plain pairs. Supplied here: nothing.

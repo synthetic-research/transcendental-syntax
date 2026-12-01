@@ -75,7 +75,9 @@ as the pole's filter, and F1's grounding is not needed.
 and a forest skeleton alone, and VH infers the single shadow from a tree skeleton. Both fail when an
 alternative holds two rays at one R00 signed site, since partners there are by unification and H3_c
 (iii) does not apply ("one bundle with one partner ray", VH report l. 196, need not hold). Two
-counterexamples, by hand against these definitions, at `{d : B, d' : B, y}` with `y` an R00 site:
+counterexamples, by hand against these definitions and as Lean fixtures in
+`CaseTyped.TreeCalibration` (`Fixtures.ce1_holds`, `Fixtures.ce2_holds`), at `{d : B, d' : B, y}`
+with `y` an R00 site:
 - *T2*: `M = [+d(â), −y(l), −y(r)] ⊎ [+d(b̂), −y(l), −y(r)]`, `T = [+d'(â), +y(l)] ⊎ [+d'(b̂),
   +y(r)]`. Both sides are splits; H3_c holds; the skeleton is one edge between the two splits, a
   tree. Every correct saturated diagram, `[+d'(â), +y(l)]`–`[+d(â), −y(l), −y(r)]`–`[+d'(b̂),
