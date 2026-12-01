@@ -49,7 +49,8 @@ and end labels, up to the orientation of each edge.
 - The count is angelic (§1.2 (d)): a shadow class counts when it holds a correct saturated diagram.
 - Finiteness is kept for fidelity (§1.2 (e)), though one trace shadow holds finitely many diagrams.
 - `PSh L M T` keeps `M` in the member position and `T` in the test position, as vh `verdict`
-  (`side`, l. 436); its symmetry is a theorem to come (VH report l. 255).
+  (`side`, l. 436); its symmetry is the target `pshSymm` (VH report l. 255), proved in
+  `CaseTyped.Symmetry`.
 
 **Source contract.** The regime's sources, on the evidence branch
 `research/c3-judgment-evidence` at 934b2761, cited by the plan's labels (§0): TFa's brief, H's
@@ -57,13 +58,14 @@ brief and report, VH's report, and the executors `vh`, `tfsorts`, `gvh` and `rc`
 line numbers; the #58 records by comment id. Where the text and the scripts differ, the text
 is followed, with the plan's choices (§§1.4–1.5).
 
-**What is not claimed.** That shadow equivalence is an equivalence relation, that `P_sh` is
-symmetric (VH report l. 255; the target `pshSymm`) or conservative over R00 (§1.2 (f)): theorems to
-come. Conservativity is to be stated on the fragment common to R00 and R_c⁺, the payloads with no
-reserved constructor symbol (`NoGenCtor`), and nothing is claimed from the numbering of the symbols:
-R00's universe admits plain payloads with any symbol. The pole counts shadow classes; no definition
-here identifies them with diagram classes. The negations by role have different codomains, so the
-symmetry would not identify them either.
+**What is not claimed.** That shadow equivalence is an equivalence relation, or that `P_sh` is
+conservative over R00 (§1.2 (f)): theorems to come. That `P_sh` is symmetric (VH report l. 255) is
+the target `pshSymm`, proved in `CaseTyped.Symmetry`, not here. Conservativity is to be stated on
+the fragment common to R00 and R_c⁺, the payloads with no reserved constructor symbol
+(`NoGenCtor`), and nothing is claimed from the numbering of the symbols: R00's universe admits plain
+payloads with any symbol. The pole counts shadow classes; no definition here identifies them with
+diagram classes. The negations by role have different codomains, so the symmetry does not identify
+them either.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.psh (B14, B15 and §1.2; H report ll. 182–185;
 TFa brief ll. 71, 84; VH report ll. 254–255, 282; vh ll. 418–460; rc ll. 395–438), S0.universe
