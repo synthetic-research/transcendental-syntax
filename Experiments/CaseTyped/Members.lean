@@ -116,7 +116,8 @@ finitely many rays (`starSiteRay_or_not`) and a finite support (`hasSiteRay_or_n
 `arrowSequent_iff_rcShaped_exhaustiveAt` use it through IC6 on R_c-shaped arrows
 (`arrowSequent_iff_exhaustiveAt`), `exhaustiveAt_of_pointEmptyTests` by contradiction, and
 `arrowSequent_iff_pointTests` through both; `memberClasses_correspond` through IC6, D1-b and the
-realisation; the four K3 corollaries through #492's `equivC_caseArrow_iff_member`. `testUniverse_of_placedTestsC` and `arrowSequent_of_equivC` use none.
+realisation; the four K3 corollaries through #492's `equivC_caseArrow_iff_member`.
+`testUniverse_of_placedTestsC` and `arrowSequent_of_equivC` use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowMembersRcShaped_holds`,
 `rcShaped_of_arrowSequent`, `arrowSequent_iff_rcShaped_exhaustiveAt`, `rcShaped_of_pointTests`,
@@ -1041,7 +1042,8 @@ theorem arrowSequent_iff_pointTests (ha : κ a = some A) (hb : κ b = some B) :
   refine ⟨fun hmem => ⟨fun T hT => hmem.2 T (placedTestsC_of_pointEmptyTests ha hb hT),
     fun T hT => hmem.2 T (placedTestsC_of_pointDiscardTests ha hb hT)⟩, fun ⟨hemp, hdis⟩ => ?_⟩
   have hrc := rcShaped_of_pointTests ha hb hemp hdis
-  exact (arrowSequent_iff_exhaustiveAt ha hb hrc).mpr (exhaustiveAt_of_pointEmptyTests ha hb hrc hemp)
+  exact (arrowSequent_iff_exhaustiveAt ha hb hrc).mpr
+    (exhaustiveAt_of_pointEmptyTests ha hb hrc hemp)
 
 end Criterion
 

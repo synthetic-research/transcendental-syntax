@@ -78,7 +78,8 @@ nothing. Generated here: nothing.
 `composite_execution_stars`, `composite_exists_execution`, `composite_functionalMembers`,
 `compositeChain`, `compositeSorted`, `caseArrow_idArrow`); through it `CaseTyped.Members` (D1-a,
 `rcShaped_of_arrowSequent`), `CaseTyped.Realisation` (`groundSplit` and its lemmas),
-`CaseTyped.ChainExecutions` (`SiteChain.typed_of_execution`, `LinkDiagram.exists_eq_subst_solutionAt`),
+`CaseTyped.ChainExecutions` (`SiteChain.typed_of_execution`,
+`LinkDiagram.exists_eq_subst_solutionAt`),
 `CaseTyped.CopyLaw` (`exists_var_of_subst_eq_var`) and `CaseTyped.PointBiorthogonals`
 (`genValues`, `eq_unitTerm_of_isValue_one`, `instanceSet_self_of_value`). It is a calibration
 module: no proof module imports it, and it imports no other calibration module.
@@ -154,8 +155,8 @@ theorem calEtaTwo_arrowSequent (ha : κ a = some Fixtures.two) (hb : κ b = some
       ⟨mem_genValues_iff.mp hd, isValue_iff_inT_none.mp (mem_genValues_iff.mp hd)⟩).mpr
     ⟨mem_genValues_iff.mpr hc, instanceSet_self_of_value hc⟩
 
-/-- **The rays of `[+i(x), −o(y)]`** (calibration; ledger G1.comp): its one star, at `0`, has `+i(x)`
-at `0` and `−o(y)` at `1`. -/
+/-- **The rays of `[+i(x), −o(y)]`** (calibration; ledger G1.comp): its one star, at `0`, has
+`+i(x)` at `0` and `−o(y)` at `1`. -/
 theorem calFreshOutput_rayRef {k p : Nat} {r : Term signature}
     (h : calFreshOutput.rayRef k p = some r) :
     k = 0 ∧ ((p = 0 ∧ r = LocalisedStellar.siteRay true (rootSite 0) X) ∨
@@ -302,8 +303,8 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 
 /-- **`id_2` followed by `η_2`: one first star, two solvable pairs** (calibration; ledger G1.comp;
 VDT report l. 215, "id_2's output x meets both guards of η_2"; the review of #496, "id_2 followed
-by the two-guard eta_2 (two solvable star pairs despite one first star)"): at `2 → 2`, `id_2` has one
-star; with principal unifiers its composite with `η_2` has an execution; and every execution has
+by the two-guard eta_2 (two solvable star pairs despite one first star)"): at `2 → 2`, `id_2` has
+one star; with principal unifiers its composite with `η_2` has an execution; and every execution has
 exactly two stars, one for each solvable pair: `id_2`'s star with each star of `η_2`
 (`calEtaTwo_two_occurrences`), and no other (`composite_execution_stars`: an occurrence is fixed by
 its two stars). So the classes of a composite are not keyed by the first factor's star. -/
@@ -383,7 +384,8 @@ theorem not_caseArrow_calFreshUnit_composite (ha : κ a = some .one)
     rw [hv₀, hv₂] at this
     omega
   -- the output star's payloads, under the principal solution
-  have hq₁ : Fixtures.idArrow.rayRef 0 1 = some (LocalisedStellar.siteRay false (rootSite 1) X) := by
+  have hq₁ : Fixtures.idArrow.rayRef 0 1 =
+      some (LocalisedStellar.siteRay false (rootSite 1) X) := by
     rw [idArrow_eq_listStar, rayRef_ofList_listStar]
     rfl
   obtain ⟨hOin, hOout⟩ := composite_outputStar_payloads hσ ha hfs hfne ha hgs hgne (hcs o) u hcut₀
