@@ -59,18 +59,6 @@ variable {S : SortSignature}
 
 /-! ## Typed rays at one case-typed site -/
 
-/-- **The terms of a sort are plain** (support; ledger S0.sorts): they are built from variables and
-the plain constructor symbols. -/
-theorem InTWith.plainTerm {V : Nat → CaseSort S.Base → Prop} {τ : CaseSort S.Base}
-    {t : Term signature} (h : InTWith S V τ t) : PlainTerm t := by
-  induction h with
-  | var _ => exact .var _
-  | unit => exact plainTerm_ctorTerm (plainTerm_branchTerm _)
-  | inl _ ih => exact plainTerm_ctorTerm ih
-  | inr _ ih => exact plainTerm_ctorTerm ih
-  | pair _ _ ih₁ ih₂ => exact plainTerm_ctorTerm (plainTerm_dot ih₁ ih₂)
-  | base _ ih => exact plainTerm_ctorTerm (plainTerm_argsTerm _ ih)
-
 /-- **A ray of a typed constellation is typed** (support; ledger S0.universe), under its star's sort
 context. -/
 theorem Typed.rayTyped {L : Location S} {Φ : RawConstellation signature} (h : Typed S L Φ)
