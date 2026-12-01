@@ -1315,6 +1315,382 @@ theorem hasSort_meet {σ : CaseSort S.Base} {p : LPat S} (hp : p.HasSort σ) :
       | inr _ => cases hq
       | pair _ _ => cases hq
 
+/-! ### Patterns at their constructor's terms -/
+
+theorem sem_inl_iff {p : LPat S} {u : Term signature} : (LPat.inl p).Sem (inlTerm u) ↔ p.Sem u :=
+  ⟨fun ⟨_, e, h⟩ => (inlTerm_inj e) ▸ h, fun h => ⟨u, rfl, h⟩⟩
+
+theorem not_sem_inl_inr {p : LPat S} {u : Term signature} : ¬ (LPat.inl p).Sem (inrTerm u) :=
+  fun ⟨_, e, _⟩ => inlTerm_ne_inrTerm e.symm
+
+theorem sem_inr_iff {p : LPat S} {u : Term signature} : (LPat.inr p).Sem (inrTerm u) ↔ p.Sem u :=
+  ⟨fun ⟨_, e, h⟩ => (inrTerm_inj e) ▸ h, fun h => ⟨u, rfl, h⟩⟩
+
+theorem not_sem_inr_inl {p : LPat S} {u : Term signature} : ¬ (LPat.inr p).Sem (inlTerm u) :=
+  fun ⟨_, e, _⟩ => inlTerm_ne_inrTerm e
+
+theorem sem_pair_iff {p q : LPat S} {u w : Term signature} :
+    (LPat.pair p q).Sem (pairTerm u w) ↔ p.Sem u ∧ q.Sem w :=
+  ⟨fun ⟨_, _, e, h₁, h₂⟩ => by
+    obtain ⟨rfl, rfl⟩ := pairTerm_inj e
+    exact ⟨h₁, h₂⟩, fun ⟨h₁, h₂⟩ => ⟨u, w, rfl, h₁, h₂⟩⟩
+
+theorem sem_base_iff {c : S.Ctor} {ps : Fin (S.args c).length → LPat S}
+    {us : Fin (S.args c).length → Term signature} :
+    (LPat.base c ps).Sem (baseTerm S c us) ↔ ∀ i, (ps i).Sem (us i) :=
+  ⟨fun ⟨_, e, h⟩ => by
+    cases baseTerm_args_eq e
+    exact h, fun h => ⟨us, rfl, h⟩⟩
+
+theorem not_sem_base_ne {c c' : S.Ctor} (hcc : c ≠ c') {ps : Fin (S.args c).length → LPat S}
+    {us : Fin (S.args c').length → Term signature} : ¬ (LPat.base c ps).Sem (baseTerm S c' us) :=
+  fun ⟨_, e, _⟩ => hcc (baseTerm_ctor_eq e.symm)
+
+/-! ### Complements -/
+
+/-- **The complement of a tuple of patterns** (support; ledger G3.exact; VIF report §1.1, l. 58):
+the tuples whose first failing component is the `i`-th, for each `i`, with `rs i` the complement of
+`ps i` and `ws i` any value. -/
+def tupleComp : (n : Nat) → (Fin n → LPat S) → (Fin n → List (LPat S)) → (Fin n → LPat S) →
+    List (Fin n → LPat S)
+  | 0, _, _, _ => []
+  | n + 1, ps, rs, ws =>
+      (rs 0).map (fun r => Fin.cases (motive := fun _ => LPat S) r fun i => ws i.succ) ++
+        (tupleComp n (fun i => ps i.succ) (fun i => rs i.succ) (fun i => ws i.succ)).map
+          fun qs => Fin.cases (motive := fun _ => LPat S) (ps 0) qs
+
+theorem sem_tupleComp : ∀ (n : Nat) (sorts : Fin n → CaseSort S.Base) (ps : Fin n → LPat S)
+    (rs : Fin n → List (LPat S)) (ws : Fin n → LPat S),
+    (∀ i v, IsValue S (sorts i) v → ((∃ r ∈ rs i, r.Sem v) ↔ ¬ (ps i).Sem v)) →
+    (∀ i v, IsValue S (sorts i) v → (ws i).Sem v) →
+    ∀ as : Fin n → Term signature, (∀ i, IsValue S (sorts i) (as i)) →
+      ((∃ qs ∈ tupleComp n ps rs ws, ∀ i, (qs i).Sem (as i)) ↔ ¬ ∀ i, (ps i).Sem (as i))
+  | 0, _, _, _, _, _, _, _, _ =>
+      ⟨fun ⟨_, h, _⟩ => absurd h List.not_mem_nil, fun h => absurd (fun i => i.elim0) h⟩
+  | n + 1, sorts, ps, rs, ws, hrs, hws, as, has => by
+      have ih := sem_tupleComp n (fun i => sorts i.succ) (fun i => ps i.succ) (fun i => rs i.succ)
+        (fun i => ws i.succ) (fun i => hrs i.succ) (fun i => hws i.succ) (fun i => as i.succ)
+        (fun i => has i.succ)
+      constructor
+      · rintro ⟨qs, hqs, hsem⟩ hall
+        rcases List.mem_append.mp hqs with h | h
+        · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp h
+          exact ((hrs 0 (as 0) (has 0)).mp ⟨r, hr, hsem 0⟩) (hall 0)
+        · obtain ⟨qs', hqs', rfl⟩ := List.mem_map.mp h
+          exact (ih.mp ⟨qs', hqs', fun i => hsem i.succ⟩) fun i => hall i.succ
+      · intro hnot
+        by_cases h0 : (ps 0).Sem (as 0)
+        · have hrest : ¬ ∀ i : Fin n, (ps i.succ).Sem (as i.succ) := fun h => hnot fun i => by
+            induction i using Fin.cases with
+            | zero => exact h0
+            | succ k => exact h k
+          obtain ⟨qs', hqs', hsem⟩ := ih.mpr hrest
+          refine ⟨Fin.cases (motive := fun _ => LPat S) (ps 0) qs',
+            List.mem_append.mpr (.inr (List.mem_map.mpr ⟨qs', hqs', rfl⟩)), fun i => ?_⟩
+          induction i using Fin.cases with
+          | zero => exact h0
+          | succ k => exact hsem k
+        · obtain ⟨r, hr, hsr⟩ := (hrs 0 (as 0) (has 0)).mpr h0
+          refine ⟨Fin.cases (motive := fun _ => LPat S) r fun i => ws i.succ,
+            List.mem_append.mpr (.inl (List.mem_map.mpr ⟨r, hr, rfl⟩)), fun i => ?_⟩
+          induction i using Fin.cases with
+          | zero => exact hsr
+          | succ k => exact hws k.succ (as k.succ) (has k.succ)
+
+theorem hasSort_tupleComp : ∀ (n : Nat) (sorts : Fin n → CaseSort S.Base) (ps : Fin n → LPat S)
+    (rs : Fin n → List (LPat S)) (ws : Fin n → LPat S), (∀ i, (ps i).HasSort (sorts i)) →
+    (∀ i, ∀ r ∈ rs i, r.HasSort (sorts i)) → (∀ i, (ws i).HasSort (sorts i)) →
+    ∀ qs ∈ tupleComp n ps rs ws, ∀ i, (qs i).HasSort (sorts i)
+  | 0, _, _, _, _, _, _, _, _, h => absurd h List.not_mem_nil
+  | n + 1, sorts, ps, rs, ws, hps, hrs, hws, qs, hqs => by
+      rcases List.mem_append.mp hqs with h | h
+      · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp h
+        intro i
+        induction i using Fin.cases with
+        | zero => exact hrs 0 r hr
+        | succ k => exact hws k.succ
+      · obtain ⟨qs', hqs', rfl⟩ := List.mem_map.mp h
+        intro i
+        induction i using Fin.cases with
+        | zero => exact hps 0
+        | succ k =>
+            exact hasSort_tupleComp n (fun i => sorts i.succ) (fun i => ps i.succ)
+              (fun i => rs i.succ) (fun i => ws i.succ) (fun i => hps i.succ)
+              (fun i => hrs i.succ) (fun i => hws i.succ) qs' hqs' k
+
+theorem disj_tupleComp : ∀ (n : Nat) (ps : Fin n → LPat S) (rs : Fin n → List (LPat S))
+    (ws : Fin n → LPat S), (∀ i, (rs i).Pairwise Disj) → (∀ i, ∀ r ∈ rs i, Disj r (ps i)) →
+    (tupleComp n ps rs ws).Pairwise fun A B => ∀ as : Fin n → Term signature,
+      ¬ ((∀ i, (A i).Sem (as i)) ∧ ∀ i, (B i).Sem (as i))
+  | 0, _, _, _, _, _ => List.Pairwise.nil
+  | n + 1, ps, rs, ws, hrs, hdis => by
+      refine List.pairwise_append.mpr ⟨?_, ?_, ?_⟩
+      · exact List.Pairwise.map _ (fun _ _ hrr' as ⟨h₁, h₂⟩ => hrr' (as 0) ⟨h₁ 0, h₂ 0⟩) (hrs 0)
+      · exact List.Pairwise.map _ (fun _ _ hAB as ⟨h₁, h₂⟩ =>
+          hAB (fun i => as i.succ) ⟨fun i => h₁ i.succ, fun i => h₂ i.succ⟩)
+          (disj_tupleComp n (fun i => ps i.succ) (fun i => rs i.succ) (fun i => ws i.succ)
+            (fun i => hrs i.succ) fun i => hdis i.succ)
+      · intro A hA B hB as ⟨h₁, h₂⟩
+        obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hA
+        obtain ⟨_, _, rfl⟩ := List.mem_map.mp hB
+        exact hdis 0 r hr (as 0) ⟨h₁ 0, h₂ 0⟩
+
+/-- **`c'` is another constructor of `c`'s sort** (support; ledger G3.exact), decided classically:
+a general signature has no decidable equality of sorts or constructors. -/
+noncomputable def otherCtor (c c' : S.Ctor) : Bool :=
+  @decide (S.result c' = S.result c ∧ c' ≠ c) (Classical.propDecidable _)
+
+theorem otherCtor_iff {c c' : S.Ctor} : otherCtor c c' = true ↔ S.result c' = S.result c ∧ c' ≠ c :=
+  @decide_eq_true_iff _ (Classical.propDecidable _)
+
+/-- **The complement of a pattern** (support; ledger G3.exact; VIF report §1.1, ll. 57–60): at a
+sum, the other side and the complement under this one; at a product, the first factor's complement
+beside any value, and the first factor beside the second's complement; at a base sort, the other
+constructors of the sort with any arguments (`cs` lists the constructors), and the tuple
+complement. -/
+noncomputable def comp (cs : List S.Ctor) : LPat S → CaseSort S.Base → List (LPat S)
+  | .wild _, _ => []
+  | .void, σ => [.wild σ]
+  | .unit, _ => []
+  | .inl p, .sum a b => (comp cs p a).map .inl ++ [.inr (.wild b)]
+  | .inr p, .sum a b => .inl (.wild a) :: (comp cs p b).map .inr
+  | .pair p q, .prod a b =>
+      (comp cs p a).map (fun r => .pair r (.wild b)) ++ (comp cs q b).map (.pair p)
+  | .base c ps, _ =>
+      ((cs.filter (otherCtor c)).map fun c' => .base c' fun i => .wild ((S.args c').get i)) ++
+        (tupleComp _ ps (fun i => comp cs (ps i) ((S.args c).get i))
+          fun i => .wild ((S.args c).get i)).map (.base c)
+  | _, σ => [.wild σ]
+
+variable {cs : List S.Ctor}
+
+theorem hasSort_comp {σ : CaseSort S.Base} {p : LPat S} (hp : p.HasSort σ) :
+    ∀ r ∈ comp cs p σ, r.HasSort σ := by
+  induction hp with
+  | wild σ => exact fun _ h => absurd h List.not_mem_nil
+  | void σ => intro r hr; rw [List.mem_singleton.mp hr]; exact .wild σ
+  | unit => exact fun _ h => absurd h List.not_mem_nil
+  | @inl p a b _ ih =>
+      intro r hr
+      rcases List.mem_append.mp hr with h | h
+      · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp h
+        exact .inl (ih r' hr')
+      · rw [List.mem_singleton.mp h]
+        exact .inr (.wild b)
+  | @inr p a b _ ih =>
+      intro r hr
+      rcases List.mem_cons.mp hr with h | h
+      · rw [h]
+        exact .inl (.wild a)
+      · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp h
+        exact .inr (ih r' hr')
+  | @pair p q a b hp _ ih₁ ih₂ =>
+      intro r hr
+      rcases List.mem_append.mp hr with h | h
+      · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp h
+        exact .pair (ih₁ r' hr') (.wild b)
+      · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp h
+        exact .pair hp (ih₂ r' hr')
+  | @base c ps hps ih =>
+      intro r hr
+      rcases List.mem_append.mp hr with h | h
+      · obtain ⟨c', hc', rfl⟩ := List.mem_map.mp h
+        have hres := (otherCtor_iff.mp (List.mem_filter.mp hc').2).1
+        rw [← hres]
+        exact .base fun i => .wild _
+      · obtain ⟨qs, hqs, rfl⟩ := List.mem_map.mp h
+        exact .base (hasSort_tupleComp _ _ ps _ _ hps ih (fun i => .wild _) qs hqs)
+
+theorem sem_comp (hcs : ∀ c, c ∈ cs) {σ : CaseSort S.Base} {p : LPat S} (hp : p.HasSort σ) :
+    ∀ {v : Term signature}, IsValue S σ v → ((∃ r ∈ comp cs p σ, r.Sem v) ↔ ¬ p.Sem v) := by
+  induction hp with
+  | wild σ => exact fun hv => ⟨fun ⟨_, h, _⟩ => absurd h List.not_mem_nil, fun h => absurd hv h⟩
+  | void σ => exact fun hv => ⟨fun _ h => h, fun _ => ⟨.wild σ, List.mem_singleton_self _, hv⟩⟩
+  | unit =>
+      exact fun hv => ⟨fun ⟨_, h, _⟩ => absurd h List.not_mem_nil,
+        fun h => absurd (eq_unitTerm_of_isValue_one hv) h⟩
+  | @inl p a b _ ih =>
+      intro v hv
+      rcases isValue_sum_inv hv with ⟨u, rfl, hu⟩ | ⟨u, rfl, hu⟩
+      · rw [sem_inl_iff]
+        refine ⟨fun ⟨r, hr, hs⟩ => ?_, fun h => ?_⟩
+        · rcases List.mem_append.mp hr with h | h
+          · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp h
+            exact (ih hu).mp ⟨r', hr', sem_inl_iff.mp hs⟩
+          · rw [List.mem_singleton.mp h] at hs
+            exact absurd hs not_sem_inr_inl
+        · obtain ⟨r', hr', hs⟩ := (ih hu).mpr h
+          exact ⟨.inl r', List.mem_append.mpr (.inl (List.mem_map.mpr ⟨r', hr', rfl⟩)),
+            sem_inl_iff.mpr hs⟩
+      · exact ⟨fun _ => not_sem_inl_inr, fun _ => ⟨.inr (.wild b),
+          List.mem_append.mpr (.inr (List.mem_singleton_self _)), sem_inr_iff.mpr hu⟩⟩
+  | @inr p a b _ ih =>
+      intro v hv
+      rcases isValue_sum_inv hv with ⟨u, rfl, hu⟩ | ⟨u, rfl, hu⟩
+      · exact ⟨fun _ => not_sem_inr_inl, fun _ => ⟨.inl (.wild a), List.mem_cons_self,
+          sem_inl_iff.mpr hu⟩⟩
+      · rw [sem_inr_iff]
+        refine ⟨fun ⟨r, hr, hs⟩ => ?_, fun h => ?_⟩
+        · rcases List.mem_cons.mp hr with h | h
+          · rw [h] at hs
+            exact absurd hs not_sem_inl_inr
+          · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp h
+            exact (ih hu).mp ⟨r', hr', sem_inr_iff.mp hs⟩
+        · obtain ⟨r', hr', hs⟩ := (ih hu).mpr h
+          exact ⟨.inr r', List.mem_cons_of_mem _ (List.mem_map.mpr ⟨r', hr', rfl⟩),
+            sem_inr_iff.mpr hs⟩
+  | @pair p q a b _ _ ih₁ ih₂ =>
+      intro v hv
+      obtain ⟨u, w, rfl, hu, hw⟩ := isValue_prod_inv hv
+      rw [sem_pair_iff]
+      refine ⟨fun ⟨r, hr, hs⟩ ⟨h₁, h₂⟩ => ?_, fun h => ?_⟩
+      · rcases List.mem_append.mp hr with h | h
+        · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp h
+          exact (ih₁ hu).mp ⟨r', hr', (sem_pair_iff.mp hs).1⟩ h₁
+        · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp h
+          exact (ih₂ hw).mp ⟨r', hr', (sem_pair_iff.mp hs).2⟩ h₂
+      · by_cases h₁ : p.Sem u
+        · obtain ⟨r', hr', hs⟩ := (ih₂ hw).mpr fun h₂ => h ⟨h₁, h₂⟩
+          exact ⟨.pair p r', List.mem_append.mpr (.inr (List.mem_map.mpr ⟨r', hr', rfl⟩)),
+            sem_pair_iff.mpr ⟨h₁, hs⟩⟩
+        · obtain ⟨r', hr', hs⟩ := (ih₁ hu).mpr h₁
+          exact ⟨.pair r' (.wild b), List.mem_append.mpr (.inl (List.mem_map.mpr ⟨r', hr', rfl⟩)),
+            sem_pair_iff.mpr ⟨hs, hw⟩⟩
+  | @base c ps hps ih =>
+      intro v hv
+      obtain ⟨c', us, hres, rfl, hus⟩ := isValue_base_inv hv
+      by_cases hcc : c' = c
+      · subst hcc
+        rw [sem_base_iff]
+        have ht := sem_tupleComp _ (fun i => (S.args c').get i) ps
+          (fun i => comp cs (ps i) ((S.args c').get i)) (fun i => .wild ((S.args c').get i))
+          (fun i v hv => ih i hv) (fun _ _ hv => hv) us hus
+        refine ⟨fun ⟨r, hr, hs⟩ => ?_, fun h => ?_⟩
+        · rcases List.mem_append.mp hr with h | h
+          · obtain ⟨c'', hc'', rfl⟩ := List.mem_map.mp h
+            exact absurd hs (not_sem_base_ne (otherCtor_iff.mp (List.mem_filter.mp hc'').2).2)
+          · obtain ⟨qs, hqs, rfl⟩ := List.mem_map.mp h
+            exact ht.mp ⟨qs, hqs, sem_base_iff.mp hs⟩
+        · obtain ⟨qs, hqs, hs⟩ := ht.mpr h
+          exact ⟨.base c' qs, List.mem_append.mpr (.inr (List.mem_map.mpr ⟨qs, hqs, rfl⟩)),
+            sem_base_iff.mpr hs⟩
+      · refine ⟨fun _ => not_sem_base_ne (Ne.symm hcc), fun _ => ⟨.base c' fun i => .wild _,
+          List.mem_append.mpr (.inl (List.mem_map.mpr ⟨c', List.mem_filter.mpr
+            ⟨hcs c', otherCtor_iff.mpr ⟨hres, hcc⟩⟩, rfl⟩)), sem_base_iff.mpr hus⟩⟩
+
+/-- **A piece of the complement misses the pattern** (support; ledger G3.exact). -/
+theorem disj_of_mem_comp (hcs : ∀ c, c ∈ cs) {σ : CaseSort S.Base} {p : LPat S}
+    (hp : p.HasSort σ) {r : LPat S} (hr : r ∈ comp cs p σ) : Disj r p := fun _ ⟨h₁, h₂⟩ =>
+  (sem_comp hcs hp ((hasSort_comp hp r hr).isValue h₁)).mp ⟨r, hr, h₁⟩ h₂
+
+theorem disj_comp (hcs : ∀ c, c ∈ cs) (hnd : cs.Nodup) {σ : CaseSort S.Base} {p : LPat S}
+    (hp : p.HasSort σ) : (comp cs p σ).Pairwise Disj := by
+  induction hp with
+  | wild σ => exact List.Pairwise.nil
+  | void σ => exact List.pairwise_singleton _ _
+  | unit => exact List.Pairwise.nil
+  | @inl p a b hp' ih =>
+      refine List.pairwise_append.mpr ⟨List.Pairwise.map _ (fun r r' h v ⟨h₁, h₂⟩ => ?_) ih,
+        List.pairwise_singleton _ _, fun r hr r' hr' v ⟨h₁, h₂⟩ => ?_⟩
+      · obtain ⟨u, rfl, h₁⟩ := h₁
+        exact h u ⟨h₁, sem_inl_iff.mp h₂⟩
+      · obtain ⟨r'', -, rfl⟩ := List.mem_map.mp hr
+        rw [List.mem_singleton.mp hr'] at h₂
+        obtain ⟨u, rfl, -⟩ := h₁
+        exact not_sem_inr_inl h₂
+  | @inr p a b hp' ih =>
+      refine List.pairwise_cons.mpr ⟨fun r hr v ⟨h₁, h₂⟩ => ?_,
+        List.Pairwise.map _ (fun r r' h v ⟨h₁, h₂⟩ => ?_) ih⟩
+      · obtain ⟨r'', -, rfl⟩ := List.mem_map.mp hr
+        obtain ⟨u, rfl, -⟩ := h₂
+        exact not_sem_inl_inr h₁
+      · obtain ⟨u, rfl, h₁⟩ := h₁
+        exact h u ⟨h₁, sem_inr_iff.mp h₂⟩
+  | @pair p q a b hp hq ih₁ ih₂ =>
+      refine List.pairwise_append.mpr ⟨List.Pairwise.map _ (fun r r' h v ⟨h₁, h₂⟩ => ?_) ih₁,
+        List.Pairwise.map _ (fun r r' h v ⟨h₁, h₂⟩ => ?_) ih₂,
+        fun r hr r' hr' v ⟨h₁, h₂⟩ => ?_⟩
+      · obtain ⟨u, w, rfl, h₁, -⟩ := h₁
+        exact h u ⟨h₁, (sem_pair_iff.mp h₂).1⟩
+      · obtain ⟨u, w, rfl, -, h₁⟩ := h₁
+        exact h w ⟨h₁, (sem_pair_iff.mp h₂).2⟩
+      · obtain ⟨r₁, hr₁, rfl⟩ := List.mem_map.mp hr
+        obtain ⟨r₂, -, rfl⟩ := List.mem_map.mp hr'
+        obtain ⟨u, w, rfl, h₁, -⟩ := h₁
+        exact disj_of_mem_comp hcs hp hr₁ u ⟨h₁, (sem_pair_iff.mp h₂).1⟩
+  | @base c ps hps ih =>
+      have hoth : (cs.filter (otherCtor c)).Pairwise
+          (· ≠ ·) := List.Pairwise.filter _ hnd
+      refine List.pairwise_append.mpr ⟨List.Pairwise.map _ (fun c₁ c₂ hne v ⟨h₁, h₂⟩ => ?_) hoth,
+        List.Pairwise.map _ (fun A B hAB v ⟨h₁, h₂⟩ => ?_)
+          (disj_tupleComp _ ps _ _ ih fun i r hr => disj_of_mem_comp hcs (hps i) hr),
+        fun r hr r' hr' v ⟨h₁, h₂⟩ => ?_⟩
+      · obtain ⟨_, rfl, -⟩ := h₁
+        exact not_sem_base_ne hne.symm h₂
+      · obtain ⟨as, rfl, h₁⟩ := h₁
+        exact hAB as ⟨h₁, sem_base_iff.mp h₂⟩
+      · obtain ⟨c₁, hc₁, rfl⟩ := List.mem_map.mp hr
+        obtain ⟨_, -, rfl⟩ := List.mem_map.mp hr'
+        obtain ⟨_, rfl, -⟩ := h₁
+        exact not_sem_base_ne (otherCtor_iff.mp (List.mem_filter.mp hc₁).2).2.symm h₂
+
+/-- **The complement of a finite union of patterns** (support; ledger G3.exact; VIF report §1.1,
+ll. 62–64: "Distributing intersections over disjoint unions preserves disjointness"): the meets of
+the pieces of each complement. -/
+noncomputable def compList (cs : List S.Ctor) (σ : CaseSort S.Base) :
+    List (LPat S) → List (LPat S)
+  | [] => [.wild σ]
+  | P :: Ps => (compList cs σ Ps).flatMap fun D => (comp cs P σ).map D.meet
+
+theorem hasSort_compList {σ : CaseSort S.Base} :
+    ∀ {Ps : List (LPat S)}, (∀ P ∈ Ps, P.HasSort σ) → ∀ D ∈ compList cs σ Ps, D.HasSort σ
+  | [], _, D, hD => by rw [List.mem_singleton.mp hD]; exact .wild σ
+  | P :: Ps, hPs, D, hD => by
+      obtain ⟨D', hD', hD⟩ := List.mem_flatMap.mp hD
+      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hD
+      exact hasSort_meet (hasSort_compList (fun P hP => hPs P (List.mem_cons_of_mem _ hP)) D' hD')
+        (hasSort_comp (hPs P List.mem_cons_self) r hr)
+
+theorem sem_compList (hcs : ∀ c, c ∈ cs) {σ : CaseSort S.Base} :
+    ∀ {Ps : List (LPat S)}, (∀ P ∈ Ps, P.HasSort σ) → ∀ {v : Term signature}, IsValue S σ v →
+      ((∃ D ∈ compList cs σ Ps, D.Sem v) ↔ ∀ P ∈ Ps, ¬ P.Sem v)
+  | [], _, _, hv => ⟨fun _ _ h => absurd h List.not_mem_nil,
+      fun _ => ⟨.wild σ, List.mem_singleton_self _, hv⟩⟩
+  | P :: Ps, hPs, v, hv => by
+      have hPs' : ∀ P ∈ Ps, P.HasSort σ := fun P hP => hPs P (List.mem_cons_of_mem _ hP)
+      have hP := hPs P List.mem_cons_self
+      have ih := sem_compList hcs hPs' hv
+      refine ⟨fun ⟨D, hD, hs⟩ => ?_, fun h => ?_⟩
+      · obtain ⟨D', hD', hD⟩ := List.mem_flatMap.mp hD
+        obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hD
+        have hm := (sem_meet (hasSort_compList hPs' D' hD') (hasSort_comp hP r hr) hv).mp hs
+        intro P' hP'
+        rcases List.mem_cons.mp hP' with rfl | hP'
+        · exact (sem_comp hcs hP hv).mp ⟨r, hr, hm.2⟩
+        · exact ih.mp ⟨D', hD', hm.1⟩ P' hP'
+      · obtain ⟨D', hD', hs'⟩ := ih.mpr fun P' hP' => h P' (List.mem_cons_of_mem _ hP')
+        obtain ⟨r, hr, hs⟩ := (sem_comp hcs hP hv).mpr (h P List.mem_cons_self)
+        exact ⟨D'.meet r, List.mem_flatMap.mpr ⟨D', hD', List.mem_map.mpr ⟨r, hr, rfl⟩⟩,
+          (sem_meet (hasSort_compList hPs' D' hD') (hasSort_comp hP r hr) hv).mpr ⟨hs', hs⟩⟩
+
+theorem disj_compList (hcs : ∀ c, c ∈ cs) (hnd : cs.Nodup) {σ : CaseSort S.Base} :
+    ∀ {Ps : List (LPat S)}, (∀ P ∈ Ps, P.HasSort σ) → (compList cs σ Ps).Pairwise Disj
+  | [], _ => List.pairwise_singleton _ _
+  | P :: Ps, hPs => by
+      have hPs' : ∀ P ∈ Ps, P.HasSort σ := fun P hP => hPs P (List.mem_cons_of_mem _ hP)
+      have hP := hPs P List.mem_cons_self
+      have hmeet : ∀ D ∈ compList cs σ Ps, ∀ r ∈ comp cs P σ, ∀ v, (D.meet r).Sem v →
+          D.Sem v ∧ r.Sem v := fun D hD r hr v hs =>
+        (sem_meet (hasSort_compList hPs' D hD) (hasSort_comp hP r hr)
+          ((hasSort_meet (hasSort_compList hPs' D hD) (hasSort_comp hP r hr)).isValue hs)).mp hs
+      refine List.pairwise_flatMap.mpr ⟨fun D hD => ?_, ?_⟩
+      · refine List.pairwise_map.mpr ((disj_comp hcs hnd hP).imp_of_mem fun hr hr' h v ⟨h₁, h₂⟩ =>
+          h v ⟨(hmeet D hD _ hr v h₁).2, (hmeet D hD _ hr' v h₂).2⟩)
+      · refine (disj_compList hcs hnd hPs').imp_of_mem fun hD hD' h E hE E' hE' v ⟨h₁, h₂⟩ => ?_
+        obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hE
+        obtain ⟨r', hr', rfl⟩ := List.mem_map.mp hE'
+        exact h v ⟨(hmeet _ hD r hr v h₁).1, (hmeet _ hD' r' hr' v h₂).1⟩
+
 end LPat
 
 end TranscendentalSyntax.MLL.CaseTyped
