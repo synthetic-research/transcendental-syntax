@@ -132,9 +132,11 @@ in the synthesis's §4.
 **Imports.** `CaseTyped.Grounding`, for `LinkDiagram.rayRef_endPort` and `typed_pairUnion`; through
 it the diagram layer (`LinkDiagram`, `PairDiagram`, saturation, correctness), the trace shadows
 (`VertexLabelOf`, `EndLabelOf`, `ShadowIso`, `ShadowEquiv`, `ShadowClassCount`, `ClassCount`,
-`PSh`), the skeleton keys and H3_c (`AltIn`, `SkelOf`, `PartnerC`, `H3c`), `exists_fin_family`,
-and the library's `FiniteMultigraph`, `Walk`, `Connected`, `NonBacktracking`, `RayPort` and
-`IndexBijection`.
+`PSh`), the skeleton keys and H3_c (`AltIn`, `SkelOf`, `PartnerC`, `H3c`), the rays with a partner
+and the symmetry of `D_c` and of partners (`HasPartner`, `DualC.symm`, `PartnerC.symm`: first
+declared here, and moved to `CaseTyped.Bundles`, which owns them for F2 and F3 both),
+`exists_fin_family`, and the library's `FiniteMultigraph`, `Walk`, `Connected`, `NonBacktracking`,
+`RayPort` and `IndexBijection`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -219,13 +221,6 @@ section Partners
 
 variable {L : Location S}
 
-/-- **`D_c` is symmetric** (support; ledger S0.duality). -/
-theorem DualC.symm {x y : Term signature} (h : DualC L x y) : DualC L y x := by
-  obtain ⟨b, ℓ, t, u, hx, hy, ht, hu, hc⟩ := h
-  refine ⟨!b, ℓ, u, t, hy, ?_, hu, ht, hc.imp id LocalisedStellar.Unifiable.symm⟩
-  rw [Bool.not_not]
-  exact hx
-
 /-- **A partner under `D_c` of the site ray `±ℓ(t)`** (support; ledger S0.duality): `∓ℓ(u)`, with
 both payloads plain, and the site case-typed or the payloads unifiable. -/
 theorem DualC.of_siteRay {x y : Term signature} {b : Bool} {ℓ : StableSite} {t : Term signature}
@@ -243,23 +238,12 @@ theorem dualC_of_caseTyped {b : Bool} {ℓ : StableSite} {t u : Term signature}
     DualC L (LocalisedStellar.siteRay b ℓ t) (LocalisedStellar.siteRay (!b) ℓ u) :=
   ⟨b, ℓ, t, u, rfl, rfl, ht, hu, .inl hc⟩
 
-/-- **Partners are symmetric** (support; ledger S0.H3c). -/
-theorem PartnerC.symm {X : RawConstellation signature} {k p j q : Nat}
-    (h : PartnerC L X k p j q) : PartnerC L X j q k p :=
-  let ⟨x, y, hx, hy, hd⟩ := h
-  ⟨y, x, hy, hx, hd.symm⟩
-
 /-- **A ray with a partner is a site ray with a plain payload** (support; ledger S0.H3c). -/
 theorem PartnerC.exists_siteRay {X : RawConstellation signature} {k p j q : Nat}
     (h : PartnerC L X k p j q) :
     ∃ b ℓ t, X.rayRef k p = some (LocalisedStellar.siteRay b ℓ t) ∧ PlainTerm t := by
   obtain ⟨x, y, hx, -, b, ℓ, t, u, rfl, -, ht, -⟩ := h
   exact ⟨b, ℓ, t, hx, ht⟩
-
-/-- **The ray at `(k, p)` of `X` has a partner under `D_c`** (support; ledger S0.H3c): it is an
-edge end of `D_c[X]`, so a saturated diagram links it. -/
-def HasPartner (L : Location S) (X : RawConstellation signature) (k p : Nat) : Prop :=
-  ∃ j q, PartnerC L X k p j q
 
 end Partners
 

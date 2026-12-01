@@ -131,8 +131,10 @@ S0.universe, S0.interface, S0.duality, S0.H3c and S0.psh as each rests on them
 `LinkDiagram.correct_of_groundCorrect`, `LinkDiagram.SortedGroundAt`), the sort oracles, the sort
 projection's grounding (`SortOracle.sortedGrounding_link`) and `exists_fin_family`; through it the
 diagram layer, the shadows and the pole (`PairDiagram`, `ShadowIso`, `ShadowClassCount`,
-`ClassCount.transferRel`, `PairUniverseCore`, `PSh`). `CaseTyped.Behaviours`, for `EquivC` only:
-nothing here uses the sequent interpretation.
+`ClassCount.transferRel`, `PairUniverseCore`, `PSh`), and the rays with a partner and the symmetry
+of `D_c` and of partners (`HasPartner`, `DualC.symm`, `PartnerC.symm`, in `CaseTyped.Bundles`,
+which owns them for F2 and F3 both). `CaseTyped.Behaviours`, for `EquivC` only: nothing here uses
+the sequent interpretation.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -452,15 +454,6 @@ def LabelledIso.toShadowIso {L : Location S} {M T : RawConstellation signature}
   edgeEnds e := let ⟨c, hc⟩ := h.edgeEnds e; ⟨c, fun b => ⟨(hc b).1, hE _ _ _ _ (hc b).2⟩⟩
 
 /-! ## Partners -/
-
-/-- **The ray at `(k, p)` of `X` has a partner under `D_c`** (support; ledger S0.H3c). -/
-def HasPartner (L : Location S) (X : RawConstellation signature) (k p : Nat) : Prop :=
-  ∃ j q, PartnerC L X k p j q
-
-/-- **The typed duality is symmetric** (support; ledger S0.duality). -/
-theorem DualC.symm {L : Location S} {x y : Term signature} (h : DualC L x y) : DualC L y x := by
-  obtain ⟨b, ℓ, t, u, rfl, rfl, ht, hu, h⟩ := h
-  exact ⟨!b, ℓ, u, t, rfl, by rw [Bool.not_not], hu, ht, h.imp id LocalisedStellar.Unifiable.symm⟩
 
 /-- **A port is linkable iff its ray has a partner** (support; ledger S0.psh), under `D_c`. -/
 theorem LinkDiagram.linkable_iff_hasPartner {L : Location S} {X : RawConstellation signature}
@@ -915,12 +908,6 @@ theorem exists_skelOf {L : Location S} {M T : RawConstellation signature} {k p :
   rcases Classical.em (∃ d, AltIn L M T k d) with ⟨d, hd⟩ | hn
   · exact ⟨_, .inl ⟨d, hd, b, ℓ, t, hr, rfl⟩⟩
   · exact ⟨_, .inr ⟨hn, rfl⟩⟩
-
-/-- **Partners, the other way round** (support; ledger S0.H3c). -/
-theorem PartnerC.symm {L : Location S} {X : RawConstellation signature} {k p j q : Nat}
-    (h : PartnerC L X k p j q) : PartnerC L X j q k p :=
-  let ⟨x, y, hx, hy, hxy⟩ := h
-  ⟨y, x, hy, hx, hxy.symm⟩
 
 /-- **A partner's ray is a site ray** (support; ledger S0.duality). -/
 theorem PartnerC.siteRay {L : Location S} {X : RawConstellation signature} {k p j q : Nat}
