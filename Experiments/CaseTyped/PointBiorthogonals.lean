@@ -82,7 +82,8 @@ its proof (G0.biorth), with its sorts, payloads and context (S0.sorts, S0.pres) 
 `exists_value_of_inT` and `instanceSet_of_unifiable`; through it `CaseTyped.ConsumerTests` (Lemma
 B's normal form and count, `h3c_point_of_structure`), `CaseTyped.PointTests`
 (`negativeTestRejection_holds`), `CaseTyped.Roles` (`universeOne_point`, `not_dualC_self`),
-`CaseTyped.RelationalInvariance` (`InTWith.subst`) and `CaseTyped.Grounding` (F1's sort projection).
+and `CaseTyped.Grounding` (F1's sort projection, and `InTWith.subst`, which moved there from
+`CaseTyped.RelationalInvariance` in the layering follow-up after D4).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

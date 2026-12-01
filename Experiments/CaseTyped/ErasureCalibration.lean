@@ -68,7 +68,10 @@ Generated here: nothing.
 `CaseTyped.Examples`, for `fixtureBlankPair`; `CaseTyped.Roles`, for `ε` passing every point
 (`psh_point_discardStar`, through `pshSymm_holds`); `CaseTyped.TreeCalibration`, for constellations
 given by lists (`Fixtures.typed_stars`, `Fixtures.rayRef_stars`) and the tree lemma's fixtures'
-helpers; `LocalisedStellar.GNetConditions`, for `presentationEquiv_refMap`.
+helpers; `LocalisedStellar.GNetConditions`, for `presentationEquiv_refMap`. That blank stars are
+typed is `typed_blanks`, in `CaseTyped.Constellations`, the owner of `blanks`: this module's copy,
+`Fixtures.typed_blanks`, which took the location explicitly and went through `blanks_eq_stars`, is
+gone since the layering follow-up after D4 (the review of #485), its three uses adapted.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -171,14 +174,6 @@ theorem erasedEquivalent_of_erasePlain_eq {Φ Φ' : RawConstellation signature}
   rw [h]
   exact LocalisedStellar.PlainSiteEquivalent.refl _
 
-/-- **Blank stars are typed, at every location** (support; ledger S0.universe): they have no ray.
--/
-theorem typed_blanks (L : Location S) (k : Nat) : Typed S L (blanks k) := by
-  rw [blanks_eq_stars]
-  exact typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
-    rw [List.eq_of_mem_replicate hs] at hr
-    cases hr⟩
-
 /-- **The empty constellation is an interface test, at every location** (support; ledger
 S0.interface). -/
 theorem testUniverse_empty (L : Location S) : TestUniverse L (emptyConstellation signature) := by
@@ -255,7 +250,7 @@ theorem psh_blank_empty (L : Location S) :
       rw [List.eq_of_mem_replicate (List.mem_of_getElem? hs)] at hx
       simp at hx
     · cases hx
-  refine psh_of_plain_single ⟨⟨typed_blanks L 1, 1, fun i hi => ?_⟩,
+  refine psh_of_plain_single ⟨⟨typed_blanks (L := L) 1, 1, fun i hi => ?_⟩,
     (testUniverse_empty L).1, h3c_of_plain hplain⟩ hplain (k₀ := 0) rfl fun k hk => ?_
   · have := RawConstellation.ofList_isSome_iff.mp hi
     simpa using this
@@ -271,7 +266,7 @@ erase to two blank stars, and `~E` keeps the verdict between typed pairs (`fixtu
 theorem not_psh_padStars_two (L : Location S) (T : RawConstellation signature) :
     ¬ PSh L (stars (List.replicate 2 [lTerm])) T := fun h =>
   fixtureBlankPair_holds S L T ((psh_iff_of_erasedEquivalent (typed_padStars L 2) h.1.core.test.1
-    (typed_blanks L 2) h.1.core.test.1 (padStars_erasedEquivalent 2)
+    (typed_blanks (L := L) 2) h.1.core.test.1 (padStars_erasedEquivalent 2)
     (LocalisedStellar.ErasedEquivalent.refl T)).mp h)
 
 /-- **The star of one pad `⋆` is ill-sorted, at every location** (calibration; ledger S0.universe):
@@ -317,7 +312,7 @@ theorem fixtureErasurePadOnly_holds : fixtureErasurePadOnly :=
   ⟨⟨padStars_erasedEquivalent 1, psh_padStar_empty locUnit, psh_blank_empty locUnit⟩,
     ⟨padStars_erasedEquivalent 2, not_psh_padStars_two locUnit,
       fixtureBlankPair_holds genSignature locUnit⟩,
-    ⟨unitPad_erasedEquivalent, not_typed_unitPad locUnit, typed_blanks locUnit 1, fun h =>
+    ⟨unitPad_erasedEquivalent, not_typed_unitPad locUnit, typed_blanks (L := locUnit) 1, fun h =>
       not_typed_unitPad locUnit (((h _ (testUniverse_empty locUnit)).mpr
         (psh_blank_empty locUnit)).1.core.member.1)⟩⟩
 

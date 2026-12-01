@@ -113,13 +113,18 @@ IC6's `pSh_arrowPair`, through F3's `pSh_of_tree`, and with it `psh_graphProbe_o
 `exhaustiveAt_iff_arrowRel` (G1.rel, given S0.*). Support: the correspondence and its lemmas
 (S0.psh, S0.duality, S0.H3c, S0.sequent), the relation's ground instances (S0.sequent, S0.pres),
 the graph probes (S0.interface, S0.psh) and `restrictCtx_eq_some` (S0.universe). Supplied here:
-nothing.
+nothing. `ArrowShape.payload_eq` (S0.sequent) and `altIn_arrow_of_ne` (S0.H3c) were proved here,
+and moved to `CaseTyped.ArrowPlacement`, the owner of `ArrowShape`, in the layering follow-up after
+D4 (the reviews of #487 and #488), with their rows; `altIn_arrow_of_ne` replaced IC6's instance of
+it, and is proved there without `CaseTyped.RelationalInvariance`'s `altIn_member`.
 
 **Imports.** `CaseTyped.InternalCompleteness`, for IC6's machinery on an arrow against a point with
-consumers (`ArrowShape`, `arrowShape_of_rcShaped`, `pointConsumers`, `partnerC_arrowPair`,
-`partnerC_arrowPair_signed`, `exists_correctSaturated_arrowPair`, `pSh_arrowPair`,
-`arrowLocation_isCaseTyped`, `plainTerm_of_typed_rayRef`, `inT_of_rayTyped`); through it
-`CaseTyped.ArrowPlacement` (the arrows' location), `CaseTyped.RelationalInvariance` (F2:
+consumers (`pointConsumers`, `partnerC_arrowPair`, `partnerC_arrowPair_signed`,
+`exists_correctSaturated_arrowPair`, `pSh_arrowPair`, `arrowLocation_isCaseTyped`,
+`plainTerm_of_typed_rayRef`); through it `CaseTyped.ArrowPlacement` (the arrows' location, and
+their shape: `ArrowShape`, `arrowShape_of_rcShaped`, `ArrowShape.payload_eq`,
+`altIn_arrow_of_ne`), `CaseTyped.Constellations` (`inT_of_rayTyped`),
+`CaseTyped.RelationalInvariance` (F2:
 `RelationalCorrespondence`, its transfer and `h3c`, `GroundPortRel`, `StarGround`),
 `CaseTyped.TreeComponents` (F3, `LinkDiagram.partnerC_endPort`,
 `LinkDiagram.linkable_of_hasPartner`) and `CaseTyped.Grounding` (F1, `SortOracle.gen`).
@@ -453,14 +458,6 @@ theorem not_sameVertexLabel_of_mod {M : RawConstellation signature} {k j : Nat} 
   · injection he with he
     omega
 
-/-- **With a second star, a star of an arrow is an alternative at its input** (support; ledger
-S0.H3c), against any test. -/
-theorem altIn_arrow_of_ne (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' : Nat}
-    (hk : Occurs f k) (hk' : Occurs f k') (hne : k' ≠ k) : AltIn L f T (2 * k) i := by
-  obtain ⟨p, π, hp⟩ := hf.input k hk
-  obtain ⟨p', π', hp'⟩ := hf.input k' hk'
-  exact altIn_member.mpr ⟨hcti, ⟨p, π, hp⟩, k', hne, ⟨p', π', hp'⟩⟩
-
 /-- **With a second star, a star of an arrow has its split's label** (support; ledger S0.psh). -/
 theorem vertexLabelOf_arrow_of_ne (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' : Nat}
     (hk : Occurs f k) (hk' : Occurs f k') (hne : k' ≠ k) {lab : VertexLabel} :
@@ -603,17 +600,6 @@ theorem groundPortRel_congr {X Y : RawConstellation signature} {n n' : Nat} (h :
     {gt : Nat → Term signature} : GroundPortRel L X n gt ↔ GroundPortRel L Y n' gt := by
   unfold GroundPortRel
   simp only [h, rayRef_congr h]
-
-/-- **The payload of a ray of an arrow is fixed by its sign and its site** (support; ledger
-S0.sequent): one star holds one ray of each signed site. -/
-theorem ArrowShape.payload_eq (hf : ArrowShape i o f) {k p p' : Nat} {b : Bool}
-    {ℓ : StableSite} {u u' : Term signature}
-    (h : f.rayRef k p = some (LocalisedStellar.siteRay b ℓ u))
-    (h' : f.rayRef k p' = some (LocalisedStellar.siteRay b ℓ u')) : u = u' := by
-  have e : f.rayRef k p = some (LocalisedStellar.siteRay b ℓ u') := by
-    rw [hf.uniq h h']
-    exact h'
-  exact (LocalisedStellar.siteRay_inj (Option.some.inj (h.symm.trans e))).2.2
 
 /-- **A ground tuple of an arrow's star is one of a star of an arrow with a larger relation**
 (support; ledger S0.psh; DT report §1.5, step 4: "the count depends on f only through Graph(f)"):

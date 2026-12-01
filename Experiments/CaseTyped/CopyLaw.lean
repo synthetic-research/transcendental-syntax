@@ -15,11 +15,19 @@ pads/renaming; do not infer equivalence from the one-class-per-key fact". The pl
 `CopyLaw` D-4 and D-5; D-5 is not here.
 
 **What it proves.**
-- *Output stars under a principal solution* (`LinkDiagram.solutionAt`, `outputRay_eq`,
-  `solves_solutionAt`, `exists_eq_subst_solutionAt`; the free ports, `LinkDiagram.mem_freePorts`,
-  `freePortAt`; `SiteChain.mem_freePorts_iff`, `solves_of_joins`, `eq_of_solves`): an output star's
-  rays are its free ports' rays under the principal solution, read unscoped and frozen at the cut,
-  and every solution of the diagram's equations is an instance of the principal one.
+- *Output stars under a principal solution*: an output star's rays are its free ports' rays under
+  the principal solution, read unscoped and frozen at the cut, and every solution of the diagram's
+  equations is an instance of the principal one. These generic lemmas were proved here and moved
+  to their foundational owners in the layering follow-up after D4 (the review of #490): the free
+  ports of a diagram (`LinkDiagram.mem_freePorts`, `LinkDiagram.nodup_freePorts`,
+  `LinkDiagram.port_ext`, `LinkDiagram.portUsedB_eq_true`) to `CaseTyped.Diagrams`; the principal
+  solution read at a vertex and the output star's ports (`LinkDiagram.solutionAt`,
+  `LinkDiagram.outputRay_eq`, `LinkDiagram.freePortAt` and its lemmas) to `CaseTyped.Execution`;
+  the factorisation (`LinkDiagram.solves_solutionAt`, `LinkDiagram.exists_eq_subst_solutionAt`)
+  and the free ports of a site chain (`SiteChain.portUsed_iff`, `SiteChain.mem_freePorts_iff`,
+  `SiteChain.solves_of_joins`, `SiteChain.eq_of_solves`) to `CaseTyped.ChainExecutions`. Freezing
+  off the cut (`freezeRay_of_plain`, `freezeRay_siteRay`) and the renaming lemmas
+  (`exists_var_of_subst_eq_var`, `plainTerm_subst_of_inv`) stay here, their one consumer.
 - *Every execution of the one-cut composites* `δ_B ∘ f` and `ε_B ∘ f` (CLE's `oneCutUnion` with
   the hub `hubStar outs`, `outs` being `[(3, [l]), (3, [r])]` or `[]`): a correct saturated diagram
   is a star `k` of `f`, the wire and the hub (`oneCut_line`); under every principal solution the
@@ -95,22 +103,24 @@ pads/renaming; do not infer equivalence from the one-class-per-key fact". The pl
   exhibiting the solution that is the identity on `f`'s stars (`oneCut_renaming`,
   `copyCut_renaming`), rather than by analysing a unifier.
 - *Sorted grounding* (F1's `SortOracle.sortedGrounding`) moves closed sorted instances between an
-  output star's context and its star of `f`'s (`SortOracle.subst_sortedGrounding_of_isValue`).
+  output star's context and its star of `f`'s (`SortOracle.subst_sortedGrounding_of_isValue`, with
+  `SortOracle.project_of_isValue` and `isValue_subst_of_closedSorted`: proved here and in
+  `CaseTyped.JointRelations`, and moved to F1's `CaseTyped.Grounding` in the layering follow-up
+  after D4, the review of #490).
 
-**Choice.** The free-port and solution lemmas that mention no output ray, the one-cut port, line,
-solution, free-port and renaming lemmas, `eq_of_starJointRel_input` and the discard's shape and
-relation use no choice. Gate 0's `LinkDiagram.outputStar` uses `Classical.choice`, through
-`outputRay`, so every statement about output rays or stars does: `LinkDiagram.outputRay_eq`,
-`freePortAt` and its lemmas, `freezeRay_of_plain`, `freezeRay_siteRay`, and `oneCut_outputRay`
-and the one-cut lemmas after it. CLE's `copyCutUnion` lemmas use it, through
-`SiteRelocation.relocate` (`copyCut_first_input`, `copyCutChain`), so every copy-cut lemma here
-does. `StarShape.evenProfiles` (`Classical.choose`) enters the executions' splits, and D1-d's RIT
-and probes use choice (`CaseTyped.JointRelations`); so `oneCut_execution`, `copyCut_execution`,
-`discard_law`, `copy_law` and `copyLaw_holds` use it.
+**Choice.** The one-cut port, line, solution, free-port and renaming lemmas,
+`eq_of_starJointRel_input` and the discard's shape and relation use no choice. Gate 0's
+`LinkDiagram.outputStar` uses `Classical.choice`, through `outputRay`, so every statement about
+output rays or stars does: `freezeRay_of_plain`, `freezeRay_siteRay`, and `oneCut_outputRay` and
+the one-cut lemmas after it (and the output-star lemmas that moved to `CaseTyped.Execution`).
+CLE's `copyCutUnion` lemmas use it, through `SiteRelocation.relocate` (`copyCut_first_input`,
+`copyCutChain`), so every copy-cut lemma here does. `StarShape.evenProfiles` (`Classical.choose`)
+enters the executions' splits, and D1-d's RIT and probes use choice (`CaseTyped.JointRelations`);
+so `oneCut_execution`, `copyCut_execution`, `discard_law`, `copy_law` and `copyLaw_holds` use it.
 
 **Ledger** (plan §4). Scope: base. Generated here: `copyLaw_holds`, `copy_law` and `discard_law`
-(G1.D4, given S0.*, S1.syntax, S1.wire, L.hMGU). Support: the output stars and free ports
-(S0.exec, S0.psh), the executions star by star (S0.exec, S0.sequent, S0.pres),
+(G1.D4, given S0.*, S1.syntax, S1.wire, L.hMGU). Support: freezing and renaming (S0.exec), the
+executions star by star (S0.exec, S0.sequent, S0.pres),
 `eq_of_starJointRel_input` and `splitsWellShaped_discardStar` (S0.H3c), and the discard's shape
 and relation (S1.syntax). Supplied here: nothing.
 
@@ -122,7 +132,14 @@ and `jointRel_of_equivC`; through it `CaseTyped.ArrowRelations`, for `jointRel_s
 `copyCut_executions`; through it `CaseTyped.ChainExecutions`, the site-chain theory, and
 `CaseTyped.Targets`). The plan's §5 has `CopyLaw` import `Execution`, `Probes` and
 `RelationalInvariance`: `Probes` is #488's `ArrowRelations`, and the other two come through these
-imports.
+imports. Through both, `CaseTyped.ArrowPlacement` gives the arrows' shape (`arrowShape_of_rcShaped`,
+`arrow_rays`, `arrow_input_exists`, `arrow_output_exists`, `arrow_ray_unique`), one set of proofs
+since the layering follow-up after D4, and `CaseTyped.Constellations` gives `inT_of_rayTyped`, which
+this module's uses of `arrow_payload_inT`, its instance at the arrows' location, now take. The free
+ports and the output stars, ray by ray (`CaseTyped.Diagrams`, `CaseTyped.Execution`), the
+factorisation through the principal solution and the free ports of a site chain
+(`CaseTyped.ChainExecutions`), and grounding's keeping of values (`CaseTyped.Grounding`) come
+through `CaseTyped.CopyLawExecutions` too, since the same follow-up moved them out of this module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -130,159 +147,6 @@ namespace TranscendentalSyntax.MLL.CaseTyped
 open SourceStellar
 
 variable {S : SortSignature}
-
-/-! ## Output stars under a principal solution -/
-
-namespace LinkDiagram
-
-variable {X : RawConstellation signature} {R : LinkRelation} (δ : LinkDiagram X R)
-
-/-- **The image of a vertex's variable under a principal solution, read unscoped** (support;
-ledger S0.exec): the solution's term, its variables reified by `ScopeCode.forFin`. -/
-noncomputable def solutionAt (u : ScopedEquation.PrincipalFamilySolution δ.equation)
-    (v : Fin δ.graph.vertexCount) (y : Nat) : Term signature :=
-  (u.substitution v y).toSource (ScopeCode.forFin δ.graph.vertexCount)
-
-/-- **An output ray is its port's ray under the solution, frozen** (support; ledger S0.exec). -/
-theorem outputRay_eq (u : ScopedEquation.PrincipalFamilySolution δ.equation)
-    (Lcut : StableSite → Prop) (q : δ.Port) :
-    δ.outputRay u Lcut q = LocalisedStellar.freezeRay Lcut
-      (Term.subst (δ.solutionAt u q.1) ((δ.starAt q.1).2 q.2)) := by
-  unfold outputRay solutionAt
-  rw [SourceDualDescent.toSource_subst_fromTerm]
-
-/-- **The principal solution, read unscoped, solves the diagram's equations** (support; ledger
-S0.exec). -/
-theorem solves_solutionAt (u : ScopedEquation.PrincipalFamilySolution δ.equation) :
-    δ.Solves (δ.solutionAt u) := by
-  intro e
-  have h := congrArg (ScopedTerm.toSource (ScopeCode.forFin δ.graph.vertexCount)) (u.solves e)
-  change ScopedTerm.toSource _ (ScopedTerm.subst _ (ScopedTerm.fromTerm _ _)) =
-    ScopedTerm.toSource _ (ScopedTerm.subst _ (ScopedTerm.fromTerm _ _)) at h
-  rw [SourceDualDescent.toSource_subst_fromTerm, SourceDualDescent.toSource_subst_fromTerm] at h
-  exact h
-
-/-- **Every solution of the diagram's equations is an instance of the principal one** (support;
-ledger S0.exec): `principal_unscoped`, vertex by vertex. -/
-theorem exists_eq_subst_solutionAt (u : ScopedEquation.PrincipalFamilySolution δ.equation)
-    {ξ : Fin δ.graph.vertexCount → Nat → Term signature} (hξ : δ.Solves ξ) :
-    ∃ μ : Nat → Term signature, ∀ v y, ξ v y = Term.subst μ (δ.solutionAt u v y) := by
-  have hn : 0 < δ.graph.vertexCount := δ.connected.1
-  let code := ScopeCode.forFin δ.graph.vertexCount
-  let ρ : Nat → Term signature := fun k =>
-    ξ (ScopeCode.forFinDecode _ hn k).1 (ScopeCode.forFinDecode _ hn k).2
-  have hρ : ∀ v y, ρ (code.encode v y) = ξ v y := fun v y => by
-    show ξ (ScopeCode.forFinDecode _ hn (code.encode v y)).1
-      (ScopeCode.forFinDecode _ hn (code.encode v y)).2 = ξ v y
-    rw [ScopeCode.forFinDecode_encode]
-  obtain ⟨-, hprin⟩ := principal_unscoped hn u
-  obtain ⟨μ, hμ⟩ := hprin ρ fun e => by
-    show Term.subst ρ ((ScopedTerm.fromTerm _ _).toSource code) =
-      Term.subst ρ ((ScopedTerm.fromTerm _ _).toSource code)
-    rw [ScopedTerm.toSource_fromTerm, ScopedTerm.toSource_fromTerm, Term.subst_rename,
-      Term.subst_rename]
-    simp only [hρ]
-    exact hξ e
-  refine ⟨μ, fun v y => ?_⟩
-  rw [← hρ v y, hμ, unscopedSubst_encode]
-  rfl
-
-/-- **`portUsedB` decides `PortUsed`** (support; ledger S0.psh). -/
-theorem portUsedB_eq_true {v : Fin δ.graph.vertexCount} {p : Nat} :
-    δ.portUsedB v p = true ↔ δ.PortUsed v p := by
-  unfold portUsedB PortUsed
-  rw [List.any_eq_true]
-  constructor
-  · rintro ⟨e, -, he⟩
-    rcases Bool.or_eq_true_iff.mp he with h | h
-    · exact ⟨e, true, beq_iff_eq.mp h⟩
-    · exact ⟨e, false, beq_iff_eq.mp h⟩
-  · rintro ⟨e, b, he⟩
-    refine ⟨e, List.mem_ofFn.mpr ⟨e, rfl⟩, ?_⟩
-    cases b
-    · exact Bool.or_eq_true_iff.mpr (.inr (beq_iff_eq.mpr he))
-    · exact Bool.or_eq_true_iff.mpr (.inl (beq_iff_eq.mpr he))
-
-/-- **The free ports are the ports that end no edge** (support; ledger S0.exec). -/
-theorem mem_freePorts {q : δ.Port} : q ∈ δ.freePorts ↔ ¬ δ.PortUsed q.1 q.2.val := by
-  constructor
-  · exact δ.not_portUsed_of_mem_freePorts
-  · intro h
-    unfold freePorts
-    refine List.mem_flatten.mpr ⟨_, List.mem_ofFn.mpr ⟨q.1, rfl⟩, List.mem_filter.mpr
-      ⟨List.mem_ofFn.mpr ⟨q.2, rfl⟩, ?_⟩⟩
-    cases hb : δ.portUsedB q.1 q.2.val with
-    | true => exact absurd (δ.portUsedB_eq_true.mp hb) h
-    | false => rfl
-
-/-- **The free ports are listed once each** (support; ledger S0.exec). -/
-theorem nodup_freePorts : δ.freePorts.Nodup := by
-  unfold freePorts List.Nodup
-  rw [List.pairwise_flatten]
-  refine ⟨fun l hl => ?_, ?_⟩
-  · obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hl
-    refine List.Pairwise.filter _ (List.pairwise_iff_getElem.mpr fun a b ha hb hab heq => ?_)
-    rw [List.getElem_ofFn, List.getElem_ofFn] at heq
-    have h2 := congrArg (fun x : δ.Port => x.2.val) heq
-    simp only at h2
-    omega
-  · refine List.pairwise_iff_getElem.mpr fun a b ha hb hab x hx y hy heq => ?_
-    rw [List.getElem_ofFn] at hx
-    rw [List.getElem_ofFn] at hy
-    obtain ⟨hx, -⟩ := List.mem_filter.mp hx
-    obtain ⟨hy, -⟩ := List.mem_filter.mp hy
-    obtain ⟨p, rfl⟩ := List.mem_ofFn.mp hx
-    obtain ⟨p', rfl⟩ := List.mem_ofFn.mp hy
-    have h1 := congrArg (fun x : δ.Port => x.1.val) heq
-    simp only at h1
-    omega
-
-/-- **The port of the `j`-th ray of an output star** (support; ledger S0.exec). -/
-def freePortAt (u : ScopedEquation.PrincipalFamilySolution δ.equation) (Lcut : StableSite → Prop)
-    (j : Fin (δ.outputStar u Lcut).1) : δ.Port :=
-  δ.freePorts[j.val]'(by
-    have h := j.isLt
-    simp only [outputStar, listStar, List.length_map] at h
-    exact h)
-
-/-- **The `j`-th ray of an output star is its port's output ray** (support; ledger S0.exec). -/
-theorem outputStar_apply (u : ScopedEquation.PrincipalFamilySolution δ.equation)
-    (Lcut : StableSite → Prop) (j : Fin (δ.outputStar u Lcut).1) :
-    (δ.outputStar u Lcut).2 j = δ.outputRay u Lcut (δ.freePortAt u Lcut j) := by
-  show (δ.freePorts.map (δ.outputRay u Lcut))[j.val]'_ = _
-  rw [List.getElem_map]
-  rfl
-
-theorem freePortAt_mem (u : ScopedEquation.PrincipalFamilySolution δ.equation)
-    (Lcut : StableSite → Prop) (j : Fin (δ.outputStar u Lcut).1) :
-    δ.freePortAt u Lcut j ∈ δ.freePorts :=
-  List.getElem_mem _
-
-/-- **Every free port is the port of a ray of the output star** (support; ledger S0.exec). -/
-theorem exists_freePortAt (u : ScopedEquation.PrincipalFamilySolution δ.equation)
-    (Lcut : StableSite → Prop) {q : δ.Port} (hq : q ∈ δ.freePorts) :
-    ∃ j, δ.freePortAt u Lcut j = q := by
-  obtain ⟨a, ha, rfl⟩ := List.mem_iff_getElem.mp hq
-  have ha' : a < (δ.outputStar u Lcut).1 := by
-    simp only [outputStar, listStar, List.length_map]
-    exact ha
-  exact ⟨⟨a, ha'⟩, rfl⟩
-
-/-- **Two ports at one vertex and one position are one** (support; ledger S0.exec). -/
-theorem port_ext {q q' : δ.Port} (h₁ : q.1 = q'.1) (h₂ : q.2.val = q'.2.val) : q = q' := by
-  obtain ⟨v, p⟩ := q
-  obtain ⟨v', p'⟩ := q'
-  simp only at h₁ h₂
-  subst h₁
-  exact congrArg (Sigma.mk v) (Fin.ext h₂)
-
-/-- **Distinct rays of an output star have distinct ports** (support; ledger S0.exec). -/
-theorem freePortAt_injective (u : ScopedEquation.PrincipalFamilySolution δ.equation)
-    (Lcut : StableSite → Prop) {j j' : Fin (δ.outputStar u Lcut).1}
-    (h : δ.freePortAt u Lcut j = δ.freePortAt u Lcut j') : j = j' :=
-  Fin.ext ((List.Nodup.getElem_inj δ.nodup_freePorts).mp h)
-
-end LinkDiagram
 
 /-! ## Freezing a ray off the cut -/
 
@@ -300,71 +164,6 @@ theorem freezeRay_siteRay {Lcut : StableSite → Prop} {b : Bool} {ℓ : StableS
   rintro (⟨ℓ', hℓ', he⟩ | ⟨i, hi⟩)
   · exact hℓ (StableSite.colour_injective he ▸ hℓ')
   · exact PlainTerm.not_hasSelectedColour ht hi
-
-/-! ## The free ports of a site chain -/
-
-namespace SiteChain
-
-variable {X : RawConstellation signature} {C : SiteChain X}
-
-/-- **In a saturated diagram of a site chain, the used ports are the chain's ports** (support;
-ledger S0.exec): every edge joins a right port to a left port (`link_cases`), and saturation uses
-every port (`linkable_rPort`, `linkable_lPort`). -/
-theorem portUsed_iff {δ : LinkDiagram X DualD} (hsat : δ.Saturated)
-    {v : Fin δ.graph.vertexCount} {p : Nat} :
-    δ.PortUsed v p ↔ (∃ t, C.RPort (δ.map.vertex v) p t) ∨ ∃ t, C.LPort (δ.map.vertex v) p t := by
-  constructor
-  · rintro ⟨e, b, he⟩
-    obtain ⟨u, w, hsl, b', p', q', h₁, h₂, hR, hL⟩ := C.exists_joins δ e
-    by_cases hb : b = b'
-    · subst hb
-      rw [he] at h₁
-      obtain ⟨rfl, rfl⟩ := RayPort.mk.inj h₁
-      exact .inl hR
-    · have hb' : b = !b' := by cases b <;> cases b' <;> simp_all
-      rw [hb'] at he
-      rw [he] at h₂
-      obtain ⟨rfl, rfl⟩ := RayPort.mk.inj h₂
-      exact .inr hL
-  · rintro (⟨t, hR⟩ | ⟨t, hL⟩)
-    · exact hsat _ (C.linkable_rPort δ hR)
-    · exact hsat _ (C.linkable_lPort δ hL)
-
-/-- **A free port of a saturated diagram of a site chain is no chain port** (support; ledger
-S0.exec). -/
-theorem mem_freePorts_iff {δ : LinkDiagram X DualD} (hsat : δ.Saturated) {q : δ.Port} :
-    q ∈ δ.freePorts ↔ (∀ t, ¬ C.RPort (δ.map.vertex q.1) q.2.val t) ∧
-      ∀ t, ¬ C.LPort (δ.map.vertex q.1) q.2.val t := by
-  rw [δ.mem_freePorts, portUsed_iff hsat]
-  constructor
-  · intro h
-    exact ⟨fun t ht => h (.inl ⟨t, ht⟩), fun t ht => h (.inr ⟨t, ht⟩)⟩
-  · rintro ⟨h₁, h₂⟩ (⟨t, ht⟩ | ⟨t, ht⟩)
-    · exact h₁ t ht
-    · exact h₂ t ht
-
-/-- **A solution slot by slot solves a diagram of a site chain** (support; ledger S0.exec): every
-edge joins two facing ports (`exists_joins`). -/
-theorem solves_of_joins {δ : LinkDiagram X DualD}
-    {ξ : Fin δ.graph.vertexCount → Nat → Term signature}
-    (h : ∀ e u w, C.Joins δ e u w → ∀ p t q t', C.RPort (δ.map.vertex u) p t →
-      C.LPort (δ.map.vertex w) q t' → Term.subst (ξ u) t = Term.subst (ξ w) t') :
-    δ.Solves ξ := by
-  intro e
-  obtain ⟨u, w, hJ⟩ := C.exists_joins δ e
-  have hJ' := hJ
-  obtain ⟨-, -, p, q, -, -, ⟨t, hR⟩, ⟨t', hL⟩⟩ := hJ'
-  exact (hJ.edgeHolds_iff hR hL ξ).mpr (h e u w hJ p t q t' hR hL)
-
-/-- **A solution of a diagram of a site chain equates facing ports** (support; ledger S0.exec). -/
-theorem eq_of_solves {δ : LinkDiagram X DualD} {ξ : Fin δ.graph.vertexCount → Nat → Term signature}
-    (hξ : δ.Solves ξ) {e : Fin δ.graph.edgeCount} {u w : Fin δ.graph.vertexCount}
-    (hJ : C.Joins δ e u w) {p q : Nat} {t t' : Term signature}
-    (hR : C.RPort (δ.map.vertex u) p t) (hL : C.LPort (δ.map.vertex w) q t') :
-    Term.subst (ξ u) t = Term.subst (ξ w) t' :=
-  (hJ.edgeHolds_iff hR hL ξ).mp (hξ e)
-
-end SiteChain
 
 /-! ## Substitutions that are renamings -/
 
@@ -384,24 +183,6 @@ theorem plainTerm_subst_of_inv {σ μ : Nat → Term signature}
     obtain ⟨w, hw, -⟩ := exists_var_of_subst_eq_var (hinv y)
     rw [hw]
     exact .var w
-
-/-- **A value is fixed by the sort projection at its sort** (support; ledger S0.pres). -/
-theorem SortOracle.project_of_isValue (O : SortOracle S) (d : CaseSort S.Base → Term signature)
-    {τ : CaseSort S.Base} {v : Term signature} (h : IsValue S τ v) :
-    O.project d v (.sort τ) = v := by
-  have e := O.project_subst d (Γ := fun _ => none) (θ := Term.var) (ζ := Term.var)
-    (fun _ _ hx => by cases hx) (isValue_iff_inT_none.mp h)
-  rw [Term.subst_var] at e
-  exact e.symm
-
-/-- **The sorted grounding of a substitution keeps a value it sends a term to** (support; ledger
-S0.pres): for `t ∈ T_τ` under `Γ`, if `ξ t` is a value of `τ`, the sorted grounding sends `t` to
-it. -/
-theorem SortOracle.subst_sortedGrounding_of_isValue (O : SortOracle S) {Γ : SortCtx S}
-    {ξ : Nat → Term signature} {τ : CaseSort S.Base} {t : Term signature} (ht : InT S Γ τ t)
-    (hv : IsValue S τ (Term.subst ξ t)) :
-    Term.subst (O.sortedGrounding Γ ξ) t = Term.subst ξ t := by
-  rw [O.subst_sortedGrounding_of_inT ht, O.project_of_isValue O.dflt hv]
 
 /-! ## The executions of the one-cut composites, star by star -/
 
@@ -1050,9 +831,9 @@ theorem oneCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     have hΓs : ∀ j, RayTyped S (arrowLocation κ a b) Γf (s.2 j) := fun j =>
       hΓf j.val _ (by rw [rayRef_eq_rayAt hs, starRayAt_val])
     have hπk : InT S (restrictCtx Γf s) A π₀ :=
-      arrow_payload_inT (hi₀ ▸ RayTyped.restrictCtx hΓs i₀) (arrowLocation_sortAt_input.trans hA)
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ RayTyped.restrictCtx hΓs i₀)
     have htk : InT S (restrictCtx Γf s) B t₀ :=
-      arrow_payload_inT (hi₁ ▸ RayTyped.restrictCtx hΓs i₁) (arrowLocation_sortAt_output.trans hB)
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ RayTyped.restrictCtx hΓs i₁)
     let ξ : Nat → Term signature := fun y => Term.subst τ (δ.solutionAt u v₀ y)
     have hξ : ∀ t : Term signature,
         Term.subst ξ t = Term.subst τ (Term.subst (δ.solutionAt u v₀) t) :=
@@ -1087,11 +868,11 @@ theorem oneCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     have hv0A : IsValue S A (v 0) := by
       rw [← hθπ]
       exact isValue_subst_of_closedSorted hθ'
-        (arrow_payload_inT (hi₀ ▸ hΓ' i₀) (arrowLocation_sortAt_input.trans hA))
+        (inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ hΓ' i₀))
     have hyB : IsValue S B y := by
       rw [← hθt]
       exact isValue_subst_of_closedSorted hθ'
-        (arrow_payload_inT (hi₁ ▸ hΓ' i₁) (arrowLocation_sortAt_output.trans hB))
+        (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ hΓ' i₁))
     let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w =>
       if w = v₀ then θ' else fun _ => y
     have hξ : δ.Solves ξ := by
@@ -2345,10 +2126,10 @@ theorem copyCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     obtain ⟨Γf, hΓf⟩ := arrow_typed hf hk
     have hΓs : ∀ j, RayTyped S (arrowLocation κ a b) Γf (s.2 j) := fun j => hΓf j.val _ (hstar j)
     have hπk : InT S (restrictCtx Γf s) A π₀ :=
-      arrow_payload_inT (hi₀ ▸ RayTyped.restrictCtx hΓs i₀) (arrowLocation_sortAt_input.trans hA)
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ RayTyped.restrictCtx hΓs i₀)
     have htk : InT S (restrictCtx Γf s) B t₀ :=
-      arrow_payload_inT (hi₁ ▸ RayTyped.restrictCtx hΓs i₁)
-        (arrowLocation_sortAt_output.trans hB)
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hB)
+        (hi₁ ▸ RayTyped.restrictCtx hΓs i₁)
     obtain ⟨j₀, hj₀⟩ := copyCut_outputStar_input hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ.2 u hv₀ hk hv₁
       hv₂ hv₃ hv₄ hcases
     obtain ⟨j₁, hj₁⟩ := copyCut_outputStar_left hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ.2 u hv₀ hk hv₁
@@ -2402,15 +2183,15 @@ theorem copyCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
     have hA0 : IsValue S A (v 0) := by
       rw [← e₁]
       exact isValue_subst_of_closedSorted hθ₁
-        (arrow_payload_inT (hi₀ ▸ hΓ₁ i₀) (arrowLocation_sortAt_input.trans hA))
+        (inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ hΓ₁ i₀))
     have hB1 : IsValue S B (v 1) := by
       rw [← f₁]
       exact isValue_subst_of_closedSorted hθ₁
-        (arrow_payload_inT (hi₁ ▸ hΓ₁ i₁) (arrowLocation_sortAt_output.trans hB))
+        (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ hΓ₁ i₁))
     have hB2 : IsValue S B (v 2) := by
       rw [← f₂]
       exact isValue_subst_of_closedSorted hθ₂
-        (arrow_payload_inT (hi₁ ▸ hΓ₂ i₁) (arrowLocation_sortAt_output.trans hB))
+        (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ hΓ₂ i₁))
     let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w =>
       if δ.map.vertex w = 4 * k + 1 then θ₁ else if δ.map.vertex w = 4 * k + 3 then θ₂
       else fun _ => v 0
@@ -2817,11 +2598,11 @@ end CopyLaw
 
 /-- **`copyLaw` holds** (generated; ledger G1.D4; DT report §1.8, ll. 268–300, and §1.9, ll.
 307–318; the review of #488): both clauses, over the generated sorts (`SortOracle.gen`,
-`SortCode.gen`, `genSortInhabited`): the copy law (`copy_law`) and the discard law
+`SortCode.gen`, `sortInhabited_gen`): the copy law (`copy_law`) and the discard law
 (`discard_law`). -/
 theorem copyLaw_holds : copyLaw := by
   intro hMGU κ a b A B hA hB f hf hne ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o
-  exact ⟨copy_law hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne hρ₀i hρ₀o hρ₁i
-    hρ₁o, discard_law hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne⟩
+  exact ⟨copy_law hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne hρ₀i hρ₀o hρ₁i
+    hρ₁o, discard_law hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne⟩
 
 end TranscendentalSyntax.MLL.CaseTyped

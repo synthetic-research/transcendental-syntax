@@ -8,7 +8,7 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module carries B14, B15 and B12's finiteness clause of the
 plan (issuecomment-7284732686, §1.1), with the trace shadow made explicit in §1.2, and the negations
-by role of §1.4. Definitions, and two lemmas on class counts.
+by role of §1.4. Definitions, and lemmas on class counts and on shadow isomorphisms.
 
 **The trace shadow** (§1.2). For a pair `(M, T)`, the shadow of a diagram of `M ⊎ T` under `D_c` is
 its graph, labelled thus:
@@ -52,6 +52,13 @@ first for the swap of sides (`CaseTyped.Symmetry`), the second for RIT
 (`CaseTyped.RelationalInvariance`, where it was also named `ClassCount.transfer`); with two
 consumers, they live here, next to `ClassCount`.
 
+Shadow equivalence is symmetric and transitive (`ShadowEquiv.symm`, `ShadowEquiv.trans`): the
+inverse and the composite of shadow isomorphisms (`ShadowIso.symm`, `ShadowIso.trans`) carry the
+edge bijections, with each edge's orientation bit composed by `xor`. For a symmetric and transitive
+relation a count of one class is the only count (`ClassCount.eq_one`), without choice. These were
+proved in `CaseTyped.ConsumerTests` (IC1), where they read Lemma B's counts as verdicts, and moved
+here in the layering follow-up after D4 (the review of #484), beside `ShadowIso` and `ClassCount`.
+
 **Choices made here.**
 - The count is angelic (§1.2 (d)): a shadow class counts when it holds a correct saturated diagram.
 - Finiteness is kept for fidelity (§1.2 (e)), though one trace shadow holds finitely many diagrams.
@@ -65,8 +72,9 @@ brief and report, VH's report, and the executors `vh`, `tfsorts`, `gvh` and `rc`
 line numbers; the #58 records by comment id. Where the text and the scripts differ, the text
 is followed, with the plan's choices (§§1.4–1.5).
 
-**What is not claimed.** That shadow equivalence is an equivalence relation, or that `P_sh` is
-conservative over R00 (§1.2 (f)): theorems to come. That `P_sh` is symmetric (VH report l. 255) is
+**What is not claimed.** That shadow equivalence is reflexive (no lemma states it; symmetry and
+transitivity are above), that diagram isomorphism is an equivalence, or that `P_sh` is conservative
+over R00 (§1.2 (f)): theorems to come. That `P_sh` is symmetric (VH report l. 255) is
 the target `pshSymm`, proved in `CaseTyped.Symmetry`, not here. Conservativity is to be stated on
 the fragment common to R00 and R_c⁺, the payloads with no reserved constructor symbol
 (`NoGenCtor`), and nothing is claimed from the numbering of the symbols: R00's universe admits plain
@@ -77,11 +85,13 @@ them either.
 **Ledger** (plan §4). Scope: base. Supplied here: S0.psh (B14, B15 and §1.2; H report ll. 182–185;
 TFa brief ll. 71, 84; VH report ll. 254–255, 282; vh ll. 418–460; rc ll. 395–438), S0.universe
 (B12's finiteness clause; H report l. 294; TFa brief l. 71) and S0.interface (the negations by role,
-plan §1.4). Support, proved: `ClassCount.transfer` and `ClassCount.transferRel` (S0.psh). Generated
-here: nothing.
+plan §1.4). Support, proved: `ClassCount.transfer`, `ClassCount.transferRel`, `ClassCount.eq_one`,
+`ShadowIso.symm`, `ShadowIso.trans`, `ShadowEquiv.symm` and `ShadowEquiv.trans` (S0.psh), the last
+five with the rows they had in `CaseTyped.ConsumerTests`. Generated here: nothing.
 
 **Imports.** `CaseTyped.Diagrams`, and through it `exists_fin_family` (`CaseTyped.Sorts`), which
-`ClassCount.transferRel` uses; `TranscendentalSyntax.RelativeBehaviours`, for
+`ClassCount.transferRel` uses, and the library's `IndexBijection.symm` and `IndexBijection.trans`,
+which `ShadowIso.symm` and `ShadowIso.trans` use; `TranscendentalSyntax.RelativeBehaviours`, for
 `PreBehaviour.orthogonalIn`.
 -/
 
@@ -95,8 +105,9 @@ variable {S : SortSignature}
 
 /-- **Exactly `n` classes of `r` among the `P`s** (§1.2, "Lean shape"; ledger S0.psh): `n`
 representatives, pairwise unrelated, every `P` related to one of them. It is meant for an
-equivalence `r`; that shadow equivalence and diagram isomorphism are equivalences is a theorem to
-come, and no definition assumes it. -/
+equivalence `r`; that shadow equivalence is symmetric and transitive is proved below
+(`ShadowEquiv.symm`, `ShadowEquiv.trans`), that diagram isomorphism is an equivalence is a theorem
+to come, and no definition assumes either. -/
 def ClassCount {α : Type} (P : α → Prop) (r : α → α → Prop) (n : Nat) : Prop :=
   ∃ rep : Fin n → α, (∀ i, P (rep i)) ∧ (∀ i j, r (rep i) (rep j) → i = j) ∧
     ∀ a, P a → ∃ i, r a (rep i)
@@ -144,6 +155,27 @@ theorem ClassCount.transferRel {α β : Type} {P : α → Prop} {Q : β → Prop
   obtain ⟨a, ha, hab⟩ := back b hb
   obtain ⟨i, hi⟩ := hcov a ha
   exact ⟨i, compat _ _ _ _ hab (hrep' i).2 hi⟩
+
+/-- **A count of one class is the only count** (support; ledger S0.psh), for a symmetric and
+transitive relation: two classes would both be related to the one. Moved here from
+`CaseTyped.ConsumerTests` in the layering follow-up after D4 (the review of #484), beside
+`ClassCount`. -/
+theorem ClassCount.eq_one {α : Type} {P : α → Prop} {r : α → α → Prop}
+    (hsymm : ∀ a b, r a b → r b a) (htrans : ∀ a b c, r a b → r b c → r a c) {n : Nat}
+    (h₁ : ClassCount P r 1) (h : ClassCount P r n) : n = 1 := by
+  obtain ⟨rep₁, hP₁, -, hcov₁⟩ := h₁
+  obtain ⟨rep, hP, hdist, hcov⟩ := h
+  rcases Nat.lt_or_ge n 1 with hn | hn
+  · obtain ⟨i, -⟩ := hcov _ (hP₁ ⟨0, Nat.one_pos⟩)
+    exact absurd i.isLt (by omega)
+  · rcases Nat.lt_or_ge n 2 with hn2 | hn2
+    · omega
+    · obtain ⟨i₀, h₀⟩ := hcov₁ _ (hP ⟨0, by omega⟩)
+      obtain ⟨i₁, h₁⟩ := hcov₁ _ (hP ⟨1, by omega⟩)
+      have hi : i₀ = i₁ := Fin.ext (by have := i₀.isLt; have := i₁.isLt; omega)
+      subst hi
+      have := hdist ⟨0, by omega⟩ ⟨1, by omega⟩ (htrans _ _ _ h₀ (hsymm _ _ h₁))
+      exact (Nat.zero_ne_one (congrArg Fin.val this)).elim
 
 /-! ## Trace shadows (§1.2) -/
 
@@ -205,6 +237,65 @@ structure ShadowIso (L : Location S) (M T : RawConstellation signature)
 def ShadowEquiv (L : Location S) (M T : RawConstellation signature)
     (δ ε : PairDiagram L M T) : Prop :=
   Nonempty (ShadowIso L M T δ ε)
+
+/-! ## Shadow equivalence is symmetric and transitive
+
+Proved in `CaseTyped.ConsumerTests` (IC1), where Lemma B's counts are read as verdicts, and moved
+here, beside `ShadowIso` and `ShadowEquiv`, in the layering follow-up after D4 (the review of #484).
+-/
+
+section Equivalence
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **The inverse of a shadow isomorphism** (support; ledger S0.psh). -/
+def ShadowIso.symm {δ ε : PairDiagram L M T} (i : ShadowIso L M T δ ε) : ShadowIso L M T ε δ where
+  vertex := i.vertex.symm
+  edge := i.edge.symm
+  vertexLabel w lab := by
+    have h := i.vertexLabel (i.vertex.backward w) lab
+    rw [i.vertex.rightInv] at h
+    exact h.symm
+  edgeEnds e := by
+    obtain ⟨c, hc⟩ := i.edgeEnds (i.edge.backward e)
+    refine ⟨c, fun b => ?_⟩
+    obtain ⟨h1, h2⟩ := hc (b ^^ c)
+    rw [Bool.xor_assoc, Bool.xor_self, Bool.xor_false, i.edge.rightInv] at h1 h2
+    exact ⟨by show i.vertex.backward _ = _; rw [← h1, i.vertex.leftInv]; rfl,
+      fun lab => (h2 lab).symm⟩
+
+/-- **The composite of two shadow isomorphisms** (support; ledger S0.psh). -/
+def ShadowIso.trans {δ γ ε : PairDiagram L M T} (i : ShadowIso L M T δ γ)
+    (i' : ShadowIso L M T γ ε) : ShadowIso L M T δ ε where
+  vertex := i.vertex.trans i'.vertex
+  edge := i.edge.trans i'.edge
+  vertexLabel v lab := (i.vertexLabel v lab).trans (i'.vertexLabel _ lab)
+  edgeEnds e := by
+    obtain ⟨c₁, hc₁⟩ := i.edgeEnds e
+    obtain ⟨c₂, hc₂⟩ := i'.edgeEnds (i.edge.forward e)
+    refine ⟨c₁ ^^ c₂, fun b => ?_⟩
+    obtain ⟨v₁, e₁⟩ := hc₁ b
+    obtain ⟨v₂, e₂⟩ := hc₂ (b ^^ c₁)
+    rw [Bool.xor_assoc] at v₂ e₂
+    refine ⟨?_, fun lab => (e₁ lab).trans (e₂ lab)⟩
+    show i'.vertex.forward (i.vertex.forward _) = _
+    rw [v₁, v₂]
+    rfl
+
+/-- **Shadow equivalence is symmetric** (support; ledger S0.psh). -/
+theorem ShadowEquiv.symm {δ ε : PairDiagram L M T} (h : ShadowEquiv L M T δ ε) :
+    ShadowEquiv L M T ε δ :=
+  let ⟨i⟩ := h
+  ⟨i.symm⟩
+
+/-- **Shadow equivalence is transitive** (support; ledger S0.psh). -/
+theorem ShadowEquiv.trans {δ γ ε : PairDiagram L M T} (h : ShadowEquiv L M T δ γ)
+    (h' : ShadowEquiv L M T γ ε) : ShadowEquiv L M T δ ε :=
+  let ⟨i⟩ := h
+  let ⟨i'⟩ := h'
+  ⟨i.trans i'⟩
+
+end Equivalence
 
 /-! ## The two counts (requirement 4) -/
 

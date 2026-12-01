@@ -8,9 +8,10 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module carries B16–B18, B20 and B23 of the plan
 (issuecomment-7284732686, §1.1), and R00's sequent convention, transported (§2, "Re-instantiated":
-`interp`, `tests`, `tensor`, the local `par`, `placedTests`, `placed` and `sequent`). Definitions
-only; that a type's members are `T_τ`, the co-points and "member iff exhaustive" are targets
-(`CaseTyped.Targets`), never definitions (decision of 30 November 2026, requirement 1).
+`interp`, `tests`, `tensor`, the local `par`, `placedTests`, `placed` and `sequent`). Definitions,
+and the symmetry and transitivity of `≃_c`; that a type's members are `T_τ`, the co-points and
+"member iff exhaustive" are targets (`CaseTyped.Targets`), never definitions (decision of 30
+November 2026, requirement 1).
 
 **What it defines.**
 - *Types* (B16): `caseType τ ℓ`, the members, by the pole, of the biorthogonal of the basis
@@ -28,6 +29,11 @@ only; that a type's members are `T_τ`, the co-points and "member iff exhaustive
   the root placement, A and B the sorts of `a` and `b`, the home of the arrows of `M_c^gen` (B23),
   whose case-defined arrows are `CaseArrow κ a b`: R_c-admissible members, up to `≃_c`. `C_c`'s
   `⅋`-products are formulas `.par`, kept apart by the sequent's placement, which covers them.
+
+**What it proves.** `≃_c` is symmetric and transitive (`EquivC.symm`, `EquivC.trans`), pointwise
+from `↔`. Proved in `CaseTyped.CoPoints` (IC2) and moved here, beside `EquivC`, in the layering
+follow-up after D4 (the review of #484): IC3–IC6 and the copy law use them too. Its reflexivity is
+`Iff.rfl` at each test, stated by no lemma.
 
 **Choices made here.**
 - *Roles in the connectives*: a negation of members gives tests (`testsOf`) and a negation of tests
@@ -63,7 +69,8 @@ these are the targets `interpDualC`, `testsDualC`, `b18TestFamilies` and `arrowS
 **Ledger** (plan §4). Scope: base. Supplied here: S0.pres (B16; TFa brief l. 14; VH report
 ll. 203–210), S0.interface (B17, B20; TFa brief ll. 7, 97, 103), S0.sequent (B18, B23; TFa record
 7230024791 §1; H report ll. 472–479; TFa brief ll. 28, 98–102; R00's `interp`, `tests`, `tensor`,
-`par`, `placedTests`, `placed` and `sequent`). Generated here: nothing.
+`par`, `placedTests`, `placed` and `sequent`). Support, proved: `EquivC.symm` and `EquivC.trans`
+(S0.interface), with the rows they had in `CaseTyped.CoPoints`. Generated here: nothing.
 
 **Imports.** `CaseTyped.Shadows`; `LocalisedStellar.Interpretation`, for R00's `generators`; through
 them R00's syntax (`Formula`, `SequentVertex`, `Placement`, `rootPlacement`, `child`).
@@ -97,6 +104,18 @@ def pointsOf (ℓ : StableSite) (X : SortCtx S → Term signature → Prop) : Pr
 interface test at `L` (TFa brief l. 103; H report l. 7). -/
 def EquivC (L : Location S) (f g : RawConstellation signature) : Prop :=
   ∀ T, TestUniverse L T → (PSh L f T ↔ PSh L g T)
+
+/-- **`≃_c` is symmetric** (support; ledger S0.interface). Moved here from `CaseTyped.CoPoints` in
+the layering follow-up after D4 (the review of #484), beside `EquivC`. -/
+theorem EquivC.symm {S : SortSignature} {L : Location S} {f g : RawConstellation signature}
+    (h : EquivC L f g) : EquivC L g f :=
+  fun T hT => (h T hT).symm
+
+/-- **`≃_c` is transitive** (support; ledger S0.interface). Moved here from `CaseTyped.CoPoints`,
+with `EquivC.symm`. -/
+theorem EquivC.trans {S : SortSignature} {L : Location S} {f g k : RawConstellation signature}
+    (h : EquivC L f g) (h' : EquivC L g k) : EquivC L f k :=
+  fun T hT => (h T hT).trans (h' T hT)
 
 /-! ## Sequents (B18), R00's convention transported -/
 
