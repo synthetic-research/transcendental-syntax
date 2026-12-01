@@ -18,7 +18,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   after the review of #474, issuecomment-7288615250): a typed interface test with no `−` ray at the
   site (`NoMinusRayAt`), against a point, is, up to pads, a disjoint family `G` of one-ray consumers
   and `k` blank stars, and the shadow classes number `[G = ∅ or t unifies with a guard] + k`. For
-  every test of the universe the statement is false (`Fixtures.fixtureNegativeSingleton`).
+  every test of the universe the statement is false (`Fixtures.fixtureNegativeSingleton`). Proved
+  in wave 2, in `CaseTyped.ConsumerTests` (`lemmaB_holds`).
 - `negativeTestRejection` (IC1's other branch; G0.lemmaB; the same correction): at `{o : τ}`, a test
   with a `−` ray at `o` has no `+` ray there, and every point fails it, with at least two shadow
   classes.
@@ -107,11 +108,13 @@ fixtures restate script verdicts; that the definitions reproduce them is what th
 them, elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton` in
 `CaseTyped.PointTests`, and `polarGalois` in `CaseTyped.Roles`, which also proves what the other
 role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseTyped.Symmetry`, and
-`b18TestFamilies` and `arrowSequentTests`, in `CaseTyped.Roles`.
+`b18TestFamilies` and `arrowSequentTests`, in `CaseTyped.Roles`. Wave 2 proves `lemmaB`, in
+`CaseTyped.ConsumerTests`.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
-`CaseTyped.PointTests`, `CaseTyped.Roles` or `CaseTyped.Symmetry` proves them): `lemmaB` and
-`negativeTestRejection` (G0.lemmaB, the latter proved), `copoints` (G0.copoints), `typeMembers`
+`CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry` or `CaseTyped.ConsumerTests`
+proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved), `copoints`
+(G0.copoints), `typeMembers`
 (G0.members), `biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness`
 (G3.exact, stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and `copyLawExecutions`
 (G1.D4), `dEqualsDc` (G0.DDc), and `polarGalois`, `pshSymm`, `b18TestFamilies` and
@@ -156,9 +159,10 @@ def theorem2Formula (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) 
 
 /-! ## The targets (plan §3, Gate 0) -/
 
-/-- **IC1, Lemma B, for the tests with no `−` ray at the site** (target; ledger G0.lemmaB; TFa
-record 7230024791 §1, "Why (Lemma B, checked)", as corrected on 30 November 2026 after the review of
-#474, issuecomment-7288615250; TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface
+/-- **IC1, Lemma B, for the tests with no `−` ray at the site** (target, proved in
+`CaseTyped.ConsumerTests`: `lemmaB_holds`; ledger G0.lemmaB; TFa record 7230024791 §1, "Why
+(Lemma B, checked)", as corrected on 30 November 2026 after the review of #474,
+issuecomment-7288615250; TFb's §1.7): against a point `[−o(t)]`, `t ∈ T_τ`, a typed interface
 test at `{o : τ}` with no `−` ray at `o` (`NoMinusRayAt`), the pair in `𝒰_c` (typing and H3_c), is,
 up to pads and renaming, a family `G` of one-ray consumers with pairwise non-unifiable guards
 together with `k` blank stars, and the pair has `[G = ∅, or t unifies with a guard of G] + k`
