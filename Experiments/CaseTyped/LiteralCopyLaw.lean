@@ -895,6 +895,163 @@ theorem parClasses_padFree_of_starRel (hρ₀i : ρ₀.map (rootSite 0) = leafSi
   simp only [List.length_cons, List.length_nil] at hsz
   omega
 
+/-- **The payloads of the `⅋` pair's classes through one determinate star, matched by one
+permutation** (support; ledger S0.exec; DT report l. 294): each solution renames the star's
+variables (`oneCut_renaming`, `copyCut_renaming`), so a permutation takes the first class's
+renaming of the input payload's variables to the second's; the output payload's variables are
+among them, and the two copies agree on them, since `δ_A` gives them one input payload. -/
+theorem parClasses_payloads (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ₁ : LinkDiagram (oneCutUnion b f [leafSite 3 .left, leafSite 3 .right]) DualD}
+    (hsat₁ : δ₁.Saturated) (u₁ : ScopedEquation.PrincipalFamilySolution δ₁.equation)
+    {w₀ w₁ w₂ : Fin δ₁.graph.vertexCount} {k : Nat} (hw₀ : δ₁.map.vertex w₀ = 4 * k)
+    (hk : (f k).isSome = true) (hw₁ : δ₁.map.vertex w₁ = 2) (hw₂ : δ₁.map.vertex w₂ = 1)
+    (hwc : ∀ v, v = w₀ ∨ v = w₁ ∨ v = w₂)
+    {δ₂ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hsat₂ : δ₂.Saturated)
+    (u₂ : ScopedEquation.PrincipalFamilySolution δ₂.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ₂.graph.vertexCount} (hv₀ : δ₂.map.vertex v₀ = 4 * k + 1)
+    (hv₁ : δ₂.map.vertex v₁ = 2) (hv₂ : δ₂.map.vertex v₂ = 0) (hv₃ : δ₂.map.vertex v₃ = 6)
+    (hv₄ : δ₂.map.vertex v₄ = 4 * k + 3) (hvc : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄)
+    (hdet : ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x) :
+    ∃ ν : VariablePermutation, ∀ j j' c ℓ w w',
+      (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, []))).2 j =
+          LocalisedStellar.siteRay c ℓ w →
+        (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))).2 j' =
+          LocalisedStellar.siteRay c ℓ w' → Term.rename ν.forward w = w' := by
+  have houts : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by decide
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hk
+  have hsub := hdet p₀ q₀ π₀ t₀ hp₀ hq₀
+  obtain ⟨μ₁, hμ₁⟩ := oneCut_renaming hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc
+  obtain ⟨μ₂, hμ₂, -⟩ := copyCut_renaming hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hk hv₁ hv₂
+    hv₃ hv₄
+  obtain ⟨ν, hν⟩ := exists_perm_of_renamings π₀ hμ₁ hμ₂
+  have hπ : Term.rename ν.forward (Term.subst (δ₁.solutionAt u₁ w₀) π₀) =
+      Term.subst (δ₂.solutionAt u₂ v₀) π₀ := by
+    rw [SourceDualDescent.rename_subst]
+    exact Term.subst_congr_hasVar _ _ hν
+  have ht : Term.rename ν.forward (Term.subst (δ₁.solutionAt u₁ w₀) t₀) =
+      Term.subst (δ₂.solutionAt u₂ v₀) t₀ := by
+    rw [SourceDualDescent.rename_subst]
+    exact Term.subst_congr_hasVar _ _ fun y hy => hν y (hsub y hy)
+  have hhub := copyCut_hub_eq hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hp₀
+  have h04 : Term.subst (δ₂.solutionAt u₂ v₀) t₀ = Term.subst (δ₂.solutionAt u₂ v₄) t₀ :=
+    Term.subst_congr_hasVar _ _ fun y hy =>
+      eq_of_subst_eq_of_hasVar (hhub.1.symm.trans hhub.2) (hsub y hy)
+  refine ⟨ν, fun j j' c ℓ w w' hj hj' => ?_⟩
+  rcases oneCut_siteRay_cases hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc hp₀ hq₀ hj with
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, -, rfl⟩ <;>
+  rcases copyCut_siteRay_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hk hv₁ hv₂ hv₃ hv₄ hvc
+      hp₀ hq₀ hj' with ⟨hc, -, rfl⟩ | ⟨hc, -, rfl⟩ | ⟨hc, -, rfl⟩
+  · exact hπ
+  · cases hc
+  · cases hc
+  · cases hc
+  · exact ht
+  · exact ht.trans h04
+
+/-- **Classes of the `⅋` pair through one determinate star with no pad are variants** (support;
+ledger S0.exec; DT report l. 294): both have the shape with the outputs `(3, [l])`, `(3, [r])`,
+their rays are all site rays, and one permutation matches their payloads (`parClasses_payloads`).
+-/
+theorem parClasses_variant (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ₁ : LinkDiagram (oneCutUnion b f [leafSite 3 .left, leafSite 3 .right]) DualD}
+    (hsat₁ : δ₁.Saturated) (u₁ : ScopedEquation.PrincipalFamilySolution δ₁.equation)
+    {w₀ w₁ w₂ : Fin δ₁.graph.vertexCount} {k : Nat} (hw₀ : δ₁.map.vertex w₀ = 4 * k)
+    (hk : (f k).isSome = true) (hw₁ : δ₁.map.vertex w₁ = 2) (hw₂ : δ₁.map.vertex w₂ = 1)
+    (hwc : ∀ v, v = w₀ ∨ v = w₁ ∨ v = w₂)
+    {δ₂ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hδ₂ : δ₂.CorrectSaturated)
+    (u₂ : ScopedEquation.PrincipalFamilySolution δ₂.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ₂.graph.vertexCount} (hv₀ : δ₂.map.vertex v₀ = 4 * k + 1)
+    (hv₁ : δ₂.map.vertex v₁ = 2) (hv₂ : δ₂.map.vertex v₂ = 0) (hv₃ : δ₂.map.vertex v₃ = 6)
+    (hv₄ : δ₂.map.vertex v₄ = 4 * k + 3) (hvc : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄)
+    (hdet : ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x)
+    (hpad : ∀ p r, f.rayRef k p = some r → ¬ PlainTerm r) :
+    (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, []))).Variant
+      (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))) := by
+  have houts : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by decide
+  obtain ⟨ν, hν⟩ := parClasses_payloads hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc
+    hδ₂.2 u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hvc hdet
+  refine variant_of_starShape_sites (oneCut_starShape hA hf hne houts (by decide) hsat₁ u₁)
+    (copyCut_starShape hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂ u₂) (fun j => ?_) (fun j => ?_) ν hν
+  · rcases oneCut_ray_cases hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc j with h | ⟨-, p, r, hr, hpl⟩
+    · exact h
+    · exact absurd hpl (hpad p r hr)
+  · rcases copyCut_ray_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂.2 u₂ hv₀ hk hv₁ hv₂ hv₃ hv₄ hvc j with
+      h | ⟨-, p, r, hr, hpl⟩
+    · exact h
+    · exact absurd hpl (hpad p r hr)
+
+/-- **The positions of a star with its plain rays erased are site rays, when its other rays are**
+(support; ledger S0.interface). -/
+theorem isSiteRayPos_eraseStar {s : RawStar signature}
+    (h : ∀ i, IsSiteRayPos s i ∨ PlainTerm (s.2 i)) (j : Fin (LocalisedStellar.eraseStar s).1) :
+    IsSiteRayPos (LocalisedStellar.eraseStar s) j := by
+  obtain ⟨i, hi, hP⟩ := starKeep_ray j
+  rcases h i with ⟨c, ℓ, t, ht⟩ | hpl
+  · exact ⟨c, ℓ, t, hi.trans ht⟩
+  · exact absurd hpl hP
+
+/-- **Classes of the `⅋` pair through one determinate star are variants once their plain rays
+are erased** (support; ledger S0.exec; VDT report l. 291, "Each pair is ~E iff no output has a
+fresh variable"): pads allowed, the erased classes have the shape, only site rays, and the same
+permutation matches their payloads. -/
+theorem parClasses_variant_erased (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ₁ : LinkDiagram (oneCutUnion b f [leafSite 3 .left, leafSite 3 .right]) DualD}
+    (hsat₁ : δ₁.Saturated) (u₁ : ScopedEquation.PrincipalFamilySolution δ₁.equation)
+    {w₀ w₁ w₂ : Fin δ₁.graph.vertexCount} {k : Nat} (hw₀ : δ₁.map.vertex w₀ = 4 * k)
+    (hk : (f k).isSome = true) (hw₁ : δ₁.map.vertex w₁ = 2) (hw₂ : δ₁.map.vertex w₂ = 1)
+    (hwc : ∀ v, v = w₀ ∨ v = w₁ ∨ v = w₂)
+    {δ₂ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hδ₂ : δ₂.CorrectSaturated)
+    (u₂ : ScopedEquation.PrincipalFamilySolution δ₂.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ₂.graph.vertexCount} (hv₀ : δ₂.map.vertex v₀ = 4 * k + 1)
+    (hv₁ : δ₂.map.vertex v₁ = 2) (hv₂ : δ₂.map.vertex v₂ = 0) (hv₃ : δ₂.map.vertex v₃ = 6)
+    (hv₄ : δ₂.map.vertex v₄ = 4 * k + 3) (hvc : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄)
+    (hdet : ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x) :
+    (LocalisedStellar.eraseStar (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, [])))).Variant
+      (LocalisedStellar.eraseStar
+        (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])))) := by
+  have houts : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by decide
+  obtain ⟨ν, hν⟩ := parClasses_payloads hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc
+    hδ₂.2 u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hvc hdet
+  have hkeep : ∀ c ℓ w, (fun t => ¬ PlainTerm t) (LocalisedStellar.siteRay c ℓ w) :=
+    fun _ _ _ => LocalisedStellar.siteRay_not_plain
+  refine variant_of_starShape_sites
+    ((oneCut_starShape hA hf hne houts (by decide) hsat₁ u₁).starKeep hkeep)
+    ((copyCut_starShape hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂ u₂).starKeep hkeep)
+    (isSiteRayPos_eraseStar fun i => ?_) (isSiteRayPos_eraseStar fun i => ?_) ν
+    fun j j' c ℓ w w' hj hj' => ?_
+  · rcases oneCut_ray_cases hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc i with h | ⟨hpl, -⟩
+    · exact .inl h
+    · exact .inr hpl
+  · rcases copyCut_ray_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂.2 u₂ hv₀ hk hv₁ hv₂ hv₃ hv₄ hvc i with
+      h | ⟨hpl, -⟩
+    · exact .inl h
+    · exact .inr hpl
+  · obtain ⟨i, hi, -⟩ := starKeep_ray j
+    obtain ⟨i', hi', -⟩ := starKeep_ray j'
+    exact hν i i' c ℓ w w' (hi.symm.trans hj) (hi'.symm.trans hj')
+
 end ParClasses
 
 end TranscendentalSyntax.MLL.CaseTyped
