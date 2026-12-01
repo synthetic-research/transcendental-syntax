@@ -27,6 +27,14 @@ it (§3, "P2 / next-target correction"): it proves the target `partialMapsRealis
   an instance of `u c` under some context typing the star, so under `Γ c` too
   (`instanceSet_of_unifiable`, with `genValue` at the variables `u c` does not hold); backwards, an
   instance of `u x` under `Γ x` is one of the star of `x`. Hence `partialMapsRealised_holds`.
+- *The correspondence* (`candidateClasses_correspond`; DT report §0, l. 46, and §1.5, ll. 221–222):
+  with D1-b (`equivC_iff_arrowRel`) and D1-c's first half (`exists_instanceSet_fibre`,
+  `exhaustiveAt_iff_arrowRel`), `f ↦ R_f` induces a bijection from the `≃_c`-classes of non-empty
+  R_c-shaped candidates onto the nonempty partial maps `V_A ⇀ Real⁺(B)`, given by their graphs
+  (`RealPlusPartialMap`), and from the classes of the exhaustive ones onto the total maps. Its
+  parts: `R_f` is such a map (`realPlusPartialMap_arrowRel`), and every nonempty such map is some
+  `R_f` (`exists_rcShaped_of_realPlusPartialMap`, which presents the graph as a list, a sublist of
+  `genValues A`, and applies the ground split).
 
 **Source contract.**
 - DT's final report: l. 16 (`Real⁺(B) = {⟦t⟧ : t ∈ T_B}`), ll. 14–15 (`Graph(f)`, `R_f`), §0,
@@ -54,18 +62,32 @@ it (§3, "P2 / next-target correction"): it proves the target `partialMapsRealis
   (`RawConstellation.ofList`).
 - *Its sort contexts*: the star of `c` is typed by `Γ c`, the context of the partial map's
   presentation; the guard `c`, closed, needs none.
+- *A partial map is given by its graph* in the correspondence (`RealPlusPartialMap`): the inputs it
+  relates are its domain, and the outputs related to one of them its value there, an instance set
+  of a term of `T_B`. `Real⁺(B)` has nonempty sets only, so the graph determines the map. The
+  target `partialMapsRealised` takes a presentation instead (a list of inputs, a term and a context
+  at each), which a proof can read without choice.
 
-**Choice.** None: every declaration here rests on `propext` and `Quot.sound` alone.
+**Choice.** `exists_rcShaped_of_realPlusPartialMap` uses `Classical.choice`: it chooses the graph's
+domain and a term for each of its values. `candidateClasses_correspond` uses it too, through that
+theorem and D1-b's `equivC_iff_arrowRel`. Every other declaration here rests on `propext` and
+`Quot.sound` alone: the nonempty relation, the ground split with its shape and typing, its
+relation, `partialMapsRealised_holds` and `realPlusPartialMap_arrowRel`.
 
 **Ledger** (plan §4). Scope: base. Generated here: `exists_arrowRel_of_rcShaped`,
-`arrowRel_groundSplit_iff` and `partialMapsRealised_holds` (G1.rel, given S0.*). Support: the ground
-split and its shape (S0.sequent) and typing (S0.universe). Supplied here: nothing.
+`arrowRel_groundSplit_iff`, `partialMapsRealised_holds`, `realPlusPartialMap_arrowRel`,
+`exists_rcShaped_of_realPlusPartialMap` and `candidateClasses_correspond` (G1.rel, given S0.*).
+Support: the ground split and its shape (S0.sequent) and typing (S0.universe), and
+`RealPlusPartialMap` (G1.rel). Supplied here: nothing.
 
-**Imports.** `CaseTyped.ArrowRelations`, for the relation's ground instances
+**Imports.** `CaseTyped.ArrowRelations`, for D1-b (`equivC_iff_arrowRel`), D1-c's first half
+(`exists_instanceSet_fibre`, `exhaustiveAt_iff_arrowRel`), the relation's ground instances
 (`exists_starGround_of_closedSorted`, `arrowRel_of_starGround`) and its values
 (`isValue_of_arrowRel`); through it `CaseTyped.ArrowPlacement` (`arrowShape_of_rcShaped`, the shape
-converse `rcShaped_of_arrowShape`, the arrows' location) and `CaseTyped.CoPoints` (`genValue`,
-`instanceSet_of_unifiable`). `CaseTyped.PointBiorthogonals`, for `eq_of_unifiable_values`.
+converse `rcShaped_of_arrowShape`, the arrows' location), `CaseTyped.CoPoints` (`genValue`,
+`instanceSet_of_unifiable`) and F1's `CaseTyped.Grounding` (`SortOracle.gen`).
+`CaseTyped.PointBiorthogonals`, for `eq_of_unifiable_values` and the list of a generated type's
+values (`genValues`, `mem_genValues_iff`, `genValues_nodup`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -318,5 +340,143 @@ theorem partialMapsRealised_holds : partialMapsRealised :=
     ⟨_, rcShaped_groundSplit ha hb hne hnd hdom,
       ⟨0, occurs_groundSplit.mpr (List.length_pos_iff.mpr hne)⟩,
       fun _ _ => arrowRel_groundSplit_iff ha hb hdom⟩
+
+/-! ## The correspondence of candidate classes with the nonempty partial maps
+
+D1-c in full (DT report §1.5, ll. 221–222), with D1-b: the `≃_c`-classes of non-empty R_c-shaped
+candidates correspond one to one to the nonempty partial maps `V_A ⇀ Real⁺(B)`, and the
+exhaustive ones to the total maps. A partial map is given by its graph (`RealPlusPartialMap`). -/
+
+/-- **A partial map from `V_A` to `Real⁺(B)`, given by its graph** (support; ledger G1.rel; DT
+report l. 16, "Real⁺(B) = {⟦t⟧ : t ∈ T_B}", and l. 15, "R_f(c) = ⟦t_kρ⟧ for the unique k with
+c = π_kρ, and ∅ if there is none"): every input that `R` relates is a closed value of `A`, and the
+outputs `R` relates to it are the instance set of one term of `T_B`. The map's domain is the inputs
+`R` relates, and its value at one of them the outputs related to it, an element of `Real⁺(B)`;
+`Real⁺(B)` has nonempty sets only, so the graph determines the map, and each partial map
+`V_A ⇀ Real⁺(B)` has one graph. -/
+def RealPlusPartialMap (S : SortSignature) (A B : CaseSort S.Base)
+    (R : Term signature → Term signature → Prop) : Prop :=
+  ∀ x y₀, R x y₀ → IsValue S A x ∧
+    ∃ (Γ : SortCtx S) (u : Term signature), InT S Γ B u ∧ ∀ y, R x y ↔ InstanceSet S Γ u y
+
+section Correspondence
+
+/-- **The relation of an R_c-shaped candidate is a partial map from `V_A` to `Real⁺(B)`**
+(generated; ledger G1.rel, given S0.*; DT report l. 15 and §1.5, l. 222): its inputs are closed
+values of `A` (`isValue_of_arrowRel`), and its fibre at a related input is the instance set of one
+term of `T_B` (D1-c's first half, `exists_instanceSet_fibre`). -/
+theorem realPlusPartialMap_arrowRel {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)}
+    {a b : Nat} {A B : CaseSort S.Base} {f : RawConstellation signature} (ha : κ a = some A)
+    (hb : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f) :
+    RealPlusPartialMap S A B (ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f) :=
+  fun _ _ h => ⟨(isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+      (arrowLocation_sortAt_output.trans hb) h).1,
+    exists_instanceSet_fibre (arrowLocation_isCaseTyped ha hb).1 (arrowShape_of_rcShaped ha hb hf)
+      hf.splits (arrowLocation_sortAt_output.trans hb) h⟩
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base}
+
+/-- **Every nonempty partial map from `V_A` to `Real⁺(B)`, given by its graph, is the relation of a
+candidate** (generated; ledger G1.rel, given S0.*; DT report §1.5, l. 222): the target
+`partialMapsRealised` for the graph's presentation. Its domain, a set of closed values of `A`, is a
+sublist of `genValues A`, which lists `V_A` with no repetition (`mem_genValues_iff`,
+`genValues_nodup`), and a term of `T_B` presents each of its values. Choosing the domain and the
+terms uses `Classical.choice`. -/
+theorem exists_rcShaped_of_realPlusPartialMap (ha : κ a = some A) (hb : κ b = some B)
+    {R : Term signature → Term signature → Prop} (hR : RealPlusPartialMap genSignature A B R)
+    (hR₀ : ∃ x y, R x y) :
+    ∃ f, RcShaped κ (arrowPlacement a b) f ∧ (∃ k, (f k).isSome) ∧
+      ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+        R x y := by
+  classical
+  -- a presentation of the value at each input, chosen
+  have hpres : ∀ x, ∃ p : SortCtx genSignature × Term signature, (∃ y, R x y) →
+      InT genSignature p.1 B p.2 ∧ ∀ y, R x y ↔ InstanceSet genSignature p.1 p.2 y := by
+    intro x
+    by_cases hx : ∃ y, R x y
+    · obtain ⟨y₀, hy₀⟩ := hx
+      obtain ⟨-, Γ, t, ht, hiff⟩ := hR x y₀ hy₀
+      exact ⟨(Γ, t), fun _ => ⟨ht, hiff⟩⟩
+    · exact ⟨(fun _ => none, .var 0), fun h => absurd h hx⟩
+  let P : Term signature → SortCtx genSignature × Term signature := fun x =>
+    Classical.choose (hpres x)
+  have hP : ∀ x, (∃ y, R x y) → InT genSignature (P x).1 B (P x).2 ∧
+      ∀ y, R x y ↔ InstanceSet genSignature (P x).1 (P x).2 y := fun x =>
+    Classical.choose_spec (hpres x)
+  -- the domain, as a sublist of `genValues A`
+  let dom := (genValues A).filter fun c => decide (∃ y, R c y)
+  have hmem : ∀ c, c ∈ dom ↔ IsValue genSignature A c ∧ ∃ y, R c y := fun c => by
+    rw [List.mem_filter, mem_genValues_iff, decide_eq_true_iff]
+  have hdom : ∀ c ∈ dom, IsValue genSignature A c ∧ InT genSignature (P c).1 B (P c).2 :=
+    fun c hc => ⟨((hmem c).mp hc).1, (hP c ((hmem c).mp hc).2).1⟩
+  obtain ⟨x₀, y₀, h₀⟩ := hR₀
+  have hne : dom ≠ [] := List.ne_nil_of_mem ((hmem x₀).mpr ⟨(hR x₀ y₀ h₀).1, y₀, h₀⟩)
+  have hnd : dom.Nodup := List.Nodup.sublist List.filter_sublist (genValues_nodup A)
+  refine ⟨groundSplit dom fun c => (P c).2, rcShaped_groundSplit ha hb hne hnd hdom,
+    ⟨0, occurs_groundSplit.mpr (List.length_pos_iff.mpr hne)⟩, fun x y => ?_⟩
+  rw [arrowRel_groundSplit_iff ha hb hdom, hmem]
+  constructor
+  · rintro ⟨⟨-, hx⟩, hy⟩
+    exact ((hP x hx).2 y).mpr hy
+  · intro h
+    exact ⟨⟨(hR x y h).1, y, h⟩, ((hP x ⟨y, h⟩).2 y).mp h⟩
+
+/-- **D1-c with D1-b: the candidate classes correspond one to one to the nonempty partial maps
+`V_A ⇀ Real⁺(B)`, and the exhaustive ones to the total maps** (generated; ledger G1.rel, given S0.*;
+DT report §0, l. 46, "Member classes correspond to total maps V_A → Real⁺(B), and candidate classes
+to partial maps", and §1.5, ll. 221–222, Corollary D1-c; DT/GC record 7236434619 §1; the review of
+#488, §3, "P2 / next-target correction"), between generated types, at `{i : A, o : B}`. The map
+`f ↦ R_f`, on non-empty R_c-shaped candidates:
+1. sends each to a nonempty partial map `V_A ⇀ Real⁺(B)`, given by its graph
+   (`realPlusPartialMap_arrowRel`, `exists_arrowRel_of_rcShaped`);
+2. reaches every nonempty partial map (`exists_rcShaped_of_realPlusPartialMap`, by the ground split
+   of `partialMapsRealised`);
+3. identifies two candidates exactly when they are `≃_c` (D1-b, `equivC_iff_arrowRel`);
+4. sends exactly the exhaustive candidates to total maps (`exhaustiveAt_iff_arrowRel`);
+5. reaches every total map with an exhaustive candidate, the nonempty domain being automatic, since
+   `V_A` is inhabited (`genValue`).
+
+By 1–3 it induces a bijection from the `≃_c`-classes of non-empty R_c-shaped candidates onto the
+nonempty partial maps `V_A ⇀ Real⁺(B)`; by 3–5 this restricts to one from the classes of the
+exhaustive candidates onto the total maps (exhaustiveness is `≃_c`-invariant, by 3 and 4). The
+empty partial map is no candidate's relation (1). These are candidate classes, not the arrows of
+`M_c^gen`: which constellations are the members of `⊢ A^⊥, B` is D1-a, and no hom-set, fullness or
+composition is claimed (the review of #488, §3). -/
+theorem candidateClasses_correspond (ha : κ a = some A) (hb : κ b = some B) :
+    (∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
+      RealPlusPartialMap genSignature A B
+          (ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f) ∧
+        ∃ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y) ∧
+    (∀ R, RealPlusPartialMap genSignature A B R → (∃ x y, R x y) →
+      ∃ f, RcShaped κ (arrowPlacement a b) f ∧ (∃ k, (f k).isSome) ∧
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          R x y) ∧
+    (∀ f g, RcShaped κ (arrowPlacement a b) f → RcShaped κ (arrowPlacement a b) g →
+      (∃ k, (f k).isSome) → (∃ k, (g k).isSome) →
+      (EquivC (arrowLocation κ a b) f g ↔
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)) ∧
+    (∀ f, RcShaped κ (arrowPlacement a b) f →
+      (ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f ↔
+        ∀ c, IsValue genSignature A c →
+          ∃ d, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c d)) ∧
+    (∀ R, RealPlusPartialMap genSignature A B R → (∀ c, IsValue genSignature A c → ∃ d, R c d) →
+      ∃ f, RcShaped κ (arrowPlacement a b) f ∧ (∃ k, (f k).isSome) ∧
+        ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f ∧
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          R x y) := by
+  refine ⟨fun f hf hf₀ => ⟨realPlusPartialMap_arrowRel ha hb hf, exists_arrowRel_of_rcShaped ha hb
+      hf hf₀⟩, fun R hR hR₀ => exists_rcShaped_of_realPlusPartialMap ha hb hR hR₀,
+    fun f g hf hg hf₀ hg₀ => equivC_iff_arrowRel SortOracle.gen ha hb hf hg hf₀ hg₀,
+    fun f hf => exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped ha hb hf), fun R hR htot => ?_⟩
+  obtain ⟨d₀, hd₀⟩ := htot _ (isValue_genValue A)
+  obtain ⟨f, hf, hf₀, hfR⟩ := exists_rcShaped_of_realPlusPartialMap ha hb hR ⟨_, d₀, hd₀⟩
+  refine ⟨f, hf, hf₀, (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped ha hb hf)).mpr
+    fun c hc => ?_, hfR⟩
+  obtain ⟨d, hd⟩ := htot c hc
+  exact ⟨d, (hfR c d).mpr hd⟩
+
+end Correspondence
 
 end TranscendentalSyntax.MLL.CaseTyped
