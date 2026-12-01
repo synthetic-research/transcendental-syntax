@@ -37,8 +37,8 @@ proved yet."
   R_c-admissible arrow iff every fibre of `R_f` has at most one element, the copy law alone. So in
   that reading, admissibility without exhaustiveness (choice 4 of the review of #474), the second
   arm is not equivalent to the others: a partial determinate arrow, as `[+i(inl(⋆)), −o(⋆)]` at
-  `1+1 → 1`, is R_c-admissible and `≃_c` to itself, and fails the discard law (a hand
-  counterexample here).
+  `1+1 → 1`, is R_c-admissible and `≃_c` to itself, and fails the discard law (calibrated in
+  `CaseTyped.DeterminacyCalibration`, `calPartialArrow_admissible_not_totalFunction`).
 - *The K3 analogue* (`equivC_caseArrow_iff_member`, `equivC_caseArrow_iff_member_copyLaw`, with
   `caseArrow_functional`; DT report ll. 330–331, "M_c^gen(A,B) = (members satisfying the copy
   law)/≃_c"): a non-empty R_c-shaped `f` is `≃_c` to an arrow of `M_c^gen` iff it is a member of
