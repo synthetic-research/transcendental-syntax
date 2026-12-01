@@ -983,4 +983,347 @@ theorem splitsWellShaped_of_inputs (O : SortOracle S) {L : Location S} {i : Stab
   have hw0 : w 0 = w' 0 := by rw [← hwg jg g hjg, ← hwg' jg' g' hjg', heq]
   exact hne' (hinj k k' s s' w w' hs hs' hw hw' hw0)
 
+/-! ## The hubs: stars with one `+` ray and one `−` ray -/
+
+/-- **The star `[+a(s), −b(t)]`** (support; ledger S1.syntax): the shape of the projections and of
+the diagonal (`projFirstStar_eq`, `projSecondStar_eq`, `diagStar_eq`). -/
+def twoRayStar (a : StableSite) (s : Term signature) (b : StableSite) (t : Term signature) :
+    RawConstellation signature :=
+  RawConstellation.ofList [listStar [LocalisedStellar.siteRay true a s,
+    LocalisedStellar.siteRay false b t]]
+
+theorem projFirstStar_eq (p q : StableSite) :
+    projFirstStar p q = twoRayStar p (pairTerm X (.var 1)) q X := rfl
+
+theorem projSecondStar_eq (p q : StableSite) :
+    projSecondStar p q = twoRayStar p (pairTerm X (.var 1)) q (.var 1) := rfl
+
+theorem diagStar_eq (i o : StableSite) : diagStar i o = twoRayStar i X o (pairTerm X X) := rfl
+
+section TwoRay
+
+variable {a b : StableSite} {s t : Term signature}
+
+theorem twoRayStar_rayRef {k p : Nat} {x : Term signature}
+    (h : (twoRayStar a s b t).rayRef k p = some x) :
+    k = 0 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true a s) ∨
+      (p = 1 ∧ x = LocalisedStellar.siteRay false b t)) := by
+  unfold twoRayStar at h
+  rw [rayRef_ofList_listStar] at h
+  by_cases hk : k = 0
+  · rw [ite_eq_left hk] at h
+    refine ⟨hk, ?_⟩
+    match p, h with
+    | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+    | 1, h => exact .inr ⟨rfl, (Option.some.inj h).symm⟩
+    | _ + 2, h => simp at h
+  · rw [ite_eq_right hk] at h
+    cases h
+
+theorem twoRayStar_rayRef_zero :
+    (twoRayStar a s b t).rayRef 0 0 = some (LocalisedStellar.siteRay true a s) := by
+  unfold twoRayStar
+  rw [rayRef_ofList_listStar]
+  rfl
+
+theorem twoRayStar_rayRef_one :
+    (twoRayStar a s b t).rayRef 0 1 = some (LocalisedStellar.siteRay false b t) := by
+  unfold twoRayStar
+  rw [rayRef_ofList_listStar]
+  rfl
+
+theorem twoRayStar_isSome {k : Nat} (h : (twoRayStar a s b t k).isSome = true) : k = 0 := by
+  cases k with
+  | zero => rfl
+  | succ k => simp [twoRayStar, RawConstellation.ofList] at h
+
+end TwoRay
+
+/-! ## The upstream hub chain `hub ⊎ K ⊎ Φ`
+
+The hub's `−` ray is cut against the arrow side's input: `f ∘ π_j` and `(f × f) ∘ Diag_A`. -/
+
+/-- **The arrow side of an upstream hub chain** (support; ledger S0.exec): every star holds one
+`+` ray at `w'`, its input, where the wire's `−` ray meets it; its other rays are `−` rays at sites
+apart from the cut and from the hub's free site `ℓh`, or pads; every payload plain. -/
+structure UpArrow (w w' : SequentVertex) (ℓh : StableSite) (Φ : RawConstellation signature) :
+    Prop where
+  /-- Its rays. -/
+  rays : ∀ j p x, Φ.rayRef j p = some x →
+    (∃ π, x = LocalisedStellar.siteRay true (.address w') π ∧ PlainTerm π) ∨
+      (∃ ℓ t, x = LocalisedStellar.siteRay false ℓ t ∧ PlainTerm t ∧ ℓ ≠ .address w ∧
+        ℓ ≠ .address w' ∧ ℓ ≠ ℓh) ∨ PlainTerm x
+  /-- An input in every star. -/
+  input : ∀ j, Occurs Φ j →
+    ∃ p π, Φ.rayRef j p = some (LocalisedStellar.siteRay true (.address w') π)
+  /-- One input in every star. -/
+  uniq : ∀ j p p' π π', Φ.rayRef j p = some (LocalisedStellar.siteRay true (.address w') π) →
+    Φ.rayRef j p' = some (LocalisedStellar.siteRay true (.address w') π') → p = p'
+
+/-- **The slots of an upstream hub chain** (support; ledger S0.exec): the arrow side's stars, the
+wire, the hub. -/
+def upSlot (k : Nat) : Nat := if k % 2 = 1 then 0 else if k = 2 then 1 else 2
+
+/-- **The boundary sites of an upstream hub chain** (support; ledger S0.exec): the arrow side's
+input `w'`, then the hub's output `w`. -/
+def upSite (w w' : SequentVertex) (j : Nat) : StableSite :=
+  if j = 0 then .address w' else .address w
+
+section Upstream
+
+variable {a : Nat} {w w' : SequentVertex} {ℓh : StableSite} {g h : Term signature}
+  {Φ : RawConstellation signature}
+
+theorem upSlot_arrow {k : Nat} (h₁ : k % 2 = 1) : upSlot k = 0 := by simp [upSlot, h₁]
+
+theorem upSite_cases {i : Nat} (hi : i + 1 < 3) :
+    (i = 0 ∧ upSite w w' i = .address w') ∨ (i = 1 ∧ upSite w w' i = .address w) := by
+  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+  · exact .inl ⟨rfl, rfl⟩
+  · exact .inr ⟨rfl, rfl⟩
+
+theorem upCut_rayRef_cases {k p : Nat} {x : Term signature}
+    (hx : (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef k p = some x) :
+    (k % 2 = 1 ∧ Φ.rayRef (k / 2) p = some x) ∨
+      (k = 2 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (.address w) X) ∨
+        (p = 1 ∧ x = LocalisedStellar.siteRay false (.address w') X))) ∨
+      (k = 0 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true ℓh g) ∨
+        (p = 1 ∧ x = LocalisedStellar.siteRay false (.address w) h))) := by
+  rw [cutUnion_rayRef] at hx
+  by_cases h₁ : k % 2 = 1
+  · rw [ite_eq_left h₁] at hx
+    exact .inl ⟨h₁, hx⟩
+  · rw [ite_eq_right h₁] at hx
+    by_cases h₂ : k % 4 = 0
+    · rw [ite_eq_left h₂] at hx
+      obtain ⟨hk, hp⟩ := twoRayStar_rayRef hx
+      exact .inr (.inr ⟨by omega, hp⟩)
+    · rw [ite_eq_right h₂] at hx
+      obtain ⟨hk, hp⟩ := wire_negAtom_rayRef a w w' hx
+      exact .inr (.inl ⟨by omega, hp⟩)
+
+theorem upCut_rayRef_arrow (j p : Nat) :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef (2 * j + 1) p =
+      Φ.rayRef j p := by
+  rw [cutUnion_rayRef, ite_eq_left (show (2 * j + 1) % 2 = 1 by omega),
+    show (2 * j + 1) / 2 = j by omega]
+
+theorem upCut_rayRef_wire_zero :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef 2 0 =
+      some (LocalisedStellar.siteRay true (.address w) X) := by
+  rw [cutUnion_rayRef, ite_eq_right (show ¬ 2 % 2 = 1 by decide),
+    ite_eq_right (show ¬ 2 % 4 = 0 by decide)]
+  exact wire_negAtom_rayRef_zero a w w'
+
+theorem upCut_rayRef_wire_one :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef 2 1 =
+      some (LocalisedStellar.siteRay false (.address w') X) := by
+  rw [cutUnion_rayRef, ite_eq_right (show ¬ 2 % 2 = 1 by decide),
+    ite_eq_right (show ¬ 2 % 4 = 0 by decide)]
+  exact wire_negAtom_rayRef_one a w w'
+
+theorem upCut_rayRef_hub_zero :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef 0 0 =
+      some (LocalisedStellar.siteRay true ℓh g) := by
+  rw [cutUnion_rayRef, ite_eq_right (show ¬ 0 % 2 = 1 by decide),
+    ite_eq_left (show 0 % 4 = 0 by decide)]
+  exact twoRayStar_rayRef_zero
+
+theorem upCut_rayRef_hub_one :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef 0 1 =
+      some (LocalisedStellar.siteRay false (.address w) h) := by
+  rw [cutUnion_rayRef, ite_eq_right (show ¬ 0 % 2 = 1 by decide),
+    ite_eq_left (show 0 % 4 = 0 by decide)]
+  exact twoRayStar_rayRef_one
+
+theorem upCut_isSome {k : Nat}
+    (hk : (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ k).isSome = true) :
+    (k % 2 = 1 ∧ (Φ (k / 2)).isSome = true) ∨ k = 2 ∨ k = 0 := by
+  rw [cutUnion_apply] at hk
+  by_cases h₁ : k % 2 = 1
+  · rw [ite_eq_left h₁] at hk
+    exact .inl ⟨h₁, hk⟩
+  · rw [ite_eq_right h₁] at hk
+    by_cases h₂ : k % 4 = 0
+    · rw [ite_eq_left h₂] at hk
+      have := twoRayStar_isSome hk
+      exact .inr (.inr (by omega))
+    · rw [ite_eq_right h₂] at hk
+      have := wire_negAtom_isSome a w w' hk
+      exact .inr (.inl (by omega))
+
+theorem upCut_isSome_arrow {j : Nat} (hj : (Φ j).isSome = true) :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ (2 * j + 1)).isSome = true := by
+  rw [cutUnion_apply, ite_eq_left (show (2 * j + 1) % 2 = 1 by omega),
+    show (2 * j + 1) / 2 = j by omega]
+  exact hj
+
+theorem upCut_isSome_wire :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ 2).isSome = true := by
+  rw [cutUnion_apply, ite_eq_right (show ¬ 2 % 2 = 1 by decide),
+    ite_eq_right (show ¬ 2 % 4 = 0 by decide)]
+  rfl
+
+theorem upCut_isSome_hub :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ 0).isSome = true := by
+  rw [cutUnion_apply, ite_eq_right (show ¬ 0 % 2 = 1 by decide),
+    ite_eq_left (show 0 % 4 = 0 by decide)]
+  rfl
+
+/-- **An upstream cut union is a site chain** (support; ledger S0.exec): the arrow side, the wire
+and the hub, linked at `w'` and at `w`. -/
+def upSiteChain (hΦ : UpArrow w w' ℓh Φ) (hne : ∃ j, Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h) :
+    SiteChain (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ) where
+  n := 3
+  slot := upSlot
+  site := upSite w w'
+  sgn _ := true
+  slot_lt k _ := by
+    unfold upSlot
+    split
+    · omega
+    · split <;> omega
+  nonempty i hi := by
+    rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl
+    · obtain ⟨j, hj⟩ := hne
+      exact ⟨2 * j + 1, upCut_isSome_arrow hj, upSlot_arrow (by omega)⟩
+    · exact ⟨2, upCut_isSome_wire, rfl⟩
+    · exact ⟨0, upCut_isSome_hub, rfl⟩
+  site_inj i j hi hj hij := by
+    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;>
+      rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
+    · rfl
+    · exact absurd hij.symm hww
+    · exact absurd hij hww
+    · rfl
+  shape k p x hx := by
+    rcases upCut_rayRef_cases hx with ⟨-, hΦx⟩ | ⟨-, ⟨-, rfl⟩ | ⟨-, rfl⟩⟩ |
+        ⟨-, ⟨-, rfl⟩ | ⟨-, rfl⟩⟩
+    · rcases hΦ.rays _ _ _ hΦx with ⟨π, rfl, hπ⟩ | ⟨ℓ, t, rfl, ht, -⟩ | hp
+      · exact .inr ⟨_, _, _, rfl, hπ⟩
+      · exact .inr ⟨_, _, _, rfl, ht⟩
+      · exact .inl hp
+    · exact .inr ⟨_, _, _, rfl, .var 0⟩
+    · exact .inr ⟨_, _, _, rfl, .var 0⟩
+    · exact .inr ⟨_, _, _, rfl, hg⟩
+    · exact .inr ⟨_, _, _, rfl, hh⟩
+  boundary k p bb i t hi hx := by
+    rcases upSite_cases (w := w) (w' := w') hi with ⟨rfl, hs⟩ | ⟨rfl, hs⟩ <;> rw [hs] at hx <;>
+      rcases upCut_rayRef_cases hx with ⟨h₁, hΦx⟩ | ⟨rfl, ⟨-, he⟩ | ⟨-, he⟩⟩ |
+        ⟨rfl, ⟨-, he⟩ | ⟨-, he⟩⟩
+    · rcases hΦ.rays _ _ _ hΦx with ⟨π, he, -⟩ | ⟨ℓ, t', he, -, -, h₂ℓ, -⟩ | hp
+      · obtain ⟨rfl, -, -⟩ := LocalisedStellar.siteRay_inj he
+        exact .inl ⟨upSlot_arrow h₁, rfl⟩
+      · obtain ⟨-, hs', -⟩ := LocalisedStellar.siteRay_inj he
+        exact absurd hs'.symm h₂ℓ
+      · exact absurd hp LocalisedStellar.siteRay_not_plain
+    · exact absurd (LocalisedStellar.siteRay_inj he).2.1.symm hww
+    · obtain ⟨rfl, -, -⟩ := LocalisedStellar.siteRay_inj he
+      exact .inr ⟨rfl, rfl⟩
+    · exact absurd (LocalisedStellar.siteRay_inj he).2.1.symm hℓw'
+    · exact absurd (LocalisedStellar.siteRay_inj he).2.1.symm hww
+    · rcases hΦ.rays _ _ _ hΦx with ⟨π, he, -⟩ | ⟨ℓ, t', he, -, h₁ℓ, -, -⟩ | hp
+      · exact absurd (LocalisedStellar.siteRay_inj he).2.1 hww
+      · obtain ⟨-, hs', -⟩ := LocalisedStellar.siteRay_inj he
+        exact absurd hs'.symm h₁ℓ
+      · exact absurd hp LocalisedStellar.siteRay_not_plain
+    · obtain ⟨rfl, -, -⟩ := LocalisedStellar.siteRay_inj he
+      exact .inl ⟨rfl, rfl⟩
+    · exact absurd (LocalisedStellar.siteRay_inj he).2.1 hww
+    · exact absurd (LocalisedStellar.siteRay_inj he).2.1.symm hℓw
+    · obtain ⟨rfl, -, -⟩ := LocalisedStellar.siteRay_inj he
+      exact .inr ⟨rfl, rfl⟩
+  opposite k p bb ℓ t k' p' t' hx hx' := by
+    by_cases h₁ : ℓ = .address w'
+    · exact ⟨0, by decide, h₁⟩
+    by_cases h₂ : ℓ = .address w
+    · exact ⟨1, by decide, h₂⟩
+    have quiet : ∀ {k p : Nat} {bb : Bool} {t : Term signature},
+        (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef k p =
+          some (LocalisedStellar.siteRay bb ℓ t) → bb = decide (ℓ = ℓh) := by
+      intro k p bb t hx
+      rcases upCut_rayRef_cases hx with ⟨-, hΦx⟩ | ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ |
+          ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩
+      · rcases hΦ.rays _ _ _ hΦx with ⟨π, he, -⟩ | ⟨ℓ', t', he, -, -, -, h₃⟩ | hp
+        · exact absurd (LocalisedStellar.siteRay_inj he).2.1 h₁
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          simp [h₃]
+        · exact absurd hp LocalisedStellar.siteRay_not_plain
+      · exact absurd (LocalisedStellar.siteRay_inj he).2.1 h₂
+      · exact absurd (LocalisedStellar.siteRay_inj he).2.1 h₁
+      · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+        simp
+      · exact absurd (LocalisedStellar.siteRay_inj he).2.1 h₂
+    have e₁ := quiet hx
+    have e₂ := quiet hx'
+    rw [← e₁] at e₂
+    cases bb <;> simp at e₂
+  unique k p p' bb i t t' hi hx hx' := by
+    by_cases hk : k % 2 = 1
+    · rw [← show 2 * (k / 2) + 1 = k by omega, upCut_rayRef_arrow] at hx hx'
+      rcases hΦ.rays _ _ _ hx with ⟨π, he, -⟩ | ⟨ℓ, t₁, he, -, h₁ℓ, h₂ℓ, -⟩ | hp
+      · obtain ⟨rfl, hs, rfl⟩ := LocalisedStellar.siteRay_inj he
+        rw [hs] at hx'
+        exact hΦ.uniq _ _ _ _ _ (hs ▸ hx) hx'
+      · obtain ⟨-, hs, -⟩ := LocalisedStellar.siteRay_inj he
+        rcases upSite_cases (w := w) (w' := w') hi with ⟨-, hs'⟩ | ⟨-, hs'⟩ <;> rw [hs'] at hs
+        · exact absurd hs.symm h₂ℓ
+        · exact absurd hs.symm h₁ℓ
+      · exact absurd hp LocalisedStellar.siteRay_not_plain
+    · have pos : ∀ {q : Nat} {t₀ : Term signature},
+          (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef k q =
+            some (LocalisedStellar.siteRay bb (upSite w w' i) t₀) → q = if bb then 0 else 1 := by
+        intro q t₀ hq
+        rcases upCut_rayRef_cases hq with ⟨h₁, -⟩ | ⟨-, ⟨rfl, he⟩ | ⟨rfl, he⟩⟩ |
+            ⟨-, ⟨rfl, he⟩ | ⟨rfl, he⟩⟩
+        · exact absurd h₁ hk
+        all_goals (obtain ⟨rfl, -, -⟩ := LocalisedStellar.siteRay_inj he; rfl)
+      rw [pos hx, pos hx']
+  right k hk hs := by
+    rcases upCut_isSome hk with ⟨h₁, hΦk⟩ | rfl | rfl
+    · obtain ⟨p, π, hp⟩ := hΦ.input _ hΦk
+      refine ⟨p, π, ?_⟩
+      rw [upSlot_arrow h₁, ← show 2 * (k / 2) + 1 = k by omega, upCut_rayRef_arrow]
+      exact hp
+    · exact ⟨0, X, upCut_rayRef_wire_zero⟩
+    · exact absurd hs (by decide)
+  left k hk hs := by
+    rcases upCut_isSome hk with ⟨h₁, -⟩ | rfl | rfl
+    · rw [upSlot_arrow h₁] at hs
+      exact absurd hs (Nat.lt_irrefl 0)
+    · exact ⟨1, X, upCut_rayRef_wire_one⟩
+    · exact ⟨1, h, upCut_rayRef_hub_one⟩
+  unify k j p q t u hjk hj hp hq := by
+    rcases upCut_isSome (RawConstellation.isSome_of_rayRef hp) with ⟨h₁, -⟩ | rfl | rfl
+    · have hj2 : j = 2 := by
+        rcases upCut_isSome (RawConstellation.isSome_of_rayRef hq) with ⟨h₁', -⟩ | h' | h'
+        · rw [upSlot_arrow h₁', upSlot_arrow h₁] at hjk
+          cases hjk
+        · exact h'
+        · subst h'
+          rw [upSlot_arrow h₁] at hjk
+          cases hjk
+      subst hj2
+      rcases upCut_rayRef_cases hq with ⟨h', -⟩ | ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ | ⟨h', -⟩
+      · exact absurd h' (by decide)
+      · rw [(LocalisedStellar.siteRay_inj he).2.2]
+        exact (LocalisedStellar.unifiable_X t).symm
+      · rw [(LocalisedStellar.siteRay_inj he).2.2]
+        exact (LocalisedStellar.unifiable_X t).symm
+      · exact absurd h' (by decide)
+    · rcases upCut_rayRef_cases hp with ⟨h', -⟩ | ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ | ⟨h', -⟩
+      · exact absurd h' (by decide)
+      · rw [(LocalisedStellar.siteRay_inj he).2.2]
+        exact LocalisedStellar.unifiable_X u
+      · rw [(LocalisedStellar.siteRay_inj he).2.2]
+        exact LocalisedStellar.unifiable_X u
+      · exact absurd h' (by decide)
+    · have h0 : upSlot 0 = 2 := rfl
+      rw [h0] at hjk
+      omega
+
+end Upstream
+
 end TranscendentalSyntax.MLL.CaseTyped
