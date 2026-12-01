@@ -1252,4 +1252,183 @@ theorem parExecutions_related (T : RawStar signature → RawStar signature)
 
 end ParExecutions
 
+/-! ## VDT's R1 in `⅋` form, and R2 -/
+
+section ParLaws
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The `⅋` pair's executions exist** (support; ledger S0.exec): `copyLawExecutions`'s, at the
+location of the copy law. -/
+theorem parPair_executions (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∃ E₁, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+        (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁) ∧
+      ∃ E₂, WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+        (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ := by
+  have houts : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by decide
+  let L : Location S := (Location.single (rootSite 0) A).union
+    ((Location.single (leafSite 3 .left) B).union (Location.single (leafSite 3 .right) B))
+  have hLi : L.sites (rootSite 0) := .inl rfl
+  have hLA : L.sortAt (rootSite 0) = some A := by simp [L, Location.union, Location.single]
+  have hLl : L.sites (leafSite 3 .left) := .inr (.inl rfl)
+  have hLlB : L.sortAt (leafSite 3 .left) = some B := by
+    simp [L, Location.union, Location.single, leafSite, rootSite]
+  have hLr : L.sites (leafSite 3 .right) := .inr (.inr rfl)
+  have hLrB : L.sortAt (leafSite 3 .right) = some B := by
+    simp [L, Location.union, Location.single, leafSite, rootSite]
+  have hLo : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right], L.sites ℓ ∧ L.sortAt ℓ = some B := by
+    intro ℓ hℓ
+    rcases List.mem_cons.mp hℓ with rfl | hℓ
+    · exact ⟨hLl, hLlB⟩
+    · rcases List.mem_singleton.mp hℓ with rfl
+      exact ⟨hLr, hLrB⟩
+  exact ⟨(oneCut_executions hMGU O K hinh hA hB hf hne houts hLi hLA hLo).1,
+    (copyCut_executions hMGU O K hinh hρ₀i hρ₀o hρ₁i hρ₁o hA hB hf hne hLi hLA hLl hLlB hLr
+      hLrB).1⟩
+
+/-- **VDT's R1 in `⅋` form, on the nose** (generated; ledger G1.D4, given S0.*, S1.syntax,
+S1.wire, L.hMGU; VDT report §2, l. 291: "For f ≠ ∅, each pair is ~ps iff f is pad-free and no
+output has a fresh variable"; DT report §1.8 (e), ll. 292–294; the review of #493, §3): with
+principal unifiers, for a non-empty R_c-shaped `f : A → B`, pads allowed, every execution of
+`δ_B ∘ f` is `~ps` to every execution of `(f ⅋ f) ∘ δ_A` iff `f` is pad-free and literally
+determinate. (⇒) the correspondence of a `~ps` pair matches each class of the first with the
+class of the second through the same star of `f` (`key_eq_of_starRel`); `~ps` counts the rays, so
+that star has two (`parClasses_padFree_of_starRel`), and a fresh output variable would be shared
+before the copy and separated after it (`parClasses_of_starRel`). (⇐) the classes through one star
+are variants (`parClasses_variant`), and the stars of `f` key both executions one-to-one
+(`parExecutions_related`). Each pair of classes, not only each pair of executions, is
+inequivalent when `f` fails: `parClasses_of_starRel` and `parClasses_padFree_of_starRel` hold of
+every class through a star with a pad or a fresh output variable. -/
+theorem copy_law_par_literal (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+        WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+          (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+        LocalisedStellar.PlainSiteEquivalent E₁ E₂) ↔
+      PadFree f ∧ Determinate (arrowLocation κ a b) (arrowPlacement a b) f := by
+  rw [determinate_iff_outputs hA hB hf]
+  constructor
+  · intro h
+    obtain ⟨⟨E₁, hE₁⟩, E₂, hE₂⟩ :=
+      parPair_executions hMGU O K hinh hA hB hf hne hρ₀i hρ₀o hρ₁i hρ₁o
+    obtain ⟨e, he⟩ := LocalisedStellar.plainSiteEquivalent_iff.mp (h E₁ E₂ hE₁ hE₂)
+    have key := parExecutions_matched id (fun h => h) hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hE₁ hE₂ e he
+      (P := fun k => (∀ p r, f.rayRef k p = some r → ¬ PlainTerm r) ∧
+        ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+          f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+          ∀ x, t.HasVar x → π.HasVar x)
+      fun δ₁ hsat₁ u₁ w₀ w₁ w₂ k hw₀ hk hw₁ hw₂ hwc δ₂ hsat₂ u₂ v₀ v₁ v₂ v₃ v₄ k₂ hv₀ hk₂ hv₁
+        hv₂ hv₃ hv₄ hvc hrel => by
+        obtain ⟨rfl, hdet⟩ := parClasses_of_starRel id (fun _ _ _ _ => Iff.rfl) hρ₀i hρ₀o hρ₁i
+          hρ₁o hA hf hne hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc hsat₂ u₂ hv₀ hk₂ hv₁ hv₂ hv₃ hv₄ hvc hrel
+        exact ⟨parClasses_padFree_of_starRel hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₁ u₁ hw₀ hw₁ hw₂
+          hwc hsat₂ u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hvc hrel, hdet⟩
+    exact ⟨fun k p r hr => (key k (RawConstellation.isSome_of_rayRef hr)).1 p r hr,
+      fun k p q π t hp hq => (key k (RawConstellation.isSome_of_rayRef hp)).2 p q π t hp hq⟩
+  · rintro ⟨hpad, hdet⟩ E₁ E₂ hE₁ hE₂
+    obtain ⟨e, he⟩ := parExecutions_related id (fun h => h) hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hE₁ hE₂
+      fun δ₁ hsat₁ u₁ w₀ w₁ w₂ k hw₀ hk hw₁ hw₂ hwc δ₂ hδ₂ u₂ v₀ v₁ v₂ v₃ v₄ hv₀ hv₁ hv₂ hv₃ hv₄
+        hvc => starRel_of_variant (parClasses_variant hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₁ u₁ hw₀
+          hk hw₁ hw₂ hwc hδ₂ u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hvc (hdet k) (hpad k))
+    exact LocalisedStellar.plainSiteEquivalent_iff.mpr ⟨e, he⟩
+
+/-- **VDT's R1 in `⅋` form, up to erasure** (generated; ledger G1.D4, given S0.*, S1.syntax,
+S1.wire, L.hMGU; VDT report §2, l. 291: "Each pair is ~E iff no output has a fresh variable"; the
+review of #493, §3): with principal unifiers, for a non-empty R_c-shaped `f : A → B`, pads allowed,
+every execution of `δ_B ∘ f` is `~E` to every execution of `(f ⅋ f) ∘ δ_A` iff `f` is literally
+determinate. Erasure drops the pads, once in the first class and twice in the second, so only the
+fresh output variables count (`parClasses_of_starRel` with the erasure, and
+`parClasses_variant_erased`). -/
+theorem copy_law_par_erased (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+        WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+          (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+        LocalisedStellar.ErasedEquivalent E₁ E₂) ↔
+      Determinate (arrowLocation κ a b) (arrowPlacement a b) f := by
+  rw [determinate_iff_outputs hA hB hf]
+  constructor
+  · intro h
+    obtain ⟨⟨E₁, hE₁⟩, E₂, hE₂⟩ :=
+      parPair_executions hMGU O K hinh hA hB hf hne hρ₀i hρ₀o hρ₁i hρ₁o
+    obtain ⟨e, he⟩ := LocalisedStellar.erasedEquivalent_iff_stars.mp (h E₁ E₂ hE₁ hE₂)
+    have key := parExecutions_matched LocalisedStellar.eraseStar eraseStar_variant hρ₀i hρ₀o hρ₁i
+      hρ₁o hA hf hne hE₁ hE₂ e (fun o => LocalisedStellar.eStar_iff.mp (he o))
+      (P := fun k => ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+          f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+          ∀ x, t.HasVar x → π.HasVar x)
+      fun δ₁ hsat₁ u₁ w₀ w₁ w₂ k hw₀ hk hw₁ hw₂ hwc δ₂ hsat₂ u₂ v₀ v₁ v₂ v₃ v₄ k₂ hv₀ hk₂ hv₁
+        hv₂ hv₃ hv₄ hvc hrel =>
+        (parClasses_of_starRel LocalisedStellar.eraseStar (fun _ _ _ _ => eraseStar_siteRay_iff)
+          hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc hsat₂ u₂ hv₀ hk₂ hv₁ hv₂ hv₃
+          hv₄ hvc hrel).2
+    exact fun k p q π t hp hq => key k (RawConstellation.isSome_of_rayRef hp) p q π t hp hq
+  · intro hdet E₁ E₂ hE₁ hE₂
+    obtain ⟨e, he⟩ := parExecutions_related LocalisedStellar.eraseStar eraseStar_variant hρ₀i
+      hρ₀o hρ₁i hρ₁o hA hf hne hE₁ hE₂
+      fun δ₁ hsat₁ u₁ w₀ w₁ w₂ k hw₀ hk hw₁ hw₂ hwc δ₂ hδ₂ u₂ v₀ v₁ v₂ v₃ v₄ hv₀ hv₁ hv₂ hv₃ hv₄
+        hvc => starRel_of_variant (parClasses_variant_erased hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₁
+          u₁ hw₀ hk hw₁ hw₂ hwc hδ₂ u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hvc (hdet k))
+    exact LocalisedStellar.erasedEquivalent_iff_stars.mpr
+      ⟨e, fun o => LocalisedStellar.eStar_iff.mpr (he o)⟩
+
+/-- **VDT's R2, D4 on the nose** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire,
+L.hMGU; VDT report §2, l. 292; the review of #493, §3): with principal unifiers, for a non-empty,
+pad-free R_c-shaped `f : A → B`, `f` is R_c-admissible and exhaustive iff the `⅋` copy pair is
+`~ps` and the discard pair `≃_c`. R_c-admissible is R_c-shaped and determinate, the copy half is
+R1 on the nose (`copy_law_par_literal`), whose pad-freeness the hypothesis gives, and the discard
+half is observational, `copyLaw`'s (`discard_law`). -/
+theorem copy_law_literal (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    (hpad : PadFree f) (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (RcAdmissible κ (arrowPlacement a b) f ∧
+        ExhaustiveAt S (arrowLocation κ a b) (rootSite 0) A f) ↔
+      ((∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+          WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+          LocalisedStellar.PlainSiteEquivalent E₁ E₂) ∧
+        ∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
+          EquivC (Location.single (rootSite 0) A) E (discardStar (rootSite 0))) := by
+  rw [copy_law_par_literal hMGU O K hinh hA hB hf hne hρ₀i hρ₀o hρ₁i hρ₁o,
+    discard_law hMGU O K hinh hA hB hf hne]
+  constructor
+  · rintro ⟨hadm, hex⟩
+    exact ⟨⟨hpad, hadm.determinate⟩, hex⟩
+  · rintro ⟨⟨-, hdet⟩, hex⟩
+    exact ⟨⟨hf, hdet⟩, hex⟩
+
+end ParLaws
+
+/-- **`copyLawLiteral` holds** (generated; ledger G1.D4; VDT report §2, l. 292): over the generated
+sorts (`SortOracle.gen`, `SortCode.gen`, `sortInhabited_gen`). -/
+theorem copyLawLiteral_holds : copyLawLiteral := by
+  intro hMGU κ a b A B hA hB f hf hne hpad ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o
+  exact copy_law_literal hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne hpad hρ₀i
+    hρ₀o hρ₁i hρ₁o
+
 end TranscendentalSyntax.MLL.CaseTyped
