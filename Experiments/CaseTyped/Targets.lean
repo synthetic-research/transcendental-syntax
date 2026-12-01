@@ -24,7 +24,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   with a `−` ray at `o` has no `+` ray there, and every point fails it, with at least two shadow
   classes.
 - `copoints` (IC2, G2′; G0.copoints; TFa record §1): the co-points of a generated type are `∅` and
-  the exhaustive disjoint families of consumers, and up to `≃_c` only `∅` and `ε` remain.
+  the exhaustive disjoint families of consumers, and up to `≃_c` only `∅` and `ε` remain. Proved in
+  wave 2, in `CaseTyped.CoPoints` (`copoints_holds`).
 - `typeMembers` (IC3 with G1 and IC5; G0.members; TFa record §3): the members of `⟦τ⟧` are the
   points of `T_τ`, generic, partial and correlated ones included, up to pads.
 - `biorthogonalFormula` (IC5, Theorem 2; G0.biorth; TFa record §3): `X^⊥⊥` by instance sets.
@@ -109,14 +110,14 @@ them, elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton`
 `CaseTyped.PointTests`, and `polarGalois` in `CaseTyped.Roles`, which also proves what the other
 role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseTyped.Symmetry`, and
 `b18TestFamilies` and `arrowSequentTests`, in `CaseTyped.Roles`. Wave 2 proves `lemmaB`, in
-`CaseTyped.ConsumerTests`.
+`CaseTyped.ConsumerTests`, and `copoints`, in `CaseTyped.CoPoints`.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
-`CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry` or `CaseTyped.ConsumerTests`
-proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved), `copoints`
-(G0.copoints), `typeMembers`
-(G0.members), `biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness`
-(G3.exact, stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and `copyLawExecutions`
+`CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests` or
+`CaseTyped.CoPoints` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved),
+`copoints` (G0.copoints, proved), `typeMembers` (G0.members), `biorthogonalFormula` (G0.biorth),
+`memberIffExhaustive` (G0.exhaustive), `exactness` (G3.exact, stated at the base), `equivCIffRel`
+(G1.eqc), `copyLaw` and `copyLawExecutions`
 (G1.D4), `dEqualsDc` (G0.DDc), and `polarGalois`, `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton` proved. Support: `rootSite`,
@@ -207,11 +208,11 @@ def negativeTestRejection : Prop :=
           (∀ n, ShadowClassCount (Location.single o τ) (point o t) T n → 2 ≤ n) ∧
             ¬ PSh (Location.single o τ) (point o t) T
 
-/-- **IC2, G2′, the co-points** (target; ledger G0.copoints; TFa record 7230024791 §1): at a
-generated type `τ` at its own site `o`, the tests that every member of `⟦τ⟧` passes are, up to pads
-and renaming, `∅` and the nonempty exhaustive disjoint families of consumers (the total single
-consumers, `ε` among them, and the exhaustive splits); and each is `≃_c` to `∅` or to `ε` (by
-η-ref).
+/-- **IC2, G2′, the co-points** (target, proved in `CaseTyped.CoPoints`: `copoints_holds`; ledger
+G0.copoints; TFa record 7230024791 §1): at a generated type `τ` at its own site `o`, the tests that
+every member of `⟦τ⟧` passes are, up to pads and renaming, `∅` and the nonempty exhaustive disjoint
+families of consumers (the total single consumers, `ε` among them, and the exhaustive splits); and
+each is `≃_c` to `∅` or to `ε` (by η-ref).
 
 *Audited after the correction of Lemma B* (the review of #474, issuecomment-7288615250): the
 statement stands. Its proof applies Lemma B to co-points only, and a co-point passes every point of

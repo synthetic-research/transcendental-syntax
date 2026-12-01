@@ -436,6 +436,7 @@ Experiments.CaseTyped.RelationalInvariance	X
 Experiments.CaseTyped.RefinementCounterexamples	X
 Experiments.CaseTyped.ErasureInvariance	X
 Experiments.CaseTyped.ConsumerTests	X
+Experiments.CaseTyped.CoPoints	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

@@ -18,6 +18,7 @@ import Experiments.CaseTyped.RelationalInvariance
 import Experiments.CaseTyped.RefinementCounterexamples
 import Experiments.CaseTyped.ErasureInvariance
 import Experiments.CaseTyped.ConsumerTests
+import Experiments.CaseTyped.CoPoints
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
