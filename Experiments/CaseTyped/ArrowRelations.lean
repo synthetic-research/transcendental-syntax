@@ -1,0 +1,686 @@
+import Experiments.CaseTyped.InternalCompleteness
+
+/-!
+# R_c⁺: `≃_c` on arrows is equality of their relations (D-1, D-2)
+
+Docstring to come.
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+variable {S : SortSignature}
+
+/-! ## The relation of an arrow, star by star -/
+
+section Relation
+
+variable {L : Location S} {i o : StableSite} {Φ : RawConstellation signature}
+
+/-- **A pair of the relation from a sorted ground instance of a star** (support; ledger
+S0.sequent): the star's input and output payloads under the substitution. -/
+theorem arrowRel_of_starGround {k p q : Nat} {s : RawStar signature} {ζ : Nat → Term signature}
+    {π t : Term signature} (hs : Φ k = some s) (hz : StarGround L s ζ)
+    (hp : Φ.rayRef k p = some (LocalisedStellar.siteRay true i π))
+    (hq : Φ.rayRef k q = some (LocalisedStellar.siteRay false o t)) :
+    ArrowRel S L i o Φ (Term.subst ζ π) (Term.subst ζ t) := by
+  obtain ⟨Γ, hΓ, hcl, -⟩ := hz
+  obtain ⟨p', hp', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+  obtain ⟨q', hq', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
+  exact ⟨k, s, Γ, hs, hΓ, p', q', π, t, hp', hq', ζ, hcl, rfl, rfl⟩
+
+/-- **A closed sorted substitution of a typed star extends to a sorted ground instance**
+(support; ledger S0.pres): the variables of no sort go to `l`, a closed R00 payload. -/
+theorem exists_starGround_of_closedSorted {s : RawStar signature} {Γ : SortCtx S}
+    (hΓ : ∀ j, RayTyped S L Γ (s.2 j)) {σ : Nat → Term signature} (hσ : ClosedSorted S Γ σ) :
+    ∃ ζ, StarGround L s ζ ∧ ∀ x, (Γ x).isSome = true → ζ x = σ x := by
+  refine ⟨fun x => if (Γ x).isSome then σ x else branchTerm .left,
+    ⟨Γ, hΓ, fun x s' hx => ?_, fun x hx => ?_⟩, fun x hx => ite_eq_left hx⟩
+  · have e : (if (Γ x).isSome then σ x else branchTerm .left) = σ x := by rw [hx]; rfl
+    show IsValue S s' (if (Γ x).isSome then σ x else branchTerm .left)
+    rw [e]
+    exact hσ x s' hx
+  · have e : (if (Γ x).isSome then σ x else branchTerm .left) = branchTerm .left := by
+      rw [hx]; rfl
+    show Term.Ground (if (Γ x).isSome then σ x else branchTerm .left) ∧
+      R00Payload S Γ (if (Γ x).isSome then σ x else branchTerm .left)
+    rw [e]
+    exact ⟨ground_branchTerm _, plainTerm_branchTerm _,
+      fun y hy => absurd hy (Term.ground_iff_forall_not_hasVar.mp (ground_branchTerm _) y),
+      noGenCtor_branchTerm _⟩
+
+/-- **A pair of the relation is a sorted ground instance of a star** (support; ledger
+S0.sequent): `ArrowRel`'s closed sorted substitution, extended to the R00 variables, which the
+input and output payloads at the two case-typed sites do not have. -/
+theorem exists_starGround_of_arrowRel (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    {x y : Term signature} (h : ArrowRel S L i o Φ x y) :
+    ∃ k s ζ, Φ k = some s ∧ StarGround L s ζ ∧
+      (∃ p π, Φ.rayRef k p = some (LocalisedStellar.siteRay true i π) ∧ Term.subst ζ π = x) ∧
+      ∃ q t, Φ.rayRef k q = some (LocalisedStellar.siteRay false o t) ∧ Term.subst ζ t = y := by
+  obtain ⟨k, s, Γ, hs, hΓ, p, q, π, t, hp, hq, σ, hσ, rfl, rfl⟩ := h
+  obtain ⟨ζ, hζ, hag⟩ := exists_starGround_of_closedSorted hΓ hσ
+  have hsorted : ∀ {ℓ : StableSite} {b : Bool} {u : Term signature}, L.IsCaseTyped ℓ →
+      RayTyped S L Γ (LocalisedStellar.siteRay b ℓ u) → Term.subst ζ u = Term.subst σ u := by
+    intro ℓ b u hct hr
+    obtain ⟨τ, -, hτ⟩ := hct
+    rcases payload_of_rayTyped hr with ⟨τ', -, hu⟩ | ⟨hn, -⟩
+    · refine Term.subst_congr_hasVar _ _ fun z hz => hag z ?_
+      obtain ⟨s', hs', -⟩ := InTWith.exists_of_hasVar hu hz
+      rw [hs']
+      rfl
+    · rw [hτ] at hn
+      cases hn
+  refine ⟨k, s, ζ, hs, hζ, ⟨p.val, π, ?_, hsorted hcti (hp ▸ hΓ p)⟩, q.val, t, ?_,
+    hsorted hcto (hq ▸ hΓ q)⟩
+  · rw [rayRef_eq_rayAt hs, starRayAt_val, hp]
+  · rw [rayRef_eq_rayAt hs, starRayAt_val, hq]
+
+end Relation
+
+/-! ## Two arrows against one test: the correspondence of their pairs -/
+
+/-- **The stars of the correspondence between `f ⊎ T` and `g ⊎ T`** (support; ledger S0.psh):
+every star of `f` stands for every star of `g`, and every star of the test for itself. -/
+def arrowStarRel (f g : RawConstellation signature) (n n' : Nat) : Prop :=
+  (n % 2 = 0 ∧ n' % 2 = 0 ∧ Occurs f (n / 2) ∧ Occurs g (n' / 2)) ∨ (n % 2 = 1 ∧ n' = n)
+
+/-- **The rays of the correspondence** (support; ledger S0.psh): two site rays of one sign at one
+site, and on the test's side one ray, itself. -/
+def arrowPortRel (f g T : RawConstellation signature) (n n' p p' : Nat) : Prop :=
+  ∃ (b : Bool) (ℓ : StableSite) (t t' : Term signature),
+    (pairUnion f T).rayRef n p = some (LocalisedStellar.siteRay b ℓ t) ∧
+      (pairUnion g T).rayRef n' p' = some (LocalisedStellar.siteRay b ℓ t') ∧
+      (n % 2 = 1 → p' = p)
+
+section Correspondence
+
+variable {L : Location S} {i o : StableSite} {f g T : RawConstellation signature}
+
+/-- **A test's star does not depend on the member** (support; ledger S0.pres). -/
+theorem pairUnion_odd_congr {M M' : RawConstellation signature} {n : Nat} (hn : n % 2 = 1) :
+    pairUnion M T n = pairUnion M' T n := by
+  show RawConstellation.disjointUnion M T n = RawConstellation.disjointUnion M' T n
+  unfold RawConstellation.disjointUnion
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+
+/-- **Typed duality between two site rays, payload by payload** (support; ledger S0.duality): a
+partner stays one when a payload is replaced by a plain one at a case-typed site. -/
+theorem dualC_siteRay_congr {b c : Bool} {ℓ m : StableSite} {t t' u u' : Term signature}
+    (ht : t' = t ∨ (PlainTerm t' ∧ L.IsCaseTyped ℓ))
+    (hu : u' = u ∨ (PlainTerm u' ∧ L.IsCaseTyped m))
+    (h : DualC L (LocalisedStellar.siteRay b ℓ t) (LocalisedStellar.siteRay c m u)) :
+    DualC L (LocalisedStellar.siteRay b ℓ t') (LocalisedStellar.siteRay c m u') := by
+  obtain ⟨u₀, hy, hpt, hpu, hc⟩ := h.of_siteRay rfl
+  obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj hy
+  refine ⟨b, _, t', u', rfl, rfl, ?_, ?_, ?_⟩
+  · rcases ht with rfl | ⟨h, -⟩
+    · exact hpt
+    · exact h
+  · rcases hu with rfl | ⟨h, -⟩
+    · exact hpu
+    · exact h
+  · rcases ht with rfl | ⟨-, h⟩
+    · rcases hu with rfl | ⟨-, h⟩
+      · exact hc
+      · exact .inl h
+    · exact .inl h
+
+/-- **Typed duality between two site rays depends on a case-typed payload only through its
+plainness** (support; ledger S0.duality). -/
+theorem dualC_siteRay_congr_iff {b c : Bool} {ℓ m : StableSite} {t t' u u' : Term signature}
+    (ht : t' = t ∨ (PlainTerm t ∧ PlainTerm t' ∧ L.IsCaseTyped ℓ))
+    (hu : u' = u ∨ (PlainTerm u ∧ PlainTerm u' ∧ L.IsCaseTyped m)) :
+    DualC L (LocalisedStellar.siteRay b ℓ t) (LocalisedStellar.siteRay c m u) ↔
+      DualC L (LocalisedStellar.siteRay b ℓ t') (LocalisedStellar.siteRay c m u') :=
+  ⟨dualC_siteRay_congr (ht.imp id fun h => ⟨h.2.1, h.2.2⟩) (hu.imp id fun h => ⟨h.2.1, h.2.2⟩),
+    dualC_siteRay_congr (ht.imp Eq.symm fun h => ⟨h.1, h.2.2⟩)
+      (hu.imp Eq.symm fun h => ⟨h.1, h.2.2⟩)⟩
+
+/-- **Partners are dual rays** (support; ledger S0.duality), read at their references. -/
+theorem partnerC_iff_dualC {X : RawConstellation signature} {k p j q : Nat} {x y : Term signature}
+    (hx : X.rayRef k p = some x) (hy : X.rayRef j q = some y) :
+    PartnerC L X k p j q ↔ DualC L x y := by
+  constructor
+  · rintro ⟨x', y', hx', hy', h⟩
+    rw [hx] at hx'
+    rw [hy] at hy'
+    obtain rfl := Option.some.inj hx'
+    obtain rfl := Option.some.inj hy'
+    exact h
+  · exact fun h => ⟨x, y, hx, hy, h⟩
+
+/-- **A ray of the correspondence, with its two payloads** (support; ledger S0.duality): on the
+arrows' side two plain payloads at a case-typed site, on the test's side one payload. -/
+theorem arrowPortRel_payload (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) (hfT : Typed S L f) (hgT : Typed S L g) {n n' p p' : Nat}
+    (hs : arrowStarRel f g n n') (hp : arrowPortRel f g T n n' p p') :
+    ∃ (b : Bool) (ℓ : StableSite) (t t' : Term signature),
+      (pairUnion f T).rayRef n p = some (LocalisedStellar.siteRay b ℓ t) ∧
+      (pairUnion g T).rayRef n' p' = some (LocalisedStellar.siteRay b ℓ t') ∧
+      (t' = t ∨ (PlainTerm t ∧ PlainTerm t' ∧ L.IsCaseTyped ℓ)) := by
+  obtain ⟨b, ℓ, t, t', h, h', hodd⟩ := hp
+  refine ⟨b, ℓ, t, t', h, h', ?_⟩
+  rcases hs with ⟨hn, hn', -, -⟩ | ⟨hn, rfl⟩
+  · rw [rayRef_pairUnion, ite_eq_left hn] at h
+    rw [rayRef_pairUnion, ite_eq_left hn'] at h'
+    refine .inr ⟨plainTerm_of_typed_rayRef hfT h, plainTerm_of_typed_rayRef hgT h', ?_⟩
+    rcases hf.sign h with ⟨-, rfl⟩ | ⟨-, rfl⟩
+    · exact hcti
+    · exact hcto
+  · obtain rfl := hodd hn
+    rw [rayRef_congr (pairUnion_odd_congr (M' := f) hn), h] at h'
+    exact .inl (LocalisedStellar.siteRay_inj (Option.some.inj h')).2.2.symm
+
+/-- **Partners correspond** (support; ledger S0.duality): two rays are partners iff the rays
+standing for them are; the rays of an arrow are at the two case-typed sites, where partners depend
+on signs and sites only. -/
+theorem partnerC_arrowCorr_iff (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) (hfT : Typed S L f) (hgT : Typed S L g)
+    {k k' j j' p p' q q' : Nat} (hk : arrowStarRel f g k k') (hj : arrowStarRel f g j j')
+    (hp : arrowPortRel f g T k k' p p') (hq : arrowPortRel f g T j j' q q') :
+    PartnerC L (pairUnion f T) k p j q ↔ PartnerC L (pairUnion g T) k' p' j' q' := by
+  obtain ⟨b, ℓ, t, t', h₁, h₁', ht⟩ := arrowPortRel_payload hcti hcto hf hfT hgT hk hp
+  obtain ⟨c, m, u, u', h₂, h₂', hu⟩ := arrowPortRel_payload hcti hcto hf hfT hgT hj hq
+  rw [partnerC_iff_dualC h₁ h₂, partnerC_iff_dualC h₁' h₂']
+  exact dualC_siteRay_congr_iff ht hu
+
+/-- **At most one ray stands for a ray** (support; ledger S0.sequent): `g` has one ray of each
+signed site in each star. -/
+theorem arrowPortRel_functional (hg : ArrowShape i o g) {n n' p p₁ p₂ : Nat}
+    (hs : arrowStarRel f g n n') (h₁ : arrowPortRel f g T n n' p p₁)
+    (h₂ : arrowPortRel f g T n n' p p₂) : p₁ = p₂ := by
+  obtain ⟨b, ℓ, t, t₁, hr, hr₁, ho₁⟩ := h₁
+  obtain ⟨b', ℓ', t', t₂, hr', hr₂, ho₂⟩ := h₂
+  rcases hs with ⟨-, hn', -, -⟩ | ⟨hn, -⟩
+  · rw [hr] at hr'
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr')
+    rw [rayRef_pairUnion, ite_eq_left hn'] at hr₁ hr₂
+    exact hg.uniq hr₁ hr₂
+  · exact (ho₁ hn).trans (ho₂ hn).symm
+
+/-- **A ray stands for at most one ray** (support; ledger S0.sequent). -/
+theorem arrowPortRel_injective (hf : ArrowShape i o f) {n n' p₁ p₂ p' : Nat}
+    (hs : arrowStarRel f g n n') (h₁ : arrowPortRel f g T n n' p₁ p')
+    (h₂ : arrowPortRel f g T n n' p₂ p') : p₁ = p₂ := by
+  obtain ⟨b, ℓ, t₁, t, hr₁, hr, ho₁⟩ := h₁
+  obtain ⟨b', ℓ', t₂, t', hr₂, hr', ho₂⟩ := h₂
+  rcases hs with ⟨hn, -, -, -⟩ | ⟨hn, -⟩
+  · rw [hr] at hr'
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr')
+    rw [rayRef_pairUnion, ite_eq_left hn] at hr₁ hr₂
+    exact hf.uniq hr₁ hr₂
+  · exact (ho₁ hn).symm.trans (ho₂ hn)
+
+/-- **Every site ray has a ray standing for it** (support; ledger S0.sequent): `g`'s star holds a
+ray at each of the two signed sites, as `f`'s does. -/
+theorem arrowPortRel_total (hf : ArrowShape i o f) (hg : ArrowShape i o g) {n n' p : Nat}
+    (hs : arrowStarRel f g n n') {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (hr : (pairUnion f T).rayRef n p = some (LocalisedStellar.siteRay b ℓ t)) :
+    ∃ p', arrowPortRel f g T n n' p p' := by
+  rcases hs with ⟨hn, hn', -, hocc⟩ | ⟨hn, rfl⟩
+  · have hr₀ := hr
+    rw [rayRef_pairUnion, ite_eq_left hn] at hr₀
+    rcases hf.sign hr₀ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · obtain ⟨p', π', hp'⟩ := hg.input _ hocc
+      refine ⟨p', true, _, t, π', hr, ?_, fun h => absurd h (by omega)⟩
+      rw [rayRef_pairUnion, ite_eq_left hn']
+      exact hp'
+    · obtain ⟨p', t', hp'⟩ := hg.output _ hocc
+      refine ⟨p', false, _, t, t', hr, ?_, fun h => absurd h (by omega)⟩
+      rw [rayRef_pairUnion, ite_eq_left hn']
+      exact hp'
+  · refine ⟨p, b, ℓ, t, t, hr, ?_, fun _ => rfl⟩
+    rw [rayRef_congr (pairUnion_odd_congr (M' := f) hn)]
+    exact hr
+
+/-- **Every site ray stands for a ray** (support; ledger S0.sequent). -/
+theorem arrowPortRel_total' (hf : ArrowShape i o f) (hg : ArrowShape i o g) {n n' p' : Nat}
+    (hs : arrowStarRel f g n n') {b : Bool} {ℓ : StableSite} {t' : Term signature}
+    (hr : (pairUnion g T).rayRef n' p' = some (LocalisedStellar.siteRay b ℓ t')) :
+    ∃ p, arrowPortRel f g T n n' p p' := by
+  rcases hs with ⟨hn, hn', hocc, -⟩ | ⟨hn, rfl⟩
+  · have hr₀ := hr
+    rw [rayRef_pairUnion, ite_eq_left hn'] at hr₀
+    rcases hg.sign hr₀ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · obtain ⟨p, π, hp⟩ := hf.input _ hocc
+      refine ⟨p, true, _, π, t', ?_, hr, fun h => absurd h (by omega)⟩
+      rw [rayRef_pairUnion, ite_eq_left hn]
+      exact hp
+    · obtain ⟨p, t, hp⟩ := hf.output _ hocc
+      refine ⟨p, false, _, t, t', ?_, hr, fun h => absurd h (by omega)⟩
+      rw [rayRef_pairUnion, ite_eq_left hn]
+      exact hp
+  · refine ⟨p', b, ℓ, t', t', ?_, hr, fun _ => rfl⟩
+    rw [rayRef_congr (pairUnion_odd_congr (M' := g) hn)]
+    exact hr
+
+/-- **Every star stands for some star** (support; ledger S0.sequent), when `g` has a star. -/
+theorem arrowStarRel_exists {k₀' : Nat} (hg₀ : Occurs g k₀') {n : Nat}
+    (hn : Occurs (pairUnion f T) n) : ∃ n', arrowStarRel f g n n' := by
+  rcases occurs_pairUnion_cases hn with ⟨h0, hocc⟩ | ⟨h1, -⟩
+  · refine ⟨2 * k₀', .inl ⟨h0, by omega, hocc, ?_⟩⟩
+    rwa [show 2 * k₀' / 2 = k₀' by omega]
+  · exact ⟨n, .inr ⟨h1, rfl⟩⟩
+
+/-- **Some star stands for every star** (support; ledger S0.sequent), when `f` has a star. -/
+theorem arrowStarRel_exists' {k₀ : Nat} (hf₀ : Occurs f k₀) {n' : Nat}
+    (hn : Occurs (pairUnion g T) n') : ∃ n, arrowStarRel f g n n' := by
+  rcases occurs_pairUnion_cases hn with ⟨h0, hocc⟩ | ⟨h1, -⟩
+  · refine ⟨2 * k₀, .inl ⟨by omega, h0, ?_, hocc⟩⟩
+    rwa [show 2 * k₀ / 2 = k₀ by omega]
+  · exact ⟨n', .inr ⟨h1, rfl⟩⟩
+
+/-- **A ray has a partner iff the ray standing for it has one** (support; ledger S0.duality). -/
+theorem hasPartner_arrowCorr_iff (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) (hg : ArrowShape i o g) (hfT : Typed S L f) (hgT : Typed S L g)
+    {k₀ k₀' : Nat} (hf₀ : Occurs f k₀) (hg₀ : Occurs g k₀') {k k' p p' : Nat}
+    (hk : arrowStarRel f g k k') (hp : arrowPortRel f g T k k' p p') :
+    HasPartner L (pairUnion f T) k p ↔ HasPartner L (pairUnion g T) k' p' := by
+  constructor
+  · rintro ⟨j, q, hP⟩
+    obtain ⟨b, ℓ, u, hy⟩ := hP.symm.siteRay
+    obtain ⟨j', hj⟩ := arrowStarRel_exists hg₀ (RawConstellation.isSome_of_rayRef hy)
+    obtain ⟨q', hq⟩ := arrowPortRel_total hf hg hj hy
+    exact ⟨j', q', (partnerC_arrowCorr_iff hcti hcto hf hfT hgT hk hj hp hq).mp hP⟩
+  · rintro ⟨j', q', hP⟩
+    obtain ⟨b, ℓ, u, hy⟩ := hP.symm.siteRay
+    obtain ⟨j, hj⟩ := arrowStarRel_exists' hf₀ (RawConstellation.isSome_of_rayRef hy)
+    obtain ⟨q, hq⟩ := arrowPortRel_total' hf hg hj hy
+    exact ⟨j, q, (partnerC_arrowCorr_iff hcti hcto hf hfT hgT hk hj hp hq).mpr hP⟩
+
+/-! ### The skeleton's labels -/
+
+/-- **A test star's alternatives do not depend on the member** (support; ledger S0.H3c): splits are
+taken per side. -/
+theorem altIn_odd_congr {M M' : RawConstellation signature} {n : Nat} (hn : n % 2 = 1)
+    {d : StableSite} : AltIn L M T n d ↔ AltIn L M' T n d := by
+  unfold AltIn
+  constructor <;> rintro (⟨h, -⟩ | ⟨-, h⟩)
+  · exact absurd h (by omega)
+  · exact .inr ⟨hn, h⟩
+  · exact absurd h (by omega)
+  · exact .inr ⟨hn, h⟩
+
+/-- **A test star's label does not depend on the member** (support; ledger S0.psh). -/
+theorem vertexLabelOf_odd_congr {M M' : RawConstellation signature} {n : Nat} (hn : n % 2 = 1)
+    {lab : VertexLabel} : VertexLabelOf L M T n lab ↔ VertexLabelOf L M' T n lab := by
+  unfold VertexLabelOf
+  simp only [altIn_odd_congr (M := M) (M' := M') hn]
+
+/-- **A test ray's end label does not depend on the member** (support; ledger S0.psh). -/
+theorem endLabelOf_odd_congr {M M' : RawConstellation signature} {n p : Nat} (hn : n % 2 = 1)
+    {lab : EndLabel} : EndLabelOf L M T n p lab ↔ EndLabelOf L M' T n p lab := by
+  unfold EndLabelOf
+  simp only [altIn_odd_congr (M := M) (M' := M') hn,
+    rayRef_congr (pairUnion_odd_congr (M := M) (M' := M') hn)]
+
+/-- **A member's star and a test's star never share a label** (support; ledger S0.psh): an
+alternative's label carries its side, and a star's label is its index. -/
+theorem not_sameVertexLabel_of_mod {M : RawConstellation signature} {k j : Nat} (hk : k % 2 = 0)
+    (hj : j % 2 = 1) : ¬ SameVertexLabel L M T k j := by
+  intro h
+  have hsk : sideOf k = false := by unfold sideOf; rw [hk]; rfl
+  have hsj : sideOf j = true := by unfold sideOf; rw [hj]; rfl
+  have hnalt : ¬ ∃ d, AltIn L M T k d := by
+    rintro ⟨d, hd⟩
+    rcases (h _).mp (.inl ⟨d, hd, rfl⟩) with ⟨d', -, he⟩ | ⟨-, he⟩
+    · injection he with hs
+      rw [hsk, hsj] at hs
+      cases hs
+    · cases he
+  rcases (h _).mp (.inr ⟨hnalt, rfl⟩) with ⟨d', -, he⟩ | ⟨-, he⟩
+  · cases he
+  · injection he with he
+    omega
+
+/-- **With a second star, a star of an arrow is an alternative at its input** (support; ledger
+S0.H3c), against any test. -/
+theorem altIn_arrow_of_ne (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' : Nat}
+    (hk : Occurs f k) (hk' : Occurs f k') (hne : k' ≠ k) : AltIn L f T (2 * k) i := by
+  obtain ⟨p, π, hp⟩ := hf.input k hk
+  obtain ⟨p', π', hp'⟩ := hf.input k' hk'
+  exact altIn_member.mpr ⟨hcti, ⟨p, π, hp⟩, k', hne, ⟨p', π', hp'⟩⟩
+
+/-- **With a second star, a star of an arrow has its split's label** (support; ledger S0.psh). -/
+theorem vertexLabelOf_arrow_of_ne (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' : Nat}
+    (hk : Occurs f k) (hk' : Occurs f k') (hne : k' ≠ k) {lab : VertexLabel} :
+    VertexLabelOf L f T (2 * k) lab ↔ lab = .alt false i := by
+  have halt := altIn_arrow_of_ne (T := T) hcti hf hk hk' hne
+  constructor
+  · rintro (⟨d, hd, rfl⟩ | ⟨hn, rfl⟩)
+    · rw [sideOf_two_mul, eq_of_isAlternative_arrow hf (altIn_member.mp hd)]
+    · exact absurd ⟨i, halt⟩ hn
+  · rintro rfl
+    exact .inl ⟨i, halt, by rw [sideOf_two_mul]⟩
+
+/-- **The stars of an arrow share one label** (support; ledger S0.psh): its split at the input, or
+its one star. -/
+theorem sameVertexLabel_arrow (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f) {k₁ k₂ : Nat}
+    (h₁ : Occurs f k₁) (h₂ : Occurs f k₂) : SameVertexLabel L f T (2 * k₁) (2 * k₂) := by
+  intro lab
+  by_cases h : k₁ = k₂
+  · subst h
+    exact Iff.rfl
+  · rw [vertexLabelOf_arrow_of_ne hcti hf h₁ h₂ (Ne.symm h),
+      vertexLabelOf_arrow_of_ne hcti hf h₂ h₁ h]
+
+/-- **The end label of a ray of an alternative is its bundle** (support; ledger S0.psh). -/
+theorem endLabelOf_of_altIn {M : RawConstellation signature} {n p : Nat} {d : StableSite}
+    (hd : AltIn L M T n d) {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (hr : (pairUnion M T).rayRef n p = some (LocalisedStellar.siteRay b ℓ t)) {lab : EndLabel} :
+    EndLabelOf L M T n p lab ↔ lab = .bundle ℓ b := by
+  constructor
+  · rintro (⟨-, b', ℓ', t', hr', rfl⟩ | ⟨hn, -⟩)
+    · rw [hr] at hr'
+      obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr')
+      rfl
+    · exact absurd ⟨d, hd⟩ hn
+  · rintro rfl
+    exact .inl ⟨⟨d, hd⟩, b, ℓ, t, hr, rfl⟩
+
+/-- **Two rays of an arrow share an end label iff they have one sign and one site** (support;
+ledger S0.psh): bundles when the arrow has two stars or more, positions when it has one, and one
+star has one ray of each signed site. -/
+theorem sameEndLabel_arrow_iff (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f)
+    {k₁ k₂ p q : Nat} (h₁ : Occurs f k₁) (h₂ : Occurs f k₂) {b c : Bool} {ℓ m : StableSite}
+    {t u : Term signature} (hp : f.rayRef k₁ p = some (LocalisedStellar.siteRay b ℓ t))
+    (hq : f.rayRef k₂ q = some (LocalisedStellar.siteRay c m u)) :
+    SameEndLabel L f T (2 * k₁) p (2 * k₂) q ↔ b = c ∧ ℓ = m := by
+  have hp' : (pairUnion f T).rayRef (2 * k₁) p = some (LocalisedStellar.siteRay b ℓ t) :=
+    (rayRef_pairUnion_even f T k₁ p).trans hp
+  have hq' : (pairUnion f T).rayRef (2 * k₂) q = some (LocalisedStellar.siteRay c m u) :=
+    (rayRef_pairUnion_even f T k₂ q).trans hq
+  have hsite : b = c → ℓ = m := by
+    intro hbc
+    rcases hf.sign hp with ⟨hb, hℓ⟩ | ⟨hb, hℓ⟩ <;> rcases hf.sign hq with ⟨hc, hm⟩ | ⟨hc, hm⟩
+    · exact hℓ.trans hm.symm
+    · rw [hbc, hc] at hb
+      cases hb
+    · rw [hbc, hc] at hb
+      cases hb
+    · exact hℓ.trans hm.symm
+  by_cases h : k₁ = k₂
+  · subst h
+    constructor
+    · intro hs
+      by_cases hbc : b = c
+      · exact ⟨hbc, hsite hbc⟩
+      · exfalso
+        have hpq : p ≠ q := by
+          rintro rfl
+          rw [hp] at hq
+          exact hbc (LocalisedStellar.siteRay_inj (Option.some.inj hq)).1
+        have hnalt : ¬ ∃ d, AltIn L f T (2 * k₁) d := by
+          rintro ⟨d, hd⟩
+          have he := (endLabelOf_of_altIn hd hq').mp
+            ((hs _).mp ((endLabelOf_of_altIn hd hp').mpr rfl))
+          injection he with _ hb'
+          exact hbc hb'
+        rcases (hs _).mp (.inr ⟨hnalt, rfl⟩) with ⟨hd, -⟩ | ⟨-, he⟩
+        · exact hnalt hd
+        · injection he with he
+          exact hpq he
+    · rintro ⟨rfl, rfl⟩
+      obtain rfl := hf.uniq hp hq
+      exact fun _ => Iff.rfl
+  · have ha₁ := altIn_arrow_of_ne (T := T) hcti hf h₁ h₂ (Ne.symm h)
+    have ha₂ := altIn_arrow_of_ne (T := T) hcti hf h₂ h₁ h
+    constructor
+    · intro hs
+      have he := (endLabelOf_of_altIn ha₂ hq').mp
+        ((hs _).mp ((endLabelOf_of_altIn ha₁ hp').mpr rfl))
+      injection he with hℓ hb
+      exact ⟨hb, hℓ⟩
+    · rintro ⟨rfl, rfl⟩ lab
+      rw [endLabelOf_of_altIn ha₁ hp', endLabelOf_of_altIn ha₂ hq']
+
+/-- **Skeleton vertices correspond** (support; ledger S0.psh): an arrow's stars share one label on
+both sides, a test's star keeps its own, and the two sides never meet. -/
+theorem sameVertexLabel_arrowCorr_iff (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f)
+    (hg : ArrowShape i o g) {k k' j j' : Nat} (hk : arrowStarRel f g k k')
+    (hj : arrowStarRel f g j j') :
+    SameVertexLabel L f T k j ↔ SameVertexLabel L g T k' j' := by
+  rcases hk with ⟨hk0, hk0', hkf, hkg⟩ | ⟨hk1, rfl⟩ <;>
+    rcases hj with ⟨hj0, hj0', hjf, hjg⟩ | ⟨hj1, rfl⟩
+  · rw [show k = 2 * (k / 2) by omega, show j = 2 * (j / 2) by omega,
+      show k' = 2 * (k' / 2) by omega, show j' = 2 * (j' / 2) by omega]
+    exact iff_of_true (sameVertexLabel_arrow hcti hf hkf hjf)
+      (sameVertexLabel_arrow hcti hg hkg hjg)
+  · exact iff_of_false (not_sameVertexLabel_of_mod hk0 hj1) (not_sameVertexLabel_of_mod hk0' hj1)
+  · exact iff_of_false (fun h => not_sameVertexLabel_of_mod hj0 hk1 fun lab => (h lab).symm)
+      (fun h => not_sameVertexLabel_of_mod hj0' hk1 fun lab => (h lab).symm)
+  · exact forall_congr' fun _ =>
+      iff_congr (vertexLabelOf_odd_congr hk1) (vertexLabelOf_odd_congr hj1)
+
+/-- **Within one skeleton vertex, keys correspond** (support; ledger S0.psh): the rays standing for
+each other have one sign and one site, which is all an arrow's end labels record. -/
+theorem sameEndLabel_arrowCorr_iff (hcti : L.IsCaseTyped i) (hf : ArrowShape i o f)
+    (hg : ArrowShape i o g) {k k' j j' p p' q q' : Nat} (hk : arrowStarRel f g k k')
+    (hj : arrowStarRel f g j j') (hkj : SameVertexLabel L f T k j)
+    (hp : arrowPortRel f g T k k' p p') (hq : arrowPortRel f g T j j' q q') :
+    SameEndLabel L f T k p j q ↔ SameEndLabel L g T k' p' j' q' := by
+  obtain ⟨b, ℓ, t, t', h₁, h₁', hp₁⟩ := hp
+  obtain ⟨c, m, u, u', h₂, h₂', hq₁⟩ := hq
+  rcases hk with ⟨hk0, hk0', hkf, hkg⟩ | ⟨hk1, rfl⟩ <;>
+    rcases hj with ⟨hj0, hj0', hjf, hjg⟩ | ⟨hj1, rfl⟩
+  · rw [rayRef_pairUnion, ite_eq_left hk0] at h₁
+    rw [rayRef_pairUnion, ite_eq_left hj0] at h₂
+    rw [rayRef_pairUnion, ite_eq_left hk0'] at h₁'
+    rw [rayRef_pairUnion, ite_eq_left hj0'] at h₂'
+    rw [show k = 2 * (k / 2) by omega, show j = 2 * (j / 2) by omega,
+      show k' = 2 * (k' / 2) by omega, show j' = 2 * (j' / 2) by omega,
+      sameEndLabel_arrow_iff hcti hf hkf hjf h₁ h₂, sameEndLabel_arrow_iff hcti hg hkg hjg h₁' h₂']
+  · exact absurd hkj (not_sameVertexLabel_of_mod hk0 hj1)
+  · exact absurd (fun lab => (hkj lab).symm) (not_sameVertexLabel_of_mod hj0 hk1)
+  · obtain rfl := hp₁ hk1
+    obtain rfl := hq₁ hj1
+    exact forall_congr' fun _ => iff_congr (endLabelOf_odd_congr hk1) (endLabelOf_odd_congr hj1)
+
+/-! ### Ground port relations -/
+
+/-- **One star, one ground port relation** (support; ledger S0.pres). -/
+theorem groundPortRel_congr {X Y : RawConstellation signature} {n n' : Nat} (h : X n = Y n')
+    {gt : Nat → Term signature} : GroundPortRel L X n gt ↔ GroundPortRel L Y n' gt := by
+  unfold GroundPortRel
+  simp only [h, rayRef_congr h]
+
+/-- **The payload of a ray of an arrow is fixed by its sign and its site** (support; ledger
+S0.sequent): one star holds one ray of each signed site. -/
+theorem ArrowShape.payload_eq (hf : ArrowShape i o f) {k p p' : Nat} {b : Bool}
+    {ℓ : StableSite} {u u' : Term signature}
+    (h : f.rayRef k p = some (LocalisedStellar.siteRay b ℓ u))
+    (h' : f.rayRef k p' = some (LocalisedStellar.siteRay b ℓ u')) : u = u' := by
+  have e : f.rayRef k p = some (LocalisedStellar.siteRay b ℓ u') := by
+    rw [hf.uniq h h']
+    exact h'
+  exact (LocalisedStellar.siteRay_inj (Option.some.inj (h.symm.trans e))).2.2
+
+/-- **A ground tuple of an arrow's star is one of a star of an arrow with a larger relation**
+(support; ledger S0.psh; DT report §1.5, step 4: "the count depends on f only through Graph(f)"):
+the tuple's input and output payloads are a pair of the first arrow's relation
+(`arrowRel_of_starGround`), so of the second's, which some star of it realises
+(`exists_starGround_of_arrowRel`), with the same ground site rays. -/
+theorem groundPortRel_arrow_transfer (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    {Φ Ψ : RawConstellation signature} (hΦ : ArrowShape i o Φ) (hΨ : ArrowShape i o Ψ)
+    (hΦT : Typed S L Φ) (hΨT : Typed S L Ψ)
+    (hR : ∀ x y, ArrowRel S L i o Φ x y → ArrowRel S L i o Ψ x y) {k : Nat}
+    {gt : Nat → Term signature} (h : GroundPortRel L (pairUnion Φ T) (2 * k) gt) :
+    ∃ k' gt', Occurs Ψ k' ∧ GroundPortRel L (pairUnion Ψ T) (2 * k') gt' ∧
+      ∀ p p' b ℓ u u', Φ.rayRef k p = some (LocalisedStellar.siteRay b ℓ u) →
+        Ψ.rayRef k' p' = some (LocalisedStellar.siteRay b ℓ u') → gt' p' = gt p := by
+  obtain ⟨s, ζ, hs, hz, hgt⟩ := h
+  rw [pairUnion_member] at hs
+  have hk : Occurs Φ k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  obtain ⟨p₀, π, hp₀⟩ := hΦ.input k hk
+  obtain ⟨q₀, t, hq₀⟩ := hΦ.output k hk
+  obtain ⟨k', s', ζ', hs', hz', ⟨p₀', π', hp₀', hπ⟩, q₀', t', hq₀', ht⟩ :=
+    exists_starGround_of_arrowRel hcti hcto (hR _ _ (arrowRel_of_starGround hs hz hp₀ hq₀))
+  have hk' : Occurs Ψ k' := by
+    unfold Occurs
+    rw [hs']
+    rfl
+  refine ⟨k', groundRays (pairUnion Ψ T) (2 * k') ζ', hk',
+    ⟨s', ζ', (pairUnion_member Ψ T k').trans hs', hz', fun p r hr => groundRays_of_rayRef hr⟩, ?_⟩
+  intro p p' b ℓ u u' hp hp'
+  rw [groundRays_of_rayRef ((rayRef_pairUnion_even Ψ T k' p').trans hp'),
+    hgt p _ ((rayRef_pairUnion_even Φ T k p).trans hp),
+    LocalisedStellar.subst_underlying_siteRay _ _ _ (plainTerm_of_typed_rayRef hΨT hp'),
+    LocalisedStellar.subst_underlying_siteRay _ _ _ (plainTerm_of_typed_rayRef hΦT hp)]
+  have key : Term.subst ζ' u' = Term.subst ζ u := by
+    rcases hΦ.sign hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [hΦ.payload_eq hp hp₀, hΨ.payload_eq hp' hp₀', hπ]
+    · rw [hΦ.payload_eq hp hq₀, hΨ.payload_eq hp' hq₀', ht]
+  rw [key]
+
+end Correspondence
+
+/-! ## RIT for two arrows with one relation (D-2) -/
+
+section SameRelation
+
+variable {L : Location S} {i o : StableSite} {f g : RawConstellation signature}
+
+/-- **The relational correspondence between `f ⊎ T` and `g ⊎ T`** (support; ledger S0.psh; plan
+§3, D-2: "(⇐) by F2"; DT report §1.5, steps 1–4): for two arrows with one relation, every star of
+`f` stands for every star of `g`, every star of the test `T` for itself, and rays stand for each
+other when they have one sign and one site (`arrowStarRel`, `arrowPortRel`). The ground port
+relations correspond because the relations are equal (`groundPortRel_arrow_transfer`). Nothing is
+asked of `T`. -/
+def arrowCorrespondence (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) (hg : ArrowShape i o g) (hfT : Typed S L f) (hgT : Typed S L g)
+    {k₀ k₀' : Nat} (hf₀ : Occurs f k₀) (hg₀ : Occurs g k₀')
+    (hfg : ∀ x y, ArrowRel S L i o f x y → ArrowRel S L i o g x y)
+    (hgf : ∀ x y, ArrowRel S L i o g x y → ArrowRel S L i o f x y)
+    (T : RawConstellation signature) : RelationalCorrespondence L f T g T where
+  star := arrowStarRel f g
+  port := arrowPortRel f g T
+  port_siteRay _ := fun ⟨b, ℓ, t, t', h, h', _⟩ => ⟨b, ℓ, t, t', h, h'⟩
+  port_functional := arrowPortRel_functional hg
+  port_injective := arrowPortRel_injective hf
+  port_total hs := fun ⟨_, _, hP⟩ =>
+    let ⟨_, _, _, hr⟩ := hP.siteRay
+    arrowPortRel_total hf hg hs hr
+  port_total' hs := fun ⟨_, _, hP⟩ =>
+    let ⟨_, _, _, hr⟩ := hP.siteRay
+    arrowPortRel_total' hf hg hs hr
+  partners := hasPartner_arrowCorr_iff hcti hcto hf hg hfT hgT hf₀ hg₀
+  ground_forth n gt h := by
+    rcases Nat.mod_two_eq_zero_or_one n with hn | hn
+    · have h' : GroundPortRel L (pairUnion f T) (2 * (n / 2)) gt := by
+        rwa [show 2 * (n / 2) = n by omega]
+      obtain ⟨k', gt', hk', hgr, hm⟩ := groundPortRel_arrow_transfer hcti hcto hf hg hfT hgT hfg h'
+      have hocc : Occurs f (n / 2) := by
+        obtain ⟨s, -, hs, -⟩ := h
+        have ho : Occurs (pairUnion f T) n := by
+          unfold Occurs
+          rw [hs]
+          rfl
+        rcases occurs_pairUnion_cases ho with ⟨-, h0⟩ | ⟨h1, -⟩
+        · exact h0
+        · exact absurd h1 (by omega)
+      refine ⟨2 * k', gt', .inl ⟨hn, by omega, hocc, by rwa [show 2 * k' / 2 = k' by omega]⟩,
+        hgr, fun p p' hp => ?_⟩
+      obtain ⟨b, ℓ, u, u', h₁, h₂, -⟩ := hp
+      rw [rayRef_pairUnion, ite_eq_left hn] at h₁
+      rw [rayRef_pairUnion_even] at h₂
+      exact hm p p' b ℓ u u' h₁ h₂
+    · refine ⟨n, gt, .inr ⟨hn, rfl⟩, (groundPortRel_congr (pairUnion_odd_congr hn)).mp h,
+        fun p p' hp => ?_⟩
+      obtain ⟨-, -, -, -, -, -, he⟩ := hp
+      rw [he hn]
+  ground_back n' gt' h := by
+    rcases Nat.mod_two_eq_zero_or_one n' with hn | hn
+    · have h' : GroundPortRel L (pairUnion g T) (2 * (n' / 2)) gt' := by
+        rwa [show 2 * (n' / 2) = n' by omega]
+      obtain ⟨k, gt, hk, hfr, hm⟩ := groundPortRel_arrow_transfer hcti hcto hg hf hgT hfT hgf h'
+      have hocc : Occurs g (n' / 2) := by
+        obtain ⟨s, -, hs, -⟩ := h
+        have ho : Occurs (pairUnion g T) n' := by
+          unfold Occurs
+          rw [hs]
+          rfl
+        rcases occurs_pairUnion_cases ho with ⟨-, h0⟩ | ⟨h1, -⟩
+        · exact h0
+        · exact absurd h1 (by omega)
+      refine ⟨2 * k, gt, .inl ⟨by omega, hn, by rwa [show 2 * k / 2 = k by omega], hocc⟩,
+        hfr, fun p p' hp => ?_⟩
+      obtain ⟨b, ℓ, u, u', h₁, h₂, -⟩ := hp
+      rw [rayRef_pairUnion_even] at h₁
+      rw [rayRef_pairUnion, ite_eq_left hn] at h₂
+      exact (hm p' p b ℓ u' u h₂ h₁).symm
+    · refine ⟨n', gt', .inr ⟨hn, rfl⟩, (groundPortRel_congr (pairUnion_odd_congr hn)).mp h,
+        fun p p' hp => ?_⟩
+      obtain ⟨-, -, -, -, -, -, he⟩ := hp
+      rw [he hn]
+  vertexLabel := sameVertexLabel_arrowCorr_iff hcti hf hg
+  endLabel hk hj hkj hp hq := sameEndLabel_arrowCorr_iff hcti hf hg hk hj hkj hp hq
+
+/-- **H3_c against a test does not depend on the arrow's relation** (support; ledger S0.H3c; DT
+report §1.5, step 1: "Membership in 𝒰_c of f⊎T does not depend on f"): H3_c transfers along the
+correspondence (`RelationalCorrespondence.h3c`), whose target's splits are `g`'s, well-shaped, and
+the test's. -/
+theorem h3c_of_arrowRel (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) (hg : ArrowShape i o g) (hfT : Typed S L f) (hgT : Typed S L g)
+    (hgs : SplitsWellShaped L g) {k₀ k₀' : Nat} (hf₀ : Occurs f k₀) (hg₀ : Occurs g k₀')
+    (hfg : ∀ x y, ArrowRel S L i o f x y → ArrowRel S L i o g x y)
+    (hgf : ∀ x y, ArrowRel S L i o g x y → ArrowRel S L i o f x y)
+    {T : RawConstellation signature} (h : H3c L f T) : H3c L g T :=
+  (arrowCorrespondence hcti hcto hf hg hfT hgT hf₀ hg₀ hfg hgf T).h3c
+    (fun _ hn' => arrowStarRel_exists' hf₀ hn')
+    (fun hk hj hp hq => partnerC_arrowCorr_iff hcti hcto hf hfT hgT hk hj hp hq) h hgs
+    h.splitsTest
+
+/-- **Two arrows with one relation pass the same tests, forwards, with a sort oracle** (support;
+ledger S0.psh; plan §3, D-2: "(⇐) by F2"): RIT along the correspondence
+(`RelationalCorrespondence.psh_of_oracle`), the target pair in `𝒰_c` by `h3c_of_arrowRel`. Every
+correct saturated diagram moves over its own graph, cyclic ones included, so DT's cyclic case
+`X = Y` needs no analysis. -/
+theorem psh_of_arrowRel (O : SortOracle S) (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) (hg : ArrowShape i o g) (hfT : Typed S L f) (hgU : UniverseOne L g)
+    (hgs : SplitsWellShaped L g) {k₀ k₀' : Nat} (hf₀ : Occurs f k₀) (hg₀ : Occurs g k₀')
+    (hfg : ∀ x y, ArrowRel S L i o f x y → ArrowRel S L i o g x y)
+    (hgf : ∀ x y, ArrowRel S L i o g x y → ArrowRel S L i o f x y)
+    {T : RawConstellation signature} (h : PSh L f T) : PSh L g T := by
+  have hU := h.1.core
+  exact (arrowCorrespondence hcti hcto hf hg hfT hgU.1 hf₀ hg₀ hfg hgf T).psh_of_oracle O
+    ⟨hgU, hU.test, h3c_of_arrowRel hcti hcto hf hg hfT hgU.1 hgs hf₀ hg₀ hfg hgf hU.h3c⟩ h
+
+/-- **Two arrows with one relation pass the same tests** (support; ledger S0.psh; DT report §1.5,
+D1-b (⇐), for every test, interface or not). -/
+theorem psh_iff_of_arrowRel (O : SortOracle S) (hcti : L.IsCaseTyped i)
+    (hcto : L.IsCaseTyped o) (hf : ArrowShape i o f) (hg : ArrowShape i o g)
+    (hfU : UniverseOne L f) (hgU : UniverseOne L g) (hfs : SplitsWellShaped L f)
+    (hgs : SplitsWellShaped L g) {k₀ k₀' : Nat} (hf₀ : Occurs f k₀) (hg₀ : Occurs g k₀')
+    (hR : ∀ x y, ArrowRel S L i o f x y ↔ ArrowRel S L i o g x y)
+    (T : RawConstellation signature) : PSh L f T ↔ PSh L g T :=
+  ⟨psh_of_arrowRel O hcti hcto hf hg hfU.1 hgU hgs hf₀ hg₀ (fun x y => (hR x y).mp)
+      (fun x y => (hR x y).mpr),
+    psh_of_arrowRel O hcti hcto hg hf hgU.1 hfU hfs hg₀ hf₀ (fun x y => (hR x y).mpr)
+      (fun x y => (hR x y).mp)⟩
+
+end SameRelation
+
+/-- **D-2, D1-b's (⇐): two R_c-shaped arrows with one relation are `≃_c`** (generated; ledger
+G1.eqc, given S0.*; DT report §1.5, D1-b; DT/GC record 7236434619 §1): at the arrows' placement,
+for any sort signature with a sort oracle. They have the same verdict against every test, not only
+against the interface tests (`psh_iff_of_arrowRel`). -/
+theorem equivC_of_arrowRel (O : SortOracle S) {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
+    {A B : CaseSort S.Base} (ha : κ a = some A) (hb : κ b = some B)
+    {f g : RawConstellation signature} (hf : RcShaped κ (arrowPlacement a b) f)
+    (hg : RcShaped κ (arrowPlacement a b) g) (hf₀ : ∃ k, (f k).isSome)
+    (hg₀ : ∃ k, (g k).isSome)
+    (hR : ∀ x y, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+      ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y) :
+    EquivC (arrowLocation κ a b) f g := by
+  obtain ⟨hcti, hcto⟩ := arrowLocation_isCaseTyped ha hb
+  obtain ⟨k₀, hk₀⟩ := hf₀
+  obtain ⟨k₀', hk₀'⟩ := hg₀
+  exact fun T _ => psh_iff_of_arrowRel O hcti hcto (arrowShape_of_rcShaped ha hb hf)
+    (arrowShape_of_rcShaped ha hb hg) ⟨hf.typed, hf.support⟩ ⟨hg.typed, hg.support⟩ hf.splits
+    hg.splits hk₀ hk₀' hR T
+
+end TranscendentalSyntax.MLL.CaseTyped
