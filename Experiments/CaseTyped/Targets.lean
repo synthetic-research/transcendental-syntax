@@ -34,6 +34,12 @@ parts of the definitions (the decision's requirements 1 and 5).
 - `memberIffExhaustive` (IC6, (TS-H4) = (J-H6); G0.exhaustive; TFa record §1): an R_c-admissible
   arrow is a member of `⊢ A^⊥, B` iff it is exhaustive. Proved in wave 2, in
   `CaseTyped.InternalCompleteness` (`memberIffExhaustive_holds`).
+- `arrowMembersRcShaped` (J1, DT's D1-a; G1.rel; DT/GC record 7236434619 §1, DT report §1.4,
+  VDT report claim 2): every member of `⊢ A^⊥, B` between generated types is R_c-shaped and
+  exhaustive at its input, on the nose: no presentation is needed, since `RcShaped` admits pads
+  inside the arrow stars and a member has no other pad. With IC6 on R_c-shaped arrows it is DT's
+  D1-a in full, the members being exactly the exhaustive R_c-shaped arrows. Proved in wave 4, in
+  `CaseTyped.Members` (`arrowMembersRcShaped_holds`).
 - `exactness` (IC7; G3.exact; IF record 7238256438 §2, IF report §1.3, confirmed by VIF, report
   l. 13): Theorem 2's formula for every set ⟺ every complement empty or realisable ⟺ no repeated
   variable of an infinite sort. Proved in wave 3, in `CaseTyped.Exactness` (`exactness_holds`),
@@ -41,6 +47,12 @@ parts of the definitions (the decision's requirements 1 and 5).
 - `equivCIffRel` (D-2, D1-b; G1.eqc; DT/GC record 7236434619 §1): on non-empty R_c-shaped
   candidates, `≃_c` is equality of the relations `R_f`. Proved in wave 3, in
   `CaseTyped.ArrowRelations` (`equivCIffRel_holds`).
+- `partialMapsRealised` (D1-c, its second half; G1.rel; DT report §1.5, ll. 221–222, Corollary
+  D1-c; the review of #488, §3): every nonempty partial map from `V_A` to `Real⁺(B)`, presented by
+  a nonempty list of distinct closed values of `A` with a term of `T_B` at each, is the relation
+  `R_f` of a non-empty R_c-shaped candidate. Stated in wave 4, with a nonempty domain, before its
+  proof, as the review asks; proved in wave 4, in `CaseTyped.Realisation`
+  (`partialMapsRealised_holds`), by DT's ground split.
 - `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
   `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive. Proved in wave 3,
   in `CaseTyped.CopyLaw` (`copyLaw_holds`), for every execution of each cut.
@@ -69,6 +81,22 @@ parts of the definitions (the decision's requirements 1 and 5).
 - `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
+- `compositionExecutions` (D-3, its non-vacuity; G1.comp; the review of #492): with principal
+  unifiers, case-defined arrows `f : A → B` and `g : B → C` have a composite by execution
+  (`CompositeExecution`: the wired cut of `f`, its output moved to `(2, [])`, against `g`, its input
+  moved to `(3, [])`, with `CompositeRelocations`), for every choice of the relocations, and every
+  composite lies in the members' universe at `⊢ A^⊥, C`. Proved in D-3, in `CaseTyped.Composition`
+  (`compositionExecutions_holds`).
+- `compositionLemmaA` (D-3, Lemma A, H's T3; G1.comp; H report ll. 258–289; VH report §1.2; TFb
+  report §1.10; VDT report l. 214 and repair R6, l. 296): nothing is frozen, and every composite of
+  case-defined arrows is a case-defined arrow `A → C` whose relation is `R_g ∘ R_f`. No principal
+  unifiers are assumed. Proved in D-3, in `CaseTyped.Composition` (`compositionLemmaA_holds`).
+- `compositionCongr`, `compositionUnits` and `compositionAssoc` (composition on classes; G1.comp;
+  DT report l. 332): for case-defined arrows, every composite against every composite, `≃_c` is a
+  congruence for composition, the identity `[+i(x), −o(x)]` is a unit up to `≃_c` on both sides,
+  and composition is associative up to `≃_c`. Proved in D-3, in `CaseTyped.Composition`
+  (`compositionCongr_holds`, `compositionUnits_holds`, `compositionAssoc_holds`), from Lemma A and
+  D1-b.
 
 **The role swaps** (G0.roles, an addition: the review of #474, its P1 gate requirement), stated
 before any proof wave relies on the transported sequent convention: `polarGalois`, the negations by
@@ -88,7 +116,10 @@ and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`
 negative singleton, the review's counterexample to the unrestricted Lemma B (the review of #474,
 issuecomment-7288615250, P1); `[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report
 l. 169; H report l. 452); VH's t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its
-output, ll. 7–10); and two rays at one `(site, sign)` counting as two. D-5 adds two, statements
+output, ll. 7–10); two rays at one `(site, sign)` counting as two; and, added in wave 4 with
+`partialMapsRealised`, the anti-diagonal of `2 × 2`, the instance set of no term (DT report §1.5,
+l. 225; the review of #488, §3).
+D-5 adds two, statements
 only: DT's `P = [+i(x), −o(⋆), −o(⋆)]`, which satisfies both laws on the nose and is no member
 (DT report l. 83, ll. 335–340; VDT report ll. 217–223), `Fixtures.fixtureP`; and VDT's padded
 identity `[+i(x), −o(x), l]`, an admissible, exhaustive member whose copy composites are `≃_c`
@@ -147,6 +178,19 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
   refinement's reading of pads: by VDT's report (l. 201), `Diag_B ∘ f` keeps a pad once, while
   `(f × f) ∘ Diag_A` drops it, or doubles it if pads are kept, so a padded arrow fails `~ps` either
   way. Its proof will use the reading taken (`CaseTyped.Execution`).
+- *The composite's sites* (D-3). The composite of two arrows at the arrows' placement is taken at
+  the arrows' placement too, by relocating its factors as R00's root composition does (`rootOut`,
+  `rootIn`): `f`'s output to `(2, [])` and `g`'s input to `(3, [])`, the cut, and the composite's
+  input and output staying at `(0, [])` and `(1, [])` (`CompositeRelocations`). The alternative,
+  leaving the composite at `(0, [])` and `(3, [])` and relocating it back, would put a third
+  relocation in every statement; generalising D1-b and `CaseArrow` to other locations would change
+  proved statements. Any relocations that move the two roots so will do (`CompositeExecution` takes
+  some), and non-vacuity is for all of them.
+- *"Nothing is frozen"* (D-3) is read as: the executions frozen at the cut sites are exactly the
+  executions with no freezing (`IsExecution` at the empty set of sites).
+- *Principal unifiers* (D-3) are a hypothesis of existence only (`compositionExecutions`); Lemma A
+  and the laws on classes hold of every execution that there is, each with its own principal
+  solutions.
 
 **Scope of each target.** As in its record: generated finite types (`genSignature`) for TFa's, DT's
 and GC's results; any sort signature for Lemma B, for IF's exactness theorem (with its hypotheses: a
@@ -175,7 +219,13 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
 `CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types, and
 `exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
-scope. Wave 4 proves D-5's `copyLawProductExecutions`, in `CaseTyped.ProductExecutions`,
+scope. Wave 4 proves `arrowMembersRcShaped`, in `CaseTyped.Members`, at the generated types,
+and `partialMapsRealised`, in `CaseTyped.Realisation`, at the generated types, the statement's
+scope, with the fixture `Fixtures.fixtureAntiDiagonal`, there too.
+D-3 proves the five composition targets, `compositionExecutions`, `compositionLemmaA`,
+`compositionCongr`, `compositionUnits` and `compositionAssoc`, in `CaseTyped.Composition`, at the
+generated types, the statements' scope.
+Wave 4 also proves D-5's `copyLawProductExecutions`, in `CaseTyped.ProductExecutions`,
 `copyLawProduct`, in `CaseTyped.ProductCopyLaw`, and `copyLawLiteral`, in
 `CaseTyped.LiteralCopyLaw`, at the generated types. `copyLawLiteralErased` and D-5's fixtures stay
 statements: `CaseTyped.LiteralCopyLaw` proves R1's `⅋` pair and `CaseTyped.LiteralCalibration` the
@@ -194,25 +244,30 @@ fixtures' constellations use none.
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
 `CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
 `CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness`,
-`CaseTyped.CopyLaw`, `CaseTyped.ProductExecutions`, `CaseTyped.ProductCopyLaw` or
-`CaseTyped.LiteralCopyLaw` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both
-proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
-(G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
-at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and `copyLawExecutions` (G1.D4,
-both proved), `copyLawProduct`, `copyLawProductExecutions` and `copyLawLiteral` (G1.D4, D-5,
-proved), `copyLawLiteralErased` (G1.D4, D-5, stated), `dEqualsDc` (G0.DDc), and `polarGalois`,
-`pshSymm`, `b18TestFamilies` and
-`arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
-fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
-`fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`,
-`fixtureLemmaBCounts` and `fixtureLemmaBVerdicts` proved; D-5's `fixtureP` and
+`CaseTyped.CopyLaw`, `CaseTyped.Members`, `CaseTyped.Realisation`, `CaseTyped.Composition`,
+`CaseTyped.ProductExecutions`, `CaseTyped.ProductCopyLaw` or `CaseTyped.LiteralCopyLaw` proves
+them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved), `copoints` (G0.copoints,
+proved), `typeMembers` (G0.members, proved), `biorthogonalFormula` (G0.biorth, proved),
+`memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated at the base, proved),
+`equivCIffRel` (G1.eqc, proved), `partialMapsRealised` and `arrowMembersRcShaped` (G1.rel, both
+proved), `copyLaw` and `copyLawExecutions` (G1.D4, both proved), `copyLawProduct`,
+`copyLawProductExecutions` and `copyLawLiteral` (G1.D4, D-5, proved), `copyLawLiteralErased` (G1.D4,
+D-5, stated), `dEqualsDc` (G0.DDc), `compositionExecutions`, `compositionLemmaA`,
+`compositionCongr`, `compositionUnits` and `compositionAssoc` (G1.comp, all proved), and
+`polarGalois`, `pshSymm`, `b18TestFamilies` and `arrowSequentTests` (proved), `interpDualC` and
+`testsDualC` (G0.roles). Calibrations: the fixtures and their constellations,
+`fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`, `fixtureA1b`, `fixtureA2`, `fixtureA3`,
+`fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`, `fixtureLemmaBCounts`,
+`fixtureLemmaBVerdicts` and `fixtureAntiDiagonal` (G1.rel) proved; D-5's `fixtureP` and
 `fixturePaddedIdentity` (G1.D4), with `starP`, `pointDiscardTest` and `idArrowPadded`, stated.
-Support: `rootSite`, `leafSite`, `theorem2Formula` and `PadFree` (G1.D4). Supplied here: nothing.
-Generated here: nothing.
+Support: `rootSite`, `leafSite`, `theorem2Formula` and `PadFree` (G1.D4); `CompositeRelocations` and
+`CompositeExecution` (S0.exec), the composite's relocations and its executions. Supplied here:
+nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
-`CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `diagStar`,
-`parTwice`, and D-5's `ProdTwice`, with the projections and the joint refinement).
+`CaseTyped.Execution` (the wired cut, the cut union, `IsExecution`, `HMGU`, `copyStar`,
+`discardStar`, `diagStar`, `parTwice`, and D-5's `ProdTwice`, with the projections and the joint
+refinement).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -367,6 +422,44 @@ def memberIffExhaustive : Prop :=
     κ a = some A → κ b = some B → ∀ f, RcAdmissible κ (arrowPlacement a b) f →
       (arrowSequent κ a b f ↔ ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f)
 
+/-- **J1, DT's D1-a: every member of `⊢ A^⊥, B` is an exhaustive R_c-shaped arrow** (target,
+proved in `CaseTyped.Members`: `arrowMembersRcShaped_holds`; ledger G1.rel, the synthesis's
+"members as total relations with realisable fibres", of which this is the syntactic half; DT
+report §1.4, ll. 168–191: "a typed Φ located at {i, o} is a member iff,
+after removing pads, Φ = {[+i(π_k), −o(t_k)]}, K ≠ ∅, with pairwise non-unifiable guards covering
+V_A" (l. 173), and §0, ll. 41–45; VDT report l. 19 and claim 2, ll. 113–135, which re-derives
+(⇒) and finds no counterexample in its search, from l. 130; DT/GC record 7236434619 §1, "Members
+(D1-a) [checked in outline]"; VDT record 7238091634 §1): between generated types, at any
+assignment `κ` of sorts to atoms, every member `f` of `⊢ A^⊥, B` (`arrowSequent`, whose members
+lie in the members' universe `MemberUniverse`: typed at `{i : A, o : B}`, with finite support) is
+R_c-shaped at the arrows' placement and exhaustive at its input `i = (0, [])`.
+
+*Presentation: none.* DT removes pads first. `RcShaped` admits them inside the arrow stars (R00's
+`AdmissibleShaped`, branch by branch, allows plain rays, and the typing makes them R00 payloads),
+and a member carries no other pad: no blank star, no star of pads alone, no bystander star, since
+every star of an R_c-shaped arrow at this placement holds a `+` ray at the input
+(`RcShaped.oneInput`). So the statement holds on the nose, with no erasure (`~E`) and no change of
+presentation. DT's "No member has a bystander star, a blank star, two rays at one site, or both
+signs at a site" (DT report l. 44) is part of it: `RcShaped` excludes each.
+
+*Its proof follows DT's (⇒)* (DT report ll. 175–184; VDT report ll. 117–126): only the tests
+`[−i(c)] ⊎ ∅` and `[−i(c)] ⊎ ε` of the sequent (`arrowSequentTests`), `c` closed, by H3_c and the
+class counts. The converse is IC6 on R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`, the review
+of #492), so with it this target gives DT's D1-a as stated, an iff: the members of `⊢ A^⊥, B` are
+exactly its exhaustive R_c-shaped arrows (`arrowSequent_iff_rcShaped_exhaustiveAt`, in
+`CaseTyped.Members`).
+
+*Scope, and what is not claimed.* Single-leaf generated types (`genSignature`), every `κ` with
+`κ a = some A` and `κ b = some B`, `a = b` included. Not other sort signatures: the tests above
+need a closed value of `A`, which an empty sort lacks. Not `⅋`-codomains or
+`⅋`-domains (DT's D1 at a `⅋`-stage, DT §3), and not non-located constellations. Nothing about
+`≃_c`: that the member classes are the total maps `V_A → Real⁺(B)` is D1-b with D1-c. -/
+def arrowMembersRcShaped : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B → ∀ f, arrowSequent κ a b f →
+      RcShaped κ (arrowPlacement a b) f ∧
+        ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f
+
 /-- **IC7, IF's exactness theorem** (target, proved in `CaseTyped.Exactness`: `exactness_holds`;
 ledger G3.exact; IF report §1.3, ll. 168–171; IF record 7238256438 §2; VIF report l. 13): over a
 finite sort signature with every base sort inhabited, and Z2 (built into `InT`), at every sort `τ`:
@@ -394,6 +487,49 @@ def equivCIffRel : Prop :=
       (EquivC (arrowLocation κ a b) f g ↔
         ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
           ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)
+
+/-- **D1-c, its second half: every nonempty partial map `V_A ⇀ Real⁺(B)` is the relation of a
+candidate** (target, proved in `CaseTyped.Realisation`: `partialMapsRealised_holds`, by DT's ground
+split; ledger G1.rel; DT report l. 16, "Real⁺(B) = {⟦t⟧ : t ∈ T_B}", and §1.5, ll. 221–222,
+Corollary D1-c: "Member classes correspond to total maps V_A → Real⁺(B), realised by ground splits
+with t_c chosen so that ⟦t_c⟧ = φ(c). Candidate classes correspond to partial maps";
+DT/GC record 7236434619 §1; VDT report, claim 3, ll. 152–182; the review of #488, §3, "P2 /
+next-target correction"): between generated types, at `{i : A, o : B}`, every nonempty partial map
+from `V_A` to DT's `Real⁺(B)` is the relation `R_f` of a non-empty R_c-shaped candidate `f`.
+
+*The partial map, presented.* Its domain is the list `dom` of closed values of `A`, nonempty and
+with no repetition, and its value at `c ∈ dom` is the instance set `⟦u c⟧` of the term `u c` of
+`T_B` under the sort context `Γ c`; outside `dom`, `Γ` and `u` are not read. `R_f` is to relate
+`x` to `y` exactly when `x ∈ dom` and `y ∈ ⟦u x⟧`. Every nonempty partial map `V_A ⇀ Real⁺(B)` has
+such a presentation: `V_A` is finite at the generated types, so the domain is a finite list, and
+each value, an element of `Real⁺(B)`, is the instance set of some term of `T_B`. `Real⁺(B)` is
+extensional: two terms with one instance set present the same map.
+
+*The domain is nonempty* (the review of #488: "the planned second half should say every nonempty
+partial map V_A ⇀ Real⁺(B)"). A non-empty R_c-shaped candidate has a nonempty relation
+(`exists_arrowRel_of_rcShaped`, in `CaseTyped.Realisation`), so the empty partial map is the
+relation of no candidate of this domain: no empty arrow is added, and `RcShaped` is not weakened.
+For total maps the distinction disappears, every generated type being inhabited.
+
+*What is not claimed.* That the candidates' classes are the hom-sets of `M_c^gen`, fullness, or
+composition (the review of #488, §3): which constellations are the members of `⊢ A^⊥, B` is D1-a
+(`arrowMembersRcShaped`), and IC6 was stated on `RcAdmissible` (`memberIffExhaustive`), as the
+review of #488 found it; #492 has since extended it to R_c-shaped arrows
+(`arrowSequent_iff_exhaustiveAt`). With D1-b (`equivCIffRel`) and D1-c's first half, this makes
+`f ↦ R_f` a one-to-one correspondence of candidate classes with the nonempty partial maps
+(`candidateClasses_correspond`, in `CaseTyped.Realisation`), not of the arrows; with D1-a, the
+member classes correspond to the total maps (`memberClasses_correspond`, in `CaseTyped.Members`).
+Nor that `Real⁺(B)` is every nonempty set of closed values of `B`: it is not
+(`Fixtures.fixtureAntiDiagonal`). -/
+def partialMapsRealised : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B →
+    ∀ (dom : List (Term signature)) (Γ : Term signature → SortCtx genSignature)
+      (u : Term signature → Term signature), dom ≠ [] → dom.Nodup →
+      (∀ c ∈ dom, IsValue genSignature A c ∧ InT genSignature (Γ c) B (u c)) →
+      ∃ f, RcShaped κ (arrowPlacement a b) f ∧ (∃ k, (f k).isSome) ∧
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          x ∈ dom ∧ InstanceSet genSignature (Γ x) (u x) y
 
 /-- **D-4, the copy and discard laws** (target, proved in `CaseTyped.CopyLaw`: `copyLaw_holds`;
 ledger G1.D4; DT/GC record 7236434619 §1; DT report §§1.8–1.9, D2 and D3, as VDT corrects them,
@@ -665,6 +801,139 @@ def dEqualsDc : Prop :=
       (cutUnion A w w' f g).rayRef j q = some y →
       (DualD x y ↔ DualC ((placedLocation κ ((A, w) :: Θf)).union
         (placedLocation κ ((A.dual, w') :: Θg))) x y)
+
+/-! ## Composition of case-defined arrows (D-3; the review of #492)
+
+`M_c^gen`'s arrows `A → B` are the case-defined arrows (`CaseArrow`, B23), and two of them compose
+by B21: the wired cut of `f : A → B` against `g : B → C`, executed under ES2022's `D`, leftovers
+frozen. Both stand at the arrows' placement, so the cut first moves `f`'s output and `g`'s input
+apart, as R00's root composition does (`LocalisedStellar.AdmissibleCategory`'s `rootComp`, with
+`rootOut` and `rootIn`): the composite is then at the arrows' placement of `⊢ A^⊥, C`, where D1-b
+(`equivCIffRel`) and `CaseArrow` are stated, and it can be cut again. Lemma A (H's T3) is stated for
+every execution, with its non-vacuity apart; the laws on classes follow it. -/
+
+/-- **The relocations of a composite** (support; ledger S0.exec; R00's `rootOut` and `rootIn`,
+`LocalisedStellar.AdmissibleCategory`): `ρ₀` keeps the root `0` and moves the root `1` to the root
+`2`; `ρ₁` moves the root `0` to the root `3` and keeps the root `1`. Relocated by them, `f`'s output
+and `g`'s input are the cut, `B` at `(2, [])` against `B^⊥` at `(3, [])`, apart from the composite's
+input and output, which stay at `(0, [])` and `(1, [])`. The relocations are otherwise free: an
+arrow's rays are at its two roots or plain, so only these four values act on it. -/
+def CompositeRelocations (ρ₀ ρ₁ : SiteRelocation) : Prop :=
+  ρ₀.map (rootSite 0) = rootSite 0 ∧ ρ₀.map (rootSite 1) = rootSite 2 ∧
+    ρ₁.map (rootSite 0) = rootSite 3 ∧ ρ₁.map (rootSite 1) = rootSite 1
+
+/-- **`E` is a composite `g ∘ f` by execution** (support; ledger S0.exec; B21, H report ll. 187–189;
+VH report §1.2, ll. 94–105): for some relocations of the composite (`CompositeRelocations`), `E`
+executes, under ES2022's `D`, the wired cut of `f`, relocated by `ρ₀`, against `g`, relocated by
+`ρ₁`, cut at `B` (the atom `b`), `(2, [])` against `(3, [])`, its leftovers frozen at the cut sites
+(`WiredCutExecution`). For `f : A → B` and `g : B → C` at the arrows' placement, the composite is
+at the arrows' placement of `⊢ A^⊥, C`. -/
+def CompositeExecution (b : Nat) (f g E : RawConstellation signature) : Prop :=
+  ∃ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ ∧
+    WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E
+
+/-- **D-3, non-vacuity: the composites of case-defined arrows exist and lie in the universe**
+(target, proved in `CaseTyped.Composition`: `compositionExecutions_holds`; ledger G1.comp; the
+review of #492, "Proceed with … composition", and the review of #474's rule that a law over
+executions be paired with their existence, as `copyLawExecutions` is with `copyLaw`): with
+principal unifiers, for case-defined `f : A → B` and `g : B → C` (`CaseArrow`)
+between generated types,
+- relocations of the composite exist (`CompositeRelocations`);
+- for every choice of them the wired cut has an execution (`WiredCutExecution`);
+- every composite (`CompositeExecution`) is in the members' universe at `⊢ A^⊥, C`: typed, with
+  finite support.
+So `compositionLemmaA` and the laws on classes, which quantify over every composite, cannot hold by
+vacuity. -/
+def compositionExecutions : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    ∀ f g, CaseArrow κ a b f → CaseArrow κ b c g →
+      (∃ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁) ∧
+      (∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ →
+        ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E) ∧
+      ∀ E, CompositeExecution b f g E → MemberUniverse (arrowLocation κ a c) E
+
+/-- **D-3, Lemma A for case-defined arrows** (target, proved in `CaseTyped.Composition`:
+`compositionLemmaA_holds`; ledger G1.comp; H's T3, H report ll. 258–271, with its calibrations,
+ll. 273–289; VH report §1.2, ll. 94–131; TFb report §1.10, ll. 376–379, TS's Lemma A; VDT report
+l. 214, and its repair R6, l. 296; DT report l. 332): for case-defined
+`f : A → B` and `g : B → C` between generated types,
+- *nothing is frozen*: for every choice of relocations of the composite, the executions of the
+  wired cut, frozen at the cut sites as B21 asks, are exactly its executions with no freezing (H
+  report l. 189; VH report l. 105; TFb report l. 377, "0 frozen rays");
+- every composite `E` is a case-defined arrow `A → C` at the arrows' placement: R_c-admissible, so
+  typed, with pairwise disjoint guards and determinate (T3 (b)), and a member of `⊢ A^⊥, C`, so
+  exhaustive (T3 (c));
+- its relation is the composite relation, `R_E = R_g ∘ R_f` (DT report l. 332; T3 (c): "every
+  ground input matches exactly one composite alternative, which outputs g(f(v))").
+
+The guards are disjoint in VDT's per-input wording (R6): "For each closed input, the output instance
+meets at most one guard". DT's wording, that an output with only one-value fresh variables meets at
+most one guard, is false as worded (VDT report l. 215: id_2's output x meets both guards of η_2),
+and is not claimed; nor is T3 (a)'s count of saturated diagrams, (d) up to `~ps`, or anything for
+candidates that are not determinate (TFb report l. 379: "disjointness needs a determinate first
+factor") or at generic points (DT report ll. 403–405). Principal unifiers are not assumed: each
+execution brings its own principal solutions (`IsExecution`), and existence is
+`compositionExecutions`. -/
+def compositionLemmaA : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    ∀ f g, CaseArrow κ a b f → CaseArrow κ b c g →
+      (∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ → ∀ E,
+        WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E ↔
+          IsExecution DualD (fun _ => False)
+            (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g)) E) ∧
+      ∀ E, CompositeExecution b f g E → CaseArrow κ a c E ∧
+        ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+          ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ∧
+            ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z
+
+/-- **Composition on classes: `≃_c` is a congruence** (target, proved in `CaseTyped.Composition`:
+`compositionCongr_holds`; ledger G1.comp; DT report §1.10, l. 332: "Composition by execution is
+well defined on these classes"; GC's C3 (a), DT/GC record
+7236434619 §2, "≃ is a congruence", here for case-defined arrows under plain execution): for
+case-defined `f, f' : A → B` and `g, g' : B → C` between generated types with `f ≃_c f'` and
+`g ≃_c g'`, every composite of `f` and `g` is `≃_c` to every composite of `f'` and `g'`, at
+`⊢ A^⊥, C`. With `f = f'` and `g = g'`, any two executions of one composite are `≃_c`. -/
+def compositionCongr : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    ∀ f f' g g', CaseArrow κ a b f → CaseArrow κ a b f' → CaseArrow κ b c g →
+      CaseArrow κ b c g' → EquivC (arrowLocation κ a b) f f' →
+      EquivC (arrowLocation κ b c) g g' →
+      ∀ E E', CompositeExecution b f g E → CompositeExecution b f' g' E' →
+        EquivC (arrowLocation κ a c) E E'
+
+/-- **Composition on classes: the identity is a unit up to `≃_c`** (target, proved in
+`CaseTyped.Composition`: `compositionUnits_holds`; ledger G1.comp; DT report l. 332; TFb report
+l. 379: "The units are ~ps for the single-star identity only; the η-split
+identity is only ≃_c"): the identity `ι = [+i(x), −o(x)]`, written out (it is `Fixtures.idArrow`,
+which the fixtures below define), is a case-defined arrow `A → A`, and for a case-defined
+`f : A → B` every composite `f ∘ id_A` and every composite `id_B ∘ f` is `≃_c` to `f`. Only `≃_c`
+is claimed, not TFb's `~ps`. -/
+def compositionUnits : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ ι : RawConstellation signature,
+      ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+        LocalisedStellar.siteRay false (rootSite 1) X]] →
+      CaseArrow κ a a ι ∧ ∀ f, CaseArrow κ a b f →
+        (∀ E, CompositeExecution a ι f E → EquivC (arrowLocation κ a b) E f) ∧
+        ∀ E, CompositeExecution b f ι E → EquivC (arrowLocation κ a b) E f
+
+/-- **Composition on classes: associativity up to `≃_c`** (target, proved in
+`CaseTyped.Composition`: `compositionAssoc_holds`; ledger G1.comp; DT report l. 332; H's T3 (d), H
+report l. 271, and VH report l. 129, both up to `~ps`; TFb report l. 377):
+for case-defined `f : A → B`, `g : B → C` and `h : C → D` between generated types, every composite
+`h ∘ (g ∘ f)` is `≃_c` to every composite `(h ∘ g) ∘ f`, at `⊢ A^⊥, D`. Only `≃_c` is claimed, not
+T3 (d)'s `~ps`. -/
+def compositionAssoc : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c d : Nat)
+    (A B C D : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    κ d = some D → ∀ f g h, CaseArrow κ a b f → CaseArrow κ b c g → CaseArrow κ c d h →
+      ∀ E₁ E₂ E₃ E₄, CompositeExecution b f g E₁ → CompositeExecution c E₁ h E₂ →
+        CompositeExecution c g h E₃ → CompositeExecution b f E₃ E₄ →
+        EquivC (arrowLocation κ a d) E₂ E₄
 
 /-! ## The role swaps (the review of #474, its P1 gate requirement)
 
@@ -1270,6 +1539,24 @@ def fixturePaddedIdentity : Prop :=
             (Location.single (rootSite 3) (.prod two two))) E₁ E₂ ∧
           LocalisedStellar.ErasedEquivalent E₁ E₂ ∧
           ¬ LocalisedStellar.PlainSiteEquivalent E₁ E₂ ∧ ¬ PadFree E₁ ∧ PadFree E₂)
+
+/-! ### The anti-diagonal of `2 × 2` (DT report §1.5, l. 225) -/
+
+/-- **The anti-diagonal of `2 × 2` is the instance set of no term** (fixture, proved in
+`CaseTyped.Realisation`: `Fixtures.fixtureAntiDiagonal_holds`; ledger G1.rel; DT report §1.5,
+ll. 223–225, "Real⁺(B) can be smaller than P⁺(V_B): … at 2×2, the anti-diagonal is not
+realisable"; VDT report l. 174, "Real⁺(2×2) has 10 of the 15 nonempty subsets"; DT/GC record
+7236434619 §1; the review of #488, §3: "Real⁺ is extensional instance sets (nonempty), not all
+subsets of V_B; the anti-diagonal example remains a useful calibration"): no term `u` of
+`T_{2×2}`, under any sort context, has `{pair(inl ⋆, inr ⋆), pair(inr ⋆, inl ⋆)}` as its instance
+set. So `Real⁺(2 × 2)` is not every nonempty set of closed values of `2 × 2`, and
+`partialMapsRealised`'s maps, valued in `Real⁺(B)`, are not every partial map to nonempty sets of
+closed values. DT's second case, `{x̂, ẑ}` at `3` (l. 224), is not stated. -/
+def fixtureAntiDiagonal : Prop :=
+  ¬ ∃ (Γ : SortCtx genSignature) (u : Term signature), InT genSignature Γ (.prod two two) u ∧
+    ∀ v, InstanceSet genSignature Γ u v ↔
+      v = pairTerm (inlTerm unitTerm) (inrTerm unitTerm) ∨
+        v = pairTerm (inrTerm unitTerm) (inlTerm unitTerm)
 
 end Fixtures
 

@@ -454,6 +454,10 @@ Experiments.CaseTyped.FreshVariables	X
 Experiments.CaseTyped.FreshNormalisation	X
 Experiments.CaseTyped.DeterminacyCriterion	X
 Experiments.CaseTyped.DeterminacyCalibration	X
+Experiments.CaseTyped.Members	X
+Experiments.CaseTyped.Realisation	X
+Experiments.CaseTyped.Composition	X
+Experiments.CaseTyped.CompositionCalibration	X
 Experiments.CaseTyped.HubChains	X
 Experiments.CaseTyped.ProductExecutions	X
 Experiments.CaseTyped.ProductCopyLaw	X

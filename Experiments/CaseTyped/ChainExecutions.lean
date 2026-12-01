@@ -65,6 +65,11 @@ own and that F1 left open.
   every choice of representatives and of principal solutions that `IsExecution` admits, has finite
   support (`SiteChain.supportBelow_of_execution`) and, for a sorted chain, is typed
   (`SiteChain.typed_of_execution`).
+- *Executions whose classes are indexed by choices* (`SiteChain.exists_execution_of_choices`,
+  `SiteChain.supportBelow_of_choices`): the same existence and finiteness when the classes are
+  indexed by a family of choices, one per valid index, rather than keyed by the first slot, as a
+  composite's are (`CaseTyped.Composition`). Moved here from `CaseTyped.Composition` after the
+  review of #496, so that nothing imports that module for chain infrastructure.
 
 **In the layering follow-up after D4** (the review of #486). The generated types' inhabitedness,
 which the chain executions at `genSignature` ask, was proved here as `genSortInhabited` and in
@@ -108,15 +113,17 @@ R00 payloads, which a cut at an R00 site would bring, are not covered.
   the copy law's cut unions are linked, and it makes `D` decidable on them by sites alone.
 - *The classes are keyed by the first slot* (`SiteChain.KeyedBy`): an execution is indexed by the
   stars of `X` in the first slot, each with the path it keys. The copy law's three cuts are so
-  keyed.
+  keyed. Where they are not, as in a composite, whose one star of `f` may face several stars of
+  `g`, the classes are indexed by any family of choices (`SiteChain.exists_execution_of_choices`).
 - *The sorts are read back from codes* (`SortCode`), so that `Γ'` is a function without choice.
 
 **Choice.** `Classical.choice` is used by `supportBelow_of_keys` (by cases on whether each key is
 taken: a set of naturals with at most one element has no bound without excluded middle), so by
-`SiteChain.supportBelow_of_execution`; and every statement about an output star or an execution
-mentions `LocalisedStellar.freezeRay`, which decides by excluded middle, so
-`SiteChain.outputStar_starTyped`, `SiteChain.exists_execution`, `SiteChain.typed_of_execution` and
-`SiteChain.memberUniverse_of_execution` use it. `SortOracle.principal_typing`, the site-chain
+`SiteChain.supportBelow_of_execution` and `SiteChain.supportBelow_of_choices`; and every statement
+about an output star or an execution mentions `LocalisedStellar.freezeRay`, which decides by
+excluded middle, so `SiteChain.outputStar_starTyped`, `SiteChain.exists_execution`,
+`SiteChain.exists_execution_of_choices` (by cases on validity too), `SiteChain.typed_of_execution`
+and `SiteChain.memberUniverse_of_execution` use it. `SortOracle.principal_typing`, the site-chain
 lemmas up to `SiteChain.exists_chainDiagram`, `principal_unscoped`, and the lemmas moved here from
 `CaseTyped.CopyLaw` (the factorisation and the site chain's free ports) use none.
 
@@ -1632,6 +1639,110 @@ theorem supportBelow_of_execution {M : Nat} (hM : X.SupportBelow M) {key : Nat �
   · obtain ⟨v, hv⟩ := C.exists_slot_zero (hcs o).2
     exact ⟨_, hM _ ((rep o).map.vertexDefined v), v, hv, rfl⟩
   · exact hiso o o' (C.isoRel_of_slot_zero hkey (hcs o) (hcs o') hv hv' (hvk.trans hvk'.symm))
+
+/-- **An execution exists, for classes indexed by choices** (support; ledger S0.exec; moved here
+from `CaseTyped.Composition` after the review of #496, beside `SiteChain.exists_execution`): under
+`HMGU`, when every valid index is below `M` and names a solvable choice, distinct valid indices
+name distinct choices, and every correct saturated diagram follows the choice of a valid index; one
+star for each valid index, the output star of the path it names under a principal solution. The
+classes need not be keyed by the first slot (`SiteChain.KeyedBy`): a composite's are not, since one
+star of `f` may face several stars of `g` (VDT report l. 215: id_2's output meets both guards of
+η_2). With choice, by cases on validity. -/
+theorem exists_execution_of_choices (hMGU : HMGU) (Lcut : StableSite → Prop) (hn : 0 < C.n)
+    {M : Nat} (ch : Nat → Nat → Nat) (valid : Nat → Prop)
+    (hvalid : ∀ m, valid m → m < M ∧ C.Choice (ch m) ∧ ∃ θ, C.ChainSolves θ (ch m))
+    (hsep : ∀ m m', valid m → valid m' → (∀ i, i < C.n → ch m i = ch m' i) → m = m')
+    (hcover : ∀ δ : LinkDiagram X DualD, δ.CorrectSaturated →
+      ∃ m, valid m ∧ ∀ v, δ.map.vertex v = ch m (C.slot (δ.map.vertex v))) :
+    ∃ E, IsExecution DualD Lcut X E := by
+  have hfam : ∀ i : Fin M, ∃ x : Option (Σ δ : LinkDiagram X DualD,
+      ScopedEquation.PrincipalFamilySolution δ.equation),
+      (∀ y, x = some y → y.1.CorrectSaturated ∧
+        ∀ v, y.1.map.vertex v = ch i.val (C.slot (y.1.map.vertex v))) ∧
+      (x.isSome = true ↔ valid i.val) := by
+    intro i
+    by_cases hi : valid i.val
+    · obtain ⟨-, hc, θ, hθ⟩ := hvalid i.val hi
+      obtain ⟨δ, hδ, hv⟩ := C.exists_chainDiagram hn hc hθ
+      obtain ⟨u⟩ := ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
+        (hMGU δ.graph.vertexCount) δ.graph.edgeCount δ.equation hδ.1
+      refine ⟨some ⟨δ, u⟩, fun y hy => ?_, ⟨fun _ => hi, fun _ => rfl⟩⟩
+      cases hy
+      exact ⟨hδ, hv⟩
+    · refine ⟨none, fun y hy => ?_, ⟨fun h => ?_, fun h => absurd h hi⟩⟩
+      · cases hy
+      · cases h
+  obtain ⟨F, hF⟩ := exists_fin_family hfam
+  let E : RawConstellation signature := fun k =>
+    if h : k < M then (F ⟨k, h⟩).map (fun y => y.1.outputStar y.2 Lcut) else none
+  have hlt : ∀ o : E.Occurrence, o.val < M := fun o => by
+    have h := o.property
+    by_cases hk : o.val < M
+    · exact hk
+    · have h' : E o.val = none := dite_eq_right hk
+      rw [h'] at h
+      cases h
+  have hsome : ∀ o : E.Occurrence, (F ⟨o.val, hlt o⟩).isSome = true := fun o => by
+    have h := o.property
+    have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
+      dite_eq_left (hlt o)
+    rw [h', Option.isSome_map] at h
+    exact h
+  let rep : E.Occurrence → LinkDiagram X DualD := fun o => ((F ⟨o.val, hlt o⟩).get (hsome o)).1
+  have hrep : ∀ o, (rep o).CorrectSaturated ∧
+      ∀ v, (rep o).map.vertex v = ch o.val (C.slot ((rep o).map.vertex v)) := fun o =>
+    (hF ⟨o.val, hlt o⟩).1 _ (Option.some_get (hsome o)).symm
+  have hval : ∀ o : E.Occurrence, valid o.val := fun o => (hF ⟨o.val, hlt o⟩).2.mp (hsome o)
+  refine ⟨E, rep, fun o => (hrep o).1, fun o o' hoo => ?_, fun δ hδ => ?_, fun o => ?_⟩
+  · refine Subtype.ext (hsep _ _ (hval o) (hval o') fun i hi => ?_)
+    obtain ⟨line, h₁, -⟩ := C.exists_line (hrep o).1.2
+    obtain ⟨line', h₁', -⟩ := C.exists_line (hrep o').1.2
+    have hss := C.sameSlots_of_isoRel (hrep o').1.2 hoo (line i) (line' i)
+      (by rw [h₁ i hi, h₁' i hi])
+    have e₁ := (hrep o).2 (line i)
+    have e₂ := (hrep o').2 (line' i)
+    rw [h₁ i hi] at e₁
+    rw [h₁' i hi] at e₂
+    rw [← e₁, ← e₂]
+    exact hss
+  · obtain ⟨m, hm, hvm⟩ := hcover δ hδ
+    have hmM := (hvalid m hm).1
+    have hsk : (F ⟨m, hmM⟩).isSome = true := (hF ⟨m, hmM⟩).2.mpr hm
+    have hEk : (E m).isSome = true := by
+      have h' : E m = (F ⟨m, hmM⟩).map (fun y => y.1.outputStar y.2 Lcut) := dite_eq_left hmM
+      rw [h', Option.isSome_map]
+      exact hsk
+    let o : E.Occurrence := ⟨m, hEk⟩
+    refine ⟨o, C.isoRel_of_sameSlots hδ.2 (hrep o).1.2 fun w w' hww' => ?_⟩
+    rw [hvm w, (hrep o).2 w', hww']
+  · refine ⟨((F ⟨o.val, hlt o⟩).get (hsome o)).2, ?_⟩
+    have hE : E o.val = some ((rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut) := by
+      have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
+        dite_eq_left (hlt o)
+      rw [h', option_map_eq_some_get _ _ (hsome o)]
+    have hs : E.starAt o = (rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut :=
+      Option.get_of_eq_some o.property hE
+    rw [hs]
+    exact RawStar.Variant.refl _
+
+/-- **Every execution has finite support, for classes indexed by choices** (support; ledger
+S0.exec; moved here from `CaseTyped.Composition` after the review of #496, beside
+`SiteChain.supportBelow_of_execution`): an execution's stars inject, through their representatives'
+choices, into the valid indices, which are below `M`. With choice (`supportBelow_of_keys`). -/
+theorem supportBelow_of_choices {M : Nat} (ch : Nat → Nat → Nat) (valid : Nat → Prop)
+    (hvalid : ∀ m, valid m → m < M)
+    (hcover : ∀ δ : LinkDiagram X DualD, δ.CorrectSaturated →
+      ∃ m, valid m ∧ ∀ v, δ.map.vertex v = ch m (C.slot (δ.map.vertex v)))
+    {Lcut : StableSite → Prop} {E : RawConstellation signature}
+    (hE : IsExecution DualD Lcut X E) : ∃ N, E.SupportBelow N := by
+  obtain ⟨rep, hcs, hiso, -, -⟩ := hE
+  refine supportBelow_of_keys (M := M)
+    (fun o m => valid m ∧ ∀ v, (rep o).map.vertex v = ch m (C.slot ((rep o).map.vertex v)))
+    (fun o => ?_) (fun o o' m ⟨_, hv⟩ ⟨_, hv'⟩ => ?_)
+  · obtain ⟨m, hm, hv⟩ := hcover (rep o) (hcs o)
+    exact ⟨m, hvalid m hm, hm, hv⟩
+  · exact hiso o o' (C.isoRel_of_sameSlots (hcs o).2 (hcs o').2 fun w w' hww' => by
+      rw [hv w, hv' w', hww'])
 
 /-- **Every execution is typed** (support; ledger S0.universe), for a sorted site chain: each star
 is a variant of an output star (`outputStar_starTyped`, `StarTyped.variant`). -/
