@@ -1,9 +1,79 @@
-import Experiments.CaseTyped.InternalCompleteness
+import Experiments.CaseTyped.CoPoints
 
 /-!
 # R_c⁺: the biorthogonal of a set of points, and the equality of points (IC5, IC4)
 
-(Draft header; the final one is written once the proofs are in.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is IC5 and IC4 of the R_c⁺ Lean plan
+(issuecomment-7284732686, §3, "Internal completeness": "IC4: two points are equal iff their instance
+sets are"; "IC5: Theorem 2 at exact sorts; IC3; Terui's form"), kept apart from
+`CaseTyped.InternalCompleteness` (IC3, IC6) by content, as the plan's §5 allows when that module
+grows past its size. It proves the target `biorthogonalFormula` of `CaseTyped.Targets` at the
+generated types (`genSignature`), and IC4, which has no target statement. It needs nothing of
+`CaseTyped.InternalCompleteness`, so it imports `CaseTyped.CoPoints` only.
+
+**What it proves.**
+- *Unification is a common closed instance* (`unifiable_iff_exists_instanceSet`), over the generated
+  types: F1's sort projection (`SortOracle.project`, `SortOracle.project_subst`) turns a unifier of
+  two terms of one sort into closed sorted substitutions with one image
+  (`exists_instanceSet_of_unifiable`, for any signature with a value at every sort).
+- *The closed values of a generated type, listed* (`genValues`, `mem_genValues_iff`,
+  `genValues_nodup`): finitely many and distinct, so their consumers have disjoint guards.
+- *A point against a test of a set of points* (`lists_of_testsOf_points`,
+  `pSh_point_iff_of_testLists`): the test passes a point, so it has no `−` ray at `o`
+  (`negativeTestRejection_holds`) and Lemma B's count, read as a verdict, applies to every point:
+  with no consumer or a guard unifying with the point, pass iff no blank star; otherwise iff one.
+- *IC5, Theorem 2* (`biorthogonalFormula_holds`; TFa record 7230024791 §3; IF report
+  ll. 157–159): `[−o(t)] ∈ X^⊥⊥` iff `⟦t⟧` contains some `⟦x⟧` and lies inside the union of the
+  `⟦x⟧`, `x ∈ X`. (⇐) through common instances. (⇒) coverage by the test `[+o(v)] ⊎ []`, `v` a
+  value of `⟦t⟧` outside every `⟦x⟧`; containment by the consumers of the closed values outside
+  `⟦t⟧`. With `X` empty both sides fail, with no separate case.
+- *IC4* (`equivC_point_iff`): two points of `T_τ` are `≃_c` iff their instance sets are equal; and,
+  equivalently, a point is in the other's biorthogonal iff the instance sets are equal
+  (`membersOf_testsOf_point_iff`), and the two biorthogonals coincide iff they are
+  (`biorthogonal_point_eq_iff`). Correlated points such as `pair(v, v)` are separated from
+  `pair(v, w)`.
+- *Theorem 2's corollaries*: for a set `X` of closed points, `X^⊥⊥` is the points whose instance
+  sets lie in `X` (`membersOf_testsOf_closedPoints_iff`, Terui's Lemma 4.17 in TFa's reading), so
+  its closed points are `X` (`membersOf_testsOf_closedPoints_value_iff`); the generic point is a
+  member iff the instance sets cover every value (`membersOf_testsOf_genericPoint_iff`, SA's IC4).
+
+**Choices made here.**
+- *IC4's equality is B20's `≃_c`*, the regime's equality, under which two constellations are
+  separated exactly when an interface test tells them apart; TFa's record speaks of points
+  "separated" by tests (7230024791 §3, "Equality of points is equality of instance sets. Correlated
+  points such as pair(v, v) are members of the full types, and are separated from pair(v, w)"). The
+  plan's other reading, one behaviour, `{t}^⊥⊥ = {t'}^⊥⊥`, is proved equivalent
+  (`biorthogonal_point_eq_iff`).
+- *The set of points of Theorem 2 is `theorem2Formula`'s*, a predicate on sort contexts and terms;
+  IC4 takes it at one point, `Δ = Γ ∧ x = t`.
+
+**What is not claimed.** Theorem 2 over other sort signatures, or with base sorts: `exactness`
+(IC7) is about which sorts admit it, and `EmptySortCalibration` refutes the unrestricted formula
+when a context sorts an unused variable at an empty sort. Nor the empty-sort extension.
+
+**Choice.** Lemma B's normal form decides classically (`exists_normalForm`), and the verdicts decide
+whether a point unifies with a guard; so `lists_of_testsOf_points`, `pSh_point_iff_of_testLists`,
+`biorthogonalFormula_holds` and everything after it use `Classical.choice`:
+`membersOf_testsOf_point_iff`, `equivC_point_iff`, `biorthogonal_point_eq_iff`,
+`membersOf_testsOf_closedPoints_iff`, `membersOf_testsOf_closedPoints_value_iff` and
+`membersOf_testsOf_genericPoint_iff`. Theorem 2's containment filters the closed values classically.
+The lemmas on unification, instances and values use none.
+
+**Ledger** (plan §4). Scope: base. Generated here: `biorthogonalFormula_holds`,
+`membersOf_testsOf_point_iff`, `equivC_point_iff` (IC4), `biorthogonal_point_eq_iff`,
+`membersOf_testsOf_closedPoints_iff`, `membersOf_testsOf_closedPoints_value_iff` and
+`membersOf_testsOf_genericPoint_iff` (G0.biorth, given S0.*). Support: the verdicts of a point
+against a test of points (G0.biorth), the consumer beside a blank star (G0.lemmaB), and the lemmas
+on instances and values (S0.pres) and on interface tests (S0.interface). Supplied here: nothing.
+
+**Imports.** `CaseTyped.CoPoints`, for the families of consumers, the consumer beside a blank star
+(`Fixtures.pairUniverseCore_consumerBlank`, `Fixtures.testLists_consumerBlank`),
+`exists_value_of_inT` and `instanceSet_of_unifiable`; through it `CaseTyped.ConsumerTests` (Lemma
+B's normal form and count, `h3c_point_of_structure`), `CaseTyped.PointTests`
+(`negativeTestRejection_holds`), `CaseTyped.Roles` (`universeOne_point`, `not_dualC_self`),
+`CaseTyped.RelationalInvariance` (`InTWith.subst`) and `CaseTyped.Grounding` (F1's sort projection).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -354,7 +424,8 @@ theorem biorthogonalFormula_holds : biorthogonalFormula := by
   · rintro ⟨⟨Γ₁, x₁, hx₁, hsub⟩, hcov⟩
     refine ⟨universeOne_point ht, fun T hT => ?_⟩
     obtain ⟨hm, hU₁, cs, bl, hl⟩ := lists_of_testsOf_points hX hT hx₁
-    have hver := fun {Δ : SortCtx genSignature} {y : Term signature} (hy : InT genSignature Δ τ y) =>
+    have hver := fun {Δ : SortCtx genSignature} {y : Term signature}
+        (hy : InT genSignature Δ τ y) =>
       pSh_point_iff_of_testLists hT.1 hm hU₁ hl hy
     have h₁ := (hver (hinT hx₁)).mp (hT.2 _ ⟨Γ₁, x₁, hx₁, rfl⟩)
     refine (hver ht).mpr ?_

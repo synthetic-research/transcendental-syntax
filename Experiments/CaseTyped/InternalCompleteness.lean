@@ -3,7 +3,104 @@ import Experiments.CaseTyped.CoPoints
 /-!
 # R_c⁺: internal completeness, the members of a type and of an arrow's sequent (IC3, IC6)
 
-(Draft header; the final one is written once the proofs are in.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is IC3 and IC6 of the R_c⁺ Lean plan
+(issuecomment-7284732686, §3, "Internal completeness": "IC3, G1 and IC5: the members are T_τ, with
+generic, partial and correlated points"; "IC6: (TS-H4) = (J-H6), by the tree lemma, as in VH's
+completion, at case-typed sites, where F3's bundle hypotheses hold"), with the separating lemma that
+the review of #484 asked for (P2). It proves the targets `typeMembers` and `memberIffExhaustive` of
+`CaseTyped.Targets`, on the generated types (`genSignature`). Theorem 2 and the equality of points
+(IC5, IC4) are in `CaseTyped.PointBiorthogonals`, which imports this module.
+
+**What it proves.**
+- *Exactly two co-points* (`not_equivC_empty_discard`, `coPoints_two_classes`; the review of #484,
+  P2, its hand witness): `∅` and `ε = [+o(X)]` are not `≃_c` at `{o : τ}`, `τ` inhabited. The empty
+  interface test separates them: `∅ ⊎ ∅` has no star, so no diagram (`not_pSh_empty_empty`), and
+  `ε ⊎ ∅` is `ε`'s one star, whose ray has no partner, one class (`psh_discardStar_empty`). So every
+  co-point of a generated type is `≃_c` to exactly one of `∅` and `ε` (with `copoints_holds`).
+- *IC5, literally* (`point_of_psh_empty_discard`, `point_of_membersOf_testsOf_points`; TFa record
+  7230024791 §3): a member at `{o : τ}` that passes `∅` and `ε` is one star with one `−` ray at `o`,
+  up to pads, so `~E` to a point of `T_τ` (`erasedEquivalent_unaryStar_of_single`). Against `ε`, a
+  `+` ray would leave the pair with no link, since an internal link fails H3_c against `ε`
+  (`not_h3c_of_internalLink`), and `ε`'s star would make a second class
+  (`not_shadowClassCount_one_of_noLink`); against `∅`, with no link, every star is a class of its
+  own: one star; against `ε` again, that star needs a `−` ray, and H3_c (iii) leaves one. Over any
+  sort signature; `∅` and `ε` are tests of every set of points (`testsOf_empty_of_points`,
+  `testsOf_discard_of_points`), so every member of the biorthogonal of a set of points is a point.
+- *IC3* (`typeMembers_holds`): (⇒) by IC5 literally, `∅` and `ε` being tests of the closed points;
+  (⇐) every point of `T_τ` passes every co-point (`psh_point_coPoint`): a co-point is `∅` or an
+  exhaustive family of consumers up to `~E` (`shape_of_coPoints`), and a closed instance of the
+  point's payload (`exists_value_of_inT`) is an instance of a guard, which then unifies with the
+  payload. Generic, partial and correlated points are included.
+- *The arrows' sequent*: its sites, signs, input and location (`placedSites_arrowPlacement`,
+  `placedSign_arrowPlacement_input`, `inputSite_arrowPlacement`, `arrowLocation_eq`); typing along a
+  larger location (`RayTyped.mono`, `Typed.mono`, `Typed.arrow_input`, `Typed.arrow_output`).
+- *The shape of an R_c-shaped arrow* (`ArrowShape`, `arrowShape_of_rcShaped`): each of its stars is
+  a branch (`starBranch`, `isBranch_starBranch`), so admissible-shaped in R00's sense: one `+` ray
+  at the input, one `−` ray at the output, and pads. It has a star (`exists_occurs_of_rcShaped`):
+  with none it would be its own branch, and `AdmissibleShaped.cover` asks a star at the input. So
+  `RcAdmissible` excludes `∅` at the arrows' placement, as `CaseTyped.Constellations` says, and
+  IC6 needs no separate case for it.
+- *An arrow against a point with consumers* (`pointConsumers i o x G`, `[−i(x)] ⊎ G`, the sequent's
+  tests in normal form): the partners (`partnerC_arrowPair`: an input ray and the point's, an output
+  ray and a consumer's), the keys (`skelOf_input_eq`, `skelOf_output_eq`, `skelOf_consumer_eq`),
+  H3_c (`h3c_arrowPair`), F3's bundle hypotheses, which hold at the two case-typed sites
+  (`bundleRaysApart_arrowPair`, `bundleRaysReached_arrowPair`), and the skeleton, the path point –
+  `f` – consumers, a tree (`skeletonTree_arrowPair`, through `skeletonForest_of_path`, a path of two
+  links, beside `ConsumerTests`' one-link case). So every correct saturated diagram has one trace
+  shadow (F3, `pSh_of_tree`), and the pair passes as soon as one exists (`pSh_arrowPair`); the path
+  diagram (`LinkDiagram.ofLink`, `LinkDiagram.ofPath`) gives one from a solution
+  (`exists_correctSaturated_arrowPair`). Against a point with no consumer that no input guard
+  unifies with, a saturated diagram has an edge, which correctness forbids: no class
+  (`not_shadowClassCount_one_arrowPair`).
+- *IC6* (`memberIffExhaustive_holds`): the sequent's tests are a member of `⟦A⟧` at the input with
+  a co-point of `B` at the output (`arrowSequentTests_holds`), that is, up to `~E` (F2,
+  `psh_iff_of_erasedEquivalent`), `[−i(x)]`, `x ∈ T_A`, with `∅` or an exhaustive disjoint family of
+  consumers (`typeMembers_holds`, `copoints_holds`). (⇐) A closed instance of `x` is an instance of
+  an input guard of the exhaustive arrow; the output payload of that star is then a closed value of
+  `B`, an instance of a consumer's guard: a correct path. (⇒) A closed value that no input guard
+  covers, against `∅`, leaves no class.
+
+**Choices made here.** None: these are proofs of the statements in `CaseTyped.Targets`, about its
+definitions, unchanged. The sequent's tests are read through their normal forms (`pointConsumers`),
+which F2's `~E` invariance makes enough. IC6's (⇐) does not use determinacy: exhaustiveness and the
+closed sorted substitution of a covering guard give the output value.
+
+**What is not claimed.** IC6 for `⅋`-stages, at larger locations or over other sort signatures; the
+empty-sort extension; that a member of `⊢ A^⊥, B` that is not admissible is an arrow (determinacy
+stays supplied: TFa record 7230024791 §2). `exactness` (IC7), `copyLaw` and D4. Theorem 2 and the
+equality of points are in `CaseTyped.PointBiorthogonals`.
+
+**Choice.** `~E` is defined through R00's classical erasure, and F2's verdict transfer
+(`psh_iff_of_erasedEquivalent`) and the co-points' classification (`shape_of_coPoints`) use
+`Classical.choice`; so do `typeMembers_holds`, `memberIffExhaustive_holds`, `coPoints_two_classes`,
+`psh_point_coPoint`, `point_of_psh_empty_discard`, `point_of_membersOf_testsOf_points` and
+`erasedEquivalent_unaryStar_of_single`. Besides, `exists_skelOf_of_siteRay` decides by excluded
+middle whether a star is an alternative, and with it `skeletonForest_arrowPair`,
+`skelJoined_point_arrowPair` and `skeletonTree_arrowPair`; `pSh_arrowPair` goes through F3's
+`pSh_of_tree` (`labelled_classical`); `exists_occurs_of_rcShaped` argues by contradiction on the
+existence of a star. Everything else uses no choice: `not_equivC_empty_discard`, the lemmas on pairs
+with no link, the arrows' placement and shape (indices are decided), the partners, keys and H3_c of
+the arrow pair, the path forest, and the path diagrams with their correctness and saturation
+(`exists_correctSaturated_arrowPair`).
+
+**Ledger** (plan §4). Scope: base. Generated here: `typeMembers_holds` and
+`point_of_membersOf_testsOf_points` (G0.members, given S0.*), `memberIffExhaustive_holds`
+(G0.exhaustive, given S0.*), `not_equivC_empty_discard` and `coPoints_two_classes` (G0.copoints,
+given S0.*). Support: IC5 literally and the points' verdicts (G0.members); the verdicts of an arrow
+against a point with consumers (G0.exhaustive); the co-points' separation (G0.copoints); and the
+lemmas on rays (S0.pres), typing (S0.universe), links (S0.duality), splits, keys and the skeleton
+(S0.H3c), diagrams and shadows (S0.psh), the arrows' placement and shape (S0.sequent) and the
+interface (S0.interface). `ArrowShape` is a structure of support (S0.sequent). Supplied here:
+nothing.
+
+**Imports.** `CaseTyped.CoPoints`, for the co-points (`copoints_holds`, `shape_of_coPoints`,
+`coPoints_of_shape`, `coPoints_iff_testsOf_basis`) and the families of consumers; through it
+`CaseTyped.ConsumerTests` (Lemma B), `CaseTyped.Roles` (`arrowSequentTests_holds`,
+`caseType_of_basisPoints`, `discardStar_coPoints`, `not_h3c_of_internalLink`),
+`CaseTyped.ErasureInvariance` (F2's `psh_iff_of_erasedEquivalent`), `CaseTyped.TreeComponents` (F3)
+and `CaseTyped.Grounding` (F1's unscoped solutions).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -627,14 +724,17 @@ nothing else; with two stars or more it keeps one alternative of the split at th
 def starBranch (f : RawConstellation signature) (k : Nat) : RawConstellation signature :=
   fun j => if j = k then f k else none
 
+/-- **The star kept** (support; ledger S0.sequent). -/
 theorem starBranch_self (f : RawConstellation signature) (k : Nat) : starBranch f k k = f k :=
   ite_eq_left rfl
 
+/-- **Its rays** (support; ledger S0.sequent). -/
 theorem rayRef_starBranch_self (f : RawConstellation signature) (k p : Nat) :
     (starBranch f k).rayRef k p = f.rayRef k p := by
   unfold RawConstellation.rayRef
   rw [starBranch_self]
 
+/-- **No other star** (support; ledger S0.sequent). -/
 theorem starBranch_eq_none {f : RawConstellation signature} {k j : Nat} (h : j ≠ k) :
     starBranch f k j = none :=
   ite_eq_right h
@@ -684,7 +784,11 @@ theorem isBranch_starBranch (ha : κ a = some A) (hb : κ b = some B)
       cases hfj : f j with
       | none => rfl
       | some s =>
-          exact (hj ⟨rootSite 0, halt.mpr ⟨rfl, by unfold Occurs; rw [hfj]; rfl, k, Ne.symm h, hk⟩⟩).elim
+          have hjo : Occurs f j := by
+            unfold Occurs
+            rw [hfj]
+            rfl
+          exact (hj ⟨rootSite 0, halt.mpr ⟨rfl, hjo, k, Ne.symm h, hk⟩⟩).elim
   · obtain ⟨rfl, hjo, k', hk', hk'o⟩ := halt.mp hj
     refine ⟨k, halt.mpr ⟨rfl, hk, ?_⟩, starBranch_self f k⟩
     by_cases h : j = k
@@ -903,11 +1007,13 @@ theorem rayRef_arrowPair {n p : Nat} {r : Term signature}
     · exact .inr (.inl ⟨by omega, rfl, rfl⟩)
     · exact .inr (.inr ⟨n / 2 / 2, by omega, rfl, hj, rfl⟩)
 
+/-- **The point's ray, at `(1, 0)`** (support; ledger S0.pres). -/
 theorem rayRef_arrowPair_point :
     (pairUnion f (pointConsumers i o x G)).rayRef 1 0 =
       some (LocalisedStellar.siteRay false i x) :=
   (rayRef_pairUnion_odd f _ 0 0).trans LocalisedStellar.rayRef_oneRay_union_zero
 
+/-- **The `j`-th consumer's ray, at `(4j + 3, 0)`** (support; ledger S0.pres). -/
 theorem rayRef_arrowPair_consumer {j : Nat} (hj : j < G.length) :
     (pairUnion f (pointConsumers i o x G)).rayRef (4 * j + 3) 0 =
       some (LocalisedStellar.siteRay true o (G[j]'hj).2) := by
@@ -1167,7 +1273,8 @@ or a consumer's ray (`+` at `o`), each with its partners (`partnerC_arrowPair`).
 theorem partnerC_arrowPair_signed (hio : i ≠ o) (hf : ArrowShape i o f) {n p m q : Nat}
     (h : PartnerC L (pairUnion f (pointConsumers i o x G)) n p m q) {b : Bool} {ℓ : StableSite}
     {t : Term signature}
-    (hr : (pairUnion f (pointConsumers i o x G)).rayRef n p = some (LocalisedStellar.siteRay b ℓ t)) :
+    (hr : (pairUnion f (pointConsumers i o x G)).rayRef n p =
+      some (LocalisedStellar.siteRay b ℓ t)) :
     ((b = true ∧ ℓ = i) ∧ n % 2 = 0 ∧ m = 1 ∧ q = 0 ∧
         ∃ π, f.rayRef (n / 2) p = some (LocalisedStellar.siteRay true i π)) ∨
       ((b = false ∧ ℓ = i) ∧ n = 1 ∧ p = 0 ∧ m % 2 = 0 ∧
