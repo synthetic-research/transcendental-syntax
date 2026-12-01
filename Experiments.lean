@@ -13,6 +13,7 @@ import Experiments.CaseTyped.PointTests
 import Experiments.CaseTyped.Grounding
 import Experiments.CaseTyped.RelationalInvariance
 import Experiments.CaseTyped.RefinementCounterexamples
+import Experiments.CaseTyped.ErasureInvariance
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

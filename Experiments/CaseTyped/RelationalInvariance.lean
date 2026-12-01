@@ -110,7 +110,8 @@ at 934b2761, cited by the plan's labels (§0), and the #58 records by comment id
 **What is not claimed.** That the target pair is in `𝒰_c`: RIT assumes it (VH's step 6 is false in
 general, A1). Anything about diagram classes (execution's), as opposed to shadow classes. Anything
 needing the sequent interpretation (`interpDualC`, B18). The plan's corollaries (b), `~E ⇒ ≃_c`
-between typed constellations (VH's repair 6), and (d), `~ps` invariance, are not proved here.
+between typed constellations (VH's repair 6), and (d), `~ps` invariance, are not proved here, but in
+`CaseTyped.ErasureInvariance`.
 
 **Choice.** `Classical.choice` is used by `SortOracle.classical`, through F1, and so by
 `RelationalCorrespondence.psh_of` and `psh_iff`; by `exists_skelOf`, which decides by excluded
