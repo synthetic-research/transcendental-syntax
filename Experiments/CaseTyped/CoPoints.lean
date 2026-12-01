@@ -18,7 +18,9 @@ one-ray splits, and up to ≃_c only ∅ and ε remain"). It proves the target `
   the closed points, which Lemma B counts.
 - *G2′, (⇒)* (`shape_of_coPoints`): a co-point is `~E` to `∅` or to an exhaustive disjoint family of
   consumers. It has no `−` ray, since a closed point passes it (`negativeTestRejection_holds`; the
-  generated types are inhabited, `sortInhabited_gen`), so Lemma B's normal form and count apply
+  generated types are inhabited, `sortInhabited_gen`, proved here and moved to `CaseTyped.Sorts` in
+  the layering follow-up after D4, the review of #486, one definition with
+  `CaseTyped.ChainExecutions`' `genSortInhabited`), so Lemma B's normal form and count apply
   (`exists_normalForm`, `shadowClassCount_of_testLists`, in `CaseTyped.ConsumerTests`). A count of
   one is the only count (`pSh_iff_of_count`): at a closed point that unifies with a guard
   (`exists_value_of_inT`), or at any closed point when there is no consumer, it leaves no blank
@@ -30,14 +32,18 @@ one-ray splits, and up to ≃_c only ∅ and ε remain"). It proves the target `
 - *Up to `≃_c`, only `∅` and `ε` remain*: `~E ⇒ ≃_c` (F2, `equivC_of_erasedEquivalent`) for `∅`,
   and for a family F2's η-ref (`equivC_replaceStar`): `ε`'s one star is refined into the family's
   consumers (`starRefinement_consumers`, `newSplit_consumers`), and the refined constellation
-  presents them (`equivC_familyConsumers_discard`).
+  presents them (`equivC_familyConsumers_discard`). `≃_c` is symmetric and transitive
+  (`EquivC.symm`, `EquivC.trans`): proved here, and moved to `CaseTyped.Behaviours`, beside
+  `EquivC`, in the layering follow-up after D4 (the review of #484).
 - `copoints_holds`: `copoints`.
 - *Lemma B's fixtures* (`Fixtures.fixtureLemmaBCounts_holds`,
   `Fixtures.fixtureLemmaBVerdicts_holds`): the six tests of tfsorts' `predict` against `[−o(inl ⋆)]`
   at `{o : 2}`, with blank stars (`pairUniverseCore_blanks`, `testLists_blanks`) and a consumer
   beside a blank star (`Fixtures.pairUniverseCore_consumerBlank`), counted by
   `shadowClassCount_of_testLists`. They are proved here, beside the families of consumers that they
-  use.
+  use. That blank stars are typed (`typed_blanks`, with `blanks_apply`) was proved here too, and
+  moved to `CaseTyped.Constellations`, the owner of `blanks`, in the layering follow-up after D4
+  (the review of #485).
 
 **Choices made here.** None: these are proofs of `copoints` about the definitions of
 `CaseTyped.Targets`, unchanged. The co-points are compared by `EquivC`, the target's `≃_c`, with
@@ -59,8 +65,8 @@ also decides classically whether a closed point unifies with a guard.
 
 **Ledger** (plan §4). Scope: base. Generated here: `copoints_holds` (G0.copoints, given S0.*) and
 `equivC_familyConsumers_discard` (G1.eqc). Support: the lemmas above, on instances and values
-(S0.pres, S0.sorts), families of consumers (S0.pres, S0.universe, S0.H3c), `≃_c` (S0.interface)
-and the refinement of `ε` (S0.psh, S0.H3c); the two directions of G2′ (G0.copoints).
+(S0.pres, S0.sorts), families of consumers (S0.pres, S0.universe, S0.H3c) and the refinement of
+`ε` (S0.psh, S0.H3c); the two directions of G2′ (G0.copoints).
 Calibration: Lemma B's fixtures and their lemmas (G0.lemmaB). Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConsumerTests`, for Lemma B (`exists_normalForm`,
@@ -143,10 +149,6 @@ def genValue (τ : CaseSort genSignature.Base) : Term signature :=
 /-- **It is a value of its type** (support; ledger S0.pres). -/
 theorem isValue_genValue (τ : CaseSort genSignature.Base) : IsValue genSignature τ (genValue τ) :=
   isValue_caseValue (fun b => nomatch (b : Empty)) τ
-
-/-- **Every generated type is inhabited** (support; ledger S0.sorts). -/
-theorem sortInhabited_gen (τ : CaseSort genSignature.Base) : SortInhabited genSignature τ :=
-  ⟨_, isValue_genValue τ⟩
 
 /-- **Every term of a generated type has a closed instance** (support; ledger S0.pres). -/
 theorem exists_value_of_inT {Γ : SortCtx genSignature} {τ : CaseSort genSignature.Base}
@@ -492,16 +494,6 @@ section Eta
 
 variable {τ : CaseSort genSignature.Base} {o : StableSite} {G : GuardFamily genSignature}
 
-/-- **`≃_c` is symmetric** (support; ledger S0.interface). -/
-theorem EquivC.symm {S : SortSignature} {L : Location S} {f g : RawConstellation signature}
-    (h : EquivC L f g) : EquivC L g f :=
-  fun T hT => (h T hT).symm
-
-/-- **`≃_c` is transitive** (support; ledger S0.interface). -/
-theorem EquivC.trans {S : SortSignature} {L : Location S} {f g k : RawConstellation signature}
-    (h : EquivC L f g) (h' : EquivC L g k) : EquivC L f k :=
-  fun T hT => (h T hT).trans (h' T hT)
-
 /-- **The consumers of a family, as refining stars** (support; ledger S0.pres): `[+o(g)]`, one per
 guard, in the family's order. -/
 def consumerStars (o : StableSite) (G : GuardFamily S) : List (RawStar signature) :=
@@ -696,12 +688,6 @@ section Blanks
 
 variable {τ : CaseSort S.Base} {o : StableSite}
 
-/-- **The star at `j` of `k` blank stars** (support; ledger S0.interface). -/
-theorem blanks_apply (k j : Nat) :
-    blanks k j = if j < k then some blankStar else none := by
-  show (List.replicate k blankStar)[j]? = _
-  exact List.getElem?_replicate
-
 /-- **Blank stars have no ray** (support; ledger S0.interface). -/
 theorem rayRef_blanks (k j p : Nat) : (blanks k).rayRef j p = none := by
   by_cases h : j < k
@@ -720,15 +706,6 @@ theorem occurs_blanks {k j : Nat} : Occurs (blanks k) j ↔ j < k := by
     exact iff_of_true rfl h
   · rw [ite_eq_right h]
     exact iff_of_false (by decide) h
-
-/-- **Blank stars are typed** (support; ledger S0.universe). -/
-theorem typed_blanks {L : Location S} (k : Nat) : Typed S L (blanks k) := by
-  intro j s hs
-  rw [blanks_apply] at hs
-  split at hs
-  · cases hs
-    exact ⟨fun _ => none, fun i => i.elim0⟩
-  · cases hs
 
 /-- **A point against blank stars is a pair of the universe** (support; ledger S0.universe). -/
 theorem pairUniverseCore_blanks {Γ : SortCtx S} {t : Term signature} (ht : InT S Γ τ t)

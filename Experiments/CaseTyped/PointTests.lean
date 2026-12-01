@@ -1,5 +1,4 @@
 import Experiments.CaseTyped.Targets
-import Experiments.CaseTyped.TreeComponents
 
 /-!
 # R_c⁺: tests with a `−` ray at the site, against points
@@ -22,8 +21,9 @@ proper, for the tests with no `−` ray at the site (`lemmaB`), is IC1, proved i
   site ray of either side is a `−` ray at `o`. So every diagram is one vertex with no edge
   (`LinkDiagram.edgeCount_eq_zero`, `LinkDiagram.noEdge`, `LinkDiagram.vertex_eq_of_noLink`), the
   one-vertex diagrams at the point's star and at a star of `T` are correct and saturated
-  (`LinkDiagram.single`,
-  `LinkDiagram.single_correctSaturated`), and a shadow isomorphism between edgeless diagrams keeps
+  (`LinkDiagram.single`, `LinkDiagram.single_correctSaturated`, both in `CaseTyped.Diagrams`: the
+  second was proved here and moved there in the layering follow-up after D4, the review of #481,
+  §4), and a shadow isomorphism between edgeless diagrams keeps
   the label of their one vertex (`vertexLabelOf_iff_of_shadowIso`): no star of the union is an
   alternative (`not_altIn_pair`), so a star's label is the star itself
   (`vertexLabelOf_iff_of_noAlt`), and the two stars cannot share a class.
@@ -48,10 +48,13 @@ S0.*). Calibration: `Fixtures.fixtureNegativeSingleton_holds` (G0.lemmaB). Suppo
 above, on typed payloads (S0.sorts, S0.universe), links (S0.duality), diagrams and shadows (S0.psh),
 and erasure (S0.interface). Supplied here: nothing.
 
-**Imports.** `CaseTyped.Targets`, for the statements; through it the regime's definitions, and R00's
-`HasSiteRay`, `siteRay_inj`, `oneRay_rayRef`, `rayRef_oneRay_union`, `hasSiteRay_keepRays_notPlain`
-and `HasSiteRay.of_plainSite`. `CaseTyped.TreeComponents` (F3), for the one-star diagram
-`LinkDiagram.single`, which moved there when F3 became its second consumer.
+**Imports.** `CaseTyped.Targets`, for the statements; through it the regime's definitions, the
+one-star diagram `LinkDiagram.single` with `LinkDiagram.single_correctSaturated`
+(`CaseTyped.Diagrams`), and R00's `HasSiteRay`, `siteRay_inj`, `oneRay_rayRef`,
+`rayRef_oneRay_union`, `hasSiteRay_keepRays_notPlain` and `HasSiteRay.of_plainSite`. Not F3's
+`CaseTyped.TreeComponents`, which this module imported for `LinkDiagram.single` alone (first
+declared here, and moved to F3 when F3 became its second consumer) until the layering follow-up
+after D4 moved the one-star diagram to the diagram layer (the review of #481, §4), its lowest owner.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -161,12 +164,6 @@ edge. -/
 theorem vertex_eq_of_noLink (hR : LinkEdge X R → False) (δ : LinkDiagram X R)
     (u v : Fin δ.graph.vertexCount) : u = v :=
   δ.connected.vertex_eq_of_edgeless (edgeCount_eq_zero hR δ) u v
-
-/-- **With no link, the diagram of one star is correct and saturated** (support; ledger S0.psh): it
-has no equation, and no port is linkable. -/
-theorem single_correctSaturated (hR : LinkEdge X R → False) (k : Nat) (hk : Occurs X k) :
-    (single X R k hk).CorrectSaturated :=
-  ⟨⟨fun v x => .var v x, fun e => e.elim0⟩, fun _ ⟨_, d, _⟩ => (hR d).elim⟩
 
 end LinkDiagram
 

@@ -19,10 +19,16 @@ reconstruction in the main library. This module proves the target `copyLawExecut
   `MemberUniverse` at the location where `copyLaw` compares it: typed, with finite support. Every
   execution: for every choice of representatives and of principal solutions that `IsExecution`
   admits, not one chosen unifier (the review of #477, issuecomment-7290506708).
-- *The stars of an R_c-shaped arrow* (`arrow_rays`, `arrow_input_exists`, `arrow_output_exists`,
-  `arrow_ray_unique`, `arrow_guards_apart`, `arrow_typed`): each star of `f` is a branch of it
-  (`isBranch_soloBranch`), so admissible-shaped: one `+` ray at the input, one `−` ray at the
-  output, pads; and two stars are alternatives of the input's split, so their guards do not unify.
+- *The stars of an R_c-shaped arrow*: two stars are alternatives of the input's split, so their
+  guards do not unify (`arrow_guards_apart`), and each star's rays are typed under one context
+  (`arrow_typed`). That each star of `f` is a branch of it (`isBranch_soloBranch`), so
+  admissible-shaped, with one `+` ray at the input, one `−` ray at the output, and pads
+  (`arrow_rays`, `arrow_input_exists`, `arrow_output_exists`, `arrow_ray_unique`), was proved here,
+  and moved to `CaseTyped.ArrowPlacement`, the owner of the arrows' shape, in the layering follow-up
+  after D4 (the reviews of #487 and #488), with `soloBranch`, `isAlternative_input` and
+  `isSome_of_holdsPlusAt`: one set of proofs for this module and `CaseTyped.InternalCompleteness`,
+  whose copies are gone. So is `arrow_payload_inT`, the instance at the arrows' location of
+  `inT_of_rayTyped` (`CaseTyped.Constellations`), which its uses take instead.
 - *The cut unions, star by star* (`cutUnion_apply`, `cutUnion_rayRef`, `oneCut_rayRef_cases`,
   `copyCut_rayRef_cases`), *as site chains* (`oneCutChain` for `δ_B ∘ f` and `ε_B ∘ f`, with the
   hub `δ_B` or `ε_B`; `copyCutChain` for `(f ⅋ f) ∘ δ_A`), *sorted* (`oneCutSorted`,
@@ -71,11 +77,11 @@ presentation, or what their stars are beyond being typed: `copyLaw` compares the
 lemmas, through the relocations' renaming of colours (`SiteRelocation.colourMap`, by
 `Exists.choose`) in `parTwice`; and by `oneCut_executions`, `copyCut_executions` and
 `copyLawExecutions_holds`, also through `freezeRay` in the output stars and through
-`supportBelow_of_keys`. The arrows' lemmas (`arrow_*`, `isBranch_soloBranch`), the cut unions'
-decompositions off `parTwice` (`cutUnion_*`, `oneCut_rayRef_cases`, `wire_par_*`), the one-cut
-site chain with its conditions (`oneCutChain`, `oneCutSorted`, `oneCut_keyedBy`, `oneCut_choice`)
-and the copy cut's index functions with their `decide` lemmas (`copyCutSlot`, `copyCutSite*`,
-`copyCutSgn`, `copyCutProfile*`, `copyCutPositions*`, `copyCutKey`) use none.
+`supportBelow_of_keys`. The arrows' lemmas here (`arrow_guards_apart`, `arrow_typed`), the cut
+unions' decompositions off `parTwice` (`cutUnion_*`, `oneCut_rayRef_cases`, `wire_par_*`), the
+one-cut site chain with its conditions (`oneCutChain`, `oneCutSorted`, `oneCut_keyedBy`,
+`oneCut_choice`) and the copy cut's index functions with their `decide` lemmas (`copyCutSlot`,
+`copyCutSite*`, `copyCutSgn`, `copyCutProfile*`, `copyCutPositions*`, `copyCutKey`) use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: G1.D4's `copyLawExecutions_holds`, given S0.*,
 S1.syntax, S1.wire and L.hMGU. Support, proved: every other declaration here. Supplied here:
@@ -86,10 +92,14 @@ nothing.
 `arrowLocation_sites`, `arrowLocation_sortAt_input`, `arrowLocation_sortAt_output`) and
 `holdsPlusAt_input`: first proved here, and moved there, one definition each, once
 `CaseTyped.InternalCompleteness` declared four of the same names (the review of #482's rule for
-sibling collisions); `CaseTyped.ChainExecutions`, for the site chains, their executions and the
-typing lemma, with `CaseTyped.Execution` and `CaseTyped.RelationalInvariance` in its closure;
-`CaseTyped.Targets`, for the target `copyLawExecutions` and the sites `rootSite` and `leafSite`. No
-foundation module imports this one.
+sibling collisions); and for the arrows' stars (`soloBranch`, `isAlternative_input`,
+`isBranch_soloBranch`, `admissibleShaped_soloBranch`, `arrow_rays`, `arrow_input_exists`,
+`arrow_output_exists`, `arrow_ray_unique`), first proved here too, and moved there in the layering
+follow-up after D4 (the reviews of #487 and #488); through it `inT_of_rayTyped`
+(`CaseTyped.Constellations`). `CaseTyped.ChainExecutions`, for the site chains, their executions
+and the typing lemma, with `CaseTyped.Execution` and `CaseTyped.RelationalInvariance` in its
+closure; `CaseTyped.Targets`, for the target `copyLawExecutions` and the sites `rootSite` and
+`leafSite`. No foundation module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -100,139 +110,8 @@ open SourceStellar
 
 section ArrowStars
 
-/-- **The branch of one star** (support; ledger S0.sequent): the star `k` of `Φ` alone. -/
-def soloBranch (Φ : RawConstellation signature) (k : Nat) : RawConstellation signature :=
-  fun j => if j = k then Φ j else none
-
-theorem soloBranch_rayRef (Φ : RawConstellation signature) (k p : Nat) :
-    (soloBranch Φ k).rayRef k p = Φ.rayRef k p := by
-  unfold RawConstellation.rayRef soloBranch
-  simp
-
-theorem soloBranch_rayRef_ne (Φ : RawConstellation signature) {j k : Nat} (h : j ≠ k) (p : Nat) :
-    (soloBranch Φ k).rayRef j p = none := by
-  unfold RawConstellation.rayRef soloBranch
-  simp [h]
-
 variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
   {A B : CaseSort S.Base} {f : RawConstellation signature}
-
-/-- **Two stars of an arrow are alternatives of its split at the input** (support; ledger S0.H3c):
-the input is case-typed. -/
-theorem isAlternative_input (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
-    {k k' : Nat} (hk : (f k).isSome = true) (hk' : (f k').isSome = true) (hne : k' ≠ k) :
-    IsAlternative (placedLocation κ (arrowPlacement a b)) f k (rootSite 0) :=
-  ⟨⟨A, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans hA⟩,
-    holdsPlusAt_input hf hk, k', hne, holdsPlusAt_input hf hk'⟩
-
-theorem isSome_of_holdsPlusAt {Φ : RawConstellation signature} {k : Nat} {d : StableSite}
-    (h : HoldsPlusAt Φ k d) : (Φ k).isSome = true :=
-  let ⟨_, _, hp⟩ := h
-  RawConstellation.isSome_of_rayRef hp
-
-/-- **One star of an arrow is a branch of it** (support; ledger S0.sequent): every other star is an
-alternative of the split at the input, the only split. -/
-theorem isBranch_soloBranch (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
-    {k : Nat} (hk : (f k).isSome = true) :
-    IsBranch (placedLocation κ (arrowPlacement a b)) f (soloBranch f k) := by
-  refine ⟨fun j => ?_, fun j hj => ?_, fun j d hj => ?_, fun j j' d hj hj' hb hb' => ?_⟩
-  · by_cases h : j = k
-    · exact .inl (by simp [soloBranch, h])
-    · exact .inr (by simp [soloBranch, h])
-  · by_cases h : j = k
-    · simp [soloBranch, h]
-    · cases hfj : f j with
-      | none => simp [soloBranch, h]
-      | some s =>
-          exact absurd ⟨rootSite 0, isAlternative_input hA hf (by rw [hfj]; rfl) hk (Ne.symm h)⟩ hj
-  · obtain ⟨-, hplus, j'', hne, hplus''⟩ := id hj
-    have hfj := isSome_of_holdsPlusAt hplus
-    have hfj'' := isSome_of_holdsPlusAt hplus''
-    have hdi : d = rootSite 0 :=
-      hf.splits.oneSplit j d (rootSite 0) hj (isAlternative_input hA hf hfj hfj'' hne)
-    subst hdi
-    have hkalt : IsAlternative (placedLocation κ (arrowPlacement a b)) f k (rootSite 0) := by
-      by_cases hjk : j = k
-      · subst hjk
-        exact isAlternative_input hA hf hfj hfj'' hne
-      · exact isAlternative_input hA hf hk hfj hjk
-    exact ⟨k, hkalt, by simp [soloBranch]⟩
-  · have key : ∀ m, IsAlternative (placedLocation κ (arrowPlacement a b)) f m d →
-        soloBranch f k m = f m → m = k := fun m hm hbm => by
-      refine Decidable.byContradiction fun hmk => ?_
-      have hs := isSome_of_holdsPlusAt hm.2.1
-      simp only [soloBranch, hmk, ite_false] at hbm
-      rw [← hbm] at hs
-      cases hs
-    rw [key j hj hb, key j' hj' hb']
-
-/-- **One star of an arrow is admissible-shaped** (support; ledger S0.sequent). -/
-theorem admissibleShaped_soloBranch (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
-    {k : Nat} (hk : (f k).isSome = true) :
-    LocalisedStellar.AdmissibleShaped (arrowPlacement a b) (soloBranch f k) :=
-  hf.branches _ (isBranch_soloBranch hA hf hk)
-
-/-- **The rays of an arrow** (support; ledger S0.sequent): a `+` ray at the input, a `−` ray at the
-output, or a plain ray (a pad). -/
-theorem arrow_rays (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f) {k p : Nat}
-    {x : Term signature} (h : f.rayRef k p = some x) :
-    (∃ π, x = LocalisedStellar.siteRay true (rootSite 0) π ∧ PlainTerm π) ∨
-      (∃ t, x = LocalisedStellar.siteRay false (rootSite 1) t ∧ PlainTerm t) ∨ PlainTerm x := by
-  have hk := RawConstellation.isSome_of_rayRef h
-  have hadm := admissibleShaped_soloBranch hA hf hk
-  have h' : (soloBranch f k).rayRef k p = some x := by rw [soloBranch_rayRef]; exact h
-  rcases hadm.located k p x h' with ⟨b', ℓ, t, hℓ, ht, rfl⟩ | hp
-  · have hsign := hadm.sign h'
-    rcases placedSites_arrow.mp hℓ with rfl | rfl
-    · rw [placedSign_arrow_input] at hsign
-      subst hsign
-      exact .inl ⟨t, rfl, ht⟩
-    · rw [placedSign_arrow_output] at hsign
-      subst hsign
-      exact .inr (.inl ⟨t, rfl, ht⟩)
-  · exact .inr (.inr hp)
-
-/-- **An arrow's star has a `+` ray at the input** (support; ledger S0.sequent). -/
-theorem arrow_input_exists (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
-    {k : Nat} (hk : (f k).isSome = true) :
-    ∃ p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
-  obtain ⟨k', p, t, h⟩ := (admissibleShaped_soloBranch hA hf hk).cover (rootSite 0)
-    (placedSites_arrow.mpr (.inl rfl))
-  rw [placedSign_arrow_input] at h
-  by_cases hkk : k' = k
-  · subst hkk
-    rw [soloBranch_rayRef] at h
-    exact ⟨p, t, h⟩
-  · rw [soloBranch_rayRef_ne f hkk] at h
-    cases h
-
-/-- **An arrow's star has a `−` ray at the output** (support; ledger S0.sequent). -/
-theorem arrow_output_exists (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
-    {k : Nat} (hk : (f k).isSome = true) :
-    ∃ p t, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) := by
-  obtain ⟨k', p, t, h⟩ := (admissibleShaped_soloBranch hA hf hk).cover (rootSite 1)
-    (placedSites_arrow.mpr (.inr rfl))
-  rw [placedSign_arrow_output] at h
-  by_cases hkk : k' = k
-  · subst hkk
-    rw [soloBranch_rayRef] at h
-    exact ⟨p, t, h⟩
-  · rw [soloBranch_rayRef_ne f hkk] at h
-    cases h
-
-/-- **An arrow's star has one ray of each sign at each of its sites** (support; ledger
-S0.sequent). -/
-theorem arrow_ray_unique (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
-    {k p p' : Nat} {bb : Bool} {ℓ : StableSite} {t t' : Term signature}
-    (h : f.rayRef k p = some (LocalisedStellar.siteRay bb ℓ t))
-    (h' : f.rayRef k p' = some (LocalisedStellar.siteRay bb ℓ t')) : p = p' := by
-  have hk := RawConstellation.isSome_of_rayRef h
-  have hadm := admissibleShaped_soloBranch hA hf hk
-  rw [← soloBranch_rayRef f k p] at h
-  rw [← soloBranch_rayRef f k p'] at h'
-  have hs := hadm.sign h
-  subst hs
-  exact (Prod.mk.inj (hadm.uniq.eq h h')).2
 
 /-- **Two stars of an arrow have non-unifiable input guards** (support; ledger S0.H3c): they are
 alternatives of the input's split, which is well-shaped. Exactly these clauses are used:
@@ -265,17 +144,6 @@ theorem arrow_typed (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat}
   · cases hx
     exact hΓ _
   · cases hx
-
-/-- **The payload of a site ray of an arrow, at its site's sort** (support; ledger S0.universe). -/
-theorem arrow_payload_inT {Γ : SortCtx S} {bb : Bool} {ℓ : StableSite} {τ : CaseSort S.Base}
-    {t : Term signature} (h : RayTyped S (arrowLocation κ a b) Γ (LocalisedStellar.siteRay bb ℓ t))
-    (hτ : (arrowLocation κ a b).sortAt ℓ = some τ) : InT S Γ τ t := by
-  rcases payload_of_rayTyped h with ⟨τ', hτ', ht⟩ | ⟨hn, -⟩
-  · rw [hτ] at hτ'
-    cases hτ'
-    exact ht
-  · rw [hτ] at hn
-    cases hn
 
 end ArrowStars
 
@@ -735,14 +603,14 @@ def oneCutSorted (hB : κ b = some B) {L : Location S} (hLi : L.sites (rootSite 
       refine ⟨Γ, fun p t hR => ?_, fun p t hL => ?_, fun p x hx hnR hnL => ?_⟩
       · have h' := (oneCutChain_rPort.mp hR).2
         rw [hray, h0] at h'
-        exact arrow_payload_inT (hΓ _ _ h') (arrowLocation_sortAt_output.trans hB)
+        exact inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓ _ _ h')
       · have := (oneCutChain_lPort.mp hL).1
         rw [h0] at this
         cases this
       · rw [hray] at hx
         rcases arrow_rays hA hf hx with ⟨π, rfl, -⟩ | ⟨t, rfl, -⟩ | hp
         · refine ⟨.inl ⟨true, rootSite 0, π, rfl, hLi, .inl ⟨A, hLA, ?_⟩⟩, ?_⟩
-          · exact arrow_payload_inT (hΓ _ _ hx) (arrowLocation_sortAt_input.trans hA)
+          · exact inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hΓ _ _ hx)
           · intro bb ℓ t he
             obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
             exact hcut _ (by decide) (by decide)
@@ -1477,8 +1345,8 @@ noncomputable def copyCutSorted (hB : κ b = some B) {L : Location S}
       · have h' := (copyCutChain_rPort.mp hR).2
         rw [h0, show copyCutSgn 0 = true from rfl, show copyCutSite 0 = leafSite 5 .left from rfl,
           ← hρ₀i] at h'
-        exact arrow_payload_inT (hΓ _ _ (copyCut_first_input hA hf h₄ h'))
-          (arrowLocation_sortAt_input.trans hA)
+        exact inT_of_rayTyped (arrowLocation_sortAt_input.trans hA)
+          (hΓ _ _ (copyCut_first_input hA hf h₄ h'))
       · have := (copyCutChain_lPort.mp hL).1
         rw [h0] at this
         cases this
@@ -1491,7 +1359,7 @@ noncomputable def copyCutSorted (hB : κ b = some B) {L : Location S}
           rfl
         · rw [hρ₀o]
           refine ⟨.inl ⟨false, _, t, rfl, hLl, .inl ⟨B, hLlB, ?_⟩⟩, ?_⟩
-          · exact arrow_payload_inT (hΓ _ _ hfp) (arrowLocation_sortAt_output.trans hB)
+          · exact inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓ _ _ hfp)
           · intro bb ℓ t' he
             obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
             exact not_cutSites_par (.inl rfl)
@@ -1508,8 +1376,8 @@ noncomputable def copyCutSorted (hB : κ b = some B) {L : Location S}
         rw [h4, show (!copyCutSgn (4 - 1)) = true from rfl,
           show copyCutSite (4 - 1) = leafSite 5 .right from rfl, ← hρ₁i] at h'
         show InT S Γ A t
-        exact arrow_payload_inT (hΓ _ _ (copyCut_second_input hA hf h₄ h'))
-          (arrowLocation_sortAt_input.trans hA)
+        exact inT_of_rayTyped (arrowLocation_sortAt_input.trans hA)
+          (hΓ _ _ (copyCut_second_input hA hf h₄ h'))
       · have hx' := hx
         rw [← show 4 * (k / 4) + 3 = k by omega, copyCut_rayRef_second] at hx'
         rcases relocate_arrow_rays hA hf ρ₁ hx' with ⟨π, rfl, hfp, -⟩ | ⟨t, rfl, hfp, -⟩ |
@@ -1519,7 +1387,7 @@ noncomputable def copyCutSorted (hB : κ b = some B) {L : Location S}
           rfl
         · rw [hρ₁o]
           refine ⟨.inl ⟨false, _, t, rfl, hLr, .inl ⟨B, hLrB, ?_⟩⟩, ?_⟩
-          · exact arrow_payload_inT (hΓ _ _ hfp) (arrowLocation_sortAt_output.trans hB)
+          · exact inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓ _ _ hfp)
           · intro bb ℓ t' he
             obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
             exact not_cutSites_par (.inr (.inl rfl))
@@ -1834,16 +1702,16 @@ theorem copyLawExecutions_holds : copyLawExecutions := by
       (Location.single (leafSite 3 .right) B))).sortAt (leafSite 3 .right) = some B := by
     simp [Location.union, Location.single, leafSite, rootSite]
   refine ⟨?_, ?_, ?_⟩
-  · exact oneCut_executions hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne houts
+  · exact oneCut_executions hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne houts
       hLi hLA fun ℓ hℓ => by
         rcases List.mem_cons.mp hℓ with rfl | hℓ
         · exact ⟨hLl, hLlB⟩
         · rcases List.mem_singleton.mp hℓ with rfl
           exact ⟨hLr, hLrB⟩
-  · exact copyCut_executions hMGU SortOracle.gen SortCode.gen genSortInhabited hρ₀i hρ₀o hρ₁i hρ₁o
-      hA hB hf hne hLi hLA hLl hLlB hLr hLrB
+  · exact copyCut_executions hMGU SortOracle.gen SortCode.gen sortInhabited_gen hρ₀i hρ₀o hρ₁i
+      hρ₁o hA hB hf hne hLi hLA hLl hLlB hLr hLrB
   · rw [discardStar_eq_hub]
-    exact oneCut_executions hMGU SortOracle.gen SortCode.gen genSortInhabited hA hB hf hne houts₀
+    exact oneCut_executions hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne houts₀
       (L := Location.single (rootSite 0) A) rfl (by simp [Location.single]) fun _ h => nomatch h
 
 end TranscendentalSyntax.MLL.CaseTyped

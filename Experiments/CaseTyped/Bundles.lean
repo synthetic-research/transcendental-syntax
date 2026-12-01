@@ -7,8 +7,8 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. Its duality changes Def 2.11's at case-typed sites (H report
 l. 512). This module carries B9–B12 of the plan (issuecomment-7284732686, §1.1) and the universes by
-role of §1.4, all on a pair `(M, T)`, the member and the test. Definitions, and the symmetry of
-`D_c` and of partners.
+role of §1.4, all on a pair `(M, T)`, the member and the test. Definitions, the symmetry of `D_c`
+and of partners, and the typing of a pair's union.
 
 **What it defines.**
 - *The two link relations.* `DualC L`, the typed duality D_c (B9): two site rays are dual when they
@@ -28,6 +28,9 @@ role of §1.4, all on a pair `(M, T)`, the member and the test. Definitions, and
   `PartnerC.symm`): support that F2 (`CaseTyped.RelationalInvariance`) and F3
   (`CaseTyped.TreeComponents`) both use, and both declared; they live here, with `DualC` and
   `PartnerC`, in one copy each.
+- *The union of two typed constellations is typed* (`typed_pairUnion`), moved here, beside
+  `pairUnion`, from F1's `CaseTyped.Grounding` in the layering follow-up after D4 (the review of
+  #481, §4), so that F3 need not import F1.
 - *The universes* (B12 without its finiteness clause, which needs shadows: `CaseTyped.Shadows`):
   `UniverseOne` for one constellation (typed, located, finite support: plan §1.4),
   `PairUniverseCore` on a pair, and the universes by role, `MemberUniverse` and `TestUniverse`
@@ -53,7 +56,8 @@ l. 68; vh ll. 214–221; rc ll. 183–190), S0.H3c (B10, B11; H report ll. 154�
 l. 70; B4 synthesis l. 18; vh ll. 236–286; rc ll. 334–385), S0.universe (B12's typing and H3_c; H
 report ll. 170–173, 183, 294; VH report l. 255) and S0.interface (the universes by role, B17; TFa
 brief l. 97; plan §1.4). Support, proved: `DualC.symm` (S0.duality), `PartnerC.symm` and
-`HasPartner` (S0.H3c). Generated here: nothing.
+`HasPartner` (S0.H3c), and `typed_pairUnion` (S0.universe, with the row it had in
+`CaseTyped.Grounding`). Generated here: nothing.
 
 **Imports.** `CaseTyped.Constellations`.
 -/
@@ -164,6 +168,19 @@ def HasPartner (L : Location S) (X : RawConstellation signature) (k p : Nat) : P
   ∃ j q, PartnerC L X k p j q
 
 end Partners
+
+/-! ## The union of a typed pair -/
+
+/-- **The union of two typed constellations is typed** (support; ledger S0.universe). Moved here
+from `CaseTyped.Grounding` (F1) in the layering follow-up after D4 (the review of #481, §4), beside
+`pairUnion`: F3 and most later modules use it, and F3 does not need F1. -/
+theorem typed_pairUnion {L : Location S} {M T : RawConstellation signature} (hM : Typed S L M)
+    (hT : Typed S L T) : Typed S L (pairUnion M T) := by
+  intro k s hk
+  unfold pairUnion RawConstellation.disjointUnion at hk
+  split at hk
+  · exact hM _ _ hk
+  · exact hT _ _ hk
 
 /-! ## The universes (B12, §1.4) -/
 

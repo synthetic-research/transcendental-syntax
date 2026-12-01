@@ -134,7 +134,9 @@ S0.universe, S0.interface, S0.duality, S0.H3c and S0.psh as each rests on them
 
 **Imports.** `CaseTyped.Grounding`, for F1 (`LinkDiagram.groundCorrect_of_correct`,
 `LinkDiagram.correct_of_groundCorrect`, `LinkDiagram.SortedGroundAt`), the sort oracles, the sort
-projection's grounding (`SortOracle.sortedGrounding_link`) and `exists_fin_family`; through it the
+projection's grounding (`SortOracle.sortedGrounding_link`), `InTWith.subst` (proved here first, and
+moved to F1, whose `subst_unitTerm`, `subst_pairTerm` and `subst_baseTerm` it rests on, in the
+layering follow-up after D4, the review of #490) and `exists_fin_family`; through it the
 diagram layer, the shadows and the pole (`PairDiagram`, `ShadowIso`, `ShadowClassCount`,
 `ClassCount.transferRel`, `PairUniverseCore`, `PSh`), and the rays with a partner and the symmetry
 of `D_c` and of partners (`HasPartner`, `DualC.symm`, `PartnerC.symm`, in `CaseTyped.Bundles`,
@@ -148,21 +150,10 @@ open SourceStellar
 
 variable {S : SortSignature}
 
-/-! ## Terms under substitutions -/
+/-! ## Terms under substitutions
 
-/-- **Substituting terms of the right sorts keeps a term in its language** (support; ledger
-S0.sorts): if `ζ` sends each variable allowed by `V` at sort `s` into `T_s` under `V'`, then `ζ`
-sends `T_τ` under `V` into `T_τ` under `V'`. -/
-theorem InTWith.subst {V V' : Nat → CaseSort S.Base → Prop} {τ : CaseSort S.Base}
-    {t : Term signature} (h : InTWith S V τ t) {ζ : Nat → Term signature}
-    (hζ : ∀ x s, V x s → InTWith S V' s (ζ x)) : InTWith S V' τ (Term.subst ζ t) := by
-  induction h with
-  | var hv => exact hζ _ _ hv
-  | unit => rw [subst_unitTerm]; exact .unit
-  | inl _ ih => exact .inl ih
-  | inr _ ih => exact .inr ih
-  | pair _ _ ih₁ ih₂ => rw [subst_pairTerm]; exact .pair ih₁ ih₂
-  | base _ ih => rw [subst_baseTerm]; exact .base ih
+`InTWith.subst`, which opened this section, is in F1's `CaseTyped.Grounding` since the layering
+follow-up after D4. -/
 
 /-- **A plain term with plain images of its variables stays plain** (support; ledger S0.universe).
 -/

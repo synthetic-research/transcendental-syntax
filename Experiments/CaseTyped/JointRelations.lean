@@ -84,7 +84,12 @@ equal. `CaseTyped.CopyLaw` applies it to the copy law's executions.
   (`outputConsumers`), each with a closed payload and the empty sort context.
 - *The realising star's diagram is star-shaped* (`LinkDiagram.ofStar`: the star at the centre,
   linked to the point and to each consumer), not a path, since with several outputs the probe is no
-  chain.
+  chain. `LinkDiagram.ofStar`, with `LinkDiagram.starGraph`, was defined here and moved to
+  `CaseTyped.Diagrams`, beside the other generic diagram constructors, in the layering follow-up
+  after D4 (the review of #490); its correctness and saturation lemmas
+  (`LinkDiagram.ofStar_correct`, `LinkDiagram.ofStar_saturated`) stay here, their one consumer.
+  `isValue_subst_of_closedSorted`, proved here too, moved to F1's `CaseTyped.Grounding` in the same
+  follow-up.
 
 **Choice.** The shape, the joint relation, the correspondence and its lemmas, the ground transfer,
 the probes' syntax, partners, splits and universe, the star diagrams, and the probes' backward
@@ -107,8 +112,10 @@ partners, labels and ground port relations (`pairUnion_odd_congr`, `dualC_siteRa
 `partnerC_iff_dualC`, `vertexLabelOf_odd_congr`, `endLabelOf_odd_congr`,
 `not_sameVertexLabel_of_mod`, `endLabelOf_of_altIn`, `groundPortRel_congr`),
 `exists_starGround_of_closedSorted` and `LinkDiagram.subst_eq_of_endPort`; through it IC6's
-`CaseTyped.InternalCompleteness` (`ArrowShape`, the pair unions, `exists_skelOf_of_siteRay`,
-`plainTerm_of_typed_rayRef`, `inT_of_rayTyped`), F2's `CaseTyped.RelationalInvariance`
+`CaseTyped.InternalCompleteness` (the pair unions, `exists_skelOf_of_siteRay`,
+`plainTerm_of_typed_rayRef`), `CaseTyped.ArrowPlacement` (`ArrowShape` and
+`ArrowShape.payload_eq`, both there since the layering follow-up after D4),
+`CaseTyped.Constellations` (`inT_of_rayTyped`, likewise), F2's `CaseTyped.RelationalInvariance`
 (`RelationalCorrespondence`, `StarGround`, `GroundPortRel`), F3's `CaseTyped.TreeComponents`
 (`pSh_of_tree`, and `skeletonForest_of_star`, moved there from `CaseTyped.TreeCalibration`, which
 this module may not import, when this module became its second consumer) and F1's
@@ -180,13 +187,6 @@ of `R_f` as a tuple of the joint relation with one output. -/
 def pairValues (x y : Term signature) : Nat → Term signature
   | 0 => x
   | _ + 1 => y
-
-/-- **A closed sorted substitution sends a term of `T_τ` to a value of `τ`** (support; ledger
-S0.pres). -/
-theorem isValue_subst_of_closedSorted {Γ : SortCtx S} {σ : Nat → Term signature}
-    (hσ : ClosedSorted S Γ σ) {τ : CaseSort S.Base} {t : Term signature} (ht : InT S Γ τ t) :
-    IsValue S τ (Term.subst σ t) :=
-  InTWith.subst ht fun z s' hz => hσ z s' hz.1
 
 section Relation
 
@@ -1432,57 +1432,16 @@ theorem testUniverse_jointProbe (hsites : (i :: os).Nodup) {τi τo : CaseSort S
 
 end ProbeTree
 
-/-! ## The diagram of a star with leaves -/
+/-! ## The diagram of a star with leaves
+
+The diagram itself (`LinkDiagram.ofStar`, on `LinkDiagram.starGraph`) was defined here, and moved
+to `CaseTyped.Diagrams`, beside the other generic diagram constructors, in the layering follow-up
+after D4 (the review of #490). Its correctness and saturation lemmas, which only this module uses,
+stay. -/
 
 namespace LinkDiagram
 
 variable {X : RawConstellation signature} {R : LinkRelation}
-
-/-- **The star graph with `m` leaves** (support; ledger S0.psh): the centre `0`, the leaves
-`1, …, m`, and the edge `e` from the centre to the leaf `e + 1`. -/
-def starGraph (m : Nat) : FiniteMultigraph :=
-  ⟨m + 1, m, fun _ => ⟨0, Nat.succ_pos m⟩, fun e => ⟨e.val + 1, Nat.succ_lt_succ e.isLt⟩⟩
-
-/-- **It is connected** (support; ledger S0.psh). -/
-theorem starGraph_connected (m : Nat) : (starGraph m).Connected := by
-  have to0 : ∀ w : Fin (m + 1), FiniteMultigraph.Walk (starGraph m) w ⟨0, Nat.succ_pos m⟩ := by
-    intro w
-    obtain ⟨w, hw⟩ := w
-    cases w with
-    | zero => exact .refl _
-    | succ w => exact .step (⟨w, by omega⟩ : Fin m) (.inr ⟨rfl, rfl⟩) (.refl _)
-  exact ⟨Nat.succ_pos m, fun u v => (to0 u).trans (to0 v).symm⟩
-
-/-- **The diagram of a star with leaves** (support; ledger S0.psh): the star `k₀` at the centre,
-its rays `r e` linked to the rays of the stars at the leaves, `s e`. -/
-def ofStar {k₀ m : Nat} (hk₀ : Occurs X k₀) (r : Fin m → IndexedRay X k₀)
-    (s : Fin m → Σ n, IndexedRay X n) (h : ∀ e, R (r e).value (s e).2.value)
-    (hinj : ∀ e e', (r e).index.val = (r e').index.val → e = e') : LinkDiagram X R where
-  graph := starGraph m
-  map :=
-    { vertex := fun w => if hw : w.val = 0 then k₀ else
-        (s ⟨w.val - 1, by have : w.val < m + 1 := w.isLt; omega⟩).1
-      vertexDefined := fun w => by
-        by_cases hw : w.val = 0
-        · rw [dite_eq_left hw]
-          exact hk₀
-        · rw [dite_eq_right hw]
-          exact occurs_of_indexedRay (s _).2
-      edge := fun e => ⟨k₀, (s e).1, r e, (s e).2, h e⟩
-      preservesSource := fun e => by
-        rw [dite_eq_left (show ((starGraph m).source e).val = 0 from rfl)]
-      preservesTarget := fun e => by
-        rw [dite_eq_right (show ¬ ((starGraph m).target e).val = 0 from Nat.succ_ne_zero _)]
-        exact congrArg (fun e' : Fin m => (s e').1)
-          (Fin.ext (show e.val = e.val + 1 - 1 by omega)) }
-  connected := starGraph_connected m
-  rayInjective := fun e f b c h => by
-    cases b <;> cases c
-    · exact ⟨hinj e f (congrArg RayPort.position h), rfl⟩
-    · exact absurd (congrArg (fun r => r.vertex.val) h) (by show ¬ (0 = f.val + 1); omega)
-    · exact absurd (congrArg (fun r => r.vertex.val) h) (by show ¬ (e.val + 1 = 0); omega)
-    · have hv : e.val + 1 = f.val + 1 := congrArg (fun r => r.vertex.val) h
-      exact ⟨Fin.ext (by omega), rfl⟩
 
 /-- **The diagram of a star is correct when the centre's substitution meets the leaves' rays**
 (support; ledger S0.psh): every edge holds, the leaves taking the identity. -/

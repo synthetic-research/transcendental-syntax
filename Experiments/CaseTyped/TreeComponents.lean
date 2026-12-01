@@ -1,4 +1,4 @@
-import Experiments.CaseTyped.Grounding
+import Experiments.CaseTyped.Shadows
 
 /-!
 # R_c⁺: the skeleton, the tree lemma (H's T2) and components (F3)
@@ -134,14 +134,22 @@ the single shadow cite VH's record 7228702956 and the plan 7284732686).
 Supplied here: nothing. Generated here: nothing; F3 is a foundation lemma, with no item of its own
 in the synthesis's §4.
 
-**Imports.** `CaseTyped.Grounding`, for `LinkDiagram.rayRef_endPort` and `typed_pairUnion`; through
-it the diagram layer (`LinkDiagram`, `PairDiagram`, saturation, correctness), the trace shadows
-(`VertexLabelOf`, `EndLabelOf`, `ShadowIso`, `ShadowEquiv`, `ShadowClassCount`, `ClassCount`,
-`PSh`), the skeleton keys and H3_c (`AltIn`, `SkelOf`, `PartnerC`, `H3c`), the rays with a partner
-and the symmetry of `D_c` and of partners (`HasPartner`, `DualC.symm`, `PartnerC.symm`: first
-declared here, and moved to `CaseTyped.Bundles`, which owns them for F2 and F3 both),
-`exists_fin_family`, and the library's `FiniteMultigraph`, `Walk`, `Connected`, `NonBacktracking`,
-`RayPort` and `IndexBijection`.
+**Imports.** `CaseTyped.Shadows`, for the trace shadows (`VertexLabelOf`, `EndLabelOf`,
+`ShadowIso`, `ShadowEquiv`, `ShadowClassCount`, `ClassCount`, `PSh`); through it the diagram layer
+(`LinkDiagram`, `PairDiagram`, saturation, correctness, the one-star diagram `LinkDiagram.single`
+with its lemmas, and `LinkDiagram.rayRef_endPort`), the skeleton keys and H3_c (`AltIn`, `SkelOf`,
+`PartnerC`, `H3c`), the rays with a partner and the symmetry of `D_c` and of partners
+(`HasPartner`, `DualC.symm`, `PartnerC.symm`: first declared here, and moved to
+`CaseTyped.Bundles`, which owns them for F2 and F3 both), the typing (`typed_pairUnion`,
+`payload_of_rayTyped`), `exists_fin_family` (`CaseTyped.Sorts`), and the library's
+`FiniteMultigraph`, `Walk`, `Connected`, `NonBacktracking`, `RayPort` and `IndexBijection`. Not
+F1's `CaseTyped.Grounding`: F3 reads no payload equation. Until the layering follow-up after D4
+(the review of #481, §4) this module imported F1 for four helpers, which moved to their lowest
+owners: `LinkDiagram.rayRef_endPort` and `LinkDiagram.endRay` to `CaseTyped.Diagrams`,
+`typed_pairUnion` to `CaseTyped.Bundles` and `payload_of_rayTyped` to `CaseTyped.Constellations`;
+and the one-star diagram `LinkDiagram.single`, with `LinkDiagram.single_correct` and
+`LinkDiagram.single_saturated`, moved on from here to `CaseTyped.Diagrams`, so that
+`CaseTyped.PointTests` no longer imports this module. F3's independence from F1 is now explicit.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -1268,33 +1276,6 @@ end Shadows
 namespace LinkDiagram
 
 variable {X : RawConstellation signature} {R : LinkRelation}
-
-/-- **The diagram of one star, with no edge** (support; ledger S0.psh): one vertex, at the star `k`
-of `X`. Moved here unchanged from `CaseTyped.PointTests`, when F3 became its second consumer. -/
-def single (X : RawConstellation signature) (R : LinkRelation) (k : Nat) (hk : Occurs X k) :
-    LinkDiagram X R where
-  graph := ⟨1, 0, Fin.elim0, Fin.elim0⟩
-  map :=
-    { vertex := fun _ => k
-      vertexDefined := fun _ => hk
-      edge := Fin.elim0
-      preservesSource := fun e => e.elim0
-      preservesTarget := fun e => e.elim0 }
-  connected := FiniteMultigraph.singleton_connected
-  rayInjective := fun e => e.elim0
-
-/-- **The diagram of one star is correct** (support; ledger S0.psh): it has no equation. -/
-theorem single_correct (k : Nat) (hk : Occurs X k) : (single X R k hk).Correct :=
-  ⟨fun v x => .var v x, fun e => e.elim0⟩
-
-/-- **With no link at its star, the diagram of one star is saturated** (support; ledger S0.psh): no
-port is linkable. -/
-theorem single_saturated {k : Nat} (hk : Occurs X k)
-    (h : ∀ d : LinkEdge X R, d.source ≠ k ∧ d.target ≠ k) : (single X R k hk).Saturated := by
-  rintro _ ⟨out, d, hd, -⟩
-  cases out
-  · exact absurd hd (h d).2
-  · exact absurd hd (h d).1
 
 /-- **A diagram with no link at a vertex's star is that vertex alone** (support; ledger S0.psh; plan
 §3, F3, "isolated bundles"): it has no edge and no other vertex, over any link relation. -/
