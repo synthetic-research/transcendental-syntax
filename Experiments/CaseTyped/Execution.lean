@@ -84,9 +84,11 @@ R7 (§1.3, ll. 165–168), and TFb's record (7230026267 §2, ll. 59 and 63).
 nothing on admissible arrows (H's T3), nor that `D = D_c` on cut unions (`dEqualsDc`): theorems
 to come. Lemma A, the composite of admissible arrows, is wave 2. Nor that a joint refinement or an
 `f × f` exists (each needs principal unifiers, and arrow stars), is unique up to presentation, or
-is R_c-shaped or a member; nor pairing's β and η (TFb's G5, record ll. 61–65) or the universal
-property of products. The `×` form of the copy law is a target (`copyLawProduct`, with its
-non-vacuity target `copyLawProductExecutions`, in `CaseTyped.Targets`).
+is R_c-shaped or a member, here; nor pairing's β and η (TFb's G5, record ll. 61–65) or the
+universal property of products. The `×` form of the copy law is a target (`copyLawProduct`, with
+its non-vacuity target `copyLawProductExecutions`, in `CaseTyped.Targets`), both proved in wave 4
+(`CaseTyped.ProductCopyLaw`, `CaseTyped.ProductExecutions`), where an `f × f` is shown to exist for
+every non-empty R_c-shaped `f`, under `HMGU` (`exists_prodTwice`).
 
 **Choices made here, where the sources leave them open** (D-5's syntax).
 - *Pads are dropped by the joint refinement* (`jointStar`): VDT reads DT's rule so, "Diag∘f keeps
