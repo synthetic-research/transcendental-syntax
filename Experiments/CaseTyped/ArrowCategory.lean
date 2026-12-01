@@ -591,10 +591,259 @@ theorem arrowCategoryEquivFinSet_holds : arrowCategoryEquivFinSet :=
     fun _ _ _ hR => exists_caseArrow_of_valueFunction hR,
     fun _ hn => exists_enumeratesValues hn⟩
 
+/-! ## The bundled category, under `HMGU`
+
+The thin quotient interface that the review of #498 asks for, for later proofs to consume: the
+case-defined representatives of the arrows `A → B` (`CaseArrowRep`), `≃_c` on them
+(`caseArrowSetoid`), and the hom-type of their classes (`CaseHom`), with the identity class
+(`CaseHom.id`) and composition on the classes (`CaseHom.comp`). Composition takes `HMGU` as an
+explicit argument and composes by execution: it chooses an execution of the wired cut of two
+representatives (`exists_composite_arrowTyping`, `CaseArrowRep.comp`), and it is well defined
+because every execution of every pair of `≃_c` representatives lies in one class
+(`composite_congr_arrowTyping`). The chosen composite is the only choice made: every actual cut of
+any representatives computes the same class (`CaseHom.comp_ofRep`). The comparison is a map on the
+hom-types, to the functions between the value sets (`ValueSet`, `CaseHom.toFun`). Relational
+composition enters only as a theorem about that map (`CaseHom.toFun_comp`, through Lemma A), never
+as the definition of composition. -/
+
+section Bundled
+
+/-- **The case-defined representatives of the arrows `A → B`** (support; ledger G1.comp): the
+constellations that are case-defined arrows at the fixed typing `arrowTyping A B`. -/
+abbrev CaseArrowRep (A B : CaseSort genSignature.Base) : Type :=
+  {f : RawConstellation signature // CaseArrow (arrowTyping A B) 0 1 f}
+
+/-- **`≃_c` on the representatives** (support; ledger G1.comp): `EquivC` at the location of
+`⊢ A^⊥, B`, an equivalence relation (`Iff.rfl`, `EquivC.symm`, `EquivC.trans`). -/
+def caseArrowSetoid (A B : CaseSort genSignature.Base) : Setoid (CaseArrowRep A B) where
+  r f g := EquivC (arrowLocation (arrowTyping A B) 0 1) f.1 g.1
+  iseqv := ⟨fun _ _ _ => Iff.rfl, EquivC.symm, EquivC.trans⟩
+
+/-- **The hom-type `M_c^gen(A, B)`** (support; ledger G1.comp; TFa brief l. 99: "M_c^gen:
+single-leaf generated types, with case-defined arrows up to ≃_c"): the `≃_c`-classes of the
+case-defined arrows `A → B`. -/
+def CaseHom (A B : CaseSort genSignature.Base) : Type :=
+  Quotient (caseArrowSetoid A B)
+
+/-- **The closed values `V_A`, as a type** (support; ledger S0.pres): the comparison's object at
+`A`, a finite nonempty set (`valueSet_finite`). -/
+abbrev ValueSet (A : CaseSort genSignature.Base) : Type :=
+  {x : Term signature // IsValue genSignature A x}
+
+namespace CaseArrowRep
+
+variable {A B C : CaseSort genSignature.Base}
+
+/-- **The identity `[+i(x), −o(x)]` at `A`, as a representative** (support; ledger G1.comp):
+`Fixtures.idArrow`, a case-defined arrow `A → A` (`units_arrowTyping`). No choice. -/
+def id (A : CaseSort genSignature.Base) : CaseArrowRep A A :=
+  ⟨Fixtures.idArrow, (units_arrowTyping idArrow_eq_listStar A).1⟩
+
+/-- **A composite by execution, chosen** (support; ledger G1.comp, given L.hMGU): with principal
+unifiers the wired cut of `f` and `g` has an execution (`exists_composite_arrowTyping`); one is
+chosen, by `Classical.choose`, and it is a case-defined arrow `A → C` (Lemma A,
+`composite_arrowTyping`). -/
+noncomputable def comp (hMGU : HMGU) (f : CaseArrowRep A B) (g : CaseArrowRep B C) :
+    CaseArrowRep A C :=
+  ⟨Classical.choose (exists_composite_arrowTyping hMGU f.2 g.2),
+    (composite_arrowTyping f.2 g.2
+      (Classical.choose_spec (exists_composite_arrowTyping hMGU f.2 g.2))).1⟩
+
+/-- **The chosen composite is an execution of the cut** (support; ledger G1.comp). -/
+theorem comp_spec (hMGU : HMGU) (f : CaseArrowRep A B) (g : CaseArrowRep B C) :
+    CompositeExecution 1 f.1 g.1 (comp hMGU f g).1 :=
+  Classical.choose_spec (exists_composite_arrowTyping hMGU f.2 g.2)
+
+/-- **The function of a representative** (support; ledger G1.cmor): each value `x` of `A` goes to
+the value of `B` that `R_f` relates to it, chosen by `Classical.choose`; `R_f` is a function
+(`valueFunction_arrowRel`), so it relates exactly that one. -/
+noncomputable def toFun (f : CaseArrowRep A B) (x : ValueSet A) : ValueSet B :=
+  ⟨Classical.choose ((valueFunction_arrowRel f.2).2.1 x.1 x.2),
+    ((valueFunction_arrowRel f.2).1 _ _
+      (Classical.choose_spec ((valueFunction_arrowRel f.2).2.1 x.1 x.2))).2⟩
+
+/-- **The function's pairs are pairs of `R_f`** (support; ledger G1.cmor). -/
+theorem arrowRel_toFun (f : CaseArrowRep A B) (x : ValueSet A) :
+    ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f.1 x.1
+      (f.toFun x).1 :=
+  Classical.choose_spec ((valueFunction_arrowRel f.2).2.1 x.1 x.2)
+
+/-- **The function's value at `x` is the one value that `R_f` relates to `x`** (support; ledger
+G1.cmor). -/
+theorem toFun_eq_iff (f : CaseArrowRep A B) (x : ValueSet A) (y : ValueSet B) :
+    f.toFun x = y ↔
+      ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f.1
+        x.1 y.1 :=
+  ⟨fun h => h ▸ f.arrowRel_toFun x,
+    fun h => Subtype.ext ((valueFunction_arrowRel f.2).2.2 _ _ _ (f.arrowRel_toFun x) h)⟩
+
+end CaseArrowRep
+
+namespace CaseHom
+
+variable {A B C D : CaseSort genSignature.Base}
+
+/-- **The class of a representative** (support; ledger G1.comp). -/
+def ofRep (f : CaseArrowRep A B) : CaseHom A B :=
+  Quotient.mk (caseArrowSetoid A B) f
+
+/-- **Two representatives have one class exactly when they are `≃_c`** (support; ledger
+G1.comp). -/
+theorem ofRep_eq_ofRep_iff {f g : CaseArrowRep A B} :
+    ofRep f = ofRep g ↔ EquivC (arrowLocation (arrowTyping A B) 0 1) f.1 g.1 :=
+  ⟨fun h => Quotient.exact (s := caseArrowSetoid A B) h,
+    fun h => Quotient.sound (s := caseArrowSetoid A B) h⟩
+
+/-- **The identity class at `A`**, that of `[+i(x), −o(x)]` (support; ledger G1.comp). -/
+def id (A : CaseSort genSignature.Base) : CaseHom A A :=
+  ofRep (CaseArrowRep.id A)
+
+/-- **Composition on the classes, by execution, with principal unifiers** (support; ledger
+G1.comp, given S0.*, S1.wire and L.hMGU): the class of the chosen execution of the wired cut of two
+representatives (`CaseArrowRep.comp`), the same for all representatives
+(`composite_congr_arrowTyping`). `f` comes first, as in `CompositeExecution`: this is `g ∘ f`. -/
+noncomputable def comp (hMGU : HMGU) : CaseHom A B → CaseHom B C → CaseHom A C :=
+  Quotient.lift₂ (fun f g => ofRep (CaseArrowRep.comp hMGU f g)) fun f g f' g' hf hg =>
+    Quotient.sound (composite_congr_arrowTyping f.2 f'.2 g.2 g'.2 hf hg
+      (CaseArrowRep.comp_spec hMGU f g) (CaseArrowRep.comp_spec hMGU f' g'))
+
+/-- **Every actual cut computes the composite class** (generated; ledger G1.comp, given S0.*,
+S1.wire and L.hMGU): for representatives `f` and `g`, every execution `E` of their wired cut lies in
+the class `comp hMGU [f] [g]`, whichever execution `comp` chose (`composite_congr_arrowTyping`). So
+the choice of a representative composite is invisible on the classes. -/
+theorem comp_ofRep (hMGU : HMGU) (f : CaseArrowRep A B) (g : CaseArrowRep B C)
+    {E : RawConstellation signature} (hE : CompositeExecution 1 f.1 g.1 E) :
+    comp hMGU (ofRep f) (ofRep g) = ofRep ⟨E, (composite_arrowTyping f.2 g.2 hE).1⟩ :=
+  Quotient.sound (composite_congr_arrowTyping f.2 f.2 g.2 g.2 (fun _ _ => Iff.rfl)
+    (fun _ _ => Iff.rfl) (CaseArrowRep.comp_spec hMGU f g) hE)
+
+/-- **The identity is a left unit, as an equation of classes** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU): `units_arrowTyping`. -/
+theorem id_comp (hMGU : HMGU) (f : CaseHom A B) : comp hMGU (id A) f = f :=
+  Quotient.inductionOn f fun f => Quotient.sound
+    (((units_arrowTyping idArrow_eq_listStar A).2 B f.1 f.2).1 _
+      (CaseArrowRep.comp_spec hMGU (CaseArrowRep.id A) f))
+
+/-- **The identity is a right unit, as an equation of classes** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU): `units_arrowTyping`. -/
+theorem comp_id (hMGU : HMGU) (f : CaseHom A B) : comp hMGU f (id B) = f :=
+  Quotient.inductionOn f fun f => Quotient.sound
+    (((units_arrowTyping idArrow_eq_listStar A).2 B f.1 f.2).2 _
+      (CaseArrowRep.comp_spec hMGU f (CaseArrowRep.id B)))
+
+/-- **Composition is associative, as an equation of classes** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU): `assoc_arrowTyping`, on the four chosen composites. -/
+theorem comp_assoc (hMGU : HMGU) (f : CaseHom A B) (g : CaseHom B C) (h : CaseHom C D) :
+    comp hMGU (comp hMGU f g) h = comp hMGU f (comp hMGU g h) :=
+  Quotient.inductionOn₃ f g h fun f g h => Quotient.sound
+    (assoc_arrowTyping f.2 g.2 h.2 (CaseArrowRep.comp_spec hMGU f g)
+      (CaseArrowRep.comp_spec hMGU (CaseArrowRep.comp hMGU f g) h)
+      (CaseArrowRep.comp_spec hMGU g h)
+      (CaseArrowRep.comp_spec hMGU f (CaseArrowRep.comp hMGU g h)))
+
+/-- **The comparison on the hom-types: a class goes to its function `V_A → V_B`** (support; ledger
+G1.cmor): the function of any representative (`CaseArrowRep.toFun`), the same for `≃_c`
+representatives by D1-b (`equivC_iff_arrowRel_arrowTyping`). -/
+noncomputable def toFun : CaseHom A B → ValueSet A → ValueSet B :=
+  Quotient.lift CaseArrowRep.toFun fun f g hfg => funext fun x =>
+    (f.toFun_eq_iff x (g.toFun x)).mpr
+      (((equivC_iff_arrowRel_arrowTyping f.2 g.2).mp hfg x.1 (g.toFun x).1).mpr
+        (g.arrowRel_toFun x))
+
+/-- **The graph of a class's function is its representatives' relation** (support; ledger
+G1.cmor): `R_f` relates `x` to `y` exactly when `x` is a value of `A` and `y` is the function's
+value there, so `toFun` is the target's arrow map `[f] ↦ R_f` (`ValueFunction`), read as a
+function. -/
+theorem arrowRel_iff_toFun (f : CaseArrowRep A B) (x y : Term signature) :
+    ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f.1 x y ↔
+      ∃ hx : IsValue genSignature A x, (toFun (ofRep f) ⟨x, hx⟩).1 = y := by
+  constructor
+  · intro h
+    have hv := (valueFunction_arrowRel f.2).1 x y h
+    exact ⟨hv.1, congrArg Subtype.val ((f.toFun_eq_iff ⟨x, hv.1⟩ ⟨y, hv.2⟩).mpr h)⟩
+  · rintro ⟨hx, rfl⟩
+    exact f.arrowRel_toFun ⟨x, hx⟩
+
+/-- **The comparison keeps identities** (generated; ledger G1.cmor, given S0.*): the identity's
+function is the identity of `V_A` (`arrowRel_identity`). -/
+theorem toFun_id (A : CaseSort genSignature.Base) : toFun (id A) = fun x => x :=
+  funext fun x => ((CaseArrowRep.id A).toFun_eq_iff x x).mpr
+    ((arrowRel_identity idArrow_eq_listStar A x.1 x.1).mpr ⟨rfl, x.2⟩)
+
+/-- **The comparison keeps composition** (generated; ledger G1.cmor, given S0.*, S1.wire and
+L.hMGU): the function of `comp hMGU f g` is that of `f` followed by that of `g`, by Lemma A on the
+chosen execution (`composite_arrowTyping`). Composition itself stays execution; this equation is a
+theorem about its classes. -/
+theorem toFun_comp (hMGU : HMGU) (f : CaseHom A B) (g : CaseHom B C) :
+    toFun (comp hMGU f g) = fun x => toFun g (toFun f x) :=
+  Quotient.inductionOn₂ f g fun f g => funext fun x =>
+    ((CaseArrowRep.comp hMGU f g).toFun_eq_iff x (g.toFun (f.toFun x))).mpr
+      (((composite_arrowTyping f.2 g.2 (CaseArrowRep.comp_spec hMGU f g)).2 x.1 _).mpr
+        ⟨(f.toFun x).1, f.arrowRel_toFun x, g.arrowRel_toFun (f.toFun x)⟩)
+
+/-- **The comparison is faithful: injective on the hom-types** (generated; ledger G1.cmor, given
+S0.*): two classes with one function have one relation (`arrowRel_iff_toFun`), so they are one, by
+D1-b (`equivC_iff_arrowRel_arrowTyping`). -/
+theorem toFun_injective :
+    Function.Injective (toFun : CaseHom A B → ValueSet A → ValueSet B) := by
+  intro p q
+  refine Quotient.inductionOn₂ p q fun f g h => Quotient.sound ?_
+  refine (equivC_iff_arrowRel_arrowTyping f.2 g.2).mpr fun x y => ?_
+  have h' : toFun (ofRep f) = toFun (ofRep g) := h
+  rw [arrowRel_iff_toFun f x y, arrowRel_iff_toFun g x y, h']
+
+/-- **The comparison is full: surjective on the hom-types** (generated; ledger G1.cmor, given
+S0.*; TS record 7229504670, l. 73, "full (by full splits)"): every function `φ : V_A → V_B` is the
+function of a class, that of the ground split of `φ`'s graph with closed outputs
+(`exists_caseArrow_of_valueFunction`). -/
+theorem toFun_surjective :
+    Function.Surjective (toFun : CaseHom A B → ValueSet A → ValueSet B) := by
+  intro φ
+  obtain ⟨f, hf, hfR⟩ := exists_caseArrow_of_valueFunction (A := A) (B := B)
+    (R := fun x y => ∃ hx : IsValue genSignature A x, (φ ⟨x, hx⟩).1 = y)
+    ⟨fun x y ⟨hx, hy⟩ => ⟨hx, hy ▸ (φ ⟨x, hx⟩).2⟩, fun x hx => ⟨_, hx, rfl⟩,
+      fun _ _ _ ⟨_, hy⟩ ⟨_, hy'⟩ => hy.symm.trans hy'⟩
+  exact ⟨ofRep ⟨f, hf⟩, funext fun x =>
+    (CaseArrowRep.toFun_eq_iff ⟨f, hf⟩ x (φ x)).mpr ((hfR x.1 (φ x).1).mpr ⟨x.2, rfl⟩)⟩
+
+end CaseHom
+
+/-- **A list of `V_A` is a bijection onto `ValueSet A`** (support; ledger S0.pres): read through
+`EnumeratesValues`. No choice. -/
+theorem bijective_of_enumeratesValues {A : CaseSort genSignature.Base} {n : Nat}
+    {e : Fin n → Term signature} (h : EnumeratesValues A e) :
+    Function.Injective (fun i => (⟨e i, h.1 i⟩ : ValueSet A)) ∧
+      Function.Surjective (fun i => (⟨e i, h.1 i⟩ : ValueSet A)) :=
+  ⟨fun i j hij => h.2.1 i j (congrArg Subtype.val hij), fun v => by
+    obtain ⟨i, hi⟩ := h.2.2 v.1 v.2
+    exact ⟨i, Subtype.ext hi⟩⟩
+
+/-- **The comparison's objects: each `V_A` is a finite nonempty set** (generated; ledger G1.cmor,
+given S0.sorts and S0.pres): in bijection with `Fin n`, `n > 0`, through `genValues`. No
+choice. -/
+theorem valueSet_finite (A : CaseSort genSignature.Base) :
+    ∃ (n : Nat) (e : Fin n → ValueSet A), 0 < n ∧ Function.Injective e ∧ Function.Surjective e :=
+  ⟨_, _, length_genValues_pos A, bijective_of_enumeratesValues (enumeratesValues_genValues rfl)⟩
+
+/-- **Essential surjectivity, on objects** (generated; ledger G1.cmor, given S0.sorts and S0.pres;
+TS record 7229504670, l. 73, "Every nonempty size is generated"): every `Fin n`, `n > 0`, is in
+bijection with some `ValueSet A`, that of `N_n` (`exists_enumeratesValues`). No choice. -/
+theorem exists_valueSet_bijection {n : Nat} (hn : 0 < n) :
+    ∃ (A : CaseSort genSignature.Base) (e : Fin n → ValueSet A),
+      Function.Injective e ∧ Function.Surjective e := by
+  obtain ⟨A, e, he⟩ := exists_enumeratesValues hn
+  exact ⟨A, _, bijective_of_enumeratesValues he⟩
+
+end Bundled
+
 /-! ## Objects are syntax
 
-The objects of `M_c^gen` are generated types, not finite sets: two types with as many values are
-isomorphic objects, which the comparison sends to sets of one size, and they may be distinct. -/
+The objects of `M_c^gen` are generated types, not finite sets. Two types with as many values are
+isomorphic objects, and conversely, under `HMGU`, isomorphic objects have as many values; two
+distinct types, such as `(1 + 1) + 1` and `1 + (1 + 1)`, may be isomorphic. So against the
+skeletal `FinSet_{≠∅}`, whose objects are the sizes `Fin n`, the comparison is not injective on
+objects: it is an equivalence, and no isomorphism of categories is asserted. Against an arbitrary
+presentation of the finite nonempty sets nothing beyond the equivalence is claimed. -/
 
 section Syntax
 
@@ -631,16 +880,18 @@ theorem valuePairing_comp_iff (hAB : (genValues A).length = (genValues B).length
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem (mem_genValues_iff.mpr hx)
     exact ⟨_, ⟨i, hi, hAB ▸ hi, rfl, rfl⟩, ⟨i, hAB ▸ hi, hi, rfl, rfl⟩⟩
 
-/-- **Two generated types with as many values are isomorphic in `M_c^gen`** (generated; ledger
-G1.cmor, given S0.* and S1.wire; TS record 7229504670, l. 77, "though the two are isomorphic"):
-the pairing of `genValues A` with `genValues B` and its converse (`valuePairing`) are functions,
-realised by case-defined arrows `f : A → B` and `g : B → A` (`exists_caseArrow_of_valueFunction`),
-and every composite `g ∘ f`, or `f ∘ g`, is `≃_c` to the identity: its relation is the diagonal
-(`composite_arrowTyping`, `valuePairing_comp_iff`, `arrowRel_identity`), and D1-b
-(`equivC_iff_arrowRel_arrowTyping`). Composites exist under `HMGU`
-(`exists_composite_arrowTyping`). -/
+/-- **Two generated types with as many values are isomorphic in `M_c^gen`, by representatives**
+(generated; ledger G1.cmor, given S0.*, S1.wire and L.hMGU; TS record 7229504670, l. 77, "though the
+two are isomorphic"): the pairing of `genValues A` with `genValues B` and its converse
+(`valuePairing`) are functions, realised by case-defined arrows `f : A → B` and `g : B → A`
+(`exists_caseArrow_of_valueFunction`); with principal unifiers both composites `g ∘ f` and `f ∘ g`
+exist (`exists_composite_arrowTyping`, the review of #498, §3); and every one of them is `≃_c` to
+the identity: its relation is the diagonal (`composite_arrowTyping`, `valuePairing_comp_iff`,
+`arrowRel_identity`), and D1-b (`equivC_iff_arrowRel_arrowTyping`). On the classes this is
+`CaseHom.iso_of_length_genValues_eq`. -/
 theorem isomorphic_of_length_genValues_eq (hAB : (genValues A).length = (genValues B).length) :
     ∃ f g, CaseArrow (arrowTyping A B) 0 1 f ∧ CaseArrow (arrowTyping B A) 0 1 g ∧
+      (HMGU → (∃ E, CompositeExecution 1 f g E) ∧ ∃ E, CompositeExecution 1 g f E) ∧
       ∀ ι : RawConstellation signature,
         ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
           LocalisedStellar.siteRay false (rootSite 1) X]] →
@@ -648,7 +899,8 @@ theorem isomorphic_of_length_genValues_eq (hAB : (genValues A).length = (genValu
         ∀ E, CompositeExecution 1 g f E → EquivC (arrowLocation (arrowTyping B B) 0 1) E ι := by
   obtain ⟨f, hf, hfR⟩ := exists_caseArrow_of_valueFunction (valueFunction_valuePairing hAB)
   obtain ⟨g, hg, hgR⟩ := exists_caseArrow_of_valueFunction (valueFunction_valuePairing hAB.symm)
-  refine ⟨f, g, hf, hg, fun ι hι => ⟨fun E hE => ?_, fun E hE => ?_⟩⟩
+  refine ⟨f, g, hf, hg, fun hMGU => ⟨exists_composite_arrowTyping hMGU hf hg,
+    exists_composite_arrowTyping hMGU hg hf⟩, fun ι hι => ⟨fun E hE => ?_, fun E hE => ?_⟩⟩
   · obtain ⟨hEc, hER⟩ := composite_arrowTyping hf hg hE
     refine (equivC_iff_arrowRel_arrowTyping hEc (units_arrowTyping hι A).1).mpr fun x z => ?_
     rw [hER, arrowRel_identity hι A x z, ← valuePairing_comp_iff hAB]
@@ -658,27 +910,80 @@ theorem isomorphic_of_length_genValues_eq (hAB : (genValues A).length = (genValu
     rw [hER, arrowRel_identity hι B x z, ← valuePairing_comp_iff hAB.symm]
     exact exists_congr fun y => and_congr (hgR x y) (hfR y z)
 
+/-- **Two generated types with as many values are isomorphic objects of the bundled category**
+(generated; ledger G1.cmor, given S0.*, S1.wire and L.hMGU): with principal unifiers, classes
+`f : A → B` and `g : B → A` whose composites are the identity classes, as equations in the quotient;
+the representatives of `isomorphic_of_length_genValues_eq`. -/
+theorem CaseHom.iso_of_length_genValues_eq (hMGU : HMGU)
+    (hAB : (genValues A).length = (genValues B).length) :
+    ∃ (f : CaseHom A B) (g : CaseHom B A),
+      CaseHom.comp hMGU f g = CaseHom.id A ∧ CaseHom.comp hMGU g f = CaseHom.id B := by
+  obtain ⟨f, g, hf, hg, -, hunit⟩ := isomorphic_of_length_genValues_eq hAB
+  exact ⟨CaseHom.ofRep ⟨f, hf⟩, CaseHom.ofRep ⟨g, hg⟩,
+    Quotient.sound ((hunit _ idArrow_eq_listStar).1 _
+      (CaseArrowRep.comp_spec hMGU ⟨f, hf⟩ ⟨g, hg⟩)),
+    Quotient.sound ((hunit _ idArrow_eq_listStar).2 _
+      (CaseArrowRep.comp_spec hMGU ⟨g, hg⟩ ⟨f, hf⟩))⟩
+
+/-- **An injection between value sets compares their sizes** (support; ledger S0.pres): the image
+of `genValues A` is a list of values of `B` without repetition, so it is no longer than
+`genValues B` (`List.Nodup.length_le_of_subset`). The map is read on terms by deciding classically
+whether a term is a value of `A`: `Classical.choice`. -/
+theorem length_genValues_le_of_injective {φ : ValueSet A → ValueSet B}
+    (hφ : Function.Injective φ) : (genValues A).length ≤ (genValues B).length := by
+  classical
+  let u : Term signature → Term signature := fun x =>
+    if h : IsValue genSignature A x then (φ ⟨x, h⟩).1 else x
+  have hu : ∀ x (hx : IsValue genSignature A x), u x = (φ ⟨x, hx⟩).1 := fun x hx =>
+    dite_eq_left hx
+  have hnd : ((genValues A).map u).Nodup := by
+    refine List.pairwise_map.mpr ((genValues_nodup A).imp_of_mem fun ha hb hab he => hab ?_)
+    have h := hφ (Subtype.ext ((hu _ (mem_genValues_iff.mp ha)).symm.trans
+      (he.trans (hu _ (mem_genValues_iff.mp hb)))))
+    exact congrArg Subtype.val h
+  have hsub : (genValues A).map u ⊆ genValues B := fun y hy => by
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hy
+    rw [hu x (mem_genValues_iff.mp hx)]
+    exact mem_genValues_iff.mpr (φ _).2
+  simpa using hnd.length_le_of_subset hsub
+
+/-- **Conversely, isomorphic objects have as many closed values** (generated; ledger G1.cmor, given
+S0.*, S1.wire and L.hMGU; the review of #498, §3: "A useful converse under HMGU is iso implies
+equal closed-value cardinalities"): the comparison keeps identities and composition
+(`CaseHom.toFun_id`, `CaseHom.toFun_comp`), so an isomorphism's two functions are inverse, and each
+is injective (`length_genValues_le_of_injective`). -/
+theorem CaseHom.length_genValues_eq_of_iso (hMGU : HMGU) {f : CaseHom A B} {g : CaseHom B A}
+    (hfg : CaseHom.comp hMGU f g = CaseHom.id A) (hgf : CaseHom.comp hMGU g f = CaseHom.id B) :
+    (genValues A).length = (genValues B).length := by
+  have hl : ∀ x, CaseHom.toFun g (CaseHom.toFun f x) = x := fun x => by
+    have h := congrFun (congrArg CaseHom.toFun hfg) x
+    simp only [CaseHom.toFun_comp, CaseHom.toFun_id] at h
+    exact h
+  have hr : ∀ y, CaseHom.toFun f (CaseHom.toFun g y) = y := fun y => by
+    have h := congrFun (congrArg CaseHom.toFun hgf) y
+    simp only [CaseHom.toFun_comp, CaseHom.toFun_id] at h
+    exact h
+  exact Nat.le_antisymm
+    (length_genValues_le_of_injective (φ := CaseHom.toFun f) fun x x' h => by
+      rw [← hl x, ← hl x', h])
+    (length_genValues_le_of_injective (φ := CaseHom.toFun g) fun y y' h => by
+      rw [← hr y, ← hr y', h])
+
 /-- **`(1 + 1) + 1` and `1 + (1 + 1)`: two distinct objects, isomorphic** (calibration; ledger
 G1.cmor; TS record 7229504670, l. 77: "objects: they are syntax, and (1+1)+1 ≠ 1+(1+1), though the
-two are isomorphic"): distinct types, three values each (`isomorphic_of_length_genValues_eq`). The
-comparison sends both to sets of three elements; it is an equivalence, not an isomorphism of
-categories. -/
+two are isomorphic"): distinct types, and, with principal unifiers, isomorphic objects of the
+bundled category, their composites the identity classes, as equations in the quotient
+(`CaseHom.iso_of_length_genValues_eq`, three values each). The comparison sends both to sets of
+three elements: against the skeletal `FinSet_{≠∅}` it is not injective on objects. So it is an
+equivalence, and no isomorphism of categories is asserted. -/
 theorem sumAssoc_isomorphic :
     (CaseSort.sum (.sum .one .one) .one : CaseSort genSignature.Base) ≠
         .sum .one (.sum .one .one) ∧
-      ∃ f g,
-        CaseArrow (arrowTyping (.sum (.sum .one .one) .one) (.sum .one (.sum .one .one))) 0 1 f ∧
-        CaseArrow (arrowTyping (.sum .one (.sum .one .one)) (.sum (.sum .one .one) .one)) 0 1 g ∧
-        ∀ ι : RawConstellation signature,
-          ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
-            LocalisedStellar.siteRay false (rootSite 1) X]] →
-          (∀ E, CompositeExecution 1 f g E →
-            EquivC (arrowLocation (arrowTyping (.sum (.sum .one .one) .one)
-              (.sum (.sum .one .one) .one)) 0 1) E ι) ∧
-          ∀ E, CompositeExecution 1 g f E →
-            EquivC (arrowLocation (arrowTyping (.sum .one (.sum .one .one))
-              (.sum .one (.sum .one .one))) 0 1) E ι :=
-  ⟨(by intro h; cases h), isomorphic_of_length_genValues_eq rfl⟩
+      ∀ hMGU : HMGU,
+        ∃ (f : CaseHom (.sum (.sum .one .one) .one) (.sum .one (.sum .one .one)))
+          (g : CaseHom (.sum .one (.sum .one .one)) (.sum (.sum .one .one) .one)),
+          CaseHom.comp hMGU f g = CaseHom.id _ ∧ CaseHom.comp hMGU g f = CaseHom.id _ :=
+  ⟨(by intro h; cases h), fun hMGU => CaseHom.iso_of_length_genValues_eq hMGU rfl⟩
 
 end Syntax
 
