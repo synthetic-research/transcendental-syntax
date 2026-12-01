@@ -1691,6 +1691,193 @@ theorem disj_compList (hcs : ∀ c, c ∈ cs) (hnd : cs.Nodup) {σ : CaseSort S.
         obtain ⟨r', hr', rfl⟩ := List.mem_map.mp hE'
         exact h v ⟨(hmeet _ hD r hr v h₁).1, (hmeet _ hD' r' hr' v h₂).1⟩
 
+/-! ### Guards of patterns -/
+
+/-- **A pattern with no empty part** (support; ledger G3.exact). -/
+def VoidFree : LPat S → Prop
+  | .wild _ => True
+  | .void => False
+  | .unit => True
+  | .inl p => p.VoidFree
+  | .inr p => p.VoidFree
+  | .pair p q => p.VoidFree ∧ q.VoidFree
+  | .base _ ps => ∀ i, (ps i).VoidFree
+
+/-- **A pattern with an empty part stands for no value** (support; ledger G3.exact). -/
+theorem not_sem_of_not_voidFree : ∀ {p : LPat S}, ¬ p.VoidFree → ∀ v, ¬ p.Sem v
+  | .wild _, h, _, _ => h trivial
+  | .void, _, _, hs => hs
+  | .unit, h, _, _ => h trivial
+  | .inl p, h, _, ⟨a, _, hs⟩ => not_sem_of_not_voidFree (p := p) h a hs
+  | .inr p, h, _, ⟨a, _, hs⟩ => not_sem_of_not_voidFree (p := p) h a hs
+  | .pair p _, h, _, ⟨a, b, _, h₁, h₂⟩ => by
+      by_cases hp : p.VoidFree
+      · exact not_sem_of_not_voidFree (fun hq => h ⟨hp, hq⟩) b h₂
+      · exact not_sem_of_not_voidFree hp a h₁
+  | .base _ ps, h, _, ⟨as, _, hs⟩ =>
+      h fun i => Classical.byContradiction fun hi => not_sem_of_not_voidFree hi (as i) (hs i)
+
+end LPat
+
+/-- **The sort context of a tuple of guards** (support; ledger G3.exact): the variable `n·y + i`
+of the tuple is the variable `y` of its `i`-th guard. -/
+def ctxTuple (n : Nat) (Γs : Fin n → SortCtx S) : SortCtx S :=
+  fun y => if h : y % n < n then Γs ⟨y % n, h⟩ (y / n) else none
+
+/-- **The `i`-th guard of a tuple, its variable `y` renamed `n·y + i`** (support; ledger G3.exact).
+-/
+def renTuple (n i : Nat) (g : Term signature) : Term signature :=
+  Term.subst (fun y => .var (n * y + i)) g
+
+theorem tuple_index {n i y : Nat} (hi : i < n) : (n * y + i) % n = i ∧ (n * y + i) / n = y :=
+  ⟨by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hi],
+    by rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt hi, Nat.add_zero]⟩
+
+theorem ctxTuple_apply {n : Nat} (Γs : Fin n → SortCtx S) (i : Fin n) (y : Nat) :
+    ctxTuple n Γs (n * y + i) = Γs i y := by
+  obtain ⟨h₁, h₂⟩ := tuple_index (y := y) i.isLt
+  have hlt : (n * y + i) % n < n := by rw [h₁]; exact i.isLt
+  have hi : (⟨(n * y + i) % n, hlt⟩ : Fin n) = i := Fin.ext h₁
+  unfold ctxTuple
+  rw [dite_eq_left hlt, hi, h₂]
+
+/-- **A renamed guard keeps its sort** (support; ledger G3.exact). -/
+theorem inT_renTuple {n : Nat} {Γs : Fin n → SortCtx S} {i : Fin n} {σ : CaseSort S.Base}
+    {g : Term signature} (hg : InT S (Γs i) σ g) : InT S (ctxTuple n Γs) σ (renTuple n i g) :=
+  InTWith.subst hg fun y _ hy => .var ⟨(ctxTuple_apply Γs i y).trans hy.1, hy.2⟩
+
+/-- **The instances of a tuple of renamed guards are the tuples of their instances** (support;
+ledger G3.exact): the renamings keep the guards' variables apart, so one substitution is a family
+of substitutions. -/
+theorem instanceSet_tuple_iff {n : Nat} (Γs : Fin n → SortCtx S) (gs us : Fin n → Term signature) :
+    (∃ θ, ClosedSorted S (ctxTuple n Γs) θ ∧ ∀ i : Fin n, Term.subst θ (renTuple n i (gs i)) = us i) ↔
+      ∀ i, InstanceSet S (Γs i) (gs i) (us i) := by
+  constructor
+  · rintro ⟨θ, hθ, he⟩ i
+    refine ⟨fun y => θ (n * y + i), fun y s hy => hθ _ s ((ctxTuple_apply Γs i y).trans hy), ?_⟩
+    rw [← he i]
+    unfold renTuple
+    rw [SourceDualDescent.subst_subst]
+    rfl
+  · intro h
+    obtain ⟨θs, hθs⟩ := exists_fin_family h
+    refine ⟨fun y => if hy : y % n < n then θs ⟨y % n, hy⟩ (y / n) else .var y, fun y s hy => ?_,
+      fun i => ?_⟩
+    · unfold ctxTuple at hy
+      by_cases hn : y % n < n
+      · rw [dite_eq_left hn] at hy
+        show IsValue S s (if hy : y % n < n then θs ⟨y % n, hy⟩ (y / n) else .var y)
+        rw [dite_eq_left hn]
+        exact (hθs ⟨y % n, hn⟩).1 _ s hy
+      · rw [dite_eq_right hn] at hy
+        cases hy
+    · rw [← (hθs i).2]
+      unfold renTuple
+      rw [SourceDualDescent.subst_subst]
+      refine Term.subst_congr_hasVar _ _ fun y _ => ?_
+      obtain ⟨h₁, h₂⟩ := tuple_index (y := y) i.isLt
+      have hlt : (n * y + i) % n < n := by rw [h₁]; exact i.isLt
+      have hi : (⟨(n * y + i) % n, hlt⟩ : Fin n) = i := Fin.ext h₁
+      show (if hy : (n * y + i) % n < n then θs ⟨(n * y + i) % n, hy⟩ ((n * y + i) / n)
+        else .var (n * y + i)) = θs i y
+      rw [dite_eq_left hlt, hi, h₂]
+
+namespace LPat
+
+/-- **The guard of a pattern** (support; ledger G3.exact): its anonymous variables named apart, by
+the tuple renamings, with their sorts. A guard of `T_σ` whose instances are the pattern's values,
+for a pattern of sort `σ` with no empty part (`inT_toGuard`, `instanceSet_toGuard_iff`). -/
+noncomputable def toGuard : LPat S → SortCtx S × Term signature
+  | .wild σ => (genericCtx σ, .var 0)
+  | .void => (fun _ => none, .var 0)
+  | .unit => (fun _ => none, unitTerm)
+  | .inl p => ((toGuard p).1, inlTerm (toGuard p).2)
+  | .inr p => ((toGuard p).1, inrTerm (toGuard p).2)
+  | .pair p q => (ctxTuple 2 fun i => if i.val = 0 then (toGuard p).1 else (toGuard q).1,
+      pairTerm (renTuple 2 0 (toGuard p).2) (renTuple 2 1 (toGuard q).2))
+  | .base c ps => (ctxTuple (S.args c).length fun i => (toGuard (ps i)).1,
+      baseTerm S c fun i => renTuple (S.args c).length i (toGuard (ps i)).2)
+
+/-- **The guard is in `T_σ`** (support; ledger G3.exact), at inhabited bases. -/
+theorem inT_toGuard (hB : BasesInhabited S) {σ : CaseSort S.Base} {p : LPat S}
+    (hp : p.HasSort σ) : p.VoidFree → InT S p.toGuard.1 σ p.toGuard.2 := by
+  induction hp with
+  | wild σ => exact fun _ => inT_genericPoint (sortInhabited_of_bases hB σ)
+  | void σ => exact fun h => h.elim
+  | unit => exact fun _ => InTWith.unit
+  | inl _ ih => exact fun h => InTWith.inl (ih h)
+  | inr _ ih => exact fun h => InTWith.inr (ih h)
+  | @pair p q a b _ _ ih₁ ih₂ =>
+      intro h
+      exact InTWith.pair
+        (inT_renTuple (Γs := fun i : Fin 2 => if i.val = 0 then p.toGuard.1 else q.toGuard.1)
+          (i := 0) (ih₁ h.1))
+        (inT_renTuple (Γs := fun i : Fin 2 => if i.val = 0 then p.toGuard.1 else q.toGuard.1)
+          (i := 1) (ih₂ h.2))
+  | @base c ps _ ih =>
+      intro h
+      exact InTWith.base fun i =>
+        inT_renTuple (Γs := fun i => (ps i).toGuard.1) (ih i (h i))
+
+/-- **The guard's instances are the pattern's values** (support; ledger G3.exact). -/
+theorem instanceSet_toGuard_iff (hB : BasesInhabited S) {σ : CaseSort S.Base} {p : LPat S}
+    (hp : p.HasSort σ) : p.VoidFree → ∀ v, InstanceSet S p.toGuard.1 p.toGuard.2 v ↔ p.Sem v := by
+  induction hp with
+  | wild σ => exact fun _ v => instanceSet_genericPoint_iff (sortInhabited_of_bases hB σ) v
+  | void σ => exact fun h => h.elim
+  | unit =>
+      intro _ v
+      constructor
+      · rintro ⟨θ, -, rfl⟩
+        exact subst_unitTerm θ
+      · rintro rfl
+        refine ⟨fun y => .var y, fun y s h => ?_, subst_unitTerm _⟩
+        have h' : (none : Option (CaseSort S.Base)) = some s := h
+        cases h'
+  | @inl p a b _ ih =>
+      intro h v
+      constructor
+      · rintro ⟨θ, hθ, rfl⟩
+        exact ⟨_, rfl, (ih h _).mp ⟨θ, hθ, rfl⟩⟩
+      · rintro ⟨u, rfl, hu⟩
+        obtain ⟨θ, hθ, rfl⟩ := (ih h u).mpr hu
+        exact ⟨θ, hθ, rfl⟩
+  | @inr p a b _ ih =>
+      intro h v
+      constructor
+      · rintro ⟨θ, hθ, rfl⟩
+        exact ⟨_, rfl, (ih h _).mp ⟨θ, hθ, rfl⟩⟩
+      · rintro ⟨u, rfl, hu⟩
+        obtain ⟨θ, hθ, rfl⟩ := (ih h u).mpr hu
+        exact ⟨θ, hθ, rfl⟩
+  | @pair p q a b _ _ ih₁ ih₂ =>
+      intro h v
+      let Γs : Fin 2 → SortCtx S := fun i => if i.val = 0 then p.toGuard.1 else q.toGuard.1
+      let gs : Fin 2 → Term signature := fun i => if i.val = 0 then p.toGuard.2 else q.toGuard.2
+      have key := fun us : Fin 2 → Term signature => instanceSet_tuple_iff Γs gs us
+      constructor
+      · rintro ⟨θ, hθ, rfl⟩
+        have := (key fun i => Term.subst θ (renTuple 2 i (gs i))).mp ⟨θ, hθ, fun _ => rfl⟩
+        refine ⟨_, _, subst_pairTerm θ _ _, (ih₁ h.1 _).mp (this 0), (ih₂ h.2 _).mp (this 1)⟩
+      · rintro ⟨u, w, rfl, hu, hw⟩
+        obtain ⟨θ, hθ, he⟩ := (key fun i => if i.val = 0 then u else w).mpr fun i => by
+          match i with
+          | ⟨0, _⟩ => exact (ih₁ h.1 u).mpr hu
+          | ⟨1, _⟩ => exact (ih₂ h.2 w).mpr hw
+        have e₀ : Term.subst θ (renTuple 2 0 p.toGuard.2) = u := he 0
+        have e₁ : Term.subst θ (renTuple 2 1 q.toGuard.2) = w := he 1
+        exact ⟨θ, hθ, (subst_pairTerm θ _ _).trans (by rw [e₀, e₁])⟩
+  | @base c ps _ ih =>
+      intro h v
+      have key := instanceSet_tuple_iff (fun i => (ps i).toGuard.1) (fun i => (ps i).toGuard.2)
+      constructor
+      · rintro ⟨θ, hθ, rfl⟩
+        have := (key fun i => Term.subst θ (renTuple _ i (ps i).toGuard.2)).mp ⟨θ, hθ, fun _ => rfl⟩
+        exact ⟨_, subst_baseTerm θ c _, fun i => (ih i (h i) _).mp (this i)⟩
+      · rintro ⟨us, rfl, hus⟩
+        obtain ⟨θ, hθ, he⟩ := (key us).mpr fun i => (ih i (h i) (us i)).mpr (hus i)
+        exact ⟨θ, hθ, (subst_baseTerm θ c _).trans (congrArg (baseTerm S c) (funext he))⟩
+
 end LPat
 
 end TranscendentalSyntax.MLL.CaseTyped
