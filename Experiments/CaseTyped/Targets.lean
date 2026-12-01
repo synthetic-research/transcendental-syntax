@@ -92,6 +92,15 @@ parts of the definitions (the decision's requirements 1 and 5).
   and composition is associative up to `≃_c`. Proved in D-3, in `CaseTyped.Composition`
   (`compositionCongr_holds`, `compositionUnits_holds`, `compositionAssoc_holds`), from Lemma A and
   D1-b.
+- `arrowCategoryEquivFinSet` (`M_c^gen ≃ FinSet_{≠∅}`, the plan's base follow-up; G1.cmor, the
+  synthesis's "the comonoid morphisms as the functions"; TS record 7229504670, l. 73; TFb record
+  7230026267 §3, l. 103; review 32, 7235747978, l. 11; the review of #496): the category of
+  case-defined arrows between generated types, at the typing that `arrowTyping` fixes (immaterial:
+  every other gives the same location and the same arrows), its arrows the `≃_c`-classes, its
+  composition the operational `CompositeExecution`, which exists under `HMGU`, and its identities
+  `[+i(x), −o(x)]`; and its comparison with the finite nonempty sets, the oracle
+  (`EnumeratesValues`, `ValueFunction`): `A ↦ V_A` and `[f] ↦ R_f`, a functor that is faithful,
+  full and essentially surjective. Stated after the review of #496, before its proof.
 
 **The role swaps** (G0.roles, an addition: the review of #474, its P1 gate requirement), stated
 before any proof wave relies on the transported sequent convention: `polarGalois`, the negations by
@@ -186,6 +195,18 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
 - *Principal unifiers* (D-3) are a hypothesis of existence only (`compositionExecutions`); Lemma A
   and the laws on classes hold of every execution that there is, each with its own principal
   solutions.
+- *The typing of `M_c^gen`'s arrows* (`arrowCategoryEquivFinSet`; the review of #496: "account for
+  the fixed typing assignment/indexing"). An arrow `A → B` lives at `arrowPlacement a b` under any
+  `κ` with `κ a = some A` and `κ b = some B`. The target fixes one, `arrowTyping A B` with `a = 0`
+  and `b = 1`, so that a hom-set depends on `A` and `B` alone, and it also proves the choice
+  immaterial (its first clause), since the sequent reads `κ` at its two atoms only. A composite
+  cuts at the atom `1`, `B`'s in `f`'s typing; the atom of a cut is immaterial too (its second
+  clause).
+- *FinSet_{≠∅}, the comparison's oracle* (`arrowCategoryEquivFinSet`; TFb record 7230026267 §3,
+  l. 103: "with FinSet as an oracle only"), without Mathlib: a finite nonempty set is one in
+  bijection with some `Fin n`, `n > 0` (`EnumeratesValues`); a function `V_A → V_B` is given by its
+  graph (`ValueFunction`), so it composes as a relation, and the identity of `V_A` is the diagonal.
+  `V_A` is the predicate `IsValue genSignature A`; no enumeration of it enters the statement.
 
 **Scope of each target.** As in its record: generated finite types (`genSignature`) for TFa's, DT's
 and GC's results; any sort signature for Lemma B, for IF's exactness theorem (with its hypotheses: a
@@ -221,14 +242,17 @@ D-3 proves the five composition targets, `compositionExecutions`, `compositionLe
 `compositionCongr`, `compositionUnits` and `compositionAssoc`, in `CaseTyped.Composition`, at the
 generated types, the statements' scope.
 D-5's targets and fixtures are statements only: no proof of them exists, and none is
-claimed. Nor are DT's counting form of the criterion (every fresh variable of a one-value sort,
-DT report l. 286), the `×` form beyond R_c shape, VDT's minimality of `P` (an
-enumeration), or `Adm(A, B)` as a definition of its own.
+claimed. `arrowCategoryEquivFinSet`, the base follow-up `M_c^gen ≃ FinSet_{≠∅}`, is stated after
+the review of #496, before its proof. Nor are DT's counting form of the criterion (every fresh
+variable of a one-value sort, DT report l. 286), the `×` form beyond R_c shape, VDT's minimality of
+`P` (an enumeration), or `Adm(A, B)` as a definition of its own.
 
 **Choice.** D-5's statements mention `WiredCutExecution` (through `LinkDiagram.outputStar` and R00's
 `freezeRay`), `parTwice` (through `SiteRelocation.relocate`) or R00's `PlainSiteEquivalent` and
 `ErasedEquivalent` (through `forgetSite`), which use `Classical.choice`; `PadFree` and the
-fixtures' constellations use none.
+fixtures' constellations use none. `arrowCategoryEquivFinSet` mentions `CompositeExecution`, which
+uses it through `WiredCutExecution` and `SiteRelocation.relocate`; `arrowTyping`,
+`EnumeratesValues` and `ValueFunction` use none.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
@@ -242,7 +266,8 @@ proved), `typeMembers` (G0.members, proved), `biorthogonalFormula` (G0.biorth, p
 proved), `copyLaw` and `copyLawExecutions` (G1.D4, both proved), `copyLawProduct`,
 `copyLawProductExecutions`, `copyLawLiteral` and `copyLawLiteralErased` (G1.D4, D-5, stated),
 `dEqualsDc` (G0.DDc), `compositionExecutions`, `compositionLemmaA`, `compositionCongr`,
-`compositionUnits` and `compositionAssoc` (G1.comp, all proved), and `polarGalois`, `pshSymm`,
+`compositionUnits` and `compositionAssoc` (G1.comp, all proved), `arrowCategoryEquivFinSet`
+(G1.cmor, stated), and `polarGalois`, `pshSymm`,
 `b18TestFamilies` and `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles).
 Calibrations: the fixtures and their constellations, `fixtureNegativeSingleton`,
 `fixtureBlankPair`, `fixtureA1`, `fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`,
@@ -250,7 +275,9 @@ Calibrations: the fixtures and their constellations, `fixtureNegativeSingleton`,
 `fixtureAntiDiagonal` (G1.rel) proved; D-5's `fixtureP` and `fixturePaddedIdentity` (G1.D4), with
 `starP`, `pointDiscardTest` and `idArrowPadded`, stated. Support: `rootSite`, `leafSite`,
 `theorem2Formula` and `PadFree` (G1.D4); `CompositeRelocations` and `CompositeExecution`
-(S0.exec), the composite's relocations and its executions. Supplied here: nothing. Generated here:
+(S0.exec), the composite's relocations and its executions; `arrowTyping` (S0.sequent), the typing
+fixed for `M_c^gen`'s arrows; `EnumeratesValues` and `ValueFunction` (G1.cmor), FinSet's finite
+nonempty sets and functions, the comparison's oracle. Supplied here: nothing. Generated here:
 nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
@@ -917,6 +944,171 @@ def compositionAssoc : Prop :=
       ∀ E₁ E₂ E₃ E₄, CompositeExecution b f g E₁ → CompositeExecution c E₁ h E₂ →
         CompositeExecution c g h E₃ → CompositeExecution b f E₃ E₄ →
         EquivC (arrowLocation κ a d) E₂ E₄
+
+/-! ## The category of case-defined arrows, and `M_c^gen ≃ FinSet_{≠∅}` (the review of #496)
+
+The plan's base follow-up `M_c^gen ≃ FinSet_{≠∅}` (plan §3, "Base follow-ups"), bundled as the
+review of #496 asks: "bundle the quotient category and full/faithful/essentially-surjective
+comparison to finite nonempty sets using #495 plus #492. Keep HMGU explicit; do not replace
+operational composition with relational composition. Distinguish generated object types from
+arbitrary finite nonempty sets and account for the fixed typing assignment/indexing." One target,
+with its support: the typing that fixes the hom-sets (`arrowTyping`), and FinSet's finite nonempty
+sets (`EnumeratesValues`) and functions (`ValueFunction`), the comparison's oracle. -/
+
+/-- **The typing of `⊢ A^⊥, B` fixed for the arrows `A → B`** (support; ledger S0.sequent; the
+review of #496: "account for the fixed typing assignment/indexing"): the atom `0` of sort `A`, the
+atom `1` of sort `B`, and no other atom typed. A case-defined arrow `A → B` lives at
+`arrowPlacement a b` under some assignment `κ` with `κ a = some A` and `κ b = some B`
+(`CaseArrow`); this one, with `a = 0` and `b = 1`, makes a hom-set depend on `A` and `B` alone. It
+is immaterial: at every such `κ`, `a` and `b`, the location and the case-defined arrows are this
+typing's (`arrowCategoryEquivFinSet`, its first clause). -/
+def arrowTyping (A B : CaseSort genSignature.Base) : Nat → Option (CaseSort genSignature.Base)
+  | 0 => some A
+  | 1 => some B
+  | _ => none
+
+/-- **`e` lists the closed values of `A`, each once** (support; ledger G1.cmor): a bijection from
+`Fin n` onto `V_A`. FinSet_{≠∅}, the comparison's oracle, enters through it: a finite nonempty set
+is one in bijection with some `Fin n`, `n > 0`, and `V_A` is one when some `e` lists it with
+`n > 0`. -/
+def EnumeratesValues (A : CaseSort genSignature.Base) {n : Nat} (e : Fin n → Term signature) :
+    Prop :=
+  (∀ i, IsValue genSignature A (e i)) ∧ (∀ i j, e i = e j → i = j) ∧
+    ∀ v, IsValue genSignature A v → ∃ i, e i = v
+
+/-- **`R` is a function from `V_A` to `V_B`, given by its graph** (support; ledger G1.cmor): it
+relates closed values of `A` to closed values of `B`, every value of `A` to some value of `B`, and
+to one only. These are FinSet's arrows `V_A → V_B`, the comparison's oracle: on graphs their
+composition is relational composition, and the identity of `V_A` is the diagonal. -/
+def ValueFunction (A B : CaseSort genSignature.Base)
+    (R : Term signature → Term signature → Prop) : Prop :=
+  (∀ x y, R x y → IsValue genSignature A x ∧ IsValue genSignature B y) ∧
+    (∀ x, IsValue genSignature A x → ∃ y, R x y) ∧ ∀ x y y', R x y → R x y' → y = y'
+
+/-- **`M_c^gen ≃ FinSet_{≠∅}`: the category of case-defined arrows, and its comparison with the
+finite nonempty sets** (target; ledger G1.cmor, the synthesis's "the comonoid morphisms as the
+functions" (7240184179 §4, l. 72), which the DT/GC record states as "The comonoid morphisms are
+exactly the functions, and they form M_c^gen" (7236434619 §2, l. 86); TS record 7229504670,
+l. 73: "The comparison functor to FinSet is
+faithful (by separation) and full (by full splits). Every nonempty size is generated, so M_c^gen ≃
+FinSet_{≠∅}"; TFb record 7230026267 §3, l. 103: "uniqueness, terminality and M_c^gen ≃
+FinSet_{≠∅}, by separation, with FinSet as an oracle only"; TFb report §1.1, l. 127; review 32,
+7235747978, l. 11; IK report l. 84 and l. 113; DT report §1.10, ll. 330–332; the review of #496),
+between generated types (`genSignature`), single leaves.
+
+*The category `M_c^gen`.* Its objects are the generated types. Its arrows `A → B` are the
+`≃_c`-classes of the case-defined arrows `A → B` (`CaseArrow`) at the typing `arrowTyping A B`. A
+composite of `f : A → B` and `g : B → C` is every `E` with `CompositeExecution 1 f g E`: the
+execution of their wired cut, not a relational composite. Its identities are
+`[+i(x), −o(x)]` (`Fixtures.idArrow`, written out here as in `compositionUnits`).
+1. *The typing is immaterial*: at every `κ` with `κ a = some A` and `κ b = some B`, the location of
+   `⊢ A^⊥, B` and its case-defined arrows are those of `arrowTyping A B`, so `≃_c` and `R_f`, which
+   read the location only, are too.
+2. *So is the atom of a cut*: the composites `CompositeExecution b` are the same for every `b`.
+3. *Composites exist*, with principal unifiers: `HMGU`, explicit, enters this clause only.
+4. *Every composite is a case-defined arrow* `A → C`.
+5. *`≃_c` is a congruence*: the composites of `≃_c` factors are `≃_c`. With 3 and 4, composition
+   is a total operation on the classes.
+6. *The identity* is a case-defined arrow `A → A`, and a unit on both sides, up to `≃_c`.
+7. *Composition is associative*, up to `≃_c`.
+`≃_c` is an equivalence relation (`EquivC.symm`, `EquivC.trans`, and `Iff.rfl`), so 3–7 make the
+classes the arrows of a category.
+
+*The comparison with FinSet_{≠∅}*, sending `A` to its closed values `V_A` and `f` to its relation
+`R_f`. FinSet_{≠∅} is supplied, as an oracle: a finite nonempty set is in bijection with some
+`Fin n`, `n > 0` (`EnumeratesValues`), and a function is given by its graph (`ValueFunction`).
+8. *Objects*: each `V_A` is a finite nonempty set.
+9. *Arrows*: each `R_f` is a function `V_A → V_B`.
+10. *Well defined, and faithful*: two case-defined arrows are `≃_c` exactly when their functions
+    are equal (D1-b).
+11. *Identities*: the identity's function is the diagonal, the identity of `V_A`.
+12. *Composition*: every composite's function is the composite of its factors' functions (Lemma
+    A), though composition itself is execution.
+13. *Full*: every function `V_A → V_B` is the function of a case-defined arrow (#495's ground split,
+    with closed outputs).
+14. *Essentially surjective*: every finite nonempty set is in bijection with some `V_A`, every size
+    `n > 0` being generated, `N_1 = 1` and `N_n = 1 + N_{n−1}`.
+So `A ↦ V_A`, `[f] ↦ R_f` is an equivalence `M_c^gen ≃ FinSet_{≠∅}`, by the usual argument from
+8–14.
+
+*Generated and supplied.* Generated: the hom-sets as classes of case-defined arrows, composition
+by execution, the identity's membership, the laws, and the comparison's properties 8–14. Supplied:
+the regime (S0.*), the wiring (S1.wire), principal unifiers for existence (L.hMGU), the typing
+`arrowTyping`, and FinSet_{≠∅} as an oracle only.
+
+*What is not claimed.*
+- That the arrows are the classes of all the members of `⊢ A^⊥, B`: they are those of the
+  case-defined arrows, though every member satisfying the copy law is `≃_c` to one
+  (`CaseTyped.Members`).
+- Finite nonempty sets as objects: the objects are generated types, syntax, and two distinct
+  types with as many values, such as `(1 + 1) + 1` and `1 + (1 + 1)`, are two objects. The
+  comparison is an equivalence by essential surjectivity, not an isomorphism of categories.
+- Products, coproducts or any universal property (TFb's R7, later); the empty type; anything
+  univalent; `⅋`-stages; generic points. -/
+def arrowCategoryEquivFinSet : Prop :=
+  (∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+      (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    arrowLocation κ a b = arrowLocation (arrowTyping A B) 0 1 ∧
+      ∀ f, CaseArrow κ a b f ↔ CaseArrow (arrowTyping A B) 0 1 f) ∧
+  (∀ (b b' : Nat) (f g E : RawConstellation signature),
+    CompositeExecution b f g E ↔ CompositeExecution b' f g E) ∧
+  (HMGU → ∀ (A B C : CaseSort genSignature.Base) (f g : RawConstellation signature),
+    CaseArrow (arrowTyping A B) 0 1 f → CaseArrow (arrowTyping B C) 0 1 g →
+      ∃ E, CompositeExecution 1 f g E) ∧
+  (∀ (A B C : CaseSort genSignature.Base) (f g E : RawConstellation signature),
+    CaseArrow (arrowTyping A B) 0 1 f → CaseArrow (arrowTyping B C) 0 1 g →
+      CompositeExecution 1 f g E → CaseArrow (arrowTyping A C) 0 1 E) ∧
+  (∀ (A B C : CaseSort genSignature.Base) (f f' g g' E E' : RawConstellation signature),
+    CaseArrow (arrowTyping A B) 0 1 f → CaseArrow (arrowTyping A B) 0 1 f' →
+    CaseArrow (arrowTyping B C) 0 1 g → CaseArrow (arrowTyping B C) 0 1 g' →
+    EquivC (arrowLocation (arrowTyping A B) 0 1) f f' →
+    EquivC (arrowLocation (arrowTyping B C) 0 1) g g' →
+    CompositeExecution 1 f g E → CompositeExecution 1 f' g' E' →
+      EquivC (arrowLocation (arrowTyping A C) 0 1) E E') ∧
+  (∀ ι : RawConstellation signature,
+    ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) X]] →
+    ∀ A : CaseSort genSignature.Base, CaseArrow (arrowTyping A A) 0 1 ι ∧
+      ∀ (B : CaseSort genSignature.Base) (f : RawConstellation signature),
+        CaseArrow (arrowTyping A B) 0 1 f →
+        (∀ E, CompositeExecution 1 ι f E → EquivC (arrowLocation (arrowTyping A B) 0 1) E f) ∧
+        ∀ E, CompositeExecution 1 f ι E → EquivC (arrowLocation (arrowTyping A B) 0 1) E f) ∧
+  (∀ (A B C D : CaseSort genSignature.Base) (f g h E₁ E₂ E₃ E₄ : RawConstellation signature),
+    CaseArrow (arrowTyping A B) 0 1 f → CaseArrow (arrowTyping B C) 0 1 g →
+    CaseArrow (arrowTyping C D) 0 1 h → CompositeExecution 1 f g E₁ →
+    CompositeExecution 1 E₁ h E₂ → CompositeExecution 1 g h E₃ →
+    CompositeExecution 1 f E₃ E₄ → EquivC (arrowLocation (arrowTyping A D) 0 1) E₂ E₄) ∧
+  (∀ A : CaseSort genSignature.Base,
+    ∃ (n : Nat) (e : Fin n → Term signature), 0 < n ∧ EnumeratesValues A e) ∧
+  (∀ (A B : CaseSort genSignature.Base) (f : RawConstellation signature),
+    CaseArrow (arrowTyping A B) 0 1 f → ValueFunction A B
+      (ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f)) ∧
+  (∀ (A B : CaseSort genSignature.Base) (f g : RawConstellation signature),
+    CaseArrow (arrowTyping A B) 0 1 f → CaseArrow (arrowTyping A B) 0 1 g →
+    (EquivC (arrowLocation (arrowTyping A B) 0 1) f g ↔ ∀ x y,
+      ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f x y ↔
+        ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) g
+          x y)) ∧
+  (∀ ι : RawConstellation signature,
+    ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) X]] →
+    ∀ (A : CaseSort genSignature.Base) (x y : Term signature),
+      ArrowRel genSignature (arrowLocation (arrowTyping A A) 0 1) (rootSite 0) (rootSite 1) ι x y ↔
+        x = y ∧ IsValue genSignature A x) ∧
+  (∀ (A B C : CaseSort genSignature.Base) (f g E : RawConstellation signature),
+    CaseArrow (arrowTyping A B) 0 1 f → CaseArrow (arrowTyping B C) 0 1 g →
+    CompositeExecution 1 f g E → ∀ x z,
+      ArrowRel genSignature (arrowLocation (arrowTyping A C) 0 1) (rootSite 0) (rootSite 1) E x z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1)
+            f x y ∧
+          ArrowRel genSignature (arrowLocation (arrowTyping B C) 0 1) (rootSite 0) (rootSite 1)
+            g y z) ∧
+  (∀ (A B : CaseSort genSignature.Base) (R : Term signature → Term signature → Prop),
+    ValueFunction A B R → ∃ f, CaseArrow (arrowTyping A B) 0 1 f ∧ ∀ x y,
+      ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f x y ↔
+        R x y) ∧
+  ∀ n : Nat, 0 < n →
+    ∃ (A : CaseSort genSignature.Base) (e : Fin n → Term signature), EnumeratesValues A e
 
 /-! ## The role swaps (the review of #474, its P1 gate requirement)
 
