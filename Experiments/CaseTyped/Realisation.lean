@@ -60,7 +60,8 @@ it (§3, "P2 / next-target correction"): it proves the target `partialMapsRealis
   `RcAdmissible`, Gate 0's `memberIffExhaustive`, as the review of #488 found it. #492 has since
   extended IC6 to R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`, in
   `CaseTyped.DeterminacyCriterion`, which this module does not import). So the results here are
-  about candidate classes, not about the arrows.
+  about candidate classes, not about the arrows. With D1-a, the classes of the members correspond
+  to the total maps: `memberClasses_correspond`, in `CaseTyped.Members`, which imports this module.
 - The empty partial map: it is realised by no candidate of this domain
   (`exists_arrowRel_of_rcShaped`); no empty arrow is added, and `RcShaped` is not weakened.
 - Anything beyond the generated types, the target's scope: the realisation reads `genValue`.

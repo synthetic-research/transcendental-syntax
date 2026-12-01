@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.DeterminacyCriterion
+import Experiments.CaseTyped.Realisation
 
 /-!
 # R_c⁺: the members of `⊢ A^⊥, B` (J1, DT's D1-a)
@@ -52,6 +53,11 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
   (`rcShaped_of_pointTests`, which `rcShaped_of_arrowSequent` now instantiates), coverage from the
   uncovered-point obstruction against `[−i(c)] ⊎ ∅` (`exhaustiveAt_of_pointEmptyTests`), and then
   every placed test by IC6 on R_c-shaped arrows.
+- *The member classes* (`memberClasses_correspond`; DT's Corollary D1-c for members; the review of
+  #495): the `≃_c`-classes of the members of `⊢ A^⊥, B` correspond to the total maps
+  `V_A → Real⁺(B)`, given by their graphs: D1-a with `CaseTyped.Realisation`'s clauses for total
+  maps (`candidateClasses_correspond`, `realPlusPartialMap_arrowRel`) and D1-b. It classifies every
+  member class, by realisable values; K3, below, the deterministic ones, by functions.
 - *The K3 analogue for every member*: a member of `⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen`
   iff its relation is functional (`equivC_caseArrow_iff_functional_of_arrowSequent`), iff, with
   principal unifiers, it satisfies the copy law (`equivC_caseArrow_iff_copyLaw_of_arrowSequent`):
@@ -65,13 +71,16 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
 - DT's final report: §0, ll. 41–45 (D1: "every member of ⊢ A^⊥, B is, up to pads, an exhaustive
   R_c-shaped split, and conversely", l. 42; "No member has a bystander star, a blank star, two
   rays at one site, or both signs at a site", l. 44); §1.4, ll. 168–191 (the theorem, l. 173; the
-  proof of (⇒), ll. 175–184, steps 1–7; (⇐), l. 186); §1.10, ll. 330–331 (the K3 analogue).
+  proof of (⇒), ll. 175–184, steps 1–7; (⇐), l. 186); §1.5, ll. 221–223 (Corollary D1-c: "Member
+  classes correspond to total maps V_A → Real⁺(B)"); §1.10, ll. 330–331 (the K3 analogue).
 - VDT's final report: l. 19 (claim 2, confirmed); claim 2, ll. 113–135 ((⇒) re-derived,
   ll. 117–126; the search for counterexamples, from l. 130; l. 135, the two families as computed
   evidence: "Every constellation surviving the 2|V_A| necessity tests also passed all of S_fin").
 - The review of #494, item 1: "Extract an explicitly named finite two-family testing criterion
   (point/empty and point/discard for all closed inputs) … prove sufficiency against the full
-  placed-test family … without claiming test minimality".
+  placed-test family … without claiming test minimality". The review of #495: "state a short
+  memberClasses_correspond theorem combining #494's D1-a with #495's total-map clauses, then
+  explicitly distinguish it from the deterministic hom-set classification (K3)".
 - The DT/GC record 7236434619 §1 ("Members (D1-a) [checked in outline]"; "So M_c^gen(A, B) =
   {members satisfying the copy law} / ≃_c"); the VDT record 7238091634 §1; the VTa record
   7230621504 §1 (the sequent's tests, points ⊙ co-points, B18).
@@ -80,8 +89,9 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
 **What is not claimed.**
 - Anything beyond the arrows' placement (DT §3): `⅋`-codomains and `⅋`-domains, non-located
   constellations, sort signatures other than the generated types'.
-- `≃_c` beyond D1-b and #492: that the member classes are the total maps `V_A → Real⁺(B)` is D1-b
-  with D1-c, not this module.
+- An equivalence on the quotient of the members by `≃_c`, or a category: `memberClasses_correspond`
+  states the correspondence of classes by its three clauses, and total relations with realisable
+  fibres need not be closed under relational composition (the review of #495).
 - DT's "Beyond R_c shape" (DT report ll. 335–342) and `P`; the `×` form and the literal laws
   (D-5); composition.
 - The minimality of the two test families: that no smaller family of tests decides membership is
@@ -105,12 +115,12 @@ finitely many rays (`starSiteRay_or_not`) and a finite support (`hasSiteRay_or_n
 `exists_lt_or_not`); and `omega` closes no goal but `False`. `arrowMembersRcShaped_holds` and
 `arrowSequent_iff_rcShaped_exhaustiveAt` use it through IC6 on R_c-shaped arrows
 (`arrowSequent_iff_exhaustiveAt`), `exhaustiveAt_of_pointEmptyTests` by contradiction, and
-`arrowSequent_iff_pointTests` through both; the four K3 corollaries use it through #492's
-`equivC_caseArrow_iff_member`. `testUniverse_of_placedTestsC` and `arrowSequent_of_equivC` use none.
+`arrowSequent_iff_pointTests` through both; `memberClasses_correspond` through IC6, D1-b and the
+realisation; the four K3 corollaries through #492's `equivC_caseArrow_iff_member`. `testUniverse_of_placedTestsC` and `arrowSequent_of_equivC` use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowMembersRcShaped_holds`,
-`rcShaped_of_arrowSequent`, `arrowSequent_iff_rcShaped_exhaustiveAt`, `rcShaped_of_pointTests` and
-`arrowSequent_iff_pointTests` (G1.rel, given S0.*);
+`rcShaped_of_arrowSequent`, `arrowSequent_iff_rcShaped_exhaustiveAt`, `rcShaped_of_pointTests`,
+`arrowSequent_iff_pointTests` and `memberClasses_correspond` (G1.rel, given S0.*);
 `equivC_caseArrow_iff_functional_of_arrowSequent` and
 `equivC_caseArrow_iff_arrowSequent_functional` (G1.D4, given S0.*);
 `equivC_caseArrow_iff_copyLaw_of_arrowSequent` and `equivC_caseArrow_iff_arrowSequent_copyLaw`
@@ -130,7 +140,12 @@ analogue; through it `CaseTyped.InternalCompleteness` (IC6's `pointConsumers` an
 `CaseTyped.RelationalInvariance` (`rayRef_eq_rayAt`, `exists_of_starRayAt`, `starRayAt_val`) and
 `CaseTyped.ArrowPlacement` (`ArrowShape`, the shape converse `rcShaped_of_arrowShape`, which #495
 moved there from `CaseTyped.FreshNormalisation`, the placement and location lemmas); R00's
-recogniser `LocalisedStellar.siteRayParts`. No module imports this one but `Experiments`.
+recogniser `LocalisedStellar.siteRayParts`. `CaseTyped.Realisation`, for #495's clauses for total
+maps (`candidateClasses_correspond`, `realPlusPartialMap_arrowRel`, `RealPlusPartialMap`), with
+D1-b (`equivC_iff_arrowRel`) through `CaseTyped.ArrowRelations`. `CaseTyped.Realisation` imports
+neither this module nor `CaseTyped.DeterminacyCriterion`, so there is no cycle; and nothing here
+below the K3 corollaries uses the copy law, so the shape classification stays logically below
+them (the review of #494, item 2). No module imports this one but `Experiments`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -1027,6 +1042,70 @@ theorem arrowSequent_iff_pointTests (ha : κ a = some A) (hb : κ b = some B) :
   exact (arrowSequent_iff_exhaustiveAt ha hb hrc).mpr (exhaustiveAt_of_pointEmptyTests ha hb hrc hemp)
 
 end Criterion
+
+/-! ## The member classes and the total maps `V_A → Real⁺(B)`
+
+DT's Corollary D1-c for members (DT report §1.5, ll. 221–223), as the review of #495 asks: D1-a
+with `CaseTyped.Realisation`'s clauses for total maps. -/
+
+section MemberClasses
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base}
+
+/-- **The `≃_c`-classes of the members of `⊢ A^⊥, B` correspond to the total maps
+`V_A → Real⁺(B)`** (generated; ledger G1.rel, given S0.*; DT report §1.5, ll. 221–223,
+Corollary D1-c: "Member classes correspond to total maps V_A → Real⁺(B), realised by ground splits
+with t_c chosen so that ⟦t_c⟧ = φ(c)"; §0, l. 46; DT/GC record 7236434619 §1, "Member classes are
+the total maps from V_A to the realisable instance sets of B, which can be fewer than all nonempty
+subsets"; the review of #495), between generated types, at `{i : A, o : B}`. The map `f ↦ R_f`,
+on the members of `⊢ A^⊥, B`:
+1. sends each to a total map `V_A → Real⁺(B)`, given by its graph (`RealPlusPartialMap`, defined
+   at every closed value of `A`): a member is an exhaustive R_c-shaped arrow (D1-a,
+   `arrowMembersRcShaped_holds`), whose relation is such a map (`realPlusPartialMap_arrowRel`),
+   total since it is exhaustive (`exhaustiveAt_iff_arrowRel`);
+2. reaches every total map with a member: `candidateClasses_correspond`'s clause for total maps
+   gives an exhaustive non-empty R_c-shaped candidate, a ground split, which is a member by IC6 on
+   R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`);
+3. identifies two members exactly when they are `≃_c` (D1-b, `equivC_iff_arrowRel`), members
+   being non-empty R_c-shaped arrows.
+
+So it induces a bijection from the `≃_c`-classes of the members onto the total maps
+`V_A → Real⁺(B)`. This is not K3's classification, which is of the deterministic classes, by
+functions: K3 (`equivC_caseArrow_iff_arrowSequent_functional`) finds the classes of `M_c^gen(A, B)`,
+the members `≃_c` to a case-defined arrow, among these as the members whose relation is functional,
+a total function `V_A → V_B`; here every member class, the non-deterministic ones included, is
+classified by a total map whose values are realisable instance sets, which are not all the nonempty
+sets of closed values (`Fixtures.fixtureAntiDiagonal`). No equivalence on the quotient is built,
+and the correspondence is not a category (the review of #495): total relations with realisable
+fibres need not be closed under relational composition. Choice enters through D1-a's exhaustiveness
+(IC6), D1-b and the realisation. -/
+theorem memberClasses_correspond (ha : κ a = some A) (hb : κ b = some B) :
+    (∀ f, arrowSequent κ a b f →
+      RealPlusPartialMap genSignature A B
+          (ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f) ∧
+        ∀ c, IsValue genSignature A c →
+          ∃ d, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c d) ∧
+    (∀ R, RealPlusPartialMap genSignature A B R → (∀ c, IsValue genSignature A c → ∃ d, R c d) →
+      ∃ f, arrowSequent κ a b f ∧
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          R x y) ∧
+    (∀ f g, arrowSequent κ a b f → arrowSequent κ a b g →
+      (EquivC (arrowLocation κ a b) f g ↔
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)) := by
+  refine ⟨fun f hmem => ?_, fun R hR htot => ?_, fun f g hf hg => ?_⟩
+  · obtain ⟨hrc, hexh⟩ := arrowMembersRcShaped_holds κ a b A B ha hb f hmem
+    exact ⟨realPlusPartialMap_arrowRel ha hb hrc,
+      (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped ha hb hrc)).mp hexh⟩
+  · obtain ⟨f, hrc, -, hexh, hfR⟩ := (candidateClasses_correspond ha hb).2.2.2.2 R hR htot
+    exact ⟨f, (arrowSequent_iff_exhaustiveAt ha hb hrc).mpr hexh, hfR⟩
+  · have hfs := rcShaped_of_arrowSequent ha hb hf
+    have hgs := rcShaped_of_arrowSequent ha hb hg
+    exact equivC_iff_arrowRel SortOracle.gen ha hb hfs hgs (exists_occurs_of_rcShaped hfs)
+      (exists_occurs_of_rcShaped hgs)
+
+end MemberClasses
 
 /-! ## The K3 analogue for every member -/
 
