@@ -101,7 +101,10 @@ parts of the definitions (the decision's requirements 1 and 5).
   `[+i(x), −o(x)]`; and its comparison with the finite nonempty sets, the oracle
   (`EnumeratesValues`, `ValueFunction`): `A ↦ V_A` and `[f] ↦ R_f`, a functor that is faithful,
   full and essentially surjective. Stated after the review of #496, before its proof; proved in
-  `CaseTyped.ArrowCategory` (`arrowCategoryEquivFinSet_holds`).
+  `CaseTyped.ArrowCategory` (`arrowCategoryEquivFinSet_holds`). The bundled interface that the
+  review of #498 asks for is there too, beside this property-level statement: the quotient
+  hom-types, with identities and composition under explicit `HMGU`, and the comparison as a map on
+  them (`CaseHom`, `CaseHom.comp`, `CaseHom.toFun`).
 
 **The role swaps** (G0.roles, an addition: the review of #474, its P1 gate requirement), stated
 before any proof wave relies on the transported sequent convention: `polarGalois`, the negations by
@@ -1038,6 +1041,14 @@ classes the arrows of a category.
 So `A ↦ V_A`, `[f] ↦ R_f` is an equivalence `M_c^gen ≃ FinSet_{≠∅}`, by the usual argument from
 8–14.
 
+*The bundled interface* (the review of #498, item 1) is built in `CaseTyped.ArrowCategory`, beside
+this statement, which stays the property-level one: the quotient hom-types `CaseHom` of the
+case-defined representatives under `≃_c`, the identity classes, and composition on the classes,
+`CaseHom.comp`, which takes `HMGU` and composes by a chosen execution, every actual cut computing
+the same class; the unit and associativity equations in the quotient; and the comparison as a map
+on the hom-types, `CaseHom.toFun`, into the functions between the value types, keeping identities
+and composition, injective and surjective.
+
 *Generated and supplied.* Generated: the hom-sets as classes of case-defined arrows, composition
 by execution, the identity's membership, the laws, and the comparison's properties 8–14. Supplied:
 the regime (S0.*), the wiring (S1.wire), principal unifiers for existence (L.hMGU), the typing
@@ -1048,10 +1059,20 @@ the regime (S0.*), the wiring (S1.wire), principal unifiers for existence (L.hMG
   case-defined arrows, though every member satisfying the copy law is `≃_c` to one
   (`CaseTyped.Members`).
 - Finite nonempty sets as objects: the objects are generated types, syntax, and two distinct
-  types with as many values, such as `(1 + 1) + 1` and `1 + (1 + 1)`, are two objects. The
-  comparison is an equivalence by essential surjectivity, not an isomorphism of categories.
-- Products, coproducts or any universal property (TFb's R7, later); the empty type; anything
-  univalent; `⅋`-stages; generic points. -/
+  types with as many values, such as `(1 + 1) + 1` and `1 + (1 + 1)`, are two objects, isomorphic.
+  The comparison is an equivalence, through its essential surjectivity; no isomorphism of
+  categories is asserted. Against the skeletal `FinSet_{≠∅}`, whose objects are the sizes `Fin n`,
+  it is not injective on objects; against an arbitrary presentation of the finite nonempty sets
+  nothing beyond the equivalence is claimed.
+- Limits and comprehension (the review of #498, item 4). `FinSet_{≠∅}` has no initial object, and
+  not all pullbacks: the two point inclusions `1 → 2` have no cone from a nonempty object. So the
+  equivalence implies neither arbitrary comprehension nor all finite limits. Products and
+  coproducts with their universal properties (TFb's R7), stable inhabited comprehension, the zero
+  type and the repair of empty fibres, generic and relational terms, and the higher identities of
+  the H and HD tracks stay separate targets.
+- Anything unconditional or univalent: clause 3, and with it the equivalence, is conditional on
+  `HMGU`, and nothing here is a HoTT or univalence result.
+- `⅋`-stages and generic points. -/
 def arrowCategoryEquivFinSet : Prop :=
   (∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
       (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
