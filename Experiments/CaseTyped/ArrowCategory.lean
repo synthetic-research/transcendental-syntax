@@ -98,10 +98,11 @@ the plan's labels (§0).
 - *`N_n`* is `sizedType (n − 1)`: `sizedType k` has `k + 1` values.
 
 **Choice.** The library's terms have no decidable equality, so the finite choice
-`exists_fun_of_forall_mem` decides equality of terms classically. Every theorem that reads
-composites uses `Classical.choice` through `CompositeExecution` (`SiteRelocation.relocate`,
-`freezeRay`), D1-b through `equivC_iff_arrowRel`, and IC6 through `memberIffExhaustive_holds` and
-`arrowSequent_iff_exhaustiveAt`: `compositeExecution_cutAtom`, the five laws at the fixed typing,
+`exists_fun_of_forall_mem` decides equality of terms classically. `Classical.choice` also enters
+through `CompositeExecution` (`SiteRelocation.relocate`, `freezeRay`), through D1-b
+(`equivC_iff_arrowRel`), and through IC6 and determinacy (`memberIffExhaustive_holds`,
+`arrowSequent_iff_exhaustiveAt`, `caseArrow_functional`). Its users here:
+`exists_fun_of_forall_mem`, `compositeExecution_cutAtom`, the five laws at the fixed typing,
 `valueFunction_arrowRel`, `equivC_iff_arrowRel_arrowTyping`, `caseArrow_groundSplit_values`,
 `exists_caseArrow_of_valueFunction`, `arrowCategoryEquivFinSet_holds`,
 `isomorphic_of_length_genValues_eq` and `sumAssoc_isomorphic`. Choice-free: the typing lemmas
