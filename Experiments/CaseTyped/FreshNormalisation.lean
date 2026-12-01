@@ -37,9 +37,10 @@ variables with their unique value (prove retained shape and relation)".
   (`rayRef_freshNormal_plus_iff`).
 - *`f ≃_c f°`* (`equivC_freshNormal`), by D1-b (`equivC_iff_arrowRel`).
 - *Under the criterion `f°` is determinate* (`determinate_freshNormal`), so R_c-admissible
-  (`rcAdmissible_freshNormal`): a variable of a star of `f°` is one of `f`'s star that the fill kept;
-  if it were not in the input payload it would be fresh, of a one-value type by the criterion
-  (`FreshOutputsOneValue`), so unit-like, and in no other ray: the fill would have replaced it.
+  (`rcAdmissible_freshNormal`): a variable of a star of `f°` is one of `f`'s star that the fill
+  kept; if it were not in the input payload it would be fresh, of a one-value type by the
+  criterion (`FreshOutputsOneValue`), so unit-like, and in no other ray: the fill would have
+  replaced it.
 
 **Source contract.**
 - DT's final report §1.10, ll. 320–328 (D4; "The admissible partner: f° = f with every one-value
@@ -64,8 +65,8 @@ variables with their unique value (prove retained shape and relation)".
 
 **Choices made here.**
 - *The kept variables are those of the star's other rays*, its input payload's and its pads'
-  (`keptVars`). A pad holds no sorted variable, so at the arrows' location the replaced variables are
-  exactly DT's one-value fresh ones; guard variables of a one-value type stay variables.
+  (`keptVars`). A pad holds no sorted variable, so at the arrows' location the replaced variables
+  are exactly DT's one-value fresh ones; guard variables of a one-value type stay variables.
 - *The fill reads types off positions*, along the shapes of F1's projection (`SortOracle.childShape`
   of the generated types' oracle), rather than from a chosen sort context: no context is chosen, and
   every context typing a star gives the same instance (`freshFillRay_eq_subst`).
@@ -167,7 +168,8 @@ def freshFill (keep : Nat → Bool) :
   | .var x, .sort τ => if keep x || !unitLike τ then .var x else genValue τ
   | .var x, .dot _ _ => .var x
   | .var x, .leaf => .var x
-  | .app h args, sh => .app h fun j => freshFill keep (args j) (SortOracle.gen.childShape h sh j.val)
+  | .app h args, sh =>
+      .app h fun j => freshFill keep (args j) (SortOracle.gen.childShape h sh j.val)
 
 /-- **The substitution of the fill under a sort context** (support; ledger S0.pres): a variable that
 is not kept, of a unit-like type, goes to that type's value; every other variable is kept. -/
@@ -540,8 +542,8 @@ theorem rayTyped_freshSubst {Γ : SortCtx genSignature} {keep : Nat → Bool} {r
     rw [hy]
 
 /-- **A site ray under the fill's substitution came from a site ray of its sign and site**
-(support; ledger S0.universe): a typed ray is a site ray or a plain pad, and a plain pad stays plain.
--/
+(support; ledger S0.universe): a typed ray is a site ray or a plain pad, and a plain pad stays
+plain. -/
 theorem eq_siteRay_of_subst_freshSubst {Γ : SortCtx genSignature} {keep : Nat → Bool}
     {r : Term signature} (hr : RayTyped genSignature L Γ r) {b : Bool} {ℓ : StableSite}
     {u : Term signature}
@@ -655,7 +657,8 @@ theorem ArrowShape.evenProfiles {i o : StableSite} (hf : ArrowShape i o f) {k k'
     {s s' : RawStar signature} (hs : f k = some s) (hs' : f k' = some s') : EvenProfiles s s' := by
   have pos : ∀ {kk : Nat} {st : RawStar signature}, f kk = some st →
       (∃ (ji jo : Fin st.1) (π t : Term signature),
-        st.2 ji = LocalisedStellar.siteRay true i π ∧ st.2 jo = LocalisedStellar.siteRay false o t) ∧
+        st.2 ji = LocalisedStellar.siteRay true i π ∧
+          st.2 jo = LocalisedStellar.siteRay false o t) ∧
       (∀ (j : Fin st.1) c ℓ u, st.2 j = LocalisedStellar.siteRay c ℓ u →
         (c = true ∧ ℓ = i) ∨ (c = false ∧ ℓ = o)) ∧
       (∀ (j j' : Fin st.1) c ℓ u u', st.2 j = LocalisedStellar.siteRay c ℓ u →
@@ -952,7 +955,8 @@ theorem determinate_freshNormal (ha : κ a = some A) (hb : κ b = some B)
   have hun : ∀ (p p' : Fin s.1) c ℓ u u', s.2 p = LocalisedStellar.siteRay c ℓ u →
       s.2 p' = LocalisedStellar.siteRay c ℓ u' → p = p' := fun p p' c ℓ u u' h h' =>
     Fin.ext (hshape.uniq (k := k) (u := u) (u' := u')
-      (by rw [rayRef_eq_rayAt hs, starRayAt_val, h]) (by rw [rayRef_eq_rayAt hs, starRayAt_val, h']))
+      (by rw [rayRef_eq_rayAt hs, starRayAt_val, h])
+      (by rw [rayRef_eq_rayAt hs, starRayAt_val, h']))
   obtain ⟨pi, π, hpi⟩ := hshape.input k hk
   rw [rayRef_eq_rayAt hs] at hpi
   obtain ⟨ji, hji, -⟩ := exists_of_starRayAt hpi

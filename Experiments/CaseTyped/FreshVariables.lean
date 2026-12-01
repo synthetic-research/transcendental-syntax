@@ -176,10 +176,10 @@ theorem freshOutputsOneValue_of_functional (O : SortOracle S)
     · show IsValue S s' (if z = x then u else _)
       rw [ite_eq_right hzx]
       exact hσ₀ z s' hz
-  have hπ : Term.subst (fun z => if z = x then v else O.sortedGrounding (restrictCtx Γ s) Term.var z)
-        π =
-      Term.subst (fun z => if z = x then w else O.sortedGrounding (restrictCtx Γ s) Term.var z)
-        π :=
+  have hπ :
+      Term.subst (fun z => if z = x then v else O.sortedGrounding (restrictCtx Γ s) Term.var z) π =
+        Term.subst (fun z => if z = x then w else O.sortedGrounding (restrictCtx Γ s) Term.var z)
+          π :=
     Term.subst_congr_hasVar _ _ fun z hz => by
       have hzx : z ≠ x := fun e => hxπ (e ▸ hz)
       show (if z = x then v else _) = (if z = x then w else _)

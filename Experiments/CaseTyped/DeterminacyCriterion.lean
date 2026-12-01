@@ -14,8 +14,8 @@ proved yet."
 
 **What it proves.**
 - *IC6 on R_c-shaped arrows* (`arrowSequent_iff_exhaustiveAt`): an R_c-shaped arrow is a member of
-  `⊢ A^⊥, B` iff it is exhaustive. IC6's proof reads no determinacy (the review of #487 noted that it
-  uses the shape only); it is restated with the shaped hypothesis, and IC6's target,
+  `⊢ A^⊥, B` iff it is exhaustive. IC6's proof reads no determinacy (the review of #487 noted that
+  it uses the shape only); it is restated with the shaped hypothesis, and IC6's target,
   `memberIffExhaustive`, stays on its `RcAdmissible` domain.
 - *R_c-admissible arrows are functional* (`freshOutputsOneValue_of_determinate`,
   `functional_of_rcAdmissible`): a determinate arrow has no fresh output variable, so the
@@ -381,9 +381,10 @@ theorem copyDiscard_iff_totalFunction (hMGU : HMGU) (ha : κ a = some A) (hb : �
   exact And.comm
 
 /-- **DT's D4, the four-way equivalence, with its second arm as VDT repairs it** (generated; ledger
-G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU; DT report §0, ll. 69–73, and §1.10, ll. 323–328; DT/GC record
-7236434619 §1, "The theorem (D4)"; VDT report claim 4 (e) and repair R7): with principal unifiers,
-for a non-empty R_c-shaped `f : A → B` between generated types, at the arrows' placement, each of
+G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU; DT report §0, ll. 69–73, and §1.10,
+ll. 323–328; DT/GC record 7236434619 §1, "The theorem (D4)"; VDT report claim 4 (e) and repair
+R7): with principal unifiers, for a non-empty R_c-shaped `f : A → B` between generated types, at
+the arrows' placement, each of
 - (1) copy, in `⅋` form, and discard (`copyLaw`'s two laws, for every execution);
 - (2) `f ≃_c` an arrow of `M_c^gen` (an R_c-admissible member of `⊢ A^⊥, B`, `CaseArrow`);
   equivalently `f ≃_c` an exhaustive R_c-admissible arrow (`equivC_exhaustiveAdmissible_iff`);
@@ -451,7 +452,8 @@ theorem equivC_caseArrow_iff_member (ha : κ a = some A) (hb : κ b = some B)
     (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
       arrowSequent κ a b f ∧
         ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
-          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y' := by
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' →
+            y = y' := by
   rw [equivC_caseArrow_iff ha hb hf hne, arrowSequent_iff_exhaustiveAt ha hb hf,
     exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped ha hb hf)]
   rfl
