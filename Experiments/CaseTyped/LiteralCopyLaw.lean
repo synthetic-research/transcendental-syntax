@@ -118,6 +118,139 @@ theorem exists_starKeep_ray {P : Term signature → Prop} {s : RawStar signature
   obtain ⟨j, hj, hji⟩ := List.mem_iff_getElem.mp h
   exact ⟨⟨j, hj⟩, hji⟩
 
+/-! ## Stars related up to the sites of plain rays -/
+
+/-- **A star related to another up to the sites of plain rays carries each of its site rays,
+renamed by one permutation** (support; ledger S0.interface): `~ps` keeps every site ray. -/
+theorem starRel_siteRays {e e' : RawStar signature} (h : LocalisedStellar.StarRel e e') :
+    ∃ ν : VariablePermutation, ∀ (j : Fin e.1) c ℓ w,
+      e.2 j = LocalisedStellar.siteRay c ℓ w →
+        ∃ j', e'.2 j' = LocalisedStellar.siteRay c ℓ (Term.rename ν.forward w) := by
+  obtain ⟨π, ν, hπ⟩ := h
+  refine ⟨ν, fun j c ℓ w hj => ⟨π.forward j, ?_⟩⟩
+  have h1 := hπ j
+  rw [hj, LocalisedStellar.rename_siteRay] at h1
+  exact eq_of_sameRayUpToSite_siteRay h1
+
+/-- **Related stars have one size** (support; ledger S0.interface): `~ps` counts the rays, pads
+included. -/
+theorem starRel_size {e e' : RawStar signature} (h : LocalisedStellar.StarRel e e') :
+    e.1 = e'.1 :=
+  let ⟨π, _, _⟩ := h
+  π.eq_of_fin
+
+/-- **Variants are related** (support; ledger S0.interface). -/
+theorem starRel_of_variant {e e' : RawStar signature} (h : e.Variant e') :
+    LocalisedStellar.StarRel e e' :=
+  let ⟨π, ν, hν⟩ := h
+  ⟨π, ν, fun i => .inl (hν i)⟩
+
+/-- **The relation passes to variants on both sides** (support; ledger S0.interface): it is
+`~ps` of the one-star constellations, an equivalence, which equivalent presentations give. -/
+theorem starRel_of_variants {e₁ e₂ s₁ s₂ : RawStar signature}
+    (h : LocalisedStellar.StarRel e₁ e₂) (h₁ : e₁.Variant s₁) (h₂ : e₂.Variant s₂) :
+    LocalisedStellar.StarRel s₁ s₂ := by
+  obtain ⟨π₁, ν₁, hν₁⟩ := h₁
+  obtain ⟨π₂, ν₂, hν₂⟩ := h₂
+  rw [← LocalisedStellar.plainSiteEquivalent_single_iff] at h ⊢
+  exact ((LocalisedStellar.PlainSiteEquivalent.of_equivalent
+      ⟨LocalisedStellar.singleEquiv ⟨π₁, ν₁, hν₁⟩⟩).symm.trans h).trans
+    (LocalisedStellar.PlainSiteEquivalent.of_equivalent
+      ⟨LocalisedStellar.singleEquiv ⟨π₂, ν₂, hν₂⟩⟩)
+
+/-- **Erasing the plain rays of variants gives variants** (support; ledger S0.interface). -/
+theorem eraseStar_variant {e e' : RawStar signature} (h : e.Variant e') :
+    (LocalisedStellar.eraseStar e).Variant (LocalisedStellar.eraseStar e') := by
+  obtain ⟨π, ν, hν⟩ := h
+  obtain ⟨g⟩ := LocalisedStellar.starKeep_variantMap (P := fun t => ¬ PlainTerm t)
+    (fun ρ t => not_congr (LocalisedStellar.plainTerm_rename_iff ρ t)) ⟨π, ν, hν⟩
+  exact g.variant
+
+/-- **A site ray of a star is a ray of the star with its plain rays erased, and back** (support;
+ledger S0.interface). -/
+theorem eraseStar_siteRay_iff {s : RawStar signature} {c : Bool} {ℓ : StableSite}
+    {w : Term signature} :
+    (∃ j, (LocalisedStellar.eraseStar s).2 j = LocalisedStellar.siteRay c ℓ w) ↔
+      ∃ j, s.2 j = LocalisedStellar.siteRay c ℓ w := by
+  constructor
+  · rintro ⟨j, hj⟩
+    obtain ⟨i, hi, -⟩ := starKeep_ray j
+    exact ⟨i, hi.symm.trans hj⟩
+  · rintro ⟨i, hi⟩
+    obtain ⟨j, hj⟩ := exists_starKeep_ray (P := fun t => ¬ PlainTerm t) (s := s) (i := i)
+      (by rw [hi]; exact LocalisedStellar.siteRay_not_plain)
+    exact ⟨j, hj.trans hi⟩
+
+/-- **Keeping the site rays keeps the shape** (support; ledger S0.sequent): the kept rays are rays
+of the star, every site ray is kept, and two kept rays of one signed site come from two rays of
+the star in the same order. -/
+theorem StarShape.starKeep {P : Term signature → Prop} {i : StableSite} {os : List StableSite}
+    {s : RawStar signature} (h : StarShape i os s)
+    (hP : ∀ c ℓ w, P (LocalisedStellar.siteRay c ℓ w)) :
+    StarShape i os (LocalisedStellar.starKeep P s) := by
+  classical
+  refine ⟨fun {j c ℓ u} hj => ?_, ?_, fun o ho => ?_, fun {j j' c ℓ u u'} hj hj' => ?_⟩
+  · obtain ⟨i', hi', -⟩ := starKeep_ray j
+    exact h.sign (hi'.symm.trans hj)
+  · obtain ⟨j, π, hj⟩ := h.input
+    obtain ⟨j', hj'⟩ := exists_starKeep_ray (P := P) (i := j) (by rw [hj]; exact hP _ _ _)
+    exact ⟨j', π, hj'.trans hj⟩
+  · obtain ⟨j, t, hj⟩ := h.output o ho
+    obtain ⟨j', hj'⟩ := exists_starKeep_ray (P := P) (i := j) (by rw [hj]; exact hP _ _ _)
+    exact ⟨j', t, hj'.trans hj⟩
+  · let R : Term signature → Term signature → Prop := fun x y =>
+      ∀ c ℓ u u', x = LocalisedStellar.siteRay c ℓ u → y = LocalisedStellar.siteRay c ℓ u' → False
+    have hl : (List.ofFn s.2).Pairwise R := by
+      rw [List.pairwise_iff_getElem]
+      intro a b ha hb hab c ℓ u u' hx hy
+      rw [List.getElem_ofFn] at hx hy
+      exact absurd (congrArg Fin.val (h.uniq hx hy)) (Nat.ne_of_lt hab)
+    have hl' := (hl.filter fun t => decide (P t)).sublist (List.Sublist.refl _)
+    rw [List.pairwise_iff_getElem] at hl'
+    refine Fin.ext (Nat.lt_or_ge j.val j'.val |>.elim (fun hlt => ?_) fun hge =>
+      (Nat.eq_or_lt_of_le hge).elim (fun e => e.symm) fun hlt => ?_)
+    · exact (hl' j.val j'.val j.isLt j'.isLt hlt c ℓ u u' hj hj').elim
+    · exact (hl' j'.val j.val j'.isLt j.isLt hlt c ℓ u' u hj' hj).elim
+
+/-- **Two renamings of the variables of one term are matched by a permutation** (support; no
+ledger item): each sends every variable to a variable, injectively, since a substitution sends it
+back; the finite partial bijection between the images extends to a permutation
+(`VariablePermutation.exists_extending`). -/
+theorem exists_perm_of_renamings {θ θ' μ μ' : Nat → Term signature} (t : Term signature)
+    (hμ : ∀ y, Term.subst μ (θ y) = .var y) (hμ' : ∀ y, Term.subst μ' (θ' y) = .var y) :
+    ∃ ν : VariablePermutation, ∀ y, t.HasVar y → Term.rename ν.forward (θ y) = θ' y := by
+  have hvar : ∀ {θ μ : Nat → Term signature}, (∀ y, Term.subst μ (θ y) = .var y) →
+      ∀ y, ∃ z, θ y = .var z := fun {θ μ} hμ y => by
+    have h := hμ y
+    cases e : θ y with
+    | var z => exact ⟨z, rfl⟩
+    | app head args =>
+        rw [e] at h
+        cases h
+  let g : (Nat → Term signature) → Nat → Nat := fun θ y => match θ y with
+    | .var z => z
+    | .app _ _ => 0
+  have hg : ∀ {θ μ : Nat → Term signature}, (∀ y, Term.subst μ (θ y) = .var y) →
+      ∀ y, θ y = .var (g θ y) := fun {θ μ} hμ y => by
+    obtain ⟨z, hz⟩ := hvar hμ y
+    show θ y = .var (match θ y with | .var z => z | .app _ _ => 0)
+    rw [hz]
+  have hinj : ∀ {θ μ : Nat → Term signature}, (∀ y, Term.subst μ (θ y) = .var y) →
+      ∀ y z, g θ y = g θ z → y = z := fun {θ μ} hμ y z h => by
+    have hy := hμ y
+    have hz := hμ z
+    rw [hg hμ y, h, ← hg hμ z, hz] at hy
+    exact (Term.var.inj hy).symm
+  obtain ⟨ν, hν⟩ := VariablePermutation.exists_extending
+    (t.varList.map fun y => (g θ y, g θ' y)) fun p hp q hq => by
+      obtain ⟨y, -, rfl⟩ := List.mem_map.mp hp
+      obtain ⟨z, -, rfl⟩ := List.mem_map.mp hq
+      exact ⟨fun h => congrArg (g θ') (hinj hμ y z h),
+        fun h => congrArg (g θ) (hinj hμ' y z h)⟩
+  refine ⟨ν, fun y hy => ?_⟩
+  rw [hg hμ y, hg hμ' y]
+  exact congrArg Term.var (hν _ (List.mem_map.mpr ⟨y, Term.mem_varList hy, rfl⟩))
+
 /-! ## Counting free ports -/
 
 /-- **The number of free ports, from their vertices and positions listed once each** (support;
