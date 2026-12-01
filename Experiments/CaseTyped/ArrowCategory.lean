@@ -12,7 +12,9 @@ FinSet_{≠∅}` (issuecomment-7284732686, §3, "Base follow-ups"), as the revie
 nonempty sets using #495 plus #492. Keep HMGU explicit; do not replace operational composition with
 relational composition. Distinguish generated object types from arbitrary finite nonempty sets and
 account for the fixed typing assignment/indexing." It proves the target `arrowCategoryEquivFinSet`
-of `CaseTyped.Targets`.
+of `CaseTyped.Targets`, and builds the bundled category that the review of #498 asks for, under
+explicit `HMGU`: the quotient hom-types, the identities and composition on them, and the
+comparison as a map on them.
 
 **What it proves.**
 - *The typing is immaterial* (`arrowLocation_congr`, `caseArrow_congr`; at the fixed typing,
@@ -47,10 +49,33 @@ of `CaseTyped.Targets`.
   - it is essentially surjective: `N_{k+1} = 1 + N_k`, with `N_1 = 1`, has `k + 1` values
     (`sizedType`, `length_genValues_sizedType`, `exists_enumeratesValues`).
 - *The target*: `arrowCategoryEquivFinSet_holds`.
-- *Objects are syntax* (calibration): two generated types with as many values are isomorphic in
-  `M_c^gen` (`isomorphic_of_length_genValues_eq`), through the pairing of their lists of values
-  position by position (`valuePairing`, `valueFunction_valuePairing`, `valuePairing_comp_iff`), and
-  `(1 + 1) + 1` and `1 + (1 + 1)` are two distinct objects, isomorphic (`sumAssoc_isomorphic`).
+- *The bundled category, under `HMGU`* (the review of #498, item 1): the case-defined
+  representatives (`CaseArrowRep`), `≃_c` as a setoid on them (`caseArrowSetoid`), and the quotient
+  hom-types (`CaseHom`, with `CaseHom.ofRep` and `CaseHom.ofRep_eq_ofRep_iff`); the identity class
+  (`CaseArrowRep.id`, `CaseHom.id`); and composition on the classes (`CaseHom.comp`), which takes
+  `HMGU` as an argument and composes by an execution of the wired cut, chosen
+  (`CaseArrowRep.comp`, `CaseArrowRep.comp_spec`), well defined by `composite_congr_arrowTyping`.
+  Every actual cut of any representatives computes the composite class (`CaseHom.comp_ofRep`). The
+  unit and associativity laws are equations in the quotient (`CaseHom.id_comp`, `CaseHom.comp_id`,
+  `CaseHom.comp_assoc`).
+- *The comparison on the hom-types*: a class goes to its function `ValueSet A → ValueSet B`
+  (`CaseHom.toFun`, through `CaseArrowRep.toFun`, `CaseArrowRep.arrowRel_toFun` and
+  `CaseArrowRep.toFun_eq_iff`), whose graph is `R_f` (`CaseHom.arrowRel_iff_toFun`). It keeps
+  identities and composition, as equations of functions (`CaseHom.toFun_id`,
+  `CaseHom.toFun_comp`), and it is injective, faithful (`CaseHom.toFun_injective`), and surjective,
+  full (`CaseHom.toFun_surjective`). On objects each `ValueSet A` is a finite nonempty set
+  (`valueSet_finite`), and every `Fin n`, `n > 0`, is in bijection with some `ValueSet A`
+  (`exists_valueSet_bijection`): essential surjectivity, clause 14 on the value types, through
+  `bijective_of_enumeratesValues`.
+- *Objects are syntax* (calibration; the review of #498, item 3): two generated types with as
+  many values are isomorphic, by representatives whose two composites exist under `HMGU` and are
+  `≃_c` to the identity (`isomorphic_of_length_genValues_eq`), through the pairing of their lists
+  of values position by position (`valuePairing`, `valueFunction_valuePairing`,
+  `valuePairing_comp_iff`), and as objects of the bundled category, by an isomorphism in the
+  quotient (`CaseHom.iso_of_length_genValues_eq`). Conversely, under `HMGU`, isomorphic objects
+  have as many closed values (`CaseHom.length_genValues_eq_of_iso`, through
+  `length_genValues_le_of_injective`). And `(1 + 1) + 1` and `1 + (1 + 1)` are two distinct,
+  isomorphic objects (`sumAssoc_isomorphic`).
 
 **Source contract.** The #58 records by comment id, and the reports of the Gate 0 notes, cited by
 the plan's labels (§0).
@@ -72,6 +97,13 @@ the plan's labels (§0).
   M_c^gen"; and the synthesis 7240184179 §4, l. 72, whose "the comonoid morphisms as the
   functions" is the ledger's G1.cmor.
 - The review of #496, its follow-ups, quoted above.
+- The review of #498: item 1, the bundled interface ("construct the thin quotient interface under
+  explicit HMGU, with comp chosen from exists_composite_arrowTyping and well-defined by
+  composite_congr_arrowTyping, and show the comparison on actual hom-types"), citing the Stacks
+  Project, Lemma 4.2.19 (tag 02C3), for the equivalence that a fully faithful, essentially
+  surjective functor gives, which needs no inverse functor here; item 3, the calibration's
+  existence clause, the converse, and "equivalence, not an asserted isomorphism"; item 4, the
+  ceiling (below).
 
 **What is not claimed.**
 - That the arrows are the classes of all the members of `⊢ A^⊥, B`: they are those of the
@@ -79,12 +111,24 @@ the plan's labels (§0).
   (`CaseTyped.Members`); members that are not functional compose, under GC's `Ex_sl`, into total
   relations, which is not here.
 - Finite nonempty sets as objects: the objects are generated types, syntax; `(1 + 1) + 1` and
-  `1 + (1 + 1)` are two of them (`sumAssoc_isomorphic`). The comparison is an equivalence through
-  its essential surjectivity, not an isomorphism of categories, and no inverse functor is built.
+  `1 + (1 + 1)` are two distinct, isomorphic objects (`sumAssoc_isomorphic`). The comparison is an
+  equivalence, through its essential surjectivity; no isomorphism of categories is asserted, and
+  no inverse functor is built. Against the skeletal `FinSet_{≠∅}`, whose objects are the sizes
+  `Fin n`, the comparison is not injective on objects; against an arbitrary presentation of the
+  finite nonempty sets, nothing beyond the equivalence is claimed.
 - That composition is relational: it is execution, `CompositeExecution`, existing under `HMGU`;
   relational composition is only what the comparison computes from it.
-- Products, coproducts and universal properties (TFb's R7, later); the empty type; anything
-  univalent; `⅋`-stages; generic points.
+- Limits and comprehension (the review of #498, item 4). `FinSet_{≠∅}` has no initial object:
+  from any nonempty set there are two functions to `2 = 1 + 1`. Nor has it all pullbacks: the two
+  point inclusions `1 → 2` have no cone from a nonempty object, since at each element of a cone's
+  vertex the two composite legs take the two distinct values of `2`, where a cone needs them
+  equal; in `FinSet` their pullback is empty. So the equivalence implies neither arbitrary
+  comprehension nor all finite limits in `M_c^gen`. Separate targets stay separate: products and
+  coproducts with their universal properties (TFb's R7); stable inhabited comprehension; the zero
+  type, and the repair of empty fibres; generic and relational terms; the higher identities of the
+  H and HD tracks; and `⅋`-stages.
+- Anything unconditional or univalent: the bundled category and the equivalence are conditional on
+  `HMGU`, for the existence of composites, and nothing here is a HoTT or univalence result.
 
 **Choices made here.**
 - *The typing* is fixed by `arrowTyping` (`CaseTyped.Targets`) and proved immaterial, rather than
@@ -96,33 +140,84 @@ the plan's labels (§0).
   reads a map of terms off a graph by finite choice over `genValues A`.
 - *`V_A` is listed by `genValues`*, in its order; any list of `V_A` without repetition would do.
 - *`N_n`* is `sizedType (n − 1)`: `sizedType k` has `k + 1` values.
+- *The bundled category is a quotient of a subtype*, with core's `Quotient`, and no category
+  library: the hom-type, the identities, composition and the laws, as definitions and equations.
+  `HMGU` is an explicit argument of composition, the one place it enters. A composite of two
+  representatives is chosen by `Classical.choose`, since its existence is a proposition; the
+  actual cuts stay apart from that choice, each computing the class (`CaseHom.comp_ofRep`).
+- *Composition is written `comp hMGU f g`, `f` first*, as `CompositeExecution` reads its factors:
+  it is `g ∘ f`.
+- *The comparison on the hom-types goes to functions between value types*,
+  `ValueSet A → ValueSet B`, rather than to graphs. These are FinSet's hom-sets themselves, with
+  `fun x => g (f x)` as composition and `fun x => x` as identity, so the functor laws are
+  equations of functions, and relational composition enters neither definition. Faithful and full
+  are then the injectivity and surjectivity of one map between two types, over every function on
+  the finite value types, not only the maps of terms. The function of a class reads each value off
+  its relation by `Classical.choose`, which the relation's functionality makes unique. The graph
+  form (`ValueFunction`) stays the target's, and `CaseHom.arrowRel_iff_toFun` links the two.
 
 **Choice.** The library's terms have no decidable equality, so the finite choice
-`exists_fun_of_forall_mem` decides equality of terms classically. `Classical.choice` also enters
-through `CompositeExecution` (`SiteRelocation.relocate`, `freezeRay`), through D1-b
+`exists_fun_of_forall_mem` decides equality of terms classically, and
+`length_genValues_le_of_injective` decides classically whether a term is a value. The bundled
+category chooses its composites, and its comparison each function's values, by `Classical.choose`
+(`CaseArrowRep.comp`, `CaseArrowRep.toFun`). `Classical.choice` also enters through
+`CompositeExecution` (`SiteRelocation.relocate`, `freezeRay`), through D1-b
 (`equivC_iff_arrowRel`), and through IC6 and determinacy (`memberIffExhaustive_holds`,
-`arrowSequent_iff_exhaustiveAt`, `caseArrow_functional`). Its users here:
-`exists_fun_of_forall_mem`, `compositeExecution_cutAtom`, the five laws at the fixed typing,
-`valueFunction_arrowRel`, `equivC_iff_arrowRel_arrowTyping`, `caseArrow_groundSplit_values`,
-`exists_caseArrow_of_valueFunction`, `arrowCategoryEquivFinSet_holds`,
-`isomorphic_of_length_genValues_eq` and `sumAssoc_isomorphic`. Choice-free: the typing lemmas
-(`arrowLocation_congr` to `caseArrow_arrowTyping_iff`, but `compositeExecution_cutAtom`),
-`enumeratesValues_genValues`, `length_genValues_pos`, `arrowRel_identity`, `sizedType`,
-`length_genValues_sizedType`, `exists_enumeratesValues`, `valuePairing`,
-`valueFunction_valuePairing` and `valuePairing_comp_iff`.
+`arrowSequent_iff_exhaustiveAt`, `caseArrow_functional`), the identity's membership among them.
+Its users here:
+- `exists_fun_of_forall_mem`, `compositeExecution_cutAtom`, the five laws at the fixed typing,
+  `valueFunction_arrowRel`, `equivC_iff_arrowRel_arrowTyping`, `caseArrow_groundSplit_values`,
+  `exists_caseArrow_of_valueFunction` and `arrowCategoryEquivFinSet_holds`;
+- in the bundled category, `CaseArrowRep.id`, `CaseArrowRep.comp`, `CaseArrowRep.comp_spec`,
+  `CaseArrowRep.toFun`, `CaseArrowRep.arrowRel_toFun`, `CaseArrowRep.toFun_eq_iff`, `CaseHom.id`,
+  `CaseHom.comp`, `CaseHom.comp_ofRep`, `CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`,
+  `CaseHom.toFun`, `CaseHom.arrowRel_iff_toFun`, `CaseHom.toFun_id`, `CaseHom.toFun_comp`,
+  `CaseHom.toFun_injective` and `CaseHom.toFun_surjective`;
+- in the calibration, `isomorphic_of_length_genValues_eq`, `CaseHom.iso_of_length_genValues_eq`,
+  `length_genValues_le_of_injective`, `CaseHom.length_genValues_eq_of_iso` and
+  `sumAssoc_isomorphic`.
 
-**Ledger** (plan §4). Scope: base. Generated here: `arrowCategoryEquivFinSet_holds` (G1.cmor,
-given S0.*, S1.wire and L.hMGU); `valueFunction_arrowRel`, `caseArrow_groundSplit_values`,
-`exists_caseArrow_of_valueFunction` and `isomorphic_of_length_genValues_eq` (G1.cmor, given S0.*,
-and S1.wire for the last), and `exists_enumeratesValues` (G1.cmor, given S0.sorts and S0.pres);
-`equivC_iff_arrowRel_arrowTyping` (G1.eqc, given S0.*); and the laws at the fixed typing,
-`exists_composite_arrowTyping` (G1.comp, given S0.*, S1.wire and L.hMGU), `composite_arrowTyping`,
-`composite_congr_arrowTyping`, `units_arrowTyping` and `assoc_arrowTyping` (G1.comp, given S0.*
-and S1.wire). Calibration: `sumAssoc_isomorphic` (G1.cmor, proved). Support, proved: the typing
-lemmas (S0.sequent; `compositeExecution_cutAtom` S0.exec), `arrowRel_identity` (S0.sequent),
-`enumeratesValues_genValues`, `length_genValues_pos`, `length_genValues_sizedType`,
-`valuePairing`, `valueFunction_valuePairing` and `valuePairing_comp_iff` (S0.pres), `sizedType`
-(S0.sorts), and the finite choice `exists_fun_of_forall_mem` (no item). Supplied here: nothing.
+Choice-free: the typing lemmas (`arrowLocation_congr` to `caseArrow_arrowTyping_iff`, but
+`compositeExecution_cutAtom`), `enumeratesValues_genValues`, `length_genValues_pos`,
+`arrowRel_identity`, `sizedType`, `length_genValues_sizedType`, `exists_enumeratesValues`,
+`CaseArrowRep`, `caseArrowSetoid`, `CaseHom`, `ValueSet`, `CaseHom.ofRep`,
+`CaseHom.ofRep_eq_ofRep_iff`, `bijective_of_enumeratesValues`, `valueSet_finite`,
+`exists_valueSet_bijection`, `valuePairing`, `valueFunction_valuePairing` and
+`valuePairing_comp_iff`.
+
+**Ledger** (plan §4). Scope: base.
+- Generated here:
+  - `arrowCategoryEquivFinSet_holds` (G1.cmor, given S0.*, S1.wire and L.hMGU);
+  - `valueFunction_arrowRel`, `caseArrow_groundSplit_values` and
+    `exists_caseArrow_of_valueFunction` (G1.cmor, given S0.*), and `exists_enumeratesValues`
+    (G1.cmor, given S0.sorts and S0.pres);
+  - `equivC_iff_arrowRel_arrowTyping` (G1.eqc, given S0.*);
+  - the laws at the fixed typing, `exists_composite_arrowTyping` (G1.comp, given S0.*, S1.wire and
+    L.hMGU), `composite_arrowTyping`, `composite_congr_arrowTyping`, `units_arrowTyping` and
+    `assoc_arrowTyping` (G1.comp, given S0.* and S1.wire);
+  - the bundled category's laws, `CaseHom.comp_ofRep`, `CaseHom.id_comp`, `CaseHom.comp_id` and
+    `CaseHom.comp_assoc` (G1.comp, given S0.*, S1.wire and L.hMGU);
+  - the comparison on the hom-types, `CaseHom.toFun_id`, `CaseHom.toFun_injective` and
+    `CaseHom.toFun_surjective` (G1.cmor, given S0.*) and `CaseHom.toFun_comp` (G1.cmor, given S0.*,
+    S1.wire and L.hMGU), and on objects `valueSet_finite` and `exists_valueSet_bijection`
+    (G1.cmor, given S0.sorts and S0.pres);
+  - `isomorphic_of_length_genValues_eq`, `CaseHom.iso_of_length_genValues_eq` and
+    `CaseHom.length_genValues_eq_of_iso` (G1.cmor, given S0.*, S1.wire and L.hMGU).
+- Calibration: `sumAssoc_isomorphic` (G1.cmor, given S0.*, S1.wire and L.hMGU; proved).
+- Support, proved:
+  - the typing lemmas (S0.sequent; `compositeExecution_cutAtom` S0.exec) and `arrowRel_identity`
+    (S0.sequent);
+  - `enumeratesValues_genValues`, `length_genValues_pos`, `length_genValues_sizedType`,
+    `valuePairing`, `valueFunction_valuePairing`, `valuePairing_comp_iff`, `ValueSet`,
+    `bijective_of_enumeratesValues` and `length_genValues_le_of_injective` (S0.pres), and
+    `sizedType` (S0.sorts);
+  - the bundled category's data, `CaseArrowRep`, `caseArrowSetoid`, `CaseHom`, `CaseHom.ofRep`,
+    `CaseHom.ofRep_eq_ofRep_iff`, `CaseArrowRep.id`, `CaseHom.id`, `CaseArrowRep.comp`,
+    `CaseArrowRep.comp_spec` and `CaseHom.comp` (G1.comp);
+  - the comparison's data, `CaseArrowRep.toFun`, `CaseArrowRep.arrowRel_toFun`,
+    `CaseArrowRep.toFun_eq_iff`, `CaseHom.toFun` and `CaseHom.arrowRel_iff_toFun` (G1.cmor);
+  - the finite choice `exists_fun_of_forall_mem` (no item).
+- Supplied here: nothing.
 
 **Imports.** `CaseTyped.Composition`, for D-3's targets (`compositionExecutions_holds`,
 `compositionLemmaA_holds`, `compositionCongr_holds`, `compositionUnits_holds`,
@@ -136,7 +231,9 @@ lemmas (S0.sequent; `compositeExecution_cutAtom` S0.exec), `arrowRel_identity` (
 `groundSplit_eq_some`, `arrowShape_groundSplit`, `rcShaped_groundSplit`,
 `arrowRel_groundSplit_iff`); through it `CaseTyped.PointBiorthogonals` (`genValues`,
 `mem_genValues_iff`, `genValues_nodup`, `instanceSet_value_iff`) and `CaseTyped.CoPoints`
-(`isValue_genValue`). No calibration module is imported, and no foundation module imports this one.
+(`isValue_genValue`). Core's `Quotient` (with `Quotient.lift₂` and `Quotient.inductionOn₃`),
+`Function.Injective`, `Function.Surjective` and `List.Nodup.length_le_of_subset` are Lean's core
+library. No calibration module is imported, and no foundation module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
