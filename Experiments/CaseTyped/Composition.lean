@@ -2010,4 +2010,257 @@ theorem composite_execution (hρ : CompositeRelocations ρ₀ ρ₁) (ha : κ a 
 
 end Executions
 
+/-! ## The identity `[+i(x), −o(x)]` -/
+
+section Identity
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a : Nat}
+  {A : CaseSort genSignature.Base}
+
+/-- **`Fixtures.idArrow` is the identity written out in `compositionUnits`** (support; ledger
+S0.sequent), by definition. -/
+theorem idArrow_eq_listStar : Fixtures.idArrow = RawConstellation.ofList [listStar
+    [LocalisedStellar.siteRay true (rootSite 0) X, LocalisedStellar.siteRay false (rootSite 1) X]] :=
+  rfl
+
+theorem idArrow_apply {k : Nat} {s : RawStar signature} (h : Fixtures.idArrow k = some s) :
+    k = 0 ∧ s = listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) X] := by
+  rw [idArrow_eq_listStar] at h
+  match k, h with
+  | 0, h => exact ⟨rfl, (Option.some.inj h).symm⟩
+  | k + 1, h => simp [RawConstellation.ofList] at h
+
+theorem rayRef_idArrow {k p : Nat} {x : Term signature} (h : Fixtures.idArrow.rayRef k p = some x) :
+    k = 0 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) X) ∨
+      (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) X)) := by
+  rw [idArrow_eq_listStar, rayRef_ofList_listStar] at h
+  by_cases hk : k = 0
+  · rw [ite_eq_left hk] at h
+    refine ⟨hk, ?_⟩
+    match p, h with
+    | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+    | 1, h => exact .inr ⟨rfl, (Option.some.inj h).symm⟩
+    | n + 2, h => simp at h
+  · rw [ite_eq_right hk] at h
+    cases h
+
+/-- **The identity's star is typed**, its variable at `A` (support; ledger S0.universe). -/
+theorem idArrow_typed (ha : κ a = some A) :
+    ∀ j, RayTyped genSignature (arrowLocation κ a a) (fun y => if y = 0 then some A else none)
+      ((listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+        LocalisedStellar.siteRay false (rootSite 1) X]).2 j)
+  | ⟨0, _⟩ => .inl ⟨true, rootSite 0, X, rfl, arrowLocation_sites.mpr (.inl rfl),
+      .inl ⟨A, arrowLocation_sortAt_input.trans ha, inT_X (sortInhabited_gen A)⟩⟩
+  | ⟨1, _⟩ => .inl ⟨false, rootSite 1, X, rfl, arrowLocation_sites.mpr (.inr rfl),
+      .inl ⟨A, arrowLocation_sortAt_output.trans ha, inT_X (sortInhabited_gen A)⟩⟩
+  | ⟨n + 2, h⟩ => absurd h (by simp [listStar])
+
+/-- **The identity is a case-defined arrow `A → A`** (generated; ledger G1.comp, given S0.*): one
+star, R_c-shaped (`rcShaped_of_arrowShape`), determinate, its one variable being its input, and
+exhaustive, so a member (IC6 on R_c-shaped arrows). -/
+theorem caseArrow_idArrow (ha : κ a = some A) : CaseArrow κ a a Fixtures.idArrow := by
+  have hoccurs : ∀ {k}, Occurs Fixtures.idArrow k → k = 0 := fun {k} hk => by
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    exact (idArrow_apply hs).1
+  have h00 : Fixtures.idArrow.rayRef 0 0 =
+      some (LocalisedStellar.siteRay true (rootSite 0) X) := by
+    rw [idArrow_eq_listStar, rayRef_ofList_listStar]
+    rfl
+  have h01 : Fixtures.idArrow.rayRef 0 1 =
+      some (LocalisedStellar.siteRay false (rootSite 1) X) := by
+    rw [idArrow_eq_listStar, rayRef_ofList_listStar]
+    rfl
+  have hshape : ArrowShape (rootSite 0) (rootSite 1) Fixtures.idArrow :=
+    ⟨fun {k p c ℓ u} h => by
+        rcases (rayRef_idArrow h).2 with ⟨-, he⟩ | ⟨-, he⟩
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inl ⟨rfl, rfl⟩
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inr ⟨rfl, rfl⟩,
+      fun k hk => by
+        obtain rfl := hoccurs hk
+        exact ⟨0, X, h00⟩,
+      fun k hk => by
+        obtain rfl := hoccurs hk
+        exact ⟨1, X, h01⟩,
+      fun {k p p' c ℓ u u'} h h' => by
+        rcases (rayRef_idArrow h).2 with ⟨rfl, he⟩ | ⟨rfl, he⟩ <;>
+          rcases (rayRef_idArrow h').2 with ⟨rfl, he'⟩ | ⟨rfl, he'⟩
+        · rfl
+        · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+            (LocalisedStellar.siteRay_inj he').1) (by decide)
+        · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+            (LocalisedStellar.siteRay_inj he').1) (by decide)
+        · rfl⟩
+  have htyped : Typed genSignature (arrowLocation κ a a) Fixtures.idArrow := fun k s hs => by
+    obtain ⟨rfl, rfl⟩ := idArrow_apply hs
+    exact ⟨_, idArrow_typed ha⟩
+  have hshaped : RcShaped κ (arrowPlacement a a) Fixtures.idArrow :=
+    rcShaped_of_arrowShape ha ha hshape htyped ⟨1, fun k hk => by rw [hoccurs hk]; decide⟩
+      ⟨0, rfl⟩ fun hne h h' => absurd ((rayRef_idArrow h).1.trans (rayRef_idArrow h').1.symm) hne
+  have hdet : Determinate (arrowLocation κ a a) (arrowPlacement a a) Fixtures.idArrow := by
+    intro k s hs Γ' _ x τ i _ hxi
+    obtain ⟨rfl, rfl⟩ := idArrow_apply hs
+    refine ⟨⟨0, by simp [listStar]⟩, rootSite 0, X, inputSite_arrow_iff.mpr rfl, rfl, ?_⟩
+    match i, hxi with
+    | ⟨0, _⟩, hxi =>
+        obtain ⟨_, h⟩ := hxi
+        exact h
+    | ⟨1, _⟩, hxi =>
+        obtain ⟨_, h⟩ := hxi
+        exact h
+    | ⟨n + 2, h⟩, _ => exact absurd h (by simp [listStar])
+  refine ⟨⟨hshaped, hdet⟩, (arrowSequent_iff_exhaustiveAt ha ha hshaped).mpr fun v hv => ?_⟩
+  refine ⟨0, _, fun y => if y = 0 then some A else none, ⟨0, by simp [listStar]⟩, X, rfl,
+    idArrow_typed ha, rfl, fun _ => v, fun y s hy => ?_, rfl⟩
+  by_cases hy0 : y = 0
+  · rw [hy0] at hy
+    cases hy
+    exact hv
+  · simp [hy0] at hy
+
+/-- **The identity's relation is the diagonal of `A`'s values** (generated; ledger G1.rel, given
+S0.*). -/
+theorem arrowRel_idArrow (ha : κ a = some A) {x y : Term signature} :
+    ArrowRel genSignature (arrowLocation κ a a) (rootSite 0) (rootSite 1) Fixtures.idArrow x y ↔
+      x = y ∧ IsValue genSignature A x := by
+  constructor
+  · intro h
+    have hv := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+      (arrowLocation_sortAt_output.trans ha) h).1
+    obtain ⟨k, s, Γ, hs, -, p, q, π, t, hp, hq, σ, -, hπ, ht⟩ := h
+    obtain ⟨rfl, rfl⟩ := idArrow_apply hs
+    have hπX : π = X := by
+      match p, hp with
+      | ⟨0, _⟩, hp => exact ((LocalisedStellar.siteRay_inj hp).2.2).symm
+      | ⟨1, _⟩, hp => exact absurd (LocalisedStellar.siteRay_inj hp).1 (by decide)
+      | ⟨n + 2, h⟩, _ => exact absurd h (by simp [listStar])
+    have htX : t = X := by
+      match q, hq with
+      | ⟨0, _⟩, hq => exact absurd (LocalisedStellar.siteRay_inj hq).1 (by decide)
+      | ⟨1, _⟩, hq => exact ((LocalisedStellar.siteRay_inj hq).2.2).symm
+      | ⟨n + 2, h⟩, _ => exact absurd h (by simp [listStar])
+    subst hπX htX
+    exact ⟨hπ.symm.trans ht, hv⟩
+  · rintro ⟨rfl, hv⟩
+    refine ⟨0, _, fun y => if y = 0 then some A else none, rfl, idArrow_typed ha,
+      ⟨0, by simp [listStar]⟩, ⟨1, by simp [listStar]⟩, X, X, rfl, rfl, fun _ => x,
+      fun y s hy => ?_, rfl, rfl⟩
+    by_cases hy0 : y = 0
+    · rw [hy0] at hy
+      cases hy
+      exact hv
+    · simp [hy0] at hy
+
+end Identity
+
+/-! ## The targets -/
+
+/-- **`compositionExecutions`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU):
+the relocations `compositeOut` and `compositeIn`; an execution for every choice of relocations
+(`composite_exists_execution`); and every composite in the members' universe, being a case-defined
+arrow (`composite_execution`). -/
+theorem compositionExecutions_holds : compositionExecutions := by
+  intro hMGU κ a b c A B C ha hb hc f g hf hg
+  have hfs := hf.1.toRcShaped
+  have hgs := hg.1.toRcShaped
+  refine ⟨⟨compositeOut, compositeIn, compositeRelocations_out_in⟩, fun ρ₀ ρ₁ hρ =>
+    composite_exists_execution hMGU hρ ha hfs (exists_occurs_of_rcShaped hfs) hb hgs
+      (exists_occurs_of_rcShaped hgs), fun E ⟨ρ₀, ρ₁, hρ, hE⟩ => ?_⟩
+  have hcase := (composite_execution hρ ha hb hc hf hg hE).1
+  exact ⟨hcase.1.typed, hcase.1.support⟩
+
+/-- **`compositionLemmaA`, proved** (generated; ledger G1.comp, given S0.*, S1.wire): nothing is
+frozen (`composite_nothing_frozen`), and every composite is a case-defined arrow with relation
+`R_g ∘ R_f` (`composite_execution`). No principal unifiers. -/
+theorem compositionLemmaA_holds : compositionLemmaA := by
+  intro κ a b c A B C ha hb hc f g hf hg
+  have hfs := hf.1.toRcShaped
+  have hgs := hg.1.toRcShaped
+  exact ⟨fun ρ₀ ρ₁ hρ E => composite_nothing_frozen hρ ha hfs (exists_occurs_of_rcShaped hfs) hb
+      hgs (exists_occurs_of_rcShaped hgs) E,
+    fun E ⟨ρ₀, ρ₁, hρ, hE⟩ => composite_execution hρ ha hb hc hf hg hE⟩
+
+/-- **`compositionCongr`, proved** (generated; ledger G1.comp, given S0.*, S1.wire): the composites
+are case-defined arrows with relations `R_g ∘ R_f` and `R_g' ∘ R_f'` (Lemma A); D1-b
+(`equivC_iff_arrowRel`) turns `f ≃_c f'` and `g ≃_c g'` into equal relations, so the composites'
+relations are equal, and D1-b again turns that into `≃_c`. -/
+theorem compositionCongr_holds : compositionCongr := by
+  intro κ a b c A B C ha hb hc f f' g g' hf hf' hg hg' hff' hgg' E E' ⟨ρ₀, ρ₁, hρ, hE⟩
+    ⟨ρ₀', ρ₁', hρ', hE'⟩
+  obtain ⟨hEc, hErel⟩ := composite_execution hρ ha hb hc hf hg hE
+  obtain ⟨hE'c, hE'rel⟩ := composite_execution hρ' ha hb hc hf' hg' hE'
+  have hfr := (equivC_iff_arrowRel SortOracle.gen ha hb hf.1.toRcShaped hf'.1.toRcShaped
+    (exists_occurs_of_rcShaped hf.1.toRcShaped) (exists_occurs_of_rcShaped hf'.1.toRcShaped)).mp
+    hff'
+  have hgr := (equivC_iff_arrowRel SortOracle.gen hb hc hg.1.toRcShaped hg'.1.toRcShaped
+    (exists_occurs_of_rcShaped hg.1.toRcShaped) (exists_occurs_of_rcShaped hg'.1.toRcShaped)).mp
+    hgg'
+  refine (equivC_iff_arrowRel SortOracle.gen ha hc hEc.1.toRcShaped hE'c.1.toRcShaped
+    (exists_occurs_of_rcShaped hEc.1.toRcShaped) (exists_occurs_of_rcShaped hE'c.1.toRcShaped)).mpr
+    fun x z => ?_
+  rw [hErel, hE'rel]
+  exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mp h₁, (hgr y z).mp h₂⟩,
+    fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mpr h₁, (hgr y z).mpr h₂⟩⟩
+
+/-- **`compositionUnits`, proved** (generated; ledger G1.comp, given S0.*, S1.wire): the identity
+is a case-defined arrow (`caseArrow_idArrow`) whose relation is the diagonal of the values
+(`arrowRel_idArrow`); a composite with it has the relation of `f` (Lemma A), every pair of `R_f`
+being of values (`isValue_of_arrowRel`), so it is `≃_c` to `f` (D1-b). -/
+theorem compositionUnits_holds : compositionUnits := by
+  intro κ a b A B ha hb ι hι
+  subst hι
+  have hid : ∀ {d : Nat} {D : CaseSort genSignature.Base}, κ d = some D →
+      CaseArrow κ d d (RawConstellation.ofList [listStar [LocalisedStellar.siteRay true
+        (rootSite 0) X, LocalisedStellar.siteRay false (rootSite 1) X]]) :=
+    fun hd => caseArrow_idArrow hd
+  refine ⟨hid ha, fun f hf => ⟨fun E ⟨ρ₀, ρ₁, hρ, hE⟩ => ?_, fun E ⟨ρ₀, ρ₁, hρ, hE⟩ => ?_⟩⟩
+  · obtain ⟨hEc, hErel⟩ := composite_execution hρ ha ha hb (hid ha) hf hE
+    refine (equivC_iff_arrowRel SortOracle.gen ha hb hEc.1.toRcShaped hf.1.toRcShaped
+      (exists_occurs_of_rcShaped hEc.1.toRcShaped) (exists_occurs_of_rcShaped hf.1.toRcShaped)).mpr
+      fun x z => ?_
+    rw [hErel]
+    constructor
+    · rintro ⟨y, hxy, hyz⟩
+      obtain ⟨rfl, -⟩ := (arrowRel_idArrow ha).mp hxy
+      exact hyz
+    · intro hxz
+      exact ⟨x, (arrowRel_idArrow ha).mpr ⟨rfl, (isValue_of_arrowRel
+        (arrowLocation_sortAt_input.trans ha) (arrowLocation_sortAt_output.trans hb) hxz).1⟩, hxz⟩
+  · obtain ⟨hEc, hErel⟩ := composite_execution hρ ha hb hb hf (hid hb) hE
+    refine (equivC_iff_arrowRel SortOracle.gen ha hb hEc.1.toRcShaped hf.1.toRcShaped
+      (exists_occurs_of_rcShaped hEc.1.toRcShaped) (exists_occurs_of_rcShaped hf.1.toRcShaped)).mpr
+      fun x z => ?_
+    rw [hErel]
+    constructor
+    · rintro ⟨y, hxy, hyz⟩
+      obtain ⟨rfl, -⟩ := (arrowRel_idArrow hb).mp hyz
+      exact hxy
+    · intro hxz
+      exact ⟨z, hxz, (arrowRel_idArrow hb).mpr ⟨rfl, (isValue_of_arrowRel
+        (arrowLocation_sortAt_input.trans ha) (arrowLocation_sortAt_output.trans hb) hxz).2⟩⟩
+
+/-- **`compositionAssoc`, proved** (generated; ledger G1.comp, given S0.*, S1.wire): each composite
+is a case-defined arrow, its relation the composite of its factors' (Lemma A, applied to the
+composites too); relational composition is associative; D1-b. -/
+theorem compositionAssoc_holds : compositionAssoc := by
+  intro κ a b c d A B C D ha hb hc hd f g h hf hg hh E₁ E₂ E₃ E₄ ⟨ρ₀, ρ₁, hρ, h₁⟩
+    ⟨ρ₀', ρ₁', hρ', h₂⟩ ⟨σ₀, σ₁, hσ, h₃⟩ ⟨σ₀', σ₁', hσ', h₄⟩
+  obtain ⟨hE₁, hR₁⟩ := composite_execution hρ ha hb hc hf hg h₁
+  obtain ⟨hE₂, hR₂⟩ := composite_execution hρ' ha hc hd hE₁ hh h₂
+  obtain ⟨hE₃, hR₃⟩ := composite_execution hσ hb hc hd hg hh h₃
+  obtain ⟨hE₄, hR₄⟩ := composite_execution hσ' ha hb hd hf hE₃ h₄
+  refine (equivC_iff_arrowRel SortOracle.gen ha hd hE₂.1.toRcShaped hE₄.1.toRcShaped
+    (exists_occurs_of_rcShaped hE₂.1.toRcShaped) (exists_occurs_of_rcShaped hE₄.1.toRcShaped)).mpr
+    fun x w => ?_
+  rw [hR₂, hR₄]
+  constructor
+  · rintro ⟨z, hxz, hzw⟩
+    obtain ⟨y, hxy, hyz⟩ := (hR₁ x z).mp hxz
+    exact ⟨y, hxy, (hR₃ y w).mpr ⟨z, hyz, hzw⟩⟩
+  · rintro ⟨y, hxy, hyw⟩
+    obtain ⟨z, hyz, hzw⟩ := (hR₃ y w).mp hyw
+    exact ⟨z, (hR₁ x z).mpr ⟨y, hxy, hyz⟩, hzw⟩
+
 end TranscendentalSyntax.MLL.CaseTyped
