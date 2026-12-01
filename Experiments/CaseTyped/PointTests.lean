@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.Targets
+import Experiments.CaseTyped.TreeComponents
 
 /-!
 # R_c⁺: tests with a `−` ray at the site, against points
@@ -48,7 +49,8 @@ and erasure (S0.interface). Supplied here: nothing.
 
 **Imports.** `CaseTyped.Targets`, for the statements; through it the regime's definitions, and R00's
 `HasSiteRay`, `siteRay_inj`, `oneRay_rayRef`, `rayRef_oneRay_union`, `hasSiteRay_keepRays_notPlain`
-and `HasSiteRay.of_plainSite`.
+and `HasSiteRay.of_plainSite`. `CaseTyped.TreeComponents` (F3), for the one-star diagram
+`LinkDiagram.single`, which moved there when F3 became its second consumer.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -158,20 +160,6 @@ edge. -/
 theorem vertex_eq_of_noLink (hR : LinkEdge X R → False) (δ : LinkDiagram X R)
     (u v : Fin δ.graph.vertexCount) : u = v :=
   δ.connected.vertex_eq_of_edgeless (edgeCount_eq_zero hR δ) u v
-
-/-- **The diagram of one star, with no edge** (support; ledger S0.psh): one vertex, at the star `k`
-of `X`. -/
-def single (X : RawConstellation signature) (R : LinkRelation) (k : Nat) (hk : Occurs X k) :
-    LinkDiagram X R where
-  graph := ⟨1, 0, Fin.elim0, Fin.elim0⟩
-  map :=
-    { vertex := fun _ => k
-      vertexDefined := fun _ => hk
-      edge := Fin.elim0
-      preservesSource := fun e => e.elim0
-      preservesTarget := fun e => e.elim0 }
-  connected := FiniteMultigraph.singleton_connected
-  rayInjective := fun e => e.elim0
 
 /-- **With no link, the diagram of one star is correct and saturated** (support; ledger S0.psh): it
 has no equation, and no port is linkable. -/

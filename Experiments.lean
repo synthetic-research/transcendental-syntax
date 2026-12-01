@@ -12,6 +12,8 @@ import Experiments.CaseTyped.Roles
 import Experiments.CaseTyped.PointTests
 import Experiments.CaseTyped.Symmetry
 import Experiments.CaseTyped.Grounding
+import Experiments.CaseTyped.TreeComponents
+import Experiments.CaseTyped.Examples
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
