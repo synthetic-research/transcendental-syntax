@@ -1,0 +1,1980 @@
+import Experiments.CaseTyped.Roles
+import Experiments.CaseTyped.TreeComponents
+import Experiments.CaseTyped.RelationalInvariance
+
+/-!
+# R_c⁺: F3's two counterexamples, calibrated
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is a calibration of F3, the tree lemma
+(`CaseTyped.TreeComponents`; plan issuecomment-7284732686, §3), as the review of #481 asks (§3,
+"P2 calibration/record follow-up"): F3's two counterexamples to the sources' statements at R00 sites
+(record issuecomment-7295017810), as Lean fixtures, with everything the record asserts of them.
+
+**What it defines.**
+- *Concrete pairs by their ray tables* (`Fixtures.pairTable`, with `Fixtures.rayRef_pair_iff`): the
+  rays of `M ⊎ T`, for `M` and `T` given by their stars' lists of rays, as a list of
+  `(star, position, ray)`; so the partners, the alternatives and the keys of a concrete pair are
+  computed by cases on a finite list.
+- *Star diagrams* (`LinkDiagram.starOf`): a star with links from its rays to other stars, one edge
+  each, as a diagram; with its correctness, saturation (`LinkDiagram.starOf_saturated`) and, for a
+  diagram laid out like it, a shadow isomorphism (`shadowEquiv_starOf`).
+- *CE1* (`Fixtures.ce1Member`, `Fixtures.ce1Test`, at `locMult = {d : B, d′ : B, y}`): the member
+  `[+d(â), −y(l), −y(r)] ⊎ [+d(b̂), −y(l), −y(r)]` against `[+d′(â), +y(l)] ⊎ [+d′(b̂), +y(r)]`;
+  its two diagrams `Fixtures.ce1Diagram`.
+- *CE2* (`Fixtures.ce2Member`, `Fixtures.ce2Test`, at `locBR00 = {d : B, y}`): the member
+  `[+d(â), −y(l)] ⊎ [+d(b̂), −y(r)]` against `[+y(l)]`; its two diagrams
+  `Fixtures.ce2DiagramAlone` and `Fixtures.ce2DiagramLinked`.
+
+**What it proves.**
+- *CE1* (`Fixtures.ce1_holds`): the pair is typed, of finite support and in H3_c; its skeleton is a
+  tree, one edge between the two splits (`Fixtures.ce1_skeletonTree`, through
+  `skeletonTree_of_star`); `BundleRaysApart` fails; its two diagrams are correct and saturated;
+  every saturated diagram is laid out as one of them (`Fixtures.ce1_saturated_shape`), so every
+  correct saturated diagram replicates (`Fixtures.ce1_replicating`); there is one shadow class and
+  the pair passes `P_sh` (`Fixtures.ce1_psh`). So H's T2, without `BundleRaysApart`, is false at R00
+  sites.
+- *CE2* (`Fixtures.ce2_holds`): the pair is typed, of finite support and in H3_c; its skeleton is a
+  tree, one edge; `BundleRaysReached` fails; its two diagrams are correct and saturated, every
+  saturated diagram is laid out as one of them, they lie in two shadow classes
+  (`Fixtures.ce2_shadowClassCount_two`), and the pair fails `P_sh` (`Fixtures.ce2_not_psh`). So the
+  single shadow over a tree, without `BundleRaysReached`, is false at R00 sites.
+
+**Source contract.** The F3 record, issuecomment-7295017810, §§1–2, and its executor check
+(`ce_check.py` against the sources' `vh`, TFa's copy); the review of #481, §3.
+
+**What is not claimed.** Anything beyond these two pairs. The fixtures are about the definitions
+of `CaseTyped.Targets` and the foundations, unchanged.
+
+**Axioms.** No `Classical.choice`.
+
+**Ledger** (plan §4). Scope: base. Calibration: the fixtures (S0.H3c, S0.psh, S0.universe,
+S0.duality). Support: the tables, the star diagrams and the label lemmas. Supplied here: nothing.
+Generated here: nothing.
+
+**Imports.** `CaseTyped.TreeComponents`, for the skeleton, H3_c's hypotheses and the tree lemma's
+notions; `CaseTyped.Roles`, for the rays of the two sides of a union (`rayRef_pairUnion_even`,
+`rayRef_pairUnion_odd`) and `splitsWellShaped_of_noAlt`; `CaseTyped.RelationalInvariance`, for the
+alternatives of each side (`altIn_member`, `altIn_test`) and `LinkDiagram.linkable_iff_hasPartner`;
+through them `CaseTyped.Targets`, for the fixtures' data.
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+variable {S : SortSignature}
+
+/-! ## Site rays, read off their sign, site and payload -/
+
+section SiteRays
+
+/-- **Two site rays are equal iff their signs, sites and payloads are** (support; ledger
+S0.duality). -/
+theorem siteRay_eq_iff {b b' : Bool} {ℓ ℓ' : StableSite} {t t' : Term signature} :
+    LocalisedStellar.siteRay b ℓ t = LocalisedStellar.siteRay b' ℓ' t' ↔ b = b' ∧ ℓ = ℓ' ∧ t = t' :=
+  ⟨LocalisedStellar.siteRay_inj, fun ⟨h₁, h₂, h₃⟩ => h₁ ▸ h₂ ▸ h₃ ▸ rfl⟩
+
+/-- **`D_c` between two site rays** (support; ledger S0.duality): opposite signs at one site, plain
+payloads, and the site case-typed or the payloads unifiable. -/
+theorem dualC_siteRay_iff {L : Location S} {b b' : Bool} {ℓ ℓ' : StableSite}
+    {t u : Term signature} :
+    DualC L (LocalisedStellar.siteRay b ℓ t) (LocalisedStellar.siteRay b' ℓ' u) ↔
+      b' = !b ∧ ℓ' = ℓ ∧ PlainTerm t ∧ PlainTerm u ∧
+        (L.IsCaseTyped ℓ ∨ LocalisedStellar.Unifiable t u) := by
+  constructor
+  · rintro ⟨b₀, ℓ₀, t₀, u₀, hx, hy, ht, hu, hc⟩
+    obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj hx
+    obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj hy
+    exact ⟨rfl, rfl, ht, hu, hc⟩
+  · rintro ⟨rfl, rfl, ht, hu, hc⟩
+    exact ⟨_, _, _, _, rfl, rfl, ht, hu, hc⟩
+
+/-- **Ground payloads unify iff they are equal** (support; ledger S0.duality). -/
+theorem unifiable_iff_eq_of_ground {t u : Term signature} (ht : Term.Ground t)
+    (hu : Term.Ground u) : LocalisedStellar.Unifiable t u ↔ t = u := by
+  constructor
+  · rintro ⟨α, β, e⟩
+    rwa [Term.subst_of_ground ht, Term.subst_of_ground hu] at e
+  · rintro rfl
+    exact ⟨fun x => .var x, fun x => .var x, rfl⟩
+
+/-- **A payload unifies with itself** (support; ledger S0.duality). -/
+theorem unifiable_refl (t : Term signature) : LocalisedStellar.Unifiable t t :=
+  ⟨fun x => .var x, fun x => .var x, rfl⟩
+
+end SiteRays
+
+/-! ## Star-shaped skeletons -/
+
+section StarSkeletons
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **A walk that does not go back starts with a link** (support; ledger S0.H3c). -/
+theorem SkelNonBacktracking.head {V W : VertexLabel} {d : SkelKey × SkelKey}
+    {ds : List (SkelKey × SkelKey)} (h : SkelNonBacktracking L M T V W (d :: ds)) :
+    SkelLink L M T d.1 d.2 ∧ d.1.vertex = V := by
+  cases ds with
+  | nil => exact ⟨h.1, h.2.1⟩
+  | cons _ _ => exact ⟨h.1, h.2.1⟩
+
+/-- **A star-shaped skeleton is a forest** (support; ledger S0.H3c): if every link has exactly one
+end on a centre `C`, and each other vertex has one link at most, no closed walk avoids going back.
+Such a walk would turn at a leaf, or come back to its start through the leaf's one link. -/
+theorem skeletonForest_of_star (C : VertexLabel)
+    (hC : ∀ K K', SkelLink L M T K K' →
+      (K.vertex = C ∧ K'.vertex ≠ C) ∨ (K.vertex ≠ C ∧ K'.vertex = C))
+    (hleaf : ∀ K₁ K₁' K₂ K₂', SkelLink L M T K₁ K₁' → SkelLink L M T K₂ K₂' →
+      K₁.vertex = K₂.vertex → K₁.vertex ≠ C → K₁ = K₂ ∧ K₁' = K₂') :
+    SkeletonForest L M T := by
+  intro V ds h
+  match ds, h with
+  | [d], h =>
+      rcases hC _ _ h.1 with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+      · exact h₂ (h.2.2.trans (h.2.1.symm.trans h₁))
+      · exact h₁ (h.2.1.trans (h.2.2.symm.trans h₂))
+  | d :: d' :: rest, h =>
+      obtain ⟨hl, hv, hv', hne, htail⟩ := h
+      obtain ⟨hl', -⟩ := htail.head
+      by_cases hc : d.2.vertex = C
+      · have hd1 : d.1.vertex ≠ C := by
+          rcases hC _ _ hl with ⟨-, h₂⟩ | ⟨h₁, -⟩
+          · exact absurd hc h₂
+          · exact h₁
+        have hd'2 : d'.2.vertex ≠ C := by
+          rcases hC _ _ hl' with ⟨-, h₂⟩ | ⟨h₁, -⟩
+          · exact h₂
+          · exact absurd (hv'.trans hc) h₁
+        cases rest with
+        | nil =>
+            have hend : d'.2.vertex = V := htail.2.2
+            obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl'.symm hl (hend.trans hv.symm) hd'2
+            exact hne (Prod.ext e₂ e₁)
+        | cons d'' rest =>
+            obtain ⟨-, -, hv'', hne', htail'⟩ := htail
+            obtain ⟨hl'', -⟩ := htail'.head
+            obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl'' hl'.symm hv'' (fun e => hd'2 (hv''.symm.trans e))
+            exact hne' (Prod.ext e₁ e₂)
+      · obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl' hl.symm hv' (fun e => hc (hv'.symm.trans e))
+        exact hne (Prod.ext e₁ e₂)
+
+/-- **A star-shaped skeleton is a tree** (support; ledger S0.H3c): a forest, by
+`skeletonForest_of_star`, in which every vertex is the centre or next to it. -/
+theorem skeletonTree_of_star (C : VertexLabel)
+    (hC : ∀ K K', SkelLink L M T K K' →
+      (K.vertex = C ∧ K'.vertex ≠ C) ∨ (K.vertex ≠ C ∧ K'.vertex = C))
+    (hleaf : ∀ K₁ K₁' K₂ K₂', SkelLink L M T K₁ K₁' → SkelLink L M T K₂ K₂' →
+      K₁.vertex = K₂.vertex → K₁.vertex ≠ C → K₁ = K₂ ∧ K₁' = K₂')
+    (hV : ∀ V, SkelVertex L M T V → V = C ∨ SkelAdj L M T C V) : SkeletonTree L M T := by
+  refine ⟨skeletonForest_of_star C hC hleaf, fun V W hV' hW' => ?_⟩
+  have toC : ∀ V, SkelVertex L M T V → SkelJoined L M T C V := fun V hV' => by
+    rcases hV V hV' with rfl | hadj
+    · exact .refl _
+    · exact .step hadj (.refl _)
+  exact (toC V hV').symm.trans (toC W hW')
+
+end StarSkeletons
+
+/-! ## Labels of alternatives and of stars that are none -/
+
+section Labels
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **The key of a ray of an alternative of one split** (support; ledger S0.H3c). -/
+theorem skelOf_iff_of_altIn {k p : Nat} {d : StableSite} (hd : AltIn L M T k d)
+    (hu : ∀ d', AltIn L M T k d' → d' = d) {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (hr : (pairUnion M T).rayRef k p = some (LocalisedStellar.siteRay b ℓ t)) (K : SkelKey) :
+    SkelOf L M T k p K ↔ K = .bundle (sideOf k) d ℓ b := by
+  constructor
+  · rintro (⟨d', hd', b', ℓ', t', hr', rfl⟩ | ⟨hn, -⟩)
+    · rw [hr] at hr'
+      obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr')
+      rw [hu d' hd']
+    · exact (hn ⟨d, hd⟩).elim
+  · rintro rfl
+    exact .inl ⟨d, hd, b, ℓ, t, hr, rfl⟩
+
+/-- **The key of a ray of a star that is no alternative is the ray** (support; ledger S0.H3c). -/
+theorem skelOf_iff_of_not_altIn {k p : Nat} (hn : ∀ d, ¬ AltIn L M T k d) (K : SkelKey) :
+    SkelOf L M T k p K ↔ K = .ray k p := by
+  constructor
+  · rintro (⟨d, hd, -⟩ | ⟨-, rfl⟩)
+    · exact (hn d hd).elim
+    · rfl
+  · rintro rfl
+    exact .inr ⟨fun ⟨d, hd⟩ => hn d hd, rfl⟩
+
+/-- **The label of an alternative of one split is its split** (support; ledger S0.psh). -/
+theorem vertexLabelOf_iff_of_altIn {k : Nat} {d : StableSite} (hd : AltIn L M T k d)
+    (hu : ∀ d', AltIn L M T k d' → d' = d) (lab : VertexLabel) :
+    VertexLabelOf L M T k lab ↔ lab = .alt (sideOf k) d := by
+  constructor
+  · rintro (⟨d', hd', rfl⟩ | ⟨hn, -⟩)
+    · rw [hu d' hd']
+    · exact (hn ⟨d, hd⟩).elim
+  · rintro rfl
+    exact .inl ⟨d, hd, rfl⟩
+
+/-- **The end label of a ray of a star that is no alternative is its position** (support; ledger
+S0.psh). -/
+theorem endLabelOf_iff_of_not_altIn {k p : Nat} (hn : ∀ d, ¬ AltIn L M T k d) (lab : EndLabel) :
+    EndLabelOf L M T k p lab ↔ lab = .position p := by
+  constructor
+  · rintro (⟨⟨d, hd⟩, -⟩ | ⟨-, rfl⟩)
+    · exact (hn d hd).elim
+    · rfl
+  · rintro rfl
+    exact .inr ⟨fun ⟨d, hd⟩ => hn d hd, rfl⟩
+
+end Labels
+
+/-! ## Star-shaped diagrams -/
+
+namespace LinkDiagram
+
+variable {X : RawConstellation signature} {R : LinkRelation}
+
+/-- **The diagram of a star with its links** (support; ledger S0.psh): the star `c` at vertex `0`,
+and for each link `i`, from a ray of `c` to a ray of another star, that star at vertex `i + 1`, the
+link its edge `i`. The links leave `c` by distinct rays. -/
+def starOf (c : Nat) (hc : Occurs X c) {n : Nat} (link : Fin n → LinkEdge X R)
+    (hs : ∀ i, (link i).source = c)
+    (hinj : ∀ i j, (link i).left.index.val = (link j).left.index.val → i = j) : LinkDiagram X R where
+  graph := ⟨n + 1, n, fun _ => ⟨0, Nat.succ_pos n⟩, fun i => ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩⟩
+  map :=
+    { vertex := fun v => if h : v.val = 0 then c else
+        (link ⟨v.val - 1, by have : v.val < n + 1 := v.isLt; omega⟩).target
+      vertexDefined := fun v => by
+        split
+        · exact hc
+        · show (X _).isSome
+          rw [(link _).right.found]
+          rfl
+      edge := link
+      preservesSource := fun i => by
+        show (link i).source = (if h : (0 : Nat) = 0 then c else _)
+        rw [dite_eq_left rfl]
+        exact hs i
+      preservesTarget := fun i => by
+        show (link i).target = (if h : i.val + 1 = 0 then c else _)
+        rw [dite_eq_right (Nat.succ_ne_zero _)]
+        rfl }
+  connected := by
+    refine ⟨Nat.succ_pos n, fun u v => ?_⟩
+    have toZero : ∀ u : Fin (n + 1), FiniteMultigraph.Walk ⟨n + 1, n, fun _ => ⟨0, Nat.succ_pos n⟩,
+        fun i => ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩⟩ u ⟨0, Nat.succ_pos n⟩ := fun u => by
+      by_cases hu : u.val = 0
+      · have : u = ⟨0, Nat.succ_pos n⟩ := Fin.ext hu
+        subst this
+        exact .refl _
+      · exact .step ⟨u.val - 1, by have : u.val < n + 1 := u.isLt; show u.val - 1 < n; omega⟩
+          (.inr ⟨Fin.ext (show u.val = u.val - 1 + 1 by omega), rfl⟩) (.refl _)
+    exact (toZero u).trans (toZero v).symm
+  rayInjective := fun e f b c h => by
+    have hv := congrArg (fun p => p.vertex.val) h
+    have hp := congrArg RayPort.position h
+    cases b <;> cases c
+    · exact ⟨hinj e f hp, rfl⟩
+    · exact absurd hv (Nat.succ_ne_zero _).symm
+    · exact absurd hv (Nat.succ_ne_zero _)
+    · exact ⟨Fin.ext (Nat.succ.inj hv), rfl⟩
+
+variable {c : Nat} {hc : Occurs X c} {n : Nat} {link : Fin n → LinkEdge X R}
+  {hs : ∀ i, (link i).source = c}
+  {hinj : ∀ i j, (link i).left.index.val = (link j).left.index.val → i = j}
+
+/-- **The star's vertex** (support; ledger S0.psh). -/
+theorem starOf_vertex_zero :
+    (starOf c hc link hs hinj).map.vertex ⟨0, Nat.succ_pos n⟩ = c := rfl
+
+/-- **The vertex of a link's far end** (support; ledger S0.psh). -/
+theorem starOf_vertex_succ (i : Fin n) :
+    (starOf c hc link hs hinj).map.vertex ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩ =
+      (link i).target := by
+  show (if h : i.val + 1 = 0 then c else _) = _
+  rw [dite_eq_right (Nat.succ_ne_zero _)]
+  rfl
+
+/-- **The near end of edge `i`**, at the star's vertex (support; ledger S0.psh). -/
+theorem starOf_endPort_false (i : Fin n) :
+    (starOf c hc link hs hinj).map.endPort i false =
+      ⟨⟨0, Nat.succ_pos n⟩, (link i).left.index.val⟩ := rfl
+
+/-- **The far end of edge `i`** (support; ledger S0.psh). -/
+theorem starOf_endPort_true (i : Fin n) :
+    (starOf c hc link hs hinj).map.endPort i true =
+      ⟨⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩, (link i).right.index.val⟩ := rfl
+
+/-- **A star diagram is correct when each link's equation holds** under a substitution for the
+star and one for each far end (support; ledger S0.psh). -/
+theorem starOf_correct (ξc : Nat → Term signature) (ξl : Fin n → Nat → Term signature)
+    (h : ∀ i, Term.subst ξc (Term.underlying (link i).left.value) =
+      Term.subst (ξl i) (Term.underlying (link i).right.value)) :
+    (starOf c hc link hs hinj).Correct := by
+  refine (starOf c hc link hs hinj).correct_of_solves
+    (ξ := fun v => if hv : v.val = 0 then ξc else
+      ξl ⟨v.val - 1, by have : v.val < n + 1 := v.isLt; omega⟩)
+    fun i => ?_
+  show Term.subst (if hv : (0 : Nat) = 0 then ξc else _) _ =
+    Term.subst (if hv : i.val + 1 = 0 then ξc else _) _
+  rw [dite_eq_left rfl, dite_eq_right (Nat.succ_ne_zero _)]
+  exact h i
+
+end LinkDiagram
+
+/-- **A star diagram under `D_c` is saturated** (support; ledger S0.psh): every ray of the star with
+a partner leaves by a link, and every ray with a partner of a far end is that link's. -/
+theorem LinkDiagram.starOf_saturated {L : Location S} {X : RawConstellation signature} {c : Nat}
+    {hc : Occurs X c} {n : Nat} {link : Fin n → LinkEdge X (DualC L)}
+    {hs : ∀ i, (link i).source = c}
+    {hinj : ∀ i j, (link i).left.index.val = (link j).left.index.val → i = j}
+    (hcen : ∀ p, HasPartner L X c p → ∃ i, (link i).left.index.val = p)
+    (hleaf : ∀ i p, HasPartner L X (link i).target p → p = (link i).right.index.val) :
+    (starOf c hc link hs hinj).Saturated := by
+  rintro ⟨v, pos⟩ hl
+  rw [LinkDiagram.linkable_iff_hasPartner] at hl
+  by_cases hv : v.val = 0
+  · have hv' : v = ⟨0, Nat.succ_pos n⟩ := Fin.ext hv
+    subst hv'
+    obtain ⟨i, hi⟩ := hcen pos hl
+    exact ⟨i, false, by rw [LinkDiagram.starOf_endPort_false, hi]⟩
+  · have hv' : v = ⟨(v.val - 1) + 1, by have : v.val < n + 1 := v.isLt; omega⟩ :=
+      Fin.ext (show v.val = v.val - 1 + 1 by omega)
+    let i : Fin n := ⟨v.val - 1, by have : v.val < n + 1 := v.isLt; omega⟩
+    have hvi : (starOf c hc link hs hinj).map.vertex v = (link i).target := by
+      rw [hv']
+      exact LinkDiagram.starOf_vertex_succ i
+    rw [hvi] at hl
+    refine ⟨i, true, ?_⟩
+    rw [LinkDiagram.starOf_endPort_true, hleaf i pos hl, hv']
+
+/-! ## Saturated diagrams, port by port -/
+
+section Ports
+
+variable {L : Location S} {X : RawConstellation signature}
+
+/-- **In a saturated diagram, a ray with a partner ends an edge** (support; ledger S0.psh). -/
+theorem LinkDiagram.used_of_hasPartner {δ : LinkDiagram X (DualC L)} (hsat : δ.Saturated)
+    {v : Fin δ.graph.vertexCount} {p : Nat} (h : HasPartner L X (δ.map.vertex v) p) :
+    ∃ e b, δ.map.endPort e b = ⟨v, p⟩ :=
+  hsat ⟨v, p⟩ ((δ.linkable_iff_hasPartner ⟨v, p⟩).mpr h)
+
+/-- **An edge end's ray is a partner of the edge's other end** (support; ledger S0.duality). -/
+theorem LinkDiagram.partnerC_far {M T : RawConstellation signature}
+    (δ : PairDiagram L M T) {e : Fin δ.graph.edgeCount} {b : Bool}
+    {v : Fin δ.graph.vertexCount} {p : Nat} (h : δ.map.endPort e b = ⟨v, p⟩) :
+    PartnerC L (pairUnion M T) (δ.map.vertex v) p
+      (δ.map.vertex (δ.map.endPort e (!b)).vertex) (δ.map.endPort e (!b)).position := by
+  have := δ.partnerC_endPort e b
+  rw [h] at this
+  exact this
+
+end Ports
+
+private theorem eq_not_of_xor_true {a c : Bool} (h : (a ^^ c) = true) : a = !c := by
+  revert h
+  cases a <;> cases c <;> decide
+
+private theorem eq_of_xor_false {a c : Bool} (h : (a ^^ c) = false) : a = c := by
+  revert h
+  cases a <;> cases c <;> decide
+
+private theorem eq_not_of_ne {a c : Bool} (h : ¬ a = c) : a = !c := by
+  revert h
+  cases a <;> cases c <;> decide
+
+/-- **A diagram laid out as a star diagram has its trace shadow** (support; ledger S0.psh): if the
+diagram has a vertex `m` and, for each link `i` of the star diagram, an edge `e i` from `m`, by the
+link's ray, to a vertex `t i`, by the link's far ray, and nothing else, with the labels of `m` the
+star's and those of `t i` the far star's, then the two are shadow-isomorphic. The bijections come
+from the layout, with no choice (`exists_indexBijection`). -/
+theorem shadowEquiv_starOf {L : Location S} {M T : RawConstellation signature} {c : Nat}
+    {hc : Occurs (pairUnion M T) c} {n : Nat} {link : Fin n → LinkEdge (pairUnion M T) (DualC L)}
+    {hs : ∀ i, (link i).source = c}
+    {hinj : ∀ i j, (link i).left.index.val = (link j).left.index.val → i = j}
+    (δ : PairDiagram L M T) (m : Fin δ.graph.vertexCount) (t : Fin n → Fin δ.graph.vertexCount)
+    (e : Fin n → Fin δ.graph.edgeCount) (b : Fin n → Bool)
+    (hnear : ∀ i, δ.map.endPort (e i) (b i) = ⟨m, (link i).left.index.val⟩)
+    (hfar : ∀ i, δ.map.endPort (e i) (!b i) = ⟨t i, (link i).right.index.val⟩)
+    (hv : ∀ v, v = m ∨ ∃ i, v = t i) (he : ∀ f, ∃ i, f = e i)
+    (hmt : ∀ i, m ≠ t i) (ht : ∀ i j, t i = t j → i = j)
+    (hlabm : ∀ lab, VertexLabelOf L M T (δ.map.vertex m) lab ↔ VertexLabelOf L M T c lab)
+    (hlabt : ∀ i lab, VertexLabelOf L M T (δ.map.vertex (t i)) lab ↔
+      VertexLabelOf L M T (link i).target lab)
+    (hendm : ∀ i lab, EndLabelOf L M T (δ.map.vertex m) (link i).left.index.val lab ↔
+      EndLabelOf L M T c (link i).left.index.val lab)
+    (hendt : ∀ i lab, EndLabelOf L M T (δ.map.vertex (t i)) (link i).right.index.val lab ↔
+      EndLabelOf L M T (link i).target (link i).right.index.val lab) :
+    ShadowEquiv L M T δ (LinkDiagram.starOf c hc link hs hinj) := by
+  have he_inj : ∀ i j, e i = e j → i = j := by
+    intro i j hij
+    by_cases hb : b i = b j
+    · have h₁ := hnear i
+      rw [hij, hb, hnear j] at h₁
+      exact hinj i j (congrArg RayPort.position h₁).symm
+    · have h₁ := hnear i
+      rw [hij, eq_not_of_ne hb, hfar j] at h₁
+      exact absurd (congrArg RayPort.vertex h₁) (hmt j).symm
+  obtain ⟨ev, hev⟩ := exists_indexBijection
+    (R := fun (v : Fin δ.graph.vertexCount)
+      (w : Fin (LinkDiagram.starOf c hc link hs hinj).graph.vertexCount) =>
+      (v = m ∧ w.val = 0) ∨ ∃ i : Fin n, v = t i ∧ w.val = i.val + 1)
+    (fun v => by
+      rcases hv v with rfl | ⟨i, rfl⟩
+      · exact ⟨⟨0, Nat.succ_pos n⟩, .inl ⟨rfl, rfl⟩⟩
+      · exact ⟨⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩, .inr ⟨i, rfl, rfl⟩⟩)
+    (fun w => by
+      by_cases hw : w.val = 0
+      · exact ⟨m, .inl ⟨rfl, hw⟩⟩
+      · exact ⟨t ⟨w.val - 1, by have : w.val < n + 1 := w.isLt; omega⟩,
+          .inr ⟨_, rfl, show w.val = w.val - 1 + 1 by omega⟩⟩)
+    (fun v w w' h h' => by
+      rcases h with ⟨rfl, hw⟩ | ⟨i, rfl, hw⟩ <;> rcases h' with ⟨h₁, hw'⟩ | ⟨j, h₁, hw'⟩
+      · exact Fin.ext (hw.trans hw'.symm)
+      · exact absurd h₁ (hmt j)
+      · exact absurd h₁.symm (hmt i)
+      · cases ht i j h₁
+        exact Fin.ext (hw.trans hw'.symm))
+    (fun v v' w h h' => by
+      rcases h with ⟨rfl, hw⟩ | ⟨i, rfl, hw⟩ <;> rcases h' with ⟨rfl, hw'⟩ | ⟨j, rfl, hw'⟩
+      · rfl
+      · exfalso; omega
+      · exfalso; omega
+      · have : i = j := Fin.ext (by omega)
+        rw [this])
+  obtain ⟨ee, hee⟩ := exists_indexBijection
+    (R := fun (f : Fin δ.graph.edgeCount)
+      (i : Fin (LinkDiagram.starOf c hc link hs hinj).graph.edgeCount) => f = e i)
+    (fun f => let ⟨i, hi⟩ := he f; ⟨i, hi⟩) (fun i => ⟨e i, rfl⟩)
+    (fun _ i j h h' => he_inj i j (h.symm.trans h'))
+    (fun _ _ _ h h' => h.trans h'.symm)
+  have hvm : ev.forward m = ⟨0, Nat.succ_pos n⟩ := by
+    rcases hev m with ⟨-, hw⟩ | ⟨i, hi, -⟩
+    · exact Fin.ext hw
+    · exact absurd hi (hmt i)
+  have hvt : ∀ i : Fin n, ev.forward (t i) =
+      (⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩ :
+        Fin (LinkDiagram.starOf c hc link hs hinj).graph.vertexCount) := fun i => by
+    rcases hev (t i) with ⟨hm, -⟩ | ⟨j, hj, hw⟩
+    · exact absurd hm.symm (hmt i)
+    · cases ht i j hj
+      exact Fin.ext hw
+  refine ⟨{ vertex := ev, edge := ee, vertexLabel := fun v lab => ?_, edgeEnds := fun f => ?_ }⟩
+  · rcases hv v with rfl | ⟨i, rfl⟩
+    · rw [hvm]
+      exact hlabm lab
+    · rw [hvt i, LinkDiagram.starOf_vertex_succ]
+      exact hlabt i lab
+  · obtain ⟨i, rfl⟩ := he f
+    have hfi : ee.forward (e i) = (i : Fin (LinkDiagram.starOf c hc link hs hinj).graph.edgeCount) :=
+      he_inj _ _ (hee (e i)).symm
+    refine ⟨b i, fun b' => ?_⟩
+    rw [hfi]
+    rcases Bool.eq_false_or_eq_true (b' ^^ b i) with h | h
+    · have hb' : b' = !b i := eq_not_of_xor_true h
+      rw [h, hb', hfar i, LinkDiagram.starOf_endPort_true]
+      refine ⟨hvt i, fun lab => ?_⟩
+      show EndLabelOf L M T (δ.map.vertex (t i)) _ lab ↔
+        EndLabelOf L M T ((LinkDiagram.starOf c hc link hs hinj).map.vertex
+          ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩) _ lab
+      rw [LinkDiagram.starOf_vertex_succ]
+      exact hendt i lab
+    · have hb' : b' = b i := eq_of_xor_false h
+      rw [h, hb', hnear i, LinkDiagram.starOf_endPort_false]
+      exact ⟨hvm, fun lab => hendm i lab⟩
+
+/-! ## Concrete pairs, by their ray tables -/
+
+namespace Fixtures
+
+/-- **The rays of one star, as `(star, position, ray)`** (support; ledger S0.psh), from position
+`p`. -/
+def rowTable (k : Nat) : Nat → List (Term signature) → List (Nat × Nat × Term signature)
+  | _, [] => []
+  | p, r :: rs => (k, p, r) :: rowTable k (p + 1) rs
+
+/-- **The rays of one side of a pair, as `(star, position, ray)`** (support; ledger S0.psh): its
+stars at `k`, `k + 2`, …, as in `M ⊎ T`. -/
+def sideTable : Nat → List (List (Term signature)) → List (Nat × Nat × Term signature)
+  | _, [] => []
+  | k, s :: ss => rowTable k 0 s ++ sideTable (k + 2) ss
+
+/-- **The ray table of `M ⊎ T`** (support; ledger S0.psh): the member's stars at even indices, the
+test's at odd ones. -/
+def pairTable (lM lT : List (List (Term signature))) : List (Nat × Nat × Term signature) :=
+  sideTable 0 lM ++ sideTable 1 lT
+
+theorem mem_rowTable {k p k' p' : Nat} {x : Term signature} :
+    ∀ {l : List (Term signature)}, (k', p', x) ∈ rowTable k p l ↔
+      k' = k ∧ p ≤ p' ∧ l[p' - p]? = some x
+  | [] => by simp [rowTable]
+  | r :: rs => by
+      rw [rowTable, List.mem_cons, mem_rowTable]
+      constructor
+      · rintro (h | ⟨rfl, h₁, h₂⟩)
+        · simp only [Prod.mk.injEq] at h
+          obtain ⟨rfl, rfl, rfl⟩ := h
+          simp
+        · refine ⟨rfl, by omega, ?_⟩
+          rw [show p' - p = (p' - (p + 1)) + 1 by omega]
+          simpa using h₂
+      · rintro ⟨rfl, h₁, h₂⟩
+        rcases Nat.lt_or_ge p p' with h | h
+        · refine .inr ⟨rfl, h, ?_⟩
+          rw [show p' - p = (p' - (p + 1)) + 1 by omega] at h₂
+          simpa using h₂
+        · have : p' = p := by omega
+          subst this
+          simp at h₂
+          exact .inl (by rw [h₂])
+
+theorem mem_sideTable {k' p' : Nat} {x : Term signature} :
+    ∀ {k : Nat} {ls : List (List (Term signature))}, (k', p', x) ∈ sideTable k ls ↔
+      ∃ i, k' = k + 2 * i ∧ ∃ s, ls[i]? = some s ∧ s[p']? = some x
+  | _, [] => by simp [sideTable]
+  | k, s :: ss => by
+      rw [sideTable, List.mem_append, mem_rowTable, mem_sideTable]
+      constructor
+      · rintro (⟨rfl, -, h⟩ | ⟨i, rfl, s', hs, hx⟩)
+        · exact ⟨0, rfl, s, rfl, by simpa using h⟩
+        · exact ⟨i + 1, by omega, s', by simpa using hs, hx⟩
+      · rintro ⟨i, rfl, s', hs, hx⟩
+        cases i with
+        | zero =>
+            simp at hs
+            subst hs
+            exact .inl ⟨rfl, Nat.zero_le _, by simpa using hx⟩
+        | succ i => exact .inr ⟨i, by omega, s', by simpa using hs, hx⟩
+
+/-- **The rays of a constellation given by its stars' lists** (support; ledger S0.psh). -/
+theorem rayRef_stars (l : List (List (Term signature))) (k p : Nat) :
+    (stars l).rayRef k p = (l[k]?).bind fun s => s[p]? := by
+  unfold stars RawConstellation.rayRef RawConstellation.ofList
+  rw [List.getElem?_map]
+  cases l[k]? with
+  | none => rfl
+  | some s =>
+      simp only [Option.map_some, Option.bind_some, listStar]
+      by_cases h : p < s.length
+      · simp [h]
+      · simp [h]
+
+/-- **The rays of `M ⊎ T` are its table's** (support; ledger S0.psh). -/
+theorem rayRef_pair_iff {lM lT : List (List (Term signature))} {k p : Nat} {x : Term signature} :
+    (pairUnion (stars lM) (stars lT)).rayRef k p = some x ↔ (k, p, x) ∈ pairTable lM lT := by
+  rw [rayRef_pairUnion, pairTable, List.mem_append, mem_sideTable, mem_sideTable]
+  by_cases hk : k % 2 = 0
+  · rw [ite_eq_left hk, rayRef_stars, Option.bind_eq_some_iff]
+    constructor
+    · rintro ⟨s, hs, hx⟩
+      exact .inl ⟨k / 2, by omega, s, hs, hx⟩
+    · rintro (⟨i, rfl, s, hs, hx⟩ | ⟨i, h, -⟩)
+      · exact ⟨s, by simpa using hs, hx⟩
+      · exfalso; omega
+  · rw [ite_eq_right hk, rayRef_stars, Option.bind_eq_some_iff]
+    constructor
+    · rintro ⟨s, hs, hx⟩
+      exact .inr ⟨k / 2, by omega, s, hs, hx⟩
+    · rintro (⟨i, h, -⟩ | ⟨i, rfl, s, hs, hx⟩)
+      · exfalso; omega
+      · exact ⟨s, by rw [show (1 + 2 * i) / 2 = i by omega]; exact hs, hx⟩
+
+/-- **The stars of `M ⊎ T`** (support; ledger S0.psh). -/
+theorem occurs_pair_iff {lM lT : List (List (Term signature))} {k : Nat} :
+    Occurs (pairUnion (stars lM) (stars lT)) k ↔
+      (k % 2 = 0 ∧ k / 2 < lM.length) ∨ (k % 2 = 1 ∧ k / 2 < lT.length) := by
+  unfold Occurs pairUnion RawConstellation.disjointUnion stars
+  by_cases hk : k % 2 = 0
+  · rw [ite_eq_left hk, RawConstellation.ofList_isSome_iff, List.length_map]
+    constructor
+    · exact fun h => .inl ⟨hk, h⟩
+    · rintro (⟨-, h⟩ | ⟨h, -⟩)
+      · exact h
+      · exfalso; omega
+  · rw [ite_eq_right hk, RawConstellation.ofList_isSome_iff, List.length_map]
+    constructor
+    · exact fun h => .inr ⟨by omega, h⟩
+    · rintro (⟨h, -⟩ | ⟨-, h⟩)
+      · exfalso; omega
+      · exact h
+
+/-- **The alternatives of `M ⊎ T`, read off its table** (support; ledger S0.H3c): a star holding a
+`+` ray at a case-typed site, which another star of its side holds too. -/
+theorem altIn_pair_iff {L : Location S} {lM lT : List (List (Term signature))} {k : Nat}
+    {d : StableSite} :
+    AltIn L (stars lM) (stars lT) k d ↔ L.IsCaseTyped d ∧
+      (∃ p t, (k, p, LocalisedStellar.siteRay true d t) ∈ pairTable lM lT) ∧
+      ∃ k' p t, k' ≠ k ∧ k' % 2 = k % 2 ∧
+        (k', p, LocalisedStellar.siteRay true d t) ∈ pairTable lM lT := by
+  simp only [← rayRef_pair_iff]
+  unfold AltIn IsAlternative HoldsPlusAt
+  constructor
+  · rintro (⟨h0, hc, ⟨p, t, hp⟩, i', hi', p', t', hp'⟩ |
+      ⟨h1, hc, ⟨p, t, hp⟩, i', hi', p', t', hp'⟩)
+    · refine ⟨hc, ⟨p, t, ?_⟩, 2 * i', p', t', by omega, by omega, ?_⟩
+      · rw [rayRef_pairUnion, ite_eq_left h0]
+        exact hp
+      · rw [rayRef_pairUnion, ite_eq_left (by omega), show 2 * i' / 2 = i' by omega]
+        exact hp'
+    · refine ⟨hc, ⟨p, t, ?_⟩, 2 * i' + 1, p', t', by omega, by omega, ?_⟩
+      · rw [rayRef_pairUnion, ite_eq_right (by omega)]
+        exact hp
+      · rw [rayRef_pairUnion, ite_eq_right (by omega), show (2 * i' + 1) / 2 = i' by omega]
+        exact hp'
+  · rintro ⟨hc, ⟨p, t, hp⟩, k', p', t', hne, hmod, hp'⟩
+    rw [rayRef_pairUnion] at hp hp'
+    rcases Nat.mod_two_eq_zero_or_one k with h0 | h1
+    · rw [ite_eq_left h0] at hp
+      rw [ite_eq_left (by omega)] at hp'
+      exact .inl ⟨h0, hc, ⟨p, t, hp⟩, k' / 2, by omega, p', t', hp'⟩
+    · rw [ite_eq_right (by omega)] at hp
+      rw [ite_eq_right (by omega)] at hp'
+      exact .inr ⟨h1, hc, ⟨p, t, hp⟩, k' / 2, by omega, p', t', hp'⟩
+
+/-- **A constellation given by its stars' lists has finite support** (support; ledger
+S0.universe). -/
+theorem supportBelow_stars (l : List (List (Term signature))) :
+    (stars l).SupportBelow l.length := fun i hi => by
+  have := RawConstellation.ofList_isSome_iff.mp hi
+  simpa using this
+
+/-- **A constellation given by its stars' lists is typed when each star is** (support; ledger
+S0.universe). -/
+theorem typed_stars {L : Location S} {l : List (List (Term signature))}
+    (h : ∀ s ∈ l, ∃ Γ : SortCtx S, ∀ r ∈ s, RayTyped S L Γ r) : Typed S L (stars l) := by
+  intro k s hs
+  change (l.map listStar)[k]? = some s at hs
+  rw [List.getElem?_map, Option.map_eq_some_iff] at hs
+  obtain ⟨s₀, hs₀, rfl⟩ := hs
+  obtain ⟨Γ, hΓ⟩ := h s₀ (List.mem_of_getElem? hs₀)
+  exact ⟨Γ, fun i => hΓ _ (List.getElem_mem _)⟩
+
+/-- **The stars of a constellation given by lists are list stars** (support; ledger S0.psh). -/
+theorem stars_eq_some {l : List (List (Term signature))} {k : Nat} {s : RawStar signature}
+    (h : stars l k = some s) : ∃ r, l[k]? = some r ∧ s = listStar r := by
+  change (l.map listStar)[k]? = some s at h
+  rw [List.getElem?_map, Option.map_eq_some_iff] at h
+  obtain ⟨r, hr, rfl⟩ := h
+  exact ⟨r, hr, rfl⟩
+
+/-- **Two rays with the same signed site, or both not site rays** (support; ledger S0.H3c): what the
+even split compares, position by position. -/
+def SameSignedSite (r r' : Term signature) : Prop :=
+  ∀ b ℓ, (∃ t, r = LocalisedStellar.siteRay b ℓ t) ↔ (∃ t, r' = LocalisedStellar.siteRay b ℓ t)
+
+/-- **Two site rays at one signed site have the same signed site** (support; ledger S0.H3c). -/
+theorem sameSignedSite_siteRay {b : Bool} {ℓ : StableSite} {t t' : Term signature} :
+    SameSignedSite (LocalisedStellar.siteRay b ℓ t) (LocalisedStellar.siteRay b ℓ t') :=
+  fun _ _ => ⟨fun ⟨_, h⟩ => ⟨t', by rw [← (LocalisedStellar.siteRay_inj h).1,
+      ← (LocalisedStellar.siteRay_inj h).2.1]⟩,
+    fun ⟨_, h⟩ => ⟨t, by rw [← (LocalisedStellar.siteRay_inj h).1,
+      ← (LocalisedStellar.siteRay_inj h).2.1]⟩⟩
+
+/-- **Two lists of rays with the same signed sites, position by position** (support; ledger
+S0.H3c). -/
+def SameSignedSites : List (Term signature) → List (Term signature) → Prop
+  | [], [] => True
+  | r :: l, r' :: l' => SameSignedSite r r' ∧ SameSignedSites l l'
+  | _, _ => False
+
+private theorem sameSignedSites_length :
+    ∀ {l l' : List (Term signature)}, SameSignedSites l l' → l'.length = l.length
+  | [], [], _ => rfl
+  | _ :: _, _ :: _, h => congrArg (· + 1) (sameSignedSites_length h.2)
+
+private theorem sameSignedSites_getElem? :
+    ∀ {l l' : List (Term signature)}, SameSignedSites l l' → ∀ (p : Nat) (r r' : Term signature),
+      l[p]? = some r → l'[p]? = some r' → SameSignedSite r r'
+  | [], _, _, _, _, _, h, _ => by simp at h
+  | _ :: _, [], h, _, _, _, _, _ => h.elim
+  | _ :: _, _ :: _, h, 0, _, _, hr, hr' => by
+      obtain rfl := (Option.some.inj hr)
+      obtain rfl := (Option.some.inj hr')
+      exact h.1
+  | _ :: _, _ :: _, h, p + 1, _, _, hr, hr' => sameSignedSites_getElem? h.2 p _ _ hr hr'
+
+/-- **Two list stars with the same signed sites, position by position, have even profiles**
+(support; ledger S0.H3c): the identity of positions is the bijection of their site rays. -/
+theorem evenProfiles_listStar {l l' : List (Term signature)}
+    (h : SameSignedSites l l') : EvenProfiles (listStar l) (listStar l') := by
+  have hlen := sameSignedSites_length h
+  have key : ∀ (p : Fin (listStar l).1) (p' : Fin (listStar l').1), p.val = p'.val → ∀ b ℓ,
+      SiteRayAt (listStar l) p b ℓ ↔ SiteRayAt (listStar l') p' b ℓ := by
+    intro p p' hp b ℓ
+    exact sameSignedSites_getElem? h p.val _ _ (List.getElem?_eq_getElem p.isLt)
+      (hp ▸ List.getElem?_eq_getElem p'.isLt) b ℓ
+  refine ⟨⟨fun q => ⟨⟨q.1.val, Nat.lt_of_lt_of_eq q.1.isLt hlen.symm⟩, ?_⟩,
+    fun q => ⟨⟨q.1.val, Nat.lt_of_lt_of_eq q.1.isLt hlen⟩, ?_⟩,
+    fun q => rfl, fun q => rfl⟩, fun q b ℓ => key _ _ rfl b ℓ⟩
+  · obtain ⟨b, ℓ, h'⟩ := q.2
+    exact ⟨b, ℓ, (key _ _ rfl b ℓ).mp h'⟩
+  · obtain ⟨b, ℓ, h'⟩ := q.2
+    exact ⟨b, ℓ, (key _ _ rfl b ℓ).mpr h'⟩
+
+/-- **A site ray at a case-typed site, its payload of the site's sort, is typed** (support; ledger
+S0.universe). -/
+theorem rayTyped_siteRay_of_sort {L : Location S} {Γ : SortCtx S} {b : Bool} {ℓ : StableSite}
+    {τ : CaseSort S.Base} {t : Term signature} (hs : L.sites ℓ) (hτ : L.sortAt ℓ = some τ)
+    (ht : InT S Γ τ t) : RayTyped S L Γ (LocalisedStellar.siteRay b ℓ t) :=
+  .inl ⟨b, ℓ, t, rfl, hs, .inl ⟨τ, hτ, ht⟩⟩
+
+/-- **A site ray at an R00 site, its payload an R00 payload, is typed** (support; ledger
+S0.universe). -/
+theorem rayTyped_siteRay_of_r00 {L : Location S} {Γ : SortCtx S} {b : Bool} {ℓ : StableSite}
+    {t : Term signature} (hs : L.sites ℓ) (hn : L.sortAt ℓ = none) (ht : R00Payload S Γ t) :
+    RayTyped S L Γ (LocalisedStellar.siteRay b ℓ t) :=
+  .inl ⟨b, ℓ, t, rfl, hs, .inr ⟨hn, ht⟩⟩
+
+/-- **A ground plain payload with no generated constructor is an R00 payload** (support; ledger
+S0.universe). -/
+theorem r00Payload_of_ground {Γ : SortCtx S} {t : Term signature} (hp : PlainTerm t)
+    (hg : Term.Ground t) (hn : NoGenCtor t) : R00Payload S Γ t :=
+  ⟨hp, fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp hg x), hn⟩
+
+/-! ### Payloads -/
+
+theorem ground_hatA : Term.Ground hatA := fun _ => ground_branchTerm _
+theorem ground_hatB : Term.Ground hatB := fun _ => ground_branchTerm _
+theorem ground_hatU : Term.Ground hatU := fun _ => ground_branchTerm _
+theorem plainTerm_hatA : PlainTerm hatA := plainTerm_ctorTerm (plainTerm_branchTerm _)
+theorem plainTerm_hatB : PlainTerm hatB := plainTerm_ctorTerm (plainTerm_branchTerm _)
+theorem plainTerm_hatU : PlainTerm hatU := plainTerm_ctorTerm (plainTerm_branchTerm _)
+theorem noGenCtor_hatA : NoGenCtor hatA :=
+  ⟨fun ⟨g, hg⟩ => GenCtor.symbol_ne_baseSymbol g _ hg, fun _ => noGenCtor_branchTerm _⟩
+theorem noGenCtor_hatB : NoGenCtor hatB :=
+  ⟨fun ⟨g, hg⟩ => GenCtor.symbol_ne_baseSymbol g _ hg, fun _ => noGenCtor_branchTerm _⟩
+
+/-- **`â` and `b̂` are distinct** (calibration; ledger L.encoding). -/
+theorem hatA_ne_hatB : hatA ≠ hatB := by
+  intro h
+  unfold hatA hatB baseTerm ctorTerm at h
+  injection h with h₁
+  injection h₁ with h₂
+  exact absurd h₂ (by decide)
+
+/-- **`l` and `r` are distinct** (calibration; ledger S0.duality). -/
+theorem lTerm_ne_rTerm : lTerm ≠ rTerm := by
+  intro h
+  unfold lTerm rTerm branchTerm at h
+  injection h with h₁
+  injection h₁ with h₂
+  exact absurd h₂ (by decide)
+
+/-- **`â` and `b̂` do not unify** (calibration; ledger S0.H3c). -/
+theorem not_unifiable_hatA_hatB : ¬ LocalisedStellar.Unifiable hatA hatB := fun h =>
+  hatA_ne_hatB ((unifiable_iff_eq_of_ground ground_hatA ground_hatB).mp h)
+
+/-- **`b̂` and `â` do not unify** (calibration; ledger S0.H3c). -/
+theorem not_unifiable_hatB_hatA : ¬ LocalisedStellar.Unifiable hatB hatA := fun h =>
+  not_unifiable_hatA_hatB h.symm
+
+/-- **`l` and `r` do not unify** (calibration; ledger S0.duality). -/
+theorem not_unifiable_l_r : ¬ LocalisedStellar.Unifiable lTerm rTerm := fun h =>
+  lTerm_ne_rTerm ((unifiable_iff_eq_of_ground (ground_branchTerm _) (ground_branchTerm _)).mp h)
+
+/-- **`r` and `l` do not unify** (calibration; ledger S0.duality). -/
+theorem not_unifiable_r_l : ¬ LocalisedStellar.Unifiable rTerm lTerm := fun h =>
+  not_unifiable_l_r h.symm
+
+/-- **`(n, [])` is `(m, [])` iff `n = m`** (calibration; ledger S0.interface). -/
+theorem rootSite_eq_iff {m n : Nat} : rootSite m = rootSite n ↔ m = n := by
+  unfold rootSite
+  simp
+
+/-! ### `locMult`, the location `{(0, []) : B, (1, []) : B, (2, [])}` -/
+
+theorem locMult_sites_zero : locMult.sites (rootSite 0) := .inl rfl
+theorem locMult_sites_one : locMult.sites (rootSite 1) := .inr (.inl rfl)
+theorem locMult_sites_two : locMult.sites (rootSite 2) := .inr (.inr rfl)
+theorem locMult_caseTyped_zero : locMult.IsCaseTyped (rootSite 0) := ⟨sortB, .inl rfl, rfl⟩
+theorem locMult_caseTyped_one : locMult.IsCaseTyped (rootSite 1) := ⟨sortB, .inr (.inl rfl), rfl⟩
+theorem locMult_not_caseTyped_two : ¬ locMult.IsCaseTyped (rootSite 2) := by
+  rintro ⟨τ, -, hτ⟩
+  cases hτ
+
+/-! ## CE1: replication over a tree skeleton (record 7295017810 §1) -/
+
+/-- **CE1's member's rays**: `[+d(â), −y(l), −y(r)] ⊎ [+d(b̂), −y(l), −y(r)]` (calibration; ledger
+S0.H3c; record 7295017810 §1), with `d = (0, [])` and `y = (2, [])`. -/
+def ce1MemberRays : List (List (Term signature)) :=
+  [[plusRay (rootSite 0) hatA, minusRay (rootSite 2) lTerm, minusRay (rootSite 2) rTerm],
+    [plusRay (rootSite 0) hatB, minusRay (rootSite 2) lTerm, minusRay (rootSite 2) rTerm]]
+
+/-- **CE1's test's rays**: `[+d′(â), +y(l)] ⊎ [+d′(b̂), +y(r)]` (calibration; ledger S0.H3c; record
+7295017810 §1), with `d′ = (1, [])`. -/
+def ce1TestRays : List (List (Term signature)) :=
+  [[plusRay (rootSite 1) hatA, plusRay (rootSite 2) lTerm],
+    [plusRay (rootSite 1) hatB, plusRay (rootSite 2) rTerm]]
+
+/-- **CE1's member** (calibration; ledger S0.H3c; record 7295017810 §1): a split at `d`, each
+alternative with two rays at `(y, −)`. -/
+def ce1Member : RawConstellation signature := stars ce1MemberRays
+
+/-- **CE1's test** (calibration; ledger S0.H3c; record 7295017810 §1): a split at `d′`, whose
+alternatives face the member's two `−y` rays one each. -/
+def ce1Test : RawConstellation signature := stars ce1TestRays
+
+/-- **The rays of CE1's union** (calibration; ledger S0.psh). -/
+theorem ce1_rayRef {k p : Nat} {x : Term signature}
+    (h : (pairUnion ce1Member ce1Test).rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatA) ∨
+    (k = 0 ∧ p = 1 ∧ x = minusRay (rootSite 2) lTerm) ∨
+    (k = 0 ∧ p = 2 ∧ x = minusRay (rootSite 2) rTerm) ∨
+    (k = 2 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatB) ∨
+    (k = 2 ∧ p = 1 ∧ x = minusRay (rootSite 2) lTerm) ∨
+    (k = 2 ∧ p = 2 ∧ x = minusRay (rootSite 2) rTerm) ∨
+    (k = 1 ∧ p = 0 ∧ x = plusRay (rootSite 1) hatA) ∨
+    (k = 1 ∧ p = 1 ∧ x = plusRay (rootSite 2) lTerm) ∨
+    (k = 3 ∧ p = 0 ∧ x = plusRay (rootSite 1) hatB) ∨
+    (k = 3 ∧ p = 1 ∧ x = plusRay (rootSite 2) rTerm) := by
+  rw [ce1Member, ce1Test, rayRef_pair_iff] at h
+  simpa only [ce1MemberRays, ce1TestRays, pairTable, sideTable, rowTable, List.cons_append,
+    List.nil_append, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false, Nat.reduceAdd]
+    using h
+
+/-- **The partners of CE1's union** (calibration; ledger S0.duality): each `−y` ray of a member
+alternative and the test's `+y` ray with its payload. -/
+theorem ce1_partnerC {k p j q : Nat}
+    (h : PartnerC locMult (pairUnion ce1Member ce1Test) k p j q) :
+    (k = 0 ∧ p = 1 ∧ j = 1 ∧ q = 1) ∨ (k = 2 ∧ p = 1 ∧ j = 1 ∧ q = 1) ∨
+    (k = 0 ∧ p = 2 ∧ j = 3 ∧ q = 1) ∨ (k = 2 ∧ p = 2 ∧ j = 3 ∧ q = 1) ∨
+    (k = 1 ∧ p = 1 ∧ j = 0 ∧ q = 1) ∨ (k = 1 ∧ p = 1 ∧ j = 2 ∧ q = 1) ∨
+    (k = 3 ∧ p = 1 ∧ j = 0 ∧ q = 2) ∨ (k = 3 ∧ p = 1 ∧ j = 2 ∧ q = 2) := by
+  obtain ⟨x, y, hx, hy, hd⟩ := h
+  rcases ce1_rayRef hx with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ <;>
+  rcases ce1_rayRef hy with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ <;>
+  simp_all [dualC_siteRay_iff, rootSite_eq_iff, locMult_not_caseTyped_two, not_unifiable_l_r,
+    not_unifiable_r_l]
+
+/-- **A partner of CE1** (calibration; ledger S0.duality): `−y(l)` of an alternative and `+y(l)`. -/
+theorem ce1_partnerC_l {k : Nat} (hk : k = 0 ∨ k = 2) :
+    PartnerC locMult (pairUnion ce1Member ce1Test) k 1 1 1 := by
+  rcases hk with rfl | rfl <;>
+  exact ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _,
+    plainTerm_branchTerm _, .inr (unifiable_refl _)⟩⟩
+
+/-- **A partner of CE1** (calibration; ledger S0.duality): `−y(r)` of an alternative and `+y(r)`. -/
+theorem ce1_partnerC_r {k : Nat} (hk : k = 0 ∨ k = 2) :
+    PartnerC locMult (pairUnion ce1Member ce1Test) k 2 3 1 := by
+  rcases hk with rfl | rfl <;>
+  exact ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _,
+    plainTerm_branchTerm _, .inr (unifiable_refl _)⟩⟩
+
+/-- **The alternatives of CE1** (calibration; ledger S0.H3c): the member's stars, of its split at
+`d`, and the test's, of its split at `d′`. -/
+theorem ce1_altIn {k : Nat} {d : StableSite} :
+    AltIn locMult ce1Member ce1Test k d ↔
+      ((k = 0 ∨ k = 2) ∧ d = rootSite 0) ∨ ((k = 1 ∨ k = 3) ∧ d = rootSite 1) := by
+  rw [ce1Member, ce1Test, altIn_pair_iff]
+  constructor
+  · rintro ⟨hc, ⟨p, t, h⟩, -⟩
+    rcases ce1_rayRef (rayRef_pair_iff.mpr h) with ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+      ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+      ⟨rfl, -, he⟩ <;>
+    obtain ⟨hb, rfl, -⟩ := LocalisedStellar.siteRay_inj he <;>
+    first | exact absurd hb (by decide) | exact absurd hc locMult_not_caseTyped_two | simp
+  · rintro (⟨hk, rfl⟩ | ⟨hk, rfl⟩)
+    · refine ⟨locMult_caseTyped_zero, ?_, ?_⟩ <;> rcases hk with rfl | rfl
+      · exact ⟨0, hatA, rayRef_pair_iff.mp rfl⟩
+      · exact ⟨0, hatB, rayRef_pair_iff.mp rfl⟩
+      · exact ⟨2, 0, hatB, by decide, by decide, rayRef_pair_iff.mp rfl⟩
+      · exact ⟨0, 0, hatA, by decide, by decide, rayRef_pair_iff.mp rfl⟩
+    · refine ⟨locMult_caseTyped_one, ?_, ?_⟩ <;> rcases hk with rfl | rfl
+      · exact ⟨0, hatA, rayRef_pair_iff.mp rfl⟩
+      · exact ⟨0, hatB, rayRef_pair_iff.mp rfl⟩
+      · exact ⟨3, 0, hatB, by decide, by decide, rayRef_pair_iff.mp rfl⟩
+      · exact ⟨1, 0, hatA, by decide, by decide, rayRef_pair_iff.mp rfl⟩
+
+/-- **Each star of CE1 is an alternative of one split** (calibration; ledger S0.H3c). -/
+theorem ce1_altIn_unique {k : Nat} {d d' : StableSite} (h : AltIn locMult ce1Member ce1Test k d)
+    (h' : AltIn locMult ce1Member ce1Test k d') : d' = d := by
+  rcases ce1_altIn.mp h with ⟨hk, rfl⟩ | ⟨hk, rfl⟩ <;>
+    rcases ce1_altIn.mp h' with ⟨hk', rfl⟩ | ⟨hk', rfl⟩ <;> first | rfl | (exfalso; omega)
+
+/-- **The key of a `−y` ray of CE1's member: the bundle `(member, d, y, −)`** (calibration; ledger
+S0.H3c). -/
+theorem ce1_skelOf_member {k p : Nat} (hk : k = 0 ∨ k = 2) (hp : p = 1 ∨ p = 2) (K : SkelKey) :
+    SkelOf locMult ce1Member ce1Test k p K ↔
+      K = .bundle false (rootSite 0) (rootSite 2) false := by
+  have hd : AltIn locMult ce1Member ce1Test k (rootSite 0) := ce1_altIn.mpr (.inl ⟨hk, rfl⟩)
+  have hside : sideOf k = false := by rcases hk with rfl | rfl <;> rfl
+  obtain ⟨t, hr⟩ : ∃ t, (pairUnion ce1Member ce1Test).rayRef k p =
+      some (LocalisedStellar.siteRay false (rootSite 2) t) := by
+    rcases hk with rfl | rfl <;> rcases hp with rfl | rfl <;> exact ⟨_, rfl⟩
+  rw [skelOf_iff_of_altIn hd (fun d' h' => ce1_altIn_unique hd h') hr, hside]
+
+/-- **The key of a `+y` ray of CE1's test: the bundle `(test, d′, y, +)`** (calibration; ledger
+S0.H3c). -/
+theorem ce1_skelOf_test {k : Nat} (hk : k = 1 ∨ k = 3) (K : SkelKey) :
+    SkelOf locMult ce1Member ce1Test k 1 K ↔ K = .bundle true (rootSite 1) (rootSite 2) true := by
+  have hd : AltIn locMult ce1Member ce1Test k (rootSite 1) := ce1_altIn.mpr (.inr ⟨hk, rfl⟩)
+  have hside : sideOf k = true := by rcases hk with rfl | rfl <;> rfl
+  obtain ⟨t, hr⟩ : ∃ t, (pairUnion ce1Member ce1Test).rayRef k 1 =
+      some (LocalisedStellar.siteRay true (rootSite 2) t) := by
+    rcases hk with rfl | rfl <;> exact ⟨_, rfl⟩
+  rw [skelOf_iff_of_altIn hd (fun d' h' => ce1_altIn_unique hd h') hr, hside]
+
+/-- **Each partner pair of CE1 joins its two bundles** (calibration; ledger S0.H3c). -/
+theorem ce1_skelOf_partner {k p j q : Nat} {K K₁ : SkelKey}
+    (hp : PartnerC locMult (pairUnion ce1Member ce1Test) k p j q)
+    (hk : SkelOf locMult ce1Member ce1Test k p K) (hj : SkelOf locMult ce1Member ce1Test j q K₁) :
+    (K = .bundle false (rootSite 0) (rootSite 2) false ∧
+        K₁ = .bundle true (rootSite 1) (rootSite 2) true) ∨
+      (K = .bundle true (rootSite 1) (rootSite 2) true ∧
+        K₁ = .bundle false (rootSite 0) (rootSite 2) false) := by
+  rcases ce1_partnerC hp with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩ <;>
+  first
+  | exact .inl ⟨(ce1_skelOf_member (by decide) (by decide) K).mp hk,
+      (ce1_skelOf_test (by decide) K₁).mp hj⟩
+  | exact .inr ⟨(ce1_skelOf_test (by decide) K).mp hk,
+      (ce1_skelOf_member (by decide) (by decide) K₁).mp hj⟩
+
+/-- **The links of CE1's skeleton: one edge, between its two bundles** (calibration; ledger
+S0.H3c). -/
+theorem ce1_skelLink {K K' : SkelKey} (h : SkelLink locMult ce1Member ce1Test K K') :
+    (K = .bundle false (rootSite 0) (rootSite 2) false ∧
+        K' = .bundle true (rootSite 1) (rootSite 2) true) ∨
+      (K = .bundle true (rootSite 1) (rootSite 2) true ∧
+        K' = .bundle false (rootSite 0) (rootSite 2) false) :=
+  let ⟨_, _, _, _, hk, hj, hp⟩ := h
+  ce1_skelOf_partner hp hk hj
+
+/-- **A `+` ray of one of CE1's member's stars, read off the union** (calibration; ledger
+S0.H3c). -/
+theorem ce1_guardAt_member {i p : Nat} {d : StableSite} {g : Term signature}
+    (h : GuardAt ce1Member i d p g) : p = 0 ∧ ((i = 0 ∧ g = hatA) ∨ (i = 1 ∧ g = hatB)) := by
+  have h' : (pairUnion ce1Member ce1Test).rayRef (2 * i) p =
+      some (LocalisedStellar.siteRay true d g) := by
+    rw [rayRef_pairUnion_even]
+    exact h
+  rcases ce1_rayRef h' with ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ <;>
+  obtain ⟨hb, -, hg⟩ := LocalisedStellar.siteRay_inj he <;>
+  first
+  | exact absurd hb (by decide)
+  | (exfalso; omega)
+  | exact ⟨rfl, .inl ⟨by omega, hg⟩⟩
+  | exact ⟨rfl, .inr ⟨by omega, hg⟩⟩
+
+/-- **A `+` ray of one of CE1's test's stars, read off the union** (calibration; ledger S0.H3c). -/
+theorem ce1_guardAt_test {i p : Nat} {d : StableSite} {g : Term signature}
+    (h : GuardAt ce1Test i d p g) :
+    (p = 0 ∧ ((i = 0 ∧ g = hatA) ∨ (i = 1 ∧ g = hatB))) ∨ (p = 1 ∧ d = rootSite 2) := by
+  have h' : (pairUnion ce1Member ce1Test).rayRef (2 * i + 1) p =
+      some (LocalisedStellar.siteRay true d g) := by
+    rw [rayRef_pairUnion_odd]
+    exact h
+  rcases ce1_rayRef h' with ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ <;>
+  obtain ⟨hb, hd, hg⟩ := LocalisedStellar.siteRay_inj he <;>
+  first
+  | exact absurd hb (by decide)
+  | (exfalso; omega)
+  | exact .inr ⟨rfl, hd⟩
+  | exact .inl ⟨rfl, .inl ⟨by omega, hg⟩⟩
+  | exact .inl ⟨rfl, .inr ⟨by omega, hg⟩⟩
+
+/-- **The position-wise signed sites of two list stars** (support; ledger S0.H3c): a ray `±ℓ(t)` is
+`±ℓ(u)` up to its payload. -/
+theorem exists_siteRay_eq_iff {b₀ b : Bool} {ℓ₀ ℓ : StableSite} {t₀ : Term signature} :
+    (∃ t, LocalisedStellar.siteRay b₀ ℓ₀ t₀ = LocalisedStellar.siteRay b ℓ t) ↔
+      b₀ = b ∧ ℓ₀ = ℓ :=
+  ⟨fun ⟨_, h⟩ => let ⟨h₁, h₂, _⟩ := LocalisedStellar.siteRay_inj h; ⟨h₁, h₂⟩,
+    fun ⟨h₁, h₂⟩ => ⟨t₀, h₁ ▸ h₂ ▸ rfl⟩⟩
+
+/-- **H3_c (i) on CE1's member: one well-shaped split at `d`** (calibration; ledger S0.H3c). -/
+theorem ce1_splits_member : SplitsWellShaped locMult ce1Member where
+  oneGuard _ _ _ _ _ _ _ h h' := (ce1_guardAt_member h).1.trans (ce1_guardAt_member h').1.symm
+  disjoint _ _ _ _ _ hne _ _ _ _ h h' := by
+    rcases (ce1_guardAt_member h).2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      rcases (ce1_guardAt_member h').2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact absurd rfl hne
+    · exact not_unifiable_hatA_hatB
+    · exact not_unifiable_hatB_hatA
+    · exact absurd rfl hne
+  oneSplit i d d' hi hi' := by
+    have h₁ := ce1_altIn.mp (altIn_member (T := ce1Test) |>.mpr hi)
+    have h₂ := ce1_altIn.mp (altIn_member (T := ce1Test) |>.mpr hi')
+    rcases h₁ with ⟨-, rfl⟩ | ⟨hk, -⟩ <;> rcases h₂ with ⟨-, rfl⟩ | ⟨hk', -⟩ <;>
+      first | rfl | (exfalso; omega)
+  even i i' d s s' hi hi' hs hs' := by
+    have h₁ := ce1_altIn.mp (altIn_member (T := ce1Test) |>.mpr hi)
+    have h₂ := ce1_altIn.mp (altIn_member (T := ce1Test) |>.mpr hi')
+    obtain ⟨r, hr, rfl⟩ := stars_eq_some hs
+    obtain ⟨r', hr', rfl⟩ := stars_eq_some hs'
+    have hi0 : i = 0 ∨ i = 1 := by
+      rcases h₁ with ⟨hk | hk, -⟩ | ⟨hk, -⟩
+      · exact .inl (by omega)
+      · exact .inr (by omega)
+      · exfalso; omega
+    have hi0' : i' = 0 ∨ i' = 1 := by
+      rcases h₂ with ⟨hk | hk, -⟩ | ⟨hk, -⟩
+      · exact .inl (by omega)
+      · exact .inr (by omega)
+      · exfalso; omega
+    rcases hi0 with rfl | rfl <;> rcases hi0' with rfl | rfl <;>
+    obtain rfl := (Option.some.inj hr).symm <;> obtain rfl := (Option.some.inj hr').symm <;>
+    exact evenProfiles_listStar
+      ⟨sameSignedSite_siteRay, sameSignedSite_siteRay, sameSignedSite_siteRay, trivial⟩
+
+/-- **H3_c (i) on CE1's test: one well-shaped split at `d′`** (calibration; ledger S0.H3c). -/
+theorem ce1_splits_test : SplitsWellShaped locMult ce1Test where
+  oneGuard i d hi p p' g g' h h' := by
+    have h₁ := ce1_altIn.mp (altIn_test (M := ce1Member) |>.mpr hi)
+    rcases h₁ with ⟨hk, -⟩ | ⟨-, rfl⟩
+    · exfalso; omega
+    · rcases ce1_guardAt_test h with ⟨hp, -⟩ | ⟨-, hd⟩
+      · rcases ce1_guardAt_test h' with ⟨hp', -⟩ | ⟨-, hd'⟩
+        · exact hp.trans hp'.symm
+        · exact absurd (rootSite_eq_iff.mp hd') (by decide)
+      · exact absurd (rootSite_eq_iff.mp hd) (by decide)
+  disjoint i i' d hi hi' hne p p' g g' h h' := by
+    have h₁ := ce1_altIn.mp (altIn_test (M := ce1Member) |>.mpr hi)
+    rcases h₁ with ⟨hk, -⟩ | ⟨-, rfl⟩
+    · exfalso; omega
+    · rcases ce1_guardAt_test h with ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨-, hd⟩ <;>
+        rcases ce1_guardAt_test h' with ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨-, hd'⟩ <;>
+        first
+        | exact absurd rfl hne
+        | exact not_unifiable_hatA_hatB
+        | exact not_unifiable_hatB_hatA
+        | exact absurd (rootSite_eq_iff.mp hd) (by decide)
+        | exact absurd (rootSite_eq_iff.mp hd') (by decide)
+  oneSplit i d d' hi hi' := by
+    have h₁ := ce1_altIn.mp (altIn_test (M := ce1Member) |>.mpr hi)
+    have h₂ := ce1_altIn.mp (altIn_test (M := ce1Member) |>.mpr hi')
+    rcases h₁ with ⟨hk, -⟩ | ⟨-, rfl⟩ <;> rcases h₂ with ⟨hk', -⟩ | ⟨-, rfl⟩ <;>
+      first | rfl | (exfalso; omega)
+  even i i' d s s' hi hi' hs hs' := by
+    have h₁ := ce1_altIn.mp (altIn_test (M := ce1Member) |>.mpr hi)
+    have h₂ := ce1_altIn.mp (altIn_test (M := ce1Member) |>.mpr hi')
+    obtain ⟨r, hr, rfl⟩ := stars_eq_some hs
+    obtain ⟨r', hr', rfl⟩ := stars_eq_some hs'
+    have hi0 : i = 0 ∨ i = 1 := by
+      rcases h₁ with ⟨hk, -⟩ | ⟨hk | hk, -⟩
+      · exfalso; omega
+      · exact .inl (by omega)
+      · exact .inr (by omega)
+    have hi0' : i' = 0 ∨ i' = 1 := by
+      rcases h₂ with ⟨hk, -⟩ | ⟨hk | hk, -⟩
+      · exfalso; omega
+      · exact .inl (by omega)
+      · exact .inr (by omega)
+    rcases hi0 with rfl | rfl <;> rcases hi0' with rfl | rfl <;>
+    obtain rfl := (Option.some.inj hr).symm <;> obtain rfl := (Option.some.inj hr').symm <;>
+    exact evenProfiles_listStar ⟨sameSignedSite_siteRay, sameSignedSite_siteRay, trivial⟩
+
+/-- **H3_c on CE1** (calibration; ledger S0.H3c; record 7295017810 §1): both splits are well-shaped;
+each bundle's partners lie in the other bundle (ii); and no ray meets one star twice (iii), since
+`+y(l)` meets `−y(l)` of each alternative and `+y(r)` meets `−y(r)` of each. -/
+theorem ce1_h3c : H3c locMult ce1Member ce1Test where
+  splitsMember := ce1_splits_member
+  splitsTest := ce1_splits_test
+  skeleton k p k' p' j q j' q' K K₁ K₂ hk hk' hp hp' hj hj' := by
+    rcases ce1_skelOf_partner hp hk hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      rcases ce1_skelOf_partner hp' hk' hj' with ⟨h, rfl⟩ | ⟨h, rfl⟩ <;>
+      first | rfl | cases h
+  oneRayPerStar k p j q q' hp hp' := by
+    have h₁ := ce1_partnerC hp
+    have h₂ := ce1_partnerC hp'
+    omega
+
+/-- **CE1's skeleton is a tree: one edge, between its two splits** (calibration; ledger S0.H3c;
+record 7295017810 §1). -/
+theorem ce1_skeletonTree : SkeletonTree locMult ce1Member ce1Test := by
+  refine skeletonTree_of_star (.alt false (rootSite 0)) (fun K K' h => ?_)
+    (fun K₁ K₁' K₂ K₂' h₁ h₂ hv hC => ?_) (fun V ⟨k, hk, hV⟩ => ?_)
+  · rcases ce1_skelLink h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact .inl ⟨rfl, by decide⟩
+    · exact .inr ⟨by decide, rfl⟩
+  · rcases ce1_skelLink h₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact absurd rfl hC
+    · rcases ce1_skelLink h₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact absurd hv (by decide)
+      · exact ⟨rfl, rfl⟩
+  · have hk' := occurs_pair_iff.mp hk
+    have hcases : k = 0 ∨ k = 2 ∨ k = 1 ∨ k = 3 := by
+      rcases hk' with ⟨h0, h1⟩ | ⟨h0, h1⟩
+      · have : k / 2 = 0 ∨ k / 2 = 1 := by
+          have : k / 2 < 2 := h1
+          omega
+        rcases this with h | h
+        · exact .inl (by omega)
+        · exact .inr (.inl (by omega))
+      · have : k / 2 = 0 ∨ k / 2 = 1 := by
+          have : k / 2 < 2 := h1
+          omega
+        rcases this with h | h
+        · exact .inr (.inr (.inl (by omega)))
+        · exact .inr (.inr (.inr (by omega)))
+    rcases hcases with rfl | rfl | rfl | rfl
+    · exact .inl ((vertexLabelOf_iff_of_altIn (ce1_altIn.mpr (.inl ⟨.inl rfl, rfl⟩))
+        (fun _ h => ce1_altIn_unique (ce1_altIn.mpr (.inl ⟨.inl rfl, rfl⟩)) h) V).mp hV)
+    · exact .inl ((vertexLabelOf_iff_of_altIn (ce1_altIn.mpr (.inl ⟨.inr rfl, rfl⟩))
+        (fun _ h => ce1_altIn_unique (ce1_altIn.mpr (.inl ⟨.inr rfl, rfl⟩)) h) V).mp hV)
+    all_goals
+      first
+      | have hV' := (vertexLabelOf_iff_of_altIn (ce1_altIn.mpr (.inr ⟨.inl rfl, rfl⟩))
+          (fun _ h => ce1_altIn_unique (ce1_altIn.mpr (.inr ⟨.inl rfl, rfl⟩)) h) V).mp hV
+        exact hV' ▸ .inr ⟨_, _, ⟨0, 1, 1, 1, (ce1_skelOf_member (.inl rfl) (.inl rfl) _).mpr rfl,
+          (ce1_skelOf_test (.inl rfl) _).mpr rfl, ce1_partnerC_l (.inl rfl)⟩, rfl, rfl⟩
+      | have hV' := (vertexLabelOf_iff_of_altIn (ce1_altIn.mpr (.inr ⟨.inr rfl, rfl⟩))
+          (fun _ h => ce1_altIn_unique (ce1_altIn.mpr (.inr ⟨.inr rfl, rfl⟩)) h) V).mp hV
+        exact hV' ▸ .inr ⟨_, _, ⟨0, 1, 1, 1, (ce1_skelOf_member (.inl rfl) (.inl rfl) _).mpr rfl,
+          (ce1_skelOf_test (.inl rfl) _).mpr rfl, ce1_partnerC_l (.inl rfl)⟩, rfl, rfl⟩
+
+/-- **CE1 breaks `BundleRaysApart`** (calibration; ledger S0.H3c; record 7295017810 §1): the member's
+first alternative meets its bundle `(y, −)` at the R00 site `y` in two rays with partners, `−y(l)`
+and `−y(r)`. -/
+theorem ce1_not_bundleRaysApart : ¬ BundleRaysApart locMult ce1Member ce1Test := fun h => by
+  rcases h 0 (rootSite 0) 1 2 false (rootSite 2) lTerm rTerm
+      (ce1_altIn.mpr (.inl ⟨.inl rfl, rfl⟩)) rfl rfl ⟨1, 1, ce1_partnerC_l (.inl rfl)⟩
+      ⟨3, 1, ce1_partnerC_r (.inl rfl)⟩ with h | h
+  · exact absurd h (by decide)
+  · exact locMult_not_caseTyped_two h
+
+/-- **`â` is a value of `B`, under any context** (calibration; ledger S0.sorts). -/
+theorem inT_hatA {Γ : SortCtx b4Signature} : InT b4Signature Γ sortB hatA :=
+  InTWith.base (S := b4Signature) (c := B4Ctor.a) (us := Fin.elim0) fun i => i.elim0
+
+/-- **`b̂` is a value of `B`, under any context** (calibration; ledger S0.sorts). -/
+theorem inT_hatB {Γ : SortCtx b4Signature} : InT b4Signature Γ sortB hatB :=
+  InTWith.base (S := b4Signature) (c := B4Ctor.b) (us := Fin.elim0) fun i => i.elim0
+
+/-- **`l` and `r` are R00 payloads** (calibration; ledger S0.universe). -/
+theorem r00Payload_branch {Γ : SortCtx b4Signature} (b : Branch) :
+    R00Payload b4Signature Γ (branchTerm b) :=
+  r00Payload_of_ground (plainTerm_branchTerm _) (ground_branchTerm _) (noGenCtor_branchTerm _)
+
+/-- **CE1's member is typed at `locMult`** (calibration; ledger S0.universe): `â` and `b̂` at the
+case-typed `d`, `l` and `r` at the R00 site `y`. -/
+theorem ce1_typed_member : Typed b4Signature locMult ce1Member :=
+  typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
+    simp only [ce1MemberRays, List.mem_cons, List.not_mem_nil, or_false] at hs
+    rcases hs with rfl | rfl <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hr <;>
+      rcases hr with rfl | rfl | rfl
+    all_goals first
+      | exact rayTyped_siteRay_of_sort locMult_sites_zero rfl inT_hatA
+      | exact rayTyped_siteRay_of_sort locMult_sites_zero rfl inT_hatB
+      | exact rayTyped_siteRay_of_r00 locMult_sites_two rfl (r00Payload_branch _)⟩
+
+/-- **CE1's test is typed at `locMult`** (calibration; ledger S0.universe). -/
+theorem ce1_typed_test : Typed b4Signature locMult ce1Test :=
+  typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
+    simp only [ce1TestRays, List.mem_cons, List.not_mem_nil, or_false] at hs
+    rcases hs with rfl | rfl <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hr <;>
+      rcases hr with rfl | rfl
+    all_goals first
+      | exact rayTyped_siteRay_of_sort locMult_sites_one rfl inT_hatA
+      | exact rayTyped_siteRay_of_sort locMult_sites_one rfl inT_hatB
+      | exact rayTyped_siteRay_of_r00 locMult_sites_two rfl (r00Payload_branch _)⟩
+
+/-- **CE1 is in `𝒰_c` without its finiteness clause** (calibration; ledger S0.universe; record
+7295017810 §1, "The pair is typed and H3_c holds"). -/
+theorem ce1_pairUniverseCore : PairUniverseCore locMult ce1Member ce1Test :=
+  ⟨⟨ce1_typed_member, _, supportBelow_stars _⟩, ⟨ce1_typed_test, _, supportBelow_stars _⟩, ce1_h3c⟩
+
+/-- **The stars of CE1's union** (calibration; ledger S0.psh). -/
+theorem ce1_occurs {k : Nat} (h : Occurs (pairUnion ce1Member ce1Test) k) :
+    k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by
+  have h' := occurs_pair_iff.mp h
+  have e₁ : ce1MemberRays.length = 2 := rfl
+  have e₂ : ce1TestRays.length = 2 := rfl
+  rw [e₁, e₂] at h'
+  rcases h' with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩
+  · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+    · exact .inl (by omega)
+    · exact .inr (.inr (.inl (by omega)))
+  · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+    · exact .inr (.inl (by omega))
+    · exact .inr (.inr (.inr (by omega)))
+
+/-- **The link from an alternative `c` of CE1's member, by its `−y(l)`, to the test's `+y(l)`**
+(calibration; ledger S0.psh). -/
+def ce1LinkL : Bool → LinkEdge (pairUnion ce1Member ce1Test) (DualC locMult)
+  | false =>
+    { source := 0, target := 1, left := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _, plainTerm_branchTerm _,
+        .inr (unifiable_refl _)⟩ }
+  | true =>
+    { source := 2, target := 1, left := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _, plainTerm_branchTerm _,
+        .inr (unifiable_refl _)⟩ }
+
+/-- **The link from an alternative of CE1's member, by its `−y(r)`, to the test's `+y(r)`**
+(calibration; ledger S0.psh). -/
+def ce1LinkR : Bool → LinkEdge (pairUnion ce1Member ce1Test) (DualC locMult)
+  | false =>
+    { source := 0, target := 3, left := ⟨_, _, rfl, ⟨2, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _, plainTerm_branchTerm _,
+        .inr (unifiable_refl _)⟩ }
+  | true =>
+    { source := 2, target := 3, left := ⟨_, _, rfl, ⟨2, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _, plainTerm_branchTerm _,
+        .inr (unifiable_refl _)⟩ }
+
+/-- **The two links of CE1's diagram on an alternative of the member** (calibration; ledger
+S0.psh). -/
+def ce1Link (c : Bool) : Fin 2 → LinkEdge (pairUnion ce1Member ce1Test) (DualC locMult)
+  | ⟨0, _⟩ => ce1LinkL c
+  | ⟨_ + 1, _⟩ => ce1LinkR c
+
+/-- **The member's star of a CE1 diagram**: `0` or `2` (calibration; ledger S0.psh). -/
+def ce1Centre (c : Bool) : Nat := if c then 2 else 0
+
+theorem ce1Link_source (c : Bool) (i : Fin 2) : (ce1Link c i).source = ce1Centre c := by
+  rcases i with ⟨_ | _, _⟩ <;> cases c <;> rfl
+
+theorem ce1Link_left (c : Bool) (i : Fin 2) : (ce1Link c i).left.index.val = i.val + 1 := by
+  rcases i with ⟨_ | k, hk⟩
+  · cases c <;> rfl
+  · obtain rfl : k = 0 := by omega
+    cases c <;> rfl
+
+theorem ce1Centre_occurs (c : Bool) : Occurs (pairUnion ce1Member ce1Test) (ce1Centre c) := by
+  cases c <;> rfl
+
+/-- **CE1's diagrams**: one alternative of the member, `c = false` for `[+d(â), −y(l), −y(r)]` and
+`c = true` for `[+d(b̂), −y(l), −y(r)]`, its `−y(l)` linked to `[+d′(â), +y(l)]` and its `−y(r)` to
+`[+d′(b̂), +y(r)]` (calibration; ledger S0.psh; record 7295017810 §1). -/
+def ce1Diagram (c : Bool) : PairDiagram locMult ce1Member ce1Test :=
+  LinkDiagram.starOf (ce1Centre c) (ce1Centre_occurs c) (ce1Link c) (ce1Link_source c)
+    (fun i j h => Fin.ext (by rw [ce1Link_left, ce1Link_left] at h; omega))
+
+/-- **The ports of CE1 with partners** (calibration; ledger S0.duality). -/
+theorem ce1_hasPartner {k p : Nat} (h : HasPartner locMult (pairUnion ce1Member ce1Test) k p) :
+    ((k = 0 ∨ k = 2) ∧ (p = 1 ∨ p = 2)) ∨ ((k = 1 ∨ k = 3) ∧ p = 1) := by
+  obtain ⟨j, q, hp⟩ := h
+  rcases ce1_partnerC hp with ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ |
+    ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩ | ⟨rfl, rfl, -, -⟩
+  · exact .inl ⟨.inl rfl, .inl rfl⟩
+  · exact .inl ⟨.inr rfl, .inl rfl⟩
+  · exact .inl ⟨.inl rfl, .inr rfl⟩
+  · exact .inl ⟨.inr rfl, .inr rfl⟩
+  · exact .inr ⟨.inl rfl, rfl⟩
+  · exact .inr ⟨.inl rfl, rfl⟩
+  · exact .inr ⟨.inr rfl, rfl⟩
+  · exact .inr ⟨.inr rfl, rfl⟩
+
+/-- **CE1's diagrams are correct and saturated** (calibration; ledger S0.psh; record 7295017810 §1):
+their equations are `l = l` and `r = r`, and every ray with a partner is linked. -/
+theorem ce1Diagram_correctSaturated (c : Bool) : (ce1Diagram c).CorrectSaturated := by
+  refine ⟨LinkDiagram.starOf_correct (fun x => .var x) (fun _ x => .var x) fun i => ?_,
+    LinkDiagram.starOf_saturated (fun p hp => ?_) (fun i p hp => ?_)⟩
+  · rcases i with ⟨_ | _, _⟩ <;> cases c <;> rfl
+  · have h := ce1_hasPartner hp
+    have hc : ce1Centre c = 0 ∨ ce1Centre c = 2 := by cases c <;> decide
+    rcases h with ⟨-, hp1 | hp2⟩ | ⟨hk, -⟩
+    · exact ⟨⟨0, by decide⟩, by rw [ce1Link_left, hp1]⟩
+    · exact ⟨⟨1, by decide⟩, by rw [ce1Link_left, hp2]⟩
+    · exfalso; omega
+  · have hi : i.val = 0 ∨ i.val = 1 := by have := i.isLt; omega
+    have ht : (ce1Link c i).target = 1 ∨ (ce1Link c i).target = 3 := by
+      rcases i with ⟨_ | _, _⟩ <;> cases c
+      all_goals first | exact .inl rfl | exact .inr rfl
+    have hr : (ce1Link c i).right.index.val = 1 := by
+      rcases i with ⟨_ | _, _⟩ <;> cases c <;> rfl
+    rw [hr]
+    rcases ce1_hasPartner hp with ⟨hk, -⟩ | ⟨-, hp1⟩
+    · exfalso; omega
+    · exact hp1
+
+/-- **CE1's diagrams replicate** (calibration; ledger S0.H3c; record 7295017810 §1): the test's two
+alternatives, at vertices `1` and `2`, lie on one skeleton vertex, the test's split at `d′`. -/
+theorem ce1Diagram_replicating (c : Bool) : (ce1Diagram c).Replicating := by
+  refine ⟨⟨1, Nat.succ_lt_succ (Nat.succ_pos 1)⟩, ⟨2, Nat.lt_succ_self 2⟩, .alt true (rootSite 1),
+    fun h => absurd (congrArg Fin.val h) (Nat.succ_ne_self 1).symm, ?_, ?_⟩
+  · have h : (ce1Diagram c).map.vertex ⟨1, Nat.succ_lt_succ (Nat.succ_pos 1)⟩ = 1 := by
+      show (ce1Link c ⟨0, Nat.succ_pos 1⟩).target = 1
+      cases c <;> rfl
+    rw [h]
+    exact .inl ⟨rootSite 1, ce1_altIn.mpr (.inr ⟨.inl rfl, rfl⟩), rfl⟩
+  · have h : (ce1Diagram c).map.vertex ⟨2, Nat.lt_succ_self 2⟩ = 3 := by
+      show (ce1Link c ⟨1, Nat.lt_succ_self 1⟩).target = 3
+      cases c <;> rfl
+    rw [h]
+    exact .inl ⟨rootSite 1, ce1_altIn.mpr (.inr ⟨.inr rfl, rfl⟩), rfl⟩
+
+/-- **Every saturated diagram of CE1 is laid out as `ce1Diagram`** (calibration; ledger S0.psh;
+record 7295017810 §1): one alternative `m` of the member, its `−y(l)` linked to an alternative `t₀`
+of the test by its `+y(l)`, its `−y(r)` to an alternative `t₁` by its `+y(r)`, and nothing else.
+A test alternative has one ray with a partner, so it ends one edge, at a member alternative; a
+member alternative has two, each with its partners in one test alternative; ray-injectivity and
+connectedness do the rest. Correctness is not needed. -/
+theorem ce1_saturated_shape (δ : PairDiagram locMult ce1Member ce1Test) (hsat : δ.Saturated) :
+    ∃ (m t₀ t₁ : Fin δ.graph.vertexCount) (e₁ e₂ : Fin δ.graph.edgeCount) (b₁ b₂ : Bool),
+      (δ.map.vertex m = 0 ∨ δ.map.vertex m = 2) ∧ δ.map.vertex t₀ = 1 ∧ δ.map.vertex t₁ = 3 ∧
+      δ.map.endPort e₁ b₁ = ⟨m, 1⟩ ∧ δ.map.endPort e₁ (!b₁) = ⟨t₀, 1⟩ ∧
+      δ.map.endPort e₂ b₂ = ⟨m, 2⟩ ∧ δ.map.endPort e₂ (!b₂) = ⟨t₁, 1⟩ ∧
+      (∀ v, v = m ∨ v = t₀ ∨ v = t₁) ∧ (∀ e, e = e₁ ∨ e = e₂) := by
+  have hX : ∀ v, δ.map.vertex v = 0 ∨ δ.map.vertex v = 1 ∨ δ.map.vertex v = 2 ∨
+      δ.map.vertex v = 3 := fun v => ce1_occurs (δ.map.vertexDefined v)
+  -- A vertex on an alternative of the member.
+  obtain ⟨m, hm⟩ : ∃ m, δ.map.vertex m = 0 ∨ δ.map.vertex m = 2 := by
+    let v₀ : Fin δ.graph.vertexCount := ⟨0, δ.connected.1⟩
+    rcases hX v₀ with h | h | h | h
+    · exact ⟨v₀, .inl h⟩
+    · obtain ⟨e, b, he⟩ := δ.used_of_hasPartner hsat (v := v₀) (p := 1)
+        (by rw [h]; exact ⟨0, 1, (ce1_partnerC_l (.inl rfl)).symm⟩)
+      have hp := ce1_partnerC (δ.partnerC_far he)
+      rw [h] at hp
+      refine ⟨(δ.map.endPort e (!b)).vertex, ?_⟩
+      rcases hp with h' | h' | h' | h' | h' | h' | h' | h'
+      all_goals first | (exfalso; omega) | exact .inl h'.2.2.1 | exact .inr h'.2.2.1
+    · exact ⟨v₀, .inr h⟩
+    · obtain ⟨e, b, he⟩ := δ.used_of_hasPartner hsat (v := v₀) (p := 1)
+        (by rw [h]; exact ⟨0, 2, (ce1_partnerC_r (.inl rfl)).symm⟩)
+      have hp := ce1_partnerC (δ.partnerC_far he)
+      rw [h] at hp
+      refine ⟨(δ.map.endPort e (!b)).vertex, ?_⟩
+      rcases hp with h' | h' | h' | h' | h' | h' | h' | h'
+      all_goals first | (exfalso; omega) | exact .inl h'.2.2.1 | exact .inr h'.2.2.1
+  -- Its two rays with partners end two edges, at the test's two alternatives.
+  obtain ⟨e₁, b₁, he₁⟩ := δ.used_of_hasPartner hsat (v := m) (p := 1)
+    (by rcases hm with h | h <;> rw [h] <;> exact ⟨1, 1, ce1_partnerC_l (by decide)⟩)
+  obtain ⟨e₂, b₂, he₂⟩ := δ.used_of_hasPartner hsat (v := m) (p := 2)
+    (by rcases hm with h | h <;> rw [h] <;> exact ⟨3, 1, ce1_partnerC_r (by decide)⟩)
+  have hp₁ := ce1_partnerC (δ.partnerC_far he₁)
+  have hp₂ := ce1_partnerC (δ.partnerC_far he₂)
+  have ht₀ : δ.map.vertex (δ.map.endPort e₁ (!b₁)).vertex = 1 ∧
+      (δ.map.endPort e₁ (!b₁)).position = 1 := by
+    constructor <;> rcases hp₁ with h' | h' | h' | h' | h' | h' | h' | h' <;>
+      first | (exfalso; omega) | exact h'.2.2.1 | exact h'.2.2.2
+  have ht₁ : δ.map.vertex (δ.map.endPort e₂ (!b₂)).vertex = 3 ∧
+      (δ.map.endPort e₂ (!b₂)).position = 1 := by
+    constructor <;> rcases hp₂ with h' | h' | h' | h' | h' | h' | h' | h' <;>
+      first | (exfalso; omega) | exact h'.2.2.1 | exact h'.2.2.2
+  have hf₁ : δ.map.endPort e₁ (!b₁) = ⟨(δ.map.endPort e₁ (!b₁)).vertex, 1⟩ :=
+    rayPort_ext rfl ht₀.2
+  have hf₂ : δ.map.endPort e₂ (!b₂) = ⟨(δ.map.endPort e₂ (!b₂)).vertex, 1⟩ :=
+    rayPort_ext rfl ht₁.2
+  refine ⟨m, _, _, e₁, e₂, b₁, b₂, hm, ht₀.1, ht₁.1, he₁, hf₁, he₂, hf₂, ?_⟩
+  -- Every edge end lies at one of the three vertices' rays with a partner.
+  have key : ∀ e b,
+      ((δ.map.endPort e b).vertex = m → (e = e₁ ∧ b = b₁) ∨ (e = e₂ ∧ b = b₂)) ∧
+      ((δ.map.endPort e b).vertex = (δ.map.endPort e₁ (!b₁)).vertex → e = e₁ ∧ b = !b₁) ∧
+      ((δ.map.endPort e b).vertex = (δ.map.endPort e₂ (!b₂)).vertex → e = e₂ ∧ b = !b₂) := by
+    intro e b
+    have hpe := ce1_hasPartner (δ.hasPartner_endPort e b)
+    refine ⟨fun hv => ?_, fun hv => ?_, fun hv => ?_⟩
+    · rw [hv] at hpe
+      rcases hpe with ⟨-, hq | hq⟩ | ⟨hk, -⟩
+      · exact .inl (δ.rayInjective e e₁ b b₁ ((rayPort_ext hv hq).trans he₁.symm))
+      · exact .inr (δ.rayInjective e e₂ b b₂ ((rayPort_ext hv hq).trans he₂.symm))
+      · exfalso; omega
+    · rw [hv, ht₀.1] at hpe
+      rcases hpe with ⟨hk, -⟩ | ⟨-, hq⟩
+      · exfalso; omega
+      · exact δ.rayInjective e e₁ b (!b₁) (rayPort_ext hv (hq.trans ht₀.2.symm))
+    · rw [hv, ht₁.1] at hpe
+      rcases hpe with ⟨hk, -⟩ | ⟨-, hq⟩
+      · exfalso; omega
+      · exact δ.rayInjective e e₂ b (!b₂) (rayPort_ext hv (hq.trans ht₁.2.symm))
+  let A : Fin δ.graph.vertexCount → Prop := fun v =>
+    v = m ∨ v = (δ.map.endPort e₁ (!b₁)).vertex ∨ v = (δ.map.endPort e₂ (!b₂)).vertex
+  have step : ∀ e b, A (δ.map.endPort e b).vertex → A (δ.map.endPort e (!b)).vertex := by
+    intro e b h
+    rcases h with h | h | h
+    · rcases (key e b).1 h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact .inr (.inl rfl)
+      · exact .inr (.inr rfl)
+    · obtain ⟨rfl, rfl⟩ := (key e b).2.1 h
+      rw [Bool.not_not, he₁]
+      exact .inl rfl
+    · obtain ⟨rfl, rfl⟩ := (key e b).2.2 h
+      rw [Bool.not_not, he₂]
+      exact .inl rfl
+  have hall : ∀ v, A v := δ.connected.forall_of_closed A m (.inl rfl)
+    (fun e => ⟨fun h => step e false h, fun h => step e true h⟩)
+  refine ⟨hall, fun e => ?_⟩
+  rcases hall (δ.map.endPort e false).vertex with h | h | h
+  · rcases (key e false).1 h with ⟨rfl, -⟩ | ⟨rfl, -⟩
+    · exact .inl rfl
+    · exact .inr rfl
+  · exact .inl ((key e false).2.1 h).1
+  · exact .inr ((key e false).2.2 h).1
+
+/-- **Every saturated diagram of CE1 replicates** (calibration; ledger S0.H3c; record 7295017810 §1,
+"Both correct saturated diagrams replicate: each holds both alternatives of the split at d′"). -/
+theorem ce1_replicating (δ : PairDiagram locMult ce1Member ce1Test) (hsat : δ.Saturated) :
+    δ.Replicating := by
+  obtain ⟨-, t₀, t₁, -, -, -, -, -, h₀, h₁, -, -, -, -, -, -⟩ := ce1_saturated_shape δ hsat
+  refine ⟨t₀, t₁, .alt true (rootSite 1), fun h => ?_, ?_, ?_⟩
+  · rw [h, h₁] at h₀
+    exact absurd h₀ (by decide)
+  · rw [h₀]
+    exact .inl ⟨rootSite 1, ce1_altIn.mpr (.inr ⟨.inl rfl, rfl⟩), rfl⟩
+  · rw [h₁]
+    exact .inl ⟨rootSite 1, ce1_altIn.mpr (.inr ⟨.inr rfl, rfl⟩), rfl⟩
+
+/-- **The labels of CE1's member alternatives** (calibration; ledger S0.psh). -/
+theorem ce1_vertexLabelOf_member {k : Nat} (hk : k = 0 ∨ k = 2) (lab : VertexLabel) :
+    VertexLabelOf locMult ce1Member ce1Test k lab ↔ lab = .alt false (rootSite 0) := by
+  have hd := ce1_altIn.mpr (.inl ⟨hk, rfl⟩)
+  rw [vertexLabelOf_iff_of_altIn hd (fun _ h => ce1_altIn_unique hd h)]
+  rcases hk with rfl | rfl <;> rfl
+
+/-- **The end labels of CE1's member alternatives' `−y` rays** (calibration; ledger S0.psh). -/
+theorem ce1_endLabelOf_member {k p : Nat} (hk : k = 0 ∨ k = 2) (hp : p = 1 ∨ p = 2)
+    (lab : EndLabel) :
+    EndLabelOf locMult ce1Member ce1Test k p lab ↔ lab = .bundle (rootSite 2) false := by
+  have hd := ce1_altIn.mpr (.inl ⟨hk, rfl⟩)
+  obtain ⟨t, hr⟩ : ∃ t, (pairUnion ce1Member ce1Test).rayRef k p =
+      some (LocalisedStellar.siteRay false (rootSite 2) t) := by
+    rcases hk with rfl | rfl <;> rcases hp with rfl | rfl <;> exact ⟨_, rfl⟩
+  exact endLabelOf_iff_bundle hd hr lab
+
+/-- **An index of `Fin 2` is `0` or `1`** (support; no ledger item). -/
+theorem fin_two_eq (i : Fin 2) : i = ⟨0, Nat.succ_pos 1⟩ ∨ i = ⟨1, Nat.lt_succ_self 1⟩ := by
+  rcases i with ⟨_ | _ | k, hk⟩
+  · exact .inl rfl
+  · exact .inr rfl
+  · exfalso; omega
+
+/-- **Every saturated diagram of CE1 has `ce1Diagram false`'s trace shadow** (calibration; ledger
+S0.psh; record 7295017810 §1): the two alternatives of the member have one label, the split at `d`,
+and their `−y` rays one end label, the bundle `(y, −)`. -/
+theorem ce1_shadowEquiv (δ : PairDiagram locMult ce1Member ce1Test) (hsat : δ.Saturated) :
+    ShadowEquiv locMult ce1Member ce1Test δ (ce1Diagram false) := by
+  obtain ⟨m, t₀, t₁, e₁, e₂, b₁, b₂, hm, h₀, h₁, he₁, hf₁, he₂, hf₂, hv, he⟩ :=
+    ce1_saturated_shape δ hsat
+  have hne : ∀ {u w : Fin δ.graph.vertexCount}, δ.map.vertex u ≠ δ.map.vertex w → u ≠ w :=
+    fun h e => h (congrArg δ.map.vertex e)
+  have hm₀ : δ.map.vertex m ≠ 1 := by rcases hm with h | h <;> rw [h] <;> decide
+  have hm₁ : δ.map.vertex m ≠ 3 := by rcases hm with h | h <;> rw [h] <;> decide
+  refine shadowEquiv_starOf δ m (fun i => if i.val = 0 then t₀ else t₁)
+    (fun i => if i.val = 0 then e₁ else e₂) (fun i => if i.val = 0 then b₁ else b₂)
+    ?near ?far ?hv ?he ?hmt ?ht ?labm ?labt ?endm ?endt
+  case near =>
+    intro i
+    rcases fin_two_eq i with rfl | rfl
+    · exact he₁
+    · exact he₂
+  case far =>
+    intro i
+    rcases fin_two_eq i with rfl | rfl
+    · exact hf₁
+    · exact hf₂
+  case hv =>
+    intro v
+    rcases hv v with h | h | h
+    · exact .inl h
+    · exact .inr ⟨⟨0, Nat.succ_pos 1⟩, h⟩
+    · exact .inr ⟨⟨1, Nat.lt_succ_self 1⟩, h⟩
+  case he =>
+    intro f
+    rcases he f with h | h
+    · exact ⟨⟨0, Nat.succ_pos 1⟩, h⟩
+    · exact ⟨⟨1, Nat.lt_succ_self 1⟩, h⟩
+  case hmt =>
+    intro i
+    rcases fin_two_eq i with rfl | rfl
+    · show m ≠ t₀
+      exact hne (by rw [h₀]; exact hm₀)
+    · show m ≠ t₁
+      exact hne (by rw [h₁]; exact hm₁)
+  case ht =>
+    intro i j hij
+    rcases fin_two_eq i with rfl | rfl <;> rcases fin_two_eq j with rfl | rfl
+    · rfl
+    · exact absurd hij (hne (show δ.map.vertex t₀ ≠ δ.map.vertex t₁ by rw [h₀, h₁]; decide))
+    · exact absurd hij (hne (show δ.map.vertex t₁ ≠ δ.map.vertex t₀ by rw [h₀, h₁]; decide))
+    · rfl
+  case labm =>
+    intro lab
+    exact (ce1_vertexLabelOf_member hm lab).trans (ce1_vertexLabelOf_member (.inl rfl) lab).symm
+  case labt =>
+    intro i lab
+    rcases fin_two_eq i with rfl | rfl
+    · show VertexLabelOf _ _ _ (δ.map.vertex t₀) lab ↔ VertexLabelOf _ _ _ 1 lab
+      rw [h₀]
+    · show VertexLabelOf _ _ _ (δ.map.vertex t₁) lab ↔ VertexLabelOf _ _ _ 3 lab
+      rw [h₁]
+  case endm =>
+    intro i lab
+    rcases fin_two_eq i with rfl | rfl
+    · exact (ce1_endLabelOf_member hm (.inl rfl) lab).trans
+        (ce1_endLabelOf_member (.inl rfl) (.inl rfl) lab).symm
+    · exact (ce1_endLabelOf_member hm (.inr rfl) lab).trans
+        (ce1_endLabelOf_member (.inl rfl) (.inr rfl) lab).symm
+  case endt =>
+    intro i lab
+    rcases fin_two_eq i with rfl | rfl
+    · show EndLabelOf _ _ _ (δ.map.vertex t₀) 1 lab ↔ EndLabelOf _ _ _ 1 1 lab
+      rw [h₀]
+    · show EndLabelOf _ _ _ (δ.map.vertex t₁) 1 lab ↔ EndLabelOf _ _ _ 3 1 lab
+      rw [h₁]
+
+/-- **CE1 has one shadow class** (calibration; ledger S0.psh; record 7295017810 §1, "2 diagrams in
+1 class"): `ce1Diagram false`'s, which every saturated diagram has. -/
+theorem ce1_shadowClassCount_one : ShadowClassCount locMult ce1Member ce1Test 1 :=
+  ⟨fun _ => ce1Diagram false, fun _ => ce1Diagram_correctSaturated false,
+    fun i j _ => Fin.ext (by have := i.isLt; have := j.isLt; omega),
+    fun δ hδ => ⟨⟨0, Nat.one_pos⟩, ce1_shadowEquiv δ hδ.2⟩⟩
+
+/-- **CE1 passes `P_sh`** (calibration; ledger S0.psh; record 7295017810 §1: "Yet the pair passes
+`P_sh`"). -/
+theorem ce1_psh : PSh locMult ce1Member ce1Test :=
+  ⟨⟨ce1_pairUniverseCore, 1, ce1_shadowClassCount_one⟩, ce1_shadowClassCount_one⟩
+
+/-- **CE1, F3's counterexample to T2 at an R00 site, as asserted** (calibration; ledger S0.H3c;
+record 7295017810 §1; review of #481, §3): the pair is in `𝒰_c` without its finiteness clause (typed,
+H3_c), its skeleton is a tree (one edge), `BundleRaysApart` fails, its two diagrams on the member's
+alternatives are correct and saturated, every correct saturated diagram replicates, there is one
+shadow class, and the pair passes. So T2 without `BundleRaysApart` is false at R00 sites. -/
+theorem ce1_holds :
+    PairUniverseCore locMult ce1Member ce1Test ∧ SkeletonTree locMult ce1Member ce1Test ∧
+      ¬ BundleRaysApart locMult ce1Member ce1Test ∧
+      (ce1Diagram false).CorrectSaturated ∧ (ce1Diagram true).CorrectSaturated ∧
+      (∀ δ : PairDiagram locMult ce1Member ce1Test, δ.CorrectSaturated → δ.Replicating) ∧
+      ShadowClassCount locMult ce1Member ce1Test 1 ∧ PSh locMult ce1Member ce1Test :=
+  ⟨ce1_pairUniverseCore, ce1_skeletonTree, ce1_not_bundleRaysApart,
+    ce1Diagram_correctSaturated false, ce1Diagram_correctSaturated true,
+    fun δ hδ => ce1_replicating δ hδ.2, ce1_shadowClassCount_one, ce1_psh⟩
+
+/-! ### `locBR00`, the location `{(0, []) : B, (1, [])}` -/
+
+theorem locBR00_sites_zero : locBR00.sites (rootSite 0) := .inl rfl
+theorem locBR00_sites_one : locBR00.sites (rootSite 1) := .inr rfl
+theorem locBR00_caseTyped_zero : locBR00.IsCaseTyped (rootSite 0) := ⟨sortB, .inl rfl, rfl⟩
+theorem locBR00_not_caseTyped_one : ¬ locBR00.IsCaseTyped (rootSite 1) := by
+  rintro ⟨τ, -, hτ⟩
+  cases hτ
+
+/-! ## CE2: two shadow classes over a tree skeleton (record 7295017810 §2) -/
+
+/-- **CE2's member's rays**: `[+d(â), −y(l)] ⊎ [+d(b̂), −y(r)]` (calibration; ledger S0.H3c; record
+7295017810 §2), with `d = (0, [])` and `y = (1, [])`. -/
+def ce2MemberRays : List (List (Term signature)) :=
+  [[plusRay (rootSite 0) hatA, minusRay (rootSite 1) lTerm],
+    [plusRay (rootSite 0) hatB, minusRay (rootSite 1) rTerm]]
+
+/-- **CE2's test's rays**: `[+y(l)]` (calibration; ledger S0.H3c; record 7295017810 §2). -/
+def ce2TestRays : List (List (Term signature)) := [[plusRay (rootSite 1) lTerm]]
+
+/-- **CE2's member** (calibration; ledger S0.H3c; record 7295017810 §2): a split at `d` whose second
+alternative's `−y(r)` has no partner. -/
+def ce2Member : RawConstellation signature := stars ce2MemberRays
+
+/-- **CE2's test** (calibration; ledger S0.H3c; record 7295017810 §2). -/
+def ce2Test : RawConstellation signature := stars ce2TestRays
+
+/-- **The rays of CE2's union** (calibration; ledger S0.psh). -/
+theorem ce2_rayRef {k p : Nat} {x : Term signature}
+    (h : (pairUnion ce2Member ce2Test).rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatA) ∨
+    (k = 0 ∧ p = 1 ∧ x = minusRay (rootSite 1) lTerm) ∨
+    (k = 2 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatB) ∨
+    (k = 2 ∧ p = 1 ∧ x = minusRay (rootSite 1) rTerm) ∨
+    (k = 1 ∧ p = 0 ∧ x = plusRay (rootSite 1) lTerm) := by
+  rw [ce2Member, ce2Test, rayRef_pair_iff] at h
+  simpa only [ce2MemberRays, ce2TestRays, pairTable, sideTable, rowTable, List.cons_append,
+    List.nil_append, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false, Nat.reduceAdd]
+    using h
+
+/-- **The partners of CE2's union** (calibration; ledger S0.duality): `−y(l)` and `+y(l)` only. -/
+theorem ce2_partnerC {k p j q : Nat}
+    (h : PartnerC locBR00 (pairUnion ce2Member ce2Test) k p j q) :
+    (k = 0 ∧ p = 1 ∧ j = 1 ∧ q = 0) ∨ (k = 1 ∧ p = 0 ∧ j = 0 ∧ q = 1) := by
+  obtain ⟨x, y, hx, hy, hd⟩ := h
+  rcases ce2_rayRef hx with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  rcases ce2_rayRef hy with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  simp_all [dualC_siteRay_iff, rootSite_eq_iff, locBR00_not_caseTyped_one, not_unifiable_l_r,
+    not_unifiable_r_l]
+
+/-- **CE2's one partner pair** (calibration; ledger S0.duality). -/
+theorem ce2_partnerC_l : PartnerC locBR00 (pairUnion ce2Member ce2Test) 0 1 1 0 :=
+  ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _,
+    plainTerm_branchTerm _, .inr (unifiable_refl _)⟩⟩
+
+/-- **The alternatives of CE2**: the member's two stars, of its split at `d`; the test's one star
+is none (calibration; ledger S0.H3c). -/
+theorem ce2_altIn {k : Nat} {d : StableSite} :
+    AltIn locBR00 ce2Member ce2Test k d ↔ (k = 0 ∨ k = 2) ∧ d = rootSite 0 := by
+  rw [ce2Member, ce2Test, altIn_pair_iff]
+  constructor
+  · rintro ⟨hc, ⟨p, t, h⟩, k', p', t', hne, hmod, h'⟩
+    rcases ce2_rayRef (rayRef_pair_iff.mpr h) with ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+      ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ <;>
+    obtain ⟨hb, rfl, -⟩ := LocalisedStellar.siteRay_inj he <;>
+    first
+    | exact absurd hb (by decide)
+    | exact ⟨.inl rfl, rfl⟩
+    | exact ⟨.inr rfl, rfl⟩
+    | exact absurd hc locBR00_not_caseTyped_one
+  · rintro ⟨hk | hk, rfl⟩ <;> subst hk
+    · exact ⟨locBR00_caseTyped_zero, ⟨0, hatA, rayRef_pair_iff.mp rfl⟩, 2, 0, hatB, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+    · exact ⟨locBR00_caseTyped_zero, ⟨0, hatB, rayRef_pair_iff.mp rfl⟩, 0, 0, hatA, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+
+theorem ce2_altIn_unique {k : Nat} {d d' : StableSite} (h : AltIn locBR00 ce2Member ce2Test k d)
+    (h' : AltIn locBR00 ce2Member ce2Test k d') : d' = d :=
+  (ce2_altIn.mp h').2.trans (ce2_altIn.mp h).2.symm
+
+/-- **CE2's test's star is no alternative** (calibration; ledger S0.H3c). -/
+theorem ce2_not_altIn_test (d : StableSite) : ¬ AltIn locBR00 ce2Member ce2Test 1 d := fun h => by
+  rcases (ce2_altIn.mp h).1 with h | h <;> exact absurd h (by decide)
+
+/-- **The keys of CE2's partners** (calibration; ledger S0.H3c): the member's bundle `(d, y, −)`
+and the test's ray. -/
+theorem ce2_skelOf_partner {k p j q : Nat} {K K₁ : SkelKey}
+    (hp : PartnerC locBR00 (pairUnion ce2Member ce2Test) k p j q)
+    (hk : SkelOf locBR00 ce2Member ce2Test k p K) (hj : SkelOf locBR00 ce2Member ce2Test j q K₁) :
+    (K = .bundle false (rootSite 0) (rootSite 1) false ∧ K₁ = .ray 1 0) ∨
+      (K = .ray 1 0 ∧ K₁ = .bundle false (rootSite 0) (rootSite 1) false) := by
+  have hd : AltIn locBR00 ce2Member ce2Test 0 (rootSite 0) := ce2_altIn.mpr ⟨.inl rfl, rfl⟩
+  have hm : ∀ K, SkelOf locBR00 ce2Member ce2Test 0 1 K ↔
+      K = .bundle false (rootSite 0) (rootSite 1) false := fun K =>
+    skelOf_iff_of_altIn (t := lTerm) hd (fun _ h => ce2_altIn_unique hd h) rfl K
+  have ht : ∀ K, SkelOf locBR00 ce2Member ce2Test 1 0 K ↔ K = .ray 1 0 := fun K =>
+    skelOf_iff_of_not_altIn ce2_not_altIn_test K
+  rcases ce2_partnerC hp with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
+  · exact .inl ⟨(hm K).mp hk, (ht K₁).mp hj⟩
+  · exact .inr ⟨(ht K).mp hk, (hm K₁).mp hj⟩
+
+/-- **A `+` ray of one of CE2's member's stars** (calibration; ledger S0.H3c). -/
+theorem ce2_guardAt_member {i p : Nat} {d : StableSite} {g : Term signature}
+    (h : GuardAt ce2Member i d p g) : p = 0 ∧ ((i = 0 ∧ g = hatA) ∨ (i = 1 ∧ g = hatB)) := by
+  have h' : (pairUnion ce2Member ce2Test).rayRef (2 * i) p =
+      some (LocalisedStellar.siteRay true d g) := by
+    rw [rayRef_pairUnion_even]
+    exact h
+  rcases ce2_rayRef h' with ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ <;>
+  obtain ⟨hb, -, hg⟩ := LocalisedStellar.siteRay_inj he <;>
+  first
+  | exact absurd hb (by decide)
+  | (exfalso; omega)
+  | exact ⟨rfl, .inl ⟨by omega, hg⟩⟩
+  | exact ⟨rfl, .inr ⟨by omega, hg⟩⟩
+
+/-- **H3_c on CE2** (calibration; ledger S0.H3c; record 7295017810 §2): the member's split is
+well-shaped, the test has none, and the one partner pair satisfies (ii) and (iii). -/
+theorem ce2_h3c : H3c locBR00 ce2Member ce2Test where
+  splitsMember :=
+    { oneGuard := fun _ _ _ _ _ _ _ h h' =>
+        (ce2_guardAt_member h).1.trans (ce2_guardAt_member h').1.symm
+      disjoint := fun _ _ _ _ _ hne _ _ _ _ h h' => by
+        rcases (ce2_guardAt_member h).2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+          rcases (ce2_guardAt_member h').2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact absurd rfl hne
+        · exact not_unifiable_hatA_hatB
+        · exact not_unifiable_hatB_hatA
+        · exact absurd rfl hne
+      oneSplit := fun i d d' hi hi' =>
+        (ce2_altIn.mp (altIn_member (T := ce2Test) |>.mpr hi)).2.trans
+          (ce2_altIn.mp (altIn_member (T := ce2Test) |>.mpr hi')).2.symm
+      even := fun i i' d s s' hi hi' hs hs' => by
+        have h₁ := (ce2_altIn.mp (altIn_member (T := ce2Test) |>.mpr hi)).1
+        have h₂ := (ce2_altIn.mp (altIn_member (T := ce2Test) |>.mpr hi')).1
+        obtain ⟨r, hr, rfl⟩ := stars_eq_some hs
+        obtain ⟨r', hr', rfl⟩ := stars_eq_some hs'
+        have hi0 : i = 0 ∨ i = 1 := by
+          rcases h₁ with hk | hk
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+        have hi0' : i' = 0 ∨ i' = 1 := by
+          rcases h₂ with hk | hk
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+        rcases hi0 with rfl | rfl <;> rcases hi0' with rfl | rfl <;>
+        obtain rfl := (Option.some.inj hr).symm <;> obtain rfl := (Option.some.inj hr').symm <;>
+        exact evenProfiles_listStar ⟨sameSignedSite_siteRay, sameSignedSite_siteRay, trivial⟩ }
+  splitsTest := splitsWellShaped_of_noAlt fun i d hi =>
+    ce2_not_altIn_test d (by
+      have := altIn_test (M := ce2Member) (T := ce2Test) (L := locBR00) (j := i) (d := d) |>.mpr hi
+      have hi0 := (ce2_altIn.mp this).1
+      exfalso
+      rcases hi0 with h | h <;> omega)
+  skeleton k p k' p' j q j' q' K K₁ K₂ hk hk' hp hp' hj hj' := by
+    rcases ce2_skelOf_partner hp hk hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      rcases ce2_skelOf_partner hp' hk' hj' with ⟨h, rfl⟩ | ⟨h, rfl⟩ <;>
+      first | rfl | cases h
+  oneRayPerStar k p j q q' hp hp' := by
+    have h₁ := ce2_partnerC hp
+    have h₂ := ce2_partnerC hp'
+    omega
+
+/-- **The stars of CE2's union** (calibration; ledger S0.psh). -/
+theorem ce2_occurs {k : Nat} (h : Occurs (pairUnion ce2Member ce2Test) k) :
+    k = 0 ∨ k = 1 ∨ k = 2 := by
+  have h' := occurs_pair_iff.mp h
+  have e₁ : ce2MemberRays.length = 2 := rfl
+  have e₂ : ce2TestRays.length = 1 := rfl
+  rw [e₁, e₂] at h'
+  rcases h' with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩
+  · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+    · exact .inl (by omega)
+    · exact .inr (.inr (by omega))
+  · exact .inr (.inl (by omega))
+
+/-- **CE2's skeleton is a tree: one edge, from the member's split to the test's star**
+(calibration; ledger S0.H3c; record 7295017810 §2). -/
+theorem ce2_skeletonTree : SkeletonTree locBR00 ce2Member ce2Test := by
+  have hlink : ∀ {K K'}, SkelLink locBR00 ce2Member ce2Test K K' →
+      (K = .bundle false (rootSite 0) (rootSite 1) false ∧ K' = .ray 1 0) ∨
+        (K = .ray 1 0 ∧ K' = .bundle false (rootSite 0) (rootSite 1) false) :=
+    fun ⟨_, _, _, _, hk, hj, hp⟩ => ce2_skelOf_partner hp hk hj
+  refine skeletonTree_of_star (.alt false (rootSite 0)) (fun K K' h => ?_)
+    (fun K₁ K₁' K₂ K₂' h₁ h₂ hv hC => ?_) (fun V ⟨k, hk, hV⟩ => ?_)
+  · rcases hlink h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact .inl ⟨rfl, by decide⟩
+    · exact .inr ⟨by decide, rfl⟩
+  · rcases hlink h₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact absurd rfl hC
+    · rcases hlink h₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact absurd hv (by decide)
+      · exact ⟨rfl, rfl⟩
+  · rcases ce2_occurs hk with rfl | rfl | rfl
+    · have hd := ce2_altIn.mpr ⟨.inl rfl, rfl⟩
+      exact .inl ((vertexLabelOf_iff_of_altIn hd (fun _ h => ce2_altIn_unique hd h) V).mp hV)
+    · have hV' := (vertexLabelOf_iff_of_noAlt ce2_not_altIn_test V).mp hV
+      subst hV'
+      have hd := ce2_altIn.mpr ⟨.inl rfl, rfl⟩
+      exact .inr ⟨_, _, ⟨0, 1, 1, 0,
+        (skelOf_iff_of_altIn (t := lTerm) hd (fun _ h => ce2_altIn_unique hd h) rfl _).mpr rfl,
+        (skelOf_iff_of_not_altIn ce2_not_altIn_test _).mpr rfl, ce2_partnerC_l⟩, rfl, rfl⟩
+    · have hd := ce2_altIn.mpr ⟨.inr rfl, rfl⟩
+      exact .inl ((vertexLabelOf_iff_of_altIn hd (fun _ h => ce2_altIn_unique hd h) V).mp hV)
+
+/-- **CE2 breaks `BundleRaysReached`** (calibration; ledger S0.H3c; record 7295017810 §2): the
+member's first alternative meets the bundle `(y, −)` in `−y(l)`, which has a partner, and its second
+alternative's ray there, `−y(r)`, has none. -/
+theorem ce2_not_bundleRaysReached : ¬ BundleRaysReached locBR00 ce2Member ce2Test := fun h => by
+  rcases h 0 2 (rootSite 0) 1 false (rootSite 1) lTerm (ce2_altIn.mpr ⟨.inl rfl, rfl⟩)
+      (ce2_altIn.mpr ⟨.inr rfl, rfl⟩) rfl rfl ⟨1, 0, ce2_partnerC_l⟩ with h | ⟨p', t', hr, j, q, hp⟩
+  · exact locBR00_not_caseTyped_one h
+  · rcases ce2_partnerC hp with ⟨h₁, -⟩ | ⟨h₁, -⟩ <;> exact absurd h₁ (by decide)
+
+/-- **CE2's member is typed at `locBR00`** (calibration; ledger S0.universe). -/
+theorem ce2_typed_member : Typed b4Signature locBR00 ce2Member :=
+  typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
+    simp only [ce2MemberRays, List.mem_cons, List.not_mem_nil, or_false] at hs
+    rcases hs with rfl | rfl <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hr <;>
+      rcases hr with rfl | rfl
+    all_goals first
+      | exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl inT_hatA
+      | exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl inT_hatB
+      | exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl (r00Payload_branch _)⟩
+
+/-- **CE2's test is typed at `locBR00`** (calibration; ledger S0.universe). -/
+theorem ce2_typed_test : Typed b4Signature locBR00 ce2Test :=
+  typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
+    simp only [ce2TestRays, List.mem_cons, List.not_mem_nil, or_false] at hs
+    subst hs
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    subst hr
+    exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl (r00Payload_branch _)⟩
+
+/-- **CE2 is in `𝒰_c` without its finiteness clause** (calibration; ledger S0.universe; record
+7295017810 §2, "The pair is typed, H3_c holds"). -/
+theorem ce2_pairUniverseCore : PairUniverseCore locBR00 ce2Member ce2Test :=
+  ⟨⟨ce2_typed_member, _, supportBelow_stars _⟩, ⟨ce2_typed_test, _, supportBelow_stars _⟩, ce2_h3c⟩
+
+/-- **The link of CE2: `−y(l)` of the member's first alternative, `+y(l)` of the test** (calibration;
+ledger S0.psh). -/
+def ce2Link : LinkEdge (pairUnion ce2Member ce2Test) (DualC locBR00) where
+  source := 0
+  target := 1
+  left := ⟨_, _, rfl, ⟨1, by decide⟩⟩
+  right := ⟨_, _, rfl, ⟨0, by decide⟩⟩
+  link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _, plainTerm_branchTerm _,
+    .inr (unifiable_refl _)⟩
+
+/-- **CE2's first diagram: its second alternative `[+d(b̂), −y(r)]` alone** (calibration; ledger
+S0.psh; record 7295017810 §2): its `−y(r)` has no partner, so it is saturated alone. -/
+def ce2DiagramAlone : PairDiagram locBR00 ce2Member ce2Test :=
+  LinkDiagram.starOf 2 rfl (n := 0) Fin.elim0 (fun i => i.elim0) (fun i => i.elim0)
+
+/-- **CE2's second diagram: its first alternative `[+d(â), −y(l)]` linked to the test**
+(calibration; ledger S0.psh; record 7295017810 §2). -/
+def ce2DiagramLinked : PairDiagram locBR00 ce2Member ce2Test :=
+  LinkDiagram.starOf 0 rfl (n := 1) (fun _ => ce2Link) (fun _ => rfl)
+    (fun i j _ => Fin.ext (by have := i.isLt; have := j.isLt; omega))
+
+/-- **No link of CE2 ends at its member's second alternative** (calibration; ledger S0.duality). -/
+theorem ce2_noLinkAt_two (d : LinkEdge (pairUnion ce2Member ce2Test) (DualC locBR00)) :
+    d.source ≠ 2 ∧ d.target ≠ 2 := by
+  have h := ce2_partnerC ⟨_, _, d.left.rayRef_eq, d.right.rayRef_eq, d.link⟩
+  constructor <;> intro he <;> omega
+
+/-- **CE2's two diagrams are correct and saturated** (calibration; ledger S0.psh; record 7295017810
+§2). -/
+theorem ce2Diagrams_correctSaturated :
+    ce2DiagramAlone.CorrectSaturated ∧ ce2DiagramLinked.CorrectSaturated := by
+  refine ⟨⟨LinkDiagram.starOf_correct (fun x => .var x) (fun i => i.elim0) (fun i => i.elim0),
+    LinkDiagram.starOf_saturated (fun p hp => ?_) (fun i => i.elim0)⟩,
+    ⟨LinkDiagram.starOf_correct (fun x => .var x) (fun _ x => .var x) (fun _ => rfl),
+    LinkDiagram.starOf_saturated (fun p hp => ?_) (fun i p hp => ?_)⟩⟩
+  · obtain ⟨j, q, hp⟩ := hp
+    have := ce2_partnerC hp
+    exfalso; omega
+  · obtain ⟨j, q, hp⟩ := hp
+    have h := ce2_partnerC hp
+    exact ⟨⟨0, Nat.one_pos⟩, show 1 = p by omega⟩
+  · obtain ⟨j, q, hp⟩ := hp
+    have h := ce2_partnerC (show PartnerC locBR00 (pairUnion ce2Member ce2Test) 1 p j q from hp)
+    show p = 0
+    omega
+
+/-- **A saturated diagram of CE2 with a vertex on its member's first alternative is that
+alternative linked to the test** (calibration; ledger S0.psh). -/
+theorem ce2_saturated_shape_linked (δ : PairDiagram locBR00 ce2Member ce2Test)
+    (hsat : δ.Saturated) (m : Fin δ.graph.vertexCount) (hm : δ.map.vertex m = 0) :
+    ∃ (t : Fin δ.graph.vertexCount) (e : Fin δ.graph.edgeCount) (b : Bool),
+      δ.map.vertex t = 1 ∧ δ.map.endPort e b = ⟨m, 1⟩ ∧ δ.map.endPort e (!b) = ⟨t, 0⟩ ∧
+        (∀ v, v = m ∨ v = t) ∧ ∀ f, f = e := by
+  obtain ⟨e₁, b₁, he₁⟩ := δ.used_of_hasPartner hsat (v := m) (p := 1)
+    (by rw [hm]; exact ⟨1, 0, ce2_partnerC_l⟩)
+  have hp₁ := ce2_partnerC (δ.partnerC_far he₁)
+  rw [hm] at hp₁
+  have ht : δ.map.vertex (δ.map.endPort e₁ (!b₁)).vertex = 1 ∧
+      (δ.map.endPort e₁ (!b₁)).position = 0 := by
+    constructor <;> rcases hp₁ with h | h <;> first | (exfalso; omega) | exact h.2.2.1 |
+      exact h.2.2.2
+  have hf₁ : δ.map.endPort e₁ (!b₁) = ⟨(δ.map.endPort e₁ (!b₁)).vertex, 0⟩ :=
+    rayPort_ext rfl ht.2
+  refine ⟨_, e₁, b₁, ht.1, he₁, hf₁, ?_⟩
+  have key : ∀ e b, ((δ.map.endPort e b).vertex = m → e = e₁ ∧ b = b₁) ∧
+      ((δ.map.endPort e b).vertex = (δ.map.endPort e₁ (!b₁)).vertex → e = e₁ ∧ b = !b₁) := by
+    intro e b
+    obtain ⟨j, q, hpe⟩ := δ.hasPartner_endPort e b
+    have hpe' := ce2_partnerC hpe
+    refine ⟨fun hv => ?_, fun hv => ?_⟩
+    · rw [hv, hm] at hpe'
+      have hq : (δ.map.endPort e b).position = 1 := by
+        rcases hpe' with h | h <;> first | (exfalso; omega) | exact h.2.1
+      exact δ.rayInjective e e₁ b b₁ ((rayPort_ext hv hq).trans he₁.symm)
+    · rw [hv, ht.1] at hpe'
+      have hq : (δ.map.endPort e b).position = 0 := by
+        rcases hpe' with h | h <;> first | (exfalso; omega) | exact h.2.1
+      exact δ.rayInjective e e₁ b (!b₁) (rayPort_ext hv (hq.trans ht.2.symm))
+  let A : Fin δ.graph.vertexCount → Prop := fun v => v = m ∨ v = (δ.map.endPort e₁ (!b₁)).vertex
+  have step : ∀ e b, A (δ.map.endPort e b).vertex → A (δ.map.endPort e (!b)).vertex := by
+    intro e b h
+    rcases h with h | h
+    · obtain ⟨rfl, rfl⟩ := (key e b).1 h
+      exact .inr rfl
+    · obtain ⟨rfl, rfl⟩ := (key e b).2 h
+      rw [Bool.not_not, he₁]
+      exact .inl rfl
+  have hall : ∀ v, A v := δ.connected.forall_of_closed A m (.inl rfl)
+    (fun e => ⟨fun h => step e false h, fun h => step e true h⟩)
+  refine ⟨hall, fun f => ?_⟩
+  rcases hall (δ.map.endPort f false).vertex with h | h
+  · exact ((key f false).1 h).1
+  · exact ((key f false).2 h).1
+
+/-- **Every saturated diagram of CE2 is laid out as one of its two diagrams** (calibration; ledger
+S0.psh; record 7295017810 §2): the second alternative alone, or the first linked to the test. -/
+theorem ce2_saturated_shape (δ : PairDiagram locBR00 ce2Member ce2Test) (hsat : δ.Saturated) :
+    (∃ m, δ.map.vertex m = 2 ∧ (∀ v, v = m) ∧ δ.graph.edgeCount = 0) ∨
+      ∃ (m t : Fin δ.graph.vertexCount) (e : Fin δ.graph.edgeCount) (b : Bool),
+        δ.map.vertex m = 0 ∧ δ.map.vertex t = 1 ∧ δ.map.endPort e b = ⟨m, 1⟩ ∧
+          δ.map.endPort e (!b) = ⟨t, 0⟩ ∧ (∀ v, v = m ∨ v = t) ∧ ∀ f, f = e := by
+  let v₀ : Fin δ.graph.vertexCount := ⟨0, δ.connected.1⟩
+  rcases ce2_occurs (δ.map.vertexDefined v₀) with h₀ | h₀ | h₀
+  · obtain ⟨t, e, b, h₁, h₂, h₃, h₄, h₅⟩ := ce2_saturated_shape_linked δ hsat v₀ h₀
+    exact .inr ⟨v₀, t, e, b, h₀, h₁, h₂, h₃, h₄, h₅⟩
+  · obtain ⟨e, b, he⟩ := δ.used_of_hasPartner hsat (v := v₀) (p := 0)
+      (by rw [h₀]; exact ⟨0, 1, ce2_partnerC_l.symm⟩)
+    have hp := ce2_partnerC (δ.partnerC_far he)
+    rw [h₀] at hp
+    have hm : δ.map.vertex (δ.map.endPort e (!b)).vertex = 0 := by
+      rcases hp with h | h <;> first | (exfalso; omega) | exact h.2.2.1
+    obtain ⟨t, e', b', h₁, h₂, h₃, h₄, h₅⟩ := ce2_saturated_shape_linked δ hsat _ hm
+    exact .inr ⟨_, t, e', b', hm, h₁, h₂, h₃, h₄, h₅⟩
+  · exact .inl ⟨v₀, h₀, δ.eq_of_noLinkAt v₀ (fun d => h₀ ▸ ce2_noLinkAt_two d)⟩
+
+/-- **Every correct saturated diagram of CE2 has one of its two diagrams' trace shadows**
+(calibration; ledger S0.psh; record 7295017810 §2). -/
+theorem ce2_shadowEquiv (δ : PairDiagram locBR00 ce2Member ce2Test) (hsat : δ.Saturated) :
+    ShadowEquiv locBR00 ce2Member ce2Test δ ce2DiagramAlone ∨
+      ShadowEquiv locBR00 ce2Member ce2Test δ ce2DiagramLinked := by
+  rcases ce2_saturated_shape δ hsat with ⟨m, hm, hall, hz⟩ | ⟨m, t, e, b, hm, ht, he, hf, hv, hef⟩
+  · refine .inl (shadowEquiv_starOf δ m Fin.elim0 Fin.elim0 Fin.elim0 (fun i => i.elim0)
+      (fun i => i.elim0) (fun v => .inl (hall v)) (fun f => ?_) (fun i => i.elim0)
+      (fun i => i.elim0) (fun lab => by rw [hm]) (fun i => i.elim0) (fun i => i.elim0)
+      (fun i => i.elim0))
+    exact (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt hz)).elim
+  · have hmt : m ≠ t := fun h => by rw [h, ht] at hm; exact absurd hm (by decide)
+    refine .inr (shadowEquiv_starOf δ m (fun _ => t) (fun _ => e) (fun _ => b) (fun _ => he)
+      (fun _ => hf) (fun v => (hv v).imp id fun h => ⟨⟨0, Nat.one_pos⟩, h⟩)
+      (fun f => ⟨⟨0, Nat.one_pos⟩, hef f⟩) (fun _ => hmt)
+      (fun i j _ => Fin.ext (by have := i.isLt; have := j.isLt; omega))
+      (fun lab => by rw [hm]) (fun _ lab => by rw [ht]; rfl) (fun _ lab => by rw [hm])
+      (fun _ lab => by rw [ht]; rfl))
+
+/-- **CE2's two diagrams are in two shadow classes** (calibration; ledger S0.psh): they have one
+vertex and two. -/
+theorem ce2_not_shadowEquiv :
+    ¬ ShadowEquiv locBR00 ce2Member ce2Test ce2DiagramAlone ce2DiagramLinked ∧
+      ¬ ShadowEquiv locBR00 ce2Member ce2Test ce2DiagramLinked ce2DiagramAlone :=
+  ⟨fun ⟨i⟩ => absurd (IndexBijection.eq_of_fin i.vertex) (by decide),
+    fun ⟨i⟩ => absurd (IndexBijection.eq_of_fin i.vertex) (by decide)⟩
+
+/-- **CE2 has two shadow classes** (calibration; ledger S0.psh; record 7295017810 §2, "2 diagrams in
+2 classes"). -/
+theorem ce2_shadowClassCount_two : ShadowClassCount locBR00 ce2Member ce2Test 2 := by
+  refine ⟨fun i => if i.val = 0 then ce2DiagramAlone else ce2DiagramLinked, fun i => ?_,
+    fun i j h => ?_, fun δ hδ => ?_⟩
+  · rcases fin_two_eq i with rfl | rfl
+    · exact ce2Diagrams_correctSaturated.1
+    · exact ce2Diagrams_correctSaturated.2
+  · rcases fin_two_eq i with rfl | rfl <;> rcases fin_two_eq j with rfl | rfl
+    · rfl
+    · exact absurd h ce2_not_shadowEquiv.1
+    · exact absurd h ce2_not_shadowEquiv.2
+    · rfl
+  · rcases ce2_shadowEquiv δ hδ.2 with h | h
+    · exact ⟨⟨0, Nat.succ_pos 1⟩, h⟩
+    · exact ⟨⟨1, Nat.lt_succ_self 1⟩, h⟩
+
+/-- **CE2 fails `P_sh`** (calibration; ledger S0.psh; record 7295017810 §2): its two correct
+saturated diagrams have one vertex and two, so no one shadow class holds both. -/
+theorem ce2_not_psh : ¬ PSh locBR00 ce2Member ce2Test := by
+  rintro ⟨-, rep, -, -, hcov⟩
+  obtain ⟨i, ⟨e₁⟩⟩ := hcov _ ce2Diagrams_correctSaturated.1
+  obtain ⟨j, ⟨e₂⟩⟩ := hcov _ ce2Diagrams_correctSaturated.2
+  have hij : i = j := Fin.ext (by have := i.isLt; have := j.isLt; omega)
+  subst hij
+  have h₁ := IndexBijection.eq_of_fin e₁.vertex
+  have h₂ := IndexBijection.eq_of_fin e₂.vertex
+  exact absurd (h₁.trans h₂.symm) (by decide)
+
+/-- **CE2, F3's counterexample to the single shadow at an R00 site, as asserted** (calibration;
+ledger S0.H3c; record 7295017810 §2; review of #481, §3): the pair is in `𝒰_c` without its
+finiteness clause (typed, H3_c), its skeleton is a tree (one edge), `BundleRaysReached` fails, its
+two diagrams are correct and saturated, there are two shadow classes, and the pair fails. So the
+single shadow over a tree without `BundleRaysReached` is false at R00 sites. -/
+theorem ce2_holds :
+    PairUniverseCore locBR00 ce2Member ce2Test ∧ SkeletonTree locBR00 ce2Member ce2Test ∧
+      ¬ BundleRaysReached locBR00 ce2Member ce2Test ∧
+      ce2DiagramAlone.CorrectSaturated ∧ ce2DiagramLinked.CorrectSaturated ∧
+      ShadowClassCount locBR00 ce2Member ce2Test 2 ∧ ¬ PSh locBR00 ce2Member ce2Test :=
+  ⟨ce2_pairUniverseCore, ce2_skeletonTree, ce2_not_bundleRaysReached,
+    ce2Diagrams_correctSaturated.1, ce2Diagrams_correctSaturated.2, ce2_shadowClassCount_two,
+    ce2_not_psh⟩
+
+end Fixtures
+
+end TranscendentalSyntax.MLL.CaseTyped
