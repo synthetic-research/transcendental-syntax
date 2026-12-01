@@ -48,9 +48,9 @@ star. Bound to the generated types, and replaced: `genValues` with `mem_genValue
 `unifiable_iff_exists_instanceSet_of_bases`), and `exists_value_of_inT`, `genValue` and
 `sortInhabited_gen` (by `exists_instanceSet`, `valueOf` and `sortInhabited_of_bases`).
 
-**Source contract.** The IF and VIF reports, as read in the Gate 0 notes (reports/IF-final-report.md,
-reports/VIF-final-report.md; evidence branch `research/c3-judgment-evidence` at 934b2761), and the
-records 7238256438 (IF) and 7238905935 (VIF):
+**Source contract.** The IF and VIF reports, as read in the Gate 0 notes
+(reports/IF-final-report.md, reports/VIF-final-report.md; evidence branch
+`research/c3-judgment-evidence` at 934b2761), and the records 7238256438 (IF) and 7238905935 (VIF):
 - the theorem: IF report §1.3, ll. 168–171, "(ii) for every t, V_τ ∖ ⟦t⟧ is empty or realisable";
   VIF report l. 13 (item 1, confirmed) and l. 17 (item 5: §0's "every V ∖ ⟦t⟧ is realisable" is
   refuted as worded, "§1.3's 'empty or realisable' is right");
@@ -75,14 +75,15 @@ records 7238256438 (IF) and 7238905935 (VIF):
 - *Repeated variables are expanded one at a time*, each of finite sort by (iii), by induction on the
   number of variable occurrences (`exists_lpats`); a variable that occurs once stays anonymous.
 - *A sort's other constructors* come from a duplicate-free list of all constructors
-  (`exists_nodup_mem`), the data of `FiniteCtors`, and are told apart classically (`LPat.otherCtor`).
+  (`exists_nodup_mem`), the data of `FiniteCtors`, and are told apart classically
+  (`LPat.otherCtor`).
 
 **What is not claimed.**
 - Anything at a signature with an uninhabited base sort: the target asks `BasesInhabited`, and the
   empty-sort convention stays open until P2 (`ClosedSorted` and `InstanceSet` are unchanged).
 - The classification of particular sorts (IF report l. 190: exact at N, N + N, 1 + N, 2 × N, lists
-  over 2 and the finite sorts; not at N × N, lists over N or trees): those sorts are signatures still
-  to be instantiated (P3). Only the criterion is proved.
+  over 2 and the finite sorts; not at N × N, lists over N or trees): those sorts are signatures
+  still to be instantiated (P3). Only the criterion is proved.
 - Ramsey's theorem for infinite sets, and the plane's mgu.
 - Theorem 2's formula at other locations than the type's own site `{o : τ}`, where the target
   states it.
@@ -565,7 +566,9 @@ theorem mixFourth_coh (h01 : c₀ ≠ c₁) (h12 : c₁ ≠ c₂) {U₀ U₁ U�
           · rw [ite_eq_left e12]
             exact subst_twoSubst_left h01 c₁ (.app f args) e12
           · rw [ite_eq_right e12]
-            exact congrArg (Term.app f) (funext fun i => by rw [childAt_app, childAt_app]; exact ih i)
+            exact congrArg (Term.app f) (funext fun i => by
+              rw [childAt_app, childAt_app]
+              exact ih i)
 
 /-- **The corners of a square, argument by argument** (support; ledger G3.exact). -/
 theorem squareCorners_args {f : Head signature} {a₀ a₁ a₂ : Fin f.arity → Term signature}
@@ -640,8 +643,8 @@ another occurrence of `x` (`exists_replaceOne_hasVar`). -/
 
 section Plane
 
-/-- **`s` is `t` with one occurrence of `x` renamed `x'`** (support; ledger G3.exact; IF report §1.3,
-l. 184). -/
+/-- **`s` is `t` with one occurrence of `x` renamed `x'`** (support; ledger G3.exact; IF report
+§1.3, l. 184). -/
 inductive ReplaceOne (x x' : Nat) : Term signature → Term signature → Prop
   /-- The occurrence itself. -/
   | here : ReplaceOne x x' (.var x) (.var x')
@@ -658,7 +661,8 @@ theorem ReplaceOne.subst_eq {t s : Term signature} (hr : ReplaceOne x x' t s)
   induction hr with
   | here => exact hσ.symm
   | @arg h args args' i _ hrest ih =>
-      show Term.app h (fun j => Term.subst σ (args' j)) = Term.app h (fun j => Term.subst σ (args j))
+      show Term.app h (fun j => Term.subst σ (args' j)) =
+        Term.app h (fun j => Term.subst σ (args j))
       refine congrArg (Term.app h) (funext fun j => ?_)
       by_cases hj : j = i
       · subst hj
@@ -939,11 +943,11 @@ theorem exists_injective_values {σ : CaseSort S.Base} (hinf : ¬ FiniteSort S �
 variable {τ : CaseSort S.Base}
 
 open Classical in
-/-- **(ii) ⇒ (iii): a repeated variable of an infinite sort leaves a complement that is neither empty
-nor realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 182–188; VIF report
-§1.1, ll. 73–82): over a sort signature with inhabited bases, if every complement at `τ` is empty
-or realisable, no term of `T_τ` repeats a variable of an infinite sort. IF's argument: let `x : σ`
-repeat in `t`, `σ` infinite. Rename one occurrence `x'` (`ReplaceOne`) and ground the other
+/-- **(ii) ⇒ (iii): a repeated variable of an infinite sort leaves a complement that is neither
+empty nor realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 182–188; VIF
+report §1.1, ll. 73–82): over a sort signature with inhabited bases, if every complement at `τ` is
+empty or realisable, no term of `T_τ` repeats a variable of an infinite sort. IF's argument: let
+`x : σ` repeat in `t`, `σ` infinite. Rename one occurrence `x'` (`ReplaceOne`) and ground the other
 variables: the plane `w(c, d)` has `w(c, c) ∈ ⟦t⟧` and `w(c, d) ∉ ⟦t⟧` for `c ≠ d`, so the
 complement is not empty. Were it `⟦G⟧`, colour each pair `i < j` of `ramseyBound |G|` distinct
 values of `σ` by a guard covering `w(c_i, c_j)`. A monochromatic triangle `a < b < d`
@@ -1861,7 +1865,8 @@ theorem inT_renTuple {n : Nat} {Γs : Fin n → SortCtx S} {i : Fin n} {σ : Cas
 ledger G3.exact): the renamings keep the guards' variables apart, so one substitution is a family
 of substitutions. -/
 theorem instanceSet_tuple_iff {n : Nat} (Γs : Fin n → SortCtx S) (gs us : Fin n → Term signature) :
-    (∃ θ, ClosedSorted S (ctxTuple n Γs) θ ∧ ∀ i : Fin n, Term.subst θ (renTuple n i (gs i)) = us i) ↔
+    (∃ θ, ClosedSorted S (ctxTuple n Γs) θ ∧
+        ∀ i : Fin n, Term.subst θ (renTuple n i (gs i)) = us i) ↔
       ∀ i, InstanceSet S (Γs i) (gs i) (us i) := by
   constructor
   · rintro ⟨θ, hθ, he⟩ i
@@ -2252,11 +2257,13 @@ theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCt
           intro l'
           induction l' with
           | nil => exact ⟨[], fun _ h => absurd h List.not_mem_nil, fun _ =>
-              ⟨fun ⟨_, h, _⟩ => absurd h List.not_mem_nil, fun ⟨_, h, _⟩ => absurd h List.not_mem_nil⟩⟩
+              ⟨fun ⟨_, h, _⟩ => absurd h List.not_mem_nil,
+                fun ⟨_, h, _⟩ => absurd h List.not_mem_nil⟩⟩
           | cons c l' ihl =>
               obtain ⟨A', hA', hA's⟩ := ihl
               by_cases hc : IsValue S s c
-              · obtain ⟨Ac, hAc, hAcs⟩ := exists_lpats hB hfin (n - 1) (tc c) (hlenc c hc) (htc c hc)
+              · obtain ⟨Ac, hAc, hAcs⟩ :=
+                  exists_lpats hB hfin (n - 1) (tc c) (hlenc c hc) (htc c hc)
                 refine ⟨Ac ++ A', fun P hP => (List.mem_append.mp hP).elim (hAc P) (hA' P),
                   fun v => ⟨?_, ?_⟩⟩
                 · rintro ⟨c', hc', hv', hinst⟩
