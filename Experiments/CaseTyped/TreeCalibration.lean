@@ -157,56 +157,9 @@ section StarSkeletons
 
 variable {L : Location S} {M T : RawConstellation signature}
 
-/-- **A walk that does not go back starts with a link** (support; ledger S0.H3c). -/
-theorem SkelNonBacktracking.head {V W : VertexLabel} {d : SkelKey × SkelKey}
-    {ds : List (SkelKey × SkelKey)} (h : SkelNonBacktracking L M T V W (d :: ds)) :
-    SkelLink L M T d.1 d.2 ∧ d.1.vertex = V := by
-  cases ds with
-  | nil => exact ⟨h.1, h.2.1⟩
-  | cons _ _ => exact ⟨h.1, h.2.1⟩
-
-/-- **A star-shaped skeleton is a forest** (support; ledger S0.H3c): if every link has exactly one
-end on a centre `C`, and each other vertex has one link at most, no closed walk avoids going back.
-Such a walk would turn at a leaf, or come back to its start through the leaf's one link. -/
-theorem skeletonForest_of_star (C : VertexLabel)
-    (hC : ∀ K K', SkelLink L M T K K' →
-      (K.vertex = C ∧ K'.vertex ≠ C) ∨ (K.vertex ≠ C ∧ K'.vertex = C))
-    (hleaf : ∀ K₁ K₁' K₂ K₂', SkelLink L M T K₁ K₁' → SkelLink L M T K₂ K₂' →
-      K₁.vertex = K₂.vertex → K₁.vertex ≠ C → K₁ = K₂ ∧ K₁' = K₂') :
-    SkeletonForest L M T := by
-  intro V ds h
-  match ds, h with
-  | [d], h =>
-      rcases hC _ _ h.1 with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-      · exact h₂ (h.2.2.trans (h.2.1.symm.trans h₁))
-      · exact h₁ (h.2.1.trans (h.2.2.symm.trans h₂))
-  | d :: d' :: rest, h =>
-      obtain ⟨hl, hv, hv', hne, htail⟩ := h
-      obtain ⟨hl', -⟩ := htail.head
-      by_cases hc : d.2.vertex = C
-      · have hd1 : d.1.vertex ≠ C := by
-          rcases hC _ _ hl with ⟨-, h₂⟩ | ⟨h₁, -⟩
-          · exact absurd hc h₂
-          · exact h₁
-        have hd'2 : d'.2.vertex ≠ C := by
-          rcases hC _ _ hl' with ⟨-, h₂⟩ | ⟨h₁, -⟩
-          · exact h₂
-          · exact absurd (hv'.trans hc) h₁
-        cases rest with
-        | nil =>
-            have hend : d'.2.vertex = V := htail.2.2
-            obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl'.symm hl (hend.trans hv.symm) hd'2
-            exact hne (Prod.ext e₂ e₁)
-        | cons d'' rest =>
-            obtain ⟨-, -, hv'', hne', htail'⟩ := htail
-            obtain ⟨hl'', -⟩ := htail'.head
-            obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl'' hl'.symm hv'' (fun e => hd'2 (hv''.symm.trans e))
-            exact hne' (Prod.ext e₁ e₂)
-      · obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl' hl.symm hv' (fun e => hc (hv'.symm.trans e))
-        exact hne (Prod.ext e₁ e₂)
-
 /-- **A star-shaped skeleton is a tree** (support; ledger S0.H3c): a forest, by
-`skeletonForest_of_star`, in which every vertex is the centre or next to it. -/
+`skeletonForest_of_star` (`CaseTyped.TreeComponents`), in which every vertex is the centre or next
+to it. -/
 theorem skeletonTree_of_star (C : VertexLabel)
     (hC : ∀ K K', SkelLink L M T K K' →
       (K.vertex = C ∧ K'.vertex ≠ C) ∨ (K.vertex ≠ C ∧ K'.vertex = C))

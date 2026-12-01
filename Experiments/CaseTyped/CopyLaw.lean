@@ -4,7 +4,125 @@ import Experiments.CaseTyped.CopyLawExecutions
 /-!
 # R_c⁺: the copy and discard laws (D-4)
 
-(Header to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is D-4 of the R_c⁺ Lean plan
+(issuecomment-7284732686, §3, "D4: DT, with VDT": "D-4: copy ⟺ fibres with at most one element;
+discard ⟺ exhaustive"). It proves the target `copyLaw` of `CaseTyped.Targets` (`copyLaw_holds`)
+for every execution of each cut, as the review of #486 asks: "For D4 next prove the
+relation/observation statements for every IsExecution, preserving output correlations and
+pads/renaming; do not infer equivalence from the one-class-per-key fact". The plan's §5 gives
+`CopyLaw` D-4 and D-5; D-5 is not here.
+
+**What it proves.**
+- *Output stars under a principal solution* (`LinkDiagram.solutionAt`, `outputRay_eq`,
+  `solves_solutionAt`, `exists_eq_subst_solutionAt`; the free ports, `LinkDiagram.mem_freePorts`,
+  `freePortAt`; `SiteChain.mem_freePorts_iff`, `solves_of_joins`, `eq_of_solves`): an output star's
+  rays are its free ports' rays under the principal solution, read unscoped and frozen at the cut,
+  and every solution of the diagram's equations is an instance of the principal one.
+- *Every execution of the one-cut composites* `δ_B ∘ f` and `ε_B ∘ f` (CLE's `oneCutUnion` with
+  the hub `hubStar outs`, `outs` being `[(3, [l]), (3, [r])]` or `[]`): a correct saturated diagram
+  is a star `k` of `f`, the wire and the hub (`oneCut_line`); under every principal solution the
+  star's variables are renamed (`oneCut_renaming`: the identity on the star, with the wire and the
+  hub taking its output payload, is a solution, so an instance of the principal one), nothing is
+  frozen, and the output star is `[+i(π_k), −o(t_k) for o in outs]` with the star's pads, renamed
+  (`oneCut_outputRay`, `oneCut_starShape`). Its joint tuples are the star's with the output copied
+  to every output (`oneCut_starJointRel_iff`: (⇒) by the sorted grounding of the principal
+  solution, (⇐) by principality). So every execution, under every representative and principal
+  solution that `IsExecution` admits, up to `Variant`, has the joint shape, well-shaped splits and
+  a star, and its joint relation is DT's `Δ(R_f(c))` (`oneCut_execution`). Its splits are
+  well-shaped because two of its stars whose guards unify have a common closed instance, which
+  both classes realise through their stars of `f`, whose guards then unify, so that the stars of
+  `f` (`arrow_guards_apart`), and the classes (CLE's `isoRel_of_slot_zero`), are one.
+- *Every execution of `(f ⅋ f) ∘ δ_A`* (CLE's `copyCutUnion`, the site chain
+  `f — K — δ_A — K — f`): a correct saturated diagram has one star `k` of `f` in both copies
+  (`copyCut_line`, by CLE's `copyCut_same_star`); under every principal solution both copies'
+  variables are renamed, by one substitution (`copyCut_renaming`), nothing is frozen, and the
+  output star is `[+i(π_k), −(3, [l])(t_k), −(3, [r])(t̃_k)]` with both copies' pads, `t̃_k` the
+  second copy's renaming of `t_k` (`copyCut_outputRay`, `copyCut_starShape`). Its joint tuples are
+  the pairs of tuples of the star with one input value, the two outputs instantiated independently
+  (`copyCut_starJointRel_iff`). So every execution has the joint shape, well-shaped splits and a
+  star, and its joint relation is DT's `R_f(c)²`, `{(x, y, y') : (x, y), (x, y') ∈ R_f}`
+  (`copyCut_execution`), such a pair coming from one star of `f` (`eq_of_starJointRel_input`), so
+  from one class. Here the diagonal of star indices, one `k` in both copies, stays apart from the
+  diagonal of values: the relation is `R_f ×_A R_f`, not `Δ(R_f)`.
+- *The copy law* (`copy_law`): every execution of `δ_B ∘ f` is `≃_c` to every execution of
+  `(f ⅋ f) ∘ δ_A`, at `{(0, []) : A, (3, [l]) : B, (3, [r]) : B}`, iff `R_f` is functional. (⇐)
+  by D1-d's RIT (`equivC_of_jointRel`), the two joint relations being equal when `R_f` is
+  functional; (⇒) by D1-d's probes (`jointRel_of_equivC`): for `(x, y), (x, y') ∈ R_f`, the tuple
+  `(x, y, y')` is in the second execution's relation, so in the first's, so `y = y'`. The
+  executions exist and lie in the universe (CLE's `oneCut_executions`, `copyCut_executions`).
+- *The discard law* (`discard_law`): every execution of `ε_B ∘ f` is `≃_c` to `ε_A` at
+  `{(0, []) : A}` iff `f` is exhaustive at its input. With no output, the execution's joint
+  relation is the domain of `R_f` (`oneCut_execution` at `outs = []`) and `ε_A`'s is `V_A`
+  (`discardStar_jointRel_iff`); (⇐) by RIT, (⇒) by the single-site probe `[−i(c)]` at a value `c`
+  (the joint probe with no output), which `ε_A` passes, so an execution does, so `c` is covered
+  (`exhaustiveAt_iff_arrowRel`).
+- *`copyLaw`* at the generated types (`copyLaw_holds`, through `SortOracle.gen`).
+
+**Source contract.**
+- DT's final report: §0, ll. 54–62 (the composites, the criterion, and the correction of
+  "singleton" to "at most one"); §1.8, ll. 268–300 (the composites, ll. 275–280; the relations,
+  l. 282, "R_{δ∘f}(c) = Δ(R_f(c)) and R_{(f⅋f)∘δ}(c) = R_f(c)²"; the law by D1-d and D1-b,
+  ll. 284–286); §1.9, ll. 307–318 (the discard law: "An uncovered closed c separates ε∘f from
+  ε_A"); §1.10, ll. 320–328 (D4).
+- VDT's final report, claim 4, ll. 184–211: in the `⅋` cut "the saturated diagrams are the K²
+  pairs (k, l), correct iff π_k and π_l unify, that is, iff k = l"; the criterion "δ∘f ≃_c
+  (f⅋f)∘δ iff Δ(R_f(c)) = R_f(c)² for every c, iff |R_f(c)| ≤ 1"; and discard.
+- The DT/GC record 7236434619 §1 (the copy and discard laws, up to `≃_c`), and the VDT record
+  7238091634 (the copy law up to `≃_c`, not on the nose).
+- The plan, §3, D-4; the reviews of #486 and of #488 (issuecomment-7316707339: "The discard branch
+  needs its own single-site observation argument").
+
+**What is not claimed.**
+- D-5: the `×` form (`Diag_B ∘ f` and `(f × f) ∘ Diag_A`), VDT's literal form (on the nose,
+  pad-free) and DT's counterexample P. Nor DT's counting form of the criterion (every fresh
+  variable of a one-value sort, l. 286), or D4's four-way equivalence and K3 analogue (§1.10).
+- D-3, Lemma A for the composites (H's T3), as a statement: the composites' admissibility is not
+  proved. What RIT and the probes need of the executions (the joint shape, typing, well-shaped
+  splits, a star, the universe) is proved directly, by `oneCut_execution`, `copyCut_execution`
+  and CLE's `copyLawExecutions`.
+- `dEqualsDc`, `⅋`-stages, D1-a, D1-d and D1-e at a formula's leaves, the composition of
+  executions in general, and IC7. The empty candidate is excluded by hypothesis, as in the target.
+
+**Choices made here.**
+- *The relations are read on the executions*, for every representative and principal solution
+  that `IsExecution` admits, through `Variant`, not on a chosen execution.
+- *Joint relations on lists of output sites* (`CaseTyped.JointRelations`): `os` is
+  `[(3, [l]), (3, [r])]` for both copy executions and `[]` for the discard, so D1-d serves both
+  laws, the discard's single-site observation being the joint probe with no output.
+- *Renamings from principality*: the principal solution is shown to rename `f`'s variables by
+  exhibiting the solution that is the identity on `f`'s stars (`oneCut_renaming`,
+  `copyCut_renaming`), rather than by analysing a unifier.
+- *Sorted grounding* (F1's `SortOracle.sortedGrounding`) moves closed sorted instances between an
+  output star's context and its star of `f`'s (`SortOracle.subst_sortedGrounding_of_isValue`).
+
+**Choice.** The free-port and solution lemmas that mention no output ray, the one-cut port, line,
+solution, free-port and renaming lemmas, `eq_of_starJointRel_input` and the discard's shape and
+relation use no choice. Gate 0's `LinkDiagram.outputStar` uses `Classical.choice`, through
+`outputRay`, so every statement about output rays or stars does: `LinkDiagram.outputRay_eq`,
+`freePortAt` and its lemmas, `freezeRay_of_plain`, `freezeRay_siteRay`, and `oneCut_outputRay`
+and the one-cut lemmas after it. CLE's `copyCutUnion` lemmas use it, through
+`SiteRelocation.relocate` (`copyCut_first_input`, `copyCutChain`), so every copy-cut lemma here
+does. `StarShape.evenProfiles` (`Classical.choose`) enters the executions' splits, and D1-d's RIT
+and probes use choice (`CaseTyped.JointRelations`); so `oneCut_execution`, `copyCut_execution`,
+`discard_law`, `copy_law` and `copyLaw_holds` use it.
+
+**Ledger** (plan §4). Scope: base. Generated here: `copyLaw_holds`, `copy_law` and `discard_law`
+(G1.D4, given S0.*, S1.syntax, S1.wire, L.hMGU). Support: the output stars and free ports
+(S0.exec, S0.psh), the executions star by star (S0.exec, S0.sequent, S0.pres),
+`eq_of_starJointRel_input` and `splitsWellShaped_discardStar` (S0.H3c), and the discard's shape
+and relation (S1.syntax). Supplied here: nothing.
+
+**Imports.** `CaseTyped.JointRelations` (D1-d: the shape, the joint relation, `equivC_of_jointRel`
+and `jointRel_of_equivC`; through it `CaseTyped.ArrowRelations`, for `jointRel_singleton_iff`'s
+`ArrowRel`, `isValue_of_arrowRel` and `exhaustiveAt_iff_arrowRel`) and
+`CaseTyped.CopyLawExecutions` (CLE: the cut unions as site chains, `oneCutChain` and
+`copyCutChain`, their sorting, keys and choices, `copyCut_same_star`, `oneCut_executions` and
+`copyCut_executions`; through it `CaseTyped.ChainExecutions`, the site-chain theory, and
+`CaseTyped.Targets`). The plan's §5 has `CopyLaw` import `Execution`, `Probes` and
+`RelationalInvariance`: `Probes` is #488's `ArrowRelations`, and the other two come through these
+imports.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

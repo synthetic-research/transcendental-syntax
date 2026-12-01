@@ -3,7 +3,116 @@ import Experiments.CaseTyped.ArrowRelations
 /-!
 # R_c⁺: constellations with one input and several outputs, and their joint relations (D1-d)
 
-(Header to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the D1-d step of D-4 in the R_c⁺ Lean plan
+(issuecomment-7284732686, §3, "D4: DT, with VDT": "D-4: copy ⟺ fibres with at most one element"),
+as the review of #488 sets it (issuecomment-7316707339: "D4 must compare one input with two output
+sites"; "Prefer the analogous RIT correspondence on signed-site profiles and joint ground tuples,
+with probes at all three sites"): #488's D-1 and D-2 (`CaseTyped.ArrowRelations`) carried from one
+output to a list `os` of outputs. It proves DT's D1-d at every location where the input and the
+outputs are case-typed: two constellations of the shape are `≃_c` iff their joint relations are
+equal. `CaseTyped.CopyLaw` applies it to the copy law's executions.
+
+**What it proves.**
+- *The shape and the joint relation* (`JointShape`, its star form `StarShape`; `StarJointRel`,
+  `JointRel`): every site ray of a star is a `+` ray at the input `i` or a `−` ray at an output of
+  `os`, and each star holds one ray of each signed site, once. The joint relation holds the tuples
+  `v` of closed values, `v 0` at the input and `v (n + 1)` at the `n`-th output, that one star
+  realises under one closed sorted substitution; so it keeps the outputs' correlations, not only
+  their marginals (DT report l. 50, l. 238). With one output it is `ArrowRel`
+  (`ArrowShape.jointShape`, `jointRel_singleton_iff`). Both are kept by variants
+  (`StarShape.variant`, `StarJointRel.variant`), which is how `CaseTyped.CopyLaw` reads the
+  executions' stars, variants of output stars.
+- *D1-d, (⇐), by RIT* (`psh_iff_of_jointRel`, `equivC_of_jointRel`): two typed, non-empty
+  constellations of the shape, with well-shaped splits and one joint relation, have the same
+  verdict against every test, interface test or not. F2's RIT
+  (`RelationalCorrespondence.psh_of_oracle`) runs along `jointCorrespondence`: every star of `f`
+  stands for every star of `g`, every star of the test for itself, and rays for each other when
+  they have one sign and one site (D-2's `arrowStarRel` and `arrowPortRel`, unchanged). Partners
+  correspond, the rays being at case-typed sites (`partnerC_jointCorr_iff`,
+  `hasPartner_jointCorr_iff`); skeleton labels correspond (`sameVertexLabel_jointCorr_iff`,
+  `sameEndLabel_jointCorr_iff`); ground port relations correspond, a ground tuple of a star being
+  a tuple of the joint relation, which a star of the other constellation realises
+  (`starJointRel_of_starGround`, `exists_starGround_of_starJointRel`,
+  `groundPortRel_joint_transfer`); and H3_c moves along the correspondence (`h3c_of_jointRel`). As
+  in D-2, cyclic diagrams need no analysis of their own.
+- *D1-d, (⇒), by joint probes* (`psh_jointProbe_iff`, `jointRel_of_equivC`): the joint probe
+  `jointProbe i os v` is the point `[−i(v 0)]` with a consumer `[+os[n](v (n + 1))]` at each
+  output (`outputConsumers`). For a tuple of values at pairwise distinct sites, with one sort at the
+  input and one at the outputs, it is a typed interface test (`testUniverse_jointProbe`). A
+  constellation of the shape passes it iff `v` is in its joint relation: forwards through the star
+  diagram of the realising star (`LinkDiagram.ofStar`, correct and saturated,
+  `exists_correctSaturated_jointPair`), whose skeleton is a tree (`skeletonTree_jointPair`, by
+  F3's `skeletonForest_of_star`), and F3's tree lemma (`psh_jointProbe_of_jointRel`); backwards
+  because a correct saturated diagram has a vertex at a star of the constellation, whose site rays
+  saturation links to the point and to the consumers, and a sorted ground solution (F1) sends
+  their payloads to the tuple (`jointRel_of_psh_jointProbe`). The tuples of a joint relation are
+  values (`isValue_of_jointRel`).
+- *The joint characterisation* (`equivC_iff_jointRel`): `≃_c` at `{i} ∪ os` is equality of the
+  joint relations. With one output it is D1-b's `equivC_iff_arrowRel`, through
+  `jointRel_singleton_iff`; with none, the relation is the closed sorted instances of the stars'
+  input payloads.
+
+**Source contract.**
+- DT's final report: §0, ll. 47–50 (D1 at the `⅋`-codomain: "≃_c is equality of the joint relation
+  c ↦ ⟦(tρ, uρ)⟧ ⊆ V_B×V_B"; "this sees correlations between the two outputs, beyond the
+  marginals"); §1.6, ll. 235–247 (D1-d: location `{i, o0, o1}`, equality `≃_c`, "equality of the
+  joint relation", "more than the marginals: shared versus independent"); §1.5, ll. 193–219 (D1-b's
+  five steps, here with several outputs); §1.8 (c), ll. 284–286 (the copy law "by D1-d, D1-b").
+- VDT's final report, claim 3, ll. 176–182 (D1-d confirmed: "verdicts read the joint graph").
+- The DT/GC record 7236434619 §1, and the VDT record 7238091634.
+- The plan, §3, D-1, D-2 and D-4; the review of #488 (issuecomment-7316707339).
+
+**What is not claimed.**
+- D1-d's members (DT report l. 237: the members of `⊢ A^⊥, B ⅋ B` are the exhaustive splits
+  `[+i(π), −o0(t), −o1(u)]`), its realisable joint sets (l. 239) and the `B × B` form
+  (ll. 240–241);
+  D1-a, D1-e, and `⅋`-stages: the outputs here are a list of sites, not a formula's leaves.
+- Outputs of distinct sorts: the probes (`psh_jointProbe_iff`, `jointRel_of_equivC`,
+  `equivC_iff_jointRel`) ask one sort at every output, as the copy law's `B` at `(3, [l])` and
+  `(3, [r])`; the RIT direction asks only that the sites be case-typed.
+- Anything for constellations not of the shape (bystander stars, two rays at one signed site), or
+  for the empty constellation, which the hypotheses `Occurs f k₀` exclude.
+
+**Choices made here.**
+- *The correspondence relates every star of `f` to every star of `g`*, as D-2's does, and keeps
+  D-2's star and port relations: rays by sign and site.
+- *The tuple is a function `Nat → Term`*, read at `0` and at `1, …, os.length`; `pairValues x y`
+  is the one-output tuple.
+- *The probe's consumers are unary stars, one per output, in the outputs' order*
+  (`outputConsumers`), each with a closed payload and the empty sort context.
+- *The realising star's diagram is star-shaped* (`LinkDiagram.ofStar`: the star at the centre,
+  linked to the point and to each consumer), not a path, since with several outputs the probe is no
+  chain.
+
+**Choice.** The shape, the joint relation, the correspondence and its lemmas, the ground transfer,
+the probes' syntax, partners, splits and universe, the star diagrams, and the probes' backward
+direction (`jointRel_of_psh_jointProbe`) use no choice. `StarShape.evenProfiles` matches rays by
+`Classical.choose`. `RelationalCorrespondence.h3c` decides by excluded middle whether a star is an
+alternative, so `h3c_of_jointRel`, and with it `psh_of_jointRel`, `psh_iff_of_jointRel` and
+`equivC_of_jointRel`, use `Classical.choice`; so does `skeletonTree_jointPair`, through IC6's
+`exists_skelOf_of_siteRay`, and with it `psh_jointProbe_of_jointRel` (also through F3's
+`pSh_of_tree`), `psh_jointProbe_iff`, `jointRel_of_equivC` and `equivC_iff_jointRel`.
+
+**Ledger** (plan §4). Scope: base. Generated here: `equivC_iff_jointRel`, `equivC_of_jointRel`,
+`psh_iff_of_jointRel`, `jointRel_of_equivC` and `psh_jointProbe_iff` (G1.eqc, given S0.*). Support:
+the shape and the joint relation (S0.sequent, S0.pres), the correspondence and its lemmas (S0.psh,
+S0.duality, S0.H3c), the joint probes (S0.interface, S0.pres, S0.duality, S0.H3c, S0.universe) and
+the star diagrams (S0.psh). Supplied here: nothing.
+
+**Imports.** `CaseTyped.ArrowRelations`, for what carries over from D-1 and D-2 unchanged: the star
+and port relations (`arrowStarRel`, `arrowPortRel`, `arrowStarRel_exists`), the congruences of
+partners, labels and ground port relations (`pairUnion_odd_congr`, `dualC_siteRay_congr_iff`,
+`partnerC_iff_dualC`, `vertexLabelOf_odd_congr`, `endLabelOf_odd_congr`,
+`not_sameVertexLabel_of_mod`, `endLabelOf_of_altIn`, `groundPortRel_congr`),
+`exists_starGround_of_closedSorted` and `LinkDiagram.subst_eq_of_endPort`; through it IC6's
+`CaseTyped.InternalCompleteness` (`ArrowShape`, the pair unions, `exists_skelOf_of_siteRay`,
+`plainTerm_of_typed_rayRef`, `inT_of_rayTyped`), F2's `CaseTyped.RelationalInvariance`
+(`RelationalCorrespondence`, `StarGround`, `GroundPortRel`), F3's `CaseTyped.TreeComponents`
+(`pSh_of_tree`, and `skeletonForest_of_star`, moved there from `CaseTyped.TreeCalibration`, which
+this module may not import, when this module became its second consumer) and F1's
+`CaseTyped.Grounding` (`groundCorrect_of_correct`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -1115,57 +1224,6 @@ theorem h3c_jointPair (hsites : (i :: os).Nodup) (hcti : L.IsCaseTyped i)
 
 end Probes
 
-/-! ## A skeleton shaped like a star is a forest -/
-
-section StarForest
-
-variable {L : Location S} {M T : RawConstellation signature}
-
-/-- **A skeleton whose links all join a centre vertex to leaves, each leaf with one linked key
-linked once, is a forest** (support; ledger S0.H3c): a walk that does not go back reaches a leaf
-and must stop there, so it cannot close. -/
-theorem skeletonForest_of_star {V₀ : VertexLabel}
-    (hcenter : ∀ K K', SkelLink L M T K K' →
-      (K.vertex = V₀ ∧ K'.vertex ≠ V₀) ∨ (K.vertex ≠ V₀ ∧ K'.vertex = V₀))
-    (hleaf : ∀ K K' K'' K''', SkelLink L M T K K' → SkelLink L M T K'' K''' →
-      K.vertex ≠ V₀ → K''.vertex = K.vertex → K'' = K ∧ K''' = K') :
-    SkeletonForest L M T := by
-  intro V ds hw
-  match ds, hw with
-  | [d], hw =>
-      obtain ⟨hl, h1, h2⟩ := hw
-      rcases hcenter _ _ hl with ⟨e1, e2⟩ | ⟨e1, e2⟩
-      · exact e2 (h2.trans (h1.symm.trans e1))
-      · exact e1 (h1.trans (h2.symm.trans e2))
-  | [(A, B), (A', B')], hw =>
-      obtain ⟨hl, h1, hv, hb, hl', -, h2⟩ := hw
-      by_cases hB : B.vertex = V₀
-      · have hA : A.vertex ≠ V₀ := by
-          rcases hcenter _ _ hl with ⟨e1, e2⟩ | ⟨e1, -⟩
-          · exact absurd hB e2
-          · exact e1
-        obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl (hl'.symm) hA (h2.trans h1.symm)
-        exact hb (Prod.ext e₂ e₁)
-      · obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl.symm hl' hB hv
-        exact hb (Prod.ext e₁ e₂)
-  | (A, B) :: (A', B') :: (A'', B'') :: ds, hw =>
-      obtain ⟨hl, -, hv, hb, hl', -, hv', hb', hrest⟩ := hw
-      have hl'' : SkelLink L M T A'' B'' := by
-        cases ds with
-        | nil => exact hrest.1
-        | cons _ _ => exact hrest.1
-      by_cases hB : B.vertex = V₀
-      · have hB' : B'.vertex ≠ V₀ := by
-          rcases hcenter _ _ hl' with ⟨-, e2⟩ | ⟨e1, -⟩
-          · exact e2
-          · exact absurd (hv.trans hB) e1
-        obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl'.symm hl'' hB' hv'
-        exact hb' (Prod.ext e₁ e₂)
-      · obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl.symm hl' hB hv
-        exact hb (Prod.ext e₁ e₂)
-
-end StarForest
-
 section ProbeTree
 
 variable {L : Location S} {i : StableSite} {os : List StableSite} {Φ : RawConstellation signature}
@@ -1268,7 +1326,9 @@ theorem skeletonTree_jointPair (hsites : (i :: os).Nodup) (hcti : L.IsCaseTyped 
         have e₂ := hp0 hn'' hP''
         subst e₁ e₂
         exact ⟨rfl, hH.skelLink_unique hl₂ ⟨n'', 0, j, q, hK, hK', hP⟩⟩
-  refine ⟨skeletonForest_of_star hcenter hleaf, ?_⟩
+  refine ⟨skeletonForest_of_star K₀.vertex hcenter fun K₁ K₁' K₂ K₂' h₁ h₂ e n => by
+    obtain ⟨a, b⟩ := hleaf K₁ K₁' K₂ K₂' h₁ h₂ n e.symm
+    exact ⟨a.symm, b.symm⟩, ?_⟩
   -- every skeleton vertex is joined to `V₀`
   have toV₀ : ∀ V, SkelVertex L Φ (jointProbe i os v) V →
       SkelJoined L Φ (jointProbe i os v) V K₀.vertex := by
