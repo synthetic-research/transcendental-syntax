@@ -38,7 +38,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive.
 - `copyLawExecutions` (G1.D4; the review of #474): on `copyLaw`'s domain, each of its cuts has an
   execution, and every execution lies in the members' universe where `copyLaw` compares it, so the
-  law cannot hold by vacuity.
+  law cannot hold by vacuity. Proved in wave 2, in `CaseTyped.CopyLawExecutions`
+  (`copyLawExecutions_holds`).
 - `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
@@ -107,14 +108,17 @@ fixtures restate script verdicts; that the definitions reproduce them is what th
 them, elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton` in
 `CaseTyped.PointTests`, and `polarGalois` in `CaseTyped.Roles`, which also proves what the other
 role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseTyped.Symmetry`, and
-`b18TestFamilies` and `arrowSequentTests`, in `CaseTyped.Roles`.
+`b18TestFamilies` and `arrowSequentTests`, in `CaseTyped.Roles`. Wave 2 proves `copyLawExecutions`,
+in `CaseTyped.CopyLawExecutions`.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
-`CaseTyped.PointTests`, `CaseTyped.Roles` or `CaseTyped.Symmetry` proves them): `lemmaB` and
+`CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry` or `CaseTyped.CopyLawExecutions`
+proves them): `lemmaB` and
 `negativeTestRejection` (G0.lemmaB, the latter proved), `copoints` (G0.copoints), `typeMembers`
 (G0.members), `biorthogonalFormula` (G0.biorth), `memberIffExhaustive` (G0.exhaustive), `exactness`
 (G3.exact, stated at the base), `equivCIffRel` (G1.eqc), `copyLaw` and `copyLawExecutions`
-(G1.D4), `dEqualsDc` (G0.DDc), and `polarGalois`, `pshSymm`, `b18TestFamilies` and
+(G1.D4, the latter proved), `dEqualsDc` (G0.DDc), and `polarGalois`, `pshSymm`,
+`b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton` proved. Support: `rootSite`,
 `leafSite` and `theorem2Formula`. Supplied here: nothing. Generated here: nothing.
@@ -339,7 +343,12 @@ none; without the second, its `≃_c` would hold because both sides fail every t
 on this domain: an R_c-shaped `f` has one input and one output ray in each star, so every cut ray
 meets a wire, each diagram class is one star of `f` (two, one from each copy, for `f ⅋ f`) with its
 wires and the copy or the discard, nothing is frozen, and the actualised payloads keep their
-sorts. -/
+sorts.
+
+Proved in wave 2: `copyLawExecutions_holds`, in `CaseTyped.CopyLawExecutions`, for every
+representative and every principal solution that `IsExecution` admits. Under `D`, not `D_c`, the
+classes are as expected; for `f ⅋ f` the two copies carry the same star of `f`, since the split
+shape that `RcShaped` asks keeps the input guards of two stars from unifying. -/
 def copyLawExecutions : Prop :=
   HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
