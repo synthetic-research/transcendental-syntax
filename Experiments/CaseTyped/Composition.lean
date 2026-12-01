@@ -42,8 +42,15 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 - *Lemma A for every execution* (`composite_execution`): a case-defined arrow `A → C` with relation
   `R_g ∘ R_f`. Its guards are disjoint in VDT's per-input wording (R6): a closed input that two
   guards share is related through one star of `f` (`arrow_guards_apart`) to one output (`R_f` is
-  functional, `caseArrow_functional`), which meets one guard of `g`. Nothing is frozen
+  functional, `caseArrow_functional`), which meets one guard of `g`. That argument needs only `R_f`
+  functional, not determinacy: `composite_execution_shaped` proves, for R_c-shaped members with
+  `R_f` functional, every execution an R_c-shaped member with relation `R_g ∘ R_f`; determinacy is
+  added from `f`'s and `g`'s (`composite_execution_vars`). Nothing is frozen
   (`composite_nothing_frozen`).
+- *The lift to the members satisfying the copy law* (`composite_copyMembers`; DT report ll.
+  330–332, "Composition by execution is well defined on these classes"): for R_c-shaped members `f`
+  and `g` with functional relations, every composite is `≃_c` to every composite of case-defined
+  `f₁ ≃_c f` and `g₁ ≃_c g`, which exist (`f°`, `g°`, by `equivC_caseArrow_iff`).
 - *The identity* `[+i(x), −o(x)]` (`Fixtures.idArrow`, `idArrow_eq_listStar`) is a case-defined
   arrow (`caseArrow_idArrow`) whose relation is the diagonal of the values (`arrowRel_idArrow`).
 - *The targets*: `compositionExecutions_holds`, `compositionLemmaA_holds`, and, from Lemma A and
@@ -74,9 +81,9 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   `rootIn`).
 
 **What is not claimed.**
-- *Optional parts of the task, not done here*: the lift to every R_c-shaped member satisfying the
-  copy law (DT's "these classes", through `f°`), and the hom-sets as functions `V_A → V_B`, toward
-  TFa's `M_c^gen ≃ FinSet_{≠∅}`.
+- *The hom-sets as functions* `V_A → V_B`, toward TFa's `M_c^gen ≃ FinSet_{≠∅}`: the map from
+  classes to relations is injective (D1-b) and respects composition and identities (Lemma A,
+  `arrowRel_idArrow`), but that every function is realised is D1-c's realisation, not here.
 - That executions are unique up to presentation; T3 (a)'s count of saturated diagrams; T3 (d)'s
   associativity, and TFb's units, up to `~ps`: the laws are up to `≃_c` only.
 - Composition of members that are not case-defined: candidates that are not determinate, generic
@@ -105,14 +112,16 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 `SiteRelocation.relocate`'s renaming of colours (`SiteRelocation.colourMap`, by `Exists.choose`), so
 by `compositeUnion` and every lemma that mentions it; through `freezeRay` in the output stars; by
 the generic execution lemmas (by cases on validity, and `supportBelow_of_keys`); and through IC6 and
-D1-b in `caseArrow_idArrow` and the five `_holds` theorems: 47 of the 60 public declarations.
+D1-b in `caseArrow_idArrow`, `composite_copyMembers` and the five `_holds` theorems: 50 of the 63
+public declarations.
 Choice-free: `compositeRelocations_root`, `oneCutSlot_second`, `compositeSite`,
 `compositeSite_cases`, `plainTerm_sortedGrounding_gen`, `arrow_star_payload_eq`,
 `not_cutSites_composite`, `compositeChoice`, `idArrow_eq_listStar`, `idArrow_apply`,
 `rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`.
 
-**Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems, `composite_execution`
-and `composite_nothing_frozen` (G1.comp, given S0.* and S1.wire, with L.hMGU for
+**Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems,
+`composite_execution`, `composite_execution_shaped`, `composite_copyMembers` and
+`composite_nothing_frozen` (G1.comp, given S0.* and S1.wire, with L.hMGU for
 `compositionExecutions_holds`), and `caseArrow_idArrow` (G1.comp). Support, proved: every other
 declaration (S0.exec for the cut union, its chain, diagrams and executions; S0.universe for the
 sorting; S0.sequent for the stars' shape, relation and variables; S0.pres for the grounding).
