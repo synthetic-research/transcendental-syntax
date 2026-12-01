@@ -454,4 +454,799 @@ theorem typeMembers_holds : typeMembers := by
       (LocalisedStellar.ErasedEquivalent.refl _)).mpr
       (psh_point_coPoint ht ((coPoints_iff_testsOf_basis T).mpr hT))
 
+/-! ## The arrows' sequent `⊢ A^⊥, B`: its placement and its location -/
+
+section ArrowPlacement
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+
+/-- **The arrows' input and output sites are distinct** (support; ledger S0.sequent). -/
+theorem rootSite_zero_ne_one : rootSite 0 ≠ rootSite 1 := by
+  intro h
+  injection h with h
+  injection h with h
+  exact absurd h (by decide)
+
+/-- **The sites of `⊢ A^⊥, B`** (support; ledger S0.sequent): the two roots. -/
+theorem placedSites_arrowPlacement (ℓ : StableSite) :
+    placedSites (arrowPlacement a b) ℓ ↔ ℓ = rootSite 0 ∨ ℓ = rootSite 1 := by
+  constructor
+  · rintro ⟨c, hc, h⟩
+    simp only [arrowPlacement, rootPlacement, List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl
+    · exact .inl h
+    · exact .inr h
+  · rintro (rfl | rfl)
+    · exact ⟨(.atom a, (0, [])), List.mem_cons_self, rfl⟩
+    · exact ⟨(.negAtom b, (1, [])), List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩
+
+/-- **Members of `⊢ A^⊥, B` carry `+` at its input** (support; ledger S0.sequent), `A^⊥` at
+`(0, [])`. -/
+theorem placedSign_arrowPlacement_input :
+    placedSign (arrowPlacement a b) (rootSite 0) = true := rfl
+
+/-- **And `−` at its output** (support; ledger S0.sequent), `B` at `(1, [])`. -/
+theorem placedSign_arrowPlacement_output :
+    placedSign (arrowPlacement a b) (rootSite 1) = false := rfl
+
+/-- **The input site of `⊢ A^⊥, B` is its first root** (support; ledger S0.sequent). -/
+theorem inputSite_arrowPlacement {ℓ : StableSite} :
+    InputSite (arrowPlacement a b) ℓ ↔ ℓ = rootSite 0 := by
+  unfold InputSite
+  rw [placedSites_arrowPlacement]
+  constructor
+  · rintro ⟨h | rfl, hs⟩
+    · exact h
+    · rw [placedSign_arrowPlacement_output] at hs
+      cases hs
+  · rintro rfl
+    exact ⟨.inl rfl, placedSign_arrowPlacement_input⟩
+
+/-- **The location of `⊢ A^⊥, B`** (support; ledger S0.interface): `{(0, []) : A, (1, []) : B}`. -/
+theorem arrowLocation_eq (ha : κ a = some A) (hb : κ b = some B) :
+    arrowLocation κ a b =
+      (Location.single (rootSite 0) A).union ((Location.single (rootSite 1) B).union .empty) := by
+  show (formulaLocation κ (.atom a) (0, [])).union
+    ((formulaLocation κ (.negAtom b) (1, [])).union .empty) = _
+  rw [(formulaLocation_literal ha _).1, (formulaLocation_literal hb _).2]
+  rfl
+
+/-- **Its sites** (support; ledger S0.interface). -/
+theorem arrowLocation_sites (ha : κ a = some A) (hb : κ b = some B) {ℓ : StableSite} :
+    (arrowLocation κ a b).sites ℓ ↔ ℓ = rootSite 0 ∨ ℓ = rootSite 1 := by
+  rw [arrowLocation_eq ha hb]
+  show ℓ = rootSite 0 ∨ ℓ = rootSite 1 ∨ False ↔ _
+  rw [or_false]
+
+/-- **The input's sort** (support; ledger S0.interface). -/
+theorem arrowLocation_sortAt_input (ha : κ a = some A) (hb : κ b = some B) :
+    (arrowLocation κ a b).sortAt (rootSite 0) = some A := by
+  rw [arrowLocation_eq ha hb]
+  show (if rootSite 0 = rootSite 0 then some A else none).or
+    ((if rootSite 0 = rootSite 1 then some B else none).or none) = _
+  rw [ite_eq_left rfl]
+  rfl
+
+/-- **The output's sort** (support; ledger S0.interface). -/
+theorem arrowLocation_sortAt_output (ha : κ a = some A) (hb : κ b = some B) :
+    (arrowLocation κ a b).sortAt (rootSite 1) = some B := by
+  rw [arrowLocation_eq ha hb]
+  show (if rootSite 1 = rootSite 0 then some A else none).or
+    ((if rootSite 1 = rootSite 1 then some B else none).or none) = _
+  rw [ite_eq_right (Ne.symm rootSite_zero_ne_one), ite_eq_left rfl]
+  rfl
+
+/-- **Both roots are case-typed sites of `⊢ A^⊥, B`** (support; ledger S0.interface). -/
+theorem arrowLocation_isCaseTyped (ha : κ a = some A) (hb : κ b = some B) :
+    (arrowLocation κ a b).IsCaseTyped (rootSite 0) ∧
+      (arrowLocation κ a b).IsCaseTyped (rootSite 1) :=
+  ⟨⟨A, (arrowLocation_sites ha hb).mpr (.inl rfl), arrowLocation_sortAt_input ha hb⟩,
+    ⟨B, (arrowLocation_sites ha hb).mpr (.inr rfl), arrowLocation_sortAt_output ha hb⟩⟩
+
+end ArrowPlacement
+
+/-! ## Typing along a larger location -/
+
+section Mono
+
+variable {L L' : Location S}
+
+/-- **The sort of `{ℓ : τ}` at `ℓ`** (support; ledger S0.interface). -/
+theorem single_sortAt_self (ℓ : StableSite) (τ : CaseSort S.Base) :
+    (Location.single ℓ τ).sortAt ℓ = some τ :=
+  ite_eq_left rfl
+
+/-- **A ray typed at `L` is typed at a location that keeps `L`'s sites and sorts** (support; ledger
+S0.universe). -/
+theorem RayTyped.mono (hL : ∀ ℓ, L.sites ℓ → L'.sites ℓ ∧ L'.sortAt ℓ = L.sortAt ℓ)
+    {Γ : SortCtx S} {r : Term signature} (h : RayTyped S L Γ r) : RayTyped S L' Γ r := by
+  rcases h with ⟨b, ℓ, t, rfl, hs, hsort⟩ | hpad
+  · obtain ⟨hs', he⟩ := hL ℓ hs
+    exact .inl ⟨b, ℓ, t, rfl, hs', he ▸ hsort⟩
+  · exact .inr hpad
+
+/-- **A constellation typed at `L` is typed at a location that keeps `L`'s sites and sorts**
+(support; ledger S0.universe). -/
+theorem Typed.mono (hL : ∀ ℓ, L.sites ℓ → L'.sites ℓ ∧ L'.sortAt ℓ = L.sortAt ℓ)
+    {Φ : RawConstellation signature} (h : Typed S L Φ) : Typed S L' Φ := fun k s hs =>
+  let ⟨Γ, hΓ⟩ := h k s hs
+  ⟨Γ, fun i => (hΓ i).mono hL⟩
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+
+/-- **A constellation typed at the input's own location is typed at `⊢ A^⊥, B`** (support; ledger
+S0.universe). -/
+theorem Typed.arrow_input (ha : κ a = some A) (hb : κ b = some B)
+    {Φ : RawConstellation signature} (h : Typed S (Location.single (rootSite 0) A) Φ) :
+    Typed S (arrowLocation κ a b) Φ :=
+  h.mono fun ℓ hℓ => by
+    have hℓ' : ℓ = rootSite 0 := hℓ
+    subst hℓ'
+    exact ⟨(arrowLocation_sites ha hb).mpr (.inl rfl), (arrowLocation_sortAt_input ha hb).trans
+      (single_sortAt_self _ _).symm⟩
+
+/-- **A constellation typed at the output's own location is typed at `⊢ A^⊥, B`** (support; ledger
+S0.universe). -/
+theorem Typed.arrow_output (ha : κ a = some A) (hb : κ b = some B)
+    {Φ : RawConstellation signature} (h : Typed S (Location.single (rootSite 1) B) Φ) :
+    Typed S (arrowLocation κ a b) Φ :=
+  h.mono fun ℓ hℓ => by
+    have hℓ' : ℓ = rootSite 1 := hℓ
+    subst hℓ'
+    exact ⟨(arrowLocation_sites ha hb).mpr (.inr rfl), (arrowLocation_sortAt_output ha hb).trans
+      (single_sortAt_self _ _).symm⟩
+
+end Mono
+
+/-! ## The shape of a single-leaf arrow -/
+
+/-- **The shape of a single-leaf arrow from `i` to `o`** (support; ledger S0.sequent; B19, as R00's
+`AdmissibleShaped` gives it branch by branch): every site ray is a `+` ray at `i` or a `−` ray at
+`o`, every star holds one of each, and no star holds two rays of one sign at one site. Its other
+rays are pads. -/
+structure ArrowShape (i o : StableSite) (f : RawConstellation signature) : Prop where
+  /-- The site rays: `+` at the input, `−` at the output. -/
+  sign : ∀ {k p : Nat} {c : Bool} {ℓ : StableSite} {u : Term signature},
+    f.rayRef k p = some (LocalisedStellar.siteRay c ℓ u) → (c = true ∧ ℓ = i) ∨ (c = false ∧ ℓ = o)
+  /-- An input ray in every star. -/
+  input : ∀ k, Occurs f k → ∃ p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π)
+  /-- An output ray in every star. -/
+  output : ∀ k, Occurs f k → ∃ p t, f.rayRef k p = some (LocalisedStellar.siteRay false o t)
+  /-- One ray of each signed site in each star. -/
+  uniq : ∀ {k p p' : Nat} {c : Bool} {ℓ : StableSite} {u u' : Term signature},
+    f.rayRef k p = some (LocalisedStellar.siteRay c ℓ u) →
+    f.rayRef k p' = some (LocalisedStellar.siteRay c ℓ u') → p = p'
+
+section Shape
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **The constellation of one star of `f`** (support; ledger S0.sequent): `f`'s star `k`, and
+nothing else; with two stars or more it keeps one alternative of the split at the input. -/
+def starBranch (f : RawConstellation signature) (k : Nat) : RawConstellation signature :=
+  fun j => if j = k then f k else none
+
+theorem starBranch_self (f : RawConstellation signature) (k : Nat) : starBranch f k k = f k :=
+  ite_eq_left rfl
+
+theorem rayRef_starBranch_self (f : RawConstellation signature) (k p : Nat) :
+    (starBranch f k).rayRef k p = f.rayRef k p := by
+  unfold RawConstellation.rayRef
+  rw [starBranch_self]
+
+theorem starBranch_eq_none {f : RawConstellation signature} {k j : Nat} (h : j ≠ k) :
+    starBranch f k j = none :=
+  ite_eq_right h
+
+/-- **Each star of an R_c-shaped arrow holds a `+` ray at the input** (support; ledger
+S0.sequent): one input leaf per star, and the input is `(0, [])`. -/
+theorem holdsPlusAt_input (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} (hk : Occurs f k) :
+    HoldsPlusAt f k (rootSite 0) := by
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+  obtain ⟨p, ⟨ℓ, t, hℓ, he⟩, -⟩ := hf.oneInput k s hs
+  rw [inputSite_arrowPlacement] at hℓ
+  subst hℓ
+  exact ⟨p.val, t, by rw [LocalisedStellar.rayRef_of_some hs, dite_eq_left p.isLt, he]⟩
+
+/-- **The alternatives of an R_c-shaped arrow** (support; ledger S0.H3c): its stars, at the input,
+when it has two stars or more. -/
+theorem isAlternative_arrow_iff (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} {d : StableSite} :
+    IsAlternative (arrowLocation κ a b) f k d ↔
+      d = rootSite 0 ∧ Occurs f k ∧ ∃ k', k' ≠ k ∧ Occurs f k' := by
+  constructor
+  · intro h
+    have hd := inputSite_arrowPlacement.mp (hf.splitsAtInputs k d h)
+    obtain ⟨-, ⟨p, u, hp⟩, k', hk', ⟨p', u', hp'⟩⟩ := h
+    exact ⟨hd, RawConstellation.isSome_of_rayRef hp, k', hk', RawConstellation.isSome_of_rayRef hp'⟩
+  · rintro ⟨rfl, hk, k', hk', hk'o⟩
+    exact ⟨⟨A, (arrowLocation_sites ha hb).mpr (.inl rfl), arrowLocation_sortAt_input ha hb⟩,
+      holdsPlusAt_input hf hk, k', hk', holdsPlusAt_input hf hk'o⟩
+
+/-- **One star of an R_c-shaped arrow is a branch** (support; ledger S0.sequent): every star that
+is no alternative is the star itself, and of the split at the input it keeps one alternative. -/
+theorem isBranch_starBranch (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} (hk : Occurs f k) :
+    IsBranch (arrowLocation κ a b) f (starBranch f k) := by
+  have halt : ∀ {j : Nat} {d : StableSite}, IsAlternative (arrowLocation κ a b) f j d ↔
+      d = rootSite 0 ∧ Occurs f j ∧ ∃ k', k' ≠ j ∧ Occurs f k' :=
+    fun {j d} => isAlternative_arrow_iff (k := j) (d := d) ha hb hf
+  refine ⟨fun j => ?_, fun j hj => ?_, fun j d hj => ?_, fun j j' d hj hj' hb₁ hb₂ => ?_⟩
+  · by_cases h : j = k
+    · subst h
+      exact .inl (starBranch_self f j)
+    · exact .inr (starBranch_eq_none h)
+  · by_cases h : j = k
+    · subst h
+      exact starBranch_self f j
+    · rw [starBranch_eq_none h]
+      cases hfj : f j with
+      | none => rfl
+      | some s =>
+          exact (hj ⟨rootSite 0, halt.mpr ⟨rfl, by unfold Occurs; rw [hfj]; rfl, k, Ne.symm h, hk⟩⟩).elim
+  · obtain ⟨rfl, hjo, k', hk', hk'o⟩ := halt.mp hj
+    refine ⟨k, halt.mpr ⟨rfl, hk, ?_⟩, starBranch_self f k⟩
+    by_cases h : j = k
+    · subst h
+      exact ⟨k', hk', hk'o⟩
+    · exact ⟨j, h, hjo⟩
+  · have hjk : j = k := by
+      apply Classical.byContradiction
+      intro h
+      rw [starBranch_eq_none h] at hb₁
+      have := (halt.mp hj).2.1
+      unfold Occurs at this; rw [← hb₁] at this
+      cases this
+    have hj'k : j' = k := by
+      apply Classical.byContradiction
+      intro h
+      rw [starBranch_eq_none h] at hb₂
+      have := (halt.mp hj').2.1
+      unfold Occurs at this; rw [← hb₂] at this
+      cases this
+    exact hjk.trans hj'k.symm
+
+/-- **An R_c-shaped arrow `A → B` has the shape of a single-leaf arrow** (support; ledger
+S0.sequent; B19): each star is a branch (`isBranch_starBranch`), so admissible-shaped in R00's
+sense: located at the two leaves, each site ray of the members' sign there (`+` at the input, `−`
+at the output), at most one at each, and one at each. -/
+theorem arrowShape_of_rcShaped (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) : ArrowShape (rootSite 0) (rootSite 1) f where
+  sign {k p c ℓ u} h := by
+    have hk : Occurs f k := RawConstellation.isSome_of_rayRef h
+    have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
+    have h' : (starBranch f k).rayRef k p = some (LocalisedStellar.siteRay c ℓ u) := by
+      rw [rayRef_starBranch_self]; exact h
+    have hc := hB.sign h'
+    rcases hB.located k p _ h' with ⟨c', ℓ', u', hℓ', -, he⟩ | hpad
+    · obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      rcases (placedSites_arrowPlacement ℓ).mp hℓ' with rfl | rfl
+      · exact .inl ⟨hc.trans placedSign_arrowPlacement_input, rfl⟩
+      · exact .inr ⟨hc.trans placedSign_arrowPlacement_output, rfl⟩
+    · exact absurd hpad LocalisedStellar.siteRay_not_plain
+  input k hk := by
+    have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
+    obtain ⟨k', p, π, hp⟩ := hB.cover (rootSite 0) ((placedSites_arrowPlacement _).mpr (.inl rfl))
+    have hk' : k' = k := by
+      apply Classical.byContradiction
+      intro h
+      have := RawConstellation.isSome_of_rayRef hp
+      unfold RawConstellation.rayRef at hp
+      rw [starBranch_eq_none h] at hp
+      cases hp
+    subst hk'
+    rw [rayRef_starBranch_self, placedSign_arrowPlacement_input] at hp
+    exact ⟨p, π, hp⟩
+  output k hk := by
+    have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
+    obtain ⟨k', p, t, hp⟩ := hB.cover (rootSite 1) ((placedSites_arrowPlacement _).mpr (.inr rfl))
+    have hk' : k' = k := by
+      apply Classical.byContradiction
+      intro h
+      unfold RawConstellation.rayRef at hp
+      rw [starBranch_eq_none h] at hp
+      cases hp
+    subst hk'
+    rw [rayRef_starBranch_self, placedSign_arrowPlacement_output] at hp
+    exact ⟨p, t, hp⟩
+  uniq {k p p' c ℓ u u'} h h' := by
+    have hk : Occurs f k := RawConstellation.isSome_of_rayRef h
+    have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
+    have h₁ : (starBranch f k).rayRef k p = some (LocalisedStellar.siteRay c ℓ u) := by
+      rw [rayRef_starBranch_self]; exact h
+    have h₂ : (starBranch f k).rayRef k p' = some (LocalisedStellar.siteRay c ℓ u') := by
+      rw [rayRef_starBranch_self]; exact h'
+    have hc := hB.sign h₁
+    rw [hc] at h₁ h₂
+    exact congrArg Prod.snd (hB.uniq.eq h₁ h₂)
+
+end Shape
+
+/-! ## Skeleton keys and labels, read off the rays -/
+
+section Keys
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **The key of a ray of an alternative is its bundle** (support; ledger S0.H3c). -/
+theorem skelOf_eq_bundle (hs : OneSplit L M T) {n p : Nat} {d : StableSite} {b : Bool}
+    {ℓ : StableSite} {t : Term signature} {K : SkelKey} (hd : AltIn L M T n d)
+    (hr : (pairUnion M T).rayRef n p = some (LocalisedStellar.siteRay b ℓ t))
+    (hK : SkelOf L M T n p K) : K = .bundle (sideOf n) d ℓ b := by
+  rcases hK with ⟨d', hd', b', ℓ', t', hr', rfl⟩ | ⟨hn, -⟩
+  · rw [hr] at hr'
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr')
+    rw [hs _ _ _ hd' hd]
+  · exact (hn ⟨d, hd⟩).elim
+
+/-- **Two site rays with one key have one sign and one site** (support; ledger S0.H3c): a bundle
+records them, and a ray is its own key. -/
+theorem sign_site_eq_of_skelOf {n p n' p' : Nat} {K : SkelKey} (hK : SkelOf L M T n p K)
+    (hK' : SkelOf L M T n' p' K) {b b' : Bool} {ℓ ℓ' : StableSite} {t t' : Term signature}
+    (hr : (pairUnion M T).rayRef n p = some (LocalisedStellar.siteRay b ℓ t))
+    (hr' : (pairUnion M T).rayRef n' p' = some (LocalisedStellar.siteRay b' ℓ' t')) :
+    b = b' ∧ ℓ = ℓ' := by
+  rcases hK with ⟨d, -, b₁, ℓ₁, t₁, hr₁, rfl⟩ | ⟨-, rfl⟩ <;>
+    rcases hK' with ⟨d', -, b₂, ℓ₂, t₂, hr₂, he⟩ | ⟨-, he⟩
+  · rw [hr] at hr₁
+    rw [hr'] at hr₂
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr₁)
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr₂)
+    injection he with _ _ hℓ hb
+    exact ⟨hb, hℓ⟩
+  · cases he
+  · cases he
+  · injection he with hn hp
+    subst hn hp
+    rw [hr] at hr'
+    obtain ⟨hb, hℓ, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr')
+    exact ⟨hb, hℓ⟩
+
+/-- **Two stars with one label are one star, or alternatives of one side's split** (support; ledger
+S0.psh). -/
+theorem eq_or_altIn_of_vertexLabelOf {n n' : Nat} {V : VertexLabel}
+    (h : VertexLabelOf L M T n V) (h' : VertexLabelOf L M T n' V) :
+    n = n' ∨ ∃ d, AltIn L M T n d ∧ AltIn L M T n' d ∧ sideOf n = sideOf n' := by
+  rcases h with ⟨d, hd, rfl⟩ | ⟨-, rfl⟩ <;> rcases h' with ⟨d', hd', he⟩ | ⟨-, he⟩
+  · injection he with hs hdd
+    subst hdd
+    exact .inr ⟨d, hd, hd', hs⟩
+  · cases he
+  · cases he
+  · injection he with he
+    exact .inl he
+
+/-- **Every site ray has a key**, classically (support; ledger S0.H3c): whether its star is an
+alternative is decided by excluded middle. -/
+theorem exists_skelOf_of_siteRay {n p : Nat} {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (hr : (pairUnion M T).rayRef n p = some (LocalisedStellar.siteRay b ℓ t)) :
+    ∃ K, SkelOf L M T n p K := by
+  by_cases h : ∃ d, AltIn L M T n d
+  · obtain ⟨d, hd⟩ := h
+    exact ⟨_, .inl ⟨d, hd, b, ℓ, t, hr, rfl⟩⟩
+  · exact ⟨_, .inr ⟨h, rfl⟩⟩
+
+/-- **The member's side** (support; ledger S0.H3c): its stars are at the even indices. -/
+theorem sideOf_two_mul (k : Nat) : sideOf (2 * k) = false := by
+  unfold sideOf
+  rw [Nat.mul_mod_right]
+  rfl
+
+/-- **The test's side, at `4j + 3`** (support; ledger S0.H3c). -/
+theorem sideOf_four_mul_add_three (j : Nat) : sideOf (4 * j + 3) = true := by
+  unfold sideOf
+  rw [show (4 * j + 3) % 2 = 1 by omega]
+  rfl
+
+/-- **A port of a diagram that a link reaches holds a ray with a partner** (support; ledger
+S0.duality): the converse of `linkable_of_hasPartner`. -/
+theorem hasPartner_of_linkable {δ : PairDiagram L M T} {v : Fin δ.graph.vertexCount} {p : Nat}
+    (h : δ.Linkable ⟨v, p⟩) : HasPartner L (pairUnion M T) (δ.map.vertex v) p := by
+  obtain ⟨out, d, hv, hp⟩ := h
+  cases out
+  · change d.target = δ.map.vertex v at hv
+    change d.right.index.val = p at hp
+    rw [← hv, ← hp]
+    exact ⟨d.source, d.left.index.val, _, _, d.right.rayRef_eq, d.left.rayRef_eq, d.link.symm⟩
+  · change d.source = δ.map.vertex v at hv
+    change d.left.index.val = p at hp
+    rw [← hv, ← hp]
+    exact ⟨d.target, d.right.index.val, _, _, d.left.rayRef_eq, d.right.rayRef_eq, d.link⟩
+
+end Keys
+
+/-! ## An arrow against a point and consumers
+
+The tests of `⊢ A^⊥, B` are, up to `~E`, a point `[−i(x)]` at the input with consumers `G` at the
+output (`G` empty for the co-point `∅`): `pointConsumers i o x G`. In `f ⊎ ([−i(x)] ⊎ G)` the
+member's stars are at the even indices, the point at `1`, and the `j`-th consumer at `4j + 3`. An
+input ray of `f` links only to the point's ray, and an output ray only to a consumer's: the skeleton
+is the path point – `f` – consumers. -/
+
+/-- **A point at `i` with consumers at `o`** (support; ledger S0.sequent): `[−i(x)] ⊎ G`, the tests
+of an arrow's sequent in normal form. -/
+abbrev pointConsumers (i o : StableSite) (x : Term signature) (G : GuardFamily S) :
+    RawConstellation signature :=
+  (point i x).disjointUnion (familyConsumers o G)
+
+section ArrowPair
+
+variable {L : Location S} {i o : StableSite} {f : RawConstellation signature}
+  {x : Term signature} {G : GuardFamily S}
+
+/-- **The rays of `[−i(x)] ⊎ G`** (support; ledger S0.pres). -/
+theorem rayRef_pointConsumers {m p : Nat} {r : Term signature}
+    (h : (pointConsumers i o x G).rayRef m p = some r) :
+    (m = 0 ∧ p = 0 ∧ r = LocalisedStellar.siteRay false i x) ∨
+      (m % 2 = 1 ∧ p = 0 ∧ ∃ hj : m / 2 < G.length,
+        r = LocalisedStellar.siteRay true o (G[m / 2]'hj).2) := by
+  rcases LocalisedStellar.rayRef_oneRay_union h with h0 | ⟨hm, h1⟩
+  · exact .inl h0
+  · obtain ⟨rfl, hj, rfl⟩ := rayRef_familyConsumers h1
+    exact .inr ⟨hm, rfl, hj, rfl⟩
+
+/-- **The rays of `f ⊎ ([−i(x)] ⊎ G)`** (support; ledger S0.pres): `f`'s at the even stars, the
+point's at `(1, 0)`, and the `j`-th consumer's at `(4j + 3, 0)`. -/
+theorem rayRef_arrowPair {n p : Nat} {r : Term signature}
+    (h : (pairUnion f (pointConsumers i o x G)).rayRef n p = some r) :
+    (n % 2 = 0 ∧ f.rayRef (n / 2) p = some r) ∨
+      (n = 1 ∧ p = 0 ∧ r = LocalisedStellar.siteRay false i x) ∨
+      ∃ j, n = 4 * j + 3 ∧ p = 0 ∧ ∃ hj : j < G.length,
+        r = LocalisedStellar.siteRay true o (G[j]'hj).2 := by
+  rw [rayRef_pairUnion] at h
+  by_cases hn : n % 2 = 0
+  · rw [ite_eq_left hn] at h
+    exact .inl ⟨hn, h⟩
+  · rw [ite_eq_right hn] at h
+    rcases rayRef_pointConsumers h with ⟨h0, rfl, rfl⟩ | ⟨hm, rfl, hj, rfl⟩
+    · exact .inr (.inl ⟨by omega, rfl, rfl⟩)
+    · exact .inr (.inr ⟨n / 2 / 2, by omega, rfl, hj, rfl⟩)
+
+theorem rayRef_arrowPair_point :
+    (pairUnion f (pointConsumers i o x G)).rayRef 1 0 =
+      some (LocalisedStellar.siteRay false i x) :=
+  (rayRef_pairUnion_odd f _ 0 0).trans LocalisedStellar.rayRef_oneRay_union_zero
+
+theorem rayRef_arrowPair_consumer {j : Nat} (hj : j < G.length) :
+    (pairUnion f (pointConsumers i o x G)).rayRef (4 * j + 3) 0 =
+      some (LocalisedStellar.siteRay true o (G[j]'hj).2) := by
+  rw [show 4 * j + 3 = 2 * (2 * j + 1) + 1 by omega, rayRef_pairUnion_odd,
+    LocalisedStellar.rayRef_oneRay_union_odd]
+  exact rayRef_familyConsumers_of_lt hj
+
+/-- **The stars of `f ⊎ ([−i(x)] ⊎ G)`** (support; ledger S0.pres). -/
+theorem occurs_arrowPair {n : Nat} (h : Occurs (pairUnion f (pointConsumers i o x G)) n) :
+    (n % 2 = 0 ∧ Occurs f (n / 2)) ∨ n = 1 ∨ ∃ j, n = 4 * j + 3 ∧ j < G.length := by
+  rcases occurs_pairUnion_cases h with h0 | ⟨hn, h1⟩
+  · exact .inl h0
+  · rcases occurs_pairUnion_cases h1 with ⟨hm, h2⟩ | ⟨hm, h2⟩
+    · have := RawConstellation.ofList_isSome_iff.mp h2
+      simp only [List.length_singleton] at this
+      exact .inr (.inl (by omega))
+    · exact .inr (.inr ⟨n / 2 / 2, by omega, occurs_familyConsumers.mp h2⟩)
+
+/-- **The partners of `f ⊎ ([−i(x)] ⊎ G)`** (support; ledger S0.duality), for an arrow from `i` to
+`o`: an input ray of `f` and the point's ray, or an output ray of `f` and a consumer's ray, each way
+round. -/
+theorem partnerC_arrowPair (hio : i ≠ o) (hf : ArrowShape i o f) {n p m q : Nat}
+    (h : PartnerC L (pairUnion f (pointConsumers i o x G)) n p m q) :
+    (n % 2 = 0 ∧ (∃ π, f.rayRef (n / 2) p = some (LocalisedStellar.siteRay true i π)) ∧
+        m = 1 ∧ q = 0) ∨
+      (n = 1 ∧ p = 0 ∧ m % 2 = 0 ∧
+        ∃ π, f.rayRef (m / 2) q = some (LocalisedStellar.siteRay true i π)) ∨
+      (n % 2 = 0 ∧ (∃ t, f.rayRef (n / 2) p = some (LocalisedStellar.siteRay false o t)) ∧
+        ∃ j, m = 4 * j + 3 ∧ q = 0 ∧ j < G.length) ∨
+      ((∃ j, n = 4 * j + 3 ∧ p = 0 ∧ j < G.length) ∧ m % 2 = 0 ∧
+        ∃ t, f.rayRef (m / 2) q = some (LocalisedStellar.siteRay false o t)) := by
+  obtain ⟨xr, yr, hx, hy, c, ℓ, t, u, rfl, rfl, -, -, -⟩ := h
+  rcases rayRef_arrowPair hx with ⟨hn, hx'⟩ | ⟨rfl, rfl, he⟩ | ⟨j, rfl, rfl, hj, he⟩ <;>
+    rcases rayRef_arrowPair hy with ⟨hm, hy'⟩ | ⟨rfl, rfl, he'⟩ | ⟨j', rfl, rfl, hj', he'⟩
+  · rcases hf.sign hx' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      rcases hf.sign hy' with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · cases h1
+    · exact (hio h2).elim
+    · exact (hio h2.symm).elim
+    · cases h1
+  · obtain ⟨h1, rfl, -⟩ := LocalisedStellar.siteRay_inj he'
+    have hc : c = true := by cases c <;> first | rfl | cases h1
+    subst hc
+    exact .inl ⟨hn, ⟨t, hx'⟩, rfl, rfl⟩
+  · obtain ⟨h1, rfl, -⟩ := LocalisedStellar.siteRay_inj he'
+    have hc : c = false := by cases c <;> first | rfl | cases h1
+    subst hc
+    exact .inr (.inr (.inl ⟨hn, ⟨t, hx'⟩, j', rfl, rfl, hj'⟩))
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inl ⟨rfl, rfl, hm, u, hy'⟩)
+  · obtain ⟨h1, -, -⟩ := LocalisedStellar.siteRay_inj he
+    obtain ⟨h2, -, -⟩ := LocalisedStellar.siteRay_inj he'
+    subst h1
+    cases h2
+  · obtain ⟨-, h1, -⟩ := LocalisedStellar.siteRay_inj he
+    obtain ⟨-, h2, -⟩ := LocalisedStellar.siteRay_inj he'
+    exact (hio (h1.symm.trans h2)).elim
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inr (.inr ⟨⟨j, rfl, rfl, hj⟩, hm, u, hy'⟩))
+  · obtain ⟨-, h1, -⟩ := LocalisedStellar.siteRay_inj he
+    obtain ⟨-, h2, -⟩ := LocalisedStellar.siteRay_inj he'
+    exact (hio (h2.symm.trans h1)).elim
+  · obtain ⟨h1, -, -⟩ := LocalisedStellar.siteRay_inj he
+    obtain ⟨h2, -, -⟩ := LocalisedStellar.siteRay_inj he'
+    subst h1
+    cases h2
+
+/-- **The point's ray is a partner of every input ray** (support; ledger S0.duality). -/
+theorem partnerC_arrowPair_input (hct : L.IsCaseTyped i) (hx : PlainTerm x) {k p : Nat}
+    {π : Term signature} (h : f.rayRef k p = some (LocalisedStellar.siteRay true i π))
+    (hπ : PlainTerm π) : PartnerC L (pairUnion f (pointConsumers i o x G)) (2 * k) p 1 0 :=
+  ⟨_, _, (rayRef_pairUnion_even f _ k p).trans h, rayRef_arrowPair_point, true, i, π, x, rfl, rfl,
+    hπ, hx, .inl hct⟩
+
+/-- **A consumer's ray is a partner of every output ray** (support; ledger S0.duality). -/
+theorem partnerC_arrowPair_output (hct : L.IsCaseTyped o) {k p j : Nat} {t : Term signature}
+    (h : f.rayRef k p = some (LocalisedStellar.siteRay false o t)) (ht : PlainTerm t)
+    (hj : j < G.length) (hg : PlainTerm (G[j]'hj).2) :
+    PartnerC L (pairUnion f (pointConsumers i o x G)) (2 * k) p (4 * j + 3) 0 :=
+  ⟨_, _, (rayRef_pairUnion_even f _ k p).trans h, rayRef_arrowPair_consumer hj, false, o, t, _, rfl,
+    rfl, ht, hg, .inl hct⟩
+
+/-- **The test's `+` rays are the consumers'** (support; ledger S0.H3c). -/
+theorem holdsPlusAt_pointConsumers {m : Nat} {d : StableSite} :
+    HoldsPlusAt (pointConsumers i o x G) m d ↔ d = o ∧ m % 2 = 1 ∧ m / 2 < G.length := by
+  constructor
+  · rintro ⟨p, u, h⟩
+    rcases rayRef_pointConsumers h with ⟨-, -, he⟩ | ⟨hm, -, hj, he⟩
+    · cases (LocalisedStellar.siteRay_inj he).1
+    · exact ⟨(LocalisedStellar.siteRay_inj he).2.1, hm, hj⟩
+  · rintro ⟨rfl, hm, hj⟩
+    have e : 2 * (m / 2) + 1 = m := by omega
+    have h := LocalisedStellar.rayRef_oneRay_union_odd (c := false) (ℓ := i) (s := x)
+      (Φ := familyConsumers d G) (m / 2) 0
+    rw [e] at h
+    exact ⟨0, _, h.trans (rayRef_familyConsumers_of_lt hj)⟩
+
+/-- **The test's star `m`, a consumer** (support; ledger S0.pres). -/
+theorem pointConsumers_of_odd {m : Nat} (hm : m % 2 = 1) (hj : m / 2 < G.length) :
+    pointConsumers i o x G m =
+      some (unaryStar (LocalisedStellar.siteRay true o (G[m / 2]'hj).2)) := by
+  have e : m = 2 * (m / 2) + 1 := by omega
+  show RawConstellation.disjointUnion _ _ m = _
+  conv => lhs; rw [e]
+  rw [RawConstellation.disjointUnion_odd]
+  exact familyConsumers_of_lt hj
+
+/-- **The test's splits are well-shaped** (support; ledger S0.H3c): its alternatives are the
+consumers, at `o`, with one guard each, pairwise non-unifiable, and even profiles. -/
+theorem splitsWellShaped_pointConsumers (hct : L.IsCaseTyped o) (hdisj : DisjointFamily S G)
+    (hG : ∀ g ∈ G, PlainTerm g.2) : SplitsWellShaped L (pointConsumers i o x G) := by
+  have hguard : ∀ {m d p g}, GuardAt (pointConsumers i o x G) m d p g →
+      p = 0 ∧ m % 2 = 1 ∧ ∃ hj : m / 2 < G.length, g = (G[m / 2]'hj).2 := by
+    intro m d p g h
+    rcases rayRef_pointConsumers h with ⟨-, -, he⟩ | ⟨hm, rfl, hj, he⟩
+    · cases (LocalisedStellar.siteRay_inj he).1
+    · exact ⟨rfl, hm, hj, (LocalisedStellar.siteRay_inj he).2.2⟩
+  have hsite : ∀ {m d}, IsAlternative L (pointConsumers i o x G) m d → d = o :=
+    fun h => (holdsPlusAt_pointConsumers.mp h.2.1).1
+  refine ⟨fun m d _ p p' g g' h h' => (hguard h).1.trans (hguard h').1.symm, ?_,
+    fun m d d' h h' => (hsite h).trans (hsite h').symm, ?_⟩
+  · intro m m' d _ _ hne p p' g g' h h'
+    obtain ⟨-, hm, hj, rfl⟩ := hguard h
+    obtain ⟨-, hm', hj', rfl⟩ := hguard h'
+    have hne' : m / 2 ≠ m' / 2 := fun e => hne (by omega)
+    rcases Nat.lt_or_ge (m / 2) (m' / 2) with hlt | hge
+    · exact List.pairwise_iff_getElem.mp hdisj _ _ hj hj' hlt
+    · exact fun hu => List.pairwise_iff_getElem.mp hdisj _ _ hj' hj (by omega) hu.symm
+  · intro m m' d s s' h h' hs hs'
+    obtain ⟨-, hm, hj⟩ := holdsPlusAt_pointConsumers.mp h.2.1
+    obtain ⟨-, hm', hj'⟩ := holdsPlusAt_pointConsumers.mp h'.2.1
+    rw [pointConsumers_of_odd hm hj] at hs
+    rw [pointConsumers_of_odd hm' hj'] at hs'
+    cases hs
+    cases hs'
+    refine evenProfiles_of_agree (L := L) rfl fun p r r' hr hr' => ?_
+    rw [starRayAt_unaryStar hr, starRayAt_unaryStar hr']
+    exact .inr ⟨true, o, _, _, hct, hG _ (List.getElem_mem hj), hG _ (List.getElem_mem hj'), rfl,
+      rfl⟩
+
+/-- **The member's alternatives are at the input** (support; ledger S0.H3c). -/
+theorem eq_of_isAlternative_arrow (hf : ArrowShape i o f) {k : Nat} {d : StableSite}
+    (h : IsAlternative L f k d) : d = i := by
+  obtain ⟨-, ⟨p, u, hp⟩, -⟩ := h
+  rcases hf.sign hp with ⟨-, rfl⟩ | ⟨h1, -⟩
+  · rfl
+  · cases h1
+
+/-- **One split per star** (support; ledger S0.H3c): the member's at the input, the test's at the
+output. -/
+theorem oneSplit_arrowPair (hf : ArrowShape i o f) : OneSplit L f (pointConsumers i o x G) := by
+  rintro n d d' (⟨hn, hd⟩ | ⟨hn, hd⟩) (⟨hn', hd'⟩ | ⟨hn', hd'⟩)
+  · exact (eq_of_isAlternative_arrow hf hd).trans (eq_of_isAlternative_arrow hf hd').symm
+  · omega
+  · omega
+  · exact (holdsPlusAt_pointConsumers.mp hd.2.1).1.trans
+      (holdsPlusAt_pointConsumers.mp hd'.2.1).1.symm
+
+/-- **With a second star, a star of the member is an alternative at the input** (support; ledger
+S0.H3c). -/
+theorem altIn_arrowPair_member (hct : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' : Nat}
+    (hk : Occurs f k) (hk' : Occurs f k') (hne : k' ≠ k) :
+    AltIn L f (pointConsumers i o x G) (2 * k) i := by
+  refine .inl ⟨by omega, ?_⟩
+  rw [show 2 * k / 2 = k by omega]
+  obtain ⟨p, π, hp⟩ := hf.input k hk
+  obtain ⟨p', π', hp'⟩ := hf.input k' hk'
+  exact ⟨hct, ⟨p, π, hp⟩, k', hne, ⟨p', π', hp'⟩⟩
+
+/-- **With a second consumer, a consumer is an alternative at the output** (support; ledger
+S0.H3c). -/
+theorem altIn_arrowPair_consumer (hct : L.IsCaseTyped o) {j j' : Nat} (hj : j < G.length)
+    (hj' : j' < G.length) (hne : j' ≠ j) :
+    AltIn L f (pointConsumers i o x G) (4 * j + 3) o := by
+  refine .inr ⟨by omega, ?_⟩
+  rw [show (4 * j + 3) / 2 = 2 * j + 1 by omega]
+  refine ⟨hct, holdsPlusAt_pointConsumers.mpr ⟨rfl, by omega, by omega⟩, 2 * j' + 1,
+    fun e => hne (by omega), holdsPlusAt_pointConsumers.mpr ⟨rfl, by omega, by omega⟩⟩
+
+/-- **The point is no alternative** (support; ledger S0.H3c): it holds no `+` ray. -/
+theorem not_altIn_arrowPair_point (d : StableSite) :
+    ¬ AltIn L f (pointConsumers i o x G) 1 d := by
+  rintro (⟨h, -⟩ | ⟨-, -, h, -⟩)
+  · omega
+  · have := (holdsPlusAt_pointConsumers.mp h).2.1
+    omega
+
+/-- **The input rays of the member share one key** (support; ledger S0.H3c): one star has one
+input ray, and two stars are alternatives of the split at the input. -/
+theorem skelOf_input_eq (hct : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' p p' : Nat}
+    {π π' : Term signature} (h : f.rayRef k p = some (LocalisedStellar.siteRay true i π))
+    (h' : f.rayRef k' p' = some (LocalisedStellar.siteRay true i π')) {K K' : SkelKey}
+    (hK : SkelOf L f (pointConsumers i o x G) (2 * k) p K)
+    (hK' : SkelOf L f (pointConsumers i o x G) (2 * k') p' K') : K = K' := by
+  have hs := oneSplit_arrowPair (L := L) (x := x) (G := G) hf
+  by_cases hkk : k = k'
+  · subst hkk
+    obtain rfl := hf.uniq h h'
+    exact skelOf_unique hs hK hK'
+  · have hk := RawConstellation.isSome_of_rayRef h
+    have hk' := RawConstellation.isSome_of_rayRef h'
+    rw [skelOf_eq_bundle hs (altIn_arrowPair_member hct hf hk hk' (Ne.symm hkk))
+        ((rayRef_pairUnion_even f _ k p).trans h) hK,
+      skelOf_eq_bundle hs (altIn_arrowPair_member hct hf hk' hk hkk)
+        ((rayRef_pairUnion_even f _ k' p').trans h') hK']
+    rw [sideOf_two_mul, sideOf_two_mul]
+
+/-- **The output rays of the member share one key** (support; ledger S0.H3c). -/
+theorem skelOf_output_eq (hct : L.IsCaseTyped i) (hf : ArrowShape i o f) {k k' p p' : Nat}
+    {t t' : Term signature} (h : f.rayRef k p = some (LocalisedStellar.siteRay false o t))
+    (h' : f.rayRef k' p' = some (LocalisedStellar.siteRay false o t')) {K K' : SkelKey}
+    (hK : SkelOf L f (pointConsumers i o x G) (2 * k) p K)
+    (hK' : SkelOf L f (pointConsumers i o x G) (2 * k') p' K') : K = K' := by
+  have hs := oneSplit_arrowPair (L := L) (x := x) (G := G) hf
+  by_cases hkk : k = k'
+  · subst hkk
+    obtain rfl := hf.uniq h h'
+    exact skelOf_unique hs hK hK'
+  · have hk := RawConstellation.isSome_of_rayRef h
+    have hk' := RawConstellation.isSome_of_rayRef h'
+    rw [skelOf_eq_bundle hs (altIn_arrowPair_member hct hf hk hk' (Ne.symm hkk))
+        ((rayRef_pairUnion_even f _ k p).trans h) hK,
+      skelOf_eq_bundle hs (altIn_arrowPair_member hct hf hk' hk hkk)
+        ((rayRef_pairUnion_even f _ k' p').trans h') hK']
+    rw [sideOf_two_mul, sideOf_two_mul]
+
+/-- **The consumers' rays share one key** (support; ledger S0.H3c). -/
+theorem skelOf_consumer_eq (hct : L.IsCaseTyped o) (hf : ArrowShape i o f) {j j' : Nat}
+    (hj : j < G.length) (hj' : j' < G.length) {K K' : SkelKey}
+    (hK : SkelOf L f (pointConsumers i o x G) (4 * j + 3) 0 K)
+    (hK' : SkelOf L f (pointConsumers i o x G) (4 * j' + 3) 0 K') : K = K' := by
+  have hs := oneSplit_arrowPair (L := L) (x := x) (G := G) hf
+  by_cases hjj : j = j'
+  · subst hjj
+    exact skelOf_unique hs hK hK'
+  · rw [skelOf_eq_bundle hs (altIn_arrowPair_consumer hct hj hj' (Ne.symm hjj))
+        (rayRef_arrowPair_consumer hj) hK,
+      skelOf_eq_bundle hs (altIn_arrowPair_consumer hct hj' hj hjj)
+        (rayRef_arrowPair_consumer hj') hK']
+    rw [sideOf_four_mul_add_three, sideOf_four_mul_add_three]
+
+/-- **The point's key is its ray** (support; ledger S0.H3c). -/
+theorem skelOf_arrowPair_point {K : SkelKey} (hK : SkelOf L f (pointConsumers i o x G) 1 0 K) :
+    K = .ray 1 0 := by
+  rcases hK with ⟨d, hd, -⟩ | ⟨-, rfl⟩
+  · exact (not_altIn_arrowPair_point d hd).elim
+  · rfl
+
+/-- **The member's rays in the pair** (support; ledger S0.pres). -/
+theorem rayRef_arrowPair_of_even {n p : Nat} (hn : n % 2 = 0) :
+    (pairUnion f (pointConsumers i o x G)).rayRef n p = f.rayRef (n / 2) p := by
+  rw [rayRef_pairUnion, ite_eq_left hn]
+
+/-- **The partners of the pair, with the sign and site of the first ray** (support; ledger
+S0.duality): an input ray (`+` at `i`), the point's ray (`−` at `i`), an output ray (`−` at `o`)
+or a consumer's ray (`+` at `o`), each with its partners (`partnerC_arrowPair`). -/
+theorem partnerC_arrowPair_signed (hio : i ≠ o) (hf : ArrowShape i o f) {n p m q : Nat}
+    (h : PartnerC L (pairUnion f (pointConsumers i o x G)) n p m q) {b : Bool} {ℓ : StableSite}
+    {t : Term signature}
+    (hr : (pairUnion f (pointConsumers i o x G)).rayRef n p = some (LocalisedStellar.siteRay b ℓ t)) :
+    ((b = true ∧ ℓ = i) ∧ n % 2 = 0 ∧ m = 1 ∧ q = 0 ∧
+        ∃ π, f.rayRef (n / 2) p = some (LocalisedStellar.siteRay true i π)) ∨
+      ((b = false ∧ ℓ = i) ∧ n = 1 ∧ p = 0 ∧ m % 2 = 0 ∧
+        ∃ π, f.rayRef (m / 2) q = some (LocalisedStellar.siteRay true i π)) ∨
+      ((b = false ∧ ℓ = o) ∧ n % 2 = 0 ∧
+        (∃ t, f.rayRef (n / 2) p = some (LocalisedStellar.siteRay false o t)) ∧
+        ∃ c, m = 4 * c + 3 ∧ q = 0 ∧ c < G.length) ∨
+      ((b = true ∧ ℓ = o) ∧ (∃ c, n = 4 * c + 3 ∧ p = 0 ∧ c < G.length) ∧ m % 2 = 0 ∧
+        ∃ t, f.rayRef (m / 2) q = some (LocalisedStellar.siteRay false o t)) := by
+  rcases partnerC_arrowPair hio hf h with ⟨hn, ⟨π, hπ⟩, rfl, rfl⟩ | ⟨rfl, rfl, hm, hπ⟩ |
+      ⟨hn, ⟨t', ht'⟩, hc⟩ | ⟨⟨c, rfl, rfl, hc⟩, hm, ht'⟩
+  · rw [rayRef_arrowPair_of_even hn, hπ] at hr
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr)
+    exact .inl ⟨⟨rfl, rfl⟩, hn, rfl, rfl, π, hπ⟩
+  · rw [rayRef_arrowPair_point] at hr
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr)
+    exact .inr (.inl ⟨⟨rfl, rfl⟩, rfl, rfl, hm, hπ⟩)
+  · rw [rayRef_arrowPair_of_even hn, ht'] at hr
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr)
+    exact .inr (.inr (.inl ⟨⟨rfl, rfl⟩, hn, ⟨t', ht'⟩, hc⟩))
+  · rw [rayRef_arrowPair_consumer hc] at hr
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj hr)
+    exact .inr (.inr (.inr ⟨⟨rfl, rfl⟩, ⟨c, rfl, rfl, hc⟩, hm, ht'⟩))
+
+/-- **H3_c on the pair** (support; ledger S0.H3c): the splits are the member's at the input and
+the consumers' at the output (`splitsWellShaped_pointConsumers`); rays with one key have one sign
+and site (`sign_site_eq_of_skelOf`), so are of one kind, whose partners share a key: the point's
+ray, or the input rays, the output rays or the consumers' rays (`skelOf_input_eq`,
+`skelOf_output_eq`, `skelOf_consumer_eq`); and a ray meets each star in one ray at most. -/
+theorem h3c_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) (hfs : SplitsWellShaped L f) (hdisj : DisjointFamily S G)
+    (hG : ∀ g ∈ G, PlainTerm g.2) : H3c L f (pointConsumers i o x G) := by
+  refine ⟨hfs, splitsWellShaped_pointConsumers hcto hdisj hG, ?_, ?_⟩
+  · intro k p k' p' j q j' q' K K₁ K₂ hK hK' hP hP' hK₁ hK₂
+    obtain ⟨_, _, hr, -, b, ℓ, t, u, rfl, -, -⟩ := id hP
+    obtain ⟨_, _, hr', -, b', ℓ', t', u', rfl, -, -⟩ := id hP'
+    obtain ⟨rfl, rfl⟩ := sign_site_eq_of_skelOf hK hK' hr hr'
+    rcases partnerC_arrowPair_signed hio hf hP hr with
+        ⟨⟨hb, hℓ⟩, -, rfl, rfl, -⟩ | ⟨⟨hb, hℓ⟩, -, -, hj, π, hπ⟩ |
+        ⟨⟨hb, hℓ⟩, -, -, c, rfl, rfl, hc⟩ | ⟨⟨hb, hℓ⟩, -, hj, t₁, ht₁⟩ <;>
+      rcases partnerC_arrowPair_signed hio hf hP' hr' with
+        ⟨⟨hb', hℓ'⟩, -, rfl, rfl, -⟩ | ⟨⟨hb', hℓ'⟩, -, -, hj', π', hπ'⟩ |
+        ⟨⟨hb', hℓ'⟩, -, -, c', rfl, rfl, hc'⟩ | ⟨⟨hb', hℓ'⟩, -, hj', t₁', ht₁'⟩ <;>
+      first
+        | exact absurd (hb.symm.trans hb') (by decide)
+        | exact absurd (hℓ.symm.trans hℓ') hio
+        | exact absurd (hℓ.symm.trans hℓ') (Ne.symm hio)
+        | skip
+    · exact (skelOf_arrowPair_point hK₁).trans (skelOf_arrowPair_point hK₂).symm
+    · obtain ⟨m, rfl⟩ : ∃ m, j = 2 * m := ⟨j / 2, by omega⟩
+      obtain ⟨m', rfl⟩ : ∃ m', j' = 2 * m' := ⟨j' / 2, by omega⟩
+      rw [show 2 * m / 2 = m by omega] at hπ
+      rw [show 2 * m' / 2 = m' by omega] at hπ'
+      exact skelOf_input_eq hcti hf hπ hπ' hK₁ hK₂
+    · exact skelOf_consumer_eq hcto hf hc hc' hK₁ hK₂
+    · obtain ⟨m, rfl⟩ : ∃ m, j = 2 * m := ⟨j / 2, by omega⟩
+      obtain ⟨m', rfl⟩ : ∃ m', j' = 2 * m' := ⟨j' / 2, by omega⟩
+      rw [show 2 * m / 2 = m by omega] at ht₁
+      rw [show 2 * m' / 2 = m' by omega] at ht₁'
+      exact skelOf_output_eq hcti hf ht₁ ht₁' hK₁ hK₂
+  · intro k p j q q' hP hP'
+    have hP₀ := hP
+    obtain ⟨_, _, hr, -, b, ℓ, t, u, rfl, -, -⟩ := hP₀
+    rcases partnerC_arrowPair_signed hio hf hP hr with
+        ⟨⟨hb, hℓ⟩, -, -, rfl, -⟩ | ⟨⟨hb, hℓ⟩, -, -, -, π, hπ⟩ |
+        ⟨⟨hb, hℓ⟩, -, -, c, -, rfl, -⟩ | ⟨⟨hb, hℓ⟩, -, -, t₁, ht₁⟩ <;>
+      rcases partnerC_arrowPair_signed hio hf hP' hr with
+        ⟨⟨hb', hℓ'⟩, -, -, hq', -⟩ | ⟨⟨hb', hℓ'⟩, -, -, -, π', hπ'⟩ |
+        ⟨⟨hb', hℓ'⟩, -, -, c', -, hq', -⟩ | ⟨⟨hb', hℓ'⟩, -, -, t₁', ht₁'⟩ <;>
+      first
+        | exact absurd (hb.symm.trans hb') (by decide)
+        | exact absurd (hℓ.symm.trans hℓ') hio
+        | exact absurd (hℓ.symm.trans hℓ') (Ne.symm hio)
+        | skip
+    · exact hq'.symm
+    · exact hf.uniq hπ hπ'
+    · exact hq'.symm
+    · exact hf.uniq ht₁ ht₁'
+
+end ArrowPair
+
 end TranscendentalSyntax.MLL.CaseTyped
