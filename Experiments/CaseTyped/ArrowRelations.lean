@@ -683,4 +683,319 @@ theorem equivC_of_arrowRel (O : SortOracle S) {κ : Nat → Option (CaseSort S.B
     (arrowShape_of_rcShaped ha hb hg) ⟨hf.typed, hf.support⟩ ⟨hg.typed, hg.support⟩ hf.splits
     hg.splits hk₀ hk₀' hR T
 
+/-! ## Graph probes (D-1) -/
+
+/-- **The graph probe `[−i(c)] ⊎ [+o(d)]`** (support; ledger S0.interface; DT report §1.5, step 5:
+"the probe [−i(c)]⊎[+o(d)] passes iff d ∈ R_f(c)"): a point at the input with one consumer at the
+output, IC6's `pointConsumers` with one guard (`graphProbe_eq`). -/
+def graphProbe (i o : StableSite) (c d : Term signature) : RawConstellation signature :=
+  (point i c).disjointUnion (consumers o [d])
+
+/-- **The graph probe is a point with one consumer** (support; ledger S0.interface), whatever the
+guard's sort context. -/
+theorem graphProbe_eq (i o : StableSite) (c d : Term signature) (Γ : SortCtx S) :
+    graphProbe i o c d = pointConsumers i o c [(Γ, d)] :=
+  rfl
+
+/-- **Along an edge of a solved diagram, the payloads at its two ends agree** (support; ledger
+S0.psh): at a port `⟨v, p⟩` holding a site ray, and at the edge's other end. -/
+theorem LinkDiagram.subst_eq_of_endPort {X : RawConstellation signature} {R : LinkRelation}
+    {δ : LinkDiagram X R} {ξ : Fin δ.graph.vertexCount → Nat → Term signature}
+    (hξ : δ.Solves ξ) {e : Fin δ.graph.edgeCount} {b : Bool} {v : Fin δ.graph.vertexCount}
+    {p : Nat} (he : δ.map.endPort e b = ⟨v, p⟩) {b₁ b₂ : Bool} {ℓ₁ ℓ₂ : StableSite}
+    {u u' : Term signature}
+    (hu : X.rayRef (δ.map.vertex v) p = some (LocalisedStellar.siteRay b₁ ℓ₁ u))
+    (hup : PlainTerm u)
+    (hu' : X.rayRef (δ.map.vertex (δ.map.endPort e (!b)).vertex) (δ.map.endPort e (!b)).position =
+      some (LocalisedStellar.siteRay b₂ ℓ₂ u')) (hu'p : PlainTerm u') :
+    Term.subst (ξ v) u = Term.subst (ξ (δ.map.endPort e (!b)).vertex) u' := by
+  have h₁ := δ.rayRef_endPort e b
+  rw [he] at h₁
+  have e₁ : δ.endRay e b = LocalisedStellar.siteRay b₁ ℓ₁ u := Option.some.inj (h₁.symm.trans hu)
+  have e₂ : δ.endRay e (!b) = LocalisedStellar.siteRay b₂ ℓ₂ u' :=
+    Option.some.inj ((δ.rayRef_endPort e (!b)).symm.trans hu')
+  have hE : δ.endTerm ξ e b = δ.endTerm ξ e (!b) := by
+    cases b
+    · exact hξ e
+    · exact (hξ e).symm
+  unfold LinkDiagram.endTerm at hE
+  rw [e₁, e₂, he] at hE
+  exact LocalisedStellar.subst_underlying_siteRay_inj hup hu'p hE
+
+section GraphProbes
+
+variable {L : Location S} {i o : StableSite} {f : RawConstellation signature}
+
+/-- **A point with consumers at another site has no internal link** (support; ledger
+S0.interface): its rays are `−` at `i` and `+` at `o`. -/
+theorem noInternalLinks_pointConsumers (hio : i ≠ o) {x : Term signature} {G : GuardFamily S} :
+    NoInternalLinks L (pointConsumers i o x G) := by
+  intro k p j q r r' hr hr' hd
+  have hsign : ∀ {m p r}, (pointConsumers i o x G).rayRef m p = some r →
+      (∃ u, r = LocalisedStellar.siteRay false i u) ∨
+        ∃ u, r = LocalisedStellar.siteRay true o u := by
+    intro m p r h
+    rcases rayRef_pointConsumers h with ⟨-, -, rfl⟩ | ⟨-, -, -, rfl⟩
+    · exact .inl ⟨x, rfl⟩
+    · exact .inr ⟨_, rfl⟩
+  rcases hsign hr with ⟨u, rfl⟩ | ⟨u, rfl⟩ <;> rcases hsign hr' with ⟨u', rfl⟩ | ⟨u', rfl⟩ <;>
+    obtain ⟨w, hw, -⟩ := hd.of_siteRay rfl <;>
+    obtain ⟨hb, hℓ, -⟩ := LocalisedStellar.siteRay_inj hw <;>
+    first
+      | exact absurd hb (by decide)
+      | exact hio hℓ
+      | exact hio hℓ.symm
+
+/-- **An arrow passes the graph probe of a pair of its relation** (support; ledger S0.psh; DT
+report §1.5, step 5, (⇐)): the star realising the pair links the point to the consumer, a correct
+saturated path (`exists_correctSaturated_arrowPair`), and the skeleton is a tree, so it is the one
+class (IC6's `pSh_arrowPair`, through F3). -/
+theorem psh_graphProbe_of_arrowRel (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hcto : L.IsCaseTyped o) (hf : ArrowShape i o f) (hfU : UniverseOne L f)
+    (hfs : SplitsWellShaped L f) {c d : Term signature} (hTU : UniverseOne L (graphProbe i o c d))
+    (hcg : Term.Ground c) (hcp : PlainTerm c) (hdg : Term.Ground d) (hdp : PlainTerm d)
+    (h : ArrowRel S L i o f c d) : PSh L f (graphProbe i o c d) := by
+  obtain ⟨k, s, Γ, hs, -, p, q, π, t, hp, hq, σ, -, hπ, ht⟩ := h
+  have h₀ : f.rayRef k p.val = some (LocalisedStellar.siteRay true i π) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hp]
+  have h₁ : f.rayRef k q.val = some (LocalisedStellar.siteRay false o t) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hq]
+  have hk : Occurs f k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  have hπp : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π) → PlainTerm π :=
+    fun _ _ _ h => plainTerm_of_typed_rayRef hfU.1 h
+  have htp : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false o t) → PlainTerm t :=
+    fun _ _ _ h => plainTerm_of_typed_rayRef hfU.1 h
+  have hG : ∀ g ∈ ([((fun _ => none : SortCtx S), d)] : GuardFamily S), PlainTerm g.2 := by
+    intro g hg
+    rw [List.mem_singleton] at hg
+    rw [hg]
+    exact hdp
+  rw [graphProbe_eq i o c d (fun _ => none : SortCtx S)] at hTU ⊢
+  refine pSh_arrowPair hio hcti hcto hf hfU hfs hTU (List.pairwise_singleton _ _) hG hcp hπp htp hk
+    ?_
+  refine exists_correctSaturated_arrowPair hio hcti hcto hf hcp hG h₀ h₁ (hπp _ _ _ h₀)
+    (htp _ _ _ h₁) (α := fun _ => c) (β := σ) ?_ (.inr ⟨0, Nat.one_pos, fun _ => d, ?_⟩)
+  · rw [LocalisedStellar.subst_eq_self_of_ground hcg, hπ]
+  · show Term.subst σ t = Term.subst (fun _ => d) d
+    rw [LocalisedStellar.subst_eq_self_of_ground hdg, ht]
+
+/-- **An arrow passing the graph probe of `(c, d)` relates `c` to `d`** (support; ledger S0.psh;
+DT report §1.5, step 5, (⇒)): a correct saturated diagram has a vertex at a star of `f`, since
+every star of the pair holds a ray with a partner and every edge has an end at `f`; saturation
+links that star's input ray to the point and its output ray to the consumer; a sorted ground
+solution (F1, `groundCorrect_of_correct`) then sends its input payload to `c` and its output
+payload to `d`, a pair of `R_f` (`arrowRel_of_starGround`). With a sort oracle, choice-free for
+`SortOracle.gen`. -/
+theorem arrowRel_of_psh_graphProbe (O : SortOracle S) (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hcto : L.IsCaseTyped o) (hf : ArrowShape i o f) (hfT : Typed S L f) {k₀ : Nat}
+    (hk₀ : Occurs f k₀) {c d : Term signature} (hcg : Term.Ground c) (hcp : PlainTerm c)
+    (hdg : Term.Ground d) (hdp : PlainTerm d) (h : PSh L f (graphProbe i o c d)) :
+    ArrowRel S L i o f c d := by
+  have hπp : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π) → PlainTerm π :=
+    fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
+  have htp : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false o t) → PlainTerm t :=
+    fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
+  rw [graphProbe_eq i o c d (fun _ => none : SortCtx S)] at h
+  have hG : ∀ g ∈ ([((fun _ => none : SortCtx S), d)] : GuardFamily S), PlainTerm g.2 := by
+    intro g hg
+    rw [List.mem_singleton] at hg
+    rw [hg]
+    exact hdp
+  have hG0 : 0 < ([((fun _ => none : SortCtx S), d)] : GuardFamily S).length := Nat.one_pos
+  obtain ⟨⟨hU, -⟩, rep, hrep, -, -⟩ := h
+  have hδ := hrep ⟨0, Nat.one_pos⟩
+  generalize rep ⟨0, Nat.one_pos⟩ = δ at hδ
+  obtain ⟨ξ, hξ⟩ := δ.groundCorrect_of_correct O
+    (δ.starTyped_of_typed (typed_pairUnion hfT hU.test.1)) (LinkDiagram.siteEdges_of_dualC δ) hδ.1
+  -- Every edge has an end at a star of `f`, and the diagram has an edge.
+  obtain ⟨w, hw⟩ : ∃ w : Fin δ.graph.vertexCount, δ.map.vertex w % 2 = 0 := by
+    let v₀ : Fin δ.graph.vertexCount := ⟨0, δ.connected.1⟩
+    obtain ⟨p, hp⟩ : ∃ p, HasPartner L (pairUnion f (pointConsumers i o c
+        [((fun _ => none : SortCtx S), d)])) (δ.map.vertex v₀) p := by
+      rcases occurs_arrowPair (δ.map.vertexDefined v₀) with ⟨hev, hocc⟩ | h1 | ⟨j, hj, hjl⟩
+      · obtain ⟨p, π, hp⟩ := hf.input _ hocc
+        refine ⟨p, 1, 0, ?_⟩
+        rw [show δ.map.vertex v₀ = 2 * (δ.map.vertex v₀ / 2) by omega]
+        exact partnerC_arrowPair_input hcti hcp hp (hπp _ _ _ hp)
+      · obtain ⟨p, π, hp⟩ := hf.input k₀ hk₀
+        refine ⟨0, 2 * k₀, p, ?_⟩
+        rw [h1]
+        exact (partnerC_arrowPair_input hcti hcp hp (hπp _ _ _ hp)).symm
+      · obtain ⟨p, t, hp⟩ := hf.output k₀ hk₀
+        refine ⟨0, 2 * k₀, p, ?_⟩
+        rw [hj]
+        exact (partnerC_arrowPair_output hcto hp (htp _ _ _ hp) hjl
+          (hG _ (List.getElem_mem hjl))).symm
+    obtain ⟨e, b, -⟩ := hδ.2 ⟨v₀, p⟩ (LinkDiagram.linkable_of_hasPartner hp)
+    rcases partnerC_arrowPair hio hf (δ.partnerC_endPort e b) with ⟨hn, -⟩ | ⟨-, -, hm, -⟩ |
+        ⟨hn, -⟩ | ⟨-, hm, -⟩
+    · exact ⟨_, hn⟩
+    · exact ⟨_, hm⟩
+    · exact ⟨_, hn⟩
+    · exact ⟨_, hm⟩
+  obtain ⟨k, hk⟩ : ∃ k, δ.map.vertex w = 2 * k := ⟨δ.map.vertex w / 2, by omega⟩
+  have hs : f k = some (δ.starAt w) := by
+    have e : pairUnion f (pointConsumers i o c [((fun _ => none : SortCtx S), d)])
+        (δ.map.vertex w) = f k := by
+      rw [hk, pairUnion_member]
+    exact e.symm.trans (Option.some_get (δ.map.vertexDefined w)).symm
+  have hocc : Occurs f k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  obtain ⟨p₀, π, hp₀⟩ := hf.input _ hocc
+  obtain ⟨p₁, t, hp₁⟩ := hf.output _ hocc
+  have hX₀ : (pairUnion f (pointConsumers i o c [((fun _ => none : SortCtx S), d)])).rayRef
+      (δ.map.vertex w) p₀ = some (LocalisedStellar.siteRay true i π) := by
+    rw [hk, rayRef_pairUnion_even]
+    exact hp₀
+  have hX₁ : (pairUnion f (pointConsumers i o c [((fun _ => none : SortCtx S), d)])).rayRef
+      (δ.map.vertex w) p₁ = some (LocalisedStellar.siteRay false o t) := by
+    rw [hk, rayRef_pairUnion_even]
+    exact hp₁
+  have hP₀ : HasPartner L (pairUnion f (pointConsumers i o c [((fun _ => none : SortCtx S), d)]))
+      (δ.map.vertex w) p₀ := by
+    rw [hk]
+    exact ⟨1, 0, partnerC_arrowPair_input hcti hcp hp₀ (hπp _ _ _ hp₀)⟩
+  have hP₁ : HasPartner L (pairUnion f (pointConsumers i o c [((fun _ => none : SortCtx S), d)]))
+      (δ.map.vertex w) p₁ := by
+    rw [hk]
+    exact ⟨_, 0, partnerC_arrowPair_output hcto hp₁ (htp _ _ _ hp₁) hG0
+      (hG _ (List.getElem_mem hG0))⟩
+  obtain ⟨e₀, b₀, he₀⟩ := hδ.2 ⟨w, p₀⟩ (LinkDiagram.linkable_of_hasPartner hP₀)
+  obtain ⟨e₁, b₁, he₁⟩ := hδ.2 ⟨w, p₁⟩ (LinkDiagram.linkable_of_hasPartner hP₁)
+  -- The input ray is linked to the point, the output ray to the consumer.
+  have hO₀ := δ.partnerC_endPort e₀ b₀
+  rw [he₀] at hO₀
+  have hO₁ := δ.partnerC_endPort e₁ b₁
+  rw [he₁] at hO₁
+  have hc : Term.subst (ξ w) π = c := by
+    rcases partnerC_arrowPair_signed hio hf hO₀ hX₀ with ⟨-, -, hm, hq, -⟩ | ⟨⟨hb, -⟩, -⟩ |
+        ⟨⟨hb, -⟩, -⟩ | ⟨⟨-, hℓ⟩, -⟩
+    · rw [LinkDiagram.subst_eq_of_endPort hξ.solves he₀ hX₀ (hπp _ _ _ hp₀)
+        (by rw [hm, hq]; exact rayRef_arrowPair_point) hcp,
+        LocalisedStellar.subst_eq_self_of_ground hcg]
+    · cases hb
+    · cases hb
+    · exact absurd hℓ hio
+  have hd : Term.subst (ξ w) t = d := by
+    rcases partnerC_arrowPair_signed hio hf hO₁ hX₁ with ⟨⟨hb, -⟩, -⟩ | ⟨⟨-, hℓ⟩, -⟩ |
+        ⟨-, -, -, j, hm, hq, hj⟩ | ⟨⟨hb, -⟩, -⟩
+    · cases hb
+    · exact absurd hℓ.symm hio
+    · have hj0 : j = 0 := by
+        simp only [List.length_singleton] at hj
+        omega
+      subst hj0
+      rw [LinkDiagram.subst_eq_of_endPort hξ.solves he₁ hX₁ (htp _ _ _ hp₁)
+        (by rw [hm, hq]; exact rayRef_arrowPair_consumer hG0) hdp]
+      exact LocalisedStellar.subst_eq_self_of_ground hdg _
+    · cases hb
+  have hz : StarGround L (δ.starAt w) (ξ w) := hξ.sorted w
+  rw [← hc, ← hd]
+  exact arrowRel_of_starGround hs hz hp₀ hp₁
+
+/-- **The pairs of an arrow's relation are closed values** (support; ledger S0.pres): the input
+payload is in `T_A`, the output payload in `T_B`, and the substitution is closed and sorted. -/
+theorem isValue_of_arrowRel {A B : CaseSort S.Base} (hi : L.sortAt i = some A)
+    (ho : L.sortAt o = some B) {x y : Term signature} (h : ArrowRel S L i o f x y) :
+    IsValue S A x ∧ IsValue S B y := by
+  obtain ⟨k, s, Γ, -, hΓ, p, q, π, t, hp, hq, σ, hσ, rfl, rfl⟩ := h
+  have hπ : InT S Γ A π := inT_of_rayTyped hi (hp ▸ hΓ p)
+  have ht : InT S Γ B t := inT_of_rayTyped ho (hq ▸ hΓ q)
+  exact ⟨InTWith.subst hπ fun z s' hz => hσ z s' hz.1, InTWith.subst ht fun z s' hz => hσ z s' hz.1⟩
+
+end GraphProbes
+
+/-! ## D-1 and D-2 at the arrows' placement -/
+
+section ArrowPlacement
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f g : RawConstellation signature}
+
+/-- **The graph probe of two closed values is an interface test of `⊢ A^⊥, B`** (support; ledger
+S0.interface): typed at the two roots, finite, and with no internal link, its two rays being at
+two sites. -/
+theorem testUniverse_graphProbe (ha : κ a = some A) (hb : κ b = some B) {c d : Term signature}
+    (hc : IsValue S A c) (hd : IsValue S B d) :
+    TestUniverse (arrowLocation κ a b) (graphProbe (rootSite 0) (rootSite 1) c d) := by
+  rw [graphProbe_eq _ _ c d (fun _ => none : SortCtx S)]
+  have hws : WellSortedFamily S B [((fun _ => none : SortCtx S), d)] := by
+    intro g hg
+    rw [List.mem_singleton] at hg
+    rw [hg]
+    exact isValue_iff_inT_none.mp hd
+  exact ⟨⟨typed_pairUnion ((typed_point (isValue_iff_inT_none.mp hc)).arrow_input ha hb)
+      ((typed_familyConsumers hws).arrow_output ha hb), _, supportBelow_pointConsumers⟩,
+    noInternalLinks_pointConsumers rootSite_zero_ne_one⟩
+
+/-- **D-1's probes: an arrow passes the graph probe of `(c, d)` iff `(c, d)` is in its relation**
+(generated; ledger G1.eqc, given S0.*; DT report §1.5, step 5, "the probe [−i(c)]⊎[+o(d)] passes
+iff d ∈ R_f(c)"; VDT report l. 162): for a non-empty R_c-shaped arrow, `c` a closed value of `A`
+and `d` one of `B`. -/
+theorem psh_graphProbe_iff (O : SortOracle S) (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hf₀ : ∃ k, (f k).isSome) {c d : Term signature}
+    (hc : IsValue S A c) (hd : IsValue S B d) :
+    PSh (arrowLocation κ a b) f (graphProbe (rootSite 0) (rootSite 1) c d) ↔
+      ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c d := by
+  obtain ⟨hcti, hcto⟩ := arrowLocation_isCaseTyped ha hb
+  obtain ⟨k₀, hk₀⟩ := hf₀
+  have hsh := arrowShape_of_rcShaped ha hb hf
+  exact ⟨arrowRel_of_psh_graphProbe O rootSite_zero_ne_one hcti hcto hsh hf.typed hk₀
+      (ground_of_isValue hc) (InTWith.plainTerm hc) (ground_of_isValue hd) (InTWith.plainTerm hd),
+    psh_graphProbe_of_arrowRel rootSite_zero_ne_one hcti hcto hsh ⟨hf.typed, hf.support⟩ hf.splits
+      (testUniverse_graphProbe ha hb hc hd).1 (ground_of_isValue hc) (InTWith.plainTerm hc)
+      (ground_of_isValue hd) (InTWith.plainTerm hd)⟩
+
+/-- **D-1, one way: `≃_c` keeps the relation** (generated; ledger G1.eqc, given S0.*; plan §3, D-1,
+"the probes give ≃_c ⇒ R_f = R_g"): a pair of `R_f` is a pair of closed values
+(`isValue_of_arrowRel`), whose graph probe `f` passes, so `g` passes it, so the pair is in `R_g`
+(`psh_graphProbe_iff`). -/
+theorem arrowRel_of_equivC (O : SortOracle S) (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hg : RcShaped κ (arrowPlacement a b) g)
+    (hf₀ : ∃ k, (f k).isSome) (hg₀ : ∃ k, (g k).isSome) (h : EquivC (arrowLocation κ a b) f g)
+    {x y : Term signature}
+    (hxy : ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y) :
+    ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y := by
+  obtain ⟨hx, hy⟩ := isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+    (arrowLocation_sortAt_output.trans hb) hxy
+  exact (psh_graphProbe_iff O ha hb hg hg₀ hx hy).mp
+    ((h _ (testUniverse_graphProbe ha hb hx hy)).mp
+      ((psh_graphProbe_iff O ha hb hf hf₀ hx hy).mpr hxy))
+
+/-- **D-1: `≃_c` is at most equality of the relations** (generated; ledger G1.eqc, given S0.*;
+DT report §1.5, D1-b (⇒); plan §3, D-1): two `≃_c` non-empty R_c-shaped arrows have one relation.
+-/
+theorem arrowRel_iff_of_equivC (O : SortOracle S) (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hg : RcShaped κ (arrowPlacement a b) g)
+    (hf₀ : ∃ k, (f k).isSome) (hg₀ : ∃ k, (g k).isSome) (h : EquivC (arrowLocation κ a b) f g)
+    (x y : Term signature) :
+    ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+      ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y :=
+  ⟨arrowRel_of_equivC O ha hb hf hg hf₀ hg₀ h,
+    arrowRel_of_equivC O ha hb hg hf hg₀ hf₀ fun T hT => (h T hT).symm⟩
+
+/-- **`≃_c` is equality of the relations, at any sort signature with a sort oracle** (generated;
+ledger G1.eqc, given S0.*; DT report §1.5, D1-b): D-1 (`arrowRel_iff_of_equivC`) and D-2
+(`equivC_of_arrowRel`). -/
+theorem equivC_iff_arrowRel (O : SortOracle S) (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hg : RcShaped κ (arrowPlacement a b) g)
+    (hf₀ : ∃ k, (f k).isSome) (hg₀ : ∃ k, (g k).isSome) :
+    EquivC (arrowLocation κ a b) f g ↔
+      ∀ x y, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+        ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y :=
+  ⟨arrowRel_iff_of_equivC O ha hb hf hg hf₀ hg₀, equivC_of_arrowRel O ha hb hf hg hf₀ hg₀⟩
+
+end ArrowPlacement
+
+/-- **`equivCIffRel`, proved** (generated; ledger G1.eqc, given S0.*; DT/GC record 7236434619 §1;
+DT report §1.5, D1-b, ll. 193–219; VDT report §1, claim 3a): on the generated types, through the
+choice-free sort oracle `SortOracle.gen`. -/
+theorem equivCIffRel_holds : equivCIffRel :=
+  fun _ _ _ _ _ ha hb _ _ hf hg hf₀ hg₀ => equivC_iff_arrowRel SortOracle.gen ha hb hf hg hf₀ hg₀
+
 end TranscendentalSyntax.MLL.CaseTyped
