@@ -437,6 +437,7 @@ Experiments.CaseTyped.RefinementCounterexamples	X
 Experiments.CaseTyped.ErasureInvariance	X
 Experiments.CaseTyped.TreeCalibration	X
 Experiments.CaseTyped.ErasureCalibration	X
+Experiments.CaseTyped.EmptySortCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
