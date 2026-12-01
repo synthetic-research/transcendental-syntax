@@ -55,15 +55,18 @@ parts of the definitions (the decision's requirements 1 and 5).
   unifiers, case-defined arrows `f : A → B` and `g : B → C` have a composite by execution
   (`CompositeExecution`: the wired cut of `f`, its output moved to `(2, [])`, against `g`, its input
   moved to `(3, [])`, with `CompositeRelocations`), for every choice of the relocations, and every
-  composite lies in the members' universe at `⊢ A^⊥, C`.
+  composite lies in the members' universe at `⊢ A^⊥, C`. Proved in D-3, in `CaseTyped.Composition`
+  (`compositionExecutions_holds`).
 - `compositionLemmaA` (D-3, Lemma A, H's T3; G1.comp; H report ll. 258–289; VH report §1.2; TFb
   report §1.10; VDT report l. 214 and repair R6, l. 296): nothing is frozen, and every composite of
   case-defined arrows is a case-defined arrow `A → C` whose relation is `R_g ∘ R_f`. No principal
-  unifiers are assumed.
+  unifiers are assumed. Proved in D-3, in `CaseTyped.Composition` (`compositionLemmaA_holds`).
 - `compositionCongr`, `compositionUnits` and `compositionAssoc` (composition on classes; G1.comp;
   DT report l. 332): for case-defined arrows, every composite against every composite, `≃_c` is a
   congruence for composition, the identity `[+i(x), −o(x)]` is a unit up to `≃_c` on both sides,
-  and composition is associative up to `≃_c`.
+  and composition is associative up to `≃_c`. Proved in D-3, in `CaseTyped.Composition`
+  (`compositionCongr_holds`, `compositionUnits_holds`, `compositionAssoc_holds`), from Lemma A and
+  D1-b.
 
 **The role swaps** (G0.roles, an addition: the review of #474, its P1 gate requirement), stated
 before any proof wave relies on the transported sequent convention: `polarGalois`, the negations by
@@ -154,18 +157,21 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
 `CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types, and
 `exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
-scope.
+scope. D-3 proves the five composition targets, `compositionExecutions`, `compositionLemmaA`,
+`compositionCongr`, `compositionUnits` and `compositionAssoc`, in `CaseTyped.Composition`, at the
+generated types, the statements' scope.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
 `CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
-`CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness` or
-`CaseTyped.CopyLaw` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved),
-`copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
-(G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
-at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and `copyLawExecutions` (G1.D4,
-both proved), `dEqualsDc` (G0.DDc), `compositionExecutions`, `compositionLemmaA`,
-`compositionCongr`, `compositionUnits` and `compositionAssoc` (G1.comp), and `polarGalois`,
+`CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness`,
+`CaseTyped.CopyLaw` or `CaseTyped.Composition` proves them): `lemmaB` and `negativeTestRejection`
+(G0.lemmaB, both proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved),
+`biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved),
+`exactness` (G3.exact, stated at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and
+`copyLawExecutions` (G1.D4, both proved), `dEqualsDc` (G0.DDc), `compositionExecutions`,
+`compositionLemmaA`, `compositionCongr`, `compositionUnits` and `compositionAssoc` (G1.comp, all
+proved), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
@@ -479,9 +485,10 @@ def CompositeExecution (b : Nat) (f g E : RawConstellation signature) : Prop :=
     WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E
 
 /-- **D-3, non-vacuity: the composites of case-defined arrows exist and lie in the universe**
-(target; ledger G1.comp; the review of #492, "Proceed with … composition", and the review of #474's
-rule that a law over executions be paired with their existence, as `copyLawExecutions` is with
-`copyLaw`): with principal unifiers, for case-defined `f : A → B` and `g : B → C` (`CaseArrow`)
+(target, proved in `CaseTyped.Composition`: `compositionExecutions_holds`; ledger G1.comp; the
+review of #492, "Proceed with … composition", and the review of #474's rule that a law over
+executions be paired with their existence, as `copyLawExecutions` is with `copyLaw`): with
+principal unifiers, for case-defined `f : A → B` and `g : B → C` (`CaseArrow`)
 between generated types,
 - relocations of the composite exist (`CompositeRelocations`);
 - for every choice of them the wired cut has an execution (`WiredCutExecution`);
@@ -498,9 +505,10 @@ def compositionExecutions : Prop :=
         ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E) ∧
       ∀ E, CompositeExecution b f g E → MemberUniverse (arrowLocation κ a c) E
 
-/-- **D-3, Lemma A for case-defined arrows** (target; ledger G1.comp; H's T3, H report ll. 258–271,
-with its calibrations, ll. 273–289; VH report §1.2, ll. 94–131; TFb report §1.10, ll. 376–379, TS's
-Lemma A; VDT report l. 214, and its repair R6, l. 296; DT report l. 332): for case-defined
+/-- **D-3, Lemma A for case-defined arrows** (target, proved in `CaseTyped.Composition`:
+`compositionLemmaA_holds`; ledger G1.comp; H's T3, H report ll. 258–271, with its calibrations,
+ll. 273–289; VH report §1.2, ll. 94–131; TFb report §1.10, ll. 376–379, TS's Lemma A; VDT report
+l. 214, and its repair R6, l. 296; DT report l. 332): for case-defined
 `f : A → B` and `g : B → C` between generated types,
 - *nothing is frozen*: for every choice of relocations of the composite, the executions of the
   wired cut, frozen at the cut sites as B21 asks, are exactly its executions with no freezing (H
@@ -532,8 +540,9 @@ def compositionLemmaA : Prop :=
           ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ∧
             ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z
 
-/-- **Composition on classes: `≃_c` is a congruence** (target; ledger G1.comp; DT report §1.10,
-l. 332: "Composition by execution is well defined on these classes"; GC's C3 (a), DT/GC record
+/-- **Composition on classes: `≃_c` is a congruence** (target, proved in `CaseTyped.Composition`:
+`compositionCongr_holds`; ledger G1.comp; DT report §1.10, l. 332: "Composition by execution is
+well defined on these classes"; GC's C3 (a), DT/GC record
 7236434619 §2, "≃ is a congruence", here for case-defined arrows under plain execution): for
 case-defined `f, f' : A → B` and `g, g' : B → C` between generated types with `f ≃_c f'` and
 `g ≃_c g'`, every composite of `f` and `g` is `≃_c` to every composite of `f'` and `g'`, at
@@ -547,8 +556,9 @@ def compositionCongr : Prop :=
       ∀ E E', CompositeExecution b f g E → CompositeExecution b f' g' E' →
         EquivC (arrowLocation κ a c) E E'
 
-/-- **Composition on classes: the identity is a unit up to `≃_c`** (target; ledger G1.comp; DT
-report l. 332; TFb report l. 379: "The units are ~ps for the single-star identity only; the η-split
+/-- **Composition on classes: the identity is a unit up to `≃_c`** (target, proved in
+`CaseTyped.Composition`: `compositionUnits_holds`; ledger G1.comp; DT report l. 332; TFb report
+l. 379: "The units are ~ps for the single-star identity only; the η-split
 identity is only ≃_c"): the identity `ι = [+i(x), −o(x)]`, written out (it is `Fixtures.idArrow`,
 which the fixtures below define), is a case-defined arrow `A → A`, and for a case-defined
 `f : A → B` every composite `f ∘ id_A` and every composite `id_B ∘ f` is `≃_c` to `f`. Only `≃_c`
@@ -563,8 +573,9 @@ def compositionUnits : Prop :=
         (∀ E, CompositeExecution a ι f E → EquivC (arrowLocation κ a b) E f) ∧
         ∀ E, CompositeExecution b f ι E → EquivC (arrowLocation κ a b) E f
 
-/-- **Composition on classes: associativity up to `≃_c`** (target; ledger G1.comp; DT report
-l. 332; H's T3 (d), H report l. 271, and VH report l. 129, both up to `~ps`; TFb report l. 377):
+/-- **Composition on classes: associativity up to `≃_c`** (target, proved in
+`CaseTyped.Composition`: `compositionAssoc_holds`; ledger G1.comp; DT report l. 332; H's T3 (d), H
+report l. 271, and VH report l. 129, both up to `~ps`; TFb report l. 377):
 for case-defined `f : A → B`, `g : B → C` and `h : C → D` between generated types, every composite
 `h ∘ (g ∘ f)` is `≃_c` to every composite `(h ∘ g) ∘ f`, at `⊢ A^⊥, D`. Only `≃_c` is claimed, not
 T3 (d)'s `~ps`. -/
