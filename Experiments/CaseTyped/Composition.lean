@@ -30,11 +30,13 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   (`composite_outputRay_cases`, `composite_starShape`, `composite_outputStar_payloads`); its
   relation is that of `k` followed by that of `j` (`composite_starJointRel_iff`); and it is
   determinate (`composite_output_vars`), as VH checked: "The composite is again determinate".
-- *Executions whose classes are indexed by choices* (`SiteChain.exists_execution_of_choices`,
-  `SiteChain.supportBelow_of_choices`): a composite's classes are pairs of a star of `f` and a star
-  of `g`, indexed by `j + N·k` (`compositeChoice`, `composite_cover`), not keyed by `f`'s star alone
-  as `CaseTyped.ChainExecutions`' `SiteChain.KeyedBy` asks, since one star of `f` may face several
-  stars of `g` (VDT report l. 215). Existence under `HMGU`: `composite_exists_execution`.
+- *Executions whose classes are indexed by choices*: a composite's classes are pairs of a star of
+  `f` and a star of `g`, indexed by `j + N·k` (`compositeChoice`, `composite_cover`), not keyed by
+  `f`'s star alone as `CaseTyped.ChainExecutions`' `SiteChain.KeyedBy` asks, since one star of `f`
+  may face several stars of `g` (VDT report l. 215). The generic existence and finiteness lemmas
+  for such classes, `SiteChain.exists_execution_of_choices` and `SiteChain.supportBelow_of_choices`,
+  were proved here and moved to `CaseTyped.ChainExecutions` after the review of #496. Existence
+  under `HMGU`: `composite_exists_execution`.
 - *Every execution, star by star* (`composite_execution_stars`): for every representative and
   principal solution that `IsExecution` admits, each star is, up to `Variant`, the output star of
   its class; two occurrences through the same two stars are one; a pair of instances that meet
@@ -102,7 +104,7 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   module imports rather than defining a second pair.
 - *Classes indexed by choices*: the copy law's executions keyed classes by the first slot; here the
   index of a class is `j + N·k`, decoded by division and remainder, and the generic existence and
-  finiteness lemmas take any family of choices.
+  finiteness lemmas, in `CaseTyped.ChainExecutions`, take any family of choices.
 - *Plain principal solutions*: the plainness that keeps the free rays unfrozen comes from a plain
   solution, the sorted grounding of any solution, through principality and `PlainTerm.of_subst`,
   rather than from the copy law's renamings, which a genuine unifier is not.
@@ -114,10 +116,10 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 
 **Choice.** `Classical.choice` is used by every statement about the cut union, through
 `SiteRelocation.relocate`'s renaming of colours (`SiteRelocation.colourMap`, by `Exists.choose`), so
-by `compositeUnion` and every lemma that mentions it; through `freezeRay` in the output stars; by
-the generic execution lemmas (by cases on validity, and `supportBelow_of_keys`); and through IC6 and
-D1-b in `caseArrow_idArrow`, `composite_copyMembers` and the five `_holds` theorems: 50 of the 63
-public declarations.
+by `compositeUnion` and every lemma that mentions it; through `freezeRay` in the output stars;
+through `CaseTyped.ChainExecutions`' generic execution lemmas (by cases on validity, and
+`supportBelow_of_keys`); and through IC6 and D1-b in `caseArrow_idArrow`, `composite_copyMembers`
+and the five `_holds` theorems: 48 of the 61 public declarations.
 Choice-free: `compositeRelocations_root`, `oneCutSlot_second`, `compositeSite`,
 `compositeSite_cases`, `plainTerm_sortedGrounding_gen`, `arrow_star_payload_eq`,
 `not_cutSites_composite`, `compositeChoice`, `idArrow_eq_listStar`, `idArrow_apply`,
@@ -137,8 +139,9 @@ Supplied here: nothing.
 `CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `cutUnion_apply`, the wire's rays, `arrow_typed`,
 `arrow_guards_apart`, `relocate_arrow_rays`, `relocate_rayRef_siteRay`, `relocate_isSome`,
 `oneCutSlot`, `inT_X`), `CaseTyped.ChainExecutions` (site chains, `exists_chainDiagram`,
-`exists_chainSolves`, `outputStar_starTyped`, `typed_of_execution`, `supportBelow_of_keys`, the
-factorisation through the principal solution, `SortCode.gen`), `CaseTyped.ArrowPlacement`
+`exists_chainSolves`, `outputStar_starTyped`, `typed_of_execution`, the executions for classes
+indexed by choices, `SiteChain.exists_execution_of_choices` and `SiteChain.supportBelow_of_choices`,
+the factorisation through the principal solution, `SortCode.gen`), `CaseTyped.ArrowPlacement`
 (`rcShaped_of_arrowShape`, moved there from `CaseTyped.FreshNormalisation` by #495),
 `CaseTyped.JointRelations` (`StarShape`, `StarJointRel`,
 `jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`,
@@ -1517,120 +1520,6 @@ theorem composite_output_vars (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ 
   exact FreeTermLifts.hasVar_subst.mpr ⟨y', hty', hxy'⟩
 
 end StarRelation
-
-/-! ## Executions of a site chain whose classes are indexed by choices
-
-`CaseTyped.ChainExecutions` builds the executions of a site chain whose classes are keyed by the
-first slot (`SiteChain.KeyedBy`), as the copy law's cuts are. A composite's classes are not: the
-star of `f` in a class may face several stars of `g` (VDT report l. 215: id_2's output meets both
-guards of η_2). Here the classes are indexed by a family of choices, one per index. -/
-
-namespace SiteChain
-
-variable {X : RawConstellation signature} (C : SiteChain X)
-
-/-- **An execution exists, for classes indexed by choices** (support; ledger S0.exec; candidate
-to move beside `SiteChain.exists_execution`): under `HMGU`, when every valid index is below `M` and
-names a solvable choice, distinct valid indices name distinct choices, and every correct saturated
-diagram follows the choice of a valid index; one star for each valid index, the output star of the
-path it names under a principal solution. With choice, by cases on validity. -/
-theorem exists_execution_of_choices (hMGU : HMGU) (Lcut : StableSite → Prop) (hn : 0 < C.n)
-    {M : Nat} (ch : Nat → Nat → Nat) (valid : Nat → Prop)
-    (hvalid : ∀ m, valid m → m < M ∧ C.Choice (ch m) ∧ ∃ θ, C.ChainSolves θ (ch m))
-    (hsep : ∀ m m', valid m → valid m' → (∀ i, i < C.n → ch m i = ch m' i) → m = m')
-    (hcover : ∀ δ : LinkDiagram X DualD, δ.CorrectSaturated →
-      ∃ m, valid m ∧ ∀ v, δ.map.vertex v = ch m (C.slot (δ.map.vertex v))) :
-    ∃ E, IsExecution DualD Lcut X E := by
-  have hfam : ∀ i : Fin M, ∃ x : Option (Σ δ : LinkDiagram X DualD,
-      ScopedEquation.PrincipalFamilySolution δ.equation),
-      (∀ y, x = some y → y.1.CorrectSaturated ∧
-        ∀ v, y.1.map.vertex v = ch i.val (C.slot (y.1.map.vertex v))) ∧
-      (x.isSome = true ↔ valid i.val) := by
-    intro i
-    by_cases hi : valid i.val
-    · obtain ⟨-, hc, θ, hθ⟩ := hvalid i.val hi
-      obtain ⟨δ, hδ, hv⟩ := C.exists_chainDiagram hn hc hθ
-      obtain ⟨u⟩ := ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
-        (hMGU δ.graph.vertexCount) δ.graph.edgeCount δ.equation hδ.1
-      refine ⟨some ⟨δ, u⟩, fun y hy => ?_, ⟨fun _ => hi, fun _ => rfl⟩⟩
-      cases hy
-      exact ⟨hδ, hv⟩
-    · refine ⟨none, fun y hy => ?_, ⟨fun h => ?_, fun h => absurd h hi⟩⟩
-      · cases hy
-      · cases h
-  obtain ⟨F, hF⟩ := exists_fin_family hfam
-  let E : RawConstellation signature := fun k =>
-    if h : k < M then (F ⟨k, h⟩).map (fun y => y.1.outputStar y.2 Lcut) else none
-  have hlt : ∀ o : E.Occurrence, o.val < M := fun o => by
-    have h := o.property
-    by_cases hk : o.val < M
-    · exact hk
-    · have h' : E o.val = none := dite_eq_right hk
-      rw [h'] at h
-      cases h
-  have hsome : ∀ o : E.Occurrence, (F ⟨o.val, hlt o⟩).isSome = true := fun o => by
-    have h := o.property
-    have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
-      dite_eq_left (hlt o)
-    rw [h', Option.isSome_map] at h
-    exact h
-  let rep : E.Occurrence → LinkDiagram X DualD := fun o => ((F ⟨o.val, hlt o⟩).get (hsome o)).1
-  have hrep : ∀ o, (rep o).CorrectSaturated ∧
-      ∀ v, (rep o).map.vertex v = ch o.val (C.slot ((rep o).map.vertex v)) := fun o =>
-    (hF ⟨o.val, hlt o⟩).1 _ (Option.some_get (hsome o)).symm
-  have hval : ∀ o : E.Occurrence, valid o.val := fun o => (hF ⟨o.val, hlt o⟩).2.mp (hsome o)
-  refine ⟨E, rep, fun o => (hrep o).1, fun o o' hoo => ?_, fun δ hδ => ?_, fun o => ?_⟩
-  · refine Subtype.ext (hsep _ _ (hval o) (hval o') fun i hi => ?_)
-    obtain ⟨line, h₁, -⟩ := C.exists_line (hrep o).1.2
-    obtain ⟨line', h₁', -⟩ := C.exists_line (hrep o').1.2
-    have hss := C.sameSlots_of_isoRel (hrep o').1.2 hoo (line i) (line' i)
-      (by rw [h₁ i hi, h₁' i hi])
-    have e₁ := (hrep o).2 (line i)
-    have e₂ := (hrep o').2 (line' i)
-    rw [h₁ i hi] at e₁
-    rw [h₁' i hi] at e₂
-    rw [← e₁, ← e₂]
-    exact hss
-  · obtain ⟨m, hm, hvm⟩ := hcover δ hδ
-    have hmM := (hvalid m hm).1
-    have hsk : (F ⟨m, hmM⟩).isSome = true := (hF ⟨m, hmM⟩).2.mpr hm
-    have hEk : (E m).isSome = true := by
-      have h' : E m = (F ⟨m, hmM⟩).map (fun y => y.1.outputStar y.2 Lcut) := dite_eq_left hmM
-      rw [h', Option.isSome_map]
-      exact hsk
-    let o : E.Occurrence := ⟨m, hEk⟩
-    refine ⟨o, C.isoRel_of_sameSlots hδ.2 (hrep o).1.2 fun w w' hww' => ?_⟩
-    rw [hvm w, (hrep o).2 w', hww']
-  · refine ⟨((F ⟨o.val, hlt o⟩).get (hsome o)).2, ?_⟩
-    have hE : E o.val = some ((rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut) := by
-      have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
-        dite_eq_left (hlt o)
-      rw [h', option_map_eq_some_get _ _ (hsome o)]
-    have hs : E.starAt o = (rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut :=
-      Option.get_of_eq_some o.property hE
-    rw [hs]
-    exact RawStar.Variant.refl _
-
-/-- **Every execution has finite support, for classes indexed by choices** (support; ledger
-S0.exec; candidate to move beside `SiteChain.supportBelow_of_execution`): an execution's stars
-inject, through their representatives' choices, into the valid indices, which are below `M`. With
-choice (`supportBelow_of_keys`). -/
-theorem supportBelow_of_choices {M : Nat} (ch : Nat → Nat → Nat) (valid : Nat → Prop)
-    (hvalid : ∀ m, valid m → m < M)
-    (hcover : ∀ δ : LinkDiagram X DualD, δ.CorrectSaturated →
-      ∃ m, valid m ∧ ∀ v, δ.map.vertex v = ch m (C.slot (δ.map.vertex v)))
-    {Lcut : StableSite → Prop} {E : RawConstellation signature}
-    (hE : IsExecution DualD Lcut X E) : ∃ N, E.SupportBelow N := by
-  obtain ⟨rep, hcs, hiso, -, -⟩ := hE
-  refine supportBelow_of_keys (M := M)
-    (fun o m => valid m ∧ ∀ v, (rep o).map.vertex v = ch m (C.slot ((rep o).map.vertex v)))
-    (fun o => ?_) (fun o o' m ⟨_, hv⟩ ⟨_, hv'⟩ => ?_)
-  · obtain ⟨m, hm, hv⟩ := hcover (rep o) (hcs o)
-    exact ⟨m, hvalid m hm, hm, hv⟩
-  · exact hiso o o' (C.isoRel_of_sameSlots (hcs o).2 (hcs o').2 fun w w' hww' => by
-      rw [hv w, hv' w', hww'])
-
-end SiteChain
 
 /-! ## Every execution of a composite -/
 
