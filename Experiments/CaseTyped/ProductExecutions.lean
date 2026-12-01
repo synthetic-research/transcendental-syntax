@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.HubChains
+import Experiments.CaseTyped.CopyLaw
 import Experiments.CaseTyped.PointBiorthogonals
 
 /-!

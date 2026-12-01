@@ -1,4 +1,5 @@
-import Experiments.CaseTyped.CopyLaw
+import Experiments.CaseTyped.JointRelations
+import Experiments.CaseTyped.CopyLawExecutions
 
 /-!
 # R_c⁺: hub chains, the three-slot cut unions of D-5's `×` form

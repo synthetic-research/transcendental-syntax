@@ -1,4 +1,4 @@
-import Experiments.CaseTyped.ProductCopyLaw
+import Experiments.CaseTyped.CopyLaw
 
 /-!
 # R_c⁺: the copy law on the nose and up to erasure (VDT's R1 and R2)
