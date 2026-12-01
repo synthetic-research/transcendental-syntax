@@ -36,6 +36,7 @@ import Experiments.CaseTyped.FreshVariables
 import Experiments.CaseTyped.FreshNormalisation
 import Experiments.CaseTyped.DeterminacyCriterion
 import Experiments.CaseTyped.DeterminacyCalibration
+import Experiments.CaseTyped.Members
 import Experiments.CaseTyped.Realisation
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample

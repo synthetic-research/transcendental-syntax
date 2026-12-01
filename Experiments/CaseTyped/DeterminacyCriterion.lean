@@ -62,7 +62,8 @@ proved yet."
 - The `×` form of the copy law in the first arm, VDT's literal form and DT's P (D-5); the literal
   and erasure laws.
 - Members that are not R_c-shaped: that every member of `⊢ A^⊥, B` is, up to pads, an exhaustive
-  R_c-shaped split is D1-a, not proved; the K3 analogue is stated for R_c-shaped candidates.
+  R_c-shaped split is D1-a, proved in `CaseTyped.Members` (wave 4); the K3 analogue is stated here
+  for R_c-shaped candidates, and there for every member.
 - DT's "Beyond R_c shape" (ll. 335–342), composition on the classes (l. 332), and the categorical
   structure.
 - The first arm without principal unifiers: the copy and discard laws are `copyLaw_holds`', which
@@ -446,7 +447,8 @@ ll. 330–331: "M_c^gen(A,B) = (members satisfying the copy law)/≃_c"): a non-
 one element. A member is exhaustive (IC6 on R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`), so
 total, and `equivC_caseArrow_iff` applies. With `caseArrow_functional`, the `≃_c`-classes of the
 arrows of `M_c^gen` are those of the R_c-shaped members whose relation is functional. Members that
-are not R_c-shaped are not covered: that every member is one, up to pads, is D1-a, not proved. -/
+are not R_c-shaped are not covered here: that every member is one is D1-a, proved in
+`CaseTyped.Members`, which states this for every member. -/
 theorem equivC_caseArrow_iff_member (ha : κ a = some A) (hb : κ b = some B)
     (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome) :
     (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
