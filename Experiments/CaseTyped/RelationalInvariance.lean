@@ -87,9 +87,12 @@ in `CaseTyped.RefinementCounterexamples`).
 - *The refined constellation* is `replaceStar Φ i₀ σs`: the other stars at even indices, the
   refining ones at odd indices. Another placement is another presentation of it.
 - *VH's exhaustiveness* ("exhaustively and disjointly over ground τ-values", H report l. 344) is
-  read on `σ`'s sorted ground instances: each factors through some refining substitution. With
-  fresh variables, as VH assumes (VH report l. 45), this is the factoring of every ground value of
-  the guard. Disjointness is the refined guards' pairwise non-unifiability, as H3_c asks.
+  read on `σ`'s sorted ground instances: each factors through some refining substitution, on every
+  variable occurring in `σ`, and this factorisation is what the theorems ask. Deriving it from the
+  guard's exhaustiveness, every ground value of the guard factoring through some refined guard,
+  with fresh variables as VH assumes (VH report l. 45), needs a fresh-variable factorisation lemma,
+  which is not proved here. Disjointness is the refined guards' pairwise non-unifiability, as H3_c
+  asks.
 - *η-ref generalised* asks VH's hypotheses only when the refinement makes a split (two stars or
   more); with one star the splits are unchanged and none is needed (the one-value substitution).
 
@@ -2800,9 +2803,11 @@ case-typed site: its guard `π` at the site `d` (position `p₀`). Let either `�
 factors through some `θ`) and disjointly (the refined guards `πθ` pairwise non-unifiable). Then
 `Φ ⊥_c T ⇔ Φ′ ⊥_c T` for every `T`, `Φ′` being `Φ` with `σ` replaced by the `σθ`.
 A reading choice: exhaustiveness "over ground τ-values" (H report l. 344) is read on `σ`'s sorted
-ground instances, which each factor through some `θ`; with fresh variables, as VH assumes (VH
-report l. 45), this is the factoring of every ground value of `π` through some `πθ`. Typing of the
-refined stars is asked for, as the sorting of the fresh variables. With `Classical.choice`. -/
+ground instances, which each factor through some `θ` on every variable occurring in `σ`: the
+theorem asks for this factorisation. Deriving it from the guard's exhaustiveness, every ground value
+of `π` factoring through some `πθ`, with fresh variables as VH assumes (VH report l. 45), needs a
+fresh-variable factorisation lemma, which is not proved here. Typing of the refined stars is asked
+for, as the sorting of the fresh variables. With `Classical.choice`. -/
 theorem psh_iff_etaRef (hσ : Φ i₀ = some σ) (hΦ : Typed S L Φ) {d : StableSite} {p₀ : Nat}
     {π : Term signature} (hd : L.IsCaseTyped d)
     (hguard : starRayAt σ p₀ = some (LocalisedStellar.siteRay true d π))
