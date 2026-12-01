@@ -818,11 +818,7 @@ CaseTyped.psh_of_erasure	Experiments.CaseTyped.ErasureInvariance	base	support	S0
 CaseTyped.rayRef_eq_starList	Experiments.CaseTyped.ErasureInvariance	base	support	S0.psh	S0.psh	-	proved
 CaseTyped.rayRef_erasePlain_eq	Experiments.CaseTyped.ErasureInvariance	base	support	S0.interface	S0.interface,S0.psh	-	proved
 CaseTyped.rayRef_pairIndex	Experiments.CaseTyped.ErasureInvariance	base	support	S0.psh	S0.psh	-	proved
-CaseTyped.rayRef_starAt	Experiments.CaseTyped.ErasureInvariance	base	support	S0.psh	S0.psh	-	proved
-CaseTyped.rename_rename_symm	Experiments.CaseTyped.ErasureInvariance	base	support	S0.duality	S0.duality	-	proved
-CaseTyped.rename_siteRay	Experiments.CaseTyped.ErasureInvariance	base	support	S0.duality	S0.duality	-	proved
 CaseTyped.rename_symm_forward_rename	Experiments.CaseTyped.ErasureInvariance	base	support	S0.pres	S0.sorts,S0.pres,S0.universe,S0.interface,S0.psh	7228702956	proved
-CaseTyped.rename_symm_rename	Experiments.CaseTyped.ErasureInvariance	base	support	S0.duality	S0.duality	-	proved
 CaseTyped.sameEndLabel_of_not_alt	Experiments.CaseTyped.ErasureInvariance	base	support	S0.psh	S0.psh,S0.duality,S0.H3c,S0.sorts,S0.pres,S0.universe,S0.interface	7228702956	proved
 CaseTyped.sideOf_pairIndex	Experiments.CaseTyped.ErasureInvariance	base	support	S0.psh	S0.psh	-	proved
 CaseTyped.side_ground_back	Experiments.CaseTyped.ErasureInvariance	base	support	S0.pres	S0.sorts,S0.pres,S0.universe,S0.interface,S0.psh	7228702956	proved

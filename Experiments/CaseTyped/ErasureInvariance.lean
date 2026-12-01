@@ -236,12 +236,6 @@ theorem rayRef_erasePlain_eq {X : RawConstellation signature} {k : Nat} (hk : (X
   obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
   exact LocalisedStellar.rayRef_of_listStar (erasePlain_eq_listStar hs) i
 
-/-- **The star at an occurrence, by reference** (support; ledger S0.psh). -/
-theorem rayRef_starAt (X : RawConstellation signature) (o : X.Occurrence) (i : Fin (X.starAt o).1) :
-    X.rayRef o.val i.val = some ((X.starAt o).2 i) := by
-  have hs : X o.val = some (X.starAt o) := (Option.some_get o.property).symm
-  rw [LocalisedStellar.rayRef_of_some hs, dite_eq_left i.isLt]
-
 /-- **The length of a star's erasure** (support; ledger S0.interface). -/
 theorem starAt_erasePlain_length {X : RawConstellation signature}
     (o : (LocalisedStellar.erasePlain X).Occurrence) :
@@ -259,21 +253,6 @@ end Erasure
 /-! ## Renaming -/
 
 section Renaming
-
-theorem rename_siteRay (ν : Nat → Nat) (b : Bool) (ℓ : StableSite) (t : Term signature) :
-    Term.rename ν (LocalisedStellar.siteRay b ℓ t) =
-      LocalisedStellar.siteRay b ℓ (Term.rename ν t) :=
-  rfl
-
-theorem rename_symm_rename (ν : VariablePermutation) (t : Term signature) :
-    Term.rename ν.backward (Term.rename ν.forward t) = t := by
-  rw [Term.rename_comp]
-  have : (ν.backward ∘ ν.forward) = id := funext ν.leftInv
-  rw [this, Term.rename_id]
-
-theorem rename_rename_symm (ν : VariablePermutation) (t : Term signature) :
-    Term.rename ν.forward (Term.rename ν.backward t) = t :=
-  rename_symm_rename ν.symm t
 
 /-- **Unification apart does not see renamings** (support; ledger S0.duality). -/
 theorem unifiable_rename_iff (ν₁ ν₂ : VariablePermutation) (t u : Term signature) :
@@ -296,14 +275,15 @@ theorem dualC_rename_iff {L : Location S} (ν₁ ν₂ : VariablePermutation) (r
   have key : ∀ (ν₁ ν₂ : VariablePermutation) (r z : Term signature), DualC L r z →
       DualC L (Term.rename ν₁.forward r) (Term.rename ν₂.forward z) := by
     rintro ν₁ ν₂ r z ⟨b, ℓ, t, u, rfl, rfl, ht, hu, hc⟩
-    exact ⟨b, ℓ, _, _, rename_siteRay _ _ _ _, rename_siteRay _ _ _ _,
+    exact ⟨b, ℓ, _, _, LocalisedStellar.rename_siteRay _ _ _ _,
+      LocalisedStellar.rename_siteRay _ _ _ _,
       (LocalisedStellar.plainTerm_rename_iff _ _).mpr ht,
       (LocalisedStellar.plainTerm_rename_iff _ _).mpr hu,
       hc.imp id (unifiable_rename_iff ν₁ ν₂ t u).mpr⟩
   refine ⟨fun h => ?_, key ν₁ ν₂ r z⟩
   have := key ν₁.symm ν₂.symm _ _ h
   rwa [show (ν₁.symm).forward = ν₁.backward from rfl, show (ν₂.symm).forward = ν₂.backward from rfl,
-    rename_symm_rename, rename_symm_rename] at this
+    Term.rename_backward_forward, Term.rename_backward_forward] at this
 
 /-- **The variables of a renamed term** (support; ledger S0.sorts). -/
 theorem exists_of_hasVar_rename {ν : Nat → Nat} {t : Term signature} {z : Nat}
@@ -327,13 +307,13 @@ theorem RayTyped.rename {L : Location S} {Γ : SortCtx S} {r : Term signature}
     · rw [Term.rename_eq_subst]
       exact noGenCtor_subst ht.2.2 fun _ _ => trivial
   rcases h with ⟨b, ℓ, t, rfl, hℓ, ⟨τ, hτ, ht⟩ | ⟨hτ, ht⟩⟩ | hpad
-  · refine .inl ⟨b, ℓ, _, rename_siteRay _ _ _ _, hℓ, .inl ⟨τ, hτ, ?_⟩⟩
+  · refine .inl ⟨b, ℓ, _, LocalisedStellar.rename_siteRay _ _ _ _, hℓ, .inl ⟨τ, hτ, ?_⟩⟩
     rw [Term.rename_eq_subst]
     refine ht.subst fun x s hx => .var ⟨?_, hx.2⟩
     show Γ (ν.backward (ν.forward x)) = some s
     rw [ν.leftInv]
     exact hx.1
-  · exact .inl ⟨b, ℓ, _, rename_siteRay _ _ _ _, hℓ, .inr ⟨hτ, hR ht⟩⟩
+  · exact .inl ⟨b, ℓ, _, LocalisedStellar.rename_siteRay _ _ _ _, hℓ, .inr ⟨hτ, hR ht⟩⟩
   · exact .inr (hR hpad)
 
 /-- **Sorts are kept by a renaming** (support; ledger S0.universe): a typed ray and its renaming,
@@ -413,7 +393,7 @@ theorem starAt_erasePlain_ray {X : RawConstellation signature}
     ((starList X o.val).filter keepB)[i.val]? =
       some (((LocalisedStellar.erasePlain X).starAt o).2 i) := by
   rw [← rayRef_erasePlain_eq (occurs_of_erasePlain o)]
-  exact rayRef_starAt _ o i
+  exact rayRef_starAt o i
 
 /-- **A kept ray goes to its renaming** (support; ledger S0.interface; VH report l. 281, repair 6):
 the ray at `p` of `A`'s star, not plain, is matched with its renaming by the presentation's
@@ -641,10 +621,10 @@ theorem evenProfiles_of_maps {s s' : RawStar signature} (F G : Nat → Nat) (ν 
     intro r b ℓ
     constructor
     · rintro ⟨t, rfl⟩
-      exact ⟨_, rename_siteRay _ _ _ _⟩
+      exact ⟨_, LocalisedStellar.rename_siteRay _ _ _ _⟩
     · rintro ⟨t, ht⟩
       refine ⟨Term.rename ν.backward t, ?_⟩
-      rw [← rename_symm_rename ν r, ht]
+      rw [← Term.rename_backward_forward ν r, ht]
       rfl
   refine ⟨⟨fun q => ⟨⟨F q.1.val, (fwd q).1⟩, ?_⟩, fun q => ⟨⟨G q.1.val, (bwd q).1⟩, ?_⟩,
     fun q => ?_, fun q => ?_⟩, fun q b ℓ => ?_⟩
@@ -692,8 +672,8 @@ theorem exists_occ_of_isSome' {k' : Nat} (h : (A' k').isSome) :
   ⟨e.occurrence.backward ⟨k', erasePlain_isSome.trans h⟩, by rw [e.occurrence.rightInv]⟩
 
 theorem occurrence_forward_injective {o₁ o₂ : (LocalisedStellar.erasePlain A).Occurrence}
-    (h : (e.occurrence.forward o₁).val = (e.occurrence.forward o₂).val) : o₁ = o₂ := by
-  rw [← e.occurrence.leftInv o₁, ← e.occurrence.leftInv o₂, Subtype.ext h]
+    (h : (e.occurrence.forward o₁).val = (e.occurrence.forward o₂).val) : o₁ = o₂ :=
+  e.occurrence.forward_injective (Subtype.ext h)
 
 /-- **The star at an image occurrence** (support; ledger S0.interface). -/
 theorem exists_star_forward (o : (LocalisedStellar.erasePlain A).Occurrence) :
@@ -708,7 +688,7 @@ theorem exists_star_occ (o : (LocalisedStellar.erasePlain A).Occurrence) :
 theorem eq_siteRay_of_rename {ν : VariablePermutation} {r t : Term signature} {b : Bool}
     {ℓ : StableSite} (h : Term.rename ν.forward r = LocalisedStellar.siteRay b ℓ t) :
     r = LocalisedStellar.siteRay b ℓ (Term.rename ν.backward t) := by
-  rw [← rename_symm_rename ν r, h]
+  rw [← Term.rename_backward_forward ν r, h]
   rfl
 
 /-- **Holding a `+` ray at `d` is kept** (support; ledger S0.H3c). -/
@@ -820,7 +800,7 @@ variable {L : Location S} {A A' : RawConstellation signature}
 
 theorem rename_symm_forward_rename (ν : VariablePermutation) (r : Term signature) :
     Term.rename ν.symm.forward (Term.rename ν.forward r) = r :=
-  rename_symm_rename ν r
+  Term.rename_backward_forward ν r
 
 /-- **Sorted ground instances move forth along a presentation of erasures** (support; ledger
 S0.pres; VH report l. 281, repair 6). -/
