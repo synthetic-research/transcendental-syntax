@@ -33,18 +33,21 @@ against the label definitions.
 - *A1's correspondence* (`Fixtures.a1Correspondence`): from `σ = [+d1(u), +d2(u)]` against
   `[−d1(â)] ⊎ [−d2(â)]` to its refinement `{[+d1(â), +d2(â)], [+d1(b̂), +d2(b̂)]}` against the
   same test; `σ` stands for both refined stars, each test star for itself, positions kept.
+- *Fixture statements*, as `CaseTyped.Targets` states its fixtures, for the claims proved here that
+  it does not state: `Fixtures.fixtureCE1`, `Fixtures.fixtureCE2` and
+  `Fixtures.fixtureA1Correspondence`.
 
 **What it proves.**
-- *CE1* (`Fixtures.ce1_holds`): the pair is typed, of finite support and in H3_c; its skeleton is a
-  tree, one edge between the two splits (`Fixtures.ce1_skeletonTree`, through
+- *CE1* (`Fixtures.fixtureCE1_holds`): the pair is typed, of finite support and in H3_c; its
+  skeleton is a tree, one edge between the two splits (`Fixtures.ce1_skeletonTree`, through
   `skeletonTree_of_star`); `BundleRaysApart` fails; its two diagrams are correct and saturated;
   every saturated diagram is laid out as one of them (`Fixtures.ce1_saturated_shape`), so every
   correct saturated diagram replicates (`Fixtures.ce1_replicating`); there is one shadow class and
   the pair passes `P_sh` (`Fixtures.ce1_psh`). So H's T2, without `BundleRaysApart`, is false at R00
   sites.
-- *CE2* (`Fixtures.ce2_holds`): the pair is typed, of finite support and in H3_c; its skeleton is a
-  tree, one edge; `BundleRaysReached` fails; its two diagrams are correct and saturated, every
-  saturated diagram is laid out as one of them, they lie in two shadow classes
+- *CE2* (`Fixtures.fixtureCE2_holds`): the pair is typed, of finite support and in H3_c; its
+  skeleton is a tree, one edge; `BundleRaysReached` fails; its two diagrams are correct and
+  saturated, every saturated diagram is laid out as one of them, they lie in two shadow classes
   (`Fixtures.ce2_shadowClassCount_two`), and the pair fails `P_sh` (`Fixtures.ce2_not_psh`). So the
   single shadow over a tree, without `BundleRaysReached`, is false at R00 sites.
 - *Two rays at one `(site, sign)` count as two* (`Fixtures.fixtureTwoRaysCountTwice_holds`, the
@@ -61,7 +64,7 @@ against the label definitions.
   pass their tests (no alternative, so the bundle hypotheses hold vacuously, and a star-shaped
   skeleton: `h3c_of_noAlt`), and A3's refinement `{[+i(â), −y(â)], [+i(b̂), −y(b̂)]}` passes
   `[−i(â)] ⊎ [+y(q)]` (one split, each alternative with one ray per bundle).
-- *A1's correspondence exists* (`Fixtures.a1_correspondence_calibration`): every clause of
+- *A1's correspondence exists* (`Fixtures.fixtureA1Correspondence_holds`): every clause of
   `RelationalCorrespondence` holds for `Fixtures.a1Correspondence`, checked against the label
   definitions. Each refined star is an alternative of both splits, at `d1` and at `d2`
   (`Fixtures.a1r_altIn`), so carries the two vertex labels `alt false d1` and `alt false d2`;
@@ -1581,17 +1584,20 @@ theorem ce1_shadowClassCount_one : ShadowClassCount locMult ce1Member ce1Test 1 
 theorem ce1_psh : PSh locMult ce1Member ce1Test :=
   ⟨⟨ce1_pairUniverseCore, 1, ce1_shadowClassCount_one⟩, ce1_shadowClassCount_one⟩
 
-/-- **CE1, F3's counterexample to T2 at an R00 site, as asserted** (calibration; ledger S0.H3c;
+/-- **CE1, F3's counterexample to T2 at an R00 site** (fixture; ledger S0.H3c;
 record 7295017810 §1; review of #481, §3): the pair is in `𝒰_c` without its finiteness clause
 (typed, H3_c), its skeleton is a tree (one edge), `BundleRaysApart` fails, its two diagrams on the
 member's alternatives are correct and saturated, every correct saturated diagram replicates, there
 is one shadow class, and the pair passes. So T2 without `BundleRaysApart` is false at R00 sites. -/
-theorem ce1_holds :
-    PairUniverseCore locMult ce1Member ce1Test ∧ SkeletonTree locMult ce1Member ce1Test ∧
-      ¬ BundleRaysApart locMult ce1Member ce1Test ∧
-      (ce1Diagram false).CorrectSaturated ∧ (ce1Diagram true).CorrectSaturated ∧
-      (∀ δ : PairDiagram locMult ce1Member ce1Test, δ.CorrectSaturated → δ.Replicating) ∧
-      ShadowClassCount locMult ce1Member ce1Test 1 ∧ PSh locMult ce1Member ce1Test :=
+def fixtureCE1 : Prop :=
+  PairUniverseCore locMult ce1Member ce1Test ∧ SkeletonTree locMult ce1Member ce1Test ∧
+    ¬ BundleRaysApart locMult ce1Member ce1Test ∧
+    (ce1Diagram false).CorrectSaturated ∧ (ce1Diagram true).CorrectSaturated ∧
+    (∀ δ : PairDiagram locMult ce1Member ce1Test, δ.CorrectSaturated → δ.Replicating) ∧
+    ShadowClassCount locMult ce1Member ce1Test 1 ∧ PSh locMult ce1Member ce1Test
+
+/-- **CE1, proved** (calibration; ledger S0.H3c; record 7295017810 §1). -/
+theorem fixtureCE1_holds : fixtureCE1 :=
   ⟨ce1_pairUniverseCore, ce1_skeletonTree, ce1_not_bundleRaysApart,
     ce1Diagram_correctSaturated false, ce1Diagram_correctSaturated true,
     fun δ hδ => ce1_replicating δ hδ.2, ce1_shadowClassCount_one, ce1_psh⟩
@@ -2009,16 +2015,19 @@ theorem ce2_not_psh : ¬ PSh locBR00 ce2Member ce2Test := by
   have h₂ := IndexBijection.eq_of_fin e₂.vertex
   exact absurd (h₁.trans h₂.symm) (by decide)
 
-/-- **CE2, F3's counterexample to the single shadow at an R00 site, as asserted** (calibration;
+/-- **CE2, F3's counterexample to the single shadow at an R00 site** (fixture;
 ledger S0.H3c; record 7295017810 §2; review of #481, §3): the pair is in `𝒰_c` without its
 finiteness clause (typed, H3_c), its skeleton is a tree (one edge), `BundleRaysReached` fails, its
 two diagrams are correct and saturated, there are two shadow classes, and the pair fails. So the
 single shadow over a tree without `BundleRaysReached` is false at R00 sites. -/
-theorem ce2_holds :
-    PairUniverseCore locBR00 ce2Member ce2Test ∧ SkeletonTree locBR00 ce2Member ce2Test ∧
-      ¬ BundleRaysReached locBR00 ce2Member ce2Test ∧
-      ce2DiagramAlone.CorrectSaturated ∧ ce2DiagramLinked.CorrectSaturated ∧
-      ShadowClassCount locBR00 ce2Member ce2Test 2 ∧ ¬ PSh locBR00 ce2Member ce2Test :=
+def fixtureCE2 : Prop :=
+  PairUniverseCore locBR00 ce2Member ce2Test ∧ SkeletonTree locBR00 ce2Member ce2Test ∧
+    ¬ BundleRaysReached locBR00 ce2Member ce2Test ∧
+    ce2DiagramAlone.CorrectSaturated ∧ ce2DiagramLinked.CorrectSaturated ∧
+    ShadowClassCount locBR00 ce2Member ce2Test 2 ∧ ¬ PSh locBR00 ce2Member ce2Test
+
+/-- **CE2, proved** (calibration; ledger S0.H3c; record 7295017810 §2). -/
+theorem fixtureCE2_holds : fixtureCE2 :=
   ⟨ce2_pairUniverseCore, ce2_skeletonTree, ce2_not_bundleRaysReached,
     ce2Diagrams_correctSaturated.1, ce2Diagrams_correctSaturated.2, ce2_shadowClassCount_two,
     ce2_not_psh⟩
@@ -3843,15 +3852,18 @@ def a1Correspondence :
         omega
       · rw [sameEndLabel_iff_of_not_altIn (a1r_not_altIn hk) (a1r_not_altIn hk)]
 
-/-- **A1's correspondence, with its verdicts** (calibration; ledger S0.psh; the review of #482, P2;
+/-- **A1's correspondence** (fixture; ledger S0.psh; the review of #482, P2;
 VH report ll. 60–62): a relational correspondence from A1's pair to its refined pair exists
 (`a1Correspondence`), the source pair passes and the refined one fails, and the refined pair is
 outside `𝒰_c` (H3_c (i) fails). So `RelationalCorrespondence.psh_of` needs its hypothesis that the
 target pair is in `𝒰_c`: A1 is a correspondence without it. -/
-theorem a1_correspondence_calibration :
-    Nonempty (RelationalCorrespondence (locIO sortB sortB) a1Star a1Test a1Refined a1Test) ∧
-      PSh (locIO sortB sortB) a1Star a1Test ∧ ¬ PSh (locIO sortB sortB) a1Refined a1Test ∧
-      ¬ PairUniverseCore (locIO sortB sortB) a1Refined a1Test :=
+def fixtureA1Correspondence : Prop :=
+  Nonempty (RelationalCorrespondence (locIO sortB sortB) a1Star a1Test a1Refined a1Test) ∧
+    PSh (locIO sortB sortB) a1Star a1Test ∧ ¬ PSh (locIO sortB sortB) a1Refined a1Test ∧
+    ¬ PairUniverseCore (locIO sortB sortB) a1Refined a1Test
+
+/-- **A1's correspondence, proved** (calibration; ledger S0.psh; the review of #482, P2). -/
+theorem fixtureA1Correspondence_holds : fixtureA1Correspondence :=
   ⟨⟨a1Correspondence⟩, psh_a1Star, not_psh_a1Refined,
     fun h => not_splitsWellShaped_a1Refined h.h3c.splitsMember⟩
 

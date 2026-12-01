@@ -17,16 +17,20 @@ base sort, as the review of #480 asks (§3, "Empty-sort boundary"). No definitio
   needs a value of every base sort, which this signature has not.
 - At `locOne = {o : 1}`, `o = (1, [])`: two sort contexts, `ctxGood`, empty, and `ctxBad`, which
   sorts `x` (name `0`) by `1` and an unused name (`1`) by the uninhabited `b`.
+- Two fixture statements, as `CaseTyped.Targets` states its fixtures, for the two calibrations that
+  the review asks: `Fixtures.fixtureEmptyBaseOracle` and `Fixtures.fixtureEmptyBaseInstanceSets`.
 
 **What it proves.**
-- *F1's oracle path beyond inhabited bases* (`emptyBase_groundCorrect`): `ε = [+o(x)]`, typed by
-  `ctxBad`, which carries the unused uninhabited entry, against the point `[−o(⋆)]`: every diagram
-  of the pair is correct iff it has a sorted ground solution, through `SortOracle.emptyBase`, and
-  the one-edge diagram has one. F1 restricts the context to the star's variables, so the unused
-  entry is harmless (`BasesInhabited` fails here: `emptyBase_not_basesInhabited`).
-- *The instance-set phenomenon* (`instanceSet_ctxBad_empty`, `instanceSet_ctxGood`): `⋆` is in
-  `T_1` under both contexts, but `⟦⋆⟧` is empty under `ctxBad`, since a closed sorted substitution
-  needs a value of `b` for the unused name, and is `{⋆}` under `ctxGood`.
+- *F1's oracle path beyond inhabited bases* (`Fixtures.fixtureEmptyBaseOracle_holds`):
+  `ε = [+o(x)]`, typed by `ctxBad`, which carries the unused uninhabited entry, against the point
+  `[−o(⋆)]`: every diagram of the pair is correct iff it has a sorted ground solution, through
+  `SortOracle.emptyBase`, and the one-edge diagram has one. F1 restricts the context to the star's
+  variables, so the unused entry is harmless (`BasesInhabited` fails here:
+  `emptyBase_not_basesInhabited`).
+- *The instance-set phenomenon* (`instanceSet_ctxBad_empty`, `instanceSet_ctxGood`; with the next
+  item, `Fixtures.fixtureEmptyBaseInstanceSets_holds`): `⋆` is in `T_1` under both contexts, but
+  `⟦⋆⟧` is empty under `ctxBad`, since a closed sorted substitution needs a value of `b` for the
+  unused name, and is `{⋆}` under `ctxGood`.
 - *Its consequence, the review's hand counterexample* (`not_theorem2Formula_emptyBase`): Theorem 2's
   formula fails at `1` over this signature: take `X = {(ctxBad, ⋆)}` and query `(ctxGood, ⋆)`; the
   point is in `X^⊥⊥` (the Galois inclusion), but `⟦⋆⟧` under `ctxGood` is not covered by the empty
@@ -257,20 +261,40 @@ theorem dualC_pointUnit_discard :
   ⟨false, _, unitTerm, X, rfl, rfl, plainTerm_ctorTerm (plainTerm_branchTerm _), plainTerm_X,
     .inl ⟨.one, rfl, rfl⟩⟩
 
-/-- **F1's oracle path at a signature with an uninhabited base sort** (calibration; ledger S0.psh;
+namespace Fixtures
+
+/-- **F1's oracle path at a signature with an uninhabited base sort** (fixture; ledger S0.psh;
 the review of #480, §3): `BasesInhabited` fails, `ε` is typed by a context with an unused
 uninhabited entry, every diagram of `[−o(⋆)] ⊎ ε` is correct iff it has a sorted ground solution,
 through the choice-free `SortOracle.emptyBase`, and the one-edge diagram has one. -/
-theorem emptyBase_groundCorrect :
-    ¬ BasesInhabited emptyBaseSignature ∧ ctxBad 1 = some (.base ()) ∧
-      ¬ SortInhabited emptyBaseSignature (.base ()) ∧
-      (∀ δ : PairDiagram locOne (point (rootSite 1) unitTerm)
-        (discardStar (rootSite 1)), δ.Correct ↔ δ.GroundCorrect locOne) ∧
-      (pointConsumerDiagram dualC_pointUnit_discard).GroundCorrect locOne :=
+def fixtureEmptyBaseOracle : Prop :=
+  ¬ BasesInhabited emptyBaseSignature ∧ ctxBad 1 = some (.base ()) ∧
+    ¬ SortInhabited emptyBaseSignature (.base ()) ∧
+    (∀ δ : PairDiagram locOne (point (rootSite 1) unitTerm)
+      (discardStar (rootSite 1)), δ.Correct ↔ δ.GroundCorrect locOne) ∧
+    (pointConsumerDiagram dualC_pointUnit_discard).GroundCorrect locOne
+
+/-- **F1's oracle path at an uninhabited base, proved** (calibration; ledger S0.psh; the review of
+#480, §3). -/
+theorem fixtureEmptyBaseOracle_holds : fixtureEmptyBaseOracle :=
   ⟨emptyBase_not_basesInhabited, rfl, emptyBase_not_inhabited,
     pairDiagram_correct_iff_groundCorrect_of_oracle SortOracle.emptyBase typed_pointUnit_one
       typed_discardStar_ctxBad,
     (pairDiagram_correct_iff_groundCorrect_of_oracle SortOracle.emptyBase typed_pointUnit_one
       typed_discardStar_ctxBad _).mp (pointConsumerDiagram_correct dualC_pointUnit_discard)⟩
+
+/-- **The instance sets under a context with an unused uninhabited entry** (fixture; ledger S0.pres;
+the review of #480, §3): `⟦⋆⟧` is empty under `ctxBad` and `{⋆}` under `ctxGood`, and Theorem 2's
+formula fails at `1` over `emptyBaseSignature`. -/
+def fixtureEmptyBaseInstanceSets : Prop :=
+  (∀ v, ¬ InstanceSet emptyBaseSignature ctxBad unitTerm v) ∧
+    (∀ v, InstanceSet emptyBaseSignature ctxGood unitTerm v ↔ v = unitTerm) ∧
+    ¬ theorem2Formula emptyBaseSignature .one (rootSite 1)
+
+/-- **The instance sets, proved** (calibration; ledger S0.pres; the review of #480, §3). -/
+theorem fixtureEmptyBaseInstanceSets_holds : fixtureEmptyBaseInstanceSets :=
+  ⟨instanceSet_ctxBad_empty, instanceSet_ctxGood, not_theorem2Formula_emptyBase⟩
+
+end Fixtures
 
 end TranscendentalSyntax.MLL.CaseTyped

@@ -15,16 +15,18 @@ constellations (`equivC_of_erasedEquivalent`, in `CaseTyped.ErasureInvariance`),
 It also proves the fixture `Fixtures.fixtureT7c2` (VH's t7 (c2)), whose `~E` clause is F2's and
 whose verdict is F3's (the review of #481, §3, and of #483, P2: positive calibration debt), and the
 fixture `Fixtures.fixtureIdU`, `id_U ≃_c const û` though they are not `~E`, which turns the converse
-`~E` claim from hand evidence into a theorem (the review of #483, P2).
+`~E` claim from hand evidence into a theorem (the review of #483, P2). The two regressions are
+stated as fixtures, as `CaseTyped.Targets` states its own (`Fixtures.fixtureErasurePadOnly`,
+`Fixtures.fixtureErasureSharedPad`).
 
 **What it proves.**
-- *Pad-only stars, with blank multiplicity* (`Fixtures.erasure_padOnly_regression`): R00's erasure
+- *Pad-only stars, with blank multiplicity* (`Fixtures.fixtureErasurePadOnly_holds`): R00's erasure
   keeps a star whose rays are all pads, as a blank star. At `{o : 1}`, one star of a pad `l` and one
   blank star are `~E` and both pass the empty test; two such stars and two blank stars are `~E` and
   all fail every test (`fixtureBlankPair`), so the multiplicity of blank stars is kept. A star of
   one pad `⋆`, ill-sorted since a generated constructor sits at an R00 position, is `~E` to the
   typed blank star, and the empty test separates them: the first typing hypothesis is needed.
-- *An ill-sorted pad sharing a typed variable* (`Fixtures.erasure_sharedPad_regression`): at
+- *An ill-sorted pad sharing a typed variable* (`Fixtures.fixtureErasureSharedPad_holds`): at
   `{o : 1}`, `[+o(x), x]` erases to `ε = [+o(x)]`; `ε` is typed and passes the point `[−o(⋆)]`,
   while `[+o(x), x]`, whose `x` is sorted at `o` and occurs in a pad, is ill-sorted and fails every
   test: the second typing hypothesis is needed.
@@ -52,11 +54,11 @@ of #481, §3, and #483, P2.
 **What is not claimed.** That `~E ⇒ ≃_c` fails for typed constellations: it holds
 (`equivC_of_erasedEquivalent`). The other form of repair 6, with plain rays exempt from sorting.
 
-**Axioms.** R00's erasure decides by excluded middle whether a ray is plain, so every theorem that
-mentions or goes through `ErasedEquivalent` or `erasePlain` (`Fixtures.not_psh_padStars_two`, by
-F2's `psh_iff_of_erasedEquivalent`) uses `Classical.choice` through those definitions; so does
+**Axioms.** R00's erasure decides by excluded middle whether a ray is plain, so every declaration
+that mentions or goes through `ErasedEquivalent` or `erasePlain` (`Fixtures.not_psh_padStars_two`,
+by F2's `psh_iff_of_erasedEquivalent`) uses `Classical.choice` through those definitions; so does
 `Fixtures.equivC_idArrow_constU`, through F2's `equivC_oneValue`, which uses it (F2's refinement
-theorems do). The others use none: 14 of this module's 55 public declarations use it.
+theorems do). The others use none: 16 of this module's 57 public declarations use it.
 
 **Ledger** (plan §4). Scope: base. Calibration: the regressions and their data (S0.interface,
 S0.universe, S0.psh). Support: the erasure of lists and the plain pairs. Supplied here: nothing.
@@ -290,7 +292,7 @@ theorem unitPad_erasedEquivalent :
     keepB_of_plain (t := unitTerm) (plainTerm_ctorTerm (plainTerm_branchTerm _)),
     Bool.false_eq_true, ↓reduceIte, List.filter_nil, List.replicate_one]
 
-/-- **Regression for `~E ⇒ ≃_c`, pad-only stars with blank multiplicity** (calibration; ledger
+/-- **Regression for `~E ⇒ ≃_c`, pad-only stars with blank multiplicity** (fixture; ledger
 S0.interface; the review of #483, P2): at `{o : 1}`,
 - a star of one pad `l` erases to a blank star, and both pass the empty test;
 - two such stars erase to two blank stars, and both fail every test: R00's erasure keeps each
@@ -298,16 +300,20 @@ S0.interface; the review of #483, P2): at `{o : 1}`,
 - a star of one pad `⋆`, ill-sorted (a generated constructor at an R00 position), erases to a blank
   star too, which is typed, yet the two are not `≃_c`: the empty test separates them. So
   `equivC_of_erasedEquivalent` needs its first constellation typed. -/
-theorem erasure_padOnly_regression :
-    (LocalisedStellar.ErasedEquivalent (stars (List.replicate 1 [lTerm])) (blanks 1) ∧
-        PSh locUnit (stars (List.replicate 1 [lTerm])) (emptyConstellation signature) ∧
-        PSh locUnit (blanks 1) (emptyConstellation signature)) ∧
-      (LocalisedStellar.ErasedEquivalent (stars (List.replicate 2 [lTerm])) (blanks 2) ∧
-        (∀ T, ¬ PSh locUnit (stars (List.replicate 2 [lTerm])) T) ∧
-        ∀ T, ¬ PSh locUnit (blanks 2) T) ∧
-      (LocalisedStellar.ErasedEquivalent (stars [[unitTerm]]) (blanks 1) ∧
-        ¬ Typed genSignature locUnit (stars [[unitTerm]]) ∧ Typed genSignature locUnit (blanks 1) ∧
-        ¬ EquivC locUnit (stars [[unitTerm]]) (blanks 1)) :=
+def fixtureErasurePadOnly : Prop :=
+  (LocalisedStellar.ErasedEquivalent (stars (List.replicate 1 [lTerm])) (blanks 1) ∧
+      PSh locUnit (stars (List.replicate 1 [lTerm])) (emptyConstellation signature) ∧
+      PSh locUnit (blanks 1) (emptyConstellation signature)) ∧
+    (LocalisedStellar.ErasedEquivalent (stars (List.replicate 2 [lTerm])) (blanks 2) ∧
+      (∀ T, ¬ PSh locUnit (stars (List.replicate 2 [lTerm])) T) ∧
+      ∀ T, ¬ PSh locUnit (blanks 2) T) ∧
+    (LocalisedStellar.ErasedEquivalent (stars [[unitTerm]]) (blanks 1) ∧
+      ¬ Typed genSignature locUnit (stars [[unitTerm]]) ∧ Typed genSignature locUnit (blanks 1) ∧
+      ¬ EquivC locUnit (stars [[unitTerm]]) (blanks 1))
+
+/-- **The pad-only regression, proved** (calibration; ledger S0.interface; the review of #483,
+P2). -/
+theorem fixtureErasurePadOnly_holds : fixtureErasurePadOnly :=
   ⟨⟨padStars_erasedEquivalent 1, psh_padStar_empty locUnit, psh_blank_empty locUnit⟩,
     ⟨padStars_erasedEquivalent 2, not_psh_padStars_two locUnit,
       fixtureBlankPair_holds genSignature locUnit⟩,
@@ -349,16 +355,20 @@ theorem sharedPad_erasedEquivalent :
   simp only [List.map_cons, List.map_nil, List.filter_cons, keepB_siteRay,
     keepB_of_plain plainTerm_X, Bool.false_eq_true, ↓reduceIte, List.filter_nil]
 
-/-- **Regression for `~E ⇒ ≃_c`, an ill-sorted pad sharing a typed variable** (calibration; ledger
+/-- **Regression for `~E ⇒ ≃_c`, an ill-sorted pad sharing a typed variable** (fixture; ledger
 S0.interface; the review of #483, P2): at `{o : 1}`, `ε = [+o(x)]` is typed and `[+o(x), x]` is not,
 the second erases to the first, and they are not `≃_c`: `ε` passes the point `[−o(⋆)]`, and the
 ill-sorted star fails every test. So `equivC_of_erasedEquivalent` needs its second constellation
-typed; with `erasure_padOnly_regression`, both typing hypotheses are needed. -/
-theorem erasure_sharedPad_regression :
-    LocalisedStellar.ErasedEquivalent (discardStar (rootSite 1)) sharedPad ∧
-      Typed genSignature locUnit (discardStar (rootSite 1)) ∧
-      ¬ Typed genSignature locUnit sharedPad ∧
-      ¬ EquivC locUnit (discardStar (rootSite 1)) sharedPad := by
+typed; with `fixtureErasurePadOnly_holds`, both typing hypotheses are needed. -/
+def fixtureErasureSharedPad : Prop :=
+  LocalisedStellar.ErasedEquivalent (discardStar (rootSite 1)) sharedPad ∧
+    Typed genSignature locUnit (discardStar (rootSite 1)) ∧
+    ¬ Typed genSignature locUnit sharedPad ∧
+    ¬ EquivC locUnit (discardStar (rootSite 1)) sharedPad
+
+/-- **The shared-pad regression, proved** (calibration; ledger S0.interface; the review of #483,
+P2). -/
+theorem fixtureErasureSharedPad_holds : fixtureErasureSharedPad := by
   have hτ : SortInhabited genSignature .one := ⟨_, InTWith.unit⟩
   refine ⟨sharedPad_erasedEquivalent, typed_discardStar hτ, not_typed_sharedPad, fun h => ?_⟩
   have hp : PSh locUnit (discardStar (rootSite 1)) pointUnit :=
