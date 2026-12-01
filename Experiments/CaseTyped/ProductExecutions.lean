@@ -341,6 +341,72 @@ theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ
     · obtain ⟨-, he⟩ := upChain_freeHub.mp h
       exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
 
+/-- **Every star of `f` keys a solvable class of `f ∘ π_j`** (support; ledger S0.exec): the
+projection's output is a variable, which takes `f`'s input guard. -/
+theorem proj_chainSolves (j : Bool) (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {k : Nat} (hk : (f k).isSome = true) :
+    ∃ θ, (projChain j hA hf hne).C.ChainSolves θ ((projChain j hA hf hne).key (2 * k + 1)) := by
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
+  refine (projChain j hA hf hne).exists_chainSolves_key (upCut_isSome_arrow hk)
+    (upSlot_arrow (by omega)) (α := Term.var) (β := fun _ => π₀) fun p t q u hR hL => ?_
+  have hR' := upChain_rPort_arrow.mp hR
+  obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+  obtain rfl := arrow_ray_unique hA hf hR' hp₀
+  rw [(LocalisedStellar.siteRay_inj (Option.some.inj (hR'.symm.trans hp₀))).2.2, Term.subst_var]
+  rfl
+
+/-- **Every execution of `f ∘ π_j`, star by star: the per-source-key normal form** (support;
+ledger S0.exec, S0.sequent; the review of #493, §2: every execution of `f∘π_j` should have "the
+correct per-source-key normal form"): for every representative and every principal solution that
+`IsExecution` admits, the stars of the execution correspond one to one, by an injective key onto
+the stars of `f`, to the stars of `f`; each has the shape of an arrow from `(5, [])` to `(1, [])`,
+and its tuples are those of its star of `f` with the projected-away factor free
+(`proj_starJointRel_iff`). The key is a function, taken by `Classical.choose`. -/
+theorem projCut_execution_keys (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    {G : RawConstellation signature}
+    (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) :
+    ∃ key : G.Occurrence → Nat, (∀ o o', key o = key o' → o = o') ∧
+      (∀ k, Occurs f k → ∃ o, key o = k) ∧
+      ∀ o, ∃ s, f (key o) = some s ∧ StarShape (rootSite 5) [rootSite 1] (G.starAt o) ∧
+        ∀ v, StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1] (G.starAt o) v ↔
+          ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
+            StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues c (v 1)) := by
+  let P : Nat → RawStar signature → Prop := fun k s => ∃ k' s₀, k = 2 * k' + 1 ∧ f k' = some s₀ ∧
+    StarShape (rootSite 5) [rootSite 1] s ∧
+    ∀ v, StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1] s v ↔
+      ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
+        StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s₀ (pairValues c (v 1))
+  obtain ⟨key, hinj, hP, hon⟩ := (projChain j hA hf hne).execution_keys hG P
+    (fun δ l u hδ => by
+      obtain ⟨k', hk, hfk⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+      obtain ⟨s₀, hs₀⟩ := Option.isSome_iff_exists.mp hfk
+      exact ⟨k', s₀, hk, hs₀, proj_starShape O K hinh j hA hB hf hne hδ.2 l u,
+        proj_starJointRel_iff O K hinh j hA hB hf hne hδ.2 l u hk hs₀⟩)
+    (fun k s s' hv ⟨k', s₀, hk, hs₀, hsh, hrel⟩ =>
+      ⟨k', s₀, hk, hs₀, hsh.variant hv.symm, fun v =>
+        ⟨fun h => (hrel v).mp (StarJointRel.variant S hv h),
+          fun h => StarJointRel.variant S hv.symm ((hrel v).mpr h)⟩⟩)
+  have hodd : ∀ o, ∃ k' s₀, key o = 2 * k' + 1 ∧ f k' = some s₀ ∧
+      StarShape (rootSite 5) [rootSite 1] (G.starAt o) ∧
+      ∀ v, StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1] (G.starAt o) v ↔
+        ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
+          StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s₀ (pairValues c (v 1)) :=
+    fun o => (hP o).2.2
+  refine ⟨fun o => key o / 2, fun o o' h => hinj o o' ?_, fun k hk => ?_, fun o => ?_⟩
+  · obtain ⟨k₁, -, h₁, -⟩ := hodd o
+    obtain ⟨k₂, -, h₂, -⟩ := hodd o'
+    simp only at h
+    omega
+  · obtain ⟨o, ho⟩ := hon (2 * k + 1) (upCut_isSome_arrow hk) (upSlot_arrow (by omega))
+      (proj_chainSolves j hA hf hne hk)
+    exact ⟨o, by simp only [ho]; omega⟩
+  · obtain ⟨k', s₀, hk, hs₀, hsh, hrel⟩ := hodd o
+    refine ⟨s₀, ?_, hsh, hrel⟩
+    simp only [hk, show (2 * k' + 1) / 2 = k' by omega]
+    exact hs₀
+
 end Projections
 
 end TranscendentalSyntax.MLL.CaseTyped

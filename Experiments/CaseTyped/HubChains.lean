@@ -934,6 +934,40 @@ theorem exists_occurrence_of_key {E : RawConstellation signature}
   rw [← hs, hvert l.v₀, l.slot₀]
   rfl
 
+variable (H) in
+/-- **Every execution of a hub chain, keyed by its first stars** (support; ledger S0.exec): a
+property `P k s` of the output stars `s` of the lines through the first star `k`, under every
+principal solution, that variants keep, holds of every star of every execution at its key; the key
+is injective, and every first star that keys a solvable choice is a key. The key is a function, so
+it is taken by `Classical.choose`, one occurrence at a time. -/
+theorem execution_keys {Lcut : StableSite → Prop} {E : RawConstellation signature}
+    (hE : IsExecution DualD Lcut U E) (P : Nat → RawStar signature → Prop)
+    (hP : ∀ (δ : LinkDiagram U DualD) (l : H.Line δ)
+      (u : ScopedEquation.PrincipalFamilySolution δ.equation),
+      δ.CorrectSaturated → P (δ.map.vertex l.v₀) (δ.outputStar u Lcut))
+    (hPv : ∀ k (s s' : RawStar signature), s.Variant s' → P k s' → P k s) :
+    ∃ key : E.Occurrence → Nat, (∀ o o', key o = key o' → o = o') ∧
+      (∀ o, Occurs U (key o) ∧ H.C.slot (key o) = 0 ∧ P (key o) (E.starAt o)) ∧
+      ∀ k, Occurs U k → H.C.slot k = 0 → (∃ θ, H.C.ChainSolves θ (H.key k)) → ∃ o, key o = k := by
+  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := hE
+  have hex : ∀ o : E.Occurrence, ∃ k, (∃ l : H.Line (rep o), (rep o).map.vertex l.v₀ = k) ∧
+      Occurs U k ∧ H.C.slot k = 0 ∧ P k (E.starAt o) := by
+    intro o
+    obtain ⟨l⟩ := exists_line (H := H) (hcs o).2
+    obtain ⟨u, hu⟩ := hvar o
+    exact ⟨_, ⟨l, rfl⟩, (rep o).map.vertexDefined l.v₀, l.slot₀,
+      hPv _ _ _ hu (hP (rep o) l u (hcs o))⟩
+  refine ⟨fun o => Classical.choose (hex o), fun o o' h => ?_, fun o => ?_, fun k hk h0 hθ => ?_⟩
+  · obtain ⟨⟨l, hl⟩, -, -, -⟩ := Classical.choose_spec (hex o)
+    obtain ⟨⟨l', hl'⟩, -, -, -⟩ := Classical.choose_spec (hex o')
+    exact H.eq_of_key hcs hiso l.slot₀ l'.slot₀ (hl.trans (h.trans hl'.symm))
+  · exact (Classical.choose_spec (hex o)).2
+  · obtain ⟨o, l', hl'⟩ := H.exists_occurrence_of_key hcs hcov hk h0 hθ
+    refine ⟨o, ?_⟩
+    obtain ⟨⟨l, hl⟩, -, -, -⟩ := Classical.choose_spec (hex o)
+    show Classical.choose (hex o) = k
+    rw [← hl, ← hl', l.eq_v₀ l'.slot₀]
+
 end HubChain
 
 /-! ## Well-shaped splits of an execution with one input -/
@@ -1520,6 +1554,16 @@ theorem upCut_slot_zero {k : Nat}
   · exact absurd h0 (by decide)
   · exact absurd h0 (by decide)
 
+/-- **The support of an upstream cut union** (support; ledger S0.exec). -/
+theorem upCut_supportBelow {N : Nat} (hN : Φ.SupportBelow N) :
+    (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).SupportBelow (2 * N + 3) := by
+  intro k hk
+  rcases upCut_isSome hk with ⟨h₁, hj⟩ | rfl | rfl
+  · have := hN _ hj
+    omega
+  · omega
+  · omega
+
 /-- **A context of a star of the arrow side, as `upSorted` asks** (support; ledger S0.universe):
 the typing of `upSorted`'s `ctx`, for a named context. -/
 theorem upSorted_sortedCtx_arrow {L : Location S} {hΦ : UpArrow w w' ℓh Φ}
@@ -2059,6 +2103,16 @@ theorem downCut_slot_zero {k : Nat}
   · exact ⟨k / 4, by omega, hj⟩
   · exact absurd h0 (by decide)
   · exact absurd h0 (by decide)
+
+/-- **The support of a downstream cut union** (support; ledger S0.exec). -/
+theorem downCut_supportBelow {N : Nat} (hN : Φ.SupportBelow N) :
+    (cutUnion (.negAtom b) w w' Φ (twoRayStar (.address w') h ℓh g)).SupportBelow (4 * N + 3) := by
+  intro k hk
+  rcases downCut_isSome hk with ⟨h₁, hj⟩ | rfl | rfl
+  · have := hN _ hj
+    omega
+  · omega
+  · omega
 
 /-- **A context of a star of the arrow side, as `downSorted` asks** (support; ledger S0.universe).
 -/
