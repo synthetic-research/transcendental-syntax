@@ -181,6 +181,13 @@ def theorem2Formula (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite) 
         (∃ Γ' x, X Γ' x ∧ ∀ v, InstanceSet S Γ' x v → InstanceSet S Γ t v) ∧
           ∀ v, InstanceSet S Γ t v → ∃ Γ' x, X Γ' x ∧ InstanceSet S Γ' x v)
 
+/-- **`Φ` is pad-free** (support; ledger G1.D4; VDT report §2, l. 292, R2: "The pad-free admissible
+arrows are exactly the pad-free non-empty candidates satisfying copy (~ps) and discard (≃_c)"): no
+ray of `Φ` is plain. A pad is a plain ray, an R00 position (B6; plan §1.4, A7), and the plain rays
+are what `~E` erases (`LocalisedStellar.erasePlain`) and what `~ps` counts. -/
+def PadFree (Φ : RawConstellation signature) : Prop :=
+  ∀ k p r, Φ.rayRef k p = some r → ¬ PlainTerm r
+
 /-! ## The targets (plan §3, Gate 0) -/
 
 /-- **IC1, Lemma B, for the tests with no `−` ray at the site** (target, proved in
@@ -402,6 +409,156 @@ def copyLawExecutions : Prop :=
       ((∃ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E) ∧
           ∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
             MemberUniverse (Location.single (rootSite 0) A) E)
+
+/-! ## D-5: the `×` form, the literal form and the erased form of the copy law (plan §3, D-5) -/
+
+/-- **D-5, the copy law in `×` form** (target; ledger G1.D4; DT report §0, l. 58: "Diag_B∘f and
+(f×f)∘Diag_A are analogous, with outputs pair(t_k, t_k) and pair(t_k, t̃_k)"; §1.8, ll. 268–286,
+with l. 273, "f×f is the joint refinement of the executed f∘π₁ and f∘π₂ (TFb R7), which is
+supplied", and l. 285, "Location and equality: {i, o0, o1}, or {i, o: B×B}; ≃_c"; DT/GC record
+7236434619 §1; VDT report l. 24, claim 4b confirmed): with principal unifiers, for a non-empty
+R_c-shaped candidate `f : A → B` between generated types, at `i = (0, [])` and `o = (1, [])`,
+every execution of `Diag_B ∘ f` is `≃_c` to every execution of `(f × f) ∘ Diag_A`, for every
+`f × f`, at `{i : A, (3, []) : B × B}`, iff every fibre of `R_f` has at most one element.
+- `Diag_B` is `diagStar` from `(2, [])` to `(3, [])`, cut against `f` at `B` (`(1, [])` against
+  `(2, [])`), as `copyLaw`'s `δ_B` is.
+- `f × f` is `ProdTwice` from `(5, [])` to `(3, [])`: a joint refinement of executions of `f ∘ π₁`
+  and `f ∘ π₂`, the projections from `(5, [])` to `(6, [])`, each cut against `f`'s input at `A`
+  (`(6, [])` against `(0, [])`). `f` keeps its sites, so no relocation enters, unlike `copyLaw`'s
+  `f ⅋ f`.
+- `Diag_A` is `diagStar` from `i` to `(4, [])`, cut against `f × f` at `A × A` (`(4, [])` against
+  `(5, [])`). That cut is written with the atom `a`: R00's wiring reads only the cut formula's
+  leaves (`LocalisedStellar.cutWirePairs`), one here, and the wire's variable takes the site's
+  sort, sorts being per star; no atom of sort `A × A` is needed.
+
+The criterion is `copyLaw`'s, read at `B × B`: `R_{Diag∘f}(c)` is the diagonal `{pair(d, d) : d ∈
+R_f(c)}` and `R_{(f×f)∘Diag}(c)` the square `{pair(d, d') : d, d' ∈ R_f(c)}` (DT report l. 282, in
+`⅋` form). As in `copyLaw`, the executions are quantified universally, and so is `f × f`, a relation
+like an execution; that they exist on this domain and lie in the universe, so that neither side
+holds by vacuity, is the separate target `copyLawProductExecutions`. There is no discard clause:
+`ε` has no `×` form. Not claimed: the `×` form beyond R_c shape (for DT's `P` it is undefined,
+`Fixtures.fixtureP`), or on the nose (`Fixtures.fixturePaddedIdentity`). -/
+def copyLawProduct : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
+      ((∀ E₁ F E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (diagStar (rootSite 2) (rootSite 3)) E₁ →
+          ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F →
+          WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+          EquivC ((Location.single (rootSite 0) A).union (Location.single (rootSite 3) (.prod B B)))
+            E₁ E₂) ↔
+        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y')
+
+/-- **`copyLawProduct`'s constructions exist and are adequate** (target; ledger G1.D4; the review of
+#474, issuecomment-7288615250: "add a separate execution existence/adequacy target on its domain so
+the law cannot be certified by vacuity", as `copyLawExecutions` is for `copyLaw`): with principal
+unifiers, on `copyLawProduct`'s domain (the same hypotheses), `Diag_B ∘ f` has an execution, and
+every execution of it lies in the members' universe at `{i : A, (3, []) : B × B}`, typed and with
+finite support; `f × f` exists (`ProdTwice`); and for every `f × f`, `(f × f) ∘ Diag_A` has an
+execution, every one in the same universe.
+
+Without the existence clauses `copyLawProduct`'s quantifiers could hold because there is nothing to
+quantify over; without the universe clauses its `≃_c` could hold because both sides fail every
+test. All are expected on this domain: `Diag_B ∘ f` is `copyLaw`'s `δ_B ∘ f` with one output, so
+its stars are `[+i(π_k), −(3, [])(pair(t_k, t_k))]` with `f`'s pads; `f ∘ π₁` and `f ∘ π₂` are one
+chain per star of `f`, `[+(5, [])(pair(π_k, y)), −o(t_k)]` and `[+(5, [])(pair(x, π_l)),
+−o(t_l)]`, arrow stars, so that `HMGU` gives their joint refinement, whose guards
+`pair(π_k, π'_l)` are pairwise apart; and a correct diagram of `(f × f) ∘ Diag_A` unifies
+`pair(x, x)` with `pair(π_k, π'_l)`, so `k = l`, by B10's disjoint guards. -/
+def copyLawProductExecutions : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
+      ((∃ E₁, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (diagStar (rootSite 2) (rootSite 3)) E₁) ∧
+          ∀ E₁, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (diagStar (rootSite 2) (rootSite 3)) E₁ →
+            MemberUniverse ((Location.single (rootSite 0) A).union
+              (Location.single (rootSite 3) (.prod B B))) E₁) ∧
+      (∃ F, ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F) ∧
+      ∀ F, ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F →
+        (∃ E₂, WiredCutExecution (.negAtom a) (4, []) (5, [])
+            (diagStar (rootSite 0) (rootSite 4)) F E₂) ∧
+          ∀ E₂, WiredCutExecution (.negAtom a) (4, []) (5, [])
+            (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+            MemberUniverse ((Location.single (rootSite 0) A).union
+              (Location.single (rootSite 3) (.prod B B))) E₂
+
+/-- **VDT's R2, D4 on the nose** (target; ledger G1.D4; VDT report §2, l. 292: "R2, D4 on the nose.
+'The pad-free admissible arrows are exactly the pad-free non-empty candidates satisfying copy (~ps)
+and discard (≃_c)'"; DT report §1.10, l. 333, the statement R2 repairs; VDT report l. 25, claim 4c,
+and ll. 198–205, its counterexample, `Fixtures.fixturePaddedIdentity`): with principal unifiers,
+for a non-empty, pad-free R_c-shaped candidate `f : A → B` between generated types, `f` is
+R_c-admissible and exhaustive iff every execution of `δ_B ∘ f` is `~ps` to every execution of
+`(f ⅋ f) ∘ δ_A` (R00's `PlainSiteEquivalent`, which counts pads, as VDT's scope, l. 10, reads
+`~ps`) and every execution of `ε_B ∘ f` is `≃_c` to `ε_A` at `{i : A}`. The cuts, sites and
+relocations are `copyLaw`'s, and `copyLawExecutions` makes the quantifiers non-vacuous.
+
+*The admissible arrows* are read as VDT's R7 (l. 297, "Define Adm(A, B) as the exhaustive admissible
+arrows"): R_c-admissible and exhaustive, which `memberIffExhaustive` (proved) makes the R_c-admissible
+members, `CaseArrow`. Gate 0's `RcAdmissible` alone has no exhaustiveness clause, and with it the
+statement is false: a partial determinate arrow, as `[+i(inl ⋆), −o(⋆)]` at `1 + 1 → 1`, is
+pad-free, R_c-admissible and literally determinate, so it satisfies copy on the nose, but it fails
+discard. *Copy on the nose* is read in `⅋` form, `copyLaw`'s, as VDT computes it for `P` (l. 218)
+and for the padded identity (l. 200). On the nose it is literal determinacy: with no pad, a
+variable permutation matching the two composites matches star `k` with star `k` (the guards are
+apart), and cannot both share and separate a fresh output variable (DT report l. 294); without
+the pad-freeness the statement is false (`Fixtures.fixturePaddedIdentity`: `δ ∘ f` carries the pad
+once, `(f ⅋ f) ∘ δ` twice). -/
+def copyLawLiteral : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) → PadFree f →
+    ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      ((RcAdmissible κ (arrowPlacement a b) f ∧
+          ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f) ↔
+        (∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+              (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+            WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+              (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+            LocalisedStellar.PlainSiteEquivalent E₁ E₂) ∧
+          ∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
+            EquivC (Location.single (rootSite 0) A) E (discardStar (rootSite 0)))
+
+/-- **VDT's R1, the copy pair on the nose and up to erasure** (target; ledger G1.D4; VDT report §2,
+l. 291: "R1, D2(e). For f ≠ ∅, each pair is ~ps iff f is pad-free and no output has a fresh
+variable. Each pair is ~E iff no output has a fresh variable."; DT report §1.8 (e), ll. 292–294,
+the statement R1 repairs; VDT report ll. 198–205): with principal unifiers, for a non-empty
+R_c-shaped candidate `f : A → B` between generated types, pads allowed, every execution of
+`δ_B ∘ f` is `~ps` to every execution of `(f ⅋ f) ∘ δ_A` iff `f` is pad-free and literally
+determinate (`Determinate`: every case-typed variable of a star occurs in its input payload, so no
+output has a fresh variable), and `~E` to it (R00's `ErasedEquivalent`, pads erased) iff `f` is
+literally determinate. The cuts, sites and relocations are `copyLaw`'s; `copyLawExecutions` makes
+the quantifiers non-vacuous.
+
+An addition to the brief's list of D-5's targets: the reviews of #490 ("The literal/erasure laws
+need the pad-multiplicity condition from VDT") and of #492 (open: "D5 (product/literal/erasure and
+P)") name the erased law beside the literal one, and R1 states the two together. The `~E` half
+needs no pad condition: erasure drops `δ ∘ f`'s one copy of the pads and `(f ⅋ f) ∘ δ`'s two. Not
+claimed: the `×` form on the nose or up to erasure. -/
+def copyLawLiteralErased : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
+    ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      ((∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+          WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+          LocalisedStellar.PlainSiteEquivalent E₁ E₂) ↔
+        PadFree f ∧ Determinate (arrowLocation κ a b) (arrowPlacement a b) f) ∧
+      ((∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+          WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+          LocalisedStellar.ErasedEquivalent E₁ E₂) ↔
+        Determinate (arrowLocation κ a b) (arrowPlacement a b) f)
 
 /-- **`D = D_c` on the admissible wired-cut domain** (target; ledger G0.DDc, an addition: the
 decision's requirement 5; H's T3 setting, H report ll. 257–289; H report l. 189 and VH report §1.2
