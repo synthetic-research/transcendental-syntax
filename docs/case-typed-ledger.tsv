@@ -421,6 +421,7 @@ CaseTyped.Fixtures.testE2	Experiments.CaseTyped.Targets	base	calibration	S0.dual
 CaseTyped.Fixtures.two	Experiments.CaseTyped.Targets	base	calibration	S0.sorts	-	7230024791	target
 CaseTyped.Fixtures.varY	Experiments.CaseTyped.Targets	base	calibration	-	-	-	target
 CaseTyped.Fixtures.zeroN	Experiments.CaseTyped.Targets	base	calibration	L.encoding	-	7227551312	target
+CaseTyped.arrowMembersRcShaped	Experiments.CaseTyped.Targets	base	target	G1.rel	S0.*	7236434619,7238091634	target
 CaseTyped.arrowSequentTests	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.*	7230024791,7284732686	proved
 CaseTyped.b18TestFamilies	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.*	7230024791,7284732686	proved
 CaseTyped.biorthogonalFormula	Experiments.CaseTyped.Targets	base	target	G0.biorth	S0.*	7230024791,7238256438	proved

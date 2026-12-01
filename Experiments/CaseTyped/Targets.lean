@@ -34,6 +34,11 @@ parts of the definitions (the decision's requirements 1 and 5).
 - `memberIffExhaustive` (IC6, (TS-H4) = (J-H6); G0.exhaustive; TFa record §1): an R_c-admissible
   arrow is a member of `⊢ A^⊥, B` iff it is exhaustive. Proved in wave 2, in
   `CaseTyped.InternalCompleteness` (`memberIffExhaustive_holds`).
+- `arrowMembersRcShaped` (J1, DT's D1-a; G1.rel; DT/GC record 7236434619 §1, DT report §1.4,
+  VDT report claim 2): every member of `⊢ A^⊥, B` between generated types is R_c-shaped and
+  exhaustive at its input, on the nose: no presentation is needed, since `RcShaped` admits pads
+  inside the arrow stars and a member has no other pad. With IC6 on R_c-shaped arrows it is DT's
+  D1-a in full, the members being exactly the exhaustive R_c-shaped arrows.
 - `exactness` (IC7; G3.exact; IF record 7238256438 §2, IF report §1.3, confirmed by VIF, report
   l. 13): Theorem 2's formula for every set ⟺ every complement empty or realisable ⟺ no repeated
   variable of an infinite sort. Proved in wave 3, in `CaseTyped.Exactness` (`exactness_holds`),
@@ -137,8 +142,8 @@ scope.
 `CaseTyped.CopyLaw` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved),
 `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
 (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
-at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and `copyLawExecutions` (G1.D4,
-both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
+at the base, proved), `equivCIffRel` (G1.eqc, proved), `arrowMembersRcShaped` (G1.rel), `copyLaw`
+and `copyLawExecutions` (G1.D4, both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
@@ -294,6 +299,42 @@ def memberIffExhaustive : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
     κ a = some A → κ b = some B → ∀ f, RcAdmissible κ (arrowPlacement a b) f →
       (arrowSequent κ a b f ↔ ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f)
+
+/-- **J1, DT's D1-a: every member of `⊢ A^⊥, B` is an exhaustive R_c-shaped arrow** (target;
+ledger G1.rel, the synthesis's "members as total relations with realisable fibres", of which this
+is the syntactic half; DT report §1.4, ll. 168–191: "a typed Φ located at {i, o} is a member iff,
+after removing pads, Φ = {[+i(π_k), −o(t_k)]}, K ≠ ∅, with pairwise non-unifiable guards covering
+V_A" (l. 173), and §0, ll. 41–45; VDT report l. 19 and claim 2, ll. 113–135, which re-derives
+(⇒) and finds no counterexample in its search, from l. 130; DT/GC record 7236434619 §1, "Members
+(D1-a) [checked in outline]"; VDT record 7238091634 §1): between generated types, at any
+assignment `κ` of sorts to atoms, every member `f` of `⊢ A^⊥, B` (`arrowSequent`, whose members
+lie in the members' universe `MemberUniverse`: typed at `{i : A, o : B}`, with finite support) is
+R_c-shaped at the arrows' placement and exhaustive at its input `i = (0, [])`.
+
+*Presentation: none.* DT removes pads first. `RcShaped` admits them inside the arrow stars (R00's
+`AdmissibleShaped`, branch by branch, allows plain rays, and the typing makes them R00 payloads),
+and a member carries no other pad: no blank star, no star of pads alone, no bystander star, since
+every star of an R_c-shaped arrow at this placement holds a `+` ray at the input
+(`RcShaped.oneInput`). So the statement holds on the nose, with no erasure (`~E`) and no change of
+presentation. DT's "No member has a bystander star, a blank star, two rays at one site, or both
+signs at a site" (DT report l. 44) is part of it: `RcShaped` excludes each.
+
+*Its proof is to follow DT's (⇒)* (DT report ll. 175–184; VDT report ll. 117–126): only the tests
+`[−i(c)] ⊎ ∅` and `[−i(c)] ⊎ ε` of the sequent (`arrowSequentTests`), `c` closed, by H3_c and the
+class counts. The converse is IC6 on R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`, the review
+of #492), so with it this target gives DT's D1-a as stated, an iff: the members of `⊢ A^⊥, B` are
+exactly its exhaustive R_c-shaped arrows.
+
+*Scope, and what is not claimed.* Single-leaf generated types (`genSignature`), every `κ` with
+`κ a = some A` and `κ b = some B`, `a = b` included. Not other sort signatures: the tests above
+need a closed value of `A`, which an empty sort lacks. Not `⅋`-codomains or
+`⅋`-domains (DT's D1 at a `⅋`-stage, DT §3), and not non-located constellations. Nothing about
+`≃_c`: that the member classes are the total maps `V_A → Real⁺(B)` is D1-b with D1-c. -/
+def arrowMembersRcShaped : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B → ∀ f, arrowSequent κ a b f →
+      RcShaped κ (arrowPlacement a b) f ∧
+        ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f
 
 /-- **IC7, IF's exactness theorem** (target, proved in `CaseTyped.Exactness`: `exactness_holds`;
 ledger G3.exact; IF report §1.3, ll. 168–171; IF record 7238256438 §2; VIF report l. 13): over a
