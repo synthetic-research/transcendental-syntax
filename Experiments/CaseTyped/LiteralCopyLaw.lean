@@ -724,6 +724,177 @@ theorem copyCut_ray_cases (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
   · exact .inl ⟨false, _, _, hj.trans he⟩
   · exact .inr ⟨by rw [hj, he]; exact hpl', _, r, hr, hpl⟩
 
+/-- **Related stars whose input payloads instantiate two guards of `f` come from one star of
+`f`** (support; ledger S0.H3c): the input ray goes to an input ray, renamed, so the two guards have
+a common instance, and the guards of distinct stars do not unify (`arrow_guards_apart`). -/
+theorem key_eq_of_starRel (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    {e₁ e₂ : RawStar signature} (h : LocalisedStellar.StarRel e₁ e₂) {k₁ k₂ p₁ p₂ : Nat}
+    {π₁ π₂ : Term signature} {θ₁ θ₂ : Nat → Term signature}
+    (hp₁ : f.rayRef k₁ p₁ = some (LocalisedStellar.siteRay true (rootSite 0) π₁))
+    (hp₂ : f.rayRef k₂ p₂ = some (LocalisedStellar.siteRay true (rootSite 0) π₂))
+    (he₁ : ∃ j, e₁.2 j = LocalisedStellar.siteRay true (rootSite 0) (Term.subst θ₁ π₁))
+    (he₂ : ∀ j w, e₂.2 j = LocalisedStellar.siteRay true (rootSite 0) w →
+      w = Term.subst θ₂ π₂) : k₁ = k₂ := by
+  obtain ⟨ν, hν⟩ := starRel_siteRays h
+  obtain ⟨j, hj⟩ := he₁
+  obtain ⟨j', hj'⟩ := hν j _ _ _ hj
+  have e := he₂ j' _ hj'
+  rw [SourceDualDescent.rename_subst] at e
+  exact Decidable.byContradiction fun hne => arrow_guards_apart hA hf hne hp₁ hp₂ ⟨_, _, e⟩
+
+/-- **Related stars match their outputs' payloads** (support; ledger S0.interface): two output rays
+of the first star with one payload go to the second star's rays at their sites, renamed by one
+permutation, so these carry one payload. -/
+theorem payload_eq_of_starRel {e₁ e₂ : RawStar signature} (h : LocalisedStellar.StarRel e₁ e₂)
+    {ℓ₁ ℓ₂ : StableSite} {w w₁ w₂ : Term signature}
+    (h₁ : ∃ j, e₁.2 j = LocalisedStellar.siteRay false ℓ₁ w)
+    (h₂ : ∃ j, e₁.2 j = LocalisedStellar.siteRay false ℓ₂ w)
+    (h₁' : ∀ j w', e₂.2 j = LocalisedStellar.siteRay false ℓ₁ w' → w' = w₁)
+    (h₂' : ∀ j w', e₂.2 j = LocalisedStellar.siteRay false ℓ₂ w' → w' = w₂) : w₁ = w₂ := by
+  obtain ⟨ν, hν⟩ := starRel_siteRays h
+  obtain ⟨j₁, hj₁⟩ := h₁
+  obtain ⟨j₂, hj₂⟩ := h₂
+  obtain ⟨j₁', hj₁'⟩ := hν j₁ _ _ _ hj₁
+  obtain ⟨j₂', hj₂'⟩ := hν j₂ _ _ _ hj₂
+  exact (h₁' j₁' _ hj₁').symm.trans (h₂' j₂' _ hj₂')
+
+/-- **Related classes of the `⅋` pair come from one star of `f`, and it has no fresh output
+variable** (support; ledger S0.exec; the review of #493, §3: "A variable permutation cannot
+identify the two fresh images that the pre-copy side separates"): for any transformation `T` of
+the stars that keeps their site rays (the identity, for `~ps`, or the erasure of the plain rays,
+for `~E`), if a class of `δ_B ∘ f` and a class of `(f ⅋ f) ∘ δ_A` are related once transformed,
+then the input ray matches the two keys (`key_eq_of_starRel`), and the output rays of the first,
+which share their payload, go to the two copies' output rays, so these carry one payload: a
+variable of the output payload outside the input payload would have one image in both copies,
+which the principal solution keeps apart (`copyCut_fresh_apart`). -/
+theorem parClasses_of_starRel (T : RawStar signature → RawStar signature)
+    (hT : ∀ (s : RawStar signature) c ℓ w,
+      (∃ j, (T s).2 j = LocalisedStellar.siteRay c ℓ w) ↔
+        ∃ j, s.2 j = LocalisedStellar.siteRay c ℓ w)
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ₁ : LinkDiagram (oneCutUnion b f [leafSite 3 .left, leafSite 3 .right]) DualD}
+    (hsat₁ : δ₁.Saturated) (u₁ : ScopedEquation.PrincipalFamilySolution δ₁.equation)
+    {w₀ w₁ w₂ : Fin δ₁.graph.vertexCount} {k : Nat} (hw₀ : δ₁.map.vertex w₀ = 4 * k)
+    (hk : (f k).isSome = true) (hw₁ : δ₁.map.vertex w₁ = 2) (hw₂ : δ₁.map.vertex w₂ = 1)
+    (hwc : ∀ v, v = w₀ ∨ v = w₁ ∨ v = w₂)
+    {δ₂ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hsat₂ : δ₂.Saturated)
+    (u₂ : ScopedEquation.PrincipalFamilySolution δ₂.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ₂.graph.vertexCount} {k₂ : Nat} (hv₀ : δ₂.map.vertex v₀ = 4 * k₂ + 1)
+    (hk₂ : (f k₂).isSome = true) (hv₁ : δ₂.map.vertex v₁ = 2) (hv₂ : δ₂.map.vertex v₂ = 0)
+    (hv₃ : δ₂.map.vertex v₃ = 6) (hv₄ : δ₂.map.vertex v₄ = 4 * k₂ + 3)
+    (hvc : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄)
+    (h : LocalisedStellar.StarRel (T (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, []))))
+      (T (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))))) :
+    k₂ = k ∧ ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x := by
+  have houts : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by decide
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hk
+  obtain ⟨p₂, π₂, hp₂⟩ := arrow_input_exists hA hf hk₂
+  obtain ⟨q₂, t₂, hq₂⟩ := arrow_output_exists hA hf hk₂
+  have hkey : k = k₂ := key_eq_of_starRel hA hf h hp₀ hp₂
+    ((hT _ _ _ _).mpr (oneCut_outputStar_input hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc hp₀))
+    fun j w hj => by
+      obtain ⟨j', hj'⟩ := (hT _ _ _ _).mp ⟨j, hj⟩
+      rcases copyCut_siteRay_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hk₂ hv₁ hv₂ hv₃ hv₄
+          hvc hp₂ hq₂ hj' with ⟨-, -, hw⟩ | ⟨hc, -⟩ | ⟨hc, -⟩
+      · exact hw
+      · cases hc
+      · cases hc
+  subst hkey
+  refine ⟨rfl, fun p q π t hp hq x hx => ?_⟩
+  by_cases hm : x ∈ π.varList
+  · exact Term.hasVar_of_mem_varList hm
+  exfalso
+  have hxπ : ¬ π.HasVar x := fun h => hm (Term.mem_varList h)
+  have hhub := oneCut_hub_eq hA hf hne houts hsat₁ u₁ hw₀ hw₁ hw₂ hwc hq
+  have hl : ∃ j, (T (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, [])))).2 j =
+      LocalisedStellar.siteRay false (leafSite 3 .left) (Term.subst (δ₁.solutionAt u₁ w₀) t) := by
+    rw [hT, ← hhub]
+    exact oneCut_outputStar_output hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc
+      (n := 0) (by decide)
+  have hr : ∃ j, (T (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, [])))).2 j =
+      LocalisedStellar.siteRay false (leafSite 3 .right) (Term.subst (δ₁.solutionAt u₁ w₀) t) := by
+    rw [hT, ← hhub]
+    exact oneCut_outputStar_output hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc
+      (n := 1) (by decide)
+  have hcases2 := fun {j} {c} {ℓ} {w} (hj :
+      (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))).2 j =
+        LocalisedStellar.siteRay c ℓ w) =>
+    copyCut_siteRay_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hk₂ hv₁ hv₂ hv₃ hv₄ hvc hp hq hj
+  have he := payload_eq_of_starRel h hl hr
+    (w₁ := Term.subst (δ₂.solutionAt u₂ v₀) t) (w₂ := Term.subst (δ₂.solutionAt u₂ v₄) t)
+    (fun j w' hj => by
+      obtain ⟨j', hj'⟩ := (hT _ _ _ _).mp ⟨j, hj⟩
+      rcases hcases2 hj' with ⟨hc, -⟩ | ⟨-, -, hw⟩ | ⟨-, hℓ, -⟩
+      · cases hc
+      · exact hw
+      · exact absurd hℓ (by decide))
+    (fun j w' hj => by
+      obtain ⟨j', hj'⟩ := (hT _ _ _ _).mp ⟨j, hj⟩
+      rcases hcases2 hj' with ⟨hc, -⟩ | ⟨-, hℓ, -⟩ | ⟨-, -, hw⟩
+      · cases hc
+      · exact absurd hℓ (by decide)
+      · exact hw)
+  exact copyCut_fresh_apart hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hp hxπ
+    (eq_of_subst_eq_of_hasVar he hx)
+
+/-- **Classes of the `⅋` pair related on the nose come from a star of `f` with no pad** (support;
+ledger S0.exec; VDT report l. 200, "δ∘f once, (f⅋f)∘δ twice"): `~ps` counts the rays, and the
+classes have `|s| + 1` and `2|s| − 1` rays (`oneCut_outputStar_size`, `copyCut_outputStar_size`),
+so the star of `f` has two rays, its input and its output. -/
+theorem parClasses_padFree_of_starRel (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ₁ : LinkDiagram (oneCutUnion b f [leafSite 3 .left, leafSite 3 .right]) DualD}
+    (hsat₁ : δ₁.Saturated) (u₁ : ScopedEquation.PrincipalFamilySolution δ₁.equation)
+    {w₀ w₁ w₂ : Fin δ₁.graph.vertexCount} {k : Nat} (hw₀ : δ₁.map.vertex w₀ = 4 * k)
+    (hw₁ : δ₁.map.vertex w₁ = 2) (hw₂ : δ₁.map.vertex w₂ = 1)
+    (hwc : ∀ v, v = w₀ ∨ v = w₁ ∨ v = w₂)
+    {δ₂ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hsat₂ : δ₂.Saturated)
+    (u₂ : ScopedEquation.PrincipalFamilySolution δ₂.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ₂.graph.vertexCount} (hv₀ : δ₂.map.vertex v₀ = 4 * k + 1)
+    (hv₁ : δ₂.map.vertex v₁ = 2) (hv₂ : δ₂.map.vertex v₂ = 0) (hv₃ : δ₂.map.vertex v₃ = 6)
+    (hv₄ : δ₂.map.vertex v₄ = 4 * k + 3) (hvc : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄)
+    (h : LocalisedStellar.StarRel (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, [])))
+      (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])))) :
+    ∀ p r, f.rayRef k p = some r → ¬ PlainTerm r := by
+  have houts : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by decide
+  intro p r hp hpl
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hp)
+  have hk : (f k).isSome = true := by rw [hs]; rfl
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hk
+  have hsz := starRel_size h
+  rw [oneCut_outputStar_size hA hf hne houts hsat₁ u₁ hw₀ hw₁ hw₂ hwc hs,
+    copyCut_outputStar_size hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hvc hs]
+    at hsz
+  have h1 := lt_of_rayRef hs hp
+  have h2 := lt_of_rayRef hs hp₀
+  have h3 := lt_of_rayRef hs hq₀
+  have hpp₀ : p ≠ p₀ := fun e => by
+    rw [e, hp₀] at hp
+    rw [← Option.some.inj hp] at hpl
+    exact LocalisedStellar.siteRay_not_plain hpl
+  have hpq₀ : p ≠ q₀ := fun e => by
+    rw [e, hq₀] at hp
+    rw [← Option.some.inj hp] at hpl
+    exact LocalisedStellar.siteRay_not_plain hpl
+  have hp₀q₀ : p₀ ≠ q₀ := fun e => by
+    rw [e, hq₀] at hp₀
+    cases (LocalisedStellar.siteRay_inj (Option.some.inj hp₀)).1
+  simp only [List.length_cons, List.length_nil] at hsz
+  omega
+
 end ParClasses
 
 end TranscendentalSyntax.MLL.CaseTyped
