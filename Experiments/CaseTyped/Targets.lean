@@ -501,11 +501,14 @@ relation of no candidate of this domain: no empty arrow is added, and `RcShaped`
 For total maps the distinction disappears, every generated type being inhabited.
 
 *What is not claimed.* That the candidates' classes are the hom-sets of `M_c^gen`, fullness, or
-composition (the review of #488, §3): which constellations are the members of `⊢ A^⊥, B` is D1-a,
-and IC6 is stated on `RcAdmissible`. With D1-b (`equivCIffRel`) and D1-c's first half, this makes
+composition (the review of #488, §3): which constellations are the members of `⊢ A^⊥, B` is D1-a
+(`arrowMembersRcShaped`), and IC6 was stated on `RcAdmissible` (`memberIffExhaustive`), as the
+review of #488 found it; #492 has since extended it to R_c-shaped arrows
+(`arrowSequent_iff_exhaustiveAt`). With D1-b (`equivCIffRel`) and D1-c's first half, this makes
 `f ↦ R_f` a one-to-one correspondence of candidate classes with the nonempty partial maps
-(`candidateClasses_correspond`, in `CaseTyped.Realisation`), not of the arrows. Nor that
-`Real⁺(B)` is every nonempty set of closed values of `B`: it is not
+(`candidateClasses_correspond`, in `CaseTyped.Realisation`), not of the arrows; with D1-a, the
+member classes correspond to the total maps (`memberClasses_correspond`, in `CaseTyped.Members`).
+Nor that `Real⁺(B)` is every nonempty set of closed values of `B`: it is not
 (`Fixtures.fixtureAntiDiagonal`). -/
 def partialMapsRealised : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
