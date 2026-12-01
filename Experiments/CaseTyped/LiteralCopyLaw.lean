@@ -320,6 +320,85 @@ theorem LinkDiagram.exists_port_of_rayRef {X : RawConstellation signature} {R : 
   obtain ⟨i, hi, hip⟩ := exists_of_starRayAt h
   exact ⟨i, hip, hi⟩
 
+/-! ## Literal determinacy of an arrow, by its stars -/
+
+section Determinacy
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **A typed ray carries a sorted variable only at a site** (support; ledger S0.universe): a pad
+is an R00 payload, whose variables have no sort. -/
+theorem not_plain_of_sorted_hasVar {L : Location S} {Γ : SortCtx S} {r : Term signature}
+    (hr : RayTyped S L Γ r) {x : Nat} {τ : CaseSort S.Base} (hxτ : Γ x = some τ)
+    (hx : r.HasVar x) : ¬ PlainTerm r := by
+  rcases hr with ⟨c, ℓ, t, rfl, -⟩ | ⟨-, hnone, -⟩
+  · exact LocalisedStellar.siteRay_not_plain
+  · rw [hnone x hx] at hxτ
+    cases hxτ
+
+/-- **The variables of an arrow's output payload are sorted** (support; ledger S0.universe): the
+output site has the sort `B`, so the payload is in `T_B`, whose variables Z2 sorts. -/
+theorem sorted_of_output_hasVar (hB : κ b = some B) {Γ : SortCtx S} {s : RawStar signature}
+    (hΓ : ∀ i, RayTyped S (arrowLocation κ a b) Γ (s.2 i)) {q : Fin s.1} {t : Term signature}
+    (hq : s.2 q = LocalisedStellar.siteRay false (rootSite 1) t) {x : Nat} (hx : t.HasVar x) :
+    ∃ τ, Γ x = some τ := by
+  rcases hΓ q with ⟨c, ℓ, t', he, -, ⟨τ, hτ, hin⟩ | ⟨hnone, -⟩⟩ | ⟨hpl, -⟩
+  · obtain ⟨-, rfl, rfl⟩ := LocalisedStellar.siteRay_inj (hq.symm.trans he)
+    obtain ⟨σ, hσ, -⟩ := InTWith.exists_of_hasVar hin hx
+    exact ⟨σ, hσ⟩
+  · obtain ⟨-, rfl, rfl⟩ := LocalisedStellar.siteRay_inj (hq.symm.trans he)
+    rw [arrowLocation_sortAt_output, hB] at hnone
+    cases hnone
+  · rw [hq] at hpl
+    exact absurd hpl LocalisedStellar.siteRay_not_plain
+
+/-- **An R_c-shaped arrow is literally determinate exactly when the variables of each star's
+output payload occur in its input payload** (support; ledger S0.sequent; B19): pads carry no
+sorted variable, the input payload holds its own, and the output payload's variables are sorted.
+-/
+theorem determinate_iff_outputs (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) :
+    Determinate (arrowLocation κ a b) (arrowPlacement a b) f ↔
+      ∀ k p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+        f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+        ∀ x, t.HasVar x → π.HasVar x := by
+  constructor
+  · intro hd k p q π t hp hq x hx
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hp)
+    obtain ⟨Γ, hΓ⟩ := hf.typed k s hs
+    have hqs : s.2 ⟨q, lt_of_rayRef hs hq⟩ = LocalisedStellar.siteRay false (rootSite 1) t :=
+      Option.some.inj ((rayRef_of_lt hs (lt_of_rayRef hs hq)).symm.trans hq)
+    obtain ⟨τ, hτ⟩ := sorted_of_output_hasVar hB hΓ hqs hx
+    obtain ⟨p', ℓ, t', hℓ, hp', hx'⟩ := hd k s hs Γ hΓ x τ ⟨q, lt_of_rayRef hs hq⟩ hτ
+      (by rw [hqs]; exact ⟨⟨0, by decide⟩, hx⟩)
+    obtain rfl := inputSite_arrow_iff.mp hℓ
+    have hr : f.rayRef k p'.val = some (LocalisedStellar.siteRay true (rootSite 0) t') := by
+      rw [rayRef_of_lt hs p'.isLt, ← hp']
+    obtain rfl := arrow_ray_unique hA hf hr hp
+    rw [hp] at hr
+    rwa [← (LocalisedStellar.siteRay_inj (Option.some.inj hr)).2.2] at hx'
+  · intro hout k s hs Γ hΓ x τ i hxτ hx
+    have hk : (f k).isSome = true := by rw [hs]; rfl
+    obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
+    have hlt := lt_of_rayRef hs hp₀
+    refine ⟨⟨p₀, hlt⟩, rootSite 0, π₀, inputSite_arrow_iff.mpr rfl,
+      Option.some.inj ((rayRef_of_lt hs hlt).symm.trans hp₀), ?_⟩
+    have hi : f.rayRef k i.val = some (s.2 i) := rayRef_of_lt hs i.isLt
+    rcases arrow_rays hA hf hi with ⟨π, he, -⟩ | ⟨t, he, -⟩ | hpl
+    · rw [he] at hi hx
+      obtain rfl := arrow_ray_unique hA hf hi hp₀
+      rw [hp₀] at hi
+      rw [(LocalisedStellar.siteRay_inj (Option.some.inj hi)).2.2]
+      obtain ⟨_, hx⟩ := hx
+      exact hx
+    · rw [he] at hi hx
+      obtain ⟨_, hx⟩ := hx
+      exact hout k p₀ i.val π₀ t hp₀ hi x hx
+    · exact absurd hpl (not_plain_of_sorted_hasVar (hΓ i) hxτ hx)
+
+end Determinacy
+
 /-! ## The `⅋` pair's classes: sizes and the fresh variables -/
 
 section ParClasses
