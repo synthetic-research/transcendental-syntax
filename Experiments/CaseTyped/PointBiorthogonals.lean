@@ -373,4 +373,189 @@ theorem biorthogonalFormula_holds : biorthogonalFormula := by
       · omega
       · exact hno' j q g hg (unifiable_of_instanceSet_instanceSet hvx hvg)
 
+/-! ## IC4: two points are equal iff their instance sets are
+
+TFa record 7230024791 §3: "Equality of points is equality of instance sets. Correlated points such
+as pair(v, v) are members of the full types, and are separated from pair(v, w)." Equality is read
+as B20's `≃_c`, the regime's equality, under which two constellations are separated exactly when an
+interface test tells them apart (`equivC_point_iff`). The other readings are equivalent and are
+proved beside it: membership of one point in the other's biorthogonal is inclusion both ways, and
+the two biorthogonals coincide iff the instance sets do. All three are Theorem 2 at a one-point
+set. -/
+
+section Corollaries
+
+variable {τ : CaseSort genSignature.Base} {o : StableSite}
+
+/-- **The tests of a set depend on its members only** (support; ledger S0.interface). -/
+theorem testsOf_congr {S : SortSignature} {L : Location S} {A B : PreBehaviour signature}
+    (h : ∀ Φ, A Φ ↔ B Φ) (T : RawConstellation signature) : testsOf L A T ↔ testsOf L B T :=
+  ⟨fun ⟨hT, hA⟩ => ⟨hT, fun Φ hΦ => hA Φ ((h Φ).mpr hΦ)⟩,
+    fun ⟨hT, hB⟩ => ⟨hT, fun Φ hΦ => hB Φ ((h Φ).mp hΦ)⟩⟩
+
+/-- **A point's biorthogonal, by instance sets** (generated; ledger G0.biorth, given S0.*; TFa
+record 7230024791 §3, Theorem 2 at `X = {t}`): `[−o(t')]` is a member of `{[−o(t)]}^⊥⊥` iff `⟦t⟧`
+and `⟦t'⟧` are equal. -/
+theorem membersOf_testsOf_point_iff {Γ Γ' : SortCtx genSignature} {t t' : Term signature}
+    (ht : InT genSignature Γ τ t) (ht' : InT genSignature Γ' τ t') :
+    membersOf (Location.single o τ) (testsOf (Location.single o τ) (fun Φ => Φ = point o t))
+        (point o t') ↔
+      ∀ v, InstanceSet genSignature Γ t v ↔ InstanceSet genSignature Γ' t' v := by
+  have hX : ∀ Δ x, (fun Δ x => Δ = Γ ∧ x = t) Δ x → InT genSignature Δ τ x := by
+    rintro Δ x ⟨rfl, rfl⟩
+    exact ht
+  have hpts : ∀ Φ, (fun Φ => Φ = point o t) Φ ↔ pointsOf o (fun Δ x => Δ = Γ ∧ x = t) Φ :=
+    fun Φ => ⟨fun h => ⟨Γ, t, ⟨rfl, rfl⟩, h⟩, fun ⟨_, _, ⟨_, h2⟩, h⟩ => h2 ▸ h⟩
+  have hiff : membersOf (Location.single o τ)
+      (testsOf (Location.single o τ) (fun Φ => Φ = point o t)) (point o t') ↔
+      membersOf (Location.single o τ)
+        (testsOf (Location.single o τ) (pointsOf o fun Δ x => Δ = Γ ∧ x = t)) (point o t') :=
+    ⟨fun ⟨hU, hT⟩ => ⟨hU, fun T hT' => hT T ((testsOf_congr hpts T).mpr hT')⟩,
+      fun ⟨hU, hT⟩ => ⟨hU, fun T hT' => hT T ((testsOf_congr hpts T).mp hT')⟩⟩
+  rw [hiff, biorthogonalFormula_holds τ o _ hX Γ' t' ht']
+  constructor
+  · rintro ⟨⟨Δ, x, ⟨rfl, rfl⟩, hsub⟩, hcov⟩ v
+    refine ⟨hsub v, fun hv => ?_⟩
+    obtain ⟨_, _, ⟨rfl, rfl⟩, h⟩ := hcov v hv
+    exact h
+  · intro h
+    exact ⟨⟨Γ, t, ⟨rfl, rfl⟩, fun v => (h v).mp⟩, fun v hv => ⟨Γ, t, ⟨rfl, rfl⟩, (h v).mpr hv⟩⟩
+
+/-- **IC4: two points are `≃_c` iff their instance sets are equal** (generated; ledger G0.biorth,
+given S0.*; plan §3, IC4; TFa record 7230024791 §3, "Equality of points is equality of instance
+sets"), at a generated type at its own site, for any points of `T_τ`, generic, partial and
+correlated ones included: `[−o(pair(v, v))]` and `[−o(pair(v, w))]` are separated, and so are any
+two points with different instance sets. Equality is B20's `≃_c`; the proof reads each point as a
+member of the other's biorthogonal (`membersOf_testsOf_point_iff`, Theorem 2). -/
+theorem equivC_point_iff {Γ Γ' : SortCtx genSignature} {t t' : Term signature}
+    (ht : InT genSignature Γ τ t) (ht' : InT genSignature Γ' τ t') :
+    EquivC (Location.single o τ) (point o t) (point o t') ↔
+      ∀ v, InstanceSet genSignature Γ t v ↔ InstanceSet genSignature Γ' t' v := by
+  constructor
+  · intro h
+    exact (membersOf_testsOf_point_iff ht ht').mp
+      ⟨universeOne_point ht', fun T hT => (h T hT.1).mp (hT.2 _ rfl)⟩
+  · intro h T hT
+    have h₁ := (membersOf_testsOf_point_iff (o := o) ht ht').mpr h
+    have h₂ := (membersOf_testsOf_point_iff (o := o) ht' ht).mpr fun v => (h v).symm
+    refine ⟨fun hp => h₁.2 T ⟨hT, fun Φ hΦ => ?_⟩, fun hp => h₂.2 T ⟨hT, fun Φ hΦ => ?_⟩⟩
+    · rw [hΦ]
+      exact hp
+    · rw [hΦ]
+      exact hp
+
+/-- **Two points have one behaviour iff their instance sets are equal** (generated; ledger
+G0.biorth, given S0.*; plan §3, IC4, in the form `{t}^⊥⊥ = {t'}^⊥⊥`): their biorthogonals have the
+same members exactly when `⟦t⟧ = ⟦t'⟧`. -/
+theorem biorthogonal_point_eq_iff {Γ Γ' : SortCtx genSignature} {t t' : Term signature}
+    (ht : InT genSignature Γ τ t) (ht' : InT genSignature Γ' τ t') :
+    (∀ Φ, membersOf (Location.single o τ)
+        (testsOf (Location.single o τ) (fun Ψ => Ψ = point o t)) Φ ↔
+      membersOf (Location.single o τ)
+        (testsOf (Location.single o τ) (fun Ψ => Ψ = point o t')) Φ) ↔
+      ∀ v, InstanceSet genSignature Γ t v ↔ InstanceSet genSignature Γ' t' v := by
+  constructor
+  · intro h
+    exact (membersOf_testsOf_point_iff ht ht').mp
+      ((h _).mpr ⟨universeOne_point ht', fun T hT => hT.2 _ rfl⟩)
+  · intro h Φ
+    have he := (equivC_point_iff (o := o) ht ht').mpr h
+    have htests : ∀ T, testsOf (Location.single o τ) (fun Ψ => Ψ = point o t) T ↔
+        testsOf (Location.single o τ) (fun Ψ => Ψ = point o t') T := fun T =>
+      ⟨fun ⟨hT, hp⟩ => ⟨hT, fun Ψ hΨ => by rw [hΨ]; exact (he T hT).mp (hp _ rfl)⟩,
+        fun ⟨hT, hp⟩ => ⟨hT, fun Ψ hΨ => by rw [hΨ]; exact (he T hT).mpr (hp _ rfl)⟩⟩
+    exact ⟨fun ⟨hU, hT⟩ => ⟨hU, fun T hT' => hT T ((htests T).mpr hT')⟩,
+      fun ⟨hU, hT⟩ => ⟨hU, fun T hT' => hT T ((htests T).mp hT')⟩⟩
+
+/-- **A closed value is an instance of itself, under any context** (support; ledger S0.pres): the
+context's sorted variables get values of their sorts, which do not occur. -/
+theorem instanceSet_self_of_value {Γ : SortCtx genSignature} {τ' : CaseSort genSignature.Base}
+    {v : Term signature} (hv : IsValue genSignature τ' v) : InstanceSet genSignature Γ v v := by
+  refine ⟨fun y => match Γ y with
+    | some s => genValue s
+    | none => .var y, fun y s hy => ?_, LocalisedStellar.subst_eq_self_of_ground
+      (ground_of_isValue hv) _⟩
+  show IsValue genSignature s (match Γ y with | some s => genValue s | none => .var y)
+  rw [hy]
+  exact isValue_genValue s
+
+/-- **The biorthogonal of a set of closed points** (generated; ledger G0.biorth, given S0.*; TFa
+record 7230024791 §3, "IC3: X^⊥⊥ = {t : ⟦t⟧ ⊆ X} for X ⊆ Bas_τ … This is the analogue of Terui's
+Lemma 4.17"): a point of `T_τ` is a member iff its instance set lies in `X`. -/
+theorem membersOf_testsOf_closedPoints_iff {X : SortCtx genSignature → Term signature → Prop}
+    (hX : ∀ Δ x, X Δ x → IsValue genSignature τ x) {Γ : SortCtx genSignature}
+    {t : Term signature} (ht : InT genSignature Γ τ t) :
+    membersOf (Location.single o τ) (testsOf (Location.single o τ) (pointsOf o X)) (point o t) ↔
+      ∀ v, InstanceSet genSignature Γ t v → ∃ Δ, X Δ v := by
+  have hX' : ∀ Δ x, X Δ x → InT genSignature Δ τ x := fun Δ x h =>
+    InTWith.mono (fun _ _ h => h.elim) (hX Δ x h)
+  rw [biorthogonalFormula_holds τ o X hX' Γ t ht]
+  constructor
+  · rintro ⟨-, hcov⟩ v hv
+    obtain ⟨Δ, x, hx, θ, -, rfl⟩ := hcov v hv
+    rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue (hX Δ x hx))]
+    exact ⟨Δ, hx⟩
+  · intro h
+    obtain ⟨v₀, hv₀, hu₀⟩ := exists_value_of_inT ht
+    have hv₀t := instanceSet_of_unifiable isValue_genValue ht hv₀ hu₀
+    obtain ⟨Δ₀, hX₀⟩ := h v₀ hv₀t
+    refine ⟨⟨Δ₀, v₀, hX₀, fun w hw => ?_⟩, fun v hv => ?_⟩
+    · obtain ⟨θ, -, rfl⟩ := hw
+      rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv₀)]
+      exact hv₀t
+    · obtain ⟨Δ, hΔ⟩ := h v hv
+      exact ⟨Δ, v, hΔ, instanceSet_self_of_value (hX Δ v hΔ)⟩
+
+/-- **The closed points of the biorthogonal of a set of closed points are that set** (generated;
+ledger G0.biorth, given S0.*; TFa record 7230024791 §3, "so ClosedPts(X^⊥⊥) = X"). -/
+theorem membersOf_testsOf_closedPoints_value_iff
+    {X : SortCtx genSignature → Term signature → Prop}
+    (hX : ∀ Δ x, X Δ x → IsValue genSignature τ x) {v : Term signature}
+    (hv : IsValue genSignature τ v) :
+    membersOf (Location.single o τ) (testsOf (Location.single o τ) (pointsOf o X)) (point o v) ↔
+      ∃ Δ, X Δ v := by
+  rw [membersOf_testsOf_closedPoints_iff hX (isValue_iff_inT_none.mp hv)]
+  constructor
+  · intro h
+    exact h v ((instanceSet_value_iff hv).mpr rfl)
+  · intro h w hw
+    rw [(instanceSet_value_iff hv).mp hw]
+    exact h
+
+/-- **The generic point is a member iff the instance sets cover every value** (generated; ledger
+G0.biorth, given S0.*; TFa record 7230024791 §3, "SA's IC4: the generic point is a member iff the
+⟦x⟧ cover every closed value"): `[−o(X)]`, `X` a variable of sort `τ`, is in `X^⊥⊥` exactly when
+every closed value of `τ` is an instance of some `x ∈ X`. -/
+theorem membersOf_testsOf_genericPoint_iff {X : SortCtx genSignature → Term signature → Prop}
+    (hX : ∀ Δ x, X Δ x → InT genSignature Δ τ x) :
+    membersOf (Location.single o τ) (testsOf (Location.single o τ) (pointsOf o X))
+        (point o (.var 0)) ↔
+      ∀ v, IsValue genSignature τ v → ∃ Δ x, X Δ x ∧ InstanceSet genSignature Δ x v := by
+  let Γ₀ : SortCtx genSignature := fun y => if y = 0 then some τ else none
+  have h0 : InT genSignature Γ₀ τ (.var 0) := InTWith.var ⟨ite_eq_left rfl, sortInhabited_gen τ⟩
+  have hgen : ∀ v, InstanceSet genSignature Γ₀ (.var 0) v ↔ IsValue genSignature τ v := by
+    intro v
+    refine ⟨isValue_of_instanceSet h0, fun hv => ⟨fun y => if y = 0 then v else .var y,
+      fun y s hy => ?_, ite_eq_left rfl⟩⟩
+    by_cases hy0 : y = 0
+    · subst hy0
+      have : s = τ := Option.some.inj (hy.symm.trans (ite_eq_left rfl))
+      subst this
+      show IsValue genSignature s (if (0 : Nat) = 0 then v else .var 0)
+      rw [ite_eq_left rfl]
+      exact hv
+    · have : Γ₀ y = none := ite_eq_right hy0
+      rw [this] at hy
+      cases hy
+  rw [biorthogonalFormula_holds τ o X hX Γ₀ _ h0]
+  constructor
+  · rintro ⟨-, hcov⟩ v hv
+    exact hcov v ((hgen v).mpr hv)
+  · intro h
+    obtain ⟨Δ₀, x₀, hx₀, -⟩ := h (genValue τ) (isValue_genValue τ)
+    exact ⟨⟨Δ₀, x₀, hx₀, fun w hw => (hgen w).mpr (isValue_of_instanceSet (hX _ _ hx₀) hw)⟩,
+      fun v hv => h v ((hgen v).mp hv)⟩
+
+end Corollaries
+
 end TranscendentalSyntax.MLL.CaseTyped
