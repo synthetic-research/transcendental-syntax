@@ -34,7 +34,10 @@ variables with their unique value (prove retained shape and relation)".
   finite support, a star and pairwise non-unifiable guards is R_c-shaped (its stars have even
   profiles, `ArrowShape.evenProfiles`; a branch keeps exactly one star). `f°` is typed
   (`typed_freshNormal`), has `f`'s arrow shape (`arrowShape_freshNormal`) and `f`'s guards
-  (`rayRef_freshNormal_plus_iff`).
+  (`rayRef_freshNormal_plus_iff`). The converse and its lemmas (`siteRayAt_iff_of_eq`,
+  `ArrowShape.evenProfiles`, `exists_ne_occurs_or_eq`) were proved here first; they moved to
+  `CaseTyped.ArrowPlacement`, beside `ArrowShape`, names and statements kept, when D1-c's
+  realisation (`CaseTyped.Realisation`) became their next consumer, as the review of #492 asks.
 - *`f ≃_c f°`* (`equivC_freshNormal`), by D1-b (`equivC_iff_arrowRel`).
 - *Under the criterion `f°` is determinate* (`determinate_freshNormal`), so R_c-admissible
   (`rcAdmissible_freshNormal`): a variable of a star of `f°` is one of `f`'s star that the fill
@@ -71,25 +74,26 @@ variables with their unique value (prove retained shape and relation)".
   of the generated types' oracle), rather than from a chosen sort context: no context is chosen, and
   every context typing a star gives the same instance (`freshFillRay_eq_subst`).
 - *`rcShaped_of_arrowShape` takes the guards' disjointness as a hypothesis*, at the arrows'
-  placement: the arrow shape and typing fix everything else of R_c-shapedness.
+  placement: the arrow shape and typing fix everything else of R_c-shapedness. (It is in
+  `CaseTyped.ArrowPlacement` now.)
 
 **Choice.** `equivC_freshNormal` uses `Classical.choice`, through D1-b's `equivC_iff_arrowRel`.
 Every other declaration here uses none: the one-value types, the fill and its lemmas, the
 normalisation of rays, stars and constellations, `arrowRel_freshNormal_iff`,
-`ArrowShape.evenProfiles` (its matching decided by the input's position), `rcShaped_of_arrowShape`
-(a branch's star found by a search below the support's bound, `exists_ne_occurs_or_eq`),
 `rcShaped_freshNormal`, `determinate_freshNormal` and `rcAdmissible_freshNormal`.
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowRel_freshNormal_iff`,
 `rcShaped_freshNormal`, `equivC_freshNormal`, `determinate_freshNormal` and
 `rcAdmissible_freshNormal` (G1.D4, given S0.*). Support: the one-value types (S0.sorts, S0.pres),
 the fill and its substitution (S0.sorts, S0.pres), the normalisation of rays, stars and
-constellations (S0.sequent), its typing (S0.universe), and `rcShaped_of_arrowShape` with its lemmas
-(S0.sequent, S0.H3c). Supplied here: nothing.
+constellations (S0.sequent) and its typing (S0.universe). `rcShaped_of_arrowShape` with its lemmas
+(S0.sequent, S0.H3c), proved here first, moved to `CaseTyped.ArrowPlacement` with their rows.
+Supplied here: nothing.
 
 **Imports.** `CaseTyped.FreshVariables`, for the criterion (`OneValueSort`, `FreshOutputsOneValue`);
-through it `CaseTyped.CopyLaw`, IC6's `CaseTyped.InternalCompleteness` (`ArrowShape`,
-`arrowShape_of_rcShaped`, `isAlternative_arrow_iff`, `arrowLocation_isCaseTyped`), D-2's
+through it `CaseTyped.CopyLaw`, `CaseTyped.ArrowPlacement` (`ArrowShape`, `arrowShape_of_rcShaped`,
+`isAlternative_arrow_iff`, `arrowLocation_isCaseTyped`, and the converse `rcShaped_of_arrowShape`),
+D-2's
 `CaseTyped.ArrowRelations` (`equivC_iff_arrowRel`, `restrictCtx_eq_some`), F2's
 `CaseTyped.RelationalInvariance` (`instanceStar`, `instance_ctx`, `subst_eq_of_fix`,
 `exists_hasVar_of_hasVar_subst`, `starRayAt_mapRays`), `CaseTyped.ChainExecutions`
@@ -630,239 +634,6 @@ theorem arrowRel_freshNormal_iff (ho : L.sortAt o = some B) (hT : Typed genSigna
     exact rayTyped_freshSubst (hΓ j)
 
 end Relation
-
-/-! ## An arrow-shaped, typed constellation with disjoint guards is R_c-shaped -/
-
-section ArrowShaped
-
-variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
-  {A B : CaseSort S.Base} {f : RawConstellation signature}
-
-/-- **A site ray of a star fixes the signs and sites of its position** (support; ledger S0.H3c). -/
-theorem siteRayAt_iff_of_eq {s : RawStar signature} {j : Fin s.1} {b' : Bool} {ℓ' : StableSite}
-    {u' : Term signature} (h : s.2 j = LocalisedStellar.siteRay b' ℓ' u') {b : Bool}
-    {ℓ : StableSite} : SiteRayAt s j b ℓ ↔ b = b' ∧ ℓ = ℓ' := by
-  constructor
-  · rintro ⟨u, hu⟩
-    rw [h] at hu
-    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hu
-    exact ⟨rfl, rfl⟩
-  · rintro ⟨rfl, rfl⟩
-    exact ⟨u', h⟩
-
-/-- **Two stars of the single-leaf arrow shape have even profiles** (support; ledger S0.H3c; B10's
-even split): each has one site ray at the input and one at the output, matched with each other. No
-choice: the matching is decided by the input's position. -/
-theorem ArrowShape.evenProfiles {i o : StableSite} (hf : ArrowShape i o f) {k k' : Nat}
-    {s s' : RawStar signature} (hs : f k = some s) (hs' : f k' = some s') : EvenProfiles s s' := by
-  have pos : ∀ {kk : Nat} {st : RawStar signature}, f kk = some st →
-      (∃ (ji jo : Fin st.1) (π t : Term signature),
-        st.2 ji = LocalisedStellar.siteRay true i π ∧
-          st.2 jo = LocalisedStellar.siteRay false o t) ∧
-      (∀ (j : Fin st.1) c ℓ u, st.2 j = LocalisedStellar.siteRay c ℓ u →
-        (c = true ∧ ℓ = i) ∨ (c = false ∧ ℓ = o)) ∧
-      (∀ (j j' : Fin st.1) c ℓ u u', st.2 j = LocalisedStellar.siteRay c ℓ u →
-        st.2 j' = LocalisedStellar.siteRay c ℓ u' → j = j') := by
-    intro kk st hst
-    have hk : Occurs f kk := by
-      unfold Occurs
-      rw [hst]
-      rfl
-    obtain ⟨pi, π, hpi⟩ := hf.input kk hk
-    obtain ⟨po, t, hpo⟩ := hf.output kk hk
-    rw [rayRef_eq_rayAt hst] at hpi hpo
-    obtain ⟨ji, hji, -⟩ := exists_of_starRayAt hpi
-    obtain ⟨jo, hjo, -⟩ := exists_of_starRayAt hpo
-    refine ⟨⟨ji, jo, π, t, hji, hjo⟩, fun j c ℓ u h => hf.sign (k := kk) (p := j.val) (u := u)
-      (by rw [rayRef_eq_rayAt hst, starRayAt_val, h]), fun j j' c ℓ u u' h h' => ?_⟩
-    exact Fin.ext (hf.uniq (k := kk) (u := u) (u' := u')
-      (by rw [rayRef_eq_rayAt hst, starRayAt_val, h])
-      (by rw [rayRef_eq_rayAt hst, starRayAt_val, h']))
-  obtain ⟨⟨ji, jo, π, t, hji, hjo⟩, hsg, hun⟩ := pos hs
-  obtain ⟨⟨ji', jo', π', t', hji', hjo'⟩, hsg', hun'⟩ := pos hs'
-  have hio : jo ≠ ji := fun e => by
-    rw [e, hji] at hjo
-    exact absurd (LocalisedStellar.siteRay_inj hjo).1 (by decide)
-  have hio' : jo' ≠ ji' := fun e => by
-    rw [e, hji'] at hjo'
-    exact absurd (LocalisedStellar.siteRay_inj hjo').1 (by decide)
-  -- a site-ray position is the input's or the output's
-  have two : ∀ {st : RawStar signature} {ji jo : Fin st.1} {π t : Term signature},
-      st.2 ji = LocalisedStellar.siteRay true i π → st.2 jo = LocalisedStellar.siteRay false o t →
-      (∀ (j : Fin st.1) c ℓ u, st.2 j = LocalisedStellar.siteRay c ℓ u →
-        (c = true ∧ ℓ = i) ∨ (c = false ∧ ℓ = o)) →
-      (∀ (j j' : Fin st.1) c ℓ u u', st.2 j = LocalisedStellar.siteRay c ℓ u →
-        st.2 j' = LocalisedStellar.siteRay c ℓ u' → j = j') →
-      ∀ q : {p : Fin st.1 // IsSiteRayPos st p}, q.1 ≠ ji → q.1 = jo := by
-    intro st ji jo π t hji hjo hsg hun q hq
-    obtain ⟨c, ℓ, u, hu⟩ := q.2
-    rcases hsg _ c ℓ u hu with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact absurd (hun _ _ _ _ _ _ hu hji) hq
-    · exact hun _ _ _ _ _ _ hu hjo
-  let F : {p : Fin s.1 // IsSiteRayPos s p} → {p : Fin s'.1 // IsSiteRayPos s' p} := fun q =>
-    if q.1 = ji then ⟨ji', true, i, π', hji'⟩ else ⟨jo', false, o, t', hjo'⟩
-  let G : {p : Fin s'.1 // IsSiteRayPos s' p} → {p : Fin s.1 // IsSiteRayPos s p} := fun q =>
-    if q.1 = ji' then ⟨ji, true, i, π, hji⟩ else ⟨jo, false, o, t, hjo⟩
-  refine ⟨⟨F, G, fun q => ?_, fun q => ?_⟩, fun q c ℓ => ?_⟩
-  · by_cases hq : q.1 = ji
-    · show G (if q.1 = ji then _ else _) = q
-      rw [ite_eq_left hq]
-      show (if ji' = ji' then _ else _) = q
-      rw [ite_eq_left rfl]
-      exact Subtype.ext hq.symm
-    · show G (if q.1 = ji then _ else _) = q
-      rw [ite_eq_right hq]
-      show (if jo' = ji' then _ else _) = q
-      rw [ite_eq_right hio']
-      exact Subtype.ext (two hji hjo hsg hun q hq).symm
-  · by_cases hq : q.1 = ji'
-    · show F (if q.1 = ji' then _ else _) = q
-      rw [ite_eq_left hq]
-      show (if ji = ji then _ else _) = q
-      rw [ite_eq_left rfl]
-      exact Subtype.ext hq.symm
-    · show F (if q.1 = ji' then _ else _) = q
-      rw [ite_eq_right hq]
-      show (if jo = ji then _ else _) = q
-      rw [ite_eq_right hio]
-      exact Subtype.ext (two hji' hjo' hsg' hun' q hq).symm
-  · show SiteRayAt s q.1 c ℓ ↔ SiteRayAt s' (F q).1 c ℓ
-    simp only [F]
-    split
-    · rename_i hq
-      rw [hq, siteRayAt_iff_of_eq hji]
-      exact (siteRayAt_iff_of_eq hji').symm
-    · rename_i hq
-      rw [two hji hjo hsg hun q hq, siteRayAt_iff_of_eq hjo]
-      exact (siteRayAt_iff_of_eq hjo').symm
-
-/-- **A constellation with finite support has a second star or only one** (support; ledger
-S0.sequent), decided by a search below its bound, with no choice. -/
-theorem exists_ne_occurs_or_eq {N : Nat} (hN : f.SupportBelow N) (k : Nat) :
-    (∃ k', k' ≠ k ∧ Occurs f k') ∨ ∀ k', Occurs f k' → k' = k := by
-  cases h : (List.range N).any (fun k' => k' != k && (f k').isSome) with
-  | true =>
-      obtain ⟨k', -, hk'⟩ := List.any_eq_true.mp h
-      obtain ⟨hne, hsome⟩ := Bool.and_eq_true_iff.mp hk'
-      exact .inl ⟨k', bne_iff_ne.mp hne, hsome⟩
-  | false =>
-      refine .inr fun k' hk' => Decidable.byContradiction fun hne => ?_
-      have hany : (List.range N).any (fun k' => k' != k && (f k').isSome) = true :=
-        List.any_eq_true.mpr ⟨k', List.mem_range.mpr (hN k' hk'),
-          Bool.and_eq_true_iff.mpr ⟨bne_iff_ne.mpr hne, hk'⟩⟩
-      rw [h] at hany
-      cases hany
-
-/-- **An arrow-shaped, typed constellation with a star and disjoint guards is R_c-shaped** (support;
-ledger S0.sequent; B19, the converse of IC6's `arrowShape_of_rcShaped`): its splits are at the
-input, with one guard per alternative, disjoint guards and even profiles
-(`ArrowShape.evenProfiles`); each star holds the one input ray; and a branch keeps at most one star,
-two stars of it being alternatives of the input's split, and at least one, so it is
-admissible-shaped. No choice: the branch's star is found by a search below the support's bound
-(`exists_ne_occurs_or_eq`). -/
-theorem rcShaped_of_arrowShape (ha : κ a = some A) (hb : κ b = some B)
-    (hf : ArrowShape (rootSite 0) (rootSite 1) f) (hT : Typed S (arrowLocation κ a b) f)
-    (hsupp : ∃ N, f.SupportBelow N) (hne : ∃ k, Occurs f k)
-    (hdisj : ∀ {k k' p p' : Nat} {π π' : Term signature}, k ≠ k' →
-      f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
-      f.rayRef k' p' = some (LocalisedStellar.siteRay true (rootSite 0) π') →
-      ¬ LocalisedStellar.Unifiable π π') :
-    RcShaped κ (arrowPlacement a b) f := by
-  have hplus : ∀ {k : Nat} {d : StableSite}, HoldsPlusAt f k d → d = rootSite 0 := by
-    rintro k d ⟨p, t, hp⟩
-    rcases hf.sign hp with ⟨-, rfl⟩ | ⟨h, -⟩
-    · rfl
-    · cases h
-  have hcti := (arrowLocation_isCaseTyped ha hb).1
-  have halt : ∀ {k k' : Nat}, Occurs f k → Occurs f k' → k' ≠ k →
-      IsAlternative (arrowLocation κ a b) f k (rootSite 0) := fun {k k'} hk hk' hne => by
-    obtain ⟨p, π, hp⟩ := hf.input k hk
-    obtain ⟨p', π', hp'⟩ := hf.input k' hk'
-    exact ⟨hcti, ⟨p, π, hp⟩, k', hne, ⟨p', π', hp'⟩⟩
-  refine ⟨hsupp, hT, ⟨fun k d _ p p' g g' hg hg' => hf.uniq hg hg', ?_, fun k d d' hd hd' =>
-    (hplus hd.2.1).trans (hplus hd'.2.1).symm, fun k k' d s s' _ _ hs hs' =>
-    hf.evenProfiles hs hs'⟩, fun k s hs => ?_, fun k d hd => inputSite_arrow_iff.mpr
-    (hplus hd.2.1), fun Bc hB => ?_⟩
-  · intro k k' d hk hk' hne p p' g g' hg hg'
-    obtain rfl := hplus hk.2.1
-    exact hdisj hne hg hg'
-  · have hk : Occurs f k := by
-      unfold Occurs
-      rw [hs]
-      rfl
-    obtain ⟨p, π, hp⟩ := hf.input k hk
-    rw [rayRef_eq_rayAt hs] at hp
-    obtain ⟨j, hj, -⟩ := exists_of_starRayAt hp
-    refine ⟨j, ⟨rootSite 0, π, inputSite_arrow_iff.mpr rfl, hj⟩, fun q ⟨ℓ, t, hℓ, hq⟩ => ?_⟩
-    obtain rfl := inputSite_arrow_iff.mp hℓ
-    exact Fin.ext (hf.uniq (by rw [rayRef_eq_rayAt hs, starRayAt_val, hq])
-      (by rw [rayRef_eq_rayAt hs, starRayAt_val, hj]))
-  · obtain ⟨hsub, hkeep, hone, hat⟩ := hB
-    -- the branch's stars are stars of `f`, and its rays rays of `f`
-    have hBf : ∀ {k : Nat}, (Bc k).isSome → Bc k = f k := fun {k} hk =>
-      (hsub k).resolve_right fun e => by rw [e] at hk; cases hk
-    have hray : ∀ {k p : Nat} {x : Term signature}, Bc.rayRef k p = some x →
-        f.rayRef k p = some x := fun {k p x} h => by
-      rw [← rayRef_congr (hBf (RawConstellation.isSome_of_rayRef h)) p]
-      exact h
-    have hrayB : ∀ {k : Nat} (p : Nat), (Bc k).isSome → Bc.rayRef k p = f.rayRef k p :=
-      fun p hk => rayRef_congr (hBf hk) p
-    obtain ⟨N, hN⟩ := hsupp
-    -- a star of the branch
-    obtain ⟨k₀, hk₀⟩ : ∃ k₀, (Bc k₀).isSome := by
-      obtain ⟨k, hk⟩ := hne
-      rcases exists_ne_occurs_or_eq hN k with ⟨k', hne', hk'⟩ | huniq
-      · obtain ⟨k₀, hk₀, he⟩ := hone k (rootSite 0) (halt hk hk' hne')
-        refine ⟨k₀, ?_⟩
-        rw [he]
-        obtain ⟨-, ⟨p, t, hp⟩, -⟩ := hk₀
-        exact RawConstellation.isSome_of_rayRef hp
-      · refine ⟨k, ?_⟩
-        rw [hkeep k fun ⟨d, hd⟩ => by
-          obtain ⟨-, -, k', hk'ne, p, t, hp⟩ := hd
-          exact hk'ne (huniq k' (RawConstellation.isSome_of_rayRef hp))]
-        exact hk
-    refine ⟨⟨N, fun k hk => hN k (by rw [← hBf hk]; exact hk)⟩, fun k p x hx => ?_,
-      fun {k p c ℓ t} h => ?_, ⟨fun {ℓ k p k' p' t t'} h h' => ?_⟩, fun ℓ hℓ => ?_,
-      fun k hk => ?_⟩
-    · -- located
-      obtain ⟨Γ, hΓ⟩ := hT.rayTyped (hray hx)
-      rcases hΓ with ⟨c, ℓ, t, rfl, hℓ, ⟨τ, -, ht⟩ | ⟨-, ht⟩⟩ | hpad
-      · exact .inl ⟨c, ℓ, t, placedSites_arrow.mpr (arrowLocation_sites.mp hℓ), ht.plainTerm, rfl⟩
-      · exact .inl ⟨c, ℓ, t, placedSites_arrow.mpr (arrowLocation_sites.mp hℓ), ht.1, rfl⟩
-      · exact .inr hpad.1
-    · -- sign
-      rcases hf.sign (hray h) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact placedSign_arrow_input.symm
-      · exact placedSign_arrow_output.symm
-    · -- at most one ray at each site
-      by_cases hkk : k = k'
-      · subst hkk
-        rw [hf.uniq (hray h) (hray h')]
-      · have hk : Occurs f k := RawConstellation.isSome_of_rayRef (hray h)
-        have hk' : Occurs f k' := RawConstellation.isSome_of_rayRef (hray h')
-        exact absurd (hat k k' (rootSite 0) (halt hk hk' (Ne.symm hkk)) (halt hk' hk hkk)
-          (hBf (RawConstellation.isSome_of_rayRef h)) (hBf (RawConstellation.isSome_of_rayRef h')))
-          hkk
-    · -- every leaf is covered, by the branch's star
-      have hk₀f : Occurs f k₀ := by
-        unfold Occurs
-        rw [← hBf hk₀]
-        exact hk₀
-      rcases placedSites_arrow.mp hℓ with rfl | rfl
-      · obtain ⟨p, π, hp⟩ := hf.input k₀ hk₀f
-        exact ⟨k₀, p, π, by rw [hrayB p hk₀, placedSign_arrow_input]; exact hp⟩
-      · obtain ⟨p, t, hp⟩ := hf.output k₀ hk₀f
-        exact ⟨k₀, p, t, by rw [hrayB p hk₀, placedSign_arrow_output]; exact hp⟩
-    · -- every star holds a site ray
-      have hkf : Occurs f k := by
-        unfold Occurs
-        rw [← hBf hk]
-        exact hk
-      obtain ⟨p, π, hp⟩ := hf.input k hkf
-      exact ⟨rootSite 0, p, π, by rw [hrayB p hk, placedSign_arrow_input]; exact hp⟩
-
-end ArrowShaped
 
 /-! ## `f°` is R_c-shaped, `≃_c` to `f`, and admissible under the criterion -/
 

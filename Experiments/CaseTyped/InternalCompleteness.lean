@@ -35,7 +35,9 @@ the review of #484 asked for (P2). It proves the targets `typeMembers` and `memb
   point's payload (`exists_value_of_inT`) is an instance of a guard, which then unifies with the
   payload. Generic, partial and correlated points are included.
 - *The arrows' sequent*: its location (`arrowLocation_eq`), whose two roots are case-typed
-  (`arrowLocation_isCaseTyped`), with its sites, signs and input from `CaseTyped.ArrowPlacement`
+  (`arrowLocation_isCaseTyped`, proved here first and moved to `CaseTyped.ArrowPlacement` with the
+  shape converse, in D1-c's realisation, after the review of #492), with its sites, signs and input
+  from `CaseTyped.ArrowPlacement`
   (`placedSites_arrow`, `placedSign_arrow_input`, `inputSite_arrow_iff`, `arrowLocation_sites`,
   `arrowLocation_sortAt_input`); typing along a larger location (`RayTyped.mono`, `Typed.mono`,
   `Typed.arrow_input`, `Typed.arrow_output`).
@@ -106,8 +108,9 @@ separation (G0.copoints); and the lemmas on rays (S0.pres), typing (S0.universe)
 (S0.duality), splits, keys and the skeleton (S0.H3c), diagrams, shadows and the verdicts of an
 arrow against a point with consumers (S0.psh), the arrows' placement (S0.sequent) and the
 interface (S0.interface). `ArrowShape`, a structure of support (S0.sequent), and its lemmas are in
-`CaseTyped.ArrowPlacement` now, and `inT_of_rayTyped` (S0.universe) in `CaseTyped.Constellations`,
-with the rows they had here. Supplied here: nothing.
+`CaseTyped.ArrowPlacement` now, with `arrowLocation_isCaseTyped` (S0.interface), and
+`inT_of_rayTyped` (S0.universe) in `CaseTyped.Constellations`, with the rows they had here.
+Supplied here: nothing.
 
 **Imports.** `CaseTyped.ArrowPlacement`, for the arrows' placement and location
 (`placedSites_arrow`, `placedSign_arrow_input`, `placedSign_arrow_output`, `inputSite_arrow_iff`,
@@ -606,13 +609,6 @@ theorem arrowLocation_eq (ha : κ a = some A) (hb : κ b = some B) :
     ((formulaLocation κ (.negAtom b) (1, [])).union .empty) = _
   rw [(formulaLocation_literal ha _).1, (formulaLocation_literal hb _).2]
   rfl
-
-/-- **Both roots are case-typed sites of `⊢ A^⊥, B`** (support; ledger S0.interface). -/
-theorem arrowLocation_isCaseTyped (ha : κ a = some A) (hb : κ b = some B) :
-    (arrowLocation κ a b).IsCaseTyped (rootSite 0) ∧
-      (arrowLocation κ a b).IsCaseTyped (rootSite 1) :=
-  ⟨⟨A, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩,
-    ⟨B, arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output.trans hb⟩⟩
 
 end ArrowPlacement
 

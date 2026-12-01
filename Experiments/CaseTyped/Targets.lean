@@ -47,6 +47,12 @@ parts of the definitions (the decision's requirements 1 and 5).
 - `equivCIffRel` (D-2, D1-b; G1.eqc; DT/GC record 7236434619 §1): on non-empty R_c-shaped
   candidates, `≃_c` is equality of the relations `R_f`. Proved in wave 3, in
   `CaseTyped.ArrowRelations` (`equivCIffRel_holds`).
+- `partialMapsRealised` (D1-c, its second half; G1.rel; DT report §1.5, ll. 221–222, Corollary
+  D1-c; the review of #488, §3): every nonempty partial map from `V_A` to `Real⁺(B)`, presented by
+  a nonempty list of distinct closed values of `A` with a term of `T_B` at each, is the relation
+  `R_f` of a non-empty R_c-shaped candidate. Stated in wave 4, with a nonempty domain, before its
+  proof, as the review asks; proved in wave 4, in `CaseTyped.Realisation`
+  (`partialMapsRealised_holds`), by DT's ground split.
 - `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
   `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive. Proved in wave 3,
   in `CaseTyped.CopyLaw` (`copyLaw_holds`), for every execution of each cut.
@@ -89,7 +95,10 @@ and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`
 negative singleton, the review's counterexample to the unrestricted Lemma B (the review of #474,
 issuecomment-7288615250, P1); `[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report
 l. 169; H report l. 452); VH's t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its
-output, ll. 7–10); and two rays at one `(site, sign)` counting as two. D-5 adds two, statements
+output, ll. 7–10); two rays at one `(site, sign)` counting as two; and, added in wave 4 with
+`partialMapsRealised`, the anti-diagonal of `2 × 2`, the instance set of no term (DT report §1.5,
+l. 225; the review of #488, §3).
+D-5 adds two, statements
 only: DT's `P = [+i(x), −o(⋆), −o(⋆)]`, which satisfies both laws on the nose and is no member
 (DT report l. 83, ll. 335–340; VDT report ll. 217–223), `Fixtures.fixtureP`; and VDT's padded
 identity `[+i(x), −o(x), l]`, an admissible, exhaustive member whose copy composites are `≃_c`
@@ -176,7 +185,9 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
 `CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types, and
 `exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
-scope. Wave 4 proves `arrowMembersRcShaped`, in `CaseTyped.Members`, at the generated types.
+scope. Wave 4 proves `arrowMembersRcShaped`, in `CaseTyped.Members`, at the generated types,
+and `partialMapsRealised`, in `CaseTyped.Realisation`, at the generated types, the statement's
+scope, with the fixture `Fixtures.fixtureAntiDiagonal`, there too.
 D-5's targets and fixtures are statements only: no proof of them exists, and none is
 claimed. Nor are DT's counting form of the criterion (every fresh variable of a one-value sort,
 DT report l. 286), the `×` form beyond R_c shape, VDT's minimality of `P` (an
@@ -191,18 +202,18 @@ fixtures' constellations use none.
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
 `CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
 `CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness`,
-`CaseTyped.CopyLaw` or `CaseTyped.Members` proves them): `lemmaB` and `negativeTestRejection`
-(G0.lemmaB, both proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved),
-`biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved),
-`exactness` (G3.exact, stated at the base, proved), `equivCIffRel` (G1.eqc, proved),
-`arrowMembersRcShaped` (G1.rel, proved), `copyLaw` and `copyLawExecutions` (G1.D4, both proved),
-`copyLawProduct`, `copyLawProductExecutions`, `copyLawLiteral` and `copyLawLiteralErased` (G1.D4,
-D-5, stated), `dEqualsDc` (G0.DDc), and `polarGalois`,
-`pshSymm`, `b18TestFamilies` and
-`arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
-fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
-`fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`,
-`fixtureLemmaBCounts` and `fixtureLemmaBVerdicts` proved; D-5's `fixtureP` and
+`CaseTyped.CopyLaw`, `CaseTyped.Members` or `CaseTyped.Realisation` proves them): `lemmaB` and
+`negativeTestRejection` (G0.lemmaB, both proved), `copoints` (G0.copoints, proved), `typeMembers`
+(G0.members, proved), `biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive`
+(G0.exhaustive, proved), `exactness` (G3.exact, stated at the base, proved), `equivCIffRel`
+(G1.eqc, proved), `partialMapsRealised` and `arrowMembersRcShaped` (G1.rel, both proved), `copyLaw`
+and `copyLawExecutions` (G1.D4, both proved), `copyLawProduct`, `copyLawProductExecutions`,
+`copyLawLiteral` and `copyLawLiteralErased` (G1.D4, D-5, stated), `dEqualsDc` (G0.DDc), and
+`polarGalois`, `pshSymm`, `b18TestFamilies` and `arrowSequentTests` (proved), `interpDualC` and
+`testsDualC` (G0.roles). Calibrations: the fixtures and their constellations,
+`fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`, `fixtureA1b`, `fixtureA2`,
+`fixtureA3`, `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`, `fixtureLemmaBCounts`,
+`fixtureLemmaBVerdicts` and `fixtureAntiDiagonal` (G1.rel) proved; D-5's `fixtureP` and
 `fixturePaddedIdentity` (G1.D4), with `starP`, `pointDiscardTest` and `idArrowPadded`, stated.
 Support: `rootSite`, `leafSite`, `theorem2Formula` and `PadFree` (G1.D4). Supplied here: nothing.
 Generated here: nothing.
@@ -429,6 +440,46 @@ def equivCIffRel : Prop :=
       (EquivC (arrowLocation κ a b) f g ↔
         ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
           ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)
+
+/-- **D1-c, its second half: every nonempty partial map `V_A ⇀ Real⁺(B)` is the relation of a
+candidate** (target, proved in `CaseTyped.Realisation`: `partialMapsRealised_holds`, by DT's ground
+split; ledger G1.rel; DT report l. 16, "Real⁺(B) = {⟦t⟧ : t ∈ T_B}", and §1.5, ll. 221–222,
+Corollary D1-c: "Member classes correspond to total maps V_A → Real⁺(B), realised by ground splits
+with t_c chosen so that ⟦t_c⟧ = φ(c). Candidate classes correspond to partial maps";
+DT/GC record 7236434619 §1; VDT report, claim 3, ll. 152–182; the review of #488, §3, "P2 /
+next-target correction"): between generated types, at `{i : A, o : B}`, every nonempty partial map
+from `V_A` to DT's `Real⁺(B)` is the relation `R_f` of a non-empty R_c-shaped candidate `f`.
+
+*The partial map, presented.* Its domain is the list `dom` of closed values of `A`, nonempty and
+with no repetition, and its value at `c ∈ dom` is the instance set `⟦u c⟧` of the term `u c` of
+`T_B` under the sort context `Γ c`; outside `dom`, `Γ` and `u` are not read. `R_f` is to relate
+`x` to `y` exactly when `x ∈ dom` and `y ∈ ⟦u x⟧`. Every nonempty partial map `V_A ⇀ Real⁺(B)` has
+such a presentation: `V_A` is finite at the generated types, so the domain is a finite list, and
+each value, an element of `Real⁺(B)`, is the instance set of some term of `T_B`. `Real⁺(B)` is
+extensional: two terms with one instance set present the same map.
+
+*The domain is nonempty* (the review of #488: "the planned second half should say every nonempty
+partial map V_A ⇀ Real⁺(B)"). A non-empty R_c-shaped candidate has a nonempty relation
+(`exists_arrowRel_of_rcShaped`, in `CaseTyped.Realisation`), so the empty partial map is the
+relation of no candidate of this domain: no empty arrow is added, and `RcShaped` is not weakened.
+For total maps the distinction disappears, every generated type being inhabited.
+
+*What is not claimed.* That the candidates' classes are the hom-sets of `M_c^gen`, fullness, or
+composition (the review of #488, §3): which constellations are the members of `⊢ A^⊥, B` is D1-a,
+and IC6 is stated on `RcAdmissible`. With D1-b (`equivCIffRel`) and D1-c's first half, this makes
+`f ↦ R_f` a one-to-one correspondence of candidate classes with the nonempty partial maps
+(`candidateClasses_correspond`, in `CaseTyped.Realisation`), not of the arrows. Nor that
+`Real⁺(B)` is every nonempty set of closed values of `B`: it is not
+(`Fixtures.fixtureAntiDiagonal`). -/
+def partialMapsRealised : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B →
+    ∀ (dom : List (Term signature)) (Γ : Term signature → SortCtx genSignature)
+      (u : Term signature → Term signature), dom ≠ [] → dom.Nodup →
+      (∀ c ∈ dom, IsValue genSignature A c ∧ InT genSignature (Γ c) B (u c)) →
+      ∃ f, RcShaped κ (arrowPlacement a b) f ∧ (∃ k, (f k).isSome) ∧
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          x ∈ dom ∧ InstanceSet genSignature (Γ x) (u x) y
 
 /-- **D-4, the copy and discard laws** (target, proved in `CaseTyped.CopyLaw`: `copyLaw_holds`;
 ledger G1.D4; DT/GC record 7236434619 §1; DT report §§1.8–1.9, D2 and D3, as VDT corrects them,
@@ -1302,6 +1353,24 @@ def fixturePaddedIdentity : Prop :=
             (Location.single (rootSite 3) (.prod two two))) E₁ E₂ ∧
           LocalisedStellar.ErasedEquivalent E₁ E₂ ∧
           ¬ LocalisedStellar.PlainSiteEquivalent E₁ E₂ ∧ ¬ PadFree E₁ ∧ PadFree E₂)
+
+/-! ### The anti-diagonal of `2 × 2` (DT report §1.5, l. 225) -/
+
+/-- **The anti-diagonal of `2 × 2` is the instance set of no term** (fixture, proved in
+`CaseTyped.Realisation`: `Fixtures.fixtureAntiDiagonal_holds`; ledger G1.rel; DT report §1.5,
+ll. 223–225, "Real⁺(B) can be smaller than P⁺(V_B): … at 2×2, the anti-diagonal is not
+realisable"; VDT report l. 174, "Real⁺(2×2) has 10 of the 15 nonempty subsets"; DT/GC record
+7236434619 §1; the review of #488, §3: "Real⁺ is extensional instance sets (nonempty), not all
+subsets of V_B; the anti-diagonal example remains a useful calibration"): no term `u` of
+`T_{2×2}`, under any sort context, has `{pair(inl ⋆, inr ⋆), pair(inr ⋆, inl ⋆)}` as its instance
+set. So `Real⁺(2 × 2)` is not every nonempty set of closed values of `2 × 2`, and
+`partialMapsRealised`'s maps, valued in `Real⁺(B)`, are not every partial map to nonempty sets of
+closed values. DT's second case, `{x̂, ẑ}` at `3` (l. 224), is not stated. -/
+def fixtureAntiDiagonal : Prop :=
+  ¬ ∃ (Γ : SortCtx genSignature) (u : Term signature), InT genSignature Γ (.prod two two) u ∧
+    ∀ v, InstanceSet genSignature Γ u v ↔
+      v = pairTerm (inlTerm unitTerm) (inrTerm unitTerm) ∨
+        v = pairTerm (inrTerm unitTerm) (inlTerm unitTerm)
 
 end Fixtures
 
