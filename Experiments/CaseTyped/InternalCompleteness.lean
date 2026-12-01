@@ -62,7 +62,8 @@ the review of #484 asked for (P2). It proves the targets `typeMembers` and `memb
   `f` – consumers, a tree (`skeletonTree_arrowPair`, through `skeletonForest_of_path`, a path of two
   links, beside `ConsumerTests`' one-link case). So every correct saturated diagram has one trace
   shadow (F3, `pSh_of_tree`), and the pair passes as soon as one exists (`pSh_arrowPair`); the path
-  diagram (`LinkDiagram.ofLink`, `LinkDiagram.ofPath`) gives one from a solution
+  diagram (`LinkDiagram.ofLink`, `LinkDiagram.ofPath`, defined here and moved to
+  `CaseTyped.Diagrams` in the layering follow-up after D4) gives one from a solution
   (`exists_correctSaturated_arrowPair`). Against a point with no consumer that no input guard
   unifies with, a saturated diagram has an edge, which correctness forbids: no class
   (`not_shadowClassCount_one_arrowPair`).
@@ -1413,67 +1414,14 @@ theorem skeletonTree_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i)
 
 end ArrowTree
 
-/-! ## Diagrams of one link and of two links in a row -/
+/-! ## The vertices of a path of two links
+
+The diagrams of one link and of two links in a row (`LinkDiagram.ofLink`, `LinkDiagram.ofPath`,
+with `LinkDiagram.pathGraph` and `LinkDiagram.occurs_of_indexedRay`) were defined here, and moved
+to `CaseTyped.Diagrams`, beside `LinkDiagram.single` and `LinkDiagram.ofStar`, in the layering
+follow-up after D4 (the review of #490). Their one helper that only this module uses stays. -/
 
 namespace LinkDiagram
-
-variable {X : RawConstellation signature} {R : LinkRelation}
-
-/-- **The star of an indexed ray occurs** (support; ledger S0.pres). -/
-theorem occurs_of_indexedRay {k : Nat} (r : IndexedRay X k) : Occurs X k := by
-  unfold Occurs
-  rw [r.found]
-  rfl
-
-/-- **The diagram of one link** (support; ledger S0.psh): the star `k₁` at vertex `0` and `k₂` at
-vertex `1`, the rays `r₁` and `r₂` linked. -/
-def ofLink {k₁ k₂ : Nat} (r₁ : IndexedRay X k₁) (r₂ : IndexedRay X k₂) (h : R r₁.value r₂.value) :
-    LinkDiagram X R where
-  graph := ⟨2, 1, fun _ => ⟨0, by decide⟩, fun _ => ⟨1, by decide⟩⟩
-  map :=
-    { vertex := fun v => if v.val = 0 then k₁ else k₂
-      vertexDefined := fun v => by
-        by_cases hv : v.val = 0
-        · rw [ite_eq_left hv]
-          exact occurs_of_indexedRay r₁
-        · rw [ite_eq_right hv]
-          exact occurs_of_indexedRay r₂
-      edge := fun _ => ⟨k₁, k₂, r₁, r₂, h⟩
-      preservesSource := fun _ => rfl
-      preservesTarget := fun _ => rfl }
-  connected := ⟨by decide, fun u v => by
-    rcases fin_two_eq_zero_or_one u with rfl | rfl <;>
-      rcases fin_two_eq_zero_or_one v with rfl | rfl
-    · exact .refl _
-    · exact .step ⟨0, Nat.one_pos⟩ (.inl ⟨rfl, rfl⟩) (.refl _)
-    · exact .step ⟨0, Nat.one_pos⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
-    · exact .refl _⟩
-  rayInjective := fun e f b c h => by
-    have he : e.val < 1 := e.isLt
-    have hf : f.val < 1 := f.isLt
-    refine ⟨Fin.ext (by omega), ?_⟩
-    cases b <;> cases c
-    · rfl
-    · exact absurd (congrArg (fun r => r.vertex.val) h) Nat.zero_ne_one
-    · exact absurd (congrArg (fun r => r.vertex.val) h) Nat.one_ne_zero
-    · rfl
-
-/-- **The graph of two edges in a row** (support; ledger S0.psh): `0 – 1 – 2`. -/
-def pathGraph : FiniteMultigraph :=
-  ⟨3, 2, fun e => if e.val = 0 then ⟨0, by decide⟩ else ⟨1, by decide⟩,
-    fun e => if e.val = 0 then ⟨1, by decide⟩ else ⟨2, by decide⟩⟩
-
-/-- **It is connected** (support; ledger S0.psh). -/
-theorem pathGraph_connected : pathGraph.Connected := by
-  have to0 : ∀ w : Fin 3, FiniteMultigraph.Walk pathGraph w ⟨0, by decide⟩ := by
-    intro w
-    match w with
-    | ⟨0, _⟩ => exact .refl _
-    | ⟨1, _⟩ => exact .step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
-    | ⟨2, _⟩ =>
-        exact .step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩) (.step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩)
-          (.refl _))
-  exact ⟨by decide, fun u v => (to0 u).trans (to0 v).symm⟩
 
 /-- **An index below `3`** (support; no ledger item). -/
 theorem fin_three_cases (v : Fin 3) :
@@ -1483,39 +1431,6 @@ theorem fin_three_cases (v : Fin 3) :
   · exact .inr (.inl rfl)
   · exact .inr (.inr rfl)
   · exact absurd h (by omega)
-
-/-- **The diagram of two links in a row** (support; ledger S0.psh): the stars `k₁`, `k₂` and `k₃`
-at the vertices `0`, `1` and `2`; `r₁` linked to `r₂`, and `s₂` to `r₃`, with `r₂` and `s₂` two
-rays of the middle star. -/
-def ofPath {k₁ k₂ k₃ : Nat} (r₁ : IndexedRay X k₁) (r₂ s₂ : IndexedRay X k₂)
-    (r₃ : IndexedRay X k₃) (h₁ : R r₁.value r₂.value) (h₂ : R s₂.value r₃.value)
-    (hne : r₂.index.val ≠ s₂.index.val) : LinkDiagram X R where
-  graph := pathGraph
-  map :=
-    { vertex := fun v => if v.val = 0 then k₁ else if v.val = 1 then k₂ else k₃
-      vertexDefined := fun v => by
-        by_cases h0 : v.val = 0
-        · rw [ite_eq_left h0]
-          exact occurs_of_indexedRay r₁
-        · rw [ite_eq_right h0]
-          by_cases h1 : v.val = 1
-          · rw [ite_eq_left h1]
-            exact occurs_of_indexedRay r₂
-          · rw [ite_eq_right h1]
-            exact occurs_of_indexedRay r₃
-      edge := fun e => if e.val = 0 then ⟨k₁, k₂, r₁, r₂, h₁⟩ else ⟨k₂, k₃, s₂, r₃, h₂⟩
-      preservesSource := fun e => by
-        rcases fin_two_eq_zero_or_one e with rfl | rfl <;> rfl
-      preservesTarget := fun e => by
-        rcases fin_two_eq_zero_or_one e with rfl | rfl <;> rfl }
-  connected := pathGraph_connected
-  rayInjective := fun e f b c h => by
-    have hv := congrArg (fun r => r.vertex.val) h
-    have hp := congrArg RayPort.position h
-    rcases fin_two_eq_zero_or_one e with rfl | rfl <;>
-      rcases fin_two_eq_zero_or_one f with rfl | rfl <;> cases b <;> cases c <;>
-      simp [LinkHom.endPort, pathGraph] at hv hp <;>
-      first | exact ⟨rfl, rfl⟩ | exact absurd hp hne | exact absurd hp.symm hne
 
 end LinkDiagram
 

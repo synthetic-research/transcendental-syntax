@@ -62,6 +62,15 @@ when it has a sorted ground solution. RIT (F2) and the tree lemma (F3) build on 
   in `CaseTyped.Constellations`, `typed_pairUnion` in `CaseTyped.Bundles`, and
   `LinkDiagram.endRay` with `LinkDiagram.rayRef_endPort` in `CaseTyped.Diagrams`, their lowest
   owners; this module uses them from there.
+- *Moved in*, in the same follow-up (the review of #490: "Move the … grounding-preserves-values
+  lemmas to their actual foundational owners"): *grounding keeps values*. A value is fixed by the
+  sort projection at its sort (`SortOracle.project_of_isValue`), so the sorted grounding keeps a
+  value that a substitution already sends a term to (`SortOracle.subst_sortedGrounding_of_isValue`),
+  both from `CaseTyped.CopyLaw`; and a closed sorted substitution sends a term of `T_τ` to a value
+  of `τ` (`isValue_subst_of_closedSorted`, from `CaseTyped.JointRelations`), through
+  `InTWith.subst` (substituting terms of the right sorts keeps a term in its language), which moved
+  here from `CaseTyped.RelationalInvariance` with it: its proof rests on this module's
+  `subst_unitTerm`, `subst_pairTerm` and `subst_baseTerm`, and eight later modules use it.
 
 **The hypotheses of each direction.**
 - (⇐): none. No typing, sorting, Z2, `BasesInhabited` or `HMGU`.
@@ -515,6 +524,20 @@ theorem InTWith.congr_vars {V V' : Nat → CaseSort S.Base → Prop} {τ : CaseS
   | @base c us _ ih =>
       exact fun hV => .base fun i => ih i fun x s hx =>
         hV x s ⟨⟨0, lt_arity_of_six_le (six_le_baseSymbol _)⟩, hasVar_argsTerm _ us i hx⟩
+
+/-- **Substituting terms of the right sorts keeps a term in its language** (support; ledger
+S0.sorts): if `ζ` sends each variable allowed by `V` at sort `s` into `T_s` under `V'`, then `ζ`
+sends `T_τ` under `V` into `T_τ` under `V'`. -/
+theorem InTWith.subst {V V' : Nat → CaseSort S.Base → Prop} {τ : CaseSort S.Base}
+    {t : Term signature} (h : InTWith S V τ t) {ζ : Nat → Term signature}
+    (hζ : ∀ x s, V x s → InTWith S V' s (ζ x)) : InTWith S V' τ (Term.subst ζ t) := by
+  induction h with
+  | var hv => exact hζ _ _ hv
+  | unit => rw [subst_unitTerm]; exact .unit
+  | inl _ ih => exact .inl ih
+  | inr _ ih => exact .inr ih
+  | pair _ _ ih₁ ih₂ => rw [subst_pairTerm]; exact .pair ih₁ ih₂
+  | base _ ih => rw [subst_baseTerm]; exact .base ih
 
 /-- **Values are closed** (support; ledger S0.pres). -/
 theorem ground_of_isValue {τ : CaseSort S.Base} {v : Term signature} (h : IsValue S τ v) :
@@ -1210,6 +1233,40 @@ theorem inTWith_of_principal (O : SortOracle S) {Γ : SortCtx S} {κ : Type}
   exact O.project_pattern (σ x) (.sort τ) (O.isSome_value_iff.mpr hτ) rfl hx'
 
 end SortOracle
+
+/-! ## Grounding keeps values
+
+A value is fixed by the sort projection at its sort (`SortOracle.project_of_isValue`), so the sorted
+grounding of a substitution keeps a value it already sends a term to
+(`SortOracle.subst_sortedGrounding_of_isValue`); and a closed sorted substitution sends a term of
+`T_τ` to a value of `τ` (`isValue_subst_of_closedSorted`, through `InTWith.subst`). Proved in
+`CaseTyped.CopyLaw` and `CaseTyped.JointRelations`, and moved here, beside the projection and the
+sorted grounding, in the layering follow-up after D4 (the review of #490). -/
+
+/-- **A value is fixed by the sort projection at its sort** (support; ledger S0.pres). -/
+theorem SortOracle.project_of_isValue (O : SortOracle S) (d : CaseSort S.Base → Term signature)
+    {τ : CaseSort S.Base} {v : Term signature} (h : IsValue S τ v) :
+    O.project d v (.sort τ) = v := by
+  have e := O.project_subst d (Γ := fun _ => none) (θ := Term.var) (ζ := Term.var)
+    (fun _ _ hx => by cases hx) (isValue_iff_inT_none.mp h)
+  rw [Term.subst_var] at e
+  exact e.symm
+
+/-- **The sorted grounding of a substitution keeps a value it sends a term to** (support; ledger
+S0.pres): for `t ∈ T_τ` under `Γ`, if `ξ t` is a value of `τ`, the sorted grounding sends `t` to
+it. -/
+theorem SortOracle.subst_sortedGrounding_of_isValue (O : SortOracle S) {Γ : SortCtx S}
+    {ξ : Nat → Term signature} {τ : CaseSort S.Base} {t : Term signature} (ht : InT S Γ τ t)
+    (hv : IsValue S τ (Term.subst ξ t)) :
+    Term.subst (O.sortedGrounding Γ ξ) t = Term.subst ξ t := by
+  rw [O.subst_sortedGrounding_of_inT ht, O.project_of_isValue O.dflt hv]
+
+/-- **A closed sorted substitution sends a term of `T_τ` to a value of `τ`** (support; ledger
+S0.pres). -/
+theorem isValue_subst_of_closedSorted {Γ : SortCtx S} {σ : Nat → Term signature}
+    (hσ : ClosedSorted S Γ σ) {τ : CaseSort S.Base} {t : Term signature} (ht : InT S Γ τ t) :
+    IsValue S τ (Term.subst σ t) :=
+  InTWith.subst ht fun z s' hz => hσ z s' hz.1
 
 /-! ## Diagrams: correctness as a sorted ground solution -/
 

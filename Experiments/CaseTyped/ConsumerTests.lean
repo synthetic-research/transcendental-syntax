@@ -73,8 +73,10 @@ Support: the lemmas above, on typed rays (S0.universe), links (S0.duality), the 
 `shadowClassCount_of_testLists` and `exists_normalForm` (G0.lemmaB). Supplied here: nothing.
 
 **Imports.** `CaseTyped.PointTests`, for its lemmas on typed rays (`siteRay_of_typed_single`,
-`Typed.rayTyped`); through it `CaseTyped.Targets`, for the statement, and `CaseTyped.Shadows`'
-`ClassCount.eq_one`, `ShadowEquiv.symm` and `ShadowEquiv.trans`. `CaseTyped.TreeComponents`
+`Typed.rayTyped`); through it `CaseTyped.Targets`, for the statement, `CaseTyped.Shadows`'
+`ClassCount.eq_one`, `ShadowEquiv.symm` and `ShadowEquiv.trans`, and `CaseTyped.Diagrams`'
+`fin_two_eq_zero_or_one` (proved here first, and moved there beside the diagram constructors that
+use it in the layering follow-up after D4). `CaseTyped.TreeComponents`
 (F3: `ClassCount.add`, `LinkDiagram.liesIn_or`, `shadowEquiv_of_saturated`,
 `shadowEquiv_of_isolated`, `keyRaysApart_of_h3c`, `keysReached_of_universe`, the skeleton and its
 map). `CaseTyped.Grounding` (F1: `LinkDiagram.Solves`, `LinkDiagram.correct_of_solves`,
@@ -565,13 +567,6 @@ def pointLink {k : Nat} (r : IndexedRay (pairUnion (point o t) T) k)
   left := ⟨1, fun _ => LocalisedStellar.siteRay false o t, rfl, ⟨0, Nat.one_pos⟩⟩
   right := r
   link := hlink
-
-/-- **An index below `2` is `0` or `1`** (support; no ledger item). -/
-theorem fin_two_eq_zero_or_one (v : Fin 2) : v = ⟨0, by decide⟩ ∨ v = ⟨1, by decide⟩ := by
-  obtain ⟨_ | _ | n, h⟩ := v
-  · exact .inl rfl
-  · exact .inr rfl
-  · exact absurd h (by omega)
 
 /-- **The one-edge diagram of the point and a star of the test** (support; ledger S0.psh): the
 point's star at vertex `0` and the test's at vertex `1`, joined by their link (`pointLink`). -/
