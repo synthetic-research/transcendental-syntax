@@ -246,7 +246,7 @@ theorem functional_of_freshOutputsOneValue (hcti : L.IsCaseTyped i) (hcto : L.Is
       (hσ z τ hzτ) (hσ' z τ hzτ')
 
 /-- **DT's D2 (c), the fresh-variable criterion** (generated; ledger G1.D4, given S0.*; DT report
-§0, ll. 59–61, and §1.8 (c), l. 286; VDT report l. 192; the review of #490): for a constellation of
+§0, l. 60, and §1.8 (c), l. 286; VDT report l. 192; the review of #490): for a constellation of
 the single-leaf arrow shape with well-shaped splits, at a location where its input and its output
 are case-typed, every fibre of `R_f` has at most one element iff every fresh output variable has a
 one-value sort. -/

@@ -2,9 +2,100 @@ import Experiments.CaseTyped.FreshVariables
 import Experiments.CaseTyped.PointBiorthogonals
 
 /-!
-# R_c⁺: the observational normalisation `f ↦ f°` (DT's D4, its admissible partner)
+# R_c⁺: the observational normalisation `f ↦ f°` (D4, DT's admissible partner)
 
-Header to come.
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the observational normalisation of DT's D4
+(DT report §1.10, l. 324: "The admissible partner: f° = f with every one-value fresh variable
+replaced by its value. f° is unique up to ≃_c"), as the review of #490 asks for it: "This would also
+establish the observational normalization to a determinate arrow by replacing singleton-sort fresh
+variables with their unique value (prove retained shape and relation)".
+
+**What it proves.**
+- *The one-value generated types* (`unitLike`, `oneValueSort_iff_unitLike`,
+  `eq_genValue_of_unitLike`; DT report l. 288, "Under this grammar, the one-value sorts are exactly
+  the products of 1"; VDT report l. 195): a generated type has at most one closed value iff it is a
+  product of `1`s, and then `genValue` is that value.
+- *The normalisation* (`freshNormal o B f`; star by star `freshNormalStar`, ray by ray
+  `freshFillRay`, payload by payload `freshFill`): in each star, the payload of the `−` ray at the
+  output `o` is filled along the output type `B`: a variable that occurs in none of the star's other
+  rays (`keptVars`: its input payload's and its pads'), at a position of a unit-like type, becomes
+  that type's value. The fill reads each variable's type off its position, so `f°` is a function of
+  `f`, the output site and the output type: no sort context is chosen. For a typed star the fill is
+  the substitution `freshSubst` that any sort context typing it gives (`freshFill_eq_subst`,
+  `freshFillRay_eq_subst`, `freshNormalStar_eq_instanceStar`): `f°`'s stars are instances of `f`'s.
+- *The relation is kept* (`arrowRel_freshNormal_iff`; DT report l. 327, "R_{f°} = R_f"), for a typed
+  `f` at a location where the output has the type `B`: a closed sorted substitution does not see the
+  replaced variables, whose one value it already gives them (`subst_freshSubst`), and one of `f°`'s
+  star, composed with the fill's substitution, is one of `f`'s (F2's `instance_ctx`).
+- *The shape is kept* (`rcShaped_freshNormal`): through `rcShaped_of_arrowShape`, the converse of
+  IC6's `arrowShape_of_rcShaped` at the arrows' placement: an arrow-shaped, typed constellation with
+  finite support, a star and pairwise non-unifiable guards is R_c-shaped (its stars have even
+  profiles, `ArrowShape.evenProfiles`; a branch keeps exactly one star). `f°` is typed
+  (`typed_freshNormal`), has `f`'s arrow shape (`arrowShape_freshNormal`) and `f`'s guards
+  (`rayRef_freshNormal_plus_iff`).
+- *`f ≃_c f°`* (`equivC_freshNormal`), by D1-b (`equivC_iff_arrowRel`).
+- *Under the criterion `f°` is determinate* (`determinate_freshNormal`), so R_c-admissible
+  (`rcAdmissible_freshNormal`): a variable of a star of `f°` is one of `f`'s star that the fill kept;
+  if it were not in the input payload it would be fresh, of a one-value type by the criterion
+  (`FreshOutputsOneValue`), so unit-like, and in no other ray: the fill would have replaced it.
+
+**Source contract.**
+- DT's final report §1.10, ll. 320–328 (D4; "The admissible partner: f° = f with every one-value
+  fresh variable replaced by its value. f° is unique up to ≃_c"; "Then R_{f°} = R_f, so f ≃_c f° by
+  D1-b"), and l. 288 (the one-value sorts).
+- VDT's final report, claim 4 (b), l. 195 ("The one-value sorts are exactly the products of 1"), and
+  claim 5, l. 246 (the one-value precision: "the three cases are ≃_c to their values").
+- The TFa record 7230024791 (corrected) §2: "In general, a non-determinate member is ≃_c to an
+  admissible arrow iff each of its fresh output variables has a one-value sort".
+- The DT/GC record 7236434619 §1 (the one-value precision), the VDT record 7238091634, and the
+  review of #490.
+
+**What is not claimed.**
+- DT's uniqueness of `f°` beyond D1-b: any two R_c-shaped constellations with `f`'s relation are
+  `≃_c` (`equivC_iff_arrowRel`); this module constructs one.
+- The normalisation over other sort signatures: the fill reads the generated types, whose one-value
+  types are decided (`unitLike`); a base sort with one value, as B4's `U`, would need a decision of
+  its own.
+- Anything on the nose (`~ps`): `f°` differs from `f` literally when a fresh output variable has a
+  one-value type, DT's one-value precision. D-5, the literal laws, and the empty candidate, which
+  the hypotheses `∃ k, (f k).isSome` exclude.
+
+**Choices made here.**
+- *The kept variables are those of the star's other rays*, its input payload's and its pads'
+  (`keptVars`). A pad holds no sorted variable, so at the arrows' location the replaced variables are
+  exactly DT's one-value fresh ones; guard variables of a one-value type stay variables.
+- *The fill reads types off positions*, along the shapes of F1's projection (`SortOracle.childShape`
+  of the generated types' oracle), rather than from a chosen sort context: no context is chosen, and
+  every context typing a star gives the same instance (`freshFillRay_eq_subst`).
+- *`rcShaped_of_arrowShape` takes the guards' disjointness as a hypothesis*, at the arrows'
+  placement: the arrow shape and typing fix everything else of R_c-shapedness.
+
+**Choice.** `equivC_freshNormal` uses `Classical.choice`, through D1-b's `equivC_iff_arrowRel`.
+Every other declaration here uses none: the one-value types, the fill and its lemmas, the
+normalisation of rays, stars and constellations, `arrowRel_freshNormal_iff`,
+`ArrowShape.evenProfiles` (its matching decided by the input's position), `rcShaped_of_arrowShape`
+(a branch's star found by a search below the support's bound, `exists_ne_occurs_or_eq`),
+`rcShaped_freshNormal`, `determinate_freshNormal` and `rcAdmissible_freshNormal`.
+
+**Ledger** (plan §4). Scope: base. Generated here: `arrowRel_freshNormal_iff`,
+`rcShaped_freshNormal`, `equivC_freshNormal`, `determinate_freshNormal` and
+`rcAdmissible_freshNormal` (G1.D4, given S0.*). Support: the one-value types (S0.sorts, S0.pres),
+the fill and its substitution (S0.sorts, S0.pres), the normalisation of rays, stars and
+constellations (S0.sequent), its typing (S0.universe), and `rcShaped_of_arrowShape` with its lemmas
+(S0.sequent, S0.H3c). Supplied here: nothing.
+
+**Imports.** `CaseTyped.FreshVariables`, for the criterion (`OneValueSort`, `FreshOutputsOneValue`);
+through it `CaseTyped.CopyLaw`, IC6's `CaseTyped.InternalCompleteness` (`ArrowShape`,
+`arrowShape_of_rcShaped`, `isAlternative_arrow_iff`, `arrowLocation_isCaseTyped`), D-2's
+`CaseTyped.ArrowRelations` (`equivC_iff_arrowRel`, `restrictCtx_eq_some`), F2's
+`CaseTyped.RelationalInvariance` (`instanceStar`, `instance_ctx`, `subst_eq_of_fix`,
+`exists_hasVar_of_hasVar_subst`, `starRayAt_mapRays`), `CaseTyped.ChainExecutions`
+(`RayTyped.subst`), `CaseTyped.CoPoints` (`genValue`, `sortInhabited_gen`) and F1's
+`CaseTyped.Grounding` (`SortOracle.childShape`, `SortOracle.gen`, `subst_unitTerm`,
+`subst_pairTerm`). `CaseTyped.PointBiorthogonals`, for `pairTerm_inj` and
+`eq_unitTerm_of_isValue_one`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -15,7 +106,7 @@ open SourceStellar
 
 section OneValue
 
-/-- **A product of `1`s**, decided (support; ledger S0.sorts; DT report l. 287: "Under this grammar,
+/-- **A product of `1`s**, decided (support; ledger S0.sorts; DT report l. 288: "Under this grammar,
 the one-value sorts are exactly the products of 1"). -/
 def unitLike : CaseSort genSignature.Base → Bool
   | .one => true
@@ -24,7 +115,7 @@ def unitLike : CaseSort genSignature.Base → Bool
   | .base b => nomatch (b : Empty)
 
 /-- **The one-value generated types are the products of `1`** (support; ledger S0.sorts; DT
-report l. 287; VDT report l. 195, "The one-value sorts are exactly the products of 1"): a sum has
+report l. 288; VDT report l. 195, "The one-value sorts are exactly the products of 1"): a sum has
 the two values `inl(v)` and `inr(w)`, and a product has one value exactly when both factors have,
 every generated type being inhabited. -/
 theorem oneValueSort_iff_unitLike :
@@ -478,7 +569,7 @@ theorem typed_freshNormal (ho : L.sortAt o = some B) (hT : Typed genSignature L 
   exact rayTyped_freshSubst (hΓ j)
 
 /-- **`f°` has the relation of `f`** (generated; ledger G1.D4, given S0.*; DT report §1.10,
-l. 326: "Then R_{f°} = R_f"): for a typed `f` at a location where the output `o` has the type `B`.
+l. 327: "Then R_{f°} = R_f"): for a typed `f` at a location where the output `o` has the type `B`.
 (⇐) A closed sorted substitution of a star of `f` is one of its normal form, and it does not see
 the replaced variables, whose one value it already gives them. (⇒) A closed sorted substitution
 `σ` of a normal form, composed with the fill's substitution, is a closed sorted substitution of
@@ -818,7 +909,7 @@ theorem rcShaped_freshNormal (ha : κ a = some A) (hb : κ b = some B)
       ((isAlternative_arrow_iff ha hb hf).mpr ⟨rfl, hk, k', Ne.symm hkk, hk'⟩)
       ((isAlternative_arrow_iff ha hb hf).mpr ⟨rfl, hk', k, hkk, hk⟩) hkk p p' π π' h h'
 
-/-- **`f ≃_c f°`** (generated; ledger G1.D4, given S0.*; DT report §1.10, l. 326: "Then
+/-- **`f ≃_c f°`** (generated; ledger G1.D4, given S0.*; DT report §1.10, l. 327: "Then
 R_{f°} = R_f, so f ≃_c f° by D1-b"): `f°` is R_c-shaped with the relation of `f`
 (`rcShaped_freshNormal`, `arrowRel_freshNormal_iff`), and `≃_c` is equality of relations
 (`equivC_iff_arrowRel`). -/
