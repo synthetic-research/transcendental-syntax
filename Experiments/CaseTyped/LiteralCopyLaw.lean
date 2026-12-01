@@ -1054,4 +1054,202 @@ theorem parClasses_variant_erased (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5
 
 end ParClasses
 
+/-! ## The `⅋` pair's executions, class by class -/
+
+/-- **Two constellations whose occurrences are keyed one-to-one by the same keys correspond**
+(support; no ledger item): the keys are functions of the occurrences, injective, with the same
+images; the correspondence is taken by `Classical.choose`, one occurrence at a time. -/
+theorem exists_bijection_of_keys {X Y : RawConstellation signature}
+    {K₁ : X.Occurrence → Nat → Prop} {K₂ : Y.Occurrence → Nat → Prop}
+    (h₁ : ∀ o, ∃ k, K₁ o k) (h₂ : ∀ o, ∃ k, K₂ o k)
+    (f₁ : ∀ o k k', K₁ o k → K₁ o k' → k = k') (f₂ : ∀ o k k', K₂ o k → K₂ o k' → k = k')
+    (i₁ : ∀ o o' k, K₁ o k → K₁ o' k → o = o') (i₂ : ∀ o o' k, K₂ o k → K₂ o' k → o = o')
+    (s₁ : ∀ o k, K₁ o k → ∃ o', K₂ o' k) (s₂ : ∀ o k, K₂ o k → ∃ o', K₁ o' k) :
+    ∃ e : IndexBijection X.Occurrence Y.Occurrence, ∀ o k, K₁ o k → K₂ (e.forward o) k := by
+  let fw : X.Occurrence → Y.Occurrence := fun o =>
+    Classical.choose (s₁ o _ (Classical.choose_spec (h₁ o)))
+  let bw : Y.Occurrence → X.Occurrence := fun o =>
+    Classical.choose (s₂ o _ (Classical.choose_spec (h₂ o)))
+  have hfw : ∀ o, K₂ (fw o) (Classical.choose (h₁ o)) := fun o =>
+    Classical.choose_spec (s₁ o _ (Classical.choose_spec (h₁ o)))
+  have hbw : ∀ o, K₁ (bw o) (Classical.choose (h₂ o)) := fun o =>
+    Classical.choose_spec (s₂ o _ (Classical.choose_spec (h₂ o)))
+  refine ⟨⟨fw, bw, fun o => ?_, fun o => ?_⟩, fun o k hk => ?_⟩
+  · have e := f₂ _ _ _ (Classical.choose_spec (h₂ (fw o))) (hfw o)
+    have h := hbw (fw o)
+    rw [e] at h
+    exact i₁ _ _ _ h (Classical.choose_spec (h₁ o))
+  · have e := f₁ _ _ _ (Classical.choose_spec (h₁ (bw o))) (hbw o)
+    have h := hfw (bw o)
+    rw [e] at h
+    exact i₂ _ _ _ h (Classical.choose_spec (h₂ o))
+  · have e := f₁ o _ _ (Classical.choose_spec (h₁ o)) hk
+    have h := hfw o
+    rwa [e] at h
+
+section ParExecutions
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation} {E₁ E₂ : RawConstellation signature}
+
+/-- **A class of `δ_B ∘ f` keyed by a star of `f` has that star in its first slot** (support;
+ledger S0.exec): its line's first vertex is the only one at a multiple of four. -/
+theorem oneCut_line_at (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, (f k).isSome = true) {outs : List StableSite}
+    (houts : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2)
+    {δ : LinkDiagram (oneCutUnion b f outs) DualD} (hsat : δ.Saturated)
+    {w : Fin δ.graph.vertexCount} {k : Nat} (hw : δ.map.vertex w = 4 * k) :
+    (f k).isSome = true ∧ ∃ w₁ w₂ : Fin δ.graph.vertexCount, δ.map.vertex w₁ = 2 ∧
+      δ.map.vertex w₂ = 1 ∧ ∀ v, v = w ∨ v = w₁ ∨ v = w₂ := by
+  obtain ⟨w₀, w₁, w₂, k', hw₀, hk', hw₁, hw₂, hwc⟩ := oneCut_line hA hf hne houts hsat
+  rcases hwc w with rfl | rfl | rfl
+  · obtain rfl : k = k' := by omega
+    exact ⟨hk', w₁, w₂, hw₁, hw₂, hwc⟩
+  · omega
+  · omega
+
+/-- **A class of `(f ⅋ f) ∘ δ_A` keyed by a star of `f` has it in its first slot** (support;
+ledger S0.exec): its line's first vertex is the only one at one more than a multiple of four. -/
+theorem copyCut_line_at (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hδ : δ.CorrectSaturated)
+    {w : Fin δ.graph.vertexCount} {k : Nat} (hw : δ.map.vertex w = 4 * k + 1) :
+    (f k).isSome = true ∧ ∃ v₁ v₂ v₃ v₄ : Fin δ.graph.vertexCount, δ.map.vertex v₁ = 2 ∧
+      δ.map.vertex v₂ = 0 ∧ δ.map.vertex v₃ = 6 ∧ δ.map.vertex v₄ = 4 * k + 3 ∧
+      ∀ v, v = w ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄ := by
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, k', hv₀, hk', hv₁, hv₂, hv₃, hv₄, hvc⟩ :=
+    copyCut_line hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ
+  rcases hvc w with rfl | rfl | rfl | rfl | rfl
+  · obtain rfl : k = k' := by omega
+    exact ⟨hk', v₁, v₂, v₃, v₄, hv₁, hv₂, hv₃, hv₄, hvc⟩
+  all_goals omega
+
+/-- **Executions of the `⅋` pair related star by star, class by class** (support; ledger S0.exec):
+if a correspondence of their occurrences relates the stars once transformed by `T`, which variants
+respect, then for every star `k` of `f`, the class of the first through it and the class of the
+second that corresponds to it are related once transformed: a property `P k` that every such pair
+of classes has holds. -/
+theorem parExecutions_matched (T : RawStar signature → RawStar signature)
+    (hTv : ∀ {s s' : RawStar signature}, s.Variant s' → (T s).Variant (T s'))
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f
+      (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁)
+    (hE₂ : WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+      (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂)
+    (e : IndexBijection E₁.Occurrence E₂.Occurrence)
+    (he : ∀ o, LocalisedStellar.StarRel (T (E₁.starAt o)) (T (E₂.starAt (e.forward o))))
+    {P : Nat → Prop}
+    (hP : ∀ (δ₁ : LinkDiagram (oneCutUnion b f [leafSite 3 .left, leafSite 3 .right]) DualD),
+      δ₁.Saturated → ∀ (u₁ : ScopedEquation.PrincipalFamilySolution δ₁.equation)
+      (w₀ w₁ w₂ : Fin δ₁.graph.vertexCount) (k : Nat), δ₁.map.vertex w₀ = 4 * k →
+      (f k).isSome = true → δ₁.map.vertex w₁ = 2 → δ₁.map.vertex w₂ = 1 →
+      (∀ v, v = w₀ ∨ v = w₁ ∨ v = w₂) →
+      ∀ (δ₂ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD), δ₂.Saturated →
+      ∀ (u₂ : ScopedEquation.PrincipalFamilySolution δ₂.equation)
+      (v₀ v₁ v₂ v₃ v₄ : Fin δ₂.graph.vertexCount) (k₂ : Nat), δ₂.map.vertex v₀ = 4 * k₂ + 1 →
+      (f k₂).isSome = true → δ₂.map.vertex v₁ = 2 → δ₂.map.vertex v₂ = 0 →
+      δ₂.map.vertex v₃ = 6 → δ₂.map.vertex v₄ = 4 * k₂ + 3 →
+      (∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄) →
+      LocalisedStellar.StarRel (T (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, []))))
+        (T (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])))) →
+      P k) :
+    ∀ k, (f k).isSome = true → P k := by
+  have houts : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by decide
+  intro k hk
+  obtain ⟨rep₁, hcs₁, -, hcov₁, hvar₁⟩ := hE₁
+  obtain ⟨rep₂, hcs₂, -, -, hvar₂⟩ := hE₂
+  obtain ⟨o, w₀, hw₀⟩ := oneCut_exists_occurrence hA hf hne houts hcs₁ hcov₁ hk
+  obtain ⟨-, w₁, w₂, hw₁, hw₂, hwc⟩ := oneCut_line_at hA hf hne houts (hcs₁ o).2 hw₀
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, k₂, hv₀, hk₂, hv₁, hv₂, hv₃, hv₄, hvc⟩ :=
+    copyCut_line hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne (hcs₂ (e.forward o))
+  obtain ⟨u₁, hu₁⟩ := hvar₁ o
+  obtain ⟨u₂, hu₂⟩ := hvar₂ (e.forward o)
+  exact hP (rep₁ o) (hcs₁ o).2 u₁ w₀ w₁ w₂ k hw₀ hk hw₁ hw₂ hwc (rep₂ (e.forward o))
+    (hcs₂ (e.forward o)).2 u₂ v₀ v₁ v₂ v₃ v₄ k₂ hv₀ hk₂ hv₁ hv₂ hv₃ hv₄ hvc
+    (starRel_of_variants (he o) (hTv hu₁) (hTv hu₂))
+
+/-- **Executions of the `⅋` pair correspond, star by star, when their classes through each star
+of `f` are related** (support; ledger S0.exec): the occurrences of both are keyed one-to-one by the
+stars of `f` (`oneCut_exists_occurrence`, `copyCut_exists_occurrence` and the first slots'
+isomorphisms), so they correspond (`exists_bijection_of_keys`), and corresponding stars are
+variants of related classes through one star. -/
+theorem parExecutions_related (T : RawStar signature → RawStar signature)
+    (hTv : ∀ {s s' : RawStar signature}, s.Variant s' → (T s).Variant (T s'))
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f
+      (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁)
+    (hE₂ : WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+      (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂)
+    (hP : ∀ (δ₁ : LinkDiagram (oneCutUnion b f [leafSite 3 .left, leafSite 3 .right]) DualD),
+      δ₁.Saturated → ∀ (u₁ : ScopedEquation.PrincipalFamilySolution δ₁.equation)
+      (w₀ w₁ w₂ : Fin δ₁.graph.vertexCount) (k : Nat), δ₁.map.vertex w₀ = 4 * k →
+      (f k).isSome = true → δ₁.map.vertex w₁ = 2 → δ₁.map.vertex w₂ = 1 →
+      (∀ v, v = w₀ ∨ v = w₁ ∨ v = w₂) →
+      ∀ (δ₂ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD), δ₂.CorrectSaturated →
+      ∀ (u₂ : ScopedEquation.PrincipalFamilySolution δ₂.equation)
+      (v₀ v₁ v₂ v₃ v₄ : Fin δ₂.graph.vertexCount), δ₂.map.vertex v₀ = 4 * k + 1 →
+      δ₂.map.vertex v₁ = 2 → δ₂.map.vertex v₂ = 0 → δ₂.map.vertex v₃ = 6 →
+      δ₂.map.vertex v₄ = 4 * k + 3 → (∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄) →
+      LocalisedStellar.StarRel (T (δ₁.outputStar u₁ (cutSites (.negAtom b) (1, []) (2, []))))
+        (T (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))))) :
+    ∃ e : IndexBijection E₁.Occurrence E₂.Occurrence,
+      ∀ o, LocalisedStellar.StarRel (T (E₁.starAt o)) (T (E₂.starAt (e.forward o))) := by
+  have houts : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by decide
+  obtain ⟨rep₁, hcs₁, hiso₁, hcov₁, hvar₁⟩ := hE₁
+  obtain ⟨rep₂, hcs₂, hiso₂, hcov₂, hvar₂⟩ := hE₂
+  obtain ⟨e, he⟩ := exists_bijection_of_keys
+    (K₁ := fun o k => ∃ w : Fin (rep₁ o).graph.vertexCount, (rep₁ o).map.vertex w = 4 * k)
+    (K₂ := fun o k => ∃ w : Fin (rep₂ o).graph.vertexCount, (rep₂ o).map.vertex w = 4 * k + 1)
+    (fun o => by
+      obtain ⟨w₀, -, -, k, hw₀, -⟩ := oneCut_line hA hf hne houts (hcs₁ o).2
+      exact ⟨k, w₀, hw₀⟩)
+    (fun o => by
+      obtain ⟨v₀, -, -, -, -, k, hv₀, -⟩ := copyCut_line hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne (hcs₂ o)
+      exact ⟨k, v₀, hv₀⟩)
+    (fun o k k' ⟨w, hw⟩ ⟨w', hw'⟩ => by
+      obtain ⟨-, w₁, w₂, hw₁, hw₂, hwc⟩ := oneCut_line_at hA hf hne houts (hcs₁ o).2 hw
+      rcases hwc w' with rfl | rfl | rfl <;> omega)
+    (fun o k k' ⟨w, hw⟩ ⟨w', hw'⟩ => by
+      obtain ⟨-, v₁, v₂, v₃, v₄, hv₁, hv₂, hv₃, hv₄, hvc⟩ :=
+        copyCut_line_at hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne (hcs₂ o) hw
+      rcases hvc w' with rfl | rfl | rfl | rfl | rfl <;> omega)
+    (fun o o' k ⟨w, hw⟩ ⟨w', hw'⟩ => hiso₁ o o'
+      ((oneCutChain hA hf hne houts).isoRel_of_slot_zero oneCut_keyedBy (hcs₁ o) (hcs₁ o')
+        (show oneCutSlot _ = 0 by rw [hw, oneCutSlot_arrow])
+        (show oneCutSlot _ = 0 by rw [hw', oneCutSlot_arrow]) (hw.trans hw'.symm)))
+    (fun o o' k ⟨w, hw⟩ ⟨w', hw'⟩ => hiso₂ o o'
+      ((copyCutChain hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne).isoRel_of_slot_zero copyCut_keyedBy
+        (hcs₂ o) (hcs₂ o') (show copyCutSlot _ = 0 by rw [hw, copyCutSlot_first])
+        (show copyCutSlot _ = 0 by rw [hw', copyCutSlot_first]) (hw.trans hw'.symm)))
+    (fun o k ⟨w, hw⟩ => copyCut_exists_occurrence hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hcs₂ hcov₂
+      (oneCut_line_at hA hf hne houts (hcs₁ o).2 hw).1)
+    (fun o k ⟨w, hw⟩ => oneCut_exists_occurrence hA hf hne houts hcs₁ hcov₁
+      (copyCut_line_at hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne (hcs₂ o) hw).1)
+  refine ⟨e, fun o => ?_⟩
+  obtain ⟨w₀, -, -, k, hw₀, -⟩ := oneCut_line hA hf hne houts (hcs₁ o).2
+  obtain ⟨hk, w₁, w₂, hw₁, hw₂, hwc⟩ := oneCut_line_at hA hf hne houts (hcs₁ o).2 hw₀
+  obtain ⟨v₀, hv₀⟩ := he o k ⟨w₀, hw₀⟩
+  obtain ⟨-, v₁, v₂, v₃, v₄, hv₁, hv₂, hv₃, hv₄, hvc⟩ :=
+    copyCut_line_at hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne (hcs₂ (e.forward o)) hv₀
+  obtain ⟨u₁, hu₁⟩ := hvar₁ o
+  obtain ⟨u₂, hu₂⟩ := hvar₂ (e.forward o)
+  exact starRel_of_variants (hP (rep₁ o) (hcs₁ o).2 u₁ w₀ w₁ w₂ k hw₀ hk hw₁ hw₂ hwc
+    (rep₂ (e.forward o)) (hcs₂ (e.forward o)) u₂ v₀ v₁ v₂ v₃ v₄ hv₀ hv₁ hv₂ hv₃ hv₄ hvc)
+    (hTv hu₁.symm) (hTv hu₂.symm)
+
+end ParExecutions
+
 end TranscendentalSyntax.MLL.CaseTyped
