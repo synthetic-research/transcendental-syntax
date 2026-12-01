@@ -1162,4 +1162,113 @@ theorem exists_jointRefinement (hMGU : HMGU) {i o₁ o₂ o : StableSite}
     rw [hs]
     exact RawStar.Variant.refl _
 
+/-! ## `f × f` -/
+
+/-- **The location of `f × f`**, `{(5, []) : A × A, (3, []) : B × B}` (support; ledger
+S0.interface). -/
+abbrev prodLoc (A B : CaseSort S.Base) : Location S :=
+  (Location.single (rootSite 5) (.prod A A)).union (Location.single (rootSite 3) (.prod B B))
+
+section ProdTwice
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **A star of an R_c-shaped arrow realises a pair of its relation** (support; ledger S0.pres):
+the sorted grounding of the identity, under the star's context cut down to its variables, every
+sort being inhabited. -/
+theorem exists_arrowRel_of_occurs (O : SortOracle S) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} (hk : Occurs f k) :
+    ∃ c e, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c e := by
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+  obtain ⟨Γ, hΓ⟩ := arrow_typed hf hk
+  have hΓs : ∀ j, RayTyped S (arrowLocation κ a b) Γ (s.2 j) := fun j =>
+    hΓ j.val _ (by rw [rayRef_eq_rayAt hs, starRayAt_val])
+  obtain ⟨p, π, hp⟩ := arrow_input_exists hA hf hk
+  obtain ⟨q, t, hq⟩ := arrow_output_exists hA hf hk
+  obtain ⟨i₀, hi₀, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+  obtain ⟨i₁, hi₁, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
+  exact ⟨_, _, k, s, restrictCtx Γ s, hs, RayTyped.restrictCtx hΓs, i₀, i₁, π, t, hi₀, hi₁,
+    O.sortedGrounding (restrictCtx Γ s) Term.var,
+    O.closedSorted_sortedGrounding (fun x s' hx => sortInhabited_of_restrictCtx hΓs hx) _,
+    rfl, rfl⟩
+
+/-- **`f × f` exists** (support; ledger S1.syntax, L.hMGU; DT report l. 273): under `HMGU`, an
+execution of `f ∘ π₁` and one of `f ∘ π₂`, whose stars are arrow stars, and a joint refinement of
+the two. -/
+theorem exists_prodTwice (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
+    ∃ F, ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F := by
+  obtain ⟨G₁, hG₁⟩ := projCut_exists_execution hMGU false hA hf hne
+  obtain ⟨G₂, hG₂⟩ := projCut_exists_execution hMGU true hA hf hne
+  obtain ⟨-, hU₂, -⟩ := projCut_execution O K hinh true hA hB hf hne hG₂
+  obtain ⟨M₂, hM₂⟩ := hU₂.2
+  obtain ⟨F, hF⟩ := exists_jointRefinement hMGU (o := rootSite 3) hM₂
+    (projCut_isArrowStar O K hinh false hA hB hf hne hG₁)
+    (projCut_isArrowStar O K hinh true hA hB hf hne hG₂)
+  exact ⟨F, G₁, G₂, hG₁, hG₂, hF⟩
+
+/-- **Every `f × f` is a non-empty, typed, finite single-leaf arrow from `A × A` to `B × B` with
+disjoint guards, whose relation is `R_f × R_f`** (support; ledger S0.sequent, S0.universe,
+S0.H3c; the review of #493, §2: "Every joint refinement of these should have the corresponding
+typed finite shape, nonempty support, guard disjointness and joint relation at A×A→B×B"; "matching
+pairs are all ordered pairs of source keys, not just the diagonal at this stage"): for every
+execution of `f ∘ π₁` and of `f ∘ π₂` and every joint refinement of the two, whatever its
+principal unifiers and variants, `f × f` has the shape of an arrow from `(5, [])` to `(3, [])`, is
+typed with finite support, has well-shaped splits and a star, and `(x, w)` is in its relation
+exactly when `x = pair(c, d)` and `w = pair(e₁, e₂)` with `(c, e₁), (d, e₂) ∈ R_f`, the two
+factors independent. -/
+theorem prodTwice_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {F : RawConstellation signature}
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F) :
+    JointShape (rootSite 5) [rootSite 3] F ∧ UniverseOne (prodLoc A B) F ∧
+      SplitsWellShaped (prodLoc A B) F ∧ (∃ c, Occurs F c) ∧
+      ∀ v, JointRel S (prodLoc A B) (rootSite 5) [rootSite 3] F v ↔
+        ∃ c d e₁ e₂, v 0 = pairTerm c d ∧ v 1 = pairTerm e₁ e₂ ∧
+          ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c e₁ ∧
+          ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f d e₂ := by
+  obtain ⟨G₁, G₂, hG₁, hG₂, hJR⟩ := hF
+  obtain ⟨hAS₁, hU₁, hsp₁, -, hrel₁⟩ := projCut_execution O K hinh false hA hB hf hne hG₁
+  obtain ⟨hAS₂, hU₂, hsp₂, -, hrel₂⟩ := projCut_execution O K hinh true hA hB hf hne hG₂
+  have hct : (projLoc A B).IsCaseTyped (rootSite 5) := ⟨.prod A A, .inl rfl, union_single_sortAt_left⟩
+  have hσ₁ : (projLoc A B).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
+  have hτ₁ : (projLoc A B).sortAt (rootSite 1) = some B := union_single_sortAt_right (by decide)
+  have hσ₂ : (prodLoc A B).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
+  have hτ₂ : (prodLoc A B).sortAt (rootSite 3) = some (.prod B B) :=
+    union_single_sortAt_right (by decide)
+  obtain ⟨hJS, hU, hsp⟩ := jointRefinement_universe O K hinh (L₂ := prodLoc A B) hσ₁ hτ₁ hct (Or.inl rfl) hσ₂ (Or.inr rfl)
+    hτ₂ hU₁ hU₂ hAS₁.jointShape hAS₂.jointShape hsp₁ hsp₂ hJR
+  have hfA := arrowShape_of_rcShaped hA hB hf
+  have hrel : ∀ v, JointRel S (prodLoc A B) (rootSite 5) [rootSite 3] F v ↔
+      ∃ c d e₁ e₂, v 0 = pairTerm c d ∧ v 1 = pairTerm e₁ e₂ ∧
+        ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c e₁ ∧
+        ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f d e₂ := by
+    intro v
+    rw [jointRefinement_jointRel_iff O K hinh (L₂ := prodLoc A B) hσ₁ hτ₁ (Or.inl rfl) hσ₂ (Or.inr rfl) hτ₂ hU₁.1 hU₂.1 hJR v]
+    constructor
+    · rintro ⟨e₁, e₂, hv1, h₁, h₂⟩
+      obtain ⟨c, d, -, hx, hc⟩ := (hrel₁ (v 0) e₁).mp ((jointRel_singleton_iff hAS₁ _).mp h₁)
+      obtain ⟨c', d', -, hx', hc'⟩ := (hrel₂ (v 0) e₂).mp ((jointRel_singleton_iff hAS₂ _).mp h₂)
+      have e := hx.symm.trans hx'
+      obtain ⟨rfl, rfl⟩ := pairTerm_inj e
+      exact ⟨c, d, e₁, e₂, hx, hv1, hc, hc'⟩
+    · rintro ⟨c, d, e₁, e₂, hv0, hv1, hc, hd⟩
+      have hcA := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hA)
+        (arrowLocation_sortAt_output.trans hB) hc).1
+      have hdA := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hA)
+        (arrowLocation_sortAt_output.trans hB) hd).1
+      refine ⟨e₁, e₂, hv1, (jointRel_singleton_iff hAS₁ _).mpr ((hrel₁ _ _).mpr
+        ⟨c, d, hdA, hv0, hc⟩), (jointRel_singleton_iff hAS₂ _).mpr ((hrel₂ _ _).mpr
+        ⟨d, c, hcA, hv0, hd⟩)⟩
+  refine ⟨hJS, hU, hsp, ?_, hrel⟩
+  obtain ⟨k₀, hk₀⟩ := hne
+  obtain ⟨c₀, e₀, h₀⟩ := exists_arrowRel_of_occurs O hA hf hk₀
+  obtain ⟨c, s, hs, -⟩ := (hrel (pairValues (pairTerm c₀ c₀) (pairTerm e₀ e₀))).mpr
+    ⟨c₀, c₀, e₀, e₀, rfl, rfl, h₀, h₀⟩
+  exact ⟨c, by show (F c).isSome = true; rw [hs]; rfl⟩
+
+end ProdTwice
+
 end TranscendentalSyntax.MLL.CaseTyped
