@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.DeterminacyCriterion
+import TranscendentalSyntax.FreeTermLifts
 
 /-!
 # R_c⁺: composition of case-defined arrows (D-3)
@@ -1088,5 +1089,302 @@ theorem composite_starShape (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a 
       exact absurd hp LocalisedStellar.siteRay_not_plain
 
 end Outputs
+
+/-! ## The relation of a composite's output star, and its variables -/
+
+section StarRelation
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+  {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The input and the output of a composite's output star** (support; ledger S0.exec): its `+`
+ray carries `f`'s input payload under the principal solution at `f`'s star, and its `−` ray `g`'s
+output payload under it at `g`'s star. -/
+theorem composite_outputStar_payloads (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hδ : δ.CorrectSaturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {Lcut : StableSite → Prop}
+    (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1))
+    {v₀ v₁ v₂ : Fin δ.graph.vertexCount} {k j : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k)
+    (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 2 * j + 1)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂) {p₀ q₁ : Nat} {π₀ s₀ : Term signature}
+    (hp₀ : f.rayRef k p₀ = some (LocalisedStellar.siteRay true (rootSite 0) π₀))
+    (hq₁ : g.rayRef j q₁ = some (LocalisedStellar.siteRay false (rootSite 1) s₀)) :
+    (∀ i π', (δ.outputStar u Lcut).2 i = LocalisedStellar.siteRay true (rootSite 0) π' →
+        π' = Term.subst (δ.solutionAt u v₀) π₀) ∧
+      ∀ i s', (δ.outputStar u Lcut).2 i = LocalisedStellar.siteRay false (rootSite 1) s' →
+        s' = Term.subst (δ.solutionAt u v₂) s₀ := by
+  refine ⟨fun i π' hi => ?_, fun i s' hi => ?_⟩ <;> rw [LinkDiagram.outputStar_apply] at hi <;>
+    rcases composite_outputRay_cases hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁ hv₀ hv₁ hv₂ hcases
+      (δ.freePortAt_mem u Lcut i) with ⟨π, -, hr, he⟩ | ⟨s, -, hr, he⟩ | hp
+  · rw [he] at hi
+    have hππ : π = π₀ := by
+      obtain rfl := arrow_ray_unique hA hf hr hp₀
+      exact (LocalisedStellar.siteRay_inj (Option.some.inj (hr.symm.trans hp₀))).2.2
+    rw [← (LocalisedStellar.siteRay_inj hi).2.2, hππ]
+  · rw [he] at hi
+    exact absurd (LocalisedStellar.siteRay_inj hi).1 (by decide)
+  · rw [hi] at hp
+    exact absurd hp LocalisedStellar.siteRay_not_plain
+  · rw [he] at hi
+    exact absurd (LocalisedStellar.siteRay_inj hi).1 (by decide)
+  · rw [he] at hi
+    have hss : s = s₀ := by
+      obtain rfl := arrow_ray_unique hB hg hr hq₁
+      exact (LocalisedStellar.siteRay_inj (Option.some.inj (hr.symm.trans hq₁))).2.2
+    rw [← (LocalisedStellar.siteRay_inj hi).2.2, hss]
+  · rw [hi] at hp
+    exact absurd hp LocalisedStellar.siteRay_not_plain
+
+/-- **The payload of a ray of a star is fixed by its signed site** (support; ledger S0.sequent), for
+a star of an R_c-shaped arrow. -/
+theorem arrow_star_payload_eq (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    {k p : Nat} {s : RawStar signature} (hs : f k = some s) {bb : Bool} {ℓ : StableSite}
+    {t : Term signature} (hp : f.rayRef k p = some (LocalisedStellar.siteRay bb ℓ t))
+    (i : Fin s.1) {t' : Term signature} (hi : s.2 i = LocalisedStellar.siteRay bb ℓ t') :
+    t' = t := by
+  have h : f.rayRef k i.val = some (LocalisedStellar.siteRay bb ℓ t') := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hi]
+  obtain rfl := arrow_ray_unique hA hf h hp
+  exact (LocalisedStellar.siteRay_inj (Option.some.inj (h.symm.trans hp))).2.2
+
+/-- **The relation of a composite's output star is the composite of its two stars' relations**
+(support; ledger S0.sequent; H's T3 (c), "every ground input … outputs g(f(v))"; DT report l. 332,
+`R_{g∘f} = R_g∘R_f`, star by star): a closed sorted instance `(x, z)` of the output star of the
+class through the star `k` of `f` and the star `j` of `g` is a pair with some `y` such that
+`(x, y)` is an instance of the star of `f` and `(y, z)` one of the star of `g`. (⇒) by the sorted
+grounding of the instance composed with the principal solution, at each of the two stars; (⇐) by
+principality: the two instances, with the wire taking `y`, solve the diagram, so factor through the
+principal solution, whose image the sorted grounding takes to `(x, z)`. -/
+theorem composite_starJointRel_iff (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    (hC : κ c = some C) {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hδ : δ.CorrectSaturated) (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {Lcut : StableSite → Prop} (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1))
+    {v₀ v₁ v₂ : Fin δ.graph.vertexCount} {k j : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k)
+    (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 2 * j + 1)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂) {sf sg : RawStar signature} (hsf : f k = some sf)
+    (hsg : g j = some sg) (w : Nat → Term signature) :
+    StarJointRel genSignature (arrowLocation κ a c) (rootSite 0) [rootSite 1]
+        (δ.outputStar u Lcut) w ↔
+      ∃ y, StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1] sf
+          (pairValues (w 0) y) ∧
+        StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1] sg
+          (pairValues y (w 1)) := by
+  have hk : (f k).isSome = true := by rw [hsf]; rfl
+  have hj : (g j).isSome = true := by rw [hsg]; rfl
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hk
+  obtain ⟨p₁, u₀, hp₁⟩ := arrow_input_exists hB hg hj
+  obtain ⟨q₁, s₀, hq₁⟩ := arrow_output_exists hB hg hj
+  obtain ⟨i₀, hi₀, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsf p₀).symm.trans hp₀)
+  obtain ⟨i₁, hi₁, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsf q₀).symm.trans hq₀)
+  obtain ⟨i₂, hi₂, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsg p₁).symm.trans hp₁)
+  obtain ⟨i₃, hi₃, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsg q₁).symm.trans hq₁)
+  obtain ⟨hOin, hOout⟩ := composite_outputStar_payloads hρ hA hf hfne hB hg hgne hδ u hcut₀
+    hcut₁ hv₀ hv₁ hv₂ hcases hp₀ hq₁
+  have hsol := (composite_solves_iff hρ hA hf hfne hB hg hgne hδ.2 hv₀ hv₁ hv₂ hcases).mp
+    (δ.solves_solutionAt u)
+  have hlink : Term.subst (δ.solutionAt u v₀) t₀ = Term.subst (δ.solutionAt u v₂) u₀ :=
+    (hsol.1 q₀ t₀ hq₀).trans (hsol.2 p₁ u₀ hp₁)
+  have hshape := composite_starShape hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁
+  obtain ⟨jin, πin, hjin⟩ := hshape.input
+  obtain ⟨jout, sout, hjout⟩ := hshape.output (rootSite 1) (List.mem_singleton.mpr rfl)
+  have hπin := hOin jin πin hjin
+  have hsout := hOout jout sout hjout
+  have h10 : v₁ ≠ v₀ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₀, hv₁] at this
+    omega
+  have h20 : v₂ ≠ v₀ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₀, hv₂] at this
+    omega
+  have h21 : v₂ ≠ v₁ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₁, hv₂] at this
+    omega
+  constructor
+  · rintro ⟨Γ, hΓ, σ, hσ, hin, hout⟩
+    obtain ⟨Γf, hΓf⟩ := arrow_typed hf hk
+    obtain ⟨Γg, hΓg⟩ := arrow_typed hg hj
+    have hΓfs : ∀ i, RayTyped genSignature (arrowLocation κ a b) Γf (sf.2 i) := fun i =>
+      hΓf i.val _ (by rw [rayRef_eq_rayAt hsf, starRayAt_val])
+    have hΓgs : ∀ i, RayTyped genSignature (arrowLocation κ b c) Γg (sg.2 i) := fun i =>
+      hΓg i.val _ (by rw [rayRef_eq_rayAt hsg, starRayAt_val])
+    have hπ₀ : InT genSignature Γf A π₀ :=
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hΓf _ _ hp₀)
+    have ht₀ : InT genSignature Γf B t₀ :=
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓf _ _ hq₀)
+    have hu₀ : InT genSignature Γg B u₀ :=
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans hB) (hΓg _ _ hp₁)
+    have hs₀ : InT genSignature Γg C s₀ :=
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hC) (hΓg _ _ hq₁)
+    let ζ₀ : Nat → Term signature := fun y => Term.subst σ (δ.solutionAt u v₀ y)
+    let ζ₂ : Nat → Term signature := fun y => Term.subst σ (δ.solutionAt u v₂ y)
+    have hζ₀ : ∀ t : Term signature,
+        Term.subst ζ₀ t = Term.subst σ (Term.subst (δ.solutionAt u v₀) t) :=
+      fun t => (SourceDualDescent.subst_subst σ _ t).symm
+    have hζ₂ : ∀ t : Term signature,
+        Term.subst ζ₂ t = Term.subst σ (Term.subst (δ.solutionAt u v₂) t) :=
+      fun t => (SourceDualDescent.subst_subst σ _ t).symm
+    have hw0 : Term.subst ζ₀ π₀ = w 0 := by
+      rw [hζ₀, ← hπin]
+      exact hin jin πin hjin
+    have hw1 : Term.subst ζ₂ s₀ = w 1 := by
+      rw [hζ₂, ← hsout]
+      exact hout 0 (by decide) jout sout hjout
+    have hvA : IsValue genSignature A (w 0) := by
+      rw [← hw0, hζ₀, ← hπin]
+      exact isValue_subst_of_closedSorted hσ
+        (inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hjin ▸ hΓ jin))
+    have hvC : IsValue genSignature C (w 1) := by
+      rw [← hw1, hζ₂, ← hsout]
+      exact isValue_subst_of_closedSorted hσ
+        (inT_of_rayTyped (arrowLocation_sortAt_output.trans hC) (hjout ▸ hΓ jout))
+    let ζf := SortOracle.gen.sortedGrounding Γf ζ₀
+    let ζg := SortOracle.gen.sortedGrounding Γg ζ₂
+    refine ⟨Term.subst ζf t₀,
+      ⟨Γf, hΓfs, ζf, SortOracle.gen.closedSorted_sortedGrounding
+        (fun _ s _ => sortInhabited_gen s) ζ₀, fun i π hi => ?_, fun n hn i t hi => ?_⟩,
+      ⟨Γg, hΓgs, ζg, SortOracle.gen.closedSorted_sortedGrounding
+        (fun _ s _ => sortInhabited_gen s) ζ₂, fun i u' hi => ?_, fun n hn i s hi => ?_⟩⟩
+    · rw [arrow_star_payload_eq hA hf hsf hp₀ i hi]
+      show Term.subst ζf π₀ = w 0
+      rw [SortOracle.gen.subst_sortedGrounding_of_isValue hπ₀ (by rw [hw0]; exact hvA), hw0]
+    · have hn0 : n = 0 := by simp at hn; exact hn
+      subst hn0
+      rw [arrow_star_payload_eq hA hf hsf hq₀ i hi]
+      rfl
+    · rw [arrow_star_payload_eq hB hg hsg hp₁ i hi]
+      show Term.subst ζg u₀ = Term.subst ζf t₀
+      rw [SortOracle.gen.subst_sortedGrounding_of_inT hu₀,
+        SortOracle.gen.subst_sortedGrounding_of_inT ht₀, hζ₀, hζ₂, hlink]
+    · have hn0 : n = 0 := by simp at hn; exact hn
+      subst hn0
+      rw [arrow_star_payload_eq hB hg hsg hq₁ i hi]
+      show Term.subst ζg s₀ = w 1
+      rw [SortOracle.gen.subst_sortedGrounding_of_isValue hs₀ (by rw [hw1]; exact hvC), hw1]
+  · rintro ⟨y, ⟨Γf', hΓf', θf, hθf, hinf, houtf⟩, ⟨Γg', hΓg', θg, hθg, hing, houtg⟩⟩
+    have hθπ : Term.subst θf π₀ = w 0 := hinf i₀ π₀ hi₀
+    have hθt : Term.subst θf t₀ = y := houtf 0 (by decide) i₁ t₀ hi₁
+    have hθu : Term.subst θg u₀ = y := hing i₂ u₀ hi₂
+    have hθs : Term.subst θg s₀ = w 1 := houtg 0 (by decide) i₃ s₀ hi₃
+    have hvA : IsValue genSignature A (w 0) := by
+      rw [← hθπ]
+      exact isValue_subst_of_closedSorted hθf
+        (inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ hΓf' i₀))
+    have hvC : IsValue genSignature C (w 1) := by
+      rw [← hθs]
+      exact isValue_subst_of_closedSorted hθg
+        (inT_of_rayTyped (arrowLocation_sortAt_output.trans hC) (hi₃ ▸ hΓg' i₃))
+    let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w' =>
+      if w' = v₀ then θf else if w' = v₁ then fun _ => y else θg
+    have hξ0 : ξ v₀ = θf := ite_eq_left rfl
+    have hξ1 : ξ v₁ = fun _ => y := by
+      show (if v₁ = v₀ then θf else if v₁ = v₁ then fun _ => y else θg) = _
+      rw [ite_eq_right h10, ite_eq_left rfl]
+    have hξ2 : ξ v₂ = θg := by
+      show (if v₂ = v₀ then θf else if v₂ = v₁ then fun _ => y else θg) = _
+      rw [ite_eq_right h20, ite_eq_right h21]
+    have hξ : δ.Solves ξ := by
+      refine (composite_solves_iff hρ hA hf hfne hB hg hgne hδ.2 hv₀ hv₁ hv₂ hcases).mpr
+        ⟨fun q t hq => ?_, fun q u' hq => ?_⟩
+      · obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsf q).symm.trans hq)
+        rw [arrow_star_payload_eq hA hf hsf hq₀ i hi, hξ0, hξ1, hθt]
+        rfl
+      · obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsg q).symm.trans hq)
+        rw [arrow_star_payload_eq hB hg hsg hp₁ i hi, hξ1, hξ2, hθu]
+        rfl
+    obtain ⟨μ, hμ⟩ := δ.exists_eq_subst_solutionAt u hξ
+    obtain ⟨ΓO, hΓO⟩ := SiteChain.outputStar_starTyped (compositeChain hρ hA hf hfne hB hg hgne)
+      (compositeSorted hρ hA hf hfne hB hg hgne hC hcut₀ hcut₁) SortOracle.gen SortCode.gen
+      sortInhabited_gen hδ u
+    have hval : ∀ (w' : Fin δ.graph.vertexCount) (t : Term signature),
+        Term.subst μ (Term.subst (δ.solutionAt u w') t) = Term.subst (ξ w') t := fun w' t => by
+      rw [SourceDualDescent.subst_subst]
+      exact Term.subst_congr_hasVar _ _ fun z _ => (hμ w' z).symm
+    refine ⟨ΓO, hΓO, SortOracle.gen.sortedGrounding ΓO μ,
+      SortOracle.gen.closedSorted_sortedGrounding (fun _ s _ => sortInhabited_gen s) μ,
+      fun i π' hi => ?_, fun n hn i s' hi => ?_⟩
+    · have hT : InT genSignature ΓO A π' :=
+        inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi ▸ hΓO i)
+      have hv : Term.subst μ π' = w 0 := by rw [hOin i π' hi, hval, hξ0, hθπ]
+      rw [SortOracle.gen.subst_sortedGrounding_of_isValue hT (by rw [hv]; exact hvA), hv]
+    · have hn0 : n = 0 := by simp at hn; exact hn
+      subst hn0
+      have hT : InT genSignature ΓO C s' :=
+        inT_of_rayTyped (arrowLocation_sortAt_output.trans hC) (hi ▸ hΓO i)
+      have hv : Term.subst μ s' = w 1 := by rw [hOout i s' hi, hval, hξ2, hθs]
+      rw [SortOracle.gen.subst_sortedGrounding_of_isValue hT (by rw [hv]; exact hvC), hv]
+
+/-- **A composite's output star is determinate** (support; ledger S0.sequent; H's T3 (b), VH
+report l. 102, "The composite is again determinate"): every variable of its output payload occurs
+in its input payload. A variable of `g`'s output payload under the principal solution comes from a
+variable of `g`'s output, which occurs in `g`'s input (`g` determinate); the principal solution
+equates `g`'s input with `f`'s output, whose variables occur in `f`'s input (`f` determinate). -/
+theorem composite_output_vars (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    (hC : κ c = some C) (hfd : Determinate (arrowLocation κ a b) (arrowPlacement a b) f)
+    (hgd : Determinate (arrowLocation κ b c) (arrowPlacement b c) g)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hδ : δ.CorrectSaturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {Lcut : StableSite → Prop}
+    (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1))
+    {i : Fin (δ.outputStar u Lcut).1} {s' : Term signature}
+    (hi : (δ.outputStar u Lcut).2 i = LocalisedStellar.siteRay false (rootSite 1) s') {x : Nat}
+    (hx : s'.HasVar x) :
+    ∃ i' π', (δ.outputStar u Lcut).2 i' = LocalisedStellar.siteRay true (rootSite 0) π' ∧
+      π'.HasVar x := by
+  obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
+    composite_line hρ hA hf hfne hB hg hgne hδ.2
+  obtain ⟨sf, hsf⟩ := Option.isSome_iff_exists.mp hk
+  obtain ⟨sg, hsg⟩ := Option.isSome_iff_exists.mp hj
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hk
+  obtain ⟨p₁, u₀, hp₁⟩ := arrow_input_exists hB hg hj
+  obtain ⟨q₁, s₀, hq₁⟩ := arrow_output_exists hB hg hj
+  obtain ⟨i₁, hi₁, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsf q₀).symm.trans hq₀)
+  obtain ⟨i₃, hi₃, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsg q₁).symm.trans hq₁)
+  obtain ⟨hOin, hOout⟩ := composite_outputStar_payloads hρ hA hf hfne hB hg hgne hδ u hcut₀
+    hcut₁ hv₀ hv₁ hv₂ hcases hp₀ hq₁
+  have hsol := (composite_solves_iff hρ hA hf hfne hB hg hgne hδ.2 hv₀ hv₁ hv₂ hcases).mp
+    (δ.solves_solutionAt u)
+  have hlink : Term.subst (δ.solutionAt u v₀) t₀ = Term.subst (δ.solutionAt u v₂) u₀ :=
+    (hsol.1 q₀ t₀ hq₀).trans (hsol.2 p₁ u₀ hp₁)
+  obtain ⟨Γf, hΓf⟩ := arrow_typed hf hk
+  obtain ⟨Γg, hΓg⟩ := arrow_typed hg hj
+  have hΓfs : ∀ i, RayTyped genSignature (arrowLocation κ a b) Γf (sf.2 i) := fun i =>
+    hΓf i.val _ (by rw [rayRef_eq_rayAt hsf, starRayAt_val])
+  have hΓgs : ∀ i, RayTyped genSignature (arrowLocation κ b c) Γg (sg.2 i) := fun i =>
+    hΓg i.val _ (by rw [rayRef_eq_rayAt hsg, starRayAt_val])
+  have ht₀ : InT genSignature Γf B t₀ :=
+    inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓf _ _ hq₀)
+  have hs₀ : InT genSignature Γg C s₀ :=
+    inT_of_rayTyped (arrowLocation_sortAt_output.trans hC) (hΓg _ _ hq₁)
+  rw [hOout i s' hi] at hx
+  obtain ⟨y, hy, hxy⟩ := exists_hasVar_of_hasVar_subst hx
+  obtain ⟨τ, hτ, -⟩ := InTWith.exists_of_hasVar hs₀ hy
+  obtain ⟨p, ℓ, t, hℓ, hpt, hty⟩ :=
+    hgd j sg hsg Γg hΓgs y τ i₃ hτ (by rw [hi₃]; exact hasVar_siteRay hy)
+  obtain rfl := inputSite_arrow_iff.mp hℓ
+  rw [arrow_star_payload_eq hB hg hsg hp₁ p hpt] at hty
+  have hx' : (Term.subst (δ.solutionAt u v₀) t₀).HasVar x := by
+    rw [hlink]
+    exact FreeTermLifts.hasVar_subst.mpr ⟨y, hty, hxy⟩
+  obtain ⟨y', hy', hxy'⟩ := exists_hasVar_of_hasVar_subst hx'
+  obtain ⟨τ', hτ', -⟩ := InTWith.exists_of_hasVar ht₀ hy'
+  obtain ⟨p', ℓ', t', hℓ', hpt', hty'⟩ :=
+    hfd k sf hsf Γf hΓfs y' τ' i₁ hτ' (by rw [hi₁]; exact hasVar_siteRay hy')
+  obtain rfl := inputSite_arrow_iff.mp hℓ'
+  rw [arrow_star_payload_eq hA hf hsf hp₀ p' hpt'] at hty'
+  obtain ⟨jin, πin, hjin⟩ := (composite_starShape hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁).input
+  refine ⟨jin, πin, hjin, ?_⟩
+  rw [hOin jin πin hjin]
+  exact FreeTermLifts.hasVar_subst.mpr ⟨y', hty', hxy'⟩
+
+end StarRelation
 
 end TranscendentalSyntax.MLL.CaseTyped
