@@ -235,14 +235,17 @@ theorem exists_correctSaturated_pointHolder (hcti : L.IsCaseTyped i) (hx : Plain
     · change PartnerC L _ 1 pos j q at hP
       obtain ⟨b, ℓ, t, ht, -⟩ := hP.exists_siteRay
       rcases rayRef_arrowPair_siteRay ht with ⟨h, -⟩ | ⟨-, rfl, -⟩ | ⟨c, h, -⟩
-      · omega
+      · exfalso
+        omega
       · exact ⟨⟨0, Nat.one_pos⟩, false, rayPort_ext rfl hr₁i⟩
-      · omega
+      · exfalso
+        omega
     · change PartnerC L _ (2 * k) pos j q at hP
-      by_cases hq : pos = p
-      · subst hq
+      match Nat.decEq pos p with
+      | isFalse hq => exact absurd hP (hother pos hq j q)
+      | isTrue hq =>
+        subst hq
         exact ⟨⟨0, Nat.one_pos⟩, true, rayPort_ext rfl hr₂i⟩
-      · exact absurd hP (hother pos hq j q)
   · rcases fin_two_eq_zero_or_one w with rfl | rfl
     · exact .inl rfl
     · exact .inr rfl
@@ -268,19 +271,6 @@ theorem site_of_typed_arrow (hfT : Typed S (arrowLocation κ a b) f) {k p : Nat}
     exact arrowLocation_sites.mp hℓ
   · exact absurd hpad.1 LocalisedStellar.siteRay_not_plain
 
-/-- **The rays of a constellation typed at `{i : A, o : B}`** (support; ledger S0.universe): site
-rays at `i` or at `o`, or pads. -/
-theorem rays_of_typed_arrow (hfT : Typed S (arrowLocation κ a b) f) {k p : Nat}
-    {x : Term signature} (h : f.rayRef k p = some x) :
-    (∃ c t, x = LocalisedStellar.siteRay c (rootSite 0) t) ∨
-      (∃ c t, x = LocalisedStellar.siteRay c (rootSite 1) t) ∨ PlainTerm x := by
-  obtain ⟨Γ, hΓ⟩ := hfT.rayTyped h
-  rcases hΓ with ⟨c, ℓ, t, rfl, hℓ, -⟩ | hpad
-  · rcases arrowLocation_sites.mp hℓ with rfl | rfl
-    · exact .inl ⟨c, t, rfl⟩
-    · exact .inr (.inl ⟨c, t, rfl⟩)
-  · exact .inr (.inr hpad.1)
-
 /-- **An input payload is in `T_A`** (support; ledger S0.universe), under the context that types its
 star. -/
 theorem inT_input_of_typed_arrow {A : CaseSort S.Base} (ha : κ a = some A)
@@ -291,6 +281,97 @@ theorem inT_input_of_typed_arrow {A : CaseSort S.Base} (ha : κ a = some A)
   exact ⟨Γ, inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) hΓ⟩
 
 end Typed
+
+/-! ## Deciding a signed site
+
+Whether a ray is a site ray of a given sign and site is decided by R00's recogniser
+`siteRayParts`; a star has finitely many rays, and a constellation with finite support finitely many
+stars. So whether a star, or a constellation with finite support, has such a ray is decided, and
+DT's steps that find a ray need no choice. -/
+
+section Decide
+
+/-- **A bounded search decides an existential** (support; no ledger item), each instance being
+decided. -/
+theorem exists_lt_or_not {P : Nat → Prop} (hP : ∀ n, P n ∨ ¬ P n) :
+    ∀ N, (∃ n, n < N ∧ P n) ∨ ¬ ∃ n, n < N ∧ P n
+  | 0 => .inr fun ⟨n, hn, _⟩ => absurd hn (Nat.not_lt_zero n)
+  | N + 1 => by
+    rcases exists_lt_or_not hP N with ⟨n, hn, h⟩ | hno
+    · exact .inl ⟨n, Nat.lt_succ_of_lt hn, h⟩
+    · rcases hP N with h | hN
+      · exact .inl ⟨N, Nat.lt_succ_self N, h⟩
+      · refine .inr fun ⟨n, hn, h⟩ => ?_
+        rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hn) with hlt | rfl
+        · exact hno ⟨n, hlt, h⟩
+        · exact hN h
+
+/-- **Whether a ray is a site ray of a given sign and site is decided** (support; ledger
+S0.duality), by R00's recogniser `siteRayParts`. -/
+theorem siteRay_or_not (b : Bool) (ℓ : StableSite) (x : Term signature) :
+    (∃ t, x = LocalisedStellar.siteRay b ℓ t) ∨ ¬ ∃ t, x = LocalisedStellar.siteRay b ℓ t := by
+  match h : LocalisedStellar.siteRayParts x with
+  | none =>
+    refine .inr fun ⟨t, ht⟩ => ?_
+    rw [ht, LocalisedStellar.siteRayParts_siteRay] at h
+    cases h
+  | some (b', c, u) =>
+    match Bool.decEq b' b, Nat.decEq c ℓ.colour with
+    | isTrue hb, isTrue hc =>
+      subst hb
+      exact .inl ⟨u, LocalisedStellar.eq_siteRay_of_parts h hc⟩
+    | isFalse hb, _ =>
+      refine .inr fun ⟨t, ht⟩ => ?_
+      rw [ht, LocalisedStellar.siteRayParts_siteRay] at h
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      exact hb h.1.symm
+    | _, isFalse hc =>
+      refine .inr fun ⟨t, ht⟩ => ?_
+      rw [ht, LocalisedStellar.siteRayParts_siteRay] at h
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      exact hc h.2.1.symm
+
+/-- **Whether a star holds a site ray of a given sign and site is decided** (support; ledger
+S0.duality): it has finitely many rays. -/
+theorem starSiteRay_or_not (Φ : RawConstellation signature) (k : Nat) (b : Bool)
+    (ℓ : StableSite) :
+    (∃ p t, Φ.rayRef k p = some (LocalisedStellar.siteRay b ℓ t)) ∨
+      ¬ ∃ p t, Φ.rayRef k p = some (LocalisedStellar.siteRay b ℓ t) := by
+  have hP : ∀ p, (∃ t, Φ.rayRef k p = some (LocalisedStellar.siteRay b ℓ t)) ∨
+      ¬ ∃ t, Φ.rayRef k p = some (LocalisedStellar.siteRay b ℓ t) := by
+    intro p
+    cases Φ.rayRef k p with
+    | none => exact .inr fun ⟨t, ht⟩ => by cases ht
+    | some x =>
+      rcases siteRay_or_not b ℓ x with ⟨t, rfl⟩ | hno
+      · exact .inl ⟨t, rfl⟩
+      · exact .inr fun ⟨t, ht⟩ => hno ⟨t, Option.some.inj ht⟩
+  cases hk : Φ k with
+  | none =>
+    refine .inr fun ⟨p, t, h⟩ => ?_
+    have hs := RawConstellation.isSome_of_rayRef h
+    rw [hk] at hs
+    cases hs
+  | some s =>
+    rcases exists_lt_or_not hP s.1 with ⟨p, -, t, h⟩ | hno
+    · exact .inl ⟨p, t, h⟩
+    · refine .inr fun ⟨p, t, h⟩ => hno ⟨p, ?_, t, h⟩
+      have hr := LocalisedStellar.rayRef_of_some hk p
+      rw [h] at hr
+      split at hr
+      · assumption
+      · cases hr
+
+/-- **Whether a constellation with finite support has a site ray of a given sign and site is
+decided** (support; ledger S0.duality). -/
+theorem hasSiteRay_or_not {Φ : RawConstellation signature} {N : Nat} (hN : Φ.SupportBelow N)
+    (b : Bool) (ℓ : StableSite) :
+    LocalisedStellar.HasSiteRay Φ b ℓ ∨ ¬ LocalisedStellar.HasSiteRay Φ b ℓ := by
+  rcases exists_lt_or_not (fun k => starSiteRay_or_not Φ k b ℓ) N with ⟨k, -, p, t, h⟩ | hno
+  · exact .inl ⟨k, p, t, h⟩
+  · exact .inr fun ⟨k, p, t, h⟩ => hno ⟨k, hN k (RawConstellation.isSome_of_rayRef h), p, t, h⟩
+
+end Decide
 
 /-! ## The two tests from membership: `[−i(c)] ⊎ ∅` and `[−i(c)] ⊎ ε` -/
 
@@ -317,17 +398,20 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 
 /-- **A member passes `[−i(c)] ⊎ ∅`** (support; ledger S0.sequent; DT report l. 175), for every
 closed value `c` of `A`: a point of `A` with the co-point `∅` is a test of the sequent
-(`arrowSequentTests_holds`), read as IC6's `pointConsumers` with no consumer. -/
+(`arrowSequentTests_holds`), read as IC6's `pointConsumers` with no consumer. That `∅` is a
+co-point is read off the basis (`coPoints_iff_testsOf_basis`, `psh_point_empty`), with no choice. -/
 theorem pSh_pointEmpty_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
     (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v) :
     PSh (arrowLocation κ a b) f
       (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)) := by
   have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
+  have hQ : coPoints B (rootSite 1) (emptyConstellation signature) :=
+    (coPoints_iff_testsOf_basis _).mpr ⟨testUniverse_empty, fun _ ⟨w, hw, hM⟩ => by
+      rw [hM]
+      exact psh_point_empty (isValue_iff_inT_none.mp hw)⟩
   have hT := (htests ((point (rootSite 0) v).disjointUnion
       ((emptyConstellation signature).disjointUnion (emptyConstellation signature)))).mpr
-      ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩,
-        coPoints_of_shape testUniverse_empty (.inl (LocalisedStellar.ErasedEquivalent.refl _)),
-        rfl⟩
+      ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩, hQ, rfl⟩
   have hP := hmem.2 _ hT
   rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := genSignature) (rootSite 1)] at hP
   exact hP
@@ -381,20 +465,19 @@ ll. 117–119). Otherwise the point is isolated. Against `ε`, `f` then needs a 
 isolated too (no link at all, two classes); and then no `+o` ray (H3_c). Against `∅` every site
 ray is then a `−` ray, so there is no link, and the point and a star of `f` give two classes. -/
 theorem hasPlusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
-    {G : GuardFamily genSignature} (hG : G.length = 1) (hGp : ∀ g ∈ G, PlainTerm g.2)
+    (hfT : Typed genSignature (arrowLocation κ a b) f) {N : Nat} (hN : f.SupportBelow N)
+    {v : Term signature} {G : GuardFamily genSignature} (hG : G.length = 1)
+    (hGp : ∀ g ∈ G, PlainTerm g.2)
     (hemp : PSh (arrowLocation κ a b) f
       (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
     (hε : PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G)) :
     LocalisedStellar.HasSiteRay f true (rootSite 0) := by
   have hio := rootSite_zero_ne_one
   have hG0 : 0 < G.length := by omega
-  apply Classical.byContradiction
-  intro hno
+  refine (hasSiteRay_or_not hN true (rootSite 0)).resolve_right fun hno => ?_
   -- Against `ε`, `f` has a `−o` ray.
   have hmo : LocalisedStellar.HasSiteRay f false (rootSite 1) := by
-    apply Classical.byContradiction
-    intro hno'
+    refine (hasSiteRay_or_not hN false (rootSite 1)).resolve_right fun hno' => ?_
     refine not_shadowClassCount_one_of_noLink (noLink_of_split_signs hio fun n p c ℓ t h => ?_)
       occurs_arrowPair_point (occurs_arrowPair_consumer hG0) (fun lab h₁ h₃ => ?_) hε.2
     · rcases rayRef_arrowPair_siteRay h with ⟨-, h⟩ | ⟨-, -, rfl, rfl⟩ | ⟨-, -, -, -, rfl, rfl⟩
@@ -484,8 +567,8 @@ l. 122). Otherwise, for a closed instance `c` of the guard of a holder `h` of th
 isolated against `[−i(c)] ⊎ ε`, its own class, beside the correct saturated diagram `P–h`
 (`exists_correctSaturated_pointHolder`): two classes. -/
 theorem hasMinusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f) {G : GuardFamily genSignature}
-    (hG : G.length = 1)
+    (hfT : Typed genSignature (arrowLocation κ a b) f) {N : Nat} (hN : f.SupportBelow N)
+    {G : GuardFamily genSignature} (hG : G.length = 1)
     (hε : ∀ v, IsValue genSignature A v →
       PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G))
     (hplus : LocalisedStellar.HasSiteRay f true (rootSite 0))
@@ -497,8 +580,7 @@ theorem hasMinusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   have hio := rootSite_zero_ne_one
   obtain ⟨hcti, -⟩ := arrowLocation_isCaseTyped ha hb
   have hG0 : 0 < G.length := by omega
-  apply Classical.byContradiction
-  intro hno
+  refine (hasSiteRay_or_not hN false (rootSite 1)).resolve_right fun hno => ?_
   obtain ⟨k, p, π, hp⟩ := hplus
   obtain ⟨Γ, hπA⟩ := inT_input_of_typed_arrow ha hfT hp
   obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT hπA
@@ -546,8 +628,7 @@ theorem input_of_occurs_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     {k : Nat} (hk : Occurs f k) :
     ∃ p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
   obtain ⟨hcti, -⟩ := arrowLocation_isCaseTyped ha hb
-  apply Classical.byContradiction
-  intro hno
+  refine (starSiteRay_or_not f k true (rootSite 0)).resolve_right fun hno => ?_
   obtain ⟨k', p', π', hp'⟩ := hplus
   have hne : k' ≠ k := fun e => hno ⟨p', π', e ▸ hp'⟩
   obtain ⟨Γ, hπA⟩ := inT_input_of_typed_arrow ha hfT hp'
@@ -659,6 +740,7 @@ theorem rcShaped_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
     (hmem : arrowSequent κ a b f) : RcShaped κ (arrowPlacement a b) f := by
   have hfU : UniverseOne (arrowLocation κ a b) f := hmem.1
   have hfT := hfU.1
+  obtain ⟨N, hN⟩ := hfU.2
   let G : GuardFamily genSignature := [((fun _ => none : SortCtx genSignature), X)]
   have hG : G.length = 1 := rfl
   have hGp : ∀ g ∈ G, PlainTerm g.2 := by
@@ -674,9 +756,9 @@ theorem rcShaped_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
       f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
       f.rayRef k p' = some (LocalisedStellar.siteRay true (rootSite 0) π') → p = p' :=
     fun h h' => input_unique_of_pSh ha hb hfT hv₀ (hemp _ hv₀) h h'
-  have hplus := hasPlusInput_of_pSh ha hb hfT hG hGp (hemp _ hv₀) (hε _ hv₀)
+  have hplus := hasPlusInput_of_pSh ha hb hfT hN hG hGp (hemp _ hv₀) (hε _ hv₀)
   have hmi := not_minusInput_of_pSh ha hb hfT hv₀ (hemp _ hv₀) hplus
-  have hmo := hasMinusOutput_of_pSh ha hb hfT hG hε hplus hmi huniq
+  have hmo := hasMinusOutput_of_pSh ha hb hfT hN hG hε hplus hmi huniq
   have hpo := not_plusOutput_of_pSh ha hb hfT hG hGp (hε _ hv₀) hmo
   have hin := fun k (hk : Occurs f k) =>
     input_of_occurs_of_pSh ha hb hfT hemp hplus hmi hpo huniq hk
