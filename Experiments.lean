@@ -22,6 +22,8 @@ import Experiments.CaseTyped.CoPoints
 import Experiments.CaseTyped.TreeCalibration
 import Experiments.CaseTyped.ErasureCalibration
 import Experiments.CaseTyped.EmptySortCalibration
+import Experiments.CaseTyped.ChainExecutions
+import Experiments.CaseTyped.CopyLawExecutions
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
