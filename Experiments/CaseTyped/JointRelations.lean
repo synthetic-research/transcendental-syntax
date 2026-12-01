@@ -788,4 +788,375 @@ theorem equivC_of_jointRel (O : SortOracle S) (hcti : L.IsCaseTyped i)
 
 end SameRelation
 
+/-! ## Joint probes: a point at the input and a consumer at each output -/
+
+/-- **The consumers at the outputs** (support; ledger S0.interface): `[+os[n](w n)]`, one star for
+each output. -/
+def outputConsumers (os : List StableSite) (w : Nat → Term signature) :
+    RawConstellation signature :=
+  RawConstellation.ofList (List.ofFn fun n : Fin os.length =>
+    unaryStar (LocalisedStellar.siteRay true (os.get n) (w n.val)))
+
+/-- **The joint probe of a tuple** (support; ledger S0.interface; DT report §1.5, step 5, the graph
+probes, with several outputs; the review of #488: "probes at all three sites"): the point
+`[−i(v 0)]` at the input and one consumer `[+os[n](v (n + 1))]` at each output. In
+`Φ ⊎ jointProbe i os v` the point is at `1` and the `n`-th consumer at `4n + 3`. -/
+def jointProbe (i : StableSite) (os : List StableSite) (v : Nat → Term signature) :
+    RawConstellation signature :=
+  (point i (v 0)).disjointUnion (outputConsumers os fun n => v (n + 1))
+
+section Probes
+
+variable {L : Location S} {i : StableSite} {os : List StableSite} {Φ : RawConstellation signature}
+  {v : Nat → Term signature}
+
+/-- **The `m`-th consumer at the outputs** (support; ledger S0.pres). -/
+theorem outputConsumers_apply (os : List StableSite) (w : Nat → Term signature) (m : Nat) :
+    outputConsumers os w m = if hm : m < os.length then
+      some (unaryStar (LocalisedStellar.siteRay true (os[m]'hm) (w m))) else none := by
+  unfold outputConsumers RawConstellation.ofList
+  by_cases hm : m < os.length
+  · rw [dite_eq_left hm, List.getElem?_eq_getElem (by simpa using hm), List.getElem_ofFn]
+    rfl
+  · rw [dite_eq_right hm, List.getElem?_eq_none (by simp; omega)]
+
+/-- **The stars of the consumers at the outputs** (support; ledger S0.pres). -/
+theorem occurs_outputConsumers {w : Nat → Term signature} {m : Nat} :
+    Occurs (outputConsumers os w) m ↔ m < os.length := by
+  unfold Occurs
+  rw [outputConsumers_apply]
+  by_cases hm : m < os.length
+  · rw [dite_eq_left hm]
+    exact iff_of_true rfl hm
+  · rw [dite_eq_right hm]
+    exact iff_of_false (by simp) hm
+
+/-- **The rays of the consumers at the outputs** (support; ledger S0.pres). -/
+theorem rayRef_outputConsumers {w : Nat → Term signature} {m p : Nat} {r : Term signature}
+    (h : (outputConsumers os w).rayRef m p = some r) :
+    p = 0 ∧ ∃ hm : m < os.length, r = LocalisedStellar.siteRay true (os[m]'hm) (w m) := by
+  have hm : m < os.length := occurs_outputConsumers.mp (RawConstellation.isSome_of_rayRef h)
+  have hs : outputConsumers os w m =
+      some (unaryStar (LocalisedStellar.siteRay true (os[m]'hm) (w m))) := by
+    rw [outputConsumers_apply, dite_eq_left hm]
+  rw [LocalisedStellar.rayRef_of_some hs] at h
+  split at h
+  · rename_i hp
+    have hp' : p = 0 := by
+      have : p < 1 := hp
+      omega
+    exact ⟨hp', hm, (Option.some.inj h).symm⟩
+  · cases h
+
+/-- **The ray of the `m`-th consumer** (support; ledger S0.pres). -/
+theorem rayRef_outputConsumers_of_lt {w : Nat → Term signature} {m : Nat} (hm : m < os.length) :
+    (outputConsumers os w).rayRef m 0 =
+      some (LocalisedStellar.siteRay true (os[m]'hm) (w m)) := by
+  have hs : outputConsumers os w m =
+      some (unaryStar (LocalisedStellar.siteRay true (os[m]'hm) (w m))) := by
+    rw [outputConsumers_apply, dite_eq_left hm]
+  rw [LocalisedStellar.rayRef_of_some hs]
+  rfl
+
+/-- **The rays of `Φ ⊎ jointProbe i os v`** (support; ledger S0.pres): `Φ`'s at the even stars,
+the point's at `(1, 0)`, and the `m`-th consumer's at `(4m + 3, 0)`. -/
+theorem rayRef_jointPair {n p : Nat} {r : Term signature}
+    (h : (pairUnion Φ (jointProbe i os v)).rayRef n p = some r) :
+    (n % 2 = 0 ∧ Φ.rayRef (n / 2) p = some r) ∨
+      (n = 1 ∧ p = 0 ∧ r = LocalisedStellar.siteRay false i (v 0)) ∨
+      ∃ m, n = 4 * m + 3 ∧ p = 0 ∧ ∃ hm : m < os.length,
+        r = LocalisedStellar.siteRay true (os[m]'hm) (v (m + 1)) := by
+  rw [rayRef_pairUnion] at h
+  by_cases hn : n % 2 = 0
+  · rw [ite_eq_left hn] at h
+    exact .inl ⟨hn, h⟩
+  · rw [ite_eq_right hn] at h
+    rcases LocalisedStellar.rayRef_oneRay_union h with ⟨h0, rfl, rfl⟩ | ⟨hm, h1⟩
+    · exact .inr (.inl ⟨by omega, rfl, rfl⟩)
+    · obtain ⟨rfl, hm', rfl⟩ := rayRef_outputConsumers h1
+      exact .inr (.inr ⟨n / 2 / 2, by omega, rfl, hm', rfl⟩)
+
+/-- **The point's ray, at `(1, 0)`** (support; ledger S0.pres). -/
+theorem rayRef_jointPair_point :
+    (pairUnion Φ (jointProbe i os v)).rayRef 1 0 =
+      some (LocalisedStellar.siteRay false i (v 0)) :=
+  (rayRef_pairUnion_odd Φ _ 0 0).trans LocalisedStellar.rayRef_oneRay_union_zero
+
+/-- **The `m`-th consumer's ray, at `(4m + 3, 0)`** (support; ledger S0.pres). -/
+theorem rayRef_jointPair_consumer {m : Nat} (hm : m < os.length) :
+    (pairUnion Φ (jointProbe i os v)).rayRef (4 * m + 3) 0 =
+      some (LocalisedStellar.siteRay true (os[m]'hm) (v (m + 1))) := by
+  rw [show 4 * m + 3 = 2 * (2 * m + 1) + 1 by omega, rayRef_pairUnion_odd, jointProbe,
+    LocalisedStellar.rayRef_oneRay_union_odd]
+  exact rayRef_outputConsumers_of_lt hm
+
+/-- **The stars of `Φ ⊎ jointProbe i os v`** (support; ledger S0.pres). -/
+theorem occurs_jointPair {n : Nat} (h : Occurs (pairUnion Φ (jointProbe i os v)) n) :
+    (n % 2 = 0 ∧ Occurs Φ (n / 2)) ∨ n = 1 ∨ ∃ m, n = 4 * m + 3 ∧ m < os.length := by
+  rcases occurs_pairUnion_cases h with h0 | ⟨hn, h1⟩
+  · exact .inl h0
+  · rcases occurs_pairUnion_cases h1 with ⟨hm, h2⟩ | ⟨hm, h2⟩
+    · have := RawConstellation.ofList_isSome_iff.mp h2
+      simp only [List.length_singleton] at this
+      exact .inr (.inl (by omega))
+    · exact .inr (.inr ⟨n / 2 / 2, by omega, occurs_outputConsumers.mp h2⟩)
+
+/-- **The partners of `Φ ⊎ jointProbe i os v`** (support; ledger S0.duality), for `Φ` of the shape
+at pairwise distinct sites: an input ray of `Φ` and the point's ray, or a ray of `Φ` at the `m`-th
+output and the `m`-th consumer's ray, each way round. -/
+theorem partnerC_jointPair (hsites : (i :: os).Nodup) (hf : JointShape i os Φ) {n p n' q : Nat}
+    (h : PartnerC L (pairUnion Φ (jointProbe i os v)) n p n' q) :
+    (n % 2 = 0 ∧ (∃ π, Φ.rayRef (n / 2) p = some (LocalisedStellar.siteRay true i π)) ∧
+        n' = 1 ∧ q = 0) ∨
+      (n = 1 ∧ p = 0 ∧ n' % 2 = 0 ∧
+        ∃ π, Φ.rayRef (n' / 2) q = some (LocalisedStellar.siteRay true i π)) ∨
+      (n % 2 = 0 ∧ ∃ m, ∃ hm : m < os.length,
+        (∃ t, Φ.rayRef (n / 2) p = some (LocalisedStellar.siteRay false (os[m]'hm) t)) ∧
+          n' = 4 * m + 3 ∧ q = 0) ∨
+      (∃ m, ∃ hm : m < os.length, n = 4 * m + 3 ∧ p = 0 ∧ n' % 2 = 0 ∧
+        ∃ t, Φ.rayRef (n' / 2) q = some (LocalisedStellar.siteRay false (os[m]'hm) t)) := by
+  have hio : i ∉ os := (List.nodup_cons.mp hsites).1
+  have hnd : os.Nodup := (List.nodup_cons.mp hsites).2
+  obtain ⟨xr, yr, hx, hy, c, ℓ, t, u, rfl, rfl, -, -, -⟩ := h
+  rcases rayRef_jointPair hx with ⟨hn, hx'⟩ | ⟨rfl, rfl, he⟩ | ⟨m, rfl, rfl, hm, he⟩ <;>
+    rcases rayRef_jointPair hy with ⟨hn', hy'⟩ | ⟨rfl, rfl, he'⟩ | ⟨m', rfl, rfl, hm', he'⟩
+  · exfalso
+    rcases hf.sign hx' with ⟨rfl, rfl⟩ | ⟨rfl, hℓ⟩ <;>
+      rcases hf.sign hy' with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · cases h1
+    · exact hio h2
+    · exact hio (h2 ▸ hℓ)
+    · cases h1
+  · obtain ⟨h1, rfl, -⟩ := LocalisedStellar.siteRay_inj he'
+    have hc : c = true := by cases c <;> first | rfl | cases h1
+    subst hc
+    exact .inl ⟨hn, ⟨t, hx'⟩, rfl, rfl⟩
+  · obtain ⟨h1, rfl, -⟩ := LocalisedStellar.siteRay_inj he'
+    have hc : c = false := by cases c <;> first | rfl | cases h1
+    subst hc
+    exact .inr (.inr (.inl ⟨hn, m', hm', ⟨t, hx'⟩, rfl, rfl⟩))
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inl ⟨rfl, rfl, hn', u, hy'⟩)
+  · obtain ⟨h1, -, -⟩ := LocalisedStellar.siteRay_inj he
+    obtain ⟨h2, -, -⟩ := LocalisedStellar.siteRay_inj he'
+    subst h1
+    cases h2
+  · obtain ⟨-, h1, -⟩ := LocalisedStellar.siteRay_inj he
+    obtain ⟨-, h2, -⟩ := LocalisedStellar.siteRay_inj he'
+    exact absurd (h1 ▸ h2 ▸ List.getElem_mem hm') hio
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inr (.inr ⟨m, hm, rfl, rfl, hn', u, hy'⟩))
+  · obtain ⟨-, h1, -⟩ := LocalisedStellar.siteRay_inj he
+    obtain ⟨-, h2, -⟩ := LocalisedStellar.siteRay_inj he'
+    exact absurd (h2 ▸ h1 ▸ List.getElem_mem hm) hio
+  · obtain ⟨h1, -, -⟩ := LocalisedStellar.siteRay_inj he
+    obtain ⟨h2, -, -⟩ := LocalisedStellar.siteRay_inj he'
+    subst h1
+    cases h2
+
+/-- **The input ray of a star of `Φ` and the point's ray are partners** (support; ledger
+S0.duality). -/
+theorem partnerC_jointPair_input (hct : L.IsCaseTyped i) (hv0 : PlainTerm (v 0)) {k p : Nat}
+    {π : Term signature} (h : Φ.rayRef k p = some (LocalisedStellar.siteRay true i π))
+    (hπ : PlainTerm π) : PartnerC L (pairUnion Φ (jointProbe i os v)) (2 * k) p 1 0 :=
+  ⟨_, _, (rayRef_pairUnion_even Φ _ k p).trans h, rayRef_jointPair_point, true, i, π, v 0, rfl, rfl,
+    hπ, hv0, .inl hct⟩
+
+/-- **A ray of a star of `Φ` at the `m`-th output and the `m`-th consumer's ray are partners**
+(support; ledger S0.duality). -/
+theorem partnerC_jointPair_output {m : Nat} (hm : m < os.length) (hct : L.IsCaseTyped (os[m]'hm))
+    (hvm : PlainTerm (v (m + 1))) {k p : Nat} {t : Term signature}
+    (h : Φ.rayRef k p = some (LocalisedStellar.siteRay false (os[m]'hm) t)) (ht : PlainTerm t) :
+    PartnerC L (pairUnion Φ (jointProbe i os v)) (2 * k) p (4 * m + 3) 0 :=
+  ⟨_, _, (rayRef_pairUnion_even Φ _ k p).trans h, rayRef_jointPair_consumer hm, false, _, t, _, rfl,
+    rfl, ht, hvm, .inl hct⟩
+
+/-- **The rays of the probe** (support; ledger S0.pres): the point's at `0`, the consumers' at the
+odd stars. -/
+theorem rayRef_jointProbe {m p : Nat} {r : Term signature}
+    (h : (jointProbe i os v).rayRef m p = some r) :
+    (m = 0 ∧ p = 0 ∧ r = LocalisedStellar.siteRay false i (v 0)) ∨
+      (m % 2 = 1 ∧ p = 0 ∧ ∃ hm : m / 2 < os.length,
+        r = LocalisedStellar.siteRay true (os[m / 2]'hm) (v (m / 2 + 1))) := by
+  rcases LocalisedStellar.rayRef_oneRay_union h with h0 | ⟨hm, h1⟩
+  · exact .inl h0
+  · obtain ⟨rfl, hlt, rfl⟩ := rayRef_outputConsumers h1
+    exact .inr ⟨hm, rfl, hlt, rfl⟩
+
+/-- **The probe's `+` rays are its consumers'** (support; ledger S0.H3c). -/
+theorem holdsPlusAt_jointProbe {m : Nat} {d : StableSite} :
+    HoldsPlusAt (jointProbe i os v) m d ↔
+      m % 2 = 1 ∧ ∃ hm : m / 2 < os.length, d = os[m / 2]'hm := by
+  constructor
+  · rintro ⟨p, u, h⟩
+    rcases rayRef_jointProbe h with ⟨-, -, he⟩ | ⟨hm, -, hlt, he⟩
+    · cases (LocalisedStellar.siteRay_inj he).1
+    · exact ⟨hm, hlt, (LocalisedStellar.siteRay_inj he).2.1⟩
+  · rintro ⟨hm, hlt, rfl⟩
+    have e : 2 * (m / 2) + 1 = m := by omega
+    have h := LocalisedStellar.rayRef_oneRay_union_odd (c := false) (ℓ := i) (s := v 0)
+      (Φ := outputConsumers os fun n => v (n + 1)) (m / 2) 0
+    rw [e] at h
+    exact ⟨0, _, h.trans (rayRef_outputConsumers_of_lt hlt)⟩
+
+/-- **The probe has no split** (support; ledger S0.H3c): its consumers are at distinct sites. -/
+theorem not_isAlternative_jointProbe (hnd : os.Nodup) {m : Nat} {d : StableSite} :
+    ¬ IsAlternative L (jointProbe i os v) m d := by
+  rintro ⟨-, hm, m', hne, hm'⟩
+  obtain ⟨h1, hlt, rfl⟩ := holdsPlusAt_jointProbe.mp hm
+  obtain ⟨h1', hlt', he⟩ := holdsPlusAt_jointProbe.mp hm'
+  have := (List.Nodup.getElem_inj hnd).mp he
+  omega
+
+/-- **The probe's splits are well-shaped** (support; ledger S0.H3c): it has none. -/
+theorem splitsWellShaped_jointProbe (hnd : os.Nodup) :
+    SplitsWellShaped L (jointProbe i os v) where
+  oneGuard _ _ h := absurd h (not_isAlternative_jointProbe hnd)
+  disjoint _ _ _ h := absurd h (not_isAlternative_jointProbe hnd)
+  oneSplit _ _ _ h := absurd h (not_isAlternative_jointProbe hnd)
+  even _ _ _ _ _ h := absurd h (not_isAlternative_jointProbe hnd)
+
+/-- **A star of the probe is no alternative** (support; ledger S0.H3c). -/
+theorem not_altIn_jointPair_odd (hnd : os.Nodup) {n : Nat} (hn : n % 2 = 1) (d : StableSite) :
+    ¬ AltIn L Φ (jointProbe i os v) n d := by
+  rintro (⟨h0, -⟩ | ⟨-, h⟩)
+  · omega
+  · exact not_isAlternative_jointProbe hnd h
+
+/-- **One split per star of the pair** (support; ledger S0.H3c). -/
+theorem oneSplit_jointPair (hnd : os.Nodup) (hfs : SplitsWellShaped L Φ) :
+    OneSplit L Φ (jointProbe i os v) := by
+  rintro k d d' (⟨-, hd⟩ | ⟨-, hd⟩) (⟨-, hd'⟩ | ⟨-, hd'⟩)
+  · exact hfs.oneSplit _ _ _ hd hd'
+  · exact absurd hd' (not_isAlternative_jointProbe hnd)
+  · exact absurd hd (not_isAlternative_jointProbe hnd)
+  · exact absurd hd (not_isAlternative_jointProbe hnd)
+
+/-- **H3_c holds on the pair** (support; ledger S0.H3c): `Φ`'s splits and the probe's (none) are
+well-shaped; the partners of the rays of one key are one probe ray, or rays of `Φ` at one signed
+site, which share their labels; and no ray has two partners in one star. -/
+theorem h3c_jointPair (hsites : (i :: os).Nodup) (hcti : L.IsCaseTyped i)
+    (hf : JointShape i os Φ) (hfs : SplitsWellShaped L Φ) : H3c L Φ (jointProbe i os v) := by
+  have hio : i ∉ os := (List.nodup_cons.mp hsites).1
+  have hnd : os.Nodup := (List.nodup_cons.mp hsites).2
+  have hs := oneSplit_jointPair (L := L) (i := i) (Φ := Φ) (v := v) hnd hfs
+  refine ⟨hfs, splitsWellShaped_jointProbe hnd, ?_, ?_⟩
+  · intro k p k' p' j q j' q' K K₁ K₂ hK hK' hP hP' hK₁ hK₂
+    suffices hl : SameVertexLabel L Φ (jointProbe i os v) j j' ∧
+        SameEndLabel L Φ (jointProbe i os v) j q j' q' from
+      skelOf_unique hs (skelOf_of_sameLabels hK₁ hl.1 hl.2) hK₂
+    obtain ⟨x, y, hx, hy, b, ℓ, t, u, rfl, rfl, -, -, -⟩ := hP
+    obtain ⟨x', y', hx', hy', b', ℓ', t', u', rfl, rfl, -, -, -⟩ := hP'
+    obtain ⟨rfl, rfl⟩ := sign_site_eq_of_skelOf hK hK' hx hx'
+    rcases rayRef_jointPair hy with ⟨hj, hy₁⟩ | ⟨rfl, rfl, he⟩ | ⟨m, rfl, rfl, hm, he⟩ <;>
+      rcases rayRef_jointPair hy' with ⟨hj', hy₁'⟩ | ⟨rfl, rfl, he'⟩ | ⟨m', rfl, rfl, hm', he'⟩
+    · have hjo : Occurs Φ (j / 2) := RawConstellation.isSome_of_rayRef hy₁
+      have hjo' : Occurs Φ (j' / 2) := RawConstellation.isSome_of_rayRef hy₁'
+      rw [show j = 2 * (j / 2) by omega, show j' = 2 * (j' / 2) by omega]
+      exact ⟨sameVertexLabel_joint hcti hf hjo hjo',
+        (sameEndLabel_joint_iff hcti hf hjo hjo' hy₁ hy₁').mpr ⟨rfl, rfl⟩⟩
+    · exfalso
+      obtain ⟨hb, hℓ, -⟩ := LocalisedStellar.siteRay_inj he'
+      rw [hb, hℓ] at hy₁
+      rcases hf.sign hy₁ with ⟨h1, -⟩ | ⟨-, h2⟩
+      · cases h1
+      · exact hio h2
+    · exfalso
+      obtain ⟨hb, hℓ, -⟩ := LocalisedStellar.siteRay_inj he'
+      rw [hb, hℓ] at hy₁
+      rcases hf.sign hy₁ with ⟨-, h2⟩ | ⟨h1, -⟩
+      · exact hio (h2 ▸ List.getElem_mem hm')
+      · cases h1
+    · exfalso
+      obtain ⟨hb, hℓ, -⟩ := LocalisedStellar.siteRay_inj he
+      rw [hb, hℓ] at hy₁'
+      rcases hf.sign hy₁' with ⟨h1, -⟩ | ⟨-, h2⟩
+      · cases h1
+      · exact hio h2
+    · exact ⟨fun _ => Iff.rfl, fun _ => Iff.rfl⟩
+    · exfalso
+      obtain ⟨hb, -, -⟩ := LocalisedStellar.siteRay_inj he
+      obtain ⟨hb', -, -⟩ := LocalisedStellar.siteRay_inj he'
+      rw [hb] at hb'
+      cases hb'
+    · exfalso
+      obtain ⟨hb, hℓ, -⟩ := LocalisedStellar.siteRay_inj he
+      rw [hb, hℓ] at hy₁'
+      rcases hf.sign hy₁' with ⟨-, h2⟩ | ⟨h1, -⟩
+      · exact hio (h2 ▸ List.getElem_mem hm)
+      · cases h1
+    · exfalso
+      obtain ⟨hb, -, -⟩ := LocalisedStellar.siteRay_inj he
+      obtain ⟨hb', -, -⟩ := LocalisedStellar.siteRay_inj he'
+      rw [hb] at hb'
+      cases hb'
+    · obtain ⟨-, hℓ, -⟩ := LocalisedStellar.siteRay_inj he
+      obtain ⟨-, hℓ', -⟩ := LocalisedStellar.siteRay_inj he'
+      have hmm : m = m' := (List.Nodup.getElem_inj hnd).mp (hℓ.symm.trans hℓ')
+      subst hmm
+      exact ⟨fun _ => Iff.rfl, fun _ => Iff.rfl⟩
+  · intro k p j q q' h h'
+    obtain ⟨x, y, hx, hy, b, ℓ, t, u, rfl, rfl, -, -, -⟩ := h
+    obtain ⟨x', y', hx', hy', hxy'⟩ := h'
+    rw [hx] at hx'
+    obtain rfl := Option.some.inj hx'
+    obtain ⟨u', rfl, -, -, -⟩ := hxy'.of_siteRay rfl
+    rcases rayRef_jointPair hy with ⟨hj, hy₁⟩ | ⟨hj, hq, -⟩ | ⟨m, hj, hq, -⟩ <;>
+      rcases rayRef_jointPair hy' with ⟨hj', hy₁'⟩ | ⟨hj', hq', -⟩ | ⟨m', hj', hq', -⟩
+    · exact hf.uniq hy₁ hy₁'
+    all_goals omega
+
+end Probes
+
+/-! ## A skeleton shaped like a star is a forest -/
+
+section StarForest
+
+variable {L : Location S} {M T : RawConstellation signature}
+
+/-- **A skeleton whose links all join a centre vertex to leaves, each leaf with one linked key
+linked once, is a forest** (support; ledger S0.H3c): a walk that does not go back reaches a leaf
+and must stop there, so it cannot close. -/
+theorem skeletonForest_of_star {V₀ : VertexLabel}
+    (hcenter : ∀ K K', SkelLink L M T K K' →
+      (K.vertex = V₀ ∧ K'.vertex ≠ V₀) ∨ (K.vertex ≠ V₀ ∧ K'.vertex = V₀))
+    (hleaf : ∀ K K' K'' K''', SkelLink L M T K K' → SkelLink L M T K'' K''' →
+      K.vertex ≠ V₀ → K''.vertex = K.vertex → K'' = K ∧ K''' = K') :
+    SkeletonForest L M T := by
+  intro V ds hw
+  match ds, hw with
+  | [d], hw =>
+      obtain ⟨hl, h1, h2⟩ := hw
+      rcases hcenter _ _ hl with ⟨e1, e2⟩ | ⟨e1, e2⟩
+      · exact e2 (h2.trans (h1.symm.trans e1))
+      · exact e1 (h1.trans (h2.symm.trans e2))
+  | [(A, B), (A', B')], hw =>
+      obtain ⟨hl, h1, hv, hb, hl', -, h2⟩ := hw
+      by_cases hB : B.vertex = V₀
+      · have hA : A.vertex ≠ V₀ := by
+          rcases hcenter _ _ hl with ⟨e1, e2⟩ | ⟨e1, -⟩
+          · exact absurd hB e2
+          · exact e1
+        obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl (hl'.symm) hA (h2.trans h1.symm)
+        exact hb (Prod.ext e₂ e₁)
+      · obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl.symm hl' hB hv
+        exact hb (Prod.ext e₁ e₂)
+  | (A, B) :: (A', B') :: (A'', B'') :: ds, hw =>
+      obtain ⟨hl, -, hv, hb, hl', -, hv', hb', hrest⟩ := hw
+      have hl'' : SkelLink L M T A'' B'' := by
+        cases ds with
+        | nil => exact hrest.1
+        | cons _ _ => exact hrest.1
+      by_cases hB : B.vertex = V₀
+      · have hB' : B'.vertex ≠ V₀ := by
+          rcases hcenter _ _ hl' with ⟨-, e2⟩ | ⟨e1, -⟩
+          · exact e2
+          · exact absurd (hv.trans hB) e1
+        obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl'.symm hl'' hB' hv'
+        exact hb' (Prod.ext e₁ e₂)
+      · obtain ⟨e₁, e₂⟩ := hleaf _ _ _ _ hl.symm hl' hB hv
+        exact hb (Prod.ext e₁ e₂)
+
+end StarForest
+
 end TranscendentalSyntax.MLL.CaseTyped
