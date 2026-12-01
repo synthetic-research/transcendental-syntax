@@ -157,4 +157,93 @@ noncomputable def parTwice (ρ₀ ρ₁ : SiteRelocation) (f : RawConstellation 
     RawConstellation signature :=
   (ρ₀.relocate f).disjointUnion (ρ₁.relocate f)
 
+/-! ## The supplied syntax of the `×` form (B22; plan §3, D-5) -/
+
+/-- **The first projection `π₁` from `p` to `q`**, `[+p(pair(x, y)), −q(x)]` (B22; ledger
+S1.syntax; TFb record 7230026267 §2, l. 59: "The constructions themselves (projections, pairing,
+injections, copairing, !) are written down as syntax, so they are supplied"): from a product at `p`
+to its first factor at `q`. `x` is `X` and `y` the variable `1`; each takes its factor's sort, sorts
+being per star. -/
+def projFirstStar (p q : StableSite) : RawConstellation signature :=
+  RawConstellation.ofList [listStar [LocalisedStellar.siteRay true p (pairTerm X (.var 1)),
+    LocalisedStellar.siteRay false q X]]
+
+/-- **The second projection `π₂` from `p` to `q`**, `[+p(pair(x, y)), −q(y)]` (B22; ledger
+S1.syntax; TFb record 7230026267 §2, l. 59): from a product at `p` to its second factor at `q`. -/
+def projSecondStar (p q : StableSite) : RawConstellation signature :=
+  RawConstellation.ofList [listStar [LocalisedStellar.siteRay true p (pairTerm X (.var 1)),
+    LocalisedStellar.siteRay false q (.var 1)]]
+
+/-- **The arrow star `[+i(π), −o(t)]`, up to pads** (support; ledger S1.syntax): one `+` ray at `i`
+with the payload `π`, one `−` ray at `o` with the payload `t`, and every other ray plain, a pad.
+The joint refinement reads its operands' stars this way: "the joint refinement needs one output per
+star" (VDT report l. 220). -/
+def IsArrowStar (i o : StableSite) (s : RawStar signature) (π t : Term signature) : Prop :=
+  ∃ p q : Fin s.1, s.2 p = LocalisedStellar.siteRay true i π ∧
+    s.2 q = LocalisedStellar.siteRay false o t ∧ ∀ j, j ≠ p → j ≠ q → PlainTerm (s.2 j)
+
+/-- **The equation of two guards, their variables kept apart** (support; ledger S1.syntax): `π₁` in
+the scope `0` and `π₂` in the scope `1`, as the stars of two constellations have their own
+variables and as `Unifiable` keeps two payloads apart. -/
+def guardEquation (π₁ π₂ : Term signature) : ScopedEquation signature (Fin 2) :=
+  ⟨ScopedTerm.fromTerm 0 π₁, ScopedTerm.fromTerm 1 π₂⟩
+
+/-- **A term of the scope `v` under a principal unifier of two guards** (support; ledger S1.syntax):
+its image, its variables reified scope by scope (`ScopeCode.forFin 2`), as
+`LinkDiagram.outputRay` reifies an output ray's. -/
+def unifiedTerm {π₁ π₂ : Term signature}
+    (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) (v : Fin 2)
+    (t : Term signature) : Term signature :=
+  ScopedTerm.toSource (ScopeCode.forFin 2)
+    (ScopedTerm.subst u.substitution (ScopedTerm.fromTerm v t))
+
+/-- **The joint star of `[+i(π₁), −o₁(t₁)]` and `[+i(π₂), −o₂(t₂)]`**, `[+i(π₁θ), −o(pair(t₁θ,
+t₂θ))]` (B22; ledger S1.syntax; TFb's R7, as DT report l. 273 and l. 391 use it): `θ` is the
+principal unifier `u` of the two guards, their variables apart, so the guard is the guards' common
+refinement (TFb record 7230026267 l. 63: "π_i∘⟨f₁, f₂⟩ ≃_c f_i. This is ~ps only when f_i's guards
+are already the common refinement"); `π₁θ` is also `π₂θ`, `u` solving the equation. The outputs are
+paired at `o`, the first star's first; pads are dropped (DT's rule, as VDT report l. 201 reads it:
+"DT's f×f drops it"). -/
+def jointStar (i o : StableSite) {π₁ π₂ : Term signature}
+    (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) (t₁ t₂ : Term signature) :
+    RawStar signature :=
+  listStar [LocalisedStellar.siteRay true i (unifiedTerm u 0 π₁),
+    LocalisedStellar.siteRay false o (pairTerm (unifiedTerm u 0 t₁) (unifiedTerm u 1 t₂))]
+
+/-- **`F` is the joint refinement `⟨g₁, g₂⟩`**, from the input `i` to `o` (B22; ledger S1.syntax;
+TFb's R7, the pairing that TFb's record lists among the supplied constructions, 7230026267 §2,
+l. 59; DT report l. 273, l. 391; IK report l. 330, "A × B is a product, with π_i and ⟨f, g⟩ the
+joint refinement"): every star of `g₁` is an arrow star at `i → o₁` and every star of `g₂` one at
+`i → o₂`, up to pads (VDT report l. 220: "the joint refinement needs one output per star"); and
+the stars of `F` correspond one to one to the pairs of stars of `g₁` and `g₂` whose guards unify,
+their variables apart, each a variant of their `jointStar` under a principal unifier of the two
+guards. It is a relation, as `IsExecution` is, so no choice of unifier enters the definition; that
+a joint refinement exists needs principal unifiers (`HMGU`, at the scope `Fin 2`). -/
+def IsJointRefinement (i o₁ o₂ o : StableSite) (g₁ g₂ F : RawConstellation signature) : Prop :=
+  (∀ k : g₁.Occurrence, ∃ π t, IsArrowStar i o₁ (g₁.starAt k) π t) ∧
+    (∀ k : g₂.Occurrence, ∃ π t, IsArrowStar i o₂ (g₂.starAt k) π t) ∧
+    ∃ key : F.Occurrence → g₁.Occurrence × g₂.Occurrence,
+      (∀ c c', key c = key c' → c = c') ∧
+      (∀ k₁ k₂ π₁ t₁ π₂ t₂, IsArrowStar i o₁ (g₁.starAt k₁) π₁ t₁ →
+        IsArrowStar i o₂ (g₂.starAt k₂) π₂ t₂ → LocalisedStellar.Unifiable π₁ π₂ →
+        ∃ c, key c = (k₁, k₂)) ∧
+      ∀ c, ∃ π₁ t₁ π₂ t₂, IsArrowStar i o₁ (g₁.starAt (key c).1) π₁ t₁ ∧
+        IsArrowStar i o₂ (g₂.starAt (key c).2) π₂ t₂ ∧
+        ∃ u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂),
+          (F.starAt c).Variant (jointStar i o u t₁ t₂)
+
+/-- **`F` is `f × f`** (B22; ledger S1.syntax; DT report l. 273: "f×f is the joint refinement of the
+executed f∘π₁ and f∘π₂ (TFb R7), which is supplied"): a joint refinement, from `p` to `o'`, of an
+execution of `f ∘ π₁` and one of `f ∘ π₂` (B21's wired cut, `WiredCutExecution`), each cutting the
+projection's output `w`, where `A` sits, against `f`'s input `w'`, where `A^⊥` sits; `o` is `f`'s
+output. With `f`'s stars `[+i(π_k), −o(t_k)]`, `F`'s are `[+p(pair(π_k, π'_l)), −o'(pair(t_k,
+t'_l))]`, the primed copy's variables apart, and `(f × f) ∘ Diag_A` has the outputs
+`pair(t_k, t̃_k)` (DT report l. 58). `f` keeps its sites in both executions, so no relocation is
+needed, unlike `parTwice`: the joint refinement keeps the two copies apart by scopes. -/
+def ProdTwice (A : Formula) (p : StableSite) (w w' : SequentVertex) (o o' : StableSite)
+    (f F : RawConstellation signature) : Prop :=
+  ∃ G₁ G₂, WiredCutExecution A w w' (projFirstStar p (.address w)) f G₁ ∧
+    WiredCutExecution A w w' (projSecondStar p (.address w)) f G₂ ∧
+    IsJointRefinement p o o o' G₁ G₂ F
+
 end TranscendentalSyntax.MLL.CaseTyped
