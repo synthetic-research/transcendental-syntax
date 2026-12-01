@@ -1206,4 +1206,120 @@ theorem oneCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, Sor
 
 end OneCutExecutions
 
+/-! ## The discard law -/
+
+section Discard
+
+/-- **The discard `ε = [+i(X)]` has the shape with no output** (support; ledger S1.syntax). -/
+theorem discardStar_jointShape (i : StableSite) : JointShape i [] (discardStar i) where
+  sign h := by
+    obtain ⟨-, -, he⟩ := LocalisedStellar.oneRay_rayRef h
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inl ⟨rfl, rfl⟩
+  input k hk := by
+    have hk0 : k = 0 := by
+      have := RawConstellation.ofList_isSome_iff.mp hk
+      simp only [List.length_singleton] at this
+      omega
+    subst hk0
+    exact ⟨0, X, rfl⟩
+  output _ _ o ho := nomatch ho
+  uniq h h' := by
+    obtain ⟨-, rfl, -⟩ := LocalisedStellar.oneRay_rayRef h
+    obtain ⟨-, rfl, -⟩ := LocalisedStellar.oneRay_rayRef h'
+    rfl
+
+/-- **The discard has no split** (support; ledger S0.H3c): it has one star. -/
+theorem splitsWellShaped_discardStar {L : Location S} (i : StableSite) :
+    SplitsWellShaped L (discardStar i) := by
+  have hnot : ∀ {k d}, ¬ IsAlternative L (discardStar i) k d := by
+    rintro k d ⟨-, ⟨p, u, hp⟩, k', hne, ⟨p', u', hp'⟩⟩
+    obtain ⟨rfl, -, -⟩ := LocalisedStellar.oneRay_rayRef hp
+    obtain ⟨rfl, -, -⟩ := LocalisedStellar.oneRay_rayRef hp'
+    exact hne rfl
+  exact ⟨fun _ _ h => absurd h hnot, fun _ _ _ h => absurd h hnot, fun _ _ _ h => absurd h hnot,
+    fun _ _ _ _ _ h => absurd h hnot⟩
+
+/-- **The joint relation of the discard is every value** (support; ledger S1.syntax): `X`, of the
+input's sort, takes any closed value. -/
+theorem discardStar_jointRel_iff {A : CaseSort S.Base} {i : StableSite}
+    (hA : SortInhabited S A) (v : Nat → Term signature) :
+    JointRel S (Location.single i A) i [] (discardStar i) v ↔ IsValue S A (v 0) := by
+  constructor
+  · intro h
+    exact (isValue_of_jointRel (os := []) (τo := A) (single_sortAt_self i A)
+      (fun _ h' => nomatch h')
+      (discardStar_jointShape i) h).1
+  · intro hv
+    refine ⟨0, unaryStar (LocalisedStellar.siteRay true i X), rfl, fun _ => some A,
+      fun _ => .inl ⟨true, i, X, rfl, rfl, .inl ⟨A, single_sortAt_self i A, .var ⟨rfl, hA⟩⟩⟩,
+      fun _ => v 0, fun _ _ hx => ?_, fun j π hj => ?_, fun n hn => absurd hn (Nat.not_lt_zero n)⟩
+    · cases hx
+      exact hv
+    · have h' : LocalisedStellar.siteRay true i X = LocalisedStellar.siteRay true i π := hj
+      rw [← (LocalisedStellar.siteRay_inj h').2.2]
+      rfl
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **D-4, the discard law** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire, L.hMGU; DT
+report §1.8, l. 275 and §1.10; DT/GC record 7236434619 §1; the review of #488: "the discard branch
+needs its own single-site observation argument"): with principal unifiers, for a non-empty
+R_c-shaped `f : A → B`, every execution of `ε_B ∘ f` is `≃_c` to `ε_A` at `{i : A}` iff `f` is
+exhaustive at its input. Every execution has the shape with the input alone, well-shaped splits
+and a star, and its joint relation is the domain of `R_f` (`oneCut_execution`); `ε_A`'s is `V_A`.
+(⇐) RIT along the correspondence of the two (`equivC_of_jointRel`); (⇒) the point `[−i(c)]` at a
+value `c` of `A`, the single-site probe, which `ε_A` passes, so an execution passes it, so `c` is
+in the domain of `R_f` (`jointRel_of_equivC`). -/
+theorem discard_law (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true) :
+    (∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
+        EquivC (Location.single (rootSite 0) A) E (discardStar (rootSite 0))) ↔
+      ExhaustiveAt S (arrowLocation κ a b) (rootSite 0) A f := by
+  have houts₀ : ∀ ℓ ∈ ([] : List StableSite),
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := fun _ h => nomatch h
+  have hLi : (Location.single (rootSite 0) A : Location S).sites (rootSite 0) := rfl
+  have hLA := single_sortAt_self (S := S) (rootSite 0) A
+  have hLo : ∀ ℓ ∈ ([] : List StableSite),
+      (Location.single (rootSite 0) A : Location S).sites ℓ ∧
+        (Location.single (rootSite 0) A : Location S).sortAt ℓ = some B := fun _ h => nomatch h
+  obtain ⟨⟨E₀, hE₀⟩, hU⟩ := oneCut_executions hMGU O K hinh hA hB hf hne houts₀ hLi hLA hLo
+  rw [discardStar_eq_hub]
+  have hsites : [rootSite 0].Nodup := List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩
+  have hi : (Location.single (rootSite 0) A : Location S).sites (rootSite 0) ∧
+      (Location.single (rootSite 0) A : Location S).sortAt (rootSite 0) = some A := ⟨hLi, hLA⟩
+  have hεU : UniverseOne (Location.single (rootSite 0) A) (discardStar (rootSite 0)) :=
+    (testUniverse_discardStar (hinh A)).1
+  have hε₀ : Occurs (discardStar (rootSite 0)) 0 := rfl
+  have hfsh := arrowShape_of_rcShaped hA hB hf
+  constructor
+  · intro h
+    obtain ⟨hJS, hsp, ⟨k₀, hk₀⟩, hrel⟩ :=
+      oneCut_execution O K hinh hA hB hf hne houts₀ List.nodup_nil hLi hLA hLo hE₀ (hU E₀ hE₀).1
+    refine (exhaustiveAt_iff_arrowRel hfsh).mpr fun c hc => ?_
+    have hJε : JointRel S (Location.single (rootSite 0) A) (rootSite 0) []
+        (discardStar (rootSite 0)) (fun _ => c) := (discardStar_jointRel_iff (hinh A) _).mpr hc
+    obtain ⟨y, hy, -⟩ := (hrel _).mp (jointRel_of_equivC (τo := B) O hsites hi hLo
+      (discardStar_jointShape _) hJS hεU (hU E₀ hE₀) (splitsWellShaped_discardStar _) hsp hε₀
+      hk₀ (h E₀ hE₀).symm hJε)
+    exact ⟨y, hy⟩
+  · intro hex E hE
+    obtain ⟨hJS, hsp, ⟨k₀, hk₀⟩, hrel⟩ :=
+      oneCut_execution O K hinh hA hB hf hne houts₀ List.nodup_nil hLi hLA hLo hE (hU E hE).1
+    refine equivC_of_jointRel (os := []) O ⟨A, hLi, hLA⟩ (fun _ h' => nomatch h') hJS
+      (discardStar_jointShape _) (hU E hE) hεU hsp (splitsWellShaped_discardStar _) hk₀ hε₀
+      fun v => ?_
+    rw [hrel v, discardStar_jointRel_iff (hinh A)]
+    constructor
+    · rintro ⟨y, hy, -⟩
+      exact (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hA)
+        (arrowLocation_sortAt_output.trans hB) hy).1
+    · intro hv
+      obtain ⟨y, hy⟩ := (exhaustiveAt_iff_arrowRel hfsh).mp hex _ hv
+      exact ⟨y, hy, fun n hn => absurd hn (Nat.not_lt_zero n)⟩
+
+end Discard
+
 end TranscendentalSyntax.MLL.CaseTyped
