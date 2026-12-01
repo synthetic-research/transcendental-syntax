@@ -41,6 +41,13 @@ named for its content, the relation of an arrow, of which the probes are one hal
   (`arrowRel_iff_of_equivC`), the pairs of a relation being closed values (`isValue_of_arrowRel`).
 - *`equivCIffRel`* (`equivC_iff_arrowRel` at any sort signature with a sort oracle;
   `equivCIffRel_holds` at the generated types, through `SortOracle.gen`).
+- *D1-c, its first half* (DT report §1.5, ll. 221–222, Corollary D1-c): the fibre of `R_f` at a
+  closed input is empty or the instance set of one term of `T_B`, the covering star's output
+  payload with the guard's variables sent to their values, the covering star being unique by the
+  split shape (`exists_instanceSet_fibre`); and an arrow is exhaustive at its input iff `R_f` is
+  total (`exhaustiveAt_iff_arrowRel`). With D1-b, `f ↦ R_f` maps the `≃_c`-classes of non-empty
+  candidates injectively to partial maps from `V_A` to realisable sets of `B`, the exhaustive ones
+  to total maps.
 
 **How DT's cyclic case enters.** It does not. DT's proof of (⇐) (DT report §1.5, steps 2–4) reads
 the verdict through a normal form of the component of `f`: a tree, or, when the test's vertex `X`
@@ -68,9 +75,11 @@ consumer), so D-1 needs none either.
   §3, D-1 and D-2.
 
 **What is not claimed.**
-- D1-c, TFa's hypothesis (member classes as total maps `V_A → Real⁺(B)`, candidate classes as
-  partial maps): only its injective half, D1-b, is proved here. That the fibres are realisable sets,
-  and that every partial map is realised by a ground split, are left.
+- D1-c's second half, that every partial map from `V_A` to realisable sets of `B` is realised by a
+  candidate, a ground split `{[+i(c), −o(t_c)]}` with `⟦t_c⟧` the value at `c`: it needs that split
+  shown R_c-shaped, every branch admissible-shaped in R00's sense included, and is left. So the
+  correspondence of classes with maps (TFa's hypothesis) is proved injective here, not bijective.
+  Nor that the members of `⊢ A^⊥, B` are candidates (D1-a, J1).
 - DT's normal form of the verdict (steps 2–3), D1-d (the `⅋`-codomain), D1-e, D1-a (the members are
   the exhaustive splits, J1), the copy and discard laws and D4 (`copyLaw`): later steps.
 - Anything at other placements, or for the empty candidate, which the target excludes (DT report
@@ -87,8 +96,9 @@ consumer), so D-1 needs none either.
 - *The probe's consumer carries the empty sort context* (`graphProbe_eq`): its guard is closed.
 - *The empty candidate is excluded* by hypothesis, as in the target.
 
-**Choice.** The correspondence and its lemmas, the ground transfer, the probes' universe and
-`arrowRel_of_psh_graphProbe` (with a choice-free oracle) use no choice.
+**Choice.** The correspondence and its lemmas, the ground transfer, the probes' universe,
+`arrowRel_of_psh_graphProbe` (with a choice-free oracle) and the fibres (`exists_instanceSet_fibre`,
+`exhaustiveAt_iff_arrowRel`) use no choice.
 `RelationalCorrespondence.h3c` decides by excluded middle whether a star is an alternative, so
 `h3c_of_arrowRel`, and with it
 `psh_of_arrowRel`, `psh_iff_of_arrowRel` and `equivC_of_arrowRel`, use `Classical.choice`; so does
@@ -98,9 +108,11 @@ IC6's `pSh_arrowPair`, through F3's `pSh_of_tree`, and with it `psh_graphProbe_o
 
 **Ledger** (plan §4). Scope: base. Generated here: `equivCIffRel_holds`, `equivC_iff_arrowRel`,
 `equivC_of_arrowRel`, `psh_iff_of_arrowRel`, `arrowRel_iff_of_equivC`, `arrowRel_of_equivC` and
-`psh_graphProbe_iff` (G1.eqc, given S0.*). Support: the correspondence and its lemmas (S0.psh,
-S0.duality, S0.H3c, S0.sequent), the relation's ground instances (S0.sequent, S0.pres) and the
-graph probes (S0.interface, S0.psh). Supplied here: nothing.
+`psh_graphProbe_iff` (G1.eqc, given S0.*), and `exists_instanceSet_fibre` and
+`exhaustiveAt_iff_arrowRel` (G1.rel, given S0.*). Support: the correspondence and its lemmas
+(S0.psh, S0.duality, S0.H3c, S0.sequent), the relation's ground instances (S0.sequent, S0.pres),
+the graph probes (S0.interface, S0.psh) and `restrictCtx_eq_some` (S0.universe). Supplied here:
+nothing.
 
 **Imports.** `CaseTyped.InternalCompleteness`, for IC6's machinery on an arrow against a point with
 consumers (`ArrowShape`, `arrowShape_of_rcShaped`, `pointConsumers`, `partnerC_arrowPair`,
