@@ -128,7 +128,7 @@ abbrev projCut (a : Nat) (j : Bool) (f : RawConstellation signature) :
   cutUnion (.negAtom a) (6, []) (0, []) (projHub j) f
 
 /-- **`f ∘ π_j` is a hub chain** (support; ledger S0.exec). -/
-def projChain (j : Bool) (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+abbrev projChain (j : Bool) (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
     (hne : ∃ k, Occurs f k) : HubChain (projCut a j f) :=
   upChain (upArrow_of_rcShaped hA hf) hne (by decide) (by decide) (by decide) plainTerm_pairXY
     (.var j.toNat)
@@ -174,7 +174,7 @@ theorem arrow_typed_proj (hA : κ a = some A) (hB : κ b = some B)
     · exact .inr hpad
 
 /-- **`f ∘ π_j` is sorted** (support; ledger S0.universe): both boundaries of sort `A`. -/
-def projSorted (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
+abbrev projSorted (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
     (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
     (projChain j hA hf hne).C.Sorted (projLoc A B) (cutSites (.negAtom a) (6, []) (0, [])) :=
   upSorted (upArrow_of_rcShaped hA hf) hne (by decide) (by decide) (by decide) plainTerm_pairXY
@@ -183,6 +183,163 @@ def projSorted (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some 
       obtain ⟨Γ, hΓ⟩ := arrow_typed hf hk
       exact ⟨Γ, arrow_typed_proj hA hB hf hΓ⟩)
     ⟨projHubCtx A, projHubCtx_inT hinh A j, projHubCtx_rayTyped hinh A B⟩
+
+/-- **The output star of a class of `f ∘ π_j` has the shape of an arrow from `(5, [])` to
+`(1, [])`** (support; ledger S0.sequent): its free rays are the hub's `+(5)(pair(x, y))` and the
+rays of `f`'s star but its input, that is its output and its pads. -/
+theorem proj_starShape (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {δ : LinkDiagram (projCut a j f) DualD} (hsat : δ.Saturated)
+    (l : (projChain j hA hf hne).Line δ) (u : ScopedEquation.PrincipalFamilySolution δ.equation) :
+    StarShape (rootSite 5) [rootSite 1]
+      (δ.outputStar u (cutSites (.negAtom a) (6, []) (0, []))) := by
+  obtain ⟨k, hk, hfk⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+  refine l.starShape (projSorted hinh j hA hB hf hne) O K hinh hsat u
+    (fun p c ℓ t h => ?_) (fun p c ℓ t h => ?_) (.inr ⟨0, _, upChain_freeHub.mpr ⟨rfl, rfl⟩⟩)
+    (fun o ho => ?_) (fun p p' c ℓ t t' h h' => ?_) (fun p p' c ℓ t t' h h' => ?_)
+    (fun p p' c ℓ t t' h h' => ?_)
+  · rw [hk] at h
+    obtain ⟨hx, hnot⟩ := upChain_free₀.mp h
+    rcases arrow_rays hA hf hx with ⟨π, he, -⟩ | ⟨t', he, -⟩ | hp
+    · exact absurd he (hnot π)
+    · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact .inr ⟨rfl, List.mem_singleton.mpr rfl⟩
+    · exact absurd hp LocalisedStellar.siteRay_not_plain
+  · obtain ⟨-, he⟩ := upChain_freeHub.mp h
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inl ⟨rfl, rfl⟩
+  · rw [List.mem_singleton.mp ho]
+    obtain ⟨q, t, hq⟩ := arrow_output_exists hA hf hfk
+    refine .inl ⟨q, t, ?_⟩
+    rw [hk]
+    exact upChain_free₀.mpr ⟨hq, fun π he => absurd (LocalisedStellar.siteRay_inj he).1
+      (by decide)⟩
+  · rw [hk] at h h'
+    exact arrow_ray_unique hA hf (upChain_free₀.mp h).1 (upChain_free₀.mp h').1
+  · rw [(upChain_freeHub.mp h).1, (upChain_freeHub.mp h').1]
+  · rw [hk] at h
+    obtain ⟨-, he'⟩ := upChain_freeHub.mp h'
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he'
+    obtain ⟨hx, hnot⟩ := upChain_free₀.mp h
+    rcases arrow_rays hA hf hx with ⟨π, he, -⟩ | ⟨t'', he, -⟩ | hp
+    · exact hnot π he
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · exact absurd hp LocalisedStellar.siteRay_not_plain
+
+/-- **The joint tuples of a class of `f ∘ π_j`, from its star of `f`** (support; ledger
+S0.sequent; the review of #493, §2: "the correct per-source-key normal form"): a tuple `(x, e)` at
+`(5, [])` and `(1, [])` is the class's exactly when `x` is the pair `projPair j c d` of a tuple
+`(c, e)` of `f`'s star and a value `d` of `A`, the projected-away factor, free. Under every
+principal solution: (⇒) by `HubChain.Line.solutions_of_starJointRel`, (⇐) by
+`HubChain.Line.starJointRel_of_solutions`. -/
+theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {δ : LinkDiagram (projCut a j f) DualD} (hsat : δ.Saturated)
+    (l : (projChain j hA hf hne).Line δ) (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {k : Nat} (hk : δ.map.vertex l.v₀ = 2 * k + 1) {s : RawStar signature} (hs : f k = some s)
+    (v : Nat → Term signature) :
+    StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1]
+        (δ.outputStar u (cutSites (.negAtom a) (6, []) (0, []))) v ↔
+      ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
+        StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues c (v 1)) := by
+  have hfk : (f k).isSome = true := by rw [hs]; rfl
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hfk
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hfk
+  have hio : ∀ o ∈ [rootSite 1], (projLoc A B).sortAt o = some B := fun o ho => by
+    rw [List.mem_singleton.mp ho]
+    exact union_single_sortAt_right (by decide)
+  constructor
+  · intro h
+    obtain ⟨Γf, hΓf⟩ := arrow_typed hf hfk
+    have hctx := arrow_typed_proj hA hB hf hΓf
+    have hΓ₀ : (projChain j hA hf hne).C.SortedCtx (projSorted hinh j hA hB hf hne)
+        (δ.map.vertex l.v₀) Γf := by
+      rw [hk]
+      exact upSorted_sortedCtx_arrow hctx.1 hctx.2
+    have hΓ₂ : (projChain j hA hf hne).C.SortedCtx (projSorted hinh j hA hB hf hne)
+        (projChain j hA hf hne).hub (projHubCtx A) :=
+      upSorted_sortedCtx_hub (projHubCtx_inT hinh A j) (projHubCtx_rayTyped hinh A B)
+    obtain ⟨α, β, hα, hβ, hport, -, hinH, hout₀, -⟩ :=
+      l.solutions_of_starJointRel (projSorted hinh j hA hB hf hne) O K hinh hsat u
+        union_single_sortAt_left hio hΓ₀ hΓ₂ h
+    have e₀ : Term.subst α π₀ = β j.toNat :=
+      hport p₀ π₀ 1 (.var j.toNat) (by rw [hk]; exact upChain_rPort_arrow.mpr hp₀)
+        (upChain_lPort_hub.mpr ⟨rfl, rfl⟩)
+    have e₁ : pairTerm (β 0) (β 1) = v 0 := by
+      have := hinH 0 _ (upChain_freeHub.mpr ⟨rfl, rfl⟩)
+      rwa [subst_pairTerm] at this
+    have e₂ : Term.subst α t₀ = v 1 :=
+      hout₀ 0 (by decide) q₀ t₀ (by
+        rw [hk]
+        exact upChain_free₀.mpr ⟨hq₀, fun π he => absurd (LocalisedStellar.siteRay_inj he).1
+          (by decide)⟩)
+    refine ⟨β j.toNat, β (!j).toNat, hβ _ A (by cases j <;> rfl), ?_, Γf,
+      fun i => hΓf i.val _ (by rw [rayRef_eq_rayAt hs, starRayAt_val]), α, hα,
+      fun i π hi => ?_, fun n hn i t hi => ?_⟩
+    · rw [← e₁]
+      cases j <;> rfl
+    · have h' : f.rayRef k i.val = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
+        rw [rayRef_eq_rayAt hs, starRayAt_val, hi]
+      obtain rfl := arrow_ray_unique hA hf h' hp₀
+      rw [(LocalisedStellar.siteRay_inj (Option.some.inj (h'.symm.trans hp₀))).2.2, e₀]
+      rfl
+    · have hn0 : n = 0 := by simp at hn; exact hn
+      subst hn0
+      have h' : f.rayRef k i.val = some (LocalisedStellar.siteRay false (rootSite 1) t) := by
+        rw [rayRef_eq_rayAt hs, starRayAt_val, hi]
+        rfl
+      obtain rfl := arrow_ray_unique hA hf h' hq₀
+      rw [(LocalisedStellar.siteRay_inj (Option.some.inj (h'.symm.trans hq₀))).2.2, e₂]
+      rfl
+  · rintro ⟨c, d, hd, hv0, Γ, hΓ, σ, hσ, hin, hout⟩
+    obtain ⟨i₀, hi₀, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p₀).symm.trans hp₀)
+    obtain ⟨i₁, hi₁, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q₀).symm.trans hq₀)
+    have hc : Term.subst σ π₀ = c := hin i₀ π₀ hi₀
+    have hv1 : Term.subst σ t₀ = v 1 := hout 0 (by decide) i₁ t₀ hi₁
+    have hcA : IsValue S A c := hc ▸ isValue_subst_of_closedSorted hσ
+      (inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ hΓ i₀))
+    have hv1B : IsValue S B (v 1) := hv1 ▸ isValue_subst_of_closedSorted hσ
+      (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ hΓ i₁))
+    refine l.starJointRel_of_solutions (projSorted hinh j hA hB hf hne) O K hinh hsat u
+      (τi := .prod A A) (τo := B) union_single_sortAt_left hio ?_ ?_
+      (α := σ) (β := fun y => if y = j.toNat then c else d)
+      (fun p t q t' hR hL => ?_) (fun p π h => ?_) (fun p π h => ?_) (fun n hn p t h => ?_)
+      (fun n hn p t h => ?_)
+    · rw [hv0]
+      cases j
+      · exact .pair hcA hd
+      · exact .pair hd hcA
+    · intro n hn
+      have : n = 0 := by simp at hn; exact hn
+      subst this
+      exact hv1B
+    · rw [hk] at hR
+      have hR' := upChain_rPort_arrow.mp hR
+      obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+      have ht : t = π₀ := by
+        obtain rfl := arrow_ray_unique hA hf hR' hp₀
+        exact (LocalisedStellar.siteRay_inj (Option.some.inj (hR'.symm.trans hp₀))).2.2
+      rw [ht, hc]
+      show c = if j.toNat = j.toNat then c else d
+      rw [ite_eq_left rfl]
+    · rw [hk] at h
+      obtain ⟨hx, -⟩ := upChain_free₀.mp h
+      rcases arrow_rays hA hf hx with ⟨π', he, -⟩ | ⟨t', he, -⟩ | hp
+      · exact absurd (LocalisedStellar.siteRay_inj he).2.1 (by decide)
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+      · exact absurd hp LocalisedStellar.siteRay_not_plain
+    · obtain ⟨-, he⟩ := upChain_freeHub.mp h
+      obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
+      rw [subst_pairTerm, hv0]
+      cases j <;> rfl
+    · have : n = 0 := by simp at hn; exact hn
+      subst this
+      rw [hk] at h
+      obtain ⟨hx, -⟩ := upChain_free₀.mp h
+      obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hx)
+      exact hout 0 (by decide) i t hi
+    · obtain ⟨-, he⟩ := upChain_freeHub.mp h
+      exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
 
 end Projections
 
