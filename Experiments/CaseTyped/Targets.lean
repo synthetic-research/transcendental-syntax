@@ -41,6 +41,11 @@ parts of the definitions (the decision's requirements 1 and 5).
 - `equivCIffRel` (D-2, D1-b; G1.eqc; DT/GC record 7236434619 §1): on non-empty R_c-shaped
   candidates, `≃_c` is equality of the relations `R_f`. Proved in wave 3, in
   `CaseTyped.ArrowRelations` (`equivCIffRel_holds`).
+- `partialMapsRealised` (D1-c, its second half; G1.rel; DT report §1.5, ll. 221–222, Corollary
+  D1-c; the review of #488, §3): every nonempty partial map from `V_A` to `Real⁺(B)`, presented by
+  a nonempty list of distinct closed values of `A` with a term of `T_B` at each, is the relation
+  `R_f` of a non-empty R_c-shaped candidate. Stated in wave 4, with a nonempty domain, before its
+  proof, as the review asks.
 - `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
   `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive. Proved in wave 3,
   in `CaseTyped.CopyLaw` (`copyLaw_holds`), for every execution of each cut.
@@ -137,8 +142,8 @@ scope.
 `CaseTyped.CopyLaw` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved),
 `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
 (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
-at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and `copyLawExecutions` (G1.D4,
-both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
+at the base, proved), `equivCIffRel` (G1.eqc, proved), `partialMapsRealised` (G1.rel), `copyLaw`
+and `copyLawExecutions` (G1.D4, both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
@@ -322,6 +327,44 @@ def equivCIffRel : Prop :=
       (EquivC (arrowLocation κ a b) f g ↔
         ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
           ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)
+
+/-- **D1-c, its second half: every nonempty partial map `V_A ⇀ Real⁺(B)` is the relation of a
+candidate** (target; ledger G1.rel; DT report l. 16, "Real⁺(B) = {⟦t⟧ : t ∈ T_B}", and §1.5,
+ll. 221–222, Corollary D1-c: "Member classes correspond to total maps V_A → Real⁺(B), realised by
+ground splits with t_c chosen so that ⟦t_c⟧ = φ(c). Candidate classes correspond to partial maps";
+DT/GC record 7236434619 §1; VDT report, claim 3, ll. 152–182; the review of #488, §3, "P2 /
+next-target correction"): between generated types, at `{i : A, o : B}`, every nonempty partial map
+from `V_A` to DT's `Real⁺(B)` is the relation `R_f` of a non-empty R_c-shaped candidate `f`.
+
+*The partial map, presented.* Its domain is the list `dom` of closed values of `A`, nonempty and
+with no repetition, and its value at `c ∈ dom` is the instance set `⟦u c⟧` of the term `u c` of
+`T_B` under the sort context `Γ c`; outside `dom`, `Γ` and `u` are not read. `R_f` is to relate
+`x` to `y` exactly when `x ∈ dom` and `y ∈ ⟦u x⟧`. Every nonempty partial map `V_A ⇀ Real⁺(B)` has
+such a presentation: `V_A` is finite at the generated types, so the domain is a finite list, and
+each value, an element of `Real⁺(B)`, is the instance set of some term of `T_B`. `Real⁺(B)` is
+extensional: two terms with one instance set present the same map.
+
+*The domain is nonempty* (the review of #488: "the planned second half should say every nonempty
+partial map V_A ⇀ Real⁺(B)"). A non-empty R_c-shaped candidate has a nonempty relation
+(`exists_arrowRel_of_rcShaped`, in `CaseTyped.Realisation`), so the empty partial map is the
+relation of no candidate of this domain: no empty arrow is added, and `RcShaped` is not weakened.
+For total maps the distinction disappears, every generated type being inhabited.
+
+*What is not claimed.* That the candidates' classes are the hom-sets of `M_c^gen`, fullness, or
+composition (the review of #488, §3): which constellations are the members of `⊢ A^⊥, B` is D1-a,
+and IC6 is stated on `RcAdmissible`. With D1-b (`equivCIffRel`) and D1-c's first half, this makes
+`f ↦ R_f` a one-to-one correspondence of candidate classes with the nonempty partial maps, not of
+the arrows. Nor that `Real⁺(B)` is every nonempty set of closed values of `B`: it is not
+(`Fixtures.fixtureAntiDiagonal`). -/
+def partialMapsRealised : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B →
+    ∀ (dom : List (Term signature)) (Γ : Term signature → SortCtx genSignature)
+      (u : Term signature → Term signature), dom ≠ [] → dom.Nodup →
+      (∀ c ∈ dom, IsValue genSignature A c ∧ InT genSignature (Γ c) B (u c)) →
+      ∃ f, RcShaped κ (arrowPlacement a b) f ∧ (∃ k, (f k).isSome) ∧
+        ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          x ∈ dom ∧ InstanceSet genSignature (Γ x) (u x) y
 
 /-- **D-4, the copy and discard laws** (target, proved in `CaseTyped.CopyLaw`: `copyLaw_holds`;
 ledger G1.D4; DT/GC record 7236434619 §1; DT report §§1.8–1.9, D2 and D3, as VDT corrects them,
