@@ -1800,3 +1800,17 @@ CaseTyped.pSh_point_iff_of_testLists	Experiments.CaseTyped.PointBiorthogonals	ba
 CaseTyped.testsOf_congr	Experiments.CaseTyped.PointBiorthogonals	base	support	S0.interface	-	-	proved
 CaseTyped.unifiable_iff_exists_instanceSet	Experiments.CaseTyped.PointBiorthogonals	base	support	S0.pres	-	-	proved
 CaseTyped.unifiable_of_instanceSet_instanceSet	Experiments.CaseTyped.PointBiorthogonals	base	support	S0.pres	-	-	proved
+CaseTyped.Ramsey.MonoTriangle	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.downFrom	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.exists_monoTriangle	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.forall_le_or_exists_lt	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.length_downFrom	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.length_filter_add_filter_not	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.length_filter_ne_lt	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.length_le_of_colourClasses	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.mem_downFrom	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.not_beq_of_ne	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.pairwise_downFrom	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.ramseyBound	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.ramsey_triangle	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.Ramsey.two_le_ramseyBound	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
