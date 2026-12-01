@@ -187,4 +187,221 @@ theorem LinkDiagram.exists_port_of_rayRef {X : RawConstellation signature} {R : 
   obtain ⟨i, hi, hip⟩ := exists_of_starRayAt h
   exact ⟨i, hip, hi⟩
 
+/-! ## The `⅋` pair's classes: sizes and the fresh variables -/
+
+section ParClasses
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The size of a class of a one-cut composite** (support; ledger S0.exec): the star of `f` but
+its output, and the hub's outputs, so `|s| − 1 + |outs|` rays (VDT report l. 200, "δ∘f once"). -/
+theorem oneCut_outputStar_size (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, (f k).isSome = true) {outs : List StableSite}
+    (houts : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2)
+    {δ : LinkDiagram (oneCutUnion b f outs) DualD} (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {v₀ v₁ v₂ : Fin δ.graph.vertexCount}
+    {k : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k) (hv₁ : δ.map.vertex v₁ = 2)
+    (hv₂ : δ.map.vertex v₂ = 1) (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂) {s : RawStar signature}
+    (hs : f k = some s) (Lcut : StableSite → Prop) :
+    (δ.outputStar u Lcut).1 = (s.1 - 1) + outs.length := by
+  rw [δ.outputStar_size]
+  have hfk : (f k).isSome = true := by rw [hs]; rfl
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hfk
+  have hq₀lt := lt_of_rayRef hs hq₀
+  have h02 : v₀ ≠ v₂ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₀, hv₂] at this
+    omega
+  rw [δ.length_freePorts_eq ((((List.range s.1).erase q₀).map fun p => (v₀, p)) ++
+    (((List.range (outs.length + 1)).erase 0).map fun p => (v₂, p))) ?_ ?_]
+  · rw [List.length_append, length_pairsBut v₀ hq₀lt, length_pairsBut v₂ (Nat.succ_pos _)]
+    omega
+  · rw [List.nodup_append]
+    refine ⟨nodup_pairsBut _ _ _, nodup_pairsBut _ _ _, fun x hx y hy hxy => ?_⟩
+    obtain ⟨p, -, rfl⟩ := List.mem_map.mp hx
+    obtain ⟨p', -, rfl⟩ := List.mem_map.mp hy
+    exact h02 (Prod.mk.inj hxy).1
+  · intro v p
+    rw [List.mem_append, mem_pairsBut, mem_pairsBut]
+    constructor
+    · rintro ⟨q, hq, rfl, rfl⟩
+      have hr := δ.rayRef_starAt q.1 q.2
+      rcases (oneCut_mem_freePorts hA hf hne houts hsat hv₀ hv₁ hv₂ hcases).mp hq with
+        ⟨h0, hnot⟩ | ⟨h2, hp0⟩
+      · rw [show δ.map.vertex q.1 = 4 * k by rw [h0, hv₀], oneCut_rayRef_arrow] at hr
+        exact .inl ⟨h0, fun h => hnot t₀ (by rw [h]; exact hq₀), lt_of_rayRef hs hr⟩
+      · rw [show δ.map.vertex q.1 = 1 by rw [h2, hv₂]] at hr
+        refine .inr ⟨h2, hp0, ?_⟩
+        obtain ⟨n, hn⟩ : ∃ n, q.2.val = n + 1 := ⟨q.2.val - 1, by omega⟩
+        rw [hn] at hr ⊢
+        obtain ⟨hn', -⟩ := oneCut_rayRef_hub_succ_cases hr
+        omega
+    · rintro (⟨hv, hpq, hp⟩ | ⟨hv, hp0, hp⟩) <;> subst v
+      · obtain ⟨i, hi, -⟩ := δ.exists_port_of_rayRef v₀ (x := s.2 ⟨p, hp⟩)
+          (by rw [hv₀, oneCut_rayRef_arrow]; exact rayRef_of_lt hs hp)
+        refine ⟨⟨v₀, i⟩, (oneCut_mem_freePorts hA hf hne houts hsat hv₀ hv₁ hv₂ hcases).mpr
+          (.inl ⟨rfl, fun t ht => hpq ?_⟩), rfl, hi⟩
+        rw [← hi]
+        exact arrow_ray_unique hA hf ht hq₀
+      · obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by omega⟩
+        obtain ⟨i, hi, -⟩ := δ.exists_port_of_rayRef v₂
+          (by rw [hv₂]; exact oneCut_rayRef_hub_succ (b := b) (f := f) (show n < outs.length by omega))
+        exact ⟨⟨v₂, i⟩, (oneCut_mem_freePorts hA hf hne houts hsat hv₀ hv₁ hv₂ hcases).mpr
+          (.inr ⟨rfl, by show i.val ≠ 0; omega⟩), rfl, hi⟩
+
+/-- **The size of a class of `(f ⅋ f) ∘ δ_A`** (support; ledger S0.exec): both copies of the star of
+`f` but their inputs, and `δ_A`'s input, so `2|s| − 1` rays (VDT report l. 200, "(f⅋f)∘δ carries
+pad(l) twice"). -/
+theorem copyCut_outputStar_size (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ.graph.vertexCount} {k : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k + 1)
+    (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 0) (hv₃ : δ.map.vertex v₃ = 6)
+    (hv₄ : δ.map.vertex v₄ = 4 * k + 3)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂ ∨ v = v₃ ∨ v = v₄) {s : RawStar signature}
+    (hs : f k = some s) (Lcut : StableSite → Prop) :
+    (δ.outputStar u Lcut).1 = (s.1 - 1) + 1 + (s.1 - 1) := by
+  rw [δ.outputStar_size]
+  have hfk : (f k).isSome = true := by rw [hs]; rfl
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hfk
+  have hp₀lt := lt_of_rayRef hs hp₀
+  have hne' : ∀ {x y : Fin δ.graph.vertexCount}, δ.map.vertex x ≠ δ.map.vertex y → x ≠ y :=
+    fun h e => h (congrArg δ.map.vertex e)
+  have h02 : v₀ ≠ v₂ := hne' (by rw [hv₀, hv₂]; omega)
+  have h04 : v₀ ≠ v₄ := hne' (by rw [hv₀, hv₄]; omega)
+  have h24 : v₂ ≠ v₄ := hne' (by rw [hv₂, hv₄]; omega)
+  have hray : ∀ {ρ : SiteRelocation} {p : Nat} {x : Term signature},
+      (ρ.relocate f).rayRef k p = some x → p < s.1 := fun {ρ p x} h => by
+    change (f.mapRays ρ.ray).rayRef k p = some x at h
+    rw [RawConstellation.rayRef_mapRays] at h
+    obtain ⟨y, hy, -⟩ := Option.map_eq_some_iff.mp h
+    exact lt_of_rayRef hs hy
+  have hrel : ∀ (ρ : SiteRelocation) {p : Nat} (hp : p < s.1),
+      (ρ.relocate f).rayRef k p = some (ρ.ray (s.2 ⟨p, hp⟩)) := fun ρ p hp => by
+    change (f.mapRays ρ.ray).rayRef k p = _
+    rw [RawConstellation.rayRef_mapRays, rayRef_of_lt hs hp]
+    rfl
+  have hinp : ∀ {p : Nat} {π : Term signature},
+      f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) → p = p₀ :=
+    fun h => arrow_ray_unique hA hf h hp₀
+  rw [δ.length_freePorts_eq ((((List.range s.1).erase p₀).map fun p => (v₀, p)) ++ [(v₂, 0)] ++
+    (((List.range s.1).erase p₀).map fun p => (v₄, p))) ?_ ?_]
+  · rw [List.length_append, List.length_append, length_pairsBut v₀ hp₀lt,
+      length_pairsBut v₄ hp₀lt]
+    rfl
+  · rw [List.nodup_append, List.nodup_append]
+    refine ⟨⟨nodup_pairsBut _ _ _, List.pairwise_singleton _ _, fun x hx y hy hxy => ?_⟩,
+      nodup_pairsBut _ _ _, fun x hx y hy hxy => ?_⟩
+    · obtain ⟨p, -, rfl⟩ := List.mem_map.mp hx
+      rw [List.mem_singleton] at hy
+      subst hy
+      exact h02 (Prod.mk.inj hxy).1
+    · obtain ⟨p', -, rfl⟩ := List.mem_map.mp hy
+      rcases List.mem_append.mp hx with hx | hx
+      · obtain ⟨p, -, rfl⟩ := List.mem_map.mp hx
+        exact h04 (Prod.mk.inj hxy).1
+      · rw [List.mem_singleton] at hx
+        subst hx
+        exact h24 (Prod.mk.inj hxy).1
+  · intro v p
+    rw [List.mem_append, List.mem_append, mem_pairsBut, mem_pairsBut, List.mem_singleton]
+    constructor
+    · rintro ⟨q, hq, rfl, rfl⟩
+      have hr := δ.rayRef_starAt q.1 q.2
+      rcases (copyCut_mem_freePorts hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat hv₀ hv₁ hv₂ hv₃ hv₄
+          hcases).mp hq with ⟨h0, hnot⟩ | ⟨h2, hp0⟩ | ⟨h4, hnot⟩
+      · rw [show δ.map.vertex q.1 = 4 * k + 1 by rw [h0, hv₀], copyCut_rayRef_first] at hr
+        exact .inl (.inl ⟨h0, fun h => hnot π₀ (by rw [h]; exact hp₀), hray hr⟩)
+      · exact .inl (.inr (Prod.ext h2 hp0))
+      · rw [show δ.map.vertex q.1 = 4 * k + 3 by rw [h4, hv₄], copyCut_rayRef_second] at hr
+        exact .inr ⟨h4, fun h => hnot π₀ (by rw [h]; exact hp₀), hray hr⟩
+    · rintro ((⟨hv, hpq, hp⟩ | he) | ⟨hv, hpq, hp⟩)
+      · subst v
+        obtain ⟨i, hi, -⟩ := δ.exists_port_of_rayRef v₀
+          (by rw [hv₀, copyCut_rayRef_first]; exact hrel ρ₀ hp)
+        refine ⟨⟨v₀, i⟩, (copyCut_mem_freePorts hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat hv₀ hv₁ hv₂ hv₃
+          hv₄ hcases).mpr (.inl ⟨rfl, fun π hπ => hpq ?_⟩), rfl, hi⟩
+        rw [← hi]
+        exact hinp hπ
+      · obtain ⟨hv, hp⟩ := Prod.mk.inj he
+        subst v p
+        obtain ⟨i, hi, -⟩ := δ.exists_port_of_rayRef v₂ (by rw [hv₂]; exact copyCut_rayRef_hub 0)
+        exact ⟨⟨v₂, i⟩, (copyCut_mem_freePorts hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat hv₀ hv₁ hv₂ hv₃
+          hv₄ hcases).mpr (.inr (.inl ⟨rfl, hi⟩)), rfl, hi⟩
+      · subst v
+        obtain ⟨i, hi, -⟩ := δ.exists_port_of_rayRef v₄
+          (by rw [hv₄, copyCut_rayRef_second]; exact hrel ρ₁ hp)
+        refine ⟨⟨v₄, i⟩, (copyCut_mem_freePorts hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat hv₀ hv₁ hv₂ hv₃
+          hv₄ hcases).mpr (.inr (.inr ⟨rfl, fun π hπ => hpq ?_⟩)), rfl, hi⟩
+        rw [← hi]
+        exact hinp hπ
+
+/-- **In a class of `(f ⅋ f) ∘ δ_A`, the two copies keep each fresh variable apart** (support;
+ledger S0.exec; the review of #493, §3: "A variable permutation cannot identify the two fresh
+images that the pre-copy side separates"): under every principal solution, a variable of the star
+of `f` outside its input guard has distinct images in the two copies. By principality: the
+identity on the first copy, and on the second the identity on the guard's variables and a shift
+elsewhere, with `δ_A` and the wires taking the guard, solve the diagram. -/
+theorem copyCut_fresh_apart (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {v₀ v₁ v₂ v₃ v₄ : Fin δ.graph.vertexCount} {k : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k + 1)
+    (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 0) (hv₃ : δ.map.vertex v₃ = 6)
+    (hv₄ : δ.map.vertex v₄ = 4 * k + 3) {p₀ : Nat} {π₀ : Term signature}
+    (hp₀ : f.rayRef k p₀ = some (LocalisedStellar.siteRay true (rootSite 0) π₀)) {x : Nat}
+    (hx : ¬ π₀.HasVar x) : δ.solutionAt u v₀ x ≠ δ.solutionAt u v₄ x := by
+  have hπ : ∀ {p : Nat} {π : Term signature},
+      f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) → π = π₀ := fun hp => by
+    obtain rfl := arrow_ray_unique hA hf hp hp₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hp.symm.trans hp₀))).2.2
+  have hne' : ∀ {y z : Fin δ.graph.vertexCount}, δ.map.vertex y ≠ δ.map.vertex z → y ≠ z :=
+    fun h e => h (congrArg δ.map.vertex e)
+  let shift : Nat → Term signature := fun y => if y ∈ π₀.varList then .var y else .var (y + 1)
+  have hshift : Term.subst shift π₀ = π₀ := by
+    refine (Term.subst_congr_hasVar _ Term.var fun y hy => ?_).trans (Term.subst_var π₀)
+    show (if y ∈ π₀.varList then Term.var y else Term.var (y + 1)) = Term.var y
+    rw [ite_eq_left (Term.mem_varList hy)]
+  let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w =>
+    if w = v₀ then Term.var else if w = v₄ then shift else fun _ => π₀
+  have hξ₀ : ξ v₀ = Term.var := ite_eq_left rfl
+  have hξ₄ : ξ v₄ = shift := by
+    show (if v₄ = v₀ then _ else if v₄ = v₄ then shift else _) = _
+    rw [ite_eq_right (hne' (by rw [hv₀, hv₄]; omega)).symm, ite_eq_left rfl]
+  have hξo : ∀ w, w ≠ v₀ → w ≠ v₄ → ξ w = fun _ => π₀ := fun w h0 h4 => by
+    show (if w = v₀ then _ else if w = v₄ then shift else _) = _
+    rw [ite_eq_right h0, ite_eq_right h4]
+  have hξ₁ := hξo v₁ (hne' (by rw [hv₁, hv₀]; omega)) (hne' (by rw [hv₁, hv₄]; omega))
+  have hξ₂ := hξo v₂ (hne' (by rw [hv₂, hv₀]; omega)) (hne' (by rw [hv₂, hv₄]; omega))
+  have hξ₃ := hξo v₃ (hne' (by rw [hv₃, hv₀]; omega)) (hne' (by rw [hv₃, hv₄]; omega))
+  have hsol : δ.Solves ξ := by
+    refine (copyCut_solves_iff hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat hv₀ hv₁ hv₂ hv₃ hv₄).mpr
+      ⟨fun p π hp => ?_, ?_, ?_, fun p π hp => ?_⟩
+    · rw [hξ₀, hξ₁, hπ hp, Term.subst_var]
+      rfl
+    · rw [hξ₁, hξ₂]
+    · rw [hξ₂, hξ₃]
+    · rw [hξ₃, hξ₄, hπ hp, hshift]
+      rfl
+  obtain ⟨μ, hμ⟩ := δ.exists_eq_subst_solutionAt u hsol
+  intro he
+  have h0 := hμ v₀ x
+  have h4 := hμ v₄ x
+  rw [hξ₀] at h0
+  rw [hξ₄, ← he, ← h0] at h4
+  have hsx : shift x = .var (x + 1) := ite_eq_right fun h => hx (Term.hasVar_of_mem_varList h)
+  rw [hsx] at h4
+  have := Term.var.inj h4
+  omega
+
+end ParClasses
+
 end TranscendentalSyntax.MLL.CaseTyped
