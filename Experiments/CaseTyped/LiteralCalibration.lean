@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.ProductExecutions
+import Experiments.CaseTyped.ProductCopyLaw
 import Experiments.CaseTyped.LiteralCopyLaw
 import Experiments.CaseTyped.DeterminacyCalibration
 
@@ -440,5 +441,160 @@ theorem calFreshArrow_literal (hMGU : HMGU) {ρ₀ ρ₁ : SiteRelocation}
       ((parPair_erasedEquivalent_iff ha hb hf hne hρ₀i hρ₀o hρ₁i hρ₁o h₁ h₂).mp h)
   · exact not_determinate_calFreshArrow
       ((parPair_plainSiteEquivalent_iff ha hb hf hne hρ₀i hρ₀o hρ₁i hρ₁o h₁ h₂).mp h).2
+
+/-! ## Regression: a determinate arrow with two stars -/
+
+section TwoStars
+
+/-- **The identity on `1 + 1` by cases**, `[+i(inl(x)), −o(inl(x))]` and `[+i(inr(x)),
+−o(inr(x))]` (calibration; ledger G1.D4): a pad-free determinate arrow with two stars, whose
+guards are apart. -/
+def calSplitIdentity : RawConstellation signature :=
+  Fixtures.stars [[Fixtures.plusRay (rootSite 0) (inlTerm X),
+      Fixtures.minusRay (rootSite 1) (inlTerm X)],
+    [Fixtures.plusRay (rootSite 0) (inrTerm X), Fixtures.minusRay (rootSite 1) (inrTerm X)]]
+
+/-- **The rays of the identity by cases** (calibration; ledger G1.D4). -/
+theorem calSplitIdentity_rayRef {k p : Nat} {x : Term signature}
+    (h : calSplitIdentity.rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) (inlTerm X)) ∨
+      (k = 0 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) (inlTerm X)) ∨
+      (k = 1 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) (inrTerm X)) ∨
+      (k = 1 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) (inrTerm X)) := by
+  match k, p, h with
+  | 0, 0, h => exact .inl ⟨rfl, rfl, (Option.some.inj h).symm⟩
+  | 0, 1, h => exact .inr (.inl ⟨rfl, rfl, (Option.some.inj h).symm⟩)
+  | 1, 0, h => exact .inr (.inr (.inl ⟨rfl, rfl, (Option.some.inj h).symm⟩))
+  | 1, 1, h => exact .inr (.inr (.inr ⟨rfl, rfl, (Option.some.inj h).symm⟩))
+  | 0, n + 2, h => exact absurd h (by simp [calSplitIdentity, Fixtures.stars,
+      RawConstellation.ofList, RawConstellation.rayRef, listStar]; intro h; omega)
+  | 1, n + 2, h => exact absurd h (by simp [calSplitIdentity, Fixtures.stars,
+      RawConstellation.ofList, RawConstellation.rayRef, listStar]; intro h; omega)
+  | k + 2, p, h => exact absurd h (by simp [calSplitIdentity, Fixtures.stars,
+      RawConstellation.ofList, RawConstellation.rayRef])
+
+theorem occurs_calSplitIdentity {k : Nat} (hk : Occurs calSplitIdentity k) : k = 0 ∨ k = 1 := by
+  match k, hk with
+  | 0, _ => exact .inl rfl
+  | 1, _ => exact .inr rfl
+  | k + 2, hk => exact absurd hk (by simp [Occurs, calSplitIdentity, Fixtures.stars,
+      RawConstellation.ofList])
+
+/-- **`inl(x)` and `inr(y)` do not unify** (calibration; ledger G1.D4). -/
+theorem not_unifiable_inl_inr : ¬ LocalisedStellar.Unifiable (inlTerm X : Term signature)
+    (inrTerm X) := fun ⟨α, β, h⟩ =>
+  ctorTerm_ne_of_ne (GenCtor.six_le_symbol .inr) (by decide) h
+
+/-- **The identity by cases is R_c-admissible at `1 + 1 → 1 + 1`** (calibration; ledger G1.D4):
+arrow-shaped, typed, with disjoint guards (`rcShaped_of_arrowShape`), and determinate, each
+output payload being its input payload (`determinate_iff_outputs`). -/
+theorem calSplitIdentity_rcAdmissible {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+    (ha : κ a = some Fixtures.two) (hb : κ b = some Fixtures.two) :
+    RcAdmissible κ (arrowPlacement a b) calSplitIdentity := by
+  have hsh : RcShaped κ (arrowPlacement a b) calSplitIdentity := by
+    refine rcShaped_of_arrowShape ha hb ⟨fun {k p c ℓ u} h => ?_, fun k hk => ?_,
+      fun k hk => ?_, fun {k p p' c ℓ u u'} h h' => ?_⟩ (fun k s hs => ?_) ⟨2, fun k hk => ?_⟩
+      ⟨0, rfl⟩ fun {k k' p p' π π'} hne h h' => ?_
+    · rcases calSplitIdentity_rayRef h with ⟨-, -, e⟩ | ⟨-, -, e⟩ | ⟨-, -, e⟩ | ⟨-, -, e⟩ <;>
+        obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj e
+      · exact .inl ⟨rfl, rfl⟩
+      · exact .inr ⟨rfl, rfl⟩
+      · exact .inl ⟨rfl, rfl⟩
+      · exact .inr ⟨rfl, rfl⟩
+    · rcases occurs_calSplitIdentity hk with rfl | rfl
+      · exact ⟨0, _, rfl⟩
+      · exact ⟨0, _, rfl⟩
+    · rcases occurs_calSplitIdentity hk with rfl | rfl
+      · exact ⟨1, _, rfl⟩
+      · exact ⟨1, _, rfl⟩
+    · rcases calSplitIdentity_rayRef h with ⟨rfl, rfl, e⟩ | ⟨rfl, rfl, e⟩ | ⟨rfl, rfl, e⟩ |
+          ⟨rfl, rfl, e⟩ <;>
+        rcases calSplitIdentity_rayRef h' with ⟨h₁, rfl, e'⟩ | ⟨h₁, rfl, e'⟩ | ⟨h₁, rfl, e'⟩ |
+          ⟨h₁, rfl, e'⟩ <;>
+        first
+          | rfl
+          | exact absurd h₁ (by decide)
+          | exact absurd ((LocalisedStellar.siteRay_inj e).1.symm.trans
+              (LocalisedStellar.siteRay_inj e').1) (by decide)
+    · have hk : Occurs calSplitIdentity k := by
+        unfold Occurs
+        rw [hs]
+        rfl
+      refine ⟨fun n => if n = 0 then some .one else none, fun j => ?_⟩
+      rcases occurs_calSplitIdentity hk with rfl | rfl <;>
+        obtain rfl := Option.some.inj hs.symm <;>
+        match j with
+        | ⟨0, _⟩ => exact .inl ⟨true, rootSite 0, _, rfl, arrowLocation_sites.mpr (.inl rfl),
+            .inl ⟨.sum .one .one, arrowLocation_sortAt_input.trans ha,
+              by first
+                | exact .inl (.var ⟨rfl, sortInhabited_gen _⟩)
+                | exact .inr (.var ⟨rfl, sortInhabited_gen _⟩)⟩⟩
+        | ⟨1, _⟩ => exact .inl ⟨false, rootSite 1, _, rfl, arrowLocation_sites.mpr (.inr rfl),
+            .inl ⟨.sum .one .one, arrowLocation_sortAt_output.trans hb,
+              by first
+                | exact .inl (.var ⟨rfl, sortInhabited_gen _⟩)
+                | exact .inr (.var ⟨rfl, sortInhabited_gen _⟩)⟩⟩
+    · rcases occurs_calSplitIdentity hk with rfl | rfl <;> decide
+    · rcases calSplitIdentity_rayRef h with ⟨rfl, -, e⟩ | ⟨-, -, e⟩ | ⟨rfl, -, e⟩ | ⟨-, -, e⟩ <;>
+        rcases calSplitIdentity_rayRef h' with ⟨rfl, -, e'⟩ | ⟨-, -, e'⟩ | ⟨rfl, -, e'⟩ |
+          ⟨-, -, e'⟩ <;>
+        first
+          | exact absurd rfl hne
+          | exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+          | exact absurd (LocalisedStellar.siteRay_inj e').1 (by decide)
+          | (obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj e
+             obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj e'
+             first
+               | exact not_unifiable_inl_inr
+               | exact fun hu => not_unifiable_inl_inr hu.symm)
+  refine ⟨hsh, (determinate_iff_outputs ha hb hsh).mpr fun k p q π t hp hq x hx => ?_⟩
+  rcases calSplitIdentity_rayRef hp with ⟨rfl, -, e⟩ | ⟨-, -, e⟩ | ⟨rfl, -, e⟩ | ⟨-, -, e⟩ <;>
+    rcases calSplitIdentity_rayRef hq with ⟨-, -, e'⟩ | ⟨h₁, -, e'⟩ | ⟨-, -, e'⟩ | ⟨h₁, -, e'⟩ <;>
+    first
+      | exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+      | exact absurd (LocalisedStellar.siteRay_inj e').1 (by decide)
+      | exact absurd h₁ (by decide)
+      | (obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj e
+         obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj e'
+         exact hx)
+
+/-- **A determinate arrow with two stars satisfies the copy law in both forms** (calibration;
+ledger G1.D4; the review of #493, §4: "a multi-star determinate product case"): the identity on
+`1 + 1` by cases, with principal unifiers. In `×` form, every execution of `Diag_2 ∘ f` is `≃_c` to
+every execution of `(f × f) ∘ Diag_2`, for every `f × f`, whose joint refinement pairs the two
+stars in all four ways before the diagonal cut keeps two (`copy_law_product`); in `⅋` form, every
+two executions are `~ps` (`parPair_plainSiteEquivalent_iff`), the arrow being pad-free and
+literally determinate. R1's `×` pair on the nose is not claimed. -/
+theorem calSplitIdentity_copy (hMGU : HMGU) {ρ₀ ρ₁ : SiteRelocation}
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∀ E₁ F E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) calSplitIdentity
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calSplitIdentity F →
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        EquivC ((Location.single (rootSite 0) Fixtures.two).union
+          (Location.single (rootSite 3) (.prod Fixtures.two Fixtures.two))) E₁ E₂) ∧
+      ∀ E₁ E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) calSplitIdentity
+          (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+        WiredCutExecution (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, [])
+          (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+          (parTwice ρ₀ ρ₁ calSplitIdentity) E₂ →
+        LocalisedStellar.PlainSiteEquivalent E₁ E₂ := by
+  have ha : calKappa Fixtures.two Fixtures.two 0 = some Fixtures.two := rfl
+  have hb : calKappa Fixtures.two Fixtures.two 1 = some Fixtures.two := rfl
+  have hadm := calSplitIdentity_rcAdmissible ha hb
+  have hne : ∃ k, (calSplitIdentity k).isSome = true := ⟨0, rfl⟩
+  have hpad : PadFree calSplitIdentity := fun k p r hr => by
+    rcases calSplitIdentity_rayRef hr with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;>
+      exact LocalisedStellar.siteRay_not_plain
+  exact ⟨(copy_law_product hMGU SortOracle.gen SortCode.gen sortInhabited_gen ha hb
+      hadm.toRcShaped hne).mpr (functional_of_rcAdmissible ha hb hadm),
+    fun E₁ E₂ h₁ h₂ => (parPair_plainSiteEquivalent_iff ha hb hadm.toRcShaped hne hρ₀i hρ₀o hρ₁i
+      hρ₁o h₁ h₂).mpr ⟨hpad, hadm.determinate⟩⟩
+
+end TwoStars
 
 end TranscendentalSyntax.MLL.CaseTyped
