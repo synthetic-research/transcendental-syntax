@@ -1,9 +1,10 @@
 import Experiments.CaseTyped.Roles
+import Experiments.CaseTyped.RefinementCounterexamples
 import Experiments.CaseTyped.TreeComponents
 import Experiments.CaseTyped.RelationalInvariance
 
 /-!
-# R_c⁺: F3's two counterexamples and the multiplicity fixture, calibrated
+# R_c⁺: F3's counterexamples and fixtures, calibrated
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -47,11 +48,18 @@ reconstruction in the main library. This module is a calibration of F3, the tree
   isomorphism is a bijection of edges), and the pair fails `P_sh`, since one class would hold both.
   The skeleton is a path; the double link is in the diagram, two parallel edges over one link of
   the skeleton, outside the tree lemma's hypotheses by `BundleRaysApart`.
+- *The positive halves of VH's A1, A2 and A3* (`Fixtures.fixtureA1_holds`,
+  `Fixtures.fixtureA2_holds`, `Fixtures.fixtureA3_holds`, the fixtures of `CaseTyped.Targets`, with
+  the negative halves of `CaseTyped.RefinementCounterexamples`), each through the tree lemma
+  (`pSh_of_tree_of_labelled`): A1's `σ = [+d1(u), +d2(u)]` and A2's `σ = [+i(u), −y(l), −y(r)]`
+  pass their tests (no alternative, so the bundle hypotheses hold vacuously, and a star-shaped
+  skeleton: `h3c_of_noAlt`), and A3's refinement `{[+i(â), −y(â)], [+i(b̂), −y(b̂)]}` passes
+  `[−i(â)] ⊎ [+y(q)]` (one split, each alternative with one ray per bundle).
 
 **Source contract.** The F3 record, issuecomment-7295017810, §§1–2, and its executor check
 (`ce_check.py` against the sources' `vh`, TFa's copy); the review of #481, §3.
 
-**What is not claimed.** Anything beyond these three pairs. The multiplicity fixture's failure is
+**What is not claimed.** Anything beyond these pairs. The multiplicity fixture's failure is
 shown by counting edges, not through H's (P1) (a cycle of a correct saturated diagram gives covers
 of every size), which is not formalised. The fixtures are about the definitions
 of `CaseTyped.Targets` and the foundations, unchanged.
@@ -62,8 +70,8 @@ of `CaseTyped.Targets` and the foundations, unchanged.
 S0.duality). Support: the tables, the star diagrams and the label lemmas. Supplied here: nothing.
 Generated here: nothing.
 
-**Imports.** `CaseTyped.TreeComponents`, for the skeleton, H3_c's hypotheses and the tree lemma's
-notions; `CaseTyped.Roles`, for the rays of the two sides of a union (`rayRef_pairUnion_even`,
+**Imports.** `CaseTyped.TreeComponents`, for the skeleton, H3_c's hypotheses and the tree lemma;
+`CaseTyped.RefinementCounterexamples`, for the negative halves of A1–A3; `CaseTyped.Roles`, for the rays of the two sides of a union (`rayRef_pairUnion_even`,
 `rayRef_pairUnion_odd`) and `splitsWellShaped_of_noAlt`; `CaseTyped.RelationalInvariance`, for the
 alternatives of each side (`altIn_member`, `altIn_test`) and `LinkDiagram.linkable_iff_hasPartner`;
 through them `CaseTyped.Targets`, for the fixtures' data.
@@ -1161,6 +1169,10 @@ theorem inT_hatA {Γ : SortCtx b4Signature} : InT b4Signature Γ sortB hatA :=
 /-- **`b̂` is a value of `B`, under any context** (calibration; ledger S0.sorts). -/
 theorem inT_hatB {Γ : SortCtx b4Signature} : InT b4Signature Γ sortB hatB :=
   InTWith.base (S := b4Signature) (c := B4Ctor.b) (us := Fin.elim0) fun i => i.elim0
+
+/-- **`â` is a value of `B`** (calibration; ledger S0.pres). -/
+theorem isValue_hatA : IsValue b4Signature sortB hatA :=
+  InTWith.base (S := b4Signature) (c := B4Ctor.a) (us := Fin.elim0) fun i => i.elim0
 
 /-- **`l` and `r` are R00 payloads** (calibration; ledger S0.universe). -/
 theorem r00Payload_branch {Γ : SortCtx b4Signature} (b : Branch) :
@@ -2604,6 +2616,748 @@ edges over one link of the skeleton. The failure is shown by the count of edges,
 theorem fixtureTwoRaysCountTwice_holds : fixtureTwoRaysCountTwice :=
   ⟨mult_h3c, ⟨_, _, multDiagramDouble_correctSaturated, multDiagramSingle_correctSaturated, rfl, rfl,
     rfl, rfl, mult_not_shadowEquiv⟩, mult_not_psh⟩
+
+/-! ## Pairs with no alternative -/
+
+/-- **With no alternative and functional partners, H3_c holds** (support; ledger S0.H3c): every
+key is a ray, so (ii) and (iii) say that a ray has at most one partner. -/
+theorem h3c_of_noAlt {L : Location S} {M T : RawConstellation signature}
+    (hM : ∀ k d, ¬ IsAlternative L M k d) (hT : ∀ k d, ¬ IsAlternative L T k d)
+    (hfun : ∀ k p j q j' q', PartnerC L (pairUnion M T) k p j q →
+      PartnerC L (pairUnion M T) k p j' q' → j = j' ∧ q = q') : H3c L M T := by
+  have hn : ∀ k d, ¬ AltIn L M T k d := by
+    rintro k d (⟨-, h⟩ | ⟨-, h⟩)
+    · exact hM _ _ h
+    · exact hT _ _ h
+  refine ⟨splitsWellShaped_of_noAlt hM, splitsWellShaped_of_noAlt hT,
+    fun k p k' p' j q j' q' K K₁ K₂ hk hk' hp hp' hj hj' => ?_,
+    fun k p j q q' hp hp' => (hfun _ _ _ _ _ _ hp hp').2⟩
+  rw [skelOf_iff_of_not_altIn (hn k)] at hk
+  rw [skelOf_iff_of_not_altIn (hn k'), hk] at hk'
+  injection hk' with h₁ h₂
+  subst h₁ h₂
+  obtain ⟨rfl, rfl⟩ := hfun _ _ _ _ _ _ hp hp'
+  rw [(skelOf_iff_of_not_altIn (hn j) K₁).mp hj, (skelOf_iff_of_not_altIn (hn j) K₂).mp hj']
+
+/-- **With no alternative, every star is labelled by itself** (support; ledger S0.H3c). -/
+theorem labelled_of_noAlt {L : Location S} {M T : RawConstellation signature}
+    (hn : ∀ k d, ¬ AltIn L M T k d) : Labelled L M T :=
+  fun k _ => ⟨.star k, .inr ⟨fun ⟨d, h⟩ => hn k d h, rfl⟩⟩
+
+/-- **With no alternative, the bundle hypotheses hold vacuously** (support; ledger S0.H3c). -/
+theorem bundleRays_of_noAlt {L : Location S} {M T : RawConstellation signature}
+    (hn : ∀ k d, ¬ AltIn L M T k d) : BundleRaysApart L M T ∧ BundleRaysReached L M T :=
+  ⟨fun k d _ _ _ _ _ _ hd => (hn k d hd).elim, fun k _ d _ _ _ _ hd => (hn k d hd).elim⟩
+
+/-! ## A1's positive half (VH report ll. 60–62) -/
+
+/-- **The rays of A1's union** (calibration; ledger S0.psh). -/
+theorem a1_rayRef {k p : Nat} {x : Term signature}
+    (h : (pairUnion a1Star a1Test).rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = plusRay (rootSite 0) X) ∨ (k = 0 ∧ p = 1 ∧ x = plusRay (rootSite 1) X) ∨
+    (k = 1 ∧ p = 0 ∧ x = minusRay (rootSite 0) hatA) ∨
+    (k = 3 ∧ p = 0 ∧ x = minusRay (rootSite 1) hatA) := by
+  rw [a1Star, a1Test, rayRef_pair_iff] at h
+  simpa only [pairTable, sideTable, rowTable, List.cons_append, List.nil_append, List.mem_cons,
+    Prod.mk.injEq, List.not_mem_nil, or_false, Nat.reduceAdd] using h
+
+theorem locIO_caseTyped_zero : (locIO sortB sortB : Location b4Signature).IsCaseTyped (rootSite 0) :=
+  ⟨sortB, .inl rfl, rfl⟩
+theorem locIO_caseTyped_one : (locIO sortB sortB : Location b4Signature).IsCaseTyped (rootSite 1) :=
+  ⟨sortB, .inr rfl, rfl⟩
+
+/-- **The partners of A1's union** (calibration; ledger S0.duality): each ray of `σ` and the test's
+ray at its site. -/
+theorem a1_partnerC {k p j q : Nat}
+    (h : PartnerC (locIO sortB sortB) (pairUnion a1Star a1Test) k p j q) :
+    (k = 0 ∧ p = 0 ∧ j = 1 ∧ q = 0) ∨ (k = 0 ∧ p = 1 ∧ j = 3 ∧ q = 0) ∨
+    (k = 1 ∧ p = 0 ∧ j = 0 ∧ q = 0) ∨ (k = 3 ∧ p = 0 ∧ j = 0 ∧ q = 1) := by
+  obtain ⟨x, y, hx, hy, hd⟩ := h
+  rcases a1_rayRef hx with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  rcases a1_rayRef hy with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  simp_all [dualC_siteRay_iff, rootSite_eq_iff]
+
+/-- **A1's pair has no alternative** (calibration; ledger S0.H3c): `σ` is one star, and the test
+holds no `+` ray. -/
+theorem a1_noAlt (k : Nat) (d : StableSite) : ¬ AltIn (locIO sortB sortB) a1Star a1Test k d := by
+  rw [a1Star, a1Test, altIn_pair_iff]
+  rintro ⟨-, ⟨p, t, h⟩, k', p', t', hne, hmod, h'⟩
+  rcases a1_rayRef (rayRef_pair_iff.mpr h) with ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+    ⟨rfl, -, he⟩ <;>
+  rcases a1_rayRef (rayRef_pair_iff.mpr h') with ⟨rfl, -, he'⟩ | ⟨rfl, -, he'⟩ | ⟨rfl, -, he'⟩ |
+    ⟨rfl, -, he'⟩ <;>
+  first
+  | (exfalso; omega)
+  | exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+
+/-- **A1's links from `σ`** (calibration; ledger S0.psh): `+d1(u)` to `−d1(â)`, `+d2(u)` to
+`−d2(â)`. -/
+def a1Link : Fin 2 → LinkEdge (pairUnion a1Star a1Test) (DualC (locIO sortB sortB))
+  | ⟨0, _⟩ =>
+    { source := 0, target := 1, left := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_X, plainTerm_hatA,
+        .inl locIO_caseTyped_zero⟩ }
+  | ⟨_ + 1, _⟩ =>
+    { source := 0, target := 3, left := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_X, plainTerm_hatA,
+        .inl locIO_caseTyped_one⟩ }
+
+/-- **A1's diagram** `[−d1(â)]`–`σ`–`[−d2(â)]` (calibration; ledger S0.psh). -/
+def a1Diagram : PairDiagram (locIO sortB sortB) a1Star a1Test :=
+  LinkDiagram.starOf 0 rfl a1Link (fun i => by rcases i with ⟨_ | _, _⟩ <;> rfl)
+    (fun i j h => by
+      rcases i with ⟨_ | _ | i, hi⟩ <;> rcases j with ⟨_ | _ | j, hj⟩
+      · rfl
+      · exact absurd h (show ¬ ((0 : Nat) = 1) by decide)
+      · exfalso; omega
+      · exact absurd h (show ¬ ((1 : Nat) = 0) by decide)
+      · rfl
+      all_goals exfalso; omega)
+
+/-- **A1's positive half, proved** (calibration; ledger S0.H3c; VH report ll. 60–62: "`σ` passes
+`T`, with one class"): the pair is in the universe (`u` of sort `B`), it has no alternative, its
+skeleton is a tree with `σ` at the centre, and `a1Diagram` (`u = â`) is correct and saturated; so
+`pSh_of_tree_of_labelled` applies. -/
+theorem psh_a1Star : PSh (locIO sortB sortB) a1Star a1Test := by
+  have hn := a1_noAlt
+  have hfun : ∀ k p j q j' q', PartnerC (locIO sortB sortB) (pairUnion a1Star a1Test) k p j q →
+      PartnerC (locIO sortB sortB) (pairUnion a1Star a1Test) k p j' q' → j = j' ∧ q = q' :=
+    fun _ _ _ _ _ _ h h' => by
+      have := a1_partnerC h
+      have := a1_partnerC h'
+      constructor <;> omega
+  have hU : PairUniverseCore (locIO sortB sortB) a1Star a1Test :=
+    ⟨⟨typed_stars fun s hs => ⟨fun x => if x = 0 then some sortB else none, fun r hr => by
+        rw [List.mem_singleton.mp hs] at hr
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+        rcases hr with rfl | rfl
+        · exact rayTyped_siteRay_of_sort (.inl rfl) rfl (InTWith.var ⟨rfl, ⟨hatA, isValue_hatA⟩⟩)
+        · exact rayTyped_siteRay_of_sort (.inr rfl) rfl (InTWith.var ⟨rfl, ⟨hatA, isValue_hatA⟩⟩)⟩,
+        _, supportBelow_stars _⟩,
+      ⟨typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+        rcases hs with rfl | rfl <;> rw [List.mem_singleton.mp hr]
+        · exact rayTyped_siteRay_of_sort (.inl rfl) rfl inT_hatA
+        · exact rayTyped_siteRay_of_sort (.inr rfl) rfl inT_hatA⟩, _, supportBelow_stars _⟩,
+      h3c_of_noAlt (fun k d h => hn (2 * k) d (altIn_member.mpr h))
+        (fun k d h => hn (2 * k + 1) d (altIn_test.mpr h)) hfun⟩
+  have hskel : ∀ {K K'}, SkelLink (locIO sortB sortB) a1Star a1Test K K' →
+      (K = .ray 0 0 ∧ K' = .ray 1 0) ∨ (K = .ray 0 1 ∧ K' = .ray 3 0) ∨
+      (K = .ray 1 0 ∧ K' = .ray 0 0) ∨ (K = .ray 3 0 ∧ K' = .ray 0 1) := by
+    rintro K K' ⟨k, p, j, q, hk, hj, hp⟩
+    rw [skelOf_iff_of_not_altIn (hn k)] at hk
+    rw [skelOf_iff_of_not_altIn (hn j)] at hj
+    subst hk hj
+    rcases a1_partnerC hp with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl, rfl⟩
+    · exact .inl ⟨rfl, rfl⟩
+    · exact .inr (.inl ⟨rfl, rfl⟩)
+    · exact .inr (.inr (.inl ⟨rfl, rfl⟩))
+    · exact .inr (.inr (.inr ⟨rfl, rfl⟩))
+  have hT : SkeletonTree (locIO sortB sortB) a1Star a1Test := by
+    refine skeletonTree_of_star (.star 0) (fun K K' h => ?_) (fun K₁ K₁' K₂ K₂' h₁ h₂ hv hC => ?_)
+      (fun V ⟨k, hk, hV⟩ => ?_)
+    · rcases hskel h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact .inl ⟨rfl, by decide⟩
+      · exact .inl ⟨rfl, by decide⟩
+      · exact .inr ⟨by decide, rfl⟩
+      · exact .inr ⟨by decide, rfl⟩
+    · rcases hskel h₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        first
+        | exact absurd rfl hC
+        | (rcases hskel h₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+            first | exact ⟨rfl, rfl⟩ | exact absurd hv (by decide))
+    · rw [(vertexLabelOf_iff_of_noAlt (hn k) V).mp hV]
+      have hk' := occurs_pair_iff.mp (show Occurs (pairUnion (stars
+        [[plusRay (rootSite 0) X, plusRay (rootSite 1) X]])
+        (stars [[minusRay (rootSite 0) hatA], [minusRay (rootSite 1) hatA]])) k from hk)
+      simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd] at hk'
+      have hk3 : k = 0 ∨ k = 1 ∨ k = 3 := by
+        rcases hk' with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩
+        · exact .inl (by omega)
+        · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+          · exact .inr (.inl (by omega))
+          · exact .inr (.inr (by omega))
+      rcases hk3 with rfl | rfl | rfl
+      · exact .inl rfl
+      · exact .inr ⟨_, _, ⟨0, 0, 1, 0, (skelOf_iff_of_not_altIn (hn 0) _).mpr rfl,
+          (skelOf_iff_of_not_altIn (hn 1) _).mpr rfl, ⟨_, _, rfl, rfl, (a1Link ⟨0, by decide⟩).link⟩⟩, rfl, rfl⟩
+      · exact .inr ⟨_, _, ⟨0, 1, 3, 0, (skelOf_iff_of_not_altIn (hn 0) _).mpr rfl,
+          (skelOf_iff_of_not_altIn (hn 3) _).mpr rfl, ⟨_, _, rfl, rfl, (a1Link ⟨1, by decide⟩).link⟩⟩, rfl, rfl⟩
+  have hδ : a1Diagram.CorrectSaturated := by
+    refine ⟨LinkDiagram.starOf_correct (fun _ => hatA) (fun _ x => .var x) fun i => ?_,
+      LinkDiagram.starOf_saturated (fun p ⟨j, q, hp⟩ => ?_) (fun i p ⟨j, q, hp⟩ => ?_)⟩
+    · rcases i with ⟨_ | _ | i, hi⟩
+      · show Term.subst _ (Term.underlying (plusRay (rootSite 0) X)) =
+          Term.subst _ (Term.underlying (minusRay (rootSite 0) hatA))
+        rw [LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_X,
+          LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_hatA, Term.subst_var]
+        rfl
+      · show Term.subst _ (Term.underlying (plusRay (rootSite 1) X)) =
+          Term.subst _ (Term.underlying (minusRay (rootSite 1) hatA))
+        rw [LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_X,
+          LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_hatA, Term.subst_var]
+        rfl
+      · exfalso; omega
+    · rcases a1_partnerC hp with ⟨-, rfl, -, -⟩ | ⟨-, rfl, -, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · exact ⟨⟨0, by decide⟩, rfl⟩
+      · exact ⟨⟨1, by decide⟩, rfl⟩
+      · exfalso; omega
+      · exfalso; omega
+    · rcases i with ⟨_ | _ | i, hi⟩
+      · have := a1_partnerC (show PartnerC (locIO sortB sortB) _ 1 p j q from hp)
+        show p = 0
+        omega
+      · have := a1_partnerC (show PartnerC (locIO sortB sortB) _ 3 p j q from hp)
+        show p = 0
+        omega
+      · exfalso; omega
+  exact pSh_of_tree_of_labelled hU (labelled_of_noAlt hn) (bundleRays_of_noAlt hn).1
+    (bundleRays_of_noAlt hn).2 hT ⟨_, hδ⟩
+
+/-- **A1, proved** (calibration; ledger S0.H3c; `fixtureA1`; VH report ll. 60–62): `σ` passes `T`,
+and its refinement fails it (`not_psh_a1Refined`). -/
+theorem fixtureA1_holds : fixtureA1 := ⟨psh_a1Star, not_psh_a1Refined⟩
+
+/-! ## A2's positive half (VH report ll. 64–66) -/
+
+/-- **The rays of A2's union** (calibration; ledger S0.psh). -/
+theorem a2_rayRef {k p : Nat} {x : Term signature}
+    (h : (pairUnion a2Star a2Test).rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = plusRay (rootSite 0) X) ∨
+    (k = 0 ∧ p = 1 ∧ x = minusRay (rootSite 1) lTerm) ∨
+    (k = 0 ∧ p = 2 ∧ x = minusRay (rootSite 1) rTerm) ∨
+    (k = 1 ∧ p = 0 ∧ x = minusRay (rootSite 0) hatA) ∨
+    (k = 3 ∧ p = 0 ∧ x = plusRay (rootSite 1) lTerm) ∨
+    (k = 5 ∧ p = 0 ∧ x = plusRay (rootSite 1) rTerm) := by
+  rw [a2Star, a2Test, rayRef_pair_iff] at h
+  simpa only [pairTable, sideTable, rowTable, List.cons_append, List.nil_append, List.mem_cons,
+    Prod.mk.injEq, List.not_mem_nil, or_false, Nat.reduceAdd] using h
+
+/-- **The partners of A2's union** (calibration; ledger S0.duality): each ray of `σ` and the test's
+star with its site and payload. -/
+theorem a2_partnerC {k p j q : Nat}
+    (h : PartnerC locBR00 (pairUnion a2Star a2Test) k p j q) :
+    (k = 0 ∧ p = 0 ∧ j = 1 ∧ q = 0) ∨ (k = 0 ∧ p = 1 ∧ j = 3 ∧ q = 0) ∨
+    (k = 0 ∧ p = 2 ∧ j = 5 ∧ q = 0) ∨ (k = 1 ∧ p = 0 ∧ j = 0 ∧ q = 0) ∨
+    (k = 3 ∧ p = 0 ∧ j = 0 ∧ q = 1) ∨ (k = 5 ∧ p = 0 ∧ j = 0 ∧ q = 2) := by
+  obtain ⟨x, y, hx, hy, hd⟩ := h
+  rcases a2_rayRef hx with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  rcases a2_rayRef hy with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  simp_all [dualC_siteRay_iff, rootSite_eq_iff, locBR00_not_caseTyped_one, not_unifiable_l_r,
+    not_unifiable_r_l]
+
+/-- **A2's pair has no alternative** (calibration; ledger S0.H3c): `σ` is one star, and the test's
+`+` rays are at the R00 site `y`. -/
+theorem a2_noAlt (k : Nat) (d : StableSite) : ¬ AltIn locBR00 a2Star a2Test k d := by
+  rw [a2Star, a2Test, altIn_pair_iff]
+  rintro ⟨hc, ⟨p, t, h⟩, k', p', t', hne, hmod, h'⟩
+  rcases a2_rayRef (rayRef_pair_iff.mpr h) with ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+    ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ <;>
+  obtain ⟨hb, rfl, -⟩ := LocalisedStellar.siteRay_inj he <;>
+  first
+  | exact absurd hb (by decide)
+  | exact locBR00_not_caseTyped_one hc
+  | (rcases a2_rayRef (rayRef_pair_iff.mpr h') with ⟨rfl, -, he'⟩ | ⟨rfl, -, he'⟩ |
+      ⟨rfl, -, he'⟩ | ⟨rfl, -, he'⟩ | ⟨rfl, -, he'⟩ | ⟨rfl, -, he'⟩ <;>
+     (exfalso; omega))
+
+/-- **A2's links from `σ`** (calibration; ledger S0.psh): `+i(u)` to `−i(â)`, `−y(l)` to `+y(l)`,
+`−y(r)` to `+y(r)`. -/
+def a2Link : Fin 3 → LinkEdge (pairUnion a2Star a2Test) (DualC locBR00)
+  | ⟨0, _⟩ =>
+    { source := 0, target := 1, left := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_X, plainTerm_hatA,
+        .inl locBR00_caseTyped_zero⟩ }
+  | ⟨1, _⟩ =>
+    { source := 0, target := 3, left := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _, plainTerm_branchTerm _,
+        .inr (unifiable_refl _)⟩ }
+  | ⟨_ + 2, _⟩ =>
+    { source := 0, target := 5, left := ⟨_, _, rfl, ⟨2, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_branchTerm _, plainTerm_branchTerm _,
+        .inr (unifiable_refl _)⟩ }
+
+/-- **A2's diagram**, `σ` with the test's three stars (calibration; ledger S0.psh). -/
+def a2Diagram : PairDiagram locBR00 a2Star a2Test :=
+  LinkDiagram.starOf 0 rfl a2Link (fun i => by rcases i with ⟨_ | _ | _, _⟩ <;> rfl)
+    (fun i j h => by
+      have h' : (a2Link i).left.index.val = i.val ∧ (a2Link j).left.index.val = j.val := by
+        constructor
+        · rcases i with ⟨_ | _ | _ | i, hi⟩ <;> first | rfl | (exfalso; omega)
+        · rcases j with ⟨_ | _ | _ | j, hj⟩ <;> first | rfl | (exfalso; omega)
+      exact Fin.ext (h'.1.symm.trans (h.trans h'.2)))
+
+/-- **A2's positive half, proved** (calibration; ledger S0.H3c; VH report ll. 64–66: "`σ` passes
+`T`"): the pair is in the universe, it has no alternative, its skeleton is a tree with `σ` at the
+centre, and `a2Diagram` (`u = â`) is correct and saturated. -/
+theorem psh_a2Star : PSh locBR00 a2Star a2Test := by
+  have hn := a2_noAlt
+  have hfun : ∀ k p j q j' q', PartnerC locBR00 (pairUnion a2Star a2Test) k p j q →
+      PartnerC locBR00 (pairUnion a2Star a2Test) k p j' q' → j = j' ∧ q = q' :=
+    fun _ _ _ _ _ _ h h' => by
+      have := a2_partnerC h
+      have := a2_partnerC h'
+      constructor <;> omega
+  have hU : PairUniverseCore locBR00 a2Star a2Test :=
+    ⟨⟨typed_stars fun s hs => ⟨fun x => if x = 0 then some sortB else none, fun r hr => by
+        rw [List.mem_singleton.mp hs] at hr
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+        rcases hr with rfl | rfl | rfl
+        · exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl
+            (InTWith.var ⟨rfl, ⟨hatA, isValue_hatA⟩⟩)
+        · exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl (r00Payload_branch _)
+        · exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl (r00Payload_branch _)⟩,
+        _, supportBelow_stars _⟩,
+      ⟨typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+        rcases hs with rfl | rfl | rfl <;> rw [List.mem_singleton.mp hr]
+        · exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl inT_hatA
+        · exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl (r00Payload_branch _)
+        · exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl (r00Payload_branch _)⟩,
+        _, supportBelow_stars _⟩,
+      h3c_of_noAlt (fun k d h => hn (2 * k) d (altIn_member.mpr h))
+        (fun k d h => hn (2 * k + 1) d (altIn_test.mpr h)) hfun⟩
+  have hskel : ∀ {K K'}, SkelLink locBR00 a2Star a2Test K K' →
+      (K = .ray 0 0 ∧ K' = .ray 1 0) ∨ (K = .ray 0 1 ∧ K' = .ray 3 0) ∨
+      (K = .ray 0 2 ∧ K' = .ray 5 0) ∨ (K = .ray 1 0 ∧ K' = .ray 0 0) ∨
+      (K = .ray 3 0 ∧ K' = .ray 0 1) ∨ (K = .ray 5 0 ∧ K' = .ray 0 2) := by
+    rintro K K' ⟨k, p, j, q, hk, hj, hp⟩
+    rw [skelOf_iff_of_not_altIn (hn k)] at hk
+    rw [skelOf_iff_of_not_altIn (hn j)] at hj
+    subst hk hj
+    rcases a2_partnerC hp with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
+    · exact .inl ⟨rfl, rfl⟩
+    · exact .inr (.inl ⟨rfl, rfl⟩)
+    · exact .inr (.inr (.inl ⟨rfl, rfl⟩))
+    · exact .inr (.inr (.inr (.inl ⟨rfl, rfl⟩)))
+    · exact .inr (.inr (.inr (.inr (.inl ⟨rfl, rfl⟩))))
+    · exact .inr (.inr (.inr (.inr (.inr ⟨rfl, rfl⟩))))
+  have hT : SkeletonTree locBR00 a2Star a2Test := by
+    refine skeletonTree_of_star (.star 0) (fun K K' h => ?_) (fun K₁ K₁' K₂ K₂' h₁ h₂ hv hC => ?_)
+      (fun V ⟨k, hk, hV⟩ => ?_)
+    · rcases hskel h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        ⟨rfl, rfl⟩
+      · exact .inl ⟨rfl, by decide⟩
+      · exact .inl ⟨rfl, by decide⟩
+      · exact .inl ⟨rfl, by decide⟩
+      · exact .inr ⟨by decide, rfl⟩
+      · exact .inr ⟨by decide, rfl⟩
+      · exact .inr ⟨by decide, rfl⟩
+    · rcases hskel h₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        ⟨rfl, rfl⟩ <;>
+        first
+        | exact absurd rfl hC
+        | (rcases hskel h₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+            ⟨rfl, rfl⟩ <;> first | exact ⟨rfl, rfl⟩ | exact absurd hv (by decide))
+    · rw [(vertexLabelOf_iff_of_noAlt (hn k) V).mp hV]
+      have hk' := occurs_pair_iff.mp (show Occurs (pairUnion (stars
+        [[plusRay (rootSite 0) X, minusRay (rootSite 1) lTerm, minusRay (rootSite 1) rTerm]])
+        (stars [[minusRay (rootSite 0) hatA], [plusRay (rootSite 1) lTerm],
+          [plusRay (rootSite 1) rTerm]])) k from hk)
+      simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd] at hk'
+      have hk3 : k = 0 ∨ k = 1 ∨ k = 3 ∨ k = 5 := by
+        rcases hk' with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩
+        · exact .inl (by omega)
+        · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+          · exact .inr (.inl (by omega))
+          · rcases Nat.lt_or_ge (k / 2) 2 with h' | h'
+            · exact .inr (.inr (.inl (by omega)))
+            · exact .inr (.inr (.inr (by omega)))
+      rcases hk3 with rfl | rfl | rfl | rfl
+      · exact .inl rfl
+      · exact .inr ⟨_, _, ⟨0, 0, 1, 0, (skelOf_iff_of_not_altIn (hn 0) _).mpr rfl,
+          (skelOf_iff_of_not_altIn (hn 1) _).mpr rfl,
+          ⟨_, _, rfl, rfl, (a2Link ⟨0, by decide⟩).link⟩⟩, rfl, rfl⟩
+      · exact .inr ⟨_, _, ⟨0, 1, 3, 0, (skelOf_iff_of_not_altIn (hn 0) _).mpr rfl,
+          (skelOf_iff_of_not_altIn (hn 3) _).mpr rfl,
+          ⟨_, _, rfl, rfl, (a2Link ⟨1, by decide⟩).link⟩⟩, rfl, rfl⟩
+      · exact .inr ⟨_, _, ⟨0, 2, 5, 0, (skelOf_iff_of_not_altIn (hn 0) _).mpr rfl,
+          (skelOf_iff_of_not_altIn (hn 5) _).mpr rfl,
+          ⟨_, _, rfl, rfl, (a2Link ⟨2, by decide⟩).link⟩⟩, rfl, rfl⟩
+  have hδ : a2Diagram.CorrectSaturated := by
+    refine ⟨LinkDiagram.starOf_correct (fun _ => hatA) (fun _ x => .var x) fun i => ?_,
+      LinkDiagram.starOf_saturated (fun p ⟨j, q, hp⟩ => ?_) (fun i p ⟨j, q, hp⟩ => ?_)⟩
+    · rcases i with ⟨_ | _ | _ | i, hi⟩
+      · show Term.subst _ (Term.underlying (plusRay (rootSite 0) X)) =
+          Term.subst _ (Term.underlying (minusRay (rootSite 0) hatA))
+        rw [LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_X,
+          LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_hatA, Term.subst_var]
+        rfl
+      · show Term.subst _ (Term.underlying (minusRay (rootSite 1) lTerm)) =
+          Term.subst _ (Term.underlying (plusRay (rootSite 1) lTerm))
+        rw [LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_lTerm,
+          LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_lTerm,
+          Term.subst_of_ground ground_lTerm, Term.subst_of_ground ground_lTerm]
+      · show Term.subst _ (Term.underlying (minusRay (rootSite 1) rTerm)) =
+          Term.subst _ (Term.underlying (plusRay (rootSite 1) rTerm))
+        rw [LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_rTerm,
+          LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_rTerm,
+          Term.subst_of_ground ground_rTerm, Term.subst_of_ground ground_rTerm]
+      · exfalso; omega
+    · rcases a2_partnerC hp with ⟨-, rfl, -, -⟩ | ⟨-, rfl, -, -⟩ | ⟨-, rfl, -, -⟩ | ⟨h, -⟩ |
+        ⟨h, -⟩ | ⟨h, -⟩
+      · exact ⟨⟨0, by decide⟩, rfl⟩
+      · exact ⟨⟨1, by decide⟩, rfl⟩
+      · exact ⟨⟨2, by decide⟩, rfl⟩
+      all_goals exfalso; omega
+    · rcases i with ⟨_ | _ | _ | i, hi⟩
+      · have := a2_partnerC (show PartnerC locBR00 _ 1 p j q from hp)
+        show p = 0
+        omega
+      · have := a2_partnerC (show PartnerC locBR00 _ 3 p j q from hp)
+        show p = 0
+        omega
+      · have := a2_partnerC (show PartnerC locBR00 _ 5 p j q from hp)
+        show p = 0
+        omega
+      · exfalso; omega
+  exact pSh_of_tree_of_labelled hU (labelled_of_noAlt hn) (bundleRays_of_noAlt hn).1
+    (bundleRays_of_noAlt hn).2 hT ⟨_, hδ⟩
+
+/-- **A2, proved** (calibration; ledger S0.H3c; `fixtureA2`; VH report ll. 64–66): `σ` passes `T`,
+and its refinement fails it (`not_psh_a2Refined`). -/
+theorem fixtureA2_holds : fixtureA2 := ⟨psh_a2Star, not_psh_a2Refined⟩
+
+/-! ## A3's positive half (VH report ll. 67–70) -/
+
+/-- **The rays of A3's union** (calibration; ledger S0.psh). -/
+theorem a3_rayRef {k p : Nat} {x : Term signature}
+    (h : (pairUnion a3Refined a3Test).rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatA) ∨
+    (k = 0 ∧ p = 1 ∧ x = minusRay (rootSite 1) hatA) ∨
+    (k = 2 ∧ p = 0 ∧ x = plusRay (rootSite 0) hatB) ∨
+    (k = 2 ∧ p = 1 ∧ x = minusRay (rootSite 1) hatB) ∨
+    (k = 1 ∧ p = 0 ∧ x = minusRay (rootSite 0) hatA) ∨
+    (k = 3 ∧ p = 0 ∧ x = plusRay (rootSite 1) X) := by
+  rw [a3Refined, a3Test, rayRef_pair_iff] at h
+  simpa only [pairTable, sideTable, rowTable, List.cons_append, List.nil_append, List.mem_cons,
+    Prod.mk.injEq, List.not_mem_nil, or_false, Nat.reduceAdd] using h
+
+/-- **The partners of A3's union** (calibration; ledger S0.duality): `+i` of each alternative and
+`−i(â)`, at the case-typed `i`, and `−y` of each alternative and `+y(q)`. -/
+theorem a3_partnerC {k p j q : Nat}
+    (h : PartnerC locBR00 (pairUnion a3Refined a3Test) k p j q) :
+    (k = 0 ∧ p = 0 ∧ j = 1 ∧ q = 0) ∨ (k = 2 ∧ p = 0 ∧ j = 1 ∧ q = 0) ∨
+    (k = 0 ∧ p = 1 ∧ j = 3 ∧ q = 0) ∨ (k = 2 ∧ p = 1 ∧ j = 3 ∧ q = 0) ∨
+    (k = 1 ∧ p = 0 ∧ j = 0 ∧ q = 0) ∨ (k = 1 ∧ p = 0 ∧ j = 2 ∧ q = 0) ∨
+    (k = 3 ∧ p = 0 ∧ j = 0 ∧ q = 1) ∨ (k = 3 ∧ p = 0 ∧ j = 2 ∧ q = 1) := by
+  obtain ⟨x, y, hx, hy, hd⟩ := h
+  rcases a3_rayRef hx with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  rcases a3_rayRef hy with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+  simp_all [dualC_siteRay_iff, rootSite_eq_iff]
+
+/-- **A3's partners, as `D_c` links** (calibration; ledger S0.duality). -/
+theorem a3_partnerC_y {k : Nat} (hk : k = 0 ∨ k = 2) :
+    PartnerC locBR00 (pairUnion a3Refined a3Test) k 1 3 0 := by
+  rcases hk with rfl | rfl
+  · exact ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_hatA, plainTerm_X,
+      .inr (LocalisedStellar.unifiable_X _).symm⟩⟩
+  · exact ⟨_, _, rfl, rfl, dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_hatB, plainTerm_X,
+      .inr (LocalisedStellar.unifiable_X _).symm⟩⟩
+
+/-- **The alternatives of A3**: the refinement's two stars, of its split at `i` (calibration;
+ledger S0.H3c). -/
+theorem a3_altIn {k : Nat} {d : StableSite} :
+    AltIn locBR00 a3Refined a3Test k d ↔ (k = 0 ∨ k = 2) ∧ d = rootSite 0 := by
+  rw [a3Refined, a3Test, altIn_pair_iff]
+  constructor
+  · rintro ⟨hc, ⟨p, t, h⟩, -⟩
+    rcases a3_rayRef (rayRef_pair_iff.mpr h) with ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ |
+      ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ | ⟨rfl, -, he⟩ <;>
+    obtain ⟨hb, rfl, -⟩ := LocalisedStellar.siteRay_inj he <;>
+    first
+    | exact absurd hb (by decide)
+    | exact absurd hc locBR00_not_caseTyped_one
+    | exact ⟨.inl rfl, rfl⟩
+    | exact ⟨.inr rfl, rfl⟩
+  · rintro ⟨hk | hk, rfl⟩ <;> subst hk
+    · exact ⟨locBR00_caseTyped_zero, ⟨0, hatA, rayRef_pair_iff.mp rfl⟩, 2, 0, hatB, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+    · exact ⟨locBR00_caseTyped_zero, ⟨0, hatB, rayRef_pair_iff.mp rfl⟩, 0, 0, hatA, by decide,
+        by decide, rayRef_pair_iff.mp rfl⟩
+
+theorem a3_altIn_unique {k : Nat} {d d' : StableSite} (h : AltIn locBR00 a3Refined a3Test k d)
+    (h' : AltIn locBR00 a3Refined a3Test k d') : d' = d :=
+  (a3_altIn.mp h').2.trans (a3_altIn.mp h).2.symm
+
+theorem a3_not_altIn_test {k : Nat} (hk : k = 1 ∨ k = 3) (d : StableSite) :
+    ¬ AltIn locBR00 a3Refined a3Test k d := fun h => by
+  have := (a3_altIn.mp h).1
+  exfalso
+  omega
+
+/-- **The keys of A3's partners** (calibration; ledger S0.H3c). -/
+theorem a3_skelOf_partner {k p j q : Nat} {K K₁ : SkelKey}
+    (hp : PartnerC locBR00 (pairUnion a3Refined a3Test) k p j q)
+    (hk : SkelOf locBR00 a3Refined a3Test k p K) (hj : SkelOf locBR00 a3Refined a3Test j q K₁) :
+    (K = .bundle false (rootSite 0) (rootSite 0) true ∧ K₁ = .ray 1 0) ∨
+    (K = .ray 1 0 ∧ K₁ = .bundle false (rootSite 0) (rootSite 0) true) ∨
+    (K = .bundle false (rootSite 0) (rootSite 1) false ∧ K₁ = .ray 3 0) ∨
+    (K = .ray 3 0 ∧ K₁ = .bundle false (rootSite 0) (rootSite 1) false) := by
+  have mem : ∀ {k p K b ℓ t}, (k = 0 ∨ k = 2) →
+      (pairUnion a3Refined a3Test).rayRef k p = some (LocalisedStellar.siteRay b ℓ t) →
+      SkelOf locBR00 a3Refined a3Test k p K → K = .bundle false (rootSite 0) ℓ b :=
+    fun {k p K b ℓ t} hk hr h => by
+      have hd := a3_altIn.mpr ⟨hk, rfl⟩
+      have := (skelOf_iff_of_altIn hd (fun _ h => a3_altIn_unique hd h) hr K).mp h
+      rw [this, show sideOf k = false by rcases hk with rfl | rfl <;> rfl]
+  have tst : ∀ {k p K}, (k = 1 ∨ k = 3) → SkelOf locBR00 a3Refined a3Test k p K → K = .ray k p :=
+    fun hk h => (skelOf_iff_of_not_altIn (a3_not_altIn_test hk) _).mp h
+  rcases a3_partnerC hp with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl, rfl⟩
+  · exact .inl ⟨mem (.inl rfl) rfl hk, tst (.inl rfl) hj⟩
+  · exact .inl ⟨mem (.inr rfl) rfl hk, tst (.inl rfl) hj⟩
+  · exact .inr (.inr (.inl ⟨mem (.inl rfl) rfl hk, tst (.inr rfl) hj⟩))
+  · exact .inr (.inr (.inl ⟨mem (.inr rfl) rfl hk, tst (.inr rfl) hj⟩))
+  · exact .inr (.inl ⟨tst (.inl rfl) hk, mem (.inl rfl) rfl hj⟩)
+  · exact .inr (.inl ⟨tst (.inl rfl) hk, mem (.inr rfl) rfl hj⟩)
+  · exact .inr (.inr (.inr ⟨tst (.inr rfl) hk, mem (.inl rfl) rfl hj⟩))
+  · exact .inr (.inr (.inr ⟨tst (.inr rfl) hk, mem (.inr rfl) rfl hj⟩))
+
+/-- **A `+` ray of one of A3's refinement's stars** (calibration; ledger S0.H3c). -/
+theorem a3_guardAt_member {i p : Nat} {d : StableSite} {g : Term signature}
+    (h : GuardAt a3Refined i d p g) : p = 0 ∧ ((i = 0 ∧ g = hatA) ∨ (i = 1 ∧ g = hatB)) := by
+  have h' : (pairUnion a3Refined a3Test).rayRef (2 * i) p =
+      some (LocalisedStellar.siteRay true d g) := by
+    rw [rayRef_pairUnion_even]
+    exact h
+  rcases a3_rayRef h' with ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ |
+    ⟨hk, rfl, he⟩ | ⟨hk, rfl, he⟩ <;>
+  obtain ⟨hb, -, hg⟩ := LocalisedStellar.siteRay_inj he <;>
+  first
+  | exact absurd hb (by decide)
+  | (exfalso; omega)
+  | exact ⟨rfl, .inl ⟨by omega, hg⟩⟩
+  | exact ⟨rfl, .inr ⟨by omega, hg⟩⟩
+
+/-- **H3_c on A3's refined pair** (calibration; ledger S0.H3c). -/
+theorem a3_h3c : H3c locBR00 a3Refined a3Test where
+  splitsMember :=
+    { oneGuard := fun _ _ _ _ _ _ _ h h' =>
+        (a3_guardAt_member h).1.trans (a3_guardAt_member h').1.symm
+      disjoint := fun _ _ _ _ _ hne _ _ _ _ h h' => by
+        rcases (a3_guardAt_member h).2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+          rcases (a3_guardAt_member h').2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact absurd rfl hne
+        · exact not_unifiable_hatA_hatB
+        · exact not_unifiable_hatB_hatA
+        · exact absurd rfl hne
+      oneSplit := fun i d d' hi hi' =>
+        (a3_altIn.mp (altIn_member (T := a3Test) |>.mpr hi)).2.trans
+          (a3_altIn.mp (altIn_member (T := a3Test) |>.mpr hi')).2.symm
+      even := fun i i' d s s' hi hi' hs hs' => by
+        have h₁ := (a3_altIn.mp (altIn_member (T := a3Test) |>.mpr hi)).1
+        have h₂ := (a3_altIn.mp (altIn_member (T := a3Test) |>.mpr hi')).1
+        obtain ⟨r, hr, rfl⟩ := stars_eq_some hs
+        obtain ⟨r', hr', rfl⟩ := stars_eq_some hs'
+        have hi0 : i = 0 ∨ i = 1 := by
+          rcases h₁ with hk | hk
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+        have hi0' : i' = 0 ∨ i' = 1 := by
+          rcases h₂ with hk | hk
+          · exact .inl (by omega)
+          · exact .inr (by omega)
+        rcases hi0 with rfl | rfl <;> rcases hi0' with rfl | rfl <;>
+        obtain rfl := (Option.some.inj hr).symm <;> obtain rfl := (Option.some.inj hr').symm <;>
+        exact evenProfiles_listStar ⟨sameSignedSite_siteRay, sameSignedSite_siteRay, trivial⟩ }
+  splitsTest := splitsWellShaped_of_noAlt fun i d hi => by
+    have := (a3_altIn.mp (altIn_test (M := a3Refined) |>.mpr hi)).1
+    exfalso
+    omega
+  skeleton k p k' p' j q j' q' K K₁ K₂ hk hk' hp hp' hj hj' := by
+    rcases a3_skelOf_partner hp hk hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    rcases a3_skelOf_partner hp' hk' hj' with ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ <;>
+    first | rfl | exact absurd h (by decide)
+  oneRayPerStar k p j q q' hp hp' := by
+    have h₁ := a3_partnerC hp
+    have h₂ := a3_partnerC hp'
+    omega
+
+/-- **The links of A3's diagram on its first alternative** (calibration; ledger S0.psh): `+i(â)` to
+`−i(â)`, and `−y(â)` to `+y(q)`. -/
+def a3Link : Fin 2 → LinkEdge (pairUnion a3Refined a3Test) (DualC locBR00)
+  | ⟨0, _⟩ =>
+    { source := 0, target := 1, left := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_hatA, plainTerm_hatA,
+        .inl locBR00_caseTyped_zero⟩ }
+  | ⟨_ + 1, _⟩ =>
+    { source := 0, target := 3, left := ⟨_, _, rfl, ⟨1, by decide⟩⟩,
+      right := ⟨_, _, rfl, ⟨0, by decide⟩⟩,
+      link := dualC_siteRay_iff.mpr ⟨rfl, rfl, plainTerm_hatA, plainTerm_X,
+        .inr (LocalisedStellar.unifiable_X _).symm⟩ }
+
+/-- **A3's diagram** `[−i(â)]`–`[+i(â), −y(â)]`–`[+y(q)]` (calibration; ledger S0.psh). -/
+def a3Diagram : PairDiagram locBR00 a3Refined a3Test :=
+  LinkDiagram.starOf 0 rfl a3Link (fun i => by rcases i with ⟨_ | _, _⟩ <;> rfl)
+    (fun i j h => by
+      rcases i with ⟨_ | _ | i, hi⟩ <;> rcases j with ⟨_ | _ | j, hj⟩
+      · rfl
+      · exact absurd h (show ¬ ((0 : Nat) = 1) by decide)
+      · exfalso; omega
+      · exact absurd h (show ¬ ((1 : Nat) = 0) by decide)
+      · rfl
+      all_goals exfalso; omega)
+
+/-- **A3's positive half, proved** (calibration; ledger S0.universe; VH report ll. 67–70: the
+refinement "passes `[−i(â)] ⊎ [+y(q)]`"): the refined pair is in the universe (`â` and `b̂` at the
+R00 site `y` are R00 payloads: base constructors, not generated ones), its skeleton is a tree, each
+alternative has one ray per bundle and each meets the bundle `(y, −)`, and `a3Diagram` (`â = â`,
+`q = â`) is correct and saturated. -/
+theorem psh_a3Refined : PSh locBR00 a3Refined a3Test := by
+  have hd : AltIn locBR00 a3Refined a3Test 0 (rootSite 0) := a3_altIn.mpr ⟨.inl rfl, rfl⟩
+  have hoccurs : ∀ k, Occurs (pairUnion a3Refined a3Test) k → k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by
+    intro k hk
+    have hk' := occurs_pair_iff.mp (show Occurs (pairUnion (stars
+      [[plusRay (rootSite 0) hatA, minusRay (rootSite 1) hatA],
+        [plusRay (rootSite 0) hatB, minusRay (rootSite 1) hatB]])
+      (stars [[minusRay (rootSite 0) hatA], [plusRay (rootSite 1) X]])) k from hk)
+    simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd] at hk'
+    rcases hk' with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩
+    · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+      · exact .inl (by omega)
+      · exact .inr (.inr (.inl (by omega)))
+    · rcases Nat.lt_or_ge (k / 2) 1 with h | h
+      · exact .inr (.inl (by omega))
+      · exact .inr (.inr (.inr (by omega)))
+  have hU : PairUniverseCore locBR00 a3Refined a3Test :=
+    ⟨⟨typed_stars fun s hs => ⟨fun _ => none, fun r hr => by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+        rcases hs with rfl | rfl <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hr <;>
+          rcases hr with rfl | rfl
+        · exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl inT_hatA
+        · exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl
+            (r00Payload_of_ground plainTerm_hatA ground_hatA noGenCtor_hatA)
+        · exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl inT_hatB
+        · exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl
+            (r00Payload_of_ground plainTerm_hatB ground_hatB noGenCtor_hatB)⟩,
+        _, supportBelow_stars _⟩,
+      ⟨typed_stars fun s hs => by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+        rcases hs with rfl | rfl
+        · refine ⟨fun _ => none, fun r hr => ?_⟩
+          rw [List.mem_singleton.mp hr]
+          exact rayTyped_siteRay_of_sort locBR00_sites_zero rfl inT_hatA
+        · refine ⟨fun _ => none, fun r hr => ?_⟩
+          rw [List.mem_singleton.mp hr]
+          exact rayTyped_siteRay_of_r00 locBR00_sites_one rfl
+            ⟨plainTerm_X, fun _ _ => rfl, trivial⟩, _, supportBelow_stars _⟩,
+      a3_h3c⟩
+  have hlink : ∀ {K K'}, SkelLink locBR00 a3Refined a3Test K K' →
+      (K = .bundle false (rootSite 0) (rootSite 0) true ∧ K' = .ray 1 0) ∨
+      (K = .ray 1 0 ∧ K' = .bundle false (rootSite 0) (rootSite 0) true) ∨
+      (K = .bundle false (rootSite 0) (rootSite 1) false ∧ K' = .ray 3 0) ∨
+      (K = .ray 3 0 ∧ K' = .bundle false (rootSite 0) (rootSite 1) false) :=
+    fun ⟨_, _, _, _, hk, hj, hp⟩ => a3_skelOf_partner hp hk hj
+  have hT : SkeletonTree locBR00 a3Refined a3Test := by
+    refine skeletonTree_of_star (.alt false (rootSite 0)) (fun K K' h => ?_)
+      (fun K₁ K₁' K₂ K₂' h₁ h₂ hv hC => ?_) (fun V ⟨k, hk, hV⟩ => ?_)
+    · rcases hlink h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact .inl ⟨rfl, by decide⟩
+      · exact .inr ⟨by decide, rfl⟩
+      · exact .inl ⟨rfl, by decide⟩
+      · exact .inr ⟨by decide, rfl⟩
+    · rcases hlink h₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      first
+      | exact absurd rfl hC
+      | (rcases hlink h₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+          first | exact ⟨rfl, rfl⟩ | exact absurd hv (by decide))
+    · rcases hoccurs k hk with rfl | rfl | rfl | rfl
+      · exact .inl ((vertexLabelOf_iff_of_altIn hd (fun _ h => a3_altIn_unique hd h) V).mp hV)
+      · have hV' := (vertexLabelOf_iff_of_noAlt (a3_not_altIn_test (.inl rfl)) V).mp hV
+        subst hV'
+        exact .inr ⟨_, _, ⟨0, 0, 1, 0,
+          (skelOf_iff_of_altIn (t := hatA) hd (fun _ h => a3_altIn_unique hd h) rfl _).mpr rfl,
+          (skelOf_iff_of_not_altIn (a3_not_altIn_test (.inl rfl)) _).mpr rfl,
+          ⟨_, _, rfl, rfl, (a3Link ⟨0, by decide⟩).link⟩⟩, rfl, rfl⟩
+      · have hd' := a3_altIn.mpr ⟨.inr rfl, rfl⟩
+        exact .inl ((vertexLabelOf_iff_of_altIn hd' (fun _ h => a3_altIn_unique hd' h) V).mp hV)
+      · have hV' := (vertexLabelOf_iff_of_noAlt (a3_not_altIn_test (.inr rfl)) V).mp hV
+        subst hV'
+        exact .inr ⟨_, _, ⟨0, 1, 3, 0,
+          (skelOf_iff_of_altIn (t := hatA) hd (fun _ h => a3_altIn_unique hd h) rfl _).mpr rfl,
+          (skelOf_iff_of_not_altIn (a3_not_altIn_test (.inr rfl)) _).mpr rfl,
+          a3_partnerC_y (.inl rfl)⟩, rfl, rfl⟩
+  have hapart : BundleRaysApart locBR00 a3Refined a3Test :=
+    bundleRaysApart_of_oneRay fun k d p p' b ℓ t t' hk hr hr' => by
+      have hk' := (a3_altIn.mp hk).1
+      rcases a3_rayRef hr with ⟨h₁, rfl, he⟩ | ⟨h₁, rfl, he⟩ | ⟨h₁, rfl, he⟩ | ⟨h₁, rfl, he⟩ |
+        ⟨h₁, rfl, he⟩ | ⟨h₁, rfl, he⟩ <;>
+      rcases a3_rayRef hr' with ⟨h₂, rfl, he'⟩ | ⟨h₂, rfl, he'⟩ | ⟨h₂, rfl, he'⟩ |
+        ⟨h₂, rfl, he'⟩ | ⟨h₂, rfl, he'⟩ | ⟨h₂, rfl, he'⟩ <;>
+      first
+      | rfl
+      | (exfalso; omega)
+      | (obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+         exact absurd (LocalisedStellar.siteRay_inj he').1 (by decide))
+  have hreach : BundleRaysReached locBR00 a3Refined a3Test := by
+    intro k k' d p b ℓ t hk hk' _ hr hp
+    have h₁ := (a3_altIn.mp hk).1
+    have h₂ := (a3_altIn.mp hk').1
+    rcases a3_rayRef hr with ⟨hk₀, rfl, he⟩ | ⟨hk₀, rfl, he⟩ | ⟨hk₀, rfl, he⟩ | ⟨hk₀, rfl, he⟩ |
+      ⟨hk₀, rfl, he⟩ | ⟨hk₀, rfl, he⟩ <;>
+    first
+    | (exfalso; omega)
+    | (obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+       exact .inl locBR00_caseTyped_zero)
+    | (obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+       rcases h₂ with rfl | rfl
+       · exact .inr ⟨1, hatA, rfl, 3, 0, a3_partnerC_y (.inl rfl)⟩
+       · exact .inr ⟨1, hatB, rfl, 3, 0, a3_partnerC_y (.inr rfl)⟩)
+  have hl : Labelled locBR00 a3Refined a3Test := fun k hk => by
+    rcases hoccurs k hk with rfl | rfl | rfl | rfl
+    · exact ⟨_, .inl ⟨_, a3_altIn.mpr ⟨.inl rfl, rfl⟩, rfl⟩⟩
+    · exact ⟨_, .inr ⟨fun ⟨d, h⟩ => a3_not_altIn_test (.inl rfl) d h, rfl⟩⟩
+    · exact ⟨_, .inl ⟨_, a3_altIn.mpr ⟨.inr rfl, rfl⟩, rfl⟩⟩
+    · exact ⟨_, .inr ⟨fun ⟨d, h⟩ => a3_not_altIn_test (.inr rfl) d h, rfl⟩⟩
+  have hδ : a3Diagram.CorrectSaturated := by
+    refine ⟨LinkDiagram.starOf_correct (fun x => .var x) (fun _ _ => hatA) fun i => ?_,
+      LinkDiagram.starOf_saturated (fun p ⟨j, q, hp⟩ => ?_) (fun i p ⟨j, q, hp⟩ => ?_)⟩
+    · rcases i with ⟨_ | _ | i, hi⟩
+      · show Term.subst _ (Term.underlying (plusRay (rootSite 0) hatA)) =
+          Term.subst _ (Term.underlying (minusRay (rootSite 0) hatA))
+        rw [LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_hatA,
+          LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_hatA,
+          Term.subst_of_ground ground_hatA, Term.subst_of_ground ground_hatA]
+      · show Term.subst _ (Term.underlying (minusRay (rootSite 1) hatA)) =
+          Term.subst _ (Term.underlying (plusRay (rootSite 1) X))
+        rw [LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_hatA,
+          LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_X, Term.subst_var]
+        rfl
+      · exfalso; omega
+    · rcases a3_partnerC hp with ⟨-, rfl, -, -⟩ | ⟨h, -⟩ | ⟨-, rfl, -, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
+        ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · exact ⟨⟨0, by decide⟩, rfl⟩
+      · exfalso; omega
+      · exact ⟨⟨1, by decide⟩, rfl⟩
+      all_goals exfalso; omega
+    · rcases i with ⟨_ | _ | i, hi⟩
+      · have := a3_partnerC (show PartnerC locBR00 _ 1 p j q from hp)
+        show p = 0
+        omega
+      · have := a3_partnerC (show PartnerC locBR00 _ 3 p j q from hp)
+        show p = 0
+        omega
+      · exfalso; omega
+  exact pSh_of_tree_of_labelled hU hl hapart hreach hT ⟨_, hδ⟩
+
+/-- **A3, proved** (calibration; ledger S0.universe; `fixtureA3`; VH report ll. 67–70): the
+ill-sorted `σ` fails every test (`not_psh_a3Star`), and its refinement passes
+`[−i(â)] ⊎ [+y(q)]`; so `≃_c` needs `Φ` typed. -/
+theorem fixtureA3_holds : fixtureA3 := ⟨not_psh_a3Star, psh_a3Refined⟩
 
 end Fixtures
 

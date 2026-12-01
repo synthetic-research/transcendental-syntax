@@ -515,10 +515,6 @@ theorem t7_h3c : H3c locBR00 (stars [t7Alt1, t7Alt2]) t7Test where
     have h₂ := t7_partnerC hp'
     omega
 
-/-- **`â` is a value of `B`** (calibration; ledger S0.pres). -/
-theorem isValue_hatA : IsValue b4Signature sortB hatA :=
-  InTWith.base (S := b4Signature) (c := B4Ctor.a) (us := Fin.elim0) fun i => i.elim0
-
 /-- **t7's member, in either order of its second alternative, is typed at `locBR00`**
 (calibration; ledger S0.universe). -/
 theorem t7_typed_member {l : List (Term signature)} (hl : l = t7Alt2 ∨ l = t7Alt2r) :
