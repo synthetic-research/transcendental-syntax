@@ -11,7 +11,8 @@ reconstruction in the main library. This module begins the plan's `PointTests`
 review of #474 (issuecomment-7288615250, P1) separated: the tests with a `−` ray at the site. It
 proves the target `negativeTestRejection` and the fixture `Fixtures.fixtureNegativeSingleton`, the
 review's counterexample to the unrestricted Lemma B, both stated in `CaseTyped.Targets`. Lemma B
-proper, for the tests with no `−` ray at the site (`lemmaB`), stays a target; it is IC1, in wave 2.
+proper, for the tests with no `−` ray at the site (`lemmaB`), is IC1, proved in wave 2 in
+`CaseTyped.ConsumerTests`, which imports this module.
 
 **What it proves.**
 - `negativeTestRejection_holds`: at a single case-typed site `{o : τ}`, an interface test `T` with a

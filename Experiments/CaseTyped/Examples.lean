@@ -25,8 +25,9 @@ alternative keeps its identity. So two blank stars give two classes (`('X', i)`)
 
 **What is not claimed.** The other fixtures. VH's t7 (c2), whose verdict F3 reduces to
 `pSh_of_tree` (its skeleton is a tree; only `−y(l)` of each alternative has a partner, so
-`BundleRaysApart` and `BundleRaysReached` hold), needs its partner table, H3_c and typing checked by
-hand, and its first clause, `~E`, is not F3's; it stays a statement.
+`BundleRaysApart` and `BundleRaysReached` hold), and whose first clause, `~E`, is not F3's, is
+proved in `CaseTyped.ErasureCalibration` (`Fixtures.fixtureT7c2_holds`), with its partner table,
+H3_c and typing.
 
 **Ledger** (plan §4). Scope: base. Calibration: `Fixtures.fixtureBlankPair_holds` (S0.psh; VET
 7238094827), and the fixture `Fixtures.fixtureBlankPair`, now proved. Support: the lemmas on blank

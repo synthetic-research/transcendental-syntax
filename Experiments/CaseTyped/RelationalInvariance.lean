@@ -61,8 +61,9 @@ ll. 349–355), with VH's repairs (VH report ll. 40–72, 275–283).
 in `CaseTyped.RefinementCounterexamples`).
 - *The target pair in `𝒰_c`* (`PairUniverseCore`). A1: `σ = [+d1(u), +d2(u)]` and its refinement
   at `u` correspond (one star for two, positions kept, the same partners and ground tuples, and
-  the labels' bijection), the source pair is in `𝒰_c` and passes, but in the target each copy is
-  an alternative of two splits, so H3_c (i) fails. A1b: the refinement's split at `d2` has
+  the labels' bijection: `Fixtures.a1Correspondence`, in `CaseTyped.TreeCalibration`), the source
+  pair is in `𝒰_c` and passes, but in the target each copy is an alternative of two splits, so
+  H3_c (i) fails. A1b: the refinement's split at `d2` has
   unifiable guards, H3_c (i) again. In η-ref these are `NewSplit.onlyGuard` and the source of
   `NewSplit.disjoint`.
 - *A skeleton-preserving bijection* (the clauses `vertexLabel` and `endLabel`). A2: refining

@@ -17,7 +17,8 @@ of the repaired η-ref.
   `σ = [+d1(u), +d2(u)]` fails every test, `[−d1(â)] ⊎ [−d2(â)]` included: each copy is an
   alternative of two splits, so H3_c's clause (i) fails (`Fixtures.not_splitsWellShaped_a1Refined`).
   The source pair corresponds to the refined one ray for ray (one star for two, the same partners
-  and ground tuples, the labels kept apart), so A1 shows that RIT needs the target pair in `𝒰_c`
+  and ground tuples, the labels kept apart; `Fixtures.a1Correspondence`, in
+  `CaseTyped.TreeCalibration`), so A1 shows that RIT needs the target pair in `𝒰_c`
   (`RelationalCorrespondence.psh_of`), and the repaired η-ref its `NewSplit.onlyGuard`.
 - `Fixtures.fixtureA1b_holds` (A1b): the refinement of `[+d1(u), +d2(v)]` at `u` fails every test,
   by H3_c (i) again; it breaks the same clause of `NewSplit` (`σ` has `+` rays at two case-typed
@@ -35,10 +36,10 @@ of the repaired η-ref.
   ill-sorted star has none.
 
 **What is not proved here.** The positive halves of the fixtures: that `σ` passes `T` in A1 and A2,
-and that A3's refinement passes its test. They need the classification of all correct saturated
-diagrams of a concrete pair, which is wave 2's (F3's tree lemma gives one class on a tree
-skeleton). So `Fixtures.fixtureA1`, `fixtureA2` and `fixtureA3` stay targets; `fixtureA1b`, which
-is negative only, is proved.
+and that A3's refinement passes its test. `CaseTyped.TreeCalibration` proves them through F3's
+tree lemma (each skeleton is a tree), and with them the fixtures `Fixtures.fixtureA1`, `fixtureA2`
+and `fixtureA3` (`Fixtures.fixtureA1_holds` and its twins); `fixtureA1b`, which is negative only,
+is proved here.
 
 **Choices made here.** None: these are proofs about the definitions of `CaseTyped.Targets`,
 unchanged.
