@@ -48,8 +48,9 @@ of `CaseTyped.Targets`.
     (`sizedType`, `length_genValues_sizedType`, `exists_enumeratesValues`).
 - *The target*: `arrowCategoryEquivFinSet_holds`.
 - *Objects are syntax* (calibration): two generated types with as many values are isomorphic in
-  `M_c^gen` (`isomorphic_of_length_genValues_eq`), and `(1 + 1) + 1` and `1 + (1 + 1)` are two
-  distinct objects, isomorphic (`sumAssoc_isomorphic`).
+  `M_c^gen` (`isomorphic_of_length_genValues_eq`), through the pairing of their lists of values
+  position by position (`valuePairing`, `valueFunction_valuePairing`, `valuePairing_comp_iff`), and
+  `(1 + 1) + 1` and `1 + (1 + 1)` are two distinct objects, isomorphic (`sumAssoc_isomorphic`).
 
 **Source contract.** The #58 records by comment id, and the reports of the Gate 0 notes, cited by
 the plan's labels (§0).
@@ -106,7 +107,8 @@ composites uses `Classical.choice` through `CompositeExecution` (`SiteRelocation
 `isomorphic_of_length_genValues_eq` and `sumAssoc_isomorphic`. Choice-free: the typing lemmas
 (`arrowLocation_congr` to `caseArrow_arrowTyping_iff`, but `compositeExecution_cutAtom`),
 `enumeratesValues_genValues`, `length_genValues_pos`, `arrowRel_identity`, `sizedType`,
-`length_genValues_sizedType` and `exists_enumeratesValues`.
+`length_genValues_sizedType`, `exists_enumeratesValues`, `valuePairing`,
+`valueFunction_valuePairing` and `valuePairing_comp_iff`.
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowCategoryEquivFinSet_holds` (G1.cmor,
 given S0.*, S1.wire and L.hMGU); `valueFunction_arrowRel`, `caseArrow_groundSplit_values`,
@@ -117,9 +119,9 @@ and S1.wire for the last), and `exists_enumeratesValues` (G1.cmor, given S0.sort
 `composite_congr_arrowTyping`, `units_arrowTyping` and `assoc_arrowTyping` (G1.comp, given S0.*
 and S1.wire). Calibration: `sumAssoc_isomorphic` (G1.cmor, proved). Support, proved: the typing
 lemmas (S0.sequent; `compositeExecution_cutAtom` S0.exec), `arrowRel_identity` (S0.sequent),
-`enumeratesValues_genValues`, `length_genValues_pos` and `length_genValues_sizedType` (S0.pres),
-`sizedType` (S0.sorts), and the finite choice `exists_fun_of_forall_mem` (no item). Supplied here:
-nothing.
+`enumeratesValues_genValues`, `length_genValues_pos`, `length_genValues_sizedType`,
+`valuePairing`, `valueFunction_valuePairing` and `valuePairing_comp_iff` (S0.pres), `sizedType`
+(S0.sorts), and the finite choice `exists_fun_of_forall_mem` (no item). Supplied here: nothing.
 
 **Imports.** `CaseTyped.Composition`, for D-3's targets (`compositionExecutions_holds`,
 `compositionLemmaA_holds`, `compositionCongr_holds`, `compositionUnits_holds`,

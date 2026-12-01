@@ -100,7 +100,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   composition the operational `CompositeExecution`, which exists under `HMGU`, and its identities
   `[+i(x), −o(x)]`; and its comparison with the finite nonempty sets, the oracle
   (`EnumeratesValues`, `ValueFunction`): `A ↦ V_A` and `[f] ↦ R_f`, a functor that is faithful,
-  full and essentially surjective. Stated after the review of #496, before its proof.
+  full and essentially surjective. Stated after the review of #496, before its proof; proved in
+  `CaseTyped.ArrowCategory` (`arrowCategoryEquivFinSet_holds`).
 
 **The role swaps** (G0.roles, an addition: the review of #474, its P1 gate requirement), stated
 before any proof wave relies on the transported sequent convention: `polarGalois`, the negations by
@@ -243,7 +244,8 @@ D-3 proves the five composition targets, `compositionExecutions`, `compositionLe
 generated types, the statements' scope.
 D-5's targets and fixtures are statements only: no proof of them exists, and none is
 claimed. `arrowCategoryEquivFinSet`, the base follow-up `M_c^gen ≃ FinSet_{≠∅}`, is stated after
-the review of #496, before its proof. Nor are DT's counting form of the criterion (every fresh
+the review of #496 and proved in `CaseTyped.ArrowCategory`, at the generated types, the
+statement's scope. Nor are DT's counting form of the criterion (every fresh
 variable of a one-value sort, DT report l. 286), the `×` form beyond R_c shape, VDT's minimality of
 `P` (an enumeration), or `Adm(A, B)` as a definition of its own.
 
@@ -258,17 +260,18 @@ uses it through `WiredCutExecution` and `SiteRelocation.relocate`; `arrowTyping`
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
 `CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
 `CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness`,
-`CaseTyped.CopyLaw`, `CaseTyped.Members`, `CaseTyped.Realisation` or `CaseTyped.Composition` proves
-them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved), `copoints` (G0.copoints,
-proved), `typeMembers` (G0.members, proved), `biorthogonalFormula` (G0.biorth, proved),
-`memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated at the base, proved),
-`equivCIffRel` (G1.eqc, proved), `partialMapsRealised` and `arrowMembersRcShaped` (G1.rel, both
-proved), `copyLaw` and `copyLawExecutions` (G1.D4, both proved), `copyLawProduct`,
-`copyLawProductExecutions`, `copyLawLiteral` and `copyLawLiteralErased` (G1.D4, D-5, stated),
-`dEqualsDc` (G0.DDc), `compositionExecutions`, `compositionLemmaA`, `compositionCongr`,
-`compositionUnits` and `compositionAssoc` (G1.comp, all proved), `arrowCategoryEquivFinSet`
-(G1.cmor, stated), and `polarGalois`, `pshSymm`,
-`b18TestFamilies` and `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles).
+`CaseTyped.CopyLaw`, `CaseTyped.Members`, `CaseTyped.Realisation`, `CaseTyped.Composition` or
+`CaseTyped.ArrowCategory` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both
+proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved),
+`biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved),
+`exactness` (G3.exact, stated at the base, proved), `equivCIffRel` (G1.eqc, proved),
+`partialMapsRealised` and `arrowMembersRcShaped` (G1.rel, both proved), `copyLaw` and
+`copyLawExecutions` (G1.D4, both proved), `copyLawProduct`, `copyLawProductExecutions`,
+`copyLawLiteral` and `copyLawLiteralErased` (G1.D4, D-5, stated), `dEqualsDc` (G0.DDc),
+`compositionExecutions`, `compositionLemmaA`, `compositionCongr`, `compositionUnits` and
+`compositionAssoc` (G1.comp, all proved), `arrowCategoryEquivFinSet` (G1.cmor, proved), and
+`polarGalois`, `pshSymm`, `b18TestFamilies` and `arrowSequentTests` (proved), `interpDualC` and
+`testsDualC` (G0.roles).
 Calibrations: the fixtures and their constellations, `fixtureNegativeSingleton`,
 `fixtureBlankPair`, `fixtureA1`, `fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`,
 `fixtureT7c2`, `fixtureTwoRaysCountTwice`, `fixtureLemmaBCounts`, `fixtureLemmaBVerdicts` and
@@ -986,7 +989,8 @@ def ValueFunction (A B : CaseSort genSignature.Base)
     (∀ x, IsValue genSignature A x → ∃ y, R x y) ∧ ∀ x y y', R x y → R x y' → y = y'
 
 /-- **`M_c^gen ≃ FinSet_{≠∅}`: the category of case-defined arrows, and its comparison with the
-finite nonempty sets** (target; ledger G1.cmor, the synthesis's "the comonoid morphisms as the
+finite nonempty sets** (target, proved in `CaseTyped.ArrowCategory`:
+`arrowCategoryEquivFinSet_holds`; ledger G1.cmor, the synthesis's "the comonoid morphisms as the
 functions" (7240184179 §4, l. 72), which the DT/GC record states as "The comonoid morphisms are
 exactly the functions, and they form M_c^gen" (7236434619 §2, l. 86); TS record 7229504670,
 l. 73: "The comparison functor to FinSet is
