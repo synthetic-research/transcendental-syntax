@@ -45,7 +45,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   D1-c; the review of #488, §3): every nonempty partial map from `V_A` to `Real⁺(B)`, presented by
   a nonempty list of distinct closed values of `A` with a term of `T_B` at each, is the relation
   `R_f` of a non-empty R_c-shaped candidate. Stated in wave 4, with a nonempty domain, before its
-  proof, as the review asks.
+  proof, as the review asks; proved in wave 4, in `CaseTyped.Realisation`
+  (`partialMapsRealised_holds`), by DT's ground split.
 - `copyLaw` (D-4; G1.D4; DT/GC record §1, as VDT corrects it, 7238091634): copy, in `⅋` form, up to
   `≃_c` iff every fibre of `R_f` has at most one element; discard iff exhaustive. Proved in wave 3,
   in `CaseTyped.CopyLaw` (`copyLaw_holds`), for every execution of each cut.
@@ -133,18 +134,19 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
 `CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types, and
 `exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
-scope.
+scope. Wave 4 proves `partialMapsRealised`, in `CaseTyped.Realisation`, at the generated types, the
+statement's scope.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
 `CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
-`CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness` or
-`CaseTyped.CopyLaw` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both proved),
-`copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
-(G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
-at the base, proved), `equivCIffRel` (G1.eqc, proved), `partialMapsRealised` (G1.rel), `copyLaw`
-and `copyLawExecutions` (G1.D4, both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
-`pshSymm`, `b18TestFamilies` and
+`CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness`,
+`CaseTyped.CopyLaw` or `CaseTyped.Realisation` proves them): `lemmaB` and `negativeTestRejection`
+(G0.lemmaB, both proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved),
+`biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved),
+`exactness` (G3.exact, stated at the base, proved), `equivCIffRel` (G1.eqc, proved),
+`partialMapsRealised` (G1.rel, proved), `copyLaw` and `copyLawExecutions` (G1.D4, both proved),
+`dEqualsDc` (G0.DDc), and `polarGalois`, `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
 `fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`,
@@ -329,7 +331,8 @@ def equivCIffRel : Prop :=
           ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)
 
 /-- **D1-c, its second half: every nonempty partial map `V_A ⇀ Real⁺(B)` is the relation of a
-candidate** (target; ledger G1.rel; DT report l. 16, "Real⁺(B) = {⟦t⟧ : t ∈ T_B}", and §1.5,
+candidate** (target, proved in `CaseTyped.Realisation`: `partialMapsRealised_holds`, by DT's ground
+split; ledger G1.rel; DT report l. 16, "Real⁺(B) = {⟦t⟧ : t ∈ T_B}", and §1.5,
 ll. 221–222, Corollary D1-c: "Member classes correspond to total maps V_A → Real⁺(B), realised by
 ground splits with t_c chosen so that ⟦t_c⟧ = φ(c). Candidate classes correspond to partial maps";
 DT/GC record 7236434619 §1; VDT report, claim 3, ll. 152–182; the review of #488, §3, "P2 /
