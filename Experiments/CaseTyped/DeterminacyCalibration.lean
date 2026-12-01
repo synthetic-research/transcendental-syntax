@@ -58,8 +58,10 @@ none.
 nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.DeterminacyCriterion`, for D4's arms (`ArrowRelTotalFunction`,
-`functional_of_rcAdmissible`); through it `CaseTyped.FreshNormalisation` (`rcShaped_of_arrowShape`,
-`freshNormal`, `rcAdmissible_freshNormal`, `equivC_freshNormal`, `oneValueSort_iff_unitLike`),
+`functional_of_rcAdmissible`); through it `CaseTyped.FreshNormalisation` (`freshNormal`,
+`rcAdmissible_freshNormal`, `equivC_freshNormal`, `oneValueSort_iff_unitLike`),
+`CaseTyped.ArrowPlacement` (`rcShaped_of_arrowShape`, moved there from
+`CaseTyped.FreshNormalisation`),
 `CaseTyped.FreshVariables` (`FreshOutputsOneValue`, `copyLaw_iff_freshOutputsOneValue`),
 `CaseTyped.CopyLaw` (`copyLaw_holds`) and IC6's `CaseTyped.InternalCompleteness`
 (`memberIffExhaustive_holds`). No calibration module of another wave is imported.
