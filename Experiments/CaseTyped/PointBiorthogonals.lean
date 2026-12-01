@@ -651,6 +651,17 @@ The TFa record's example of IC4, `pair(v, v)` separated from `pair(v, w)`, holds
 `v` and `w` has two closed values, and fails at a singleton sort. Both cases, from
 `equivC_point_iff`. -/
 
+/-- **`⋆` is the only value of `1`** (support; ledger S0.pres), at any signature. -/
+theorem eq_unitTerm_of_isValue_one {v : Term signature} (h : IsValue S .one v) : v = unitTerm := by
+  cases h with
+  | var hv => exact hv.elim
+  | unit => rfl
+
+/-- **`pair` is injective** (support; ledger L.encoding). -/
+theorem pairTerm_inj {u v u' v' : Term signature} (h : pairTerm u v = pairTerm u' v') :
+    u = u' ∧ v = v' :=
+  dot_inj (ctorTerm_inj (GenCtor.six_le_symbol .pair) h).2
+
 namespace Fixtures
 
 /-- **The generated type `1 × 1`** (calibration; ledger S0.sorts). -/
@@ -693,18 +704,6 @@ theorem inT_pairVV (σ : CaseSort genSignature.Base) :
 theorem inT_pairVW (σ : CaseSort genSignature.Base) :
     InT genSignature (ctxVW σ) (.prod σ σ) pairVW :=
   .pair (.var ⟨ctxVW_zero σ, sortInhabited_gen σ⟩) (.var ⟨ctxVW_one σ, sortInhabited_gen σ⟩)
-
-/-- **`⋆` is the only value of `1`** (calibration; ledger S0.pres). -/
-theorem eq_unitTerm_of_isValue_one {v : Term signature} (h : IsValue genSignature .one v) :
-    v = unitTerm := by
-  cases h with
-  | var hv => exact hv.elim
-  | unit => rfl
-
-/-- **`pair` is injective** (calibration; ledger L.encoding). -/
-theorem pairTerm_inj {u v u' v' : Term signature} (h : pairTerm u v = pairTerm u' v') :
-    u = u' ∧ v = v' :=
-  dot_inj (ctorTerm_inj (GenCtor.six_le_symbol .pair) h).2
 
 /-- **At `1 × 1`, both instance sets are `{pair(⋆, ⋆)}`** (calibration; ledger S0.pres). -/
 theorem instanceSet_oneOne_iff {t : Term signature} (ht : t = pairVV ∨ t = pairVW)

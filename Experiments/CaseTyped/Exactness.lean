@@ -954,4 +954,367 @@ theorem not_repeatsInfiniteVar_of_complements (hB : BasesInhabited S)
 
 end RepeatedVariable
 
+/-! ## Linear patterns, their meets and their complements ((iii) ⇒ (ii))
+
+VIF report §1.1, ll. 57–64: "Complement of a linear term c(p₁,…,p_k): the other constructors with
+fresh arguments, together with, for each i, c(p₁,…,p_{i−1}, q, fresh…) for q in the complement of
+p_i. The pieces are linear, disjoint and finitely many. […] Intersections: the mgu of two linear
+terms renamed apart binds each variable to a subterm of the other term, whose variables occur once,
+so the result is linear. Distributing intersections over disjoint unions preserves disjointness."
+Here a linear pattern is a term whose variables are anonymous (`LPat.wild σ`, any value of `σ`),
+with a pattern for the empty set (`LPat.void`), so that the meet of two patterns is again one. -/
+
+/-- **A linear pattern** (support; ledger G3.exact): a term of the sources whose variables are
+anonymous, each standing for any value of its sort, and the empty pattern. -/
+inductive LPat (S : SortSignature) : Type where
+  /-- Any value of `σ`. -/
+  | wild (σ : CaseSort S.Base)
+  /-- No value. -/
+  | void
+  /-- `⋆`. -/
+  | unit
+  /-- `inl(p)`. -/
+  | inl (p : LPat S)
+  /-- `inr(p)`. -/
+  | inr (p : LPat S)
+  /-- `pair(p, q)`. -/
+  | pair (p q : LPat S)
+  /-- A base constructor applied to patterns. -/
+  | base (c : S.Ctor) (ps : Fin (S.args c).length → LPat S)
+
+namespace LPat
+
+/-- **The values a pattern stands for** (support; ledger G3.exact). -/
+def Sem : LPat S → Term signature → Prop
+  | .wild σ, v => IsValue S σ v
+  | .void, _ => False
+  | .unit, v => v = unitTerm
+  | .inl p, v => ∃ a, v = inlTerm a ∧ p.Sem a
+  | .inr p, v => ∃ a, v = inrTerm a ∧ p.Sem a
+  | .pair p q, v => ∃ a b, v = pairTerm a b ∧ p.Sem a ∧ q.Sem b
+  | .base c ps, v => ∃ as : Fin (S.args c).length → Term signature,
+      v = baseTerm S c as ∧ ∀ i, (ps i).Sem (as i)
+
+/-- **A pattern of sort `σ`** (support; ledger G3.exact). -/
+inductive HasSort : LPat S → CaseSort S.Base → Prop where
+  /-- Any value of `σ`. -/
+  | wild (σ : CaseSort S.Base) : HasSort (.wild σ) σ
+  /-- The empty pattern, at every sort. -/
+  | void (σ : CaseSort S.Base) : HasSort .void σ
+  /-- `⋆ : 1`. -/
+  | unit : HasSort .unit .one
+  /-- `inl(p) : a + b`. -/
+  | inl {p : LPat S} {a b : CaseSort S.Base} : HasSort p a → HasSort (.inl p) (.sum a b)
+  /-- `inr(p) : a + b`. -/
+  | inr {p : LPat S} {a b : CaseSort S.Base} : HasSort p b → HasSort (.inr p) (.sum a b)
+  /-- `pair(p, q) : a × b`. -/
+  | pair {p q : LPat S} {a b : CaseSort S.Base} :
+      HasSort p a → HasSort q b → HasSort (.pair p q) (.prod a b)
+  /-- A base constructor at its arguments' sorts. -/
+  | base {c : S.Ctor} {ps : Fin (S.args c).length → LPat S} :
+      (∀ i, HasSort (ps i) ((S.args c).get i)) → HasSort (.base c ps) (.base (S.result c))
+
+/-- **Disjoint patterns** (support; ledger G3.exact): no value of both. -/
+def Disj (P Q : LPat S) : Prop := ∀ v, ¬ (P.Sem v ∧ Q.Sem v)
+
+/-- **A pattern of sort `σ` stands for values of `σ`** (support; ledger G3.exact). -/
+theorem HasSort.isValue {p : LPat S} {σ : CaseSort S.Base} (hp : p.HasSort σ) :
+    ∀ {v}, p.Sem v → IsValue S σ v := by
+  induction hp with
+  | wild σ => exact fun h => h
+  | void σ => exact fun h => h.elim
+  | unit => intro v h; subst h; exact .unit
+  | inl _ ih => rintro v ⟨a, rfl, h⟩; exact .inl (ih h)
+  | inr _ ih => rintro v ⟨a, rfl, h⟩; exact .inr (ih h)
+  | pair _ _ ih₁ ih₂ => rintro v ⟨a, b, rfl, h₁, h₂⟩; exact .pair (ih₁ h₁) (ih₂ h₂)
+  | base _ ih => rintro v ⟨as, rfl, h⟩; exact .base fun i => ih i (h i)
+
+end LPat
+
+/-! ### Values by their head -/
+
+section ValueInversion
+
+theorem isValue_sum_inv {a b : CaseSort S.Base} {v : Term signature}
+    (h : IsValue S (.sum a b) v) :
+    (∃ u, v = inlTerm u ∧ IsValue S a u) ∨ (∃ u, v = inrTerm u ∧ IsValue S b u) := by
+  cases h with
+  | var hv => exact hv.elim
+  | inl hu => exact .inl ⟨_, rfl, hu⟩
+  | inr hu => exact .inr ⟨_, rfl, hu⟩
+
+theorem isValue_prod_inv {a b : CaseSort S.Base} {v : Term signature}
+    (h : IsValue S (.prod a b) v) : ∃ u w, v = pairTerm u w ∧ IsValue S a u ∧ IsValue S b w := by
+  cases h with
+  | var hv => exact hv.elim
+  | pair hu hw => exact ⟨_, _, rfl, hu, hw⟩
+
+theorem isValue_base_inv {β : S.Base} {v : Term signature} (h : IsValue S (.base β) v) :
+    ∃ (c : S.Ctor) (us : Fin (S.args c).length → Term signature), S.result c = β ∧
+      v = baseTerm S c us ∧ ∀ i, IsValue S ((S.args c).get i) (us i) := by
+  cases h with
+  | var hv => exact hv.elim
+  | base hus => exact ⟨_, _, rfl, rfl, hus⟩
+
+theorem inlTerm_inj {u u' : Term signature} (h : inlTerm u = inlTerm u') : u = u' :=
+  (ctorTerm_inj (GenCtor.six_le_symbol .inl) h).2
+
+theorem inrTerm_inj {u u' : Term signature} (h : inrTerm u = inrTerm u') : u = u' :=
+  (ctorTerm_inj (GenCtor.six_le_symbol .inr) h).2
+
+theorem inlTerm_ne_inrTerm {u u' : Term signature} : inlTerm u ≠ inrTerm u' := fun h =>
+  absurd (ctorTerm_inj (GenCtor.six_le_symbol .inr) h).1 (by decide)
+
+theorem baseTerm_ctor_eq {c c' : S.Ctor} {as : Fin (S.args c).length → Term signature}
+    {bs : Fin (S.args c').length → Term signature} (h : baseTerm S c as = baseTerm S c' bs) :
+    c = c' :=
+  S.code_injective (baseSymbol_injective (ctorTerm_inj (six_le_baseSymbol _) h).1)
+
+theorem baseTerm_args_eq {c : S.Ctor} {as bs : Fin (S.args c).length → Term signature}
+    (h : baseTerm S c as = baseTerm S c bs) : as = bs :=
+  argsTerm_injective _ (ctorTerm_inj (six_le_baseSymbol _) h).2
+
+theorem isValue_inl_inv {a b : CaseSort S.Base} {u : Term signature}
+    (h : IsValue S (.sum a b) (inlTerm u)) : IsValue S a u := by
+  rcases isValue_sum_inv h with ⟨u', e, h'⟩ | ⟨u', e, _⟩
+  · rwa [inlTerm_inj e]
+  · exact absurd e inlTerm_ne_inrTerm
+
+theorem isValue_inr_inv {a b : CaseSort S.Base} {u : Term signature}
+    (h : IsValue S (.sum a b) (inrTerm u)) : IsValue S b u := by
+  rcases isValue_sum_inv h with ⟨u', e, _⟩ | ⟨u', e, h'⟩
+  · exact absurd e.symm inlTerm_ne_inrTerm
+  · rwa [inrTerm_inj e]
+
+theorem isValue_pair_inv {a b : CaseSort S.Base} {u w : Term signature}
+    (h : IsValue S (.prod a b) (pairTerm u w)) : IsValue S a u ∧ IsValue S b w := by
+  obtain ⟨u', w', e, hu, hw⟩ := isValue_prod_inv h
+  obtain ⟨rfl, rfl⟩ := pairTerm_inj e
+  exact ⟨hu, hw⟩
+
+theorem isValue_baseTerm_inv {c : S.Ctor} {us : Fin (S.args c).length → Term signature}
+    (h : IsValue S (.base (S.result c)) (baseTerm S c us)) :
+    ∀ i, IsValue S ((S.args c).get i) (us i) := by
+  obtain ⟨c', us', -, e, hus⟩ := isValue_base_inv h
+  cases baseTerm_ctor_eq e
+  cases baseTerm_args_eq e
+  exact hus
+
+end ValueInversion
+
+namespace LPat
+
+/-! ### The meet of two patterns -/
+
+open Classical in
+/-- **The meet of two patterns** (support; ledger G3.exact): the pattern of their common values
+(`LPat.sem_meet`), `void` where their heads clash. -/
+noncomputable def meet : LPat S → LPat S → LPat S
+  | .wild _, q => q
+  | .void, _ => .void
+  | .unit, q => match q with
+      | .wild _ => .unit
+      | .unit => .unit
+      | _ => .void
+  | .inl p, q => match q with
+      | .wild _ => .inl p
+      | .inl q' => .inl (meet p q')
+      | _ => .void
+  | .inr p, q => match q with
+      | .wild _ => .inr p
+      | .inr q' => .inr (meet p q')
+      | _ => .void
+  | .pair p₁ p₂, q => match q with
+      | .wild _ => .pair p₁ p₂
+      | .pair q₁ q₂ => .pair (meet p₁ q₁) (meet p₂ q₂)
+      | _ => .void
+  | .base c ps, q => match q with
+      | .wild _ => .base c ps
+      | .base c' qs => if h : c = c' then
+          .base c fun i => meet (ps i) (qs (Fin.cast (by rw [h]) i)) else .void
+      | _ => .void
+
+theorem meet_base_self (c : S.Ctor) (ps qs : Fin (S.args c).length → LPat S) :
+    (LPat.base c ps).meet (.base c qs) = .base c fun i => (ps i).meet (qs i) :=
+  dite_eq_left rfl
+
+theorem meet_base_ne {c c' : S.Ctor} (h : c ≠ c') (ps : Fin (S.args c).length → LPat S)
+    (qs : Fin (S.args c').length → LPat S) : (LPat.base c ps).meet (.base c' qs) = .void :=
+  dite_eq_right h
+
+/-- **The meet stands for the common values** (support; ledger G3.exact), on values of the sort. -/
+theorem sem_meet {σ : CaseSort S.Base} {p : LPat S} (hp : p.HasSort σ) :
+    ∀ {q : LPat S}, q.HasSort σ → ∀ {v : Term signature}, IsValue S σ v →
+      ((p.meet q).Sem v ↔ p.Sem v ∧ q.Sem v) := by
+  induction hp with
+  | wild σ => exact fun _ v hv => ⟨fun h => ⟨hv, h⟩, fun h => h.2⟩
+  | void σ => exact fun _ _ _ => ⟨False.elim, fun h => h.1⟩
+  | unit =>
+      intro q hq v hv
+      cases q with
+      | wild σ' => cases hq; exact ⟨fun h => ⟨h, hv⟩, fun h => h.1⟩
+      | void => exact ⟨False.elim, fun h => h.2⟩
+      | unit => exact ⟨fun h => ⟨h, h⟩, fun h => h.1⟩
+      | inl _ => cases hq
+      | inr _ => cases hq
+      | pair _ _ => cases hq
+      | base _ _ => cases hq
+  | @inl p a b _ ih =>
+      intro q hq v hv
+      cases q with
+      | wild σ' => cases hq; exact ⟨fun h => ⟨h, hv⟩, fun h => h.1⟩
+      | void => exact ⟨False.elim, fun h => h.2⟩
+      | inl q' =>
+          cases hq with
+          | inl hq' =>
+              refine ⟨fun ⟨u, e, hu⟩ => ?_, fun ⟨⟨u, e, hu⟩, ⟨u', e', hu'⟩⟩ => ?_⟩
+              · subst e
+                have h := (ih hq' (isValue_inl_inv hv)).mp hu
+                exact ⟨⟨u, rfl, h.1⟩, ⟨u, rfl, h.2⟩⟩
+              · subst e
+                cases inlTerm_inj e'
+                exact ⟨u, rfl, (ih hq' (isValue_inl_inv hv)).mpr ⟨hu, hu'⟩⟩
+      | inr _ =>
+          exact ⟨False.elim, fun ⟨⟨_, e, _⟩, ⟨_, e', _⟩⟩ => inlTerm_ne_inrTerm (e.symm.trans e')⟩
+      | unit => cases hq
+      | pair _ _ => cases hq
+      | base _ _ => cases hq
+  | @inr p a b _ ih =>
+      intro q hq v hv
+      cases q with
+      | wild σ' => cases hq; exact ⟨fun h => ⟨h, hv⟩, fun h => h.1⟩
+      | void => exact ⟨False.elim, fun h => h.2⟩
+      | inr q' =>
+          cases hq with
+          | inr hq' =>
+              refine ⟨fun ⟨u, e, hu⟩ => ?_, fun ⟨⟨u, e, hu⟩, ⟨u', e', hu'⟩⟩ => ?_⟩
+              · subst e
+                have h := (ih hq' (isValue_inr_inv hv)).mp hu
+                exact ⟨⟨u, rfl, h.1⟩, ⟨u, rfl, h.2⟩⟩
+              · subst e
+                cases inrTerm_inj e'
+                exact ⟨u, rfl, (ih hq' (isValue_inr_inv hv)).mpr ⟨hu, hu'⟩⟩
+      | inl _ =>
+          exact ⟨False.elim, fun ⟨⟨_, e, _⟩, ⟨_, e', _⟩⟩ => inlTerm_ne_inrTerm (e'.symm.trans e)⟩
+      | unit => cases hq
+      | pair _ _ => cases hq
+      | base _ _ => cases hq
+  | @pair p₁ p₂ a b _ _ ih₁ ih₂ =>
+      intro q hq v hv
+      cases q with
+      | wild σ' => cases hq; exact ⟨fun h => ⟨h, hv⟩, fun h => h.1⟩
+      | void => exact ⟨False.elim, fun h => h.2⟩
+      | pair q₁ q₂ =>
+          cases hq with
+          | pair hq₁ hq₂ =>
+              refine ⟨fun ⟨u, w, e, hu, hw⟩ => ?_,
+                fun ⟨⟨u, w, e, hu, hw⟩, ⟨u', w', e', hu', hw'⟩⟩ => ?_⟩
+              · subst e
+                have hv' := isValue_pair_inv hv
+                have h₁ := (ih₁ hq₁ hv'.1).mp hu
+                have h₂ := (ih₂ hq₂ hv'.2).mp hw
+                exact ⟨⟨u, w, rfl, h₁.1, h₂.1⟩, ⟨u, w, rfl, h₁.2, h₂.2⟩⟩
+              · subst e
+                obtain ⟨rfl, rfl⟩ := pairTerm_inj e'
+                have hv' := isValue_pair_inv hv
+                exact ⟨u, w, rfl, (ih₁ hq₁ hv'.1).mpr ⟨hu, hu'⟩, (ih₂ hq₂ hv'.2).mpr ⟨hw, hw'⟩⟩
+      | unit => cases hq
+      | inl _ => cases hq
+      | inr _ => cases hq
+      | base _ _ => cases hq
+  | @base c ps _ ih =>
+      intro q hq v hv
+      cases q with
+      | wild σ' => cases hq; exact ⟨fun h => ⟨h, hv⟩, fun h => h.1⟩
+      | void => exact ⟨False.elim, fun h => h.2⟩
+      | base c' qs =>
+          by_cases hcc : c = c'
+          · subst hcc
+            cases hq with
+            | base hqs =>
+                rw [meet_base_self]
+                refine ⟨fun ⟨as, e, has⟩ => ?_, fun ⟨⟨as, e, h₁⟩, ⟨bs, e', h₂⟩⟩ => ?_⟩
+                · subst e
+                  have hv' := isValue_baseTerm_inv hv
+                  exact ⟨⟨as, rfl, fun i => ((ih i (hqs i) (hv' i)).mp (has i)).1⟩,
+                    ⟨as, rfl, fun i => ((ih i (hqs i) (hv' i)).mp (has i)).2⟩⟩
+                · subst e
+                  cases baseTerm_args_eq e'
+                  have hv' := isValue_baseTerm_inv hv
+                  exact ⟨as, rfl, fun i => (ih i (hqs i) (hv' i)).mpr ⟨h₁ i, h₂ i⟩⟩
+          · rw [meet_base_ne hcc]
+            exact ⟨False.elim, fun ⟨⟨_, e, _⟩, ⟨_, e', _⟩⟩ =>
+              hcc (baseTerm_ctor_eq (e.symm.trans e'))⟩
+      | unit => cases hq
+      | inl _ => cases hq
+      | inr _ => cases hq
+      | pair _ _ => cases hq
+
+/-- **The meet keeps the sort** (support; ledger G3.exact). -/
+theorem hasSort_meet {σ : CaseSort S.Base} {p : LPat S} (hp : p.HasSort σ) :
+    ∀ {q : LPat S}, q.HasSort σ → (p.meet q).HasSort σ := by
+  induction hp with
+  | wild σ => exact fun hq => hq
+  | void σ => exact fun _ => .void σ
+  | unit =>
+      intro q hq
+      cases q with
+      | wild _ => cases hq; exact .unit
+      | void => exact .void _
+      | unit => exact .unit
+      | inl _ => cases hq
+      | inr _ => cases hq
+      | pair _ _ => cases hq
+      | base _ _ => cases hq
+  | @inl p a b hp' ih =>
+      intro q hq
+      cases q with
+      | wild _ => cases hq; exact .inl hp'
+      | void => exact .void _
+      | inl q' => cases hq with | inl hq' => exact .inl (ih hq')
+      | inr _ => exact .void _
+      | unit => cases hq
+      | pair _ _ => cases hq
+      | base _ _ => cases hq
+  | @inr p a b hp' ih =>
+      intro q hq
+      cases q with
+      | wild _ => cases hq; exact .inr hp'
+      | void => exact .void _
+      | inr q' => cases hq with | inr hq' => exact .inr (ih hq')
+      | inl _ => exact .void _
+      | unit => cases hq
+      | pair _ _ => cases hq
+      | base _ _ => cases hq
+  | @pair p₁ p₂ a b hp₁ hp₂ ih₁ ih₂ =>
+      intro q hq
+      cases q with
+      | wild _ => cases hq; exact .pair hp₁ hp₂
+      | void => exact .void _
+      | pair q₁ q₂ => cases hq with | pair hq₁ hq₂ => exact .pair (ih₁ hq₁) (ih₂ hq₂)
+      | unit => cases hq
+      | inl _ => cases hq
+      | inr _ => cases hq
+      | base _ _ => cases hq
+  | @base c ps hps ih =>
+      intro q hq
+      cases q with
+      | wild _ => cases hq; exact .base hps
+      | void => exact .void _
+      | base c' qs =>
+          by_cases hcc : c = c'
+          · subst hcc
+            cases hq with
+            | base hqs =>
+                rw [meet_base_self]
+                exact .base fun i => ih i (hqs i)
+          · rw [meet_base_ne hcc]
+            exact .void _
+      | unit => cases hq
+      | inl _ => cases hq
+      | inr _ => cases hq
+      | pair _ _ => cases hq
+
+end LPat
+
 end TranscendentalSyntax.MLL.CaseTyped
