@@ -162,7 +162,8 @@ theorem arrow_typed_proj (hA : κ a = some A) (hB : κ b = some B)
     (∀ p π, f.rayRef k p = some (LocalisedStellar.siteRay true (.address (0, [])) π) →
       InT S Γ A π) ∧
     ∀ p x, f.rayRef k p = some x →
-      (∀ π, x ≠ LocalisedStellar.siteRay true (.address (0, [])) π) → RayTyped S (projLoc A B) Γ x := by
+      (∀ π, x ≠ LocalisedStellar.siteRay true (.address (0, [])) π) →
+        RayTyped S (projLoc A B) Γ x := by
   refine ⟨fun p π hp => inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hΓ p _ hp),
     fun p x hx hnot => ?_⟩
   rcases arrow_rays hA hf hx with ⟨π, rfl, -⟩ | ⟨t, rfl, -⟩ | hp
@@ -372,7 +373,8 @@ theorem projCut_execution_keys (O : SortOracle S) (K : SortCode S)
       ∀ o, ∃ s, f (key o) = some s ∧ StarShape (rootSite 5) [rootSite 1] (G.starAt o) ∧
         ∀ v, StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1] (G.starAt o) v ↔
           ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
-            StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues c (v 1)) := by
+            StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s
+              (pairValues c (v 1)) := by
   let P : Nat → RawStar signature → Prop := fun k s => ∃ k' s₀, k = 2 * k' + 1 ∧ f k' = some s₀ ∧
     StarShape (rootSite 5) [rootSite 1] s ∧
     ∀ v, StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1] s v ↔
@@ -483,7 +485,8 @@ theorem projCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, So
   · obtain ⟨k₀, hk₀⟩ := hne
     obtain ⟨o, -⟩ := hon k₀ hk₀
     exact ⟨o.val, o.property⟩
-  · show ArrowRel S (projLoc A B) (rootSite 5) (rootSite 1) G (pairValues x e 0) (pairValues x e 1) ↔ _
+  · show ArrowRel S (projLoc A B) (rootSite 5) (rootSite 1) G (pairValues x e 0)
+      (pairValues x e 1) ↔ _
     rw [← jointRel_singleton_iff hAS (pairValues x e), hrelG]
     constructor
     · rintro ⟨c, d, hd, hx, h⟩
@@ -1002,7 +1005,8 @@ theorem jointRefinement_jointRel_iff (O : SortOracle S) (K : SortCode S)
     obtain ⟨c, hc⟩ := hcov ⟨k₁, hk₁⟩ ⟨k₂, hk₂⟩ π₁ t₁ π₂ t₂ ha₁ ha₂
       ⟨α₁, α₂, hα₁.trans hα₂.symm⟩
     obtain ⟨-, -, hrel⟩ := per c
-    refine ⟨c.val, F.starAt c, (Option.some_get c.property).symm, (hrel v).mpr ⟨e₁, e₂, hv1, ?_, ?_⟩⟩
+    refine ⟨c.val, F.starAt c, (Option.some_get c.property).symm,
+      (hrel v).mpr ⟨e₁, e₂, hv1, ?_, ?_⟩⟩
     · rw [hc, starAt_eq_of_eq_some hs₁]
       exact he₁
     · rw [hc, starAt_eq_of_eq_some hs₂]
@@ -1232,13 +1236,15 @@ theorem prodTwice_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, 
   obtain ⟨G₁, G₂, hG₁, hG₂, hJR⟩ := hF
   obtain ⟨hAS₁, hU₁, hsp₁, -, hrel₁⟩ := projCut_execution O K hinh false hA hB hf hne hG₁
   obtain ⟨hAS₂, hU₂, hsp₂, -, hrel₂⟩ := projCut_execution O K hinh true hA hB hf hne hG₂
-  have hct : (projLoc A B).IsCaseTyped (rootSite 5) := ⟨.prod A A, .inl rfl, union_single_sortAt_left⟩
+  have hct : (projLoc A B).IsCaseTyped (rootSite 5) :=
+    ⟨.prod A A, .inl rfl, union_single_sortAt_left⟩
   have hσ₁ : (projLoc A B).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
   have hτ₁ : (projLoc A B).sortAt (rootSite 1) = some B := union_single_sortAt_right (by decide)
   have hσ₂ : (prodLoc A B).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
   have hτ₂ : (prodLoc A B).sortAt (rootSite 3) = some (.prod B B) :=
     union_single_sortAt_right (by decide)
-  obtain ⟨hJS, hU, hsp⟩ := jointRefinement_universe O K hinh (L₂ := prodLoc A B) hσ₁ hτ₁ hct (Or.inl rfl) hσ₂ (Or.inr rfl)
+  obtain ⟨hJS, hU, hsp⟩ := jointRefinement_universe O K hinh (L₂ := prodLoc A B) hσ₁ hτ₁ hct
+    (Or.inl rfl) hσ₂ (Or.inr rfl)
     hτ₂ hU₁ hU₂ hAS₁.jointShape hAS₂.jointShape hsp₁ hsp₂ hJR
   have hfA := arrowShape_of_rcShaped hA hB hf
   have hrel : ∀ v, JointRel S (prodLoc A B) (rootSite 5) [rootSite 3] F v ↔
@@ -1246,7 +1252,8 @@ theorem prodTwice_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, 
         ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c e₁ ∧
         ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f d e₂ := by
     intro v
-    rw [jointRefinement_jointRel_iff O K hinh (L₂ := prodLoc A B) hσ₁ hτ₁ (Or.inl rfl) hσ₂ (Or.inr rfl) hτ₂ hU₁.1 hU₂.1 hJR v]
+    rw [jointRefinement_jointRel_iff O K hinh (L₂ := prodLoc A B) hσ₁ hτ₁ (Or.inl rfl) hσ₂
+      (Or.inr rfl) hτ₂ hU₁.1 hU₂.1 hJR v]
     constructor
     · rintro ⟨e₁, e₂, hv1, h₁, h₂⟩
       obtain ⟨c, d, -, hx, hc⟩ := (hrel₁ (v 0) e₁).mp ((jointRel_singleton_iff hAS₁ _).mp h₁)
@@ -1514,7 +1521,8 @@ theorem diagOut_chainSolves (hA : κ a = some A) (hf : RcShaped κ (arrowPlaceme
 /-- **`Diag_B ∘ f` has an execution** (support; ledger S0.exec), under `HMGU`. -/
 theorem diagOut_exists_execution (hMGU : HMGU) (hA : κ a = some A)
     (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
-    ∃ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E := by
+    ∃ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+      (diagStar (rootSite 2) (rootSite 3)) E := by
   obtain ⟨N, hN⟩ := hf.support
   exact (diagOutChain hA hf hne).exists_execution hMGU _ (downCut_supportBelow hN)
 
@@ -1533,7 +1541,8 @@ theorem diagOut_execution_keys (O : SortOracle S) (K : SortCode S)
       ∀ o, ∃ s, f (key o) = some s ∧ StarShape (rootSite 0) [rootSite 3] (E.starAt o) ∧
         ∀ v, StarJointRel S (diagLoc A B) (rootSite 0) [rootSite 3] (E.starAt o) v ↔
           ∃ y, v 1 = pairTerm y y ∧
-            StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues (v 0) y) := by
+            StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s
+              (pairValues (v 0) y) := by
   let P : Nat → RawStar signature → Prop := fun k s => ∃ k' s₀, k = 4 * k' ∧ f k' = some s₀ ∧
     StarShape (rootSite 0) [rootSite 3] s ∧
     ∀ v, StarJointRel S (diagLoc A B) (rootSite 0) [rootSite 3] s v ↔
@@ -1848,7 +1857,8 @@ theorem diagIn_starJointRel_iff (O : SortOracle S) (K : SortCode S)
 -/
 theorem diagIn_exists_execution (hMGU : HMGU) (hJ : JointShape (rootSite 5) [rootSite 3] F)
     (hU : UniverseOne (prodLoc A B) F) (hne : ∃ c, Occurs F c) :
-    ∃ E, WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E := by
+    ∃ E, WiredCutExecution (.negAtom a) (4, []) (5, [])
+      (diagStar (rootSite 0) (rootSite 4)) F E := by
   obtain ⟨N, hN⟩ := hU.2
   exact (diagInChain (a := a) hJ hU.1 hne).exists_execution hMGU _ (upCut_supportBelow hN)
 

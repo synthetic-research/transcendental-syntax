@@ -46,8 +46,8 @@ theorem variant_of_starShape_sites {i : StableSite} {os : List StableSite}
     rw [hw, hw', LocalisedStellar.rename_siteRay, hpay _ _ c ℓ w w' hw hw']
 
 /-- **Matched rays of `~ps` carry renamed payloads at each signed site** (support; ledger
-S0.interface): a ray `±ℓ(w)` of the first star is matched to the second star's ray at `(±, ℓ)`, whose
-payload is `w` renamed. -/
+S0.interface): a ray `±ℓ(w)` of the first star is matched to the second star's ray at `(±, ℓ)`,
+whose payload is `w` renamed. -/
 theorem payload_of_sameRayUpToSite {i : StableSite} {os : List StableSite}
     {s s' : RawStar signature} (h' : StarShape i os s') {π : Fin s.1 → Fin s'.1} {ν : Nat → Nat}
     (hπ : ∀ j, LocalisedStellar.SameRayUpToSite (Term.rename ν (s.2 j)) (s'.2 (π j)))
@@ -458,7 +458,8 @@ theorem oneCut_outputStar_size (hA : κ a = some A) (hf : RcShaped κ (arrowPlac
         exact arrow_ray_unique hA hf ht hq₀
       · obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by omega⟩
         obtain ⟨i, hi, -⟩ := δ.exists_port_of_rayRef v₂
-          (by rw [hv₂]; exact oneCut_rayRef_hub_succ (b := b) (f := f) (show n < outs.length by omega))
+          (by rw [hv₂]; exact oneCut_rayRef_hub_succ (b := b) (f := f)
+                (show n < outs.length by omega))
         exact ⟨⟨v₂, i⟩, (oneCut_mem_freePorts hA hf hne houts hsat hv₀ hv₁ hv₂ hcases).mpr
           (.inr ⟨rfl, by show i.val ≠ 0; omega⟩), rfl, hi⟩
 
@@ -827,7 +828,8 @@ theorem parClasses_of_starRel (T : RawStar signature → RawStar signature)
   have hcases2 := fun {j} {c} {ℓ} {w} (hj :
       (δ₂.outputStar u₂ (cutSites (.par (.negAtom a) (.negAtom a)) (4, []) (5, []))).2 j =
         LocalisedStellar.siteRay c ℓ w) =>
-    copyCut_siteRay_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hk₂ hv₁ hv₂ hv₃ hv₄ hvc hp hq hj
+    copyCut_siteRay_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hsat₂ u₂ hv₀ hk₂ hv₁ hv₂ hv₃ hv₄ hvc hp hq
+      hj
   have he := payload_eq_of_starRel h hl hr
     (w₁ := Term.subst (δ₂.solutionAt u₂ v₀) t) (w₂ := Term.subst (δ₂.solutionAt u₂ v₄) t)
     (fun j w' hj => by
@@ -987,10 +989,12 @@ theorem parClasses_variant (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
     hδ₂.2 u₂ hv₀ hv₁ hv₂ hv₃ hv₄ hvc hdet
   refine variant_of_starShape_sites (oneCut_starShape hA hf hne houts (by decide) hsat₁ u₁)
     (copyCut_starShape hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂ u₂) (fun j => ?_) (fun j => ?_) ν hν
-  · rcases oneCut_ray_cases hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc j with h | ⟨-, p, r, hr, hpl⟩
+  · rcases oneCut_ray_cases hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc j with
+      h | ⟨-, p, r, hr, hpl⟩
     · exact h
     · exact absurd hpl (hpad p r hr)
-  · rcases copyCut_ray_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂.2 u₂ hv₀ hk hv₁ hv₂ hv₃ hv₄ hvc j with
+  · rcases copyCut_ray_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂.2 u₂ hv₀ hk hv₁ hv₂ hv₃ hv₄ hvc
+      j with
       h | ⟨-, p, r, hr, hpl⟩
     · exact h
     · exact absurd hpl (hpad p r hr)
@@ -1044,7 +1048,8 @@ theorem parClasses_variant_erased (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5
   · rcases oneCut_ray_cases hA hf hne houts hsat₁ u₁ hw₀ hk hw₁ hw₂ hwc i with h | ⟨hpl, -⟩
     · exact .inl h
     · exact .inr hpl
-  · rcases copyCut_ray_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂.2 u₂ hv₀ hk hv₁ hv₂ hv₃ hv₄ hvc i with
+  · rcases copyCut_ray_cases hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ₂.2 u₂ hv₀ hk hv₁ hv₂ hv₃ hv₄ hvc
+      i with
       h | ⟨hpl, -⟩
     · exact .inl h
     · exact .inr hpl

@@ -247,7 +247,8 @@ theorem keyedBy : H.C.KeyedBy H.key := by
 /-- **A chain solution of a key** (support; ledger S0.exec): the first star's right port, the
 wire's `X` and the hub's left port in one chain of equalities. -/
 theorem chainSolves_key_iff {k : Nat} {θ : Nat → Nat → Term signature} :
-    H.C.ChainSolves θ (H.key k) ↔ (∀ p t, H.C.RPort k p t → Term.subst (θ 0) t = Term.subst (θ 1) X) ∧
+    H.C.ChainSolves θ (H.key k) ↔
+      (∀ p t, H.C.RPort k p t → Term.subst (θ 0) t = Term.subst (θ 1) X) ∧
       ∀ q t, H.C.LPort H.hub q t → Term.subst (θ 1) X = Term.subst (θ 2) t := by
   have hn := H.three
   have k0 : H.key k 0 = k := rfl
@@ -1612,7 +1613,8 @@ theorem upSorted_sortedCtx_hub {L : Location S} {hΦ : UpArrow w w' ℓh Φ}
       ∀ p x, Φ.rayRef j p = some x → (∀ π, x ≠ LocalisedStellar.siteRay true (.address w') π) →
         RayTyped S L Γ x}
     {hhT : ∃ Γ : SortCtx S, InT S Γ σ h ∧ RayTyped S L Γ (LocalisedStellar.siteRay true ℓh g)}
-    {Γ : SortCtx S} (hΓh : InT S Γ σ h) (hΓg : RayTyped S L Γ (LocalisedStellar.siteRay true ℓh g)) :
+    {Γ : SortCtx S} (hΓh : InT S Γ σ h)
+    (hΓg : RayTyped S L Γ (LocalisedStellar.siteRay true ℓh g)) :
     (upChain (a := a) hΦ hne hww hℓw hℓw' hg hh).C.SortedCtx
       (upSorted hΦ hne hww hℓw hℓw' hg hh σ hσ hΦT hhT) 0 Γ := by
   refine ⟨fun p t hR => ?_, fun p t hL => ?_, fun p x hx _ hnL => ?_⟩

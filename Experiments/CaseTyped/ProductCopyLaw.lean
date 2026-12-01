@@ -39,7 +39,8 @@ theorem diagIn_prodTwice_jointRel_iff (O : SortOracle S) (K : SortCode S)
   have hval : ∀ {x y : Term signature},
       ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
         IsValue S A x ∧ IsValue S B y := fun h =>
-    isValue_of_arrowRel (arrowLocation_sortAt_input.trans hA) (arrowLocation_sortAt_output.trans hB) h
+    isValue_of_arrowRel (arrowLocation_sortAt_input.trans hA)
+      (arrowLocation_sortAt_output.trans hB) h
   have hdiag : ∃ c₀ w₀, IsValue S A c₀ ∧
       JointRel S (prodLoc A B) (rootSite 5) [rootSite 3] F (pairValues (pairTerm c₀ c₀) w₀) :=
     ⟨c₀, pairTerm e₀ e₀, (hval h₀).1, (hrel _).mpr ⟨c₀, c₀, e₀, e₀, rfl, rfl, h₀, h₀⟩⟩
