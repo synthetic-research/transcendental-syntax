@@ -452,6 +452,7 @@ Experiments.CaseTyped.JointRelations	X
 Experiments.CaseTyped.CopyLaw	X
 Experiments.CaseTyped.FreshVariables	X
 Experiments.CaseTyped.FreshNormalisation	X
+Experiments.CaseTyped.DeterminacyCriterion	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
