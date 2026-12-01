@@ -88,10 +88,10 @@ the arrow pair, the path forest, and the path diagrams with their correctness an
 **Ledger** (plan §4). Scope: base. Generated here: `typeMembers_holds` and
 `point_of_membersOf_testsOf_points` (G0.members, given S0.*), `memberIffExhaustive_holds`
 (G0.exhaustive, given S0.*), `not_equivC_empty_discard` and `coPoints_two_classes` (G0.copoints,
-given S0.*). Support: IC5 literally and the points' verdicts (G0.members); the verdicts of an arrow
-against a point with consumers (G0.exhaustive); the co-points' separation (G0.copoints); and the
-lemmas on rays (S0.pres), typing (S0.universe), links (S0.duality), splits, keys and the skeleton
-(S0.H3c), diagrams and shadows (S0.psh), the arrows' placement and shape (S0.sequent) and the
+given S0.*). Support: IC5 literally and the points' verdicts (G0.members); the co-points'
+separation (G0.copoints); and the lemmas on rays (S0.pres), typing (S0.universe), links
+(S0.duality), splits, keys and the skeleton (S0.H3c), diagrams, shadows and the verdicts of an
+arrow against a point with consumers (S0.psh), the arrows' placement and shape (S0.sequent) and the
 interface (S0.interface). `ArrowShape` is a structure of support (S0.sequent). Supplied here:
 nothing.
 
