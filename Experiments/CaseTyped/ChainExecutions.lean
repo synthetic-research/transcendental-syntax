@@ -150,9 +150,8 @@ def genSortDecode : Term signature → Option (CaseSort genSignature.Base)
 def genSortPairDecode :
     Term signature → Option (CaseSort genSignature.Base × CaseSort genSignature.Base)
   | .app (.plain 1) args =>
-      match genSortDecode (args ⟨0, by decide⟩), genSortDecode (args ⟨1, by decide⟩) with
-      | some a, some b => some (a, b)
-      | _, _ => none
+      (genSortDecode (args ⟨0, by decide⟩)).bind fun a =>
+        (genSortDecode (args ⟨1, by decide⟩)).map fun b => (a, b)
   | _ => none
 
 end
@@ -160,15 +159,19 @@ end
 theorem genSortDecode_code : ∀ s, genSortDecode (genSortCode s) = some s
   | .one => rfl
   | .sum a b => by
-      have ha := genSortDecode_code a
-      have hb := genSortDecode_code b
-      simp only [genSortCode, ctorTerm, dot, genSortDecode, genSortPairDecode]
-      simp [ha, hb]
+      have key : genSortDecode (genSortCode (.sum a b)) =
+          ((genSortDecode (genSortCode a)).bind fun a' =>
+            (genSortDecode (genSortCode b)).map fun b' => (a', b')).map
+              fun p => CaseSort.sum p.1 p.2 := rfl
+      rw [key, genSortDecode_code a, genSortDecode_code b]
+      rfl
   | .prod a b => by
-      have ha := genSortDecode_code a
-      have hb := genSortDecode_code b
-      simp only [genSortCode, ctorTerm, dot, genSortDecode, genSortPairDecode]
-      simp [ha, hb]
+      have key : genSortDecode (genSortCode (.prod a b)) =
+          ((genSortDecode (genSortCode a)).bind fun a' =>
+            (genSortDecode (genSortCode b)).map fun b' => (a', b')).map
+              fun p => CaseSort.prod p.1 p.2 := rfl
+      rw [key, genSortDecode_code a, genSortDecode_code b]
+      rfl
   | .base b => nomatch b
 
 /-- **The code of the generated types** (support; ledger S0.sorts), without choice. -/
