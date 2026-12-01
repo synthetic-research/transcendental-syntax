@@ -366,7 +366,8 @@ def memberIffExhaustive : Prop :=
 
 /-- **J1, DT's D1-a: every member of `⊢ A^⊥, B` is an exhaustive R_c-shaped arrow** (target,
 proved in `CaseTyped.Members`: `arrowMembersRcShaped_holds`; ledger G1.rel, the synthesis's
-"members as total relations with realisable fibres", of which this is the syntactic half; DT report §1.4, ll. 168–191: "a typed Φ located at {i, o} is a member iff,
+"members as total relations with realisable fibres", of which this is the syntactic half; DT
+report §1.4, ll. 168–191: "a typed Φ located at {i, o} is a member iff,
 after removing pads, Φ = {[+i(π_k), −o(t_k)]}, K ≠ ∅, with pairwise non-unifiable guards covering
 V_A" (l. 173), and §0, ll. 41–45; VDT report l. 19 and claim 2, ll. 113–135, which re-derives
 (⇒) and finds no counterexample in its search, from l. 130; DT/GC record 7236434619 §1, "Members
