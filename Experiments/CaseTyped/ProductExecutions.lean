@@ -1062,4 +1062,104 @@ theorem jointRefinement_universe (O : SortOracle S) (K : SortCode S)
 
 end JointRefinement
 
+/-! ## A joint refinement exists -/
+
+/-- **Two unifiable guards give a solvable guard equation** (support; ledger S1.syntax): both
+scopes' substitutions, put in the scope `0`. -/
+theorem guardEquation_solvable {π₁ π₂ : Term signature} (h : LocalisedStellar.Unifiable π₁ π₂) :
+    ∃ θ, ScopedEquation.Satisfied θ (guardEquation π₁ π₂) := by
+  obtain ⟨α, β, hαβ⟩ := h
+  have e₁ := scopedSubst_fromTerm_tagged (fun _ : Fin 2 => (0 : Fin 2))
+    (fun v : Fin 2 => if v = 0 then α else β) 0 π₁
+  have e₂ := scopedSubst_fromTerm_tagged (fun _ : Fin 2 => (0 : Fin 2))
+    (fun v : Fin 2 => if v = 0 then α else β) 1 π₂
+  refine ⟨_, e₁.trans (Eq.trans ?_ e₂.symm)⟩
+  show ScopedTerm.fromTerm 0 (Term.subst α π₁) = ScopedTerm.fromTerm 0 (Term.subst β π₂)
+  rw [hαβ]
+
+/-- **A joint refinement exists** (support; ledger S1.syntax, L.hMGU; TFb's R7): under `HMGU`, for
+finite operands of arrow stars, one star for each pair of stars whose guards unify, coded
+`(M + 1) * k₁ + k₂`, with a principal unifier of their guards. The guards and outputs of the
+operand stars, the decision whether two guards unify and the unifiers are taken by choice. -/
+theorem exists_jointRefinement (hMGU : HMGU) {i o₁ o₂ o : StableSite}
+    {G₁ G₂ : RawConstellation signature} {M₂ : Nat} (hM₂ : G₂.SupportBelow M₂)
+    (h₁ : ∀ k : G₁.Occurrence, ∃ π t, IsArrowStar i o₁ (G₁.starAt k) π t)
+    (h₂ : ∀ k : G₂.Occurrence, ∃ π t, IsArrowStar i o₂ (G₂.starAt k) π t) :
+    ∃ F, IsJointRefinement i o₁ o₂ o G₁ G₂ F := by
+  classical
+  let gd₁ : G₁.Occurrence → Term signature := fun k => Classical.choose (h₁ k)
+  let ot₁ : G₁.Occurrence → Term signature := fun k =>
+    Classical.choose (Classical.choose_spec (h₁ k))
+  have ha₁ : ∀ k, IsArrowStar i o₁ (G₁.starAt k) (gd₁ k) (ot₁ k) := fun k =>
+    Classical.choose_spec (Classical.choose_spec (h₁ k))
+  let gd₂ : G₂.Occurrence → Term signature := fun k => Classical.choose (h₂ k)
+  let ot₂ : G₂.Occurrence → Term signature := fun k =>
+    Classical.choose (Classical.choose_spec (h₂ k))
+  have ha₂ : ∀ k, IsArrowStar i o₂ (G₂.starAt k) (gd₂ k) (ot₂ k) := fun k =>
+    Classical.choose_spec (Classical.choose_spec (h₂ k))
+  let uF : ∀ (k₁ : G₁.Occurrence) (k₂ : G₂.Occurrence),
+      LocalisedStellar.Unifiable (gd₁ k₁) (gd₂ k₂) →
+        ScopedEquation.PrincipalUnifier (guardEquation (gd₁ k₁) (gd₂ k₂)) :=
+    fun k₁ k₂ h => Classical.choice (hMGU 2 _ (guardEquation_solvable h))
+  let N := M₂ + 1
+  let F : RawConstellation signature := fun n =>
+    if h : (G₁ (n / N)).isSome = true ∧ (G₂ (n % N)).isSome = true then
+      if hu : LocalisedStellar.Unifiable (gd₁ ⟨n / N, h.1⟩) (gd₂ ⟨n % N, h.2⟩) then
+        some (jointStar i o (uF ⟨n / N, h.1⟩ ⟨n % N, h.2⟩ hu) (ot₁ ⟨n / N, h.1⟩)
+          (ot₂ ⟨n % N, h.2⟩))
+      else none
+    else none
+  have hcond : ∀ n, (F n).isSome = true →
+      (G₁ (n / N)).isSome = true ∧ (G₂ (n % N)).isSome = true := fun n hn => by
+    refine Decidable.byContradiction fun h => ?_
+    have : F n = none := dite_eq_right h
+    rw [this] at hn
+    cases hn
+  have hunif : ∀ n (hn : (F n).isSome = true), LocalisedStellar.Unifiable
+      (gd₁ ⟨n / N, (hcond n hn).1⟩) (gd₂ ⟨n % N, (hcond n hn).2⟩) := fun n hn => by
+    refine Decidable.byContradiction fun hu => ?_
+    have : F n = none := by
+      show (if h : (G₁ (n / N)).isSome = true ∧ (G₂ (n % N)).isSome = true then _ else none) = _
+      rw [dite_eq_left (hcond n hn), dite_eq_right hu]
+    rw [this] at hn
+    cases hn
+  have hF_eq : ∀ n (hn : (F n).isSome = true), F n = some (jointStar i o
+      (uF ⟨n / N, (hcond n hn).1⟩ ⟨n % N, (hcond n hn).2⟩ (hunif n hn))
+      (ot₁ ⟨n / N, (hcond n hn).1⟩) (ot₂ ⟨n % N, (hcond n hn).2⟩)) := fun n hn => by
+    show (if h : (G₁ (n / N)).isSome = true ∧ (G₂ (n % N)).isSome = true then _ else none) = _
+    rw [dite_eq_left (hcond n hn), dite_eq_left (hunif n hn)]
+  refine ⟨F, h₁, h₂, fun c => (⟨c.val / N, (hcond c.val c.property).1⟩,
+    ⟨c.val % N, (hcond c.val c.property).2⟩), fun c c' h => ?_,
+    fun k₁ k₂ π₁ t₁ π₂ t₂ hk₁ hk₂ hu => ?_, fun c => ?_⟩
+  · have e₁ := congrArg (fun x => x.1.val) h
+    have e₂ := congrArg (fun x => x.2.val) h
+    simp only at e₁ e₂
+    exact Subtype.ext (by rw [← Nat.div_add_mod c.val N, ← Nat.div_add_mod c'.val N, e₁, e₂])
+  · have hk₂lt : k₂.val < N := by have := hM₂ _ k₂.property; omega
+    have hdiv : (N * k₁.val + k₂.val) / N = k₁.val := by
+      rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt hk₂lt, Nat.add_zero]
+    have hmod : (N * k₁.val + k₂.val) % N = k₂.val := by
+      rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hk₂lt]
+    have hocc : (G₁ ((N * k₁.val + k₂.val) / N)).isSome = true ∧
+        (G₂ ((N * k₁.val + k₂.val) % N)).isSome = true := by
+      rw [hdiv, hmod]
+      exact ⟨k₁.property, k₂.property⟩
+    have hk₁' : (⟨(N * k₁.val + k₂.val) / N, hocc.1⟩ : G₁.Occurrence) = k₁ := Subtype.ext hdiv
+    have hk₂' : (⟨(N * k₁.val + k₂.val) % N, hocc.2⟩ : G₂.Occurrence) = k₂ := Subtype.ext hmod
+    have hu' : LocalisedStellar.Unifiable (gd₁ ⟨(N * k₁.val + k₂.val) / N, hocc.1⟩)
+        (gd₂ ⟨(N * k₁.val + k₂.val) % N, hocc.2⟩) := by
+      rw [hk₁', hk₂', (IsArrowStar.unique (ha₁ k₁) hk₁).1, (IsArrowStar.unique (ha₂ k₂) hk₂).1]
+      exact hu
+    have hsome : (F (N * k₁.val + k₂.val)).isSome = true := by
+      show (if h : (G₁ ((N * k₁.val + k₂.val) / N)).isSome = true ∧
+          (G₂ ((N * k₁.val + k₂.val) % N)).isSome = true then _ else none).isSome = true
+      rw [dite_eq_left hocc, dite_eq_left hu']
+      rfl
+    exact ⟨⟨_, hsome⟩, Prod.ext hk₁' hk₂'⟩
+  · refine ⟨gd₁ _, ot₁ _, gd₂ _, ot₂ _, ha₁ _, ha₂ _, uF _ _ (hunif c.val c.property), ?_⟩
+    have hs : F.starAt c = jointStar i o (uF _ _ (hunif c.val c.property)) (ot₁ _) (ot₂ _) :=
+      Option.get_of_eq_some c.property (hF_eq c.val c.property)
+    rw [hs]
+    exact RawStar.Variant.refl _
+
 end TranscendentalSyntax.MLL.CaseTyped
