@@ -59,8 +59,8 @@ parts of the definitions (the decision's requirements 1 and 5).
   - `copyLawLiteral` (G1.D4; VDT report l. 292, R2): the pad-free admissible arrows are exactly the
     pad-free non-empty candidates satisfying copy on the nose (`~ps`) and discard up to `≃_c`;
   - `copyLawLiteralErased` (G1.D4; VDT report l. 291, R1; an addition to the brief's list, after
-    the reviews of #490 and #492): the copy pair is `~ps` iff `f` is pad-free and literally
-    determinate, and `~E` iff it is literally determinate.
+    the reviews of #490 and #492): each copy pair, in `⅋` and in `×` form, is `~ps` iff `f` is
+    pad-free and literally determinate, and `~E` iff it is literally determinate.
 - `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
@@ -124,8 +124,9 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
   `(6, [])`, the projections' output, cut against `f`'s input.
 - *D-5's quantifiers* are `copyLaw`'s: every execution, and every `f × f` (`ProdTwice`, a relation
   like an execution), with existence and adequacy in `copyLawProductExecutions`. `copyLawLiteral`
-  and `copyLawLiteralErased` read `copyLaw`'s cuts, so `copyLawExecutions` (proved) already makes
-  their quantifiers non-vacuous.
+  reads `copyLaw`'s cuts, so `copyLawExecutions` (proved) already makes its quantifiers
+  non-vacuous; `copyLawLiteralErased` reads them for its `⅋` pair, and `copyLawProduct`'s, with
+  `copyLawProductExecutions`, for its `×` pair.
 - *The cut at `A × A`* (`Diag_A` against `f × f`) is written with the atom `a`: R00's wiring reads
   only the cut formula's leaves (`LocalisedStellar.cutWirePairs`), one here, and the wire's
   variable takes the site's sort, so no atom of sort `A × A` is needed.
@@ -133,11 +134,14 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
   report l. 297): `RcAdmissible` and `ExhaustiveAt`. Gate 0's `RcAdmissible` alone has no
   exhaustiveness clause, and R2 is false with it, at a partial determinate arrow (see
   `copyLawLiteral`); the definition is not changed (the review of #492).
-- *Copy on the nose* is read in `⅋` form, `copyLaw`'s, as VDT computes it for `P` and for the
-  padded identity (VDT report l. 200, l. 218), with R00's `PlainSiteEquivalent` for `~ps` (VDT
-  report l. 10: "with pads counted, as R00's PlainSiteEquivalent counts them"). The `×` form on the
-  nose is no target: it would rest on the joint refinement's reading of pads, a choice
-  (`CaseTyped.Execution`).
+- *Copy on the nose* is read in `⅋` form in R2 (`copyLawLiteral`), `copyLaw`'s, as VDT computes it
+  for `P` and for the padded identity (VDT report l. 200, l. 218), with R00's
+  `PlainSiteEquivalent` for `~ps` (VDT report l. 10: "with pads counted, as R00's
+  PlainSiteEquivalent counts them"). R1 (`copyLawLiteralErased`) states each copy pair, the `⅋`
+  pair and the `×` pair, as DT's D2(e) and VDT's R1 do. Its `×` pair does not turn on the joint
+  refinement's reading of pads: by VDT's report (l. 201), `Diag_B ∘ f` keeps a pad once, while
+  `(f × f) ∘ Diag_A` drops it, or doubles it if pads are kept, so a padded arrow fails `~ps` either
+  way. Its proof will use the reading taken (`CaseTyped.Execution`).
 
 **Scope of each target.** As in its record: generated finite types (`genSignature`) for TFa's, DT's
 and GC's results; any sort signature for Lemma B, for IF's exactness theorem (with its hypotheses: a
@@ -168,7 +172,7 @@ the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
 `exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
 scope. D-5's targets and fixtures are statements only: no proof of them exists, and none is
 claimed. Nor are DT's counting form of the criterion (every fresh variable of a one-value sort,
-DT report l. 286), the `×` form beyond R_c shape or on the nose, VDT's minimality of `P` (an
+DT report l. 286), the `×` form beyond R_c shape, VDT's minimality of `P` (an
 enumeration), or `Adm(A, B)` as a definition of its own.
 
 **Choice.** D-5's statements mention `WiredCutExecution` (through `LinkDiagram.outputStar` and R00's
@@ -487,7 +491,8 @@ R_f(c)}` and `R_{(f×f)∘Diag}(c)` the square `{pair(d, d') : d, d' ∈ R_f(c)}
 like an execution; that they exist on this domain and lie in the universe, so that neither side
 holds by vacuity, is the separate target `copyLawProductExecutions`. There is no discard clause:
 `ε` has no `×` form. Not claimed: the `×` form beyond R_c shape (for DT's `P` it is undefined,
-`Fixtures.fixtureP`), or on the nose (`Fixtures.fixturePaddedIdentity`). -/
+`Fixtures.fixtureP`). On the nose and up to erasure, the `×` form is R1's `×` pair, in
+`copyLawLiteralErased`, which `Fixtures.fixturePaddedIdentity` calibrates. -/
 def copyLawProduct : Prop :=
   HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
@@ -574,27 +579,36 @@ def copyLawLiteral : Prop :=
           ∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
             EquivC (Location.single (rootSite 0) A) E (discardStar (rootSite 0)))
 
-/-- **VDT's R1, the copy pair on the nose and up to erasure** (target; ledger G1.D4; VDT report §2,
-l. 291: "R1, D2(e). For f ≠ ∅, each pair is ~ps iff f is pad-free and no output has a fresh
+/-- **VDT's R1, each copy pair on the nose and up to erasure** (target; ledger G1.D4; VDT report
+§2, l. 291: "R1, D2(e). For f ≠ ∅, each pair is ~ps iff f is pad-free and no output has a fresh
 variable. Each pair is ~E iff no output has a fresh variable."; DT report §1.8 (e), ll. 292–294,
 the statement R1 repairs; VDT report ll. 198–205): with principal unifiers, for a non-empty
-R_c-shaped candidate `f : A → B` between generated types, pads allowed, every execution of
-`δ_B ∘ f` is `~ps` to every execution of `(f ⅋ f) ∘ δ_A` iff `f` is pad-free and literally
-determinate (`Determinate`: every case-typed variable of a star occurs in its input payload, so no
-output has a fresh variable), and `~E` to it (R00's `ErasedEquivalent`, pads erased) iff `f` is
-literally determinate. The cuts, sites and relocations are `copyLaw`'s; `copyLawExecutions` makes
-the quantifiers non-vacuous.
+R_c-shaped candidate `f : A → B` between generated types, pads allowed, each copy pair is `~ps`
+iff `f` is pad-free and literally determinate (`Determinate`: every case-typed variable of a star
+occurs in its input payload, so no output has a fresh variable), and `~E` (R00's
+`ErasedEquivalent`, pads erased) iff `f` is literally determinate. A pair is `~ps`, or `~E`, when
+every execution of its first composite is so to every execution of its second.
+- *The `⅋` pair*, `δ_B ∘ f` and `(f ⅋ f) ∘ δ_A`, at `copyLaw`'s cuts, sites and relocations;
+  `copyLawExecutions` makes its quantifiers non-vacuous.
+- *The `×` pair*, `Diag_B ∘ f` and `(f × f) ∘ Diag_A`, for every `f × f`, at `copyLawProduct`'s
+  cuts and sites; `copyLawProductExecutions` makes its quantifiers non-vacuous.
+
+*Each pair* is DT's: the `⅋` pair at `{i, o0, o1}` and the `×` pair at `{i, o: B×B}` (DT report
+l. 58 and l. 285). TFb computed the `×` pair on the nose for determinate arrows without pads (TFb
+report l. 314: "(f×f)∘Diag ~ps Diag∘f: 80/80"). For a padded arrow it fails `~ps` under either
+reading of the joint refinement's pads: `Diag_B ∘ f` keeps the pad once, while `(f × f) ∘ Diag_A`
+drops it, as `jointStar` reads DT's rule, or doubles it, if pads are kept (VDT report l. 201).
 
 An addition to the brief's list of D-5's targets: the reviews of #490 ("The literal/erasure laws
 need the pad-multiplicity condition from VDT") and of #492 (open: "D5 (product/literal/erasure and
 P)") name the erased law beside the literal one, and R1 states the two together. The `~E` half
-needs no pad condition: erasure drops `δ ∘ f`'s one copy of the pads and `(f ⅋ f) ∘ δ`'s two. Not
-claimed: the `×` form on the nose or up to erasure. -/
+needs no pad condition: erasure drops the pads, one copy in `δ ∘ f` and two in `(f ⅋ f) ∘ δ`, one
+in `Diag ∘ f` and none in `(f × f) ∘ Diag`. -/
 def copyLawLiteralErased : Prop :=
   HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
     ∀ f, RcShaped κ (arrowPlacement a b) f → (∃ k, (f k).isSome) →
-    ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+    (∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
       ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
       ρ₁.map (rootSite 1) = leafSite 3 .right →
       ((∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
@@ -608,7 +622,19 @@ def copyLawLiteralErased : Prop :=
           WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
             (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
           LocalisedStellar.ErasedEquivalent E₁ E₂) ↔
-        Determinate (arrowLocation κ a b) (arrowPlacement a b) f)
+        Determinate (arrowLocation κ a b) (arrowPlacement a b) f)) ∧
+    ((∀ E₁ F E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F →
+        WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        LocalisedStellar.PlainSiteEquivalent E₁ E₂) ↔
+      PadFree f ∧ Determinate (arrowLocation κ a b) (arrowPlacement a b) f) ∧
+    ((∀ E₁ F E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F →
+        WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        LocalisedStellar.ErasedEquivalent E₁ E₂) ↔
+      Determinate (arrowLocation κ a b) (arrowPlacement a b) f)
 
 /-- **`D = D_c` on the admissible wired-cut domain** (target; ledger G0.DDc, an addition: the
 decision's requirement 5; H's T3 setting, H report ll. 257–289; H report l. 189 and VH report §1.2
