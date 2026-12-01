@@ -27,6 +27,7 @@ import Experiments.CaseTyped.CopyLawExecutions
 import Experiments.CaseTyped.ArrowPlacement
 import Experiments.CaseTyped.InternalCompleteness
 import Experiments.CaseTyped.PointBiorthogonals
+import Experiments.CaseTyped.ArrowRelations
 import Experiments.CaseTyped.Ramsey
 import Experiments.CaseTyped.Exactness
 import Experiments.ColouredResidualRealisation
