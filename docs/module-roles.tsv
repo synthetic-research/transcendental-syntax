@@ -446,6 +446,7 @@ Experiments.CaseTyped.ArrowPlacement	X
 Experiments.CaseTyped.InternalCompleteness	X
 Experiments.CaseTyped.PointBiorthogonals	X
 Experiments.CaseTyped.Ramsey	X
+Experiments.CaseTyped.Exactness	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

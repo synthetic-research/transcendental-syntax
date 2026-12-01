@@ -1814,3 +1814,15 @@ CaseTyped.Ramsey.pairwise_downFrom	Experiments.CaseTyped.Ramsey	base	support	G3.
 CaseTyped.Ramsey.ramseyBound	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
 CaseTyped.Ramsey.ramsey_triangle	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
 CaseTyped.Ramsey.two_le_ramseyBound	Experiments.CaseTyped.Ramsey	base	support	G3.exact	-	-	proved
+CaseTyped.closedSorted_valueSubst	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.complements_of_theorem2Formula	Experiments.CaseTyped.Exactness	base	generated	G3.exact	S0.*	7238256438,7238905935	proved
+CaseTyped.exists_instanceSet	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.genericCtx	Experiments.CaseTyped.Exactness	base	support	S0.sorts	-	-	proved
+CaseTyped.inT_genericPoint	Experiments.CaseTyped.Exactness	base	support	S0.sorts	-	-	proved
+CaseTyped.instanceSet_genericPoint_iff	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.isValue_valueOf	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.theorem2Formula_iff_complements	Experiments.CaseTyped.Exactness	base	generated	G3.exact	S0.*	7238256438,7238905935	proved
+CaseTyped.theorem2Formula_of_complements	Experiments.CaseTyped.Exactness	base	generated	G3.exact	S0.*	7238256438,7238905935	proved
+CaseTyped.unifiable_iff_exists_instanceSet_of_bases	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.valueOf	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.valueSubst	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved

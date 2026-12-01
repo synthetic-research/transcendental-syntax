@@ -28,6 +28,7 @@ import Experiments.CaseTyped.ArrowPlacement
 import Experiments.CaseTyped.InternalCompleteness
 import Experiments.CaseTyped.PointBiorthogonals
 import Experiments.CaseTyped.Ramsey
+import Experiments.CaseTyped.Exactness
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

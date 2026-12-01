@@ -1424,6 +1424,7 @@ There is one row per module, grouped by responsibility.
 | `CaseTyped.InternalCompleteness` | X | — | — | new: #58 (C3; wave 2 of the R_c⁺ Lean plan, issuecomment-7284732686), IC3 and IC6: the members of a generated type are its points, generic, partial and correlated ones included (passing `∅` and `ε` forces a point); an R_c-admissible arrow is a member of `⊢ A^⊥, B` iff it is exhaustive, by F3's tree lemma on the path point – arrow – consumers; and `∅` and `ε` are not `≃_c`, so exactly two co-points remain, proved |
 | `CaseTyped.PointBiorthogonals` | X | — | — | new: #58 (C3; wave 2 of the R_c⁺ Lean plan, issuecomment-7284732686), IC5 and IC4: Theorem 2, the biorthogonal of a set of points by instance sets, at the generated types, with Terui's form and SA's IC4; and two points `≃_c` iff their instance sets are equal, proved; wave 3: IC4's example qualified, a calibration fixture (`(1 + 1) × (1 + 1)` and `1 × 1`) |
 | `CaseTyped.Ramsey` | X | — | — | new: #58 (C3; wave 3 of the R_c⁺ Lean plan, issuecomment-7284732686), the Ramsey step of IC7, model-free: Ramsey's theorem for triangles, with the pigeonhole principle on lists, proved without choice; no term, sort or constellation |
+| `CaseTyped.Exactness` | X | — | — | new: #58 (C3; wave 3 of the R_c⁺ Lean plan, issuecomment-7284732686), IC7, IF's exactness theorem over finite sort signatures with inhabited bases: Theorem 2's formula iff realisable complements, proved |
 
 ## 5. Batches
 
