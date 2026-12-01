@@ -117,6 +117,154 @@ theorem idArrowPadded_par (hMGU : HMGU) {ρ₀ ρ₁ : SiteRelocation}
 
 end PaddedIdentity
 
+/-! ## DT's `P`: no R_c shape, and no `P × P` -/
+
+section StarP
+
+/-- **The rays of `P`** (calibration; ledger G1.D4): `+i(x)`, then `−o(⋆)` twice. -/
+theorem starP_rayRef {j p : Nat} {x : Term signature} (h : Fixtures.starP.rayRef j p = some x) :
+    j = 0 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) X) ∨
+      (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) unitTerm) ∨
+      (p = 2 ∧ x = LocalisedStellar.siteRay false (rootSite 1) unitTerm)) := by
+  have e : Fixtures.starP.rayRef j p = if j = 0 then
+      [LocalisedStellar.siteRay true (rootSite 0) X,
+        LocalisedStellar.siteRay false (rootSite 1) unitTerm,
+        LocalisedStellar.siteRay false (rootSite 1) unitTerm][p]? else none :=
+    rayRef_ofList_listStar _ j p
+  rw [e] at h
+  split at h
+  · refine ⟨‹_›, ?_⟩
+    match p, h with
+    | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+    | 1, h => exact .inr (.inl ⟨rfl, (Option.some.inj h).symm⟩)
+    | 2, h => exact .inr (.inr ⟨rfl, (Option.some.inj h).symm⟩)
+    | n + 3, h => simp at h
+  · cases h
+
+/-- **`P` has two rays at its output** (calibration; ledger G1.D4). -/
+theorem starP_rayRef_output (p : Fin 2) :
+    Fixtures.starP.rayRef 0 (p.val + 1) =
+      some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) := by
+  rw [show Fixtures.starP.rayRef 0 (p.val + 1) = _ from rayRef_ofList_listStar _ 0 (p.val + 1)]
+  match p with
+  | ⟨0, _⟩ => rfl
+  | ⟨1, _⟩ => rfl
+
+/-- **`P` is not R_c-shaped** (calibration; ledger G1.D4; DT report l. 335, "Beyond R_c shape"): an
+R_c-shaped arrow has one ray at its output in each star (`arrow_ray_unique`), and `P` has two. -/
+theorem not_rcShaped_starP {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+    (ha : κ a = some .one) : ¬ RcShaped κ (arrowPlacement a b) Fixtures.starP := fun hf =>
+  absurd (arrow_ray_unique ha hf (starP_rayRef_output 0) (starP_rayRef_output 1)) (by decide)
+
+/-- **`P` is the arrow side of the projections' cut** (calibration; ledger G1.D4): its input at
+`(0, [])`, once, and its outputs at `(1, [])`, apart from the cut and from the projections' input;
+the hub chains' upstream arrows need no more (`UpArrow`). -/
+theorem upArrow_starP : UpArrow (6, []) (0, []) (rootSite 5) Fixtures.starP where
+  rays j p x hx := by
+    obtain ⟨-, ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩⟩ := starP_rayRef hx
+    · exact .inl ⟨X, rfl, .var 0⟩
+    · exact .inr (.inl ⟨rootSite 1, unitTerm, rfl, InTWith.plainTerm (S := genSignature)
+        (V := fun _ _ => False) .unit, by decide, by decide, by decide⟩)
+    · exact .inr (.inl ⟨rootSite 1, unitTerm, rfl, InTWith.plainTerm (S := genSignature)
+        (V := fun _ _ => False) .unit, by decide, by decide, by decide⟩)
+  input j hj := by
+    match j, hj with
+    | 0, _ => exact ⟨0, X, rayRef_ofList_listStar _ 0 0⟩
+    | j + 1, hj => exact absurd hj (by simp [Occurs, Fixtures.starP, Fixtures.stars,
+        RawConstellation.ofList])
+  uniq j p p' π π' h h' := by
+    obtain ⟨-, ⟨rfl, -⟩ | ⟨-, e⟩ | ⟨-, e⟩⟩ := starP_rayRef h
+    · obtain ⟨-, ⟨rfl, -⟩ | ⟨-, e'⟩ | ⟨-, e'⟩⟩ := starP_rayRef h'
+      · rfl
+      · cases (LocalisedStellar.siteRay_inj e').1
+      · cases (LocalisedStellar.siteRay_inj e').1
+    · cases (LocalisedStellar.siteRay_inj e).1
+    · cases (LocalisedStellar.siteRay_inj e).1
+
+/-- **There is no `P × P`** (calibration; ledger G1.D4; VDT report l. 220: "The × form is undefined
+for P: the joint refinement needs one output per star"), unconditionally: a joint refinement reads
+every star of its execution of `P ∘ π₁` as an arrow star, with one ray at the output and pads
+besides; but `P ∘ π₁` is a hub chain (`upArrow_starP`), and the class of each of its executions
+through `P`'s star, which exists, has both of `P`'s output rays free, unfrozen, so the star of that
+class, a variant, has two rays at the output and no arrow shape. -/
+theorem not_prodTwice_starP (F : RawConstellation signature) :
+    ¬ ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+      Fixtures.starP F := by
+  rintro ⟨G₁, -, hG₁, -, hJR, -⟩
+  let H := upChain (a := 0) upArrow_starP ⟨0, rfl⟩ (by decide) (by decide) (by decide)
+    plainTerm_pairXY (.var 0)
+  obtain ⟨rep, hcs, -, hcov, hvar⟩ := hG₁
+  have hθ : ∃ θ, H.C.ChainSolves θ (H.key (2 * 0 + 1)) :=
+    H.exists_chainSolves_key (upCut_isSome_arrow (j := 0) rfl)
+      (show H.C.slot (2 * 0 + 1) = 0 from rfl)
+      (α := Term.var) (β := fun _ => X) fun p t q u hR hL => by
+        have hR' := upChain_rPort_arrow.mp hR
+        obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+        obtain ⟨-, ⟨-, e⟩ | ⟨-, e⟩ | ⟨-, e⟩⟩ := starP_rayRef hR'
+        · rw [(LocalisedStellar.siteRay_inj e).2.2]
+          rfl
+        · cases (LocalisedStellar.siteRay_inj e).1
+        · cases (LocalisedStellar.siteRay_inj e).1
+  obtain ⟨o, l, hl⟩ := H.exists_occurrence_of_key hcs hcov (upCut_isSome_arrow (j := 0) rfl)
+    (show H.C.slot (2 * 0 + 1) = 0 from rfl) hθ
+  obtain ⟨u, hu⟩ := hvar o
+  have hsat := (hcs o).2
+  have hcut : ¬ cutSites (.negAtom 0) (6, []) (0, []) (rootSite 1) := fun hc =>
+    hc.elim (show rootSite 1 ≠ rootSite 6 by decide) (show rootSite 1 ≠ rootSite 0 by decide)
+  -- the output star has a ray `−o(⋆)` for each of `P`'s outputs, at distinct positions
+  have hout : ∀ p : Fin 2, ∃ j,
+      ((rep o).freePortAt u (cutSites (.negAtom 0) (6, []) (0, [])) j).2.val = p.val + 1 ∧
+      ((rep o).outputStar u (cutSites (.negAtom 0) (6, []) (0, []))).2 j =
+        LocalisedStellar.siteRay false (rootSite 1) unitTerm := by
+    intro p
+    have hr : (projCut 0 false Fixtures.starP).rayRef ((rep o).map.vertex l.v₀) (p.val + 1) =
+        some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) := by
+      rw [hl]
+      exact (upCut_rayRef_arrow 0 (p.val + 1)).trans (starP_rayRef_output p)
+    obtain ⟨i, hi, hix⟩ := (rep o).exists_port_of_rayRef l.v₀ hr
+    have hq : (⟨l.v₀, i⟩ : (rep o).Port) ∈ (rep o).freePorts := by
+      refine (l.mem_freePorts_iff hsat).mpr (.inl ⟨rfl, fun t ht => ?_⟩)
+      rw [hl] at ht
+      have ht' := upChain_rPort_arrow.mp ht
+      rw [hi, starP_rayRef_output p] at ht'
+      cases (LocalisedStellar.siteRay_inj (Option.some.inj ht')).1
+    obtain ⟨j, hj⟩ := (rep o).exists_freePortAt u (cutSites (.negAtom 0) (6, []) (0, [])) hq
+    refine ⟨j, by rw [hj]; exact hi, ?_⟩
+    rw [LinkDiagram.outputStar_apply, hj, LinkDiagram.outputRay_eq]
+    dsimp only
+    rw [hix, LocalisedStellar.subst_siteRay, subst_unitTerm]
+    exact freezeRay_siteRay hcut (InTWith.plainTerm (S := genSignature) (V := fun _ _ => False)
+      .unit)
+  obtain ⟨j₁, hj₁, hr₁⟩ := hout 0
+  obtain ⟨j₂, hj₂, hr₂⟩ := hout 1
+  have hne : j₁ ≠ j₂ := fun e => by
+    rw [e, hj₂] at hj₁
+    cases hj₁
+  obtain ⟨π, t, p₀, q₀, hp₀, -, hplain⟩ := hJR o
+  obtain ⟨e, ν, hν⟩ := hu.symm
+  have hray : ∀ {j}, ((rep o).outputStar u (cutSites (.negAtom 0) (6, []) (0, []))).2 j =
+      LocalisedStellar.siteRay false (rootSite 1) unitTerm →
+      (G₁.starAt o).2 (e.forward j) =
+        LocalisedStellar.siteRay false (rootSite 1) (Term.rename ν.forward unitTerm) := fun h => by
+    rw [← hν, h, LocalisedStellar.rename_siteRay]
+  have hnp : ∀ {j}, ((rep o).outputStar u (cutSites (.negAtom 0) (6, []) (0, []))).2 j =
+      LocalisedStellar.siteRay false (rootSite 1) unitTerm → e.forward j ≠ p₀ := fun h e' => by
+    have h' := hray h
+    rw [e', hp₀] at h'
+    cases (LocalisedStellar.siteRay_inj h').1
+  have hinj : e.forward j₁ ≠ e.forward j₂ := fun h' => hne (by
+    have := congrArg e.backward h'
+    rwa [e.leftInv, e.leftInv] at this)
+  rcases Decidable.em (e.forward j₁ = q₀) with h₁ | h₁
+  · have hpl := hplain (e.forward j₂) (hnp hr₂) (fun h₂ => hinj (h₁.trans h₂.symm))
+    rw [hray hr₂] at hpl
+    exact LocalisedStellar.siteRay_not_plain hpl
+  · have hpl := hplain (e.forward j₁) (hnp hr₁) h₁
+    rw [hray hr₁] at hpl
+    exact LocalisedStellar.siteRay_not_plain hpl
+
+end StarP
+
 /-! ## Regression: a fresh output of a singleton type -/
 
 /-- **A singleton-type fresh output: its copy pairs are `≃_c` but neither `~E` nor `~ps`**
