@@ -65,14 +65,16 @@ presentation, or what their stars are beyond being typed: `copyLaw` compares the
 - *`(f ⅋ f) ∘ δ_A` by a profile*: its site rays by slot, site and sign (`copyCutProfile`), checked
   by `decide`, give the site chain's boundary conditions.
 
-**Choice.** `Classical.choice` is used by `copyCutUnion`, every `copyCut*` declaration and the
-`relocate_*` lemmas, through the relocations' renaming of colours (`SiteRelocation.colourMap`, by
+**Choice.** `Classical.choice` is used by `copyCutUnion` and what is stated about it (every
+`copyCut_*` lemma, `copyCutChain` with its port lemmas, `copyCutSorted`) and by the `relocate_*`
+lemmas, through the relocations' renaming of colours (`SiteRelocation.colourMap`, by
 `Exists.choose`) in `parTwice`; and by `oneCut_executions`, `copyCut_executions` and
 `copyLawExecutions_holds`, also through `freezeRay` in the output stars and through
 `supportBelow_of_keys`. The arrows' lemmas (`arrow_*`, `isBranch_soloBranch`), the cut unions'
-decompositions off `parTwice` (`cutUnion_*`, `oneCut_rayRef_cases`, `wire_par_*`) and the one-cut
+decompositions off `parTwice` (`cutUnion_*`, `oneCut_rayRef_cases`, `wire_par_*`), the one-cut
 site chain with its conditions (`oneCutChain`, `oneCutSorted`, `oneCut_keyedBy`, `oneCut_choice`)
-use none.
+and the copy cut's index functions with their `decide` lemmas (`copyCutSlot`, `copyCutSite*`,
+`copyCutSgn`, `copyCutProfile*`, `copyCutPositions*`, `copyCutKey`) use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: G1.D4's `copyLawExecutions_holds`, given S0.*,
 S1.syntax, S1.wire and L.hMGU. Support, proved: every other declaration here. Supplied here:
