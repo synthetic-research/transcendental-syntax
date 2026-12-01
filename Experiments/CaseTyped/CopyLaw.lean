@@ -1030,4 +1030,187 @@ theorem oneCut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
 
 end OneCutStars
 
+/-! ## The executions of the one-cut composites -/
+
+section OneCutExecutions
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature} {outs : List StableSite} {E : RawConstellation signature}
+
+/-- **Every star of `f` keys an occurrence of every execution of a one-cut composite** (support;
+ledger S0.exec): the path through it is a correct saturated diagram, so the class of a
+representative, whose star in the first slot is the same. -/
+theorem oneCut_exists_occurrence (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, (f k).isSome = true)
+    (houts : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2)
+    {rep : E.Occurrence → LinkDiagram (oneCutUnion b f outs) DualD}
+    (hcs : ∀ o, (rep o).CorrectSaturated)
+    (hcov : ∀ δ : LinkDiagram (oneCutUnion b f outs) DualD, δ.CorrectSaturated →
+      ∃ o, δ.IsoRel (rep o))
+    {k : Nat} (hk : (f k).isSome = true) :
+    ∃ (o : E.Occurrence) (v₀ : Fin (rep o).graph.vertexCount), (rep o).map.vertex v₀ = 4 * k := by
+  let C := oneCutChain hA hf hne houts
+  obtain ⟨hc, -, θ, hθ⟩ := oneCut_choice (hA := hA) (hf := hf) (hne := hne) (houts := houts)
+    (oneCut_isSome_arrow hk) (oneCutSlot_arrow k)
+  obtain ⟨δ, hδ, hvert⟩ := C.exists_chainDiagram (show 0 < 3 by decide) hc hθ
+  obtain ⟨o, ho⟩ := hcov δ hδ
+  obtain ⟨w, hw⟩ := C.exists_slot_zero hδ.2
+  obtain ⟨w', hw'⟩ := C.exists_slot_zero (hcs o).2
+  have hs := C.sameSlots_of_isoRel (hcs o).2 ho w w' (hw.trans hw'.symm)
+  refine ⟨o, w', ?_⟩
+  rw [← hs, hvert w, hw]
+  rfl
+
+/-- **Every execution of a one-cut composite, star by star** (support; ledger S0.exec; DT report
+§1.8, l. 270): for every representative and every principal solution that `IsExecution` admits,
+each star of the execution has the joint shape with the hub's outputs, and its joint tuples are
+those of the star `k` of `f` of its class, with the output copied to every output of the hub; and
+two occurrences whose classes pass through one star of `f` are one. -/
+theorem oneCut_execution_stars (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    (houts : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2) (hnd : outs.Nodup)
+    {L : Location S} (hLi : L.sites (rootSite 0)) (hLA : L.sortAt (rootSite 0) = some A)
+    (hLo : ∀ ℓ ∈ outs, L.sites ℓ ∧ L.sortAt ℓ = some B)
+    {rep : E.Occurrence → LinkDiagram (oneCutUnion b f outs) DualD}
+    (hcs : ∀ o, (rep o).CorrectSaturated) (hiso : ∀ o o', (rep o).IsoRel (rep o') → o = o')
+    (hvar : ∀ o, ∃ u : ScopedEquation.PrincipalFamilySolution (rep o).equation,
+      (E.starAt o).Variant ((rep o).outputStar u (cutSites (.negAtom b) (1, []) (2, [])))) :
+    (∀ o : E.Occurrence, ∃ (k : Nat) (s : RawStar signature) (v₀ : Fin (rep o).graph.vertexCount),
+      f k = some s ∧ (rep o).map.vertex v₀ = 4 * k ∧
+      StarShape (rootSite 0) outs (E.starAt o) ∧
+      ∀ v, StarJointRel S L (rootSite 0) outs (E.starAt o) v ↔
+        ∃ y, StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s
+          (pairValues (v 0) y) ∧ ∀ n, n < outs.length → v (n + 1) = y) ∧
+    ∀ (o o' : E.Occurrence) (k : Nat) (v₀ : Fin (rep o).graph.vertexCount)
+      (v₀' : Fin (rep o').graph.vertexCount), (rep o).map.vertex v₀ = 4 * k →
+        (rep o').map.vertex v₀' = 4 * k → o = o' := by
+  refine ⟨fun o => ?_, fun o o' k v₀ v₀' h h' => ?_⟩
+  · obtain ⟨u, hu⟩ := hvar o
+    obtain ⟨v₀, v₁, v₂, k, hv₀, hk, hv₁, hv₂, hcases⟩ := oneCut_line hA hf hne houts (hcs o).2
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    refine ⟨k, s, v₀, hs, hv₀,
+      (oneCut_starShape hA hf hne houts hnd (hcs o).2 u).variant hu.symm, fun v => ?_⟩
+    rw [← oneCut_starJointRel_iff O K hinh hA hB hf hne houts hLi hLA hLo (hcs o) u hv₀ hk hv₁
+      hv₂ hcases hs v]
+    exact ⟨StarJointRel.variant S hu, StarJointRel.variant S hu.symm⟩
+  · refine hiso o o' ((oneCutChain hA hf hne houts).isoRel_of_slot_zero oneCut_keyedBy (hcs o)
+      (hcs o') ?_ ?_ (h.trans h'.symm))
+    · show oneCutSlot _ = 0
+      rw [h, oneCutSlot_arrow]
+    · show oneCutSlot _ = 0
+      rw [h', oneCutSlot_arrow]
+
+/-- **The star of an occurrence** (support; ledger S0.exec). -/
+theorem starAt_eq_of_eq_some {Φ : RawConstellation signature} {k : Nat} {s : RawStar signature}
+    (h : Φ k = some s) : Φ.starAt ⟨k, by rw [h]; rfl⟩ = s :=
+  Option.get_of_eq_some _ h
+
+/-- **Every execution of a one-cut composite** (support; ledger S0.exec; DT report §1.8, l. 270:
+"R_{δ∘f}(c) = Δ(R_f(c))"; the review of #486: the relations "for every IsExecution, preserving
+output correlations and pads/renaming"): for every representative and every principal solution
+that `IsExecution` admits, the execution has the joint shape with the hub's outputs, well-shaped
+splits and a star, and its joint relation is `R_f` with the output copied to every output of the
+hub. Its splits are well-shaped because two of its stars' guards that unify have a common closed
+instance, which both stars' classes realise through their stars of `f`, whose guards therefore
+unify, so that the stars of `f`, and the classes, are one. -/
+theorem oneCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, (f k).isSome = true)
+    (houts : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2) (hnd : outs.Nodup)
+    {L : Location S} (hLi : L.sites (rootSite 0)) (hLA : L.sortAt (rootSite 0) = some A)
+    (hLo : ∀ ℓ ∈ outs, L.sites ℓ ∧ L.sortAt ℓ = some B)
+    (hE : WiredCutExecution (.negAtom b) (1, []) (2, []) f (RawConstellation.ofList [hubStar outs])
+      E) (hET : Typed S L E) :
+    JointShape (rootSite 0) outs E ∧ SplitsWellShaped L E ∧ (∃ k, Occurs E k) ∧
+      ∀ v, JointRel S L (rootSite 0) outs E v ↔
+        ∃ y, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f (v 0) y ∧
+          ∀ n, n < outs.length → v (n + 1) = y := by
+  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := hE
+  obtain ⟨per, keyinj⟩ := oneCut_execution_stars O K hinh hA hB hf hne houts hnd hLi hLA hLo hcs
+    hiso hvar
+  have hJS : JointShape (rootSite 0) outs E := JointShape.of_starShape fun k s hk => by
+    obtain ⟨-, -, -, -, -, hsh, -⟩ := per ⟨k, by rw [hk]; rfl⟩
+    rwa [starAt_eq_of_eq_some hk] at hsh
+  refine ⟨hJS, ⟨fun k d _ p p' g g' h h' => hJS.uniq h h',
+    fun k k' d hk hk' hne' p p' g g' h h' hu => ?_,
+    fun k d d' hd hd' =>
+      (eq_of_isAlternative_joint hJS hd).trans (eq_of_isAlternative_joint hJS hd').symm,
+    fun k k' d s s' _ _ hs hs' => ?_⟩, ?_, fun v => ?_⟩
+  · obtain rfl := eq_of_isAlternative_joint hJS hk
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef h)
+    obtain ⟨s', hs'⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef h')
+    obtain ⟨κ₁, s₁, v₁, hs₁, hv₁, hsh, hrel⟩ := per ⟨k, by rw [hs]; rfl⟩
+    obtain ⟨κ₂, s₂, v₂, hs₂, hv₂, hsh', hrel'⟩ := per ⟨k', by rw [hs']; rfl⟩
+    rw [starAt_eq_of_eq_some hs] at hsh hrel
+    rw [starAt_eq_of_eq_some hs'] at hsh' hrel'
+    obtain ⟨Γ, hΓ⟩ := hET k s hs
+    obtain ⟨Γ', hΓ'⟩ := hET k' s' hs'
+    have h₀ := h
+    have h₀' := h'
+    unfold GuardAt at h₀ h₀'
+    rw [rayRef_eq_rayAt hs] at h₀
+    rw [rayRef_eq_rayAt hs'] at h₀'
+    obtain ⟨jg, hjg, -⟩ := exists_of_starRayAt h₀
+    obtain ⟨jg', hjg', -⟩ := exists_of_starRayAt h₀'
+    have hg : InT S (restrictCtx Γ s) A g :=
+      inT_of_rayTyped hLA (hjg ▸ RayTyped.restrictCtx hΓ jg)
+    have hg' : InT S (restrictCtx Γ' s') A g' :=
+      inT_of_rayTyped hLA (hjg' ▸ RayTyped.restrictCtx hΓ' jg')
+    obtain ⟨α, β, hαβ⟩ := hu
+    have hθ := O.closedSorted_sortedGrounding (Γ := restrictCtx Γ s)
+      (fun x s₀ hx => sortInhabited_of_restrictCtx hΓ hx) α
+    have hθ' := O.closedSorted_sortedGrounding (Γ := restrictCtx Γ' s')
+      (fun x s₀ hx => sortInhabited_of_restrictCtx hΓ' hx) β
+    have heq : Term.subst (O.sortedGrounding (restrictCtx Γ s) α) g =
+        Term.subst (O.sortedGrounding (restrictCtx Γ' s') β) g' := by
+      rw [O.subst_sortedGrounding_of_inT hg, O.subst_sortedGrounding_of_inT hg', hαβ]
+    obtain ⟨w, hw, hwg⟩ := hsh.exists_starJointRel S (RayTyped.restrictCtx hΓ) hθ
+    obtain ⟨w', hw', hwg'⟩ := hsh'.exists_starJointRel S (RayTyped.restrictCtx hΓ') hθ'
+    have hw0 : w 0 = w' 0 := by rw [← hwg jg g hjg, ← hwg' jg' g' hjg', heq]
+    obtain ⟨y, ⟨Γ₁, -, θ₁, -, hin₁, -⟩, -⟩ := (hrel w).mp hw
+    obtain ⟨y', ⟨Γ₂, -, θ₂, -, hin₂, -⟩, -⟩ := (hrel' w').mp hw'
+    obtain ⟨p₁, π₁, hp₁⟩ := arrow_input_exists hA hf (k := κ₁) (by rw [hs₁]; rfl)
+    obtain ⟨p₂, π₂, hp₂⟩ := arrow_input_exists hA hf (k := κ₂) (by rw [hs₂]; rfl)
+    obtain ⟨i₁, hi₁, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs₁ p₁).symm.trans hp₁)
+    obtain ⟨i₂, hi₂, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs₂ p₂).symm.trans hp₂)
+    have e₁ : Term.subst θ₁ π₁ = w 0 := hin₁ i₁ π₁ hi₁
+    have e₂ : Term.subst θ₂ π₂ = w' 0 := hin₂ i₂ π₂ hi₂
+    have hunif : LocalisedStellar.Unifiable π₁ π₂ := ⟨θ₁, θ₂, by rw [e₁, e₂, hw0]⟩
+    have hκ : κ₁ = κ₂ :=
+      Decidable.byContradiction fun hne'' => arrow_guards_apart hA hf hne'' hp₁ hp₂ hunif
+    subst hκ
+    exact hne' (congrArg Subtype.val (keyinj ⟨k, _⟩ ⟨k', _⟩ κ₁ v₁ v₂ hv₁ hv₂))
+  · obtain ⟨-, -, -, -, -, hsh, -⟩ := per ⟨k, by rw [hs]; rfl⟩
+    obtain ⟨-, -, -, -, -, hsh', -⟩ := per ⟨k', by rw [hs']; rfl⟩
+    rw [starAt_eq_of_eq_some hs] at hsh
+    rw [starAt_eq_of_eq_some hs'] at hsh'
+    exact hsh.evenProfiles hsh'
+  · obtain ⟨k₀, hk₀⟩ := hne
+    obtain ⟨o, -, -⟩ := oneCut_exists_occurrence hA hf ⟨k₀, hk₀⟩ houts hcs hcov hk₀
+    exact ⟨o.val, o.property⟩
+  · constructor
+    · rintro ⟨k, s, hk, hsv⟩
+      obtain ⟨κ₁, s₁, -, hs₁, -, -, hrel⟩ := per ⟨k, by rw [hk]; rfl⟩
+      rw [starAt_eq_of_eq_some hk] at hrel
+      obtain ⟨y, hy, hvy⟩ := (hrel v).mp hsv
+      exact ⟨y, (jointRel_singleton_iff (arrowShape_of_rcShaped hA hB hf)
+        (pairValues (v 0) y)).mp ⟨κ₁, s₁, hs₁, hy⟩, hvy⟩
+    · rintro ⟨y, hxy, hvy⟩
+      obtain ⟨κ₁, s₁, hs₁, hy⟩ := (jointRel_singleton_iff (arrowShape_of_rcShaped hA hB hf)
+        (pairValues (v 0) y)).mpr hxy
+      obtain ⟨o, v₀, hv₀⟩ := oneCut_exists_occurrence hA hf hne houts hcs hcov (k := κ₁)
+        (by rw [hs₁]; rfl)
+      obtain ⟨κ₂, s₂, v₀', hs₂, hv₀', -, hrel⟩ := per o
+      have hvv : v₀ = v₀' := (oneCutChain hA hf hne houts).vertex_eq_of_slot (hcs o).2
+        (show oneCutSlot _ = oneCutSlot _ by rw [hv₀, hv₀', oneCutSlot_arrow, oneCutSlot_arrow])
+      subst hvv
+      have hκ : κ₂ = κ₁ := by omega
+      subst hκ
+      rw [hs₂] at hs₁
+      cases hs₁
+      exact ⟨o.val, E.starAt o, (Option.some_get o.property).symm, (hrel v).mpr ⟨y, hy, hvy⟩⟩
+
+end OneCutExecutions
+
 end TranscendentalSyntax.MLL.CaseTyped

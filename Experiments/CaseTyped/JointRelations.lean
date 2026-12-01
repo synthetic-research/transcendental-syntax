@@ -211,6 +211,75 @@ theorem StarJointRel.variant {s s' : RawStar signature} (hv : s.Variant s')
     rw [hsub']
     exact hout n hn _ _ (eq_siteRay_of_rename hj')
 
+/-- **Two stars of the shape have even profiles** (support; ledger S0.H3c; B10's even split): each
+holds one ray at each signed site of the shape, so matching rays by their signed site is a
+bijection of their site rays. The matching ray is taken by `Classical.choose`. -/
+theorem StarShape.evenProfiles {s s' : RawStar signature} (h : StarShape i os s)
+    (h' : StarShape i os s') : EvenProfiles s s' := by
+  have key : ∀ {s s' : RawStar signature}, StarShape i os s → StarShape i os s' →
+      ∀ q : {p : Fin s.1 // IsSiteRayPos s p}, ∃ q' : {p' : Fin s'.1 // IsSiteRayPos s' p'},
+        ∀ b ℓ, SiteRayAt s q.1 b ℓ ↔ SiteRayAt s' q'.1 b ℓ := by
+    intro s s' h h' q
+    obtain ⟨b, ℓ, t, ht⟩ := q.2
+    have match_of : ∀ (j' : Fin s'.1) (t' : Term signature),
+        s'.2 j' = LocalisedStellar.siteRay b ℓ t' →
+          ∃ q' : {p' : Fin s'.1 // IsSiteRayPos s' p'},
+            ∀ b' ℓ', SiteRayAt s q.1 b' ℓ' ↔ SiteRayAt s' q'.1 b' ℓ' := by
+      intro j' t' hj'
+      refine ⟨⟨j', b, ℓ, t', hj'⟩, fun b' ℓ' => ⟨fun ⟨u, hu⟩ => ?_, fun ⟨u, hu⟩ => ?_⟩⟩
+      · rw [ht] at hu
+        obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hu
+        exact ⟨t', hj'⟩
+      · rw [hj'] at hu
+        obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hu
+        exact ⟨t, ht⟩
+    rcases h.sign ht with ⟨rfl, rfl⟩ | ⟨rfl, hℓ⟩
+    · obtain ⟨j', π', hj'⟩ := h'.input
+      exact match_of j' π' hj'
+    · obtain ⟨j', t', hj'⟩ := h'.output ℓ hℓ
+      exact match_of j' t' hj'
+  have back : ∀ {s s' : RawStar signature}, StarShape i os s →
+      ∀ (q : {p : Fin s.1 // IsSiteRayPos s p}) (q' : {p' : Fin s'.1 // IsSiteRayPos s' p'})
+        (q'' : {p : Fin s.1 // IsSiteRayPos s p}),
+        (∀ b ℓ, SiteRayAt s q.1 b ℓ ↔ SiteRayAt s' q'.1 b ℓ) →
+        (∀ b ℓ, SiteRayAt s' q'.1 b ℓ ↔ SiteRayAt s q''.1 b ℓ) → q'' = q := by
+    intro s s' h q q' q'' h₁ h₂
+    obtain ⟨b, ℓ, t, ht⟩ := q.2
+    obtain ⟨u, hu⟩ := (h₂ b ℓ).mp ((h₁ b ℓ).mp ⟨t, ht⟩)
+    exact Subtype.ext (h.uniq hu ht)
+  refine ⟨⟨fun q => Classical.choose (key h h' q), fun q' => Classical.choose (key h' h q'),
+    fun q => back h q _ _ (Classical.choose_spec (key h h' q)) (Classical.choose_spec (key h' h _)),
+    fun q' => back h' q' _ _ (Classical.choose_spec (key h' h q'))
+      (Classical.choose_spec (key h h' _))⟩, fun q b ℓ => Classical.choose_spec (key h h' q) b ℓ⟩
+
+variable (S) in
+/-- **A closed sorted substitution of a star of the shape gives a tuple of its joint relation**
+(support; ledger S0.sequent): its images of the input payload and of the outputs' payloads. -/
+theorem StarShape.exists_starJointRel {s : RawStar signature} (h : StarShape i os s)
+    {Γ : SortCtx S} (hΓ : ∀ j, RayTyped S L Γ (s.2 j)) {σ : Nat → Term signature}
+    (hσ : ClosedSorted S Γ σ) :
+    ∃ v : Nat → Term signature, StarJointRel S L i os s v ∧
+      ∀ j π, s.2 j = LocalisedStellar.siteRay true i π → Term.subst σ π = v 0 := by
+  obtain ⟨j₀, π₀, hj₀⟩ := h.input
+  obtain ⟨tf, htf⟩ := exists_fin_family (P := fun (n : Fin os.length) (t : Term signature) =>
+      ∃ j, s.2 j = LocalisedStellar.siteRay false (os.get n) t)
+    fun n => let ⟨j, t, hj⟩ := h.output _ (List.get_mem os n); ⟨t, j, hj⟩
+  let v : Nat → Term signature := fun n => match n with
+    | 0 => Term.subst σ π₀
+    | n + 1 => if hn : n < os.length then Term.subst σ (tf ⟨n, hn⟩) else .var 0
+  have hin : ∀ j π, s.2 j = LocalisedStellar.siteRay true i π → Term.subst σ π = v 0 :=
+    fun j π hj => by
+      obtain rfl := h.uniq hj hj₀
+      rw [hj] at hj₀
+      rw [(LocalisedStellar.siteRay_inj hj₀).2.2]
+  refine ⟨v, ⟨Γ, hΓ, σ, hσ, hin, fun n hn j t hj => ?_⟩, hin⟩
+  show Term.subst σ t = if hn' : n < os.length then Term.subst σ (tf ⟨n, hn'⟩) else .var 0
+  rw [dite_eq_left hn]
+  obtain ⟨j', hj'⟩ := htf ⟨n, hn⟩
+  obtain rfl := h.uniq hj hj'
+  rw [hj] at hj'
+  rw [(LocalisedStellar.siteRay_inj hj').2.2]
+
 end Relation
 
 /-! ## Two constellations of the shape against one test: the correspondence of their tuples -/
