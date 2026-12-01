@@ -32,6 +32,12 @@ one-ray splits, and up to ≃_c only ∅ and ε remain"). It proves the target `
   consumers (`starRefinement_consumers`, `newSplit_consumers`), and the refined constellation
   presents them (`equivC_familyConsumers_discard`).
 - `copoints_holds`: `copoints`.
+- *Lemma B's fixtures* (`Fixtures.fixtureLemmaBCounts_holds`,
+  `Fixtures.fixtureLemmaBVerdicts_holds`): the six tests of tfsorts' `predict` against `[−o(inl ⋆)]`
+  at `{o : 2}`, with blank stars (`pairUniverseCore_blanks`, `testLists_blanks`) and a consumer
+  beside a blank star (`Fixtures.pairUniverseCore_consumerBlank`), counted by
+  `shadowClassCount_of_testLists`. They are proved here, beside the families of consumers that they
+  use.
 
 **Choices made here.** None: these are proofs of `copoints` about the definitions of
 `CaseTyped.Targets`, unchanged. The co-points are compared by `EquivC`, the target's `≃_c`, with
@@ -42,20 +48,20 @@ target is stated for the generated types at their own site, where every sort is 
 unused sorted variable can empty an instance set (the review of #480, §3). That the members of
 `⟦τ⟧` are the points of `T_τ` (`typeMembers`, IC3): only the closed points are used here.
 
-**Choice.** `instanceSet_of_unifiable`, the lemmas on families of consumers and on `∅`, the
-refinement of `ε` and its split use no choice; the instance's substitution lists the guard's
-variables instead of deciding them. Every declaration whose statement mentions `~E`, and the
-theorems that go through F2's RIT (`equivC_replaceStar`, `psh_iff_of_erasedEquivalent`, whose
-sort oracle is classical) or Lemma B's normal form, depend on `Classical.choice`:
-`erasedEquivalent_disjointUnion_blanks_zero`, `coPoints_of_shape`, `shape_of_coPoints`,
-`equivC_familyConsumers_discard` and `copoints_holds`. `shape_of_coPoints` also decides classically
-whether a closed point unifies with a guard.
+**Choice.** `instanceSet_of_unifiable`, the lemmas on families of consumers, on blank stars and on
+`∅`, the refinement of `ε` and its split, and Lemma B's fixtures use no choice; the instance's
+substitution lists the guard's variables instead of deciding them. Every declaration whose
+statement mentions `~E`, and the theorems that go through F2's RIT (`equivC_replaceStar`,
+`psh_iff_of_erasedEquivalent`, whose sort oracle is classical) or Lemma B's normal form, depend on
+`Classical.choice`: `erasedEquivalent_disjointUnion_blanks_zero`, `coPoints_of_shape`,
+`shape_of_coPoints`, `equivC_familyConsumers_discard` and `copoints_holds`. `shape_of_coPoints`
+also decides classically whether a closed point unifies with a guard.
 
 **Ledger** (plan §4). Scope: base. Generated here: `copoints_holds` (G0.copoints, given S0.*) and
 `equivC_familyConsumers_discard` (G1.eqc). Support: the lemmas above, on instances and values
 (S0.pres, S0.sorts), families of consumers (S0.pres, S0.universe, S0.H3c), `≃_c` (S0.interface)
-and the refinement of `ε` (S0.psh, S0.H3c); the two directions of G2′ (G0.copoints). Supplied here:
-nothing.
+and the refinement of `ε` (S0.psh, S0.H3c); the two directions of G2′ (G0.copoints).
+Calibration: Lemma B's fixtures and their lemmas (G0.lemmaB). Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConsumerTests`, for Lemma B (`exists_normalForm`,
 `shadowClassCount_of_testLists`, `h3c_point_of_structure`, `pSh_iff_of_count`); `CaseTyped.Roles`,
@@ -683,5 +689,298 @@ theorem copoints_holds : copoints := by
 
 
 end Eta
+
+/-! ## Blank stars, and Lemma B's fixtures -/
+
+section Blanks
+
+variable {τ : CaseSort S.Base} {o : StableSite}
+
+/-- **The star at `j` of `k` blank stars** (support; ledger S0.interface). -/
+theorem blanks_apply (k j : Nat) :
+    blanks k j = if j < k then some blankStar else none := by
+  show (List.replicate k blankStar)[j]? = _
+  exact List.getElem?_replicate
+
+/-- **Blank stars have no ray** (support; ledger S0.interface). -/
+theorem rayRef_blanks (k j p : Nat) : (blanks k).rayRef j p = none := by
+  by_cases h : j < k
+  · rw [LocalisedStellar.rayRef_of_some
+      (show blanks k j = some blankStar by rw [blanks_apply, ite_eq_left h])]
+    exact dite_eq_right (Nat.not_lt_zero p)
+  · unfold RawConstellation.rayRef
+    rw [blanks_apply, ite_eq_right h]
+
+/-- **The stars of `k` blank stars** (support; ledger S0.interface). -/
+theorem occurs_blanks {k j : Nat} : Occurs (blanks k) j ↔ j < k := by
+  unfold Occurs
+  rw [blanks_apply]
+  by_cases h : j < k
+  · rw [ite_eq_left h]
+    exact iff_of_true rfl h
+  · rw [ite_eq_right h]
+    exact iff_of_false (by decide) h
+
+/-- **Blank stars are typed** (support; ledger S0.universe). -/
+theorem typed_blanks {L : Location S} (k : Nat) : Typed S L (blanks k) := by
+  intro j s hs
+  rw [blanks_apply] at hs
+  split at hs
+  · cases hs
+    exact ⟨fun _ => none, fun i => i.elim0⟩
+  · cases hs
+
+/-- **A point against blank stars is a pair of the universe** (support; ledger S0.universe). -/
+theorem pairUniverseCore_blanks {Γ : SortCtx S} {t : Term signature} (ht : InT S Γ τ t)
+    (k : Nat) :
+    PairUniverseCore (Location.single o τ) (point o t) (blanks k) :=
+  ⟨universeOne_point ht, ⟨typed_blanks k, k, fun _ h => occurs_blanks.mp h⟩,
+    h3c_point_of_structure (typed_blanks k)
+      (fun ⟨j, p, u, h⟩ => by rw [rayRef_blanks] at h; cases h)
+      ⟨fun _ _ ⟨_, ⟨p, u, h⟩, _⟩ => (by rw [rayRef_blanks] at h; cases h),
+        fun _ _ _ ⟨_, ⟨p, u, h⟩, _⟩ => (by rw [rayRef_blanks] at h; cases h),
+        fun _ _ _ ⟨_, ⟨p, u, h⟩, _⟩ => (by rw [rayRef_blanks] at h; cases h),
+        fun _ _ _ _ _ ⟨_, ⟨p, u, h⟩, _⟩ => (by rw [rayRef_blanks] at h; cases h)⟩
+      fun j q _ _ _ h _ => (by rw [rayRef_blanks] at h; cases h)⟩
+
+/-- **Blank stars, listed** (support; ledger G0.lemmaB): no consumer. -/
+theorem testLists_blanks (k : Nat) : TestLists o (blanks k) [] (List.range k) where
+  consumers j := ⟨fun h => (by cases h), fun ⟨p, u, h⟩ => (by rw [rayRef_blanks] at h; cases h)⟩
+  blanks j := by
+    rw [List.mem_range]
+    exact ⟨fun h => ⟨occurs_blanks.mpr h,
+      fun ⟨p, u, h'⟩ => (by rw [rayRef_blanks] at h'; cases h')⟩,
+      fun h => occurs_blanks.mp h.1⟩
+  nodup := range_nodup k
+
+end Blanks
+
+namespace Fixtures
+
+section LemmaB
+
+variable {τ : CaseSort S.Base} {o : StableSite} {g : SortCtx S × Term signature}
+
+/-- **The rays of one consumer beside a blank star** (calibration; ledger G0.lemmaB): the
+consumer's. -/
+theorem rayRef_consumerBlank {j p : Nat} {x : Term signature}
+    (h : ((familyConsumers o [g]).disjointUnion (blanks 1)).rayRef j p = some x) :
+    j = 0 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true o g.2 := by
+  rw [RawConstellation.rayRef_disjointUnion] at h
+  split at h
+  · rename_i hj
+    obtain ⟨hp, hj', rfl⟩ := rayRef_familyConsumers h
+    have hj0 : j / 2 = 0 := by
+      have : j / 2 < 1 := hj'
+      omega
+    refine ⟨by omega, hp, ?_⟩
+    simp only [hj0]
+    rfl
+  · rw [rayRef_blanks] at h
+    cases h
+
+/-- **Its stars** (calibration; ledger G0.lemmaB). -/
+theorem occurs_consumerBlank {j : Nat}
+    (h : Occurs ((familyConsumers o [g]).disjointUnion (blanks 1)) j) : j = 0 ∨ j = 1 := by
+  have h' : (if j % 2 = 0 then familyConsumers o [g] (j / 2) else blanks 1 (j / 2)).isSome = true :=
+    h
+  by_cases hj : j % 2 = 0
+  · rw [ite_eq_left hj] at h'
+    have := occurs_familyConsumers.mp h'
+    exact .inl (by have : j / 2 < 1 := this; omega)
+  · rw [ite_eq_right hj] at h'
+    have := occurs_blanks.mp h'
+    exact .inr (by omega)
+
+/-- **A point against one consumer beside a blank star is a pair of the universe** (calibration;
+ledger G0.lemmaB). -/
+theorem pairUniverseCore_consumerBlank {Γ : SortCtx S} {t : Term signature} (ht : InT S Γ τ t)
+    (hg : InT S g.1 τ g.2) :
+    PairUniverseCore (Location.single o τ) (point o t)
+      ((familyConsumers o [g]).disjointUnion (blanks 1)) := by
+  have hws : WellSortedFamily S τ [g] := fun g' hg' => by
+    rw [List.mem_singleton.mp hg']
+    exact hg
+  have hty : Typed S (Location.single o τ) ((familyConsumers o [g]).disjointUnion (blanks 1)) := by
+    intro j s hs
+    by_cases hj : j % 2 = 0
+    · exact typed_familyConsumers (o := o) hws (j / 2) s
+        (by have := hs; unfold RawConstellation.disjointUnion at this; rwa [ite_eq_left hj] at this)
+    · exact typed_blanks 1 (j / 2) s
+        (by
+          have := hs
+          unfold RawConstellation.disjointUnion at this
+          rwa [ite_eq_right hj] at this)
+  have hnoalt : ∀ k d, ¬ IsAlternative (Location.single o τ)
+      ((familyConsumers o [g]).disjointUnion (blanks 1)) k d := by
+    rintro k d ⟨-, ⟨p, u, h⟩, k', hk', p', u', h'⟩
+    exact hk' ((rayRef_consumerBlank h').1.trans (rayRef_consumerBlank h).1.symm)
+  refine ⟨universeOne_point ht, ⟨hty, 2, fun j h => ?_⟩, h3c_point_of_structure hty
+    (fun ⟨j, p, u, h⟩ => Bool.noConfusion (LocalisedStellar.siteRay_inj
+      (rayRef_consumerBlank h).2.2).1)
+    ⟨fun k d hk => (hnoalt k d hk).elim, fun k _ d hk => (hnoalt k d hk).elim,
+      fun k d _ hk => (hnoalt k d hk).elim, fun k _ d _ _ hk => (hnoalt k d hk).elim⟩
+    fun _ _ _ _ _ h h' => (rayRef_consumerBlank h).2.1.trans (rayRef_consumerBlank h').2.1.symm⟩
+  rcases occurs_consumerBlank h with rfl | rfl <;> decide
+
+/-- **One consumer beside a blank star, listed** (calibration; ledger G0.lemmaB). -/
+theorem testLists_consumerBlank :
+    TestLists o ((familyConsumers o [g]).disjointUnion (blanks 1)) [0] [1] where
+  consumers j := by
+    constructor
+    · intro hj
+      rw [List.mem_singleton.mp hj]
+      refine ⟨0, g.2, ?_⟩
+      rw [RawConstellation.rayRef_disjointUnion, ite_eq_left rfl]
+      exact rayRef_familyConsumers_of_lt (G := [g]) Nat.one_pos
+    · rintro ⟨p, u, h⟩
+      rw [(rayRef_consumerBlank h).1]
+      exact List.mem_singleton.mpr rfl
+  blanks j := by
+    constructor
+    · intro hj
+      rw [List.mem_singleton.mp hj]
+      refine ⟨by show (blanks 1 0).isSome = true; rfl, fun ⟨p, u, h⟩ => ?_⟩
+      exact absurd (rayRef_consumerBlank h).1 (by decide)
+    · rintro ⟨hocc, hn⟩
+      rcases occurs_consumerBlank hocc with rfl | rfl
+      · exact (hn ⟨0, g.2, by
+          rw [RawConstellation.rayRef_disjointUnion, ite_eq_left rfl]
+          exact rayRef_familyConsumers_of_lt (G := [g]) Nat.one_pos⟩).elim
+      · exact List.mem_singleton.mpr rfl
+  nodup := List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩
+
+end LemmaB
+
+/-- **`inl ⋆` is a term of `2`** (calibration; ledger G0.lemmaB). -/
+theorem inT_inl_two : InT genSignature (fun _ => none) two (inlTerm unitTerm) :=
+  InTWith.inl InTWith.unit
+
+/-- **`inr ⋆` is a term of `2`** (calibration; ledger G0.lemmaB). -/
+theorem inT_inr_two : InT genSignature (fun _ => none) two (inrTerm unitTerm) :=
+  InTWith.inr InTWith.unit
+
+/-- **`inl ⋆` and `inr ⋆` do not unify** (calibration; ledger G0.lemmaB). -/
+theorem not_unifiable_inl_inr :
+    ¬ LocalisedStellar.Unifiable (inlTerm unitTerm) (inrTerm unitTerm) := by
+  rintro ⟨α, β, h⟩
+  rw [LocalisedStellar.subst_eq_self_of_ground
+      (ground_of_isValue (isValue_iff_inT_none.mpr inT_inl_two)),
+    LocalisedStellar.subst_eq_self_of_ground
+      (ground_of_isValue (isValue_iff_inT_none.mpr inT_inr_two))] at h
+  exact absurd (ctorTerm_inj (GenCtor.six_le_symbol .inr) h).1 (by decide)
+
+/-- **The guard `inl ⋆`** (calibration; ledger G0.lemmaB). -/
+abbrev guardInl : SortCtx genSignature × Term signature := (fun _ => none, inlTerm unitTerm)
+
+/-- **The guard `inr ⋆`** (calibration; ledger G0.lemmaB). -/
+abbrev guardInr : SortCtx genSignature × Term signature := (fun _ => none, inrTerm unitTerm)
+
+/-- **`[inl ⋆]` is well-sorted at `2`** (calibration; ledger G0.lemmaB). -/
+theorem wellSorted_inl : WellSortedFamily genSignature two [guardInl] := fun g hg => by
+  rw [List.mem_singleton.mp hg]
+  exact inT_inl_two
+
+/-- **`[inr ⋆]` is well-sorted at `2`** (calibration; ledger G0.lemmaB). -/
+theorem wellSorted_inr : WellSortedFamily genSignature two [guardInr] := fun g hg => by
+  rw [List.mem_singleton.mp hg]
+  exact inT_inr_two
+
+/-- **`[inl ⋆, inr ⋆]` is well-sorted at `2`** (calibration; ledger G0.lemmaB). -/
+theorem wellSorted_inl_inr : WellSortedFamily genSignature two [guardInl, guardInr] :=
+  fun g hg => by
+    rcases List.mem_cons.mp hg with rfl | hg
+    · exact inT_inl_two
+    · rw [List.mem_singleton.mp hg]
+      exact inT_inr_two
+
+/-- **`[inl ⋆, inr ⋆]` is disjoint** (calibration; ledger G0.lemmaB). -/
+theorem disjoint_inl_inr : DisjointFamily genSignature [guardInl, guardInr] :=
+  .cons (fun g hg => by rw [List.mem_singleton.mp hg]; exact not_unifiable_inl_inr)
+    (List.pairwise_singleton _ _)
+
+/-- **A test whose rays are `+o(inr ⋆)` has no guard unifying with `inl ⋆`** (calibration; ledger
+G0.lemmaB). -/
+theorem not_unifiable_guard_inr {T : RawConstellation signature}
+    (hT : ∀ {j q x}, T.rayRef j q = some x → x = LocalisedStellar.siteRay true (rootSite 1)
+      (inrTerm unitTerm)) :
+    ∀ j q g, GuardAt T j (rootSite 1) q g → ¬ LocalisedStellar.Unifiable (inlTerm unitTerm) g := by
+  intro j q g h
+  obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj (hT h)
+  exact not_unifiable_inl_inr
+
+/-- **Lemma B's six pairs, with their counts** (calibration; ledger G0.lemmaB): each in the pair's
+universe, with the count of `fixtureLemmaBCounts`, by Lemma B's count
+(`shadowClassCount_of_testLists`). -/
+theorem lemmaB_fixturePairs :
+    (PairUniverseCore (Location.single (rootSite 1) two) pointInl
+        (consumers (rootSite 1) [inlTerm unitTerm]) ∧
+      ShadowClassCount (Location.single (rootSite 1) two) pointInl
+        (consumers (rootSite 1) [inlTerm unitTerm]) 1) ∧
+    (PairUniverseCore (Location.single (rootSite 1) two) pointInl
+        (consumers (rootSite 1) [inrTerm unitTerm]) ∧
+      ShadowClassCount (Location.single (rootSite 1) two) pointInl
+        (consumers (rootSite 1) [inrTerm unitTerm]) 0) ∧
+    (PairUniverseCore (Location.single (rootSite 1) two) pointInl
+        ((consumers (rootSite 1) [inrTerm unitTerm]).disjointUnion (blanks 1)) ∧
+      ShadowClassCount (Location.single (rootSite 1) two) pointInl
+        ((consumers (rootSite 1) [inrTerm unitTerm]).disjointUnion (blanks 1)) 1) ∧
+    (PairUniverseCore (Location.single (rootSite 1) two) pointInl (blanks 1) ∧
+      ShadowClassCount (Location.single (rootSite 1) two) pointInl (blanks 1) 2) ∧
+    (PairUniverseCore (Location.single (rootSite 1) two) pointInl
+        (emptyConstellation signature) ∧
+      ShadowClassCount (Location.single (rootSite 1) two) pointInl
+        (emptyConstellation signature) 1) ∧
+    (PairUniverseCore (Location.single (rootSite 1) two) pointInl
+        (consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm]) ∧
+      ShadowClassCount (Location.single (rootSite 1) two) pointInl
+        (consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm]) 1) := by
+  have hu : LocalisedStellar.Unifiable (inlTerm unitTerm) (inlTerm unitTerm) :=
+    ⟨fun x => .var x, fun x => .var x, rfl⟩
+  have h₁ := pairUniverseCore_familyConsumers (o := rootSite 1) inT_inl_two wellSorted_inl
+    (List.pairwise_singleton _ _)
+  have h₂ := pairUniverseCore_familyConsumers (o := rootSite 1) inT_inl_two wellSorted_inr
+    (List.pairwise_singleton _ _)
+  have h₃ := pairUniverseCore_consumerBlank (o := rootSite 1) inT_inl_two (g := guardInr)
+    inT_inr_two
+  have h₄ := pairUniverseCore_blanks (o := rootSite 1) inT_inl_two 1
+  have h₅ := pairUniverseCore_empty (o := rootSite 1) inT_inl_two
+  have h₆ := pairUniverseCore_familyConsumers (o := rootSite 1) inT_inl_two wellSorted_inl_inr
+    disjoint_inl_inr
+  refine ⟨⟨h₁, ?_⟩, ⟨h₂, ?_⟩, ⟨h₃, ?_⟩, ⟨h₄, ?_⟩, ⟨h₅, ?_⟩, ⟨h₆, ?_⟩⟩
+  · exact (shadowClassCount_of_testLists h₁ noMinusRayAt_familyConsumers
+      testLists_familyConsumers).1 (.inr ⟨0, 0, _, rayRef_familyConsumers_of_lt Nat.one_pos, hu⟩)
+  · exact (shadowClassCount_of_testLists h₂ noMinusRayAt_familyConsumers
+      testLists_familyConsumers).2 ⟨List.cons_ne_nil _ _, not_unifiable_guard_inr fun h => by
+        obtain ⟨-, hj, rfl⟩ := rayRef_familyConsumers h
+        have : _ = 0 := Nat.lt_one_iff.mp hj
+        subst this
+        rfl⟩
+  · exact (shadowClassCount_of_testLists h₃
+      (fun ⟨j, p, u, h⟩ => Bool.noConfusion (LocalisedStellar.siteRay_inj
+        (rayRef_consumerBlank h).2.2).1) testLists_consumerBlank).2
+      ⟨List.cons_ne_nil _ _, not_unifiable_guard_inr fun h => (rayRef_consumerBlank h).2.2⟩
+  · exact (shadowClassCount_of_testLists h₄
+      (fun ⟨j, p, u, h⟩ => by rw [rayRef_blanks] at h; cases h) (testLists_blanks 1)).1
+      (.inl rfl)
+  · exact (shadowClassCount_of_testLists h₅ (fun ⟨_, _, _, h⟩ => (by cases h))
+      testLists_empty).1 (.inl rfl)
+  · exact (shadowClassCount_of_testLists h₆ noMinusRayAt_familyConsumers
+      testLists_familyConsumers).1 (.inr ⟨0, 0, _, rayRef_familyConsumers_of_lt (by decide), hu⟩)
+
+/-- **Lemma B's counts, proved** (calibration; ledger G0.lemmaB; `fixtureLemmaBCounts`). -/
+theorem fixtureLemmaBCounts_holds : fixtureLemmaBCounts :=
+  let ⟨⟨_, c₁⟩, ⟨_, c₂⟩, ⟨_, c₃⟩, ⟨_, c₄⟩, ⟨_, c₅⟩, ⟨_, c₆⟩⟩ := lemmaB_fixturePairs
+  ⟨c₁, c₂, c₃, c₄, c₅, c₆⟩
+
+/-- **Lemma B's verdicts, proved** (calibration; ledger G0.lemmaB; `fixtureLemmaBVerdicts`): a pair
+of the universe passes exactly when its count is one (`pSh_iff_of_count`). -/
+theorem fixtureLemmaBVerdicts_holds : fixtureLemmaBVerdicts := by
+  obtain ⟨⟨h₁, c₁⟩, ⟨h₂, c₂⟩, ⟨h₃, c₃⟩, ⟨h₄, c₄⟩, ⟨h₅, c₅⟩, ⟨h₆, c₆⟩⟩ := lemmaB_fixturePairs
+  exact ⟨(pSh_iff_of_count h₁ c₁).mpr rfl, fun h => absurd ((pSh_iff_of_count h₂ c₂).mp h)
+    (by decide), (pSh_iff_of_count h₃ c₃).mpr rfl, fun h => absurd ((pSh_iff_of_count h₄ c₄).mp h)
+    (by decide), (pSh_iff_of_count h₅ c₅).mpr rfl, (pSh_iff_of_count h₆ c₆).mpr rfl⟩
+
+end Fixtures
 
 end TranscendentalSyntax.MLL.CaseTyped

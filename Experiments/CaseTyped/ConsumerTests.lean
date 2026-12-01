@@ -58,9 +58,9 @@ every declaration whose statement mentions `~E`, `EStar` or `eraseStar` depends 
 `erasedEquivalent_ofList`, `eraseStar_unaryStar`, `eraseStar_blankStar`, `eraseStar_consumer`,
 `eraseStar_blank`, `exists_normalForm` and `lemmaB_holds`. Besides, `exists_normalForm` decides
 classically whether a star holds a `+` ray, and `lemmaB_holds` whether `t` unifies with a guard.
-`presentationEquivalent_ofList` uses it only through core's `List.nodup_range`; the filter lemmas
-(`filter_eq_nil_of`, `filter_eq_singleton`) are proved by hand, since core's
-`List.filter_eq_nil_iff` uses it.
+`presentationEquivalent_ofList` uses it only through core's `List.idxOf_lt_length_of_mem` (at
+`Nat`); the other lemmas on lists are proved by hand (`range_nodup`, `filter_eq_nil_of`,
+`filter_eq_singleton`), since core's `List.nodup_range` and `List.filter_eq_nil_iff` use it.
 
 **Ledger** (plan §4). Scope: base. Generated here: `lemmaB_holds` (G0.lemmaB, given S0.*).
 Support: the lemmas above, on typed rays (S0.universe), links (S0.duality), the skeleton and H3_c
@@ -919,6 +919,13 @@ its normal form, by its erasure (`eraseStar_consumer`, `eraseStar_blank`). Wheth
 
 section NormalForm
 
+/-- **The indices below `k` are distinct** (support; no ledger item), proved by hand: core's
+`List.nodup_range` uses `Classical.choice`. -/
+theorem range_nodup (k : Nat) : (List.range k).Nodup :=
+  List.pairwise_iff_getElem.mpr fun i j _ _ hij => by
+    rw [List.getElem_range, List.getElem_range]
+    exact Nat.ne_of_lt hij
+
 /-- **One witness for each member of a list, as a list** (support; no ledger item), without the
 axiom of choice. -/
 theorem exists_list_of_forall {α β : Type} {R : α → β → Prop} :
@@ -1011,7 +1018,7 @@ theorem presentationEquivalent_ofList {Φ : RawConstellation signature} {N : Nat
   have hmem : ∀ k, k ∈ enum ↔ (Φ k).isSome := fun k => by
     rw [List.mem_filter, List.mem_range]
     exact ⟨fun h => h.2, fun h => ⟨hN k h, h⟩⟩
-  have hnd : enum.Nodup := List.nodup_range.sublist List.filter_sublist
+  have hnd : enum.Nodup := (range_nodup N).sublist List.filter_sublist
   have hidx : ∀ k, (Φ k).isSome → enum.idxOf k < enum.length := fun k h =>
     List.idxOf_lt_length_of_mem ((hmem k).mpr h)
   have hlen : (enum.map fun k => (Φ k).getD blankStar).length = enum.length := List.length_map _
@@ -1146,9 +1153,9 @@ theorem exists_normalForm (hT : UniverseOne (Location.single o τ) T) (hm : NoMi
         exact ⟨fun h => of_decide_eq_true h.2, fun h => ⟨hocc h, decide_eq_true h⟩⟩
       blanks := fun j => by
         rw [List.mem_filter, hmem, Bool.not_eq_true', decide_eq_false_iff_not]
-      nodup := (List.nodup_range.sublist List.filter_sublist).sublist List.filter_sublist }
+      nodup := ((range_nodup N).sublist List.filter_sublist).sublist List.filter_sublist }
   have hcsnd : cs.Nodup :=
-    (List.nodup_range.sublist List.filter_sublist).sublist List.filter_sublist
+    ((range_nodup N).sublist List.filter_sublist).sublist List.filter_sublist
   have hguard : ∀ j ∈ cs, ∃ g : SortCtx S × Term signature,
       ∃ q, GuardAt T j o q g.2 ∧ InT S g.1 τ g.2 := by
     intro j hj

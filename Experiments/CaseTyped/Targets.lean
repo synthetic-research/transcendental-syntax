@@ -110,7 +110,8 @@ them, elsewhere: `negativeTestRejection` and `Fixtures.fixtureNegativeSingleton`
 `CaseTyped.PointTests`, and `polarGalois` in `CaseTyped.Roles`, which also proves what the other
 role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseTyped.Symmetry`, and
 `b18TestFamilies` and `arrowSequentTests`, in `CaseTyped.Roles`. Wave 2 proves `lemmaB`, in
-`CaseTyped.ConsumerTests`, and `copoints`, in `CaseTyped.CoPoints`.
+`CaseTyped.ConsumerTests`, and `copoints`, in `CaseTyped.CoPoints`, with the fixtures
+`fixtureLemmaBCounts` and `fixtureLemmaBVerdicts`.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests` or
@@ -120,7 +121,8 @@ role swaps get from the definitions alone. Wave 1 proves `pshSymm`, in `CaseType
 (G1.eqc), `copyLaw` and `copyLawExecutions`
 (G1.D4), `dEqualsDc` (G0.DDc), and `polarGalois`, `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
-fixtures and their constellations, `fixtureNegativeSingleton` proved. Support: `rootSite`,
+fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureLemmaBCounts` and
+`fixtureLemmaBVerdicts` proved. Support: `rootSite`,
 `leafSite` and `theorem2Formula`. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
@@ -708,8 +710,9 @@ def fixtureA3 : Prop := (∀ T, ¬ PSh locBR00 a3Star T) ∧ PSh locBR00 a3Refin
 -/
 def pointInl : RawConstellation signature := point (rootSite 1) (inlTerm unitTerm)
 
-/-- **Lemma B's counts** (fixture; ledger G0.lemmaB; TFa record 7230024791 §1; tfsorts `predict`,
-ll. 299–304): against `[−o(inl ⋆)]` at `{o : 2}`, the shadow classes number
+/-- **Lemma B's counts** (fixture, proved in `CaseTyped.CoPoints`:
+`Fixtures.fixtureLemmaBCounts_holds`; ledger G0.lemmaB; TFa record 7230024791 §1; tfsorts
+`predict`, ll. 299–304): against `[−o(inl ⋆)]` at `{o : 2}`, the shadow classes number
 `[G = ∅ or the point meets a guard] + k`: `1` for `(G, k) = ({inl ⋆}, 0)`, `0` for `({inr ⋆}, 0)`,
 `1` for `({inr ⋆}, 1)`, `2` for `(∅, 1)`, `1` for `(∅, 0)`, and `1` for the split
 `({inl ⋆, inr ⋆}, 0)`. -/
@@ -725,8 +728,9 @@ def fixtureLemmaBCounts : Prop :=
     ShadowClassCount (Location.single (rootSite 1) two) pointInl
       (consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm]) 1
 
-/-- **Lemma B's verdicts** (fixture; ledger G0.lemmaB; tfsorts `predict`, ll. 299–304: with `G = ∅`
-pass iff `k = 0`, otherwise pass iff (the point meets `G` and `k = 0`) or (it does not and
+/-- **Lemma B's verdicts** (fixture, proved in `CaseTyped.CoPoints`:
+`Fixtures.fixtureLemmaBVerdicts_holds`; ledger G0.lemmaB; tfsorts `predict`, ll. 299–304: with
+`G = ∅` pass iff `k = 0`, otherwise pass iff (the point meets `G` and `k = 0`) or (it does not and
 `k = 1`)), on the tests of `fixtureLemmaBCounts`: pass, fail, pass, fail, pass, pass. -/
 def fixtureLemmaBVerdicts : Prop :=
   PSh (Location.single (rootSite 1) two) pointInl (consumers (rootSite 1) [inlTerm unitTerm]) ∧
