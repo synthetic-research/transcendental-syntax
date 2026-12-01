@@ -781,4 +781,204 @@ theorem rcShaped_of_arrowShape (ha : κ a = some A) (hb : κ b = some B)
 
 end ArrowShaped
 
+/-! ## `f°` is R_c-shaped, `≃_c` to `f`, and admissible under the criterion -/
+
+section Arrows
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
+
+/-- **`f°` has the arrow shape of `f`** (support; ledger S0.sequent): its site rays are `f`'s, of
+the same signs and sites. -/
+theorem arrowShape_freshNormal {L : Location genSignature} {i o : StableSite}
+    (hT : Typed genSignature L f) (hf : ArrowShape i o f) :
+    ArrowShape i o (freshNormal o B f) where
+  sign h := by
+    obtain ⟨_, h₀⟩ := exists_rayRef_of_freshNormal hT h
+    exact hf.sign h₀
+  input k hk := by
+    obtain ⟨p, π, hp⟩ := hf.input k (occurs_freshNormal.mp hk)
+    exact ⟨p, π, (rayRef_freshNormal_plus_iff hT).mpr hp⟩
+  output k hk := by
+    obtain ⟨p, t, hp⟩ := hf.output k (occurs_freshNormal.mp hk)
+    obtain ⟨t', ht'⟩ := rayRef_freshNormal_minus (B := B) hp
+    exact ⟨p, t', ht'⟩
+  uniq h h' := by
+    obtain ⟨_, h₀⟩ := exists_rayRef_of_freshNormal hT h
+    obtain ⟨_, h₀'⟩ := exists_rayRef_of_freshNormal hT h'
+    exact hf.uniq h₀ h₀'
+
+/-- **`f°` is R_c-shaped** (generated; ledger G1.D4, given S0.*; DT report §1.10, l. 324; the review
+of #490: "prove retained shape"): typed (`typed_freshNormal`), of the arrow shape
+(`arrowShape_freshNormal`), with `f`'s guards, so `rcShaped_of_arrowShape` applies. -/
+theorem rcShaped_freshNormal (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome) :
+    RcShaped κ (arrowPlacement a b) (freshNormal (rootSite 1) B f) := by
+  have hT : Typed genSignature (arrowLocation κ a b) f := hf.typed
+  refine rcShaped_of_arrowShape ha hb (arrowShape_freshNormal hT (arrowShape_of_rcShaped ha hb hf))
+    (typed_freshNormal (arrowLocation_sortAt_output.trans hb) hT) ?_ ?_ ?_
+  · obtain ⟨N, hN⟩ := hf.support
+    exact ⟨N, fun k hk => hN k (occurs_freshNormal.mp hk)⟩
+  · obtain ⟨k, hk⟩ := hne
+    exact ⟨k, occurs_freshNormal.mpr hk⟩
+  · intro k k' p p' π π' hkk h h'
+    rw [rayRef_freshNormal_plus_iff hT] at h h'
+    have hk := RawConstellation.isSome_of_rayRef h
+    have hk' := RawConstellation.isSome_of_rayRef h'
+    exact hf.splits.disjoint k k' (rootSite 0)
+      ((isAlternative_arrow_iff ha hb hf).mpr ⟨rfl, hk, k', Ne.symm hkk, hk'⟩)
+      ((isAlternative_arrow_iff ha hb hf).mpr ⟨rfl, hk', k, hkk, hk⟩) hkk p p' π π' h h'
+
+/-- **`f ≃_c f°`** (generated; ledger G1.D4, given S0.*; DT report §1.10, l. 326: "Then
+R_{f°} = R_f, so f ≃_c f° by D1-b"): `f°` is R_c-shaped with the relation of `f`
+(`rcShaped_freshNormal`, `arrowRel_freshNormal_iff`), and `≃_c` is equality of relations
+(`equivC_iff_arrowRel`). -/
+theorem equivC_freshNormal (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome) :
+    EquivC (arrowLocation κ a b) f (freshNormal (rootSite 1) B f) := by
+  have hne' : ∃ k, (freshNormal (rootSite 1) B f k).isSome := by
+    obtain ⟨k, hk⟩ := hne
+    exact ⟨k, occurs_freshNormal.mpr hk⟩
+  exact (equivC_iff_arrowRel SortOracle.gen ha hb hf (rcShaped_freshNormal ha hb hf hne) hne
+    hne').mpr fun x y =>
+      (arrowRel_freshNormal_iff (arrowLocation_sortAt_output.trans hb) hf.typed).symm
+
+/-- **Under the criterion `f°` is determinate** (generated; ledger G1.D4, given S0.*; DT report
+§1.10, l. 324; TFa record 7230024791-corrected §2, "a non-determinate member is ≃_c to an
+admissible arrow iff each of its fresh output variables has a one-value sort"): a variable of a
+star of `f°` is one of the star of `f` that the fill kept. If it is not in the input payload, it is
+in the output payload, so fresh, of a one-value type by the criterion, so unit-like; and the fill
+keeps no such variable, since the star's other rays, its input and its pads, do not hold it. -/
+theorem determinate_freshNormal (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f)
+    (hfresh : FreshOutputsOneValue genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f) :
+    Determinate (arrowLocation κ a b) (arrowPlacement a b) (freshNormal (rootSite 1) B f) := by
+  have hshape := arrowShape_of_rcShaped ha hb hf
+  have hT : Typed genSignature (arrowLocation κ a b) f := hf.typed
+  have ho : (arrowLocation κ a b).sortAt (rootSite 1) = some B :=
+    arrowLocation_sortAt_output.trans hb
+  intro k s' hs' Γ' hΓ' x τ j hxτ hx
+  rw [freshNormal_apply] at hs'
+  obtain ⟨s, hs, rfl⟩ := Option.map_eq_some_iff.mp hs'
+  obtain ⟨Γ, hΓ⟩ := hT k s hs
+  have hk : Occurs f k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  -- the star's rays, by their positions
+  have hsg : ∀ (p : Fin s.1) c ℓ u, s.2 p = LocalisedStellar.siteRay c ℓ u →
+      (c = true ∧ ℓ = rootSite 0) ∨ (c = false ∧ ℓ = rootSite 1) := fun p c ℓ u h =>
+    hshape.sign (k := k) (p := p.val) (u := u) (by rw [rayRef_eq_rayAt hs, starRayAt_val, h])
+  have hun : ∀ (p p' : Fin s.1) c ℓ u u', s.2 p = LocalisedStellar.siteRay c ℓ u →
+      s.2 p' = LocalisedStellar.siteRay c ℓ u' → p = p' := fun p p' c ℓ u u' h h' =>
+    Fin.ext (hshape.uniq (k := k) (u := u) (u' := u')
+      (by rw [rayRef_eq_rayAt hs, starRayAt_val, h]) (by rw [rayRef_eq_rayAt hs, starRayAt_val, h']))
+  obtain ⟨pi, π, hpi⟩ := hshape.input k hk
+  rw [rayRef_eq_rayAt hs] at hpi
+  obtain ⟨ji, hji, -⟩ := exists_of_starRayAt hpi
+  have hnoR00 : ∀ ℓ, (arrowLocation κ a b).sites ℓ → (arrowLocation κ a b).sortAt ℓ ≠ none := by
+    intro ℓ hℓ
+    rcases arrowLocation_sites.mp hℓ with rfl | rfl
+    · rw [arrowLocation_sortAt_input, ha]
+      exact Option.some_ne_none _
+    · rw [ho]
+      exact Option.some_ne_none _
+  -- the variable is a variable of the star that the fill kept
+  have hray := freshFillRay_eq_subst ho hΓ j
+  change (freshFillRay (rootSite 1) B _ (s.2 j)).HasVar x at hx
+  rw [hray] at hx
+  obtain ⟨y, hy, hθy⟩ := exists_hasVar_of_hasVar_subst hx
+  have hfix : freshSubst (fun z => decide (z ∈ keptVars (rootSite 1) s)) Γ y = .var y := by
+    unfold freshSubst at hθy ⊢
+    cases hΓy : Γ y with
+    | none => rfl
+    | some τ₀ =>
+        rw [hΓy] at hθy
+        change (if decide (y ∈ keptVars (rootSite 1) s) || !unitLike τ₀ then Term.var y
+          else genValue τ₀).HasVar x at hθy
+        change (if decide (y ∈ keptVars (rootSite 1) s) || !unitLike τ₀ then Term.var y
+          else genValue τ₀) = .var y
+        split at hθy
+        · rename_i hc
+          rw [ite_eq_left hc]
+        · exact absurd hθy (Term.ground_iff_forall_not_hasVar.mp
+            (ground_of_isValue (isValue_genValue τ₀)) x)
+  rw [hfix] at hθy
+  obtain rfl : y = x := hθy
+  by_cases hxπ : y ∈ π.varList
+  · refine ⟨ji, rootSite 0, π, inputSite_arrow_iff.mpr rfl, ?_, Term.hasVar_of_mem_varList hxπ⟩
+    change freshFillRay (rootSite 1) B _ (s.2 ji) = _
+    rw [hji, freshFillRay_plus]
+  · exfalso
+    -- the variable is in no ray of the star that the fill keeps
+    have hnotkept : y ∉ keptVars (rootSite 1) s := by
+      intro hm
+      obtain ⟨p, hpm, hpy⟩ := mem_keptVars.mp hm
+      rcases hΓ p with ⟨c, ℓ, t, he, hℓ, hsort⟩ | hpad
+      · rcases hsg p c ℓ t he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · obtain rfl := hun p ji true (rootSite 0) t π he hji
+          rw [he] at hji
+          rw [he, (LocalisedStellar.siteRay_inj hji).2.2] at hpy
+          obtain ⟨_, hpy⟩ := hpy
+          exact hxπ (Term.mem_varList hpy)
+        · rw [he] at hpm
+          exact absurd (isMinusRayAt_siteRay.mpr ⟨rfl, rfl⟩) (by rw [hpm]; decide)
+      · exact absurd (hpad.2.1 y hpy) (by
+          rcases hΓ j with ⟨c, ℓ, t, he, hℓ, ⟨τ₁, hτ₁, ht⟩ | ⟨hτ₁, -⟩⟩ | hpadj
+          · rw [he] at hy
+            obtain ⟨_, hy⟩ := hy
+            obtain ⟨τ₂, hτ₂, -⟩ := InTWith.exists_of_hasVar ht hy
+            rw [hτ₂]
+            exact Option.some_ne_none _
+          · exact absurd hτ₁ (hnoR00 ℓ hℓ)
+          · -- `y` is in a pad of `s` and of `f°`'s star, which `Γ'` types with no sort for it
+            have hpad' := hΓ' j
+            change RayTyped genSignature _ Γ' (freshFillRay (rootSite 1) B _ (s.2 j)) at hpad'
+            rw [freshFillRay_of_not_isMinusRayAt (isMinusRayAt_of_plain hpadj.1)] at hpad'
+            rcases hpad' with ⟨c, ℓ, t, he, -⟩ | hpad''
+            · exact absurd (he ▸ hpadj.1) LocalisedStellar.siteRay_not_plain
+            · exact fun _ => Option.some_ne_none τ ((hpad''.2.1 y hy).symm.trans hxτ).symm)
+    -- so the ray holding it is the output, and the variable is fresh
+    rcases hΓ j with ⟨c, ℓ, t, he, hℓ, ⟨τ₁, hτ₁, ht⟩ | ⟨hτ₁, -⟩⟩ | hpad
+    · rw [he] at hy
+      obtain ⟨_, hy⟩ := hy
+      rcases hsg j c ℓ t he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · obtain rfl := hun j ji true (rootSite 0) t π he hji
+        rw [he] at hji
+        rw [(LocalisedStellar.siteRay_inj hji).2.2] at hy
+        exact hxπ (Term.mem_varList hy)
+      · obtain ⟨τ₀, hτ₀, -⟩ := InTWith.exists_of_hasVar ht hy
+        have hone := hfresh k s hs Γ hΓ ji π j t hji he y τ₀ hy
+          (fun h => hxπ (Term.mem_varList h)) hτ₀
+        have hu : unitLike τ₀ = true := (oneValueSort_iff_unitLike τ₀).mp hone
+        unfold freshSubst at hfix
+        rw [hτ₀] at hfix
+        change (if decide (y ∈ keptVars (rootSite 1) s) || !unitLike τ₀ then Term.var y
+          else genValue τ₀) = .var y at hfix
+        have hc : (decide (y ∈ keptVars (rootSite 1) s) || !unitLike τ₀) = false := by
+          rw [decide_eq_false hnotkept, hu]
+          rfl
+        rw [hc, ite_eq_right Bool.false_ne_true] at hfix
+        have hg := ground_of_isValue (isValue_genValue τ₀)
+        rw [hfix] at hg
+        exact hg
+    · exact hnoR00 ℓ hℓ hτ₁
+    · have hpad' := hΓ' j
+      change RayTyped genSignature _ Γ' (freshFillRay (rootSite 1) B _ (s.2 j)) at hpad'
+      rw [freshFillRay_of_not_isMinusRayAt (isMinusRayAt_of_plain hpad.1)] at hpad'
+      rcases hpad' with ⟨c, ℓ, t, he, -⟩ | hpad''
+      · exact absurd (he ▸ hpad.1) LocalisedStellar.siteRay_not_plain
+      · exact Option.some_ne_none τ ((hpad''.2.1 y hy).symm.trans hxτ).symm
+
+/-- **Under the criterion `f°` is R_c-admissible** (generated; ledger G1.D4, given S0.*; DT report
+§1.10, l. 324, "The admissible partner"): R_c-shaped (`rcShaped_freshNormal`) and determinate
+(`determinate_freshNormal`). -/
+theorem rcAdmissible_freshNormal (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome)
+    (hfresh : FreshOutputsOneValue genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f) :
+    RcAdmissible κ (arrowPlacement a b) (freshNormal (rootSite 1) B f) :=
+  { rcShaped_freshNormal ha hb hf hne with determinate := determinate_freshNormal ha hb hf hfresh }
+
+end Arrows
+
 end TranscendentalSyntax.MLL.CaseTyped
