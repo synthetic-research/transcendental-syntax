@@ -51,6 +51,19 @@ parts of the definitions (the decision's requirements 1 and 5).
 - `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
+- `compositionExecutions` (D-3, its non-vacuity; G1.comp; the review of #492): with principal
+  unifiers, case-defined arrows `f : A → B` and `g : B → C` have a composite by execution
+  (`CompositeExecution`: the wired cut of `f`, its output moved to `(2, [])`, against `g`, its input
+  moved to `(3, [])`, with `CompositeRelocations`), for every choice of the relocations, and every
+  composite lies in the members' universe at `⊢ A^⊥, C`.
+- `compositionLemmaA` (D-3, Lemma A, H's T3; G1.comp; H report ll. 258–289; VH report §1.2; TFb
+  report §1.10; VDT report l. 214 and repair R6, l. 296): nothing is frozen, and every composite of
+  case-defined arrows is a case-defined arrow `A → C` whose relation is `R_g ∘ R_f`. No principal
+  unifiers are assumed.
+- `compositionCongr`, `compositionUnits` and `compositionAssoc` (composition on classes; G1.comp;
+  DT report l. 332): for case-defined arrows, every composite against every composite, `≃_c` is a
+  congruence for composition, the identity `[+i(x), −o(x)]` is a unit up to `≃_c` on both sides,
+  and composition is associative up to `≃_c`.
 
 **The role swaps** (G0.roles, an addition: the review of #474, its P1 gate requirement), stated
 before any proof wave relies on the transported sequent convention: `polarGalois`, the negations by
@@ -101,6 +114,19 @@ labelled edges would identify, lie in different shadow classes; the pair fails, 
   members.
 - *Sites.* The arrows' input is `(0, [])` and their output `(1, [])`, R00's root placement of
   `⊢ A^⊥, B`; the fixtures use the same, and `(2, [])` for an R00 site or a second case-typed site.
+- *The composite's sites* (D-3). The composite of two arrows at the arrows' placement is taken at
+  the arrows' placement too, by relocating its factors as R00's root composition does (`rootOut`,
+  `rootIn`): `f`'s output to `(2, [])` and `g`'s input to `(3, [])`, the cut, and the composite's
+  input and output staying at `(0, [])` and `(1, [])` (`CompositeRelocations`). The alternative,
+  leaving the composite at `(0, [])` and `(3, [])` and relocating it back, would put a third
+  relocation in every statement; generalising D1-b and `CaseArrow` to other locations would change
+  proved statements. Any relocations that move the two roots so will do (`CompositeExecution` takes
+  some), and non-vacuity is for all of them.
+- *"Nothing is frozen"* (D-3) is read as: the executions frozen at the cut sites are exactly the
+  executions with no freezing (`IsExecution` at the empty set of sites).
+- *Principal unifiers* (D-3) are a hypothesis of existence only (`compositionExecutions`); Lemma A
+  and the laws on classes hold of every execution that there is, each with its own principal
+  solutions.
 
 **Scope of each target.** As in its record: generated finite types (`genSignature`) for TFa's, DT's
 and GC's results; any sort signature for Lemma B, for IF's exactness theorem (with its hypotheses: a
@@ -138,16 +164,19 @@ scope.
 `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved), `biorthogonalFormula`
 (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved), `exactness` (G3.exact, stated
 at the base, proved), `equivCIffRel` (G1.eqc, proved), `copyLaw` and `copyLawExecutions` (G1.D4,
-both proved), `dEqualsDc` (G0.DDc), and `polarGalois`,
+both proved), `dEqualsDc` (G0.DDc), `compositionExecutions`, `compositionLemmaA`,
+`compositionCongr`, `compositionUnits` and `compositionAssoc` (G1.comp), and `polarGalois`,
 `pshSymm`, `b18TestFamilies` and
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
 `fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`,
 `fixtureLemmaBCounts` and `fixtureLemmaBVerdicts` proved. Support: `rootSite`, `leafSite` and
-`theorem2Formula`. Supplied here: nothing. Generated here: nothing.
+`theorem2Formula`; `CompositeRelocations` and `CompositeExecution` (S0.exec), the composite's
+relocations and its executions. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
-`CaseTyped.Execution` (the wired cut, the cut union, `HMGU`, `copyStar`, `discardStar`, `parTwice`).
+`CaseTyped.Execution` (the wired cut, the cut union, `IsExecution`, `HMGU`, `copyStar`,
+`discardStar`, `parTwice`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -418,6 +447,134 @@ def dEqualsDc : Prop :=
       (cutUnion A w w' f g).rayRef j q = some y →
       (DualD x y ↔ DualC ((placedLocation κ ((A, w) :: Θf)).union
         (placedLocation κ ((A.dual, w') :: Θg))) x y)
+
+/-! ## Composition of case-defined arrows (D-3; the review of #492)
+
+`M_c^gen`'s arrows `A → B` are the case-defined arrows (`CaseArrow`, B23), and two of them compose
+by B21: the wired cut of `f : A → B` against `g : B → C`, executed under ES2022's `D`, leftovers
+frozen. Both stand at the arrows' placement, so the cut first moves `f`'s output and `g`'s input
+apart, as R00's root composition does (`LocalisedStellar.AdmissibleCategory`'s `rootComp`, with
+`rootOut` and `rootIn`): the composite is then at the arrows' placement of `⊢ A^⊥, C`, where D1-b
+(`equivCIffRel`) and `CaseArrow` are stated, and it can be cut again. Lemma A (H's T3) is stated for
+every execution, with its non-vacuity apart; the laws on classes follow it. -/
+
+/-- **The relocations of a composite** (support; ledger S0.exec; R00's `rootOut` and `rootIn`,
+`LocalisedStellar.AdmissibleCategory`): `ρ₀` keeps the root `0` and moves the root `1` to the root
+`2`; `ρ₁` moves the root `0` to the root `3` and keeps the root `1`. Relocated by them, `f`'s output
+and `g`'s input are the cut, `B` at `(2, [])` against `B^⊥` at `(3, [])`, apart from the composite's
+input and output, which stay at `(0, [])` and `(1, [])`. The relocations are otherwise free: an
+arrow's rays are at its two roots or plain, so only these four values act on it. -/
+def CompositeRelocations (ρ₀ ρ₁ : SiteRelocation) : Prop :=
+  ρ₀.map (rootSite 0) = rootSite 0 ∧ ρ₀.map (rootSite 1) = rootSite 2 ∧
+    ρ₁.map (rootSite 0) = rootSite 3 ∧ ρ₁.map (rootSite 1) = rootSite 1
+
+/-- **`E` is a composite `g ∘ f` by execution** (support; ledger S0.exec; B21, H report ll. 187–189;
+VH report §1.2, ll. 94–105): for some relocations of the composite (`CompositeRelocations`), `E`
+executes, under ES2022's `D`, the wired cut of `f`, relocated by `ρ₀`, against `g`, relocated by
+`ρ₁`, cut at `B` (the atom `b`), `(2, [])` against `(3, [])`, its leftovers frozen at the cut sites
+(`WiredCutExecution`). For `f : A → B` and `g : B → C` at the arrows' placement, the composite is
+at the arrows' placement of `⊢ A^⊥, C`. -/
+def CompositeExecution (b : Nat) (f g E : RawConstellation signature) : Prop :=
+  ∃ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ ∧
+    WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E
+
+/-- **D-3, non-vacuity: the composites of case-defined arrows exist and lie in the universe**
+(target; ledger G1.comp; the review of #492, "Proceed with … composition", and the review of #474's
+rule that a law over executions be paired with their existence, as `copyLawExecutions` is with
+`copyLaw`): with principal unifiers, for case-defined `f : A → B` and `g : B → C` (`CaseArrow`)
+between generated types,
+- relocations of the composite exist (`CompositeRelocations`);
+- for every choice of them the wired cut has an execution (`WiredCutExecution`);
+- every composite (`CompositeExecution`) is in the members' universe at `⊢ A^⊥, C`: typed, with
+  finite support.
+So `compositionLemmaA` and the laws on classes, which quantify over every composite, cannot hold by
+vacuity. -/
+def compositionExecutions : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    ∀ f g, CaseArrow κ a b f → CaseArrow κ b c g →
+      (∃ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁) ∧
+      (∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ →
+        ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E) ∧
+      ∀ E, CompositeExecution b f g E → MemberUniverse (arrowLocation κ a c) E
+
+/-- **D-3, Lemma A for case-defined arrows** (target; ledger G1.comp; H's T3, H report ll. 258–271,
+with its calibrations, ll. 273–289; VH report §1.2, ll. 94–131; TFb report §1.10, ll. 376–379, TS's
+Lemma A; VDT report l. 214, and its repair R6, l. 296; DT report l. 332): for case-defined
+`f : A → B` and `g : B → C` between generated types,
+- *nothing is frozen*: for every choice of relocations of the composite, the executions of the
+  wired cut, frozen at the cut sites as B21 asks, are exactly its executions with no freezing (H
+  report l. 189; VH report l. 105; TFb report l. 377, "0 frozen rays");
+- every composite `E` is a case-defined arrow `A → C` at the arrows' placement: R_c-admissible, so
+  typed, with pairwise disjoint guards and determinate (T3 (b)), and a member of `⊢ A^⊥, C`, so
+  exhaustive (T3 (c));
+- its relation is the composite relation, `R_E = R_g ∘ R_f` (DT report l. 332; T3 (c): "every
+  ground input matches exactly one composite alternative, which outputs g(f(v))").
+
+The guards are disjoint in VDT's per-input wording (R6): "For each closed input, the output instance
+meets at most one guard". DT's wording, that an output with only one-value fresh variables meets at
+most one guard, is false as worded (VDT report l. 215: id_2's output x meets both guards of η_2),
+and is not claimed; nor is T3 (a)'s count of saturated diagrams, (d) up to `~ps`, or anything for
+candidates that are not determinate (TFb report l. 379: "disjointness needs a determinate first
+factor") or at generic points (DT report ll. 403–405). Principal unifiers are not assumed: each
+execution brings its own principal solutions (`IsExecution`), and existence is
+`compositionExecutions`. -/
+def compositionLemmaA : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    ∀ f g, CaseArrow κ a b f → CaseArrow κ b c g →
+      (∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ → ∀ E,
+        WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E ↔
+          IsExecution DualD (fun _ => False)
+            (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g)) E) ∧
+      ∀ E, CompositeExecution b f g E → CaseArrow κ a c E ∧
+        ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+          ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ∧
+            ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z
+
+/-- **Composition on classes: `≃_c` is a congruence** (target; ledger G1.comp; DT report §1.10,
+l. 332: "Composition by execution is well defined on these classes"; GC's C3 (a), DT/GC record
+7236434619 §2, "≃ is a congruence", here for case-defined arrows under plain execution): for
+case-defined `f, f' : A → B` and `g, g' : B → C` between generated types with `f ≃_c f'` and
+`g ≃_c g'`, every composite of `f` and `g` is `≃_c` to every composite of `f'` and `g'`, at
+`⊢ A^⊥, C`. With `f = f'` and `g = g'`, any two executions of one composite are `≃_c`. -/
+def compositionCongr : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    ∀ f f' g g', CaseArrow κ a b f → CaseArrow κ a b f' → CaseArrow κ b c g →
+      CaseArrow κ b c g' → EquivC (arrowLocation κ a b) f f' →
+      EquivC (arrowLocation κ b c) g g' →
+      ∀ E E', CompositeExecution b f g E → CompositeExecution b f' g' E' →
+        EquivC (arrowLocation κ a c) E E'
+
+/-- **Composition on classes: the identity is a unit up to `≃_c`** (target; ledger G1.comp; DT
+report l. 332; TFb report l. 379: "The units are ~ps for the single-star identity only; the η-split
+identity is only ≃_c"): the identity `ι = [+i(x), −o(x)]`, written out (it is `Fixtures.idArrow`,
+which the fixtures below define), is a case-defined arrow `A → A`, and for a case-defined
+`f : A → B` every composite `f ∘ id_A` and every composite `id_B ∘ f` is `≃_c` to `f`. Only `≃_c`
+is claimed, not TFb's `~ps`. -/
+def compositionUnits : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ ι : RawConstellation signature,
+      ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+        LocalisedStellar.siteRay false (rootSite 1) X]] →
+      CaseArrow κ a a ι ∧ ∀ f, CaseArrow κ a b f →
+        (∀ E, CompositeExecution a ι f E → EquivC (arrowLocation κ a b) E f) ∧
+        ∀ E, CompositeExecution b f ι E → EquivC (arrowLocation κ a b) E f
+
+/-- **Composition on classes: associativity up to `≃_c`** (target; ledger G1.comp; DT report
+l. 332; H's T3 (d), H report l. 271, and VH report l. 129, both up to `~ps`; TFb report l. 377):
+for case-defined `f : A → B`, `g : B → C` and `h : C → D` between generated types, every composite
+`h ∘ (g ∘ f)` is `≃_c` to every composite `(h ∘ g) ∘ f`, at `⊢ A^⊥, D`. Only `≃_c` is claimed, not
+T3 (d)'s `~ps`. -/
+def compositionAssoc : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c d : Nat)
+    (A B C D : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    κ d = some D → ∀ f g h, CaseArrow κ a b f → CaseArrow κ b c g → CaseArrow κ c d h →
+      ∀ E₁ E₂ E₃ E₄, CompositeExecution b f g E₁ → CompositeExecution c E₁ h E₂ →
+        CompositeExecution c g h E₃ → CompositeExecution b f E₃ E₄ →
+        EquivC (arrowLocation κ a d) E₂ E₄
 
 /-! ## The role swaps (the review of #474, its P1 gate requirement)
 
