@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.DeterminacyCriterion
+import Experiments.CaseTyped.Members
 import Experiments.LocalisedStellar.AdmissibleCategory
 import TranscendentalSyntax.FreeTermLifts
 
@@ -53,6 +54,11 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   330–332, "Composition by execution is well defined on these classes"): for R_c-shaped members `f`
   and `g` with functional relations, every composite is `≃_c` to every composite of case-defined
   `f₁ ≃_c f` and `g₁ ≃_c g`, which exist (`f°`, `g°`, by `equivC_caseArrow_iff`).
+- *The composition of every member whose relation is functional* (`composite_functionalMembers`;
+  the review of #496): with D1-a (`rcShaped_of_arrowSequent`, #494) for the shape, composites of
+  such members exist under `HMGU`, every composite is a member whose relation `R_g ∘ R_f` is
+  functional, and composites of `≃_c` factors are `≃_c`, for arbitrary representatives of the
+  factors' classes, which are members too (`arrowSequent_of_equivC`).
 - *The identity* `[+i(x), −o(x)]` (`Fixtures.idArrow`, `idArrow_eq_listStar`) is a case-defined
   arrow (`caseArrow_idArrow`) whose relation is the diagonal of the values (`arrowRel_idArrow`).
 - *The targets*: `compositionExecutions_holds`, `compositionLemmaA_holds`, and, from Lemma A and
@@ -81,6 +87,10 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 - R00's root composition, the template for the sites (`LocalisedStellar.AdmissibleCategory`:
   `rootComp`, the wired cut at the roots `2` and `3` of `f` relocated by `rootOut` and `g` by
   `rootIn`).
+- The review of #496: "State the combined public corollary for all functional members (using
+  #494): existence under HMGU, membership, functional output relation, and congruence for
+  arbitrary representatives … Keep HMGU explicit; do not replace operational composition with
+  relational composition"; and its layering note, which moved the generic chain lemmas.
 
 **What is not claimed.**
 - *The hom-sets as functions* `V_A → V_B`, toward TFa's `M_c^gen ≃ FinSet_{≠∅}`: the map from
@@ -95,8 +105,9 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   "disjointness needs a determinate first factor"; functionality suffices). Nor generic points
   (DT §3, item 3), GC's `Ex_sl` and labelled bundles, or `⅋`-stages.
 - `dEqualsDc`: executions are under `D`, which the definitions use, and `D_c` is not needed.
-- That the hom-sets are the classes of all members: that needs D1-a. The statements are for
-  case-defined arrows (`CaseArrow`).
+- A bundled category of classes, or its comparison with finite nonempty sets: the targets are for
+  case-defined arrows (`CaseArrow`), and `composite_functionalMembers`, with D1-a, for every member
+  whose relation is functional; nothing here is bundled.
 
 **Choices made here.**
 - *The relocations*: the targets take any relocations that move the two roots as R00's do
@@ -118,17 +129,18 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 `SiteRelocation.relocate`'s renaming of colours (`SiteRelocation.colourMap`, by `Exists.choose`), so
 by `compositeUnion` and every lemma that mentions it; through `freezeRay` in the output stars;
 through `CaseTyped.ChainExecutions`' generic execution lemmas (by cases on validity, and
-`supportBelow_of_keys`); and through IC6 and D1-b in `caseArrow_idArrow`, `composite_copyMembers`
-and the five `_holds` theorems: 48 of the 61 public declarations.
+`supportBelow_of_keys`); and through IC6 and D1-b in `caseArrow_idArrow`, `composite_copyMembers`,
+`composite_functionalMembers` and the five `_holds` theorems: 49 of the 62 public declarations.
 Choice-free: `compositeRelocations_root`, `oneCutSlot_second`, `compositeSite`,
 `compositeSite_cases`, `plainTerm_sortedGrounding_gen`, `arrow_star_payload_eq`,
 `not_cutSites_composite`, `compositeChoice`, `idArrow_eq_listStar`, `idArrow_apply`,
 `rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`.
 
 **Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems,
-`composite_execution`, `composite_execution_shaped`, `composite_copyMembers` and
-`composite_nothing_frozen` (G1.comp, given S0.* and S1.wire, with L.hMGU for
-`compositionExecutions_holds`), and `caseArrow_idArrow` (G1.comp). Support, proved: every other
+`composite_execution`, `composite_execution_shaped`, `composite_copyMembers`,
+`composite_functionalMembers` and `composite_nothing_frozen` (G1.comp, given S0.* and S1.wire, with
+L.hMGU for `compositionExecutions_holds` and `composite_functionalMembers`), and
+`caseArrow_idArrow` (G1.comp). Support, proved: every other
 declaration (S0.exec for the cut union, its chain, diagrams and executions; S0.universe for the
 sorting; S0.sequent for the stars' shape, relation and variables; S0.pres for the grounding).
 Supplied here: nothing.
@@ -147,7 +159,10 @@ the factorisation through the principal solution, `SortCode.gen`), `CaseTyped.Ar
 `jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`,
 `exhaustiveAt_iff_arrowRel`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`),
 `CaseTyped.ErasureInvariance` (`eq_siteRay_of_rename`) and `CaseTyped.Grounding` (the sorted
-grounding). `LocalisedStellar.AdmissibleCategory`, for R00's `rootOut` and `rootIn`.
+grounding). `CaseTyped.Members`, for D1-a's shape (`rcShaped_of_arrowSequent`) and
+`arrowSequent_of_equivC`, in `composite_functionalMembers`: it adds `CaseTyped.Members` and
+`CaseTyped.Realisation` to the import closure, both below this module, neither importing it.
+`LocalisedStellar.AdmissibleCategory`, for R00's `rootOut` and `rootIn`.
 `TranscendentalSyntax.FreeTermLifts`, for `FreeTermLifts.hasVar_subst`. `PlainTerm.of_subst`
 (`TranscendentalSyntax.ContractionIteration`) and `pairIndex`'s arithmetic lemmas are in the
 import closure. No foundation module imports this one.
@@ -2096,7 +2111,8 @@ R_c-shaped members `f : A → B` and `g : B → C` whose relations are functiona
   `f°` and `g°` among them (`equivC_caseArrow_iff`, DT's admissible partner).
 So composition by execution on any representatives satisfying the copy law gives the class of the
 case-defined composite. `E` itself need not be determinate: a fresh output variable of a one-value
-type may pass through. Not claimed: members that are not R_c-shaped (D1-a). -/
+type may pass through. Every member is R_c-shaped (D1-a), and `composite_functionalMembers` drops
+the shape hypotheses. -/
 theorem composite_copyMembers (hρ : CompositeRelocations ρ₀ ρ₁) (ha : κ a = some A)
     (hb : κ b = some B) (hc : κ c = some C) (hfs : RcShaped κ (arrowPlacement a b) f)
     (hfm : arrowSequent κ a b f)
@@ -2137,6 +2153,91 @@ theorem composite_copyMembers (hρ : CompositeRelocations ρ₀ ρ₁) (ha : κ 
   rw [hErel, hE₁rel]
   exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mp h₁, (hgr y z).mp h₂⟩,
     fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mpr h₁, (hgr y z).mpr h₂⟩⟩
+
+/-- **Composition of the members whose relations are functional** (generated; ledger G1.comp,
+given S0.* and S1.wire, with L.hMGU for existence; DT report §1.10, ll. 330–332, "Composition by
+execution is well defined on these classes"; VDT report l. 214, and repair R6, l. 296; the review
+of #496: "State the combined public corollary for all functional members (using #494): existence
+under HMGU, membership, functional output relation, and congruence for arbitrary
+representatives"): for members `f : A → B` and `g : B → C` of the arrows' sequents, between
+generated types, whose relations are functional,
+- *existence*: with principal unifiers, for every choice of relocations of the composite, the
+  wired cut has an execution (`composite_exists_execution`, which asks only R_c-shaped non-empty
+  factors);
+- *membership*: every composite `E` is a member of `⊢ A^⊥, C`, with relation `R_g ∘ R_f`
+  (`composite_copyMembers`), which is functional, two functional relations composing to one;
+- *congruence for arbitrary representatives*: for any `f' ≃_c f` and `g' ≃_c g`, every composite
+  of `f'` and `g'` is `≃_c` to every composite of `f` and `g`. `f'` and `g'` are members, by the
+  sequent's tests (`arrowSequent_of_equivC`), with the relations of `f` and `g` (D1-b), so their
+  relations are functional too, and their composites have the relation `R_g ∘ R_f`.
+
+D1-a (`rcShaped_of_arrowSequent`, #494) gives the shape that `composite_copyMembers` and
+`composite_exists_execution` ask, and a member has a star (`exists_occurs_of_rcShaped`). `HMGU` is
+a hypothesis of existence only, kept explicit; membership and congruence hold of every execution
+that there is. Composition stays operational: every composite is an execution of the wired cut,
+and `R_g ∘ R_f` describes it, without replacing it. -/
+theorem composite_functionalMembers (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
+    (hfm : arrowSequent κ a b f)
+    (hffun : ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+      ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y')
+    (hgm : arrowSequent κ b c g)
+    (hgfun : ∀ y z z', ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z →
+      ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z' → z = z') :
+    (HMGU → ∀ σ₀ σ₁ : SiteRelocation, CompositeRelocations σ₀ σ₁ →
+      ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (σ₀.relocate f) (σ₁.relocate g) E) ∧
+    (∀ E, CompositeExecution b f g E → arrowSequent κ a c E ∧
+      (∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ∧
+          ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z) ∧
+      ∀ x z z', ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z →
+        ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z' → z = z') ∧
+    ∀ f' g' E E', EquivC (arrowLocation κ a b) f f' → EquivC (arrowLocation κ b c) g g' →
+      CompositeExecution b f g E → CompositeExecution b f' g' E' →
+      EquivC (arrowLocation κ a c) E E' := by
+  have hfs := rcShaped_of_arrowSequent ha hb hfm
+  have hgs := rcShaped_of_arrowSequent hb hc hgm
+  -- a composite of members with functional relations: a member with relation `R_g ∘ R_f`
+  have hcomp : ∀ {f₀ g₀ E₀ : RawConstellation signature}, arrowSequent κ a b f₀ →
+      (∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y →
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y' → y = y') →
+      arrowSequent κ b c g₀ →
+      (∀ y z z', ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z →
+        ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z' → z = z') →
+      CompositeExecution b f₀ g₀ E₀ → RcShaped κ (arrowPlacement a c) E₀ ∧ arrowSequent κ a c E₀ ∧
+        ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E₀ x z ↔
+          ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y ∧
+            ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z :=
+    fun hf₀ hf₀fun hg₀ hg₀fun ⟨_, _, hσ, hE₀⟩ =>
+      let h := composite_copyMembers hσ ha hb hc (rcShaped_of_arrowSequent ha hb hf₀) hf₀ hf₀fun
+        (rcShaped_of_arrowSequent hb hc hg₀) hg₀ hg₀fun hE₀
+      ⟨h.1, h.2.1, h.2.2.1⟩
+  refine ⟨fun hMGU σ₀ σ₁ hσ => composite_exists_execution hMGU hσ ha hfs
+      (exists_occurs_of_rcShaped hfs) hb hgs (exists_occurs_of_rcShaped hgs),
+    fun E hE => ?_, fun f' g' E E' hff' hgg' hE hE' => ?_⟩
+  · obtain ⟨-, hEm, hErel⟩ := hcomp hfm hffun hgm hgfun hE
+    refine ⟨hEm, hErel, fun x z z' h h' => ?_⟩
+    obtain ⟨y, hxy, hyz⟩ := (hErel x z).mp h
+    obtain ⟨y', hxy', hyz'⟩ := (hErel x z').mp h'
+    obtain rfl := hffun x y y' hxy hxy'
+    exact hgfun y z z' hyz hyz'
+  · -- `f'` and `g'` are members with the relations of `f` and `g`
+    have hf'm := arrowSequent_of_equivC ha hb hfm hff'.symm
+    have hg'm := arrowSequent_of_equivC hb hc hgm hgg'.symm
+    have hf's := rcShaped_of_arrowSequent ha hb hf'm
+    have hg's := rcShaped_of_arrowSequent hb hc hg'm
+    have hfr := (equivC_iff_arrowRel SortOracle.gen ha hb hfs hf's (exists_occurs_of_rcShaped hfs)
+      (exists_occurs_of_rcShaped hf's)).mp hff'
+    have hgr := (equivC_iff_arrowRel SortOracle.gen hb hc hgs hg's (exists_occurs_of_rcShaped hgs)
+      (exists_occurs_of_rcShaped hg's)).mp hgg'
+    obtain ⟨hEs, -, hErel⟩ := hcomp hfm hffun hgm hgfun hE
+    obtain ⟨hE's, -, hE'rel⟩ := hcomp hf'm
+      (fun x y y' h h' => hffun x y y' ((hfr x y).mpr h) ((hfr x y').mpr h')) hg'm
+      (fun y z z' h h' => hgfun y z z' ((hgr y z).mpr h) ((hgr y z').mpr h')) hE'
+    refine (equivC_iff_arrowRel SortOracle.gen ha hc hEs hE's (exists_occurs_of_rcShaped hEs)
+      (exists_occurs_of_rcShaped hE's)).mpr fun x z => ?_
+    rw [hErel, hE'rel]
+    exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mp h₁, (hgr y z).mp h₂⟩,
+      fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mpr h₁, (hgr y z).mpr h₂⟩⟩
 
 end Executions
 

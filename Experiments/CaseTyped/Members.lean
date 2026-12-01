@@ -145,7 +145,9 @@ maps (`candidateClasses_correspond`, `realPlusPartialMap_arrowRel`, `RealPlusPar
 D1-b (`equivC_iff_arrowRel`) through `CaseTyped.ArrowRelations`. `CaseTyped.Realisation` imports
 neither this module nor `CaseTyped.DeterminacyCriterion`, so there is no cycle; and nothing here
 below the K3 corollaries uses the copy law, so the shape classification stays logically below
-them (the review of #494, item 2). No module imports this one but `Experiments`.
+them (the review of #494, item 2). `CaseTyped.Composition` imports this one, for D1-a's shape in
+the composition of the members with functional relations (`composite_functionalMembers`); no
+foundation module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
