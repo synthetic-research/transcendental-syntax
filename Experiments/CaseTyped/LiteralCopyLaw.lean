@@ -3,7 +3,84 @@ import Experiments.CaseTyped.CopyLaw
 /-!
 # R_c⁺: the copy law on the nose and up to erasure (VDT's R1 and R2)
 
-(Module docstring: to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves VDT's R1 in `⅋` form, per pair of
+executions, on the nose and up to erasure, and R2, the target `copyLawLiteral`.
+
+**What it proves.** For a non-empty R_c-shaped `f : A → B`, pads allowed, at `copyLaw`'s cuts,
+sites and relocations:
+- *Each pair of executions* of `δ_B ∘ f` and `(f ⅋ f) ∘ δ_A` is `~ps` iff `f` is pad-free and
+  literally determinate (`parPair_plainSiteEquivalent_iff`), and `~E` iff `f` is literally
+  determinate (`parPair_erasedEquivalent_iff`); no `HMGU` is needed, the executions being given.
+  With `HMGU`, the quantified forms of R1's `⅋` pair (`copy_law_par_literal`,
+  `copy_law_par_erased`), at executions that exist (`parPair_executions`).
+- *R2*: with `HMGU`, for pad-free `f`, R_c-admissible and exhaustive iff the `⅋` copy pair is
+  `~ps` and the discard pair `≃_c` (`copy_law_literal`, `copyLawLiteral_holds`); the discard
+  clause is observational, `copyLaw`'s (`discard_law`).
+- *Per class*, under every admitted principal solution: a class of `δ_B ∘ f` through the star `s`
+  has `|s| − 1 + 2` rays, its input and pads renamed and the hub's outputs carrying the output
+  payload (`oneCut_outputStar_size`, `oneCut_siteRay_cases`, `oneCut_ray_cases`); a class of
+  `(f ⅋ f) ∘ δ_A` has `2|s| − 1`, each copy's output and pads renamed by its copy and `δ_A`'s input
+  (`copyCut_outputStar_size`, `copyCut_siteRay_cases`, `copyCut_ray_cases`). No boundary ray is
+  frozen. After the copy the two outputs share all their variables; before it, the two copies
+  share only the input guard's variables' images (`copyCut_fresh_apart`).
+- *Necessity*: a relation of two classes once transformed (`~ps` itself, or after erasure) matches
+  their keys, the input ray going to the input ray renamed and the guards of distinct stars not
+  unifying (`key_eq_of_starRel`); `~ps` counts the rays, so the star has two
+  (`parClasses_padFree_of_starRel`); and a fresh output variable would be identified across the
+  copies (`parClasses_of_starRel`), at every sort, a singleton one included.
+- *Sufficiency*: through one determinate star, the classes are variants, on the nose without pads
+  (`parClasses_variant`) and once erased with them (`parClasses_variant_erased`): one permutation
+  matches the payloads (`parClasses_payloads`); the stars of `f` key both executions one-to-one
+  (`parExecutions_related`).
+- *Literal determinacy*, on R_c-shaped arrows, is that each star's output payload has its
+  variables in its input payload (`determinate_iff_outputs`).
+
+**Source contract.** VDT's final report §2, l. 291 ("R1, D2(e). For f ≠ ∅, each pair is ~ps iff f
+is pad-free and no output has a fresh variable. Each pair is ~E iff no output has a fresh
+variable.") and l. 292 (R2), with ll. 198–205 (the pads counted once and twice); DT's final report
+§1.8 (e), ll. 292–294. The review of #493, §3: "Recommend proving the stronger per-key syntactic
+normal forms under arbitrary admitted principal solutions (up to variant), including exactly the
+surviving pad positions and no frozen boundary rays"; "a star bijection must match the source key
+to itself"; "A variable permutation cannot identify the two fresh images that the pre-copy side
+separates. This applies equally at a singleton sort"; "For pad obstruction in par form, the counts
+are p versus 2p"; "For erasure, use the exact signed-ray presentation with shared variables";
+"#492's f° ... must not be substituted for f in a literal-law argument"; "R2's discard clause
+remains observational".
+
+**What is not claimed.** R1's `×` pair (`copyLawLiteralErased`'s second half), so
+`copyLawLiteralErased` stays stated; the copy laws beyond R_c shape (DT's `P`, calibrated in
+`CaseTyped.LiteralCalibration`). `f°` (`CaseTyped.FreshNormalisation`) enters no argument here.
+
+**Choices made here.**
+- *The stronger, per-pair form is the primary statement*, the review of #493's "Keep the
+  distinction when recording results": the iff for every pair of executions, from which the
+  quantified iff follows at executions that exist.
+- *A transformation `T` of the stars*, the identity or the erasure of plain rays, carries the
+  necessity argument once for both relations (`parClasses_of_starRel`, `parExecutions_matched`).
+- *The correspondence of two executions* is taken by `Classical.choose`, one occurrence at a time
+  (`exists_bijection_of_keys`).
+
+**Choice.** The classes' sizes, rays and variants (through Gate 0's `outputStar` and the
+`⅋` pair's relocations), R00's equivalences on stars (`forgetSite`, `starKeep`), the
+correspondence (`Classical.choose`) and the laws use `Classical.choice`. The determinacy
+characterisation, the key and payload matching (`key_eq_of_starRel`, `payload_eq_of_starRel`,
+`starRel_siteRays`, `starRel_size`), `exists_perm_of_renamings`, `oneCut_line_at` and the ray
+lemmas `rayRef_of_lt`, `lt_of_rayRef` and `LinkDiagram.exists_port_of_rayRef` use none.
+
+**Ledger** (plan §4). Scope: base. Generated here: `parPair_plainSiteEquivalent_iff` and
+`parPair_erasedEquivalent_iff` (G1.D4, given S0.*, S1.syntax and S1.wire), `copy_law_par_literal`,
+`copy_law_par_erased`, `copy_law_literal` and `copyLawLiteral_holds` (G1.D4, given S0.*,
+S1.syntax, S1.wire and L.hMGU). Support rows (S0.exec, S0.interface, S0.sequent, S0.universe,
+S0.H3c), proved, and helpers. Supplied here: nothing.
+
+**Imports.** `CaseTyped.CopyLaw`, for the `⅋` pair's classes (`oneCut_*`, `copyCut_*`,
+`discard_law`), and through it `CaseTyped.CopyLawExecutions` (`oneCut_executions`,
+`copyCut_executions`, `arrow_guards_apart`), R00's erasure of `LocalisedStellar.ErasedMatching`
+(`LocalisedStellar.StarRel`, `eraseStar`, `erasedEquivalent_iff_stars`) and
+`CaseTyped.RelationalInvariance` (`eq_of_subst_eq_of_hasVar`). `PadFree` stays in
+`CaseTyped.Targets`, which this module reaches through `CaseTyped.CopyLawExecutions`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

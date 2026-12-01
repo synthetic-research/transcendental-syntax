@@ -4,7 +4,72 @@ import Experiments.CaseTyped.CopyLawExecutions
 /-!
 # R_c⁺: hub chains, the three-slot cut unions of D-5's `×` form
 
-(Module docstring: to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the layer under D-5's `×` form: the four cut
+unions that the form composes, `f ∘ π₁`, `f ∘ π₂`, `Diag_B ∘ f` and `(f × f) ∘ Diag_A`, are hub
+chains, read here once for all.
+
+**What it proves.**
+- *Hub chains* (`HubChain`): a site chain with three slots, an arrow side's stars in the first, the
+  wire `[+w(X), −w'(X)]` in the middle and one hub in the last. A diagram has one line
+  (`HubChain.exists_line`, `HubChain.Line`), keyed by its first star (`HubChain.keyedBy`); a line
+  is solved exactly when its two joins are (`HubChain.Line.solves_iff`,
+  `HubChain.chainSolves_key_iff`), and its free ports are the first star's rays off its right
+  port and the hub's off its left port (`HubChain.Line.mem_freePorts_iff`).
+- *Output stars, typed*: under every principal solution, through the principal sorted context
+  (`SiteChain.exists_principalCtx`, `SiteChain.outputRay_of_free`), each output ray is a free ray
+  renamed, unfrozen and typed (`HubChain.Line.outputStar_ray`, `exists_output_of_free₀`,
+  `exists_output_of_freeHub`), the star has the shape of its free site rays
+  (`HubChain.Line.starShape`), and its joint tuples are those of the solutions of the line, both
+  ways (`HubChain.Line.starJointRel_of_solutions`, `solutions_of_starJointRel`).
+- *Executions*: one exists under `HMGU` (`HubChain.exists_execution`), every key with a solvable
+  choice keys an occurrence (`HubChain.exists_occurrence_of_key`), and a property of the output
+  stars that variants keep holds of every star of every execution at its key, the key injective
+  (`HubChain.execution_keys`); the splits of an execution with one input are well-shaped when the
+  guards of distinct keys do not unify (`splitsWellShaped_of_inputs`).
+- *The two constructors*: `upChain`, for `hub ⊎ K ⊎ Φ` with `Φ` an `UpArrow` (an input at the
+  cut's second address, once in each star, its other site rays elsewhere), and `downChain`, for
+  `Φ ⊎ K ⊎ hub` with `Φ` a `DownArrow`; with their cut unions' rays, ports, free rays, supports
+  and sorted contexts (`upSorted`, `downSorted`). The hubs are two-ray stars (`twoRayStar`), and
+  the projections and the diagonal are such stars (`projFirstStar_eq`, `projSecondStar_eq`,
+  `diagStar_eq`).
+
+**Source contract.** The review of #493, §2: "Every execution of f∘π_j should have a nonempty,
+typed finite single-leaf arrow shape ... and the correct per-source-key normal form"; "Use the
+actual scoped principal solutions, not a chosen representative". DT's final report, l. 58 and
+l. 273 (the composites and `f × f`); TFb's record 7230026267 §2 (R7). The site chains and their
+principal solutions are `CaseTyped.ChainExecutions`', as `CaseTyped.CopyLawExecutions` uses them
+for the `⅋` form.
+
+**What is not claimed.** Nothing about the `×` form's laws: this is a layer. Hubs with more rays,
+or chains of more slots, are not treated; `CaseTyped.CopyLaw`'s one-cut and two-copy chains stay
+its own.
+
+**Choices made here.**
+- *One generic three-slot layer*, rather than four separate treatments: the review of #493 (§5)
+  asks for no new generic categorical framework, and this is not one, only the site-chain reading
+  that the four cuts share.
+- *The key of an execution is a function*, taken by `Classical.choose` one occurrence at a time
+  (`HubChain.execution_keys`), and *an execution is built* with partial keys, by cases on the
+  solvability of each key (`HubChain.exists_execution`), since `(f × f) ∘ Diag_A` has unsolvable
+  keys, the off-diagonal pairs.
+
+**Choice.** The output stars (through Gate 0's `outputStar`), the executions and their keys
+(`Classical.choose`), the chains `upChain` and `downChain`, their port and free-ray lemmas and
+sorted contexts (through `CaseTyped.ChainExecutions`' site chains), `SiteChain.outputRay_of_free`
+and `splitsWellShaped_of_inputs` use `Classical.choice`. The lines, keys and solvability lemmas,
+the cut unions' rays, supports and slots, the hubs, `UpArrow` and `DownArrow` use none.
+
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing. Support rows
+(S0.exec; the sorted contexts S0.universe, the splits S0.H3c, the hubs S1.syntax), proved; the
+structures `HubChain`, `HubChain.Line`, `UpArrow` and `DownArrow` share their rows with their
+fields and namespaces.
+
+**Imports.** `CaseTyped.JointRelations`, for the joint shapes and relations (`StarShape`,
+`StarJointRel`, `JointShape`); `CaseTyped.CopyLawExecutions`, for the cut unions' layout
+(`cutUnion_rayRef`), and through it `CaseTyped.ChainExecutions` (`SiteChain`, `principal_unscoped`,
+`exists_chainDiagram`, the principal sorted contexts).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

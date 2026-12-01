@@ -3,7 +3,44 @@ import Experiments.CaseTyped.ProductExecutions
 /-!
 # R_c⁺: the copy law in `×` form
 
-(Module docstring: to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves D-5's copy law in `×` form, the target
+`copyLawProduct`.
+
+**What it proves.** With principal unifiers, for a non-empty R_c-shaped `f : A → B` between
+generated types, every execution of `Diag_B ∘ f` is `≃_c` to every execution of
+`(f × f) ∘ Diag_A`, for every `f × f`, at `{(0, []) : A, (3, []) : B × B}`, iff `R_f` is
+functional (`copy_law_product`, `copyLawProduct_holds`). The first's joint relation is the
+diagonal `{(x, pair(y, y)) : (x, y) ∈ R_f}` (`diagOut_execution`), the second's the square
+`{(x, pair(y, y')) : (x, y), (x, y') ∈ R_f}` (`diagIn_prodTwice_jointRel_iff`), read from the
+actual scoped principal solutions of every class. (⇐) by RIT along the correspondence of the two
+(`equivC_of_jointRel`); (⇒) by the joint probe at `(x, pair(y, y'))`, which the second passes, so
+the first does, so `pair(y, y') = pair(z, z)`, and `y = y'` by `pair`'s injectivity. Empty fibres
+hold vacuously.
+
+**Source contract.** DT's final report §0, l. 58 ("Diag_B∘f and (f×f)∘Diag_A are analogous, with
+outputs pair(t_k, t_k) and pair(t_k, t̃_k)"), and §1.8, ll. 268–286, with l. 273 and l. 285. The
+review of #493, §2: "The expected pair-valued diagonal and square characterize functionality by
+constructor injectivity, including empty fibres. Use the actual scoped principal solutions".
+
+**What is not claimed.** The `×` form on the nose or up to erasure (R1's `×` pair, in
+`copyLawLiteralErased`), a discard clause (the `×` form has none), and the universal property of
+products.
+
+**Choices made here.** None beyond the target's: the location `{i : A, o : B × B}` with `o` at
+`(3, [])`, `copyLawProduct`'s.
+
+**Choice.** Every declaration here uses `Classical.choice`, through Gate 0's `outputStar`, the
+executions of the composites and D1-d.
+
+**Ledger** (plan §4). Scope: base. Generated here: `copy_law_product` and `copyLawProduct_holds`
+(G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support: `diagIn_prodTwice_jointRel_iff`
+(S0.sequent). Supplied here: nothing.
+
+**Imports.** `CaseTyped.ProductExecutions`, for the executions of both composites and of `f × f`
+(`prodTwice_execution`, `diagIn_execution`, `diagOut_execution`, `copyLawProduct_executions`),
+and through it D1-d's `CaseTyped.JointRelations` (`equivC_of_jointRel`, `jointRel_of_equivC`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

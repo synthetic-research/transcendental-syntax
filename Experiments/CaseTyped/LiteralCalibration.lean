@@ -5,7 +5,63 @@ import Experiments.CaseTyped.DeterminacyCalibration
 /-!
 # R_c⁺: the literal copy law's calibration
 
-(Module docstring: to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves the clauses of D-5's two fixtures that
+the `⅋` form and the shapes settle, and a regression the review of #493 names; the fixtures
+themselves stay stated.
+
+**What it proves.**
+- *VDT's padded identity* `[+i(x), −o(x), l]` at `2 → 2` is #492's `calPaddedIdentity`
+  (`idArrowPadded_eq`); it has a pad (`not_padFree_idArrowPadded`); at every assignment `κ` of `2`
+  to the arrow's atoms it is R_c-admissible, exhaustive and a member (`idArrowPadded_admissible`);
+  and, under `HMGU`, its `⅋` copy composites have executions, every two of which are `≃_c`, `~E`
+  and not `~ps` (`idArrowPadded_par`): `fixturePaddedIdentity`'s first three clauses.
+- *DT's `P`* `[+i(x), −o(⋆), −o(⋆)]` at `1 → 1`: typed with finite support (`universeOne_starP`);
+  not R_c-shaped, its two output rays against R_c's one (`not_rcShaped_starP`); against the sequent
+  test `[−i(⋆)] ⊎ ε` (`placedTestsC_pointDiscardTest`), the consumer's ray has two partners in
+  `P`'s one star, so H3_c (iii) fails at every location, independently of `HMGU`
+  (`not_h3c_starP`), and with it `P_sh` (`not_psh_starP`) and membership
+  (`not_arrowSequent_starP`); and there is no `P × P`, unconditionally (`not_prodTwice_starP`):
+  `P ∘ π₁` is a hub chain (`upArrow_starP`), and the class of any of its executions through `P`'s
+  star keeps both of `P`'s outputs free, so its star, a variant, is no arrow star.
+- *A regression*: a singleton-type fresh output, `[+i(x), −o(v)]` at `1 → 1`, has copy pairs that
+  are `≃_c` but neither `~E` nor `~ps` (`calFreshArrow_literal`).
+
+**Source contract.** DT's final report l. 83 and ll. 335–340; VDT's final report l. 25, ll.
+198–205 (the padded identity) and ll. 217–223 (claim 4f, `P`). The review of #493, §4: "The
+sequent test's consumer has two partners in P's star, violating H3c(iii); this failure is
+independent of HMGU. The negative ProdTwice statement is unconditional ... the supposed execution
+supplies its own witness"; "Reuse #492's calibration via equality or a presentation lemma instead
+of redoing its membership proof"; "A singleton-fresh-output literal/erasure negative case ... and a
+multi-star determinate product case are useful proof-phase regressions".
+
+**What is not claimed.** `fixturePaddedIdentity`'s `×` clause (R1's `×` pair, at the padded
+identity); `fixtureP`'s copy and discard laws on the nose, which need `P`'s diagrams classified
+directly, repeated hub and consumer occurrences included; so neither fixture is proved. The
+multi-star determinate product regression; VDT's minimality of `P`, an enumeration.
+
+**Choices made here.** The padded identity is reached through #492's datum by an equality
+(`idArrowPadded_eq`), and its admissibility re-run at any `κ`, `a`, `b` with #492's one-star
+lemmas (`rcShaped_calOneStar`, `calArrowStar_typed`). `P`'s H3_c failure uses the unifiable
+disjunct of `D_c`, so it holds at every location; its non-membership follows at
+`arrowLocation κ a b`.
+
+**Choice.** The padded identity's admissibility and laws, `not_prodTwice_starP` and
+`calFreshArrow_literal` use `Classical.choice`, through `copyLaw_holds`, IC6 and the executions.
+`P`'s rays, shape, typing, H3_c and `P_sh` failures, the sequent test and non-membership, the
+padded identity's equality and pad, and `upArrow_starP` use none.
+
+**Ledger** (plan §4). Scope: base. Calibration: the theorems here (G1.D4). Support:
+`starP_rayRef`, `starP_rayRef_output` (S0.sequent), `upArrow_starP` (S0.exec) and
+`point_caseType_one` (S0.pres). Supplied here: nothing. Generated here: nothing.
+
+**Imports.** `CaseTyped.ProductExecutions`, for the projections' hub chain and the two-site
+locations (`upChain`, `projCut`, `union_single_sortAt_left`); `CaseTyped.LiteralCopyLaw`, for R1's
+`⅋` pair per pair (`parPair_plainSiteEquivalent_iff`, `parPair_erasedEquivalent_iff`,
+`parPair_executions`); `CaseTyped.DeterminacyCalibration`, #492's calibration (`calPaddedIdentity`,
+`calFreshArrow`, `calFreshArrow_unit`). No calibration module of another wave is imported but
+#492's, as the review asks.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

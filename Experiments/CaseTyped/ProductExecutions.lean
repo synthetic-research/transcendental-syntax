@@ -5,7 +5,71 @@ import Experiments.CaseTyped.PointBiorthogonals
 /-!
 # R_c⁺: the executions of D-5's `×` form
 
-(Module docstring: to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves what D-5's `×` form needs of its
+constructions, for every execution, every principal unifier and every `f × f`, and the target
+`copyLawProductExecutions`, in the order that the review of #493 sets (§2: "expose intermediate
+adequacy as separate lemmas ... Prove existence/adequacy before the iff").
+
+**What it proves.** For a non-empty R_c-shaped `f : A → B` between sorts with inhabitants:
+- *`f ∘ π_j`* (`projCut`, an upstream hub chain, `projChain`): every execution, for every
+  representative and principal solution that `IsExecution` admits, has one star per star of `f`,
+  by an injective key onto the stars of `f`, each an arrow star from `(5, [])` to `(1, [])`
+  (`projCut_isArrowStar`), with the projected-away factor free: its tuples are those of its star
+  of `f` with the input paired with any value (`proj_starJointRel_iff`, `projCut_execution_keys`);
+  the execution is typed, finite, with well-shaped splits, at `{(5, []) : A × A, (1, []) : B}`
+  (`projCut_execution`). The per-source-key normal form, in short.
+- *The joint refinement*, of any two such executions, for every principal unifier: each star has
+  the joint shape and typing at `{(5, []) : A × A, (3, []) : B × B}` (`jointRefinement_star`,
+  `jointRefinement_universe`), every ordered pair of source keys whose guards unify keys a star
+  (`IsJointRefinement` reads the pairs; the diagonal restriction is later), and the joint relation
+  is the pairs of tuples with one input (`jointRefinement_jointRel_iff`); the unifier's scopes are
+  read through the unscoped principal family (`jointAt`, `jointAt_principal`, `jointAt_ctx`).
+- *`f × f` exists* under `HMGU` (`exists_jointRefinement`, `exists_prodTwice`), and every `f × f`
+  has the relation `{(pair(c, d), pair(e₁, e₂)) : (c, e₁), (d, e₂) ∈ R_f}`
+  (`prodTwice_execution`).
+- *`Diag_B ∘ f`* (`diagOutCut`, a downstream hub chain): every execution has the joint shape with
+  the output `(3, [])` and the relation `{(x, pair(y, y)) : (x, y) ∈ R_f}` (`diagOut_execution`).
+- *`(f × f) ∘ Diag_A`* (`diagInCut`, an upstream hub chain over `F`): every execution has the
+  joint shape and `F`'s relation restricted to the diagonal (`diagIn_execution`), its cut wire
+  typed at `A × A` from its payload (`diagInSorted`), not from the cut's atom; only this cut
+  restricts the pairs of keys to equal ones, by the guards' disjointness.
+- *The target*: `copyLawProduct_executions`, `copyLawProductExecutions_holds`.
+
+**Source contract.** The review of #493, §1 ("The proof must type the actual wire payload at A×A;
+the arbitrary formula-atom label is not a typing witness") and §2 (quoted above; "matching pairs
+are all ordered pairs of source keys, not just the diagonal at this stage. Only the subsequent
+diagonal cut restricts to equal keys by disjointness"). DT's final report §0, l. 58, and §1.8,
+l. 273 and l. 285; TFb's report l. 168 and record 7230026267 §2 (R7).
+
+**What is not claimed.** That `f × f` is unique up to presentation, R_c-shaped or a member; the
+universal property of products; the `×` form's laws (in `CaseTyped.ProductCopyLaw` and, not
+claimed, R1's `×` pair).
+
+**Choices made here.**
+- *The joint refinement's codes* are `(M₂ + 1) k₁ + k₂` (`pairCode_inj`), for an `f × f` built
+  from two executions with supports below `M₁` and `M₂` (`exists_jointRefinement`).
+- *The sorts are read through `SortOracle`*, as `CaseTyped.CopyLaw` reads them, and inhabited
+  sorts are assumed where the generated types give them (`sortInhabited_gen`).
+
+**Choice.** The executions' stars and keys (through Gate 0's `outputStar` and
+`Classical.choose`), the hub chains of the four cuts, the joint refinement's construction
+(`Classical.choose` of each star's guard and output, `Classical.choice` of each pair's unifier),
+the relations and the target use `Classical.choice`. The locations, the projections' hubs and
+contexts, the typing lemmas, the arrow-star lemmas and the joint refinement's star-by-star lemmas
+(`jointAt*`, `jointStar_*`, `starJointRel_jointStar_iff`, `jointRefinement_star`,
+`jointRefinement_jointRel_iff`) use none.
+
+**Ledger** (plan §4). Scope: base. Generated here: `copyLawProduct_executions` and
+`copyLawProductExecutions_holds` (G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support rows
+(S0.exec, S0.sequent, S0.universe, S0.interface, S1.syntax, S0.H3c, L.encoding), proved.
+Supplied here: nothing.
+
+**Imports.** `CaseTyped.HubChains` (the hub chains); `CaseTyped.CopyLaw`
+(`starAt_eq_of_eq_some`, `eq_of_starJointRel_input`, and through it the one-input arrows' lemmas of
+`CaseTyped.ArrowPlacement` and D1-d's `CaseTyped.JointRelations`); `CaseTyped.PointBiorthogonals`,
+for `pairTerm_inj`, the injectivity of `pair`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
