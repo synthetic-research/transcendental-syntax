@@ -1878,6 +1878,419 @@ theorem instanceSet_toGuard_iff (hB : BasesInhabited S) {σ : CaseSort S.Base} {
         obtain ⟨θ, hθ, he⟩ := (key us).mpr fun i => (ih i (h i) (us i)).mpr (hus i)
         exact ⟨θ, hθ, (subst_baseTerm θ c _).trans (congrArg (baseTerm S c) (funext he))⟩
 
+/-- **`p` has no empty part, decided** (support; ledger G3.exact), classically. -/
+noncomputable def voidFreeB (p : LPat S) : Bool := @decide p.VoidFree (Classical.propDecidable _)
+
+theorem voidFreeB_iff {p : LPat S} : p.voidFreeB = true ↔ p.VoidFree :=
+  @decide_eq_true_iff _ (Classical.propDecidable _)
+
 end LPat
+
+/-! ### A term whose repeated variables have finite sorts is a finite union of patterns -/
+
+section LinearTerms
+
+/-- **At most one occurrence in a flattened family: at most one in each member, and in one member
+only** (support; ledger G3.exact). -/
+theorem count_flatten_ofFn_le_one {y : Nat} : ∀ {n : Nat} (f : Fin n → List Nat),
+    (List.ofFn f).flatten.count y ≤ 1 →
+      (∀ i, (f i).count y ≤ 1) ∧ ∀ i j, i ≠ j → y ∈ f i → y ∈ f j → False
+  | 0, _, _ => ⟨fun i => i.elim0, fun i => i.elim0⟩
+  | n + 1, f, h => by
+      rw [List.ofFn_succ, List.flatten_cons, List.count_append] at h
+      obtain ⟨ih₁, ih₂⟩ := count_flatten_ofFn_le_one (y := y) (fun i => f i.succ) (by omega)
+      have hrest : ∀ j : Fin n, y ∈ f j.succ →
+          1 ≤ ((List.ofFn fun i => f i.succ).flatten).count y := fun j hj =>
+        List.count_pos_iff.mpr (List.mem_flatten.mpr ⟨_, List.mem_ofFn.mpr ⟨j, rfl⟩, hj⟩)
+      refine ⟨fun i => ?_, fun i j hij hi hj => ?_⟩
+      · induction i using Fin.cases with
+        | zero => omega
+        | succ k => exact ih₁ k
+      · induction i using Fin.cases with
+        | zero =>
+            induction j using Fin.cases with
+            | zero => exact hij rfl
+            | succ k =>
+                have h₁ := List.count_pos_iff.mpr hi
+                have h₂ := hrest k hj
+                omega
+        | succ k =>
+            induction j using Fin.cases with
+            | zero =>
+                have h₁ := List.count_pos_iff.mpr hj
+                have h₂ := hrest k hi
+                omega
+            | succ l => exact ih₂ k l (fun e => hij (congrArg Fin.succ e)) hi hj
+
+/-- **A linear application has linear arguments, with no variable in two of them** (support;
+ledger G3.exact). -/
+theorem linear_app {h : Head signature} {args : Fin h.arity → Term signature}
+    (hl : ∀ y, (varOccurrences (.app h args)).count y ≤ 1) :
+    (∀ i y, (varOccurrences (args i)).count y ≤ 1) ∧
+      ∀ i j y, i ≠ j → (args i).HasVar y → (args j).HasVar y → False :=
+  ⟨fun i y => (count_flatten_ofFn_le_one (fun i => varOccurrences (args i)) (hl y)).1 i,
+    fun i j y hij hi hj => (count_flatten_ofFn_le_one (fun i => varOccurrences (args i))
+      (hl y)).2 i j hij (mem_varOccurrences_iff.mpr hi) (mem_varOccurrences_iff.mpr hj)⟩
+
+/-- **A linear tuple has linear components, with no variable in two of them** (support; ledger
+G3.exact). -/
+theorem linear_argsTerm : ∀ (n : Nat) {us : Fin n → Term signature},
+    (∀ y, (varOccurrences (argsTerm n us)).count y ≤ 1) →
+      (∀ i y, (varOccurrences (us i)).count y ≤ 1) ∧
+        ∀ i j y, i ≠ j → (us i).HasVar y → (us j).HasVar y → False
+  | 0, _, _ => ⟨fun i => i.elim0, fun i => i.elim0⟩
+  | 1, us, h => ⟨fun i y => by
+        have : i = 0 := Fin.ext (by omega)
+        subst this
+        exact h y,
+      fun i j _ hij _ _ => hij (Fin.ext (by omega))⟩
+  | n + 2, us, h => by
+      obtain ⟨h₁, h₂⟩ := linear_app (h := .plain 1)
+        (args := fun i => if i.val = 0 then us 0 else argsTerm (n + 1) fun i => us i.succ) h
+      have hu0 : ∀ y, (varOccurrences (us 0)).count y ≤ 1 := h₁ ⟨0, by decide⟩
+      have hrest : ∀ y, (varOccurrences (argsTerm (n + 1) fun i => us i.succ)).count y ≤ 1 :=
+        h₁ ⟨1, by decide⟩
+      obtain ⟨ih₁, ih₂⟩ := linear_argsTerm (n + 1) hrest
+      have hdisj : ∀ y (k : Fin (n + 1)), (us 0).HasVar y → (us k.succ).HasVar y → False :=
+        fun y k h0 hk => h₂ ⟨0, by decide⟩ ⟨1, by decide⟩ y (by decide) h0
+          (hasVar_argsTerm _ (fun i => us i.succ) k hk)
+      refine ⟨fun i => ?_, fun i j y hij hi hj => ?_⟩
+      · induction i using Fin.cases with
+        | zero => exact hu0
+        | succ k => exact ih₁ k
+      · induction i using Fin.cases with
+        | zero =>
+            induction j using Fin.cases with
+            | zero => exact hij rfl
+            | succ k => exact hdisj y k hi hj
+        | succ k =>
+            induction j using Fin.cases with
+            | zero => exact hdisj y k hj hi
+            | succ l => exact ih₂ k l y (fun e => hij (congrArg Fin.succ e)) hi hj
+
+/-- **A linear term of `T_σ` is a pattern** (support; ledger G3.exact; VIF report §1.1, l. 57):
+its instances are the values of one linear pattern of sort `σ`, its variables made anonymous. -/
+theorem exists_lpat_of_linear (hB : BasesInhabited S) {Γ : SortCtx S} {σ : CaseSort S.Base}
+    {t : Term signature} (ht : InT S Γ σ t) :
+    (∀ y, (varOccurrences t).count y ≤ 1) →
+      ∃ P : LPat S, P.HasSort σ ∧ ∀ v, InstanceSet S Γ t v ↔ P.Sem v := by
+  induction ht with
+  | @var x s hv =>
+      intro _
+      refine ⟨.wild s, .wild s, fun v => ⟨isValue_of_instanceSet (.var hv), fun h => ?_⟩⟩
+      refine ⟨fun y => if y = x then v else valueSubst hB Γ y, fun y s' hy => ?_, ite_eq_left rfl⟩
+      show IsValue S s' (if y = x then v else valueSubst hB Γ y)
+      by_cases hyx : y = x
+      · subst hyx
+        rw [ite_eq_left rfl]
+        cases Option.some.inj (hv.1.symm.trans hy)
+        exact h
+      · rw [ite_eq_right hyx]
+        exact closedSorted_valueSubst hB Γ y s' hy
+  | unit =>
+      intro _
+      exact ⟨.unit, .unit, fun v => ⟨fun ⟨θ, _, e⟩ => e.symm.trans (subst_unitTerm θ),
+        fun h => ⟨valueSubst hB Γ, closedSorted_valueSubst hB Γ, (subst_unitTerm _).trans h.symm⟩⟩⟩
+  | @inl a b u _ ih =>
+      intro hl
+      obtain ⟨P, hP, hPs⟩ := ih ((linear_app hl).1 ⟨0, lt_arity_of_six_le
+        (GenCtor.six_le_symbol .inl)⟩)
+      refine ⟨.inl P, .inl hP, fun v => ⟨fun ⟨θ, hθ, e⟩ => ⟨_, e.symm, (hPs _).mp ⟨θ, hθ, rfl⟩⟩,
+        fun ⟨w, e, hw⟩ => ?_⟩⟩
+      obtain ⟨θ, hθ, rfl⟩ := (hPs w).mpr hw
+      exact ⟨θ, hθ, e.symm⟩
+  | @inr a b u _ ih =>
+      intro hl
+      obtain ⟨P, hP, hPs⟩ := ih ((linear_app hl).1 ⟨0, lt_arity_of_six_le
+        (GenCtor.six_le_symbol .inr)⟩)
+      refine ⟨.inr P, .inr hP, fun v => ⟨fun ⟨θ, hθ, e⟩ => ⟨_, e.symm, (hPs _).mp ⟨θ, hθ, rfl⟩⟩,
+        fun ⟨w, e, hw⟩ => ?_⟩⟩
+      obtain ⟨θ, hθ, rfl⟩ := (hPs w).mpr hw
+      exact ⟨θ, hθ, e.symm⟩
+  | @pair a b u w _ _ ih₁ ih₂ =>
+      intro hl
+      have hl' := (linear_app hl).1 ⟨0, lt_arity_of_six_le (GenCtor.six_le_symbol .pair)⟩
+      obtain ⟨hd₁, hd₂⟩ := linear_app (h := .plain 1)
+        (args := fun i => if i.val = 0 then u else w) hl'
+      have hdisj : ∀ y, u.HasVar y → w.HasVar y → False := fun y h₁ h₂ =>
+        hd₂ ⟨0, by decide⟩ ⟨1, by decide⟩ y (by decide) h₁ h₂
+      obtain ⟨P, hP, hPs⟩ := ih₁ (hd₁ ⟨0, by decide⟩)
+      obtain ⟨Q, hQ, hQs⟩ := ih₂ (hd₁ ⟨1, by decide⟩)
+      refine ⟨.pair P Q, .pair hP hQ, fun v => ⟨?_, ?_⟩⟩
+      · rintro ⟨θ, hθ, rfl⟩
+        exact ⟨_, _, subst_pairTerm θ u w, (hPs _).mp ⟨θ, hθ, rfl⟩, (hQs _).mp ⟨θ, hθ, rfl⟩⟩
+      · rintro ⟨a', b', rfl, ha, hb⟩
+        obtain ⟨θ₁, hθ₁, rfl⟩ := (hPs a').mpr ha
+        obtain ⟨θ₂, hθ₂, rfl⟩ := (hQs b').mpr hb
+        refine ⟨fun y => if y ∈ varOccurrences u then θ₁ y else θ₂ y, fun y s hy => ?_, ?_⟩
+        · show IsValue S s (if y ∈ varOccurrences u then θ₁ y else θ₂ y)
+          by_cases h : y ∈ varOccurrences u
+          · rw [ite_eq_left h]
+            exact hθ₁ y s hy
+          · rw [ite_eq_right h]
+            exact hθ₂ y s hy
+        · rw [subst_pairTerm]
+          congr 1
+          · exact Term.subst_congr_hasVar _ _ fun y hy =>
+              ite_eq_left (mem_varOccurrences_iff.mpr hy)
+          · exact Term.subst_congr_hasVar _ _ fun y hy =>
+              ite_eq_right fun hu => hdisj y (mem_varOccurrences_iff.mp hu) hy
+  | @base c us _ ih =>
+      intro hl
+      obtain ⟨hl₁, hl₂⟩ := linear_argsTerm _
+        ((linear_app hl).1 ⟨0, lt_arity_of_six_le (six_le_baseSymbol _)⟩)
+      obtain ⟨Ps, hPs⟩ := exists_fin_family fun i => ih i (hl₁ i)
+      refine ⟨.base c Ps, .base fun i => (hPs i).1, fun v => ⟨?_, ?_⟩⟩
+      · rintro ⟨θ, hθ, rfl⟩
+        exact ⟨_, subst_baseTerm θ c us, fun i => ((hPs i).2 _).mp ⟨θ, hθ, rfl⟩⟩
+      · rintro ⟨as, rfl, has⟩
+        obtain ⟨θs, hθs⟩ := exists_fin_family fun i => ((hPs i).2 (as i)).mpr (has i)
+        classical
+        refine ⟨fun y => if h : ∃ i, (us i).HasVar y then θs (Classical.choose h) y
+          else valueSubst hB Γ y, fun y s hy => ?_, ?_⟩
+        · show IsValue S s (if h : ∃ i, (us i).HasVar y then θs (Classical.choose h) y
+            else valueSubst hB Γ y)
+          by_cases h : ∃ i, (us i).HasVar y
+          · rw [dite_eq_left h]
+            exact (hθs _).1 y s hy
+          · rw [dite_eq_right h]
+            exact closedSorted_valueSubst hB Γ y s hy
+        · rw [subst_baseTerm]
+          refine congrArg (baseTerm S c) (funext fun i => ?_)
+          rw [← (hθs i).2]
+          refine Term.subst_congr_hasVar _ _ fun y hy => ?_
+          have h : ∃ j, (us j).HasVar y := ⟨i, hy⟩
+          show (if h : ∃ i, (us i).HasVar y then θs (Classical.choose h) y
+            else valueSubst hB Γ y) = θs i y
+          rw [dite_eq_left h]
+          by_cases hji : Classical.choose h = i
+          · rw [hji]
+          · exact (hl₂ _ _ y hji (Classical.choose_spec h) hy).elim
+
+/-- **The variables of a value** (support; ledger S0.pres): none. -/
+theorem varOccurrences_eq_nil_of_isValue {σ : CaseSort S.Base} {c : Term signature}
+    (hc : IsValue S σ c) : varOccurrences c = [] :=
+  eq_nil_of_forall_not_mem fun _ hz =>
+    Term.ground_iff_forall_not_hasVar.mp (ground_of_isValue hc) _ (mem_varOccurrences_iff.mp hz)
+
+/-- **Substituting a closed term for `y` removes `y`'s occurrences** (support; ledger G3.exact). -/
+theorem varOccurrences_subst_closed {y : Nat} {c : Term signature}
+    (hc : varOccurrences c = []) (t : Term signature) :
+    varOccurrences (Term.subst (fun z => if z = y then c else .var z) t) =
+      (varOccurrences t).filter fun z => !(z == y) := by
+  induction t with
+  | var z =>
+      show varOccurrences (if z = y then c else .var z) = [z].filter fun z => !(z == y)
+      by_cases hz : z = y
+      · rw [ite_eq_left hz, hc]
+        subst hz
+        simp
+      · rw [ite_eq_right hz]
+        show [z] = [z].filter fun z => !(z == y)
+        simp [hz]
+  | app h args ih =>
+      show (List.ofFn fun i => varOccurrences (Term.subst _ (args i))).flatten =
+        ((List.ofFn fun i => varOccurrences (args i)).flatten).filter _
+      rw [List.filter_flatten, List.map_ofFn]
+      exact congrArg (fun F => (List.ofFn F).flatten) (funext ih)
+
+/-- **A term whose repeated variables have finite sorts is a finite union of patterns** (support;
+ledger G3.exact; IF report §1.3, l. 181, "Sharing of finite-sort variables expands into finitely
+many linear terms"; VIF report §1.1, l. 61): by induction on its variable occurrences, a repeated
+variable `y` of a finite sort is replaced, value by value, by the values of its sort. -/
+theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCtx S}
+    (hfin : ∀ t, InT S Γ τ t → ∀ y s, Γ y = some s → 2 ≤ (varOccurrences t).count y →
+      FiniteSort S s) :
+    ∀ (n : Nat) (t : Term signature), (varOccurrences t).length ≤ n → InT S Γ τ t →
+      ∃ A : List (LPat S), (∀ P ∈ A, P.HasSort τ) ∧ ∀ v, InstanceSet S Γ t v ↔ ∃ P ∈ A, P.Sem v
+  | n, t, hlen, ht => by
+      by_cases hlin : ∀ y, (varOccurrences t).count y ≤ 1
+      · obtain ⟨P, hP, hPs⟩ := exists_lpat_of_linear hB ht hlin
+        exact ⟨[P], fun Q hQ => (List.mem_singleton.mp hQ) ▸ hP, fun v => (hPs v).trans
+          ⟨fun h => ⟨P, List.mem_singleton_self _, h⟩,
+            fun ⟨Q, hQ, h⟩ => (List.mem_singleton.mp hQ) ▸ h⟩⟩
+      · obtain ⟨y, hy⟩ : ∃ y, 2 ≤ (varOccurrences t).count y :=
+          Classical.byContradiction fun h => hlin fun y => Nat.le_of_lt_succ
+            (Nat.lt_of_not_le fun h' => h ⟨y, h'⟩)
+        have hyt : t.HasVar y := mem_varOccurrences_iff.mp (List.count_pos_iff.mp (by omega))
+        obtain ⟨s, hs⟩ := InTWith.exists_of_hasVar ht hyt
+        obtain ⟨l, hl⟩ := hfin t ht y s hs.1 hy
+        have hcl := List.count_le_length (a := y) (l := varOccurrences t)
+        have hlen₀ : 0 < n := by omega
+        let tc : Term signature → Term signature := fun c =>
+          Term.subst (fun z => if z = y then c else .var z) t
+        have htc : ∀ c, IsValue S s c → InT S Γ τ (tc c) := fun c hc =>
+          InTWith.subst ht fun z s' hz => by
+            show InTWith S _ s' (if z = y then c else .var z)
+            by_cases hzy : z = y
+            · subst hzy
+              rw [ite_eq_left rfl]
+              cases Option.some.inj (hs.1.symm.trans hz.1)
+              exact InTWith.mono (fun _ _ h => h.elim) hc
+            · rw [ite_eq_right hzy]
+              exact .var hz
+        have hlenc : ∀ c, IsValue S s c → (varOccurrences (tc c)).length ≤ n - 1 := fun c hc => by
+          rw [varOccurrences_subst_closed (varOccurrences_eq_nil_of_isValue hc)]
+          have : ((varOccurrences t).filter fun z => !(z == y)).length <
+              (varOccurrences t).length :=
+            List.length_filter_lt_length_iff_exists.mpr
+              ⟨y, mem_varOccurrences_iff.mpr hyt, by simp⟩
+          omega
+        have hcomb : ∀ l' : List (Term signature), ∃ A : List (LPat S), (∀ P ∈ A, P.HasSort τ) ∧
+            ∀ v, (∃ c ∈ l', IsValue S s c ∧ InstanceSet S Γ (tc c) v) ↔ ∃ P ∈ A, P.Sem v := by
+          intro l'
+          induction l' with
+          | nil => exact ⟨[], fun _ h => absurd h List.not_mem_nil, fun _ =>
+              ⟨fun ⟨_, h, _⟩ => absurd h List.not_mem_nil, fun ⟨_, h, _⟩ => absurd h List.not_mem_nil⟩⟩
+          | cons c l' ihl =>
+              obtain ⟨A', hA', hA's⟩ := ihl
+              by_cases hc : IsValue S s c
+              · obtain ⟨Ac, hAc, hAcs⟩ := exists_lpats hB hfin (n - 1) (tc c) (hlenc c hc) (htc c hc)
+                refine ⟨Ac ++ A', fun P hP => (List.mem_append.mp hP).elim (hAc P) (hA' P),
+                  fun v => ⟨?_, ?_⟩⟩
+                · rintro ⟨c', hc', hv', hinst⟩
+                  rcases List.mem_cons.mp hc' with rfl | hc'
+                  · obtain ⟨P, hP, hs'⟩ := (hAcs v).mp hinst
+                    exact ⟨P, List.mem_append_left _ hP, hs'⟩
+                  · obtain ⟨P, hP, hs'⟩ := (hA's v).mp ⟨c', hc', hv', hinst⟩
+                    exact ⟨P, List.mem_append_right _ hP, hs'⟩
+                · rintro ⟨P, hP, hs'⟩
+                  rcases List.mem_append.mp hP with hP | hP
+                  · exact ⟨c, List.mem_cons_self, hc, (hAcs v).mpr ⟨P, hP, hs'⟩⟩
+                  · obtain ⟨c', hc', hv', hinst⟩ := (hA's v).mpr ⟨P, hP, hs'⟩
+                    exact ⟨c', List.mem_cons_of_mem _ hc', hv', hinst⟩
+              · refine ⟨A', hA', fun v => ⟨?_, fun h => ?_⟩⟩
+                · rintro ⟨c', hc', hv', hinst⟩
+                  rcases List.mem_cons.mp hc' with rfl | hc'
+                  · exact absurd hv' hc
+                  · exact (hA's v).mp ⟨c', hc', hv', hinst⟩
+                · obtain ⟨c', hc', hv', hinst⟩ := (hA's v).mpr h
+                  exact ⟨c', List.mem_cons_of_mem _ hc', hv', hinst⟩
+        obtain ⟨A, hA, hAs⟩ := hcomb l
+        refine ⟨A, hA, fun v => Iff.trans ?_ (hAs v)⟩
+        constructor
+        · rintro ⟨θ, hθ, rfl⟩
+          have hθy : IsValue S s (θ y) := hθ y s hs.1
+          refine ⟨θ y, hl _ hθy, hθy, θ, hθ, ?_⟩
+          show Term.subst θ (Term.subst _ t) = Term.subst θ t
+          rw [SourceDualDescent.subst_subst]
+          refine Term.subst_congr_hasVar _ _ fun z _ => ?_
+          show Term.subst θ (if z = y then θ y else .var z) = θ z
+          by_cases hzy : z = y
+          · subst hzy
+            rw [ite_eq_left rfl]
+            exact LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hθy) θ
+          · rw [ite_eq_right hzy]
+            rfl
+        · rintro ⟨c, -, hc, θ', hθ', rfl⟩
+          refine ⟨fun z => if z = y then c else θ' z, fun z s' hz => ?_, ?_⟩
+          · show IsValue S s' (if z = y then c else θ' z)
+            by_cases hzy : z = y
+            · subst hzy
+              rw [ite_eq_left rfl]
+              cases Option.some.inj (hs.1.symm.trans hz)
+              exact hc
+            · rw [ite_eq_right hzy]
+              exact hθ' z s' hz
+          · show Term.subst _ t = Term.subst θ' (Term.subst _ t)
+            rw [SourceDualDescent.subst_subst]
+            refine Term.subst_congr_hasVar _ _ fun z _ => ?_
+            show (if z = y then c else θ' z) = Term.subst θ' (if z = y then c else .var z)
+            by_cases hzy : z = y
+            · rw [ite_eq_left hzy, ite_eq_left hzy]
+              exact (LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hc) θ').symm
+            · rw [ite_eq_right hzy, ite_eq_right hzy]
+              rfl
+  termination_by n => n
+  decreasing_by omega
+
+end LinearTerms
+
+/-! ## (iii) ⇒ (ii), and IF's exactness theorem -/
+
+section Exactness
+
+/-- **A list with the same members and no repetition** (support; ledger G3.exact), classically. -/
+theorem exists_nodup_mem {α : Type} : ∀ l : List α, ∃ l' : List α, l'.Nodup ∧ ∀ a, a ∈ l' ↔ a ∈ l
+  | [] => ⟨[], List.nodup_nil, fun _ => Iff.rfl⟩
+  | a :: l => by
+      obtain ⟨l', hnd, hmem⟩ := exists_nodup_mem l
+      by_cases ha : a ∈ l'
+      · exact ⟨l', hnd, fun b => ⟨fun h => List.mem_cons_of_mem _ ((hmem b).mp h),
+          fun h => (List.mem_cons.mp h).elim (fun e => e ▸ ha) (hmem b).mpr⟩⟩
+      · exact ⟨a :: l', List.nodup_cons.mpr ⟨ha, hnd⟩, fun b => by
+          rw [List.mem_cons, List.mem_cons, hmem]⟩
+
+variable {τ : CaseSort S.Base}
+
+/-- **(iii) ⇒ (ii): with no repeated variable of an infinite sort, every complement is empty or
+realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 178–181; VIF report
+§1.1, ll. 52–66): over a finite signature with inhabited bases. The term is a finite union of
+linear patterns (`exists_lpats`, its repeated variables having finite sorts); the complement of
+that union in `V_τ` is a finite list of pairwise disjoint linear patterns (`LPat.compList`, with
+the finitely many constructors listed once); with their empty ones dropped, their guards are a
+nonempty, well-sorted, pairwise non-unifiable family, or there is none and the complement is
+empty. -/
+theorem complements_of_not_repeatsInfiniteVar (hB : BasesInhabited S) (hfc : FiniteCtors S)
+    (hiii : ∀ Γ t, InT S Γ τ t → ¬ RepeatsInfiniteVar S Γ t) :
+    ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t := by
+  intro Γ t ht
+  obtain ⟨cs₀, hcs₀⟩ := hfc
+  obtain ⟨cs, hnd, hmem⟩ := exists_nodup_mem cs₀
+  have hcs : ∀ c, c ∈ cs := fun c => (hmem c).mpr (hcs₀ c)
+  have hfin : ∀ t', InT S Γ τ t' → ∀ y s, Γ y = some s → 2 ≤ (varOccurrences t').count y →
+      FiniteSort S s := fun t' ht' y s hy h2 =>
+    Classical.byContradiction fun hinf => hiii Γ t' ht' ⟨y, s, hy, hinf, h2⟩
+  obtain ⟨A, hA, hAs⟩ := exists_lpats hB hfin _ t (Nat.le_refl _) ht
+  have hD := LPat.hasSort_compList (cs := cs) hA
+  have hDsem : ∀ v, IsValue S τ v →
+      ((∃ P ∈ LPat.compList cs τ A, P.Sem v) ↔ ¬ InstanceSet S Γ t v) := fun v hv =>
+    (LPat.sem_compList hcs hA hv).trans ⟨fun h hi => let ⟨P, hP, hs⟩ := (hAs v).mp hi; h P hP hs,
+      fun h P hP hs => h ((hAs v).mpr ⟨P, hP, hs⟩)⟩
+  let L := (LPat.compList cs τ A).filter LPat.voidFreeB
+  have hL : ∀ P ∈ L, P ∈ LPat.compList cs τ A ∧ P.VoidFree := fun P hP =>
+    ⟨(List.mem_filter.mp hP).1, LPat.voidFreeB_iff.mp (List.mem_filter.mp hP).2⟩
+  have hLsem : ∀ v, (∃ P ∈ L, P.Sem v) ↔ ∃ P ∈ LPat.compList cs τ A, P.Sem v := fun v =>
+    ⟨fun ⟨P, hP, hs⟩ => ⟨P, (hL P hP).1, hs⟩, fun ⟨P, hP, hs⟩ => ⟨P, List.mem_filter.mpr
+      ⟨hP, LPat.voidFreeB_iff.mpr (Classical.byContradiction fun hvf =>
+        LPat.not_sem_of_not_voidFree hvf v hs)⟩, hs⟩⟩
+  have hguard : ∀ P ∈ L, InT S P.toGuard.1 τ P.toGuard.2 := fun P hP =>
+    LPat.inT_toGuard hB (hD P (hL P hP).1) (hL P hP).2
+  have hguardSem : ∀ P ∈ L, ∀ v, InstanceSet S P.toGuard.1 P.toGuard.2 v ↔ P.Sem v :=
+    fun P hP => LPat.instanceSet_toGuard_iff hB (hD P (hL P hP).1) (hL P hP).2
+  by_cases hLe : L = []
+  · left
+    intro v hv
+    apply Classical.byContradiction
+    intro hvt
+    obtain ⟨P, hP, _⟩ := (hLsem v).mpr ((hDsem v hv).mpr hvt)
+    rw [hLe] at hP
+    exact absurd hP List.not_mem_nil
+  · right
+    refine ⟨L.map LPat.toGuard, fun h => hLe (List.map_eq_nil_iff.mp h), fun g hg => ?_, ?_,
+      fun v => ⟨fun ⟨hv, hvt⟩ => ?_, fun ⟨hv, g, hg, hgv⟩ => ?_⟩⟩
+    · obtain ⟨P, hP, rfl⟩ := List.mem_map.mp hg
+      exact hguard P hP
+    · refine List.pairwise_map.mpr (((LPat.disj_compList hcs hnd hA).filter _).imp_of_mem
+        fun hP hQ hPQ hu => ?_)
+      obtain ⟨w, hwP, hwQ⟩ := (unifiable_iff_exists_instanceSet_of_bases hB (hguard _ hP)
+        (hguard _ hQ)).mp hu
+      exact hPQ w ⟨(hguardSem _ hP w).mp hwP, (hguardSem _ hQ w).mp hwQ⟩
+    · obtain ⟨P, hP, hs⟩ := (hLsem v).mpr ((hDsem v hv).mpr hvt)
+      exact ⟨hv, P.toGuard, List.mem_map.mpr ⟨P, hP, rfl⟩, (hguardSem P hP v).mpr hs⟩
+    · obtain ⟨P, hP, rfl⟩ := List.mem_map.mp hg
+      exact ⟨hv, (hDsem v hv).mp ((hLsem v).mp ⟨P, hP, (hguardSem P hP v).mp hgv⟩)⟩
+
+/-- **IC7, IF's exactness theorem, proved** (generated; ledger G3.exact, given S0.*; IF report
+§1.3, ll. 168–190; IF record 7238256438 §2; VIF report ll. 13–17 and §1.1): `exactness`. Over a
+finite sort signature with inhabited bases, at every sort, Theorem 2's formula holds iff every
+complement is empty or realisable (`theorem2Formula_iff_complements`), iff no term repeats a
+variable of an infinite sort (`not_repeatsInfiniteVar_of_complements`, by Ramsey, and
+`complements_of_not_repeatsInfiniteVar`, by linear complements). -/
+theorem exactness_holds : exactness := fun _ _ o hfc hB =>
+  ⟨theorem2Formula_iff_complements hB o,
+    ⟨not_repeatsInfiniteVar_of_complements hB, complements_of_not_repeatsInfiniteVar hB hfc⟩⟩
+
+end Exactness
 
 end TranscendentalSyntax.MLL.CaseTyped

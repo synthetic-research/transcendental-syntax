@@ -389,7 +389,7 @@ CaseTyped.copyLaw	Experiments.CaseTyped.Targets	base	target	G1.D4	S0.*,S1.syntax
 CaseTyped.copyLawExecutions	Experiments.CaseTyped.Targets	base	target	G1.D4	S0.*,S1.syntax,S1.wire,L.hMGU	7236434619,7238091634	proved
 CaseTyped.dEqualsDc	Experiments.CaseTyped.Targets	base	target	G0.DDc	S0.*,S1.wire	7227551312,7228702956,7284732686	target
 CaseTyped.equivCIffRel	Experiments.CaseTyped.Targets	base	target	G1.eqc	S0.*	7236434619,7238091634	target
-CaseTyped.exactness	Experiments.CaseTyped.Targets	base	target	G3.exact	S0.*	7238256438,7238905935	target
+CaseTyped.exactness	Experiments.CaseTyped.Targets	base	target	G3.exact	S0.*	7238256438,7238905935	proved
 CaseTyped.interpDualC	Experiments.CaseTyped.Targets	base	target	G0.roles	S0.*	7284732686	target
 CaseTyped.leafSite	Experiments.CaseTyped.Targets	base	support	S0.sequent	-	-	target
 CaseTyped.lemmaB	Experiments.CaseTyped.Targets	base	target	G0.lemmaB	S0.*	7230024791,7230621504	proved
@@ -1864,6 +1864,8 @@ CaseTyped.LPat.toGuard	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-
 CaseTyped.LPat.tupleComp	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.LPat.unit	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.LPat.void	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
+CaseTyped.LPat.voidFreeB	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
+CaseTyped.LPat.voidFreeB_iff	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.LPat.wild	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.ReplaceOne	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.ReplaceOne.arg	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
@@ -1884,12 +1886,18 @@ CaseTyped.baseTerm_ctor_eq	Experiments.CaseTyped.Exactness	base	support	L.encodi
 CaseTyped.childAt	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.childAt_app	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.closedSorted_valueSubst	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.complements_of_not_repeatsInfiniteVar	Experiments.CaseTyped.Exactness	base	generated	G3.exact	S0.*	7238256438,7238905935	proved
 CaseTyped.complements_of_theorem2Formula	Experiments.CaseTyped.Exactness	base	generated	G3.exact	S0.*	7238256438,7238905935	proved
+CaseTyped.count_flatten_ofFn_le_one	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.count_flatten_ofFn_two	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.ctxTuple	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.ctxTuple_apply	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
+CaseTyped.exactness_holds	Experiments.CaseTyped.Exactness	base	generated	G3.exact	S0.*	7238256438,7238905935	proved
 CaseTyped.exists_injective_values	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
 CaseTyped.exists_instanceSet	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.exists_lpat_of_linear	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
+CaseTyped.exists_lpats	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
+CaseTyped.exists_nodup_mem	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.exists_replaceOne	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.exists_replaceOne_hasVar	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.freshVar	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
@@ -1911,6 +1919,8 @@ CaseTyped.isValue_prod_inv	Experiments.CaseTyped.Exactness	base	support	S0.pres	
 CaseTyped.isValue_sum_inv	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
 CaseTyped.isValue_valueOf	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
 CaseTyped.le_foldr_max	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
+CaseTyped.linear_app	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
+CaseTyped.linear_argsTerm	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.mixFourth	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.mixFourth_coh	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
 CaseTyped.mixFourth_left	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
@@ -1930,3 +1940,5 @@ CaseTyped.twoSubst	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	pro
 CaseTyped.unifiable_iff_exists_instanceSet_of_bases	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
 CaseTyped.valueOf	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
 CaseTyped.valueSubst	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.varOccurrences_eq_nil_of_isValue	Experiments.CaseTyped.Exactness	base	support	S0.pres	-	-	proved
+CaseTyped.varOccurrences_subst_closed	Experiments.CaseTyped.Exactness	base	support	G3.exact	-	-	proved
