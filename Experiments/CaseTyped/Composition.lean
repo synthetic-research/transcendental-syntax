@@ -904,6 +904,189 @@ theorem composite_outputStar_eq (hρ : CompositeRelocations ρ₀ ρ₁) (hA : �
     (composite_outputRay_eq hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁ hq).trans
       (composite_outputRay_eq hρ hA hf hfne hB hg hgne hδ u hcut₀' hcut₁' hq).symm]
 
+/-- **The ray at a free port of a composite's diagram** (support; ledger S0.exec): at the star of
+`f`, its input or a pad, unmoved by the relocation; at the star of `g`, its output or a pad. -/
+theorem composite_freePort_ray (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hsat : δ.Saturated)
+    {v₀ v₁ v₂ : Fin δ.graph.vertexCount} {k j : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k)
+    (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 2 * j + 1)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂) {v : Fin δ.graph.vertexCount}
+    {p : Fin (δ.starAt v).1} (hq : (⟨v, p⟩ : δ.Port) ∈ δ.freePorts) :
+    (v = v₀ ∧ f.rayRef k p.val = some ((δ.starAt v).2 p) ∧
+        ((∃ π, (δ.starAt v).2 p = LocalisedStellar.siteRay true (rootSite 0) π) ∨
+          PlainTerm ((δ.starAt v).2 p))) ∨
+      (v = v₂ ∧ g.rayRef j p.val = some ((δ.starAt v).2 p) ∧
+        ((∃ s, (δ.starAt v).2 p = LocalisedStellar.siteRay false (rootSite 1) s) ∨
+          PlainTerm ((δ.starAt v).2 p))) := by
+  have hr := δ.rayRef_starAt v p
+  rcases (composite_mem_freePorts hρ hA hf hfne hB hg hgne hsat hv₀ hv₁ hv₂ hcases).mp hq with
+    ⟨hv, hnot⟩ | ⟨hv, hnot⟩
+  · have hv' : v = v₀ := hv
+    have hr' : (compositeUnion b ρ₀ ρ₁ f g).rayRef (4 * k) p.val = some ((δ.starAt v).2 p) := by
+      rw [← hv₀, ← hv']
+      exact hr
+    rw [compositeUnion_rayRef_first] at hr'
+    rcases relocate_arrow_rays hA hf ρ₀ hr' with ⟨π, he, hπ, -⟩ | ⟨t, he, ht, -⟩ | ⟨hp, hr''⟩
+    · refine .inl ⟨hv', ?_, .inl ⟨π, ?_⟩⟩
+      · rw [he, hρ.1]
+        exact hπ
+      · rw [he, hρ.1]
+    · exact absurd ht (hnot t)
+    · exact .inl ⟨hv', hr'', .inr hp⟩
+  · have hv' : v = v₂ := hv
+    have hr' : (compositeUnion b ρ₀ ρ₁ f g).rayRef (2 * j + 1) p.val =
+        some ((δ.starAt v).2 p) := by
+      rw [← hv₂, ← hv']
+      exact hr
+    rw [compositeUnion_rayRef_second] at hr'
+    rcases relocate_arrow_rays hB hg ρ₁ hr' with ⟨u', he, hu', -⟩ | ⟨s, he, hs, -⟩ | ⟨hp, hr''⟩
+    · exact absurd hu' (hnot u')
+    · refine .inr ⟨hv', ?_, .inl ⟨s, ?_⟩⟩
+      · rw [he, hρ.2.2.2]
+        exact hs
+      · rw [he, hρ.2.2.2]
+    · exact .inr ⟨hv', hr'', .inr hp⟩
+
+/-- **The output rays of a composite's diagram, classified** (support; ledger S0.exec; H's T3 (b),
+"Its stars are (σ⁻ ∪ ⋃ g_j⁻)ψ"): `f`'s input under the principal solution at its star, `g`'s
+output under it at the star of `g`, or plain. -/
+theorem composite_outputRay_cases (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hδ : δ.CorrectSaturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {Lcut : StableSite → Prop}
+    (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1))
+    {v₀ v₁ v₂ : Fin δ.graph.vertexCount} {k j : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k)
+    (hv₁ : δ.map.vertex v₁ = 2) (hv₂ : δ.map.vertex v₂ = 2 * j + 1)
+    (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂) {q : δ.Port} (hq : q ∈ δ.freePorts) :
+    (∃ π, q.1 = v₀ ∧ f.rayRef k q.2.val = some (LocalisedStellar.siteRay true (rootSite 0) π) ∧
+        δ.outputRay u Lcut q =
+          LocalisedStellar.siteRay true (rootSite 0) (Term.subst (δ.solutionAt u v₀) π)) ∨
+      (∃ s, q.1 = v₂ ∧ g.rayRef j q.2.val = some (LocalisedStellar.siteRay false (rootSite 1) s) ∧
+        δ.outputRay u Lcut q =
+          LocalisedStellar.siteRay false (rootSite 1) (Term.subst (δ.solutionAt u v₂) s)) ∨
+      PlainTerm (δ.outputRay u Lcut q) := by
+  rw [composite_outputRay_eq hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁ hq]
+  obtain ⟨v, p⟩ := q
+  rcases composite_freePort_ray hρ hA hf hfne hB hg hgne hδ.2 hv₀ hv₁ hv₂ hcases hq with
+    ⟨hv, hr, ⟨π, he⟩ | hp⟩ | ⟨hv, hr, ⟨s, he⟩ | hp⟩
+  · refine .inl ⟨π, hv, ?_, ?_⟩
+    · rw [← he]
+      exact hr
+    · show Term.subst (δ.solutionAt u v) ((δ.starAt v).2 p) = _
+      rw [he, LocalisedStellar.subst_siteRay, hv]
+  · exact .inr (.inr (plainTerm_subst hp fun y _ =>
+      composite_plain_solutionAt hρ hA hf hfne hB hg hgne hδ u v y))
+  · refine .inr (.inl ⟨s, hv, ?_, ?_⟩)
+    · rw [← he]
+      exact hr
+    · show Term.subst (δ.solutionAt u v) ((δ.starAt v).2 p) = _
+      rw [he, LocalisedStellar.subst_siteRay, hv]
+  · exact .inr (.inr (plainTerm_subst hp fun y _ =>
+      composite_plain_solutionAt hρ hA hf hfne hB hg hgne hδ u v y))
+
+/-- **A composite's output star has the single-leaf arrow shape** (support; ledger S0.sequent; H's
+T3 (b)): one `+` ray at the input, `f`'s input under the principal solution, one `−` ray at the
+output, `g`'s output under it, and pads. -/
+theorem composite_starShape (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hδ : δ.CorrectSaturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {Lcut : StableSite → Prop}
+    (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1)) :
+    StarShape (rootSite 0) [rootSite 1] (δ.outputStar u Lcut) := by
+  obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
+    composite_line hρ hA hf hfne hB hg hgne hδ.2
+  have hcl := fun (i : Fin (δ.outputStar u Lcut).1) =>
+    composite_outputRay_cases hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁ hv₀ hv₁ hv₂ hcases
+      (δ.freePortAt_mem u Lcut i)
+  -- a free port of the star of `f` with a `+` ray, and one of the star of `g` with a `−` ray
+  have hport : ∀ (w : Fin δ.graph.vertexCount) (kk p : Nat) (r : Term signature),
+      δ.map.vertex w = kk → (compositeUnion b ρ₀ ρ₁ f g).rayRef kk p = some r →
+        ∃ i : Fin (δ.starAt w).1, (δ.starAt w).2 i = r ∧ i.val = p := fun w kk p r hw hr => by
+    rw [← hw, rayRef_eq_rayAt (Option.some_get (δ.map.vertexDefined w)).symm] at hr
+    exact exists_of_starRayAt hr
+  refine ⟨fun {i cc ℓ w} hi => ?_, ?_, fun o ho => ?_, fun {i i' cc ℓ w w'} hi hi' => ?_⟩
+  · rw [LinkDiagram.outputStar_apply] at hi
+    rcases hcl i with ⟨π, -, -, he⟩ | ⟨s, -, -, he⟩ | hp
+    · rw [he] at hi
+      obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hi
+      exact .inl ⟨rfl, rfl⟩
+    · rw [he] at hi
+      obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hi
+      exact .inr ⟨rfl, List.mem_singleton.mpr rfl⟩
+    · rw [hi] at hp
+      exact absurd hp LocalisedStellar.siteRay_not_plain
+  · obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
+    have hr : (compositeUnion b ρ₀ ρ₁ f g).rayRef (4 * k) p₀ =
+        some (LocalisedStellar.siteRay true (rootSite 0) π₀) := by
+      rw [compositeUnion_rayRef_first]
+      have e := relocate_rayRef_siteRay ρ₀ hp₀
+      rw [hρ.1] at e
+      exact e
+    obtain ⟨i₀, hi₀, hip⟩ := hport v₀ _ _ _ hv₀ hr
+    have hq : (⟨v₀, i₀⟩ : δ.Port) ∈ δ.freePorts := by
+      refine (composite_mem_freePorts hρ hA hf hfne hB hg hgne hδ.2 hv₀ hv₁ hv₂ hcases).mpr
+        (.inl ⟨rfl, fun t ht => ?_⟩)
+      have ht' : f.rayRef k p₀ = some (LocalisedStellar.siteRay false (rootSite 1) t) := by
+        rw [← hip]
+        exact ht
+      rw [hp₀] at ht'
+      exact absurd (LocalisedStellar.siteRay_inj (Option.some.inj ht')).1 (by decide)
+    obtain ⟨i, hi⟩ := δ.exists_freePortAt u Lcut hq
+    refine ⟨i, Term.subst (δ.solutionAt u v₀) π₀, ?_⟩
+    rw [LinkDiagram.outputStar_apply, hi,
+      composite_outputRay_eq hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁ hq]
+    show Term.subst _ ((δ.starAt v₀).2 i₀) = _
+    rw [hi₀, LocalisedStellar.subst_siteRay]
+  · rw [List.mem_singleton] at ho
+    subst ho
+    obtain ⟨q₀, s₀, hq₀⟩ := arrow_output_exists hB hg hj
+    have hr : (compositeUnion b ρ₀ ρ₁ f g).rayRef (2 * j + 1) q₀ =
+        some (LocalisedStellar.siteRay false (rootSite 1) s₀) := by
+      rw [compositeUnion_rayRef_second]
+      have e := relocate_rayRef_siteRay ρ₁ hq₀
+      rw [hρ.2.2.2] at e
+      exact e
+    obtain ⟨i₀, hi₀, hip⟩ := hport v₂ _ _ _ hv₂ hr
+    have hq : (⟨v₂, i₀⟩ : δ.Port) ∈ δ.freePorts := by
+      refine (composite_mem_freePorts hρ hA hf hfne hB hg hgne hδ.2 hv₀ hv₁ hv₂ hcases).mpr
+        (.inr ⟨rfl, fun u' hu => ?_⟩)
+      have hu' : g.rayRef j q₀ = some (LocalisedStellar.siteRay true (rootSite 0) u') := by
+        rw [← hip]
+        exact hu
+      rw [hq₀] at hu'
+      exact absurd (LocalisedStellar.siteRay_inj (Option.some.inj hu')).1 (by decide)
+    obtain ⟨i, hi⟩ := δ.exists_freePortAt u Lcut hq
+    refine ⟨i, Term.subst (δ.solutionAt u v₂) s₀, ?_⟩
+    rw [LinkDiagram.outputStar_apply, hi,
+      composite_outputRay_eq hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁ hq]
+    show Term.subst _ ((δ.starAt v₂).2 i₀) = _
+    rw [hi₀, LocalisedStellar.subst_siteRay]
+  · refine δ.freePortAt_injective u Lcut ?_
+    rw [LinkDiagram.outputStar_apply] at hi hi'
+    rcases hcl i with ⟨π, h₁, hr, he⟩ | ⟨s, h₁, hr, he⟩ | hp <;>
+      rcases hcl i' with ⟨π', h₁', hr', he'⟩ | ⟨s', h₁', hr', he'⟩ | hp'
+    · exact δ.port_ext (h₁.trans h₁'.symm) (arrow_ray_unique hA hf hr hr')
+    · rw [he] at hi
+      rw [he'] at hi'
+      exact absurd ((LocalisedStellar.siteRay_inj hi).1.trans
+        (LocalisedStellar.siteRay_inj hi').1.symm) (by decide)
+    · rw [hi'] at hp'
+      exact absurd hp' LocalisedStellar.siteRay_not_plain
+    · rw [he] at hi
+      rw [he'] at hi'
+      exact absurd ((LocalisedStellar.siteRay_inj hi).1.trans
+        (LocalisedStellar.siteRay_inj hi').1.symm) (by decide)
+    · exact δ.port_ext (h₁.trans h₁'.symm) (arrow_ray_unique hB hg hr hr')
+    · rw [hi'] at hp'
+      exact absurd hp' LocalisedStellar.siteRay_not_plain
+    all_goals
+      rw [hi] at hp
+      exact absurd hp LocalisedStellar.siteRay_not_plain
+
 end Outputs
 
 end TranscendentalSyntax.MLL.CaseTyped
