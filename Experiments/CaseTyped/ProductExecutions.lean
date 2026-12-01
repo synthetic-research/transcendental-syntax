@@ -1497,6 +1497,133 @@ theorem diagOut_starJointRel_iff (O : SortOracle S) (K : SortCode S)
       rw [subst_pairTerm, hv1]
       rfl
 
+/-- **Every star of `f` keys a solvable class of `Diag_B ∘ f`** (support; ledger S0.exec): the
+diagonal's input is a variable, which takes `f`'s output. -/
+theorem diagOut_chainSolves (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {k : Nat} (hk : (f k).isSome = true) :
+    ∃ θ, (diagOutChain hA hf hne).C.ChainSolves θ ((diagOutChain hA hf hne).key (4 * k)) := by
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hk
+  refine (diagOutChain hA hf hne).exists_chainSolves_key (downCut_isSome_arrow hk)
+    (downSlot_arrow (by omega)) (α := Term.var) (β := fun _ => t₀) fun p t q u hR hL => ?_
+  have hR' := downChain_rPort_arrow.mp hR
+  obtain ⟨-, rfl⟩ := downChain_lPort_hub.mp hL
+  obtain rfl := arrow_ray_unique hA hf hR' hq₀
+  rw [(LocalisedStellar.siteRay_inj (Option.some.inj (hR'.symm.trans hq₀))).2.2, Term.subst_var]
+  rfl
+
+/-- **`Diag_B ∘ f` has an execution** (support; ledger S0.exec), under `HMGU`. -/
+theorem diagOut_exists_execution (hMGU : HMGU) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
+    ∃ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E := by
+  obtain ⟨N, hN⟩ := hf.support
+  exact (diagOutChain hA hf hne).exists_execution hMGU _ (downCut_supportBelow hN)
+
+/-- **Every execution of `Diag_B ∘ f`, star by star: the per-source-key normal form** (support;
+ledger S0.exec, S0.sequent): for every representative and principal solution that `IsExecution`
+admits, its stars correspond one to one, by an injective key onto the stars of `f`, to the stars of
+`f`; each has the shape of an arrow from `(0, [])` to `(3, [])`, and its tuples are its star of
+`f`'s, the output copied into the pair. The key is taken by `Classical.choose`. -/
+theorem diagOut_execution_keys (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E) :
+    ∃ key : E.Occurrence → Nat, (∀ o o', key o = key o' → o = o') ∧
+      (∀ k, Occurs f k → ∃ o, key o = k) ∧
+      ∀ o, ∃ s, f (key o) = some s ∧ StarShape (rootSite 0) [rootSite 3] (E.starAt o) ∧
+        ∀ v, StarJointRel S (diagLoc A B) (rootSite 0) [rootSite 3] (E.starAt o) v ↔
+          ∃ y, v 1 = pairTerm y y ∧
+            StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues (v 0) y) := by
+  let P : Nat → RawStar signature → Prop := fun k s => ∃ k' s₀, k = 4 * k' ∧ f k' = some s₀ ∧
+    StarShape (rootSite 0) [rootSite 3] s ∧
+    ∀ v, StarJointRel S (diagLoc A B) (rootSite 0) [rootSite 3] s v ↔
+      ∃ y, v 1 = pairTerm y y ∧
+        StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s₀ (pairValues (v 0) y)
+  obtain ⟨key, hinj, hP, hon⟩ := (diagOutChain hA hf hne).execution_keys hE P
+    (fun δ l u hδ => by
+      obtain ⟨k', hk, hfk⟩ := downCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+      obtain ⟨s₀, hs₀⟩ := Option.isSome_iff_exists.mp hfk
+      exact ⟨k', s₀, hk, hs₀, diagOut_starShape O K hinh hA hB hf hne hδ.2 l u,
+        diagOut_starJointRel_iff O K hinh hA hB hf hne hδ.2 l u hk hs₀⟩)
+    (fun k s s' hv ⟨k', s₀, hk, hs₀, hsh, hrel⟩ =>
+      ⟨k', s₀, hk, hs₀, hsh.variant hv.symm, fun v =>
+        ⟨fun h => (hrel v).mp (StarJointRel.variant S hv h),
+          fun h => StarJointRel.variant S hv.symm ((hrel v).mpr h)⟩⟩)
+  have hfour : ∀ o, ∃ k' s₀, key o = 4 * k' ∧ f k' = some s₀ ∧
+      StarShape (rootSite 0) [rootSite 3] (E.starAt o) ∧
+      ∀ v, StarJointRel S (diagLoc A B) (rootSite 0) [rootSite 3] (E.starAt o) v ↔
+        ∃ y, v 1 = pairTerm y y ∧
+          StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s₀
+            (pairValues (v 0) y) :=
+    fun o => (hP o).2.2
+  refine ⟨fun o => key o / 4, fun o o' h => hinj o o' ?_, fun k hk => ?_, fun o => ?_⟩
+  · obtain ⟨k₁, -, h₁, -⟩ := hfour o
+    obtain ⟨k₂, -, h₂, -⟩ := hfour o'
+    simp only at h
+    omega
+  · obtain ⟨o, ho⟩ := hon (4 * k) (downCut_isSome_arrow hk) (downSlot_arrow (by omega))
+      (diagOut_chainSolves hA hf hne hk)
+    exact ⟨o, by simp only [ho]; omega⟩
+  · obtain ⟨k', s₀, hk, hs₀, hsh, hrel⟩ := hfour o
+    refine ⟨s₀, ?_, hsh, hrel⟩
+    simp only [hk, show 4 * k' / 4 = k' by omega]
+    exact hs₀
+
+/-- **Every execution of `Diag_B ∘ f` is a non-empty, typed, finite arrow from `A` to `B × B` with
+disjoint guards, whose relation is `Δ(R_f)`** (support; ledger S0.exec, S0.sequent, S0.universe,
+S0.H3c; DT report l. 58 and l. 282, in `×` form): for every execution, the joint shape with the
+input `(0, [])` and the output `(3, [])`, typed at `{(0, []) : A, (3, []) : B × B}` with finite
+support, well-shaped splits, a star, and `(x, w)` in its relation exactly when `w = pair(y, y)`
+with `(x, y) ∈ R_f`. -/
+theorem diagOut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E) :
+    JointShape (rootSite 0) [rootSite 3] E ∧ MemberUniverse (diagLoc A B) E ∧
+      SplitsWellShaped (diagLoc A B) E ∧ (∃ k, Occurs E k) ∧
+      ∀ v, JointRel S (diagLoc A B) (rootSite 0) [rootSite 3] E v ↔
+        ∃ y, v 1 = pairTerm y y ∧
+          ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f (v 0) y := by
+  obtain ⟨key, hinj, hon, hper⟩ := diagOut_execution_keys O K hinh hA hB hf hne hE
+  obtain ⟨N, hN⟩ := hf.support
+  have hsh : ∀ k s, E k = some s → StarShape (rootSite 0) [rootSite 3] s := fun k s hs => by
+    obtain ⟨-, -, hsh, -⟩ := hper ⟨k, by rw [hs]; rfl⟩
+    rwa [starAt_eq_of_eq_some hs] at hsh
+  have hU : MemberUniverse (diagLoc A B) E :=
+    (diagOutChain hA hf hne).C.memberUniverse_of_execution (diagOutSorted hinh hA hB hf hne) O K
+      hinh (downCut_supportBelow hN) HubChain.keyedBy hE
+  have hfA := arrowShape_of_rcShaped hA hB hf
+  have hrel : ∀ v, JointRel S (diagLoc A B) (rootSite 0) [rootSite 3] E v ↔
+      ∃ y, v 1 = pairTerm y y ∧
+        ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f (v 0) y := by
+    intro v
+    constructor
+    · rintro ⟨k, s, hs, hsv⟩
+      obtain ⟨s₀, hs₀, -, hrel⟩ := hper ⟨k, by rw [hs]; rfl⟩
+      rw [starAt_eq_of_eq_some hs] at hrel
+      obtain ⟨y, hv1, hy⟩ := (hrel v).mp hsv
+      exact ⟨y, hv1, (jointRel_singleton_iff hfA (pairValues (v 0) y)).mp ⟨_, s₀, hs₀, hy⟩⟩
+    · rintro ⟨y, hv1, hy⟩
+      obtain ⟨k, s₀, hs₀, hk⟩ := (jointRel_singleton_iff hfA (pairValues (v 0) y)).mpr hy
+      obtain ⟨o, ho⟩ := hon k (by show (f k).isSome = true; rw [hs₀]; rfl)
+      obtain ⟨s₁, hs₁, -, hrel⟩ := hper o
+      rw [ho, hs₀] at hs₁
+      cases hs₁
+      exact ⟨o.val, E.starAt o, (Option.some_get o.property).symm, (hrel v).mpr ⟨y, hv1, hk⟩⟩
+  refine ⟨JointShape.of_starShape hsh, hU, splitsWellShaped_of_inputs O union_single_sortAt_left
+    hsh hU.1 (fun k k' s s' w w' hs hs' hw hw' h0 => ?_), ?_, hrel⟩
+  · obtain ⟨s₀, hs₀, -, hrel⟩ := hper ⟨k, by rw [hs]; rfl⟩
+    obtain ⟨s₀', hs₀', -, hrel'⟩ := hper ⟨k', by rw [hs']; rfl⟩
+    rw [starAt_eq_of_eq_some hs] at hrel
+    rw [starAt_eq_of_eq_some hs'] at hrel'
+    obtain ⟨y, -, hy⟩ := (hrel w).mp hw
+    obtain ⟨y', -, hy'⟩ := (hrel' w').mp hw'
+    have hkk := eq_of_starJointRel_input hA hf hs₀ hs₀' hy hy' h0
+    exact congrArg Subtype.val (hinj ⟨k, _⟩ ⟨k', _⟩ hkk)
+  · obtain ⟨k₀, hk₀⟩ := hne
+    obtain ⟨o, -⟩ := hon k₀ hk₀
+    exact ⟨o.val, o.property⟩
+
 end DiagOut
 
 end TranscendentalSyntax.MLL.CaseTyped
