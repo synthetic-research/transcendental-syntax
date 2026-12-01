@@ -679,4 +679,231 @@ theorem composite_mem_freePorts (hρ : CompositeRelocations ρ₀ ρ₁) (hA : �
 
 end Lines
 
+/-! ## The sorting of a composite's chain, and its output stars -/
+
+section Outputs
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+  {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **A composite's chain is sorted** (support; ledger S0.universe): both boundaries carry `B`;
+`f`'s and `g`'s stars keep their contexts, the wire sorts its variable by `B`; the free rays are
+`f`'s input and pads and `g`'s output and pads, typed at the arrows' location of `⊢ A^⊥, C` and off
+`Lcut`, which holds neither root. -/
+def compositeSorted (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    (hC : κ c = some C) {Lcut : StableSite → Prop} (hcut₀ : ¬ Lcut (rootSite 0))
+    (hcut₁ : ¬ Lcut (rootSite 1)) :
+    (compositeChain hρ hA hf hfne hB hg hgne).Sorted (arrowLocation κ a c) Lcut where
+  sort _ := B
+  ctx k hk := by
+    have hpadTyped : ∀ {L L' : Location genSignature} {Γ : SortCtx genSignature}
+        {x : Term signature}, PlainTerm x → RayTyped genSignature L Γ x →
+          RayTyped genSignature L' Γ x ∧ ∀ bb ℓ t, x = LocalisedStellar.siteRay bb ℓ t → ¬ Lcut ℓ :=
+      fun hp hx => by
+        rcases hx with ⟨bb, ℓ, t, he, -⟩ | hpad
+        · exact absurd (he ▸ hp) LocalisedStellar.siteRay_not_plain
+        · exact ⟨.inr hpad, fun bb ℓ t he => absurd (he ▸ hp) LocalisedStellar.siteRay_not_plain⟩
+    rcases compositeUnion_slot_of_isSome hk with ⟨h0, h₄, hfk⟩ | ⟨h1, rfl⟩ | ⟨h2, h₁, hgk⟩
+    · obtain ⟨Γ, hΓ⟩ := arrow_typed hf hfk
+      have hk' : k = 4 * (k / 4) := by omega
+      refine ⟨Γ, fun p t hR => ?_, fun p t hL => ?_, fun p x hx hnR hnL => ?_⟩
+      · rw [hk'] at hR
+        exact inT_of_rayTyped (arrowLocation_sortAt_output.trans hB)
+          (hΓ _ _ (composite_rPort_first.mp hR))
+      · rw [hk'] at hL
+        exact absurd hL not_composite_lPort_first
+      · rw [hk'] at hx hnR
+        rcases compositeUnion_rayRef_cases hρ hA hf hB hg hx with
+          ⟨-, ⟨π, rfl, hπ, -⟩ | ⟨t, rfl, ht, -⟩ | ⟨hp, hx'⟩⟩ | ⟨h2, -⟩ | ⟨h1, -⟩
+        · rw [show 4 * (k / 4) / 4 = k / 4 by omega] at hπ
+          refine ⟨.inl ⟨true, rootSite 0, π, rfl, arrowLocation_sites.mpr (.inl rfl),
+            .inl ⟨A, arrowLocation_sortAt_input.trans hA,
+              inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hΓ _ _ hπ)⟩⟩, ?_⟩
+          intro bb ℓ t he
+          obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact hcut₀
+        · rw [show 4 * (k / 4) / 4 = k / 4 by omega] at ht
+          exact absurd (composite_rPort_first.mpr ht) (hnR t)
+        · rw [show 4 * (k / 4) / 4 = k / 4 by omega] at hx'
+          exact hpadTyped hp (hΓ _ _ hx')
+        · omega
+        · omega
+    · refine ⟨fun y => if y = 0 then some B else none, fun p t hR => ?_, fun p t hL => ?_,
+        fun p x hx hnR hnL => ?_⟩
+      · rw [(composite_rPort_wire.mp hR).2]
+        exact inT_X (sortInhabited_gen B)
+      · rw [(composite_lPort_wire.mp hL).2]
+        exact inT_X (sortInhabited_gen B)
+      · rcases compositeUnion_rayRef_cases hρ hA hf hB hg hx with
+          ⟨h₄, -⟩ | ⟨-, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨h, -⟩
+        · cases h₄
+        · exact absurd (composite_lPort_wire.mpr ⟨rfl, rfl⟩) (hnL X)
+        · exact absurd (composite_rPort_wire.mpr ⟨rfl, rfl⟩) (hnR X)
+        · cases h
+    · obtain ⟨Γ, hΓ⟩ := arrow_typed hg hgk
+      have hk' : k = 2 * (k / 2) + 1 := by omega
+      refine ⟨Γ, fun p t hR => ?_, fun p t hL => ?_, fun p x hx hnR hnL => ?_⟩
+      · rw [hk'] at hR
+        exact absurd hR not_composite_rPort_second
+      · rw [hk'] at hL
+        exact inT_of_rayTyped (arrowLocation_sortAt_input.trans hB)
+          (hΓ _ _ (composite_lPort_second.mp hL))
+      · rw [hk'] at hx hnL
+        rcases compositeUnion_rayRef_cases hρ hA hf hB hg hx with
+          ⟨h4, -⟩ | ⟨h2', -⟩ | ⟨-, ⟨u, rfl, hu, -⟩ | ⟨s, rfl, hs, -⟩ | ⟨hp, hx'⟩⟩
+        · omega
+        · omega
+        · rw [show (2 * (k / 2) + 1) / 2 = k / 2 by omega] at hu
+          exact absurd (composite_lPort_second.mpr hu) (hnL u)
+        · rw [show (2 * (k / 2) + 1) / 2 = k / 2 by omega] at hs
+          refine ⟨.inl ⟨false, rootSite 1, s, rfl, arrowLocation_sites.mpr (.inr rfl),
+            .inl ⟨C, arrowLocation_sortAt_output.trans hC,
+              inT_of_rayTyped (arrowLocation_sortAt_output.trans hC) (hΓ _ _ hs)⟩⟩, ?_⟩
+          intro bb ℓ t he
+          obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact hcut₁
+        · rw [show (2 * (k / 2) + 1) / 2 = k / 2 by omega] at hx'
+          exact hpadTyped hp (hΓ _ _ hx')
+
+/-- **The generated types' sorted grounding has plain images** (support; ledger S0.pres): a value
+at a sorted variable, an R00 projection at the others. -/
+theorem plainTerm_sortedGrounding_gen (Γ : SortCtx genSignature) (θ : Nat → Term signature)
+    (y : Nat) : PlainTerm (SortOracle.gen.sortedGrounding Γ θ y) := by
+  cases hy : Γ y with
+  | some s =>
+      exact InTWith.plainTerm (SortOracle.gen.closedSorted_sortedGrounding
+        (fun _ s' _ => sortInhabited_gen s') θ y s hy)
+  | none => exact (SortOracle.gen.r00_sortedGrounding θ hy).2.1
+
+/-- **The principal solution of a correct saturated diagram of a composite has plain images**
+(support; ledger S0.exec): the diagram has a solution with plain images, the sorted grounding of
+any solution at `f`'s and `g`'s stars, the wire taking their common value; it is an instance of the
+principal one, and a substitution removes no coloured symbol. -/
+theorem composite_plain_solutionAt (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hδ : δ.CorrectSaturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) (v : Fin δ.graph.vertexCount)
+    (y : Nat) : PlainTerm (δ.solutionAt u v y) := by
+  obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
+    composite_line hρ hA hf hfne hB hg hgne hδ.2
+  have hsolves := fun ξ => composite_solves_iff (ξ := ξ) hρ hA hf hfne hB hg hgne hδ.2 hv₀ hv₁
+    hv₂ hcases
+  obtain ⟨θ, hθ⟩ := δ.solves_of_correct hδ.1
+  obtain ⟨hθ₁, hθ₂⟩ := (hsolves θ).mp hθ
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hk
+  obtain ⟨p₀, u₀, hp₀⟩ := arrow_input_exists hB hg hj
+  obtain ⟨Γf, hΓf⟩ := arrow_typed hf hk
+  obtain ⟨Γg, hΓg⟩ := arrow_typed hg hj
+  have ht₀ : InT genSignature Γf B t₀ :=
+    inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓf _ _ hq₀)
+  have hu₀ : InT genSignature Γg B u₀ :=
+    inT_of_rayTyped (arrowLocation_sortAt_input.trans hB) (hΓg _ _ hp₀)
+  have hout : ∀ q t, f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      t = t₀ := fun q t hq => by
+    obtain rfl := arrow_ray_unique hA hf hq hq₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hq.symm.trans hq₀))).2.2
+  have hin : ∀ q u', g.rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) u') →
+      u' = u₀ := fun q u' hq => by
+    obtain rfl := arrow_ray_unique hB hg hq hp₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hq.symm.trans hp₀))).2.2
+  let ζf := SortOracle.gen.sortedGrounding Γf (θ v₀)
+  let ζg := SortOracle.gen.sortedGrounding Γg (θ v₂)
+  have heq : Term.subst ζf t₀ = Term.subst ζg u₀ := by
+    rw [SortOracle.gen.subst_sortedGrounding_of_inT ht₀,
+      SortOracle.gen.subst_sortedGrounding_of_inT hu₀, hθ₁ q₀ t₀ hq₀, hθ₂ p₀ u₀ hp₀]
+  have h10 : v₁ ≠ v₀ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₀, hv₁] at this
+    omega
+  have h20 : v₂ ≠ v₀ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₀, hv₂] at this
+    omega
+  have h21 : v₂ ≠ v₁ := fun h => by
+    have := congrArg δ.map.vertex h
+    rw [hv₁, hv₂] at this
+    omega
+  let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w =>
+    if w = v₀ then ζf else if w = v₁ then fun _ => Term.subst ζf t₀ else ζg
+  have hξ0 : ξ v₀ = ζf := ite_eq_left rfl
+  have hξ1 : ξ v₁ = fun _ => Term.subst ζf t₀ := by
+    show (if v₁ = v₀ then ζf else if v₁ = v₁ then fun _ => Term.subst ζf t₀ else ζg) = _
+    rw [ite_eq_right h10, ite_eq_left rfl]
+  have hξ2 : ξ v₂ = ζg := by
+    show (if v₂ = v₀ then ζf else if v₂ = v₁ then fun _ => Term.subst ζf t₀ else ζg) = _
+    rw [ite_eq_right h20, ite_eq_right h21]
+  have hξ : δ.Solves ξ := by
+    refine (hsolves ξ).mpr ⟨fun q t hq => ?_, fun q u' hq => ?_⟩
+    · rw [hout q t hq, hξ0, hξ1]
+      rfl
+    · rw [hin q u' hq, hξ1, hξ2]
+      exact heq
+  obtain ⟨μ, hμ⟩ := δ.exists_eq_subst_solutionAt u hξ
+  refine PlainTerm.of_subst μ _ ?_
+  rw [← hμ v y]
+  rcases hcases v with rfl | rfl | rfl
+  · rw [hξ0]
+    exact plainTerm_sortedGrounding_gen Γf _ y
+  · rw [hξ1]
+    exact plainTerm_subst (InTWith.plainTerm ht₀) fun x _ =>
+      plainTerm_sortedGrounding_gen Γf _ x
+  · rw [hξ2]
+    exact plainTerm_sortedGrounding_gen Γg _ y
+
+/-- **Nothing is frozen in a composite** (support; ledger S0.exec; H report l. 189; VH report
+l. 105): every output ray of a correct saturated diagram, at a free port, is its port's ray under
+the principal solution, unfrozen, at every `Lcut` that holds neither root. The free rays are `f`'s
+input and pads and `g`'s output and pads, at the roots `0` and `1` or plain, with plain images. -/
+theorem composite_outputRay_eq (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hδ : δ.CorrectSaturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {Lcut : StableSite → Prop}
+    (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1)) {q : δ.Port}
+    (hq : q ∈ δ.freePorts) :
+    δ.outputRay u Lcut q = Term.subst (δ.solutionAt u q.1) ((δ.starAt q.1).2 q.2) := by
+  obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
+    composite_line hρ hA hf hfne hB hg hgne hδ.2
+  have hplain : ∀ w {r : Term signature}, PlainTerm r →
+      PlainTerm (Term.subst (δ.solutionAt u w) r) := fun w r hr =>
+    plainTerm_subst hr fun y _ => composite_plain_solutionAt hρ hA hf hfne hB hg hgne hδ u w y
+  rw [LinkDiagram.outputRay_eq]
+  obtain ⟨v, p⟩ := q
+  have hr := δ.rayRef_starAt v p
+  rcases (composite_mem_freePorts hρ hA hf hfne hB hg hgne hδ.2 hv₀ hv₁ hv₂ hcases).mp hq with
+    ⟨rfl, hnot⟩ | ⟨rfl, hnot⟩
+  · rw [hv₀, compositeUnion_rayRef_first] at hr
+    rcases relocate_arrow_rays hA hf ρ₀ hr with ⟨π, he, -, hpπ⟩ | ⟨t, he, ht, -⟩ | ⟨hp, -⟩
+    · show LocalisedStellar.freezeRay Lcut (Term.subst _ ((δ.starAt _).2 p)) = _
+      rw [he, LocalisedStellar.subst_siteRay, hρ.1]
+      exact freezeRay_siteRay hcut₀ (hplain _ hpπ)
+    · exact absurd ht (hnot t)
+    · exact freezeRay_of_plain (hplain _ hp)
+  · rw [hv₂, compositeUnion_rayRef_second] at hr
+    rcases relocate_arrow_rays hB hg ρ₁ hr with ⟨u', he, hu', -⟩ | ⟨s, he, -, hps⟩ | ⟨hp, -⟩
+    · exact absurd hu' (hnot u')
+    · show LocalisedStellar.freezeRay Lcut (Term.subst _ ((δ.starAt _).2 p)) = _
+      rw [he, LocalisedStellar.subst_siteRay, hρ.2.2.2]
+      exact freezeRay_siteRay hcut₁ (hplain _ hps)
+    · exact freezeRay_of_plain (hplain _ hp)
+
+/-- **The output star does not depend on where it is frozen** (support; ledger S0.exec), among the
+`Lcut` that hold neither root: the cut sites, and the empty set. -/
+theorem composite_outputStar_eq (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hδ : δ.CorrectSaturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {Lcut Lcut' : StableSite → Prop}
+    (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1)) (hcut₀' : ¬ Lcut' (rootSite 0))
+    (hcut₁' : ¬ Lcut' (rootSite 1)) : δ.outputStar u Lcut = δ.outputStar u Lcut' := by
+  unfold LinkDiagram.outputStar
+  rw [List.map_congr_left fun q hq =>
+    (composite_outputRay_eq hρ hA hf hfne hB hg hgne hδ u hcut₀ hcut₁ hq).trans
+      (composite_outputRay_eq hρ hA hf hfne hB hg hgne hδ u hcut₀' hcut₁' hq).symm]
+
+end Outputs
+
 end TranscendentalSyntax.MLL.CaseTyped
