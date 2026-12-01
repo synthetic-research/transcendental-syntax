@@ -19,6 +19,7 @@ import Experiments.CaseTyped.RefinementCounterexamples
 import Experiments.CaseTyped.ErasureInvariance
 import Experiments.CaseTyped.ConsumerTests
 import Experiments.CaseTyped.CoPoints
+import Experiments.CaseTyped.InternalCompleteness
 import Experiments.CaseTyped.TreeCalibration
 import Experiments.CaseTyped.ErasureCalibration
 import Experiments.CaseTyped.EmptySortCalibration
