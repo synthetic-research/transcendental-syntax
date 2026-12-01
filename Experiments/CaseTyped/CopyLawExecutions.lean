@@ -34,11 +34,12 @@ reconstruction in the main library. This module proves the target `copyLawExecut
   directly; `dEqualsDc` is not used.
 - *The classes.* `δ_B ∘ f` and `ε_B ∘ f`: one class per star of `f`, the path `f_k — K — hub`.
   `(f ⅋ f) ∘ δ_A`: a saturated diagram is a path `f⁰_k — K — δ_A — K — f¹_k'` through one star of
-  each copy, and it is correct iff the two copies' input guards, renamed apart, unify. `RcShaped`
-  does not include `Determinate`, but it includes the split shape: two stars of `f` both hold a `+`
-  ray at the case-typed input, so they are alternatives of one split, whose guards are pairwise
-  non-unifiable (B10). So `k = k'`: one class per star of `f`, the same star in both copies
-  (`copyCut_keyedBy`), as the target's docstring says, and as VH computed for `(pred ⅋ pred) ∘ δ`
+  each copy, and a correct one unifies the two copies' input guards, renamed apart
+  (`copyCut_guards_unify`). `RcShaped` does not include `Determinate`, but it includes the split
+  shape: two stars of `f` both hold a `+` ray at the case-typed input, so they are alternatives of
+  one split, whose guards are pairwise non-unifiable (B10; `arrow_guards_apart`, which names the
+  clauses it uses). So `k = k'` (`copyCut_same_star`): one class per star of `f`, the same star in
+  both copies, as the target's docstring says, and as VH computed for `(pred ⅋ pred) ∘ δ`
   ("4 saturated diagrams, 2 of them correct", VH report §1.2). Classes are by `IsoRel`
   (`SiteChain.isoRel_of_sameSlots`), not by trace shadows.
 - *Nothing is frozen*: the free rays are `f`'s inputs and pads and the hub's outputs, at `i`,
@@ -275,7 +276,14 @@ theorem arrow_ray_unique (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement 
   exact (Prod.mk.inj (hadm.uniq.eq h h')).2
 
 /-- **Two stars of an arrow have non-unifiable input guards** (support; ledger S0.H3c): they are
-alternatives of the input's split, which is well-shaped. -/
+alternatives of the input's split, which is well-shaped. Exactly these clauses are used:
+`RcShaped.oneInput` (`OneInputPerStar`: each star holds a `+` ray at an input site, and `(0, [])`
+is the arrows' only input site, `inputSite_arrow_iff`, since `placedSign` is `−` at `B`'s leaf);
+`κ a = some A` (the input site is case-typed, `Location.IsCaseTyped`), so both stars are
+alternatives of its split (`IsAlternative`: case-typed, a `+` ray there, another holder); and
+`RcShaped.splits`'s field `SplitsWellShaped.disjoint` (B10: the guards of two alternatives of one
+split do not unify, renamed apart, `LocalisedStellar.Unifiable`). `Determinate` is not used, and
+is not part of `RcShaped`. -/
 theorem arrow_guards_apart (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
     {k k' p p' : Nat} {π π' : Term signature} (hne : k ≠ k')
     (h : f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
@@ -1597,78 +1605,126 @@ copies, the wires, `δ_A`. -/
 def copyCutKey (k j : Nat) : Nat :=
   if j = 0 then k else if j = 1 then 2 else if j = 2 then 0 else if j = 3 then 6 else k + 2
 
-/-- **A class of `(f ⅋ f) ∘ δ_A` is one star of `f`, in both copies** (support; ledger S0.exec): a
-correct diagram unifies the two copies' input guards, renamed apart, and the guards of two
-distinct stars of `f` do not unify (the input's split is well-shaped). -/
+/-- **A correct diagram of `(f ⅋ f) ∘ δ_A` unifies the two copies' input guards** (support; ledger
+S0.exec): read slot by slot (`SiteChain.exists_chainSolves`), its equations put the first copy's
+guard, the left wire, `δ_A`, the right wire and the second copy's guard in one chain of equalities,
+so the two guards, renamed apart, have a common instance. No clause of `RcShaped` beyond those that
+make the cut union a site chain (`copyCutChain`) is used; in particular not `splits.disjoint`. -/
+theorem copyCut_guards_unify (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hδ : δ.CorrectSaturated)
+    {v w : Fin δ.graph.vertexCount} (hv : copyCutSlot (δ.map.vertex v) = 0)
+    (h4 : copyCutSlot (δ.map.vertex w) = 4) {p₀ p₁ : Nat} {π₀ π₁ : Term signature}
+    (hp₀ : f.rayRef (δ.map.vertex v / 4) p₀ =
+      some (LocalisedStellar.siteRay true (rootSite 0) π₀))
+    (hp₁ : f.rayRef (δ.map.vertex w / 4) p₁ =
+      some (LocalisedStellar.siteRay true (rootSite 0) π₁)) :
+    LocalisedStellar.Unifiable π₀ π₁ := by
+  let C := copyCutChain hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne
+  have hvC : C.slot (δ.map.vertex v) = 0 := hv
+  have hv0 : copyCutSlot (δ.map.vertex v) = 0 := hv
+  have h₄v : δ.map.vertex v % 4 = 1 := by
+    rcases copyCut_slot_of_isSome (δ.map.vertexDefined v) with ⟨-, h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
+        ⟨h, -⟩ | ⟨h, -⟩ <;> first | exact h | omega
+  have h₄w : δ.map.vertex w % 4 = 3 := by
+    rcases copyCut_slot_of_isSome (δ.map.vertexDefined w) with ⟨h, -⟩ | ⟨-, h, -⟩ | ⟨h, -⟩ |
+        ⟨h, -⟩ | ⟨h, -⟩ <;> first | exact h | omega
+  -- the chain's solution links the two copies' guards
+  obtain ⟨θ, hθ⟩ := C.exists_chainSolves hδ.2 hδ.1
+  obtain ⟨line, hl₁, hl₂⟩ := C.exists_line hδ.2
+  have hs : ∀ i, i < 5 → copyCutSlot (δ.map.vertex (line i)) = i := hl₁
+  have hv1 : δ.map.vertex (line 1) = 2 := by
+    rcases copyCut_slot_of_isSome (δ.map.vertexDefined (line 1)) with ⟨h, -⟩ | ⟨h, -⟩ |
+        ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩ <;> first | exact h | (have := hs 1 (by decide); omega)
+  have hv2 : δ.map.vertex (line 2) = 0 := by
+    rcases copyCut_slot_of_isSome (δ.map.vertexDefined (line 2)) with ⟨h, -⟩ | ⟨h, -⟩ |
+        ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> first | exact h | (have := hs 2 (by decide); omega)
+  have hv3 : δ.map.vertex (line 3) = 6 := by
+    rcases copyCut_slot_of_isSome (δ.map.vertexDefined (line 3)) with ⟨h, -⟩ | ⟨h, -⟩ |
+        ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h⟩ <;> first | exact h | (have := hs 3 (by decide); omega)
+  have hR₀ : C.RPort (δ.map.vertex v) p₀ π₀ := by
+    refine copyCutChain_rPort.mpr ⟨by rw [hv0]; decide, ?_⟩
+    rw [hv0, ← show 4 * (δ.map.vertex v / 4) + 1 = δ.map.vertex v by omega,
+      copyCut_rayRef_first, relocate_rayRef_siteRay ρ₀ hp₀, hρ₀i]
+    rfl
+  have hL₁ : C.LPort (δ.map.vertex w) p₁ π₁ := by
+    refine copyCutChain_lPort.mpr ⟨by rw [h4]; decide, ?_⟩
+    rw [h4, ← show 4 * (δ.map.vertex w / 4) + 3 = δ.map.vertex w by omega,
+      copyCut_rayRef_second, relocate_rayRef_siteRay ρ₁ hp₁, hρ₁i]
+    rfl
+  have e₀ := hθ v (line 1) (by rw [hl₁ 1 (show 1 < 5 by decide), hvC]) p₀ π₀ 1 X hR₀
+    (copyCutChain_lPort.mpr ⟨by rw [hv1]; decide, by rw [hv1]; rfl⟩)
+  have e₁ := hθ (line 1) (line 2)
+    (by rw [hl₁ 1 (show 1 < 5 by decide), hl₁ 2 (show 2 < 5 by decide)]) 0 X 1 X
+    (copyCutChain_rPort.mpr ⟨by rw [hv1]; decide, by rw [hv1]; rfl⟩)
+    (copyCutChain_lPort.mpr ⟨by rw [hv2]; decide, by rw [hv2]; rfl⟩)
+  have e₂ := hθ (line 2) (line 3)
+    (by rw [hl₁ 2 (show 2 < 5 by decide), hl₁ 3 (show 3 < 5 by decide)]) 2 X 0 X
+    (copyCutChain_rPort.mpr ⟨by rw [hv2]; decide, by rw [hv2]; rfl⟩)
+    (copyCutChain_lPort.mpr ⟨by rw [hv3]; decide, by rw [hv3]; rfl⟩)
+  have e₃ := hθ (line 3) w (by rw [hl₁ 3 (show 3 < 5 by decide)]; exact h4) 1 X p₁ π₁
+    (copyCutChain_rPort.mpr ⟨by rw [hv3]; decide, by rw [hv3]; rfl⟩) hL₁
+  rw [hvC, hl₁ 1 (show 1 < 5 by decide)] at e₀
+  rw [hl₁ 1 (show 1 < 5 by decide), hl₁ 2 (show 2 < 5 by decide)] at e₁
+  rw [hl₁ 2 (show 2 < 5 by decide), hl₁ 3 (show 3 < 5 by decide)] at e₂
+  rw [hl₁ 3 (show 3 < 5 by decide)] at e₃
+  change Term.subst (θ 3) X = Term.subst (θ (copyCutSlot (δ.map.vertex w))) π₁ at e₃
+  rw [h4] at e₃
+  exact ⟨θ 0, θ 4, e₀.trans (e₁.trans (e₂.trans e₃))⟩
+
+/-- **The two copies of a class of `(f ⅋ f) ∘ δ_A` carry one star of `f`** (support; ledger
+S0.exec): in a correct saturated diagram of the cut union, the second copy's star `4j' + 3` is the
+first copy's `4j + 1` plus two, so `j' = j`. The two guards unify (`copyCut_guards_unify`), and two
+distinct stars of `f` have non-unifiable guards (`arrow_guards_apart`), by these clauses only:
+`RcShaped.oneInput` (every star holds a `+` ray at an input site, and `(0, [])` is the arrows' only
+input site, `inputSite_arrow_iff`), `κ a = some A` (so `(0, [])` is case-typed, and two stars
+holding a `+` ray there are alternatives of its split, `IsAlternative`), and `RcShaped.splits`'s
+field `SplitsWellShaped.disjoint` (the guards of two alternatives of one split do not unify, B10).
+This is why `(f ⅋ f) ∘ δ_A` has one class per star of `f` although `RcShaped` asks no determinacy.
+-/
+theorem copyCut_same_star (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome = true)
+    {δ : LinkDiagram (copyCutUnion a ρ₀ ρ₁ f) DualD} (hδ : δ.CorrectSaturated)
+    {v w : Fin δ.graph.vertexCount} (hv : copyCutSlot (δ.map.vertex v) = 0)
+    (hw : copyCutSlot (δ.map.vertex w) = 4) : δ.map.vertex w = δ.map.vertex v + 2 := by
+  obtain ⟨h₄v, hfv⟩ : δ.map.vertex v % 4 = 1 ∧ (f (δ.map.vertex v / 4)).isSome = true := by
+    rcases copyCut_slot_of_isSome (δ.map.vertexDefined v) with ⟨-, h₄, hf'⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
+        ⟨h, -⟩ | ⟨h, -⟩
+    · exact ⟨h₄, hf'⟩
+    all_goals omega
+  obtain ⟨h₄w, hfw⟩ : δ.map.vertex w % 4 = 3 ∧ (f (δ.map.vertex w / 4)).isSome = true := by
+    rcases copyCut_slot_of_isSome (δ.map.vertexDefined w) with ⟨h, -⟩ | ⟨-, h₄, hf'⟩ | ⟨h, -⟩ |
+        ⟨h, -⟩ | ⟨h, -⟩
+    · omega
+    · exact ⟨h₄, hf'⟩
+    all_goals omega
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hfv
+  obtain ⟨p₁, π₁, hp₁⟩ := arrow_input_exists hA hf hfw
+  have hunif := copyCut_guards_unify hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ hv hw hp₀ hp₁
+  have hj : δ.map.vertex v / 4 = δ.map.vertex w / 4 :=
+    Decidable.byContradiction fun hne' => arrow_guards_apart hA hf hne' hp₀ hp₁ hunif
+  omega
+
+/-- **A class of `(f ⅋ f) ∘ δ_A` is one star of `f`, in both copies** (support; ledger S0.exec): the
+wires and `δ_A` are single stars, and the two copies carry one star (`copyCut_same_star`). -/
 theorem copyCut_keyedBy : (copyCutChain hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne).KeyedBy copyCutKey := by
   intro δ hδ v w hv
   let C := copyCutChain hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne
   show δ.map.vertex w = copyCutKey (δ.map.vertex v) (copyCutSlot (δ.map.vertex w))
-  rcases copyCut_slot_of_isSome (δ.map.vertexDefined w) with ⟨h0, -, -⟩ | ⟨h4, h₄w, hfw⟩ |
+  rcases copyCut_slot_of_isSome (δ.map.vertexDefined w) with ⟨h0, -, -⟩ | ⟨h4, -, -⟩ |
       ⟨h2, he⟩ | ⟨h1, he⟩ | ⟨h3, he⟩
   · have hvw : w = v := C.vertex_eq_of_slot hδ.2 (h0.trans hv.symm)
     subst hvw
     rw [h0]
     rfl
   · rw [h4]
-    show δ.map.vertex w = δ.map.vertex v + 2
-    -- the first copy's star at `v`
-    have hv0 : copyCutSlot (δ.map.vertex v) = 0 := hv
-    rcases copyCut_slot_of_isSome (δ.map.vertexDefined v) with ⟨-, h₄v, hfv⟩ | ⟨h4', -, -⟩ |
-        ⟨h2', -⟩ | ⟨h1', -⟩ | ⟨h3', -⟩
-    rotate_left
-    · omega
-    · omega
-    · omega
-    · omega
-    -- the chain's solution links the two copies' guards
-    obtain ⟨θ, hθ⟩ := C.exists_chainSolves hδ.2 hδ.1
-    obtain ⟨line, hl₁, hl₂⟩ := C.exists_line hδ.2
-    have hs : ∀ i, i < 5 → copyCutSlot (δ.map.vertex (line i)) = i := hl₁
-    have hv1 : δ.map.vertex (line 1) = 2 := by
-      rcases copyCut_slot_of_isSome (δ.map.vertexDefined (line 1)) with ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩ <;> first | exact h | (have := hs 1 (by decide); omega)
-    have hv2 : δ.map.vertex (line 2) = 0 := by
-      rcases copyCut_slot_of_isSome (δ.map.vertexDefined (line 2)) with ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> first | exact h | (have := hs 2 (by decide); omega)
-    have hv3 : δ.map.vertex (line 3) = 6 := by
-      rcases copyCut_slot_of_isSome (δ.map.vertexDefined (line 3)) with ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h⟩ <;> first | exact h | (have := hs 3 (by decide); omega)
-    obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hfv
-    obtain ⟨p₁, π₁, hp₁⟩ := arrow_input_exists hA hf hfw
-    have hR₀ : C.RPort (δ.map.vertex v) p₀ π₀ := by
-      refine copyCutChain_rPort.mpr ⟨by rw [hv0]; decide, ?_⟩
-      rw [hv0, ← show 4 * (δ.map.vertex v / 4) + 1 = δ.map.vertex v by omega,
-        copyCut_rayRef_first, relocate_rayRef_siteRay ρ₀ hp₀, hρ₀i]
-      rfl
-    have hL₁ : C.LPort (δ.map.vertex w) p₁ π₁ := by
-      refine copyCutChain_lPort.mpr ⟨by rw [h4]; decide, ?_⟩
-      rw [h4, ← show 4 * (δ.map.vertex w / 4) + 3 = δ.map.vertex w by omega,
-        copyCut_rayRef_second, relocate_rayRef_siteRay ρ₁ hp₁, hρ₁i]
-      rfl
-    have e₀ := hθ v (line 1) (by rw [hl₁ 1 (show 1 < 5 by decide), hv]) p₀ π₀ 1 X hR₀
-      (copyCutChain_lPort.mpr ⟨by rw [hv1]; decide, by rw [hv1]; rfl⟩)
-    have e₁ := hθ (line 1) (line 2)
-      (by rw [hl₁ 1 (show 1 < 5 by decide), hl₁ 2 (show 2 < 5 by decide)]) 0 X 1 X
-      (copyCutChain_rPort.mpr ⟨by rw [hv1]; decide, by rw [hv1]; rfl⟩)
-      (copyCutChain_lPort.mpr ⟨by rw [hv2]; decide, by rw [hv2]; rfl⟩)
-    have e₂ := hθ (line 2) (line 3)
-      (by rw [hl₁ 2 (show 2 < 5 by decide), hl₁ 3 (show 3 < 5 by decide)]) 2 X 0 X
-      (copyCutChain_rPort.mpr ⟨by rw [hv2]; decide, by rw [hv2]; rfl⟩)
-      (copyCutChain_lPort.mpr ⟨by rw [hv3]; decide, by rw [hv3]; rfl⟩)
-    have e₃ := hθ (line 3) w (by rw [hl₁ 3 (show 3 < 5 by decide)]; exact h4) 1 X p₁ π₁
-      (copyCutChain_rPort.mpr ⟨by rw [hv3]; decide, by rw [hv3]; rfl⟩) hL₁
-    rw [hv, hl₁ 1 (show 1 < 5 by decide)] at e₀
-    rw [hl₁ 1 (show 1 < 5 by decide), hl₁ 2 (show 2 < 5 by decide)] at e₁
-    rw [hl₁ 2 (show 2 < 5 by decide), hl₁ 3 (show 3 < 5 by decide)] at e₂
-    rw [hl₁ 3 (show 3 < 5 by decide)] at e₃
-    change Term.subst (θ 3) X = Term.subst (θ (copyCutSlot (δ.map.vertex w))) π₁ at e₃
-    rw [h4] at e₃
-    have hunif : LocalisedStellar.Unifiable π₀ π₁ :=
-      ⟨θ 0, θ 4, e₀.trans (e₁.trans (e₂.trans e₃))⟩
-    have hj : δ.map.vertex v / 4 = δ.map.vertex w / 4 :=
-      Decidable.byContradiction fun hne' => arrow_guards_apart hA hf hne' hp₀ hp₁ hunif
-    omega
+    exact copyCut_same_star hρ₀i hρ₀o hρ₁i hρ₁o hA hf hne hδ hv h4
   · rw [h2, he]
     rfl
   · rw [h1, he]
@@ -1694,9 +1750,11 @@ theorem copyCut_choice {k : Nat} (hk : (copyCutUnion a ρ₀ ρ₁ f k).isSome =
   · have hi' : i < 5 := hi
     rcases (show i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 by omega) with rfl | rfl | rfl | rfl | rfl
     · exact ⟨hk, h0⟩
-    · exact ⟨copyCut_isSome_wire 0 (by decide), by show copyCutSlot (copyCutKey k 1) = 1; simp [copyCutKey]; rfl⟩
+    · exact ⟨copyCut_isSome_wire 0 (by decide),
+        by show copyCutSlot (copyCutKey k 1) = 1; simp [copyCutKey]; rfl⟩
     · exact ⟨copyCut_isSome_hub, by show copyCutSlot (copyCutKey k 2) = 2; simp [copyCutKey]; rfl⟩
-    · exact ⟨copyCut_isSome_wire 1 (by decide), by show copyCutSlot (copyCutKey k 3) = 3; simp [copyCutKey]; rfl⟩
+    · exact ⟨copyCut_isSome_wire 1 (by decide),
+        by show copyCutSlot (copyCutKey k 3) = 3; simp [copyCutKey]; rfl⟩
     · refine ⟨?_, ?_⟩
       · show (copyCutUnion a ρ₀ ρ₁ f (k + 2)).isSome = true
         rw [show k + 2 = 4 * (k / 4) + 3 by omega]
