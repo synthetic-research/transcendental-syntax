@@ -57,8 +57,8 @@ universe types the point.
 location with more than one site, or with R00 sites.
 
 **Choice.** The count, the structure lemmas, the one-edge diagram and the uniqueness of a count of
-one use no choice. R00's erasure decides plainness classically (`LocalisedStellar.erasePlain`, `eraseStar`), so
-every declaration whose statement mentions `~E`, `EStar` or `eraseStar` depends on
+one use no choice. R00's erasure decides plainness classically (`LocalisedStellar.erasePlain`,
+`eraseStar`), so every declaration whose statement mentions `~E`, `EStar` or `eraseStar` depends on
 `Classical.choice`: `eraseStar_of_one`, `eraseStar_of_plain`, `eStar_of_eraseStar_eq`,
 `erasedEquivalent_ofList`, `eraseStar_unaryStar`, `eraseStar_blankStar`, `eraseStar_consumer`,
 `eraseStar_blank`, `exists_normalForm` and `lemmaB_holds`. Besides, `exists_normalForm` decides

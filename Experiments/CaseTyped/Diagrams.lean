@@ -281,8 +281,8 @@ def endRay (e : Fin δ.graph.edgeCount) : Bool → Term signature
   | false => (δ.map.edge e).left.value
   | true => (δ.map.edge e).right.value
 
-/-- **The ray at an end of an edge is the ray at its port** (support; ledger S0.psh). Moved here from
-`CaseTyped.Grounding`, with `endRay`. -/
+/-- **The ray at an end of an edge is the ray at its port** (support; ledger S0.psh). Moved here
+from `CaseTyped.Grounding`, with `endRay`. -/
 theorem rayRef_endPort (e : Fin δ.graph.edgeCount) (b : Bool) :
     X.rayRef (δ.map.vertex (δ.map.endPort e b).vertex) (δ.map.endPort e b).position =
       some (δ.endRay e b) := by

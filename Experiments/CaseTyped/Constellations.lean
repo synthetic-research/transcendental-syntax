@@ -41,6 +41,9 @@ follow-up after D4:
 - *The payload of a typed site ray* (`payload_of_rayTyped`): in `T_τ` at a site of sort `τ`, an R00
   payload at an R00 site. Moved here from F1's `CaseTyped.Grounding` (the review of #481, §4), so
   that F3 need not import F1.
+- *Blank stars are typed*, at every location (`typed_blanks`, with `blanks_apply`, the star at each
+  index). Moved here from `CaseTyped.CoPoints` (the review of #485), to the owner of `blanks`; the
+  copy `Fixtures.typed_blanks` of `CaseTyped.ErasureCalibration` is gone.
 
 **Choices made here, where the sources leave them open.**
 - *A star is typed when one sort context types all its rays* (`StarTyped`). The sources annotate
@@ -92,8 +95,9 @@ constellation; H report ll. 154–159; vh `splits`, ll. 236–266; rc `splits`, 
 S0.interface (B5, B6; TFa brief ll. 7, 97; H report §1.11), S0.pres (B8; tfsorts ll. 290–296), and
 S0.sequent's arrow shapes (B19; TFa brief ll. 72–76; H report ll. 191–196; B4 synthesis ll. 21–25;
 R00's `AdmissibleShaped`; DT report ll. 12–16 for candidates and `R_f`). Support: `NoMinusRayAt`
-(G0.lemmaB; TFa record 7230024791 §1, as corrected). Support, proved: `payload_of_rayTyped`
-(S0.universe), with the row it had in `CaseTyped.Grounding`. Generated here: nothing.
+(G0.lemmaB; TFa record 7230024791 §1, as corrected). Support, proved: `payload_of_rayTyped` and
+`typed_blanks` (S0.universe) and `blanks_apply` (S0.interface), with the rows they had in
+`CaseTyped.Grounding` and `CaseTyped.CoPoints`. Generated here: nothing.
 
 **Imports.** `CaseTyped.Patterns`; `LocalisedStellar.Core`, for `siteRay`, `oneRay`, `Unifiable`,
 and `siteRay_inj` and `siteRay_not_plain`, which `payload_of_rayTyped` uses;
@@ -253,6 +257,28 @@ def basisPoints (τ : CaseSort S.Base) (ℓ : StableSite) : PreBehaviour signatu
   fun Φ => ∃ v, IsValue S τ v ∧ Φ = point ℓ v
 
 end Stars
+
+/-! ## Blank stars are typed -/
+
+/-- **The star at `j` of `k` blank stars** (support; ledger S0.interface). Moved here from
+`CaseTyped.CoPoints` in the layering follow-up after D4, with `typed_blanks`, whose proof reads it.
+-/
+theorem blanks_apply (k j : Nat) :
+    blanks k j = if j < k then some blankStar else none := by
+  show (List.replicate k blankStar)[j]? = _
+  exact List.getElem?_replicate
+
+/-- **Blank stars are typed** (support; ledger S0.universe), at every location: they have no ray.
+Moved here from `CaseTyped.CoPoints` in the layering follow-up after D4 (the review of #485), to
+the owner of `blanks`; the copy `Fixtures.typed_blanks` of `CaseTyped.ErasureCalibration`, which
+took the location explicitly and went through a list of stars, is gone, its uses adapted. -/
+theorem typed_blanks {L : Location S} (k : Nat) : Typed S L (blanks k) := by
+  intro j s hs
+  rw [blanks_apply] at hs
+  split at hs
+  · cases hs
+    exact ⟨fun _ => none, fun i => i.elim0⟩
+  · cases hs
 
 /-! ## Splits of one constellation (B10) -/
 

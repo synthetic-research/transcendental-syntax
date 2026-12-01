@@ -195,6 +195,7 @@ CaseTyped.Typed	Experiments.CaseTyped.Constellations	base	supplied	S0.universe	-
 CaseTyped.basisPoints	Experiments.CaseTyped.Constellations	base	supplied	S0.pres	-	7230024791	target
 CaseTyped.blankStar	Experiments.CaseTyped.Constellations	base	supplied	S0.interface	-	7230024791	target
 CaseTyped.blanks	Experiments.CaseTyped.Constellations	base	supplied	S0.interface	-	7230024791	target
+CaseTyped.blanks_apply	Experiments.CaseTyped.Constellations	base	support	S0.interface	-	-	proved
 CaseTyped.consumer	Experiments.CaseTyped.Constellations	base	supplied	S0.pres	-	7230024791	target
 CaseTyped.consumers	Experiments.CaseTyped.Constellations	base	supplied	S0.pres	-	7230024791	target
 CaseTyped.familyConsumers	Experiments.CaseTyped.Constellations	base	supplied	S0.pres	-	7230024791	target
@@ -202,6 +203,7 @@ CaseTyped.formulaLocation	Experiments.CaseTyped.Constellations	base	supplied	S0.
 CaseTyped.payload_of_rayTyped	Experiments.CaseTyped.Constellations	base	support	S0.universe	S0.sorts,S0.universe,S0.interface	-	proved
 CaseTyped.placedLocation	Experiments.CaseTyped.Constellations	base	supplied	S0.sequent	-	7230024791	target
 CaseTyped.point	Experiments.CaseTyped.Constellations	base	supplied	S0.pres	-	7230024791	target
+CaseTyped.typed_blanks	Experiments.CaseTyped.Constellations	base	support	S0.universe	-	-	proved
 CaseTyped.AltIn	Experiments.CaseTyped.Bundles	base	supplied	S0.H3c	-	7227551312,7228702956	target
 CaseTyped.DualC	Experiments.CaseTyped.Bundles	base	supplied	S0.duality	-	7227551312,7228702956	target
 CaseTyped.DualC.symm	Experiments.CaseTyped.Bundles	base	support	S0.duality	S0.duality	-	proved
@@ -1116,7 +1118,6 @@ CaseTyped.Fixtures.testLists_consumerBlank	Experiments.CaseTyped.CoPoints	base	c
 CaseTyped.Fixtures.wellSorted_inl	Experiments.CaseTyped.CoPoints	base	calibration	G0.lemmaB	-	7230024791	proved
 CaseTyped.Fixtures.wellSorted_inl_inr	Experiments.CaseTyped.CoPoints	base	calibration	G0.lemmaB	-	7230024791	proved
 CaseTyped.Fixtures.wellSorted_inr	Experiments.CaseTyped.CoPoints	base	calibration	G0.lemmaB	-	7230024791	proved
-CaseTyped.blanks_apply	Experiments.CaseTyped.CoPoints	base	support	S0.interface	-	-	proved
 CaseTyped.blanks_zero	Experiments.CaseTyped.CoPoints	base	support	S0.interface	-	-	proved
 CaseTyped.coPoints_iff_testsOf_basis	Experiments.CaseTyped.CoPoints	base	support	G0.copoints	-	-	proved
 CaseTyped.coPoints_of_shape	Experiments.CaseTyped.CoPoints	base	support	G0.copoints	-	-	proved
@@ -1157,7 +1158,6 @@ CaseTyped.starRefinement_consumers	Experiments.CaseTyped.CoPoints	base	support	S
 CaseTyped.testLists_blanks	Experiments.CaseTyped.CoPoints	base	support	G0.lemmaB	-	-	proved
 CaseTyped.testLists_empty	Experiments.CaseTyped.CoPoints	base	support	G0.lemmaB	-	-	proved
 CaseTyped.testLists_familyConsumers	Experiments.CaseTyped.CoPoints	base	support	G0.lemmaB	-	-	proved
-CaseTyped.typed_blanks	Experiments.CaseTyped.CoPoints	base	support	S0.universe	-	-	proved
 CaseTyped.typed_empty	Experiments.CaseTyped.CoPoints	base	support	S0.universe	-	-	proved
 CaseTyped.typed_familyConsumers	Experiments.CaseTyped.CoPoints	base	support	S0.universe	-	-	proved
 CaseTyped.unifiable_of_instanceSet	Experiments.CaseTyped.CoPoints	base	support	S0.pres	-	-	proved
@@ -1446,7 +1446,6 @@ CaseTyped.Fixtures.t7_skeletonTree	Experiments.CaseTyped.ErasureCalibration	base
 CaseTyped.Fixtures.t7_typed_member	Experiments.CaseTyped.ErasureCalibration	base	calibration	S0.universe	S0.*	7228702956	proved
 CaseTyped.Fixtures.t7_typed_test	Experiments.CaseTyped.ErasureCalibration	base	calibration	S0.universe	S0.*	7228702956	proved
 CaseTyped.Fixtures.testUniverse_empty	Experiments.CaseTyped.ErasureCalibration	base	support	S0.interface	S0.interface	-	proved
-CaseTyped.Fixtures.typed_blanks	Experiments.CaseTyped.ErasureCalibration	base	support	S0.universe	S0.universe	-	proved
 CaseTyped.Fixtures.typed_constU	Experiments.CaseTyped.ErasureCalibration	base	calibration	S0.universe	S0.*	7228702956	proved
 CaseTyped.Fixtures.typed_idArrow_U	Experiments.CaseTyped.ErasureCalibration	base	calibration	S0.universe	S0.*	7228702956	proved
 CaseTyped.Fixtures.typed_padStars	Experiments.CaseTyped.ErasureCalibration	base	calibration	S0.universe	S0.*	-	proved

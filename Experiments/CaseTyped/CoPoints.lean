@@ -39,7 +39,9 @@ one-ray splits, and up to ≃_c only ∅ and ε remain"). It proves the target `
   at `{o : 2}`, with blank stars (`pairUniverseCore_blanks`, `testLists_blanks`) and a consumer
   beside a blank star (`Fixtures.pairUniverseCore_consumerBlank`), counted by
   `shadowClassCount_of_testLists`. They are proved here, beside the families of consumers that they
-  use.
+  use. That blank stars are typed (`typed_blanks`, with `blanks_apply`) was proved here too, and
+  moved to `CaseTyped.Constellations`, the owner of `blanks`, in the layering follow-up after D4
+  (the review of #485).
 
 **Choices made here.** None: these are proofs of `copoints` about the definitions of
 `CaseTyped.Targets`, unchanged. The co-points are compared by `EquivC`, the target's `≃_c`, with
@@ -688,12 +690,6 @@ section Blanks
 
 variable {τ : CaseSort S.Base} {o : StableSite}
 
-/-- **The star at `j` of `k` blank stars** (support; ledger S0.interface). -/
-theorem blanks_apply (k j : Nat) :
-    blanks k j = if j < k then some blankStar else none := by
-  show (List.replicate k blankStar)[j]? = _
-  exact List.getElem?_replicate
-
 /-- **Blank stars have no ray** (support; ledger S0.interface). -/
 theorem rayRef_blanks (k j p : Nat) : (blanks k).rayRef j p = none := by
   by_cases h : j < k
@@ -712,15 +708,6 @@ theorem occurs_blanks {k j : Nat} : Occurs (blanks k) j ↔ j < k := by
     exact iff_of_true rfl h
   · rw [ite_eq_right h]
     exact iff_of_false (by decide) h
-
-/-- **Blank stars are typed** (support; ledger S0.universe). -/
-theorem typed_blanks {L : Location S} (k : Nat) : Typed S L (blanks k) := by
-  intro j s hs
-  rw [blanks_apply] at hs
-  split at hs
-  · cases hs
-    exact ⟨fun _ => none, fun i => i.elim0⟩
-  · cases hs
 
 /-- **A point against blank stars is a pair of the universe** (support; ledger S0.universe). -/
 theorem pairUniverseCore_blanks {Γ : SortCtx S} {t : Term signature} (ht : InT S Γ τ t)
