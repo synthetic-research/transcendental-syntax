@@ -1516,4 +1516,463 @@ theorem skeletonTree_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i)
 
 end ArrowTree
 
+/-! ## Diagrams of one link and of two links in a row -/
+
+namespace LinkDiagram
+
+variable {X : RawConstellation signature} {R : LinkRelation}
+
+/-- **The star of an indexed ray occurs** (support; ledger S0.pres). -/
+theorem occurs_of_indexedRay {k : Nat} (r : IndexedRay X k) : Occurs X k := by
+  unfold Occurs
+  rw [r.found]
+  rfl
+
+/-- **The diagram of one link** (support; ledger S0.psh): the star `k₁` at vertex `0` and `k₂` at
+vertex `1`, the rays `r₁` and `r₂` linked. -/
+def ofLink {k₁ k₂ : Nat} (r₁ : IndexedRay X k₁) (r₂ : IndexedRay X k₂) (h : R r₁.value r₂.value) :
+    LinkDiagram X R where
+  graph := ⟨2, 1, fun _ => ⟨0, by decide⟩, fun _ => ⟨1, by decide⟩⟩
+  map :=
+    { vertex := fun v => if v.val = 0 then k₁ else k₂
+      vertexDefined := fun v => by
+        by_cases hv : v.val = 0
+        · rw [ite_eq_left hv]
+          exact occurs_of_indexedRay r₁
+        · rw [ite_eq_right hv]
+          exact occurs_of_indexedRay r₂
+      edge := fun _ => ⟨k₁, k₂, r₁, r₂, h⟩
+      preservesSource := fun _ => rfl
+      preservesTarget := fun _ => rfl }
+  connected := ⟨by decide, fun u v => by
+    rcases fin_two_eq_zero_or_one u with rfl | rfl <;>
+      rcases fin_two_eq_zero_or_one v with rfl | rfl
+    · exact .refl _
+    · exact .step ⟨0, Nat.one_pos⟩ (.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .step ⟨0, Nat.one_pos⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+    · exact .refl _⟩
+  rayInjective := fun e f b c h => by
+    have he : e.val < 1 := e.isLt
+    have hf : f.val < 1 := f.isLt
+    refine ⟨Fin.ext (by omega), ?_⟩
+    cases b <;> cases c
+    · rfl
+    · exact absurd (congrArg (fun r => r.vertex.val) h) Nat.zero_ne_one
+    · exact absurd (congrArg (fun r => r.vertex.val) h) Nat.one_ne_zero
+    · rfl
+
+/-- **The graph of two edges in a row** (support; ledger S0.psh): `0 – 1 – 2`. -/
+def pathGraph : FiniteMultigraph :=
+  ⟨3, 2, fun e => if e.val = 0 then ⟨0, by decide⟩ else ⟨1, by decide⟩,
+    fun e => if e.val = 0 then ⟨1, by decide⟩ else ⟨2, by decide⟩⟩
+
+/-- **It is connected** (support; ledger S0.psh). -/
+theorem pathGraph_connected : pathGraph.Connected := by
+  have to0 : ∀ w : Fin 3, FiniteMultigraph.Walk pathGraph w ⟨0, by decide⟩ := by
+    intro w
+    match w with
+    | ⟨0, _⟩ => exact .refl _
+    | ⟨1, _⟩ => exact .step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+    | ⟨2, _⟩ =>
+        exact .step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩) (.step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩)
+          (.refl _))
+  exact ⟨by decide, fun u v => (to0 u).trans (to0 v).symm⟩
+
+/-- **An index below `3`** (support; no ledger item). -/
+theorem fin_three_cases (v : Fin 3) :
+    v = ⟨0, by decide⟩ ∨ v = ⟨1, by decide⟩ ∨ v = ⟨2, by decide⟩ := by
+  obtain ⟨_ | _ | _ | n, h⟩ := v
+  · exact .inl rfl
+  · exact .inr (.inl rfl)
+  · exact .inr (.inr rfl)
+  · exact absurd h (by omega)
+
+/-- **The diagram of two links in a row** (support; ledger S0.psh): the stars `k₁`, `k₂` and `k₃`
+at the vertices `0`, `1` and `2`; `r₁` linked to `r₂`, and `s₂` to `r₃`, with `r₂` and `s₂` two
+rays of the middle star. -/
+def ofPath {k₁ k₂ k₃ : Nat} (r₁ : IndexedRay X k₁) (r₂ s₂ : IndexedRay X k₂)
+    (r₃ : IndexedRay X k₃) (h₁ : R r₁.value r₂.value) (h₂ : R s₂.value r₃.value)
+    (hne : r₂.index.val ≠ s₂.index.val) : LinkDiagram X R where
+  graph := pathGraph
+  map :=
+    { vertex := fun v => if v.val = 0 then k₁ else if v.val = 1 then k₂ else k₃
+      vertexDefined := fun v => by
+        by_cases h0 : v.val = 0
+        · rw [ite_eq_left h0]
+          exact occurs_of_indexedRay r₁
+        · rw [ite_eq_right h0]
+          by_cases h1 : v.val = 1
+          · rw [ite_eq_left h1]
+            exact occurs_of_indexedRay r₂
+          · rw [ite_eq_right h1]
+            exact occurs_of_indexedRay r₃
+      edge := fun e => if e.val = 0 then ⟨k₁, k₂, r₁, r₂, h₁⟩ else ⟨k₂, k₃, s₂, r₃, h₂⟩
+      preservesSource := fun e => by
+        rcases fin_two_eq_zero_or_one e with rfl | rfl <;> rfl
+      preservesTarget := fun e => by
+        rcases fin_two_eq_zero_or_one e with rfl | rfl <;> rfl }
+  connected := pathGraph_connected
+  rayInjective := fun e f b c h => by
+    have hv := congrArg (fun r => r.vertex.val) h
+    have hp := congrArg RayPort.position h
+    rcases fin_two_eq_zero_or_one e with rfl | rfl <;>
+      rcases fin_two_eq_zero_or_one f with rfl | rfl <;> cases b <;> cases c <;>
+      simp [LinkHom.endPort, pathGraph] at hv hp <;>
+      first | exact ⟨rfl, rfl⟩ | exact absurd hp hne | exact absurd hp.symm hne
+
+end LinkDiagram
+
+/-! ## The verdicts of an arrow against a point and consumers -/
+
+section ArrowVerdict
+
+variable {L : Location S} {i o : StableSite} {f : RawConstellation signature}
+  {x : Term signature} {G : GuardFamily S}
+
+/-- **A correct saturated diagram, from a solution along a path** (support; ledger S0.psh; TFa
+record 7230024791 §1, "(⇐) … Grounding gives a correct diagram"): the point's payload `x` against
+an input guard `π` of a star of `f`, and, with consumers, that star's output payload `t` against a
+consumer's guard, solved by `α`, `β` (and `γ`). The diagram is the one link, point – star, with no
+consumer, or the path point – star – consumer, which uses every ray with a partner. -/
+theorem exists_correctSaturated_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hcto : L.IsCaseTyped o) (hf : ArrowShape i o f) (hx : PlainTerm x)
+    (hG : ∀ g ∈ G, PlainTerm g.2) {k p₀ p₁ : Nat} {π t : Term signature}
+    (h₀ : f.rayRef k p₀ = some (LocalisedStellar.siteRay true i π))
+    (h₁ : f.rayRef k p₁ = some (LocalisedStellar.siteRay false o t)) (hπ : PlainTerm π)
+    (ht : PlainTerm t) {α β : Nat → Term signature} (hαβ : Term.subst α x = Term.subst β π)
+    (hc : G = [] ∨ ∃ (c : Nat) (hc : c < G.length) (γ : Nat → Term signature),
+      Term.subst β t = Term.subst γ (G[c]'hc).2) :
+    ∃ δ : PairDiagram L f (pointConsumers i o x G), δ.CorrectSaturated := by
+  obtain ⟨r₁, hr₁i, hr₁v⟩ := RawConstellation.exists_ray_of_rayRef
+    (rayRef_arrowPair_point (f := f) (i := i) (o := o) (x := x) (G := G))
+  obtain ⟨r₂, hr₂i, hr₂v⟩ := RawConstellation.exists_ray_of_rayRef
+    ((rayRef_pairUnion_even f (pointConsumers i o x G) k p₀).trans h₀)
+  have hlink₁ : DualC L r₁.value r₂.value := by
+    rw [hr₁v, hr₂v]
+    exact ⟨false, i, x, π, rfl, rfl, hx, hπ, .inl hcti⟩
+  rcases hc with rfl | ⟨c, hc, γ, hγ⟩
+  · let δ := LinkDiagram.ofLink r₁ r₂ hlink₁
+    refine ⟨δ, ?_, ?_⟩
+    · refine δ.correct_of_solves (ξ := fun v => if v.val = 0 then α else β) fun e => ?_
+      exact (δ.edgeHolds_iff_payloads (e := e) hr₁v hr₂v hx hπ).mpr hαβ
+    · rintro ⟨v, pos⟩ hl
+      obtain ⟨j, q, hP⟩ := hasPartner_of_linkable hl
+      rcases fin_two_eq_zero_or_one v with rfl | rfl
+      · change PartnerC L _ 1 pos j q at hP
+        rcases partnerC_arrowPair hio hf hP with ⟨h, -⟩ | ⟨-, rfl, -⟩ | ⟨h, -⟩ | ⟨⟨c, h, -⟩, -⟩
+        · omega
+        · exact ⟨⟨0, Nat.one_pos⟩, false, rayPort_ext rfl hr₁i⟩
+        · omega
+        · omega
+      · change PartnerC L _ (2 * k) pos j q at hP
+        rcases partnerC_arrowPair hio hf hP with ⟨-, ⟨π', hπ'⟩, -⟩ | ⟨h, -⟩ |
+            ⟨-, -, c, -, -, hc⟩ | ⟨⟨c, h, -⟩, -⟩
+        · rw [show 2 * k / 2 = k by omega] at hπ'
+          exact ⟨⟨0, Nat.one_pos⟩, true, rayPort_ext rfl (hr₂i.trans (hf.uniq h₀ hπ'))⟩
+        · omega
+        · exact absurd hc (Nat.not_lt_zero _)
+        · omega
+  · obtain ⟨s₂, hs₂i, hs₂v⟩ := RawConstellation.exists_ray_of_rayRef
+      ((rayRef_pairUnion_even f (pointConsumers i o x G) k p₁).trans h₁)
+    obtain ⟨r₃, hr₃i, hr₃v⟩ := RawConstellation.exists_ray_of_rayRef
+      (rayRef_arrowPair_consumer (f := f) (i := i) (x := x) hc)
+    have hlink₂ : DualC L s₂.value r₃.value := by
+      rw [hs₂v, hr₃v]
+      exact ⟨false, o, t, _, rfl, rfl, ht, hG _ (List.getElem_mem hc), .inl hcto⟩
+    have hne : r₂.index.val ≠ s₂.index.val := by
+      rw [hr₂i, hs₂i]
+      intro e
+      subst e
+      rw [h₀] at h₁
+      cases (LocalisedStellar.siteRay_inj (Option.some.inj h₁)).1
+    let δ := LinkDiagram.ofPath r₁ r₂ s₂ r₃ hlink₁ hlink₂ hne
+    refine ⟨δ, ?_, ?_⟩
+    · refine δ.correct_of_solves
+        (ξ := fun v => if v.val = 0 then α else if v.val = 1 then β else γ) fun e => ?_
+      rcases fin_two_eq_zero_or_one e with rfl | rfl
+      · exact (δ.edgeHolds_iff_payloads (e := ⟨0, Nat.zero_lt_two⟩) hr₁v hr₂v hx hπ).mpr hαβ
+      · exact (δ.edgeHolds_iff_payloads (e := ⟨1, Nat.one_lt_two⟩) hs₂v hr₃v ht
+          (hG _ (List.getElem_mem hc))).mpr hγ
+    · rintro ⟨v, pos⟩ hl
+      obtain ⟨j, q, hP⟩ := hasPartner_of_linkable hl
+      rcases LinkDiagram.fin_three_cases v with rfl | rfl | rfl
+      · change PartnerC L _ 1 pos j q at hP
+        rcases partnerC_arrowPair hio hf hP with ⟨h, -⟩ | ⟨-, rfl, -⟩ | ⟨h, -⟩ | ⟨⟨c, h, -⟩, -⟩
+        · omega
+        · exact ⟨⟨0, Nat.zero_lt_two⟩, false, rayPort_ext rfl hr₁i⟩
+        · omega
+        · omega
+      · change PartnerC L _ (2 * k) pos j q at hP
+        rcases partnerC_arrowPair hio hf hP with ⟨-, ⟨π', hπ'⟩, -⟩ | ⟨h, -⟩ |
+            ⟨-, ⟨t', ht'⟩, -⟩ | ⟨⟨c, h, -⟩, -⟩
+        · rw [show 2 * k / 2 = k by omega] at hπ'
+          exact ⟨⟨0, Nat.zero_lt_two⟩, true, rayPort_ext rfl (hr₂i.trans (hf.uniq h₀ hπ'))⟩
+        · omega
+        · rw [show 2 * k / 2 = k by omega] at ht'
+          exact ⟨⟨1, Nat.one_lt_two⟩, false, rayPort_ext rfl (hs₂i.trans (hf.uniq h₁ ht'))⟩
+        · omega
+      · change PartnerC L _ (4 * c + 3) pos j q at hP
+        rcases partnerC_arrowPair hio hf hP with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
+            ⟨⟨c', h, rfl, -⟩, -⟩
+        · omega
+        · omega
+        · omega
+        · exact ⟨⟨1, Nat.one_lt_two⟩, true, rayPort_ext rfl hr₃i⟩
+
+/-- **An arrow passes a point with consumers when the skeleton's one shadow has a correct
+diagram** (support; ledger S0.psh; TFa record 7230024791 §1, "(⇐) The skeleton is the path point –
+f – co-point, so all diagrams share one shadow. Grounding gives a correct diagram, so there is
+exactly one class"): the pair is in the universe (`h3c_arrowPair`), its skeleton is a tree
+(`skeletonTree_arrowPair`), and F3's bundle hypotheses hold at the two case-typed sites, so every
+correct saturated diagram has one trace shadow (F3, `pSh_of_tree`). -/
+theorem pSh_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i) (hcto : L.IsCaseTyped o)
+    (hf : ArrowShape i o f) (hfU : UniverseOne L f) (hfs : SplitsWellShaped L f)
+    (hTU : UniverseOne L (pointConsumers i o x G)) (hdisj : DisjointFamily S G)
+    (hG : ∀ g ∈ G, PlainTerm g.2) (hx : PlainTerm x)
+    (hπ : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π) → PlainTerm π)
+    (ht : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false o t) → PlainTerm t)
+    {k₀ : Nat} (hk₀ : Occurs f k₀)
+    (hδ : ∃ δ : PairDiagram L f (pointConsumers i o x G), δ.CorrectSaturated) :
+    PSh L f (pointConsumers i o x G) :=
+  pSh_of_tree ⟨hfU, hTU, h3c_arrowPair hio hcti hcto hf hfs hdisj hG⟩
+    (bundleRaysApart_arrowPair hcti hcto hf) (bundleRaysReached_arrowPair hcti hcto hf)
+    (skeletonTree_arrowPair hio hcti hcto hf hx hπ ht hG hk₀) hδ
+
+/-- **Against a point with no consumer, an arrow none of whose input guards unifies with the point
+has no class** (support; ledger S0.psh; TFa record 7230024791 §1, "(⇒) Take a closed value that no
+guard covers, against ∅: 0 classes. This needs f to have a star"): a saturated diagram has an edge,
+since every star of the pair holds a ray with a partner (the member's input ray and the point's,
+`f` having a star), and an edge of a correct diagram unifies the point's payload with an input
+guard. -/
+theorem not_shadowClassCount_one_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hf : ArrowShape i o f) (hx : PlainTerm x)
+    (hπ : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π) → PlainTerm π)
+    {k₀ : Nat} (hk₀ : Occurs f k₀)
+    (hno : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true i π) →
+      ¬ LocalisedStellar.Unifiable x π) :
+    ¬ ShadowClassCount L f (pointConsumers i o x ([] : GuardFamily S)) 1 := by
+  rintro ⟨rep, hrep, -, -⟩
+  have hδ := hrep ⟨0, Nat.one_pos⟩
+  generalize rep ⟨0, Nat.one_pos⟩ = δ at hδ
+  -- A saturated diagram has an edge.
+  have hedge : 0 < δ.graph.edgeCount := by
+    have v₀ : Fin δ.graph.vertexCount := ⟨0, δ.connected.1⟩
+    obtain ⟨p, hp⟩ : ∃ p, HasPartner L (pairUnion f (pointConsumers i o x ([] : GuardFamily S)))
+        (δ.map.vertex v₀) p := by
+      rcases occurs_arrowPair (δ.map.vertexDefined v₀) with ⟨hev, hocc⟩ | h1 | ⟨c, -, hc⟩
+      · obtain ⟨p, π, hp⟩ := hf.input _ hocc
+        refine ⟨p, 1, 0, ?_⟩
+        rw [show δ.map.vertex v₀ = 2 * (δ.map.vertex v₀ / 2) by omega]
+        exact partnerC_arrowPair_input hcti hx hp (hπ _ _ _ hp)
+      · obtain ⟨p, π, hp⟩ := hf.input k₀ hk₀
+        refine ⟨0, 2 * k₀, p, ?_⟩
+        rw [h1]
+        exact (partnerC_arrowPair_input hcti hx hp (hπ _ _ _ hp)).symm
+      · exact absurd hc (Nat.not_lt_zero _)
+    obtain ⟨e, -, -⟩ := hδ.2 ⟨v₀, p⟩ (LinkDiagram.linkable_of_hasPartner hp)
+    exact e.pos
+  -- The edge unifies the point's payload with an input guard.
+  obtain ⟨ξ, hξ⟩ := δ.solves_of_correct hδ.1
+  let e : Fin δ.graph.edgeCount := ⟨0, hedge⟩
+  have hl := δ.rayRef_endPort e false
+  have hr := δ.rayRef_endPort e true
+  have hP : PartnerC L (pairUnion f (pointConsumers i o x ([] : GuardFamily S)))
+      (δ.map.vertex (δ.map.endPort e false).vertex) (δ.map.endPort e false).position
+      (δ.map.vertex (δ.map.endPort e true).vertex) (δ.map.endPort e true).position :=
+    ⟨_, _, hl, hr, (δ.map.edge e).link⟩
+  rcases partnerC_arrowPair hio hf hP with ⟨hev, ⟨π, hπ'⟩, h1, h0⟩ | ⟨h1, h0, hev, π, hπ'⟩ |
+      ⟨-, -, c, -, -, hc⟩ | ⟨⟨c, -, -, hc⟩, -⟩
+  · rw [rayRef_arrowPair_of_even hev, hπ'] at hl
+    rw [h1, h0, rayRef_arrowPair_point] at hr
+    have heq := (δ.edgeHolds_iff_payloads (e := e) (Option.some.inj hl).symm
+      (Option.some.inj hr).symm (hπ _ _ _ hπ') hx).mp (hξ e)
+    exact hno _ _ _ hπ' ⟨_, _, heq.symm⟩
+  · rw [h1, h0, rayRef_arrowPair_point] at hl
+    rw [rayRef_arrowPair_of_even hev, hπ'] at hr
+    have heq := (δ.edgeHolds_iff_payloads (e := e) (Option.some.inj hl).symm
+      (Option.some.inj hr).symm hx (hπ _ _ _ hπ')).mp (hξ e)
+    exact hno _ _ _ hπ' ⟨_, _, heq⟩
+  · exact absurd hc (Nat.not_lt_zero _)
+  · exact absurd hc (Nat.not_lt_zero _)
+
+end ArrowVerdict
+
+/-! ## IC6: an R_c-admissible arrow is a member of `⊢ A^⊥, B` iff it is exhaustive -/
+
+section MemberIffExhaustive
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **An R_c-shaped arrow has a star** (support; ledger S0.sequent; the plan's §1.5, item 13, and
+the module `CaseTyped.Constellations`, "The empty constellation, and the setting of the targets"):
+with no star it would be its own branch, admissible-shaped in R00's sense, and its input leaf would
+be held by none of its stars (`AdmissibleShaped.cover`). So `RcAdmissible` excludes `f = ∅` at the
+arrows' placement, and IC6 needs no separate case for it. -/
+theorem exists_occurs_of_rcShaped (hf : RcShaped κ (arrowPlacement a b) f) : ∃ k, Occurs f k := by
+  apply Classical.byContradiction
+  intro hno
+  have hnoAlt : ∀ k d, ¬ IsAlternative (arrowLocation κ a b) f k d := fun k d h => by
+    obtain ⟨-, ⟨p, u, hp⟩, -⟩ := h
+    exact hno ⟨k, RawConstellation.isSome_of_rayRef hp⟩
+  have hB : IsBranch (arrowLocation κ a b) f f :=
+    ⟨fun _ => .inl rfl, fun _ _ => rfl, fun k d h => (hnoAlt k d h).elim,
+      fun k _ d h => (hnoAlt k d h).elim⟩
+  obtain ⟨k, hk⟩ := (hf.branches f hB).cover (rootSite 0)
+    ((placedSites_arrowPlacement _).mpr (.inl rfl))
+  exact hno ⟨k, LocalisedStellar.holds_isSome hk⟩
+
+/-- **The site rays of a typed constellation have plain payloads** (support; ledger
+S0.universe). -/
+theorem plainTerm_of_typed_rayRef {L : Location S} {Φ : RawConstellation signature}
+    (hΦ : Typed S L Φ) {k p : Nat} {c : Bool} {ℓ : StableSite} {u : Term signature}
+    (h : Φ.rayRef k p = some (LocalisedStellar.siteRay c ℓ u)) : PlainTerm u := by
+  obtain ⟨Γ, hΓ⟩ := hΦ.rayTyped h
+  rcases payload_of_rayTyped hΓ with ⟨τ, -, hin⟩ | ⟨-, hr⟩
+  · exact hin.plainTerm
+  · exact hr.1
+
+/-- **The payload of a ray at a case-typed site of sort `τ` is in `T_τ`** (support; ledger
+S0.universe), under the context that types its star. -/
+theorem inT_of_rayTyped {L : Location S} {Γ : SortCtx S} {c : Bool} {ℓ : StableSite}
+    {τ : CaseSort S.Base} {u : Term signature} (hℓ : L.sortAt ℓ = some τ)
+    (h : RayTyped S L Γ (LocalisedStellar.siteRay c ℓ u)) : InT S Γ τ u := by
+  rcases payload_of_rayTyped h with ⟨τ', hτ', hin⟩ | ⟨hn, -⟩
+  · rw [hℓ] at hτ'
+    cases hτ'
+    exact hin
+  · rw [hℓ] at hn
+    cases hn
+
+/-- **The empty union of empty constellations** (support; ledger S0.pres). -/
+theorem disjointUnion_empty_empty :
+    (emptyConstellation signature).disjointUnion (emptyConstellation signature) =
+      emptyConstellation signature := by
+  funext k
+  unfold RawConstellation.disjointUnion emptyConstellation
+  split <;> rfl
+
+end MemberIffExhaustive
+
+/-- **IC6, member iff exhaustive, proved** (generated; ledger G0.exhaustive, given S0.*; TFa record
+7230024791 §1, "(TS-H4) = (J-H6): theorem. An R_c-admissible arrow is a member of ⊢ A^⊥, B iff it is
+exhaustive"): `memberIffExhaustive`. The sequent's tests are a member of `⟦A⟧` at the input with a
+co-point of `B` at the output (`arrowSequentTests_holds`), that is, up to `~E`, a point `[−i(x)]`,
+`x ∈ T_A` (`typeMembers_holds`), with `∅` or an exhaustive disjoint family of consumers
+(`copoints_holds`); `~E` keeps the verdict (F2, `psh_iff_of_erasedEquivalent`).
+- (⇐) Against such a test the skeleton is a tree, the path point – `f` – consumers, so every correct
+  saturated diagram has one trace shadow (F3, `pSh_arrowPair`); a correct one exists: a closed
+  instance `v` of `x` (`exists_value_of_inT`) is an instance of an input guard of `f` (`f`
+  exhaustive), whose star's output payload is then a closed value, an instance of a consumer's
+  guard (the co-point exhaustive), which solves the path (`exists_correctSaturated_arrowPair`).
+  Generic, partial and correlated points are covered through that closed instance.
+- (⇒) A closed value `v` that no input guard covers gives the test `[−i(v)] ⊎ ∅`, a point of `A`
+  and the co-point `∅`, against which `f` has no class (`not_shadowClassCount_one_arrowPair`): `f`
+  has a star (`exists_occurs_of_rcShaped`), so a saturated diagram has an edge, which would unify
+  `v` with a guard. -/
+theorem memberIffExhaustive_holds : memberIffExhaustive := by
+  intro κ a b A B ha hb f hf
+  have hio := rootSite_zero_ne_one
+  obtain ⟨hcti, hcto⟩ := arrowLocation_isCaseTyped ha hb
+  have hshape := arrowShape_of_rcShaped ha hb hf.toRcShaped
+  have hfT : Typed genSignature (arrowLocation κ a b) f := hf.typed
+  have hfU : UniverseOne (arrowLocation κ a b) f := ⟨hf.typed, hf.support⟩
+  obtain ⟨k₀, hk₀⟩ := exists_occurs_of_rcShaped hf.toRcShaped
+  have hπ : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      PlainTerm π := fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
+  have ht : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      PlainTerm t := fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
+  have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
+  constructor
+  · -- (⇒): an uncovered closed value against `∅`.
+    intro hmem v hv
+    apply Classical.byContradiction
+    intro hnot
+    have hT := (htests ((point (rootSite 0) v).disjointUnion
+      ((emptyConstellation signature).disjointUnion (emptyConstellation signature)))).mpr
+      ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩,
+        coPoints_of_shape testUniverse_empty (.inl (LocalisedStellar.ErasedEquivalent.refl _)),
+        rfl⟩
+    have hP := hmem.2 _ hT
+    rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := genSignature) (rootSite 1)] at hP
+    refine not_shadowClassCount_one_arrowPair hio hcti hshape
+      (isValue_iff_inT_none.mp hv).plainTerm hπ hk₀ (fun k p π hp hu => hnot ?_) hP.2
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hp)
+    obtain ⟨Γ, hΓ⟩ := hfT k s hs
+    have hpl : p < s.1 := by
+      have h := LocalisedStellar.rayRef_of_some hs p
+      rw [hp] at h
+      split at h
+      · assumption
+      · cases h
+    have hsp : s.2 ⟨p, hpl⟩ = LocalisedStellar.siteRay true (rootSite 0) π := by
+      have h := LocalisedStellar.rayRef_of_some hs p
+      rw [hp, dite_eq_left hpl] at h
+      exact (Option.some.inj h).symm
+    have hπA : InT genSignature Γ A π :=
+      inT_of_rayTyped (arrowLocation_sortAt_input ha hb) (hsp ▸ hΓ ⟨p, hpl⟩)
+    exact ⟨k, s, Γ, ⟨p, hpl⟩, π, hs, hΓ, hsp, instanceSet_of_unifiable isValue_genValue hπA hv hu⟩
+  · -- (⇐): every test is passed.
+    intro hexh
+    refine ⟨hfU, fun T hT => ?_⟩
+    obtain ⟨P, Q, hP, hQ, rfl⟩ := (htests T).mp hT
+    obtain ⟨hPU, Γ, x, hx, hPE⟩ := (typeMembers_holds A (rootSite 0) P).mp hP
+    obtain ⟨hQT, hQ'⟩ := (copoints_holds B (rootSite 1) Q).1.mp hQ
+    obtain ⟨G, hGws, hGdisj, hGexh, hQE⟩ : ∃ G : GuardFamily genSignature,
+        WellSortedFamily genSignature B G ∧ DisjointFamily genSignature G ∧
+          (G = [] ∨ ExhaustiveFamily genSignature B G) ∧
+          LocalisedStellar.ErasedEquivalent Q (familyConsumers (rootSite 1) G) := by
+      rcases hQ' with hE | ⟨G, -, hws, hdisj, hexh, hE⟩
+      · refine ⟨[], ⟨fun _ h => absurd h List.not_mem_nil, List.Pairwise.nil, Or.inl rfl, ?_⟩⟩
+        rw [familyConsumers_nil]
+        exact hE
+      · exact ⟨G, hws, hdisj, .inr hexh, hE⟩
+    have hGplain : ∀ g ∈ G, PlainTerm g.2 := fun g hg => (hGws g hg).plainTerm
+    have hTE : LocalisedStellar.ErasedEquivalent
+        (P.disjointUnion (Q.disjointUnion (emptyConstellation signature)))
+        (pointConsumers (rootSite 0) (rootSite 1) x G) :=
+      LocalisedStellar.erasedEquivalent_disjointUnion hPE
+        ((LocalisedStellar.ErasedEquivalent.of_equivalent
+          ⟨RawConstellation.disjointUnion_empty_right Q⟩).trans hQE)
+    have hTty : Typed genSignature (arrowLocation κ a b)
+        (P.disjointUnion (Q.disjointUnion (emptyConstellation signature))) :=
+      typed_pairUnion (hPU.1.arrow_input ha hb)
+        (typed_pairUnion (hQT.1.1.arrow_output ha hb) typed_empty)
+    have hT'ty : Typed genSignature (arrowLocation κ a b)
+        (pointConsumers (rootSite 0) (rootSite 1) x G) :=
+      typed_pairUnion ((typed_point hx).arrow_input ha hb)
+        ((typed_familyConsumers hGws).arrow_output ha hb)
+    refine (psh_iff_of_erasedEquivalent hfT hTty hfT hT'ty
+      (LocalisedStellar.ErasedEquivalent.refl f) hTE).mpr ?_
+    refine pSh_arrowPair hio hcti hcto hshape hfU hf.splits
+      ⟨hT'ty, _, supportBelow_pointConsumers⟩ hGdisj hGplain hx.plainTerm hπ ht hk₀ ?_
+    -- A correct saturated diagram, through a closed instance of `x`.
+    obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT hx
+    rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv)] at hαβ
+    obtain ⟨k, s, Γs, p, π, hs, hΓs, hsp, θ, hθ, hθπ⟩ := hexh v hv
+    have h₀ : f.rayRef k p.val = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
+      rw [LocalisedStellar.rayRef_of_some hs, dite_eq_left p.isLt, hsp]
+    obtain ⟨p₁, t, h₁⟩ := hshape.output k (by unfold Occurs; rw [hs]; rfl)
+    have hp₁ : p₁ < s.1 := by
+      have h := LocalisedStellar.rayRef_of_some hs p₁
+      rw [h₁] at h
+      split at h
+      · assumption
+      · cases h
+    have hsp₁ : s.2 ⟨p₁, hp₁⟩ = LocalisedStellar.siteRay false (rootSite 1) t := by
+      have h := LocalisedStellar.rayRef_of_some hs p₁
+      rw [h₁, dite_eq_left hp₁] at h
+      exact (Option.some.inj h).symm
+    have htB : InT genSignature Γs B t :=
+      inT_of_rayTyped (arrowLocation_sortAt_output ha hb) (hsp₁ ▸ hΓs ⟨p₁, hp₁⟩)
+    have hw : IsValue genSignature B (Term.subst θ t) :=
+      InTWith.subst htB fun y s' hy => hθ y s' hy.1
+    refine exists_correctSaturated_arrowPair hio hcti hcto hshape hx.plainTerm hGplain h₀ h₁
+      (hπ _ _ _ h₀) (ht _ _ _ h₁) (α := β) (β := θ) (hαβ.symm.trans hθπ.symm) ?_
+    rcases hGexh with hG0 | hGexh
+    · exact .inl hG0
+    · obtain ⟨g, hg, γ, -, hγ⟩ := hGexh _ hw
+      obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hg
+      exact .inr ⟨c, hc, γ, hγ.symm⟩
+
 end TranscendentalSyntax.MLL.CaseTyped
