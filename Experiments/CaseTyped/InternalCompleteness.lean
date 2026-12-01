@@ -313,7 +313,7 @@ theorem point_of_psh_empty_discard {Φ : RawConstellation signature}
   -- One star.
   have huniq : ∀ k k', Occurs Φ k → Occurs Φ k' → k = k' := by
     intro k k' hk hk'
-    apply Classical.byContradiction
+    apply Decidable.byContradiction
     intro hne
     refine not_shadowClassCount_one_of_noLink hR₀ (occurs_pairUnion_even (T :=
       emptyConstellation signature) hk) (occurs_pairUnion_even hk') (fun lab h h' => hne ?_) h₀.2
@@ -692,14 +692,14 @@ theorem isBranch_starBranch (ha : κ a = some A) (hb : κ b = some B)
       exact ⟨k', hk', hk'o⟩
     · exact ⟨j, h, hjo⟩
   · have hjk : j = k := by
-      apply Classical.byContradiction
+      apply Decidable.byContradiction
       intro h
       rw [starBranch_eq_none h] at hb₁
       have := (halt.mp hj).2.1
       unfold Occurs at this; rw [← hb₁] at this
       cases this
     have hj'k : j' = k := by
-      apply Classical.byContradiction
+      apply Decidable.byContradiction
       intro h
       rw [starBranch_eq_none h] at hb₂
       have := (halt.mp hj').2.1
@@ -729,7 +729,7 @@ theorem arrowShape_of_rcShaped (ha : κ a = some A) (hb : κ b = some B)
     have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
     obtain ⟨k', p, π, hp⟩ := hB.cover (rootSite 0) ((placedSites_arrowPlacement _).mpr (.inl rfl))
     have hk' : k' = k := by
-      apply Classical.byContradiction
+      apply Decidable.byContradiction
       intro h
       have := RawConstellation.isSome_of_rayRef hp
       unfold RawConstellation.rayRef at hp
@@ -742,7 +742,7 @@ theorem arrowShape_of_rcShaped (ha : κ a = some A) (hb : κ b = some B)
     have hB := hf.branches _ (isBranch_starBranch ha hb hf hk)
     obtain ⟨k', p, t, hp⟩ := hB.cover (rootSite 1) ((placedSites_arrowPlacement _).mpr (.inr rfl))
     have hk' : k' = k := by
-      apply Classical.byContradiction
+      apply Decidable.byContradiction
       intro h
       unfold RawConstellation.rayRef at hp
       rw [starBranch_eq_none h] at hp
@@ -1660,18 +1660,18 @@ theorem exists_correctSaturated_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped 
       rcases fin_two_eq_zero_or_one v with rfl | rfl
       · change PartnerC L _ 1 pos j q at hP
         rcases partnerC_arrowPair hio hf hP with ⟨h, -⟩ | ⟨-, rfl, -⟩ | ⟨h, -⟩ | ⟨⟨c, h, -⟩, -⟩
-        · omega
+        · exfalso; omega
         · exact ⟨⟨0, Nat.one_pos⟩, false, rayPort_ext rfl hr₁i⟩
-        · omega
-        · omega
+        · exfalso; omega
+        · exfalso; omega
       · change PartnerC L _ (2 * k) pos j q at hP
         rcases partnerC_arrowPair hio hf hP with ⟨-, ⟨π', hπ'⟩, -⟩ | ⟨h, -⟩ |
             ⟨-, -, c, -, -, hc⟩ | ⟨⟨c, h, -⟩, -⟩
         · rw [show 2 * k / 2 = k by omega] at hπ'
           exact ⟨⟨0, Nat.one_pos⟩, true, rayPort_ext rfl (hr₂i.trans (hf.uniq h₀ hπ'))⟩
-        · omega
+        · exfalso; omega
         · exact absurd hc (Nat.not_lt_zero _)
-        · omega
+        · exfalso; omega
   · obtain ⟨s₂, hs₂i, hs₂v⟩ := RawConstellation.exists_ray_of_rayRef
       ((rayRef_pairUnion_even f (pointConsumers i o x G) k p₁).trans h₁)
     obtain ⟨r₃, hr₃i, hr₃v⟩ := RawConstellation.exists_ray_of_rayRef
@@ -1698,25 +1698,25 @@ theorem exists_correctSaturated_arrowPair (hio : i ≠ o) (hcti : L.IsCaseTyped 
       rcases LinkDiagram.fin_three_cases v with rfl | rfl | rfl
       · change PartnerC L _ 1 pos j q at hP
         rcases partnerC_arrowPair hio hf hP with ⟨h, -⟩ | ⟨-, rfl, -⟩ | ⟨h, -⟩ | ⟨⟨c, h, -⟩, -⟩
-        · omega
+        · exfalso; omega
         · exact ⟨⟨0, Nat.zero_lt_two⟩, false, rayPort_ext rfl hr₁i⟩
-        · omega
-        · omega
+        · exfalso; omega
+        · exfalso; omega
       · change PartnerC L _ (2 * k) pos j q at hP
         rcases partnerC_arrowPair hio hf hP with ⟨-, ⟨π', hπ'⟩, -⟩ | ⟨h, -⟩ |
             ⟨-, ⟨t', ht'⟩, -⟩ | ⟨⟨c, h, -⟩, -⟩
         · rw [show 2 * k / 2 = k by omega] at hπ'
           exact ⟨⟨0, Nat.zero_lt_two⟩, true, rayPort_ext rfl (hr₂i.trans (hf.uniq h₀ hπ'))⟩
-        · omega
+        · exfalso; omega
         · rw [show 2 * k / 2 = k by omega] at ht'
           exact ⟨⟨1, Nat.one_lt_two⟩, false, rayPort_ext rfl (hs₂i.trans (hf.uniq h₁ ht'))⟩
-        · omega
+        · exfalso; omega
       · change PartnerC L _ (4 * c + 3) pos j q at hP
         rcases partnerC_arrowPair hio hf hP with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
             ⟨⟨c', h, rfl, -⟩, -⟩
-        · omega
-        · omega
-        · omega
+        · exfalso; omega
+        · exfalso; omega
+        · exfalso; omega
         · exact ⟨⟨1, Nat.one_lt_two⟩, true, rayPort_ext rfl hr₃i⟩
 
 /-- **An arrow passes a point with consumers when the skeleton's one shadow has a correct
