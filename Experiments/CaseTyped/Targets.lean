@@ -76,7 +76,9 @@ and A3 (VH report ll. 59–70); Lemma B's counts and verdicts (tfsorts `predict`
 negative singleton, the review's counterexample to the unrestricted Lemma B (the review of #474,
 issuecomment-7288615250, P1); `[] ⊎ []` (VET record 7238094827 §2); `id_U ≃_c const û` (VH report
 l. 169; H report l. 452); VH's t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 75–83, and its
-output, ll. 7–10); and two rays at one `(site, sign)` counting as two.
+output, ll. 7–10); two rays at one `(site, sign)` counting as two; and, added in wave 4 with
+`partialMapsRealised`, the anti-diagonal of `2 × 2`, the instance set of no term (DT report §1.5,
+l. 225; the review of #488, §3).
 
 **The audit of IC2–IC6 after the correction of Lemma B** (the review of #474). The unrestricted
 Lemma B was false, so each target that its record derives from it was re-read: `copoints`,
@@ -135,7 +137,7 @@ the generated types, the statements' scope. Wave 3 proves `equivCIffRel`, in
 `CaseTyped.ArrowRelations`, and `copyLaw`, in `CaseTyped.CopyLaw`, at the generated types, and
 `exactness`, in `CaseTyped.Exactness`, over finite signatures with inhabited bases, its statement's
 scope. Wave 4 proves `partialMapsRealised`, in `CaseTyped.Realisation`, at the generated types, the
-statement's scope.
+statement's scope, and the fixture `Fixtures.fixtureAntiDiagonal`, there too.
 
 **Ledger** (plan §4). Scope: base. Targets (kind target; lean target, or proved where
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
@@ -150,7 +152,8 @@ statement's scope.
 `arrowSequentTests` (proved), `interpDualC` and `testsDualC` (G0.roles). Calibrations: the
 fixtures and their constellations, `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`,
 `fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`,
-`fixtureLemmaBCounts` and `fixtureLemmaBVerdicts` proved. Support: `rootSite`, `leafSite` and
+`fixtureLemmaBCounts`, `fixtureLemmaBVerdicts` and `fixtureAntiDiagonal` (G1.rel) proved. Support:
+`rootSite`, `leafSite` and
 `theorem2Formula`. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
@@ -942,6 +945,24 @@ def fixtureTwoRaysCountTwice : Prop :=
       δ₁.graph.vertexCount = 4 ∧ δ₂.graph.vertexCount = 4 ∧ δ₁.graph.edgeCount = 4 ∧
       δ₂.graph.edgeCount = 3 ∧ ¬ ShadowEquiv locMult multMember multTest δ₁ δ₂) ∧
     ¬ PSh locMult multMember multTest
+
+/-! ### The anti-diagonal of `2 × 2` (DT report §1.5, l. 225) -/
+
+/-- **The anti-diagonal of `2 × 2` is the instance set of no term** (fixture, proved in
+`CaseTyped.Realisation`: `Fixtures.fixtureAntiDiagonal_holds`; ledger G1.rel; DT report §1.5,
+ll. 223–225, "Real⁺(B) can be smaller than P⁺(V_B): … at 2×2, the anti-diagonal is not
+realisable"; VDT report l. 174, "Real⁺(2×2) has 10 of the 15 nonempty subsets"; DT/GC record
+7236434619 §1; the review of #488, §3: "Real⁺ is extensional instance sets (nonempty), not all
+subsets of V_B; the anti-diagonal example remains a useful calibration"): no term `u` of
+`T_{2×2}`, under any sort context, has `{pair(inl ⋆, inr ⋆), pair(inr ⋆, inl ⋆)}` as its instance
+set. So `Real⁺(2 × 2)` is not every nonempty set of closed values of `2 × 2`, and
+`partialMapsRealised`'s maps, valued in `Real⁺(B)`, are not every partial map to nonempty sets of
+closed values. DT's second case, `{x̂, ẑ}` at `3` (l. 224), is not stated. -/
+def fixtureAntiDiagonal : Prop :=
+  ¬ ∃ (Γ : SortCtx genSignature) (u : Term signature), InT genSignature Γ (.prod two two) u ∧
+    ∀ v, InstanceSet genSignature Γ u v ↔
+      v = pairTerm (inlTerm unitTerm) (inrTerm unitTerm) ∨
+        v = pairTerm (inrTerm unitTerm) (inlTerm unitTerm)
 
 end Fixtures
 

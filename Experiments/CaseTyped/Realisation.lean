@@ -35,13 +35,18 @@ it (§3, "P2 / next-target correction"): it proves the target `partialMapsRealis
   parts: `R_f` is such a map (`realPlusPartialMap_arrowRel`), and every nonempty such map is some
   `R_f` (`exists_rcShaped_of_realPlusPartialMap`, which presents the graph as a list, a sublist of
   `genValues A`, and applies the ground split).
+- *The calibration* (`Fixtures.fixtureAntiDiagonal_holds`, the fixture
+  `Fixtures.fixtureAntiDiagonal` of `CaseTyped.Targets`; DT report §1.5, l. 225; the review of #488,
+  §3, "a useful calibration"):
+  the anti-diagonal `{pair(inl ⋆, inr ⋆), pair(inr ⋆, inl ⋆)}` of `2 × 2` is the instance set of
+  no term of `T_{2×2}`, so `Real⁺(B)` is smaller than the nonempty sets of closed values of `B`.
 
 **Source contract.**
 - DT's final report: l. 16 (`Real⁺(B) = {⟦t⟧ : t ∈ T_B}`), ll. 14–15 (`Graph(f)`, `R_f`), §0,
   ll. 41–53 (D1; l. 46: "Member classes correspond to total maps V_A → Real⁺(B), and candidate
   classes to partial maps"), and §1.5, ll. 193–233 (D1-b), Corollary D1-c at ll. 221–225.
 - VDT's final report, claim 3, ll. 152–182 (D1-b and D1-c re-derived; l. 174, the realisable sets
-  at `3` and `2 × 2`).
+  at `3` and `2 × 2`: "Real⁺(2×2) has 10 of the 15 nonempty subsets").
 - The DT/GC record 7236434619 §1 ("Member classes are the total maps from V_A to the realisable
   instance sets of B, which can be fewer than all nonempty subsets"), and the VDT record 7238091634
   §1.
@@ -55,6 +60,9 @@ it (§3, "P2 / next-target correction"): it proves the target `partialMapsRealis
 - The empty partial map: it is realised by no candidate of this domain
   (`exists_arrowRel_of_rcShaped`); no empty arrow is added, and `RcShaped` is not weakened.
 - Anything beyond the generated types, the target's scope: the realisation reads `genValue`.
+- DT's second calibration case, `{x̂, ẑ}` at `3` (DT report l. 224), and VDT's counts of the
+  realisable sets (10 of the 15 nonempty subsets at `2 × 2`, 5 of the 7 at `3`): computed evidence,
+  not stated here.
 
 **Choices made here.**
 - *The ground split's stars are `binaryStar`s*, `[+i(c), −o(u c)]` with no pad, at the arrows'
@@ -72,13 +80,15 @@ it (§3, "P2 / next-target correction"): it proves the target `partialMapsRealis
 domain and a term for each of its values. `candidateClasses_correspond` uses it too, through that
 theorem and D1-b's `equivC_iff_arrowRel`. Every other declaration here rests on `propext` and
 `Quot.sound` alone: the nonempty relation, the ground split with its shape and typing, its
-relation, `partialMapsRealised_holds` and `realPlusPartialMap_arrowRel`.
+relation, `partialMapsRealised_holds`, `realPlusPartialMap_arrowRel` and
+`Fixtures.fixtureAntiDiagonal_holds`.
 
 **Ledger** (plan §4). Scope: base. Generated here: `exists_arrowRel_of_rcShaped`,
 `arrowRel_groundSplit_iff`, `partialMapsRealised_holds`, `realPlusPartialMap_arrowRel`,
 `exists_rcShaped_of_realPlusPartialMap` and `candidateClasses_correspond` (G1.rel, given S0.*).
 Support: the ground split and its shape (S0.sequent) and typing (S0.universe), and
-`RealPlusPartialMap` (G1.rel). Supplied here: nothing.
+`RealPlusPartialMap` (G1.rel). Calibration: `Fixtures.fixtureAntiDiagonal_holds` (G1.rel, proved).
+Supplied here: nothing.
 
 **Imports.** `CaseTyped.ArrowRelations`, for D1-b (`equivC_iff_arrowRel`), D1-c's first half
 (`exists_instanceSet_fibre`, `exhaustiveAt_iff_arrowRel`), the relation's ground instances
@@ -86,8 +96,10 @@ Support: the ground split and its shape (S0.sequent) and typing (S0.universe), a
 (`isValue_of_arrowRel`); through it `CaseTyped.ArrowPlacement` (`arrowShape_of_rcShaped`, the shape
 converse `rcShaped_of_arrowShape`, the arrows' location), `CaseTyped.CoPoints` (`genValue`,
 `instanceSet_of_unifiable`) and F1's `CaseTyped.Grounding` (`SortOracle.gen`).
-`CaseTyped.PointBiorthogonals`, for `eq_of_unifiable_values` and the list of a generated type's
-values (`genValues`, `mem_genValues_iff`, `genValues_nodup`).
+`CaseTyped.PointBiorthogonals`, for `eq_of_unifiable_values`, `pairTerm_inj` and the list of a
+generated type's values (`genValues`, `mem_genValues_iff`, `genValues_nodup`). No calibration
+module is imported: the fixture is stated in `CaseTyped.Targets`, and its proof reads the
+constructors' encoding (`ctorTerm_ne_of_ne`, `subst_pairTerm`) and `InTWith`'s cases.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -478,5 +490,84 @@ theorem candidateClasses_correspond (ha : κ a = some A) (hb : κ b = some B) :
   exact ⟨d, (hfR c d).mpr hd⟩
 
 end Correspondence
+
+/-! ## The calibration: the anti-diagonal of `2 × 2` is not in `Real⁺(2 × 2)`
+
+`Real⁺(B)` is smaller than the nonempty sets of closed values of `B` (DT report §1.5, ll. 223–225).
+So the partial maps that `partialMapsRealised` realises, valued in `Real⁺(B)`, are not every partial
+map to nonempty sets. -/
+
+namespace Fixtures
+
+/-- **`Fixtures.fixtureAntiDiagonal`, proved** (calibration; ledger G1.rel; DT report §1.5, l. 225,
+"at 2×2, the anti-diagonal is not realisable"): a term of `T_{2×2}` is a variable or a pair. A
+variable has every closed value of `2 × 2` as an instance, `pair(inl ⋆, inl ⋆)` among them, which
+is not in the anti-diagonal. A pair `pair(u₁, u₂)` with both `pair(inl ⋆, inr ⋆)` and
+`pair(inr ⋆, inl ⋆)` among its instances has variables for `u₁` and `u₂`, since an `inl` or an `inr`
+keeps its head under substitution; one variable twice would send `inl ⋆` and `inr ⋆` to one value,
+and two distinct ones have `pair(inl ⋆, inl ⋆)` among their instances. -/
+theorem fixtureAntiDiagonal_holds : fixtureAntiDiagonal := by
+  rintro ⟨Γ, u, hu, h⟩
+  have hl : IsValue genSignature two (inlTerm unitTerm) := .inl .unit
+  have hlr : inlTerm unitTerm ≠ inrTerm unitTerm :=
+    ctorTerm_ne_of_ne (GenCtor.six_le_symbol .inr) (by decide)
+  -- `pair(inl ⋆, inl ⋆)` is not an instance of `u`
+  have hll : ∀ θ, ClosedSorted genSignature Γ θ →
+      Term.subst θ u ≠ pairTerm (inlTerm unitTerm) (inlTerm unitTerm) := fun θ hθ e => by
+    rcases (h _).mp ⟨θ, hθ, e⟩ with e' | e'
+    · exact hlr (pairTerm_inj e').2
+    · exact hlr (pairTerm_inj e').1
+  -- a closed sorted substitution, with one sorted variable sent to another value of its sort
+  have hupd : ∀ {θ : Nat → Term signature} {z : Nat} {s : CaseSort genSignature.Base}
+      {v : Term signature}, ClosedSorted genSignature Γ θ → Γ z = some s →
+      IsValue genSignature s v → ClosedSorted genSignature Γ fun y => if y = z then v else θ y := by
+    intro θ z s v hθ hz hv y s' hy
+    by_cases hyz : y = z
+    · subst hyz
+      rw [hz] at hy
+      cases hy
+      show IsValue genSignature s (if y = y then v else θ y)
+      rw [ite_eq_left rfl]
+      exact hv
+    · show IsValue genSignature s' (if y = z then v else θ y)
+      rw [ite_eq_right hyz]
+      exact hθ y s' hy
+  -- a term of `T_2` with `inl ⋆` and `inr ⋆` among its instances is a variable
+  have hvar : ∀ {w : Term signature}, InT genSignature Γ two w →
+      ∀ {θ θ' : Nat → Term signature}, Term.subst θ w = inlTerm unitTerm →
+        Term.subst θ' w = inrTerm unitTerm → ∃ x, w = .var x ∧ Γ x = some two := by
+    intro w hw θ θ' e e'
+    change InTWith genSignature (Z2Var genSignature Γ) (.sum .one .one) w at hw
+    cases hw with
+    | @var x s hx => exact ⟨x, rfl, hx.1⟩
+    | @inl a b w hw =>
+        have e'' : inlTerm (Term.subst θ' w) = inrTerm unitTerm := e'
+        exact absurd e'' (ctorTerm_ne_of_ne (GenCtor.six_le_symbol .inr) (by decide))
+    | @inr a b w hw =>
+        have e'' : inrTerm (Term.subst θ w) = inlTerm unitTerm := e
+        exact absurd e'' (ctorTerm_ne_of_ne (GenCtor.six_le_symbol .inl) (by decide))
+  obtain ⟨θ₁, hθ₁, e₁⟩ := (h _).mpr (.inl rfl)
+  obtain ⟨θ₂, hθ₂, e₂⟩ := (h _).mpr (.inr rfl)
+  cases hu with
+  | @var z s hz =>
+      refine hll _ (hupd hθ₁ hz.1 (.pair hl hl)) ?_
+      show (if z = z then _ else _) = _
+      rw [ite_eq_left rfl]
+  | @pair a b u₁ u₂ hu₁ hu₂ =>
+      rw [subst_pairTerm] at e₁ e₂
+      obtain ⟨e₁₁, e₁₂⟩ := pairTerm_inj e₁
+      obtain ⟨e₂₁, e₂₂⟩ := pairTerm_inj e₂
+      obtain ⟨x, rfl, -⟩ := hvar hu₁ e₁₁ e₂₁
+      obtain ⟨y, rfl, hy⟩ := hvar hu₂ e₂₂ e₁₂
+      have hxy : x ≠ y := by
+        rintro rfl
+        exact hlr (e₁₁.symm.trans e₁₂)
+      refine hll _ (hupd hθ₁ hy hl) ?_
+      rw [subst_pairTerm]
+      show pairTerm (if x = y then _ else θ₁ x) (if y = y then _ else θ₁ y) = _
+      rw [ite_eq_right hxy, ite_eq_left rfl]
+      exact congrArg (fun t => pairTerm t (inlTerm unitTerm)) e₁₁
+
+end Fixtures
 
 end TranscendentalSyntax.MLL.CaseTyped
