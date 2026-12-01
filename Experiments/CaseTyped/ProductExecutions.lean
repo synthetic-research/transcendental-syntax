@@ -879,4 +879,187 @@ theorem starJointRel_jointStar_iff (O : SortOracle S) (K : SortCode S)
 
 end Joint
 
+/-! ## A joint refinement, star by star and as a whole -/
+
+/-- **Two stars of a constellation with well-shaped splits that realise one input value are one**
+(support; ledger S0.H3c): two distinct stars with a `+` ray at the case-typed input are
+alternatives of its split, whose guards do not unify, but a common instance unifies them. -/
+theorem eq_of_starJointRel_of_splits {L : Location S} {i : StableSite} {os : List StableSite}
+    {G : RawConstellation signature} (hsp : SplitsWellShaped L G) (hJS : JointShape i os G)
+    (hct : L.IsCaseTyped i) {k k' : Nat} {s s' : RawStar signature} (hs : G k = some s)
+    (hs' : G k' = some s') {w w' : Nat → Term signature} (h : StarJointRel S L i os s w)
+    (h' : StarJointRel S L i os s' w') (h0 : w 0 = w' 0) : k = k' := by
+  refine Decidable.byContradiction fun hne => ?_
+  have hk : Occurs G k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  have hk' : Occurs G k' := by
+    unfold Occurs
+    rw [hs']
+    rfl
+  obtain ⟨p, π, hp⟩ := hJS.input k hk
+  obtain ⟨p', π', hp'⟩ := hJS.input k' hk'
+  have halt : IsAlternative L G k i := ⟨hct, ⟨p, π, hp⟩, k', Ne.symm hne, ⟨p', π', hp'⟩⟩
+  have halt' : IsAlternative L G k' i := ⟨hct, ⟨p', π', hp'⟩, k, hne, ⟨p, π, hp⟩⟩
+  obtain ⟨-, -, θ, -, hin, -⟩ := h
+  obtain ⟨-, -, θ', -, hin', -⟩ := h'
+  obtain ⟨j, hj, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+  obtain ⟨j', hj', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs' p').symm.trans hp')
+  exact hsp.disjoint k k' i halt halt' hne p p' π π' hp hp'
+    ⟨θ, θ', by rw [hin j π hj, hin' j' π' hj', h0]⟩
+
+/-- **A pair of indices below `M` in the second coordinate is coded injectively** (support; no
+ledger item): `M * a + b`. -/
+theorem pairCode_inj {M a b a' b' : Nat} (hb : b < M) (hb' : b' < M)
+    (h : M * a + b = M * a' + b') : a = a' ∧ b = b' := by
+  have hM : 0 < M := by omega
+  have e₁ := congrArg (· / M) h
+  have e₂ := congrArg (· % M) h
+  simp only [Nat.mul_add_div hM, Nat.div_eq_of_lt hb, Nat.div_eq_of_lt hb', Nat.mul_add_mod,
+    Nat.mod_eq_of_lt hb, Nat.mod_eq_of_lt hb'] at e₁ e₂
+  omega
+
+section JointRefinement
+
+variable {p o o' : StableSite} {σ τ : CaseSort S.Base} {L₁ L₂ : Location S}
+  {G₁ G₂ F : RawConstellation signature}
+
+/-- **Every star of a joint refinement, from its pair** (support; ledger S0.sequent,
+S0.universe; the review of #493, §2: "every joint refinement of these should have the typed finite
+shape, nonempty support, disjoint guards and its joint relation at `A×A → B×B`"): for an arbitrary
+joint refinement, whatever its principal unifiers and variants, each star has the shape of an arrow
+from `p` to `o'`, is typed at `L₂` when its operands are typed at `L₁`, and its tuples are
+`(x, pair(e₁, e₂))` with `(x, e₁)` a tuple of its first operand's star and `(x, e₂)` of its
+second's. -/
+theorem jointRefinement_star (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hσ₁ : L₁.sortAt p = some σ) (hτ₁ : L₁.sortAt o = some τ) (hp₂ : L₂.sites p)
+    (hσ₂ : L₂.sortAt p = some σ) (ho₂ : L₂.sites o') (hτ₂ : L₂.sortAt o' = some (.prod τ τ))
+    (hT₁ : Typed S L₁ G₁) (hT₂ : Typed S L₁ G₂)
+    {key : F.Occurrence → G₁.Occurrence × G₂.Occurrence}
+    (hstar : ∀ c, ∃ π₁ t₁ π₂ t₂, IsArrowStar p o (G₁.starAt (key c).1) π₁ t₁ ∧
+      IsArrowStar p o (G₂.starAt (key c).2) π₂ t₂ ∧
+      ∃ u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂),
+        (F.starAt c).Variant (jointStar p o' u t₁ t₂)) (c : F.Occurrence) :
+    StarShape p [o'] (F.starAt c) ∧ StarTyped S L₂ (F.starAt c) ∧
+      ∀ v, StarJointRel S L₂ p [o'] (F.starAt c) v ↔
+        ∃ e₁ e₂, v 1 = pairTerm e₁ e₂ ∧
+          StarJointRel S L₁ p [o] (G₁.starAt (key c).1) (pairValues (v 0) e₁) ∧
+          StarJointRel S L₁ p [o] (G₂.starAt (key c).2) (pairValues (v 0) e₂) := by
+  obtain ⟨π₁, t₁, π₂, t₂, ha₁, ha₂, u, hvar⟩ := hstar c
+  have hT₁c : StarTyped S L₁ (G₁.starAt (key c).1) :=
+    hT₁ _ _ (Option.some_get (key c).1.property).symm
+  have hT₂c : StarTyped S L₁ (G₂.starAt (key c).2) :=
+    hT₂ _ _ (Option.some_get (key c).2.property).symm
+  refine ⟨(starShape_jointStar u t₁ t₂).variant hvar.symm, ?_, fun v => ?_⟩
+  · obtain ⟨Γ₁, hΓ₁⟩ := hT₁c
+    obtain ⟨Γ₂, hΓ₂⟩ := hT₂c
+    obtain ⟨q₁, r₁, hq₁, hr₁, -⟩ := ha₁
+    obtain ⟨q₂, r₂, hq₂, hr₂, -⟩ := ha₂
+    have hπ₁ := inT_of_rayTyped hσ₁ (hq₁ ▸ hΓ₁ q₁)
+    have ht₁ := inT_of_rayTyped hτ₁ (hr₁ ▸ hΓ₁ r₁)
+    have hπ₂ := inT_of_rayTyped hσ₁ (hq₂ ▸ hΓ₂ q₂)
+    have ht₂ := inT_of_rayTyped hτ₁ (hr₂ ▸ hΓ₂ r₂)
+    obtain ⟨Γ', hΓ'₁, hΓ'₂⟩ := jointAt_ctx O K hinh u hπ₁ hπ₂
+    exact StarTyped.variant ⟨Γ', jointStar_typed_of_ctx hp₂ hσ₂ ho₂ hτ₂ u hπ₁ ht₁ ht₂ hΓ'₁ hΓ'₂⟩
+      hvar.symm
+  · rw [← starJointRel_jointStar_iff O K hinh hσ₁ hτ₁ hp₂ hσ₂ ho₂ hτ₂ u ha₁ ha₂ hT₁c hT₂c v]
+    exact ⟨StarJointRel.variant S hvar, StarJointRel.variant S hvar.symm⟩
+
+/-- **The joint relation of a joint refinement** (support; ledger S0.sequent; TFb's R7; the
+review of #493, §2): `(x, pair(e₁, e₂))` exactly when `(x, e₁)` is in the first operand's relation
+and `(x, e₂)` in the second's; all ordered pairs of operand stars realising one input are matched,
+since their guards then unify. -/
+theorem jointRefinement_jointRel_iff (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hσ₁ : L₁.sortAt p = some σ) (hτ₁ : L₁.sortAt o = some τ)
+    (hp₂ : L₂.sites p) (hσ₂ : L₂.sortAt p = some σ) (ho₂ : L₂.sites o')
+    (hτ₂ : L₂.sortAt o' = some (.prod τ τ)) (hT₁ : Typed S L₁ G₁) (hT₂ : Typed S L₁ G₂)
+    (hF : IsJointRefinement p o o o' G₁ G₂ F) (v : Nat → Term signature) :
+    JointRel S L₂ p [o'] F v ↔ ∃ e₁ e₂, v 1 = pairTerm e₁ e₂ ∧
+      JointRel S L₁ p [o] G₁ (pairValues (v 0) e₁) ∧
+      JointRel S L₁ p [o] G₂ (pairValues (v 0) e₂) := by
+  obtain ⟨h₁, h₂, key, -, hcov, hstar⟩ := hF
+  have per := jointRefinement_star O K hinh hσ₁ hτ₁ hp₂ hσ₂ ho₂ hτ₂ hT₁ hT₂ hstar
+  constructor
+  · rintro ⟨c, s, hs, hsv⟩
+    have hc : (F c).isSome = true := by rw [hs]; rfl
+    obtain ⟨-, -, hrel⟩ := per ⟨c, hc⟩
+    rw [starAt_eq_of_eq_some hs] at hrel
+    obtain ⟨e₁, e₂, hv1, he₁, he₂⟩ := (hrel v).mp hsv
+    exact ⟨e₁, e₂, hv1, ⟨_, _, (Option.some_get (key ⟨c, hc⟩).1.property).symm, he₁⟩,
+      ⟨_, _, (Option.some_get (key ⟨c, hc⟩).2.property).symm, he₂⟩⟩
+  · rintro ⟨e₁, e₂, hv1, ⟨k₁, s₁, hs₁, he₁⟩, ⟨k₂, s₂, hs₂, he₂⟩⟩
+    have hk₁ : (G₁ k₁).isSome = true := by rw [hs₁]; rfl
+    have hk₂ : (G₂ k₂).isSome = true := by rw [hs₂]; rfl
+    obtain ⟨π₁, t₁, ha₁⟩ := h₁ ⟨k₁, hk₁⟩
+    obtain ⟨π₂, t₂, ha₂⟩ := h₂ ⟨k₂, hk₂⟩
+    have ha₁' := ha₁
+    have ha₂' := ha₂
+    rw [starAt_eq_of_eq_some hs₁] at ha₁'
+    rw [starAt_eq_of_eq_some hs₂] at ha₂'
+    obtain ⟨-, -, α₁, -, hα₁, -⟩ := (starJointRel_arrowStar_iff ha₁' _).mp he₁
+    obtain ⟨-, -, α₂, -, hα₂, -⟩ := (starJointRel_arrowStar_iff ha₂' _).mp he₂
+    obtain ⟨c, hc⟩ := hcov ⟨k₁, hk₁⟩ ⟨k₂, hk₂⟩ π₁ t₁ π₂ t₂ ha₁ ha₂
+      ⟨α₁, α₂, hα₁.trans hα₂.symm⟩
+    obtain ⟨-, -, hrel⟩ := per c
+    refine ⟨c.val, F.starAt c, (Option.some_get c.property).symm, (hrel v).mpr ⟨e₁, e₂, hv1, ?_, ?_⟩⟩
+    · rw [hc, starAt_eq_of_eq_some hs₁]
+      exact he₁
+    · rw [hc, starAt_eq_of_eq_some hs₂]
+      exact he₂
+
+/-- **A joint refinement of typed, finite operands with well-shaped splits is typed, finite, has
+the joint shape and well-shaped splits** (support; ledger S0.universe, S0.H3c; the review of #493,
+§2): two of its stars realising one input have operand stars realising it, which the operands'
+splits make one, so their keys, and the stars, are one. -/
+theorem jointRefinement_universe (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hσ₁ : L₁.sortAt p = some σ) (hτ₁ : L₁.sortAt o = some τ)
+    (hct₁ : L₁.IsCaseTyped p) (hp₂ : L₂.sites p) (hσ₂ : L₂.sortAt p = some σ)
+    (ho₂ : L₂.sites o') (hτ₂ : L₂.sortAt o' = some (.prod τ τ)) (hU₁ : UniverseOne L₁ G₁)
+    (hU₂ : UniverseOne L₁ G₂) (hJ₁ : JointShape p [o] G₁) (hJ₂ : JointShape p [o] G₂)
+    (hsp₁ : SplitsWellShaped L₁ G₁) (hsp₂ : SplitsWellShaped L₁ G₂)
+    (hF : IsJointRefinement p o o o' G₁ G₂ F) :
+    JointShape p [o'] F ∧ UniverseOne L₂ F ∧ SplitsWellShaped L₂ F := by
+  obtain ⟨-, -, key, hinj, -, hstar⟩ := hF
+  have per := jointRefinement_star O K hinh hσ₁ hτ₁ hp₂ hσ₂ ho₂ hτ₂ hU₁.1 hU₂.1 hstar
+  have hsh : ∀ c s, F c = some s → StarShape p [o'] s := fun c s hs => by
+    have := (per ⟨c, by rw [hs]; rfl⟩).1
+    rwa [starAt_eq_of_eq_some hs] at this
+  have hFT : Typed S L₂ F := fun c s hs => by
+    have := (per ⟨c, by rw [hs]; rfl⟩).2.1
+    rwa [starAt_eq_of_eq_some hs] at this
+  obtain ⟨M₁, hM₁⟩ := hU₁.2
+  obtain ⟨M₂, hM₂⟩ := hU₂.2
+  have hfin : ∃ N, F.SupportBelow N := by
+    refine supportBelow_of_keys (M := M₂ * M₁)
+      (fun c m => m = M₂ * (key c).1.val + (key c).2.val) (fun c => ?_) (fun c c' m h h' => ?_)
+    · have h1 := hM₁ _ (key c).1.property
+      have h2 := hM₂ _ (key c).2.property
+      have : M₂ * ((key c).1.val + 1) ≤ M₂ * M₁ := Nat.mul_le_mul_left M₂ h1
+      rw [Nat.mul_succ] at this
+      exact ⟨_, by omega, rfl⟩
+    · have h2 := hM₂ _ (key c).2.property
+      have h2' := hM₂ _ (key c').2.property
+      obtain ⟨e₁, e₂⟩ := pairCode_inj h2 h2' (h.symm.trans h')
+      exact hinj c c' (Prod.ext (Subtype.ext e₁) (Subtype.ext e₂))
+  refine ⟨JointShape.of_starShape hsh, ⟨hFT, hfin⟩,
+    splitsWellShaped_of_inputs O hσ₂ hsh hFT fun c c' s s' w w' hs hs' hw hw' h0 => ?_⟩
+  have hc : (F c).isSome = true := by rw [hs]; rfl
+  have hc' : (F c').isSome = true := by rw [hs']; rfl
+  obtain ⟨-, -, hrel⟩ := per ⟨c, hc⟩
+  obtain ⟨-, -, hrel'⟩ := per ⟨c', hc'⟩
+  rw [starAt_eq_of_eq_some hs] at hrel
+  rw [starAt_eq_of_eq_some hs'] at hrel'
+  obtain ⟨x₁, x₂, -, h₁, h₂⟩ := (hrel w).mp hw
+  obtain ⟨x₁', x₂', -, h₁', h₂'⟩ := (hrel' w').mp hw'
+  have e₁ := eq_of_starJointRel_of_splits hsp₁ hJ₁ hct₁
+    (Option.some_get (key ⟨c, hc⟩).1.property).symm
+    (Option.some_get (key ⟨c', hc'⟩).1.property).symm h₁ h₁' h0
+  have e₂ := eq_of_starJointRel_of_splits hsp₂ hJ₂ hct₁
+    (Option.some_get (key ⟨c, hc⟩).2.property).symm
+    (Option.some_get (key ⟨c', hc'⟩).2.property).symm h₂ h₂' h0
+  exact congrArg Subtype.val (hinj ⟨c, hc⟩ ⟨c', hc'⟩ (Prod.ext (Subtype.ext e₁) (Subtype.ext e₂)))
+
+end JointRefinement
+
 end TranscendentalSyntax.MLL.CaseTyped
