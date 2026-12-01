@@ -505,4 +505,185 @@ theorem projCut_isArrowStar (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, 
 
 end Projections
 
+/-! ## The joint refinement -/
+
+/-- **A term of `T_{a×b}` with a pair at its head has its components in `T_a` and `T_b`**
+(support; ledger S0.sorts), through `InTWith.inv_ctorTerm`. -/
+theorem InTWith.prod_pairTerm_inv {V : Nat → CaseSort S.Base → Prop} {a b : CaseSort S.Base}
+    {u v : Term signature} (h : InTWith S V (.prod a b) (pairTerm u v)) :
+    InTWith S V a u ∧ InTWith S V b v := by
+  rcases InTWith.inv_ctorTerm h with ⟨hf, -⟩ | ⟨hf, -⟩ | ⟨hf, -⟩ |
+      ⟨-, a', b', u₁, u₂, hu, hτ, h₁, h₂⟩ | ⟨c, us, hf, -⟩
+  · exact absurd hf (by decide)
+  · exact absurd hf (by decide)
+  · exact absurd hf (by decide)
+  · obtain ⟨rfl, rfl⟩ := dot_inj hu
+    cases hτ
+    exact ⟨h₁, h₂⟩
+  · exact absurd hf (by simp [GenCtor.symbol, baseSymbol]; omega)
+
+section Joint
+
+variable {π₁ π₂ : Term signature}
+
+/-- **A principal unifier of two guards, read unscoped at a scope** (support; ledger S1.syntax):
+the image of the scope `v`'s variable `y`, reified scope by scope (`ScopeCode.forFin 2`). -/
+def jointAt (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) (v : Fin 2) (y : Nat) :
+    Term signature :=
+  (u.substitution v y).toSource (ScopeCode.forFin 2)
+
+/-- **A unified term is the term under the unifier, read unscoped** (support; ledger S1.syntax). -/
+theorem unifiedTerm_eq (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) (v : Fin 2)
+    (t : Term signature) : unifiedTerm u v t = Term.subst (jointAt u v) t :=
+  SourceDualDescent.toSource_subst_fromTerm _ _ _ _
+
+/-- **The unifier unifies the two guards** (support; ledger S1.syntax). -/
+theorem jointAt_solves (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) :
+    Term.subst (jointAt u 0) π₁ = Term.subst (jointAt u 1) π₂ := by
+  have h := congrArg (ScopedTerm.toSource (ScopeCode.forFin 2)) u.solves
+  change ScopedTerm.toSource _ (ScopedTerm.subst _ (ScopedTerm.fromTerm _ _)) =
+    ScopedTerm.toSource _ (ScopedTerm.subst _ (ScopedTerm.fromTerm _ _)) at h
+  rw [SourceDualDescent.toSource_subst_fromTerm, SourceDualDescent.toSource_subst_fromTerm] at h
+  exact h
+
+/-- **A principal unifier as the principal solution of a one-equation family** (support; ledger
+S1.syntax). -/
+def principalFamilyOfUnifier {q : ScopedEquation signature (Fin 2)}
+    (u : ScopedEquation.PrincipalUnifier q) :
+    ScopedEquation.PrincipalFamilySolution (fun _ : Unit => q) :=
+  ⟨u.substitution, fun _ => u.solves, fun η hη => u.principal η (hη ())⟩
+
+theorem jointAt_eq_unscoped (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂))
+    (v : Fin 2) (y : Nat) :
+    jointAt u v y = unscopedSubst (by decide) u.substitution ((ScopeCode.forFin 2).encode v y) :=
+  (unscopedSubst_encode (by decide) u.substitution v y).symm
+
+/-- **Every unifier of the two guards is an instance of the principal one** (support; ledger
+S1.syntax): two substitutions, one for each guard's variables, that make the guards equal factor
+through the principal unifier, scope by scope. -/
+theorem jointAt_principal (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂))
+    {α₁ α₂ : Nat → Term signature} (h : Term.subst α₁ π₁ = Term.subst α₂ π₂) :
+    ∃ μ : Nat → Term signature, (∀ y, α₁ y = Term.subst μ (jointAt u 0 y)) ∧
+      ∀ y, α₂ y = Term.subst μ (jointAt u 1 y) := by
+  have hn : 0 < 2 := by decide
+  let code := ScopeCode.forFin 2
+  let ρ : Nat → Term signature := fun k =>
+    if (ScopeCode.forFinDecode 2 hn k).1 = 0 then α₁ (ScopeCode.forFinDecode 2 hn k).2
+    else α₂ (ScopeCode.forFinDecode 2 hn k).2
+  have hρ₀ : ∀ y, ρ (code.encode 0 y) = α₁ y := fun y => by
+    show (if (ScopeCode.forFinDecode 2 hn (code.encode 0 y)).1 = 0 then _ else _) = _
+    rw [ScopeCode.forFinDecode_encode]
+    rfl
+  have hρ₁ : ∀ y, ρ (code.encode 1 y) = α₂ y := fun y => by
+    show (if (ScopeCode.forFinDecode 2 hn (code.encode 1 y)).1 = 0 then _ else _) = _
+    rw [ScopeCode.forFinDecode_encode]
+    rfl
+  obtain ⟨-, hprin⟩ := principal_unscoped hn (principalFamilyOfUnifier u)
+  obtain ⟨μ, hμ⟩ := hprin ρ fun _ => by
+    show Term.subst ρ ((ScopedTerm.fromTerm 0 π₁).toSource code) =
+      Term.subst ρ ((ScopedTerm.fromTerm 1 π₂).toSource code)
+    rw [ScopedTerm.toSource_fromTerm, ScopedTerm.toSource_fromTerm, Term.subst_rename,
+      Term.subst_rename]
+    simp only [hρ₀, hρ₁]
+    exact h
+  refine ⟨μ, fun y => ?_, fun y => ?_⟩
+  · rw [← hρ₀ y, hμ, jointAt_eq_unscoped]
+    rfl
+  · rw [← hρ₁ y, hμ, jointAt_eq_unscoped]
+    rfl
+
+/-- **One sort context types the unifier's image** (support; ledger S0.universe): for guards of one
+sort under their contexts, the principal unifier sends each sorted variable of either scope into the
+terms of its sort (`SortOracle.principal_typing`, on the one equation). -/
+theorem jointAt_ctx (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂)) {σ : CaseSort S.Base}
+    {Γ₁ Γ₂ : SortCtx S} (h₁ : InT S Γ₁ σ π₁) (h₂ : InT S Γ₂ σ π₂) :
+    ∃ Γ' : SortCtx S, (∀ y s, Γ₁ y = some s → InT S Γ' s (jointAt u 0 y)) ∧
+      ∀ y s, Γ₂ y = some s → InT S Γ' s (jointAt u 1 y) := by
+  have hn : 0 < 2 := by decide
+  let code := ScopeCode.forFin 2
+  let Γun : SortCtx S := fun k =>
+    if (ScopeCode.forFinDecode 2 hn k).1 = 0 then Γ₁ (ScopeCode.forFinDecode 2 hn k).2
+    else Γ₂ (ScopeCode.forFinDecode 2 hn k).2
+  have hΓ₀ : ∀ y, Γun (code.encode 0 y) = Γ₁ y := fun y => by
+    show (if (ScopeCode.forFinDecode 2 hn (code.encode 0 y)).1 = 0 then _ else _) = _
+    rw [ScopeCode.forFinDecode_encode]
+    rfl
+  have hΓ₁ : ∀ y, Γun (code.encode 1 y) = Γ₂ y := fun y => by
+    show (if (ScopeCode.forFinDecode 2 hn (code.encode 1 y)).1 = 0 then _ else _) = _
+    rw [ScopeCode.forFinDecode_encode]
+    rfl
+  let E : Unit → Term signature × Term signature := fun _ =>
+    (Term.rename (code.encode 0) π₁, Term.rename (code.encode 1) π₂)
+  obtain ⟨hσ, hprin⟩ := principal_unscoped hn (principalFamilyOfUnifier u)
+  have hsrc : ∀ (ρ : Nat → Term signature),
+      Term.subst ρ ((ScopedTerm.fromTerm (0 : Fin 2) π₁).toSource code) =
+        Term.subst ρ ((ScopedTerm.fromTerm (1 : Fin 2) π₂).toSource code) ↔
+      Term.subst ρ (E ()).1 = Term.subst ρ (E ()).2 := fun ρ => by
+    rw [ScopedTerm.toSource_fromTerm, ScopedTerm.toSource_fromTerm]
+  obtain ⟨Γ', hΓ'₁, -⟩ := O.principal_typing K E
+    (fun _ => ⟨σ, inT_rename h₁ hΓ₀, inT_rename h₂ hΓ₁⟩)
+    (σ := unscopedSubst hn u.substitution) (fun _ => (hsrc _).mp (hσ ()))
+    (fun ρ hρ => hprin ρ fun _ => (hsrc ρ).mpr (hρ ()))
+  refine ⟨Γ', fun y s hy => ?_, fun y s hy => ?_⟩
+  · rw [jointAt_eq_unscoped]
+    exact hΓ'₁ _ s ((hΓ₀ y).trans hy) (hinh s)
+  · rw [jointAt_eq_unscoped]
+    exact hΓ'₁ _ s ((hΓ₁ y).trans hy) (hinh s)
+
+variable {i o' : StableSite}
+
+theorem jointStar_ray_zero (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂))
+    (t₁ t₂ : Term signature) :
+    (jointStar i o' u t₁ t₂).2 ⟨0, show 0 < 2 by decide⟩ =
+      LocalisedStellar.siteRay true i (Term.subst (jointAt u 0) π₁) := by
+  show LocalisedStellar.siteRay true i (unifiedTerm u 0 π₁) = _
+  rw [unifiedTerm_eq]
+
+theorem jointStar_ray_one (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂))
+    (t₁ t₂ : Term signature) :
+    (jointStar i o' u t₁ t₂).2 ⟨1, show 1 < 2 by decide⟩ =
+      LocalisedStellar.siteRay false o' (pairTerm (Term.subst (jointAt u 0) t₁)
+        (Term.subst (jointAt u 1) t₂)) := by
+  show LocalisedStellar.siteRay false o' (pairTerm (unifiedTerm u 0 t₁) (unifiedTerm u 1 t₂)) = _
+  rw [unifiedTerm_eq, unifiedTerm_eq]
+
+theorem jointStar_ray_cases (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂))
+    (t₁ t₂ : Term signature) (j : Fin (jointStar i o' u t₁ t₂).1) :
+    (j.val = 0 ∧ (jointStar i o' u t₁ t₂).2 j =
+        LocalisedStellar.siteRay true i (Term.subst (jointAt u 0) π₁)) ∨
+      (j.val = 1 ∧ (jointStar i o' u t₁ t₂).2 j =
+        LocalisedStellar.siteRay false o' (pairTerm (Term.subst (jointAt u 0) t₁)
+          (Term.subst (jointAt u 1) t₂))) := by
+  match j with
+  | ⟨0, _⟩ => exact .inl ⟨rfl, jointStar_ray_zero u t₁ t₂⟩
+  | ⟨1, _⟩ => exact .inr ⟨rfl, jointStar_ray_one u t₁ t₂⟩
+
+/-- **A joint star has the shape of an arrow from `i` to `o'`** (support; ledger S0.sequent): its
+two rays, `+i` and `−o'`. -/
+theorem starShape_jointStar (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂))
+    (t₁ t₂ : Term signature) : StarShape i [o'] (jointStar i o' u t₁ t₂) := by
+  refine ⟨fun {j c ℓ w} hj => ?_, ⟨⟨0, show 0 < 2 by decide⟩, _, jointStar_ray_zero u t₁ t₂⟩,
+    fun o ho => ?_, fun {j j' c ℓ w w'} hj hj' => ?_⟩
+  · rcases jointStar_ray_cases u t₁ t₂ j with ⟨-, he⟩ | ⟨-, he⟩ <;> rw [he] at hj <;>
+      obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hj
+    · exact .inl ⟨rfl, rfl⟩
+    · exact .inr ⟨rfl, List.mem_singleton.mpr rfl⟩
+  · rw [List.mem_singleton.mp ho]
+    exact ⟨⟨1, show 1 < 2 by decide⟩, _, jointStar_ray_one u t₁ t₂⟩
+  · rcases jointStar_ray_cases u t₁ t₂ j with ⟨h₁, he⟩ | ⟨h₁, he⟩ <;>
+      rcases jointStar_ray_cases u t₁ t₂ j' with ⟨h₂, he'⟩ | ⟨h₂, he'⟩
+    · exact Fin.ext (h₁.trans h₂.symm)
+    · rw [he] at hj
+      rw [he'] at hj'
+      exact absurd ((LocalisedStellar.siteRay_inj hj).1.trans
+        (LocalisedStellar.siteRay_inj hj').1.symm) (by decide)
+    · rw [he] at hj
+      rw [he'] at hj'
+      exact absurd ((LocalisedStellar.siteRay_inj hj).1.trans
+        (LocalisedStellar.siteRay_inj hj').1.symm) (by decide)
+    · exact Fin.ext (h₁.trans h₂.symm)
+
+end Joint
+
 end TranscendentalSyntax.MLL.CaseTyped
