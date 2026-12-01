@@ -76,8 +76,8 @@ the plan's labels (§0).
 **What is not claimed.**
 - That the arrows are the classes of all the members of `⊢ A^⊥, B`: they are those of the
   case-defined arrows, though every member satisfying the copy law is `≃_c` to one
-  (`CaseTyped.Members`), and members that are not functional compose only into total relations
-  (GC's `Ex_sl`, not here).
+  (`CaseTyped.Members`); members that are not functional compose, under GC's `Ex_sl`, into total
+  relations, which is not here.
 - Finite nonempty sets as objects: the objects are generated types, syntax; `(1 + 1) + 1` and
   `1 + (1 + 1)` are two of them (`sumAssoc_isomorphic`). The comparison is an equivalence through
   its essential surjectivity, not an isomorphism of categories, and no inverse functor is built.
