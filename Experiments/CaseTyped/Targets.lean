@@ -335,9 +335,9 @@ def equivCIffRel : Prop :=
 
 /-- **D1-c, its second half: every nonempty partial map `V_A ⇀ Real⁺(B)` is the relation of a
 candidate** (target, proved in `CaseTyped.Realisation`: `partialMapsRealised_holds`, by DT's ground
-split; ledger G1.rel; DT report l. 16, "Real⁺(B) = {⟦t⟧ : t ∈ T_B}", and §1.5,
-ll. 221–222, Corollary D1-c: "Member classes correspond to total maps V_A → Real⁺(B), realised by
-ground splits with t_c chosen so that ⟦t_c⟧ = φ(c). Candidate classes correspond to partial maps";
+split; ledger G1.rel; DT report l. 16, "Real⁺(B) = {⟦t⟧ : t ∈ T_B}", and §1.5, ll. 221–222,
+Corollary D1-c: "Member classes correspond to total maps V_A → Real⁺(B), realised by ground splits
+with t_c chosen so that ⟦t_c⟧ = φ(c). Candidate classes correspond to partial maps";
 DT/GC record 7236434619 §1; VDT report, claim 3, ll. 152–182; the review of #488, §3, "P2 /
 next-target correction"): between generated types, at `{i : A, o : B}`, every nonempty partial map
 from `V_A` to DT's `Real⁺(B)` is the relation `R_f` of a non-empty R_c-shaped candidate `f`.
@@ -359,8 +359,9 @@ For total maps the distinction disappears, every generated type being inhabited.
 *What is not claimed.* That the candidates' classes are the hom-sets of `M_c^gen`, fullness, or
 composition (the review of #488, §3): which constellations are the members of `⊢ A^⊥, B` is D1-a,
 and IC6 is stated on `RcAdmissible`. With D1-b (`equivCIffRel`) and D1-c's first half, this makes
-`f ↦ R_f` a one-to-one correspondence of candidate classes with the nonempty partial maps, not of
-the arrows. Nor that `Real⁺(B)` is every nonempty set of closed values of `B`: it is not
+`f ↦ R_f` a one-to-one correspondence of candidate classes with the nonempty partial maps
+(`candidateClasses_correspond`, in `CaseTyped.Realisation`), not of the arrows. Nor that
+`Real⁺(B)` is every nonempty set of closed values of `B`: it is not
 (`Fixtures.fixtureAntiDiagonal`). -/
 def partialMapsRealised : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
