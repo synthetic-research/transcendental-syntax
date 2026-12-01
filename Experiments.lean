@@ -29,6 +29,7 @@ import Experiments.CaseTyped.InternalCompleteness
 import Experiments.CaseTyped.PointBiorthogonals
 import Experiments.CaseTyped.ArrowRelations
 import Experiments.CaseTyped.JointRelations
+import Experiments.CaseTyped.CopyLaw
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

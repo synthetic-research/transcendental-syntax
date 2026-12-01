@@ -113,6 +113,98 @@ theorem jointRel_singleton_iff {o : StableSite} (hf : ArrowShape i o Φ) (v : Na
         rfl
       rw [hf.payload_eq h' hk₁, ht]
 
+/-- **The shape, star by star** (support; ledger S0.sequent): every site ray of the star is a `+`
+ray at `i` or a `−` ray at a site of `os`, the star holds one of each, and one ray of each signed
+site. -/
+structure StarShape (i : StableSite) (os : List StableSite) (s : RawStar signature) : Prop where
+  /-- The site rays: `+` at the input, `−` at an output. -/
+  sign : ∀ {j : Fin s.1} {c : Bool} {ℓ : StableSite} {u : Term signature},
+    s.2 j = LocalisedStellar.siteRay c ℓ u → (c = true ∧ ℓ = i) ∨ (c = false ∧ ℓ ∈ os)
+  /-- An input ray. -/
+  input : ∃ (j : Fin s.1) (π : Term signature), s.2 j = LocalisedStellar.siteRay true i π
+  /-- A ray at every output. -/
+  output : ∀ o ∈ os, ∃ (j : Fin s.1) (t : Term signature),
+    s.2 j = LocalisedStellar.siteRay false o t
+  /-- One ray of each signed site. -/
+  uniq : ∀ {j j' : Fin s.1} {c : Bool} {ℓ : StableSite} {u u' : Term signature},
+    s.2 j = LocalisedStellar.siteRay c ℓ u → s.2 j' = LocalisedStellar.siteRay c ℓ u' → j = j'
+
+/-- **A constellation whose stars have the shape has it** (support; ledger S0.sequent). -/
+theorem JointShape.of_starShape (h : ∀ k s, Φ k = some s → StarShape i os s) :
+    JointShape i os Φ where
+  sign {k p c ℓ u} hr := by
+    cases hk : Φ k with
+    | none =>
+        unfold RawConstellation.rayRef at hr
+        rw [hk] at hr
+        cases hr
+    | some s =>
+        rw [rayRef_eq_rayAt hk] at hr
+        obtain ⟨j, hj, -⟩ := exists_of_starRayAt hr
+        exact (h k s hk).sign hj
+  input k hk := by
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨j, π, hj⟩ := (h k s hs).input
+    exact ⟨j.val, π, by rw [rayRef_eq_rayAt hs, starRayAt_val, hj]⟩
+  output k hk o ho := by
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨j, t, hj⟩ := (h k s hs).output o ho
+    exact ⟨j.val, t, by rw [rayRef_eq_rayAt hs, starRayAt_val, hj]⟩
+  uniq {k p p' c ℓ u u'} hr hr' := by
+    cases hk : Φ k with
+    | none =>
+        unfold RawConstellation.rayRef at hr
+        rw [hk] at hr
+        cases hr
+    | some s =>
+        rw [rayRef_eq_rayAt hk] at hr hr'
+        obtain ⟨j, hj, rfl⟩ := exists_of_starRayAt hr
+        obtain ⟨j', hj', rfl⟩ := exists_of_starRayAt hr'
+        rw [(h k s hk).uniq hj hj']
+
+/-- **The shape is kept by variants** (support; ledger S0.sequent): a reindexing of the rays and a
+permutation of the variables keep each ray's sign and site. -/
+theorem StarShape.variant {s s' : RawStar signature} (h : StarShape i os s) (hv : s.Variant s') :
+    StarShape i os s' := by
+  obtain ⟨π, ρ, hρ⟩ := hv
+  have back : ∀ j', s'.2 j' = Term.rename ρ.forward (s.2 (π.backward j')) := fun j' => by
+    rw [hρ, π.rightInv]
+  refine ⟨fun {j' c ℓ u} hj' => ?_, ?_, fun o ho => ?_, fun {j₁ j₂ c ℓ u₁ u₂} h₁ h₂ => ?_⟩
+  · rw [back] at hj'
+    exact h.sign (eq_siteRay_of_rename hj')
+  · obtain ⟨j, π₀, hj⟩ := h.input
+    refine ⟨π.forward j, Term.rename ρ.forward π₀, ?_⟩
+    rw [← hρ, hj, LocalisedStellar.rename_siteRay]
+  · obtain ⟨j, t, hj⟩ := h.output o ho
+    refine ⟨π.forward j, Term.rename ρ.forward t, ?_⟩
+    rw [← hρ, hj, LocalisedStellar.rename_siteRay]
+  · rw [back] at h₁ h₂
+    have e := h.uniq (eq_siteRay_of_rename h₁) (eq_siteRay_of_rename h₂)
+    rw [← π.rightInv j₁, ← π.rightInv j₂, e]
+
+variable (S) in
+/-- **A star's joint tuples are kept by variants** (support; ledger S0.sequent): the sort context
+and the closed substitution are renamed with the variables. -/
+theorem StarJointRel.variant {s s' : RawStar signature} (hv : s.Variant s')
+    {v : Nat → Term signature} (h : StarJointRel S L i os s v) : StarJointRel S L i os s' v := by
+  obtain ⟨π, ρ, hρ⟩ := hv
+  obtain ⟨Γ, hΓ, σ, hσ, hin, hout⟩ := h
+  have back : ∀ j', s'.2 j' = Term.rename ρ.forward (s.2 (π.backward j')) := fun j' => by
+    rw [hρ, π.rightInv]
+  have hsub' : ∀ u : Term signature,
+      Term.subst (fun z => σ (ρ.backward z)) u = Term.subst σ (Term.rename ρ.backward u) :=
+    fun u => (Term.subst_rename u ρ.backward σ).symm
+  refine ⟨fun z => Γ (ρ.backward z), fun j' => ?_, fun z => σ (ρ.backward z),
+    fun z s₀ hz => hσ _ s₀ hz, fun j' π' hj' => ?_, fun n hn j' t hj' => ?_⟩
+  · rw [back]
+    exact (hΓ _).rename ρ
+  · rw [back] at hj'
+    rw [hsub']
+    exact hin _ _ (eq_siteRay_of_rename hj')
+  · rw [back] at hj'
+    rw [hsub']
+    exact hout n hn _ _ (eq_siteRay_of_rename hj')
+
 end Relation
 
 /-! ## Two constellations of the shape against one test: the correspondence of their tuples -/
@@ -444,8 +536,8 @@ theorem exists_starGround_of_starJointRel (hcti : L.IsCaseTyped i)
 /-- **A ground tuple of a star is one of a star of a constellation with a larger joint relation**
 (support; ledger S0.psh; DT report §1.5, step 4, "the count depends on f only through Graph(f)",
 with several outputs): the tuple's payloads at the input and the outputs are a tuple of the first
-constellation's joint relation (`starJointRel_of_starGround`), so of the second's, which some star of
-it realises (`exists_starGround_of_starJointRel`), with the same ground site rays. -/
+constellation's joint relation (`starJointRel_of_starGround`), so of the second's, which some star
+of it realises (`exists_starGround_of_starJointRel`), with the same ground site rays. -/
 theorem groundPortRel_joint_transfer (hcti : L.IsCaseTyped i) (hcto : ∀ o ∈ os, L.IsCaseTyped o)
     {Φ Ψ : RawConstellation signature} (hΦ : JointShape i os Φ) (hΨ : JointShape i os Ψ)
     (hΦT : Typed S L Φ) (hΨT : Typed S L Ψ)
