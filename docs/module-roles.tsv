@@ -450,6 +450,10 @@ Experiments.CaseTyped.Ramsey	X
 Experiments.CaseTyped.Exactness	X
 Experiments.CaseTyped.JointRelations	X
 Experiments.CaseTyped.CopyLaw	X
+Experiments.CaseTyped.FreshVariables	X
+Experiments.CaseTyped.FreshNormalisation	X
+Experiments.CaseTyped.DeterminacyCriterion	X
+Experiments.CaseTyped.DeterminacyCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

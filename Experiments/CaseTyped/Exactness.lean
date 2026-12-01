@@ -119,8 +119,10 @@ gluing, the plane, the linear patterns and their guards (G3.exact). Supplied her
 a test of points, the lists of such a test, the consumer beside a blank star, `pairTerm_inj`,
 `eq_unitTerm_of_isValue_one`), and through it `CaseTyped.CoPoints` (the families of consumers,
 `instanceSet_of_unifiable`), `CaseTyped.ConsumerTests` (Lemma B's normal form and count),
-`CaseTyped.Grounding` (sort oracles) and `CaseTyped.RelationalInvariance` (`InTWith.subst`,
-`eq_of_subst_eq_of_hasVar`); and `CaseTyped.Ramsey`, for Ramsey's theorem for triangles. It needs
+`CaseTyped.Grounding` (sort oracles, and `InTWith.subst`, moved there from
+`CaseTyped.RelationalInvariance` in the layering follow-up after D4) and
+`CaseTyped.RelationalInvariance` (`eq_of_subst_eq_of_hasVar`); and `CaseTyped.Ramsey`, for Ramsey's
+theorem for triangles. It needs
 nothing of `CaseTyped.InternalCompleteness`, so it imports `CaseTyped.PointBiorthogonals` instead,
 as the brief allows.
 -/

@@ -52,11 +52,25 @@ when it has a sorted ground solution. RIT (F2) and the tree lemma (F3) build on 
   principal solution of a family of `T_τ`-equations (or R00 equations), sorted by one context with
   Z2, sends a variable of sort `τ` to a term of `T_τ`'s shape whose every variable sits at an
   inhabited sort. F1 does not use it.
-- *The API for F2 and F3.* The edge-wise reading (`LinkDiagram.edgeHolds_iff_payloads`: an edge
-  holds iff its two rays' ground payloads are equal); restriction along a map, to a subdiagram in
-  particular (`LinkDiagram.Solves.comap`, `LinkDiagram.SortedGroundSolution.comap`); and extension
-  along a map, as along a new vertex (`LinkDiagram.Solves.extend`,
+- *The API for F2 and later modules.* The edge-wise reading (`LinkDiagram.edgeHolds_iff_payloads`:
+  an edge holds iff its two rays' ground payloads are equal); restriction along a map, to a
+  subdiagram in particular (`LinkDiagram.Solves.comap`, `LinkDiagram.SortedGroundSolution.comap`);
+  and extension along a map, as along a new vertex (`LinkDiagram.Solves.extend`,
   `LinkDiagram.SortedGroundSolution.extend`).
+- *Moved out*, in the layering follow-up after D4 (the review of #481, §4): four structural helpers
+  that were proved here and that F3 used, so that F3 need not import F1. `payload_of_rayTyped` is
+  in `CaseTyped.Constellations`, `typed_pairUnion` in `CaseTyped.Bundles`, and
+  `LinkDiagram.endRay` with `LinkDiagram.rayRef_endPort` in `CaseTyped.Diagrams`, their lowest
+  owners; this module uses them from there.
+- *Moved in*, in the same follow-up (the review of #490: "Move the … grounding-preserves-values
+  lemmas to their actual foundational owners"): *grounding keeps values*. A value is fixed by the
+  sort projection at its sort (`SortOracle.project_of_isValue`), so the sorted grounding keeps a
+  value that a substitution already sends a term to (`SortOracle.subst_sortedGrounding_of_isValue`),
+  both from `CaseTyped.CopyLaw`; and a closed sorted substitution sends a term of `T_τ` to a value
+  of `τ` (`isValue_subst_of_closedSorted`, from `CaseTyped.JointRelations`), through
+  `InTWith.subst` (substituting terms of the right sorts keeps a term in its language), which moved
+  here from `CaseTyped.RelationalInvariance` with it: its proof rests on this module's
+  `subst_unitTerm`, `subst_pairTerm` and `subst_baseTerm`, and eight later modules use it.
 
 **The hypotheses of each direction.**
 - (⇐): none. No typing, sorting, Z2, `BasesInhabited` or `HMGU`.
@@ -117,8 +131,9 @@ of its own in the synthesis's §4.
 
 **Imports.** `CaseTyped.Shadows`, for `PairUniverse` (B12, the pairs whose diagrams the pole
 counts); through it the diagram layer (`LinkDiagram`, `PairDiagram`, `LinkDiagram.equation`,
-`LinkDiagram.Correct`), the typed duality `DualC` and `pairUnion`, the typing (`RayTyped`,
-`StarTyped`, `Typed`, `R00Payload`), the term languages and values (`InTWith`, `InT`, `IsValue`,
+`LinkDiagram.Correct`, `LinkDiagram.endRay`), the typed duality `DualC` and `pairUnion` with
+`typed_pairUnion`, the typing (`RayTyped`, `StarTyped`, `Typed`, `R00Payload`,
+`payload_of_rayTyped`), the term languages and values (`InTWith`, `InT`, `IsValue`,
 `ClosedSorted`, `SortInhabited`) and the encoding; and from the main library `ScopedTerm`,
 `ScopeCode.forFin`, `SourceDualDescent.toSource_subst_fromTerm`, `Term.varList` and
 `Term.Ground`.
@@ -509,6 +524,20 @@ theorem InTWith.congr_vars {V V' : Nat → CaseSort S.Base → Prop} {τ : CaseS
   | @base c us _ ih =>
       exact fun hV => .base fun i => ih i fun x s hx =>
         hV x s ⟨⟨0, lt_arity_of_six_le (six_le_baseSymbol _)⟩, hasVar_argsTerm _ us i hx⟩
+
+/-- **Substituting terms of the right sorts keeps a term in its language** (support; ledger
+S0.sorts): if `ζ` sends each variable allowed by `V` at sort `s` into `T_s` under `V'`, then `ζ`
+sends `T_τ` under `V` into `T_τ` under `V'`. -/
+theorem InTWith.subst {V V' : Nat → CaseSort S.Base → Prop} {τ : CaseSort S.Base}
+    {t : Term signature} (h : InTWith S V τ t) {ζ : Nat → Term signature}
+    (hζ : ∀ x s, V x s → InTWith S V' s (ζ x)) : InTWith S V' τ (Term.subst ζ t) := by
+  induction h with
+  | var hv => exact hζ _ _ hv
+  | unit => rw [subst_unitTerm]; exact .unit
+  | inl _ ih => exact .inl ih
+  | inr _ ih => exact .inr ih
+  | pair _ _ ih₁ ih₂ => rw [subst_pairTerm]; exact .pair ih₁ ih₂
+  | base _ ih => rw [subst_baseTerm]; exact .base ih
 
 /-- **Values are closed** (support; ledger S0.pres). -/
 theorem ground_of_isValue {τ : CaseSort S.Base} {v : Term signature} (h : IsValue S τ v) :
@@ -910,16 +939,6 @@ theorem sortInhabited_of_rayTyped {L : Location S} {Γ : SortCtx S} {r : Term si
   · rw [hpad.2.1 x hx] at hs
     cases hs
 
-/-- **The payload of a typed site ray** (support; ledger S0.universe): in `T_τ` at a site of sort
-`τ`, an R00 payload at an R00 site. -/
-theorem payload_of_rayTyped {L : Location S} {Γ : SortCtx S} {b : Bool} {ℓ : StableSite}
-    {t : Term signature} (h : RayTyped S L Γ (LocalisedStellar.siteRay b ℓ t)) :
-    (∃ τ, L.sortAt ℓ = some τ ∧ InT S Γ τ t) ∨ (L.sortAt ℓ = none ∧ R00Payload S Γ t) := by
-  rcases h with ⟨b', ℓ', t', he, -, hsort⟩ | hpad
-  · obtain ⟨-, rfl, rfl⟩ := LocalisedStellar.siteRay_inj he
-    exact hsort
-  · exact absurd hpad.1 LocalisedStellar.siteRay_not_plain
-
 /-- **The variables of a star** (support; ledger S0.universe). -/
 def starVars (s : RawStar signature) : List Nat :=
   (List.finRange s.1).flatMap fun i => (s.2 i).varList
@@ -1215,6 +1234,40 @@ theorem inTWith_of_principal (O : SortOracle S) {Γ : SortCtx S} {κ : Type}
 
 end SortOracle
 
+/-! ## Grounding keeps values
+
+A value is fixed by the sort projection at its sort (`SortOracle.project_of_isValue`), so the sorted
+grounding of a substitution keeps a value it already sends a term to
+(`SortOracle.subst_sortedGrounding_of_isValue`); and a closed sorted substitution sends a term of
+`T_τ` to a value of `τ` (`isValue_subst_of_closedSorted`, through `InTWith.subst`). Proved in
+`CaseTyped.CopyLaw` and `CaseTyped.JointRelations`, and moved here, beside the projection and the
+sorted grounding, in the layering follow-up after D4 (the review of #490). -/
+
+/-- **A value is fixed by the sort projection at its sort** (support; ledger S0.pres). -/
+theorem SortOracle.project_of_isValue (O : SortOracle S) (d : CaseSort S.Base → Term signature)
+    {τ : CaseSort S.Base} {v : Term signature} (h : IsValue S τ v) :
+    O.project d v (.sort τ) = v := by
+  have e := O.project_subst d (Γ := fun _ => none) (θ := Term.var) (ζ := Term.var)
+    (fun _ _ hx => by cases hx) (isValue_iff_inT_none.mp h)
+  rw [Term.subst_var] at e
+  exact e.symm
+
+/-- **The sorted grounding of a substitution keeps a value it sends a term to** (support; ledger
+S0.pres): for `t ∈ T_τ` under `Γ`, if `ξ t` is a value of `τ`, the sorted grounding sends `t` to
+it. -/
+theorem SortOracle.subst_sortedGrounding_of_isValue (O : SortOracle S) {Γ : SortCtx S}
+    {ξ : Nat → Term signature} {τ : CaseSort S.Base} {t : Term signature} (ht : InT S Γ τ t)
+    (hv : IsValue S τ (Term.subst ξ t)) :
+    Term.subst (O.sortedGrounding Γ ξ) t = Term.subst ξ t := by
+  rw [O.subst_sortedGrounding_of_inT ht, O.project_of_isValue O.dflt hv]
+
+/-- **A closed sorted substitution sends a term of `T_τ` to a value of `τ`** (support; ledger
+S0.pres). -/
+theorem isValue_subst_of_closedSorted {Γ : SortCtx S} {σ : Nat → Term signature}
+    (hσ : ClosedSorted S Γ σ) {τ : CaseSort S.Base} {t : Term signature} (ht : InT S Γ τ t) :
+    IsValue S τ (Term.subst σ t) :=
+  InTWith.subst ht fun z s' hz => hσ z s' hz.1
+
 /-! ## Diagrams: correctness as a sorted ground solution -/
 
 /-- **Substituting closed-off unscoped images into a scoped copy** (support; ledger S0.psh): every
@@ -1226,15 +1279,6 @@ theorem scopedSubst_fromTerm_tagged {ι : Type} (r : ι → ι) (ξ : ι → Nat
   | .var _ => rfl
   | .app h args => congrArg (ScopedTerm.app h)
       (funext fun i => scopedSubst_fromTerm_tagged r ξ w (args i))
-
-/-- **The union of two typed constellations is typed** (support; ledger S0.universe). -/
-theorem typed_pairUnion {L : Location S} {M T : RawConstellation signature} (hM : Typed S L M)
-    (hT : Typed S L T) : Typed S L (pairUnion M T) := by
-  intro k s hk
-  unfold pairUnion RawConstellation.disjointUnion at hk
-  split at hk
-  · exact hM _ _ hk
-  · exact hT _ _ hk
 
 namespace LinkDiagram
 
@@ -1396,26 +1440,9 @@ theorem correct_iff_groundCorrect (O : SortOracle S) {L : Location S}
 
 /-! ### Maps of diagrams: restriction and extension -/
 
-/-- **The ray at an end of an edge** (support; ledger S0.psh): its source ray for `false`, its
-target ray for `true`. -/
-def endRay (e : Fin δ.graph.edgeCount) : Bool → Term signature
-  | false => (δ.map.edge e).left.value
-  | true => (δ.map.edge e).right.value
-
-theorem rayRef_endPort (e : Fin δ.graph.edgeCount) (b : Bool) :
-    X.rayRef (δ.map.vertex (δ.map.endPort e b).vertex) (δ.map.endPort e b).position =
-      some (δ.endRay e b) := by
-  cases b
-  · show X.rayRef (δ.map.vertex (δ.graph.source e)) (δ.map.edge e).left.index.val =
-      some (δ.map.edge e).left.value
-    rw [← δ.map.preservesSource e]
-    exact IndexedRay.rayRef_eq _
-  · show X.rayRef (δ.map.vertex (δ.graph.target e)) (δ.map.edge e).right.index.val =
-      some (δ.map.edge e).right.value
-    rw [← δ.map.preservesTarget e]
-    exact IndexedRay.rayRef_eq _
-
-/-- **The uncoloured ray at an end, under its vertex's substitution** (support; ledger S0.psh). -/
+/-- **The uncoloured ray at an end, under its vertex's substitution** (support; ledger S0.psh). The
+ray is `LinkDiagram.endRay`, which moved to `CaseTyped.Diagrams` with `LinkDiagram.rayRef_endPort`.
+-/
 def endTerm (ξ : Fin δ.graph.vertexCount → Nat → Term signature) (e : Fin δ.graph.edgeCount)
     (b : Bool) : Term signature :=
   Term.subst (ξ (δ.map.endPort e b).vertex) (Term.underlying (δ.endRay e b))

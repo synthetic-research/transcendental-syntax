@@ -50,6 +50,13 @@ own and that F1 left open.
   saturated diagram has a chain solution (`SiteChain.exists_chainSolves`). No choice.
 - *Principal solutions read unscoped* (`principal_unscoped`): a principal solution of scoped
   equations, read through `ScopeCode.forFin`, is a principal solution of the reified equations.
+  Vertex by vertex (`LinkDiagram.solutionAt`, in `CaseTyped.Execution`), it solves the diagram's
+  equations (`LinkDiagram.solves_solutionAt`) and every solution factors through it
+  (`LinkDiagram.exists_eq_subst_solutionAt`).
+- *The free ports of a saturated diagram of a site chain* (`SiteChain.portUsed_iff`,
+  `SiteChain.mem_freePorts_iff`): the used ports are the chain's ports. A solution slot by slot
+  solves such a diagram (`SiteChain.solves_of_joins`), and a solution equates facing ports
+  (`SiteChain.eq_of_solves`).
 - *Every output star is typed* (`SiteChain.outputStar_starTyped`), for a sorted site chain, every
   correct saturated diagram and every principal solution of its equations; typing is kept by
   variants (`StarTyped.variant`).
@@ -58,6 +65,26 @@ own and that F1 left open.
   every choice of representatives and of principal solutions that `IsExecution` admits, has finite
   support (`SiteChain.supportBelow_of_execution`) and, for a sorted chain, is typed
   (`SiteChain.typed_of_execution`).
+
+**In the layering follow-up after D4** (the review of #486). The generated types' inhabitedness,
+which the chain executions at `genSignature` ask, was proved here as `genSortInhabited` and in
+`CaseTyped.CoPoints` as `sortInhabited_gen`, the same statement; one definition remains,
+`sortInhabited_gen`, in `CaseTyped.Sorts`, the owner of `genSignature`, with this module's
+choice-free proof, and this module does not import `CaseTyped.CoPoints`. `SortCode` and
+`SortOracle.principal_typing` stay here: the review moves them to F1's `CaseTyped.Grounding` only
+for a consumer outside this module's import closure, and every module that uses them
+(`CaseTyped.CopyLawExecutions`, `CaseTyped.CopyLaw`) imports this one.
+
+**And after the review of #490**, which moves "the generic free-port, scoped solution factorisation
+and grounding-preserves-values lemmas to their actual foundational owners": the factorisation of
+a diagram's solutions through its principal one (`LinkDiagram.solves_solutionAt`,
+`LinkDiagram.exists_eq_subst_solutionAt`) and the free ports of a site chain's diagrams
+(`SiteChain.portUsed_iff` and its kin) moved here from `CaseTyped.CopyLaw`, beside
+`principal_unscoped` and `SiteChain`; the lemmas they rest on that are about lower notions went
+lower: `LinkDiagram.solutionAt` and the output star's ports to `CaseTyped.Execution`, the free ports
+of any diagram to `CaseTyped.Diagrams`, with this module's
+`LinkDiagram.not_portUsed_of_mem_freePorts`, the half of `LinkDiagram.mem_freePorts` that it
+proved.
 
 **Source contract.** The regime's sources, on the evidence branch `research/c3-judgment-evidence` at
 934b2761, cited by the plan's labels (§0), and the #58 records by comment id.
@@ -90,7 +117,8 @@ taken: a set of naturals with at most one element has no bound without excluded 
 mentions `LocalisedStellar.freezeRay`, which decides by excluded middle, so
 `SiteChain.outputStar_starTyped`, `SiteChain.exists_execution`, `SiteChain.typed_of_execution` and
 `SiteChain.memberUniverse_of_execution` use it. `SortOracle.principal_typing`, the site-chain
-lemmas up to `SiteChain.exists_chainDiagram` and `principal_unscoped` use none.
+lemmas up to `SiteChain.exists_chainDiagram`, `principal_unscoped`, and the lemmas moved here from
+`CaseTyped.CopyLaw` (the factorisation and the site chain's free ports) use none.
 
 **Ledger** (plan §4). Scope: base. Support, proved: every declaration here, given the supplied ids
 it rests on (`docs/case-typed-ledger.tsv`): S0.sorts and S0.pres for the typing lemma, S0.psh and
@@ -99,12 +127,14 @@ here: nothing. Generated here: nothing; `copyLawExecutions_holds` (G1.D4) is in
 `CaseTyped.CopyLawExecutions`.
 
 **Imports.** `CaseTyped.RelationalInvariance`, for the substitution lemmas on terms
-(`InTWith.subst`, `plainTerm_subst`, `noGenCtor_subst`, `exists_hasVar_of_hasVar_subst`,
+(`plainTerm_subst`, `noGenCtor_subst`, `exists_hasVar_of_hasVar_subst`,
 `subst_eq_of_underlying_siteRay`, `rayRef_eq_rayAt`, `starRayAt_val`), and through it F1's
 `CaseTyped.Grounding` (`SortOracle`, `SortOracle.project`, `SortOracle.inTWith_of_principal`,
-`LinkDiagram.solves_of_correct`, `LinkDiagram.edgeHolds_iff_endTerm`); `CaseTyped.Execution`, for
-`IsExecution`, `HMGU` and the output stars, with `ScopedEquation.PrincipalFamilySolution` and
-`FinitePrincipalMGUExistence` in its import closure.
+`InTWith.subst`, `LinkDiagram.Solves`, `LinkDiagram.solves_of_correct`,
+`LinkDiagram.edgeHolds_iff_endTerm`); `CaseTyped.Execution`, for `IsExecution`, `HMGU`, the output
+stars and `LinkDiagram.solutionAt`, with `ScopedEquation.PrincipalFamilySolution` and
+`FinitePrincipalMGUExistence` in its import closure; through both `CaseTyped.Diagrams`'
+`LinkDiagram.mem_freePorts`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -180,11 +210,6 @@ def SortCode.gen : SortCode genSignature where
   decode := genSortDecode
   decode_code := genSortDecode_code
   decode_var _ := rfl
-
-/-- **Every generated type is inhabited** (support; ledger S0.sorts): `genSignature` has no base
-sort. -/
-theorem genSortInhabited (τ : CaseSort genSignature.Base) : SortInhabited genSignature τ :=
-  sortInhabited_of_bases (fun b => nomatch (b : Empty)) τ
 
 namespace SortOracle
 
@@ -1053,6 +1078,77 @@ theorem exists_chainDiagram (hn : 0 < C.n) {c : Nat → Nat} (hc : C.Choice c)
 
 end SiteChain
 
+/-! ## The free ports of a saturated diagram of a site chain
+
+Its used ports are the chain's ports (`SiteChain.portUsed_iff`), so its free ports are the other
+ports (`SiteChain.mem_freePorts_iff`); a solution slot by slot solves it
+(`SiteChain.solves_of_joins`), and a solution equates facing ports (`SiteChain.eq_of_solves`).
+Proved in `CaseTyped.CopyLaw` and moved here, beside `SiteChain`, in the layering follow-up after D4
+(the review of #490). -/
+
+namespace SiteChain
+
+variable {X : RawConstellation signature} {C : SiteChain X}
+
+/-- **In a saturated diagram of a site chain, the used ports are the chain's ports** (support;
+ledger S0.exec): every edge joins a right port to a left port (`link_cases`), and saturation uses
+every port (`linkable_rPort`, `linkable_lPort`). -/
+theorem portUsed_iff {δ : LinkDiagram X DualD} (hsat : δ.Saturated)
+    {v : Fin δ.graph.vertexCount} {p : Nat} :
+    δ.PortUsed v p ↔ (∃ t, C.RPort (δ.map.vertex v) p t) ∨ ∃ t, C.LPort (δ.map.vertex v) p t := by
+  constructor
+  · rintro ⟨e, b, he⟩
+    obtain ⟨u, w, hsl, b', p', q', h₁, h₂, hR, hL⟩ := C.exists_joins δ e
+    by_cases hb : b = b'
+    · subst hb
+      rw [he] at h₁
+      obtain ⟨rfl, rfl⟩ := RayPort.mk.inj h₁
+      exact .inl hR
+    · have hb' : b = !b' := by cases b <;> cases b' <;> simp_all
+      rw [hb'] at he
+      rw [he] at h₂
+      obtain ⟨rfl, rfl⟩ := RayPort.mk.inj h₂
+      exact .inr hL
+  · rintro (⟨t, hR⟩ | ⟨t, hL⟩)
+    · exact hsat _ (C.linkable_rPort δ hR)
+    · exact hsat _ (C.linkable_lPort δ hL)
+
+/-- **A free port of a saturated diagram of a site chain is no chain port** (support; ledger
+S0.exec). -/
+theorem mem_freePorts_iff {δ : LinkDiagram X DualD} (hsat : δ.Saturated) {q : δ.Port} :
+    q ∈ δ.freePorts ↔ (∀ t, ¬ C.RPort (δ.map.vertex q.1) q.2.val t) ∧
+      ∀ t, ¬ C.LPort (δ.map.vertex q.1) q.2.val t := by
+  rw [δ.mem_freePorts, portUsed_iff hsat]
+  constructor
+  · intro h
+    exact ⟨fun t ht => h (.inl ⟨t, ht⟩), fun t ht => h (.inr ⟨t, ht⟩)⟩
+  · rintro ⟨h₁, h₂⟩ (⟨t, ht⟩ | ⟨t, ht⟩)
+    · exact h₁ t ht
+    · exact h₂ t ht
+
+/-- **A solution slot by slot solves a diagram of a site chain** (support; ledger S0.exec): every
+edge joins two facing ports (`exists_joins`). -/
+theorem solves_of_joins {δ : LinkDiagram X DualD}
+    {ξ : Fin δ.graph.vertexCount → Nat → Term signature}
+    (h : ∀ e u w, C.Joins δ e u w → ∀ p t q t', C.RPort (δ.map.vertex u) p t →
+      C.LPort (δ.map.vertex w) q t' → Term.subst (ξ u) t = Term.subst (ξ w) t') :
+    δ.Solves ξ := by
+  intro e
+  obtain ⟨u, w, hJ⟩ := C.exists_joins δ e
+  have hJ' := hJ
+  obtain ⟨-, -, p, q, -, -, ⟨t, hR⟩, ⟨t', hL⟩⟩ := hJ'
+  exact (hJ.edgeHolds_iff hR hL ξ).mpr (h e u w hJ p t q t' hR hL)
+
+/-- **A solution of a diagram of a site chain equates facing ports** (support; ledger S0.exec). -/
+theorem eq_of_solves {δ : LinkDiagram X DualD} {ξ : Fin δ.graph.vertexCount → Nat → Term signature}
+    (hξ : δ.Solves ξ) {e : Fin δ.graph.edgeCount} {u w : Fin δ.graph.vertexCount}
+    (hJ : C.Joins δ e u w) {p q : Nat} {t t' : Term signature}
+    (hR : C.RPort (δ.map.vertex u) p t) (hL : C.LPort (δ.map.vertex w) q t') :
+    Term.subst (ξ u) t = Term.subst (ξ w) t' :=
+  (hJ.edgeHolds_iff hR hL ξ).mp (hξ e)
+
+end SiteChain
+
 /-! ## Scoped principal solutions, read without scopes -/
 
 section Unscoped
@@ -1129,6 +1225,55 @@ theorem principal_unscoped (hn : 0 < n) {κ : Type} {P : κ → ScopedEquation s
 
 end Unscoped
 
+/-! ## A diagram's principal solution, read unscoped vertex by vertex
+
+It solves the diagram's equations (`LinkDiagram.solves_solutionAt`), and every solution is an
+instance of it (`LinkDiagram.exists_eq_subst_solutionAt`, by `principal_unscoped`), with
+`LinkDiagram.solutionAt` from `CaseTyped.Execution`. Proved in `CaseTyped.CopyLaw` and moved here,
+beside `principal_unscoped`, in the layering follow-up after D4 (the review of #490). -/
+
+namespace LinkDiagram
+
+variable {X : RawConstellation signature} {R : LinkRelation} (δ : LinkDiagram X R)
+
+/-- **The principal solution, read unscoped, solves the diagram's equations** (support; ledger
+S0.exec). -/
+theorem solves_solutionAt (u : ScopedEquation.PrincipalFamilySolution δ.equation) :
+    δ.Solves (δ.solutionAt u) := by
+  intro e
+  have h := congrArg (ScopedTerm.toSource (ScopeCode.forFin δ.graph.vertexCount)) (u.solves e)
+  change ScopedTerm.toSource _ (ScopedTerm.subst _ (ScopedTerm.fromTerm _ _)) =
+    ScopedTerm.toSource _ (ScopedTerm.subst _ (ScopedTerm.fromTerm _ _)) at h
+  rw [SourceDualDescent.toSource_subst_fromTerm, SourceDualDescent.toSource_subst_fromTerm] at h
+  exact h
+
+/-- **Every solution of the diagram's equations is an instance of the principal one** (support;
+ledger S0.exec): `principal_unscoped`, vertex by vertex. -/
+theorem exists_eq_subst_solutionAt (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {ξ : Fin δ.graph.vertexCount → Nat → Term signature} (hξ : δ.Solves ξ) :
+    ∃ μ : Nat → Term signature, ∀ v y, ξ v y = Term.subst μ (δ.solutionAt u v y) := by
+  have hn : 0 < δ.graph.vertexCount := δ.connected.1
+  let code := ScopeCode.forFin δ.graph.vertexCount
+  let ρ : Nat → Term signature := fun k =>
+    ξ (ScopeCode.forFinDecode _ hn k).1 (ScopeCode.forFinDecode _ hn k).2
+  have hρ : ∀ v y, ρ (code.encode v y) = ξ v y := fun v y => by
+    show ξ (ScopeCode.forFinDecode _ hn (code.encode v y)).1
+      (ScopeCode.forFinDecode _ hn (code.encode v y)).2 = ξ v y
+    rw [ScopeCode.forFinDecode_encode]
+  obtain ⟨-, hprin⟩ := principal_unscoped hn u
+  obtain ⟨μ, hμ⟩ := hprin ρ fun e => by
+    show Term.subst ρ ((ScopedTerm.fromTerm _ _).toSource code) =
+      Term.subst ρ ((ScopedTerm.fromTerm _ _).toSource code)
+    rw [ScopedTerm.toSource_fromTerm, ScopedTerm.toSource_fromTerm, Term.subst_rename,
+      Term.subst_rename]
+    simp only [hρ]
+    exact hξ e
+  refine ⟨μ, fun v y => ?_⟩
+  rw [← hρ v y, hμ, unscopedSubst_encode]
+  rfl
+
+end LinkDiagram
+
 /-! ## The typing of the output stars of a site chain -/
 
 /-- **The payload of a ray** (support; ledger S0.exec): the argument of its head, `t` for `±ℓ(t)`.
@@ -1141,22 +1286,6 @@ theorem rayPayload_siteRay (b : Bool) (ℓ : StableSite) (t : Term signature) :
     rayPayload (LocalisedStellar.siteRay b ℓ t) = t := by
   show (if h0 : 0 < signature.arity ℓ.colour then t else .var 0) = t
   rw [dite_eq_left (LocalisedStellar.arity_site ℓ)]
-
-/-- **A free port ends no edge** (support; ledger S0.exec). -/
-theorem LinkDiagram.not_portUsed_of_mem_freePorts {X : RawConstellation signature}
-    {R : LinkRelation} (δ : LinkDiagram X R) {q : δ.Port} (hq : q ∈ δ.freePorts) :
-    ¬ δ.PortUsed q.1 q.2.val := by
-  rintro ⟨e, b, he⟩
-  unfold LinkDiagram.freePorts at hq
-  obtain ⟨l, hl, hql⟩ := List.mem_flatten.mp hq
-  obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hl
-  obtain ⟨-, hb⟩ := List.mem_filter.mp hql
-  have hused : δ.portUsedB q.1 q.2.val = true := by
-    unfold LinkDiagram.portUsedB
-    refine List.any_eq_true.mpr ⟨e, List.mem_ofFn.mpr ⟨e, rfl⟩, ?_⟩
-    cases b <;> simp [he]
-  rw [hused] at hb
-  cases hb
 
 /-- **A ray of a diagram's vertex is a ray of its star** (support; ledger S0.exec). -/
 theorem LinkDiagram.rayRef_starAt {X : RawConstellation signature} {R : LinkRelation}

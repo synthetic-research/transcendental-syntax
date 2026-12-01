@@ -9,10 +9,10 @@ import TranscendentalSyntax.FinitePrincipalMGUExistence
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module carries B21 and B22 of the plan
-(issuecomment-7284732686, §1.1), definitions only; Lemma A (the composite of admissible arrows, H's
-T3) is later. With D-5's specification (plan §3: "D4 in × form; VDT's literal form; DT's
-counterexample P"), it also carries the syntax that the `×` form needs and Gate 0 left out: the
-projections, the joint refinement and `f × f`.
+(issuecomment-7284732686, §1.1), definitions, with the lemmas that read an output star ray by ray
+(below); Lemma A (the composite of admissible arrows, H's T3) is later. With D-5's specification
+(plan §3: "D4 in × form; VDT's literal form; DT's counterexample P"), it also carries the syntax
+that the `×` form needs and Gate 0 left out: the projections, the joint refinement and `f × f`.
 
 **Composition (B21).** R00's wiring `K`, one wire `[−a(z), +b(z)]` per cut pair, then ES2022
 execution of `f ⊎ K ⊎ g` with branching rays, under ES2022's duality `D` (H report ll. 187–189; VH
@@ -58,6 +58,18 @@ supplied" (TFb record 7230026267 §2, l. 59).
   stars `[+i(π_k), −o(t_k)]` its stars are `[+p(pair(π_k, π'_l)), −o'(pair(t_k, t'_l))]`, the
   primed copy's variables apart, and `(f × f) ∘ Diag_A` has DT's outputs `pair(t_k, t̃_k)` (DT
   report l. 58).
+
+**What it proves.** An output star, ray by ray: a principal solution read unscoped at a vertex
+(`LinkDiagram.solutionAt`, support), an output ray as its port's ray under it, frozen
+(`LinkDiagram.outputRay_eq`), and the port of each ray of the output star
+(`LinkDiagram.freePortAt`, with `LinkDiagram.outputStar_apply`, `LinkDiagram.freePortAt_mem`,
+`LinkDiagram.exists_freePortAt` and `LinkDiagram.freePortAt_injective`). Proved in
+`CaseTyped.CopyLaw` for the copy law's output stars, and moved here, beside `outputRay` and
+`outputStar`, in the layering follow-up after D4 (the review of #490: "Move the generic free-port,
+scoped solution factorisation and grounding-preserves-values lemmas to their actual foundational
+owners"). `outputRay` freezes with R00's `freezeRay`, which decides by excluded middle, so every
+statement here about output rays or stars uses `Classical.choice`, as it did in `CaseTyped.CopyLaw`;
+`LinkDiagram.solutionAt` does not.
 
 **Source contract.** The regime's sources, on the evidence branch
 `research/c3-judgment-evidence` at 934b2761, cited by the plan's labels (§0): TFa's brief, H's
@@ -111,13 +123,16 @@ non-vacuity target `copyLawProductExecutions`, in `CaseTyped.Targets`).
 ll. 257–289; VH report §1.2; vh ll. 474–520; rc ll. 496–515), S1.syntax (B22: δ, ε, Diag and f⅋f,
 and the `×` form's projections, joint refinement and f × f, written as syntax; synthesis 7240184179
 §4; DT report l. 273, l. 391; TFb record 7230026267 §2, l. 59) and S1.wire (B21's wiring, R00's
-`cutWirePairs`). Support: `IsArrowStar`, `guardEquation` and `unifiedTerm` (S1.syntax). Lean-only:
-L.hMGU (`HMGU`). Generated here: nothing.
+`cutWirePairs`). Lean-only: L.hMGU (`HMGU`). Support: `IsArrowStar`, `guardEquation` and
+`unifiedTerm` (S1.syntax); and, proved, the output-star lemmas above (S0.exec), with the rows they
+had in `CaseTyped.CopyLaw`. Generated here: nothing.
 
-**Imports.** `CaseTyped.Behaviours`; `LocalisedStellar.CutWirings`, for R00's wires
-(`cutWirePairs`); `LocalisedStellar.Freezing`, for `freezeRay`; `FinitePrincipalMGUExistence`, for
-`ScopedEquation.SingleEquationMGUExists`, with `ScopedEquation.PrincipalFamilySolution`,
-`ScopedEquation.PrincipalUnifier` and `ScopeCode` in its import closure.
+**Imports.** `CaseTyped.Behaviours`, and through it `LinkDiagram.nodup_freePorts`
+(`CaseTyped.Diagrams`), which `LinkDiagram.freePortAt_injective` uses;
+`LocalisedStellar.CutWirings`, for R00's wires (`cutWirePairs`); `LocalisedStellar.Freezing`, for
+`freezeRay`; `FinitePrincipalMGUExistence`, for `ScopedEquation.SingleEquationMGUExists`.
+`ScopedEquation.PrincipalFamilySolution`, `ScopedEquation.PrincipalUnifier`, `ScopeCode` and
+`SourceDualDescent.toSource_subst_fromTerm` are in the import closure.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -162,6 +177,65 @@ noncomputable def outputRay (u : ScopedEquation.PrincipalFamilySolution δ.equat
 noncomputable def outputStar (u : ScopedEquation.PrincipalFamilySolution δ.equation)
     (Lcut : StableSite → Prop) : RawStar signature :=
   listStar (δ.freePorts.map (δ.outputRay u Lcut))
+
+/-! ### The output star, ray by ray
+
+A principal solution read unscoped at a vertex (`solutionAt`), an output ray as its port's ray under
+it (`outputRay_eq`), and the port of each ray of the output star (`freePortAt`, with
+`outputStar_apply`, `freePortAt_mem`, `exists_freePortAt`, `freePortAt_injective`). Proved in
+`CaseTyped.CopyLaw` and moved here, beside `outputRay` and `outputStar`, in the layering follow-up
+after D4 (the review of #490). -/
+
+/-- **The image of a vertex's variable under a principal solution, read unscoped** (support;
+ledger S0.exec): the solution's term, its variables reified by `ScopeCode.forFin`. -/
+noncomputable def solutionAt (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (v : Fin δ.graph.vertexCount) (y : Nat) : Term signature :=
+  (u.substitution v y).toSource (ScopeCode.forFin δ.graph.vertexCount)
+
+/-- **An output ray is its port's ray under the solution, frozen** (support; ledger S0.exec). -/
+theorem outputRay_eq (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (Lcut : StableSite → Prop) (q : δ.Port) :
+    δ.outputRay u Lcut q = LocalisedStellar.freezeRay Lcut
+      (Term.subst (δ.solutionAt u q.1) ((δ.starAt q.1).2 q.2)) := by
+  unfold outputRay solutionAt
+  rw [SourceDualDescent.toSource_subst_fromTerm]
+
+/-- **The port of the `j`-th ray of an output star** (support; ledger S0.exec). -/
+def freePortAt (u : ScopedEquation.PrincipalFamilySolution δ.equation) (Lcut : StableSite → Prop)
+    (j : Fin (δ.outputStar u Lcut).1) : δ.Port :=
+  δ.freePorts[j.val]'(by
+    have h := j.isLt
+    simp only [outputStar, listStar, List.length_map] at h
+    exact h)
+
+/-- **The `j`-th ray of an output star is its port's output ray** (support; ledger S0.exec). -/
+theorem outputStar_apply (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (Lcut : StableSite → Prop) (j : Fin (δ.outputStar u Lcut).1) :
+    (δ.outputStar u Lcut).2 j = δ.outputRay u Lcut (δ.freePortAt u Lcut j) := by
+  show (δ.freePorts.map (δ.outputRay u Lcut))[j.val]'_ = _
+  rw [List.getElem_map]
+  rfl
+
+theorem freePortAt_mem (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (Lcut : StableSite → Prop) (j : Fin (δ.outputStar u Lcut).1) :
+    δ.freePortAt u Lcut j ∈ δ.freePorts :=
+  List.getElem_mem _
+
+/-- **Every free port is the port of a ray of the output star** (support; ledger S0.exec). -/
+theorem exists_freePortAt (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (Lcut : StableSite → Prop) {q : δ.Port} (hq : q ∈ δ.freePorts) :
+    ∃ j, δ.freePortAt u Lcut j = q := by
+  obtain ⟨a, ha, rfl⟩ := List.mem_iff_getElem.mp hq
+  have ha' : a < (δ.outputStar u Lcut).1 := by
+    simp only [outputStar, listStar, List.length_map]
+    exact ha
+  exact ⟨⟨a, ha'⟩, rfl⟩
+
+/-- **Distinct rays of an output star have distinct ports** (support; ledger S0.exec). -/
+theorem freePortAt_injective (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (Lcut : StableSite → Prop) {j j' : Fin (δ.outputStar u Lcut).1}
+    (h : δ.freePortAt u Lcut j = δ.freePortAt u Lcut j') : j = j' :=
+  Fin.ext ((List.Nodup.getElem_inj δ.nodup_freePorts).mp h)
 
 end LinkDiagram
 
