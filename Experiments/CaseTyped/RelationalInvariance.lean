@@ -35,8 +35,8 @@ ll. 349–355), with VH's repairs (VH report ll. 40–72, 275–283).
   first pair has one of the second over the same graph, its vertices and rays standing for the
   original's (H's steps 2–4: collapse, lift, correctness both ways, saturation both ways).
 - *Shadows coincide* (`RelationalCorrespondence.shadowEquiv_transfer`), so *classes correspond*
-  (`RelationalCorrespondence.shadowClassCount_iff`, through `ClassCount.transfer`), and finiteness
-  transfers (H's step 5).
+  (`RelationalCorrespondence.shadowClassCount_iff`, through `ClassCount.transferRel`, class counts
+  along a relation, in `CaseTyped.Shadows`), and finiteness transfers (H's step 5).
 - *RIT* (`RelationalCorrespondence.psh_iff`): for two pairs in `𝒰_c` at one location, a relational
   correspondence gives them the same verdict; forwards it needs only the target pair in `𝒰_c`
   (`RelationalCorrespondence.psh_of`). `psh_iff_of_oracle` is the same with a sort oracle and no
@@ -131,8 +131,8 @@ S0.universe, S0.interface, S0.duality, S0.H3c and S0.psh as each rests on them
 `LinkDiagram.correct_of_groundCorrect`, `LinkDiagram.SortedGroundAt`), the sort oracles, the sort
 projection's grounding (`SortOracle.sortedGrounding_link`) and `exists_fin_family`; through it the
 diagram layer, the shadows and the pole (`PairDiagram`, `ShadowIso`, `ShadowClassCount`,
-`PairUniverseCore`, `PSh`). `CaseTyped.Behaviours`, for `EquivC` only: nothing here uses the
-sequent interpretation.
+`ClassCount.transferRel`, `PairUniverseCore`, `PSh`). `CaseTyped.Behaviours`, for `EquivC` only:
+nothing here uses the sequent interpretation.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -451,26 +451,6 @@ def LabelledIso.toShadowIso {L : Location S} {M T : RawConstellation signature}
   vertexLabel v := hV _ _ (h.vertexRel v)
   edgeEnds e := let ⟨c, hc⟩ := h.edgeEnds e; ⟨c, fun b => ⟨(hc b).1, hE _ _ _ _ (hc b).2⟩⟩
 
-/-! ## Counting classes across a relation -/
-
-/-- **Class counts transfer along a relation** (support; ledger S0.psh): if every `P` is related to
-a `Q` and every `Q` to a `P`, and related elements are equivalent together, then the `P`s and the
-`Q`s have the same number of classes. No choice: the representatives are a finite family
-(`exists_fin_family`). -/
-theorem ClassCount.transfer {α β : Type} {P : α → Prop} {Q : β → Prop} {r : α → α → Prop}
-    {r' : β → β → Prop} (rel : α → β → Prop) (forth : ∀ a, P a → ∃ b, Q b ∧ rel a b)
-    (back : ∀ b, Q b → ∃ a, P a ∧ rel a b)
-    (compat : ∀ a b a' b', rel a b → rel a' b' → r a a' → r' b b')
-    (compat' : ∀ a b a' b', rel a b → rel a' b' → r' b b' → r a a') {n : Nat}
-    (h : ClassCount P r n) : ClassCount Q r' n := by
-  obtain ⟨rep, hP, hdist, hcov⟩ := h
-  obtain ⟨rep', hrep'⟩ := exists_fin_family fun i => forth (rep i) (hP i)
-  refine ⟨rep', fun i => (hrep' i).1, fun i j hij =>
-    hdist i j (compat' _ _ _ _ (hrep' i).2 (hrep' j).2 hij), fun b hb => ?_⟩
-  obtain ⟨a, ha, hab⟩ := back b hb
-  obtain ⟨i, hi⟩ := hcov a ha
-  exact ⟨i, compat _ _ _ _ hab (hrep' i).2 hi⟩
-
 /-! ## Partners -/
 
 /-- **The ray at `(k, p)` of `X` has a partner under `D_c`** (support; ledger S0.H3c). -/
@@ -776,11 +756,11 @@ theorem shadowClassCount_iff (C : RelationalCorrespondence L M T M' T') (O : Sor
     (hM : Typed S L M) (hT : Typed S L T) (hM' : Typed S L M') (hT' : Typed S L T') {n : Nat} :
     ShadowClassCount L M T n ↔ ShadowClassCount L M' T' n := by
   constructor
-  · exact ClassCount.transfer (fun δ δ' => Nonempty (LabelledIso C.star C.portRel δ δ'))
+  · exact ClassCount.transferRel (fun δ δ' => Nonempty (LabelledIso C.star C.portRel δ δ'))
       (C.transfer O hM hT) (C.transfer_back O hM' hT')
       (fun _ _ _ _ ⟨i₁⟩ ⟨i₂⟩ => C.shadowEquiv_transfer i₁ i₂)
       (fun _ _ _ _ ⟨i₁⟩ ⟨i₂⟩ => C.symm.shadowEquiv_transfer i₁.symm i₂.symm)
-  · exact ClassCount.transfer (fun δ' δ => Nonempty (LabelledIso C.star C.portRel δ δ'))
+  · exact ClassCount.transferRel (fun δ' δ => Nonempty (LabelledIso C.star C.portRel δ δ'))
       (C.transfer_back O hM' hT') (C.transfer O hM hT)
       (fun _ _ _ _ ⟨i₁⟩ ⟨i₂⟩ => C.symm.shadowEquiv_transfer i₁.symm i₂.symm)
       (fun _ _ _ _ ⟨i₁⟩ ⟨i₂⟩ => C.shadowEquiv_transfer i₁ i₂)

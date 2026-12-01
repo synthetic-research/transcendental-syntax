@@ -13,9 +13,6 @@ symmetric"). The re-review of #477 (issuecomment-7290506708, §2) asks for it be
 transported sequent convention.
 
 **What it proves.**
-- `ClassCount.transfer`: a class count carries over along maps both ways that keep the predicate,
-  when one map reflects the relation and the other carries it across. It is generic in what is
-  counted; its one consumer is the swap below.
 - `LinkDiagram.relabel`: a diagram of `X` is one of `X'` along a relabelling of the stars that keeps
   each star. It has the same graph, ports and equations, so it is correct exactly when the diagram
   is (`LinkDiagram.relabel_correct`), and saturated when the diagram is and the relabelling has a
@@ -30,7 +27,12 @@ transported sequent convention.
 - `swapDiagram`: the diagrams of `M ⊎ T` as diagrams of `T ⊎ M`. A correct saturated diagram stays
   correct and saturated (`swapDiagram_correctSaturated`), and shadow isomorphisms carry over both
   ways (`ShadowIso.ofSwap`, `ShadowIso.swapLeft`), so the shadow classes number the same
-  (`shadowClassCount_swap`).
+  (`shadowClassCount_swap`, through `ClassCount.transfer`: a class count carries over along maps
+  both ways that keep the predicate, when one map reflects the relation and the other carries it
+  across). `ClassCount.transfer` was first proved here, for the swap, its one consumer; it moved to
+  `CaseTyped.Shadows`, next to `ClassCount`, once RIT (`CaseTyped.RelationalInvariance`) became a
+  second consumer of class counts along a correspondence, in the relational form
+  `ClassCount.transferRel`.
 - `psh_swap` and `pshSymm_holds`: `P_sh` is symmetric, at every location.
 
 **What it does not identify.** `testsOf` and `membersOf` keep their codomains: the symmetry of
@@ -46,7 +48,8 @@ S0.universe). Support: the lemmas above, on diagrams and shadows (S0.psh), the s
 (S0.H3c) and the pair's universe (S0.universe). Supplied here: nothing. No proof uses the axiom of
 choice.
 
-**Imports.** `CaseTyped.Targets`, for the statement; through it the regime's definitions.
+**Imports.** `CaseTyped.Targets`, for the statement; through it the regime's definitions and
+`ClassCount.transfer` (`CaseTyped.Shadows`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -54,22 +57,6 @@ namespace TranscendentalSyntax.MLL.CaseTyped
 open SourceStellar
 
 variable {S : SortSignature}
-
-/-! ## Class counts along a correspondence -/
-
-/-- **A class count carries over along a correspondence** (support; ledger S0.psh): maps `F` and `G`
-both ways that keep the predicate, with `F` reflecting the relation and carrying `r (G b) a` to
-`s b (F a)`. A bijection `F` with inverse `G` that keeps the relation both ways is one; the swap of
-sides is one whose two maps are inverse only up to shadow isomorphism. -/
-theorem ClassCount.transfer {α β : Type} {P : α → Prop} {Q : β → Prop} {r : α → α → Prop}
-    {s : β → β → Prop} (F : α → β) (G : β → α) (hF : ∀ a, P a → Q (F a))
-    (hG : ∀ b, Q b → P (G b)) (hs : ∀ a a', s (F a) (F a') → r a a')
-    (hr : ∀ b a, r (G b) a → s b (F a)) {n : Nat} (h : ClassCount P r n) : ClassCount Q s n := by
-  obtain ⟨rep, hP, hinj, hcov⟩ := h
-  refine ⟨fun i => F (rep i), fun i => hF _ (hP i), fun i j hij => hinj i j (hs _ _ hij),
-    fun b hb => ?_⟩
-  obtain ⟨i, hi⟩ := hcov (G b) (hG b hb)
-  exact ⟨i, hr b _ hi⟩
 
 /-! ## Diagrams along a relabelling of the stars -/
 
