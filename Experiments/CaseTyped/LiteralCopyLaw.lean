@@ -60,4 +60,131 @@ theorem payload_of_sameRayUpToSite {i : StableSite} {os : List StableSite}
   rw [h'.uniq h2 hj'] at h2
   exact (LocalisedStellar.siteRay_inj (hj'.symm.trans h2)).2.2
 
+/-! ## Stars up to the sites of their plain rays -/
+
+/-- **Variants stay variants with the sites of plain rays forgotten** (support; ledger
+S0.interface). -/
+theorem variant_mapRays_forgetSite {e e' : RawStar signature} (h : e.Variant e') :
+    (e.mapRays LocalisedStellar.forgetSite).Variant (e'.mapRays LocalisedStellar.forgetSite) := by
+  obtain ⟨π, ν, hν⟩ := h
+  refine ⟨π, ν, fun i => ?_⟩
+  exact (LocalisedStellar.rename_forgetSite ν.forward (e.2 i)).trans
+    (congrArg LocalisedStellar.forgetSite (hν i))
+
+/-- **A ray whose site, if plain, is forgotten is a coloured site ray only if it was one** (support;
+ledger S0.interface). -/
+theorem eq_siteRay_of_forgetSite {y w : Term signature} {c : Bool} {ℓ : StableSite}
+    (h : LocalisedStellar.forgetSite y = LocalisedStellar.siteRay c ℓ w) :
+    y = LocalisedStellar.siteRay c ℓ w := by
+  by_cases hp : PlainTerm y
+  · have := LocalisedStellar.plainTerm_forgetSite_iff.mpr hp
+    rw [h] at this
+    exact absurd this LocalisedStellar.siteRay_not_plain
+  · rwa [LocalisedStellar.forgetSite_of_not_plain hp] at h
+
+/-- **Under a variant of the forgotten stars, a site ray goes to a site ray of its signed site, its
+payload renamed** (support; ledger S0.interface). -/
+theorem siteRay_of_forgotten_variant {e e' : RawStar signature}
+    {π : IndexBijection (Fin e.1) (Fin e'.1)} {ν : VariablePermutation}
+    (hν : ∀ i, Term.rename ν.forward (LocalisedStellar.forgetSite (e.2 i)) =
+      LocalisedStellar.forgetSite (e'.2 (π.forward i)))
+    {i : Fin e.1} {c : Bool} {ℓ : StableSite} {w : Term signature}
+    (hi : e.2 i = LocalisedStellar.siteRay c ℓ w) :
+    e'.2 (π.forward i) = LocalisedStellar.siteRay c ℓ (Term.rename ν.forward w) := by
+  have h := hν i
+  rw [hi, LocalisedStellar.forgetSite_of_not_plain LocalisedStellar.siteRay_not_plain,
+    LocalisedStellar.rename_siteRay] at h
+  exact eq_siteRay_of_forgetSite h.symm
+
+/-- **A ray of a star with some rays kept is a ray of the star that is kept** (support; ledger
+S0.interface). -/
+theorem starKeep_ray {P : Term signature → Prop} {s : RawStar signature}
+    (j : Fin (LocalisedStellar.starKeep P s).1) :
+    ∃ i, (LocalisedStellar.starKeep P s).2 j = s.2 i ∧ P (s.2 i) := by
+  classical
+  have h : (LocalisedStellar.starKeep P s).2 j ∈
+      (List.ofFn s.2).filter fun t => decide (P t) := List.getElem_mem _
+  obtain ⟨hmem, hP⟩ := List.mem_filter.mp h
+  obtain ⟨i, hi⟩ := List.mem_ofFn.mp hmem
+  exact ⟨i, hi.symm, by rw [hi]; exact of_decide_eq_true hP⟩
+
+/-- **A kept ray of a star is a ray of the star with some rays kept** (support; ledger
+S0.interface). -/
+theorem exists_starKeep_ray {P : Term signature → Prop} {s : RawStar signature} {i : Fin s.1}
+    (hi : P (s.2 i)) : ∃ j, (LocalisedStellar.starKeep P s).2 j = s.2 i := by
+  classical
+  have h : s.2 i ∈ (List.ofFn s.2).filter fun t => decide (P t) :=
+    List.mem_filter.mpr ⟨List.mem_ofFn.mpr ⟨i, rfl⟩, decide_eq_true hi⟩
+  obtain ⟨j, hj, hji⟩ := List.mem_iff_getElem.mp h
+  exact ⟨⟨j, hj⟩, hji⟩
+
+/-! ## Counting free ports -/
+
+/-- **The number of free ports, from their vertices and positions listed once each** (support;
+ledger S0.exec). -/
+theorem LinkDiagram.length_freePorts_eq {X : RawConstellation signature} {R : LinkRelation}
+    (δ : LinkDiagram X R) (L : List (Fin δ.graph.vertexCount × Nat)) (hL : L.Nodup)
+    (hmem : ∀ v p, (∃ q ∈ δ.freePorts, q.1 = v ∧ q.2.val = p) ↔ (v, p) ∈ L) :
+    δ.freePorts.length = L.length := by
+  have hnd : (δ.freePorts.map fun q => (q.1, q.2.val)).Nodup :=
+    List.Pairwise.map _ (fun q q' hne h => hne (δ.port_ext (congrArg Prod.fst h)
+      (congrArg Prod.snd h))) δ.nodup_freePorts
+  have hperm : (δ.freePorts.map fun q => (q.1, q.2.val)).Perm L :=
+    (List.perm_ext_iff_of_nodup hnd hL).mpr fun x => by
+      rw [List.mem_map]
+      constructor
+      · rintro ⟨q, hq, rfl⟩
+        exact (hmem q.1 q.2.val).mp ⟨q, hq, rfl, rfl⟩
+      · intro hx
+        obtain ⟨q, hq, h1, h2⟩ := (hmem x.1 x.2).mpr hx
+        exact ⟨q, hq, Prod.ext h1 h2⟩
+  rw [← hperm.length_eq, List.length_map]
+
+/-- **The size of an output star is its number of free ports** (support; ledger S0.exec). -/
+theorem LinkDiagram.outputStar_size {X : RawConstellation signature} {R : LinkRelation}
+    (δ : LinkDiagram X R) (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (Lcut : StableSite → Prop) : (δ.outputStar u Lcut).1 = δ.freePorts.length :=
+  List.length_map _
+
+/-- **Positions but one, at one vertex, listed once each** (support; no ledger item). -/
+theorem nodup_pairsBut {α : Type} (v : α) (n q : Nat) :
+    (((List.range n).erase q).map fun p => (v, p)).Nodup :=
+  List.Pairwise.map _ (fun _ _ hab h => hab (Prod.mk.inj h).2) (List.nodup_range.erase q)
+
+theorem mem_pairsBut {α : Type} {v w : α} {n q p : Nat} :
+    (w, p) ∈ ((List.range n).erase q).map (fun p => (v, p)) ↔ w = v ∧ p ≠ q ∧ p < n := by
+  rw [List.mem_map]
+  constructor
+  · rintro ⟨p', hp', he⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+    rw [List.nodup_range.mem_erase_iff, List.mem_range] at hp'
+    exact ⟨rfl, hp'⟩
+  · rintro ⟨rfl, hpq, hpn⟩
+    exact ⟨p, List.nodup_range.mem_erase_iff.mpr ⟨hpq, List.mem_range.mpr hpn⟩, rfl⟩
+
+theorem length_pairsBut {α : Type} (v : α) {n q : Nat} (hq : q < n) :
+    (((List.range n).erase q).map fun p => (v, p)).length = n - 1 := by
+  rw [List.length_map, List.length_erase_of_mem (List.mem_range.mpr hq), List.length_range]
+
+/-- **A position below a star's size has a ray** (support; no ledger item). -/
+theorem rayRef_of_lt {Φ : RawConstellation signature} {k : Nat} {s : RawStar signature}
+    (hs : Φ k = some s) {p : Nat} (hp : p < s.1) : Φ.rayRef k p = some (s.2 ⟨p, hp⟩) := by
+  rw [rayRef_eq_rayAt hs]
+  exact starRayAt_val s ⟨p, hp⟩
+
+theorem lt_of_rayRef {Φ : RawConstellation signature} {k : Nat} {s : RawStar signature}
+    (hs : Φ k = some s) {p : Nat} {x : Term signature} (h : Φ.rayRef k p = some x) : p < s.1 := by
+  rw [rayRef_eq_rayAt hs] at h
+  obtain ⟨i, -, rfl⟩ := exists_of_starRayAt h
+  exact i.isLt
+
+/-- **A ray at a vertex's star gives a port** (support; ledger S0.exec). -/
+theorem LinkDiagram.exists_port_of_rayRef {X : RawConstellation signature} {R : LinkRelation}
+    (δ : LinkDiagram X R) (v : Fin δ.graph.vertexCount) {p : Nat} {x : Term signature}
+    (h : X.rayRef (δ.map.vertex v) p = some x) :
+    ∃ i : Fin (δ.starAt v).1, i.val = p ∧ (δ.starAt v).2 i = x := by
+  rw [rayRef_eq_rayAt (Option.some_get (δ.map.vertexDefined v)).symm] at h
+  obtain ⟨i, hi, hip⟩ := exists_of_starRayAt h
+  exact ⟨i, hip, hi⟩
+
 end TranscendentalSyntax.MLL.CaseTyped
