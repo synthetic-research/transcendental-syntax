@@ -16,6 +16,7 @@ import Experiments.CaseTyped.TreeComponents
 import Experiments.CaseTyped.Examples
 import Experiments.CaseTyped.RelationalInvariance
 import Experiments.CaseTyped.RefinementCounterexamples
+import Experiments.CaseTyped.ErasureInvariance
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

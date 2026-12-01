@@ -434,6 +434,7 @@ Experiments.CaseTyped.TreeComponents	X
 Experiments.CaseTyped.Examples	X
 Experiments.CaseTyped.RelationalInvariance	X
 Experiments.CaseTyped.RefinementCounterexamples	X
+Experiments.CaseTyped.ErasureInvariance	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
