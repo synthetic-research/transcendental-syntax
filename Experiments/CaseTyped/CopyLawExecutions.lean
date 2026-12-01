@@ -65,10 +65,14 @@ presentation, or what their stars are beyond being typed: `copyLaw` compares the
 - *`(f ⅋ f) ∘ δ_A` by a profile*: its site rays by slot, site and sign (`copyCutProfile`), checked
   by `decide`, give the site chain's boundary conditions.
 
-**Choice.** `copyLawExecutions_holds` uses `Classical.choice`: through `freezeRay` in the output
-stars, through the relocations' renaming of colours (`SiteRelocation.colourMap`) in `parTwice`, and
-through `supportBelow_of_keys`. The arrows' lemmas (`arrow_*`, `isBranch_soloBranch`), the cut
-unions' decompositions off `parTwice` and the one-cut site chain's conditions use none.
+**Choice.** `Classical.choice` is used by `copyCutUnion`, every `copyCut*` declaration and the
+`relocate_*` lemmas, through the relocations' renaming of colours (`SiteRelocation.colourMap`, by
+`Exists.choose`) in `parTwice`; and by `oneCut_executions`, `copyCut_executions` and
+`copyLawExecutions_holds`, also through `freezeRay` in the output stars and through
+`supportBelow_of_keys`. The arrows' lemmas (`arrow_*`, `isBranch_soloBranch`), the cut unions'
+decompositions off `parTwice` (`cutUnion_*`, `oneCut_rayRef_cases`, `wire_par_*`) and the one-cut
+site chain with its conditions (`oneCutChain`, `oneCutSorted`, `oneCut_keyedBy`, `oneCut_choice`)
+use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: G1.D4's `copyLawExecutions_holds`, given S0.*,
 S1.syntax, S1.wire and L.hMGU. Support, proved: every other declaration here. Supplied here:
@@ -730,7 +734,10 @@ def oneCutChain (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
     have hu : u = X := by
       rcases oneCut_rayRef_cases hq with ⟨h₄, -⟩ | ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ |
           ⟨-, ⟨-, he⟩ | ⟨ℓ, -, he⟩⟩
-      · simp [oneCutSlot, h₄] at hjk
+      · have hj0 : oneCutSlot j = 0 := by
+          unfold oneCutSlot
+          rw [ite_eq_left h₄]
+        exact absurd (hjk.symm.trans hj0) (Nat.succ_ne_zero _)
       all_goals exact (LocalisedStellar.siteRay_inj he).2.2
     rw [hu]
     exact (LocalisedStellar.unifiable_X t).symm
@@ -957,12 +964,14 @@ theorem wire_par_rayRef (a : Nat) {j p : Nat} {x : Term signature}
       refine Decidable.byContradiction fun hj => ?_
       rw [List.getElem?_eq_none (by simp; omega)] at h
       cases h
-    rcases (show (j = 0 ∧ p = 0) ∨ (j = 0 ∧ p = 1) ∨ (j = 1 ∧ p = 0) ∨ (j = 1 ∧ p = 1) by omega)
-      with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact .inl ⟨rfl, .inl ⟨rfl, (Option.some.inj h).symm⟩⟩
-    · exact .inl ⟨rfl, .inr ⟨rfl, (Option.some.inj h).symm⟩⟩
-    · exact .inr ⟨rfl, .inl ⟨rfl, (Option.some.inj h).symm⟩⟩
-    · exact .inr ⟨rfl, .inr ⟨rfl, (Option.some.inj h).symm⟩⟩
+    match j, p, hlt, h with
+    | 0, 0, _, h => exact .inl ⟨rfl, .inl ⟨rfl, (Option.some.inj h).symm⟩⟩
+    | 0, 1, _, h => exact .inl ⟨rfl, .inr ⟨rfl, (Option.some.inj h).symm⟩⟩
+    | 1, 0, _, h => exact .inr ⟨rfl, .inl ⟨rfl, (Option.some.inj h).symm⟩⟩
+    | 1, 1, _, h => exact .inr ⟨rfl, .inr ⟨rfl, (Option.some.inj h).symm⟩⟩
+    | 0, _ + 2, _, _ => exact absurd hp (by omega)
+    | 1, _ + 2, _, _ => exact absurd hp (by omega)
+    | _ + 2, _, hlt, _ => exact absurd hlt (by omega)
   · rw [ite_eq_right hp] at h
     cases h
 
