@@ -331,7 +331,8 @@ def contextCompositesExist : Prop :=
 
 /-! ## The targets, stated -/
 
-/-- **T1. Sorted anti-unification** (generated, stated; ledger G1.rel, given S0.*; the track's
+/-- **T1. Sorted anti-unification** (generated, proved in `CaseTyped.ContextualCongruenceProofs`:
+`sortedAntiUnification_holds`; ledger G1.rel, given S0.*; the track's
 brief, T1: "Two closed values of a generated sort have a typed pattern ℓ whose instance set
 contains both and lies inside the instance set of every typed pattern that contains both. Repeated
 variables and sorts are handled explicitly: a variable of ℓ stands for one disagreement pair at one
