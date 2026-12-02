@@ -464,4 +464,487 @@ def slicedPointImage : Prop :=
           ∃ x, PointValues genSignature (Location.single (rootSite 2) A) (rootSite 2) pt x ∧
             ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x v
 
+/-! ## 4. R11, `M^sl ≃ Rel_tot^{fin,≠∅}`, with D4 (GC's Theorem E)
+
+`M^sl` has the generated types as objects, and as arrows `A → B` the `≃`-classes of the members of
+`⊢ A^⊥, B` in `𝒰_c^nd`, at the typing `arrowTyping A B` (the base's, which `M_c^gen` fixes too);
+composition is by `Ex_sl`, and the identities are `[+i(x), −o(x)]`. -/
+
+/-- **`f` is an arrow `A → B` of `M^sl`** (support; ledger G1.comp): a member of `⊢ A^⊥, B` in
+`𝒰_c^nd`, at the typing `arrowTyping A B`. -/
+def SlicedArrow (A B : CaseSort genSignature.Base) (f : SlicedConstellation) : Prop :=
+  slicedArrowSequent (arrowTyping A B) 0 1 f
+
+/-- **The relation `R_f` of an arrow `A → B`** (support; ledger G1.rel): its closed-point graph at
+the interface `{(0, []) : A, (1, []) : B}`, the base's `ArrowRel`, labels forgotten. -/
+def slicedArrowRel (A B : CaseSort genSignature.Base) (f : SlicedConstellation)
+    (x y : Term signature) : Prop :=
+  ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f.stars x y
+
+/-- **R11's lemma: every member of `⊢ A^⊥, B` in `𝒰_c^nd` is a single-leaf candidate with a total
+relation** (target; ledger G1.rel, the synthesis's "members as total relations with realisable
+fibres", here with all nonempty fibres; VGC report l. 213: "Gap filled: GC defines composition only
+for single-leaf candidates. I re-derived that every member of ⊢ A^⊥, B in 𝒰_c^nd is a single-leaf
+candidate with total relation: DT's D1-a with 'vertex' in place of 'split'"; VGC's repair 6,
+l. 326): between generated types, every member is one vertex of arrow stars, free star, inferred
+split or labelled bundle, and relates every closed value of `A` to some closed value of `B`. -/
+def slicedArrowMembersSingleLeaf : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B → ∀ f, slicedArrowSequent κ a b f →
+      SlicedCandidate (arrowLocation κ a b) (rootSite 0) (rootSite 1) f ∧
+        ∀ x, IsValue genSignature A x →
+          ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y
+
+/-- **R11, `M^sl ≃ Rel_tot^{fin,≠∅}`: the category of members under `Ex_sl`, and its comparison with
+the finite nonempty sets and total relations** (target; ledger G1.comp, the synthesis's "composition
+into Rel_tot^{fin,≠∅}"; GC's Theorem E, report l. 242: "[f] ↦ R_f is an equivalence M^sl ≃
+Rel_tot^{fin,≠∅}, which is Kl(P⁺) on nonempty finite sets. Faithful by R4, functorial by R7. Full:
+the ground labelled bundle realises any total relation. Essentially surjective: every size n ≥ 1 is
+|CP(1+…+1)|"; VGC report ll. 212–215, "[verified: you]"; VGC record 7237143897 §1; DT/GC record
+7236434619 §2, l. 83), between generated types, single leaves. Its clauses mirror the base's
+`arrowCategoryEquivFinSet`:
+1. *composites exist*, with principal unifiers (`HMGU`, which enters this clause only);
+2. *every composite of members is a member*;
+3. *`≃` is a congruence* for composition;
+4. *the identity* is a member, and a unit on both sides, up to `≃`;
+5. *composition is associative*, up to `≃`;
+6. *objects*: each `V_A` is a finite nonempty set;
+7. *arrows*: each `R_f` is a total relation `V_A → V_B`, an arrow of `Kl(P⁺)`;
+8. *well defined and faithful*: two members are `≃` exactly when their relations are equal;
+9. *identities*: the identity's relation is the diagonal;
+10. *composition*: every composite's relation is the relational composite, `Kl(P⁺)`'s;
+11. *full*: every total relation `V_A → V_B` is a member's ("the ground labelled bundle");
+12. *essentially surjective*: every size `n > 0` is generated.
+`Rel_tot^{fin,≠∅}` is supplied as an oracle, through `EnumeratesValues` and `TotalRelation`, as
+FinSet is in the base. Nothing unconditional, and no isomorphism of categories, is claimed. -/
+def slicedArrowCategoryEquivRelTot : Prop :=
+  (HMGU → ∀ (A B C : CaseSort genSignature.Base) (f g : SlicedConstellation), SlicedArrow A B f →
+    SlicedArrow B C g → ∃ E, SlicedCompositeExecution A B C f g E) ∧
+  (∀ (A B C : CaseSort genSignature.Base) (f g E : SlicedConstellation), SlicedArrow A B f →
+    SlicedArrow B C g → SlicedCompositeExecution A B C f g E → SlicedArrow A C E) ∧
+  (∀ (A B C : CaseSort genSignature.Base) (f f' g g' E E' : SlicedConstellation),
+    SlicedArrow A B f → SlicedArrow A B f' → SlicedArrow B C g → SlicedArrow B C g' →
+    SlicedEquiv (arrowLocation (arrowTyping A B) 0 1) f f' →
+    SlicedEquiv (arrowLocation (arrowTyping B C) 0 1) g g' →
+    SlicedCompositeExecution A B C f g E → SlicedCompositeExecution A B C f' g' E' →
+      SlicedEquiv (arrowLocation (arrowTyping A C) 0 1) E E') ∧
+  (∀ ι : RawConstellation signature,
+    ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) X]] →
+    ∀ A : CaseSort genSignature.Base, SlicedArrow A A (.unlabelled ι) ∧
+      ∀ (B : CaseSort genSignature.Base) (f : SlicedConstellation), SlicedArrow A B f →
+        (∀ E, SlicedCompositeExecution A A B (.unlabelled ι) f E →
+          SlicedEquiv (arrowLocation (arrowTyping A B) 0 1) E f) ∧
+        ∀ E, SlicedCompositeExecution A B B f (.unlabelled ι) E →
+          SlicedEquiv (arrowLocation (arrowTyping A B) 0 1) E f) ∧
+  (∀ (A B C D : CaseSort genSignature.Base) (f g h E₁ E₂ E₃ E₄ : SlicedConstellation),
+    SlicedArrow A B f → SlicedArrow B C g → SlicedArrow C D h →
+    SlicedCompositeExecution A B C f g E₁ → SlicedCompositeExecution A C D E₁ h E₂ →
+    SlicedCompositeExecution B C D g h E₃ → SlicedCompositeExecution A B D f E₃ E₄ →
+      SlicedEquiv (arrowLocation (arrowTyping A D) 0 1) E₂ E₄) ∧
+  (∀ A : CaseSort genSignature.Base,
+    ∃ (n : Nat) (e : Fin n → Term signature), 0 < n ∧ EnumeratesValues A e) ∧
+  (∀ (A B : CaseSort genSignature.Base) (f : SlicedConstellation), SlicedArrow A B f →
+    TotalRelation A B (slicedArrowRel A B f)) ∧
+  (∀ (A B : CaseSort genSignature.Base) (f g : SlicedConstellation), SlicedArrow A B f →
+    SlicedArrow A B g → (SlicedEquiv (arrowLocation (arrowTyping A B) 0 1) f g ↔
+      ∀ x y, slicedArrowRel A B f x y ↔ slicedArrowRel A B g x y)) ∧
+  (∀ ι : RawConstellation signature,
+    ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) X]] →
+    ∀ (A : CaseSort genSignature.Base) (x y : Term signature),
+      slicedArrowRel A A (.unlabelled ι) x y ↔ x = y ∧ IsValue genSignature A x) ∧
+  (∀ (A B C : CaseSort genSignature.Base) (f g E : SlicedConstellation), SlicedArrow A B f →
+    SlicedArrow B C g → SlicedCompositeExecution A B C f g E → ∀ x z,
+      slicedArrowRel A C E x z ↔ ∃ y, slicedArrowRel A B f x y ∧ slicedArrowRel B C g y z) ∧
+  (∀ (A B : CaseSort genSignature.Base) (R : Term signature → Term signature → Prop),
+    TotalRelation A B R → ∃ f, SlicedArrow A B f ∧ ∀ x y, slicedArrowRel A B f x y ↔ R x y) ∧
+  ∀ n : Nat, 0 < n →
+    ∃ (A : CaseSort genSignature.Base) (e : Fin n → Term signature), EnumeratesValues A e
+
+/-- **R11, `1` is terminal and `+` is a coproduct** (target; ledger G1.comp; GC's Theorem E,
+report ll. 248–249: "1 is terminal. + is a coproduct"; VGC report l. 217, "40/40 each, including β
+and η"):
+- *terminal*: `!_A = [+i(x), −o(⋆)]`, unlabelled and written out, is an arrow `A → 1`, and every
+  arrow `A → 1` is `≃` to it;
+- *coproduct*, with principal unifiers: the injections `[+i(x), −o(inl x)]` and `[+i(x), −o(inr x)]`
+  are arrows, and for arrows `f : A → C` and `g : B → C` some arrow `h : A + B → C` has every
+  composite `h ∘ ι₁` `≃` to `f` and every `h ∘ ι₂` `≃` to `g`, and any two such `h` are `≃`.
+Copairing is not syntax of the base, so the mediating arrow is quantified, as in P3's specification.
+`HMGU` makes the composites exist, so that the uniqueness clause is not vacuous. -/
+def slicedTerminalCoproduct : Prop :=
+  (∀ (A : CaseSort genSignature.Base) (bang : RawConstellation signature),
+    bang = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) unitTerm]] →
+    SlicedArrow A .one (.unlabelled bang) ∧ ∀ f, SlicedArrow A .one f →
+      SlicedEquiv (arrowLocation (arrowTyping A .one) 0 1) f (.unlabelled bang)) ∧
+  (HMGU → ∀ (A B C : CaseSort genSignature.Base) (ι₁ ι₂ : RawConstellation signature),
+    ι₁ = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) (inlTerm X)]] →
+    ι₂ = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) (inrTerm X)]] →
+    SlicedArrow A (.sum A B) (.unlabelled ι₁) ∧ SlicedArrow B (.sum A B) (.unlabelled ι₂) ∧
+    ∀ f g, SlicedArrow A C f → SlicedArrow B C g →
+      (∃ h, SlicedArrow (.sum A B) C h ∧
+        (∀ E, SlicedCompositeExecution A (.sum A B) C (.unlabelled ι₁) h E →
+          SlicedEquiv (arrowLocation (arrowTyping A C) 0 1) E f) ∧
+        ∀ E, SlicedCompositeExecution B (.sum A B) C (.unlabelled ι₂) h E →
+          SlicedEquiv (arrowLocation (arrowTyping B C) 0 1) E g) ∧
+      ∀ h h', SlicedArrow (.sum A B) C h → SlicedArrow (.sum A B) C h' →
+        (∀ E, SlicedCompositeExecution A (.sum A B) C (.unlabelled ι₁) h E →
+          SlicedEquiv (arrowLocation (arrowTyping A C) 0 1) E f) →
+        (∀ E, SlicedCompositeExecution B (.sum A B) C (.unlabelled ι₂) h E →
+          SlicedEquiv (arrowLocation (arrowTyping B C) 0 1) E g) →
+        (∀ E, SlicedCompositeExecution A (.sum A B) C (.unlabelled ι₁) h' E →
+          SlicedEquiv (arrowLocation (arrowTyping A C) 0 1) E f) →
+        (∀ E, SlicedCompositeExecution B (.sum A B) C (.unlabelled ι₂) h' E →
+          SlicedEquiv (arrowLocation (arrowTyping B C) 0 1) E g) →
+        SlicedEquiv (arrowLocation (arrowTyping (.sum A B) C) 0 1) h h')
+
+/-- **R11, `×` is not a product: no object is a product of `2` and `2`** (target; ledger G1.comp;
+GC's Theorem E, report l. 250: "× is not a product: |Hom(1, 2×2)| = 15, while |Hom(1, 2)|² = 9 and
+2ⁿ−1 = 9 has no solution"; VGC report ll. 219–221: "2^|P| − 1 = 9 has no solution, so there is no
+product object of 2 and 2 at all"): with principal unifiers, no generated type `P` with arrows
+`p₁ p₂ : P → 2` has the universal property of a product of `2 = 1 + 1` with itself in `M^sl`: for
+every generated type `Y` and arrows `f₁ f₂ : Y → 2`, an arrow `h : Y → P` with `p₁ ∘ h ≃ f₁` and
+`p₂ ∘ h ≃ f₂`, unique up to `≃`. `HMGU` makes the composites exist, so that the property is not
+satisfied vacuously. The counts are `Fixtures.fixtureHomCounts`. -/
+def slicedNoProductTwoTwo : Prop :=
+  HMGU → ¬ ∃ (P : CaseSort genSignature.Base) (p₁ p₂ : SlicedConstellation),
+    SlicedArrow P (.sum .one .one) p₁ ∧ SlicedArrow P (.sum .one .one) p₂ ∧
+    ∀ (Y : CaseSort genSignature.Base) (f₁ f₂ : SlicedConstellation),
+      SlicedArrow Y (.sum .one .one) f₁ → SlicedArrow Y (.sum .one .one) f₂ →
+      (∃ h, SlicedArrow Y P h ∧
+        (∀ E, SlicedCompositeExecution Y P (.sum .one .one) h p₁ E →
+          SlicedEquiv (arrowLocation (arrowTyping Y (.sum .one .one)) 0 1) E f₁) ∧
+        ∀ E, SlicedCompositeExecution Y P (.sum .one .one) h p₂ E →
+          SlicedEquiv (arrowLocation (arrowTyping Y (.sum .one .one)) 0 1) E f₂) ∧
+      ∀ h h', SlicedArrow Y P h → SlicedArrow Y P h' →
+        (∀ E, SlicedCompositeExecution Y P (.sum .one .one) h p₁ E →
+          SlicedEquiv (arrowLocation (arrowTyping Y (.sum .one .one)) 0 1) E f₁) →
+        (∀ E, SlicedCompositeExecution Y P (.sum .one .one) h p₂ E →
+          SlicedEquiv (arrowLocation (arrowTyping Y (.sum .one .one)) 0 1) E f₂) →
+        (∀ E, SlicedCompositeExecution Y P (.sum .one .one) h' p₁ E →
+          SlicedEquiv (arrowLocation (arrowTyping Y (.sum .one .one)) 0 1) E f₁) →
+        (∀ E, SlicedCompositeExecution Y P (.sum .one .one) h' p₂ E →
+          SlicedEquiv (arrowLocation (arrowTyping Y (.sum .one .one)) 0 1) E f₂) →
+        SlicedEquiv (arrowLocation (arrowTyping Y P) 0 1) h h'
+
+/-- **R11, `f ⊗ g` by joint refinement has the relation `R_f × R_g`** (target; ledger G1.comp; GC's
+Theorem E, report l. 251: "× is symmetric monoidal (f⊗g by joint refinement)"; VGC report l. 228:
+"f⊗g has relation R_f × R_g and is bifunctorial: 60/60 [computed: v8 (2)]"): with principal
+unifiers, for arrows `f : A → B` and `g : C → D`, some `f ⊗ g` exists (`SlicedTensor`, from
+`(5, [])` to `(3, [])`, the projections' outputs at `(6, [])`), and every one relates
+`pair(x₁, x₂)` to `pair(y₁, y₂)` exactly when `R_f` relates `x₁` to `y₁` and `R_g` relates `x₂` to
+`y₂`. The symmetric monoidal structure itself, its associator and symmetry, is not stated. -/
+def slicedTensorRelation : Prop :=
+  HMGU → ∀ (A B C D : CaseSort genSignature.Base) (f g : SlicedConstellation),
+    SlicedArrow A B f → SlicedArrow C D g →
+    (∃ F, SlicedTensor
+      (siteLocation [(rootSite 5, .prod A C), (rootSite 6, A), (rootSite 0, A), (rootSite 1, B)])
+      (siteLocation [(rootSite 5, .prod A C), (rootSite 6, C), (rootSite 0, C), (rootSite 1, D)])
+      (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f g F) ∧
+    ∀ F, SlicedTensor
+      (siteLocation [(rootSite 5, .prod A C), (rootSite 6, A), (rootSite 0, A), (rootSite 1, B)])
+      (siteLocation [(rootSite 5, .prod A C), (rootSite 6, C), (rootSite 0, C), (rootSite 1, D)])
+      (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f g F →
+      ∀ x y, ArrowRel genSignature (siteLocation [(rootSite 5, .prod A C), (rootSite 3, .prod B D)])
+          (rootSite 5) (rootSite 3) F.stars x y ↔
+        ∃ x₁ x₂ y₁ y₂, x = pairTerm x₁ x₂ ∧ y = pairTerm y₁ y₂ ∧ slicedArrowRel A B f x₁ y₁ ∧
+          slicedArrowRel C D g x₂ y₂
+
+/-- **R11 with D4: the copy law in `𝒰_c^nd` selects the functions, and discard always holds**
+(target; ledger G1.cmor, the synthesis's "the comonoid morphisms as the functions"; GC's Theorem E,
+report l. 252: "Diag∘f ≃ (f×f)∘Diag iff R_f is a function; !∘f ≃ ! always. So the comonoid
+morphisms are exactly M_c^gen. The same holds for C_c's δ at {p, q0, q1}"; VGC report l. 225: "Of
+120 members (R_c⁺ and labelled), the Diag- and δ-natural ones are exactly the 75 functions. All 120
+are !-natural"; the base's `copyLaw` and `copyLawProduct`, read in `𝒰_c^nd`): with principal
+unifiers, for a member `f : A → B` of `⊢ A^⊥, B` in `𝒰_c^nd`, at the base's sites and relocations,
+- *copy in `⅋` form*: every `Ex_sl` of `δ_B ∘ f` is `≃` to every one of `(f ⅋ f) ∘ δ_A`, at
+  `{i : A, (3, [l]) : B, (3, [r]) : B}`, iff every fibre of `R_f` has at most one element;
+- *copy in `×` form*: every `Ex_sl` of `Diag_B ∘ f` is `≃` to every one of `(f × f) ∘ Diag_A`, for
+  every `f × f` (`SlicedTensor … f f`), at `{i : A, (3, []) : B × B}`, iff the same;
+- *discard*: every `Ex_sl` of `ε_B ∘ f` is `≃` to `ε_A` at `{i : A}`.
+A member's relation is total (`slicedArrowMembersSingleLeaf`), so "at most one" makes it a function.
+D4 on main is the base's (`copyLaw`, proved); this is its reading in the extension. Each cut union's
+location lists its sites, so that `Ex_sl` infers `f`'s split. -/
+def slicedCopyLaw : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, slicedArrowSequent κ a b f →
+    ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      ((∀ E₁ E₂, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B),
+            (rootSite 2, B), (leafSite 3 .left, B), (leafSite 3 .right, B)])
+            (.negAtom b) (1, []) (2, []) f
+            (.unlabelled (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right))) E₁ →
+          SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (leafSite 4 .left, A),
+            (leafSite 4 .right, A), (leafSite 5 .left, A), (leafSite 3 .left, B),
+            (leafSite 5 .right, A), (leafSite 3 .right, B)])
+            (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (.unlabelled (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)))
+            (slicedParTwice ρ₀ ρ₁ f) E₂ →
+          SlicedEquiv (siteLocation [(rootSite 0, A), (leafSite 3 .left, B),
+            (leafSite 3 .right, B)]) E₁ E₂) ↔
+        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y' →
+          y = y') ∧
+      ((∀ E₁ F E₂, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B),
+            (rootSite 2, B), (rootSite 3, .prod B B)])
+            (.negAtom b) (1, []) (2, []) f (.unlabelled (diagStar (rootSite 2) (rootSite 3))) E₁ →
+          SlicedTensor
+            (siteLocation [(rootSite 5, .prod A A), (rootSite 6, A), (rootSite 0, A), (rootSite 1, B)])
+            (siteLocation [(rootSite 5, .prod A A), (rootSite 6, A), (rootSite 0, A), (rootSite 1, B)])
+            (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f f F →
+          SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 4, .prod A A),
+            (rootSite 5, .prod A A), (rootSite 3, .prod B B)])
+            (.negAtom a) (4, []) (5, []) (.unlabelled (diagStar (rootSite 0) (rootSite 4))) F E₂ →
+          SlicedEquiv (siteLocation [(rootSite 0, A), (rootSite 3, .prod B B)]) E₁ E₂) ↔
+        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y' →
+          y = y') ∧
+      ∀ E, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B), (rootSite 2, B)])
+          (.negAtom b) (1, []) (2, []) f (.unlabelled (discardStar (rootSite 2))) E →
+        SlicedEquiv (Location.single (rootSite 0) A) E (.unlabelled (discardStar (rootSite 0)))
+
+/-- **The copy law's executions exist and are adequate, in `𝒰_c^nd`** (target; ledger G1.cmor; the
+review of #474's rule, as the base's `copyLawExecutions` and `copyLawProductExecutions` pair the base's
+laws with their existence): with principal unifiers, on `slicedCopyLaw`'s domain, each of its cuts
+has an `Ex_sl`, `f × f` exists with an `Ex_sl` of `(f × f) ∘ Diag_A`, and every `Ex_sl` of each cut
+lies in the members' universe where `slicedCopyLaw` compares it. So the law cannot hold by vacuity. -/
+def slicedCopyLawExecutions : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ f, slicedArrowSequent κ a b f →
+    ∀ ρ₀ ρ₁ : SiteRelocation, ρ₀.map (rootSite 0) = leafSite 5 .left →
+      ρ₀.map (rootSite 1) = leafSite 3 .left → ρ₁.map (rootSite 0) = leafSite 5 .right →
+      ρ₁.map (rootSite 1) = leafSite 3 .right →
+      (∃ E₁, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B),
+          (rootSite 2, B), (leafSite 3 .left, B), (leafSite 3 .right, B)])
+          (.negAtom b) (1, []) (2, []) f
+          (.unlabelled (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right))) E₁) ∧
+      (∃ E₂, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (leafSite 4 .left, A),
+          (leafSite 4 .right, A), (leafSite 5 .left, A), (leafSite 3 .left, B),
+          (leafSite 5 .right, A), (leafSite 3 .right, B)])
+          (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+          (.unlabelled (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)))
+          (slicedParTwice ρ₀ ρ₁ f) E₂) ∧
+      (∃ E₁, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B),
+          (rootSite 2, B), (rootSite 3, .prod B B)])
+          (.negAtom b) (1, []) (2, []) f (.unlabelled (diagStar (rootSite 2) (rootSite 3))) E₁) ∧
+      (∃ F E₂, SlicedTensor
+          (siteLocation [(rootSite 5, .prod A A), (rootSite 6, A), (rootSite 0, A), (rootSite 1, B)])
+          (siteLocation [(rootSite 5, .prod A A), (rootSite 6, A), (rootSite 0, A), (rootSite 1, B)])
+          (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f f F ∧
+        SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 4, .prod A A),
+          (rootSite 5, .prod A A), (rootSite 3, .prod B B)])
+          (.negAtom a) (4, []) (5, []) (.unlabelled (diagStar (rootSite 0) (rootSite 4))) F E₂) ∧
+      (∃ E, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B), (rootSite 2, B)])
+          (.negAtom b) (1, []) (2, []) f (.unlabelled (discardStar (rootSite 2))) E) ∧
+      (∀ E₁, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B),
+          (rootSite 2, B), (leafSite 3 .left, B), (leafSite 3 .right, B)])
+          (.negAtom b) (1, []) (2, []) f
+          (.unlabelled (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right))) E₁ →
+        SlicedMemberUniverse (siteLocation [(rootSite 0, A), (leafSite 3 .left, B),
+          (leafSite 3 .right, B)]) E₁) ∧
+      (∀ E₂, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (leafSite 4 .left, A),
+          (leafSite 4 .right, A), (leafSite 5 .left, A), (leafSite 3 .left, B),
+          (leafSite 5 .right, A), (leafSite 3 .right, B)])
+          (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+          (.unlabelled (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)))
+          (slicedParTwice ρ₀ ρ₁ f) E₂ →
+        SlicedMemberUniverse (siteLocation [(rootSite 0, A), (leafSite 3 .left, B),
+          (leafSite 3 .right, B)]) E₂) ∧
+      (∀ E₁, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B),
+          (rootSite 2, B), (rootSite 3, .prod B B)])
+          (.negAtom b) (1, []) (2, []) f (.unlabelled (diagStar (rootSite 2) (rootSite 3))) E₁ →
+        SlicedMemberUniverse (siteLocation [(rootSite 0, A), (rootSite 3, .prod B B)]) E₁) ∧
+      (∀ F E₂, SlicedTensor
+          (siteLocation [(rootSite 5, .prod A A), (rootSite 6, A), (rootSite 0, A), (rootSite 1, B)])
+          (siteLocation [(rootSite 5, .prod A A), (rootSite 6, A), (rootSite 0, A), (rootSite 1, B)])
+          (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f f F →
+        SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 4, .prod A A),
+          (rootSite 5, .prod A A), (rootSite 3, .prod B B)])
+          (.negAtom a) (4, []) (5, []) (.unlabelled (diagStar (rootSite 0) (rootSite 4))) F E₂ →
+        SlicedMemberUniverse (siteLocation [(rootSite 0, A), (rootSite 3, .prod B B)]) E₂) ∧
+      ∀ E, SlicedWiredCutExecution (siteLocation [(rootSite 0, A), (rootSite 1, B), (rootSite 2, B)])
+          (.negAtom b) (1, []) (2, []) f (.unlabelled (discardStar (rootSite 2))) E →
+        SlicedMemberUniverse (Location.single (rootSite 0) A) E
+
+/-- **R11: the comonoid morphisms are exactly `M_c^gen`'s arrows** (target; ledger G1.cmor, the
+synthesis's "the comonoid morphisms as the functions"; GC report l. 252, "So the comonoid morphisms
+are exactly M_c^gen"; C3 (e), l. 37: "The comonoid morphisms are exactly the functions, and they form
+M_c^gen"; DT/GC record 7236434619 §2, l. 86): a member `f : A → B` of `⊢ A^⊥, B` in `𝒰_c^nd` has a
+functional relation exactly when it is `≃` to a case-defined arrow, unlabelled. With `slicedCopyLaw`,
+the members satisfying the copy law are, up to `≃`, `M_c^gen`'s arrows. -/
+def slicedComonoidMorphisms : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B → ∀ f, slicedArrowSequent κ a b f →
+      ((∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y' →
+          y = y') ↔
+        ∃ g, CaseArrow κ a b g ∧ SlicedEquiv (arrowLocation κ a b) f (.unlabelled g))
+
+/-! ## 5. R8, the closure principle (GC's Theorem B) -/
+
+/-- **R8 (B1): the closure principle at a point, iff the point meets a guard** (target; ledger
+G1.comp; GC's Theorem B, report ll. 193–197: "For a single-leaf candidate f, a typed point a (a star
+or a labelled bundle) and a typed interface test T at {q}: f ⊥ (a⊎K⊎T) ⇔ Ex_sl(a⊎K⊎f) ⊥ T for all T,
+iff a meets at least one guard; under Ex the condition is 'exactly one'"; VGC report ll. 154–159,
+"[verified: you]", and l. 159, "'a meets a guard' means R_f[U(a)] ≠ ∅, by Lemma G"; VGC record
+7237143897 §1): for a single-leaf candidate `f : A → B` and a member `pt` of `⟦A⟧` in `𝒰_c^nd` at
+`(2, [])`, cut against `f`'s input, the verdicts of `f` against `pt ⊎ K ⊎ T` and of every `Ex_sl`
+of `pt ⊎ K ⊎ f` against `T` agree for every test `T` of `𝒰_c^nd` at `{(1, []) : B}`, exactly when
+`R_f` relates some value of `pt`. So at members, which are total, it holds at every point:
+closed, generic, partial, correlated, and labelled bundles of points (GC report l. 30). The
+comparison under plain `Ex`, "exactly one correct diagram" (VGC's repair 5, l. 325), is TFb's R10,
+a base follow-up. -/
+def slicedClosureAtPoints : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
+    κ a = some A → κ b = some B → ∀ f pt,
+      SlicedCandidate (arrowLocation κ a b) (rootSite 0) (rootSite 1) f →
+      slicedCaseType A (rootSite 2) pt →
+      ((∀ T, SlicedTestUniverse (Location.single (rootSite 1) B) T →
+        ∀ E, SlicedWiredCutExecution (siteLocation [(rootSite 2, A), (rootSite 0, A),
+            (rootSite 1, B)]) (.negAtom a) (2, []) (0, []) pt f E →
+          (SlicedPSh (siteLocation [(rootSite 2, A), (rootSite 0, A), (rootSite 1, B)]) f
+              ((pt.union (.unlabelled (ofPairs (LocalisedStellar.cutWirePairs (.negAtom a) (2, [])
+                (0, []))))).union T) ↔
+            SlicedPSh (Location.single (rootSite 1) B) E T)) ↔
+        ∃ x y, PointValues genSignature (Location.single (rootSite 2) A) (rootSite 2) pt x ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y)
+
+/-- **R8 (B2): the closure principle for arrows, against every test** (target; ledger G1.comp; GC's
+Theorem B, report l. 199: "For members f and g and any test T at {p, q}, cyclic tests included:
+f ⊥ (K⊎g⊎T) ⇔ g ⊥ (f⊎K⊎T) ⇔ (g∘f) ⊥ T. The path lifts to disjoint copies in every covering"; VGC
+report ll. 167–171, "[verified: you]", 1,860 tests, 531 cyclic; VGC record 7237143897 §1; TFb's
+R9, report ll. 201–219, its base form under plain execution): for members `f : A → B` and
+`g : B → C` in `𝒰_c^nd`, relocated as a composite, and every test `T` of `𝒰_c^nd` at `⊢ A^⊥, C`,
+`f` passes `K ⊎ g ⊎ T` iff `g` passes `f ⊎ K ⊎ T`, iff every composite by `Ex_sl` passes `T`.
+Stated with the pole alone; its proof needs the coverings of cyclic components (C1), for the cyclic
+tests. -/
+def slicedClosureForArrows : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    ∀ f g, slicedArrowSequent κ a b f → slicedArrowSequent κ b c g →
+      ∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ →
+      ∀ T, SlicedTestUniverse (arrowLocation κ a c) T →
+      ∀ E, SlicedWiredCutExecution (cutLocation A B C) (.negAtom 0) (2, []) (3, [])
+          (f.relocate ρ₀) (g.relocate ρ₁) E →
+        (SlicedPSh (cutLocation A B C) (f.relocate ρ₀)
+            (((SlicedConstellation.unlabelled
+              (ofPairs (LocalisedStellar.cutWirePairs (.negAtom 0) (2, []) (3, [])))).union
+              (g.relocate ρ₁)).union T) ↔
+          SlicedPSh (cutLocation A B C) (g.relocate ρ₁)
+            (((f.relocate ρ₀).union (SlicedConstellation.unlabelled
+              (ofPairs (LocalisedStellar.cutWirePairs (.negAtom 0) (2, []) (3, []))))).union T)) ∧
+        (SlicedPSh (cutLocation A B C) (g.relocate ρ₁)
+            (((f.relocate ρ₀).union (SlicedConstellation.unlabelled
+              (ofPairs (LocalisedStellar.cutWirePairs (.negAtom 0) (2, []) (3, []))))).union T) ↔
+          SlicedPSh (arrowLocation κ a c) E T)
+
+/-! ## 6. R12, with VGC's hypothesis (GC's Proposition P)
+
+R12's constellations, at the sites of the composite's cut: `f = [+p(u : 1), −c(v : 2)]` and
+`g′ = [+d(a), −q(pair(a, b))] ⊎ [+d(b), −q(pair(b, a))]`, with `p = (0, [])`, `c = (2, [])`,
+`d = (3, [])` and `q = (1, [])`, wired from `c` to `d`; `a = inl ⋆` and `b = inr ⋆`. Both are R_c⁺
+members (GC report l. 265), at their own placements. -/
+
+/-- **R12's first arrow `f = [+p(u : 1), −c(v : 2)]`** (support; ledger G1.comp; GC report l. 265;
+VGC report l. 131 for K1, the same arrow), at `p = (0, [])` and `c = (2, [])`: a member of
+`⊢ 1^⊥, 2` with a fresh output, so not determinate. -/
+def obstructionFirst : RawConstellation signature :=
+  RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+    LocalisedStellar.siteRay false (rootSite 2) (.var 1)]]
+
+/-- **R12's second arrow `g′ = [+d(a), −q(pair(a, b))] ⊎ [+d(b), −q(pair(b, a))]`** (support; ledger
+G1.comp; GC report l. 135, K1′: "g′ = [a ↦ pair(a,b), b ↦ pair(b,a)]"), at `d = (3, [])` and
+`q = (1, [])`: a case-defined arrow `2 → 2 × 2`. -/
+def obstructionSecond : RawConstellation signature :=
+  RawConstellation.ofList
+    [listStar [LocalisedStellar.siteRay true (rootSite 3) (inlTerm unitTerm),
+      LocalisedStellar.siteRay false (rootSite 1) (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))],
+    listStar [LocalisedStellar.siteRay true (rootSite 3) (inrTerm unitTerm),
+      LocalisedStellar.siteRay false (rootSite 1) (pairTerm (inrTerm unitTerm) (inlTerm unitTerm))]]
+
+/-- **R12's wire `K`, from `c = (2, [])` to `d = (3, [])`** (support; ledger G1.comp): R00's wiring
+of the cut, `[+c(z), −d(z)]`. -/
+def obstructionWire : RawConstellation signature :=
+  ofPairs (LocalisedStellar.cutWirePairs (.negAtom 0) (2, []) (3, []))
+
+/-- **R12's tests, `P ⊎ (Q ⊎ ∅)`, `P = [−p(⋆)]`** (support; ledger G1.comp; VGC report ll. 55–57: the
+closed probes `[−p(c)]⊎[+q(e)]`, `P⊎∅` and `P⊎ε`), in B18's shape. -/
+def obstructionProbe (Q : RawConstellation signature) : RawConstellation signature :=
+  (point (rootSite 0) unitTerm).disjointUnion (Q.disjointUnion (emptyConstellation signature))
+
+/-- **R12's interface `{p : 1, q : 2 × 2}`** (support; ledger G1.comp; VGC report l. 50), where a
+located composite of `f` and `g′` would sit. -/
+def obstructionInterface : Location genSignature :=
+  siteLocation [(rootSite 0, .one), (rootSite 1, .prod (.sum .one .one) (.sum .one .one))]
+
+/-- **R12's cut location `{p : 1, c : 2, d : 2, q : 2 × 2}`** (support; ledger G1.comp): the sites of
+`f ⊎ K ⊎ g′`, the composite's cut (`cutLocation`). -/
+def obstructionCut : Location genSignature :=
+  cutLocation .one (.sum .one .one) (.prod (.sum .one .one) (.sum .one .one))
+
+/-- **R12 with VGC's hypothesis: no execution with located composites satisfies the closure
+principle, even at closed points** (target; ledger G1.comp; the synthesis's §2, l. 27, "P1b: located
+composites cannot satisfy the closure principle inside 𝒰_c (R12; locatedness is essential, VGC)";
+GC's Proposition P, report ll. 261–268; VGC report §1.1, ll. 49–97, and its repair 1, l. 316: "No
+execution whose composites are typed and located at the interface satisfies the closure principle
+for the members f, g′, even at closed points"; VGC record 7237143897 §2; DT/GC record 7236434619 §2,
+l. 65): no constellation `h` typed, located and of finite support at `{p : 1, q : 2 × 2}` has, against
+the six tests `P ⊎ ∅`, `P ⊎ ε` and `P ⊎ [+q(e)]` (`e` a closed value of `2 × 2`), the verdicts of
+the unexecuted composite, `g′` against `f ⊎ K ⊎ T`. An R_c⁺ statement: the regime is the base's,
+and the obstruction is what makes E-sl necessary "relative to the located convention" (VGC report
+l. 96). Its three steps are, in VGC's order: the principle forces the relation `R_g′ ∘ R_f`, whose
+fibre at `⋆` is `{ab, ba}`; `{ab, ba}` is no instance set (the base's `Fixtures.fixtureAntiDiagonal`,
+proved); and a member `1 → 2 × 2` is one star (the base's `arrowMembersRcShaped`, proved). -/
+def locatedCompositesObstruction : Prop :=
+  ¬ ∃ h : RawConstellation signature, UniverseOne obstructionInterface h ∧
+    ∀ Q, (Q = emptyConstellation signature ∨ Q = discardStar (rootSite 1) ∨
+        ∃ e, IsValue genSignature (.prod (.sum .one .one) (.sum .one .one)) e ∧
+          Q = consumer (rootSite 1) e) →
+      (PSh obstructionInterface h (obstructionProbe Q) ↔
+        PSh obstructionCut obstructionSecond
+          ((obstructionFirst.disjointUnion obstructionWire).disjointUnion (obstructionProbe Q)))
+
+/-- **VGC's non-located composite `h`** (support; ledger G1.comp; VGC report l. 85, "h =
+[+p(u:1), −q(pair(y,z)), −k(pair(y,z))] + [+k(pair(a,b))] + [+k(pair(b,a))], with k : 2×2
+internal"; VGC record 7237143897 §2, l. 27), with the internal site `k = (4, [])`. -/
+def nonLocatedComposite : RawConstellation signature :=
+  RawConstellation.ofList
+    [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) (pairTerm (.var 1) (.var 2)),
+      LocalisedStellar.siteRay false (rootSite 4) (pairTerm (.var 1) (.var 2))],
+    listStar [LocalisedStellar.siteRay true (rootSite 4)
+      (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))],
+    listStar [LocalisedStellar.siteRay true (rootSite 4)
+      (pairTerm (inrTerm unitTerm) (inlTerm unitTerm))]]
+
+/-- **The location of VGC's `h`, `{p : 1, q : 2 × 2, k : 2 × 2}`** (support; ledger G1.comp; VGC report
+l. 85): the interface and the internal case-typed site `k = (4, [])`. -/
+def nonLocatedLocation : Location genSignature :=
+  siteLocation [(rootSite 0, .one), (rootSite 1, .prod (.sum .one .one) (.sum .one .one)),
+    (rootSite 4, .prod (.sum .one .one) (.sum .one .one))]
+
+/-- **R12's hidden hypothesis: with an internal case-typed site, a non-located composite satisfies the
+closure principle for every interface test** (target; ledger G1.comp; VGC report §1.1 (d),
+ll. 82–97: "h is typed. The k-split is a valid R_c split, so h⊎T ∈ 𝒰_c for every interface test T.
+Contracting the pendant split (Lemma I) gives h ⊥ T ⇔ g′ ⊥ (f⊎K⊎T) for every interface test at
+{p, q}"; [computed] 400 tests on three executors; VGC record 7237143897 §2): `h` is typed at
+`{p : 1, q : 2 × 2, k : 2 × 2}` with finite support, its split at `k` is well-shaped, and against
+every interface test at `{p, q}` it has the verdict of `g′` against `f ⊎ K ⊎ T`. An R_c⁺ statement,
+with no label: "The internal-split route needs no labels and no relaxed shape. Its costs are
+non-located hom-sets that grow under composition" (l. 97). Its proof contracts a pendant split
+(GC's Lemma I), whose cyclic case needs C1. -/
+def nonLocatedCompositeClosure : Prop :=
+  UniverseOne nonLocatedLocation nonLocatedComposite ∧
+  SplitsWellShaped nonLocatedLocation nonLocatedComposite ∧
+  ∀ T, TestUniverse obstructionInterface T →
+    (PSh nonLocatedLocation nonLocatedComposite T ↔
+      PSh obstructionCut obstructionSecond
+        ((obstructionFirst.disjointUnion obstructionWire).disjointUnion T))
+
 end TranscendentalSyntax.MLL.CaseTyped.Sliced
