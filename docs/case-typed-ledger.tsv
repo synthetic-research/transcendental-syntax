@@ -2608,7 +2608,7 @@ CaseTyped.Naturals.tFixVerdict	Experiments.CaseTyped.Naturals.Targets	naturals	t
 CaseTyped.Naturals.tailCriterion	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.Kleene	S0.*,S3.N,S3.phi	7238256438,7238905935,7238924693	target
 CaseTyped.Naturals.termLemma	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.PM	S0.*,S3.N	7238107856,7238822093	target
 CaseTyped.Naturals.terminalNat	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.PM	S0.*,S3.N	7238107856,7238822093,7283809000	target
-CaseTyped.Naturals.teruiClosedPoints	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.IC	S0.*,S3.N,S3.phi	7238256438,7238905935	target
+CaseTyped.Naturals.teruiClosedPoints	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.IC	S0.*,S3.N,S3.phi	7238256438,7238905935	proved
 CaseTyped.Naturals.twoRayStar	Experiments.CaseTyped.Naturals.Targets	naturals	support	G3.U	-	7238107856,7238822093	target
 CaseTyped.Naturals.typeMembersAt	Experiments.CaseTyped.Naturals.Targets	naturals	support	G3.IC	-	7238107856,7238256438	target
 CaseTyped.Naturals.typeMembersNat	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.IC	S0.*,S3.N	7238107856,7238822093,7238256438,7238905935	proved
@@ -2769,3 +2769,7 @@ CaseTyped.Naturals.shape_of_coPoints_at	Experiments.CaseTyped.Naturals.InternalC
 CaseTyped.Naturals.starRefinement_consumers_at	Experiments.CaseTyped.Naturals.InternalCompletenessAt	naturals	support	S0.pres	-	-	proved
 CaseTyped.Naturals.typeMembersNat_holds	Experiments.CaseTyped.Naturals.InternalCompletenessAt	naturals	generated	G3.IC	S0.*,S3.N	7238107856,7238822093,7238256438,7238905935	proved
 CaseTyped.Naturals.typeMembers_at	Experiments.CaseTyped.Naturals.InternalCompletenessAt	naturals	generated	G3.IC	S0.*	7238107856,7238822093,7238256438,7238905935	proved
+CaseTyped.Naturals.complement_of_isValue	Experiments.CaseTyped.Naturals.ClosedPoints	naturals	support	G3.exact	S0.*	7238256438,7238905935	proved
+CaseTyped.Naturals.instanceSet_isValue_iff	Experiments.CaseTyped.Naturals.ClosedPoints	naturals	support	S0.pres	-	-	proved
+CaseTyped.Naturals.teruiClosedPoints_holds	Experiments.CaseTyped.Naturals.ClosedPoints	naturals	generated	G3.IC	S0.*,S3.N	7238256438,7238905935	proved
+CaseTyped.Naturals.theorem2Formula_at_of_complement	Experiments.CaseTyped.Naturals.ClosedPoints	naturals	support	G3.exact	S0.*	7238256438,7238905935	proved

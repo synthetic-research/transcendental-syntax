@@ -144,7 +144,8 @@ each docstring naming its proof: `conservativeVerdicts`, `conservativeEquivC` an
 `equivCIffRelNat`, `copyLawNat` and `copyLawExecutionsNat`, in `CaseTyped.Naturals.Instances`, by
 the base's proofs for every signature through N's sort oracle and code; and `copointsNat`,
 `typeMembersNat` and `memberIffExhaustiveNat`, in `CaseTyped.Naturals.InternalCompletenessAt`, by
-the base's proofs restated over any signature with a value of each sort.
+the base's proofs restated over any signature with a value of each sort; and `teruiClosedPoints`, in
+`CaseTyped.Naturals.ClosedPoints`, by IC7's proofs restated at one term.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -311,7 +312,8 @@ single-star point"; IF report l. 382, at N × N, "with the correlated points"; V
 the members of `⟦τ⟧` at every type of `M_c^N` are its points `[−o(t)]`, `t ∈ T_τ`, up to pads. -/
 def typeMembersNat : Prop := typeMembersAt natSignature
 
-/-- **IF's IC5, Terui's form, at every type of `M_c^N`** (target; ledger G3.IC; IF report ll. 97–98
+/-- **IF's IC5, Terui's form, at every type of `M_c^N`** (target, proved in
+`CaseTyped.Naturals.ClosedPoints`: `teruiClosedPoints_holds`; ledger G3.IC; IF report ll. 97–98
 and §1.9, ll. 402–403: "For every set X of numerals, finite or infinite, ClosedPts(X^⊥⊥) = X …
 More generally, ClosedPts(X^⊥⊥) = ClosedPts(X), up to ≃_c, for every set of points of every sort,
 N × N included. Closed terms are linear, so the complement of {c} is realisable"; VIF report l. 37

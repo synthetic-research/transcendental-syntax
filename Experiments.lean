@@ -49,6 +49,7 @@ import Experiments.CaseTyped.Naturals.ConservativityCalibration
 import Experiments.CaseTyped.Naturals.Constructors
 import Experiments.CaseTyped.Naturals.Instances
 import Experiments.CaseTyped.Naturals.InternalCompletenessAt
+import Experiments.CaseTyped.Naturals.ClosedPoints
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
