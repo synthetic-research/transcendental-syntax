@@ -1,7 +1,152 @@
 import Experiments.CaseTyped.ContextComposition
 
 /-!
-# R_c⁺: HD4c's single flat contextual probe (draft)
+# R_c⁺: HD4c's single flat contextual probe, and `ContextOK` through it
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module checks in Lean HD4c's "single flat contextual
+probe" of the H-track's HD4 record (issuecomment-7327782545, l. 21), the P0 of the review of #510
+and the P1 of the review of #505: one interaction of a closed input `γ`, a case-defined `p`, the
+cut's wire and a candidate `M`, whose diagram classes count the stars of `M` that admit `p(γ)`; and
+`ContextOK` read off it. Its fixture is in `CaseTyped.ContextNaturalityCalibration`.
+
+**What it defines.**
+- *The flat probe* is `(p ⊎ K ⊎ M) ⊎ [−i(γ)]`: the cut union of a composite of `p` then `M`
+  (`compositeUnion`, from `CaseTyped.Composition`: `p` relocated by `ρ₀`, its output moved to
+  `(2, [])`; the wire `[+(2)(X), −(3)(X)]`; `M` relocated by `ρ₁`, its input moved to `(3, [])`),
+  apart from the closed input point `[−i(γ)]` at the composite's input `(0, [])`, its output
+  `(1, [])` free. Its diagrams are under `D_c` at the composite's interface `⊢ Γ^⊥, B`.
+- *A complete path* (`LinkDiagram.FlatAnchoredAt δ k j`): a diagram with a vertex in every slot,
+  the point, `p`'s star `k`, the wire and `M`'s star `j`; and `FlatAnchoredClassCount`, the number
+  of isomorphism classes of its correct saturated complete paths, before any shadow. Neither
+  mentions `ContextOK`.
+
+**What it proves.** For a case-defined `p : Γ → A`, a per-star arrow `M : A → B` (typed, of the
+arrow shape star by star, with finite support) and any relocations that `CompositeRelocations`
+admits, between generated types:
+- *Exact relocation* (`rayRef_flatProbe`, `siteRay_flatProbe`, `rayRef_flatProbe_first` and its
+  kin): the probe's rays star by star and site by site. *Its links* (`partnerC_flatProbe`), at any
+  location: the point and `p`'s inputs at `(0, [])`, `p`'s outputs and the wire's `+` port at
+  `(2, [])`, the wire's `−` port and `M`'s inputs at `(3, [])`; `M`'s outputs have no partner.
+- *Typing* (`typed_flatProbe`): the probe is typed at `{(0, []) : Γ, (1, []) : B, (2, []) : A,
+  (3, []) : A}` (`flatProbeLocation`).
+- *Coverage* (`LinkDiagram.flatPath_of_saturated`): a saturated diagram with a star of `M` is the
+  complete path point – `p`'s star – wire – `M`'s star, four vertices and three edges. *What a
+  correct one admits* (`LinkDiagram.flatPath_admits`): its star of `p` admits `γ`, so is `p`'s one
+  star that does, and its star of `M` admits `p(γ)`, by typed unifiability
+  (`unifiable_iff_exists_instanceSet`) and `p`'s determinacy. *Every star of `M` admitting `p(γ)`*
+  lies on a correct saturated complete path (`exists_flatPath`, built with
+  `LinkDiagram.ofChain3`).
+- *Occurrence identity* (`isoRel_of_flatPath`, `eq_of_isoRel_flatPath`): two correct saturated
+  complete paths are isomorphic iff they pass the same star of `M`.
+- *HD4c's count* (`flatAnchoredClassCount_iff_classCount`): at `(γ, y)` in `R_p`, for every `n`,
+  the complete paths form `n` classes iff exactly `n` stars of `M` admit `y`, `|K_M(p(γ))| = n`;
+  so iff `M ⊎ [−i(y)]` has `n` anchored classes, HD4b's `A_M(p(γ))`
+  (`flatAnchoredClassCount_iff_anchoredClassCount`), and, for `M` with a star, iff every composite
+  of `p` then `M` has `n` occurrences admitting `γ` (`flatAnchoredClassCount_iff_composite`, with
+  #510's `composite_admitsInput_count`).
+- *`ContextOK` through the probe* (`contextOK_iff_flatAnchoredClassCount`): `ContextOK p M` iff at
+  every closed `γ` the complete paths form exactly one class. All of it packaged:
+  `flatContextualProbe`.
+
+**Source contract.**
+- The HD4 record, issuecomment-7327782545 (its body, line by line). HD4c, l. 21: "Single flat
+  contextual probe formulation: build an apart union with a distinguished closed input point
+  −iΓ(γ), p, its usual wire, and M, output free. Use a relation equal to DualC at the external
+  input, DualD on cut sites (or DualC throughout the typed chain; correctness then filters
+  incompatibilities), restrict to complete paths containing every required slot. For nonempty p,M
+  the per-star shape and static linkability force one vertex per slot; for empty M anchoring
+  rejects incomplete paths. F1 gives exactly one class per compatible pair (p-star,M-star) at γ.
+  Since p is shaped/functional/total, its matching occurrence and intermediate value are unique;
+  count is exactly |K_M(p(γ))|. Conversely every matching M star yields the closed solution by
+  combining assignments with the wire variable. This is a direct contextual interaction criterion,
+  not a precomputed reachability table. Exact relocation, type context and coverage proofs remain
+  Lean targets. Distinguish from PSh and from a new unification rule." HD4b, l. 11, `K_M(x)` and
+  `A_M(x)`; HD4c, l. 19, `ContextOK`.
+- The review of #510 (its P0): "Define independently a complete anchored path containing the closed
+  input γ, p, wire and M, with output free. Prove that its diagram-class count is |K_M(p(γ))|,
+  including exact relocation, typing, coverage and occurrence identity; then derive ContextOK
+  through this interaction. Do not define the probe using ContextOK or claim it is already PSh."
+- The review of #505 (its P1): "formalize HD4c's single flat anchored contextual probe over point,
+  p, wire, M, counting complete paths before shadowing."
+
+**What is not claimed.**
+- That the flat probe is a test, a pole or `P_sh`: it is a count of diagram classes of one
+  constellation, as HD4b's anchored count is; nor that its verdict is a typing judgement, an
+  internal contextual judgement, comprehension or dependent formation. `ContextOK` stays the
+  external predicate of `CaseTyped.ContextSpecialization`; this module reads it off an interaction
+  and does not redefine it. No new unification or execution rule.
+- Anything for a candidate that is not a per-star arrow (an ill-typed branch is linked by the probe
+  and by the cut, as `CaseTyped.ContextNaturalityCalibration` shows), for an empty `p`, or for
+  H3c's empty factors (#504).
+- No definition of Gate 0 (`P_sh`, `RcShaped`, `H3_c`, `≃_c`, `IsExecution`, `CompositeExecution`)
+  or of `ContextOK` is changed, and no target is.
+
+**Choices made here.**
+- *The link relation, site by site*: `D_c` at the composite's interface `arrowLocation κ g b`. Its
+  case-typed sites are the external input `(0, [])` and output `(1, [])`, where links are static,
+  as HD4b's anchored input probe links the point to every guard; the cut sites `(2, [])` and
+  `(3, [])` are not sites of that location, so a link there asks unifiable payloads, which is `D`,
+  the relation of the cut's execution (`WiredCutExecution`). So static linkability at the input
+  forces the point onto a complete path, correctness selects `p`'s matching guard, and the paths
+  through the cut are the composite's. On the probe the choice at the cut sites does not matter:
+  the wire's payloads are a variable, which unifies with every plain payload, so `D_c` with the cut
+  sites typed (`flatProbeLocation`), HD4c's alternative, links the same pairs; the links are
+  classified at any location (`partnerC_flatProbe`).
+- *The layout*: `C ⊎ [−i(γ)]` as a pair union, the point at `1`, so that `p`'s star `k` is at
+  `8k`, the wire at `4` and `M`'s star `j` at `4j + 2` (`compositeUnion`'s `4k`, `2`, `2j + 1`).
+- *Complete* is a vertex in each of the four slots; with `p` and `M` having stars, saturation then
+  forces the whole path. *Counts* are `ClassCount` with `LinkDiagram.IsoRel`, as
+  `AnchoredClassCount` counts, compared with star indices by `ClassCount.transferRel`.
+- *The relocations* are any that `CompositeRelocations` admits, so the count holds at every
+  composite's relocations. *Hypotheses*: `p` case-defined (R_c-shaped for its one admitting star,
+  determinate for its output, total and functional) and `M` a per-star arrow (typed).
+
+**Choice.** `Classical.choice` is used by every declaration whose statement mentions the probe,
+through `compositeUnion`'s relocations (`SiteRelocation.relocate`, which chooses):
+`FlatAnchoredClassCount`, `rayRef_flatProbe`, `siteRay_flatProbe`, `partnerC_flatProbe`,
+`rayRef_flatProbe_point`, `rayRef_flatProbe_first`, `rayRef_flatProbe_wire_zero`,
+`rayRef_flatProbe_wire_one`, `rayRef_flatProbe_second`, `occurs_flatProbe_second`,
+`typed_flatProbe`, `LinkDiagram.flatProbe_end`, `LinkDiagram.flatPath_of_saturated`,
+`LinkDiagram.flatPath_admits`, `exists_flatPath`, `isoRel_of_flatPath`, `eq_of_isoRel_flatPath`,
+`flatAnchoredClassCount_iff_classCount`, `flatAnchoredClassCount_iff_anchoredClassCount`,
+`flatAnchoredClassCount_iff_composite`, `contextOK_iff_flatAnchoredClassCount` and
+`flatContextualProbe`. Their proofs choose nothing else: the edge and vertex bijections are defined
+by cases, the counts are carried by `ClassCount.transferRel`. `LinkDiagram.FlatAnchoredAt`,
+`flatProbeLocation`, `flatProbeLocation_caseTypedAt`, `LinkDiagram.chainGraph3`,
+`LinkDiagram.chainGraph3_connected` and `LinkDiagram.ofChain3` use none.
+
+**Ledger** (plan §4). Scope: base. Generated here: `flatAnchoredClassCount_iff_classCount`,
+`flatAnchoredClassCount_iff_anchoredClassCount`, `contextOK_iff_flatAnchoredClassCount` and
+`flatContextualProbe` (G1.rel, given S0.*, S1.wire), and `flatAnchoredClassCount_iff_composite`
+(G1.comp, given S0.*, S1.wire), with the HD4 record. Support: the probe's definitions, its diagrams,
+the path constructor and the coverage and identity lemmas (S0.psh), its rays (S0.pres), its links
+(S0.duality), its location (S0.interface), its typing (S0.universe), and what a complete path
+admits (S0.sequent). Supplied here: nothing.
+
+**Imports.** `CaseTyped.ContextComposition`, for #510's count (`composite_admitsInput_count`) and
+`admitsInput_unique_of_rcShaped`; through it `CaseTyped.ContextSpecialization` (`ContextOK`),
+`CaseTyped.AnchoredProbes` (`AdmitsInput`, `AnchoredClassCount`,
+`anchoredClassCount_iff_classCount`,
+`exactlyOne_admitsInput_iff_anchoredClassCount`, `payload_eq_of_star`, `rayRef_probeUnion_point`),
+`CaseTyped.Composition` (`compositeUnion`, `CompositeRelocations`,
+`compositeUnion_rayRef_cases_perStar`, `compositeUnion_rayRef_first` and its kin,
+`compositeUnion_isSome`, `PerStarArrow.rays`, `PerStarArrow.star_typed`),
+`CaseTyped.ArrowPlacement` (`PerStarArrow`, `perStarArrow_of_rcShaped`, `inputSite_arrow_iff`),
+`CaseTyped.PointBiorthogonals` (`unifiable_iff_exists_instanceSet`), `CaseTyped.Grounding`
+(`LinkDiagram.solves_of_correct`, `LinkDiagram.correct_of_solves`, `edgeHolds_iff_payloads`,
+`ground_of_isValue`, `hasVar_siteRay`), `CaseTyped.ArrowRelations`
+(`LinkDiagram.subst_eq_of_endPort`, `isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`),
+`CaseTyped.InternalCompleteness` (`hasPartner_of_linkable`, `exists_occurs_of_rcShaped`,
+`LinkDiagram.fin_three_cases`), `CaseTyped.TreeComponents` (`LinkDiagram.partnerC_endPort`,
+`LinkDiagram.linkable_of_hasPartner`, `rayRef_pairUnion`, `rayPort_ext`),
+`CaseTyped.RelationalInvariance`
+(`rayRef_eq_rayAt`, `exists_of_starRayAt`, `eq_of_subst_eq_of_hasVar`, `pairUnion_member`),
+`CaseTyped.Diagrams` (`LinkDiagram`, `occurs_of_indexedRay`), `CaseTyped.DeterminacyCriterion`
+(`caseArrow_functional`, `arrowSequent_iff_exhaustiveAt`) and the library's
+`FiniteMultigraph.Connected.forall_of_closed` and `LocalisedStellar.unifiable_X`. It imports no
+calibration module; `CaseTyped.ContextNaturalityCalibration` imports it, and no other module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -11,7 +156,7 @@ open SourceStellar
 /-! ## The flat probe and its complete paths -/
 
 /-- **A diagram of the flat probe holds every slot, through `p`'s star `k` and `M`'s star `j`**
-(supplied; ledger S0.psh; HD4c, issuecomment-7327782545, l. 21: "restrict to complete paths
+(support; ledger S0.psh; HD4c, issuecomment-7327782545, l. 21: "restrict to complete paths
 containing every required slot"): a vertex at the point `[−i(γ)]`, at `1` in `C ⊎ [−i(γ)]`, one at
 `p`'s star `k`, at `8k`, one at the wire, at `4`, and one at `M`'s star `j`, at `4j + 2`, `C` being
 the cut union `p ⊎ K ⊎ M` of `CaseTyped.Composition` (`compositeUnion`). It reads the diagram's
@@ -21,10 +166,10 @@ def LinkDiagram.FlatAnchoredAt {C T : RawConstellation signature} {R : LinkRelat
   (∃ v, δ.map.vertex v = 1) ∧ (∃ v, δ.map.vertex v = 8 * k) ∧ (∃ v, δ.map.vertex v = 4) ∧
     ∃ v, δ.map.vertex v = 4 * j + 2
 
-/-- **`|F_{p,M}(γ)| = n`: the complete paths of the flat probe form `n` classes** (supplied; ledger
+/-- **`|F_{p,M}(γ)| = n`: the complete paths of the flat probe form `n` classes** (support; ledger
 S0.psh; HD4c, l. 21): exactly `n` isomorphism classes of correct saturated `D_c`-diagrams at `L` of
 `(p ⊎ K ⊎ M) ⊎ [−i(γ)]` holding every slot (`LinkDiagram.FlatAnchoredAt`), counted by `ClassCount`
-as `AnchoredClassCount` counts, before any shadow. -/
+as `AnchoredClassCount` counts, before any shadow. It is defined without `ContextOK`. -/
 def FlatAnchoredClassCount {S : SortSignature} (L : Location S) (a : Nat) (ρ₀ ρ₁ : SiteRelocation)
     (p M : RawConstellation signature) (γ : Term signature) (n : Nat) : Prop :=
   ClassCount (fun δ : PairDiagram L (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ) =>
@@ -129,7 +274,8 @@ theorem partnerC_flatProbe (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerSta
         ∃ π, p.rayRef (m / 8) q' = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∨
       (n % 8 = 0 ∧ (∃ π, p.rayRef (n / 8) q = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∧
         m = 1 ∧ q' = 0) ∨
-      (n % 8 = 0 ∧ (∃ t, p.rayRef (n / 8) q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∧
+      (n % 8 = 0 ∧
+        (∃ t, p.rayRef (n / 8) q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∧
         m = 4 ∧ q' = 0) ∨
       (n = 4 ∧ q = 0 ∧ m % 8 = 0 ∧
         ∃ t, p.rayRef (m / 8) q' = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∨
@@ -208,7 +354,8 @@ end Rays
 
 section Typing
 
-/-- **The location of the flat probe** (support; ledger S0.interface; HD4c, l. 21: "Exact relocation,
+/-- **The location of the flat probe** (support; ledger S0.interface; HD4c, l. 21: "Exact
+relocation,
 type context and coverage proofs remain Lean targets"): the composite's input `(0, [])` of sort `Γ`,
 its output `(1, [])` of sort `B`, and the cut's two sites `(2, [])` and `(3, [])`, each of the cut's
 sort `A`. -/
@@ -232,7 +379,8 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
 /-- **The flat probe is typed at its location** (support; ledger S0.universe; HD4c, l. 21: "type
 context"; the review of #510, P0: "including exact relocation, typing"): for `p` and `M` per-star
 arrows at `Γ → A` and `A → B` and `γ` a closed value of `Γ`, every star of
-`(p ⊎ K ⊎ M) ⊎ [−i(γ)]` is typed at `{(0, []) : Γ, (1, []) : B, (2, []) : A, (3, []) : A}`: the point
+`(p ⊎ K ⊎ M) ⊎ [−i(γ)]` is typed at `{(0, []) : Γ, (1, []) : B, (2, []) : A, (3, []) : A}`: the
+point
 under the empty context; a star of `p`, relocated, under its own context, its output now at
 `(2, [])` of sort `A`; the wire under the context giving its variable the sort `A`; a star of `M`,
 relocated, under its own context, its input now at `(3, [])`. -/
@@ -679,7 +827,8 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
 `R_p`, and a correct diagram whose three edges join the point to `p`'s star `k` at its input, that
 star's output to the wire's port `0`, and the wire's port `1` to `M`'s star `j` at its input. A
 solution of the diagram sends `p`'s guard to `γ` along the first edge, so the guard and `γ` unify,
-and, both being typed at `Γ`, `γ` is a sorted instance of the guard (`unifiable_iff_exists_instanceSet`):
+and, both being typed at `Γ`, `γ` is a sorted instance of the guard
+(`unifiable_iff_exists_instanceSet`):
 star `k` admits `γ`. `p` is determinate, so the solution agrees with that sorted instance on the
 output's variables, and the output's value is the one `y` that `p` relates `γ` to. Along the wire
 `M`'s guard meets `y`, so star `j` admits `y` likewise. -/
@@ -887,8 +1036,8 @@ theorem exists_flatPath (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = s
         (plain_of hpP hpi')).mpr ?_
       show Term.subst σ γ = Term.subst σ π
       rw [LocalisedStellar.subst_eq_self_of_ground hγg, hσπ]
-    · refine (δ.edgeHolds_iff_payloads (e := ⟨1, by show _ < 3; decide⟩) hs₂v hr₃v (plain_of hpP hqo')
-        (.var 0)).mpr ?_
+    · refine (δ.edgeHolds_iff_payloads (e := ⟨1, by show _ < 3; decide⟩) hs₂v hr₃v
+        (plain_of hpP hqo') (.var 0)).mpr ?_
       show Term.subst σ t = Term.subst (fun _ => y) X
       rw [hσt]
       rfl
@@ -911,9 +1060,11 @@ theorem exists_flatPath (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = s
           ⟨-, ⟨t', ht'⟩, -⟩ | ⟨h4, -⟩ | ⟨h4, -⟩ | ⟨h2, -⟩
       · omega
       · rw [show 8 * k₀ / 8 = k₀ by omega] at hπ'
-        exact ⟨⟨0, by show _ < 3; decide⟩, true, rayPort_ext rfl (hr₂i.trans (hpP.shape.uniq hpi' hπ'))⟩
+        exact ⟨⟨0, by show _ < 3; decide⟩, true,
+          rayPort_ext rfl (hr₂i.trans (hpP.shape.uniq hpi' hπ'))⟩
       · rw [show 8 * k₀ / 8 = k₀ by omega] at ht'
-        exact ⟨⟨1, by show _ < 3; decide⟩, false, rayPort_ext rfl (hs₂i.trans (hpP.shape.uniq hqo' ht'))⟩
+        exact ⟨⟨1, by show _ < 3; decide⟩, false,
+          rayPort_ext rfl (hs₂i.trans (hpP.shape.uniq hqo' ht'))⟩
       · omega
       · omega
       · omega
@@ -1229,7 +1380,8 @@ theorem flatAnchoredClassCount_iff_classCount (hg : κ g = some G) (ha : κ a = 
       (fun j δ j' δ' h h' e => compat δ j δ' j' h h' e)⟩
 
 /-- **The flat probe counts what the anchored input probe counts** (generated; ledger G1.rel, given
-S0.*, S1.wire; HD4b, HD4c): at `(γ, y)` in `R_p`, the classes of complete paths at `γ` number `n` iff
+S0.*, S1.wire; HD4b, HD4c): at `(γ, y)` in `R_p`, the classes of complete paths at `γ` number `n`
+iff
 `M ⊎ [−i(y)]` has `n` anchored diagram classes, HD4b's `A_M(p(γ))`
 (`anchoredClassCount_iff_classCount`). -/
 theorem flatAnchoredClassCount_iff_anchoredClassCount (hg : κ g = some G) (ha : κ a = some A)
@@ -1264,7 +1416,9 @@ theorem flatAnchoredClassCount_iff_composite (hg : κ g = some G) (ha : κ a = s
 (generated; ledger G1.rel, given S0.*, S1.wire; the review of #510, P0: "then derive ContextOK
 through this interaction"; HD4c, l. 21: "This is a direct contextual interaction criterion, not a
 precomputed reachability table"): for a case-defined `p : Γ → A` and a per-star arrow `M : A → B`,
-`ContextOK p M` iff at every closed value `γ` of `Γ` the flat probe's complete paths form exactly one
+`ContextOK p M` iff at every closed value `γ` of `Γ` the flat probe's complete paths form exactly
+one
+
 class. `p` is total (IC6), so each closed `γ` has its `y = p(γ)`, and one class is one admitting
 star of `M` (`flatAnchoredClassCount_iff_classCount`, with
 `exactlyOne_admitsInput_iff_anchoredClassCount`). The probe is defined without `ContextOK`; neither

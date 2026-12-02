@@ -3,7 +3,92 @@ import Experiments.CaseTyped.ContextProbe
 import Experiments.CaseTyped.ContextCompositionCalibration
 
 /-!
-# R_c⁺: a calibration of the context track's follow-ups (draft)
+# R_c⁺: a calibration of the context track's follow-ups
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the calibration of `CaseTyped.ContextNaturality`
+and `CaseTyped.ContextProbe`, after the reviews of #505 (P2) and #510 (P0). Each claim about
+composites is quantified over every composite, and each existence claim is stated apart, under
+`HMGU` where it needs it, so that nothing holds by vacuity.
+
+**What it proves.**
+- *An ill-typed branch that admission cannot see* (`contextOK_illTyped`), the review of #505's
+  P2. At `1 → 1 + 1`, `M_ill = {[+i(⋆), −o(inl ⋆)], [+i(⋆), −o(inr (inl ⋆))]}` (`ctxIllTyped`) has
+  the arrow shape star by star but is not typed: its second branch's output is no term of `1 + 1`
+  (`not_inT_two_inr_inl_unit`), so only its first branch admits `⋆`. So `ContextOK id M_ill`
+  holds, and the relational theorem, whose hypotheses are the arrow shape and `ContextOK`, applies:
+  the specialization is an R_c-shaped member relating `⋆` to `inl ⋆` alone, the ill-typed branch
+  dropped. But the anchored probe `M_ill ⊎ [−i(⋆)]` has two classes, `D_c` linking the point to
+  every guard at the case-typed input (`anchoredClassCount_congr_dualC`); and the cut sees both
+  branches: at `1 → 1 + (1 + 1)` `M_ill` is a per-star arrow, where `ContextOK` fails, and every
+  composite of the identity then `M_ill` (`CompositeExecution` does not depend on the sorts) has two
+  occurrences admitting `⋆`, whose guards share it, so no composite is R_c-shaped at `1 → 1 + 1`
+  either. So the operational theorems keep their typed per-star domain (`PerStarArrow`).
+- *The flat probe tells apart what raw `≃_c` identifies* (`flatProbe_ctxRepeat`): for #502's
+  `M_a ≃_c M_b` and the constant `f = inl ⋆`, the flat probe at `⋆` has two classes of complete
+  paths for `M_a` and one for `M_b`, as `ContextOK` fails for `M_a` and holds for `M_b`.
+- *Equivariance is not literal equality* (`contextSpecialization_rename_ctxFreshVar`), the review
+  of #505's P2: along the identity on `1`, `M_y = {[+i(⋆), −o(y)]}` (`ctxFreshVar`) specializes
+  to its fresh output `y`; a renaming of its star that moves `y` gives a specialization that is a
+  different constellation, though `≃_c` with one relation.
+
+**Source contract.**
+- The review of #505, issuecomment-7339543221 (its P2): "the weaker assumptions of the relational
+  theorem are justified by admitting-star witnesses, but ill-typed branches can be invisible to
+  admission; add a calibration and retain the typed per-star domain for operational adequacy", and
+  "don't mistake literal canonical equality for general semantic equality".
+- The review of #510 (its P0, and its remark on B1.5: "The duplicate-branch examples M_a and M_b
+  are raw EquivC but distinguished by ContextOK under the same constant context").
+- The HD4 record, issuecomment-7327782545: HD4b, l. 13 ("at the case-typed input all guards
+  statically partner with the point by DualC, independently of unifiability"), HD4c, ll. 19 and 21,
+  and HD4e, l. 31.
+
+**What is not claimed.** The flat probe or the cut-level theorem for a candidate that is not typed;
+any statement about the second branch's composite star beyond its guard; any fixture beyond these
+three. No Gate 0 definition is changed.
+
+**Choices made here.**
+- *The ill-typed branch* is ill-typed at the output, its guard being `⋆`, so that it admits nothing
+  at `1 → 1 + 1` and yet meets `p`'s output in the cut. Its behaviour in the cut is read at a second
+  output sort, `1 + (1 + 1)`, where `M_ill` is typed: the composites do not depend on the sorts, and
+  there #503's per-star composition and #510's count apply (`composite_admitsInput_count`).
+- *The anchored count is transferred between the two output sorts* (`dualC_arrowLocation_eq`): `D_c`
+  at `⊢ A^⊥, B` reads only which sites are case-typed, the two roots for every typed output.
+- *The candidates* are `unitGuardSplit`s, one star per output with the guard `⋆`, and a ground split
+  with a variable output; #502's `ctxRepeatA`, `ctxRepeatB` and #505's `ctxConstInl` are imported.
+
+**Choice.** `Classical.choice` is used by `contextOK_illTyped` and `flatProbe_ctxRepeat`, through
+the composites, the flat probe's relocations and #505's specialization, and by
+`contextSpecialization_rename_ctxFreshVar`, through D1-b and the choice of the specializations. The
+data, `unitGuardSplit`'s lemmas, the location lemmas, `not_inT_two_inr_inl_unit`, the admission
+lemmas and `specializedOutput_ctxFreshVar` use none.
+
+**Ledger** (plan §4). Scope: base. Calibration: `contextOK_illTyped` (G1.comp),
+`flatProbe_ctxRepeat`
+(G1.rel) and `contextSpecialization_rename_ctxFreshVar` (G1.eqc), with the HD4 record (and HD3's for
+`f`); the data `unitGuardSplit`, `ctxIllTyped` (G1.comp), `ctxFreshVar`, `ctxFreshVarCtx` (G1.eqc).
+Support: the candidates' stars, rays, shape, support and admission (S0.sequent), their typing
+(S0.universe), the case-typed sites (S0.interface), `D_c`'s equality (S0.duality), the anchored
+count's transfer (S0.psh), the ill-typed output (S0.sorts) and the fresh specialized output
+(S0.pres). Supplied here: nothing. Generated here: nothing.
+
+**Imports.** `CaseTyped.ContextNaturality` (`isContextSpecialization_rename_eq`,
+`contextSpecialization_rename_equivC`, `arrowShape_renameRawConstellation`,
+`contextOK_renameRawConstellation_iff`); `CaseTyped.ContextProbe`
+(`flatAnchoredClassCount_iff_classCount`, `FlatAnchoredClassCount`); and
+`CaseTyped.ContextCompositionCalibration`, for `classCount_eq_length` and
+`groundSplit_two_one_perStarArrow`, and through it #502's and #505's fixtures (`ctxRepeatA`,
+`ctxRepeatB`, `ctxRepeat_admits`, `ctxConstInl`, `ctxConstInl_arrowRel`, `contextOK_ctxRepeat`).
+Through them `CaseTyped.ContextComposition` (`contextComposition`, `composite_admitsInput_count`),
+`CaseTyped.ContextSpecialization` (`contextSpecialization`, `exists_isContextSpecialization`),
+`CaseTyped.AnchoredProbes` (`anchoredClassCount_iff_classCount`), `CaseTyped.CopyLawExecutions`
+(`arrow_guards_apart`), `CaseTyped.Composition` (`caseArrow_idArrow`, `arrowRel_idArrow`) and
+`CaseTyped.Realisation` (`groundStar`, `rayTyped_groundStar`, `arrowShape_groundSplit`,
+`rayRef_groundSplit`). It is a calibration module: it imports
+`CaseTyped.ContextCompositionCalibration`
+and, through it, the calibration modules that one imports, none of `TreeCalibration`,
+`ErasureCalibration` or `EmptySortCalibration`; no module imports it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -277,7 +362,9 @@ typed per-star domain for operational adequacy"). Let `κ a = 1`, `κ b = 1 + 1`
   `⋆` to `inl ⋆` alone (`contextSpecialization`): the ill-typed branch is dropped.
 - *The anchored probe sees both branches*: `M ⊎ [−i(⋆)]` has two anchored classes at `1 → 1 + 1`,
   `D_c` linking the point to every guard at the case-typed input, whatever the star's typing. So
-  the reading of `ContextOK` by anchored classes needs `M` typed (`contextOK_iff_anchoredClassCount`).
+  the reading of `ContextOK` by anchored classes needs `M` typed
+  (`contextOK_iff_anchoredClassCount`).
+
 - *At `1 → 1 + (1 + 1)` both branches are typed*: `M` is a per-star arrow there, and
   `ContextOK p M` fails.
 - *The cut sees both branches*: a composite of `p` then `M` exists under `HMGU`, and every one

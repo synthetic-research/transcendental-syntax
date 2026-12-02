@@ -1,7 +1,141 @@
 import Experiments.CaseTyped.ContextComposition
 
 /-!
-# R_c⁺: naturality, invariance and equivariance of the context specialization (draft)
+# R_c⁺: naturality, invariance and equivariance of the context specialization
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module checks in Lean the P2 follow-ups of the review of
+#505 on HD4e's specialization (`CaseTyped.ContextSpecialization`; the H-track's HD4 record,
+issuecomment-7327782545): its naturality under substitution, its invariance under a change of the
+context's representative, and its equivariance under a renaming of the candidate's variables, each
+stated at the level of equality that it proves. Its fixtures are in
+`CaseTyped.ContextNaturalityCalibration`.
+
+**What it proves.** Throughout, `p : Γ → A` is case-defined, `M` is a candidate at `A → B` with the
+arrow shape star by star and `ContextOK p M`, `(Δ, w)` are HD4e's outputs along `p`
+(`IsContextSpecialization`), and the specialization is the ground split
+`groundSplit (genValues Γ) w`.
+- *Naturality under substitution*, for case-defined `u : Δ → Γ` and every composite `E` of `u` then
+  `p` (`CompositeExecution`):
+  - *relationally* (`arrowRel_contextSpecialization_composite_iff`): the specialization along `E`
+    relates `δ` to `z` iff `u` relates `δ` to some `γ` that the specialization along `p` relates to
+    `z`. An equality of relations, `R_M ∘ R_p ∘ R_u` on both sides.
+  - *pointwise, literally* (`isContextSpecialization_composite_eq`): at `(δ, γ)` in `R_u`, the
+    specialized pattern along `E` at `δ` and its context are the ones along `p` at `γ`, equal as
+    terms and as sort contexts.
+  - *as constellations, literally* (`groundSplit_composite_eq`): the specialization along `E` is
+    the one along `p` reindexed by `u`, `groundSplit (genValues Δ) (w ∘ ū)`, for any function `ū`
+    reading `u` on the closed values of `Δ`. For every such `ū`, `(Δ ∘ ū, w ∘ ū)` are outputs
+    along `E` (`isContextSpecialization_composite`), and one exists
+    (`exists_valueMap_of_caseArrow`).
+  - *operationally, up to `≃_c`* (`composite_contextSpecialization_naturality`): every composite of
+    `u` then the specialization along `p` is R_c-shaped and a member, with the relation of the
+    specialization along `E`, and `≃_c` to it; for `M` a per-star arrow with a star, it is `≃_c` to
+    every composite of `E` then `M` (`composite_naturality_equivC`). All of it packaged:
+    `contextSpecializationNaturality`.
+- *Invariance under the context's representative*, for case-defined `p' ≃_c p`:
+  `IsContextSpecialization` along `p` and along `p'` is one predicate
+  (`isContextSpecialization_congr_equivC`), so the specialized patterns agree at every closed value
+  and the two specializations are one constellation (`groundSplit_eq_of_equivC`), a literal equality
+  of the canonical construction; whereas the composites with a per-star `M` along `p` and along `p'`
+  are only `≃_c`, with one relation (`composite_equivC_of_equivC_context`).
+- *Equivariance under renaming the candidate's variables* (`renameRawConstellation ν M`, each star
+  `k` renamed by its own permutation `ν_k`): the arrow shape, typing, per-star arrows, admission,
+  the relation and `ContextOK` do not see it (`arrowShape_renameRawConstellation`,
+  `admitsInput_renameRawConstellation_iff`, `arrowRel_renameRawConstellation_iff`,
+  `contextOK_renameRawConstellation_iff`, and their kin). The specialized output of a renamed star
+  is the renamed output (`specializedOutput_renameRawConstellation`); so the specialized pattern of
+  `ν · M` at `γ` is literally `ν_k` applied to `M`'s, `k` the star admitting `p(γ)`, with its
+  context renamed (`isContextSpecialization_rename_eq`), and each specialized star is the renamed
+  star (`groundStar_rename_eq`): an equality after the named renaming, not of the two patterns. The
+  two specializations have one relation and are `≃_c` (`contextSpecialization_rename_equivC`); they
+  are different constellations when the renaming moves a fresh output variable (the calibration's
+  `contextSpecialization_rename_ctxFreshVar`).
+
+**Source contract.**
+- The review of #505, issuecomment-7339543221 (its P2): "naturality of specialization under
+  substitution, first relationally and then pointwise equality of specialized patterns for fixed M.
+  Prove invariance under context representative change and equivariance under candidate variable
+  renaming; don't mistake literal canonical equality for general semantic equality."
+- The HD4 record, issuecomment-7327782545 (its body, line by line). HD4d, l. 25: "For case-defined
+  u:Δ→Γ, ContextOK(p,M) implies ContextOK(p∘u,M) by #496's relation theorem … It is independent of
+  p's representative by D1-b; it cannot be independent of arbitrary unshaped M modulo existing
+  EquivC (HD4a). Dependence on im(p) suffices for the validity predicate but not for the indexed
+  term or substitution itself". HD4e, l. 31: "For ContextOK(p,M) and each closed γ choose its unique
+  y selected by p's graph probes and unique k selected by the anchored probe. Match the guard π_k to
+  y … replace just those variables in output t_k by their matched values, leaving fresh output
+  variables unchanged."
+- ES2022 Convention 2.5 as the library reads it (`renameRawConstellation`, `RawStar.Variant`): each
+  star renamed by its own permutation of the variables.
+
+**What is not claimed.**
+- Literal equality where only `≃_c` holds: a composite is an execution and the specialization a
+  construction, and a renamed specialization is a presentation of the other, not the same
+  constellation.
+- Naturality of `ContextOK` along arbitrary arrows (HD4d's locality is
+  `CaseTyped.ContextSpecialization`'s), or anything for a candidate without the arrow shape. Nothing
+  about comprehension, dependent types, substitution of dependent types or an internal contextual
+  judgement: `ContextOK` stays the external predicate.
+- No definition of Gate 0, and none of `ContextOK`, `IsContextSpecialization` or
+  `SpecializedOutput`, is changed, and no target is.
+
+**Choices made here.**
+- *"Specialising along `p ∘ u`"* is along a composite `E` of `u` then `p`. `IsContextSpecialization`
+  reads `E` through `R_E = R_p ∘ R_u` (Lemma A), so every composite gives the same predicate.
+- *"Specialising along `p` and then substituting"* is read twice: as the specialization along `p`
+  reindexed by `u` on closed values, a constellation, compared literally; and as a composite of `u`
+  then the specialization along `p`, an execution, compared up to `≃_c`.
+- *The value map `ū`* is any function reading `u` on `V_Δ`; one exists by choice
+  (`exists_valueMap_of_caseArrow`), terms having no decidable equality to define it by cases.
+- *A renaming* is the library's star-local `renameRawConstellation ν M`, a variable permutation per
+  star. The specialized output's equivariance asks the input site case-typed, so that the guard's
+  variables are sent to closed values, which a renaming fixes.
+
+**Choice.** `Classical.choice` is used by `exists_valueMap_of_caseArrow` (it chooses `ū`); through
+#496's Lemma A (`compositionLemmaA_holds`) by `isContextSpecialization_composite`,
+`isContextSpecialization_composite_eq`, `groundSplit_composite_eq` and
+`arrowRel_contextSpecialization_composite_iff`; through Lemma A without determinacy
+(`composite_execution_shaped`) and D1-b (`equivC_iff_arrowRel`) by
+`composite_contextSpecialization_naturality`, `composite_naturality_equivC` and
+`contextSpecializationNaturality`; through D1-b by `isContextSpecialization_congr_equivC`,
+`groundSplit_eq_of_equivC`, `composite_equivC_of_equivC_context` and
+`contextSpecialization_rename_equivC`. The renaming lemmas,
+`specializedOutput_renameRawConstellation`,
+`groundStar_rename_of_ground`, `isContextSpecialization_rename_eq` and `groundStar_rename_eq` use
+none.
+
+**Ledger** (plan §4). Scope: base. Generated here: `isContextSpecialization_composite_eq`,
+`groundSplit_composite_eq`, `arrowRel_contextSpecialization_composite_iff` and
+`contextSpecializationNaturality` (G1.rel, given S0.*, S1.wire);
+`composite_contextSpecialization_naturality`, `composite_naturality_equivC` and
+`composite_equivC_of_equivC_context` (G1.eqc, given S0.*, S1.wire); `groundSplit_eq_of_equivC` and
+`contextSpecialization_rename_equivC` (G1.eqc, given S0.*); `isContextSpecialization_rename_eq` and
+`groundStar_rename_eq` (G1.rel, given S0.*); each with the HD4 record. Support: the value map, the
+reindexed outputs, the invariance of the predicate and the renaming lemmas on shape, admission,
+relation and `ContextOK` (S0.sequent); the renamed rays, stars and specialized outputs (S0.pres);
+typing under a renaming and a renamed star's variables (S0.universe); a renamed term's variables
+(S0.sorts). Supplied here: nothing.
+
+**Imports.** `CaseTyped.ContextComposition`, for `composite_contextSpecialization_equivC`; through
+it `CaseTyped.ContextSpecialization` (`ContextOK`, `IsContextSpecialization`, `SpecializedOutput`,
+`guardSubst`, `exists_isContextSpecialization`, `isContextSpecialization_unique`,
+`groundSplit_eq_of_isContextSpecialization`, `arrowRel_contextSpecialization_iff`,
+`rcShaped_contextSpecialization`, `arrowSequent_contextSpecialization`,
+`contextOK_of_compositeExecution`, `contextOK_congr_equivC`, `specializedOutput_unique`,
+`admitsInput_of_specializedOutput`), `CaseTyped.Composition` (`compositionLemmaA_holds`,
+`composite_execution_shaped`), `CaseTyped.ArrowRelations` (`equivC_iff_arrowRel`,
+`isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`), `CaseTyped.DeterminacyCriterion`
+(`caseArrow_functional`, `arrowSequent_iff_exhaustiveAt`), `CaseTyped.ErasureInvariance`
+(`RayTyped.rename`, `eq_siteRay_of_rename`, `exists_of_hasVar_rename`), `CaseTyped.Grounding`
+(`starVars`, `mem_starVars`, `ground_of_isValue`), `CaseTyped.RelationalInvariance`
+(`rayRef_eq_rayAt`), `CaseTyped.Realisation` (`groundSplit`, `groundStar`),
+`CaseTyped.PointBiorthogonals` (`genValues`, `mem_genValues_iff`), `CaseTyped.InternalCompleteness`
+(`exists_occurs_of_rcShaped`), `CaseTyped.ArrowPlacement` (`ArrowShape`, `PerStarArrow`,
+`arrowShape_of_rcShaped`, `arrowLocation_isCaseTyped`) and the library's `renameRawConstellation`,
+`renameRawStar`, `renameRawConstellation_symm`, `VariablePermutation`, `Term.subst_rename` and
+`SourceDualDescent.rename_subst`. It imports no calibration module;
+`CaseTyped.ContextNaturalityCalibration` imports it, and no other module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -95,7 +229,8 @@ theorem isContextSpecialization_composite_eq (hd : κ d = some D) (hg : κ g = s
 /-- **Naturality, literally: the specialization along `p ∘ u` is the specialization along `p`
 reindexed by `u`** (generated; ledger G1.rel, given S0.*, S1.wire): under the hypotheses of
 `isContextSpecialization_composite_eq`, for every function `ū` reading `u` on the closed values of
-`Δ`, the ground split along `E` equals, as a constellation, the ground split over `V_Δ` whose star at
+`Δ`, the ground split along `E` equals, as a constellation, the ground split over `V_Δ` whose star
+at
 `δ` carries `w (ū δ)`: `groundSplit (genValues Δ) w' = groundSplit (genValues Δ) (w ∘ ū)`. Its
 guards stay the closed values of `Δ`; only the outputs are read along `u`. -/
 theorem groundSplit_composite_eq (hd : κ d = some D) (hg : κ g = some G) (ha : κ a = some A)
@@ -204,7 +339,8 @@ theorem composite_naturality_equivC (hd : κ d = some D) (hg : κ g = some G) (h
 (generated; ledger G1.rel, given S0.*, S1.wire; the review of #505, P2: "naturality of
 specialization under substitution, first relationally and then pointwise equality of specialized
 patterns for fixed M"): for case-defined `u : Δ → Γ` and `p : Γ → A`, `M` with the arrow shape star
-by star and `ContextOK p M`, any outputs `(Δ, w)` along `p`, and every composite `E` of `u` then `p`:
+by star and `ContextOK p M`, any outputs `(Δ, w)` along `p`, and every composite `E` of `u` then
+`p`:
 - `ContextOK E M` (HD4d, `contextOK_of_compositeExecution`);
 - a function `ū` reading `u` on `V_Δ` exists (`exists_valueMap_of_caseArrow`, by choice), and for
   every one, `(Δ ∘ ū, w ∘ ū)` are outputs along `E` (`isContextSpecialization_composite`);
@@ -272,7 +408,8 @@ theorem isContextSpecialization_congr_equivC (hg : κ g = some G) (ha : κ a = s
     exists_congr fun k => ?_
   exact ⟨fun ⟨h₁, h₂⟩ => ⟨(hrel γ y).mp h₁, h₂⟩, fun ⟨h₁, h₂⟩ => ⟨(hrel γ y).mpr h₁, h₂⟩⟩
 
-/-- **Invariance: the specialization along `p` is literally the specialization along any `p' ≃_c p`**
+/-- **Invariance: the specialization along `p` is literally the specialization along any
+`p' ≃_c p`**
 (generated; ledger G1.eqc, given S0.*; the review of #505, P2: "Prove invariance under context
 representative change"): for case-defined `p` and `p'` with `p ≃_c p'`, `M` with the arrow shape
 star by star and `ContextOK p M`, and any outputs `(Δ, w)` along `p` and `(Δ', w')` along `p'`, the
@@ -389,7 +526,8 @@ theorem arrowShape_renameRawConstellation (hM : ArrowShape i o M) :
 
 /-- **Renaming keeps typing** (support; ledger S0.universe): each star under its context renamed
 (`RayTyped.rename`). -/
-theorem typed_renameRawConstellation (hM : Typed S L M) : Typed S L (renameRawConstellation ν M) := by
+theorem typed_renameRawConstellation (hM : Typed S L M) :
+    Typed S L (renameRawConstellation ν M) := by
   intro k s' hs'
   rw [renameRawConstellation_apply] at hs'
   obtain ⟨s, hs, rfl⟩ := Option.map_eq_some_iff.mp hs'
@@ -529,7 +667,8 @@ theorem specializedOutput_renameRawConstellation (hcti : L.IsCaseTyped i) {y : T
     by_cases hm : x ∈ π.varList
     · rw [ite_eq_left hm, ite_eq_left ((forward_mem_varList_rename_iff (ν k) π x).mpr hm),
         (ν k).leftInv, LocalisedStellar.rename_eq_self_of_ground (hground x hm)]
-    · rw [ite_eq_right hm, ite_eq_right fun h => hm ((forward_mem_varList_rename_iff (ν k) π x).mp h)]
+    · rw [ite_eq_right hm,
+        ite_eq_right fun h => hm ((forward_mem_varList_rename_iff (ν k) π x).mp h)]
       rfl
 
 /-- **A ground star renamed is the ground star of the renamed output** (support; ledger S0.pres):
@@ -619,7 +758,8 @@ theorem contextSpecialization_rename_equivC (hg : κ g = some G) (ha : κ a = so
         (groundSplit (genValues G) w') γ z ↔
       ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
         (groundSplit (genValues G) w) γ z) ∧
-      EquivC (arrowLocation κ g b) (groundSplit (genValues G) w') (groundSplit (genValues G) w) := by
+      EquivC (arrowLocation κ g b) (groundSplit (genValues G) w')
+        (groundSplit (genValues G) w) := by
   have hM' := arrowShape_renameRawConstellation ν hM
   have hok' := (contextOK_renameRawConstellation_iff ν).mpr hok
   have hrel : ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
@@ -628,8 +768,10 @@ theorem contextSpecialization_rename_equivC (hg : κ g = some G) (ha : κ a = so
         (groundSplit (genValues G) w) γ z := fun γ z => by
     rw [arrowRel_contextSpecialization_iff hg ha hb hp hM' hok' hw',
       arrowRel_contextSpecialization_iff hg ha hb hp hM hok hw]
-    exact exists_congr fun y => ⟨fun ⟨h₁, h₂⟩ => ⟨h₁, (arrowRel_renameRawConstellation_iff ν).mp h₂⟩,
-      fun ⟨h₁, h₂⟩ => ⟨h₁, (arrowRel_renameRawConstellation_iff ν).mpr h₂⟩⟩
+    exact exists_congr fun y =>
+      ⟨fun ⟨h₁, h₂⟩ => ⟨h₁, (arrowRel_renameRawConstellation_iff ν).mp h₂⟩,
+        fun ⟨h₁, h₂⟩ => ⟨h₁, (arrowRel_renameRawConstellation_iff ν).mpr h₂⟩⟩
+
   have hgs := rcShaped_contextSpecialization hg ha hb hM hw
   have hgs' := rcShaped_contextSpecialization hg ha hb hM' hw'
   exact ⟨hrel, (equivC_iff_arrowRel SortOracle.gen hg hb hgs' hgs (exists_occurs_of_rcShaped hgs')
