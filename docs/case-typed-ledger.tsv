@@ -4127,6 +4127,7 @@ CaseTyped.valuePair_bijective	Experiments.CaseTyped.ProductUniversal	base	genera
 CaseTyped.arrowRel_calSplit	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	S0.*	7230026267,7236434619,7238091634	proved
 CaseTyped.arrowRel_groundSplit_closed	Experiments.CaseTyped.PairingCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.calEtaTwoSwapped	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	-	7230026267,7236434619,7238091634	proved
+CaseTyped.calFreshGround	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	-	7230026267,7236434619,7238091634	proved
 CaseTyped.calInj	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	-	7230026267,7236434619,7238091634	proved
 CaseTyped.calInlBranch	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	-	7230026267,7236434619,7238091634	proved
 CaseTyped.calInrBranch	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	-	7230026267,7236434619,7238091634	proved
@@ -4134,6 +4135,7 @@ CaseTyped.calPairing_disjointDomains	Experiments.CaseTyped.PairingCalibration	ba
 CaseTyped.calPairing_etaFails	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
 CaseTyped.calPairing_heterogeneous	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
 CaseTyped.calPairing_idSwap	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
+CaseTyped.calPairing_sameVariables	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
 CaseTyped.calPairing_swappedIndices	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
 CaseTyped.calSharedPair	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	-	7230026267,7236434619,7238091634	proved
 CaseTyped.calSplit	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	-	7230026267,7236434619,7238091634	proved
@@ -4148,6 +4150,7 @@ CaseTyped.calToUnit	Experiments.CaseTyped.PairingCalibration	base	calibration	G1
 CaseTyped.composite_oneStar_projArrow	Experiments.CaseTyped.PairingCalibration	base	support	S0.exec	-	7327782545	proved
 CaseTyped.hasVar_calInj	Experiments.CaseTyped.PairingCalibration	base	support	L.encoding	-	-	proved
 CaseTyped.inT_calInj	Experiments.CaseTyped.PairingCalibration	base	support	S0.universe	S0.universe	-	proved
+CaseTyped.instanceSet_X_iff	Experiments.CaseTyped.PairingCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.instanceSet_pairXX_iff	Experiments.CaseTyped.PairingCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.isValue_calInj	Experiments.CaseTyped.PairingCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.not_pairStarRel_calSplit	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	S0.*	7230026267,7236434619,7238091634	proved
