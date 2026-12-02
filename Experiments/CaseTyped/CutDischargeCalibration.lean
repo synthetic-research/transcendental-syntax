@@ -384,6 +384,43 @@ def selectedEmptyAbsorbsSmallest : Prop :=
     (SelectedCompositeExecution b Fixtures.idArrow (emptyConstellation signature) E ↔
       E = emptyConstellation signature)
 
+/-- **The statement: at the smallest closed tables an ordinary execution exists in all four presence
+cases, and its restriction keeps every index or none** (the review of #504, "Strengthen
+isSelectedExecution_restrict with explicit representative-index correspondence; separate ordinary
+table execution existence in all four cases under HMGU"; stated before its proof,
+`Fixtures.tableExecutionsSmallest_holds`): for `F` and `G` each `id_1`'s table or the empty table,
+at any relocations of a composite and any atom of the cut,
+- with principal unifiers, the cut union has an execution (`IsExecution`);
+- every execution has a star, and, for every representatives that `IsExecution` admits, an
+  occurrence's representative discharges the cut iff both tables are nonempty. So the restriction
+  of `isSelectedExecution_restrict_reps`, which keeps an index iff its representative discharges
+  the cut, keeps every index at `id_1 ∘ id_1` and none at the three incomplete cuts, where the
+  execution has a star. -/
+def tableExecutionsSmallest : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → (F = calIdOne ∨ F = []) → (G = calIdOne ∨ G = []) →
+    (HMGU → ∃ E, IsExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+      (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) E) ∧
+    ∀ (E : RawConstellation signature)
+      (rep : E.Occurrence → LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD),
+      (∀ o, (rep o).CorrectSaturated) →
+      (∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+        δ.CorrectSaturated → ∃ o, δ.IsoRel (rep o)) →
+      (∃ k, Occurs E k) ∧
+      ∀ o, ((rep o).CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) ↔ F ≠ [] ∧ G ≠ [])
+
+/-- **The statement: without a star in each factor, the composites are not the selected
+composites** (the review of #504, the hypothesis of "explicit nonempty conservativity"; stated
+before its proof, `Fixtures.selectedConservativeNeedsStars_holds`): at `id_1 ∘ !_{0,1}`, the empty
+table then `id_1`'s, and at any atom of the cut, no composite (`CompositeExecution`) is a selected
+composite, and with principal unifiers a composite exists. So `selectedConservativeNonempty`'s
+nonempty factors cannot be dropped. -/
+def selectedConservativeNeedsStars : Prop :=
+  ∀ b : Nat,
+    (∀ E, CompositeExecution b (rowTable []) (rowTable calIdOne) E →
+      ¬ SelectedCompositeExecution b (rowTable []) (rowTable calIdOne) E) ∧
+    (HMGU → ∃ E, CompositeExecution b (rowTable []) (rowTable calIdOne) E)
+
 end Fixtures
 
 /-- **The one row of `id_1`'s table** (support; ledger S0.sequent): `(⋆, ⋆)`, at `0`. -/
@@ -464,5 +501,72 @@ theorem Fixtures.selectedEmptyAbsorbsSmallest_holds : Fixtures.selectedEmptyAbso
       (.inl (not_occurs_empty signature))).2 E,
     (selectedEmptyAbsorbs_holds b _ _ plainArrowShape_idArrow plainArrowShape_empty
       (.inr (not_occurs_empty signature))).2 E⟩
+
+/-- **At the smallest closed tables an ordinary execution exists in all four presence cases, and its
+restriction keeps every index or none** (the review of #504; calibration; ledger G1.comp, given
+S0.* and L.hMGU; the statement `Fixtures.tableExecutionsSmallest`): existence is
+`tableExecutionExists_holds`; each case has a correct saturated diagram, by its class count
+(`cutTableClassesComplete_holds` at the pair `(0, 0)`, `cutTableClassesFirstEmpty_holds`,
+`cutTableClassesSecondEmpty_holds`, `cutTableClassesBothEmpty_holds`), which coverage puts in a class
+of the execution; and a saturated diagram discharges the cut iff both tables have a star
+(`cutUnionDischarge_holds`). -/
+theorem Fixtures.tableExecutionsSmallest_holds : Fixtures.tableExecutionsSmallest := by
+  intro b ρ₀ ρ₁ F G hρ hFc hGc
+  have closed : ∀ H : List (Term signature × Term signature), (H = calIdOne ∨ H = []) →
+      ClosedRows H := by
+    rintro H (rfl | rfl)
+    · exact closedRows_calIdOne
+    · exact closedRows_nil
+  have hF := closed F hFc
+  have hG := closed G hGc
+  have occ : ∀ H : List (Term signature × Term signature),
+      (∃ k, Occurs (rowTable H) k) ↔ H ≠ [] := fun H =>
+    ⟨fun ⟨k, hk⟩ => List.length_pos_iff.mp (Nat.lt_of_le_of_lt (Nat.zero_le k)
+      (occurs_rowTable.mp hk)), fun h => ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr h)⟩⟩
+  -- a correct saturated diagram, in each of the four cases
+  have hex : ∃ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+      δ.CorrectSaturated := by
+    by_cases hFe : F = []
+    · by_cases hGe : G = []
+      · obtain ⟨δ₀, ⟨h, -⟩, -⟩ := cutTableClassesBothEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+        exact ⟨δ₀, h⟩
+      · obtain ⟨D, hD, -, -⟩ := cutTableClassesFirstEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+        exact ⟨D ⟨0, List.length_pos_iff.mpr hGe⟩, (hD _).1⟩
+    · by_cases hGe : G = []
+      · obtain ⟨D, hD, -, -⟩ := cutTableClassesSecondEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hGe hFe
+        exact ⟨D ⟨0, List.length_pos_iff.mpr hFe⟩, (hD _).1⟩
+      · obtain ⟨D, hD, -, -⟩ := cutTableClassesComplete_holds b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+        have hc : TableCompatible F G 0 0 := by
+          rcases hFc with rfl | rfl
+          · rcases hGc with rfl | rfl
+            · exact tableCompatible_calIdOne.mpr ⟨rfl, rfl⟩
+            · exact absurd rfl hGe
+          · exact absurd rfl hFe
+        exact ⟨D ⟨(0, 0), hc⟩, (hD _).1⟩
+  refine ⟨fun hMGU => tableExecutionExists_holds b ρ₀ ρ₁ F G hρ hF hG hMGU,
+    fun E rep hcs hcov => ⟨?_, fun o => ?_⟩⟩
+  · obtain ⟨δ, hδ⟩ := hex
+    obtain ⟨o, -⟩ := hcov δ hδ
+    exact ⟨o.val, o.property⟩
+  · exact (cutUnionDischarge_holds b ρ₀ ρ₁ _ _ hρ hF.plainArrowShape hG.plainArrowShape (rep o)
+      (hcs o).2).2.2.trans (and_congr (occ F) (occ G))
+
+/-- **Without a star in each factor, the composites are not the selected composites** (the review of
+#504; calibration; ledger G1.comp, given S0.* and L.hMGU; the statement
+`Fixtures.selectedConservativeNeedsStars`): at `id_1 ∘ !_{0,1}` every composite has a star
+(`Fixtures.tableExecutionsSmallest_holds`) and every selected composite is empty
+(`Fixtures.selectedEmptyAbsorbsSmallest_holds`); a composite exists under `HMGU`, at R00's root
+relocations. -/
+theorem Fixtures.selectedConservativeNeedsStars_holds : Fixtures.selectedConservativeNeedsStars := by
+  intro b
+  refine ⟨fun E hE hsel => ?_, fun hMGU => ?_⟩
+  · obtain ⟨ρ₀, ρ₁, hρ, rep, hcs, -, hcov, -⟩ := hE
+    obtain ⟨⟨k, hk⟩, -⟩ := (Fixtures.tableExecutionsSmallest_holds b ρ₀ ρ₁ [] calIdOne hρ
+      (.inr rfl) (.inl rfl)).2 E rep hcs hcov
+    rw [(Fixtures.selectedEmptyAbsorbsSmallest_holds b E).1.mp hsel] at hk
+    exact not_occurs_empty signature k hk
+  · obtain ⟨E, hE⟩ := (Fixtures.tableExecutionsSmallest_holds b _ _ [] calIdOne
+      compositeRelocations_root (.inr rfl) (.inl rfl)).1 hMGU
+    exact ⟨E, _, _, compositeRelocations_root, hE⟩
 
 end TranscendentalSyntax.MLL.CaseTyped
