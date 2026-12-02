@@ -56,6 +56,10 @@ import Experiments.CaseTyped.ContextSpecializationCalibration
 import Experiments.CaseTyped.PerStarCalibration
 import Experiments.CaseTyped.CutDischarge
 import Experiments.CaseTyped.CutDischargeCalibration
+import Experiments.CaseTyped.Naturals.Sorts
+import Experiments.CaseTyped.Naturals.Grid
+import Experiments.CaseTyped.Naturals.Formation
+import Experiments.CaseTyped.Naturals.Targets
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

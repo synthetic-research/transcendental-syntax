@@ -474,6 +474,10 @@ Experiments.CaseTyped.ContextSpecializationCalibration	X
 Experiments.CaseTyped.PerStarCalibration	X
 Experiments.CaseTyped.CutDischarge	X
 Experiments.CaseTyped.CutDischargeCalibration	X
+Experiments.CaseTyped.Naturals.Sorts	X
+Experiments.CaseTyped.Naturals.Grid	X
+Experiments.CaseTyped.Naturals.Formation	X
+Experiments.CaseTyped.Naturals.Targets	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
