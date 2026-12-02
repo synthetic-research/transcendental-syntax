@@ -469,6 +469,8 @@ Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
 Experiments.CaseTyped.ContextCalibration	X
+Experiments.CaseTyped.ContextSpecialization	X
+Experiments.CaseTyped.ContextSpecializationCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

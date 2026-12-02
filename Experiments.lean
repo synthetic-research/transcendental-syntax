@@ -51,6 +51,8 @@ import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
 import Experiments.CaseTyped.ContextCalibration
+import Experiments.CaseTyped.ContextSpecialization
+import Experiments.CaseTyped.ContextSpecializationCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
