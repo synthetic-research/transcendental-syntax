@@ -2647,6 +2647,7 @@ CaseTyped.Sliced.slicedCopyLaw	Experiments.CaseTyped.Sliced.Targets	sliced	targe
 CaseTyped.Sliced.slicedCopyLawExecutions	Experiments.CaseTyped.Sliced.Targets	sliced	target	G1.cmor	S0.*,S1.sl,S1.syntax,S1.wire,L.hMGU	7236434619,7237143897,7238091634	target
 CaseTyped.Sliced.slicedEquivIffRel	Experiments.CaseTyped.Sliced.Targets	sliced	target	G1.eqc	S0.*,S1.sl	7236434619,7237143897	target
 CaseTyped.Sliced.slicedNoProductTwoTwo	Experiments.CaseTyped.Sliced.Targets	sliced	target	G1.comp	S0.*,S1.sl,S1.wire,L.hMGU	7236434619,7237143897	target
+CaseTyped.Sliced.slicedPointApplicationExecutions	Experiments.CaseTyped.Sliced.Targets	sliced	target	G1.comp	S0.*,S1.sl,S1.wire,L.hMGU	7236434619,7237143897	target
 CaseTyped.Sliced.slicedPointImage	Experiments.CaseTyped.Sliced.Targets	sliced	target	G1.comp	S0.*,S1.sl,S1.wire	7236434619,7237143897	target
 CaseTyped.Sliced.slicedPointsEquiv	Experiments.CaseTyped.Sliced.Targets	sliced	target	G1.eqc	S0.*,S1.sl	7236434619,7237143897	target
 CaseTyped.Sliced.slicedPointsRealised	Experiments.CaseTyped.Sliced.Targets	sliced	target	G1.rel	S0.*,S1.sl	7236434619,7237143897	target

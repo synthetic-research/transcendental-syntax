@@ -23,7 +23,8 @@ definition.**
    `slicedCompositionCongr`, `slicedCompositionUnits` and `slicedCompositionAssoc` (G1.comp).
 3. *R9, points* (GC's Theorem C, report ll. 211–226; VGC report §1.5, ll. 190–210):
    `slicedTypeMembers`, `slicedPointsRealised`, `slicedCoPointsCovers` and
-   `slicedBiorthogonalFormula` (G1.rel), `slicedPointsEquiv` (G1.eqc), `slicedPointImage` (G1.comp).
+   `slicedBiorthogonalFormula` (G1.rel), `slicedPointsEquiv` (G1.eqc), `slicedPointImage` and
+   `slicedPointApplicationExecutions`, the non-vacuity of point application (G1.comp).
 4. *R11, `Rel_tot`, with D4* (GC's Theorem E, report ll. 241–258; VGC report §1.5, ll. 212–228):
    `slicedArrowMembersSingleLeaf` (G1.rel), `slicedArrowCategoryEquivRelTot`,
    `slicedTerminalCoproduct`, `slicedNoProductTwoTwo` and `slicedTensorRelation` (G1.comp),
@@ -470,6 +471,26 @@ def slicedPointImage : Prop :=
         ∀ v, PointValues genSignature (Location.single (rootSite 1) B) (rootSite 1) E v ↔
           ∃ x, PointValues genSignature (Location.single (rootSite 2) A) (rootSite 2) pt x ∧
             ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x v
+
+/-- **Non-vacuity of point application: a point cut against a candidate has an `Ex_sl`, in the
+universe** (target; ledger G1.comp; the review of #474's rule that a law over executions be paired
+with their existence; GC report l. 197, "contract the tree a–K–f", a path, so `Ex_sl` is defined on
+it): with principal unifiers, for a member `pt` of `⟦A⟧` in `𝒰_c^nd` at `(2, [])` and a single-leaf
+candidate `f : A → B`, the cut of `pt` against `f`'s input has an `Ex_sl`, and every one lies in the
+members' universe at `{(1, []) : B}`, nothing frozen. So `slicedPointImage` and
+`slicedClosureAtPoints`, which quantify over every `Ex_sl`, cannot hold by vacuity. -/
+def slicedPointApplicationExecutions : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ pt f, slicedCaseType A (rootSite 2) pt →
+      SlicedCandidate (arrowLocation κ a b) (rootSite 0) (rootSite 1) f →
+      (∃ E, SlicedWiredCutExecution
+        (siteLocation [(rootSite 2, A), (rootSite 0, A), (rootSite 1, B)])
+        (.negAtom a) (2, []) (0, []) pt f E) ∧
+      ∀ E, SlicedWiredCutExecution
+          (siteLocation [(rootSite 2, A), (rootSite 0, A), (rootSite 1, B)])
+          (.negAtom a) (2, []) (0, []) pt f E →
+        SlicedMemberUniverse (Location.single (rootSite 1) B) E
 
 /-! ## 4. R11, `M^sl ≃ Rel_tot^{fin,≠∅}`, with D4 (GC's Theorem E)
 
