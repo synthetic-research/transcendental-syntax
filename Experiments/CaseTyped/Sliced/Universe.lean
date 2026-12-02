@@ -382,7 +382,7 @@ def slicedPosLiteral (i : Nat) (ℓ : StableSite) : SlicedConstellation → Prop
   match κ i with
   | some τ => slicedMembersOf (literalLocation κ i ℓ) (slicedCaseType τ ℓ)
   | none => slicedMembersOf (literalLocation κ i ℓ) (slicedTestsOf (literalLocation κ i ℓ)
-      fun Φ => (∀ k, Φ.label k = none) ∧ LocalisedStellar.generators i ℓ Φ.stars)
+      fun Φ => ∃ g, LocalisedStellar.generators i ℓ g ∧ Φ = SlicedConstellation.unlabelled g)
 
 /-- **The negative literal `Xᵢ^⊥` at `ℓ`** in `𝒰_c^nd` (ledger S1.sl; B18, the base's `negLiteral`
 read in the extension): for a case-typed index the type `⟦τ⟧`; for an R00 index, the members
@@ -427,7 +427,7 @@ structure SlicedCandidate (L : Location S) (i o : StableSite) (f : SlicedConstel
   /-- Every star an arrow star `[+i(π), −o(t)]`, up to pads. -/
   arrowStars : ∀ k : f.stars.Occurrence, ∃ π t, IsArrowStar i o (f.stars.starAt k) π t
   /-- One skeleton vertex: R_c's free star or split, or one labelled bundle. -/
-  oneVertex : ((∀ k, f.label k = none) ∧ SplitsWellShaped L f.stars) ∨
+  oneVertex : ((∀ k : f.stars.Occurrence, f.label k.val = none) ∧ SplitsWellShaped L f.stars) ∨
     ∃ lab, ∀ k : f.stars.Occurrence, f.label k.val = some lab
 
 end TranscendentalSyntax.MLL.CaseTyped.Sliced

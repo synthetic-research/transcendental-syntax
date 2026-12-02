@@ -163,8 +163,9 @@ members of τ are single point stars and labelled bundles of one-ray producers";
 typed point a (a star or a labelled bundle)"): a star, every star a producer at `ℓ` up to pads, and
 one skeleton vertex: one unlabelled star, or all of one label. -/
 def IsSlicedPoint (ℓ : StableSite) (a : SlicedConstellation) : Prop :=
-  (∃ k, (a.stars k).isSome) ∧ (∀ k : a.stars.Occurrence, ∃ t, ProducerStar ℓ (a.stars.starAt k) t) ∧
-    (((∀ k k' : a.stars.Occurrence, k = k') ∧ ∀ k, a.label k = none) ∨
+  (∃ k, (a.stars k).isSome) ∧
+    (∀ k : a.stars.Occurrence, ∃ t, ProducerStar ℓ (a.stars.starAt k) t) ∧
+    (((∀ k k' : a.stars.Occurrence, k = k') ∧ ∀ k : a.stars.Occurrence, a.label k.val = none) ∨
       ∃ lab, ∀ k : a.stars.Occurrence, a.label k.val = some lab)
 
 /-- **`s` is the consumer `[+ℓ(g)]`, up to pads** (support; ledger G1.rel): one `+` ray at `ℓ` with
@@ -184,7 +185,8 @@ structure SlicedCover (τ : CaseSort S.Base) (ℓ : StableSite) (T : SlicedConst
   /-- Every star a consumer at `ℓ`, up to pads. -/
   consumers : ∀ k : T.stars.Occurrence, ∃ g, ConsumerStar ℓ (T.stars.starAt k) g
   /-- One skeleton vertex. -/
-  oneVertex : ((∀ k, T.label k = none) ∧ SplitsWellShaped (Location.single ℓ τ) T.stars) ∨
+  oneVertex : ((∀ k : T.stars.Occurrence, T.label k.val = none) ∧
+      SplitsWellShaped (Location.single ℓ τ) T.stars) ∨
     ∃ lab, ∀ k : T.stars.Occurrence, T.label k.val = some lab
   /-- The guards cover `V_τ`. -/
   covers : ∀ v, IsValue S τ v → ∃ k s Γ g, T.stars k = some s ∧
@@ -852,7 +854,7 @@ R12's constellations, at the sites of the composite's cut: `f = [+p(u : 1), −c
 members (GC report l. 265), at their own placements. -/
 
 /-- **R12's first arrow `f = [+p(u : 1), −c(v : 2)]`** (support; ledger G1.comp; GC report l. 265;
-VGC report l. 131 for K1, the same arrow), at `p = (0, [])` and `c = (2, [])`: a member of
+GC report l. 131, K1's `f`, the same arrow), at `p = (0, [])` and `c = (2, [])`: a member of
 `⊢ 1^⊥, 2` with a fresh output, so not determinate. -/
 def obstructionFirst : RawConstellation signature :=
   RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
