@@ -62,17 +62,25 @@ parts of the definitions (the decision's requirements 1 and 5).
   (`copyLawExecutions_holds`).
 - D-5's targets (plan §3: "D4 in × form; VDT's literal form; DT's counterexample P"), stated
   after the review of #492 ("D5's statement-first specification (including VDT's pad condition)"),
-  none proved:
+  all four proved:
   - `copyLawProduct` (G1.D4; DT report l. 58, l. 273, l. 285): copy in `×` form, `Diag_B ∘ f ≃_c
     (f × f) ∘ Diag_A` at `{i : A, (3, []) : B × B}`, iff every fibre of `R_f` has at most one
-    element, for every execution and every `f × f` (`ProdTwice`);
+    element, for every execution and every `f × f` (`ProdTwice`). Proved in wave 4, in
+    `CaseTyped.ProductCopyLaw` (`copyLawProduct_holds`);
   - `copyLawProductExecutions` (G1.D4; the review of #474): its non-vacuity target, as
-    `copyLawExecutions` is `copyLaw`'s;
+    `copyLawExecutions` is `copyLaw`'s. Proved in wave 4, in `CaseTyped.ProductExecutions`
+    (`copyLawProductExecutions_holds`);
   - `copyLawLiteral` (G1.D4; VDT report l. 292, R2): the pad-free admissible arrows are exactly the
-    pad-free non-empty candidates satisfying copy on the nose (`~ps`) and discard up to `≃_c`;
+    pad-free non-empty candidates satisfying copy on the nose (`~ps`) and discard up to `≃_c`.
+    Proved in wave 4, in `CaseTyped.LiteralCopyLaw` (`copyLawLiteral_holds`);
   - `copyLawLiteralErased` (G1.D4; VDT report l. 291, R1; an addition to the brief's list, after
     the reviews of #490 and #492): each copy pair, in `⅋` and in `×` form, is `~ps` iff `f` is
-    pad-free and literally determinate, and `~E` iff it is literally determinate.
+    pad-free and literally determinate, and `~E` iff it is literally determinate. Its `⅋` pair is
+    proved in wave 4, per pair of executions, in `CaseTyped.LiteralCopyLaw`
+    (`parPair_plainSiteEquivalent_iff`, `parPair_erasedEquivalent_iff`), and its `×` pair, per pair
+    of executions and for every `f × f`, in `CaseTyped.ProductLiteralCopyLaw`
+    (`prodPair_plainSiteEquivalent_iff`, `prodPair_erasedEquivalent_iff`), which proves the target
+    (`copyLawLiteralErased_holds`).
 - `dEqualsDc` (G0.DDc, an addition: the decision's requirement 5; H report l. 189; VH report §1.2
   (a); plan §1.5, item 11): on the cut unions of R_c-admissible arrows, ES2022's `D` and the typed
   `D_c` link the same rays. No definition assumes it: execution uses `D` (`WiredCutExecution`).
@@ -127,12 +135,12 @@ l. 169; H report l. 452); VH's t7 (c2) (VH report l. 253; `VH-t7_common.py` ll. 
 output, ll. 7–10); two rays at one `(site, sign)` counting as two; and, added in wave 4 with
 `partialMapsRealised`, the anti-diagonal of `2 × 2`, the instance set of no term (DT report §1.5,
 l. 225; the review of #488, §3).
-D-5 adds two, statements
-only: DT's `P = [+i(x), −o(⋆), −o(⋆)]`, which satisfies both laws on the nose and is no member
-(DT report l. 83, ll. 335–340; VDT report ll. 217–223), `Fixtures.fixtureP`; and VDT's padded
-identity `[+i(x), −o(x), l]`, an admissible, exhaustive member whose copy composites are `≃_c`
-and `~E` but not `~ps` (VDT report ll. 198–205), `Fixtures.fixturePaddedIdentity`, which calibrates
-`copyLawLiteral`'s pad-freeness and the joint refinement's reading of pads.
+D-5 adds two: DT's `P = [+i(x), −o(⋆), −o(⋆)]`, which satisfies both laws on the nose and is no
+member (DT report l. 83, ll. 335–340; VDT report ll. 217–223), `Fixtures.fixtureP`; and VDT's
+padded identity `[+i(x), −o(x), l]`, an admissible, exhaustive member whose copy composites are
+`≃_c` and `~E` but not `~ps` (VDT report ll. 198–205), `Fixtures.fixturePaddedIdentity`, which
+calibrates `copyLawLiteral`'s pad-freeness and the joint refinement's reading of pads; both proved
+in `CaseTyped.LiteralCalibration`.
 
 **The audit of IC2–IC6 after the correction of Lemma B** (the review of #474). The unrestricted
 Lemma B was false, so each target that its record derives from it was re-read: `copoints`,
@@ -245,12 +253,18 @@ scope, with the fixture `Fixtures.fixtureAntiDiagonal`, there too.
 D-3 proves the five composition targets, `compositionExecutions`, `compositionLemmaA`,
 `compositionCongr`, `compositionUnits` and `compositionAssoc`, in `CaseTyped.Composition`, at the
 generated types, the statements' scope.
-D-5's targets and fixtures are statements only: no proof of them exists, and none is
-claimed. `arrowCategoryEquivFinSet`, the base follow-up `M_c^gen ≃ FinSet_{≠∅}`, is stated after
-the review of #496 and proved in `CaseTyped.ArrowCategory`, at the generated types, the
-statement's scope. Nor are DT's counting form of the criterion (every fresh
-variable of a one-value sort, DT report l. 286), the `×` form beyond R_c shape, VDT's minimality of
-`P` (an enumeration), or `Adm(A, B)` as a definition of its own.
+Wave 4 also proves D-5's `copyLawProductExecutions`, in `CaseTyped.ProductExecutions`,
+`copyLawProduct`, in `CaseTyped.ProductCopyLaw`, and `copyLawLiteral`, in
+`CaseTyped.LiteralCopyLaw`, at the generated types. D-5's open part proves `copyLawLiteralErased`,
+its `×` pair in `CaseTyped.ProductLiteralCopyLaw` with its `⅋` pair from `CaseTyped.LiteralCopyLaw`,
+and the fixtures `Fixtures.fixturePaddedIdentity` and `Fixtures.fixtureP`, in
+`CaseTyped.LiteralCalibration`, at the generated types; `P`'s copy and discard laws on the nose
+through a direct classification of its diagrams, as spiders. `arrowCategoryEquivFinSet`, the base
+follow-up `M_c^gen ≃ FinSet_{≠∅}`, is stated after the review of #496 and proved in
+`CaseTyped.ArrowCategory`, at the generated types, the statement's scope. Not claimed: DT's counting
+form of the criterion (every fresh variable of a one-value sort, DT report l. 286), the `×` form
+beyond R_c shape, VDT's minimality of `P` (an enumeration), or `Adm(A, B)` as a definition of its
+own.
 
 **Choice.** D-5's statements mention `WiredCutExecution` (through `LinkDiagram.outputStar` and R00's
 `freezeRay`), `parTwice` (through `SiteRelocation.relocate`) or R00's `PlainSiteEquivalent` and
@@ -263,28 +277,28 @@ uses it through `WiredCutExecution` and `SiteRelocation.relocate`; `arrowTyping`
 `CaseTyped.PointTests`, `CaseTyped.Roles`, `CaseTyped.Symmetry`, `CaseTyped.ConsumerTests`,
 `CaseTyped.CoPoints`, `CaseTyped.CopyLawExecutions`, `CaseTyped.InternalCompleteness`,
 `CaseTyped.PointBiorthogonals`, `CaseTyped.ArrowRelations`, `CaseTyped.Exactness`,
-`CaseTyped.CopyLaw`, `CaseTyped.Members`, `CaseTyped.Realisation`, `CaseTyped.Composition` or
-`CaseTyped.ArrowCategory` proves them): `lemmaB` and `negativeTestRejection` (G0.lemmaB, both
-proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, proved),
-`biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive` (G0.exhaustive, proved),
-`exactness` (G3.exact, stated at the base, proved), `equivCIffRel` (G1.eqc, proved),
-`partialMapsRealised` and `arrowMembersRcShaped` (G1.rel, both proved), `copyLaw` and
+`CaseTyped.CopyLaw`, `CaseTyped.Members`, `CaseTyped.Realisation`, `CaseTyped.Composition`,
+`CaseTyped.ArrowCategory`, `CaseTyped.ProductExecutions`, `CaseTyped.ProductCopyLaw`,
+`CaseTyped.LiteralCopyLaw` or `CaseTyped.ProductLiteralCopyLaw` proves them): `lemmaB` and
+`negativeTestRejection` (G0.lemmaB, both proved), `copoints` (G0.copoints, proved), `typeMembers`
+(G0.members, proved), `biorthogonalFormula` (G0.biorth, proved), `memberIffExhaustive`
+(G0.exhaustive, proved), `exactness` (G3.exact, stated at the base, proved), `equivCIffRel` (G1.eqc,
+proved), `partialMapsRealised` and `arrowMembersRcShaped` (G1.rel, both proved), `copyLaw` and
 `copyLawExecutions` (G1.D4, both proved), `copyLawProduct`, `copyLawProductExecutions`,
-`copyLawLiteral` and `copyLawLiteralErased` (G1.D4, D-5, stated), `dEqualsDc` (G0.DDc),
+`copyLawLiteral` and `copyLawLiteralErased` (G1.D4, D-5, proved), `dEqualsDc` (G0.DDc),
 `compositionExecutions`, `compositionLemmaA`, `compositionCongr`, `compositionUnits` and
 `compositionAssoc` (G1.comp, all proved), `arrowCategoryEquivFinSet` (G1.cmor, proved), and
 `polarGalois`, `pshSymm`, `b18TestFamilies` and `arrowSequentTests` (proved), `interpDualC` and
-`testsDualC` (G0.roles).
-Calibrations: the fixtures and their constellations, `fixtureNegativeSingleton`,
-`fixtureBlankPair`, `fixtureA1`, `fixtureA1b`, `fixtureA2`, `fixtureA3`, `fixtureIdU`,
-`fixtureT7c2`, `fixtureTwoRaysCountTwice`, `fixtureLemmaBCounts`, `fixtureLemmaBVerdicts` and
-`fixtureAntiDiagonal` (G1.rel) proved; D-5's `fixtureP` and `fixturePaddedIdentity` (G1.D4), with
-`starP`, `pointDiscardTest` and `idArrowPadded`, stated. Support: `rootSite`, `leafSite`,
-`theorem2Formula` and `PadFree` (G1.D4); `CompositeRelocations` and `CompositeExecution`
-(S0.exec), the composite's relocations and its executions; `arrowTyping` (S0.sequent), the typing
-fixed for `M_c^gen`'s arrows; `EnumeratesValues` and `ValueFunction` (G1.cmor), FinSet's finite
-nonempty sets and functions, the comparison's oracle. Supplied here: nothing. Generated here:
-nothing.
+`testsDualC` (G0.roles). Calibrations: the fixtures and their constellations,
+`fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`, `fixtureA1b`, `fixtureA2`, `fixtureA3`,
+`fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`, `fixtureLemmaBCounts`,
+`fixtureLemmaBVerdicts` and `fixtureAntiDiagonal` (G1.rel) proved; D-5's `fixturePaddedIdentity` and
+`fixtureP` (G1.D4) proved, with `starP`, `pointDiscardTest` and `idArrowPadded`. Support:
+`rootSite`, `leafSite`, `theorem2Formula` and `PadFree` (G1.D4); `CompositeRelocations` and
+`CompositeExecution` (S0.exec), the composite's relocations and its executions; `arrowTyping`
+(S0.sequent), the typing fixed for `M_c^gen`'s arrows; `EnumeratesValues` and `ValueFunction`
+(G1.cmor), FinSet's finite nonempty sets and functions, the comparison's oracle. Supplied here:
+nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Behaviours` (types, co-points, `≃_c`, sequents, arrows) and
 `CaseTyped.Execution` (the wired cut, the cut union, `IsExecution`, `HMGU`, `copyStar`,
@@ -635,7 +649,8 @@ def copyLawExecutions : Prop :=
 
 /-! ## D-5: the `×` form, the literal form and the erased form of the copy law (plan §3, D-5) -/
 
-/-- **D-5, the copy law in `×` form** (target; ledger G1.D4; DT report §0, l. 58: "Diag_B∘f and
+/-- **D-5, the copy law in `×` form** (target, proved in `CaseTyped.ProductCopyLaw`:
+`copyLawProduct_holds`; ledger G1.D4; DT report §0, l. 58: "Diag_B∘f and
 (f×f)∘Diag_A are analogous, with outputs pair(t_k, t_k) and pair(t_k, t̃_k)"; §1.8, ll. 268–286,
 with l. 273, "f×f is the joint refinement of the executed f∘π₁ and f∘π₂ (TFb R7), which is
 supplied", and l. 285, "Location and equality: {i, o0, o1}, or {i, o: B×B}; ≃_c"; DT/GC record
@@ -675,7 +690,8 @@ def copyLawProduct : Prop :=
         ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
           ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y')
 
-/-- **`copyLawProduct`'s constructions exist and are adequate** (target; ledger G1.D4; the review of
+/-- **`copyLawProduct`'s constructions exist and are adequate** (target, proved in
+`CaseTyped.ProductExecutions`: `copyLawProductExecutions_holds`; ledger G1.D4; the review of
 #474, issuecomment-7288615250: "add a separate execution existence/adequacy target on its domain so
 the law cannot be certified by vacuity", as `copyLawExecutions` is for `copyLaw`): with principal
 unifiers, on `copyLawProduct`'s domain (the same hypotheses), `Diag_B ∘ f` has an execution, and
@@ -710,7 +726,8 @@ def copyLawProductExecutions : Prop :=
             MemberUniverse ((Location.single (rootSite 0) A).union
               (Location.single (rootSite 3) (.prod B B))) E₂
 
-/-- **VDT's R2, D4 on the nose** (target; ledger G1.D4; VDT report §2, l. 292: "R2, D4 on the nose.
+/-- **VDT's R2, D4 on the nose** (target, proved in `CaseTyped.LiteralCopyLaw`:
+`copyLawLiteral_holds`; ledger G1.D4; VDT report §2, l. 292: "R2, D4 on the nose.
 'The pad-free admissible arrows are exactly the pad-free non-empty candidates satisfying copy (~ps)
 and discard (≃_c)'"; DT report §1.10, l. 333, the statement R2 repairs; VDT report l. 25, claim 4c,
 and ll. 198–205, its counterexample, `Fixtures.fixturePaddedIdentity`): with principal unifiers,
@@ -748,7 +765,9 @@ def copyLawLiteral : Prop :=
           ∀ E, WiredCutExecution (.negAtom b) (1, []) (2, []) f (discardStar (rootSite 2)) E →
             EquivC (Location.single (rootSite 0) A) E (discardStar (rootSite 0)))
 
-/-- **VDT's R1, each copy pair on the nose and up to erasure** (target; ledger G1.D4; VDT report
+/-- **VDT's R1, each copy pair on the nose and up to erasure** (target, proved in
+`CaseTyped.ProductLiteralCopyLaw`: `copyLawLiteralErased_holds`, with its `⅋` pair from
+`CaseTyped.LiteralCopyLaw`; ledger G1.D4; VDT report
 §2, l. 291: "R1, D2(e). For f ≠ ∅, each pair is ~ps iff f is pad-free and no output has a fresh
 variable. Each pair is ~E iff no output has a fresh variable."; DT report §1.8 (e), ll. 292–294,
 the statement R1 repairs; VDT report ll. 198–205): with principal unifiers, for a non-empty
@@ -1638,9 +1657,10 @@ l. 199: "f = [+i(x), −o(x), pad(l)] at {i: 2, o: 2}"), at `i = (0, [])` and `o
 def idArrowPadded : RawConstellation signature :=
   stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) X, lTerm]]
 
-/-- **DT's `P` satisfies both laws on the nose and is no member** (fixture; ledger G1.D4; DT report
-l. 83, "It satisfies both laws on the nose and is not a member", and ll. 335–340, "discard cannot
-replace membership"; VDT report l. 28 and ll. 217–223, claim 4f, confirmed: "δ∘P ~ps (P⅋P)∘δ, and
+/-- **DT's `P` satisfies both laws on the nose and is no member** (fixture, proved in
+`CaseTyped.LiteralCalibration`: `Fixtures.fixtureP_holds`; ledger G1.D4; DT report l. 83, "It
+satisfies both laws on the nose and is not a member", and ll. 335–340, "discard cannot replace
+membership"; VDT report l. 28 and ll. 217–223, claim 4f, confirmed: "δ∘P ~ps (P⅋P)∘δ, and
 ε∘P ~ps ε_1. Against [−i(⋆)]⊎ε, the consumer's ray has two partners, so H3_c fails. The × form is
 undefined for P: the joint refinement needs one output per star"): at `{i : 1, o : 1}`,
 - `P` is typed with finite support, but not R_c-shaped, with two rays at `o`: it lies beyond the
@@ -1685,11 +1705,12 @@ def fixtureP : Prop :=
     ∀ F, ¬ ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) starP F
 
 /-- **VDT's padded identity: an admissible, exhaustive member whose copy composites are `≃_c` and
-`~E`, but not `~ps`** (fixture; ledger G1.D4; VDT report l. 25, claim 4c, "refuted as stated; true
-for pad-free f", and ll. 198–205: "f = [+i(x), −o(x), pad(l)] at {i: 2, o: 2}. It is a typed,
-determinate, exhaustive member"; "(f⅋f)∘δ carries pad(l) twice, δ∘f once"; "Diag∘f keeps the pad,
-while DT's f×f drops it (or doubles it, if pads are kept)"; "The two sides are not ~ps. They are
-equal up to ~E and ≃_c"): at `{i : 2, o : 2}`,
+`~E`, but not `~ps`** (fixture, proved in `CaseTyped.LiteralCalibration`:
+`Fixtures.fixturePaddedIdentity_holds`; ledger G1.D4; VDT report l. 25, claim 4c, "refuted as
+stated; true for pad-free f", and ll. 198–205: "f = [+i(x), −o(x), pad(l)] at {i: 2, o: 2}. It is
+a typed, determinate, exhaustive member"; "(f⅋f)∘δ carries pad(l) twice, δ∘f once"; "Diag∘f keeps
+the pad, while DT's f×f drops it (or doubles it, if pads are kept)"; "The two sides are not ~ps.
+They are equal up to ~E and ≃_c"): at `{i : 2, o : 2}`,
 - `f` has a pad, and is R_c-admissible, exhaustive, and a member of `⊢ 2^⊥, 2`, at every assignment
   `κ` of `2` to the arrow's atoms;
 - in `⅋` form, at `copyLaw`'s cuts, sites and relocations, with principal unifiers: both composites
