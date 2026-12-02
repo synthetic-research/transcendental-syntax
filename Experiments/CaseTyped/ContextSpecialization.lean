@@ -92,4 +92,120 @@ theorem contextOK_iff_anchoredClassCount (O : SortOracle S) {κ : Nat → Option
 
 end Context
 
+/-! ## HD4d: `ContextOK` is local under substitution
+
+For case-defined `u : Δ → Γ` and `p : Γ → A`, the composites of `u` then `p` are the executions of
+`CaseTyped.Composition` (`CompositeExecution g u p E`, the cut at `Γ`), stated as `Composition`'s
+theorems state them: every composite, for every relocation and representative that the execution
+admits, and their existence apart, under `HMGU`. The statements are about the predicate
+`ContextOK` along a substitution, not descent of dependent types. -/
+
+section Substitution
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {d g a b : Nat}
+  {D G A : CaseSort genSignature.Base} {u p M : RawConstellation signature}
+
+/-- **Composites of case-defined arrows exist, with principal unifiers** (support; ledger S0.exec;
+the review of #474's rule that a law over executions be paired with their existence): R00's
+relocations of a composite and an execution of the wired cut for them, by
+`compositionExecutions_holds`. -/
+theorem exists_compositeExecution_of_caseArrow (hMGU : HMGU) (hd : κ d = some D)
+    (hg : κ g = some G) (ha : κ a = some A) (hu : CaseArrow κ d g u) (hp : CaseArrow κ g a p) :
+    ∃ E, CompositeExecution g u p E := by
+  obtain ⟨⟨ρ₀, ρ₁, hρ⟩, hex, -⟩ :=
+    compositionExecutions_holds hMGU κ d g a D G A hd hg ha u p hu hp
+  obtain ⟨E, hE⟩ := hex ρ₀ ρ₁ hρ
+  exact ⟨E, ρ₀, ρ₁, hρ, hE⟩
+
+/-- **`ContextOK p M` passes to every composite of `u` then `p`** (generated; ledger G1.rel, given
+S0.*, S1.wire; HD4d, issuecomment-7327782545, l. 25: "For case-defined u:Δ→Γ, ContextOK(p,M)
+implies ContextOK(p∘u,M) by #496's relation theorem"): an input that the composite reaches is one
+that `p` reaches, since its relation is `R_p ∘ R_u` (Lemma A, `compositionLemmaA_holds`). For every
+composite `E`; that one exists is `exists_compositeExecution_of_caseArrow`, under `HMGU`. -/
+theorem contextOK_of_compositeExecution (hd : κ d = some D) (hg : κ g = some G)
+    (ha : κ a = some A) (hu : CaseArrow κ d g u) (hp : CaseArrow κ g a p)
+    (hok : ContextOK κ g a b p M) {E : RawConstellation signature}
+    (hE : CompositeExecution g u p E) : ContextOK κ d a b E M := by
+  intro δ y hEy
+  obtain ⟨γ, -, hpy⟩ :=
+    (((compositionLemmaA_holds κ d g a D G A hd hg ha u p hu hp).2 E hE).2 δ y).mp hEy
+  exact hok γ y hpy
+
+/-- **With `u` surjective on closed values, `ContextOK` returns from a composite** (generated;
+ledger G1.rel, given S0.*, S1.wire; HD4d, l. 25: "If u is surjective on closed values the converse
+holds"): a pair `(γ, y)` of `R_p` has `γ` a closed value of `Γ` (`isValue_of_arrowRel`), so some
+`δ` with `(δ, γ)` in `R_u`, and `(δ, y)` is in the composite's relation (Lemma A). -/
+theorem contextOK_of_compositeExecution_of_surjective (hd : κ d = some D) (hg : κ g = some G)
+    (ha : κ a = some A) (hu : CaseArrow κ d g u) (hp : CaseArrow κ g a p)
+    (hsurj : ∀ γ, IsValue genSignature G γ →
+      ∃ δ, ArrowRel genSignature (arrowLocation κ d g) (rootSite 0) (rootSite 1) u δ γ)
+    {E : RawConstellation signature} (hE : CompositeExecution g u p E)
+    (hok : ContextOK κ d a b E M) : ContextOK κ g a b p M := by
+  intro γ y hpy
+  obtain ⟨δ, hδ⟩ := hsurj γ (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+    (arrowLocation_sortAt_output.trans ha) hpy).1
+  exact hok δ y ((((compositionLemmaA_holds κ d g a D G A hd hg ha u p hu hp).2 E hE).2 δ
+    y).mpr ⟨γ, hδ, hpy⟩)
+
+/-- **HD4d's locality of `ContextOK` under substitution** (generated; ledger G1.rel, given S0.*,
+S1.wire, L.hMGU; HD4d, l. 25: "For case-defined u:Δ→Γ, ContextOK(p,M) implies ContextOK(p∘u,M) by
+#496's relation theorem. If u is surjective on closed values the converse holds … This is a hand
+descent statement about a predicate, not sheaf/descent of dependent types"), for case-defined
+`u : Δ → Γ` and `p : Γ → A` between generated types:
+- with principal unifiers, a composite of `u` then `p` exists
+  (`exists_compositeExecution_of_caseArrow`);
+- for every composite `E`, `ContextOK p M` implies `ContextOK E M`
+  (`contextOK_of_compositeExecution`);
+- if `u` is surjective on closed values, then for every composite `E`, `ContextOK E M` iff
+  `ContextOK p M` (`contextOK_of_compositeExecution_of_surjective`).
+
+The two universal clauses need no principal unifiers, and the first clause keeps them from holding
+by vacuity. A statement about the predicate along `u`, not descent of dependent types. -/
+theorem contextOK_substitution (hd : κ d = some D) (hg : κ g = some G) (ha : κ a = some A)
+    (hu : CaseArrow κ d g u) (hp : CaseArrow κ g a p) :
+    (HMGU → ∃ E, CompositeExecution g u p E) ∧
+      (∀ E, CompositeExecution g u p E → ContextOK κ g a b p M → ContextOK κ d a b E M) ∧
+      ((∀ γ, IsValue genSignature G γ →
+          ∃ δ, ArrowRel genSignature (arrowLocation κ d g) (rootSite 0) (rootSite 1) u δ γ) →
+        ∀ E, CompositeExecution g u p E → (ContextOK κ d a b E M ↔ ContextOK κ g a b p M)) :=
+  ⟨fun hMGU => exists_compositeExecution_of_caseArrow hMGU hd hg ha hu hp,
+    fun _ hE hok => contextOK_of_compositeExecution hd hg ha hu hp hok hE,
+    fun hsurj _ hE => ⟨contextOK_of_compositeExecution_of_surjective hd hg ha hu hp hsurj hE,
+      fun hok => contextOK_of_compositeExecution hd hg ha hu hp hok hE⟩⟩
+
+/-- **A jointly surjective family: `ContextOK p M` iff it holds along each member** (generated;
+ledger G1.rel, given S0.*, S1.wire; HD4d, l. 25: "More generally for a jointly surjective finite
+family u_j, the contextual predicate holds iff it holds on each p∘u_j"): for case-defined
+`u_j : Δ_j → Γ` whose relations together reach every closed value of `Γ`, and a composite `E_j` of
+each `u_j` then `p`, `ContextOK p M` iff `ContextOK E_j M` for every `j`. Any index type: finiteness
+is not used here, only for a family of composites to exist (`exists_compositeExecution_family`). -/
+theorem contextOK_iff_of_jointlySurjective {ι : Type} {ds : ι → Nat}
+    {Ds : ι → CaseSort genSignature.Base} (hds : ∀ j, κ (ds j) = some (Ds j))
+    (hg : κ g = some G) (ha : κ a = some A) {us : ι → RawConstellation signature}
+    (hus : ∀ j, CaseArrow κ (ds j) g (us j)) (hp : CaseArrow κ g a p)
+    (hjoint : ∀ γ, IsValue genSignature G γ → ∃ j δ,
+      ArrowRel genSignature (arrowLocation κ (ds j) g) (rootSite 0) (rootSite 1) (us j) δ γ)
+    {Es : ι → RawConstellation signature} (hEs : ∀ j, CompositeExecution g (us j) p (Es j)) :
+    ContextOK κ g a b p M ↔ ∀ j, ContextOK κ (ds j) a b (Es j) M := by
+  constructor
+  · intro hok j
+    exact contextOK_of_compositeExecution (hds j) hg ha (hus j) hp hok (hEs j)
+  · intro hall γ y hpy
+    obtain ⟨j, δ, hδ⟩ := hjoint γ (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) hpy).1
+    exact hall j δ y ((((compositionLemmaA_holds κ (ds j) g a (Ds j) G A (hds j) hg ha (us j) p
+      (hus j) hp).2 (Es j) (hEs j)).2 δ y).mpr ⟨γ, hδ, hpy⟩)
+
+/-- **A finite family of composites exists, with principal unifiers** (support; ledger S0.exec):
+one composite of each `u_j` then `p`, chosen for each `j` of `Fin n` without choice
+(`exists_fin_family`), each by `exists_compositeExecution_of_caseArrow`. -/
+theorem exists_compositeExecution_family (hMGU : HMGU) {n : Nat} {ds : Fin n → Nat}
+    {Ds : Fin n → CaseSort genSignature.Base} (hds : ∀ j, κ (ds j) = some (Ds j))
+    (hg : κ g = some G) (ha : κ a = some A) {us : Fin n → RawConstellation signature}
+    (hus : ∀ j, CaseArrow κ (ds j) g (us j)) (hp : CaseArrow κ g a p) :
+    ∃ Es : Fin n → RawConstellation signature, ∀ j, CompositeExecution g (us j) p (Es j) :=
+  exists_fin_family fun j => exists_compositeExecution_of_caseArrow hMGU (hds j) hg ha (hus j) hp
+
+end Substitution
+
 end TranscendentalSyntax.MLL.CaseTyped
