@@ -10,9 +10,12 @@ H-track's H3c/HD2e, its exit list, item 2: "State and prove CutDischarged Iso in
 structural equivalence without SiteChain.nonempty, four-case counts, existence and conservation of
 selected execution … Keep selection supplied under a separate experimental role X. No weakening of
 RcShaped or existing IsExecution"), which the review of #497 puts next ("Then prioritize
-H3c/HD3–HD4 operational context and empty-fibre counterexamples"). Each result is stated first, as
-a `def … : Prop`, and then proved; no statement is added to `CaseTyped.Targets`. The regressions
-and the blank bystander are in `CaseTyped.CutDischargeCalibration`.
+H3c/HD3–HD4 operational context and empty-fibre counterexamples"). It also holds the first three
+follow-ups of the review of #504 (issuecomment-7339542342): nonempty conservativity, empty-factor
+absorption beyond closed tables, and the restriction with its representative-index correspondence,
+with ordinary table executions in all four presence cases. Each result is stated first, as a
+`def … : Prop`, and then proved; no statement is added to `CaseTyped.Targets`. The regressions and
+the blank bystander are in `CaseTyped.CutDischargeCalibration`.
 
 **What it defines.**
 - *Cut discharge* (`LinkDiagram.CutDischarged`; supplied): no free port of a diagram carries a site
@@ -68,6 +71,27 @@ and the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   star for each compatible pair, and that star is the two ground external rays `+(0)(c)` and
   `−(1)(d')`, whatever the representatives, principal solutions and variants
   (`cutTable_outputStar`).
+- *The review of #504's follow-ups*, for every `E`:
+  - *nonempty conservativity* (`selectedConservativeNonempty_holds`): for factors in the fragment,
+    each with a star, every correct saturated diagram discharges the cut, so at every relocations of
+    a composite `E` is a selected execution iff it is an execution, with the same representatives
+    (`isSelectedExecution_iff_of_discharged`), and a selected composite iff a composite. No `HMGU`,
+    and the factors may be partial, non-functional or non-determinate;
+  - *empty absorption beyond closed tables* (`selectedEmptyAbsorbs_holds`): for factors in the
+    fragment, either with no star, no correct saturated diagram discharges the cut, so `E` is a
+    selected execution, or a selected composite, iff `E` is the empty constellation
+    (`isSelectedExecution_iff_eq_empty`), with no `HMGU`; `cutTable_selected_incomplete` is its
+    closed-table case;
+  - *the restriction, index by index* (`isSelectedExecution_restrict_reps`): for any representatives
+    of an ordinary execution, the occurrences of its restriction correspond, index for index and
+    star for star, to the occurrences whose representatives discharge the cut, and the
+    restriction's representatives are the execution's; `isSelectedExecution_restrict` is derived
+    from it;
+  - *ordinary table executions in all four presence cases* (`tableExecutionExists_holds`), under
+    `HMGU`: in the three incomplete cases from the four-case class count, by a family of
+    representatives with no site chain (`exists_isExecution`); with both tables nonempty, a selected
+    execution is one, by conservativity. `exists_isSelectedExecution` and `exists_isExecution`
+    share one construction (`exists_frozenOutputs`).
 
 **Source contract.**
 - The record 7327471280 (H3c/HD2e), lines of the comment body: H3c.1, l. 7 (the fragment: "Assume
@@ -75,8 +99,17 @@ and the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   empty … Do NOT instantiate SiteChain with empty slots"), l. 9 (`CutDischarged` and its
   invariance), l. 11 (the structural theorem and its hand proof), l. 13 (the four cases); H3c.2,
   l. 17 (the selected execution, "a supplied selection rule"; the restriction of an ordinary
-  execution), l. 19 (existence and conservation), l. 21 (the regressions); H3c.3, l. 25 (the blank
+  execution), l. 19 (existence, ordinary then selected, and conservation; "on any cut with both
+  nonempty per-star shaped factors every saturated diagram discharges, so selected execution and
+  IsExecution have the same admissible outputs"), l. 21 (the regressions); H3c.3, l. 25 (the blank
   bystander); the exit list, l. 48 (item 2).
+- The review of #504 (issuecomment-7339542342), its non-blocking follow-ups: "Prove explicit
+  nonempty conservativity: SelectedCompositeExecution iff CompositeExecution under the appropriate
+  nonempty PlainArrowShape assumptions"; "Generalize empty-factor absorption beyond closed tables:
+  for appropriate PlainArrowShape factors, if either is empty, selected execution iff empty
+  residual, without HMGU for the characterization"; "Strengthen isSelectedExecution_restrict with
+  explicit representative-index correspondence; separate ordinary table execution existence in all
+  four cases under HMGU".
 - The record 7327009857 (H3b), §3, ll. 17–23 (the incomplete cuts under ordinary execution) and §4,
   ll. 25–34 (option (B), endpoint-complete table execution: "the explicitly restricted predicate
   correct ∧ saturated ∧ has each of the three slots"). On the fragment the selected execution's
@@ -96,9 +129,16 @@ and the blank bystander are in `CaseTyped.CutDischargeCalibration`.
 - H3c.2's comparison with the finite-set category, its claims about the extended signature, and the
   partial-function reading of conservation ("compatible pairs have distinct first guards"); H3c's
   exit items 3 and 4; HD2e's witness records; general sequents and `⅋`-stages.
-- Conservation beyond closed tables: for factors with variables only the structural theorem and
-  the classification by stars are proved here.
-- Anything about ordinary executions of the incomplete cuts, which are H3b's fixtures (#500).
+- Conservation beyond closed tables, one star for each compatible pair, the two ground external
+  rays: for factors with variables, the structural theorem, the classification by stars,
+  conservativity and empty absorption are proved here, not the output stars.
+- Beyond their existence (`tableExecutionExists_holds`), anything about the ordinary executions of
+  the incomplete cuts, which are H3b's fixtures (#500).
+- The later items of the review of #504: HD4's cut adequacy, the finite-table categorical comparison
+  including empty sets, HD2e's provenance and witness gluing, typed boundary obligations, and the
+  consolidation of the shape, geometry and table helpers shared with `CaseTyped.ArrowPlacement`,
+  `CaseTyped.Composition` and `CaseTyped.Realisation`. No extension of `EquivC`, and no universal
+  property of an empty type.
 
 **Choices made here.**
 - *A located site ray at `ℓ`* (H3c.1) is read as any site ray at `ℓ` (`SiteRayAt`), of either sign
@@ -117,12 +157,30 @@ and the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   sites equals the output star with nothing frozen, for every discharged class and principal
   solution; *"the two ground external rays"* as: exactly two rays, these two.
 - *Existence* indexes the compatible pair `(k, j)` by `j + |G| · k`.
+- *Nonempty conservativity* is stated at every relocations of a composite, for every `E`, with the
+  same representatives on both sides, and for the composite forms; "nonempty" is a star in each
+  factor (`∃ k, Occurs f k`). R_c-shaped arrows meet its assumptions (`PlainArrowShape.of_rcShaped`
+  and `exists_occurs_of_rcShaped`).
+- *"Empty residual"* is the empty constellation, and "selected execution iff empty residual" an iff
+  for every `E`, which includes that the empty constellation is a selected execution; "empty" is no
+  star (`∀ k, ¬ Occurs f k`).
+- *The representative-index correspondence* is stated for representatives as `IsExecution` admits
+  them, its four clauses taken as hypotheses (as `composite_execution_pairs_perStar` takes them): an
+  index-keeping map from the restriction's occurrences to the execution's, whose image is the
+  occurrences whose representatives discharge the cut, the restriction's representatives being the
+  execution's through it.
+- *Table execution existence* is one statement for every pair of closed tables, so for the four
+  presence cases at once; with both tables nonempty it goes through `selectedExecutionExists_holds`
+  and conservativity rather than a second indexing of `Q`.
 
 **Choice.** Every statement that mentions the cut union uses `Classical.choice`, through
 `SiteRelocation.relocate`'s renaming of colours, as in `CaseTyped.Composition`;
 `IsSelectedExecution` and `SelectedCompositeExecution` through `freezeRay` in `outputStar`;
 `LinkDiagram.isoRel_of_vertexBijection` chooses its edge bijection; the counts and existence choose
-their witnesses and principal solutions. Choice-free: `LinkDiagram.CutDischarged`,
+their witnesses and principal solutions. The review of #504's follow-ups use it through these: each
+of their eleven declarations mentions an output star, through `IsExecution`, `IsSelectedExecution`
+or the cut union, and `exists_frozenOutputs` chooses its principal solutions. Choice-free:
+`LinkDiagram.CutDischarged`,
 `LinkDiagram.cutDischarged_iff`, `LinkDiagram.lt_of_rayRef_vertex`, `LinkDiagram.Iso.portUsed_iff`,
 `LinkDiagram.Iso.cutDischarged_iff`, `cutDischargedIsoInvariant` and its proof,
 `PlainArrowShape` with its fields, `PlainArrowShape.ray_cases`, `plainArrowShape_empty`,
@@ -131,16 +189,17 @@ their witnesses and principal solutions. Choice-free: `LinkDiagram.CutDischarged
 `sameUndirectedLink_of_ends`, `LinkDiagram.subst_eq_of_solves`, `cutUnion_slots_apart`, `rowTable`,
 `ClosedRows`, `TableCompatible`, `rowTable_apply`, `occurs_rowTable`, `rayRef_rowTable`,
 `plainArrowShape_rowTable`, `ClosedRows.plainArrowShape` and `exists_row_of_occurs`: 29 of this
-module's 95 public declarations, counting `PlainArrowShape`'s two fields.
+module's 106 public declarations, counting `PlainArrowShape`'s two fields.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.exec, `LinkDiagram.CutDischarged` and
 `IsSelectedExecution`, the supplied selection rule beside B21's execution (record 7327471280,
 H3c.1–H3c.2). Generated here, each stated before its proof and proved: the statements
 `cutDischargedIsoInvariant`, `cutUnionVertices`, `cutUnionDischarge`, the four counts,
-`cutTableDischargedClasses`, `selectedExecutionExists` and `selectedExecutionConserves`, with their
-`_holds` proofs (G1.comp, given S0.* and S1.wire, with L.hMGU for existence). None is a target:
-targets live in `CaseTyped.Targets`. Support, proved: every other declaration (S0.exec, S0.psh,
-S0.sequent).
+`cutTableDischargedClasses`, `selectedExecutionExists` and `selectedExecutionConserves`, and the
+review of #504's `selectedConservativeNonempty`, `selectedEmptyAbsorbs` and `tableExecutionExists`,
+with their `_holds` proofs (G1.comp, given S0.* and S1.wire, with L.hMGU for existence). None is a
+target: targets live in `CaseTyped.Targets`. Support, proved: every other declaration (S0.exec,
+S0.psh, S0.sequent).
 
 **Imports.** `CaseTyped.Composition`, for the cut union of a composite (`compositeUnion`,
 `compositeUnion_rayRef_first`, `compositeUnion_rayRef_second`, the wire's rays,
@@ -2475,7 +2534,8 @@ theorem isSelectedExecution_restrict {E : RawConstellation signature}
     (hE : IsExecution R Lcut X E) :
     ∃ E', IsSelectedExecution R Lcut X E' ∧ ∀ k s, E' k = some s → E k = some s := by
   obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := hE
-  obtain ⟨E', idx, -, hsub, -, h₁, h₂, h₃, h₄⟩ := isSelectedExecution_restrict_reps hcs hiso hcov hvar
+  obtain ⟨E', idx, -, hsub, -, h₁, h₂, h₃, h₄⟩ :=
+    isSelectedExecution_restrict_reps hcs hiso hcov hvar
   exact ⟨E', ⟨fun o' => rep (idx o'), h₁, h₂, h₃, h₄⟩, hsub⟩
 
 /-- **The frozen outputs of a family of correct diagrams** (support; ledger S0.exec), under `HMGU`:
@@ -3051,7 +3111,7 @@ theorem selectedExecutionConserves_holds : selectedExecutionConserves := by
       · rw [hν, π.rightInv, hi₀]
       · rw [hν, π.rightInv, hi₂]
 
-/-! ## Ordinary executions of a cut of closed tables, in the four presence cases (the review of #504)
+/-! ## Ordinary executions of a cut of closed tables, in all four presence cases (review of #504)
 
 The review of #504 asks to "separate ordinary table execution existence in all four cases under
 HMGU": H3c.2's route, "Under HMGU every finite table cut has an ordinary execution (construct finite
