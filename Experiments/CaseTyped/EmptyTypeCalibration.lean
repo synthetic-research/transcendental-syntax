@@ -57,6 +57,22 @@ definition changes, and no target is added: these are negative results and fixtu
     (`Fixtures.bareWireExecutionNonempty_holds`); it is typed at no location where the cut site has
     an uninhabited sort (`Fixtures.bareWireUntypedAtEmptySort_holds`); an execution exists under
     `HMGU` (`Fixtures.bareWireExecutionExists_holds`).
+- *The review of #500's follow-ups* (issuecomment-7338860782, item 5), each a new statement beside
+  the unchanged ones:
+  - *the explicit existence conjuncts* (`Fixtures.emptySourceIdentityCutOutputExists_holds`), the
+    strengthened companion of `Fixtures.emptySourceIdentityCutOutput`: for the cut of `∅` against
+    `id_1`, an execution exists under `HMGU`, apart from the universal clauses, and every execution
+    has a star, besides at most one and that statement's other clauses;
+  - *the bare wire up to erasure* (`Fixtures.bareWireErasesToBlank_holds`): every execution of the
+    bare wire is not `~E` to `∅`, since erasure keeps its one star, and is `~E` to the singleton
+    blank `[]`, both its rays being plain;
+  - *the two small cuts without `HMGU`*, through explicit principal families
+    (`Fixtures.emptySourceIdentityCutExistsExplicit_holds`,
+    `Fixtures.bareWireExecutionExistsExplicit_holds`): every saturated diagram of the cut of `∅`
+    against `id_1` has the principal solution sending the wire's `X` to `⋆`
+    (`exists_principal_emptyIdCut`), and every diagram of the bare wire has no edge, so the
+    identity is the principal solution of its empty family (`exists_principal_bareWire`); with one
+    class each, a representative's frozen output is an execution (`isExecution_singleStar`).
 
 **Source contract.** The H-track's records on #58: H3b, record 7327009857, §1 ("Empty behaviour is
 already expressible; a general bottom lemma"), §2 ("The arrow-level failure is stronger than lack of
@@ -66,8 +82,11 @@ statement-first targets (`inT_sortInhabited`, `no_common_test_empty_blank`, `bot
 `empty_blank_arrow_members_distinct`, `no_caseArrow_empty_source`,
 `empty_source_identity_cut_nonempty`, the ill-typed frozen-unit pad, `bare_wire_execution_nonempty`),
 each statement's docstring quoting its paragraph; H3c, record 7327471280, "Exit targets", item 1;
-HD7, record 7328195411, §D, item 1; and the review of #497, its "Next" paragraph ("H3c/HD3–HD4
-operational context and empty-fibre counterexamples"). The regime's definitions, unchanged:
+HD7, record 7328195411, §D, item 1; the review of #497, its "Next" paragraph ("H3c/HD3–HD4
+operational context and empty-fibre counterexamples"); and the review of #500
+(issuecomment-7338860782), item 5, for its three non-blocking follow-ups, with H3b §3's "The
+empty-equation family admits a principal solution (identity)" and "with X=⋆". The regime's
+definitions, unchanged:
 `InTWith`, `Z2Var` and `InT` (`CaseTyped.Sorts`, ll. 337, 377, 382), `PSh`, `testsOf` and
 `membersOf` (`CaseTyped.Shadows`, ll. 325, 334, 340), `caseType`, `posLiteral`, `testsC`,
 `placedTestsC`, `arrowSequent` and `CaseArrow` (`CaseTyped.Behaviours`, ll. 90, 135, 175, 181, 200,
@@ -82,7 +101,9 @@ here. The exact count `2` of `M ⊎ []`'s shadow classes in H3b §1 ("if the cou
 is not proved; that `[]` adds a class is. The empty table is admitted only provisionally: by
 `Fixtures.noCaseArrowEmptySource` it is no arrow, and it is a member of `⊢ Z^⊥, B` only because that
 sequent is vacuous. `IsExecution` is untyped, and nothing here types an execution. The results that
-need inhabited sorts (`arrowSequentTests`, `b18TestFamilies`, IC6) are not extended to `Z`.
+need inhabited sorts (`arrowSequentTests`, `b18TestFamilies`, IC6) are not extended to `Z`. The
+principal solutions without `HMGU` are for these two cuts only: no general unification theorem,
+and no claim that every principal solution of their diagrams is the explicit one.
 
 **Choices made here, where the sources leave them open.**
 - *The uninhabited sort is any*: the statements quantify over every signature and every sort with no
@@ -104,10 +125,22 @@ need inhabited sorts (`arrowSequentTests`, `b18TestFamilies`, IC6) are not exten
   erased, the site's symbol kept as a plain unary head around `⋆`, not `⋆` alone.
 - *"Cannot be the empty table"* is stated both up to `~E`, as H3b says, and up to `≃_c`, at every
   location.
+- *The review of #500's "existence conjunct"* is read both ways it allows, in one companion
+  statement: the existence of an execution, under `HMGU` and apart from the universal clauses, and
+  a star in every execution, which the review notes `Fixtures.emptySourceIdentityCutNonempty`
+  already proves.
+- *"Singleton blank"* is `blanks 1`, the blank star at index `0`.
+- *The explicit principal families* are stated on scoped variables, as
+  `ScopedEquation.PrincipalFamilySolution` takes them: for the cut of `∅` against `id_1`, the
+  wire's `X` is the variable `0` of the vertex whose star is the wire (`2`), sent to
+  `ScopedTerm.fromTerm v ⋆`; for the bare wire, the identity `fun v y => .var v y`. The executions
+  built from them are the one-star constellation (`LocalisedStellar.singleStar`) of a
+  representative's frozen output.
 
 **What is supplied.** The closed table of `id_1` and the provisional admission of `∅` as the empty
 table (fixture data); the relocations of the composite; R00's wiring of the cut (S1.wire); principal
-unifiers, for existence only (`HMGU`, L.hMGU); the location at which the bare wire is untyped.
+unifiers, for existence only (`HMGU`, L.hMGU), except in the review of #500's two explicit
+statements, whose principal solutions are given; the location at which the bare wire is untyped.
 
 **Choice.** Items 1–3 use none: their statements, proofs and support rest on `propext` and
 `Quot.sound` at most (`Fixtures.inTSortInhabited_holds` and `not_sortInhabited_base_of_noCtor` on
@@ -119,27 +152,39 @@ and through `freezeRay`, in every statement about an execution. They are the sev
 and their proofs, `bareWireChain`, `emptyIdChain`, `emptyIdChain_chainSolves`,
 `emptyIdChain_choice`, `emptyIdChain_lPort`, `emptyIdChain_rPort`, `emptyIdCut_saturated`,
 `emptyIdSlot_iff`, `exists_rayRef_of_relocate`, `freezeRay_cutSite`, `occurs_bareWire`,
-`occurs_emptyIdCut`, `rayRef_bareWire`, `rayRef_emptyIdCut` and `rayRef_emptyIdCut_one_zero`.
+`occurs_emptyIdCut`, `rayRef_bareWire`, `rayRef_emptyIdCut` and `rayRef_emptyIdCut_one_zero`. The
+review of #500's follow-ups use it the same way: the four statements and their proofs,
+`bareWire_noLink`, `emptyIdChain_sameSlots`, `exists_principal_bareWire` and
+`exists_principal_emptyIdCut`, through the relocated cut union, and `isExecution_singleStar`,
+through `freezeRay` in `outputStar`. `liftTerm_toSource` and `LinkDiagram.satisfied_equation_iff`
+are choice-free.
 
-**Ledger** (plan §4). Scope: base. Calibration: the fifteen statements and their proofs (S0.sorts,
+**Ledger** (plan §4). Scope: base. Calibration: the nineteen statements and their proofs (S0.sorts,
 S0.psh, S0.sequent, S0.exec, S0.universe, each from its docstring's tag; records 7327009857,
-7327471280, 7328195411), and `Fixtures.idOneTable` (S0.exec). Support: the rest, given their items.
-Supplied here: nothing. Generated here: nothing.
+7327471280, 7328195411), and `Fixtures.idOneTable` (S0.exec); the review of #500's four use the
+wired cut (given S1.wire), and only `Fixtures.emptySourceIdentityCutOutputExists` asks `HMGU`
+(L.hMGU). Support: the rest, given their items. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Composition`, for the composite's cut union (`compositeUnion_isSome`,
 `compositeUnion_isSome_wire`, `compositeUnion_isSome_second`, `compositeUnion_rayRef_wire_zero`,
 `compositeUnion_rayRef_wire_one`, `compositeUnion_rayRef_second`, `not_cutSites_composite`); through
-it `CaseTyped.ChainExecutions` (`SiteChain` and its lemmas), `CaseTyped.CopyLawExecutions`
-(`cutUnion_rayRef`, `wire_negAtom_rayRef`, `relocate_rayRef_siteRay`), `CaseTyped.CopyLaw`
-(`freezeRay_siteRay`, `starAt_eq_of_eq_some`), `CaseTyped.InternalCompleteness`
-(`testUniverse_empty`, `not_pSh_empty_empty`, `occurs_pairUnion_cases`, `h3c_of_noPartner`),
-`CaseTyped.ArrowPlacement`, `CaseTyped.Roles`, `CaseTyped.Symmetry` (`pshSymm_holds`, `relabelRay`),
-`CaseTyped.PointTests` (`shadowIsoSingle`, `Typed.rayTyped`, `hasSiteRay_of_erasedEquivalent`),
-`CaseTyped.Grounding` (`sortInhabited_of_inTWith`, `subst_unitTerm`, `ground_branchTerm`) and
-`CaseTyped.TreeComponents` (`rayRef_pairUnion`), with the diagram and execution layers
-(`LinkDiagram.single`, `LinkDiagram.outputRay_eq`, `LinkDiagram.outputStar_apply`,
-`LinkDiagram.nodup_freePorts`, `LinkDiagram.solves_solutionAt`). `CaseTyped.Examples`, for `not_indexedRay_of_blank`
-and `not_altIn_of_blank`. No calibration module is imported.
+it `CaseTyped.ChainExecutions` (`SiteChain` and its lemmas, `SiteChain.Joins.edgeHolds_iff`,
+`liftTerm`), `CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `wire_negAtom_rayRef`,
+`relocate_rayRef_siteRay`), `CaseTyped.CopyLaw` (`freezeRay_siteRay`, `starAt_eq_of_eq_some`),
+`CaseTyped.InternalCompleteness` (`testUniverse_empty`, `not_pSh_empty_empty`,
+`occurs_pairUnion_cases`, `h3c_of_noPartner`), `CaseTyped.ArrowPlacement`, `CaseTyped.Roles`,
+`CaseTyped.Symmetry` (`pshSymm_holds`, `relabelRay`), `CaseTyped.PointTests` (`shadowIsoSingle`,
+`Typed.rayTyped`, `hasSiteRay_of_erasedEquivalent`, `LinkDiagram.edgeCount_eq_zero`,
+`LinkDiagram.noEdge`), `CaseTyped.ConsumerTests` (`eraseStar_of_plain`, `eStar_of_eraseStar_eq`),
+`CaseTyped.Grounding` (`sortInhabited_of_inTWith`, `subst_unitTerm`, `ground_branchTerm`,
+`LinkDiagram.EdgeHolds`) and `CaseTyped.TreeComponents` (`rayRef_pairUnion`), with the diagram and
+execution layers (`LinkDiagram.single`, `LinkDiagram.outputRay_eq`, `LinkDiagram.outputStar_apply`,
+`LinkDiagram.nodup_freePorts`, `LinkDiagram.solves_solutionAt`), R00's erasure
+(`LocalisedStellar.erasedEquivalent_iff_stars`, `LocalisedStellar.singleStar`) and the library's
+scoped terms (`ScopeCode.forFinDecode_encode`, `ScopedTerm.toSource_fromTerm`,
+`SourceDualDescent.toSource_subst_fromTerm`, `ScopedEquation.PrincipalFamilySolution`).
+`CaseTyped.Examples`, for `not_indexedRay_of_blank` and `not_altIn_of_blank`. No calibration module
+is imported.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -386,6 +431,98 @@ below: `bareWireExecutionExists_holds`; ledger S0.exec): the universal statement
 vacuous. -/
 def bareWireExecutionExists : Prop :=
   HMGU → ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation),
+    ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)) E
+
+/-! ## The statements (the review of #500's follow-ups)
+
+The review of #500 (issuecomment-7338860782), item 5, asks for three non-blocking additions:
+"include explicit existence conjunct in emptySourceIdentityCutOutput (already proved by
+emptySourceIdentityCutNonempty); for bare wire expose not ErasedEquivalent to empty (erasure retains
+blank occurrences) and optionally equivalence to singleton blank up to erasure. Prove the two small
+executions exist without global HMGU via explicit principal families (empty equation and X=⋆)".
+Each is a new statement beside the ones above, which stay as they are. -/
+
+/-- **Every execution of the empty table cut against `id_1` is exactly one star, and one exists with
+principal unifiers** (calibration statement, proved below:
+`emptySourceIdentityCutOutputExists_holds`; ledger S0.exec; the review of #500,
+issuecomment-7338860782, item 5: "include explicit existence conjunct in
+emptySourceIdentityCutOutput (already proved by emptySourceIdentityCutNonempty)"): the strengthened
+companion of `emptySourceIdentityCutOutput`, which is unchanged. For every choice of the
+composite's relocations,
+- under `HMGU` an execution exists (`emptySourceIdentityCutExists`), a conjunct apart from the
+  universal clauses;
+- every execution `E` has a star, which `emptySourceIdentityCutOutput` leaves to
+  `emptySourceIdentityCutNonempty`, and, with that statement's clauses, at most one; its two rays
+  are the frozen cut ray and `−(1, [])(⋆)`, each at one position; `E` is not `~E` to `∅`; and `E` is
+  typed at no location, so it is `≃_c` to `∅` at none.
+
+The existence needs no `HMGU` either (`emptySourceIdentityCutExistsExplicit`). -/
+def emptySourceIdentityCutOutputExists : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation), CompositeRelocations ρ₀ ρ₁ →
+    (HMGU → ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable) E) ∧
+    ∀ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable) E →
+      (∃ k, Occurs E k) ∧ (∀ k k', Occurs E k → Occurs E k' → k = k') ∧
+      (∀ k s, E k = some s → s.1 = 2 ∧
+        (∀ j, s.2 j = Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm) ∨
+          s.2 j = LocalisedStellar.siteRay false (rootSite 1) unitTerm) ∧
+        (∃ j, s.2 j = Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm)) ∧
+        ∃ j, s.2 j = LocalisedStellar.siteRay false (rootSite 1) unitTerm) ∧
+      ¬ LocalisedStellar.ErasedEquivalent E (emptyConstellation signature) ∧
+      ∀ (S : SortSignature) (L : Location S), ¬ Typed S L E ∧
+        ¬ EquivC L E (emptyConstellation signature)
+
+/-- **The bare wire's execution is not `~E` to `∅`, and is `~E` to one blank star** (calibration
+statement, proved below: `bareWireErasesToBlank_holds`; ledger S0.exec; the review of #500, item 5:
+"for bare wire expose not ErasedEquivalent to empty (erasure retains blank occurrences) and
+optionally equivalence to singleton blank up to erasure"; H3b §3: "whose two free rays freeze to
+pads, leaving a star rather than the empty table"): for any relocations and every execution `E` of
+the bare wire, `E` is not `~E` to the empty constellation, and it is `~E` to the singleton blank
+`[]` (`blanks 1`): its one star's two rays are plain, so R00's erasure keeps the star, with no ray.
+-/
+def bareWireErasesToBlank : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (E : RawConstellation signature),
+    WiredCutExecution (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature))
+        E →
+      ¬ LocalisedStellar.ErasedEquivalent E (emptyConstellation signature) ∧
+        LocalisedStellar.ErasedEquivalent E (blanks 1)
+
+/-- **The empty table cut against `id_1` has an execution with no `HMGU`, through the principal
+family `X = ⋆`** (calibration statement, proved below: `emptySourceIdentityCutExistsExplicit_holds`;
+ledger S0.exec; the review of #500, item 5: "Prove the two small executions exist without global
+HMGU via explicit principal families (empty equation and X=⋆)"; H3b §3: "a correct saturated
+two-vertex, one-edge diagram exists: the wire and identity, with X=⋆"): for every choice of the
+composite's relocations,
+- the equations of every saturated diagram have an explicit principal solution: the substitution
+  that sends the wire's `X`, the variable `0` of the vertex at the wire (the star `2`), to `⋆`, and
+  fixes every other variable;
+- so an execution exists, with no `HMGU`: `emptySourceIdentityCutExists` without its hypothesis. -/
+def emptySourceIdentityCutExistsExplicit : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation), CompositeRelocations ρ₀ ρ₁ →
+    (∀ δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable)) DualD,
+      δ.Saturated → ∃ u : ScopedEquation.PrincipalFamilySolution δ.equation,
+        ∀ v y, u.substitution v y =
+          if δ.map.vertex v = 2 ∧ y = 0 then ScopedTerm.fromTerm v unitTerm else .var v y) ∧
+    ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable) E
+
+/-- **The bare wire has an execution with no `HMGU`, through the empty family of equations**
+(calibration statement, proved below: `bareWireExecutionExistsExplicit_holds`; ledger S0.exec; the
+review of #500, item 5; H3b §3: "The empty-equation family admits a principal solution
+(identity)"): for any relocations,
+- every diagram has no edge, so its family of equations is empty, and the identity substitution is
+  a principal solution of it;
+- so an execution exists, with no `HMGU`: `bareWireExecutionExists` without its hypothesis. -/
+def bareWireExecutionExistsExplicit : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation),
+    (∀ δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)))
+        DualD, δ.graph.edgeCount = 0 ∧ ∃ u : ScopedEquation.PrincipalFamilySolution δ.equation,
+          ∀ v y, u.substitution v y = .var v y) ∧
     ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
       (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)) E
 
@@ -908,6 +1045,172 @@ theorem freezeRay_cutSite {ℓ : StableSite} (hℓ : ℓ = rootSite 2 ∨ ℓ = 
         (LocalisedStellar.siteRay bb ℓ t) =
       Term.underlying (LocalisedStellar.siteRay bb ℓ t) :=
   LocalisedStellar.freezeRay_of_selected (Or.inl ⟨ℓ, hℓ, rfl⟩)
+
+/-! ### Principal families without `HMGU`, and executions with one class
+
+The two small cuts' principal solutions, given explicitly (the review of #500, item 5): for the bare
+wire the identity, its diagrams having no edge; for the cut of `∅` against `id_1` the substitution
+sending the wire's `X` to `⋆`, read through the coding of scoped variables (`ScopeCode.forFin`),
+which `liftTerm` inverts. With one class of correct saturated diagrams, a principal solution of a
+representative gives an execution. -/
+
+/-- **Decoding a reified scoped term gives it back** (support; ledger S0.exec): `liftTerm` is a left
+inverse of the reification `ScopedTerm.toSource (ScopeCode.forFin n)`, which is therefore injective.
+-/
+theorem liftTerm_toSource {n : Nat} (hn : 0 < n) :
+    ∀ s : ScopedTerm signature (Fin n), liftTerm hn (s.toSource (ScopeCode.forFin n)) = s
+  | .var v y => by
+      show ScopedTerm.var (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v y)).1
+        (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v y)).2 = .var v y
+      rw [ScopeCode.forFinDecode_encode]
+  | .app h args => congrArg (ScopedTerm.app h) (funext fun i => liftTerm_toSource hn (args i))
+
+/-- **A scoped substitution solves an edge's equation iff the edge holds under its reified reading**
+(support; ledger S0.psh): reified, the two sides are the edge's rays under the reified substitution
+(`SourceDualDescent.toSource_subst_fromTerm`), and the reification is injective
+(`liftTerm_toSource`). -/
+theorem LinkDiagram.satisfied_equation_iff {X : RawConstellation signature} {R : LinkRelation}
+    (δ : LinkDiagram X R)
+    (θ : Fin δ.graph.vertexCount → Nat → ScopedTerm signature (Fin δ.graph.vertexCount))
+    (e : Fin δ.graph.edgeCount) :
+    ScopedEquation.Satisfied θ (δ.equation e) ↔
+      δ.EdgeHolds (fun v y => (θ v y).toSource (ScopeCode.forFin δ.graph.vertexCount)) e := by
+  have key : ∀ (v : Fin δ.graph.vertexCount) (t : Term signature),
+      (ScopedTerm.subst θ (ScopedTerm.fromTerm v t)).toSource
+          (ScopeCode.forFin δ.graph.vertexCount) =
+        Term.subst (fun y => (θ v y).toSource (ScopeCode.forFin δ.graph.vertexCount)) t :=
+    fun v t => SourceDualDescent.toSource_subst_fromTerm _ θ v t
+  constructor
+  · intro h
+    have h' := congrArg (ScopedTerm.toSource (ScopeCode.forFin δ.graph.vertexCount)) h
+    change ScopedTerm.toSource _ (ScopedTerm.subst θ (ScopedTerm.fromTerm _ _)) =
+      ScopedTerm.toSource _ (ScopedTerm.subst θ (ScopedTerm.fromTerm _ _)) at h'
+    rw [key, key] at h'
+    exact h'
+  · intro h
+    have h' : (ScopedTerm.subst θ (ScopedTerm.fromTerm (δ.graph.source e)
+          (Term.underlying (δ.map.edge e).left.value))).toSource
+            (ScopeCode.forFin δ.graph.vertexCount) =
+        (ScopedTerm.subst θ (ScopedTerm.fromTerm (δ.graph.target e)
+          (Term.underlying (δ.map.edge e).right.value))).toSource
+            (ScopeCode.forFin δ.graph.vertexCount) := by
+      rw [key, key]
+      exact h
+    have h'' := congrArg (liftTerm δ.connected.1) h'
+    rw [liftTerm_toSource, liftTerm_toSource] at h''
+    exact h''
+
+/-- **An execution with one class** (support; ledger S0.exec): when every correct saturated diagram
+is in the class of one, `δ₀`, the one star of `δ₀`'s frozen output under a principal solution `u₀`
+is an execution. No `HMGU`: the principal solution is given. -/
+theorem isExecution_singleStar {X : RawConstellation signature} {R : LinkRelation}
+    {Lcut : StableSite → Prop} {δ₀ : LinkDiagram X R} (h₀ : δ₀.CorrectSaturated)
+    (u₀ : ScopedEquation.PrincipalFamilySolution δ₀.equation)
+    (hcov : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → δ.IsoRel δ₀) :
+    IsExecution R Lcut X (LocalisedStellar.singleStar (δ₀.outputStar u₀ Lcut)) :=
+  ⟨fun _ => δ₀, fun _ => h₀, fun o o' _ => Subtype.ext ((LocalisedStellar.single_val o).trans
+      (LocalisedStellar.single_val o').symm),
+    fun δ hδ => ⟨⟨0, rfl⟩, hcov δ hδ⟩,
+    fun o => ⟨u₀, by rw [LocalisedStellar.single_starAt]; exact RawStar.Variant.refl _⟩⟩
+
+/-- **The bare wire has no link** (support; ledger S0.exec): its two rays, `+(2, [])(X)` and
+`−(3, [])(X)`, are at two sites. -/
+theorem bareWire_noLink :
+    LinkEdge (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate (emptyConstellation signature))) DualD → False := fun d => by
+  have hd := d.link
+  obtain ⟨-, ⟨-, hl⟩ | ⟨-, hl⟩⟩ := rayRef_bareWire d.left.rayRef_eq <;>
+    obtain ⟨-, ⟨-, hr⟩ | ⟨-, hr⟩⟩ := rayRef_bareWire d.right.rayRef_eq <;>
+    rw [hl, hr] at hd <;>
+    obtain ⟨hb, hℓ, -⟩ := (LocalisedStellar.dual_siteRay_iff plainTerm_X plainTerm_X).mp hd <;>
+    first | exact absurd hb (by decide) | exact absurd hℓ (by decide)
+
+/-- **The bare wire's principal family: the identity** (support; ledger S0.exec; H3b §3: "The
+empty-equation family admits a principal solution (identity)"): every diagram of the bare wire has
+no edge, so its family of equations is empty; the identity solves it, and every substitution
+factors through the identity, by itself. -/
+theorem exists_principal_bareWire
+    (δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)))
+      DualD) :
+    δ.graph.edgeCount = 0 ∧ ∃ u : ScopedEquation.PrincipalFamilySolution δ.equation,
+      ∀ v y, u.substitution v y = .var v y :=
+  ⟨LinkDiagram.edgeCount_eq_zero bareWire_noLink δ,
+    ⟨fun v y => .var v y, fun e => (LinkDiagram.noEdge bareWire_noLink δ e).elim,
+      fun η _ => ⟨η, fun _ _ => rfl⟩⟩, fun _ _ => rfl⟩
+
+/-- **Two diagrams of `∅ ⊎ K ⊎ id_1` have the same stars slot by slot** (support; ledger S0.exec):
+each slot of `emptyIdChain` holds one star, the wire or `id_1`'s. -/
+theorem emptyIdChain_sameSlots (hρ : CompositeRelocations ρ₀ ρ₁)
+    (δ δ' : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate Fixtures.idOneTable)) DualD) :
+    (emptyIdChain (b := b) hρ).SameSlots δ δ' := fun v v' hvv' => by
+  have hs : emptyIdSlot (δ.map.vertex v) = emptyIdSlot (δ'.map.vertex v') := hvv'
+  rcases occurs_emptyIdCut (δ.map.vertexDefined v) with h | h <;>
+    rcases occurs_emptyIdCut (δ'.map.vertexDefined v') with h' | h'
+  · rw [h, h']
+  · rw [h, h'] at hs
+    exact absurd hs (by decide)
+  · rw [h, h'] at hs
+    exact absurd hs (by decide)
+  · rw [h, h']
+
+/-- **The principal family `X = ⋆` of `∅ ⊎ K ⊎ id_1`** (support; ledger S0.exec; H3b §3: "the wire
+and identity, with X=⋆"): for every saturated diagram, the substitution that sends the variable `0`
+of the vertex at the wire (the star `2`), the wire's `X`, to `⋆`, and fixes every other variable,
+is a principal solution of its equations. Its one edge holds iff the wire's `X` goes to `⋆`
+(`SiteChain.Joins.edgeHolds_iff`), read through the coding of scoped variables
+(`LinkDiagram.satisfied_equation_iff`); so every solution sends that variable to `⋆`, and factors
+through this one by itself. -/
+theorem exists_principal_emptyIdCut (hρ : CompositeRelocations ρ₀ ρ₁)
+    {δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate Fixtures.idOneTable)) DualD}
+    (hsat : δ.Saturated) :
+    ∃ u : ScopedEquation.PrincipalFamilySolution δ.equation, ∀ v y, u.substitution v y =
+      if δ.map.vertex v = 2 ∧ y = 0 then ScopedTerm.fromTerm v unitTerm else .var v y := by
+  let C := emptyIdChain (b := b) hρ
+  obtain ⟨line, e₀, hv0, hv1, hall, hJ, hedge⟩ := emptyIdCut_saturated hρ hsat
+  have hR : C.RPort (δ.map.vertex (line 0)) 1 X :=
+    ⟨by rw [hv0]; exact Nat.one_lt_two, by rw [hv0]; exact compositeUnion_rayRef_wire_one⟩
+  have hL : C.LPort (δ.map.vertex (line 1)) 0 unitTerm :=
+    ⟨by rw [hv1]; exact Nat.zero_lt_one, by rw [hv1]; exact rayRef_emptyIdCut_one_zero hρ⟩
+  -- an equation holds iff the wire's `X` goes to `⋆`
+  have hsat_iff : ∀ (θ : Fin δ.graph.vertexCount → Nat →
+      ScopedTerm signature (Fin δ.graph.vertexCount)) (e : Fin δ.graph.edgeCount),
+      ScopedEquation.Satisfied θ (δ.equation e) ↔
+        (θ (line 0) 0).toSource (ScopeCode.forFin δ.graph.vertexCount) = unitTerm := by
+    intro θ e
+    rw [hedge e, LinkDiagram.satisfied_equation_iff, hJ.edgeHolds_iff hR hL, subst_unitTerm]
+    exact Iff.rfl
+  have hstar : ∀ v : Fin δ.graph.vertexCount,
+      (ScopedTerm.fromTerm v unitTerm).toSource (ScopeCode.forFin δ.graph.vertexCount) =
+        unitTerm := fun v => by
+    rw [ScopedTerm.toSource_fromTerm]
+    exact LocalisedStellar.rename_eq_self_of_ground ground_unitTerm
+  let θ : Fin δ.graph.vertexCount → Nat → ScopedTerm signature (Fin δ.graph.vertexCount) :=
+    fun v y => if δ.map.vertex v = 2 ∧ y = 0 then ScopedTerm.fromTerm v unitTerm else .var v y
+  have hθ0 : θ (line 0) 0 = ScopedTerm.fromTerm (line 0) unitTerm := ite_eq_left ⟨hv0, rfl⟩
+  refine ⟨⟨θ, fun e => (hsat_iff θ e).mpr (by rw [hθ0]; exact hstar _), fun η hη =>
+    ⟨η, fun v y => ?_⟩⟩, fun _ _ => rfl⟩
+  by_cases h : δ.map.vertex v = 2 ∧ y = 0
+  · obtain ⟨hv, rfl⟩ := h
+    obtain rfl : v = line 0 := (hall v).resolve_right fun h' => by
+      rw [h', hv1] at hv
+      exact absurd hv (by decide)
+    -- `⋆` is ground, so every substitution keeps it
+    have hfix : ScopedTerm.subst η (ScopedTerm.fromTerm (line 0) unitTerm) =
+        ScopedTerm.fromTerm (line 0) unitTerm := by
+      have h₂ := congrArg (liftTerm δ.connected.1)
+        ((SourceDualDescent.toSource_subst_fromTerm (ScopeCode.forFin δ.graph.vertexCount) η
+          (line 0) unitTerm).trans ((subst_unitTerm _).trans (hstar (line 0)).symm))
+      rwa [liftTerm_toSource, liftTerm_toSource] at h₂
+    rw [hθ0, hfix]
+    have h₁ := congrArg (liftTerm δ.connected.1) (((hsat_iff η e₀).mp (hη e₀)).trans
+      (hstar (line 0)).symm)
+    rwa [liftTerm_toSource, liftTerm_toSource] at h₁
+  · show η v y = ScopedTerm.subst η (if δ.map.vertex v = 2 ∧ y = 0 then _ else _)
+    rw [ite_eq_right h]
+    rfl
 
 end Cuts
 
@@ -1461,6 +1764,76 @@ theorem bareWireExecutionExists_holds : bareWireExecutionExists := by
           omega⟩, rfl,
         fun _ _ => X, fun i hi => absurd (show i + 1 < 1 from hi) (by omega)⟩)
     (fun δ _ _ w _ => occurs_bareWire (δ.map.vertexDefined w))
+
+/-! ## The proofs (the review of #500's follow-ups) -/
+
+/-- **Every execution of the empty table cut against `id_1` is exactly one star, and one exists
+with principal unifiers, proved** (calibration; ledger S0.exec, L.hMGU): existence is
+`emptySourceIdentityCutExists_holds`; a star is `emptySourceIdentityCutNonempty_holds`'s last
+clause; the other clauses are `emptySourceIdentityCutOutput_holds`'s. -/
+theorem emptySourceIdentityCutOutputExists_holds : emptySourceIdentityCutOutputExists := by
+  intro b ρ₀ ρ₁ hρ
+  refine ⟨fun hMGU => emptySourceIdentityCutExists_holds hMGU b ρ₀ ρ₁ hρ, fun E hE => ?_⟩
+  obtain ⟨huniq, hstar, hne, htyped⟩ := emptySourceIdentityCutOutput_holds b ρ₀ ρ₁ hρ E hE
+  exact ⟨(emptySourceIdentityCutNonempty_holds b ρ₀ ρ₁ hρ).2.2 E hE, huniq, hstar, hne, htyped⟩
+
+/-- **The bare wire's execution is not `~E` to `∅`, and is `~E` to one blank star, proved**
+(calibration; ledger S0.exec): every execution has exactly one star, all of whose rays are plain
+(`bareWireExecutionNonempty_holds`). `~E` is a bijection of the occurrences under which the stars
+are `~E` (`LocalisedStellar.erasedEquivalent_iff_stars`): there is none onto the empty
+constellation, which has no occurrence; onto `blanks 1`, whose one star is blank, the one star of
+`E` goes to it, and both erase to the star with no ray (`eraseStar_of_plain`,
+`eStar_of_eraseStar_eq`). -/
+theorem bareWireErasesToBlank_holds : bareWireErasesToBlank := by
+  intro b ρ₀ ρ₁ E hE
+  obtain ⟨⟨k₀, hk₀⟩, huniq, hstars⟩ := (bareWireExecutionNonempty_holds b ρ₀ ρ₁).2.2 E hE
+  have hb0 : Occurs (blanks 1 : RawConstellation signature) 0 := occurs_blanks.mpr Nat.one_pos
+  refine ⟨fun h => ?_, LocalisedStellar.erasedEquivalent_iff_stars.mpr
+    ⟨⟨fun _ => ⟨0, hb0⟩, fun _ => ⟨k₀, hk₀⟩, fun o => Subtype.ext (huniq _ _ hk₀ o.property),
+      fun o => Subtype.ext (by have := occurs_blanks.mp o.property; show 0 = o.val; omega)⟩,
+      fun o => ?_⟩⟩
+  · obtain ⟨bij, -⟩ := LocalisedStellar.erasedEquivalent_iff_stars.mp h
+    exact not_occurs_empty signature _ (bij.forward ⟨k₀, hk₀⟩).property
+  · have hs : E o.val = some (E.starAt o) := (Option.some_get o.property).symm
+    have hblank : (blanks 1 : RawConstellation signature).starAt ⟨0, hb0⟩ = blankStar :=
+      starAt_of_eq_some (by rw [blanks_apply]; rfl)
+    show LocalisedStellar.EStar (E.starAt o)
+      ((blanks 1 : RawConstellation signature).starAt ⟨0, hb0⟩)
+    rw [hblank]
+    exact eStar_of_eraseStar_eq (by
+      rw [eraseStar_of_plain (hstars o.val _ hs).2, eraseStar_of_plain fun j => j.elim0])
+
+/-- **The empty table cut against `id_1` has an execution with no `HMGU`, proved** (calibration;
+ledger S0.exec): the principal family `X = ⋆` of each saturated diagram
+(`exists_principal_emptyIdCut`); the chain's one class (`SiteChain.exists_chainDiagram`, with every
+correct saturated diagram in it by `SiteChain.isoRel_of_sameSlots`), whose representative's frozen
+output under that solution is an execution (`isExecution_singleStar`). -/
+theorem emptySourceIdentityCutExistsExplicit_holds : emptySourceIdentityCutExistsExplicit := by
+  intro b ρ₀ ρ₁ hρ
+  refine ⟨fun δ hsat => exists_principal_emptyIdCut hρ hsat, ?_⟩
+  obtain ⟨δ₀, hδ₀, -⟩ := (emptyIdChain (b := b) hρ).exists_chainDiagram Nat.zero_lt_two
+    (emptyIdChain_choice hρ) (emptyIdChain_chainSolves hρ)
+  obtain ⟨u₀, -⟩ := exists_principal_emptyIdCut hρ hδ₀.2
+  exact ⟨_, isExecution_singleStar hδ₀ u₀ fun δ hδ =>
+    (emptyIdChain (b := b) hρ).isoRel_of_sameSlots hδ.2 hδ₀.2 (emptyIdChain_sameSlots hρ δ δ₀)⟩
+
+/-- **The bare wire has an execution with no `HMGU`, proved** (calibration; ledger S0.exec): every
+diagram has no edge, so the identity is its principal solution (`exists_principal_bareWire`); the
+wire alone is correct and saturated, and every correct saturated diagram is in its class
+(`SiteChain.isoRel_of_sameSlots`), so its frozen output under the identity is an execution
+(`isExecution_singleStar`). -/
+theorem bareWireExecutionExistsExplicit_holds : bareWireExecutionExistsExplicit := by
+  intro b ρ₀ ρ₁
+  refine ⟨fun δ => exists_principal_bareWire δ, ?_⟩
+  have h2 : Occurs (cutUnion (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)))
+      2 := compositeUnion_isSome_wire
+  have hsingle := LinkDiagram.single_correctSaturated bareWire_noLink 2 h2
+  obtain ⟨-, u₀, -⟩ := exists_principal_bareWire (LinkDiagram.single _ DualD 2 h2)
+  exact ⟨_, isExecution_singleStar hsingle u₀ fun δ hδ =>
+    (bareWireChain (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁)).isoRel_of_sameSlots hδ.2 hsingle.2
+      fun v v' _ => (occurs_bareWire (δ.map.vertexDefined v)).trans
+        (occurs_bareWire ((LinkDiagram.single _ DualD 2 h2).map.vertexDefined v')).symm⟩
 
 end Fixtures
 
