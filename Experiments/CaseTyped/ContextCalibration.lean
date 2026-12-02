@@ -324,4 +324,321 @@ theorem ctxTwiceB_branches (ha : κ a = some Fixtures.two) (hb : κ b = some .on
 
 end Branches
 
+/-! ## HD4d: two live stars whose guards overlap where the context never reaches -/
+
+/-- **`M = {[+i(pair(a, v)), −o(⋆)], [+i(pair(u, a)), −o(⋆)]}` at `2 × 2 → 1`** (calibration;
+HD4d, 7327782545: "A=2×2, M with guards (a,v) and (u,a), each with unit output"): the ground split
+of the two guards, `u` and `v` the variable `0` of their star, of sort `2`. -/
+def ctxOverlap : RawConstellation signature :=
+  groundSplit [pairTerm (inlTerm unitTerm) (.var 0), pairTerm (.var 0) (inlTerm unitTerm)]
+    fun _ => unitTerm
+
+/-- **The sort context of either star of `ctxOverlap`** (calibration): its variable `0` of sort
+`2`. -/
+def ctxOverlapCtx : SortCtx genSignature := fun y => if y = 0 then some Fixtures.two else none
+
+/-- **The other value of `2`** (calibration): `inr ⋆` for `inl ⋆` and `inl ⋆` otherwise, read off
+the encoded head symbol; only its values at `inl ⋆` and `inr ⋆` are used
+(`ctxOtherTwo_inl`, `ctxOtherTwo_inr`). -/
+def ctxOtherTwo : Term signature → Term signature
+  | .app (.plain f) _ => if f = GenCtor.inl.symbol then inrTerm unitTerm else inlTerm unitTerm
+  | _ => inlTerm unitTerm
+
+theorem ctxOtherTwo_inl : ctxOtherTwo (inlTerm unitTerm) = inrTerm unitTerm := rfl
+
+theorem ctxOtherTwo_inr : ctxOtherTwo (inrTerm unitTerm) = inlTerm unitTerm := rfl
+
+/-- **`p : 2 → 2 × 2`, the anti-diagonal function** (calibration; HD4d: "p:2→A send a↦(a,b),
+b↦(b,a)"): the ground split `[+i(a), −o(pair(a, b))] ⊎ [+i(b), −o(pair(b, a))]` over `genValues 2`.
+Not #495's anti-diagonal fixture (`Fixtures.fixtureAntiDiagonal`), the set of its values, which no
+term has as its instance set (`ctxAntiDiag_values_not_instanceSet`). -/
+def ctxAntiDiag : RawConstellation signature :=
+  groundSplit (genValues Fixtures.two) fun c => pairTerm c (ctxOtherTwo c)
+
+section Overlap
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+
+/-- **A pair with a closed first or second component, instantiated** (calibration). -/
+theorem subst_pairTerm_inl_var (θ : Nat → Term signature) :
+    Term.subst θ (pairTerm (inlTerm unitTerm) (.var 0)) = pairTerm (inlTerm unitTerm) (θ 0) ∧
+      Term.subst θ (pairTerm (.var 0) (inlTerm unitTerm)) = pairTerm (θ 0) (inlTerm unitTerm) := by
+  have hg := LocalisedStellar.subst_eq_self_of_ground
+    (ground_of_isValue (S := genSignature) (τ := Fixtures.two) (.inl .unit)) θ
+  rw [subst_pairTerm, subst_pairTerm, hg]
+  exact ⟨rfl, rfl⟩
+
+/-- **The stars of `M` are typed** at `2 × 2 → 1`, under `ctxOverlapCtx` (calibration; HD4d: "M is
+typed"). -/
+theorem ctxOverlap_rayTyped (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one)
+    {c : Term signature} (hc : c ∈ [pairTerm (inlTerm unitTerm) (.var 0),
+      pairTerm (.var 0) (inlTerm unitTerm)]) (j : Fin (groundStar c unitTerm).1) :
+    RayTyped genSignature (arrowLocation κ a b) ctxOverlapCtx ((groundStar c unitTerm).2 j) := by
+  have hv : InTWith genSignature (Z2Var genSignature ctxOverlapCtx) Fixtures.two (.var 0) :=
+    .var ⟨rfl, sortInhabited_gen _⟩
+  have hct : InT genSignature ctxOverlapCtx Fixtures.twoTwo c := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl
+    · exact .pair (.inl .unit) hv
+    · exact .pair hv (.inl .unit)
+  show RayTyped genSignature _ ctxOverlapCtx (if j.val = 0 then _ else _)
+  split
+  · exact .inl ⟨true, rootSite 0, c, rfl, arrowLocation_sites.mpr (.inl rfl),
+      .inl ⟨Fixtures.twoTwo, arrowLocation_sortAt_input.trans ha, hct⟩⟩
+  · exact .inl ⟨false, rootSite 1, unitTerm, rfl, arrowLocation_sites.mpr (.inr rfl),
+      .inl ⟨.one, arrowLocation_sortAt_output.trans hb, .unit⟩⟩
+
+/-- **`M` is typed, with the per-star arrow shape** (calibration; HD4d). -/
+theorem ctxOverlap_typed (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one) :
+    Typed genSignature (arrowLocation κ a b) ctxOverlap ∧
+      ArrowShape (rootSite 0) (rootSite 1) ctxOverlap :=
+  ⟨fun _ _ hs =>
+    let ⟨_, hc, he⟩ := groundSplit_eq_some.mp hs
+    he ▸ ⟨ctxOverlapCtx, ctxOverlap_rayTyped ha hb (List.mem_of_getElem? hc)⟩,
+    arrowShape_groundSplit⟩
+
+/-- **The two guards of `M` unify, at `(a, a)`** (calibration; HD4d: "its two guards unify, at
+(a, a)"). -/
+theorem ctxOverlap_guards_unify :
+    LocalisedStellar.Unifiable (pairTerm (inlTerm unitTerm) (.var 0))
+      (pairTerm (.var 0) (inlTerm unitTerm)) :=
+  ⟨fun _ => inlTerm unitTerm, fun _ => inlTerm unitTerm, by
+    rw [(subst_pairTerm_inl_var _).1, (subst_pairTerm_inl_var _).2]⟩
+
+/-- **So `M` is neither R_c-shaped nor a member** (calibration; HD4d): its two stars are
+alternatives at the input with unifiable guards, so its splits are not well-shaped; R_c-shapedness
+asks them to be, and so does membership, through D1-a (`rcShaped_of_arrowSequent`). -/
+theorem not_rcShaped_ctxOverlap (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one) :
+    ¬ SplitsWellShaped (arrowLocation κ a b) ctxOverlap ∧
+      ¬ RcShaped κ (arrowPlacement a b) ctxOverlap ∧ ¬ arrowSequent κ a b ctxOverlap := by
+  have hns : ¬ SplitsWellShaped (arrowLocation κ a b) ctxOverlap :=
+    not_splitsWellShaped_groundSplit ha (j := 0) (j' := 1)
+      (c := pairTerm (inlTerm unitTerm) (.var 0)) (c' := pairTerm (.var 0) (inlTerm unitTerm))
+      (by decide) rfl rfl ctxOverlap_guards_unify
+  exact ⟨hns, fun h => hns h.splits, fun h => hns (rcShaped_of_arrowSequent ha hb h).splits⟩
+
+/-- **What a star of `M` admits** (calibration): an instance of its guard, `pair(a, t)` for star
+`0` and `pair(t, a)` for star `1`; no other star. -/
+theorem ctxOverlap_admits_cases {z : Term signature} {k : Nat}
+    (h : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap z k) :
+    (k = 0 ∧ ∃ t, z = pairTerm (inlTerm unitTerm) t) ∨
+      (k = 1 ∧ ∃ t, z = pairTerm t (inlTerm unitTerm)) := by
+  obtain ⟨c, θ, hc, rfl⟩ := exists_subst_of_admitsInput_groundSplit h
+  match k, hc with
+  | 0, hc =>
+      obtain rfl : pairTerm (inlTerm unitTerm) (.var 0) = c := Option.some.inj hc
+      exact .inl ⟨rfl, θ 0, (subst_pairTerm_inl_var θ).1⟩
+  | 1, hc =>
+      obtain rfl : pairTerm (.var 0) (inlTerm unitTerm) = c := Option.some.inj hc
+      exact .inr ⟨rfl, θ 0, (subst_pairTerm_inl_var θ).2⟩
+  | k + 2, hc => simp at hc
+
+/-- **Each star of `M` admits the instances of its guard at values of `2`** (calibration). -/
+theorem ctxOverlap_admits_of (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one)
+    {t : Term signature} (ht : IsValue genSignature Fixtures.two t) :
+    AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap
+        (pairTerm (inlTerm unitTerm) t) 0 ∧
+      AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap
+        (pairTerm t (inlTerm unitTerm)) 1 := by
+  have hθ : ClosedSorted genSignature ctxOverlapCtx fun _ => t := fun y s hy => by
+    unfold ctxOverlapCtx at hy
+    split at hy
+    · cases hy
+      exact ht
+    · cases hy
+  exact ⟨⟨_, ctxOverlapCtx, ⟨0, Nat.zero_lt_two⟩, _, rfl,
+      ctxOverlap_rayTyped ha hb (.head _), rfl, _, hθ, (subst_pairTerm_inl_var _).1⟩,
+    ⟨_, ctxOverlapCtx, ⟨0, Nat.zero_lt_two⟩, _, rfl,
+      ctxOverlap_rayTyped ha hb (.tail _ (.head _)), rfl, _, hθ, (subst_pairTerm_inl_var _).2⟩⟩
+
+/-- **The guards' common instances are exactly `(a, a)`** (calibration; HD4d: "the guards overlap at
+(a,a)"): a closed input that both stars admit is `pair(a, a)`, which both admit. -/
+theorem ctxOverlap_common_iff (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one)
+    (z : Term signature) :
+    (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap z 0 ∧
+        AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap z 1) ↔
+      z = pairTerm (inlTerm unitTerm) (inlTerm unitTerm) := by
+  constructor
+  · rintro ⟨h₀, h₁⟩
+    rcases ctxOverlap_admits_cases h₀ with ⟨-, t, rfl⟩ | ⟨h, -⟩
+    · rcases ctxOverlap_admits_cases h₁ with ⟨h, -⟩ | ⟨-, t', ht'⟩
+      · cases h
+      · rw [(pairTerm_inj ht').2]
+    · cases h
+  · rintro rfl
+    exact ⟨(ctxOverlap_admits_of ha hb (.inl .unit)).1, (ctxOverlap_admits_of ha hb (.inl .unit)).2⟩
+
+/-- **The guards and outputs of `p` are values** (calibration): `a` and `b`, with `pair(a, b)` and
+`pair(b, a)`. -/
+theorem ctxAntiDiag_dom :
+    ∀ c ∈ genValues Fixtures.two, IsValue genSignature Fixtures.two c ∧
+      InT genSignature ((fun _ _ => none : Term signature → SortCtx genSignature) c)
+        Fixtures.twoTwo (pairTerm c (ctxOtherTwo c)) := fun c hc => by
+  rw [genValues_two] at hc
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+  rcases hc with rfl | rfl
+  · exact ⟨.inl .unit, isValue_iff_inT_none.mp (.pair (.inl .unit) (.inr .unit))⟩
+  · exact ⟨.inr .unit, isValue_iff_inT_none.mp (.pair (.inr .unit) (.inl .unit))⟩
+
+/-- **The values of `p` are `(a, b)` and `(b, a)`** (calibration; HD4d): its relation sends `a` to
+`pair(a, b)` and `b` to `pair(b, a)`, and nothing else (`arrowRel_groundSplit_iff`). -/
+theorem ctxAntiDiag_arrowRel (hg : κ g = some Fixtures.two) (ha : κ a = some Fixtures.twoTwo)
+    (x y : Term signature) :
+    ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxAntiDiag x y ↔
+      (x = inlTerm unitTerm ∧ y = pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) ∨
+        (x = inrTerm unitTerm ∧ y = pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) := by
+  have hab : IsValue genSignature Fixtures.twoTwo
+      (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) := .pair (.inl .unit) (.inr .unit)
+  have hba : IsValue genSignature Fixtures.twoTwo
+      (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) := .pair (.inr .unit) (.inl .unit)
+  unfold ctxAntiDiag
+  rw [arrowRel_groundSplit_iff hg ha ctxAntiDiag_dom, genValues_two]
+  simp only [List.mem_cons, List.not_mem_nil, or_false]
+  constructor
+  · rintro ⟨rfl | rfl, hI⟩
+    · rw [ctxOtherTwo_inl, instanceSet_value_iff hab] at hI
+      exact .inl ⟨rfl, hI⟩
+    · rw [ctxOtherTwo_inr, instanceSet_value_iff hba] at hI
+      exact .inr ⟨rfl, hI⟩
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact ⟨.inl rfl, (instanceSet_value_iff hab).mpr rfl⟩
+    · exact ⟨.inr rfl, (instanceSet_value_iff hba).mpr rfl⟩
+
+/-- **`p` is a case-defined arrow** (calibration; HD4d): its stars are closed, with the two values
+of `2` as guards, so it is R_c-shaped (`rcShaped_groundSplit`), determinate, having no variable,
+and exhaustive, so a member (IC6 on R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`). -/
+theorem ctxAntiDiag_caseArrow (hg : κ g = some Fixtures.two) (ha : κ a = some Fixtures.twoTwo) :
+    CaseArrow κ g a ctxAntiDiag := by
+  have hrc : RcShaped κ (arrowPlacement g a) ctxAntiDiag :=
+    rcShaped_groundSplit hg ha (by rw [genValues_two]; exact List.cons_ne_nil _ _)
+      (genValues_nodup _) ctxAntiDiag_dom
+  have hdet : Determinate (arrowLocation κ g a) (arrowPlacement g a) ctxAntiDiag := by
+    intro k s hs Γ _ y τ j _ hy
+    exfalso
+    obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+    have hcd := ctxAntiDiag_dom c (List.mem_of_getElem? hc)
+    revert hy
+    show (if j.val = 0 then _ else _ : Term signature).HasVar y → False
+    split
+    · rintro ⟨_, h⟩
+      exact Term.ground_iff_forall_not_hasVar.mp (ground_of_isValue hcd.1) y h
+    · rintro ⟨_, h⟩
+      exact Term.ground_iff_forall_not_hasVar.mp
+        (ground_of_isValue (isValue_iff_inT_none.mpr hcd.2)) y h
+  refine ⟨⟨hrc, hdet⟩, (arrowSequent_iff_exhaustiveAt hg ha hrc).mpr
+    (exhaustiveAt_iff_admitsInput.mpr fun c hc => ?_)⟩
+  obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp (mem_genValues_iff.mpr hc)
+  exact ⟨k, (admitsInput_groundSplit_iff hg ha ctxAntiDiag_dom).mpr hk⟩
+
+/-- **The values of `p` are the instance set of no term** (calibration; HD4d: "reachability need not
+be a single generated term pattern, by #495's anti-diagonal theorem"): they are `(a, b)` and
+`(b, a)` (`ctxAntiDiag_arrowRel`), and `Fixtures.fixtureAntiDiagonal_holds` says that no term of
+`T_{2×2}` has them as its instances. -/
+theorem ctxAntiDiag_values_not_instanceSet (hg : κ g = some Fixtures.two)
+    (ha : κ a = some Fixtures.twoTwo) :
+    ¬ ∃ (Γ : SortCtx genSignature) (t : Term signature), InT genSignature Γ Fixtures.twoTwo t ∧
+      ∀ v, InstanceSet genSignature Γ t v ↔
+        ∃ γ, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxAntiDiag γ v := by
+  rintro ⟨Γ, t, ht, h⟩
+  refine Fixtures.fixtureAntiDiagonal_holds ⟨Γ, t, ht, fun v => (h v).trans ?_⟩
+  simp only [ctxAntiDiag_arrowRel hg ha]
+  constructor
+  · rintro ⟨γ, (⟨-, rfl⟩ | ⟨-, rfl⟩)⟩
+    · exact .inl rfl
+    · exact .inr rfl
+  · rintro (rfl | rfl)
+    · exact ⟨_, .inl ⟨rfl, rfl⟩⟩
+    · exact ⟨_, .inr ⟨rfl, rfl⟩⟩
+
+/-- **A sub-constellation's admissions are the member's** (calibration): a star kept is the member's
+star. -/
+theorem admitsInput_of_sub {S : SortSignature} {L : Location S} {i : StableSite}
+    {M N : RawConstellation signature} (hsub : ∀ k, N k = M k ∨ N k = none) {y : Term signature}
+    {k : Nat} (h : AdmitsInput S L i N y k) : AdmitsInput S L i M y k ∧ N k = M k := by
+  obtain ⟨s, Γ, p, π, hs, hΓ, hp, hI⟩ := h
+  have hk : N k = M k := (hsub k).resolve_right fun h => by rw [h] at hs; cases hs
+  exact ⟨⟨s, Γ, p, π, hk ▸ hs, hΓ, hp, hI⟩, hk⟩
+
+/-- **HD4d: both stars of `M` are live, each value of `p` meets exactly one, and deleting stars
+cannot repair `M`** (calibration; HD4d: "Both branches are live; each reachable point matches
+exactly one, yet the guards overlap at (a,a), which is unreachable. Deleting unreachable stars
+leaves M ill-shaped"). At `p`'s value `pair(a, b)` exactly star `0` of `M` admits the input, and at
+`pair(b, a)` exactly star `1`; each star of `M` admits a value of `p`; `pair(a, a)`, where the guards
+overlap (`ctxOverlap_common_iff`), is no value of `p`. A sub-constellation of `M` that still meets
+every value of `p` keeps both stars, so its splits are not well-shaped; each one-star
+sub-constellation misses a value of `p`. No claim about composites of `p` then `M`. -/
+theorem ctxOverlap_live (hg : κ g = some Fixtures.two) (ha : κ a = some Fixtures.twoTwo)
+    (hb : κ b = some .one) :
+    (∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap
+        (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) k ↔ k = 0) ∧
+      (∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap
+        (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) k ↔ k = 1) ∧
+      (∀ k, Occurs ctxOverlap k → ∃ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0)
+        (rootSite 1) ctxAntiDiag γ y ∧
+          AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap y k) ∧
+      (∀ γ, ¬ ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxAntiDiag γ
+        (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))) ∧
+      (∀ N : RawConstellation signature, (∀ k, N k = ctxOverlap k ∨ N k = none) →
+        (∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxAntiDiag
+          γ y → ∃ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) N y k) →
+        ¬ SplitsWellShaped (arrowLocation κ a b) N) ∧
+      (∀ k, ¬ AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) (soloBranch ctxOverlap 0)
+        (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) k) ∧
+      ∀ k, ¬ AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) (soloBranch ctxOverlap 1)
+        (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) k := by
+  have hne := inl_unit_ne_inr_unit
+  have hrel := ctxAntiDiag_arrowRel hg ha
+  have hab : ∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap
+      (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) k ↔ k = 0 := fun k => by
+    refine ⟨fun h => ?_, fun h => h ▸ (ctxOverlap_admits_of ha hb (.inr .unit)).1⟩
+    rcases ctxOverlap_admits_cases h with ⟨rfl, -⟩ | ⟨-, t, ht⟩
+    · rfl
+    · exact absurd (pairTerm_inj ht).2 (Ne.symm hne)
+  have hba : ∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap
+      (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) k ↔ k = 1 := fun k => by
+    refine ⟨fun h => ?_, fun h => h ▸ (ctxOverlap_admits_of ha hb (.inr .unit)).2⟩
+    rcases ctxOverlap_admits_cases h with ⟨-, t, ht⟩ | ⟨rfl, -⟩
+    · exact absurd (pairTerm_inj ht).1 (Ne.symm hne)
+    · rfl
+  have hsolo : ∀ j, ∀ k, soloBranch ctxOverlap j k = ctxOverlap k ∨
+      soloBranch ctxOverlap j k = none := fun j k => by
+    unfold soloBranch
+    split
+    · exact .inl rfl
+    · exact .inr rfl
+  refine ⟨hab, hba, fun k hk => ?_, fun γ h => ?_, fun N hsub hcov hN => ?_, fun k h => ?_,
+    fun k h => ?_⟩
+  · have hk2 : k < 2 := occurs_groundSplit.mp hk
+    match k, hk2 with
+    | 0, _ => exact ⟨_, _, (hrel _ _).mpr (.inl ⟨rfl, rfl⟩), (hab 0).mpr rfl⟩
+    | 1, _ => exact ⟨_, _, (hrel _ _).mpr (.inr ⟨rfl, rfl⟩), (hba 1).mpr rfl⟩
+  · rcases (hrel _ _).mp h with ⟨-, he⟩ | ⟨-, he⟩
+    · exact hne (pairTerm_inj he).2
+    · exact hne (pairTerm_inj he).1
+  · obtain ⟨k₀, h₀⟩ := hcov _ _ ((hrel _ _).mpr (.inl ⟨rfl, rfl⟩))
+    obtain ⟨k₁, h₁⟩ := hcov _ _ ((hrel _ _).mpr (.inr ⟨rfl, rfl⟩))
+    obtain ⟨h₀', hN₀⟩ := admitsInput_of_sub hsub h₀
+    obtain ⟨h₁', hN₁⟩ := admitsInput_of_sub hsub h₁
+    obtain rfl := (hab k₀).mp h₀'
+    obtain rfl := (hba k₁).mp h₁'
+    have hct : (arrowLocation κ a b).IsCaseTyped (rootSite 0) :=
+      ⟨Fixtures.twoTwo, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+    have hg₀ : N.rayRef 0 0 = some (LocalisedStellar.siteRay true (rootSite 0)
+        (pairTerm (inlTerm unitTerm) (.var 0))) :=
+      (rayRef_congr hN₀ 0).trans (rayRef_groundSplit.mpr ⟨_, rfl, .inl ⟨rfl, rfl⟩⟩)
+    have hg₁ : N.rayRef 1 0 = some (LocalisedStellar.siteRay true (rootSite 0)
+        (pairTerm (.var 0) (inlTerm unitTerm))) :=
+      (rayRef_congr hN₁ 0).trans (rayRef_groundSplit.mpr ⟨_, rfl, .inl ⟨rfl, rfl⟩⟩)
+    exact hN.disjoint 0 1 (rootSite 0) ⟨hct, ⟨0, _, hg₀⟩, 1, by decide, ⟨0, _, hg₁⟩⟩
+      ⟨hct, ⟨0, _, hg₁⟩, 0, by decide, ⟨0, _, hg₀⟩⟩ (by decide) 0 0 _ _ hg₀ hg₁
+      ctxOverlap_guards_unify
+  · obtain ⟨h', hk⟩ := admitsInput_of_sub (hsolo 0) h
+    obtain rfl := (hba k).mp h'
+    exact absurd hk (by simp [soloBranch, ctxOverlap, groundSplit_apply])
+  · obtain ⟨h', hk⟩ := admitsInput_of_sub (hsolo 1) h
+    obtain rfl := (hab k).mp h'
+    exact absurd hk (by simp [soloBranch, ctxOverlap, groundSplit_apply])
+
+end Overlap
+
 end TranscendentalSyntax.MLL.CaseTyped
