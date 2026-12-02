@@ -40,6 +40,7 @@ import Experiments.CaseTyped.Members
 import Experiments.CaseTyped.Realisation
 import Experiments.CaseTyped.Composition
 import Experiments.CaseTyped.CompositionCalibration
+import Experiments.CaseTyped.ArrowCategory
 import Experiments.CaseTyped.HubChains
 import Experiments.CaseTyped.ProductExecutions
 import Experiments.CaseTyped.ProductCopyLaw
