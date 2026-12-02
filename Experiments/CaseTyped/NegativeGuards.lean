@@ -68,12 +68,14 @@ is inhabited (l. 26); and `fixtureC2Optimal`, the four guards' optimality among 
 - H8-15 (7342327667): §a, ll. 5–13: the uniform compiler's separate tests and reserve cylinders
   (l. 7), the behaviour and its raw members (l. 9), rigidity at right combs and their products, and
   the classification with its empty case (l. 11).
-- The correction (7343109274, l. 13): H8-15a–c stand as hand arguments only, resting on H8-14's
-  lemma, which is not proved in Lean; H8-15d's computations were unverified when posted.
+- The correction (7343109274): H8-15d's computations had no substantiated run when posted (l. 3);
+  H8-15a–c stand as hand arguments only, resting on H8-14's lemma, which is not proved in Lean
+  (l. 13); the earlier H7–H8 posts' computations are to be audited (l. 19).
 - The blind reproduction (7343331874, ll. 13 and 17; its README on `research/h8-evidence` at
-  c7134e56): among 552 sorted patterns with shared variables, over right combs with 2–4 leaves and
-  three products of them, no nonsingleton instance set misses a reserved leaf [computed]; bounded,
-  so evidence, not a proof.
+  c7134e56, l. 56): among 552 sorted patterns with shared variables, over right combs with 2–4
+  leaves and three products of them, no nonsingleton instance set misses a reserved leaf
+  [computed]; bounded, so evidence, not a proof. The audit of the earlier posts is still to do
+  (l. 21).
 - H8-13 (7341828593) is background only: it is where the C2 constraint `e·a = 0` comes from (H8-14b,
   l. 23).
 
@@ -86,9 +88,9 @@ is inhabited (l. 26); and `fixtureC2Optimal`, the four guards' optimality among 
   constellations").
 - Minimality among arbitrary stellar tests, correlated term patterns or multi-consumer tests
   (H8-14b, l. 30): optimality is stated among the cylinders over `T` only.
-- H8-14's enumeration counts (l. 42: 814 patterns, guard sizes `[9, 9, 9, 3]`, 40 safe cylinders and
-  their covers), whose run the correction's audit of the earlier H7–H8 posts has still to settle;
-  none is stated, and none is cited as evidence.
+- H8-14's enumeration counts (l. 42: 814 patterns, guard sizes `[9, 9, 9, 3]`, 40 safe cylinders
+  and their covers): H8-14 is one of the earlier posts whose computations the correction's audit
+  has still to settle, so none is stated, and none is cited as evidence.
 
 **Choices made here,** where the sources leave something open.
 - *Generated types only*: every statement is at `genSignature`, the scope of
