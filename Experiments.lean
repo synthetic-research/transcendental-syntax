@@ -58,6 +58,8 @@ import Experiments.CaseTyped.ContextCompositionCalibration
 import Experiments.CaseTyped.ContextNaturality
 import Experiments.CaseTyped.ContextProbe
 import Experiments.CaseTyped.ContextNaturalityCalibration
+import Experiments.CaseTyped.ContextDeterminacy
+import Experiments.CaseTyped.ContextDeterminacyCalibration
 import Experiments.CaseTyped.PerStarCalibration
 import Experiments.CaseTyped.OccurrenceCalibration
 import Experiments.CaseTyped.CutDischarge

@@ -3129,6 +3129,16 @@ CaseTyped.contextComposition_ctxRepeat	Experiments.CaseTyped.ContextCompositionC
 CaseTyped.contextComposition_ctxTwiceB	Experiments.CaseTyped.ContextCompositionCalibration	base	calibration	G1.comp	S0.*	7327782545,7327598315	proved
 CaseTyped.ctxOverlap_perStarArrow	Experiments.CaseTyped.ContextCompositionCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.groundSplit_two_one_perStarArrow	Experiments.CaseTyped.ContextCompositionCalibration	base	support	S0.sequent	-	-	proved
+CaseTyped.ReachablyFunctional	Experiments.CaseTyped.ContextDeterminacy	base	support	S0.sequent	-	7327782545	proved
+CaseTyped.composite_arrowSequent_iff_contextOK	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.comp	S0.*,S1.wire	7327782545	proved
+CaseTyped.composite_caseArrow_freshNormal	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.D4	S0.*,S1.wire	7327782545	proved
+CaseTyped.composite_equivC_caseArrow_iff	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.D4	S0.*,S1.wire	7327782545	proved
+CaseTyped.composite_equivC_caseArrow_iff_reachablyFunctional	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.D4	S0.*,S1.wire	7327782545	proved
+CaseTyped.composite_freshOutputsOneValue_iff_reachablyFunctional	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.D4	S0.*,S1.wire	7327782545	proved
+CaseTyped.composite_functional_iff_reachablyFunctional	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.comp	S0.*,S1.wire	7327782545	proved
+CaseTyped.contextDeterminacy	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.D4	S0.*,S1.wire,L.hMGU	7327782545	proved
+CaseTyped.contextDeterminacy_ctxFreshTwo	Experiments.CaseTyped.ContextDeterminacyCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327782545,7327598315	proved
+CaseTyped.contextDeterminacy_ctxRepeat	Experiments.CaseTyped.ContextDeterminacyCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327782545,7327598315	proved
 CaseTyped.admitsInput_renameRawConstellation_iff	Experiments.CaseTyped.ContextNaturality	base	support	S0.sequent	-	-	proved
 CaseTyped.admitsInput_renameRawConstellation_of	Experiments.CaseTyped.ContextNaturality	base	support	S0.sequent	-	-	proved
 CaseTyped.arrowRel_contextSpecialization_composite_iff	Experiments.CaseTyped.ContextNaturality	base	generated	G1.rel	S0.*,S1.wire	7327782545	proved
