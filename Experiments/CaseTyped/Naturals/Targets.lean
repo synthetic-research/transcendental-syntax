@@ -18,9 +18,9 @@ which imports nothing of it.
 "Kleene's closed form; internal completeness and its exactness theorem; M_c^N ≅ PM; the absence of
 an initial object; Theorem U", 7240184179 l. 74).
 1. *Conservativity, and the base theorems at N by instance.*
-   - `conservativeVerdicts`, `conservativeEquivC` (G3.IC) and `conservativeArrows` (G3.PM): adding N,
-     or lists over 2, changes no pair verdict, no `≃_c` and no member or case-defined arrow at the
-     generated types and R00 sites (IF report ll. 423–439; IK report ll. 443–451).
+   - `conservativeVerdicts`, `conservativeEquivC` (G3.IC) and `conservativeArrows` (G3.PM): adding
+     N, or lists over 2, changes no pair verdict, no `≃_c` and no member or case-defined arrow at
+     the generated types and R00 sites (IF report ll. 423–439; IK report ll. 443–451).
    - At every type of `M_c^N`, the base's generated-type targets, each through its statement over a
      signature (`…At`), whose generated instance is the base target by `rfl`: the co-points
      `copointsNat`, the members `typeMembersNat` and IC6 `memberIffExhaustiveNat` (G3.IC); D1-a
@@ -110,8 +110,8 @@ P3 synthesis), the P1–P4 synthesis 7240184179 §4, and DG's and VDG's records,
   is G3.U, as VIK's Theorem U generalises it.
 
 **Deferred, with the reason.**
-- *Pullbacks with N* (IK's K4.1 and K4.2) and *strict comprehension* (K4.3, the use of S3.grid): they
-  are TS's Theorems 3 and 4 at N, and the base has not stated those yet (plan §3, base
+- *Pullbacks with N* (IK's K4.1 and K4.2) and *strict comprehension* (K4.3, the use of S3.grid):
+  they are TS's Theorems 3 and 4 at N, and the base has not stated those yet (plan §3, base
   follow-ups); "by instance" waits for the base statements.
 - *VIK's repaired decomposition* `E ≅ E_{<K} + N × F`, and the families with no display map
   (`Fin(n + 1)`, `Fin(2ⁿ)`): consequences of `displayFibresEventuallyConstant`, needing the
@@ -610,8 +610,8 @@ def termLemma : Prop :=
 
 /-! ## Item 4: `M_c^N ≅ PM` -/
 
-/-- **`R` is a function of `PM(A, B)`** (support; ledger G3.PM; IK report l. 79: "PM(A, B) is the set
-of functions V_A → V_B given by a finite partition of V_A into instance sets of linear patterns,
+/-- **`R` is a function of `PM(A, B)`** (support; ledger G3.PM; IK report l. 79: "PM(A, B) is the
+set of functions V_A → V_B given by a finite partition of V_A into instance sets of linear patterns,
 with output terms over each pattern's variables"): finitely many cells, each a linear pattern of `A`
 with an output term of `B` over its variables, the patterns pairwise non-unifiable and covering
 `V_A`; `R` relates each instance of a pattern to the same instance of its output. -/
@@ -641,7 +641,8 @@ def pmAdequacy : Prop :=
     ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat)
       (A B : CaseSort natSignature.Base), κ a = some A → κ b = some B →
       (∀ f, CaseArrow κ a b f →
-        IsPMFunction A B (ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f)) ∧
+        IsPMFunction A B
+          (ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f)) ∧
       ∀ R, IsPMFunction A B R → ∃ f, CaseArrow κ a b f ∧
         ∀ x y, ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔ R x y
 
@@ -718,7 +719,8 @@ l. 20; P3 synthesis 7238924693 §1): the closure of the union of the stages is a
 what it adds to the numerals is exactly the partial and generic points `sⁿ(y)`. -/
 def kleeneClosure : Prop :=
   ∀ (o : StableSite) (Γ : SortCtx natSignature) (t : Term signature),
-    (pointClosure natSignature sortNat o (fun Γ' w => ∃ n, phiIter o (fun _ _ => False) n Γ' w) Γ t ↔
+    (pointClosure natSignature sortNat o
+        (fun Γ' w => ∃ n, phiIter o (fun _ _ => False) n Γ' w) Γ t ↔
         InT natSignature Γ sortNat t) ∧
       ((pointClosure natSignature sortNat o
             (fun Γ' w => ∃ n, phiIter o (fun _ _ => False) n Γ' w) Γ t ∧
@@ -939,9 +941,9 @@ def IsInitialType (I : CaseSort natSignature.Base) : Prop :=
     κ i = some I → κ b = some B →
       ∃ f, CaseArrow κ i b f ∧ ∀ g, CaseArrow κ i b g → EquivC (arrowLocation κ i b) g f
 
-/-- **`M_c^N` has no initial object** (target; ledger G3.noinit; IK report l. 90: "Obstruction: there
-is no initial object"; l. 335: "Every type has a closed value, and const a ≄_c const b : I → 2";
-VIK report l. 185; the synthesis's §4, 7240184179 l. 74, "the absence of an initial object"). -/
+/-- **`M_c^N` has no initial object** (target; ledger G3.noinit; IK report l. 90: "Obstruction:
+there is no initial object"; l. 335: "Every type has a closed value, and const a ≄_c const b : I →
+2"; VIK report l. 185; the synthesis's §4, 7240184179 l. 74, "the absence of an initial object"). -/
 def noInitialObject : Prop := ∀ I : CaseSort natSignature.Base, ¬ IsInitialType I
 
 /-- **`P` holds of at least `m` distinct terms** (support; ledger G3.PM), a fibre size in
@@ -1001,14 +1003,14 @@ def parityGraph (x y : Term signature) : Prop :=
   ∃ n, x = numeral n ∧ y = if n % 2 = 0 then valueA else valueB
 
 /-- **Parity is no fold: no member of `⊢ N^⊥, 2` computes it** (target; ledger G3.noinit; IK report
-§1.8, K5.1, ll. 404–407: "Suppose h ∈ M_c^N(N, 2) and h∘[z, s] ≃_c [a, not]∘(1+h). By S, h̄(0) = a and
-h̄(n+1) = not h̄(n), so h̄ is parity. But h̄ is eventually constant (A2). Contradiction"; ll.
-409–412: "The failure persists among all members, read as relations … So no member is the
-mediator"; l. 232–235, D1-c's realisation clause, false at N; VIK report l. 37 and §1.7; SC's R8):
-the relation of a member of `⊢ N^⊥, 2`, R_c-admissible or not, is never parity's graph. Stated on
-the relation: the algebra equation `h ∘ [z, s] ≃_c [a, not] ∘ (1 + h)` needs the copairing and
-`1 + h` as syntax (P1's S1.syntax), which the base does not define, and by Result S
-(`separationNat`) it says exactly that `R_h` is parity's graph. -/
+§1.8, K5.1, ll. 404–407: "Suppose h ∈ M_c^N(N, 2) and h∘[z, s] ≃_c [a, not]∘(1+h). By S, h̄(0) = a
+and h̄(n+1) = not h̄(n), so h̄ is parity. But h̄ is eventually constant (A2). Contradiction"; ll.
+409–412: "The failure persists among all members, read as relations … So no member is the mediator";
+l. 232–235, D1-c's realisation clause, false at N; VIK report l. 37 and §1.7; SC's R8): the relation
+of a member of `⊢ N^⊥, 2`, R_c-admissible or not, is never parity's graph. Stated on the relation:
+the algebra equation `h ∘ [z, s] ≃_c [a, not] ∘ (1 + h)` needs the copairing and `1 + h` as syntax
+(P1's S1.syntax), which the base does not define, and by Result S (`separationNat`) it says exactly
+that `R_h` is parity's graph. -/
 def parityNoMember : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
     κ t = some sortTwo → ∀ h, arrowSequent κ n t h →
@@ -1167,7 +1169,8 @@ def counterMachineReduction : Prop :=
 /-- **`h` is a transpose of `g` through `ev`** (support; ledger G3.PM; DG record 7283809000 §1.4,
 l. 113, "ev ∘ (λg × id_N) = g"): for every value `z` with `h(z) = e`, and every value `x` of `X`,
 `ev(pair(e, x)) = g(pair(z, x))`. -/
-def IsPMTranspose (X : CaseSort natSignature.Base) (ev g h : Term signature → Term signature → Prop) :
+def IsPMTranspose (X : CaseSort natSignature.Base)
+    (ev g h : Term signature → Term signature → Prop) :
     Prop :=
   ∀ z e x y, h z e → IsValue natSignature X x → (ev (pairTerm e x) y ↔ g (pairTerm z x) y)
 
@@ -1250,9 +1253,9 @@ def additionGraph (x y : Term signature) : Prop :=
   ∃ m n, x = pairTerm (numeral m) (numeral n) ∧ y = numeral (m + n)
 
 /-- **PM is not full in Set** (fixture; ledger G3.PM; IK report l. 82 and l. 307: "Parity, 2n,
-⌊n/2⌋ and m + n are not in it"; IK report §1.5, k2_adequacy, and the folds of k5_recursion (2), "none
-of the folds is finitely patterned on [0, 300]"; VIK report l. 220): parity, doubling, halving and
-addition are no functions of PM. -/
+⌊n/2⌋ and m + n are not in it"; IK report §1.5, k2_adequacy, and the folds of k5_recursion (2),
+"none of the folds is finitely patterned on [0, 300]"; VIK report l. 220): parity, doubling, halving
+and addition are no functions of PM. -/
 def fixtureNotPM : Prop :=
   ¬ IsPMFunction sortNat sortTwo parityGraph ∧ ¬ IsPMFunction sortNat sortNat doublingGraph ∧
     ¬ IsPMFunction sortNat sortNat halvingGraph ∧
@@ -1272,10 +1275,10 @@ def predArrow : RawConstellation signature :=
       listStar [LocalisedStellar.siteRay true (rootSite 0) (succTerm X),
         LocalisedStellar.siteRay false (rootSite 1) X]]
 
-/-- **`T_fix` against `succ` and `pred`** (fixture; ledger G3.U; IK report l. 241: "succ and n+2 pass
-it. id, pred, a constant and a 2-cycle fail it"; IK report l. 256–257, computed, with the hand
-verdict for succ; VIK report l. 155, the named cases on VIK's exact oracle): `succ` passes and `pred`
-fails, at `{i : N, o : N}`. -/
+/-- **`T_fix` against `succ` and `pred`** (fixture; ledger G3.U; IK report l. 241: "succ and n+2
+pass it. id, pred, a constant and a 2-cycle fail it"; IK report l. 256–257, computed, with the hand
+verdict for succ; VIK report l. 155, the named cases on VIK's exact oracle): `succ` passes and
+`pred` fails, at `{i : N, o : N}`. -/
 def fixtureTFix : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a : Nat), κ a = some sortNat →
     PSh (arrowLocation κ a a) succArrow tFixTest ∧ ¬ PSh (arrowLocation κ a a) predArrow tFixTest
@@ -1327,8 +1330,8 @@ def locLPrime : Location natSignature :=
   (Location.single (rootSite 0) sortNat).union
     ((Location.single (rootSite 1) sortTwo).union (Location.single (rootSite 2) sortTwo))
 
-/-- **The two-guard cyclic test at `L′`** (calibration; ledger G3.Kleene; IF report l. 287 for `T_m`;
-VIF report l. 161 for `C(c₁, c₂)`): `[+ℓ(g₁), −q(a), −q′(b)] + [+ℓ(g₂), −q(b), −q′(a)] +
+/-- **The two-guard cyclic test at `L′`** (calibration; ledger G3.Kleene; IF report l. 287 for
+`T_m`; VIF report l. 161 for `C(c₁, c₂)`): `[+ℓ(g₁), −q(a), −q′(b)] + [+ℓ(g₂), −q(b), −q′(a)] +
 [+q(x), +q′(x)] + []`. -/
 def chatterTestOf (g₁ g₂ : Term signature) : RawConstellation signature :=
   RawConstellation.ofList
@@ -1342,8 +1345,8 @@ def chatterTestOf (g₁ g₂ : Term signature) : RawConstellation signature :=
         LocalisedStellar.siteRay true (rootSite 2) X],
       blankStar]
 
-/-- **IF's `T_m`**, with the guards `sᵐ(z)` and `s^{m+1}(y)` (calibration; ledger G3.Kleene; IF report
-l. 287). -/
+/-- **IF's `T_m`**, with the guards `sᵐ(z)` and `s^{m+1}(y)` (calibration; ledger G3.Kleene; IF
+report l. 287). -/
 def chatterTest (m : Nat) : RawConstellation signature :=
   chatterTestOf (numeral m) (succIter (m + 1) X)
 

@@ -38,8 +38,9 @@ records 7238107856 (IK), 7238822093 (VIK), 7238256438 (IF), 7238905935 (VIF) and
 P3 synthesis):
 - N: IK report l. 24, "(S-N1). N is a base sort inside nested sorts, with H's constants 0 and s and
   N-sorted variables. 0 and s may occur only at N positions", and l. 25, the types; IF report l. 13,
-  "(S-N). The sort N with fresh constructors z (nullary) and s (unary), N-sorted variables and sorted
-  constructors … the same item as IK's (S-N1)"; supplied in IK report l. 480 and IF report l. 468;
+  "(S-N). The sort N with fresh constructors z (nullary) and s (unary), N-sorted variables and
+  sorted constructors … the same item as IK's (S-N1)"; supplied in IK report l. 480 and IF report l.
+  468;
 - lists over 2: IF report l. 14, "the list sort L2 = μX. 1 + 2 × X with nil and cons", ll.
   329–330 (its terms, "spines cons(t₁, …, cons(t_k, e)), with t_i ∈ T_2 (sharing allowed) and e =
   nil or w : L2"), and l. 436 and l. 468, where it is supplied, in the same row as N; IF record
@@ -56,9 +57,10 @@ P3 synthesis):
   so that the two extensions' terms never coincide.
 - *Sorted constructors.* IK and IF keep `z` and `s` at N positions (IK report l. 24). The base keeps
   only the generated constructors out of R00 positions (`NoGenCtor`; plan §1.4; VH's A3, whose
-  refinement has a base constant at an R00 site), so in Lean `z` and `s` may occur in pads and in R00
-  payloads, as any plain symbol may. Pads never enter a verdict (plan §1.2, A2), so no P3 verdict
-  turns on it; the conservativity targets are stated on the base's typing (`CaseTyped.Naturals.Targets`).
+  refinement has a base constant at an R00 site), so in Lean `z` and `s` may occur in pads and in
+  R00 payloads, as any plain symbol may. Pads never enter a verdict (plan §1.2, A2), so no P3
+  verdict turns on it; the conservativity targets are stated on the base's typing
+  (`CaseTyped.Naturals.Targets`).
 - *L2's ledger item.* The synthesis's §4 has no bullet of its own for lists; IF supplies them in N's
   row (IF report l. 468; IF record §3), so they are S3.N here.
 
@@ -76,7 +78,8 @@ report ll. 13–15, 329–330), and `sortTwo` (S3.N, as a sort of both signature
 Generated here: nothing.
 
 **Imports.** `CaseTyped.Patterns`, for `FiniteCtors`, and through it `CaseTyped.Sorts`: the sort
-signature, the encoding (`baseTerm`), the term languages (`InTWith`, `IsValue`) and `BasesInhabited`.
+signature, the encoding (`baseTerm`), the term languages (`InTWith`, `IsValue`) and
+`BasesInhabited`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -204,8 +207,8 @@ theorem finiteCtors_nat : FiniteCtors natSignature :=
     | .zero => .head _
     | .succ => .tail _ (.head _)⟩
 
-/-- **N is inhabited** (support; ledger S3.N; IK report l. 120, "Z2 is automatic, since every type of
-M_c^N is inhabited"; IF report l. 13): `z` is a closed value of `N`. So every type of `M_c^N` is
+/-- **N is inhabited** (support; ledger S3.N; IK report l. 120, "Z2 is automatic, since every type
+of M_c^N is inhabited"; IF report l. 13): `z` is a closed value of `N`. So every type of `M_c^N` is
 inhabited (`sortInhabited_of_bases`), the hypothesis `BasesInhabited` of the base's results for
 every signature. -/
 theorem basesInhabited_nat : BasesInhabited natSignature

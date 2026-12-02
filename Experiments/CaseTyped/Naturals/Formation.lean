@@ -52,9 +52,9 @@ branch `research/c3-judgment-evidence` at 934b2761), and the records 7238256438 
   in the base's `theorem2Formula`, and `pointClosure` returns the terms of `T_τ` whose point is a
   member of the closure, under every context that types them. "Up to renaming" (IF report l. 18)
   is then automatic: a renamed point has the same verdicts.
-- *`fold` as a relation on terms.* It is not injective (`inl ⋆` and `inl(x : 1)` both go to `z`), and
-  IF identifies φ with `1 + X` only up to `≃_c`, that is, by instance sets; a relation states that
-  without choosing an image.
+- *`fold` as a relation on terms.* It is not injective (`inl ⋆` and `inl(x : 1)` both go to `z`),
+  and IF identifies φ with `1 + X` only up to `≃_c`, that is, by instance sets; a relation states
+  that without choosing an image.
 - *`fold_L`.* IF supplies it too (IF report l. 437), "only to identify φ and φ_L with TFa's sum and
   product". No target here states that identification for lists, so `fold_L` is not defined; `φ_L`
   is.
@@ -84,9 +84,9 @@ open SourceStellar
 
 /-! ## Point behaviours (IF's lattice `𝔅_τ`) -/
 
-/-- **The closure `X^⊥⊥` of a set of points of `τ`, at `{o : τ}`** (support; ledger S3.phi; IF report
-ll. 17–19): the terms `t ∈ T_τ`, under `Γ`, whose point `[−o(t)]` is a member of the biorthogonal
-of `X`'s points, in the typed universe, by the pole (as in `theorem2Formula`). -/
+/-- **The closure `X^⊥⊥` of a set of points of `τ`, at `{o : τ}`** (support; ledger S3.phi; IF
+report ll. 17–19): the terms `t ∈ T_τ`, under `Γ`, whose point `[−o(t)]` is a member of the
+biorthogonal of `X`'s points, in the typed universe, by the pole (as in `theorem2Formula`). -/
 def pointClosure (S : SortSignature) (τ : CaseSort S.Base) (o : StableSite)
     (X : SortCtx S → Term signature → Prop) : SortCtx S → Term signature → Prop :=
   fun Γ t => InT S Γ τ t ∧
@@ -133,8 +133,8 @@ def FoldsTo (u t : Term signature) : Prop :=
   (∃ v, u = inlTerm v ∧ t = zeroTerm) ∨ (∃ v, u = inrTerm v ∧ t = succTerm v) ∨
     ∃ x, u = .var x ∧ t = .var x
 
-/-- **`inl(T_1) ∪ inr(X)`** (supplied; ledger S3.phi; IF report l. 198): the points of TFa's generated
-sum `1 + X`, whose closure at `{o : 1 + N}` `fold` sends to `φ(X)`. -/
+/-- **`inl(T_1) ∪ inr(X)`** (supplied; ledger S3.phi; IF report l. 198): the points of TFa's
+generated sum `1 + X`, whose closure at `{o : 1 + N}` `fold` sends to `φ(X)`. -/
 def inlOrInr (X : SortCtx natSignature → Term signature → Prop) :
     SortCtx natSignature → Term signature → Prop :=
   fun Γ u => (∃ a, InT natSignature Γ .one a ∧ u = inlTerm a) ∨ ∃ t, X Γ t ∧ u = inrTerm t
@@ -143,12 +143,13 @@ def inlOrInr (X : SortCtx natSignature → Term signature → Prop) :
 S3.phi; IK report l. 336): `fold` as an arrow. -/
 def foldArrow (i o : StableSite) : RawConstellation signature :=
   RawConstellation.ofList
-    [listStar [LocalisedStellar.siteRay true i (inlTerm X), LocalisedStellar.siteRay false o zeroTerm],
+    [listStar [LocalisedStellar.siteRay true i (inlTerm X),
+      LocalisedStellar.siteRay false o zeroTerm],
       listStar [LocalisedStellar.siteRay true i (inrTerm X),
         LocalisedStellar.siteRay false o (succTerm X)]]
 
-/-- **IK's `u : N → 1 + N`**, from `i` to `o`, `[0 ↦ inl ⋆ | s(x) ↦ inr x]` (supplied; ledger S3.phi;
-IK report l. 89): the inverse of `[z, s]` that IK writes down. -/
+/-- **IK's `u : N → 1 + N`**, from `i` to `o`, `[0 ↦ inl ⋆ | s(x) ↦ inr x]` (supplied; ledger
+S3.phi; IK report l. 89): the inverse of `[z, s]` that IK writes down. -/
 def unfoldArrow (i o : StableSite) : RawConstellation signature :=
   RawConstellation.ofList
     [listStar [LocalisedStellar.siteRay true i zeroTerm,
@@ -170,8 +171,8 @@ def phiList (o : StableSite) (X : SortCtx listTwoSignature → Term signature �
     SortCtx listTwoSignature → Term signature → Prop :=
   pointClosure listTwoSignature sortList o (nilOrCons X)
 
-/-- **The iterates `φ_Lⁿ(X)`** (support; ledger S3.phi; IF report ll. 331–334), from the seed `X`. -/
-def phiListIter (o : StableSite) (X : SortCtx listTwoSignature → Term signature → Prop) :
+/-- **The iterates `φ_Lⁿ(X)`** (support; ledger S3.phi; IF report ll. 331–334), from the seed `X`.
+-/ def phiListIter (o : StableSite) (X : SortCtx listTwoSignature → Term signature → Prop) :
     Nat → SortCtx listTwoSignature → Term signature → Prop
   | 0 => X
   | n + 1 => phiList o (phiListIter o X n)

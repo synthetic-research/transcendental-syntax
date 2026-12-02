@@ -15,9 +15,9 @@ a uniform depth, which strict comprehension needs, "since full ground splits do 
 **What it defines.**
 - *The depth-`d` grid of a type* (`gridCells`): at `N`, the cells `{0}, …, {d − 1}` and the tail
   `s^d(y)` (IK's `split_d`, IK report l. 174); at `1`, `⋆`; at `A + B`, the cells of `A` under
-  `inl` and those of `B` under `inr`; at `A × B`, the pairs of a cell of `A` and a cell of `B`, their
-  variables apart. Every variable of a cell has sort `N` (`gridCtx`), and the cells' variables are
-  numbered by position (`nWidth`, the number of `N`-coordinates). `gridGuards` is the grid as a
+  `inl` and those of `B` under `inr`; at `A × B`, the pairs of a cell of `A` and a cell of `B`,
+  their variables apart. Every variable of a cell has sort `N` (`gridCtx`), and the cells' variables
+  are numbered by position (`nWidth`, the number of `N`-coordinates). `gridGuards` is the grid as a
   guard family.
 - *A grid form* (`gridForm`): one star `[+i(P), −o(t_P)]` per cell `P`, in the grid's order; its
   outputs are given by terms (`GridOutputs`): each `t_P` in `T_B`, over the variables of its cell.
