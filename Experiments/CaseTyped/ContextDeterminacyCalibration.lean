@@ -19,12 +19,14 @@ and each existence claim is stated apart, under `HMGU`, so that nothing holds by
   `⋆`, is R_c-shaped and a member of `⊢ 1^⊥, 2`, relates `⋆` to the two values of `2`, has a fresh
   output variable of a type with two values, and is `≃_c` to no case-defined arrow.
 - *The converse separation, duplicate branches with one value* (`contextDeterminacy_ctxRepeat`):
-  `f` then #502's `M_a = {a → ⋆, a → ⋆, b → ⋆}` (`ctxRepeatA`) is reachably functional, every
-  candidate into `1` being so, and fails `ContextOK`, two of its stars admitting `a`. Every
+  `f` then #502's `M_a = {a → ⋆, a → ⋆, b → ⋆}` (`ctxRepeatA`) relates `a` to `⋆` alone, so it is
+  reachably functional, as every candidate into `1` is, and fails `ContextOK`, two of its stars
+  admitting `a`. Every
   composite has two occurrences admitting `⋆`, and its relation is a total function, yet it is not
   a member and is `≃_c` to no case-defined arrow (`composite_equivC_caseArrow_iff`). For contrast,
-  `f` then `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`), `≃_c` to `M_a` (#502), satisfies both, and
-  the normal form of every composite is a case-defined arrow, `≃_c` to it. So whether a composite is
+  `f` then `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`), `≃_c` to `M_a` (#502) and also relating `a`
+  to `⋆` alone, satisfies both, and the normal form of every composite is a case-defined arrow,
+  `≃_c` to it. So whether a composite is
   `≃_c` to a case-defined arrow is no function of the raw `≃_c`-class of `M`, nor of `R_M` at the
   inputs that `f` reaches.
 
@@ -71,8 +73,9 @@ for #510's fixtures (`contextComposition_ctxRepeat`, `classCount_eq_length`,
 `ctxRepeatB`, `exists_subst_of_admitsInput_groundSplit`, `inl_unit_ne_inr_unit`),
 `CaseTyped.ContextSpecializationCalibration` (`ctxConstInl`, `ctxConstInl_arrowRel`,
 `ctxConstInl_caseArrow`, `contextOK_ctxRepeat`), `CaseTyped.CompositionCalibration`
-(`calFreshOutput`, `calFreshOutput_rcShaped`, `calFreshOutput_arrowRel`, `genValues_two`) and
-`CaseTyped.ContextComposition` (`composite_admitsInput_count`). It is a calibration module: it
+(`calFreshOutput`, `calFreshOutput_rcShaped`, `calFreshOutput_arrowRel`, `genValues_two`),
+`CaseTyped.Realisation` (`arrowRel_groundSplit_iff`) and `CaseTyped.ContextComposition`
+(`composite_admitsInput_count`). It is a calibration module: it
 imports `CaseTyped.ContextCompositionCalibration` to reuse its fixtures, as the brief of this step
 asks, and no other calibration module directly; no module imports it.
 -/
@@ -190,9 +193,10 @@ duplicate branches producing the same value"; HD4f, l. 37: "Relative branch uniq
 than extensional functionality"; HD4c, l. 19: "Use f constant a from HD3"). At `1 → 2 → 1`, `f`
 (`ctxConstInl`) reaches `a = inl ⋆` alone, where stars `0` and `1` of `M_a = {a → ⋆, a → ⋆, b → ⋆}`
 (`ctxRepeatA`) admit the input, each with the output `⋆`, and star `0` alone of
-`M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`); `M_b ≃_c M_a` (#502). Both are reachably functional,
-as every candidate into `1` is; `ContextOK f M_b` holds and `ContextOK f M_a` fails
-(`contextOK_ctxRepeat`). With principal unifiers composites exist; and
+`M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`); `M_b ≃_c M_a` (#502). Both relate `a` to `⋆` alone
+(`arrowRel_groundSplit_iff`), so both are reachably functional, as every candidate into `1` is;
+`ContextOK f M_b` holds and `ContextOK f M_a` fails (`contextOK_ctxRepeat`). With principal unifiers
+composites exist; and
 - every composite `E` of `f` then `M_a` has exactly two occurrences admitting `⋆` (#510,
   `contextComposition_ctxRepeat`), and its relation is a total function (exhaustive, and functional
   by `composite_functional_iff_reachablyFunctional`), yet it is not a member
@@ -202,7 +206,11 @@ as every candidate into `1` is; `ContextOK f M_b` holds and `ContextOK f M_a` fa
   `E ≃_c E°` (`composite_caseArrow_freshNormal`). -/
 theorem contextDeterminacy_ctxRepeat (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
     (hb : κ b = some .one) :
-    ReachablyFunctional κ g a b ctxConstInl ctxRepeatA ∧
+    (∀ z, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxRepeatA
+        (inlTerm unitTerm) z ↔ z = unitTerm) ∧
+      (∀ z, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxRepeatB
+        (inlTerm unitTerm) z ↔ z = unitTerm) ∧
+      ReachablyFunctional κ g a b ctxConstInl ctxRepeatA ∧
       ¬ ContextOK κ g a b ctxConstInl ctxRepeatA ∧
       ReachablyFunctional κ g a b ctxConstInl ctxRepeatB ∧
       ContextOK κ g a b ctxConstInl ctxRepeatB ∧
@@ -228,13 +236,34 @@ theorem contextDeterminacy_ctxRepeat (hg : κ g = some .one) (ha : κ a = some F
       inrTerm unitTerm]) (by simp)
   have hAne : ∃ j, (ctxRepeatA j).isSome = true := ⟨0, rfl⟩
   have hBne : ∃ j, (ctxRepeatB j).isSome = true := ⟨0, rfl⟩
+  -- both relate `a` to `⋆` alone: their guards are values of `2`, their outputs `⋆`
+  have hdom : ∀ {l : List (Term signature)},
+      (∀ c ∈ l, c = inlTerm unitTerm ∨ c = inrTerm unitTerm) → ∀ c ∈ l,
+        IsValue genSignature Fixtures.two c ∧
+          InT genSignature ((fun _ _ => none : Term signature → SortCtx genSignature) c) .one
+            unitTerm := fun hl c hc =>
+    ⟨by rcases hl c hc with rfl | rfl
+        · exact .inl .unit
+        · exact .inr .unit, .unit⟩
+  have hrelA : ∀ z, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1)
+      ctxRepeatA (inlTerm unitTerm) z ↔ z = unitTerm := fun z => by
+    unfold ctxRepeatA
+    rw [arrowRel_groundSplit_iff ha hb (hdom (l := [inlTerm unitTerm, inlTerm unitTerm,
+      inrTerm unitTerm]) (by simp)), instanceSet_value_iff (τ := .one) .unit]
+    simp
+  have hrelB : ∀ z, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1)
+      ctxRepeatB (inlTerm unitTerm) z ↔ z = unitTerm := fun z => by
+    unfold ctxRepeatB
+    rw [arrowRel_groundSplit_iff ha hb (hdom (l := [inlTerm unitTerm, inrTerm unitTerm,
+      inrTerm unitTerm]) (by simp)), instanceSet_value_iff (τ := .one) .unit]
+    simp
   -- every candidate into `1` is reachably functional: `1` has one value
   have hone : ∀ M, ReachablyFunctional κ g a b ctxConstInl M := fun M _ _ z z' _ hz hz' =>
     (eq_unitTerm_of_isValue_one (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
       (arrowLocation_sortAt_output.trans hb) hz).2).trans
       (eq_unitTerm_of_isValue_one (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
         (arrowLocation_sortAt_output.trans hb) hz').2).symm
-  refine ⟨hone _, hnokA, hone _, hokB, heq, hex, fun E hE => ?_, fun E hE => ?_⟩
+  refine ⟨hrelA, hrelB, hone _, hnokA, hone _, hokB, heq, hex, fun E hE => ?_, fun E hE => ?_⟩
   · obtain ⟨h2, hEex, -⟩ := hallA E hE
     obtain ⟨hEp, -⟩ := (composite_perStarArrows hg ha hb (perStarArrow_of_rcShaped hg hrc)
       (exists_occurs_of_rcShaped hrc) hA hAne).2 E hE
