@@ -463,6 +463,7 @@ Experiments.CaseTyped.HubChains	X
 Experiments.CaseTyped.ProductExecutions	X
 Experiments.CaseTyped.ProductCopyLaw	X
 Experiments.CaseTyped.LiteralCopyLaw	X
+Experiments.CaseTyped.ProductLiteralCopyLaw	X
 Experiments.CaseTyped.LiteralCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X

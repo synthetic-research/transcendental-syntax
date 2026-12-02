@@ -45,6 +45,7 @@ import Experiments.CaseTyped.HubChains
 import Experiments.CaseTyped.ProductExecutions
 import Experiments.CaseTyped.ProductCopyLaw
 import Experiments.CaseTyped.LiteralCopyLaw
+import Experiments.CaseTyped.ProductLiteralCopyLaw
 import Experiments.CaseTyped.LiteralCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
