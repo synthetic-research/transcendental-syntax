@@ -1,4 +1,4 @@
-import Experiments.CaseTyped.ArrowRelations
+import Experiments.CaseTyped.Realisation
 
 /-!
 # R_c⁺: the cells of an arrow, its presentation by guards and outputs
@@ -7,10 +7,10 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module reads a case-defined arrow as the sources write it,
 `{[+i(π_k), −o(t_k)]}` (IK report l. 26), a finite list of cells `(Γ_k, π_k, t_k)`: a sort context,
-a guard and an output. P3's third proof wave reads arrows through it: A2 (`arrowsOutOfNat`, in
-`CaseTyped.Naturals.UnaryArrows`) and K2's image (`pmAdequacy`, in `CaseTyped.Naturals.PM`), whose
-target `IsPMFunction` is stated on such cells. Nothing here is special to N: every statement is
-over any sort signature.
+a guard and an output; and, back, a list of cells as an arrow. P3's third proof wave reads arrows
+through it: A2 (`arrowsOutOfNat`, in `CaseTyped.Naturals.UnaryArrows`) and K2's image
+(`pmAdequacy`, in `CaseTyped.Naturals.PM`), whose target `IsPMFunction` is stated on such cells.
+Nothing here is special to N: every statement is over any sort signature.
 
 **What it proves.**
 - *The cell of a star* (`IsCellOf`): the star's input payload, its output payload, and a sort
@@ -21,26 +21,43 @@ over any sort signature.
   cell's context (`IsCellOf.closedSorted`), two contexts typing one star agreeing on its variables;
   the cell's instances are pairs of the relation (`IsCellOf.arrowRel`); and in a determinate
   arrow, the context sorts only variables of the guard (`IsCellOf.hasVar_guard`).
+- *The relation of a list of cells* (`CellRel`): the pairs that some cell and some closed sorted
+  substitution of its context give, the last clause of `IsPMFunction`.
 - *The cells of an arrow, as a list* (`exists_cells`): one cell for each star, over a constellation
   of finite support, without choice, cells at different places being cells of different stars.
-  Then the relation of the arrow is the union of its cells' (`arrowRel_iff_cells`), its guards are
-  pairwise non-unifiable when its splits are well-shaped (`disjointFamily_cells`), and they are
-  exhaustive when the arrow is (`exhaustiveFamily_cells`).
+  Then the relation of the arrow is its cells' (`arrowRel_iff_cells`), its guards are pairwise
+  non-unifiable when its splits are well-shaped (`disjointFamily_cells`), and they are exhaustive
+  when the arrow is (`exhaustiveFamily_cells`).
 - *A case-defined arrow is presented by cells* (`exists_cells_of_caseArrow`): over a sort signature
   with a value of each sort, a list of cells, each with its guard in `T_A` and its output in `T_B`
   under a context that sorts only variables of the guard, the guards pairwise non-unifiable and
-  exhaustive, whose instances are exactly the pairs of the arrow's relation.
+  exhaustive, whose relation is the arrow's.
+- *The split of a list of cells* (`cellSplit`): one star `[+i(π), −o(t)]` for each cell. It has
+  the arrow shape (`arrowShape_cellSplit`), is typed under the cells' contexts
+  (`typed_cellSplit`), R_c-shaped when the guards are pairwise non-unifiable
+  (`rcShaped_cellSplit`), determinate when each output is over its guard's variables
+  (`determinate_cellSplit`) and exhaustive when the guards are (`exhaustiveAt_cellSplit`), and its
+  relation is the cells' (`arrowRel_cellSplit_iff`).
+- *A list of cells with pairwise non-unifiable, exhaustive guards is a case-defined arrow*
+  (`caseArrow_cellSplit`), over a sort signature with a value of each sort: a member by IC6.
 
 **Source contract.** IK report l. 26 ("Arrows A → B are admissible single-leaf constellations
 {[+i(π_k), −o(t_k)]} at {i: A, o: B}: typed, determinate (vars(t_k) ⊆ vars(π_k)), with pairwise
-non-unifiable guards") and l. 79 (PM's presentations, "a finite partition of V_A into instance sets
-of linear patterns, with output terms over each pattern's variables"); DT report ll. 14–15 (`R_f`,
+non-unifiable guards"), l. 79 (PM's presentations, "a finite partition of V_A into instance sets of
+linear patterns, with output terms over each pattern's variables") and §1.5, l. 302 ("a PM
+presentation is admissible and exhaustive, hence a member (A1)"); DT report ll. 14–15 (`R_f`,
 "R_f(c) = ⟦t_kρ⟧ for the unique k with c = π_kρ"). Read-only in the Gate 0 notes
 (reports/IK-final-report.md, reports/DT-final-report.md).
 
-**What is not claimed.** That a list of cells is an arrow: the converse, from cells to a
-case-defined arrow, is `CaseTyped.Naturals.PM`'s. Nothing up to `~ps` or on the nose: a star may
-carry pads, which no cell records, and the cells present the relation. Nothing about verdicts.
+**What is not claimed.**
+- Anything up to `~ps` or on the nose: a star may carry pads, which no cell records, and the cells
+  present the relation. An arrow and the split of its cells have one relation; that they are `≃_c`
+  is D1-b, not stated here.
+- That every relation is realised: the split is built from a given finite list of cells. It is no
+  table over the values of a sort: DT's ground split (`CaseTyped.Realisation`'s `groundSplit`) is
+  the split at closed guards (`groundSplit_eq_cellSplit`), listed from `genValues` at the
+  generated types, and nothing here lists the values of a sort.
+- Nothing about verdicts beyond IC6's use.
 
 **Choices made here.**
 - *A cell's context is cut down to its star's variables.* `ArrowRel` takes any context that types
@@ -49,25 +66,35 @@ carry pads, which no cell records, and the cells present the relation. Nothing a
   context's are.
 - *The list follows the stars' indices*, below the support's bound: finite choice, by
   `CaseTyped.ConsumerTests`' `exists_list_of_forall`.
-- *Stated over any sort signature, and kept here.* The statements have no second consumer outside
-  this wave (candidates to move to the base, beside `CaseTyped.ArrowRelations`' fibres).
+- *The split's star is the base's `groundStar π t`*, the star `[+i(π), −o(t)]` at the arrows' sites
+  with no pad, whatever the guard; its name is `CaseTyped.Realisation`'s.
+- *Back from the split, a substitution is changed outside the guard's variables to the values
+  `d`*: a context that types a cell's star agrees with the cell's on the guard's variables only.
+- *Stated over any sort signature, and kept here.* The statements have no consumer outside this
+  wave (candidates to move to the base: the cells beside `CaseTyped.ArrowRelations`' fibres, the
+  split beside `CaseTyped.Realisation`'s ground split, which is its instance).
 
-**Choice.** `exists_cells_of_caseArrow` uses `Classical.choice`, through IC6
-(`memberIffExhaustive_at`), which gives the exhaustiveness of a member. Every other declaration
-here rests on `propext` and `Quot.sound` alone.
+**Choice.** `exists_cells_of_caseArrow` and `caseArrow_cellSplit` use `Classical.choice`, through
+IC6 (`memberIffExhaustive_at`), which relates membership and exhaustiveness. Every other
+declaration here rests on `propext` and `Quot.sound` alone.
 
-**Ledger** (plan §4). Scope: naturals. Support: `IsCellOf` (S0.sequent), and, proved,
-`exists_isCellOf`, `IsCellOf.occurs`, `IsCellOf.guard`, `IsCellOf.output`, `IsCellOf.guard_eq`,
-`IsCellOf.output_eq`, `IsCellOf.inT`, `IsCellOf.closedSorted`, `IsCellOf.arrowRel`,
-`IsCellOf.hasVar_guard`, `exists_cells`, `arrowRel_iff_cells`, `disjointFamily_cells` and
-`exhaustiveFamily_cells` (S0.sequent). Generated here: `exists_cells_of_caseArrow` (G3.PM, given
-S0.*).
+**Ledger** (plan §4). Scope: naturals. Support: `IsCellOf`, `CellRel` and `cellSplit`
+(S0.sequent), and, proved, `exists_isCellOf`, `IsCellOf.occurs`, `IsCellOf.guard`,
+`IsCellOf.output`, `IsCellOf.guard_eq`, `IsCellOf.output_eq`, `IsCellOf.inT`,
+`IsCellOf.closedSorted`, `IsCellOf.arrowRel`, `IsCellOf.hasVar_guard`, `exists_cells`,
+`arrowRel_iff_cells`, `exhaustiveFamily_cells`, `groundSplit_eq_cellSplit`, `cellSplit_eq_some`,
+`occurs_cellSplit`,
+`rayRef_cellSplit`, `arrowShape_cellSplit`, `rcShaped_cellSplit`, `determinate_cellSplit`,
+`exhaustiveAt_cellSplit` and `arrowRel_cellSplit_iff` (S0.sequent), `disjointFamily_cells`
+(S0.H3c), `rayTyped_groundStar_of_inT` and `typed_cellSplit` (S0.universe). Generated here:
+`exists_cells_of_caseArrow` and `caseArrow_cellSplit` (G3.PM, given S0.*).
 
-**Imports.** `CaseTyped.ArrowRelations`, for `restrictCtx_eq_some`, and through it
-`CaseTyped.ArrowPlacement` (`ArrowShape`, `arrowShape_of_rcShaped`, the arrows' location),
+**Imports.** `CaseTyped.Realisation`, for the star `groundStar`, and through it
+`CaseTyped.ArrowRelations` (`restrictCtx_eq_some`), `CaseTyped.ArrowPlacement` (`ArrowShape`,
+`arrowShape_of_rcShaped`, the shape converse `rcShaped_of_arrowShape`, the arrows' location),
 `CaseTyped.InternalCompleteness` (IC6, `memberIffExhaustive_at`), `CaseTyped.RelationalInvariance`
-(`rayRef_eq_rayAt`, `RayTyped.ctx_eq`), `CaseTyped.Grounding` (`restrictCtx`, `starVars`) and
-`CaseTyped.ConsumerTests` (`exists_list_of_forall`, `range_nodup`).
+(`rayRef_eq_rayAt`, `RayTyped.ctx_eq`, `InT.ctx_eq`), `CaseTyped.Grounding` (`restrictCtx`,
+`starVars`) and `CaseTyped.ConsumerTests` (`exists_list_of_forall`, `range_nodup`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -191,6 +218,17 @@ theorem IsCellOf.hasVar_guard {Θ : Placement} (hf : ArrowShape i o f) (hdet : D
 
 end Cells
 
+/-! ## The relation of a list of cells -/
+
+/-- **The relation of a list of cells** (support; ledger S0.sequent; IK report l. 79, a function
+"given by a finite partition of V_A into instance sets of linear patterns, with output terms over
+each pattern's variables"; DT report l. 15, `R_f`): `x` is related to `y` when some cell and some
+closed sorted substitution of its context send its guard to `x` and its output to `y`. The last
+clause of `CaseTyped.Naturals.Targets`' `IsPMFunction` says that `R` is this relation. -/
+def CellRel (S : SortSignature) (cells : List (SortCtx S × Term signature × Term signature))
+    (x y : Term signature) : Prop :=
+  ∃ c ∈ cells, ∃ σ, ClosedSorted S c.1 σ ∧ Term.subst σ c.2.1 = x ∧ Term.subst σ c.2.2 = y
+
 /-! ## The cells of an arrow, as a list -/
 
 section CellLists
@@ -233,8 +271,7 @@ instance is a pair of the relation. -/
 theorem arrowRel_iff_cells (hf : ArrowShape i o f)
     (h₁ : ∀ c ∈ cells, ∃ k, IsCellOf L i o f k c)
     (h₂ : ∀ k, Occurs f k → ∃ c ∈ cells, IsCellOf L i o f k c) {x y : Term signature} :
-    ArrowRel S L i o f x y ↔ ∃ c ∈ cells, ∃ σ, ClosedSorted S c.1 σ ∧
-      Term.subst σ c.2.1 = x ∧ Term.subst σ c.2.2 = y := by
+    ArrowRel S L i o f x y ↔ CellRel S cells x y := by
   constructor
   · rintro ⟨k, s, Γ', hs, hΓ', p, q, π, t, hp, hq, σ, hσ, rfl, rfl⟩
     have hk : Occurs f k := by
@@ -312,8 +349,7 @@ theorem exists_cells_of_caseArrow {S : SortSignature} {κ : Nat → Option (Case
       DisjointFamily S (cells.map fun c => (c.1, c.2.1)) ∧
       ExhaustiveFamily S A (cells.map fun c => (c.1, c.2.1)) ∧
       ∀ x y, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
-        ∃ c ∈ cells, ∃ σ, ClosedSorted S c.1 σ ∧ Term.subst σ c.2.1 = x ∧
-          Term.subst σ c.2.2 = y := by
+        CellRel S cells x y := by
   have hshape := arrowShape_of_rcShaped ha hb hf.1.toRcShaped
   obtain ⟨cells, h₁, h₂, hpw⟩ := exists_cells (L := arrowLocation κ a b) hshape hf.1.typed
     hf.1.support
@@ -326,5 +362,268 @@ theorem exists_cells_of_caseArrow {S : SortSignature} {κ : Nat → Option (Case
   · exact disjointFamily_cells (arrowLocation_isCaseTyped ha hb).1 hshape hf.1.splits hpw
   · exact exhaustiveFamily_cells hshape h₂
       ((memberIffExhaustive_at S hd κ a b A B ha hb f hf.1).mp hf.2)
+
+/-! ## The split of a list of cells, and the arrow it is
+
+The converse: a list of cells whose guards are pairwise non-unifiable and exhaustive, each output
+over its guard's variables, is the presentation of a case-defined arrow, the constellation with one
+star `[+i(π), −o(t)]` for each cell. The star is the base's `groundStar π t`, whatever the guard;
+DT's ground split (`CaseTyped.Realisation`'s `groundSplit`) is this split at closed guards. Here
+the guards are the patterns of a given finite presentation: no table over the values of a sort is
+built. -/
+
+section Split
+
+variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
+  {A B : CaseSort S.Base} {cells : List (SortCtx S × Term signature × Term signature)}
+
+/-- **The split of a list of cells** (support; ledger S0.sequent; IK report l. 26, an arrow as
+`{[+i(π_k), −o(t_k)]}`): the star `[+i(π), −o(t)]` of each cell `(Γ, π, t)`, at the arrows' input
+`(0, [])` and output `(1, [])`, with no pad, in the list's order. -/
+def cellSplit (cells : List (SortCtx S × Term signature × Term signature)) :
+    RawConstellation signature :=
+  RawConstellation.ofList (cells.map fun c => groundStar c.2.1 c.2.2)
+
+/-- **DT's ground split is the split of its cells** (support; ledger S0.sequent; DT report §1.5,
+l. 222): `groundSplit dom u` is the split of the cells `(Γ c, c, u c)`, `c ∈ dom`, whatever the
+contexts. So the base's ground split is this split at closed guards. -/
+theorem groundSplit_eq_cellSplit (Γ : Term signature → SortCtx S) (dom : List (Term signature))
+    (u : Term signature → Term signature) :
+    groundSplit dom u = cellSplit (dom.map fun c => (Γ c, c, u c)) := by
+  unfold groundSplit cellSplit
+  rw [List.map_map]
+  rfl
+
+/-- **The stars of a split** (support; ledger S0.sequent): the star of the `k`-th cell. -/
+theorem cellSplit_eq_some {k : Nat} {s : RawStar signature} :
+    cellSplit cells k = some s ↔ ∃ c, cells[k]? = some c ∧ s = groundStar c.2.1 c.2.2 := by
+  show (cells.map fun c => groundStar c.2.1 c.2.2)[k]? = some s ↔ _
+  rw [List.getElem?_map, Option.map_eq_some_iff]
+  exact ⟨fun ⟨c, hc, he⟩ => ⟨c, hc, he.symm⟩, fun ⟨c, hc, he⟩ => ⟨c, hc, he.symm⟩⟩
+
+/-- **A split has a star at each place of its list** (support; ledger S0.sequent). -/
+theorem occurs_cellSplit {k : Nat} : Occurs (cellSplit cells) k ↔ k < cells.length := by
+  unfold Occurs
+  show ((cells.map fun c => groundStar c.2.1 c.2.2)[k]?).isSome = true ↔ _
+  rw [List.getElem?_map, Option.isSome_map, Option.isSome_iff_ne_none, Ne,
+    List.getElem?_eq_none_iff, Nat.not_le]
+
+/-- **The rays of a split** (support; ledger S0.sequent): the star of a cell has `+i(π)` at `0`
+and `−o(t)` at `1`, and no other ray. -/
+theorem rayRef_cellSplit {k p : Nat} {x : Term signature} :
+    (cellSplit cells).rayRef k p = some x ↔ ∃ c, cells[k]? = some c ∧
+      ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) c.2.1) ∨
+        (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) c.2.2)) := by
+  constructor
+  · intro h
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef h)
+    obtain ⟨c, hc, rfl⟩ := cellSplit_eq_some.mp hs
+    rw [LocalisedStellar.rayRef_of_some hs] at h
+    refine ⟨c, hc, ?_⟩
+    match p, h with
+    | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+    | 1, h => exact .inr ⟨rfl, (Option.some.inj h).symm⟩
+    | n + 2, h =>
+        rw [dite_eq_right (show ¬ n + 2 < (groundStar c.2.1 c.2.2).1 from
+          Nat.not_lt.mpr (Nat.le_add_left 2 n))] at h
+        cases h
+  · rintro ⟨c, hc, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    · rw [LocalisedStellar.rayRef_of_some (cellSplit_eq_some.mpr ⟨c, hc, rfl⟩)]
+      rfl
+    · rw [LocalisedStellar.rayRef_of_some (cellSplit_eq_some.mpr ⟨c, hc, rfl⟩)]
+      rfl
+
+/-- **A split has the arrow shape** (support; ledger S0.sequent; B19): each star holds one `+` ray
+at the input and one `−` ray at the output, and nothing else. -/
+theorem arrowShape_cellSplit : ArrowShape (rootSite 0) (rootSite 1) (cellSplit cells) where
+  sign h := by
+    obtain ⟨c, -, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_cellSplit.mp h
+    · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact .inl ⟨rfl, rfl⟩
+    · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact .inr ⟨rfl, rfl⟩
+  input k hk := by
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨c, hc, -⟩ := cellSplit_eq_some.mp hs
+    exact ⟨0, c.2.1, rayRef_cellSplit.mpr ⟨c, hc, .inl ⟨rfl, rfl⟩⟩⟩
+  output k hk := by
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨c, hc, -⟩ := cellSplit_eq_some.mp hs
+    exact ⟨1, c.2.2, rayRef_cellSplit.mpr ⟨c, hc, .inr ⟨rfl, rfl⟩⟩⟩
+  uniq h h' := by
+    obtain ⟨c, -, ⟨rfl, he⟩ | ⟨rfl, he⟩⟩ := rayRef_cellSplit.mp h <;>
+      obtain ⟨c', -, ⟨rfl, he'⟩ | ⟨rfl, he'⟩⟩ := rayRef_cellSplit.mp h'
+    · rfl
+    · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+        (LocalisedStellar.siteRay_inj he').1) (by decide)
+    · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+        (LocalisedStellar.siteRay_inj he').1) (by decide)
+    · rfl
+
+/-- **The rays of `[+i(π), −o(t)]` are typed** (support; ledger S0.universe), at the arrows'
+location, under any context that puts `π` in `T_A` and `t` in `T_B`: `CaseTyped.Realisation`'s
+`rayTyped_groundStar`, for a guard that need not be closed. -/
+theorem rayTyped_groundStar_of_inT (ha : κ a = some A) (hb : κ b = some B) {Γ : SortCtx S}
+    {π t : Term signature} (hπ : InT S Γ A π) (ht : InT S Γ B t) (j : Fin (groundStar π t).1) :
+    RayTyped S (arrowLocation κ a b) Γ ((groundStar π t).2 j) := by
+  show RayTyped S _ Γ (if j.val = 0 then _ else _)
+  split
+  · exact .inl ⟨true, rootSite 0, π, rfl, arrowLocation_sites.mpr (.inl rfl),
+      .inl ⟨A, arrowLocation_sortAt_input.trans ha, hπ⟩⟩
+  · exact .inl ⟨false, rootSite 1, t, rfl, arrowLocation_sites.mpr (.inr rfl),
+      .inl ⟨B, arrowLocation_sortAt_output.trans hb, ht⟩⟩
+
+/-- **A split is typed** (support; ledger S0.universe): the star of a cell under the cell's
+context. -/
+theorem typed_cellSplit (ha : κ a = some A) (hb : κ b = some B)
+    (hcells : ∀ c ∈ cells, InT S c.1 A c.2.1 ∧ InT S c.1 B c.2.2) :
+    Typed S (arrowLocation κ a b) (cellSplit cells) := by
+  intro k s hs
+  obtain ⟨c, hc, rfl⟩ := cellSplit_eq_some.mp hs
+  have hcd := List.mem_of_getElem? hc
+  exact ⟨c.1, rayTyped_groundStar_of_inT ha hb (hcells c hcd).1 (hcells c hcd).2⟩
+
+/-- **A split is R_c-shaped** (support; ledger S0.sequent; B19), for a nonempty list of typed cells
+with pairwise non-unifiable guards: arrow-shaped, typed, finite, with a star, so the shape converse
+`rcShaped_of_arrowShape` applies. -/
+theorem rcShaped_cellSplit (ha : κ a = some A) (hb : κ b = some B) (hne : cells ≠ [])
+    (hcells : ∀ c ∈ cells, InT S c.1 A c.2.1 ∧ InT S c.1 B c.2.2)
+    (hdis : DisjointFamily S (cells.map fun c => (c.1, c.2.1))) :
+    RcShaped κ (arrowPlacement a b) (cellSplit cells) := by
+  refine rcShaped_of_arrowShape ha hb arrowShape_cellSplit (typed_cellSplit ha hb hcells)
+    ⟨_, fun _ hk => occurs_cellSplit.mp hk⟩
+    ⟨0, occurs_cellSplit.mpr (List.length_pos_iff.mpr hne)⟩ ?_
+  intro k k' p p' π π' hne' h h' hu
+  have hguard : ∀ {k p : Nat} {π : Term signature},
+      (cellSplit cells).rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      ∃ hk : k < cells.length, cells[k].2.1 = π := fun {k p π} h => by
+    obtain ⟨c, hc, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_cellSplit.mp h
+    · obtain ⟨hk, rfl⟩ := List.getElem?_eq_some_iff.mp hc
+      exact ⟨hk, ((LocalisedStellar.siteRay_inj he).2.2).symm⟩
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+  obtain ⟨hk, rfl⟩ := hguard h
+  obtain ⟨hk', rfl⟩ := hguard h'
+  have hpw := List.pairwise_iff_getElem.mp (List.pairwise_map.mp hdis)
+  rcases Nat.lt_or_gt_of_ne hne' with hlt | hgt
+  · exact hpw k k' hk hk' hlt hu
+  · exact hpw k' k hk' hk hgt hu.symm
+
+/-- **A split is determinate** (support; ledger S0.sequent; B19), when each output is over its
+guard's variables: a variable of a star is one of its guard. -/
+theorem determinate_cellSplit {L : Location S}
+    (hvars : ∀ c ∈ cells, ∀ x, c.2.2.HasVar x → c.2.1.HasVar x) :
+    Determinate L (arrowPlacement a b) (cellSplit cells) := by
+  intro k s hs Γ _ x τ j _ hx
+  obtain ⟨c, hc, rfl⟩ := cellSplit_eq_some.mp hs
+  have hcd := List.mem_of_getElem? hc
+  have hπx : c.2.1.HasVar x := by
+    revert hx
+    show Term.HasVar x (if j.val = 0 then _ else _) → _
+    split
+    · rintro ⟨_, hx⟩
+      exact hx
+    · rintro ⟨_, hx⟩
+      exact hvars c hcd x hx
+  exact ⟨⟨0, Nat.zero_lt_two⟩, rootSite 0, c.2.1, inputSite_arrow_iff.mpr rfl, rfl, hπx⟩
+
+/-- **A split with exhaustive guards is exhaustive at its input** (support; ledger S0.sequent). -/
+theorem exhaustiveAt_cellSplit (ha : κ a = some A) (hb : κ b = some B)
+    (hcells : ∀ c ∈ cells, InT S c.1 A c.2.1 ∧ InT S c.1 B c.2.2)
+    (hex : ExhaustiveFamily S A (cells.map fun c => (c.1, c.2.1))) :
+    ExhaustiveAt S (arrowLocation κ a b) (rootSite 0) A (cellSplit cells) := by
+  intro v hv
+  obtain ⟨g, hg, hinst⟩ := hex v hv
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hg
+  obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hc
+  exact ⟨k, groundStar c.2.1 c.2.2, c.1, ⟨0, Nat.zero_lt_two⟩, c.2.1,
+    cellSplit_eq_some.mpr ⟨c, hk, rfl⟩,
+    rayTyped_groundStar_of_inT ha hb (hcells c hc).1 (hcells c hc).2, rfl, hinst⟩
+
+/-- **The relation of a split is the relation of its cells** (support; ledger S0.sequent; DT report
+ll. 14–15), over a sort signature with a value `d s` of each sort, when each output is over its
+guard's variables. A pair of the relation is a star's guard and output under a closed sorted
+substitution of some context that types the star; that context and the cell's agree on the guard's
+variables (`InT.ctx_eq`), so the substitution, changed to `d` outside them, is one of the cell's
+context with the same instances. -/
+theorem arrowRel_cellSplit_iff {d : CaseSort S.Base → Term signature}
+    (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A) (hb : κ b = some B)
+    (hcells : ∀ c ∈ cells, InT S c.1 A c.2.1 ∧ InT S c.1 B c.2.2 ∧
+      ∀ x, c.2.2.HasVar x → c.2.1.HasVar x) {x y : Term signature} :
+    ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) (cellSplit cells) x y ↔
+      CellRel S cells x y := by
+  constructor
+  · rintro ⟨k, s, Γ', hs, hΓ', p, q, π, t, hp, hq, σ, hσ, rfl, rfl⟩
+    obtain ⟨c, hc, rfl⟩ := cellSplit_eq_some.mp hs
+    have hcd := List.mem_of_getElem? hc
+    obtain ⟨hπ, -, hvars⟩ := hcells c hcd
+    have hpi : π = c.2.1 := by
+      revert hp
+      show (if p.val = 0 then _ else _) = _ → _
+      split
+      · intro e
+        exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+      · intro e
+        exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+    have hqt : t = c.2.2 := by
+      revert hq
+      show (if q.val = 0 then _ else _) = _ → _
+      split
+      · intro e
+        exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+      · intro e
+        exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+    subst hpi hqt
+    have hπ' : InT S Γ' A c.2.1 := inT_of_rayTyped (c := true)
+      (arrowLocation_sortAt_input.trans ha) (hp ▸ hΓ' p)
+    refine ⟨c, hcd, fun z => if z ∈ c.2.1.varList then σ z else
+      match c.1 z with
+      | some s => d s
+      | none => .var z, fun z s hz => ?_, ?_, ?_⟩
+    · show IsValue S s (if z ∈ c.2.1.varList then σ z else
+        match c.1 z with
+        | some s => d s
+        | none => .var z)
+      by_cases hm : z ∈ c.2.1.varList
+      · rw [ite_eq_left hm]
+        exact hσ z s ((hπ'.ctx_eq hπ (Term.hasVar_of_mem_varList hm)).trans hz)
+      · rw [ite_eq_right hm, hz]
+        exact hd s
+    · exact Term.subst_congr_hasVar _ _ fun z hz => ite_eq_left (Term.mem_varList hz)
+    · exact Term.subst_congr_hasVar _ _ fun z hz => ite_eq_left (Term.mem_varList (hvars z hz))
+  · rintro ⟨c, hc, σ, hσ, rfl, rfl⟩
+    obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hc
+    exact ⟨k, groundStar c.2.1 c.2.2, c.1, cellSplit_eq_some.mpr ⟨c, hk, rfl⟩,
+      rayTyped_groundStar_of_inT ha hb (hcells c hc).1 (hcells c hc).2.1, ⟨0, Nat.zero_lt_two⟩,
+      ⟨1, Nat.one_lt_two⟩, c.2.1, c.2.2, rfl, rfl, σ, hσ, rfl, rfl⟩
+
+/-- **A list of cells with pairwise non-unifiable, exhaustive guards is a case-defined arrow**
+(generated; ledger G3.PM, given S0.*; IK report §1.5, l. 302, "a PM presentation is admissible and
+exhaustive, hence a member (A1)"; IK report l. 26): over a sort signature with a value `d s` of
+each sort, if each cell has its guard in `T_A` and its output in `T_B` under its context, the
+output over the guard's variables, and the guards are pairwise non-unifiable and exhaustive at
+`A`, then the split of the cells is a case-defined arrow `A → B`: R_c-shaped
+(`rcShaped_cellSplit`), determinate (`determinate_cellSplit`), and a member by IC6
+(`memberIffExhaustive_at`), being exhaustive (`exhaustiveAt_cellSplit`). Its relation is the
+cells' (`arrowRel_cellSplit_iff`). The list is not empty: a value of `A` is covered. -/
+theorem caseArrow_cellSplit {d : CaseSort S.Base → Term signature}
+    (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A) (hb : κ b = some B)
+    (hcells : ∀ c ∈ cells, InT S c.1 A c.2.1 ∧ InT S c.1 B c.2.2 ∧
+      ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
+    (hdis : DisjointFamily S (cells.map fun c => (c.1, c.2.1)))
+    (hex : ExhaustiveFamily S A (cells.map fun c => (c.1, c.2.1))) :
+    CaseArrow κ a b (cellSplit cells) := by
+  have hne : cells ≠ [] := by
+    intro h
+    obtain ⟨g, hg, -⟩ := hex (d A) (hd A)
+    rw [h] at hg
+    cases hg
+  have hty : ∀ c ∈ cells, InT S c.1 A c.2.1 ∧ InT S c.1 B c.2.2 :=
+    fun c hc => ⟨(hcells c hc).1, (hcells c hc).2.1⟩
+  have hadm : RcAdmissible κ (arrowPlacement a b) (cellSplit cells) :=
+    ⟨rcShaped_cellSplit ha hb hne hty hdis, determinate_cellSplit fun c hc => (hcells c hc).2.2⟩
+  exact ⟨hadm, (memberIffExhaustive_at S hd κ a b A B ha hb _ hadm).mpr
+    (exhaustiveAt_cellSplit ha hb hty hex)⟩
+
+end Split
 
 end TranscendentalSyntax.MLL.CaseTyped.Naturals
