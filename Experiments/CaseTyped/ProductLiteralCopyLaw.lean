@@ -314,4 +314,320 @@ theorem diagOut_execution_nf (O : SortOracle S) (K : SortCode S)
 
 end DiagOut
 
+/-! ## `f ∘ π_j`: the per-key normal form of every execution (the projection class) -/
+
+/-- **Renaming the pair a projection reads renames its components** (support; ledger S1.syntax). -/
+theorem rename_projPair (ρ : Nat → Nat) (j : Bool) (c d : Term signature) :
+    Term.rename ρ (projPair j c d) = projPair j (Term.rename ρ c) (Term.rename ρ d) := by
+  cases j <;> exact rename_pairTerm ρ _ _
+
+/-- **The per-key normal form of a star of `f ∘ π_j`** (support; ledger S0.exec; the review of
+#493, §3: "the projection class (the hub's variable kept apart)"): through the star `k` of `f`, with
+input payload `π` and output payload `t`, under a renaming `θ` of its variables, the star is an arrow
+star from `(5, [])` to `(1, [])` with the guard `projPair j (πθ) y` and the output `tθ`, the
+projected-away factor a variable `y` kept apart from the renamed ones: one substitution `μ` sends
+each `θ z` to `z + 1` and `y` to `0`. -/
+def ProjStarNF (f : RawConstellation signature) (j : Bool) (k : Nat) (s : RawStar signature) :
+    Prop :=
+  ∃ (π t : Term signature) (θ : Nat → Term signature) (y : Nat) (μ : Nat → Term signature),
+    (∃ p, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∧
+    (∃ q, f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∧
+    IsArrowStar (rootSite 5) (rootSite 1) s (projPair j (Term.subst θ π) (.var y))
+      (Term.subst θ t) ∧
+    (∀ z, Term.subst μ (θ z) = .var (z + 1)) ∧ μ y = .var 0
+
+/-- **The projection's normal form passes to variants** (support; ledger S0.exec). -/
+theorem ProjStarNF.of_variant {f : RawConstellation signature} {j : Bool} {k : Nat}
+    {s s' : RawStar signature} (h : ProjStarNF f j k s') (hv : s.Variant s') :
+    ProjStarNF f j k s := by
+  obtain ⟨π, t, θ, y, μ, hp, hq, ha, hμ, hy⟩ := h
+  obtain ⟨ν, ha'⟩ := ha.of_variant hv
+  refine ⟨π, t, fun z => Term.rename ν.forward (θ z), ν.forward y, fun w => μ (ν.backward w), hp,
+    hq, ?_, fun z => subst_inv_rename ν hμ z, ?_⟩
+  · rw [rename_projPair, SourceDualDescent.rename_subst, SourceDualDescent.rename_subst] at ha'
+    exact ha'
+  · show μ (ν.backward (ν.forward y)) = _
+    rw [ν.leftInv, hy]
+
+section Projections
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **A class of `f ∘ π_j` has the projection's normal form of its star of `f`** (support; ledger
+S0.exec; the review of #493, §3), under every principal solution: the star renamed by
+`z ↦ z + 1`, the wire and the hub's consumed factor taking its guard, and the hub's other factor
+`0`, solve the line, so the principal solution renames the star's variables and sends the hub's
+free factor to a variable apart from them (a left inverse). The free rays are the hub's
+`+(5)(pair(x, y))` and the star's output and pads, renamed. -/
+theorem proj_outputStar_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {δ : LinkDiagram (projCut a j f) DualD} (hsat : δ.Saturated)
+    (l : (projChain j hA hf hne).Line δ) (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {k : Nat} (hk : δ.map.vertex l.v₀ = 2 * k + 1) :
+    ProjStarNF f j k (δ.outputStar u (cutSites (.negAtom a) (6, []) (0, []))) := by
+  obtain ⟨k', hk', hfk⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+  obtain rfl : k' = k := by omega
+  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hfk
+  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hfk
+  have hin : ∀ {p : Nat} {π : Term signature},
+      f.rayRef k' p = some (LocalisedStellar.siteRay true (rootSite 0) π) → π = π₀ := fun hp => by
+    obtain rfl := arrow_ray_unique hA hf hp hp₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hp.symm.trans hp₀))).2.2
+  have hsh := proj_starShape O K hinh j hA hB hf hne hsat l u
+  -- the line carries the guard to the hub's consumed factor
+  have hsol := (l.solves_iff hsat).mp (δ.solves_solutionAt u)
+  have hhub : δ.solutionAt u l.v₂ j.toNat = Term.subst (δ.solutionAt u l.v₀) π₀ :=
+    ((hsol.1 p₀ π₀ (by rw [hk]; exact upChain_rPort_arrow.mpr hp₀)).trans
+      (hsol.2 1 (.var j.toNat) (upChain_lPort_hub.mpr ⟨rfl, rfl⟩))).symm
+  -- principality: the star renamed by `z ↦ z + 1`, the free factor at `0`
+  let sh : Nat → Term signature := fun z => .var (z + 1)
+  let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w =>
+    if w = l.v₀ then sh else if w = l.v₂ then
+      (fun z => if z = j.toNat then Term.subst sh π₀ else .var 0) else fun _ => Term.subst sh π₀
+  have hξ₀ : ξ l.v₀ = sh := ite_eq_left rfl
+  have hξ₂ : ξ l.v₂ = fun z => if z = j.toNat then Term.subst sh π₀ else .var 0 := by
+    show (if l.v₂ = l.v₀ then _ else if l.v₂ = l.v₂ then _ else _) = _
+    rw [ite_eq_right l.v₀_ne_v₂.symm, ite_eq_left rfl]
+  have hξ₁ : ξ l.v₁ = fun _ => Term.subst sh π₀ := by
+    show (if l.v₁ = l.v₀ then _ else if l.v₁ = l.v₂ then _ else _) = _
+    rw [ite_eq_right l.v₀_ne_v₁.symm, ite_eq_right l.v₁_ne_v₂]
+  have hsolξ : δ.Solves ξ := by
+    refine (l.solves_iff hsat).mpr ⟨fun p t hR => ?_, fun q t hL => ?_⟩
+    · rw [hk] at hR
+      rw [hin (upChain_rPort_arrow.mp hR), hξ₀, hξ₁]
+      rfl
+    · obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+      rw [hξ₁, hξ₂]
+      show Term.subst sh π₀ = if j.toNat = j.toNat then Term.subst sh π₀ else .var 0
+      rw [ite_eq_left rfl]
+  obtain ⟨μ, hμ⟩ := δ.exists_eq_subst_solutionAt u hsolξ
+  have hμ₀ : ∀ z, Term.subst μ (δ.solutionAt u l.v₀ z) = .var (z + 1) := fun z => by
+    rw [← hμ, hξ₀]
+  have hμ₂ : Term.subst μ (δ.solutionAt u l.v₂ (!j).toNat) = .var 0 := by
+    rw [← hμ, hξ₂]
+    show (if (!j).toNat = j.toNat then Term.subst sh π₀ else .var 0) = .var 0
+    rw [ite_eq_right (by cases j <;> decide)]
+  obtain ⟨y, hy, hμy⟩ := exists_var_of_subst_eq_var hμ₂
+  have hpair : pairTerm (δ.solutionAt u l.v₂ 0) (δ.solutionAt u l.v₂ 1) =
+      projPair j (Term.subst (δ.solutionAt u l.v₀) π₀) (.var y) := by
+    cases j
+    · show pairTerm (δ.solutionAt u l.v₂ (false.toNat)) (δ.solutionAt u l.v₂ ((!false).toNat)) =
+        pairTerm _ _
+      rw [hhub, hy]
+    · show pairTerm (δ.solutionAt u l.v₂ ((!true).toNat)) (δ.solutionAt u l.v₂ (true.toNat)) =
+        pairTerm _ _
+      rw [hhub, hy]
+  -- the arrow star: the hub's guard, the star's output, and plain rays besides
+  let Lc := cutSites (.negAtom a) (6, []) (0, [])
+  obtain ⟨jp, hjp⟩ := l.exists_outputStar_freeHub (projSorted hinh j hA hB hf hne) O K hinh hsat u
+    (Lcut := Lc) (upChain_freeHub.mpr ⟨rfl, rfl⟩)
+  rw [LocalisedStellar.subst_siteRay, subst_pairTerm] at hjp
+  obtain ⟨jq, hjq⟩ := l.exists_outputStar_free₀ (projSorted hinh j hA hB hf hne) O K hinh hsat u
+    (Lcut := Lc) (p := q₀) (x := LocalisedStellar.siteRay false (rootSite 1) t₀)
+    (by rw [hk]; exact upChain_free₀.mpr ⟨hq₀, fun π he =>
+      absurd (LocalisedStellar.siteRay_inj he).1 (by decide)⟩)
+  rw [LocalisedStellar.subst_siteRay] at hjq
+  refine ⟨π₀, t₀, δ.solutionAt u l.v₀, y, μ, ⟨p₀, hp₀⟩, ⟨q₀, hq₀⟩, ⟨jp, jq, ?_, hjq, ?_⟩, hμ₀, hμy⟩
+  · rw [hjp]
+    exact congrArg _ hpair
+  · intro i hip hiq
+    rcases l.outputStar_rays (projSorted hinh j hA hB hf hne) O K hinh hsat u i with
+      ⟨p, x, hx, he, hpl⟩ | ⟨p, x, hx, he⟩
+    · rw [hk] at hx
+      obtain ⟨hx, hnot⟩ := upChain_free₀.mp hx
+      rcases arrow_rays hA hf hx with ⟨π, rfl, -⟩ | ⟨t, rfl, -⟩ | hp
+      · exact absurd rfl (hnot π)
+      · rw [LocalisedStellar.subst_siteRay] at he
+        exact absurd (hsh.uniq he hjq) hiq
+      · rw [he]
+        exact hpl hp
+    · obtain ⟨-, rfl⟩ := upChain_freeHub.mp hx
+      rw [LocalisedStellar.subst_siteRay, subst_pairTerm] at he
+      exact absurd (hsh.uniq he hjp) hip
+
+/-- **Every execution of `f ∘ π_j` has the projection's per-key normal form** (support; ledger
+S0.exec; the review of #493, §3), for every representative and principal solution that
+`IsExecution` admits: each star has the normal form of a star of `f`, and every star of `f` has a
+star of the execution in its normal form. -/
+theorem projCut_execution_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {G : RawConstellation signature}
+    (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) :
+    (∀ o, ∃ k, ProjStarNF f j k (G.starAt o)) ∧ ∀ k, Occurs f k → ∃ o, ProjStarNF f j k (G.starAt o) := by
+  let P : Nat → RawStar signature → Prop := fun k s => ∃ k', k = 2 * k' + 1 ∧ ProjStarNF f j k' s
+  obtain ⟨key, -, hP, hon⟩ := (projChain j hA hf hne).execution_keys hG P
+    (fun δ l u hδ => by
+      obtain ⟨k', hk, -⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+      exact ⟨k', hk, proj_outputStar_nf O K hinh j hA hB hf hne hδ.2 l u hk⟩)
+    (fun k s s' hv ⟨k', hk, h⟩ => ⟨k', hk, h.of_variant hv⟩)
+  refine ⟨fun o => ?_, fun k hk => ?_⟩
+  · obtain ⟨-, -, k', -, h⟩ := hP o
+    exact ⟨k', h⟩
+  · obtain ⟨o, ho⟩ := hon (2 * k + 1) (upCut_isSome_arrow hk) (upSlot_arrow (by omega))
+      (proj_chainSolves j hA hf hne hk)
+    obtain ⟨-, -, k', hk', h⟩ := hP o
+    rw [ho] at hk'
+    obtain rfl : k = k' := by omega
+    exact ⟨o, h⟩
+
+end Projections
+
+/-! ## `f × f`: the per-key normal form of every joint refinement (the joint unifier) -/
+
+/-- **The guards of the two projections' stars meet, their scopes kept apart** (support; ledger
+S1.syntax): from the projections' normal forms, `z ↦ 2z` on the first star's renamed variables and
+`z ↦ 2z + 1` on the second's make `pair(πθ₁, y₁)` and `pair(y₂, π'θ₂)` one term, the free factors
+taking the other guard. -/
+theorem projGuards_meet {π π' : Term signature} {θ₁ θ₂ μ₁ μ₂ : Nat → Term signature}
+    {y₁ y₂ : Nat} (hμ₁ : ∀ z, Term.subst μ₁ (θ₁ z) = .var (z + 1)) (hy₁ : μ₁ y₁ = .var 0)
+    (hμ₂ : ∀ z, Term.subst μ₂ (θ₂ z) = .var (z + 1)) (hy₂ : μ₂ y₂ = .var 0) :
+    ∃ α₁ α₂ : Nat → Term signature,
+      Term.subst α₁ (projPair false (Term.subst θ₁ π) (.var y₁)) =
+        Term.subst α₂ (projPair true (Term.subst θ₂ π') (.var y₂)) ∧
+      (∀ z, Term.subst α₁ (θ₁ z) = .var (2 * z)) ∧ ∀ z, Term.subst α₂ (θ₂ z) = .var (2 * z + 1) := by
+  let ev : Nat → Term signature := fun z => .var (2 * z)
+  let od : Nat → Term signature := fun z => .var (2 * z + 1)
+  let κ₀ : Nat → Term signature := fun n => if n = 0 then Term.subst od π' else .var (2 * (n - 1))
+  let κ₁ : Nat → Term signature := fun n => if n = 0 then Term.subst ev π else .var (2 * (n - 1) + 1)
+  have h₁ : ∀ z, Term.subst (fun v => Term.subst κ₀ (μ₁ v)) (θ₁ z) = .var (2 * z) := fun z => by
+    rw [← SourceDualDescent.subst_subst, hμ₁]
+    show (if z + 1 = 0 then Term.subst od π' else .var (2 * (z + 1 - 1))) = _
+    rw [ite_eq_right (by omega), Nat.add_sub_cancel]
+  have h₂ : ∀ z, Term.subst (fun v => Term.subst κ₁ (μ₂ v)) (θ₂ z) = .var (2 * z + 1) := fun z => by
+    rw [← SourceDualDescent.subst_subst, hμ₂]
+    show (if z + 1 = 0 then Term.subst ev π else .var (2 * (z + 1 - 1) + 1)) = _
+    rw [ite_eq_right (by omega), Nat.add_sub_cancel]
+  refine ⟨fun v => Term.subst κ₀ (μ₁ v), fun v => Term.subst κ₁ (μ₂ v), ?_, h₁, h₂⟩
+  show Term.subst _ (pairTerm (Term.subst θ₁ π) (.var y₁)) =
+    Term.subst _ (pairTerm (.var y₂) (Term.subst θ₂ π'))
+  rw [subst_pairTerm, subst_pairTerm, SourceDualDescent.subst_subst, SourceDualDescent.subst_subst,
+    show (fun z => Term.subst (fun v => Term.subst κ₀ (μ₁ v)) (θ₁ z)) = ev from funext h₁,
+    show (fun z => Term.subst (fun v => Term.subst κ₁ (μ₂ v)) (θ₂ z)) = od from funext h₂]
+  show pairTerm (Term.subst ev π) (Term.subst κ₀ (μ₁ y₁)) =
+    pairTerm (Term.subst κ₁ (μ₂ y₂)) (Term.subst od π')
+  rw [hy₁, hy₂]
+  rfl
+
+/-- **The per-key normal form of a star of `f × f`** (support; ledger S0.exec; the review of #493,
+§3: "the joint unifier (scopes renamed apart)"; TFb's R7): through the stars `k` and `l` of `f`, with
+input payloads `π`, `π'` and output payloads `t`, `t'`, under renamings `θ₀` and `θ₁` of their
+variables kept apart (one `μ` sends `θ₀ z` to `2z` and `θ₁ z` to `2z + 1`), the star has two rays,
+the guard `+(5)(pair(πθ₀, π'θ₁))` and the output `−(3)(pair(tθ₀, t'θ₁))`: the pads are dropped. -/
+def JointStarNF (f : RawConstellation signature) (k l : Nat) (s : RawStar signature) : Prop :=
+  ∃ (π t π' t' : Term signature) (θ₀ θ₁ μ : Nat → Term signature),
+    (∃ p, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∧
+    (∃ q, f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∧
+    (∃ p, f.rayRef l p = some (LocalisedStellar.siteRay true (rootSite 0) π')) ∧
+    (∃ q, f.rayRef l q = some (LocalisedStellar.siteRay false (rootSite 1) t')) ∧
+    s.1 = 2 ∧
+    IsArrowStar (rootSite 5) (rootSite 3) s (pairTerm (Term.subst θ₀ π) (Term.subst θ₁ π'))
+      (pairTerm (Term.subst θ₀ t) (Term.subst θ₁ t')) ∧
+    (∀ z, Term.subst μ (θ₀ z) = .var (2 * z)) ∧ ∀ z, Term.subst μ (θ₁ z) = .var (2 * z + 1)
+
+/-- **A joint star of two projection stars has the joint normal form** (support; ledger S0.exec;
+the review of #493, §3), for every principal unifier of their guards and every variant: the guards
+`pair(πθ₁, y₁)` and `pair(y₂, π'θ₂)` meet (`projGuards_meet`), so the principal unifier, followed by
+some `μ`, is that meeting point, which renames the two stars apart (`jointAt_principal`); the joint
+guard is `pair(πθ₁, π'θ₂)` under the unifier, each component from its own scope. -/
+theorem jointStar_nf {f : RawConstellation signature} {k l : Nat} {s s₁ s₂ : RawStar signature}
+    {π₁ t₁ π₂ t₂ : Term signature} (ha₁ : IsArrowStar (rootSite 5) (rootSite 1) s₁ π₁ t₁)
+    (ha₂ : IsArrowStar (rootSite 5) (rootSite 1) s₂ π₂ t₂) (h₁ : ProjStarNF f false k s₁)
+    (h₂ : ProjStarNF f true l s₂) (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂))
+    (hv : s.Variant (jointStar (rootSite 5) (rootSite 3) u t₁ t₂)) : JointStarNF f k l s := by
+  obtain ⟨π, t, θ₁, y₁, μ₁, hp, hq, ha₁', hμ₁, hy₁⟩ := h₁
+  obtain ⟨π', t', θ₂, y₂, μ₂, hp', hq', ha₂', hμ₂, hy₂⟩ := h₂
+  obtain ⟨rfl, rfl⟩ := ha₁.unique ha₁'
+  obtain ⟨rfl, rfl⟩ := ha₂.unique ha₂'
+  obtain ⟨α₁, α₂, hα, hα₁, hα₂⟩ := projGuards_meet (π := π) (π' := π') hμ₁ hy₁ hμ₂ hy₂
+  obtain ⟨μ, hm₁, hm₂⟩ := jointAt_principal u hα
+  have hsolves : Term.subst (jointAt u 0) (pairTerm (Term.subst θ₁ π) (.var y₁)) =
+      Term.subst (jointAt u 1) (pairTerm (.var y₂) (Term.subst θ₂ π')) := jointAt_solves u
+  rw [subst_pairTerm, subst_pairTerm] at hsolves
+  obtain ⟨-, e₂⟩ := pairTerm_inj hsolves
+  let Θ₀ : Nat → Term signature := fun z => Term.subst (jointAt u 0) (θ₁ z)
+  let Θ₁ : Nat → Term signature := fun z => Term.subst (jointAt u 1) (θ₂ z)
+  have hguard : Term.subst (jointAt u 0) (projPair false (Term.subst θ₁ π) (.var y₁)) =
+      pairTerm (Term.subst Θ₀ π) (Term.subst Θ₁ π') := by
+    show Term.subst (jointAt u 0) (pairTerm (Term.subst θ₁ π) (.var y₁)) = _
+    rw [subst_pairTerm, e₂, SourceDualDescent.subst_subst, SourceDualDescent.subst_subst]
+  have hjs : IsArrowStar (rootSite 5) (rootSite 3) (jointStar (rootSite 5) (rootSite 3) u
+      (Term.subst θ₁ t) (Term.subst θ₂ t')) (pairTerm (Term.subst Θ₀ π) (Term.subst Θ₁ π'))
+      (pairTerm (Term.subst Θ₀ t) (Term.subst Θ₁ t')) := by
+    refine ⟨⟨0, show 0 < 2 by decide⟩, ⟨1, show 1 < 2 by decide⟩, ?_, ?_, fun i h0 h1 => ?_⟩
+    · rw [jointStar_ray_zero, hguard]
+    · rw [jointStar_ray_one, SourceDualDescent.subst_subst, SourceDualDescent.subst_subst]
+    · rcases jointStar_ray_cases u (Term.subst θ₁ t) (Term.subst θ₂ t') i with ⟨h, -⟩ | ⟨h, -⟩
+      · exact absurd (Fin.ext h) h0
+      · exact absurd (Fin.ext h) h1
+  obtain ⟨ν, hs⟩ := hjs.of_variant hv
+  have hsize : s.1 = 2 := let ⟨e, _, _⟩ := hv; e.eq_of_fin
+  have hm₀ : ∀ z, Term.subst μ (Θ₀ z) = .var (2 * z) := fun z => by
+    rw [SourceDualDescent.subst_subst, ← hα₁ z]
+    exact Term.subst_congr_hasVar _ _ fun w _ => (hm₁ w).symm
+  have hm₁' : ∀ z, Term.subst μ (Θ₁ z) = .var (2 * z + 1) := fun z => by
+    rw [SourceDualDescent.subst_subst, ← hα₂ z]
+    exact Term.subst_congr_hasVar _ _ fun w _ => (hm₂ w).symm
+  refine ⟨π, t, π', t', fun z => Term.rename ν.forward (Θ₀ z),
+    fun z => Term.rename ν.forward (Θ₁ z), fun w => μ (ν.backward w), hp, hq, hp', hq', hsize, ?_,
+    fun z => subst_inv_rename ν hm₀ z, fun z => subst_inv_rename ν hm₁' z⟩
+  rw [rename_pairTerm, rename_pairTerm, SourceDualDescent.rename_subst,
+    SourceDualDescent.rename_subst, SourceDualDescent.rename_subst,
+    SourceDualDescent.rename_subst] at hs
+  exact hs
+
+section ProdTwiceNF
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **The joint normal form names its two stars** (support; ledger S0.H3c): the guard instantiates
+both stars' guards, componentwise, and the guards of distinct stars of `f` do not unify. -/
+theorem JointStarNF.key_unique (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    {k l k' l' : Nat} {s : RawStar signature} (h : JointStarNF f k l s)
+    (h' : JointStarNF f k' l' s) : k = k' ∧ l = l' := by
+  obtain ⟨π, t, π', t', θ₀, θ₁, -, ⟨p, hp⟩, -, ⟨p', hp'⟩, -, -, ha, -⟩ := h
+  obtain ⟨ρ, τ, ρ', τ', η₀, η₁, -, ⟨r, hr⟩, -, ⟨r', hr'⟩, -, -, ha', -⟩ := h'
+  obtain ⟨e, -⟩ := ha.unique ha'
+  obtain ⟨e₁, e₂⟩ := pairTerm_inj e
+  exact ⟨Decidable.byContradiction fun hne => arrow_guards_apart hA hf hne hp hr ⟨θ₀, η₀, e₁⟩,
+    Decidable.byContradiction fun hne => arrow_guards_apart hA hf hne hp' hr' ⟨θ₁, η₁, e₂⟩⟩
+
+/-- **Every `f × f` has the joint per-key normal form** (support; ledger S0.exec; the review of
+#493, §2 and §3: "matching pairs are all ordered pairs of source keys"): for every execution of
+`f ∘ π₁` and of `f ∘ π₂` and every joint refinement of the two, whatever its principal unifiers and
+variants, each star has the joint normal form of two stars of `f`, and every ordered pair of stars
+of `f` has a star of `f × f` in its normal form. -/
+theorem prodTwice_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {F : RawConstellation signature}
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F) :
+    (∀ c, ∃ k l, JointStarNF f k l (F.starAt c)) ∧
+      ∀ k l, Occurs f k → Occurs f l → ∃ c, JointStarNF f k l (F.starAt c) := by
+  obtain ⟨G₁, G₂, hG₁, hG₂, h₁, h₂, key, -, hcov, hstar⟩ := hF
+  have n₁ := projCut_execution_nf O K hinh false hA hB hf hne hG₁
+  have n₂ := projCut_execution_nf O K hinh true hA hB hf hne hG₂
+  refine ⟨fun c => ?_, fun k l hk hl => ?_⟩
+  · obtain ⟨π₁, t₁, π₂, t₂, ha₁, ha₂, u, hv⟩ := hstar c
+    obtain ⟨k, hk⟩ := n₁.1 (key c).1
+    obtain ⟨l, hl⟩ := n₂.1 (key c).2
+    exact ⟨k, l, jointStar_nf ha₁ ha₂ hk hl u hv⟩
+  · obtain ⟨o₁, ho₁⟩ := n₁.2 k hk
+    obtain ⟨o₂, ho₂⟩ := n₂.2 l hl
+    obtain ⟨π₁, t₁, ha₁⟩ := h₁ o₁
+    obtain ⟨π₂, t₂, ha₂⟩ := h₂ o₂
+    have hunif : LocalisedStellar.Unifiable π₁ π₂ := by
+      obtain ⟨π, t, θ₁, y₁, μ₁, -, -, ha₁', hμ₁, hy₁⟩ := ho₁
+      obtain ⟨π', t', θ₂, y₂, μ₂, -, -, ha₂', hμ₂, hy₂⟩ := ho₂
+      obtain ⟨rfl, -⟩ := ha₁.unique ha₁'
+      obtain ⟨rfl, -⟩ := ha₂.unique ha₂'
+      obtain ⟨α₁, α₂, hα, -, -⟩ := projGuards_meet (π := π) (π' := π') hμ₁ hy₁ hμ₂ hy₂
+      exact ⟨α₁, α₂, hα⟩
+    obtain ⟨c, hc⟩ := hcov o₁ o₂ π₁ t₁ π₂ t₂ ha₁ ha₂ hunif
+    obtain ⟨π₁', t₁', π₂', t₂', ha₁', ha₂', u, hv⟩ := hstar c
+    rw [hc] at ha₁' ha₂'
+    exact ⟨c, jointStar_nf ha₁' ha₂' ho₁ ho₂ u hv⟩
+
+end ProdTwiceNF
+
 end TranscendentalSyntax.MLL.CaseTyped
