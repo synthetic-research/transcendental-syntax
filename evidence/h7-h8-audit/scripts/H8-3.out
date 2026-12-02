@@ -1,0 +1,22 @@
+Python 3.14.0
+
+## Right-comb codes D_n
+n = 0: ambient values 1; patterns 2; distinct instance sets 1; instance sets avoiding j_n 0 (all singletons)
+n = 1: ambient values 2; patterns 5; distinct instance sets 3; instance sets avoiding j_n 1 (all singletons)
+n = 2: ambient values 3; patterns 8; distinct instance sets 5; instance sets avoiding j_n 2 (all singletons)
+n = 3: ambient values 4; patterns 11; distinct instance sets 7; instance sets avoiding j_n 3 (all singletons)
+n = 4: ambient values 5; patterns 14; distinct instance sets 9; instance sets avoiding j_n 4 (all singletons)
+n = 5: ambient values 6; patterns 17; distinct instance sets 11; instance sets avoiding j_n 5 (all singletons)
+n = 6: ambient values 7; patterns 20; distinct instance sets 13; instance sets avoiding j_n 6 (all singletons)
+n = 7: ambient values 8; patterns 23; distinct instance sets 15; instance sets avoiding j_n 7 (all singletons)
+every instance set with more than one element contains j_n (n = 0..7): True; every nonsingleton instance set is a suffix of the value list: True; every instance set inside S_n is a singleton: True; classes of typed points inside S_n equal n for every n: True
+
+## Function-composition triples, cardinalities 0..3
+composable pairs (f, g) over all (m, n, p): 1678; failures of g+ f+ = (g f)+: 0
+arrows 0 -> n: [1, 1, 1, 1]; arrows m -> 0 for m > 0: [0, 0, 0]; reserve-and-valid-preserving ambient functions biject with functions S_m -> S_n: True
+
+## Comparison with H8-3 as posted
+OK       right-comb suffix pattern property n = 0..7: reported True; computed True
+OK       function-composition triples for cardinalities 0..3: reported 1678; computed 1678
+OK       composition preserved: reported 0; computed 0
+OK       one arrow from 0 to any n; none from m > 0 to 0: reported [[1, 1, 1, 1], [0, 0, 0]]; computed [[1, 1, 1, 1], [0, 0, 0]]

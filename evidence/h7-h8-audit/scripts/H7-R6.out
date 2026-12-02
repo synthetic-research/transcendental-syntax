@@ -1,0 +1,30 @@
+Python 3.14.0
+
+## Observable point classes of 2^n, by brute force over patterns
+n = 1 (right-nested): patterns 5; distinct instance sets 3
+n = 2 (right-nested): patterns 31; distinct instance sets 10
+n = 3 (right-nested): patterns 215; distinct instance sets 37
+n = 4 (right-nested): patterns 1683; distinct instance sets 151
+n = 3 ((2x2)x2): patterns 215; distinct instance sets 37; the same sets as right-nested: True
+n = 4 ((2x2)x(2x2)): patterns 1710; distinct instance sets 151; the same sets as right-nested: True
+
+## Closed formulas and the normal form
+sum_k C(n,k) 2^(n-k) Bell(k) = Bell(n+2) - Bell(n+1) for n = 0..12: True; values n = 1..6: [3, 10, 37, 151, 674, 3263]
+for n = 1..4 the normal forms (C0, C1, partition) give exactly the brute-force instance sets, one each: True
+2 x 2: singletons 4; two-element sets [[(0, 0), (0, 1)], [(0, 0), (1, 0)], [(0, 0), (1, 1)], [(0, 1), (1, 1)], [(1, 0), (1, 1)]]; four-element sets 1; anti-diagonal present: False
+
+## R6d's protocol against every class
+n = 1: classes 3; worst queries 2; the note's bound 2; information lower bound 2; within the bound: True
+n = 2: classes 10; worst queries 5; the note's bound 6; information lower bound 4; within the bound: True
+n = 3: classes 37; worst queries 9; the note's bound 12; information lower bound 6; within the bound: True
+n = 4: classes 151; worst queries 13; the note's bound 17; information lower bound 8; within the bound: True
+n = 5: classes 674; worst queries 18; the note's bound 26; information lower bound 10; within the bound: True
+n = 6: classes 3263; worst queries 23; the note's bound 32; information lower bound 12; within the bound: True
+the protocol recovers every class exactly and stays within the bound (n = 1..6): True
+n = 16: bound 107; singleton enumeration 65536
+
+## Comparison with H7-R6 as posted
+OK       N_1, N_2, N_3: reported [3, 10, 37]; computed [3, 10, 37]
+OK       2 x 2: 4 singleton, 4 edges, diagonal, square: reported [4, 5, 1]; computed [4, 5, 1]
+OK       formula identity: reported True; computed True
+OK       n = 16: 107 queries vs 65,536: reported [107, 65536]; computed [107, 65536]

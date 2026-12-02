@@ -1,0 +1,54 @@
+Python 3.14.0
+
+ambient ground values at T = D x (D x D): 27
+guard instance-set sizes [9, 9, 9, 3]; union 21 distinct values; complement 6: [('0', '0', '0'), ('0', '0', '1'), ('0', '1', '0'), ('0', '1', '1'), ('1', '0', '0'), ('1', '0', '1')]
+valid codes (e,a,z in {0,1}, e*a = 0): 6; equal to the guards' complement: True
+
+## Pattern census at T
+* variables at every sort (1, 1+1, D, DxD, T) [my reading]: constructor shapes 521; patterns 814; guard comparisons 3256; admitted 90 (84 with used variables); rejected 724; all admitted singleton: True; 'disjoint from all guards iff all instances valid' holds for every pattern: True; distinct instance sets of admitted patterns (classes): 6, with [15, 15, 15, 15, 15, 15] patterns each; distinct instance sets of all patterns: 157; nonsingleton instance sets with no reserve j: 0
+* no variables at the unit sort: constructor shapes 131; patterns 163; guard comparisons 652; admitted 6 (0 with used variables); rejected 157; all admitted singleton: True; 'disjoint from all guards iff all instances valid' holds for every pattern: True; distinct instance sets of admitted patterns (classes): 6, with [1, 1, 1, 1, 1, 1] patterns each; distinct instance sets of all patterns: 157; nonsingleton instance sets with no reserve j: 0
+* no variables at 1 or 1+1: constructor shapes 69; patterns 82; guard comparisons 328; admitted 6 (0 with used variables); rejected 76; all admitted singleton: True; 'disjoint from all guards iff all instances valid' holds for every pattern: True; distinct instance sets of admitted patterns (classes): 6, with [1, 1, 1, 1, 1, 1] patterns each; distinct instance sets of all patterns: 77; nonsingleton instance sets with no reserve j: 0
+* variables at D only: constructor shapes 64; patterns 77; guard comparisons 308; admitted 6 (0 with used variables); rejected 71; all admitted singleton: True; 'disjoint from all guards iff all instances valid' holds for every pattern: True; distinct instance sets of admitted patterns (classes): 6, with [1, 1, 1, 1, 1, 1] patterns each; distinct instance sets of all patterns: 77; nonsingleton instance sets with no reserve j: 0
+
+## Lift-table law, C2 (16 binary candidates (e, a, z0, z1))
+candidates 16; valid as homomorphisms theta -> (e*theta, z_theta) into E_a: 6: [(0, 0, 0, 0), (0, 0, 0, 1), (0, 1, 0, 0), (0, 1, 0, 1), (1, 0, 0, 0), (1, 0, 0, 1)]
+alternative reading (z0 = 0 and generator lift squares to identity): 6; same set: True
+valid (e, a, z1) equal to the six valid codes (e, a, z): True
+
+## Closed-row compatibility (H8-14c)
+F rows 6; G rows 8; compatible row-index pairs 6; counts over (e,a) = (0,0),(0,1),(1,0),(1,1): [2, 2, 2, 0]
+
+## Cyclic generator checks (E_a over C_n, carry cocycle)
+n = 2: candidates (eps, a, z) 8; valid 6; full-table homomorphism counts by (eps, a): {(0, 0): 2, (0, 1): 2, (1, 0): 2, (1, 1): 0}
+n = 3: candidates (eps, a, z) 18; valid 12; full-table homomorphism counts by (eps, a): {(0, 0): 3, (0, 1): 3, (0, 2): 3, (1, 0): 3, (1, 1): 0, (1, 2): 0}
+n = 4: candidates (eps, a, z) 32; valid 20; full-table homomorphism counts by (eps, a): {(0, 0): 4, (0, 1): 4, (0, 2): 4, (0, 3): 4, (1, 0): 4, (1, 1): 0, (1, 2): 0, (1, 3): 0}
+n = 5: candidates (eps, a, z) 50; valid 30; full-table homomorphism counts by (eps, a): {(0, 0): 5, (0, 1): 5, (0, 2): 5, (0, 3): 5, (0, 4): 5, (1, 0): 5, (1, 1): 0, (1, 2): 0, (1, 3): 0, (1, 4): 0}
+generator criterion agrees with a*eps = 0 mod n everywhere: True; full-table counts are n when a*eps = 0 mod n and 0 otherwise: True
+
+## Axis-aligned cylinders at T and covers of the invalid values
+cylinders 64 (all nonempty); safe (no valid code inside) 40; invalid values 21
+candidate covers of size 1,2,3,4: [40, 780, 9880, 91390]; covers found: 1
+  cover: ['11*', 'j**', '*j*', '**j']
+the only cover is the four displayed guards: True
+every cylinder containing two of the witnesses [('j', '0', '0'), ('0', 'j', '0'), ('0', '0', 'j'), ('1', '1', '0')] contains (0,0,0): True
+
+## Comparison with H8-14 as posted
+OK       patterns enumerated: reported 814; computed 814
+OK       guard-disjointness comparisons: reported 3256; computed 3256
+OK       admitted patterns: reported 90; computed 90
+OK       admitted with used variables: reported 84; computed 84
+OK       rejected patterns: reported 724; computed 724
+OK       all admitted singleton: reported True; computed True
+OK       guard membership iff all instances valid: reported True; computed True
+OK       ground ambient: reported 27; computed 27
+OK       guard sizes: reported [9, 9, 9, 3]; computed [9, 9, 9, 3]
+OK       union of guards (H8-14b): reported 21; computed 21
+OK       admissible triples: reported 6; computed 6
+OK       lift-table candidates valid (of 16): reported 6; computed 6
+OK       closed-row compatible pairs: reported 6; computed 6
+OK       closed-row counts: reported [2, 2, 2, 0]; computed [2, 2, 2, 0]
+OK       cyclic candidates n=2..5: reported [8, 18, 32, 50]; computed [8, 18, 32, 50]
+OK       cyclic agreement with a*eps = 0 mod n: reported True; computed True
+OK       safe cylinders: reported 40; computed 40
+OK       cover candidates sizes 1..4: reported [40, 780, 9880, 91390]; computed [40, 780, 9880, 91390]
+OK       covers of size <= 4: reported 1; computed 1

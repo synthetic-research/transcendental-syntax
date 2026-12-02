@@ -1,0 +1,24 @@
+Python 3.14.0
+
+## R13d: the monodromy test
+chords 1, degree 1: voltage assignments 1; connected covers 1
+chords 1, degree 2: voltage assignments 2; connected covers 1
+chords 1, degree 3: voltage assignments 6; connected covers 2
+chords 1, degree 4: voltage assignments 24; connected covers 6
+chords 2, degree 1: voltage assignments 1; connected covers 1
+chords 2, degree 2: voltage assignments 4; connected covers 3
+chords 2, degree 3: voltage assignments 36; connected covers 26
+chords 2, degree 4: voltage assignments 576; connected covers 426
+chords 3, degree 1: voltage assignments 1; connected covers 1
+chords 3, degree 2: voltage assignments 8; connected covers 7
+chords 3, degree 3: voltage assignments 216; connected covers 194
+chords 3, degree 4: voltage assignments 13824; connected covers 12858
+for every connected cover and every root occurrence s: all chords fix s iff d = 1: True
+
+## R13a: a connected k-sheet cover for every k
+one chord permuted cyclically, the others sheetwise, k = 1..8: connected: True
+
+## R13b: agreement coherence on the triangle
+equality triangle, d = 1..4: correct decorations [2, 2, 2, 2]; coherent ones [2, 2, 2, 2]
+disequality triangle, d = 1..4: correct decorations [0, 2, 0, 2]; coherent ones [0, 0, 0, 0]
+base solutions: {'equality': 2, 'disequality': 0}; coherent decorations exist at some degree iff the base is solvable: True

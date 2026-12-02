@@ -1,0 +1,30 @@
+Python 3.14.0
+
+## Cyclic extensions with carry cocycles
+(G, K, c) = (C2, C2, 0): cocycle triples 8; |E| = 4, associativity triples 64; weak sections 2; Q objects 2, arrows 8 (composition closed True, identities True, translation closed True, translation laws True); strictified section objects 4; modifications 16; isomorphism classes of section objects 2; automorphism group sizes [2]
+(G, K, c) = (C2, C2, 1): cocycle triples 8; |E| = 4, associativity triples 64; weak sections 0; Q objects 2, arrows 8 (composition closed True, identities True, translation closed True, translation laws True); strictified section objects 0; modifications 0; isomorphism classes of section objects 0; automorphism group sizes []
+(G, K, c) = (C3, C3, 0): cocycle triples 27; |E| = 9, associativity triples 729; weak sections 3; Q objects 3, arrows 27 (composition closed True, identities True, translation closed True, translation laws True); strictified section objects 9; modifications 81; isomorphism classes of section objects 3; automorphism group sizes [3]
+(G, K, c) = (C3, C3, 1): cocycle triples 27; |E| = 9, associativity triples 729; weak sections 0; Q objects 3, arrows 27 (composition closed True, identities True, translation closed True, translation laws True); strictified section objects 0; modifications 0; isomorphism classes of section objects 0; automorphism group sizes []
+(G, K, c) = (C2, C3, 1): cocycle triples 8; |E| = 6, associativity triples 216; weak sections 1; Q objects 2, arrows 12 (composition closed True, identities True, translation closed True, translation laws True); strictified section objects 2; modifications 12; isomorphism classes of section objects 1; automorphism group sizes [3]
+
+## H8-9c: coherence labels on the regular representable of BC2
+normalised coherence tables b: 2 (of 16 tables); so the strictified fibre has 2 objects against 1 for the reindexed family
+
+## H8-4 interchange, rerun
+C2: automorphisms 1; 2-cells 2; interchange comparisons 16 (failures 0)
+C3: automorphisms 2; 2-cells 6; interchange comparisons 324 (failures 0)
+S3: automorphisms 6; 2-cells 36; interchange comparisons 46656 (failures 0)
+
+## Comparison with H8-9 as posted
+OK       weak section counts: reported [2, 0, 3, 0, 1]; computed [2, 0, 3, 0, 1]
+OK       strictified section-object counts: reported [4, 0, 9, 0, 2]; computed [4, 0, 9, 0, 2]
+OK       modification counts: reported [16, 0, 81, 0, 12]; computed [16, 0, 81, 0, 12]
+OK       cocycle law on all n^3 triples, associativity on all |E|^3 triples (the note gives no numbers): reported True; computed True
+OK       translation laws, closure and composition on Q hold: reported True; computed True
+OK       C4 fixture: Q objects, arrows (H8-9e): reported [2, 8]; computed [2, 8]
+OK       split C2 case: 4 section objects in 2 isomorphism classes, automorphism groups of order 2 (H8-9e): reported [4, 2]; computed [4, 2]
+OK       H8-9c: two coherence possibilities: reported 2; computed 2
+OK       H8-4 interchange comparisons C2, C3, S3: reported [16, 324, 46656]; computed [16, 324, 46656]
+OK       automorphisms: reported [1, 2, 6]; computed [1, 2, 6]
+OK       cells: reported [2, 6, 36]; computed [2, 6, 36]
+OK       interchange holds: reported 0; computed 0

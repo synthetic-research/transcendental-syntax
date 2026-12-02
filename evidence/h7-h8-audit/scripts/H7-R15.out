@@ -1,0 +1,22 @@
+Python 3.14.0
+
+## Hall's criterion against brute force
+domains 8; ordered families by length [8, 64, 512, 4096]; total 4680; feasible 300; disagreements 0
+
+## Boolean uses, correlation, counts
+two Boolean requests at one role: 2 allocations [('a', 'b'), ('b', 'a')]; three: 0
+anti-diagonal branch: outputs [('a', 'b'), ('b', 'a')]; footprints 1 distinct
+joint relation rows 2; product of marginals rows 4; spurious rows [('a', ['r_b']), ('b', ['r_a'])]; continuation (demand a, consume r_a) admitted by the joint relation: False; by the marginals: True
+unit output with q != w: assignments 2; distinct (boundary, footprint) records 1
+
+## Extra: h_! is multiplicative; the 3-colouring reduction
+relabelling maps tested 35; h_!(e_U e_V) = h_!(e_U) h_!(e_V) for all U, V: True
+labelled graphs on 1..4 vertices 75; allocation exists iff 3-colourable: True
+
+## Comparison with H7-R15 as posted
+OK       ordered domain families of length 1..4 on 3 values: reported 4680; computed 4680
+OK       Hall criterion agrees with brute force: reported 0; computed 0
+OK       two Boolean uses feasible, three not: reported [True, False]; computed [True, False]
+OK       joint correlation: marginals admit a spurious pair, joint relation does not: reported [True, False]; computed [True, False]
+OK       assignments vs admitted branch records: reported [2, 1]; computed [2, 1]
+OK       anti-diagonal outputs (R15c): reported [('a', 'b'), ('b', 'a')]; computed [('a', 'b'), ('b', 'a')]

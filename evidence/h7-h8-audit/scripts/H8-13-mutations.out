@@ -1,0 +1,6 @@
+Python 3.14.0
+failed checks per fixture (unmutated: 0 everywhere)
+  A: cocycle term dropped from e: (2,0): 0; (2,1): 112; (3,0): 0; (3,1): 7290; twisted: 31488
+  B: sign of the label flipped in e: (2,0): 0; (2,1): 0; (3,0): 0; (3,1): 9234; twisted: 0
+  C: cochain term dropped from C_e: (2,0): 0; (2,1): 128; (3,0): 0; (3,1): 8748; twisted: 39936
+  D: cocycle term dropped from C_e: (2,0): 0; (2,1): 96; (3,0): 0; (3,1): 5832; twisted: 37888

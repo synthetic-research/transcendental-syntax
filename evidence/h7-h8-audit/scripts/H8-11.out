@@ -1,0 +1,36 @@
+Python 3.14.0
+
+## Fixture 1: V = B^2 C3, fibre BC3, W = BS3
+functors (homomorphisms C3 -> S3): 3; natural transformations: 18
+isomorphism classes of functors: 2; transformations by (source, target): [((0, 0), 6), ((1, 1), 3), ((1, 2), 3), ((2, 1), 3), ((2, 2), 3)]
+fibre sizes Fix(im q) on three letters plus one fixed value: [4, 1, 1]
+eps = 0: U 1-cells 18; U cells 54; vertical closure 162 (failures 0); horizontal closure 972 (failures 0); evaluation comparisons 162 (failures 0); global names 3
+   decoder transport, candidate readings: (A) m carries Fix(q) into Fix(r): 36; (B) 2-cell-related m, n agree on Fix(q): 108; A + B = 144; (C) 18 transformations x 4 points x 2 directions = 144; failures 0
+eps = 1: U 1-cells 18; U cells 54; vertical closure 162 (failures 0); horizontal closure 972 (failures 0); evaluation comparisons 162 (failures 0); global names 1
+   decoder transport, candidate readings: (A) m carries Fix(q) into Fix(r): 36; (B) 2-cell-related m, n agree on Fix(q): 108; A + B = 144; (C) 18 transformations x 4 points x 2 directions = 144; failures 0
+
+## Fixture 2: weak cocycle on C2
+cocycle law on 8 triples holds for a = 0 and a = 1; candidate normalised cochains 2; trivialisations: a = 0: 2; a = 1: 0
+
+## Fixture 3: V = W = B^2 C2, fibre BC2
+(eps, r) = (0, 0): total cells 8; horizontal closure comparisons 64 (failures 0); name action theta -> r*theta additive and landing in the total: True
+(eps, r) = (0, 1): total cells 8; horizontal closure comparisons 64 (failures 0); name action theta -> r*theta additive and landing in the total: True
+(eps, r) = (1, 0): total cells 8; horizontal closure comparisons 64 (failures 0); name action theta -> r*theta additive and landing in the total: True
+(eps, r) = (1, 1): total cells 8; horizontal closure comparisons 64 (failures 0); name action theta -> r*theta additive and landing in the total: True
+
+## Comparison with H8-11 as posted
+OK       functors C3 -> S3: reported 3; computed 3
+OK       transformations: reported 18; computed 18
+OK       U cells per eps: reported [54, 54]; computed [54, 54]
+OK       vertical closure per eps: reported [162, 162]; computed [162, 162]
+OK       horizontal closure per eps: reported [972, 972]; computed [972, 972]
+OK       evaluation comparisons per eps: reported [162, 162]; computed [162, 162]
+OK       decoder transport comparisons per eps (reading A + B): reported [144, 144]; computed [144, 144]
+OK       decoder transport comparisons per eps (reading C): reported [144, 144]; computed [144, 144]
+OK       global names, eps = 0 vs 1: reported [3, 1]; computed [3, 1]
+OK       fibre sizes: reported [4, 1, 1]; computed [4, 1, 1]
+OK       weak cocycle triples: reported 8; computed 8
+OK       trivialisations trivial / nontrivial: reported [2, 0]; computed [2, 0]
+OK       higher C2 fixture: total cells per (eps, r): reported [8, 8, 8, 8]; computed [8, 8, 8, 8]
+OK       higher C2 fixture: horizontal closure comparisons per (eps, r): reported [64, 64, 64, 64]; computed [64, 64, 64, 64]
+OK       all assertions pass: reported 0; computed 0

@@ -1,0 +1,28 @@
+Python 3.14.0
+
+## Scalar functoriality, two keys
+footprint families 16; comparisons (pairs x grades 0..4) 1280; failures 0
+
+## Plain binary relations on two values
+relations 16; comparisons (pairs x grades 0..3) 1024; failures 0
+
+## Cutoff witness for T_N
+N = 2: Z reached by T_N(delta) after delta: True; by delta after delta: False (the intermediate would need 4 empty blocks, more than N)
+N = 3: Z reached by T_N(delta) after delta: True; by delta after delta: False (the intermediate would need 9 empty blocks, more than N)
+N = 4: Z reached by T_N(delta) after delta: True; by delta after delta: False (the intermediate would need 16 empty blocks, more than N)
+
+## Extra: both digging routes on every input and target, one-point A
+N = 1: |T A|, |T^2 A|, |T^3 A| = 2, 3, 4; pairs via T(delta).delta 4; via delta.delta 4; only the first 0; only the second 0; routes equal: True
+N = 2: |T A|, |T^2 A|, |T^3 A| = 3, 10, 66; pairs via T(delta).delta 33; via delta.delta 21; only the first 12; only the second 0; routes equal: False
+
+## Extra: R17c
+nonzero grades of a scalar = 0..(largest set of pairwise disjoint footprints), or all grades if the empty footprint is present: holds for all 16 families: True
+diagonal naturality on x -> a or b: M_2 R after d_2 gives [('a', 'a'), ('a', 'b'), ('b', 'b')]; d_2 after R gives [('a', 'a'), ('b', 'b')]; equal: False
+diagonal naturality on the unit with footprint {r}: left has 0 rows, right has 1
+
+## Comparison with H7-R17 as posted
+OK       scalar functoriality comparisons: reported 1280; computed 1280
+OK       scalar functoriality holds: reported 0; computed 0
+OK       plain relation comparisons: reported 1024; computed 1024
+OK       plain relation functoriality holds: reported 0; computed 0
+OK       cutoff witness N = 2, 3, 4: first route reaches Z, second does not: reported [(True, False), (True, False), (True, False)]; computed [(True, False), (True, False), (True, False)]

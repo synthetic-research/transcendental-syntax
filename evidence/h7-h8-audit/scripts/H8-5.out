@@ -1,0 +1,27 @@
+Python 3.14.0
+
+## Table / regularity census
+trivial: order 1; ambient tables 1; regular guards 0 (n(n-1)^2 = 0); tables admitted by the regular guards 1, and 'admitted iff a left translation' holds for every ambient table: True; automorphisms 1; endpoint pairs 1; cells in total 1; cells at (id, id) 1 (centre has order 1); max guards per pair 0 (deduplicated) / 0 (one per failing (a, h)); admitted = naturality formula for every pair: True; all mixed pairs empty: True; candidate (table, pair) combinations 1
+C2: order 2; ambient tables 4; regular guards 2 (n(n-1)^2 = 2); tables admitted by the regular guards 2, and 'admitted iff a left translation' holds for every ambient table: True; automorphisms 1; endpoint pairs 1; cells in total 2; cells at (id, id) 2 (centre has order 2); max guards per pair 2 (deduplicated) / 2 (one per failing (a, h)); admitted = naturality formula for every pair: True; all mixed pairs empty: True; candidate (table, pair) combinations 4
+C3: order 3; ambient tables 27; regular guards 12 (n(n-1)^2 = 12); tables admitted by the regular guards 3, and 'admitted iff a left translation' holds for every ambient table: True; automorphisms 2; endpoint pairs 4; cells in total 6; cells at (id, id) 3 (centre has order 3); max guards per pair 15 (deduplicated) / 18 (one per failing (a, h)); admitted = naturality formula for every pair: True; all mixed pairs empty: True; candidate (table, pair) combinations 108
+S3: order 6; ambient tables 46656; regular guards 150 (n(n-1)^2 = 150); tables admitted by the regular guards 6, and 'admitted iff a left translation' holds for every ambient table: True; automorphisms 6; endpoint pairs 36; cells in total 36; cells at (id, id) 1 (centre has order 1); max guards per pair 155 (deduplicated) / 168 (one per failing (a, h)); admitted = naturality formula for every pair: True; all mixed pairs empty: False; candidate (table, pair) combinations 1679616
+
+## Minimal C2 fixture
+minimal C2 fixture: patterns at B x B 31; admitted 10; their instance sets [(('0', '1'),), (('1', '0'),)]; generic tuple (v, w) rejected: True; diagonal (v, v) rejected: True
+graph probes true of both translations: positive 0; negative 0
+
+## Extra (not claimed as run by the note): variable endpoints, H8-5c
+C2: triples of tables 64; admitted by constraints 1-4: 2; triples (f, g, L_a) with a natural: 2
+C3: triples of tables 19683; admitted by constraints 1-4: 6; triples (f, g, L_a) with a natural: 6
+
+## Comparison with H8-5 as posted
+OK       C2: ambient tables, regular guards, admitted cells: reported [4, 2, 2]; computed [4, 2, 2]
+OK       C3: tables, regular guards, endpoint pairs, cells, max guards per pair: reported [27, 12, 4, 6, 15]; computed [27, 12, 4, 6, 15]
+OK       C3: mixed endpoints empty: reported True; computed True
+OK       S3: tables, regular guards, endpoint pairs, cells, max guards per pair: reported [46656, 150, 36, 36, 155]; computed [46656, 150, 36, 36, 155]
+OK       S3 candidate triples: reported 1679616; computed 1679616
+OK       admitted tables agree with the naturality formula; regularity on all ambient tables: reported True; computed True
+OK       minimal C2 fixture: identity (0,1) and swap (1,0) admitted: reported [(('0', '1'),), (('1', '0'),)]; computed [(('0', '1'),), (('1', '0'),)]
+OK       generic tuple and diagonal rejected: reported [True, True]; computed [True, True]
+OK       no positive / no negative graph probe true of both translations: reported [0, 0]; computed [0, 0]
+extra: variable-endpoint constraints admit exactly the triples (f, g, L_a) for C2 and C3: [True, True]

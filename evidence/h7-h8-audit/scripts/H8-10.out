@@ -1,0 +1,23 @@
+Python 3.14.0
+
+relations R: 16; relations S: 16; parameter candidates 4608 (valid 1152)
+Pi membership comparisons 41472; Sigma comparisons 18432; lambda/app padding round trips 1280
+valid empty-domain Pi cases 128; valid parameter cases with an active empty codomain 304
+names (R, rho, beta): 362; with the 16 relations S: 5792; comparisons over (R, rho, beta, sigma, tau): 5792; over (R, S, rho, beta, sigma, tau): 92672
+discrete identity: refl instances (R, v, a) 32; admitted path codes (R, v, a, b, *) 32
+C2 extensions (a = 0, 1): associativity triples [64, 64]; splittings [2, 0]
+failed assertions: 0
+
+## Comparison with H8-10 as posted
+OK       relations R and S: reported [16, 16]; computed [16, 16]
+OK       parameter candidates: reported 4608; computed 4608
+OK       Pi membership comparisons: reported 41472; computed 41472
+OK       Sigma comparisons: reported 18432; computed 18432
+OK       lambda/app padding round trips: reported 1280; computed 1280
+OK       valid empty-domain Pi cases: reported 128; computed 128
+OK       valid parameter cases with active empty codomain: reported 304; computed 304
+OK       comparisons across names and two substitutions: reported 92672; computed 92672
+OK       discrete identity path/refl instances: reported 32; computed 32
+OK       C2 associativity triples each: reported [64, 64]; computed [64, 64]
+OK       C2 splittings split / nonsplit: reported [2, 0]; computed [2, 0]
+OK       all assertions passed: reported 0; computed 0

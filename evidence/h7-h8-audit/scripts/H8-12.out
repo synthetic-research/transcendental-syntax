@@ -1,0 +1,29 @@
+Python 3.14.0
+
+## First script: C2 x C2
+free bits 9; candidates 512; cocycles 16
+normal forms 8; triples (a, m, t) hit 8; original tables per normal form [2, 2, 2, 2, 2, 2, 2, 2]
+normalised 1-cochains 8; distinct coboundaries 2; the two cocycles over each normal form differ by a nonzero coboundary: True
+table decompositions a*x*y + m*g*y + t*g*h hold: True; reconstructions c = c_N + delta b hold: True; N idempotent: True
+cohomology classes among the cocycles: 8 (so H^2(C2 x C2; C2) has 8 elements); each class has exactly one normal form: True; distinct normal forms are never cohomologous: True
+normalisation/substitution comparisons (cocycles x factorwise homomorphisms): 64; failures 0
+   (with base-only substitutions sigma+ = sigma x id the count would be 32)
+
+## Second script: the higher context B^2 C2 with fibre BC2
+(eps, a) = (0, 0): extension associativity triples 64 (all hold); splittings of E_a -> C2: 2; normalised actions tested 4; valid 2
+(eps, a) = (0, 1): extension associativity triples 64 (all hold); splittings of E_a -> C2: 0; normalised actions tested 4; valid 2
+(eps, a) = (1, 0): extension associativity triples 64 (all hold); splittings of E_a -> C2: 2; normalised actions tested 4; valid 2
+(eps, a) = (1, 1): extension associativity triples 64 (all hold); splittings of E_a -> C2: 0; normalised actions tested 4; valid 0
+
+## Comparison with H8-12 as posted
+OK       normal-unit 2-cochain candidates: reported 512; computed 512
+OK       cocycles: reported 16; computed 16
+OK       normal forms (triples): reported 8; computed 8
+OK       original tables per triple: reported [2, 2, 2, 2, 2, 2, 2, 2]; computed [2, 2, 2, 2, 2, 2, 2, 2]
+OK       distinct coboundaries: reported 2; computed 2
+OK       decomposition and reconstruction assertions pass: reported True; computed True
+OK       normalisation/substitution comparisons: reported 64; computed 64
+OK       normalisation/substitution comparisons pass: reported 0; computed 0
+OK       extension associativity triples per (eps, a): reported [64, 64, 64, 64]; computed [64, 64, 64, 64]
+OK       splittings, a = 0 vs a = 1: reported [2, 0]; computed [2, 0]
+OK       valid actions for (eps,a) = (0,0),(0,1),(1,0),(1,1): reported [2, 2, 2, 0]; computed [2, 2, 2, 0]

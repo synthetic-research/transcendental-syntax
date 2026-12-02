@@ -1,0 +1,22 @@
+Python 3.14.0
+
+## Replay of the H8-5 census
+trivial: automorphisms 1; regular guards 0; regular tables 1; total cells 1
+C2: automorphisms 1; regular guards 2; regular tables 2; total cells 2
+C3: automorphisms 2; regular guards 12; regular tables 3; total cells 6
+S3: automorphisms 6; regular guards 150; regular tables 6; total cells 36
+
+## P(B^2 C2)
+2-cells 8; vertical composites checked 32; horizontal composites checked 64; closure or additivity failures 0; the 2-action vanishes on the diagonal: True
+lifts of the endpoint 2-cell (0,1) from the square 0: 1, with target [1]; in the strict-square version: 0
+candidate normalised section actions 2; valid [(0, 1)]
+
+## Comparison with H8-6 as posted
+OK       automorphisms (trivial, C2, C3, S3): reported [1, 1, 2, 6]; computed [1, 1, 2, 6]
+OK       regular guards: reported [0, 2, 12, 150]; computed [0, 2, 12, 150]
+OK       regular tables: reported [1, 2, 3, 6]; computed [1, 2, 3, 6]
+OK       total cells: reported [1, 2, 6, 36]; computed [1, 2, 6, 36]
+OK       P(B^2 C2) 2-cells: reported 8; computed 8
+OK       vertical/horizontal closure and additive 2-action hold: reported 0; computed 0
+OK       unique lift of (0,1) from 0: reported 1; computed 1
+OK       both candidate section actions enumerated; unique valid one: reported [2, [(0, 1)]]; computed [2, [(0, 1)]]

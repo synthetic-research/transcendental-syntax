@@ -1,0 +1,29 @@
+Python 3.14.0
+
+## Cyclic sources and targets
+C2 -> C2: homs 2; additivity checks per e 8 (failures 0); global homs e = 0: 2, e = 1: 1; independent count 2, 1
+C2 -> C3: homs 1; additivity checks per e 4 (failures 0); global homs e = 0: 1, e = 1: 1; independent count 1, 1
+C3 -> C2: homs 1; additivity checks per e 9 (failures 0); global homs e = 0: 1, e = 1: 1; independent count 1, 1
+C3 -> C3: homs 3; additivity checks per e 27 (failures 0); global homs e = 0: 3, e = 1: 1; independent count 3, 1
+C3 -> S3: homs 3; modifications 18; per e: naturality checks 54, additivity checks 27, total 81 (failures 0); global homs e = 0: 3, e = 1: 1
+
+## Reruns
+H8-7 rerun: congruence comparisons 2040 (failures 0); hom-cardinality |T|^|S| holds: True; ambient tables fixed by the swap: 0
+   total of A_0: 2-cells 4; vertical closure checks 8; horizontal closure checks 16; failures 0; (pi_1, pi_2) orders (2, 2)
+   total of A_1: 2-cells 4; vertical closure checks 8; horizontal closure checks 16; failures 0; (pi_1, pi_2) orders (1, 1)
+H8-6 rerun: path 2-cells 8; lifts of the endpoint 2-cell (0,1) from the square 0: [((0, 0, 1), 'to', 1)]; lifts in the strict-square version: 0; normalised sections for the 2-action xi - zeta: [(0, 1)]; for the zero 2-action: [(0, 0)]
+
+## Comparison with H8-8 as posted
+OK       additivity checks per e (C2->C2, C2->C3, C3->C2, C3->C3): reported [8, 4, 9, 27]; computed [8, 4, 9, 27]
+OK       global hom counts at e = 0: reported [2, 1, 1, 3]; computed [2, 1, 1, 3]
+OK       global hom counts at e = 1: reported [1, 1, 1, 1]; computed [1, 1, 1, 1]
+OK       C3 -> S3 homs, modifications: reported [3, 18]; computed [3, 18]
+OK       C3 -> S3 naturality/additivity checks per e (my split 54 + 27): reported 81; computed 81
+OK       C3 -> S3 global count e = 0, e = 1: reported [3, 1]; computed [3, 1]
+OK       H8-7's restriction-congruence comparisons: reported 2040; computed 2040
+OK       comprehension totals: 2-cells each: reported [4, 4]; computed [4, 4]
+OK       vertical / horizontal closure checks: reported [8, 16]; computed [8, 16]
+OK       pi orders e = 0, e = 1: reported [(2, 2), (1, 1)]; computed [(2, 2), (1, 1)]
+OK       H8-6 path 2-cells: reported 8; computed 8
+OK       unique lift of (0,1) from 0, to 1: reported [1, [1]]; computed [1, [1]]
+OK       normalised sections zero-action / (xi - zeta)-action: reported [[(0, 0)], [(0, 1)]]; computed [[(0, 0)], [(0, 1)]]

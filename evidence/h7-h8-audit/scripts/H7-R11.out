@@ -1,0 +1,30 @@
+Python 3.14.0
+
+## R11a: ground normalisation
+split identity: K = 2, |R| = 2; saturated classes 8 (m K n = 8); correct 2; output is exactly one star [+I(x), -O(y)] per pair of R: True; bound reached: False
+generic identity: K = 1, |R| = 2; saturated classes 4 (m K n = 4); correct 2; output is exactly one star [+I(x), -O(y)] per pair of R: True; bound reached: False
+constant a: K = 1, |R| = 2; saturated classes 4 (m K n = 4); correct 2; output is exactly one star [+I(x), -O(y)] per pair of R: True; bound reached: False
+independent variables: K = 1, |R| = 4; saturated classes 4 (m K n = 4); correct 4; output is exactly one star [+I(x), -O(y)] per pair of R: True; bound reached: False
+a to anything, b to b: K = 2, |R| = 3; saturated classes 8 (m K n = 8); correct 3; output is exactly one star [+I(x), -O(y)] per pair of R: True; bound reached: False
+
+## R11b: split-port address formation
+split identity: K = 2; saturated classes 2; correct 2; residuals ['[+I((_,a)), -r(_), -o(a)]', '[+I((_,b)), -r(_), -o(b)]']
+generic identity: K = 1; saturated classes 1; correct 1; residuals ['[+I((_,_)), -r(_), -o(_)]']
+constant a: K = 1; saturated classes 1; correct 1; residuals ['[+I((_,_)), -r(_), -o(a)]']
+independent variables: K = 1; saturated classes 1; correct 1; residuals ['[+I((_,_)), -r(_), -o(_)]']
+a to anything, b to b: K = 2; saturated classes 2; correct 2; residuals ['[+I((_,a)), -r(_), -o(_)]', '[+I((_,b)), -r(_), -o(b)]']
+
+## R11c (1): rectangles against the diagonal
+|Q| = 2: rectangles equal to the full diagonal: 0 of 16
+|Q| = 3: rectangles equal to the full diagonal: 0 of 64
+
+## R11c (2): the split-output packer
+search bounded at 12 vertices: saturated classes 6, with vertex counts [2, 4, 6, 8, 10, 12]; correct 6; (copies of S, copies of P) per class [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6)]; bound reached: True
+
+## Comparison with H7-R11
+OK       R11a: exactly m K n saturated classes: stated [8, 4, 4, 4, 8]; computed [8, 4, 4, 4, 8]
+OK       R11a: |R_f| correct classes: stated [2, 2, 2, 4, 3]; computed [2, 2, 2, 4, 3]
+OK       R11a: one star [+I(x), -O(y)] per pair of R: stated [True, True, True, True, True]; computed [True, True, True, True, True]
+OK       R11b: one saturated and correct class per f occurrence: stated [(2, 2), (1, 1), (1, 1), (1, 1), (2, 2)]; computed [(2, 2), (1, 1), (1, 1), (1, 1), (2, 2)]
+OK       R11c (1): no rectangle is the diagonal for |Q| >= 2: stated True; computed True
+OK       R11c (2): one correct saturated class with k copies of S and of P for every k (here k = 1..6), and the search does not end: stated [[2, 4, 6, 8, 10, 12], 6, True]; computed [[2, 4, 6, 8, 10, 12], 6, True]

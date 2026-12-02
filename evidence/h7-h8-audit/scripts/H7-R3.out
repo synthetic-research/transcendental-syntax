@@ -1,0 +1,10 @@
+Python 3.14.0
+
+B = 2: closed values 2; realizable instance sets 3; families X tested 8; R3d's formula equals the Galois closure for every X: True; closed behaviours 7 (6 inhabited); R3e (virtual range S gives the class S if realizable, else empty) holds for all 3 nonempty S: True; ranges collapsing to the empty behaviour: 0
+B = 1+(1+1): closed values 3; realizable instance sets 5; families X tested 32; R3d's formula equals the Galois closure for every X: True; closed behaviours 20 (19 inhabited); R3e (virtual range S gives the class S if realizable, else empty) holds for all 7 nonempty S: True; ranges collapsing to the empty behaviour: 2
+B = 2x2: closed values 4; realizable instance sets 10; families X tested 1024; R3d's formula equals the Galois closure for every X: True; closed behaviours 142 (141 inhabited); R3e (virtual range S gives the class S if realizable, else empty) holds for all 15 nonempty S: True; ranges collapsing to the empty behaviour: 5
+
+## The non-distributive triple on B = 2 (R3d)
+A = ['a'], C = ['b'], G = ['ab']; A meet G = []; C meet G = []; A join C = ['a', 'ab', 'b']; G meet (A join C) = ['ab']; (G meet A) join (G meet C) = []; distributivity fails: True
+closed behaviours on B = 2: [[], ['a'], ['a', 'ab'], ['a', 'ab', 'b'], ['ab'], ['ab', 'b'], ['b']]
+2x2: anti-diagonal realizable: False; its virtual-point behaviour has 0 members; closure of its two closed points has 2 members

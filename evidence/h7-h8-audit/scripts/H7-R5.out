@@ -1,0 +1,16 @@
+Python 3.14.0
+
+## R5a: 2 x 2
+point classes of 2x2: 10 (singletons 4, two-element 5, four-element 1); diagonal realizable True; square realizable True; anti-diagonal realizable False
+diagonal and square have the same marginals: True; distinguished by the consumer (a, b): True
+closure of the four closed points: 10 points of 10; points of 2: 3, pairs 9
+nonrectangular point classes in it: 1 ([[(0, 0), (1, 1)]])
+
+## R5c: extrema and one-hot codes
+n = 1: realizable instance sets 3; least and greatest elements always present: True; realizable sets inside the one-hot vectors are singletons: True; behaviours of subsets of E_n tested 2, each with exactly |S| singleton points: True
+n = 2: realizable instance sets 10; least and greatest elements always present: True; realizable sets inside the one-hot vectors are singletons: True; behaviours of subsets of E_n tested 4, each with exactly |S| singleton points: True
+n = 3: realizable instance sets 37; least and greatest elements always present: True; realizable sets inside the one-hot vectors are singletons: True; behaviours of subsets of E_n tested 8, each with exactly |S| singleton points: True
+n = 4: realizable instance sets 151; least and greatest elements always present: True; realizable sets inside the one-hot vectors are singletons: True
+
+## R5e: no relational code extractor
+relations tested 64; relations realising the extractor: 0

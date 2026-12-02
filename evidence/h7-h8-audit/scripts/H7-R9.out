@@ -1,0 +1,36 @@
+Python 3.14.0
+
+## R9a: one Boolean query
+hit (t = a, y = a): stage 1 saturated 3, correct 3; stage 2 saturated 2, correct 1, residuals ['[-o(1)]']
+   R9b (D present from the start): phase 1 correct 4; phase 2 residuals ['[-o(1)]']
+   R9d (all active at once): saturated 2, correct 1, residuals ['[-o(1)]']
+hit (t generic, y = b): stage 1 saturated 3, correct 3; stage 2 saturated 2, correct 1, residuals ['[-o(1)]']
+   R9b (D present from the start): phase 1 correct 4; phase 2 residuals ['[-o(1)]']
+   R9d (all active at once): saturated 2, correct 1, residuals ['[-o(1)]']
+miss (t = a, y = b): stage 1 saturated 3, correct 0; stage 2 saturated 1, correct 1, residuals ['[+s(_), +u(_), -o(0)]']
+   R9b (D present from the start): phase 1 correct 1; phase 2 residuals ['[+s(_), +u(_), -o(0)]']
+   R9d (all active at once): saturated 2, correct 0, residuals []
+
+## R9c: full transcript
+n = 2, p = closed a (h = 1): phase 1 saturated 6 (3n = 6), correct 3 (3h = 3); phase 2 saturated 2 (2^h = 2), correct 1, output ['tuple(1,0)'] (chi_F = tuple(1,0)); all controllers from the start: phase 1 correct 6 (3h + n + 1 = 6); three-stage: bit stage correct 2, incorrect 1; bound reached: False
+n = 2, p = generic (h = 2): phase 1 saturated 6 (3n = 6), correct 6 (3h = 6); phase 2 saturated 4 (2^h = 4), correct 1, output ['tuple(1,1)'] (chi_F = tuple(1,1)); all controllers from the start: phase 1 correct 9 (3h + n + 1 = 9); three-stage: bit stage correct 2, incorrect 2; bound reached: False
+n = 3, p = closed a (h = 1): phase 1 saturated 9 (3n = 9), correct 3 (3h = 3); phase 2 saturated 2 (2^h = 2), correct 1, output ['tuple(1,0,0)'] (chi_F = tuple(1,0,0)); all controllers from the start: phase 1 correct 7 (3h + n + 1 = 7); three-stage: bit stage correct 3, incorrect 1; bound reached: False
+n = 3, p = generic (h = 3): phase 1 saturated 9 (3n = 9), correct 9 (3h = 9); phase 2 saturated 8 (2^h = 8), correct 1, output ['tuple(1,1,1)'] (chi_F = tuple(1,1,1)); all controllers from the start: phase 1 correct 13 (3h + n + 1 = 13); three-stage: bit stage correct 3, incorrect 3; bound reached: False
+
+## R9d: partial signals
+only the token -s(a) present: residuals ['[+u(a), -o(0)]', '[-o(1)]']
+both gate tokens, default with independent variables: residuals ['[-o(0)]', '[-o(1)]']
+
+## Comparison with H7-R9
+OK       R9a stage 1: three saturated classes; all correct iff hit: stated [(3, 3), (3, 0)]; computed [(3, 3), (3, 0)]
+OK       R9a stage 2 on hit: exactly one correct class, output [-o(1)]: stated [1, ['[-o(1)]']]; computed [1, ['[-o(1)]']]
+OK       R9a stage 2 on miss: D alone, answer 0 with two unlinked gate rays: stated [1, ['[+s(_), +u(_), -o(0)]']]; computed [1, ['[+s(_), +u(_), -o(0)]']]
+OK       R9b: same outputs with D present from the start: stated [['[-o(1)]'], ['[+s(_), +u(_), -o(0)]']]; computed [['[-o(1)]'], ['[+s(_), +u(_), -o(0)]']]
+OK       R9d: all active at once: hit keeps [-o(1)], miss has no correct diagram: stated [['[-o(1)]'], []]; computed [['[-o(1)]'], []]
+OK       R9c phase 1: 3n saturated, 3h correct: stated [(6, 3), (6, 6), (9, 3), (9, 9)]; computed [(6, 3), (6, 6), (9, 3), (9, 9)]
+OK       R9c phase 2: 2^h saturated, exactly one correct: stated [(2, 1), (4, 1), (2, 1), (8, 1)]; computed [(2, 1), (4, 1), (2, 1), (8, 1)]
+OK       R9c phase 2 output chi_F: stated [['tuple(1,0)'], ['tuple(1,1)'], ['tuple(1,0,0)'], ['tuple(1,1,1)']]; computed [['tuple(1,0)'], ['tuple(1,1)'], ['tuple(1,0,0)'], ['tuple(1,1,1)']]
+OK       R9c all-controller schedule: 3h + n + 1: stated [6, 9, 7, 13]; computed [6, 9, 7, 13]
+OK       R9c three-stage: n correct classes, h incorrect default diagrams: stated [(2, 1), (2, 2), (3, 1), (3, 3)]; computed [(2, 1), (2, 2), (3, 1), (3, 3)]
+OK       R9d: only -s(a): default with answer 0 coexists with answer 1: stated ['[+u(a), -o(0)]', '[-o(1)]']; computed ['[+u(a), -o(0)]', '[-o(1)]']
+OK       R9d: independent variables: default also succeeds: stated True; computed True

@@ -1,0 +1,36 @@
+Python 3.14.0
+
+## R7a: the repeated-vertex collector
+p = generic Boolean, guards a and b: saturated classes 1; correct 1; residuals ['[-o(1)]']; bound reached: False
+p = closed a, guards a and b: saturated classes 1; correct 0; residuals []; bound reached: False
+p = closed b, guards a and b: saturated classes 1; correct 0; residuals []; bound reached: False
+p = a, three guards a: saturated classes 1; correct 1; residuals ['[-o(1)]']
+H7-R15, R15c: variable guards q, w, output (q, w): saturated classes 1; correct 1; vertices carrying p in it [2]; residuals ['[-o((_,_))]']
+
+## R7b: dropping discharge
+p = [-c(a)] with [+c(b), -o(0)]: saturated classes 2; correct 2; residuals ['[+c(b), -o(0)]', '[-c(a)]']
+p = [-c(v)] with [+c(b), -o(0)]: saturated classes 1; correct 1; residuals ['[-o(0)]']
+
+## R7c: monotone maps on the points of 2
+monotone maps 25; (map, point) cases 75; output support differs from H(F) in 0
+single-valued Boolean answers b_F on the three points with b_F = b_G whenever F is inside G: 2 (the two constants)
+
+## H7-R2, R2e: a generic point through the generic and the split identity
+generic identity: saturated classes 1; correct 1; residuals ['[-o(_)]']
+split identity: saturated classes 2; correct 2; residuals ['[-o(a)]', '[-o(b)]']
+
+## H7-R1, R1c: the cuts of f, g, h
+f then g: saturated classes 1; correct 1; residuals ['[+i(*), -n(*)]']
+g then h: saturated classes 1; correct 1; residuals ['[+m(_), -o(_)]']
+f, g, h together: saturated classes 1; correct 1; residuals ['[+i(*), -o(_)]']
+generic identity then split identity: saturated classes 2; correct 2 (the note's m(i, s) = 2)
+
+## Comparison with the notes
+OK       R7a: one class, correct, for the generic Boolean against a and b: stated (1, 1); computed (1, 1)
+OK       R7a: p = a or b fails: stated [0, 0]; computed [0, 0]
+OK       R15c: exactly one correct saturated class, with two vertices of p: stated [1, 1, [2]]; computed [1, 1, [2]]
+OK       R7b: p = a gives the isolated controller and point: stated (2, 2); computed (2, 2)
+OK       R7b: p = v gives only the linked diagram: stated (1, 1); computed (1, 1)
+OK       R7c: every monotone map realised: stated 0; computed 0
+OK       R2e: generic identity one class; split identity two: stated [(1, 1), (2, 2)]; computed [(1, 1), (2, 2)]
+OK       R1c: one compatible pair at each cut: stated [(1, 1), (1, 1)]; computed [(1, 1), (1, 1)]

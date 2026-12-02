@@ -1,0 +1,13 @@
+Python 3.14.0
+
+B = 2: realizable instance sets (points of caseType) 3; closed behaviours 7; inhabited 6; total comprehension over the inhabited codes 10
+   admitted fibre sets on 2: [['a'], ['ab'], ['b'], ['a', 'ab'], ['ab', 'b'], ['a', 'ab', 'b']]; sizes [1, 1, 1, 2, 2, 3]
+   closure of the generic point: ['ab']; singleton fibres in it: 0
+B = 1+(1+1): realizable instance sets (points of caseType) 5; closed behaviours 20; inhabited 19; total comprehension over the inhabited codes 46
+B = 2x2: realizable instance sets (points of caseType) 10; closed behaviours 142; inhabited 141; total comprehension over the inhabited codes 581
+
+## Comparison with H7-R4 as posted
+OK       closed behaviours on 2, including bottom: reported 7; computed 7
+OK       inhabited: reported 6; computed 6
+OK       total comprehension over U_2 (1+1+1+2+2+3): reported 10; computed 10
+OK       observational term classes of caseType(2) over 1: reported 3; computed 3

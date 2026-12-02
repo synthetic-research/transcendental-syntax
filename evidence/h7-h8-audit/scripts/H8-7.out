@@ -1,0 +1,24 @@
+Python 3.14.0
+
+## Restricted quotient on the two-value ambient
+subsets 4; total Boolean tables 4; congruence comparisons 2040 (failures 0)
+classes by (|S|, |T|): [((0, 0), 1), ((0, 1), 1), ((0, 2), 1), ((1, 0), 0), ((1, 1), 1), ((1, 2), 2), ((2, 0), 0), ((2, 1), 1), ((2, 2), 4)]; equal to |T|^|S| everywhere: True
+ambient representatives fixed by the swap: two-value source 0; one-value source 0; restricted arrows empty -> full Boolean: 1
+
+## Totals of A_eps over B^2 C2
+eps = 0: 2-cells 4; 2-cells by (source, target) [((0, 0), 2), ((0, 1), 0), ((1, 0), 0), ((1, 1), 2)]; vertical closure checks 8, horizontal 16, failures 0; pi_1 order 2, pi_2 order 2
+eps = 1: 2-cells 4; 2-cells by (source, target) [((0, 0), 1), ((0, 1), 1), ((1, 0), 1), ((1, 1), 1)]; vertical closure checks 8, horizontal 16, failures 0; pi_1 order 1, pi_2 order 1
+
+## Endpoint fibre of P(B^2 C2)
+1-cells 2; 2-cells in the fibre 2; all of them identities: True
+
+## Comparison with H8-7 as posted
+OK       subsets of the two-value ambient: reported 4; computed 4
+OK       compositional congruence comparisons: reported 2040; computed 2040
+OK       congruence holds: reported 0; computed 0
+OK       hom-cardinality formula |T|^|S| (incl. empty): reported True; computed True
+OK       no fixed ambient representative under swap: reported 0; computed 0
+OK       each total has 4 2-cells: reported [4, 4]; computed [4, 4]
+OK       pi_1/pi_2 orders: reported [(2, 2), (1, 1)]; computed [(2, 2), (1, 1)]
+OK       closure holds: reported 0; computed 0
+OK       endpoint fibre: two 1-cells, only identity 2-cells: reported [2, True]; computed [2, True]

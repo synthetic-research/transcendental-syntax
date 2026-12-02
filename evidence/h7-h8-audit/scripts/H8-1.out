@@ -1,0 +1,28 @@
+Python 3.14.0
+
+## H8-1a: hom sets of the core
+sizes 2, 2: bijections 2 (n! = 2)
+sizes 3, 3: bijections 6 (n! = 6)
+sizes 2, 3: bijections 0 (sizes differ)
+sizes 4, 4: bijections 24 (n! = 24)
+
+## H8-1b: Boolean calibration
+automorphisms of 2: 2; swap o swap = id: True; swap moves a point: True
+
+## H8-1c: based path groupoid on a size-n component
+n = 2: objects 2; morphisms between any two objects: [1]
+n = 3: objects 6; morphisms between any two objects: [1]
+
+## H8-1d: El over B C2, and over B S_n
+total groupoid: objects 2; arrows 4; arrows by (source, target): [((0, 0), 1), ((0, 1), 1), ((1, 0), 1), ((1, 1), 1)]; fixed points of the swap (sections): 0
+B S_2 acting on 2 points: invariant points 0
+B S_3 acting on 3 points: invariant points 0
+B S_4 acting on 4 points: invariant points 0
+
+## H8-1d: K calibration on the inertia groupoid of B C2
+inertia groupoid: morphisms by (source, target) [((0, 0), 2), ((0, 1), 0), ((1, 0), 0), ((1, 1), 2)]; coherent data over id: 1; over s: 0; sections of the whole motive: 0
+
+## H8-1e: action on paths
+functors B C2 -> B C2: 2; naturally isomorphic distinct pairs: 0; sections of the constant family 2: 2; of El: 0; equivariant bijections from the trivial to the swap action: 0
+
+H8-1c holds on the cases computed: True

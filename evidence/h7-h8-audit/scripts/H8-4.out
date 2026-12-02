@@ -1,0 +1,25 @@
+Python 3.14.0
+
+C2: automorphisms 1; 2-cells 2 (alternative composition order: 2); centre 2; outer classes 1; pairs of automorphisms joined by a 2-cell 1 of 1, cells per joined pair [2]
+   centraliser recognition: permutations tested 2, holds True; all functions tested 4, holds True; second family iff a f(h) = g(h) a: True
+   horizontal source/target/action formulas: cell pairs 4, failures 0; interchange checks 16, failures 0
+C3: automorphisms 2; 2-cells 6 (alternative composition order: 6); centre 3; outer classes 2; pairs of automorphisms joined by a 2-cell 2 of 4, cells per joined pair [3]
+   centraliser recognition: permutations tested 6, holds True; all functions tested 27, holds True; second family iff a f(h) = g(h) a: True
+   horizontal source/target/action formulas: cell pairs 36, failures 0; interchange checks 324, failures 0
+S3: automorphisms 6; 2-cells 36 (alternative composition order: 36); centre 1; outer classes 1; pairs of automorphisms joined by a 2-cell 36 of 36, cells per joined pair [1]
+   centraliser recognition: permutations tested 720, holds True; all functions tested 46656, holds True; second family iff a f(h) = g(h) a: True
+   horizontal source/target/action formulas: cell pairs 1296, failures 0; interchange checks 46656, failures 0
+
+C2 fixture: graph probe (e, s) is False of the identity and True of the swap
+C3 fixture: whiskering by inversion sends the translation +1 to the translation +2; the probe (input 0, output 1) is True of +1 and False of its image
+
+## Comparison with H8-4 as posted
+OK       automorphisms C2/C3/S3: reported [1, 2, 6]; computed [1, 2, 6]
+OK       2-cells: reported [2, 6, 36]; computed [2, 6, 36]
+OK       centre sizes: reported [2, 3, 1]; computed [2, 3, 1]
+OK       outer class counts: reported [1, 2, 1]; computed [1, 2, 1]
+OK       interchange checks: reported [16, 324, 46656]; computed [16, 324, 46656]
+OK       all checks pass: reported 0; computed 0
+OK       C3 centre action nontrivial: reported True; computed True
+OK       C3: 2-cells only between identical automorphisms (H8-4c): reported 2; computed 2
+OK       S3: any pair of automorphisms joined by exactly one 2-cell (H8-4c): reported [36, [1]]; computed [36, [1]]

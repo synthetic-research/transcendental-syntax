@@ -1,0 +1,25 @@
+Python 3.14.0
+
+## Square-zero monomials on three keys
+elements 9; associativity triples 729; failures 0; commutative: True
+
+## Multiplicity families, Moebius inversion, contextual classes
+families 256; Moebius inversion failures 0; distinct existence profiles 20; distinct sets of inclusion-minimal footprints (antichains) 20
+
+## Triangle covers, d = 1..4
+equality triangle: raw assignment counts [2, 2, 2, 2]; selected (degree one only) [2, 0, 0, 0]; classes of raw assignments under deck transformations [2, 2, 2, 2]
+disequality triangle: raw assignment counts [0, 2, 0, 2]; selected (degree one only) [0, 0, 0, 0]; classes of raw assignments under deck transformations [0, 1, 0, 1]
+
+## R14c's unit-table fixture
+g_r after f_empty: weight nonzero; g_r after f_r: weight zero
+
+## Comparison with H7-R14 as posted
+OK       associativity triples: reported 729; computed 729
+OK       associativity holds: reported 0; computed 0
+OK       Boolean multiplicity families: reported 256; computed 256
+OK       Moebius inversion holds: reported 0; computed 0
+OK       distinct Boolean contextual classes: reported 20; computed 20
+OK       equality triangle raw counts d = 1..4: reported [2, 2, 2, 2]; computed [2, 2, 2, 2]
+OK       equality triangle selected: reported [2, 0, 0, 0]; computed [2, 0, 0, 0]
+OK       disequality triangle raw counts: reported [0, 2, 0, 2]; computed [0, 2, 0, 2]
+OK       disequality triangle selected: reported [0, 0, 0, 0]; computed [0, 0, 0, 0]

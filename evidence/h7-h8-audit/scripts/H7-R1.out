@@ -1,0 +1,28 @@
+Python 3.14.0
+
+## R1c: the witness-loss count
+f ; g: full histories 2; residual records 1; loss 1
+(g.f) ; h: full histories 2; residual records 2; loss 0
+g ; h: full histories 4; residual records 4; loss 0
+f ; (h.g): full histories 4; residual records 2; loss 2
+trefoil: l(f,g) + l(g.f,h) = 1; l(g,h) + l(f,h.g) = 2; equal: False
+stars: g.f 1, h.g 1, whole composite 1 and 1; final endpoint records 2 and 2
+
+## R1c: the compatible-pair count
+m(i,i) = 1; m(i.i, s) = 2; m(i, s.i) = 2; m(i,s) = 2; trefoil sides 3 and 4
+
+## R1d: the accounting identity
+fixture f, g, h: |H123| = 4, |W123| = 2; identity holds: True
+further triples of arrows on two-point sets tested 54000; failures 0
+
+## R1b
+c_a after c_b = c_a: True; c_b after c_a = c_b: True; they differ: True
+
+## Comparison with H7-R1 as posted
+OK       f;g: histories, residual, loss: reported (2, 1, 1); computed (2, 1, 1)
+OK       (g.f);h: reported (2, 2, 0); computed (2, 2, 0)
+OK       g;h: reported (4, 4, 0); computed (4, 4, 0)
+OK       f;(h.g): reported (4, 2, 2); computed (4, 2, 2)
+OK       trefoil would assert 1 = 2: reported [1, 2]; computed [1, 2]
+OK       m(i,i), m(i.i,s), m(i,s.i), m(i,s): reported [1, 2, 2, 2]; computed [1, 2, 2, 2]
+OK       3 != 4: reported [3, 4]; computed [3, 4]

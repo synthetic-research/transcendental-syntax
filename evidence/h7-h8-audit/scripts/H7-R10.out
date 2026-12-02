@@ -1,0 +1,33 @@
+Python 3.14.0
+
+## R10a: one copy of f per query
+for every test arrow and every (x, y): three correct classes iff R(x, y), none otherwise: True
+
+## R10b: the address-lifted chain
+split identity: K = 2, |R| = 2; saturated classes 48 (3 m^2 n K = 48); correct 6 (3|R| = 6); signals emitted exactly once each for the pairs of R: True; bound reached: False
+generic identity: K = 1, |R| = 2; saturated classes 24 (3 m^2 n K = 24); correct 6 (3|R| = 6); signals emitted exactly once each for the pairs of R: True; bound reached: False
+swap: K = 2, |R| = 2; saturated classes 48 (3 m^2 n K = 48); correct 6 (3|R| = 6); signals emitted exactly once each for the pairs of R: True; bound reached: False
+constant a: K = 1, |R| = 2; saturated classes 24 (3 m^2 n K = 24); correct 6 (3|R| = 6); signals emitted exactly once each for the pairs of R: True; bound reached: False
+constant b: K = 1, |R| = 2; saturated classes 24 (3 m^2 n K = 24); correct 6 (3|R| = 6); signals emitted exactly once each for the pairs of R: True; bound reached: False
+independent variables: K = 1, |R| = 4; saturated classes 24 (3 m^2 n K = 24); correct 12 (3|R| = 12); signals emitted exactly once each for the pairs of R: True; bound reached: False
+
+## R10c: without the tag, and with a non-injective address map
+split identity, untagged: correct classes 12; signals for pairs outside R: ['sig_ab0', 'sig_ab1', 'sig_ab2', 'sig_ba0', 'sig_ba1', 'sig_ba2']
+constant address map: the multiplicity of each signal is #{x : alpha(x) = alpha(x') and R(x, y)}, for every test arrow: True
+
+## R10d: positive functional table quote
+split identity: phase 1 saturated 16 (m^2 n K = 16), correct 2 (m = 2); phase 2 correct 1, output ['[-o(tuple(a,b))]']
+generic identity: phase 1 saturated 8 (m^2 n K = 8), correct 2 (m = 2); phase 2 correct 1, output ['[-o(tuple(a,b))]']
+swap: phase 1 saturated 16 (m^2 n K = 16), correct 2 (m = 2); phase 2 correct 1, output ['[-o(tuple(b,a))]']
+constant a: phase 1 saturated 8 (m^2 n K = 8), correct 2 (m = 2); phase 2 correct 1, output ['[-o(tuple(a,a))]']
+constant b: phase 1 saturated 8 (m^2 n K = 8), correct 2 (m = 2); phase 2 correct 1, output ['[-o(tuple(b,b))]']
+distinct output tables over the four functions 2 -> 2 (the identity in two presentations): 4; the two presentations of the identity give the same table: True
+
+## Comparison with H7-R10
+OK       R10a: three correct classes per positive pair, zero per negative pair: stated True; computed True
+OK       R10b: 3 m^2 n K saturated candidate classes: stated [48, 24, 48, 24, 24, 24]; computed [48, 24, 48, 24, 24, 24]
+OK       R10b: 3|R| correct: stated [6, 6, 6, 6, 6, 12]; computed [6, 6, 6, 6, 6, 12]
+OK       R10c: untagged identity gives a false positive at (a, b): stated True; computed True
+OK       R10c: multiplicity formula under a colliding address map: stated True; computed True
+OK       R10d: phase 1 candidates m^2 n K, m correct; phase 2 one: stated [(16, 2, 1), (8, 2, 1), (16, 2, 1), (8, 2, 1), (8, 2, 1)]; computed [(16, 2, 1), (8, 2, 1), (16, 2, 1), (8, 2, 1), (8, 2, 1)]
+OK       R10d: on 2 -> 2 exactly four distinct closed table values: stated 4; computed 4

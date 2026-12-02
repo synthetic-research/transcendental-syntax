@@ -1,0 +1,83 @@
+Python 3.14.0
+
+## cyclic fixture (n, eps) = (2, 0): V = B^2 C_2, fibre BC_2, E(theta) = 0*theta, M = C_2, carry cocycles
+U: objects 2; 1-cells 4; 2-cells 16
+   isomorphism classes of objects of U: 2; 1-cells composable-closed: True
+vertical closure checks 64 (failures 0); horizontal closure checks 128 (failures 0)
+S: objects 2; 1-cells 8; 2-cells 32
+evaluation checks: vertical 128 (failures 0); horizontal 512 (failures 0); associativity 128 (failures 0)
+C_e vanishes when either arrow is an identity: True
+
+## cyclic fixture (n, eps) = (2, 1): V = B^2 C_2, fibre BC_2, E(theta) = 1*theta, M = C_2, carry cocycles
+U: objects 2; 1-cells 4; 2-cells 16
+   isomorphism classes of objects of U: 2; 1-cells composable-closed: True
+vertical closure checks 64 (failures 0); horizontal closure checks 128 (failures 0)
+S: objects 2; 1-cells 8; 2-cells 32
+evaluation checks: vertical 128 (failures 0); horizontal 512 (failures 0); associativity 128 (failures 0)
+C_e vanishes when either arrow is an identity: True
+
+## cyclic fixture (n, eps) = (3, 0): V = B^2 C_3, fibre BC_3, E(theta) = 0*theta, M = C_3, carry cocycles
+U: objects 3; 1-cells 9; 2-cells 81
+   isomorphism classes of objects of U: 3; 1-cells composable-closed: True
+vertical closure checks 729 (failures 0); horizontal closure checks 2187 (failures 0)
+S: objects 3; 1-cells 27; 2-cells 243
+evaluation checks: vertical 2187 (failures 0); horizontal 19683 (failures 0); associativity 2187 (failures 0)
+C_e vanishes when either arrow is an identity: True
+
+## cyclic fixture (n, eps) = (3, 1): V = B^2 C_3, fibre BC_3, E(theta) = 1*theta, M = C_3, carry cocycles
+U: objects 3; 1-cells 9; 2-cells 81
+   isomorphism classes of objects of U: 3; 1-cells composable-closed: True
+vertical closure checks 729 (failures 0); horizontal closure checks 2187 (failures 0)
+S: objects 3; 1-cells 27; 2-cells 243
+evaluation checks: vertical 2187 (failures 0); horizontal 19683 (failures 0); associativity 2187 (failures 0)
+C_e vanishes when either arrow is an identity: True
+
+## The carry cocycles as a frame (H8-13d: "one per cohomology class")
+n = 2: normalised 2-cochains 2; cocycles 2; coboundaries 1; classes 2; each class contains exactly one carry cocycle: True
+n = 3: normalised 2-cochains 81; cocycles 9; coboundaries 3; classes 3; each class contains exactly one carry cocycle: True
+
+## Second computation: normalised 2-action tables on the total T
+(n, eps) = (2, 0): candidates per cocycle 4; valid 2-action tables per a = 0..1: [2, 2]; each rebuilt from its lift labels: True; lift-label tables = homomorphisms C_2 -> E_a over eps: True; classes under compositor-fixing icons per a: [2, 2]
+(n, eps) = (2, 1): candidates per cocycle 4; valid 2-action tables per a = 0..1: [2, 0]; each rebuilt from its lift labels: True; lift-label tables = homomorphisms C_2 -> E_a over eps: True; classes under compositor-fixing icons per a: [1, 0]
+(n, eps) = (3, 0): candidates per cocycle 729; valid 2-action tables per a = 0..2: [3, 3, 3]; each rebuilt from its lift labels: True; lift-label tables = homomorphisms C_3 -> E_a over eps: True; classes under compositor-fixing icons per a: [3, 3, 3]
+(n, eps) = (3, 1): candidates per cocycle 729; valid 2-action tables per a = 0..2: [3, 0, 0]; each rebuilt from its lift labels: True; lift-label tables = homomorphisms C_3 -> E_a over eps: True; classes under compositor-fixing icons per a: [1, 0, 0]
+
+## Third computation
+H8-12 mixed fixture: normalised-unit cochain candidates 512; cocycles 16; factorization-normal forms 8; cocycles per normal form [2, 2, 2, 2, 2, 2, 2, 2]; N idempotent: True; every normal form is a*x*y + m*g*y + t*g*h: True
+
+twisted fixture: normalised 2-cochain candidates on C3 with values in C2: 16; cocycles 4
+## twisted fixture: 1-cells C2 acting by inversion on the 2-cells C3 (horizontal law gamma + (-1)^w alpha), fibre BC3 with 1-action inversion and 2-action the identity label, M = C2, all normalised cocycles
+U: objects 4; 1-cells 32; 2-cells 192
+   isomorphism classes of objects of U: 1; 1-cells composable-closed: True
+vertical closure checks 1152 (failures 0); horizontal closure checks 9216 (failures 0)
+S: objects 4; 1-cells 96; 2-cells 576
+evaluation checks: vertical 3456 (failures 0); horizontal 82944 (failures 0); associativity 55296 (failures 0)
+C_e vanishes when either arrow is an identity: True
+
+## Comparison with H8-13 as posted
+OK       (2,0) U objects/arrows/cells: reported [2, 4, 16]; computed [2, 4, 16]
+OK       (2,1) U objects/arrows/cells: reported [2, 4, 16]; computed [2, 4, 16]
+OK       (3,0) U objects/arrows/cells: reported [3, 9, 81]; computed [3, 9, 81]
+OK       (3,1) U objects/arrows/cells: reported [3, 9, 81]; computed [3, 9, 81]
+OK       (2,0) closure v/h, evaluation v/h, associativity: reported [64, 128, 128, 512, 128]; computed [64, 128, 128, 512, 128]
+OK       (2,0) all assertions passed: reported 0; computed 0
+OK       (2,1) closure v/h, evaluation v/h, associativity: reported [64, 128, 128, 512, 128]; computed [64, 128, 128, 512, 128]
+OK       (2,1) all assertions passed: reported 0; computed 0
+OK       (3,0) closure v/h, evaluation v/h, associativity: reported [729, 2187, 2187, 19683, 2187]; computed [729, 2187, 2187, 19683, 2187]
+OK       (3,0) all assertions passed: reported 0; computed 0
+OK       (3,1) closure v/h, evaluation v/h, associativity: reported [729, 2187, 2187, 19683, 2187]; computed [729, 2187, 2187, 19683, 2187]
+OK       (3,1) all assertions passed: reported 0; computed 0
+OK       carry cocycles: one per cohomology class (n = 2, 3): reported True; computed True
+OK       2-action candidates per C2 cocycle: reported 4; computed 4
+OK       2-action candidates per C3 cocycle: reported 729; computed 729
+OK       valid 2-action counts (2,0): reported [2, 2]; computed [2, 2]
+OK       valid 2-action counts (2,1): reported [2, 0]; computed [2, 0]
+OK       valid 2-action counts (3,0): reported [3, 3, 3]; computed [3, 3, 3]
+OK       valid 2-action counts (3,1): reported [3, 0, 0]; computed [3, 0, 0]
+OK       each valid table reconstructed from lift labels: reported True; computed True
+OK       H8-12 mixed fixture candidates/valid/normal forms: reported [512, 16, 8]; computed [512, 16, 8]
+OK       twisted: cocycles, U arrows, U cells: reported [4, 32, 192]; computed [4, 32, 192]
+OK       twisted: closure v/h: reported [1152, 9216]; computed [1152, 9216]
+OK       twisted: evaluation v/h: reported [3456, 82944]; computed [3456, 82944]
+OK       twisted: evaluation associativity: reported 55296; computed 55296
+OK       twisted: all assertions passed: reported 0; computed 0

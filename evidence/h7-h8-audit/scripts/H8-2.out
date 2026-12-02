@@ -1,0 +1,21 @@
+Python 3.14.0
+
+## H8-2a: graph hits determining a permutation
+n = 2: every n-1 hits determine the permutation: True; every <= n-2 hits leave at least two: True (exactly two for n-2 hits: True)
+n = 3: every n-1 hits determine the permutation: True; every <= n-2 hits leave at least two: True (exactly two for n-2 hits: True)
+n = 4: every n-1 hits determine the permutation: True; every <= n-2 hits leave at least two: True (exactly two for n-2 hits: True)
+n = 5: every n-1 hits determine the permutation: True; every <= n-2 hits leave at least two: True (exactly two for n-2 hits: True)
+n = 6: every n-1 hits determine the permutation: True; every <= n-2 hits leave at least two: True (exactly two for n-2 hits: True)
+total functions 3 -> 2: fewer than n matches never determine a table: True
+
+## H8-2b: rigidity of permutation tables
+B = 1+1 (n = 2): patterns at T 31; with all instances permutation tables 10; of those, nonsingleton 0; classes (distinct instance sets) 2; n! = 2
+B = 1+(1+1) (n = 3): patterns at T 814; with all instances permutation tables 90; of those, nonsingleton 0; classes (distinct instance sets) 6; n! = 6
+B = (1+1)+1 (n = 3): patterns at T 814; with all instances permutation tables 90; of those, nonsingleton 0; classes (distinct instance sets) 6; n! = 6
+
+## H8-2c: no global section of the path family over independent endpoints
+n = 2: bijections fixed by every (u, v): 0; fixed by the diagonal (u, u): 2 (the identity is one)
+n = 3: bijections fixed by every (u, v): 0; fixed by the diagonal (u, u): 1 (the identity is one)
+n = 4: bijections fixed by every (u, v): 0; fixed by the diagonal (u, u): 1 (the identity is one)
+
+all three groups of claims hold on the cases computed: True

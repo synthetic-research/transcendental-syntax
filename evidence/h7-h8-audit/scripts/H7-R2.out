@@ -1,0 +1,7 @@
+Python 3.14.0
+
+B = 2: subsets S 4; B_S = the points with instance set inside S, for every S: True; B_empty has 0 members; distinct subsets give distinct behaviours: True; meets are intersections: True; joins are B_union: True
+B = 1+(1+1): subsets S 8; B_S = the points with instance set inside S, for every S: True; B_empty has 0 members; distinct subsets give distinct behaviours: True; meets are intersections: True; joins are B_union: True
+B = 2x2: subsets S 16; B_S = the points with instance set inside S, for every S: True; B_empty has 0 members; distinct subsets give distinct behaviours: True; meets are intersections: True; joins are B_union: True
+B = 2: the closure of the generic point has 1 member(s); closed points among them: 0
+F = {a, b} against the positive test at a: passes True; does every closed output pass it: False

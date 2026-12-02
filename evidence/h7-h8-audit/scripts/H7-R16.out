@@ -1,0 +1,20 @@
+Python 3.14.0
+
+## Footprint pairs on 3 public + 3 private keys
+footprints 64; pairs 4096; disjoint pairs 729 (projection/union failures 0); pairs with a public-only continuation 512 (equivalence failures 0)
+
+## Symmetric private-support families, capacities 0..5
+family pairs by capacity [4, 16, 64, 256, 1024, 4096]; total 5460; failures 0
+
+## Extra: R16a on scalar relations, 1 public + 2 private keys
+families 256; pairs 65536; inclusion always: True; strict in 6628 pairs; equality whenever C is public-only: True; the universal criterion holds for every B: True
+both unit rows consuming the same private key: composite has 0 rows; the projected composite has 1
+
+## Comparison with H7-R16 as posted
+OK       footprint pairs examined (64 x 64): reported 4096; computed 4096
+OK       disjoint pairs: reported 729; computed 729
+OK       projection/union holds on them: reported 0; computed 0
+OK       pairs with public-only continuation: reported 512; computed 512
+OK       disjointness equivalence holds on them: reported 0; computed 0
+OK       symmetric family pairs, capacities 0..5: reported 5460; computed 5460
+OK       explicit union = truncated convolution: reported 0; computed 0

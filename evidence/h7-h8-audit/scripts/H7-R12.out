@@ -1,0 +1,18 @@
+Python 3.14.0
+
+## Disequality triangle: cycles of length 3k
+assignment counts for k = 1..6: [0, 2, 0, 2, 0, 2]; classes under deck transformations: [0, 1, 0, 1, 0, 1]; every assignment gives uniform rational marginals satisfying the marginal equations: True
+the uniform weights are a feasible point of the local marginal system: True; base solutions: 0
+
+## Diagram model: a tree network x - y - z (equality on each edge)
+saturated classes 8; vertex counts [5] (one sheet = 5 vertices); correct 2; bound reached: False
+
+## Diagram model: two Boolean hubs joined by two parallel edges, anchor on the first hub
+search bounded at 12 vertices: (saturated, correct) classes by cover degree [(1, (4, 2)), (2, (10, 2)), (3, (24, 2))]; every class has exactly as many free anchor rays as its degree: True; bound reached: True
+
+## Comparison with H7-R12
+OK       assignment counts on cycles of length 3k, k = 1..6: reported [0, 2, 0, 2, 0, 2]; computed [0, 2, 0, 2, 0, 2]
+OK       exact rational uniform marginals: reported True; computed True
+OK       R12b: on a tree every saturated diagram is one sheet; correct ones = base solutions: reported [[5], 2]; computed [[5], 2]
+OK       R12d: cyclic and solvable: correct classes at every degree, and the search does not end: reported True; computed True
+OK       R12e: exactly d free anchor rays; one anchor selects the base solutions: reported [True, 2]; computed [True, 2]
