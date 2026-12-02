@@ -41,6 +41,9 @@ import Experiments.CaseTyped.Realisation
 import Experiments.CaseTyped.Composition
 import Experiments.CaseTyped.CompositionCalibration
 import Experiments.CaseTyped.ArrowCategory
+import Experiments.CaseTyped.Sliced.Universe
+import Experiments.CaseTyped.Sliced.Execution
+import Experiments.CaseTyped.Sliced.Targets
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

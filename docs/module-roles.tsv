@@ -459,6 +459,9 @@ Experiments.CaseTyped.Realisation	X
 Experiments.CaseTyped.Composition	X
 Experiments.CaseTyped.CompositionCalibration	X
 Experiments.CaseTyped.ArrowCategory	X
+Experiments.CaseTyped.Sliced.Universe	X
+Experiments.CaseTyped.Sliced.Execution	X
+Experiments.CaseTyped.Sliced.Targets	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
