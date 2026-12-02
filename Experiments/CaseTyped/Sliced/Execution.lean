@@ -33,7 +33,8 @@ components"). `IsSlicedExecution R Lcut L Φ E` says that `E` is one:
   `Fixtures.fixtureSingletonLabels`.
 - *Tree components only* (VGC report l. 127, among the supplied items GC did not list). GC states
   its theorems on tree components (R5, l. 126; (B*), l. 201) without making the restriction part of
-  `Ex_sl`.
+  `Ex_sl`. Kept after the review of #508 (decision 6: "retain angelic count and supplied tree
+  domain").
 - *Units, and `Ex_sl = Ex` on determinate arrows, hold up to relabelling* (VGC report l. 147, l. 234
   and repair 4, l. 324): "If f is an inferred split, f∘id returns it labelled; for example η₂∘id is
   the labelled η₂. So units hold on the nose only under GC's ~ps, and strictly only up to
@@ -48,14 +49,18 @@ their images do (`SameVertex`). A labelled bundle and an inferred split with the
 vertex each, so they are not told apart; nor are a labelled singleton and a free star.
 
 **Choices made here, where the sources leave them open.**
-- *The link relation is a parameter*, as in the base's `IsExecution`. The sliced wired cut uses
-  ES2022's `D`, as B21 does (`SlicedWiredCutExecution`), so that forgetting labels gives the base's
-  `WiredCutExecution`; on the cut unions of single-leaf candidates `D` and `D_c` link the same rays,
-  the wire's payloads being variables (H report l. 189; VH report §1.2 (a); the base target
-  `dEqualsDc` for admissible arrows). Where the sources execute a constellation with internal links
-  at case-typed sites, they do it under `D_c`: VGC's counter "enumerates saturated, connected,
-  ray-injective diagrams straight from ES2022 over D_c" (report l. 338), and its (B*)(i) has two
-  classes, which it has under `D_c` and not under `D` (`Fixtures.fixtureSingletonLabels`).
+- *The link relation is a parameter*, as in the base's `IsExecution`, and stays one (the review of
+  #508, decision 3: "keep link relation parameter and prove restricted cut agreement"). The sliced
+  wired cut uses ES2022's `D`, as B21 does (`SlicedWiredCutExecution`), so that forgetting labels
+  gives the base's `WiredCutExecution`. On the cut unions of single-leaf candidates, and of a point
+  against one, `D` and `D_c` should link the same rays, the wire's payloads being variables (H
+  report l. 189; VH report §1.2 (a)); that is the target `slicedCutLinkAgreement`
+  (`CaseTyped.Sliced.Targets`), stated on those cuts and not globally: the base's target
+  `dEqualsDc` is for R_c-admissible factors, and candidates with overlapping guards are not. Where
+  the sources execute a constellation with internal links at case-typed sites, they do it under
+  `D_c`: VGC's counter "enumerates saturated, connected, ray-injective diagrams straight from ES2022
+  over D_c" (report l. 338), and its (B*)(i) has two classes, which it has under `D_c` and not under
+  `D` (`Fixtures.fixtureSingletonLabels`).
 - *The bundles of an executed constellation are all on one side* (`SideBundle`): its labelled
   bundles, renamed apart by label hygiene, and R_c's splits inferred among its unlabelled stars.
 - *Labels are names*: `Ex_sl` fixes which stars share a label, not the label's value. GC's "whose
@@ -77,7 +82,11 @@ restore it").
 
 **What is not claimed.** That an `Ex_sl` exists, is unique up to presentation, lies in `𝒰_c^nd`, or
 is `Ex` up to relabelling on determinate arrows: those are targets (R7's
-`slicedCompositionExecutions`, and `slicedConservativeExecution`). That Seiller's sliced execution
+`slicedCompositionExecutions`, `slicedConservativeExecution` and its converse
+`slicedExecutionLifting`). That the tree domain gives a finite output outside the shaped fragment
+that the targets state: it is a domain, not a theorem (the review of #508, item 2). `Ex_sl` has one
+star per diagram class and one label per shadow class, which is coarser: a label class is not one
+output star per shadow. That Seiller's sliced execution
 yields it: VGC: "'Derived from the sources' should read 'motivated by'. Seiller's slices are global
 sums indexed by slice pairs, while Ex_sl's bundles are local and grouped by shadow" (report l. 129).
 GC's dead constellation (R13), which needs an internal site, is not defined.
