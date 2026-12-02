@@ -370,7 +370,10 @@ relation parameter and prove restricted cut agreement"; H report l. 189 and VH r
 `Ex_sl` runs under `D` there (`SlicedWiredCutExecution`), and the pole under `D_c`; so on these cuts
 the skeleton over bundles, and its forests, are the same under both. Candidates with overlapping
 guards are not R_c-admissible, so `dEqualsDc` does not apply to them. Not stated for the copy laws'
-and the tensor's cuts. -/
+and the tensor's cuts. Every link of these unions is to a wire ray, whose payload is a variable,
+when no two rays of the factors are opposite at one site [hand]: candidates have `+` rays at their
+input and `−` rays at their output only, and the point arm reads the members of `⟦A⟧` as
+`slicedTypeMembers` describes them, producers with `−` rays only. -/
 def slicedCutLinkAgreement : Prop :=
   (∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
     (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
