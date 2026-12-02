@@ -1,0 +1,27 @@
+2 -> 1: 3 star relations, 20 families of at most 3 stars; pattern windows 3, of which rectangles 3
+  sequential contexts: 62909 (distinct actions 10609); with product contexts: 104633 (distinct actions 10873)
+  classes: sequential 10; sequential and product 10; capped hitting on rectangles 10; capped hitting on all patterns 10; capped multiset 17
+  sequential = hitting on rectangles: True
+  sequential and product = hitting on all patterns: True
+  capped multiset refines the product classes: True; equals them: False
+  well-split families: 5; product contexts separate two that sequential contexts do not: False
+1 -> 2: 3 star relations, 20 families of at most 3 stars; pattern windows 3, of which rectangles 3
+  sequential contexts: 64385 (distinct actions 10273); with product contexts: 72406 (distinct actions 10297)
+  classes: sequential 10; sequential and product 10; capped hitting on rectangles 10; capped hitting on all patterns 10; capped multiset 17
+  sequential = hitting on rectangles: True
+  sequential and product = hitting on all patterns: True
+  capped multiset refines the product classes: True; equals them: False
+  well-split families: 4; product contexts separate two that sequential contexts do not: False
+2 -> 2: 10 star relations, 286 families of at most 3 stars; pattern windows 10, of which rectangles 9
+  sequential contexts: 665855 (distinct actions 179383); with product contexts: 1452531 (distinct actions 196759)
+  classes: sequential 120; sequential and product 124; capped hitting on rectangles 120; capped hitting on all patterns 124; capped multiset 276
+  sequential = hitting on rectangles: True
+  sequential and product = hitting on all patterns: True
+  capped multiset refines the product classes: True; equals them: False
+  pairs equal for sequential contexts and separated by a product context: 10; a smallest:
+    {l>l, l>r} + {l>r, r>r}   against   {l>l, r>r} + {l>r} + {l>r}
+    windows that are not rectangles and tell them apart: {l>l, r>r}
+  well-split families: 20; product contexts separate two that sequential contexts do not: False
+hand example: identity + (l>r) against (l>l) + (l>r) + (r>r): sequentially equal True; separated with products True
+  h after <F, id> after p, for F = identity + (l>r): 1 occurrence(s) -> a member of 1 -> 1
+  h after <F, id> after p, for F = (l>l) + (l>r) + (r>r): 2 occurrence(s) -> ILL

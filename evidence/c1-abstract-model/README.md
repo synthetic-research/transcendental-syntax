@@ -31,5 +31,48 @@
 
 ## Limits
 - Small sorts, at most three stars, and contexts of at most two stars a side.
-- No product or pairing contexts, and no typing.
-- It assumes that an empty composite is distinguishable from an ill-split one.
+- No typing. Pairing contexts are in `product_ctx.py`, below.
+- **The empty composite against an ill-split one.** The model keeps them apart. Lean supports that: the empty constellation passes the blank test (`psh_blank_empty` with `pshSymm_holds` and `testUniverse_blanks`), and an ill-split one passes no test (`not_psh_of_not_splitsWellShaped`). No single Lean theorem states the comparison.
+
+# Product contexts: `product_ctx.py`
+
+`python3 -I evidence/c1-abstract-model/product_ctx.py > evidence/c1-abstract-model/product_ctx.out` (standard library only; about eight minutes on an idle machine).
+
+The same model, with pairing added to the contexts. It encodes one more fact, **beyond what Lean proves**: #519's `pairing_bijection` gives a pairing's occurrences as the compatible pairs of stars for R_c-shaped factors, and the model assumes it for every per-star family.
+
+## The model
+- **Sorts** are `1`, `2` and `2 × 2`.
+- **A star `A → B`** is the instance set of one pattern of sort `A × B`. Each coordinate is a constant or a variable, and a variable may repeat, also between the input and the output.
+- **Sequential contexts:** `h ∘ F ∘ p`, from and to `1`, `2` and `2 × 2`.
+- **Product contexts:** `h ∘ ⟨F, G⟩ ∘ p` and `h ∘ ⟨G, F⟩ ∘ p`, with `G` into `1` or `2`, and `p` and `h` from and to `1` and `2`.
+- Each of `p`, `G` and `h` has at most two stars.
+
+## Results
+
+| Arrows | Families of at most 3 stars | Classes, sequential contexts | Classes, with product contexts | Capped hitting on rectangles | Capped hitting on all patterns of `A × B` | Capped branch multisets |
+|---|---|---|---|---|---|---|
+| `2 → 1` | 20 | 10 | 10 | 10 | 10 | 17 |
+| `1 → 2` | 20 | 10 | 10 | 10 | 10 | 17 |
+| `2 → 2` | 286 | 120 | 124 | 120 | 124 | 276 |
+
+- **Sequential contexts give exactly the capped hitting function on rectangles,** also with contexts from and to `2 × 2`.
+- **With product contexts the classes are exactly the capped hitting function on all patterns of `A × B`.** At `2 → 2` the one pattern that is not a rectangle is the diagonal.
+- **Ten pairs of families are equal for sequential contexts and separated with product contexts.** None has fewer than five stars in all.
+- **One of that size,** checked in the script's last three lines: the identity star with the star `l ↦ r`, against the three stars `l ↦ l`, `l ↦ r` and `r ↦ r`. Pair with the identity, then one star whose guard is `(y, y)`, after the generic star from `1`: one occurrence against two. The script's search prints another pair of the same size.
+- **No two well-split families are separated** by product contexts and not by sequential ones.
+- **The capped branch multiset** refines both, and equals neither.
+
+## Why, in the model
+Write `n_F(z)` for the number of stars of `F` that have a pair in the pattern `z` of `A × B`.
+- **The observation is a function of the capped counts:** `F` is ill-split iff `n_F ≥ 2` at some `{a} × B`, and otherwise its relation is where `n_F ≥ 1` at points.
+- **Counts transport:** the count of a composite or of a pairing at `z` is the sum, over the context's stars, of counts of `F` at patterns obtained from `z` by unification. So equal capped counts stay equal in every context.
+- **Every count is read by one context:** for `z`, the context of the pair above with `z` as the guard.
+- **With sequential contexts only,** the transport of a rectangle is a rectangle, and a one-star context on each side reads it.
+
+## `wide` mode
+`python3 -I evidence/c1-abstract-model/product_ctx.py wide [n]` runs `2 × 2 → 2` and `2 → 2 × 2` with families of at most `n` stars and one-star contexts. With `n = 2` (`product_ctx_wide.out`) all 741 families are already distinct under every invariant, so that run confirms the two equalities and separates nothing.
+
+## Limits
+- Small sorts, at most three stars, and context pieces of at most two stars.
+- No typing, and no execution: a composite is its multiset of joined relations.
+- Pairing for ill-split factors is assumed, as said above.
