@@ -4159,7 +4159,6 @@ CaseTyped.contextEquiv_of_sameRel_sameGuards	Experiments.CaseTyped.ContextualCon
 CaseTyped.contextRepeatedStar_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
 CaseTyped.contextSoundnessHitting_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
 CaseTyped.contextSoundnessShaped_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
-CaseTyped.ctx_eq_of_inT	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sorts	-	-	proved
 CaseTyped.disagreementVar	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.pres	-	-	proved
 CaseTyped.disagreementVar_inj	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.pres	-	-	proved
 CaseTyped.disagreementVar_spec	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.pres	-	-	proved
@@ -4233,6 +4232,7 @@ CaseTyped.sameHitsAt_of_sameHitting	Experiments.CaseTyped.ContextualCongruencePr
 CaseTyped.sameHitsAt_unit_of_equivC	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.eqc	S0.*	7327598315,7327782545,7327471280	proved
 CaseTyped.sameHitting_of_pointCover	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.sortedAntiUnification_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.rel	S0.*	7327598315	proved
+CaseTyped.splitsWellShaped_iff_admitsInput_apart	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.H3c	-	-	proved
 CaseTyped.starHits_inputWindow_iff	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.starHits_keyedJoin_left	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved
 CaseTyped.starHits_keyedJoin_right	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved

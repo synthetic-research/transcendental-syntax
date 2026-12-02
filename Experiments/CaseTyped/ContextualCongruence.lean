@@ -310,10 +310,10 @@ def IsAntiUnifier (τ : CaseSort genSignature.Base) (u v : Term signature)
 /-! ## Existence, stated apart -/
 
 /-- **Selected composites of per-star arrows exist, and are per-star arrows** (generated, proved in
-`CaseTyped.ContextualCongruenceProofs`: `contextCompositesExist_holds`;
-ledger G1.comp, given S0.*, S1.wire and L.hMGU; the track's brief: "Existence is stated apart,
-under HMGU where both factors have a star, and with none where a factor is empty"): for per-star
-arrows `f : A → B` and `g : B → C` between generated types,
+`CaseTyped.ContextualCongruenceProofs`: `contextCompositesExist_holds`; ledger G1.comp, given S0.*,
+S1.wire and L.hMGU; the track's brief: "Existence is stated apart, under HMGU where both factors
+have a star, and with none where a factor is empty"): for per-star arrows `f : A → B` and
+`g : B → C` between generated types,
 - with a star in each and principal unifiers (`HMGU`), a selected composite exists;
 - with no star in one of them, a selected composite exists, with no `HMGU`;
 - every selected composite is a per-star arrow `A → C`, whose relation is `R_g ∘ R_f`.
@@ -335,13 +335,12 @@ def contextCompositesExist : Prop :=
 /-! ## The targets, stated -/
 
 /-- **T1. Sorted anti-unification** (generated, proved in `CaseTyped.ContextualCongruenceProofs`:
-`sortedAntiUnification_holds`; ledger G1.rel, given S0.*; the track's
-brief, T1: "Two closed values of a generated sort have a typed pattern ℓ whose instance set
-contains both and lies inside the instance set of every typed pattern that contains both. Repeated
-variables and sorts are handled explicitly: a variable of ℓ stands for one disagreement pair at one
-sort"): two closed values `u` and `v` of a generated sort `τ` have an anti-unifier `ℓ` under a
-context `Γ` (`IsAntiUnifier`), with two closed sorted substitutions `θ` and `θ'` that send `ℓ` to
-`u` and to `v`, such that
+`sortedAntiUnification_holds`; ledger G1.rel, given S0.*; the track's brief, T1: "Two closed values
+of a generated sort have a typed pattern ℓ whose instance set contains both and lies inside the
+instance set of every typed pattern that contains both. Repeated variables and sorts are handled
+explicitly: a variable of ℓ stands for one disagreement pair at one sort"): two closed values `u`
+and `v` of a generated sort `τ` have an anti-unifier `ℓ` under a context `Γ` (`IsAntiUnifier`), with
+two closed sorted substitutions `θ` and `θ'` that send `ℓ` to `u` and to `v`, such that
 - every sorted variable stands for a disagreement: `θ` and `θ'` differ at it;
 - two variables of one sort that stand for the same pair of values are one variable.
 
@@ -358,10 +357,9 @@ def sortedAntiUnification : Prop :=
         ∀ n m s, Γ n = some s → Γ m = some s → θ n = θ m → θ' n = θ' m → n = m
 
 /-- **T2. Soundness on R_c-shaped arrows** (generated, proved in
-`CaseTyped.ContextualCongruenceProofs`: `contextSoundnessShaped_holds`; ledger G1.comp, given
-S0.* and S1.wire; the track's brief, T2: "SameRel and SameGuards give LeftContextEquiv,
-RightContextEquiv and the two-sided form"): two R_c-shaped arrows `A → B` between generated types
-with the same
+`CaseTyped.ContextualCongruenceProofs`: `contextSoundnessShaped_holds`; ledger G1.comp, given S0.*
+and S1.wire; the track's brief, T2: "SameRel and SameGuards give LeftContextEquiv, RightContextEquiv
+and the two-sided form"): two R_c-shaped arrows `A → B` between generated types with the same
 relation and the same guards are equivalent in every left, right and two-sided context. With D1-b
 (`equivC_iff_arrowRel`), which gives `≃_c` from `SameRel`, they are context-equivalent
 (`contextCharacterisationShaped`). For every selected execution of each side; no `HMGU`. -/
@@ -401,12 +399,12 @@ def GuardSeparatedAt (κ : Nat → Option (CaseSort genSignature.Base)) (u a b :
         ∃ E', SelectedCompositeExecution a (oneStarArrow unitTerm ℓ) G' E')
 
 /-- **T3. Separation by guards** (generated, proved in `CaseTyped.ContextualCongruenceProofs`:
-`guardSeparation_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU;
-the track's brief, T3): for R_c-shaped arrows `F` and `F'` from `A` to `B`, generated types, with
-the same relation and not the same guards, and an atom `u` of sort `1`, there are two closed inputs
-that one of the two arrows covers with one star and the other with two, whose anti-unifier
-separates them (`GuardSeparatedAt`), one way round or the other. The composites are compared for
-every selected execution; that they exist is `GuardSeparatedAt`'s last clause, under `HMGU`. -/
+`guardSeparation_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the track's brief, T3): for
+R_c-shaped arrows `F` and `F'` from `A` to `B`, generated types, with the same relation and not the
+same guards, and an atom `u` of sort `1`, there are two closed inputs that one of the two arrows
+covers with one star and the other with two, whose anti-unifier separates them (`GuardSeparatedAt`),
+one way round or the other. The composites are compared for every selected execution; that they
+exist is `GuardSeparatedAt`'s last clause, under `HMGU`. -/
 def guardSeparation : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (u a b : Nat)
     (A B : CaseSort genSignature.Base), κ u = some .one → κ a = some A → κ b = some B →
@@ -436,13 +434,13 @@ def contextCharacterisationShaped : Prop :=
           (HMGU → ContextEquiv κ a b F F' → SameRel κ a b F F' ∧ SameGuards κ a b F F')
 
 /-- **T5. The regression: a third copy of a repeated star** (generated, proved in
-`CaseTyped.ContextualCongruenceProofs`: `contextRepeatedStar_holds`; ledger G1.comp,
-given S0.* and S1.wire; the track's brief, T5: "If a star occurs at two indices of a per-star F,
-then F with a third copy of it is ≃_c, left- and right-context-equivalent to F"): if the star `s`
-occurs at two indices of a per-star arrow `F : A → B` between generated types, and `F'` is `F` with
-`s` also at an index `n` where `F` has no star, then `F'` is a per-star arrow and `F` and `F'` are
-context-equivalent, in two-sided contexts too. Exact multiplicity above two is not observable.
-No `HMGU`. -/
+`CaseTyped.ContextualCongruenceProofs`: `contextRepeatedStar_holds`; ledger G1.comp, given S0.* and
+S1.wire; the track's brief, T5: "If a star occurs at two indices of a per-star F, then F with a
+third copy of it is ≃_c, left- and right-context-equivalent to F"): if the star `s` occurs at two
+indices of a per-star arrow `F : A → B` between generated types, and `F'` is `F` with `s` also at an
+index `n` where `F` has no star, then `F'` is a per-star arrow and `F` and `F'` are
+context-equivalent, in two-sided contexts too. Exact multiplicity above two is not observable. No
+`HMGU`. -/
 def contextRepeatedStar : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
@@ -452,12 +450,11 @@ def contextRepeatedStar : Prop :=
         PerStarArrow κ a b F' ∧ ContextEquiv κ a b F F'
 
 /-- **T6. Soundness of the hitting function** (generated, proved in
-`CaseTyped.ContextualCongruenceProofs`: `contextSoundnessHitting_holds`; ledger G1.comp, given
-S0.* and S1.wire; the track's brief, T6: "SameHitting gives the three context equivalences"): two
-per-star
-arrows `A → B` between generated types, with or without a star, that have the same capped hitting
-function are context-equivalent: `≃_c`, and equivalent in every left, right and two-sided context.
-For every selected execution of each side; no `HMGU`. -/
+`CaseTyped.ContextualCongruenceProofs`: `contextSoundnessHitting_holds`; ledger G1.comp, given S0.*
+and S1.wire; the track's brief, T6: "SameHitting gives the three context equivalences"): two
+per-star arrows `A → B` between generated types, with or without a star, that have the same capped
+hitting function are context-equivalent: `≃_c`, and equivalent in every left, right and two-sided
+context. For every selected execution of each side; no `HMGU`. -/
 def contextSoundnessHitting : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
@@ -468,9 +465,8 @@ def contextSoundnessHitting : Prop :=
 `CaseTyped.ContextualCongruenceProofs`: `hittingSeparation_holds`; ledger G1.comp, given S0.*,
 S1.wire and L.hMGU; the track's brief, T7: "Not SameHitting gives a separating context of one star
 on each side"): for per-star arrows `F` and `F'` from `A` to `B`, generated types, that do not have
-the same capped hitting function, and an atom `u` of sort `1`, there are typed patterns `P` of
-`T_A` and `Q` of `T_B` such that, with `p = [+i(⋆), −o(P)] : 1 → A` and
-`h = [+i(Q), −o(⋆)] : B → 1`,
+the same capped hitting function, and an atom `u` of sort `1`, there are typed patterns `P` of `T_A`
+and `Q` of `T_B` such that, with `p = [+i(⋆), −o(P)] : 1 → A` and `h = [+i(Q), −o(⋆)] : B → 1`,
 - no selected composite of (a selected composite of `p` then `F`) then `h` is `≃_c`, at
   `⊢ 1^⊥, 1`, to a selected composite of (a selected composite of `p` then `F'`) then `h`;
 - under `HMGU`, such composites exist on both sides.
@@ -495,10 +491,9 @@ def hittingSeparation : Prop :=
           SelectedCompositeExecution b E₁' (oneStarArrow Q unitTerm) E')
 
 /-- **T8. Bracketing** (generated, proved in `CaseTyped.ContextualCongruenceProofs`:
-`contextBracketing_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the
-track's brief, T8: "The two-sided composites by either bracketing are ≃_c, for every execution of
-each"): for per-star arrows `p : X → A`, `F : A → B` and `h : B → C` between generated types, with
-or without stars,
+`contextBracketing_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the track's brief, T8:
+"The two-sided composites by either bracketing are ≃_c, for every execution of each"): for per-star
+arrows `p : X → A`, `F : A → B` and `h : B → C` between generated types, with or without stars,
 - every selected composite of (a selected composite of `p` then `F`) then `h` is `≃_c`, at
   `⊢ X^⊥, C`, to every selected composite of `p` then (a selected composite of `F` then `h`);
 - under `HMGU`, composites of both bracketings exist.
@@ -523,11 +518,11 @@ namespace Fixtures
 
 /-- **Fixture: HD3e's two collapses have one relation and different guards, and T3 separates them**
 (calibration, proved in `CaseTyped.ContextualCongruenceCalibration`:
-`Fixtures.fixtureCollapseGuards_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the
-track's brief: "the two
-collapses of calCollapse_not_equivC: SameRel, not SameGuards, and T3's separation read off"; HD3e,
-#58 record 7327598315, ll. 37–39): at `2 → 1`, with an atom `u` of sort `1`, the generic collapse
-`g_gen = [+i(w), −o(⋆)]` and the split collapse `g_split = [+i(l), −o(⋆)] ⊎ [+i(r), −o(⋆)]`
+`Fixtures.fixtureCollapseGuards_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the track's
+brief: "the two collapses of calCollapse_not_equivC: SameRel, not SameGuards, and T3's separation
+read off"; HD3e, #58 record 7327598315, ll. 37–39): at `2 → 1`, with an atom `u` of sort `1`, the
+generic collapse `g_gen = [+i(w), −o(⋆)]` and the split collapse
+`g_split = [+i(l), −o(⋆)] ⊎ [+i(r), −o(⋆)]`
 - have the same relation;
 - do not have the same guards: `g_gen`'s star admits both `l` and `r`, no star of `g_split` does;
 - are separated at `l = inl ⋆` and `r = inr ⋆` (`GuardSeparatedAt`): `g_gen` covers them with one
@@ -549,10 +544,9 @@ def fixtureCollapseGuards : Prop :=
 
 /-- **Fixture: the generic star twice against three times** (calibration, proved in
 `CaseTyped.ContextualCongruenceCalibration`: `Fixtures.fixtureRepeatedGeneric_holds`; ledger
-G1.comp, given S0.* and S1.wire; the track's brief: "at 2 → 1, the generic star twice against
-three times
-(T5)"): at `2 → 1`, the constellations `(R, R)` and `(R, R, R)`, `R = [+i(w), −o(⋆)]` the generic
-star, are per-star arrows and are context-equivalent. -/
+G1.comp, given S0.* and S1.wire; the track's brief: "at 2 → 1, the generic star twice against three
+times (T5)"): at `2 → 1`, the constellations `(R, R)` and `(R, R, R)`, `R = [+i(w), −o(⋆)]` the
+generic star, are per-star arrows and are context-equivalent. -/
 def fixtureRepeatedGeneric : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat), κ a = some two →
     κ b = some .one →
@@ -563,10 +557,10 @@ def fixtureRepeatedGeneric : Prop :=
 
 /-- **Fixture: a branch inside two others** (calibration, proved in
 `CaseTyped.ContextualCongruenceCalibration`: `Fixtures.fixtureContainedBranch_holds`; ledger
-G1.comp, given S0.* and S1.wire; the track's brief: "at 2 → 1, (R, R, T) against (R, R) with R
-the generic star and T the
-star at l: SameHitting, context-equivalent, and T a star of one only"): at `2 → 1`, with
-`R = [+i(w), −o(⋆)]` and `T = [+i(l), −o(⋆)]`, the constellations `(R, R, T)` and `(R, R)`
+G1.comp, given S0.* and S1.wire; the track's brief: "at 2 → 1, (R, R, T) against (R, R) with R the
+generic star and T the star at l: SameHitting, context-equivalent, and T a star of one only"): at
+`2 → 1`, with `R = [+i(w), −o(⋆)]` and `T = [+i(l), −o(⋆)]`, the constellations `(R, R, T)` and
+`(R, R)`
 - are per-star arrows with the same capped hitting function, and are context-equivalent;
 - while `T` is the star at index `2` of the first and a star of the second at no index, and they
   do not have the same guards: `T` admits `l` alone, and each star of `(R, R)` admits `r` too.

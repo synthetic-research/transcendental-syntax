@@ -26,9 +26,11 @@ definition is added to it. The three fixtures are proved in
   anti-unifier is an instance of `t` (`isAntiUnifier_antiUnify`, with `InTWith.subst_inv`).
 - *The per-star toolkit.* A selected composite of per-star arrows, with or without stars, is a
   per-star arrow and a keyed join of its factors (`KeyedJoin`, `keyedJoin_of_selected`): the three
-  facts of the brief in one form, on the stars' relations (`StarRelates`). The pole reads of a
-  per-star arrow whether a star relates each pair, and whether two distinct stars relate each
-  input (`equivC_of_poleView`: both empty, both ill-split, or both R_c-shaped with one relation).
+  facts of the brief in one form, on the stars' relations (`StarRelates`). The splits of a
+  per-star arrow are well-shaped iff no two of its stars admit one input
+  (`splitsWellShaped_iff_admitsInput_apart`). The pole reads of a per-star arrow whether a star
+  relates each pair, and whether two distinct stars relate each input (`equivC_of_poleView`: both
+  empty, both ill-split, or both R_c-shaped with one relation).
   `PointCover E E'` says that every pair a star of `E` relates is related by a star of `E'`, and
   two pairs of two distinct stars by two distinct stars. Two per-star arrows that cover each other
   are `≃_c` (`equivC_of_pointCover`); composition by the selected execution respects covering
@@ -152,10 +154,11 @@ a factor has a star, whether two stars relate one input, which star is unmatched
 `contextBracketing_holds`, `hittingSeparation_holds` and `contextEquiv_iff_sameHitting` (G1.comp,
 given S0.*, S1.wire and L.hMGU). Support, proved: T1's numbers, `antiUnify` and its facts,
 `exists_fibre_pattern` and the classes of windows with their closure lemmas (S0.pres;
-`genSortNat`, `genSortNat_inj` and `ctx_eq_of_inT` S0.sorts); the stars' relations and fibres, the
+`genSortNat` and `genSortNat_inj` S0.sorts); the stars' relations and fibres, the
 empty arrow, covering, the one-star arrows, the splits of typed patterns, the windows,
 `sameHitsAt_of_sameHitting` and `unit_arrow_cases` (S0.sequent); the keyed joins, binary and
-ternary, and the counting step (S0.exec); `not_splitsWellShaped_of_starRelates` and
+ternary, and the counting step (S0.exec); `not_splitsWellShaped_of_starRelates`,
+`splitsWellShaped_iff_admitsInput_apart` and
 `not_equivC_of_rcShaped_of_not_splitsWellShaped` (S0.H3c); `rayTyped_patternStar` (S0.universe);
 `psh_empty_point` (S0.psh).
 
@@ -836,6 +839,38 @@ theorem rcShaped_of_no_overlap (ha : κ a = some A) (hb : κ b = some B)
       obtain ⟨z', hz'⟩ := exists_starRelates_of_admitsInput hE.shape hx'
       exact hno k k' x z z' hkk hz hz'
 
+/-- **The splits of a per-star arrow are well-shaped iff no two of its stars admit one input**
+(support; ledger S0.H3c; the lemma the track's brief names: "whether a per-star arrow's splits are
+well-shaped depends only on which closed inputs each star admits"): for a per-star arrow between
+generated types. (⇒) Two stars that admit one input relate it, each to some output
+(`not_splitsWellShaped_of_starRelates`). (⇐) The arrow shape gives one guard per star, one split,
+at the input, and even profiles (`ArrowShape.evenProfiles`); and two guards that unify share a
+closed value that both stars admit (`exists_admitsInput_of_unifiable`), so the guards are pairwise
+non-unifiable. No star is asked, and no choice is used. -/
+theorem splitsWellShaped_iff_admitsInput_apart (ha : κ a = some A) (hE : PerStarArrow κ a b E) :
+    SplitsWellShaped (arrowLocation κ a b) E ↔
+      ∀ k₁ k₂ x, k₁ ≠ k₂ →
+        AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) E x k₁ →
+        ¬ AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) E x k₂ := by
+  constructor
+  · intro hsw k₁ k₂ x hne h₁ h₂
+    obtain ⟨z₁, hz₁⟩ := exists_starRelates_of_admitsInput hE.shape h₁
+    obtain ⟨z₂, hz₂⟩ := exists_starRelates_of_admitsInput hE.shape h₂
+    exact not_splitsWellShaped_of_starRelates ha hE hne hz₁ hz₂ hsw
+  · intro hno
+    have hplus : ∀ {k : Nat} {d : StableSite}, HoldsPlusAt E k d → d = rootSite 0 := by
+      rintro k d ⟨p, t, hp⟩
+      rcases hE.shape.sign hp with ⟨-, rfl⟩ | ⟨hc, -⟩
+      · rfl
+      · cases hc
+    refine ⟨fun k d _ p p' g g' hg hg' => hE.shape.uniq hg hg',
+      fun k k' d hk _ hne p p' g g' hg hg' hu => ?_,
+      fun k d d' hd hd' => (hplus hd.2.1).trans (hplus hd'.2.1).symm,
+      fun k k' d s s' _ _ hs hs' => hE.shape.evenProfiles hs hs'⟩
+    obtain rfl := hplus hk.2.1
+    obtain ⟨x, -, hx, hx'⟩ := exists_admitsInput_of_unifiable ha hE.typed hg hg' hu
+    exact hno k k' x hne hx hx'
+
 /-- **What the pole reads of a per-star arrow** (generated; ledger G1.eqc, given S0.*; the three
 facts of the track's brief, read together): two per-star arrows `E` and `E'` from `A` to `B`,
 generated types, are `≃_c` when
@@ -999,9 +1034,8 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
   {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature}
 
 /-- **With a star in each factor and principal unifiers, a selected composite exists** (generated;
-ledger G1.comp, given S0.*, S1.wire and L.hMGU): an execution of the wired cut exists at R00's root
-relocations
-(`composite_perStarArrows`), and it is a selected composite
+ledger G1.comp, given S0.*, S1.wire and L.hMGU): an execution of the wired cut exists at R00's
+root relocations (`composite_perStarArrows`), and it is a selected composite
 (`selectedConservativeNonempty_holds`). -/
 theorem exists_selected_of_occurs (hMGU : HMGU) (ha : κ a = some A) (hb : κ b = some B)
     (hc : κ c = some C) (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g)
@@ -1014,8 +1048,7 @@ theorem exists_selected_of_occurs (hMGU : HMGU) (ha : κ a = some A) (hb : κ b 
     ⟨_, _, compositeRelocations_root, hE⟩⟩
 
 /-- **With no star in one factor, a selected composite exists** (generated; ledger G1.comp, given
-S0.* and S1.wire), the
-empty constellation, with no `HMGU` (`selectedEmptyAbsorbs_holds`). -/
+S0.* and S1.wire): the empty constellation, with no `HMGU` (`selectedEmptyAbsorbs_holds`). -/
 theorem exists_selected_of_not_occurs (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g)
     (hemp : (∀ k, ¬ Occurs f k) ∨ ∀ j, ¬ Occurs g j) :
     ∃ E, SelectedCompositeExecution b f g E :=
@@ -1070,21 +1103,11 @@ section TypedStars
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base} {F : RawConstellation signature}
 
-/-- **Two sort contexts that type one term agree on its variables** (support; ledger S0.sorts):
-`InTWith.subst_inv` with the identity substitution. -/
-theorem ctx_eq_of_inT {Γ Γ' : SortCtx genSignature} {τ s : CaseSort genSignature.Base}
-    {t : Term signature} (h : InT genSignature Γ τ t) (h' : InT genSignature Γ' τ t) {n : Nat}
-    (hn : t.HasVar n) (hs : Γ n = some s) : Γ' n = some s := by
-  have key := InTWith.subst_inv (V := Z2Var genSignature Γ) (V' := Z2Var genSignature Γ')
-    (fun x s₁ s₂ k₁ k₂ => Option.some.inj (k₁.1.symm.trans k₂.1)) h (ζ := fun x => .var x)
-    (by rw [Term.subst_var]; exact h') hn ⟨hs, sortInhabited_gen s⟩
-  exact (InTWith.inv_var key).1
-
 /-- **A star's relation does not depend on the context that types it** (support; ledger
 S0.sequent): for a star of the arrow shape with the guard `π` and the output `t`, typed under `Γ`,
 the star relates `x` to `z` exactly when some closed sorted substitution for `Γ` sends `π` to `x`
 and `t` to `z`. `StarJointRel` asks for some typing context; another one agrees with `Γ` on the
-variables of `π` and `t` (`ctx_eq_of_inT`), and off them the generated types' values `genValue`
+variables of `π` and `t` (`InT.ctx_eq`), and off them the generated types' values `genValue`
 complete the substitution. -/
 theorem starRelates_iff_of_typed (ha : κ a = some A) (hb : κ b = some B)
     (hF : ArrowShape (rootSite 0) (rootSite 1) F) {k p q : Nat} {s : RawStar signature}
@@ -1119,8 +1142,8 @@ theorem starRelates_iff_of_typed (ha : κ a = some A) (hb : κ b = some B)
       by_cases hm : n ∈ π.varList ++ t.varList
       · rw [ite_eq_left hm]
         rcases List.mem_append.mp hm with h | h
-        · exact hσ₁ n s₀ (ctx_eq_of_inT hπ hπ₁ (Term.hasVar_of_mem_varList h) hn)
-        · exact hσ₁ n s₀ (ctx_eq_of_inT ht ht₁ (Term.hasVar_of_mem_varList h) hn)
+        · exact hσ₁ n s₀ ((hπ.ctx_eq hπ₁ (Term.hasVar_of_mem_varList h)).symm.trans hn)
+        · exact hσ₁ n s₀ ((ht.ctx_eq ht₁ (Term.hasVar_of_mem_varList h)).symm.trans hn)
       · rw [ite_eq_right hm, hn]
         exact isValue_genValue s₀
     · exact (Term.subst_congr_hasVar _ _ fun n hn =>
