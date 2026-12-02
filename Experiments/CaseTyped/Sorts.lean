@@ -12,7 +12,10 @@ each sort, B1–B4 of the plan (issuecomment-7284732686, §1.1), statement first
 **What it defines.**
 - *Sorts* (B1, A12): `CaseSort B`, the generated types `τ ::= 1 | τ+τ | τ×τ` over base sorts `B`. A
   `SortSignature` gives the base sorts and their constructors; `b4Signature` is B4's (`B`, `E`, `U`
-  with constants, `N` with `0` and `s`), and `genSignature` has no base sort.
+  with constants, `N` with `0` and `s`), and `genSignature` has no base sort. `emptyBaseSignature`
+  has one base sort and no constructor, so its base sort is uninhabited: the review of #480's
+  calibration signature, moved here from `CaseTyped.EmptySortCalibration` when
+  `CaseTyped.EmptyTypeCalibration` became its second consumer.
 - *Constructors* (B2) and *their encoding* (B2′, H's repair R7 extended): each constructor is a
   plain unary symbol of R00's `signature` applied to its arguments, `l` for none, the argument for
   one, `a·b` for two: `⋆ := h_⋆(l)`, `inl(t) := h_inl(t)`, `inr(t) := h_inr(t)`,
@@ -93,7 +96,8 @@ constructors and their symbols, nested sorts with Z2; TFa brief ll. 85–95; tfs
 sets (B4; tfsorts ll. 72–83, 274–280). Lean-only: L.encoding, the encoding B2′ and its
 correspondence theorems (H report ll. 142–145; B4 synthesis l. 14). Support, proved: the other
 lemmas, among them `sortInhabited_gen` (S0.sorts, the row it had in `CaseTyped.CoPoints`).
-Generated here: nothing.
+Calibration: `emptyBaseSignature` (S0.sorts), with the row it had in
+`CaseTyped.EmptySortCalibration`. Generated here: nothing.
 
 **Scope.** First-order terms over R00's `signature`, with syntactic equality; no constellation, no
 diagram and no `hMGU`. Not ES2022 as printed: the constructors and sorts are supplied (TFa §4).
@@ -934,7 +938,7 @@ theorem GTerm.not_symbolsBelow_encode {S : SortSignature} :
 
 end R00Positions
 
-/-! ## Two sort signatures -/
+/-! ## Three sort signatures -/
 
 section Signatures
 
@@ -1019,6 +1023,18 @@ def b4Signature : SortSignature where
   code_injective := by
     intro c c' h
     cases c <;> cases c' <;> first | rfl | exact absurd h (by decide)
+
+/-- **One base sort and no base constructor** (calibration; ledger S0.sorts; the review of #480,
+§3): its base sort `b` has no value. Moved here unchanged from `CaseTyped.EmptySortCalibration`, its
+lowest actual owner, once `CaseTyped.EmptyTypeCalibration` became its second consumer: no module may
+import a calibration module. -/
+def emptyBaseSignature : SortSignature where
+  Base := Unit
+  Ctor := Empty
+  result := fun c => nomatch c
+  args := fun c => nomatch c
+  code := fun c => nomatch c
+  code_injective := fun {c} => nomatch c
 
 end Signatures
 
