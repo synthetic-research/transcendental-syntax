@@ -1078,4 +1078,679 @@ theorem pairing_bijection (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, So
 
 end Correspondence
 
+/-! ## Item 3, literal determinacy: output variables, through the three cuts -/
+
+/-- **The variables of `pair(u, v)` are those of `u` and of `v`** (support; ledger L.encoding).
+-/
+theorem hasVar_pairTerm {u v : Term signature} {x : Nat} :
+    (pairTerm u v).HasVar x ↔ u.HasVar x ∨ v.HasVar x := by
+  constructor
+  · rintro ⟨-, j, hj⟩
+    by_cases h0 : j.val = 0
+    · exact .inl (by simpa [h0] using hj)
+    · exact .inr (by simpa [h0] using hj)
+  · rintro (h | h)
+    · exact ⟨⟨0, lt_arity_of_six_le (GenCtor.six_le_symbol .pair)⟩, ⟨0, by decide⟩, h⟩
+    · exact ⟨⟨0, lt_arity_of_six_le (GenCtor.six_le_symbol .pair)⟩, ⟨1, by decide⟩, h⟩
+
+/-- **The variables of a star's `−o` payloads occur in its `+i` payloads** (support; ledger
+S0.sequent; B19's determinacy, read star by star at two sites, every variable counted): what an
+execution's output star inherits from its first star and its hub. At the arrows' sites, on a typed
+star, it is determinacy (`determinate_iff_outputs`). -/
+def OutputVarsInInput (i o : StableSite) (s : RawStar signature) : Prop :=
+  ∀ j j' π t, s.2 j = LocalisedStellar.siteRay true i π →
+    s.2 j' = LocalisedStellar.siteRay false o t → ∀ x, t.HasVar x → π.HasVar x
+
+/-- **Variants keep it** (support; ledger S0.sequent): a permutation of the variables carries the
+inclusion of variables over. No choice. -/
+theorem OutputVarsInInput.variant {i o : StableSite} {s s' : RawStar signature}
+    (h : OutputVarsInInput i o s') (hv : s.Variant s') : OutputVarsInInput i o s := by
+  obtain ⟨e, ρ, hρ⟩ := hv
+  intro j j' π t hj hj' x hx
+  have h₁ : s'.2 (e.forward j) = LocalisedStellar.siteRay true i (Term.rename ρ.forward π) := by
+    rw [← hρ, hj, LocalisedStellar.rename_siteRay]
+  have h₂ : s'.2 (e.forward j') = LocalisedStellar.siteRay false o (Term.rename ρ.forward t) := by
+    rw [← hρ, hj', LocalisedStellar.rename_siteRay]
+  obtain ⟨y, hy, hyx⟩ := exists_of_hasVar_rename (h _ _ _ _ h₁ h₂ _ (hx.rename ρ.forward))
+  have hyx' : y = x := by
+    have := congrArg ρ.backward hyx
+    rwa [ρ.leftInv, ρ.leftInv] at this
+  rwa [hyx'] at hy
+
+/-- **A joint star of two determinate arrow stars has its output's variables in its guard**
+(support; ledger S0.sequent): the first output's variables are the first guard's, under the
+first scope's image, and the second's the second guard's, whose image is the first's, the
+unifier solving their equation. No choice. -/
+theorem outputVarsInInput_jointStar {p o' : StableSite} {π₁ π₂ t₁ t₂ : Term signature}
+    (u : ScopedEquation.PrincipalUnifier (guardEquation π₁ π₂))
+    (h₁ : ∀ x, t₁.HasVar x → π₁.HasVar x) (h₂ : ∀ x, t₂.HasVar x → π₂.HasVar x) :
+    OutputVarsInInput p o' (jointStar p o' u t₁ t₂) := by
+  intro j j' π t hj hj' x hx
+  rcases jointStar_ray_cases u t₁ t₂ j with ⟨-, he⟩ | ⟨-, he⟩ <;> rw [he] at hj
+  · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj hj
+    rcases jointStar_ray_cases u t₁ t₂ j' with ⟨-, he'⟩ | ⟨-, he'⟩ <;> rw [he'] at hj'
+    · exact absurd (LocalisedStellar.siteRay_inj hj').1 (by decide)
+    · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj hj'
+      rcases hasVar_pairTerm.mp hx with hx | hx
+      · obtain ⟨y, hy, hxy⟩ := exists_hasVar_of_hasVar_subst hx
+        exact FreeTermLifts.hasVar_subst.mpr ⟨y, h₁ y hy, hxy⟩
+      · obtain ⟨y, hy, hxy⟩ := exists_hasVar_of_hasVar_subst hx
+        rw [jointAt_solves u]
+        exact FreeTermLifts.hasVar_subst.mpr ⟨y, h₂ y hy, hxy⟩
+  · exact absurd (LocalisedStellar.siteRay_inj hj).1 (by decide)
+
+namespace HubChain.Line
+
+variable {U : RawConstellation signature} {H : HubChain U} {δ : LinkDiagram U DualD}
+  (l : H.Line δ)
+
+/-- **The output star of a line has its output's variables in its input** (support; ledger
+S0.exec), when the input comes from the hub and the output from the first star, the first star's
+output variables lie in its right port's payload, and the hub's left port's variables lie in its
+free payload: the principal solution equates the two ports' images across the wire. -/
+theorem outputVarsInInput {L : Location S} {Lcut : StableSite → Prop} (SC : H.C.Sorted L Lcut)
+    (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ) (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {i o : StableSite}
+    (hin₀ : ∀ p π, ¬ H.Free₀ (δ.map.vertex l.v₀) p (LocalisedStellar.siteRay true i π))
+    (houtH : ∀ p t, ¬ H.FreeHub p (LocalisedStellar.siteRay false o t))
+    (hfirst : ∀ p tR q t, H.C.RPort (δ.map.vertex l.v₀) p tR →
+      H.Free₀ (δ.map.vertex l.v₀) q (LocalisedStellar.siteRay false o t) →
+      ∀ x, t.HasVar x → tR.HasVar x)
+    (hhub : ∀ q tL p g, H.C.LPort H.hub q tL →
+      H.FreeHub p (LocalisedStellar.siteRay true i g) → ∀ x, tL.HasVar x → g.HasVar x) :
+    OutputVarsInInput i o (δ.outputStar u Lcut) := by
+  obtain ⟨Γv, hΓv⟩ := exists_fin_family fun v => SC.ctx (δ.map.vertex v) (δ.map.vertexDefined v)
+  obtain ⟨Γ', hσs, hσn⟩ := H.C.exists_principalCtx SC O K hinh u Γv hΓv
+  have ray := l.outputStar_ray SC hsat u hΓv hσs hσn
+  have hsol := (l.solves_iff hsat).mp (δ.solves_solutionAt u)
+  have hlt : H.C.slot (δ.map.vertex l.v₀) + 1 < H.C.n := by rw [l.slot₀, H.three]; decide
+  obtain ⟨pR, tR, hpR⟩ := H.C.right _ (δ.map.vertexDefined l.v₀) hlt
+  have hR : H.C.RPort (δ.map.vertex l.v₀) pR tR := ⟨hlt, hpR⟩
+  have hgt : 0 < H.C.slot H.hub := by rw [H.slot_hub]; decide
+  obtain ⟨qL, tL, hqL⟩ := H.C.left H.hub H.hub_occurs hgt
+  have hL : H.C.LPort H.hub qL tL := ⟨hgt, hqL⟩
+  have hlink : Term.subst (δ.solutionAt u l.v₀) tR = Term.subst (δ.solutionAt u l.v₂) tL :=
+    (hsol.1 pR tR hR).trans (hsol.2 qL tL hL)
+  intro j j' π t hj hj' x hx
+  rcases (ray j).2 with ⟨p, y, hy, -, -, he, hs⟩ | ⟨p, y, hy, -, -, he, hs⟩
+  · rw [he] at hj
+    obtain ⟨π₀, rfl, -⟩ := hs true i π hj
+    exact absurd hy (hin₀ p π₀)
+  · rw [he] at hj
+    obtain ⟨g, rfl, rfl⟩ := hs true i π hj
+    rcases (ray j').2 with ⟨p', y', hy', -, -, he', hs'⟩ | ⟨p', y', hy', -, -, he', hs'⟩
+    · rw [he'] at hj'
+      obtain ⟨t₀, rfl, rfl⟩ := hs' false o t hj'
+      obtain ⟨z, hz, hxz⟩ := exists_hasVar_of_hasVar_subst hx
+      have hxR : (Term.subst (δ.solutionAt u l.v₀) tR).HasVar x :=
+        FreeTermLifts.hasVar_subst.mpr ⟨z, hfirst pR tR p' t₀ hR hy' z hz, hxz⟩
+      rw [hlink] at hxR
+      obtain ⟨w, hw, hxw⟩ := exists_hasVar_of_hasVar_subst hxR
+      exact FreeTermLifts.hasVar_subst.mpr ⟨w, hhub qL tL p g hL hy w hw, hxw⟩
+    · rw [he'] at hj'
+      obtain ⟨t₀, rfl, -⟩ := hs' false o t hj'
+      exact absurd hy' (houtH p' t₀)
+
+end HubChain.Line
+
+section Determinacy
+
+variable {κ₁ κ₂ κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B C τ : CaseSort S.Base}
+  {f g F : RawConstellation signature}
+
+/-- **Every execution of `f ∘ π_j` of a determinate `f` has its output's variables in its guard**
+(support; ledger S0.exec): the line's first star is a star of `f`, whose output's variables lie in
+its input, the right port, and the projection's left port `x` or `y` lies in `pair(x, y)`. For
+every representative and principal solution, through `HubChain.execution_keys`. -/
+theorem projCut_outputVarsInInput (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ₁ a = some A) (hB : κ₁ b = some B)
+    (hf : RcShaped κ₁ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    (hfd : ∀ k p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x)
+    {G : RawConstellation signature}
+    (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) (o : G.Occurrence) :
+    OutputVarsInInput (rootSite 5) (rootSite 1) (G.starAt o) := by
+  have hP : ∀ (δ : LinkDiagram (projCut a j f) DualD) (l : (projChain j hA hf hne).Line δ)
+      (u : ScopedEquation.PrincipalFamilySolution δ.equation), δ.CorrectSaturated →
+      OutputVarsInInput (rootSite 5) (rootSite 1)
+        (δ.outputStar u (cutSites (.negAtom a) (6, []) (0, []))) := by
+    intro δ l u hδ
+    obtain ⟨k, hk, -⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+    refine l.outputVarsInInput (projSorted hinh j hA hB hf hne) O K hinh hδ.2 u
+      (fun p π h => ?_) (fun p t h => ?_) (fun p tR q t hR h x hx => ?_)
+      (fun q tL p g' hL h x hx => ?_)
+    · rw [hk] at h
+      obtain ⟨hx, -⟩ := upChain_free₀.mp h
+      rcases arrow_rays hA hf hx with ⟨π', he, -⟩ | ⟨t', he, -⟩ | hp
+      · exact absurd (LocalisedStellar.siteRay_inj he).2.1 (by decide)
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+      · exact LocalisedStellar.siteRay_not_plain hp
+    · obtain ⟨-, he⟩ := upChain_freeHub.mp h
+      exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · rw [hk] at hR h
+      exact hfd k p q tR t (upChain_rPort_arrow.mp hR) (upChain_free₀.mp h).1 x hx
+    · obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+      obtain ⟨-, he⟩ := upChain_freeHub.mp h
+      obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
+      have hx' : j.toNat = x := hx
+      subst hx'
+      rw [hasVar_pairTerm]
+      cases j
+      · exact .inl rfl
+      · exact .inr rfl
+  obtain ⟨key, -, hkey, -⟩ := (projChain j hA hf hne).execution_keys hG
+    (fun _ s => OutputVarsInInput (rootSite 5) (rootSite 1) s) hP
+    (fun _ s s' hv h => h.variant hv)
+  exact (hkey o).2.2
+
+/-- **Every star of every `f × g` of determinate `f` and `g` has its output's variables in its
+guard** (support; ledger S0.sequent): it is a variant of the joint star of two stars of the
+projections' executions (`projCut_outputVarsInInput`, `outputVarsInInput_jointStar`). -/
+theorem prodOf_outputVarsInInput (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B)
+    (hf : RcShaped κ₁ (arrowPlacement a b) f) (hfne : ∃ k, Occurs f k) (hA₂ : κ₂ a = some A)
+    (hC : κ₂ b = some C) (hg : RcShaped κ₂ (arrowPlacement a b) g) (hgne : ∃ k, Occurs g k)
+    (hfd : ∀ k p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x)
+    (hgd : ∀ k p q π t, g.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      g.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x)
+    (hF : ProdOf (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1) (rootSite 1)
+      f g F) (c : F.Occurrence) :
+    OutputVarsInInput (rootSite 5) (rootSite 1) (F.starAt c) := by
+  obtain ⟨G₁, G₂, hG₁, hG₂, -, -, key, -, -, hstar⟩ := hF
+  obtain ⟨π₁, t₁, π₂, t₂, ⟨p₁, q₁, hp₁, hq₁, -⟩, ⟨p₂, q₂, hp₂, hq₂, -⟩, u, hv⟩ := hstar c
+  have v₁ := projCut_outputVarsInInput O K hinh false hA₁ hB hf hfne hfd hG₁ (key c).1
+  have v₂ := projCut_outputVarsInInput O K hinh true hA₂ hC hg hgne hgd hG₂ (key c).2
+  exact (outputVarsInInput_jointStar u (fun x hx => v₁ p₁ q₁ π₁ t₁ hp₁ hq₁ x hx)
+    (fun x hx => v₂ p₂ q₂ π₂ t₂ hp₂ hq₂ x hx)).variant hv
+
+/-- **Every execution of the pairing's cut against an `F` whose stars have their output's
+variables in their guards has the same** (support; ledger S0.exec): the line's first star is a
+star of `F`, its right port its guard, and `Diag_A`'s left port `pair(x, x)` has the variables of
+its free payload `x`. -/
+theorem pairingCut_outputVarsInInput (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hτ : κ b = some τ)
+    (hJ : JointShape (rootSite 5) [rootSite 1] F) (hT : Typed S (prodOfLoc A τ) F)
+    (hne : ∃ c, Occurs F c)
+    (hFv : ∀ c : F.Occurrence, OutputVarsInInput (rootSite 5) (rootSite 1) (F.starAt c))
+    {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E)
+    (o : E.Occurrence) : OutputVarsInInput (rootSite 0) (rootSite 1) (E.starAt o) := by
+  have hP : ∀ (δ : LinkDiagram (diagInCut a F) DualD)
+      (l : (pairingCutChain (a := a) hJ hT hne).Line δ)
+      (u : ScopedEquation.PrincipalFamilySolution δ.equation), δ.CorrectSaturated →
+      OutputVarsInInput (rootSite 0) (rootSite 1)
+        (δ.outputStar u (cutSites (.negAtom a) (4, []) (5, []))) := by
+    intro δ l u hδ
+    obtain ⟨c, hc, hFc⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hFc
+    refine l.outputVarsInInput (pairingCutSorted hinh hA hτ hJ hT hne) O K hinh hδ.2 u
+      (fun p π h => ?_) (fun p t h => ?_) (fun p tR q t hR h x hx => ?_)
+      (fun q tL p g' hL h x hx => ?_)
+    · rw [hc] at h
+      obtain ⟨hx, -⟩ := upChain_free₀.mp h
+      rcases hJ.sign hx with ⟨-, h5⟩ | ⟨h0, -⟩
+      · exact absurd h5 (by decide)
+      · cases h0
+    · obtain ⟨-, he⟩ := upChain_freeHub.mp h
+      exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · rw [hc] at hR h
+      have hR' := upChain_rPort_arrow.mp hR
+      have hq' := (upChain_free₀.mp h).1
+      obtain ⟨j, hj, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hR')
+      obtain ⟨j', hj', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq')
+      have hv := hFv ⟨c, hFc⟩
+      rw [starAt_eq_of_eq_some hs] at hv
+      exact hv j j' tR t hj hj' x hx
+    · obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+      obtain ⟨-, he⟩ := upChain_freeHub.mp h
+      obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
+      rcases hasVar_pairTerm.mp hx with hx | hx <;> exact hx
+  obtain ⟨key, -, hkey, -⟩ := (pairingCutChain (a := a) hJ hT hne).execution_keys hE
+    (fun _ s => OutputVarsInInput (rootSite 0) (rootSite 1) s) hP
+    (fun _ s s' hv h => h.variant hv)
+  exact (hkey o).2.2
+
+end Determinacy
+
+/-! ## Item 3: every pairing execution is a case-defined arrow, with relation `(f x, g x)` -/
+
+section Closure
+
+variable {κ₁ κ₂ κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B C : CaseSort genSignature.Base} {f g E : RawConstellation signature}
+
+/-- **Every pairing execution of R_c-shaped members is an R_c-shaped member of `⊢ A^⊥, B × C`,
+with relation `{(x, pair(e₁, e₂)) : (x, e₁) ∈ R_f, (x, e₂) ∈ R_g}`** (generated; ledger G1.comp,
+given S0.*, S1.syntax, S1.wire; the review of #511, item 6, "closure"): for R_c-shaped members
+`f : A → B` and `g : A → C`, every pairing execution, whatever its `f × g`, representatives and
+principal solutions, is R_c-shaped (`rcShaped_of_arrowShape`: the shape, the typing, finite
+support, a star at a value of `A`, which both relations reach, and pairwise disjoint guards from
+its well-shaped splits) and exhaustive, so a member (IC6 on R_c-shaped arrows,
+`arrowSequent_iff_exhaustiveAt`), every value of `A` being reached by both total relations. No
+determinacy is used. -/
+theorem pairing_rcShaped_member (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B)
+    (hf : RcShaped κ₁ (arrowPlacement a b) f) (hfm : arrowSequent κ₁ a b f) (hA₂ : κ₂ a = some A)
+    (hC : κ₂ b = some C) (hg : RcShaped κ₂ (arrowPlacement a b) g) (hgm : arrowSequent κ₂ a b g)
+    (hA : κ a = some A) (hBC : κ b = some (.prod B C)) (hE : PairingExecution a f g E) :
+    RcShaped κ (arrowPlacement a b) E ∧ arrowSequent κ a b E ∧
+      ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) E x y ↔
+        ∃ e₁ e₂, y = pairTerm e₁ e₂ ∧
+          ArrowRel genSignature (arrowLocation κ₁ a b) (rootSite 0) (rootSite 1) f x e₁ ∧
+          ArrowRel genSignature (arrowLocation κ₂ a b) (rootSite 0) (rootSite 1) g x e₂ := by
+  obtain ⟨hAS, hU, hsp, hrel⟩ := pairing_execution SortOracle.gen SortCode.gen sortInhabited_gen
+    hA₁ hB hf (exists_occurs_of_rcShaped hf) hA₂ hC hg (exists_occurs_of_rcShaped hg) hA hBC hE
+  have hftot := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hA₁ hB hf)).mp
+    ((arrowSequent_iff_exhaustiveAt hA₁ hB hf).mp hfm)
+  have hgtot := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hA₂ hC hg)).mp
+    ((arrowSequent_iff_exhaustiveAt hA₂ hC hg).mp hgm)
+  obtain ⟨x₀, hx₀⟩ := sortInhabited_gen A
+  obtain ⟨e₁, he₁⟩ := hftot x₀ hx₀
+  obtain ⟨e₂, he₂⟩ := hgtot x₀ hx₀
+  obtain ⟨k, s, -, hs, -⟩ := (hrel x₀ (pairTerm e₁ e₂)).mpr ⟨e₁, e₂, rfl, he₁, he₂⟩
+  have hEne : ∃ k, Occurs E k := ⟨k, by show (E k).isSome = true; rw [hs]; rfl⟩
+  have hcti := (arrowLocation_isCaseTyped hA hBC).1
+  have hshaped : RcShaped κ (arrowPlacement a b) E :=
+    rcShaped_of_arrowShape hA hBC hAS hU.1 hU.2 hEne fun {k k' p p' π π'} hne h h' =>
+      hsp.disjoint k k' (rootSite 0) ⟨hcti, ⟨p, π, h⟩, k', fun e => hne e.symm, ⟨p', π', h'⟩⟩
+        ⟨hcti, ⟨p', π', h'⟩, k, hne, ⟨p, π, h⟩⟩ hne p p' π π' h h'
+  refine ⟨hshaped, (arrowSequent_iff_exhaustiveAt hA hBC hshaped).mpr
+    ((exhaustiveAt_iff_arrowRel hAS).mpr fun x hx => ?_), hrel⟩
+  obtain ⟨y₁, hy₁⟩ := hftot x hx
+  obtain ⟨y₂, hy₂⟩ := hgtot x hx
+  exact ⟨_, (hrel x _).mpr ⟨y₁, y₂, rfl, hy₁, hy₂⟩⟩
+
+/-- **Every pairing execution of case-defined arrows is itself a case-defined arrow `A → B × C`,
+with relation `{(x, pair(f x, g x))}`** (generated; ledger G1.comp, given S0.*, S1.syntax,
+S1.wire; the review of #511, item 6, "closure"; TFb record 7230026267 §2, l. 58: "Existence is by
+membership"): an R_c-shaped member (`pairing_rcShaped_member`), and literally determinate, not
+only `≃_c` to a determinate arrow (#492's `freshNormal` is not needed): a variable of an output
+payload goes back, through `Diag_A`'s `pair(x, x)`, to the guard of its star of `f × g`, and
+through the joint star to the guard of one of its stars of `f ∘ π₁` or `g ∘ π₂`, and through the
+projection to a star of `f` or `g`, which is determinate
+(`pairingCut_outputVarsInInput`, `prodOf_outputVarsInInput`, `projCut_outputVarsInInput`, with
+`determinate_iff_outputs`). For every `f × g`, every representative and every principal
+solution. -/
+theorem pairing_caseArrow (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B) (hf : CaseArrow κ₁ a b f)
+    (hA₂ : κ₂ a = some A) (hC : κ₂ b = some C) (hg : CaseArrow κ₂ a b g) (hA : κ a = some A)
+    (hBC : κ b = some (.prod B C)) (hE : PairingExecution a f g E) :
+    CaseArrow κ a b E ∧
+      ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) E x y ↔
+        ∃ e₁ e₂, y = pairTerm e₁ e₂ ∧
+          ArrowRel genSignature (arrowLocation κ₁ a b) (rootSite 0) (rootSite 1) f x e₁ ∧
+          ArrowRel genSignature (arrowLocation κ₂ a b) (rootSite 0) (rootSite 1) g x e₂ := by
+  have hfs := hf.1.toRcShaped
+  have hgs := hg.1.toRcShaped
+  obtain ⟨hshaped, hmem, hrel⟩ :=
+    pairing_rcShaped_member hA₁ hB hfs hf.2 hA₂ hC hgs hg.2 hA hBC hE
+  refine ⟨⟨⟨hshaped, ?_⟩, hmem⟩, hrel⟩
+  refine (determinate_iff_outputs hA hBC hshaped).mpr ?_
+  intro k p q π t hp hq x hx
+  obtain ⟨F, hF, hE'⟩ := hE
+  have hfne := exists_occurs_of_rcShaped hfs
+  have hgne := exists_occurs_of_rcShaped hgs
+  have hFv := prodOf_outputVarsInInput SortOracle.gen SortCode.gen sortInhabited_gen hA₁ hB hfs
+    hfne hA₂ hC hgs hgne ((determinate_iff_outputs hA₁ hB hfs).mp hf.1.determinate)
+    ((determinate_iff_outputs hA₂ hC hgs).mp hg.1.determinate) hF
+  obtain ⟨hJ, hU, -, hFne, -⟩ := prodOf_execution SortOracle.gen SortCode.gen sortInhabited_gen
+    hA₁ hB hfs hfne hA₂ hC hgs hgne hF
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hp)
+  have hEv := pairingCut_outputVarsInInput SortOracle.gen SortCode.gen sortInhabited_gen hA hBC hJ
+    hU.1 hFne hFv hE' ⟨k, by rw [hs]; rfl⟩
+  rw [starAt_eq_of_eq_some hs] at hEv
+  obtain ⟨j, hj, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+  obtain ⟨j', hj', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
+  exact hEv j j' π t hj hj' x hx
+
+/-- **Item 4, witness independence: any two pairing executions are `≃_c`, and their class does not
+depend on the factors' representatives** (generated; ledger G1.comp, given S0.*, S1.syntax,
+S1.wire; the review of #511, item 6): for case-defined `f ≃_c f'` and `g ≃_c g'`, every pairing
+execution of `f` and `g`, for every `f × g`, is `≃_c` to every pairing execution of `f'` and `g'`,
+at `⊢ A^⊥, B × C`. With `f = f'` and `g = g'`, any two executions are `≃_c`. All four relations
+read through D1-b (`equivC_iff_arrowRel`): the pairings' relations pair those of their factors,
+which `≃_c` keeps. -/
+theorem pairing_congr {f' g' E' : RawConstellation signature} (hA₁ : κ₁ a = some A)
+    (hB : κ₁ b = some B) (hf : CaseArrow κ₁ a b f) (hf' : CaseArrow κ₁ a b f')
+    (hA₂ : κ₂ a = some A) (hC : κ₂ b = some C) (hg : CaseArrow κ₂ a b g)
+    (hg' : CaseArrow κ₂ a b g') (hA : κ a = some A) (hBC : κ b = some (.prod B C))
+    (hff : EquivC (arrowLocation κ₁ a b) f f') (hgg : EquivC (arrowLocation κ₂ a b) g g')
+    (hE : PairingExecution a f g E) (hE' : PairingExecution a f' g' E') :
+    EquivC (arrowLocation κ a b) E E' := by
+  obtain ⟨hEc, hrel⟩ := pairing_caseArrow hA₁ hB hf hA₂ hC hg hA hBC hE
+  obtain ⟨hE'c, hrel'⟩ := pairing_caseArrow hA₁ hB hf' hA₂ hC hg' hA hBC hE'
+  have hfr := (equivC_iff_arrowRel SortOracle.gen hA₁ hB hf.1.toRcShaped hf'.1.toRcShaped
+    (exists_occurs_of_rcShaped hf.1.toRcShaped) (exists_occurs_of_rcShaped hf'.1.toRcShaped)).mp
+    hff
+  have hgr := (equivC_iff_arrowRel SortOracle.gen hA₂ hC hg.1.toRcShaped hg'.1.toRcShaped
+    (exists_occurs_of_rcShaped hg.1.toRcShaped) (exists_occurs_of_rcShaped hg'.1.toRcShaped)).mp
+    hgg
+  refine (equivC_iff_arrowRel SortOracle.gen hA hBC hEc.1.toRcShaped hE'c.1.toRcShaped
+    (exists_occurs_of_rcShaped hEc.1.toRcShaped)
+    (exists_occurs_of_rcShaped hE'c.1.toRcShaped)).mpr fun x y => ?_
+  rw [hrel, hrel']
+  exact ⟨fun ⟨e₁, e₂, hy, h₁, h₂⟩ => ⟨e₁, e₂, hy, (hfr x e₁).mp h₁, (hgr x e₂).mp h₂⟩,
+    fun ⟨e₁, e₂, hy, h₁, h₂⟩ => ⟨e₁, e₂, hy, (hfr x e₁).mpr h₁, (hgr x e₂).mpr h₂⟩⟩
+
+end Closure
+
+/-! ## The projections as case-defined arrows -/
+
+/-- **The projection `π_j` from `B × C`, as an arrow at the arrows' placement** (supplied; ledger
+S1.syntax; TFb record 7230026267 §2, l. 59): `[+(0)(pair(x, y)), −(1)(x)]` for `j = false`, `π₁`,
+and `[+(0)(pair(x, y)), −(1)(y)]` for `j = true`, `π₂` (`projArrow_false`, `projArrow_true`):
+`projFirstStar` and `projSecondStar` from `(0, [])` to `(1, [])`, where `M_c^gen`'s arrows sit. -/
+def projArrow (j : Bool) : RawConstellation signature :=
+  twoRayStar (rootSite 0) (pairTerm X (.var 1)) (rootSite 1) (.var j.toNat)
+
+theorem projArrow_false : projArrow false = projFirstStar (rootSite 0) (rootSite 1) := rfl
+
+theorem projArrow_true : projArrow true = projSecondStar (rootSite 0) (rootSite 1) := rfl
+
+/-- **The factor that `π_j` reads** (support; ledger S0.sorts): `B` for `j = false`, `C` for
+`j = true`. -/
+def projSort (j : Bool) (B C : CaseSort genSignature.Base) : CaseSort genSignature.Base :=
+  if j then C else B
+
+section Projections
+
+variable {B C : CaseSort genSignature.Base}
+
+/-- **The context of a projection** (support; ledger S0.universe): `x : B`, `y : C`. -/
+def projArrowCtx (B C : CaseSort genSignature.Base) : SortCtx genSignature :=
+  fun y => if y = 0 then some B else if y = 1 then some C else none
+
+theorem projArrow_apply {j : Bool} {k : Nat} {s : RawStar signature} (h : projArrow j k = some s) :
+    k = 0 ∧ s = listStar [LocalisedStellar.siteRay true (rootSite 0) (pairTerm X (.var 1)),
+      LocalisedStellar.siteRay false (rootSite 1) (.var j.toNat)] := by
+  match k, h with
+  | 0, h => exact ⟨rfl, (Option.some.inj h).symm⟩
+  | k + 1, h => simp [projArrow, twoRayStar, RawConstellation.ofList] at h
+
+/-- **A projection's star is typed at `⊢ (B × C)^⊥, B` or `C`** (support; ledger S0.universe). -/
+theorem projArrow_typed (j : Bool) :
+    ∀ i, RayTyped genSignature (arrowLocation (arrowTyping (.prod B C) (projSort j B C)) 0 1)
+      (projArrowCtx B C)
+      ((listStar [LocalisedStellar.siteRay true (rootSite 0) (pairTerm X (.var 1)),
+        LocalisedStellar.siteRay false (rootSite 1) (.var j.toNat)]).2 i)
+  | ⟨0, _⟩ => .inl ⟨true, rootSite 0, _, rfl, arrowLocation_sites.mpr (.inl rfl),
+      .inl ⟨.prod B C, rfl, .pair (.var ⟨rfl, sortInhabited_gen B⟩)
+        (.var ⟨rfl, sortInhabited_gen C⟩)⟩⟩
+  | ⟨1, _⟩ => .inl ⟨false, rootSite 1, _, rfl, arrowLocation_sites.mpr (.inr rfl),
+      .inl ⟨projSort j B C, rfl, .var ⟨by cases j <;> rfl, sortInhabited_gen _⟩⟩⟩
+  | ⟨n + 2, h⟩ => absurd h (by simp [listStar])
+
+/-- **The relation of `π_j`** (support; ledger S0.sequent): `(pair(b, c), b)` for `π₁` and
+`(pair(b, c), c)` for `π₂`, `b` and `c` values. -/
+theorem arrowRel_projArrow (j : Bool) (x y : Term signature) :
+    ArrowRel genSignature (arrowLocation (arrowTyping (.prod B C) (projSort j B C)) 0 1)
+        (rootSite 0) (rootSite 1) (projArrow j) x y ↔
+      ∃ c d, x = pairTerm c d ∧ IsValue genSignature B c ∧ IsValue genSignature C d ∧
+        y = (if j then d else c) := by
+  constructor
+  · intro h
+    have hv := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans rfl)
+      (arrowLocation_sortAt_output.trans rfl) h).1
+    obtain ⟨k, s, Γ, hs, -, p, q, π, t, hp, hq, σ, -, hπ, ht⟩ := h
+    obtain ⟨rfl, rfl⟩ := projArrow_apply hs
+    have hπX : π = pairTerm X (.var 1) := by
+      match p, hp with
+      | ⟨0, _⟩, hp => exact ((LocalisedStellar.siteRay_inj hp).2.2).symm
+      | ⟨1, _⟩, hp => exact absurd (LocalisedStellar.siteRay_inj hp).1 (by decide)
+      | ⟨n + 2, h⟩, _ => exact absurd h (by simp [listStar])
+    have htX : t = .var j.toNat := by
+      match q, hq with
+      | ⟨0, _⟩, hq => exact absurd (LocalisedStellar.siteRay_inj hq).1 (by decide)
+      | ⟨1, _⟩, hq => exact ((LocalisedStellar.siteRay_inj hq).2.2).symm
+      | ⟨n + 2, h⟩, _ => exact absurd h (by simp [listStar])
+    subst hπX htX
+    rw [subst_pairTerm] at hπ
+    rw [← hπ] at hv
+    obtain ⟨hc, hd⟩ := isValue_pair_inv hv
+    refine ⟨_, _, hπ.symm, hc, hd, ?_⟩
+    rw [← ht]
+    cases j <;> rfl
+  · rintro ⟨c, d, rfl, hc, hd, rfl⟩
+    refine ⟨0, _, projArrowCtx B C, rfl, projArrow_typed j, ⟨0, by simp [listStar]⟩,
+      ⟨1, by simp [listStar]⟩, _, _, rfl, rfl, fun y => if y = 0 then c else d, fun y s hy => ?_,
+      ?_, ?_⟩
+    · by_cases hy0 : y = 0
+      · subst hy0
+        cases hy
+        exact hc
+      · by_cases hy1 : y = 1
+        · subst hy1
+          cases hy
+          exact hd
+        · simp [projArrowCtx, hy0, hy1] at hy
+    · rw [subst_pairTerm]
+      rfl
+    · cases j <;> rfl
+
+/-- **The projection `π_j` is a case-defined arrow `B × C → B` or `→ C`** (generated; ledger
+G1.comp, given S0.*): one star, R_c-shaped (`rcShaped_of_arrowShape`), determinate, its output
+variable occurring in `pair(x, y)`, and exhaustive, every value of `B × C` being a pair of values
+(`isValue_prod_inv`), so a member (IC6 on R_c-shaped arrows). -/
+theorem caseArrow_projArrow (j : Bool) :
+    CaseArrow (arrowTyping (.prod B C) (projSort j B C)) 0 1 (projArrow j) := by
+  have hoccurs : ∀ {k}, Occurs (projArrow j) k → k = 0 := fun hk => twoRayStar_isSome hk
+  have h00 : (projArrow j).rayRef 0 0 =
+      some (LocalisedStellar.siteRay true (rootSite 0) (pairTerm X (.var 1))) :=
+    twoRayStar_rayRef_zero
+  have h01 : (projArrow j).rayRef 0 1 =
+      some (LocalisedStellar.siteRay false (rootSite 1) (.var j.toNat)) :=
+    twoRayStar_rayRef_one
+  have hshape : ArrowShape (rootSite 0) (rootSite 1) (projArrow j) :=
+    ⟨fun {k p c ℓ u} h => by
+        rcases (twoRayStar_rayRef h).2 with ⟨-, he⟩ | ⟨-, he⟩
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inl ⟨rfl, rfl⟩
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inr ⟨rfl, rfl⟩,
+      fun k hk => by
+        obtain rfl := hoccurs hk
+        exact ⟨0, _, h00⟩,
+      fun k hk => by
+        obtain rfl := hoccurs hk
+        exact ⟨1, _, h01⟩,
+      fun {k p p' c ℓ u u'} h h' => by
+        rcases (twoRayStar_rayRef h).2 with ⟨rfl, he⟩ | ⟨rfl, he⟩ <;>
+          rcases (twoRayStar_rayRef h').2 with ⟨rfl, he'⟩ | ⟨rfl, he'⟩
+        · rfl
+        · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+            (LocalisedStellar.siteRay_inj he').1) (by decide)
+        · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+            (LocalisedStellar.siteRay_inj he').1) (by decide)
+        · rfl⟩
+  have htyped : Typed genSignature (arrowLocation (arrowTyping (.prod B C) (projSort j B C)) 0 1)
+      (projArrow j) := fun k s hs => by
+    obtain ⟨rfl, rfl⟩ := projArrow_apply hs
+    exact ⟨_, projArrow_typed j⟩
+  have hshaped : RcShaped (arrowTyping (.prod B C) (projSort j B C)) (arrowPlacement 0 1)
+      (projArrow j) :=
+    rcShaped_of_arrowShape rfl rfl hshape htyped ⟨1, fun k hk => by rw [hoccurs hk]; decide⟩
+      ⟨0, rfl⟩ fun hne h h' =>
+        absurd ((twoRayStar_rayRef h).1.trans (twoRayStar_rayRef h').1.symm) hne
+  refine ⟨⟨hshaped, ?_⟩, (arrowSequent_iff_exhaustiveAt rfl rfl hshaped).mpr
+    ((exhaustiveAt_iff_arrowRel hshape).mpr fun v hv => ?_)⟩
+  · refine (determinate_iff_outputs rfl rfl hshaped).mpr ?_
+    intro k p q π t hp hq x hx
+    rcases (twoRayStar_rayRef hp).2 with ⟨-, he⟩ | ⟨-, he⟩
+    · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
+      rcases (twoRayStar_rayRef hq).2 with ⟨-, he'⟩ | ⟨-, he'⟩
+      · exact absurd (LocalisedStellar.siteRay_inj he').1 (by decide)
+      · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he'
+        have hx' : j.toNat = x := hx
+        subst hx'
+        rw [hasVar_pairTerm]
+        cases j
+        · exact .inl rfl
+        · exact .inr rfl
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+  · obtain ⟨c, d, rfl, hc, hd⟩ := isValue_prod_inv hv
+    exact ⟨_, (arrowRel_projArrow j _ _).mpr ⟨c, d, rfl, hc, hd, rfl⟩⟩
+
+end Projections
+
+/-! ## Item 5: β and η, for every execution -/
+
+section Laws
+
+variable {A B C : CaseSort genSignature.Base} {f g h P E E₁ E₂ : RawConstellation signature}
+
+/-- **The pairing at the fixed typing is a case-defined arrow, with relation `(f x, g x)`**
+(generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire): `pairing_caseArrow` at
+`arrowTyping A B`, `arrowTyping A C` and `arrowTyping A (B × C)`, the input atom `0` and the
+output atom `1`. -/
+theorem pairing_caseArrow_arrowTyping (hf : CaseArrow (arrowTyping A B) 0 1 f)
+    (hg : CaseArrow (arrowTyping A C) 0 1 g) (hP : PairingExecution 0 f g P) :
+    CaseArrow (arrowTyping A (.prod B C)) 0 1 P ∧
+      ∀ x y, ArrowRel genSignature (arrowLocation (arrowTyping A (.prod B C)) 0 1) (rootSite 0)
+          (rootSite 1) P x y ↔
+        ∃ e₁ e₂, y = pairTerm e₁ e₂ ∧
+          ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1)
+            f x e₁ ∧
+          ArrowRel genSignature (arrowLocation (arrowTyping A C) 0 1) (rootSite 0) (rootSite 1)
+            g x e₂ :=
+  pairing_caseArrow rfl rfl hf rfl rfl hg rfl rfl hP
+
+/-- **Pairings exist, with principal unifiers** (generated; ledger G1.comp, given S0.*, S1.syntax,
+S1.wire and L.hMGU): for case-defined `f : A → B` and `g : A → C` at the fixed typing, an `f × g`,
+an execution of its cut against `Diag_A` for every `f × g`, and so a pairing execution
+(`pairing_exists_execution`). `HMGU` enters here, and in the existence of the composites of the
+laws (`pairingLaws_executions`), only. -/
+theorem exists_pairingExecution (hMGU : HMGU) (hf : CaseArrow (arrowTyping A B) 0 1 f)
+    (hg : CaseArrow (arrowTyping A C) 0 1 g) :
+    (∃ F, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1) (rootSite 1)
+        f g F) ∧
+      (∀ F, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1)
+          (rootSite 1) f g F →
+        ∃ E, WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4))
+          F E) ∧
+      ∃ P, PairingExecution 0 f g P :=
+  pairing_exists_execution hMGU SortOracle.gen SortCode.gen sortInhabited_gen rfl rfl
+    hf.1.toRcShaped (exists_occurs_of_rcShaped hf.1.toRcShaped) rfl rfl hg.1.toRcShaped
+    (exists_occurs_of_rcShaped hg.1.toRcShaped)
+
+/-- **The projections are case-defined arrows, with their relations, at the fixed typing**
+(support; ledger S0.sequent): `caseArrow_projArrow` and `arrowRel_projArrow` with `projSort`
+read off. -/
+theorem caseArrow_projArrow_false :
+    CaseArrow (arrowTyping (.prod B C) B) 0 1 (projArrow false) :=
+  caseArrow_projArrow (C := C) false
+
+theorem caseArrow_projArrow_true :
+    CaseArrow (arrowTyping (.prod B C) C) 0 1 (projArrow true) :=
+  caseArrow_projArrow (B := B) true
+
+/-- **β: `π₁ ∘ ⟨f, g⟩ ≃_c f` and `π₂ ∘ ⟨f, g⟩ ≃_c g`, for every execution** (generated; ledger
+G1.comp, given S0.*, S1.syntax, S1.wire; TFb record 7230026267 §2, l. 63, "β by execution:
+π_i∘⟨f₁, f₂⟩ ≃_c f_i"; the review of #511, item 6): for case-defined `f : A → B` and
+`g : A → C`, every pairing execution `P` and every composite of `P` with `π₁` (resp. `π₂`), by
+execution (`CompositeExecution`), is `≃_c` to `f` (resp. `g`). Lemma A gives the composite's
+relation, `R_{π₁} ∘ R_P = {(x, e₁) : (x, pair(e₁, e₂)) ∈ R_P}`, which is `R_f`, `R_g` being total
+(`g` a member); D1-b gives `≃_c`. Only `≃_c` is claimed: on the nose it holds only when `f`'s
+guards are already the common refinement (TFb record, l. 63). Existence is
+`pairingLaws_executions`. -/
+theorem pairing_beta (hf : CaseArrow (arrowTyping A B) 0 1 f)
+    (hg : CaseArrow (arrowTyping A C) 0 1 g) (hP : PairingExecution 0 f g P) :
+    (∀ E, CompositeExecution 1 P (projArrow false) E →
+        EquivC (arrowLocation (arrowTyping A B) 0 1) E f) ∧
+      ∀ E, CompositeExecution 1 P (projArrow true) E →
+        EquivC (arrowLocation (arrowTyping A C) 0 1) E g := by
+  obtain ⟨hPc, hPrel⟩ := pairing_caseArrow_arrowTyping hf hg hP
+  have hftot := (valueFunction_arrowRel hf).2.1
+  have hgtot := (valueFunction_arrowRel hg).2.1
+  refine ⟨fun E hE => ?_, fun E hE => ?_⟩
+  · obtain ⟨hEc, hErel⟩ := composite_arrowTyping hPc (caseArrow_projArrow_false (C := C)) hE
+    refine (equivC_iff_arrowRel_arrowTyping hEc hf).mpr fun x z => ?_
+    rw [hErel]
+    constructor
+    · rintro ⟨y, hy, hyz⟩
+      obtain ⟨e₁, e₂, rfl, h₁, -⟩ := (hPrel x y).mp hy
+      obtain ⟨c, d, hcd, -, -, rfl⟩ := (arrowRel_projArrow (C := C) false _ z).mp hyz
+      obtain ⟨rfl, -⟩ := pairTerm_inj hcd
+      exact h₁
+    · intro hz
+      obtain ⟨hx, hzB⟩ := (valueFunction_arrowRel hf).1 x z hz
+      obtain ⟨e₂, he₂⟩ := hgtot x hx
+      have he₂C := ((valueFunction_arrowRel hg).1 x e₂ he₂).2
+      exact ⟨pairTerm z e₂, (hPrel x _).mpr ⟨z, e₂, rfl, hz, he₂⟩,
+        (arrowRel_projArrow (C := C) false _ z).mpr ⟨z, e₂, rfl, hzB, he₂C, rfl⟩⟩
+  · obtain ⟨hEc, hErel⟩ := composite_arrowTyping hPc (caseArrow_projArrow_true (B := B)) hE
+    refine (equivC_iff_arrowRel_arrowTyping hEc hg).mpr fun x z => ?_
+    rw [hErel]
+    constructor
+    · rintro ⟨y, hy, hyz⟩
+      obtain ⟨e₁, e₂, rfl, -, h₂⟩ := (hPrel x y).mp hy
+      obtain ⟨c, d, hcd, -, -, rfl⟩ := (arrowRel_projArrow (B := B) true _ z).mp hyz
+      obtain ⟨-, rfl⟩ := pairTerm_inj hcd
+      exact h₂
+    · intro hz
+      obtain ⟨hx, hzC⟩ := (valueFunction_arrowRel hg).1 x z hz
+      obtain ⟨e₁, he₁⟩ := hftot x hx
+      have he₁B := ((valueFunction_arrowRel hf).1 x e₁ he₁).2
+      exact ⟨pairTerm e₁ z, (hPrel x _).mpr ⟨e₁, z, rfl, he₁, hz⟩,
+        (arrowRel_projArrow (B := B) true _ z).mpr ⟨e₁, z, rfl, he₁B, hzC, rfl⟩⟩
+
+/-- **η: `⟨π₁ ∘ h, π₂ ∘ h⟩ ≃_c h`, for every execution** (generated; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire; TFb record 7230026267 §2, l. 65, "η by the repaired η-ref"; the review of
+#511, item 6): for a case-defined `h : A → B × C`, every composite `E₁` of `h` with `π₁` and `E₂`
+of `h` with `π₂`, by execution, and every pairing execution of `E₁` and `E₂`, is `≃_c` to `h`.
+`E₁` and `E₂` are case-defined (Lemma A), so their pairing is (`pairing_caseArrow`); its relation
+is `{(x, pair(b, c)) : (x, pair(b, c')) ∈ R_h, (x, pair(b', c)) ∈ R_h}`, which is `R_h`, `R_h`
+being functional and its outputs pairs of values; D1-b gives `≃_c`. Here η comes from D1-b, the
+relations' equality, rather than from TFb's η-ref; D1-b's sufficiency rests on F2's correspondence
+theorem, whose corollary VH's repaired η-ref is. Existence is `pairingLaws_executions`. -/
+theorem pairing_eta (hh : CaseArrow (arrowTyping A (.prod B C)) 0 1 h)
+    (h₁ : CompositeExecution 1 h (projArrow false) E₁)
+    (h₂ : CompositeExecution 1 h (projArrow true) E₂) (hP : PairingExecution 0 E₁ E₂ P) :
+    EquivC (arrowLocation (arrowTyping A (.prod B C)) 0 1) P h := by
+  obtain ⟨hE₁c, hE₁rel⟩ := composite_arrowTyping hh (caseArrow_projArrow_false (C := C)) h₁
+  obtain ⟨hE₂c, hE₂rel⟩ := composite_arrowTyping hh (caseArrow_projArrow_true (B := B)) h₂
+  obtain ⟨hPc, hPrel⟩ := pairing_caseArrow_arrowTyping hE₁c hE₂c hP
+  have hfun := (valueFunction_arrowRel hh).2.2
+  refine (equivC_iff_arrowRel_arrowTyping hPc hh).mpr fun x y => ?_
+  rw [hPrel]
+  constructor
+  · rintro ⟨e₁, e₂, rfl, hx₁, hx₂⟩
+    obtain ⟨y₁, hy₁, hp₁⟩ := (hE₁rel x e₁).mp hx₁
+    obtain ⟨y₂, hy₂, hp₂⟩ := (hE₂rel x e₂).mp hx₂
+    obtain ⟨c, d, rfl, -, -, rfl⟩ := (arrowRel_projArrow (C := C) false _ _).mp hp₁
+    obtain ⟨c', d', rfl, -, -, rfl⟩ := (arrowRel_projArrow (B := B) true _ _).mp hp₂
+    obtain ⟨rfl, rfl⟩ := pairTerm_inj (hfun x _ _ hy₁ hy₂)
+    exact hy₁
+  · intro hy
+    obtain ⟨-, hyv⟩ := (valueFunction_arrowRel hh).1 x y hy
+    obtain ⟨c, d, rfl, hc, hd⟩ := isValue_prod_inv hyv
+    exact ⟨c, d, rfl, (hE₁rel x c).mpr ⟨_, hy, (arrowRel_projArrow (C := C) false _ _).mpr
+      ⟨c, d, rfl, hc, hd, rfl⟩⟩, (hE₂rel x d).mpr ⟨_, hy,
+      (arrowRel_projArrow (B := B) true _ _).mpr ⟨c, d, rfl, hc, hd, rfl⟩⟩⟩
+
+/-- **The laws' constructions exist, with principal unifiers** (generated; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU): for case-defined `f`, `g` and `h`, every pairing execution
+of `f` and `g` has a composite with each projection, and `h` has composites with both projections
+and a pairing of them; so neither β nor η, quantified over every execution, holds by vacuity. -/
+theorem pairingLaws_executions (hMGU : HMGU) (hf : CaseArrow (arrowTyping A B) 0 1 f)
+    (hg : CaseArrow (arrowTyping A C) 0 1 g) (hh : CaseArrow (arrowTyping A (.prod B C)) 0 1 h) :
+    (∀ P, PairingExecution 0 f g P →
+        (∃ E, CompositeExecution 1 P (projArrow false) E) ∧
+          ∃ E, CompositeExecution 1 P (projArrow true) E) ∧
+      ∃ E₁ E₂ P, CompositeExecution 1 h (projArrow false) E₁ ∧
+        CompositeExecution 1 h (projArrow true) E₂ ∧ PairingExecution 0 E₁ E₂ P := by
+  refine ⟨fun P hP => ?_, ?_⟩
+  · have hPc := (pairing_caseArrow_arrowTyping hf hg hP).1
+    exact ⟨exists_composite_arrowTyping hMGU hPc (caseArrow_projArrow_false (C := C)),
+      exists_composite_arrowTyping hMGU hPc (caseArrow_projArrow_true (B := B))⟩
+  · obtain ⟨E₁, h₁⟩ := exists_composite_arrowTyping hMGU hh (caseArrow_projArrow_false (C := C))
+    obtain ⟨E₂, h₂⟩ := exists_composite_arrowTyping hMGU hh (caseArrow_projArrow_true (B := B))
+    obtain ⟨-, -, P, hP⟩ := exists_pairingExecution hMGU (composite_arrowTyping hh
+      (caseArrow_projArrow_false (C := C)) h₁).1
+      (composite_arrowTyping hh (caseArrow_projArrow_true (B := B)) h₂).1
+    exact ⟨E₁, E₂, P, h₁, h₂, hP⟩
+
+end Laws
+
 end TranscendentalSyntax.MLL.CaseTyped
