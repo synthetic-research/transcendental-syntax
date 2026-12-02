@@ -208,4 +208,474 @@ theorem exists_compositeExecution_family (hMGU : HMGU) {n : Nat} {ds : Fin n →
 
 end Substitution
 
+/-! ## HD4e: one star specialized at an input
+
+HD4e's `t_{k,y}`: "Match the guard π_k to y. Matching a closed term fixes the assignment on Var(π_k)
+uniquely (structural substitution equality); replace just those variables in output t_k by their
+matched values, leaving fresh output variables unchanged … its instance set is exactly
+{z | R_{M,k}(y,z)}". At any sort signature, for a member with the arrow shape star by star. -/
+
+section Star
+
+variable {S : SortSignature} {L : Location S} {i o : StableSite} {M : RawConstellation signature}
+
+/-- **The variables of the guard `π` sent to their matched values under `σ`, every other variable
+kept** (support; ledger S0.pres; HD4e: "replace just those variables in output t_k by their matched
+values, leaving fresh output variables unchanged"). Read off `π.varList`, as
+`exists_instanceSet_fibre` does, so with no choice. -/
+def guardSubst (π : Term signature) (σ : Nat → Term signature) : Nat → Term signature :=
+  fun x => if x ∈ π.varList then σ x else .var x
+
+variable (S) in
+/-- **`v`, under the sort context `Δ`, is HD4e's `t_{k,y}`** (support; ledger S0.sequent; HD4e,
+issuecomment-7327782545, l. 31): star `k` of `M` holds the guard `+i(π)` and the output `−o(t)`; a
+sort context `Γ` types the star and a closed sorted `σ` sends `π` to `y`; `v` is `t` with exactly
+the guard's variables sent to their values under `σ` (`guardSubst`), and `Δ` is `Γ` cut down to the
+star's variables (`restrictCtx`), "fresh contexts per star". The star then admits `y`
+(`admitsInput_of_specializedOutput`); `Δ` and `v` are fixed by `k` and `y`
+(`specializedOutput_unique`). -/
+def SpecializedOutput (L : Location S) (i o : StableSite) (M : RawConstellation signature)
+    (y : Term signature) (k : Nat) (Δ : SortCtx S) (v : Term signature) : Prop :=
+  ∃ (s : RawStar signature) (Γ : SortCtx S) (p q : Fin s.1) (π t : Term signature)
+    (σ : Nat → Term signature), M k = some s ∧ (∀ j, RayTyped S L Γ (s.2 j)) ∧
+    s.2 p = LocalisedStellar.siteRay true i π ∧ s.2 q = LocalisedStellar.siteRay false o t ∧
+    ClosedSorted S Γ σ ∧ Term.subst σ π = y ∧ Δ = restrictCtx Γ s ∧
+      v = Term.subst (guardSubst π σ) t
+
+/-- **A star that realises a pair admits its input** (support; ledger S0.sequent): with the arrow
+shape, the star's input ray is sent to the pair's input by the realising substitution. -/
+theorem admitsInput_of_starJointRel (hM : ArrowShape i o M) {k : Nat} {s : RawStar signature}
+    (hs : M k = some s) {y z : Term signature} (h : StarJointRel S L i [o] s (pairValues y z)) :
+    AdmitsInput S L i M y k := by
+  obtain ⟨Γ, hΓ, σ, hσ, hin, -⟩ := h
+  have hk : Occurs M k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  obtain ⟨p, π, hp⟩ := hM.input k hk
+  obtain ⟨p', hp', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+  exact ⟨s, Γ, p', π, hs, hΓ, hp', σ, hσ, hin p' π hp'⟩
+
+/-- **With one star admitting `y`, the outputs related to `y` are that star's** (support; ledger
+S0.sequent): a star that realises `(y, z)` admits `y` (`admitsInput_of_starJointRel`), so it is the
+one; and `R_M` is the joint relation with one output (`jointRel_singleton_iff`). No split
+disjointness is used: uniqueness is assumed at `y` alone. -/
+theorem arrowRel_iff_starJointRel_of_unique (hM : ArrowShape i o M) {y : Term signature}
+    {k : Nat} (hk : ∀ k', AdmitsInput S L i M y k' → k' = k) (z : Term signature) :
+    ArrowRel S L i o M y z ↔ ∃ s, M k = some s ∧ StarJointRel S L i [o] s (pairValues y z) := by
+  constructor
+  · intro h
+    obtain ⟨k', s, hs, hsj⟩ := (jointRel_singleton_iff hM (pairValues y z)).mpr h
+    obtain rfl := hk k' (admitsInput_of_starJointRel hM hs hsj)
+    exact ⟨s, hs, hsj⟩
+  · rintro ⟨s, hs, hsj⟩
+    exact (jointRel_singleton_iff hM (pairValues y z)).mp ⟨k, s, hs, hsj⟩
+
+/-- **The star of `t_{k,y}` admits `y`** (support; ledger S0.sequent). -/
+theorem admitsInput_of_specializedOutput {y : Term signature} {k : Nat} {Δ : SortCtx S}
+    {v : Term signature} (h : SpecializedOutput S L i o M y k Δ v) : AdmitsInput S L i M y k := by
+  obtain ⟨s, Γ, p, -, π, -, σ, hs, hΓ, hp, -, hσ, hπ, -⟩ := h
+  exact ⟨s, Γ, p, π, hs, hΓ, hp, σ, hσ, hπ⟩
+
+/-- **A star that admits `y` has its `t_{k,y}`** (support; ledger S0.sequent; HD4e: "Match the guard
+π_k to y"): the admitting substitution matches the guard, and the arrow shape gives the output ray.
+-/
+theorem exists_specializedOutput (hM : ArrowShape i o M) {y : Term signature} {k : Nat}
+    (h : AdmitsInput S L i M y k) : ∃ Δ v, SpecializedOutput S L i o M y k Δ v := by
+  obtain ⟨s, Γ, p, π, hs, hΓ, hp, σ, hσ, hπ⟩ := h
+  have hk : Occurs M k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  obtain ⟨q, t, hq⟩ := hM.output k hk
+  obtain ⟨q', hq', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
+  exact ⟨_, _, s, Γ, p, q', π, t, σ, hs, hΓ, hp, hq', hσ, hπ, rfl, rfl⟩
+
+/-- **`t_{k,y}` and its context are fixed by `k` and `y`** (support; ledger S0.pres; HD4e: "Matching
+a closed term fixes the assignment on Var(π_k) uniquely (structural substitution equality)"): with
+the arrow shape, the guard and the output are the star's one input and one output payloads, two
+matching substitutions agree on the guard's variables (`eq_of_subst_eq_of_hasVar`), and two
+contexts typing the star agree on its variables (`RayTyped.ctx_eq`). -/
+theorem specializedOutput_unique (hM : ArrowShape i o M) {y : Term signature} {k : Nat}
+    {Δ Δ' : SortCtx S} {v v' : Term signature} (h : SpecializedOutput S L i o M y k Δ v)
+    (h' : SpecializedOutput S L i o M y k Δ' v') : Δ = Δ' ∧ v = v' := by
+  obtain ⟨s, Γ, p, q, π, t, σ, hs, hΓ, hp, hq, -, hπ, rfl, rfl⟩ := h
+  obtain ⟨s', Γ', p', q', π', t', σ', hs', hΓ', hp', hq', -, hπ', rfl, rfl⟩ := h'
+  obtain rfl : s = s' := Option.some.inj (hs.symm.trans hs')
+  have hk₀ : M.rayRef k p.val = some (LocalisedStellar.siteRay true i π) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hp]
+  have hk₁ : M.rayRef k q.val = some (LocalisedStellar.siteRay false o t) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hq]
+  obtain rfl : π' = π := payload_eq_of_star hM hs hp' hk₀
+  obtain rfl : t' = t := payload_eq_of_star hM hs hq' hk₁
+  refine ⟨funext fun x => ?_, Term.subst_congr_hasVar _ _ fun x _ => ?_⟩
+  · show (if x ∈ starVars s then Γ x else none) = (if x ∈ starVars s then Γ' x else none)
+    by_cases hm : x ∈ starVars s
+    · rw [ite_eq_left hm, ite_eq_left hm]
+      obtain ⟨j, hj⟩ := mem_starVars.mp hm
+      exact (hΓ j).ctx_eq (hΓ' j) hj
+    · rw [ite_eq_right hm, ite_eq_right hm]
+  · show (if x ∈ π'.varList then σ x else .var x) = (if x ∈ π'.varList then σ' x else .var x)
+    by_cases hm : x ∈ π'.varList
+    · rw [ite_eq_left hm, ite_eq_left hm]
+      exact eq_of_subst_eq_of_hasVar (hπ.trans hπ'.symm) (Term.hasVar_of_mem_varList hm)
+    · rw [ite_eq_right hm, ite_eq_right hm]
+
+/-- **`t_{k,y}` is a term of `T_B`, and its instances are the outputs that star `k` relates to `y`**
+(generated; ledger G1.rel, given S0.*; HD4e, l. 31: "The resulting t_{k,y} is well-sorted; its
+instance set is exactly {z | R_{M,k}(y,z)}: forward extend any assignment of remaining variables
+with fixed guard values, backward restrict a witness matching y"): for a member with the arrow
+shape star by star, at a case-typed input and an output of sort `B`. `R_{M,k}` is `StarJointRel` at
+star `k`. Forwards, an instance under `θ` is realised by `θ` with the guard's variables sent to
+their values; backwards, a witness agrees with the matching substitution on the guard's variables,
+both sending the guard to `y`. The argument of `exists_instanceSet_fibre`, at one star, with no
+split disjointness. -/
+theorem specializedOutput_instanceSet (hcti : L.IsCaseTyped i) {B : CaseSort S.Base}
+    (ho : L.sortAt o = some B) (hM : ArrowShape i o M) {y : Term signature} {k : Nat}
+    {Δ : SortCtx S} {v : Term signature} (h : SpecializedOutput S L i o M y k Δ v) :
+    InT S Δ B v ∧ ∀ z, InstanceSet S Δ v z ↔
+      ∃ s, M k = some s ∧ StarJointRel S L i [o] s (pairValues y z) := by
+  obtain ⟨s, Γ, p, q, π, t, σ, hs, hΓ, hp, hq, hσ, hπ, rfl, rfl⟩ := h
+  have hΓc : ∀ j, RayTyped S L (restrictCtx Γ s) (s.2 j) := RayTyped.restrictCtx hΓ
+  have hσc : ClosedSorted S (restrictCtx Γ s) σ := fun x s' hx =>
+    hσ x s' (restrictCtx_eq_some hx).2
+  obtain ⟨τi, -, hτi⟩ := hcti
+  have hπT : InT S (restrictCtx Γ s) τi π := inT_of_rayTyped hτi (hp ▸ hΓc p)
+  have htT : InT S (restrictCtx Γ s) B t := inT_of_rayTyped ho (hq ▸ hΓc q)
+  have hground : ∀ x, x ∈ π.varList → Term.Ground (σ x) := fun x hm => by
+    obtain ⟨s', hs', -⟩ := InTWith.exists_of_hasVar hπT (Term.hasVar_of_mem_varList hm)
+    exact ground_of_isValue (hσc x s' hs')
+  have key : ∀ θ : Nat → Term signature, Term.subst θ (Term.subst (guardSubst π σ) t) =
+      Term.subst (fun x => if x ∈ π.varList then σ x else θ x) t := by
+    intro θ
+    rw [SourceDualDescent.subst_subst]
+    refine Term.subst_congr_hasVar _ _ fun x _ => ?_
+    show Term.subst θ (if x ∈ π.varList then σ x else .var x) =
+      (if x ∈ π.varList then σ x else θ x)
+    by_cases hm : x ∈ π.varList
+    · rw [ite_eq_left hm, ite_eq_left hm, LocalisedStellar.subst_eq_self_of_ground (hground x hm)]
+    · rw [ite_eq_right hm, ite_eq_right hm]
+      rfl
+  have hk₀ : M.rayRef k p.val = some (LocalisedStellar.siteRay true i π) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hp]
+  have hk₁ : M.rayRef k q.val = some (LocalisedStellar.siteRay false o t) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hq]
+  refine ⟨InTWith.subst htT fun x s' hx => ?_, fun z => ⟨?_, ?_⟩⟩
+  · show InTWith S (Z2Var S (restrictCtx Γ s)) s' (if x ∈ π.varList then σ x else .var x)
+    by_cases hm : x ∈ π.varList
+    · rw [ite_eq_left hm]
+      exact InTWith.mono (fun _ _ h => h.elim) (hσc x s' hx.1)
+    · rw [ite_eq_right hm]
+      exact .var hx
+  · rintro ⟨θ, hθ, rfl⟩
+    refine ⟨s, hs, restrictCtx Γ s, hΓc, fun x => if x ∈ π.varList then σ x else θ x,
+      fun x s' hx => ?_, fun j π' hj => ?_, fun n hn j t' hj => ?_⟩
+    · show IsValue S s' (if x ∈ π.varList then σ x else θ x)
+      by_cases hm : x ∈ π.varList
+      · rw [ite_eq_left hm]
+        exact hσc x s' hx
+      · rw [ite_eq_right hm]
+        exact hθ x s' hx
+    · show Term.subst _ π' = y
+      rw [payload_eq_of_star hM hs hj hk₀, ← hπ]
+      exact Term.subst_congr_hasVar _ _ fun x hx => ite_eq_left (Term.mem_varList hx)
+    · obtain rfl : n = 0 := by simp only [List.length_singleton] at hn; omega
+      show Term.subst _ t' = Term.subst θ (Term.subst (guardSubst π σ) t)
+      rw [payload_eq_of_star hM hs hj hk₁, key]
+  · rintro ⟨s', hs', Γ', hΓ', σ', hσ', hin, hout⟩
+    obtain rfl : s' = s := Option.some.inj (hs'.symm.trans hs)
+    have hπ' : Term.subst σ' π = y := hin p π hp
+    have ht' : Term.subst σ' t = z := hout 0 (by simp) q t hq
+    refine ⟨σ', fun x s₀ hx => ?_, ?_⟩
+    · obtain ⟨hm, hΓx⟩ := restrictCtx_eq_some hx
+      obtain ⟨j, hj⟩ := mem_starVars.mp hm
+      exact hσ' x s₀ (((hΓ' j).ctx_eq (hΓ j) hj).trans hΓx)
+    · rw [key, ← ht']
+      refine Term.subst_congr_hasVar _ _ fun x _ => ?_
+      by_cases hm : x ∈ π.varList
+      · rw [ite_eq_left hm]
+        exact eq_of_subst_eq_of_hasVar (hπ.trans hπ'.symm) (Term.hasVar_of_mem_varList hm)
+      · exact ite_eq_right hm
+
+end Star
+
+/-! ## HD4e: the specialization of `M` along `p`, as a ground split
+
+HD4e's construction, at the generated types: "Build groundSplit indexed by genValues Γ with closed
+guards γ and output t_{k,y}. Nonempty, well-typed, split disjoint and exhaustive by #495's
+groundSplit and IC6 (use fresh contexts per star). Its relation is exactly ∃y R_p(γ,y)∧R_M(y,z) …
+If M is functional at reachable points, specialized fibres singleton, so normalize using #492 to
+CaseArrow". The outputs and their contexts are functions of the guard, `u` and `Δ`, which
+`IsContextSpecialization` asks to be HD4e's at every closed value of `Γ`; they exist
+(`exists_isContextSpecialization`, by choice, terms having no decidable equality) and are fixed by
+`p` and `M` at every value (`isContextSpecialization_unique`), so the ground split is
+(`groundSplit_eq_of_isContextSpecialization`). -/
+
+variable (κ : Nat → Option (CaseSort genSignature.Base)) (g a b : Nat)
+  (G : CaseSort genSignature.Base) (p M : RawConstellation signature) in
+/-- **The outputs of HD4e's ground split** (support; ledger S0.sequent; HD4e, l. 31: "For
+ContextOK(p,M) and each closed γ choose its unique y selected by p's graph probes and unique k
+selected by the anchored probe … Build groundSplit indexed by genValues Γ with closed guards γ and
+output t_{k,y}"): at every closed value `γ` of `Γ`, for `p` at `Γ → A` and `M` at `A → B`, the
+output `u γ`, under the context `Δ γ`, is `t_{k,y}` (`SpecializedOutput`) for a pair `(γ, y)` of
+`R_p` and a star `k` of `M`, which then admits `y`. Under `ContextOK p M`, with `p` case-defined,
+`y` and `k` are the unique ones. -/
+def IsContextSpecialization (Δ : Term signature → SortCtx genSignature)
+    (u : Term signature → Term signature) : Prop :=
+  ∀ γ, γ ∈ genValues G → ∃ y k,
+    ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+      SpecializedOutput genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y k (Δ γ)
+        (u γ)
+
+section Specialization
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+  {Δ : Term signature → SortCtx genSignature} {u : Term signature → Term signature}
+
+/-- **The guards and outputs of HD4e's ground split are typed** (support; ledger S0.universe): each
+guard is a closed value of `Γ`, each output a term of `T_B` under its context
+(`specializedOutput_instanceSet`). -/
+theorem contextSpecialization_dom (ha : κ a = some A) (hb : κ b = some B)
+    (hM : ArrowShape (rootSite 0) (rootSite 1) M) (hu : IsContextSpecialization κ g a b G p M Δ u) :
+    ∀ c ∈ genValues G, IsValue genSignature G c ∧ InT genSignature (Δ c) B (u c) := by
+  intro c hc
+  obtain ⟨y, k, -, hspec⟩ := hu c hc
+  exact ⟨mem_genValues_iff.mp hc, (specializedOutput_instanceSet (arrowLocation_isCaseTyped ha hb).1
+    (arrowLocation_sortAt_output.trans hb) hM hspec).1⟩
+
+/-- **HD4e's ground split is R_c-shaped** (support; ledger S0.sequent; HD4e: "Nonempty,
+well-typed, split disjoint … by #495's groundSplit"): `rcShaped_groundSplit`, its guards the
+distinct closed values of `Γ` (`genValues_nodup`), a nonempty list (`isValue_genValue`). So it is
+typed at `Γ → B`, with well-shaped, disjoint splits. -/
+theorem rcShaped_contextSpecialization (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hu : IsContextSpecialization κ g a b G p M Δ u) :
+    RcShaped κ (arrowPlacement g b) (groundSplit (genValues G) u) :=
+  rcShaped_groundSplit hg hb (List.ne_nil_of_mem (mem_genValues_iff.mpr (isValue_genValue G)))
+    (genValues_nodup G) (contextSpecialization_dom ha hb hM hu)
+
+/-- **HD4e's ground split is exhaustive** (support; ledger S0.sequent; HD4e: "exhaustive"): every
+closed value of `Γ` is the guard of its own star, an instance of itself under the star's context
+(`instanceSet_self_of_value`). -/
+theorem exhaustiveAt_contextSpecialization (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hu : IsContextSpecialization κ g a b G p M Δ u) :
+    ExhaustiveAt genSignature (arrowLocation κ g b) (rootSite 0) G
+      (groundSplit (genValues G) u) := by
+  intro c hc
+  obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp (mem_genValues_iff.mpr hc)
+  have hcd := contextSpecialization_dom ha hb hM hu c (mem_genValues_iff.mpr hc)
+  exact ⟨k, groundStar c (u c), Δ c, ⟨0, Nat.zero_lt_two⟩, c, groundSplit_eq_some.mpr ⟨c, hk, rfl⟩,
+    rayTyped_groundStar hg hb hcd.1 hcd.2, rfl, instanceSet_self_of_value hc⟩
+
+/-- **The relation of HD4e's ground split is `R_M ∘ R_p`** (generated; ledger G1.rel, given S0.*;
+HD4e, l. 31: "Its relation is exactly ∃y R_p(γ,y)∧R_M(y,z)"), for a case-defined `p` at `Γ → A`, a
+candidate `M` at `A → B` with the arrow shape star by star and `ContextOK p M`. The ground split
+relates `γ` to `z` iff `γ` is a closed value of `Γ` and `z` an instance of `t_{k,y}`
+(`arrowRel_groundSplit_iff`), iff `(y, z)` is realised by star `k` (`specializedOutput_instanceSet`),
+iff `(y, z)` is in `R_M`, star `k` being the one star that admits `y` (`ContextOK`,
+`arrowRel_iff_starJointRel_of_unique`); and `y` is the one value that `p` relates to `γ`
+(`caseArrow_functional`). No split disjointness of `M`, no typing of `M` beyond its admitting stars,
+and no finite support of `M`: the ground split is indexed by `V_Γ`. -/
+theorem arrowRel_contextSpecialization_iff (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) (hu : IsContextSpecialization κ g a b G p M Δ u)
+    (γ z : Term signature) :
+    ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+        (groundSplit (genValues G) u) γ z ↔
+      ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z := by
+  have hcti := (arrowLocation_isCaseTyped ha hb).1
+  have ho : (arrowLocation κ a b).sortAt (rootSite 1) = some B :=
+    arrowLocation_sortAt_output.trans hb
+  rw [arrowRel_groundSplit_iff hg hb (contextSpecialization_dom ha hb hM hu)]
+  constructor
+  · rintro ⟨hγ, hz⟩
+    obtain ⟨y, k, hpy, hspec⟩ := hu γ hγ
+    obtain ⟨s, hs, hsj⟩ := ((specializedOutput_instanceSet hcti ho hM hspec).2 z).mp hz
+    exact ⟨y, hpy, (jointRel_singleton_iff hM (pairValues y z)).mp ⟨k, s, hs, hsj⟩⟩
+  · rintro ⟨y', hpy', hMyz⟩
+    have hγ : γ ∈ genValues G := mem_genValues_iff.mpr (isValue_of_arrowRel
+      (arrowLocation_sortAt_input.trans hg) (arrowLocation_sortAt_output.trans ha) hpy').1
+    obtain ⟨y, k, hpy, hspec⟩ := hu γ hγ
+    have hyy : y' = y := (caseArrow_functional hg ha hp).2.2 γ y' y hpy' hpy
+    rw [hyy] at hMyz
+    obtain ⟨k₀, -, huniq⟩ := hok γ y hpy
+    have hk : ∀ k', AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y k' → k' = k :=
+      fun k' hk' => (huniq k' hk').trans (huniq k (admitsInput_of_specializedOutput hspec)).symm
+    exact ⟨hγ, ((specializedOutput_instanceSet hcti ho hM hspec).2 z).mpr
+      ((arrowRel_iff_starJointRel_of_unique hM hk z).mp hMyz)⟩
+
+/-- **HD4e's ground split is a member of `⊢ Γ^⊥, B`** (generated; ledger G0.exhaustive, given S0.*;
+HD4e: "by #495's groundSplit and IC6"): R_c-shaped and exhaustive, so a member by IC6 on R_c-shaped
+arrows (`arrowSequent_iff_exhaustiveAt`). -/
+theorem arrowSequent_contextSpecialization (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hu : IsContextSpecialization κ g a b G p M Δ u) :
+    arrowSequent κ g b (groundSplit (genValues G) u) :=
+  (arrowSequent_iff_exhaustiveAt hg hb (rcShaped_contextSpecialization hg ha hb hM hu)).mpr
+    (exhaustiveAt_contextSpecialization hg ha hb hM hu)
+
+/-- **With `M` functional at the points that `p` reaches, HD4e's ground split normalises to a
+case-defined arrow** (generated; ledger G1.D4, given S0.*; HD4e: "If M is functional at reachable
+points, specialized fibres singleton, so normalize using #492 to CaseArrow"): its relation
+`R_M ∘ R_p` is then functional, `R_p` being functional, so its fresh output variables have one
+value each (`freshOutputsOneValue_of_functional`), and #492's normal form `f°` (`freshNormal`) is
+R_c-admissible (`rcAdmissible_freshNormal`), exhaustive with the same relation
+(`arrowRel_freshNormal_iff`), so a member (IC6), and `≃_c` to the ground split
+(`equivC_freshNormal`). The ground split itself is a case-defined arrow only when it is
+determinate: a fresh output variable of a one-value sort in `t_{k,y}` is kept by HD4e's
+construction and removed by the normal form. -/
+theorem caseArrow_freshNormal_contextSpecialization (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) (hu : IsContextSpecialization κ g a b G p M Δ u)
+    (hfun : ∀ γ y z z', ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+      ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z →
+      ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z' → z = z') :
+    CaseArrow κ g b (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) ∧
+      EquivC (arrowLocation κ g b) (groundSplit (genValues G) u)
+        (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) ∧
+      ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+          (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) γ z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z := by
+  have hrc := rcShaped_contextSpecialization hg ha hb hM hu
+  have hne : ∃ k, (groundSplit (genValues G) u k).isSome :=
+    ⟨0, occurs_groundSplit.mpr (List.length_pos_iff.mpr
+      (List.ne_nil_of_mem (mem_genValues_iff.mpr (isValue_genValue G))))⟩
+  have hrel := arrowRel_contextSpecialization_iff hg ha hb hp hM hok hu
+  have hEfun : ∀ x z z', ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+        (groundSplit (genValues G) u) x z →
+      ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+        (groundSplit (genValues G) u) x z' → z = z' := by
+    intro x z z' hz hz'
+    obtain ⟨y, hpy, hMyz⟩ := (hrel x z).mp hz
+    obtain ⟨y', hpy', hMyz'⟩ := (hrel x z').mp hz'
+    rw [(caseArrow_functional hg ha hp).2.2 x y' y hpy' hpy] at hMyz'
+    exact hfun x y z z' hpy hMyz hMyz'
+  have hadm := rcAdmissible_freshNormal hg hb hrc hne
+    (freshOutputsOneValue_of_functional SortOracle.gen hEfun)
+  have hrelN : ∀ x z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+        (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) x z ↔
+      ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+        (groundSplit (genValues G) u) x z := fun _ _ =>
+    arrowRel_freshNormal_iff (arrowLocation_sortAt_output.trans hb) hrc.typed
+  have hex : ExhaustiveAt genSignature (arrowLocation κ g b) (rootSite 0) G
+      (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) :=
+    (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hg hb hadm.toRcShaped)).mpr fun x hx => by
+      obtain ⟨z, hz⟩ := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hg hb hrc)).mp
+        (exhaustiveAt_contextSpecialization hg ha hb hM hu) x hx
+      exact ⟨z, (hrelN x z).mpr hz⟩
+  exact ⟨⟨hadm, (memberIffExhaustive_holds κ g b G B hg hb _ hadm).mpr hex⟩,
+    equivC_freshNormal hg hb hrc hne, fun γ z => (hrelN γ z).trans (hrel γ z)⟩
+
+/-- **HD4e's outputs exist** (support; ledger S0.sequent; HD4e, l. 31): at each closed value `γ`
+of `Γ`, `p` relates `γ` to some `y` (a member is exhaustive, IC6, so its relation is total), one
+star of `M` admits `y` (`ContextOK`), and it has its `t_{k,y}` (`exists_specializedOutput`). The
+outputs are then chosen as functions of the guard with `Classical.choice`: terms have no decidable
+equality to define them by cases on `γ`. -/
+theorem exists_isContextSpecialization (hg : κ g = some G) (ha : κ a = some A)
+    (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) : ∃ Δ u, IsContextSpecialization κ g a b G p M Δ u := by
+  classical
+  have hpt : ∀ γ, ∃ q : SortCtx genSignature × Term signature, γ ∈ genValues G → ∃ y k,
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+        SpecializedOutput genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y k
+          q.1 q.2 := by
+    intro γ
+    by_cases hγ : γ ∈ genValues G
+    · have hex := (memberIffExhaustive_holds κ g a G A hg ha p hp.1).mp hp.2
+      obtain ⟨y, hpy⟩ := (exhaustiveAt_iff_arrowRel
+        (arrowShape_of_rcShaped hg ha hp.1.toRcShaped)).mp hex γ (mem_genValues_iff.mp hγ)
+      obtain ⟨k, hk, -⟩ := hok γ y hpy
+      obtain ⟨Δ₀, v, hspec⟩ := exists_specializedOutput hM hk
+      exact ⟨(Δ₀, v), fun _ => ⟨y, k, hpy, hspec⟩⟩
+    · exact ⟨(fun _ => none, .var 0), fun h => absurd h hγ⟩
+  exact ⟨fun γ => (Classical.choose (hpt γ)).1, fun γ => (Classical.choose (hpt γ)).2,
+    fun γ hγ => Classical.choose_spec (hpt γ) hγ⟩
+
+/-- **HD4e's outputs are fixed by `p` and `M` at every closed value of `Γ`** (support; ledger
+S0.sequent; HD4e: "choose its unique y … and unique k"): `y` by `R_p`'s functionality
+(`caseArrow_functional`), `k` by `ContextOK`, and `t_{k,y}` with its context by `k` and `y`
+(`specializedOutput_unique`). -/
+theorem isContextSpecialization_unique (hg : κ g = some G) (ha : κ a = some A)
+    (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) {Δ' : Term signature → SortCtx genSignature}
+    {u' : Term signature → Term signature} (hu : IsContextSpecialization κ g a b G p M Δ u)
+    (hu' : IsContextSpecialization κ g a b G p M Δ' u') :
+    ∀ γ ∈ genValues G, Δ γ = Δ' γ ∧ u γ = u' γ := by
+  intro γ hγ
+  obtain ⟨y, k, hpy, hspec⟩ := hu γ hγ
+  obtain ⟨y', k', hpy', hspec'⟩ := hu' γ hγ
+  obtain rfl : y' = y := (caseArrow_functional hg ha hp).2.2 γ y' y hpy' hpy
+  obtain ⟨k₀, -, huniq⟩ := hok γ y' hpy
+  have hkk : k' = k := (huniq k' (admitsInput_of_specializedOutput hspec')).trans
+    (huniq k (admitsInput_of_specializedOutput hspec)).symm
+  subst hkk
+  exact specializedOutput_unique hM hspec hspec'
+
+/-- **So HD4e's ground split is fixed by `p` and `M`** (support; ledger S0.sequent): two choices of
+its outputs give one constellation. -/
+theorem groundSplit_eq_of_isContextSpecialization (hg : κ g = some G) (ha : κ a = some A)
+    (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) {Δ' : Term signature → SortCtx genSignature}
+    {u' : Term signature → Term signature} (hu : IsContextSpecialization κ g a b G p M Δ u)
+    (hu' : IsContextSpecialization κ g a b G p M Δ' u') :
+    groundSplit (genValues G) u = groundSplit (genValues G) u' := by
+  unfold groundSplit
+  rw [List.map_congr_left fun c hc => by
+    rw [(isContextSpecialization_unique hg ha hp hM hok hu hu' c hc).2]]
+
+/-- **HD4e, the specialization theorem** (generated; ledger G1.rel, given S0.*; HD4e,
+issuecomment-7327782545, l. 31: "Build groundSplit indexed by genValues Γ with closed guards γ and
+output t_{k,y}. Nonempty, well-typed, split disjoint and exhaustive by #495's groundSplit and IC6
+(use fresh contexts per star). Its relation is exactly ∃y R_p(γ,y)∧R_M(y,z). This is a new shaped
+representative relative to p; it does not assert raw M is valid, nor that every M is
+context-repairable. If M is functional at reachable points, specialized fibres singleton, so
+normalize using #492 to CaseArrow"). For a case-defined `p : Γ → A` between generated types, a
+candidate `M` at `A → B` with the arrow shape star by star, and `ContextOK p M`, the outputs
+`t_{k,y}` exist (`IsContextSpecialization`), and the ground split `E` over `V_Γ` with them:
+- has a star, and is R_c-shaped, so typed with well-shaped, disjoint splits;
+- is exhaustive, and a member of `⊢ Γ^⊥, B` (IC6);
+- has the relation `R_M ∘ R_p`;
+- if `M` is functional at the points that `p` reaches, normalises to a case-defined arrow `E°`,
+  `≃_c` to `E`, with the same relation.
+
+Not claimed: that `M` is valid, or that every `M` can be repaired in context; nor HD4e's
+extensional repair, nor its cut target, that the residual of `p ; M` is R_c-shaped iff
+`ContextOK`. -/
+theorem contextSpecialization (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
+    (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) :
+    ∃ Δ u, IsContextSpecialization κ g a b G p M Δ u ∧
+      (∃ k, Occurs (groundSplit (genValues G) u) k) ∧
+      RcShaped κ (arrowPlacement g b) (groundSplit (genValues G) u) ∧
+      ExhaustiveAt genSignature (arrowLocation κ g b) (rootSite 0) G (groundSplit (genValues G) u) ∧
+      arrowSequent κ g b (groundSplit (genValues G) u) ∧
+      (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+          (groundSplit (genValues G) u) γ z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z) ∧
+      ((∀ γ y z z', ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z' →
+          z = z') →
+        CaseArrow κ g b (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) ∧
+          EquivC (arrowLocation κ g b) (groundSplit (genValues G) u)
+            (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) ∧
+          ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+              (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) γ z ↔
+            ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+              ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z) := by
+  obtain ⟨Δ, u, hu⟩ := exists_isContextSpecialization hg ha hp hM hok
+  exact ⟨Δ, u, hu, ⟨0, occurs_groundSplit.mpr (List.length_pos_iff.mpr
+      (List.ne_nil_of_mem (mem_genValues_iff.mpr (isValue_genValue G))))⟩,
+    rcShaped_contextSpecialization hg ha hb hM hu, exhaustiveAt_contextSpecialization hg ha hb hM hu,
+    arrowSequent_contextSpecialization hg ha hb hM hu,
+    arrowRel_contextSpecialization_iff hg ha hb hp hM hok hu,
+    caseArrow_freshNormal_contextSpecialization hg ha hb hp hM hok hu⟩
+
+end Specialization
+
 end TranscendentalSyntax.MLL.CaseTyped
