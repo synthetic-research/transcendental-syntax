@@ -535,8 +535,9 @@ fibre `{z | ∃ y, R_p γ y ∧ R_M y z}` is the instance set of one term of `T_
   pattern per closed input realises it.
 
 The condition is on the relation, not on the stars of `M`: nothing is asked of `p` or `M`. Reachable
-totality is part of it, a realisable set being nonempty. For a case-defined `p`, reachable
-functionality makes each fibre one closed value, its own pattern, and the member can then be taken
+totality is part of it, a realisable set being nonempty. For a case-defined `p`, reachable totality
+and reachable functionality together make each fibre exactly one closed value, its own pattern:
+functionality alone gives at most one, and the fibre may be empty. The member can then be taken
 case-defined (`exists_caseArrow_compositeRel_iff`); and under `ContextOK`, for `M` with the arrow
 shape star by star, the condition holds, by HD4e's specialization (`contextSpecialization`).
 Without `ContextOK` it can hold or fail (the calibration). Not claimed: a criterion on the stars of
