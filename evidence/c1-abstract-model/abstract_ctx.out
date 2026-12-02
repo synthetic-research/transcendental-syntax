@@ -1,0 +1,15 @@
+2 -> 1: 3 star relations; 20 families of at most 3 stars; 988 contexts
+  classes: contextual 10; truncated hitting on pattern rectangles 10; truncated branch multiset 17; exact multiset 20
+  hitting function = contextual equivalence: True; truncated multiset sound: True; complete: False
+  well-split families: 5; (relation, guard partition) = contextual equivalence on them: True
+  two identical branches vs three: same contextual class: True
+  (R, R, T) with T inside R, vs (R, R): same contextual class: True; same truncated multiset: False
+  one generic branch vs the two split branches: same class: False
+2 -> 2: 10 star relations; 286 families of at most 3 stars; 5776 contexts
+  classes: contextual 120; truncated hitting on pattern rectangles 120; truncated branch multiset 276; exact multiset 286
+  hitting function = contextual equivalence: True; truncated multiset sound: True; complete: False
+  well-split families: 20; (relation, guard partition) = contextual equivalence on them: True
+1 -> 2: 3 star relations; 20 families of at most 3 stars; 988 contexts
+  classes: contextual 10; truncated hitting on pattern rectangles 10; truncated branch multiset 17; exact multiset 20
+  hitting function = contextual equivalence: True; truncated multiset sound: True; complete: False
+  well-split families: 4; (relation, guard partition) = contextual equivalence on them: True

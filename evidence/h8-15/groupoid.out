@@ -1,0 +1,20 @@
+Fixture 1: icons fixing a structure (Z^1): dimension 1; of them, trivial up to modification (B^1): 1; H^1 = 0, so 1 automorphism class(es) of each structure; H^0: dimension 1
+Fixture 2: icons fixing a structure (Z^1): dimension 0; of them, trivial up to modification (B^1): 0; H^1 = 0, so 1 automorphism class(es) of each structure; H^0: dimension 1
+Fixture 1: rank 6 of 10
+    cocycle        touches ['c']: rank alone 1; rank lost if removed 0
+    functor        touches ['b', 'c']: rank alone 2; rank lost if removed 0
+    naturality     touches ['z']: rank alone 2; rank lost if removed 0
+    vertical       touches []: rank alone 0; rank lost if removed 0
+    compositor     touches ['b', 't']: rank alone 2; rank lost if removed 0
+    associativity  touches ['t']: rank alone 1; rank lost if removed 0
+    horizontal     touches ['z']: rank alone 3; rank lost if removed 1
+    laws touching one kind only ['associativity', 'cocycle', 'horizontal', 'naturality', 'vertical']: rank 5; so the laws that couple kinds add 1
+Fixture 2: rank 4 of 6
+    cocycle        touches ['c']: rank alone 2; rank lost if removed 0
+    functor        touches []: rank alone 0; rank lost if removed 0
+    naturality     touches ['c']: rank alone 1; rank lost if removed 0
+    vertical       touches ['c', 'z']: rank alone 4; rank lost if removed 0
+    compositor     touches []: rank alone 0; rank lost if removed 0
+    associativity  touches []: rank alone 0; rank lost if removed 0
+    horizontal     touches ['c', 'z']: rank alone 4; rank lost if removed 0
+    laws touching one kind only ['associativity', 'cocycle', 'compositor', 'functor', 'naturality']: rank 2; so the laws that couple kinds add 2

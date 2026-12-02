@@ -1,0 +1,22 @@
+Fixture 1
+  total 2-groupoid: 2 objects, 8 1-cells, 24 (1-cell, 2-cell) pairs; eps = -1
+  normalised cocycles Z: dimension 6; coboundaries B: dimension 5; classes H = Z/B: dimension 1, so 3 classes
+  valid records: dimension 4 (81 records); their (C, L): dimension 4; classes they reach: dimension 1, so 3
+    kernel line on ['c']: a coboundary: True
+    kernel line on ['b']: a coboundary: True
+    kernel line on ['t']: a coboundary: True
+    kernel line on ['z']: a coboundary: False
+Fixture 1, 14-coordinate variant
+  total 2-groupoid: 2 objects, 8 1-cells, 24 (1-cell, 2-cell) pairs; eps = -1
+  normalised cocycles Z: dimension 6; coboundaries B: dimension 5; classes H = Z/B: dimension 1, so 3 classes
+  valid records: dimension 4 (81 records); their (C, L): dimension 4; classes they reach: dimension 1, so 3
+    kernel line on ['c']: a coboundary: True
+    kernel line on ['b']: a coboundary: True
+    kernel line on ['t']: a coboundary: True
+    kernel line on ['z']: a coboundary: False
+Fixture 2
+  total 2-groupoid: 1 objects, 3 1-cells, 9 (1-cell, 2-cell) pairs; eps = -1
+  normalised cocycles Z: dimension 2; coboundaries B: dimension 2; classes H = Z/B: dimension 0, so 1 classes
+  valid records: dimension 2 (9 records); their (C, L): dimension 2; classes they reach: dimension 0, so 1
+    kernel line on ['c', 'z']: a coboundary: True
+    kernel line on ['c', 'z']: a coboundary: True

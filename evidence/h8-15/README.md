@@ -58,3 +58,62 @@ Everything is brute force, from two systems, on the fixtures that H8-15d describ
 
 ## A fix before this commit
 The first run's variable-endpoint check compared the wrong way round. It reported 1,944 disagreements, which under the correct test is 0. It was fixed before committing; `reproduce.out` is the fixed script's output.
+
+## Addendum (2026-12-02): ranks, classes, and the groupoid of structures
+Three more scripts. Each runs as `python3 -I evidence/h8-15/<name>.py > evidence/h8-15/<name>.out`, with the standard library only, and loads `reproduce.py` from its own folder.
+
+### `ranks.py`: both systems are linear over F₃
+Every law of both systems is a homogeneous linear form over F₃: no form has a constant term. So each count is `3^(n − rank)`.
+
+| Fixture | Coordinates | Rank, local | Rank, total | Rank, both stacked | Solutions |
+|---|---|---|---|---|---|
+| 1 | 10 | 6 | 6 | 6 | 3⁴ = 81 |
+| 1, with `z_2` free | 14 | 10 | 10 | 10 | 3⁴ = 81 |
+| 2 | 6 | 4 | 4 | 4 | 3² = 9 |
+
+- **The stacked rank equals each rank,** so the two systems have the same row space. That certifies that their solution sets are equal, where `reproduce.py` enumerated them and compared.
+- **The restriction** is a coordinate projection. Fixture 1's solution space has dimension 4, its image has dimension 2, which is all of the valid Δ-records, and the fibres have dimension 2: nine lifts each.
+- **Fixture 1's solution space is four independent lines,** one for each kind of datum (`c`, `b`, `t`, `z`). No solution couples two kinds. Fixture 2's two solutions couple `c` with `z`.
+
+### `classes.py`: the records up to equivalence
+The counts above are of records. Up to equivalence there are fewer.
+- **The structures:** a valid record gives a normal pseudofunctor from the fixture's total 2-groupoid to B²C3, by `reproduce.py`'s `C` and `L`.
+- **The equivalences are icons.** The target has one object and one 1-cell, so a pseudonatural transformation has identity components at objects. It is one 2-cell `φ(f)` for each 1-cell `f`, acting by
+  `C′(g, f) = C(g, f) + φ(g) + φ(f) − φ(gf)` and `L′(f, θ) = L(f, θ) − (φ(f′) − φ(f))` for `θ : f ⇒ f′`.
+  Law P3 forces the second sign, and the script checks it.
+- **Normalisation is preserved** exactly when `φ` vanishes on identity 1-cells. Only such `φ` are used.
+- **The icon need not keep a record in H8-13's record format.** In fixture 1 the records span 4 of the 6 dimensions of the normalised cocycles.
+
+| Fixture | Normalised cocycles | Coboundaries | Classes | Classes the records reach |
+|---|---|---|---|---|
+| 1 | dimension 6 | dimension 5 | 3 | all 3 |
+| 2 | dimension 2 | dimension 2 | 1 | 1 |
+
+- **Fixture 1:** the `c`, `b` and `t` lines are coboundaries, and the `z` line is not. The one invariant is a homomorphism C3 → C3 on the 2-cells.
+- **Fixture 2:** every valid record is a coboundary.
+
+### `groupoid.py`: automorphisms, and what each family of laws contributes
+The structures form a 2-groupoid: icons between them, and modifications between icons.
+
+| Fixture | Icons fixing a structure (Z¹) | Of them, trivial up to a modification (B¹) | H¹ = Z¹/B¹ | H⁰ |
+|---|---|---|---|---|
+| 1 | 3 | 3 | trivial | C3 |
+| 2 | 1 | 1 | trivial | C3 |
+
+- **`H¹` trivial does not mean no automorphisms.** In fixture 1 each structure has three icon automorphisms, `φ(f) = λ(target) − λ(source)` for a function `λ` on its two objects. Each is trivial up to a modification.
+- **So the class count loses nothing in the homotopy 1-type,** and does lose these automorphisms in the groupoid whose morphisms are the icons themselves.
+
+The laws that couple two kinds of datum do act as constraints:
+
+| Fixture | Rank of the laws touching one kind | Added by the laws that couple kinds | Total |
+|---|---|---|---|
+| 1 | 5 | 1 | 6 |
+| 2 | 2 | 2 | 4 |
+
+In fixture 1 the coupled terms cancel in every solution, which is why its solution space splits by kind.
+
+### What the addendum shows, and what it does not
+- **It shows** that the reproduced counts are counts of presentations. Up to equivalence the two fixtures hold three structures and one. [computed]
+- **It shows** that the coupling laws reject candidates on both fixtures. It does not show that the compiler handles a valid structure whose coherence data are non-trivially coupled: neither fixture has one.
+- **Why, by hand:** fixture 1 has C2 acting with C3 coefficients, so group cohomology vanishes in positive degrees; fixture 2's total 2-groupoid is contractible.
+- **Nothing here runs stellar execution or Lean.**

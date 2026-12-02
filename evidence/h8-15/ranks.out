@@ -1,0 +1,30 @@
+Fixture 1: base 1-group C2 with C3 2-automorphisms at each 1…
+  coordinates 10; distinct forms: local 24, total 28; forms with a nonzero constant: 0
+  rank over F_3: local 6, total 6, both stacked 6; same row space: True
+  solutions 3^(n - rank) = 3^4 = 81; reproduced count 81; agree: True
+  coordinates by kind: {'c': 2, 'b': 2, 't': 2, 'z': 4}
+Fixture 1: base 1-group C2 with C3 2-automorphisms at each 1…
+  coordinates 14; distinct forms: local 62, total 80; forms with a nonzero constant: 0
+  rank over F_3: local 10, total 10, both stacked 10; same row space: True
+  solutions 3^(n - rank) = 3^4 = 81; reproduced count 81; agree: True
+  coordinates by kind: {'c': 2, 'b': 2, 't': 2, 'z': 8}
+Fixture 2: Γ = B²C3, A = BC3, E(θ) = θ, M = C3…
+  coordinates 6; distinct forms: local 14, total 28; forms with a nonzero constant: 0
+  rank over F_3: local 4, total 4, both stacked 4; same row space: True
+  solutions 3^(n - rank) = 3^2 = 9; reproduced count 9; agree: True
+  coordinates by kind: {'c': 4, 'z': 2}
+restriction: Δ-coordinates 4, rank 2, valid Δ-records 3^2 = 9
+  kernel of fixture 1: dimension 4; image under restriction: dimension 2; fibre dimension 2, so 3^2 = 9 lifts each; surjective onto valid Δ-records: True
+  a kernel basis of fixture 1, by coordinate:
+    {"('c', ('a', 'b'), ('b', 'a'))": 1, "('c', ('b', 'a'), ('a', 'b'))": 1}
+    {"('b', 's', ('a', 'b'))": 2, "('b', 's', ('b', 'a'))": 1}
+    {"('t', 's', 's', 'a')": 1, "('t', 's', 's', 'b')": 1}
+    {"('z', 'e', 1, 'a')": 1, "('z', 'e', 1, 'b')": 1, "('z', 's', 1, 'a')": 1, "('z', 's', 1, 'b')": 1}
+  a kernel basis of fixture 2, by coordinate:
+    {"('c', 1, 1)": 1, "('c', 1, 2)": 2, "('c', 2, 1)": 2, "('c', 2, 2)": 1, "('z', 'e', 1, '*')": 1}
+    {"('c', 1, 1)": 1, "('c', 1, 2)": 2, "('c', 2, 1)": 2, "('c', 2, 2)": 1, "('z', 'e', 2, '*')": 1}
+  a kernel basis of fixture 1's 14-coordinate variant:
+    {"('c', ('a', 'b'), ('b', 'a'))": 1, "('c', ('b', 'a'), ('a', 'b'))": 1}
+    {"('b', 's', ('a', 'b'))": 2, "('b', 's', ('b', 'a'))": 1}
+    {"('t', 's', 's', 'a')": 1, "('t', 's', 's', 'b')": 1}
+    {"('z', 'e', 1, 'a')": 2, "('z', 'e', 1, 'b')": 2, "('z', 'e', 2, 'a')": 1, "('z', 'e', 2, 'b')": 1, "('z', 's', 1, 'a')": 2, "('z', 's', 1, 'b')": 2, "('z', 's', 2, 'a')": 1, "('z', 's', 2, 'b')": 1}
