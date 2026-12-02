@@ -16,6 +16,10 @@ item 3 that the others read: IK's Lemma N1, `splitLemma`, and IF's Lemma R_N, `r
   `unifiable_succIter_var`): two numerals unify iff they are equal; `sⁿ(z)` and `s^k(y)` unify iff
   `k ≤ n`; two tails `s^k(y)` and `s^k'(y')` always unify. With `succIter_var_ne_numeral` and
   `succIter_var_inj`, the two kinds of terms of `T_N` are apart, and each is read off uniquely.
+- *Numerals under substitution* (`subst_numeral`, `succIter_numeral`, `closedSorted_update`,
+  `subst_update_succIter_self`, `subst_update_succIter_of_ne`): a numeral is closed, a tail
+  `s^n(y)` at `y ↦ m` is `n + m`, and a closed sorted substitution changed to a numeral at a
+  variable of sort `N` is one. The term lemma and A2 read them.
 - *A family of guards of N has a tail, or its numerals are bounded* (`exists_tail_or_bound`), by
   the classification of the terms of `T_N` (`inT_nat_iff`), guard by guard.
 - *The split lemma* (`splitLemma_holds`, the target `splitLemma`): a well-sorted family of
@@ -60,11 +64,12 @@ being terms. Every other declaration here, the split lemma among them, rests on 
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `splitLemma_holds` (G3.PM, given S0.* and
 S3.N) and `realisableNat_holds` (G3.IC, given S0.* and S3.N). Support, proved:
-`succIter_var_ne_numeral`, `succIter_var_inj`, `numeral_eq_succIter`,
-`inT_succIter_var`, `unifiable_numeral_numeral_iff`, `unifiable_numeral_succIter_var_iff`,
-`unifiable_succIter_var`, `exists_tail_or_bound`, `tailCtx`, `inT_tail` (S3.N), `exists_list_below`
-(S0.pres) and `perm_of_nodup_of_mem_iff` (no ledger item). The targets `splitLemma` (G3.PM) and
-`realisableNat` (G3.IC) are proved here.
+`succIter_var_ne_numeral`, `succIter_var_inj`, `numeral_eq_succIter`, `inT_succIter_var`,
+`hasVar_succIter_var`, `succIter_numeral`, `subst_numeral`, `closedSorted_update`,
+`subst_update_succIter_self`, `subst_update_succIter_of_ne`, `unifiable_numeral_numeral_iff`,
+`unifiable_numeral_succIter_var_iff`, `unifiable_succIter_var`, `exists_tail_or_bound`, `tailCtx`,
+`inT_tail` (S3.N), `exists_list_below` (S0.pres) and `perm_of_nodup_of_mem_iff` (no ledger item).
+The targets `splitLemma` (G3.PM) and `realisableNat` (G3.IC) are proved here.
 
 **Imports.** `CaseTyped.Naturals.Constructors`, for the terms and values of `N` (`inT_nat_iff`,
 `isValue_nat_iff`), their instance sets (`instanceSet_numeral_iff`,
@@ -113,6 +118,55 @@ theorem inT_succIter_var {Γ : SortCtx natSignature} {k y : Nat}
   · exact absurd hn (succIter_var_ne_numeral k y n)
   · rw [(succIter_var_inj hn).2]
     exact hy'
+
+/-- **The only variable of a tail `s^k(y)` is `y`** (support; ledger S3.N). -/
+theorem hasVar_succIter_var : ∀ {k y x : Nat}, (succIter k (.var y)).HasVar x → x = y
+  | 0, _, _, h => Eq.symm h
+  | k + 1, _, _, ⟨_, h⟩ => hasVar_succIter_var (k := k) h
+
+/-! ## Numerals under substitution -/
+
+/-- **`s^n(sᵐ(z)) = s^{n+m}(z)`** (support; ledger S3.N). -/
+theorem succIter_numeral (n m : Nat) : succIter n (numeral m) = numeral (n + m) :=
+  succIter_add n m zeroTerm
+
+/-- **A numeral is closed** (support; ledger S3.N). -/
+theorem subst_numeral (θ : Nat → Term signature) (n : Nat) :
+    Term.subst θ (numeral n) = numeral n :=
+  Term.subst_of_ground (ground_of_isValue (isValue_numeral n)) θ
+
+/-- **A closed sorted substitution, changed to a numeral at a variable of sort `N`** (support;
+ledger S3.N). -/
+theorem closedSorted_update {Γ : SortCtx natSignature} {σ : Nat → Term signature}
+    (hσ : ClosedSorted natSignature Γ σ) {y : Nat} (hy : Γ y = some sortNat) (m : Nat) :
+    ClosedSorted natSignature Γ fun x => if x = y then numeral m else σ x := by
+  intro x s hx
+  show IsValue natSignature s (if x = y then numeral m else σ x)
+  by_cases hxy : x = y
+  · subst hxy
+    rw [hy] at hx
+    cases hx
+    rw [ite_eq_left rfl]
+    exact isValue_numeral m
+  · rw [ite_eq_right hxy]
+    exact hσ x s hx
+
+/-- **A tail at the changed variable** (support; ledger S3.N): `s^n(y)` at `y ↦ m` is `n + m`. -/
+theorem subst_update_succIter_self (σ : Nat → Term signature) (y m n : Nat) :
+    Term.subst (fun x => if x = y then numeral m else σ x) (succIter n (.var y)) =
+      numeral (n + m) := by
+  rw [subst_succIter]
+  show succIter n (if y = y then numeral m else σ y) = _
+  rw [ite_eq_left rfl, succIter_numeral]
+
+/-- **A tail at another variable** (support; ledger S3.N): the change at `y` is not seen. -/
+theorem subst_update_succIter_of_ne (σ : Nat → Term signature) {y y' : Nat} (h : y' ≠ y)
+    (m n : Nat) :
+    Term.subst (fun x => if x = y then numeral m else σ x) (succIter n (.var y')) =
+      Term.subst σ (succIter n (.var y')) := by
+  rw [subst_succIter, subst_succIter]
+  show succIter n (if y' = y then numeral m else σ y') = succIter n (σ y')
+  rw [ite_eq_right h]
 
 /-! ## Unification at N -/
 

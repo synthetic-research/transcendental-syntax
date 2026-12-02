@@ -1,4 +1,4 @@
-import Experiments.CaseTyped.Naturals.Constructors
+import Experiments.CaseTyped.Naturals.SplitLemma
 import Experiments.CaseTyped.Exactness
 
 /-!
@@ -66,16 +66,16 @@ support use none.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `complement_of_exhaustiveFamily` and
 `not_repeatsInfiniteVar_of_exhaustiveFamily` (G3.exact, given S0.*), `linearisation_holds` and
-`termLemma_holds` (G3.PM, given S0.* and S3.N). Support, proved: `InTWith.prod_cases` (S0.sorts),
-`succIter_numeral`, `subst_numeral`, `closedSorted_update`, `subst_update_succIter_self`,
-`subst_update_succIter_of_ne` and `termLemma_nat` (S3.N). The targets `linearisation` and
-`termLemma` (G3.PM) are proved here.
+`termLemma_holds` (G3.PM, given S0.* and S3.N). Support, proved: `InTWith.prod_cases` (S0.sorts)
+and `termLemma_nat` (S3.N). The targets `linearisation` and `termLemma` (G3.PM) are proved here.
 
-**Imports.** `CaseTyped.Naturals.Constructors`, for the terms of `N` (`inT_nat_iff`), a closed
-sorted substitution of every context (`natValueSubst`) and the inversions at `1` and at a sum;
-`CaseTyped.Exactness`, for the Ramsey step at one term and the injectivity of `inl`, and through it
-`CaseTyped.PointBiorthogonals` (`unifiable_of_instanceSet_instanceSet`, `pairTerm_inj`) and
-`CaseTyped.Naturals.Sorts` (`basesInhabited_nat`).
+**Imports.** `CaseTyped.Naturals.SplitLemma`, for the numerals under substitution
+(`subst_numeral`, `closedSorted_update`, `subst_update_succIter_self`,
+`subst_update_succIter_of_ne`), and through it `CaseTyped.Naturals.Constructors`: the terms of `N`
+(`inT_nat_iff`), a closed sorted substitution of every context (`natValueSubst`) and the inversions
+at `1` and at a sum. `CaseTyped.Exactness`, for the Ramsey step at one term and the injectivity of
+`inl`, and through it `CaseTyped.PointBiorthogonals` (`unifiable_of_instanceSet_instanceSet`,
+`pairTerm_inj`) and `CaseTyped.Naturals.Sorts` (`basesInhabited_nat`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -167,48 +167,6 @@ theorem linearisation_holds : linearisation :=
   fun _ _ hws hdis hex => not_repeatsInfiniteVar_of_exhaustiveFamily basesInhabited_nat hws hdis hex
 
 /-! ## The term lemma -/
-
-/-- **`s^n(sᵐ(z)) = s^{n+m}(z)`** (support; ledger S3.N). -/
-theorem succIter_numeral (n m : Nat) : succIter n (numeral m) = numeral (n + m) :=
-  succIter_add n m zeroTerm
-
-/-- **A numeral is closed** (support; ledger S3.N). -/
-theorem subst_numeral (θ : Nat → Term signature) (n : Nat) :
-    Term.subst θ (numeral n) = numeral n :=
-  Term.subst_of_ground (ground_of_isValue (isValue_numeral n)) θ
-
-/-- **A closed sorted substitution, changed to a numeral at a variable of sort `N`** (support;
-ledger S3.N). -/
-theorem closedSorted_update {Γ : SortCtx natSignature} {σ : Nat → Term signature}
-    (hσ : ClosedSorted natSignature Γ σ) {y : Nat} (hy : Γ y = some sortNat) (m : Nat) :
-    ClosedSorted natSignature Γ fun x => if x = y then numeral m else σ x := by
-  intro x s hx
-  show IsValue natSignature s (if x = y then numeral m else σ x)
-  by_cases hxy : x = y
-  · subst hxy
-    rw [hy] at hx
-    cases hx
-    rw [ite_eq_left rfl]
-    exact isValue_numeral m
-  · rw [ite_eq_right hxy]
-    exact hσ x s hx
-
-/-- **A tail at the changed variable** (support; ledger S3.N): `s^n(y)` at `y ↦ m` is `n + m`. -/
-theorem subst_update_succIter_self (σ : Nat → Term signature) (y m n : Nat) :
-    Term.subst (fun x => if x = y then numeral m else σ x) (succIter n (.var y)) =
-      numeral (n + m) := by
-  rw [subst_succIter]
-  show succIter n (if y = y then numeral m else σ y) = _
-  rw [ite_eq_left rfl, succIter_numeral]
-
-/-- **A tail at another variable** (support; ledger S3.N): the change at `y` is not seen. -/
-theorem subst_update_succIter_of_ne (σ : Nat → Term signature) {y y' : Nat} (h : y' ≠ y)
-    (m n : Nat) :
-    Term.subst (fun x => if x = y then numeral m else σ x) (succIter n (.var y')) =
-      Term.subst σ (succIter n (.var y')) := by
-  rw [subst_succIter, subst_succIter]
-  show succIter n (if y' = y then numeral m else σ y') = succIter n (σ y')
-  rw [ite_eq_right h]
 
 /-- **The term lemma at `N`** (support; ledger S3.N; IK report l. 188: "At N positions, s^a(x) and
 s^b(y) are separated by some instance"): two terms of `T_N` that agree under every closed sorted
