@@ -118,7 +118,7 @@ theorem calDupInr_perStarArrow (ha : κ a = some .one) (hb : κ b = some Fixture
       exact ⟨.inr .unit, isValue_iff_inT_none.mp .unit⟩,
     arrowShape_groundSplit⟩
 
-/-- **The guards of `M_dup`** (calibration; ledger G1.comp): its stars `0` and `1` both have the
+/-- **The guards of `M_dup`** (support; ledger S0.sequent): its stars `0` and `1` both have the
 guard `b = inr ⋆`. -/
 theorem calDupInr_guard {j : Nat} (hj : j < 2) :
     calDupInr.rayRef j 0 =
@@ -166,8 +166,8 @@ section GroundStar
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base}
 
-/-- **A ground star relates its guard to its output, and nothing else** (calibration; ledger
-G1.comp): the star `[+i(c), −o(v)]`, for closed values `c` of `A` and `v` of `B`, has the sorted
+/-- **A ground star relates its guard to its output, and nothing else** (support; ledger
+S0.sequent): the star `[+i(c), −o(v)]`, for closed values `c` of `A` and `v` of `B`, has the sorted
 closed instance `(x, y)` exactly when `x = c` and `y = v`, a closed substitution fixing both. -/
 theorem starJointRel_groundStar_iff (ha : κ a = some A) (hb : κ b = some B) {c v : Term signature}
     (hc : IsValue genSignature A c) (hv : IsValue genSignature B v) (x y : Term signature) :
