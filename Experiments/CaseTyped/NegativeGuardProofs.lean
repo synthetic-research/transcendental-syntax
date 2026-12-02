@@ -662,4 +662,203 @@ theorem coversReserves_of_reserveCylinders {P : CombProduct} {G : GuardFamily ge
   exact ⟨c.guard, h c hc,
     ((cylinder_instanceSet_holds c (P.reserveCylinders_wellFormed c hc)).2.2 w).mpr hm⟩
 
+/-! ## 4. Typed points (H8-14a, ll. 16–17; H8-14b, l. 28; H8-15a, ll. 9 and 11) -/
+
+section Points
+
+variable {τ : CaseSort genSignature.Base} {o : StableSite} {G : GuardFamily genSignature}
+
+/-- **4a. Point-level exactness for a finite guard family, proved** (generated; ledger G1.rel, given
+S0.*; #58 record 7341973333, H8-14a, ll. 16–17; record 7342327667, H8-15a, l. 9):
+`guardedPoints_members_iff`. A typed point is in the universe (`universeOne_point`) and passes
+every co-point (`psh_point_coPoint`), so membership is passing each `N_g` on its own, which is the
+negative-guard lemma at each guard of the well-sorted family (`pSh_point_guardTest_iff`). The
+guards are never concatenated, so they may overlap. -/
+theorem guardedPoints_members_iff_holds : guardedPoints_members_iff := by
+  intro τ o G hws Γ t ht
+  constructor
+  · rintro ⟨-, hpass⟩ v hv ⟨g, hg, hgv⟩
+    exact (pSh_point_guardTest_iff ht (hws g hg)).mp (hpass _ (.inr ⟨g, hg, rfl⟩)) ⟨v, hv, hgv⟩
+  · intro h
+    refine ⟨universeOne_point ht, ?_⟩
+    rintro T (hT | ⟨g, hg, rfl⟩)
+    · exact psh_point_coPoint ht hT
+    · exact (pSh_point_guardTest_iff ht (hws g hg)).mpr fun ⟨v, hv, hgv⟩ => h v hv ⟨g, hg, hgv⟩
+
+/-- **A closed point is a member iff no guard covers its value** (support; ledger G1.rel; H8-14a,
+ll. 16–17, at a closed value): `guardedPoints_members_iff` at a value, whose one instance is
+itself. -/
+theorem guardedBehaviour_closedPoint_iff (hws : WellSortedFamily genSignature τ G)
+    {v : Term signature} (hv : IsValue genSignature τ v) :
+    guardedBehaviour τ o G (point o v) ↔ ¬ FamilyCovers genSignature G v := by
+  refine (guardedPoints_members_iff_holds τ o G hws _ v (isValue_iff_inT_none.mp hv)).trans
+    ⟨fun h => h v ((instanceSet_value_iff hv).mpr rfl), fun h u hu => ?_⟩
+  rw [(instanceSet_value_iff hv).mp hu]
+  exact h
+
+/-- **4b. With reserve guards, the point members are closed points, proved** (generated; ledger
+G1.rel, given S0.*; #58 record 7341973333, H8-14b, l. 28; record 7342327667, H8-15a, l. 11):
+`guardedPoints_closed`. No instance of a point member is covered (`guardedPoints_members_iff`); the
+instance set is not empty (`exists_instanceSet_gen`, by the inhabitation of the generated sorts);
+and two distinct instances would give one with a reserved leaf (`reservedRigidity`), which the
+guards cover. Whether two instances are equal is decided without choice
+(`isValue_gen_eq_or_ne`). Nothing says that the term is closed: it has one instance. -/
+theorem guardedPoints_closed_holds : guardedPoints_closed := by
+  intro P o G hws hcov Γ t ht hmem
+  have hno := (guardedPoints_members_iff_holds P.sort o G hws Γ t ht).mp hmem
+  obtain ⟨v, hv⟩ := exists_instanceSet_gen Γ t
+  refine ⟨v, ⟨isValue_of_instanceSet ht hv, hno v hv⟩, fun w => ⟨fun hw => ?_, fun h => h ▸ hv⟩⟩
+  rcases isValue_gen_eq_or_ne (isValue_of_instanceSet ht hw) (isValue_of_instanceSet ht hv) with
+    h | h
+  · exact h
+  · obtain ⟨u, hu, hres⟩ := (reservedRigidity_holds P).1 Γ t ht w v hw hv h
+    exact absurd (hcov u (isValue_of_instanceSet ht hu) hres) (hno u hu)
+
+end Points
+
+/-! ## 5. Raw members and the classification (H8-14a, l. 18; H8-14b, l. 28; H8-15a, ll. 9, 11)
+
+Both directions are lifted from typed points to arbitrary raw members:
+- a member of the guarded behaviour passes every co-point, and the co-points are the tests of the
+  closed points (the polar Galois law, `coPoints_iff_testsOf_basis`), so it is a member of the type
+  (`caseType_of_guardedBehaviour`), hence in the universe and `~E` to a typed point
+  (`typeMembers_holds`);
+- `~E` keeps the verdict against every typed test (`psh_iff_of_erasedEquivalent`), so it keeps
+  membership in any set of typed tests (`membersOf_iff_of_erasedEquivalent`).
+For the biorthogonal of the admitted closed points, the reverse inclusion goes through the type
+too: the admitted closed points are members of the type, so every co-point is one of their tests,
+and their biorthogonal lies in the type (`caseType_of_membersOf_testsOf_values`), with no admitted
+value as well. A raw member is `~E` to a typed point; it is `≃_c`, not `~E`, to a closed point. -/
+
+section RawMembers
+
+variable {τ : CaseSort genSignature.Base} {o : StableSite} {G : GuardFamily genSignature}
+
+/-- **`~E` keeps membership in the members of a set of typed tests** (support; ledger S0.psh; VH's
+repair 6, through F2's `psh_iff_of_erasedEquivalent`), at any location and over any signature: two
+constellations of the universe whose erasures are presentation-equivalent are members together. -/
+theorem membersOf_iff_of_erasedEquivalent {S : SortSignature} {L : Location S}
+    {B : PreBehaviour signature} (hB : ∀ T, B T → Typed S L T)
+    {Φ Ψ : RawConstellation signature} (hΦ : UniverseOne L Φ) (hΨ : UniverseOne L Ψ)
+    (hE : LocalisedStellar.ErasedEquivalent Φ Ψ) : membersOf L B Φ ↔ membersOf L B Ψ :=
+  ⟨fun h => ⟨hΨ, fun T hT => (psh_iff_of_erasedEquivalent hΦ.1 (hB T hT) hΨ.1 (hB T hT) hE
+      (LocalisedStellar.ErasedEquivalent.refl T)).mp (h.2 T hT)⟩,
+    fun h => ⟨hΦ, fun T hT => (psh_iff_of_erasedEquivalent hΦ.1 (hB T hT) hΨ.1 (hB T hT) hE
+      (LocalisedStellar.ErasedEquivalent.refl T)).mpr (h.2 T hT)⟩⟩
+
+/-- **The tests of the guarded behaviour are interface tests** (support; ledger S0.interface;
+H8-14a, ll. 12 and 16), for a well-sorted family: the co-points by definition, and each `N_g` by
+the negative-guard lemma (`testUniverse_guardTest`). -/
+theorem testUniverse_of_guardedTests (hws : WellSortedFamily genSignature τ G)
+    {T : RawConstellation signature} (hT : guardedTests τ o G T) :
+    TestUniverse (Location.single o τ) T := by
+  rcases hT with hT | ⟨g, hg, rfl⟩
+  · exact hT.1
+  · exact testUniverse_guardTest (hws g hg)
+
+/-- **A member of the guarded behaviour is a member of the type** (support; ledger G1.rel; H8-14a,
+l. 18: "inclusion of coPoints gives UniverseOne and erased-equivalent typed point via
+typeMembers_holds"; H8-15a, l. 9: "restricting to coPoints gives caseType by polar Galois"): it
+passes every co-point, and the co-points are the tests of the closed points
+(`coPoints_iff_testsOf_basis`, the triple-polar identity). -/
+theorem caseType_of_guardedBehaviour {Φ : RawConstellation signature}
+    (hΦ : guardedBehaviour τ o G Φ) : caseType τ o Φ :=
+  ⟨hΦ.1, fun T hT => hΦ.2 T (.inl ((coPoints_iff_testsOf_basis T).mpr hT))⟩
+
+/-- **The biorthogonal of a set of closed points of `τ` lies in the type** (support; ledger G1.rel;
+the review of #513, point 3: "first show admitted closed points are caseType members, hence their
+biorthogonal lies in caseType, including the empty admitted set"): the closed points are members of
+the type (`caseType_of_basisPoints`), so every test of the closed points of `τ` is a test of the
+set, and a member of the set's biorthogonal passes it. With an empty set the tests are all the
+interface tests, and the inclusion still holds. -/
+theorem caseType_of_membersOf_testsOf_values {X : SortCtx genSignature → Term signature → Prop}
+    (hX : ∀ Δ x, X Δ x → IsValue genSignature τ x) {Φ : RawConstellation signature}
+    (hΦ : membersOf (Location.single o τ) (testsOf (Location.single o τ) (pointsOf o X)) Φ) :
+    caseType τ o Φ :=
+  ⟨hΦ.1, fun T hT => hΦ.2 T ⟨hT.1, by
+    rintro _ ⟨Δ, v, hv, rfl⟩
+    exact (caseType_of_basisPoints ⟨v, hX Δ v hv, rfl⟩).2 T hT⟩⟩
+
+/-- **5a. The raw members, by erasure to typed points, proved** (generated; ledger G1.rel, given
+S0.*; #58 record 7341973333, H8-14a, l. 18; record 7342327667, H8-15a, l. 9):
+`guardedBehaviour_members_iff`.
+- *The raw members.* (⇒) A member is a member of the type (`caseType_of_guardedBehaviour`), so in
+  the universe and `~E` to a typed point (`typeMembers_holds`); the point is then a member
+  (`membersOf_iff_of_erasedEquivalent`, the tests being typed, `testUniverse_of_guardedTests`), and
+  its instances are admitted (`guardedPoints_members_iff`). (⇐) The same two steps, backwards.
+- *The biorthogonal.* (⇒) By the first clause and `membersOf_testsOf_closedPoints_iff` at the
+  typed point, transferred along `~E`. (⇐) A member of the biorthogonal is a member of the type
+  (`caseType_of_membersOf_testsOf_values`), so `~E` to a typed point, which is in the biorthogonal
+  too; its instances are admitted (`membersOf_testsOf_closedPoints_iff`), and the first clause
+  applies. With no admitted value both sides are empty.
+- *Existence.* A member is `~E` to a typed point, which has an instance (`exists_instanceSet_gen`,
+  by the inhabitation of the generated sorts), and that instance is admitted; conversely an
+  admitted value's closed point is a member (`guardedBehaviour_closedPoint_iff`).
+
+`typeMembers_holds`, Theorem 2's corollary and `~E` use `Classical.choice`. -/
+theorem guardedBehaviour_members_iff_holds : guardedBehaviour_members_iff := by
+  intro τ o G hws
+  have hX : ∀ (Δ : SortCtx genSignature) x, (fun (_ : SortCtx genSignature) v =>
+      GuardAdmitted τ G v) Δ x → IsValue genSignature τ x := fun _ _ h => h.1
+  have hmem : ∀ Φ, guardedBehaviour τ o G Φ ↔ UniverseOne (Location.single o τ) Φ ∧
+      ∃ (Γ : SortCtx genSignature) (t : Term signature), InT genSignature Γ τ t ∧
+        LocalisedStellar.ErasedEquivalent Φ (point o t) ∧
+          ∀ v, InstanceSet genSignature Γ t v → GuardAdmitted τ G v := by
+    intro Φ
+    constructor
+    · intro hΦ
+      obtain ⟨hU, Γ, t, ht, hE⟩ := (typeMembers_holds τ o Φ).mp (caseType_of_guardedBehaviour hΦ)
+      have hpt := (membersOf_iff_of_erasedEquivalent
+        (fun T hT => (testUniverse_of_guardedTests hws hT).1.1) hU (universeOne_point ht) hE).mp hΦ
+      exact ⟨hU, Γ, t, ht, hE, fun v hv => ⟨isValue_of_instanceSet ht hv,
+        (guardedPoints_members_iff_holds τ o G hws Γ t ht).mp hpt v hv⟩⟩
+    · rintro ⟨hU, Γ, t, ht, hE, hadm⟩
+      exact (membersOf_iff_of_erasedEquivalent
+        (fun T hT => (testUniverse_of_guardedTests hws hT).1.1) hU (universeOne_point ht) hE).mpr
+        ((guardedPoints_members_iff_holds τ o G hws Γ t ht).mpr fun v hv => (hadm v hv).2)
+  refine ⟨hmem, fun Φ => ⟨fun hΦ => ?_, fun hΦ => ?_⟩, ⟨?_, ?_⟩⟩
+  · obtain ⟨hU, Γ, t, ht, hE, hadm⟩ := (hmem Φ).mp hΦ
+    exact (membersOf_iff_of_erasedEquivalent (fun T hT => hT.1.1.1) hU (universeOne_point ht)
+      hE).mpr ((membersOf_testsOf_closedPoints_iff hX ht).mpr fun v hv => ⟨Γ, hadm v hv⟩)
+  · obtain ⟨hU, Γ, t, ht, hE⟩ :=
+      (typeMembers_holds τ o Φ).mp (caseType_of_membersOf_testsOf_values hX hΦ)
+    have hpt := (membersOf_iff_of_erasedEquivalent (fun T hT => hT.1.1.1) hU
+      (universeOne_point ht) hE).mp hΦ
+    exact (hmem Φ).mpr ⟨hU, Γ, t, ht, hE, fun v hv =>
+      ((membersOf_testsOf_closedPoints_iff hX ht).mp hpt v hv).elim fun _ h => h⟩
+  · rintro ⟨Φ, hΦ⟩
+    obtain ⟨-, Γ, t, -, -, hadm⟩ := (hmem Φ).mp hΦ
+    obtain ⟨v, hv⟩ := exists_instanceSet_gen Γ t
+    exact ⟨v, hadm v hv⟩
+  · rintro ⟨v, hv⟩
+    exact ⟨point o v, (guardedBehaviour_closedPoint_iff hws hv.1).mpr hv.2⟩
+
+/-- **5b. The classification up to `≃_c`, proved** (generated; ledger G1.rel, given S0.*; #58
+record 7341973333, H8-14b, l. 28; record 7342327667, H8-15a, l. 11):
+`guardedBehaviour_classification`.
+- An admitted value's closed point is a member (`guardedBehaviour_closedPoint_iff`).
+- A member is `~E` to a typed point whose instances are admitted (`guardedBehaviour_members_iff`);
+  that point is a member with one instance `v`, admitted (`guardedPoints_closed`); so the member is
+  `≃_c` to the point (`equivC_of_erasedEquivalent`), and the point to `[−o(v)]`, their instance
+  sets being equal (`equivC_point_iff`). The member need not be `~E` to `[−o(v)]`.
+- Two closed points are `≃_c` iff their values are equal (`equivC_point_iff`). -/
+theorem guardedBehaviour_classification_holds : guardedBehaviour_classification := by
+  intro P o G hws hcov
+  refine ⟨fun v hv => (guardedBehaviour_closedPoint_iff hws hv.1).mpr hv.2, fun Φ hΦ => ?_,
+    fun v v' hv hv' => ?_⟩
+  · obtain ⟨hU, Γ, t, ht, hE, hadm⟩ :=
+      ((guardedBehaviour_members_iff_holds P.sort o G hws).1 Φ).mp hΦ
+    have hpt : guardedBehaviour P.sort o G (point o t) :=
+      (guardedPoints_members_iff_holds P.sort o G hws Γ t ht).mpr fun u hu => (hadm u hu).2
+    obtain ⟨v, hv, hiff⟩ := guardedPoints_closed_holds P o G hws hcov Γ t ht hpt
+    refine ⟨v, hv, (equivC_of_erasedEquivalent hU.1 (typed_point ht) hE).trans ?_⟩
+    exact (equivC_point_iff ht (isValue_iff_inT_none.mp hv.1)).mpr fun u =>
+      (hiff u).trans (instanceSet_value_iff hv.1).symm
+  · refine (equivC_point_iff (isValue_iff_inT_none.mp hv.1) (isValue_iff_inT_none.mp hv'.1)).trans
+      ⟨fun h => ?_, fun h u => ?_⟩
+    · exact (instanceSet_value_iff hv'.1).mp ((h v).mp ((instanceSet_value_iff hv.1).mpr rfl))
+    · rw [h]
+
+end RawMembers
+
 end TranscendentalSyntax.MLL.CaseTyped
