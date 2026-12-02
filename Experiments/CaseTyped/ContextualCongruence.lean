@@ -464,7 +464,8 @@ def contextSoundnessHitting : Prop :=
     ∀ F F', PerStarArrow κ a b F → PerStarArrow κ a b F' → SameHitting κ a b F F' →
       ContextEquiv κ a b F F'
 
-/-- **T7. Separation by the hitting function** (generated, stated; ledger G1.comp, given S0.*,
+/-- **T7. Separation by the hitting function** (generated, proved in
+`CaseTyped.ContextualCongruenceProofs`: `hittingSeparation_holds`; ledger G1.comp, given S0.*,
 S1.wire and L.hMGU; the track's brief, T7: "Not SameHitting gives a separating context of one star
 on each side"): for per-star arrows `F` and `F'` from `A` to `B`, generated types, that do not have
 the same capped hitting function, and an atom `u` of sort `1`, there are typed patterns `P` of
