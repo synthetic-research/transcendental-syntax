@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.JointRelations
 import Experiments.CaseTyped.CopyLawExecutions
+import TranscendentalSyntax.FreeTermLifts
 
 /-!
 # R_c⁺: hub chains, the three-slot cut unions of D-5's `×` form
@@ -531,6 +532,35 @@ theorem outputRay_of_free (C : SiteChain U) {L : Location S} {Lcut : StableSite 
 
 end SiteChain
 
+/-! ## A star's output variables in its input -/
+
+/-- **The variables of a star's `−o` payloads occur in its `+i` payloads** (support; ledger
+S0.sequent; B19's determinacy, read star by star at two sites, every variable counted): what an
+execution's output star inherits from its first star and its hub. At the arrows' sites, on a typed
+star, it is determinacy (`CaseTyped.LiteralCopyLaw`'s `determinate_iff_outputs`). Moved here from
+`CaseTyped.ProductPairing` with its variant transport and the line's lemma
+(`OutputVarsInInput.variant`, `HubChain.Line.outputVarsInInput`), their statements unchanged (the
+review of #519, item 7): this module is the lowest that uses it. -/
+def OutputVarsInInput (i o : StableSite) (s : RawStar signature) : Prop :=
+  ∀ j j' π t, s.2 j = LocalisedStellar.siteRay true i π →
+    s.2 j' = LocalisedStellar.siteRay false o t → ∀ x, t.HasVar x → π.HasVar x
+
+/-- **Variants keep it** (support; ledger S0.sequent): a permutation of the variables carries the
+inclusion of variables over. No choice. -/
+theorem OutputVarsInInput.variant {i o : StableSite} {s s' : RawStar signature}
+    (h : OutputVarsInInput i o s') (hv : s.Variant s') : OutputVarsInInput i o s := by
+  obtain ⟨e, ρ, hρ⟩ := hv
+  intro j j' π t hj hj' x hx
+  have h₁ : s'.2 (e.forward j) = LocalisedStellar.siteRay true i (Term.rename ρ.forward π) := by
+    rw [← hρ, hj, LocalisedStellar.rename_siteRay]
+  have h₂ : s'.2 (e.forward j') = LocalisedStellar.siteRay false o (Term.rename ρ.forward t) := by
+    rw [← hρ, hj', LocalisedStellar.rename_siteRay]
+  obtain ⟨y, hy, hyx⟩ := exists_of_hasVar_rename (h _ _ _ _ h₁ h₂ _ (hx.rename ρ.forward))
+  have hyx' : y = x := by
+    have := congrArg ρ.backward hyx
+    rwa [ρ.leftInv, ρ.leftInv] at this
+  rwa [hyx'] at hy
+
 /-! ## The output star of a line -/
 
 namespace HubChain
@@ -884,6 +914,53 @@ theorem exists_chainSolves (hδ : δ.CorrectSaturated) :
     have hL' : H.C.LPort (δ.map.vertex l.v₂) q u := by rw [l.hub₂]; exact hL
     have h := hθ l.v₁ l.v₂ (by rw [l.slot₁, l.slot₂]) p t q u hR' hL'
     rwa [l.slot₁, l.slot₂] at h
+
+/-- **The output star of a line has its output's variables in its input** (support; ledger
+S0.exec), when the input comes from the hub and the output from the first star, the first star's
+output variables lie in its right port's payload, and the hub's left port's variables lie in its
+free payload: the principal solution equates the two ports' images across the wire. -/
+theorem outputVarsInInput {L : Location S} {Lcut : StableSite → Prop} (SC : H.C.Sorted L Lcut)
+    (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ) (hsat : δ.Saturated)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) {i o : StableSite}
+    (hin₀ : ∀ p π, ¬ H.Free₀ (δ.map.vertex l.v₀) p (LocalisedStellar.siteRay true i π))
+    (houtH : ∀ p t, ¬ H.FreeHub p (LocalisedStellar.siteRay false o t))
+    (hfirst : ∀ p tR q t, H.C.RPort (δ.map.vertex l.v₀) p tR →
+      H.Free₀ (δ.map.vertex l.v₀) q (LocalisedStellar.siteRay false o t) →
+      ∀ x, t.HasVar x → tR.HasVar x)
+    (hhub : ∀ q tL p g, H.C.LPort H.hub q tL →
+      H.FreeHub p (LocalisedStellar.siteRay true i g) → ∀ x, tL.HasVar x → g.HasVar x) :
+    OutputVarsInInput i o (δ.outputStar u Lcut) := by
+  obtain ⟨Γv, hΓv⟩ := exists_fin_family fun v => SC.ctx (δ.map.vertex v) (δ.map.vertexDefined v)
+  obtain ⟨Γ', hσs, hσn⟩ := H.C.exists_principalCtx SC O K hinh u Γv hΓv
+  have ray := l.outputStar_ray SC hsat u hΓv hσs hσn
+  have hsol := (l.solves_iff hsat).mp (δ.solves_solutionAt u)
+  have hlt : H.C.slot (δ.map.vertex l.v₀) + 1 < H.C.n := by rw [l.slot₀, H.three]; decide
+  obtain ⟨pR, tR, hpR⟩ := H.C.right _ (δ.map.vertexDefined l.v₀) hlt
+  have hR : H.C.RPort (δ.map.vertex l.v₀) pR tR := ⟨hlt, hpR⟩
+  have hgt : 0 < H.C.slot H.hub := by rw [H.slot_hub]; decide
+  obtain ⟨qL, tL, hqL⟩ := H.C.left H.hub H.hub_occurs hgt
+  have hL : H.C.LPort H.hub qL tL := ⟨hgt, hqL⟩
+  have hlink : Term.subst (δ.solutionAt u l.v₀) tR = Term.subst (δ.solutionAt u l.v₂) tL :=
+    (hsol.1 pR tR hR).trans (hsol.2 qL tL hL)
+  intro j j' π t hj hj' x hx
+  rcases (ray j).2 with ⟨p, y, hy, -, -, he, hs⟩ | ⟨p, y, hy, -, -, he, hs⟩
+  · rw [he] at hj
+    obtain ⟨π₀, rfl, -⟩ := hs true i π hj
+    exact absurd hy (hin₀ p π₀)
+  · rw [he] at hj
+    obtain ⟨g, rfl, rfl⟩ := hs true i π hj
+    rcases (ray j').2 with ⟨p', y', hy', -, -, he', hs'⟩ | ⟨p', y', hy', -, -, he', hs'⟩
+    · rw [he'] at hj'
+      obtain ⟨t₀, rfl, rfl⟩ := hs' false o t hj'
+      obtain ⟨z, hz, hxz⟩ := exists_hasVar_of_hasVar_subst hx
+      have hxR : (Term.subst (δ.solutionAt u l.v₀) tR).HasVar x :=
+        FreeTermLifts.hasVar_subst.mpr ⟨z, hfirst pR tR p' t₀ hR hy' z hz, hxz⟩
+      rw [hlink] at hxR
+      obtain ⟨w, hw, hxw⟩ := exists_hasVar_of_hasVar_subst hxR
+      exact FreeTermLifts.hasVar_subst.mpr ⟨w, hhub qL tL p g hL hy w hw, hxw⟩
+    · rw [he'] at hj'
+      obtain ⟨t₀, rfl, -⟩ := hs' false o t hj'
+      exact absurd hy' (houtH p' t₀)
 
 end Line
 

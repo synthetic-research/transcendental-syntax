@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.Composition
 import Experiments.CaseTyped.Realisation
+import Experiments.LocalisedStellar.CategoryData
 
 /-!
 # R_c⁺: the category of case-defined arrows, and `M_c^gen ≃ FinSet_{≠∅}`
@@ -905,6 +906,22 @@ theorem toFun_surjective :
 
 end CaseHom
 
+/-- **The bundled category of case-defined arrows, as category data** (support; ledger G1.comp,
+given S0.*, S1.wire and L.hMGU): #498's quotient interface (`CaseHom`, `CaseHom.id`,
+`CaseHom.comp`, with its unit and associativity equations) read as `LocalisedStellar.CategoryData`,
+whose `comp g f` is `g ∘ f`, so `CaseHom.comp hMGU f g`. Its objects are the generated types, its
+arrows the `≃_c`-classes of case-defined arrows at the fixed typing. `HMGU` is its parameter, the
+existence of composites. Moved here from `CaseTyped.ProductUniversal`, unchanged (the review of
+#519, item 7), so that nothing depends on the pairing merely to package the category's data. -/
+noncomputable def caseArrowCategory (hMGU : HMGU) : LocalisedStellar.CategoryData where
+  Obj := CaseSort genSignature.Base
+  Hom := CaseHom
+  comp g f := CaseHom.comp hMGU f g
+  id := CaseHom.id
+  id_comp f := CaseHom.comp_id hMGU f
+  comp_id f := CaseHom.id_comp hMGU f
+  assoc h g f := (CaseHom.comp_assoc hMGU f g h).symm
+
 /-- **A list of `V_A` is a bijection onto `ValueSet A`** (support; ledger S0.pres): read through
 `EnumeratesValues`. No choice. -/
 theorem bijective_of_enumeratesValues {A : CaseSort genSignature.Base} {n : Nat}
@@ -930,6 +947,35 @@ theorem exists_valueSet_bijection {n : Nat} (hn : 0 < n) :
       Function.Injective e ∧ Function.Surjective e := by
   obtain ⟨A, e, he⟩ := exists_enumeratesValues hn
   exact ⟨A, _, bijective_of_enumeratesValues he⟩
+
+/-! ### The values of a product -/
+
+section ValuePair
+
+variable {B C : CaseSort genSignature.Base}
+
+/-- **The pair of two values, a value of the product** (support; ledger S0.pres): `pair(b, c)`. No
+choice. -/
+def valuePair (b : ValueSet B) (c : ValueSet C) : ValueSet (.prod B C) :=
+  ⟨pairTerm b.1 c.1, .pair b.2 c.2⟩
+
+/-- **`V_{B × C}` is the cartesian product `V_B × V_C`** (generated; ledger G1.cmor, given
+S0.sorts and S0.pres): `valuePair` is a bijection, by `pair`'s injectivity (`pairTerm_inj`) and
+since every value of `B × C` is a pair of values, by cases on its derivation. No choice. Moved
+here from `CaseTyped.ProductUniversal` with `valuePair`, their statements unchanged (the review of
+#519, item 7). -/
+theorem valuePair_bijective :
+    Function.Injective (fun p : ValueSet B × ValueSet C => valuePair p.1 p.2) ∧
+      Function.Surjective (fun p : ValueSet B × ValueSet C => valuePair p.1 p.2) := by
+  refine ⟨fun p q h => ?_, fun v => ?_⟩
+  · obtain ⟨e₁, e₂⟩ := pairTerm_inj (congrArg Subtype.val h)
+    exact Prod.ext (Subtype.ext e₁) (Subtype.ext e₂)
+  · obtain ⟨t, ht⟩ := v
+    cases ht with
+    | var hv => exact hv.elim
+    | pair hb hc => exact ⟨(⟨_, hb⟩, ⟨_, hc⟩), rfl⟩
+
+end ValuePair
 
 end Bundled
 

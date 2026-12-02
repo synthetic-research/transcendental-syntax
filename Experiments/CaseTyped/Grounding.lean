@@ -487,6 +487,20 @@ theorem exists_hasVar_of_argsTerm {x : Nat} :
       exact ⟨i.succ, hi⟩
   | _ + 2, _, ⟨⟨k + 2, hk⟩, _⟩ => absurd (show k + 2 < 2 from hk) (by omega)
 
+/-- **The variables of `pair(u, v)` are those of `u` and of `v`** (support; ledger L.encoding).
+Moved here from `CaseTyped.ProductPairing`, its statement unchanged (the review of #519, item 7:
+"Move hasVar_pairTerm to Grounding/term support"). -/
+theorem hasVar_pairTerm {u v : Term signature} {x : Nat} :
+    (pairTerm u v).HasVar x ↔ u.HasVar x ∨ v.HasVar x := by
+  constructor
+  · rintro ⟨-, j, hj⟩
+    by_cases h0 : j.val = 0
+    · exact .inl (by simpa [h0] using hj)
+    · exact .inr (by simpa [h0] using hj)
+  · rintro (h | h)
+    · exact ⟨⟨0, lt_arity_of_six_le (GenCtor.six_le_symbol .pair)⟩, ⟨0, by decide⟩, h⟩
+    · exact ⟨⟨0, lt_arity_of_six_le (GenCtor.six_le_symbol .pair)⟩, ⟨1, by decide⟩, h⟩
+
 /-- **Every variable of a term of `T_τ` meets the variable condition** (support; ledger S0.sorts).
 -/
 theorem InTWith.exists_of_hasVar {V : Nat → CaseSort S.Base → Prop} {τ : CaseSort S.Base}

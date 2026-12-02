@@ -227,21 +227,6 @@ theorem eq_pair (hMGU : HMGU) {f : CaseHom A B} {g : CaseHom A C} {h : CaseHom A
 
 end CaseHom
 
-/-- **The bundled category of case-defined arrows, as category data** (support; ledger G1.comp,
-given S0.*, S1.wire and L.hMGU): #498's quotient interface (`CaseHom`, `CaseHom.id`,
-`CaseHom.comp`, with its unit and associativity equations) read as `LocalisedStellar.CategoryData`,
-whose `comp g f` is `g ∘ f`, so `CaseHom.comp hMGU f g`. Its objects are the generated types, its
-arrows the `≃_c`-classes of case-defined arrows at the fixed typing. `HMGU` is its parameter, the
-existence of composites. -/
-noncomputable def caseArrowCategory (hMGU : HMGU) : LocalisedStellar.CategoryData where
-  Obj := CaseSort genSignature.Base
-  Hom := CaseHom
-  comp g f := CaseHom.comp hMGU f g
-  id := CaseHom.id
-  id_comp f := CaseHom.comp_id hMGU f
-  comp_id f := CaseHom.id_comp hMGU f
-  assoc h g f := (CaseHom.comp_assoc hMGU f g h).symm
-
 /-- **`B × C`, with the projections' classes, is a product in the bundled category** (generated;
 ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; TFb record 7230026267 §2, l. 57: "The
 universal properties: product, coproduct, terminal 1. Existence is by membership, and uniqueness
@@ -255,23 +240,6 @@ theorem caseArrowCategory_isProd (hMGU : HMGU) (B C : CaseSort genSignature.Base
     fun _ h₁ h₂ => CaseHom.eq_pair hMGU h₁ h₂⟩
 
 /-! ## The independent check: FinSet's product, through #498's comparison -/
-
-/-- **The pair of two values, a value of the product** (support; ledger S0.pres): `pair(b, c)`. No
-choice. -/
-def valuePair (b : ValueSet B) (c : ValueSet C) : ValueSet (.prod B C) :=
-  ⟨pairTerm b.1 c.1, .pair b.2 c.2⟩
-
-/-- **`V_{B × C}` is the cartesian product `V_B × V_C`** (generated; ledger G1.cmor, given
-S0.sorts and S0.pres): `valuePair` is a bijection, by `pair`'s injectivity (`pairTerm_inj`) and
-since every value of `B × C` is a pair of values (`isValue_prod_inv`). No choice. -/
-theorem valuePair_bijective :
-    Function.Injective (fun p : ValueSet B × ValueSet C => valuePair p.1 p.2) ∧
-      Function.Surjective (fun p : ValueSet B × ValueSet C => valuePair p.1 p.2) := by
-  refine ⟨fun p q h => ?_, fun v => ?_⟩
-  · obtain ⟨e₁, e₂⟩ := pairTerm_inj (congrArg Subtype.val h)
-    exact Prod.ext (Subtype.ext e₁) (Subtype.ext e₂)
-  · obtain ⟨b, c, hv, hb, hc⟩ := isValue_prod_inv v.2
-    exact ⟨(⟨b, hb⟩, ⟨c, hc⟩), Subtype.ext hv.symm⟩
 
 namespace CaseHom
 
