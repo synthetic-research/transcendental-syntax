@@ -1058,4 +1058,1119 @@ theorem cutUnionDischarge_holds : cutUnionDischarge := by
   · rw [hin, hout, hD]
   · rw [hD, hex.1, hex.2]
 
+/-! ## Diagram classes of the cut union: isomorphism by stars, correctness, witnesses -/
+
+section Classes
+
+variable {X : RawConstellation signature} {R : LinkRelation}
+
+/-- **The stars of a diagram's vertices are exactly those of `l`** (support; ledger S0.psh): every
+vertex is at a star of `l`, and every star of `l` is at a vertex. -/
+def LinkDiagram.VertexStars (δ : LinkDiagram X R) (l : List Nat) : Prop :=
+  (∀ v, δ.map.vertex v ∈ l) ∧ ∀ k ∈ l, ∃ v, δ.map.vertex v = k
+
+/-- **Isomorphic diagrams have the same stars** (support; ledger S0.psh): the vertex bijection keeps
+the star at each vertex. -/
+theorem LinkDiagram.IsoRel.vertexStars_iff {δ ε : LinkDiagram X R} (h : δ.IsoRel ε)
+    (l : List Nat) : δ.VertexStars l ↔ ε.VertexStars l := by
+  obtain ⟨i⟩ := h
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    refine ⟨fun v' => ?_, fun k hk => ?_⟩
+    · have := h₁ (i.vertex.backward v')
+      rwa [i.starLabel, i.vertex.rightInv] at this
+    · obtain ⟨v, hv⟩ := h₂ k hk
+      exact ⟨i.vertex.forward v, by rw [← i.starLabel]; exact hv⟩
+  · rintro ⟨h₁, h₂⟩
+    refine ⟨fun v => ?_, fun k hk => ?_⟩
+    · rw [i.starLabel]
+      exact h₁ _
+    · obtain ⟨v', hv'⟩ := h₂ k hk
+      exact ⟨i.vertex.backward v', by rw [i.starLabel, i.vertex.rightInv]; exact hv'⟩
+
+/-- **Two diagrams are isomorphic when a vertex bijection keeping stars carries edges onto edges**
+(support; ledger S0.psh): if every edge's ends, carried by the bijection, are the ends of an edge
+of the other diagram, and every edge of the other diagram so arises, then the two are in one
+diagram class. The edge bijection is chosen (`Classical.choose`); it is inverse to the chosen
+converse by ray-injectivity: an edge is fixed by any one of its ends. -/
+theorem LinkDiagram.isoRel_of_vertexBijection {δ ε : LinkDiagram X R}
+    (V : IndexBijection (Fin δ.graph.vertexCount) (Fin ε.graph.vertexCount))
+    (hV : ∀ v, δ.map.vertex v = ε.map.vertex (V.forward v))
+    (hE : ∀ e, ∃ e', SameUndirectedLink (mapRayPort V (δ.map.endPort e false))
+      (mapRayPort V (δ.map.endPort e true)) (ε.map.endPort e' false) (ε.map.endPort e' true))
+    (hE' : ∀ e', ∃ e, SameUndirectedLink (mapRayPort V (δ.map.endPort e false))
+      (mapRayPort V (δ.map.endPort e true)) (ε.map.endPort e' false) (ε.map.endPort e' true)) :
+    δ.IsoRel ε := by
+  have hinj : ∀ r r' : RayPort δ.graph, mapRayPort V r = mapRayPort V r' → r = r' := by
+    intro r r' h
+    have hv := congrArg (fun x : RayPort ε.graph => V.backward x.vertex) h
+    simp only [mapRayPort, V.leftInv] at hv
+    have hp : (mapRayPort V r).position = (mapRayPort V r').position :=
+      congrArg RayPort.position h
+    exact RayPort.ext hv hp
+  -- an end of a carried link is an end of the link it is carried onto, and conversely
+  have endOf : ∀ {a b c d : RayPort ε.graph} (x : RayPort ε.graph), SameUndirectedLink a b c d →
+      (x = c ∨ x = d) → x = a ∨ x = b := by
+    intro a b c d x h hx
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hx with rfl | rfl <;> simp
+  have endOf' : ∀ {a b c d : RayPort ε.graph} (x : RayPort ε.graph), SameUndirectedLink a b c d →
+      (x = a ∨ x = b) → x = c ∨ x = d := by
+    intro a b c d x h hx
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hx with rfl | rfl <;> simp
+  let fw : Fin δ.graph.edgeCount → Fin ε.graph.edgeCount := fun e => Classical.choose (hE e)
+  let bw : Fin ε.graph.edgeCount → Fin δ.graph.edgeCount := fun e' => Classical.choose (hE' e')
+  have hfw := fun e => Classical.choose_spec (hE e)
+  have hbw := fun e' => Classical.choose_spec (hE' e')
+  have left : ∀ e, bw (fw e) = e := by
+    intro e
+    have h₁ := endOf' (mapRayPort V (δ.map.endPort e false)) (hfw e) (.inl rfl)
+    have h₂ := endOf _ (hbw (fw e)) h₁
+    rcases h₂ with h | h
+    · exact (δ.rayInjective _ _ _ _ (hinj _ _ h)).1.symm
+    · exact (δ.rayInjective _ _ _ _ (hinj _ _ h)).1.symm
+  have right : ∀ e', fw (bw e') = e' := by
+    intro e'
+    have h₁ := endOf (ε.map.endPort e' false) (hbw e') (.inl rfl)
+    have h₂ := endOf' _ (hfw (bw e')) h₁
+    rcases h₂ with h | h
+    · exact (ε.rayInjective _ _ _ _ h).1.symm
+    · exact (ε.rayInjective _ _ _ _ h).1.symm
+  exact ⟨⟨V, ⟨fw, bw, left, right⟩, hV, hfw⟩⟩
+
+/-- **Two ends matched crosswise give one undirected link** (support; no ledger item): if the end
+`c` of one link is the end `c'` of another, and the other ends match too, the two links are the
+same up to orientation. -/
+theorem sameUndirectedLink_of_ends {α : Type} {A B : Bool → α} {c c' : Bool} (h₁ : A c = B c')
+    (h₂ : A (!c) = B (!c')) : SameUndirectedLink (A false) (A true) (B false) (B true) := by
+  cases c <;> cases c'
+  · exact .inl ⟨h₁, h₂⟩
+  · exact .inr ⟨h₁, h₂⟩
+  · exact .inr ⟨h₂, h₁⟩
+  · exact .inl ⟨h₂, h₁⟩
+
+/-- **A solution equates the payloads at an edge's two ends** (support; ledger S0.psh): for two
+site rays at one site with plain payloads, the edge's equation is the equation of the payloads,
+each under its vertex's substitution, in either orientation. -/
+theorem LinkDiagram.subst_eq_of_solves (δ : LinkDiagram X R)
+    {ξ : Fin δ.graph.vertexCount → Nat → Term signature} (hξ : δ.Solves ξ)
+    (e : Fin δ.graph.edgeCount) (c : Bool) {b₁ b₂ : Bool} {ℓ : StableSite}
+    {t u : Term signature} (ht : PlainTerm t) (hu : PlainTerm u)
+    (h₁ : X.rayRef (δ.map.vertex (δ.map.endPort e c).vertex) (δ.map.endPort e c).position =
+      some (LocalisedStellar.siteRay b₁ ℓ t))
+    (h₂ : X.rayRef (δ.map.vertex (δ.map.endPort e (!c)).vertex) (δ.map.endPort e (!c)).position =
+      some (LocalisedStellar.siteRay b₂ ℓ u)) :
+    Term.subst (ξ (δ.map.endPort e c).vertex) t =
+      Term.subst (ξ (δ.map.endPort e (!c)).vertex) u := by
+  have hE := δ.edgeHolds_iff_endTerm.mp (hξ e)
+  have r₁ : δ.endRay e c = LocalisedStellar.siteRay b₁ ℓ t :=
+    Option.some.inj ((δ.rayRef_endPort e c).symm.trans h₁)
+  have r₂ : δ.endRay e (!c) = LocalisedStellar.siteRay b₂ ℓ u :=
+    Option.some.inj ((δ.rayRef_endPort e (!c)).symm.trans h₂)
+  have key : δ.endTerm ξ e c = δ.endTerm ξ e (!c) := by
+    cases c
+    · exact hE
+    · exact hE.symm
+  unfold LinkDiagram.endTerm at key
+  rw [r₁, r₂] at key
+  exact subst_eq_of_underlying_siteRay ht hu key
+
+end Classes
+
+section UnionClasses
+
+variable {b : Nat} {ρ₀ ρ₁ : SiteRelocation} {f g : RawConstellation signature}
+
+/-- **A factor's cut ray is used, by an edge to the wire** (support; ledger S0.exec; H3c.1: "each
+factor's cut port … must be used by static saturation"): in a saturated diagram, the cut ray of a
+vertex off the wire ends an edge whose other end is the wire's port `0` for an `f` star and `1`
+for a `g` star. -/
+theorem cutUnion_cutRay_used (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hsat : δ.Saturated) {x : Fin δ.graph.vertexCount} (hx : δ.map.vertex x ≠ 2) {p : Nat}
+    {c : Bool} {ℓ : StableSite} {t : Term signature}
+    (hr : (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex x) p =
+      some (LocalisedStellar.siteRay c ℓ t)) (hℓ : ℓ = rootSite 2 ∨ ℓ = rootSite 3) :
+    ∃ (e : Fin δ.graph.edgeCount) (c' : Bool), δ.map.endPort e c' = ⟨x, p⟩ ∧
+      δ.map.vertex (δ.map.endPort e (!c')).vertex = 2 ∧
+      (δ.map.endPort e (!c')).position = if δ.map.vertex x % 4 = 0 then 0 else 1 := by
+  obtain ⟨e, c', he⟩ := hsat ⟨x, p⟩ (cutUnion_linkable_cutRay hρ hf hg δ hx hr hℓ)
+  have hne : δ.map.vertex (δ.map.endPort e c').vertex ≠ 2 := by rw [he]; exact hx
+  obtain ⟨hw, hcase⟩ := cutUnion_factor_end hρ hf hg δ e c' hne
+  have hv : (δ.map.endPort e c').vertex = x := congrArg RayPort.vertex he
+  rw [hv] at hcase
+  refine ⟨e, c', he, hw, ?_⟩
+  rcases hcase with ⟨hp, h4, -⟩ | ⟨hp, h1, -⟩
+  · rw [hp, ite_eq_left h4]
+  · rw [hp, ite_eq_right (show ¬ δ.map.vertex x % 4 = 0 by omega)]
+
+/-- **Every edge, read from its wire end** (support; ledger S0.exec): `cutUnion_edge_cases`, with
+the wire's port named by the slot of the other end, a cut ray off the wire. -/
+theorem cutUnion_edge_ends (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) (δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD)
+    (e : Fin δ.graph.edgeCount) :
+    ∃ c : Bool, δ.map.vertex (δ.map.endPort e c).vertex = 2 ∧
+      δ.map.vertex (δ.map.endPort e (!c)).vertex ≠ 2 ∧
+      (δ.map.endPort e c).position =
+        (if δ.map.vertex (δ.map.endPort e (!c)).vertex % 4 = 0 then 0 else 1) ∧
+      ∃ (cc : Bool) (ℓ : StableSite) (t : Term signature),
+        (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex (δ.map.endPort e (!c)).vertex)
+          (δ.map.endPort e (!c)).position = some (LocalisedStellar.siteRay cc ℓ t) ∧
+        (ℓ = rootSite 2 ∨ ℓ = rootSite 3) := by
+  obtain ⟨c, hc, hcase⟩ := cutUnion_edge_cases hρ hf hg δ e
+  refine ⟨c, hc, ?_⟩
+  rcases hcase with ⟨hp, h4, t, ht⟩ | ⟨hp, h1, u, hu⟩
+  · exact ⟨by omega, by rw [hp, ite_eq_left h4], false, _, t, ht, .inl rfl⟩
+  · exact ⟨by omega, by rw [hp, ite_eq_right (show ¬ _ % 4 = 0 by omega)], true, _, u, hu,
+      .inr rfl⟩
+
+/-- **Two saturated diagrams of the cut union are isomorphic iff they have the same star in each
+slot** (support; ledger S0.exec): `SiteChain.isoRel_of_sameSlots` and
+`SiteChain.sameSlots_of_isoRel`, without a site chain, so for factors that may be empty. The
+vertex bijection matches the vertices slot by slot; each edge, a factor's cut ray to the wire, goes
+to the edge at the same cut ray (`cutUnion_cutRay_used`). -/
+theorem cutUnion_isoRel_iff (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) {δ δ' : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hsat : δ.Saturated) (hsat' : δ'.Saturated) :
+    δ.IsoRel δ' ↔ ∀ v v', oneCutSlot (δ.map.vertex v) = oneCutSlot (δ'.map.vertex v') →
+      δ.map.vertex v = δ'.map.vertex v' := by
+  constructor
+  · rintro ⟨i⟩ v v' h
+    rw [i.starLabel v] at h ⊢
+    rw [cutUnion_vertex_eq_of_slot hρ hf hg δ' h]
+  · intro hsame
+    have slot := fun (d : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD) v =>
+      cutUnion_slot_cases (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁) (f := f) (g := g) (d.map.vertexDefined v)
+    have hex := cutUnion_exists_factor_iff hρ hf hg hsat
+    have hex' := cutUnion_exists_factor_iff hρ hf hg hsat'
+    have ex : ∀ v, ∃ v', δ'.map.vertex v' = δ.map.vertex v := by
+      intro v
+      rcases compositeUnion_isSome (δ.map.vertexDefined v) with ⟨h4, -⟩ | h2 | ⟨h1, -⟩
+      · obtain ⟨v', hv'⟩ := hex'.1.mpr (hex.1.mp ⟨v, h4⟩)
+        exact ⟨v', (hsame v v' (by rw [(slot δ v).1.mpr h4, (slot δ' v').1.mpr hv'])).symm⟩
+      · obtain ⟨w', hw'⟩ := cutUnion_exists_wire hρ hf hg hsat'
+        exact ⟨w', hw'.trans h2.symm⟩
+      · obtain ⟨v', hv'⟩ := hex'.2.mpr (hex.2.mp ⟨v, h1⟩)
+        exact ⟨v', (hsame v v' (by rw [(slot δ v).2.2.mpr h1, (slot δ' v').2.2.mpr hv'])).symm⟩
+    have ex' : ∀ v', ∃ v, δ.map.vertex v = δ'.map.vertex v' := by
+      intro v'
+      rcases compositeUnion_isSome (δ'.map.vertexDefined v') with ⟨h4, -⟩ | h2 | ⟨h1, -⟩
+      · obtain ⟨v, hv⟩ := hex.1.mpr (hex'.1.mp ⟨v', h4⟩)
+        exact ⟨v, hsame v v' (by rw [(slot δ v).1.mpr hv, (slot δ' v').1.mpr h4])⟩
+      · obtain ⟨w, hw⟩ := cutUnion_exists_wire hρ hf hg hsat
+        exact ⟨w, hw.trans h2.symm⟩
+      · obtain ⟨v, hv⟩ := hex.2.mpr (hex'.2.mp ⟨v', h1⟩)
+        exact ⟨v, hsame v v' (by rw [(slot δ v).2.2.mpr hv, (slot δ' v').2.2.mpr h1])⟩
+    let V : IndexBijection (Fin δ.graph.vertexCount) (Fin δ'.graph.vertexCount) :=
+      { forward := fun v => Classical.choose (ex v)
+        backward := fun v' => Classical.choose (ex' v')
+        leftInv := fun v => cutUnion_vertex_eq_of_slot hρ hf hg δ (by
+          rw [Classical.choose_spec (ex' _), Classical.choose_spec (ex v)])
+        rightInv := fun v' => cutUnion_vertex_eq_of_slot hρ hf hg δ' (by
+          rw [Classical.choose_spec (ex _), Classical.choose_spec (ex' v')]) }
+    have hV : ∀ v, δ.map.vertex v = δ'.map.vertex (V.forward v) :=
+      fun v => (Classical.choose_spec (ex v)).symm
+    -- two wire vertices of `δ'` are one
+    have wire' : ∀ y y', δ'.map.vertex y = 2 → δ'.map.vertex y' = 2 → y = y' :=
+      fun y y' hy hy' => cutUnion_vertex_eq_of_slot hρ hf hg δ' (by rw [hy, hy'])
+    refine LinkDiagram.isoRel_of_vertexBijection V hV (fun e => ?_) (fun e' => ?_)
+    · obtain ⟨c, hc, hx, hpos, cc, ℓ, t, hr, hℓ⟩ := cutUnion_edge_ends hρ hf hg δ e
+      have hx' : δ'.map.vertex (V.forward (δ.map.endPort e (!c)).vertex) ≠ 2 := by
+        rw [← hV]; exact hx
+      have hr' := hr
+      rw [hV] at hr'
+      obtain ⟨e', c', he', hw', hpos'⟩ := cutUnion_cutRay_used hρ hf hg hsat' hx' hr' hℓ
+      refine ⟨e', sameUndirectedLink_of_ends (A := fun b' => mapRayPort V (δ.map.endPort e b'))
+        (B := δ'.map.endPort e') (c := !c) (c' := c') ?_ ?_⟩
+      · exact he'.symm
+      · show mapRayPort V (δ.map.endPort e (!!c)) = δ'.map.endPort e' (!c')
+        rw [Bool.not_not]
+        refine RayPort.ext (wire' _ _ (by
+          show δ'.map.vertex (V.forward (δ.map.endPort e c).vertex) = 2
+          rw [← hV]; exact hc) hw') ?_
+        show (δ.map.endPort e c).position = _
+        rw [hpos, hpos', ← hV]
+    · obtain ⟨c, hc, hx, hpos, cc, ℓ, t, hr, hℓ⟩ := cutUnion_edge_ends hρ hf hg δ' e'
+      have hb : δ'.map.vertex (V.forward (V.backward (δ'.map.endPort e' (!c)).vertex)) =
+          δ'.map.vertex (δ'.map.endPort e' (!c)).vertex := by rw [V.rightInv]
+      have hx₀ : δ.map.vertex (V.backward (δ'.map.endPort e' (!c)).vertex) ≠ 2 := by
+        rw [hV, hb]; exact hx
+      have hr₀ : (compositeUnion b ρ₀ ρ₁ f g).rayRef
+          (δ.map.vertex (V.backward (δ'.map.endPort e' (!c)).vertex))
+          (δ'.map.endPort e' (!c)).position = some (LocalisedStellar.siteRay cc ℓ t) := by
+        rw [hV, hb]; exact hr
+      obtain ⟨e₀, c₀, he₀, hw₀, hpos₀⟩ := cutUnion_cutRay_used hρ hf hg hsat hx₀ hr₀ hℓ
+      refine ⟨e₀, sameUndirectedLink_of_ends (A := fun b' => mapRayPort V (δ.map.endPort e₀ b'))
+        (B := δ'.map.endPort e') (c := c₀) (c' := !c) ?_ ?_⟩
+      · show mapRayPort V (δ.map.endPort e₀ c₀) = _
+        rw [he₀]
+        exact RayPort.ext (V.rightInv _) rfl
+      · show mapRayPort V (δ.map.endPort e₀ (!c₀)) = δ'.map.endPort e' (!!c)
+        rw [Bool.not_not]
+        refine RayPort.ext (wire' _ _ (by
+          show δ'.map.vertex (V.forward (δ.map.endPort e₀ (!c₀)).vertex) = 2
+          rw [← hV]; exact hw₀) hc) ?_
+        show (δ.map.endPort e₀ (!c₀)).position = _
+        rw [hpos₀, hpos, hV, hb]
+
+/-- **Saturated diagrams with the same stars are isomorphic** (support; ledger S0.exec), when the
+stars are in distinct slots (`cutUnion_isoRel_iff`). -/
+theorem cutUnion_isoRel_of_vertexStars (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) {δ δ' : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hsat : δ.Saturated) (hsat' : δ'.Saturated) {l : List Nat}
+    (hl : ∀ x ∈ l, ∀ y ∈ l, oneCutSlot x = oneCutSlot y → x = y) (h : δ.VertexStars l)
+    (h' : δ'.VertexStars l) : δ.IsoRel δ' :=
+  (cutUnion_isoRel_iff hρ hf hg hsat hsat').mpr fun v v' hvv => hl _ (h.1 v) _ (h'.1 v') hvv
+
+/-- **A correct saturated diagram with both factors' vertices solves their payloads together**
+(support; ledger S0.exec; H3c.1: "A complete path is correct iff its two middle closed values are
+equal"): `f`'s output payload `t` at its cut ray and `g`'s input payload `u` at its cut ray unify,
+their variables apart, since a solution equates both with the wire's `X`. -/
+theorem cutUnion_unifiable_of_correct (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hsat : δ.Saturated) (hcor : δ.Correct) {v₀ v₂ : Fin δ.graph.vertexCount} {p q : Nat}
+    {t u : Term signature} (hv₀ : δ.map.vertex v₀ % 4 = 0) (hv₂ : δ.map.vertex v₂ % 2 = 1)
+    (ht : (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex v₀) p =
+      some (LocalisedStellar.siteRay false (rootSite 2) t))
+    (hu : (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex v₂) q =
+      some (LocalisedStellar.siteRay true (rootSite 3) u)) :
+    LocalisedStellar.Unifiable t u := by
+  obtain ⟨ξ, hξ⟩ := δ.solves_of_correct hcor
+  obtain ⟨e₁, c₁, he₁, hw₁, hp₁⟩ := cutUnion_cutRay_used hρ hf hg hsat (by omega) ht (.inl rfl)
+  obtain ⟨e₂, c₂, he₂, hw₂, hp₂⟩ := cutUnion_cutRay_used hρ hf hg hsat (by omega) hu (.inr rfl)
+  rw [ite_eq_left hv₀] at hp₁
+  rw [ite_eq_right (show ¬ δ.map.vertex v₂ % 4 = 0 by omega)] at hp₂
+  have hw : (δ.map.endPort e₁ (!c₁)).vertex = (δ.map.endPort e₂ (!c₂)).vertex :=
+    cutUnion_vertex_eq_of_slot hρ hf hg δ (by rw [hw₁, hw₂])
+  have hpt := (cutUnion_siteRay_cases hρ hf hg ht).1
+  have hpu := (cutUnion_siteRay_cases hρ hf hg hu).1
+  have e₁eq := δ.subst_eq_of_solves hξ e₁ c₁ hpt (.var 0)
+    (by rw [he₁]; exact ht) (by rw [hp₁, hw₁]; exact compositeUnion_rayRef_wire_zero)
+  have e₂eq := δ.subst_eq_of_solves hξ e₂ c₂ hpu (.var 0)
+    (by rw [he₂]; exact hu) (by rw [hp₂, hw₂]; exact compositeUnion_rayRef_wire_one)
+  rw [he₁] at e₁eq
+  rw [he₂, ← hw] at e₂eq
+  exact ⟨ξ v₀, ξ v₂, e₁eq.trans e₂eq.symm⟩
+
+/-- **A saturation criterion for diagrams of the cut union** (support; ledger S0.exec): a diagram
+is saturated when every cut ray off the wire is used, and the wire's port `0` when `f` has a star,
+its port `1` when `g` has one (`cutUnion_linkable_cases`). -/
+theorem cutUnion_saturated_of (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) (δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD)
+    (hcut : ∀ (v : Fin δ.graph.vertexCount) (p : Nat) (c : Bool) (ℓ : StableSite)
+      (t : Term signature), δ.map.vertex v ≠ 2 →
+      (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex v) p =
+        some (LocalisedStellar.siteRay c ℓ t) → (ℓ = rootSite 2 ∨ ℓ = rootSite 3) →
+      δ.PortUsed v p)
+    (hw₀ : ∀ w, δ.map.vertex w = 2 → (∃ k, Occurs f k) → δ.PortUsed w 0)
+    (hw₁ : ∀ w, δ.map.vertex w = 2 → (∃ j, Occurs g j) → δ.PortUsed w 1) : δ.Saturated := by
+  rintro ⟨v, p⟩ hP
+  rcases cutUnion_linkable_cases hρ hf hg δ hP with ⟨t, ht⟩ | ⟨u, hu⟩ | ⟨h2, rfl, hk⟩ |
+      ⟨h2, rfl, hj⟩
+  · have h4 := (cutUnion_siteRay_cases hρ hf hg ht).2
+    exact hcut v p false _ t (by
+      rcases h4 with ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, h⟩ | ⟨-, h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      all_goals first | exact absurd h (by decide) | omega) ht (.inl rfl)
+  · have h1 := (cutUnion_siteRay_cases hρ hf hg hu).2
+    exact hcut v p true _ u (by
+      rcases h1 with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h, -⟩ | ⟨-, -, h⟩
+      all_goals first | exact absurd h (by decide) | omega) hu (.inr rfl)
+  · exact hw₀ v h2 hk
+  · exact hw₁ v h2 hj
+
+/-- **The bare wire** (support; ledger S0.exec; H3c.1: "if m=n=0, the singleton wire"): with both
+factors empty, the wire alone is a correct saturated diagram, with no equation and no linkable
+port. -/
+theorem cutUnion_wire_witness (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) (hfe : ∀ k, ¬ Occurs f k) (hge : ∀ j, ¬ Occurs g j) :
+    (LinkDiagram.single (compositeUnion b ρ₀ ρ₁ f g) DualD 2
+        compositeUnion_isSome_wire).CorrectSaturated ∧
+      (LinkDiagram.single (compositeUnion b ρ₀ ρ₁ f g) DualD 2
+        compositeUnion_isSome_wire).VertexStars [2] := by
+  refine ⟨⟨LinkDiagram.single_correct _ _, cutUnion_saturated_of hρ hf hg _
+    (fun _ _ _ _ _ hv _ _ => absurd rfl hv) (fun _ _ ⟨k, hk⟩ => absurd hk (hfe k))
+    (fun _ _ ⟨j, hj⟩ => absurd hj (hge j))⟩, fun _ => List.mem_singleton.mpr rfl,
+    fun k hk => ⟨⟨0, Nat.one_pos⟩, (List.mem_singleton.mp hk).symm⟩⟩
+
+/-- **An `f`–wire path** (support; ledger S0.exec; H3c.1: "if n=0<m, the m f–wire paths … Each
+incomplete path is correct by assigning the wire its attached … value"): with `g` empty, a star `k`
+of `f` linked by its cut ray to the wire's port `0` is a correct saturated diagram, the wire's
+variable sent to `f`'s output payload. -/
+theorem cutUnion_firstLink_witness (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) (hge : ∀ j, ¬ Occurs g j) {k : Nat} (hk : Occurs f k) :
+    ∃ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD,
+      δ.CorrectSaturated ∧ δ.VertexStars [4 * k, 2] := by
+  obtain ⟨-, p, t, hp⟩ := cutUnion_first_rays (b := b) (g := g) hρ hf hk
+  have ht := (cutUnion_siteRay_cases hρ hf hg hp).1
+  obtain ⟨r₁, hr₁, hv₁⟩ := RawConstellation.exists_ray_of_rayRef hp
+  obtain ⟨r₂, hr₂, hv₂⟩ := RawConstellation.exists_ray_of_rayRef
+    (compositeUnion_rayRef_wire_zero (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁) (f := f) (g := g))
+  have hd : DualD r₁.value r₂.value := by
+    rw [hv₁, hv₂]
+    exact (LocalisedStellar.dual_siteRay_iff ht (.var 0)).mpr
+      ⟨rfl, rfl, (LocalisedStellar.unifiable_X t).symm⟩
+  let δ := LinkDiagram.ofLink r₁ r₂ hd
+  have hvx : ∀ v, δ.map.vertex v = if v.val = 0 then 4 * k else 2 := fun _ => rfl
+  have hlt : ∀ v : Fin δ.graph.vertexCount, v.val < 2 := fun v => v.isLt
+  refine ⟨δ, ⟨?_, ?_⟩, ⟨fun v => ?_, fun x hx => ?_⟩⟩
+  · let ξ : Fin δ.graph.vertexCount → Nat → Term signature :=
+      fun v => if v.val = 0 then fun x => .var x else fun _ => t
+    refine δ.correct_of_solves (ξ := ξ) fun e => ?_
+    have hs : ξ (δ.graph.source e) = fun x => .var x := rfl
+    have hT : ξ (δ.graph.target e) = fun _ => t := rfl
+    have hl : (δ.map.edge e).left.value = r₁.value := rfl
+    have hr : (δ.map.edge e).right.value = r₂.value := rfl
+    show Term.subst (ξ (δ.graph.source e)) (Term.underlying (δ.map.edge e).left.value) =
+      Term.subst (ξ (δ.graph.target e)) (Term.underlying (δ.map.edge e).right.value)
+    rw [hs, hT, hl, hr, hv₁, hv₂, LocalisedStellar.subst_underlying_siteRay _ _ _ ht,
+      LocalisedStellar.subst_underlying_siteRay _ _ _ (show PlainTerm X from .var 0),
+      Term.subst_var]
+    rfl
+  · refine cutUnion_saturated_of hρ hf hg δ (fun v p' c ℓ t' hv hr hℓ => ?_)
+      (fun w hw _ => ?_) (fun _ _ ⟨j, hj⟩ => absurd hj (hge j))
+    · by_cases h0 : v.val = 0
+      · rw [hvx, ite_eq_left h0] at hr hv
+        obtain ⟨-, hcases⟩ := cutUnion_siteRay_cases hρ hf hg hr
+        have hcp : c = false ∧ ℓ = rootSite 2 := by
+          rcases hcases with ⟨rfl, -, -⟩ | ⟨-, -, h⟩ | ⟨rfl, rfl, -⟩ | ⟨-, -, h, -⟩ |
+              ⟨-, -, h, -⟩ | ⟨-, -, h⟩
+          · rcases hℓ with h₁ | h₁ <;> exact absurd h₁ (by decide)
+          · omega
+          · exact ⟨rfl, rfl⟩
+          · omega
+          · omega
+          · omega
+        obtain ⟨rfl, rfl⟩ := hcp
+        obtain rfl := cutUnion_ray_unique hf hg hr hp
+        exact ⟨⟨0, Nat.one_pos⟩, false, RayPort.ext (Fin.ext h0.symm) hr₁⟩
+      · exact absurd (by rw [hvx, ite_eq_right h0]) hv
+    · by_cases h0 : w.val = 0
+      · rw [hvx, ite_eq_left h0] at hw
+        omega
+      · exact ⟨⟨0, Nat.one_pos⟩, true, RayPort.ext
+          (Fin.ext (show (1 : Nat) = w.val by have := hlt w; omega)) hr₂⟩
+  · rw [hvx]
+    split <;> simp
+  · rcases List.mem_cons.mp hx with rfl | hx
+    · exact ⟨⟨0, Nat.zero_lt_two⟩, rfl⟩
+    · exact ⟨⟨1, Nat.one_lt_two⟩, (List.mem_singleton.mp hx).symm⟩
+
+/-- **A solution of a diagram of the cut union, kind by kind** (support; ledger S0.exec; H3c.1:
+"Each incomplete path is correct by assigning the wire its attached closed value; singleton wire
+has no equation"): if `α` sends every `f` star's cut payload to `m`, and `β` every `g` star's,
+then `α` at the `f` vertices, the constant `m` at the wire and `β` at the `g` vertices solve every
+edge, each equating a cut payload with the wire's `X`. -/
+theorem cutUnion_solves_of (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) (δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD)
+    (α β : Nat → Term signature) (m : Term signature)
+    (hF : ∀ (v : Fin δ.graph.vertexCount) (p : Nat) (t : Term signature),
+      δ.map.vertex v % 4 = 0 → (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex v) p =
+        some (LocalisedStellar.siteRay false (rootSite 2) t) → Term.subst α t = m)
+    (hG : ∀ (v : Fin δ.graph.vertexCount) (q : Nat) (u : Term signature),
+      δ.map.vertex v % 2 = 1 → (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex v) q =
+        some (LocalisedStellar.siteRay true (rootSite 3) u) → Term.subst β u = m) :
+    δ.Solves fun v => if δ.map.vertex v % 4 = 0 then α else
+      if δ.map.vertex v = 2 then fun _ => m else β := by
+  intro e
+  rw [LinkDiagram.edgeHolds_iff_endTerm]
+  obtain ⟨c, hc, hcase⟩ := cutUnion_edge_cases hρ hf hg δ e
+  have hξw : (if δ.map.vertex (δ.map.endPort e c).vertex % 4 = 0 then α else
+      if δ.map.vertex (δ.map.endPort e c).vertex = 2 then fun _ => m else β) = fun _ => m := by
+    rw [hc]
+    rfl
+  have ray : ∀ (bb : Bool) {x : Term signature},
+      (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex (δ.map.endPort e bb).vertex)
+        (δ.map.endPort e bb).position = some x → δ.endRay e bb = x :=
+    fun bb _ h => Option.some.inj ((δ.rayRef_endPort e bb).symm.trans h)
+  have key : δ.endTerm (fun v => if δ.map.vertex v % 4 = 0 then α else
+      if δ.map.vertex v = 2 then fun _ => m else β) e c =
+      δ.endTerm (fun v => if δ.map.vertex v % 4 = 0 then α else
+        if δ.map.vertex v = 2 then fun _ => m else β) e (!c) := by
+    unfold LinkDiagram.endTerm
+    dsimp only
+    rcases hcase with ⟨hp, h4, t, ht⟩ | ⟨hp, h1, u, hu⟩
+    · have hpt := (cutUnion_siteRay_cases hρ hf hg ht).1
+      rw [hξw, ray c (by rw [hc, hp]; exact compositeUnion_rayRef_wire_zero), ray (!c) ht,
+        ite_eq_left h4, LocalisedStellar.subst_underlying_siteRay _ _ _ (show PlainTerm X from .var 0),
+        LocalisedStellar.subst_underlying_siteRay _ _ _ hpt, hF _ _ t h4 ht]
+      rfl
+    · have hpu := (cutUnion_siteRay_cases hρ hf hg hu).1
+      rw [hξw, ray c (by rw [hc, hp]; exact compositeUnion_rayRef_wire_one), ray (!c) hu,
+        ite_eq_right (show ¬ _ % 4 = 0 by omega), ite_eq_right (show ¬ _ = 2 by omega),
+        LocalisedStellar.subst_underlying_siteRay _ _ _ (show PlainTerm X from .var 0),
+        LocalisedStellar.subst_underlying_siteRay _ _ _ hpu, hG _ _ u h1 hu]
+      rfl
+  cases c
+  · exact key
+  · exact key.symm
+
+/-- **A wire–`g` path** (support; ledger S0.exec; H3c.1: "if m=0<n, they are the n wire–g paths"):
+with `f` empty, the wire's port `1` linked to the cut ray of a star `j` of `g` is a correct
+saturated diagram, the wire's variable sent to `g`'s input payload. -/
+theorem cutUnion_secondLink_witness (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) (hfe : ∀ k, ¬ Occurs f k) {j : Nat} (hj : Occurs g j) :
+    ∃ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD,
+      δ.CorrectSaturated ∧ δ.VertexStars [2, 2 * j + 1] := by
+  obtain ⟨⟨q, u, hq⟩, -⟩ := cutUnion_second_rays (b := b) (f := f) hρ hg hj
+  have hu := (cutUnion_siteRay_cases hρ hf hg hq).1
+  obtain ⟨r₁, hr₁, hv₁⟩ := RawConstellation.exists_ray_of_rayRef
+    (compositeUnion_rayRef_wire_one (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁) (f := f) (g := g))
+  obtain ⟨r₂, hr₂, hv₂⟩ := RawConstellation.exists_ray_of_rayRef hq
+  have hd : DualD r₁.value r₂.value := by
+    rw [hv₁, hv₂]
+    exact (LocalisedStellar.dual_siteRay_iff (.var 0) hu).mpr
+      ⟨rfl, rfl, LocalisedStellar.unifiable_X u⟩
+  let δ := LinkDiagram.ofLink r₁ r₂ hd
+  have hvx : ∀ v, δ.map.vertex v = if v.val = 0 then 2 else 2 * j + 1 := fun _ => rfl
+  have hlt : ∀ v : Fin δ.graph.vertexCount, v.val < 2 := fun v => v.isLt
+  -- the one cut ray off the wire is `g`'s, at `q`
+  have only : ∀ (v : Fin δ.graph.vertexCount) (p' : Nat) (c : Bool) (ℓ : StableSite)
+      (t' : Term signature), δ.map.vertex v ≠ 2 →
+      (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex v) p' =
+        some (LocalisedStellar.siteRay c ℓ t') → (ℓ = rootSite 2 ∨ ℓ = rootSite 3) →
+      v.val = 1 ∧ p' = q ∧ t' = u := by
+    intro v p' c ℓ t' hv hr hℓ
+    have h1 : v.val = 1 := by
+      by_cases h0 : v.val = 0
+      · exact absurd (by rw [hvx, ite_eq_left h0]) hv
+      · have := hlt v; omega
+    rw [hvx, ite_eq_right (show ¬ v.val = 0 by omega)] at hr
+    obtain ⟨-, hcases⟩ := cutUnion_siteRay_cases hρ hf hg hr
+    have hcp : c = true ∧ ℓ = rootSite 3 := by
+      rcases hcases with ⟨-, -, h⟩ | ⟨rfl, -, -⟩ | ⟨-, -, h⟩ | ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩ |
+          ⟨rfl, rfl, -⟩
+      · omega
+      · rcases hℓ with h₁ | h₁ <;> exact absurd h₁ (by decide)
+      · omega
+      · omega
+      · omega
+      · exact ⟨rfl, rfl⟩
+    obtain ⟨rfl, rfl⟩ := hcp
+    obtain rfl := cutUnion_ray_unique hf hg hr hq
+    exact ⟨h1, rfl, (LocalisedStellar.siteRay_inj (Option.some.inj (hr.symm.trans hq))).2.2⟩
+  refine ⟨δ, ⟨δ.correct_of_solves (cutUnion_solves_of hρ hf hg δ (fun x => .var x)
+    (fun x => .var x) u (fun v _ _ h4 _ => ?_) (fun v q' u' h1 hr => ?_)), ?_⟩, ⟨fun v => ?_,
+    fun x hx => ?_⟩⟩
+  · exfalso
+    by_cases h0 : v.val = 0
+    · rw [hvx, ite_eq_left h0] at h4; cases h4
+    · rw [hvx, ite_eq_right h0] at h4; omega
+  · obtain ⟨-, rfl, rfl⟩ := only v q' true _ u' (by omega) hr (.inr rfl)
+    exact Term.subst_var _
+  · refine cutUnion_saturated_of hρ hf hg δ (fun v p' c ℓ t' hv hr hℓ => ?_)
+      (fun _ _ ⟨k, hk⟩ => absurd hk (hfe k)) (fun w hw _ => ?_)
+    · obtain ⟨h1, rfl, -⟩ := only v p' c ℓ t' hv hr hℓ
+      exact ⟨⟨0, Nat.one_pos⟩, true, RayPort.ext (Fin.ext (show (1 : Nat) = v.val from h1.symm))
+        hr₂⟩
+    · have h0 : w.val = 0 := by
+        by_cases h0 : w.val = 0
+        · exact h0
+        · rw [hvx, ite_eq_right h0] at hw; omega
+      exact ⟨⟨0, Nat.one_pos⟩, false, RayPort.ext (Fin.ext (show (0 : Nat) = w.val from h0.symm))
+        hr₁⟩
+  · rw [hvx]
+    split <;> simp
+  · rcases List.mem_cons.mp hx with rfl | hx
+    · exact ⟨⟨0, Nat.zero_lt_two⟩, rfl⟩
+    · exact ⟨⟨1, Nat.one_lt_two⟩, (List.mem_singleton.mp hx).symm⟩
+
+/-- **A complete path** (support; ledger S0.exec; H3c.1: "A complete path is correct iff its two
+middle closed values are equal"): a star `k` of `f`, the wire and a star `j` of `g`, linked
+through both cut rays, is a correct saturated diagram when the two cut payloads unify, their
+variables apart; the converse is `cutUnion_unifiable_of_correct`. -/
+theorem cutUnion_path_witness (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) {k j p q : Nat} {t u : Term signature}
+    (hp : (compositeUnion b ρ₀ ρ₁ f g).rayRef (4 * k) p =
+      some (LocalisedStellar.siteRay false (rootSite 2) t))
+    (hq : (compositeUnion b ρ₀ ρ₁ f g).rayRef (2 * j + 1) q =
+      some (LocalisedStellar.siteRay true (rootSite 3) u))
+    (hunif : LocalisedStellar.Unifiable t u) :
+    ∃ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD,
+      δ.CorrectSaturated ∧ δ.VertexStars [4 * k, 2, 2 * j + 1] := by
+  have ht := (cutUnion_siteRay_cases hρ hf hg hp).1
+  have hu := (cutUnion_siteRay_cases hρ hf hg hq).1
+  obtain ⟨r₁, hr₁, hv₁⟩ := RawConstellation.exists_ray_of_rayRef hp
+  obtain ⟨r₂, hr₂, hv₂⟩ := RawConstellation.exists_ray_of_rayRef
+    (compositeUnion_rayRef_wire_zero (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁) (f := f) (g := g))
+  obtain ⟨s₂, hs₂, hw₂⟩ := RawConstellation.exists_ray_of_rayRef
+    (compositeUnion_rayRef_wire_one (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁) (f := f) (g := g))
+  obtain ⟨r₃, hr₃, hv₃⟩ := RawConstellation.exists_ray_of_rayRef hq
+  have h₁ : DualD r₁.value r₂.value := by
+    rw [hv₁, hv₂]
+    exact (LocalisedStellar.dual_siteRay_iff ht (.var 0)).mpr
+      ⟨rfl, rfl, (LocalisedStellar.unifiable_X t).symm⟩
+  have h₂ : DualD s₂.value r₃.value := by
+    rw [hw₂, hv₃]
+    exact (LocalisedStellar.dual_siteRay_iff (.var 0) hu).mpr
+      ⟨rfl, rfl, LocalisedStellar.unifiable_X u⟩
+  let δ := LinkDiagram.ofPath r₁ r₂ s₂ r₃ h₁ h₂ (by rw [hr₂, hs₂]; decide)
+  have hvx : ∀ v, δ.map.vertex v =
+      if v.val = 0 then 4 * k else if v.val = 1 then 2 else 2 * j + 1 := fun _ => rfl
+  have hlt : ∀ v : Fin δ.graph.vertexCount, v.val < 3 := fun v => v.isLt
+  -- the cut rays off the wire are `f`'s at `p` and `g`'s at `q`
+  have only : ∀ (v : Fin δ.graph.vertexCount) (p' : Nat) (c : Bool) (ℓ : StableSite)
+      (t' : Term signature), δ.map.vertex v ≠ 2 →
+      (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex v) p' =
+        some (LocalisedStellar.siteRay c ℓ t') → (ℓ = rootSite 2 ∨ ℓ = rootSite 3) →
+      (v.val = 0 ∧ p' = p ∧ t' = t) ∨ (v.val = 2 ∧ p' = q ∧ t' = u) := by
+    intro v p' c ℓ t' hv hr hℓ
+    by_cases h0 : v.val = 0
+    · rw [hvx, ite_eq_left h0] at hr
+      obtain ⟨-, hcases⟩ := cutUnion_siteRay_cases hρ hf hg hr
+      have hcp : c = false ∧ ℓ = rootSite 2 := by
+        rcases hcases with ⟨rfl, -, -⟩ | ⟨-, -, h⟩ | ⟨rfl, rfl, -⟩ | ⟨-, -, h, -⟩ |
+            ⟨-, -, h, -⟩ | ⟨-, -, h⟩
+        · rcases hℓ with h₁ | h₁ <;> exact absurd h₁ (by decide)
+        · omega
+        · exact ⟨rfl, rfl⟩
+        · omega
+        · omega
+        · omega
+      obtain ⟨rfl, rfl⟩ := hcp
+      obtain rfl := cutUnion_ray_unique hf hg hr hp
+      exact .inl ⟨h0, rfl, (LocalisedStellar.siteRay_inj (Option.some.inj (hr.symm.trans hp))).2.2⟩
+    · have h1 : v.val ≠ 1 := fun h1 => hv (by rw [hvx, ite_eq_right h0, ite_eq_left h1])
+      rw [hvx, ite_eq_right h0, ite_eq_right h1] at hr
+      obtain ⟨-, hcases⟩ := cutUnion_siteRay_cases hρ hf hg hr
+      have hcp : c = true ∧ ℓ = rootSite 3 := by
+        rcases hcases with ⟨-, -, h⟩ | ⟨rfl, -, -⟩ | ⟨-, -, h⟩ | ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩ |
+            ⟨rfl, rfl, -⟩
+        · omega
+        · rcases hℓ with h₁ | h₁ <;> exact absurd h₁ (by decide)
+        · omega
+        · omega
+        · omega
+        · exact ⟨rfl, rfl⟩
+      obtain ⟨rfl, rfl⟩ := hcp
+      obtain rfl := cutUnion_ray_unique hf hg hr hq
+      exact .inr ⟨by have := hlt v; omega, rfl,
+        (LocalisedStellar.siteRay_inj (Option.some.inj (hr.symm.trans hq))).2.2⟩
+  obtain ⟨α, β, hαβ⟩ := hunif
+  refine ⟨δ, ⟨δ.correct_of_solves (cutUnion_solves_of hρ hf hg δ α β (Term.subst α t)
+    (fun v p' t' h4 hr => ?_) (fun v q' u' h1 hr => ?_)), ?_⟩, ⟨fun v => ?_, fun x hx => ?_⟩⟩
+  · rcases only v p' false _ t' (by omega) hr (.inl rfl) with ⟨-, -, rfl⟩ | ⟨h2, -, -⟩
+    · rfl
+    · rw [hvx, ite_eq_right (show ¬ v.val = 0 by omega),
+        ite_eq_right (show ¬ v.val = 1 by omega)] at h4
+      omega
+  · rcases only v q' true _ u' (by omega) hr (.inr rfl) with ⟨h0, -, -⟩ | ⟨-, -, rfl⟩
+    · rw [hvx, ite_eq_left h0] at h1
+      omega
+    · exact hαβ.symm
+  · refine cutUnion_saturated_of hρ hf hg δ (fun v p' c ℓ t' hv hr hℓ => ?_)
+      (fun w hw _ => ?_) (fun w hw _ => ?_)
+    · rcases only v p' c ℓ t' hv hr hℓ with ⟨h0, rfl, -⟩ | ⟨h2, rfl, -⟩
+      · exact ⟨⟨0, Nat.zero_lt_two⟩, false,
+          RayPort.ext (Fin.ext (show (0 : Nat) = v.val from h0.symm)) hr₁⟩
+      · exact ⟨⟨1, Nat.one_lt_two⟩, true,
+          RayPort.ext (Fin.ext (show (2 : Nat) = v.val from h2.symm)) hr₃⟩
+    · have h1 : w.val = 1 := by
+        by_cases h0 : w.val = 0
+        · rw [hvx, ite_eq_left h0] at hw; omega
+        · by_cases h1 : w.val = 1
+          · exact h1
+          · rw [hvx, ite_eq_right h0, ite_eq_right h1] at hw; omega
+      exact ⟨⟨0, Nat.zero_lt_two⟩, true,
+        RayPort.ext (Fin.ext (show (1 : Nat) = w.val from h1.symm)) hr₂⟩
+    · have h1 : w.val = 1 := by
+        by_cases h0 : w.val = 0
+        · rw [hvx, ite_eq_left h0] at hw; omega
+        · by_cases h1 : w.val = 1
+          · exact h1
+          · rw [hvx, ite_eq_right h0, ite_eq_right h1] at hw; omega
+      exact ⟨⟨1, Nat.one_lt_two⟩, false,
+        RayPort.ext (Fin.ext (show (1 : Nat) = w.val from h1.symm)) hs₂⟩
+  · rw [hvx]
+    split
+    · simp
+    · split <;> simp
+  · rcases List.mem_cons.mp hx with rfl | hx
+    · exact ⟨⟨0, by show 0 < 3; decide⟩, rfl⟩
+    · rcases List.mem_cons.mp hx with rfl | hx
+      · exact ⟨⟨1, by show 1 < 3; decide⟩, rfl⟩
+      · exact ⟨⟨2, by show 2 < 3; decide⟩, (List.mem_singleton.mp hx).symm⟩
+
+/-- **The stars of a saturated diagram of the cut union** (support; ledger S0.exec): its `f` vertex
+if `f` has a star, the wire, and its `g` vertex if `g` has one (`cutUnionVertices_holds`), the
+four cases of H3c.1's count. -/
+theorem cutUnion_vertexStars (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g) {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hsat : δ.Saturated) :
+    (∀ v₀ v₂, δ.map.vertex v₀ % 4 = 0 → δ.map.vertex v₂ % 2 = 1 →
+        δ.VertexStars [δ.map.vertex v₀, 2, δ.map.vertex v₂]) ∧
+      ((∀ j, ¬ Occurs g j) → ∀ v₀, δ.map.vertex v₀ % 4 = 0 →
+        δ.VertexStars [δ.map.vertex v₀, 2]) ∧
+      ((∀ k, ¬ Occurs f k) → ∀ v₂, δ.map.vertex v₂ % 2 = 1 →
+        δ.VertexStars [2, δ.map.vertex v₂]) ∧
+      ((∀ k, ¬ Occurs f k) → (∀ j, ¬ Occurs g j) → δ.VertexStars [2]) := by
+  obtain ⟨hkind, ⟨w, hw⟩, -, huf, hug, hexf, hexg⟩ :=
+    cutUnionVertices_holds b ρ₀ ρ₁ f g hρ hf hg δ hsat
+  refine ⟨fun v₀ v₂ h₀ h₂ => ⟨fun v => ?_, fun x hx => ?_⟩, fun hge v₀ h₀ => ⟨fun v => ?_,
+    fun x hx => ?_⟩, fun hfe v₂ h₂ => ⟨fun v => ?_, fun x hx => ?_⟩, fun hfe hge =>
+    ⟨fun v => ?_, fun x hx => ?_⟩⟩
+  · rcases hkind v with h4 | h2 | h1
+    · rw [huf v v₀ h4 h₀]; simp
+    · rw [h2]; simp
+    · rw [hug v v₂ h1 h₂]; simp
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl | rfl
+    · exact ⟨v₀, rfl⟩
+    · exact ⟨w, hw⟩
+    · exact ⟨v₂, rfl⟩
+  · rcases hkind v with h4 | h2 | h1
+    · rw [huf v v₀ h4 h₀]; simp
+    · rw [h2]; simp
+    · obtain ⟨j, hj⟩ := hexg.mp ⟨v, h1⟩
+      exact absurd hj (hge j)
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl
+    · exact ⟨v₀, rfl⟩
+    · exact ⟨w, hw⟩
+  · rcases hkind v with h4 | h2 | h1
+    · obtain ⟨k, hk⟩ := hexf.mp ⟨v, h4⟩
+      exact absurd hk (hfe k)
+    · rw [h2]; simp
+    · rw [hug v v₂ h1 h₂]; simp
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl
+    · exact ⟨w, hw⟩
+    · exact ⟨v₂, rfl⟩
+  · rcases hkind v with h4 | h2 | h1
+    · obtain ⟨k, hk⟩ := hexf.mp ⟨v, h4⟩
+      exact absurd hk (hfe k)
+    · rw [h2]; simp
+    · obtain ⟨j, hj⟩ := hexg.mp ⟨v, h1⟩
+      exact absurd hj (hge j)
+  · rw [List.mem_singleton.mp hx]
+    exact ⟨w, hw⟩
+
+/-- **The stars `4k`, `2` and `2j + 1` are in three slots** (support; ledger S0.exec): two of them
+in one slot are one. -/
+theorem cutUnion_slots_apart (k j : Nat) :
+    ∀ x ∈ [4 * k, 2, 2 * j + 1], ∀ y ∈ [4 * k, 2, 2 * j + 1], oneCutSlot x = oneCutSlot y →
+      x = y := by
+  have s₀ := oneCutSlot_arrow k
+  have s₂ := oneCutSlot_second j
+  have s₁ : oneCutSlot 2 = 1 := rfl
+  intro x hx y hy h
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hy
+  rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;> simp_all
+
+/-- **Isomorphic diagrams share their stars** (support; ledger S0.psh): every star of the first's
+list is in the second's. -/
+theorem LinkDiagram.IsoRel.mem_of_vertexStars {X : RawConstellation signature} {R : LinkRelation}
+    {δ ε : LinkDiagram X R} (h : δ.IsoRel ε) {l l' : List Nat} (hl : δ.VertexStars l)
+    (hl' : ε.VertexStars l') {x : Nat} (hx : x ∈ l) : x ∈ l' := by
+  obtain ⟨v, hv⟩ := ((h.vertexStars_iff l).mp hl).2 x hx
+  rw [← hv]
+  exact hl'.1 v
+
+end UnionClasses
+
+/-! ## Closed tables, and the four-case class count (H3c.1)
+
+The pad-free closed tables of H3c.1: one star `[+i(c), −o(d)]` per row `(c, d)` of closed values
+(`rowTable`, with `ClosedRows`), in the order of the rows, so the `m` rows of `F` are the stars
+`0, …, m − 1`. The compatible pairs `Q` are the pairs `(k, j)` with `F`'s `k`-th output equal to
+`G`'s `j`-th input (`TableCompatible`). Each count is stated as the composites' calibrations state
+theirs (`calIdEtaTwo_two_pairs`): distinct witnesses that cover, here a family of correct
+saturated diagrams indexed by the classes, pairwise not isomorphic, every correct saturated
+diagram isomorphic to one of them, each named by its stars. These are counts of diagram classes,
+not of shadows or of distinct residual terms. -/
+
+/-- **The table of a list of rows** (support; ledger S0.sequent; #58 record 7327471280, H3c.1:
+"pad-free closed tables with m,n occurring stars"): one star `[+i(c), −o(d)]` (`groundStar c d`)
+for each row `(c, d)`, in order. -/
+def rowTable (F : List (Term signature × Term signature)) : RawConstellation signature :=
+  RawConstellation.ofList (F.map fun r => groundStar r.1 r.2)
+
+/-- **Closed rows** (support; ledger S0.sequent): each row's input and output are plain and ground.
+No sort is asked: the count needs no typing. -/
+def ClosedRows (F : List (Term signature × Term signature)) : Prop :=
+  ∀ r ∈ F, (PlainTerm r.1 ∧ Term.Ground r.1) ∧ (PlainTerm r.2 ∧ Term.Ground r.2)
+
+/-- **The compatible pairs `Q`** (support; ledger S0.exec; H3c.1: "Q={(k,j): output(f_k)=input(g_j)}"):
+the `k`-th row of `F` and the `j`-th row of `G`, the first's output the second's input. -/
+def TableCompatible (F G : List (Term signature × Term signature)) (k j : Nat) : Prop :=
+  ∃ r r', F[k]? = some r ∧ G[j]? = some r' ∧ r.2 = r'.1
+
+section Tables
+
+variable {F G : List (Term signature × Term signature)}
+
+/-- **The stars of a table** (support; ledger S0.sequent). -/
+theorem rowTable_apply (k : Nat) : rowTable F k = F[k]?.map fun r => groundStar r.1 r.2 :=
+  List.getElem?_map
+
+/-- **A table has a star at each row** (support; ledger S0.sequent). -/
+theorem occurs_rowTable {k : Nat} : Occurs (rowTable F) k ↔ k < F.length := by
+  unfold Occurs
+  rw [rowTable_apply, Option.isSome_map, Option.isSome_iff_ne_none, Ne,
+    List.getElem?_eq_none_iff, Nat.not_le]
+
+/-- **The rays of a table** (support; ledger S0.sequent): the star of the row `(c, d)` has `+i(c)`
+at `0` and `−o(d)` at `1`, and no other ray. -/
+theorem rayRef_rowTable {k p : Nat} {x : Term signature} :
+    (rowTable F).rayRef k p = some x ↔ ∃ r, F[k]? = some r ∧
+      ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) r.1) ∨
+        (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) r.2)) := by
+  have hstar : ∀ {s : RawStar signature}, rowTable F k = some s ↔
+      ∃ r, F[k]? = some r ∧ s = groundStar r.1 r.2 := by
+    intro s
+    rw [rowTable_apply, Option.map_eq_some_iff]
+    exact ⟨fun ⟨r, hr, he⟩ => ⟨r, hr, he.symm⟩, fun ⟨r, hr, he⟩ => ⟨r, hr, he.symm⟩⟩
+  constructor
+  · intro h
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef h)
+    obtain ⟨r, hr, rfl⟩ := hstar.mp hs
+    rw [LocalisedStellar.rayRef_of_some hs] at h
+    refine ⟨r, hr, ?_⟩
+    match p, h with
+    | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+    | 1, h => exact .inr ⟨rfl, (Option.some.inj h).symm⟩
+    | n + 2, h =>
+        rw [dite_eq_right (show ¬ n + 2 < (groundStar r.1 r.2).1 from
+          Nat.not_lt.mpr (Nat.le_add_left 2 n))] at h
+        cases h
+  · rintro ⟨r, hr, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    · rw [LocalisedStellar.rayRef_of_some (hstar.mpr ⟨r, hr, rfl⟩)]
+      rfl
+    · rw [LocalisedStellar.rayRef_of_some (hstar.mpr ⟨r, hr, rfl⟩)]
+      rfl
+
+/-- **A table of plain rows is a factor** (support; ledger S0.sequent): each star holds one input
+and one output, with plain payloads, and nothing else. -/
+theorem plainArrowShape_rowTable (h : ∀ r ∈ F, PlainTerm r.1 ∧ PlainTerm r.2) :
+    PlainArrowShape (rowTable F) where
+  shape :=
+    { sign := fun hx => by
+        obtain ⟨r, -, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_rowTable.mp hx
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inl ⟨rfl, rfl⟩
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inr ⟨rfl, rfl⟩
+      input := fun k hk => by
+        obtain ⟨r, hr⟩ : ∃ r, F[k]? = some r :=
+          ⟨F[k]'(occurs_rowTable.mp hk), List.getElem?_eq_getElem _⟩
+        exact ⟨0, r.1, rayRef_rowTable.mpr ⟨r, hr, .inl ⟨rfl, rfl⟩⟩⟩
+      output := fun k hk => by
+        obtain ⟨r, hr⟩ : ∃ r, F[k]? = some r :=
+          ⟨F[k]'(occurs_rowTable.mp hk), List.getElem?_eq_getElem _⟩
+        exact ⟨1, r.2, rayRef_rowTable.mpr ⟨r, hr, .inr ⟨rfl, rfl⟩⟩⟩
+      uniq := fun hx hx' => by
+        obtain ⟨r, -, ⟨rfl, he⟩ | ⟨rfl, he⟩⟩ := rayRef_rowTable.mp hx <;>
+          obtain ⟨r', -, ⟨rfl, he'⟩ | ⟨rfl, he'⟩⟩ := rayRef_rowTable.mp hx'
+        · rfl
+        · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+            (LocalisedStellar.siteRay_inj he').1) (by decide)
+        · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+            (LocalisedStellar.siteRay_inj he').1) (by decide)
+        · rfl }
+  plain hx := by
+    obtain ⟨r, hr, ⟨-, rfl⟩ | ⟨-, rfl⟩⟩ := rayRef_rowTable.mp hx
+    · exact .inr ⟨true, _, r.1, rfl, (h r (List.mem_of_getElem? hr)).1⟩
+    · exact .inr ⟨false, _, r.2, rfl, (h r (List.mem_of_getElem? hr)).2⟩
+
+/-- **A table of closed rows is a factor** (support; ledger S0.sequent). -/
+theorem ClosedRows.plainArrowShape (hF : ClosedRows F) : PlainArrowShape (rowTable F) :=
+  plainArrowShape_rowTable fun r hr => ⟨(hF r hr).1.1, (hF r hr).2.1⟩
+
+/-- **A table's star at row `k` exists iff the row does** (support; ledger S0.sequent). -/
+theorem exists_row_of_occurs {k : Nat} (hk : Occurs (rowTable F) k) : ∃ r, F[k]? = some r :=
+  ⟨F[k]'(occurs_rowTable.mp hk), List.getElem?_eq_getElem _⟩
+
+variable {b : Nat} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The rays of a table's star in the cut union, as the first factor** (support; ledger
+S0.exec): `+(0)(c)` at `0` and the cut ray `−(2)(d)` at `1`, for the row `(c, d)`. -/
+theorem cutTable_first_rays (hρ : CompositeRelocations ρ₀ ρ₁) {k : Nat}
+    {r : Term signature × Term signature} (hk : F[k]? = some r) :
+    (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)).rayRef (4 * k) 0 =
+        some (LocalisedStellar.siteRay true (rootSite 0) r.1) ∧
+      (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)).rayRef (4 * k) 1 =
+        some (LocalisedStellar.siteRay false (rootSite 2) r.2) := by
+  refine ⟨?_, ?_⟩
+  · rw [compositeUnion_rayRef_first, ← hρ.1]
+    exact relocate_rayRef_siteRay ρ₀ (rayRef_rowTable.mpr ⟨r, hk, .inl ⟨rfl, rfl⟩⟩)
+  · rw [compositeUnion_rayRef_first, ← hρ.2.1]
+    exact relocate_rayRef_siteRay ρ₀ (rayRef_rowTable.mpr ⟨r, hk, .inr ⟨rfl, rfl⟩⟩)
+
+/-- **The rays of a table's star in the cut union, as the second factor** (support; ledger
+S0.exec): the cut ray `+(3)(c)` at `0` and `−(1)(d)` at `1`, for the row `(c, d)`. -/
+theorem cutTable_second_rays (hρ : CompositeRelocations ρ₀ ρ₁) {j : Nat}
+    {r : Term signature × Term signature} (hj : G[j]? = some r) :
+    (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)).rayRef (2 * j + 1) 0 =
+        some (LocalisedStellar.siteRay true (rootSite 3) r.1) ∧
+      (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)).rayRef (2 * j + 1) 1 =
+        some (LocalisedStellar.siteRay false (rootSite 1) r.2) := by
+  refine ⟨?_, ?_⟩
+  · rw [compositeUnion_rayRef_second, ← hρ.2.2.1]
+    exact relocate_rayRef_siteRay ρ₁ (rayRef_rowTable.mpr ⟨r, hj, .inl ⟨rfl, rfl⟩⟩)
+  · rw [compositeUnion_rayRef_second, ← hρ.2.2.2]
+    exact relocate_rayRef_siteRay ρ₁ (rayRef_rowTable.mpr ⟨r, hj, .inr ⟨rfl, rfl⟩⟩)
+
+/-- **A correct saturated diagram with both tables' vertices passes through a compatible pair**
+(support; ledger S0.exec; H3c.1: "A complete path is correct iff its two middle closed values are
+equal"): the two cut payloads unify (`cutUnion_unifiable_of_correct`), and closed values unify
+only when equal. -/
+theorem cutTable_compatible_of_correct (hρ : CompositeRelocations ρ₀ ρ₁) (hF : ClosedRows F)
+    (hG : ClosedRows G)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD}
+    (hδ : δ.CorrectSaturated) {v₀ v₂ : Fin δ.graph.vertexCount} (hv₀ : δ.map.vertex v₀ % 4 = 0)
+    (hv₂ : δ.map.vertex v₂ % 2 = 1) :
+    TableCompatible F G (δ.map.vertex v₀ / 4) (δ.map.vertex v₂ / 2) := by
+  have hf := hF.plainArrowShape
+  have hg := hG.plainArrowShape
+  have hk : Occurs (rowTable F) (δ.map.vertex v₀ / 4) := by
+    rcases compositeUnion_isSome (δ.map.vertexDefined v₀) with ⟨-, hk⟩ | h | ⟨h1, -⟩
+    · exact hk
+    · rw [h] at hv₀; cases hv₀
+    · omega
+  have hj : Occurs (rowTable G) (δ.map.vertex v₂ / 2) := by
+    rcases compositeUnion_isSome (δ.map.vertexDefined v₂) with ⟨h4, -⟩ | h | ⟨-, hj⟩
+    · omega
+    · rw [h] at hv₂; cases hv₂
+    · exact hj
+  obtain ⟨r, hr⟩ := exists_row_of_occurs hk
+  obtain ⟨r', hr'⟩ := exists_row_of_occurs hj
+  have ht := (cutTable_first_rays (b := b) (G := G) hρ hr).2
+  have hu := (cutTable_second_rays (b := b) (F := F) hρ hr').1
+  rw [show 4 * (δ.map.vertex v₀ / 4) = δ.map.vertex v₀ by omega] at ht
+  rw [show 2 * (δ.map.vertex v₂ / 2) + 1 = δ.map.vertex v₂ by omega] at hu
+  obtain ⟨α, β, e⟩ := cutUnion_unifiable_of_correct hρ hf hg hδ.2 hδ.1 hv₀ hv₂ ht hu
+  rw [Term.subst_of_ground (hF r (List.mem_of_getElem? hr)).2.2,
+    Term.subst_of_ground (hG r' (List.mem_of_getElem? hr')).1.2] at e
+  exact ⟨r, r', hr, hr', e⟩
+
+end Tables
+
+/-- **The statement: the classes when both tables are nonempty** (H3c.1; stated before its proof,
+`cutTableClassesComplete_holds`; #58 record 7327471280, H3c.1: "if m,n>0, correct saturated Iso
+classes are Q"): for closed tables `F` and `G` with `m, n > 0` rows, the correct saturated
+diagram classes of the cut union are indexed by the compatible pairs `Q`, the class of `(k, j)`
+the path through the star `k` of `F`, the wire and the star `j` of `G`. -/
+def cutTableClassesComplete : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G → F ≠ [] → G ≠ [] →
+    ∃ D : {kj : Nat × Nat // TableCompatible F G kj.1 kj.2} →
+        LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+      (∀ q, (D q).CorrectSaturated ∧ (D q).VertexStars [4 * q.1.1, 2, 2 * q.1.2 + 1]) ∧
+      (∀ q q', (D q).IsoRel (D q') → q = q') ∧
+      ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+        δ.CorrectSaturated → ∃ q, δ.IsoRel (D q)
+
+/-- **The statement: the classes when only the first table is empty** (H3c.1; stated before its
+proof, `cutTableClassesFirstEmpty_holds`; H3c.1: "if m=0<n, they are the n wire–g paths"): the
+correct saturated diagram classes are indexed by the `n` rows of `G`, the class of `j` the path
+through the wire and the star `j` of `G`. -/
+def cutTableClassesFirstEmpty : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G → F = [] → G ≠ [] →
+    ∃ D : Fin G.length → LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+      (∀ j, (D j).CorrectSaturated ∧ (D j).VertexStars [2, 2 * j.val + 1]) ∧
+      (∀ j j', (D j).IsoRel (D j') → j = j') ∧
+      ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+        δ.CorrectSaturated → ∃ j, δ.IsoRel (D j)
+
+/-- **The statement: the classes when only the second table is empty** (H3c.1; stated before its
+proof, `cutTableClassesSecondEmpty_holds`; H3c.1: "if n=0<m, the m f–wire paths"): the correct
+saturated diagram classes are indexed by the `m` rows of `F`, the class of `k` the path through
+the star `k` of `F` and the wire. -/
+def cutTableClassesSecondEmpty : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G → G = [] → F ≠ [] →
+    ∃ D : Fin F.length → LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+      (∀ k, (D k).CorrectSaturated ∧ (D k).VertexStars [4 * k.val, 2]) ∧
+      (∀ k k', (D k).IsoRel (D k') → k = k') ∧
+      ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+        δ.CorrectSaturated → ∃ k, δ.IsoRel (D k)
+
+/-- **The statement: the one class when both tables are empty** (H3c.1; stated before its proof,
+`cutTableClassesBothEmpty_holds`; H3c.1: "if m=n=0, the singleton wire"): the bare wire is a
+correct saturated diagram, and every correct saturated diagram is isomorphic to it. -/
+def cutTableClassesBothEmpty : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G → F = [] → G = [] →
+    ∃ δ₀ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+      (δ₀.CorrectSaturated ∧ δ₀.VertexStars [2]) ∧
+      ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+        δ.CorrectSaturated → δ.IsoRel δ₀
+
+/-- **The statement: the classes that discharge the cut are `Q`, in all four cases** (H3c.1;
+stated before its proof, `cutTableDischargedClasses_holds`; H3c.1: "Thus the selected classes
+satisfying CutDischarged are Q in all four cases"): a correct saturated diagram of the cut union
+of two closed tables discharges the cut iff it passes through a star `k` of `F`, the wire and a
+star `j` of `G` with `(k, j)` compatible. With an empty table there is no compatible pair, and no
+class discharges. -/
+def cutTableDischargedClasses : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G →
+    ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+      δ.CorrectSaturated →
+        (δ.CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) ↔
+          ∃ k j, TableCompatible F G k j ∧ δ.VertexStars [4 * k, 2, 2 * j + 1])
+
+/-- **The classes when both tables are nonempty** (H3c.1; generated; ledger G1.comp, given S0.exec;
+the statement `cutTableClassesComplete`): a witness for each compatible pair, the complete path
+(`cutUnion_path_witness`); witnesses of distinct pairs have distinct stars; and every correct
+saturated diagram has an `f` vertex and a `g` vertex (`cutUnion_exists_factor_iff`) at a compatible
+pair (`cutTable_compatible_of_correct`), so it has that pair's stars and is isomorphic to its
+witness (`cutUnion_isoRel_of_vertexStars`). With choice, through the witnesses. -/
+theorem cutTableClassesComplete_holds : cutTableClassesComplete := by
+  intro b ρ₀ ρ₁ F G hρ hF hG hFne hGne
+  have hf := hF.plainArrowShape
+  have hg := hG.plainArrowShape
+  have wit : ∀ q : {kj : Nat × Nat // TableCompatible F G kj.1 kj.2},
+      ∃ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+        δ.CorrectSaturated ∧ δ.VertexStars [4 * q.1.1, 2, 2 * q.1.2 + 1] := by
+    rintro ⟨⟨k, j⟩, r, r', hk, hj, hrr⟩
+    refine cutUnion_path_witness hρ hf hg (cutTable_first_rays hρ hk).2
+      (cutTable_second_rays hρ hj).1 ?_
+    rw [hrr]
+    exact ⟨fun x => .var x, fun x => .var x, rfl⟩
+  refine ⟨fun q => Classical.choose (wit q), fun q => Classical.choose_spec (wit q),
+    fun q q' hqq => ?_, fun δ hδ => ?_⟩
+  · have hs := (Classical.choose_spec (wit q)).2
+    have hs' := (Classical.choose_spec (wit q')).2
+    have h₀ := hqq.mem_of_vertexStars hs hs' (x := 4 * q.1.1) (by simp)
+    have h₂ := hqq.mem_of_vertexStars hs hs' (x := 2 * q.1.2 + 1) (by simp)
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h₀ h₂
+    obtain ⟨⟨k, j⟩, hq⟩ := q
+    obtain ⟨⟨k', j'⟩, hq'⟩ := q'
+    simp only at h₀ h₂
+    have hk : k = k' := by omega
+    have hj : j = j' := by omega
+    subst hk hj
+    rfl
+  · obtain ⟨v₀, hv₀⟩ := (cutUnion_exists_factor_iff hρ hf hg hδ.2).1.mpr
+      ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr hFne)⟩
+    obtain ⟨v₂, hv₂⟩ := (cutUnion_exists_factor_iff hρ hf hg hδ.2).2.mpr
+      ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr hGne)⟩
+    have hc := cutTable_compatible_of_correct hρ hF hG hδ hv₀ hv₂
+    refine ⟨⟨(δ.map.vertex v₀ / 4, δ.map.vertex v₂ / 2), hc⟩, ?_⟩
+    have hst := (cutUnion_vertexStars hρ hf hg hδ.2).1 v₀ v₂ hv₀ hv₂
+    rw [show δ.map.vertex v₀ = 4 * (δ.map.vertex v₀ / 4) by omega,
+      show δ.map.vertex v₂ = 2 * (δ.map.vertex v₂ / 2) + 1 by omega] at hst
+    exact cutUnion_isoRel_of_vertexStars hρ hf hg hδ.2
+      (Classical.choose_spec (wit ⟨(δ.map.vertex v₀ / 4, δ.map.vertex v₂ / 2), hc⟩)).1.2
+      (cutUnion_slots_apart _ _) hst
+      (Classical.choose_spec (wit ⟨(δ.map.vertex v₀ / 4, δ.map.vertex v₂ / 2), hc⟩)).2
+
+/-- **The classes when only the first table is empty** (H3c.1; generated; ledger G1.comp, given
+S0.exec; the statement `cutTableClassesFirstEmpty`): a wire–`g` path for each row of `G`
+(`cutUnion_secondLink_witness`), with distinct stars, and every correct saturated diagram has no
+`f` vertex and one `g` vertex, so it is isomorphic to its row's path. With choice, through the
+witnesses. -/
+theorem cutTableClassesFirstEmpty_holds : cutTableClassesFirstEmpty := by
+  intro b ρ₀ ρ₁ F G hρ hF hG hFe hGne
+  have hf := hF.plainArrowShape
+  have hg := hG.plainArrowShape
+  have hfe : ∀ k, ¬ Occurs (rowTable F) k := fun k hk => by
+    have := occurs_rowTable.mp hk
+    rw [hFe] at this
+    exact Nat.not_lt_zero _ this
+  have wit : ∀ j : Fin G.length,
+      ∃ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+        δ.CorrectSaturated ∧ δ.VertexStars [2, 2 * j.val + 1] :=
+    fun j => cutUnion_secondLink_witness hρ hf hg hfe (occurs_rowTable.mpr j.isLt)
+  refine ⟨fun j => Classical.choose (wit j), fun j => Classical.choose_spec (wit j),
+    fun j j' hjj => ?_, fun δ hδ => ?_⟩
+  · have h₂ := hjj.mem_of_vertexStars (Classical.choose_spec (wit j)).2
+      (Classical.choose_spec (wit j')).2 (x := 2 * j.val + 1) (by simp)
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h₂
+    exact Fin.ext (by omega)
+  · obtain ⟨v₂, hv₂⟩ := (cutUnion_exists_factor_iff hρ hf hg hδ.2).2.mpr
+      ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr hGne)⟩
+    have hj : δ.map.vertex v₂ / 2 < G.length := by
+      rcases compositeUnion_isSome (δ.map.vertexDefined v₂) with ⟨h4, -⟩ | h | ⟨-, hj⟩
+      · omega
+      · rw [h] at hv₂; cases hv₂
+      · exact occurs_rowTable.mp hj
+    have hst := (cutUnion_vertexStars hρ hf hg hδ.2).2.2.1 hfe v₂ hv₂
+    rw [show δ.map.vertex v₂ = 2 * (δ.map.vertex v₂ / 2) + 1 by omega] at hst
+    refine ⟨⟨_, hj⟩, cutUnion_isoRel_of_vertexStars hρ hf hg hδ.2
+      (Classical.choose_spec (wit ⟨_, hj⟩)).1.2 ?_ hst (Classical.choose_spec (wit ⟨_, hj⟩)).2⟩
+    intro x hx y hy hxy
+    exact cutUnion_slots_apart 0 (δ.map.vertex v₂ / 2) x (List.mem_cons_of_mem _ hx) y
+      (List.mem_cons_of_mem _ hy) hxy
+
+/-- **The classes when only the second table is empty** (H3c.1; generated; ledger G1.comp, given
+S0.exec; the statement `cutTableClassesSecondEmpty`): an `f`–wire path for each row of `F`
+(`cutUnion_firstLink_witness`), with distinct stars, and every correct saturated diagram has one
+`f` vertex and no `g` vertex. With choice, through the witnesses. -/
+theorem cutTableClassesSecondEmpty_holds : cutTableClassesSecondEmpty := by
+  intro b ρ₀ ρ₁ F G hρ hF hG hGe hFne
+  have hf := hF.plainArrowShape
+  have hg := hG.plainArrowShape
+  have hge : ∀ j, ¬ Occurs (rowTable G) j := fun j hj => by
+    have := occurs_rowTable.mp hj
+    rw [hGe] at this
+    exact Nat.not_lt_zero _ this
+  have wit : ∀ k : Fin F.length,
+      ∃ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+        δ.CorrectSaturated ∧ δ.VertexStars [4 * k.val, 2] :=
+    fun k => cutUnion_firstLink_witness hρ hf hg hge (occurs_rowTable.mpr k.isLt)
+  refine ⟨fun k => Classical.choose (wit k), fun k => Classical.choose_spec (wit k),
+    fun k k' hkk => ?_, fun δ hδ => ?_⟩
+  · have h₀ := hkk.mem_of_vertexStars (Classical.choose_spec (wit k)).2
+      (Classical.choose_spec (wit k')).2 (x := 4 * k.val) (by simp)
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h₀
+    exact Fin.ext (by omega)
+  · obtain ⟨v₀, hv₀⟩ := (cutUnion_exists_factor_iff hρ hf hg hδ.2).1.mpr
+      ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr hFne)⟩
+    have hk : δ.map.vertex v₀ / 4 < F.length := by
+      rcases compositeUnion_isSome (δ.map.vertexDefined v₀) with ⟨-, hk⟩ | h | ⟨h1, -⟩
+      · exact occurs_rowTable.mp hk
+      · rw [h] at hv₀; cases hv₀
+      · omega
+    have hst := (cutUnion_vertexStars hρ hf hg hδ.2).2.1 hge v₀ hv₀
+    rw [show δ.map.vertex v₀ = 4 * (δ.map.vertex v₀ / 4) by omega] at hst
+    refine ⟨⟨_, hk⟩, cutUnion_isoRel_of_vertexStars hρ hf hg hδ.2
+      (Classical.choose_spec (wit ⟨_, hk⟩)).1.2 ?_ hst (Classical.choose_spec (wit ⟨_, hk⟩)).2⟩
+    intro x hx y hy hxy
+    have sub : ∀ z ∈ [4 * (δ.map.vertex v₀ / 4), 2], z ∈ [4 * (δ.map.vertex v₀ / 4), 2, 2 * 0 + 1] :=
+      fun z hz => by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hz ⊢
+        omega
+    exact cutUnion_slots_apart _ 0 x (sub x hx) y (sub y hy) hxy
+
+/-- **The one class when both tables are empty** (H3c.1; generated; ledger G1.comp, given S0.exec;
+the statement `cutTableClassesBothEmpty`): the bare wire (`cutUnion_wire_witness`), and every
+correct saturated diagram has the wire alone. -/
+theorem cutTableClassesBothEmpty_holds : cutTableClassesBothEmpty := by
+  intro b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+  have hf := hF.plainArrowShape
+  have hg := hG.plainArrowShape
+  have hfe : ∀ k, ¬ Occurs (rowTable F) k := fun k hk => by
+    have := occurs_rowTable.mp hk
+    rw [hFe] at this
+    exact Nat.not_lt_zero _ this
+  have hge : ∀ j, ¬ Occurs (rowTable G) j := fun j hj => by
+    have := occurs_rowTable.mp hj
+    rw [hGe] at this
+    exact Nat.not_lt_zero _ this
+  obtain ⟨hcs, hst⟩ := cutUnion_wire_witness (b := b) hρ hf hg hfe hge
+  refine ⟨_, ⟨hcs, hst⟩, fun δ hδ => cutUnion_isoRel_of_vertexStars hρ hf hg hδ.2 hcs.2
+    (fun x hx y hy _ => (List.mem_singleton.mp hx).trans (List.mem_singleton.mp hy).symm)
+    ((cutUnion_vertexStars hρ hf hg hδ.2).2.2.2 hfe hge) hst⟩
+
+/-- **The classes that discharge the cut are `Q`** (H3c.1; generated; ledger G1.comp, given
+S0.exec; the statement `cutTableDischargedClasses`): a saturated diagram discharges the cut iff it
+has an `f` vertex and a `g` vertex (`cutUnion_cutDischarged_iff`), whose stars, for a correct one,
+are a compatible pair (`cutTable_compatible_of_correct`). -/
+theorem cutTableDischargedClasses_holds : cutTableDischargedClasses := by
+  intro b ρ₀ ρ₁ F G hρ hF hG δ hδ
+  have hf := hF.plainArrowShape
+  have hg := hG.plainArrowShape
+  rw [cutUnion_cutDischarged_iff hρ hf hg hδ.2]
+  constructor
+  · rintro ⟨⟨v₀, hv₀⟩, ⟨v₂, hv₂⟩⟩
+    refine ⟨_, _, cutTable_compatible_of_correct hρ hF hG hδ hv₀ hv₂, ?_⟩
+    have hst := (cutUnion_vertexStars hρ hf hg hδ.2).1 v₀ v₂ hv₀ hv₂
+    rwa [show δ.map.vertex v₀ = 4 * (δ.map.vertex v₀ / 4) by omega,
+      show δ.map.vertex v₂ = 2 * (δ.map.vertex v₂ / 2) + 1 by omega] at hst
+  · rintro ⟨k, j, -, hst⟩
+    obtain ⟨v₀, hv₀⟩ := hst.2 (4 * k) (by simp)
+    obtain ⟨v₂, hv₂⟩ := hst.2 (2 * j + 1) (by simp)
+    exact ⟨⟨v₀, by omega⟩, ⟨v₂, by omega⟩⟩
+
 end TranscendentalSyntax.MLL.CaseTyped
