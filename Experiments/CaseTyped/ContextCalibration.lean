@@ -233,4 +233,95 @@ theorem ctxRepeat_oneShadow (ha : κ a = some Fixtures.two) (hb : κ b = some .o
 
 end Repeat
 
+/-! ## HD4b: branch existence, branch uniqueness and output functionality are different -/
+
+/-- **`[+i(b), −o(⋆)]` twice, at `2 → 1`** (calibration; HD4b, 7327782545: "two duplicate closed
+stars give two input matches but one output value"): the ground split of `[inr ⋆, inr ⋆]` with the
+output `⋆`. -/
+def ctxTwiceB : RawConstellation signature :=
+  groundSplit [inrTerm unitTerm, inrTerm unitTerm] fun _ => unitTerm
+
+section Branches
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+
+/-- **The fresh output of sort `2`: one star admits `⋆`, and it has two output values**
+(calibration; HD4b: "a single fresh output variable of sort 2 gives one input-matching branch but
+two output values"): `[+i(x), −o(y)]` at `1 → 2` (`calFreshOutput`). Its one star admits `⋆` and
+no other does, so it has exactly one anchored class there (`anchoredInputProbe_count`); its
+relation sends `⋆` to `inl ⋆` and to `inr ⋆`. So a branch exists and is unique, and the output is
+not functional. -/
+theorem calFreshOutput_branches (ha : κ a = some .one) (hb : κ b = some Fixtures.two) :
+    (∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) calFreshOutput unitTerm k ↔
+        k = 0) ∧
+      (∀ n, AnchoredClassCount (arrowLocation κ a b) (rootSite 0) calFreshOutput unitTerm n ↔
+        n = 1) ∧
+      ∀ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) calFreshOutput
+        unitTerm y ↔ y = inlTerm unitTerm ∨ y = inrTerm unitTerm := by
+  have hzero : ∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) calFreshOutput
+      unitTerm k → k = 0 := fun k h => by
+    obtain ⟨c, -, hc, -⟩ := exists_subst_of_admitsInput_groundSplit (dom := [X])
+      (u := fun _ => Fixtures.varY) h
+    match k, hc with
+    | 0, _ => rfl
+    | k + 1, hc => simp at hc
+  have hadm : ∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) calFreshOutput
+      unitTerm k ↔ k = 0 := fun k => by
+    refine ⟨hzero k, ?_⟩
+    rintro rfl
+    obtain ⟨k', hk'⟩ := exists_admitsInput_of_arrowRel
+      ((calFreshOutput_arrowRel ha hb).mpr ⟨.unit, .inl .unit⟩)
+    obtain rfl := hzero k' hk'
+    exact hk'
+  have hi : (arrowLocation κ a b).CaseTypedAt (rootSite 0) .one :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  have hM : ArrowShape (rootSite 0) (rootSite 1) calFreshOutput := arrowShape_groundSplit
+  refine ⟨hadm, fun n => anchoredInputProbe_count SortOracle.gen rootSite_zero_ne_one hi hM
+    (calFreshOutput_rcShaped ha hb).typed .unit (ks := [0]) (by decide)
+    (fun k => by rw [hadm k, List.mem_singleton]) n, fun y => ?_⟩
+  have hy : IsValue genSignature Fixtures.two y ↔ y = inlTerm unitTerm ∨ y = inrTerm unitTerm := by
+    rw [← mem_genValues_iff, genValues_two]
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+  rw [calFreshOutput_arrowRel ha hb]
+  exact ⟨fun h => hy.mp h.2, fun h => ⟨.unit, hy.mpr h⟩⟩
+
+/-- **Two duplicate closed stars: two stars admit `b`, and they have one output value**
+(calibration; HD4b): `[+i(b), −o(⋆)]` twice at `2 → 1` (`ctxTwiceB`). Its two stars admit
+`inr ⋆` and no other does, so it has exactly two anchored classes there
+(`anchoredInputProbe_count`); its relation sends `inr ⋆` to `⋆` alone. So a branch exists and is
+not unique, and the output is functional. -/
+theorem ctxTwiceB_branches (ha : κ a = some Fixtures.two) (hb : κ b = some .one) :
+    (∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxTwiceB (inrTerm unitTerm)
+        k ↔ k = 0 ∨ k = 1) ∧
+      (∀ n, AnchoredClassCount (arrowLocation κ a b) (rootSite 0) ctxTwiceB (inrTerm unitTerm) n ↔
+        n = 2) ∧
+      ∀ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxTwiceB
+        (inrTerm unitTerm) y ↔ y = unitTerm := by
+  have hdom : ∀ c ∈ [inrTerm unitTerm, inrTerm unitTerm], IsValue genSignature Fixtures.two c ∧
+      InT genSignature ((fun _ _ => none : Term signature → SortCtx genSignature) c) .one
+        unitTerm := fun c hc => by
+    have hc' : c = inrTerm unitTerm := by simpa using hc
+    subst hc'
+    exact ⟨.inr .unit, .unit⟩
+  have hadm : ∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxTwiceB
+      (inrTerm unitTerm) k ↔ k = 0 ∨ k = 1 := fun k => by
+    unfold ctxTwiceB
+    rw [admitsInput_groundSplit_iff ha hb hdom]
+    match k with
+    | 0 => simp
+    | 1 => simp
+    | k + 2 => simp
+  have hi : (arrowLocation κ a b).CaseTypedAt (rootSite 0) Fixtures.two :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  have hM : ArrowShape (rootSite 0) (rootSite 1) ctxTwiceB := arrowShape_groundSplit
+  have hMT : Typed genSignature (arrowLocation κ a b) ctxTwiceB :=
+    typed_groundSplit_two_one ha hb (by simp)
+  refine ⟨hadm, fun n => anchoredInputProbe_count SortOracle.gen rootSite_zero_ne_one hi hM hMT
+    (.inr .unit) (ks := [0, 1]) (by decide) (fun k => by rw [hadm k]; simp) n, fun y => ?_⟩
+  unfold ctxTwiceB
+  rw [arrowRel_groundSplit_iff ha hb hdom, instanceSet_value_iff (τ := .one) .unit]
+  simp
+
+end Branches
+
 end TranscendentalSyntax.MLL.CaseTyped
