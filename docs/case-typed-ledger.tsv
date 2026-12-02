@@ -4114,7 +4114,7 @@ CaseTyped.StarRelates	Experiments.CaseTyped.ContextualCongruence	base	support	S0
 CaseTyped.TwoSidedContextEquiv	Experiments.CaseTyped.ContextualCongruence	base	support	S0.interface	-	7327598315,7327782545,7327471280	target
 CaseTyped.WindowHit	Experiments.CaseTyped.ContextualCongruence	base	support	S0.sequent	-	7327598315,7327782545,7327471280	target
 CaseTyped.WindowHitTwice	Experiments.CaseTyped.ContextualCongruence	base	support	S0.sequent	-	7327598315,7327782545,7327471280	target
-CaseTyped.contextBracketing	Experiments.CaseTyped.ContextualCongruence	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	target
+CaseTyped.contextBracketing	Experiments.CaseTyped.ContextualCongruence	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextCharacterisationShaped	Experiments.CaseTyped.ContextualCongruence	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextCompositesExist	Experiments.CaseTyped.ContextualCongruence	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextRepeatedStar	Experiments.CaseTyped.ContextualCongruence	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
@@ -4126,6 +4126,7 @@ CaseTyped.oneStarArrow	Experiments.CaseTyped.ContextualCongruence	base	support	S
 CaseTyped.sortedAntiUnification	Experiments.CaseTyped.ContextualCongruence	base	generated	G1.rel	S0.*	7327598315	proved
 CaseTyped.CoversOneTwo	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.KeyedJoin	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved
+CaseTyped.KeyedJoin₃	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved
 CaseTyped.PointCover	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PointCover.refl	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.StarRelates.admitsInput	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
@@ -4140,6 +4141,7 @@ CaseTyped.antiUnify_pair	Experiments.CaseTyped.ContextualCongruenceProofs	base	s
 CaseTyped.antiUnify_spec	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.pres	-	-	proved
 CaseTyped.antiUnify_subst_eq	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.pres	-	-	proved
 CaseTyped.arrowRel_iff_exists_starRelates	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.contextBracketing_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextCharacterisationShaped_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextCompositesExist_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextEquiv_of_pointCover	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
@@ -4171,6 +4173,8 @@ CaseTyped.guardSeparation_core	Experiments.CaseTyped.ContextualCongruenceProofs	
 CaseTyped.guardSeparation_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.isAntiUnifier_antiUnify	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.pres	-	-	proved
 CaseTyped.keyedJoin_of_selected	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
+CaseTyped.keyedJoin₃_left	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved
+CaseTyped.keyedJoin₃_right	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved
 CaseTyped.natPairCode	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.pres	-	-	proved
 CaseTyped.natPairCode_inj	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.pres	-	-	proved
 CaseTyped.not_equivC_of_rcShaped_of_not_splitsWellShaped	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.H3c	-	-	proved
@@ -4182,6 +4186,7 @@ CaseTyped.perStarArrow_emptyConstellation	Experiments.CaseTyped.ContextualCongru
 CaseTyped.perStarArrow_groundSplit	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.perStarArrow_oneStarArrow	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.pointCover_composite	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
+CaseTyped.pointCover_of_keyedJoin₃	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved
 CaseTyped.pointCover_of_sameRel_sameGuards	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.rayRef_oneStarArrow	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.rayTyped_patternStar	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.universe	-	-	proved

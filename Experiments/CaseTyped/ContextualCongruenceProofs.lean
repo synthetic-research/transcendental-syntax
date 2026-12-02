@@ -54,6 +54,9 @@ that module is changed here, and no definition is added to it.
   relations are read under their contexts (`perStarArrow_groundSplit`,
   `starRelates_groundSplit_iff`). The fixtures themselves are proved in
   `CaseTyped.ContextualCongruenceCalibration`.
+- *T8, bracketing* (`contextBracketing_holds`): each bracketing of a two-sided composite is a join
+  of the three arrows keyed by flat triples of stars (`KeyedJoin₃`, `keyedJoin₃_left`,
+  `keyedJoin₃_right`), so the two cover each other (`pointCover_of_keyedJoin₃`) and are `≃_c`.
 
 **Source contract.** The statements are `CaseTyped.ContextualCongruence`'s, from the track's brief
 (porter C1, wave 6); its source contract is theirs. The library facts used are named in each
@@ -81,7 +84,10 @@ whether two stars relate one input: `keyedJoin_of_selected`, `equivC_of_pointCov
 `exists_coversOneTwo_of_not_sameGuards` and `guardSeparation_holds`, the last three also by
 classical case distinctions on admission; and T2's and T4's `contextEquiv_of_sameRel_sameGuards`,
 `contextSoundnessShaped_holds`, `not_equivC_of_rcShaped_of_not_splitsWellShaped` and
-`contextCharacterisationShaped_holds`. `pointCover_of_sameRel_sameGuards` uses none. The lemmas on
+`contextCharacterisationShaped_holds`; and T8's `contextBracketing_holds`.
+`pointCover_of_sameRel_sameGuards`, `sameHitting_of_pointCover`, `perStarArrow_groundSplit`,
+`starRelates_groundSplit_iff` and the ternary joins' lemmas (`keyedJoin₃_left`,
+`keyedJoin₃_right`, `pointCover_of_keyedJoin₃`) use none. The lemmas on
 one arrow's stars (`StarRelates`' lemmas,
 `not_splitsWellShaped_of_starRelates`, `rcShaped_of_no_overlap`, `perStarArrow_addCopy`,
 `starRelates_iff_of_typed`, `admitsInput_iff_of_typed` and the one-star arrows') use none.
@@ -1653,5 +1659,163 @@ theorem starRelates_groundSplit_iff (ha : κ a = some A) (hb : κ b = some B)
     (rayRef_groundSplit.mpr ⟨c, hc, .inr ⟨rfl, rfl⟩⟩) (rayTyped_patternStar ha hb hπ ht) x z
 
 end CoverHitting
+
+/-! ## T8: bracketing -/
+
+section Bracketing
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {x a b c : Nat}
+  {X A B C : CaseSort genSignature.Base} {p F h E E' E₁ E₂ : RawConstellation signature}
+
+/-- **`E` is the join of `p`, `F` and `h`, keyed by `trip`** (support; ledger S0.exec; HD3a, #58
+record 7327598315, the compatible key at `n = 3`): each star `o` of `E` relates `x₀` to `z` exactly
+when the stars `(trip o).1` of `p`, `(trip o).2.1` of `F` and `(trip o).2.2` of `h` relate `x₀` to
+some `y`, `y` to some `y'`, and `y'` to `z`; distinct stars of `E` have distinct triples; and every
+triple of stars whose relations meet is the triple of a star of `E`. Both bracketings of a
+two-sided composite have it (`keyedJoin₃_left`, `keyedJoin₃_right`), with flat triples for keys. -/
+def KeyedJoin₃ (κ : Nat → Option (CaseSort genSignature.Base)) (x a b c : Nat)
+    (p F h E : RawConstellation signature) (trip : Nat → Nat × Nat × Nat) : Prop :=
+  (∀ o, Occurs E o → ∀ x₀ z, StarRelates κ x c E o x₀ z ↔
+      ∃ y y', StarRelates κ x a p (trip o).1 x₀ y ∧ StarRelates κ a b F (trip o).2.1 y y' ∧
+        StarRelates κ b c h (trip o).2.2 y' z) ∧
+    (∀ o o', Occurs E o → Occurs E o' → trip o = trip o' → o = o') ∧
+    ∀ i k j x₀ y y' z, StarRelates κ x a p i x₀ y → StarRelates κ a b F k y y' →
+      StarRelates κ b c h j y' z → ∃ o, Occurs E o ∧ trip o = (i, k, j)
+
+/-- **The left bracketing is a ternary join** (support; ledger S0.exec): if `E₁` is the join of `p`
+and `F` under `key₁`, and `E`, a per-star arrow, the join of `E₁` and `h` under `key`, then `E` is
+the join of `p`, `F` and `h` under the flattened key. -/
+theorem keyedJoin₃_left {key₁ key : Nat → Nat × Nat} (hE : PerStarArrow κ x c E)
+    (h₁ : KeyedJoin κ x a b p F E₁ key₁) (h₂ : KeyedJoin κ x b c E₁ h E key) :
+    KeyedJoin₃ κ x a b c p F h E
+      fun o => ((key₁ (key o).1).1, (key₁ (key o).1).2, (key o).2) := by
+  obtain ⟨hrel₁, hinj₁, honto₁⟩ := h₁
+  obtain ⟨hrel, hinj, honto⟩ := h₂
+  have hocc : ∀ o, Occurs E o → Occurs E₁ (key o).1 := fun o ho => by
+    obtain ⟨x₀, z, hr⟩ := exists_starRelates_of_occurs hE ho
+    obtain ⟨y', hy', -⟩ := (hrel o ho x₀ z).mp hr
+    exact hy'.occurs
+  refine ⟨fun o ho x₀ z => ?_, fun o o' ho ho' e => ?_, fun i k j x₀ y y' z hp hF hh => ?_⟩
+  · rw [hrel o ho x₀ z]
+    constructor
+    · rintro ⟨y', h₁', hh⟩
+      obtain ⟨y, hp, hF⟩ := (hrel₁ _ (hocc o ho) x₀ y').mp h₁'
+      exact ⟨y, y', hp, hF, hh⟩
+    · rintro ⟨y, y', hp, hF, hh⟩
+      exact ⟨y', (hrel₁ _ (hocc o ho) x₀ y').mpr ⟨y, hp, hF⟩, hh⟩
+  · have e' : ((key₁ (key o).1).1, (key₁ (key o).1).2, (key o).2) =
+        ((key₁ (key o').1).1, (key₁ (key o').1).2, (key o').2) := e
+    obtain ⟨k₁, k₂₃⟩ := Prod.mk.inj e'
+    obtain ⟨k₂, k₃⟩ := Prod.mk.inj k₂₃
+    exact hinj o o' ho ho'
+      (Prod.ext (hinj₁ _ _ (hocc o ho) (hocc o' ho') (Prod.ext k₁ k₂)) k₃)
+  · obtain ⟨o₁, ho₁, hk₁⟩ := honto₁ i k x₀ y y' hp hF
+    have hr₁ : StarRelates κ x b E₁ o₁ x₀ y' := by
+      refine (hrel₁ o₁ ho₁ x₀ y').mpr ⟨y, ?_, ?_⟩
+      · rw [hk₁]
+        exact hp
+      · rw [hk₁]
+        exact hF
+    obtain ⟨o, ho, hk⟩ := honto o₁ j x₀ y' z hr₁ hh
+    refine ⟨o, ho, ?_⟩
+    show ((key₁ (key o).1).1, (key₁ (key o).1).2, (key o).2) = (i, k, j)
+    rw [hk, hk₁]
+
+/-- **The right bracketing is a ternary join** (support; ledger S0.exec): if `E₂` is the join of
+`F` and `h` under `key₂`, and `E`, a per-star arrow, the join of `p` and `E₂` under `key`, then `E`
+is the join of `p`, `F` and `h` under the flattened key. -/
+theorem keyedJoin₃_right {key₂ key : Nat → Nat × Nat} (hE : PerStarArrow κ x c E)
+    (h₂ : KeyedJoin κ a b c F h E₂ key₂) (h₁ : KeyedJoin κ x a c p E₂ E key) :
+    KeyedJoin₃ κ x a b c p F h E
+      fun o => ((key o).1, (key₂ (key o).2).1, (key₂ (key o).2).2) := by
+  obtain ⟨hrel₂, hinj₂, honto₂⟩ := h₂
+  obtain ⟨hrel, hinj, honto⟩ := h₁
+  have hocc : ∀ o, Occurs E o → Occurs E₂ (key o).2 := fun o ho => by
+    obtain ⟨x₀, z, hr⟩ := exists_starRelates_of_occurs hE ho
+    obtain ⟨y, -, hy⟩ := (hrel o ho x₀ z).mp hr
+    exact hy.occurs
+  refine ⟨fun o ho x₀ z => ?_, fun o o' ho ho' e => ?_, fun i k j x₀ y y' z hp hF hh => ?_⟩
+  · rw [hrel o ho x₀ z]
+    constructor
+    · rintro ⟨y, hp, h₂'⟩
+      obtain ⟨y', hF, hh⟩ := (hrel₂ _ (hocc o ho) y z).mp h₂'
+      exact ⟨y, y', hp, hF, hh⟩
+    · rintro ⟨y, y', hp, hF, hh⟩
+      exact ⟨y, hp, (hrel₂ _ (hocc o ho) y z).mpr ⟨y', hF, hh⟩⟩
+  · have e' : ((key o).1, (key₂ (key o).2).1, (key₂ (key o).2).2) =
+        ((key o').1, (key₂ (key o').2).1, (key₂ (key o').2).2) := e
+    obtain ⟨k₁, k₂₃⟩ := Prod.mk.inj e'
+    obtain ⟨k₂, k₃⟩ := Prod.mk.inj k₂₃
+    exact hinj o o' ho ho'
+      (Prod.ext k₁ (hinj₂ _ _ (hocc o ho) (hocc o' ho') (Prod.ext k₂ k₃)))
+  · obtain ⟨o₂, ho₂, hk₂⟩ := honto₂ k j y y' z hF hh
+    have hr₂ : StarRelates κ a c E₂ o₂ y z := by
+      refine (hrel₂ o₂ ho₂ y z).mpr ⟨y', ?_, ?_⟩
+      · rw [hk₂]
+        exact hF
+      · rw [hk₂]
+        exact hh
+    obtain ⟨o, ho, hk⟩ := honto i o₂ x₀ y z hp hr₂
+    refine ⟨o, ho, ?_⟩
+    show ((key o).1, (key₂ (key o).2).1, (key₂ (key o).2).2) = (i, k, j)
+    rw [hk, hk₂]
+
+/-- **Two ternary joins of the same three arrows cover each other** (support; ledger S0.exec): a
+pair that a star of the first relates is joined through a triple of stars, which is the triple of
+a star of the second, relating the same pair; and two distinct stars of the first have distinct
+triples, so their two stars of the second are distinct. -/
+theorem pointCover_of_keyedJoin₃ {trip trip' : Nat → Nat × Nat × Nat}
+    (hE : KeyedJoin₃ κ x a b c p F h E trip) (hE' : KeyedJoin₃ κ x a b c p F h E' trip') :
+    PointCover κ x c E E' := by
+  obtain ⟨hrel, hinj, -⟩ := hE
+  obtain ⟨hrel', -, honto'⟩ := hE'
+  have one : ∀ {o : Nat} {x₀ z : Term signature}, StarRelates κ x c E o x₀ z →
+      ∃ o', trip' o' = trip o ∧ StarRelates κ x c E' o' x₀ z := by
+    intro o x₀ z hr
+    obtain ⟨y, y', hp, hF, hh⟩ := (hrel o hr.occurs x₀ z).mp hr
+    obtain ⟨o', ho', hk'⟩ := honto' _ _ _ x₀ y y' z hp hF hh
+    refine ⟨o', hk', (hrel' o' ho' x₀ z).mpr ⟨y, y', ?_, ?_, ?_⟩⟩
+    · rw [hk']
+      exact hp
+    · rw [hk']
+      exact hF
+    · rw [hk']
+      exact hh
+  refine ⟨fun o x₀ z hr => ?_, fun o₁ o₂ x₁ z₁ x₂ z₂ hoo g₁ g₂ => ?_⟩
+  · obtain ⟨o', -, hr'⟩ := one hr
+    exact ⟨o', hr'⟩
+  · obtain ⟨o₁', e₁, r₁⟩ := one g₁
+    obtain ⟨o₂', e₂, r₂⟩ := one g₂
+    exact ⟨o₁', o₂', fun e => hoo (hinj o₁ o₂ g₁.occurs g₂.occurs
+      (e₁.symm.trans ((congrArg trip' e).trans e₂))), r₁, r₂⟩
+
+/-- **T8, proved: the two bracketings of a two-sided composite are `≃_c`** (generated; ledger
+G1.comp, given S0.*, S1.wire and L.hMGU; the statement `contextBracketing`): each bracketing's
+composite is a per-star arrow and a ternary join of `p`, `F` and `h` (`keyedJoin_of_selected`
+twice, `keyedJoin₃_left`, `keyedJoin₃_right`), so the two cover each other
+(`pointCover_of_keyedJoin₃`) and are `≃_c` (`equivC_of_pointCover`), for every selected execution
+of each of the four cuts. Under `HMGU` the four exist (`exists_selected_perStar`). The equality
+proved is `≃_c` at `⊢ X^⊥, C`; the flattened keys correspond, and nothing is said of the
+constellations themselves. -/
+theorem contextBracketing_holds : contextBracketing := by
+  intro κ x a b c X A B C hx ha hb hc p F h hp hF hh
+  refine ⟨fun E₁ E E₂ E' hE₁ hE hE₂ hE' => ?_, fun hMGU => ?_⟩
+  · obtain ⟨hp₁, key₁, hk₁⟩ := keyedJoin_of_selected hx ha hb hp hF hE₁
+    obtain ⟨hpE, key, hk⟩ := keyedJoin_of_selected hx hb hc hp₁ hh hE
+    obtain ⟨hp₂, key₂, hk₂⟩ := keyedJoin_of_selected ha hb hc hF hh hE₂
+    obtain ⟨hpE', key', hk'⟩ := keyedJoin_of_selected hx ha hc hp hp₂ hE'
+    have hL := keyedJoin₃_left hpE hk₁ hk
+    have hR := keyedJoin₃_right hpE' hk₂ hk'
+    exact equivC_of_pointCover hx hc hpE hpE' (pointCover_of_keyedJoin₃ hL hR)
+      (pointCover_of_keyedJoin₃ hR hL)
+  · obtain ⟨E₁, hE₁⟩ := exists_selected_perStar hMGU hx ha hb hp hF
+    have hp₁ := (keyedJoin_of_selected hx ha hb hp hF hE₁).1
+    obtain ⟨E, hE⟩ := exists_selected_perStar hMGU hx hb hc hp₁ hh
+    obtain ⟨E₂, hE₂⟩ := exists_selected_perStar hMGU ha hb hc hF hh
+    have hp₂ := (keyedJoin_of_selected ha hb hc hF hh hE₂).1
+    obtain ⟨E', hE'⟩ := exists_selected_perStar hMGU hx ha hc hp hp₂
+    exact ⟨E₁, E, E₂, E', hE₁, hE, hE₂, hE'⟩
+
+end Bracketing
 
 end TranscendentalSyntax.MLL.CaseTyped

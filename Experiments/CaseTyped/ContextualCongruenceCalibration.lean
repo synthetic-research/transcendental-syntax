@@ -43,10 +43,9 @@ classes is stated, and no identity type, higher structure or category.
 
 **Choice.** The three fixture theorems use `Classical.choice`, through
 `CaseTyped.ContextualCongruenceProofs` (`guardSeparatedAt_of_covers`, `contextRepeatedStar_holds`,
-`contextEquiv_of_pointCover`) and through `calCollapseGeneric_rcShaped` and
-`calCollapseSplit_rcShaped`'s relations; so do `calCollapseGeneric_admitsInput` and
-`calCollapseSplit_admitsInput`. The two `rfl` equalities, `perStarArrow_calGenericSplit`,
-`starRelates_calGeneric` and `starRelates_calGenericSplit_out` use none.
+`contextEquiv_of_pointCover`). The seven lemmas on the fixtures' stars use none: the two `rfl`
+equalities, `calCollapseGeneric_admitsInput`, `calCollapseSplit_admitsInput`,
+`perStarArrow_calGenericSplit`, `starRelates_calGeneric` and `starRelates_calGenericSplit_out`.
 
 **Ledger** (plan §4). Scope: base. Calibration, proved: the three fixture theorems (G1.comp;
 `fixtureCollapseGuards_holds` given S0.*, S1.wire and L.hMGU, the other two given S0.* and

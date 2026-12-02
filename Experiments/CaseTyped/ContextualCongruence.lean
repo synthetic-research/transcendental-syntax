@@ -140,10 +140,12 @@ respects?** This module states the candidate answers; it proves none.
   `groundSplit (genValues 2) fun _ => ⋆` is `calCollapseSplit`, by definition
   (`CaseTyped.ContextualCongruenceCalibration` checks both by `rfl`).
 
-**Choice.** No definition here uses `Classical.choice`. The statements that mention a selected
-composite, the pole or `≃_c` depend on it through the library's definitions of executions and
-diagrams; `SameRel`, `SameGuards`, `StarRelates`, `StarHitsWindow`, `WindowHit`, `WindowHitTwice`,
-`SameHitting`, `IsAntiUnifier`, `oneStarArrow` and `sortedAntiUnification` do not.
+**Choice.** `SelectedCompositeExecution` depends on `Classical.choice` in the library, so every
+definition and statement here that mentions a selected composite does: the four context
+equivalences, `GuardSeparatedAt`, every statement but T1, and the three fixtures. `oneStarArrow`,
+`StarRelates`, `SameRel`, `SameGuards`, `StarHitsWindow`, `WindowHit`, `WindowHitTwice`,
+`SameHitting`, `IsAntiUnifier` and `sortedAntiUnification` depend on `propext` and `Quot.sound`
+at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: the definitions (S0.sequent,
 S0.interface, S0.pres). Generated here, each stated here and proved, where it is, in
@@ -489,7 +491,8 @@ def hittingSeparation : Prop :=
           SelectedCompositeExecution b E₁ (oneStarArrow Q unitTerm) E ∧
           SelectedCompositeExecution b E₁' (oneStarArrow Q unitTerm) E')
 
-/-- **T8. Bracketing** (generated, stated; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the
+/-- **T8. Bracketing** (generated, proved in `CaseTyped.ContextualCongruenceProofs`:
+`contextBracketing_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the
 track's brief, T8: "The two-sided composites by either bracketing are ≃_c, for every execution of
 each"): for per-star arrows `p : X → A`, `F : A → B` and `h : B → C` between generated types, with
 or without stars,
