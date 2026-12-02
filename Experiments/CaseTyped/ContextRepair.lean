@@ -18,7 +18,7 @@ with `(γ, y)` in `R_p` and `(y, z)` in `R_M`. It reads the relations `R_p` and 
 `ReachablyFunctional` does, and it is defined apart from branch uniqueness: `ContextOK`, which
 counts the stars of `M` that admit each reached input, implies it and is not implied by it.
 
-**What it proves.** For a case-defined `p : Γ → A` between generated types:
+**What it proves.** Between generated types, for a case-defined `p : Γ → A` unless said otherwise:
 - *Reachable totality at the inputs that `p` reaches* (`reachablyTotal_iff_forall_reached`):
   `ReachablyTotal p M` iff `R_M` relates every `y` with `(γ, y)` in `R_p` to some output, `R_p`
   being total (IC6) and functional (`caseArrow_functional`). This is `ReachablyFunctional`'s
@@ -56,29 +56,35 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
 - *The theorem, packaged* (`extensionalRepair`): with principal unifiers a composite exists; the
   repair's iff; and for every composite, exhaustiveness, functionality, and the comparison with
   every repaired arrow. `HMGU` is a hypothesis of the composite's existence only.
-- *Without functionality, fibre by fibre* (`exists_member_compositeRel_iff`): some member of
-  `⊢ Γ^⊥, B`, which is then R_c-shaped (D1-a), has `R_f = R_M ∘ R_p` iff at every closed value of
-  `Γ` the fibre of `R_M ∘ R_p` is the instance set of one term of `T_B`, an element of DT's
-  `Real⁺(B)`: D1-c for the members (`memberClasses_correspond`) read at the composite relation. So
-  a total relation of a context need not have an R_c-shaped representative: a single pattern must
-  realise each fibre. The calibration decides two contexts with a total, non-functional relation:
-  one whose fibre is #495's anti-diagonal, which no R_c-shaped arrow realises, and one whose fibre
-  a variable realises.
+- *Without functionality, fibre by fibre* (`exists_member_compositeRel_iff`), for any `p` at
+  `Γ → A` and any candidate `M`: some member of `⊢ Γ^⊥, B`, which is then R_c-shaped (D1-a), has
+  `R_f = R_M ∘ R_p` iff at every closed value of `Γ` the fibre of `R_M ∘ R_p` is the instance set
+  of one term of `T_B`, an element of DT's `Real⁺(B)`: D1-c for the members
+  (`memberClasses_correspond`) read at the composite relation. So a total relation of a context
+  need not have an R_c-shaped representative: a single pattern must realise each fibre. The
+  calibration decides two contexts with a total, non-functional relation: one whose fibre is
+  #495's anti-diagonal, which no R_c-shaped arrow realises, and one whose fibre a variable
+  realises.
 - *The observational readings* (`reachablyFunctional_iff_graphAnchored`,
   `reachablyTotal_iff_graphAnchored`, `contextObservations`), for a per-star arrow `M`:
   `ReachablyFunctional p M` iff at each closed value of `Γ` at most one distinct output has an
   anchored witness in HD4b's graph probes of `M` at the input that `p` reaches, and
   `ReachablyTotal p M` iff some output has one, through #510's bridge from an anchored graph
   diagram to `R_M` (`exists_graphAnchoredAt_iff_arrowRel`). The first counts distinct outputs, not
-  witnesses: duplicates at one output are allowed. Stated beside #514's count of complete flat
-  paths, which reads `ContextOK`; the criteria stay separate.
+  witnesses: duplicates at one output are allowed. The second asks nothing of `p`. Stated beside
+  #514's count of complete flat paths, which reads `ContextOK`; the criteria stay separate.
 
 **Source contract.**
 - The review of #516, item 6: "Next: separate the two repairs (HD4e/f, #510 P3). Define reachable
   totality (every closed source input has a reachable candidate output) independently of branch
   uniqueness, and prove that totality + ReachablyFunctional iff existence of a CaseArrow with the
   same composite RELATION, by explicit ground-table realization. This is an extensional repair, not
-  EquivC to the raw composite when ContextOK fails (#516 now proves that impossible)".
+  EquivC to the raw composite when ContextOK fails (#516 now proves that impossible)"; "For
+  nondeterministic fibres, separately test single-pattern realizability (anti-diagonal #495), and
+  do not assume arbitrary total relations admit shaped representatives"; and "A further observation
+  theorem could read reachable functionality via at-most-one distinct output z with an anchored
+  graph witness (not at-most-one graph class: duplicates at the same z are allowed); combine with
+  #514's flat input-path count. Keep both observational criteria separate, not PSh or a new pole".
 - The review of #510, its P3: "extensional repair and HD4f. Failure of ContextOK does not preclude a
   shaped extensional representative. Characterize when the union of reachable fibres is realizable,
   and compare specialization/extensional repair with labelled bundles that retain histories. Do not
@@ -141,9 +147,9 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
 `exists_caseArrow_groundSplit_reachable` and `exists_caseArrow_compositeRel_iff`, through IC6 (the
 ground table's membership, and `R_f`'s totality) and #498's finite choice of the table's outputs;
 by `exists_member_compositeRel_iff`, through D1-a, IC6 and D1-c's realisation
-(`memberClasses_correspond`); and by `reachablyFunctional_iff_graphAnchored`,
-`reachablyTotal_iff_graphAnchored` and `contextObservations`, through the anchored graph probes
-(`exists_graphAnchoredAt_iff_arrowRel`) and #514's flat probe. `ReachablyTotal` uses none.
+(`memberClasses_correspond`); and by `contextObservations`, through #514's flat probe. The rest use
+none: `ReachablyTotal`, and the two readings by graph probes,
+`reachablyFunctional_iff_graphAnchored` and `reachablyTotal_iff_graphAnchored`.
 
 **Ledger** (plan §4). Scope: base. Generated here: `composite_exhaustiveAt_iff_reachablyTotal` and
 `composite_totalFunction_iff_reachable` (G1.comp, given S0.*, S1.wire);
@@ -152,9 +158,9 @@ by `exists_member_compositeRel_iff`, through D1-a, IC6 and D1-c's realisation
 (G1.D4, given S0.*, S1.wire); `extensionalRepair` (G1.D4, given S0.*, S1.wire, L.hMGU);
 `exists_member_compositeRel_iff`, `reachablyFunctional_iff_graphAnchored` and
 `reachablyTotal_iff_graphAnchored` (G1.rel, given S0.*); and `contextObservations` (G1.rel, given
-S0.*, S1.wire); with the HD4 record. Support:
-`ReachablyTotal`, `reachablyTotal_iff_forall_reached` and `reachablyTotal_of_contextOK`
-(S0.sequent, with the HD4 record). Supplied here: nothing.
+S0.*, S1.wire); with the HD4 record. Support: `ReachablyTotal`,
+`reachablyTotal_iff_forall_reached` and `reachablyTotal_of_contextOK` (S0.sequent, with the HD4
+record). Supplied here: nothing.
 
 **Imports.** `CaseTyped.ContextDeterminacy`, for #516 (`ReachablyFunctional`,
 `composite_functional_iff_reachablyFunctional`, `composite_equivC_caseArrow_iff`);
