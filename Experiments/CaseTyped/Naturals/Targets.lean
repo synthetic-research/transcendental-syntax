@@ -357,4 +357,295 @@ claimed, not `~ps`): with `compositionUnitsNat`, IK's K1, "M_c^N is a category" 
 -/
 def compositionAssocNat : Prop := compositionAssocAt natSignature
 
+/-! ## Item 2: exactness at N, N + N, 1 + N, 2 × N and lists over 2, and its failure at N × N -/
+
+/-- **Theorem 2's formula holds at N, N + N, 1 + N, 2 × N and every finite type** (target; ledger
+G3.exact; IF report §1.3, l. 191: "Exact: N, N + N, 1 + N, 2 × N, L2, and every finite sort"; IF
+report ll. 157–166, Theorem 2_N; VIF report ll. 13–16 and l. 86; IF record 7238256438 §2): at
+every site, for every set of points, finite or infinite, `X^⊥⊥` is given by instance sets. By the
+base's `exactness` (proved), each case is condition (iii): no term of the type repeats a variable
+of an infinite sort. -/
+def exactNaturalSorts : Prop :=
+  ∀ o : StableSite,
+    theorem2Formula natSignature sortNat o ∧
+      theorem2Formula natSignature (.sum sortNat sortNat) o ∧
+      theorem2Formula natSignature (.sum .one sortNat) o ∧
+      theorem2Formula natSignature (.prod sortTwo sortNat) o ∧
+      ∀ τ : CaseSort natSignature.Base, FiniteSort natSignature τ → theorem2Formula natSignature τ o
+
+/-- **Theorem 2's formula holds at lists over 2** (target; ledger G3.exact; IF report l. 191 and
+§1.7, l. 330: "It is exact: each term has one L2-position, and only variables of sort 2 are
+shared"; VIF report l. 86 and l. 238). -/
+def exactListsOverTwo : Prop := ∀ o : StableSite, theorem2Formula listTwoSignature sortList o
+
+/-- **Theorem 2's formula fails at N × N** (target; ledger G3.exact; IF report §1.3, l. 192: "Not
+exact: N × N (pair(x, x))"; §1.8 (a), ll. 357–361, SC's counterexample; VIF report l. 31 and ll.
+184–186; IF record §2): at every site there is a set of points of `N × N` whose biorthogonal is not
+given by instance sets. SC's set is the fixture `Fixtures.fixtureDiagonalInClosure`. -/
+def notExactNatPair : Prop :=
+  ∀ o : StableSite, ¬ theorem2Formula natSignature (.prod sortNat sortNat) o
+
+/-! ## Item 3: the split lemma, Lemma L and Result S -/
+
+/-- **The split lemma** (target; ledger G3.PM; IK report §1.2, ll. 174–177, Lemma N1: "A finite set
+of pairwise non-unifiable terms of T_N covers ℕ iff it is split_k = {sⁱ(0) : i < k} ∪ {s^k(y)}";
+IF report l. 142, Lemma R_N: "A split is exhaustive iff it is some D_m"; VIK report l. 24 and
+l. 128): a well-sorted family of pairwise non-unifiable guards of `N` is exhaustive iff it is, up
+to order, the numerals below some `k` and one tail `s^k(y)`. -/
+def splitLemma : Prop :=
+  ∀ G : GuardFamily natSignature, WellSortedFamily natSignature sortNat G →
+    DisjointFamily natSignature G →
+    (ExhaustiveFamily natSignature sortNat G ↔
+      ∃ k y, (G.map Prod.snd).Perm ((List.range k).map numeral ++ [succIter k (.var y)]))
+
+/-- **The realisable sets of N** (target; ledger G3.IC; IF report l. 142, Lemma R_N: "The
+realisable subsets of ℕ are exactly the non-empty finite and cofinite sets"; IF record 7238256438,
+l. 11; VIF report l. 36): a set of values of `N` is `⟦G⟧` for a nonempty disjoint family of guards
+iff it is nonempty and finite or cofinite. -/
+def realisableNat : Prop :=
+  ∀ Y : Term signature → Prop, Realisable natSignature sortNat Y ↔
+    (∀ v, Y v → IsValue natSignature sortNat v) ∧ (∃ v, Y v) ∧
+      ((∃ m, ∀ n, Y (numeral n) → n < m) ∨ ∃ m, ∀ n, m ≤ n → Y (numeral n))
+
+/-- **Lemma L, linearisation** (target; ledger G3.PM; IK report §1.5, ll. 288–295: "In a finite
+exhaustive family of pairwise non-unifiable patterns of τ, no pattern repeats a variable of infinite
+sort"; VIK report l. 19 and §1.1, ll. 53–69, all five steps; IF report l. 193, "IK's Lemma L is a
+corollary" of the exactness theorem): at every type of `M_c^N`. -/
+def linearisation : Prop :=
+  ∀ (τ : CaseSort natSignature.Base) (G : GuardFamily natSignature),
+    WellSortedFamily natSignature τ G → DisjointFamily natSignature G →
+    ExhaustiveFamily natSignature τ G → ∀ g ∈ G, ¬ RepeatsInfiniteVar natSignature g.1 g.2
+
+/-- **Result S, separation at N** (target; ledger G3.PM; IK report §1.2, ll. 179–190: "For
+determinate admissible f and g, possibly partial: f ≃_c g iff f̄ = ḡ as partial functions", with
+TFb's probes for (⇒) and, for (⇐), η-refinement to common guards, expansion of the non-`N`
+variables and the term lemma; VIK report l. 21 and §1.2, ll. 97–116): on R_c-admissible arrows
+between types of `M_c^N`, exhaustive or not, `≃_c` is equality of the computed functions. It is
+`equivCIffRelNat` on the admissible arrows; IK's proof is a different route. -/
+def separationNat : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base),
+    κ a = some A → κ b = some B → ∀ f g, RcAdmissible κ (arrowPlacement a b) f →
+      RcAdmissible κ (arrowPlacement a b) g →
+      (EquivC (arrowLocation κ a b) f g ↔
+        ∀ x y, ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
+          ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)
+
+/-- **The term lemma** (target; ledger G3.PM; IK report l. 188: "terms over N-sorted variables that
+agree on every closed instance are equal. At N positions, s^a(x) and s^b(y) are separated by some
+instance"; VIK report l. 104): two terms of one type, all of whose variables have sort `N`, with
+the same closed instances under every closed sorted substitution, are equal. Result S and the
+uniqueness of the canonical grid form rest on it. -/
+def termLemma : Prop :=
+  ∀ (Γ : SortCtx natSignature) (τ : CaseSort natSignature.Base) (t t' : Term signature),
+    InT natSignature Γ τ t → InT natSignature Γ τ t' →
+    (∀ x, t.HasVar x ∨ t'.HasVar x → Γ x = some sortNat) →
+    (∀ σ, ClosedSorted natSignature Γ σ → Term.subst σ t = Term.subst σ t') → t = t'
+
+/-! ## Item 4: `M_c^N ≅ PM` -/
+
+/-- **`R` is a function of `PM(A, B)`** (support; ledger G3.PM; IK report l. 79: "PM(A, B) is the set
+of functions V_A → V_B given by a finite partition of V_A into instance sets of linear patterns,
+with output terms over each pattern's variables"): finitely many cells, each a linear pattern of `A`
+with an output term of `B` over its variables, the patterns pairwise non-unifiable and covering
+`V_A`; `R` relates each instance of a pattern to the same instance of its output. -/
+def IsPMFunction (A B : CaseSort natSignature.Base) (R : Term signature → Term signature → Prop) :
+    Prop :=
+  ∃ cells : List (SortCtx natSignature × Term signature × Term signature),
+    (∀ c ∈ cells, InT natSignature c.1 A c.2.1 ∧ LinearTerm c.2.1 ∧ InT natSignature c.1 B c.2.2 ∧
+      ∀ x, c.2.2.HasVar x → c.2.1.HasVar x) ∧
+    DisjointFamily natSignature (cells.map fun c => (c.1, c.2.1)) ∧
+    ExhaustiveFamily natSignature A (cells.map fun c => (c.1, c.2.1)) ∧
+    ∀ x y, R x y ↔ ∃ c ∈ cells, ∃ σ, ClosedSorted natSignature c.1 σ ∧
+      Term.subst σ c.2.1 = x ∧ Term.subst σ c.2.2 = y
+
+/-- **K2, `M_c^N ≅ PM`** (target, the image and the objects; ledger G3.PM; IK report l. 78 and §1.5,
+ll. 299–304: "Φ : M_c^N → Set, τ ↦ V_τ, [f] ↦ f̄, is: a functor, by A4; faithful, by S; injective
+on objects: V_τ determines τ. Its image is PM. Image ⊆ PM is Lemma L. PM ⊆ image holds because a PM
+presentation is admissible and exhaustive, hence a member (A1). So M_c^N ≅ PM"; VIK report l. 18,
+"confirmed", and ll. 89–95; IK record 7238107856 §1):
+- *injective on objects*: two types of `M_c^N` with the same values are equal;
+- *image ⊆ PM*: the relation of every case-defined arrow `A → B` is a function of `PM(A, B)`;
+- *PM ⊆ image*: every function of `PM(A, B)` is the relation of a case-defined arrow.
+With `separationNat` (faithful) and `compositionLemmaANat` (the functor), this is IK's isomorphism
+of categories. -/
+def pmAdequacy : Prop :=
+  (∀ τ τ' : CaseSort natSignature.Base,
+      (∀ v, IsValue natSignature τ v ↔ IsValue natSignature τ' v) → τ = τ') ∧
+    ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat)
+      (A B : CaseSort natSignature.Base), κ a = some A → κ b = some B →
+      (∀ f, CaseArrow κ a b f →
+        IsPMFunction A B (ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f)) ∧
+      ∀ R, IsPMFunction A B R → ∃ f, CaseArrow κ a b f ∧
+        ∀ x y, ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔ R x y
+
+/-- **IK's A2, the arrows out of N** (target; ledger G3.PM; IK report §1.2, ll. 192–199: "(a) Every
+arrow is ~ps [sⁱ(0) ↦ b_i (i < k)] ⊎ [s^k(x) ↦ t(x)], with b_i ∈ V_B and vars(t) ⊆ {x}. This
+follows from N1, determinacy and typing"; IK record §1, "a head of k constants followed by one tail
+s^k(x) ↦ t(x)"; VIK report l. 24, "N1 and A2 … confirmed"): every case-defined arrow `N → B`
+computes `k` constants followed by one tail `k + n ↦ t(n)`, `t` a term of `B` over one variable of
+sort `N`. Stated on the relation, not up to `~ps`: a member may carry pads in its arrow stars, which
+`~ps` counts (see the reading choices). B4's J1.6 and the hom-sets `M(N, F)` (eventually constant)
+and `M(N, N)` (eventually constant or a translation) follow. -/
+def arrowsOutOfNat : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (B : CaseSort natSignature.Base),
+    κ a = some sortNat → κ b = some B → ∀ f, CaseArrow κ a b f →
+      ∃ (k : Nat) (heads : Nat → Term signature) (Γ : SortCtx natSignature) (t : Term signature),
+        (∀ i, i < k → IsValue natSignature B (heads i)) ∧ Γ 0 = some sortNat ∧
+        InT natSignature Γ B t ∧ (∀ x, t.HasVar x → x = 0) ∧
+        ∀ x z, ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x z ↔
+          (∃ i, i < k ∧ x = numeral i ∧ z = heads i) ∨
+            ∃ n, x = numeral (k + n) ∧ z = Term.subst (fun _ => numeral n) t
+
+/-! ## Item 5: Kleene's closed form -/
+
+/-- **`v` lies in `U_X`**, the union of the instance sets of `X`'s points (support; ledger
+G3.Kleene; IF report l. 19: "U_X := ⋃_{x∈X} ⟦x⟧"). -/
+def CoversValue (S : SortSignature) (X : SortCtx S → Term signature → Prop) (v : Term signature) :
+    Prop :=
+  ∃ Γ x, X Γ x ∧ InstanceSet S Γ x v
+
+/-- **φ's formula** (target; ledger G3.Kleene; IF report ll. 201–205: "For every W ⊆ T_N:
+({z} ∪ s(W))^⊥⊥ = {z} ∪ s(W^⊥⊥) ∪ (Var iff U_W = ℕ)", by Theorem 2_N; IF report l. 30; VIF report
+§1.2, ll. 91–94, confirmed): `φ(W)` holds `z`, the successors of `W^⊥⊥`, and the generic point
+exactly when `W`'s instance sets cover every number. -/
+def phiFormula : Prop :=
+  ∀ (o : StableSite) (W : SortCtx natSignature → Term signature → Prop),
+    (∀ Γ w, W Γ w → InT natSignature Γ sortNat w) →
+    ∀ Γ t, InT natSignature Γ sortNat t →
+      (phi o W Γ t ↔ t = zeroTerm ∨
+        (∃ t', t = succTerm t' ∧ pointClosure natSignature sortNat o W Γ t') ∨
+        ((∃ y, t = .var y) ∧ ∀ n, CoversValue natSignature W (numeral n)))
+
+/-- **φ preserves non-empty joins** (target; ledger G3.Kleene; IF report l. 34 and l. 209: "φ(⊔D) =
+⊔φ(D) for every non-empty family D in 𝔅_N", Pavaux's Prop 25 analogue; VIF report ll. 96–99, which
+notes that it fails for the empty family): the join in `𝔅_N` is the closure of the union. -/
+def phiContinuous : Prop :=
+  ∀ (o : StableSite) (D : (SortCtx natSignature → Term signature → Prop) → Prop),
+    (∃ X, D X) → (∀ X, D X → IsPointBehaviour natSignature sortNat o X) →
+    ∀ Γ t, phi o (pointClosure natSignature sortNat o (fun Γ' w => ∃ X, D X ∧ X Γ' w)) Γ t ↔
+      pointClosure natSignature sortNat o (fun Γ' w => ∃ X, D X ∧ phi o X Γ' w) Γ t
+
+/-- **φ is TFa's sum `1 + X`, transported along `fold`** (target; ledger G3.Kleene; IF report l. 29
+and ll. 196–198: "fold … maps instance sets to instance sets, and realisable sets onto realisable
+sets … So fold transports point behaviours: φ(X) = fold((inl T_1 ∪ inr X)^⊥⊥), up to ≃_c"; VIF
+report l. 95): a point of `N` is in `φ(X)` iff its instance set is the image under `fold` of the
+instance set of a member of `(inl T_1 ∪ inr X)^⊥⊥` at `{o : 1 + N}`. "Up to `≃_c`" is read by
+instance sets, the equality of points (IC4). -/
+def phiFoldTransport : Prop :=
+  ∀ (o : StableSite) (X : SortCtx natSignature → Term signature → Prop),
+    (∀ Γ t, X Γ t → InT natSignature Γ sortNat t) →
+    ∀ Γ t, InT natSignature Γ sortNat t →
+      (phi o X Γ t ↔ ∃ Γ' u, pointClosure natSignature (.sum .one sortNat) o (inlOrInr X) Γ' u ∧
+        ∀ v, InstanceSet natSignature Γ t v ↔ ∃ c, InstanceSet natSignature Γ' u c ∧ FoldsTo c v)
+
+/-- **Kleene's stages from `∅`** (target; ledger G3.Kleene; IF report l. 35 and l. 212, Theorem K:
+"φⁿ(∅) = {sᵏ(z) : k < n}"; VIF report l. 20 and ll. 100–102, computed for n ≤ 6): the `n`-th stage
+is the numerals below `n`. -/
+def kleeneStages : Prop :=
+  ∀ (o : StableSite) (n : Nat) (Γ : SortCtx natSignature) (t : Term signature),
+    phiIter o (fun _ _ => False) n Γ t ↔ ∃ k, k < n ∧ t = numeral k
+
+/-- **Kleene's closed form** (target; ledger G3.Kleene; IF report l. 36 and ll. 212–213, Theorem K:
+"(⋃φⁿ(∅))^⊥⊥ = T_N = lfp φ. The closure adds exactly {sⁿ(y) : n ≥ 0}"; IF record §1; VIF report
+l. 20; P3 synthesis 7238924693 §1): the closure of the union of the stages is all of `T_N`, and
+what it adds to the numerals is exactly the partial and generic points `sⁿ(y)`. -/
+def kleeneClosure : Prop :=
+  ∀ (o : StableSite) (Γ : SortCtx natSignature) (t : Term signature),
+    (pointClosure natSignature sortNat o (fun Γ' w => ∃ n, phiIter o (fun _ _ => False) n Γ' w) Γ t ↔
+        InT natSignature Γ sortNat t) ∧
+      ((pointClosure natSignature sortNat o
+            (fun Γ' w => ∃ n, phiIter o (fun _ _ => False) n Γ' w) Γ t ∧
+          ¬ ∃ n, phiIter o (fun _ _ => False) n Γ t) ↔
+        ∃ n y, Γ y = some sortNat ∧ t = succIter n (.var y))
+
+/-- **`T_N` is φ's only pre-fixed point** (target; ledger G3.Kleene; IF report l. 37 and l. 214: "If
+φ(X) ⊆ X, then Bas_N ⊆ X, so T_N ⊆ X. Hence T_N is the only pre-fixed point and the only fixed
+point"; F4, l. 64, "lfp = gfp = T_N in 𝔅_N"; VIF report l. 20 and l. 100): in the lattice `𝔅_N`
+of point behaviours. So `T_N` is also the only fixed point, and `lfp φ = gfp φ = T_N` there. Not in
+the lattice of all behaviours at `{o}` (IF report l. 315, with VIF's repair, l. 232). -/
+def kleeneUniquePrefixedPoint : Prop :=
+  ∀ (o : StableSite) (X : SortCtx natSignature → Term signature → Prop),
+    IsPointBehaviour natSignature sortNat o X → (∀ Γ t, phi o X Γ t → X Γ t) →
+      ∀ Γ t, X Γ t ↔ InT natSignature Γ sortNat t
+
+/-- **From the generic seed, no closure is needed** (target; ledger G3.Kleene; IF report ll. 45–48
+and ll. 242–245: "{v}^⊥⊥ = {t : ⟦t⟧ = ℕ} = {v}; φⁿ({v}) = {sᵏ(z) : k < n} ∪ {sᵏ(y) : k ≤ n}, and
+each iterate is exhaustive; the union is T_N, the top"; VIF report l. 23 and l. 115): `{v}` is
+closed, the stages from it are explicit, and their union is already `T_N`. This is where Pavaux's
+Theorem 30 holds (IF report l. 45); from `∅` it fails (`kleeneClosure`). -/
+def kleeneFromGeneric : Prop :=
+  ∀ o : StableSite,
+    (∀ Γ t, pointClosure natSignature sortNat o genericSeed Γ t ↔ genericSeed Γ t) ∧
+      (∀ n Γ t, phiIter o genericSeed n Γ t ↔ (∃ k, k < n ∧ t = numeral k) ∨
+        ∃ k y, k ≤ n ∧ Γ y = some sortNat ∧ t = succIter k (.var y)) ∧
+      ∀ Γ t, InT natSignature Γ sortNat t → ∃ n, phiIter o genericSeed n Γ t
+
+/-- **The tail criterion** (target; ledger G3.Kleene; IF report l. 49 and §1.5 (c), l. 252: "For
+any increasing chain (A_n) in 𝔅_N, with A = ⋃A_n: A ∈ 𝔅_N iff, for every m with ↑m ⊆ U_A and some
+member's instance set inside ↑m, ↑m ⊆ U_{A_n} for some n"; VIF report l. 24 and ll. 119–122, both
+directions): the exact R_c⁺ replacement of Pavaux's Theorem 30 at N. -/
+def tailCriterion : Prop :=
+  ∀ (o : StableSite) (A : Nat → SortCtx natSignature → Term signature → Prop),
+    (∀ n, IsPointBehaviour natSignature sortNat o (A n)) → (∀ n Γ t, A n Γ t → A (n + 1) Γ t) →
+    (IsPointBehaviour natSignature sortNat o (fun Γ t => ∃ n, A n Γ t) ↔
+      ∀ m, (∀ k, m ≤ k → ∃ n, CoversValue natSignature (A n) (numeral k)) →
+        (∃ n Γ x, A n Γ x ∧ ∀ v, InstanceSet natSignature Γ x v → ∃ k, m ≤ k ∧ v = numeral k) →
+        ∃ n, ∀ k, m ≤ k → CoversValue natSignature (A n) (numeral k))
+
+/-- **A list spine** `cons(t₁, …, cons(t_k, e))` (support; ledger G3.Kleene; IF report l. 329). -/
+def spine : List (Term signature) → Term signature → Term signature
+  | [], e => e
+  | a :: ts, e => consTerm a (spine ts e)
+
+/-- **The generic seed `{w}` of lists** (support; ledger G3.Kleene; IF report l. 334). -/
+def listGenericSeed : SortCtx listTwoSignature → Term signature → Prop :=
+  fun Γ t => ∃ w, t = .var w ∧ Γ w = some sortList
+
+/-- **Kleene's stages for lists over 2** (target; ledger G3.Kleene; IF report l. 72 and l. 331:
+"φ_Lⁿ(∅) is the closed-spine terms of length < n, correlated ones included: x:x:[] enters at
+n = 3"; VIF report l. 238, every stage checked for n ≤ 3): the `n`-th stage is the spines ending in
+`nil` with fewer than `n` heads, the heads any terms of `T_2`, shared variables included. -/
+def listsKleeneStages : Prop :=
+  ∀ (o : StableSite) (n : Nat) (Γ : SortCtx listTwoSignature) (t : Term signature),
+    phiListIter o (fun _ _ => False) n Γ t ↔
+      ∃ ts : List (Term signature), ts.length < n ∧
+        (∀ a ∈ ts, InT listTwoSignature Γ sortTwo a) ∧ t = spine ts nilTerm
+
+/-- **Kleene's closed form for lists over 2** (target; ledger G3.Kleene; IF report l. 73 and
+ll. 332–333: "The union is the closed-spine terms. Its closure is T_{L2}: it adds exactly the
+open-ended spines"): the closure of the stages' union is `T_{L2}`, and it adds exactly the spines
+ending in a variable of sort `L2`, the analogue of Pavaux's ✠-ended lists. -/
+def listsKleeneClosure : Prop :=
+  ∀ (o : StableSite) (Γ : SortCtx listTwoSignature) (t : Term signature),
+    (pointClosure listTwoSignature sortList o
+        (fun Γ' w => ∃ n, phiListIter o (fun _ _ => False) n Γ' w) Γ t ↔
+      InT listTwoSignature Γ sortList t) ∧
+    ((pointClosure listTwoSignature sortList o
+          (fun Γ' w => ∃ n, phiListIter o (fun _ _ => False) n Γ' w) Γ t ∧
+        ¬ ∃ n, phiListIter o (fun _ _ => False) n Γ t) ↔
+      ∃ (ts : List (Term signature)) (w : Nat), (∀ a ∈ ts, InT listTwoSignature Γ sortTwo a) ∧
+        Γ w = some sortList ∧ t = spine ts (.var w))
+
+/-- **For lists over 2, from the generic seed no closure is needed** (target; ledger G3.Kleene; IF
+report l. 74 and l. 334: "From {w}. φ_L({w}) = {w, [], a:w, b:w, x:w}, and the union is T_{L2} with
+no closure needed"; VIF report l. 238): every term of `T_{L2}` is in some stage from `{w}`. -/
+def listsKleeneFromGeneric : Prop :=
+  ∀ (o : StableSite) (Γ : SortCtx listTwoSignature) (t : Term signature),
+    InT listTwoSignature Γ sortList t → ∃ n, phiListIter o listGenericSeed n Γ t
+
+/-- **TFa's sum formula at N + N** (target; ledger G3.IC; IF report l. 75 and §1.7, l. 342: "TFa's
+sum formula holds for all G, H ∈ 𝔅_N: (inl G ∪ inr H)^⊥⊥ = inl G ∪ inr H ∪ (Var iff U_G = U_H =
+ℕ)"; VIF report l. 41 and l. 239, 30 random pairs): for point behaviours `G` and `H` of `N` at
+`{o}`, the closure of their injections at `{o : N + N}` adds only the generic point, and only when
+both cover every number. -/
+def sumFormulaNatNat : Prop :=
+  ∀ (o : StableSite) (G H : SortCtx natSignature → Term signature → Prop),
+    IsPointBehaviour natSignature sortNat o G → IsPointBehaviour natSignature sortNat o H →
+    ∀ Γ t, pointClosure natSignature (.sum sortNat sortNat) o
+        (fun Γ' u => (∃ g, G Γ' g ∧ u = inlTerm g) ∨ ∃ h, H Γ' h ∧ u = inrTerm h) Γ t ↔
+      InT natSignature Γ (.sum sortNat sortNat) t ∧
+        ((∃ g, G Γ g ∧ t = inlTerm g) ∨ (∃ h, H Γ h ∧ t = inrTerm h) ∨
+          ((∃ y, t = .var y) ∧ (∀ n, CoversValue natSignature G (numeral n)) ∧
+            ∀ n, CoversValue natSignature H (numeral n)))
+
 end TranscendentalSyntax.MLL.CaseTyped.Naturals
