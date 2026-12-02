@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.Naturals.Conservativity
+import Experiments.CaseTyped.Naturals.Constructors
 import Experiments.CaseTyped.Members
 import Experiments.CaseTyped.ErasureInvariance
 
@@ -46,7 +47,9 @@ erasure `~E` (`LocalisedStellar.erasePlain`, `forgetSite`). The rest uses none.
 theorems above (G3.IC, proved). Support, proved: `noGenCtor_ctorTerm`, `noGenCtor_zeroTerm`,
 `noGenCtor_succTerm`, `typed_oneRay_r00` and `not_inTWith_one_baseSymbol` (S0.universe, S0.sorts).
 
-**Imports.** `CaseTyped.Naturals.Conservativity` (`conservativeVerdicts_at`); `CaseTyped.Members`,
+**Imports.** `CaseTyped.Naturals.Conservativity` (`conservativeVerdicts_at`);
+`CaseTyped.Naturals.Constructors`, for N's values and constructors (`isValue_zeroTerm`,
+`inTWith_succTerm`, `zeroTerm_ne_succTerm`); `CaseTyped.Members`,
 for `not_shadowClassCount_one_of_isolated`, and through it `CaseTyped.Roles` (the one-edge diagram
 of a point and a consumer, `pointConsumerDiagram`, `shadowEquiv_pointConsumerDiagram`,
 `h3c_point_consumer`, `partnerC_point_consumer`, `psh_point_discardStar`, `typed_point`,
@@ -135,23 +138,11 @@ private theorem plainTerm_zeroTerm : PlainTerm zeroTerm :=
 private theorem plainTerm_succZero : PlainTerm (succTerm zeroTerm) :=
   plainTerm_ctorTerm plainTerm_zeroTerm
 
-private theorem zeroTerm_ne_succTerm : zeroTerm ≠ succTerm zeroTerm :=
-  ctorTerm_ne_of_ne (six_le_baseSymbol _) (by decide)
-
-private theorem isValue_zero : IsValue natSignature sortNat zeroTerm :=
-  InTWith.base (S := natSignature) (c := NatCtor.zero) fun i => i.elim0
-
-private theorem isValue_succ {t : Term signature} (h : IsValue natSignature sortNat t) :
-    IsValue natSignature sortNat (succTerm t) :=
-  InTWith.base (S := natSignature) (c := NatCtor.succ) fun
-    | ⟨0, _⟩ => h
-    | ⟨_ + 1, hn⟩ => absurd hn (by simp [natSignature])
-
 private theorem ground_zeroTerm : Term.Ground zeroTerm :=
-  ground_of_isValue isValue_zero
+  ground_of_isValue isValue_zeroTerm
 
 private theorem ground_succZero : Term.Ground (succTerm zeroTerm) :=
-  ground_of_isValue (isValue_succ isValue_zero)
+  ground_of_isValue (inTWith_succTerm isValue_zeroTerm)
 
 /-- **`[−r(z)]`, `[+r(x)]` and `[+r(s(z))]` are typed at `{r}`, in the base and in N's signature**
 (calibration; ledger G3.IC): an R00 payload is plain, with no sorted variable and no generated
@@ -190,7 +181,7 @@ theorem r00Code_links :
     rcases hc with ⟨τ, -, hτ⟩ | hu
     · cases hτ
     · obtain ⟨α, hα⟩ := (LocalisedStellar.unifiable_ground_iff ground_succZero).mp hu
-      exact zeroTerm_ne_succTerm ((Term.subst_of_ground ground_zeroTerm α).symm.trans hα)
+      exact zeroTerm_ne_succTerm _ ((Term.subst_of_ground ground_zeroTerm α).symm.trans hα)
 
 /-- **`[−r(z)]` passes `[+r(x)]`** (support; ledger G3.IC): the one-edge diagram, as for `ε`
 (`psh_point_discardStar`), here at an R00 site. -/
