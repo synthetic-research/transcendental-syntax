@@ -142,7 +142,9 @@ whether every verdict at `{i : N, o : N}` is decidable.
 each docstring naming its proof: `conservativeVerdicts`, `conservativeEquivC` and
 `conservativeArrows`, for every sort signature, in `CaseTyped.Naturals.Conservativity`;
 `equivCIffRelNat`, `copyLawNat` and `copyLawExecutionsNat`, in `CaseTyped.Naturals.Instances`, by
-the base's proofs for every signature through N's sort oracle and code.
+the base's proofs for every signature through N's sort oracle and code; and `copointsNat`,
+`typeMembersNat` and `memberIffExhaustiveNat`, in `CaseTyped.Naturals.InternalCompletenessAt`, by
+the base's proofs restated over any signature with a value of each sort.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -280,7 +282,8 @@ def copointsAt (S : SortSignature) : Prop :=
 /-- (support; ledger G3.IC) `copoints` is `copointsAt` at the generated types. -/
 theorem copoints_eq_copointsAt : copoints = copointsAt genSignature := rfl
 
-/-- **IC2 at N, the co-points** (target; ledger G3.IC; IK report §1.0, l. 137, at every type of
+/-- **IC2 at N, the co-points** (target, proved in `CaseTyped.Naturals.InternalCompletenessAt`:
+`copointsNat_holds`; ledger G3.IC; IK report §1.0, l. 137, at every type of
 `M_c^N`: "The co-points are ∅, the total consumers and the exhaustive disjoint splits. A blank star
 is impossible, because every guard has a closed instance"; IF report l. 82–83 and §1.2, ll.
 152–154, at N: "∅ and the exhaustive splits D_m … Up to ≃_c there are two: ∅ and ε"; VIF report
@@ -299,7 +302,9 @@ def typeMembersAt (S : SortSignature) : Prop :=
 /-- (support; ledger G3.IC) `typeMembers` is `typeMembersAt` at the generated types. -/
 theorem typeMembers_eq_typeMembersAt : typeMembers = typeMembersAt genSignature := rfl
 
-/-- **IC1 and G1 at N, the members of a type** (target; ledger G3.IC; IK report §1.0, l. 138, at
+/-- **IC1 and G1 at N, the members of a type** (target, proved in
+`CaseTyped.Naturals.InternalCompletenessAt`: `typeMembersNat_holds`; ledger G3.IC; IK report §1.0,
+l. 138, at
 every type of `M_c^N`: "Bas_τ^⊥⊥ = {[−ℓ(t)] : t ∈ T_τ}"; IF report ll. 79–80 and l. 149, at N:
 "Bas_N^⊥⊥ = T_N, with the generic and partial points. Every member of every non-empty X^⊥⊥ is a
 single-star point"; IF report l. 382, at N × N, "with the correlated points"; VIF report l. 35):
@@ -332,7 +337,9 @@ types. -/
 theorem memberIffExhaustive_eq_memberIffExhaustiveAt :
     memberIffExhaustive = memberIffExhaustiveAt genSignature := rfl
 
-/-- **IK's A1, member iff exhaustive, at N** (target; ledger G3.IC; IK report l. 44 and §1.1,
+/-- **IK's A1, member iff exhaustive, at N** (target, proved in
+`CaseTyped.Naturals.InternalCompletenessAt`: `memberIffExhaustiveNat_holds`; ledger G3.IC; IK report
+l. 44 and §1.1,
 ll. 146–161: "For all types A and B of M_c^N, an admissible arrow is a member of ⊢ A^⊥, B iff it
 is exhaustive … No step uses the size of V_A or V_B"; VIK report l. 23; IF report l. 386 at
 N × N): IC6 at every pair of types of `M_c^N`. -/
