@@ -1616,6 +1616,19 @@ theorem pairing_caseArrow_arrowTyping (hf : CaseArrow (arrowTyping A B) 0 1 f)
             g x e₂ :=
   pairing_caseArrow rfl rfl hf rfl rfl hg rfl rfl hP
 
+/-- **Witness independence at the fixed typing** (generated; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire): `pairing_congr` at `arrowTyping A B`, `arrowTyping A C` and
+`arrowTyping A (B × C)`: for case-defined `f ≃_c f'` and `g ≃_c g'`, every pairing execution of
+`f` and `g` is `≃_c` to every pairing execution of `f'` and `g'`. -/
+theorem pairing_congr_arrowTyping {f' g' P' : RawConstellation signature}
+    (hf : CaseArrow (arrowTyping A B) 0 1 f) (hf' : CaseArrow (arrowTyping A B) 0 1 f')
+    (hg : CaseArrow (arrowTyping A C) 0 1 g) (hg' : CaseArrow (arrowTyping A C) 0 1 g')
+    (hff : EquivC (arrowLocation (arrowTyping A B) 0 1) f f')
+    (hgg : EquivC (arrowLocation (arrowTyping A C) 0 1) g g') (hP : PairingExecution 0 f g P)
+    (hP' : PairingExecution 0 f' g' P') :
+    EquivC (arrowLocation (arrowTyping A (.prod B C)) 0 1) P P' :=
+  pairing_congr rfl rfl hf hf' rfl rfl hg hg' rfl rfl hff hgg hP hP'
+
 /-- **Pairings exist, with principal unifiers** (generated; ledger G1.comp, given S0.*, S1.syntax,
 S1.wire and L.hMGU): for case-defined `f : A → B` and `g : A → C` at the fixed typing, an `f × g`,
 an execution of its cut against `Diag_A` for every `f × g`, and so a pairing execution
