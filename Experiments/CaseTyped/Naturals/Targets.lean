@@ -20,7 +20,8 @@ an initial object; Theorem U", 7240184179 l. 74).
 1. *Conservativity, and the base theorems at N by instance.*
    - `conservativeVerdicts`, `conservativeEquivC` (G3.IC) and `conservativeArrows` (G3.PM): adding
      N, or lists over 2, changes no pair verdict, no `≃_c` and no member or case-defined arrow at
-     the generated types and R00 sites (IF report ll. 423–439; IK report ll. 443–451).
+     the generated types and R00 sites (IF report ll. 423–439; IK report ll. 443–451). All three
+     are proved, for every signature, in `CaseTyped.Naturals.Conservativity`.
    - At every type of `M_c^N`, the base's generated-type targets, each through its statement over a
      signature (`…At`), whose generated instance is the base target by `rfl`: the co-points
      `copointsNat`, the members `typeMembersNat` and IC6 `memberIffExhaustiveNat` (G3.IC); D1-a
@@ -137,9 +138,13 @@ whose selected witnesses are the fixtures; the comparisons with Pavaux, Locus So
 the regime) and F4's degenerate patterns (`ν = μ`, `μX.X`); IK's open problems, and VIK's question
 whether every verdict at `{i : N, o : N}` is decidable.
 
-**What is not claimed.** That any target or fixture holds: they are statements for review. The
-fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs will
-check. DG's Theorem D, Corollary D′ and Proposition F are P4's (`M^rec`), not P3's.
+**Proved elsewhere**, in P3's first proof wave (the review of #506's order: conservativity first),
+each docstring naming its proof: `conservativeVerdicts`, `conservativeEquivC` and
+`conservativeArrows`, for every sort signature, in `CaseTyped.Naturals.Conservativity`.
+
+**What is not claimed.** That any other target or fixture holds: they are statements for review.
+The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
+will check. DG's Theorem D, Corollary D′ and Proposition F are P4's (`M^rec`), not P3's.
 
 **Choice.** No definition here chooses anything. Thirty-five declarations depend on
 `Classical.choice` through the base definitions they mention: `WiredCutExecution` (R00's
@@ -151,18 +156,18 @@ their `rfl` instances and their N-targets; `IsoArrows`, `foldIsIso`, `isomorphic
 `notIsomorphicNat`, `distributiveNat`, `productsNat` and `coproductsNat`; and
 `Fixtures.fixtureFreshThenPred`. The others use at most `propext` and `Quot.sound`.
 
-**Ledger** (plan §4). Scope: naturals. Targets (kind target, lean target): items 1–8 and 10 above,
-under G3.Kleene, G3.IC, G3.exact, G3.PM, G3.noinit and G3.U, each with the supplied ids it rests on
-(S0.*, S1.*, L.hMGU, S3.N, S3.grid, S3.phi). G3.noinit's two results are told apart: the initial
-object (IK's K3), `noInitialObject` with its support `IsInitialType`, and the initial algebra (IK's
-K5), `parityNoMember` with its support `valueA`, `valueB` and `parityGraph`. Support: the
-statements over a signature (`…At`), the
-lifts of the generated types (`liftGenSort`, `liftGenLocation`, `liftGenAtoms`) and the
-conservativity shapes, `IsPMFunction`, `CoversValue`, `spine`, `listGenericSeed`, `IsoArrows`,
-`IsInitialType`, `HasAtLeast`, `valueA`, `valueB`, `parityGraph`, `tFixTest`, `HasClosedWalk`, VIK's
-machine and its encoding, and `IsPMTranspose`, `IsPMExponential` and `HasPMExponential`; the twelve
-`rfl` instances are proved. Calibrations: the fixtures and their data. Supplied here: nothing.
-Generated here: nothing.
+**Ledger** (plan §4). Scope: naturals. Targets (kind target; lean target, or proved for those listed
+under "Proved elsewhere"): items 1–8 and 10 above, and `semanticDeterminacyNat`, under G3.Kleene,
+G3.IC, G3.exact, G3.PM, G3.noinit and G3.U, each with the supplied ids it rests on (S0.*, S1.*,
+L.hMGU, S3.N, S3.grid, S3.phi). G3.noinit's two results are told apart: the initial object (IK's
+K3), `noInitialObject` with its support `IsInitialType`, and the initial algebra (IK's K5),
+`parityNoMember` with its support `valueA`, `valueB` and `parityGraph`. Support: the statements
+over a signature (`…At`), the lifts of the generated types (`liftGenSort`, `liftGenLocation`,
+`liftGenAtoms`) and the conservativity shapes, `IsPMFunction`, `CoversValue`, `spine`,
+`listGenericSeed`, `IsoArrows`, `IsInitialType`, `HasAtLeast`, `valueA`, `valueB`, `parityGraph`,
+`tFixTest`, `HasClosedWalk`, VIK's machine and its encoding, and `IsPMTranspose`,
+`IsPMExponential` and `HasPMExponential`; the twelve `rfl` instances are proved. Calibrations: the
+fixtures and their data. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Naturals.Grid` (S3.grid) and `CaseTyped.Naturals.Formation` (S3.phi), and
 through them `CaseTyped.Naturals.Sorts` (S3.N); `CaseTyped.Targets`, the base's targets (for their
@@ -219,7 +224,8 @@ def ConservativeArrows (S : SortSignature) : Prop :=
     (arrowSequent (liftGenAtoms S κ) a b f ↔ arrowSequent κ a b f) ∧
       (CaseArrow (liftGenAtoms S κ) a b f ↔ CaseArrow κ a b f)
 
-/-- **Conservativity, the verdicts** (target; ledger G3.IC; IF report §1.11, ll. 423–426: "With
+/-- **Conservativity, the verdicts** (target, proved in `CaseTyped.Naturals.Conservativity`:
+`conservativeVerdicts_holds`; ledger G3.IC; IF report §1.11, ll. 423–426: "With
 sorted constructors, a typed constellation at finite-type or R00 sites contains no N- or
 L2-position … So verdicts and ≃_c on the finite types are unchanged"; IK report §1.9, ll. 443–444;
 VIF report §1.8, ll. 241–244; VIK report l. 40 and ll. 230–231): adding N, or lists over 2, to the
@@ -230,14 +236,16 @@ unlike conservativity over R00 (plan §1.2 (f)), no fragment of the payloads nee
 def conservativeVerdicts : Prop :=
   ConservativeVerdicts natSignature ∧ ConservativeVerdicts listTwoSignature
 
-/-- **Conservativity, `≃_c`** (target; ledger G3.IC; IF report l. 106 and ll. 425–426; IK report
+/-- **Conservativity, `≃_c`** (target, proved in `CaseTyped.Naturals.Conservativity`:
+`conservativeEquivC_holds`; ledger G3.IC; IF report l. 106 and ll. 425–426; IK report
 l. 112, "On finite types, verdicts and ≃_c are unchanged"): stated apart from the verdicts, as the
 review of #477 asks of conservativity claims ("Equality of whole orthogonals or of contextual
 equivalences is a separate claim"). -/
 def conservativeEquivC : Prop :=
   ConservativeEquivC natSignature ∧ ConservativeEquivC listTwoSignature
 
-/-- **Conservativity, the arrows** (target; ledger G3.PM; IK report §1.9, l. 445: "M_c^gen is the
+/-- **Conservativity, the arrows** (target, proved in `CaseTyped.Naturals.Conservativity`:
+`conservativeArrows_holds`; ledger G3.PM; IK report §1.9, l. 445: "M_c^gen is the
 full subcategory of M_c^N on the finite types, with the same hom-sets, ≃_c and composition. So
 M_c^gen ≃ FinSet_{≠∅} is unchanged"; IF report l. 426; VIK report l. 40): the members of `⊢ A^⊥, B`
 and the case-defined arrows between generated types are the same in both signatures. With

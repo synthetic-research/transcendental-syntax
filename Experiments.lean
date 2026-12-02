@@ -44,6 +44,7 @@ import Experiments.CaseTyped.Naturals.Sorts
 import Experiments.CaseTyped.Naturals.Grid
 import Experiments.CaseTyped.Naturals.Formation
 import Experiments.CaseTyped.Naturals.Targets
+import Experiments.CaseTyped.Naturals.Conservativity
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
