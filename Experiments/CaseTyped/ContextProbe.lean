@@ -77,9 +77,10 @@ admits, between generated types:
   internal contextual judgement, comprehension or dependent formation. `ContextOK` stays the
   external predicate of `CaseTyped.ContextSpecialization`; this module reads it off an interaction
   and does not redefine it. No new unification or execution rule.
-- Anything for a candidate that is not a per-star arrow (an ill-typed branch is linked by the probe
-  and by the cut, as `CaseTyped.ContextNaturalityCalibration` shows), for an empty `p`, or for
-  H3c's empty factors (#504).
+- Anything for a candidate that is not a per-star arrow (an ill-typed branch, invisible to
+  admission, is seen by HD4b's anchored probe and by the cut, as
+  `CaseTyped.ContextNaturalityCalibration` shows), for an empty `p`, or for H3c's empty factors
+  (#504).
 - No definition of Gate 0 (`P_sh`, `RcShaped`, `H3_c`, `≃_c`, `IsExecution`, `CompositeExecution`)
   or of `ContextOK` is changed, and no target is.
 
