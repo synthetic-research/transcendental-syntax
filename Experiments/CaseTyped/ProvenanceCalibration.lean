@@ -1120,4 +1120,234 @@ theorem calBracketing_relations (ha : κ a = some .one) (hb : κ b = some Fixtur
 
 end Bracketing
 
+/-! ## HD3e: what a composite records depends on its second factor's presentation -/
+
+section Presentation
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+
+/-- **`f` then `g_gen`: one occurrence, a case-defined arrow** (calibration; ledger G1.comp; HD3e,
+#58 comment 7327598315: "With g_gen the two ground histories map to one residual occurrence, as in
+HD2e"; HD2e.2, #58 comment 7327471280: "There is exactly one solvable three-slot diagram class …
+E is therefore shaped, determinate and functional, even though f is not"): at `1 → 2 → 1`, with
+`f = calFreshOutput = [+i(x), −o(y)]`, whose guard is the variable `x : 1` where HD2e.2 writes
+`⋆`, with principal unifiers `f` then `g_gen` has a composite; and every composite has exactly one
+occurrence, both factors having one star, whose output is `⋆`. `f` is not functional, so
+`composite_execution_shaped` and `composite_functionalMembers` do not apply: the argument goes
+through the one class. Its relation is `{(⋆, ⋆)}` (`composite_execution_arrowRel`); with one star its
+guards are apart, so it is R_c-shaped (the shape converse), a member (IC6), and, its output being
+closed, determinate: a case-defined arrow. -/
+theorem calFreshCollapseGeneric_composite (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (hc : κ c = some .one) :
+    (HMGU → ∃ E, CompositeExecution b calFreshOutput calCollapseGeneric E) ∧
+    ∀ E, CompositeExecution b calFreshOutput calCollapseGeneric E →
+      (∃ o₀ : E.Occurrence, (∀ o, o = o₀) ∧
+        ∀ i s, (E.starAt o₀).2 i = LocalisedStellar.siteRay false (rootSite 1) s → s = unitTerm) ∧
+      RcShaped κ (arrowPlacement a c) E ∧ arrowSequent κ a c E ∧
+      (∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+        x = unitTerm ∧ z = unitTerm) ∧
+      CaseArrow κ a c E := by
+  have hfs := calFreshOutput_rcShaped (κ := κ) ha hb
+  have hgs := calCollapseGeneric_rcShaped (κ := κ) hb hc
+  have hfne : ∃ k, (calFreshOutput k).isSome = true := ⟨0, rfl⟩
+  have hgne : ∃ j, (calCollapseGeneric j).isSome = true := ⟨0, rfl⟩
+  have hva : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  have hg_out : calCollapseGeneric.rayRef 0 1 =
+      some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) :=
+    (rayRef_groundSplit (dom := [X]) (u := fun _ => unitTerm)).mpr ⟨X, rfl, .inr ⟨rfl, rfl⟩⟩
+  refine ⟨fun hMGU => ?_, fun E hE' => ?_⟩
+  · obtain ⟨E, hE⟩ := composite_exists_execution hMGU compositeRelocations_root ha hfs hfne hb hgs
+      hgne
+    exact ⟨E, _, _, compositeRelocations_root, hE⟩
+  obtain ⟨σ₀, σ₁, hσ, hE⟩ := hE'
+  obtain ⟨hAS, hET, hsupp, hrel⟩ := composite_execution_arrowRel hσ ha hb hc hfs hgs hE
+  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := id hE
+  obtain ⟨-, uniq⟩ := composite_execution_stars hσ ha hfs hfne hb hgs hgne hc hcs hiso hvar
+  -- the one class: `y` and `w` both take any value, here `a`
+  obtain ⟨o₀, v₀, w₀, hv₀, hw₀⟩ := composite_exists_occurrence hσ ha hfs hfne hb hgs hgne hcs hcov
+    (k := 0) (j := 0) rfl rfl (y := inlTerm unitTerm) (θf := fun _ => inlTerm unitTerm)
+    (θg := fun _ => inlTerm unitTerm)
+    (fun q t hq => by
+      rcases (calFreshOutput_rayRef hq).2 with ⟨-, he⟩ | ⟨-, he⟩
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+      · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
+        rfl)
+    (fun q u hq => by
+      rcases (calCollapseGeneric_rayRef hq).2 with ⟨-, he⟩ | ⟨-, he⟩
+      · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
+        rfl
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide))
+  -- every occurrence is that one, and keeps `g_gen`'s output `⋆`
+  have hclass : ∀ o : E.Occurrence, o = o₀ ∧
+      ∀ i s, (E.starAt o).2 i = LocalisedStellar.siteRay false (rootSite 1) s → s = unitTerm := by
+    intro o
+    obtain ⟨v₀', v₂', k, j, hv₀', hk, hv₂', hj, -, -, hout⟩ :=
+      composite_occurrence_class hσ ha hfs hfne hb hgs hgne hcs hvar o
+    obtain rfl : k = 0 := by
+      have h' := (occurs_groundSplit (dom := [X]) (u := fun _ => Fixtures.varY)).mp hk
+      simp only [List.length_cons, List.length_nil] at h'
+      omega
+    obtain rfl : j = 0 := by
+      have h' := (occurs_groundSplit (dom := [X]) (u := fun _ => unitTerm)).mp hj
+      simp only [List.length_cons, List.length_nil] at h'
+      omega
+    exact ⟨uniq o o₀ 0 0 v₀' v₂' v₀ w₀ hv₀' hv₂' hv₀ hw₀, fun i s hi =>
+      hout 1 _ i s hg_out (ground_of_isValue (S := genSignature) (τ := .one) .unit) hi⟩
+  -- one star: its guards are apart, vacuously
+  have hEs : RcShaped κ (arrowPlacement a c) E :=
+    rcShaped_of_arrowShape ha hc hAS hET hsupp ⟨o₀.val, o₀.property⟩ fun hne h h' =>
+      absurd (congrArg Subtype.val ((hclass ⟨_, RawConstellation.isSome_of_rayRef h⟩).1.trans
+        (hclass ⟨_, RawConstellation.isSome_of_rayRef h'⟩).1.symm)) hne
+  have hrel' : ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+      x = unitTerm ∧ z = unitTerm := fun x z => (hrel x z).trans ⟨fun ⟨_, hxy, hyz⟩ =>
+    ⟨eq_unitTerm_of_isValue_one ((calFreshOutput_arrowRel ha hb).mp hxy).1,
+      ((calCollapseGeneric_arrowRel hb hc).mp hyz).2⟩, by
+    rintro ⟨rfl, rfl⟩
+    exact ⟨_, (calFreshOutput_arrowRel ha hb).mpr ⟨.unit, hva⟩,
+      (calCollapseGeneric_arrowRel hb hc).mpr ⟨hva, rfl⟩⟩⟩
+  have hEm : arrowSequent κ a c E :=
+    (arrowSequent_iff_exhaustiveAt ha hc hEs).mpr ((exhaustiveAt_iff_arrowRel hAS).mpr fun _ hx =>
+      ⟨unitTerm, (hrel' _ _).mpr ⟨eq_unitTerm_of_isValue_one hx, rfl⟩⟩)
+  have hdet : Determinate (arrowLocation κ a c) (arrowPlacement a c) E :=
+    determinate_of_ground_outputs hAS fun k _ t h => by
+      obtain ⟨hk, i, hi⟩ := exists_starAt_ray_of_rayRef h
+      rw [(hclass ⟨k, hk⟩).2 i t hi]
+      exact ground_of_isValue (S := genSignature) (τ := .one) .unit
+  exact ⟨⟨o₀, fun o => (hclass o).1, (hclass o₀).2⟩, hEs, hEm, hrel', ⟨⟨hEs, hdet⟩, hEm⟩⟩
+
+/-- **The classes of `g_split ∘ f`: two, through `g_split`'s two stars** (calibration; ledger
+G1.comp; HD3e: "With g_split the two histories map to different occurrences"): at `1 → 2 → 1`,
+with `f = calFreshOutput`, for every relocations of the composite and every representative family
+and principal solutions that `IsExecution` admits, the execution has exactly two occurrences, both
+through `f`'s one star, one through each star of `g_split`: `f`'s variable output `y` meets both
+closed guards (`groundSplitTwo_two_occurrences`). -/
+theorem calFreshCollapseSplit_classes {ρ₀ ρ₁ : SiteRelocation} (hρ : CompositeRelocations ρ₀ ρ₁)
+    (ha : κ a = some .one) (hb : κ b = some Fixtures.two) (hc : κ c = some .one)
+    {E : RawConstellation signature}
+    {rep : E.Occurrence →
+      LinkDiagram (compositeUnion b ρ₀ ρ₁ calFreshOutput calCollapseSplit) DualD}
+    (hcs : ∀ o, (rep o).CorrectSaturated) (hiso : ∀ o o', (rep o).IsoRel (rep o') → o = o')
+    (hcov : ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ calFreshOutput calCollapseSplit) DualD,
+      δ.CorrectSaturated → ∃ o, δ.IsoRel (rep o))
+    (hvar : ∀ o, ∃ u : ScopedEquation.PrincipalFamilySolution (rep o).equation,
+      (E.starAt o).Variant ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, [])))) :
+    ∃ o₀ o₁ : E.Occurrence, o₀ ≠ o₁ ∧ (∀ o, o = o₀ ∨ o = o₁) ∧
+      (∃ v₀ v₂ : Fin (rep o₀).graph.vertexCount,
+        (rep o₀).map.vertex v₀ = 4 * 0 ∧ (rep o₀).map.vertex v₂ = 2 * 0 + 1) ∧
+      ∃ v₀ v₂ : Fin (rep o₁).graph.vertexCount,
+        (rep o₁).map.vertex v₀ = 4 * 0 ∧ (rep o₁).map.vertex v₂ = 2 * 1 + 1 := by
+  have hfs := calFreshOutput_rcShaped (κ := κ) ha hb
+  have hhs := calCollapseSplit_rcShaped (κ := κ) hb hc
+  have hfne : ∃ k, (calFreshOutput k).isSome = true := ⟨0, rfl⟩
+  have hhne : ∃ j, (calCollapseSplit j).isSome = true := ⟨0, rfl⟩
+  obtain ⟨-, uniq⟩ := composite_execution_stars hρ ha hfs hfne hb hhs hhne hc hcs hiso hvar
+  obtain ⟨o₀, o₁, v₀, w₀, v₁, w₁, hv₀, hw₀, hv₁, hw₁, hne⟩ :=
+    groundSplitTwo_two_occurrences (u := fun _ => unitTerm) hρ ha hb hfs (k := 0) rfl
+      (fun q t h => by
+        rcases (calFreshOutput_rayRef h).2 with ⟨-, he⟩ | ⟨-, he⟩
+        · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+        · exact ⟨1, (LocalisedStellar.siteRay_inj he).2.2⟩) hhs hcs hcov
+  refine ⟨o₀, o₁, hne, fun o => ?_, ⟨v₀, w₀, hv₀, hw₀⟩, ⟨v₁, w₁, hv₁, hw₁⟩⟩
+  obtain ⟨v₀', v₂', k, j, hv₀', hk, hv₂', hj, -, -, -⟩ :=
+    composite_occurrence_class hρ ha hfs hfne hb hhs hhne hcs hvar o
+  obtain rfl : k = 0 := by
+    have h' := (occurs_groundSplit (dom := [X]) (u := fun _ => Fixtures.varY)).mp hk
+    simp only [List.length_cons, List.length_nil] at h'
+    omega
+  have hj2 := (occurs_groundSplit (dom := genValues Fixtures.two) (u := fun _ => unitTerm)).mp hj
+  rw [genValues_two] at hj2
+  simp only [List.length_cons, List.length_nil] at hj2
+  rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
+  · exact .inl (uniq o o₀ 0 0 v₀' v₂' v₀ w₀ hv₀' hv₂' hv₀ hw₀)
+  · exact .inr (uniq o o₁ 0 1 v₀' v₂' v₁ w₁ hv₀' hv₂' hv₁ hw₁)
+
+/-- **`f` then `g_split`: two occurrences whose guards unify** (calibration; ledger G1.comp; HD3e:
+"the residual has duplicate closed input guards and is not RcShaped"): at `1 → 2 → 1`, with
+`f = calFreshOutput`, with principal unifiers `f` then `g_split` has a composite; and every
+composite has exactly two occurrences (`calFreshCollapseSplit_classes`). Their guards, images of
+`f`'s guard `x`, are terms of `T_1` with `⋆` among their instances, so they unify: no composite is
+R_c-shaped (`arrow_guards_apart`) or a member (D1-a), although its relation is `{(⋆, ⋆)}`, as with
+`g_gen`. HD2e.2's guard `⋆` would make both guards `⋆`, HD3e's "duplicate closed input guards";
+with `f`'s variable guard they are images of `x`, which unify all the same. -/
+theorem calFreshCollapseSplit_composite (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (hc : κ c = some .one) :
+    (HMGU → ∃ E, CompositeExecution b calFreshOutput calCollapseSplit E) ∧
+    ∀ E, CompositeExecution b calFreshOutput calCollapseSplit E →
+      (∃ o₀ o₁ : E.Occurrence, o₀ ≠ o₁ ∧ (∀ o, o = o₀ ∨ o = o₁) ∧
+        ∃ p p' π π', E.rayRef o₀.val p = some (LocalisedStellar.siteRay true (rootSite 0) π) ∧
+          E.rayRef o₁.val p' = some (LocalisedStellar.siteRay true (rootSite 0) π') ∧
+          LocalisedStellar.Unifiable π π') ∧
+      ¬ RcShaped κ (arrowPlacement a c) E ∧ ¬ arrowSequent κ a c E ∧
+      ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+        x = unitTerm ∧ z = unitTerm := by
+  have hfs := calFreshOutput_rcShaped (κ := κ) ha hb
+  have hhs := calCollapseSplit_rcShaped (κ := κ) hb hc
+  have hfne : ∃ k, (calFreshOutput k).isSome = true := ⟨0, rfl⟩
+  have hhne : ∃ j, (calCollapseSplit j).isSome = true := ⟨0, rfl⟩
+  have hva : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  refine ⟨fun hMGU => ?_, fun E hE' => ?_⟩
+  · obtain ⟨E, hE⟩ := composite_exists_execution hMGU compositeRelocations_root ha hfs hfne hb hhs
+      hhne
+    exact ⟨E, _, _, compositeRelocations_root, hE⟩
+  obtain ⟨σ₀, σ₁, hσ, hE⟩ := hE'
+  obtain ⟨hAS, hET, -, hrel⟩ := composite_execution_arrowRel hσ ha hb hc hfs hhs hE
+  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := id hE
+  obtain ⟨o₀, o₁, hne, hcover, -, -⟩ := calFreshCollapseSplit_classes hσ ha hb hc hcs hiso hcov hvar
+  -- each guard is a term of `T_1`, with `⋆` among its instances
+  have hguard : ∀ o : E.Occurrence, ∃ p π,
+      E.rayRef o.val p = some (LocalisedStellar.siteRay true (rootSite 0) π) ∧
+        ∃ θ, Term.subst θ π = unitTerm := fun o => by
+    obtain ⟨p, π, hp⟩ := hAS.input o.val o.property
+    obtain ⟨Γ, hΓ⟩ := hET.rayTyped hp
+    have hπ : InT genSignature Γ .one π :=
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) hΓ
+    exact ⟨p, π, hp, SortOracle.gen.sortedGrounding Γ (fun z => .var z),
+      eq_unitTerm_of_isValue_one (isValue_subst_of_closedSorted
+        (SortOracle.gen.closedSorted_sortedGrounding (fun _ s _ => sortInhabited_gen s) _) hπ)⟩
+  obtain ⟨p₀, π₀, hp₀, α, hα⟩ := hguard o₀
+  obtain ⟨p₁, π₁, hp₁, β, hβ⟩ := hguard o₁
+  have hu : LocalisedStellar.Unifiable π₀ π₁ := ⟨α, β, hα.trans hβ.symm⟩
+  have hnot : ¬ RcShaped κ (arrowPlacement a c) E := fun hEs =>
+    arrow_guards_apart ha hEs (fun h => hne (Subtype.ext h)) hp₀ hp₁ hu
+  refine ⟨⟨o₀, o₁, hne, hcover, p₀, p₁, π₀, π₁, hp₀, hp₁, hu⟩, hnot,
+    fun hEm => hnot (rcShaped_of_arrowSequent ha hc hEm), fun x z => (hrel x z).trans ⟨?_, ?_⟩⟩
+  · rintro ⟨y, hxy, hyz⟩
+    exact ⟨eq_unitTerm_of_isValue_one ((calFreshOutput_arrowRel ha hb).mp hxy).1,
+      ((calCollapseSplit_arrowRel hb hc).mp hyz).2⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨_, (calFreshOutput_arrowRel ha hb).mpr ⟨.unit, hva⟩,
+      (calCollapseSplit_arrowRel hb hc).mpr ⟨hva, rfl⟩⟩
+
+/-- **Provenance is presentation-relative** (calibration; ledger G1.comp; HD3e: "the exact key
+quotient, and even closure of raw cut on general members, depend on presentation of an
+observationally identical functional factor"): at `1 → 2 → 1`, `g_gen` and `g_split` are
+case-defined arrows and `g_gen ≃_c g_split` (D1-b); with principal unifiers both composites with
+`f = calFreshOutput` exist; and for every composite `E` with `g_gen` and every composite `E'` with
+`g_split`, `E` has one occurrence and is R_c-shaped, `E'` has two and is not, and their relations
+are the same. So the number of occurrences of a composite, and whether it is R_c-shaped, are not
+invariants of the `≃_c`-class of its second factor. -/
+theorem calCollapse_presentations (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (hc : κ c = some .one) :
+    (CaseArrow κ b c calCollapseGeneric ∧ CaseArrow κ b c calCollapseSplit ∧
+      EquivC (arrowLocation κ b c) calCollapseGeneric calCollapseSplit) ∧
+    (HMGU → (∃ E, CompositeExecution b calFreshOutput calCollapseGeneric E) ∧
+      ∃ E', CompositeExecution b calFreshOutput calCollapseSplit E') ∧
+    ∀ E E', CompositeExecution b calFreshOutput calCollapseGeneric E →
+      CompositeExecution b calFreshOutput calCollapseSplit E' →
+        ((∃ o₀ : E.Occurrence, ∀ o, o = o₀) ∧ RcShaped κ (arrowPlacement a c) E) ∧
+        ((∃ o₀ o₁ : E'.Occurrence, o₀ ≠ o₁ ∧ ∀ o, o = o₀ ∨ o = o₁) ∧
+          ¬ RcShaped κ (arrowPlacement a c) E') ∧
+        ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+          ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E' x z := by
+  obtain ⟨hex, hall⟩ := calFreshCollapseGeneric_composite (κ := κ) ha hb hc
+  obtain ⟨hex', hall'⟩ := calFreshCollapseSplit_composite (κ := κ) ha hb hc
+  refine ⟨⟨calCollapseGeneric_caseArrow hb hc, calCollapseSplit_caseArrow hb hc,
+    calCollapse_equivC hb hc⟩, fun hMGU => ⟨hex hMGU, hex' hMGU⟩, fun E E' hE hE' => ?_⟩
+  obtain ⟨⟨o₀, hone, -⟩, hEs, -, hrel, -⟩ := hall E hE
+  obtain ⟨⟨o₀', o₁', hne, hcover, -⟩, hnot, -, hrel'⟩ := hall' E' hE'
+  exact ⟨⟨⟨o₀, hone⟩, hEs⟩, ⟨⟨o₀', o₁', hne, hcover⟩, hnot⟩, fun x z =>
+    (hrel x z).trans (hrel' x z).symm⟩
+
+end Presentation
+
 end TranscendentalSyntax.MLL.CaseTyped
