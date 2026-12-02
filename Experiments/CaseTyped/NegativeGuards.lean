@@ -98,6 +98,10 @@ is inhabited (l. 26); and `fixtureC2Optimal`, the four guards' optimality among 
   generated sort T", l. 7).
 - *`N_g` is an interface test*: item 1 states it too (`TestUniverse`), H8-14a's step 1 (l. 12,
   `hT`).
+- *Well-sorted guard families*: H8-14a's "any finite guard family G" (l. 16) is read with every
+  guard in `T_τ`, as l. 7 types `g` (`WellSortedFamily`). Without it the corollary fails: at
+  `τ = 1`, the guard `inl ⋆` has no instance in common with `⋆`, but its consumer is not typed at
+  `{o : 1}`, so the pair is outside the universe and `[−o(⋆)]` fails its `N_g`.
 - *Cylinders*: a fixed coordinate holds a closed value of its leaf's sort; the free leaves get the
   variables `0, 1, …`, left to right, each sorted at its leaf's sort, and the guard's context sorts
   nothing else. A leaf may stand at any node of the bracketing, so a cylinder may fix or free a
