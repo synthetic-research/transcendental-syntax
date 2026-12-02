@@ -143,13 +143,17 @@ each docstring naming its proof: `conservativeVerdicts`, `conservativeEquivC` an
 `conservativeArrows`, for every sort signature, in `CaseTyped.Naturals.Conservativity`;
 `equivCIffRelNat`, `copyLawNat` and `copyLawExecutionsNat`, in `CaseTyped.Naturals.Instances`, by
 the base's proofs for every signature through N's sort oracle and code; and `copointsNat`,
-`typeMembersNat` and `memberIffExhaustiveNat`, in `CaseTyped.Naturals.InternalCompletenessAt`, by
-the base's proofs restated over any signature with a value of each sort; and `teruiClosedPoints`, in
-`CaseTyped.Naturals.ClosedPoints`, by IC7's proofs restated at one term. In P3's second proof wave
-(the reviews of #509 and #518): D1-a, `arrowMembersRcShapedNat`, in `CaseTyped.Naturals.Members`, by
-the base's D1-a over any sort signature with a value of each sort; and semantic determinacy,
-`semanticDeterminacyNat`, in `CaseTyped.Naturals.Normalisation`, by the base's normalisation over a
-sort signature, at N's explicit singleton-sort classifier.
+`typeMembersNat` and `memberIffExhaustiveNat`, in `CaseTyped.Naturals.InternalCompletenessAt`, as
+the instances at N's values of the base's general proofs over any sort signature with a value of
+each sort, which `CaseTyped.CoPoints` and `CaseTyped.InternalCompleteness` own; and
+`teruiClosedPoints`, in `CaseTyped.Naturals.ClosedPoints`, by IC7's proofs at one term, which
+`CaseTyped.Exactness` owns. The first wave had restated those proofs in the naturals modules; since
+the signature generalisation (#518, the review of #509, item 6 (ii)) the base owns the general
+proofs, and the naturals' `…_at` names are compatibility aliases of the base's. In P3's second
+proof wave (the reviews of #509 and #518): D1-a, `arrowMembersRcShapedNat`, in
+`CaseTyped.Naturals.Members`, by the base's D1-a over any sort signature with a value of each sort;
+and semantic determinacy, `semanticDeterminacyNat`, in `CaseTyped.Naturals.Normalisation`, by the
+base's normalisation over a sort signature, at N's explicit singleton-sort classifier.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
