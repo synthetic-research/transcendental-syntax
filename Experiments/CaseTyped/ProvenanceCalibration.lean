@@ -1627,10 +1627,10 @@ theorem calBracketing_rightContinuation (ha : κ a = some .one) (hb : κ b = som
 
 /-- **HD3d bundled: both bracketings execute, compared by flat keys** (calibration; ledger G1.comp;
 the review of #501, item 5: "make a single bundled HD3d statement of nonempty execution at both
-trees, left admissibility and right intermediate failure, exact final counts and per-key relations
-… Compare bracketings at fixed presentations via flat keys, not naked occurrence numbers"; HD3d,
-#58 comment 7327598315): at `1 → 2 → 1`, for `f = [+i(⋆), −o(a)]`, `g = [+i(a), −o(a)] ⊎
-[+i(b), −o(v)]` and `h = [+i(a), −o(⋆)] ⊎ [+i(b), −o(⋆)]`,
+trees, left admissibility and right intermediate failure, exact final counts and per-key relations …
+Compare bracketings at fixed presentations via flat keys, not naked occurrence numbers"; HD3d, #58
+comment 7327598315): at `1 → 2 → 2 → 1`, for `f = [+i(⋆), −o(a)]`, `g = [+i(a), −o(a)] ⊎ [+i(b),
+−o(v)]` and `h = [+i(a), −o(⋆)] ⊎ [+i(b), −o(⋆)]`,
 - *nonempty execution at both trees*: with principal unifiers, `f` then `g` has a composite `E₁`
   and `E₁` then `h` one, and `g` then `h` has a composite `E₂` and `f` then `E₂` one;
 - *the left tree, for every execution*: `E₁` and `E` are case-defined arrows (left admissibility,
