@@ -46,16 +46,16 @@ report l. 147), and the boundary (Q) of associativity (GC report l. 273; VGC rep
   verifies by hand (report l. 264), breaks it there: `Fixtures.fixtureAssociativityNeedsTotality`.
 - *R12* carries VGC's hypothesis, located composites (VGC report l. 316); the non-located
   realisation is a target of its own.
-- *R8's general form (B*)* is not stated: deferred, below.
+- *R8's general form*, (B\*), is not stated: deferred, below.
 
 **Deferred, and why.**
-- *(B\*)*, GC's general closure principle (report l. 201) in VGC's repaired form (report ll.
-  319–321): it needs the components of a sliced skeleton that a test links, and GC's ground
+- *(B\*)*, GC's general closure principle (report l. 201) in VGC's repaired form (report
+  ll. 319–321): it needs the components of a sliced skeleton that a test links, and GC's ground
   realisations of a component (Lemma I, report ll. 100–109), which no definition here or in the base
   provides for bundles; its proof needs the coverings of cyclic components, C1, not on main. Its two
   counterexamples are calibrated: (i) by `Fixtures.fixtureSingletonLabels`; (ii) is not stated,
-  since VGC gives its component C₂ only as "a realisable component whose output is always b" (l.
-  186).
+  since VGC gives its component C₂ only as "a realisable component whose output is always b"
+  (l. 186).
 - *The proofs of `slicedClosureForArrows` and `nonLocatedCompositeClosure`* need C1: the first for
   cyclic tests ("The path lifts to disjoint copies in every covering", GC report l. 199), the second
   through Lemma I's cyclic case. Their statements use the pole alone, so they are stated.
@@ -103,13 +103,14 @@ and the fixtures' constellations, use none.
 G1.rel, G1.eqc, G1.comp and G1.cmor, each given S0.*, S1.sl, and S1.syntax, S1.wire and L.hMGU where
 it reads them. Calibrations: the fixtures and their constellations. Support: `siteLocation`,
 `cutLocation`, `SlicedCompositeExecution` (S1.sl), `PointValues`, `ProducerStar`,
-`IsSlicedPoint`, `ConsumerStar`, `SlicedCover` (G1.rel), `TotalRelation` (G1.comp), and R12's
-constellations (G1.comp). Supplied here: nothing. Generated here: nothing.
+`IsSlicedPoint`, `ConsumerStar`, `SlicedCover`, `slicedArrowRel` (G1.rel), `TotalRelation`,
+`SlicedArrow` (G1.comp), and R12's constellations and locations (G1.comp). Supplied here: nothing.
+Generated here: nothing.
 
 **Imports.** `CaseTyped.Sliced.Execution`, and `CaseTyped.Targets`, the base's statements, for
 `rootSite`, `leafSite`, `CompositeRelocations`, `CompositeExecution`, `arrowTyping` and
-`EnumeratesValues`, and its fixtures' `stars`, `plusRay`, `minusRay`, `varY`, `two`, `locIO` and
-`idArrow`.
+`EnumeratesValues`, and its fixtures' `stars`, `plusRay`, `minusRay`, `varY`, `two`, `locIO`,
+`idArrow` and `pointDiscardTest`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Sliced
@@ -129,8 +130,8 @@ def siteLocation : List (StableSite × CaseSort S.Base) → Location S
   | [] => Location.empty
   | (ℓ, τ) :: rest => (Location.single ℓ τ).union (siteLocation rest)
 
-/-- **The location of a composite's cut** (support; ledger S1.sl): `f : A → B` relocated to `(0,
-[])` and `(2, [])`, `g : B → C` to `(3, [])` and `(1, [])` (`CompositeRelocations`). -/
+/-- **The location of a composite's cut** (support; ledger S1.sl): `f : A → B` relocated to
+`(0, [])` and `(2, [])`, `g : B → C` to `(3, [])` and `(1, [])` (`CompositeRelocations`). -/
 def cutLocation (A B C : CaseSort S.Base) : Location S :=
   siteLocation [(rootSite 0, A), (rootSite 2, B), (rootSite 3, B), (rootSite 1, C)]
 
@@ -222,11 +223,11 @@ def slicedConservativeVerdicts : Prop :=
     (∀ n, SlicedPairClassCount L (.unlabelled M) (.unlabelled T) n ↔ ShadowClassCount L M T n) ∧
     (SlicedPSh L (.unlabelled M) (.unlabelled T) ↔ PSh L M T)
 
-/-- **`≃` restricted to R_c-shaped arrows is `≃_c`** (target; ledger G1.eqc; GC's R10, report l.
-232: "≃ restricted to R_c-shaped arrows equals ≃_c (R4 in both regimes)"; VGC report ll. 236–237):
-two non-empty R_c-shaped candidates between generated types, unlabelled, pass the same tests of
-`𝒰_c^nd` exactly when they pass the same tests of R_c⁺. Both are equality of the relations `R_f`, by
-`slicedEquivIffRel` here and `equivCIffRel` in the base. -/
+/-- **`≃` restricted to R_c-shaped arrows is `≃_c`** (target; ledger G1.eqc; GC's R10, report
+l. 232: "≃ restricted to R_c-shaped arrows equals ≃_c (R4 in both regimes)"; VGC report
+ll. 236–237): two non-empty R_c-shaped candidates between generated types, unlabelled, pass the same
+tests of `𝒰_c^nd` exactly when they pass the same tests of R_c⁺. Both are equality of the relations
+`R_f`, by `slicedEquivIffRel` here and `equivCIffRel` in the base. -/
 def slicedConservativeEquivC : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
     κ a = some A → κ b = some B → ∀ f g, RcShaped κ (arrowPlacement a b) f →
@@ -239,8 +240,8 @@ the synthesis's "members as total relations with realisable fibres"; GC's R10, r
 report §1.6): an R_c-shaped arrow between generated types, unlabelled, is a member of `⊢ A^⊥, B` in
 `𝒰_c^nd`, against the larger test class, exactly when it is exhaustive. With the base's IC6 on
 R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`, proved), its members are the same in both
-regimes; with `slicedConservativeEquivC`, so are their classes, and `M_c^gen` and `M_c^gen ≃
-FinSet_{≠∅}` are unchanged (GC report l. 232). -/
+regimes; with `slicedConservativeEquivC`, so are their classes, and `M_c^gen` and
+`M_c^gen ≃ FinSet_{≠∅}` are unchanged (GC report l. 232). -/
 def slicedConservativeMembers : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
     κ a = some A → κ b = some B → ∀ f, RcShaped κ (arrowPlacement a b) f →
@@ -250,10 +251,11 @@ def slicedConservativeMembers : Prop :=
 /-- **`Ex_sl = Ex` on determinate arrows, up to relabelling** (target; ledger G1.comp, the
 synthesis's "composition into Rel_tot^{fin,≠∅}", whose restriction to `M_c^gen` this is; GC's R10,
 report l. 231: "For f determinate and g admissible, Ex_sl's single bundle is R_c's inferred split of
-Ex (T3(b))"; VGC report l. 234 and repair 4, l. 324: "up to relabelling"): for case-defined `f : A →
-B` and `g : B → C`, every composite by `Ex_sl` of the unlabelled arrows is, its labels forgotten, a
-composite by the base's execution (`CompositeExecution`), and is `~ps` up to relabelling to its
-unlabelled stars: its one labelled bundle is R_c's inferred split, or its one star. -/
+Ex (T3(b))"; VGC report l. 234 and repair 4, l. 324: "up to relabelling"): for case-defined
+`f : A → B` and `g : B → C`, every composite by `Ex_sl` of the unlabelled arrows is, its labels
+forgotten, a composite by the base's execution (`CompositeExecution`), and is `~ps` up to
+relabelling to its unlabelled stars: its one labelled bundle is R_c's inferred split, or its one
+star. -/
 def slicedConservativeExecution : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
     (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
@@ -949,15 +951,15 @@ def nonLocatedLocation : Location genSignature :=
     (rootSite 4, .prod (.sum .one .one) (.sum .one .one))]
 
 /-- **R12's hidden hypothesis: with an internal case-typed site, a non-located composite satisfies
-the closure principle for every interface test** (target; ledger G1.comp; VGC report §1.1 (d), ll.
-82–97: "h is typed. The k-split is a valid R_c split, so h⊎T ∈ 𝒰_c for every interface test T.
-Contracting the pendant split (Lemma I) gives h ⊥ T ⇔ g′ ⊥ (f⊎K⊎T) for every interface test at {p,
-q}"; [computed] 400 tests on three executors; VGC record 7237143897 §2): `h` is typed at `{p : 1, q
-: 2 × 2, k : 2 × 2}` with finite support, its split at `k` is well-shaped, and against every
-interface test at `{p, q}` it has the verdict of `g′` against `f ⊎ K ⊎ T`. An R_c⁺ statement, with
-no label: "The internal-split route needs no labels and no relaxed shape. Its costs are non-located
-hom-sets that grow under composition" (l. 97). Its proof contracts a pendant split (GC's Lemma I),
-whose cyclic case needs C1. -/
+the closure principle for every interface test** (target; ledger G1.comp; VGC report §1.1 (d),
+ll. 82–97: "h is typed. The k-split is a valid R_c split, so h⊎T ∈ 𝒰_c for every interface test T.
+Contracting the pendant split (Lemma I) gives h ⊥ T ⇔ g′ ⊥ (f⊎K⊎T) for every interface test at
+{p, q}"; [computed] 400 tests on three executors; VGC record 7237143897 §2): `h` is typed at
+`{p : 1, q : 2 × 2, k : 2 × 2}` with finite support, its split at `k` is well-shaped, and against
+every interface test at `{p, q}` it has the verdict of `g′` against `f ⊎ K ⊎ T`. An R_c⁺ statement,
+with no label: "The internal-split route needs no labels and no relaxed shape. Its costs are
+non-located hom-sets that grow under composition" (l. 97). Its proof contracts a pendant split (GC's
+Lemma I), whose cyclic case needs C1. -/
 def nonLocatedCompositeClosure : Prop :=
   UniverseOne nonLocatedLocation nonLocatedComposite ∧
   SplitsWellShaped nonLocatedLocation nonLocatedComposite ∧
@@ -977,10 +979,10 @@ namespace Fixtures
 open TranscendentalSyntax.MLL.CaseTyped.Fixtures (stars plusRay minusRay varY two locIO idArrow
   pointDiscardTest)
 
-/-- **`η₂ = [+i(a), −o(a)] ⊎ [+i(b), −o(b)]`**, the split of `id₂`, at `i = (0, [])` and `o = (1,
-[])` (calibration; ledger G1.comp; GC report l. 131; `a = inl ⋆`, `b = inr ⋆`). A duplicate, in
-content, of `CaseTyped.Fixtures.calEtaTwo` (`CaseTyped.CompositionCalibration`), written star by
-star: that module is a calibration module, which this one does not import. -/
+/-- **`η₂ = [+i(a), −o(a)] ⊎ [+i(b), −o(b)]`**, the split of `id₂`, at `i = (0, [])` and
+`o = (1, [])` (calibration; ledger G1.comp; GC report l. 131; `a = inl ⋆`, `b = inr ⋆`). A
+duplicate, in content, of `CaseTyped.Fixtures.calEtaTwo` (`CaseTyped.CompositionCalibration`),
+written star by star: that module is a calibration module, which this one does not import. -/
 def eta2 : RawConstellation signature :=
   stars [[plusRay (rootSite 0) (inlTerm unitTerm), minusRay (rootSite 1) (inlTerm unitTerm)],
     [plusRay (rootSite 0) (inrTerm unitTerm), minusRay (rootSite 1) (inrTerm unitTerm)]]
@@ -1106,8 +1108,9 @@ def fixtureK3 : Prop :=
 /-! ### VGC's (B*)(i): singletons must be labelled (VGC report ll. 175–181) -/
 
 /-- **VGC's `Φ`** (calibration; ledger S1.sl; VGC report l. 177: "Φ = {[+d(u), −e(a), −g(a)],
-[+d(u), −e(b), −g(b)]}_L + [+g(a)] + [+d(w), −f(w)]"), at `d = (0, [])`, `e = (1, [])`, `f = (2,
-[])` and `g = (3, [])`, all of sort `2`: a labelled bundle (label `0`) and two unlabelled stars. -/
+[+d(u), −e(b), −g(b)]}_L + [+g(a)] + [+d(w), −f(w)]"), at `d = (0, [])`, `e = (1, [])`,
+`f = (2, [])` and `g = (3, [])`, all of sort `2`: a labelled bundle (label `0`) and two unlabelled
+stars. -/
 def singletonsPhi : SlicedConstellation where
   stars := stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) (inlTerm unitTerm),
       minusRay (rootSite 3) (inlTerm unitTerm)],
@@ -1144,8 +1147,8 @@ class"; VGC's repair 2, l. 319; VGC record 7237143897 §3, l. 36):
 - with principal unifiers `Ex_sl(Φ)` exists, under `D_c` at `{d, e, f, g}`, nothing frozen;
 - every one has the two stars above, each in its own label, and passes `T`;
 - the same two stars, unlabelled as GC's grouping leaves singletons, fail `T`.
-The execution is under `D_c`, as VGC's counter runs it (report l. 338): under `D`, `[+d(u), −e(b),
-−g(b)]`, whose `−g(b)` does not unify with `+g(a)`, would be a third class. -/
+The execution is under `D_c`, as VGC's counter runs it (report l. 338): under `D`,
+`[+d(u), −e(b), −g(b)]`, whose `−g(b)` does not unify with `+g(a)`, would be a third class. -/
 def fixtureSingletonLabels : Prop :=
   SlicedPSh singletonsLocation singletonsPhi (.unlabelled singletonsTest) ∧
     (HMGU → ∃ E, IsSlicedExecution (DualC singletonsLocation) (fun _ => False) singletonsLocation
@@ -1264,8 +1267,8 @@ at its smallest, with single-leaf candidates `f : 1 → 2` (always `a`), `g : 2 
 only) and `h = !₁`. With principal unifiers the four composites exist, and for every choice of them
 `g ∘ f` is empty, so is `(h ∘ g) ∘ f`, while `h ∘ (g ∘ f)` has a star, the wire's cut ray frozen; so
 the two are not `~ps` up to relabelling. GC's associativity for all single-leaf candidates (report
-l. 179) is false; the repaired target is `slicedCompositionAssoc`, which asks `R_g ∘ R_f` and `R_h ∘
-R_g` nonempty. The instance is this specification's; the case is VGC's. -/
+l. 179) is false; the repaired target is `slicedCompositionAssoc`, which asks `R_g ∘ R_f` and
+`R_h ∘ R_g` nonempty. The instance is this specification's; the case is VGC's. -/
 def fixtureAssociativityNeedsTotality : Prop :=
   (HMGU → ∃ E₁ E₂ E₃ E₄,
       SlicedCompositeExecution .one two .one (.unlabelled assocFirst) (.unlabelled assocSecond) E₁ ∧

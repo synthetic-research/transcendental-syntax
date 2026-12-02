@@ -161,13 +161,13 @@ def SlicedSkeletonForest (X : RawConstellation signature) (R : LinkRelation)
 
 /-! ## `Ex_sl` -/
 
-/-- **`E` is a sliced execution `Ex_sl(Φ)` under `R`, frozen at `Lcut`** (ledger S1.sl; GC report l.
-163; DT/GC record 7236434619 §2, l. 72; VGC report ll. 99–106 and repair 2, ll. 319–322; the plan's
-§1.3): on a constellation whose skeleton over its bundles is a forest (VGC report l. 127), the stars
-of `E` are an execution of `Φ`'s, clause by clause the base's `IsExecution`, and their labels are
-one per shadow class over `Φ`'s bundles (`SideBundle` at `L`), singletons included: every star
-labelled, two stars with one label exactly when their representatives have one trace shadow. It is a
-relation, as `IsExecution` is: no representative, unifier or label value is chosen. -/
+/-- **`E` is a sliced execution `Ex_sl(Φ)` under `R`, frozen at `Lcut`** (ledger S1.sl; GC report
+l. 163; DT/GC record 7236434619 §2, l. 72; VGC report ll. 99–106 and repair 2, ll. 319–322; the
+plan's §1.3): on a constellation whose skeleton over its bundles is a forest (VGC report l. 127),
+the stars of `E` are an execution of `Φ`'s, clause by clause the base's `IsExecution`, and their
+labels are one per shadow class over `Φ`'s bundles (`SideBundle` at `L`), singletons included: every
+star labelled, two stars with one label exactly when their representatives have one trace shadow.
+It is a relation, as `IsExecution` is: no representative, unifier or label value is chosen. -/
 def IsSlicedExecution (R : LinkRelation) (Lcut : StableSite → Prop) (L : Location S)
     (Φ E : SlicedConstellation) : Prop :=
   SlicedSkeletonForest Φ.stars R (SideBundle L Φ) ∧
