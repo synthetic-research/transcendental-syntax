@@ -547,8 +547,10 @@ def fixtureC2Guards : Prop :=
       membersOf (Location.single o c2Ambient) (testsOf (Location.single o c2Ambient)
         (pointsOf o fun (_ : SortCtx genSignature) v => v ∈ c2Admitted)) Φ) ∧
     (∀ v ∈ c2Admitted, guardedBehaviour c2Ambient o c2Guards (point o v)) ∧
-    ∀ Φ, guardedBehaviour c2Ambient o c2Guards Φ →
-      ∃ v ∈ c2Admitted, EquivC (Location.single o c2Ambient) Φ (point o v)
+    (∀ Φ, guardedBehaviour c2Ambient o c2Guards Φ →
+      ∃ v ∈ c2Admitted, EquivC (Location.single o c2Ambient) Φ (point o v)) ∧
+    c2Admitted.Pairwise fun v v' =>
+      ¬ EquivC (Location.single o c2Ambient) (point o v) (point o v')
 
 /-- **The reserve guard on one coordinate, `(j)`** (calibration; ledger G1.rel; H8-14b, l. 26:
 "Fixing (e,a) gives lift behaviour on D with reserve test (j)"). -/
@@ -567,8 +569,15 @@ admitted, and the guarded behaviour has no member at any site, although `D` is i
 def fixtureC2Fibres : Prop :=
   (∀ v, GuardAdmitted c2Field [c2FibreReserve.guard] v ↔ v = c2Zero ∨ v = c2One) ∧
   (∀ v, ¬ GuardAdmitted c2Field [c2FibreReserve.guard, c2FibreWildcard.guard] v) ∧
-  ∀ (o : StableSite) (Φ : RawConstellation signature),
-    ¬ guardedBehaviour c2Field o [c2FibreReserve.guard, c2FibreWildcard.guard] Φ
+  (∀ (o : StableSite) (Φ : RawConstellation signature),
+    ¬ guardedBehaviour c2Field o [c2FibreReserve.guard, c2FibreWildcard.guard] Φ) ∧
+  ∀ o : StableSite,
+    guardedBehaviour c2Field o [c2FibreReserve.guard] (point o c2Zero) ∧
+    guardedBehaviour c2Field o [c2FibreReserve.guard] (point o c2One) ∧
+    ¬ EquivC (Location.single o c2Field) (point o c2Zero) (point o c2One) ∧
+    ∀ Φ, guardedBehaviour c2Field o [c2FibreReserve.guard] Φ →
+      EquivC (Location.single o c2Field) Φ (point o c2Zero) ∨
+        EquivC (Location.single o c2Field) Φ (point o c2One)
 
 /-- **The four guards are optimal among the cylinders over `T`** (calibration, stated; ledger
 G1.rel, given S0.*; #58 record 7341973333, H8-14b, l. 30: "Four guards are optimal in the class of
@@ -584,6 +593,76 @@ def fixtureC2Optimal : Prop :=
     (∀ Φ, guardedBehaviour c2Ambient o (cs.map Cylinder.guard) Φ ↔
       guardedBehaviour c2Ambient o c2Guards Φ) →
     4 ≤ cs.length
+
+/-! ### The well-sortedness hypothesis, and overlapping guards (the review of #513, point 1) -/
+
+/-- **The ill-sorted guard `inl ⋆`, for the type `1`** (calibration; ledger S0.pres; the choice
+"Well-sorted guard families" of this module): a closed term of no `T_1`, under the empty sort
+context. -/
+def illSortedGuard : SortCtx genSignature × Term signature := (fun _ => none, inlTerm unitTerm)
+
+/-- **Without well-sortedness the guard lemma's corollary fails** (calibration, stated; ledger
+G1.rel, given S0.*; #58 record 7341973333, H8-14a, ll. 7 and 16, whose "any finite guard family G"
+is read with every guard in `T_τ`; the review of #513, point 1: "an ill-sorted consumer cannot be
+treated as a disjoint guard merely because there is no common value"): at `τ = 1`, the guard
+`inl ⋆`
+- is not a well-sorted family;
+- has no closed instance in common with `⋆`, the one value of `1`, so `⋆` is admitted;
+- yet at every site its test `N_g` is not an interface test at `{o : 1}`, its consumer
+  `[+o(inl ⋆)]` not being typed there, so the pair is outside the universe and the point
+  `[−o(⋆)]` fails `N_g`;
+- and the guarded behaviour has no member at all, although a value is admitted: both
+  `guardedPoints_members_iff` and the existence clause of `guardedBehaviour_members_iff` fail
+  without `WellSortedFamily`. -/
+def fixtureIllSortedGuard : Prop :=
+  ¬ WellSortedFamily genSignature .one [illSortedGuard] ∧
+  (¬ ∃ v, InstanceSet genSignature (fun _ => none) unitTerm v ∧
+    InstanceSet genSignature illSortedGuard.1 illSortedGuard.2 v) ∧
+  GuardAdmitted .one [illSortedGuard] unitTerm ∧
+  ∀ o : StableSite,
+    ¬ TestUniverse (Location.single (S := genSignature) o .one) (guardTest o illSortedGuard) ∧
+    ¬ PSh (Location.single (S := genSignature) o .one) (point o unitTerm)
+      (guardTest o illSortedGuard) ∧
+    ∀ Φ, ¬ guardedBehaviour .one o [illSortedGuard] Φ
+
+/-- **Two coordinates with one admitted leaf each, `(1 + 1) × (1 + 1)`** (calibration; ledger
+S0.sorts): the product of two right combs `1 + 1`, each with the value `inl ⋆` and the reserved leaf
+`r = inr ⋆`. -/
+def overlapShape : CombProduct := .prod (.comb 1) (.comb 1)
+
+/-- **Two overlapping guards, `(r, x)` and `(x, r)`** (calibration; ledger G1.rel): the guards of
+`overlapShape`'s reserve cylinders. Both cover `(r, r)`. -/
+def overlapGuards : GuardFamily genSignature := overlapShape.reserveCylinders.map Cylinder.guard
+
+/-- **The value that both guards cover, `(r, r)`** (calibration; ledger S0.pres). -/
+def overlapShared : Term signature := pairTerm (combReserved 1) (combReserved 1)
+
+/-- **The one value that no guard covers, `(inl ⋆, inl ⋆)`** (calibration; ledger S0.pres). -/
+def overlapAdmitted : Term signature := pairTerm (inlTerm unitTerm) (inlTerm unitTerm)
+
+/-- **An overlapping family, each guard its own test** (calibration, stated; ledger G1.rel, given
+S0.*; #58 record 7341973333, H8-14a, l. 19: "No requirement of pairwise disjoint guard tests; each
+separate N_g is tested, not concatenated into a multi-guard constellation. This is essential to
+avoid #502 ill-split collapse"; record 7342327667, H8-15a, l. 7: "Do NOT concatenate these tests
+into a single multi-consumer constellation: overlapping guards are allowed"; the review of #513,
+point 1): at `(1 + 1) × (1 + 1)`, the guards `(r, x)` and `(x, r)`
+- are a well-sorted family, both cover `(r, r)`, and they are not a disjoint family;
+- admit exactly `(inl ⋆, inl ⋆)`;
+- and at every site, the one test that puts their two consumers beside a blank star is passed by
+  no constellation, since its split's guards unify and no pair with it is in the universe; while,
+  each `N_g` being a test on its own, the closed point of the admitted value is a member of the
+  guarded behaviour, and every member is `≃_c` to it. -/
+def fixtureOverlappingGuards : Prop :=
+  WellSortedFamily genSignature overlapShape.sort overlapGuards ∧
+  (∀ g ∈ overlapGuards, InstanceSet genSignature g.1 g.2 overlapShared) ∧
+  ¬ DisjointFamily genSignature overlapGuards ∧
+  (∀ v, GuardAdmitted overlapShape.sort overlapGuards v ↔ v = overlapAdmitted) ∧
+  ∀ o : StableSite,
+    (∀ Φ, ¬ PSh (Location.single o overlapShape.sort) Φ
+      ((familyConsumers o overlapGuards).disjointUnion (blanks 1))) ∧
+    guardedBehaviour overlapShape.sort o overlapGuards (point o overlapAdmitted) ∧
+    ∀ Φ, guardedBehaviour overlapShape.sort o overlapGuards Φ →
+      EquivC (Location.single o overlapShape.sort) Φ (point o overlapAdmitted)
 
 end Fixtures
 

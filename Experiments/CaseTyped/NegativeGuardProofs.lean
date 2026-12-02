@@ -861,4 +861,625 @@ theorem guardedBehaviour_classification_holds : guardedBehaviour_classification 
 
 end RawMembers
 
+/-! ## 6. The fixtures (H8-14b)
+
+The C2 encoding, its fibres and its optimality, then the two fixtures that the review of #513 asked
+for: the ill-sorted guard, and an overlapping family. -/
+
+/-- **With the reserve cylinders' guards alone, the admitted values are the values with no reserved
+leaf** (support; ledger G1.rel; H8-15a, l. 9, "contain no reserve"): `reservedRigidity`'s last
+clause, read on `GuardAdmitted`. -/
+theorem guardAdmitted_reserveCylinders_iff (P : CombProduct) (v : Term signature) :
+    GuardAdmitted P.sort (P.reserveCylinders.map Cylinder.guard) v ↔
+      IsValue genSignature P.sort v ∧ ¬ P.HasReservedLeaf v :=
+  ⟨fun ⟨hv, hno⟩ => ⟨hv, fun h => hno (((reservedRigidity_holds P).2.2 v hv).mp h)⟩,
+    fun ⟨hv, hno⟩ => ⟨hv, fun h => hno (((reservedRigidity_holds P).2.2 v hv).mpr h)⟩⟩
+
+/-- **A test with two consumers at one case-typed site whose guards unify is passed by nothing**
+(support; ledger S0.H3c; B10, B11 (i); H8-14a, l. 19, "#502 ill-split collapse"): the two stars are
+alternatives of one split, whose guards H3_c asks to be pairwise non-unifiable
+(`SplitsWellShaped.disjoint`), so no pair with the test is in the universe. -/
+theorem not_pSh_of_unifiable_guards {S : SortSignature} {L : Location S}
+    {T : RawConstellation signature} {k k' p p' : Nat} {d : StableSite} {g g' : Term signature}
+    (hd : L.IsCaseTyped d) (hk : GuardAt T k d p g) (hk' : GuardAt T k' d p' g') (hne : k ≠ k')
+    (hu : LocalisedStellar.Unifiable g g') (Φ : RawConstellation signature) : ¬ PSh L Φ T :=
+  fun hP => hP.1.core.h3c.splitsTest.disjoint k k' d ⟨hd, ⟨p, g, hk⟩, k', hne.symm, p', g', hk'⟩
+    ⟨hd, ⟨p', g', hk'⟩, k, hne, p, g, hk⟩ hne p p' g g' hk hk' hu
+
+namespace Cylinder
+
+/-- **The pairs of a product of cylinders** (support; ledger S0.pres): `pair(a, b)` is a value of
+`l × r` iff `a` is one of `l` and `b` one of `r`, `pair` being injective (`pairTerm_inj`). -/
+theorem mem_prod_pairTerm_iff {l r : Cylinder} {a b : Term signature} :
+    (Cylinder.prod l r).Mem (pairTerm a b) ↔ l.Mem a ∧ r.Mem b := by
+  constructor
+  · rintro ⟨a', b', he, ha, hb⟩
+    obtain ⟨rfl, rfl⟩ := pairTerm_inj he
+    exact ⟨ha, hb⟩
+  · rintro ⟨ha, hb⟩
+    exact ⟨a, b, rfl, ha, hb⟩
+
+/-- **A leaf at a product node has the values of a product of two leaves** (support; ledger
+S0.pres; the specification's choice on cylinders: "a cylinder may fix or free a whole sub-product
+at once; its set of values is the same as with the sub-product's coordinates fixed or freed one by
+one"): every well-formed cylinder over `σ × τ` has the values of a product of two well-formed
+cylinders, over `σ` and over `τ`. A fixed value of `σ × τ` is a pair of values, and the values of
+`σ × τ` are the pairs of values. -/
+theorem exists_prod_of_sort_prod : ∀ {c : Cylinder}, c.WellFormed →
+    ∀ {σ τ : CaseSort genSignature.Base}, c.sort = .prod σ τ →
+    ∃ l r : Cylinder, l.WellFormed ∧ r.WellFormed ∧ l.sort = σ ∧ r.sort = τ ∧
+      ∀ w, c.Mem w ↔ (Cylinder.prod l r).Mem w
+  | .fixed _ v, hc, σ, τ, hs => by
+      have hs' : _ = CaseSort.prod σ τ := hs
+      subst hs'
+      have hc' : InTWith genSignature (fun _ _ => False) (.prod σ τ) v := hc
+      cases hc' with
+      | var h => exact h.elim
+      | @pair _ _ v₁ v₂ h₁ h₂ =>
+          refine ⟨.fixed σ v₁, .fixed τ v₂, h₁, h₂, rfl, rfl, fun w => ⟨fun hw => ?_, ?_⟩⟩
+          · exact ⟨v₁, v₂, hw, rfl, rfl⟩
+          · rintro ⟨a, b, rfl, ha, hb⟩
+            show pairTerm a b = pairTerm v₁ v₂
+            rw [show a = v₁ from ha, show b = v₂ from hb]
+  | .wild _, _, σ, τ, hs => by
+      have hs' : _ = CaseSort.prod σ τ := hs
+      subst hs'
+      refine ⟨.wild σ, .wild τ, trivial, trivial, rfl, rfl, fun w => ⟨fun hw => ?_, ?_⟩⟩
+      · have hw' : InTWith genSignature (fun _ _ => False) (.prod σ τ) w := hw
+        cases hw' with
+        | var h => exact h.elim
+        | pair h₁ h₂ => exact ⟨_, _, rfl, h₁, h₂⟩
+      · rintro ⟨a, b, rfl, ha, hb⟩
+        exact InTWith.pair ha hb
+  | .prod l r, hc, σ, τ, hs => by
+      have hs' : CaseSort.prod l.sort r.sort = CaseSort.prod σ τ := hs
+      injection hs' with h₁ h₂
+      exact ⟨l, r, hc.1, hc.2, h₁, h₂, fun _ => Iff.rfl⟩
+
+/-- **A cylinder over a sum is one coordinate, fixed or free** (support; ledger S0.pres; H8-14b,
+l. 30, "axis-aligned cylinders"): of two of its values, either they are equal, or the coordinate is
+free and every value of the sort is one. -/
+theorem eq_or_forall_mem_of_sort_sum : ∀ {c : Cylinder} {σ τ : CaseSort genSignature.Base},
+    c.sort = .sum σ τ → ∀ {a a' : Term signature}, c.Mem a → c.Mem a' →
+    a = a' ∨ ∀ x, IsValue genSignature (.sum σ τ) x → c.Mem x
+  | .fixed _ _, _, _, _, _, _, ha, ha' =>
+      .inl ((show _ = _ from ha).trans (show _ = _ from ha').symm)
+  | .wild _, _, _, hs, _, _, _, _ => .inr fun x hx => by
+      have hs' : _ = CaseSort.sum _ _ := hs
+      subst hs'
+      exact hx
+  | .prod l r, _, _, hs, _, _, _, _ => by
+      have hs' : CaseSort.prod l.sort r.sort = CaseSort.sum _ _ := hs
+      cases hs'
+
+end Cylinder
+
+namespace Fixtures
+
+/-! ### The C2 data: `D`'s three values, and the triples -/
+
+/-- **`0 ≠ 1`** (calibration; ledger S0.pres): `inl` and `inr` have distinct heads. -/
+theorem c2Zero_ne_c2One : c2Zero ≠ c2One := fun e =>
+  absurd (ctorTerm_inj (GenCtor.six_le_symbol .inr) e).1 (by decide)
+
+/-- **`0 ≠ j`** (calibration; ledger S0.pres). -/
+theorem c2Zero_ne_c2Reserve : c2Zero ≠ c2Reserve := fun e =>
+  absurd (ctorTerm_inj (GenCtor.six_le_symbol .inr) e).1 (by decide)
+
+/-- **`1 ≠ j`** (calibration; ledger S0.pres): `inr` is injective, and `inl ⋆ ≠ inr ⋆`. -/
+theorem c2One_ne_c2Reserve : c2One ≠ c2Reserve := fun e =>
+  absurd (ctorTerm_inj (GenCtor.six_le_symbol .inr)
+    (ctorTerm_inj (GenCtor.six_le_symbol .inr) e).2).1 (by decide)
+
+/-- **`0` is a value of `D`** (calibration; ledger S0.pres). -/
+theorem isValue_c2Zero : IsValue genSignature c2Field c2Zero := InTWith.inl InTWith.unit
+
+/-- **`1` is a value of `D`** (calibration; ledger S0.pres). -/
+theorem isValue_c2One : IsValue genSignature c2Field c2One := InTWith.inr (InTWith.inl InTWith.unit)
+
+/-- **`j` is a value of `D`** (calibration; ledger S0.pres). -/
+theorem isValue_c2Reserve : IsValue genSignature c2Field c2Reserve := isValue_combReserved 2
+
+/-- **`D`'s values are `0`, `1` and `j`** (calibration; ledger S0.pres; H8-14b, l. 23). -/
+theorem isValue_c2Field_iff {v : Term signature} :
+    IsValue genSignature c2Field v ↔ v = c2Zero ∨ v = c2One ∨ v = c2Reserve := by
+  constructor
+  · intro hv
+    have hv' : InTWith genSignature (fun _ _ => False) (.sum .one (.sum .one .one)) v := hv
+    cases hv' with
+    | var hx => exact hx.elim
+    | inl hu =>
+        rw [eq_unitTerm_of_isValue_one hu]
+        exact .inl rfl
+    | inr hu =>
+        cases hu with
+        | var hx => exact hx.elim
+        | inl hu' =>
+            rw [eq_unitTerm_of_isValue_one hu']
+            exact .inr (.inl rfl)
+        | inr hu' =>
+            rw [eq_unitTerm_of_isValue_one hu']
+            exact .inr (.inr rfl)
+  · rintro (rfl | rfl | rfl)
+    · exact isValue_c2Zero
+    · exact isValue_c2One
+    · exact isValue_c2Reserve
+
+/-- **Triples are equal iff their coordinates are** (calibration; ledger L.encoding):
+`pairTerm_inj`, twice. -/
+theorem c2Triple_inj {e a z e' a' z' : Term signature} :
+    c2Triple e a z = c2Triple e' a' z' ↔ e = e' ∧ a = a' ∧ z = z' := by
+  constructor
+  · intro h
+    obtain ⟨h₁, h₂⟩ := pairTerm_inj h
+    obtain ⟨h₂, h₃⟩ := pairTerm_inj h₂
+    exact ⟨h₁, h₂, h₃⟩
+  · rintro ⟨rfl, rfl, rfl⟩
+    rfl
+
+/-- **`T`'s values are the triples of values of `D`** (calibration; ledger S0.pres; H8-14b,
+l. 23). -/
+theorem isValue_c2Ambient_iff {v : Term signature} :
+    IsValue genSignature c2Ambient v ↔ ∃ e a z, v = c2Triple e a z ∧
+      IsValue genSignature c2Field e ∧ IsValue genSignature c2Field a ∧
+        IsValue genSignature c2Field z := by
+  constructor
+  · intro hv
+    have hv' : InTWith genSignature (fun _ _ => False)
+        (.prod c2Field (.prod c2Field c2Field)) v := hv
+    cases hv' with
+    | var hx => exact hx.elim
+    | pair he haz =>
+        cases haz with
+        | var hx => exact hx.elim
+        | pair ha hz => exact ⟨_, _, _, rfl, he, ha, hz⟩
+  · rintro ⟨e, a, z, rfl, he, ha, hz⟩
+    exact InTWith.pair he (InTWith.pair ha hz)
+
+/-! ### The four guards, and the six admitted triples -/
+
+/-- **The four cylinders are well-formed, over `T`** (calibration; ledger G1.rel; H8-14b,
+ll. 24–25). -/
+theorem wellFormed_c2Cylinders : ∀ c ∈ c2Cylinders, c.WellFormed ∧ c.sort = c2Ambient := by
+  intro c hc
+  have hc' : c ∈ [c2ReserveFirst, c2ReserveSecond, c2ReserveThird, c2Splitting] := hc
+  rcases List.mem_cons.mp hc' with rfl | hc'
+  · exact ⟨⟨isValue_c2Reserve, trivial, trivial⟩, rfl⟩
+  rcases List.mem_cons.mp hc' with rfl | hc'
+  · exact ⟨⟨trivial, isValue_c2Reserve, trivial⟩, rfl⟩
+  rcases List.mem_cons.mp hc' with rfl | hc'
+  · exact ⟨⟨trivial, trivial, isValue_c2Reserve⟩, rfl⟩
+  rcases List.mem_cons.mp hc' with rfl | hc'
+  · exact ⟨⟨isValue_c2One, isValue_c2One, trivial⟩, rfl⟩
+  · cases hc'
+
+/-- **The values that the four guards cover** (calibration; ledger G1.rel; H8-14b, ll. 25–26): a
+triple of values of `D` is an instance of one of them iff a coordinate is the reserved `j`, or the
+first two are `1`. -/
+theorem familyCovers_c2Guards_iff {e a z : Term signature}
+    (he : IsValue genSignature c2Field e) (ha : IsValue genSignature c2Field a)
+    (hz : IsValue genSignature c2Field z) :
+    FamilyCovers genSignature c2Guards (c2Triple e a z) ↔
+      e = c2Reserve ∨ a = c2Reserve ∨ z = c2Reserve ∨ (e = c2One ∧ a = c2One) := by
+  refine (familyCovers_guards_iff (fun c hc => (wellFormed_c2Cylinders c hc).1) _).trans ?_
+  have h₁ : c2ReserveFirst.Mem (c2Triple e a z) ↔
+      e = c2Reserve ∧ IsValue genSignature c2Field a ∧ IsValue genSignature c2Field z :=
+    Cylinder.mem_prod_pairTerm_iff.trans (and_congr Iff.rfl Cylinder.mem_prod_pairTerm_iff)
+  have h₂ : c2ReserveSecond.Mem (c2Triple e a z) ↔
+      IsValue genSignature c2Field e ∧ a = c2Reserve ∧ IsValue genSignature c2Field z :=
+    Cylinder.mem_prod_pairTerm_iff.trans (and_congr Iff.rfl Cylinder.mem_prod_pairTerm_iff)
+  have h₃ : c2ReserveThird.Mem (c2Triple e a z) ↔
+      IsValue genSignature c2Field e ∧ IsValue genSignature c2Field a ∧ z = c2Reserve :=
+    Cylinder.mem_prod_pairTerm_iff.trans (and_congr Iff.rfl Cylinder.mem_prod_pairTerm_iff)
+  have h₄ : c2Splitting.Mem (c2Triple e a z) ↔
+      e = c2One ∧ a = c2One ∧ IsValue genSignature c2Field z :=
+    Cylinder.mem_prod_pairTerm_iff.trans (and_congr Iff.rfl Cylinder.mem_prod_pairTerm_iff)
+  constructor
+  · rintro ⟨c, hc, hm⟩
+    have hc' : c ∈ [c2ReserveFirst, c2ReserveSecond, c2ReserveThird, c2Splitting] := hc
+    rcases List.mem_cons.mp hc' with rfl | hc'
+    · exact .inl (h₁.mp hm).1
+    rcases List.mem_cons.mp hc' with rfl | hc'
+    · exact .inr (.inl (h₂.mp hm).2.1)
+    rcases List.mem_cons.mp hc' with rfl | hc'
+    · exact .inr (.inr (.inl (h₃.mp hm).2.2))
+    rcases List.mem_cons.mp hc' with rfl | hc'
+    · exact .inr (.inr (.inr ⟨(h₄.mp hm).1, (h₄.mp hm).2.1⟩))
+    · cases hc'
+  · rintro (h | h | h | ⟨h, h'⟩)
+    · exact ⟨c2ReserveFirst, List.mem_cons_self, h₁.mpr ⟨h, ha, hz⟩⟩
+    · exact ⟨c2ReserveSecond, List.mem_cons_of_mem _ List.mem_cons_self, h₂.mpr ⟨he, h, hz⟩⟩
+    · exact ⟨c2ReserveThird, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self),
+        h₃.mpr ⟨he, ha, h⟩⟩
+    · exact ⟨c2Splitting, List.mem_cons_of_mem _ (List.mem_cons_of_mem _
+        (List.mem_cons_of_mem _ List.mem_cons_self)), h₄.mpr ⟨h, h', hz⟩⟩
+
+/-- **A triple over `{0, 1}` with `e·a = 0` is admitted** (calibration; ledger G1.rel; H8-14b,
+l. 23: "admitted triple iff e,a,z∈{0,1}, e a=0"). -/
+theorem guardAdmitted_c2Triple {e a z : Term signature} (he : e = c2Zero ∨ e = c2One)
+    (ha : a = c2Zero ∨ a = c2One) (hz : z = c2Zero ∨ z = c2One)
+    (hea : ¬ (e = c2One ∧ a = c2One)) : GuardAdmitted c2Ambient c2Guards (c2Triple e a z) := by
+  have hbit : ∀ {x : Term signature}, x = c2Zero ∨ x = c2One →
+      IsValue genSignature c2Field x ∧ x ≠ c2Reserve := by
+    rintro x (rfl | rfl)
+    · exact ⟨isValue_c2Zero, c2Zero_ne_c2Reserve⟩
+    · exact ⟨isValue_c2One, c2One_ne_c2Reserve⟩
+  refine ⟨isValue_c2Ambient_iff.mpr ⟨e, a, z, rfl, (hbit he).1, (hbit ha).1, (hbit hz).1⟩, ?_⟩
+  rw [familyCovers_c2Guards_iff (hbit he).1 (hbit ha).1 (hbit hz).1]
+  rintro (h | h | h | h)
+  · exact (hbit he).2 h
+  · exact (hbit ha).2 h
+  · exact (hbit hz).2 h
+  · exact hea h
+
+/-- **The six admitted triples are distinct** (calibration; ledger G1.rel; H8-14b, l. 23). -/
+theorem c2Admitted_nodup : c2Admitted.Nodup := by
+  simp [c2Admitted, c2Triple_inj, c2Zero_ne_c2One, c2Zero_ne_c2One.symm]
+
+/-- **Exactly the six triples are admitted** (calibration; ledger G1.rel; H8-14b, ll. 23 and 26):
+a value of `T` that no guard covers has its coordinates in `{0, 1}`, the first two not both `1`. -/
+theorem guardAdmitted_c2_iff {v : Term signature} :
+    GuardAdmitted c2Ambient c2Guards v ↔ v ∈ c2Admitted := by
+  constructor
+  · rintro ⟨hv, hno⟩
+    obtain ⟨e, a, z, rfl, he, ha, hz⟩ := isValue_c2Ambient_iff.mp hv
+    rw [familyCovers_c2Guards_iff he ha hz] at hno
+    have hbit : ∀ {x : Term signature}, IsValue genSignature c2Field x → x ≠ c2Reserve →
+        x = c2Zero ∨ x = c2One := by
+      intro x hx hne
+      rcases isValue_c2Field_iff.mp hx with h | h | h
+      · exact .inl h
+      · exact .inr h
+      · exact absurd h hne
+    rcases hbit he fun h => hno (.inl h) with rfl | rfl <;>
+      rcases hbit ha fun h => hno (.inr (.inl h)) with rfl | rfl <;>
+        rcases hbit hz fun h => hno (.inr (.inr (.inl h))) with rfl | rfl <;>
+          first
+          | exact absurd (.inr (.inr (.inr ⟨rfl, rfl⟩))) hno
+          | simp [c2Admitted]
+  · intro hv
+    have hv' : v ∈ [c2Triple c2Zero c2Zero c2Zero, c2Triple c2Zero c2Zero c2One,
+        c2Triple c2Zero c2One c2Zero, c2Triple c2Zero c2One c2One, c2Triple c2One c2Zero c2Zero,
+        c2Triple c2One c2Zero c2One] := hv
+    have h01 : ¬ (c2Zero = c2One ∧ c2Zero = c2One) := fun h => c2Zero_ne_c2One h.1
+    have h01' : ¬ (c2Zero = c2One ∧ c2One = c2One) := fun h => c2Zero_ne_c2One h.1
+    have h10 : ¬ (c2One = c2One ∧ c2Zero = c2One) := fun h => c2Zero_ne_c2One h.2
+    rcases List.mem_cons.mp hv' with rfl | hv'
+    · exact guardAdmitted_c2Triple (.inl rfl) (.inl rfl) (.inl rfl) h01
+    rcases List.mem_cons.mp hv' with rfl | hv'
+    · exact guardAdmitted_c2Triple (.inl rfl) (.inl rfl) (.inr rfl) h01
+    rcases List.mem_cons.mp hv' with rfl | hv'
+    · exact guardAdmitted_c2Triple (.inl rfl) (.inr rfl) (.inl rfl) h01'
+    rcases List.mem_cons.mp hv' with rfl | hv'
+    · exact guardAdmitted_c2Triple (.inl rfl) (.inr rfl) (.inr rfl) h01'
+    rcases List.mem_cons.mp hv' with rfl | hv'
+    · exact guardAdmitted_c2Triple (.inr rfl) (.inl rfl) (.inl rfl) h10
+    rcases List.mem_cons.mp hv' with rfl | hv'
+    · exact guardAdmitted_c2Triple (.inr rfl) (.inl rfl) (.inr rfl) h10
+    · cases hv'
+
+/-- **The four guards cover the reserved values** (calibration; ledger G1.rel; H8-14b, l. 25):
+they hold `T`'s three reserve cylinders (`coversReserves_of_reserveCylinders`). -/
+theorem coversReserves_c2Guards : CoversReserves c2Shape c2Guards :=
+  coversReserves_of_reserveCylinders fun c hc => by
+    have hc' : c ∈ [c2ReserveFirst, c2ReserveSecond, c2ReserveThird] := hc
+    refine List.mem_map.mpr ⟨c, ?_, rfl⟩
+    rcases List.mem_cons.mp hc' with rfl | hc'
+    · exact List.mem_cons_self
+    rcases List.mem_cons.mp hc' with rfl | hc'
+    · exact List.mem_cons_of_mem _ List.mem_cons_self
+    rcases List.mem_cons.mp hc' with rfl | hc'
+    · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)
+    · cases hc'
+
+/-- **The C2 fixture, proved** (calibration; ledger G1.rel, given S0.*; #58 record 7341973333,
+H8-14b, ll. 23–28): `fixtureC2Guards`. The data are checked directly (`isValue_c2Field_iff`,
+`wellFormed_c2Cylinders`, `c2Admitted_nodup`, `guardAdmitted_c2_iff`); at each site, the behaviour
+is the biorthogonal of the six ground points by `guardedBehaviour_members_iff`, and the six classes
+are `guardedBehaviour_classification` at `T`'s shape, the four guards covering the reserved values
+(`coversReserves_c2Guards`): the six closed points are members, every member is `≃_c` to one, and
+two of them are `≃_c` only if their values are equal, so, the six values being distinct, the six
+points are pairwise not `≃_c`. -/
+theorem fixtureC2Guards_holds : fixtureC2Guards := by
+  have hws : WellSortedFamily genSignature c2Ambient c2Guards :=
+    wellSortedFamily_guards wellFormed_c2Cylinders
+  refine ⟨fun v => isValue_c2Field_iff, wellFormed_c2Cylinders, rfl, rfl, c2Admitted_nodup,
+    fun v => guardAdmitted_c2_iff, fun o => ?_⟩
+  obtain ⟨h₁, h₂, h₃⟩ := guardedBehaviour_classification_holds c2Shape o c2Guards hws
+    coversReserves_c2Guards
+  refine ⟨fun Φ => ?_, fun v hv => h₁ v (guardAdmitted_c2_iff.mpr hv), fun Φ hΦ => ?_, ?_⟩
+  · have he : (fun (_ : SortCtx genSignature) v => GuardAdmitted c2Ambient c2Guards v) =
+        fun _ v => v ∈ c2Admitted :=
+      funext fun _ => funext fun _ => propext guardAdmitted_c2_iff
+    have h := (guardedBehaviour_members_iff_holds c2Ambient o c2Guards hws).2.1 Φ
+    rw [he] at h
+    exact h
+  · obtain ⟨v, hv, hE⟩ := h₂ Φ hΦ
+    exact ⟨v, guardAdmitted_c2_iff.mp hv, hE⟩
+  · exact c2Admitted_nodup.imp_of_mem fun hv hv' hne hE =>
+      hne ((h₃ _ _ (guardAdmitted_c2_iff.mpr hv) (guardAdmitted_c2_iff.mpr hv')).mp hE)
+
+/-! ### The fibres over a fixed `(e, a)` -/
+
+/-- **The fibres over a fixed `(e, a)`, proved** (calibration; ledger G1.rel, given S0.*; #58
+record 7341973333, H8-14b, ll. 26 and 28): `fixtureC2Fibres`. The reserve guard `(j)` is `D`'s one
+reserve cylinder, so its admitted values are the values other than `j`
+(`guardAdmitted_reserveCylinders_iff`), and the classification at the comb `D` gives the two
+classes: `[−o(0)]` and `[−o(1)]` are members, they are not `≃_c`, since `0 ≠ 1`, and every member
+is `≃_c` to one of them. With the wildcard guard `(x)` every value is covered, so nothing is
+admitted and, by the existence clause of `guardedBehaviour_members_iff`, there is no member. -/
+theorem fixtureC2Fibres_holds : fixtureC2Fibres := by
+  have hadm : ∀ v, GuardAdmitted c2Field [c2FibreReserve.guard] v ↔ v = c2Zero ∨ v = c2One := by
+    intro v
+    refine (guardAdmitted_reserveCylinders_iff (.comb 2) v).trans ⟨fun ⟨hv, hne⟩ => ?_, ?_⟩
+    · rcases isValue_c2Field_iff.mp hv with h | h | h
+      · exact .inl h
+      · exact .inr h
+      · exact absurd h hne
+    · rintro (rfl | rfl)
+      · exact ⟨isValue_c2Zero, c2Zero_ne_c2Reserve⟩
+      · exact ⟨isValue_c2One, c2One_ne_c2Reserve⟩
+  have hwf : ∀ c ∈ [c2FibreReserve, c2FibreWildcard], c.WellFormed ∧ c.sort = c2Field := by
+    intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ⟨isValue_c2Reserve, rfl⟩
+    · rw [List.mem_singleton.mp hc]
+      exact ⟨trivial, rfl⟩
+  have hws₂ : WellSortedFamily genSignature c2Field
+      [c2FibreReserve.guard, c2FibreWildcard.guard] := wellSortedFamily_guards hwf
+  have hnone : ∀ v, ¬ GuardAdmitted c2Field [c2FibreReserve.guard, c2FibreWildcard.guard] v :=
+    fun v ⟨hv, hno⟩ => hno ((familyCovers_guards_iff (fun c hc => (hwf c hc).1) v).mpr
+      ⟨c2FibreWildcard, List.mem_cons_of_mem _ List.mem_cons_self, hv⟩)
+  refine ⟨hadm, hnone, fun o Φ hΦ => ?_, fun o => ?_⟩
+  · obtain ⟨v, hv⟩ := ((guardedBehaviour_members_iff_holds c2Field o _ hws₂).2.2).mp ⟨Φ, hΦ⟩
+    exact hnone v hv
+  · have hws₁ : WellSortedFamily genSignature c2Field [c2FibreReserve.guard] :=
+      wellSortedFamily_guards (cs := [c2FibreReserve]) fun c hc => by
+        rw [List.mem_singleton.mp hc]
+        exact ⟨isValue_c2Reserve, rfl⟩
+    have hcov : CoversReserves (.comb 2) [c2FibreReserve.guard] :=
+      coversReserves_of_reserveCylinders fun c hc => List.mem_map.mpr ⟨c, hc, rfl⟩
+    obtain ⟨h₁, h₂, h₃⟩ := guardedBehaviour_classification_holds (.comb 2) o _ hws₁ hcov
+    have h0 := (hadm c2Zero).mpr (.inl rfl)
+    have h1 := (hadm c2One).mpr (.inr rfl)
+    refine ⟨h₁ _ h0, h₁ _ h1, fun h => c2Zero_ne_c2One ((h₃ _ _ h0 h1).mp h), fun Φ hΦ => ?_⟩
+    obtain ⟨v, hv, hE⟩ := h₂ Φ hΦ
+    rcases (hadm v).mp hv with rfl | rfl
+    · exact .inl hE
+    · exact .inr hE
+
+/-! ### Optimality among the cylinders over `T` -/
+
+/-- **The coordinate-box lemma** (calibration; ledger G1.rel; #58 record 7341973333, H8-14b, l. 30,
+"axis-aligned cylinders over T"; the review of #513, point 4: "for arbitrary Cylinder of sort T
+(including fixed/wild whole subproducts)"): the triples of a well-formed cylinder over
+`T = D × (D × D)` are those of three cylinders over `D`, one for each coordinate, whichever nodes of
+the bracketing its leaves stand at (`Cylinder.exists_prod_of_sort_prod`, at both product nodes). -/
+theorem c2Coordinates {c : Cylinder} (hc : c.WellFormed) (hs : c.sort = c2Ambient) :
+    ∃ l m r : Cylinder, l.sort = c2Field ∧ m.sort = c2Field ∧ r.sort = c2Field ∧
+      ∀ e a z, c.Mem (c2Triple e a z) ↔ l.Mem e ∧ m.Mem a ∧ r.Mem z := by
+  obtain ⟨l, r', -, hr', hl, hrs, h₁⟩ :=
+    Cylinder.exists_prod_of_sort_prod hc (σ := c2Field) (τ := .prod c2Field c2Field) hs
+  obtain ⟨m, r, -, -, hm, hr, h₂⟩ := Cylinder.exists_prod_of_sort_prod hr' hrs
+  refine ⟨l, m, r, hl, hm, hr, fun e a z => ?_⟩
+  refine (h₁ _).trans (Cylinder.mem_prod_pairTerm_iff.trans (and_congr Iff.rfl ?_))
+  exact (h₂ _).trans Cylinder.mem_prod_pairTerm_iff
+
+/-- **Each coordinate of a cylinder over `T` is fixed or free** (calibration; ledger G1.rel;
+H8-14b, l. 30: "their agreeing coordinates, if any, have value 0"): of two triples of a well-formed
+cylinder over `T`, at each coordinate either they agree, or the coordinate is free, and the first
+triple with any value of `D` there is a triple of the cylinder too. -/
+theorem c2Triple_mem_of_mem {c : Cylinder} (hc : c.WellFormed) (hs : c.sort = c2Ambient)
+    {e a z e' a' z' : Term signature} (h : c.Mem (c2Triple e a z))
+    (h' : c.Mem (c2Triple e' a' z')) :
+    (e = e' ∨ ∀ x, IsValue genSignature c2Field x → c.Mem (c2Triple x a z)) ∧
+    (a = a' ∨ ∀ x, IsValue genSignature c2Field x → c.Mem (c2Triple e x z)) ∧
+    (z = z' ∨ ∀ x, IsValue genSignature c2Field x → c.Mem (c2Triple e a x)) := by
+  obtain ⟨l, m, r, hl, hm, hr, hiff⟩ := c2Coordinates hc hs
+  obtain ⟨h₁, h₂, h₃⟩ := (hiff e a z).mp h
+  obtain ⟨h₁', h₂', h₃'⟩ := (hiff e' a' z').mp h'
+  exact ⟨(Cylinder.eq_or_forall_mem_of_sort_sum hl h₁ h₁').imp id fun hf x hx =>
+      (hiff x a z).mpr ⟨hf x hx, h₂, h₃⟩,
+    (Cylinder.eq_or_forall_mem_of_sort_sum hm h₂ h₂').imp id fun hf x hx =>
+      (hiff e x z).mpr ⟨h₁, hf x hx, h₃⟩,
+    (Cylinder.eq_or_forall_mem_of_sort_sum hr h₃ h₃').imp id fun hf x hx =>
+      (hiff e a x).mpr ⟨h₁, h₂, hf x hx⟩⟩
+
+/-- **The four guards are optimal among the cylinders over `T`, proved** (calibration; ledger
+G1.rel, given S0.*; #58 record 7341973333, H8-14b, l. 30): `fixtureC2Optimal`.
+- Two families of well-sorted guards with one guarded behaviour cover the same closed values, by
+  the point theorem at closed points (`guardedBehaviour_closedPoint_iff`). So the family covers each
+  of the four rejected witnesses `(j,0,0)`, `(0,j,0)`, `(0,0,j)` and `(1,1,0)`, and does not cover
+  the admitted `(0,0,0)`.
+- A cylinder over `T` with two of the witnesses holds `(0,0,0)`: the two differ at a coordinate
+  where the first has `j`, so that coordinate is free (`c2Triple_mem_of_mem`), and the first with
+  `0` there is `(0,0,0)`.
+- So the four witnesses lie in cylinders at four distinct positions of the list.
+Whether the family covers a witness is decided classically. -/
+theorem fixtureC2Optimal_holds : fixtureC2Optimal := by
+  intro o cs hcs hbeh
+  have hws := wellSortedFamily_guards hcs
+  have hws₀ : WellSortedFamily genSignature c2Ambient c2Guards :=
+    wellSortedFamily_guards wellFormed_c2Cylinders
+  have hwf : ∀ c ∈ cs, c.WellFormed := fun c hc => (hcs c hc).1
+  have hnot : ∀ v, IsValue genSignature c2Ambient v →
+      (¬ FamilyCovers genSignature (cs.map Cylinder.guard) v ↔
+        ¬ FamilyCovers genSignature c2Guards v) := fun v hv =>
+    (guardedBehaviour_closedPoint_iff hws hv).symm.trans
+      ((hbeh (point o v)).trans (guardedBehaviour_closedPoint_iff hws₀ hv))
+  have hzero : ∀ c ∈ cs, ¬ c.Mem (c2Triple c2Zero c2Zero c2Zero) := fun c hc hm =>
+    (hnot _ (guardAdmitted_c2Triple (.inl rfl) (.inl rfl) (.inl rfl)
+      fun h => c2Zero_ne_c2One h.1).1).mpr
+      (guardAdmitted_c2Triple (.inl rfl) (.inl rfl) (.inl rfl) fun h => c2Zero_ne_c2One h.1).2
+      ((familyCovers_guards_iff hwf _).mpr ⟨c, hc, hm⟩)
+  have hwit : ∀ {e a z : Term signature}, IsValue genSignature c2Field e →
+      IsValue genSignature c2Field a → IsValue genSignature c2Field z →
+      (e = c2Reserve ∨ a = c2Reserve ∨ z = c2Reserve ∨ (e = c2One ∧ a = c2One)) →
+      ∃ c ∈ cs, c.Mem (c2Triple e a z) := by
+    intro e a z he ha hz hcovd
+    apply Classical.byContradiction
+    intro hno
+    exact (hnot _ (isValue_c2Ambient_iff.mpr ⟨e, a, z, rfl, he, ha, hz⟩)).mp
+      (fun h => hno ((familyCovers_guards_iff hwf _).mp h))
+      ((familyCovers_c2Guards_iff he ha hz).mpr hcovd)
+  obtain ⟨c₁, hc₁, hm₁⟩ := hwit isValue_c2Reserve isValue_c2Zero isValue_c2Zero (.inl rfl)
+  obtain ⟨c₂, hc₂, hm₂⟩ := hwit isValue_c2Zero isValue_c2Reserve isValue_c2Zero (.inr (.inl rfl))
+  obtain ⟨c₃, hc₃, hm₃⟩ :=
+    hwit isValue_c2Zero isValue_c2Zero isValue_c2Reserve (.inr (.inr (.inl rfl)))
+  obtain ⟨c₄, hc₄, hm₄⟩ :=
+    hwit isValue_c2One isValue_c2One isValue_c2Zero (.inr (.inr (.inr ⟨rfl, rfl⟩)))
+  -- A cylinder of the family holds no two witnesses: it would hold `(0,0,0)`.
+  have hfirst : ∀ {c : Cylinder} {e' a' z' : Term signature}, c ∈ cs →
+      c.Mem (c2Triple c2Reserve c2Zero c2Zero) → c.Mem (c2Triple e' a' z') → c2Reserve ≠ e' →
+      False := fun {c} _ _ _ hc h h' hne =>
+    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).1 (hcs c hc).2 h h').1.resolve_left hne) _
+      isValue_c2Zero)
+  have hsecond : ∀ {c : Cylinder} {e' a' z' : Term signature}, c ∈ cs →
+      c.Mem (c2Triple c2Zero c2Reserve c2Zero) → c.Mem (c2Triple e' a' z') → c2Reserve ≠ a' →
+      False := fun {c} _ _ _ hc h h' hne =>
+    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).1 (hcs c hc).2 h h').2.1.resolve_left hne) _
+      isValue_c2Zero)
+  have hthird : ∀ {c : Cylinder} {e' a' z' : Term signature}, c ∈ cs →
+      c.Mem (c2Triple c2Zero c2Zero c2Reserve) → c.Mem (c2Triple e' a' z') → c2Reserve ≠ z' →
+      False := fun {c} _ _ _ hc h h' hne =>
+    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).1 (hcs c hc).2 h h').2.2.resolve_left hne) _
+      isValue_c2Zero)
+  obtain ⟨k₁, hk₁, rfl⟩ := List.getElem_of_mem hc₁
+  obtain ⟨k₂, hk₂, rfl⟩ := List.getElem_of_mem hc₂
+  obtain ⟨k₃, hk₃, rfl⟩ := List.getElem_of_mem hc₃
+  obtain ⟨k₄, hk₄, rfl⟩ := List.getElem_of_mem hc₄
+  have h₁₂ : k₁ ≠ k₂ := fun e => by
+    subst e
+    exact hfirst hc₁ hm₁ hm₂ c2Zero_ne_c2Reserve.symm
+  have h₁₃ : k₁ ≠ k₃ := fun e => by
+    subst e
+    exact hfirst hc₁ hm₁ hm₃ c2Zero_ne_c2Reserve.symm
+  have h₁₄ : k₁ ≠ k₄ := fun e => by
+    subst e
+    exact hfirst hc₁ hm₁ hm₄ c2One_ne_c2Reserve.symm
+  have h₂₃ : k₂ ≠ k₃ := fun e => by
+    subst e
+    exact hsecond hc₂ hm₂ hm₃ c2Zero_ne_c2Reserve.symm
+  have h₂₄ : k₂ ≠ k₄ := fun e => by
+    subst e
+    exact hsecond hc₂ hm₂ hm₄ c2One_ne_c2Reserve.symm
+  have h₃₄ : k₃ ≠ k₄ := fun e => by
+    subst e
+    exact hthird hc₃ hm₃ hm₄ c2Zero_ne_c2Reserve.symm
+  omega
+
+/-! ### The ill-sorted guard, and an overlapping family (the review of #513, point 1) -/
+
+/-- **No `inl` is a term of `1`** (calibration; ledger S0.sorts), under any sort context. -/
+theorem not_inT_one_inlTerm {Γ : SortCtx genSignature} {u : Term signature} :
+    ¬ InT genSignature Γ .one (inlTerm u) := by
+  intro h
+  rcases InTWith.inv_ctorTerm h with ⟨e, -⟩ | ⟨-, a, b, e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨c, -⟩
+  · exact absurd e (by decide)
+  · cases e
+  · exact absurd e (by decide)
+  · exact absurd e (by decide)
+  · exact nomatch (c : Empty)
+
+/-- **Without well-sortedness the guard lemma's corollary fails, proved** (calibration; ledger
+G1.rel, given S0.*; H8-14a, ll. 7 and 16; the review of #513, point 1): `fixtureIllSortedGuard`.
+`inl ⋆` is in no `T_1` (`not_inT_one_inlTerm`), its one instance is itself, and `⋆ ≠ inl ⋆`, so
+`⋆` is admitted. But a test with the ray `+o(inl ⋆)` is not typed at `{o : 1}`
+(`siteRay_of_typed_single`), so no pair with `N_g` is in the universe, and `P_sh` holds of none:
+the point fails `N_g`, and the guarded behaviour, which asks every member to pass it, is empty. -/
+theorem fixtureIllSortedGuard_holds : fixtureIllSortedGuard := by
+  have hinst : ∀ v, InstanceSet genSignature illSortedGuard.1 illSortedGuard.2 v →
+      v = inlTerm unitTerm := by
+    rintro v ⟨θ, -, rfl⟩
+    show inlTerm (Term.subst θ unitTerm) = inlTerm unitTerm
+    rw [subst_unitTerm]
+  have hne : unitTerm ≠ inlTerm unitTerm := fun e =>
+    absurd (ctorTerm_inj (GenCtor.six_le_symbol .inl) e).1 (by decide)
+  have hty : ∀ o : StableSite, ¬ Typed genSignature (Location.single o .one)
+      (guardTest o illSortedGuard) := fun o h =>
+    let ⟨_, _, hΓ⟩ :=
+      siteRay_of_typed_single h (guardAt_consumerBlank (o := o) (g := illSortedGuard))
+    not_inT_one_inlTerm hΓ
+  refine ⟨fun h => not_inT_one_inlTerm (h illSortedGuard (List.mem_singleton.mpr rfl)),
+    fun ⟨v, hv, hg⟩ => hne (((instanceSet_value_iff InTWith.unit).mp hv).symm.trans (hinst v hg)),
+    ⟨InTWith.unit, fun ⟨g, hg, hi⟩ => ?_⟩,
+    fun o => ⟨fun hT => hty o hT.1.1, fun hP => hty o hP.1.core.test.1, fun Φ hΦ => ?_⟩⟩
+  · rw [List.mem_singleton.mp hg] at hi
+    exact hne (hinst _ hi)
+  · exact hty o (hΦ.2 _ (.inr ⟨illSortedGuard, List.mem_singleton.mpr rfl, rfl⟩)).1.core.test.1
+
+/-- **An overlapping family, each guard its own test, proved** (calibration; ledger G1.rel, given
+S0.*; H8-14a, l. 19; H8-15a, l. 7; the review of #513, point 1): `fixtureOverlappingGuards`. The
+two guards are the reserve cylinders' of `(1 + 1) × (1 + 1)`, so they are well-sorted
+(`reservedRigidity`) and admit the values with no reserved leaf
+(`guardAdmitted_reserveCylinders_iff`), `(inl ⋆, inl ⋆)` alone; both hold `(r, r)`, so they unify
+and are not a disjoint family. The test with their two consumers is passed by nothing
+(`not_pSh_of_unifiable_guards`). Tested each on its own they cover the reserved values
+(`coversReserves_of_reserveCylinders`), and the classification gives the one class. -/
+theorem fixtureOverlappingGuards_holds : fixtureOverlappingGuards := by
+  have hws : WellSortedFamily genSignature overlapShape.sort overlapGuards :=
+    wellSortedFamily_guards fun c hc => (reservedRigidity_holds overlapShape).2.1 c hc
+  have hcov : CoversReserves overlapShape overlapGuards :=
+    coversReserves_of_reserveCylinders fun c hc => List.mem_map.mpr ⟨c, hc, rfl⟩
+  have hshared : ∀ g ∈ overlapGuards, InstanceSet genSignature g.1 g.2 overlapShared := by
+    intro g hg
+    obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hg
+    refine ((cylinder_instanceSet_holds c
+      (overlapShape.reserveCylinders_wellFormed c hc)).2.2 _).mpr ?_
+    have hc' : c ∈ [Cylinder.prod (.fixed (combSort 1) (combReserved 1)) (.wild (combSort 1)),
+        Cylinder.prod (.wild (combSort 1)) (.fixed (combSort 1) (combReserved 1))] := hc
+    rcases List.mem_cons.mp hc' with rfl | hc'
+    · exact ⟨_, _, rfl, rfl, isValue_combReserved 1⟩
+    · rw [List.mem_singleton.mp hc']
+      exact ⟨_, _, rfl, isValue_combReserved 1, rfl⟩
+  have h0 : 0 < overlapGuards.length := by decide
+  have h1 : 1 < overlapGuards.length := by decide
+  have hunif : LocalisedStellar.Unifiable (overlapGuards[0]'h0).2 (overlapGuards[1]'h1).2 :=
+    unifiable_of_instanceSet_instanceSet (hshared _ (List.getElem_mem h0))
+      (hshared _ (List.getElem_mem h1))
+  have hadm : ∀ v, GuardAdmitted overlapShape.sort overlapGuards v ↔ v = overlapAdmitted := by
+    intro v
+    refine (guardAdmitted_reserveCylinders_iff overlapShape v).trans ⟨fun ⟨hv, hno⟩ => ?_, ?_⟩
+    · have hv' : InTWith genSignature (fun _ _ => False)
+          (.prod (.sum .one .one) (.sum .one .one)) v := hv
+      have key : ∀ {x : Term signature}, IsValue genSignature (.sum .one .one) x →
+          x ≠ combReserved 1 → x = inlTerm unitTerm := by
+        intro x hx hne
+        cases hx with
+        | var h => exact h.elim
+        | inl hu => rw [eq_unitTerm_of_isValue_one hu]
+        | inr hu => exact absurd (by rw [eq_unitTerm_of_isValue_one hu]; rfl) hne
+      cases hv' with
+      | var h => exact h.elim
+      | pair ha hb =>
+          rw [key ha fun e => hno ⟨_, _, rfl, .inl e⟩, key hb fun e => hno ⟨_, _, rfl, .inr e⟩]
+          rfl
+    · rintro rfl
+      refine ⟨InTWith.pair (InTWith.inl InTWith.unit) (InTWith.inl InTWith.unit), ?_⟩
+      rintro ⟨u, w, he, h | h⟩
+      · obtain ⟨rfl, -⟩ := pairTerm_inj he
+        exact absurd (ctorTerm_inj (GenCtor.six_le_symbol .inr) h).1 (by decide)
+      · obtain ⟨-, rfl⟩ := pairTerm_inj he
+        exact absurd (ctorTerm_inj (GenCtor.six_le_symbol .inr) h).1 (by decide)
+  refine ⟨hws, hshared, fun hd => ?_, hadm, fun o => ?_⟩
+  · have hd' : List.Pairwise (fun g g' : SortCtx genSignature × Term signature =>
+        ¬ LocalisedStellar.Unifiable g.2 g'.2) [overlapGuards[0]'h0, overlapGuards[1]'h1] := hd
+    exact (List.pairwise_cons.mp hd').1 _ (List.mem_singleton.mpr rfl) hunif
+  · obtain ⟨h₁, h₂, -⟩ :=
+      guardedBehaviour_classification_holds overlapShape o overlapGuards hws hcov
+    refine ⟨?_, h₁ _ ((hadm _).mpr rfl), fun Φ hΦ => ?_⟩
+    · refine not_pSh_of_unifiable_guards (k := 0) (k' := 2) (p := 0) (p' := 0)
+        ⟨overlapShape.sort, rfl, ite_eq_left rfl⟩ ?_ ?_ (by decide) hunif
+      · show RawConstellation.rayRef _ 0 0 = _
+        rw [RawConstellation.rayRef_disjointUnion, ite_eq_left rfl]
+        exact rayRef_familyConsumers_of_lt h0
+      · show RawConstellation.rayRef _ 2 0 = _
+        rw [RawConstellation.rayRef_disjointUnion, ite_eq_left rfl]
+        exact rayRef_familyConsumers_of_lt h1
+    · obtain ⟨v, hv, hE⟩ := h₂ Φ hΦ
+      rw [(hadm v).mp hv] at hE
+      exact hE
+
+end Fixtures
+
 end TranscendentalSyntax.MLL.CaseTyped
