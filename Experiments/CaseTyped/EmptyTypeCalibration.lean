@@ -127,6 +127,136 @@ def noCaseArrowEmptySource : Prop :=
       (κ a = some Z → ∀ f, ¬ RcShaped κ (arrowPlacement a b) f ∧ ¬ CaseArrow κ a b f) ∧
       ∀ A, κ a = some A → κ b = some Z → ∀ f, ¬ RcShaped κ (arrowPlacement a b) f
 
+/-! ## The statements (H3b §3: the incomplete cuts)
+
+Both fixtures are about the actual wired cut of B21 (`cutUnion`, `WiredCutExecution`), for every
+execution that `IsExecution` admits; existence, under `HMGU`, is stated apart. They admit the empty
+table as an arrow only provisionally, as H3b §3 does: by `noCaseArrowEmptySource` no constellation is
+a case-defined arrow out of an uninhabited sort, and `∅` is only a member of the vacuous sequent
+(`arrowSequentEmptyInputEqUniverse`). The execution is untyped (it does not read `κ`); B21's sorted
+wire is the reason the bare wire is untyped at an uninhabited sort. -/
+
+/-- **The closed table of `id_1`, `[+i(⋆), −o(⋆)]`** (calibration; ledger S0.exec; H3b §3: "id_1 :
+1→1 represented by the one closed star [+j(⋆),−o(⋆)]"): one star, at index `0`, at the arrows' sites
+`(0, [])` and `(1, [])`. -/
+def idOneTable : RawConstellation signature :=
+  RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) unitTerm,
+    LocalisedStellar.siteRay false (rootSite 1) unitTerm]]
+
+/-- **The empty table `0 → 1` cut against `id_1`: one two-vertex class, and a star in every
+execution: H3b's `empty_source_identity_cut_nonempty`** (calibration statement, proved below:
+`emptySourceIdentityCutNonempty_holds`; ledger S0.exec; H3b §3: "The supplied single-leaf cutUnion
+still includes its wire [+c(X),−j(X)] … The wire's j-port and the identity's j-port link under DualD
+and are unifiable. There is no partner at c. The external o-port has no partner. Thus a correct
+saturated two-vertex, one-edge diagram exists: the wire and identity, with X=⋆ … The supplied
+IsExecution must cover that class, regardless of the chosen representatives … every admitted
+execution has a star"; "saturation forces the j-edge, both vertices have no other linkable ports,
+connectedness gives exactly that two-vertex graph"): for every choice of the composite's relocations,
+the wired cut of `∅` (relocated) against `id_1` (relocated), cut at `(2, [])` against `(3, [])`, has
+a correct saturated `D`-diagram; every one has two vertices, the wire (star `2`) and `id_1`'s star
+(star `1`), and one edge; and every execution has a star. So the composite of the empty table with
+`id_1` is never the empty table. -/
+def emptySourceIdentityCutNonempty : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation), CompositeRelocations ρ₀ ρ₁ →
+    (∃ δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable)) DualD,
+      δ.CorrectSaturated) ∧
+    (∀ δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable)) DualD,
+      δ.CorrectSaturated → δ.graph.vertexCount = 2 ∧ δ.graph.edgeCount = 1 ∧
+        (∃ v, δ.map.vertex v = 2) ∧ ∃ v, δ.map.vertex v = 1) ∧
+    ∀ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable) E →
+      ∃ k, Occurs E k
+
+/-- **The frozen cut ray of that cut is an ill-typed pad** (calibration statement, proved below:
+`frozenUnitPad_holds`; ledger S0.exec; H3b §3: "freezeRay erases the cut colour at c … The generated
+unit-constructor pad also violates NoGenCtor, as in the existing ill-sorted-pad calibration"):
+freezing `+(2, [])(⋆)` at the cut sites gives its colour-erased term, the plain unary symbol of the
+site `(2, [])` applied to `⋆`; it is plain, but it carries `⋆`, a generated constructor, so it is no
+R00 payload and no typed ray at any location. -/
+def frozenUnitPad : Prop :=
+  (∀ b : Nat, LocalisedStellar.freezeRay (cutSites (.negAtom b) (2, []) (3, []))
+      (LocalisedStellar.siteRay true (rootSite 2) unitTerm) =
+    Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm)) ∧
+  PlainTerm (Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm)) ∧
+  ¬ NoGenCtor (Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm)) ∧
+  ∀ (S : SortSignature) (L : Location S) (Γ : SortCtx S),
+    ¬ RayTyped S L Γ (Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm))
+
+/-- **Every execution of that cut is one star: the frozen cut ray and `−o(⋆)`** (calibration
+statement, proved below: `emptySourceIdentityCutOutput_holds`; ledger S0.exec; H3b §3: "outputStar
+actualises both free rays and freezeRay erases the cut colour at c, leaving the plain pad ⋆ and the
+external negative site ray −o(⋆). Any output variant retains the ray count and these ground payloads.
+In particular every admitted execution has a star and cannot be the empty table even up to
+ErasedEquivalent (erasing pads does not remove stars, and the external output survives) … Prove the
+exact freeze/Variant facts at the actual relocation in the fixture"): for every execution `E`, every
+representative and principal solution that `IsExecution` admits, `E` has one star; it has two rays,
+the frozen cut ray `ĉ(⋆)` (`frozenUnitPad`) and `−(1, [])(⋆)`, each at one position; `E` is not
+`~E` to `∅`; and `E` is typed at no location, so it is `≃_c` to `∅` at none. -/
+def emptySourceIdentityCutOutput : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation), CompositeRelocations ρ₀ ρ₁ →
+    ∀ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable) E →
+      (∀ k k', Occurs E k → Occurs E k' → k = k') ∧
+      (∀ k s, E k = some s → s.1 = 2 ∧
+        (∀ j, s.2 j = Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm) ∨
+          s.2 j = LocalisedStellar.siteRay false (rootSite 1) unitTerm) ∧
+        (∃ j, s.2 j = Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm)) ∧
+        ∃ j, s.2 j = LocalisedStellar.siteRay false (rootSite 1) unitTerm) ∧
+      ¬ LocalisedStellar.ErasedEquivalent E (emptyConstellation signature) ∧
+      ∀ (S : SortSignature) (L : Location S), ¬ Typed S L E ∧
+        ¬ EquivC L E (emptyConstellation signature)
+
+/-- **That cut has an execution, with principal unifiers** (calibration statement, proved below:
+`emptySourceIdentityCutExists_holds`; ledger S0.exec; H3b §3: "Under HMGU one can construct an
+execution of the single class"): the universal statements above are not vacuous. -/
+def emptySourceIdentityCutExists : Prop :=
+  HMGU → ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation), CompositeRelocations ρ₀ ρ₁ →
+    ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate idOneTable) E
+
+/-- **The bare wire executes to one star with two frozen rays: H3b's `bare_wire_execution_nonempty`**
+(calibration statement, proved below: `bareWireExecutionNonempty_holds`; ledger S0.exec; H3b §3:
+"composing empty tables through Z produces a bare wire with no partners; DualD (untyped) admits the
+correct saturated singleton wire, whose two free rays freeze to pads, leaving a star rather than the
+empty table. The empty-equation family admits a principal solution (identity); the output has two
+free rays under any variant"): for any relocations, the wired cut of `∅` against `∅` is the wire
+alone; it has a correct saturated diagram, and every one is the wire alone, with no edge; and every
+execution has exactly one star, with two rays, both plain. -/
+def bareWireExecutionNonempty : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation),
+    (∃ δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)))
+        DualD, δ.CorrectSaturated) ∧
+    (∀ δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)))
+        DualD, δ.CorrectSaturated →
+      δ.graph.vertexCount = 1 ∧ δ.graph.edgeCount = 0 ∧ ∀ v, δ.map.vertex v = 2) ∧
+    ∀ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)) E →
+      (∃ k, Occurs E k) ∧ (∀ k k', Occurs E k → Occurs E k' → k = k') ∧
+      ∀ k s, E k = some s → s.1 = 2 ∧ ∀ j, PlainTerm (s.2 j)
+
+/-- **The bare wire is not typed at an uninhabited sort** (calibration statement, proved below:
+`bareWireUntypedAtEmptySort_holds`; ledger S0.universe; H3b §3: "The wire is not typable at Z under
+Z2; this is an additional reason not to infer typed adequacy. IsExecution itself does not impose cut
+typing"): at a location where the cut site `(2, [])` has an uninhabited sort, the wire's ray
+`+(2, [])(X)` would need `X` in `T_Z`, so the cut union is not typed there. -/
+def bareWireUntypedAtEmptySort : Prop :=
+  ∀ (S : SortSignature) (L : Location S) (Z : CaseSort S.Base), ¬ SortInhabited S Z →
+    L.sortAt (rootSite 2) = some Z → ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation),
+      ¬ Typed S L (cutUnion (.negAtom b) (2, []) (3, [])
+        (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)))
+
+/-- **The bare wire has an execution, with principal unifiers** (calibration statement, proved
+below: `bareWireExecutionExists_holds`; ledger S0.exec): the universal statement above is not
+vacuous. -/
+def bareWireExecutionExists : Prop :=
+  HMGU → ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation),
+    ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)) E
+
 end Fixtures
 
 /-! ## Support: an uninhabited base sort, blank tests, and diagrams in a larger union -/
@@ -297,6 +427,357 @@ theorem not_forall_not_occurs_of_rcShaped (hf : RcShaped κ (arrowPlacement a b)
   exact hno k (LocalisedStellar.holds_isSome hk)
 
 end ArrowStar
+
+/-! ### A list with two members -/
+
+/-- **A list without repetition whose members are two distinct values has length two** (support;
+no ledger item). -/
+theorem length_eq_two_of_nodup {α : Type} {l : List α} {a b : α} (hl : l.Nodup) (hab : a ≠ b)
+    (ha : a ∈ l) (hb : b ∈ l) (h : ∀ x ∈ l, x = a ∨ x = b) : l.length = 2 := by
+  match l, hl, ha, hb, h with
+  | [], _, ha, _, _ => cases ha
+  | [_], _, ha, hb, _ =>
+      rw [List.mem_singleton] at ha hb
+      exact absurd (ha.trans hb.symm) hab
+  | [_, _], _, _, _, _ => rfl
+  | x :: y :: z :: _, hl, _, _, h =>
+      exfalso
+      have hx := h x (by simp)
+      have hy := h y (by simp)
+      have hz := h z (by simp)
+      simp only [List.nodup_cons, List.mem_cons, not_or] at hl
+      obtain ⟨⟨hxy, hxz, -⟩, ⟨hyz, -⟩, -⟩ := hl
+      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hz with rfl | rfl <;>
+        simp_all
+
+/-! ### The cuts of the fixtures, star by star -/
+
+section Cuts
+
+variable {b : Nat} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **A ray of a relocated constellation is a relocated ray** (support; ledger S1.syntax). -/
+theorem exists_rayRef_of_relocate (ρ : SiteRelocation) {Φ : RawConstellation signature}
+    {j p : Nat} {x : Term signature} (h : (ρ.relocate Φ).rayRef j p = some x) :
+    ∃ y, Φ.rayRef j p = some y ∧ x = ρ.ray y := by
+  change (Φ.mapRays ρ.ray).rayRef j p = some x at h
+  rw [RawConstellation.rayRef_mapRays] at h
+  obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.mp h
+  exact ⟨y, hy, rfl⟩
+
+/-- **`⋆` is plain** (support; ledger S0.sorts). -/
+theorem plainTerm_unitTerm : PlainTerm unitTerm :=
+  plainTerm_ctorTerm (plainTerm_branchTerm _)
+
+/-- **The rays of `id_1`'s table** (support; ledger S0.exec): `+(0, [])(⋆)` and `−(1, [])(⋆)`, at
+the star `0`. -/
+theorem rayRef_idOneTable {j p : Nat} {x : Term signature}
+    (h : Fixtures.idOneTable.rayRef j p = some x) :
+    j = 0 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) unitTerm) ∨
+      (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) unitTerm)) := by
+  unfold Fixtures.idOneTable at h
+  rw [rayRef_ofList_listStar] at h
+  by_cases hj : j = 0
+  · rw [ite_eq_left hj] at h
+    refine ⟨hj, ?_⟩
+    match p, h with
+    | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+    | 1, h => exact .inr ⟨rfl, (Option.some.inj h).symm⟩
+    | n + 2, h => simp at h
+  · rw [ite_eq_right hj] at h
+    cases h
+
+/-- **The rays of `∅ ⊎ K ⊎ id_1`** (support; ledger S0.exec): the wire `[+(2)(X), −(3)(X)]` at the
+star `2`, and `id_1`'s star, its input moved to `(3, [])`, at the star `1`. -/
+theorem rayRef_emptyIdCut (hρ : CompositeRelocations ρ₀ ρ₁) {k p : Nat} {x : Term signature}
+    (h : (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate Fixtures.idOneTable)).rayRef k p = some x) :
+    (k = 2 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 2) X) ∨
+        (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 3) X))) ∨
+      (k = 1 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 3) unitTerm) ∨
+        (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) unitTerm))) := by
+  rw [cutUnion_rayRef] at h
+  by_cases h₁ : k % 2 = 1
+  · rw [ite_eq_left h₁] at h
+    obtain ⟨y, hy, rfl⟩ := exists_rayRef_of_relocate ρ₁ h
+    obtain ⟨hj, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := rayRef_idOneTable hy
+    · refine .inr ⟨by omega, .inl ⟨rfl, ?_⟩⟩
+      rw [LocalisedStellar.relocate_siteRay, hρ.2.2.1]
+    · refine .inr ⟨by omega, .inr ⟨rfl, ?_⟩⟩
+      rw [LocalisedStellar.relocate_siteRay, hρ.2.2.2]
+  · rw [ite_eq_right h₁] at h
+    by_cases h₂ : k % 4 = 0
+    · rw [ite_eq_left h₂] at h
+      obtain ⟨y, hy, -⟩ := exists_rayRef_of_relocate ρ₀ h
+      cases hy
+    · rw [ite_eq_right h₂] at h
+      obtain ⟨hj, hp⟩ := wire_negAtom_rayRef b (2, []) (3, []) h
+      exact .inl ⟨by omega, hp⟩
+
+/-- **The rays of `∅ ⊎ K ⊎ ∅`, the bare wire** (support; ledger S0.exec): `+(2, [])(X)` and
+`−(3, [])(X)`, at the star `2`. -/
+theorem rayRef_bareWire {k p : Nat} {x : Term signature}
+    (h : (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate (emptyConstellation signature))).rayRef k p = some x) :
+    k = 2 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 2) X) ∨
+        (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 3) X)) := by
+  rw [cutUnion_rayRef] at h
+  by_cases h₁ : k % 2 = 1
+  · rw [ite_eq_left h₁] at h
+    obtain ⟨y, hy, -⟩ := exists_rayRef_of_relocate ρ₁ h
+    cases hy
+  · rw [ite_eq_right h₁] at h
+    by_cases h₂ : k % 4 = 0
+    · rw [ite_eq_left h₂] at h
+      obtain ⟨y, hy, -⟩ := exists_rayRef_of_relocate ρ₀ h
+      cases hy
+    · rw [ite_eq_right h₂] at h
+      obtain ⟨hj, hp⟩ := wire_negAtom_rayRef b (2, []) (3, []) h
+      exact ⟨by omega, hp⟩
+
+/-- **The stars of `∅ ⊎ K ⊎ id_1`** (support; ledger S0.exec): the wire, at `2`, and `id_1`'s star,
+at `1`. -/
+theorem occurs_emptyIdCut {k : Nat}
+    (h : Occurs (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate Fixtures.idOneTable)) k) : k = 2 ∨ k = 1 := by
+  rcases compositeUnion_isSome (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁) h with ⟨-, h0⟩ | h2 | ⟨h1, hg⟩
+  · cases h0
+  · exact .inl h2
+  · have h' := RawConstellation.ofList_isSome_iff.mp hg
+    simp only [List.length_singleton] at h'
+    exact .inr (by omega)
+
+/-- **The star of `∅ ⊎ K ⊎ ∅`** (support; ledger S0.exec): the wire, at `2`. -/
+theorem occurs_bareWire {k : Nat}
+    (h : Occurs (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate (emptyConstellation signature))) k) : k = 2 := by
+  rcases compositeUnion_isSome (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁) h with ⟨-, h0⟩ | h2 | ⟨-, h1⟩
+  · cases h0
+  · exact h2
+  · cases h1
+
+/-- **`id_1`'s input, at the cut site `(3, [])`** (support; ledger S0.exec). -/
+theorem rayRef_emptyIdCut_one_zero (hρ : CompositeRelocations ρ₀ ρ₁) :
+    (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate Fixtures.idOneTable)).rayRef 1 0 =
+      some (LocalisedStellar.siteRay true (rootSite 3) unitTerm) := by
+  have h : (ρ₁.relocate Fixtures.idOneTable).rayRef 0 0 =
+      some (LocalisedStellar.siteRay true (ρ₁.map (rootSite 0)) unitTerm) :=
+    relocate_rayRef_siteRay ρ₁ (show Fixtures.idOneTable.rayRef 0 0 =
+      some (LocalisedStellar.siteRay true (rootSite 0) unitTerm) from rfl)
+  rw [hρ.2.2.1] at h
+  exact (compositeUnion_rayRef_second (b := b) (ρ₀ := ρ₀) (f := emptyConstellation signature)
+    0 0).trans h
+
+/-- **The slots of `∅ ⊎ K ⊎ id_1`'s stars** (support; ledger S0.exec): `id_1`'s star, at `1`, in the
+second slot; every other index in the first. -/
+def emptyIdSlot (k : Nat) : Nat := if k = 1 then 1 else 0
+
+theorem emptyIdSlot_le_one (k : Nat) : emptyIdSlot k ≤ 1 := by
+  unfold emptyIdSlot
+  split <;> omega
+
+/-- **`∅ ⊎ K ⊎ id_1` is a site chain of two slots** (support; ledger S0.exec): the wire, then
+`id_1`'s star, across the cut site `(3, [])`, where the wire has `−` and `id_1`'s star `+`. Both
+slots hold a star; the empty first factor adds none. No three-slot chain with an empty first slot is
+built (H3b §3: "No SiteChain theorem requiring each original slot to be nonempty may be applied
+unchanged"). -/
+def emptyIdChain (hρ : CompositeRelocations ρ₀ ρ₁) :
+    SiteChain (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate Fixtures.idOneTable)) where
+  n := 2
+  slot := emptyIdSlot
+  site _ := rootSite 3
+  sgn _ := false
+  slot_lt k _ := Nat.lt_succ_of_le (emptyIdSlot_le_one k)
+  nonempty i hi := by
+    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+    · exact ⟨2, compositeUnion_isSome_wire, rfl⟩
+    · exact ⟨1, compositeUnion_isSome_second (j := 0) rfl, rfl⟩
+  site_inj _ _ hi hj _ := by omega
+  shape _ _ _ h := by
+    rcases rayRef_emptyIdCut hρ h with ⟨-, ⟨-, rfl⟩ | ⟨-, rfl⟩⟩ | ⟨-, ⟨-, rfl⟩ | ⟨-, rfl⟩⟩
+    · exact .inr ⟨_, _, _, rfl, plainTerm_X⟩
+    · exact .inr ⟨_, _, _, rfl, plainTerm_X⟩
+    · exact .inr ⟨_, _, _, rfl, plainTerm_unitTerm⟩
+    · exact .inr ⟨_, _, _, rfl, plainTerm_unitTerm⟩
+  boundary _ _ _ i _ hi h := by
+    obtain rfl : i = 0 := by omega
+    rcases rayRef_emptyIdCut hρ h with ⟨rfl, ⟨-, he⟩ | ⟨-, he⟩⟩ | ⟨rfl, ⟨-, he⟩ | ⟨-, he⟩⟩ <;>
+      obtain ⟨hb, hℓ, -⟩ := LocalisedStellar.siteRay_inj he
+    · exact absurd (hℓ : rootSite 3 = rootSite 2) (by decide)
+    · exact .inl ⟨rfl, hb⟩
+    · exact .inr ⟨rfl, hb⟩
+    · exact absurd (hℓ : rootSite 3 = rootSite 1) (by decide)
+  opposite _ _ _ _ _ _ _ _ h h' := by
+    refine ⟨0, by omega, ?_⟩
+    rcases rayRef_emptyIdCut hρ h with ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ | ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ <;>
+      rcases rayRef_emptyIdCut hρ h' with ⟨-, ⟨-, he'⟩ | ⟨-, he'⟩⟩ | ⟨-, ⟨-, he'⟩ | ⟨-, he'⟩⟩ <;>
+      obtain ⟨hb, rfl, -⟩ := LocalisedStellar.siteRay_inj he <;>
+      obtain ⟨hb', hℓ', -⟩ := LocalisedStellar.siteRay_inj he' <;>
+      first | rfl | exact absurd hℓ' (by decide) | (subst hb; cases hb')
+  unique _ _ _ _ i _ _ hi h h' := by
+    obtain rfl : i = 0 := by omega
+    rcases rayRef_emptyIdCut hρ h with ⟨hk, ⟨hp, he⟩ | ⟨hp, he⟩⟩ | ⟨hk, ⟨hp, he⟩ | ⟨hp, he⟩⟩ <;>
+      rcases rayRef_emptyIdCut hρ h' with
+        ⟨hk', ⟨hp', he'⟩ | ⟨hp', he'⟩⟩ | ⟨hk', ⟨hp', he'⟩ | ⟨hp', he'⟩⟩ <;>
+      obtain ⟨-, hℓ, -⟩ := LocalisedStellar.siteRay_inj he <;>
+      obtain ⟨-, hℓ', -⟩ := LocalisedStellar.siteRay_inj he' <;>
+      first | omega | exact absurd (hℓ : rootSite 3 = rootSite 2) (by decide) |
+        exact absurd (hℓ' : rootSite 3 = rootSite 2) (by decide) |
+        exact absurd (hℓ : rootSite 3 = rootSite 1) (by decide) |
+        exact absurd (hℓ' : rootSite 3 = rootSite 1) (by decide)
+  right k hk hs := by
+    rcases occurs_emptyIdCut hk with rfl | rfl
+    · exact ⟨1, X, compositeUnion_rayRef_wire_one⟩
+    · exact absurd (hs : emptyIdSlot 1 + 1 < 2) (by decide)
+  left k hk hs := by
+    rcases occurs_emptyIdCut hk with rfl | rfl
+    · exact absurd (hs : 0 < emptyIdSlot 2) (by decide)
+    · exact ⟨0, unitTerm, rayRef_emptyIdCut_one_zero hρ⟩
+  unify _ _ _ _ _ u _ _ h _ := by
+    rcases rayRef_emptyIdCut hρ h with ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ | ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ <;>
+      obtain ⟨hb, hℓ, ht⟩ := LocalisedStellar.siteRay_inj he
+    · exact absurd (hb : false = true) Bool.false_ne_true
+    · rw [ht]
+      exact LocalisedStellar.unifiable_X u
+    · exact absurd (hb : false = true) Bool.false_ne_true
+    · exact absurd (hℓ : rootSite 3 = rootSite 1) (by decide)
+
+/-- **`∅ ⊎ K ⊎ ∅` is a site chain of one slot** (support; ledger S0.exec): the wire alone, with no
+boundary, since its two rays are at two sites. -/
+def bareWireChain :
+    SiteChain (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate (emptyConstellation signature))) where
+  n := 1
+  slot _ := 0
+  site _ := rootSite 3
+  sgn _ := false
+  slot_lt _ _ := Nat.one_pos
+  nonempty _ hi := ⟨2, compositeUnion_isSome_wire, by show 0 = _; omega⟩
+  site_inj _ _ hi _ _ := absurd hi (by omega)
+  shape _ _ _ h := by
+    obtain ⟨-, ⟨-, rfl⟩ | ⟨-, rfl⟩⟩ := rayRef_bareWire h
+    · exact .inr ⟨_, _, _, rfl, plainTerm_X⟩
+    · exact .inr ⟨_, _, _, rfl, plainTerm_X⟩
+  boundary _ _ _ _ _ hi _ := absurd hi (by omega)
+  opposite _ _ _ _ _ _ _ _ h h' := by
+    exfalso
+    obtain ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_bareWire h <;>
+      obtain ⟨-, ⟨-, he'⟩ | ⟨-, he'⟩⟩ := rayRef_bareWire h' <;>
+      obtain ⟨hb, rfl, -⟩ := LocalisedStellar.siteRay_inj he <;>
+      obtain ⟨hb', hℓ', -⟩ := LocalisedStellar.siteRay_inj he' <;>
+      first | exact absurd hℓ' (by decide) | (subst hb; cases hb')
+  unique _ _ _ _ _ _ _ hi _ _ := absurd hi (by omega)
+  right _ _ hs := absurd hs (by omega)
+  left _ _ hs := absurd hs (Nat.lt_irrefl 0)
+  unify _ _ _ _ _ _ hj hlt _ _ := absurd hlt (by omega)
+
+/-- **The right port of `∅ ⊎ K ⊎ id_1`** (support; ledger S0.exec): the wire's `−(3, [])(X)`. -/
+theorem emptyIdChain_rPort (hρ : CompositeRelocations ρ₀ ρ₁) {k p : Nat} {t : Term signature}
+    (h : (emptyIdChain (b := b) hρ).RPort k p t) : k = 2 ∧ p = 1 ∧ t = X := by
+  rcases rayRef_emptyIdCut hρ h.2 with ⟨rfl, ⟨-, he⟩ | ⟨rfl, he⟩⟩ | ⟨rfl, ⟨-, he⟩ | ⟨-, he⟩⟩ <;>
+    obtain ⟨hb, -, ht⟩ := LocalisedStellar.siteRay_inj he
+  · exact absurd (hb : false = true) Bool.false_ne_true
+  · exact ⟨rfl, rfl, ht⟩
+  · exact absurd (show emptyIdSlot 1 + 1 < 2 from h.1) (by decide)
+  · exact absurd (show emptyIdSlot 1 + 1 < 2 from h.1) (by decide)
+
+/-- **The left port of `∅ ⊎ K ⊎ id_1`** (support; ledger S0.exec): `id_1`'s `+(3, [])(⋆)`. -/
+theorem emptyIdChain_lPort (hρ : CompositeRelocations ρ₀ ρ₁) {k p : Nat} {t : Term signature}
+    (h : (emptyIdChain (b := b) hρ).LPort k p t) : k = 1 ∧ p = 0 ∧ t = unitTerm := by
+  rcases rayRef_emptyIdCut hρ h.2 with ⟨rfl, ⟨-, he⟩ | ⟨-, he⟩⟩ | ⟨rfl, ⟨rfl, he⟩ | ⟨-, he⟩⟩ <;>
+    obtain ⟨hb, -, ht⟩ := LocalisedStellar.siteRay_inj he
+  · exact absurd (show 0 < emptyIdSlot 2 from h.1) (by decide)
+  · exact absurd (show 0 < emptyIdSlot 2 from h.1) (by decide)
+  · exact ⟨rfl, rfl, ht⟩
+  · exact absurd (show true = false from hb) (by decide)
+
+/-- **The slots of the stars of `∅ ⊎ K ⊎ id_1`** (support; ledger S0.exec): the wire in the first,
+`id_1`'s star in the second. -/
+theorem emptyIdSlot_iff {k : Nat}
+    (hk : Occurs (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate Fixtures.idOneTable)) k) :
+    (emptyIdSlot k = 0 ↔ k = 2) ∧ (emptyIdSlot k = 1 ↔ k = 1) := by
+  rcases occurs_emptyIdCut hk with rfl | rfl <;> decide
+
+/-- **`∅ ⊎ K ⊎ id_1`'s one choice of stars** (support; ledger S0.exec): the wire, then `id_1`'s
+star. -/
+theorem emptyIdChain_choice (hρ : CompositeRelocations ρ₀ ρ₁) :
+    (emptyIdChain (b := b) hρ).Choice (fun i => if i = 0 then 2 else 1) := fun i hi => by
+  have hi' : i < 2 := hi
+  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+  · exact ⟨compositeUnion_isSome_wire, rfl⟩
+  · exact ⟨compositeUnion_isSome_second (j := 0) rfl, rfl⟩
+
+/-- **Its chain solution: the wire's variable sent to `⋆`** (support; ledger S0.exec). -/
+theorem emptyIdChain_chainSolves (hρ : CompositeRelocations ρ₀ ρ₁) :
+    (emptyIdChain (b := b) hρ).ChainSolves (fun _ _ => unitTerm)
+      (fun i => if i = 0 then 2 else 1) := by
+  intro i hi _ _ _ _ hR hL
+  have hi' : i + 1 < 2 := hi
+  obtain rfl : i = 0 := by omega
+  obtain ⟨-, -, rfl⟩ := emptyIdChain_rPort hρ hR
+  obtain ⟨-, -, rfl⟩ := emptyIdChain_lPort hρ hL
+  exact (subst_unitTerm _).symm
+
+/-- **Every saturated diagram of `∅ ⊎ K ⊎ id_1` is the wire and `id_1`'s star, joined by one edge**
+(support; ledger S0.exec; H3b §3: "saturation forces the j-edge, both vertices have no other
+linkable ports, connectedness gives exactly that two-vertex graph"): its line meets each slot once
+(`SiteChain.exists_line`, `SiteChain.eq_line`), so its vertices are the two slots' (`line 0` and
+`line 1`), and every edge joins the first to the second, so is the one edge `e₀`
+(`SiteChain.joins_right_unique`). -/
+theorem emptyIdCut_saturated (hρ : CompositeRelocations ρ₀ ρ₁)
+    {δ : LinkDiagram (cutUnion (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate Fixtures.idOneTable)) DualD}
+    (hsat : δ.Saturated) :
+    ∃ (line : Nat → Fin δ.graph.vertexCount) (e₀ : Fin δ.graph.edgeCount),
+      δ.map.vertex (line 0) = 2 ∧ δ.map.vertex (line 1) = 1 ∧ (∀ v, v = line 0 ∨ v = line 1) ∧
+      (emptyIdChain (b := b) hρ).Joins δ e₀ (line 0) (line 1) ∧ ∀ e, e = e₀ := by
+  let C := emptyIdChain (b := b) hρ
+  obtain ⟨line, h₁, h₂⟩ := C.exists_line hsat
+  have hon := C.eq_line h₁ h₂
+  have hv0 := (emptyIdSlot_iff (δ.map.vertexDefined (line 0))).1.mp (h₁ 0 Nat.zero_lt_two)
+  have hv1 := (emptyIdSlot_iff (δ.map.vertexDefined (line 1))).2.mp (h₁ 1 Nat.one_lt_two)
+  have hall : ∀ v, v = line 0 ∨ v = line 1 := fun v => by
+    rw [hon v]
+    rcases occurs_emptyIdCut (δ.map.vertexDefined v) with h | h
+    · exact .inl (congrArg line ((emptyIdSlot_iff (δ.map.vertexDefined v)).1.mpr h))
+    · exact .inr (congrArg line ((emptyIdSlot_iff (δ.map.vertexDefined v)).2.mpr h))
+  obtain ⟨e₀, he₀⟩ := h₂ 0 Nat.one_lt_two
+  refine ⟨line, e₀, hv0, hv1, hall, he₀, fun e => ?_⟩
+  obtain ⟨u, w, hJ⟩ := C.exists_joins δ e
+  have hw := emptyIdSlot_le_one (δ.map.vertex w)
+  have hsl : emptyIdSlot (δ.map.vertex w) = emptyIdSlot (δ.map.vertex u) + 1 := hJ.1
+  rcases hall u with rfl | rfl
+  · exact ((C.joins_right_unique he₀ hJ).1).symm
+  · rw [hv1, show emptyIdSlot 1 = 1 from rfl] at hsl
+    omega
+
+/-- **A position with a ray at a vertex's star is a position of that star** (support; ledger
+S0.psh). -/
+theorem lt_of_rayRef_starAt {X : RawConstellation signature} {R : LinkRelation}
+    (δ : LinkDiagram X R) (v : Fin δ.graph.vertexCount) {p : Nat} {x : Term signature}
+    (h : X.rayRef (δ.map.vertex v) p = some x) : p < (δ.starAt v).1 := by
+  rw [LocalisedStellar.rayRef_of_some (Option.some_get (δ.map.vertexDefined v)).symm] at h
+  split at h
+  · assumption
+  · cases h
+
+/-- **`⋆` is ground** (support; ledger S0.sorts). -/
+theorem ground_unitTerm : Term.Ground unitTerm := fun _ => ground_branchTerm .left
+
+/-- **A site ray at a cut site of the composite is frozen to its colour-erased term** (support;
+ledger S0.exec): its colour is a cut site's (`LocalisedStellar.freezeRay_of_selected`). The cut
+sites are `(2, [])` and `(3, [])`. -/
+theorem freezeRay_cutSite {ℓ : StableSite} (hℓ : ℓ = rootSite 2 ∨ ℓ = rootSite 3) (bb : Bool)
+    (t : Term signature) :
+    LocalisedStellar.freezeRay (cutSites (.negAtom b) (2, []) (3, []))
+        (LocalisedStellar.siteRay bb ℓ t) =
+      Term.underlying (LocalisedStellar.siteRay bb ℓ t) :=
+  LocalisedStellar.freezeRay_of_selected (Or.inl ⟨ℓ, hℓ, rfl⟩)
+
+end Cuts
 
 /-! ## The proofs (H3b §§1–2) -/
 
@@ -488,6 +969,365 @@ theorem noCaseArrowEmptySource_holds : noCaseArrowEmptySource := by
   · exact not_forall_not_occurs_of_rcShaped hf fun k hk => by
       obtain ⟨p, t, hp⟩ := arrow_output_exists ha hf hk
       exact hpay hf (arrowLocation_sortAt_output.trans hb) hp
+
+/-! ## The proofs (H3b §3: the incomplete cuts) -/
+
+/-- **The frozen cut ray, proved** (calibration; ledger S0.exec): the ray's colour is a cut site's,
+so `freezeRay` erases it (`LocalisedStellar.freezeRay_of_selected`); the erased term is plain; its
+argument is `⋆`, whose head is a generated constructor's symbol, so `NoGenCtor` fails; and a typed
+ray is a site ray, which a plain term is not, or an R00 payload, which asks `NoGenCtor`. -/
+theorem frozenUnitPad_holds : frozenUnitPad := by
+  have hu : Term.underlying unitTerm = unitTerm := plainTerm_unitTerm.underlying_eq
+  have hng : ¬ NoGenCtor (Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm)) := by
+    intro h
+    have h' : NoGenCtor (Term.underlying unitTerm) := h.2 ⟨0, LocalisedStellar.arity_site _⟩
+    rw [hu] at h'
+    exact h'.1 ⟨.unit, rfl⟩
+  refine ⟨fun b => freezeRay_cutSite (b := b) (.inl rfl) true unitTerm,
+    PlainTerm.underlying_is_plain _, hng, fun S L Γ h => ?_⟩
+  rcases h with ⟨_, _, _, he, -⟩ | hpad
+  · have hp := PlainTerm.underlying_is_plain (LocalisedStellar.siteRay true (rootSite 2) unitTerm)
+    rw [he] at hp
+    exact LocalisedStellar.siteRay_not_plain hp
+  · exact hng hpad.2.2
+
+/-- **The empty table cut against `id_1`, proved** (calibration; ledger S0.exec): the cut union is a
+site chain of two slots, the wire and `id_1`'s star (`emptyIdChain`); the choice of both, with the
+wire's variable sent to `⋆`, is the class of a correct saturated diagram
+(`SiteChain.exists_chainDiagram`); every saturated diagram is the two stars and one edge
+(`emptyIdCut_saturated`), counted by bijections with `Fin 2` and `Fin 1`; and every execution covers
+the diagram's class, so has a star. -/
+theorem emptySourceIdentityCutNonempty_holds : emptySourceIdentityCutNonempty := by
+  intro b ρ₀ ρ₁ hρ
+  obtain ⟨δ₀, hδ₀, -⟩ := (emptyIdChain (b := b) hρ).exists_chainDiagram Nat.zero_lt_two
+    (emptyIdChain_choice hρ) (emptyIdChain_chainSolves hρ)
+  refine ⟨⟨δ₀, hδ₀⟩, fun δ hδ => ?_, fun E hE => ?_⟩
+  · obtain ⟨line, e₀, hv0, hv1, hall, -, hedge⟩ := emptyIdCut_saturated hρ hδ.2
+    have hne : line 1 ≠ line 0 := fun h => by
+      have h' := hv1
+      rw [h, hv0] at h'
+      exact absurd h' (by decide)
+    refine ⟨IndexBijection.eq_of_fin
+      { forward := fun v => if v = line 0 then ⟨0, Nat.zero_lt_two⟩ else ⟨1, Nat.one_lt_two⟩
+        backward := fun i => line i.val
+        leftInv := fun v => ?_
+        rightInv := fun i => ?_ },
+      IndexBijection.eq_of_fin
+      { forward := fun _ => ⟨0, Nat.one_pos⟩
+        backward := fun _ => e₀
+        leftInv := fun e => (hedge e).symm
+        rightInv := fun i => Fin.ext (by have := i.isLt; omega) },
+      ⟨line 0, hv0⟩, ⟨line 1, hv1⟩⟩
+    · show line (if v = line 0 then (⟨0, Nat.zero_lt_two⟩ : Fin 2) else ⟨1, Nat.one_lt_two⟩).val
+        = v
+      split
+      · next h => exact h.symm
+      · next h => exact ((hall v).resolve_left h).symm
+    · show (if line i.val = line 0 then (⟨0, Nat.zero_lt_two⟩ : Fin 2) else ⟨1, Nat.one_lt_two⟩)
+        = i
+      rcases fin_two_eq_zero_or_one i with rfl | rfl
+      · exact ite_eq_left rfl
+      · exact ite_eq_right hne
+  · obtain ⟨_, -, -, hcov, -⟩ := hE
+    obtain ⟨o, -⟩ := hcov δ₀ hδ₀
+    exact ⟨o.val, o.property⟩
+
+/-- **Every execution of the empty table cut against `id_1` is one star, proved** (calibration;
+ledger S0.exec): its representatives are correct and saturated, so isomorphic, each being the wire
+and `id_1`'s star (`SiteChain.isoRel_of_sameSlots`); a representative's free ports are the wire's
+`+(2, [])(X)` and `id_1`'s `−(1, [])(⋆)` (`SiteChain.mem_freePorts_iff`), and every principal
+solution sends the wire's `X` to `⋆` (`SiteChain.eq_of_solves`), so its output star is the frozen
+`+(2, [])(⋆)` (`frozenUnitPad_holds`) and `−(1, [])(⋆)`, unfrozen off the cut
+(`freezeRay_siteRay`); both are ground, so a variant keeps them. The external ray survives erasure
+(`hasSiteRay_of_erasedEquivalent`), and the frozen pad types at no location. -/
+theorem emptySourceIdentityCutOutput_holds : emptySourceIdentityCutOutput := by
+  intro b ρ₀ ρ₁ hρ E hE
+  obtain ⟨k₀, hk₀⟩ := (emptySourceIdentityCutNonempty_holds b ρ₀ ρ₁ hρ).2.2 E hE
+  let C := emptyIdChain (b := b) hρ
+  have hpad := frozenUnitPad_holds
+  have hu : Term.underlying unitTerm = unitTerm := plainTerm_unitTerm.underlying_eq
+  have gpad : Term.Ground (Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm)) :=
+    fun _ => by
+      show Term.Ground (Term.underlying unitTerm)
+      rw [hu]
+      exact ground_unitTerm
+  have gout : Term.Ground (LocalisedStellar.siteRay false (rootSite 1) unitTerm) :=
+    fun _ => ground_unitTerm
+  obtain ⟨rep, hcs, hdist, -, hvar⟩ := hE
+  have hsame : ∀ o o' : E.Occurrence, C.SameSlots (rep o) (rep o') := fun o o' v v' hvv' => by
+    have hs : emptyIdSlot ((rep o).map.vertex v) = emptyIdSlot ((rep o').map.vertex v') := hvv'
+    rcases occurs_emptyIdCut ((rep o).map.vertexDefined v) with h | h <;>
+      rcases occurs_emptyIdCut ((rep o').map.vertexDefined v') with h' | h'
+    · rw [h, h']
+    · rw [h, h'] at hs
+      exact absurd hs (by decide)
+    · rw [h, h'] at hs
+      exact absurd hs (by decide)
+    · rw [h, h']
+  have huniq : ∀ k k', Occurs E k → Occurs E k' → k = k' := fun k k' hk hk' =>
+    congrArg Subtype.val (hdist ⟨k, hk⟩ ⟨k', hk'⟩
+      (C.isoRel_of_sameSlots (hcs _).2 (hcs _).2 (hsame _ _)))
+  have hstar : ∀ k s, E k = some s → s.1 = 2 ∧
+      (∀ j, s.2 j = Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm) ∨
+        s.2 j = LocalisedStellar.siteRay false (rootSite 1) unitTerm) ∧
+      (∃ j, s.2 j = Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm)) ∧
+      ∃ j, s.2 j = LocalisedStellar.siteRay false (rootSite 1) unitTerm := by
+    intro k s hks
+    let o : E.Occurrence := ⟨k, by rw [hks]; rfl⟩
+    have hso : E.starAt o = s := starAt_eq_of_eq_some hks
+    rw [← hso]
+    obtain ⟨u, π, ρ, hρπ⟩ := hvar o
+    have hsat : (rep o).Saturated := (hcs o).2
+    obtain ⟨line, e₀, hv0, hv1, hall, he₀, -⟩ := emptyIdCut_saturated hρ hsat
+    have hne : line 1 ≠ line 0 := fun h => by
+      have h' := hv1
+      rw [h, hv0] at h'
+      exact absurd h' (by decide)
+    have hr00 : (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+        (ρ₁.relocate idOneTable)).rayRef ((rep o).map.vertex (line 0)) 0 =
+        some (LocalisedStellar.siteRay true (rootSite 2) X) := by
+      rw [hv0]
+      exact compositeUnion_rayRef_wire_zero
+    have hr11 : (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+        (ρ₁.relocate idOneTable)).rayRef ((rep o).map.vertex (line 1)) 1 =
+        some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) := by
+      rw [hv1]
+      have h := relocate_rayRef_siteRay ρ₁ (show idOneTable.rayRef 0 1 =
+        some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) from rfl)
+      rw [hρ.2.2.2] at h
+      exact (compositeUnion_rayRef_second (b := b) (ρ₀ := ρ₀) (f := emptyConstellation signature)
+        0 1).trans h
+    let q₀ : (rep o).Port := ⟨line 0, ⟨0, lt_of_rayRef_starAt (rep o) (line 0) hr00⟩⟩
+    let q₁ : (rep o).Port := ⟨line 1, ⟨1, lt_of_rayRef_starAt (rep o) (line 1) hr11⟩⟩
+    have hq₀ : q₀ ∈ (rep o).freePorts := (C.mem_freePorts_iff hsat).mpr
+      ⟨fun _ hR => Nat.zero_ne_one (emptyIdChain_rPort hρ hR).2.1,
+        fun _ hL => absurd ((emptyIdChain_lPort hρ hL).1.symm.trans hv0) (by decide)⟩
+    have hq₁ : q₁ ∈ (rep o).freePorts := (C.mem_freePorts_iff hsat).mpr
+      ⟨fun _ hR => absurd ((emptyIdChain_rPort hρ hR).1.symm.trans hv1) (by decide),
+        fun _ hL => Nat.one_ne_zero (emptyIdChain_lPort hρ hL).2.1⟩
+    have hfree : ∀ q ∈ (rep o).freePorts, q = q₀ ∨ q = q₁ := by
+      intro q hq
+      obtain ⟨hnR, hnL⟩ := (C.mem_freePorts_iff hsat).mp hq
+      have hray := LinkDiagram.rayRef_starAt (rep o) q.1 q.2
+      rcases hall q.1 with h | h
+      · have hvq : (rep o).map.vertex q.1 = 2 := by rw [h]; exact hv0
+        rw [hvq] at hray
+        rcases rayRef_emptyIdCut hρ hray with ⟨-, ⟨hp, -⟩ | ⟨hp, -⟩⟩ | ⟨h1, -⟩
+        · exact .inl ((rep o).port_ext h hp)
+        · refine absurd ⟨?_, ?_⟩ (hnR X)
+          · rw [hvq]
+            exact Nat.one_lt_two
+          · rw [hvq, hp]
+            exact compositeUnion_rayRef_wire_one
+        · exact absurd h1 (by decide)
+      · have hvq : (rep o).map.vertex q.1 = 1 := by rw [h]; exact hv1
+        rw [hvq] at hray
+        rcases rayRef_emptyIdCut hρ hray with ⟨h2, -⟩ | ⟨-, ⟨hp, -⟩ | ⟨hp, -⟩⟩
+        · exact absurd h2 (by decide)
+        · refine absurd ⟨?_, ?_⟩ (hnL unitTerm)
+          · rw [hvq]
+            exact Nat.zero_lt_one
+          · rw [hvq, hp]
+            exact rayRef_emptyIdCut_one_zero hρ
+        · exact .inr ((rep o).port_ext h hp)
+    have hlen : (rep o).freePorts.length = 2 :=
+      length_eq_two_of_nodup (rep o).nodup_freePorts
+        (fun h => hne (congrArg Sigma.fst h).symm) hq₀ hq₁ hfree
+    have hsol : (rep o).solutionAt u (line 0) 0 = unitTerm := by
+      have hR : C.RPort ((rep o).map.vertex (line 0)) 1 X :=
+        ⟨by rw [hv0]; exact Nat.one_lt_two, by rw [hv0]; exact compositeUnion_rayRef_wire_one⟩
+      have hL : C.LPort ((rep o).map.vertex (line 1)) 0 unitTerm :=
+        ⟨by rw [hv1]; exact Nat.zero_lt_one, by rw [hv1]; exact rayRef_emptyIdCut_one_zero hρ⟩
+      exact (C.eq_of_solves ((rep o).solves_solutionAt u) he₀ hR hL).trans (subst_unitTerm _)
+    have hstarAt : ∀ (q : (rep o).Port) {x : Term signature},
+        (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+          (ρ₁.relocate idOneTable)).rayRef ((rep o).map.vertex q.1) q.2.val = some x →
+        ((rep o).starAt q.1).2 q.2 = x := fun q _ h =>
+      Option.some.inj ((LinkDiagram.rayRef_starAt (rep o) q.1 q.2).symm.trans h)
+    have hout₀ : (rep o).outputRay u (cutSites (.negAtom b) (2, []) (3, [])) q₀ =
+        Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm) := by
+      rw [LinkDiagram.outputRay_eq, hstarAt q₀ hr00, LocalisedStellar.subst_siteRay]
+      show LocalisedStellar.freezeRay _ (LocalisedStellar.siteRay true (rootSite 2)
+        ((rep o).solutionAt u (line 0) 0)) = _
+      rw [hsol]
+      exact hpad.1 b
+    have hout₁ : (rep o).outputRay u (cutSites (.negAtom b) (2, []) (3, [])) q₁ =
+        LocalisedStellar.siteRay false (rootSite 1) unitTerm := by
+      rw [LinkDiagram.outputRay_eq, hstarAt q₁ hr11, LocalisedStellar.subst_siteRay,
+        subst_unitTerm]
+      exact freezeRay_siteRay (not_cutSites_composite (by decide) (by decide)) plainTerm_unitTerm
+    have hrays : ∀ j, ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, []))).2 j =
+          Term.underlying (LocalisedStellar.siteRay true (rootSite 2) unitTerm) ∨
+        ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, []))).2 j =
+          LocalisedStellar.siteRay false (rootSite 1) unitTerm := fun j => by
+      rw [LinkDiagram.outputStar_apply]
+      rcases hfree _ ((rep o).freePortAt_mem u _ j) with h | h <;> rw [h]
+      · exact .inl hout₀
+      · exact .inr hout₁
+    have hcount : ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, []))).1 = 2 := by
+      show ((rep o).freePorts.map _).length = 2
+      rw [List.length_map, hlen]
+    have hback : ∀ i, (E.starAt o).2 i =
+        ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, []))).2 (π.forward i) :=
+      fun i => by
+        have h := congrArg (Term.rename ρ.backward) (hρπ i)
+        rw [Term.rename_comp] at h
+        have hid : (ρ.backward ∘ ρ.forward) = id := funext ρ.leftInv
+        rw [hid, Term.rename_id] at h
+        rw [h]
+        rcases hrays (π.forward i) with h' | h' <;> rw [h']
+        · exact LocalisedStellar.rename_eq_self_of_ground gpad
+        · exact LocalisedStellar.rename_eq_self_of_ground gout
+    refine ⟨(IndexBijection.eq_of_fin π).trans hcount, fun j => ?_, ?_, ?_⟩
+    · rw [hback j]
+      exact hrays _
+    · obtain ⟨j, hj⟩ := (rep o).exists_freePortAt u (cutSites (.negAtom b) (2, []) (3, [])) hq₀
+      refine ⟨π.backward j, ?_⟩
+      rw [hback, π.rightInv, LinkDiagram.outputStar_apply, hj]
+      exact hout₀
+    · obtain ⟨j, hj⟩ := (rep o).exists_freePortAt u (cutSites (.negAtom b) (2, []) (3, [])) hq₁
+      refine ⟨π.backward j, ?_⟩
+      rw [hback, π.rightInv, LinkDiagram.outputStar_apply, hj]
+      exact hout₁
+  obtain ⟨s₀, hs₀⟩ := Option.isSome_iff_exists.mp hk₀
+  obtain ⟨-, -, ⟨jp, hjp⟩, ⟨jo, hjo⟩⟩ := hstar k₀ s₀ hs₀
+  have hray : ∀ j, E.rayRef k₀ j.val = some (s₀.2 j) := fun j => by
+    rw [LocalisedStellar.rayRef_of_some hs₀, dite_eq_left j.isLt]
+  refine ⟨huniq, hstar, fun h => ?_, fun S L => ⟨fun hT => ?_, fun h => ?_⟩⟩
+  · obtain ⟨_, _, _, hr⟩ := hasSiteRay_of_erasedEquivalent h ⟨k₀, jo.val, unitTerm,
+      (hray jo).trans (congrArg some hjo)⟩
+    cases hr
+  · obtain ⟨Γ, hΓ⟩ := hT k₀ s₀ hs₀
+    exact hpad.2.2.2 S L Γ (hjp ▸ hΓ jp)
+  · have hb : PSh L (emptyConstellation signature) (blanks 1) :=
+      (pshSymm_holds S L (blanks 1) _).mp shadowClassCount_blankOne_empty.2
+    obtain ⟨Γ, hΓ⟩ := ((h (blanks 1) (testUniverse_blanks L 1)).mpr hb).1.core.member.1 k₀ s₀ hs₀
+    exact hpad.2.2.2 S L Γ (hjp ▸ hΓ jp)
+
+/-- **The empty table cut against `id_1` has an execution, proved** (calibration; ledger S0.exec,
+L.hMGU): the chain's classes are keyed by its first slot, the wire, with its one choice
+(`SiteChain.exists_execution`). -/
+theorem emptySourceIdentityCutExists_holds : emptySourceIdentityCutExists := by
+  intro hMGU b ρ₀ ρ₁ hρ
+  exact (emptyIdChain (b := b) hρ).exists_execution hMGU _ (M := 3)
+    (fun k hk => by rcases occurs_emptyIdCut hk with rfl | rfl <;> decide) Nat.zero_lt_two
+    (key := fun _ i => if i = 0 then 2 else 1)
+    (fun k hk hs => by
+      obtain rfl := (emptyIdSlot_iff hk).1.mp hs
+      exact ⟨emptyIdChain_choice hρ, rfl, _, emptyIdChain_chainSolves hρ⟩)
+    (fun δ _ _ w _ => by
+      rcases occurs_emptyIdCut (δ.map.vertexDefined w) with h | h <;> rw [h] <;> rfl)
+
+/-- **The bare wire executes to one star with two frozen rays, proved** (calibration; ledger
+S0.exec): its two rays are at two sites, so it has no link; its one-star diagram is correct and
+saturated, and every diagram is it; every execution covers it, its representatives are isomorphic
+(`SiteChain.isoRel_of_sameSlots`), and each output star has the wire's two rays as free ports, both
+frozen at the cut sites, so plain; variants keep the count and plainness. -/
+theorem bareWireExecutionNonempty_holds : bareWireExecutionNonempty := by
+  intro b ρ₀ ρ₁
+  let C := bareWireChain (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁)
+  have hR : LinkEdge (cutUnion (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)))
+      DualD → False := fun d => by
+    have hd := d.link
+    obtain ⟨-, ⟨-, hl⟩ | ⟨-, hl⟩⟩ := rayRef_bareWire d.left.rayRef_eq <;>
+      obtain ⟨-, ⟨-, hr⟩ | ⟨-, hr⟩⟩ := rayRef_bareWire d.right.rayRef_eq <;>
+      rw [hl, hr] at hd <;>
+      obtain ⟨hb, hℓ, -⟩ := (LocalisedStellar.dual_siteRay_iff plainTerm_X plainTerm_X).mp hd <;>
+      first | exact absurd hb (by decide) | exact absurd hℓ (by decide)
+  have h2 : Occurs (cutUnion (.negAtom b) (2, []) (3, [])
+      (ρ₀.relocate (emptyConstellation signature)) (ρ₁.relocate (emptyConstellation signature)))
+      2 := compositeUnion_isSome_wire
+  have hsingle := LinkDiagram.single_correctSaturated hR 2 h2
+  refine ⟨⟨_, hsingle⟩, fun δ _ => ⟨IndexBijection.eq_of_fin
+    { forward := fun _ => ⟨0, Nat.one_pos⟩
+      backward := fun _ => ⟨0, δ.connected.1⟩
+      leftInv := fun v => LinkDiagram.vertex_eq_of_noLink hR δ _ v
+      rightInv := fun i => Fin.ext (by have := i.isLt; omega) },
+    LinkDiagram.edgeCount_eq_zero hR δ, fun v => occurs_bareWire (δ.map.vertexDefined v)⟩,
+    fun E hE => ?_⟩
+  obtain ⟨rep, hcs, hdist, hcov, hvar⟩ := hE
+  refine ⟨?_, fun k k' hk hk' => congrArg Subtype.val (hdist ⟨k, hk⟩ ⟨k', hk'⟩
+    (C.isoRel_of_sameSlots (hcs _).2 (hcs _).2 fun v v' _ =>
+      (occurs_bareWire ((rep ⟨k, hk⟩).map.vertexDefined v)).trans
+        (occurs_bareWire ((rep ⟨k', hk'⟩).map.vertexDefined v')).symm)), fun k s hks => ?_⟩
+  · obtain ⟨o, -⟩ := hcov _ hsingle
+    exact ⟨o.val, o.property⟩
+  let o : E.Occurrence := ⟨k, by rw [hks]; rfl⟩
+  have hso : E.starAt o = s := starAt_eq_of_eq_some hks
+  rw [← hso]
+  obtain ⟨u, π, ρ, hρπ⟩ := hvar o
+  let v₀ : Fin (rep o).graph.vertexCount := ⟨0, (rep o).connected.1⟩
+  have hv₀ : (rep o).map.vertex v₀ = 2 := occurs_bareWire ((rep o).map.vertexDefined v₀)
+  have hr0 : (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate (emptyConstellation signature))).rayRef ((rep o).map.vertex v₀) 0 =
+      some (LocalisedStellar.siteRay true (rootSite 2) X) := by
+    rw [hv₀]
+    exact compositeUnion_rayRef_wire_zero
+  have hr1 : (cutUnion (.negAtom b) (2, []) (3, []) (ρ₀.relocate (emptyConstellation signature))
+      (ρ₁.relocate (emptyConstellation signature))).rayRef ((rep o).map.vertex v₀) 1 =
+      some (LocalisedStellar.siteRay false (rootSite 3) X) := by
+    rw [hv₀]
+    exact compositeUnion_rayRef_wire_one
+  let q₀ : (rep o).Port := ⟨v₀, ⟨0, lt_of_rayRef_starAt (rep o) v₀ hr0⟩⟩
+  let q₁ : (rep o).Port := ⟨v₀, ⟨1, lt_of_rayRef_starAt (rep o) v₀ hr1⟩⟩
+  have hfreeAll : ∀ q : (rep o).Port, q ∈ (rep o).freePorts := fun _ =>
+    (rep o).mem_freePorts.mpr fun ⟨e, _, _⟩ => LinkDiagram.noEdge hR (rep o) e
+  have hfree : ∀ q ∈ (rep o).freePorts, q = q₀ ∨ q = q₁ := by
+    intro q _
+    have hv : q.1 = v₀ := LinkDiagram.vertex_eq_of_noLink hR (rep o) _ _
+    have hvq : (rep o).map.vertex q.1 = 2 := by rw [hv]; exact hv₀
+    have hray := LinkDiagram.rayRef_starAt (rep o) q.1 q.2
+    rw [hvq] at hray
+    obtain ⟨-, ⟨hp, -⟩ | ⟨hp, -⟩⟩ := rayRef_bareWire hray
+    · exact .inl ((rep o).port_ext hv hp)
+    · exact .inr ((rep o).port_ext hv hp)
+  have hlen : (rep o).freePorts.length = 2 :=
+    length_eq_two_of_nodup (rep o).nodup_freePorts
+      (fun h => Nat.zero_ne_one (congrArg (fun q : (rep o).Port => q.2.val) h))
+      (hfreeAll q₀) (hfreeAll q₁) hfree
+  have hplain : ∀ q : (rep o).Port,
+      PlainTerm ((rep o).outputRay u (cutSites (.negAtom b) (2, []) (3, [])) q) := fun q => by
+    rw [LinkDiagram.outputRay_eq]
+    obtain ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_bareWire (LinkDiagram.rayRef_starAt (rep o) q.1 q.2) <;>
+      rw [he, LocalisedStellar.subst_siteRay]
+    · rw [freezeRay_cutSite (.inl rfl)]
+      exact PlainTerm.underlying_is_plain _
+    · rw [freezeRay_cutSite (.inr rfl)]
+      exact PlainTerm.underlying_is_plain _
+  have hcount : ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, []))).1 = 2 := by
+    show ((rep o).freePorts.map _).length = 2
+    rw [List.length_map, hlen]
+  refine ⟨(IndexBijection.eq_of_fin π).trans hcount, fun j => ?_⟩
+  have h := hρπ j
+  rw [LinkDiagram.outputStar_apply] at h
+  refine (LocalisedStellar.plainTerm_rename_iff ρ.forward _).mp ?_
+  rw [h]
+  exact hplain _
+
+/-- **The bare wire is not typed at an uninhabited sort, proved** (calibration; ledger
+S0.universe): its ray `+(2, [])(X)` would be typed at a site of sort `Z`, so `X ∈ T_Z`, which makes
+`Z` inhabited (`inTSortInhabited_holds`). -/
+theorem bareWireUntypedAtEmptySort_holds : bareWireUntypedAtEmptySort := by
+  intro S L Z hZ hL b ρ₀ ρ₁ hT
+  obtain ⟨Γ, hΓ⟩ := hT.rayTyped (compositeUnion_rayRef_wire_zero (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁)
+    (f := emptyConstellation signature) (g := emptyConstellation signature))
+  exact hZ (inTSortInhabited_holds.1 S Γ Z X (inT_of_rayTyped hL hΓ))
+
+/-- **The bare wire has an execution, proved** (calibration; ledger S0.exec, L.hMGU): a chain of
+one slot, keyed by the wire (`SiteChain.exists_execution`). -/
+theorem bareWireExecutionExists_holds : bareWireExecutionExists := by
+  intro hMGU b ρ₀ ρ₁
+  exact (bareWireChain (b := b) (ρ₀ := ρ₀) (ρ₁ := ρ₁)).exists_execution hMGU _ (M := 3)
+    (fun k hk => by rw [occurs_bareWire hk]; decide) Nat.one_pos (key := fun _ _ => 2)
+    (fun k hk _ => by
+      rw [occurs_bareWire hk]
+      exact ⟨fun i hi => ⟨compositeUnion_isSome_wire, by
+          have hi' : i < 1 := hi
+          show 0 = i
+          omega⟩, rfl,
+        fun _ _ => X, fun i hi => absurd (show i + 1 < 1 from hi) (by omega)⟩)
+    (fun δ _ _ w _ => occurs_bareWire (δ.map.vertexDefined w))
 
 end Fixtures
 
