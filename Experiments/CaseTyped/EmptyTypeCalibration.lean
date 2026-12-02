@@ -7,10 +7,139 @@ import Experiments.CaseTyped.Examples
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module checks in Lean the H-track's negative results about
-an uninhabited sort, H3b §§1–2 (record 7327009857), each stated before its proof, as H3c's first exit
-target asks (record 7327471280). No Gate 0 definition changes, and no target is added.
+an uninhabited sort, H3b §§1–3 (record 7327009857), as H3c's first exit target asks ("Formalize H3b
+negative results first: bottom/vacuity, empty/blank observational distinction, missing initial hom,
+ordinary incomplete-cut fixtures", record 7327471280) and HD7, item 1, repeats (record 7328195411).
+Each result is a statement (`def … : Prop`, in `Fixtures`) before its proof (`…_holds`). No Gate 0
+definition changes, and no target is added: these are negative results and fixtures.
 
-(Interim docstring: the incomplete-cut fixtures of H3b §3 and the full module contract follow.)
+**What it proves.**
+- *`T_Z` is empty at an uninhabited `Z`* (`Fixtures.inTSortInhabited_holds`, H3b's
+  `inT_sortInhabited`): a term of `T_τ` under any sort context makes `τ` inhabited. It is F1's
+  `sortInhabited_of_inTWith` at Z2's condition on variables, which asks an inhabited sort: no global
+  `BasesInhabited`, and no use of `ClosedSorted Γ`. At `emptyBaseSignature`, moved to
+  `CaseTyped.Sorts` for this module, the base sort has no term under any context.
+- *Bottom and vacuity* (H3b §1), at every location `L`, with the actual occurrence labels:
+  - no member passes both the empty test `∅` and the singleton blank test `[]`, and no test is
+    passed by both `∅` and `[]` as members (`Fixtures.noCommonTestEmptyBlank_holds`). If `Φ ⊎ ∅` has
+    one shadow class, its representative, read in `Φ ⊎ []` (`LinkDiagram.widen`), stays correct and
+    saturated beside the blank alone, whose label `star 1` labels no star of `Φ ⊎ ∅`. The dual by
+    the symmetry of `P_sh` (`pshSymm_holds`);
+  - so the polar of the whole test universe, and of the whole members' universe, is empty
+    (`Fixtures.topPolarEmpty_holds`), and the empty predicate is closed, its polar being the whole
+    opposite universe (`Fixtures.bottomClosed_holds`);
+  - at an uninhabited sort `Z`, `Bas_Z` and `⟦Z⟧` are the empty predicate, at every site
+    (`Fixtures.caseTypeUninhabitedEmpty_holds`): a pole-derived bottom, not an initial object.
+- *Vacuous arrow membership* (H3b §2), with `κ a = some Z`, `Z` uninhabited:
+  - the positive literal at the input is the whole members' universe, its tests are none, the
+    sequent's tests are none, and `⊢ Z^⊥, B` is the members' universe at its location
+    (`Fixtures.arrowSequentEmptyInputEqUniverse_holds`), from the definitions;
+  - `∅` and `[]` are both members, and not `≃_c`: against the empty test `∅ ⊎ ∅` has no shadow class
+    and `[] ⊎ ∅` one (`Fixtures.emptyBlankArrowMembersDistinct_holds`);
+  - every constellation is exhaustive at the input, vacuously, and none is R_c-shaped, so no
+    `CaseArrow` has an empty source; nor is any constellation R_c-shaped with an empty target
+    (`Fixtures.noCaseArrowEmptySource_holds`). An R_c-shaped arrow does not lack stars
+    (`not_forall_not_occurs_of_rcShaped`), each star has a typed input guard and a typed output, and
+    `T_Z` is empty.
+- *The incomplete cuts* (H3b §3), for the actual wired cut (`cutUnion`, `WiredCutExecution`) and
+  every execution that `IsExecution` admits, with existence under `HMGU` stated apart:
+  - the empty table `0 → 1`, admitted provisionally, cut against the closed table of `id_1`
+    (`Fixtures.idOneTable`), with any relocations of a composite: a correct saturated diagram
+    exists, every one is the wire and `id_1`'s star joined by one edge, and every execution has a
+    star (`Fixtures.emptySourceIdentityCutNonempty_holds`); exactly one star, whose two rays are the
+    frozen cut ray and `−(1, [])(⋆)`; so no execution is `~E` to `∅`, typed at any location, or
+    `≃_c` to `∅` at any (`Fixtures.emptySourceIdentityCutOutput_holds`). The frozen cut ray is the
+    colour-erased `+(2, [])(⋆)`, plain but carrying `⋆`, so no R00 payload and no typed ray
+    (`Fixtures.frozenUnitPad_holds`). An execution exists under `HMGU`
+    (`Fixtures.emptySourceIdentityCutExists_holds`);
+  - the bare wire, the cut of `∅` against `∅`: every correct saturated diagram is the wire alone,
+    and every execution has exactly one star, with two rays, both plain, its free rays frozen
+    (`Fixtures.bareWireExecutionNonempty_holds`); it is typed at no location where the cut site has
+    an uninhabited sort (`Fixtures.bareWireUntypedAtEmptySort_holds`); an execution exists under
+    `HMGU` (`Fixtures.bareWireExecutionExists_holds`).
+
+**Source contract.** The H-track's records on #58: H3b, record 7327009857, §1 ("Empty behaviour is
+already expressible; a general bottom lemma"), §2 ("The arrow-level failure is stronger than lack of
+shape"), §3 ("Actual wired-cut counterexample to the naive empty-arrow patch") and §6's list of
+statement-first targets (`inT_sortInhabited`, `no_common_test_empty_blank`, `bottom_closed`,
+`top_polar_empty`, `caseType_uninhabited_empty`, `arrowSequent_empty_input_eq_universe`,
+`empty_blank_arrow_members_distinct`, `no_caseArrow_empty_source`,
+`empty_source_identity_cut_nonempty`, the ill-typed frozen-unit pad, `bare_wire_execution_nonempty`),
+each statement's docstring quoting its paragraph; H3c, record 7327471280, "Exit targets", item 1;
+HD7, record 7328195411, §D, item 1; and the review of #497, its "Next" paragraph ("H3c/HD3–HD4
+operational context and empty-fibre counterexamples"). The regime's definitions, unchanged:
+`InTWith`, `Z2Var` and `InT` (`CaseTyped.Sorts`, ll. 337, 377, 382), `PSh`, `testsOf` and
+`membersOf` (`CaseTyped.Shadows`, ll. 325, 334, 340), `caseType`, `posLiteral`, `testsC`,
+`placedTestsC`, `arrowSequent` and `CaseArrow` (`CaseTyped.Behaviours`, ll. 90, 135, 175, 181, 200,
+211), `RcShaped` and `ExhaustiveAt` (`CaseTyped.Constellations`, ll. 396, 433), `cutUnion`,
+`IsExecution`, `WiredCutExecution` and `HMGU` (`CaseTyped.Execution`, ll. 148, 247, 258, 265), and
+`CompositeRelocations` (`CaseTyped.Targets`, l. 804).
+
+**What is not claimed.** No new execution definition, and no change to `RcShaped`, `PSh` or
+`IsExecution`; no empty-arrow clause, no initial object, and nothing about HoTT. H3b §4's
+complete-table execution, §5's contexts, and H3c's `CutDischarged` and selected execution are not
+here. The exact count `2` of `M ⊎ []`'s shadow classes in H3b §1 ("if the count lemma is desired")
+is not proved; that `[]` adds a class is. The empty table is admitted only provisionally: by
+`Fixtures.noCaseArrowEmptySource` it is no arrow, and it is a member of `⊢ Z^⊥, B` only because that
+sequent is vacuous. `IsExecution` is untyped, and nothing here types an execution. The results that
+need inhabited sorts (`arrowSequentTests`, `b18TestFamilies`, IC6) are not extended to `Z`.
+
+**Choices made here, where the sources leave them open.**
+- *The uninhabited sort is any*: the statements quantify over every signature and every sort with no
+  closed value. `emptyBaseSignature`'s base sort is one (`not_sortInhabited_base_of_noCtor`, the
+  general form of `CaseTyped.EmptySortCalibration`'s `emptyBase_not_inhabited`), so the hypothesis
+  is met; `Fixtures.inTSortInhabited` and `Fixtures.caseTypeUninhabitedEmpty` state that instance.
+- *The blank test is `blanks 1`*, the blank star alone, at index `1` of `Φ ⊎ []`.
+- *`id_1` is H3b's closed table `[+i(⋆), −o(⋆)]`*, not `Fixtures.idArrow`'s `[+i(x), −o(x)]`; with
+  it the output is ground, so a variant keeps it on the nose.
+- *The cuts are read as site chains of the slots that hold stars*: the cut of `∅` against `id_1` as
+  two slots, the wire and `id_1`'s star, across `(3, [])` (`emptyIdChain`); the bare wire as one
+  (`bareWireChain`). Every slot holds a star, as `SiteChain` asks; no three-slot chain with an empty
+  first slot is built, which H3b §3 forbids ("No SiteChain theorem requiring each original slot to
+  be nonempty may be applied unchanged").
+- *The relocations*: the cut against `id_1` takes any relocations of a composite
+  (`CompositeRelocations`), as `CompositeExecution` does; the bare wire any relocations at all, since
+  both its factors are empty.
+- *H3b's "plain pad ⋆"* is read as `freezeRay` computes it: the cut ray `+(2, [])(⋆)` with its colour
+  erased, the site's symbol kept as a plain unary head around `⋆`, not `⋆` alone.
+- *"Cannot be the empty table"* is stated both up to `~E`, as H3b says, and up to `≃_c`, at every
+  location.
+
+**What is supplied.** The closed table of `id_1` and the provisional admission of `∅` as the empty
+table (fixture data); the relocations of the composite; R00's wiring of the cut (S1.wire); principal
+unifiers, for existence only (`HMGU`, L.hMGU); the location at which the bare wire is untyped.
+
+**Choice.** Items 1–3 use none: their statements, proofs and support rest on `propext` and
+`Quot.sound` at most (`Fixtures.inTSortInhabited_holds` and `not_sortInhabited_base_of_noCtor` on
+`propext` alone). `not_forall_not_occurs_of_rcShaped` is the choice-free core of
+`CaseTyped.InternalCompleteness`' `exists_occurs_of_rcShaped`. Every declaration about the cuts
+uses `Classical.choice`, as the cut lemmas of `CaseTyped.Composition` do: through
+`SiteRelocation.relocate`'s renaming of colours, in every statement with a relocated constellation,
+and through `freezeRay`, in every statement about an execution. They are the seven item-4 statements
+and their proofs, `bareWireChain`, `emptyIdChain`, `emptyIdChain_chainSolves`,
+`emptyIdChain_choice`, `emptyIdChain_lPort`, `emptyIdChain_rPort`, `emptyIdCut_saturated`,
+`emptyIdSlot_iff`, `exists_rayRef_of_relocate`, `freezeRay_cutSite`, `occurs_bareWire`,
+`occurs_emptyIdCut`, `rayRef_bareWire`, `rayRef_emptyIdCut` and `rayRef_emptyIdCut_one_zero`.
+
+**Ledger** (plan §4). Scope: base. Calibration: the fifteen statements and their proofs (S0.sorts,
+S0.psh, S0.sequent, S0.exec, S0.universe, each from its docstring's tag; records 7327009857,
+7327471280, 7328195411), and `Fixtures.idOneTable` (S0.exec). Support: the rest, given their items.
+Supplied here: nothing. Generated here: nothing.
+
+**Imports.** `CaseTyped.Composition`, for the composite's cut union (`compositeUnion_isSome`,
+`compositeUnion_isSome_wire`, `compositeUnion_isSome_second`, `compositeUnion_rayRef_wire_zero`,
+`compositeUnion_rayRef_wire_one`, `compositeUnion_rayRef_second`, `not_cutSites_composite`); through
+it `CaseTyped.ChainExecutions` (`SiteChain` and its lemmas), `CaseTyped.CopyLawExecutions`
+(`cutUnion_rayRef`, `wire_negAtom_rayRef`, `relocate_rayRef_siteRay`), `CaseTyped.CopyLaw`
+(`freezeRay_siteRay`, `starAt_eq_of_eq_some`), `CaseTyped.InternalCompleteness`
+(`testUniverse_empty`, `not_pSh_empty_empty`, `occurs_pairUnion_cases`, `h3c_of_noPartner`),
+`CaseTyped.ArrowPlacement`, `CaseTyped.Roles`, `CaseTyped.Symmetry` (`pshSymm_holds`, `relabelRay`),
+`CaseTyped.PointTests` (`shadowIsoSingle`, `Typed.rayTyped`, `hasSiteRay_of_erasedEquivalent`),
+`CaseTyped.Grounding` (`sortInhabited_of_inTWith`, `subst_unitTerm`, `ground_branchTerm`) and
+`CaseTyped.TreeComponents` (`rayRef_pairUnion`), with the diagram and execution layers
+(`LinkDiagram.single`, `LinkDiagram.outputRay_eq`, `LinkDiagram.outputStar_apply`,
+`LinkDiagram.nodup_freePorts`, `LinkDiagram.solves_solutionAt`). `CaseTyped.Examples`, for `not_indexedRay_of_blank`
+and `not_altIn_of_blank`. No calibration module is imported.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -118,13 +247,16 @@ def emptyBlankArrowMembersDistinct : Prop :=
 ledger S0.sequent; H3b §2: "RcShaped at a single-leaf arrow placement forces a nonempty occurrence
 (the empty constellation is its own branch and fails leaf coverage); oneInput and typed shape would
 give a well-sorted input guard at Z, impossible by §1. Thus there is no CaseArrow with empty source
-in the present regime … A zero target and nonempty source likewise have no shaped arrow because each
-arrow star needs a typed output"): with `Z` uninhabited, at `⊢ Z^⊥, B` no constellation is
-R_c-shaped, so none is a case-defined arrow; and at `⊢ A^⊥, Z`, `A` any sort, none is R_c-shaped. -/
+in the present regime. Do not interpret vacuous ExhaustiveAt as a way around the shape requirement …
+A zero target and nonempty source likewise have no shaped arrow because each arrow star needs a
+typed output"): with `Z` uninhabited, at `⊢ Z^⊥, B` every constellation is exhaustive at the input,
+vacuously, and none is R_c-shaped, so none is a case-defined arrow; and at `⊢ A^⊥, Z`, `A` any sort,
+none is R_c-shaped. -/
 def noCaseArrowEmptySource : Prop :=
   ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (Z : CaseSort S.Base),
     ¬ SortInhabited S Z →
-      (κ a = some Z → ∀ f, ¬ RcShaped κ (arrowPlacement a b) f ∧ ¬ CaseArrow κ a b f) ∧
+      (κ a = some Z → ∀ f, ExhaustiveAt S (arrowLocation κ a b) (rootSite 0) Z f ∧
+        ¬ RcShaped κ (arrowPlacement a b) f ∧ ¬ CaseArrow κ a b f) ∧
       ∀ A, κ a = some A → κ b = some Z → ∀ f, ¬ RcShaped κ (arrowPlacement a b) f
 
 /-! ## The statements (H3b §3: the incomplete cuts)
@@ -432,7 +564,7 @@ end ArrowStar
 
 /-- **A list without repetition whose members are two distinct values has length two** (support;
 no ledger item). -/
-theorem length_eq_two_of_nodup {α : Type} {l : List α} {a b : α} (hl : l.Nodup) (hab : a ≠ b)
+private theorem length_eq_two_of_nodup {α : Type} {l : List α} {a b : α} (hl : l.Nodup) (hab : a ≠ b)
     (ha : a ∈ l) (hb : b ∈ l) (h : ∀ x ∈ l, x = a ∨ x = b) : l.length = 2 := by
   match l, hl, ha, hb, h with
   | [], _, ha, _, _ => cases ha
@@ -466,7 +598,7 @@ theorem exists_rayRef_of_relocate (ρ : SiteRelocation) {Φ : RawConstellation s
   exact ⟨y, hy, rfl⟩
 
 /-- **`⋆` is plain** (support; ledger S0.sorts). -/
-theorem plainTerm_unitTerm : PlainTerm unitTerm :=
+private theorem plainTerm_unitTerm : PlainTerm unitTerm :=
   plainTerm_ctorTerm (plainTerm_branchTerm _)
 
 /-- **The rays of `id_1`'s table** (support; ledger S0.exec): `+(0, [])(⋆)` and `−(1, [])(⋆)`, at
@@ -765,7 +897,7 @@ theorem lt_of_rayRef_starAt {X : RawConstellation signature} {R : LinkRelation}
   · cases h
 
 /-- **`⋆` is ground** (support; ledger S0.sorts). -/
-theorem ground_unitTerm : Term.Ground unitTerm := fun _ => ground_branchTerm .left
+private theorem ground_unitTerm : Term.Ground unitTerm := fun _ => ground_branchTerm .left
 
 /-- **A site ray at a cut site of the composite is frozen to its colour-erased term** (support;
 ledger S0.exec): its colour is a cut site's (`LocalisedStellar.freezeRay_of_selected`). The cut
@@ -950,7 +1082,8 @@ S0.sequent): a star of an R_c-shaped arrow holds a `+` ray at the input (`holdsP
 `−` ray at the output (`arrow_output_exists`), typed at the location, whose sorts are `κ a` and
 `κ b` (`arrowLocation_sortAt_input`, `arrowLocation_sortAt_output`): a payload in `T_Z`, which is
 empty (`inTSortInhabited_holds`). So the arrow has no star, which an R_c-shaped arrow cannot lack
-(`not_forall_not_occurs_of_rcShaped`). No choice. -/
+(`not_forall_not_occurs_of_rcShaped`). Exhaustiveness at the input asks a guard for each closed value
+of `Z`, of which there is none. No choice. -/
 theorem noCaseArrowEmptySource_holds : noCaseArrowEmptySource := by
   intro S κ a b Z hZ
   have hpay : ∀ {f : RawConstellation signature} {k p : Nat} {c : Bool} {ℓ : StableSite}
@@ -965,7 +1098,7 @@ theorem noCaseArrowEmptySource_holds : noCaseArrowEmptySource := by
       not_forall_not_occurs_of_rcShaped hf fun k hk => by
         obtain ⟨p, t, hp⟩ := holdsPlusAt_input hf hk
         exact hpay hf (arrowLocation_sortAt_input.trans ha) hp
-    exact ⟨hno, fun h => hno h.1.toRcShaped⟩
+    exact ⟨fun v hv => (hZ ⟨v, hv⟩).elim, hno, fun h => hno h.1.toRcShaped⟩
   · exact not_forall_not_occurs_of_rcShaped hf fun k hk => by
       obtain ⟨p, t, hp⟩ := arrow_output_exists ha hf hk
       exact hpay hf (arrowLocation_sortAt_output.trans hb) hp
