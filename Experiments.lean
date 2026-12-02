@@ -55,7 +55,13 @@ import Experiments.CaseTyped.ContextSpecialization
 import Experiments.CaseTyped.ContextSpecializationCalibration
 import Experiments.CaseTyped.ContextComposition
 import Experiments.CaseTyped.ContextCompositionCalibration
+import Experiments.CaseTyped.ContextNaturality
+import Experiments.CaseTyped.ContextProbe
+import Experiments.CaseTyped.ContextNaturalityCalibration
+import Experiments.CaseTyped.ContextDeterminacy
+import Experiments.CaseTyped.ContextDeterminacyCalibration
 import Experiments.CaseTyped.PerStarCalibration
+import Experiments.CaseTyped.OccurrenceCalibration
 import Experiments.CaseTyped.CutDischarge
 import Experiments.CaseTyped.CutDischargeCalibration
 import Experiments.CaseTyped.Naturals.Sorts
@@ -68,6 +74,10 @@ import Experiments.CaseTyped.Naturals.Constructors
 import Experiments.CaseTyped.Naturals.Instances
 import Experiments.CaseTyped.Naturals.InternalCompletenessAt
 import Experiments.CaseTyped.Naturals.ClosedPoints
+import Experiments.CaseTyped.Sliced.Universe
+import Experiments.CaseTyped.Sliced.Execution
+import Experiments.CaseTyped.Sliced.Targets
+import Experiments.CaseTyped.NegativeGuards
 import Experiments.CaseTyped.Naturals.ClosedPointsCalibration
 import Experiments.CaseTyped.Naturals.Members
 import Experiments.CaseTyped.Naturals.Normalisation
