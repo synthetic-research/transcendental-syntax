@@ -35,8 +35,24 @@ by vacuity.
 - *Tables of closed rows* (`rowTable_perStarArrow`, `arrowRel_rowTable_iff`,
   `admitsInput_rowTable_iff`): #504's `rowTable` with rows of closed values is a per-star arrow,
   whose relation is its set of rows and whose admitting stars are the rows that a value guards.
+- *A fresh output variable at unit* (`contextRepair_ctxFreshOne`, with
+  `composite_ctxConstInl_calFreshOutput_star`): `f` then #496's `[+i(x), −o(y)]` at `2 → 1`
+  (`calFreshOutput`, `y` fresh) is `ContextOK`, reachably total and reachably functional. Every
+  star of every composite holds `+i(⋆)` and `−o(v)` with `v` a variable: the fresh variable
+  survives the cut, read off the principal solution of each occurrence's class. So every composite
+  is an R_c-shaped member with relation `{(⋆, ⋆)}` that is not determinate, and no case-defined
+  arrow; its normal form `E°` is one, `≃_c` to it, and it is `≃_c` to the table `{⋆ → ⋆}`.
+- *No compatible pair* (`contextRepair_ctxTwiceB`): `f` then #502's `[+i(b), −o(⋆)]` twice
+  (`ctxTwiceB`) is reachably functional, vacuously, and not reachably total: the composite relation
+  is empty, no case-defined arrow has it, and every composite is empty.
 
 **Source contract.**
+- The review of #516, item 3: "constant context followed by calFreshOutput at 2→1 with a fresh
+  output variable at unit; prove actual residual fresh-variable survival using principal
+  output/variant lemmas, then failure of raw determinacy and success of E° (at least for a supplied
+  concrete execution; universal claim only if justified). Semantic singletonhood alone does not
+  prove syntactic determinacy or fresh-variable survival. A zero-compatible-pair fixture would also
+  make explicit that reachable functionality alone permits empty fibres."
 - The review of #516, item 6: "RepeatA should be the positive regression of extensional repair and
   negative regression of raw EquivC. For nondeterministic fibres, separately test single-pattern
   realizability (anti-diagonal #495), and do not assume arbitrary total relations admit shaped
@@ -75,22 +91,34 @@ set is open, and the two fixtures decide two cases only. No Gate 0 definition, n
   `Fixtures.fixtureAntiDiagonal` states it.
 - *The relation of a context* is written out, `∃ y, R_f γ y ∧ R_M y z`, with no composite, in the
   statements that need none.
+- *The fresh output at unit* is the review's: #496's `calFreshOutput` placed at `2 → 1`, where
+  #516's first fixture places it at `2 → 2`. Its survival is stated for every composite, every
+  representative and every principal solution, and at any output sort: the proof reads the class's
+  principal solution, as `not_caseArrow_calFreshUnit_composite` does for `[+i(x), −o(y)]` then
+  `id_1`. A star "holds `+i(⋆)` and `−o(v)`": the two rays are exhibited, and that it has no other
+  ray is not stated.
+- *The zero-compatible-pair fixture* is #510's empty-output regression, `ctxTwiceB`, whose two
+  factors are typed at one middle sort, as the review of #517 asks of such a pair.
 
 **Choice.** `Classical.choice` is used by the fixture theorems about composites or members, through
 `CaseTyped.Composition`, IC6, D1-a and D1-b: `contextRepair_ctxRepeat`,
-`contextRepair_ctxTwoOutputs`, `contextRepair_ctxAntiFibre` and `contextRepair_ctxFullFibre`. The
-data and the relational facts use none: `ctxUnitTable`, `rowTable_perStarArrow`,
-`arrowRel_rowTable_iff`, `admitsInput_rowTable_iff`, `ctxTwoOutputs`, `ctxAntiFibre`,
-`ctxFullFibre`, `ctxTwoOutputs_arrowRel`, `ctxTwoOutputs_compositeRel` and
+`contextRepair_ctxTwoOutputs`, `contextRepair_ctxAntiFibre`, `contextRepair_ctxFullFibre`,
+`composite_ctxConstInl_calFreshOutput_star`, `contextRepair_ctxFreshOne` and
+`contextRepair_ctxTwiceB`. The data and the relational facts use none: `ctxUnitTable`,
+`rowTable_perStarArrow`, `arrowRel_rowTable_iff`, `admitsInput_rowTable_iff`, `ctxTwoOutputs`,
+`ctxAntiFibre`, `ctxFullFibre`, `ctxTwoOutputs_arrowRel`, `ctxTwoOutputs_compositeRel` and
 `ctxAntiFibre_not_realisable`.
 
 **Ledger** (plan §4). Scope: base. Calibration: the data `ctxUnitTable` (G1.cmor), `ctxTwoOutputs`,
 `ctxAntiFibre` and `ctxFullFibre` (G1.rel); the fixture theorems `contextRepair_ctxRepeat` (G1.D4,
 given S0.*, S1.wire, L.hMGU), `contextRepair_ctxTwoOutputs` (G1.comp, given S0.*, S1.wire, L.hMGU),
-`ctxAntiFibre_not_realisable` (G1.rel, given S0.*), and `contextRepair_ctxAntiFibre` and
-`contextRepair_ctxFullFibre` (G1.rel, given S0.*, S1.wire, L.hMGU); with the HD4 record, and HD3's
-for `f`. Support: the lemmas on tables of closed rows and on `ctxTwoOutputs`' relation
-(S0.sequent). One helper is private. Supplied here: nothing. Generated here: nothing.
+`ctxAntiFibre_not_realisable` (G1.rel, given S0.*), `contextRepair_ctxAntiFibre` and
+`contextRepair_ctxFullFibre` (G1.rel, given S0.*, S1.wire, L.hMGU),
+`composite_ctxConstInl_calFreshOutput_star` (G1.comp, given S0.*, S1.wire), and
+`contextRepair_ctxFreshOne` and `contextRepair_ctxTwiceB` (G1.D4, given S0.*, S1.wire, L.hMGU); with
+the HD4 record, and HD3's for `f`. Support: the lemmas on tables of closed rows and on
+`ctxTwoOutputs`' relation (S0.sequent). One helper is private. Supplied here: nothing. Generated
+here: nothing.
 
 **Imports.** `CaseTyped.ContextRepair`, for the theorems (`ReachablyTotal`,
 `caseArrow_groundSplit_reachable`, `composite_equivC_repair_iff_contextOK`,
@@ -108,7 +136,13 @@ for `f`. Support: the lemmas on tables of closed rows and on `ctxTwoOutputs`' re
 `CaseTyped.Realisation` (`realPlusPartialMap_arrowRel`, `Fixtures.fixtureAntiDiagonal_holds`,
 `rayTyped_groundStar`), `CaseTyped.Members` (`rcShaped_of_arrowSequent`,
 `arrowSequent_of_equivC`), `CaseTyped.ContextComposition` (`composite_admitsInput_count`,
-`contextComposition`) and `CaseTyped.AnchoredProbes` (`exists_starJointRel_of_admitsInput`). It is
+`contextComposition`), `CaseTyped.ContextDeterminacy` (`composite_caseArrow_freshNormal`,
+`composite_equivC_caseArrow_iff`), `CaseTyped.Composition` (`composite_line`,
+`composite_solves_iff`, `composite_outputStar_payloads`, `composite_perStarArrows`),
+`CaseTyped.ChainExecutions` (`LinkDiagram.exists_eq_subst_solutionAt`), `CaseTyped.CopyLaw`
+(`exists_var_of_subst_eq_var`) and `CaseTyped.AnchoredProbes`
+(`exists_starJointRel_of_admitsInput`). The fixtures `ctxTwiceB`, with #510's
+`contextComposition_ctxTwiceB`, come through `CaseTyped.ContextCompositionCalibration`. It is
 a calibration module: it imports `CaseTyped.ContextDeterminacyCalibration` and
 `CaseTyped.PerStarCalibration` to reuse their fixtures and lemmas, as the brief of this step
 allows, and no other calibration module directly; no module imports it.
@@ -602,5 +636,333 @@ theorem contextRepair_ctxFullFibre (hg : κ g = some .one) (ha : κ a = some Fix
       fun h => (hall E hE).2.2.2.2 (arrowSequent_of_equivC hg hb hmem h)⟩⟩
 
 end Fibres
+
+/-! ## A fresh output variable at unit: it survives the cut, so the composite is not determinate
+
+The review of #516, item 3: "constant context followed by calFreshOutput at 2→1 with a fresh output
+variable at unit; prove actual residual fresh-variable survival using principal output/variant
+lemmas, then failure of raw determinacy and success of E° … Semantic singletonhood alone does not
+prove syntactic determinacy or fresh-variable survival." The survival is read off the principal
+solution of each occurrence's class, as `not_caseArrow_calFreshUnit_composite` reads #496's. -/
+
+section FreshOne
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {B : CaseSort genSignature.Base}
+
+/-- **Every star of a composite of `f` then `[+i(x), −o(y)]` holds `+i(⋆)` and `−o(v)`, `v` a
+variable** (calibration; ledger G1.comp, given S0.*, S1.wire; the review of #516, item 3: "prove
+actual residual fresh-variable survival using principal output/variant lemmas"): at `1 → 2 → B`,
+for every composite `E` of `f` (`ctxConstInl`) then `[+i(x), −o(y)]` (`calFreshOutput`, `y` fresh),
+every representative and principal solution that `IsExecution` admits, and every occurrence of `E`,
+the star holds the input ray `+i(⋆)` and an output ray `−o(v)` whose payload `v` is a variable.
+- The occurrence's class is the line through `f`'s star, the wire and the star of `[+i(x), −o(y)]`
+  (`composite_line`), and its output star carries `f`'s input `⋆` and `y`, each under the principal
+  solution at its star (`composite_outputStar_payloads`).
+- *Survival*: the substitution that sends `x` and the wire's variable to `inl ⋆` and keeps `y` a
+  variable solves the class's equations (`composite_solves_iff`), so it factors through the
+  principal solution (`LinkDiagram.exists_eq_subst_solutionAt`), whose image of `y` is therefore a
+  variable (`exists_var_of_subst_eq_var`).
+- The execution's star is a variant of the output star: the renaming keeps the closed `⋆` and
+  sends a variable to a variable.
+
+Whatever the sort `B` of the output: the argument reads the terms, not the number of values of
+`B`. So the freshness of `y` is not removed by the cut, also where `B` has one value. -/
+theorem composite_ctxConstInl_calFreshOutput_star (hg : κ g = some .one)
+    (ha : κ a = some Fixtures.two) (hb : κ b = some B) {E : RawConstellation signature}
+    (hE : CompositeExecution a ctxConstInl calFreshOutput E) (o : E.Occurrence) :
+    ∃ (p q : Fin (E.starAt o).1) (n : Nat),
+      (E.starAt o).2 p = LocalisedStellar.siteRay true (rootSite 0) unitTerm ∧
+        (E.starAt o).2 q = LocalisedStellar.siteRay false (rootSite 1) (.var n) := by
+  have hfs : RcShaped κ (arrowPlacement g a) ctxConstInl :=
+    (ctxConstInl_caseArrow hg ha).1.toRcShaped
+  have hgs := calFreshOutput_rcShaped (κ := κ) ha hb
+  have hfne : ∃ k, (ctxConstInl k).isSome = true := ⟨0, rfl⟩
+  have hgne : ∃ j, (calFreshOutput j).isSome = true := ⟨0, rfl⟩
+  -- the star's input ray and output ray
+  obtain ⟨hEp, -⟩ := (composite_perStarArrows hg ha hb (perStarArrow_of_rcShaped hg hfs) hfne
+    (perStarArrow_of_rcShaped ha hgs) hgne).2 E hE
+  have hs : E o.val = some (E.starAt o) := (Option.some_get o.property).symm
+  obtain ⟨p₀, π', hp₀⟩ := hEp.shape.input o.val o.property
+  obtain ⟨q₀, t, hq₀⟩ := hEp.shape.output o.val o.property
+  rw [rayRef_eq_rayAt hs] at hp₀ hq₀
+  obtain ⟨p, hp, -⟩ := exists_of_starRayAt hp₀
+  obtain ⟨q, hq, -⟩ := exists_of_starRayAt hq₀
+  -- the class of the occurrence: `f`'s star, the wire, the star of `[+i(x), −o(y)]`
+  obtain ⟨σ₀, σ₁, hσ, hE⟩ := hE
+  have hcut₀ : ¬ cutSites (.negAtom a) (2, []) (3, []) (rootSite 0) :=
+    not_cutSites_composite (by decide) (by decide)
+  have hcut₁ : ¬ cutSites (.negAtom a) (2, []) (3, []) (rootSite 1) :=
+    not_cutSites_composite (by decide) (by decide)
+  obtain ⟨rep, hcs, -, -, hvar⟩ := id hE
+  obtain ⟨u, π, ρ, hρ⟩ := hvar o
+  obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
+    composite_line hσ hg hfs hfne ha hgs hgne (hcs o).2
+  obtain rfl : k = 0 := by
+    obtain ⟨s, hs'⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨c, hc, -⟩ :=
+      (groundSplit_eq_some (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)).mp hs'
+    match k, hc with
+    | 0, _ => rfl
+    | k + 1, hc => simp at hc
+  obtain rfl : j = 0 := by
+    obtain ⟨s, hs'⟩ := Option.isSome_iff_exists.mp hj
+    obtain ⟨c, hc, -⟩ := (groundSplit_eq_some (dom := [X]) (u := fun _ => Fixtures.varY)).mp hs'
+    match j, hc with
+    | 0, _ => rfl
+    | j + 1, hc => simp at hc
+  have h02 : v₀ ≠ v₂ := fun h => by
+    have := congrArg (rep o).map.vertex h
+    rw [hv₀, hv₂] at this
+    omega
+  have h12 : v₁ ≠ v₂ := fun h => by
+    have := congrArg (rep o).map.vertex h
+    rw [hv₁, hv₂] at this
+    omega
+  -- the output star's payloads, under the principal solution
+  obtain ⟨hOin, hOout⟩ := composite_outputStar_payloads hσ hg hfs hfne ha hgs hgne (hcs o) u
+    hcut₀ hcut₁ hv₀ hv₁ hv₂ hcases
+    ((rayRef_groundSplit (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)).mpr
+      ⟨unitTerm, rfl, .inl ⟨rfl, rfl⟩⟩)
+    ((rayRef_groundSplit (dom := [X]) (u := fun _ => Fixtures.varY)).mpr
+      ⟨X, rfl, .inr ⟨rfl, rfl⟩⟩)
+  -- a solution that keeps `y` a variable: `x` and the wire's variable take `inl ⋆`
+  have hgl : Term.Ground (inlTerm unitTerm) :=
+    ground_of_isValue (S := genSignature) (τ := Fixtures.two) (.inl .unit)
+  have hgu : Term.Ground unitTerm := ground_of_isValue (S := genSignature) (τ := .one) .unit
+  let ξ : Fin (rep o).graph.vertexCount → Nat → Term signature := fun w =>
+    if w = v₂ then fun z => if z = 0 then inlTerm unitTerm else .var 1
+    else fun _ => inlTerm unitTerm
+  have hξ0 : ξ v₀ = fun _ => inlTerm unitTerm := ite_eq_right h02
+  have hξ1 : ξ v₁ = fun _ => inlTerm unitTerm := ite_eq_right h12
+  have hξ2 : ξ v₂ = fun z => if z = 0 then inlTerm unitTerm else .var 1 := ite_eq_left rfl
+  have hξ : (rep o).Solves ξ := by
+    refine (composite_solves_iff hσ hg hfs hfne ha hgs hgne (hcs o).2 hv₀ hv₁ hv₂ hcases).mpr
+      ⟨fun q' t' hq' => ?_, fun q' w hq' => ?_⟩
+    · obtain ⟨c, -, ⟨-, he⟩ | ⟨-, he⟩⟩ :=
+        (rayRef_groundSplit (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)).mp hq'
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+      · rw [(LocalisedStellar.siteRay_inj he).2.2, hξ0, hξ1]
+        exact LocalisedStellar.subst_eq_self_of_ground hgl _
+    · rcases (calFreshOutput_rayRef hq').2 with ⟨-, he⟩ | ⟨-, he⟩
+      · rw [(LocalisedStellar.siteRay_inj he).2.2, hξ1, hξ2]
+        rfl
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+  obtain ⟨μ, hμ⟩ := (rep o).exists_eq_subst_solutionAt u hξ
+  have hμ2 := hμ v₂ 1
+  rw [hξ2] at hμ2
+  obtain ⟨z₂, hz₂, -⟩ := exists_var_of_subst_eq_var hμ2.symm
+  -- a ray of the execution's star, renamed, is the output star's ray at the matching position
+  have hO : ∀ i bb ℓ t', (E.starAt o).2 i = LocalisedStellar.siteRay bb ℓ t' →
+      ((rep o).outputStar u (cutSites (.negAtom a) (2, []) (3, []))).2 (π.forward i) =
+        LocalisedStellar.siteRay bb ℓ (Term.rename ρ.forward t') := fun i bb ℓ t' hi => by
+    rw [← hρ i, hi]
+    rfl
+  refine ⟨p, q, ρ.backward z₂, ?_, ?_⟩
+  · -- the input `⋆` is closed: the principal solution and the renaming keep it
+    have h := hOin _ _ (hO p true _ π' hp)
+    rw [LocalisedStellar.subst_eq_self_of_ground hgu] at h
+    rw [hp, ← Term.rename_backward_forward ρ π', h, LocalisedStellar.rename_eq_self_of_ground hgu]
+  · -- the output is the principal solution's image of `y`, a variable, renamed
+    have h : Term.rename ρ.forward t = .var z₂ := (hOout _ _ (hO q false _ t hq)).trans hz₂
+    rw [hq, ← Term.rename_backward_forward ρ t, h]
+    rfl
+
+/-- **`f` then `[+i(x), −o(y)]` at `2 → 1`: `ContextOK` and reachably functional, every composite
+keeps the fresh variable, so none is determinate, and each normal form is a case-defined arrow**
+(calibration; ledger G1.D4, given S0.*, S1.wire, L.hMGU; the review of #516, item 3: "constant
+context followed by calFreshOutput at 2→1 with a fresh output variable at unit; prove actual
+residual fresh-variable survival using principal output/variant lemmas, then failure of raw
+determinacy and success of E° (at least for a supplied concrete execution; universal claim only if
+justified). Semantic singletonhood alone does not prove syntactic determinacy or fresh-variable
+survival"; #516's "optional regression: a composite under ContextOK and reachable functionality that
+is not itself a CaseArrow"). At `1 → 2 → 1`: `f` (`ctxConstInl`) reaches `a = inl ⋆`, which the
+one star of `M = [+i(x), −o(y)]` (`calFreshOutput`) alone admits, so `ContextOK f M`; and `M` is
+reachably total and reachably functional, `1` having one value. With principal unifiers a composite
+exists; and *every* composite `E`, for every representative and principal solution:
+- has exactly one occurrence admitting `⋆`, and each of its stars holds `+i(⋆)` and `−o(v)`, `v`
+  a variable: the fresh variable survives (`composite_ctxConstInl_calFreshOutput_star`);
+- is an R_c-shaped member of `⊢ 1^⊥, 1` with relation `{(⋆, ⋆)}`, a total function;
+- is not determinate, its star's sorted output variable not occurring in its input `⋆`, so it is
+  no case-defined arrow, though its relation is a function;
+- has a normal form `E°` that is a case-defined arrow, with `E ≃_c E°` (#516,
+  `composite_caseArrow_freshNormal`), and is `≃_c` to the ground table `{⋆ → ⋆}` (`ctxUnitTable`),
+  `ContextOK` holding (`composite_equivC_repair_iff_contextOK`).
+
+The claim is universal: the survival is proved from the principality of each class's solution, not
+from one chosen execution. -/
+theorem contextRepair_ctxFreshOne (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
+    (hb : κ b = some .one) :
+    ContextOK κ g a b ctxConstInl calFreshOutput ∧
+      ReachablyTotal κ g a b .one ctxConstInl calFreshOutput ∧
+      ReachablyFunctional κ g a b ctxConstInl calFreshOutput ∧
+      (HMGU → ∃ E, CompositeExecution a ctxConstInl calFreshOutput E) ∧
+      ∀ E, CompositeExecution a ctxConstInl calFreshOutput E →
+        ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E unitTerm) Eq 1 ∧
+        (∀ o : E.Occurrence, ∃ (p q : Fin (E.starAt o).1) (n : Nat),
+          (E.starAt o).2 p = LocalisedStellar.siteRay true (rootSite 0) unitTerm ∧
+            (E.starAt o).2 q = LocalisedStellar.siteRay false (rootSite 1) (.var n)) ∧
+        RcShaped κ (arrowPlacement g b) E ∧ arrowSequent κ g b E ∧
+        (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z ↔
+          γ = unitTerm ∧ z = unitTerm) ∧
+        ¬ Determinate (arrowLocation κ g b) (arrowPlacement g b) E ∧
+        ¬ CaseArrow κ g b E ∧
+        CaseArrow κ g b (freshNormal (rootSite 1) .one E) ∧
+        EquivC (arrowLocation κ g b) E (freshNormal (rootSite 1) .one E) ∧
+        EquivC (arrowLocation κ g b) E ctxUnitTable := by
+  have hcase := ctxConstInl_caseArrow hg ha
+  have hrc := hcase.1.toRcShaped
+  have hrel := ctxConstInl_arrowRel hg ha
+  have hpy : ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl
+      unitTerm (inlTerm unitTerm) := (hrel _ _).mpr ⟨rfl, rfl⟩
+  have hM : PerStarArrow κ a b calFreshOutput :=
+    perStarArrow_of_rcShaped ha (calFreshOutput_rcShaped ha hb)
+  have hMne : ∃ j, (calFreshOutput j).isSome = true := ⟨0, rfl⟩
+  have hl : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  -- the one star admits `a`, and no other star does
+  have hzero : ∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) calFreshOutput
+      (inlTerm unitTerm) k → k = 0 := fun k h => by
+    obtain ⟨c, -, hc, -⟩ := exists_subst_of_admitsInput_groundSplit (dom := [X])
+      (u := fun _ => Fixtures.varY) h
+    match k, hc with
+    | 0, _ => rfl
+    | k + 1, hc => simp at hc
+  have hadm : ∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) calFreshOutput
+      (inlTerm unitTerm) k ↔ k = 0 := fun k => by
+    refine ⟨hzero k, ?_⟩
+    rintro rfl
+    obtain ⟨k', hk'⟩ := exists_admitsInput_of_arrowRel
+      ((calFreshOutput_arrowRel (κ := κ) ha hb).mpr ⟨hl, .unit⟩)
+    obtain rfl := hzero k' hk'
+    exact hk'
+  have hok : ContextOK κ g a b ctxConstInl calFreshOutput := fun γ y h => by
+    obtain ⟨-, rfl⟩ := (hrel γ y).mp h
+    exact ⟨0, (hadm 0).mpr rfl, fun k' hk' => (hadm k').mp hk'⟩
+  -- every candidate into `1` is reachably functional: `1` has one value
+  have hrf : ReachablyFunctional κ g a b ctxConstInl calFreshOutput := fun _ _ z z' _ hz hz' =>
+    (eq_unitTerm_of_isValue_one (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+      (arrowLocation_sortAt_output.trans hb) hz).2).trans
+      (eq_unitTerm_of_isValue_one (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+        (arrowLocation_sortAt_output.trans hb) hz').2).symm
+  -- the composite relation: `⋆` to `⋆`
+  have hR : ∀ γ z,
+      (∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl
+          γ y ∧
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) calFreshOutput
+          y z) ↔ γ = unitTerm ∧ z = unitTerm := fun γ z =>
+    ⟨fun ⟨y, hpy', hyz⟩ => ⟨((hrel γ y).mp hpy').1,
+        eq_unitTerm_of_isValue_one ((calFreshOutput_arrowRel ha hb).mp hyz).2⟩,
+      fun ⟨hγ, hz⟩ => ⟨inlTerm unitTerm, (hrel _ _).mpr ⟨hγ, rfl⟩,
+        (calFreshOutput_arrowRel ha hb).mpr ⟨hl, by rw [hz]; exact .unit⟩⟩⟩
+  -- the repaired table, `≃_c` to the composites under `ContextOK`
+  obtain ⟨hT, hTrel⟩ := caseArrow_groundSplit_reachable (u := fun _ => unitTerm) hg ha hb hcase
+    hrf fun γ hγ => (hR γ unitTerm).mpr ⟨eq_unitTerm_of_isValue_one hγ, rfl⟩
+  refine ⟨hok, reachablyTotal_of_contextOK hg ha hcase hM.shape hok, hrf,
+    (contextComposition hg ha hb hcase hM hMne).1, fun E hE => ?_⟩
+  obtain ⟨hEp, hErel, -⟩ := (composite_perStarArrows hg ha hb (perStarArrow_of_rcShaped hg hrc)
+    (exists_occurs_of_rcShaped hrc) hM hMne).2 E hE
+  obtain ⟨hErc, -⟩ :=
+    (composite_rcShaped_exhaustive_iff_contextOK hg ha hb hcase hM hMne hE).mpr hok
+  have hstar := composite_ctxConstInl_calFreshOutput_star hg ha hb hE
+  -- not determinate: the star's output variable is sorted, and is not in its input `⋆`
+  have hndet : ¬ Determinate (arrowLocation κ g b) (arrowPlacement g b) E := fun hdet => by
+    obtain ⟨k₀, hk₀⟩ := exists_occurs_of_rcShaped hErc
+    let o : E.Occurrence := ⟨k₀, hk₀⟩
+    have hs : E o.val = some (E.starAt o) := (Option.some_get o.property).symm
+    obtain ⟨Γ, hΓ⟩ := hEp.typed o.val _ hs
+    obtain ⟨p, q, n, hp, hq⟩ := hstar o
+    have hΓn : Γ n = some .one := by
+      have hT := hΓ q
+      rw [hq] at hT
+      exact (InTWith.inv_var (inT_of_rayTyped (arrowLocation_sortAt_output.trans hb) hT)).1
+    obtain ⟨p', ℓ, t, hℓ, hp', ht⟩ := hdet o.val _ hs Γ hΓ n .one q hΓn
+      (by rw [hq]; exact hasVar_siteRay rfl)
+    obtain rfl := inputSite_arrow_iff.mp hℓ
+    have hk₁ : E.rayRef o.val p.val =
+        some (LocalisedStellar.siteRay true (rootSite 0) unitTerm) := by
+      rw [rayRef_eq_rayAt hs, starRayAt_val, hp]
+    rw [hEp.shape.star_payload_eq hs hk₁ p' hp'] at ht
+    exact Term.ground_iff_forall_not_hasVar.mp
+      (ground_of_isValue (S := genSignature) (τ := .one) .unit) n ht
+  obtain ⟨hN, hEN, -⟩ := composite_caseArrow_freshNormal hg ha hb hcase hM hMne hok hrf hE
+  exact ⟨((composite_admitsInput_count hg ha hb hcase hM hMne hE hpy 1).1).mpr
+      (classCount_eq_length (ks := [0]) (by decide) fun k => by rw [hadm k]; simp),
+    hstar, hErc, (composite_arrowSequent_iff_contextOK hg ha hb hcase hM hMne hE).mpr hok,
+    fun γ z => (hErel γ z).trans (hR γ z), hndet, fun h => hndet h.1.determinate, hN, hEN,
+    (composite_equivC_repair_iff_contextOK hg ha hb hcase hM hMne hE hT hTrel).2.mpr hok⟩
+
+end FreshOne
+
+/-! ## No compatible pair: reachable functionality alone permits an empty fibre
+
+The review of #516, item 3: "A zero-compatible-pair fixture would also make explicit that reachable
+functionality alone permits empty fibres." #510's empty-output regression, `f` then two stars at
+`b`, read by the two predicates. -/
+
+section Empty
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+
+/-- **`f` then `[+i(b), −o(⋆)]` twice: reachably functional and not reachably total, the fibre at
+`⋆` empty, and no case-defined arrow has the composite relation** (calibration; ledger G1.D4, given
+S0.*, S1.wire, L.hMGU; the review of #516, item 3: "A zero-compatible-pair fixture would also make
+explicit that reachable functionality alone permits empty fibres"; the review of #517, item 5: a
+same-sort pair of nonempty well-typed per-star arrows with "no common middle value"). At
+`1 → 2 → 1`, `f` (`ctxConstInl`) reaches `a = inl ⋆` alone, and both stars of `ctxTwiceB` have the
+guard `b = inr ⋆`: both factors have a star, and no pair is solvable (#510,
+`contextComposition_ctxTwiceB`). So
+- the composite relation `R_M ∘ R_f` is empty: no star of `ctxTwiceB` admits `a`;
+- `ReachablyFunctional f M` holds, vacuously, and `ReachablyTotal f M` fails, as `ContextOK f M`
+  does: reachable functionality alone says nothing of the fibre's being inhabited;
+- no case-defined arrow has the composite relation (`exists_caseArrow_compositeRel_iff`): the
+  extensional repair needs reachable totality;
+- with principal unifiers a composite exists; and every composite has no star, the empty relation,
+  functional and not total, is not exhaustive, and is `≃_c` to no case-defined arrow (#516). -/
+theorem contextRepair_ctxTwiceB (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
+    (hb : κ b = some .one) :
+    ReachablyFunctional κ g a b ctxConstInl ctxTwiceB ∧
+      ¬ ReachablyTotal κ g a b .one ctxConstInl ctxTwiceB ∧
+      ¬ ContextOK κ g a b ctxConstInl ctxTwiceB ∧
+      (∀ γ z, ¬ ∃ y,
+        ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxTwiceB y z) ∧
+      (¬ ∃ f, CaseArrow κ g b f ∧
+        ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z ↔
+          ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl
+              γ y ∧
+            ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxTwiceB
+              y z) ∧
+      (HMGU → ∃ E, CompositeExecution a ctxConstInl ctxTwiceB E) ∧
+      ∀ E, CompositeExecution a ctxConstInl ctxTwiceB E →
+        (∀ k, ¬ Occurs E k) ∧
+        (∀ γ z, ¬ ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z) ∧
+        ¬ ExhaustiveAt genSignature (arrowLocation κ g b) (rootSite 0) .one E ∧
+        ¬ ∃ f, CaseArrow κ g b f ∧ EquivC (arrowLocation κ g b) E f := by
+  obtain ⟨-, hnone, -, -, hnok, hex, hall⟩ := contextComposition_ctxTwiceB hg ha hb
+  have hcase := ctxConstInl_caseArrow hg ha
+  have hrc := hcase.1.toRcShaped
+  have hM : PerStarArrow κ a b ctxTwiceB :=
+    groundSplit_two_one_perStarArrow ha hb (l := [inrTerm unitTerm, inrTerm unitTerm]) (by simp)
+  have hMne : ∃ j, (ctxTwiceB j).isSome = true := ⟨0, rfl⟩
+  -- the composite relation is empty: `f` reaches `a`, which no star of `ctxTwiceB` admits
+  have hR : ∀ γ z, ¬ ∃ y,
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl γ y ∧
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxTwiceB y z := by
+    rintro γ z ⟨y, hpy, hyz⟩
+    obtain ⟨-, rfl⟩ := (ctxConstInl_arrowRel hg ha γ y).mp hpy
+    obtain ⟨k, hk⟩ := exists_admitsInput_of_arrowRel hyz
+    exact hnone k hk
+  have hnrt : ¬ ReachablyTotal κ g a b .one ctxConstInl ctxTwiceB := fun h =>
+    let ⟨y, z, h₁, h₂⟩ := h unitTerm .unit
+    hR unitTerm z ⟨y, h₁, h₂⟩
+  refine ⟨fun γ y z _ hpy hz _ => absurd ⟨y, hpy, hz⟩ (hR γ z), hnrt, hnok, hR,
+    fun h => hnrt ((exists_caseArrow_compositeRel_iff hg ha hb hcase).mp h).1, hex,
+    fun E hE => ?_⟩
+  obtain ⟨-, hErel, -⟩ := (composite_perStarArrows hg ha hb (perStarArrow_of_rcShaped hg hrc)
+    (exists_occurs_of_rcShaped hrc) hM hMne).2 E hE
+  exact ⟨(hall E hE).1, fun γ z h => hR γ z ((hErel γ z).mp h), (hall E hE).2.2.2,
+    fun h => hnok ((composite_equivC_caseArrow_iff hg ha hb hcase hM hMne hE).mp h).1⟩
+
+end Empty
 
 end TranscendentalSyntax.MLL.CaseTyped

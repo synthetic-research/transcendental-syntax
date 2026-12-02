@@ -3201,9 +3201,12 @@ CaseTyped.reachablyTotal_iff_forall_reached	Experiments.CaseTyped.ContextRepair	
 CaseTyped.reachablyTotal_of_contextOK	Experiments.CaseTyped.ContextRepair	base	support	S0.sequent	-	7327782545	proved
 CaseTyped.admitsInput_rowTable_iff	Experiments.CaseTyped.ContextRepairCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.arrowRel_rowTable_iff	Experiments.CaseTyped.ContextRepairCalibration	base	support	S0.sequent	-	-	proved
+CaseTyped.composite_ctxConstInl_calFreshOutput_star	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.comp	S0.*,S1.wire	7327782545	proved
 CaseTyped.contextRepair_ctxAntiFibre	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.rel	S0.*,S1.wire,L.hMGU	7327782545,7327598315,7236434619	proved
+CaseTyped.contextRepair_ctxFreshOne	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327782545,7327598315	proved
 CaseTyped.contextRepair_ctxFullFibre	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.rel	S0.*,S1.wire,L.hMGU	7327782545,7327598315,7236434619	proved
 CaseTyped.contextRepair_ctxRepeat	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327782545,7327598315	proved
+CaseTyped.contextRepair_ctxTwiceB	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327782545,7327598315	proved
 CaseTyped.contextRepair_ctxTwoOutputs	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7327782545,7327598315	proved
 CaseTyped.ctxAntiFibre	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.rel	-	7327782545	proved
 CaseTyped.ctxAntiFibre_not_realisable	Experiments.CaseTyped.ContextRepairCalibration	base	calibration	G1.rel	S0.*	7327782545,7236434619	proved
