@@ -46,6 +46,14 @@ def AdmitsInput (L : Location S) (i : StableSite) (M : RawConstellation signatur
   ∃ s Γ p π, M k = some s ∧ (∀ j, RayTyped S L Γ (s.2 j)) ∧
     s.2 p = LocalisedStellar.siteRay true i π ∧ InstanceSet S Γ π x
 
+/-- **A pair of the relation is admitted at its input** (support): the star that realises the pair
+admits its input. -/
+theorem exists_admitsInput_of_arrowRel {L : Location S} {i o : StableSite}
+    {M : RawConstellation signature} {x y : Term signature} (h : ArrowRel S L i o M x y) :
+    ∃ k, AdmitsInput S L i M x k :=
+  let ⟨k, s, Γ, hs, hΓ, p, _, π, _, hp, _, σ, hσ, hπ, _⟩ := h
+  ⟨k, s, Γ, p, π, hs, hΓ, hp, σ, hσ, hπ⟩
+
 /-- **Exhaustiveness is admission at every closed input** (support). -/
 theorem exhaustiveAt_iff_admitsInput {L : Location S} {i : StableSite} {τ : CaseSort S.Base}
     {M : RawConstellation signature} :
@@ -59,6 +67,14 @@ def LinkDiagram.AnchoredAt {M T : RawConstellation signature} {R : LinkRelation}
     δ.map.vertex (δ.map.endPort e b).vertex = 1 ∧
       δ.map.vertex (δ.map.endPort e (!b)).vertex = 2 * k ∧
       M.rayRef k (δ.map.endPort e (!b)).position = some (LocalisedStellar.siteRay true i π)
+
+/-- **`|A_M(x)| = n`** (HD4b's `A_M(x)`): exactly `n` isomorphism classes of correct saturated
+`D_c`-diagrams of `M ⊎ [−i(x)]` anchored at a star of `M`, counted by `ClassCount` as
+`DiagramClassCount` counts all diagram classes. -/
+def AnchoredClassCount (L : Location S) (i : StableSite) (M : RawConstellation signature)
+    (x : Term signature) (n : Nat) : Prop :=
+  ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k)
+    LinkDiagram.IsoRel n
 
 section Probe
 
@@ -495,8 +511,7 @@ theorem classCount_anchored_iff (O : SortOracle S) (hio : i ≠ o) (hcti : L.IsC
     (hM : ArrowShape i o M) (hMT : Typed S L M) (hpT : Typed S L (point i x)) (hx : PlainTerm x)
     (hxg : Term.Ground x) {ks : List Nat} (hks : ks.Nodup)
     (hmem : ∀ k, k ∈ ks ↔ AdmitsInput S L i M x k) (n : Nat) :
-    ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k)
-      LinkDiagram.IsoRel n ↔ n = ks.length := by
+    AnchoredClassCount L i M x n ↔ n = ks.length := by
   -- every star of the list anchors a correct saturated diagram
   have hex : ∀ m : Fin ks.length, ∃ δ : PairDiagram L M (point i x),
       δ.CorrectSaturated ∧ δ.AnchoredAt i ks[m] := fun m => by
@@ -638,6 +653,21 @@ theorem shadowEquiv_of_anchoredAt (hio : i ≠ o) (hcti : L.IsCaseTyped i) (hM :
       rw [h2, h2']
       exact (sameEndLabel_arrow_iff hcti hM hk hk' hπ hπ').mpr ⟨rfl, rfl⟩ lab
 
+/-- **One trace shadow, however many stars admit the input** (support; ledger S0.psh; HD4a): when
+some star admits `x`, the correct saturated diagrams of `M ⊎ [−i(x)]` form exactly one shadow class.
+They are all anchored (`LinkDiagram.exists_anchoredAt_of_saturated`), and anchored diagrams are
+shadow-equivalent (`shadowEquiv_of_anchoredAt`). This is the shadow count alone, not `P_sh`, which
+also asks the pair to be in `𝒰_c`. -/
+theorem shadowClassCount_probe_one (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : PlainTerm x) (hxg : Term.Ground x) {k : Nat}
+    (hk : AdmitsInput S L i M x k) : ShadowClassCount L M (point i x) 1 := by
+  obtain ⟨δ₀, hδ₀, hδ₀k, -⟩ := exists_anchoredAt_of_admitsInput hio hcti hM hx hxg hk
+  have hk₀ : Occurs M k := let ⟨_, _, _, _, hs, _⟩ := hk; by rw [Occurs, hs]; rfl
+  refine ⟨fun _ => δ₀, fun _ => hδ₀, fun a b _ => Fin.ext (by have := a.isLt; have := b.isLt; omega),
+    fun δ hδ => ⟨⟨0, Nat.one_pos⟩, ?_⟩⟩
+  obtain ⟨k', hk'⟩ := δ.exists_anchoredAt_of_saturated hio hcti hM hMT hx hk₀ hδ.2
+  exact shadowEquiv_of_anchoredAt hio hcti hM hk' hδ₀k
+
 end Probe
 
 /-! ## HD4b at a location: `A_M(x) ≅ K_M(x)` -/
@@ -686,8 +716,7 @@ G1.rel; HD4b): for a list of the stars that admit `x`, each once, `n` anchored d
 theorem anchoredInputProbe_count (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedAt i A)
     (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : IsValue S A x) {ks : List Nat}
     (hks : ks.Nodup) (hmem : ∀ k, k ∈ ks ↔ AdmitsInput S L i M x k) (n : Nat) :
-    ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k)
-      LinkDiagram.IsoRel n ↔ n = ks.length :=
+    AnchoredClassCount L i M x n ↔ n = ks.length :=
   classCount_anchored_iff O hio ⟨A, hi⟩ hM hMT
     (typed_point_of_caseTypedAt hi (isValue_iff_inT_none.mp hx)) (InTWith.plainTerm hx)
     (ground_of_isValue hx) hks hmem n
