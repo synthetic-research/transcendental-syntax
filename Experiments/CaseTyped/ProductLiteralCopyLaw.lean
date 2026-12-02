@@ -33,6 +33,16 @@ cuts and sites:
   `z` on the guard's variables, to `z` and `z + 1` elsewhere. Each normal form names its star
   (`DiagOutNF.key_unique`, `JointStarNF.key_unique`, `DiagInNF.key_unique`), since the guards of
   distinct stars do not unify, and keys the execution one-to-one onto the stars of `f`.
+- *The occurrence correspondences*, as interfaces under arbitrary witnesses (the reviews of #499,
+  4(b), and #507, 4(c)): every `f × f`'s occurrences correspond one to one to the ordered pairs of
+  stars of `f` (`prodTwice_bijection`), each occurrence to the pair whose joint normal form its star
+  has: every pair is covered (`prodTwice_nf`), and one pair names one occurrence, the diagonal
+  pairs and the others alike (`jointStarNF_occurrence_unique`, by `f × f`'s split disjointness;
+  `jointStarNF_eq_of_splits` is its diagonal case). Every execution of `Diag_B ∘ f`, and every
+  execution of `(f × f) ∘ Diag_A` for every `f × f`, corresponds one to one to the stars of `f`
+  (`diagOut_bijection`, `diagIn_bijection`): the diagonal cut keeps, of the pairs, exactly the one
+  that pairs each star with itself. The two final executions correspond through them
+  (`prodExecutions_bijection`).
 - *R1's `×` pair, per pair*: every execution `E₁` of `Diag_B ∘ f`, every `f × f` and every
   execution `E₂` of `(f × f) ∘ Diag_A` are `~ps` iff `f` is pad-free and literally determinate
   (`prodPair_plainSiteEquivalent_iff`), and `~E` iff it is literally determinate
@@ -65,7 +75,10 @@ these sharing patterns"; "A variable permutation cannot identify the two fresh i
 pre-copy side separates. This applies equally at a singleton sort"; "in the chosen product form p
 versus zero"; "For erasure, use the exact signed-ray presentation with shared variables";
 "#492's f° ... must not be substituted for f in a literal-law argument"; and "Keep the distinction
-when recording results".
+when recording results". The review of #499, 4(b): "Expose the actual composed occurrence-key
+correspondence F↔Occ(f)×Occ(f) and final diagonal execution↔Occ(f), under arbitrary witnesses";
+and of #507, 4(c): "expose the full F.Occurrence ↔ Occ(f)×Occ(f) bijection (same-pair occurrence
+uniqueness, not just key uniqueness), and final E↔Occ(f) bijections as reusable interfaces".
 
 **What is not claimed.** The `×` form beyond R_c shape (DT's `P` has no `P × P`,
 `CaseTyped.LiteralCalibration`); the other reading of the joint refinement's pads, which keeps
@@ -85,6 +98,10 @@ universal property of products. `f°` (`CaseTyped.FreshNormalisation`) enters no
   principal solutions and variants (`subst_inv_rename`).
 - *The `×` pair's quantifiers are `copyLawProduct`'s*: every execution and every `f × f`, with
   existence from `copyLawProduct_executions`.
+- *The correspondences are bijections of occurrence types* (`IndexBijection`), characterised by
+  the normal forms: an occurrence goes to a star, or a pair of stars, of `f` exactly when its star
+  has that one's normal form. So they are unique, and existing statements that use them are
+  derived from them, unchanged (`jointStarNF_eq_of_splits`, `prodExecutions_bijection`).
 - *A split from `CaseTyped.LiteralCopyLaw`*: the `×` pair needs the hub chains of
   `CaseTyped.ProductExecutions`, which `CaseTyped.LiteralCopyLaw` does not import; this module
   imports both, and closes the target.
@@ -95,14 +112,15 @@ contexts), the execution normal forms and their keys, the variants of erased sta
 use `Classical.choice`: `HubChain.Line.outputStar_rays`, `HubChain.Line.exists_outputStar_free₀`,
 `HubChain.Line.exists_outputStar_freeHub`, `diagOut_outputStar_nf`, `diagOut_execution_nf`,
 `proj_outputStar_nf`, `projCut_execution_nf`, `prodTwice_nf`, `diagIn_outputStar_nf`,
-`diagIn_execution_nf`, `prodStars_variant`, `prodStars_variant_erased`, `prodExecutions_bijection`,
+`diagIn_execution_nf`, the correspondences (`diagOut_bijection`, `prodTwice_bijection`,
+`diagIn_bijection`, `prodExecutions_bijection`), `prodStars_variant`, `prodStars_variant_erased`,
 `prodPair_plainSiteEquivalent_iff`, `prodPair_erasedEquivalent_iff`, `copy_law_prod_literal`,
 `copy_law_prod_erased`, `diagIn_padFree`, `padFree_of_diagOut` and `copyLawLiteralErased_holds`.
 The others use none: `variant_ray_eq`, `rename_perm_inj`, `rename_pairTerm`, `subst_inv_rename`,
 `IsArrowStar.of_variant`, `plainTerm_of_sameRayUpToSite`, the three normal forms and their
 `of_variant` and `key_unique` lemmas, `rename_projPair`, `projGuards_meet`, `jointStar_nf`,
-`JointStarNF.guard_meet`, `jointStarNF_eq_of_splits`, `prodStars_of_starRel`,
-`prodStars_padFree_of_starRel` and `prodStars_payloads`.
+`JointStarNF.guard_meet`, `jointStarNF_occurrence_unique`, `jointStarNF_eq_of_splits`,
+`prodStars_of_starRel`, `prodStars_padFree_of_starRel` and `prodStars_payloads`.
 
 **Ledger** (plan §4). Scope: base. Generated here: `prodPair_plainSiteEquivalent_iff` and
 `prodPair_erasedEquivalent_iff` (G1.D4, given S0.*, S1.syntax and S1.wire), `copy_law_prod_literal`,
@@ -425,6 +443,35 @@ theorem diagOut_execution_nf (O : SortOracle S) (K : SortCode S)
     rw [ho] at hk'
     obtain rfl : k = k' := by omega
     exact ⟨o, h⟩
+
+/-- **The stars of `f` key every execution of `Diag_B ∘ f` one to one** (support; ledger S0.exec;
+the review of #499, 4(b): "final diagonal execution↔Occ(f), under arbitrary witnesses"; the review
+of #507, 4(c): "final E↔Occ(f) bijections as reusable interfaces"): for every representative and
+every principal solution that `IsExecution` admits, a bijection of the execution's occurrences with
+`f`'s, which sends an occurrence to the star of `f` whose normal form its star has
+(`diagOut_execution_nf`, `DiagOutNF.key_unique`). -/
+theorem diagOut_bijection (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E) :
+    ∃ e : IndexBijection E.Occurrence f.Occurrence,
+      ∀ o (k : f.Occurrence), e.forward o = k ↔ DiagOutNF f k.val (E.starAt o) := by
+  obtain ⟨n₁, n₂, n₃⟩ := diagOut_execution_nf O K hinh hA hB hf hne hE
+  obtain ⟨e, he⟩ := exists_bijection_of_keys (X := E) (Y := f)
+    (K₁ := fun o k => DiagOutNF f k (E.starAt o)) (K₂ := fun o k => o.val = k) n₁
+    (fun o => ⟨o.val, rfl⟩) (fun _ _ _ h h' => h.key_unique hA hf h')
+    (fun _ _ _ h h' => h.symm.trans h') n₂ (fun _ _ _ h h' => Subtype.ext (h.trans h'.symm))
+    (fun _ k h => by
+      obtain ⟨_, _, _, _, ⟨p, hp⟩, -⟩ := h
+      exact ⟨⟨k, RawConstellation.isSome_of_rayRef hp⟩, rfl⟩)
+    (fun o k h => by
+      subst h
+      exact n₃ o.val o.property)
+  refine ⟨e, fun o k => ⟨fun h => ?_, fun h => Subtype.ext (he o k.val h)⟩⟩
+  obtain ⟨k', hk'⟩ := n₁ o
+  have e₁ : k.val = k' := by rw [← h]; exact he o k' hk'
+  rw [e₁]
+  exact hk'
 
 end DiagOut
 
@@ -773,34 +820,103 @@ theorem JointStarNF.guard_meet (hA : κ a = some A) (hf : RcShaped κ (arrowPlac
     show (fun z => Term.subst (fun v => Term.subst half (μ v)) (θ₁ z)) = Term.var from funext h₁,
     Term.subst_var]
 
-/-- **Two stars of `f × f` with the joint normal form of one star twice are one** (support; ledger
-S0.H3c): both guards meet the diagonal at `pair(π, π)` (`JointStarNF.guard_meet`), so they unify,
-and `f × f`'s splits are well-shaped (`prodTwice_execution`). -/
-theorem jointStarNF_eq_of_splits (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+/-- **Two occurrences of `f × f` with the joint normal form of one pair of stars are one**
+(support; ledger S0.H3c; the review of #507, 4(c): "same-pair occurrence uniqueness, not just key
+uniqueness"): the normal forms' `μ` send both guards to `pair(π[2z], π'[2z + 1])`, `π` and `π'`
+the input payloads of the two stars of `f`, each star's own, so the guards unify, and `f × f`'s
+splits are well-shaped (`prodTwice_execution`). For every ordered pair, the diagonal ones and the
+others alike. -/
+theorem jointStarNF_occurrence_unique (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
     {F : RawConstellation signature} (hsp : SplitsWellShaped (prodLoc A B) F)
-    {c c' : F.Occurrence} {k : Nat} (h : JointStarNF f k k (F.starAt c))
-    (h' : JointStarNF f k k (F.starAt c')) : c = c' := by
+    {c c' : F.Occurrence} {k l : Nat} (h : JointStarNF f k l (F.starAt c))
+    (h' : JointStarNF f k l (F.starAt c')) : c = c' := by
   refine Decidable.byContradiction fun hne => ?_
   have hne' : c.val ≠ c'.val := fun e => hne (Subtype.ext e)
-  obtain ⟨π, G, α, p, hp, hpG, hα⟩ := h.guard_meet hA hf
-  obtain ⟨π₂, G', α', p', hp₂, hpG', hα'⟩ := h'.guard_meet hA hf
-  obtain ⟨q, hq⟩ := hp
-  obtain ⟨q', hq'⟩ := hp₂
-  have hππ : π₂ = π := by
-    obtain rfl := arrow_ray_unique hA hf hq' hq
-    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hq'.symm.trans hq))).2.2
-  subst hππ
+  obtain ⟨π, t, π', t', θ₀, θ₁, μ, ⟨p₀, hp₀⟩, -, ⟨p₁, hp₁⟩, -, -, ⟨pG, -, hpG, -, -⟩, hμ₀,
+    hμ₁⟩ := h
+  obtain ⟨ρ, τ, ρ', τ', η₀, η₁, ν, ⟨r₀, hr₀⟩, -, ⟨r₁, hr₁⟩, -, -, ⟨rG, -, hrG, -, -⟩, hν₀,
+    hν₁⟩ := h'
+  have hρ : ρ = π := by
+    obtain rfl := arrow_ray_unique hA hf hr₀ hp₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hr₀.symm.trans hp₀))).2.2
+  have hρ' : ρ' = π' := by
+    obtain rfl := arrow_ray_unique hA hf hr₁ hp₁
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hr₁.symm.trans hp₁))).2.2
+  subst hρ hρ'
   have hFs : F c.val = some (F.starAt c) := (Option.some_get c.property).symm
   have hFs' : F c'.val = some (F.starAt c') := (Option.some_get c'.property).symm
-  have hr : F.rayRef c.val p.val = some (LocalisedStellar.siteRay true (rootSite 5) G) := by
+  have hr : F.rayRef c.val pG.val = some (LocalisedStellar.siteRay true (rootSite 5)
+      (pairTerm (Term.subst θ₀ ρ) (Term.subst θ₁ ρ'))) := by
     rw [rayRef_eq_rayAt hFs, starRayAt_val, hpG]
-  have hr' : F.rayRef c'.val p'.val = some (LocalisedStellar.siteRay true (rootSite 5) G') := by
-    rw [rayRef_eq_rayAt hFs', starRayAt_val, hpG']
+  have hr' : F.rayRef c'.val rG.val = some (LocalisedStellar.siteRay true (rootSite 5)
+      (pairTerm (Term.subst η₀ ρ) (Term.subst η₁ ρ'))) := by
+    rw [rayRef_eq_rayAt hFs', starRayAt_val, hrG]
+  -- both guards go to `pair(π[2z], π'[2z + 1])`
+  have hmeet : Term.subst μ (pairTerm (Term.subst θ₀ ρ) (Term.subst θ₁ ρ')) =
+      Term.subst ν (pairTerm (Term.subst η₀ ρ) (Term.subst η₁ ρ')) := by
+    rw [subst_pairTerm, subst_pairTerm, SourceDualDescent.subst_subst,
+      SourceDualDescent.subst_subst, SourceDualDescent.subst_subst, SourceDualDescent.subst_subst,
+      show (fun z => Term.subst μ (θ₀ z)) = fun z => Term.subst ν (η₀ z) from
+        funext fun z => (hμ₀ z).trans (hν₀ z).symm,
+      show (fun z => Term.subst μ (θ₁ z)) = fun z => Term.subst ν (η₁ z) from
+        funext fun z => (hμ₁ z).trans (hν₁ z).symm]
   have hct : (prodLoc A B).IsCaseTyped (rootSite 5) :=
     ⟨.prod A A, .inl rfl, union_single_sortAt_left⟩
   exact hsp.disjoint c.val c'.val (rootSite 5) ⟨hct, ⟨_, _, hr⟩, c'.val, hne'.symm, ⟨_, _, hr'⟩⟩
-    ⟨hct, ⟨_, _, hr'⟩, c.val, hne', ⟨_, _, hr⟩⟩ hne' p.val p'.val G G' hr hr'
-    ⟨α, α', hα.trans hα'.symm⟩
+    ⟨hct, ⟨_, _, hr'⟩, c.val, hne', ⟨_, _, hr⟩⟩ hne' pG.val rG.val _ _ hr hr' ⟨μ, ν, hmeet⟩
+
+/-- **Two stars of `f × f` with the joint normal form of one star twice are one** (support; ledger
+S0.H3c): the diagonal case of `jointStarNF_occurrence_unique`. -/
+theorem jointStarNF_eq_of_splits (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    {F : RawConstellation signature} (hsp : SplitsWellShaped (prodLoc A B) F)
+    {c c' : F.Occurrence} {k : Nat} (h : JointStarNF f k k (F.starAt c))
+    (h' : JointStarNF f k k (F.starAt c')) : c = c' :=
+  jointStarNF_occurrence_unique hA hf hsp h h'
+
+/-- **The occurrences of every `f × f` correspond one to one to the ordered pairs of stars of `f`**
+(support; ledger S0.exec; the review of #499, 4(b): "the actual composed occurrence-key
+correspondence F↔Occ(f)×Occ(f) ... under arbitrary witnesses"; the review of #507, 4(c): "expose
+the full F.Occurrence ↔ Occ(f)×Occ(f) bijection (same-pair occurrence uniqueness, not just key
+uniqueness)"): for every execution of `f ∘ π₁` and of `f ∘ π₂` and every joint refinement of the
+two, whatever its principal unifiers and variants, a bijection of `F`'s occurrences with the
+ordered pairs of `f`'s, which sends an occurrence to the pair whose joint normal form its star has,
+the stars of `f` that its two operand stars come from (`jointStar_nf`): every pair has an
+occurrence (`prodTwice_nf`), each star names one pair (`JointStarNF.key_unique`), and one pair
+names one occurrence (`jointStarNF_occurrence_unique`). The pair is chosen by `Classical.choose`
+and is unique. -/
+theorem prodTwice_bijection (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {F : RawConstellation signature}
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F) :
+    ∃ e : IndexBijection F.Occurrence (f.Occurrence × f.Occurrence),
+      ∀ c (k l : f.Occurrence), e.forward c = (k, l) ↔ JointStarNF f k.val l.val (F.starAt c) := by
+  obtain ⟨-, -, hsp, -, -⟩ := prodTwice_execution O K hinh hA hB hf hne hF
+  obtain ⟨nF₁, nF₂⟩ := prodTwice_nf O K hinh hA hB hf hne hF
+  have hocc : ∀ {k l : Nat} {s : RawStar signature}, JointStarNF f k l s →
+      Occurs f k ∧ Occurs f l := fun h => by
+    obtain ⟨_, _, _, _, _, _, _, ⟨p, hp⟩, -, ⟨p', hp'⟩, -⟩ := h
+    exact ⟨RawConstellation.isSome_of_rayRef hp, RawConstellation.isSome_of_rayRef hp'⟩
+  let fw : F.Occurrence → f.Occurrence × f.Occurrence := fun c =>
+    (⟨Classical.choose (nF₁ c), (hocc (Classical.choose_spec (Classical.choose_spec (nF₁ c)))).1⟩,
+      ⟨Classical.choose (Classical.choose_spec (nF₁ c)),
+        (hocc (Classical.choose_spec (Classical.choose_spec (nF₁ c)))).2⟩)
+  have hfw : ∀ c, JointStarNF f (fw c).1.val (fw c).2.val (F.starAt c) := fun c =>
+    Classical.choose_spec (Classical.choose_spec (nF₁ c))
+  have hkey : ∀ c (k l : f.Occurrence), JointStarNF f k.val l.val (F.starAt c) → fw c = (k, l) :=
+    fun c k l h => by
+      obtain ⟨e₁, e₂⟩ := (hfw c).key_unique hA hf h
+      exact Prod.ext (Subtype.ext e₁) (Subtype.ext e₂)
+  refine ⟨IndexBijection.ofBijective fw (fun c c' h => ?_) (fun kl => ?_),
+    fun c k l => ⟨fun h => ?_, hkey c k l⟩⟩
+  · have h' := hfw c'
+    rw [← h] at h'
+    exact jointStarNF_occurrence_unique hA hf hsp (hfw c) h'
+  · obtain ⟨c, hc⟩ := nF₂ kl.1.val kl.2.val kl.1.property kl.2.property
+    exact ⟨c, hkey c kl.1 kl.2 hc⟩
+  · have hc := hfw c
+    change fw c = (k, l) at h
+    rw [h] at hc
+    exact hc
 
 end ProdTwiceNF
 
@@ -1055,6 +1171,39 @@ theorem diagIn_execution_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, 
     obtain ⟨rfl, -⟩ := hj'.key_unique hA hf hc
     exact ⟨o, hd'⟩
 
+/-- **The stars of `f` key every execution of `(f × f) ∘ Diag_A` one to one, for every `f × f`**
+(support; ledger S0.exec; the review of #499, 4(b): "final diagonal execution↔Occ(f), under
+arbitrary witnesses"; the review of #507, 4(c): "final E↔Occ(f) bijections as reusable
+interfaces"): for every `f × f` and every representative and principal solution that
+`IsExecution` admits, a bijection of the execution's occurrences with `f`'s, which sends an
+occurrence to the star of `f` whose `Diag_A` normal form its star has (`diagIn_execution_nf`,
+`DiagInNF.key_unique`): the diagonal cut keeps one occurrence of the four-way `f × f` for each star
+of `f`, the one that pairs it with itself. -/
+theorem diagIn_bijection (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {F : RawConstellation signature}
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
+    {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E) :
+    ∃ e : IndexBijection E.Occurrence f.Occurrence,
+      ∀ o (k : f.Occurrence), e.forward o = k ↔ DiagInNF f k.val (E.starAt o) := by
+  obtain ⟨n₁, n₂, n₃⟩ := diagIn_execution_nf O K hinh hA hB hf hne hF hE
+  obtain ⟨e, he⟩ := exists_bijection_of_keys (X := E) (Y := f)
+    (K₁ := fun o k => DiagInNF f k (E.starAt o)) (K₂ := fun o k => o.val = k) n₁
+    (fun o => ⟨o.val, rfl⟩) (fun _ _ _ h h' => h.key_unique hA hf h')
+    (fun _ _ _ h h' => h.symm.trans h') n₂ (fun _ _ _ h h' => Subtype.ext (h.trans h'.symm))
+    (fun _ k h => by
+      obtain ⟨_, _, _, _, _, ⟨p, hp⟩, -⟩ := h
+      exact ⟨⟨k, RawConstellation.isSome_of_rayRef hp⟩, rfl⟩)
+    (fun o k h => by
+      subst h
+      exact n₃ o.val o.property)
+  refine ⟨e, fun o k => ⟨fun h => ?_, fun h => Subtype.ext (he o k.val h)⟩⟩
+  obtain ⟨k', hk'⟩ := n₁ o
+  have e₁ : k.val = k' := by rw [← h]; exact he o k' hk'
+  rw [e₁]
+  exact hk'
+
 end DiagIn
 
 /-! ## The `×` pair's stars, compared -/
@@ -1262,8 +1411,8 @@ variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.B
 
 /-- **The executions of the `×` pair correspond, star by star, through the stars of `f`** (support;
 ledger S0.exec): both are keyed one-to-one onto the stars of `f` by their normal forms
-(`diagOut_execution_nf`, `diagIn_execution_nf`), so they correspond
-(`exists_bijection_of_keys`), corresponding stars through one star of `f`. -/
+(`diagOut_bijection`, `diagIn_bijection`), so the first's bijection followed by the second's
+inverse matches stars through one star of `f`. -/
 theorem prodExecutions_bijection (O : SortOracle S) (K : SortCode S)
     (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
     (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
@@ -1274,18 +1423,16 @@ theorem prodExecutions_bijection (O : SortOracle S) (K : SortCode S)
       E₂) :
     ∃ e : IndexBijection E₁.Occurrence E₂.Occurrence,
       ∀ o k, DiagOutNF f k (E₁.starAt o) → DiagInNF f k (E₂.starAt (e.forward o)) := by
-  obtain ⟨n₁a, n₁b, n₁c⟩ := diagOut_execution_nf O K hinh hA hB hf hne hE₁
-  obtain ⟨n₂a, n₂b, n₂c⟩ := diagIn_execution_nf O K hinh hA hB hf hne hF hE₂
-  exact exists_bijection_of_keys (K₁ := fun o k => DiagOutNF f k (E₁.starAt o))
-    (K₂ := fun o k => DiagInNF f k (E₂.starAt o)) n₁a n₂a
-    (fun _ _ _ h h' => h.key_unique hA hf h') (fun _ _ _ h h' => h.key_unique hA hf h')
-    n₁b n₂b
-    (fun _ k h => n₂c k (by
-      obtain ⟨_, _, _, _, ⟨p, hp⟩, -⟩ := h
-      exact RawConstellation.isSome_of_rayRef hp))
-    (fun _ k h => n₁c k (by
-      obtain ⟨_, _, _, _, _, ⟨p, hp⟩, -⟩ := h
-      exact RawConstellation.isSome_of_rayRef hp))
+  obtain ⟨e₁, he₁⟩ := diagOut_bijection O K hinh hA hB hf hne hE₁
+  obtain ⟨e₂, he₂⟩ := diagIn_bijection O K hinh hA hB hf hne hF hE₂
+  refine ⟨e₁.trans e₂.symm, fun o k h => ?_⟩
+  have hk : Occurs f k := by
+    obtain ⟨_, _, _, _, ⟨p, hp⟩, -⟩ := h
+    exact RawConstellation.isSome_of_rayRef hp
+  have h₁ : e₁.forward o = ⟨k, hk⟩ := (he₁ o ⟨k, hk⟩).mpr h
+  show DiagInNF f k (E₂.starAt (e₂.backward (e₁.forward o)))
+  rw [h₁]
+  exact (he₂ (e₂.backward ⟨k, hk⟩) ⟨k, hk⟩).mp (e₂.rightInv _)
 
 /-- **Each pair of executions of the `×` pair is `~ps` exactly when `f` is pad-free and literally
 determinate** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire; VDT report §2, l. 291; DT

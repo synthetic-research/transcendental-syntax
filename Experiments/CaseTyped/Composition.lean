@@ -144,7 +144,9 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   whose relation is functional; nothing here is bundled.
 - For per-star arrows: that a composite is R_c-shaped, exhaustive, determinate or a member (its
   guards can overlap: `CaseTyped.PerStarCalibration`); HD4c's `ContextOK`, HD4e's specialization and
-  its count of the occurrences that admit a closed input; HD3a's flat chains of `n` factors; empty
+  its count of the occurrences that admit a closed input (these are in
+  `CaseTyped.ContextSpecialization` and `CaseTyped.ContextComposition`, which characterises the
+  R_c-shaped exhaustive composites by `ContextOK`); HD3a's flat chains of `n` factors; empty
   factors (H3c.1), which a site chain cannot hold; and a count of a pair's intermediate values by
   occurrences: a solvable pair is one occurrence of every execution, whatever their number
   (`solvablePair_iff_intermediateValue` characterises the pairs by them, and counts nothing).

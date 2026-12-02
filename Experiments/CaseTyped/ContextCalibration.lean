@@ -56,10 +56,10 @@ existence claim stated apart, so that nothing holds by vacuity.
 - The HD3 record, issuecomment-7327598315, HD3d (`h`'s right-associated intermediate, the shape of
   `M_b`).
 
-**What is not claimed.** Anything about the composites of `p` then `M`, which need the per-star
-generalisation of `CaseTyped.Composition`, a later step; HD4c's `ContextOK`, HD4e's specialization
-and HD4f's comparison with labelled bundles; that the anchored counts are verdicts of tests. No
-Gate 0 definition is changed.
+**What is not claimed.** Anything about the composites of `p` then `M` (calibrated in
+`CaseTyped.ContextCompositionCalibration`); HD4c's `ContextOK`, HD4e's specialization and HD4f's
+comparison with labelled bundles; that the anchored counts are verdicts of tests. No Gate 0
+definition is changed.
 
 **Choices made here.**
 - *The constellations* are written with `CaseTyped.Realisation`'s `groundSplit`; `u` and `v` in
