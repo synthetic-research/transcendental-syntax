@@ -19,8 +19,9 @@ signature, with its Ramsey step"). It proves the target `exactness` of `CaseType
 - *(i) ⟺ (ii)* (`theorem2Formula_iff_complements`), at inhabited bases, with no finiteness of the
   signature. (ii) ⇒ (i) (`theorem2Formula_of_complements`) is `biorthogonalFormula_holds`'s proof
   over any signature, its one step that is not general, the consumers of the closed values outside
-  `⟦t⟧` listed by `genValues`, replaced by (ii). (i) ⇒ (ii) (`complements_of_theorem2Formula`) is
-  IF's construction: the closed points outside `⟦t⟧` and the generic point; a test of them has no
+  `⟦t⟧` listed by `genValues`, replaced by (ii); the proof reads (ii) at the tested term only, and
+  is stated so (`theorem2Formula_at_of_complement`). (i) ⇒ (ii) (`complements_of_theorem2Formula`)
+  is IF's construction: the closed points outside `⟦t⟧` and the generic point; a test of them has no
   blank star, its guards cover the complement, and unless one of them meets `⟦t⟧` they realise it.
 - *(ii) ⇒ (iii), the Ramsey step* (`not_repeatsInfiniteVar_of_complements`): one occurrence of the
   repeated variable renamed (`ReplaceOne`, which keeps the sort) gives the plane `w(c, d)`, off
@@ -31,7 +32,17 @@ signature, with its Ramsey step"). It proves the target `exactness` of `CaseType
   repeated variables have finite sorts is a finite union of linear patterns (`exists_lpats`); the
   complement of such a union is a finite list of pairwise disjoint linear patterns
   (`LPat.compList`, through `LPat.comp` and `LPat.meet`), whose nonempty ones have guards in `T_τ`
-  with the right instances (`LPat.toGuard`), pairwise non-unifiable.
+  with the right instances (`LPat.toGuard`), pairwise non-unifiable. The proof reads (iii) at the
+  tested term only, and is stated so (`complement_at_of_not_repeatsInfiniteVar`, through
+  `exists_lpats_at`, whose induction carries the hypothesis from a term to its substituted terms).
+- *IC7's two proofs at one term* (the review of #509, issuecomment-7342955052, item 6 (ii):
+  "Generalize … pointwise complement helpers from this wave too"):
+  `theorem2Formula_at_of_complement` and `complement_at_of_not_repeatsInfiniteVar` are the general
+  forms, `theorem2Formula_of_complements` and `complements_of_not_repeatsInfiniteVar` their forms
+  for every term of the sort, unchanged. At
+  `N × N` the hypotheses fail for some terms but hold at a closed value. P3's first proof wave
+  restated the first at one term in `CaseTyped.Naturals.ClosedPoints`, where its name is now the
+  alias of this module's, and `complement_of_isValue` there is the second at a closed value.
 - *General forms of the generated types' lemmas*: a value of every sort (`valueOf`,
   `exists_instanceSet`), the generic point (`instanceSet_genericPoint_iff`), and unification as a
   common closed instance at inhabited bases (`unifiable_iff_exists_instanceSet_of_bases`).
@@ -94,8 +105,9 @@ oracle (in `unifiable_iff_exists_instanceSet_of_bases`), Lemma B's normal form
 void-freeness (`LPat.voidFreeB`), an infinite sort's fresh values (`exists_injective_values`), and
 case splits on undecided properties. The declarations that depend on it: `valueOf`,
 `isValue_valueOf`, `valueSubst`, `closedSorted_valueSubst`, `exists_instanceSet`,
-`unifiable_iff_exists_instanceSet_of_bases`, `theorem2Formula_of_complements`,
-`complements_of_theorem2Formula`, `theorem2Formula_iff_complements`, `mixFourth`,
+`unifiable_iff_exists_instanceSet_of_bases`, `theorem2Formula_at_of_complement`,
+`theorem2Formula_of_complements`, `complements_of_theorem2Formula`,
+`theorem2Formula_iff_complements`, `mixFourth`,
 `mixFourth_left`, `mixFourth_right`, `mixFourth_coh`, `subst_mixFourth`, `glue_matchings`,
 `exists_injective_values`, `not_repeatsInfiniteVar_of_complements`, `LPat.meet`,
 `LPat.meet_base_self`, `LPat.meet_base_ne`, `LPat.sem_meet`, `LPat.hasSort_meet`,
@@ -103,17 +115,20 @@ case splits on undecided properties. The declarations that depend on it: `valueO
 `LPat.sem_comp`, `LPat.disj_of_mem_comp`, `LPat.disj_comp`, `LPat.compList`,
 `LPat.hasSort_compList`, `LPat.sem_compList`, `LPat.disj_compList`,
 `LPat.not_sem_of_not_voidFree`, `LPat.voidFreeB`, `LPat.voidFreeB_iff`, `exists_lpat_of_linear`,
-`varOccurrences_subst_closed`, `exists_lpats`, `exists_nodup_mem`,
-`complements_of_not_repeatsInfiniteVar` and `exactness_holds`. The rest, the plane (`ReplaceOne`
+`varOccurrences_subst_closed`, `exists_lpats_at`, `exists_lpats`, `exists_nodup_mem`,
+`complement_at_of_not_repeatsInfiniteVar`, `complements_of_not_repeatsInfiniteVar` and
+`exactness_holds`. The rest, the plane (`ReplaceOne`
 and its lemmas), the guards of patterns (`LPat.toGuard`, `LPat.inT_toGuard`,
 `LPat.instanceSet_toGuard_iff`), the values by their head and the linearity lemmas, use none.
 
-**Ledger** (plan §4). Scope: base. Generated here: `theorem2Formula_of_complements`,
-`complements_of_theorem2Formula`, `theorem2Formula_iff_complements`,
-`not_repeatsInfiniteVar_of_complements`, `complements_of_not_repeatsInfiniteVar` and
+**Ledger** (plan §4). Scope: base. Generated here: `theorem2Formula_at_of_complement`,
+`theorem2Formula_of_complements`, `complements_of_theorem2Formula`,
+`theorem2Formula_iff_complements`, `not_repeatsInfiniteVar_of_complements`,
+`complement_at_of_not_repeatsInfiniteVar`, `complements_of_not_repeatsInfiniteVar` and
 `exactness_holds` (G3.exact, given S0.*; IF 7238256438, VIF 7238905935). Support: values and
 instances (S0.pres, S0.sorts), the injectivity of the encoded constructors (L.encoding), and the
-gluing, the plane, the linear patterns and their guards (G3.exact). Supplied here: nothing.
+gluing, the plane, the linear patterns and their guards, `exists_lpats_at` among them (G3.exact).
+Supplied here: nothing.
 
 **Imports.** `CaseTyped.PointBiorthogonals`, for Theorem 2's lemmas (the verdicts of a point against
 a test of points, the lists of such a test, the consumer beside a blank star, `pairTerm_inj`,
@@ -208,18 +223,26 @@ section Formula
 variable {τ : CaseSort S.Base}
 
 open Classical in
-/-- **Theorem 2's formula from realisable complements** (generated; ledger G3.exact, given S0.*;
-IF report §1.3, l. 176, "(ii) ⇒ (i) is the proof for N"; VIF report §1.1, ll. 52–56): over any sort
-signature with inhabited bases, if every `V_τ ∖ ⟦t⟧` is empty or realisable then
-`theorem2Formula S τ o` holds. The proof is `biorthogonalFormula_holds`'s, with the generated types'
-lemmas replaced by their general forms (`exists_instanceSet`,
-`unifiable_iff_exists_instanceSet_of_bases`, `instanceSet_of_unifiable` with chosen values), and
-its one step that is not general, the consumers of the closed values outside `⟦t⟧` listed by
-`genValues`, replaced by (ii): the complement is not empty, since some `⟦x⟧` leaves `⟦t⟧`, so it is
-`⟦G⟧` for a family `G`, whose consumers every point of `X` passes and `t` fails. -/
-theorem theorem2Formula_of_complements (hB : BasesInhabited S) (o : StableSite)
-    (hc : ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) : theorem2Formula S τ o := by
-  intro X hX Γ t ht
+/-- **Theorem 2's formula at one term, from its complement** (generated; ledger G3.exact, given
+S0.*; IF report §1.3, l. 176, "(ii) ⇒ (i) is the proof for N"; VIF report §1.1, ll. 52–56): over
+any sort signature with inhabited bases, for a set `X` of points of `τ` and a term `t ∈ T_τ` whose
+complement `V_τ ∖ ⟦t⟧` is empty or realisable, `[−o(t)]` is a member of `X^⊥⊥` iff `⟦t⟧` contains
+some `⟦x⟧`, `x ∈ X`, and lies in their union: Theorem 2's formula at `t`. The proof is
+`biorthogonalFormula_holds`'s, with the generated types' lemmas replaced by their general forms
+(`exists_instanceSet`, `unifiable_iff_exists_instanceSet_of_bases`, `instanceSet_of_unifiable` with
+chosen values), and its one step that is not general, the consumers of the closed values outside
+`⟦t⟧` listed by `genValues`, replaced by (ii) at `t`: the complement is not empty, since some `⟦x⟧`
+leaves `⟦t⟧`, so it is `⟦G⟧` for a family `G`, whose consumers every point of `X` passes and `t`
+fails. It reads (ii) at the tested term only; `theorem2Formula_of_complements` is its form for every
+term of the sort. Moved here, as the signature generalisation asks (the review of #509, item 6
+(ii)), from `CaseTyped.Naturals.ClosedPoints`, where its name is now its alias. -/
+theorem theorem2Formula_at_of_complement (hB : BasesInhabited S) (o : StableSite)
+    (X : SortCtx S → Term signature → Prop) (hX : ∀ Γ x, X Γ x → InT S Γ τ x)
+    {Γ : SortCtx S} {t : Term signature} (ht : InT S Γ τ t)
+    (hc : ComplementEmptyOrRealisable S Γ τ t) :
+    membersOf (Location.single o τ) (testsOf (Location.single o τ) (pointsOf o X)) (point o t) ↔
+      (∃ Γ' x, X Γ' x ∧ ∀ v, InstanceSet S Γ' x v → InstanceSet S Γ t v) ∧
+        ∀ v, InstanceSet S Γ t v → ∃ Γ' x, X Γ' x ∧ InstanceSet S Γ' x v := by
   have hinh := sortInhabited_of_bases hB
   have hd := isValue_valueOf hB
   have hinT : ∀ {Γ' x}, X Γ' x → InT S Γ' τ x := fun h => hX _ _ h
@@ -266,7 +289,7 @@ theorem theorem2Formula_of_complements (hB : BasesInhabited S) (o : StableSite)
     obtain ⟨v₀, hv₀t⟩ := exists_instanceSet hB Γ t
     obtain ⟨Γ₀, x₀, hx₀, -⟩ := hcov v₀ hv₀t
     obtain ⟨u₀, hu₀x, hu₀t⟩ := hout Γ₀ x₀ hx₀
-    rcases hc Γ t ht with hall | ⟨G, hG, hws, hdisj, hGiff⟩
+    rcases hc with hall | ⟨G, hG, hws, hdisj, hGiff⟩
     · exact hu₀t (hall u₀ (isValue_of_instanceSet (hinT hx₀) hu₀x))
     · have hT₂ : testsOf (Location.single o τ) (pointsOf o X) (familyConsumers o G) := by
         refine ⟨⟨universeOne_familyConsumers hws, noInternalLinks_familyConsumers⟩, ?_⟩
@@ -305,6 +328,15 @@ theorem theorem2Formula_of_complements (hB : BasesInhabited S) (o : StableSite)
       rcases (hver (hinT hx)).mp (hT.2 _ ⟨Γ', x, hx, rfl⟩) with ⟨-, h0⟩ | ⟨⟨-, hno'⟩, -⟩
       · omega
       · exact hno' j q g hg (unifiable_of_instanceSet_instanceSet hvx hvg)
+
+/-- **Theorem 2's formula from realisable complements** (generated; ledger G3.exact, given S0.*;
+IF report §1.3, l. 176, "(ii) ⇒ (i) is the proof for N"; VIF report §1.1, ll. 52–56): over any sort
+signature with inhabited bases, if every `V_τ ∖ ⟦t⟧` is empty or realisable then
+`theorem2Formula S τ o` holds: `theorem2Formula_at_of_complement` at each term, which reads (ii)
+at that term only. -/
+theorem theorem2Formula_of_complements (hB : BasesInhabited S) (o : StableSite)
+    (hc : ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) : theorem2Formula S τ o :=
+  fun X hX _ _ ht => theorem2Formula_at_of_complement hB o X hX ht (hc _ _ ht)
 
 /-! ## (i) ⇒ (ii): realisable complements from Theorem 2 -/
 
@@ -2212,16 +2244,19 @@ theorem varOccurrences_subst_closed {y : Nat} {c : Term signature}
       rw [List.filter_flatten, List.map_ofFn]
       exact congrArg (fun F => (List.ofFn F).flatten) (funext ih)
 
-/-- **A term whose repeated variables have finite sorts is a finite union of patterns** (support;
-ledger G3.exact; IF report §1.3, l. 180, "Sharing of finite-sort variables expands into finitely
-many linear terms"; VIF report §1.1, l. 66): by induction on its variable occurrences, a repeated
-variable `y` of a finite sort is replaced, value by value, by the values of its sort. -/
-theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCtx S}
-    (hfin : ∀ t, InT S Γ τ t → ∀ y s, Γ y = some s → 2 ≤ (varOccurrences t).count y →
-      FiniteSort S s) :
+/-- **A term whose repeated variables have finite sorts is a finite union of patterns, read at the
+term** (support; ledger G3.exact; IF report §1.3, l. 180, "Sharing of finite-sort variables expands
+into finitely many linear terms"; VIF report §1.1, l. 66): by induction on its variable
+occurrences, a repeated variable `y` of a finite sort is replaced, value by value, by the values of
+its sort. The hypothesis is read at the term only: a closed value put for `y` removes `y`'s
+occurrences and keeps the others' (`varOccurrences_subst_closed`), so the substituted term repeats
+only variables that the term repeats. `exists_lpats` is its form with the hypothesis for every
+term of the sort. -/
+theorem exists_lpats_at (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCtx S} :
     ∀ (n : Nat) (t : Term signature), (varOccurrences t).length ≤ n → InT S Γ τ t →
+      (∀ y s, Γ y = some s → 2 ≤ (varOccurrences t).count y → FiniteSort S s) →
       ∃ A : List (LPat S), (∀ P ∈ A, P.HasSort τ) ∧ ∀ v, InstanceSet S Γ t v ↔ ∃ P ∈ A, P.Sem v
-  | n, t, hlen, ht => by
+  | n, t, hlen, ht, hfin => by
       by_cases hlin : ∀ y, (varOccurrences t).count y ≤ 1
       · obtain ⟨P, hP, hPs⟩ := exists_lpat_of_linear hB ht hlin
         exact ⟨[P], fun Q hQ => (List.mem_singleton.mp hQ) ▸ hP, fun v => (hPs v).trans
@@ -2232,7 +2267,7 @@ theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCt
             (Nat.lt_of_not_le fun h' => h ⟨y, h'⟩)
         have hyt : t.HasVar y := mem_varOccurrences_iff.mp (List.count_pos_iff.mp (by omega))
         obtain ⟨s, hs⟩ := InTWith.exists_of_hasVar ht hyt
-        obtain ⟨l, hl⟩ := hfin t ht y s hs.1 hy
+        obtain ⟨l, hl⟩ := hfin y s hs.1 hy
         have hcl := List.count_le_length (a := y) (l := varOccurrences t)
         have hlen₀ : 0 < n := by omega
         let tc : Term signature → Term signature := fun c =>
@@ -2254,6 +2289,11 @@ theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCt
             List.length_filter_lt_length_iff_exists.mpr
               ⟨y, mem_varOccurrences_iff.mpr hyt, by simp⟩
           omega
+        have hfinc : ∀ c, IsValue S s c → ∀ y' s', Γ y' = some s' →
+            2 ≤ (varOccurrences (tc c)).count y' → FiniteSort S s' := fun c hc y' s' hy' h2 =>
+          hfin y' s' hy' (Nat.le_trans h2 (by
+            rw [varOccurrences_subst_closed (varOccurrences_eq_nil_of_isValue hc)]
+            exact List.filter_sublist.count_le y'))
         have hcomb : ∀ l' : List (Term signature), ∃ A : List (LPat S), (∀ P ∈ A, P.HasSort τ) ∧
             ∀ v, (∃ c ∈ l', IsValue S s c ∧ InstanceSet S Γ (tc c) v) ↔ ∃ P ∈ A, P.Sem v := by
           intro l'
@@ -2265,7 +2305,7 @@ theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCt
               obtain ⟨A', hA', hA's⟩ := ihl
               by_cases hc : IsValue S s c
               · obtain ⟨Ac, hAc, hAcs⟩ :=
-                  exists_lpats hB hfin (n - 1) (tc c) (hlenc c hc) (htc c hc)
+                  exists_lpats_at hB (n - 1) (tc c) (hlenc c hc) (htc c hc) (hfinc c hc)
                 refine ⟨Ac ++ A', fun P hP => (List.mem_append.mp hP).elim (hAc P) (hA' P),
                   fun v => ⟨?_, ?_⟩⟩
                 · rintro ⟨c', hc', hv', hinst⟩
@@ -2324,6 +2364,17 @@ theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCt
   termination_by n => n
   decreasing_by omega
 
+/-- **A term whose repeated variables have finite sorts is a finite union of patterns** (support;
+ledger G3.exact; IF report §1.3, l. 180, "Sharing of finite-sort variables expands into finitely
+many linear terms"; VIF report §1.1, l. 66): `exists_lpats_at`, with the hypothesis for every term
+of the sort read at the given term. -/
+theorem exists_lpats (hB : BasesInhabited S) {τ : CaseSort S.Base} {Γ : SortCtx S}
+    (hfin : ∀ t, InT S Γ τ t → ∀ y s, Γ y = some s → 2 ≤ (varOccurrences t).count y →
+      FiniteSort S s) :
+    ∀ (n : Nat) (t : Term signature), (varOccurrences t).length ≤ n → InT S Γ τ t →
+      ∃ A : List (LPat S), (∀ P ∈ A, P.HasSort τ) ∧ ∀ v, InstanceSet S Γ t v ↔ ∃ P ∈ A, P.Sem v :=
+  fun n t hlen ht => exists_lpats_at hB n t hlen ht (hfin t ht)
+
 end LinearTerms
 
 /-! ## (iii) ⇒ (ii), and IF's exactness theorem -/
@@ -2343,25 +2394,26 @@ theorem exists_nodup_mem {α : Type} : ∀ l : List α, ∃ l' : List α, l'.Nod
 
 variable {τ : CaseSort S.Base}
 
-/-- **(iii) ⇒ (ii): with no repeated variable of an infinite sort, every complement is empty or
-realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 178–181; VIF report
-§1.1, ll. 62–68): over a finite signature with inhabited bases. The term is a finite union of
-linear patterns (`exists_lpats`, its repeated variables having finite sorts); the complement of
-that union in `V_τ` is a finite list of pairwise disjoint linear patterns (`LPat.compList`, with
+/-- **(iii) ⇒ (ii) at one term: with no repeated variable of an infinite sort, its complement is
+empty or realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 178–181; VIF
+report §1.1, ll. 62–68): over a finite signature with inhabited bases. The term is a finite union
+of linear patterns (`exists_lpats_at`, its repeated variables having finite sorts); the complement
+of that union in `V_τ` is a finite list of pairwise disjoint linear patterns (`LPat.compList`, with
 the finitely many constructors listed once); with their empty ones dropped, their guards are a
-nonempty, well-sorted, pairwise non-unifiable family, or there is none and the complement is
-empty. -/
-theorem complements_of_not_repeatsInfiniteVar (hB : BasesInhabited S) (hfc : FiniteCtors S)
-    (hiii : ∀ Γ t, InT S Γ τ t → ¬ RepeatsInfiniteVar S Γ t) :
-    ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t := by
-  intro Γ t ht
+nonempty, well-sorted, pairwise non-unifiable family, or there is none and the complement is empty.
+It reads (iii) at the tested term only; `complements_of_not_repeatsInfiniteVar` is its form for
+every term of the sort. A closed value repeats no variable, so its complement is empty or
+realisable at every sort (`CaseTyped.Naturals.ClosedPoints`' `complement_of_isValue`, `N × N`
+included). -/
+theorem complement_at_of_not_repeatsInfiniteVar (hB : BasesInhabited S) (hfc : FiniteCtors S)
+    {Γ : SortCtx S} {t : Term signature} (ht : InT S Γ τ t) (hiii : ¬ RepeatsInfiniteVar S Γ t) :
+    ComplementEmptyOrRealisable S Γ τ t := by
   obtain ⟨cs₀, hcs₀⟩ := hfc
   obtain ⟨cs, hnd, hmem⟩ := exists_nodup_mem cs₀
   have hcs : ∀ c, c ∈ cs := fun c => (hmem c).mpr (hcs₀ c)
-  have hfin : ∀ t', InT S Γ τ t' → ∀ y s, Γ y = some s → 2 ≤ (varOccurrences t').count y →
-      FiniteSort S s := fun t' ht' y s hy h2 =>
-    Classical.byContradiction fun hinf => hiii Γ t' ht' ⟨y, s, hy, hinf, h2⟩
-  obtain ⟨A, hA, hAs⟩ := exists_lpats hB hfin _ t (Nat.le_refl _) ht
+  have hfin : ∀ y s, Γ y = some s → 2 ≤ (varOccurrences t).count y → FiniteSort S s :=
+    fun y s hy h2 => Classical.byContradiction fun hinf => hiii ⟨y, s, hy, hinf, h2⟩
+  obtain ⟨A, hA, hAs⟩ := exists_lpats_at hB _ t (Nat.le_refl _) ht hfin
   have hD := LPat.hasSort_compList (cs := cs) hA
   have hDsem : ∀ v, IsValue S τ v →
       ((∃ P ∈ LPat.compList cs τ A, P.Sem v) ↔ ¬ InstanceSet S Γ t v) := fun v hv =>
@@ -2400,6 +2452,15 @@ theorem complements_of_not_repeatsInfiniteVar (hB : BasesInhabited S) (hfc : Fin
       exact ⟨hv, P.toGuard, List.mem_map.mpr ⟨P, hP, rfl⟩, (hguardSem P hP v).mpr hs⟩
     · obtain ⟨P, hP, rfl⟩ := List.mem_map.mp hg
       exact ⟨hv, (hDsem v hv).mp ((hLsem v).mp ⟨P, hP, (hguardSem P hP v).mp hgv⟩)⟩
+
+/-- **(iii) ⇒ (ii): with no repeated variable of an infinite sort, every complement is empty or
+realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 178–181; VIF report
+§1.1, ll. 62–68): over a finite signature with inhabited bases,
+`complement_at_of_not_repeatsInfiniteVar` at each term of the sort. -/
+theorem complements_of_not_repeatsInfiniteVar (hB : BasesInhabited S) (hfc : FiniteCtors S)
+    (hiii : ∀ Γ t, InT S Γ τ t → ¬ RepeatsInfiniteVar S Γ t) :
+    ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t :=
+  fun Γ t ht => complement_at_of_not_repeatsInfiniteVar hB hfc ht (hiii Γ t ht)
 
 /-- **IC7, IF's exactness theorem, proved** (generated; ledger G3.exact, given S0.*; IF report
 §1.3, ll. 168–190; IF record 7238256438 §2; VIF report ll. 13–17 and §1.1): `exactness`. Over a
