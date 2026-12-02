@@ -36,7 +36,9 @@ an initial object; Theorem U", 7240184179 l. 74).
    (`Fixtures.fixtureDiagonalInClosure`) (IF report ll. 190–192, 357–361).
 3. *The split lemma, Lemma L and Result S*: `splitLemma`, `linearisation`, `separationNat` and the
    `termLemma` they rest on (G3.PM; IK report ll. 174–190, 288–297), with IF's Lemma R_N,
-   `realisableNat` (G3.IC; IF report l. 142).
+   `realisableNat` (G3.IC; IF report l. 142); and, added after the review of #506 (its P1),
+   semantic determinacy at N, `semanticDeterminacyNat` (G3.PM; DT report §1.10, ll. 320–328): a
+   functional, exhaustive, R_c-shaped arrow is `≃_c` to a case-defined arrow with its relation.
 4. *`M_c^N ≅ PM`* (G3.PM): `pmAdequacy` (IK's K2: objects, image and realisation, with PM as
    `IsPMFunction`; IK report ll. 299–304) and the arrows out of N, `arrowsOutOfNat` (IK's A2,
    ll. 192–199).
@@ -617,6 +619,48 @@ def termLemma : Prop :=
     (∀ x, t.HasVar x ∨ t'.HasVar x → Γ x = some sortNat) →
     (∀ σ, ClosedSorted natSignature Γ σ → Term.subst σ t = Term.subst σ t') → t = t'
 
+/-! ## Semantic determinacy at N (the review of #506, its P1) -/
+
+/-- **Semantic determinacy at N: a functional, exhaustive, R_c-shaped arrow is `≃_c` to a
+case-defined arrow with its relation** (target; ledger G3.PM; the review of #506,
+issuecomment-7339544419, its P1: "explicitly state semantic determinacy normalization at N
+(functional exhaustive RcShaped → freshNormal CaseArrow, same relation and EquivC). This is
+essential for the no-member parity target, not just PM exclusion"; DT report §1.10, l. 324: "The
+admissible partner: f° = f with every one-value fresh variable replaced by its value", and l. 327,
+"Then R_{f°} = R_f, so f ≃_c f° by D1-b"; IK report §1.3, ll. 216–229, A3, "DT's D4 equivalences
+hold up to ≃_c … the one-value sorts are still the products of 1"; VIK report l. 27 and l. 138):
+between types of `M_c^N`, every R_c-shaped `f : A → B` that is exhaustive at its input and whose
+relation `R_f` has fibres of at most one element is `≃_c` to a case-defined arrow `g` with
+`R_g = R_f`.
+
+*The witness* is DT's admissible partner `f°`: in each star, the fresh output variables of a
+one-value type, the products of `1` (`N` having infinitely many values), replaced by their values.
+At the generated types the base constructs it, `freshNormal` in `CaseTyped.FreshNormalisation`, and
+proves this statement there (`equivC_caseArrow_iff`, its (⇐): `f°` R_c-admissible under the
+fresh-variable criterion, with the relation of `f`, so exhaustive and a member by IC6, and
+`≃_c` to `f` by D1-b).
+
+*Why the arrow is quantified, not named* (a reading choice). The base's `freshNormal` takes its
+output type in `genSignature` (its one-value decision `unitLike` and its fill read the generated
+types through their sort oracle), so it does not apply to a type with `N`; and `Targets` imports no
+proof module. The statement keeps what the review asks of `f°`: a case-defined arrow, the same
+relation, and `≃_c`. A proof exhibits `f°` at N.
+
+*Its uses.* `parityNoMember`: a member of `⊢ N^⊥, 2` with parity's relation would be R_c-shaped
+and exhaustive (D1-a at N, `arrowMembersRcShapedNat`), with a functional relation, so `≃_c` to a
+case-defined arrow with parity's relation, which A2 (`arrowsOutOfNat`) refutes, its relation being
+eventually constant; and `pmAdequacy`, whose image clause then covers the functional members. -/
+def semanticDeterminacyNat : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base),
+    κ a = some A → κ b = some B → ∀ f, RcShaped κ (arrowPlacement a b) f →
+      ExhaustiveAt natSignature (arrowLocation κ a b) (rootSite 0) A f →
+      (∀ x y y', ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+        ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y') →
+      ∃ g, CaseArrow κ a b g ∧
+        (∀ x y, ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y ↔
+          ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y) ∧
+        EquivC (arrowLocation κ a b) f g
+
 /-! ## Item 4: `M_c^N ≅ PM` -/
 
 /-- **`R` is a function of `PM(A, B)`** (support; ledger G3.PM; IK report l. 79: "PM(A, B) is the
@@ -1026,7 +1070,11 @@ l. 232–235, D1-c's realisation clause, false at N; VIK report l. 37 and §1.7;
 of a member of `⊢ N^⊥, 2`, R_c-admissible or not, is never parity's graph. Stated on the relation:
 the algebra equation `h ∘ [z, s] ≃_c [a, not] ∘ (1 + h)` needs the copairing and `1 + h` as syntax
 (P1's S1.syntax), which the base does not define, and by Result S (`separationNat`) it says exactly
-that `R_h` is parity's graph. -/
+that `R_h` is parity's graph. Its route for every member, not only the case-defined ones, is
+semantic determinacy at N (`semanticDeterminacyNat`, the review of #506, its P1): a member is
+R_c-shaped and exhaustive (D1-a at N, `arrowMembersRcShapedNat`), parity's graph is functional, so
+a member computing parity would be `≃_c` to a case-defined arrow computing it, whose relation A2
+(`arrowsOutOfNat`) makes eventually constant. -/
 def parityNoMember : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
     κ t = some sortTwo → ∀ h, arrowSequent κ n t h →

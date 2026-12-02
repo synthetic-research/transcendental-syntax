@@ -2596,6 +2596,7 @@ CaseTyped.Naturals.pmEvaluationMisses	Experiments.CaseTyped.Naturals.Targets	nat
 CaseTyped.Naturals.pmExponentials	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.PM	S0.*,S3.N	7283809000,7284614656,7238107856	target
 CaseTyped.Naturals.productsNat	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7238107856,7238822093,7230026267	target
 CaseTyped.Naturals.realisableNat	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.IC	S0.*,S3.N	7238256438,7238905935	target
+CaseTyped.Naturals.semanticDeterminacyNat	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.PM	S0.*,S3.N	7238107856,7238822093,7236434619,7238091634,7339544419	target
 CaseTyped.Naturals.separationNat	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.PM	S0.*,S3.N	7238107856,7238822093	target
 CaseTyped.Naturals.spine	Experiments.CaseTyped.Naturals.Targets	naturals	support	G3.Kleene	-	7238256438,7238905935	target
 CaseTyped.Naturals.splitLemma	Experiments.CaseTyped.Naturals.Targets	naturals	target	G3.PM	S0.*,S3.N	7238107856,7238822093	target
