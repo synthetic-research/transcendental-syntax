@@ -200,6 +200,54 @@ theorem composite_naturality_equivC (hd : κ d = some D) (hg : κ g = some G) (h
   obtain ⟨-, -, -, hE''⟩ := composite_contextSpecialization_equivC hd ha hb hEc hM hMne hokE hw' hE'
   exact hF'.trans hE''.symm
 
+/-- **Naturality of HD4e's specialization under substitution, at each level of equality**
+(generated; ledger G1.rel, given S0.*, S1.wire; the review of #505, P2: "naturality of
+specialization under substitution, first relationally and then pointwise equality of specialized
+patterns for fixed M"): for case-defined `u : Δ → Γ` and `p : Γ → A`, `M` with the arrow shape star
+by star and `ContextOK p M`, any outputs `(Δ, w)` along `p`, and every composite `E` of `u` then `p`:
+- `ContextOK E M` (HD4d, `contextOK_of_compositeExecution`);
+- a function `ū` reading `u` on `V_Δ` exists (`exists_valueMap_of_caseArrow`, by choice), and for
+  every one, `(Δ ∘ ū, w ∘ ū)` are outputs along `E` (`isContextSpecialization_composite`);
+- for any outputs `(Δ', w')` along `E`:
+  - *relationally*, the ground split along `E` relates `δ` to `z` iff `u` relates `δ` to some `γ`
+    that the ground split along `p` relates to `z`;
+  - *pointwise, literally*, `Δ' δ = Δ γ` and `w' δ = w γ` at every `(δ, γ)` in `R_u`;
+  - *literally*, the ground split along `E` is the one along `p` reindexed by any `ū`;
+  - *up to `≃_c`*, every composite of `u` then the ground split along `p` is `≃_c` to it, with one
+    relation; they are an execution and a construction, so no more is claimed. -/
+theorem contextSpecializationNaturality (hd : κ d = some D) (hg : κ g = some G)
+    (ha : κ a = some A) (hb : κ b = some B) (hu : CaseArrow κ d g u) (hp : CaseArrow κ g a p)
+    (hM : ArrowShape (rootSite 0) (rootSite 1) M) (hok : ContextOK κ g a b p M)
+    (hE : CompositeExecution g u p E) (hw : IsContextSpecialization κ g a b G p M Δ w) :
+    ContextOK κ d a b E M ∧
+      (∃ ū : Term signature → Term signature, ∀ δ ∈ genValues D,
+        ArrowRel genSignature (arrowLocation κ d g) (rootSite 0) (rootSite 1) u δ (ū δ)) ∧
+      (∀ ū : Term signature → Term signature, (∀ δ ∈ genValues D,
+          ArrowRel genSignature (arrowLocation κ d g) (rootSite 0) (rootSite 1) u δ (ū δ)) →
+        IsContextSpecialization κ d a b D E M (fun δ => Δ (ū δ)) (fun δ => w (ū δ))) ∧
+      ∀ (Δ' : Term signature → SortCtx genSignature) (w' : Term signature → Term signature),
+        IsContextSpecialization κ d a b D E M Δ' w' →
+        (∀ δ z, ArrowRel genSignature (arrowLocation κ d b) (rootSite 0) (rootSite 1)
+            (groundSplit (genValues D) w') δ z ↔
+          ∃ γ, ArrowRel genSignature (arrowLocation κ d g) (rootSite 0) (rootSite 1) u δ γ ∧
+            ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+              (groundSplit (genValues G) w) γ z) ∧
+        (∀ δ ∈ genValues D, ∀ γ,
+          ArrowRel genSignature (arrowLocation κ d g) (rootSite 0) (rootSite 1) u δ γ →
+            Δ' δ = Δ γ ∧ w' δ = w γ) ∧
+        (∀ ū : Term signature → Term signature, (∀ δ ∈ genValues D,
+            ArrowRel genSignature (arrowLocation κ d g) (rootSite 0) (rootSite 1) u δ (ū δ)) →
+          groundSplit (genValues D) w' = groundSplit (genValues D) (fun δ => w (ū δ))) ∧
+        ∀ F, CompositeExecution g u (groundSplit (genValues G) w) F →
+          EquivC (arrowLocation κ d b) F (groundSplit (genValues D) w') :=
+  ⟨contextOK_of_compositeExecution hd hg ha hu hp hok hE, exists_valueMap_of_caseArrow hd hg hu,
+    fun _ hū => isContextSpecialization_composite hd hg ha hu hp hE hw hū,
+    fun _ _ hw' => ⟨arrowRel_contextSpecialization_composite_iff hd hg ha hb hu hp hM hok hE hw hw',
+      isContextSpecialization_composite_eq hd hg ha hu hp hM hok hE hw hw',
+      fun _ hū => groundSplit_composite_eq hd hg ha hu hp hM hok hE hw hw' hū,
+      fun _ hF => (composite_contextSpecialization_naturality hd hg ha hb hu hp hM hok hE hw hw'
+        hF).2.2.2⟩⟩
+
 end Naturality
 
 /-! ## Invariance under the context's representative -/
