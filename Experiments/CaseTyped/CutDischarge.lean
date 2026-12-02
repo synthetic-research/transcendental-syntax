@@ -74,9 +74,10 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
 - *The review of #504's follow-ups*, for every `E`:
   - *nonempty conservativity* (`selectedConservativeNonempty_holds`): for factors in the fragment,
     each with a star, every correct saturated diagram discharges the cut, so at every relocations of
-    a composite `E` is a selected execution iff it is an execution, with the same representatives
-    (`isSelectedExecution_iff_of_discharged`), and a selected composite iff a composite. No `HMGU`,
-    and the factors may be partial, non-functional or non-determinate;
+    a composite `E` is a selected execution iff it is an execution
+    (`isSelectedExecution_iff_of_discharged`, whose proof keeps the representatives), and a
+    selected composite iff a composite. No `HMGU`, and the factors may be partial, non-functional
+    or non-determinate;
   - *empty absorption beyond closed tables* (`selectedEmptyAbsorbs_holds`): for factors in the
     fragment, either with no star, no correct saturated diagram discharges the cut, so `E` is a
     selected execution, or a selected composite, iff `E` is the empty constellation
@@ -157,10 +158,10 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   sites equals the output star with nothing frozen, for every discharged class and principal
   solution; *"the two ground external rays"* as: exactly two rays, these two.
 - *Existence* indexes the compatible pair `(k, j)` by `j + |G| · k`.
-- *Nonempty conservativity* is stated at every relocations of a composite, for every `E`, with the
-  same representatives on both sides, and for the composite forms; "nonempty" is a star in each
-  factor (`∃ k, Occurs f k`). R_c-shaped arrows meet its assumptions (`PlainArrowShape.of_rcShaped`
-  and `exists_occurs_of_rcShaped`).
+- *Nonempty conservativity* is stated at every relocations of a composite, for every `E`, and for
+  the composite forms; "nonempty" is a star in each factor (`∃ k, Occurs f k`). R_c-shaped arrows
+  with sorts at both ends meet its assumptions (`PlainArrowShape.of_rcShaped` and
+  `exists_occurs_of_rcShaped`).
 - *"Empty residual"* is the empty constellation, and "selected execution iff empty residual" an iff
   for every `E`, which includes that the empty constellation is a selected execution; "empty" is no
   star (`∀ k, ¬ Occurs f k`).
@@ -2467,9 +2468,8 @@ representatives `rep` that `IsExecution` admits for `E`, a constellation `E'` an
 its occurrences to `E`'s such that
 - `idx` keeps the index, and `E'` carries `E`'s star there;
 - an occurrence of `E` is in `idx`'s image iff its representative discharges the cut;
-- `E'` is a selected execution whose representative at each occurrence `o'` is `rep (idx o')`,
-  with `E`'s principal solutions and variants: the four clauses of `IsSelectedExecution`, for those
-  representatives.
+- `E'` is a selected execution whose representative at each occurrence `o'` is `rep (idx o')`:
+  the four clauses of `IsSelectedExecution` hold for those representatives.
 
 So the occurrences of `E'` correspond one to one, index for index, to the occurrences of `E` whose
 representatives discharge the cut. A correct saturated diagram that discharges the cut is
@@ -2629,7 +2629,7 @@ both nonempty per-star shaped factors every saturated diagram discharges, so sel
 and IsExecution have the same admissible outputs, even if the two factors are partial or
 nondeterminate"): for factors `f` and `g` in the fragment (`PlainArrowShape`), each with a star,
 - at every relocations of a composite, `E` is a selected execution of the cut union iff it is an
-  execution of it (`IsExecution`), with the same representatives;
+  execution of it (`IsExecution`);
 - so `E` is a selected composite of `f` then `g` (`SelectedCompositeExecution`) iff it is a
   composite (`CompositeExecution`).
 
@@ -2648,8 +2648,8 @@ def selectedConservativeNonempty : Prop :=
 generated; ledger G1.comp, given S0.exec; the statement `selectedConservativeNonempty`): every
 correct saturated diagram of the cut union discharges the cut, both factors having a star
 (`cutUnionDischarge_holds`), so the two predicates agree at every relocations
-(`isSelectedExecution_iff_of_discharged`), and so do their composite forms, which quantify over
-the same relocations. -/
+(`isSelectedExecution_iff_of_discharged`, whose proof keeps the representatives), and so do their
+composite forms, which quantify over the same relocations. -/
 theorem selectedConservativeNonempty_holds : selectedConservativeNonempty := by
   intro b f g hf hg hfn hgn
   have hrel : ∀ (ρ₀ ρ₁ : SiteRelocation) (E : RawConstellation signature),
