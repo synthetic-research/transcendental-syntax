@@ -54,8 +54,10 @@ unifiers.
 the shape and typing of the stars, `calPartialArrow_admissible_not_totalFunction` among them, uses
 none.
 
-**Ledger** (plan §4). Scope: base. Calibration: every declaration here (G1.D4). Supplied here:
-nothing. Generated here: nothing.
+**Ledger** (plan §4). Scope: base. Calibration: the data and the theorems (G1.D4). Support: the
+one-star lemmas `eq_of_calOneStar`, `rayRef_calOneStar`, `calArrowStar_siteRay`,
+`rcShaped_calOneStar` and `hasVar_of_hasVar_siteRay` (S0.sequent), and `calArrowStar_typed`
+(S0.universe). Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.DeterminacyCriterion`, for D4's arms (`ArrowRelTotalFunction`,
 `functional_of_rcAdmissible`); through it `CaseTyped.FreshNormalisation` (`freshNormal`,
@@ -110,7 +112,7 @@ theorem rayRef_calOneStar {s : RawStar signature} {k p : Nat} {r : Term signatur
   obtain ⟨j, hj, hjp⟩ := exists_of_starRayAt h
   exact ⟨rfl, j, hjp, hj⟩
 
-/-- **The site rays of `[+i(π), −o(t), pads…]`** (calibration; ledger G1.D4): its input and its
+/-- **The site rays of `[+i(π), −o(t), pads…]`** (support; ledger S0.sequent): its input and its
 output, the pads being plain. -/
 theorem calArrowStar_siteRay {π t : Term signature} {pads : List (Term signature)}
     (hpads : ∀ r ∈ pads, PlainTerm r) :
@@ -132,7 +134,7 @@ theorem calArrowStar_siteRay {π t : Term signature} {pads : List (Term signatur
       rw [h'] at hp
       exact absurd hp LocalisedStellar.siteRay_not_plain
 
-/-- **`[+i(π), −o(t), pads…]` is typed** at the arrows' location (calibration; ledger G1.D4). -/
+/-- **`[+i(π), −o(t), pads…]` is typed** at the arrows' location (support; ledger S0.universe). -/
 theorem calArrowStar_typed {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
     {A B : CaseSort genSignature.Base} (ha : κ a = some A) (hb : κ b = some B)
     {Γ : SortCtx genSignature} {π t : Term signature} {pads : List (Term signature)}
@@ -145,7 +147,7 @@ theorem calArrowStar_typed {κ : Nat → Option (CaseSort genSignature.Base)} {a
       .inl ⟨B, arrowLocation_sortAt_output.trans hb, ht⟩⟩
   | ⟨n + 2, hn⟩ => .inr (hpads _ (List.getElem_mem (by simp [calArrowStar] at hn; omega)))
 
-/-- **One star `[+i(π), −o(t), pads…]` is an R_c-shaped arrow** (calibration; ledger G1.D4), by
+/-- **One star `[+i(π), −o(t), pads…]` is an R_c-shaped arrow** (support; ledger S0.sequent), by
 `rcShaped_of_arrowShape`. -/
 theorem rcShaped_calOneStar {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
     {A B : CaseSort genSignature.Base} (ha : κ a = some A) (hb : κ b = some B)
@@ -184,7 +186,7 @@ theorem rcShaped_calOneStar {κ : Nat → Option (CaseSort genSignature.Base)} {
   · rw [hk hk']
     exact Nat.zero_lt_one
 
-/-- **A variable of a site ray is a variable of its payload** (calibration; ledger G1.D4). -/
+/-- **A variable of a site ray is a variable of its payload** (support; ledger S0.sequent). -/
 theorem hasVar_of_hasVar_siteRay {b : Bool} {ℓ : StableSite} {t : Term signature} {x : Nat}
     (h : (LocalisedStellar.siteRay b ℓ t).HasVar x) : t.HasVar x := by
   obtain ⟨_, h⟩ := h

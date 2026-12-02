@@ -13,7 +13,9 @@ RcShaped or existing IsExecution"), which the review of #497 puts next ("Then pr
 H3c/HD3–HD4 operational context and empty-fibre counterexamples"). It also holds the first three
 follow-ups of the review of #504 (issuecomment-7339542342): nonempty conservativity, empty-factor
 absorption beyond closed tables, and the restriction with its representative-index correspondence,
-with ordinary table executions in all four presence cases. Each result is stated first, as a
+with ordinary table executions in all four presence cases; and two follow-ups of the review of #512
+(review 6149883564): the restriction as a bijection onto the discharged occurrences, unique for one
+family of representatives, and per-star arrows as factors. Each result is stated first, as a
 `def … : Prop`, and then proved; no statement is added to `CaseTyped.Targets`. The regressions and
 the blank bystander are in `CaseTyped.CutDischargeCalibration`.
 
@@ -93,6 +95,16 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
     representatives with no site chain (`exists_isExecution`); with both tables nonempty, a selected
     execution is one, by conservativity. `exists_isSelectedExecution` and `exists_isExecution`
     share one construction (`exists_frozenOutputs`).
+- *The review of #512's follow-ups* (review 6149883564, items 3 and 6):
+  - *the restriction as a bijection* (`isSelectedExecution_restrict_bijection`): the index map of
+    `isSelectedExecution_restrict_reps` is an index bijection, keeping the index both ways, from
+    the restriction's occurrences onto the subtype of the execution's occurrences whose
+    representatives discharge the cut; for one family of representatives the restriction and its
+    bijection are unique (`isSelectedExecution_restrict_unique`, through
+    `eq_some_iff_of_indexBijection`), with no choice;
+  - *per-star arrows are factors* (`PlainArrowShape.of_perStarArrow`): #503's `PerStarArrow`, by its
+    shape and its typing (`PerStarArrow.rays`), so that nonempty conservativity and empty absorption
+    hold for per-star arrows.
 
 **Source contract.**
 - The record 7327471280 (H3c/HD2e), lines of the comment body: H3c.1, l. 7 (the fragment: "Assume
@@ -111,6 +123,10 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   residual, without HMGU for the characterization"; "Strengthen isSelectedExecution_restrict with
   explicit representative-index correspondence; separate ordinary table execution existence in all
   four cases under HMGU".
+- The review of #512 (review 6149883564): item 3 ("Consider exposing an IndexBijection to that
+  subtype and uniqueness for a fixed rep family; do not claim raw index invariance under arbitrary
+  choices of representative family or full intermediate-value provenance") and item 6 ("Add
+  PlainArrowShape.of_perStarArrow by reuse of #503's shape and typing").
 - The record 7327009857 (H3b), §3, ll. 17–23 (the incomplete cuts under ordinary execution) and §4,
   ll. 25–34 (option (B), endpoint-complete table execution: "the explicitly restricted predicate
   correct ∧ saturated ∧ has each of the three slots"). On the fragment the selected execution's
@@ -135,6 +151,9 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   conservativity and empty absorption are proved here, not the output stars.
 - Beyond their existence (`tableExecutionExists_holds`), anything about the ordinary executions of
   the incomplete cuts, which are H3b's fixtures (#500).
+- That the restriction does not depend on the representatives: its uniqueness is for one family of
+  them, and another family for the same execution may keep other indices; nor any provenance of
+  intermediate values (the review of #512, item 3).
 - The later items of the review of #504: HD4's cut adequacy, the finite-table categorical comparison
   including empty sets, HD2e's provenance and witness gluing, typed boundary obligations, and the
   consolidation of the shape, geometry and table helpers shared with `CaseTyped.ArrowPlacement`,
@@ -173,6 +192,10 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
 - *Table execution existence* is one statement for every pair of closed tables, so for the four
   presence cases at once; with both tables nonempty it goes through `selectedExecutionExists_holds`
   and conservativity rather than a second indexing of `Q`.
+- *The restriction's bijection* has for codomain the subtype of the execution's occurrences whose
+  representatives discharge the cut, `{o : E.Occurrence // (rep o).CutDischarged Lcut}`, and keeps
+  the index both ways; *its uniqueness* is stated for any two constellations with such bijections
+  that carry the execution's stars, without the selected-execution clauses, which it does not need.
 
 **Choice.** Every statement that mentions the cut union uses `Classical.choice`, through
 `SiteRelocation.relocate`'s renaming of colours, as in `CaseTyped.Composition`;
@@ -180,8 +203,9 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
 `LinkDiagram.isoRel_of_vertexBijection` chooses its edge bijection; the counts and existence choose
 their witnesses and principal solutions. The review of #504's follow-ups use it through these: each
 of their eleven declarations mentions an output star, through `IsExecution`, `IsSelectedExecution`
-or the cut union, and `exists_frozenOutputs` chooses its principal solutions. Choice-free:
-`LinkDiagram.CutDischarged`,
+or the cut union, and `exists_frozenOutputs` chooses its principal solutions. Of the review of
+#512's, `isSelectedExecution_restrict_bijection` uses it through
+`isSelectedExecution_restrict_reps`. Choice-free: `LinkDiagram.CutDischarged`,
 `LinkDiagram.cutDischarged_iff`, `LinkDiagram.lt_of_rayRef_vertex`, `LinkDiagram.Iso.portUsed_iff`,
 `LinkDiagram.Iso.cutDischarged_iff`, `cutDischargedIsoInvariant` and its proof,
 `PlainArrowShape` with its fields, `PlainArrowShape.ray_cases`, `plainArrowShape_empty`,
@@ -189,8 +213,10 @@ or the cut union, and `exists_frozenOutputs` chooses its principal solutions. Ch
 `LinkDiagram.IsoRel.vertexStars_iff`, `LinkDiagram.IsoRel.mem_of_vertexStars`,
 `sameUndirectedLink_of_ends`, `LinkDiagram.subst_eq_of_solves`, `cutUnion_slots_apart`, `rowTable`,
 `ClosedRows`, `TableCompatible`, `rowTable_apply`, `occurs_rowTable`, `rayRef_rowTable`,
-`plainArrowShape_rowTable`, `ClosedRows.plainArrowShape` and `exists_row_of_occurs`: 29 of this
-module's 106 public declarations, counting `PlainArrowShape`'s two fields.
+`plainArrowShape_rowTable`, `ClosedRows.plainArrowShape`, `exists_row_of_occurs`,
+`PlainArrowShape.of_perStarArrow`, `eq_some_iff_of_indexBijection` and
+`isSelectedExecution_restrict_unique`: 32 of this module's 110 public declarations, counting
+`PlainArrowShape`'s two fields.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.exec, `LinkDiagram.CutDischarged` and
 `IsSelectedExecution`, the supplied selection rule beside B21's execution (record 7327471280,
@@ -205,7 +231,8 @@ S0.psh, S0.sequent).
 **Imports.** `CaseTyped.Composition`, for the cut union of a composite (`compositeUnion`,
 `compositeUnion_rayRef_first`, `compositeUnion_rayRef_second`, the wire's rays,
 `compositeUnion_isSome` and its cases, `compositeUnion_slot_of_isSome`, `oneCutSlot_second`,
-`not_cutSites_composite`, `compositeRelocations_root`, `CompositeRelocations`); through it
+`not_cutSites_composite`, `compositeRelocations_root`, `CompositeRelocations`, `PerStarArrow.rays`);
+through it
 `CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `wire_negAtom_rayRef`, `relocate_rayRef_siteRay`,
 `oneCutSlot`, `oneCutSlot_arrow`), `CaseTyped.CopyLaw` (`freezeRay_siteRay`),
 `CaseTyped.ChainExecutions` (`LinkDiagram.rayRef_starAt`), `CaseTyped.Grounding`
@@ -213,9 +240,10 @@ S0.psh, S0.sequent).
 `LinkDiagram.edgeHolds_iff_endTerm`), `CaseTyped.RelationalInvariance`
 (`subst_eq_of_underlying_siteRay`), `CaseTyped.ErasureInvariance` (`eq_siteRay_of_rename`),
 `CaseTyped.Realisation` (`groundStar`), `CaseTyped.ArrowPlacement` (`ArrowShape`,
-`arrowShape_of_rcShaped`, `arrow_rays`), `CaseTyped.Execution` (`IsExecution`, `HMGU`, the output
-stars) and `CaseTyped.Diagrams`; and the library's `RayPort.ext`, `FiniteMultigraph.Walk`,
-`Term.subst_of_ground`, `fin_le_of_injective` and `ScopedEquation.PrincipalFamilySolution`.
+`arrowShape_of_rcShaped`, `arrow_rays`, `PerStarArrow`), `CaseTyped.Execution` (`IsExecution`,
+`HMGU`, the output stars) and `CaseTyped.Diagrams`; and the library's `RayPort.ext`,
+`FiniteMultigraph.Walk`, `Term.subst_of_ground`, `fin_le_of_injective`, `starAt_of_eq_some`,
+`IndexBijection` and `ScopedEquation.PrincipalFamilySolution`.
 `CaseTyped.CutDischargeCalibration` imports this module; no foundation module does.
 -/
 
@@ -391,6 +419,22 @@ theorem PlainArrowShape.of_rcShaped {S : SortSignature} {κ : Nat → Option (Ca
   shape := arrowShape_of_rcShaped ha hb hf
   plain h := by
     rcases arrow_rays ha hf h with ⟨π, rfl, hπ⟩ | ⟨t, rfl, ht⟩ | hp
+    · exact .inr ⟨true, _, π, rfl, hπ⟩
+    · exact .inr ⟨false, _, t, rfl, ht⟩
+    · exact .inl hp
+
+/-- **A per-star arrow is a factor** (support; ledger S0.sequent; the review of #512, item 6: "Add
+PlainArrowShape.of_perStarArrow by reuse of #503's shape and typing"): #503's per-star arrow
+`A → B` (`PerStarArrow`) has the arrow shape as its field, and its typing makes every payload and
+every pad plain (`PerStarArrow.rays`). No sort, no star and no split condition is asked. So
+nonempty conservativity (`selectedConservativeNonempty_holds`) and empty absorption
+(`selectedEmptyAbsorbs_holds`) apply to per-star arrows, as to R_c-shaped ones
+(`PlainArrowShape.of_rcShaped`). -/
+theorem PlainArrowShape.of_perStarArrow {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)}
+    {a b : Nat} (hf : PerStarArrow κ a b f) : PlainArrowShape f where
+  shape := hf.shape
+  plain h := by
+    rcases hf.rays h with ⟨π, rfl, hπ⟩ | ⟨t, rfl, ht⟩ | hp
     · exact .inr ⟨true, _, π, rfl, hπ⟩
     · exact .inr ⟨false, _, t, rfl, ht⟩
     · exact .inl hp
@@ -2539,6 +2583,94 @@ theorem isSelectedExecution_restrict {E : RawConstellation signature}
   obtain ⟨E', idx, -, hsub, -, h₁, h₂, h₃, h₄⟩ :=
     isSelectedExecution_restrict_reps hcs hiso hcov hvar
   exact ⟨E', ⟨fun o' => rep (idx o'), h₁, h₂, h₃, h₄⟩, hsub⟩
+
+/-- **The restriction's occurrences, in bijection with the discharged occurrences** (support;
+ledger S0.exec; the review of #512, item 3: "Index preservation gives injectivity, and the image iff
+supplies surjectivity onto the discharged subtype … Consider exposing an IndexBijection to that
+subtype and uniqueness for a fixed rep family; do not claim raw index invariance under arbitrary
+choices of representative family or full intermediate-value provenance"): for every representatives
+`rep` that `IsExecution` admits for `E`, the restriction `E'` of
+`isSelectedExecution_restrict_reps` and an index bijection `b` from its occurrences onto the
+occurrences of `E` whose representatives discharge the cut, such that
+- `b` keeps the index both ways, and `E'` carries `E`'s star at each occurrence;
+- every star of `E'` is a star of `E`;
+- the four clauses of `IsSelectedExecution` hold for `E'` with the representatives `rep` at `b`.
+
+`b` is `isSelectedExecution_restrict_reps`'s index map, injective as it keeps the index, and onto
+the discharged occurrences by its image; its inverse keeps the index too, with no choice. The
+restriction depends on `rep`: for another family of representatives of the same `E`, other indices
+may be kept, and nothing here compares the two. For one family it is unique
+(`isSelectedExecution_restrict_unique`). -/
+theorem isSelectedExecution_restrict_bijection {E : RawConstellation signature}
+    {rep : E.Occurrence → LinkDiagram X R} (hcs : ∀ o, (rep o).CorrectSaturated)
+    (hiso : ∀ o o', (rep o).IsoRel (rep o') → o = o')
+    (hcov : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → ∃ o, δ.IsoRel (rep o))
+    (hvar : ∀ o, ∃ u : ScopedEquation.PrincipalFamilySolution (rep o).equation,
+      (E.starAt o).Variant ((rep o).outputStar u Lcut)) :
+    ∃ (E' : RawConstellation signature)
+      (b : IndexBijection E'.Occurrence {o : E.Occurrence // (rep o).CutDischarged Lcut}),
+      (∀ o', (b.forward o').1.val = o'.val ∧ E'.starAt o' = E.starAt (b.forward o').1) ∧
+      (∀ o, (b.backward o).val = o.1.val) ∧
+      (∀ k s, E' k = some s → E k = some s) ∧
+      (∀ o', (rep (b.forward o').1).CorrectSaturated ∧
+        (rep (b.forward o').1).CutDischarged Lcut) ∧
+      (∀ o₁ o₂, (rep (b.forward o₁).1).IsoRel (rep (b.forward o₂).1) → o₁ = o₂) ∧
+      (∀ δ : LinkDiagram X R, δ.CorrectSaturated → δ.CutDischarged Lcut →
+        ∃ o', δ.IsoRel (rep (b.forward o').1)) ∧
+      ∀ o', ∃ u : ScopedEquation.PrincipalFamilySolution (rep (b.forward o').1).equation,
+        (E'.starAt o').Variant ((rep (b.forward o').1).outputStar u Lcut) := by
+  obtain ⟨E', idx, hidx, hsub, himg, h₁, h₂, h₃, h₄⟩ :=
+    isSelectedExecution_restrict_reps hcs hiso hcov hvar
+  -- a discharged occurrence is `idx` of the occurrence of `E'` at its index
+  have hback : ∀ o : {o : E.Occurrence // (rep o).CutDischarged Lcut}, (E' o.1.val).isSome := by
+    rintro ⟨o, hd⟩
+    obtain ⟨o', ho'⟩ := (himg o).mp hd
+    have h := o'.property
+    rwa [show o'.val = o.val from (hidx o').1.symm.trans (congrArg Subtype.val ho')] at h
+  exact ⟨E', ⟨fun o' => ⟨idx o', (himg _).mpr ⟨o', rfl⟩⟩, fun o => ⟨o.1.val, hback o⟩,
+      fun o' => Subtype.ext (hidx o').1, fun o => Subtype.ext (Subtype.ext (hidx _).1)⟩,
+    fun o' => hidx o', fun _ => rfl, hsub, h₁, h₂, h₃, h₄⟩
+
+/-- **A constellation in index-keeping bijection with some occurrences of `E`, carrying their
+stars, has a star at `k` exactly at their indices** (support; ledger S0.exec): `E' k = some s` iff
+one of those occurrences is at `k`, with the star `s` in `E`. No choice. -/
+theorem eq_some_iff_of_indexBijection {E E' : RawConstellation signature}
+    {P : E.Occurrence → Prop} {b : IndexBijection E'.Occurrence {o : E.Occurrence // P o}}
+    (h : ∀ o', (b.forward o').1.val = o'.val ∧ E'.starAt o' = E.starAt (b.forward o').1)
+    (k : Nat) (s : RawStar signature) :
+    E' k = some s ↔ ∃ o : {o : E.Occurrence // P o}, o.1.val = k ∧ E.starAt o.1 = s := by
+  constructor
+  · intro hk
+    let o' : E'.Occurrence := ⟨k, by rw [hk]; rfl⟩
+    refine ⟨b.forward o', (h o').1, ?_⟩
+    rw [← (h o').2]
+    exact starAt_of_eq_some hk
+  · rintro ⟨o, rfl, rfl⟩
+    have hval : (b.backward o).val = o.1.val := by
+      have h' := (h (b.backward o)).1
+      rw [b.rightInv] at h'
+      exact h'.symm
+    have hstar : E'.starAt (b.backward o) = E.starAt o.1 := by
+      rw [(h (b.backward o)).2, b.rightInv]
+    rw [← hval, ← hstar]
+    exact (Option.some_get (b.backward o).property).symm
+
+/-- **For one family of representatives, the restriction is unique** (support; ledger S0.exec; the
+review of #512, item 3: "uniqueness for a fixed rep family"): two constellations, each with an
+index-keeping bijection from its occurrences onto the occurrences of `E` whose representatives
+`rep` discharge the cut, and each carrying `E`'s star at each occurrence, are equal, and their
+bijections agree index by index. So the `E'` and `b` of `isSelectedExecution_restrict_bijection`
+are fixed by `E` and `rep`. Nothing is claimed for two families of representatives. No choice. -/
+theorem isSelectedExecution_restrict_unique {E E₁ E₂ : RawConstellation signature}
+    {rep : E.Occurrence → LinkDiagram X R}
+    {b₁ : IndexBijection E₁.Occurrence {o : E.Occurrence // (rep o).CutDischarged Lcut}}
+    {b₂ : IndexBijection E₂.Occurrence {o : E.Occurrence // (rep o).CutDischarged Lcut}}
+    (h₁ : ∀ o', (b₁.forward o').1.val = o'.val ∧ E₁.starAt o' = E.starAt (b₁.forward o').1)
+    (h₂ : ∀ o', (b₂.forward o').1.val = o'.val ∧ E₂.starAt o' = E.starAt (b₂.forward o').1) :
+    E₁ = E₂ ∧ ∀ o₁ o₂, o₁.val = o₂.val → b₁.forward o₁ = b₂.forward o₂ :=
+  ⟨funext fun k => Option.ext fun s =>
+      (eq_some_iff_of_indexBijection h₁ k s).trans (eq_some_iff_of_indexBijection h₂ k s).symm,
+    fun o₁ o₂ h => Subtype.ext (Subtype.ext ((h₁ o₁).1.trans (h.trans (h₂ o₂).1.symm)))⟩
 
 /-- **The frozen outputs of a family of correct diagrams** (support; ledger S0.exec), under `HMGU`:
 given a correct diagram for each valid index, a constellation with a star exactly at the valid

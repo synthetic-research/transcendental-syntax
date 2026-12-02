@@ -10,9 +10,19 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module is IC2 of the R_c⁺ Lean plan
 (issuecomment-7284732686, §3, "Internal completeness": "the co-points are ∅ and the exhaustive
 one-ray splits, and up to ≃_c only ∅ and ε remain"). It proves the target `copoints` of
-`CaseTyped.Targets`, on the generated types (`genSignature`), at a type's own site `{o : τ}`.
+`CaseTyped.Targets`, on the generated types (`genSignature`), at a type's own site `{o : τ}`, and
+its statement over any sort signature with a value of each sort (`copoints_at`).
 
 **What it proves.**
+- *Over any sort signature with a value of each sort* (the review of #509, issuecomment-7342955052,
+  item 6 (ii): "Approve generalizing the base proofs in place"): the proofs below read the
+  generated types only through a value of each type (`genValue`) and its inhabitedness, so they
+  are stated over any signature `S` with a value function `d`, `hd : ∀ s, IsValue S s (d s)`:
+  `exists_value_of_inT_at`, `coPoints_of_shape_at`, `shape_of_coPoints_at`,
+  `starRefinement_consumers_at`, `newSplit_consumers_at`, `equivC_familyConsumers_discard_at` and
+  `copoints_at`. The statements at the generated types, `copoints_holds` among them, are their
+  instances with `genValue`, unchanged. P3's first proof wave had restated these proofs in
+  `CaseTyped.Naturals.InternalCompletenessAt`, under the same names; those are now aliases of these.
 - *The co-points are the tests of the closed points* (`coPoints_iff_testsOf_basis`), by the
   triple-polar identity of the role swaps (`polarGalois_holds`); so the co-points are read against
   the closed points, which Lemma B counts.
@@ -45,29 +55,39 @@ one-ray splits, and up to ≃_c only ∅ and ε remain"). It proves the target `
   moved to `CaseTyped.Constellations`, the owner of `blanks`, in the layering follow-up after D4
   (the review of #485).
 
-**Choices made here.** None: these are proofs of `copoints` about the definitions of
+**Choices made here.** These are proofs of `copoints` about the definitions of
 `CaseTyped.Targets`, unchanged. The co-points are compared by `EquivC`, the target's `≃_c`, with
-the co-point in the member's place, as the target states.
+the co-point in the member's place, as the target states. *The signature's values are a
+parameter*, `d` with `hd`, as P3's first proof wave chose and the review of #509 approved (item 3:
+"The proof parameter d with hd supplies a closed value at each sort, which is exactly the needed
+grounding property"), not a sort oracle, whose decoder the proofs do not read; at the generated
+types it is `genValue`, with no choice.
 
-**What is not claimed.** The co-points of a type at a larger location, or with base sorts: the
-target is stated for the generated types at their own site, where every sort is inhabited and no
-unused sorted variable can empty an instance set (the review of #480, §3). That the members of
-`⟦τ⟧` are the points of `T_τ` (`typeMembers`, IC3): only the closed points are used here.
+**What is not claimed.** The co-points of a type at a larger location, or at a signature with an
+empty sort: `copoints` is stated for the generated types at their own site, and `copoints_at` for
+any signature with a value of each sort, where every sort is inhabited and no unused sorted
+variable can empty an instance set (the review of #480, §3). That the members of `⟦τ⟧` are the
+points of `T_τ` (`typeMembers`, IC3): only the closed points are used here.
 
-**Choice.** `instanceSet_of_unifiable`, the lemmas on families of consumers, on blank stars and on
-`∅`, the refinement of `ε` and its split, and Lemma B's fixtures use no choice; the instance's
-substitution lists the guard's variables instead of deciding them. Every declaration whose
-statement mentions `~E`, and the theorems that go through F2's RIT (`equivC_replaceStar`,
-`psh_iff_of_erasedEquivalent`, whose sort oracle is classical) or Lemma B's normal form, depend on
-`Classical.choice`: `erasedEquivalent_disjointUnion_blanks_zero`, `coPoints_of_shape`,
-`shape_of_coPoints`, `equivC_familyConsumers_discard` and `copoints_holds`. `shape_of_coPoints`
-also decides classically whether a closed point unifies with a guard.
+**Choice.** `instanceSet_of_unifiable`, `exists_value_of_inT_at` and its instance, the lemmas on
+families of consumers, on blank stars and on `∅`, the refinement of `ε` and its split
+(`starRefinement_consumers_at`, `newSplit_consumers_at` and their instances), and Lemma B's
+fixtures use no choice; the instance's substitution lists the guard's variables instead of deciding
+them. Every declaration whose statement mentions `~E`, and the theorems that go through F2's RIT
+(`equivC_replaceStar`, `psh_iff_of_erasedEquivalent`, whose sort oracle is classical) or Lemma B's
+normal form, depend on `Classical.choice`: `erasedEquivalent_disjointUnion_blanks_zero`,
+`coPoints_of_shape_at`, `coPoints_of_shape`, `shape_of_coPoints_at`, `shape_of_coPoints`,
+`equivC_familyConsumers_discard_at`, `equivC_familyConsumers_discard`, `copoints_at` and
+`copoints_holds`. `shape_of_coPoints_at` also decides classically whether a closed point unifies
+with a guard.
 
-**Ledger** (plan §4). Scope: base. Generated here: `copoints_holds` (G0.copoints, given S0.*) and
+**Ledger** (plan §4). Scope: base. Generated here: `copoints_at` and `copoints_holds`
+(G0.copoints, given S0.*), `equivC_familyConsumers_discard_at` and
 `equivC_familyConsumers_discard` (G1.eqc). Support: the lemmas above, on instances and values
 (S0.pres, S0.sorts), families of consumers (S0.pres, S0.universe, S0.H3c) and the refinement of
-`ε` (S0.psh, S0.H3c); the two directions of G2′ (G0.copoints).
-Calibration: Lemma B's fixtures and their lemmas (G0.lemmaB). Supplied here: nothing.
+`ε` (S0.psh, S0.H3c), with their general forms; the two directions of G2′ and their general forms
+(G0.copoints). Calibration: Lemma B's fixtures and their lemmas (G0.lemmaB). Supplied here:
+nothing.
 
 **Imports.** `CaseTyped.ConsumerTests`, for Lemma B (`exists_normalForm`,
 `shadowClassCount_of_testLists`, `h3c_point_of_structure`, `pSh_iff_of_count`); `CaseTyped.Roles`,
@@ -142,6 +162,22 @@ theorem unifiable_of_instanceSet {Γ : SortCtx S} {g v : Term signature}
   obtain ⟨θ, -, rfl⟩ := h
   exact ⟨fun x => .var x, θ, Term.subst_var _⟩
 
+/-- **Every term of a sort has a closed instance it unifies with** (support; ledger S0.pres), over
+any sort signature with a value `d s` of each sort `s`: the values at the term's sorted variables.
+The general form of `exists_value_of_inT`, moved here, as the signature generalisation asks, from
+`CaseTyped.Naturals.InternalCompletenessAt`, where its name is now its alias. No choice. -/
+theorem exists_value_of_inT_at {d : CaseSort S.Base → Term signature}
+    (hd : ∀ s, IsValue S s (d s)) {Γ : SortCtx S} {τ : CaseSort S.Base} {g : Term signature}
+    (hg : InT S Γ τ g) : ∃ v, IsValue S τ v ∧ LocalisedStellar.Unifiable v g := by
+  let θ : Nat → Term signature := fun x =>
+    match Γ x with
+    | some s => d s
+    | none => .var x
+  refine ⟨Term.subst θ g, InTWith.subst hg fun x s hx => ?_, ⟨fun x => .var x, θ, Term.subst_var _⟩⟩
+  show IsValue S s (match Γ x with | some s => d s | none => .var x)
+  rw [hx.1]
+  exact hd s
+
 /-- **A value of each generated type** (support; ledger S0.pres): `caseValue` with no base sort. -/
 def genValue (τ : CaseSort genSignature.Base) : Term signature :=
   caseValue (fun b => nomatch (b : Empty)) τ
@@ -150,18 +186,12 @@ def genValue (τ : CaseSort genSignature.Base) : Term signature :=
 theorem isValue_genValue (τ : CaseSort genSignature.Base) : IsValue genSignature τ (genValue τ) :=
   isValue_caseValue (fun b => nomatch (b : Empty)) τ
 
-/-- **Every term of a generated type has a closed instance** (support; ledger S0.pres). -/
+/-- **Every term of a generated type has a closed instance** (support; ledger S0.pres):
+`exists_value_of_inT_at` with the generated types' values, `genValue`. -/
 theorem exists_value_of_inT {Γ : SortCtx genSignature} {τ : CaseSort genSignature.Base}
     {g : Term signature} (hg : InT genSignature Γ τ g) :
-    ∃ v, IsValue genSignature τ v ∧ LocalisedStellar.Unifiable v g := by
-  let θ : Nat → Term signature := fun x =>
-    match Γ x with
-    | some s => genValue s
-    | none => .var x
-  refine ⟨Term.subst θ g, InTWith.subst hg fun x s hx => ?_, ⟨fun x => .var x, θ, Term.subst_var _⟩⟩
-  show IsValue genSignature s (match Γ x with | some s => genValue s | none => .var x)
-  rw [hx.1]
-  exact isValue_genValue s
+    ∃ v, IsValue genSignature τ v ∧ LocalisedStellar.Unifiable v g :=
+  exists_value_of_inT_at isValue_genValue hg
 
 end Instances
 
@@ -374,7 +404,8 @@ end Families
 
 section CoPoints
 
-variable {τ : CaseSort genSignature.Base} {o : StableSite} {T : RawConstellation signature}
+variable {d : CaseSort S.Base → Term signature} {τ : CaseSort S.Base} {o : StableSite}
+  {T : RawConstellation signature}
 
 /-- **The co-points are the tests of the closed points** (support; ledger G0.copoints): the
 triple-polar identity (`polarGalois_holds`), as for `ε` (`discardStar_coPoints`). -/
@@ -404,13 +435,14 @@ theorem erasedEquivalent_disjointUnion_blanks_zero (Φ : RawConstellation signat
   exact LocalisedStellar.ErasedEquivalent.of_equivalent
     ⟨RawConstellation.disjointUnion_empty_right Φ⟩
 
-/-- **G2′, (⇐): `∅` and the exhaustive disjoint families of consumers are co-points** (support;
-ledger G0.copoints): every closed point passes them (`psh_point_empty`,
-`psh_point_familyConsumers`), and `~E` keeps the verdict (F2, `psh_iff_of_erasedEquivalent`). -/
-theorem coPoints_of_shape (hT : TestUniverse (Location.single o τ) T)
+/-- **G2′, (⇐), over any sort signature: `∅` and the exhaustive disjoint families of consumers are
+co-points** (support; ledger G0.copoints): every closed point passes them (`psh_point_empty`,
+`psh_point_familyConsumers`), and `~E` keeps the verdict (F2, `psh_iff_of_erasedEquivalent`). The
+proof reads no signature; `coPoints_of_shape` is its instance at the generated types. -/
+theorem coPoints_of_shape_at (hT : TestUniverse (Location.single o τ) T)
     (h : LocalisedStellar.ErasedEquivalent T (emptyConstellation signature) ∨
-      ∃ G : GuardFamily genSignature, G ≠ [] ∧ WellSortedFamily genSignature τ G ∧
-        DisjointFamily genSignature G ∧ ExhaustiveFamily genSignature τ G ∧
+      ∃ G : GuardFamily S, G ≠ [] ∧ WellSortedFamily S τ G ∧
+        DisjointFamily S G ∧ ExhaustiveFamily S τ G ∧
         LocalisedStellar.ErasedEquivalent T (familyConsumers o G)) :
     coPoints τ o T := by
   refine (coPoints_iff_testsOf_basis T).mpr ⟨hT, ?_⟩
@@ -425,24 +457,26 @@ theorem coPoints_of_shape (hT : TestUniverse (Location.single o τ) T)
       (LocalisedStellar.ErasedEquivalent.refl _) hE).mpr
       (psh_point_familyConsumers ht hws hdisj hg (unifiable_of_instanceSet hgv))
 
-/-- **G2′, (⇒): a co-point is `∅` or an exhaustive disjoint family of consumers, up to `~E`**
-(support; ledger G0.copoints; TFa record 7230024791 §1). Every closed point passes it, so it has no
-`−` ray (`negativeTestRejection_holds`), and Lemma B's normal form and count apply against each
-closed point. One shadow class at a closed point that unifies with a guard (or at any closed point,
-with no consumer) leaves no blank star, and then one class at every closed point is exhaustiveness.
--/
-theorem shape_of_coPoints (hc : coPoints τ o T) :
+/-- **G2′, (⇒), over any sort signature with a value `d s` of each sort: a co-point is `∅` or an
+exhaustive disjoint family of consumers, up to `~E`** (support; ledger G0.copoints; TFa record
+7230024791 §1). Every closed point passes it, so it has no `−` ray (`negativeTestRejection_holds`,
+at the closed point `d τ`), and Lemma B's normal form and count apply against each closed point.
+One shadow class at a closed point that unifies with a guard (`exists_value_of_inT_at`), or at any
+closed point with no consumer, leaves no blank star, and then one class at every closed point is
+exhaustiveness. The values `d` are all the proof reads of the signature; `shape_of_coPoints` is its
+instance at the generated types. -/
+theorem shape_of_coPoints_at (hd : ∀ s, IsValue S s (d s)) (hc : coPoints τ o T) :
     TestUniverse (Location.single o τ) T ∧
       (LocalisedStellar.ErasedEquivalent T (emptyConstellation signature) ∨
-        ∃ G : GuardFamily genSignature, G ≠ [] ∧ WellSortedFamily genSignature τ G ∧
-          DisjointFamily genSignature G ∧ ExhaustiveFamily genSignature τ G ∧
+        ∃ G : GuardFamily S, G ≠ [] ∧ WellSortedFamily S τ G ∧
+          DisjointFamily S G ∧ ExhaustiveFamily S τ G ∧
           LocalisedStellar.ErasedEquivalent T (familyConsumers o G)) := by
   obtain ⟨hT, hpass⟩ := (coPoints_iff_testsOf_basis T).mp hc
-  have hpt : ∀ v, IsValue genSignature τ v →
+  have hpt : ∀ v, IsValue S τ v →
       PSh (Location.single o τ) (point o v) T := fun v hv => hpass _ ⟨v, hv, rfl⟩
-  obtain ⟨v₀, hv₀⟩ := sortInhabited_gen τ
+  obtain ⟨v₀, hv₀⟩ : SortInhabited S τ := ⟨d τ, hd τ⟩
   have hm : NoMinusRayAt o T := fun hmin =>
-    ((negativeTestRejection_holds genSignature τ o T hT hmin).2 (fun _ => none) v₀
+    ((negativeTestRejection_holds S τ o T hT hmin).2 (fun _ => none) v₀
       (isValue_iff_inT_none.mp hv₀)).2 (hpt v₀ hv₀)
   have hU₀ := (hpt v₀ hv₀).1.core
   obtain ⟨cs, bl, G, hl, hws, hdisj, hE, hG0, hGu⟩ :=
@@ -455,12 +489,12 @@ theorem shape_of_coPoints (hc : coPoints τ o T) :
     · obtain ⟨j, hj⟩ := List.exists_mem_of_ne_nil cs hcs
       obtain ⟨q, g, hg⟩ := (hl.consumers j).mp hj
       obtain ⟨-, Γ, hgΓ⟩ := siteRay_of_typed_single hT.1.1 hg
-      obtain ⟨v₁, hv₁, hu⟩ := exists_value_of_inT hgΓ
+      obtain ⟨v₁, hv₁, hu⟩ := exists_value_of_inT_at hd hgΓ
       have hU₁ := (hpt v₁ hv₁).1.core
       have h := (pSh_iff_of_count hU₁ ((shadowClassCount_of_testLists hU₁ hm hl).1
         (.inr ⟨j, q, g, hg, hu⟩))).mp (hpt v₁ hv₁)
       omega
-  have hall : ∀ v, IsValue genSignature τ v →
+  have hall : ∀ v, IsValue S τ v →
       cs = [] ∨ ∃ j q g, GuardAt T j o q g ∧ LocalisedStellar.Unifiable v g := by
     intro v hv
     have hUv := (hpt v hv).1.core
@@ -483,16 +517,50 @@ theorem shape_of_coPoints (hc : coPoints τ o T) :
     rcases hall v hv with h | h
     · exact (hcs h).elim
     · obtain ⟨g, hg, hu⟩ := (hGu v).mpr h
-      exact ⟨g, hg, instanceSet_of_unifiable isValue_genValue (hws g hg) hv hu⟩
-
+      exact ⟨g, hg, instanceSet_of_unifiable hd (hws g hg) hv hu⟩
 
 end CoPoints
+
+/-! ### At the generated types
+
+The base's statements of G2′'s two directions, unchanged: the instances of `coPoints_of_shape_at`
+and `shape_of_coPoints_at` at `genSignature`, whose values are `genValue`. -/
+
+section CoPointsGen
+
+variable {τ : CaseSort genSignature.Base} {o : StableSite} {T : RawConstellation signature}
+
+/-- **G2′, (⇐): `∅` and the exhaustive disjoint families of consumers are co-points** (support;
+ledger G0.copoints): every closed point passes them (`psh_point_empty`,
+`psh_point_familyConsumers`), and `~E` keeps the verdict (F2, `psh_iff_of_erasedEquivalent`);
+`coPoints_of_shape_at` at the generated types. -/
+theorem coPoints_of_shape (hT : TestUniverse (Location.single o τ) T)
+    (h : LocalisedStellar.ErasedEquivalent T (emptyConstellation signature) ∨
+      ∃ G : GuardFamily genSignature, G ≠ [] ∧ WellSortedFamily genSignature τ G ∧
+        DisjointFamily genSignature G ∧ ExhaustiveFamily genSignature τ G ∧
+        LocalisedStellar.ErasedEquivalent T (familyConsumers o G)) :
+    coPoints τ o T :=
+  coPoints_of_shape_at hT h
+
+/-- **G2′, (⇒): a co-point is `∅` or an exhaustive disjoint family of consumers, up to `~E`**
+(support; ledger G0.copoints; TFa record 7230024791 §1): `shape_of_coPoints_at` with the generated
+types' values, `genValue`. -/
+theorem shape_of_coPoints (hc : coPoints τ o T) :
+    TestUniverse (Location.single o τ) T ∧
+      (LocalisedStellar.ErasedEquivalent T (emptyConstellation signature) ∨
+        ∃ G : GuardFamily genSignature, G ≠ [] ∧ WellSortedFamily genSignature τ G ∧
+          DisjointFamily genSignature G ∧ ExhaustiveFamily genSignature τ G ∧
+          LocalisedStellar.ErasedEquivalent T (familyConsumers o G)) :=
+  shape_of_coPoints_at isValue_genValue hc
+
+end CoPointsGen
 
 /-! ## Up to `≃_c`, only `∅` and `ε` remain -/
 
 section Eta
 
-variable {τ : CaseSort genSignature.Base} {o : StableSite} {G : GuardFamily genSignature}
+variable {d : CaseSort S.Base → Term signature} {τ : CaseSort S.Base} {o : StableSite}
+  {G : GuardFamily S}
 
 /-- **The consumers of a family, as refining stars** (support; ledger S0.pres): `[+o(g)]`, one per
 guard, in the family's order. -/
@@ -516,16 +584,18 @@ theorem starRayAt_discard {o : StableSite} {p : Nat} {r : Term signature}
     exact ⟨by have : p < 1 := hp; omega, (Option.some.inj h).symm⟩
   · cases h
 
-/-- **The consumers of an exhaustive family refine `ε`** (support; ledger S0.psh; H report
-ll. 340–355, η-ref; VH report ll. 276–280, repair 1): each has `ε`'s one ray at `o` up to its
-payload, and the sorted ground instances agree both ways: a closed value of `τ` is an instance of
-some guard (exhaustiveness), and a closed instance of a guard is a value of `τ`. -/
-theorem starRefinement_consumers (hne : G ≠ []) (hws : WellSortedFamily genSignature τ G)
-    (hexh : ExhaustiveFamily genSignature τ G) :
+/-- **The consumers of an exhaustive family refine `ε`, over any sort signature with a value `d s`
+of each sort** (support; ledger S0.psh; H report ll. 340–355, η-ref; VH report ll. 276–280, repair
+1; VIK report l. 106): each has `ε`'s one ray at `o` up to its payload, and the sorted ground
+instances agree both ways: a closed value of `τ` is an instance of some guard (exhaustiveness), and
+a closed instance of a guard is a value of `τ`. The values give `τ`'s inhabitedness, for `ε`'s
+typing (Z2); `starRefinement_consumers` is the instance at the generated types. -/
+theorem starRefinement_consumers_at (hd : ∀ s, IsValue S s (d s)) (hne : G ≠ [])
+    (hws : WellSortedFamily S τ G) (hexh : ExhaustiveFamily S τ G) :
     StarRefinement (Location.single o τ) (unaryStar (LocalisedStellar.siteRay true o X))
       (consumerStars o G) where
   nonempty := fun h => hne (List.eq_nil_of_length_eq_zero (by
-    rw [← List.length_map (f := fun g : SortCtx genSignature × Term signature =>
+    rw [← List.length_map (f := fun g : SortCtx S × Term signature =>
       unaryStar (LocalisedStellar.siteRay true o g.2))]
     exact congrArg List.length h))
   shape σ' hσ' := by
@@ -539,14 +609,14 @@ theorem starRefinement_consumers (hne : G ≠ []) (hws : WellSortedFamily genSig
     exact ⟨g.1, fun _ => .inl ⟨true, o, g.2, rfl, rfl, .inl ⟨τ, ite_eq_left rfl, hws g hg⟩⟩⟩
   forth ζ hζ := by
     obtain ⟨Γ, hΓ, hcl, -⟩ := hζ
-    have hX : InT genSignature Γ τ X := by
+    have hX : InT S Γ τ X := by
       rcases payload_of_rayTyped (hΓ ⟨0, Nat.one_pos⟩) with ⟨τ', hτ', hin⟩ | ⟨hn, -⟩
       · have : τ' = τ := Option.some.inj (hτ'.symm.trans (ite_eq_left rfl))
         subst this
         exact hin
       · exact absurd ((show (Location.single o τ).sortAt o = some τ from ite_eq_left rfl).symm.trans
           hn) (fun h => by cases h)
-    have hv : IsValue genSignature τ (ζ 0) := hcl 0 τ (InTWith.inv_var hX).1
+    have hv : IsValue S τ (ζ 0) := hcl 0 τ (InTWith.inv_var hX).1
     obtain ⟨g, hg, θ, hθ, hθg⟩ := hexh _ hv
     let ζ' : Nat → Term signature := fun x =>
       match g.1 x with
@@ -561,11 +631,11 @@ theorem starRefinement_consumers (hne : G ≠ []) (hws : WellSortedFamily genSig
     refine ⟨_, List.mem_map.mpr ⟨g, hg, rfl⟩, ζ', ⟨g.1, fun _ => .inl ⟨true, o, g.2, rfl, rfl,
       .inl ⟨τ, ite_eq_left rfl, hws g hg⟩⟩, fun x s hx => ?_, fun x hx => ?_⟩,
       fun p r r' hr hr' => ?_⟩
-    · show IsValue genSignature s (match g.1 x with | some _ => θ x | none => branchTerm .left)
+    · show IsValue S s (match g.1 x with | some _ => θ x | none => branchTerm .left)
       rw [hx]
       exact hθ x s hx
     · show Term.Ground (match g.1 x with | some _ => θ x | none => branchTerm .left) ∧
-        R00Payload genSignature g.1 (match g.1 x with | some _ => θ x | none => branchTerm .left)
+        R00Payload S g.1 (match g.1 x with | some _ => θ x | none => branchTerm .left)
       rw [hx]
       exact ⟨ground_branchTerm _, plainTerm_branchTerm _,
         fun y hy => absurd hy ((Term.ground_iff_forall_not_hasVar.mp (ground_branchTerm _)) y),
@@ -577,19 +647,19 @@ theorem starRefinement_consumers (hne : G ≠ []) (hws : WellSortedFamily genSig
   back σ' hσ' ζ' hζ' := by
     obtain ⟨g, hg, rfl⟩ := mem_consumerStars hσ'
     obtain ⟨Γ', hΓ', hcl', -⟩ := hζ'
-    have hgΓ : InT genSignature Γ' τ g.2 := by
+    have hgΓ : InT S Γ' τ g.2 := by
       rcases payload_of_rayTyped (hΓ' ⟨0, Nat.one_pos⟩) with ⟨τ', hτ', hin⟩ | ⟨hn, -⟩
       · have : τ' = τ := Option.some.inj (hτ'.symm.trans (ite_eq_left rfl))
         subst this
         exact hin
       · exact absurd ((show (Location.single o τ).sortAt o = some τ from ite_eq_left rfl).symm.trans
           hn) (fun h => by cases h)
-    have hv : IsValue genSignature τ (Term.subst ζ' g.2) :=
+    have hv : IsValue S τ (Term.subst ζ' g.2) :=
       InTWith.subst hgΓ fun x s hx => hcl' x s hx.1
-    let Γ : SortCtx genSignature := fun x => if x = 0 then some τ else none
+    let Γ : SortCtx S := fun x => if x = 0 then some τ else none
     let ζ : Nat → Term signature := fun x => if x = 0 then Term.subst ζ' g.2 else branchTerm .left
     refine ⟨ζ, ⟨Γ, fun _ => .inl ⟨true, o, X, rfl, rfl, .inl ⟨τ, ite_eq_left rfl,
-      InTWith.var ⟨ite_eq_left rfl, sortInhabited_gen τ⟩⟩⟩, fun x s hx => ?_, fun x hx => ?_⟩,
+      InTWith.var ⟨ite_eq_left rfl, ⟨d τ, hd τ⟩⟩⟩⟩, fun x s hx => ?_, fun x hx => ?_⟩,
       fun p r r' hr hr' => ?_⟩
     · by_cases h0 : x = 0
       · subst h0
@@ -602,7 +672,7 @@ theorem starRefinement_consumers (hne : G ≠ []) (hws : WellSortedFamily genSig
     · have h0 : x ≠ 0 := fun h0 => by
         subst h0
         cases hx
-      show Term.Ground (if x = 0 then _ else _) ∧ R00Payload genSignature Γ (if x = 0 then _ else _)
+      show Term.Ground (if x = 0 then _ else _) ∧ R00Payload S Γ (if x = 0 then _ else _)
       rw [ite_eq_right h0]
       exact ⟨ground_branchTerm _, plainTerm_branchTerm _,
         fun y hy => absurd hy ((Term.ground_iff_forall_not_hasVar.mp (ground_branchTerm _)) y),
@@ -612,8 +682,10 @@ theorem starRefinement_consumers (hne : G ≠ []) (hws : WellSortedFamily genSig
         (hws g hg).plainTerm, LocalisedStellar.subst_underlying_siteRay _ _ _ plainTerm_X]
       rfl
 
-/-- **They make a new split, with disjoint guards** (support; ledger S0.H3c; VH's repair 1). -/
-theorem newSplit_consumers (hdisj : DisjointFamily genSignature G) :
+/-- **They make a new split, with disjoint guards, over any sort signature** (support; ledger
+S0.H3c; VH's repair 1): the proof reads no signature; `newSplit_consumers` is its instance at the
+generated types. -/
+theorem newSplit_consumers_at (hdisj : DisjointFamily S G) :
     NewSplit (Location.single o τ) (discardStar o) 0
       (unaryStar (LocalisedStellar.siteRay true o X)) (consumerStars o G) o 0 where
   caseTyped := ⟨τ, rfl, ite_eq_left rfl⟩
@@ -642,19 +714,21 @@ theorem eraseStar_discardStar (o : StableSite) :
   | zero => rfl
   | succ k => rfl
 
-/-- **An exhaustive disjoint family of consumers is `≃_c` to `ε`** (generated; ledger G1.eqc;
-TFa record 7230024791 §1: "Up to ≃_c only two remain, ∅ and ε (by η-ref)"): F2's η-ref refines
-`ε`'s star into the consumers (`equivC_replaceStar`), and the refined constellation presents the
-consumers (`~E ⇒ ≃_c`, `equivC_of_erasedEquivalent`). -/
-theorem equivC_familyConsumers_discard (hne : G ≠ []) (hws : WellSortedFamily genSignature τ G)
-    (hdisj : DisjointFamily genSignature G) (hexh : ExhaustiveFamily genSignature τ G) :
+/-- **An exhaustive disjoint family of consumers is `≃_c` to `ε`, over any sort signature with a
+value `d s` of each sort** (generated; ledger G1.eqc; TFa record 7230024791 §1: "Up to ≃_c only two
+remain, ∅ and ε (by η-ref)"; VIK report l. 106): F2's η-ref refines `ε`'s star into the consumers
+(`equivC_replaceStar`, `starRefinement_consumers_at`, `newSplit_consumers_at`), and the refined
+constellation presents the consumers (`~E ⇒ ≃_c`, `equivC_of_erasedEquivalent`).
+`equivC_familyConsumers_discard` is its instance at the generated types. -/
+theorem equivC_familyConsumers_discard_at (hd : ∀ s, IsValue S s (d s)) (hne : G ≠ [])
+    (hws : WellSortedFamily S τ G) (hdisj : DisjointFamily S G)
+    (hexh : ExhaustiveFamily S τ G) :
     EquivC (Location.single o τ) (familyConsumers o G) (discardStar o) := by
-  have hε : Typed genSignature (Location.single o τ) (discardStar o) :=
-    typed_discardStar (sortInhabited_gen τ)
-  have hR := starRefinement_consumers (o := o) hne hws hexh
+  have hε : Typed S (Location.single o τ) (discardStar o) := typed_discardStar ⟨d τ, hd τ⟩
+  have hR := starRefinement_consumers_at (o := o) hd hne hws hexh
   have h₁ : EquivC (Location.single o τ) (discardStar o)
       (replaceStar (discardStar o) 0 (consumerStars o G)) :=
-    equivC_replaceStar rfl hε hR fun _ => ⟨o, 0, newSplit_consumers hdisj⟩
+    equivC_replaceStar rfl hε hR fun _ => ⟨o, 0, newSplit_consumers_at hdisj⟩
   have hrep : replaceStar (discardStar o) 0 (consumerStars o G) =
       (emptyConstellation signature).disjointUnion (familyConsumers o G) := by
     unfold replaceStar
@@ -668,19 +742,72 @@ theorem equivC_familyConsumers_discard (hne : G ≠ []) (hws : WellSortedFamily 
       ⟨RawConstellation.disjointUnion_empty_left _⟩
   exact (h₁.trans h₂).symm
 
-/-- **IC2, G2′, proved** (generated; ledger G0.copoints, given S0.*; TFa record 7230024791 §1):
-`copoints`. The classification is `shape_of_coPoints` and `coPoints_of_shape`; up to `≃_c`, `∅`
-by `~E ⇒ ≃_c` and the families by η-ref (`equivC_familyConsumers_discard`). -/
-theorem copoints_holds : copoints := by
+variable (S) in
+/-- **IC2, G2′, over any sort signature with a value `d s` of each sort** (generated; ledger
+G0.copoints, given S0.*; TFa record 7230024791 §1; IK report §1.0, l. 137): `copoints` with `S` for
+`genSignature`, the statement `CaseTyped.Naturals.Targets` names `copointsAt S`. The classification
+is `shape_of_coPoints_at` and `coPoints_of_shape_at`; up to `≃_c`, `∅` by `~E ⇒ ≃_c` and the
+families by η-ref (`equivC_familyConsumers_discard_at`). Moved here from
+`CaseTyped.Naturals.InternalCompletenessAt`, where its name is now its alias; `copoints_holds` is
+its instance at the generated types. -/
+theorem copoints_at (hd : ∀ s, IsValue S s (d s)) :
+    ∀ (τ : CaseSort S.Base) (o : StableSite) (T : RawConstellation signature),
+      (coPoints τ o T ↔ TestUniverse (Location.single o τ) T ∧
+        (LocalisedStellar.ErasedEquivalent T (emptyConstellation signature) ∨
+          ∃ G : GuardFamily S, G ≠ [] ∧ WellSortedFamily S τ G ∧
+            DisjointFamily S G ∧ ExhaustiveFamily S τ G ∧
+            LocalisedStellar.ErasedEquivalent T (familyConsumers o G))) ∧
+      (coPoints τ o T → EquivC (Location.single o τ) T (emptyConstellation signature) ∨
+        EquivC (Location.single o τ) T (discardStar o)) := by
   intro τ o T
-  refine ⟨⟨shape_of_coPoints, fun ⟨hT, h⟩ => coPoints_of_shape hT h⟩, fun hc => ?_⟩
-  obtain ⟨hT, hE | ⟨G, hne, hws, hdisj, hexh, hE⟩⟩ := shape_of_coPoints hc
+  refine ⟨⟨shape_of_coPoints_at hd, fun ⟨hT, h⟩ => coPoints_of_shape_at hT h⟩, fun hc => ?_⟩
+  obtain ⟨hT, hE | ⟨G, hne, hws, hdisj, hexh, hE⟩⟩ := shape_of_coPoints_at hd hc
   · exact .inl (equivC_of_erasedEquivalent hT.1.1 typed_empty hE)
   · exact .inr ((equivC_of_erasedEquivalent hT.1.1 (typed_familyConsumers hws) hE).trans
-      (equivC_familyConsumers_discard hne hws hdisj hexh))
-
+      (equivC_familyConsumers_discard_at hd hne hws hdisj hexh))
 
 end Eta
+
+/-! ### At the generated types
+
+The base's statements of η-ref's two lemmas, of `≃_c` to `ε` and of IC2, unchanged: the instances
+of their general forms at `genSignature`, whose values are `genValue`. -/
+
+section EtaGen
+
+variable {τ : CaseSort genSignature.Base} {o : StableSite} {G : GuardFamily genSignature}
+
+/-- **The consumers of an exhaustive family refine `ε`** (support; ledger S0.psh; H report
+ll. 340–355, η-ref; VH report ll. 276–280, repair 1): `starRefinement_consumers_at` with the
+generated types' values. -/
+theorem starRefinement_consumers (hne : G ≠ []) (hws : WellSortedFamily genSignature τ G)
+    (hexh : ExhaustiveFamily genSignature τ G) :
+    StarRefinement (Location.single o τ) (unaryStar (LocalisedStellar.siteRay true o X))
+      (consumerStars o G) :=
+  starRefinement_consumers_at isValue_genValue hne hws hexh
+
+/-- **They make a new split, with disjoint guards** (support; ledger S0.H3c; VH's repair 1):
+`newSplit_consumers_at` at the generated types. -/
+theorem newSplit_consumers (hdisj : DisjointFamily genSignature G) :
+    NewSplit (Location.single o τ) (discardStar o) 0
+      (unaryStar (LocalisedStellar.siteRay true o X)) (consumerStars o G) o 0 :=
+  newSplit_consumers_at hdisj
+
+/-- **An exhaustive disjoint family of consumers is `≃_c` to `ε`** (generated; ledger G1.eqc;
+TFa record 7230024791 §1: "Up to ≃_c only two remain, ∅ and ε (by η-ref)"):
+`equivC_familyConsumers_discard_at` with the generated types' values. -/
+theorem equivC_familyConsumers_discard (hne : G ≠ []) (hws : WellSortedFamily genSignature τ G)
+    (hdisj : DisjointFamily genSignature G) (hexh : ExhaustiveFamily genSignature τ G) :
+    EquivC (Location.single o τ) (familyConsumers o G) (discardStar o) :=
+  equivC_familyConsumers_discard_at isValue_genValue hne hws hdisj hexh
+
+/-- **IC2, G2′, proved** (generated; ledger G0.copoints, given S0.*; TFa record 7230024791 §1):
+`copoints`, which is `copoints_at` at the generated types, with their values `genValue`. The
+classification is `shape_of_coPoints` and `coPoints_of_shape`; up to `≃_c`, `∅` by `~E ⇒ ≃_c` and
+the families by η-ref (`equivC_familyConsumers_discard`). -/
+theorem copoints_holds : copoints := copoints_at genSignature isValue_genValue
+
+end EtaGen
 
 /-! ## Blank stars, and Lemma B's fixtures -/
 
