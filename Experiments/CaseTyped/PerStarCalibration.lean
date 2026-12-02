@@ -69,7 +69,9 @@ nothing. Generated here: nothing.
 (`rayRef_eq_rayAt`, `exists_of_starRayAt`), `CaseTyped.Grounding` (`ground_of_isValue`,
 `isValue_subst_of_closedSorted`, the sorted grounding), `CaseTyped.PointBiorthogonals`
 (`eq_unitTerm_of_isValue_one`) and `CaseTyped.Sorts` (`isValue_iff_inT_none`, `sortInhabited_gen`).
-It is a calibration module: no module imports it, and it imports no other calibration module.
+It is a calibration module: no proof module imports it, and it imports no other calibration module.
+`CaseTyped.OccurrenceCalibration`, a calibration module, imports it for
+`starJointRel_groundStar_iff`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

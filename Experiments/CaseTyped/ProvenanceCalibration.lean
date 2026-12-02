@@ -144,8 +144,8 @@ fixtures allows (as `CaseTyped.ErasureCalibration` imports `CaseTyped.TreeCalibr
 `CaseTyped.Members` (D1-a, `rcShaped_of_arrowSequent`), `CaseTyped.Realisation` (`groundSplit` and
 its lemmas), `CaseTyped.DeterminacyCriterion` (IC6 on R_c-shaped arrows, `caseArrow_functional`),
 `CaseTyped.ArrowRelations` (D1-b), `CaseTyped.ArrowPlacement` (the shape converse) and
-`CaseTyped.ChainExecutions`. It imports no other calibration module, and no proof or calibration
-module imports it.
+`CaseTyped.ChainExecutions`. It imports no other calibration module, and no proof module imports
+it; `CaseTyped.OccurrenceCalibration`, a calibration module, does, for `calCollapseGeneric`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
