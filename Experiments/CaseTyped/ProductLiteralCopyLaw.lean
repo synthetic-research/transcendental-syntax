@@ -628,6 +628,315 @@ theorem prodTwice_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInh
     rw [hc] at ha₁' ha₂'
     exact ⟨c, jointStar_nf ha₁' ha₂' ho₁ ho₂ u hv⟩
 
+/-- **A joint star of one star twice meets the diagonal** (support; ledger S0.H3c): the
+substitution `n ↦ n / 2` after `μ` identifies the two renamed copies of the star's variables, so
+the guard `pair(πθ₀, πθ₁)` becomes `pair(π, π)`. -/
+theorem JointStarNF.guard_meet (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    {k : Nat} {s : RawStar signature} (h : JointStarNF f k k s) :
+    ∃ (π G : Term signature) (α : Nat → Term signature) (p : Fin s.1),
+      (∃ p, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∧
+      s.2 p = LocalisedStellar.siteRay true (rootSite 5) G ∧ Term.subst α G = pairTerm π π := by
+  obtain ⟨π, t, π', t', θ₀, θ₁, μ, ⟨p₀, hp₀⟩, -, ⟨p₁, hp₁⟩, -, -, ⟨pG, -, hpG, -, -⟩, hμ₀, hμ₁⟩ := h
+  have hπ' : π' = π := by
+    obtain rfl := arrow_ray_unique hA hf hp₁ hp₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hp₁.symm.trans hp₀))).2.2
+  subst hπ'
+  let half : Nat → Term signature := fun n => .var (n / 2)
+  have h₀ : ∀ z, Term.subst (fun v => Term.subst half (μ v)) (θ₀ z) = .var z := fun z => by
+    rw [← SourceDualDescent.subst_subst, hμ₀]
+    show Term.var (2 * z / 2) = _
+    rw [show 2 * z / 2 = z by omega]
+  have h₁ : ∀ z, Term.subst (fun v => Term.subst half (μ v)) (θ₁ z) = .var z := fun z => by
+    rw [← SourceDualDescent.subst_subst, hμ₁]
+    show Term.var ((2 * z + 1) / 2) = _
+    rw [show (2 * z + 1) / 2 = z by omega]
+  refine ⟨π', _, fun v => Term.subst half (μ v), pG, ⟨p₁, hp₁⟩, hpG, ?_⟩
+  rw [subst_pairTerm, SourceDualDescent.subst_subst, SourceDualDescent.subst_subst,
+    show (fun z => Term.subst (fun v => Term.subst half (μ v)) (θ₀ z)) = Term.var from funext h₀,
+    show (fun z => Term.subst (fun v => Term.subst half (μ v)) (θ₁ z)) = Term.var from funext h₁,
+    Term.subst_var]
+
+/-- **Two stars of `f × f` with the joint normal form of one star twice are one** (support; ledger
+S0.H3c): both guards meet the diagonal at `pair(π, π)` (`JointStarNF.guard_meet`), so they unify,
+and `f × f`'s splits are well-shaped (`prodTwice_execution`). -/
+theorem jointStarNF_eq_of_splits (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    {F : RawConstellation signature} (hsp : SplitsWellShaped (prodLoc A B) F)
+    {c c' : F.Occurrence} {k : Nat} (h : JointStarNF f k k (F.starAt c))
+    (h' : JointStarNF f k k (F.starAt c')) : c = c' := by
+  refine Decidable.byContradiction fun hne => ?_
+  have hne' : c.val ≠ c'.val := fun e => hne (Subtype.ext e)
+  obtain ⟨π, G, α, p, hp, hpG, hα⟩ := h.guard_meet hA hf
+  obtain ⟨π₂, G', α', p', hp₂, hpG', hα'⟩ := h'.guard_meet hA hf
+  obtain ⟨q, hq⟩ := hp
+  obtain ⟨q', hq'⟩ := hp₂
+  have hππ : π₂ = π := by
+    obtain rfl := arrow_ray_unique hA hf hq' hq
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hq'.symm.trans hq))).2.2
+  subst hππ
+  have hFs : F c.val = some (F.starAt c) := (Option.some_get c.property).symm
+  have hFs' : F c'.val = some (F.starAt c') := (Option.some_get c'.property).symm
+  have hr : F.rayRef c.val p.val = some (LocalisedStellar.siteRay true (rootSite 5) G) := by
+    rw [rayRef_eq_rayAt hFs, starRayAt_val, hpG]
+  have hr' : F.rayRef c'.val p'.val = some (LocalisedStellar.siteRay true (rootSite 5) G') := by
+    rw [rayRef_eq_rayAt hFs', starRayAt_val, hpG']
+  have hct : (prodLoc A B).IsCaseTyped (rootSite 5) :=
+    ⟨.prod A A, .inl rfl, union_single_sortAt_left⟩
+  exact hsp.disjoint c.val c'.val (rootSite 5) ⟨hct, ⟨_, _, hr⟩, c'.val, hne'.symm, ⟨_, _, hr'⟩⟩
+    ⟨hct, ⟨_, _, hr'⟩, c.val, hne', ⟨_, _, hr⟩⟩ hne' p.val p'.val G G' hr hr'
+    ⟨α, α', hα.trans hα'.symm⟩
+
 end ProdTwiceNF
+
+/-! ## `(f × f) ∘ Diag_A`: the per-key normal form of every execution (the `Diag_A` class) -/
+
+/-- **The per-key normal form of a star of `(f × f) ∘ Diag_A`** (support; ledger S0.exec; DT report
+l. 58: "(f×f)∘Diag_A … with outputs pair(t_k, t̃_k)"; the review of #493, §3: "the Diag_A class (the
+guards' images identified, the fresh images kept apart)"; "in the pre-copy cut only guard-variable
+images are shared"): through the star `k` of `f`, with input payload `π` and output payload `t`,
+under two substitutions `σ` and `σ'`, one for each factor, that agree on the guard (`πσ = πσ'`) and
+keep every other variable's two images apart, `σ` a renaming (a left inverse `μ`), the star has the
+shape with the input `(0, [])` and the output `(3, [])`, and its rays are `+(0)(πσ)` and
+`−(3)(pair(tσ, tσ'))`: no pad survives. -/
+def DiagInNF (f : RawConstellation signature) (k : Nat) (e : RawStar signature) : Prop :=
+  ∃ (π t : Term signature) (σ σ' μ : Nat → Term signature),
+    (∃ p, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∧
+    (∃ q, f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∧
+    (∀ y, Term.subst μ (σ y) = .var y) ∧ Term.subst σ π = Term.subst σ' π ∧
+    (∀ x, ¬ π.HasVar x → σ x ≠ σ' x) ∧ StarShape (rootSite 0) [rootSite 3] e ∧
+    ∀ j, e.2 j = LocalisedStellar.siteRay true (rootSite 0) (Term.subst σ π) ∨
+      e.2 j = LocalisedStellar.siteRay false (rootSite 3)
+        (pairTerm (Term.subst σ t) (Term.subst σ' t))
+
+/-- **The `Diag_A` normal form passes to variants** (support; ledger S0.exec). -/
+theorem DiagInNF.of_variant {f : RawConstellation signature} {k : Nat}
+    {e e' : RawStar signature} (h : DiagInNF f k e') (hv : e.Variant e') : DiagInNF f k e := by
+  obtain ⟨π, t, σ, σ', μ, hp, hq, hμ, hσσ, hfresh, hsh, hcases⟩ := h
+  obtain ⟨e₀, ν, hν⟩ := hv
+  have back := variant_ray_eq hν
+  refine ⟨π, t, fun y => Term.rename ν.backward (σ y), fun y => Term.rename ν.backward (σ' y),
+    fun w => μ (ν.forward w), hp, hq, fun y => subst_inv_rename ν.symm hμ y, ?_,
+    fun x hx he => hfresh x hx (rename_perm_inj ν.symm he),
+    hsh.variant (RawStar.Variant.symm ⟨e₀, ν, hν⟩), fun j => ?_⟩
+  · have h' := congrArg (Term.rename ν.backward) hσσ
+    rwa [SourceDualDescent.rename_subst, SourceDualDescent.rename_subst] at h'
+  · rw [back]
+    rcases hcases (e₀.forward j) with h | h
+    · rw [h, LocalisedStellar.rename_siteRay, SourceDualDescent.rename_subst]
+      exact .inl rfl
+    · rw [h, LocalisedStellar.rename_siteRay, rename_pairTerm, SourceDualDescent.rename_subst,
+        SourceDualDescent.rename_subst]
+      exact .inr rfl
+
+section DiagIn
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **The `Diag_A` normal form names its star** (support; ledger S0.H3c): its input ray
+instantiates both guards. -/
+theorem DiagInNF.key_unique (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    {k k' : Nat} {e : RawStar signature} (h : DiagInNF f k e) (h' : DiagInNF f k' e) : k = k' := by
+  obtain ⟨π, t, σ, σ', μ, ⟨p, hp⟩, -, -, -, -, hsh, hcases⟩ := h
+  obtain ⟨π₂, t₂, ρ, ρ', μ₂, ⟨p', hp'⟩, -, -, -, -, -, hcases'⟩ := h'
+  obtain ⟨j, w, hj⟩ := hsh.input
+  have e₁ : w = Term.subst σ π := by
+    rcases hcases j with h | h <;> rw [hj] at h
+    · exact (LocalisedStellar.siteRay_inj h).2.2
+    · exact absurd (LocalisedStellar.siteRay_inj h).1 (by decide)
+  have e₂ : w = Term.subst ρ π₂ := by
+    rcases hcases' j with h | h <;> rw [hj] at h
+    · exact (LocalisedStellar.siteRay_inj h).2.2
+    · exact absurd (LocalisedStellar.siteRay_inj h).1 (by decide)
+  exact Decidable.byContradiction fun hne =>
+    arrow_guards_apart hA hf hne hp hp' ⟨σ, ρ, e₁.symm.trans e₂⟩
+
+/-- **A class of `(f × f) ∘ Diag_A` has the `Diag_A` normal form** (support; ledger S0.exec; the
+review of #493, §3), under every principal solution, for a star of `f × f` with the joint normal
+form of the stars `k` and `k'` of `f`: the line makes the guard `pair(πθ₀, π'θ₁)` equal to
+`pair(x, x)`, so the two guards have a common instance and `k' = k`; the solution `σ`, `σ'` of the
+two factors agrees on the guard. By principality, with the joint form's `μ` followed by `2z ↦ z` and
+`2z + 1 ↦ z` on the guard's variables, `z + 1` elsewhere: `σ` renames, and a variable outside the
+guard has distinct images (the review's "A variable permutation cannot identify the two fresh images
+that the pre-copy side separates"). The free rays are the star's output and `Diag_A`'s `+(0)(x)`. -/
+theorem diagIn_outputStar_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f) {F : RawConstellation signature}
+    (hJ : JointShape (rootSite 5) [rootSite 3] F) (hT : Typed S (prodLoc A B) F)
+    (hFne : ∃ c, Occurs F c) {δ : LinkDiagram (diagInCut a F) DualD} (hsat : δ.Saturated)
+    (l : (diagInChain hJ hT hFne).Line δ) (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {c : Nat} (hc : δ.map.vertex l.v₀ = 2 * c + 1) (hFc : (F c).isSome = true) {k k' : Nat}
+    (hn : JointStarNF f k k' (F.starAt ⟨c, hFc⟩)) :
+    k' = k ∧ DiagInNF f k (δ.outputStar u (cutSites (.negAtom a) (4, []) (5, []))) := by
+  obtain ⟨π, t, π', t', θ₀, θ₁, μ, ⟨p₀, hp₀⟩, ⟨q₀, hq₀⟩, ⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩, hsize, ha, hμ₀,
+    hμ₁⟩ := hn
+  obtain ⟨pG, qO, hpG, hqO, -⟩ := ha
+  have hFs : F c = some (F.starAt ⟨c, hFc⟩) := (Option.some_get hFc).symm
+  have hrG : F.rayRef c pG.val = some (LocalisedStellar.siteRay true (rootSite 5)
+      (pairTerm (Term.subst θ₀ π) (Term.subst θ₁ π'))) := by
+    rw [rayRef_eq_rayAt hFs, starRayAt_val, hpG]
+  have hrO : F.rayRef c qO.val = some (LocalisedStellar.siteRay false (rootSite 3)
+      (pairTerm (Term.subst θ₀ t) (Term.subst θ₁ t'))) := by
+    rw [rayRef_eq_rayAt hFs, starRayAt_val, hqO]
+  have hpq : pG.val ≠ qO.val := fun h => by
+    have h' := hrG
+    rw [h, hrO] at h'
+    exact absurd (LocalisedStellar.siteRay_inj (Option.some.inj h')).1 (by decide)
+  -- the star's two rays, its guard and its output
+  have hrays : ∀ p x, F.rayRef c p = some x →
+      (p = pG.val ∧ x = LocalisedStellar.siteRay true (rootSite 5)
+        (pairTerm (Term.subst θ₀ π) (Term.subst θ₁ π'))) ∨
+      (p = qO.val ∧ x = LocalisedStellar.siteRay false (rootSite 3)
+        (pairTerm (Term.subst θ₀ t) (Term.subst θ₁ t'))) := by
+    intro p x hx
+    have hlt := lt_of_rayRef hFs hx
+    have hG2 := pG.isLt
+    have hO2 := qO.isLt
+    rcases (show p = pG.val ∨ p = qO.val by omega) with rfl | rfl
+    · exact .inl ⟨rfl, Option.some.inj (hx.symm.trans hrG)⟩
+    · exact .inr ⟨rfl, Option.some.inj (hx.symm.trans hrO)⟩
+  -- the line makes the guard `pair(x, x)`
+  have hsol := (l.solves_iff hsat).mp (δ.solves_solutionAt u)
+  have hmeet := (hsol.1 pG.val _ (by rw [hc]; exact upChain_rPort_arrow.mpr hrG)).trans
+    (hsol.2 1 (pairTerm X X) (upChain_lPort_hub.mpr ⟨rfl, rfl⟩))
+  rw [subst_pairTerm, subst_pairTerm, SourceDualDescent.subst_subst,
+    SourceDualDescent.subst_subst] at hmeet
+  obtain ⟨hm₁, hm₂⟩ := pairTerm_inj hmeet
+  have hkk : k' = k := Decidable.byContradiction fun hne =>
+    arrow_guards_apart hA hf (Ne.symm hne) hp₀ hp₁ ⟨_, _, hm₁.trans hm₂.symm⟩
+  subst hkk
+  have hπ' : π' = π := by
+    obtain rfl := arrow_ray_unique hA hf hp₁ hp₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hp₁.symm.trans hp₀))).2.2
+  have ht' : t' = t := by
+    obtain rfl := arrow_ray_unique hA hf hq₁ hq₀
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hq₁.symm.trans hq₀))).2.2
+  subst hπ' ht'
+  -- principality: `μ`, then the two copies identified on the guard, kept apart elsewhere
+  let κ' : Nat → Term signature := fun n =>
+    if n % 2 = 0 then .var (n / 2) else if n / 2 ∈ π'.varList then .var (n / 2)
+      else .var (n / 2 + 1)
+  let ξ : Fin δ.graph.vertexCount → Nat → Term signature := fun w =>
+    if w = l.v₀ then (fun v => Term.subst κ' (μ v)) else if w = l.v₂ then (fun _ => π')
+      else fun _ => pairTerm π' π'
+  have hξ₀ : ξ l.v₀ = fun v => Term.subst κ' (μ v) := ite_eq_left rfl
+  have hξ₂ : ξ l.v₂ = fun _ => π' := by
+    show (if l.v₂ = l.v₀ then _ else if l.v₂ = l.v₂ then _ else _) = _
+    rw [ite_eq_right l.v₀_ne_v₂.symm, ite_eq_left rfl]
+  have hξ₁ : ξ l.v₁ = fun _ => pairTerm π' π' := by
+    show (if l.v₁ = l.v₀ then _ else if l.v₁ = l.v₂ then _ else _) = _
+    rw [ite_eq_right l.v₀_ne_v₁.symm, ite_eq_right l.v₁_ne_v₂]
+  have hθ₀ : ∀ z, Term.subst (ξ l.v₀) (θ₀ z) = .var z := fun z => by
+    rw [hξ₀, ← SourceDualDescent.subst_subst, hμ₀]
+    show (if 2 * z % 2 = 0 then Term.var (2 * z / 2) else _) = _
+    rw [ite_eq_left (by omega), show 2 * z / 2 = z by omega]
+  have hθ₁ : ∀ z, Term.subst (ξ l.v₀) (θ₁ z) =
+      if z ∈ π'.varList then .var z else .var (z + 1) := fun z => by
+    rw [hξ₀, ← SourceDualDescent.subst_subst, hμ₁]
+    show (if (2 * z + 1) % 2 = 0 then Term.var ((2 * z + 1) / 2) else
+      if (2 * z + 1) / 2 ∈ π'.varList then Term.var ((2 * z + 1) / 2)
+        else Term.var ((2 * z + 1) / 2 + 1)) = _
+    rw [ite_eq_right (by omega), show (2 * z + 1) / 2 = z by omega]
+  have hfix₀ : Term.subst (fun z => Term.subst (ξ l.v₀) (θ₀ z)) π' = π' :=
+    (Term.subst_congr_hasVar _ Term.var fun y _ => hθ₀ y).trans (Term.subst_var π')
+  have hfix₁ : Term.subst (fun z => Term.subst (ξ l.v₀) (θ₁ z)) π' = π' := by
+    refine (Term.subst_congr_hasVar _ Term.var fun y hy => ?_).trans (Term.subst_var π')
+    rw [hθ₁, ite_eq_left (Term.mem_varList hy)]
+  have hsolξ : δ.Solves ξ := by
+    refine (l.solves_iff hsat).mpr ⟨fun p x hR => ?_, fun q x hL => ?_⟩
+    · rw [hc] at hR
+      rcases hrays p _ (upChain_rPort_arrow.mp hR) with ⟨-, he⟩ | ⟨-, he⟩
+      · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
+        rw [subst_pairTerm, SourceDualDescent.subst_subst, SourceDualDescent.subst_subst, hfix₀,
+          hfix₁, hξ₁]
+        rfl
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+      rw [hξ₁, hξ₂, subst_pairTerm]
+      rfl
+  obtain ⟨μ₃, hμ₃⟩ := δ.exists_eq_subst_solutionAt u hsolξ
+  have hinv : ∀ w, Term.subst μ₃ (Term.subst (δ.solutionAt u l.v₀) w) = Term.subst (ξ l.v₀) w :=
+    fun w => by
+      rw [SourceDualDescent.subst_subst]
+      exact Term.subst_congr_hasVar _ _ fun y _ => (hμ₃ l.v₀ y).symm
+  refine ⟨rfl, π', t', fun z => Term.subst (δ.solutionAt u l.v₀) (θ₀ z),
+    fun z => Term.subst (δ.solutionAt u l.v₀) (θ₁ z), μ₃, ⟨p₀, hp₀⟩, ⟨q₀, hq₀⟩,
+    fun z => (hinv (θ₀ z)).trans (hθ₀ z), hm₁.trans hm₂.symm, fun x hx he => ?_,
+    diagIn_starShape O K hinh hJ hT hFne hsat l u, fun j => ?_⟩
+  · have h₂ := (hinv (θ₁ x)).trans (hθ₁ x)
+    rw [ite_eq_right (fun hm => hx (Term.hasVar_of_mem_varList hm))] at h₂
+    have h₁ := (hinv (θ₀ x)).trans (hθ₀ x)
+    have := Term.var.inj (h₁.symm.trans ((congrArg (Term.subst μ₃) he).trans h₂))
+    omega
+  · rcases l.outputStar_rays (diagInSorted hinh hJ hT hFne) O K hinh hsat u j with
+      ⟨p, x, hx, he, -⟩ | ⟨p, x, hx, he⟩
+    · rw [hc] at hx
+      obtain ⟨hx, hnot⟩ := upChain_free₀.mp hx
+      rcases hrays p x hx with ⟨-, rfl⟩ | ⟨-, rfl⟩
+      · exact absurd rfl (hnot _)
+      · rw [he, LocalisedStellar.subst_siteRay, subst_pairTerm, SourceDualDescent.subst_subst,
+          SourceDualDescent.subst_subst]
+        exact .inr rfl
+    · obtain ⟨-, rfl⟩ := upChain_freeHub.mp hx
+      rw [he, LocalisedStellar.subst_siteRay]
+      exact .inl (congrArg _ hm₁.symm)
+
+/-- **Every execution of `(f × f) ∘ Diag_A` has the `Diag_A` per-key normal form, for every
+`f × f`** (support; ledger S0.exec; the review of #493, §2 and §3: "Only the subsequent diagonal
+cut restricts to equal keys by disjointness"): for every representative and principal solution
+that `IsExecution` admits, each star has the normal form of one star of `f`; two stars with the
+normal form of one star of `f` are one, their stars of `f × f` being one (`jointStarNF_eq_of_splits`);
+and every star of `f` has a star of the execution in its normal form, through the star of `f × f`
+that pairs it with itself. -/
+theorem diagIn_execution_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {F : RawConstellation signature}
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
+    {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E) :
+    (∀ o, ∃ k, DiagInNF f k (E.starAt o)) ∧
+      (∀ o o' k, DiagInNF f k (E.starAt o) → DiagInNF f k (E.starAt o') → o = o') ∧
+      ∀ k, Occurs f k → ∃ o, DiagInNF f k (E.starAt o) := by
+  obtain ⟨hJ, hU, hsp, hFne, -⟩ := prodTwice_execution O K hinh hA hB hf hne hF
+  obtain ⟨nF₁, nF₂⟩ := prodTwice_nf O K hinh hA hB hf hne hF
+  let H := diagInChain (a := a) hJ hU.1 hFne
+  let P : Nat → RawStar signature → Prop := fun n s => ∃ (c : F.Occurrence) (k : Nat),
+    n = 2 * c.val + 1 ∧ JointStarNF f k k (F.starAt c) ∧ DiagInNF f k s
+  obtain ⟨key, hinj, hP, hon⟩ := H.execution_keys hE P
+    (fun δ l u hδ => by
+      obtain ⟨c, hc, hFc⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+      obtain ⟨k, k', hn⟩ := nF₁ ⟨c, hFc⟩
+      obtain ⟨hkk, hd⟩ := diagIn_outputStar_nf O K hinh hA hf hJ hU.1 hFne hδ.2 l u hc hFc hn
+      rw [hkk] at hn
+      exact ⟨⟨c, hFc⟩, k, hc, hn, hd⟩)
+    (fun n s s' hv ⟨c, k, hn, hj, hd⟩ => ⟨c, k, hn, hj, hd.of_variant hv⟩)
+  refine ⟨fun o => ?_, fun o o' k h h' => ?_, fun k hk => ?_⟩
+  · obtain ⟨-, -, c, k, -, -, hd⟩ := hP o
+    exact ⟨k, hd⟩
+  · obtain ⟨-, -, c, k₁, h₁, hj₁, hd₁⟩ := hP o
+    obtain ⟨-, -, c', k₂, h₂, hj₂, hd₂⟩ := hP o'
+    obtain rfl := hd₁.key_unique hA hf h
+    obtain rfl := hd₂.key_unique hA hf h'
+    obtain rfl := jointStarNF_eq_of_splits hA hf hsp hj₁ hj₂
+    exact hinj o o' (h₁.trans h₂.symm)
+  · obtain ⟨c, hc⟩ := nF₂ k k hk hk
+    obtain ⟨π, G, α, pG, -, hpG, hα⟩ := hc.guard_meet hA hf
+    have hFs : F c.val = some (F.starAt c) := (Option.some_get c.property).symm
+    have hrG : F.rayRef c.val pG.val = some (LocalisedStellar.siteRay true (rootSite 5) G) := by
+      rw [rayRef_eq_rayAt hFs, starRayAt_val, hpG]
+    have hθ : ∃ θ, H.C.ChainSolves θ (H.key (2 * c.val + 1)) :=
+      H.exists_chainSolves_key (upCut_isSome_arrow c.property) (upSlot_arrow (by omega))
+        (α := α) (β := fun _ => π) fun p x q y hR hL => by
+          have hR' := upChain_rPort_arrow.mp hR
+          obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
+          rw [hJ.payload_eq hR' hrG, hα, subst_pairTerm]
+          rfl
+    obtain ⟨o, ho⟩ := hon (2 * c.val + 1) (upCut_isSome_arrow c.property) (upSlot_arrow (by omega))
+      hθ
+    obtain ⟨-, -, c', k', hk', hj', hd'⟩ := hP o
+    rw [ho] at hk'
+    obtain rfl : c' = c := Subtype.ext (by omega)
+    obtain ⟨rfl, -⟩ := hj'.key_unique hA hf hc
+    exact ⟨o, hd'⟩
+
+end DiagIn
 
 end TranscendentalSyntax.MLL.CaseTyped
