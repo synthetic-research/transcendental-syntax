@@ -648,4 +648,555 @@ def sumFormulaNatNat : Prop :=
           ((∃ y, t = .var y) ∧ (∀ n, CoversValue natSignature G (numeral n)) ∧
             ∀ n, CoversValue natSignature H (numeral n)))
 
+/-! ## Item 6: the structure of `M_c^N` -/
+
+/-- **`f : A → B` and `g : B → A` are inverse case-defined arrows, up to `≃_c`** (support; ledger
+G3.PM; IK report l. 337–338, the composites of `[z, s]` and `u` against the identities): both are
+case-defined, and every composite `g ∘ f` and every composite `f ∘ g` is `≃_c` to the identity
+`[+i(x), −o(x)]` (`CaseTyped.Fixtures.idArrow`). The targets that use it assume `HMGU`, under which
+the composites exist (`compositionExecutionsNat`). -/
+def IsoArrows (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat)
+    (f g : RawConstellation signature) : Prop :=
+  CaseArrow κ a b f ∧ CaseArrow κ b a g ∧
+    (∀ E, CompositeExecution b f g E → EquivC (arrowLocation κ a a) E CaseTyped.Fixtures.idArrow) ∧
+    ∀ E, CompositeExecution a g f E → EquivC (arrowLocation κ b b) E CaseTyped.Fixtures.idArrow
+
+/-- **`[z, s] : 1 + N → N` is an isomorphism, with inverse `u`** (target; ledger G3.PM; IK report
+l. 89: "[z, s] : 1 + N → N is an isomorphism. Its inverse is u = [0 ↦ inl ⋆ | s(x) ↦ inr x], and
+both composites are checked by execution"; ll. 336–338; VIK report l. 31 and l. 190; IK record
+7238107856 §1, "This is Lambek's condition"). -/
+def foldIsIso : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a n : Nat),
+    κ a = some (.sum .one sortNat) → κ n = some sortNat →
+      IsoArrows κ a n (foldArrow (rootSite 0) (rootSite 1)) (unfoldArrow (rootSite 0) (rootSite 1))
+
+/-- **`F + N ≅ N` for every finite `F`, and `N × 2 ≅ N + N`** (target; ledger G3.PM; IK report
+l. 83 and l. 319: "1 + N ≅ F + N ≅ N, and N × 2 ≅ N + N"; VIK report l. 191, executed for 1 + N,
+3 + N and N × 2 ≅ N + N). -/
+def isomorphicNatSums : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort natSignature.Base)),
+    (∀ (a n : Nat) (F : CaseSort natSignature.Base), FiniteSort natSignature F →
+      κ a = some (.sum F sortNat) → κ n = some sortNat → ∃ f g, IsoArrows κ a n f g) ∧
+    ∀ a b : Nat, κ a = some (.prod sortNat sortTwo) → κ b = some (.sum sortNat sortNat) →
+      ∃ f g, IsoArrows κ a b f g
+
+/-- **`N + N ≇ N` and `N × N ≇ N`** (target; ledger G3.PM; IK report l. 83 and ll. 320–321: "N + N
+≇ N: an injective PM map N → N has cofinite image, and two cofinite images meet; N × N ≇ N: the
+image of N has O(M) points of size ≤ M"; VIK report ll. 93–94). -/
+def notIsomorphicNat : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a n : Nat), κ n = some sortNat →
+    (κ a = some (.sum sortNat sortNat) → ¬ ∃ f g, IsoArrows κ a n f g) ∧
+      (κ a = some (.prod sortNat sortNat) → ¬ ∃ f g, IsoArrows κ a n f g)
+
+/-- **Products** (target; ledger G3.PM; IK report ll. 329–334: "A × B is a product, with π_i and
+⟨f, g⟩ the joint refinement … existence by membership (A1); β by execution …; uniqueness by S"; VIK
+report l. 31 and l. 183; TFb's R7, the joint refinement, as `IsJointRefinement`): at every types
+`A`, `B`, `C` of `M_c^N`, the projections `π₁ = [+i(pair(x, y)), −o(x)]` and `π₂` are case-defined;
+for case-defined `f : C → A` and `g : C → B` a joint refinement `h = ⟨f, g⟩` exists, every one is a
+case-defined arrow `C → A × B` with `π₁ ∘ h ≃_c f` and `π₂ ∘ h ≃_c g`, and every case-defined
+`k : C → A × B` with some composites `π₁ ∘ k ≃_c f` and `π₂ ∘ k ≃_c g` is `≃_c` to `h`. -/
+def productsNat : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b c p : Nat)
+    (A B C : CaseSort natSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    κ p = some (.prod A B) →
+    CaseArrow κ p a (projFirstStar (rootSite 0) (rootSite 1)) ∧
+      CaseArrow κ p b (projSecondStar (rootSite 0) (rootSite 1)) ∧
+      ∀ f g, CaseArrow κ c a f → CaseArrow κ c b g →
+        (∃ h, IsJointRefinement (rootSite 0) (rootSite 1) (rootSite 1) (rootSite 1) f g h) ∧
+        ∀ h, IsJointRefinement (rootSite 0) (rootSite 1) (rootSite 1) (rootSite 1) f g h →
+          CaseArrow κ c p h ∧
+          (∀ E, CompositeExecution p h (projFirstStar (rootSite 0) (rootSite 1)) E →
+            EquivC (arrowLocation κ c a) E f) ∧
+          (∀ E, CompositeExecution p h (projSecondStar (rootSite 0) (rootSite 1)) E →
+            EquivC (arrowLocation κ c b) E g) ∧
+          ∀ k, CaseArrow κ c p k →
+            (∃ E, CompositeExecution p k (projFirstStar (rootSite 0) (rootSite 1)) E ∧
+              EquivC (arrowLocation κ c a) E f) →
+            (∃ E, CompositeExecution p k (projSecondStar (rootSite 0) (rootSite 1)) E ∧
+              EquivC (arrowLocation κ c b) E g) →
+            EquivC (arrowLocation κ c p) k h
+
+/-- **Coproducts** (target; ledger G3.PM; IK report l. 331 and l. 334: "A + B is a coproduct, with
+[f, g] … β by execution ([f, g]∘inl ~ps f …); uniqueness by S"; VIK report l. 183): the injections
+`ι₁ = [+i(x), −o(inl x)]` and `ι₂`, written out, are case-defined, and for case-defined
+`f : A → C` and `g : B → C` there is a case-defined `h : A + B → C` with `h ∘ ι₁ ≃_c f` and
+`h ∘ ι₂ ≃_c g`, unique up to `≃_c`. The mediating arrow is quantified, not given as syntax:
+copairing is P1's supplied syntax (S1.syntax), which the base does not define. -/
+def coproductsNat : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b c s : Nat)
+    (A B C : CaseSort natSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    κ s = some (.sum A B) → ∀ ι₁ ι₂ : RawConstellation signature,
+    ι₁ = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) (inlTerm X)]] →
+    ι₂ = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) (inrTerm X)]] →
+    CaseArrow κ a s ι₁ ∧ CaseArrow κ b s ι₂ ∧
+      ∀ f g, CaseArrow κ a c f → CaseArrow κ b c g →
+        ∃ h, CaseArrow κ s c h ∧
+          (∀ E, CompositeExecution s ι₁ h E → EquivC (arrowLocation κ a c) E f) ∧
+          (∀ E, CompositeExecution s ι₂ h E → EquivC (arrowLocation κ b c) E g) ∧
+          ∀ k, CaseArrow κ s c k →
+            (∃ E, CompositeExecution s ι₁ k E ∧ EquivC (arrowLocation κ a c) E f) →
+            (∃ E, CompositeExecution s ι₂ k E ∧ EquivC (arrowLocation κ b c) E g) →
+            EquivC (arrowLocation κ s c) k h
+
+/-- **`1` is terminal** (target; ledger G3.PM; IK report l. 88 and l. 332; VIK report l. 183; DG
+record 7283809000 §1.2, l. 66, "!_A = [+i(x), −o(⋆)] is a pad-free PM arrow"): `!_A`, written out,
+is a case-defined arrow `A → 1`, and every case-defined arrow `A → 1` is `≃_c` to it. -/
+def terminalNat : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a u : Nat) (A : CaseSort natSignature.Base),
+    κ a = some A → κ u = some .one → ∀ bang : RawConstellation signature,
+    bang = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) unitTerm]] →
+    CaseArrow κ a u bang ∧ ∀ f, CaseArrow κ a u f → EquivC (arrowLocation κ a u) f bang
+
+/-- **`M_c^N` is distributive** (target; ledger G3.PM; IK report l. 88 and l. 333, "the category is
+distributive"; VIK report l. 184, "Distributivity: the inverse map is PM", and l. 191, "N × (2 + N)
+≅ N × 2 + N × N … checked exactly"): the canonical arrow `A × B + A × C → A × (B + C)`, given by its
+relation, has a case-defined presentation with a case-defined inverse up to `≃_c`. -/
+def distributiveNat : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (d e : Nat)
+    (A B C : CaseSort natSignature.Base), κ d = some (.sum (.prod A B) (.prod A C)) →
+    κ e = some (.prod A (.sum B C)) →
+    ∃ f g, IsoArrows κ d e f g ∧
+      ∀ x y, ArrowRel natSignature (arrowLocation κ d e) (rootSite 0) (rootSite 1) f x y ↔
+        (∃ u v, IsValue natSignature A u ∧ IsValue natSignature B v ∧
+          x = inlTerm (pairTerm u v) ∧ y = pairTerm u (inlTerm v)) ∨
+        ∃ u w, IsValue natSignature A u ∧ IsValue natSignature C w ∧
+          x = inrTerm (pairTerm u w) ∧ y = pairTerm u (inrTerm w)
+
+/-- **`I` is an initial object of `M_c^N`** (support; ledger G3.noinit): from `I` to every type, at
+every assignment of atoms, there is a case-defined arrow, and it is unique up to `≃_c`. -/
+def IsInitialType (I : CaseSort natSignature.Base) : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (i b : Nat) (B : CaseSort natSignature.Base),
+    κ i = some I → κ b = some B →
+      ∃ f, CaseArrow κ i b f ∧ ∀ g, CaseArrow κ i b g → EquivC (arrowLocation κ i b) g f
+
+/-- **`M_c^N` has no initial object** (target; ledger G3.noinit; IK report l. 90: "Obstruction: there
+is no initial object"; l. 335: "Every type has a closed value, and const a ≄_c const b : I → 2";
+VIK report l. 185; the synthesis's §4, 7240184179 l. 74, "the absence of an initial object"). -/
+def noInitialObject : Prop := ∀ I : CaseSort natSignature.Base, ¬ IsInitialType I
+
+/-- **`P` holds of at least `m` distinct terms** (support; ledger G3.PM), a fibre size in
+`{0, 1, …, ℵ₀}` read by its finite lower bounds. -/
+def HasAtLeast (m : Nat) (P : Term signature → Prop) : Prop :=
+  ∃ l : List (Term signature), l.length = m ∧ l.Nodup ∧ ∀ v ∈ l, P v
+
+/-- **Display maps over N have eventually constant fibres** (target; ledger G3.PM; IK report l. 98
+and Proposition K4.4, ll. 380–382: "Every display map p : E → N has eventually constant fibre sizes,
+in {0, 1, …, ℵ₀}"; VIK report l. 35, "Eventually constant fibre sizes: confirmed", with its repair
+of the decomposition, ll. 258–263): for every case-defined arrow `p : E → N` there is `K` from
+which every fibre has the size of the fibre over `K`. VIK's repaired decomposition `E ≅ E_{<K} + N ×
+F`, with its empty cases, is not stated; nor its corollary that `Fin(n + 1)` and `Fin(2ⁿ)` have no
+display map. -/
+def displayFibresEventuallyConstant : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (e n : Nat) (E : CaseSort natSignature.Base),
+    κ e = some E → κ n = some sortNat → ∀ p, CaseArrow κ e n p →
+      ∃ K, ∀ k, K ≤ k → ∀ m,
+        HasAtLeast m (fun v =>
+          ArrowRel natSignature (arrowLocation κ e n) (rootSite 0) (rootSite 1) p v (numeral k)) ↔
+        HasAtLeast m (fun v =>
+          ArrowRel natSignature (arrowLocation κ e n) (rootSite 0) (rootSite 1) p v (numeral K))
+
+/-- **(S-N2) is well defined** (target; ledger G3.PM; IK report l. 377: "It is unique up to ~ps, by
+the term lemma"; VIK report ll. 205–207: "The least good depth is upward closed, and at depth ≥ C
+every cell lies in one guard. So (S-N2) is well defined and depends only on f̄"): for case-defined
+arrows of `M_c^N`,
+- every arrow has a canonical depth-grid presentation;
+- the good depths of an arrow are upward closed;
+- `≃_c` arrows have the same canonical presentation, on the nose: the cells' variables are named by
+  position (`gridCells`), so the term lemma leaves no renaming.
+Strict comprehension, its use (IK's K4.3), waits for TS's Theorem 4 in the base. -/
+def canonicalGridFormWellDefined : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base),
+    κ a = some A → κ b = some B →
+    (∀ f, CaseArrow κ a b f →
+      ∃ Φ, IsCanonicalGridForm (arrowLocation κ a b) (rootSite 0) (rootSite 1) A B f Φ) ∧
+    (∀ f d d', CaseArrow κ a b f →
+      GoodDepth (arrowLocation κ a b) (rootSite 0) (rootSite 1) A B d f → d ≤ d' →
+      GoodDepth (arrowLocation κ a b) (rootSite 0) (rootSite 1) A B d' f) ∧
+    ∀ f g Φ Ψ, CaseArrow κ a b f → CaseArrow κ a b g → EquivC (arrowLocation κ a b) f g →
+      IsCanonicalGridForm (arrowLocation κ a b) (rootSite 0) (rootSite 1) A B f Φ →
+      IsCanonicalGridForm (arrowLocation κ a b) (rootSite 0) (rootSite 1) A B g Ψ → Φ = Ψ
+
+/-! ## Item 7: parity is no fold -/
+
+/-- **The closed value `a = inl ⋆` of `2`** (support; ledger G3.noinit; DG record 7283809000 l. 40,
+"2 := 1 + 1, whose closed values the records write a and b"). -/
+def valueA : Term signature := inlTerm unitTerm
+
+/-- **The closed value `b = inr ⋆` of `2`** (support; ledger G3.noinit). -/
+def valueB : Term signature := inrTerm unitTerm
+
+/-- **The graph of parity** `n ↦ a` for even `n`, `b` for odd `n` (support; ledger G3.noinit; IK
+report l. 103: "For (2, a, not), the mediating map would be parity"). -/
+def parityGraph (x y : Term signature) : Prop :=
+  ∃ n, x = numeral n ∧ y = if n % 2 = 0 then valueA else valueB
+
+/-- **Parity is no fold: no member of `⊢ N^⊥, 2` computes it** (target; ledger G3.noinit; IK report
+§1.8, K5.1, ll. 404–407: "Suppose h ∈ M_c^N(N, 2) and h∘[z, s] ≃_c [a, not]∘(1+h). By S, h̄(0) = a and
+h̄(n+1) = not h̄(n), so h̄ is parity. But h̄ is eventually constant (A2). Contradiction"; ll.
+409–412: "The failure persists among all members, read as relations … So no member is the
+mediator"; l. 232–235, D1-c's realisation clause, false at N; VIK report l. 37 and §1.7; SC's R8):
+the relation of a member of `⊢ N^⊥, 2`, R_c-admissible or not, is never parity's graph. Stated on
+the relation: the algebra equation `h ∘ [z, s] ≃_c [a, not] ∘ (1 + h)` needs the copairing and
+`1 + h` as syntax (P1's S1.syntax), which the base does not define, and by Result S
+(`separationNat`) it says exactly that `R_h` is parity's graph. -/
+def parityNoMember : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
+    κ t = some sortTwo → ∀ h, arrowSequent κ n t h →
+      ¬ ∀ x y, ArrowRel natSignature (arrowLocation κ n t) (rootSite 0) (rootSite 1) h x y ↔
+        parityGraph x y
+
+/-! ## Item 8: `T_fix` and Theorem U's reduction, stated without C1's notions -/
+
+/-- **IK's cyclic test `T_fix = [−i(x), +o(x)] ⊎ []`** (support; ledger G3.U; IK report l. 239), at
+`i = (0, [])` and `o = (1, [])`. -/
+def tFixTest : RawConstellation signature :=
+  RawConstellation.ofList [listStar [LocalisedStellar.siteRay false (rootSite 0) X,
+    LocalisedStellar.siteRay true (rootSite 1) X], blankStar]
+
+/-- **`R` has a closed walk**, a periodic orbit when `R` is a function (support; ledger G3.U; IK
+report l. 240; VIK report l. 151, "an n-sheet cover is correct iff c_{j+1} = f̄(c_j) closes"). -/
+def HasClosedWalk (R : Term signature → Term signature → Prop) : Prop :=
+  ∃ (n : Nat) (w : Nat → Term signature), 0 < n ∧ (∀ i, i < n → R (w i) (w (i + 1))) ∧ w n = w 0
+
+/-- **`T_fix` passes exactly the arrows with no periodic orbit** (target; ledger G3.U; IK report
+§1.3, ll. 239–243: "T_fix passes f iff f has no periodic orbit. succ and n+2 pass it. id, pred, a
+constant and a 2-cycle fail it. On a finite type every endomap has a periodic orbit, so T_fix fails
+them all. The verdict still depends only on the graph, as D1-b says"; VIK report l. 30 and §1.4,
+ll. 148–152, re-derived): at `{i : N, o : N}`, for case-defined `f : N → N`. Stated with the base's
+pole and relations only; its proof needs C1, the cyclic components (covers of the `f`–`X` 2-cycle,
+H's (P1)), which are not on main. -/
+def tFixVerdict : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a : Nat), κ a = some sortNat →
+    ∀ f, CaseArrow κ a a f →
+      (PSh (arrowLocation κ a a) f tFixTest ↔
+        ¬ HasClosedWalk (ArrowRel natSignature (arrowLocation κ a a) (rootSite 0) (rootSite 1) f))
+
+/-- **An instruction of a two-counter machine** (support; ledger G3.U; VIK report l. 163, "M is a
+deterministic 2-counter machine"): increment a counter and go to `next`; or, if the counter is
+`0`, go to `ifZero`, and otherwise decrement it and go to `ifPos`. `second` picks the counter. -/
+inductive CounterInstr where
+  /-- Increment the counter, then go to `next`. -/
+  | inc (second : Bool) (next : Nat)
+  /-- Test the counter: `ifZero` if it is `0`, else decrement and `ifPos`. -/
+  | dec (second : Bool) (ifZero ifPos : Nat)
+
+/-- **A deterministic two-counter machine** (support; ledger G3.U; VIK report l. 163): states
+`0, …, halt`, `0` initial and `halt` halting, with an instruction at each other state. -/
+structure CounterMachine where
+  /-- The halting state; the states are `0, …, halt`. -/
+  halt : Nat
+  /-- The instruction of each state below `halt`. -/
+  instr : Nat → CounterInstr
+
+/-- **The machine's instructions name states** (support; ledger G3.U): every target is at most
+`halt`. -/
+def CounterMachine.WellFormed (M : CounterMachine) : Prop :=
+  ∀ q, q < M.halt → match M.instr q with
+    | .inc _ q' => q' ≤ M.halt
+    | .dec _ q₀ q₁ => q₀ ≤ M.halt ∧ q₁ ≤ M.halt
+
+/-- **One step of the machine** on a configuration `(state, first counter, second counter)`
+(support; ledger G3.U); the halting state does not move. -/
+def CounterMachine.step (M : CounterMachine) (c : Nat × Nat × Nat) : Nat × Nat × Nat :=
+  if c.1 < M.halt then
+    match M.instr c.1 with
+    | .inc false q' => (q', c.2.1 + 1, c.2.2)
+    | .inc true q' => (q', c.2.1, c.2.2 + 1)
+    | .dec false q₀ q₁ => if c.2.1 = 0 then (q₀, c.2.1, c.2.2) else (q₁, c.2.1 - 1, c.2.2)
+    | .dec true q₀ q₁ => if c.2.2 = 0 then (q₀, c.2.1, c.2.2) else (q₁, c.2.1, c.2.2 - 1)
+  else c
+
+/-- **The machine's run from `(0, 0, 0)`** (support; ledger G3.U). -/
+def CounterMachine.run (M : CounterMachine) : Nat → Nat × Nat × Nat
+  | 0 => (0, 0, 0)
+  | n + 1 => M.step (M.run n)
+
+/-- **The machine halts from `(0, 0, 0)`** (support; ledger G3.U; VIK report l. 168). -/
+def CounterMachine.Halts (M : CounterMachine) : Prop := ∃ n, (M.run n).1 = M.halt
+
+/-- **`Q̂`, the states `0, …, h` as a type**, a sum of `h + 1` copies of `1` (support; ledger G3.U;
+VIK report l. 163, "Q̂ a finite sum of copies of 1"). -/
+def stateSort : Nat → CaseSort natSignature.Base
+  | 0 => .one
+  | h + 1 => .sum .one (stateSort h)
+
+/-- **The closed value of state `q` in `stateSort h`** (support; ledger G3.U). -/
+def stateTerm : Nat → Nat → Term signature
+  | 0, _ => unitTerm
+  | _ + 1, 0 => inlTerm unitTerm
+  | h + 1, q + 1 => inrTerm (stateTerm h q)
+
+/-- **VIK's type `τ = Q̂ × (N × (N × N))`** (support; ledger G3.U; VIK report l. 163): a state, the
+two counters and a time counter. -/
+def machineSort (h : Nat) : CaseSort natSignature.Base :=
+  .prod (stateSort h) (.prod sortNat (.prod sortNat sortNat))
+
+/-- **A configuration term** `pair(q̂, pair(c₁, pair(c₂, t)))` (support; ledger G3.U). -/
+def configTerm (h q : Nat) (c₁ c₂ t : Term signature) : Term signature :=
+  pairTerm (stateTerm h q) (pairTerm c₁ (pairTerm c₂ t))
+
+/-- **The star `[+i(π), −o(t)]`** (support; ledger G3.U). -/
+def twoRayStar (i o : StableSite) (π t : Term signature) : RawStar signature :=
+  listStar [LocalisedStellar.siteRay true i π, LocalisedStellar.siteRay false o t]
+
+/-- **The stars of `f_M` at state `q`** (support; ledger G3.U; VIK report l. 164: "f_M performs M's
+step and increments a time counter t"): one star for an increment, two for a test (the counter
+`0`, or `s(x)`), each adding `s` to the time counter; at the halting state the configuration
+stays, the time counter still rising. -/
+def machineStars (M : CounterMachine) (i o : StableSite) (q : Nat) : List (RawStar signature) :=
+  let h := M.halt
+  let x : Term signature := .var 0
+  let y : Term signature := .var 1
+  let t : Term signature := .var 2
+  if q < h then
+    match M.instr q with
+    | .inc false q' =>
+        [twoRayStar i o (configTerm h q x y t) (configTerm h q' (succTerm x) y (succTerm t))]
+    | .inc true q' =>
+        [twoRayStar i o (configTerm h q x y t) (configTerm h q' x (succTerm y) (succTerm t))]
+    | .dec false q₀ q₁ =>
+        [twoRayStar i o (configTerm h q zeroTerm y t) (configTerm h q₀ zeroTerm y (succTerm t)),
+          twoRayStar i o (configTerm h q (succTerm x) y t) (configTerm h q₁ x y (succTerm t))]
+    | .dec true q₀ q₁ =>
+        [twoRayStar i o (configTerm h q x zeroTerm t) (configTerm h q₀ x zeroTerm (succTerm t)),
+          twoRayStar i o (configTerm h q x (succTerm y) t) (configTerm h q₁ x y (succTerm t))]
+  else [twoRayStar i o (configTerm h q x y t) (configTerm h q x y (succTerm t))]
+
+/-- **VIK's arrow `f_M : τ → τ`** (support; ledger G3.U; VIK report l. 164: "It is exhaustive,
+disjoint, linear and determinate, so it is an arrow of M_c^N"): the stars of every state. -/
+def machineArrow (M : CounterMachine) (i o : StableSite) : RawConstellation signature :=
+  RawConstellation.ofList ((List.range (M.halt + 1)).flatMap (machineStars M i o))
+
+/-- **VIK's test `T_M = X_M ⊎ []`** (support; ledger G3.U; VIK report ll. 165–167: "X_M is a test
+split at o: the identity alternative [+o(pair(q̂, w)), −i(pair(q̂, w))] for each non-halting q; the
+reset alternative [+o(pair(ĥ, w′)), −i(c₀)], with c₀ = (q₀, 0, 0, 0)"), `w` of sort
+`N × (N × N)`. -/
+def machineTest (M : CounterMachine) (i o : StableSite) : RawConstellation signature :=
+  RawConstellation.ofList (((List.range M.halt).map fun q =>
+      listStar [LocalisedStellar.siteRay true o (pairTerm (stateTerm M.halt q) X),
+        LocalisedStellar.siteRay false i (pairTerm (stateTerm M.halt q) X)]) ++
+    [listStar [LocalisedStellar.siteRay true o (pairTerm (stateTerm M.halt M.halt) X),
+        LocalisedStellar.siteRay false i (configTerm M.halt 0 zeroTerm zeroTerm zeroTerm)],
+      blankStar])
+
+/-- **Theorem U's reduction** (target; ledger G3.U; VIK report l. 11, l. 44 and §1.4, ll. 162–176:
+"f_M ⊥_c T_M ⟺ M does not halt from (q₀, 0, 0)", by "a reduction from 2-counter machines"; VIK
+record 7238822093 §2; P3 synthesis 7238924693 §1): for every well-formed two-counter machine `M`,
+`f_M` is a case-defined arrow `τ → τ`, and it passes `T_M` iff `M` does not halt. "Undecidable" is
+not claimed: there is no computability library (plan §6); the reduction is the formalised content.
+Stated with the base's pole only; its proof needs C1, as `tFixVerdict`'s does. -/
+def counterMachineReduction : Prop :=
+  ∀ M : CounterMachine, M.WellFormed →
+    ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a : Nat), κ a = some (machineSort M.halt) →
+      CaseArrow κ a a (machineArrow M (rootSite 0) (rootSite 1)) ∧
+        (PSh (arrowLocation κ a a) (machineArrow M (rootSite 0) (rootSite 1))
+            (machineTest M (rootSite 0) (rootSite 1)) ↔ ¬ M.Halts)
+
+/-! ## Item 10: the exponentials of PM (Proposition S) -/
+
+/-- **`h` is a transpose of `g` through `ev`** (support; ledger G3.PM; DG record 7283809000 §1.4,
+l. 113, "ev ∘ (λg × id_N) = g"): for every value `z` with `h(z) = e`, and every value `x` of `X`,
+`ev(pair(e, x)) = g(pair(z, x))`. -/
+def IsPMTranspose (X : CaseSort natSignature.Base) (ev g h : Term signature → Term signature → Prop) :
+    Prop :=
+  ∀ z e x y, h z e → IsValue natSignature X x → (ev (pairTerm e x) y ↔ g (pairTerm z x) y)
+
+/-- **`(E, ev)` is an exponential `Y^X` in PM** (support; ledger G3.PM; DG record §1.4, l. 113,
+"the standard notion"): `ev : E × X → Y` is in PM, and every `g : Z × X → Y` of PM has a unique
+transpose `h : Z → E` in PM. By `pmAdequacy` with `separationNat`, this is the exponential of
+`M_c^N`. -/
+def IsPMExponential (X Y E : CaseSort natSignature.Base)
+    (ev : Term signature → Term signature → Prop) : Prop :=
+  IsPMFunction (.prod E X) Y ev ∧
+    ∀ (Z : CaseSort natSignature.Base) (g : Term signature → Term signature → Prop),
+      IsPMFunction (.prod Z X) Y g →
+      ∃ h, IsPMFunction Z E h ∧ IsPMTranspose X ev g h ∧
+        ∀ h', IsPMFunction Z E h' → IsPMTranspose X ev g h' → ∀ z e, h' z e ↔ h z e
+
+/-- **`Y^X` exists in PM** (support; ledger G3.PM). -/
+def HasPMExponential (X Y : CaseSort natSignature.Base) : Prop :=
+  ∃ E ev, IsPMExponential X Y E ev
+
+/-- **Proposition S: PM's evaluations miss a late change** (target; ledger G3.PM; DG record
+7283809000 §4, ll. 297–300: "Let ev : E × N → Y be a PM arrow … For n ≥ K, the clause that pair(p,
+n) matches does not depend on n … So on [K, ∞), ev(p, −) is constant … or injective … Take the PM
+arrow with value y₀ up to K and y₁ after K. On [K, ∞) it is neither constant nor injective, so
+ev(p, −) differs from it for every p"; VDG record 7284614656 §6, ll. 133–143, "stands", 600 random
+families): for every PM function `ev : E × N → Y`, `Y` with two values, some PM function `d : N → Y`
+is no row `ev(p, −)` of it. -/
+def pmEvaluationMisses : Prop :=
+  ∀ (E Y : CaseSort natSignature.Base) (ev : Term signature → Term signature → Prop),
+    IsPMFunction (.prod E sortNat) Y ev →
+    (∃ y₀ y₁, IsValue natSignature Y y₀ ∧ IsValue natSignature Y y₁ ∧ y₀ ≠ y₁) →
+    ∃ d, IsPMFunction sortNat Y d ∧ ∀ p, IsValue natSignature E p →
+      ∃ n y, ev (pairTerm p (numeral n)) y ∧ ¬ d (numeral n) y
+
+/-- **The exponentials of PM** (target, a headline result; ledger G3.PM; DG record 7283809000 §4,
+l. 301: "With Corollary D′'s retract and PM's products: in PM, Y^X exists iff X is finite or Y has
+one closed value", and l. 307: "This settles IK's open problem 7"; VDG record 7284614656 §6,
+ll. 145–147, "stands … So PM is not cartesian closed"; plan §3, P3's item 10; IK report l. 497,
+open problem 7): `Y^X` exists in PM iff `X` has finitely many values or `Y` has exactly one. -/
+def pmExponentials : Prop :=
+  ∀ X Y : CaseSort natSignature.Base, HasPMExponential X Y ↔
+    FiniteSort natSignature X ∨
+      ∃ y, IsValue natSignature Y y ∧ ∀ y', IsValue natSignature Y y' → y' = y
+
+/-! ## The fixtures: the sources' computed cases at N, and L′ as a calibration only
+
+Each fixture is a `Prop` that restates a verdict of the sources' computations or hand cases; its
+constellations are calibration data (ledger kind calibration). None is proved. -/
+
+namespace Fixtures
+
+/-- **SC's set at N × N**, the closed off-diagonal points and the generic point `pair(x, y)`
+(calibration; ledger G3.exact; IF report l. 357). -/
+def offDiagonalOrGeneric : SortCtx natSignature → Term signature → Prop :=
+  fun Γ t => (∃ p q, p ≠ q ∧ t = pairTerm (numeral p) (numeral q)) ∨
+    (t = pairTerm (.var 0) (.var 1) ∧ Γ 0 = some sortNat ∧ Γ 1 = some sortNat)
+
+/-- **The context of the correlated point `pair(v, v)`** (calibration; ledger G3.exact). -/
+def diagonalCtx : SortCtx natSignature := fun x => if x = 0 then some sortNat else none
+
+/-- **SC's counterexample: `pair(v, v)` is in the closure, though no member's instance set lies in
+the diagonal** (fixture; ledger G3.exact; IF report §1.8 (a), ll. 357–361: "Take X = {closed (p, q)
+: p ≠ q} ∪ {pair(x, y)} and t = pair(v, v). U = ℕ², and no ⟦x⟧ lies inside D(0, 0) … Hence every
+realisable Y ⊇ ℕ² ∖ D(0, 0) meets D(0, 0), so t ∈ X^⊥⊥"; VIF report l. 31 and ll. 184–186): the
+witness of `notExactNatPair`. -/
+def fixtureDiagonalInClosure : Prop :=
+  ∀ o : StableSite,
+    pointClosure natSignature (.prod sortNat sortNat) o offDiagonalOrGeneric diagonalCtx
+        (pairTerm (.var 0) (.var 0)) ∧
+      ¬ ∃ Γ x, offDiagonalOrGeneric Γ x ∧ ∀ v, InstanceSet natSignature Γ x v →
+        InstanceSet natSignature diagonalCtx (pairTerm (.var 0) (.var 0)) v
+
+/-- **The graph of doubling** `n ↦ 2n` (calibration; ledger G3.PM; IK report l. 82). -/
+def doublingGraph (x y : Term signature) : Prop := ∃ n, x = numeral n ∧ y = numeral (2 * n)
+
+/-- **The graph of halving** `n ↦ ⌊n/2⌋` (calibration; ledger G3.PM; IK report l. 82). -/
+def halvingGraph (x y : Term signature) : Prop := ∃ n, x = numeral n ∧ y = numeral (n / 2)
+
+/-- **The graph of addition** `(m, n) ↦ m + n` (calibration; ledger G3.PM; IK report l. 82). -/
+def additionGraph (x y : Term signature) : Prop :=
+  ∃ m n, x = pairTerm (numeral m) (numeral n) ∧ y = numeral (m + n)
+
+/-- **PM is not full in Set** (fixture; ledger G3.PM; IK report l. 82 and l. 307: "Parity, 2n,
+⌊n/2⌋ and m + n are not in it"; IK report §1.5, k2_adequacy, and the folds of k5_recursion (2), "none
+of the folds is finitely patterned on [0, 300]"; VIK report l. 220): parity, doubling, halving and
+addition are no functions of PM. -/
+def fixtureNotPM : Prop :=
+  ¬ IsPMFunction sortNat sortTwo parityGraph ∧ ¬ IsPMFunction sortNat sortNat doublingGraph ∧
+    ¬ IsPMFunction sortNat sortNat halvingGraph ∧
+    ¬ IsPMFunction (.prod sortNat sortNat) sortNat additionGraph
+
+/-- **`succ = [+i(x), −o(s(x))]`** (calibration; ledger G3.U). -/
+def succArrow : RawConstellation signature :=
+  RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+    LocalisedStellar.siteRay false (rootSite 1) (succTerm X)]]
+
+/-- **`pred = [+i(0), −o(0)] ⊎ [+i(s(x)), −o(x)]`** at N's own signature (calibration; ledger G3.U;
+H brief l. 132, as the base's `Fixtures.pred` writes it at B4's `N`). -/
+def predArrow : RawConstellation signature :=
+  RawConstellation.ofList
+    [listStar [LocalisedStellar.siteRay true (rootSite 0) zeroTerm,
+        LocalisedStellar.siteRay false (rootSite 1) zeroTerm],
+      listStar [LocalisedStellar.siteRay true (rootSite 0) (succTerm X),
+        LocalisedStellar.siteRay false (rootSite 1) X]]
+
+/-- **`T_fix` against `succ` and `pred`** (fixture; ledger G3.U; IK report l. 241: "succ and n+2 pass
+it. id, pred, a constant and a 2-cycle fail it"; IK report l. 256–257, computed, with the hand
+verdict for succ; VIK report l. 155, the named cases on VIK's exact oracle): `succ` passes and `pred`
+fails, at `{i : N, o : N}`. -/
+def fixtureTFix : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a : Nat), κ a = some sortNat →
+    PSh (arrowLocation κ a a) succArrow tFixTest ∧ ¬ PSh (arrowLocation κ a a) predArrow tFixTest
+
+/-- **`T_fix` fails every endomap of a finite type** (fixture; ledger G3.U; IK report l. 242: "On a
+finite type every endomap has a periodic orbit, so T_fix fails them all"; VIK report l. 160, "all 1,
+4, 27 and 256 endomaps fail"). -/
+def fixtureTFixFinite : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a : Nat) (F : CaseSort natSignature.Base),
+    κ a = some F → FiniteSort natSignature F → ∀ f, CaseArrow κ a a f →
+      ¬ PSh (arrowLocation κ a a) f tFixTest
+
+/-- **`[x ↦ w]`, `w : N` fresh** (calibration; ledger G3.PM; IK report l. 273). -/
+def freshArrow : RawConstellation signature :=
+  RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+    LocalisedStellar.siteRay false (rootSite 1) (.var 1)]]
+
+/-- **A fresh output followed by `pred` leaves `𝒰_c`** (fixture; ledger G3.PM; IK report l. 273:
+"[x ↦ w], with w : N fresh, followed by pred executes to [x ↦ 0] + [x ↦ w′]. These are two
+alternatives with one guard, so the composite fails every test by H3_c"; IK report l. 283,
+computed on both executors): composites exist under `HMGU`, and every one fails every test at
+`{i : N, o : N}`. -/
+def fixtureFreshThenPred : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b c : Nat), κ a = some sortNat →
+    κ b = some sortNat → κ c = some sortNat →
+    (HMGU → ∃ E, CompositeExecution b freshArrow predArrow E) ∧
+      ∀ E, CompositeExecution b freshArrow predArrow E → ∀ T, ¬ PSh (arrowLocation κ a c) E T
+
+/-- **IF's sparse operator `ψ(X) = ({z} ∪ s²(X))^⊥⊥`, iterated from `∅`** (calibration; ledger
+G3.Kleene; IF report l. 255). -/
+def sparseIter (o : StableSite) : Nat → SortCtx natSignature → Term signature → Prop
+  | 0 => fun _ _ => False
+  | n + 1 => pointClosure natSignature sortNat o
+      (fun Γ t => t = zeroTerm ∨ ∃ t', sparseIter o n Γ t' ∧ t = succTerm (succTerm t'))
+
+/-- **ψ needs no closure from `∅`** (fixture; ledger G3.Kleene; IF report l. 255: "ψ(X) = ({z} ∪
+s²(X))^⊥⊥ needs no closure from ∅, because the evens contain no tail [computed: c2(e)]"; VIF report
+l. 103, "ψ from ∅ … 0 mismatches"): the union of ψ's stages is the even numerals, and it is already
+a point behaviour, as the tail criterion predicts. -/
+def fixtureSparseOperator : Prop :=
+  ∀ o : StableSite,
+    IsPointBehaviour natSignature sortNat o (fun Γ t => ∃ n, sparseIter o n Γ t) ∧
+      ∀ Γ t, (∃ n, sparseIter o n Γ t) ↔ ∃ k, t = numeral (2 * k)
+
+/-- **IF's location `L′ = {ℓ : N, q : 2, q′ : 2}`** (calibration; ledger G3.Kleene; IF report
+l. 285), at `ℓ = (0, [])`, `q = (1, [])` and `q′ = (2, [])`: a location outside the interface
+convention, a calibration only (plan §1.3, the row E-N). -/
+def locLPrime : Location natSignature :=
+  (Location.single (rootSite 0) sortNat).union
+    ((Location.single (rootSite 1) sortTwo).union (Location.single (rootSite 2) sortTwo))
+
+/-- **The two-guard cyclic test at `L′`** (calibration; ledger G3.Kleene; IF report l. 287 for `T_m`;
+VIF report l. 161 for `C(c₁, c₂)`): `[+ℓ(g₁), −q(a), −q′(b)] + [+ℓ(g₂), −q(b), −q′(a)] +
+[+q(x), +q′(x)] + []`. -/
+def chatterTestOf (g₁ g₂ : Term signature) : RawConstellation signature :=
+  RawConstellation.ofList
+    [listStar [LocalisedStellar.siteRay true (rootSite 0) g₁,
+        LocalisedStellar.siteRay false (rootSite 1) valueA,
+        LocalisedStellar.siteRay false (rootSite 2) valueB],
+      listStar [LocalisedStellar.siteRay true (rootSite 0) g₂,
+        LocalisedStellar.siteRay false (rootSite 1) valueB,
+        LocalisedStellar.siteRay false (rootSite 2) valueA],
+      listStar [LocalisedStellar.siteRay true (rootSite 1) X,
+        LocalisedStellar.siteRay true (rootSite 2) X],
+      blankStar]
+
+/-- **IF's `T_m`**, with the guards `sᵐ(z)` and `s^{m+1}(y)` (calibration; ledger G3.Kleene; IF report
+l. 287). -/
+def chatterTest (m : Nat) : RawConstellation signature :=
+  chatterTestOf (numeral m) (succIter (m + 1) X)
+
+/-- **`T_m` at `L′`: closed numerals pass, and `sʲ(y)` fails iff `j ≤ m`** (fixture; ledger
+G3.Kleene; IF report §1.5 (f), ll. 290–292: "A closed n passes … sʲ(y) with j ≤ m fails … sʲ(y) with
+j > m passes", computed on three executors; VIF report l. 28 and ll. 150–155, "exact necklace
+analysis by hand", 0 mismatches): among the points `[−ℓ(t)]` at `L′`, the closure of the numerals
+adds no partial point. A failure has infinitely many classes (H's (P1)), so the proof needs C1. -/
+def fixtureChatter : Prop :=
+  ∀ m : Nat, (∀ n, PSh locLPrime (point (rootSite 0) (numeral n)) (chatterTest m)) ∧
+    ∀ j, (PSh locLPrime (point (rootSite 0) (succIter j X)) (chatterTest m) ↔ m < j)
+
+/-- **VIF's `C(0, 1)` at `L′`: every closed point passes, the generic point fails** (fixture; ledger
+G3.IC; VIF report §1.4, ll. 160–163: "The test C(c₁, c₂) … passes every closed point and rejects
+every point that meets both c₁ and c₂ … So among points, Bas_τ^⊥⊥ = Bas_τ"; VIF record 7238905935
+§2): G1 fails at `L′`, at N with `c₁ = 0` and `c₂ = 1`. -/
+def fixtureGenericFailsAtLPrime : Prop :=
+  (∀ n, PSh locLPrime (point (rootSite 0) (numeral n)) (chatterTestOf (numeral 0) (numeral 1))) ∧
+    ¬ PSh locLPrime (point (rootSite 0) X) (chatterTestOf (numeral 0) (numeral 1))
+
+end Fixtures
+
 end TranscendentalSyntax.MLL.CaseTyped.Naturals
