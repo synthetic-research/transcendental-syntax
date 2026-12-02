@@ -52,6 +52,21 @@ reconstruction in the main library. This module proves D-5's fixtures `fixturePa
   `calSplitIdentity_rcAdmissible`), satisfies the copy law in `×` form up to `≃_c`, for every
   `f × f`, whose joint refinement pairs its stars in all four ways, and in `⅋` form on the nose
   (`calSplitIdentity_copy`).
+- *The product-law regressions* (the reviews of #499, 4(c), and #507, 4(a)), each with existence
+  under `HMGU` stated apart from its universal clauses, which need no `HMGU`, since the three laws'
+  per-pair forms take the executions as given (`prodPair_equivC_iff`,
+  `prodPair_erasedEquivalent_iff`, `prodPair_plainSiteEquivalent_iff`):
+  - the singleton-type fresh output in `×` form: every triple of executions is `≃_c`, `R_f` being
+    functional, but neither `~E` nor `~ps`, the arrow not being literally determinate
+    (`calFreshArrow_prod`);
+  - a fresh output of type `1 + 1`, `[+i(x), −o(v)]` at `1 → 1 + 1`, in `×` form: no triple is
+    `≃_c`, `~E` or `~ps`, `R_f` relating `⋆` to both values (`calFreshArrow_two_prod`);
+  - the identity on `1 + 1` by cases in `×` form: every `f × f` has exactly four occurrences, one
+    in the joint normal form of each ordered pair of its two stars, and every execution of
+    `Diag_2 ∘ f` and of `(f × f) ∘ Diag_2` exactly two, one through each star, by the occurrence
+    correspondences of `CaseTyped.ProductLiteralCopyLaw` (`prodTwice_bijection`,
+    `diagOut_bijection`, `diagIn_bijection`); and every triple is `≃_c`, `~E` and `~ps`
+    (`calSplitIdentity_prod`).
 
 **Source contract.** DT's final report l. 83 and ll. 335–340; VDT's final report l. 25, ll.
 198–205 (the padded identity) and ll. 217–223 (claim 4f, `P`). The review of #493, §4: "The
@@ -64,7 +79,13 @@ the P vertex and two disjoint wire/copy branches, each copy hub consuming one of
 ports; the other cut has one central copy, two wires and two P occurrences ... Connectedness,
 static saturation and ray injectivity must classify all diagrams (including the repeated
 hub/consumer occurrences); do not apply the unique-port SiteChain theorem unchanged to P". VDT's
-report l. 218: "δ∘P ~ps (P⅋P)∘δ, and ε∘P ~ps ε_1".
+report l. 218: "δ∘P ~ps (P⅋P)∘δ, and ε∘P ~ps ε_1". The review of #499, 4(c): "Strengthen
+calSplitIdentity_copy with a 4-occurrence F and 2-occurrence diagonal-output regression, existence
+separately, and a negative nonfunctional product fixture (fresh Bool output) plus the singleton
+fresh product fixture once R1× is proved"; and of #507, 4(a): "singleton fresh output gives EquivC
+but neither ~E nor ~ps, fresh Bool output fails all three; explicit existence and counts for a
+two-star determinate f (four F occurrences, two final residual occurrences) with both ~E and ~ps".
+DT's final report ll. 24–25 (Study 8's counterexample, the fresh output of type `2`).
 
 **What is not claimed.** VDT's minimality of `P`, an enumeration. The spider classification is
 proved for `P`'s three cut unions only, not as a theorem on constellations with several ports at a
@@ -83,8 +104,10 @@ each ray matched to an equal one (`plainSiteEquivalent_of_unique`).
 
 **Choice.** The padded identity's admissibility and laws (`idArrowPadded_admissible`,
 `idArrowPadded_par`, `idArrowPadded_prod`, `Fixtures.fixturePaddedIdentity_holds`),
-`not_prodTwice_starP`, `calFreshArrow_literal` and the two-star arrow's laws
-(`calSplitIdentity_copy`) use `Classical.choice`, through `copyLaw_holds`, IC6 and the executions.
+`not_prodTwice_starP`, `calFreshArrow_literal`, the product-law regressions
+(`calFreshArrow_prod`, `calFreshArrow_two_prod`, `calSplitIdentity_prod`) and the two-star arrow's
+laws (`calSplitIdentity_copy`) use `Classical.choice`, through `copyLaw_holds`, IC6, the laws'
+per-pair forms, the correspondences and the executions.
 So do, of `P`'s laws on the nose, `spiderLink_centre`, `spiderLink_wire`, `spiderLink_end`,
 `Spider.end_cases`, `Spider.frame`, `Spider.isoRel` and `Spider.exists_saturated`, through
 `omega`'s proofs; `LinkDiagram.outputStar_variant_of_free`, `LinkDiagram.freezeRay_subst_getD`,
@@ -97,7 +120,10 @@ and `Fixtures.fixtureP_holds`, through these and relocation. `P`'s rays, shape, 
 `upArrow_starP`, the two-star arrow's rays, guards and admissibility, and the other spider, frame
 and one-cut lemmas use none.
 
-**Ledger** (plan §4). Scope: base. Calibration: the theorems here and `calSplitIdentity` (G1.D4).
+**Ledger** (plan §4). Scope: base. Calibration: the theorems here and `calSplitIdentity` (G1.D4),
+each given the supplied ids its statement uses: `S0.*` with S1.syntax where it composes with the
+supplied syntax (δ, ε, Diag, f ⅋ f, the projections or the joint refinement), S1.wire where it
+executes a wired cut, and L.hMGU where it asks for `HMGU` (the review of #499, 4(d)).
 Support: `starP_rayRef`, `starP_rayRef_output`, `calSplitIdentity_rayRef`,
 `occurs_calSplitIdentity` (S0.sequent), `not_unifiable_inl_inr` (S0.H3c), `upArrow_starP`
 (S0.exec), `point_caseType_one` (S0.pres), and the spiders, their frames, executions and outputs
@@ -115,12 +141,19 @@ Support: `starP_rayRef`, `starP_rayRef_output`, `calSplitIdentity_rayRef`,
 
 **Imports.** `CaseTyped.ProductExecutions`, for the projections' hub chain and the two-site
 locations (`upChain`, `projCut`, `union_single_sortAt_left`); `CaseTyped.ProductCopyLaw`, for the
-copy law in `×` form (`copy_law_product`); `CaseTyped.LiteralCopyLaw`, for R1's
+copy law in `×` form, quantified and per pair (`copy_law_product`, `prodPair_equivC_iff`);
+`CaseTyped.LiteralCopyLaw`, for R1's
 `⅋` pair per pair (`parPair_plainSiteEquivalent_iff`, `parPair_erasedEquivalent_iff`,
-`parPair_executions`); `CaseTyped.ProductLiteralCopyLaw`, for R1's `×` pair per pair and the class
-ray forms (`prodPair_plainSiteEquivalent_iff`, `prodPair_erasedEquivalent_iff`, `diagIn_padFree`,
-`padFree_of_diagOut`); `CaseTyped.DeterminacyCalibration`, #492's calibration (`calPaddedIdentity`,
-`calFreshArrow`, `calFreshArrow_unit`); and, through these, `CaseTyped.CopyLawExecutions`' cut
+`parPair_executions`); `CaseTyped.ProductLiteralCopyLaw`, for R1's `×` pair per pair, the class
+ray forms and the occurrence correspondences (`prodPair_plainSiteEquivalent_iff`,
+`prodPair_erasedEquivalent_iff`, `diagIn_padFree`, `padFree_of_diagOut`, `prodTwice_bijection`,
+`diagOut_bijection`, `diagIn_bijection`); `CaseTyped.DeterminacyCalibration`, #492's calibration
+(`calPaddedIdentity`, `calFreshArrow`, `calFreshArrow_unit`, `freshOutputsOneValue_calFreshArrow`,
+`not_freshOutputsOneValue_calFreshArrow`, `not_determinate_calFreshArrow`), and through it the
+fresh-variable criterion (`functional_of_freshOutputsOneValue`,
+`freshOutputsOneValue_of_functional`, `CaseTyped.FreshVariables`;
+`freshOutputsOneValue_of_determinate`, `CaseTyped.DeterminacyCriterion`); and, through these,
+`CaseTyped.CopyLawExecutions`' cut
 unions (`oneCutUnion`, `copyCutUnion`, `oneCut_rayRef_cases`, `copyCut_rayRef_cases`) and
 `CaseTyped.ChainExecutions`' principal solutions (`solves_solutionAt`,
 `exists_eq_subst_solutionAt`). No calibration module of another wave is imported but #492's, as
@@ -2220,6 +2253,103 @@ theorem calFreshArrow_literal (hMGU : HMGU) {ρ₀ ρ₁ : SiteRelocation}
   · exact not_determinate_calFreshArrow
       ((parPair_plainSiteEquivalent_iff ha hb hf hne hρ₀i hρ₀o hρ₁i hρ₁o h₁ h₂).mp h).2
 
+/-- **A singleton-type fresh output in `×` form: its copy triples are `≃_c` but neither `~E` nor
+`~ps`** (calibration; ledger G1.D4; the review of #499, 4(c): "the singleton fresh product fixture
+once R1× is proved"; the review of #507, 4(a): "singleton fresh output gives EquivC but neither ~E
+nor ~ps"): `[+i(x), −o(v)]` at `1 → 1`, at `copyLawProduct`'s cuts and sites.
+- *Existence*, with principal unifiers: `Diag_1 ∘ f`, an `f × f` and `(f × f) ∘ Diag_1` have
+  executions (`copyLawProduct_executions`).
+- *Every triple*, with no `HMGU`: every execution `E₁` of `Diag_1 ∘ f`, every `f × f` and every
+  execution `E₂` of `(f × f) ∘ Diag_1` are `≃_c`, `R_f` being functional, since `v` has one value
+  (`prodPair_equivC_iff`, `functional_of_freshOutputsOneValue`); and neither `~E` nor `~ps`, the
+  arrow not being literally determinate (`prodPair_erasedEquivalent_iff`,
+  `prodPair_plainSiteEquivalent_iff`): `E₁` repeats `v`'s image in both coordinates of its output,
+  and `E₂` keeps the two images apart, at a singleton sort too. -/
+theorem calFreshArrow_prod :
+    (HMGU → (∃ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) calFreshArrow
+        (diagStar (rootSite 2) (rootSite 3)) E₁) ∧
+      ∃ F E₂, ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calFreshArrow F ∧
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) ∧
+      ∀ E₁ F E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) calFreshArrow
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calFreshArrow F →
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        EquivC (diagLoc (S := genSignature) .one .one) E₁ E₂ ∧
+          ¬ LocalisedStellar.ErasedEquivalent E₁ E₂ ∧
+          ¬ LocalisedStellar.PlainSiteEquivalent E₁ E₂ := by
+  have ha : calKappa .one .one 0 = some (CaseSort.one : CaseSort genSignature.Base) := rfl
+  have hb : calKappa .one .one 1 = some (CaseSort.one : CaseSort genSignature.Base) := rfl
+  have hf := calFreshArrow_rcShaped .one
+  have hne : ∃ k, Occurs calFreshArrow k := ⟨0, rfl⟩
+  obtain ⟨hcti, hcto⟩ := arrowLocation_isCaseTyped ha hb
+  have hfun := functional_of_freshOutputsOneValue hcti hcto (arrowShape_of_rcShaped ha hb hf)
+    hf.splits freshOutputsOneValue_calFreshArrow
+  refine ⟨fun hMGU => ?_, fun E₁ F E₂ h₁ hF h₂ => ⟨?_, fun h => ?_, fun h => ?_⟩⟩
+  · obtain ⟨⟨hE₁, -⟩, ⟨F, hF⟩, hE₂ex⟩ := copyLawProduct_executions hMGU SortOracle.gen
+      SortCode.gen sortInhabited_gen ha hb hf hne
+    obtain ⟨⟨E₂, hE₂⟩, -⟩ := hE₂ex F hF
+    exact ⟨hE₁, F, E₂, hF, hE₂⟩
+  · exact (prodPair_equivC_iff SortOracle.gen SortCode.gen sortInhabited_gen ha hb hf hne h₁ hF
+      h₂).mpr hfun
+  · exact not_determinate_calFreshArrow ((prodPair_erasedEquivalent_iff SortOracle.gen SortCode.gen
+      sortInhabited_gen ha hb hf hne h₁ hF h₂).mp h)
+  · exact not_determinate_calFreshArrow ((prodPair_plainSiteEquivalent_iff SortOracle.gen
+      SortCode.gen sortInhabited_gen ha hb hf hne h₁ hF h₂).mp h).2
+
+/-! ## Regression: a fresh output of type `1 + 1` -/
+
+/-- **A fresh output of type `1 + 1` in `×` form: its copy triples are neither `≃_c`, nor `~E`, nor
+`~ps`** (calibration; ledger G1.D4; the review of #499, 4(c): "a negative nonfunctional product
+fixture (fresh Bool output)"; the review of #507, 4(a): "fresh Bool output fails all three"; DT
+report ll. 24–25, Study 8's counterexample): `[+i(x), −o(v)]` at `1 → 1 + 1`, at
+`copyLawProduct`'s cuts and sites.
+- *Existence*, with principal unifiers: `Diag_{1+1} ∘ f`, an `f × f` and `(f × f) ∘ Diag_1` have
+  executions (`copyLawProduct_executions`).
+- *Every triple*, with no `HMGU`: every execution `E₁` of `Diag_{1+1} ∘ f`, every `f × f` and every
+  execution `E₂` of `(f × f) ∘ Diag_1` are not `≃_c`, `R_f` relating `⋆` to both values of `1 + 1`
+  (`prodPair_equivC_iff`, `freshOutputsOneValue_of_functional`,
+  `not_freshOutputsOneValue_calFreshArrow`); and neither `~E` nor `~ps`, the arrow not being
+  literally determinate (`prodPair_erasedEquivalent_iff`, `prodPair_plainSiteEquivalent_iff`,
+  through `freshOutputsOneValue_of_determinate`). The per-pair form makes the failure of `≃_c` hold
+  of every triple, not only of some. -/
+theorem calFreshArrow_two_prod :
+    (HMGU → (∃ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) calFreshArrow
+        (diagStar (rootSite 2) (rootSite 3)) E₁) ∧
+      ∃ F E₂, ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calFreshArrow F ∧
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) ∧
+      ∀ E₁ F E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) calFreshArrow
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calFreshArrow F →
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        ¬ EquivC (diagLoc (S := genSignature) .one (.sum .one .one)) E₁ E₂ ∧
+          ¬ LocalisedStellar.ErasedEquivalent E₁ E₂ ∧
+          ¬ LocalisedStellar.PlainSiteEquivalent E₁ E₂ := by
+  have ha : calKappa .one (.sum .one .one) 0 =
+      some (CaseSort.one : CaseSort genSignature.Base) := rfl
+  have hb : calKappa .one (.sum .one .one) 1 =
+      some (CaseSort.sum .one .one : CaseSort genSignature.Base) := rfl
+  have hf := calFreshArrow_rcShaped (.sum .one .one)
+  have hne : ∃ k, Occurs calFreshArrow k := ⟨0, rfl⟩
+  have hnd : ¬ Determinate (arrowLocation (calKappa .one (.sum .one .one)) 0 1)
+      (arrowPlacement 0 1) calFreshArrow := fun h =>
+    not_freshOutputsOneValue_calFreshArrow (freshOutputsOneValue_of_determinate ha hb hf h)
+  refine ⟨fun hMGU => ?_, fun E₁ F E₂ h₁ hF h₂ => ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩⟩
+  · obtain ⟨⟨hE₁, -⟩, ⟨F, hF⟩, hE₂ex⟩ := copyLawProduct_executions hMGU SortOracle.gen
+      SortCode.gen sortInhabited_gen ha hb hf hne
+    obtain ⟨⟨E₂, hE₂⟩, -⟩ := hE₂ex F hF
+    exact ⟨hE₁, F, E₂, hF, hE₂⟩
+  · exact not_freshOutputsOneValue_calFreshArrow (freshOutputsOneValue_of_functional SortOracle.gen
+      ((prodPair_equivC_iff SortOracle.gen SortCode.gen sortInhabited_gen ha hb hf hne h₁ hF
+        h₂).mp h))
+  · exact hnd ((prodPair_erasedEquivalent_iff SortOracle.gen SortCode.gen sortInhabited_gen ha hb
+      hf hne h₁ hF h₂).mp h)
+  · exact hnd ((prodPair_plainSiteEquivalent_iff SortOracle.gen SortCode.gen sortInhabited_gen ha
+      hb hf hne h₁ hF h₂).mp h).2
+
 /-! ## Regression: a determinate arrow with two stars -/
 
 section TwoStars
@@ -2372,6 +2502,121 @@ theorem calSplitIdentity_copy (hMGU : HMGU) {ρ₀ ρ₁ : SiteRelocation}
       hadm.toRcShaped hne).mpr (functional_of_rcAdmissible ha hb hadm),
     fun E₁ E₂ h₁ h₂ => (parPair_plainSiteEquivalent_iff ha hb hadm.toRcShaped hne hρ₀i hρ₀o hρ₁i
       hρ₁o h₁ h₂).mpr ⟨hpad, hadm.determinate⟩⟩
+
+/-- **A determinate arrow with two stars in `×` form: four occurrences of `f × f`, two final
+residual occurrences, and every triple `≃_c`, `~E` and `~ps`** (calibration; ledger G1.D4; the
+review of #499, 4(c): "Strengthen calSplitIdentity_copy with a 4-occurrence F and 2-occurrence
+diagonal-output regression, existence separately"; the review of #507, 4(a): "explicit existence
+and counts for a two-star determinate f (four F occurrences, two final residual occurrences) with
+both ~E and ~ps"): the identity on `1 + 1` by cases, at `copyLawProduct`'s cuts and sites.
+- *Existence*, with principal unifiers: `Diag_2 ∘ f`, an `f × f` and `(f × f) ∘ Diag_2` have
+  executions (`copyLawProduct_executions`).
+- *Four occurrences of every `f × f`*, with no `HMGU`: one for each ordered pair of the two stars,
+  the one through the stars `k` and `l` in their joint normal form, the four distinct, and no other
+  (`prodTwice_bijection`): the joint refinement pairs the stars in all four ways.
+- *Two final residual occurrences*: every execution of `Diag_2 ∘ f` has exactly two, one through
+  each star (`diagOut_bijection`), and so has every execution of `(f × f) ∘ Diag_2`, for every
+  `f × f`, the diagonal cut keeping, of the four, the two that pair a star with itself
+  (`diagIn_bijection`).
+- *Every triple*: every execution `E₁` of `Diag_2 ∘ f`, every `f × f` and every execution `E₂` of
+  `(f × f) ∘ Diag_2` are `≃_c` (`prodPair_equivC_iff`), `~E` (`prodPair_erasedEquivalent_iff`) and
+  `~ps` (`prodPair_plainSiteEquivalent_iff`), the arrow being pad-free and literally
+  determinate. -/
+theorem calSplitIdentity_prod :
+    (HMGU → (∃ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) calSplitIdentity
+        (diagStar (rootSite 2) (rootSite 3)) E₁) ∧
+      ∃ F E₂, ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calSplitIdentity F ∧
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) ∧
+      (∀ F, ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calSplitIdentity F →
+        ∃ c₀₀ c₀₁ c₁₀ c₁₁ : F.Occurrence,
+          JointStarNF calSplitIdentity 0 0 (F.starAt c₀₀) ∧
+          JointStarNF calSplitIdentity 0 1 (F.starAt c₀₁) ∧
+          JointStarNF calSplitIdentity 1 0 (F.starAt c₁₀) ∧
+          JointStarNF calSplitIdentity 1 1 (F.starAt c₁₁) ∧
+          c₀₀ ≠ c₀₁ ∧ c₀₀ ≠ c₁₀ ∧ c₀₀ ≠ c₁₁ ∧ c₀₁ ≠ c₁₀ ∧ c₀₁ ≠ c₁₁ ∧ c₁₀ ≠ c₁₁ ∧
+          ∀ c, c = c₀₀ ∨ c = c₀₁ ∨ c = c₁₀ ∨ c = c₁₁) ∧
+      (∀ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) calSplitIdentity
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ∃ o₀ o₁ : E₁.Occurrence, DiagOutNF calSplitIdentity 0 (E₁.starAt o₀) ∧
+          DiagOutNF calSplitIdentity 1 (E₁.starAt o₁) ∧ o₀ ≠ o₁ ∧ ∀ o, o = o₀ ∨ o = o₁) ∧
+      (∀ F E₂, ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calSplitIdentity F →
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        ∃ o₀ o₁ : E₂.Occurrence, DiagInNF calSplitIdentity 0 (E₂.starAt o₀) ∧
+          DiagInNF calSplitIdentity 1 (E₂.starAt o₁) ∧ o₀ ≠ o₁ ∧ ∀ o, o = o₀ ∨ o = o₁) ∧
+      ∀ E₁ F E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) calSplitIdentity
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          calSplitIdentity F →
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        EquivC (diagLoc Fixtures.two Fixtures.two) E₁ E₂ ∧
+          LocalisedStellar.ErasedEquivalent E₁ E₂ ∧ LocalisedStellar.PlainSiteEquivalent E₁ E₂ := by
+  have ha : calKappa Fixtures.two Fixtures.two 0 = some Fixtures.two := rfl
+  have hb : calKappa Fixtures.two Fixtures.two 1 = some Fixtures.two := rfl
+  have hadm := calSplitIdentity_rcAdmissible ha hb
+  have hf := hadm.toRcShaped
+  have hne : ∃ k, Occurs calSplitIdentity k := ⟨0, rfl⟩
+  have hpad : PadFree calSplitIdentity := fun k p r hr => by
+    rcases calSplitIdentity_rayRef hr with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;>
+      exact LocalisedStellar.siteRay_not_plain
+  -- the two stars of `f`
+  let k₀ : calSplitIdentity.Occurrence := ⟨0, rfl⟩
+  let k₁ : calSplitIdentity.Occurrence := ⟨1, rfl⟩
+  have hk : ∀ k : calSplitIdentity.Occurrence, k = k₀ ∨ k = k₁ := fun k => by
+    rcases occurs_calSplitIdentity k.property with h | h
+    · exact .inl (Subtype.ext h)
+    · exact .inr (Subtype.ext h)
+  have hk₀₁ : k₀ ≠ k₁ := fun h => absurd (congrArg Subtype.val h) (by decide)
+  -- an execution keyed one to one by the two stars has two occurrences, one through each
+  have two : ∀ {X : RawConstellation signature} {N : Nat → RawStar signature → Prop}
+      (e : IndexBijection X.Occurrence calSplitIdentity.Occurrence),
+      (∀ o (k : calSplitIdentity.Occurrence), e.forward o = k ↔ N k.val (X.starAt o)) →
+      ∃ o₀ o₁ : X.Occurrence, N 0 (X.starAt o₀) ∧ N 1 (X.starAt o₁) ∧ o₀ ≠ o₁ ∧
+        ∀ o, o = o₀ ∨ o = o₁ := by
+    intro X N e he
+    refine ⟨e.backward k₀, e.backward k₁, (he _ k₀).mp (e.rightInv k₀),
+      (he _ k₁).mp (e.rightInv k₁), fun h => hk₀₁ (e.backward_injective h), fun o => ?_⟩
+    rcases hk (e.forward o) with h | h
+    · exact .inl (by rw [← h, e.leftInv])
+    · exact .inr (by rw [← h, e.leftInv])
+  refine ⟨fun hMGU => ?_, fun F hF => ?_, fun E₁ h₁ => ?_, fun F E₂ hF h₂ => ?_,
+    fun E₁ F E₂ h₁ hF h₂ => ⟨?_, ?_, ?_⟩⟩
+  · obtain ⟨⟨hE₁, -⟩, ⟨F, hF⟩, hE₂ex⟩ := copyLawProduct_executions hMGU SortOracle.gen
+      SortCode.gen sortInhabited_gen ha hb hf hne
+    obtain ⟨⟨E₂, hE₂⟩, -⟩ := hE₂ex F hF
+    exact ⟨hE₁, F, E₂, hF, hE₂⟩
+  · obtain ⟨e, he⟩ := prodTwice_bijection SortOracle.gen SortCode.gen sortInhabited_gen ha hb hf
+      hne hF
+    have hback : ∀ c k l, e.forward c = (k, l) → c = e.backward (k, l) := fun c k l h => by
+      rw [← h, e.leftInv]
+    refine ⟨e.backward (k₀, k₀), e.backward (k₀, k₁), e.backward (k₁, k₀), e.backward (k₁, k₁),
+      (he _ k₀ k₀).mp (e.rightInv _), (he _ k₀ k₁).mp (e.rightInv _),
+      (he _ k₁ k₀).mp (e.rightInv _), (he _ k₁ k₁).mp (e.rightInv _),
+      fun h => hk₀₁ (congrArg Prod.snd (e.backward_injective h)),
+      fun h => hk₀₁ (congrArg Prod.fst (e.backward_injective h)),
+      fun h => hk₀₁ (congrArg Prod.fst (e.backward_injective h)),
+      fun h => hk₀₁ (congrArg Prod.fst (e.backward_injective h)),
+      fun h => hk₀₁ (congrArg Prod.fst (e.backward_injective h)),
+      fun h => hk₀₁ (congrArg Prod.snd (e.backward_injective h)), fun c => ?_⟩
+    rcases hk (e.forward c).1 with h₁ | h₁ <;> rcases hk (e.forward c).2 with h₂ | h₂
+    · exact .inl (hback c _ _ (Prod.ext h₁ h₂))
+    · exact .inr (.inl (hback c _ _ (Prod.ext h₁ h₂)))
+    · exact .inr (.inr (.inl (hback c _ _ (Prod.ext h₁ h₂))))
+    · exact .inr (.inr (.inr (hback c _ _ (Prod.ext h₁ h₂))))
+  · obtain ⟨e, he⟩ := diagOut_bijection SortOracle.gen SortCode.gen sortInhabited_gen ha hb hf hne
+      h₁
+    exact two (N := DiagOutNF calSplitIdentity) e he
+  · obtain ⟨e, he⟩ := diagIn_bijection SortOracle.gen SortCode.gen sortInhabited_gen ha hb hf hne
+      hF h₂
+    exact two (N := DiagInNF calSplitIdentity) e he
+  · exact (prodPair_equivC_iff SortOracle.gen SortCode.gen sortInhabited_gen ha hb hf hne h₁ hF
+      h₂).mpr (functional_of_rcAdmissible ha hb hadm)
+  · exact (prodPair_erasedEquivalent_iff SortOracle.gen SortCode.gen sortInhabited_gen ha hb hf hne
+      h₁ hF h₂).mpr hadm.determinate
+  · exact (prodPair_plainSiteEquivalent_iff SortOracle.gen SortCode.gen sortInhabited_gen ha hb hf
+      hne h₁ hF h₂).mpr ⟨hpad, hadm.determinate⟩
 
 end TwoStars
 
