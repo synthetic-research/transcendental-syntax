@@ -468,6 +468,488 @@ theorem not_arrowSequent_starP {κ : Nat → Option (CaseSort genSignature.Base)
 
 end StarP
 
+/-! ## `P`'s cut unions, classified: a centre and two legs
+
+`P`'s two `−o(⋆)` rays sit at one boundary site, so `δ_1 ∘ P` and `ε_1 ∘ P` are no site chains (the
+review of #493, §4: "do not apply the unique-port SiteChain theorem unchanged to P"). Their
+diagrams, and those of `(P ⅋ P) ∘ δ_1`, are classified here directly, by connectedness, static saturation and
+ray injectivity, the repeated wire and hub occurrences included: each union links a centre at two
+ports to a wire, and each wire to an end (`Spider`); every saturated diagram is then the five
+vertices and four links of one frame (`Spider.frame`), and any two are isomorphic
+(`Spider.isoRel`). -/
+
+section Spider
+
+/-- **The links of a centre with two legs** (support; ledger S0.exec): the centre `c` at its port
+`p₁` to the wire `w₁` at `0`, at `p₂` to the wire `w₂` at `0`, and each wire at `1` to its end, `h₁`
+or `h₂`, at `0`. -/
+def SpiderLink (c w₁ w₂ h₁ h₂ p₁ p₂ k p k' p' : Nat) : Prop :=
+  (k = c ∧ p = p₁ ∧ k' = w₁ ∧ p' = 0) ∨ (k = c ∧ p = p₂ ∧ k' = w₂ ∧ p' = 0) ∨
+    (k = w₁ ∧ p = 1 ∧ k' = h₁ ∧ p' = 0) ∨ (k = w₂ ∧ p = 1 ∧ k' = h₂ ∧ p' = 0)
+
+/-- **A centre with two legs** (support; ledger S0.exec): the links of `U` under `D` are exactly
+`SpiderLink`'s, each present, the stars of `U` are the centre, the wires and the ends, the roles'
+stars are apart, two legs with one wire have one end, and the centre's two ports differ. `δ_1 ∘ P`
+and `ε_1 ∘ P` are such, with one wire and one hub star used by both legs; `(P ⅋ P) ∘ δ_1` too, with
+two. -/
+structure Spider (U : RawConstellation signature) (c w₁ w₂ h₁ h₂ p₁ p₂ : Nat) : Prop where
+  /-- Every link is one of the spider's, in one orientation. -/
+  links : ∀ d : LinkEdge U DualD,
+    SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ d.source d.left.index.val d.target d.right.index.val ∨
+      SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ d.target d.right.index.val d.source d.left.index.val
+  /-- The first leg's link at the centre. -/
+  link₁ : ∃ d : LinkEdge U DualD, d.source = c ∧ d.left.index.val = p₁ ∧ d.target = w₁ ∧
+    d.right.index.val = 0
+  /-- The second leg's link at the centre. -/
+  link₂ : ∃ d : LinkEdge U DualD, d.source = c ∧ d.left.index.val = p₂ ∧ d.target = w₂ ∧
+    d.right.index.val = 0
+  /-- The first leg's link at its end. -/
+  link₃ : ∃ d : LinkEdge U DualD, d.source = w₁ ∧ d.left.index.val = 1 ∧ d.target = h₁ ∧
+    d.right.index.val = 0
+  /-- The second leg's link at its end. -/
+  link₄ : ∃ d : LinkEdge U DualD, d.source = w₂ ∧ d.left.index.val = 1 ∧ d.target = h₂ ∧
+    d.right.index.val = 0
+  /-- The stars of `U`. -/
+  occurs : ∀ k, Occurs U k → k = c ∨ k = w₁ ∨ k = w₂ ∨ k = h₁ ∨ k = h₂
+  /-- The centre's two ports differ. -/
+  ports : p₁ ≠ p₂
+  /-- The roles' stars are apart. -/
+  apart : c ≠ w₁ ∧ c ≠ w₂ ∧ c ≠ h₁ ∧ c ≠ h₂ ∧ w₁ ≠ h₁ ∧ w₁ ≠ h₂ ∧ w₂ ≠ h₁ ∧ w₂ ≠ h₂
+  /-- Two legs with one wire have one end. -/
+  legs : w₁ = w₂ → h₁ = h₂
+
+/-- **Edge `e` links port `p` of `v` to port `p'` of `v'`** (support; ledger S0.exec), in one
+orientation. -/
+def LinkDiagram.EdgeAt {X : RawConstellation signature} {R : LinkRelation} (δ : LinkDiagram X R)
+    (e : Fin δ.graph.edgeCount) (v : Fin δ.graph.vertexCount) (p : Nat)
+    (v' : Fin δ.graph.vertexCount) (p' : Nat) : Prop :=
+  ∃ b, δ.map.endPort e b = ⟨v, p⟩ ∧ δ.map.endPort e (!b) = ⟨v', p'⟩
+
+theorem rayPort_eq_mk {g : FiniteMultigraph} {r : RayPort g} {v : Fin g.vertexCount} {p : Nat}
+    (h₁ : r.vertex = v) (h₂ : r.position = p) : r = ⟨v, p⟩ := by
+  cases r
+  cases h₁
+  cases h₂
+  rfl
+
+variable {U : RawConstellation signature} {c w₁ w₂ h₁ h₂ p₁ p₂ : Nat}
+
+/-- **The two ends of an edge of a spider's diagram** (support; ledger S0.exec): stars and positions
+as `SpiderLink` says, in one orientation or the other. -/
+theorem Spider.ends (hS : Spider U c w₁ w₂ h₁ h₂ p₁ p₂) (δ : LinkDiagram U DualD)
+    (e : Fin δ.graph.edgeCount) (b : Bool) :
+    SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ (δ.map.vertex (δ.map.endPort e b).vertex)
+        (δ.map.endPort e b).position (δ.map.vertex (δ.map.endPort e (!b)).vertex)
+        (δ.map.endPort e (!b)).position ∨
+      SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ (δ.map.vertex (δ.map.endPort e (!b)).vertex)
+        (δ.map.endPort e (!b)).position (δ.map.vertex (δ.map.endPort e b).vertex)
+        (δ.map.endPort e b).position := by
+  have hs := δ.map.preservesSource e
+  have ht := δ.map.preservesTarget e
+  have h := hS.links (δ.map.edge e)
+  cases b
+  · show SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ (δ.map.vertex (δ.graph.source e))
+        (δ.map.edge e).left.index.val (δ.map.vertex (δ.graph.target e))
+        (δ.map.edge e).right.index.val ∨
+      SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ (δ.map.vertex (δ.graph.target e))
+        (δ.map.edge e).right.index.val (δ.map.vertex (δ.graph.source e))
+        (δ.map.edge e).left.index.val
+    rw [← hs, ← ht]
+    exact h
+  · show SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ (δ.map.vertex (δ.graph.target e))
+        (δ.map.edge e).right.index.val (δ.map.vertex (δ.graph.source e))
+        (δ.map.edge e).left.index.val ∨
+      SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ (δ.map.vertex (δ.graph.source e))
+        (δ.map.edge e).left.index.val (δ.map.vertex (δ.graph.target e))
+        (δ.map.edge e).right.index.val
+    rw [← hs, ← ht]
+    exact h.symm
+
+/-- **The other end of a centre's link** (support; ledger S0.exec): a leg's wire, at `0`. -/
+theorem spiderLink_centre {c w₁ w₂ h₁ h₂ p₁ p₂ k p k' p' : Nat}
+    (hap : c ≠ w₁ ∧ c ≠ w₂ ∧ c ≠ h₁ ∧ c ≠ h₂ ∧ w₁ ≠ h₁ ∧ w₁ ≠ h₂ ∧ w₂ ≠ h₁ ∧ w₂ ≠ h₂)
+    (hpp : p₁ ≠ p₂)
+    (h : SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ k p k' p' ∨ SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ k' p' k p)
+    (hk : k = c) : (p = p₁ ∧ k' = w₁ ∧ p' = 0) ∨ (p = p₂ ∧ k' = w₂ ∧ p' = 0) := by
+  unfold SpiderLink at h
+  omega
+
+/-- **The other end of a wire's link** (support; ledger S0.exec): at `0` the centre, at `1` its
+leg's end, at `0`. -/
+theorem spiderLink_wire {c w₁ w₂ h₁ h₂ p₁ p₂ k p k' p' : Nat}
+    (hap : c ≠ w₁ ∧ c ≠ w₂ ∧ c ≠ h₁ ∧ c ≠ h₂ ∧ w₁ ≠ h₁ ∧ w₁ ≠ h₂ ∧ w₂ ≠ h₁ ∧ w₂ ≠ h₂)
+    (hlegs : w₁ = w₂ → h₁ = h₂)
+    (h : SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ k p k' p' ∨ SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ k' p' k p)
+    (hk : k = w₁ ∨ k = w₂) : (p = 0 ∧ k' = c) ∨
+      (p = 1 ∧ (k = w₁ → k' = h₁) ∧ (k = w₂ → k' = h₂) ∧ p' = 0) := by
+  unfold SpiderLink at h
+  omega
+
+/-- **The other end of an end's link** (support; ledger S0.exec): a wire, at `1`. -/
+theorem spiderLink_end {c w₁ w₂ h₁ h₂ p₁ p₂ k p k' p' : Nat}
+    (hap : c ≠ w₁ ∧ c ≠ w₂ ∧ c ≠ h₁ ∧ c ≠ h₂ ∧ w₁ ≠ h₁ ∧ w₁ ≠ h₂ ∧ w₂ ≠ h₁ ∧ w₂ ≠ h₂)
+    (h : SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ k p k' p' ∨ SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ k' p' k p)
+    (hk : k = h₁ ∨ k = h₂) : p = 0 ∧ (k' = w₁ ∨ k' = w₂) := by
+  unfold SpiderLink at h
+  omega
+
+/-- **Every saturated diagram of a spider is one frame** (support; ledger S0.exec): a centre `vc`,
+the wires `u₁`, `u₂` at its ports `p₁`, `p₂`, and the ends `x₁`, `x₂` at the wires' ports `1`, by
+four edges; nothing else, and all five apart. By saturation each role's linkable port ends an edge,
+whose other end `SpiderLink` fixes; ray injectivity makes the edge at a port unique; the five
+vertices are closed under the edges, so by connectedness they are all. -/
+theorem Spider.frame (hS : Spider U c w₁ w₂ h₁ h₂ p₁ p₂) {δ : LinkDiagram U DualD}
+    (hsat : δ.Saturated) :
+    ∃ (vc u₁ u₂ x₁ x₂ : Fin δ.graph.vertexCount) (ε₁ ε₂ ε₃ ε₄ : Fin δ.graph.edgeCount),
+      δ.map.vertex vc = c ∧ δ.map.vertex u₁ = w₁ ∧ δ.map.vertex u₂ = w₂ ∧
+      δ.map.vertex x₁ = h₁ ∧ δ.map.vertex x₂ = h₂ ∧
+      δ.EdgeAt ε₁ vc p₁ u₁ 0 ∧ δ.EdgeAt ε₂ vc p₂ u₂ 0 ∧ δ.EdgeAt ε₃ u₁ 1 x₁ 0 ∧
+      δ.EdgeAt ε₄ u₂ 1 x₂ 0 ∧
+      (∀ v, v = vc ∨ v = u₁ ∨ v = u₂ ∨ v = x₁ ∨ v = x₂) ∧
+      (∀ e, e = ε₁ ∨ e = ε₂ ∨ e = ε₃ ∨ e = ε₄) ∧
+      (vc ≠ u₁ ∧ vc ≠ u₂ ∧ vc ≠ x₁ ∧ vc ≠ x₂ ∧ u₁ ≠ u₂ ∧ u₁ ≠ x₁ ∧ u₁ ≠ x₂ ∧ u₂ ≠ x₁ ∧
+        u₂ ≠ x₂ ∧ x₁ ≠ x₂) ∧
+      (ε₁ ≠ ε₂ ∧ ε₁ ≠ ε₃ ∧ ε₁ ≠ ε₄ ∧ ε₂ ≠ ε₃ ∧ ε₂ ≠ ε₄ ∧ ε₃ ≠ ε₄) := by
+  have hap := hS.apart
+  obtain ⟨hcw₁, hcw₂, hch₁, hch₂, hwh₁₁, hwh₁₂, hwh₂₁, hwh₂₂⟩ := hS.apart
+  have hlegs := hS.legs
+  have hpp := hS.ports
+  obtain ⟨d₁, hd₁s, hd₁l, hd₁t, hd₁r⟩ := hS.link₁
+  obtain ⟨d₂, hd₂s, hd₂l, hd₂t, hd₂r⟩ := hS.link₂
+  obtain ⟨d₃, hd₃s, hd₃l, hd₃t, hd₃r⟩ := hS.link₃
+  obtain ⟨d₄, hd₄s, hd₄l, hd₄t, hd₄r⟩ := hS.link₄
+  -- saturation at each role's linkable ports
+  have sat : ∀ (v : Fin δ.graph.vertexCount) (p : Nat) (d : LinkEdge U DualD) (out : Bool),
+      cond out d.source d.target = δ.map.vertex v →
+      cond out d.left.index.val d.right.index.val = p →
+      ∃ e b, δ.map.endPort e b = ⟨v, p⟩ := fun v p d out h₁ h₂ => by
+    obtain ⟨e, b, he⟩ := hsat ⟨v, p⟩ ⟨out, d, h₁, h₂⟩
+    exact ⟨e, b, he⟩
+  -- the other end of an edge, by `SpiderLink`
+  have other : ∀ e b v p, δ.map.endPort e b = ⟨v, p⟩ →
+      SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ (δ.map.vertex v) p
+          (δ.map.vertex (δ.map.endPort e (!b)).vertex) (δ.map.endPort e (!b)).position ∨
+        SpiderLink c w₁ w₂ h₁ h₂ p₁ p₂ (δ.map.vertex (δ.map.endPort e (!b)).vertex)
+          (δ.map.endPort e (!b)).position (δ.map.vertex v) p := fun e b v p hb => by
+    have h := hS.ends δ e b
+    rw [hb] at h
+    exact h
+  -- a centre
+  have centre : ∃ vc, δ.map.vertex vc = c := by
+    obtain ⟨v₀⟩ : Nonempty (Fin δ.graph.vertexCount) := ⟨⟨0, δ.connected.1⟩⟩
+    have toC : ∀ v, (δ.map.vertex v = w₁ ∨ δ.map.vertex v = w₂) →
+        ∃ vc, δ.map.vertex vc = c := fun v hv => by
+      obtain ⟨e, b, hb⟩ : ∃ e b, δ.map.endPort e b = ⟨v, 0⟩ := by
+        rcases hv with hv | hv
+        · exact sat v 0 d₁ false (hd₁t.trans hv.symm) hd₁r
+        · exact sat v 0 d₂ false (hd₂t.trans hv.symm) hd₂r
+      rcases spiderLink_wire hap hlegs (other e b v 0 hb) hv with ⟨-, h⟩ | ⟨h, -⟩
+      · exact ⟨_, h⟩
+      · exact absurd h (by decide)
+    rcases hS.occurs _ (δ.map.vertexDefined v₀) with h | h | h | h | h
+    · exact ⟨v₀, h⟩
+    · exact toC v₀ (.inl h)
+    · exact toC v₀ (.inr h)
+    all_goals
+      obtain ⟨e, b, hb⟩ : ∃ e b, δ.map.endPort e b = ⟨v₀, 0⟩ := by
+        first
+          | exact sat v₀ 0 d₃ false (hd₃t.trans h.symm) hd₃r
+          | exact sat v₀ 0 d₄ false (hd₄t.trans h.symm) hd₄r
+      exact toC _ (spiderLink_end hap (other e b v₀ 0 hb) (by omega)).2
+  obtain ⟨vc, hvc⟩ := centre
+  -- the four edges and the four other vertices
+  obtain ⟨ε₁, b₁, hb₁⟩ := sat vc p₁ d₁ true (hd₁s.trans hvc.symm) hd₁l
+  have hu₁ : δ.map.vertex (δ.map.endPort ε₁ (!b₁)).vertex = w₁ ∧
+      (δ.map.endPort ε₁ (!b₁)).position = 0 := by
+    rcases spiderLink_centre hap hpp (other ε₁ b₁ vc p₁ hb₁) hvc with ⟨-, h, h'⟩ | ⟨h, -⟩
+    · exact ⟨h, h'⟩
+    · exact absurd h hpp
+  obtain ⟨ε₂, b₂, hb₂⟩ := sat vc p₂ d₂ true (hd₂s.trans hvc.symm) hd₂l
+  have hu₂ : δ.map.vertex (δ.map.endPort ε₂ (!b₂)).vertex = w₂ ∧
+      (δ.map.endPort ε₂ (!b₂)).position = 0 := by
+    rcases spiderLink_centre hap hpp (other ε₂ b₂ vc p₂ hb₂) hvc with ⟨h, -⟩ | ⟨-, h, h'⟩
+    · exact absurd h.symm hpp
+    · exact ⟨h, h'⟩
+  let u₁ := (δ.map.endPort ε₁ (!b₁)).vertex
+  let u₂ := (δ.map.endPort ε₂ (!b₂)).vertex
+  have hb₁' : δ.map.endPort ε₁ (!b₁) = ⟨u₁, 0⟩ := rayPort_eq_mk rfl hu₁.2
+  have hb₂' : δ.map.endPort ε₂ (!b₂) = ⟨u₂, 0⟩ := rayPort_eq_mk rfl hu₂.2
+  obtain ⟨ε₃, b₃, hb₃⟩ := sat u₁ 1 d₃ true (hd₃s.trans hu₁.1.symm) hd₃l
+  have hx₁ : δ.map.vertex (δ.map.endPort ε₃ (!b₃)).vertex = h₁ ∧
+      (δ.map.endPort ε₃ (!b₃)).position = 0 := by
+    rcases spiderLink_wire hap hlegs (other ε₃ b₃ u₁ 1 hb₃) (.inl hu₁.1) with ⟨h, -⟩ |
+        ⟨-, h, -, h'⟩
+    · exact absurd h (by decide)
+    · exact ⟨h hu₁.1, h'⟩
+  obtain ⟨ε₄, b₄, hb₄⟩ := sat u₂ 1 d₄ true (hd₄s.trans hu₂.1.symm) hd₄l
+  have hx₂ : δ.map.vertex (δ.map.endPort ε₄ (!b₄)).vertex = h₂ ∧
+      (δ.map.endPort ε₄ (!b₄)).position = 0 := by
+    rcases spiderLink_wire hap hlegs (other ε₄ b₄ u₂ 1 hb₄) (.inr hu₂.1) with ⟨h, -⟩ |
+        ⟨-, -, h, h'⟩
+    · exact absurd h (by decide)
+    · exact ⟨h hu₂.1, h'⟩
+  let x₁ := (δ.map.endPort ε₃ (!b₃)).vertex
+  let x₂ := (δ.map.endPort ε₄ (!b₄)).vertex
+  have hb₃' : δ.map.endPort ε₃ (!b₃) = ⟨x₁, 0⟩ := rayPort_eq_mk rfl hx₁.2
+  have hb₄' : δ.map.endPort ε₄ (!b₄) = ⟨x₂, 0⟩ := rayPort_eq_mk rfl hx₂.2
+  -- an edge at a port of a role is that role's edge
+  have uniq : ∀ e b f c (r : RayPort δ.graph), δ.map.endPort e b = r → δ.map.endPort f c = r →
+      e = f ∧ b = c := fun e b f c r h h' => δ.rayInjective e f b c (h.trans h'.symm)
+  have hbb : ∀ b : Bool, (!(!b)) = b := fun b => by cases b <;> rfl
+  -- distinct vertices
+  have hvu₁ : vc ≠ u₁ := fun h => hcw₁ (hvc.symm.trans ((congrArg _ h).trans hu₁.1))
+  have hvu₂ : vc ≠ u₂ := fun h => hcw₂ (hvc.symm.trans ((congrArg _ h).trans hu₂.1))
+  have hvx₁ : vc ≠ x₁ := fun h => hch₁ (hvc.symm.trans ((congrArg _ h).trans hx₁.1))
+  have hvx₂ : vc ≠ x₂ := fun h => hch₂ (hvc.symm.trans ((congrArg _ h).trans hx₂.1))
+  have hu₁x₁ : u₁ ≠ x₁ := fun h => hwh₁₁ (hu₁.1.symm.trans ((congrArg _ h).trans hx₁.1))
+  have hu₁x₂ : u₁ ≠ x₂ := fun h => hwh₁₂ (hu₁.1.symm.trans ((congrArg _ h).trans hx₂.1))
+  have hu₂x₁ : u₂ ≠ x₁ := fun h => hwh₂₁ (hu₂.1.symm.trans ((congrArg _ h).trans hx₁.1))
+  have hu₂x₂ : u₂ ≠ x₂ := fun h => hwh₂₂ (hu₂.1.symm.trans ((congrArg _ h).trans hx₂.1))
+  have hu₁u₂ : u₁ ≠ u₂ := fun h => by
+    obtain ⟨rfl, hbb'⟩ := uniq ε₁ (!b₁) ε₂ (!b₂) _ hb₁' (by rw [hb₂', ← h])
+    have hb : b₁ = b₂ := by rw [← hbb b₁, hbb', hbb]
+    rw [hb, hb₂] at hb₁
+    exact hpp (congrArg RayPort.position hb₁).symm
+  have hx₁x₂ : x₁ ≠ x₂ := fun h => by
+    obtain ⟨rfl, hbb'⟩ := uniq ε₃ (!b₃) ε₄ (!b₄) _ hb₃' (by rw [hb₄', ← h])
+    have hb : b₃ = b₄ := by rw [← hbb b₃, hbb', hbb]
+    rw [hb, hb₄] at hb₃
+    exact hu₁u₂ (congrArg RayPort.vertex hb₃).symm
+  -- the five vertices are closed under the edges, which are the four
+  let Sv : Fin δ.graph.vertexCount → Prop := fun v => v = vc ∨ v = u₁ ∨ v = u₂ ∨ v = x₁ ∨ v = x₂
+  have closed : ∀ e b, Sv (δ.map.endPort e b).vertex →
+      (e = ε₁ ∨ e = ε₂ ∨ e = ε₃ ∨ e = ε₄) ∧ Sv (δ.map.endPort e (!b)).vertex := by
+    intro e b hv
+    have hr : δ.map.endPort e b =
+        ⟨(δ.map.endPort e b).vertex, (δ.map.endPort e b).position⟩ := rfl
+    have o := other e b _ _ hr
+    rcases hv with hv | hv | hv | hv | hv
+    · have hk : δ.map.vertex (δ.map.endPort e b).vertex = c := by rw [hv]; exact hvc
+      rcases (show (δ.map.endPort e b).position = p₁ ∨ (δ.map.endPort e b).position = p₂ by
+          rcases spiderLink_centre hap hpp o hk with ⟨h, -⟩ | ⟨h, -⟩
+          · exact .inl h
+          · exact .inr h) with hp | hp
+      · obtain ⟨rfl, rfl⟩ := uniq e b ε₁ b₁ _ (rayPort_eq_mk hv hp) hb₁
+        exact ⟨.inl rfl, by rw [hb₁']; exact .inr (.inl rfl)⟩
+      · obtain ⟨rfl, rfl⟩ := uniq e b ε₂ b₂ _ (rayPort_eq_mk hv hp) hb₂
+        exact ⟨.inr (.inl rfl), by rw [hb₂']; exact .inr (.inr (.inl rfl))⟩
+    · have hk : δ.map.vertex (δ.map.endPort e b).vertex = w₁ := by rw [hv]; exact hu₁.1
+      rcases (show (δ.map.endPort e b).position = 0 ∨ (δ.map.endPort e b).position = 1 by
+          rcases spiderLink_wire hap hlegs o (by omega) with ⟨h, -⟩ | ⟨h, -⟩
+          · exact .inl h
+          · exact .inr h) with hp | hp
+      · obtain ⟨rfl, rfl⟩ := uniq e b ε₁ (!b₁) _ (rayPort_eq_mk hv hp) hb₁'
+        refine ⟨.inl rfl, ?_⟩
+        rw [hbb, hb₁]
+        exact .inl rfl
+      · obtain ⟨rfl, rfl⟩ := uniq e b ε₃ b₃ _ (rayPort_eq_mk hv hp) hb₃
+        exact ⟨.inr (.inr (.inl rfl)), by rw [hb₃']; exact .inr (.inr (.inr (.inl rfl)))⟩
+    · have hk : δ.map.vertex (δ.map.endPort e b).vertex = w₂ := by rw [hv]; exact hu₂.1
+      rcases (show (δ.map.endPort e b).position = 0 ∨ (δ.map.endPort e b).position = 1 by
+          rcases spiderLink_wire hap hlegs o (by omega) with ⟨h, -⟩ | ⟨h, -⟩
+          · exact .inl h
+          · exact .inr h) with hp | hp
+      · obtain ⟨rfl, rfl⟩ := uniq e b ε₂ (!b₂) _ (rayPort_eq_mk hv hp) hb₂'
+        refine ⟨.inr (.inl rfl), ?_⟩
+        rw [hbb, hb₂]
+        exact .inl rfl
+      · obtain ⟨rfl, rfl⟩ := uniq e b ε₄ b₄ _ (rayPort_eq_mk hv hp) hb₄
+        exact ⟨.inr (.inr (.inr rfl)), by rw [hb₄']; exact .inr (.inr (.inr (.inr rfl)))⟩
+    · have hk : δ.map.vertex (δ.map.endPort e b).vertex = h₁ := by rw [hv]; exact hx₁.1
+      have hp : (δ.map.endPort e b).position = 0 := (spiderLink_end hap o (by omega)).1
+      obtain ⟨rfl, rfl⟩ := uniq e b ε₃ (!b₃) _ (rayPort_eq_mk hv hp) hb₃'
+      refine ⟨.inr (.inr (.inl rfl)), ?_⟩
+      rw [hbb, hb₃]
+      exact .inr (.inl rfl)
+    · have hk : δ.map.vertex (δ.map.endPort e b).vertex = h₂ := by rw [hv]; exact hx₂.1
+      have hp : (δ.map.endPort e b).position = 0 := (spiderLink_end hap o (by omega)).1
+      obtain ⟨rfl, rfl⟩ := uniq e b ε₄ (!b₄) _ (rayPort_eq_mk hv hp) hb₄'
+      refine ⟨.inr (.inr (.inr rfl)), ?_⟩
+      rw [hbb, hb₄]
+      exact .inr (.inr (.inl rfl))
+  have walk : ∀ {a a' : Fin δ.graph.vertexCount}, FiniteMultigraph.Walk δ.graph a a' → Sv a →
+      Sv a' := by
+    intro a a' hw
+    induction hw with
+    | refl _ => exact id
+    | step e hadj _ ih =>
+        intro ha
+        refine ih ?_
+        rcases hadj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact (closed e false ha).2
+        · exact (closed e true ha).2
+  have hall : ∀ v, Sv v := fun v => walk (δ.connected.2 vc v) (.inl rfl)
+  have hedges : ∀ e, e = ε₁ ∨ e = ε₂ ∨ e = ε₃ ∨ e = ε₄ := fun e =>
+    (closed e false (hall _)).1
+  -- distinct edges, by their ends
+  have hε : ∀ {e f : Fin δ.graph.edgeCount} {b : Bool} {r : RayPort δ.graph}, e = f →
+      δ.map.endPort e b = r → δ.map.endPort f b = r := fun h hr => h ▸ hr
+  have endsOf : ∀ {e : Fin δ.graph.edgeCount} {v v' : Fin δ.graph.vertexCount} {p p' : Nat},
+      δ.EdgeAt e v p v' p' → ∀ b, (δ.map.endPort e b).vertex = v ∨
+        (δ.map.endPort e b).vertex = v' := fun ⟨b', h, h'⟩ b => by
+    by_cases hb : b = b'
+    · rw [hb, h]
+      exact .inl rfl
+    · have : b = !b' := by
+        revert hb
+        cases b <;> cases b' <;> decide
+      rw [this, h']
+      exact .inr rfl
+  have E₁ : δ.EdgeAt ε₁ vc p₁ u₁ 0 := ⟨b₁, hb₁, hb₁'⟩
+  have E₂ : δ.EdgeAt ε₂ vc p₂ u₂ 0 := ⟨b₂, hb₂, hb₂'⟩
+  have E₃ : δ.EdgeAt ε₃ u₁ 1 x₁ 0 := ⟨b₃, hb₃, hb₃'⟩
+  have E₄ : δ.EdgeAt ε₄ u₂ 1 x₂ 0 := ⟨b₄, hb₄, hb₄'⟩
+  refine ⟨vc, u₁, u₂, x₁, x₂, ε₁, ε₂, ε₃, ε₄, hvc, hu₁.1, hu₂.1, hx₁.1, hx₂.1, E₁, E₂, E₃, E₄,
+    hall, hedges, ⟨hvu₁, hvu₂, hvx₁, hvx₂, hu₁u₂, hu₁x₁, hu₁x₂, hu₂x₁, hu₂x₂, hx₁x₂⟩,
+    ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩⟩
+  · rcases endsOf (h ▸ E₂) (!b₁) with h' | h' <;> rw [hb₁'] at h'
+    · exact hvu₁ h'.symm
+    · exact hu₁u₂ h'
+  · rcases endsOf (h ▸ E₃) b₁ with h' | h' <;> rw [hb₁] at h'
+    · exact hvu₁ h'
+    · exact hvx₁ h'
+  · rcases endsOf (h ▸ E₄) b₁ with h' | h' <;> rw [hb₁] at h'
+    · exact hvu₂ h'
+    · exact hvx₂ h'
+  · rcases endsOf (h ▸ E₃) b₂ with h' | h' <;> rw [hb₂] at h'
+    · exact hvu₁ h'
+    · exact hvx₁ h'
+  · rcases endsOf (h ▸ E₄) b₂ with h' | h' <;> rw [hb₂] at h'
+    · exact hvu₂ h'
+    · exact hvx₂ h'
+  · rcases endsOf (h ▸ E₄) b₃ with h' | h' <;> rw [hb₃] at h'
+    · exact hu₁u₂ h'
+    · exact hu₁x₂ h'
+
+
+/-- **Two links whose ends correspond are one undirected link** (support; ledger S0.exec): under a
+vertex bijection carrying the ends of `e` to those of `e'`, positions kept, in either
+orientation. -/
+theorem sameUndirectedLink_of_edgeAt {X : RawConstellation signature} {R : LinkRelation}
+    {δ δ' : LinkDiagram X R}
+    (V : IndexBijection (Fin δ.graph.vertexCount) (Fin δ'.graph.vertexCount))
+    {e : Fin δ.graph.edgeCount} {e' : Fin δ'.graph.edgeCount} {v v' : Fin δ.graph.vertexCount}
+    {w w' : Fin δ'.graph.vertexCount} {p p' : Nat} (h : δ.EdgeAt e v p v' p')
+    (h' : δ'.EdgeAt e' w p w' p') (hv : V.forward v = w) (hv' : V.forward v' = w') :
+    SameUndirectedLink (mapRayPort V (δ.map.endPort e false)) (mapRayPort V (δ.map.endPort e true))
+      (δ'.map.endPort e' false) (δ'.map.endPort e' true) := by
+  obtain ⟨b, hb, hb'⟩ := h
+  obtain ⟨c, hc, hc'⟩ := h'
+  have hm : mapRayPort V ⟨v, p⟩ = ⟨w, p⟩ := by
+    show (⟨V.forward v, p⟩ : RayPort δ'.graph) = _
+    rw [hv]
+  have hm' : mapRayPort V ⟨v', p'⟩ = ⟨w', p'⟩ := by
+    show (⟨V.forward v', p'⟩ : RayPort δ'.graph) = _
+    rw [hv']
+  cases b <;> cases c <;> simp only [Bool.not_false, Bool.not_true] at hb' hc'
+  · rw [hb, hb', hc, hc', hm, hm']
+    exact .inl ⟨rfl, rfl⟩
+  · rw [hb, hb', hc, hc', hm, hm']
+    exact .inr ⟨rfl, rfl⟩
+  · rw [hb, hb', hc, hc', hm, hm']
+    exact .inr ⟨rfl, rfl⟩
+  · rw [hb, hb', hc, hc', hm, hm']
+    exact .inl ⟨rfl, rfl⟩
+
+variable {U : RawConstellation signature} {c w₁ w₂ h₁ h₂ p₁ p₂ : Nat} in
+/-- **Any two saturated diagrams of a spider are isomorphic** (support; ledger S0.exec): their
+frames (`Spider.frame`) give the vertex and edge bijections, role by role, which keep the stars and
+carry each link's ends to the corresponding link's. So a spider has one diagram class. -/
+theorem Spider.isoRel (hS : Spider U c w₁ w₂ h₁ h₂ p₁ p₂) {δ δ' : LinkDiagram U DualD}
+    (hsat : δ.Saturated) (hsat' : δ'.Saturated) : δ.IsoRel δ' := by
+  obtain ⟨vc, u₁, u₂, x₁, x₂, ε₁, ε₂, ε₃, ε₄, hvc, hu₁, hu₂, hx₁, hx₂, E₁, E₂, E₃, E₄, hall,
+    hedges, ⟨d₁, d₂, d₃, d₄, d₅, d₆, d₇, d₈, d₉, d₁₀⟩, ⟨f₁, f₂, f₃, f₄, f₅, f₆⟩⟩ := hS.frame hsat
+  obtain ⟨vc', u₁', u₂', x₁', x₂', ε₁', ε₂', ε₃', ε₄', hvc', hu₁', hu₂', hx₁', hx₂', E₁', E₂', E₃',
+    E₄', hall', hedges', ⟨d₁', d₂', d₃', d₄', d₅', d₆', d₇', d₈', d₉', d₁₀'⟩,
+    ⟨f₁', f₂', f₃', f₄', f₅', f₆'⟩⟩ := hS.frame hsat'
+  let fV : Fin δ.graph.vertexCount → Fin δ'.graph.vertexCount := fun v =>
+    if v = vc then vc' else if v = u₁ then u₁' else if v = u₂ then u₂' else if v = x₁ then x₁'
+      else x₂'
+  let bV : Fin δ'.graph.vertexCount → Fin δ.graph.vertexCount := fun v =>
+    if v = vc' then vc else if v = u₁' then u₁ else if v = u₂' then u₂ else if v = x₁' then x₁
+      else x₂
+  have V₀ : fV vc = vc' := by simp [fV]
+  have V₁ : fV u₁ = u₁' := by simp [fV, d₁.symm]
+  have V₂ : fV u₂ = u₂' := by simp [fV, d₂.symm, d₅.symm]
+  have V₃ : fV x₁ = x₁' := by simp [fV, d₃.symm, d₆.symm, d₈.symm]
+  have V₄ : fV x₂ = x₂' := by simp [fV, d₄.symm, d₇.symm, d₉.symm, d₁₀.symm]
+  have B₀ : bV vc' = vc := by simp [bV]
+  have B₁ : bV u₁' = u₁ := by simp [bV, d₁'.symm]
+  have B₂ : bV u₂' = u₂ := by simp [bV, d₂'.symm, d₅'.symm]
+  have B₃ : bV x₁' = x₁ := by simp [bV, d₃'.symm, d₆'.symm, d₈'.symm]
+  have B₄ : bV x₂' = x₂ := by simp [bV, d₄'.symm, d₇'.symm, d₉'.symm, d₁₀'.symm]
+  let V : IndexBijection (Fin δ.graph.vertexCount) (Fin δ'.graph.vertexCount) :=
+    { forward := fV
+      backward := bV
+      leftInv := fun v => by
+        rcases hall v with rfl | rfl | rfl | rfl | rfl
+        · rw [V₀, B₀]
+        · rw [V₁, B₁]
+        · rw [V₂, B₂]
+        · rw [V₃, B₃]
+        · rw [V₄, B₄]
+      rightInv := fun v => by
+        rcases hall' v with rfl | rfl | rfl | rfl | rfl
+        · rw [B₀, V₀]
+        · rw [B₁, V₁]
+        · rw [B₂, V₂]
+        · rw [B₃, V₃]
+        · rw [B₄, V₄] }
+  let fE : Fin δ.graph.edgeCount → Fin δ'.graph.edgeCount := fun e =>
+    if e = ε₁ then ε₁' else if e = ε₂ then ε₂' else if e = ε₃ then ε₃' else ε₄'
+  let bE : Fin δ'.graph.edgeCount → Fin δ.graph.edgeCount := fun e =>
+    if e = ε₁' then ε₁ else if e = ε₂' then ε₂ else if e = ε₃' then ε₃ else ε₄
+  have W₁ : fE ε₁ = ε₁' := by simp [fE]
+  have W₂ : fE ε₂ = ε₂' := by simp [fE, f₁.symm]
+  have W₃ : fE ε₃ = ε₃' := by simp [fE, f₂.symm, f₄.symm]
+  have W₄ : fE ε₄ = ε₄' := by simp [fE, f₃.symm, f₅.symm, f₆.symm]
+  have C₁ : bE ε₁' = ε₁ := by simp [bE]
+  have C₂ : bE ε₂' = ε₂ := by simp [bE, f₁'.symm]
+  have C₃ : bE ε₃' = ε₃ := by simp [bE, f₂'.symm, f₄'.symm]
+  have C₄ : bE ε₄' = ε₄ := by simp [bE, f₃'.symm, f₅'.symm, f₆'.symm]
+  let E : IndexBijection (Fin δ.graph.edgeCount) (Fin δ'.graph.edgeCount) :=
+    { forward := fE
+      backward := bE
+      leftInv := fun e => by
+        rcases hedges e with rfl | rfl | rfl | rfl
+        · rw [W₁, C₁]
+        · rw [W₂, C₂]
+        · rw [W₃, C₃]
+        · rw [W₄, C₄]
+      rightInv := fun e => by
+        rcases hedges' e with rfl | rfl | rfl | rfl
+        · rw [C₁, W₁]
+        · rw [C₂, W₂]
+        · rw [C₃, W₃]
+        · rw [C₄, W₄] }
+  have V₀' : V.forward vc = vc' := V₀
+  have V₁' : V.forward u₁ = u₁' := V₁
+  have V₂' : V.forward u₂ = u₂' := V₂
+  have V₃' : V.forward x₁ = x₁' := V₃
+  have V₄' : V.forward x₂ = x₂' := V₄
+  have W₁' : E.forward ε₁ = ε₁' := W₁
+  have W₂' : E.forward ε₂ = ε₂' := W₂
+  have W₃' : E.forward ε₃ = ε₃' := W₃
+  have W₄' : E.forward ε₄ = ε₄' := W₄
+  refine ⟨{ vertex := V, edge := E, starLabel := fun v => ?_, rayLink := fun e => ?_ }⟩
+  · rcases hall v with rfl | rfl | rfl | rfl | rfl
+    · rw [V₀', hvc, hvc']
+    · rw [V₁', hu₁, hu₁']
+    · rw [V₂', hu₂, hu₂']
+    · rw [V₃', hx₁, hx₁']
+    · rw [V₄', hx₂, hx₂']
+  · rcases hedges e with rfl | rfl | rfl | rfl
+    · rw [W₁']
+      exact sameUndirectedLink_of_edgeAt V E₁ E₁' V₀' V₁'
+    · rw [W₂']
+      exact sameUndirectedLink_of_edgeAt V E₂ E₂' V₀' V₂'
+    · rw [W₃']
+      exact sameUndirectedLink_of_edgeAt V E₃ E₃' V₁' V₃'
+    · rw [W₄']
+      exact sameUndirectedLink_of_edgeAt V E₄ E₄' V₂' V₄'
+
+end Spider
+
 /-! ## Regression: a fresh output of a singleton type -/
 
 /-- **A singleton-type fresh output: its copy pairs are `≃_c` but neither `~E` nor `~ps`**
