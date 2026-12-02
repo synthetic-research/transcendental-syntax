@@ -78,6 +78,7 @@ import Experiments.CaseTyped.Sliced.Universe
 import Experiments.CaseTyped.Sliced.Execution
 import Experiments.CaseTyped.Sliced.Targets
 import Experiments.CaseTyped.NegativeGuards
+import Experiments.CaseTyped.ContextualCongruence
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
