@@ -1095,7 +1095,12 @@ with `g`, and splits are inferred per side, so TFb's G4.1 needs its step 6, "The
 assignments give the same splits" (report l. 219). `ClosureCompatible` makes that step a hypothesis
 on the test: the strongest domain the sources' argument justifies. It contains the sources' own
 interface tests, whose signs are opposite to the members' (TFb report l. 5 and l. 205;
-`polarTestsCompatible`), and it is not every interface test.
+`polarTestsCompatible`), and it is not every interface test. Outside it the second verdict is
+false whatever else the test holds [hand]: for members, an incompatible test has an unlabelled `+`
+ray at `(0, [])` and `f` is unlabelled, so on `f ⊎ K ⊎ T` the test's star joins `f`'s inferred
+split there, and its profile, at `(0, [])` and `(1, [])` only, lacks the `−` ray at `(2, [])` that
+every star of `f` has: the split is not even. So there the equivalences would say that `f` and
+every `g ∘ f` fail the test, which the review's counterexample refutes.
 
 Stated with the pole alone; its proof needs the coverings of cyclic components (C1), for the cyclic
 tests, as GC's argument does ("The path lifts to disjoint copies in every covering"). -/
@@ -1240,8 +1245,10 @@ contracts a pendant split (GC's Lemma I), whose cyclic case needs C1.
 interface test it is false, `Fixtures.fixtureNonLocatedRegrouping`, the one-star test
 `[+p(⋆), +q(pair(a, b))]`, which `h` passes and which on `f`'s side forms with `f` an inferred split
 at `p` with unifiable guards. The compatible tests are those with no `+` ray at `p`, `f`'s input;
-they include the polarity-correct ones, `−` at `p` and `+` at `q`. `locatedCompositesObstruction`
-is unchanged: its six probes have no `+` ray at `p`, and the review finds it not refuted. -/
+they include the polarity-correct ones, `−` at `p` and `+` at `q`. Against any other, `g′` fails
+`f ⊎ K ⊎ T` [hand]: the test's star with a `+p` ray, at `{p, q}` only, joins `f`'s star, which has
+a `−c` ray, in an inferred split at `p` that is not even. `locatedCompositesObstruction` is
+unchanged: its six probes have no `+` ray at `p`, and the review finds it not refuted. -/
 def nonLocatedCompositeClosure : Prop :=
   UniverseOne nonLocatedLocation nonLocatedComposite ∧
   SplitsWellShaped nonLocatedLocation nonLocatedComposite ∧
