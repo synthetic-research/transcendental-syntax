@@ -68,6 +68,9 @@ import Experiments.CaseTyped.Naturals.Constructors
 import Experiments.CaseTyped.Naturals.Instances
 import Experiments.CaseTyped.Naturals.InternalCompletenessAt
 import Experiments.CaseTyped.Naturals.ClosedPoints
+import Experiments.CaseTyped.Sliced.Universe
+import Experiments.CaseTyped.Sliced.Execution
+import Experiments.CaseTyped.Sliced.Targets
 import Experiments.CaseTyped.NegativeGuards
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
