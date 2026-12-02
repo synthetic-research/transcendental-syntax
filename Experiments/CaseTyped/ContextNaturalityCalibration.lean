@@ -1,0 +1,378 @@
+import Experiments.CaseTyped.ContextNaturality
+import Experiments.CaseTyped.ContextCompositionCalibration
+
+/-!
+# R_c⁺: a calibration of the context track's follow-ups (draft)
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+/-! ## Candidates with the one guard `⋆` -/
+
+section UnitGuard
+
+/-- **`{[+i(⋆), −o(v)] : v ∈ outs}`** (calibration data; ledger S0.sequent): one star for each
+output, every one with the guard `⋆`, so any two of them admit the same input. -/
+def unitGuardSplit (outs : List (Term signature)) : RawConstellation signature :=
+  RawConstellation.ofList (outs.map (groundStar unitTerm))
+
+variable {outs : List (Term signature)}
+
+/-- **The stars of `unitGuardSplit`** (support; ledger S0.sequent). -/
+theorem unitGuardSplit_eq_some {k : Nat} {s : RawStar signature} :
+    unitGuardSplit outs k = some s ↔ ∃ v, outs[k]? = some v ∧ s = groundStar unitTerm v := by
+  show (outs.map (groundStar unitTerm))[k]? = some s ↔ _
+  rw [List.getElem?_map, Option.map_eq_some_iff]
+  exact ⟨fun ⟨v, hv, he⟩ => ⟨v, hv, he.symm⟩, fun ⟨v, hv, he⟩ => ⟨v, hv, he.symm⟩⟩
+
+/-- **The rays of `unitGuardSplit`** (support; ledger S0.sequent): `+i(⋆)` at `0` and `−o(v)` at
+`1`. -/
+theorem rayRef_unitGuardSplit {k p : Nat} {x : Term signature} :
+    (unitGuardSplit outs).rayRef k p = some x ↔ ∃ v, outs[k]? = some v ∧
+      ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) unitTerm) ∨
+        (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) v)) := by
+  constructor
+  · intro h
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef h)
+    obtain ⟨v, hv, rfl⟩ := unitGuardSplit_eq_some.mp hs
+    rw [LocalisedStellar.rayRef_of_some hs] at h
+    refine ⟨v, hv, ?_⟩
+    match p, h with
+    | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+    | 1, h => exact .inr ⟨rfl, (Option.some.inj h).symm⟩
+    | n + 2, h =>
+        rw [dite_eq_right (show ¬ n + 2 < (groundStar unitTerm v).1 from
+          Nat.not_lt.mpr (Nat.le_add_left 2 n))] at h
+        cases h
+  · rintro ⟨v, hv, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    · rw [LocalisedStellar.rayRef_of_some (unitGuardSplit_eq_some.mpr ⟨v, hv, rfl⟩)]
+      rfl
+    · rw [LocalisedStellar.rayRef_of_some (unitGuardSplit_eq_some.mpr ⟨v, hv, rfl⟩)]
+      rfl
+
+/-- **`unitGuardSplit` has the arrow shape** (support; ledger S0.sequent). -/
+theorem arrowShape_unitGuardSplit : ArrowShape (rootSite 0) (rootSite 1) (unitGuardSplit outs) where
+  sign h := by
+    obtain ⟨v, -, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_unitGuardSplit.mp h
+    · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact .inl ⟨rfl, rfl⟩
+    · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact .inr ⟨rfl, rfl⟩
+  input k hk := by
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨v, hv, -⟩ := unitGuardSplit_eq_some.mp hs
+    exact ⟨0, unitTerm, rayRef_unitGuardSplit.mpr ⟨v, hv, .inl ⟨rfl, rfl⟩⟩⟩
+  output k hk := by
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨v, hv, -⟩ := unitGuardSplit_eq_some.mp hs
+    exact ⟨1, v, rayRef_unitGuardSplit.mpr ⟨v, hv, .inr ⟨rfl, rfl⟩⟩⟩
+  uniq h h' := by
+    obtain ⟨v, -, ⟨rfl, he⟩ | ⟨rfl, he⟩⟩ := rayRef_unitGuardSplit.mp h <;>
+      obtain ⟨v', -, ⟨rfl, he'⟩ | ⟨rfl, he'⟩⟩ := rayRef_unitGuardSplit.mp h'
+    · rfl
+    · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+        (LocalisedStellar.siteRay_inj he').1) (by decide)
+    · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+        (LocalisedStellar.siteRay_inj he').1) (by decide)
+    · rfl
+
+/-- **`unitGuardSplit` has finite support** (support; ledger S0.sequent). -/
+theorem supportBelow_unitGuardSplit : (unitGuardSplit outs).SupportBelow outs.length := by
+  intro k hk
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+  obtain ⟨v, hv, -⟩ := unitGuardSplit_eq_some.mp hs
+  exact (List.getElem?_eq_some_iff.mp hv).1
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {B : CaseSort genSignature.Base}
+
+/-- **`unitGuardSplit` is typed at `1 → B` when its outputs are closed values of `B`** (support;
+ledger S0.universe). -/
+theorem typed_unitGuardSplit (ha : κ a = some .one) (hb : κ b = some B)
+    (h : ∀ v ∈ outs, IsValue genSignature B v) :
+    Typed genSignature (arrowLocation κ a b) (unitGuardSplit outs) := by
+  intro k s hs
+  obtain ⟨v, hv, rfl⟩ := unitGuardSplit_eq_some.mp hs
+  exact ⟨fun _ => none, rayTyped_groundStar ha hb .unit
+    (InTWith.mono (fun _ _ h => h.elim) (h v (List.mem_of_getElem? hv)))⟩
+
+/-- **A star of `unitGuardSplit` whose output is a closed value of `B` admits `⋆`** (support; ledger
+S0.sequent). -/
+theorem admitsInput_unitGuardSplit (ha : κ a = some .one) (hb : κ b = some B) {k : Nat}
+    {v : Term signature} (hv : outs[k]? = some v) (hvB : IsValue genSignature B v) :
+    AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) (unitGuardSplit outs) unitTerm k :=
+  ⟨groundStar unitTerm v, fun _ => none, ⟨0, Nat.zero_lt_two⟩, unitTerm,
+    unitGuardSplit_eq_some.mpr ⟨v, hv, rfl⟩,
+    rayTyped_groundStar ha hb .unit (InTWith.mono (fun _ _ h => h.elim) hvB), rfl,
+    fun _ => unitTerm, (fun _ _ h => by cases h),
+    LocalisedStellar.subst_eq_self_of_ground
+      (ground_of_isValue (S := genSignature) (τ := .one) .unit) _⟩
+
+end UnitGuard
+
+/-! ## Reading the arrows' location, and the anchored count through `D_c` -/
+
+section Location
+
+variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b b' : Nat}
+  {A B B' : CaseSort S.Base}
+
+/-- **The case-typed sites of `⊢ A^⊥, B` are its two roots** (support; ledger S0.interface). -/
+theorem isCaseTyped_arrowLocation_iff (ha : κ a = some A) (hb : κ b = some B) {ℓ : StableSite} :
+    (arrowLocation κ a b).IsCaseTyped ℓ ↔ ℓ = rootSite 0 ∨ ℓ = rootSite 1 := by
+  constructor
+  · rintro ⟨τ, hs, -⟩
+    exact arrowLocation_sites.mp hs
+  · rintro (rfl | rfl)
+    · exact (arrowLocation_isCaseTyped ha hb).1
+    · exact (arrowLocation_isCaseTyped ha hb).2
+
+/-- **`D_c` at `⊢ A^⊥, B` does not see the sort `B`** (support; ledger S0.duality): it reads a
+location through its case-typed sites, which are the two roots for every typed output. -/
+theorem dualC_arrowLocation_eq (ha : κ a = some A) (hb : κ b = some B) (hb' : κ b' = some B') :
+    DualC (arrowLocation κ a b) = DualC (arrowLocation κ a b') := by
+  funext x y
+  apply propext
+  unfold DualC
+  simp only [isCaseTyped_arrowLocation_iff ha hb, isCaseTyped_arrowLocation_iff ha hb']
+
+/-- **The anchored count reads a location through `D_c` alone** (support; ledger S0.psh): two
+locations with one typed duality give the same anchored classes. -/
+theorem anchoredClassCount_congr_dualC {L L' : Location S} (h : DualC L = DualC L')
+    {i : StableSite} {M : RawConstellation signature} {x : Term signature} {n : Nat} :
+    AnchoredClassCount L i M x n ↔ AnchoredClassCount L' i M x n := by
+  unfold AnchoredClassCount PairDiagram
+  rw [h]
+
+end Location
+
+/-! ## An ill-typed branch that admission cannot see (the review of #505, P2) -/
+
+section IllTyped
+
+/-- **`inr (inl ⋆)` is no term of `1 + 1`** (support; ledger S0.sorts): `inl ⋆` is no term of `1`.
+-/
+theorem not_inT_two_inr_inl_unit {Γ : SortCtx genSignature} :
+    ¬ InT genSignature Γ Fixtures.two (inrTerm (inlTerm unitTerm)) := by
+  intro h
+  rcases InTWith.inv_ctorTerm h with ⟨hf, -⟩ | ⟨hf, -⟩ | ⟨-, a, b, he, hu⟩ | ⟨hf, -⟩ | ⟨c, -⟩
+  · exact absurd hf (by decide)
+  · exact absurd hf (by decide)
+  · injection he with ha hb
+    subst hb
+    rcases InTWith.inv_ctorTerm hu with ⟨hf, -⟩ | ⟨-, a', b', he', -⟩ | ⟨hf, -⟩ | ⟨hf, -⟩ |
+      ⟨c, -⟩
+    · exact absurd hf (by decide)
+    · cases he'
+    · exact absurd hf (by decide)
+    · exact absurd hf (by decide)
+    · exact nomatch c
+  · exact absurd hf (by decide)
+  · exact nomatch c
+
+/-- **`M_ill = {[+i(⋆), −o(inl ⋆)], [+i(⋆), −o(inr (inl ⋆))]}`** (calibration data; ledger
+G1.comp): two branches with the one guard `⋆`; the second's output is a term of `1 + (1 + 1)` and
+no term of `1 + 1`. -/
+def ctxIllTyped : RawConstellation signature :=
+  unitGuardSplit [inlTerm unitTerm, inrTerm (inlTerm unitTerm)]
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b b' : Nat}
+
+/-- **At `1 → 1 + 1`, the first branch of `M_ill` admits `⋆`, and the second admits nothing**
+(support; ledger S0.sequent): no sort context types the second, its output being no term of
+`1 + 1` (`not_inT_two_inr_inl_unit`). -/
+theorem admitsInput_ctxIllTyped_iff (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (k : Nat) :
+    AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxIllTyped unitTerm k ↔ k = 0 := by
+  constructor
+  · rintro ⟨s, Γ, -, -, hs, hΓ, -, -⟩
+    obtain ⟨v, hv, rfl⟩ := unitGuardSplit_eq_some.mp hs
+    match k, hv with
+    | 0, _ => rfl
+    | 1, hv =>
+        cases hv
+        exact absurd (inT_of_rayTyped (arrowLocation_sortAt_output.trans hb)
+          (hΓ ⟨1, Nat.one_lt_two⟩)) not_inT_two_inr_inl_unit
+    | n + 2, hv => cases hv
+  · rintro rfl
+    exact admitsInput_unitGuardSplit ha hb rfl (.inl .unit)
+
+/-- **At `1 → 1 + (1 + 1)`, both branches of `M_ill` admit `⋆`** (support; ledger S0.sequent). -/
+theorem admitsInput_ctxIllTyped_wide_iff (ha : κ a = some .one)
+    (hb' : κ b' = some (.sum .one Fixtures.two)) (k : Nat) :
+    AdmitsInput genSignature (arrowLocation κ a b') (rootSite 0) ctxIllTyped unitTerm k ↔
+      k = 0 ∨ k = 1 := by
+  constructor
+  · rintro ⟨s, -, -, -, hs, -⟩
+    obtain ⟨v, hv, -⟩ := unitGuardSplit_eq_some.mp hs
+    match k, hv with
+    | 0, _ => exact .inl rfl
+    | 1, _ => exact .inr rfl
+    | n + 2, hv => cases hv
+  · rintro (rfl | rfl)
+    · exact admitsInput_unitGuardSplit ha hb' rfl (.inl .unit)
+    · exact admitsInput_unitGuardSplit ha hb' rfl (.inr (.inl .unit))
+
+/-- **At `1 → 1 + 1`, `M_ill` relates `⋆` to `inl ⋆` alone** (support; ledger S0.sequent): the
+second branch, untyped there, realises nothing. -/
+theorem ctxIllTyped_arrowRel_iff (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    {y z : Term signature} :
+    ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxIllTyped y z ↔
+      y = unitTerm ∧ z = inlTerm unitTerm := by
+  have hgu : Term.Ground (unitTerm : Term signature) :=
+    ground_of_isValue (S := genSignature) (τ := .one) .unit
+  have hgl : Term.Ground (inlTerm unitTerm : Term signature) :=
+    ground_of_isValue (S := genSignature) (τ := Fixtures.two) (.inl .unit)
+  constructor
+  · rintro ⟨k, s, Γ, hs, hΓ, p, q, π, t, hp, hq, σ, -, rfl, rfl⟩
+    obtain ⟨v, hv, rfl⟩ := unitGuardSplit_eq_some.mp hs
+    have hπ : π = unitTerm := by
+      revert hp
+      show (if p.val = 0 then _ else _) = _ → _
+      split
+      · intro e
+        exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+      · intro e
+        exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+    have ht : t = v := by
+      revert hq
+      show (if q.val = 0 then _ else _) = _ → _
+      split
+      · intro e
+        exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+      · intro e
+        exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+    subst hπ ht
+    match k, hv with
+    | 0, hv =>
+        cases hv
+        exact ⟨LocalisedStellar.subst_eq_self_of_ground hgu σ,
+          LocalisedStellar.subst_eq_self_of_ground hgl σ⟩
+    | 1, hv =>
+        cases hv
+        exact absurd (inT_of_rayTyped (arrowLocation_sortAt_output.trans hb)
+          (hΓ ⟨1, Nat.one_lt_two⟩)) not_inT_two_inr_inl_unit
+    | n + 2, hv => cases hv
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨0, groundStar unitTerm (inlTerm unitTerm), fun _ => none,
+      unitGuardSplit_eq_some.mpr ⟨_, rfl, rfl⟩,
+      rayTyped_groundStar ha hb .unit (InTWith.mono (V := fun _ _ => False) (fun _ _ h => h.elim)
+        (.inl .unit)),
+      ⟨0, Nat.zero_lt_two⟩, ⟨1, Nat.one_lt_two⟩, unitTerm, inlTerm unitTerm, rfl, rfl,
+      fun _ => unitTerm, (fun _ _ h => by cases h), LocalisedStellar.subst_eq_self_of_ground hgu _,
+      LocalisedStellar.subst_eq_self_of_ground hgl _⟩
+
+/-- **An ill-typed branch that admission cannot see** (calibration; ledger G1.comp; the review of
+#505, P2: "the weaker assumptions of the relational theorem are justified by admitting-star
+witnesses, but ill-typed branches can be invisible to admission; add a calibration and retain the
+typed per-star domain for operational adequacy"). Let `κ a = 1`, `κ b = 1 + 1`,
+`κ b' = 1 + (1 + 1)`, `p` the identity on `1` and `M = M_ill` (`ctxIllTyped`).
+- *At `1 → 1 + 1` the second branch is ill-typed*: `M` is not typed there, though it has the arrow
+  shape star by star; so only the first branch admits `⋆`.
+- *So `ContextOK p M` holds, and the relational theorem applies*: its hypotheses are the arrow
+  shape and `ContextOK`, with no typing of `M`; the specialization is an R_c-shaped member relating
+  `⋆` to `inl ⋆` alone (`contextSpecialization`): the ill-typed branch is dropped.
+- *The anchored probe sees both branches*: `M ⊎ [−i(⋆)]` has two anchored classes at `1 → 1 + 1`,
+  `D_c` linking the point to every guard at the case-typed input, whatever the star's typing. So
+  the reading of `ContextOK` by anchored classes needs `M` typed (`contextOK_iff_anchoredClassCount`).
+- *At `1 → 1 + (1 + 1)` both branches are typed*: `M` is a per-star arrow there, and
+  `ContextOK p M` fails.
+- *The cut sees both branches*: a composite of `p` then `M` exists under `HMGU`, and every one
+  (`CompositeExecution` does not depend on the sorts) has two occurrences admitting `⋆` at
+  `1 → 1 + (1 + 1)` (`composite_admitsInput_count`), whose guards share `⋆`; so no composite is
+  R_c-shaped at `1 → 1 + 1` either (`arrow_guards_apart`), although `ContextOK p M` holds there.
+  The cut-level characterisation (`composite_rcShaped_exhaustive_iff_contextOK`) keeps its typed
+  per-star domain (`PerStarArrow`) for this reason. -/
+theorem contextOK_illTyped (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (hb' : κ b' = some (.sum .one Fixtures.two)) :
+    ¬ Typed genSignature (arrowLocation κ a b) ctxIllTyped ∧
+      ArrowShape (rootSite 0) (rootSite 1) ctxIllTyped ∧
+      (∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxIllTyped unitTerm k ↔
+        k = 0) ∧
+      ContextOK κ a a b Fixtures.idArrow ctxIllTyped ∧
+      (∃ Δ w, IsContextSpecialization κ a a b .one Fixtures.idArrow ctxIllTyped Δ w ∧
+        RcShaped κ (arrowPlacement a b) (groundSplit (genValues .one) w) ∧
+        arrowSequent κ a b (groundSplit (genValues .one) w) ∧
+        ∀ γ z, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1)
+            (groundSplit (genValues .one) w) γ z ↔ γ = unitTerm ∧ z = inlTerm unitTerm) ∧
+      AnchoredClassCount (arrowLocation κ a b) (rootSite 0) ctxIllTyped unitTerm 2 ∧
+      PerStarArrow κ a b' ctxIllTyped ∧ ¬ ContextOK κ a a b' Fixtures.idArrow ctxIllTyped ∧
+      (HMGU → ∃ E, CompositeExecution a Fixtures.idArrow ctxIllTyped E) ∧
+      ∀ E, CompositeExecution a Fixtures.idArrow ctxIllTyped E →
+        ClassCount (AdmitsInput genSignature (arrowLocation κ a b') (rootSite 0) E unitTerm) Eq 2 ∧
+        ¬ RcShaped κ (arrowPlacement a b) E := by
+  have hp := caseArrow_idArrow ha
+  have hshape : ArrowShape (rootSite 0) (rootSite 1) ctxIllTyped := arrowShape_unitGuardSplit
+  have hM' : PerStarArrow κ a b' ctxIllTyped :=
+    ⟨⟨_, supportBelow_unitGuardSplit⟩, typed_unitGuardSplit ha hb' fun v hv => by
+      rcases List.mem_cons.mp hv with rfl | hv
+      · exact .inl .unit
+      · rcases List.mem_cons.mp hv with rfl | hv
+        · exact .inr (.inl .unit)
+        · exact absurd hv List.not_mem_nil, hshape⟩
+  have hMne : ∃ j, (ctxIllTyped j).isSome = true := ⟨0, rfl⟩
+  have hpy : ArrowRel genSignature (arrowLocation κ a a) (rootSite 0) (rootSite 1) Fixtures.idArrow
+      unitTerm unitTerm := (arrowRel_idArrow ha).mpr ⟨rfl, .unit⟩
+  -- the identity relates `γ` to `⋆` alone, and then `γ = ⋆`
+  have hid : ∀ γ y, ArrowRel genSignature (arrowLocation κ a a) (rootSite 0) (rootSite 1)
+      Fixtures.idArrow γ y → γ = unitTerm ∧ y = unitTerm := fun γ y h => by
+    obtain ⟨rfl, hγ⟩ := (arrowRel_idArrow ha).mp h
+    exact ⟨eq_unitTerm_of_isValue_one hγ, eq_unitTerm_of_isValue_one hγ⟩
+  have hok : ContextOK κ a a b Fixtures.idArrow ctxIllTyped := fun γ y h => by
+    obtain ⟨-, rfl⟩ := hid γ y h
+    exact ⟨0, (admitsInput_ctxIllTyped_iff ha hb 0).mpr rfl,
+      fun k' hk' => (admitsInput_ctxIllTyped_iff ha hb k').mp hk'⟩
+  have hnT : ¬ Typed genSignature (arrowLocation κ a b) ctxIllTyped := fun hT => by
+    obtain ⟨Γ, hΓ⟩ := hT 1 _ (unitGuardSplit_eq_some.mpr ⟨_, rfl, rfl⟩)
+    exact not_inT_two_inr_inl_unit (inT_of_rayTyped (arrowLocation_sortAt_output.trans hb)
+      (hΓ ⟨1, Nat.one_lt_two⟩))
+  -- the specialization along `p`
+  obtain ⟨Δ, w, hw, -, hrc, -, hmem, hrel, -⟩ := contextSpecialization ha ha hb hp hshape hok
+  have hrelw : ∀ γ z, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1)
+      (groundSplit (genValues .one) w) γ z ↔ γ = unitTerm ∧ z = inlTerm unitTerm := by
+    intro γ z
+    rw [hrel γ z]
+    constructor
+    · rintro ⟨y, hγy, hyz⟩
+      exact ⟨(hid γ y hγy).1, ((ctxIllTyped_arrowRel_iff ha hb).mp hyz).2⟩
+    · rintro ⟨rfl, rfl⟩
+      exact ⟨unitTerm, hpy, (ctxIllTyped_arrowRel_iff ha hb).mpr ⟨rfl, rfl⟩⟩
+  -- the anchored probe at `1 → 1 + (1 + 1)` counts both branches, and so at `1 → 1 + 1`
+  have hi' : (arrowLocation κ a b').CaseTypedAt (rootSite 0) .one :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  have hadm' : ClassCount (AdmitsInput genSignature (arrowLocation κ a b') (rootSite 0)
+      ctxIllTyped unitTerm) Eq 2 :=
+    classCount_eq_length (ks := [0, 1]) (by decide) fun k => by
+      rw [admitsInput_ctxIllTyped_wide_iff ha hb' k]
+      simp
+  have hcount : AnchoredClassCount (arrowLocation κ a b) (rootSite 0) ctxIllTyped unitTerm 2 :=
+    (anchoredClassCount_congr_dualC (dualC_arrowLocation_eq ha hb hb')).mpr
+      ((anchoredClassCount_iff_classCount SortOracle.gen rootSite_zero_ne_one hi' hM'.shape
+        hM'.typed .unit 2).mpr hadm')
+  have hnok' : ¬ ContextOK κ a a b' Fixtures.idArrow ctxIllTyped := fun hok' => by
+    obtain ⟨k, -, huniq⟩ := hok' unitTerm unitTerm hpy
+    have h0 := huniq 0 ((admitsInput_ctxIllTyped_wide_iff ha hb' 0).mpr (.inl rfl))
+    have h1 := huniq 1 ((admitsInput_ctxIllTyped_wide_iff ha hb' 1).mpr (.inr rfl))
+    exact absurd (h0.trans h1.symm) (by decide)
+  obtain ⟨hex, -⟩ := contextComposition ha ha hb' hp hM' hMne
+  refine ⟨hnT, hshape, admitsInput_ctxIllTyped_iff ha hb, hok, ⟨Δ, w, hw, hrc, hmem, hrelw⟩,
+    hcount, hM', hnok', hex, fun E hE => ?_⟩
+  -- two occurrences admit `⋆`, as two branches admit it at `1 → 1 + (1 + 1)`
+  have h2 : ClassCount (AdmitsInput genSignature (arrowLocation κ a b') (rootSite 0) E unitTerm)
+      Eq 2 := ((composite_admitsInput_count ha ha hb' hp hM' hMne hE hpy 2).1).mpr hadm'
+  refine ⟨h2, fun hErc => ?_⟩
+  obtain ⟨rep, hP, hdist, -⟩ := h2
+  obtain ⟨s₀, -, p₀, π₀, hs₀, -, hp₀, σ₀, -, hπ₀⟩ := hP 0
+  obtain ⟨s₁, -, p₁, π₁, hs₁, -, hp₁, σ₁, -, hπ₁⟩ := hP 1
+  have h₀ : E.rayRef (rep 0) p₀.val = some (LocalisedStellar.siteRay true (rootSite 0) π₀) := by
+    rw [rayRef_eq_rayAt hs₀, starRayAt_val, hp₀]
+  have h₁ : E.rayRef (rep 1) p₁.val = some (LocalisedStellar.siteRay true (rootSite 0) π₁) := by
+    rw [rayRef_eq_rayAt hs₁, starRayAt_val, hp₁]
+  exact arrow_guards_apart ha hErc (fun h => absurd (hdist 0 1 h) (by decide)) h₀ h₁
+    ⟨σ₀, σ₁, hπ₀.trans hπ₁.symm⟩
+
+end IllTyped
+
+end TranscendentalSyntax.MLL.CaseTyped
