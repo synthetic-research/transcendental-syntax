@@ -41,6 +41,15 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   (`selectedComposite_rcShaped_exhaustive_iff_contextOK`). With no star in `M` both sides are false
   (`selectedComposite_not_arrowSequent_empty`), each because `Γ` has a closed value: `p` relates it
   to something that no star admits, and a member would admit it (`not_arrowSequent_empty`).
+- *Equivalence to a case-defined arrow* (`selectedComposite_equivC_caseArrow_iff`): `E` is `≃_c`
+  to a case-defined arrow iff `ContextOK p M` and `ReachablyFunctional p M`. The relation of `E`
+  is `R_M ∘ R_p` (`selectedComposite_arrowRel_iff`), functional iff `M` is reachably functional
+  (`selectedComposite_functional_iff_reachablyFunctional`). With no star in `M`
+  (`selectedComposite_equivC_caseArrow_empty`): the relation of `E` is empty, `M` is reachably
+  functional, vacuously, `ContextOK` fails, and no case-defined arrow is `≃_c` to `E`. Under
+  `ContextOK` the candidate has a star (`exists_occurs_of_contextOK`), so the selected composites
+  are the composites (`selectedComposite_iff_composite_of_contextOK`), and the theorems of #510
+  and #516 that assume `ContextOK` hold of them as they stand.
 
 **Source contract.**
 - The review of #517 (review 6154361203), item 8: "Integrate #512/#514/#516 with the new per-star
@@ -437,5 +446,155 @@ theorem selectedComposite_not_arrowSequent_empty (hg : κ g = some G) (ha : κ a
   exact ⟨not_arrowSequent_empty hg hb, not_contextOK_of_forall_not_occurs hg ha hp hM₀⟩
 
 end Membership
+
+/-! ## Equivalence to a case-defined arrow
+
+#516's exact separation, for every selected composite: `E` is `≃_c` to a case-defined arrow iff
+`ContextOK p M` and `ReachablyFunctional p M`. With no star in `M`, the relation of `M` is empty,
+so `M` is reachably functional, vacuously; `ContextOK` fails; and `E` is the empty constellation,
+with the empty relation, no member, so no case-defined arrow is `≃_c` to it. Under `ContextOK` the
+candidate has a star, and nothing changes. -/
+
+section Determinacy
+
+/-- **A constellation with no star relates nothing** (support; ledger S0.sequent): a pair of the
+relation names a star that admits its input (`exists_admitsInput_of_arrowRel`). No choice. -/
+theorem not_arrowRel_of_forall_not_occurs {S : SortSignature} {L : Location S} {i o : StableSite}
+    {M : RawConstellation signature} (h : ∀ k, ¬ Occurs M k) {x y : Term signature} :
+    ¬ ArrowRel S L i o M x y := fun hxy =>
+  let ⟨k, hk⟩ := exists_admitsInput_of_arrowRel hxy
+  h k (occurs_of_admitsInput hk)
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+
+/-- **A candidate with no star is reachably functional, vacuously** (support; ledger S0.sequent;
+the review of #516, item 7: "absorption implies empty relation (hence reachable functionality
+vacuously)"): `R_M` is empty (`not_arrowRel_of_forall_not_occurs`), so it relates each input that
+`p` reaches to at most one output. Stated at the generated types, as this module's statements are;
+the proof reads the relation only. No choice. -/
+theorem reachablyFunctional_of_forall_not_occurs (hM₀ : ∀ j, ¬ Occurs M j) :
+    ReachablyFunctional κ g a b p M :=
+  fun _ _ _ _ _ hz _ => absurd hz (not_arrowRel_of_forall_not_occurs hM₀)
+
+/-- **The relation of a selected composite is `R_M ∘ R_p`** (generated; ledger G1.comp, given S0.*,
+S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); the review of #516, item 7:
+"absorption implies empty relation"): for a case-defined `p : Γ → A`, a per-star arrow
+`M : A → B`, with or without a star, and every selected composite `E`, `E` relates `γ` to `z` iff
+`p` relates `γ` to some `y` that `M` relates to `z`. With a star in `M`, `E` is a composite and
+this is #503's relation (`composite_perStarArrows`). With none, `E` is the empty constellation and
+both relations are empty (`not_arrowRel_of_forall_not_occurs`). -/
+theorem selectedComposite_arrowRel_iff (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    {E : RawConstellation signature} (hE : SelectedCompositeExecution a p M E)
+    (γ z : Term signature) :
+    ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z ↔
+      ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z := by
+  rcases (selectedComposite_iff_cases hg hp hM E).mp hE with ⟨hMne, hE'⟩ | ⟨hM₀, rfl⟩
+  · have hrc := hp.1.toRcShaped
+    exact ((composite_perStarArrows hg ha hb (perStarArrow_of_rcShaped hg hrc)
+      (exists_occurs_of_rcShaped hrc) hM hMne).2 E hE').2.1 γ z
+  · exact iff_of_false (not_arrowRel_of_forall_not_occurs (not_occurs_empty signature))
+      fun ⟨_, _, h⟩ => not_arrowRel_of_forall_not_occurs hM₀ h
+
+/-- **A selected composite's relation is functional iff `M` is functional on the inputs that `p`
+reaches** (generated; ledger G1.comp, given S0.*, S1.wire, with the supplied selection
+`IsSelectedExecution` (S0.exec); the review of #517, item 8: "Empty M gives E empty, zero counts,
+vacuously functional"): for a case-defined `p : Γ → A`, a per-star arrow `M : A → B`, with or
+without a star, and every selected composite `E`, every fibre of `R_E` has at most one element iff
+`ReachablyFunctional p M`. With a star in `M`, #516's
+`composite_functional_iff_reachablyFunctional`. With none, both hold, vacuously: `R_E` and `R_M`
+are empty. No `ContextOK`. -/
+theorem selectedComposite_functional_iff_reachablyFunctional (hg : κ g = some G)
+    (ha : κ a = some A) (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    {E : RawConstellation signature} (hE : SelectedCompositeExecution a p M E) :
+    (∀ γ z z', ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z →
+        ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z' → z = z') ↔
+      ReachablyFunctional κ g a b p M := by
+  rcases (selectedComposite_iff_cases hg hp hM E).mp hE with ⟨hMne, hE'⟩ | ⟨hM₀, rfl⟩
+  · exact composite_functional_iff_reachablyFunctional hg ha hb hp hM hMne hE'
+  · exact iff_of_true
+      (fun _ _ _ h => absurd h (not_arrowRel_of_forall_not_occurs (not_occurs_empty signature)))
+      (reachablyFunctional_of_forall_not_occurs hM₀)
+
+/-- **A selected composite is `≃_c` to a case-defined arrow iff `ContextOK p M` and `M` is
+functional on the inputs that `p` reaches** (generated; ledger G1.D4, given S0.*, S1.wire, with the
+supplied selection `IsSelectedExecution` (S0.exec); the review of #517, item 8: "CaseArrow
+equivalence iff ContextOK ∧ ReachablyFunctional for possibly empty M on inhabited generated
+sorts"): for a case-defined `p : Γ → A`, a per-star arrow `M : A → B`, with or without a star, and
+every selected composite `E`, at the generated types. With a star in `M`, `E` is a composite and
+this is #516's exact separation (`composite_equivC_caseArrow_iff`). With none, both sides fail: a
+constellation `≃_c` to a case-defined arrow is a member (the K3 analogue for every constellation,
+`equivC_caseArrow_iff_arrowSequent_functional`), which the empty constellation is not
+(`not_arrowSequent_empty`); and `ContextOK` fails. `E` is not claimed to be a case-defined arrow,
+and D1-b is not extended: the empty case uses that `≃_c` to a member is a member. -/
+theorem selectedComposite_equivC_caseArrow_iff (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    {E : RawConstellation signature} (hE : SelectedCompositeExecution a p M E) :
+    (∃ f, CaseArrow κ g b f ∧ EquivC (arrowLocation κ g b) E f) ↔
+      ContextOK κ g a b p M ∧ ReachablyFunctional κ g a b p M := by
+  rcases (selectedComposite_iff_cases hg hp hM E).mp hE with ⟨hMne, hE'⟩ | ⟨hM₀, rfl⟩
+  · exact composite_equivC_caseArrow_iff hg ha hb hp hM hMne hE'
+  · exact iff_of_false
+      (fun h => not_arrowSequent_empty hg hb
+        ((equivC_caseArrow_iff_arrowSequent_functional hg hb).mp h).1)
+      (fun h => not_contextOK_of_forall_not_occurs hg ha hp hM₀ h.1)
+
+/-- **With no star in `M`: the empty relation, reachable functionality, no `ContextOK`, and no
+case-defined arrow** (generated; ledger G1.D4, given S0.*, S1.wire, with the supplied selection
+`IsSelectedExecution` (S0.exec); the review of #516, item 7: "absorption implies empty relation
+(hence reachable functionality vacuously), ContextOK false, no membership/CaseArrow equivalence"):
+for a case-defined `p : Γ → A`, a per-star arrow `M : A → B` with no star, and every selected
+composite `E`,
+- `E` relates nothing (`selectedComposite_arrowRel_iff`);
+- `M` is reachably functional (`reachablyFunctional_of_forall_not_occurs`);
+- `ContextOK p M` fails (#510's `not_contextOK_of_forall_not_occurs`);
+- no case-defined arrow is `≃_c` to `E` (`selectedComposite_equivC_caseArrow_iff`).
+
+So with no star in `M` the conjunction fails by `ContextOK` alone. -/
+theorem selectedComposite_equivC_caseArrow_empty (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    (hM₀ : ∀ j, ¬ Occurs M j) {E : RawConstellation signature}
+    (hE : SelectedCompositeExecution a p M E) :
+    (∀ γ z, ¬ ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z) ∧
+      ReachablyFunctional κ g a b p M ∧ ¬ ContextOK κ g a b p M ∧
+      ¬ ∃ f, CaseArrow κ g b f ∧ EquivC (arrowLocation κ g b) E f := by
+  have hno := not_contextOK_of_forall_not_occurs (b := b) hg ha hp hM₀
+  refine ⟨fun γ z h => ?_, reachablyFunctional_of_forall_not_occurs hM₀, hno,
+    fun h => hno ((selectedComposite_equivC_caseArrow_iff hg ha hb hp hM hE).mp h).1⟩
+  obtain ⟨_, _, hyz⟩ := (selectedComposite_arrowRel_iff hg ha hb hp hM hE γ z).mp h
+  exact not_arrowRel_of_forall_not_occurs hM₀ hyz
+
+/-- **Under `ContextOK`, the candidate has a star** (support; ledger S0.sequent): the positive form
+of #510's `not_contextOK_of_forall_not_occurs`, with no finite support and no excluded middle. `Γ`
+has a closed value (`sortInhabited_gen`), which the case-defined `p` relates to some `y` (IC6: a
+member is exhaustive), and `ContextOK` gives a star of `M` that admits `y`. -/
+theorem exists_occurs_of_contextOK (hg : κ g = some G) (ha : κ a = some A)
+    (hp : CaseArrow κ g a p) (hok : ContextOK κ g a b p M) : ∃ j, (M j).isSome = true := by
+  have hrc := hp.1.toRcShaped
+  obtain ⟨γ, hγ⟩ := sortInhabited_gen G
+  obtain ⟨y, hpy⟩ := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hg ha hrc)).mp
+    ((arrowSequent_iff_exhaustiveAt hg ha hrc).mp hp.2) γ hγ
+  obtain ⟨j, hj, -⟩ := hok γ y hpy
+  exact ⟨j, occurs_of_admitsInput hj⟩
+
+/-- **Under `ContextOK`, the selected composites are the composites** (generated; ledger G1.comp,
+given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec)): for a
+case-defined `p : Γ → A` and a per-star arrow `M : A → B` with `ContextOK p M`, `M` has a star
+(`exists_occurs_of_contextOK`), so `selectedComposite_iff_composite` applies. So each theorem of
+#510 and #516 about the composites of `p` then `M` under `ContextOK` holds of the selected
+composites as it stands: the comparison with #505's ground split
+(`composite_contextSpecialization_equivC`), relative determinacy
+(`composite_equivC_caseArrow_iff_reachablyFunctional`) and the normal form `E°`
+(`composite_caseArrow_freshNormal`), the case-defined arrow of
+`selectedComposite_equivC_caseArrow_iff`. None is restated here. -/
+theorem selectedComposite_iff_composite_of_contextOK (hg : κ g = some G) (ha : κ a = some A)
+    (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M) (hok : ContextOK κ g a b p M)
+    (E : RawConstellation signature) :
+    SelectedCompositeExecution a p M E ↔ CompositeExecution a p M E :=
+  selectedComposite_iff_composite hg hp hM (exists_occurs_of_contextOK hg ha hp hok) E
+
+end Determinacy
 
 end TranscendentalSyntax.MLL.CaseTyped
