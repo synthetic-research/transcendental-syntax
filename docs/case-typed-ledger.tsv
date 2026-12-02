@@ -2427,3 +2427,10 @@ CaseTyped.calIdEtaTwo_two_pairs	Experiments.CaseTyped.CompositionCalibration	bas
 CaseTyped.genValues_two	Experiments.CaseTyped.CompositionCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.not_caseArrow_calFreshOutput	Experiments.CaseTyped.CompositionCalibration	base	calibration	G1.comp	S0.*	7236434619,7238091634,7230026267	proved
 CaseTyped.not_caseArrow_calFreshUnit_composite	Experiments.CaseTyped.CompositionCalibration	base	calibration	G1.comp	S0.*	7236434619,7238091634,7230026267	proved
+CaseTyped.LinkDiagram.CutDischarged	Experiments.CaseTyped.CutDischarge	base	supplied	S0.exec	-	7327471280	target
+CaseTyped.LinkDiagram.Iso.cutDischarged_iff	Experiments.CaseTyped.CutDischarge	base	support	S0.exec	-	-	proved
+CaseTyped.LinkDiagram.Iso.portUsed_iff	Experiments.CaseTyped.CutDischarge	base	support	S0.psh	-	-	proved
+CaseTyped.LinkDiagram.cutDischarged_iff	Experiments.CaseTyped.CutDischarge	base	support	S0.exec	-	-	proved
+CaseTyped.LinkDiagram.lt_of_rayRef_vertex	Experiments.CaseTyped.CutDischarge	base	support	S0.psh	-	-	proved
+CaseTyped.cutDischargedIsoInvariant	Experiments.CaseTyped.CutDischarge	base	target	G1.comp	S0.psh,S0.exec	7327471280	proved
+CaseTyped.cutDischargedIsoInvariant_holds	Experiments.CaseTyped.CutDischarge	base	generated	G1.comp	S0.psh,S0.exec	7327471280	proved
