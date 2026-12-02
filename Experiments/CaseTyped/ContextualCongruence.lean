@@ -355,9 +355,11 @@ def sortedAntiUnification : Prop :=
         (∀ n s, Γ n = some s → θ n ≠ θ' n) ∧
         ∀ n m s, Γ n = some s → Γ m = some s → θ n = θ m → θ' n = θ' m → n = m
 
-/-- **T2. Soundness on R_c-shaped arrows** (generated, stated; ledger G1.comp, given S0.* and
-S1.wire; the track's brief, T2: "SameRel and SameGuards give LeftContextEquiv, RightContextEquiv
-and the two-sided form"): two R_c-shaped arrows `A → B` between generated types with the same
+/-- **T2. Soundness on R_c-shaped arrows** (generated, proved in
+`CaseTyped.ContextualCongruenceProofs`: `contextSoundnessShaped_holds`; ledger G1.comp, given
+S0.* and S1.wire; the track's brief, T2: "SameRel and SameGuards give LeftContextEquiv,
+RightContextEquiv and the two-sided form"): two R_c-shaped arrows `A → B` between generated types
+with the same
 relation and the same guards are equivalent in every left, right and two-sided context. With D1-b
 (`equivC_iff_arrowRel`), which gives `≃_c` from `SameRel`, they are context-equivalent
 (`contextCharacterisationShaped`). For every selected execution of each side; no `HMGU`. -/
@@ -411,7 +413,8 @@ def guardSeparation : Prop :=
         ∃ x x', IsValue genSignature A x ∧ IsValue genSignature A x' ∧
           (GuardSeparatedAt κ u a b A F F' x x' ∨ GuardSeparatedAt κ u a b A F' F x x')
 
-/-- **T4. The characterisation on R_c-shaped arrows** (generated, stated; ledger G1.comp, given
+/-- **T4. The characterisation on R_c-shaped arrows** (generated, proved in
+`CaseTyped.ContextualCongruenceProofs`: `contextCharacterisationShaped_holds`; ledger G1.comp, given
 S0.*, S1.wire and L.hMGU; the track's brief, T4: "For R_c-shaped arrows with a star: ContextEquiv
 iff SameRel ∧ SameGuards. Existence of the separating composites is under HMGU, stated apart"): for
 R_c-shaped arrows `F` and `F'` from `A` to `B`, generated types, each with a star,

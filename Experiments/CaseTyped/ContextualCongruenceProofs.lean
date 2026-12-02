@@ -43,6 +43,12 @@ that module is changed here, and no definition is added to it.
   context `[+i(c), −o(ℓ)]`, `ℓ` their anti-unifier, then composes to one star with the first and to
   two stars relating `c` with the second (`guardSeparation_core`, from any type `U` and value `c`);
   at `U = 1` the first is a member (`guardSeparatedAt_of_covers`).
+- *T2, soundness on R_c-shaped arrows* (`contextSoundnessShaped_holds`): two R_c-shaped arrows
+  with one relation and the same guards cover each other (`pointCover_of_sameRel_sameGuards`), so
+  they are context-equivalent (`contextEquiv_of_sameRel_sameGuards`).
+- *T4, the characterisation* (`contextCharacterisationShaped_holds`): T2 with D1-b one way; the
+  other way, under `HMGU`, by T3's context from `A` itself, an R_c-shaped arrow with a star being
+  `≃_c` to no arrow with ill-shaped splits (`not_equivC_of_rcShaped_of_not_splitsWellShaped`).
 
 **Source contract.** The statements are `CaseTyped.ContextualCongruence`'s, from the track's brief
 (porter C1, wave 6); its source contract is theirs. The library facts used are named in each
@@ -68,7 +74,10 @@ whether two stars relate one input: `keyedJoin_of_selected`, `equivC_of_pointCov
 `contextCompositesExist_holds` and `contextRepeatedStar_holds`; and T3's `guardSeparation_core`,
 `guardSeparatedAt_of_covers`, `exists_coversOneTwo_of_unmatched`,
 `exists_coversOneTwo_of_not_sameGuards` and `guardSeparation_holds`, the last three also by
-classical case distinctions on admission. The lemmas on one arrow's stars (`StarRelates`' lemmas,
+classical case distinctions on admission; and T2's and T4's `contextEquiv_of_sameRel_sameGuards`,
+`contextSoundnessShaped_holds`, `not_equivC_of_rcShaped_of_not_splitsWellShaped` and
+`contextCharacterisationShaped_holds`. `pointCover_of_sameRel_sameGuards` uses none. The lemmas on
+one arrow's stars (`StarRelates`' lemmas,
 `not_splitsWellShaped_of_starRelates`, `rcShaped_of_no_overlap`, `perStarArrow_addCopy`,
 `starRelates_iff_of_typed`, `admitsInput_iff_of_typed` and the one-star arrows') use none.
 
@@ -78,7 +87,12 @@ S0.*); `equivC_of_pointCover` (G1.eqc, given S0.*); `keyedJoin_of_selected`,
 `contextRepeatedStar_holds` (G1.comp, given S0.* and S1.wire); `exists_selected_of_occurs`,
 `exists_selected_perStar` and `contextCompositesExist_holds` (G1.comp, with L.hMGU);
 `guardSeparation_core` (G1.comp, given S0.* and S1.wire), `guardSeparatedAt_of_covers` and
-`guardSeparation_holds` (G1.comp, with L.hMGU). Support, proved: `ctx_eq_of_inT` (S0.sorts), a
+`guardSeparation_holds` (G1.comp, with L.hMGU); `contextEquiv_of_sameRel_sameGuards` and
+`contextSoundnessShaped_holds` (G1.comp, given S0.* and S1.wire) and
+`contextCharacterisationShaped_holds` (G1.comp, with L.hMGU). Support, proved:
+`pointCover_of_sameRel_sameGuards` (S0.sequent) and
+`not_equivC_of_rcShaped_of_not_splitsWellShaped` (S0.H3c). Support, proved: `ctx_eq_of_inT`
+(S0.sorts), a
 star's relation under one context, the one-star arrows, `CoversOneTwo` and its two existence
 lemmas (S0.sequent), `rayTyped_patternStar` (S0.universe). Support,
 proved: the numbers and their injectivity, `antiUnify` with its equations, `antiUnify_spec`,
@@ -1456,5 +1470,125 @@ theorem guardSeparation_holds : guardSeparation := by
       (perStarArrow_of_rcShaped ha hF) hx hx' h)⟩
 
 end GuardSeparation
+
+/-! ## T2 and T4: R_c-shaped arrows -/
+
+section Shaped
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {E E' F F' : RawConstellation signature}
+
+/-- **An R_c-shaped arrow is covered by an arrow with its relation and its guards** (support;
+ledger S0.sequent): for `F` R_c-shaped and `F'` a per-star arrow with `R_F ⊆ R_{F'}`, such that
+every star of `F'` has a star of `F` admitting the same inputs, `F'` covers `F` (`PointCover`). A
+pair that a star of `F` relates is in `R_F`, so a star of `F'` relates it. And two pairs of two
+distinct stars of `F` are not related by one star `j` of `F'`: the star of `F` that admits what `j`
+admits would admit both inputs, so it would be both stars, an R_c-shaped arrow having one star
+that admits each input (`admitsInput_unique_of_rcShaped`). -/
+theorem pointCover_of_sameRel_sameGuards (ha : κ a = some A)
+    (hF : RcShaped κ (arrowPlacement a b) F) (hF' : PerStarArrow κ a b F')
+    (hrel : ∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) F x y →
+      ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) F' x y)
+    (hg : ∀ k', Occurs F' k' → ∃ k, Occurs F k ∧ ∀ x,
+      (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x k ↔
+        AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F' x k')) :
+    PointCover κ a b F F' := by
+  have hFp := perStarArrow_of_rcShaped ha hF
+  have one : ∀ {k : Nat} {x z : Term signature}, StarRelates κ a b F k x z →
+      ∃ k', StarRelates κ a b F' k' x z := fun h =>
+    (arrowRel_iff_exists_starRelates hF'.shape).mp
+      (hrel _ _ ((arrowRel_iff_exists_starRelates hFp.shape).mpr ⟨_, h⟩))
+  refine ⟨fun k x z h => one h, fun k₁ k₂ x₁ z₁ x₂ z₂ hkk h₁ h₂ => ?_⟩
+  obtain ⟨j₁, g₁⟩ := one h₁
+  obtain ⟨j₂, g₂⟩ := one h₂
+  refine ⟨j₁, j₂, fun e => hkk ?_, g₁, g₂⟩
+  obtain ⟨k, -, hk⟩ := hg j₁ g₁.occurs
+  have a₁ : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x₁ k :=
+    (hk x₁).mpr (g₁.admitsInput hF'.shape)
+  have a₂ : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x₂ k := by
+    refine (hk x₂).mpr ?_
+    rw [e]
+    exact g₂.admitsInput hF'.shape
+  exact (admitsInput_unique_of_rcShaped ha hF (h₁.admitsInput hFp.shape) a₁).trans
+    (admitsInput_unique_of_rcShaped ha hF (h₂.admitsInput hFp.shape) a₂).symm
+
+/-- **R_c-shaped arrows with the same relation and the same guards are context-equivalent**
+(generated; ledger G1.comp, given S0.* and S1.wire): they cover each other
+(`pointCover_of_sameRel_sameGuards`, both ways), so `contextEquiv_of_pointCover` applies. For
+every selected execution of each side; no `HMGU`. -/
+theorem contextEquiv_of_sameRel_sameGuards (ha : κ a = some A) (hb : κ b = some B)
+    (hF : RcShaped κ (arrowPlacement a b) F) (hF' : RcShaped κ (arrowPlacement a b) F')
+    (hrel : SameRel κ a b F F') (hg : SameGuards κ a b F F') : ContextEquiv κ a b F F' :=
+  contextEquiv_of_pointCover ha hb (perStarArrow_of_rcShaped ha hF)
+    (perStarArrow_of_rcShaped ha hF')
+    (pointCover_of_sameRel_sameGuards ha hF (perStarArrow_of_rcShaped ha hF')
+      (fun x y => (hrel x y).mp) hg.2)
+    (pointCover_of_sameRel_sameGuards ha hF' (perStarArrow_of_rcShaped ha hF)
+      (fun x y => (hrel x y).mpr) fun k hk =>
+        let ⟨k', hk', h⟩ := hg.1 k hk
+        ⟨k', hk', fun x => (h x).symm⟩)
+
+/-- **T2, proved: soundness on R_c-shaped arrows** (generated; ledger G1.comp, given S0.* and
+S1.wire; the statement `contextSoundnessShaped`): the three context equivalences of
+`contextEquiv_of_sameRel_sameGuards`. -/
+theorem contextSoundnessShaped_holds : contextSoundnessShaped :=
+  fun _ _ _ _ _ ha hb _ _ hF hF' hrel hg =>
+    (contextEquiv_of_sameRel_sameGuards ha hb hF hF' hrel hg).2
+
+/-- **An R_c-shaped arrow with a star is not `≃_c` to an arrow with ill-shaped splits** (support;
+ledger S0.H3c): the first has a pair in its relation (`exists_arrowRel_of_rcShaped`), whose graph
+probe it passes (`psh_graphProbe_iff`), and the second fails every test
+(`not_psh_of_not_splitsWellShaped`). -/
+theorem not_equivC_of_rcShaped_of_not_splitsWellShaped (ha : κ a = some A) (hb : κ b = some B)
+    (hE : RcShaped κ (arrowPlacement a b) E) (hne : ∃ k, Occurs E k)
+    (hE' : ¬ SplitsWellShaped (arrowLocation κ a b) E') :
+    ¬ EquivC (arrowLocation κ a b) E E' := by
+  obtain ⟨x, y, hxy⟩ := exists_arrowRel_of_rcShaped ha hb hE hne
+  obtain ⟨hx, hy⟩ := isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+    (arrowLocation_sortAt_output.trans hb) hxy
+  intro heq
+  exact not_psh_of_not_splitsWellShaped hE' ((heq _ (testUniverse_graphProbe ha hb hx hy)).mp
+    ((psh_graphProbe_iff SortOracle.gen ha hb hE hne hx hy).mpr hxy))
+
+/-- **T4, proved: the characterisation on R_c-shaped arrows** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU; the statement `contextCharacterisationShaped`).
+- (⇐) `contextEquiv_of_sameRel_sameGuards`, with no `HMGU`.
+- (⇒) `≃_c` gives the same relation (D1-b, `equivC_iff_arrowRel`). If the guards were not the
+  same, two inputs would be covered with one star by one arrow and with two by the other
+  (`exists_coversOneTwo_of_not_sameGuards`); the context `[+i(c), −o(ℓ)] : A → A`, with `c` a value
+  of `A` and `ℓ` their anti-unifier, would have, under `HMGU`, a selected composite with each
+  (`exists_selected_perStar`), one R_c-shaped with a star and the other with ill-shaped splits
+  (`guardSeparation_core`), which are not `≃_c`
+  (`not_equivC_of_rcShaped_of_not_splitsWellShaped`), against the left context equivalence. -/
+theorem contextCharacterisationShaped_holds : contextCharacterisationShaped := by
+  intro κ a b A B ha hb F F' hF hF' hFne hFne'
+  refine ⟨fun ⟨hrel, hg⟩ => contextEquiv_of_sameRel_sameGuards ha hb hF hF' hrel hg,
+    fun hMGU hce => ?_⟩
+  have hrel : SameRel κ a b F F' :=
+    (equivC_iff_arrowRel SortOracle.gen ha hb hF hF' hFne hFne').mp hce.1
+  refine ⟨hrel, Classical.byContradiction fun hng => ?_⟩
+  have hFp := perStarArrow_of_rcShaped ha hF
+  have hFp' := perStarArrow_of_rcShaped ha hF'
+  obtain ⟨x, x', hx, hx', h | h⟩ := exists_coversOneTwo_of_not_sameGuards ha hb hF hF' hrel hng
+  · obtain ⟨⟨k, hk, hk'⟩, k₁, k₂, hkk, h₁, h₂⟩ := h
+    obtain ⟨Γ, hℓ, -⟩ := isAntiUnifier_antiUnify hx hx'
+    obtain ⟨hp, hone, hill⟩ := guardSeparation_core ha ha hb (isValue_genValue A) hF hFp' hℓ
+      hk hk' hkk h₁ h₂
+    obtain ⟨E, hE⟩ := exists_selected_perStar hMGU ha ha hb hp hFp
+    obtain ⟨E', hE'⟩ := exists_selected_perStar hMGU ha ha hb hp hFp'
+    obtain ⟨hrc, o, z, hr, -⟩ := hone E hE
+    exact not_equivC_of_rcShaped_of_not_splitsWellShaped ha hb hrc ⟨o, hr.occurs⟩ (hill E' hE')
+      (hce.2.1 a A ha _ hp E E' hE hE')
+  · obtain ⟨⟨k, hk, hk'⟩, k₁, k₂, hkk, h₁, h₂⟩ := h
+    obtain ⟨Γ, hℓ, -⟩ := isAntiUnifier_antiUnify hx hx'
+    obtain ⟨hp, hone, hill⟩ := guardSeparation_core ha ha hb (isValue_genValue A) hF' hFp hℓ
+      hk hk' hkk h₁ h₂
+    obtain ⟨E, hE⟩ := exists_selected_perStar hMGU ha ha hb hp hFp
+    obtain ⟨E', hE'⟩ := exists_selected_perStar hMGU ha ha hb hp hFp'
+    obtain ⟨hrc, o, z, hr, -⟩ := hone E' hE'
+    exact not_equivC_of_rcShaped_of_not_splitsWellShaped ha hb hrc ⟨o, hr.occurs⟩ (hill E hE)
+      (hce.2.1 a A ha _ hp E E' hE hE').symm
+
+end Shaped
 
 end TranscendentalSyntax.MLL.CaseTyped
