@@ -2925,8 +2925,8 @@ with principal unifiers and an atom `u` of sort `1`, two per-star arrows `A → 
 types, with or without a star, are context-equivalent iff they have the same capped hitting
 function. (⇐) is T6, with neither hypothesis. (⇒) is T7: the separating composites exist under
 `HMGU`, and the two-sided context equivalence says they are `≃_c`. It characterises
-`ContextEquiv` as defined, one context on each side; that this relation is itself kept by
-composition is not claimed. -/
+`ContextEquiv` as defined, one context on each side; that composition keeps this relation
+is `contextEquiv_selected_left` and `contextEquiv_selected_right`, below. -/
 theorem contextEquiv_iff_sameHitting (hMGU : HMGU) (hu : κ u = some .one) (ha : κ a = some A)
     (hb : κ b = some B) (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') :
     ContextEquiv κ a b F F' ↔ SameHitting κ a b F F' := by
