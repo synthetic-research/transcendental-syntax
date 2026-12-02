@@ -488,6 +488,9 @@ Experiments.CaseTyped.Naturals.Constructors	X
 Experiments.CaseTyped.Naturals.Instances	X
 Experiments.CaseTyped.Naturals.InternalCompletenessAt	X
 Experiments.CaseTyped.Naturals.ClosedPoints	X
+Experiments.CaseTyped.Sliced.Universe	X
+Experiments.CaseTyped.Sliced.Execution	X
+Experiments.CaseTyped.Sliced.Targets	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
