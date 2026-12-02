@@ -418,4 +418,129 @@ theorem flatProbe_ctxRepeat (hg : κ g = some .one) (ha : κ a = some Fixtures.t
 
 end FlatProbe
 
+/-! ## A renaming moves a fresh variable: equivariance is not literal equality -/
+
+section FreshRename
+
+/-- **`M_y = {[+i(⋆), −o(y)]}`** (calibration data; ledger G1.rel): one star at `1 → 1`, whose
+output is the fresh variable `y`, variable `1`. -/
+def ctxFreshVar : RawConstellation signature := groundSplit [unitTerm] fun _ => .var 1
+
+/-- **The sort context of `M_y`'s star** (calibration data; ledger G1.rel): `y : 1`. -/
+def ctxFreshVarCtx : SortCtx genSignature := fun x => if x = 1 then some .one else none
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+
+/-- **`M_y`'s one star admits `⋆`, and no other index does** (support; ledger S0.sequent). -/
+theorem admitsInput_ctxFreshVar_iff (ha : κ a = some .one) (hb : κ b = some .one) (k : Nat) :
+    AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxFreshVar unitTerm k ↔ k = 0 := by
+  constructor
+  · rintro ⟨s, -, -, -, hs, -⟩
+    obtain ⟨c, hc, -⟩ := groundSplit_eq_some.mp hs
+    exact Nat.lt_one_iff.mp (List.getElem?_eq_some_iff.mp hc).1
+  · rintro rfl
+    refine ⟨groundStar unitTerm (.var 1), ctxFreshVarCtx, ⟨0, Nat.zero_lt_two⟩, unitTerm, rfl,
+      rayTyped_groundStar ha hb .unit (.var ⟨rfl, sortInhabited_gen .one⟩), rfl, fun _ => unitTerm,
+      (fun x s hx => ?_), LocalisedStellar.subst_eq_self_of_ground
+        (ground_of_isValue (S := genSignature) (τ := .one) .unit) _⟩
+    unfold ctxFreshVarCtx at hx
+    split at hx
+    · cases hx
+      exact .unit
+    · cases hx
+
+/-- **The specialized pattern of `M_y` at `⋆` is `y` itself** (support; ledger S0.pres): the guard
+`⋆` has no variable, so `t_{0,⋆}` keeps the fresh output `y`. -/
+theorem specializedOutput_ctxFreshVar {y : Term signature} {k : Nat} {Δ : SortCtx genSignature}
+    {v : Term signature}
+    (h : SpecializedOutput genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxFreshVar
+      y k Δ v) : v = .var 1 := by
+  obtain ⟨s, -, p, q, π, t, σ, hs, -, hp, hq, -, -, -, rfl⟩ := h
+  obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+  have hc' : c = unitTerm := by
+    have := List.mem_of_getElem? hc
+    simpa using this
+  subst hc'
+  have hπ : π = unitTerm := by
+    revert hp
+    show (if p.val = 0 then _ else _) = _ → _
+    split
+    · intro e
+      exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+    · intro e
+      exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+  have ht : t = .var 1 := by
+    revert hq
+    show (if q.val = 0 then _ else _) = _ → _
+    split
+    · intro e
+      exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+    · intro e
+      exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+  subst hπ ht
+  show (if 1 ∈ (unitTerm : Term signature).varList then σ 1 else .var 1) = .var 1
+  refine ite_eq_right fun hm => ?_
+  exact Term.ground_iff_forall_not_hasVar.mp
+    (ground_of_isValue (S := genSignature) (τ := .one) .unit) 1 (Term.hasVar_of_mem_varList hm)
+
+/-- **Equivariance is not literal equality** (calibration; ledger G1.rel; the review of #505, P2:
+"don't mistake literal canonical equality for general semantic equality"). At `1 → 1`, along the
+identity, `ContextOK id M_y` holds and specializations exist; for every renaming `ν` of `M_y`'s star
+that moves `y`, every specialization of `M_y` carries `−o(y)` and every one of `ν · M_y` carries
+`−o(ν(y))` (`isContextSpecialization_rename_eq`), so the two ground splits are different
+constellations, though `≃_c` with one relation (`contextSpecialization_rename_equivC`). Such `ν`
+exist. By contrast the specialization along `p` is literally the one along any `p' ≃_c p`
+(`groundSplit_eq_of_equivC`). -/
+theorem contextSpecialization_rename_ctxFreshVar (ha : κ a = some .one) (hb : κ b = some .one) :
+    ContextOK κ a a b Fixtures.idArrow ctxFreshVar ∧
+      (∃ Δ w, IsContextSpecialization κ a a b .one Fixtures.idArrow ctxFreshVar Δ w) ∧
+      (∃ ν : Nat → VariablePermutation, (ν 0).forward 1 ≠ 1) ∧
+      ∀ ν : Nat → VariablePermutation, (ν 0).forward 1 ≠ 1 →
+        (∃ Δ' w', IsContextSpecialization κ a a b .one Fixtures.idArrow
+          (renameRawConstellation ν ctxFreshVar) Δ' w') ∧
+        ∀ Δ w Δ' w', IsContextSpecialization κ a a b .one Fixtures.idArrow ctxFreshVar Δ w →
+          IsContextSpecialization κ a a b .one Fixtures.idArrow
+            (renameRawConstellation ν ctxFreshVar) Δ' w' →
+          w unitTerm = .var 1 ∧ w' unitTerm = .var ((ν 0).forward 1) ∧
+          groundSplit (genValues .one) w ≠ groundSplit (genValues .one) w' ∧
+          EquivC (arrowLocation κ a b) (groundSplit (genValues .one) w')
+            (groundSplit (genValues .one) w) := by
+  have hp := caseArrow_idArrow ha
+  have hM : ArrowShape (rootSite 0) (rootSite 1) ctxFreshVar := arrowShape_groundSplit
+  have hpy : ArrowRel genSignature (arrowLocation κ a a) (rootSite 0) (rootSite 1) Fixtures.idArrow
+      unitTerm unitTerm := (arrowRel_idArrow ha).mpr ⟨rfl, .unit⟩
+  have hok : ContextOK κ a a b Fixtures.idArrow ctxFreshVar := fun γ y h => by
+    obtain ⟨rfl, hγ⟩ := (arrowRel_idArrow ha).mp h
+    rw [eq_unitTerm_of_isValue_one hγ]
+    exact ⟨0, (admitsInput_ctxFreshVar_iff ha hb 0).mpr rfl,
+      fun k' hk' => (admitsInput_ctxFreshVar_iff ha hb k').mp hk'⟩
+  have hu : unitTerm ∈ genValues .one := List.mem_singleton_self _
+  refine ⟨hok, exists_isContextSpecialization ha ha hp hM hok, ?_, fun ν hν => ⟨?_, ?_⟩⟩
+  · obtain ⟨ν₀, hν₀⟩ := VariablePermutation.exists_extending [(1, 2)] (by simp)
+    exact ⟨fun _ => ν₀, by rw [hν₀ (1, 2) (List.mem_singleton_self _)]; decide⟩
+  · exact exists_isContextSpecialization ha ha hp (arrowShape_renameRawConstellation ν hM)
+      ((contextOK_renameRawConstellation_iff ν).mpr hok)
+  · intro Δ w Δ' w' hw hw'
+    obtain ⟨y, k, -, hspec⟩ := hw unitTerm hu
+    have hw₁ : w unitTerm = .var 1 := specializedOutput_ctxFreshVar hspec
+    have hw₂ : w' unitTerm = .var ((ν 0).forward 1) := by
+      rw [(isContextSpecialization_rename_eq ν ha ha hb hp hM hok hw hw' unitTerm hu unitTerm 0 hpy
+        ((admitsInput_ctxFreshVar_iff ha hb 0).mpr rfl)).2, hw₁]
+      rfl
+    refine ⟨hw₁, hw₂, fun he => hν ?_,
+      (contextSpecialization_rename_equivC ν ha ha hb hp hM hok hw hw').2⟩
+    have h0 := congrArg (fun X : RawConstellation signature => X.rayRef 0 1) he
+    have e₁ : (groundSplit (genValues .one) w).rayRef 0 1 =
+        some (LocalisedStellar.siteRay false (rootSite 1) (w unitTerm)) :=
+      rayRef_groundSplit.mpr ⟨unitTerm, rfl, .inr ⟨rfl, rfl⟩⟩
+    have e₂ : (groundSplit (genValues .one) w').rayRef 0 1 =
+        some (LocalisedStellar.siteRay false (rootSite 1) (w' unitTerm)) :=
+      rayRef_groundSplit.mpr ⟨unitTerm, rfl, .inr ⟨rfl, rfl⟩⟩
+    rw [e₁, e₂, hw₁, hw₂] at h0
+    have h2 := (LocalisedStellar.siteRay_inj (Option.some.inj h0)).2.2
+    injection h2 with h3
+    exact h3.symm
+
+end FreshRename
+
 end TranscendentalSyntax.MLL.CaseTyped
