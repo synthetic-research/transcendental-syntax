@@ -856,21 +856,55 @@ def slicedClosureAtPoints : Prop :=
         ∃ x y, PointValues genSignature (Location.single (rootSite 2) A) (rootSite 2) pt x ∧
           ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f.stars x y)
 
-/-- **R8 (B2): the closure principle for arrows, against every test** (target; ledger G1.comp; GC's
-Theorem B, report l. 199: "For members f and g and any test T at {p, q}, cyclic tests included:
-f ⊥ (K⊎g⊎T) ⇔ g ⊥ (f⊎K⊎T) ⇔ (g∘f) ⊥ T. The path lifts to disjoint copies in every covering"; VGC
-report ll. 167–171, "[verified: you]", 1,860 tests, 531 cyclic; VGC record 7237143897 §1; TFb's
-R9, report ll. 201–219, its base form under plain execution): for members `f : A → B` and
-`g : B → C` in `𝒰_c^nd`, relocated as a composite, and every test `T` of `𝒰_c^nd` at `⊢ A^⊥, C`,
-`f` passes `K ⊎ g ⊎ T` iff `g` passes `f ⊎ K ⊎ T`, iff every composite by `Ex_sl` passes `T`.
+/-- **A test compatible with a cut's regroupings** (support; ledger G1.comp; the review of #508, P1,
+option (i); TFb report l. 219, G4.1's step 6: "The two side assignments give the same splits"):
+the sides that the closure principle's equivalences form by regrouping, `f ⊎ K ⊎ T` and
+`K ⊎ g ⊎ T`, keep their constituents' inferred splits (`KeepsInferredSplits`), as do the cut's own
+unions `f ⊎ K` and `K ⊎ g`. The members' sides are single constituents, and the third verdict,
+`g ∘ f` against `T`, puts `T` on a side of its own. -/
+def ClosureCompatible {S : SortSignature} (L : Location S) (f g K T : SlicedConstellation) :
+    Prop :=
+  KeepsInferredSplits L f K ∧ KeepsInferredSplits L K g ∧ KeepsInferredSplits L (f.union K) T ∧
+    KeepsInferredSplits L (K.union g) T
+
+/-- **`T`'s site rays carry the sign opposite to the members' at each site of `Θ`** (support;
+ledger G1.comp; TFb report l. 5: "Interface-located tests: every ray of a test sits at a site of the
+location and carries the sign opposite to the member's there"; TFb's R9, l. 205: "T is any typed
+interface test at {p (−), q′ (+)}"): the sources' interface tests, a sufficient condition for
+`ClosureCompatible` (`polarTestsCompatible`). `placedSign` is the members' sign, `true` for `+`. -/
+def RespectsPolarity (Θ : Placement) (T : SlicedConstellation) : Prop :=
+  ∀ k p b ℓ t, T.stars.rayRef k p = some (LocalisedStellar.siteRay b ℓ t) → b = !(placedSign Θ ℓ)
+
+/-- **R8 (B2): the closure principle for arrows, against every compatible test** (target,
+repaired; ledger G1.comp; GC's Theorem B, report l. 199: "For members f and g and any test T at
+{p, q}, cyclic tests included: f ⊥ (K⊎g⊎T) ⇔ g ⊥ (f⊎K⊎T) ⇔ (g∘f) ⊥ T. The path lifts to disjoint
+copies in every covering"; VGC report ll. 167–171, "[verified: you]", 1,860 tests, 531 cyclic; VGC
+record 7237143897 §1; TFb's R9, report ll. 201–219, its base form under plain execution): for
+members `f : A → B` and `g : B → C` in `𝒰_c^nd`, relocated as a composite, and every test `T` of
+`𝒰_c^nd` at `⊢ A^⊥, C` compatible with the cut's regroupings (`ClosureCompatible`), `f` passes
+`K ⊎ g ⊎ T` iff `g` passes `f ⊎ K ⊎ T`, iff every composite by `Ex_sl` passes `T`.
+
+*Repaired after the review of #508* (P1). Stated as GC states it, for every test of `𝒰_c^nd`, it is
+false: `Fixtures.fixtureClosureRegrouping`, at `1 → 1 → 1` with `f = g` the identity and the
+one-star test `[+p(⋆), +q(⋆)]`, gives true, false and true. The second verdict puts `T` on `f`'s
+side, where R_c infers a split at `p` from `f`'s and `T`'s unlabelled `+p` rays, with unifiable
+guards; that is acyclic, so C1 does not bear on it. The equivalences regroup the test with `f` or
+with `g`, and splits are inferred per side, so TFb's G4.1 needs its step 6, "The two side
+assignments give the same splits" (report l. 219). `ClosureCompatible` makes that step a hypothesis
+on the test: the strongest domain the sources' argument justifies. It contains the sources' own
+interface tests, whose signs are opposite to the members' (TFb report l. 5 and l. 205;
+`polarTestsCompatible`), and it is not every interface test.
+
 Stated with the pole alone; its proof needs the coverings of cyclic components (C1), for the cyclic
-tests. -/
+tests, as GC's argument does ("The path lifts to disjoint copies in every covering"). -/
 def slicedClosureForArrows : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
     (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
     ∀ f g, slicedArrowSequent κ a b f → slicedArrowSequent κ b c g →
       ∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ →
       ∀ T, SlicedTestUniverse (arrowLocation κ a c) T →
+      ClosureCompatible (cutLocation A B C) (f.relocate ρ₀) (g.relocate ρ₁)
+        (.unlabelled (ofPairs (LocalisedStellar.cutWirePairs (.negAtom 0) (2, []) (3, [])))) T →
       ∀ E, SlicedWiredCutExecution (cutLocation A B C) (.negAtom 0) (2, []) (3, [])
           (f.relocate ρ₀) (g.relocate ρ₁) E →
         (SlicedPSh (cutLocation A B C) (f.relocate ρ₀)
@@ -884,6 +918,23 @@ def slicedClosureForArrows : Prop :=
             (((f.relocate ρ₀).union (SlicedConstellation.unlabelled
               (ofPairs (LocalisedStellar.cutWirePairs (.negAtom 0) (2, []) (3, []))))).union T) ↔
           SlicedPSh (arrowLocation κ a c) E T)
+
+/-- **The sources' interface tests are compatible** (target; ledger G1.comp; TFb report l. 5 and
+R9's l. 205, "T is any typed interface test at {p (−), q′ (+)}"; the review of #508, P1: "prove the
+strongest domain actually justified"): for single-leaf candidates `f : A → B` and `g : B → C`
+relocated as a composite, every test of `𝒰_c^nd` at `⊢ A^⊥, C` whose site rays carry the sign
+opposite to the members' (`RespectsPolarity`) is compatible with the cut's regroupings. Its
+unlabelled `+` rays are at the output `(1, [])`, where neither factor nor the wire has one. So the
+domain of `slicedClosureForArrows` contains the domain of TFb's G4.1. -/
+def polarTestsCompatible : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
+    ∀ f g, SlicedCandidate (arrowLocation κ a b) (rootSite 0) (rootSite 1) f →
+      SlicedCandidate (arrowLocation κ b c) (rootSite 0) (rootSite 1) g →
+      ∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ →
+      ∀ T, SlicedTestUniverse (arrowLocation κ a c) T → RespectsPolarity (arrowPlacement a c) T →
+        ClosureCompatible (cutLocation A B C) (f.relocate ρ₀) (g.relocate ρ₁)
+          (.unlabelled (ofPairs (LocalisedStellar.cutWirePairs (.negAtom 0) (2, []) (3, [])))) T
 
 /-! ## 6. R12, with VGC's hypothesis (GC's Proposition P)
 
@@ -1303,6 +1354,58 @@ def fixtureAssociativityNeedsTotality : Prop :=
       SlicedCompositeExecution .one two .one (.unlabelled assocFirst) E₃ E₄ →
       (∀ k, E₁.stars k = none) ∧ (∃ k, (E₂.stars k).isSome) ∧ (∀ k, E₄.stars k = none) ∧
       ¬ PresentationUpToRelabelling (locIO (S := genSignature) .one .one) E₂ E₄
+
+/-! ### The closure principle regroups a test with a factor (the review of #508, P1) -/
+
+/-- **Every atom of sort `1`** (calibration; ledger G1.comp): the typing of the review's
+counterexample, `A = B = C = 1`, at the atoms `a = 0`, `b = 1` and `c = 2`. -/
+def unitTyping : Nat → Option (CaseSort genSignature.Base) := fun _ => some .one
+
+/-- **The one-star test `[+p(⋆), +q(⋆)]`** at `p = (0, [])` and `q = (1, [])` (calibration; ledger
+G1.comp; the review of #508, P1: "Let the unlabelled interface test T be ONE star
+[+p(⋆),+q(⋆)]"). -/
+def regroupingTest : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) unitTerm, plusRay (rootSite 1) unitTerm]]
+
+/-- **The closure principle for arrows fails at a test that joins a factor's inferred split**
+(fixture; ledger G1.comp; the review of #508, P1, a hand counterexample from the definitions), the
+instance of GC's (B2) at `A = B = C = 1` with `f = g` the unlabelled identity `[+p(x), −q(x)]`
+(`idArrow`) and the one-star test `T = [+p(⋆), +q(⋆)]`:
+- the identity is a member of `⊢ 1^⊥, 1` in `𝒰_c^nd` at both atom pairs; `T` is a test of `𝒰_c^nd`
+  at `{p : 1, q : 1}`, typed, finite and with no internal link, both its rays being `+`; and with
+  principal unifiers the identity's composite with itself exists;
+- for every choice of relocations of the composite, `f` passes `K ⊎ g ⊎ T`, one correct saturated
+  path, `f`'s and `T`'s `+p` rays having no partner; `g` fails `f ⊎ K ⊎ T`, where `f` and `T` are
+  unlabelled with a `+p` ray on one side, so that R_c infers a split at `p` whose guards `x` and `⋆`
+  unify; so `T` is not compatible with the cut (`ClosureCompatible`); and every composite by
+  `Ex_sl`, one labelled arrow star, passes `T`.
+So the equivalences of GC's (B2), for every test of `𝒰_c^nd`, give true ↔ false ↔ true. The
+obstruction is acyclic and all typed, with no pad and no empty object, so C1 does not bear on it;
+`slicedClosureForArrows` is stated for the compatible tests. -/
+def fixtureClosureRegrouping : Prop :=
+  slicedArrowSequent unitTyping 0 1 (.unlabelled idArrow) ∧
+    slicedArrowSequent unitTyping 1 2 (.unlabelled idArrow) ∧
+    SlicedTestUniverse (arrowLocation unitTyping 0 2) (.unlabelled regroupingTest) ∧
+    (HMGU → ∃ E, SlicedCompositeExecution (S := genSignature) .one .one .one
+      (.unlabelled idArrow) (.unlabelled idArrow) E) ∧
+    ∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ →
+      SlicedPSh (cutLocation (S := genSignature) .one .one .one)
+          ((SlicedConstellation.unlabelled idArrow).relocate ρ₀)
+          (((SlicedConstellation.unlabelled obstructionWire).union
+            ((SlicedConstellation.unlabelled idArrow).relocate ρ₁)).union
+            (.unlabelled regroupingTest)) ∧
+        ¬ SlicedPSh (cutLocation (S := genSignature) .one .one .one)
+          ((SlicedConstellation.unlabelled idArrow).relocate ρ₁)
+          ((((SlicedConstellation.unlabelled idArrow).relocate ρ₀).union
+            (.unlabelled obstructionWire)).union (.unlabelled regroupingTest)) ∧
+        ¬ ClosureCompatible (cutLocation (S := genSignature) .one .one .one)
+          ((SlicedConstellation.unlabelled idArrow).relocate ρ₀)
+          ((SlicedConstellation.unlabelled idArrow).relocate ρ₁)
+          (.unlabelled obstructionWire) (.unlabelled regroupingTest) ∧
+        ∀ E, SlicedWiredCutExecution (cutLocation (S := genSignature) .one .one .one)
+            (.negAtom 0) (2, []) (3, []) ((SlicedConstellation.unlabelled idArrow).relocate ρ₀)
+            ((SlicedConstellation.unlabelled idArrow).relocate ρ₁) E →
+          SlicedPSh (arrowLocation unitTyping 0 2) E (.unlabelled regroupingTest)
 
 end Fixtures
 

@@ -25,6 +25,9 @@ Definitions only: nothing is proved here.
 - *The relaxed shape* (`SlicedShape`): "A labelled bundle needs only a uniform multiset of (site,
   sign). Its guards may overlap ("nondeterministic splits"), and it may hold producers" (GC report
   l. 159); the inferred splits keep B10's shape.
+- *Unions that keep their constituents' inferred splits* (`KeepsInferredSplits`), the
+  compatible-partition contract of the review of #508 (P1, option (i)): label hygiene keeps label
+  classes apart, but a union, being one side, can form or merge inferred splits.
 - *Shadows over bundles*, for any constellation, link relation and bundle relation, so that the
   pole and `Ex_sl`'s grouping read one definition: the skeleton keys (`SlicedKey`, `SlicedKeyOf`),
   the vertex and end labels (`SlicedVertex`, `SlicedVertexOf`, `SlicedEndOf`), the isomorphisms of
@@ -78,7 +81,8 @@ are targets, in `CaseTyped.Sliced.Targets`. Nothing outside GC's all-typed singl
 - *The angelic reading* is the pole's own count: a shadow class counts when it holds one correct
   saturated diagram (plan §1.2 (d)). GC says it is forced by conservativity (report l. 172); VGC
   repairs the reason: "angelic is forced by conservativity and (B1) together" (report l. 118, and
-  l. 323). Its calibration is `Fixtures.fixtureAngelicReading`.
+  l. 323). Its calibration is `Fixtures.fixtureAngelicReading`. Kept after the review of #508
+  (decision 6: "retain angelic count and supplied tree domain").
 - *Members and tests* are typed, located and of finite support, as in R_c⁺ (`UniverseOne`); tests
   have no internal links (B17). H3_c (i), the shape, stays a pair condition, as in the base.
 - *The arrows' sequent* transports R00's convention at the arrows' placement only, as the targets
@@ -91,7 +95,8 @@ are targets, in `CaseTyped.Sliced.Targets`. Nothing outside GC's all-typed singl
 the labelled bundles"; DT/GC record 7236434619 §2, ll. 72–76; GC report ll. 149–172; VGC report
 ll. 99–129): the sliced constellations, label hygiene, the labelled bundles and the relaxed shape,
 the shadows over bundles, `𝒰_c^nd` with its pole, the larger test class and `≃`, the types and the
-arrows' sequent in `𝒰_c^nd`, and the single-leaf candidates. Generated here: nothing.
+arrows' sequent in `𝒰_c^nd`, and the single-leaf candidates. Support: `KeepsInferredSplits`
+(G1.comp), the contract of the closure targets (the review of #508, P1). Generated here: nothing.
 
 **Imports.** `CaseTyped.Execution`, for `IsArrowStar`, the arrow stars of the single-leaf
 candidates; through it `CaseTyped.Behaviours` and the base's `Location`, `IsAlternative`,
@@ -175,6 +180,28 @@ structure SlicedShape (L : Location S) (Φ : SlicedConstellation) : Prop where
   /-- The stars of one label have one multiset of `(site, sign)`. -/
   uniform : ∀ k k' lab s s', Φ.label k = some lab → Φ.label k' = some lab → Φ.stars k = some s →
     Φ.stars k' = some s' → EvenProfiles s s'
+
+/-- **The union `Φ ⊎ Ψ` keeps its constituents' inferred splits** (ledger S1.sl; the review of #508,
+P1, its option (i), "A compatibility hypothesis that preserves inferred bundles across regrouping";
+TFb report l. 219, G4.1's step 6: "The two side assignments give the same splits"): a star of the
+union is an alternative of the union's inferred split at `d` exactly when it is one of its own
+constituent's split at `d`; and no site carries an inferred split of each constituent, which the
+union would merge into one bundle, a side having one inferred bundle per site. So the union's
+inferred splits are exactly its constituents', none merged. Its labelled bundles are its
+constituents' already: label hygiene renames them apart (`SlicedConstellation.union`).
+
+Label hygiene does not give this. The union is one side, and R_c infers its splits among all its
+unlabelled stars, so two constituents with unlabelled `+` rays at one case-typed site form a split
+there that neither had, or merge two (the review of #508, P1: "Union renames explicit labels apart
+but does not preserve the partition of unlabelled stars"). Equivalently [hand]: no case-typed site
+of `L` carries an unlabelled `+` ray of each constituent. This is the compatible-partition contract
+under which the closure principle is stated (`ClosureCompatible`, in `CaseTyped.Sliced.Targets`),
+and under which GC's general form (B\*) is deferred (the review of #508, decision 4). -/
+def KeepsInferredSplits (L : Location S) (Φ Ψ : SlicedConstellation) : Prop :=
+  (∀ k d, (Φ.union Ψ).InBundle L k (.inferred d) ↔
+      (k % 2 = 0 ∧ Φ.InBundle L (k / 2) (.inferred d)) ∨
+        (k % 2 = 1 ∧ Ψ.InBundle L (k / 2) (.inferred d))) ∧
+    ∀ d k k', Φ.InBundle L k (.inferred d) → Ψ.InBundle L k' (.inferred d) → False
 
 /-! ## Shadows over bundles
 
