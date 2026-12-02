@@ -163,8 +163,9 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   lowest owner): finite support, typing at the arrows' location and `ArrowShape`, bundled. A star
   is asked apart (`hfne`, `hgne`), as with `RcShaped`, so the class keeps the empty constellation;
   plain payloads and pads are not asked, the typing giving them. Each general lemma takes only the
-  sorts its proof reads: the chain, its ports, lines, free ports and cover none; the outputs `κ b`;
-  the sorting and the relation `κ a`, `κ b` and `κ c`.
+  sorts its proof reads: the chain, its ports, lines, free ports, cover, existence, occurrences and
+  solvable pairs none; the principal solutions and the output stars `κ b`; the output variables
+  `κ b` and `κ c`; the sorting, the relation and the closure `κ a`, `κ b` and `κ c`.
 - *Names*: the general forms take the suffix `_perStar` (`PerStar` in definitions' names), and the
   arrow lemmas live in `PerStarArrow`'s namespace; the R_c-shaped forms keep theirs.
 - *Solvable pairs* are stated by the unification, apart, of `f`'s output payload and `g`'s input
