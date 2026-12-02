@@ -12,10 +12,10 @@ Definitions only: nothing is proved here.
 
 **`Ex_sl`** (GC report l. 163: "Ex_sl(Φ): the stars ⇓δ, for δ correct and saturated, grouped by
 shadow. Each class with at least 2 elements is one labelled bundle, whose label is its shadow.
-Forgetting labels gives Ex"; DT/GC record 7236434619 §2, l. 72: "Ex_sl is execution plus one labelled
-bundle per shadow class of the result, singleton classes included"; the plan's §1.3: "Ex_sl:
-execution plus one labelled bundle per shadow class, singletons included, on tree components").
-`IsSlicedExecution R Lcut L Φ E` says that `E` is one:
+Forgetting labels gives Ex"; DT/GC record 7236434619 §2, l. 72: "Ex_sl is execution plus one
+labelled bundle per shadow class of the result, singleton classes included"; the plan's §1.3:
+"Ex_sl: execution plus one labelled bundle per shadow class, singletons included, on tree
+components"). `IsSlicedExecution R Lcut L Φ E` says that `E` is one:
 - `E`'s stars are an execution of `Φ`'s, as the base's `IsExecution` says it, clause by clause: one
   star for each diagram class of correct saturated `R`-diagrams, a variant of the frozen output of a
   representative under a principal solution. So forgetting labels gives an execution;
@@ -31,8 +31,8 @@ execution plus one labelled bundle per shadow class, singletons included, on tre
   re-infers them" (report l. 106), its counterexample (B*)(i) (ll. 175–181), and repairs it: "Label
   every shadow class, singletons included" (l. 319). The counterexample is
   `Fixtures.fixtureSingletonLabels`.
-- *Tree components only* (VGC report l. 127, among the supplied items GC did not list). GC states its
-  theorems on tree components (R5, l. 126; (B*), l. 201) without making the restriction part of
+- *Tree components only* (VGC report l. 127, among the supplied items GC did not list). GC states
+  its theorems on tree components (R5, l. 126; (B*), l. 201) without making the restriction part of
   `Ex_sl`.
 - *Units, and `Ex_sl = Ex` on determinate arrows, hold up to relabelling* (VGC report l. 147, l. 234
   and repair 4, l. 324): "If f is an inferred split, f∘id returns it labelled; for example η₂∘id is
@@ -64,8 +64,8 @@ vertex each, so they are not told apart; nor are a labelled singleton and a free
   `IsJointRefinement` with all the joint stars in one label: GC's `f⊗g`, "by joint refinement"
   (report l. 251), is one vertex, as a single-leaf candidate is, and an inferred split could not
   carry its overlapping guards.
-- *`f ⊗ g`* (`SlicedTensor`) is the base's `ProdTwice` with two arrows and `Ex_sl`: the labelled joint
-  refinement of an `Ex_sl` of `f ∘ π₁` and one of `g ∘ π₂`.
+- *`f ⊗ g`* (`SlicedTensor`) is the base's `ProdTwice` with two arrows and `Ex_sl`: the labelled
+  joint refinement of an `Ex_sl` of `f ∘ π₁` and one of `g ∘ π₂`.
 
 **Source contract.** GC's report (reports/GC-final-report.md: R6, ll. 149–172; R5, ll. 125–147;
 R7, ll. 174–190; R11, l. 251) and VGC's (reports/VGC-final-report.md: l. 8; §1.2, ll. 99–129;
@@ -89,9 +89,9 @@ skeleton, `PresentationUpToRelabelling`, `slicedCutUnion` and `SlicedJointRefine
 
 **Ledger** (plan §4). Scope: sliced. Supplied here: S1.sl (the synthesis's §4, l. 79: "Ex_sl and the
 labelled bundles"; GC report ll. 149–172; VGC report ll. 99–129, 315–334): `Ex_sl` with its domain,
-the one-sided bundles, the skeleton over bundles and its forests, `~ps` up to relabelling, the sliced
-wired cut, `f ⅋ f`, the labelled joint refinement and `f ⊗ g`. The base's syntax that they wire
-(R00's wiring, the projections, the joint refinement) stays S1.wire and S1.syntax, in the base.
+the one-sided bundles, the skeleton over bundles and its forests, `~ps` up to relabelling, the
+sliced wired cut, `f ⅋ f`, the labelled joint refinement and `f ⊗ g`. The base's syntax that they
+wire (R00's wiring, the projections, the joint refinement) stays S1.wire and S1.syntax, in the base.
 Generated here: nothing.
 
 **Imports.** `CaseTyped.Sliced.Universe`, and through it the base's `CaseTyped.Execution`
@@ -153,19 +153,19 @@ def SlicedSkelNonBacktracking (X : RawConstellation signature) (R : LinkRelation
         (d' :: ds)
 
 /-- **The skeleton over bundles is a forest** (ledger S1.sl; the base's `SkeletonForest`; VGC report
-l. 127, "Ex_sl is defined only on tree cut components"): no closed walk of positive length goes round
-it without going back. Loops and parallel edges count as cycles. -/
+l. 127, "Ex_sl is defined only on tree cut components"): no closed walk of positive length goes
+round it without going back. Loops and parallel edges count as cycles. -/
 def SlicedSkeletonForest (X : RawConstellation signature) (R : LinkRelation)
     (B : Nat → Bool × SliceBundle → Prop) : Prop :=
   ∀ V ds, ¬ SlicedSkelNonBacktracking X R B V V ds
 
 /-! ## `Ex_sl` -/
 
-/-- **`E` is a sliced execution `Ex_sl(Φ)` under `R`, frozen at `Lcut`** (ledger S1.sl; GC report
-l. 163; DT/GC record 7236434619 §2, l. 72; VGC report ll. 99–106 and repair 2, ll. 319–322; the
-plan's §1.3): on a constellation whose skeleton over its bundles is a forest (VGC report l. 127), the
-stars of `E` are an execution of `Φ`'s, clause by clause the base's `IsExecution`, and their labels
-are one per shadow class over `Φ`'s bundles (`SideBundle` at `L`), singletons included: every star
+/-- **`E` is a sliced execution `Ex_sl(Φ)` under `R`, frozen at `Lcut`** (ledger S1.sl; GC report l.
+163; DT/GC record 7236434619 §2, l. 72; VGC report ll. 99–106 and repair 2, ll. 319–322; the plan's
+§1.3): on a constellation whose skeleton over its bundles is a forest (VGC report l. 127), the stars
+of `E` are an execution of `Φ`'s, clause by clause the base's `IsExecution`, and their labels are
+one per shadow class over `Φ`'s bundles (`SideBundle` at `L`), singletons included: every star
 labelled, two stars with one label exactly when their representatives have one trace shadow. It is a
 relation, as `IsExecution` is: no representative, unifier or label value is chosen. -/
 def IsSlicedExecution (R : LinkRelation) (Lcut : StableSite → Prop) (L : Location S)
@@ -186,7 +186,8 @@ def IsSlicedExecution (R : LinkRelation) (Lcut : StableSite → Prop) (L : Locat
 hygiene), the wiring unlabelled. Its stars are `cutUnion A w w' f.stars g.stars`. -/
 def slicedCutUnion (A : Formula) (w w' : SequentVertex) (f g : SlicedConstellation) :
     SlicedConstellation :=
-  (f.union (SlicedConstellation.unlabelled (ofPairs (LocalisedStellar.cutWirePairs A w w')))).union g
+  (f.union
+    (SlicedConstellation.unlabelled (ofPairs (LocalisedStellar.cutWirePairs A w w')))).union g
 
 /-- **The sliced wired cut, executed** (ledger S1.sl; B21 with `Ex_sl`; GC report l. 177, "Ex_sl is
 one bundle {[+p(π_kψ), −q(u_jψ)] : the chain (k, j) is correct}"): `E` is an `Ex_sl` of the sliced
@@ -204,9 +205,9 @@ def SameVertex (L : Location S) (Φ : SlicedConstellation) (k k' : Nat) : Prop :
 
 /-- **`Φ ~ps Ψ` up to relabelling** (ledger S1.sl; the plan's §1.3, "~ps up to relabelling"; VGC
 report l. 8, GC's loose `~ps`, and repair 4, l. 324; GC report l. 7, "equal sliced presentations up
-to renaming and order"): a bijection of the stars, each a variant of its image, under which two stars
-lie in one skeleton vertex exactly when their images do. The labels' values, and whether a vertex is
-a label class or an inferred split, are forgotten. -/
+to renaming and order"): a bijection of the stars, each a variant of its image, under which two
+stars lie in one skeleton vertex exactly when their images do. The labels' values, and whether a
+vertex is a label class or an inferred split, are forgotten. -/
 def PresentationUpToRelabelling (L : Location S) (Φ Ψ : SlicedConstellation) : Prop :=
   ∃ b : IndexBijection Φ.stars.Occurrence Ψ.stars.Occurrence,
     (∀ o, (Φ.stars.starAt o).Variant (Ψ.stars.starAt (b.forward o))) ∧

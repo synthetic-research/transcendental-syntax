@@ -71,7 +71,8 @@ are targets, in `CaseTyped.Sliced.Targets`. Nothing outside GC's all-typed singl
 - *Inferred splits among unlabelled stars only*: a labelled star is in its label's bundle and in no
   inferred split (GC report l. 160 keeps R_c's splits for the unlabelled stars).
 - *A labelled singleton is a bundle* (VGC's repair, report ll. 319–322: "Label every shadow class,
-  singletons included"): its rays get bundle keys and its vertex the bundle's label, as a split's do.
+  singletons included"): its rays get bundle keys and its vertex the bundle's label, as a split's
+  do.
 - *"Uniform" is B10's even profile*, the same multiset of `(site, sign)` over the site rays, pads
   excluded (`EvenProfiles`). GC's fragment has no pads (VGC report l. 5).
 - *The angelic reading* is the pole's own count: a shadow class counts when it holds one correct
@@ -134,8 +135,8 @@ def unlabelledStars (Φ : SlicedConstellation) : RawConstellation signature :=
 "Labels are local names, so they must be renamed apart when constellations are combined on one side.
 This is supplied and not stated; gcx uses a global counter"; VGC report l. 124, among the supplied
 items that GC did not list). The stars are `RawConstellation.disjointUnion`'s, `Φ`'s at even indices
-and `Ψ`'s at odd ones; a label `lab` of `Φ` becomes `2 * lab` and one of `Ψ` becomes `2 * lab + 1`, so
-no label class of `Φ ⊎ Ψ` meets both. -/
+and `Ψ`'s at odd ones; a label `lab` of `Φ` becomes `2 * lab` and one of `Ψ` becomes `2 * lab + 1`,
+so no label class of `Φ ⊎ Ψ` meets both. -/
 def union (Φ Ψ : SlicedConstellation) : SlicedConstellation where
   stars := Φ.stars.disjointUnion Ψ.stars
   label k := if k % 2 = 0 then (Φ.label (k / 2)).map (2 * ·) else (Ψ.label (k / 2)).map (2 * · + 1)
@@ -165,8 +166,8 @@ def SlicedConstellation.InBundle (L : Location S) (Φ : SlicedConstellation) (k 
 
 /-- **The relaxed shape of one side** (ledger S1.sl; GC report ll. 158–160): R_c's inferred splits,
 among the unlabelled stars, keep B10's shape (`SplitsWellShaped`: one guard each, disjoint guards,
-one split per star, even profiles); a labelled bundle needs only "a uniform multiset of (site, sign)"
-(l. 159), read as B10's even profile, pads excluded. Its guards may overlap and it may hold
+one split per star, even profiles); a labelled bundle needs only "a uniform multiset of (site,
+sign)" (l. 159), read as B10's even profile, pads excluded. Its guards may overlap and it may hold
 producers: no other condition. -/
 structure SlicedShape (L : Location S) (Φ : SlicedConstellation) : Prop where
   /-- R_c's inferred splits keep their shape. -/
@@ -201,8 +202,8 @@ def SlicedKeyOf (X : RawConstellation signature) (B : Nat → Bool × SliceBundl
       X.rayRef k p = some (LocalisedStellar.siteRay b ℓ t) ∧ K = .bundle β ℓ b) ∨
     ((¬ ∃ β, B k β) ∧ K = .ray k p)
 
-/-- **A vertex label of a trace shadow** over bundles (ledger S1.sl; plan §1.2, step 3): a bundle, or
-a star. -/
+/-- **A vertex label of a trace shadow** over bundles (ledger S1.sl; plan §1.2, step 3): a bundle,
+or a star. -/
 inductive SlicedVertex where
   /-- A bundle, with its side. -/
   | bundle (β : Bool × SliceBundle)
