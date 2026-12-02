@@ -22,10 +22,12 @@ existence claim stated apart, so that nothing holds by vacuity.
   their anchored classes number one and two at `a`, two and one at `b`, while against each point
   each has one trace shadow class.
 - *HD4b: branch existence, branch uniqueness and output functionality come apart*
-  (`calFreshOutput_branches`, `ctxTwiceB_branches`). The fresh output `[+i(x), −o(y)]` at `1 → 2`
-  (`calFreshOutput`) has one star that admits `⋆`, one anchored class, and two output values;
-  `[+i(b), −o(⋆)]` twice at `2 → 1` (`ctxTwiceB`) has two stars that admit `b`, two anchored
-  classes, and one output value.
+  (`calFreshOutput_branches`, `ctxTwiceB_branches`, `ctxBranches_graphCounts`). The fresh output
+  `[+i(x), −o(y)]` at `1 → 2` (`calFreshOutput`) has one star that admits `⋆`, one anchored class,
+  and two output values; `[+i(b), −o(⋆)]` twice at `2 → 1` (`ctxTwiceB`) has two stars that admit
+  `b`, two anchored classes, and one output value. Through graph probes (`ctxBranches_graphCounts`):
+  the fresh output has one anchored path at each of its two output values, the duplicates two at
+  their one.
 - *HD4d: two live stars whose guards overlap where the context never reaches* (`ctxOverlap_typed`,
   `ctxOverlap_guards_unify`, `not_rcShaped_ctxOverlap`, `ctxOverlap_common_iff`,
   `ctxAntiDiag_arrowRel`, `ctxAntiDiag_caseArrow`, `ctxAntiDiag_values_not_instanceSet`,
@@ -70,8 +72,8 @@ Gate 0 definition is changed.
   `Fixtures.fixtureAntiDiagonal`, the set of its values, which is cited only for the instance set.
 - *Stars are counted* as `calIdEtaTwo_two_pairs` counts occurrences, by their distinct indices and
   no other, and diagram classes by `AnchoredClassCount`, never by shadows.
-- *A sub-constellation* of `M` is a constellation `N` with `N k = M k` or `N k = none` at each `k`, as
-  a branch keeps its stars (`IsBranch`).
+- *A sub-constellation* of `M` is a constellation `N` with `N k = M k` or `N k = none` at each
+  `k`, as a branch keeps its stars (`IsBranch`).
 
 **Choice.** One theorem uses `Classical.choice`: `ctxAntiDiag_caseArrow`, through IC6's membership
 (`arrowSequent_iff_exhaustiveAt`). The relation of `p` (`ctxAntiDiag_arrowRel`), and every other
@@ -81,12 +83,13 @@ declaration here, `ctxOverlap_live` and `ctxAntiDiag_values_not_instanceSet` inc
 for HD4a and G1.rel for HD4b and HD4d, with the HD4 record. Support: the lemmas on ground splits and
 on the stars of `M`. Supplied here: nothing. Generated here: nothing.
 
-**Imports.** `CaseTyped.AnchoredProbes`, for the anchored probes (`AdmitsInput`, `AnchoredClassCount`,
-`anchoredInputProbe_count`, `shadowClassCount_probe_one`, `exists_admitsInput_of_arrowRel`,
-`exhaustiveAt_iff_admitsInput`, the no-go); `CaseTyped.CompositionCalibration`, for `calFreshOutput`
-with its typing and relation, and `genValues_two`. Through them `CaseTyped.Members` (D1-a,
-`rcShaped_of_arrowSequent`), `CaseTyped.DeterminacyCriterion` (`arrowSequent_iff_exhaustiveAt`),
-`CaseTyped.Realisation` (`groundSplit` and its lemmas, `Fixtures.fixtureAntiDiagonal_holds`) and
+**Imports.** `CaseTyped.AnchoredProbes`, for the anchored probes (`AdmitsInput`,
+`AnchoredClassCount`, `anchoredInputProbe_count`, `shadowClassCount_probe_one`,
+`exists_admitsInput_of_arrowRel`, `exhaustiveAt_iff_admitsInput`, the no-go);
+`CaseTyped.CompositionCalibration`, for `calFreshOutput` with its typing and relation, and
+`genValues_two`. Through them `CaseTyped.Members` (D1-a, `rcShaped_of_arrowSequent`),
+`CaseTyped.DeterminacyCriterion` (`arrowSequent_iff_exhaustiveAt`), `CaseTyped.Realisation`
+(`groundSplit` and its lemmas, `Fixtures.fixtureAntiDiagonal_holds`) and
 `CaseTyped.PointBiorthogonals` (`genValues`, `instanceSet_value_iff`, `pairTerm_inj`). It is a
 calibration module: the brief of this step allows it to import `CaseTyped.CompositionCalibration`,
 as `CaseTyped.ErasureCalibration` imports `CaseTyped.TreeCalibration`; it imports no other
@@ -181,14 +184,14 @@ end GroundSplits
 
 /-! ## HD4a: two ill-split members, `≃_c`, that differ in multiplicity -/
 
-/-- **`M_b = {a → ⋆, b → ⋆, b → ⋆}` at `2 → 1`** (calibration; ledger G1.eqc; HD4a, 7327782545; HD3d's
-intermediate, 7327598315): the ground split of `[inl ⋆, inr ⋆, inr ⋆]` with the output `⋆`, the
-guard `b = inr ⋆` repeated. -/
+/-- **`M_b = {a → ⋆, b → ⋆, b → ⋆}` at `2 → 1`** (calibration; ledger G1.eqc; HD4a, 7327782545;
+HD3d's intermediate, 7327598315): the ground split of `[inl ⋆, inr ⋆, inr ⋆]` with the output `⋆`,
+the guard `b = inr ⋆` repeated. -/
 def ctxRepeatB : RawConstellation signature :=
   groundSplit [inlTerm unitTerm, inrTerm unitTerm, inrTerm unitTerm] fun _ => unitTerm
 
-/-- **`M_a = {a → ⋆, a → ⋆, b → ⋆}` at `2 → 1`** (calibration; ledger G1.eqc; HD4a): the guard `a = inl ⋆`
-repeated. -/
+/-- **`M_a = {a → ⋆, a → ⋆, b → ⋆}` at `2 → 1`** (calibration; ledger G1.eqc; HD4a): the guard
+`a = inl ⋆` repeated. -/
 def ctxRepeatA : RawConstellation signature :=
   groundSplit [inlTerm unitTerm, inlTerm unitTerm, inrTerm unitTerm] fun _ => unitTerm
 
@@ -304,7 +307,8 @@ theorem ctxRepeat_oneShadow (ha : κ a = some Fixtures.two) (hb : κ b = some .o
     ShadowClassCount (arrowLocation κ a b) ctxRepeatB (point (rootSite 0) (inlTerm unitTerm)) 1 ∧
       ShadowClassCount (arrowLocation κ a b) ctxRepeatA (point (rootSite 0) (inlTerm unitTerm)) 1 ∧
       ShadowClassCount (arrowLocation κ a b) ctxRepeatB (point (rootSite 0) (inrTerm unitTerm)) 1 ∧
-      ShadowClassCount (arrowLocation κ a b) ctxRepeatA (point (rootSite 0) (inrTerm unitTerm)) 1 := by
+      ShadowClassCount (arrowLocation κ a b) ctxRepeatA (point (rootSite 0) (inrTerm unitTerm))
+        1 := by
   have hcti : (arrowLocation κ a b).IsCaseTyped (rootSite 0) :=
     ⟨Fixtures.two, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
   have hTB : Typed genSignature (arrowLocation κ a b) ctxRepeatB :=
@@ -340,11 +344,11 @@ section Branches
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 
 /-- **The fresh output of sort `2`: one star admits `⋆`, and it has two output values**
-(calibration; ledger G1.rel; HD4b: "a single fresh output variable of sort 2 gives one input-matching branch but
-two output values"): `[+i(x), −o(y)]` at `1 → 2` (`calFreshOutput`). Its one star admits `⋆` and
-no other does, so it has exactly one anchored class there (`anchoredInputProbe_count`); its
-relation sends `⋆` to `inl ⋆` and to `inr ⋆`. So a branch exists and is unique, and the output is
-not functional. -/
+(calibration; ledger G1.rel; HD4b: "a single fresh output variable of sort 2 gives one
+input-matching branch but two output values"): `[+i(x), −o(y)]` at `1 → 2` (`calFreshOutput`). Its
+one star admits `⋆` and no other does, so it has exactly one anchored class there
+(`anchoredInputProbe_count`); its relation sends `⋆` to `inl ⋆` and to `inr ⋆`. So a branch exists
+and is unique, and the output is not functional. -/
 theorem calFreshOutput_branches (ha : κ a = some .one) (hb : κ b = some Fixtures.two) :
     (∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) calFreshOutput unitTerm k ↔
         k = 0) ∧
@@ -380,8 +384,8 @@ theorem calFreshOutput_branches (ha : κ a = some .one) (hb : κ b = some Fixtur
   exact ⟨fun h => hy.mp h.2, fun h => ⟨.unit, hy.mpr h⟩⟩
 
 /-- **Two duplicate closed stars: two stars admit `b`, and they have one output value**
-(calibration; ledger G1.rel; HD4b): `[+i(b), −o(⋆)]` twice at `2 → 1` (`ctxTwiceB`). Its two stars admit
-`inr ⋆` and no other does, so it has exactly two anchored classes there
+(calibration; ledger G1.rel; HD4b): `[+i(b), −o(⋆)]` twice at `2 → 1` (`ctxTwiceB`). Its two
+stars admit `inr ⋆` and no other does, so it has exactly two anchored classes there
 (`anchoredInputProbe_count`); its relation sends `inr ⋆` to `⋆` alone. So a branch exists and is
 not unique, and the output is functional. -/
 theorem ctxTwiceB_branches (ha : κ a = some Fixtures.two) (hb : κ b = some .one) :
@@ -416,13 +420,119 @@ theorem ctxTwiceB_branches (ha : κ a = some Fixtures.two) (hb : κ b = some .on
   rw [arrowRel_groundSplit_iff ha hb hdom, instanceSet_value_iff (τ := .one) .unit]
   simp
 
+/-- **A closed ground star realises its guard and its output** (support; ledger S0.sequent): with
+the empty sort context, under any substitution. -/
+theorem starJointRel_groundStar_closed {A B : CaseSort genSignature.Base} (ha : κ a = some A)
+    (hb : κ b = some B) {c v : Term signature} (hc : IsValue genSignature A c)
+    (hv : IsValue genSignature B v) :
+    StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1] (groundStar c v)
+      (pairValues c v) := by
+  refine ⟨fun _ => none, rayTyped_groundStar ha hb hc (isValue_iff_inT_none.mp hv),
+    fun z => .var z, ?_, fun j π hj => ?_, fun n hn j t hj => ?_⟩
+  · intro z s' hz
+    cases hz
+  · revert hj
+    show (if j.val = 0 then _ else _) = _ → _
+    split
+    · intro e
+      obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj e
+      exact Term.subst_var _
+    · intro e
+      exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+  · obtain rfl : n = 0 := by simp only [List.length_singleton] at hn; omega
+    revert hj
+    show (if j.val = 0 then _ else _) = _ → _
+    split
+    · intro e
+      exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+    · intro e
+      obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj e
+      exact Term.subst_var _
+
+/-- **The two fixtures through graph probes** (calibration; ledger G1.rel; HD4b, l. 13, `G_M(x, y)`,
+with `anchoredGraphProbe_count`): the fresh output `[+i(x), −o(y)]` at `1 → 2` has one anchored
+path at `(⋆, inl ⋆)` and one at `(⋆, inr ⋆)`, its one star realising both pairs; the duplicates
+`[+i(b), −o(⋆)]` twice at `2 → 1` have two at `(inr ⋆, ⋆)`, one through each star. So the graph
+probes count the stars that realise a pair: one at each of two output values, and two at one. -/
+theorem ctxBranches_graphCounts {c d : Nat} (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (hc : κ c = some Fixtures.two) (hd : κ d = some .one) (n : Nat) :
+    (GraphAnchoredClassCount (arrowLocation κ a b) (rootSite 0) (rootSite 1) calFreshOutput
+        unitTerm (inlTerm unitTerm) n ↔ n = 1) ∧
+      (GraphAnchoredClassCount (arrowLocation κ a b) (rootSite 0) (rootSite 1) calFreshOutput
+        unitTerm (inrTerm unitTerm) n ↔ n = 1) ∧
+      (GraphAnchoredClassCount (arrowLocation κ c d) (rootSite 0) (rootSite 1) ctxTwiceB
+        (inrTerm unitTerm) unitTerm n ↔ n = 2) := by
+  have hiF : (arrowLocation κ a b).CaseTypedAt (rootSite 0) .one :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  have hoF : (arrowLocation κ a b).CaseTypedAt (rootSite 1) Fixtures.two :=
+    ⟨arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output.trans hb⟩
+  have hiT : (arrowLocation κ c d).CaseTypedAt (rootSite 0) Fixtures.two :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans hc⟩
+  have hoT : (arrowLocation κ c d).CaseTypedAt (rootSite 1) .one :=
+    ⟨arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output.trans hd⟩
+  have hMF : ArrowShape (rootSite 0) (rootSite 1) calFreshOutput := arrowShape_groundSplit
+  have hMT : ArrowShape (rootSite 0) (rootSite 1) ctxTwiceB := arrowShape_groundSplit
+  have hTT : Typed genSignature (arrowLocation κ c d) ctxTwiceB :=
+    typed_groundSplit_two_one hc hd (by simp)
+  -- the fresh output: its one star realises `(⋆, y)` at every value `y` of `2`
+  have hfresh : ∀ {y : Term signature}, IsValue genSignature Fixtures.two y → ∀ k,
+      k ∈ [0] ↔ ∃ s, calFreshOutput k = some s ∧ StarJointRel genSignature
+        (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues unitTerm y) := by
+    intro y hy k
+    rw [List.mem_singleton]
+    constructor
+    · rintro rfl
+      obtain ⟨k', s, hs, hsj⟩ := (jointRel_singleton_iff hMF (pairValues unitTerm y)).mpr
+        ((calFreshOutput_arrowRel ha hb).mpr ⟨.unit, hy⟩)
+      have hk' : k' < 1 := (occurs_groundSplit (dom := [X]) (u := fun _ => Fixtures.varY)).mp
+        (by
+          unfold Occurs
+          rw [show groundSplit [X] (fun _ => Fixtures.varY) k' = some s from hs]
+          rfl)
+      obtain rfl : k' = 0 := by omega
+      exact ⟨s, hs, hsj⟩
+    · rintro ⟨s, hs, -⟩
+      have hk : k < 1 := (occurs_groundSplit (dom := [X]) (u := fun _ => Fixtures.varY)).mp
+        (by
+          unfold Occurs
+          rw [show groundSplit [X] (fun _ => Fixtures.varY) k = some s from hs]
+          rfl)
+      omega
+  -- the duplicates: each star realises `(inr ⋆, ⋆)`
+  have htwice : ∀ k, k ∈ [0, 1] ↔ ∃ s, ctxTwiceB k = some s ∧ StarJointRel genSignature
+      (arrowLocation κ c d) (rootSite 0) [rootSite 1] s
+        (pairValues (inrTerm unitTerm) unitTerm) := by
+    intro k
+    constructor
+    · intro hk
+      have hk' : k = 0 ∨ k = 1 := by simpa using hk
+      have hsj := starJointRel_groundStar_closed hc hd (c := inrTerm unitTerm) (v := unitTerm)
+        (.inr .unit) .unit
+      rcases hk' with rfl | rfl
+      · exact ⟨_, rfl, hsj⟩
+      · exact ⟨_, rfl, hsj⟩
+    · rintro ⟨s, hs, -⟩
+      have hk : k < 2 := (occurs_groundSplit
+        (dom := [inrTerm unitTerm, inrTerm unitTerm]) (u := fun _ => unitTerm)).mp
+          (by unfold Occurs; rw [show groundSplit _ _ k = some s from hs]; rfl)
+      simp only [List.mem_cons, List.not_mem_nil, or_false]
+      omega
+  exact ⟨anchoredGraphProbe_count SortOracle.gen rootSite_zero_ne_one hiF hoF hMF
+      (calFreshOutput_rcShaped ha hb).typed .unit (.inl .unit) (ks := [0]) (by decide)
+      (hfresh (.inl .unit)) n,
+    anchoredGraphProbe_count SortOracle.gen rootSite_zero_ne_one hiF hoF hMF
+      (calFreshOutput_rcShaped ha hb).typed .unit (.inr .unit) (ks := [0]) (by decide)
+      (hfresh (.inr .unit)) n,
+    anchoredGraphProbe_count SortOracle.gen rootSite_zero_ne_one hiT hoT hMT hTT (.inr .unit) .unit
+      (ks := [0, 1]) (by decide) htwice n⟩
+
 end Branches
 
 /-! ## HD4d: two live stars whose guards overlap where the context never reaches -/
 
-/-- **`M = {[+i(pair(a, v)), −o(⋆)], [+i(pair(u, a)), −o(⋆)]}` at `2 × 2 → 1`** (calibration;
-ledger G1.rel; HD4d, 7327782545: "A=2×2, M with guards (a,v) and (u,a), each with unit output"): the ground split
-of the two guards, `u` and `v` the variable `0` of their star, of sort `2`. -/
+/-- **`M = {[+i(pair(a, v)), −o(⋆)], [+i(pair(u, a)), −o(⋆)]}` at `2 × 2 → 1`** (calibration; ledger
+G1.rel; HD4d, 7327782545: "A=2×2, M with guards (a,v) and (u,a), each with unit output"): the ground
+split of the two guards, `u` and `v` the variable `0` of their star, of sort `2`. -/
 def ctxOverlap : RawConstellation signature :=
   groundSplit [pairTerm (inlTerm unitTerm) (.var 0), pairTerm (.var 0) (inlTerm unitTerm)]
     fun _ => unitTerm
@@ -446,10 +556,10 @@ theorem ctxOtherTwo_inl : ctxOtherTwo (inlTerm unitTerm) = inrTerm unitTerm := r
 /-- **The other value of `inr ⋆` is `inl ⋆`** (support; ledger L.encoding). -/
 theorem ctxOtherTwo_inr : ctxOtherTwo (inrTerm unitTerm) = inlTerm unitTerm := rfl
 
-/-- **`p : 2 → 2 × 2`, the anti-diagonal function** (calibration; ledger G1.rel; HD4d: "p:2→A send a↦(a,b),
-b↦(b,a)"): the ground split `[+i(a), −o(pair(a, b))] ⊎ [+i(b), −o(pair(b, a))]` over `genValues 2`.
-Not #495's anti-diagonal fixture (`Fixtures.fixtureAntiDiagonal`), the set of its values, which no
-term has as its instance set (`ctxAntiDiag_values_not_instanceSet`). -/
+/-- **`p : 2 → 2 × 2`, the anti-diagonal function** (calibration; ledger G1.rel; HD4d: "p:2→A send
+a↦(a,b), b↦(b,a)"): the ground split `[+i(a), −o(pair(a, b))] ⊎ [+i(b), −o(pair(b, a))]` over
+`genValues 2`. Not #495's anti-diagonal fixture (`Fixtures.fixtureAntiDiagonal`), the set of its
+values, which no term has as its instance set (`ctxAntiDiag_values_not_instanceSet`). -/
 def ctxAntiDiag : RawConstellation signature :=
   groundSplit (genValues Fixtures.two) fun c => pairTerm c (ctxOtherTwo c)
 
@@ -647,7 +757,8 @@ theorem ctxAntiDiag_values_not_instanceSet (hg : κ g = some Fixtures.two)
     (ha : κ a = some Fixtures.twoTwo) :
     ¬ ∃ (Γ : SortCtx genSignature) (t : Term signature), InT genSignature Γ Fixtures.twoTwo t ∧
       ∀ v, InstanceSet genSignature Γ t v ↔
-        ∃ γ, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxAntiDiag γ v := by
+        ∃ γ, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxAntiDiag γ
+          v := by
   rintro ⟨Γ, t, ht, h⟩
   refine Fixtures.fixtureAntiDiagonal_holds ⟨Γ, t, ht, fun v => (h v).trans ?_⟩
   simp only [ctxAntiDiag_arrowRel hg ha]
@@ -670,13 +781,13 @@ theorem admitsInput_of_sub {S : SortSignature} {L : Location S} {i : StableSite}
   exact ⟨⟨s, Γ, p, π, hk ▸ hs, hΓ, hp, hI⟩, hk⟩
 
 /-- **HD4d: both stars of `M` are live, each value of `p` meets exactly one, and deleting stars
-cannot repair `M`** (calibration; ledger G1.rel; HD4d, l. 27: "Both branches are live; each reachable point matches
-exactly one, yet the guards overlap at (a,a), which is unreachable. Deleting unreachable stars
-leaves M ill-shaped"). At `p`'s value `pair(a, b)` exactly star `0` of `M` admits the input, and at
-`pair(b, a)` exactly star `1`; each star of `M` admits a value of `p`; `pair(a, a)`, where the guards
-overlap (`ctxOverlap_common_iff`), is no value of `p`. A sub-constellation of `M` that still meets
-every value of `p` keeps both stars, so its splits are not well-shaped; each one-star
-sub-constellation misses a value of `p`. No claim about composites of `p` then `M`. -/
+cannot repair `M`** (calibration; ledger G1.rel; HD4d, l. 27: "Both branches are live; each
+reachable point matches exactly one, yet the guards overlap at (a,a), which is unreachable. Deleting
+unreachable stars leaves M ill-shaped"). At `p`'s value `pair(a, b)` exactly star `0` of `M` admits
+the input, and at `pair(b, a)` exactly star `1`; each star of `M` admits a value of `p`; `pair(a,
+a)`, where the guards overlap (`ctxOverlap_common_iff`), is no value of `p`. A sub-constellation of
+`M` that still meets every value of `p` keeps both stars, so its splits are not well-shaped; each
+one-star sub-constellation misses a value of `p`. No claim about composites of `p` then `M`. -/
 theorem ctxOverlap_live (hg : κ g = some Fixtures.two) (ha : κ a = some Fixtures.twoTwo)
     (hb : κ b = some .one) :
     (∀ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap

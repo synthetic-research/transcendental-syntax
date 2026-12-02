@@ -2488,6 +2488,7 @@ CaseTyped.ctxAntiDiag_arrowRel	Experiments.CaseTyped.ContextCalibration	base	cal
 CaseTyped.ctxAntiDiag_caseArrow	Experiments.CaseTyped.ContextCalibration	base	calibration	G1.rel	S0.*	7327782545	proved
 CaseTyped.ctxAntiDiag_dom	Experiments.CaseTyped.ContextCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.ctxAntiDiag_values_not_instanceSet	Experiments.CaseTyped.ContextCalibration	base	calibration	G1.rel	S0.*	7327782545	proved
+CaseTyped.ctxBranches_graphCounts	Experiments.CaseTyped.ContextCalibration	base	calibration	G1.rel	S0.*	7327782545	proved
 CaseTyped.ctxOtherTwo	Experiments.CaseTyped.ContextCalibration	base	calibration	G1.rel	-	7327782545	proved
 CaseTyped.ctxOtherTwo_inl	Experiments.CaseTyped.ContextCalibration	base	support	L.encoding	-	-	proved
 CaseTyped.ctxOtherTwo_inr	Experiments.CaseTyped.ContextCalibration	base	support	L.encoding	-	-	proved
@@ -2513,5 +2514,6 @@ CaseTyped.exists_subst_of_admitsInput_groundSplit	Experiments.CaseTyped.ContextC
 CaseTyped.inl_unit_ne_inr_unit	Experiments.CaseTyped.ContextCalibration	base	support	L.encoding	-	-	proved
 CaseTyped.not_rcShaped_ctxOverlap	Experiments.CaseTyped.ContextCalibration	base	calibration	G1.rel	S0.*	7327782545	proved
 CaseTyped.not_splitsWellShaped_groundSplit	Experiments.CaseTyped.ContextCalibration	base	support	S0.H3c	S0.H3c,S0.duality	-	proved
+CaseTyped.starJointRel_groundStar_closed	Experiments.CaseTyped.ContextCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.subst_pairTerm_inl_var	Experiments.CaseTyped.ContextCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.typed_groundSplit_two_one	Experiments.CaseTyped.ContextCalibration	base	support	S0.universe	S0.universe	-	proved

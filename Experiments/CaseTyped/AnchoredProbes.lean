@@ -100,9 +100,9 @@ star, with no `H3_c` and no split disjointness. Its fixtures are in `CaseTyped.C
   arrow shape. Nothing about HoTT.
 
 **Choices made here.**
-- *The probe* is `M ⊎ [−i(x)]` with `[−i(x)]` R00's one-ray constellation (`point i x`), the point at
-  index `1` of the union; IC6's `pointConsumers i o x []` is the same constellation, written with an
-  empty family of consumers. The graph probe is D-1's `graphProbe i o x y`, IC6's
+- *The probe* is `M ⊎ [−i(x)]` with `[−i(x)]` R00's one-ray constellation (`point i x`), the point
+  at index `1` of the union; IC6's `pointConsumers i o x []` is the same constellation, written with
+  an empty family of consumers. The graph probe is D-1's `graphProbe i o x y`, IC6's
   `pointConsumers` with one consumer, whose arrow-pair lemmas it reuses.
 - *Admission* is `ExhaustiveAt`'s clause at one star and one input, with a sort context typing the
   whole star (`exhaustiveAt_iff_admitsInput` is `Iff.rfl`).
@@ -263,9 +263,9 @@ theorem occurs_probeUnion {n : Nat} (h : Occurs (pairUnion M (point i x)) n) :
     simp only [List.length_singleton] at this
     exact .inr (by omega)
 
-/-- **The partners of `M ⊎ [−i(x)]`** (support; ledger S0.duality), for a member with the arrow shape
-from `i` to `o ≠ i`: the point's ray and an input ray, each way round. An output ray has no partner,
-since nothing holds a `+` ray at `o`, and a pad none, being no site ray. -/
+/-- **The partners of `M ⊎ [−i(x)]`** (support; ledger S0.duality), for a member with the arrow
+shape from `i` to `o ≠ i`: the point's ray and an input ray, each way round. An output ray has no
+partner, since nothing holds a `+` ray at `o`, and a pad none, being no site ray. -/
 theorem partnerC_probeUnion (hio : i ≠ o) (hM : ArrowShape i o M) {n p m q : Nat}
     (h : PartnerC L (pairUnion M (point i x)) n p m q) :
     (n = 1 ∧ p = 0 ∧ m % 2 = 0 ∧
@@ -437,8 +437,8 @@ theorem exists_anchoredAt_of_admitsInput (hio : i ≠ o) (hcti : L.IsCaseTyped i
     exact hpk
 
 /-- **HD4b (2), the guard: the star of a correct anchored diagram admits the input** (support;
-ledger S0.psh; F1): a sorted ground solution (`groundCorrect_of_correct`) sends the star's input payload to
-the point's closed payload, with a sort context typing the star. -/
+ledger S0.psh; F1): a sorted ground solution (`groundCorrect_of_correct`) sends the star's input
+payload to the point's closed payload, with a sort context typing the star. -/
 theorem admitsInput_of_anchoredAt (O : SortOracle S) (hMT : Typed S L M)
     (hpT : Typed S L (point i x)) (hx : PlainTerm x) (hxg : Term.Ground x)
     {δ : PairDiagram L M (point i x)} (hδ : δ.Correct) {k : Nat} (h : δ.AnchoredAt i k) :
@@ -623,10 +623,10 @@ theorem noLink_probe_of_empty (hM₀ : ∀ k, ¬ Occurs M k) :
       cases h2
 
 /-- **The empty member: the point alone is the one diagram class, and nothing is anchored**
-(support; ledger S0.psh; HD4b, l. 13: "In empty M case input probe is an isolated correct saturated singleton, so the
-anchoring clause is essential: actual raw class count is 1 but matched member count is 0"): no
-star admits the input, no diagram is anchored, the one-vertex diagram of the point is correct and
-saturated, and every correct saturated diagram is isomorphic to it. -/
+(support; ledger S0.psh; HD4b, l. 13: "In empty M case input probe is an isolated correct saturated
+singleton, so the anchoring clause is essential: actual raw class count is 1 but matched member
+count is 0"): no star admits the input, no diagram is anchored, the one-vertex diagram of the point
+is correct and saturated, and every correct saturated diagram is isomorphic to it. -/
 theorem probe_empty (hM₀ : ∀ k, ¬ Occurs M k) :
     (∀ k, ¬ AdmitsInput S L i M x k) ∧
       (∀ (δ : PairDiagram L M (point i x)) k, ¬ δ.AnchoredAt i k) ∧
@@ -650,7 +650,8 @@ theorem probe_empty (hM₀ : ∀ k, ¬ Occurs M k) :
     rcases occurs_probeUnion (δ.map.vertexDefined v) with ⟨-, hocc⟩ | h
     · exact (hM₀ _ hocc).elim
     · exact h
-  exact ⟨{ vertex := { forward := fun _ => ⟨0, Nat.one_pos⟩, backward := fun _ => ⟨0, δ.connected.1⟩,
+  exact ⟨{ vertex := { forward := fun _ => ⟨0, Nat.one_pos⟩,
+                       backward := fun _ => ⟨0, δ.connected.1⟩,
                        leftInv := fun _ => hv _ _,
                        rightInv := fun v => Fin.ext (by
                          have h : v.val < 1 := v.isLt
@@ -728,7 +729,8 @@ theorem diagramClassCount_probe_iff (O : SortOracle S) (hio : i ≠ o) (hcti : L
       fun δ => δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k :=
     funext fun δ => propext ⟨fun h => ⟨h, δ.exists_anchoredAt_of_saturated hio hcti hM hMT hx hk₀
       h.2⟩, fun h => h.1⟩
-  show ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated) LinkDiagram.IsoRel n ↔ _
+  show ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated)
+    LinkDiagram.IsoRel n ↔ _
   rw [hP]
   exact classCount_anchored_iff O hio hcti hM hMT hpT hx hxg hks hmem n
 
@@ -823,7 +825,8 @@ theorem shadowClassCount_probe_one (hio : i ≠ o) (hcti : L.IsCaseTyped i)
     (hk : AdmitsInput S L i M x k) : ShadowClassCount L M (point i x) 1 := by
   obtain ⟨δ₀, hδ₀, hδ₀k, -⟩ := exists_anchoredAt_of_admitsInput hio hcti hM hx hxg hk
   have hk₀ : Occurs M k := let ⟨_, _, _, _, hs, _⟩ := hk; by rw [Occurs, hs]; rfl
-  refine ⟨fun _ => δ₀, fun _ => hδ₀, fun a b _ => Fin.ext (by have := a.isLt; have := b.isLt; omega),
+  refine ⟨fun _ => δ₀, fun _ => hδ₀,
+    fun a b _ => Fin.ext (by have := a.isLt; have := b.isLt; omega),
     fun δ hδ => ⟨⟨0, Nat.one_pos⟩, ?_⟩⟩
   obtain ⟨k', hk'⟩ := δ.exists_anchoredAt_of_saturated hio hcti hM hMT hx hk₀ hδ.2
   exact shadowEquiv_of_anchoredAt hio hcti hM hk' hδ₀k
@@ -873,8 +876,8 @@ theorem rayRef_graphProbeUnion {n p : Nat} {r : Term signature}
   · obtain rfl : j = 0 := by simp only [List.length_singleton] at hj; omega
     exact .inr (.inr ⟨rfl, rfl, rfl⟩)
 
-/-- **The partners of `M ⊎ ([−i(x)] ⊎ [+o(y)])`** (support; ledger S0.duality), for a member with the
-arrow shape from `i` to `o ≠ i`: an input ray and the point's ray, or an output ray and the
+/-- **The partners of `M ⊎ ([−i(x)] ⊎ [+o(y)])`** (support; ledger S0.duality), for a member with
+the arrow shape from `i` to `o ≠ i`: an input ray and the point's ray, or an output ray and the
 consumer's ray, each way round. -/
 theorem partnerC_graphProbeUnion (hio : i ≠ o) (hM : ArrowShape i o M) {n p m q : Nat}
     (h : PartnerC L (pairUnion M (graphProbe i o x y)) n p m q) :
@@ -1235,8 +1238,8 @@ theorem isoRel_of_graphAnchoredAt (hio : i ≠ o) (hM : ArrowShape i o M)
     (hε : ε.GraphAnchoredAt i o k) : δ.IsoRel ε := by
   obtain ⟨e₁, e₂, b₁, b₂, π, t, hne, hedge, hcov, h1, h10, h3, h30, hw, h2, hπ, ht⟩ :=
     hδ.exists_edges hio hM
-  obtain ⟨e₁', e₂', b₁', b₂', π', t', hne', hedge', hcov', h1', h10', h3', h30', hw', h2', hπ', ht'⟩ :=
-    hε.exists_edges hio hM
+  obtain ⟨e₁', e₂', b₁', b₂', π', t', hne', hedge', hcov', h1', h10', h3', h30', hw', h2', hπ',
+    ht'⟩ := hε.exists_edges hio hM
   have hw1 : ¬ δ.map.vertex (δ.map.endPort e₁ (!b₁)).vertex = 1 := by rw [h2]; omega
   have hw3 : ¬ δ.map.vertex (δ.map.endPort e₁ (!b₁)).vertex = 3 := by rw [h2]; omega
   have hw1' : ¬ ε.map.vertex (ε.map.endPort e₁' (!b₁')).vertex = 1 := by rw [h2']; omega
@@ -1362,8 +1365,8 @@ theorem eq_of_isoRel_graphAnchoredAt (hio : i ≠ o) (hM : ArrowShape i o M)
   obtain ⟨e₁, e₂, b₁, b₂, π, t, -, -, -, -, -, -, -, -, h2, -, -⟩ := hδ.exists_edges hio hM
   have hl := iso.starLabel (δ.map.endPort e₁ (!b₁)).vertex
   rw [h2] at hl
-  rcases (hε.shape hio hM).2.2 (iso.vertex.forward (δ.map.endPort e₁ (!b₁)).vertex) with h | h | h <;>
-    rw [h] at hl <;> omega
+  rcases (hε.shape hio hM).2.2 (iso.vertex.forward (δ.map.endPort e₁ (!b₁)).vertex) with
+    h | h | h <;> rw [h] at hl <;> omega
 
 /-- **Against a member with a star, every saturated diagram is anchored at both probes** (support;
 ledger S0.psh): a vertex sits at a star of `M`, the other vertices' rays having partners only there,
@@ -1550,11 +1553,11 @@ theorem typed_point_of_caseTypedAt (hi : L.CaseTypedAt i A) {Γ : SortCtx S} (hx
     exact ⟨hi.1, hi.2.trans (single_sortAt_self _ _).symm⟩
 
 /-- **HD4b's hand theorem, `A_M(x) ≅ K_M(x)`, for a raw per-star typed `M`** (generated; ledger
-G1.rel, given S0.*; HD4b, issuecomment-7327782545, l. 13): with no `H3c`, no split disjointness and no finiteness, at a closed
-value `x` of the input's sort. (1) A star that admits `x` anchors a correct saturated diagram of two
-vertices, the point and the star. (2) The star of a correct saturated anchored diagram admits `x`,
-and every diagram anchored at that star is isomorphic to it. (3) Diagrams anchored at distinct
-stars are not isomorphic. -/
+G1.rel, given S0.*; HD4b, issuecomment-7327782545, l. 13): with no `H3c`, no split disjointness and
+no finiteness, at a closed value `x` of the input's sort. (1) A star that admits `x` anchors a
+correct saturated diagram of two vertices, the point and the star. (2) The star of a correct
+saturated anchored diagram admits `x`, and every diagram anchored at that star is isomorphic to it.
+(3) Diagrams anchored at distinct stars are not isomorphic. -/
 theorem anchoredInputProbe (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedAt i A)
     (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : IsValue S A x) :
     (∀ k, AdmitsInput S L i M x k → ∃ δ : PairDiagram L M (point i x),
@@ -1575,8 +1578,8 @@ theorem anchoredInputProbe (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedA
     fun δ ε k k' hk hk' h => eq_of_isoRel_anchoredAt hio hM hk hk' h⟩
 
 /-- **The count: the anchored classes are as many as the admitting stars** (generated; ledger
-G1.rel, given S0.*; HD4b): for a list of the stars that admit `x`, each once, `n` anchored diagram classes iff
-`n` is its length (`classCount_anchored_iff`). -/
+G1.rel, given S0.*; HD4b): for a list of the stars that admit `x`, each once, `n` anchored diagram
+classes iff `n` is its length (`classCount_anchored_iff`). -/
 theorem anchoredInputProbe_count (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedAt i A)
     (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : IsValue S A x) {ks : List Nat}
     (hks : ks.Nodup) (hmem : ∀ k, k ∈ ks ↔ AdmitsInput S L i M x k) (n : Nat) :
@@ -1628,7 +1631,8 @@ theorem anchoredGraphProbe (O : SortOracle S) (hio : i ≠ o) {B : CaseSort S.Ba
   have hxg := ground_of_isValue hx
   have hyp := InTWith.plainTerm hy
   have hyg := ground_of_isValue hy
-  exact ⟨fun k s hs h => exists_graphAnchoredAt_of_starJointRel hio hcti hcto hM hxp hxg hyp hyg hs h,
+  exact ⟨fun k s hs h =>
+      exists_graphAnchoredAt_of_starJointRel hio hcti hcto hM hxp hxg hyp hyg hs h,
     fun δ hδ k hk => ⟨starJointRel_of_graphAnchoredAt O hio hM hMT hpT hxp hxg hyp hyg hδ.1 hk,
       fun ε hε => isoRel_of_graphAnchoredAt hio hM hk hε⟩,
     fun δ ε k k' hk hk' h => eq_of_isoRel_graphAnchoredAt hio hM hk hk' h⟩
