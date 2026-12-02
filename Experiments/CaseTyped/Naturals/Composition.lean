@@ -48,8 +48,8 @@ TFb's Lemma A, DT's §1.10 and VDT's repair R6. The reviews of #509 (issuecommen
   arrows, up to `≃_c`. No category of `M_c^N` is bundled here, its hom-sets are not compared with
   PM's (`pmAdequacy` stays stated), and no embedding of `M_c^gen` into it, or equivalence, is
   constructed: the review of #509 asks that none be marked as constructed before the category at N
-  is built. Conservativity (`CaseTyped.Naturals.Conservativity`) is about verdicts, `≃_c` and arrows,
-  not about a functor.
+  is built. Conservativity (`CaseTyped.Naturals.Conservativity`) is about verdicts, `≃_c` and
+  arrows, not about a functor.
 - *The laws up to `~ps`*, IK's wording: only `≃_c` is claimed, as in the base.
 - *Composition beyond the case-defined arrows.* The base's general forms for per-star arrows
   (`composite_perStarArrows_at`), for R_c-shaped members with a functional first factor
