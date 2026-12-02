@@ -47,6 +47,7 @@ import Experiments.CaseTyped.Naturals.Targets
 import Experiments.CaseTyped.Naturals.Conservativity
 import Experiments.CaseTyped.Naturals.ConservativityCalibration
 import Experiments.CaseTyped.Naturals.Constructors
+import Experiments.CaseTyped.Naturals.Instances
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

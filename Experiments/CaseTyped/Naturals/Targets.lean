@@ -140,7 +140,9 @@ whether every verdict at `{i : N, o : N}` is decidable.
 
 **Proved elsewhere**, in P3's first proof wave (the review of #506's order: conservativity first),
 each docstring naming its proof: `conservativeVerdicts`, `conservativeEquivC` and
-`conservativeArrows`, for every sort signature, in `CaseTyped.Naturals.Conservativity`.
+`conservativeArrows`, for every sort signature, in `CaseTyped.Naturals.Conservativity`;
+`equivCIffRelNat`, `copyLawNat` and `copyLawExecutionsNat`, in `CaseTyped.Naturals.Instances`, by
+the base's proofs for every signature through N's sort oracle and code.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -365,10 +367,11 @@ def equivCIffRelAt (S : SortSignature) : Prop :=
 /-- (support; ledger G3.PM) `equivCIffRel` is `equivCIffRelAt` at the generated types. -/
 theorem equivCIffRel_eq_equivCIffRelAt : equivCIffRel = equivCIffRelAt genSignature := rfl
 
-/-- **DT's D1-b at N** (target; ledger G3.PM; IK report §1.3, ll. 223–227: "D1-b and D1-d. DT's
-normal form holds as stated … Lemma 0 is A_N(ii)"; VIK report l. 27 and l. 138): on non-empty
-R_c-shaped candidates between types of `M_c^N`, `≃_c` is equality of the relations. On the
-R_c-admissible arrows it is IK's Result S (`separationNat`). -/
+/-- **DT's D1-b at N** (target, proved in `CaseTyped.Naturals.Instances`: `equivCIffRelNat_holds`;
+ledger G3.PM; IK report §1.3, ll. 223–227: "D1-b and D1-d. DT's normal form holds as stated …
+Lemma 0 is A_N(ii)"; VIK report l. 27 and l. 138): on non-empty R_c-shaped candidates between types
+of `M_c^N`, `≃_c` is equality of the relations. On the R_c-admissible arrows it is IK's Result S
+(`separationNat`). -/
 def equivCIffRelNat : Prop := equivCIffRelAt natSignature
 
 /-- **D-4's statement over a signature** (support; ledger G3.PM): `copyLaw` with `S`. -/
@@ -395,9 +398,10 @@ def copyLawAt (S : SortSignature) : Prop :=
 /-- (support; ledger G3.PM) `copyLaw` is `copyLawAt` at the generated types. -/
 theorem copyLaw_eq_copyLawAt : copyLaw = copyLawAt genSignature := rfl
 
-/-- **DT's copy and discard laws at N** (target; ledger G3.PM; IK report l. 57–62 and §1.3,
-ll. 217–219: "DT's D4 equivalences hold up to ≃_c … D2 and D3: fibre sizes are ∏|V|, now possibly
-ℵ₀, and the one-value sorts are still the products of 1"; VIK report l. 27 and ll. 142–146): at
+/-- **DT's copy and discard laws at N** (target, proved in `CaseTyped.Naturals.Instances`:
+`copyLawNat_holds`; ledger G3.PM; IK report l. 57–62 and §1.3, ll. 217–219: "DT's D4 equivalences
+hold up to ≃_c … D2 and D3: fibre sizes are ∏|V|, now possibly ℵ₀, and the one-value sorts are
+still the products of 1"; VIK report l. 27 and ll. 142–146): at
 types of `M_c^N`, copy holds up to `≃_c` iff every fibre of `R_f` has at most one element, and
 discard iff `f` is exhaustive. -/
 def copyLawNat : Prop := copyLawAt natSignature
@@ -433,7 +437,8 @@ def copyLawExecutionsAt (S : SortSignature) : Prop :=
 theorem copyLawExecutions_eq_copyLawExecutionsAt :
     copyLawExecutions = copyLawExecutionsAt genSignature := rfl
 
-/-- **The copy law's executions at N exist and lie in the universe** (target; ledger G3.PM; the
+/-- **The copy law's executions at N exist and lie in the universe** (target, proved in
+`CaseTyped.Naturals.Instances`: `copyLawExecutionsNat_holds`; ledger G3.PM; the
 review of #474's rule that a law over executions comes with their existence, as `copyLawExecutions`
 for `copyLaw`; IK report §1.3, ll. 246–248, the executed copies at N): `copyLawNat` cannot hold by
 vacuity. -/
