@@ -472,10 +472,10 @@ end StarP
 
 `P`'s two `−o(⋆)` rays sit at one boundary site, so `δ_1 ∘ P` and `ε_1 ∘ P` are no site chains (the
 review of #493, §4: "do not apply the unique-port SiteChain theorem unchanged to P"). Their
-diagrams, and those of `(P ⅋ P) ∘ δ_1`, are classified here directly, by connectedness, static saturation and
-ray injectivity, the repeated wire and hub occurrences included: each union links a centre at two
-ports to a wire, and each wire to an end (`Spider`); every saturated diagram is then the five
-vertices and four links of one frame (`Spider.frame`), and any two are isomorphic
+diagrams, and those of `(P ⅋ P) ∘ δ_1`, are classified here directly, by connectedness, static
+saturation and ray injectivity, the repeated wire and hub occurrences included: each union links a
+centre at two ports to a wire, and each wire to an end (`Spider`); every saturated diagram is the
+five vertices and four links of one frame (`Spider.frame`), and any two are isomorphic
 (`Spider.isoRel`). -/
 
 section Spider
@@ -949,6 +949,1185 @@ theorem Spider.isoRel (hS : Spider U c w₁ w₂ h₁ h₂ p₁ p₂) {δ δ' : 
       exact sameUndirectedLink_of_edgeAt V E₄ E₄' V₂' V₄'
 
 end Spider
+
+/-! ### A spider's executions: one class, its equations and its free rays -/
+
+section SpiderExecutions
+
+variable {U : RawConstellation signature} {c w₁ w₂ h₁ h₂ p₁ p₂ : Nat}
+
+/-- **The graph of a frame** (support; ledger S0.exec): the centre `0`, the wires `1` and `2` and
+the ends `3` and `4`; edge `e` ends at `e + 1`, from the centre for the first two edges and from the
+wire `e − 1` for the others. -/
+def spiderGraph : FiniteMultigraph where
+  vertexCount := 5
+  edgeCount := 4
+  source e := ⟨if e.val ≤ 1 then 0 else e.val - 1, by split <;> omega⟩
+  target e := ⟨e.val + 1, by omega⟩
+
+/-- **The frame's graph is connected** (support; ledger S0.exec). -/
+theorem spiderGraph_connected : spiderGraph.Connected := by
+  have to0 : ∀ w : Fin 5, FiniteMultigraph.Walk spiderGraph w ⟨0, by decide⟩ := fun w => by
+    match w with
+    | ⟨0, _⟩ => exact .refl _
+    | ⟨1, _⟩ => exact .step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+    | ⟨2, _⟩ => exact .step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+    | ⟨3, _⟩ =>
+      exact .step ⟨2, by decide⟩ (.inr ⟨rfl, rfl⟩) (.step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩)
+        (.refl _))
+    | ⟨4, _⟩ =>
+      exact .step ⟨3, by decide⟩ (.inr ⟨rfl, rfl⟩) (.step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩)
+        (.refl _))
+  exact ⟨by decide, fun u v => (to0 u).trans (to0 v).symm⟩
+
+/-- **A link's end is a role's port** (support; ledger S0.exec): the centre's at `p₁` or `p₂`, a
+wire's at `0` or `1`, an end's at `0`. -/
+theorem Spider.end_cases (hS : Spider U c w₁ w₂ h₁ h₂ p₁ p₂) (d : LinkEdge U DualD) (out : Bool) :
+    (cond out d.source d.target = c ∧ (cond out d.left.index.val d.right.index.val = p₁ ∨
+        cond out d.left.index.val d.right.index.val = p₂)) ∨
+      ((cond out d.source d.target = w₁ ∨ cond out d.source d.target = w₂) ∧
+        (cond out d.left.index.val d.right.index.val = 0 ∨
+          cond out d.left.index.val d.right.index.val = 1)) ∨
+      ((cond out d.source d.target = h₁ ∨ cond out d.source d.target = h₂) ∧
+        cond out d.left.index.val d.right.index.val = 0) := by
+  have h := hS.links d
+  unfold SpiderLink at h
+  cases out <;> simp only [Bool.cond_false, Bool.cond_true] <;> omega
+
+/-- **A spider has a saturated diagram** (support; ledger S0.exec): its four links on the frame's
+graph. It is ray injective, the eight ends of the links being apart, and saturated, a linkable port
+of a role being one of `SpiderLink`'s, which an edge ends. -/
+theorem Spider.exists_saturated (hS : Spider U c w₁ w₂ h₁ h₂ p₁ p₂) :
+    ∃ δ : LinkDiagram U DualD, δ.Saturated := by
+  obtain ⟨hcw₁, hcw₂, hch₁, hch₂, hwh₁₁, hwh₁₂, hwh₂₁, hwh₂₂⟩ := hS.apart
+  have hpp := hS.ports
+  obtain ⟨d₁, hd₁s, hd₁l, hd₁t, hd₁r⟩ := hS.link₁
+  obtain ⟨d₂, hd₂s, hd₂l, hd₂t, hd₂r⟩ := hS.link₂
+  obtain ⟨d₃, hd₃s, hd₃l, hd₃t, hd₃r⟩ := hS.link₃
+  obtain ⟨d₄, hd₄s, hd₄l, hd₄t, hd₄r⟩ := hS.link₄
+  have occ : ∀ {k : Nat} (r : IndexedRay U k), Occurs U k := fun r => by
+    unfold Occurs
+    rw [r.found]
+    rfl
+  obtain ⟨vtx, hv₀, hv₁, hv₂, hv₃, hv₄⟩ : ∃ vtx : Fin spiderGraph.vertexCount → Nat,
+      vtx ⟨0, by decide⟩ = c ∧
+      vtx ⟨1, by decide⟩ = w₁ ∧ vtx ⟨2, by decide⟩ = w₂ ∧ vtx ⟨3, by decide⟩ = h₁ ∧
+      vtx ⟨4, by decide⟩ = h₂ :=
+    ⟨fun v => if v.val = 0 then c else if v.val = 1 then w₁ else if v.val = 2 then w₂
+      else if v.val = 3 then h₁ else h₂, rfl, rfl, rfl, rfl, rfl⟩
+  obtain ⟨edg, he₀, he₁, he₂, he₃⟩ : ∃ edg : Fin spiderGraph.edgeCount → LinkEdge U DualD,
+      edg ⟨0, by decide⟩ = d₁ ∧
+      edg ⟨1, by decide⟩ = d₂ ∧ edg ⟨2, by decide⟩ = d₃ ∧ edg ⟨3, by decide⟩ = d₄ :=
+    ⟨fun e => if e.val = 0 then d₁ else if e.val = 1 then d₂ else if e.val = 2 then d₃ else d₄,
+      rfl, rfl, rfl, rfl⟩
+  have hocc : ∀ v, Occurs U (vtx v) := by
+    rintro ⟨v, hv⟩
+    have hv5 : v < 5 := hv
+    rcases (show v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 ∨ v = 4 by omega) with rfl | rfl | rfl | rfl | rfl
+    · rw [hv₀, ← hd₁s]
+      exact occ d₁.left
+    · rw [hv₁, ← hd₁t]
+      exact occ d₁.right
+    · rw [hv₂, ← hd₂t]
+      exact occ d₂.right
+    · rw [hv₃, ← hd₃t]
+      exact occ d₃.right
+    · rw [hv₄, ← hd₄t]
+      exact occ d₄.right
+  have hsE : ∀ e, (edg e).source = vtx (spiderGraph.source e) := by
+    rintro ⟨e, he⟩
+    have he4 : e < 4 := he
+    rcases (show e = 0 ∨ e = 1 ∨ e = 2 ∨ e = 3 by omega) with rfl | rfl | rfl | rfl
+    · rw [he₀, hd₁s]
+      exact hv₀.symm
+    · rw [he₁, hd₂s]
+      exact hv₀.symm
+    · rw [he₂, hd₃s]
+      exact hv₁.symm
+    · rw [he₃, hd₄s]
+      exact hv₂.symm
+  have htE : ∀ e, (edg e).target = vtx (spiderGraph.target e) := by
+    rintro ⟨e, he⟩
+    have he4 : e < 4 := he
+    rcases (show e = 0 ∨ e = 1 ∨ e = 2 ∨ e = 3 by omega) with rfl | rfl | rfl | rfl
+    · rw [he₀, hd₁t]
+      exact hv₁.symm
+    · rw [he₁, hd₂t]
+      exact hv₂.symm
+    · rw [he₂, hd₃t]
+      exact hv₃.symm
+    · rw [he₃, hd₄t]
+      exact hv₄.symm
+  obtain ⟨hom, hhv, hhe⟩ : ∃ hom : LinkHom U DualD spiderGraph, hom.vertex = vtx ∧ hom.edge = edg :=
+    ⟨⟨vtx, hocc, edg, hsE, htE⟩, rfl, rfl⟩
+  have hT : ∀ e, hom.endPort e true = ⟨spiderGraph.target e, (edg e).right.index.val⟩ := fun e => by
+    rw [← hhe]
+    rfl
+  have hF : ∀ e, hom.endPort e false = ⟨spiderGraph.source e, (edg e).left.index.val⟩ :=
+    fun e => by
+      rw [← hhe]
+      rfl
+  have hR : ∀ e : Fin spiderGraph.edgeCount, (edg e).right.index.val = 0 := by
+    rintro ⟨e, he⟩
+    have he4 : e < 4 := he
+    rcases (show e = 0 ∨ e = 1 ∨ e = 2 ∨ e = 3 by omega) with rfl | rfl | rfl | rfl
+    · rw [he₀]
+      exact hd₁r
+    · rw [he₁]
+      exact hd₂r
+    · rw [he₂]
+      exact hd₃r
+    · rw [he₃]
+      exact hd₄r
+  have hL : ∀ e : Fin spiderGraph.edgeCount, ((edg e).left.index.val = p₁ ∧ e.val = 0) ∨
+      ((edg e).left.index.val = p₂ ∧ e.val = 1) ∨ ((edg e).left.index.val = 1 ∧ 2 ≤ e.val) := by
+    rintro ⟨e, he⟩
+    have he4 : e < 4 := he
+    rcases (show e = 0 ∨ e = 1 ∨ e = 2 ∨ e = 3 by omega) with rfl | rfl | rfl | rfl
+    · rw [he₀]
+      exact .inl ⟨hd₁l, rfl⟩
+    · rw [he₁]
+      exact .inr (.inl ⟨hd₂l, rfl⟩)
+    · rw [he₂]
+      exact .inr (.inr ⟨hd₃l, Nat.le_refl 2⟩)
+    · rw [he₃]
+      exact .inr (.inr ⟨hd₄l, Nat.le_succ 2⟩)
+  have hsrc : ∀ e : Fin spiderGraph.edgeCount, ((spiderGraph.source e).val = 0 ∧ e.val ≤ 1) ∨
+      ((spiderGraph.source e).val + 1 = e.val ∧ 2 ≤ e.val) := fun e => by
+    have he4 : e.val < 4 := e.isLt
+    show ((if e.val ≤ 1 then 0 else e.val - 1) = 0 ∧ e.val ≤ 1) ∨
+      ((if e.val ≤ 1 then 0 else e.val - 1) + 1 = e.val ∧ 2 ≤ e.val)
+    split <;> omega
+  have htgt : ∀ e : Fin spiderGraph.edgeCount, (spiderGraph.target e).val = e.val + 1 :=
+    fun _ => rfl
+  have hinj : ∀ e f (b b' : Bool), hom.endPort e b = hom.endPort f b' → e = f ∧ b = b' := by
+    intro e f b b' h
+    have := hsrc e
+    have := hsrc f
+    have := hL e
+    have := hL f
+    have := hR e
+    have := hR f
+    have := htgt e
+    have := htgt f
+    cases b <;> cases b' <;> simp only [hF, hT, RayPort.mk.injEq] at h <;>
+      have hv := congrArg Fin.val h.1 <;> have hp := h.2
+    · exact ⟨Fin.ext (by omega), rfl⟩
+    · exact absurd hv (by omega)
+    · exact absurd hv (by omega)
+    · exact ⟨Fin.ext (by omega), rfl⟩
+  refine ⟨⟨spiderGraph, hom, spiderGraph_connected, hinj⟩, ?_⟩
+  rintro ⟨⟨v, hv⟩, p⟩ ⟨out, d, hd₁, hd₂⟩
+  change v < spiderGraph.vertexCount at hv
+  change cond out d.source d.target = hom.vertex ⟨v, hv⟩ at hd₁
+  change cond out d.left.index.val d.right.index.val = p at hd₂
+  rw [hhv] at hd₁
+  have key := hS.end_cases d out
+  rw [hd₁, hd₂] at key
+  clear hd₁ hd₂
+  have hv5 : v < 5 := hv
+  show ∃ e b, hom.endPort e b = ⟨⟨v, hv⟩, p⟩
+  rcases (show v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 ∨ v = 4 by omega) with rfl | rfl | rfl | rfl | rfl
+  · rw [hv₀] at key
+    rcases key with ⟨-, hp | hp⟩ | ⟨hw | hw, -⟩ | ⟨hh | hh, -⟩
+    · refine ⟨⟨0, by decide⟩, false, ?_⟩
+      rw [hF, he₀]
+      exact rayPort_eq_mk rfl (hd₁l.trans hp.symm)
+    · refine ⟨⟨1, by decide⟩, false, ?_⟩
+      rw [hF, he₁]
+      exact rayPort_eq_mk rfl (hd₂l.trans hp.symm)
+    · exact absurd hw hcw₁
+    · exact absurd hw hcw₂
+    · exact absurd hh hch₁
+    · exact absurd hh hch₂
+  · rw [hv₁] at key
+    rcases key with ⟨hc, -⟩ | ⟨-, rfl | rfl⟩ | ⟨hh | hh, -⟩
+    · exact absurd hc.symm hcw₁
+    · refine ⟨⟨0, by decide⟩, true, ?_⟩
+      rw [hT, he₀]
+      exact rayPort_eq_mk rfl hd₁r
+    · refine ⟨⟨2, by decide⟩, false, ?_⟩
+      rw [hF, he₂]
+      exact rayPort_eq_mk rfl hd₃l
+    · exact absurd hh hwh₁₁
+    · exact absurd hh hwh₁₂
+  · rw [hv₂] at key
+    rcases key with ⟨hc, -⟩ | ⟨-, rfl | rfl⟩ | ⟨hh | hh, -⟩
+    · exact absurd hc.symm hcw₂
+    · refine ⟨⟨1, by decide⟩, true, ?_⟩
+      rw [hT, he₁]
+      exact rayPort_eq_mk rfl hd₂r
+    · refine ⟨⟨3, by decide⟩, false, ?_⟩
+      rw [hF, he₃]
+      exact rayPort_eq_mk rfl hd₄l
+    · exact absurd hh hwh₂₁
+    · exact absurd hh hwh₂₂
+  · rw [hv₃] at key
+    rcases key with ⟨hc, -⟩ | ⟨hw | hw, -⟩ | ⟨-, rfl⟩
+    · exact absurd hc.symm hch₁
+    · exact absurd hw.symm hwh₁₁
+    · exact absurd hw.symm hwh₂₁
+    · refine ⟨⟨2, by decide⟩, true, ?_⟩
+      rw [hT, he₂]
+      exact rayPort_eq_mk rfl hd₃r
+  · rw [hv₄] at key
+    rcases key with ⟨hc, -⟩ | ⟨hw | hw, -⟩ | ⟨-, rfl⟩
+    · exact absurd hc.symm hch₂
+    · exact absurd hw.symm hwh₁₂
+    · exact absurd hw.symm hwh₂₂
+    · refine ⟨⟨3, by decide⟩, true, ?_⟩
+      rw [hT, he₃]
+      exact rayPort_eq_mk rfl hd₄r
+
+/-- **An edge's equation, from the site rays at its ends** (support; ledger S0.exec): at one site,
+the equation of the two payloads, each under its vertex's substitution. -/
+theorem LinkDiagram.EdgeAt.edgeHolds_iff {X : RawConstellation signature} {R : LinkRelation}
+    {δ : LinkDiagram X R} {e : Fin δ.graph.edgeCount} {v v' : Fin δ.graph.vertexCount}
+    {p p' : Nat} (h : δ.EdgeAt e v p v' p') {b b' : Bool} {ℓ : StableSite} {t t' : Term signature}
+    (hr : X.rayRef (δ.map.vertex v) p = some (LocalisedStellar.siteRay b ℓ t))
+    (hr' : X.rayRef (δ.map.vertex v') p' = some (LocalisedStellar.siteRay b' ℓ t'))
+    (ht : PlainTerm t) (ht' : PlainTerm t') (ξ : Fin δ.graph.vertexCount → Nat → Term signature) :
+    δ.EdgeHolds ξ e ↔ Term.subst (ξ v) t = Term.subst (ξ v') t' := by
+  obtain ⟨c, h₁, h₂⟩ := h
+  have e₁ : δ.endRay e c = LocalisedStellar.siteRay b ℓ t := by
+    have hh := δ.rayRef_endPort e c
+    rw [h₁] at hh
+    exact Option.some.inj (hh.symm.trans hr)
+  have e₂ : δ.endRay e (!c) = LocalisedStellar.siteRay b' ℓ t' := by
+    have hh := δ.rayRef_endPort e (!c)
+    rw [h₂] at hh
+    exact Option.some.inj (hh.symm.trans hr')
+  have key : δ.endTerm ξ e c = δ.endTerm ξ e (!c) ↔
+      Term.subst (ξ v) t = Term.subst (ξ v') t' := by
+    unfold LinkDiagram.endTerm
+    rw [h₁, h₂, e₁, e₂]
+    constructor
+    · exact subst_eq_of_underlying_siteRay ht ht'
+    · intro hh
+      rw [LocalisedStellar.subst_underlying_siteRay _ _ _ ht,
+        LocalisedStellar.subst_underlying_siteRay _ _ _ ht', hh]
+  rw [LinkDiagram.edgeHolds_iff_endTerm]
+  cases c
+  · exact key
+  · exact Iff.trans eq_comm key
+
+section EdgeAt
+
+variable {X : RawConstellation signature} {R : LinkRelation} {δ : LinkDiagram X R}
+  {e : Fin δ.graph.edgeCount} {v v' : Fin δ.graph.vertexCount} {p p' : Nat}
+
+/-- **An edge's first end is used** (support; ledger S0.exec). -/
+theorem LinkDiagram.EdgeAt.portUsed_left (h : δ.EdgeAt e v p v' p') : δ.PortUsed v p :=
+  let ⟨b, h₁, _⟩ := h
+  ⟨e, b, h₁⟩
+
+/-- **An edge's second end is used** (support; ledger S0.exec). -/
+theorem LinkDiagram.EdgeAt.portUsed_right (h : δ.EdgeAt e v p v' p') : δ.PortUsed v' p' :=
+  let ⟨b, _, h₂⟩ := h
+  ⟨e, !b, h₂⟩
+
+/-- **An edge's two ends are its two ports** (support; ledger S0.exec). -/
+theorem LinkDiagram.EdgeAt.eq_or_eq (h : δ.EdgeAt e v p v' p') (b : Bool) :
+    δ.map.endPort e b = ⟨v, p⟩ ∨ δ.map.endPort e b = ⟨v', p'⟩ := by
+  obtain ⟨b', h₁, h₂⟩ := h
+  cases b <;> cases b'
+  · exact .inl h₁
+  · exact .inr h₂
+  · exact .inr h₂
+  · exact .inl h₁
+
+end EdgeAt
+
+/-- **The used ports of a frame** (support; ledger S0.exec): the centre's at `p₁` and `p₂`, the
+wires' at `0` and `1`, and the ends' at `0`; for a frame's four edges, all its edges. -/
+theorem LinkDiagram.portUsed_iff_of_edgeAt {X : RawConstellation signature} {R : LinkRelation}
+    {δ : LinkDiagram X R} {vc u₁ u₂ x₁ x₂ : Fin δ.graph.vertexCount}
+    {ε₁ ε₂ ε₃ ε₄ : Fin δ.graph.edgeCount} {p₁ p₂ : Nat} (E₁ : δ.EdgeAt ε₁ vc p₁ u₁ 0)
+    (E₂ : δ.EdgeAt ε₂ vc p₂ u₂ 0) (E₃ : δ.EdgeAt ε₃ u₁ 1 x₁ 0) (E₄ : δ.EdgeAt ε₄ u₂ 1 x₂ 0)
+    (hedges : ∀ e, e = ε₁ ∨ e = ε₂ ∨ e = ε₃ ∨ e = ε₄) (v : Fin δ.graph.vertexCount) (p : Nat) :
+    δ.PortUsed v p ↔ (v = vc ∧ (p = p₁ ∨ p = p₂)) ∨ (v = u₁ ∧ (p = 0 ∨ p = 1)) ∨
+      (v = u₂ ∧ (p = 0 ∨ p = 1)) ∨ (v = x₁ ∧ p = 0) ∨ (v = x₂ ∧ p = 0) := by
+  constructor
+  · rintro ⟨e, b, he⟩
+    have key : ∀ {w w' : Fin δ.graph.vertexCount} {q q' : Nat}, δ.EdgeAt e w q w' q' →
+        (w = v ∧ q = p) ∨ (w' = v ∧ q' = p) := fun hE => by
+      rcases hE.eq_or_eq b with h | h <;> rw [h] at he
+      · exact .inl (RayPort.mk.inj he)
+      · exact .inr (RayPort.mk.inj he)
+    rcases hedges e with rfl | rfl | rfl | rfl
+    · rcases key E₁ with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+      · exact .inl ⟨h₁.symm, .inl h₂.symm⟩
+      · exact .inr (.inl ⟨h₁.symm, .inl h₂.symm⟩)
+    · rcases key E₂ with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+      · exact .inl ⟨h₁.symm, .inr h₂.symm⟩
+      · exact .inr (.inr (.inl ⟨h₁.symm, .inl h₂.symm⟩))
+    · rcases key E₃ with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+      · exact .inr (.inl ⟨h₁.symm, .inr h₂.symm⟩)
+      · exact .inr (.inr (.inr (.inl ⟨h₁.symm, h₂.symm⟩)))
+    · rcases key E₄ with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+      · exact .inr (.inr (.inl ⟨h₁.symm, .inr h₂.symm⟩))
+      · exact .inr (.inr (.inr (.inr ⟨h₁.symm, h₂.symm⟩)))
+  · rintro (⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact E₁.portUsed_left
+    · exact E₂.portUsed_left
+    · exact E₁.portUsed_right
+    · exact E₃.portUsed_left
+    · exact E₂.portUsed_right
+    · exact E₄.portUsed_left
+    · exact E₃.portUsed_right
+    · exact E₄.portUsed_right
+
+/-- **The free ports of a frame** (support; ledger S0.exec): when the centre has three rays, its
+links at `1` and `2`, the wires two and the ends `n`, the free ports are the centre's at `0` and the
+ends' at `1, …, n − 1`. -/
+theorem LinkDiagram.free_iff_of_edgeAt {X : RawConstellation signature} {R : LinkRelation}
+    {δ : LinkDiagram X R} {vc u₁ u₂ x₁ x₂ : Fin δ.graph.vertexCount}
+    {ε₁ ε₂ ε₃ ε₄ : Fin δ.graph.edgeCount} {c w₁ w₂ h₁ h₂ n : Nat} (hvc : δ.map.vertex vc = c)
+    (hu₁ : δ.map.vertex u₁ = w₁) (hu₂ : δ.map.vertex u₂ = w₂) (hx₁ : δ.map.vertex x₁ = h₁)
+    (hx₂ : δ.map.vertex x₂ = h₂) (E₁ : δ.EdgeAt ε₁ vc 1 u₁ 0) (E₂ : δ.EdgeAt ε₂ vc 2 u₂ 0)
+    (E₃ : δ.EdgeAt ε₃ u₁ 1 x₁ 0) (E₄ : δ.EdgeAt ε₄ u₂ 1 x₂ 0)
+    (hall : ∀ v, v = vc ∨ v = u₁ ∨ v = u₂ ∨ v = x₁ ∨ v = x₂)
+    (hedges : ∀ e, e = ε₁ ∨ e = ε₂ ∨ e = ε₃ ∨ e = ε₄)
+    (hd : vc ≠ u₁ ∧ vc ≠ u₂ ∧ vc ≠ x₁ ∧ vc ≠ x₂ ∧ u₁ ≠ u₂ ∧ u₁ ≠ x₁ ∧ u₁ ≠ x₂ ∧ u₂ ≠ x₁ ∧
+      u₂ ≠ x₂ ∧ x₁ ≠ x₂)
+    (hsc : ∀ p, (∃ x, X.rayRef c p = some x) ↔ p < 3)
+    (hsw₁ : ∀ p, (∃ x, X.rayRef w₁ p = some x) ↔ p < 2)
+    (hsw₂ : ∀ p, (∃ x, X.rayRef w₂ p = some x) ↔ p < 2)
+    (hsh₁ : ∀ p, (∃ x, X.rayRef h₁ p = some x) ↔ p < n)
+    (hsh₂ : ∀ p, (∃ x, X.rayRef h₂ p = some x) ↔ p < n) (v : Fin δ.graph.vertexCount) (p : Nat) :
+    ((∃ x, X.rayRef (δ.map.vertex v) p = some x) ∧ ¬ δ.PortUsed v p) ↔
+      (v = vc ∧ p = 0) ∨ (v = x₁ ∧ 0 < p ∧ p < n) ∨ (v = x₂ ∧ 0 < p ∧ p < n) := by
+  obtain ⟨d₁, d₂, d₃, d₄, d₅, d₆, d₇, d₈, d₉, d₁₀⟩ := hd
+  have hU := LinkDiagram.portUsed_iff_of_edgeAt E₁ E₂ E₃ E₄ hedges
+  constructor
+  · rintro ⟨hx, hfree⟩
+    rcases hall v with rfl | rfl | rfl | rfl | rfl
+    · rw [hvc, hsc] at hx
+      have : ¬ (p = 1 ∨ p = 2) := fun h => hfree ((hU _ _).mpr (.inl ⟨rfl, h⟩))
+      exact .inl ⟨rfl, by omega⟩
+    · rw [hu₁, hsw₁] at hx
+      exact absurd ((hU _ _).mpr (.inr (.inl ⟨rfl, by omega⟩))) hfree
+    · rw [hu₂, hsw₂] at hx
+      exact absurd ((hU _ _).mpr (.inr (.inr (.inl ⟨rfl, by omega⟩)))) hfree
+    · rw [hx₁, hsh₁] at hx
+      have : p ≠ 0 := fun h => hfree ((hU _ _).mpr (.inr (.inr (.inr (.inl ⟨rfl, h⟩)))))
+      exact .inr (.inl ⟨rfl, by omega, hx⟩)
+    · rw [hx₂, hsh₂] at hx
+      have : p ≠ 0 := fun h => hfree ((hU _ _).mpr (.inr (.inr (.inr (.inr ⟨rfl, h⟩)))))
+      exact .inr (.inr ⟨rfl, by omega, hx⟩)
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, hp, hn⟩ | ⟨rfl, hp, hn⟩)
+    · refine ⟨(hsc 0).mpr (by decide) |>.imp fun _ h => hvc ▸ h, fun h => ?_⟩
+      rcases (hU _ _).mp h with ⟨-, h | h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+      · cases h
+      · cases h
+      · exact d₁ h
+      · exact d₂ h
+      · exact d₃ h
+      · exact d₄ h
+    · refine ⟨(hsh₁ p).mpr hn |>.imp fun _ h => hx₁ ▸ h, fun h => ?_⟩
+      rcases (hU _ _).mp h with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩
+      · exact d₃ h.symm
+      · exact d₆ h.symm
+      · exact d₈ h.symm
+      · omega
+      · exact d₁₀ h
+    · refine ⟨(hsh₂ p).mpr hn |>.imp fun _ h => hx₂ ▸ h, fun h => ?_⟩
+      rcases (hU _ _).mp h with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h⟩
+      · exact d₄ h.symm
+      · exact d₇ h.symm
+      · exact d₉ h.symm
+      · exact d₁₀ h.symm
+      · omega
+
+/-- **An output star, from its free ports** (support; ledger S0.exec): listed without repetition in
+any order, the free ports give the output star up to the order of its rays, each ray being its
+port's ray under the solution at its vertex, frozen. -/
+theorem LinkDiagram.outputStar_variant_of_free {Φ : RawConstellation signature}
+    {R : LinkRelation} (δ : LinkDiagram Φ R) (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (Lcut : StableSite → Prop) {l : List (Fin δ.graph.vertexCount × Nat)} (hl : l.Nodup)
+    (hmem : ∀ v p, (v, p) ∈ l ↔ (∃ x, Φ.rayRef (δ.map.vertex v) p = some x) ∧ ¬ δ.PortUsed v p) :
+    (δ.outputStar u Lcut).Variant (listStar (l.map fun q => LocalisedStellar.freezeRay Lcut
+      (Term.subst (δ.solutionAt u q.1) ((Φ.rayRef (δ.map.vertex q.1) q.2).getD X)))) := by
+  let pos : δ.Port → Fin δ.graph.vertexCount × Nat := fun q => (q.1, q.2.val)
+  let g : Fin δ.graph.vertexCount × Nat → Term signature := fun q =>
+    LocalisedStellar.freezeRay Lcut (Term.subst (δ.solutionAt u q.1)
+      ((Φ.rayRef (δ.map.vertex q.1) q.2).getD X))
+  have hnd : (δ.freePorts.map pos).Nodup :=
+    List.Pairwise.map pos (fun q q' hqq h => hqq (δ.port_ext (congrArg Prod.fst h)
+      (congrArg Prod.snd h))) δ.nodup_freePorts
+  have hperm : (δ.freePorts.map pos).Perm l := by
+    refine (List.perm_ext_iff_of_nodup hnd hl).mpr fun a => ?_
+    obtain ⟨v, p⟩ := a
+    rw [hmem]
+    constructor
+    · intro h
+      obtain ⟨q, hq, hqa⟩ := List.mem_map.mp h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj hqa
+      exact ⟨⟨_, δ.rayRef_starAt q.1 q.2⟩, δ.mem_freePorts.mp hq⟩
+    · rintro ⟨⟨x, hx⟩, hfree⟩
+      obtain ⟨i, rfl, -⟩ := δ.exists_port_of_rayRef v hx
+      exact List.mem_map.mpr ⟨⟨v, i⟩, δ.mem_freePorts.mpr hfree, rfl⟩
+  have hmap : δ.freePorts.map (δ.outputRay u Lcut) = (δ.freePorts.map pos).map g := by
+    rw [List.map_map]
+    refine List.map_congr_left fun q _ => ?_
+    show δ.outputRay u Lcut q = LocalisedStellar.freezeRay Lcut (Term.subst (δ.solutionAt u q.1)
+      ((Φ.rayRef (δ.map.vertex q.1) q.2.val).getD X))
+    rw [LinkDiagram.outputRay_eq, δ.rayRef_starAt q.1 q.2]
+    rfl
+  show (listStar (δ.freePorts.map (δ.outputRay u Lcut))).Variant _
+  rw [hmap]
+  exact RawStar.variant_of_perm (hperm.map g)
+
+/-- **A free ray's output, unfrozen** (support; ledger S0.exec): a site ray off the cut, whose
+payload's image is plain, keeps its site and sign. -/
+theorem LinkDiagram.freezeRay_subst_getD {Φ : RawConstellation signature} {R : LinkRelation}
+    {δ : LinkDiagram Φ R} (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {Lcut : StableSite → Prop} {v : Fin δ.graph.vertexCount} {p : Nat} {b : Bool}
+    {ℓ : StableSite} {t : Term signature}
+    (hr : Φ.rayRef (δ.map.vertex v) p = some (LocalisedStellar.siteRay b ℓ t)) (hℓ : ¬ Lcut ℓ)
+    (ht : PlainTerm (Term.subst (δ.solutionAt u v) t)) :
+    LocalisedStellar.freezeRay Lcut (Term.subst (δ.solutionAt u v)
+      ((Φ.rayRef (δ.map.vertex v) p).getD X)) =
+      LocalisedStellar.siteRay b ℓ (Term.subst (δ.solutionAt u v) t) := by
+  rw [hr, Option.getD_some, LocalisedStellar.subst_siteRay]
+  exact freezeRay_siteRay hℓ ht
+
+/-- **Two site rays at one site, of opposite signs, with unifiable plain payloads, are linked**
+(support; ledger S0.exec): an edge of the dependency multigraph under `D`. -/
+theorem exists_linkEdge_siteRay {X : RawConstellation signature} {k k' p p' : Nat} {b : Bool}
+    {ℓ : StableSite} {t t' : Term signature}
+    (h : X.rayRef k p = some (LocalisedStellar.siteRay b ℓ t))
+    (h' : X.rayRef k' p' = some (LocalisedStellar.siteRay (!b) ℓ t')) (ht : PlainTerm t)
+    (ht' : PlainTerm t') (hu : LocalisedStellar.Unifiable t t') :
+    ∃ d : LinkEdge X DualD, d.source = k ∧ d.left.index.val = p ∧ d.target = k' ∧
+      d.right.index.val = p' := by
+  obtain ⟨r, hr, hrv⟩ := RawConstellation.exists_ray_of_rayRef h
+  obtain ⟨r', hr', hrv'⟩ := RawConstellation.exists_ray_of_rayRef h'
+  refine ⟨⟨k, k', r, r', ?_⟩, rfl, hr, rfl, hr'⟩
+  show DualD r.value r'.value
+  rw [hrv, hrv']
+  exact (LocalisedStellar.dual_siteRay_iff ht ht').mpr ⟨(Bool.not_not b).symm, rfl, hu⟩
+
+/-- **A spider whose saturated diagrams are correct has an execution** (support; ledger S0.exec),
+under `HMGU`: one star, the output star of a saturated diagram under a principal solution; every
+correct saturated diagram is isomorphic to it (`Spider.isoRel`). -/
+theorem Spider.exists_execution (hS : Spider U c w₁ w₂ h₁ h₂ p₁ p₂)
+    (hcorr : ∀ δ : LinkDiagram U DualD, δ.Saturated → δ.Correct) (hMGU : HMGU)
+    (Lcut : StableSite → Prop) : ∃ E, IsExecution DualD Lcut U E := by
+  obtain ⟨δ, hsat⟩ := hS.exists_saturated
+  have hc := hcorr δ hsat
+  obtain ⟨u⟩ := ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
+    (hMGU δ.graph.vertexCount) δ.graph.edgeCount δ.equation hc
+  have hzero : ∀ o : (RawConstellation.ofList [δ.outputStar u Lcut]).Occurrence, o.val = 0 :=
+    fun o => by
+      have h := RawConstellation.ofList_isSome_iff.mp o.property
+      simp only [List.length_cons, List.length_nil] at h
+      omega
+  refine ⟨RawConstellation.ofList [δ.outputStar u Lcut], fun _ => δ, fun _ => ⟨hc, hsat⟩,
+    fun o o' _ => Subtype.ext ((hzero o).trans (hzero o').symm),
+    fun δ' hδ' => ⟨⟨0, rfl⟩, hS.isoRel hδ'.2 hsat⟩, fun o => ⟨u, ?_⟩⟩
+  obtain ⟨k, hk⟩ := o
+  obtain rfl : k = 0 := hzero ⟨k, hk⟩
+  exact RawStar.Variant.refl _
+
+/-- **A spider's executions have one star** (support; ledger S0.exec): when its saturated diagrams
+are correct, every execution has exactly one occurrence, by `Spider.isoRel` and the injectivity of
+its representatives, whose star is a variant of a saturated diagram's output star under a principal
+solution. -/
+theorem Spider.execution_unique (hS : Spider U c w₁ w₂ h₁ h₂ p₁ p₂)
+    (hcorr : ∀ δ : LinkDiagram U DualD, δ.Saturated → δ.Correct) {Lcut : StableSite → Prop}
+    {E : RawConstellation signature} (hE : IsExecution DualD Lcut U E) :
+    ∃ o₀ : E.Occurrence, (∀ o, o = o₀) ∧ ∃ (δ : LinkDiagram U DualD)
+      (u : ScopedEquation.PrincipalFamilySolution δ.equation), δ.Saturated ∧
+        (E.starAt o₀).Variant (δ.outputStar u Lcut) := by
+  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := hE
+  obtain ⟨δ₀, hsat₀⟩ := hS.exists_saturated
+  obtain ⟨o₀, -⟩ := hcov δ₀ ⟨hcorr δ₀ hsat₀, hsat₀⟩
+  refine ⟨o₀, fun o => hiso o o₀ (hS.isoRel (hcs o).2 (hcs o₀).2), ?_⟩
+  obtain ⟨u, hu⟩ := hvar o₀
+  exact ⟨rep o₀, u, (hcs o₀).2, hu⟩
+
+/-- **Two one-star constellations with variant stars are `~ps`** (support; ledger S0.exec). -/
+theorem plainSiteEquivalent_of_unique {E E' : RawConstellation signature} {o : E.Occurrence}
+    {o' : E'.Occurrence} (ho : ∀ x, x = o) (ho' : ∀ x, x = o')
+    (h : (E.starAt o).Variant (E'.starAt o')) : LocalisedStellar.PlainSiteEquivalent E E' := by
+  refine LocalisedStellar.plainSiteEquivalent_iff.mpr
+    ⟨⟨fun _ => o', fun _ => o, fun x => (ho x).symm, fun y => (ho' y).symm⟩, fun x => ?_⟩
+  obtain rfl := ho x
+  obtain ⟨π, ν, hν⟩ := h
+  exact ⟨π, ν, fun i => .inl (hν i)⟩
+
+/-- **Renaming a variable payload to `X`** (support; ledger S0.exec): a star whose first ray is a
+site ray at a variable, its other rays without variables, is a variant of the same star with `X`
+there. -/
+theorem variant_listStar_var_head {b : Bool} {ℓ : StableSite} (y : Nat)
+    (L : List (Term signature)) (hL : ∀ r ∈ L, ∀ g : Nat → Nat, Term.rename g r = r) :
+    (listStar (LocalisedStellar.siteRay b ℓ (.var y) :: L)).Variant
+      (listStar (LocalisedStellar.siteRay b ℓ X :: L)) := by
+  obtain ⟨ν, hν⟩ := VariablePermutation.exists_extending [(y, 0)] fun a ha a' ha' => by
+    simp only [List.mem_singleton] at ha ha'
+    subst ha ha'
+    exact ⟨fun _ => rfl, fun _ => rfl⟩
+  refine ⟨IndexBijection.identity _, ν, fun i => ?_⟩
+  obtain ⟨i, hi⟩ := i
+  cases i with
+  | zero =>
+    show Term.rename ν.forward (LocalisedStellar.siteRay b ℓ (.var y)) =
+      LocalisedStellar.siteRay b ℓ X
+    rw [LocalisedStellar.rename_siteRay]
+    show LocalisedStellar.siteRay b ℓ (.var (ν.forward y)) = _
+    rw [hν (y, 0) (List.mem_singleton.mpr rfl)]
+    rfl
+  | succ j =>
+    have hj : j < L.length := Nat.lt_of_succ_lt_succ hi
+    show Term.rename ν.forward (L[j]'hj) = L[j]'hj
+    exact hL _ (List.getElem_mem hj) _
+
+end SpiderExecutions
+
+/-! ## `P`'s copy and discard laws on the nose -/
+
+section PLaws
+
+/-- **`⋆` is plain** (support; ledger S0.exec). -/
+theorem plainTerm_unitTerm : PlainTerm (unitTerm : Term signature) :=
+  plainTerm_ctorTerm (plainTerm_branchTerm _)
+
+/-- **A site ray at `⋆` has no variables to rename** (support; ledger S0.exec). -/
+theorem rename_siteRay_unitTerm (g : Nat → Nat) (b : Bool) (ℓ : StableSite) :
+    Term.rename g (LocalisedStellar.siteRay b ℓ unitTerm) =
+      LocalisedStellar.siteRay b ℓ unitTerm := by
+  rw [LocalisedStellar.rename_siteRay, Term.rename_eq_subst, subst_unitTerm]
+
+/-- **The rays of a star, read off a list** (support; ledger S0.exec): a ray at each position below
+the list's length. -/
+theorem exists_rayRef_iff_of_list {Φ : RawConstellation signature} {k : Nat}
+    {l : List (Term signature)} (h : ∀ p, Φ.rayRef k p = l[p]?) (p : Nat) :
+    (∃ x, Φ.rayRef k p = some x) ↔ p < l.length := by
+  rw [h]
+  constructor
+  · rintro ⟨x, hx⟩
+    exact (List.getElem?_eq_some_iff.mp hx).1
+  · intro hp
+    exact ⟨_, List.getElem?_eq_getElem hp⟩
+
+variable {outs : List StableSite}
+
+/-- **The rays of a one-cut composite's hub** (support; ledger S0.exec): `+(2)(x)`, then `−ℓ(x)`
+for each output site `ℓ`. -/
+theorem oneCut_rayRef_hub {b : Nat} {f : RawConstellation signature} (p : Nat) :
+    (oneCutUnion b f outs).rayRef 1 p = (LocalisedStellar.siteRay true (rootSite 2) X ::
+      outs.map fun ℓ => LocalisedStellar.siteRay false ℓ X)[p]? := by
+  unfold oneCutUnion
+  rw [cutUnion_rayRef, ite_eq_left (show 1 % 2 = 1 by decide), hubStar, rayRef_ofList_listStar]
+  rfl
+
+/-- **`P`'s rays in its one-cut composites** (calibration; ledger G1.D4): `P`'s at the star `0`,
+the wire's at `2` and the hub's at `1`. -/
+theorem oneCutP_rayRef {k p : Nat} {x : Term signature}
+    (h : (oneCutUnion 1 Fixtures.starP outs).rayRef k p = some x) :
+    (k = 0 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) X) ∨
+      (k = 0 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 1) unitTerm) ∨
+      (k = 0 ∧ p = 2 ∧ x = LocalisedStellar.siteRay false (rootSite 1) unitTerm) ∨
+      (k = 2 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 1) X) ∨
+      (k = 2 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 2) X) ∨
+      (k = 1 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 2) X) ∨
+      (k = 1 ∧ ∃ ℓ ∈ outs, x = LocalisedStellar.siteRay false ℓ X) := by
+  rcases oneCut_rayRef_cases h with ⟨hk, h'⟩ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ |
+    ⟨rfl, ⟨rfl, rfl⟩ | hℓ⟩
+  · obtain ⟨hj, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := starP_rayRef h'
+    · exact .inl ⟨by omega, rfl, rfl⟩
+    · exact .inr (.inl ⟨by omega, rfl, rfl⟩)
+    · exact .inr (.inr (.inl ⟨by omega, rfl, rfl⟩))
+  · exact .inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩)))
+  · exact .inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩)))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr ⟨rfl, hℓ⟩)))))
+
+/-- **`P`'s star in its one-cut composites** (calibration; ledger G1.D4): at `0`, `P`'s rays. -/
+theorem oneCutP_rayRef_P (p : Nat) :
+    (oneCutUnion 1 Fixtures.starP outs).rayRef 0 p =
+      [LocalisedStellar.siteRay true (rootSite 0) X,
+        LocalisedStellar.siteRay false (rootSite 1) unitTerm,
+        LocalisedStellar.siteRay false (rootSite 1) unitTerm][p]? :=
+  (oneCut_rayRef_arrow 0 p).trans ((rayRef_ofList_listStar _ 0 p).trans (ite_eq_left rfl))
+
+/-- **`P`'s one-cut composites are spiders** (calibration; ledger G1.D4): `P` the centre, at its two
+outputs `1` and `2`, the one wire `2` twice, and the one hub `1` twice; when the hub's output sites
+are off `P`'s input and the cut. -/
+theorem spider_oneCutP (hout : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2) :
+    Spider (oneCutUnion 1 Fixtures.starP outs) 0 2 2 1 1 1 2 where
+  links d := by
+    have hpX : PlainTerm (X : Term signature) := plainTerm_X
+    have hpu := plainTerm_unitTerm
+    have hd : DualD d.left.value d.right.value := d.link
+    unfold SpiderLink
+    rcases oneCutP_rayRef (IndexedRay.rayRef_eq d.left) with ⟨hk, hp, hx⟩ | ⟨hk, hp, hx⟩ |
+      ⟨hk, hp, hx⟩ | ⟨hk, hp, hx⟩ | ⟨hk, hp, hx⟩ | ⟨hk, hp, hx⟩ | ⟨hk, ℓ, hℓ, hx⟩ <;>
+    rcases oneCutP_rayRef (IndexedRay.rayRef_eq d.right) with ⟨hk', hp', hx'⟩ | ⟨hk', hp', hx'⟩ |
+      ⟨hk', hp', hx'⟩ | ⟨hk', hp', hx'⟩ | ⟨hk', hp', hx'⟩ | ⟨hk', hp', hx'⟩ |
+      ⟨hk', ℓ', hℓ', hx'⟩ <;>
+    rw [hx, hx'] at hd <;>
+    first
+      | (exfalso
+         obtain ⟨hb, hs, -⟩ :=
+           (LocalisedStellar.dual_siteRay_iff (by assumption) (by assumption)).mp hd
+         first
+           | exact absurd hb (by decide)
+           | exact absurd hs (by decide)
+           | exact (hout _ hℓ).1 hs
+           | exact (hout _ hℓ).2.1 hs
+           | exact (hout _ hℓ).2.2 hs
+           | exact (hout _ hℓ').1 hs.symm
+           | exact (hout _ hℓ').2.1 hs.symm
+           | exact (hout _ hℓ').2.2 hs.symm)
+      | omega
+  link₁ := exists_linkEdge_siteRay ((oneCutP_rayRef_P 1).trans rfl) oneCut_rayRef_wire_zero
+    plainTerm_unitTerm plainTerm_X (LocalisedStellar.unifiable_X _).symm
+  link₂ := exists_linkEdge_siteRay ((oneCutP_rayRef_P 2).trans rfl) oneCut_rayRef_wire_zero
+    plainTerm_unitTerm plainTerm_X (LocalisedStellar.unifiable_X _).symm
+  link₃ := exists_linkEdge_siteRay oneCut_rayRef_wire_one oneCut_rayRef_hub_zero plainTerm_X
+    plainTerm_X (LocalisedStellar.unifiable_X _)
+  link₄ := exists_linkEdge_siteRay oneCut_rayRef_wire_one oneCut_rayRef_hub_zero plainTerm_X
+    plainTerm_X (LocalisedStellar.unifiable_X _)
+  occurs k hk := by
+    rcases oneCut_isSome hk with ⟨h4, hs⟩ | rfl | rfl
+    · have : k / 4 = 0 := by
+        cases hj : k / 4 with
+        | zero => rfl
+        | succ m =>
+          rw [hj] at hs
+          simp [Fixtures.starP, Fixtures.stars, RawConstellation.ofList] at hs
+      exact .inl (by omega)
+    · exact .inr (.inl rfl)
+    · exact .inr (.inr (.inr (.inl rfl)))
+  ports := by decide
+  apart := by decide
+  legs _ := rfl
+
+/-- **The diagrams of `P`'s one-cut composites** (calibration; ledger G1.D4): every saturated
+diagram is correct, its free ports are `P`'s input and the hub occurrences' outputs, and under a
+principal solution `P`'s variable goes to a variable and each hub occurrence's to `⋆`. -/
+theorem oneCutP_frame (hout : ∀ ℓ ∈ outs, ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2)
+    {δ : LinkDiagram (oneCutUnion 1 Fixtures.starP outs) DualD} (hsat : δ.Saturated) :
+    δ.Correct ∧ ∃ vc x₁ x₂ : Fin δ.graph.vertexCount, δ.map.vertex vc = 0 ∧
+      δ.map.vertex x₁ = 1 ∧ δ.map.vertex x₂ = 1 ∧ vc ≠ x₁ ∧ vc ≠ x₂ ∧ x₁ ≠ x₂ ∧
+      (∀ v p, ((∃ x, (oneCutUnion 1 Fixtures.starP outs).rayRef (δ.map.vertex v) p = some x) ∧
+          ¬ δ.PortUsed v p) ↔ (v = vc ∧ p = 0) ∨ (v = x₁ ∧ 0 < p ∧ p < outs.length + 1) ∨
+            (v = x₂ ∧ 0 < p ∧ p < outs.length + 1)) ∧
+      ∀ u : ScopedEquation.PrincipalFamilySolution δ.equation,
+        (∃ y, δ.solutionAt u vc 0 = .var y) ∧ δ.solutionAt u x₁ 0 = unitTerm ∧
+          δ.solutionAt u x₂ 0 = unitTerm := by
+  obtain ⟨vc, u₁, u₂, x₁, x₂, ε₁, ε₂, ε₃, ε₄, hvc, hu₁, hu₂, hx₁, hx₂, E₁, E₂, E₃, E₄, hall,
+    hedges, hd, -⟩ := (spider_oneCutP hout).frame hsat
+  obtain ⟨d₁, d₂, d₃, d₄, d₅, d₆, d₇, d₈, d₉, d₁₀⟩ := hd
+  have hpX : PlainTerm (X : Term signature) := plainTerm_X
+  have hpu := plainTerm_unitTerm
+  have r01 := (oneCutP_rayRef_P (outs := outs) 1).trans rfl
+  have r02 := (oneCutP_rayRef_P (outs := outs) 2).trans rfl
+  have eq₁ := E₁.edgeHolds_iff (by rw [hvc]; exact r01) (by rw [hu₁]; exact oneCut_rayRef_wire_zero)
+    hpu hpX
+  have eq₂ := E₂.edgeHolds_iff (by rw [hvc]; exact r02) (by rw [hu₂]; exact oneCut_rayRef_wire_zero)
+    hpu hpX
+  have eq₃ := E₃.edgeHolds_iff (by rw [hu₁]; exact oneCut_rayRef_wire_one)
+    (by rw [hx₁]; exact oneCut_rayRef_hub_zero) hpX hpX
+  have eq₄ := E₄.edgeHolds_iff (by rw [hu₂]; exact oneCut_rayRef_wire_one)
+    (by rw [hx₂]; exact oneCut_rayRef_hub_zero) hpX hpX
+  obtain ⟨ξ₀, hξc, hξo⟩ : ∃ ξ : Fin δ.graph.vertexCount → Nat → Term signature,
+      (∀ y, ξ vc y = .var y) ∧ ∀ v, v ≠ vc → ∀ y, ξ v y = unitTerm :=
+    ⟨fun v y => if v = vc then .var y else unitTerm, fun y => ite_eq_left rfl,
+      fun v hv y => ite_eq_right hv⟩
+  have hξ₀ : δ.Solves ξ₀ := fun e => by
+    rcases hedges e with rfl | rfl | rfl | rfl
+    · rw [eq₁, subst_unitTerm]
+      exact (hξo u₁ d₁.symm 0).symm
+    · rw [eq₂, subst_unitTerm]
+      exact (hξo u₂ d₂.symm 0).symm
+    · rw [eq₃]
+      exact (hξo u₁ d₁.symm 0).trans (hξo x₁ d₃.symm 0).symm
+    · rw [eq₄]
+      exact (hξo u₂ d₂.symm 0).trans (hξo x₂ d₄.symm 0).symm
+  have hsP : ∀ p, (∃ x, (oneCutUnion 1 Fixtures.starP outs).rayRef 0 p = some x) ↔ p < 3 :=
+    exists_rayRef_iff_of_list oneCutP_rayRef_P
+  have hsW : ∀ p, (∃ x, (oneCutUnion 1 Fixtures.starP outs).rayRef 2 p = some x) ↔ p < 2 := by
+    intro p
+    constructor
+    · rintro ⟨x, hx⟩
+      rcases oneCutP_rayRef hx with ⟨hk, -⟩ | ⟨hk, -⟩ | ⟨hk, -⟩ | ⟨-, hp, -⟩ | ⟨-, hp, -⟩ |
+        ⟨hk, -⟩ | ⟨hk, -⟩ <;> omega
+    · intro hp
+      rcases (show p = 0 ∨ p = 1 by omega) with rfl | rfl
+      · exact ⟨_, oneCut_rayRef_wire_zero⟩
+      · exact ⟨_, oneCut_rayRef_wire_one⟩
+  have hsH : ∀ p, (∃ x, (oneCutUnion 1 Fixtures.starP outs).rayRef 1 p = some x) ↔
+      p < outs.length + 1 := fun p => by
+    rw [exists_rayRef_iff_of_list oneCut_rayRef_hub p, List.length_cons, List.length_map]
+  refine ⟨δ.correct_of_solves hξ₀, vc, x₁, x₂, hvc, hx₁, hx₂, d₃, d₄, d₁₀,
+    LinkDiagram.free_iff_of_edgeAt hvc hu₁ hu₂ hx₁ hx₂ E₁ E₂ E₃ E₄ hall hedges
+      ⟨d₁, d₂, d₃, d₄, d₅, d₆, d₇, d₈, d₉, d₁₀⟩ hsP hsW hsW hsH hsH, fun u => ?_⟩
+  have hs := δ.solves_solutionAt u
+  have h₁ := (eq₁ _).mp (hs ε₁)
+  have h₂ := (eq₂ _).mp (hs ε₂)
+  have h₃ := (eq₃ _).mp (hs ε₃)
+  have h₄ := (eq₄ _).mp (hs ε₄)
+  rw [subst_unitTerm] at h₁ h₂
+  obtain ⟨μ, hμ⟩ := δ.exists_eq_subst_solutionAt u hξ₀
+  obtain ⟨y, hy, -⟩ := exists_var_of_subst_eq_var ((hμ vc 0).symm.trans (hξc 0))
+  exact ⟨⟨y, hy⟩, (h₃.symm.trans h₁.symm), (h₄.symm.trans h₂.symm)⟩
+
+/-- **Every execution of `δ_1 ∘ P` is `[+i(x), −o₀(⋆), −o₀(⋆), −o₁(⋆), −o₁(⋆)]`** (calibration;
+ledger G1.D4; VDT report l. 218): it has one star, a variant of that one; by `P`'s one-cut spider,
+whose class is one, and its output under a principal solution: `P`'s input at a variable, and each
+copy occurrence's two outputs at `⋆`. -/
+theorem copyP_execution {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom 1) (1, []) (2, []) Fixtures.starP
+      (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E) :
+    ∃ o₀ : E.Occurrence, (∀ o, o = o₀) ∧ (E.starAt o₀).Variant
+      (listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+        LocalisedStellar.siteRay false (leafSite 3 .left) unitTerm,
+        LocalisedStellar.siteRay false (leafSite 3 .left) unitTerm,
+        LocalisedStellar.siteRay false (leafSite 3 .right) unitTerm,
+        LocalisedStellar.siteRay false (leafSite 3 .right) unitTerm]) := by
+  have hout : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by
+    intro ℓ hℓ
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hℓ
+    rcases hℓ with rfl | rfl <;> decide
+  obtain ⟨o₀, ho, δ, u, hsat, hv⟩ :=
+    (spider_oneCutP hout).execution_unique (fun δ hδ => (oneCutP_frame hout hδ).1) hE
+  obtain ⟨-, vc, x₁, x₂, hvc, hx₁, hx₂, d₁, d₂, d₃, hfree, hsol⟩ := oneCutP_frame hout hsat
+  obtain ⟨⟨y, hy⟩, h₁, h₂⟩ := hsol u
+  have hl : [(vc, 0), (x₁, 1), (x₂, 1), (x₁, 2), (x₂, 2)].Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, or_false, Prod.mk.injEq, d₁, d₂, d₃, d₃.symm,
+      false_and, or_self, not_false_eq_true, List.not_mem_nil, List.nodup_nil, and_self]
+    decide
+  have hmem : ∀ v p, (v, p) ∈ [(vc, 0), (x₁, 1), (x₂, 1), (x₁, 2), (x₂, 2)] ↔
+      ((∃ x, (oneCutUnion 1 Fixtures.starP [leafSite 3 .left, leafSite 3 .right]).rayRef
+        (δ.map.vertex v) p = some x) ∧ ¬ δ.PortUsed v p) := fun v p => by
+    rw [hfree v p]
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq, List.length_cons,
+      List.length_nil]
+    constructor
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      · exact .inl ⟨rfl, rfl⟩
+      · exact .inr (.inl ⟨rfl, by decide, by decide⟩)
+      · exact .inr (.inr ⟨rfl, by decide, by decide⟩)
+      · exact .inr (.inl ⟨rfl, by decide, by decide⟩)
+      · exact .inr (.inr ⟨rfl, by decide, by decide⟩)
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, hp, hp'⟩ | ⟨rfl, hp, hp'⟩)
+      · exact .inl ⟨rfl, rfl⟩
+      · rcases (show p = 1 ∨ p = 2 by omega) with rfl | rfl
+        · exact .inr (.inl ⟨rfl, rfl⟩)
+        · exact .inr (.inr (.inr (.inl ⟨rfl, rfl⟩)))
+      · rcases (show p = 1 ∨ p = 2 by omega) with rfl | rfl
+        · exact .inr (.inr (.inl ⟨rfl, rfl⟩))
+        · exact .inr (.inr (.inr (.inr ⟨rfl, rfl⟩)))
+  refine ⟨o₀, ho, hv.trans ((δ.outputStar_variant_of_free u _ hl hmem).trans ?_)⟩
+  have hcut : ∀ ℓ, ℓ = rootSite 0 ∨ ℓ = leafSite 3 .left ∨ ℓ = leafSite 3 .right →
+      ¬ cutSites (.negAtom 1) (1, []) (2, []) ℓ := by
+    rintro ℓ (rfl | rfl | rfl) <;> exact not_cutSites_oneCut (by decide) (by decide)
+  have g₀ := (LinkDiagram.freezeRay_subst_getD u (v := vc) (p := 0) (t := X)
+    (by rw [hvc]; exact (oneCutP_rayRef_P 0).trans rfl) (hcut _ (.inl rfl))
+    (by show PlainTerm (δ.solutionAt u vc 0); rw [hy]; exact .var y)).trans
+      (congrArg (LocalisedStellar.siteRay true (rootSite 0)) hy)
+  have gx : ∀ {v : Fin δ.graph.vertexCount} {p : Nat} {ℓ : StableSite},
+      δ.map.vertex v = 1 → δ.solutionAt u v 0 = unitTerm →
+      (oneCutUnion 1 Fixtures.starP [leafSite 3 .left, leafSite 3 .right]).rayRef 1 p =
+        some (LocalisedStellar.siteRay false ℓ X) →
+      (ℓ = leafSite 3 .left ∨ ℓ = leafSite 3 .right) →
+      LocalisedStellar.freezeRay (cutSites (.negAtom 1) (1, []) (2, []))
+        (Term.subst (δ.solutionAt u v) (((oneCutUnion 1 Fixtures.starP
+          [leafSite 3 .left, leafSite 3 .right]).rayRef (δ.map.vertex v) p).getD X)) =
+        LocalisedStellar.siteRay false ℓ unitTerm := fun hv hs hr hℓ =>
+    (LinkDiagram.freezeRay_subst_getD u (t := X) (by rw [hv]; exact hr) (hcut _ (.inr hℓ))
+      (by show PlainTerm (δ.solutionAt u _ 0); rw [hs]; exact plainTerm_unitTerm)).trans
+      (congrArg (LocalisedStellar.siteRay false _) hs)
+  have r₁ : (oneCutUnion 1 Fixtures.starP [leafSite 3 .left, leafSite 3 .right]).rayRef 1 1 =
+      some (LocalisedStellar.siteRay false (leafSite 3 .left) X) := (oneCut_rayRef_hub 1).trans rfl
+  have r₂ : (oneCutUnion 1 Fixtures.starP [leafSite 3 .left, leafSite 3 .right]).rayRef 1 2 =
+      some (LocalisedStellar.siteRay false (leafSite 3 .right) X) := (oneCut_rayRef_hub 2).trans rfl
+  simp only [List.map_cons, List.map_nil]
+  rw [g₀, gx hx₁ h₁ r₁ (.inl rfl), gx hx₂ h₂ r₁ (.inl rfl), gx hx₁ h₁ r₂ (.inr rfl),
+    gx hx₂ h₂ r₂ (.inr rfl)]
+  refine variant_listStar_var_head y _ fun r hr g => ?_
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl <;> exact rename_siteRay_unitTerm g _ _
+
+/-- **Every execution of `ε_1 ∘ P` is `[+i(x)]`** (calibration; ledger G1.D4; VDT report l. 218):
+it has one star, a variant of that one; by `P`'s one-cut spider with the consumer as hub, whose
+class is one, and its output under a principal solution, `P`'s input at a variable. -/
+theorem discardP_execution {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom 1) (1, []) (2, []) Fixtures.starP (discardStar (rootSite 2))
+      E) :
+    ∃ o₀ : E.Occurrence, (∀ o, o = o₀) ∧
+      (E.starAt o₀).Variant (listStar [LocalisedStellar.siteRay true (rootSite 0) X]) := by
+  have hout : ∀ ℓ ∈ ([] : List StableSite), ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 :=
+    fun _ h => absurd h List.not_mem_nil
+  rw [discardStar_eq_hub] at hE
+  obtain ⟨o₀, ho, δ, u, hsat, hv⟩ :=
+    (spider_oneCutP hout).execution_unique (fun δ hδ => (oneCutP_frame hout hδ).1) hE
+  obtain ⟨-, vc, x₁, x₂, hvc, -, -, -, -, -, hfree, hsol⟩ := oneCutP_frame hout hsat
+  obtain ⟨⟨y, hy⟩, -, -⟩ := hsol u
+  have hmem : ∀ v p, (v, p) ∈ [(vc, 0)] ↔
+      ((∃ x, (oneCutUnion 1 Fixtures.starP []).rayRef (δ.map.vertex v) p = some x) ∧
+        ¬ δ.PortUsed v p) := fun v p => by
+    rw [hfree v p]
+    simp only [List.mem_singleton, Prod.mk.injEq, List.length_nil]
+    constructor
+    · rintro ⟨rfl, rfl⟩
+      exact .inl ⟨rfl, rfl⟩
+    · rintro (⟨rfl, rfl⟩ | ⟨-, hp, hp'⟩ | ⟨-, hp, hp'⟩)
+      · exact ⟨rfl, rfl⟩
+      · omega
+      · omega
+  refine ⟨o₀, ho, hv.trans ((δ.outputStar_variant_of_free u _
+    (List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩)
+    hmem).trans ?_)⟩
+  have g₀ := (LinkDiagram.freezeRay_subst_getD u (v := vc) (p := 0) (t := X)
+    (by rw [hvc]; exact (oneCutP_rayRef_P 0).trans rfl)
+    (not_cutSites_oneCut (b := 1) (by decide) (by decide))
+    (by show PlainTerm (δ.solutionAt u vc 0); rw [hy]; exact .var y)).trans
+      (congrArg (LocalisedStellar.siteRay true (rootSite 0)) hy)
+  simp only [List.map_cons, List.map_nil]
+  rw [g₀]
+  exact variant_listStar_var_head y [] fun r hr => absurd hr List.not_mem_nil
+
+variable {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The first copy of `P` in `(P ⅋ P) ∘ δ_1`** (calibration; ledger G1.D4): `+i₀(x)`, then
+`−o₀(⋆)` twice, at the star `1`. -/
+theorem copyCutP_rayRef_first (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left) (p : Nat) :
+    (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef 1 p =
+      [LocalisedStellar.siteRay true (leafSite 5 .left) X,
+        LocalisedStellar.siteRay false (leafSite 3 .left) unitTerm,
+        LocalisedStellar.siteRay false (leafSite 3 .left) unitTerm][p]? := by
+  have e : Fixtures.starP.rayRef 0 p = [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) unitTerm,
+      LocalisedStellar.siteRay false (rootSite 1) unitTerm][p]? :=
+    (rayRef_ofList_listStar _ 0 p).trans (ite_eq_left rfl)
+  rw [show (1 : Nat) = 4 * 0 + 1 from rfl, copyCut_rayRef_first]
+  change (Fixtures.starP.mapRays ρ₀.ray).rayRef 0 p = _
+  rw [RawConstellation.rayRef_mapRays, e, ← List.getElem?_map]
+  simp only [List.map_cons, List.map_nil, LocalisedStellar.relocate_siteRay, hρ₀i, hρ₀o]
+
+/-- **The second copy of `P` in `(P ⅋ P) ∘ δ_1`** (calibration; ledger G1.D4): `+i₁(x)`, then
+`−o₁(⋆)` twice, at the star `3`. -/
+theorem copyCutP_rayRef_second (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) (p : Nat) :
+    (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef 3 p =
+      [LocalisedStellar.siteRay true (leafSite 5 .right) X,
+        LocalisedStellar.siteRay false (leafSite 3 .right) unitTerm,
+        LocalisedStellar.siteRay false (leafSite 3 .right) unitTerm][p]? := by
+  have e : Fixtures.starP.rayRef 0 p = [LocalisedStellar.siteRay true (rootSite 0) X,
+      LocalisedStellar.siteRay false (rootSite 1) unitTerm,
+      LocalisedStellar.siteRay false (rootSite 1) unitTerm][p]? :=
+    (rayRef_ofList_listStar _ 0 p).trans (ite_eq_left rfl)
+  rw [show (3 : Nat) = 4 * 0 + 3 from rfl, copyCut_rayRef_second]
+  change (Fixtures.starP.mapRays ρ₁.ray).rayRef 0 p = _
+  rw [RawConstellation.rayRef_mapRays, e, ← List.getElem?_map]
+  simp only [List.map_cons, List.map_nil, LocalisedStellar.relocate_siteRay, hρ₁i, hρ₁o]
+
+/-- **`P`'s rays in `(P ⅋ P) ∘ δ_1`** (calibration; ledger G1.D4): the copies of `P` at `1` and
+`3`, `δ_1` at `0`, and the wires at `2` and `6`. -/
+theorem copyCutP_rayRef (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) {k p : Nat} {x : Term signature}
+    (h : (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef k p = some x) :
+    (k = 1 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (leafSite 5 .left) X) ∨
+      (k = 1 ∧ (p = 1 ∨ p = 2) ∧ x = LocalisedStellar.siteRay false (leafSite 3 .left) unitTerm) ∨
+      (k = 3 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (leafSite 5 .right) X) ∨
+      (k = 3 ∧ (p = 1 ∨ p = 2) ∧
+        x = LocalisedStellar.siteRay false (leafSite 3 .right) unitTerm) ∨
+      (k = 0 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) X) ∨
+      (k = 0 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (leafSite 4 .left) X) ∨
+      (k = 0 ∧ p = 2 ∧ x = LocalisedStellar.siteRay false (leafSite 4 .right) X) ∨
+      (k = 2 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (leafSite 4 .left) X) ∨
+      (k = 2 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (leafSite 5 .left) X) ∨
+      (k = 6 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (leafSite 4 .right) X) ∨
+      (k = 6 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (leafSite 5 .right) X) := by
+  rcases copyCut_rayRef_cases h with ⟨hk, h'⟩ | ⟨hk, h'⟩ |
+    ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ |
+    ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+  · change (Fixtures.starP.mapRays ρ₀.ray).rayRef (k / 4) p = some x at h'
+    rw [RawConstellation.rayRef_mapRays] at h'
+    obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.mp h'
+    obtain ⟨hj, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := starP_rayRef hy
+    · exact .inl ⟨by omega, rfl, by rw [LocalisedStellar.relocate_siteRay, hρ₀i]⟩
+    · exact .inr (.inl ⟨by omega, .inl rfl, by rw [LocalisedStellar.relocate_siteRay, hρ₀o]⟩)
+    · exact .inr (.inl ⟨by omega, .inr rfl, by rw [LocalisedStellar.relocate_siteRay, hρ₀o]⟩)
+  · change (Fixtures.starP.mapRays ρ₁.ray).rayRef (k / 4) p = some x at h'
+    rw [RawConstellation.rayRef_mapRays] at h'
+    obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.mp h'
+    obtain ⟨hj, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := starP_rayRef hy
+    · exact .inr (.inr (.inl ⟨by omega, rfl, by rw [LocalisedStellar.relocate_siteRay, hρ₁i]⟩))
+    · exact .inr (.inr (.inr (.inl ⟨by omega, .inl rfl,
+        by rw [LocalisedStellar.relocate_siteRay, hρ₁o]⟩)))
+    · exact .inr (.inr (.inr (.inl ⟨by omega, .inr rfl,
+        by rw [LocalisedStellar.relocate_siteRay, hρ₁o]⟩)))
+  · exact .inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩)))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩)))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, rfl⟩)))))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ⟨rfl, rfl, rfl⟩)))))))))
+
+/-- **`P`'s rays in `(P ⅋ P) ∘ δ_1`, by site and sign** (calibration; ledger G1.D4): each a site
+ray at a plain payload; at each of the four cut sites, one ray of each sign, and at the others, rays
+of one sign only. -/
+theorem copyCutP_signed (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) {k p : Nat} {x : Term signature}
+    (h : (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef k p = some x) :
+    ∃ (b : Bool) (ℓ : StableSite) (t : Term signature), x = LocalisedStellar.siteRay b ℓ t ∧
+      PlainTerm t ∧
+      ((ℓ = leafSite 5 .left ∧ ((b = true ∧ k = 1 ∧ p = 0) ∨ (b = false ∧ k = 2 ∧ p = 1))) ∨
+        (ℓ = leafSite 5 .right ∧ ((b = true ∧ k = 3 ∧ p = 0) ∨ (b = false ∧ k = 6 ∧ p = 1))) ∨
+        (ℓ = leafSite 4 .left ∧ ((b = false ∧ k = 0 ∧ p = 1) ∨ (b = true ∧ k = 2 ∧ p = 0))) ∨
+        (ℓ = leafSite 4 .right ∧ ((b = false ∧ k = 0 ∧ p = 2) ∨ (b = true ∧ k = 6 ∧ p = 0))) ∨
+        (ℓ = leafSite 3 .left ∧ b = false) ∨ (ℓ = leafSite 3 .right ∧ b = false) ∨
+        (ℓ = rootSite 0 ∧ b = true)) := by
+  rcases copyCutP_rayRef hρ₀i hρ₀o hρ₁i hρ₁o h with ⟨hk, hp, rfl⟩ | ⟨hk, hp, rfl⟩ |
+    ⟨hk, hp, rfl⟩ | ⟨hk, hp, rfl⟩ | ⟨hk, hp, rfl⟩ | ⟨hk, hp, rfl⟩ | ⟨hk, hp, rfl⟩ |
+    ⟨hk, hp, rfl⟩ | ⟨hk, hp, rfl⟩ | ⟨hk, hp, rfl⟩ | ⟨hk, hp, rfl⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inl ⟨rfl, .inl ⟨rfl, hk, hp⟩⟩⟩
+  · exact ⟨_, _, _, rfl, plainTerm_unitTerm, .inr (.inr (.inr (.inr (.inl ⟨rfl, rfl⟩))))⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inr (.inl ⟨rfl, .inl ⟨rfl, hk, hp⟩⟩)⟩
+  · exact ⟨_, _, _, rfl, plainTerm_unitTerm,
+      .inr (.inr (.inr (.inr (.inr (.inl ⟨rfl, rfl⟩)))))⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inr (.inr (.inr (.inr (.inr (.inr ⟨rfl, rfl⟩)))))⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inr (.inr (.inl ⟨rfl, .inl ⟨rfl, hk, hp⟩⟩))⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inr (.inr (.inr (.inl ⟨rfl, .inl ⟨rfl, hk, hp⟩⟩)))⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inr (.inr (.inl ⟨rfl, .inr ⟨rfl, hk, hp⟩⟩))⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inl ⟨rfl, .inr ⟨rfl, hk, hp⟩⟩⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inr (.inr (.inr (.inl ⟨rfl, .inr ⟨rfl, hk, hp⟩⟩)))⟩
+  · exact ⟨_, _, _, rfl, plainTerm_X, .inr (.inl ⟨rfl, .inr ⟨rfl, hk, hp⟩⟩)⟩
+
+/-- **`(P ⅋ P) ∘ δ_1` is a spider** (calibration; ledger G1.D4): `δ_1` the centre, at its outputs
+`1` and `2`, the wires `2` and `6`, and the two copies of `P`, `1` and `3`. -/
+theorem spider_copyCutP (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    Spider (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP) 0 2 6 1 3 1 2 where
+  links d := by
+    obtain ⟨b, ℓ, t, hx, ht, hT⟩ :=
+      copyCutP_signed hρ₀i hρ₀o hρ₁i hρ₁o (IndexedRay.rayRef_eq d.left)
+    obtain ⟨b', ℓ', t', hx', ht', hT'⟩ :=
+      copyCutP_signed hρ₀i hρ₀o hρ₁i hρ₁o (IndexedRay.rayRef_eq d.right)
+    have hd : DualD d.left.value d.right.value := d.link
+    rw [hx, hx'] at hd
+    obtain ⟨hb, rfl, -⟩ := (LocalisedStellar.dual_siteRay_iff ht ht').mp hd
+    clear hd hx hx' ht ht'
+    unfold SpiderLink
+    rcases hT with ⟨rfl, hT⟩ | ⟨rfl, hT⟩ | ⟨rfl, hT⟩ | ⟨rfl, hT⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ <;>
+    rcases hT' with ⟨hs, hT'⟩ | ⟨hs, hT'⟩ | ⟨hs, hT'⟩ | ⟨hs, hT'⟩ | ⟨hs, rfl⟩ | ⟨hs, rfl⟩ |
+      ⟨hs, rfl⟩ <;>
+    first
+      | exact absurd hs (by decide)
+      | exact absurd hb (by decide)
+      | (rcases hT with ⟨rfl, hk, hp⟩ | ⟨rfl, hk, hp⟩ <;>
+          rcases hT' with ⟨rfl, hk', hp'⟩ | ⟨rfl, hk', hp'⟩ <;>
+          first
+            | exact absurd hb (by decide)
+            | simp [hk, hp, hk', hp'])
+  link₁ := exists_linkEdge_siteRay copyCut_rayRef_hub_one
+    ((copyCut_rayRef_wire_l 0).trans rfl) plainTerm_X plainTerm_X (LocalisedStellar.unifiable_X _)
+  link₂ := exists_linkEdge_siteRay copyCut_rayRef_hub_two
+    ((copyCut_rayRef_wire_r 0).trans rfl) plainTerm_X plainTerm_X (LocalisedStellar.unifiable_X _)
+  link₃ := exists_linkEdge_siteRay ((copyCut_rayRef_wire_l 1).trans rfl)
+    ((copyCutP_rayRef_first hρ₀i hρ₀o 0).trans rfl) plainTerm_X plainTerm_X
+    (LocalisedStellar.unifiable_X _)
+  link₄ := exists_linkEdge_siteRay ((copyCut_rayRef_wire_r 1).trans rfl)
+    ((copyCutP_rayRef_second hρ₁i hρ₁o 0).trans rfl) plainTerm_X plainTerm_X
+    (LocalisedStellar.unifiable_X _)
+  occurs k hk := by
+    rcases copyCut_isSome hk with ⟨h4, hs⟩ | ⟨h4, hs⟩ | rfl | rfl | rfl
+    · have : k / 4 = 0 := by
+        cases hj : k / 4 with
+        | zero => rfl
+        | succ m =>
+          rw [hj] at hs
+          simp [Fixtures.starP, Fixtures.stars, RawConstellation.ofList] at hs
+      exact .inr (.inr (.inr (.inl (by omega))))
+    · have : k / 4 = 0 := by
+        cases hj : k / 4 with
+        | zero => rfl
+        | succ m =>
+          rw [hj] at hs
+          simp [Fixtures.starP, Fixtures.stars, RawConstellation.ofList] at hs
+      exact .inr (.inr (.inr (.inr (by omega))))
+    · exact .inl rfl
+    · exact .inr (.inl rfl)
+    · exact .inr (.inr (.inl rfl))
+  ports := by decide
+  apart := by decide
+  legs h := absurd h (by decide)
+
+/-- **The diagrams of `(P ⅋ P) ∘ δ_1`** (calibration; ledger G1.D4): every saturated diagram is
+correct, its free ports are `δ_1`'s input and the outputs of the two copies of `P`, and under a
+principal solution `δ_1`'s variable goes to a variable. -/
+theorem copyCutP_frame (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right)
+    {δ : LinkDiagram (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP) DualD} (hsat : δ.Saturated) :
+    δ.Correct ∧ ∃ vc x₁ x₂ : Fin δ.graph.vertexCount, δ.map.vertex vc = 0 ∧
+      δ.map.vertex x₁ = 1 ∧ δ.map.vertex x₂ = 3 ∧ vc ≠ x₁ ∧ vc ≠ x₂ ∧ x₁ ≠ x₂ ∧
+      (∀ v p, ((∃ x, (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef (δ.map.vertex v) p = some x) ∧
+          ¬ δ.PortUsed v p) ↔ (v = vc ∧ p = 0) ∨ (v = x₁ ∧ 0 < p ∧ p < 3) ∨
+            (v = x₂ ∧ 0 < p ∧ p < 3)) ∧
+      ∀ u : ScopedEquation.PrincipalFamilySolution δ.equation,
+        ∃ y, δ.solutionAt u vc 0 = .var y := by
+  obtain ⟨vc, u₁, u₂, x₁, x₂, ε₁, ε₂, ε₃, ε₄, hvc, hu₁, hu₂, hx₁, hx₂, E₁, E₂, E₃, E₄, hall,
+    hedges, hd, -⟩ := (spider_copyCutP hρ₀i hρ₀o hρ₁i hρ₁o).frame hsat
+  obtain ⟨d₁, d₂, d₃, d₄, d₅, d₆, d₇, d₈, d₉, d₁₀⟩ := hd
+  have hpX : PlainTerm (X : Term signature) := plainTerm_X
+  have eq₁ := E₁.edgeHolds_iff (by rw [hvc]; exact copyCut_rayRef_hub_one)
+    (by rw [hu₁]; exact (copyCut_rayRef_wire_l 0).trans rfl) hpX hpX
+  have eq₂ := E₂.edgeHolds_iff (by rw [hvc]; exact copyCut_rayRef_hub_two)
+    (by rw [hu₂]; exact (copyCut_rayRef_wire_r 0).trans rfl) hpX hpX
+  have eq₃ := E₃.edgeHolds_iff (by rw [hu₁]; exact (copyCut_rayRef_wire_l 1).trans rfl)
+    (by rw [hx₁]; exact (copyCutP_rayRef_first hρ₀i hρ₀o 0).trans rfl) hpX hpX
+  have eq₄ := E₄.edgeHolds_iff (by rw [hu₂]; exact (copyCut_rayRef_wire_r 1).trans rfl)
+    (by rw [hx₂]; exact (copyCutP_rayRef_second hρ₁i hρ₁o 0).trans rfl) hpX hpX
+  have hξ₀ : δ.Solves fun _ y => .var y := fun e => by
+    rcases hedges e with rfl | rfl | rfl | rfl
+    · exact (eq₁ _).mpr rfl
+    · exact (eq₂ _).mpr rfl
+    · exact (eq₃ _).mpr rfl
+    · exact (eq₄ _).mpr rfl
+  have hsC : ∀ p, (∃ x, (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef 0 p = some x) ↔ p < 3 :=
+    exists_rayRef_iff_of_list copyCut_rayRef_hub
+  have hsW₁ : ∀ p, (∃ x, (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef 2 p = some x) ↔ p < 2 :=
+    exists_rayRef_iff_of_list copyCut_rayRef_wire_l
+  have hsW₂ : ∀ p, (∃ x, (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef 6 p = some x) ↔ p < 2 :=
+    exists_rayRef_iff_of_list copyCut_rayRef_wire_r
+  have hsH₁ : ∀ p, (∃ x, (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef 1 p = some x) ↔ p < 3 :=
+    exists_rayRef_iff_of_list (copyCutP_rayRef_first hρ₀i hρ₀o)
+  have hsH₂ : ∀ p, (∃ x, (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef 3 p = some x) ↔ p < 3 :=
+    exists_rayRef_iff_of_list (copyCutP_rayRef_second hρ₁i hρ₁o)
+  refine ⟨δ.correct_of_solves hξ₀, vc, x₁, x₂, hvc, hx₁, hx₂, d₃, d₄, d₁₀,
+    LinkDiagram.free_iff_of_edgeAt hvc hu₁ hu₂ hx₁ hx₂ E₁ E₂ E₃ E₄ hall hedges
+      ⟨d₁, d₂, d₃, d₄, d₅, d₆, d₇, d₈, d₉, d₁₀⟩ hsC hsW₁ hsW₂ hsH₁ hsH₂, fun u => ?_⟩
+  obtain ⟨μ, hμ⟩ := δ.exists_eq_subst_solutionAt u hξ₀
+  obtain ⟨y, hy, -⟩ := exists_var_of_subst_eq_var (hμ vc 0).symm
+  exact ⟨y, hy⟩
+
+/-- **Every execution of `(P ⅋ P) ∘ δ_1` is `[+i(x), −o₀(⋆), −o₀(⋆), −o₁(⋆), −o₁(⋆)]`**
+(calibration; ledger G1.D4; VDT report l. 218): it has one star, a variant of that one; by the
+spider `(P ⅋ P) ∘ δ_1`, whose class is one, and its output under a principal solution: `δ_1`'s
+input at a variable, and the two copies' outputs. -/
+theorem parCopyP_execution (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) {E : RawConstellation signature}
+    (hE : WiredCutExecution (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, [])
+      (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right))
+      (parTwice ρ₀ ρ₁ Fixtures.starP) E) :
+    ∃ o₀ : E.Occurrence, (∀ o, o = o₀) ∧ (E.starAt o₀).Variant
+      (listStar [LocalisedStellar.siteRay true (rootSite 0) X,
+        LocalisedStellar.siteRay false (leafSite 3 .left) unitTerm,
+        LocalisedStellar.siteRay false (leafSite 3 .left) unitTerm,
+        LocalisedStellar.siteRay false (leafSite 3 .right) unitTerm,
+        LocalisedStellar.siteRay false (leafSite 3 .right) unitTerm]) := by
+  obtain ⟨o₀, ho, δ, u, hsat, hv⟩ := (spider_copyCutP hρ₀i hρ₀o hρ₁i hρ₁o).execution_unique
+    (fun δ hδ => (copyCutP_frame hρ₀i hρ₀o hρ₁i hρ₁o hδ).1) hE
+  obtain ⟨-, vc, x₁, x₂, hvc, hx₁, hx₂, d₁, d₂, d₃, hfree, hsol⟩ :=
+    copyCutP_frame hρ₀i hρ₀o hρ₁i hρ₁o hsat
+  obtain ⟨y, hy⟩ := hsol u
+  have hl : [(vc, 0), (x₁, 1), (x₁, 2), (x₂, 1), (x₂, 2)].Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, or_false, Prod.mk.injEq, d₁, d₂, d₃, false_and,
+      or_self, not_false_eq_true, List.not_mem_nil, List.nodup_nil, and_self]
+    decide
+  have hmem : ∀ v p, (v, p) ∈ [(vc, 0), (x₁, 1), (x₁, 2), (x₂, 1), (x₂, 2)] ↔
+      ((∃ x, (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef (δ.map.vertex v) p = some x) ∧
+        ¬ δ.PortUsed v p) := fun v p => by
+    rw [hfree v p]
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq]
+    constructor
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      · exact .inl ⟨rfl, rfl⟩
+      · exact .inr (.inl ⟨rfl, by decide, by decide⟩)
+      · exact .inr (.inl ⟨rfl, by decide, by decide⟩)
+      · exact .inr (.inr ⟨rfl, by decide, by decide⟩)
+      · exact .inr (.inr ⟨rfl, by decide, by decide⟩)
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, hp, hp'⟩ | ⟨rfl, hp, hp'⟩)
+      · exact .inl ⟨rfl, rfl⟩
+      · rcases (show p = 1 ∨ p = 2 by omega) with rfl | rfl
+        · exact .inr (.inl ⟨rfl, rfl⟩)
+        · exact .inr (.inr (.inl ⟨rfl, rfl⟩))
+      · rcases (show p = 1 ∨ p = 2 by omega) with rfl | rfl
+        · exact .inr (.inr (.inr (.inl ⟨rfl, rfl⟩)))
+        · exact .inr (.inr (.inr (.inr ⟨rfl, rfl⟩)))
+  refine ⟨o₀, ho, hv.trans ((δ.outputStar_variant_of_free u _ hl hmem).trans ?_)⟩
+  have g₀ := (LinkDiagram.freezeRay_subst_getD u (v := vc) (p := 0) (t := X)
+    (by rw [hvc]; exact copyCut_rayRef_hub 0) (not_cutSites_par (a := 0) (.inr (.inr rfl)))
+    (by show PlainTerm (δ.solutionAt u vc 0); rw [hy]; exact .var y)).trans
+      (congrArg (LocalisedStellar.siteRay true (rootSite 0)) hy)
+  have gx : ∀ {v : Fin δ.graph.vertexCount} {k p : Nat} {ℓ : StableSite},
+      δ.map.vertex v = k →
+      (copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef k p =
+        some (LocalisedStellar.siteRay false ℓ unitTerm) →
+      (ℓ = leafSite 3 .left ∨ ℓ = leafSite 3 .right) →
+      LocalisedStellar.freezeRay (cutSites (.par (.negAtom 0) (.negAtom 0)) (4, []) (5, []))
+        (Term.subst (δ.solutionAt u v) (((copyCutUnion 0 ρ₀ ρ₁ Fixtures.starP).rayRef
+          (δ.map.vertex v) p).getD X)) = LocalisedStellar.siteRay false ℓ unitTerm :=
+    fun hv hr hℓ =>
+      (LinkDiagram.freezeRay_subst_getD u (t := unitTerm) (by rw [hv]; exact hr)
+        (not_cutSites_par (hℓ.elim .inl fun h => .inr (.inl h)))
+        (by rw [subst_unitTerm]; exact plainTerm_unitTerm)).trans
+        (congrArg (LocalisedStellar.siteRay false _) (subst_unitTerm _))
+  simp only [List.map_cons, List.map_nil]
+  rw [g₀, gx hx₁ ((copyCutP_rayRef_first hρ₀i hρ₀o 1).trans rfl) (.inl rfl),
+    gx hx₁ ((copyCutP_rayRef_first hρ₀i hρ₀o 2).trans rfl) (.inl rfl),
+    gx hx₂ ((copyCutP_rayRef_second hρ₁i hρ₁o 1).trans rfl) (.inr rfl),
+    gx hx₂ ((copyCutP_rayRef_second hρ₁i hρ₁o 2).trans rfl) (.inr rfl)]
+  refine variant_listStar_var_head y _ fun r hr g => ?_
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl <;> exact rename_siteRay_unitTerm g _ _
+
+/-- **DT's `P` satisfies both laws on the nose and is no member** (calibration; ledger G1.D4; DT
+report l. 83; VDT report ll. 217–223, claim 4f): `Fixtures.fixtureP`. The shape, typing, H3_c,
+`P_sh` and `P × P` clauses are `universeOne_starP`, `not_rcShaped_starP`,
+`placedTestsC_pointDiscardTest`, `not_arrowSequent_starP`, `not_h3c_starP`, `not_psh_starP` and
+`not_prodTwice_starP`; under `HMGU`, the three cut unions are spiders whose saturated diagrams are
+correct, so they have executions (`Spider.exists_execution`), and every execution has one star, a
+variant of the expected one (`copyP_execution`, `parCopyP_execution`, `discardP_execution`), so
+any two are `~ps` (`plainSiteEquivalent_of_unique`). -/
+theorem Fixtures.fixtureP_holds : Fixtures.fixtureP := by
+  have hout₁ : ∀ ℓ ∈ [leafSite 3 .left, leafSite 3 .right],
+      ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 := by
+    intro ℓ hℓ
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hℓ
+    rcases hℓ with rfl | rfl <;> decide
+  have hout₀ : ∀ ℓ ∈ ([] : List StableSite), ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1 ∧ ℓ ≠ rootSite 2 :=
+    fun _ h => absurd h List.not_mem_nil
+  refine ⟨universeOne_starP, fun κ a b ha hb => ⟨not_rcShaped_starP ha,
+    placedTestsC_pointDiscardTest ha hb, not_arrowSequent_starP ha hb⟩, not_h3c_starP _,
+    not_psh_starP, fun hMGU ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o =>
+      ⟨⟨?_, ?_, fun E₁ E₂ hE₁ hE₂ => ?_⟩, ?_, fun E hE => ?_⟩, not_prodTwice_starP⟩
+  · exact (spider_oneCutP hout₁).exists_execution (fun δ hδ => (oneCutP_frame hout₁ hδ).1) hMGU _
+  · exact (spider_copyCutP hρ₀i hρ₀o hρ₁i hρ₁o).exists_execution
+      (fun δ hδ => (copyCutP_frame hρ₀i hρ₀o hρ₁i hρ₁o hδ).1) hMGU _
+  · obtain ⟨o₁, ho₁, hv₁⟩ := copyP_execution hE₁
+    obtain ⟨o₂, ho₂, hv₂⟩ := parCopyP_execution hρ₀i hρ₀o hρ₁i hρ₁o hE₂
+    exact plainSiteEquivalent_of_unique ho₁ ho₂ (hv₁.trans hv₂.symm)
+  · rw [discardStar_eq_hub]
+    exact (spider_oneCutP hout₀).exists_execution (fun δ hδ => (oneCutP_frame hout₀ hδ).1) hMGU _
+  · obtain ⟨o, ho, hv⟩ := discardP_execution hE
+    rw [listStar_singleton] at hv
+    refine plainSiteEquivalent_of_unique ho (o' := ⟨0, rfl⟩) (fun x => Subtype.ext ?_) hv
+    have h := RawConstellation.ofList_isSome_iff.mp x.property
+    simp only [List.length_cons, List.length_nil] at h
+    show x.val = 0
+    omega
+
+end PLaws
 
 /-! ## Regression: a fresh output of a singleton type -/
 
