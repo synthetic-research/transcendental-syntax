@@ -48,8 +48,10 @@ an initial object; Theorem U", 7240184179 l. 74).
 6. *The structure* (G3.PM; IK's K3 and K4.4, ll. 328–356, 380–382): `foldIsIso`,
    `isomorphicNatSums`, `notIsomorphicNat`, `productsNat`, `coproductsNat`, `terminalNat`,
    `distributiveNat`, `displayFibresEventuallyConstant`, and (S-N2)'s well-definedness,
-   `canonicalGridFormWellDefined`; and `noInitialObject` (G3.noinit).
-7. *Parity is no fold* (G3.noinit; IK's K5.1, ll. 404–412): `parityNoMember`.
+   `canonicalGridFormWellDefined`; and `noInitialObject` (G3.noinit, its first result: no initial
+   *object*, IK's K3).
+7. *Parity is no fold* (G3.noinit, its second result: no initial *algebra*, IK's K5.1,
+   ll. 404–412): `parityNoMember`.
 8. *`T_fix` and Theorem U's reduction* (G3.U): `tFixVerdict` (IK report ll. 239–243) and
    `counterMachineReduction` (VIK report ll. 162–176). Both are stated with the base's pole and
    relations alone, no notion of C1, the cyclic components; their proofs wait for C1.
@@ -94,8 +96,12 @@ P3 synthesis), the P1–P4 synthesis 7240184179 §4, and DG's and VDG's records,
   not in the base; the injections and `!` are written out in the statements, as the base's
   `compositionUnits` writes the identity. *Isomorphisms* (`IsoArrows`) quantify every composite
   and assume `HMGU`, under which composites exist (`compositionExecutionsNat`).
-- *G3.noinit* holds both IK's "no initial object" (K3, the synthesis's bullet) and "the failure of
-  initiality" (K5, IK record §2), parity being no member's relation. The algebra equation
+- *G3.noinit* holds two results, which the ledger and the docstrings tell apart (the review of #506,
+  its answer to question 2): the initial *object*, IK's K3, "no initial object" (the synthesis's
+  bullet), `noInitialObject` with `IsInitialType`, about the objects of `M_c^N` and the arrows out
+  of them; and the initial *algebra*, IK's K5, "the failure of initiality" (IK record §2),
+  `parityNoMember` with `valueA`, `valueB` and `parityGraph`, about the algebra `[z, s] : 1 + N →
+  N` and its mediating maps, parity being no member's relation. The algebra equation
   `h ∘ [z, s] ≃_c [a, not] ∘ (1 + h)` needs copairing and `1 + h` as syntax; by Result S it says
   that `R_h` is parity's graph, which `parityNoMember` refutes for every member.
 - *Theorem U's machine* is a Minsky two-counter machine with states `0, …, halt`, `0` initial and
@@ -145,7 +151,10 @@ their `rfl` instances and their N-targets; `IsoArrows`, `foldIsIso`, `isomorphic
 
 **Ledger** (plan §4). Scope: naturals. Targets (kind target, lean target): items 1–8 and 10 above,
 under G3.Kleene, G3.IC, G3.exact, G3.PM, G3.noinit and G3.U, each with the supplied ids it rests on
-(S0.*, S1.*, L.hMGU, S3.N, S3.grid, S3.phi). Support: the statements over a signature (`…At`), the
+(S0.*, S1.*, L.hMGU, S3.N, S3.grid, S3.phi). G3.noinit's two results are told apart: the initial
+object (IK's K3), `noInitialObject` with its support `IsInitialType`, and the initial algebra (IK's
+K5), `parityNoMember` with its support `valueA`, `valueB` and `parityGraph`. Support: the
+statements over a signature (`…At`), the
 lifts of the generated types (`liftGenSort`, `liftGenLocation`, `liftGenAtoms`) and the
 conservativity shapes, `IsPMFunction`, `CoversValue`, `spine`, `listGenericSeed`, `IsoArrows`,
 `IsInitialType`, `HasAtLeast`, `valueA`, `valueB`, `parityGraph`, `tFixTest`, `HasClosedWalk`, VIK's
@@ -934,16 +943,19 @@ def distributiveNat : Prop :=
         ∃ u w, IsValue natSignature A u ∧ IsValue natSignature C w ∧
           x = inrTerm (pairTerm u w) ∧ y = pairTerm u (inrTerm w)
 
-/-- **`I` is an initial object of `M_c^N`** (support; ledger G3.noinit): from `I` to every type, at
-every assignment of atoms, there is a case-defined arrow, and it is unique up to `≃_c`. -/
+/-- **`I` is an initial object of `M_c^N`** (support; ledger G3.noinit, the initial object, IK's
+K3): from `I` to every type, at every assignment of atoms, there is a case-defined arrow, and it is
+unique up to `≃_c`. An object, not an algebra: the initial algebra is K5's (`parityNoMember`). -/
 def IsInitialType (I : CaseSort natSignature.Base) : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (i b : Nat) (B : CaseSort natSignature.Base),
     κ i = some I → κ b = some B →
       ∃ f, CaseArrow κ i b f ∧ ∀ g, CaseArrow κ i b g → EquivC (arrowLocation κ i b) g f
 
-/-- **`M_c^N` has no initial object** (target; ledger G3.noinit; IK report l. 90: "Obstruction:
-there is no initial object"; l. 335: "Every type has a closed value, and const a ≄_c const b : I →
-2"; VIK report l. 185; the synthesis's §4, 7240184179 l. 74, "the absence of an initial object"). -/
+/-- **`M_c^N` has no initial object** (target; ledger G3.noinit, its first result, the initial
+*object*, IK's K3; IK report l. 90: "Obstruction: there is no initial object"; l. 335: "Every type
+has a closed value, and const a ≄_c const b : I → 2"; VIK report l. 185; the synthesis's §4,
+7240184179 l. 74, "the absence of an initial object"). Not the initial algebra: that `[z, s] : 1 +
+N → N` is no initial algebra is G3.noinit's second result, K5's, `parityNoMember`. -/
 def noInitialObject : Prop := ∀ I : CaseSort natSignature.Base, ¬ IsInitialType I
 
 /-- **`P` holds of at least `m` distinct terms** (support; ledger G3.PM), a fibre size in
@@ -990,19 +1002,23 @@ def canonicalGridFormWellDefined : Prop :=
 
 /-! ## Item 7: parity is no fold -/
 
-/-- **The closed value `a = inl ⋆` of `2`** (support; ledger G3.noinit; DG record 7283809000 l. 40,
-"2 := 1 + 1, whose closed values the records write a and b"). -/
+/-- **The closed value `a = inl ⋆` of `2`** (support; ledger G3.noinit, the initial algebra, IK's
+K5; DG record 7283809000 l. 40, "2 := 1 + 1, whose closed values the records write a and b"). -/
 def valueA : Term signature := inlTerm unitTerm
 
-/-- **The closed value `b = inr ⋆` of `2`** (support; ledger G3.noinit). -/
+/-- **The closed value `b = inr ⋆` of `2`** (support; ledger G3.noinit, the initial algebra, IK's
+K5). -/
 def valueB : Term signature := inrTerm unitTerm
 
-/-- **The graph of parity** `n ↦ a` for even `n`, `b` for odd `n` (support; ledger G3.noinit; IK
-report l. 103: "For (2, a, not), the mediating map would be parity"). -/
+/-- **The graph of parity** `n ↦ a` for even `n`, `b` for odd `n` (support; ledger G3.noinit, the
+initial algebra, IK's K5; IK report l. 103: "For (2, a, not), the mediating map would be
+parity"). -/
 def parityGraph (x y : Term signature) : Prop :=
   ∃ n, x = numeral n ∧ y = if n % 2 = 0 then valueA else valueB
 
-/-- **Parity is no fold: no member of `⊢ N^⊥, 2` computes it** (target; ledger G3.noinit; IK report
+/-- **Parity is no fold: no member of `⊢ N^⊥, 2` computes it** (target; ledger G3.noinit, its second
+result, the initial *algebra*, IK's K5: `[z, s] : 1 + N → N` is no initial algebra, the mediating
+map to `(2, a, not)` failing; not the initial object, which is K3's, `noInitialObject`; IK report
 §1.8, K5.1, ll. 404–407: "Suppose h ∈ M_c^N(N, 2) and h∘[z, s] ≃_c [a, not]∘(1+h). By S, h̄(0) = a
 and h̄(n+1) = not h̄(n), so h̄ is parity. But h̄ is eventually constant (A2). Contradiction"; ll.
 409–412: "The failure persists among all members, read as relations … So no member is the mediator";

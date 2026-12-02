@@ -9,7 +9,10 @@
 #   results: G0.lemmaB, G0.copoints, G0.members, G0.biorth, G0.exhaustive; G0.DDc, the
 #   user's requirement that D = D_c on the admissible wired-cut domain; and G0.roles, the
 #   role swaps of the transported sequent convention that the review of #474 asked for)
-#   and L.hMGU, L.encoding (Lean-only); `-` for a helper;
+#   and L.hMGU, L.encoding (Lean-only); `-` for a helper; G3.noinit holds two results,
+#   the initial object (IK's K3: Naturals.noInitialObject, Naturals.IsInitialType) and the
+#   initial algebra (IK's K5: Naturals.parityNoMember, Naturals.valueA, Naturals.valueB,
+#   Naturals.parityGraph);
 # given: the supplied ids a generated or target row rests on (`S0.*` is the family);
 # records: #58 comment ids; lean: target (stated, not proved), proved or hand.
 declaration	module	scope	kind	item	given	records	lean
