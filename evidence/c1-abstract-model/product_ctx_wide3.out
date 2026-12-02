@@ -1,0 +1,20 @@
+2x2 -> 2: 37 star relations, 9880 families of at most 3 stars; pattern windows 37, of which rectangles 30
+  sequential contexts: 10251 (distinct actions 9901); with product contexts: 19414 (distinct actions 10197)
+  classes: sequential 5915; sequential and product 6065; capped hitting on rectangles 5915; capped hitting on all patterns 6065; capped multiset 9843
+  sequential = hitting on rectangles: True
+  sequential and product = hitting on all patterns: True
+  capped multiset refines the product classes: True; equals them: False
+  pairs equal for sequential contexts and separated by a product context: 334; a smallest:
+    {ll>l, ll>r} + {ll>r, lr>r}   against   {ll>l, lr>r} + {ll>r} + {ll>r}
+    windows that are not rectangles and tell them apart: {ll>l, lr>r}; {ll>l, lr>r, rl>l, rr>r}
+  well-split families: 532; product contexts separate two that sequential contexts do not: False
+2 -> 2x2: 37 star relations, 9880 families of at most 3 stars; pattern windows 37, of which rectangles 30
+  sequential contexts: 10547 (distinct actions 9901); with product contexts: 13382 (distinct actions 10136)
+  classes: sequential 5915; sequential and product 6065; capped hitting on rectangles 5915; capped hitting on all patterns 6065; capped multiset 9843
+  sequential = hitting on rectangles: True
+  sequential and product = hitting on all patterns: True
+  capped multiset refines the product classes: True; equals them: False
+  pairs equal for sequential contexts and separated by a product context: 334; a smallest:
+    {l>ll, l>lr} + {l>lr, r>lr}   against   {l>ll, r>lr} + {l>lr} + {l>lr}
+    windows that are not rectangles and tell them apart: {l>ll, l>rl, r>lr, r>rr}; {l>ll, r>lr}
+  well-split families: 138; product contexts separate two that sequential contexts do not: False

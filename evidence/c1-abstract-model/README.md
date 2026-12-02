@@ -72,6 +72,16 @@ Write `n_F(z)` for the number of stars of `F` that have a pair in the pattern `z
 ## `wide` mode
 `python3 -I evidence/c1-abstract-model/product_ctx.py wide [n]` runs `2 × 2 → 2` and `2 → 2 × 2` with families of at most `n` stars and one-star contexts. With `n = 2` (`product_ctx_wide.out`) all 741 families are already distinct under every invariant, so that run confirms the two equalities and separates nothing.
 
+With `n = 3` (`product_ctx_wide3.out`, about twenty minutes), there are 30 rectangles among the 37 patterns of `A × B`:
+
+| Arrows | Families of at most 3 stars | Classes, sequential contexts | Classes, with product contexts | Capped hitting on rectangles | Capped hitting on all patterns of `A × B` | Capped branch multisets |
+|---|---|---|---|---|---|---|
+| `2 × 2 → 2` | 9,880 | 5,915 | 6,065 | 5,915 | 6,065 | 9,843 |
+| `2 → 2 × 2` | 9,880 | 5,915 | 6,065 | 5,915 | 6,065 | 9,843 |
+
+- **Both equalities hold again:** sequential contexts give the capped hitting function on rectangles, and product contexts give it on all patterns.
+- **334 pairs of families are separated** by product contexts and not by sequential ones, at each of the two types. No two well-split families are.
+
 ## Limits
 - Small sorts, at most three stars, and context pieces of at most two stars.
 - No typing, and no execution: a composite is its multiset of joined relations.
