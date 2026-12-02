@@ -85,6 +85,7 @@ import Experiments.CaseTyped.Naturals.NormalisationCalibration
 import Experiments.CaseTyped.Naturals.Composition
 import Experiments.CaseTyped.Naturals.Exactness
 import Experiments.CaseTyped.Naturals.SplitLemma
+import Experiments.CaseTyped.Naturals.Linearisation
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
