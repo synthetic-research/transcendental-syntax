@@ -36,6 +36,25 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
   (`composite_totalFunction_iff_reachable`): `R_E` is a total function on `V_Γ`
   (`ArrowRelTotalFunction`) iff `ReachablyTotal p M` and `ReachablyFunctional p M`
   (`composite_functional_iff_reachablyFunctional`, #516).
+- *The extensional repair* (`exists_caseArrow_compositeRel_iff`): some case-defined arrow
+  `f : Γ → B` has `R_f = R_M ∘ R_p` iff `ReachablyTotal p M` and `ReachablyFunctional p M`. This is
+  an equality of relations. `ContextOK` is not a hypothesis, and nothing is asked of `M` but its
+  relation.
+- *By explicit ground-table realisation* (`caseArrow_groundSplit_reachable`,
+  `exists_caseArrow_groundSplit_reachable`): for any map `u` of terms that sends each closed value
+  of `Γ` to an output it reaches, #495's ground split over `V_Γ`, `groundSplit (genValues Γ) u`, is
+  a case-defined arrow with relation `R_M ∘ R_p`, by #498's realisation of a function as a ground
+  table (`caseArrow_groundSplit_values`); such a map exists by #498's finite choice
+  (`exists_fun_of_forall_mem`). No second realisation is added.
+- *The repaired arrow against the composites* (`composite_equivC_repair_iff_contextOK`): for a
+  per-star arrow `M` with a star, every composite `E` and every case-defined `f` with
+  `R_f = R_M ∘ R_p`, `R_E = R_f`, an equality of relations, whether or not `ContextOK` holds; and
+  `E ≃_c f` iff `ContextOK p M`, by #516 (`composite_equivC_caseArrow_iff`) one way and #510 with
+  D1-b the other. So where `ContextOK` fails the repaired arrow has the composites' relation and is
+  `≃_c` to none of them.
+- *The theorem, packaged* (`extensionalRepair`): with principal unifiers a composite exists; the
+  repair's iff; and for every composite, exhaustiveness, functionality, and the comparison with
+  every repaired arrow. `HMGU` is a hypothesis of the composite's existence only.
 
 **Source contract.**
 - The review of #516, item 6: "Next: separate the two repairs (HD4e/f, #510 P3). Define reachable
@@ -55,6 +74,12 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
 **What is not claimed.**
 - That an exhaustive composite is a member, R_c-shaped, or `≃_c` to anything: membership is
   `ContextOK` (#516, `composite_arrowSequent_iff_contextOK`).
+- That the repaired arrow is `≃_c` or literally equal to a composite, or that a composite is a
+  case-defined arrow: the repair is by relation. Nor that the repaired arrow is unique as a
+  constellation: any two are `≃_c` (D1-b), and the ground table depends on the chosen map only
+  through its values on `V_Γ`.
+- That the repair is an operation on arrows that composes, a functor, or a quotient of the
+  composites: it keeps no occurrence of the composite (the calibration).
 - That `ReachablyTotal` or `ReachablyFunctional` is a test, a pole, a typing judgement or an
   internal contextual judgement; dependent formation, comprehension, or descent of dependent types.
   No closure of C3 or B1.5.
@@ -68,31 +93,48 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
   quantifies the pairs of `R_p`, takes none. For a case-defined `p` the two readings agree
   (`reachablyTotal_iff_forall_reached`).
 - *Per execution*: each statement about a composite is about one composite, with every
-  representative behind it.
+  representative behind it, and the existence of a composite is a separate clause, under `HMGU`.
 - *Hypotheses*: the setting is #516's, a case-defined `p` and a per-star arrow `M` with a star;
   a statement that reads the relations only asks nothing of `M`.
+- *"A case-defined arrow with the composite relation"* is
+  `∃ f, CaseArrow κ g b f ∧ ∀ γ z, R_f γ z ↔ ∃ y, R_p γ y ∧ R_M y z`, the relation `R_M ∘ R_p`
+  written out, as #516 writes a composite's.
+- *The ground table* is `CaseTyped.Realisation`'s `groundSplit` over `genValues Γ`, with a map of
+  terms for its outputs, as `CaseTyped.ArrowCategory` realises a function (#498): `Γ`'s closed
+  values in `genValues`' order, one closed star each.
 
 **Choice.** `Classical.choice` is used by `reachablyTotal_iff_forall_reached` and
-`reachablyTotal_of_contextOK`, through IC6 (the totality of `R_p`), and by
-`composite_exhaustiveAt_iff_reachablyTotal` and `composite_totalFunction_iff_reachable`, through
-`CaseTyped.Composition` (`composite_perStarArrows`). `ReachablyTotal` uses none.
+`reachablyTotal_of_contextOK`, through IC6 (the totality of `R_p`); by
+`composite_exhaustiveAt_iff_reachablyTotal`, `composite_totalFunction_iff_reachable`,
+`composite_equivC_repair_iff_contextOK` and `extensionalRepair`, through `CaseTyped.Composition`
+(`composite_perStarArrows`), #510, #516 and D1-b; and by `caseArrow_groundSplit_reachable`,
+`exists_caseArrow_groundSplit_reachable` and `exists_caseArrow_compositeRel_iff`, through IC6 (the
+ground table's membership, and `R_f`'s totality) and #498's finite choice of the table's outputs.
+`ReachablyTotal` uses none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `composite_exhaustiveAt_iff_reachablyTotal` and
-`composite_totalFunction_iff_reachable` (G1.comp, given S0.*, S1.wire), with the HD4 record.
-Support: `ReachablyTotal`, `reachablyTotal_iff_forall_reached` and `reachablyTotal_of_contextOK`
-(S0.sequent, with the HD4 record). Supplied here: nothing.
+`composite_totalFunction_iff_reachable` (G1.comp, given S0.*, S1.wire);
+`caseArrow_groundSplit_reachable`, `exists_caseArrow_groundSplit_reachable` and
+`exists_caseArrow_compositeRel_iff` (G1.cmor, given S0.*); `composite_equivC_repair_iff_contextOK`
+(G1.D4, given S0.*, S1.wire); and `extensionalRepair` (G1.D4, given S0.*, S1.wire, L.hMGU); with the
+HD4 record. Support: `ReachablyTotal`, `reachablyTotal_iff_forall_reached` and
+`reachablyTotal_of_contextOK` (S0.sequent, with the HD4 record). Supplied here: nothing.
 
 **Imports.** `CaseTyped.ContextDeterminacy`, for #516 (`ReachablyFunctional`,
-`composite_functional_iff_reachablyFunctional`); `CaseTyped.ArrowCategory`, for #498's realisation
-of a function as a ground table. Through them `CaseTyped.ContextComposition` (#510),
+`composite_functional_iff_reachablyFunctional`, `composite_equivC_caseArrow_iff`);
+`CaseTyped.ArrowCategory`, for #498's realisation of a function as a ground table
+(`caseArrow_groundSplit_values`, `exists_fun_of_forall_mem`, `caseArrow_arrowTyping_iff`,
+`arrowLocation_arrowTyping`). Through them `CaseTyped.ContextComposition` (#510:
+`composite_rcShaped_exhaustive_iff_contextOK`, `contextComposition`),
 `CaseTyped.ContextSpecialization` (`ContextOK`), `CaseTyped.AnchoredProbes`
 (`exists_starJointRel_of_admitsInput`), `CaseTyped.Composition` (`composite_perStarArrows`),
-`CaseTyped.DeterminacyCriterion` (`caseArrow_functional`, `arrowSequent_iff_exhaustiveAt`,
-`ArrowRelTotalFunction`), `CaseTyped.JointRelations` (`jointRel_singleton_iff`),
-`CaseTyped.ArrowRelations` (`isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`),
-`CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`) and `CaseTyped.ArrowPlacement`
-(`perStarArrow_of_rcShaped`, `arrowShape_of_rcShaped`). It imports no calibration module;
-`CaseTyped.ContextRepairCalibration` imports it, and no other module does.
+`CaseTyped.Realisation` (`groundSplit`), `CaseTyped.DeterminacyCriterion` (`caseArrow_functional`,
+`arrowSequent_iff_exhaustiveAt`, `ArrowRelTotalFunction`), `CaseTyped.JointRelations`
+(`jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b's `equivC_iff_arrowRel`,
+`isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`), `CaseTyped.PointBiorthogonals` (`genValues`,
+`mem_genValues_iff`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`) and
+`CaseTyped.ArrowPlacement` (`perStarArrow_of_rcShaped`, `arrowShape_of_rcShaped`). It imports no
+calibration module; `CaseTyped.ContextRepairCalibration` imports it, and no other module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -213,5 +255,208 @@ theorem composite_totalFunction_iff_reachable (hg : κ g = some G) (ha : κ a = 
     (composite_functional_iff_reachablyFunctional hg ha hb hp hM hMne hE)
 
 end Totality
+
+/-! ## The extensional repair: a case-defined arrow with the composite relation
+
+The review of #516, item 6: "prove that totality + ReachablyFunctional iff existence of a CaseArrow
+with the same composite RELATION, by explicit ground-table realization. This is an extensional
+repair, not EquivC to the raw composite when ContextOK fails". The ground table is #495's ground
+split over `V_Γ` with closed outputs, which #498 proves a case-defined arrow
+(`caseArrow_groundSplit_values`); no second realisation is built. The first three statements read
+the relations `R_p` and `R_M` only, so they ask nothing of `M`. -/
+
+section Repair
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+
+/-- **The ground table of a choice of reachable outputs is a case-defined arrow with the composite
+relation** (generated; ledger G1.cmor, given S0.*; the review of #516, item 6: "by explicit
+ground-table realization"; TFb report l. 127, "every function is a ground split"): for a
+case-defined `p : Γ → A`, a candidate `M` at `A → B` that is reachably functional, and a map `u` of
+terms that sends each closed value `γ` of `Γ` to an output that `γ` reaches (`(γ, y)` in `R_p` and
+`(y, u γ)` in `R_M`, for some `y`), the ground split `{[+i(γ), −o(u γ)] : γ ∈ V_Γ}`
+(`groundSplit (genValues Γ) u`) is a case-defined arrow `Γ → B`, and its relation is `R_M ∘ R_p`.
+This is an equality of relations. The table is #498's (`caseArrow_groundSplit_values`): each `u γ`
+is a closed value of `B` (`isValue_of_arrowRel`), so the split is R_c-shaped, determinate and
+exhaustive; it relates `γ` to `u γ` alone, which is the one output that `γ` reaches, `R_p` being
+functional (`caseArrow_functional`) and `M` reachably functional. Nothing is asked of `M` but its
+relation: no arrow shape, typing, finite support, star or `ContextOK`. -/
+theorem caseArrow_groundSplit_reachable (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hrf : ReachablyFunctional κ g a b p M)
+    {u : Term signature → Term signature}
+    (hu : ∀ γ, IsValue genSignature G γ → ∃ y,
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y (u γ)) :
+    CaseArrow κ g b (groundSplit (genValues G) u) ∧
+      ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+          (groundSplit (genValues G) u) γ z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z := by
+  have hfun := (caseArrow_functional hg ha hp).2.2
+  obtain ⟨hcase, hrel⟩ := caseArrow_groundSplit_values (A := G) (B := B) (u := u) fun γ hγ =>
+    let ⟨_, _, hyz⟩ := hu γ hγ
+    (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+      (arrowLocation_sortAt_output.trans hb) hyz).2
+  rw [← arrowLocation_arrowTyping hg hb] at hrel
+  refine ⟨(caseArrow_arrowTyping_iff hg hb).mpr hcase, fun γ z => (hrel γ z).trans ⟨?_, ?_⟩⟩
+  · rintro ⟨hγ, rfl⟩
+    exact hu γ hγ
+  · rintro ⟨y, hpy, hyz⟩
+    have hγ := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) hpy).1
+    obtain ⟨y', hpy', hyu⟩ := hu γ hγ
+    rw [hfun γ y' y hpy' hpy] at hyu
+    exact ⟨hγ, hrf γ y z (u γ) hpy hyz hyu⟩
+
+/-- **A reachably total, reachably functional context has a ground table** (generated; ledger
+G1.cmor, given S0.*; the review of #516, item 6): for a case-defined `p : Γ → A` and a candidate `M`
+at `A → B` with `ReachablyTotal p M` and `ReachablyFunctional p M`, some map `u` of terms sends
+each closed value of `Γ` to an output it reaches, and its ground split over `V_Γ` is a case-defined
+arrow with relation `R_M ∘ R_p` (`caseArrow_groundSplit_reachable`). The map is read off the
+relation by #498's finite choice over `genValues Γ` (`exists_fun_of_forall_mem`): the library's
+terms have no decidable equality, so this uses `Classical.choice`. -/
+theorem exists_caseArrow_groundSplit_reachable (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hrt : ReachablyTotal κ g a b G p M)
+    (hrf : ReachablyFunctional κ g a b p M) :
+    ∃ u : Term signature → Term signature,
+      (∀ γ, IsValue genSignature G γ → ∃ y,
+        ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y (u γ)) ∧
+      CaseArrow κ g b (groundSplit (genValues G) u) ∧
+      ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+          (groundSplit (genValues G) u) γ z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z := by
+  obtain ⟨u, hu⟩ := exists_fun_of_forall_mem (l := genValues G)
+    (P := fun γ z => ∃ y,
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z)
+    fun γ hγ => let ⟨y, z, hpy, hyz⟩ := hrt γ (mem_genValues_iff.mp hγ); ⟨z, y, hpy, hyz⟩
+  have hu' : ∀ γ, IsValue genSignature G γ → ∃ y,
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y (u γ) :=
+    fun γ hγ => hu γ (mem_genValues_iff.mpr hγ)
+  exact ⟨u, hu', caseArrow_groundSplit_reachable hg ha hb hp hrf hu'⟩
+
+/-- **The extensional repair: a case-defined arrow has the composite relation iff the context is
+reachably total and reachably functional** (generated; ledger G1.cmor, given S0.*; the review of
+#516, item 6: "prove that totality + ReachablyFunctional iff existence of a CaseArrow with the same
+composite RELATION, by explicit ground-table realization"; the review of #510, P3; HD4e, l. 31: "a
+separate extensional repair can exist even though ContextOK fails"): for a case-defined
+`p : Γ → A` between generated types and a candidate `M` at `A → B`, some case-defined arrow
+`f : Γ → B` has `R_f = R_M ∘ R_p` iff `ReachablyTotal p M` and `ReachablyFunctional p M`.
+- (⇒) `R_f` is total, a member being exhaustive (IC6), and functional (`caseArrow_functional`).
+- (⇐) the ground table of the function (`exists_caseArrow_groundSplit_reachable`).
+
+The equality is of relations. `ContextOK` is not a hypothesis, and nothing is asked of `M`: the
+statement reads `R_M` only. It is not `≃_c` to a composite: for a per-star `M` with a star, the
+arrow `f` is `≃_c` to a composite of `p` then `M` only where `ContextOK p M` holds as well
+(`composite_equivC_repair_iff_contextOK`, from #516). -/
+theorem exists_caseArrow_compositeRel_iff (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) :
+    (∃ f, CaseArrow κ g b f ∧
+        ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z ↔
+          ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+            ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z) ↔
+      ReachablyTotal κ g a b G p M ∧ ReachablyFunctional κ g a b p M := by
+  constructor
+  · rintro ⟨f, hf, hrel⟩
+    have hfrc := hf.1.toRcShaped
+    refine ⟨fun γ hγ => ?_, fun γ y z z' hpy hz hz' =>
+      (caseArrow_functional hg hb hf).2.2 γ z z' ((hrel γ z).mpr ⟨y, hpy, hz⟩)
+        ((hrel γ z').mpr ⟨y, hpy, hz'⟩)⟩
+    obtain ⟨z, hz⟩ := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hg hb hfrc)).mp
+      ((arrowSequent_iff_exhaustiveAt hg hb hfrc).mp hf.2) γ hγ
+    obtain ⟨y, hpy, hyz⟩ := (hrel γ z).mp hz
+    exact ⟨y, z, hpy, hyz⟩
+  · rintro ⟨hrt, hrf⟩
+    obtain ⟨u, -, hcase, hrel⟩ := exists_caseArrow_groundSplit_reachable hg ha hb hp hrt hrf
+    exact ⟨_, hcase, hrel⟩
+
+/-- **The repaired arrow against a composite: one relation always, `≃_c` iff `ContextOK`**
+(generated; ledger G1.D4, given S0.*, S1.wire; the review of #516, item 6: "This is an extensional
+repair, not EquivC to the raw composite when ContextOK fails (#516 now proves that impossible)"):
+for a case-defined `p : Γ → A`, a per-star arrow `M : A → B` with a star, every composite `E` of
+`p` then `M`, and every case-defined arrow `f : Γ → B` with `R_f = R_M ∘ R_p`:
+- *equality of relations*: `R_E = R_f`, whether or not `ContextOK` holds, `R_E` being `R_M ∘ R_p`
+  (#503, `composite_perStarArrows`);
+- *`≃_c`*: `E ≃_c f` iff `ContextOK p M`. (⇒) a composite `≃_c` to a case-defined arrow forces
+  `ContextOK` (#516, `composite_equivC_caseArrow_iff`). (⇐) under `ContextOK` the composite is
+  R_c-shaped (#510), so D1-b reads `≃_c` off the relations (`equivC_iff_arrowRel`).
+
+So the repair is by relation: where `ContextOK` fails, `f` and `E` have one relation and are not
+`≃_c`. No literal equality is claimed in either case. -/
+theorem composite_equivC_repair_iff_contextOK (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    (hMne : ∃ j, (M j).isSome = true) {E : RawConstellation signature}
+    (hE : CompositeExecution a p M E) {f : RawConstellation signature}
+    (hf : CaseArrow κ g b f)
+    (hrel : ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z ↔
+      ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z) :
+    (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z ↔
+        ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z) ∧
+      (EquivC (arrowLocation κ g b) E f ↔ ContextOK κ g a b p M) := by
+  have hrc := hp.1.toRcShaped
+  obtain ⟨-, hErel, -⟩ := (composite_perStarArrows hg ha hb (perStarArrow_of_rcShaped hg hrc)
+    (exists_occurs_of_rcShaped hrc) hM hMne).2 E hE
+  have hEf : ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z ↔
+      ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z :=
+    fun γ z => (hErel γ z).trans (hrel γ z).symm
+  refine ⟨hEf, fun h =>
+    ((composite_equivC_caseArrow_iff hg ha hb hp hM hMne hE).mp ⟨f, hf, h⟩).1, fun hok => ?_⟩
+  obtain ⟨hErc, -⟩ :=
+    (composite_rcShaped_exhaustive_iff_contextOK hg ha hb hp hM hMne hE).mpr hok
+  exact (equivC_iff_arrowRel SortOracle.gen hg hb hErc hf.1.toRcShaped
+    (exists_occurs_of_rcShaped hErc) (exists_occurs_of_rcShaped hf.1.toRcShaped)).mpr hEf
+
+/-- **The extensional repair, for every composite** (generated; ledger G1.D4, given S0.*, S1.wire,
+L.hMGU; the review of #516, item 6; the review of #510, P3; HD4e, l. 31; HD4f, l. 37: "Do not
+conflate the two repairs"): for a case-defined `p : Γ → A` and a per-star arrow `M : A → B` with a
+star, between generated types,
+- *existence of a composite*: with principal unifiers, a composite of `p` then `M` exists (#510's
+  `contextComposition`);
+- *the repair*: some case-defined arrow `f : Γ → B` has `R_f = R_M ∘ R_p` iff `ReachablyTotal p M`
+  and `ReachablyFunctional p M` (`exists_caseArrow_compositeRel_iff`); `ContextOK` is not asked;
+- for *every* composite `E`:
+  - `E` is exhaustive iff `ReachablyTotal p M`, and `R_E` is functional iff
+    `ReachablyFunctional p M` (`composite_exhaustiveAt_iff_reachablyTotal`, and #516's
+    `composite_functional_iff_reachablyFunctional`);
+  - for every such `f`, `R_E = R_f`, an equality of relations, and `E ≃_c f` iff `ContextOK p M`
+    (`composite_equivC_repair_iff_contextOK`).
+
+`HMGU` is a hypothesis of the composite's existence only, kept apart, so that nothing holds by
+vacuity; the repaired arrow needs none. Two repairs, kept apart: under `ContextOK`, HD4e's
+specialisation and #516's normal form are `≃_c` to the composite; without it, the repaired arrow
+has the composite's relation and nothing more. -/
+theorem extensionalRepair (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
+    (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M) (hMne : ∃ j, (M j).isSome = true) :
+    (HMGU → ∃ E, CompositeExecution a p M E) ∧
+      ((∃ f, CaseArrow κ g b f ∧
+          ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z ↔
+            ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+              ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z) ↔
+        ReachablyTotal κ g a b G p M ∧ ReachablyFunctional κ g a b p M) ∧
+      ∀ E, CompositeExecution a p M E →
+        (ExhaustiveAt genSignature (arrowLocation κ g b) (rootSite 0) G E ↔
+          ReachablyTotal κ g a b G p M) ∧
+        ((∀ γ z z',
+            ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z →
+            ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z' →
+              z = z') ↔ ReachablyFunctional κ g a b p M) ∧
+        ∀ f, CaseArrow κ g b f →
+          (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z ↔
+            ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+              ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z) →
+          (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z ↔
+            ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z) ∧
+          (EquivC (arrowLocation κ g b) E f ↔ ContextOK κ g a b p M) :=
+  ⟨(contextComposition hg ha hb hp hM hMne).1, exists_caseArrow_compositeRel_iff hg ha hb hp,
+    fun _ hE => ⟨composite_exhaustiveAt_iff_reachablyTotal hg ha hb hp hM hMne hE,
+      composite_functional_iff_reachablyFunctional hg ha hb hp hM hMne hE, fun _ hf hrel =>
+        composite_equivC_repair_iff_contextOK hg ha hb hp hM hMne hE hf hrel⟩⟩
+
+end Repair
 
 end TranscendentalSyntax.MLL.CaseTyped
