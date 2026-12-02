@@ -3270,6 +3270,8 @@ CaseTyped.unitGuardSplit_eq_some	Experiments.CaseTyped.ContextNaturalityCalibrat
 CaseTyped.ClassCount.iff_eq_zero	Experiments.CaseTyped.ContextSelected	base	support	S0.psh	-	-	proved
 CaseTyped.exists_occurs_of_contextOK	Experiments.CaseTyped.ContextSelected	base	support	S0.sequent	-	-	proved
 CaseTyped.exists_occurs_or_forall_not_occurs	Experiments.CaseTyped.ContextSelected	base	support	S0.sequent	-	-	proved
+CaseTyped.flatAnchoredClassCount_iff_eq_zero	Experiments.CaseTyped.ContextSelected	base	generated	G1.rel	S0.*,S1.wire	7327471280,7327782545	proved
+CaseTyped.flatAnchoredClassCount_iff_selectedComposite	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
 CaseTyped.not_arrowRel_of_forall_not_occurs	Experiments.CaseTyped.ContextSelected	base	support	S0.sequent	-	-	proved
 CaseTyped.not_arrowSequent_empty	Experiments.CaseTyped.ContextSelected	base	support	S0.sequent	-	-	proved
 CaseTyped.occurs_of_admitsInput	Experiments.CaseTyped.ContextSelected	base	support	S0.sequent	-	-	proved

@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.ContextComposition
 import Experiments.CaseTyped.ContextDeterminacy
+import Experiments.CaseTyped.ContextProbe
 import Experiments.CaseTyped.CutDischarge
 
 /-!
@@ -50,6 +51,11 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   `ContextOK` the candidate has a star (`exists_occurs_of_contextOK`), so the selected composites
   are the composites (`selectedComposite_iff_composite_of_contextOK`), and the theorems of #510
   and #516 that assume `ContextOK` hold of them as they stand.
+- *The flat probe* (`flatAnchoredClassCount_iff_selectedComposite`): at each pair `(γ, y)` of
+  `R_p` and any relocations of a composite, the complete paths of HD4c's flat probe at `γ` form
+  `n` classes iff exactly `n` occurrences of `E` admit `γ`; #514's comparison, which asks `M` a
+  star, for selected composites, which do not. With no star in `M` the flat count is zero at every
+  closed input (`flatAnchoredClassCount_iff_eq_zero`).
 
 **Source contract.**
 - The review of #517 (review 6154361203), item 8: "Integrate #512/#514/#516 with the new per-star
@@ -110,6 +116,8 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
 - *Counts* are `ClassCount` with equality on indices, at the pairs of `R_p`, as #510 states them;
   "zero" is: the count is `n` iff `n = 0`. With no star in `M` the occurrences' count is zero at
   every term `γ`, closed or not.
+- *The flat count's zero* is stated at closed `γ`, where #514's count theorem is; the probe's
+  relocations are any that `CompositeRelocations` admits, not the selected composite's.
 - *The ledger* writes the selection as #512 does: `IsSelectedExecution` is a supplied row (S0.exec),
   so each row that rests on it gives S0.* with S1.wire, and each docstring names it.
 
@@ -596,5 +604,64 @@ theorem selectedComposite_iff_composite_of_contextOK (hg : κ g = some G) (ha : 
   selectedComposite_iff_composite hg hp hM (exists_occurs_of_contextOK hg ha hp hok) E
 
 end Determinacy
+
+/-! ## The flat probe
+
+#514's comparison of the flat count with the composites (`flatAnchoredClassCount_iff_composite`)
+asks `M` a star, as the composites do. The count itself does not
+(`flatAnchoredClassCount_iff_classCount`): for every per-star `M`, the complete paths of the flat
+probe at `γ` number the stars of `M` that admit `p(γ)`. So it agrees with the count of every
+selected composite, with or without a star in `M`; and with none it is zero at every closed input,
+a complete path asking a vertex at a star of `M` (HD4c, l. 21: "for empty M anchoring rejects
+incomplete paths"). -/
+
+section Probe
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+  {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The flat probe counts what every selected composite's admitting occurrences count**
+(generated; ledger G1.comp, given S0.*, S1.wire, with the supplied selection `IsSelectedExecution`
+(S0.exec); the review of #514, item 7: "extend flat count … to selected composites including empty
+M at inhabited sorts"; the review of #516, item 7): for a case-defined `p : Γ → A`, a per-star
+arrow `M : A → B`, with or without a star, any relocations of a composite, every selected composite
+`E`, and `(γ, y)` in `R_p`, the classes of complete paths of the flat probe at `γ` number `n` iff
+exactly `n` occurrences of `E` admit `γ`. Both number the stars of `M` that admit `y`: #514's
+count, which asks `M` no star (`flatAnchoredClassCount_iff_classCount`), and this module's
+(`selectedComposite_admitsInput_count`). The probe's relocations are any, not those of `E`. The
+probe is an interaction of `γ`, `p`, the wire and `M` in one diagram under `D_c`; the selected
+composite is a selected execution of the cut, its occurrences read afterwards. -/
+theorem flatAnchoredClassCount_iff_selectedComposite (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hρ : CompositeRelocations ρ₀ ρ₁) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) {E : RawConstellation signature}
+    (hE : SelectedCompositeExecution a p M E) {γ y : Term signature}
+    (hpy : ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y) (n : Nat) :
+    FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ n ↔
+      ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ) Eq n :=
+  (flatAnchoredClassCount_iff_classCount hg ha hb hρ hp hM hpy n).trans
+    (selectedComposite_admitsInput_count hg ha hb hp hM hE hpy n).1.symm
+
+/-- **With no star in `M`, the flat probe has no complete path at any closed input** (generated;
+ledger G1.rel, given S0.*, S1.wire; the review of #514, item 5: "Add explicit empty … zero-count
+fixtures"; HD4c, issuecomment-7327782545, l. 21: "for empty M anchoring rejects incomplete
+paths"): for a case-defined `p : Γ → A`, a per-star arrow `M : A → B` with no star, any relocations
+of a composite, and every closed value `γ` of `Γ`, the classes of complete paths of the flat probe
+at `γ` number `n` iff `n = 0`. `p` is total (IC6), so `γ` has its `y = p(γ)`; #514's count is the
+count of the stars of `M` that admit `y` (`flatAnchoredClassCount_iff_classCount`), and there is
+none. No selected composite enters: the statement is about the probe, and by
+`flatAnchoredClassCount_iff_selectedComposite` it is also the count of every selected composite. -/
+theorem flatAnchoredClassCount_iff_eq_zero (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hρ : CompositeRelocations ρ₀ ρ₁) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) (hM₀ : ∀ j, ¬ Occurs M j) {γ : Term signature}
+    (hγ : IsValue genSignature G γ) (n : Nat) :
+    FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ n ↔ n = 0 := by
+  have hrc := hp.1.toRcShaped
+  obtain ⟨y, hpy⟩ := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hg ha hrc)).mp
+    ((arrowSequent_iff_exhaustiveAt hg ha hrc).mp hp.2) γ hγ
+  exact (flatAnchoredClassCount_iff_classCount hg ha hb hρ hp hM hpy n).trans
+    (ClassCount.iff_eq_zero (fun k h => hM₀ k (occurs_of_admitsInput h)) n)
+
+end Probe
 
 end TranscendentalSyntax.MLL.CaseTyped
