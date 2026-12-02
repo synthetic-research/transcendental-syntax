@@ -163,7 +163,8 @@ and `calPairing_etaFails`, the regression `calPairing_sameVariables`, and
 `exhaustiveAt_iff_arrowRel`), `CaseTyped.Realisation` (#495's `groundSplit`,
 `rcShaped_groundSplit`, `arrowRel_groundSplit_iff`), `CaseTyped.Composition` (#503's
 `composite_perStarArrows`, `idArrow_apply`), `CaseTyped.Members` (D1-a,
-`rcShaped_of_arrowSequent`) and `CaseTyped.ProductExecutions` (`diagCtx`).
+`rcShaped_of_arrowSequent`) and `CaseTyped.ProductExecutions` (`diagCtx`, and the projections
+`projArrow`, `projSort` and `arrowRel_projArrow`).
 `CaseTyped.LiteralCalibration`, for `calSplitIdentity` and `not_unifiable_inl_inr`.
 `CaseTyped.ProvenanceCalibration`, for a ground split's star relation
 (`starJointRel_groundSplit_iff`), and through it `CaseTyped.CompositionCalibration` (`calEtaTwo`).

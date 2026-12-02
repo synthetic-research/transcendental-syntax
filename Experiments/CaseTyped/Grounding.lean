@@ -71,6 +71,10 @@ when it has a sorted ground solution. RIT (F2) and the tree lemma (F3) build on 
   `InTWith.subst` (substituting terms of the right sorts keeps a term in its language), which moved
   here from `CaseTyped.RelationalInvariance` with it: its proof rests on this module's
   `subst_unitTerm`, `subst_pairTerm` and `subst_baseTerm`, and eight later modules use it.
+- *Moved in*, after the review of #519 (item 7: "Move hasVar_pairTerm to Grounding/term support"):
+  the variables of `pair(u, v)` are those of `u` and of `v` (`hasVar_pairTerm`), from
+  `CaseTyped.ProductPairing`, its statement unchanged, beside `subst_pairTerm` and the variables of
+  a constructor's arguments (`hasVar_argsTerm`, `exists_hasVar_of_argsTerm`). No choice.
 
 **The hypotheses of each direction.**
 - (⇐): none. No typing, sorting, Z2, `BasesInhabited` or `HMGU`.

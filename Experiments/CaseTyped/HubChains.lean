@@ -29,6 +29,13 @@ chains, read here once for all.
   stars that variants keep holds of every star of every execution at its key, the key injective
   (`HubChain.execution_keys`); the splits of an execution with one input are well-shaped when the
   guards of distinct keys do not unify (`splitsWellShaped_of_inputs`).
+- *Output variables in the input, star by star* (`OutputVarsInInput`, kept by variants,
+  `OutputVarsInInput.variant`): the variables of a star's `−o` payloads occur in its `+i`
+  payloads, B19's determinacy read at two sites of one star. The output star of a line has the
+  property when its input comes from the hub and its output from the first star, the first star's
+  output variables lie in its right port's payload, and the hub's left port's variables lie in its
+  free payload (`HubChain.Line.outputVarsInInput`). Moved here from `CaseTyped.ProductPairing`,
+  their statements unchanged (the review of #519, item 7).
 - *The two constructors*: `upChain`, for `hub ⊎ K ⊎ Φ` with `Φ` an `UpArrow` (an input at the
   cut's second address, once in each star, its other site rays elsewhere), and `downChain`, for
   `Φ ⊎ K ⊎ hub` with `Φ` a `DownArrow`; with their cut unions' rays, ports, free rays, supports
@@ -45,7 +52,8 @@ for the `⅋` form.
 
 **What is not claimed.** Nothing about the `×` form's laws: this is a layer. Hubs with more rays,
 or chains of more slots, are not treated; `CaseTyped.CopyLaw`'s one-cut and two-copy chains stay
-its own.
+its own. That `OutputVarsInInput` is determinacy: on a typed star at the arrows' sites it is, by
+`CaseTyped.LiteralCopyLaw`'s `determinate_iff_outputs`, which this module does not import.
 
 **Choices made here.**
 - *One generic three-slot layer*, rather than four separate treatments: the review of #493 (§5)
@@ -55,22 +63,33 @@ its own.
   (`HubChain.execution_keys`), and *an execution is built* with partial keys, by cases on the
   solvability of each key (`HubChain.exists_execution`), since `(f × f) ∘ Diag_A` has unsolvable
   keys, the off-diagonal pairs.
+- *`OutputVarsInInput` is owned here for now* (the review of #519, item 7: "OutputVarsInInput and
+  variant to a common payload/determinacy owner, generic HubChain.Line lemma to HubChains"): the
+  line's lemma is stated with it, and this module is the lowest that uses it. Its owner by subject
+  would be the determinacy criterion's module, which other work is editing, and which this module
+  does not import.
 
 **Choice.** The output stars (through Gate 0's `outputStar`), the executions and their keys
 (`Classical.choose`), the chains `upChain` and `downChain`, their port and free-ray lemmas and
 sorted contexts (through `CaseTyped.ChainExecutions`' site chains), `SiteChain.outputRay_of_free`
-and `splitsWellShaped_of_inputs` use `Classical.choice`. The lines, keys and solvability lemmas,
-the cut unions' rays, supports and slots, the hubs, `UpArrow` and `DownArrow` use none.
+and `splitsWellShaped_of_inputs` use `Classical.choice`, and so does
+`HubChain.Line.outputVarsInInput`, through the output star. The lines, keys and solvability
+lemmas, the cut unions' rays, supports and slots, the hubs, `UpArrow` and `DownArrow`,
+`OutputVarsInInput` and `OutputVarsInInput.variant` use none.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing. Support rows
-(S0.exec; the sorted contexts S0.universe, the splits S0.H3c, the hubs S1.syntax), proved; the
-structures `HubChain`, `HubChain.Line`, `UpArrow` and `DownArrow` share their rows with their
-fields and namespaces.
+(S0.exec; the sorted contexts S0.universe, the splits S0.H3c, the hubs S1.syntax;
+`OutputVarsInInput` and `OutputVarsInInput.variant` S0.sequent), proved; the structures `HubChain`,
+`HubChain.Line`, `UpArrow` and `DownArrow` share their rows with their fields and namespaces,
+`HubChain.Line.outputVarsInInput` among them.
 
 **Imports.** `CaseTyped.JointRelations`, for the joint shapes and relations (`StarShape`,
 `StarJointRel`, `JointShape`); `CaseTyped.CopyLawExecutions`, for the cut unions' layout
 (`cutUnion_rayRef`), and through it `CaseTyped.ChainExecutions` (`SiteChain`, `principal_unscoped`,
-`exists_chainDiagram`, the principal sorted contexts).
+`exists_chainDiagram`, the principal sorted contexts), `CaseTyped.ErasureInvariance`
+(`exists_of_hasVar_rename`) and `CaseTyped.RelationalInvariance`
+(`exists_hasVar_of_hasVar_subst`). The main library's `TranscendentalSyntax.FreeTermLifts`, for
+`FreeTermLifts.hasVar_subst`, the variables of a substituted term, in the line's lemma.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

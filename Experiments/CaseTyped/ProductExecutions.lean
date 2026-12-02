@@ -10,7 +10,11 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module proves what D-5's `×` form needs of its
 constructions, for every execution, every principal unifier and every `f × f`, and the target
 `copyLawProductExecutions`, in the order that the review of #493 sets (§2: "expose intermediate
-adequacy as separate lemmas ... Prove existence/adequacy before the iff").
+adequacy as separate lemmas ... Prove existence/adequacy before the iff"). After the review of #519
+(item 7) it also holds the general forms that `f × g` and the pairing by execution
+(`CaseTyped.ProductPairing`) share with the `×` form: the joint refinement of two operands with
+their own locations and output sorts, the diagonal-in cut at any output site, and the projections
+at the arrows' placement. The `×` form's lemmas are their instances, their statements unchanged.
 
 **What it proves.** For a non-empty R_c-shaped `f : A → B` between sorts with inhabitants:
 - *`f ∘ π_j`* (`projCut`, an upstream hub chain, `projChain`): every execution, for every
@@ -26,6 +30,10 @@ adequacy as separate lemmas ... Prove existence/adequacy before the iff").
   (`IsJointRefinement` reads the pairs; the diagonal restriction is later), and the joint relation
   is the pairs of tuples with one input (`jointRefinement_jointRel_iff`); the unifier's scopes are
   read through the unscoped principal family (`jointAt`, `jointAt_principal`, `jointAt_ctx`).
+  These are the one-location cases of *the joint refinement of two operands, each with its own
+  location and output sort*, `o₁ : τ₁` and `o₂ : τ₂` into `o' : τ₁ × τ₂`
+  (`jointStar_typed_of_ctx_two`, `starJointRel_jointStar_iff_two`, `jointRefinement_star_two`,
+  `jointRefinement_jointRel_iff_two`, `jointRefinement_universe_two`), which `f × g` needs.
 - *`f × f` exists* under `HMGU` (`exists_jointRefinement`, `exists_prodTwice`), and every `f × f`
   has the relation `{(pair(c, d), pair(e₁, e₂)) : (c, e₁), (d, e₂) ∈ R_f}`
   (`prodTwice_execution`).
@@ -34,42 +42,85 @@ adequacy as separate lemmas ... Prove existence/adequacy before the iff").
 - *`(f × f) ∘ Diag_A`* (`diagInCut`, an upstream hub chain over `F`): every execution has the
   joint shape and `F`'s relation restricted to the diagonal (`diagIn_execution`), its cut wire
   typed at `A × A` from its payload (`diagInSorted`), not from the cut's atom; only this cut
-  restricts the pairs of keys to equal ones, by the guards' disjointness.
+  restricts the pairs of keys to equal ones, by the guards' disjointness. It is the case, at the
+  output `(3, [])` (`diagInTyping_prod`), of *the diagonal-in cut `F ∘ Diag_A` for a typed `F` of
+  the shape of an arrow from `(5, [])` to any output site* `o`, of any sort `τ`, with `F` and the
+  composite at any two locations that type them (`DiagInTyping`): a sorted hub chain
+  (`diagInAtChain`, `diagInAtSorted`, `jointShape_typed_diagInAt`) whose classes have the shape of
+  an arrow from `(0, [])` to `o` (`diagInAt_starShape`) and relate `x` to `w` exactly when `x` is
+  a value of `A` and `(pair(x, x), w)` a tuple of their star of `F`
+  (`diagInAt_starJointRel_iff`); it has an execution under `HMGU` (`diagInAt_exists_execution`),
+  every execution is keyed by the stars of `F` whose guard meets the diagonal
+  (`diagInAt_execution_keys`), is typed and finite with disjoint guards and `F`'s relation on the
+  diagonal (`diagInAt_execution`), and keeps the output's variables in the input when `F`'s stars
+  do (`diagInAt_outputVarsInInput`). The pairing's cut is its case at `(1, [])`.
+- *The projections at the arrows' placement* (`projArrow`, the supplied `projFirstStar` and
+  `projSecondStar` from `(0, [])` to `(1, [])`, `projArrow_false`, `projArrow_true`, with
+  `projArrow_apply`): typed at `⊢ (B × C)^⊥, B` or `C` (`projSort`, `projArrowCtx`,
+  `projArrow_typed`), relating `pair(b, c)` to `b`, and to `c` (`arrowRel_projArrow`).
 - *The target*: `copyLawProduct_executions`, `copyLawProductExecutions_holds`.
 
 **Source contract.** The review of #493, §1 ("The proof must type the actual wire payload at A×A;
 the arbitrary formula-atom label is not a typing witness") and §2 (quoted above; "matching pairs
 are all ordered pairs of source keys, not just the diagonal at this stage. Only the subsequent
 diagonal cut restricts to equal keys by disjointness"). DT's final report §0, l. 58, and §1.8,
-l. 273 and l. 285; TFb's report l. 168 and record 7230026267 §2 (R7).
+l. 273 and l. 285; TFb's report l. 168 and record 7230026267 §2 (R7). The review of #519, item 7:
+"Consolidate the generalized two-output-sort joint-refinement and diagonal-in cut APIs in
+ProductExecutions, derive old one-location/self specializations without statement changes"; "Move
+… projArrow and its relation/typing to the projection owner"; "No broad new framework; preserve
+public API wrappers, avoid a third duplicate when generalizing to N".
 
 **What is not claimed.** That `f × f` is unique up to presentation, R_c-shaped or a member; the
 universal property of products; the `×` form's laws (in `CaseTyped.ProductCopyLaw` and, not
-claimed, R1's `×` pair).
+claimed, R1's `×` pair). That the projections are case-defined arrows: `CaseTyped.ProductPairing`'s
+`caseArrow_projArrow`, which needs the determinacy criterion. Joint refinements of more than two
+operands, or diagonal cuts of other shapes than `Diag_A` against one joint shape.
 
 **Choices made here.**
 - *The joint refinement's codes* are `(M₂ + 1) k₁ + k₂` (`pairCode_inj`), for an `f × f` built
   from two executions with supports below `M₁` and `M₂` (`exists_jointRefinement`).
 - *The sorts are read through `SortOracle`*, as `CaseTyped.CopyLaw` reads them, and inhabited
   sorts are assumed where the generated types give them (`sortInhabited_gen`).
+- *The general forms are the proofs, and the `×` form's lemmas their instances* (the review of
+  #519, item 7): `jointStar_typed_of_ctx`, `starJointRel_jointStar_iff`, `jointRefinement_star`,
+  `jointRefinement_jointRel_iff` and `jointRefinement_universe` are the `_two` lemmas with both
+  operands at one location, and the `diagIn` lemmas are the `diagInAt` lemmas at
+  `diagInTyping_prod`, `diagIn_execution` adding a star from its diagonal pair. `diagInChain` and
+  `diagInSorted` are definitionally their former bodies. Each lemma is in a section with the
+  variables of its statement, so that no implicit argument moves.
+- *The typing of a diagonal-in cut is one structure* (`DiagInTyping`), eight facts about the two
+  locations and the output site, so that each instance states them once. It is a record of
+  hypotheses, not a framework: no lemma is about it alone.
 
 **Choice.** The executions' stars and keys (through Gate 0's `outputStar` and
-`Classical.choose`), the hub chains of the four cuts and their sorted contexts (`projChain`,
-`projSorted`, `diagOutChain`, `diagOutSorted`, `diagInChain`, `diagInSorted`), the joint
-refinement's construction (`Classical.choose` of each star's guard and output, `Classical.choice`
-of each pair's unifier), `jointRefinement_universe`, `pairCode_inj`, the relations and the target
-use `Classical.choice`. The locations, the projections' hubs and contexts, the stars' typing
-lemmas (`arrow_typed_proj`, `arrow_typed_diagOut`, `jointShape_typed_diagIn`,
-`jointStar_typed_of_ctx`), the arrow-star lemmas, `eq_of_starJointRel_of_splits` and the joint
-refinement's star-by-star lemmas (`jointAt*`, `jointStar_*`, `starJointRel_jointStar_iff`,
-`jointRefinement_star`, `jointRefinement_jointRel_iff`) use none.
+`Classical.choose`), the hub chains of the cuts and their sorted contexts (`projChain`,
+`projSorted`, `diagOutChain`, `diagOutSorted`, `diagInAtChain`, `diagInAtSorted`, `diagInChain`,
+`diagInSorted`), the joint refinement's construction (`Classical.choose` of each star's guard and
+output, `Classical.choice` of each pair's unifier), `jointRefinement_universe_two`,
+`jointRefinement_universe`, `pairCode_inj`, the relations, the `diagInAt` lemmas but
+`jointShape_typed_diagInAt`, and the target use `Classical.choice`. The locations, the
+projections' hubs and contexts, `projArrow` with its typing and relation, the stars' typing lemmas
+(`arrow_typed_proj`, `arrow_typed_diagOut`, `jointShape_typed_diagInAt`, `jointShape_typed_diagIn`,
+`jointStar_typed_of_ctx_two`, `jointStar_typed_of_ctx`), `DiagInTyping` and `diagInTyping_prod`,
+the arrow-star lemmas, `eq_of_starJointRel_of_splits` and the joint refinement's star-by-star
+lemmas (`jointAt*`, `jointStar_*`, `starJointRel_jointStar_iff_two`, `starJointRel_jointStar_iff`,
+`jointRefinement_star_two`, `jointRefinement_star`, `jointRefinement_jointRel_iff_two`,
+`jointRefinement_jointRel_iff`) use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `copyLawProduct_executions` and
 `copyLawProductExecutions_holds` (G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support rows
-(S0.exec, S0.sequent, S0.universe, S0.interface, S1.syntax, S0.H3c, L.encoding), proved.
-Supplied here: nothing.
+(S0.exec, S0.sequent, S0.universe, S0.interface, S0.sorts, S1.syntax, S0.H3c, L.encoding), proved.
+Supplied here: nothing. After the review of #519, item 7: the general diagonal-in cut's rows are
+new (`DiagInTyping` and `diagInTyping_prod`, S0.interface; `diagInAtChain`,
+`diagInAt_exists_execution`, `diagInAt_execution_keys`, `diagInAt_execution` and
+`diagInAt_outputVarsInInput`, S0.exec; `jointShape_typed_diagInAt` and `diagInAtSorted`,
+S0.universe; `diagInAt_starShape` and `diagInAt_starJointRel_iff`, S0.sequent), and the rows of
+the five `_two` lemmas and of the `projArrow` family came with them from
+`CaseTyped.ProductPairing`, unchanged.
 
-**Imports.** `CaseTyped.HubChains` (the hub chains); `CaseTyped.CopyLaw`
+**Imports.** `CaseTyped.HubChains` (the hub chains, and `OutputVarsInInput` with the line's
+lemma, `HubChain.Line.outputVarsInInput`; through it `CaseTyped.Grounding`'s `hasVar_pairTerm`);
+`CaseTyped.CopyLaw`
 (`starAt_eq_of_eq_some`, `eq_of_starJointRel_input`, and through it the one-input arrows' lemmas of
 `CaseTyped.ArrowPlacement` and D1-d's `CaseTyped.JointRelations`); `CaseTyped.PointBiorthogonals`,
 for `pairTerm_inj`, the injectivity of `pair`.
