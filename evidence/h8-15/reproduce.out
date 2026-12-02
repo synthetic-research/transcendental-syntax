@@ -1,0 +1,33 @@
+Python 3.14.0
+
+## Fixture 1: base 1-group C2 with C3 2-automorphisms at each 1-cell, fibre the pair groupoid on {a,b}, the swap acting, trivial 2-action, M = C3
+record coordinates: 10; candidates 3^10 = 59,049
+local laws (H8-15b), instances by family: {'cocycle': 16, 'functor': 16, 'naturality': 24, 'vertical': 36, 'compositor': 16, 'associativity': 16, 'horizontal': 72}; total 196
+total laws (H8-13b), instances by family: {'P1 compositor cocycle': 128, 'P2 vertical': 72, 'P3 horizontal': 288}; total 488
+distinct nontrivial forms: local 24, total 28; largest local scope 4
+admitted: local 81, total 81; same set: True
+compiled guards: 228 distinct forbidden cylinders + 10 reserve guards; records where the cylinders disagree with the laws: 0
+
+## Fixture 1: base 1-group C2 with C3 2-automorphisms at each 1-cell, fibre the pair groupoid on {a,b}, the swap acting, trivial 2-action, M = C3 [variant: z_θ coordinates for θ in [1, 2]]
+record coordinates: 14; candidates 3^14 = 4,782,969
+local laws (H8-15b), instances by family: {'cocycle': 16, 'functor': 16, 'naturality': 24, 'vertical': 36, 'compositor': 16, 'associativity': 16, 'horizontal': 72}; total 196
+total laws (H8-13b), instances by family: {'P1 compositor cocycle': 128, 'P2 vertical': 72, 'P3 horizontal': 288}; total 488
+distinct nontrivial forms: local 62, total 80; largest local scope 4
+admitted: local 81, total 81; same set: True
+
+## Variable endpoints on Fixture 1 (selectors u, a, d; output q = b_u(h : a → d))
+forbidden cylinders 24 + reserve guards 4 (u, a, d, q)
+candidates (admitted records × selectors × q): 1,944; admitted 648; records where the cylinders disagree with the constraint: 0
+
+## Restriction of Fixture 1 along the trivial base 1-group
+Δ-coordinates 4; valid Δ-records 9; images of valid Γ-records all valid: True; Δ-records hit 9; lifts per hit record [9]
+
+## Fixture 2: Γ = B²C3, A = BC3, E(θ) = θ, M = C3
+record coordinates: 6; candidates 3^6 = 729
+local laws (H8-15b), instances by family: {'cocycle': 27, 'functor': 9, 'naturality': 9, 'vertical': 9, 'compositor': 3, 'associativity': 1, 'horizontal': 9}; total 67
+total laws (H8-13b), instances by family: {'P1 compositor cocycle': 27, 'P2 vertical': 27, 'P3 horizontal': 81}; total 135
+distinct nontrivial forms: local 14, total 28; largest local scope 3
+admitted: local 9, total 9; same set: True
+
+## Rigidity (H8-15a), by enumerating sorted patterns with shared variables
+patterns checked 552; nonsingleton instance sets with no reserved leaf: 0
