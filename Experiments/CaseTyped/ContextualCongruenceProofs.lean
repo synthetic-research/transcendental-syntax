@@ -35,6 +35,14 @@ that module is changed here, and no definition is added to it.
   relation.
 - *T5, a third copy of a repeated star* (`contextRepeatedStar_holds`): the two arrows cover each
   other.
+- *T3, separation by guards* (`guardSeparation_holds`). A star's relation does not depend on the
+  context that types it (`starRelates_iff_of_typed`, `admitsInput_iff_of_typed`), so the two
+  admissions of a covering star are instances of one guard under one context, and T1's minimality
+  applies. Two R_c-shaped arrows with one relation and different guards have two inputs covered
+  with one star by one and with two by the other (`exists_coversOneTwo_of_not_sameGuards`). The
+  context `[+i(c), −o(ℓ)]`, `ℓ` their anti-unifier, then composes to one star with the first and to
+  two stars relating `c` with the second (`guardSeparation_core`, from any type `U` and value `c`);
+  at `U = 1` the first is a member (`guardSeparatedAt_of_covers`).
 
 **Source contract.** The statements are `CaseTyped.ContextualCongruence`'s, from the track's brief
 (porter C1, wave 6); its source contract is theirs. The library facts used are named in each
@@ -57,15 +65,22 @@ classically. The statements about composites use `Classical.choice`, through
 `composite_perStarArrows`, D1-b and the case distinctions on whether a factor has a star and
 whether two stars relate one input: `keyedJoin_of_selected`, `equivC_of_pointCover`,
 `pointCover_composite`, `contextEquiv_of_pointCover`, the three existence lemmas,
-`contextCompositesExist_holds` and `contextRepeatedStar_holds`. The lemmas on one arrow's stars
-(`StarRelates`' lemmas, `not_splitsWellShaped_of_starRelates`, `rcShaped_of_no_overlap`,
-`perStarArrow_addCopy`) use none.
+`contextCompositesExist_holds` and `contextRepeatedStar_holds`; and T3's `guardSeparation_core`,
+`guardSeparatedAt_of_covers`, `exists_coversOneTwo_of_unmatched`,
+`exists_coversOneTwo_of_not_sameGuards` and `guardSeparation_holds`, the last three also by
+classical case distinctions on admission. The lemmas on one arrow's stars (`StarRelates`' lemmas,
+`not_splitsWellShaped_of_starRelates`, `rcShaped_of_no_overlap`, `perStarArrow_addCopy`,
+`starRelates_iff_of_typed`, `admitsInput_iff_of_typed` and the one-star arrows') use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `sortedAntiUnification_holds` (G1.rel, given
 S0.*); `equivC_of_pointCover` (G1.eqc, given S0.*); `keyedJoin_of_selected`,
 `pointCover_composite`, `contextEquiv_of_pointCover`, `exists_selected_of_not_occurs` and
 `contextRepeatedStar_holds` (G1.comp, given S0.* and S1.wire); `exists_selected_of_occurs`,
-`exists_selected_perStar` and `contextCompositesExist_holds` (G1.comp, with L.hMGU). Support,
+`exists_selected_perStar` and `contextCompositesExist_holds` (G1.comp, with L.hMGU);
+`guardSeparation_core` (G1.comp, given S0.* and S1.wire), `guardSeparatedAt_of_covers` and
+`guardSeparation_holds` (G1.comp, with L.hMGU). Support, proved: `ctx_eq_of_inT` (S0.sorts), a
+star's relation under one context, the one-star arrows, `CoversOneTwo` and its two existence
+lemmas (S0.sequent), `rayTyped_patternStar` (S0.universe). Support,
 proved: the numbers and their injectivity, `antiUnify` with its equations, `antiUnify_spec`,
 `antiUnify_subst_eq` and `isAntiUnifier_antiUnify` (S0.pres; `genSortNat` and `genSortNat_inj`
 S0.sorts); the stars' relations, the empty arrow, `PointCover` and `perStarArrow_addCopy`
@@ -946,6 +961,172 @@ theorem contextCompositesExist_holds : contextCompositesExist := by
 
 end Existence
 
+/-! ## A star's relation under one typing context, and one-star arrows -/
+
+section TypedStars
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {F : RawConstellation signature}
+
+/-- **Two sort contexts that type one term agree on its variables** (support; ledger S0.sorts):
+`InTWith.subst_inv` with the identity substitution. -/
+theorem ctx_eq_of_inT {Γ Γ' : SortCtx genSignature} {τ s : CaseSort genSignature.Base}
+    {t : Term signature} (h : InT genSignature Γ τ t) (h' : InT genSignature Γ' τ t) {n : Nat}
+    (hn : t.HasVar n) (hs : Γ n = some s) : Γ' n = some s := by
+  have key := InTWith.subst_inv (V := Z2Var genSignature Γ) (V' := Z2Var genSignature Γ')
+    (fun x s₁ s₂ k₁ k₂ => Option.some.inj (k₁.1.symm.trans k₂.1)) h (ζ := fun x => .var x)
+    (by rw [Term.subst_var]; exact h') hn ⟨hs, sortInhabited_gen s⟩
+  exact (InTWith.inv_var key).1
+
+/-- **A star's relation does not depend on the context that types it** (support; ledger
+S0.sequent): for a star of the arrow shape with the guard `π` and the output `t`, typed under `Γ`,
+the star relates `x` to `z` exactly when some closed sorted substitution for `Γ` sends `π` to `x`
+and `t` to `z`. `StarJointRel` asks for some typing context; another one agrees with `Γ` on the
+variables of `π` and `t` (`ctx_eq_of_inT`), and off them the generated types' values `genValue`
+complete the substitution. -/
+theorem starRelates_iff_of_typed (ha : κ a = some A) (hb : κ b = some B)
+    (hF : ArrowShape (rootSite 0) (rootSite 1) F) {k p q : Nat} {s : RawStar signature}
+    {π t : Term signature} (hs : F k = some s)
+    (hp : F.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
+    (hq : F.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t))
+    {Γ : SortCtx genSignature} (hΓ : ∀ j, RayTyped genSignature (arrowLocation κ a b) Γ (s.2 j))
+    (x z : Term signature) :
+    StarRelates κ a b F k x z ↔
+      ∃ σ, ClosedSorted genSignature Γ σ ∧ Term.subst σ π = x ∧ Term.subst σ t = z := by
+  obtain ⟨jp, hjp, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
+  obtain ⟨jq, hjq, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
+  constructor
+  · rintro ⟨s', hs', Γ₁, hΓ₁, σ₁, hσ₁, hin, hout⟩
+    obtain rfl : s' = s := Option.some.inj (hs'.symm.trans hs)
+    have hπ : InT genSignature Γ A π :=
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hjp ▸ hΓ jp)
+    have hπ₁ : InT genSignature Γ₁ A π :=
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hjp ▸ hΓ₁ jp)
+    have ht : InT genSignature Γ B t :=
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hb) (hjq ▸ hΓ jq)
+    have ht₁ : InT genSignature Γ₁ B t :=
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hb) (hjq ▸ hΓ₁ jq)
+    refine ⟨fun n => if n ∈ π.varList ++ t.varList then σ₁ n else
+      match Γ n with
+      | some τ => genValue τ
+      | none => .var n, fun n s₀ hn => ?_, ?_, ?_⟩
+    · show IsValue genSignature s₀ (if n ∈ π.varList ++ t.varList then σ₁ n else
+        match Γ n with
+        | some τ => genValue τ
+        | none => .var n)
+      by_cases hm : n ∈ π.varList ++ t.varList
+      · rw [ite_eq_left hm]
+        rcases List.mem_append.mp hm with h | h
+        · exact hσ₁ n s₀ (ctx_eq_of_inT hπ hπ₁ (Term.hasVar_of_mem_varList h) hn)
+        · exact hσ₁ n s₀ (ctx_eq_of_inT ht ht₁ (Term.hasVar_of_mem_varList h) hn)
+      · rw [ite_eq_right hm, hn]
+        exact isValue_genValue s₀
+    · exact (Term.subst_congr_hasVar _ _ fun n hn =>
+        ite_eq_left (List.mem_append.mpr (.inl (Term.mem_varList hn)))).trans (hin jp π hjp)
+    · exact (Term.subst_congr_hasVar _ _ fun n hn =>
+        ite_eq_left (List.mem_append.mpr (.inr (Term.mem_varList hn)))).trans
+          (hout 0 Nat.one_pos jq t hjq)
+  · rintro ⟨σ, hσ, rfl, rfl⟩
+    exact starRelates_of_closedSorted hF hs hp hq hΓ hσ
+
+/-- **Admission under one typing context** (support; ledger S0.sequent): a star of the arrow shape
+with the guard `π`, typed under `Γ`, admits `x` exactly when `x` is a closed instance of `π` under
+`Γ`, whichever context `AdmitsInput` takes (`starRelates_iff_of_typed`). -/
+theorem admitsInput_iff_of_typed (ha : κ a = some A) (hb : κ b = some B)
+    (hF : ArrowShape (rootSite 0) (rootSite 1) F) {k p : Nat} {s : RawStar signature}
+    {π : Term signature} (hs : F k = some s)
+    (hp : F.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
+    {Γ : SortCtx genSignature} (hΓ : ∀ j, RayTyped genSignature (arrowLocation κ a b) Γ (s.2 j))
+    (x : Term signature) :
+    AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x k ↔
+      InstanceSet genSignature Γ π x := by
+  have hk : Occurs F k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  obtain ⟨q, t, hq⟩ := hF.output k hk
+  constructor
+  · intro h
+    obtain ⟨z, hz⟩ := exists_starRelates_of_admitsInput hF h
+    obtain ⟨σ, hσ, hx, -⟩ := (starRelates_iff_of_typed ha hb hF hs hp hq hΓ x z).mp hz
+    exact ⟨σ, hσ, hx⟩
+  · rintro ⟨σ, hσ, rfl⟩
+    exact (starRelates_of_closedSorted hF hs hp hq hΓ hσ).admitsInput hF
+
+end TypedStars
+
+section OneStar
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {u a : Nat}
+  {U A : CaseSort genSignature.Base} {π t : Term signature}
+
+/-- **The star of a one-star arrow** (support; ledger S0.sequent), at index `0`. -/
+theorem oneStarArrow_zero (π t : Term signature) :
+    oneStarArrow π t 0 = some (groundStar π t) := rfl
+
+/-- **A one-star arrow has its star at `0` alone** (support; ledger S0.sequent). -/
+theorem occurs_oneStarArrow {k : Nat} : Occurs (oneStarArrow π t) k ↔ k = 0 := by
+  unfold oneStarArrow
+  rw [occurs_groundSplit]
+  exact Nat.lt_one_iff
+
+/-- **The rays of a one-star arrow** (support; ledger S0.sequent): its guard at `(0, 0)` and its
+output at `(0, 1)`. -/
+theorem rayRef_oneStarArrow (π t : Term signature) :
+    (oneStarArrow π t).rayRef 0 0 = some (LocalisedStellar.siteRay true (rootSite 0) π) ∧
+      (oneStarArrow π t).rayRef 0 1 = some (LocalisedStellar.siteRay false (rootSite 1) t) :=
+  ⟨rayRef_groundSplit.mpr ⟨π, rfl, .inl ⟨rfl, rfl⟩⟩,
+    rayRef_groundSplit.mpr ⟨π, rfl, .inr ⟨rfl, rfl⟩⟩⟩
+
+/-- **The star `[+i(π), −o(t)]` is typed** (support; ledger S0.universe), at the arrows' location,
+under a context that puts `π` in `T_U` and `t` in `T_A`: `rayTyped_groundStar` for a guard that
+need not be closed. -/
+theorem rayTyped_patternStar (hu : κ u = some U) (ha : κ a = some A) {Γ : SortCtx genSignature}
+    (hπ : InT genSignature Γ U π) (ht : InT genSignature Γ A t) (j : Fin (groundStar π t).1) :
+    RayTyped genSignature (arrowLocation κ u a) Γ ((groundStar π t).2 j) := by
+  show RayTyped genSignature _ Γ (if j.val = 0 then _ else _)
+  split
+  · exact .inl ⟨true, rootSite 0, π, rfl, arrowLocation_sites.mpr (.inl rfl),
+      .inl ⟨U, arrowLocation_sortAt_input.trans hu, hπ⟩⟩
+  · exact .inl ⟨false, rootSite 1, t, rfl, arrowLocation_sites.mpr (.inr rfl),
+      .inl ⟨A, arrowLocation_sortAt_output.trans ha, ht⟩⟩
+
+/-- **A one-star arrow of typed patterns is a per-star arrow** (support; ledger S0.sequent): with
+the guard in `T_U` and the output in `T_A` under one context. -/
+theorem perStarArrow_oneStarArrow (hu : κ u = some U) (ha : κ a = some A)
+    {Γ : SortCtx genSignature} (hπ : InT genSignature Γ U π) (ht : InT genSignature Γ A t) :
+    PerStarArrow κ u a (oneStarArrow π t) where
+  support := ⟨_, supportBelow_groundSplit⟩
+  typed k s hs := by
+    obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+    have hcπ : c = π := by
+      have hmem := List.mem_of_getElem? hc
+      exact List.mem_singleton.mp hmem
+    subst hcπ
+    exact ⟨Γ, rayTyped_patternStar hu ha hπ ht⟩
+  shape := arrowShape_groundSplit
+
+/-- **The relation of a one-star arrow of typed patterns** (support; ledger S0.sequent): its star,
+at `0`, relates `x` to `z` exactly when a closed sorted substitution for its context sends the
+guard to `x` and the output to `z` (`starRelates_iff_of_typed`). -/
+theorem starRelates_oneStarArrow_iff (hu : κ u = some U) (ha : κ a = some A)
+    {Γ : SortCtx genSignature} (hπ : InT genSignature Γ U π) (ht : InT genSignature Γ A t)
+    {k : Nat} (x z : Term signature) :
+    StarRelates κ u a (oneStarArrow π t) k x z ↔
+      k = 0 ∧ ∃ σ, ClosedSorted genSignature Γ σ ∧ Term.subst σ π = x ∧ Term.subst σ t = z := by
+  constructor
+  · intro h
+    obtain rfl := occurs_oneStarArrow.mp h.occurs
+    exact ⟨rfl, (starRelates_iff_of_typed hu ha arrowShape_groundSplit (oneStarArrow_zero π t)
+      (rayRef_oneStarArrow π t).1 (rayRef_oneStarArrow π t).2
+      (rayTyped_patternStar hu ha hπ ht) x z).mp h⟩
+  · rintro ⟨rfl, h⟩
+    exact (starRelates_iff_of_typed hu ha arrowShape_groundSplit (oneStarArrow_zero π t)
+      (rayRef_oneStarArrow π t).1 (rayRef_oneStarArrow π t).2
+      (rayTyped_patternStar hu ha hπ ht) x z).mpr h
+
+end OneStar
+
 /-! ## T5: a third copy of a repeated star -/
 
 section RepeatedStar
@@ -1044,5 +1225,236 @@ theorem contextRepeatedStar_holds : contextRepeatedStar := by
       · exact ⟨m₁, m₂, hmm, img hm₁ g₁, img hm₂ g₂⟩
 
 end RepeatedStar
+
+/-! ## T3: separation by guards -/
+
+section GuardSeparation
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {u a b : Nat}
+  {U A B : CaseSort genSignature.Base} {G G' F F' : RawConstellation signature}
+
+/-- **`G` covers `x` and `x'` with one star, and `G'` with two** (support; ledger S0.sequent; the
+track's brief, T3: "two inputs that one of them covers with one star and the other with two"): one
+star of `G` admits both inputs, and two distinct stars of `G'` admit them, one each. -/
+def CoversOneTwo (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (G G' : RawConstellation signature) (x x' : Term signature) : Prop :=
+  (∃ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G x k ∧
+      AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G x' k) ∧
+    ∃ k k', k ≠ k' ∧ AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G' x k ∧
+      AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G' x' k'
+
+/-- **The separating context, from any type** (generated; ledger G1.comp, given S0.* and S1.wire;
+the track's brief, T3, with the context's source and guard left free): let `G`, R_c-shaped, cover
+`x` and `x'` with one star, `G'`, a per-star arrow, cover them with two, `ℓ` be an anti-unifier of
+`x` and `x'`, and `c` be a closed value of a generated type `U`. Then `p = [+i(c), −o(ℓ)]` is a
+per-star arrow `U → A`, and
+- every selected composite of `p` then `G` is R_c-shaped with exactly one star, which relates `c`
+  to some output: the instances of `ℓ` are instances of the guard of `G`'s covering star
+  (minimality, under one typing context: `admitsInput_iff_of_typed`), which no other star of `G`
+  admits (`admitsInput_unique_of_rcShaped`), so the composite's stars all have the key of that one
+  star (`keyedJoin_of_selected`);
+- every selected composite of `p` then `G'` has two distinct stars that relate `c`, one through
+  each of the two covering stars of `G'`, so its splits are ill-shaped
+  (`not_splitsWellShaped_of_starRelates`).
+For every selected execution; existence is apart (`exists_selected_perStar`). -/
+theorem guardSeparation_core (hu : κ u = some U) (ha : κ a = some A) (hb : κ b = some B)
+    {c : Term signature} (hc : IsValue genSignature U c)
+    (hG : RcShaped κ (arrowPlacement a b) G) (hG' : PerStarArrow κ a b G')
+    {x x' : Term signature} {Γ : SortCtx genSignature} {ℓ : Term signature}
+    (hℓ : IsAntiUnifier A x x' Γ ℓ) {k : Nat}
+    (hk : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G x k)
+    (hk' : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G x' k)
+    {k₁ k₂ : Nat} (hkk : k₁ ≠ k₂)
+    (h₁ : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G' x k₁)
+    (h₂ : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G' x' k₂) :
+    PerStarArrow κ u a (oneStarArrow c ℓ) ∧
+      (∀ E, SelectedCompositeExecution a (oneStarArrow c ℓ) G E →
+        RcShaped κ (arrowPlacement u b) E ∧
+          ∃ o z, StarRelates κ u b E o c z ∧ ∀ o', Occurs E o' → o' = o) ∧
+      ∀ E', SelectedCompositeExecution a (oneStarArrow c ℓ) G' E' →
+        ¬ SplitsWellShaped (arrowLocation κ u b) E' := by
+  obtain ⟨hℓT, hℓx, hℓx', hmin⟩ := hℓ
+  have hcT : InT genSignature Γ U c := InTWith.mono (fun _ _ h => h.elim) hc
+  have hp : PerStarArrow κ u a (oneStarArrow c ℓ) := perStarArrow_oneStarArrow hu ha hcT hℓT
+  have hGp := perStarArrow_of_rcShaped ha hG
+  -- the context's star relates `c`, and nothing else, to exactly the instances of `ℓ`
+  have hprel : ∀ {j : Nat} {x₀ y : Term signature},
+      StarRelates κ u a (oneStarArrow c ℓ) j x₀ y ↔
+        j = 0 ∧ x₀ = c ∧ InstanceSet genSignature Γ ℓ y := by
+    intro j x₀ y
+    rw [starRelates_oneStarArrow_iff hu ha hcT hℓT]
+    constructor
+    · rintro ⟨rfl, σ, hσ, rfl, rfl⟩
+      exact ⟨rfl, LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hc) σ, σ, hσ, rfl⟩
+    · rintro ⟨rfl, hx₀, σ, hσ, rfl⟩
+      exact ⟨rfl, σ, hσ,
+        (LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hc) σ).trans hx₀.symm, rfl⟩
+  refine ⟨hp, fun E hE => ?_, fun E' hE' => ?_⟩
+  · obtain ⟨hEp, key, hrel, hinj, honto⟩ := keyedJoin_of_selected hu ha hb hp hGp hE
+    -- every instance of `ℓ` is admitted by the star `k` of `G`
+    obtain ⟨s, Γk, pk, π, hs, hΓk, hpk, hxk⟩ := id hk
+    have hrk : G.rayRef k pk.val = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
+      rw [rayRef_eq_rayAt hs, starRayAt_val, hpk]
+    have hπ : InT genSignature Γk A π :=
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hpk ▸ hΓk pk)
+    have hxk' : InstanceSet genSignature Γk π x' :=
+      (admitsInput_iff_of_typed ha hb hGp.shape hs hrk hΓk x').mp hk'
+    have hadm : ∀ {y : Term signature}, InstanceSet genSignature Γ ℓ y →
+        AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G y k :=
+      fun {y} hy => ⟨s, Γk, pk, π, hs, hΓk, hpk, hmin Γk π hπ hxk hxk' y hy⟩
+    -- so the key of every star of the composite is `(0, k)`
+    have hkey : ∀ o, Occurs E o → key o = (0, k) := fun o ho => by
+      obtain ⟨x₀, z, hr⟩ := exists_starRelates_of_occurs hEp ho
+      obtain ⟨y, hxy, hyz⟩ := (hrel o ho x₀ z).mp hr
+      obtain ⟨h0, -, hy⟩ := hprel.mp hxy
+      exact Prod.ext h0
+        (admitsInput_unique_of_rcShaped ha hG (hyz.admitsInput hGp.shape) (hadm hy))
+    obtain ⟨z₀, hz₀⟩ := exists_starRelates_of_admitsInput hGp.shape hk
+    obtain ⟨o, ho, hko⟩ := honto 0 k c x z₀ (hprel.mpr ⟨rfl, rfl, hℓx⟩) hz₀
+    have huniq : ∀ o', Occurs E o' → o' = o := fun o' ho' =>
+      hinj o' o ho' ho ((hkey o' ho').trans hko.symm)
+    refine ⟨rcShaped_of_no_overlap hu hb hEp ⟨o, ho⟩ fun k₁ k₂ _ _ _ hne h₁ h₂ =>
+      hne ((huniq k₁ h₁.occurs).trans (huniq k₂ h₂.occurs).symm), o, z₀, ?_, huniq⟩
+    refine (hrel o ho c z₀).mpr ⟨x, ?_, ?_⟩
+    · rw [hko]
+      exact hprel.mpr ⟨rfl, rfl, hℓx⟩
+    · rw [hko]
+      exact hz₀
+  · obtain ⟨hEp, key, hrel, -, honto⟩ := keyedJoin_of_selected hu ha hb hp hG' hE'
+    obtain ⟨z₁, hz₁⟩ := exists_starRelates_of_admitsInput hG'.shape h₁
+    obtain ⟨z₂, hz₂⟩ := exists_starRelates_of_admitsInput hG'.shape h₂
+    obtain ⟨o₁, ho₁, hk₁⟩ := honto 0 k₁ c x z₁ (hprel.mpr ⟨rfl, rfl, hℓx⟩) hz₁
+    obtain ⟨o₂, ho₂, hk₂⟩ := honto 0 k₂ c x' z₂ (hprel.mpr ⟨rfl, rfl, hℓx'⟩) hz₂
+    have hoo : o₁ ≠ o₂ := fun e =>
+      hkk (Prod.mk.inj (hk₁.symm.trans ((congrArg key e).trans hk₂))).2
+    have r₁ : StarRelates κ u b E' o₁ c z₁ := by
+      refine (hrel o₁ ho₁ c z₁).mpr ⟨x, ?_, ?_⟩
+      · rw [hk₁]
+        exact hprel.mpr ⟨rfl, rfl, hℓx⟩
+      · rw [hk₁]
+        exact hz₁
+    have r₂ : StarRelates κ u b E' o₂ c z₂ := by
+      refine (hrel o₂ ho₂ c z₂).mpr ⟨x', ?_, ?_⟩
+      · rw [hk₂]
+        exact hprel.mpr ⟨rfl, rfl, hℓx'⟩
+      · rw [hk₂]
+        exact hz₂
+    exact not_splitsWellShaped_of_starRelates hu hEp hoo r₁ r₂
+
+/-- **The separation at two inputs, from the cover** (generated; ledger G1.comp, given S0.*,
+S1.wire and L.hMGU; `GuardSeparatedAt`, from `guardSeparation_core` at `U = 1` and `c = ⋆`): if
+`G`, R_c-shaped, covers the values `x` and `x'` of `A` with one star and the per-star arrow `G'`
+covers them with two, then, with `ℓ = antiUnify A x x'` (T1) and `p = [+i(⋆), −o(ℓ)]`, every
+selected composite of `p` then `G` is a member of `⊢ 1^⊥, B`, being R_c-shaped with a star that
+admits `⋆`, the one value of `1` (`arrowSequent_iff_rcShaped_exhaustiveAt`); every selected
+composite of `p` then `G'` fails every test (`not_psh_of_not_splitsWellShaped`); and both exist
+under `HMGU`. The fixture `fixtureCollapseGuards` is an instance. -/
+theorem guardSeparatedAt_of_covers (hu : κ u = some .one) (ha : κ a = some A)
+    (hb : κ b = some B) (hG : RcShaped κ (arrowPlacement a b) G) (hG' : PerStarArrow κ a b G')
+    {x x' : Term signature} (hx : IsValue genSignature A x) (hx' : IsValue genSignature A x')
+    (h : CoversOneTwo κ a b G G' x x') : GuardSeparatedAt κ u a b A G G' x x' := by
+  obtain ⟨⟨k, hk, hk'⟩, k₁, k₂, hkk, h₁, h₂⟩ := id h
+  obtain ⟨Γ, hℓ, -⟩ := isAntiUnifier_antiUnify hx hx'
+  obtain ⟨hp, hmem, hfail⟩ := guardSeparation_core hu ha hb
+    (InTWith.unit : IsValue genSignature .one unitTerm) hG hG' hℓ hk hk' hkk h₁ h₂
+  refine ⟨h.1, h.2, Γ, _, hℓ, hp, fun E hE => ?_,
+    fun E' hE' T => not_psh_of_not_splitsWellShaped (hfail E' hE'),
+    fun hMGU => ⟨exists_selected_perStar hMGU hu ha hb hp (perStarArrow_of_rcShaped ha hG),
+      exists_selected_perStar hMGU hu ha hb hp hG'⟩⟩
+  obtain ⟨hrc, o, z, hr, -⟩ := hmem E hE
+  refine (arrowSequent_iff_rcShaped_exhaustiveAt hu hb).mpr
+    ⟨hrc, exhaustiveAt_iff_admitsInput.mpr fun v hv => ⟨o, ?_⟩⟩
+  rw [eq_unitTerm_of_isValue_one hv]
+  exact hr.admitsInput (perStarArrow_of_rcShaped hu hrc).shape
+
+/-- **An unmatched star gives two inputs covered with one star and with two** (support; ledger
+S0.sequent): for R_c-shaped arrows `F` and `F'` with `R_F ⊆ R_{F'}` and `R_{F'} ⊆ R_F`, if no star
+of `F'` admits exactly the inputs that the star `k` of `F` admits, there are two closed inputs
+that one of the two arrows covers with one star and the other with two. The star `k` admits some
+`x`, which a star `j` of `F'` admits too, the relations being equal; `j` and `k` differ at some
+`x'`; and whichever of them does not admit `x'`, another star of its arrow does. Classical. -/
+theorem exists_coversOneTwo_of_unmatched (ha : κ a = some A) (hb : κ b = some B)
+    (hF : RcShaped κ (arrowPlacement a b) F) (hF' : RcShaped κ (arrowPlacement a b) F')
+    (hrel : SameRel κ a b F F') {k : Nat} (hk : Occurs F k)
+    (hno : ∀ k', Occurs F' k' → ¬ ∀ x,
+      (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x k ↔
+        AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F' x k')) :
+    ∃ x x', IsValue genSignature A x ∧ IsValue genSignature A x' ∧
+      (CoversOneTwo κ a b F F' x x' ∨ CoversOneTwo κ a b F' F x x') := by
+  have hFp := perStarArrow_of_rcShaped ha hF
+  have hFp' := perStarArrow_of_rcShaped ha hF'
+  -- an input that a star of one admits is a value, and a star of the other admits it
+  have move : ∀ {G G' : RawConstellation signature}, PerStarArrow κ a b G →
+      PerStarArrow κ a b G' →
+      (∀ x y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) G x y →
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) G' x y) →
+      ∀ {x : Term signature} {j : Nat},
+        AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G x j →
+        IsValue genSignature A x ∧
+          ∃ j', AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) G' x j' := by
+    intro G G' hG hG' h x j hx
+    obtain ⟨z, hz⟩ := exists_starRelates_of_admitsInput hG.shape hx
+    have har := (arrowRel_iff_exists_starRelates hG.shape).mpr ⟨_, hz⟩
+    obtain ⟨j', hj'⟩ := (arrowRel_iff_exists_starRelates hG'.shape).mp (h _ _ har)
+    exact ⟨(isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+      (arrowLocation_sortAt_output.trans hb) har).1, j', hj'.admitsInput hG'.shape⟩
+  obtain ⟨x, z, hxz⟩ := exists_starRelates_of_occurs hFp hk
+  have hxk := hxz.admitsInput hFp.shape
+  obtain ⟨hxv, j, hxj⟩ := move hFp hFp' (fun x y => (hrel x y).mp) hxk
+  have hj : Occurs F' j := by
+    obtain ⟨s, _, _, _, hs, _⟩ := hxj
+    unfold Occurs
+    rw [hs]
+    rfl
+  obtain ⟨x', hx'⟩ := Classical.not_forall.mp (hno j hj)
+  by_cases hA : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x' k
+  · have hnB : ¬ AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F' x' j :=
+      fun hB => hx' ⟨fun _ => hB, fun _ => hA⟩
+    obtain ⟨hx'v, j', hx'j'⟩ := move hFp hFp' (fun x y => (hrel x y).mp) hA
+    refine ⟨x, x', hxv, hx'v, .inl ⟨⟨k, hxk, hA⟩, j, j', fun e => hnB ?_, hxj, hx'j'⟩⟩
+    rw [e]
+    exact hx'j'
+  · have hB : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F' x' j :=
+      Classical.byContradiction fun hnB => hx' ⟨fun h => absurd h hA, fun h => absurd h hnB⟩
+    obtain ⟨hx'v, k', hx'k'⟩ := move hFp' hFp (fun x y => (hrel x y).mpr) hB
+    refine ⟨x, x', hxv, hx'v, .inr ⟨⟨j, hxj, hB⟩, k, k', fun e => hA ?_, hxk, hx'k'⟩⟩
+    rw [e]
+    exact hx'k'
+
+/-- **Not the same guards: two inputs covered with one star and with two** (support; ledger
+S0.sequent): for R_c-shaped arrows with the same relation and not the same guards, a star of one
+has no star of the other admitting the same inputs, so `exists_coversOneTwo_of_unmatched` applies,
+one way round or the other. Classical. -/
+theorem exists_coversOneTwo_of_not_sameGuards (ha : κ a = some A) (hb : κ b = some B)
+    (hF : RcShaped κ (arrowPlacement a b) F) (hF' : RcShaped κ (arrowPlacement a b) F')
+    (hrel : SameRel κ a b F F') (hng : ¬ SameGuards κ a b F F') :
+    ∃ x x', IsValue genSignature A x ∧ IsValue genSignature A x' ∧
+      (CoversOneTwo κ a b F F' x x' ∨ CoversOneTwo κ a b F' F x x') := by
+  by_cases hP : ∀ k, Occurs F k → ∃ k', Occurs F' k' ∧ ∀ x,
+      (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x k ↔
+        AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F' x k')
+  · obtain ⟨k', hk'⟩ := Classical.not_forall.mp fun hQ => hng ⟨hP, hQ⟩
+    obtain ⟨hocc, hno⟩ := Classical.not_imp.mp hk'
+    obtain ⟨x, x', hx, hx', h⟩ := exists_coversOneTwo_of_unmatched ha hb hF' hF
+      (fun x y => (hrel x y).symm) hocc fun k hk hall => hno ⟨k, hk, fun x => (hall x).symm⟩
+    exact ⟨x, x', hx, hx', h.symm⟩
+  · obtain ⟨k, hk⟩ := Classical.not_forall.mp hP
+    obtain ⟨hocc, hno⟩ := Classical.not_imp.mp hk
+    exact exists_coversOneTwo_of_unmatched ha hb hF hF' hrel hocc
+      fun k' hk' hall => hno ⟨k', hk', hall⟩
+
+/-- **T3, proved: separation by guards** (generated; ledger G1.comp, given S0.*, S1.wire and
+L.hMGU; the statement `guardSeparation`): the two inputs are
+`exists_coversOneTwo_of_not_sameGuards`', and the separation is `guardSeparatedAt_of_covers`, with
+T1's pattern. For every selected execution; existence under `HMGU`, in `GuardSeparatedAt`. -/
+theorem guardSeparation_holds : guardSeparation := by
+  intro κ u a b A B hu ha hb F F' hF hF' hrel hng
+  obtain ⟨x, x', hx, hx', h | h⟩ := exists_coversOneTwo_of_not_sameGuards ha hb hF hF' hrel hng
+  · exact ⟨x, x', hx, hx', .inl (guardSeparatedAt_of_covers hu ha hb hF
+      (perStarArrow_of_rcShaped ha hF') hx hx' h)⟩
+  · exact ⟨x, x', hx, hx', .inr (guardSeparatedAt_of_covers hu ha hb hF'
+      (perStarArrow_of_rcShaped ha hF) hx hx' h)⟩
+
+end GuardSeparation
 
 end TranscendentalSyntax.MLL.CaseTyped

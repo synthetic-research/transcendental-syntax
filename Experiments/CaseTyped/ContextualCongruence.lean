@@ -396,7 +396,8 @@ def GuardSeparatedAt (κ : Nat → Option (CaseSort genSignature.Base)) (u a b :
       (HMGU → (∃ E, SelectedCompositeExecution a (oneStarArrow unitTerm ℓ) G E) ∧
         ∃ E', SelectedCompositeExecution a (oneStarArrow unitTerm ℓ) G' E')
 
-/-- **T3. Separation by guards** (generated, stated; ledger G1.comp, given S0.*, S1.wire and L.hMGU;
+/-- **T3. Separation by guards** (generated, proved in `CaseTyped.ContextualCongruenceProofs`:
+`guardSeparation_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU;
 the track's brief, T3): for R_c-shaped arrows `F` and `F'` from `A` to `B`, generated types, with
 the same relation and not the same guards, and an atom `u` of sort `1`, there are two closed inputs
 that one of the two arrows covers with one star and the other with two, whose anti-unifier
