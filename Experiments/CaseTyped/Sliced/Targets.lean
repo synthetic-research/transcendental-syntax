@@ -947,4 +947,320 @@ def nonLocatedCompositeClosure : Prop :=
       PSh obstructionCut obstructionSecond
         ((obstructionFirst.disjointUnion obstructionWire).disjointUnion T))
 
+/-! ## The fixtures
+
+Each fixture is a `Prop` that restates a computed or hand-checked case of GC's or VGC's; its
+constellations are calibration data (ledger kind calibration). Sites are numbered in the order the
+source names them, and variables are `X`, `Y` and `Z` with their sites' sorts. -/
+
+namespace Fixtures
+
+open TranscendentalSyntax.MLL.CaseTyped.Fixtures (stars plusRay minusRay varY two locIO idArrow
+  pointDiscardTest)
+
+/-- **`η₂ = [+i(a), −o(a)] ⊎ [+i(b), −o(b)]`**, the split of `id₂`, at `i = (0, [])` and
+`o = (1, [])` (calibration; ledger G1.comp; GC report l. 131; `a = inl ⋆`, `b = inr ⋆`). A duplicate,
+in content, of `CaseTyped.Fixtures.calEtaTwo` (`CaseTyped.CompositionCalibration`), written star by
+star: that module is a calibration module, which this one does not import. -/
+def eta2 : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) (inlTerm unitTerm), minusRay (rootSite 1) (inlTerm unitTerm)],
+    [plusRay (rootSite 0) (inrTerm unitTerm), minusRay (rootSite 1) (inrTerm unitTerm)]]
+
+/-- **`η₂` at `{d : 2, q : 2}`, `d = (3, [])` and `q = (1, [])`** (calibration; ledger G1.comp; GC
+report l. 131, K1's `g`): `eta2` with its input at the composite's cut. -/
+def eta2Cut : RawConstellation signature :=
+  stars [[plusRay (rootSite 3) (inlTerm unitTerm), minusRay (rootSite 1) (inlTerm unitTerm)],
+    [plusRay (rootSite 3) (inrTerm unitTerm), minusRay (rootSite 1) (inrTerm unitTerm)]]
+
+/-- **`f = [+p(u : 1), −q(v : 2)]` at the arrows' interface** (calibration; ledger G1.comp; GC report
+l. 131): R12's first arrow `obstructionFirst`, its output at `q = (1, [])`. -/
+def freshUnitToTwo : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) varY]]
+
+/-- **The generic point `[−c(v)]` of `2`, at `c = (2, [])`** (calibration; ledger G1.comp; GC report
+l. 136, K2: "The generic point against η₂"). -/
+def genericPointTwo : RawConstellation signature := point (rootSite 2) X
+
+/-- **The wire from a point at `(2, [])` to an arrow's input `(0, [])`** (calibration; ledger
+G1.comp): R00's wiring, `[+(2, [])(z), −(0, [])(z)]`. -/
+def pointWire : RawConstellation signature :=
+  ofPairs (LocalisedStellar.cutWirePairs (.negAtom 0) (2, []) (0, []))
+
+/-- **The location of a point of `2` cut against an arrow `2 → 2`** (calibration; ledger G1.comp):
+`{(2, []) : 2, (0, []) : 2, (1, []) : 2}`. -/
+def pointCutLocation : Location genSignature :=
+  siteLocation [(rootSite 2, two), (rootSite 0, two), (rootSite 1, two)]
+
+/-! ### GC's K1, K1′, K2 and K3 (GC report ll. 130–143; VGC report l. 250, "recomputed on vgx,
+are identical to GC's") -/
+
+/-- **K1** (fixture; ledger G1.comp; GC report ll. 131–134: "f = [+p(u:1), −c(v:2)] and g = η₂ at
+{d, q}. The cut has 2 correct diagrams in 1 shadow class. Ex = [+p(w),−q(a)] + [+p(w),−q(b)], which
+leaves 𝒰_c with unifiable guards. So R9's left side passes [−p(⋆)]⊎ε while the right side fails.
+Ex_sl gives one bundle, ≃ f"): at `{p : 1, c : 2, d : 2, q : 2}`,
+- every plain execution of `η₂ ∘ f` fails every test at `{p : 1, q : 2}`: R_c infers a split at `p`
+  with unifiable guards;
+- the unexecuted left side passes `[−p(⋆)] ⊎ ε`: `f` against `K ⊎ η₂ ⊎ ([−p(⋆)] ⊎ ε)`;
+- with principal unifiers `Ex_sl` exists, and every `Ex_sl` has two stars in one labelled bundle and
+  is `≃` to `f` at `{p : 1, q : 2}`.
+"R9" is TFb's (report ll. 201–219), the closure principle for arrows under plain execution. -/
+def fixtureK1 : Prop :=
+  (∀ E₀, WiredCutExecution (.negAtom 0) (2, []) (3, []) obstructionFirst eta2Cut E₀ →
+      ∀ T, ¬ PSh (locIO .one two) E₀ T) ∧
+    PSh (cutLocation .one two two) obstructionFirst
+      ((obstructionWire.disjointUnion eta2Cut).disjointUnion pointDiscardTest) ∧
+    (HMGU → ∃ E, SlicedWiredCutExecution (cutLocation .one two two) (.negAtom 0) (2, []) (3, [])
+      (.unlabelled obstructionFirst) (.unlabelled eta2Cut) E) ∧
+    ∀ E, SlicedWiredCutExecution (cutLocation .one two two) (.negAtom 0) (2, []) (3, [])
+        (.unlabelled obstructionFirst) (.unlabelled eta2Cut) E →
+      (∃ o₁ o₂ : E.stars.Occurrence, o₁ ≠ o₂ ∧ ∀ o, o = o₁ ∨ o = o₂) ∧
+      (∃ lab, ∀ o : E.stars.Occurrence, E.label o.val = some lab) ∧
+      SlicedEquiv (locIO .one two) E (.unlabelled freshUnitToTwo)
+
+/-- **K1′** (fixture; ledger G1.comp; GC report l. 135: "g′ = [a ↦ pair(a,b), b ↦ pair(b,a)]. The
+composite fibre is {ab, ba}, which is not among the 10 instance sets of T_{2×2}, all enumerated";
+VGC report ll. 59–66): with principal unifiers `Ex_sl` of `g′ ∘ f` exists, and every one relates `⋆`
+to exactly `pair(a, b)` and `pair(b, a)`, and is an arrow `1 → 2 × 2` of `M^sl`. No R_c⁺ member
+has that relation: its fibre is the anti-diagonal, the instance set of no term (the base's
+`Fixtures.fixtureAntiDiagonal`, proved), and a member `1 → 2 × 2` of R_c⁺ is one star. -/
+def fixtureK1Prime : Prop :=
+  (HMGU → ∃ E, SlicedWiredCutExecution obstructionCut (.negAtom 0) (2, []) (3, [])
+      (.unlabelled obstructionFirst) (.unlabelled obstructionSecond) E) ∧
+    ∀ E, SlicedWiredCutExecution obstructionCut (.negAtom 0) (2, []) (3, [])
+        (.unlabelled obstructionFirst) (.unlabelled obstructionSecond) E →
+      (∀ x v, ArrowRel genSignature obstructionInterface (rootSite 0) (rootSite 1) E.stars x v ↔
+        x = unitTerm ∧ (v = pairTerm (inlTerm unitTerm) (inrTerm unitTerm) ∨
+          v = pairTerm (inrTerm unitTerm) (inlTerm unitTerm))) ∧
+      SlicedArrow .one (.prod two two) E
+
+/-- **K2's tests at `{q : 2}`** (calibration; ledger G1.comp; GC report l. 137): `∅`, `ε`, `[+q(a)]`,
+`[+q(b)]` and the split `[+q(a)] ⊎ [+q(b)]`, `q = (1, [])`. -/
+def k2Tests : List (RawConstellation signature) :=
+  [emptyConstellation signature, discardStar (rootSite 1), consumer (rootSite 1) (inlTerm unitTerm),
+    consumer (rootSite 1) (inrTerm unitTerm),
+    consumers (rootSite 1) [inlTerm unitTerm, inrTerm unitTerm]]
+
+/-- **K2** (fixture; ledger G1.comp; GC report ll. 136–139: "(K2), at {q: 2}. The generic point
+against η₂. Ex = [−q(a)] + [−q(b)]: 2 classes against ∅, and outside 𝒰_c against ε, [+q(a)] or a
+split. The unexecuted side passes all of these. Ex_sl agrees with it on all 5 tests"):
+- the unexecuted side, `η₂` against `[−c(v)] ⊎ K ⊎ T`, passes each of the five tests;
+- every plain execution has two classes against `∅` and fails the other four;
+- with principal unifiers `Ex_sl` exists, and every `Ex_sl` passes all five. -/
+def fixtureK2 : Prop :=
+  (∀ T ∈ k2Tests, PSh pointCutLocation eta2 ((genericPointTwo.disjointUnion pointWire).disjointUnion
+      T)) ∧
+    (∀ E₀, WiredCutExecution (.negAtom 0) (2, []) (0, []) genericPointTwo eta2 E₀ →
+      ShadowClassCount (Location.single (rootSite 1) two) E₀ (emptyConstellation signature) 2 ∧
+      ∀ T ∈ k2Tests.tail, ¬ PSh (Location.single (rootSite 1) two) E₀ T) ∧
+    (HMGU → ∃ E, SlicedWiredCutExecution pointCutLocation (.negAtom 0) (2, []) (0, [])
+      (.unlabelled genericPointTwo) (.unlabelled eta2) E) ∧
+    ∀ E, SlicedWiredCutExecution pointCutLocation (.negAtom 0) (2, []) (0, [])
+        (.unlabelled genericPointTwo) (.unlabelled eta2) E →
+      ∀ T ∈ k2Tests, SlicedPSh (Location.single (rootSite 1) two) E (.unlabelled T)
+
+/-- **K3, its smallest instance: `id₂` against `η₂` at the generic point** (fixture; ledger G1.comp;
+GC report ll. 140–143: "π₁ ≃_c its ground split … At pair(v,v), Ex gives [−q(w)] (1 class against
+∅) and [−q(a)] + [−q(b)] (2 classes). Ex_sl gives U = {a, b} for both, with identical verdicts. The
+smallest instance is id₂ against η₂ at v:2"): `id₂ ≃_c η₂`, yet their plain executions at the generic
+point have one class against `∅` and two; with principal unifiers their `Ex_sl`s exist, and every
+two are `≃`, each with the values `{a, b}`. GC's `π₁` at `pair(v, v)` is not stated. -/
+def fixtureK3 : Prop :=
+  EquivC (locIO two two) idArrow eta2 ∧
+    (∀ E₀ E₀', WiredCutExecution (.negAtom 0) (2, []) (0, []) genericPointTwo idArrow E₀ →
+      WiredCutExecution (.negAtom 0) (2, []) (0, []) genericPointTwo eta2 E₀' →
+      ShadowClassCount (Location.single (rootSite 1) two) E₀ (emptyConstellation signature) 1 ∧
+      ShadowClassCount (Location.single (rootSite 1) two) E₀' (emptyConstellation signature) 2) ∧
+    (HMGU → (∃ E, SlicedWiredCutExecution pointCutLocation (.negAtom 0) (2, []) (0, [])
+        (.unlabelled genericPointTwo) (.unlabelled idArrow) E) ∧
+      ∃ E', SlicedWiredCutExecution pointCutLocation (.negAtom 0) (2, []) (0, [])
+        (.unlabelled genericPointTwo) (.unlabelled eta2) E') ∧
+    ∀ E E', SlicedWiredCutExecution pointCutLocation (.negAtom 0) (2, []) (0, [])
+        (.unlabelled genericPointTwo) (.unlabelled idArrow) E →
+      SlicedWiredCutExecution pointCutLocation (.negAtom 0) (2, []) (0, [])
+        (.unlabelled genericPointTwo) (.unlabelled eta2) E' →
+      SlicedEquiv (Location.single (rootSite 1) two) E E' ∧
+      (∀ v, PointValues genSignature (Location.single (rootSite 1) two) (rootSite 1) E v ↔
+        IsValue genSignature two v) ∧
+      ∀ v, PointValues genSignature (Location.single (rootSite 1) two) (rootSite 1) E' v ↔
+        IsValue genSignature two v
+
+/-! ### VGC's (B*)(i): singletons must be labelled (VGC report ll. 175–181) -/
+
+/-- **VGC's `Φ`** (calibration; ledger S1.sl; VGC report l. 177: "Φ = {[+d(u), −e(a), −g(a)],
+[+d(u), −e(b), −g(b)]}_L + [+g(a)] + [+d(w), −f(w)]"), at `d = (0, [])`, `e = (1, [])`, `f = (2, [])`
+and `g = (3, [])`, all of sort `2`: a labelled bundle (label `0`) and two unlabelled stars. -/
+def singletonsPhi : SlicedConstellation where
+  stars := stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) (inlTerm unitTerm),
+      minusRay (rootSite 3) (inlTerm unitTerm)],
+    [plusRay (rootSite 0) X, minusRay (rootSite 1) (inrTerm unitTerm),
+      minusRay (rootSite 3) (inrTerm unitTerm)],
+    [plusRay (rootSite 3) (inlTerm unitTerm)],
+    [plusRay (rootSite 0) X, minusRay (rootSite 2) X]]
+  label k := if k < 2 then some 0 else none
+
+/-- **VGC's test `T = [+e(x), +f(y)]`** (calibration; ledger S1.sl; VGC report l. 177). -/
+def singletonsTest : RawConstellation signature :=
+  stars [[plusRay (rootSite 1) X, plusRay (rootSite 2) varY]]
+
+/-- **`{d, e, f, g : 2}`** (calibration; ledger S1.sl; VGC report l. 176). -/
+def singletonsLocation : Location genSignature :=
+  siteLocation [(rootSite 0, two), (rootSite 1, two), (rootSite 2, two), (rootSite 3, two)]
+
+/-- **`{d, e, f : 2}`**, the sites of `Ex_sl(Φ)` and `T` (calibration; ledger S1.sl). -/
+def singletonsResultLocation : Location genSignature :=
+  siteLocation [(rootSite 0, two), (rootSite 1, two), (rootSite 2, two)]
+
+/-- **`Ex_sl(Φ)`'s stars, `[+d(w), −e(a)] + [+d(w), −f(w)]`** (calibration; ledger S1.sl; VGC report
+l. 179). -/
+def singletonsResult : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) (inlTerm unitTerm)],
+    [plusRay (rootSite 0) X, minusRay (rootSite 2) X]]
+
+/-- **(B\*)(i): singleton classes must be labelled** (fixture; ledger S1.sl; VGC report ll. 175–181:
+"Φ⊎T is in 𝒰_c^nd and has one realisable tree component, so 1 class: it passes. Ex_sl(Φ) =
+[+d(w), −e(a)] + [+d(w), −f(w)]: two singleton classes, both unlabelled. R_c infers a split at d with
+unifiable guards, so Ex_sl(Φ)⊎T ∉ 𝒰_c^nd and it fails … Labelling every class repairs it: then 1
+class"; VGC's repair 2, l. 319; VGC record 7237143897 §3, l. 36):
+- `Φ` passes `T` in `𝒰_c^nd`;
+- with principal unifiers `Ex_sl(Φ)` exists, under `D_c` at `{d, e, f, g}`, nothing frozen;
+- every one has the two stars above, each in its own label, and passes `T`;
+- the same two stars, unlabelled as GC's grouping leaves singletons, fail `T`.
+The execution is under `D_c`, as VGC's counter runs it (report l. 338): under `D`, `[+d(u), −e(b),
+−g(b)]`, whose `−g(b)` does not unify with `+g(a)`, would be a third class. -/
+def fixtureSingletonLabels : Prop :=
+  SlicedPSh singletonsLocation singletonsPhi (.unlabelled singletonsTest) ∧
+    (HMGU → ∃ E, IsSlicedExecution (DualC singletonsLocation) (fun _ => False) singletonsLocation
+      singletonsPhi E) ∧
+    (∀ E, IsSlicedExecution (DualC singletonsLocation) (fun _ => False) singletonsLocation
+        singletonsPhi E →
+      E.stars.PresentationEquivalent singletonsResult ∧
+      (∀ o o' : E.stars.Occurrence, E.label o.val = E.label o'.val → o = o') ∧
+      SlicedPSh singletonsResultLocation E (.unlabelled singletonsTest)) ∧
+    ¬ PSh singletonsResultLocation singletonsResult singletonsTest
+
+/-! ### VGC's demonic computations: the angelic reading (VGC report ll. 110–118) -/
+
+/-- **The test `[−p(v)] ⊎ [+q(a)]`** at `p = (0, [])` and `q = (1, [])` (calibration; ledger S1.sl;
+VGC report l. 111). -/
+def angelicTest : RawConstellation signature :=
+  stars [[minusRay (rootSite 0) X], [plusRay (rootSite 1) (inlTerm unitTerm)]]
+
+/-- **The angelic reading is forced by conservativity together with (B1)** (fixture; ledger S1.sl;
+VGC report ll. 110–118, and repair 3, l. 323; GC report l. 172; DT/GC record 7236434619 §2, l. 76):
+- *a global demonic pole changes an R_c⁺ verdict*: `η₂` and `id₂` both pass `[−p(v)] ⊎ [+q(a)]`
+  under `P_sh`, but `η₂`'s one class also holds a saturated diagram that is not correct (alternative
+  `b`), while every saturated diagram of `id₂`'s is correct; so a pole that asks every active
+  alternative to succeed fails `η₂` and passes `id₂`, which `≃_c` identifies (VGC l. 114: "So η₂ ≄
+  id₂, which breaks the η-id law");
+- *a demonic reading of labelled bundles alone breaks (B1)*: every `Ex_sl` of `[−c(v)] ⊎ K ⊎ η₂`,
+  the labelled bundle `{[−q(a)], [−q(b)]}`, passes `[+q(a)]`, its one class holding an incorrect
+  saturated diagram through the labelled bundle; the unexecuted union passes `[+q(a)]` too, and its
+  incorrect diagram goes through `η₂`'s inferred split, which such a reading leaves angelic (VGC
+  l. 116: "Ex_sl(v⊎K⊎η₂) = {[−q(a)], [−q(b)]}_L fails [+q(a)] demonically; the unexecuted union
+  passes it").
+The demonic readings themselves are not defined: the fixture states the facts that decide them. -/
+def fixtureAngelicReading : Prop :=
+  (PSh (locIO two two) eta2 angelicTest ∧ PSh (locIO two two) idArrow angelicTest ∧
+      (∃ δ ε : PairDiagram (locIO two two) eta2 angelicTest, δ.Saturated ∧ ¬ δ.Correct ∧
+        ε.CorrectSaturated ∧ ShadowEquiv (locIO two two) eta2 angelicTest δ ε) ∧
+      ∀ δ : PairDiagram (locIO two two) idArrow angelicTest, δ.Saturated → δ.Correct) ∧
+    (∀ E, SlicedWiredCutExecution pointCutLocation (.negAtom 0) (2, []) (0, [])
+        (.unlabelled genericPointTwo) (.unlabelled eta2) E →
+      SlicedPSh (Location.single (rootSite 1) two) E
+        (.unlabelled (consumer (rootSite 1) (inlTerm unitTerm))) ∧
+      ∃ δ ε : LinkDiagram (pairUnion E.stars (consumer (rootSite 1) (inlTerm unitTerm)))
+          (DualC (Location.single (rootSite 1) two)),
+        δ.Saturated ∧ ¬ δ.Correct ∧ ε.CorrectSaturated ∧
+        SlicedShadowEquiv (pairUnion E.stars (consumer (rootSite 1) (inlTerm unitTerm)))
+          (DualC (Location.single (rootSite 1) two))
+          (PairBundle (Location.single (rootSite 1) two) E
+            (.unlabelled (consumer (rootSite 1) (inlTerm unitTerm)))) δ ε) ∧
+    PSh pointCutLocation eta2 ((genericPointTwo.disjointUnion pointWire).disjointUnion
+      (consumer (rootSite 1) (inlTerm unitTerm)))
+
+/-! ### R11's counts, R9's correlated points, R7's labelled unit and the boundary (Q) -/
+
+/-- **`|Hom(1, 2)| = 3` and `|Hom(1, 2 × 2)| = 15` in `M^sl`** (fixture; ledger G1.comp; GC report
+l. 250: "|Hom(1, 2×2)| = 15, while |Hom(1, 2)|² = 9"; VGC report l. 220, "15 ≠ 3² = 9"; GC report
+l. 256, hom-set sizes "equal to (2^|B|−1)^|A|"): the members of `⊢ 1^⊥, 2` in `𝒰_c^nd` fall into
+exactly `3` classes under `≃`, and those of `⊢ 1^⊥, 2 × 2` into exactly `15`. So `2 × 2` is no
+product of `2` and `2` in `M^sl`, since `15 ≠ 3²` (`slicedNoProductTwoTwo`). -/
+def fixtureHomCounts : Prop :=
+  ClassCount (SlicedArrow .one two) (SlicedEquiv (arrowLocation (arrowTyping .one two) 0 1)) 3 ∧
+    ClassCount (SlicedArrow .one (.prod two two))
+      (SlicedEquiv (arrowLocation (arrowTyping .one (.prod two two)) 0 1)) 15
+
+/-- **The labelled bundle `{[−ℓ(pair(a, a))], [−ℓ(pair(b, b))]}`** at `ℓ = (1, [])` (calibration;
+ledger G1.rel; GC report l. 221, "the bundle {aa, bb}"). -/
+def diagonalBundle : SlicedConstellation where
+  stars := stars [[minusRay (rootSite 1) (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))],
+    [minusRay (rootSite 1) (pairTerm (inrTerm unitTerm) (inrTerm unitTerm))]]
+  label _ := some 0
+
+/-- **Correlated points** (fixture; ledger G1.rel; GC report l. 221: "[+ℓ(pair(a,b))]: pair(v,v)
+fails, pair(v,w) passes, the bundle {aa, bb} fails"; GC report l. 220, "3,000 tests on equal unions:
+0 separations"): at `{ℓ : 2 × 2}`, against `[+ℓ(pair(a, b))]`, `pair(v, v)` fails, `pair(v, w)` passes
+and the bundle `{aa, bb}` fails; and `pair(v, v)` is `≃` to that bundle, both with the values
+`{aa, bb}`. -/
+def fixturePairVV : Prop :=
+  ¬ SlicedPSh (Location.single (rootSite 1) (.prod two two))
+      (.unlabelled (point (rootSite 1) (pairTerm X X)))
+      (.unlabelled (consumer (rootSite 1) (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)))) ∧
+    SlicedPSh (Location.single (rootSite 1) (.prod two two))
+      (.unlabelled (point (rootSite 1) (pairTerm X varY)))
+      (.unlabelled (consumer (rootSite 1) (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)))) ∧
+    ¬ SlicedPSh (Location.single (rootSite 1) (.prod two two)) diagonalBundle
+      (.unlabelled (consumer (rootSite 1) (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)))) ∧
+    SlicedEquiv (Location.single (rootSite 1) (.prod two two))
+      (.unlabelled (point (rootSite 1) (pairTerm X X))) diagonalBundle
+
+/-- **`η₂ ∘ id` is the labelled `η₂`** (fixture; ledger G1.comp; VGC report l. 147: "If f is an
+inferred split, f∘id returns it labelled; for example η₂∘id is the labelled η₂. So units hold on the
+nose only under GC's ~ps, and strictly only up to relabelling"): with principal unifiers the
+composite exists, and every one has `η₂`'s stars in one labelled bundle, `~ps` to `η₂` up to
+relabelling, where `η₂` is an inferred split. -/
+def fixtureUnitRelabelled : Prop :=
+  (HMGU → ∃ E, SlicedCompositeExecution two two two (.unlabelled idArrow) (.unlabelled eta2) E) ∧
+    ∀ E, SlicedCompositeExecution two two two (.unlabelled idArrow) (.unlabelled eta2) E →
+      E.stars.PresentationEquivalent eta2 ∧
+      (∃ lab, ∀ o : E.stars.Occurrence, E.label o.val = some lab) ∧
+      PresentationUpToRelabelling (locIO two two) E (.unlabelled eta2)
+
+/-- **The first arrow of (Q), `[+p(⋆), −q(a)] : 1 → 2`** (calibration; ledger G1.comp). -/
+def assocFirst : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) unitTerm, minusRay (rootSite 1) (inlTerm unitTerm)]]
+
+/-- **The second arrow of (Q), `[+p(b), −q(⋆)] : 2 → 1`**, partial (calibration; ledger G1.comp). -/
+def assocSecond : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) (inrTerm unitTerm), minusRay (rootSite 1) unitTerm]]
+
+/-- **The third arrow of (Q), `!₁ = [+p(x), −q(⋆)] : 1 → 1`** (calibration; ledger G1.comp). -/
+def assocThird : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) unitTerm]]
+
+/-- **(Q): associativity needs nonempty intermediate composites** (fixture; ledger G1.comp; VGC report
+l. 264: "(Q), associativity breaking without a dead object [verified: you, by hand only]: if
+R_g∘R_f = ∅, then (h∘g)∘f = ∅, while h∘(g∘f) = h∘∅ ≄ ∅ (TFa's G7)"; GC report ll. 42–43, 273), here
+at its smallest, with single-leaf candidates `f : 1 → 2` (always `a`), `g : 2 → 1` (defined at `b`
+only) and `h = !₁`. With principal unifiers the four composites exist, and for every choice of them
+`g ∘ f` is empty, so is `(h ∘ g) ∘ f`, while `h ∘ (g ∘ f)` has a star, the wire's cut ray frozen; so
+the two are not `~ps` up to relabelling. GC's associativity for all single-leaf candidates (report
+l. 179) is false; the repaired target is `slicedCompositionAssoc`, which asks `R_g ∘ R_f` and
+`R_h ∘ R_g` nonempty. The instance is this specification's; the case is VGC's. -/
+def fixtureAssociativityNeedsTotality : Prop :=
+  (HMGU → ∃ E₁ E₂ E₃ E₄,
+      SlicedCompositeExecution .one two .one (.unlabelled assocFirst) (.unlabelled assocSecond) E₁ ∧
+      SlicedCompositeExecution (S := genSignature) .one .one .one E₁ (.unlabelled assocThird) E₂ ∧
+      SlicedCompositeExecution two .one .one (.unlabelled assocSecond) (.unlabelled assocThird) E₃ ∧
+      SlicedCompositeExecution .one two .one (.unlabelled assocFirst) E₃ E₄) ∧
+    ∀ E₁ E₂ E₃ E₄,
+      SlicedCompositeExecution .one two .one (.unlabelled assocFirst) (.unlabelled assocSecond) E₁ →
+      SlicedCompositeExecution (S := genSignature) .one .one .one E₁ (.unlabelled assocThird) E₂ →
+      SlicedCompositeExecution two .one .one (.unlabelled assocSecond) (.unlabelled assocThird) E₃ →
+      SlicedCompositeExecution .one two .one (.unlabelled assocFirst) E₃ E₄ →
+      (∀ k, E₁.stars k = none) ∧ (∃ k, (E₂.stars k).isSome) ∧ (∀ k, E₄.stars k = none) ∧
+      ¬ PresentationUpToRelabelling (locIO (S := genSignature) .one .one) E₂ E₄
+
+end Fixtures
+
 end TranscendentalSyntax.MLL.CaseTyped.Sliced
