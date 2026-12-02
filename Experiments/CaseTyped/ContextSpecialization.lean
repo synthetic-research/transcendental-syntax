@@ -20,9 +20,9 @@ substitution; and HD4e's specialization theorem. Its fixtures are in
   quantification over the closed pairs of `R_p` and the counting rule are supplied, not generated
   by tests, and it is no internal contextual judgement. Its two readings agree: for `M` typed and
   arrow-shaped star by star, one admitting star index iff one anchored diagram class, HD4b's
-  `A_M(y)` (`exactlyOne_admitsInput_iff_anchoredClassCount`, through `anchoredInputProbe_count` and
-  `anchoredInputProbe`; for the predicate, `contextOK_iff_anchoredClassCount`). The reachable
-  inputs are those whose graph probe `p` passes, HD4c's "EXISTING graph probe for p"
+  `A_M(y)` (`exactlyOne_admitsInput_iff_anchoredClassCount`, now in `CaseTyped.AnchoredProbes`
+  with the rest of the count API; for the predicate, `contextOK_iff_anchoredClassCount`). The
+  reachable inputs are those whose graph probe `p` passes, HD4c's "EXISTING graph probe for p"
   (`contextOK_iff_graphProbe`, by D-1's `psh_graphProbe_iff`): no subset of inputs is supplied.
 - *HD4d's locality under substitution* (`contextOK_substitution`), for case-defined `u : Δ → Γ` and
   `p : Γ → A` between generated types, through #496's relation theorem (`compositionLemmaA_holds`):
@@ -81,10 +81,12 @@ substitution; and HD4e's specialization theorem. Its fixtures are in
   H3c/HD3–HD4 operational context and empty-fibre counterexamples").
 
 **What is not claimed.**
-- HD4e's "stronger operational cut target" (l. 33), that the residual of `p ; M` is R_c-shaped iff
-  `ContextOK`: it needs the per-star generalisation of `CaseTyped.Composition`, a later step. Nor
-  HD4e's extensional repair (l. 31: "a separate extensional repair can exist even though ContextOK
-  fails"), HD4c's single flat contextual probe (l. 21), or HD4f's comparison with labelled bundles.
+- HD4e's "stronger operational cut target" (l. 33), that the residual of `p ; M` is R_c-shaped and
+  exhaustive iff `ContextOK`: `CaseTyped.ContextComposition` proves it, on the per-star
+  generalisation of `CaseTyped.Composition`, and compares the composites with the specialization
+  here. Nor HD4e's extensional repair (l. 31: "a separate extensional repair can exist even though
+  ContextOK fails"), HD4c's single flat contextual probe (l. 21), or HD4f's comparison with
+  labelled bundles.
 - That raw `M` is valid, or that every `M` can be repaired in context: `ContextOK` is a hypothesis.
 - That `ContextOK` is a test, a pole, a typing judgement or an internal contextual judgement;
   context extension, comprehension, dependent formation, or descent of dependent types. Nothing
@@ -147,7 +149,7 @@ and `specializedOutput_unique` (S0.pres), the ground split's typing (S0.universe
 lemmas on stars and on the ground split (S0.sequent).
 
 **Imports.** `CaseTyped.AnchoredProbes`, for HD4b (`AdmitsInput`, `AnchoredClassCount`,
-`anchoredInputProbe`, `anchoredInputProbe_count`, `payload_eq_of_star`); `CaseTyped.Composition`,
+`exactlyOne_admitsInput_iff_anchoredClassCount`, `payload_eq_of_star`); `CaseTyped.Composition`,
 for #496's composites and its relation theorem (`CompositeExecution`, `compositionLemmaA_holds`,
 `compositionExecutions_holds`); `CaseTyped.Realisation`, for the ground split (`groundSplit`,
 `groundSplit_eq_some`, `groundStar`, `rayTyped_groundStar`, `rcShaped_groundSplit`,
@@ -165,7 +167,7 @@ for #496's composites and its relation theorem (`CompositeExecution`, `compositi
 `RayTyped.restrictCtx`, `InTWith.subst`, `SortOracle.gen`), `CaseTyped.RelationalInvariance`
 (`eq_of_subst_eq_of_hasVar`, `RayTyped.ctx_eq`), `CaseTyped.Sorts` (`exists_fin_family`) and
 `CaseTyped.ArrowPlacement` (`ArrowShape`, the arrows' location). It imports no calibration module;
-`CaseTyped.ContextSpecializationCalibration` imports it, and no other module does.
+`CaseTyped.ContextSpecializationCalibration` and `CaseTyped.ContextComposition` import it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -198,35 +200,6 @@ def ContextOK (κ : Nat → Option (CaseSort S.Base)) (g a b : Nat)
   ∀ γ y, ArrowRel S (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
     ∃ k, AdmitsInput S (arrowLocation κ a b) (rootSite 0) M y k ∧
       ∀ k', AdmitsInput S (arrowLocation κ a b) (rootSite 0) M y k' → k' = k
-
-/-- **"Exactly one star admits `y`" in its two readings: one star index, or one anchored class**
-(support; ledger S0.psh; HD4c's "A_M(y) singleton", through HD4b's `A_M(y) ≅ K_M(y)`): for a member
-typed and arrow-shaped star by star, at a closed value `y` of the input's sort, exactly one star of
-`M` admits `y` iff the correct saturated diagrams of `M ⊎ [−i(y)]` anchored at a star of `M` form
-exactly one isomorphism class. (⇒) by `anchoredInputProbe_count` with the list `[k]`; (⇐) by
-`anchoredInputProbe`: the representative's star admits `y`, and an anchored diagram at any star
-that admits `y` is isomorphic to the representative, so anchored at the same star. -/
-theorem exactlyOne_admitsInput_iff_anchoredClassCount (O : SortOracle S) {L : Location S}
-    {i o : StableSite} {M : RawConstellation signature} {A : CaseSort S.Base} {y : Term signature}
-    (hio : i ≠ o) (hi : L.CaseTypedAt i A) (hM : ArrowShape i o M) (hMT : Typed S L M)
-    (hy : IsValue S A y) :
-    (∃ k, AdmitsInput S L i M y k ∧ ∀ k', AdmitsInput S L i M y k' → k' = k) ↔
-      AnchoredClassCount L i M y 1 := by
-  constructor
-  · rintro ⟨k, hk, huniq⟩
-    refine (anchoredInputProbe_count O hio hi hM hMT hy (ks := [k])
-      (List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩)
-      (fun k' => ⟨fun h => ?_, fun h => List.mem_singleton.mpr (huniq k' h)⟩) 1).mpr rfl
-    rw [List.mem_singleton.mp h]
-    exact hk
-  · rintro ⟨rep, hP, -, hcov⟩
-    obtain ⟨h₁, h₂, h₃⟩ := anchoredInputProbe O hio hi hM hMT hy
-    obtain ⟨hcs, k, hk⟩ := hP 0
-    refine ⟨k, (h₂ _ hcs k hk).1, fun k' hk' => ?_⟩
-    obtain ⟨δ, hδ, hδk, -⟩ := h₁ k' hk'
-    obtain ⟨j, hj⟩ := hcov δ ⟨hδ, k', hδk⟩
-    obtain rfl : j = 0 := Fin.ext (by have := j.isLt; omega)
-    exact h₃ δ (rep 0) k' k hδk hk hj
 
 /-- **`ContextOK` in the reading by anchored classes** (support; ledger S0.psh; HD4c: "A_M(p(γ)) is
 a singleton"): for `M` typed and arrow-shaped star by star at `A → B`, `ContextOK p M` iff at every
