@@ -42,6 +42,8 @@ import Experiments.CaseTyped.Composition
 import Experiments.CaseTyped.CompositionCalibration
 import Experiments.CaseTyped.AnchoredProbes
 import Experiments.CaseTyped.ContextCalibration
+import Experiments.CaseTyped.ContextSpecialization
+import Experiments.CaseTyped.ContextSpecializationCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
