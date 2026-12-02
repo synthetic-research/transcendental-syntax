@@ -147,7 +147,9 @@ the base's proofs for every signature through N's sort oracle and code; and `cop
 the base's proofs restated over any signature with a value of each sort; and `teruiClosedPoints`, in
 `CaseTyped.Naturals.ClosedPoints`, by IC7's proofs restated at one term. In P3's second proof wave
 (the reviews of #509 and #518): D1-a, `arrowMembersRcShapedNat`, in `CaseTyped.Naturals.Members`, by
-the base's D1-a over any sort signature with a value of each sort.
+the base's D1-a over any sort signature with a value of each sort; and semantic determinacy,
+`semanticDeterminacyNat`, in `CaseTyped.Naturals.Normalisation`, by the base's normalisation over a
+sort signature, at N's explicit singleton-sort classifier.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -647,7 +649,8 @@ def termLemma : Prop :=
 /-! ## Semantic determinacy at N (the review of #506, its P1) -/
 
 /-- **Semantic determinacy at N: a functional, exhaustive, R_c-shaped arrow is `≃_c` to a
-case-defined arrow with its relation** (target; ledger G3.PM; the review of #506,
+case-defined arrow with its relation** (target, proved in `CaseTyped.Naturals.Normalisation`:
+`semanticDeterminacyNat_holds`; ledger G3.PM; the review of #506,
 issuecomment-7339544419, its P1: "explicitly state semantic determinacy normalization at N
 (functional exhaustive RcShaped → freshNormal CaseArrow, same relation and EquivC). This is
 essential for the no-member parity target, not just PM exclusion"; DT report §1.10, l. 324: "The
@@ -663,13 +666,19 @@ one-value type, the products of `1` (`N` having infinitely many values), replace
 At the generated types the base constructs it, `freshNormal` in `CaseTyped.FreshNormalisation`, and
 proves this statement there (`equivC_caseArrow_iff`, its (⇐): `f°` R_c-admissible under the
 fresh-variable criterion, with the relation of `f`, so exhaustive and a member by IC6, and
-`≃_c` to `f` by D1-b).
+`≃_c` to `f` by D1-b). At N it is `CaseTyped.Naturals.Normalisation`'s `freshNormalNat`: the base's
+normalisation over a sort signature (`freshNormalAt`) with N's sort oracle, its explicit
+singleton-sort classifier (`1` and the products of singleton types; `N` itself is none) and its
+filler.
 
-*Why the arrow is quantified, not named* (a reading choice). The base's `freshNormal` takes its
-output type in `genSignature` (its one-value decision `unitLike` and its fill read the generated
-types through their sort oracle), so it does not apply to a type with `N`; and `Targets` imports no
-proof module. The statement keeps what the review asks of `f°`: a case-defined arrow, the same
-relation, and `≃_c`. A proof exhibits `f°` at N.
+*Why the arrow is quantified, not named* (a reading choice, which the review of #509 keeps, its
+item 6 (i): "Keep semanticDeterminacyNat existential in Targets, with a named normalization in the
+proof layer"). When this target was stated, the base's `freshNormal` took its output type in
+`genSignature` (its one-value decision `unitLike` and its fill read the generated types through
+their sort oracle), so it did not apply to a type with `N`; it is now proved over a sort signature,
+but `Targets` imports no proof module. The statement keeps what the review asks of `f°`: a
+case-defined arrow, the same relation, and `≃_c`. Its proof exhibits `f°` at N
+(`caseArrow_freshNormalNat`).
 
 *Its uses.* `parityNoMember`: a member of `⊢ N^⊥, 2` with parity's relation would be R_c-shaped
 and exhaustive (D1-a at N, `arrowMembersRcShapedNat`), with a functional relation, so `≃_c` to a
