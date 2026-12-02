@@ -16,8 +16,7 @@ probe (#514, `CaseTyped.ContextProbe`) and the exact separation of `ContextOK` f
 functionality (#516, `CaseTyped.ContextDeterminacy`). #517's bridge
 (`PlainArrowShape.of_perStarArrow`) makes a per-star arrow a factor of H3c's fragment, so that the
 candidate `M` may have no star: its composite with the context is then taken by the selected
-execution, a supplied rule, not by ordinary execution. The statements are joined one at a time;
-"What it proves" lists those that are here so far.
+execution, a supplied rule, not by ordinary execution.
 
 **What it proves.** For a case-defined `p : Γ → A` and a per-star arrow `M` at `A → B`
 (`PerStarArrow`: finite, typed, of the arrow shape star by star, no split condition), with or
@@ -56,6 +55,13 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   `n` classes iff exactly `n` occurrences of `E` admit `γ`; #514's comparison, which asks `M` a
   star, for selected composites, which do not. With no star in `M` the flat count is zero at every
   closed input (`flatAnchoredClassCount_iff_eq_zero`).
+- *Existence, kept apart.* With a star in `M`, a selected composite exists under `HMGU`
+  (`exists_selectedComposite`). With none, one exists with no hypothesis on unifiers
+  (`exists_selectedComposite_empty`); and the empty constellation is a per-star arrow between any
+  generated types (`perStarArrow_empty`), so that case is not void.
+- *The statements, joined* (`contextSelected`): existence in each case; and for every selected
+  composite, the count, the flat count, membership iff `ContextOK`, and `≃_c` to a case-defined
+  arrow iff `ContextOK` and reachable functionality.
 
 **Source contract.**
 - The review of #517 (review 6154361203), item 8: "Integrate #512/#514/#516 with the new per-star
@@ -118,27 +124,63 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   every term `γ`, closed or not.
 - *The flat count's zero* is stated at closed `γ`, where #514's count theorem is; the probe's
   relocations are any that `CompositeRelocations` admits, not the selected composite's.
+- *Existence per case*: two statements, the second with no hypothesis on unifiers.
 - *The ledger* writes the selection as #512 does: `IsSelectedExecution` is a supplied row (S0.exec),
   so each row that rests on it gives S0.* with S1.wire, and each docstring names it.
 
 **Choice.** `Classical.choice` is used by every declaration whose statement mentions a selected
-composite or the flat probe, through `SelectedCompositeExecution` and the probe's cut union (the
-relocations and `freezeRay`, as in `CaseTyped.CutDischarge`), and by the support lemmas that rest on
-IC6 or D1-a. The support lemmas that read only a constellation's stars, its relation or a count use
-none.
+composite, through `SelectedCompositeExecution` (the cut union's relocations and `freezeRay`, as in
+`CaseTyped.CutDischarge`): the fourteen `selectedComposite_…` theorems, `exists_selectedComposite`,
+`exists_selectedComposite_empty` and `contextSelected`; by `flatAnchoredClassCount_iff_eq_zero`, as
+by `flatAnchoredClassCount_iff_selectedComposite`, through the flat probe's relocations; by
+`not_arrowSequent_empty`, through D1-a with IC6 (`arrowSequent_iff_rcShaped_exhaustiveAt`); and by
+`exists_occurs_of_contextOK`, through IC6. Choice-free: `exists_occurs_or_forall_not_occurs`,
+`ClassCount.iff_eq_zero`, `occurs_of_admitsInput`, `not_arrowRel_of_forall_not_occurs`,
+`reachablyFunctional_of_forall_not_occurs` and `perStarArrow_empty`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing; the selection is #512's
-`IsSelectedExecution` (supplied, S0.exec). Generated here, each given S0.* and S1.wire, with the
-H3c and HD4 records: the theorems about selected composites and the flat probe (G1.comp; G1.D4 for
-the equivalence to a case-defined arrow; G1.rel for the probe's zero count). Support: the lemmas on
-stars, admission, relations and membership (S0.sequent) and on counts (S0.psh).
+`IsSelectedExecution` (supplied, S0.exec), and each row that rests on it gives S0.* and S1.wire.
+Generated here, with the H3c and HD4 records: the two cases (`selectedComposite_iff_composite`,
+`selectedComposite_iff_eq_empty`, `selectedComposite_iff_cases`), the counts and their
+correspondence (`selectedComposite_admitsInput_correspondence`,
+`selectedComposite_admitsInput_count`, `selectedComposite_admitsInput_count_empty`), membership and
+shape (`selectedComposite_arrowSequent_iff_contextOK`,
+`selectedComposite_rcShaped_exhaustive_iff_contextOK`, `selectedComposite_not_arrowSequent_empty`),
+the relation (`selectedComposite_arrowRel_iff`,
+`selectedComposite_functional_iff_reachablyFunctional`), the case under `ContextOK`
+(`selectedComposite_iff_composite_of_contextOK`), the flat count against the selected composites
+(`flatAnchoredClassCount_iff_selectedComposite`) and existence with no star
+(`exists_selectedComposite_empty`), all G1.comp, given S0.*, S1.wire; existence with a star
+(`exists_selectedComposite`; G1.comp, given S0.*, S1.wire, L.hMGU); the equivalence to a
+case-defined arrow (`selectedComposite_equivC_caseArrow_iff`,
+`selectedComposite_equivC_caseArrow_empty`; G1.D4, given S0.*, S1.wire); the joined statement
+(`contextSelected`; G1.D4, given S0.*, S1.wire, L.hMGU); and the flat probe's zero count
+(`flatAnchoredClassCount_iff_eq_zero`; G1.rel, given S0.*, S1.wire). Support:
+`exists_occurs_or_forall_not_occurs`, `occurs_of_admitsInput`, `not_arrowSequent_empty`,
+`not_arrowRel_of_forall_not_occurs`, `reachablyFunctional_of_forall_not_occurs`,
+`exists_occurs_of_contextOK` and `perStarArrow_empty` (S0.sequent), and `ClassCount.iff_eq_zero`
+(S0.psh).
 
 **Imports.** `CaseTyped.CutDischarge`, for #512 and #517 (`SelectedCompositeExecution`,
 `selectedConservativeNonempty_holds`, `selectedEmptyAbsorbs_holds`,
-`PlainArrowShape.of_perStarArrow`); and, as their statements are joined, the context track's
-modules, each for the theorems it holds. Through them `CaseTyped.Members` (`exists_lt_or_not`),
-`CaseTyped.ArrowPlacement` (`PerStarArrow`, `perStarArrow_of_rcShaped`) and
-`CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`). It imports no calibration module.
+`PlainArrowShape.of_perStarArrow`, `plainArrowShape_empty`); `CaseTyped.ContextComposition`, for
+#510 (`composite_admitsInput_count`, `composite_admitsInput_correspondence`,
+`composite_rcShaped_exhaustive_iff_contextOK`, `not_contextOK_of_forall_not_occurs`,
+`contextComposition`); `CaseTyped.ContextDeterminacy`, for #516 (`ReachablyFunctional`,
+`composite_arrowSequent_iff_contextOK`, `composite_functional_iff_reachablyFunctional`,
+`composite_equivC_caseArrow_iff`); and `CaseTyped.ContextProbe`, for #514
+(`FlatAnchoredClassCount`, `flatAnchoredClassCount_iff_classCount`). Through them
+`CaseTyped.Composition`
+(`composite_perStarArrows`), `CaseTyped.Members` (`exists_lt_or_not`,
+`arrowSequent_iff_rcShaped_exhaustiveAt`, `equivC_caseArrow_iff_arrowSequent_functional`),
+`CaseTyped.ArrowPlacement` (`PerStarArrow`, `perStarArrow_of_rcShaped`, `arrowShape_of_rcShaped`),
+`CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`), `CaseTyped.ContextSpecialization`
+(`ContextOK`), `CaseTyped.AnchoredProbes` (`AdmitsInput`, `AnchoredClassCount`,
+`anchoredClassCount_iff_classCount`, `exists_admitsInput_of_arrowRel`), `CaseTyped.ArrowRelations`
+(`isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`), `CaseTyped.DeterminacyCriterion`
+(`arrowSequent_iff_exhaustiveAt`), `CaseTyped.CoPoints` (`typed_empty`), `CaseTyped.Shadows`
+(`ClassCount`), `CaseTyped.Sorts` (`sortInhabited_gen`) and the library's `not_occurs_empty`. It
+imports no calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -663,5 +705,97 @@ theorem flatAnchoredClassCount_iff_eq_zero (hg : κ g = some G) (ha : κ a = som
     (ClassCount.iff_eq_zero (fun k h => hM₀ k (occurs_of_admitsInput h)) n)
 
 end Probe
+
+/-! ## Existence, kept apart
+
+The statements above are for every selected composite. That one exists is stated here, case by
+case: with a star in `M`, under `HMGU`; with none, with no hypothesis on unifiers. -/
+
+section Existence
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+
+/-- **With a star in `M`, a selected composite exists under `HMGU`** (generated; ledger G1.comp,
+given S0.*, S1.wire, L.hMGU, with the supplied selection `IsSelectedExecution` (S0.exec); the
+review of #517, item 8: "Keep existence separate"): for a case-defined `p : Γ → A` and a per-star
+arrow `M : A → B` with a star, at the generated types. With principal unifiers a composite exists
+(#510's `contextComposition`, by #503's site chain at R00's root relocations), and it is a selected
+composite (`selectedComposite_iff_composite`). `HMGU` is used here only, for existence. -/
+theorem exists_selectedComposite (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
+    (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M) (hMne : ∃ j, (M j).isSome = true)
+    (hMGU : HMGU) : ∃ E, SelectedCompositeExecution a p M E := by
+  obtain ⟨E, hE⟩ := (contextComposition hg ha hb hp hM hMne).1 hMGU
+  exact ⟨E, (selectedComposite_iff_composite hg hp hM hMne E).mpr hE⟩
+
+/-- **With no star in `M`, a selected composite exists, with no `HMGU`** (generated; ledger G1.comp,
+given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); the review of
+#517, item 8: "Keep existence separate; empty M needs no HMGU"): for a case-defined `p : Γ → A`
+and a per-star arrow `M : A → B` with no star, the empty constellation is a selected composite
+(`selectedComposite_iff_eq_empty`), at R00's root relocations. No principal unifier is asked: no
+correct saturated diagram discharges the cut, so there is no representative, and no principal
+solution to choose. -/
+theorem exists_selectedComposite_empty (hg : κ g = some G) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) (hM₀ : ∀ j, ¬ Occurs M j) :
+    ∃ E, SelectedCompositeExecution a p M E :=
+  ⟨_, (selectedComposite_iff_eq_empty hg hp hM hM₀ _).mpr rfl⟩
+
+/-- **The empty constellation is a per-star arrow, between any generated types** (support; ledger
+S0.sequent): it has no star, so finite support, typing and the arrow shape hold of it
+(`typed_empty`, `plainArrowShape_empty`). So the candidates with no star are not a void case: the
+statements for an `M` with no star have this instance, at every `A` and `B`. It is the empty
+constellation at inhabited sorts: no empty type, and no arrow from or to one, is claimed. No
+choice. -/
+theorem perStarArrow_empty : PerStarArrow κ a b (emptyConstellation signature) :=
+  ⟨⟨0, fun _ h => by cases h⟩, typed_empty, plainArrowShape_empty.shape⟩
+
+/-- **The selected composites of a context with a candidate that may have no star** (generated;
+ledger G1.D4, given S0.*, S1.wire, L.hMGU, with the supplied selection `IsSelectedExecution`
+(S0.exec); the review of #517, item 8; the reviews of #512, #514 and #516, item 7 of each): for a
+case-defined `p : Γ → A` and a per-star arrow `M : A → B`, with or without a star, between
+generated types,
+- *existence, per case*: with a star in `M` and principal unifiers, a selected composite exists
+  (`exists_selectedComposite`); with no star in `M`, one exists, with no hypothesis on unifiers
+  (`exists_selectedComposite_empty`);
+- for *every* selected composite `E`:
+  - *the count*: at each pair `(γ, y)` of `R_p`, the occurrences of `E` that admit `γ` number `n`
+    iff `M ⊎ [−i(y)]` has `n` anchored diagram classes (`selectedComposite_admitsInput_count`), iff
+    the flat probe at `γ`, at any relocations, has `n` classes of complete paths
+    (`flatAnchoredClassCount_iff_selectedComposite`);
+  - *membership*: `E` is a member of `⊢ Γ^⊥, B` iff `ContextOK p M`
+    (`selectedComposite_arrowSequent_iff_contextOK`);
+  - *equivalence to a case-defined arrow*: `E` is `≃_c` to one iff `ContextOK p M` and
+    `ReachablyFunctional p M` (`selectedComposite_equivC_caseArrow_iff`).
+
+`HMGU` is a hypothesis of existence only, and only with a star in `M`. With no star in `M`, `E` is
+the empty constellation, the counts are zero, `M` is reachably functional, and `ContextOK`,
+membership and the equivalence fail (`selectedComposite_admitsInput_count_empty`,
+`selectedComposite_not_arrowSequent_empty`, `selectedComposite_equivC_caseArrow_empty`). The
+selection is supplied; nothing is claimed at a sort with no closed value. -/
+theorem contextSelected (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
+    (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M) :
+    ((∃ j, (M j).isSome = true) → HMGU → ∃ E, SelectedCompositeExecution a p M E) ∧
+      ((∀ j, ¬ Occurs M j) → ∃ E, SelectedCompositeExecution a p M E) ∧
+      ∀ E, SelectedCompositeExecution a p M E →
+        (∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+          ∀ n,
+            (ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ) Eq n ↔
+              AnchoredClassCount (arrowLocation κ a b) (rootSite 0) M y n) ∧
+            ∀ ρ₀ ρ₁, CompositeRelocations ρ₀ ρ₁ →
+              (FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ n ↔
+                ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ) Eq
+                  n)) ∧
+        (arrowSequent κ g b E ↔ ContextOK κ g a b p M) ∧
+        ((∃ f, CaseArrow κ g b f ∧ EquivC (arrowLocation κ g b) E f) ↔
+          ContextOK κ g a b p M ∧ ReachablyFunctional κ g a b p M) :=
+  ⟨fun hMne hMGU => exists_selectedComposite hg ha hb hp hM hMne hMGU,
+    fun hM₀ => exists_selectedComposite_empty hg hp hM hM₀,
+    fun _ hE => ⟨fun _ _ hpy n =>
+        ⟨(selectedComposite_admitsInput_count hg ha hb hp hM hE hpy n).2, fun _ _ hρ =>
+          flatAnchoredClassCount_iff_selectedComposite hg ha hb hρ hp hM hE hpy n⟩,
+      selectedComposite_arrowSequent_iff_contextOK hg ha hb hp hM hE,
+      selectedComposite_equivC_caseArrow_iff hg ha hb hp hM hE⟩⟩
+
+end Existence
 
 end TranscendentalSyntax.MLL.CaseTyped
