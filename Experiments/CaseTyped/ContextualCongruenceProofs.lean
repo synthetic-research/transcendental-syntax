@@ -22,6 +22,19 @@ that module is changed here, and no definition is added to it.
   typed pattern `t` with the two values as instances `α t` and `β t`, sending each variable to the
   anti-unifier of its two images sends `t` to the anti-unifier, so every instance of the
   anti-unifier is an instance of `t` (`isAntiUnifier_antiUnify`, with `InTWith.subst_inv`).
+- *The per-star toolkit.* A selected composite of per-star arrows, with or without stars, is a
+  per-star arrow and a keyed join of its factors (`KeyedJoin`, `keyedJoin_of_selected`): the three
+  facts of the brief in one form, on the stars' relations (`StarRelates`). `PointCover E E'` says
+  that every pair a star of `E` relates is related by a star of `E'`, and two pairs of two distinct
+  stars by two distinct stars. Two per-star arrows that cover each other are `≃_c`
+  (`equivC_of_pointCover`: both empty, both ill-split, or both R_c-shaped with one relation);
+  composition by the selected execution respects covering (`pointCover_composite`); so they are
+  context-equivalent (`contextEquiv_of_pointCover`).
+- *Existence, apart* (`contextCompositesExist_holds`): under `HMGU` with a star in each factor,
+  with none with an empty factor; every selected composite is a per-star arrow with the composite
+  relation.
+- *T5, a third copy of a repeated star* (`contextRepeatedStar_holds`): the two arrows cover each
+  other.
 
 **Source contract.** The statements are `CaseTyped.ContextualCongruence`'s, from the track's brief
 (porter C1, wave 6); its source contract is theirs. The library facts used are named in each
@@ -40,12 +53,24 @@ types only.
 
 **Choice.** T1 and everything it rests on use no `Classical.choice`: `propext` and `Quot.sound`
 only. `omega` is used on arithmetic goals and on `False` alone, where it does not argue
-classically.
+classically. The statements about composites use `Classical.choice`, through
+`composite_perStarArrows`, D1-b and the case distinctions on whether a factor has a star and
+whether two stars relate one input: `keyedJoin_of_selected`, `equivC_of_pointCover`,
+`pointCover_composite`, `contextEquiv_of_pointCover`, the three existence lemmas,
+`contextCompositesExist_holds` and `contextRepeatedStar_holds`. The lemmas on one arrow's stars
+(`StarRelates`' lemmas, `not_splitsWellShaped_of_starRelates`, `rcShaped_of_no_overlap`,
+`perStarArrow_addCopy`) use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `sortedAntiUnification_holds` (G1.rel, given
-S0.*). Support, proved: the numbers and their injectivity, `antiUnify` with its equations,
-`antiUnify_spec`, `antiUnify_subst_eq` and `isAntiUnifier_antiUnify` (S0.pres; `genSortNat` and
-`genSortNat_inj` S0.sorts). Supplied here: nothing.
+S0.*); `equivC_of_pointCover` (G1.eqc, given S0.*); `keyedJoin_of_selected`,
+`pointCover_composite`, `contextEquiv_of_pointCover`, `exists_selected_of_not_occurs` and
+`contextRepeatedStar_holds` (G1.comp, given S0.* and S1.wire); `exists_selected_of_occurs`,
+`exists_selected_perStar` and `contextCompositesExist_holds` (G1.comp, with L.hMGU). Support,
+proved: the numbers and their injectivity, `antiUnify` with its equations, `antiUnify_spec`,
+`antiUnify_subst_eq` and `isAntiUnifier_antiUnify` (S0.pres; `genSortNat` and `genSortNat_inj`
+S0.sorts); the stars' relations, the empty arrow, `PointCover` and `perStarArrow_addCopy`
+(S0.sequent); `KeyedJoin` (S0.exec); `not_splitsWellShaped_of_starRelates` (S0.H3c). Supplied here:
+nothing.
 
 **Imports.** `CaseTyped.ContextualCongruence`, for the statements. `CaseTyped.ContextComposition`,
 for admission along a cut. `CaseTyped.Exactness`, for the inversions of values by their head
@@ -476,5 +501,548 @@ theorem sortedAntiUnification_holds : sortedAntiUnification := fun _ _ _ hu hv =
   ⟨Γ, _, h, hθ⟩
 
 end AntiUnification
+
+/-! ## Per-star arrows: their stars' relations, selected composites, and the pole
+
+The three facts that the track starts from, in the form the proofs use. A star's relation is kept
+with its index (`StarRelates`). A selected composite of per-star arrows is a keyed join
+(`KeyedJoin`, `keyedJoin_of_selected`): its stars are the pairs of stars whose relations meet, each
+once, with the joined relation, whether or not the factors have a star. And the pole sees of a
+per-star arrow whether it has a star, whether two of its stars relate one input, and, when none
+do, its relation (`equivC_of_pointCover`). -/
+
+section PerStar
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+  {A B C : CaseSort genSignature.Base} {f f' g g' E E' F F' : RawConstellation signature}
+
+/-- **A star that relates a pair occurs** (support; ledger S0.sequent). -/
+theorem StarRelates.occurs {k : Nat} {x z : Term signature} (h : StarRelates κ a b F k x z) :
+    Occurs F k := by
+  obtain ⟨s, hs, -⟩ := h
+  unfold Occurs
+  rw [hs]
+  rfl
+
+/-- **Stars that are equal relate the same pairs** (support; ledger S0.sequent), whatever their
+constellations and indices. -/
+theorem starRelates_congr {k k' : Nat} (h : F k = F' k') (x z : Term signature) :
+    StarRelates κ a b F k x z ↔ StarRelates κ a b F' k' x z :=
+  ⟨fun ⟨s, hs, hr⟩ => ⟨s, h ▸ hs, hr⟩, fun ⟨s, hs, hr⟩ => ⟨s, h.symm ▸ hs, hr⟩⟩
+
+/-- **The relation of an arrow is the union of its stars' relations** (support; ledger
+S0.sequent): `jointRel_singleton_iff`, star by star. -/
+theorem arrowRel_iff_exists_starRelates (hF : ArrowShape (rootSite 0) (rootSite 1) F)
+    {x z : Term signature} :
+    ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) F x z ↔
+      ∃ k, StarRelates κ a b F k x z :=
+  (jointRel_singleton_iff hF (pairValues x z)).symm.trans
+    ⟨fun ⟨k, s, hs, h⟩ => ⟨k, s, hs, h⟩, fun ⟨k, s, hs, h⟩ => ⟨k, s, hs, h⟩⟩
+
+/-- **A star that relates a pair admits its input** (support; ledger S0.sequent):
+`admitsInput_of_starJointRel`. -/
+theorem StarRelates.admitsInput (hF : ArrowShape (rootSite 0) (rootSite 1) F) {k : Nat}
+    {x z : Term signature} (h : StarRelates κ a b F k x z) :
+    AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x k :=
+  let ⟨_, hs, hr⟩ := h
+  admitsInput_of_starJointRel hF hs hr
+
+/-- **A star that admits an input relates it to some output** (support; ledger S0.sequent):
+`exists_starJointRel_of_admitsInput`. -/
+theorem exists_starRelates_of_admitsInput (hF : ArrowShape (rootSite 0) (rootSite 1) F) {k : Nat}
+    {x : Term signature}
+    (h : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) F x k) :
+    ∃ z, StarRelates κ a b F k x z :=
+  let ⟨s, z, hs, hr⟩ := exists_starJointRel_of_admitsInput hF h
+  ⟨z, s, hs, hr⟩
+
+/-- **A typed star of the arrow shape relates the images of its two payloads** (support; ledger
+S0.sequent), under any closed sorted substitution for a context that types it. -/
+theorem starRelates_of_closedSorted (hF : ArrowShape (rootSite 0) (rootSite 1) F) {k p q : Nat}
+    {s : RawStar signature} {π t : Term signature} (hs : F k = some s)
+    (hp : F.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
+    (hq : F.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t))
+    {Γ : SortCtx genSignature} (hΓ : ∀ j, RayTyped genSignature (arrowLocation κ a b) Γ (s.2 j))
+    {σ : Nat → Term signature} (hσ : ClosedSorted genSignature Γ σ) :
+    StarRelates κ a b F k (Term.subst σ π) (Term.subst σ t) := by
+  refine ⟨s, hs, Γ, hΓ, σ, hσ, fun j π' hj => ?_, fun n hn j t' hj => ?_⟩
+  · rw [hF.star_payload_eq hs hp j hj]
+    rfl
+  · have hn0 : n = 0 := by
+      have h1 : n < 1 := hn
+      exact Nat.lt_one_iff.mp h1
+    subst hn0
+    rw [hF.star_payload_eq hs hq j hj]
+    rfl
+
+/-- **Every star of a per-star arrow between generated types relates some pair** (support; ledger
+S0.sequent): the sorts are inhabited, so the star's context has a closed sorted substitution, the
+generated types' values `genValue` at every sorted variable, as `exists_arrowRel_of_rcShaped`
+takes for an R_c-shaped arrow. -/
+theorem exists_starRelates_of_occurs (hF : PerStarArrow κ a b F) {k : Nat} (hk : Occurs F k) :
+    ∃ x z, StarRelates κ a b F k x z := by
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+  obtain ⟨Γ, hΓ⟩ := hF.typed k s hs
+  obtain ⟨p, π, hp⟩ := hF.shape.input k hk
+  obtain ⟨q, t, hq⟩ := hF.shape.output k hk
+  have hσ : ClosedSorted genSignature Γ fun x => match Γ x with
+      | some τ => genValue τ
+      | none => .var x := fun x τ hx => by
+    show IsValue genSignature τ (match Γ x with | some τ => genValue τ | none => .var x)
+    rw [hx]
+    exact isValue_genValue τ
+  exact ⟨_, _, starRelates_of_closedSorted hF.shape hs hp hq hΓ hσ⟩
+
+/-- **The empty constellation is a per-star arrow** (support; ledger S0.sequent): no star, so
+nothing to type or to shape. The domain of the track includes it. -/
+theorem perStarArrow_emptyConstellation : PerStarArrow κ a b (emptyConstellation signature) where
+  support := ⟨0, fun _ h => by cases h⟩
+  typed := typed_empty
+  shape := plainArrowShape_empty.shape
+
+/-- **A constellation with no star is the empty constellation** (support; ledger S0.sequent). -/
+theorem eq_emptyConstellation_of_forall_not_occurs (h : ∀ k, ¬ Occurs E k) :
+    E = emptyConstellation signature := by
+  funext k
+  cases hk : E k with
+  | none => rfl
+  | some s => exact absurd (show Occurs E k by unfold Occurs; rw [hk]; rfl) (h k)
+
+/-- **`E` is the join of `f` and `g`, keyed by `key`** (support; ledger S0.exec; HD4e, #58 record
+7327782545: "per-output-star joint relation is the existential join of its factor-star relations,
+and each compatible pair occurs once"): each star `o` of `E` relates `x` to `z` exactly when the
+star `(key o).1` of `f` relates `x` to some `y` that the star `(key o).2` of `g` relates to `z`;
+distinct stars of `E` have distinct keys; and every pair of a star of `f` and a star of `g` whose
+relations meet is the key of a star of `E`. It reads the stars' relations only, and it holds of the
+empty constellation when no two stars meet. -/
+def KeyedJoin (κ : Nat → Option (CaseSort genSignature.Base)) (a b c : Nat)
+    (f g E : RawConstellation signature) (key : Nat → Nat × Nat) : Prop :=
+  (∀ o, Occurs E o → ∀ x z, StarRelates κ a c E o x z ↔
+      ∃ y, StarRelates κ a b f (key o).1 x y ∧ StarRelates κ b c g (key o).2 y z) ∧
+    (∀ o o', Occurs E o → Occurs E o' → key o = key o' → o = o') ∧
+    ∀ k j x y z, StarRelates κ a b f k x y → StarRelates κ b c g j y z →
+      ∃ o, Occurs E o ∧ key o = (k, j)
+
+/-- **A selected composite of per-star arrows is a per-star arrow and a keyed join** (generated;
+ledger G1.comp, given S0.* and S1.wire; the three facts of the track's brief, for the selected
+execution; HD4e, #58 record 7327782545; H3c.2, record 7327471280): for per-star
+arrows `f : A → B` and `g : B → C` between generated types, with or without a star, every selected
+composite `E` is a per-star arrow `A → C`, and the join of `f` and `g` under some key.
+- With a star in each, the selected composites are the composites
+  (`selectedConservativeNonempty_holds`, through `PlainArrowShape.of_perStarArrow`), whose
+  occurrences are the solvable pairs with the joined relations (`composite_perStarArrows`); a pair
+  of stars whose relations meet at `y` is solvable (`solvablePair_iff_intermediateValue`).
+- With no star in one, the selected composite is the empty constellation
+  (`selectedEmptyAbsorbs_holds`), and no two stars meet.
+Which case holds is decided classically. -/
+theorem keyedJoin_of_selected (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
+    (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g)
+    (hE : SelectedCompositeExecution b f g E) :
+    PerStarArrow κ a c E ∧ ∃ key, KeyedJoin κ a b c f g E key := by
+  by_cases hne : (∃ k, Occurs f k) ∧ ∃ j, Occurs g j
+  · obtain ⟨hfne, hgne⟩ := hne
+    have hE' : CompositeExecution b f g E :=
+      ((selectedConservativeNonempty_holds b f g (PlainArrowShape.of_perStarArrow hf)
+        (PlainArrowShape.of_perStarArrow hg) hfne hgne).2 E).mp hE
+    obtain ⟨hEp, -, pair, hinj, hsolv, hrels⟩ :=
+      (composite_perStarArrows ha hb hc hf hfne hg hgne).2 E hE'
+    refine ⟨hEp, fun o => if h : (E o).isSome = true then pair ⟨o, h⟩ else (0, 0),
+      fun o ho x z => ?_, fun o o' ho ho' h => ?_, fun k j x y z hxy hyz => ?_⟩
+    · have hkey : (if h : (E o).isSome = true then pair ⟨o, h⟩ else (0, 0)) = pair ⟨o, ho⟩ :=
+        dite_eq_left ho
+      dsimp only
+      rw [hkey]
+      obtain ⟨sf, sg, hsf, hsg, hrel⟩ := hrels ⟨o, ho⟩
+      have hEo : E o = some (E.starAt ⟨o, ho⟩) := (Option.some_get ho).symm
+      constructor
+      · rintro ⟨s, hs, h⟩
+        obtain rfl : s = E.starAt ⟨o, ho⟩ := Option.some.inj (hs.symm.trans hEo)
+        obtain ⟨y, hxy, hyz⟩ := (hrel _).mp h
+        exact ⟨y, ⟨sf, hsf, hxy⟩, ⟨sg, hsg, hyz⟩⟩
+      · rintro ⟨y, ⟨sf', hsf', hxy⟩, ⟨sg', hsg', hyz⟩⟩
+        obtain rfl : sf' = sf := Option.some.inj (hsf'.symm.trans hsf)
+        obtain rfl : sg' = sg := Option.some.inj (hsg'.symm.trans hsg)
+        exact ⟨_, hEo, (hrel (pairValues x z)).mpr ⟨y, hxy, hyz⟩⟩
+    · have h₁ : (if h : (E o).isSome = true then pair ⟨o, h⟩ else (0, 0)) = pair ⟨o, ho⟩ :=
+        dite_eq_left ho
+      have h₂ : (if h : (E o').isSome = true then pair ⟨o', h⟩ else (0, 0)) = pair ⟨o', ho'⟩ :=
+        dite_eq_left ho'
+      exact congrArg Subtype.val (hinj _ _ (h₁.symm.trans (h.trans h₂)))
+    · obtain ⟨sf, hsf, hxy'⟩ := hxy
+      obtain ⟨sg, hsg, hyz'⟩ := hyz
+      have hy : IsValue genSignature B y :=
+        (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+          (arrowLocation_sortAt_output.trans hb)
+          ((jointRel_singleton_iff hf.shape (pairValues x y)).mp ⟨k, sf, hsf, hxy'⟩)).2
+      obtain ⟨o, ho⟩ := (hsolv k j).mp ((solvablePair_iff_intermediateValue hb hf hg).mpr
+        ⟨sf, sg, hsf, hsg, y, hy, ⟨x, hxy'⟩, ⟨z, hyz'⟩⟩)
+      exact ⟨o.val, o.property, (dite_eq_left o.property).trans ho⟩
+  · have hemp : (∀ k, ¬ Occurs f k) ∨ ∀ j, ¬ Occurs g j := by
+      by_cases hf0 : ∃ k, Occurs f k
+      · exact .inr fun j hj => hne ⟨hf0, j, hj⟩
+      · exact .inl fun k hk => hf0 ⟨k, hk⟩
+    have hEe : E = emptyConstellation signature :=
+      ((selectedEmptyAbsorbs_holds b f g (PlainArrowShape.of_perStarArrow hf)
+        (PlainArrowShape.of_perStarArrow hg) hemp).2 E).mp hE
+    subst hEe
+    refine ⟨perStarArrow_emptyConstellation, fun _ => (0, 0),
+      fun o ho => absurd ho (not_occurs_empty _ o), fun o _ ho => absurd ho (not_occurs_empty _ o),
+      fun k j x y z hxy hyz => ?_⟩
+    rcases hemp with h | h
+    · exact absurd hxy.occurs (h k)
+    · exact absurd hyz.occurs (h j)
+
+/-- **`E'` covers `E`, point by point and two stars at a time** (support; ledger S0.sequent): every
+pair that a star of `E` relates is related by a star of `E'`; and two pairs that two distinct stars
+of `E` relate are related by two distinct stars of `E'`. It compares the stars' relations pointwise,
+with no equality of relations and no count: two stars with one relation, three with it, and a
+family with a further star inside two others all cover one another. Two arrows that cover each
+other are context-equivalent (`contextEquiv_of_pointCover`). -/
+def PointCover (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (E E' : RawConstellation signature) : Prop :=
+  (∀ k x z, StarRelates κ a b E k x z → ∃ k', StarRelates κ a b E' k' x z) ∧
+    ∀ k₁ k₂ x₁ z₁ x₂ z₂, k₁ ≠ k₂ → StarRelates κ a b E k₁ x₁ z₁ → StarRelates κ a b E k₂ x₂ z₂ →
+      ∃ k₁' k₂', k₁' ≠ k₂' ∧ StarRelates κ a b E' k₁' x₁ z₁ ∧ StarRelates κ a b E' k₂' x₂ z₂
+
+/-- **A constellation covers itself** (support; ledger S0.sequent). -/
+theorem PointCover.refl (E : RawConstellation signature) : PointCover κ a b E E :=
+  ⟨fun k _ _ h => ⟨k, h⟩, fun k₁ k₂ _ _ _ _ hne h₁ h₂ => ⟨k₁, k₂, hne, h₁, h₂⟩⟩
+
+/-- **Two stars that relate one input make the splits ill-shaped** (support; ledger S0.H3c; the
+lemma the track's brief asks for: "whether a per-star arrow's splits are well-shaped depends only
+on which closed inputs each star admits"): both stars admit the input, so their guards have a
+common closed instance and unify (`unifiable_of_instanceSet_instanceSet`); both are alternatives of
+the split at the input, whose guards `SplitsWellShaped.disjoint` asks not to unify. Such an arrow
+fails every test (`not_psh_of_not_splitsWellShaped`). -/
+theorem not_splitsWellShaped_of_starRelates (ha : κ a = some A) (hE : PerStarArrow κ a b E)
+    {k₁ k₂ : Nat} {x z₁ z₂ : Term signature} (hne : k₁ ≠ k₂) (h₁ : StarRelates κ a b E k₁ x z₁)
+    (h₂ : StarRelates κ a b E k₂ x z₂) : ¬ SplitsWellShaped (arrowLocation κ a b) E := by
+  intro hsw
+  obtain ⟨s₁, Γ₁, p₁, π₁, hs₁, -, hp₁, hx₁⟩ := h₁.admitsInput hE.shape
+  obtain ⟨s₂, Γ₂, p₂, π₂, hs₂, -, hp₂, hx₂⟩ := h₂.admitsInput hE.shape
+  have hr₁ : E.rayRef k₁ p₁.val = some (LocalisedStellar.siteRay true (rootSite 0) π₁) := by
+    rw [rayRef_eq_rayAt hs₁, starRayAt_val, hp₁]
+  have hr₂ : E.rayRef k₂ p₂.val = some (LocalisedStellar.siteRay true (rootSite 0) π₂) := by
+    rw [rayRef_eq_rayAt hs₂, starRayAt_val, hp₂]
+  have hct : (arrowLocation κ a b).IsCaseTyped (rootSite 0) :=
+    ⟨A, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  exact hsw.disjoint k₁ k₂ (rootSite 0) ⟨hct, ⟨_, _, hr₁⟩, k₂, hne.symm, ⟨_, _, hr₂⟩⟩
+    ⟨hct, ⟨_, _, hr₂⟩, k₁, hne, ⟨_, _, hr₁⟩⟩ hne _ _ _ _ hr₁ hr₂
+    (unifiable_of_instanceSet_instanceSet hx₁ hx₂)
+
+/-- **A per-star arrow with a star, no two of whose stars relate one input, is R_c-shaped**
+(support; ledger S0.sequent): two guards that unify share a closed value that both stars admit
+(`exists_admitsInput_of_unifiable`), and each relates it to some output; so the guards are pairwise
+non-unifiable, which is what `rcShaped_of_arrowShape` asks beyond the per-star arrow. -/
+theorem rcShaped_of_no_overlap (ha : κ a = some A) (hb : κ b = some B)
+    (hE : PerStarArrow κ a b E) (hne : ∃ k, Occurs E k)
+    (hno : ∀ k₁ k₂ x z₁ z₂, k₁ ≠ k₂ → StarRelates κ a b E k₁ x z₁ →
+      StarRelates κ a b E k₂ x z₂ → False) : RcShaped κ (arrowPlacement a b) E :=
+  rcShaped_of_arrowShape ha hb hE.shape hE.typed hE.support hne
+    fun {k k' _ _ _ _} hkk h h' hu => by
+      obtain ⟨x, -, hx, hx'⟩ := exists_admitsInput_of_unifiable ha hE.typed h h' hu
+      obtain ⟨z, hz⟩ := exists_starRelates_of_admitsInput hE.shape hx
+      obtain ⟨z', hz'⟩ := exists_starRelates_of_admitsInput hE.shape hx'
+      exact hno k k' x z z' hkk hz hz'
+
+/-- **The pole on per-star arrows: two arrows that cover each other are `≃_c`** (generated; ledger
+G1.eqc, given S0.*; the three facts of the track's brief, read together): for per-star arrows `E`
+and `E'` from `A` to `B`, generated types, each covering the other (`PointCover`),
+- if `E` has no star, neither has `E'`, a star relating some pair, and both are the empty
+  constellation;
+- if two stars of `E` relate one input, so do two stars of `E'`, and both fail every test
+  (`not_splitsWellShaped_of_starRelates`, `equivC_of_not_splitsWellShaped`);
+- otherwise both are R_c-shaped with a star (`rcShaped_of_no_overlap`), with one relation, the
+  union of their stars', so D1-b applies (`equivC_iff_arrowRel`).
+The cases are decided classically. The equality proved is `≃_c` at `⊢ A^⊥, B`. -/
+theorem equivC_of_pointCover (ha : κ a = some A) (hb : κ b = some B) (hE : PerStarArrow κ a b E)
+    (hE' : PerStarArrow κ a b E') (h : PointCover κ a b E E') (h' : PointCover κ a b E' E) :
+    EquivC (arrowLocation κ a b) E E' := by
+  by_cases hne : ∃ k, Occurs E k
+  · obtain ⟨k₀, hk₀⟩ := hne
+    obtain ⟨x₀, z₀, hr₀⟩ := exists_starRelates_of_occurs hE hk₀
+    obtain ⟨k₀', hr₀'⟩ := h.1 k₀ x₀ z₀ hr₀
+    by_cases hov : ∃ k₁ k₂ x z₁ z₂, k₁ ≠ k₂ ∧ StarRelates κ a b E k₁ x z₁ ∧
+        StarRelates κ a b E k₂ x z₂
+    · obtain ⟨k₁, k₂, x, z₁, z₂, hkk, h₁, h₂⟩ := hov
+      obtain ⟨k₁', k₂', hkk', h₁', h₂'⟩ := h.2 k₁ k₂ x z₁ x z₂ hkk h₁ h₂
+      exact equivC_of_not_splitsWellShaped (not_splitsWellShaped_of_starRelates ha hE hkk h₁ h₂)
+        (not_splitsWellShaped_of_starRelates ha hE' hkk' h₁' h₂')
+    · have hno : ∀ k₁ k₂ x z₁ z₂, k₁ ≠ k₂ → StarRelates κ a b E k₁ x z₁ →
+          StarRelates κ a b E k₂ x z₂ → False :=
+        fun k₁ k₂ x z₁ z₂ hkk h₁ h₂ => hov ⟨k₁, k₂, x, z₁, z₂, hkk, h₁, h₂⟩
+      have hno' : ∀ k₁ k₂ x z₁ z₂, k₁ ≠ k₂ → StarRelates κ a b E' k₁ x z₁ →
+          StarRelates κ a b E' k₂ x z₂ → False := fun k₁ k₂ x z₁ z₂ hkk h₁ h₂ => by
+        obtain ⟨j₁, j₂, hjj, g₁, g₂⟩ := h'.2 k₁ k₂ x z₁ x z₂ hkk h₁ h₂
+        exact hno j₁ j₂ x z₁ z₂ hjj g₁ g₂
+      have hrc := rcShaped_of_no_overlap ha hb hE ⟨k₀, hk₀⟩ hno
+      have hrc' := rcShaped_of_no_overlap ha hb hE' ⟨k₀', hr₀'.occurs⟩ hno'
+      refine (equivC_iff_arrowRel SortOracle.gen ha hb hrc hrc' ⟨k₀, hk₀⟩
+        ⟨k₀', hr₀'.occurs⟩).mpr fun x y => ?_
+      rw [arrowRel_iff_exists_starRelates hE.shape, arrowRel_iff_exists_starRelates hE'.shape]
+      exact ⟨fun ⟨k, hk⟩ => h.1 k x y hk, fun ⟨k, hk⟩ => h'.1 k x y hk⟩
+  · have hE0 : E = emptyConstellation signature :=
+      eq_emptyConstellation_of_forall_not_occurs fun k hk => hne ⟨k, hk⟩
+    have hE0' : E' = emptyConstellation signature :=
+      eq_emptyConstellation_of_forall_not_occurs fun k hk => by
+        obtain ⟨x, z, hr⟩ := exists_starRelates_of_occurs hE' hk
+        obtain ⟨k', hr'⟩ := h'.1 k x z hr
+        exact hne ⟨k', hr'.occurs⟩
+    rw [hE0, hE0']
+    exact fun _ _ => Iff.rfl
+
+/-- **Composition by the selected execution respects covering** (generated; ledger G1.comp, given
+S0.* and S1.wire): for per-star arrows `f`, `f'` from `A` to `B` and `g`, `g'` from `B` to `C`,
+generated types, with `f'` covering `f` and `g'` covering `g`, every selected composite of `f'`
+then `g'` covers every selected composite of `f` then `g`. Both are keyed joins
+(`keyedJoin_of_selected`): a pair that a star of the first relates is joined through a star of `f`
+and a star of `g`, which the covers send to a star of `f'` and a star of `g'` that meet at the same
+middle value, the key of a star of the second; and two distinct stars of the first have distinct
+keys, so two distinct stars of `f` or of `g`, which a cover sends to two distinct stars, and those
+key two distinct stars of the second. For every selected execution of each; no `HMGU`. -/
+theorem pointCover_composite (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
+    (hf : PerStarArrow κ a b f) (hf' : PerStarArrow κ a b f') (hg : PerStarArrow κ b c g)
+    (hg' : PerStarArrow κ b c g') (hff : PointCover κ a b f f') (hgg : PointCover κ b c g g')
+    (hE : SelectedCompositeExecution b f g E) (hE' : SelectedCompositeExecution b f' g' E') :
+    PointCover κ a c E E' := by
+  obtain ⟨-, key, hrel, hinj, -⟩ := keyedJoin_of_selected ha hb hc hf hg hE
+  obtain ⟨-, key', hrel', -, honto'⟩ := keyedJoin_of_selected ha hb hc hf' hg' hE'
+  have one : ∀ {k' j' : Nat} {x y z : Term signature}, StarRelates κ a b f' k' x y →
+      StarRelates κ b c g' j' y z → ∃ o', key' o' = (k', j') ∧ StarRelates κ a c E' o' x z := by
+    intro k' j' x y z hxy hyz
+    obtain ⟨o', ho', hk'⟩ := honto' k' j' x y z hxy hyz
+    refine ⟨o', hk', (hrel' o' ho' x z).mpr ⟨y, ?_, ?_⟩⟩
+    · rw [hk']
+      exact hxy
+    · rw [hk']
+      exact hyz
+  refine ⟨fun o x z ho => ?_, fun o₁ o₂ x₁ z₁ x₂ z₂ hoo h₁ h₂ => ?_⟩
+  · obtain ⟨y, hxy, hyz⟩ := (hrel o ho.occurs x z).mp ho
+    obtain ⟨k', hxy'⟩ := hff.1 _ x y hxy
+    obtain ⟨j', hyz'⟩ := hgg.1 _ y z hyz
+    obtain ⟨o', -, ho'⟩ := one hxy' hyz'
+    exact ⟨o', ho'⟩
+  · obtain ⟨y₁, hxy₁, hyz₁⟩ := (hrel o₁ h₁.occurs x₁ z₁).mp h₁
+    obtain ⟨y₂, hxy₂, hyz₂⟩ := (hrel o₂ h₂.occurs x₂ z₂).mp h₂
+    have hkey : key o₁ ≠ key o₂ := fun e => hoo (hinj o₁ o₂ h₁.occurs h₂.occurs e)
+    by_cases hk : (key o₁).1 = (key o₂).1
+    · have hj : (key o₁).2 ≠ (key o₂).2 := fun e => hkey (Prod.ext hk e)
+      obtain ⟨j₁', j₂', hjj, g₁, g₂⟩ := hgg.2 _ _ y₁ z₁ y₂ z₂ hj hyz₁ hyz₂
+      obtain ⟨k₁', f₁⟩ := hff.1 _ x₁ y₁ hxy₁
+      obtain ⟨k₂', f₂⟩ := hff.1 _ x₂ y₂ hxy₂
+      obtain ⟨o₁', e₁, r₁⟩ := one f₁ g₁
+      obtain ⟨o₂', e₂, r₂⟩ := one f₂ g₂
+      exact ⟨o₁', o₂', fun e => hjj (Prod.mk.inj (e₁.symm.trans ((congrArg key' e).trans e₂))).2,
+        r₁, r₂⟩
+    · obtain ⟨k₁', k₂', hkk, f₁, f₂⟩ := hff.2 _ _ x₁ y₁ x₂ y₂ hk hxy₁ hxy₂
+      obtain ⟨j₁', g₁⟩ := hgg.1 _ y₁ z₁ hyz₁
+      obtain ⟨j₂', g₂⟩ := hgg.1 _ y₂ z₂ hyz₂
+      obtain ⟨o₁', e₁, r₁⟩ := one f₁ g₁
+      obtain ⟨o₂', e₂, r₂⟩ := one f₂ g₂
+      exact ⟨o₁', o₂', fun e => hkk (Prod.mk.inj (e₁.symm.trans ((congrArg key' e).trans e₂))).1,
+        r₁, r₂⟩
+
+/-- **Two per-star arrows that cover each other are context-equivalent** (generated; ledger
+G1.comp, given S0.* and S1.wire): `≃_c` (`equivC_of_pointCover`), and in every left, right and
+two-sided context, where the selected composites are per-star arrows that cover each other
+(`keyedJoin_of_selected`, `pointCover_composite`, with the context covering itself). It is the
+soundness that T2, T5 and the fixtures use; T6's hypothesis is weaker. For every selected
+execution of each side; no `HMGU`. -/
+theorem contextEquiv_of_pointCover (ha : κ a = some A) (hb : κ b = some B)
+    (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') (h : PointCover κ a b F F')
+    (h' : PointCover κ a b F' F) : ContextEquiv κ a b F F' := by
+  refine ⟨equivC_of_pointCover ha hb hF hF' h h', ?_, ?_, ?_⟩
+  · intro x X hx p hp E E' hE hE'
+    exact equivC_of_pointCover hx hb (keyedJoin_of_selected hx ha hb hp hF hE).1
+      (keyedJoin_of_selected hx ha hb hp hF' hE').1
+      (pointCover_composite hx ha hb hp hp hF hF' (PointCover.refl p) h hE hE')
+      (pointCover_composite hx ha hb hp hp hF' hF (PointCover.refl p) h' hE' hE)
+  · intro c C hc g hg E E' hE hE'
+    exact equivC_of_pointCover ha hc (keyedJoin_of_selected ha hb hc hF hg hE).1
+      (keyedJoin_of_selected ha hb hc hF' hg hE').1
+      (pointCover_composite ha hb hc hF hF' hg hg h (PointCover.refl g) hE hE')
+      (pointCover_composite ha hb hc hF' hF hg hg h' (PointCover.refl g) hE' hE)
+  · intro x c X C hx hc p g hp hg E₁ E₁' E E' hE₁ hE₁' hE hE'
+    have hp₁ := (keyedJoin_of_selected hx ha hb hp hF hE₁).1
+    have hp₁' := (keyedJoin_of_selected hx ha hb hp hF' hE₁').1
+    have c₁ := pointCover_composite hx ha hb hp hp hF hF' (PointCover.refl p) h hE₁ hE₁'
+    have c₁' := pointCover_composite hx ha hb hp hp hF' hF (PointCover.refl p) h' hE₁' hE₁
+    exact equivC_of_pointCover hx hc (keyedJoin_of_selected hx hb hc hp₁ hg hE).1
+      (keyedJoin_of_selected hx hb hc hp₁' hg hE').1
+      (pointCover_composite hx hb hc hp₁ hp₁' hg hg c₁ (PointCover.refl g) hE hE')
+      (pointCover_composite hx hb hc hp₁' hp₁ hg hg c₁' (PointCover.refl g) hE' hE)
+
+end PerStar
+
+/-! ## Existence, apart -/
+
+section Existence
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+  {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature}
+
+/-- **With a star in each factor and principal unifiers, a selected composite exists** (generated;
+ledger G1.comp, given S0.*, S1.wire and L.hMGU): an execution of the wired cut exists at R00's root
+relocations
+(`composite_perStarArrows`), and it is a selected composite
+(`selectedConservativeNonempty_holds`). -/
+theorem exists_selected_of_occurs (hMGU : HMGU) (ha : κ a = some A) (hb : κ b = some B)
+    (hc : κ c = some C) (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g)
+    (hfne : ∃ k, Occurs f k) (hgne : ∃ j, Occurs g j) :
+    ∃ E, SelectedCompositeExecution b f g E := by
+  obtain ⟨E, hE⟩ := (composite_perStarArrows ha hb hc hf hfne hg hgne).1 hMGU _ _
+    compositeRelocations_root
+  exact ⟨E, ((selectedConservativeNonempty_holds b f g (PlainArrowShape.of_perStarArrow hf)
+    (PlainArrowShape.of_perStarArrow hg) hfne hgne).2 E).mpr
+    ⟨_, _, compositeRelocations_root, hE⟩⟩
+
+/-- **With no star in one factor, a selected composite exists** (generated; ledger G1.comp, given
+S0.* and S1.wire), the
+empty constellation, with no `HMGU` (`selectedEmptyAbsorbs_holds`). -/
+theorem exists_selected_of_not_occurs (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g)
+    (hemp : (∀ k, ¬ Occurs f k) ∨ ∀ j, ¬ Occurs g j) :
+    ∃ E, SelectedCompositeExecution b f g E :=
+  ⟨_, ((selectedEmptyAbsorbs_holds b f g (PlainArrowShape.of_perStarArrow hf)
+    (PlainArrowShape.of_perStarArrow hg) hemp).2 _).mpr rfl⟩
+
+/-- **With principal unifiers, per-star arrows have a selected composite** (generated; ledger
+G1.comp, given S0.*, S1.wire and L.hMGU), with or without stars. Which case holds is decided
+classically. -/
+theorem exists_selected_perStar (hMGU : HMGU) (ha : κ a = some A) (hb : κ b = some B)
+    (hc : κ c = some C) (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g) :
+    ∃ E, SelectedCompositeExecution b f g E := by
+  by_cases hfne : ∃ k, Occurs f k
+  · by_cases hgne : ∃ j, Occurs g j
+    · exact exists_selected_of_occurs hMGU ha hb hc hf hg hfne hgne
+    · exact exists_selected_of_not_occurs hf hg (.inr fun j hj => hgne ⟨j, hj⟩)
+  · exact exists_selected_of_not_occurs hf hg (.inl fun k hk => hfne ⟨k, hk⟩)
+
+/-- **Existence, proved** (generated; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the statement
+`contextCompositesExist`): `exists_selected_of_occurs` and `exists_selected_of_not_occurs`; and
+every selected composite is a per-star arrow and a keyed join (`keyedJoin_of_selected`), whose
+relation is the composite of the factors' relations, each the union of its stars'
+(`arrowRel_iff_exists_starRelates`). -/
+theorem contextCompositesExist_holds : contextCompositesExist := by
+  intro κ a b c A B C ha hb hc f g hf hg
+  refine ⟨fun ⟨hfne, hgne⟩ hMGU => exists_selected_of_occurs hMGU ha hb hc hf hg hfne hgne,
+    fun hemp => exists_selected_of_not_occurs hf hg hemp, fun E hE => ?_⟩
+  obtain ⟨hEp, key, hrel, -, honto⟩ := keyedJoin_of_selected ha hb hc hf hg hE
+  refine ⟨hEp, fun x z => ?_⟩
+  rw [arrowRel_iff_exists_starRelates hEp.shape]
+  constructor
+  · rintro ⟨o, ho⟩
+    obtain ⟨y, hxy, hyz⟩ := (hrel o ho.occurs x z).mp ho
+    exact ⟨y, (arrowRel_iff_exists_starRelates hf.shape).mpr ⟨_, hxy⟩,
+      (arrowRel_iff_exists_starRelates hg.shape).mpr ⟨_, hyz⟩⟩
+  · rintro ⟨y, hxy, hyz⟩
+    obtain ⟨k, hk⟩ := (arrowRel_iff_exists_starRelates hf.shape).mp hxy
+    obtain ⟨j, hj⟩ := (arrowRel_iff_exists_starRelates hg.shape).mp hyz
+    obtain ⟨o, ho, hko⟩ := honto k j x y z hk hj
+    refine ⟨o, (hrel o ho x z).mpr ⟨y, ?_, ?_⟩⟩
+    · rw [hko]
+      exact hk
+    · rw [hko]
+      exact hj
+
+end Existence
+
+/-! ## T5: a third copy of a repeated star -/
+
+section RepeatedStar
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {F F' : RawConstellation signature}
+
+/-- **A per-star arrow with a further copy of one of its stars is a per-star arrow** (support;
+ledger S0.sequent): every star of the new constellation is a star of the old one, at some index,
+so it is typed and has the arrow shape, and the support grows by the one index. -/
+theorem perStarArrow_addCopy {s : RawStar signature} {k₁ n : Nat} (hF : PerStarArrow κ a b F)
+    (h₁ : F k₁ = some s) (hF' : ∀ m, F' m = if m = n then some s else F m) :
+    PerStarArrow κ a b F' := by
+  have hFn : F' n = F k₁ := by
+    rw [hF' n, h₁]
+    exact ite_eq_left rfl
+  have hFm : ∀ m, m ≠ n → F' m = F m := fun m hm => by
+    rw [hF' m]
+    exact ite_eq_right hm
+  have hidx : ∀ m, ∃ m', F' m = F m' := fun m => by
+    by_cases hm : m = n
+    · exact ⟨k₁, hm ▸ hFn⟩
+    · exact ⟨m, hFm m hm⟩
+  have hocc : ∀ {m m' : Nat}, F' m = F m' → Occurs F' m → Occurs F m' := fun {m m'} e hm => by
+    unfold Occurs at hm ⊢
+    rw [← e]
+    exact hm
+  obtain ⟨N, hN⟩ := hF.support
+  refine ⟨⟨N + n + 1, fun m hm => ?_⟩, fun m s' hs' => ?_, ⟨fun {m p _ _ _} h => ?_,
+    fun m hm => ?_, fun m hm => ?_, fun {m p p' _ _ _ _} h h' => ?_⟩⟩
+  · by_cases hmn : m = n
+    · omega
+    · have := hN m (hocc (hFm m hmn) hm)
+      omega
+  · obtain ⟨m', e⟩ := hidx m
+    exact hF.typed m' s' (e ▸ hs')
+  · obtain ⟨m', e⟩ := hidx m
+    exact hF.shape.sign ((rayRef_congr e p).symm.trans h)
+  · obtain ⟨m', e⟩ := hidx m
+    obtain ⟨p, π, hp⟩ := hF.shape.input m' (hocc e hm)
+    exact ⟨p, π, (rayRef_congr e p).trans hp⟩
+  · obtain ⟨m', e⟩ := hidx m
+    obtain ⟨p, t, hp⟩ := hF.shape.output m' (hocc e hm)
+    exact ⟨p, t, (rayRef_congr e p).trans hp⟩
+  · obtain ⟨m', e⟩ := hidx m
+    exact hF.shape.uniq ((rayRef_congr e p).symm.trans h) ((rayRef_congr e p').symm.trans h')
+
+/-- **T5, proved: a third copy of a repeated star is not observable** (generated; ledger G1.comp,
+given S0.* and S1.wire; the statement `contextRepeatedStar`): `F` and `F'` cover each other
+(`PointCover`), so they are context-equivalent (`contextEquiv_of_pointCover`). `F'` covers `F` by
+the same indices. `F` covers `F'` by sending the new index to the first copy, or to the second
+when the other star of a pair is the first copy: the two copies are one star, so they relate the
+same pairs. For every selected execution of each side; no `HMGU`. -/
+theorem contextRepeatedStar_holds : contextRepeatedStar := by
+  intro κ a b A B ha hb F F' s k₁ k₂ n hF hkk h₁ h₂ hn hF'
+  have hP' := perStarArrow_addCopy hF h₁ hF'
+  have hFn : F' n = F k₁ := by
+    rw [hF' n, h₁]
+    exact ite_eq_left rfl
+  have hFm : ∀ m, m ≠ n → F' m = F m := fun m hm => by
+    rw [hF' m]
+    exact ite_eq_right hm
+  have hne : ∀ {m : Nat} {x z : Term signature}, StarRelates κ a b F m x z → m ≠ n :=
+    fun {m x z} h e => by
+      obtain ⟨s', hs', -⟩ := h
+      rw [e, hn] at hs'
+      cases hs'
+  have img : ∀ {m : Nat} {x z : Term signature}, m ≠ n → StarRelates κ a b F' m x z →
+      StarRelates κ a b F m x z := fun hm h => (starRelates_congr (hFm _ hm) _ _).mp h
+  have copy₁ : ∀ {x z : Term signature}, StarRelates κ a b F' n x z →
+      StarRelates κ a b F k₁ x z := fun h => (starRelates_congr hFn _ _).mp h
+  have copy₂ : ∀ {x z : Term signature}, StarRelates κ a b F' n x z →
+      StarRelates κ a b F k₂ x z :=
+    fun h => (starRelates_congr (hFn.trans (h₁.trans h₂.symm)) _ _).mp h
+  refine ⟨hP', contextEquiv_of_pointCover ha hb hF hP'
+    ⟨fun m x z h => ⟨m, (starRelates_congr (hFm m (hne h)) x z).mpr h⟩,
+      fun m₁ m₂ x₁ z₁ x₂ z₂ hmm g₁ g₂ => ⟨m₁, m₂, hmm,
+        (starRelates_congr (hFm m₁ (hne g₁)) x₁ z₁).mpr g₁,
+        (starRelates_congr (hFm m₂ (hne g₂)) x₂ z₂).mpr g₂⟩⟩
+    ⟨fun m x z h => ?_, fun m₁ m₂ x₁ z₁ x₂ z₂ hmm g₁ g₂ => ?_⟩⟩
+  · by_cases hm : m = n
+    · rw [hm] at h
+      exact ⟨k₁, copy₁ h⟩
+    · exact ⟨m, img hm h⟩
+  · by_cases hm₁ : m₁ = n
+    · have hm₂ : m₂ ≠ n := fun e => hmm (hm₁.trans e.symm)
+      rw [hm₁] at g₁
+      by_cases hk : m₂ = k₁
+      · exact ⟨k₂, m₂, fun e => hkk (hk.symm.trans e.symm), copy₂ g₁, img hm₂ g₂⟩
+      · exact ⟨k₁, m₂, fun e => hk e.symm, copy₁ g₁, img hm₂ g₂⟩
+    · by_cases hm₂ : m₂ = n
+      · rw [hm₂] at g₂
+        by_cases hk : m₁ = k₁
+        · exact ⟨m₁, k₂, fun e => hkk (hk.symm.trans e), img hm₁ g₁, copy₂ g₂⟩
+        · exact ⟨m₁, k₁, hk, img hm₁ g₁, copy₁ g₂⟩
+      · exact ⟨m₁, m₂, hmm, img hm₁ g₁, img hm₂ g₂⟩
+
+end RepeatedStar
 
 end TranscendentalSyntax.MLL.CaseTyped

@@ -307,7 +307,8 @@ def IsAntiUnifier (τ : CaseSort genSignature.Base) (u v : Term signature)
 
 /-! ## Existence, stated apart -/
 
-/-- **Selected composites of per-star arrows exist, and are per-star arrows** (generated, stated;
+/-- **Selected composites of per-star arrows exist, and are per-star arrows** (generated, proved in
+`CaseTyped.ContextualCongruenceProofs`: `contextCompositesExist_holds`;
 ledger G1.comp, given S0.*, S1.wire and L.hMGU; the track's brief: "Existence is stated apart,
 under HMGU where both factors have a star, and with none where a factor is empty"): for per-star
 arrows `f : A → B` and `g : B → C` between generated types,
@@ -428,7 +429,8 @@ def contextCharacterisationShaped : Prop :=
         (SameRel κ a b F F' ∧ SameGuards κ a b F F' → ContextEquiv κ a b F F') ∧
           (HMGU → ContextEquiv κ a b F F' → SameRel κ a b F F' ∧ SameGuards κ a b F F')
 
-/-- **T5. The regression: a third copy of a repeated star** (generated, stated; ledger G1.comp,
+/-- **T5. The regression: a third copy of a repeated star** (generated, proved in
+`CaseTyped.ContextualCongruenceProofs`: `contextRepeatedStar_holds`; ledger G1.comp,
 given S0.* and S1.wire; the track's brief, T5: "If a star occurs at two indices of a per-star F,
 then F with a third copy of it is ≃_c, left- and right-context-equivalent to F"): if the star `s`
 occurs at two indices of a per-star arrow `F : A → B` between generated types, and `F'` is `F` with
