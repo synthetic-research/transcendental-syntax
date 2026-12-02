@@ -27,7 +27,8 @@ signature, with its Ramsey step"). It proves the target `exactness` of `CaseType
   repeated variable renamed (`ReplaceOne`, which keeps the sort) gives the plane `w(c, d)`, off
   `⟦t⟧` exactly off the diagonal; over `ramseyBound |G|` distinct values a monochromatic triangle of
   guards (`Ramsey.ramsey_triangle`) glues into a guard covering a diagonal point
-  (`glue_matchings`).
+  (`glue_matchings`). The proof reads (ii) at the tested term only, and is stated so
+  (`not_repeatsInfiniteVar_at_of_complement`).
 - *(iii) ⇒ (ii), linear complements* (`complements_of_not_repeatsInfiniteVar`): a term whose
   repeated variables have finite sorts is a finite union of linear patterns (`exists_lpats`); the
   complement of such a union is a finite list of pairwise disjoint linear patterns
@@ -35,14 +36,19 @@ signature, with its Ramsey step"). It proves the target `exactness` of `CaseType
   with the right instances (`LPat.toGuard`), pairwise non-unifiable. The proof reads (iii) at the
   tested term only, and is stated so (`complement_at_of_not_repeatsInfiniteVar`, through
   `exists_lpats_at`, whose induction carries the hypothesis from a term to its substituted terms).
-- *IC7's two proofs at one term* (the review of #509, issuecomment-7342955052, item 6 (ii):
+- *IC7's proofs at one term* (the review of #509, issuecomment-7342955052, item 6 (ii):
   "Generalize … pointwise complement helpers from this wave too"):
   `theorem2Formula_at_of_complement` and `complement_at_of_not_repeatsInfiniteVar` are the general
   forms, `theorem2Formula_of_complements` and `complements_of_not_repeatsInfiniteVar` their forms
   for every term of the sort, unchanged. At
   `N × N` the hypotheses fail for some terms but hold at a closed value. P3's first proof wave
   restated the first at one term in `CaseTyped.Naturals.ClosedPoints`, where its name is now the
-  alias of this module's, and `complement_of_isValue` there is the second at a closed value.
+  alias of this module's, and `complement_of_isValue` there is the second at a closed value. The
+  third, the Ramsey step, is stated at one term too (`not_repeatsInfiniteVar_at_of_complement`,
+  P3's second proof wave, for the regression that the reviews of #509 and #518 ask, item 4 of
+  each), with `not_repeatsInfiniteVar_of_complements` its form for every term of the sort,
+  unchanged: at `N × N` it shows that the complement of the diagonal `pair(x, x)` is not
+  realisable (`CaseTyped.Naturals.ClosedPointsCalibration`).
 - *General forms of the generated types' lemmas*: a value of every sort (`valueOf`,
   `exists_instanceSet`), the generic point (`instanceSet_genericPoint_iff`), and unification as a
   common closed instance at inhabited bases (`unifiable_iff_exists_instanceSet_of_bases`).
@@ -109,7 +115,8 @@ case splits on undecided properties. The declarations that depend on it: `valueO
 `theorem2Formula_of_complements`, `complements_of_theorem2Formula`,
 `theorem2Formula_iff_complements`, `mixFourth`,
 `mixFourth_left`, `mixFourth_right`, `mixFourth_coh`, `subst_mixFourth`, `glue_matchings`,
-`exists_injective_values`, `not_repeatsInfiniteVar_of_complements`, `LPat.meet`,
+`exists_injective_values`, `not_repeatsInfiniteVar_at_of_complement`,
+`not_repeatsInfiniteVar_of_complements`, `LPat.meet`,
 `LPat.meet_base_self`, `LPat.meet_base_ne`, `LPat.sem_meet`, `LPat.hasSort_meet`,
 `LPat.sem_tupleComp`, `LPat.otherCtor`, `LPat.otherCtor_iff`, `LPat.comp`, `LPat.hasSort_comp`,
 `LPat.sem_comp`, `LPat.disj_of_mem_comp`, `LPat.disj_comp`, `LPat.compList`,
@@ -123,9 +130,10 @@ and its lemmas), the guards of patterns (`LPat.toGuard`, `LPat.inT_toGuard`,
 
 **Ledger** (plan §4). Scope: base. Generated here: `theorem2Formula_at_of_complement`,
 `theorem2Formula_of_complements`, `complements_of_theorem2Formula`,
-`theorem2Formula_iff_complements`, `not_repeatsInfiniteVar_of_complements`,
-`complement_at_of_not_repeatsInfiniteVar`, `complements_of_not_repeatsInfiniteVar` and
-`exactness_holds` (G3.exact, given S0.*; IF 7238256438, VIF 7238905935). Support: values and
+`theorem2Formula_iff_complements`, `not_repeatsInfiniteVar_at_of_complement`,
+`not_repeatsInfiniteVar_of_complements`, `complement_at_of_not_repeatsInfiniteVar`,
+`complements_of_not_repeatsInfiniteVar` and `exactness_holds` (G3.exact, given S0.*; IF
+7238256438, VIF 7238905935). Support: values and
 instances (S0.pres, S0.sorts), the injectivity of the encoded constructors (L.encoding), and the
 gluing, the plane, the linear patterns and their guards, `exists_lpats_at` among them (G3.exact).
 Supplied here: nothing.
@@ -977,21 +985,25 @@ theorem exists_injective_values {σ : CaseSort S.Base} (hinf : ¬ FiniteSort S �
 variable {τ : CaseSort S.Base}
 
 open Classical in
-/-- **(ii) ⇒ (iii): a repeated variable of an infinite sort leaves a complement that is neither
-empty nor realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 182–188; VIF
-report §1.1, ll. 73–82): over a sort signature with inhabited bases, if every complement at `τ` is
-empty or realisable, no term of `T_τ` repeats a variable of an infinite sort. IF's argument: let
-`x : σ` repeat in `t`, `σ` infinite. Rename one occurrence `x'` (`ReplaceOne`) and ground the other
-variables: the plane `w(c, d)` has `w(c, c) ∈ ⟦t⟧` and `w(c, d) ∉ ⟦t⟧` for `c ≠ d`, so the
-complement is not empty. Were it `⟦G⟧`, colour each pair `i < j` of `ramseyBound |G|` distinct
-values of `σ` by a guard covering `w(c_i, c_j)`. A monochromatic triangle `a < b < d`
-(`Ramsey.ramsey_triangle`) gives one guard matching `w(c_a, c_b)`, `w(c_a, c_d)` and `w(c_b, c_d)`;
-the matchings glue (`glue_matchings`), so the guard covers `w(c_b, c_b) ∈ ⟦t⟧`: a contradiction.
-Disjointness of the guards is not used (VIF report l. 82). -/
-theorem not_repeatsInfiniteVar_of_complements (hB : BasesInhabited S)
-    (hc : ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) :
-    ∀ Γ t, InT S Γ τ t → ¬ RepeatsInfiniteVar S Γ t := by
-  rintro Γ t ht ⟨x, σ, hxσ, hinf, hcount⟩
+/-- **(ii) ⇒ (iii) at one term: a term that repeats a variable of an infinite sort has a complement
+that is neither empty nor realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3,
+ll. 182–188; VIF report §1.1, ll. 73–82; the reviews of #509, issuecomment-7342955052, item 4, and
+of #518, item 4: "the diagonal pair(x,x) has nonrealizable complement"): over a sort signature with
+inhabited bases, a term of `T_τ` whose complement `V_τ ∖ ⟦t⟧` is empty or realisable repeats no
+variable of an infinite sort. IF's argument: let `x : σ` repeat in `t`, `σ` infinite. Rename one
+occurrence `x'` (`ReplaceOne`) and ground the other variables: the plane `w(c, d)` has
+`w(c, c) ∈ ⟦t⟧` and `w(c, d) ∉ ⟦t⟧` for `c ≠ d`, so the complement is not empty. Were it `⟦G⟧`,
+colour each pair `i < j` of `ramseyBound |G|` distinct values of `σ` by a guard covering
+`w(c_i, c_j)`. A monochromatic triangle `a < b < d` (`Ramsey.ramsey_triangle`) gives one guard
+matching `w(c_a, c_b)`, `w(c_a, c_d)` and `w(c_b, c_d)`; the matchings glue (`glue_matchings`), so
+the guard covers `w(c_b, c_b) ∈ ⟦t⟧`: a contradiction. Disjointness of the guards is not used (VIF
+report l. 82). It reads (ii) at the tested term only; `not_repeatsInfiniteVar_of_complements` is its
+form for every term of the sort. At `N × N` it applies to the diagonal `pair(x, x)`
+(`CaseTyped.Naturals.ClosedPointsCalibration`). -/
+theorem not_repeatsInfiniteVar_at_of_complement (hB : BasesInhabited S) {Γ : SortCtx S}
+    {t : Term signature} (ht : InT S Γ τ t) (hc : ComplementEmptyOrRealisable S Γ τ t) :
+    ¬ RepeatsInfiniteVar S Γ t := by
+  rintro ⟨x, σ, hxσ, hinf, hcount⟩
   have hd := isValue_valueOf hB
   -- The plane: one occurrence of `x` renamed `x'`, fresh.
   have hx't : ¬ t.HasVar (freshVar t) := not_hasVar_freshVar t
@@ -1057,7 +1069,7 @@ theorem not_repeatsInfiniteVar_of_complements (hB : BasesInhabited S)
     rw [e₁] at h₁
     rw [e₂] at h₂
     exact h₂.symm.trans h₁
-  rcases hc Γ t ht with hall | ⟨G, -, hws, -, hGiff⟩
+  rcases hc with hall | ⟨G, -, hws, -, hGiff⟩
   · -- The complement is not empty: two distinct values give a point of the plane outside `⟦t⟧`.
     obtain ⟨cv, hcv, hinj⟩ := exists_injective_values hinf 2
     have h01 := hoff _ _ (hall _ (hval _ _ (hcv 0 (by decide)) (hcv 1 (by decide))))
@@ -1100,6 +1112,17 @@ theorem not_repeatsInfiniteVar_of_complements (hB : BasesInhabited S)
     have hinst := instanceSet_of_unifiable hd (hws _ (List.getElem_mem hm)) hvb
       ⟨fun y => .var y, θ, (Term.subst_var _).trans hθ.symm⟩
     exact ((hGiff _).mpr ⟨hvb, _, List.getElem_mem hm, hinst⟩).2 (hdiag _ (hcv b (by omega)))
+
+/-- **(ii) ⇒ (iii): a repeated variable of an infinite sort leaves a complement that is neither
+empty nor realisable** (generated; ledger G3.exact, given S0.*; IF report §1.3, ll. 182–188; VIF
+report §1.1, ll. 73–82): over a sort signature with inhabited bases, if every complement at `τ` is
+empty or realisable, no term of `T_τ` repeats a variable of an infinite sort:
+`not_repeatsInfiniteVar_at_of_complement` at each term of the sort, where IF's argument, by
+Ramsey, is. -/
+theorem not_repeatsInfiniteVar_of_complements (hB : BasesInhabited S)
+    (hc : ∀ Γ t, InT S Γ τ t → ComplementEmptyOrRealisable S Γ τ t) :
+    ∀ Γ t, InT S Γ τ t → ¬ RepeatsInfiniteVar S Γ t :=
+  fun Γ t ht => not_repeatsInfiniteVar_at_of_complement hB ht (hc Γ t ht)
 
 end RepeatedVariable
 

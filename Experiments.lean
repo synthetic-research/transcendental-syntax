@@ -68,6 +68,7 @@ import Experiments.CaseTyped.Naturals.Constructors
 import Experiments.CaseTyped.Naturals.Instances
 import Experiments.CaseTyped.Naturals.InternalCompletenessAt
 import Experiments.CaseTyped.Naturals.ClosedPoints
+import Experiments.CaseTyped.Naturals.ClosedPointsCalibration
 import Experiments.CaseTyped.Naturals.Members
 import Experiments.CaseTyped.Naturals.Normalisation
 import Experiments.CaseTyped.Naturals.NormalisationCalibration
