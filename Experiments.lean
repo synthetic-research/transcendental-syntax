@@ -88,6 +88,7 @@ import Experiments.CaseTyped.Naturals.SplitLemma
 import Experiments.CaseTyped.Naturals.Linearisation
 import Experiments.CaseTyped.Naturals.Presentations
 import Experiments.CaseTyped.Naturals.UnaryArrows
+import Experiments.CaseTyped.Naturals.Parity
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

@@ -16,6 +16,9 @@ forms"): IK's A2, the target `arrowsOutOfNat`.
   `arrowsOutOfNat`): every case-defined arrow `N → B`, `B` any type of `M_c^N`, computes `k`
   constants `b_0, …, b_{k-1}`, closed values of `B`, followed by one tail `k + n ↦ t(n)`, `t` a
   term of `T_B` over one variable of sort `N`.
+- *A2's shape as a predicate on relations* (`IsUnaryNormalForm`, with
+  `isUnaryNormalForm_of_caseArrow` and `IsUnaryNormalForm.congr`): the target's conclusion, named,
+  for the relations that are not given as arrows', the functional members' and PM's.
 
 The proof follows IK's, "N1, determinacy and typing": the arrow's cells
 (`exists_cells_of_caseArrow`, at N's values) have guards that are well-sorted at `N`, pairwise
@@ -53,9 +56,10 @@ in the Gate 0 notes (reports/IK-final-report.md, reports/VIK-final-report.md).
 `exists_cells_of_caseArrow` (a case-defined arrow is exhaustive). `eq_or_rel_of_pairwise` and
 `eq_of_guard_eq` use none.
 
-**Ledger** (plan §4). Scope: naturals. Generated here: `arrowsOutOfNat_holds` (G3.PM, given S0.*
-and S3.N). Support, proved: `eq_or_rel_of_pairwise` (no ledger item) and `eq_of_guard_eq` (S0.H3c).
-The target `arrowsOutOfNat` (G3.PM) is proved here.
+**Ledger** (plan §4). Scope: naturals. Generated here: `arrowsOutOfNat_holds` and
+`isUnaryNormalForm_of_caseArrow` (G3.PM, given S0.* and S3.N). Support: `IsUnaryNormalForm`
+(G3.PM), and, proved, `IsUnaryNormalForm.congr` (G3.PM), `eq_or_rel_of_pairwise` (no ledger item)
+and `eq_of_guard_eq` (S0.H3c). The target `arrowsOutOfNat` (G3.PM) is proved here.
 
 **Imports.** `CaseTyped.Naturals.Presentations`, for the cells of a case-defined arrow
 (`exists_cells_of_caseArrow`); `CaseTyped.Naturals.SplitLemma`, for the split lemma
@@ -216,5 +220,36 @@ theorem arrowsOutOfNat_holds : arrowsOutOfNat := by
         refine Term.subst_congr_hasVar _ _ fun x hx => ?_
         rw [huvars x hx]
         exact ite_eq_left rfl
+
+/-! ## A2's shape, as a predicate on relations -/
+
+/-- **`R` has A2's shape at `B`: `k` constants, then one tail** (support; ledger G3.PM; IK report
+§1.2, l. 193, "[sⁱ(0) ↦ b_i (i < k)] ⊎ [s^k(x) ↦ t(x)], with b_i ∈ V_B and vars(t) ⊆ {x}"): the
+conclusion of the target `arrowsOutOfNat`, named, for the relations that are not given as arrows'
+(the functional members, the functions of PM). `R` relates the numeral `i < k` to a closed value
+`b_i` of `B`, and `k + n` to `t(n)`, `t` a term of `T_B` over the one variable `0`, of sort `N`. -/
+def IsUnaryNormalForm (B : CaseSort natSignature.Base)
+    (R : Term signature → Term signature → Prop) : Prop :=
+  ∃ (k : Nat) (heads : Nat → Term signature) (Γ : SortCtx natSignature) (t : Term signature),
+    (∀ i, i < k → IsValue natSignature B (heads i)) ∧ Γ 0 = some sortNat ∧
+    InT natSignature Γ B t ∧ (∀ x, t.HasVar x → x = 0) ∧
+    ∀ x z, R x z ↔ (∃ i, i < k ∧ x = numeral i ∧ z = heads i) ∨
+      ∃ n, x = numeral (k + n) ∧ z = Term.subst (fun _ => numeral n) t
+
+/-- **The relation of a case-defined arrow out of `N` has A2's shape** (generated; ledger G3.PM,
+given S0.* and S3.N): `arrowsOutOfNat_holds`, read with `IsUnaryNormalForm`. -/
+theorem isUnaryNormalForm_of_caseArrow {κ : Nat → Option (CaseSort natSignature.Base)}
+    {a b : Nat} {B : CaseSort natSignature.Base} {f : RawConstellation signature}
+    (ha : κ a = some sortNat) (hb : κ b = some B) (hf : CaseArrow κ a b f) :
+    IsUnaryNormalForm B
+      (ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f) :=
+  arrowsOutOfNat_holds κ a b B ha hb f hf
+
+/-- **A2's shape is a property of the relation** (support; ledger G3.PM). -/
+theorem IsUnaryNormalForm.congr {B : CaseSort natSignature.Base}
+    {R R' : Term signature → Term signature → Prop} (h : ∀ x z, R x z ↔ R' x z)
+    (hR : IsUnaryNormalForm B R) : IsUnaryNormalForm B R' :=
+  let ⟨k, heads, Γ, t, h₁, h₂, h₃, h₄, h₅⟩ := hR
+  ⟨k, heads, Γ, t, h₁, h₂, h₃, h₄, fun x z => (h x z).symm.trans (h₅ x z)⟩
 
 end TranscendentalSyntax.MLL.CaseTyped.Naturals
