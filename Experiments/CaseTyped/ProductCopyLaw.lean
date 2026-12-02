@@ -8,35 +8,46 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module proves D-5's copy law in `×` form, the target
 `copyLawProduct`.
 
-**What it proves.** With principal unifiers, for a non-empty R_c-shaped `f : A → B` between
-generated types, every execution of `Diag_B ∘ f` is `≃_c` to every execution of
-`(f × f) ∘ Diag_A`, for every `f × f`, at `{(0, []) : A, (3, []) : B × B}`, iff `R_f` is
-functional (`copy_law_product`, `copyLawProduct_holds`). The first's joint relation is the
-diagonal `{(x, pair(y, y)) : (x, y) ∈ R_f}` (`diagOut_execution`), the second's the square
-`{(x, pair(y, y')) : (x, y), (x, y') ∈ R_f}` (`diagIn_prodTwice_jointRel_iff`), read from the
-actual scoped principal solutions of every class. (⇐) by RIT along the correspondence of the two
-(`equivC_of_jointRel`); (⇒) by the joint probe at `(x, pair(y, y'))`, which the second passes, so
-the first does, so `pair(y, y') = pair(z, z)`, and `y = y'` by `pair`'s injectivity. Empty fibres
-hold vacuously.
+**What it proves.** For a non-empty R_c-shaped `f : A → B` between generated types, at
+`{(0, []) : A, (3, []) : B × B}`:
+- *per pair, with no `HMGU`*: every execution `E₁` of `Diag_B ∘ f`, every `f × f` and every
+  execution `E₂` of `(f × f) ∘ Diag_A` are `≃_c` iff `R_f` is functional (`prodPair_equivC_iff`),
+  in symmetry with R1's `×` pair (`CaseTyped.ProductLiteralCopyLaw`);
+- *with principal unifiers*, every execution of `Diag_B ∘ f` is `≃_c` to every execution of
+  `(f × f) ∘ Diag_A`, for every `f × f`, iff `R_f` is functional (`copy_law_product`,
+  `copyLawProduct_holds`), the per-pair form at executions that exist.
+The first's joint relation is the diagonal `{(x, pair(y, y)) : (x, y) ∈ R_f}`
+(`diagOut_execution`), the second's the square `{(x, pair(y, y')) : (x, y), (x, y') ∈ R_f}`
+(`diagIn_prodTwice_jointRel_iff`), read from the actual scoped principal solutions of every class.
+(⇐) by RIT along the correspondence of the two (`equivC_of_jointRel`); (⇒) by the joint probe at
+`(x, pair(y, y'))`, which the second passes, so the first does, so `pair(y, y') = pair(z, z)`, and
+`y = y'` by `pair`'s injectivity. Empty fibres hold vacuously.
 
 **Source contract.** DT's final report §0, l. 58 ("Diag_B∘f and (f×f)∘Diag_A are analogous, with
 outputs pair(t_k, t_k) and pair(t_k, t̃_k)"), and §1.8, ll. 268–286, with l. 273 and l. 285. The
 review of #493, §2: "The expected pair-valued diagonal and square characterize functionality by
-constructor injectivity, including empty fibres. Use the actual scoped principal solutions".
+constructor injectivity, including empty fibres. Use the actual scoped principal solutions". The
+review of #499, 4(a): "Expose the analogue of the par per-pair iff for observational product copy,
+without HMGU on an already supplied E1,F,E2. The necessity/sufficiency arguments already exist;
+HMGU should enter only the all-executions iff wrapper"; and of #507, 4(b).
 
-**What is not claimed.** The `×` form on the nose or up to erasure (R1's `×` pair, in
-`copyLawLiteralErased`), a discard clause (the `×` form has none), and the universal property of
-products.
+**What is not claimed.** The `×` form on the nose or up to erasure (R1's `×` pair, proved in
+`CaseTyped.ProductLiteralCopyLaw`), a discard clause (the `×` form has none), and the universal
+property of products.
 
-**Choices made here.** None beyond the target's: the location `{i : A, o : B × B}` with `o` at
-`(3, [])`, `copyLawProduct`'s.
+**Choices made here.**
+- *The location* is the target's: `{i : A, o : B × B}` with `o` at `(3, [])`, `copyLawProduct`'s.
+- *The per-pair form is the primary statement*, as for R1: `copy_law_product` is derived from it,
+  its statement unchanged, `HMGU` entering only through the executions' existence
+  (`copyLawProduct_executions`).
 
 **Choice.** Every declaration here uses `Classical.choice`, through Gate 0's `outputStar`, the
 executions of the composites and D1-d.
 
-**Ledger** (plan §4). Scope: base. Generated here: `copy_law_product` and `copyLawProduct_holds`
-(G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support: `diagIn_prodTwice_jointRel_iff`
-(S0.sequent). Supplied here: nothing.
+**Ledger** (plan §4). Scope: base. Generated here: `prodPair_equivC_iff` (G1.D4, given S0.*,
+S1.syntax and S1.wire), `copy_law_product` and `copyLawProduct_holds` (G1.D4, given S0.*,
+S1.syntax, S1.wire and L.hMGU). Support: `diagIn_prodTwice_jointRel_iff` (S0.sequent). Supplied
+here: nothing.
 
 **Imports.** `CaseTyped.ProductExecutions`, for the executions of both composites and of `f × f`
 (`prodTwice_execution`, `diagIn_execution`, `diagOut_execution`, `copyLawProduct_executions`),
@@ -91,27 +102,29 @@ theorem diagIn_prodTwice_jointRel_iff (O : SortOracle S) (K : SortCode S)
   · rintro ⟨e₁, e₂, hw, h₁, h₂⟩
     exact ⟨(hval h₁).1, v 0, v 0, e₁, e₂, rfl, hw, h₁, h₂⟩
 
-/-- **D-5, the copy law in `×` form** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire,
-L.hMGU; DT report §0, l. 58, and §1.8, ll. 268–286; the review of #493, §2): with principal
-unifiers, for a non-empty R_c-shaped `f : A → B`, every execution of `Diag_B ∘ f` is `≃_c` to every
-execution of `(f × f) ∘ Diag_A`, for every `f × f`, at `{(0, []) : A, (3, []) : B × B}`, iff `R_f`
-is functional. Both executions have the joint shape with the input `(0, [])` and the output
-`(3, [])`, well-shaped splits and a star; the first's joint relation is the diagonal
+/-- **Each pair of executions of the `×` pair is `≃_c` exactly when `R_f` is functional**
+(generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire; DT report §0, l. 58, and §1.8,
+ll. 268–286; the review of #499, 4(a): "Expose the analogue of the par per-pair iff for
+observational product copy, without HMGU on an already supplied E1,F,E2"; the review of #507,
+4(b)), for a non-empty R_c-shaped `f : A → B`, every execution `E₁` of `Diag_B ∘ f`, every `f × f`
+and every execution `E₂` of `(f × f) ∘ Diag_A`, at `{(0, []) : A, (3, []) : B × B}`: the per-pair
+form of the copy law in `×` form, as R1's `×` pair has one on the nose and up to erasure
+(`prodPair_plainSiteEquivalent_iff`, `prodPair_erasedEquivalent_iff`). No `HMGU` is needed, the
+executions being given. The first's joint relation is the diagonal
 `{(x, pair(y, y)) : (x, y) ∈ R_f}` (`diagOut_execution`), the second's the square
-`{(x, pair(y, y')) : (x, y), (x, y') ∈ R_f}` (`diagIn_prodTwice_jointRel_iff`), read from the actual
-scoped principal solutions of every class. (⇐) by RIT (`equivC_of_jointRel`), the diagonal and the
-square agreeing when `R_f` is functional; (⇒) by the joint probe at `(x, pair(y, y'))`, which the
-second execution passes, so the first does, so `pair(y, y') = pair(z, z)` and `y = y'` by `pair`'s
-injectivity: empty fibres hold vacuously. The executions and `f × f` exist
-(`copyLawProduct_executions`). -/
-theorem copy_law_product (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+`{(x, pair(y, y')) : (x, y), (x, y') ∈ R_f}` (`diagIn_prodTwice_jointRel_iff`). (⇐) by RIT
+(`equivC_of_jointRel`), the diagonal and the square agreeing when `R_f` is functional; (⇒) by the
+joint probe at `(x, pair(y, y'))`, which `E₂` passes, so `E₁` does, so `pair(y, y') = pair(z, z)`
+and `y = y'` by `pair`'s injectivity: empty fibres hold vacuously. -/
+theorem prodPair_equivC_iff (O : SortOracle S) (K : SortCode S)
     (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
-    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
-    (∀ E₁ F E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
-          (diagStar (rootSite 2) (rootSite 3)) E₁ →
-        ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F →
-        WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
-        EquivC (diagLoc A B) E₁ E₂) ↔
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    {E₁ F E₂ : RawConstellation signature}
+    (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E₁)
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
+    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F
+      E₂) :
+    EquivC (diagLoc A B) E₁ E₂ ↔
       ∀ x y y', ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
         ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y' := by
   have hsites : (rootSite 0 :: [rootSite 3]).Nodup := by decide
@@ -121,24 +134,18 @@ theorem copy_law_product (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
       (diagLoc A B).sortAt o = some (.prod B B) := fun o ho => by
     rw [List.mem_singleton.mp ho]
     exact ⟨.inr rfl, union_single_sortAt_right (by decide)⟩
-  obtain ⟨⟨⟨E₁, hE₁⟩, -⟩, ⟨F, hF⟩, hE₂ex⟩ :=
-    copyLawProduct_executions hMGU O K hinh hA hB hf hne
+  obtain ⟨hJ₁, hU₁, hsp₁, ⟨k₁, hk₁⟩, hrel₁⟩ := diagOut_execution O K hinh hA hB hf hne hE₁
+  obtain ⟨hJ₂, hU₂, hsp₂, ⟨k₂, hk₂⟩, hrel₂⟩ :=
+    diagIn_prodTwice_jointRel_iff O K hinh hA hB hf hne hF hE₂
   constructor
   · intro h x y y' hy hy'
-    obtain ⟨⟨E₂, hE₂⟩, -⟩ := hE₂ex F hF
-    obtain ⟨hJ₁, hU₁, hsp₁, ⟨k₁, hk₁⟩, hrel₁⟩ := diagOut_execution O K hinh hA hB hf hne hE₁
-    obtain ⟨hJ₂, hU₂, hsp₂, ⟨k₂, hk₂⟩, hrel₂⟩ :=
-      diagIn_prodTwice_jointRel_iff O K hinh hA hB hf hne hF hE₂
     have hw : JointRel S (diagLoc A B) (rootSite 0) [rootSite 3] E₂
         (pairValues x (pairTerm y y')) := (hrel₂ _).mpr ⟨y, y', rfl, hy, hy'⟩
     obtain ⟨z, hz, -⟩ := (hrel₁ _).mp (jointRel_of_equivC (τo := .prod B B) O hsites hLi hLo
-      hJ₂ hJ₁ hU₂ hU₁ hsp₂ hsp₁ hk₂ hk₁ (fun T hT => (h E₁ F E₂ hE₁ hF hE₂ T hT).symm) hw)
+      hJ₂ hJ₁ hU₂ hU₁ hsp₂ hsp₁ hk₂ hk₁ (fun T hT => (h T hT).symm) hw)
     obtain ⟨e₁, e₂⟩ := pairTerm_inj hz
     exact e₁.trans e₂.symm
-  · intro hfun E₁ F E₂ hE₁ hF hE₂
-    obtain ⟨hJ₁, hU₁, hsp₁, ⟨k₁, hk₁⟩, hrel₁⟩ := diagOut_execution O K hinh hA hB hf hne hE₁
-    obtain ⟨hJ₂, hU₂, hsp₂, ⟨k₂, hk₂⟩, hrel₂⟩ :=
-      diagIn_prodTwice_jointRel_iff O K hinh hA hB hf hne hF hE₂
+  · intro hfun
     refine equivC_of_jointRel O ⟨A, hLi.1, hLi.2⟩
       (fun o ho => ⟨.prod B B, (hLo o ho).1, (hLo o ho).2⟩) hJ₁ hJ₂ hU₁ hU₂ hsp₁ hsp₂ hk₁ hk₂
       fun v => ?_
@@ -149,6 +156,29 @@ theorem copy_law_product (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
     · rintro ⟨e₁, e₂, hv1, h₁, h₂⟩
       refine ⟨e₁, ?_, h₁⟩
       rw [hv1, hfun _ _ _ h₂ h₁]
+
+/-- **D-5, the copy law in `×` form** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire,
+L.hMGU; DT report §0, l. 58, and §1.8, ll. 268–286; the review of #493, §2): with principal
+unifiers, for a non-empty R_c-shaped `f : A → B`, every execution of `Diag_B ∘ f` is `≃_c` to every
+execution of `(f × f) ∘ Diag_A`, for every `f × f`, at `{(0, []) : A, (3, []) : B × B}`, iff `R_f`
+is functional: the per-pair form (`prodPair_equivC_iff`), at executions that exist
+(`copyLawProduct_executions`), so the iff cannot hold by vacuity. `HMGU` enters only here, through
+the executions' existence. -/
+theorem copy_law_product (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
+    (∀ E₁ F E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F →
+        WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        EquivC (diagLoc A B) E₁ E₂) ↔
+      ∀ x y y', ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+        ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y' := by
+  obtain ⟨⟨⟨E₁, hE₁⟩, -⟩, ⟨F, hF⟩, hE₂ex⟩ :=
+    copyLawProduct_executions hMGU O K hinh hA hB hf hne
+  obtain ⟨⟨E₂, hE₂⟩, -⟩ := hE₂ex F hF
+  exact ⟨fun h => (prodPair_equivC_iff O K hinh hA hB hf hne hE₁ hF hE₂).mp (h E₁ F E₂ hE₁ hF hE₂),
+    fun h E₁ F E₂ hE₁ hF hE₂ => (prodPair_equivC_iff O K hinh hA hB hf hne hE₁ hF hE₂).mpr h⟩
 
 end ProductLaw
 
