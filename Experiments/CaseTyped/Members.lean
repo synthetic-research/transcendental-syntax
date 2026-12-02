@@ -1416,19 +1416,28 @@ theorem memberClasses_correspond (ha : κ a = some A) (hb : κ b = some B) :
 
 end MemberClasses
 
-/-! ## The K3 analogue for every member -/
+/-! ## The K3 analogue for every member, over a sort signature
 
-section K3
+Over any sort signature `S`: that the sequent's tests are interface tests reads no datum of `S`;
+that `≃_c` to a member is a member reads one passed test, at a closed value, so a value `d s` of
+each sort; and the four K3 statements read #492's forms over a signature
+(`equivC_caseArrow_iff_member_at`, `equivC_caseArrow_iff_member_copyLaw_at`), with D1-a over a
+signature for their shape hypotheses. The statements at the generated types follow, as
+instances. -/
 
-variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
-  {A B : CaseSort genSignature.Base} {f g : RawConstellation signature}
+section K3At
 
-/-- **The sequent's tests are interface tests at `{i : A, o : B}`** (support; ledger S0.interface;
-B17, B18): a test of `⊢ A^⊥, B` is `P ⊎ (Q ⊎ ∅)`, with `P` a test at `{i : A}` and `Q` one at
-`{o : B}` (`placedTestsC`). The union is typed at the arrows' location, with finite support, and
-has no internal link: `P`'s site rays are at `i` and `Q`'s at `o`, and neither has a link of its
-own. -/
-theorem testUniverse_of_placedTestsC (ha : κ a = some A) (hb : κ b = some B)
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+  {u : CaseSort S.Base → Bool} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
+  {A B : CaseSort S.Base} {f g : RawConstellation signature}
+
+/-- **The sequent's tests are interface tests at `{i : A, o : B}`, over any sort signature**
+(support; ledger S0.interface; B17, B18): a test of `⊢ A^⊥, B` is `P ⊎ (Q ⊎ ∅)`, with `P` a test at
+`{i : A}` and `Q` one at `{o : B}` (`placedTestsC`). The union is typed at the arrows' location,
+with finite support, and has no internal link: `P`'s site rays are at `i` and `Q`'s at `o`, and
+neither has a link of its own. No datum of the signature is read. `testUniverse_of_placedTestsC` is
+its instance at the generated types. -/
+theorem testUniverse_of_placedTestsC_at (ha : κ a = some A) (hb : κ b = some B)
     {T : RawConstellation signature} (hT : placedTestsC κ (arrowPlacement a b) T) :
     TestUniverse (arrowLocation κ a b) T := by
   obtain ⟨P, R, hP, ⟨Q, E, hQ, hE, rfl⟩, rfl⟩ := hT
@@ -1479,45 +1488,56 @@ theorem testUniverse_of_placedTestsC (ha : κ a = some A) (hb : κ b = some B)
     exact hQl _ _ _ _ _ _ hx' hy' ⟨c, rootSite 1, t, u, rfl, rfl, ht, hu,
       .inl ⟨B, rfl, single_sortAt_self _ _⟩⟩
 
-/-- **`≃_c` to a member is a member** (support; ledger S0.interface): the sequent's tests are
-interface tests at the arrows' location (`testUniverse_of_placedTestsC`), so `≃_c` keeps their
-verdicts, and a constellation that passes one, `[−i(c)] ⊎ ∅`, lies in the members' universe. -/
-theorem arrowSequent_of_equivC (ha : κ a = some A) (hb : κ b = some B)
-    (hg : arrowSequent κ a b g) (h : EquivC (arrowLocation κ a b) f g) :
+/-- **`≃_c` to a member is a member, over any sort signature with a value `d s` of each sort**
+(support; ledger S0.interface): the sequent's tests are interface tests at the arrows' location
+(`testUniverse_of_placedTestsC_at`), so `≃_c` keeps their verdicts, and a constellation that passes
+one, `[−i(c)] ⊎ ∅` at the closed value `c = d A`, lies in the members' universe.
+`arrowSequent_of_equivC` is its instance at the generated types. -/
+theorem arrowSequent_of_equivC_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B) (hg : arrowSequent κ a b g) (h : EquivC (arrowLocation κ a b) f g) :
     arrowSequent κ a b f := by
-  have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
+  have htests := arrowSequentTests_holds S κ a b A B (fun b => ⟨d (.base b), hd _⟩) ha hb
   have hQ : coPoints B (rootSite 1) (emptyConstellation signature) :=
     (coPoints_iff_testsOf_basis _).mpr ⟨testUniverse_empty, fun _ ⟨w, hw, hM⟩ => by
       rw [hM]
       exact psh_point_empty (isValue_iff_inT_none.mp hw)⟩
-  have hT₀ := (htests ((point (rootSite 0) (genValue A)).disjointUnion
+  have hT₀ := (htests ((point (rootSite 0) (d A)).disjointUnion
       ((emptyConstellation signature).disjointUnion (emptyConstellation signature)))).mpr
-      ⟨_, _, caseType_of_basisPoints ⟨genValue A, isValue_genValue A, rfl⟩, hQ, rfl⟩
+      ⟨_, _, caseType_of_basisPoints ⟨d A, hd A, rfl⟩, hQ, rfl⟩
   have hpass : ∀ T, placedTestsC κ (arrowPlacement a b) T → PSh (arrowLocation κ a b) f T :=
-    fun T hT => (h T (testUniverse_of_placedTestsC ha hb hT)).mpr (hg.2 T hT)
+    fun T hT => (h T (testUniverse_of_placedTestsC_at ha hb hT)).mpr (hg.2 T hT)
   exact ⟨(hpass _ hT₀).1.core.member, hpass⟩
 
-/-- **The K3 analogue, relationally, for every member** (generated; ledger G1.D4, given S0.*; DT
-report §1.10, ll. 330–331: "M_c^gen(A,B) = (members satisfying the copy law)/≃_c"): a member of
-`⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen` iff every fibre of its relation has at most one
-element. #492's `equivC_caseArrow_iff_member` asks the member to be R_c-shaped and non-empty; D1-a
-gives both (`arrowMembersRcShaped_holds`, `exists_occurs_of_rcShaped`). -/
-theorem equivC_caseArrow_iff_functional_of_arrowSequent (ha : κ a = some A)
+/-- **The K3 analogue, relationally, for every member, over any sort signature with a sort oracle,
+a value `d s` of each sort and an exact singleton-sort classifier** (generated; ledger G1.D4, given
+S0.*; DT report §1.10, ll. 330–331: "M_c^gen(A,B) = (members satisfying the copy law)/≃_c"; VIK
+report l. 138, "the K3 analogue … None uses the size of a sort"): a member of `⊢ A^⊥, B` is `≃_c` to
+a case-defined arrow iff every fibre of its relation has at most one element.
+`equivC_caseArrow_iff_member_at` asks the member to be R_c-shaped and non-empty; D1-a over a
+signature gives both (`rcShaped_of_arrowSequent_at`, `exists_occurs_of_rcShaped`).
+`equivC_caseArrow_iff_functional_of_arrowSequent` is its instance at the generated types. -/
+theorem equivC_caseArrow_iff_functional_of_arrowSequent_at (O : SortOracle S)
+    (hd : ∀ s, IsValue S s (d s)) (hu : ∀ τ, OneValueSort S τ ↔ u τ = true) (ha : κ a = some A)
     (hb : κ b = some B) (hmem : arrowSequent κ a b f) :
     (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
-      ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
-        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y' := by
-  have hrc := rcShaped_of_arrowSequent ha hb hmem
-  rw [equivC_caseArrow_iff_member ha hb hrc (exists_occurs_of_rcShaped hrc)]
+      ∀ x y y', ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+        ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y' := by
+  have hrc := rcShaped_of_arrowSequent_at hd ha hb hmem
+  rw [equivC_caseArrow_iff_member_at O hd hu ha hb hrc (exists_occurs_of_rcShaped hrc)]
   exact ⟨fun h => h.2, fun h => ⟨hmem, h⟩⟩
 
-/-- **The K3 analogue, with the copy law, for every member** (generated; ledger G1.D4, given S0.*,
-S1.syntax, S1.wire and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619 §1, "So
-M_c^gen(A, B) = {members satisfying the copy law} / ≃_c"): with principal unifiers, a member of
-`⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen` iff it satisfies the copy law (`⅋` form, every
-execution). #492's `equivC_caseArrow_iff_member_copyLaw`, with D1-a for its shape hypotheses. -/
-theorem equivC_caseArrow_iff_copyLaw_of_arrowSequent (hMGU : HMGU) (ha : κ a = some A)
-    (hb : κ b = some B) (hmem : arrowSequent κ a b f) {ρ₀ ρ₁ : SiteRelocation}
+/-- **The K3 analogue, with the copy law, for every member, over any sort signature with a sort
+oracle, a code of the sorts, a value `d s` of each sort and an exact singleton-sort classifier**
+(generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU; DT report §1.10, ll. 330–331;
+DT/GC record 7236434619 §1, "So M_c^gen(A, B) = {members satisfying the copy law} / ≃_c"): with
+principal unifiers, a member of `⊢ A^⊥, B` is `≃_c` to a case-defined arrow iff it satisfies the
+copy law (`⅋` form, every execution). `equivC_caseArrow_iff_member_copyLaw_at`, with D1-a over a
+signature for its shape hypotheses. `equivC_caseArrow_iff_copyLaw_of_arrowSequent` is its instance
+at the generated types. -/
+theorem equivC_caseArrow_iff_copyLaw_of_arrowSequent_at (hMGU : HMGU) (O : SortOracle S)
+    (K : SortCode S) (hd : ∀ s, IsValue S s (d s)) (hu : ∀ τ, OneValueSort S τ ↔ u τ = true)
+    (ha : κ a = some A) (hb : κ b = some B) (hmem : arrowSequent κ a b f)
+    {ρ₀ ρ₁ : SiteRelocation}
     (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
     (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
     (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
@@ -1530,38 +1550,45 @@ theorem equivC_caseArrow_iff_copyLaw_of_arrowSequent (hMGU : HMGU) (ha : κ a = 
         EquivC ((Location.single (rootSite 0) A).union
           ((Location.single (leafSite 3 .left) B).union
             (Location.single (leafSite 3 .right) B))) E₁ E₂ := by
-  have hrc := rcShaped_of_arrowSequent ha hb hmem
-  rw [equivC_caseArrow_iff_member_copyLaw hMGU ha hb hrc (exists_occurs_of_rcShaped hrc) hρ₀i
-    hρ₀o hρ₁i hρ₁o]
+  have hrc := rcShaped_of_arrowSequent_at hd ha hb hmem
+  rw [equivC_caseArrow_iff_member_copyLaw_at hMGU O K hd hu ha hb hrc
+    (exists_occurs_of_rcShaped hrc) hρ₀i hρ₀o hρ₁i hρ₁o]
   exact ⟨fun h => h.2, fun h => ⟨hmem, h⟩⟩
 
-/-- **The K3 analogue, relationally, for every constellation** (generated; ledger G1.D4, given
-S0.*; DT report §1.10, ll. 330–331): a constellation is `≃_c` to an arrow of `M_c^gen` iff it is a
-member of `⊢ A^⊥, B` whose relation's fibres have at most one element. `≃_c` to an arrow of
-`M_c^gen` makes a member (`arrowSequent_of_equivC`), so no hypothesis on the constellation is
-needed: the `≃_c`-classes of `M_c^gen(A, B)` are those of the members whose relation is
-functional. -/
-theorem equivC_caseArrow_iff_arrowSequent_functional (ha : κ a = some A) (hb : κ b = some B) :
+/-- **The K3 analogue, relationally, for every constellation, over any sort signature with a sort
+oracle, a value `d s` of each sort and an exact singleton-sort classifier** (generated; ledger
+G1.D4, given S0.*; DT report §1.10, ll. 330–331): a constellation is `≃_c` to a case-defined arrow
+iff it is a member of `⊢ A^⊥, B` whose relation's fibres have at most one element. `≃_c` to a
+case-defined arrow makes a member (`arrowSequent_of_equivC_at`), so no hypothesis on the
+constellation is needed. `equivC_caseArrow_iff_arrowSequent_functional` is its instance at the
+generated types. -/
+theorem equivC_caseArrow_iff_arrowSequent_functional_at (O : SortOracle S)
+    (hd : ∀ s, IsValue S s (d s)) (hu : ∀ τ, OneValueSort S τ ↔ u τ = true) (ha : κ a = some A)
+    (hb : κ b = some B) :
     (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
       arrowSequent κ a b f ∧
-        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
-          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' →
+        ∀ x y y', ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+          ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' →
             y = y' := by
   constructor
   · intro h
     obtain ⟨g, hg, hfg⟩ := h
-    have hmem := arrowSequent_of_equivC ha hb hg.2 hfg
-    exact ⟨hmem, (equivC_caseArrow_iff_functional_of_arrowSequent ha hb hmem).mp ⟨g, hg, hfg⟩⟩
+    have hmem := arrowSequent_of_equivC_at hd ha hb hg.2 hfg
+    exact ⟨hmem, (equivC_caseArrow_iff_functional_of_arrowSequent_at O hd hu ha hb hmem).mp
+      ⟨g, hg, hfg⟩⟩
   · rintro ⟨hmem, hfun⟩
-    exact (equivC_caseArrow_iff_functional_of_arrowSequent ha hb hmem).mpr hfun
+    exact (equivC_caseArrow_iff_functional_of_arrowSequent_at O hd hu ha hb hmem).mpr hfun
 
-/-- **The K3 analogue, with the copy law, for every constellation** (generated; ledger G1.D4,
-given S0.*, S1.syntax, S1.wire and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619
-§1): with principal unifiers, a constellation is `≃_c` to an arrow of `M_c^gen` iff it is a member
-of `⊢ A^⊥, B` satisfying the copy law (`⅋` form, every execution). So `M_c^gen(A, B)` is, up to
-`≃_c`, the set of members satisfying the copy law, DT's K3 analogue, with no shape hypothesis. -/
-theorem equivC_caseArrow_iff_arrowSequent_copyLaw (hMGU : HMGU) (ha : κ a = some A)
-    (hb : κ b = some B) {ρ₀ ρ₁ : SiteRelocation}
+/-- **The K3 analogue, with the copy law, for every constellation, over any sort signature with a
+sort oracle, a code of the sorts, a value `d s` of each sort and an exact singleton-sort
+classifier** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU; DT report §1.10,
+ll. 330–331; DT/GC record 7236434619 §1): with principal unifiers, a constellation is `≃_c` to a
+case-defined arrow iff it is a member of `⊢ A^⊥, B` satisfying the copy law (`⅋` form, every
+execution), with no shape hypothesis. `equivC_caseArrow_iff_arrowSequent_copyLaw` is its instance at
+the generated types. -/
+theorem equivC_caseArrow_iff_arrowSequent_copyLaw_at (hMGU : HMGU) (O : SortOracle S)
+    (K : SortCode S) (hd : ∀ s, IsValue S s (d s)) (hu : ∀ τ, OneValueSort S τ ↔ u τ = true)
+    (ha : κ a = some A) (hb : κ b = some B) {ρ₀ ρ₁ : SiteRelocation}
     (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
     (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
     (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
@@ -1578,12 +1605,119 @@ theorem equivC_caseArrow_iff_arrowSequent_copyLaw (hMGU : HMGU) (ha : κ a = som
   constructor
   · intro h
     obtain ⟨g, hg, hfg⟩ := h
-    have hmem := arrowSequent_of_equivC ha hb hg.2 hfg
-    exact ⟨hmem, (equivC_caseArrow_iff_copyLaw_of_arrowSequent hMGU ha hb hmem hρ₀i hρ₀o hρ₁i
-      hρ₁o).mp ⟨g, hg, hfg⟩⟩
+    have hmem := arrowSequent_of_equivC_at hd ha hb hg.2 hfg
+    exact ⟨hmem, (equivC_caseArrow_iff_copyLaw_of_arrowSequent_at hMGU O K hd hu ha hb hmem hρ₀i
+      hρ₀o hρ₁i hρ₁o).mp ⟨g, hg, hfg⟩⟩
   · rintro ⟨hmem, hcopy⟩
-    exact (equivC_caseArrow_iff_copyLaw_of_arrowSequent hMGU ha hb hmem hρ₀i hρ₀o hρ₁i
-      hρ₁o).mpr hcopy
+    exact (equivC_caseArrow_iff_copyLaw_of_arrowSequent_at hMGU O K hd hu ha hb hmem hρ₀i hρ₀o
+      hρ₁i hρ₁o).mpr hcopy
+
+end K3At
+
+/-! ### The K3 analogue for every member, at the generated types
+
+The base's statements, unchanged: the instances of the general forms above, with the generated
+types' oracle `SortOracle.gen`, the code of their sorts `SortCode.gen`, their values `genValue` and
+their exact classifier `unitLike` (`oneValueSort_iff_unitLike`), where the general form takes
+them. -/
+
+section K3
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {f g : RawConstellation signature}
+
+/-- **The sequent's tests are interface tests at `{i : A, o : B}`** (support; ledger S0.interface;
+B17, B18): a test of `⊢ A^⊥, B` is `P ⊎ (Q ⊎ ∅)`, with `P` a test at `{i : A}` and `Q` one at
+`{o : B}` (`placedTestsC`). `testUniverse_of_placedTestsC_at` at the generated types. -/
+theorem testUniverse_of_placedTestsC (ha : κ a = some A) (hb : κ b = some B)
+    {T : RawConstellation signature} (hT : placedTestsC κ (arrowPlacement a b) T) :
+    TestUniverse (arrowLocation κ a b) T :=
+  testUniverse_of_placedTestsC_at ha hb hT
+
+/-- **`≃_c` to a member is a member** (support; ledger S0.interface): the sequent's tests are
+interface tests at the arrows' location (`testUniverse_of_placedTestsC`), so `≃_c` keeps their
+verdicts, and a constellation that passes one, `[−i(c)] ⊎ ∅`, lies in the members' universe.
+`arrowSequent_of_equivC_at` at the generated types, with their values `genValue`. -/
+theorem arrowSequent_of_equivC (ha : κ a = some A) (hb : κ b = some B)
+    (hg : arrowSequent κ a b g) (h : EquivC (arrowLocation κ a b) f g) :
+    arrowSequent κ a b f :=
+  arrowSequent_of_equivC_at isValue_genValue ha hb hg h
+
+/-- **The K3 analogue, relationally, for every member** (generated; ledger G1.D4, given S0.*; DT
+report §1.10, ll. 330–331: "M_c^gen(A,B) = (members satisfying the copy law)/≃_c"): a member of
+`⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen` iff every fibre of its relation has at most one
+element. #492's `equivC_caseArrow_iff_member` asks the member to be R_c-shaped and non-empty; D1-a
+gives both (`arrowMembersRcShaped_holds`, `exists_occurs_of_rcShaped`).
+`equivC_caseArrow_iff_functional_of_arrowSequent_at` at the generated types. -/
+theorem equivC_caseArrow_iff_functional_of_arrowSequent (ha : κ a = some A)
+    (hb : κ b = some B) (hmem : arrowSequent κ a b f) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y' :=
+  equivC_caseArrow_iff_functional_of_arrowSequent_at SortOracle.gen isValue_genValue
+    oneValueSort_iff_unitLike ha hb hmem
+
+/-- **The K3 analogue, with the copy law, for every member** (generated; ledger G1.D4, given S0.*,
+S1.syntax, S1.wire and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619 §1, "So
+M_c^gen(A, B) = {members satisfying the copy law} / ≃_c"): with principal unifiers, a member of
+`⊢ A^⊥, B` is `≃_c` to an arrow of `M_c^gen` iff it satisfies the copy law (`⅋` form, every
+execution). #492's `equivC_caseArrow_iff_member_copyLaw`, with D1-a for its shape hypotheses.
+`equivC_caseArrow_iff_copyLaw_of_arrowSequent_at` at the generated types. -/
+theorem equivC_caseArrow_iff_copyLaw_of_arrowSequent (hMGU : HMGU) (ha : κ a = some A)
+    (hb : κ b = some B) (hmem : arrowSequent κ a b f) {ρ₀ ρ₁ : SiteRelocation}
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      ∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+        WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+          (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+        EquivC ((Location.single (rootSite 0) A).union
+          ((Location.single (leafSite 3 .left) B).union
+            (Location.single (leafSite 3 .right) B))) E₁ E₂ :=
+  equivC_caseArrow_iff_copyLaw_of_arrowSequent_at hMGU SortOracle.gen SortCode.gen isValue_genValue
+    oneValueSort_iff_unitLike ha hb hmem hρ₀i hρ₀o hρ₁i hρ₁o
+
+/-- **The K3 analogue, relationally, for every constellation** (generated; ledger G1.D4, given
+S0.*; DT report §1.10, ll. 330–331): a constellation is `≃_c` to an arrow of `M_c^gen` iff it is a
+member of `⊢ A^⊥, B` whose relation's fibres have at most one element. `≃_c` to an arrow of
+`M_c^gen` makes a member (`arrowSequent_of_equivC`), so no hypothesis on the constellation is
+needed: the `≃_c`-classes of `M_c^gen(A, B)` are those of the members whose relation is
+functional. `equivC_caseArrow_iff_arrowSequent_functional_at` at the generated types. -/
+theorem equivC_caseArrow_iff_arrowSequent_functional (ha : κ a = some A) (hb : κ b = some B) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      arrowSequent κ a b f ∧
+        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' →
+            y = y' :=
+  equivC_caseArrow_iff_arrowSequent_functional_at SortOracle.gen isValue_genValue
+    oneValueSort_iff_unitLike ha hb
+
+/-- **The K3 analogue, with the copy law, for every constellation** (generated; ledger G1.D4,
+given S0.*, S1.syntax, S1.wire and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619
+§1): with principal unifiers, a constellation is `≃_c` to an arrow of `M_c^gen` iff it is a member
+of `⊢ A^⊥, B` satisfying the copy law (`⅋` form, every execution). So `M_c^gen(A, B)` is, up to
+`≃_c`, the set of members satisfying the copy law, DT's K3 analogue, with no shape hypothesis.
+`equivC_caseArrow_iff_arrowSequent_copyLaw_at` at the generated types. -/
+theorem equivC_caseArrow_iff_arrowSequent_copyLaw (hMGU : HMGU) (ha : κ a = some A)
+    (hb : κ b = some B) {ρ₀ ρ₁ : SiteRelocation}
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      arrowSequent κ a b f ∧
+        ∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+          WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+          EquivC ((Location.single (rootSite 0) A).union
+            ((Location.single (leafSite 3 .left) B).union
+              (Location.single (leafSite 3 .right) B))) E₁ E₂ :=
+  equivC_caseArrow_iff_arrowSequent_copyLaw_at hMGU SortOracle.gen SortCode.gen isValue_genValue
+    oneValueSort_iff_unitLike ha hb hρ₀i hρ₀o hρ₁i hρ₁o
 
 end K3
 

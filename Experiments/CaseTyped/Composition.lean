@@ -2891,7 +2891,8 @@ R_c-shaped and the case-defined forms, as specialisations: Lemma A without deter
 (`composite_execution_shaped_at`), Lemma A (`composite_execution_at`) and composition on the
 classes of the members satisfying the copy law (`composite_copyMembers_at`), which read IC6 over a
 signature (`arrowSequent_iff_exhaustiveAt_at`), so a value of each sort, and, for the last, an exact
-singleton-sort classifier (`equivC_caseArrow_iff_at`). -/
+singleton-sort classifier (`equivC_caseArrow_iff_at`); and the composition of every member whose
+relation is functional (`composite_functionalMembers_at`), with D1-a over a signature. -/
 
 /-- **The star `k` of `f` and the star `j` of `g` form a solvable pair** (support; ledger S0.exec;
 HD4e, issuecomment-7327782545, "existence by SiteChain keyed by solvable pairs"): `f`'s output
@@ -3383,7 +3384,7 @@ VDT report l. 214 and repair R6, l. 296; DT report l. 332): for case-defined `f 
 `g : B → C` and relocations of the composite, every execution of the wired cut, for every
 representative and principal solution that `IsExecution` admits, is a case-defined arrow `A → C`
 whose relation is `R_g ∘ R_f`: an R_c-shaped member with that relation
-(`composite_execution_shaped_at`, `R_f` being functional, `functional_of_rcAdmissible_at`), and
+(`composite_execution_shaped_at`, `R_f` being functional, `caseArrow_functional_at`), and
 determinate, each star's output variables occurring in its input (`composite_execution_vars_at`,
 from `f`'s and `g`'s determinacy). No principal unifiers are assumed. `composite_execution` is its
 instance at the generated types, and `CaseTyped.Naturals.Composition` takes it at N. -/
@@ -3400,7 +3401,7 @@ theorem composite_execution_at (O : SortOracle S) (K : SortCode S) (hd : ∀ s, 
   have hfne : ∃ k, (f k).isSome = true := exists_occurs_of_rcShaped hfs
   have hgne : ∃ j, (g j).isSome = true := exists_occurs_of_rcShaped hgs
   obtain ⟨hshaped, hmem, hrel⟩ := composite_execution_shaped_at O K hd hρ ha hb hc hfs hf.2
-    (functional_of_rcAdmissible_at ha hb hf.1) hgs hg.2 hE
+    (caseArrow_functional_at ha hb hf).2.2 hgs hg.2 hE
   obtain ⟨rep, hcs, hiso, -, hvar⟩ := id hE
   obtain ⟨per, -⟩ := composite_execution_stars_at O K hd hρ ha hfs hfne hb hgs hgne hc hcs hiso hvar
   have hdet : Determinate (arrowLocation κ a c) (arrowPlacement a c) E := by
@@ -3481,6 +3482,93 @@ theorem composite_copyMembers_at (O : SortOracle S) (K : SortCode S) (hd : ∀ s
   exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mp h₁, (hgr y z).mp h₂⟩,
     fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mpr h₁, (hgr y z).mpr h₂⟩⟩
 
+/-- **Composition of the members whose relations are functional, over a sort signature** (generated;
+ledger G1.comp, given S0.* and S1.wire, with L.hMGU for existence; DT report §1.10, ll. 330–332,
+"Composition by execution is well defined on these classes"; VDT report l. 214, and repair R6,
+l. 296; the review of #496: "State the combined public corollary for all functional members (using
+#494): existence under HMGU, membership, functional output relation, and congruence for arbitrary
+representatives"; IK report §1.4, ll. 266–272, at N): for members `f : A → B` and `g : B → C` of the
+arrows' sequents, between sorts of the signature, whose relations are functional,
+- *existence*: with principal unifiers, for every choice of relocations of the composite, the wired
+  cut has an execution (`composite_exists_execution_at`, which asks only R_c-shaped non-empty
+  factors);
+- *membership*: every composite `E` is a member of `⊢ A^⊥, C`, with relation `R_g ∘ R_f`
+  (`composite_execution_shaped_at`), which is functional, two functional relations composing to
+  one;
+- *congruence for arbitrary representatives*: for any `f' ≃_c f` and `g' ≃_c g`, every composite of
+  `f'` and `g'` is `≃_c` to every composite of `f` and `g`. `f'` and `g'` are members, by the
+  sequent's tests (`arrowSequent_of_equivC_at`), with the relations of `f` and `g` (D1-b), so
+  `R_{f'}` is functional too, and their composites have the relation `R_g ∘ R_f`.
+
+D1-a over a signature (`rcShaped_of_arrowSequent_at`) gives the shape that
+`composite_execution_shaped_at` and `composite_exists_execution_at` ask, and a member has a star
+(`exists_occurs_of_rcShaped`). `HMGU` is a hypothesis of existence only, kept explicit; membership
+and congruence hold of every execution that there is. Composition stays operational: every composite
+is an execution of the wired cut, and `R_g ∘ R_f` describes it, without replacing it. Its data: a
+sort oracle, a code of the sorts and a value of each sort; no classifier, since the composites are
+read through Lemma A without determinacy, not through `composite_copyMembers_at`.
+`composite_functionalMembers` is its instance at the generated types. -/
+theorem composite_functionalMembers_at (O : SortOracle S) (K : SortCode S)
+    (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
+    (hfm : arrowSequent κ a b f)
+    (hffun : ∀ x y y', ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+      ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y')
+    (hgm : arrowSequent κ b c g)
+    (hgfun : ∀ y z z', ArrowRel S (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z →
+      ArrowRel S (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z' → z = z') :
+    (HMGU → ∀ σ₀ σ₁ : SiteRelocation, CompositeRelocations σ₀ σ₁ →
+      ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (σ₀.relocate f) (σ₁.relocate g) E) ∧
+    (∀ E, CompositeExecution b f g E → arrowSequent κ a c E ∧
+      (∀ x z, ArrowRel S (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+        ∃ y, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ∧
+          ArrowRel S (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z) ∧
+      ∀ x z z', ArrowRel S (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z →
+        ArrowRel S (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z' → z = z') ∧
+    ∀ f' g' E E', EquivC (arrowLocation κ a b) f f' → EquivC (arrowLocation κ b c) g g' →
+      CompositeExecution b f g E → CompositeExecution b f' g' E' →
+      EquivC (arrowLocation κ a c) E E' := by
+  have hfs := rcShaped_of_arrowSequent_at hd ha hb hfm
+  have hgs := rcShaped_of_arrowSequent_at hd hb hc hgm
+  -- a composite of members, the first with a functional relation: a member with relation
+  -- `R_g ∘ R_f`
+  have hcomp : ∀ {f₀ g₀ E₀ : RawConstellation signature}, arrowSequent κ a b f₀ →
+      (∀ x y y', ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y →
+        ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y' → y = y') →
+      arrowSequent κ b c g₀ →
+      CompositeExecution b f₀ g₀ E₀ → RcShaped κ (arrowPlacement a c) E₀ ∧ arrowSequent κ a c E₀ ∧
+        ∀ x z, ArrowRel S (arrowLocation κ a c) (rootSite 0) (rootSite 1) E₀ x z ↔
+          ∃ y, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y ∧
+            ArrowRel S (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z :=
+    fun hf₀ hf₀fun hg₀ ⟨_, _, hσ, hE₀⟩ =>
+      composite_execution_shaped_at O K hd hσ ha hb hc (rcShaped_of_arrowSequent_at hd ha hb hf₀)
+        hf₀ hf₀fun (rcShaped_of_arrowSequent_at hd hb hc hg₀) hg₀ hE₀
+  refine ⟨fun hMGU σ₀ σ₁ hσ => composite_exists_execution_at hMGU hσ ha hfs
+      (exists_occurs_of_rcShaped hfs) hb hgs (exists_occurs_of_rcShaped hgs),
+    fun E hE => ?_, fun f' g' E E' hff' hgg' hE hE' => ?_⟩
+  · obtain ⟨-, hEm, hErel⟩ := hcomp hfm hffun hgm hE
+    refine ⟨hEm, hErel, fun x z z' h h' => ?_⟩
+    obtain ⟨y, hxy, hyz⟩ := (hErel x z).mp h
+    obtain ⟨y', hxy', hyz'⟩ := (hErel x z').mp h'
+    obtain rfl := hffun x y y' hxy hxy'
+    exact hgfun y z z' hyz hyz'
+  · -- `f'` and `g'` are members with the relations of `f` and `g`
+    have hf'm := arrowSequent_of_equivC_at hd ha hb hfm hff'.symm
+    have hg'm := arrowSequent_of_equivC_at hd hb hc hgm hgg'.symm
+    have hf's := rcShaped_of_arrowSequent_at hd ha hb hf'm
+    have hg's := rcShaped_of_arrowSequent_at hd hb hc hg'm
+    have hfr := (equivC_iff_arrowRel O ha hb hfs hf's (exists_occurs_of_rcShaped hfs)
+      (exists_occurs_of_rcShaped hf's)).mp hff'
+    have hgr := (equivC_iff_arrowRel O hb hc hgs hg's (exists_occurs_of_rcShaped hgs)
+      (exists_occurs_of_rcShaped hg's)).mp hgg'
+    obtain ⟨hEs, -, hErel⟩ := hcomp hfm hffun hgm hE
+    obtain ⟨hE's, -, hE'rel⟩ := hcomp hf'm
+      (fun x y y' h h' => hffun x y y' ((hfr x y).mpr h) ((hfr x y').mpr h')) hg'm hE'
+    refine (equivC_iff_arrowRel O ha hc hEs hE's (exists_occurs_of_rcShaped hEs)
+      (exists_occurs_of_rcShaped hE's)).mpr fun x z => ?_
+    rw [hErel, hE'rel]
+    exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mp h₁, (hgr y z).mp h₂⟩,
+      fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mpr h₁, (hgr y z).mpr h₂⟩⟩
+
 end ExecutionsAt
 
 /-! ### Every execution of a composite, at the generated types
@@ -3488,7 +3576,7 @@ end ExecutionsAt
 The base's statements, unchanged: each is the instance of its general form above at the generated
 types, with their sort oracle `SortOracle.gen`, the code of their sorts `SortCode.gen`, their values
 `genValue` and their exact classifier `unitLike` (`oneValueSort_iff_unitLike`), where the general
-form takes them. `composite_functionalMembers` is still proved here, at the generated types. -/
+form takes them. -/
 
 section Executions
 
@@ -3917,17 +4005,19 @@ generated types, whose relations are functional,
   wired cut has an execution (`composite_exists_execution`, which asks only R_c-shaped non-empty
   factors);
 - *membership*: every composite `E` is a member of `⊢ A^⊥, C`, with relation `R_g ∘ R_f`
-  (`composite_copyMembers`), which is functional, two functional relations composing to one;
+  (`composite_execution_shaped`), which is functional, two functional relations composing to one;
 - *congruence for arbitrary representatives*: for any `f' ≃_c f` and `g' ≃_c g`, every composite
   of `f'` and `g'` is `≃_c` to every composite of `f` and `g`. `f'` and `g'` are members, by the
   sequent's tests (`arrowSequent_of_equivC`), with the relations of `f` and `g` (D1-b), so their
   relations are functional too, and their composites have the relation `R_g ∘ R_f`.
 
-D1-a (`rcShaped_of_arrowSequent`, #494) gives the shape that `composite_copyMembers` and
+D1-a (`rcShaped_of_arrowSequent`, #494) gives the shape that Lemma A without determinacy and
 `composite_exists_execution` ask, and a member has a star (`exists_occurs_of_rcShaped`). `HMGU` is
 a hypothesis of existence only, kept explicit; membership and congruence hold of every execution
 that there is. Composition stays operational: every composite is an execution of the wired cut,
-and `R_g ∘ R_f` describes it, without replacing it. -/
+and `R_g ∘ R_f` describes it, without replacing it. `composite_functionalMembers_at` at the
+generated types, with their sort oracle `SortOracle.gen`, the code of their sorts `SortCode.gen` and
+their values `genValue`. -/
 theorem composite_functionalMembers (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
     (hfm : arrowSequent κ a b f)
     (hffun : ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
@@ -3945,51 +4035,9 @@ theorem composite_functionalMembers (ha : κ a = some A) (hb : κ b = some B) (h
         ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z' → z = z') ∧
     ∀ f' g' E E', EquivC (arrowLocation κ a b) f f' → EquivC (arrowLocation κ b c) g g' →
       CompositeExecution b f g E → CompositeExecution b f' g' E' →
-      EquivC (arrowLocation κ a c) E E' := by
-  have hfs := rcShaped_of_arrowSequent ha hb hfm
-  have hgs := rcShaped_of_arrowSequent hb hc hgm
-  -- a composite of members with functional relations: a member with relation `R_g ∘ R_f`
-  have hcomp : ∀ {f₀ g₀ E₀ : RawConstellation signature}, arrowSequent κ a b f₀ →
-      (∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y →
-        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y' → y = y') →
-      arrowSequent κ b c g₀ →
-      (∀ y z z', ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z →
-        ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z' → z = z') →
-      CompositeExecution b f₀ g₀ E₀ → RcShaped κ (arrowPlacement a c) E₀ ∧ arrowSequent κ a c E₀ ∧
-        ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E₀ x z ↔
-          ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y ∧
-            ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z :=
-    fun hf₀ hf₀fun hg₀ hg₀fun ⟨_, _, hσ, hE₀⟩ =>
-      let h := composite_copyMembers hσ ha hb hc (rcShaped_of_arrowSequent ha hb hf₀) hf₀ hf₀fun
-        (rcShaped_of_arrowSequent hb hc hg₀) hg₀ hg₀fun hE₀
-      ⟨h.1, h.2.1, h.2.2.1⟩
-  refine ⟨fun hMGU σ₀ σ₁ hσ => composite_exists_execution hMGU hσ ha hfs
-      (exists_occurs_of_rcShaped hfs) hb hgs (exists_occurs_of_rcShaped hgs),
-    fun E hE => ?_, fun f' g' E E' hff' hgg' hE hE' => ?_⟩
-  · obtain ⟨-, hEm, hErel⟩ := hcomp hfm hffun hgm hgfun hE
-    refine ⟨hEm, hErel, fun x z z' h h' => ?_⟩
-    obtain ⟨y, hxy, hyz⟩ := (hErel x z).mp h
-    obtain ⟨y', hxy', hyz'⟩ := (hErel x z').mp h'
-    obtain rfl := hffun x y y' hxy hxy'
-    exact hgfun y z z' hyz hyz'
-  · -- `f'` and `g'` are members with the relations of `f` and `g`
-    have hf'm := arrowSequent_of_equivC ha hb hfm hff'.symm
-    have hg'm := arrowSequent_of_equivC hb hc hgm hgg'.symm
-    have hf's := rcShaped_of_arrowSequent ha hb hf'm
-    have hg's := rcShaped_of_arrowSequent hb hc hg'm
-    have hfr := (equivC_iff_arrowRel SortOracle.gen ha hb hfs hf's (exists_occurs_of_rcShaped hfs)
-      (exists_occurs_of_rcShaped hf's)).mp hff'
-    have hgr := (equivC_iff_arrowRel SortOracle.gen hb hc hgs hg's (exists_occurs_of_rcShaped hgs)
-      (exists_occurs_of_rcShaped hg's)).mp hgg'
-    obtain ⟨hEs, -, hErel⟩ := hcomp hfm hffun hgm hgfun hE
-    obtain ⟨hE's, -, hE'rel⟩ := hcomp hf'm
-      (fun x y y' h h' => hffun x y y' ((hfr x y).mpr h) ((hfr x y').mpr h')) hg'm
-      (fun y z z' h h' => hgfun y z z' ((hgr y z).mpr h) ((hgr y z').mpr h')) hE'
-    refine (equivC_iff_arrowRel SortOracle.gen ha hc hEs hE's (exists_occurs_of_rcShaped hEs)
-      (exists_occurs_of_rcShaped hE's)).mpr fun x z => ?_
-    rw [hErel, hE'rel]
-    exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mp h₁, (hgr y z).mp h₂⟩,
-      fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mpr h₁, (hgr y z).mpr h₂⟩⟩
+      EquivC (arrowLocation κ a c) E E' :=
+  composite_functionalMembers_at SortOracle.gen SortCode.gen isValue_genValue ha hb hc hfm hffun
+    hgm hgfun
 
 end Executions
 
