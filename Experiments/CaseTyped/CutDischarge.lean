@@ -2399,18 +2399,40 @@ theorem isSelectedExecution_iff_eq_empty {E : RawConstellation signature}
       fun o => absurd o.property (by simp [emptyConstellation]), fun δ h₁ h₂ => absurd h₂ (h δ h₁),
       fun o => absurd o.property (by simp [emptyConstellation])⟩
 
-/-- **An ordinary execution, restricted to the classes that discharge the cut, is a selected one**
-(support; ledger S0.exec; H3c.2: "Equivalently for these tables, take an ordinary execution
-together with its rep witness and restrict output occurrences to those whose pre-freeze diagrams
-discharge the cut; invariance under Iso gives the required coverage"): keep the stars whose
-representatives discharge the cut. A correct saturated diagram that discharges it is isomorphic to
-a representative, which then discharges it too (`cutDischargedIsoInvariant_holds`). Every star of
-the restriction is a star of the execution. With choice, by cases on discharge. -/
-theorem isSelectedExecution_restrict {E : RawConstellation signature}
-    (hE : IsExecution R Lcut X E) :
-    ∃ E', IsSelectedExecution R Lcut X E' ∧ ∀ k s, E' k = some s → E k = some s := by
+/-- **An ordinary execution, restricted to the classes that discharge the cut, index by index**
+(support; ledger S0.exec; the review of #504, issuecomment-7339542342: "Strengthen
+isSelectedExecution_restrict with explicit representative-index correspondence"; H3c.2: "take an
+ordinary execution together with its rep witness and restrict output occurrences to those whose
+pre-freeze diagrams discharge the cut; invariance under Iso gives the required coverage"): for every
+representatives `rep` that `IsExecution` admits for `E`, a constellation `E'` and a map `idx` from
+its occurrences to `E`'s such that
+- `idx` keeps the index, and `E'` carries `E`'s star there;
+- an occurrence of `E` is in `idx`'s image iff its representative discharges the cut;
+- `E'` is a selected execution whose representative at each occurrence `o'` is `rep (idx o')`,
+  with `E`'s principal solutions and variants: the four clauses of `IsSelectedExecution`, for those
+  representatives.
+
+So the occurrences of `E'` correspond one to one, index for index, to the occurrences of `E` whose
+representatives discharge the cut. A correct saturated diagram that discharges the cut is
+isomorphic to a representative, which then discharges it too (`cutDischargedIsoInvariant_holds`).
+With choice, by cases on discharge. -/
+theorem isSelectedExecution_restrict_reps {E : RawConstellation signature}
+    {rep : E.Occurrence → LinkDiagram X R} (hcs : ∀ o, (rep o).CorrectSaturated)
+    (hiso : ∀ o o', (rep o).IsoRel (rep o') → o = o')
+    (hcov : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → ∃ o, δ.IsoRel (rep o))
+    (hvar : ∀ o, ∃ u : ScopedEquation.PrincipalFamilySolution (rep o).equation,
+      (E.starAt o).Variant ((rep o).outputStar u Lcut)) :
+    ∃ (E' : RawConstellation signature) (idx : E'.Occurrence → E.Occurrence),
+      (∀ o', (idx o').val = o'.val ∧ E'.starAt o' = E.starAt (idx o')) ∧
+      (∀ k s, E' k = some s → E k = some s) ∧
+      (∀ o, (rep o).CutDischarged Lcut ↔ ∃ o', idx o' = o) ∧
+      (∀ o', (rep (idx o')).CorrectSaturated ∧ (rep (idx o')).CutDischarged Lcut) ∧
+      (∀ o₁ o₂, (rep (idx o₁)).IsoRel (rep (idx o₂)) → o₁ = o₂) ∧
+      (∀ δ : LinkDiagram X R, δ.CorrectSaturated → δ.CutDischarged Lcut →
+        ∃ o', δ.IsoRel (rep (idx o'))) ∧
+      ∀ o', ∃ u : ScopedEquation.PrincipalFamilySolution (rep (idx o')).equation,
+        (E'.starAt o').Variant ((rep (idx o')).outputStar u Lcut) := by
   classical
-  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := hE
   let keep : Nat → Prop := fun k => ∃ hk : (E k).isSome, (rep ⟨k, hk⟩).CutDischarged Lcut
   let E' : RawConstellation signature := fun k => if keep k then E k else none
   have hsome : ∀ o : E'.Occurrence, keep o.val := fun o => by
@@ -2419,46 +2441,59 @@ theorem isSelectedExecution_restrict {E : RawConstellation signature}
     simp only [E', ite_eq_right hn] at h
     cases h
   have hE' : ∀ k, keep k → E' k = E k := fun k hk => ite_eq_left hk
-  let occ : E'.Occurrence → E.Occurrence := fun o => ⟨o.val, (hsome o).1⟩
-  refine ⟨E', ⟨fun o => rep (occ o), fun o => ⟨hcs _, (hsome o).2⟩,
-    fun o o' h => by
-      have e := hiso (occ o) (occ o') h
-      exact Subtype.ext (congrArg (fun x : E.Occurrence => x.val) e), fun δ h₁ h₂ => ?_,
-    fun o => ?_⟩, fun k s h => ?_⟩
-  · obtain ⟨o, ho⟩ := hcov δ h₁
-    have hd : (rep o).CutDischarged Lcut := (cutDischargedIsoInvariant_holds X R Lcut δ _ ho).mp h₂
-    have hk : keep o.val := ⟨o.property, hd⟩
-    refine ⟨⟨o.val, by rw [hE' _ hk]; exact o.property⟩, ?_⟩
-    exact ho
-  · obtain ⟨u, hu⟩ := hvar (occ o)
-    refine ⟨u, ?_⟩
-    have hs : E'.starAt o = E.starAt (occ o) := by
-      unfold RawConstellation.starAt
-      simp only [hE' _ (hsome o)]
-      rfl
-    rw [hs]
-    exact hu
+  let idx : E'.Occurrence → E.Occurrence := fun o => ⟨o.val, (hsome o).1⟩
+  have hs : ∀ o', E'.starAt o' = E.starAt (idx o') := fun o' => by
+    unfold RawConstellation.starAt
+    simp only [hE' _ (hsome o')]
+    rfl
+  refine ⟨E', idx, fun o' => ⟨rfl, hs o'⟩, fun k s h => ?_, fun o => ⟨fun hd => ?_, ?_⟩,
+    fun o' => ⟨hcs _, (hsome o').2⟩, fun o₁ o₂ h => ?_, fun δ h₁ h₂ => ?_, fun o' => ?_⟩
   · by_cases hk : keep k
     · rw [← hE' k hk]; exact h
     · simp only [E', ite_eq_right hk] at h
       cases h
+  · have hk : keep o.val := ⟨o.property, hd⟩
+    exact ⟨⟨o.val, by rw [hE' _ hk]; exact o.property⟩, rfl⟩
+  · rintro ⟨o', rfl⟩
+    exact (hsome o').2
+  · exact Subtype.ext (congrArg (fun x : E.Occurrence => x.val) (hiso (idx o₁) (idx o₂) h))
+  · obtain ⟨o, ho⟩ := hcov δ h₁
+    have hd : (rep o).CutDischarged Lcut := (cutDischargedIsoInvariant_holds X R Lcut δ _ ho).mp h₂
+    have hk : keep o.val := ⟨o.property, hd⟩
+    exact ⟨⟨o.val, by rw [hE' _ hk]; exact o.property⟩, ho⟩
+  · obtain ⟨u, hu⟩ := hvar (idx o')
+    exact ⟨u, by rw [hs o']; exact hu⟩
 
-/-- **A selected execution from a family of representatives** (support; ledger S0.exec), under
-`HMGU`: given, for each valid index, a correct saturated diagram that discharges the cut, pairwise
-not isomorphic, and covering every correct saturated diagram that discharges the cut, the
-constellation of their frozen outputs under principal solutions is a selected execution. No site
-chain is asked; the index set may be empty. With choice: the principal solutions are chosen. -/
-theorem exists_isSelectedExecution (hMGU : HMGU) {valid : Nat → Prop}
-    (D : ∀ m, valid m → LinkDiagram X R)
-    (hcs : ∀ m h, (D m h).CorrectSaturated ∧ (D m h).CutDischarged Lcut)
-    (hsep : ∀ m m' h h', (D m h).IsoRel (D m' h') → m = m')
-    (hcov : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → δ.CutDischarged Lcut →
-      ∃ m h, δ.IsoRel (D m h)) :
-    ∃ E, IsSelectedExecution R Lcut X E := by
+/-- **An ordinary execution, restricted to the classes that discharge the cut, is a selected one**
+(support; ledger S0.exec; H3c.2: "Equivalently for these tables, take an ordinary execution
+together with its rep witness and restrict output occurrences to those whose pre-freeze diagrams
+discharge the cut; invariance under Iso gives the required coverage"): keep the stars whose
+representatives discharge the cut. Every star of the restriction is a star of the execution.
+`isSelectedExecution_restrict_reps`, with the representatives and the index map forgotten. With
+choice, by cases on discharge. -/
+theorem isSelectedExecution_restrict {E : RawConstellation signature}
+    (hE : IsExecution R Lcut X E) :
+    ∃ E', IsSelectedExecution R Lcut X E' ∧ ∀ k s, E' k = some s → E k = some s := by
+  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := hE
+  obtain ⟨E', idx, -, hsub, -, h₁, h₂, h₃, h₄⟩ := isSelectedExecution_restrict_reps hcs hiso hcov hvar
+  exact ⟨E', ⟨fun o' => rep (idx o'), h₁, h₂, h₃, h₄⟩, hsub⟩
+
+/-- **The frozen outputs of a family of correct diagrams** (support; ledger S0.exec), under `HMGU`:
+given a correct diagram for each valid index, a constellation with a star exactly at the valid
+indices, each a variant (here the output itself) of the frozen output of its index's diagram under
+a principal solution. The construction shared by `exists_isSelectedExecution` and
+`exists_isExecution`. No site chain is asked; the index set may be empty. With choice: the
+principal solutions are chosen. -/
+theorem exists_frozenOutputs (hMGU : HMGU) (Lcut : StableSite → Prop) {valid : Nat → Prop}
+    (D : ∀ m, valid m → LinkDiagram X R) (hcor : ∀ m h, (D m h).Correct) :
+    ∃ (E : RawConstellation signature) (hv : ∀ o : E.Occurrence, valid o.val),
+      (∀ m, valid m → (E m).isSome = true) ∧
+      ∀ o, ∃ u : ScopedEquation.PrincipalFamilySolution (D o.val (hv o)).equation,
+        (E.starAt o).Variant ((D o.val (hv o)).outputStar u Lcut) := by
   classical
   have hu : ∀ m h, Nonempty (ScopedEquation.PrincipalFamilySolution (D m h).equation) :=
     fun m h => ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
-      (hMGU (D m h).graph.vertexCount) (D m h).graph.edgeCount (D m h).equation (hcs m h).1.1
+      (hMGU (D m h).graph.vertexCount) (D m h).graph.edgeCount (D m h).equation (hcor m h)
   let E : RawConstellation signature := fun k =>
     if h : valid k then some ((D k h).outputStar (Classical.choice (hu k h)) Lcut) else none
   have hv : ∀ o : E.Occurrence, valid o.val := fun o => by
@@ -2466,16 +2501,51 @@ theorem exists_isSelectedExecution (hMGU : HMGU) {valid : Nat → Prop}
     refine Classical.byContradiction fun hn => ?_
     simp only [E, dite_eq_right hn] at h
     cases h
+  refine ⟨E, hv, fun m h => by simp only [E, dite_eq_left h]; rfl,
+    fun o => ⟨Classical.choice (hu _ (hv o)), ?_⟩⟩
+  have hs : E.starAt o = (D o.val (hv o)).outputStar (Classical.choice (hu _ (hv o))) Lcut := by
+    unfold RawConstellation.starAt
+    simp only [E, dite_eq_left (hv o)]
+    rfl
+  rw [hs]
+  exact RawStar.Variant.refl _
+
+/-- **A selected execution from a family of representatives** (support; ledger S0.exec), under
+`HMGU`: given, for each valid index, a correct saturated diagram that discharges the cut, pairwise
+not isomorphic, and covering every correct saturated diagram that discharges the cut, the
+constellation of their frozen outputs under principal solutions (`exists_frozenOutputs`) is a
+selected execution. No site chain is asked; the index set may be empty. With choice: the principal
+solutions are chosen. -/
+theorem exists_isSelectedExecution (hMGU : HMGU) {valid : Nat → Prop}
+    (D : ∀ m, valid m → LinkDiagram X R)
+    (hcs : ∀ m h, (D m h).CorrectSaturated ∧ (D m h).CutDischarged Lcut)
+    (hsep : ∀ m m' h h', (D m h).IsoRel (D m' h') → m = m')
+    (hcov : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → δ.CutDischarged Lcut →
+      ∃ m h, δ.IsoRel (D m h)) :
+    ∃ E, IsSelectedExecution R Lcut X E := by
+  obtain ⟨E, hv, hsome, hvar⟩ := exists_frozenOutputs hMGU Lcut D fun m h => (hcs m h).1.1
   refine ⟨E, fun o => D o.val (hv o), fun o => hcs _ _, fun o o' h => Subtype.ext
-    (hsep _ _ _ _ h), fun δ h₁ h₂ => ?_, fun o => ⟨Classical.choice (hu _ (hv o)), ?_⟩⟩
-  · obtain ⟨m, h, hδ⟩ := hcov δ h₁ h₂
-    exact ⟨⟨m, by simp only [E, dite_eq_left h]; rfl⟩, hδ⟩
-  · have hs : E.starAt o = (D o.val (hv o)).outputStar (Classical.choice (hu _ (hv o))) Lcut := by
-      unfold RawConstellation.starAt
-      simp only [E, dite_eq_left (hv o)]
-      rfl
-    rw [hs]
-    exact RawStar.Variant.refl _
+    (hsep _ _ _ _ h), fun δ h₁ h₂ => ?_, hvar⟩
+  obtain ⟨m, h, hδ⟩ := hcov δ h₁ h₂
+  exact ⟨⟨m, hsome m h⟩, hδ⟩
+
+/-- **An execution from a family of representatives** (support; ledger S0.exec; H3c.2: "construct
+finite family of representatives, using the four-case class count; the incomplete cases need no
+nonempty SiteChain"), under `HMGU`: given, for each valid index, a correct saturated diagram,
+pairwise not isomorphic, and covering every correct saturated diagram, the constellation of their
+frozen outputs under principal solutions (`exists_frozenOutputs`) is an execution (`IsExecution`).
+`exists_isSelectedExecution`'s ordinary form: no site chain is asked, so a factor may be empty, and
+the index set may be empty. With choice: the principal solutions are chosen. -/
+theorem exists_isExecution (hMGU : HMGU) {valid : Nat → Prop}
+    (D : ∀ m, valid m → LinkDiagram X R) (hcs : ∀ m h, (D m h).CorrectSaturated)
+    (hsep : ∀ m m' h h', (D m h).IsoRel (D m' h') → m = m')
+    (hcov : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → ∃ m h, δ.IsoRel (D m h)) :
+    ∃ E, IsExecution R Lcut X E := by
+  obtain ⟨E, hv, hsome, hvar⟩ := exists_frozenOutputs hMGU Lcut D fun m h => (hcs m h).1
+  refine ⟨E, fun o => D o.val (hv o), fun o => hcs _ _, fun o o' h => Subtype.ext
+    (hsep _ _ _ _ h), fun δ hδ => ?_, hvar⟩
+  obtain ⟨m, h, hδ'⟩ := hcov δ hδ
+  exact ⟨⟨m, hsome m h⟩, hδ'⟩
 
 end Selected
 
@@ -2980,5 +3050,65 @@ theorem selectedExecutionConserves_holds : selectedExecutionConserves := by
             rw [← π.rightInv x, ← π.rightInv y, h]
       · rw [hν, π.rightInv, hi₀]
       · rw [hν, π.rightInv, hi₂]
+
+/-! ## Ordinary executions of a cut of closed tables, in the four presence cases (the review of #504)
+
+The review of #504 asks to "separate ordinary table execution existence in all four cases under
+HMGU": H3c.2's route, "Under HMGU every finite table cut has an ordinary execution (construct finite
+family of representatives, using the four-case class count; the incomplete cases need no nonempty
+SiteChain). Restrict it to get selected-execution existence". Stated first, then proved. Restricting
+the execution (`isSelectedExecution_restrict`) gives a selected one, `selectedExecutionExists`
+again. -/
+
+/-- **The statement: a cut of closed tables has an ordinary execution, in all four presence cases**
+(the review of #504, issuecomment-7339542342: "separate ordinary table execution existence in all
+four cases under HMGU"; stated before its proof, `tableExecutionExists_holds`; #58 record
+7327471280, H3c.2, l. 19: "Under HMGU every finite table cut has an ordinary execution (construct
+finite family of representatives, using the four-case class count; the incomplete cases need no
+nonempty SiteChain)"): under `HMGU`, for closed tables `F` and `G` at the relocations of a
+composite, whether both are nonempty, only `F` is empty, only `G` is, or both are, the cut union has
+an execution (`IsExecution`): the composite of `F` then `G` by ordinary execution exists. -/
+def tableExecutionExists : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G → HMGU →
+    ∃ E, IsExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+      (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) E
+
+/-- **A cut of closed tables has an ordinary execution, in all four presence cases** (the review of
+#504; generated; ledger G1.comp, given S0.exec and L.hMGU; the statement `tableExecutionExists`): by
+the four-case class count, a family of distinct representatives that cover every correct saturated
+diagram, with no site chain (`exists_isExecution`): the bare wire when both tables are empty
+(`cutTableClassesBothEmpty_holds`), the wire–`g` paths when only `F` is
+(`cutTableClassesFirstEmpty_holds`), the `f`–wire paths when only `G` is
+(`cutTableClassesSecondEmpty_holds`); and when both are nonempty every class discharges the cut, so
+a selected execution (`selectedExecutionExists_holds`) is an execution
+(`selectedConservativeNonempty_holds`). With choice, through the witnesses and the principal
+solutions. -/
+theorem tableExecutionExists_holds : tableExecutionExists := by
+  intro b ρ₀ ρ₁ F G hρ hF hG hMGU
+  by_cases hFe : F = []
+  · by_cases hGe : G = []
+    · -- both empty: the bare wire, one class
+      obtain ⟨δ₀, ⟨hcs, -⟩, hcov⟩ := cutTableClassesBothEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+      exact exists_isExecution hMGU (valid := fun m => m = 0) (fun _ _ => δ₀) (fun _ _ => hcs)
+        (fun _ _ h h' _ => h.trans h'.symm) fun δ hδ => ⟨0, rfl, hcov δ hδ⟩
+    · -- only `F` empty: the wire–`g` paths, one for each row of `G`
+      obtain ⟨D, hD, hsep, hcov⟩ := cutTableClassesFirstEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+      exact exists_isExecution hMGU (valid := fun m => m < G.length) (fun m h => D ⟨m, h⟩)
+        (fun _ _ => (hD _).1) (fun _ _ _ _ h => congrArg Fin.val (hsep _ _ h)) fun δ hδ => by
+          obtain ⟨j, hj⟩ := hcov δ hδ
+          exact ⟨j.val, j.isLt, hj⟩
+  · by_cases hGe : G = []
+    · -- only `G` empty: the `f`–wire paths, one for each row of `F`
+      obtain ⟨D, hD, hsep, hcov⟩ := cutTableClassesSecondEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hGe hFe
+      exact exists_isExecution hMGU (valid := fun m => m < F.length) (fun m h => D ⟨m, h⟩)
+        (fun _ _ => (hD _).1) (fun _ _ _ _ h => congrArg Fin.val (hsep _ _ h)) fun δ hδ => by
+          obtain ⟨k, hk⟩ := hcov δ hδ
+          exact ⟨k.val, k.isLt, hk⟩
+    · -- both nonempty: every class discharges the cut, so a selected execution is an execution
+      obtain ⟨E, hE⟩ := selectedExecutionExists_holds b ρ₀ ρ₁ F G hρ hF hG hMGU
+      exact ⟨E, ((selectedConservativeNonempty_holds b _ _ hF.plainArrowShape hG.plainArrowShape
+        ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr hFe)⟩
+        ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr hGe)⟩).1 ρ₀ ρ₁ E hρ).mp hE⟩
 
 end TranscendentalSyntax.MLL.CaseTyped
