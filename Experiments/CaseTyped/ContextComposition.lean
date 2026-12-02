@@ -94,8 +94,8 @@ for every representative and principal solution that `IsExecution` admits:
   types share a closed value (`unifiable_iff_exists_instanceSet`), which both stars admit.
 
 **Choice.** `Classical.choice` is used by every statement about a composite, through
-`CaseTyped.Composition` (the cut union's relocations, `freezeRay`, the executions' generic lemmas and
-the choice of each occurrence's pair): `composite_admitsInput_iff_perStar`,
+`CaseTyped.Composition` (the cut union's relocations, `freezeRay`, the executions' generic lemmas
+and the choice of each occurrence's pair): `composite_admitsInput_iff_perStar`,
 `composite_admitsInput_correspondence`, `composite_admitsInput_count`,
 `composite_rcShaped_exhaustive_iff_contextOK`, `composite_contextSpecialization_equivC`,
 `contextComposition` and `composite_occurs_iff_solvablePair`; and through IC6 by
@@ -203,8 +203,8 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
 its star of `M` admits** (support; ledger S0.exec; HD4e, l. 33: "per-output-star joint relation is
 the existential join of its factor-star relations, and each compatible pair occurs once"): for
 per-star arrows `p : Γ → A` and `M : A → B` with a star each, and every composite `E`, with #503's
-pair of each occurrence (a bijection onto the solvable pairs), occurrence `o` admits `x` iff its star
-of `p` realises `(x, y)` for some `y` that its star of `M` admits. Both ways through the join
+pair of each occurrence (a bijection onto the solvable pairs), occurrence `o` admits `x` iff its
+star of `p` realises `(x, y)` for some `y` that its star of `M` admits. Both ways through the join
 (`composite_perStarArrows`): an admitting star realises some output
 (`exists_starJointRel_of_admitsInput`, "output inhabitance for each matching guard"), and a star
 that realises a pair admits its input (`admitsInput_of_starJointRel`). No split condition and no
@@ -238,15 +238,16 @@ theorem composite_admitsInput_iff_perStar (hg : κ g = some G) (ha : κ a = some
     exact admitsInput_of_starJointRel hEp.shape hEo ((hrel (pairValues x z)).mpr ⟨y, hxy, hyz⟩)
 
 /-- **HD4e's correspondence: at `(γ, y)` in `R_p`, the occurrences that admit `γ` are the stars of
-`M` that admit `y`** (support; ledger S0.exec; HD4e, l. 33: "the number of residual occurrences whose
-input admits γ equals |K_M(p(γ))|, using functionality and disjointness of p"): for a case-defined
-`p : Γ → A`, a per-star arrow `M : A → B` with a star, and every composite `E`, an occurrence's star
-of `M` (`jOf`) maps the occurrences of `E` that admit `γ` one to one onto the stars of `M` that admit
-`y`, HD4e's `K_M(p(γ))`. Into: an admitting occurrence's star of `p` relates `γ` to a value that its
-star of `M` admits, and that value is `y`, `R_p` being functional (`caseArrow_functional`). One to
-one: its star of `p` admits `γ`, so it is `p`'s one star that does (`admitsInput_unique_of_rcShaped`),
-and #503's pair is injective. Onto: a star `j` of `M` that admits `y` forms a solvable pair with the
-star of `p` that realises `(γ, y)`, both payloads meeting `y`, so an occurrence passes through it. -/
+`M` that admit `y`** (support; ledger S0.exec; HD4e, l. 33: "the number of residual occurrences
+whose input admits γ equals |K_M(p(γ))|, using functionality and disjointness of p"): for a
+case-defined `p : Γ → A`, a per-star arrow `M : A → B` with a star, and every composite `E`, an
+occurrence's star of `M` (`jOf`) maps the occurrences of `E` that admit `γ` one to one onto the
+stars of `M` that admit `y`, HD4e's `K_M(p(γ))`. Into: an admitting occurrence's star of `p`
+relates `γ` to a value that its star of `M` admits, and that value is `y`, `R_p` being functional
+(`caseArrow_functional`). One to one: its star of `p` admits `γ`, so it is `p`'s one star that does
+(`admitsInput_unique_of_rcShaped`), and #503's pair is injective. Onto: a star `j` of `M` that
+admits `y` forms a solvable pair with the star of `p` that realises `(γ, y)`, both payloads meeting
+`y`, so an occurrence passes through it. -/
 theorem composite_admitsInput_correspondence (hg : κ g = some G) (ha : κ a = some A)
     (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
     (hMne : ∃ j, (M j).isSome = true) {E : RawConstellation signature}
@@ -299,15 +300,15 @@ theorem composite_admitsInput_correspondence (hg : κ g = some G) (ha : κ a = s
     show (pair o).2 = j
     rw [ho]
 
-/-- **HD4e's count: the occurrences that admit `γ` number `|K_M(p(γ))|`** (generated; ledger G1.comp,
-given S0.*, S1.wire; HD4e, l. 33: "Then the number of residual occurrences whose input admits γ
-equals |K_M(p(γ))|"; the review of #505, P1): for a case-defined `p : Γ → A`, a per-star arrow
-`M : A → B` with a star, every composite `E`, and `(γ, y)` in `R_p` (so `y = p(γ)`), for every `n`,
-exactly `n` occurrences of `E` admit `γ` iff exactly `n` stars of `M` admit `y`
+/-- **HD4e's count: the occurrences that admit `γ` number `|K_M(p(γ))|`** (generated; ledger
+G1.comp, given S0.*, S1.wire; HD4e, l. 33: "Then the number of residual occurrences whose input
+admits γ equals |K_M(p(γ))|"; the review of #505, P1): for a case-defined `p : Γ → A`, a per-star
+arrow `M : A → B` with a star, every composite `E`, and `(γ, y)` in `R_p` (so `y = p(γ)`), for
+every `n`, exactly `n` occurrences of `E` admit `γ` iff exactly `n` stars of `M` admit `y`
 (`composite_admitsInput_correspondence`, through `ClassCount.transferRel`), iff `M ⊎ [−i(y)]` has
-exactly `n` anchored diagram classes, HD4b's `A_M(y)` (`anchoredClassCount_iff_classCount`). Counts
-are `ClassCount` with equality on indices: actual occurrences, not shadows or distinct residual
-terms. -/
+exactly `n` anchored diagram classes, HD4b's `A_M(y)` (`anchoredClassCount_iff_classCount`).
+Counts are `ClassCount` with equality on indices: actual occurrences, not shadows or distinct
+residual terms. -/
 theorem composite_admitsInput_count (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
     (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M) (hMne : ∃ j, (M j).isSome = true)
     {E : RawConstellation signature} (hE : CompositeExecution a p M E) {γ y : Term signature}
@@ -436,9 +437,9 @@ theorem composite_rcShaped_exhaustive_iff_contextOK (hg : κ g = some G) (ha : �
 
 /-- **Under `ContextOK`, every composite is `≃_c` to #505's ground split, with its relation**
 (generated; ledger G1.eqc, given S0.*, S1.wire; the review of #505, P1: "Compare its relation and
-EquivC with the ground split"; the review of #502, item 6: "Keep specialized groundSplit construction
-and raw execution theorem distinct"): for a case-defined `p : Γ → A`, a per-star arrow `M : A → B`
-with a star, `ContextOK p M`, any outputs `u` of HD4e's specialization
+EquivC with the ground split"; the review of #502, item 6: "Keep specialized groundSplit
+construction and raw execution theorem distinct"): for a case-defined `p : Γ → A`, a per-star arrow
+`M : A → B` with a star, `ContextOK p M`, any outputs `u` of HD4e's specialization
 (`IsContextSpecialization`), and every composite `E`: `E` is R_c-shaped
 (`composite_rcShaped_exhaustive_iff_contextOK`) and a member of `⊢ Γ^⊥, B` (IC6,
 `arrowSequent_iff_exhaustiveAt`); its relation, `R_M ∘ R_p` (#503), is the ground split's
@@ -456,7 +457,8 @@ theorem composite_contextSpecialization_equivC (hg : κ g = some G) (ha : κ a =
         ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
           (groundSplit (genValues G) u) γ z) ∧
       EquivC (arrowLocation κ g b) E (groundSplit (genValues G) u) := by
-  obtain ⟨hErc, hEex⟩ := (composite_rcShaped_exhaustive_iff_contextOK hg ha hb hp hM hMne hE).mpr hok
+  obtain ⟨hErc, hEex⟩ :=
+    (composite_rcShaped_exhaustive_iff_contextOK hg ha hb hp hM hMne hE).mpr hok
   have hrc := hp.1.toRcShaped
   obtain ⟨-, hErel, -⟩ := (composite_perStarArrows hg ha hb (perStarArrow_of_rcShaped hg hrc)
     (exists_occurs_of_rcShaped hrc) hM hMne).2 E hE

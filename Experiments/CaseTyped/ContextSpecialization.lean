@@ -20,9 +20,9 @@ substitution; and HD4e's specialization theorem. Its fixtures are in
   quantification over the closed pairs of `R_p` and the counting rule are supplied, not generated
   by tests, and it is no internal contextual judgement. Its two readings agree: for `M` typed and
   arrow-shaped star by star, one admitting star index iff one anchored diagram class, HD4b's
-  `A_M(y)` (`exactlyOne_admitsInput_iff_anchoredClassCount`, through `anchoredInputProbe_count` and
-  `anchoredInputProbe`; for the predicate, `contextOK_iff_anchoredClassCount`). The reachable
-  inputs are those whose graph probe `p` passes, HD4c's "EXISTING graph probe for p"
+  `A_M(y)` (`exactlyOne_admitsInput_iff_anchoredClassCount`, now in `CaseTyped.AnchoredProbes`
+  with the rest of the count API; for the predicate, `contextOK_iff_anchoredClassCount`). The
+  reachable inputs are those whose graph probe `p` passes, HD4c's "EXISTING graph probe for p"
   (`contextOK_iff_graphProbe`, by D-1's `psh_graphProbe_iff`): no subset of inputs is supplied.
 - *HD4d's locality under substitution* (`contextOK_substitution`), for case-defined `u : Δ → Γ` and
   `p : Γ → A` between generated types, through #496's relation theorem (`compositionLemmaA_holds`):
@@ -81,10 +81,12 @@ substitution; and HD4e's specialization theorem. Its fixtures are in
   H3c/HD3–HD4 operational context and empty-fibre counterexamples").
 
 **What is not claimed.**
-- HD4e's "stronger operational cut target" (l. 33), that the residual of `p ; M` is R_c-shaped iff
-  `ContextOK`: it needs the per-star generalisation of `CaseTyped.Composition`, a later step. Nor
-  HD4e's extensional repair (l. 31: "a separate extensional repair can exist even though ContextOK
-  fails"), HD4c's single flat contextual probe (l. 21), or HD4f's comparison with labelled bundles.
+- HD4e's "stronger operational cut target" (l. 33), that the residual of `p ; M` is R_c-shaped and
+  exhaustive iff `ContextOK`: `CaseTyped.ContextComposition` proves it, on the per-star
+  generalisation of `CaseTyped.Composition`, and compares the composites with the specialization
+  here. Nor HD4e's extensional repair (l. 31: "a separate extensional repair can exist even though
+  ContextOK fails"), HD4c's single flat contextual probe (l. 21), or HD4f's comparison with
+  labelled bundles.
 - That raw `M` is valid, or that every `M` can be repaired in context: `ContextOK` is a hypothesis.
 - That `ContextOK` is a test, a pole, a typing judgement or an internal contextual judgement;
   context extension, comprehension, dependent formation, or descent of dependent types. Nothing
@@ -147,7 +149,7 @@ and `specializedOutput_unique` (S0.pres), the ground split's typing (S0.universe
 lemmas on stars and on the ground split (S0.sequent).
 
 **Imports.** `CaseTyped.AnchoredProbes`, for HD4b (`AdmitsInput`, `AnchoredClassCount`,
-`anchoredInputProbe`, `anchoredInputProbe_count`, `payload_eq_of_star`); `CaseTyped.Composition`,
+`exactlyOne_admitsInput_iff_anchoredClassCount`, `payload_eq_of_star`); `CaseTyped.Composition`,
 for #496's composites and its relation theorem (`CompositeExecution`, `compositionLemmaA_holds`,
 `compositionExecutions_holds`); `CaseTyped.Realisation`, for the ground split (`groundSplit`,
 `groundSplit_eq_some`, `groundStar`, `rayTyped_groundStar`, `rcShaped_groundSplit`,
@@ -165,7 +167,7 @@ for #496's composites and its relation theorem (`CompositeExecution`, `compositi
 `RayTyped.restrictCtx`, `InTWith.subst`, `SortOracle.gen`), `CaseTyped.RelationalInvariance`
 (`eq_of_subst_eq_of_hasVar`, `RayTyped.ctx_eq`), `CaseTyped.Sorts` (`exists_fin_family`) and
 `CaseTyped.ArrowPlacement` (`ArrowShape`, the arrows' location). It imports no calibration module;
-`CaseTyped.ContextSpecializationCalibration` imports it, and no other module does.
+`CaseTyped.ContextSpecializationCalibration` and `CaseTyped.ContextComposition` import it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

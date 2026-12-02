@@ -44,9 +44,9 @@ under `HMGU`, so that nothing holds by vacuity.
   restriction; the output can be empty"), as `CaseTyped.ContextComposition` cites them; and #502's
   item 4: "Add explicit no-match nonempty and empty graph fixture in followup".
 
-**What is not claimed.** The empty graph probe's two raw classes (the review of #502, item 2: "useful
-optional calibration, not required by HD4"); composites with an empty factor (#504); determinacy of
-the composites; anything about other fixtures. No Gate 0 definition is changed.
+**What is not claimed.** The empty graph probe's two raw classes (the review of #502, item 2:
+"useful optional calibration, not required by HD4"); composites with an empty factor (#504);
+determinacy of the composites; anything about other fixtures. No Gate 0 definition is changed.
 
 **Choices made here.**
 - *The fixtures* are #502's and #505's, imported, not redefined: `ctxAntiDiag`, `ctxOverlap`,
