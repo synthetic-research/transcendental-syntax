@@ -30,7 +30,9 @@ substitution; and HD4e's specialization theorem. Its fixtures are in
   family of case-defined arrows with a composite of each, `ContextOK p M` iff it holds along each
   (`contextOK_iff_of_jointlySurjective`). The composites are `CaseTyped.Composition`'s, every one
   quantified, with their existence apart, under `HMGU` (`exists_compositeExecution_of_caseArrow`,
-  `exists_compositeExecution_family`).
+  `exists_compositeExecution_family`). And `ContextOK p M` depends on `p` only through its
+  `≃_c`-class (`contextOK_congr_equivC`, by D1-b), while, by the calibration, it is no function of
+  the raw `≃_c`-class of `M`.
 - *HD4e's `t_{k,y}`, one star specialized at an input* (`SpecializedOutput`, `guardSubst`), at any
   sort signature: star `k`'s output with exactly the guard's variables sent to the values that
   match the guard to `y`, under the star's context cut down to its variables. It is a term of `T_B`
@@ -119,7 +121,8 @@ composites (`compositionLemmaA_holds`, `compositionExecutions_holds`; `Composite
 by `SiteRelocation.relocate`, which chooses): `exists_compositeExecution_of_caseArrow`,
 `contextOK_of_compositeExecution`, `contextOK_of_compositeExecution_of_surjective`,
 `contextOK_substitution`, `contextOK_iff_of_jointlySurjective` and
-`exists_compositeExecution_family`; through IC6 by `arrowSequent_contextSpecialization` and
+`exists_compositeExecution_family`; through D1-b (`equivC_iff_arrowRel`) by
+`contextOK_congr_equivC`; through IC6 by `arrowSequent_contextSpecialization` and
 `caseArrow_freshNormal_contextSpecialization` (with D1-b's `equivC_freshNormal`); by the choice of
 the outputs, and IC6 for the totality of `R_p`, in `exists_isContextSpecialization`; and by
 `contextSpecialization`. The rest use none: `ContextOK` and its two readings, `guardSubst`,
@@ -131,8 +134,9 @@ the outputs.
 predicate, with the HD4 record. Generated here: `contextOK_of_compositeExecution`,
 `contextOK_of_compositeExecution_of_surjective` and `contextOK_iff_of_jointlySurjective` (G1.rel,
 given S0.*, S1.wire), `contextOK_substitution` (G1.rel, given S0.*, S1.wire, L.hMGU);
-`specializedOutput_instanceSet`, `arrowRel_contextSpecialization_iff` and `contextSpecialization`
-(G1.rel, given S0.*); `arrowSequent_contextSpecialization` (G0.exhaustive, given S0.*); and
+`contextOK_congr_equivC` (G1.eqc, given S0.*); `specializedOutput_instanceSet`,
+`arrowRel_contextSpecialization_iff` and `contextSpecialization` (G1.rel, given S0.*);
+`arrowSequent_contextSpecialization` (G0.exhaustive, given S0.*); and
 `caseArrow_freshNormal_contextSpecialization` (G1.D4, given S0.*). Support: the two readings
 (S0.psh), the composites' existence (S0.exec), `guardSubst` and `specializedOutput_unique`
 (S0.pres), the ground split's typing (S0.universe), and the other lemmas on stars and on the ground
@@ -148,13 +152,13 @@ for #496's composites and its relation theorem (`CompositeExecution`, `compositi
 `CaseTyped.FreshNormalisation` (#492's `freshNormal`, `rcAdmissible_freshNormal`,
 `equivC_freshNormal`, `arrowRel_freshNormal_iff`), `CaseTyped.FreshVariables`
 (`freshOutputsOneValue_of_functional`), `CaseTyped.InternalCompleteness`
-(`memberIffExhaustive_holds`), `CaseTyped.JointRelations` (`StarJointRel`, `pairValues`,
-`jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (`isValue_of_arrowRel`,
-`exhaustiveAt_iff_arrowRel`, `restrictCtx_eq_some`), `CaseTyped.PointBiorthogonals` (`genValues`,
-`mem_genValues_iff`, `genValues_nodup`, `instanceSet_self_of_value`), `CaseTyped.Grounding`
-(`restrictCtx`, `starVars`, `RayTyped.restrictCtx`, `InTWith.subst`),
-`CaseTyped.RelationalInvariance` (`eq_of_subst_eq_of_hasVar`, `RayTyped.ctx_eq`), `CaseTyped.Sorts`
-(`exists_fin_family`) and
+(`memberIffExhaustive_holds`, `exists_occurs_of_rcShaped`), `CaseTyped.JointRelations`
+(`StarJointRel`, `pairValues`, `jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b's
+`equivC_iff_arrowRel`, `isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`, `restrictCtx_eq_some`),
+`CaseTyped.PointBiorthogonals` (`genValues`, `mem_genValues_iff`, `genValues_nodup`,
+`instanceSet_self_of_value`), `CaseTyped.Grounding` (`restrictCtx`, `starVars`,
+`RayTyped.restrictCtx`, `InTWith.subst`, `SortOracle.gen`), `CaseTyped.RelationalInvariance`
+(`eq_of_subst_eq_of_hasVar`, `RayTyped.ctx_eq`), `CaseTyped.Sorts` (`exists_fin_family`) and
 `CaseTyped.ArrowPlacement` (`ArrowShape`, the arrows' location). It imports no calibration module;
 `CaseTyped.ContextSpecializationCalibration` imports it, and no other module does.
 -/
@@ -342,6 +346,20 @@ theorem contextOK_iff_of_jointlySurjective {ι : Type} {ds : ι → Nat}
       (arrowLocation_sortAt_output.trans ha) hpy).1
     exact hall j δ y ((((compositionLemmaA_holds κ (ds j) g a (Ds j) G A (hds j) hg ha (us j) p
       (hus j) hp).2 (Es j) (hEs j)).2 δ y).mpr ⟨γ, hδ, hpy⟩)
+
+/-- **`ContextOK p M` depends on `p` only through its `≃_c`-class** (generated; ledger G1.eqc, given
+S0.*; HD4d, l. 25: "It is independent of p's representative by D1-b; it cannot be independent of
+arbitrary unshaped M modulo existing EquivC (HD4a)"): for case-defined `p` and `p'` with
+`p ≃_c p'`, the relations are equal (D1-b, `equivC_iff_arrowRel`), and `ContextOK` reads `p` through
+its relation only. The other half, that `ContextOK f` is no function of the raw `≃_c`-class of `M`,
+is the calibration's `contextOK_ctxRepeat`. -/
+theorem contextOK_congr_equivC (hg : κ g = some G) (ha : κ a = some A)
+    {p' : RawConstellation signature} (hp : CaseArrow κ g a p) (hp' : CaseArrow κ g a p')
+    (h : EquivC (arrowLocation κ g a) p p') : ContextOK κ g a b p M ↔ ContextOK κ g a b p' M := by
+  have hrel := (equivC_iff_arrowRel SortOracle.gen hg ha hp.1.toRcShaped hp'.1.toRcShaped
+    (exists_occurs_of_rcShaped hp.1.toRcShaped) (exists_occurs_of_rcShaped hp'.1.toRcShaped)).mp h
+  exact ⟨fun hok γ y hy => hok γ y ((hrel γ y).mpr hy),
+    fun hok γ y hy => hok γ y ((hrel γ y).mp hy)⟩
 
 /-- **A finite family of composites exists, with principal unifiers** (support; ledger S0.exec):
 one composite of each `u_j` then `p`, chosen for each `j` of `Fin n` without choice
