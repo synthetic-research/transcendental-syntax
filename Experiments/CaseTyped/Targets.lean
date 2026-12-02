@@ -123,11 +123,11 @@ output, ll. 7–10); two rays at one `(site, sign)` counting as two; and, added 
 `partialMapsRealised`, the anti-diagonal of `2 × 2`, the instance set of no term (DT report §1.5,
 l. 225; the review of #488, §3).
 D-5 adds two: DT's `P = [+i(x), −o(⋆), −o(⋆)]`, which satisfies both laws on the nose and is no
-member (DT report l. 83, ll. 335–340; VDT report ll. 217–223), `Fixtures.fixtureP`, stated; and
-VDT's padded identity `[+i(x), −o(x), l]`, an admissible, exhaustive member whose copy composites
-are `≃_c` and `~E` but not `~ps` (VDT report ll. 198–205), `Fixtures.fixturePaddedIdentity`, which
-calibrates `copyLawLiteral`'s pad-freeness and the joint refinement's reading of pads, proved in
-`CaseTyped.LiteralCalibration`.
+member (DT report l. 83, ll. 335–340; VDT report ll. 217–223), `Fixtures.fixtureP`; and VDT's
+padded identity `[+i(x), −o(x), l]`, an admissible, exhaustive member whose copy composites are
+`≃_c` and `~E` but not `~ps` (VDT report ll. 198–205), `Fixtures.fixturePaddedIdentity`, which
+calibrates `copyLawLiteral`'s pad-freeness and the joint refinement's reading of pads; both proved
+in `CaseTyped.LiteralCalibration`.
 
 **The audit of IC2–IC6 after the correction of Lemma B** (the review of #474). The unrestricted
 Lemma B was false, so each target that its record derives from it was re-read: `copoints`,
@@ -232,13 +232,12 @@ Wave 4 also proves D-5's `copyLawProductExecutions`, in `CaseTyped.ProductExecut
 `copyLawProduct`, in `CaseTyped.ProductCopyLaw`, and `copyLawLiteral`, in
 `CaseTyped.LiteralCopyLaw`, at the generated types. D-5's open part proves `copyLawLiteralErased`,
 its `×` pair in `CaseTyped.ProductLiteralCopyLaw` with its `⅋` pair from
-`CaseTyped.LiteralCopyLaw`, and the fixture `Fixtures.fixturePaddedIdentity`, in
-`CaseTyped.LiteralCalibration`, at the generated types. `Fixtures.fixtureP` stays a statement:
-`CaseTyped.LiteralCalibration` proves its shape clauses, and `P`'s copy and discard laws on the
-nose are not claimed. Nor are DT's counting form of the criterion (every
-fresh variable of a one-value sort,
-DT report l. 286), the `×` form beyond R_c shape, VDT's minimality of `P` (an
-enumeration), or `Adm(A, B)` as a definition of its own.
+`CaseTyped.LiteralCopyLaw`, and the fixtures `Fixtures.fixturePaddedIdentity` and
+`Fixtures.fixtureP`, in `CaseTyped.LiteralCalibration`, at the generated types; `P`'s copy and
+discard laws on the nose through a direct classification of its diagrams, as spiders. Not claimed:
+DT's counting form of the criterion (every fresh variable of a one-value sort, DT report l. 286),
+the `×` form beyond R_c shape, VDT's minimality of `P` (an enumeration), or `Adm(A, B)` as a
+definition of its own.
 
 **Choice.** D-5's statements mention `WiredCutExecution` (through `LinkDiagram.outputStar` and R00's
 `freezeRay`), `parTwice` (through `SiteRelocation.relocate`) or R00's `PlainSiteEquivalent` and
@@ -265,8 +264,7 @@ both proved), `copoints` (G0.copoints, proved), `typeMembers` (G0.members, prove
 `fixtureNegativeSingleton`, `fixtureBlankPair`, `fixtureA1`, `fixtureA1b`, `fixtureA2`, `fixtureA3`,
 `fixtureIdU`, `fixtureT7c2`, `fixtureTwoRaysCountTwice`, `fixtureLemmaBCounts`,
 `fixtureLemmaBVerdicts` and `fixtureAntiDiagonal` (G1.rel) proved; D-5's `fixturePaddedIdentity`
-(G1.D4) proved, and `fixtureP` (G1.D4) stated, with `starP`, `pointDiscardTest` and
-`idArrowPadded`.
+and `fixtureP` (G1.D4) proved, with `starP`, `pointDiscardTest` and `idArrowPadded`.
 Support: `rootSite`, `leafSite`, `theorem2Formula` and `PadFree` (G1.D4); `CompositeRelocations` and
 `CompositeExecution` (S0.exec), the composite's relocations and its executions. Supplied here:
 nothing. Generated here: nothing.
@@ -1444,9 +1442,10 @@ l. 199: "f = [+i(x), −o(x), pad(l)] at {i: 2, o: 2}"), at `i = (0, [])` and `o
 def idArrowPadded : RawConstellation signature :=
   stars [[plusRay (rootSite 0) X, minusRay (rootSite 1) X, lTerm]]
 
-/-- **DT's `P` satisfies both laws on the nose and is no member** (fixture; ledger G1.D4; DT report
-l. 83, "It satisfies both laws on the nose and is not a member", and ll. 335–340, "discard cannot
-replace membership"; VDT report l. 28 and ll. 217–223, claim 4f, confirmed: "δ∘P ~ps (P⅋P)∘δ, and
+/-- **DT's `P` satisfies both laws on the nose and is no member** (fixture, proved in
+`CaseTyped.LiteralCalibration`: `Fixtures.fixtureP_holds`; ledger G1.D4; DT report l. 83, "It
+satisfies both laws on the nose and is not a member", and ll. 335–340, "discard cannot replace
+membership"; VDT report l. 28 and ll. 217–223, claim 4f, confirmed: "δ∘P ~ps (P⅋P)∘δ, and
 ε∘P ~ps ε_1. Against [−i(⋆)]⊎ε, the consumer's ray has two partners, so H3_c fails. The × form is
 undefined for P: the joint refinement needs one output per star"): at `{i : 1, o : 1}`,
 - `P` is typed with finite support, but not R_c-shaped, with two rays at `o`: it lies beyond the

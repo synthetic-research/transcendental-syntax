@@ -9,8 +9,8 @@ import Experiments.CaseTyped.DeterminacyCalibration
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves D-5's fixture `fixturePaddedIdentity`, the
-clauses of `fixtureP` that the shapes settle, and the regressions the review of #493 names.
+reconstruction in the main library. This module proves D-5's fixtures `fixturePaddedIdentity` and
+`fixtureP`, and the regressions the review of #493 names.
 
 **What it proves.**
 - *VDT's padded identity* `[+i(x), −o(x), l]` at `2 → 2` is #492's `calPaddedIdentity`
@@ -27,9 +27,25 @@ clauses of `fixtureP` that the shapes settle, and the regressions the review of 
   test `[−i(⋆)] ⊎ ε` (`placedTestsC_pointDiscardTest`), the consumer's ray has two partners in
   `P`'s one star, so H3_c (iii) fails at every location, independently of `HMGU`
   (`not_h3c_starP`), and with it `P_sh` (`not_psh_starP`) and membership
-  (`not_arrowSequent_starP`); and there is no `P × P`, unconditionally (`not_prodTwice_starP`):
+  (`not_arrowSequent_starP`); there is no `P × P`, unconditionally (`not_prodTwice_starP`):
   `P ∘ π₁` is a hub chain (`upArrow_starP`), and the class of any of its executions through `P`'s
-  star keeps both of `P`'s outputs free, so its star, a variant, is no arrow star.
+  star keeps both of `P`'s outputs free, so its star, a variant, is no arrow star; and, under
+  `HMGU`, the copy and discard laws hold on the nose: `δ_1 ∘ P`, `(P ⅋ P) ∘ δ_1` and `ε_1 ∘ P`
+  have executions, every execution of the first two has one star, a variant of
+  `[+i(x), −o₀(⋆), −o₀(⋆), −o₁(⋆), −o₁(⋆)]` (`copyP_execution`, `parCopyP_execution`), so every
+  two are `~ps`, and every execution of the third has one star, a variant of `ε_1 = [+i(w)]`
+  (`discardP_execution`): so `Fixtures.fixtureP` holds (`Fixtures.fixtureP_holds`).
+- *`P`'s diagrams, classified directly*, as the review of #493 asks (§4): each of the three cut
+  unions is a spider, a centre linked at two ports to wires and each wire to an end, the one wire
+  and the one hub of `δ_1 ∘ P` and `ε_1 ∘ P` used twice (`spider_oneCutP`, `spider_copyCutP`; the
+  links by sign and site, `oneCutP_rayRef`, `copyCutP_signed`). By connectedness, static
+  saturation and ray injectivity, every saturated diagram of a spider is one frame of five vertices
+  and four edges (`Spider.frame`), any two are isomorphic (`Spider.isoRel`), and one exists
+  (`Spider.exists_saturated`). Here every one is correct (`oneCutP_frame`, `copyCutP_frame`), so
+  executions exist under `HMGU` (`Spider.exists_execution`), and every execution has one star, a
+  frame's output star under a principal solution (`Spider.execution_unique`), read off the frame's
+  free ports (`LinkDiagram.free_iff_of_edgeAt`, `LinkDiagram.outputStar_variant_of_free`); the
+  centre's input variable stays a variable, by principality.
 - *Two regressions*: a singleton-type fresh output, `[+i(x), −o(v)]` at `1 → 1`, has copy pairs
   that are `≃_c` but neither `~E` nor `~ps` (`calFreshArrow_literal`); and a determinate arrow with
   two stars, the identity on `1 + 1` by cases (`calSplitIdentity`, R_c-admissible:
@@ -43,30 +59,59 @@ sequent test's consumer has two partners in P's star, violating H3c(iii); this f
 independent of HMGU. The negative ProdTwice statement is unconditional ... the supposed execution
 supplies its own witness"; "Reuse #492's calibration via equality or a presentation lemma instead
 of redoing its membership proof"; "A singleton-fresh-output literal/erasure negative case ... and a
-multi-star determinate product case are useful proof-phase regressions".
+multi-star determinate product case are useful proof-phase regressions"; and "Hand layout: δ∘P has
+the P vertex and two disjoint wire/copy branches, each copy hub consuming one of the two negative
+ports; the other cut has one central copy, two wires and two P occurrences ... Connectedness,
+static saturation and ray injectivity must classify all diagrams (including the repeated
+hub/consumer occurrences); do not apply the unique-port SiteChain theorem unchanged to P". VDT's
+report l. 218: "δ∘P ~ps (P⅋P)∘δ, and ε∘P ~ps ε_1".
 
-**What is not claimed.** `fixtureP`'s copy and discard laws on the nose, which need `P`'s
-diagrams classified directly, repeated hub and consumer occurrences included; so `fixtureP` is not
-proved here. VDT's minimality of `P`, an enumeration.
+**What is not claimed.** VDT's minimality of `P`, an enumeration. The spider classification is
+proved for `P`'s three cut unions only, not as a theorem on constellations with several ports at a
+boundary site.
 
 **Choices made here.** The padded identity is reached through #492's datum by an equality
 (`idArrowPadded_eq`), and its admissibility re-run at any `κ`, `a`, `b` with #492's one-star
 lemmas (`rcShaped_calOneStar`, `calArrowStar_typed`). `P`'s H3_c failure uses the unifiable
 disjunct of `D_c`, so it holds at every location; its non-membership follows at
-`arrowLocation κ a b`.
+`arrowLocation κ a b`. `P`'s cut unions are classified as spiders, not as site chains, since `P`
+has two ports at its boundary site; their links are fixed by sign and site. An execution's one star
+is compared with a fixed star with `X` at the input: its free ports are listed once each, in a
+fixed order (`LinkDiagram.outputStar_variant_of_free`), and the input variable renamed to `X`
+(`variant_listStar_var_head`). The copy pair's two stars are then variants, so `~ps` holds with
+each ray matched to an equal one (`plainSiteEquivalent_of_unique`).
 
 **Choice.** The padded identity's admissibility and laws (`idArrowPadded_admissible`,
 `idArrowPadded_par`, `idArrowPadded_prod`, `Fixtures.fixturePaddedIdentity_holds`),
-`not_prodTwice_starP`,
-`calFreshArrow_literal` and the two-star arrow's laws (`calSplitIdentity_copy`) use
-`Classical.choice`, through `copyLaw_holds`, IC6 and the executions. `P`'s rays, shape, typing,
-H3_c and `P_sh` failures, the sequent test and non-membership, the padded identity's equality and
-pad, `upArrow_starP`, and the two-star arrow's rays, guards and admissibility use none.
+`not_prodTwice_starP`, `calFreshArrow_literal` and the two-star arrow's laws
+(`calSplitIdentity_copy`) use `Classical.choice`, through `copyLaw_holds`, IC6 and the executions.
+So do, of `P`'s laws on the nose, `spiderLink_centre`, `spiderLink_wire`, `spiderLink_end`,
+`Spider.end_cases`, `Spider.frame`, `Spider.isoRel` and `Spider.exists_saturated`, through
+`omega`'s proofs; `LinkDiagram.outputStar_variant_of_free`, `LinkDiagram.freezeRay_subst_getD`,
+`Spider.exists_execution` and `Spider.execution_unique`, through R00's freezing;
+`plainSiteEquivalent_of_unique`, through `forgetSite`; and `spider_oneCutP`, `oneCutP_frame`,
+`copyP_execution`, `discardP_execution`, `copyCutP_rayRef_first`, `copyCutP_rayRef_second`,
+`copyCutP_rayRef`, `copyCutP_signed`, `spider_copyCutP`, `copyCutP_frame`, `parCopyP_execution`
+and `Fixtures.fixtureP_holds`, through these and relocation. `P`'s rays, shape, typing, H3_c and
+`P_sh` failures, the sequent test and non-membership, the padded identity's equality and pad,
+`upArrow_starP`, the two-star arrow's rays, guards and admissibility, and the other spider, frame
+and one-cut lemmas use none.
 
 **Ledger** (plan §4). Scope: base. Calibration: the theorems here and `calSplitIdentity` (G1.D4).
 Support: `starP_rayRef`, `starP_rayRef_output`, `calSplitIdentity_rayRef`,
 `occurs_calSplitIdentity` (S0.sequent), `not_unifiable_inl_inr` (S0.H3c), `upArrow_starP`
-(S0.exec) and `point_caseType_one` (S0.pres). Supplied here: nothing. Generated here: nothing.
+(S0.exec), `point_caseType_one` (S0.pres), and the spiders, their frames, executions and outputs
+(S0.exec): `SpiderLink`, `Spider`, `LinkDiagram.EdgeAt`, `rayPort_eq_mk`, `Spider.ends`,
+`spiderLink_centre`, `spiderLink_wire`, `spiderLink_end`, `Spider.frame`,
+`sameUndirectedLink_of_edgeAt`, `Spider.isoRel`, `spiderGraph`, `spiderGraph_connected`,
+`Spider.end_cases`, `Spider.exists_saturated`, `LinkDiagram.EdgeAt.edgeHolds_iff`,
+`LinkDiagram.EdgeAt.portUsed_left`, `LinkDiagram.EdgeAt.portUsed_right`,
+`LinkDiagram.EdgeAt.eq_or_eq`, `LinkDiagram.portUsed_iff_of_edgeAt`,
+`LinkDiagram.free_iff_of_edgeAt`, `LinkDiagram.outputStar_variant_of_free`,
+`LinkDiagram.freezeRay_subst_getD`, `exists_linkEdge_siteRay`, `Spider.exists_execution` (with
+`HMGU`), `Spider.execution_unique`, `plainSiteEquivalent_of_unique`, `variant_listStar_var_head`,
+`plainTerm_unitTerm`, `rename_siteRay_unitTerm`, `exists_rayRef_iff_of_list` and
+`oneCut_rayRef_hub`. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.ProductExecutions`, for the projections' hub chain and the two-site
 locations (`upChain`, `projCut`, `union_single_sortAt_left`); `CaseTyped.ProductCopyLaw`, for the
@@ -75,8 +120,11 @@ copy law in `×` form (`copy_law_product`); `CaseTyped.LiteralCopyLaw`, for R1's
 `parPair_executions`); `CaseTyped.ProductLiteralCopyLaw`, for R1's `×` pair per pair and the class
 ray forms (`prodPair_plainSiteEquivalent_iff`, `prodPair_erasedEquivalent_iff`, `diagIn_padFree`,
 `padFree_of_diagOut`); `CaseTyped.DeterminacyCalibration`, #492's calibration (`calPaddedIdentity`,
-`calFreshArrow`, `calFreshArrow_unit`). No calibration module of another wave is imported but
-#492's, as the review asks.
+`calFreshArrow`, `calFreshArrow_unit`); and, through these, `CaseTyped.CopyLawExecutions`' cut
+unions (`oneCutUnion`, `copyCutUnion`, `oneCut_rayRef_cases`, `copyCut_rayRef_cases`) and
+`CaseTyped.ChainExecutions`' principal solutions (`solves_solutionAt`,
+`exists_eq_subst_solutionAt`). No calibration module of another wave is imported but #492's, as
+the review asks.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
