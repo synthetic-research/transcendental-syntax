@@ -53,9 +53,11 @@ oracle: the proofs read values only, and at N it is `caseValue` with `z`, withou
 
 **Choice.** `memberIffExhaustive_at` and `memberIffExhaustiveNat_holds` use `Classical.choice`, as
 the base's IC6 does (`Classical.byContradiction` in (⇒), and the base's lemmas through F2's
-erasure); `copoints_at`, `typeMembers_at` and their N instances use it through `~E`
-(`LocalisedStellar.ErasedEquivalent`) in their statements. The value function and the shapes use
-none.
+erasure); `copoints_at`, `typeMembers_at`, their N instances, and the restated lemmas that mention
+`~E` (`LocalisedStellar.ErasedEquivalent`) or read verdicts through it, `coPoints_of_shape_at`,
+`shape_of_coPoints_at`, `psh_point_coPoint_at` and `equivC_familyConsumers_discard_at`, use it
+through `~E`. `exists_value_of_inT_at`, `starRefinement_consumers_at`, `newSplit_consumers_at`,
+`natValue` and `isValue_natValue` use none.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `copoints_at`, `typeMembers_at` and
 `memberIffExhaustive_at` (G3.IC, given S0.*), and `copointsNat_holds`, `typeMembersNat_holds` and
