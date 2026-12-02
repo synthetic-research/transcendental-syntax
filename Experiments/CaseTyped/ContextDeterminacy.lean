@@ -107,8 +107,8 @@ and `composite_arrowSequent_iff_contextOK` (G1.comp, given S0.*, S1.wire);
 `composite_freshOutputsOneValue_iff_reachablyFunctional`,
 `composite_equivC_caseArrow_iff_reachablyFunctional`, `composite_caseArrow_freshNormal` and
 `composite_equivC_caseArrow_iff` (G1.D4, given S0.*, S1.wire); and `contextDeterminacy` (G1.D4,
-given S0.*, S1.wire, L.hMGU); with the HD4 record. Support: `ReachablyFunctional` (S0.sequent).
-Supplied here: nothing.
+given S0.*, S1.wire, L.hMGU); with the HD4 record. Support: `ReachablyFunctional` (S0.sequent,
+with the HD4 record). Supplied here: nothing.
 
 **Imports.** `CaseTyped.ContextComposition`, for #510
 (`composite_rcShaped_exhaustive_iff_contextOK`, `contextComposition`). Through it
