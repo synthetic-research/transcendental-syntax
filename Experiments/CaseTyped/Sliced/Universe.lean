@@ -181,9 +181,10 @@ structure SlicedShape (L : Location S) (Φ : SlicedConstellation) : Prop where
   uniform : ∀ k k' lab s s', Φ.label k = some lab → Φ.label k' = some lab → Φ.stars k = some s →
     Φ.stars k' = some s' → EvenProfiles s s'
 
-/-- **The union `Φ ⊎ Ψ` keeps its constituents' inferred splits** (ledger S1.sl; the review of #508,
-P1, its option (i), "A compatibility hypothesis that preserves inferred bundles across regrouping";
-TFb report l. 219, G4.1's step 6: "The two side assignments give the same splits"): a star of the
+/-- **The union `Φ ⊎ Ψ` keeps its constituents' inferred splits** (support; ledger G1.comp; the
+review of #508, P1, its option (i), "A compatibility hypothesis that preserves inferred bundles
+across regrouping"; TFb report l. 219, G4.1's step 6: "The two side assignments give the same
+splits"): a star of the
 union is an alternative of the union's inferred split at `d` exactly when it is one of its own
 constituent's split at `d`; and no site carries an inferred split of each constituent, which the
 union would merge into one bundle, a side having one inferred bundle per site. So the union's
