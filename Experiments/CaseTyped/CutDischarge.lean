@@ -1,11 +1,161 @@
 import Experiments.CaseTyped.Composition
 
 /-!
-# R_c⁺: cut discharge (H3c, exit item 2)
+# R_c⁺: cut discharge, the wired cut with empty factors, and the selected execution (H3c)
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. (The full module docstring is written with the last step.)
+reconstruction in the main library. This module is H3c's exit item 2 (#58 record 7327471280, the
+H-track's H3c/HD2e, its exit list, item 2: "State and prove CutDischarged Iso invariance,
+structural equivalence without SiteChain.nonempty, four-case counts, existence and conservation of
+selected execution … Keep selection supplied under a separate experimental role X. No weakening of
+RcShaped or existing IsExecution"), which the review of #497 puts next ("Then prioritize
+H3c/HD3–HD4 operational context and empty-fibre counterexamples"). Each result is stated first, as
+a `def … : Prop`, and then proved; no statement is added to `CaseTyped.Targets`. The regressions
+and the blank bystander are in `CaseTyped.CutDischargeCalibration`.
+
+**What it defines.**
+- *Cut discharge* (`LinkDiagram.CutDischarged`; supplied): no free port of a diagram carries a site
+  ray at a cut site, read on the ports' own rays, before `outputRay` or freezing.
+- *The fragment* (`PlainArrowShape`): a factor with the per-star arrow shape at the arrows'
+  placement, every payload and pad plain; no star is asked, so either factor may be empty.
+- *The stars of a diagram* (`LinkDiagram.VertexStars`), which name its class.
+- *Closed tables* (`rowTable`, `ClosedRows`): one pad-free star `[+i(c), −o(d)]` per row of
+  closed values; and *the compatible pairs* `Q` (`TableCompatible`).
+- *The selected execution* (`IsSelectedExecution`; supplied, experimental): `IsExecution` with the
+  representatives' correctness and the coverage restricted to the correct saturated diagrams that
+  discharge the cut; distinctness, the equations, principal solutions, `outputStar` and freezing
+  are `IsExecution`'s. Its composite form (`SelectedCompositeExecution`), as `CompositeExecution`.
+
+**What it proves.**
+- *Invariance* (`cutDischargedIsoInvariant_holds`, of the statement `cutDischargedIsoInvariant`):
+  over any constellation, link relation and cut sites, isomorphic diagrams both discharge the cut
+  or neither does; an isomorphism keeps star labels and used ports (`LinkDiagram.Iso.portUsed_iff`).
+  No grounding, no typing and no most general unifier; no choice.
+- *The structural theorem* (`cutUnionVertices_holds`, `cutUnionDischarge_holds`), for factors in
+  the fragment, either possibly empty, at the relocations of a composite (#496's `compositeUnion`:
+  `f`'s stars at `4k`, the wire `[+(2)(X), −(3)(X)]` at `2`, `g`'s at `2j + 1`), proved directly on
+  the diagrams, with no `SiteChain`, whose `nonempty` field an empty factor fails. Every link joins
+  a factor's cut ray to the wire (`cutUnion_link_cases`): pads have no partner, and the external
+  sites `(0, [])` and `(1, [])` carry one sign each. So in every diagram the wire and its
+  neighbours exhaust the graph (`cutUnion_joined`) and each slot holds at most one vertex
+  (`cutUnion_vertex_eq_of_slot`); every saturated one has its wire (`cutUnion_exists_wire`), since a
+  factor's cut ray has the wire's `X` as a partner, and a factor's vertex iff the factor has a star
+  (`cutUnion_exists_factor_iff`). For a saturated diagram, all three slots iff both external ports
+  are free iff it discharges the cut, each iff both factors have a star. #496's
+  `composite_mem_freePorts` is the special case of nonempty R_c-shaped factors; it is cited, not
+  reproved. No typing is used, so this holds when the wire's sort is empty.
+- *Diagram classes by stars* (`cutUnion_isoRel_iff`): two saturated diagrams are isomorphic iff they
+  carry the same star in each slot, through a generic criterion, a star-keeping vertex bijection
+  that carries edges onto edges (`LinkDiagram.isoRel_of_vertexBijection`). A complete path is
+  correct iff its two cut payloads unify (`cutUnion_path_witness`,
+  `cutUnion_unifiable_of_correct`); the one-sided paths and the bare wire are correct, the wire's
+  variable sent to the attached payload (`cutUnion_solves_of`).
+- *The four-case class count* for closed tables with `m` and `n` rows, as distinct witnesses that
+  cover, each class named by its stars: the classes are `Q` if `m, n > 0`
+  (`cutTableClassesComplete_holds`), the `n` wire–`g` paths if `m = 0 < n`
+  (`cutTableClassesFirstEmpty_holds`), the `m` `f`–wire paths if `n = 0 < m`
+  (`cutTableClassesSecondEmpty_holds`), the bare wire if `m = n = 0`
+  (`cutTableClassesBothEmpty_holds`); and in all four cases the classes that discharge the cut are
+  `Q` (`cutTableDischargedClasses_holds`). Diagram classes, not shadows or residual terms.
+- *The selected execution.* An ordinary execution restricted to its discharged classes is a selected
+  one, by the invariance (`isSelectedExecution_restrict`); a family of discharged representatives
+  gives one under `HMGU` (`exists_isSelectedExecution`), with no site chain. For closed tables:
+  existence under `HMGU` (`selectedExecutionExists_holds`), through the four-case classification;
+  with an empty table the empty constellation is the selected execution, with no `HMGU`
+  (`cutTable_selected_incomplete`); and conservation (`selectedExecutionConserves_holds`): freezing
+  at the cut sites changes no discharged class's output, every selected execution has exactly one
+  star for each compatible pair, and that star is the two ground external rays `+(0)(c)` and
+  `−(1)(d')`, whatever the representatives, principal solutions and variants
+  (`cutTable_outputStar`).
+
+**Source contract.**
+- The record 7327471280 (H3c/HD2e), lines of the comment body: H3c.1, l. 7 (the fragment: "Assume
+  only the per-occurrence two-site arrow shape and plain payloads/pads … either factor may be
+  empty … Do NOT instantiate SiteChain with empty slots"), l. 9 (`CutDischarged` and its
+  invariance), l. 11 (the structural theorem and its hand proof), l. 13 (the four cases); H3c.2,
+  l. 17 (the selected execution, "a supplied selection rule"; the restriction of an ordinary
+  execution), l. 19 (existence and conservation), l. 21 (the regressions); H3c.3, l. 25 (the blank
+  bystander); the exit list, l. 48 (item 2).
+- The record 7327009857 (H3b), §3, ll. 17–23 (the incomplete cuts under ordinary execution) and §4,
+  ll. 25–34 (option (B), endpoint-complete table execution: "the explicitly restricted predicate
+  correct ∧ saturated ∧ has each of the three slots"). On the fragment the selected execution's
+  predicate is (B)'s, by `cutUnionDischarge_holds`.
+- The record 7328195411 (HD7), §D, item 1 ("finish outstanding Lean negative fixtures, per-star
+  adequacy, empty/context obligations").
+- The review of #497 ("Next"); B21 of the plan (issuecomment-7284732686, §1.1) for the wired cut,
+  and #496's `CaseTyped.Composition` for its union at the relocations of a composite.
+
+**What is not claimed.**
+- No change to `IsExecution`, `RcShaped`, `CompositeExecution` or any Gate 0 definition, and no
+  target of `CaseTyped.Targets`.
+- That cut discharge is derived from the pole or from interaction: the selection is supplied
+  (H3c.3: "No claim that cut discharge has been derived from PSh"); and that it is an execution
+  rule beyond this fragment: `CaseTyped.CutDischargeCalibration`'s blank bystander refutes cut
+  discharge alone off the fragment.
+- H3c.2's comparison with the finite-set category, its claims about the extended signature, and the
+  partial-function reading of conservation ("compatible pairs have distinct first guards"); H3c's
+  exit items 3 and 4; HD2e's witness records; general sequents and `⅋`-stages.
+- Conservation beyond closed tables: for factors with variables only the structural theorem and
+  the classification by stars are proved here.
+- Anything about ordinary executions of the incomplete cuts, which are H3b's fixtures (#500).
+
+**Choices made here.**
+- *A located site ray at `ℓ`* (H3c.1) is read as any site ray at `ℓ` (`SiteRayAt`), of either sign
+  and any payload: stronger than R00's located ray, which asks a plain payload, and equal to it in
+  the fragment; it is the reading that freezing, which acts on a ray's colour, needs.
+- *The fragment* asks no finite support: the structural theorem does not use it, and the tables are
+  finite lists.
+- *The external ports* are read as a free `+` ray at `(0, [])` and a free `−` ray at `(1, [])`, the
+  composite's input and output.
+- *Closed tables* are lists of rows `(c, d)`, plain and ground, with no sort: the counts need no
+  typing; the `k`-th row is the star `k`.
+- *The counts* are stated as distinct witnesses that cover (as `calIdEtaTwo_two_pairs`), indexed by
+  the compatible pairs, a subtype of `Nat × Nat`, by `Fin` for the one-sided cases, and by one
+  witness for the bare wire; each witness is named by its stars (`LinkDiagram.VertexStars`).
+- *Conservation's "no free cut rays to freeze"* is stated as: the output star frozen at the cut
+  sites equals the output star with nothing frozen, for every discharged class and principal
+  solution; *"the two ground external rays"* as: exactly two rays, these two.
+- *Existence* indexes the compatible pair `(k, j)` by `j + |G| · k`.
+
+**Choice.** Every statement that mentions the cut union uses `Classical.choice`, through
+`SiteRelocation.relocate`'s renaming of colours, as in `CaseTyped.Composition`; `IsSelectedExecution`
+and `SelectedCompositeExecution` through `freezeRay` in `outputStar`;
+`LinkDiagram.isoRel_of_vertexBijection` chooses its edge bijection; the counts and existence choose
+their witnesses and principal solutions. Choice-free: `LinkDiagram.CutDischarged`,
+`LinkDiagram.cutDischarged_iff`, `LinkDiagram.lt_of_rayRef_vertex`, `LinkDiagram.Iso.portUsed_iff`,
+`LinkDiagram.Iso.cutDischarged_iff`, `cutDischargedIsoInvariant` and its proof,
+`PlainArrowShape` with its fields, `PlainArrowShape.ray_cases`, `plainArrowShape_empty`,
+`PlainArrowShape.of_rcShaped`, `cutUnion_cutSites_iff`, `LinkDiagram.VertexStars`,
+`LinkDiagram.IsoRel.vertexStars_iff`, `LinkDiagram.IsoRel.mem_of_vertexStars`,
+`sameUndirectedLink_of_ends`, `LinkDiagram.subst_eq_of_solves`, `cutUnion_slots_apart`, `rowTable`,
+`ClosedRows`, `TableCompatible`, `rowTable_apply`, `occurs_rowTable`, `rayRef_rowTable`,
+`plainArrowShape_rowTable`, `ClosedRows.plainArrowShape` and `exists_row_of_occurs`: 29 of this
+module's 95 public declarations, counting `PlainArrowShape`'s two fields.
+
+**Ledger** (plan §4). Scope: base. Supplied here: S0.exec, `LinkDiagram.CutDischarged` and
+`IsSelectedExecution`, the supplied selection rule beside B21's execution (record 7327471280,
+H3c.1–H3c.2). Targets, stated here and proved: the statements `cutDischargedIsoInvariant`,
+`cutUnionVertices`, `cutUnionDischarge`, the four counts, `cutTableDischargedClasses`,
+`selectedExecutionExists` and `selectedExecutionConserves` (G1.comp). Generated here: their `_holds`
+proofs (G1.comp, given S0.* and S1.wire, with L.hMGU for existence). Support, proved: every other
+declaration (S0.exec, S0.psh, S0.sequent).
+
+**Imports.** `CaseTyped.Composition`, for the cut union of a composite (`compositeUnion`,
+`compositeUnion_rayRef_first`, `compositeUnion_rayRef_second`, the wire's rays,
+`compositeUnion_isSome` and its cases, `compositeUnion_slot_of_isSome`, `oneCutSlot_second`,
+`not_cutSites_composite`, `compositeRelocations_root`, `CompositeRelocations`); through it
+`CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `wire_negAtom_rayRef`, `relocate_rayRef_siteRay`,
+`oneCutSlot`, `oneCutSlot_arrow`), `CaseTyped.CopyLaw` (`freezeRay_siteRay`),
+`CaseTyped.ChainExecutions` (`LinkDiagram.rayRef_starAt`), `CaseTyped.Grounding`
+(`LinkDiagram.correct_of_solves`, `LinkDiagram.solves_of_correct`,
+`LinkDiagram.edgeHolds_iff_endTerm`), `CaseTyped.RelationalInvariance`
+(`subst_eq_of_underlying_siteRay`), `CaseTyped.ErasureInvariance` (`eq_siteRay_of_rename`),
+`CaseTyped.Realisation` (`groundStar`), `CaseTyped.ArrowPlacement` (`ArrowShape`,
+`arrowShape_of_rcShaped`, `arrow_rays`), `CaseTyped.Execution` (`IsExecution`, `HMGU`, the output
+stars) and `CaseTyped.Diagrams`; and the library's `RayPort.ext`, `FiniteMultigraph.Walk`,
+`Term.subst_of_ground`, `fin_le_of_injective` and `ScopedEquation.PrincipalFamilySolution`.
+`CaseTyped.CutDischargeCalibration` imports this module; no foundation module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
