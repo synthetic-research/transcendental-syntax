@@ -8,7 +8,81 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module is the calibration of
 `CaseTyped.ContextSpecialization`: the fixtures of the H-track's HD4 record
-(issuecomment-7327782545) for HD4c's `ContextOK` and HD4e's specialization.
+(issuecomment-7327782545) for HD4c's `ContextOK` and HD4e's specialization, on #502's fixtures of
+HD4a and HD4d, each checked against the actual definitions. Each claim is quantified over every
+pair of the context's relation, every star index and, where an output is computed, every choice of
+HD4e's outputs; each existence claim is stated apart, so that nothing holds by vacuity.
+
+**What it proves.**
+- *HD3d's `f`, the constant `a` at `1 → 2`* (`ctxConstInl`), is a case-defined arrow that reaches
+  `a = inl ⋆` alone (`ctxConstInl_arrowRel`, `ctxConstInl_caseArrow`).
+- *HD4c: `ContextOK` separates what raw `≃_c` identifies* (`contextOK_ctxRepeat`): `ContextOK f M_b`
+  holds and `ContextOK f M_a` fails, for #502's `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`) and
+  `M_a = {a → ⋆, a → ⋆, b → ⋆}` (`ctxRepeatA`) at `2 → 1`, which have malformed splits, fail every
+  test, and are `≃_c`. Read by anchored classes (`contextOK_ctxRepeat_anchoredClassCount`): at `a`,
+  one class for `M_b` and two for `M_a`.
+- *HD4c on HD4d's member: `ContextOK p M`, though `M` is ill-split* (`contextOK_ctxOverlap`): the
+  anti-diagonal `p : 2 → 2 × 2` (`ctxAntiDiag`) is a case-defined arrow, and at each of its values
+  exactly one star of `M = {[+i(pair(a, v)), −o(⋆)], [+i(pair(u, a)), −o(⋆)]}` (`ctxOverlap`) at
+  `2 × 2 → 1` admits the input, while `M`'s splits are not well-shaped.
+- *HD4e on HD4d's member* (`contextSpecialization_ctxOverlap`): specialized along the
+  anti-diagonal, `M` gives an R_c-shaped member of `⊢ 2^⊥, 1` with relation `{(a, ⋆), (b, ⋆)}`,
+  whose normal form is a case-defined arrow; `M` itself is not R_c-shaped, and deleting its stars
+  cannot repair it (#502's `ctxOverlap_live`).
+- *HD4e's normalisation is needed* (`contextSpecialization_ctxFreshUnit`): along `f`,
+  `M = [+i(inl ⋆), −o(v)]` at `2 → 1`, `v` a fresh variable of sort `1` (`ctxFreshUnit`), is
+  `ContextOK` and functional at `inl ⋆`; for every choice of HD4e's outputs the specialization has
+  the output `v`, so it is not determinate and not a case-defined arrow; it is an R_c-shaped member
+  with relation `{(⋆, ⋆)}`, and its normal form is a case-defined arrow.
+
+**Source contract.**
+- The HD4 record, issuecomment-7327782545 (its body, line by line). HD4c, l. 19: "Use f constant a
+  from HD3: ContextOK(f,M), not ContextOK(f,M'); neither globally valid. This is a meaningful
+  distinction invisible to raw EquivC". HD4a, l. 7: "In HD3's intermediate M={a→*, b→*, b→*} …
+  M'={a→*, a→*, b→*} is also globally ill-split. Both are EquivC at the original location". HD4d,
+  l. 27: "A=2×2, M with guards (a,v) and (u,a), each with unit output. Let p:2→A send a↦(a,b),
+  b↦(b,a) … each reachable point matches exactly one, yet the guards overlap at (a,a) … The overlap
+  must be restricted in its instance semantics, or guards specialized, not merely prune the list of
+  stars". HD4e, l. 31: "This is a new shaped representative relative to p; it does not assert raw M
+  is valid … If M is functional at reachable points, specialized fibres singleton, so normalize
+  using #492 to CaseArrow".
+- The HD3 record, issuecomment-7327598315, HD3d, l. 29: "f:1→2 is the constant a".
+
+**What is not claimed.** Composites of `p` then `M`, which need the per-star generalisation of
+`CaseTyped.Composition`, a later step; HD4e's cut target and its extensional repair; HD4f; that
+`ContextOK` is a test, a pole or a typing judgement. No Gate 0 definition is changed.
+
+**Choices made here.**
+- *`f`* is written with `CaseTyped.Realisation`'s `groundSplit`, as #502's fixtures are. #501
+  defines the same constellation as `calConstInl`; #501 is not on this branch, so `ctxConstInl` is
+  a duplicate under another name, to be made one at integration.
+- *`ctxFreshUnit`'s fresh variable* is the variable `0`, of sort `1` (`ctxFreshUnitCtx`).
+- *The relation of a ground split with one closed output* is read by
+  `arrowRel_groundSplit_closedOutput_iff`, since `ctxOverlap`'s guards are not closed values, as
+  `arrowRel_groundSplit_iff` asks.
+- *HD4e's outputs*: `contextSpecialization_ctxFreshUnit` quantifies over every choice of them, which
+  it computes; `contextSpecialization_ctxOverlap` takes those of `contextSpecialization`.
+
+**Choice.** `Classical.choice` is used by the theorems that read a case-defined arrow (IC6) or a
+specialization's membership: `ctxConstInl_caseArrow`, `contextOK_ctxRepeat`,
+`contextOK_ctxRepeat_anchoredClassCount`, `contextOK_ctxOverlap`,
+`contextSpecialization_ctxOverlap` and `contextSpecialization_ctxFreshUnit`. The data,
+`arrowRel_groundSplit_closedOutput_iff`, `ctxConstInl_dom`, `ctxConstInl_arrowRel`,
+`ctxOverlap_arrowRel_iff`, `ctxFreshUnit_dom`, `ctxFreshUnit_arrowRel` and `ctxFreshUnit_admits`
+use none.
+
+**Ledger** (plan §4). Scope: base. Calibration: the constellations and the theorems, under G1.eqc
+for HD4c's separation of `≃_c`-equivalent members, G1.D4 for the normalisation's boundary, and
+G1.rel otherwise, with the HD4 record (and HD3's for `f`). Support: the lemmas on ground splits.
+Supplied here: nothing. Generated here: nothing.
+
+**Imports.** `CaseTyped.ContextSpecialization`, for `ContextOK`, its readings and HD4e;
+`CaseTyped.ContextCalibration`, for #502's fixtures (`ctxRepeatB`, `ctxRepeatA`, `ctxRepeat_admits`,
+`ctxRepeat_equivC`, `ctxAntiDiag`, `ctxAntiDiag_arrowRel`, `ctxAntiDiag_caseArrow`, `ctxOverlap`,
+`ctxOverlap_typed`, `ctxOverlap_live`, `not_rcShaped_ctxOverlap`, `admitsInput_groundSplit_iff`,
+`typed_groundSplit_two_one`). It is a calibration module: this step's brief allows it to import
+`CaseTyped.ContextCalibration`; through it `CaseTyped.CompositionCalibration` is in its closure. It
+imports no other calibration module, and no module imports it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -114,7 +188,7 @@ section Separation
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
 
 /-- **HD4c's fixture: `ContextOK f M_b` but not `ContextOK f M_a`, though `M_b ≃_c M_a`**
-(calibration; ledger G1.rel; HD4c, issuecomment-7327782545, l. 19: "Use f constant a from HD3:
+(calibration; ledger G1.eqc; HD4c, issuecomment-7327782545, l. 19: "Use f constant a from HD3:
 ContextOK(f,M), not ContextOK(f,M'); neither globally valid. This is a meaningful distinction
 invisible to raw EquivC"). `f`, the constant `a` at `1 → 2`, is a case-defined arrow, and it reaches
 `a = inl ⋆` alone. At `a`, star `0` of `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`) alone admits
@@ -139,7 +213,7 @@ theorem contextOK_ctxRepeat (hg : κ g = some .one) (ha : κ a = some Fixtures.t
     have h1 := huniq 1 ((ctxRepeat_admits ha hb 1).2.1.mpr (.inr rfl))
     exact absurd (h0.trans h1.symm) (by decide)
 
-/-- **The same, read by anchored classes** (calibration; ledger G1.rel; HD4c: "A_M(p(γ)) is a
+/-- **The same, read by anchored classes** (calibration; ledger G1.eqc; HD4c: "A_M(p(γ)) is a
 singleton"; `contextOK_iff_anchoredClassCount`): at the one input that `f` reaches, `M_b` has one
 anchored diagram class and `M_a` two (`ctxRepeat_anchoredCounts`). -/
 theorem contextOK_ctxRepeat_anchoredClassCount (hg : κ g = some .one)
@@ -282,7 +356,7 @@ theorem ctxFreshUnit_admits (ha : κ a = some Fixtures.two) (hb : κ b = some .o
   | k + 1 => simp
 
 /-- **HD4e's normalisation is needed: along `f`, the specialization of `ctxFreshUnit` is not a
-case-defined arrow, and its normal form is** (calibration; ledger G1.rel; HD4e, l. 31: "If M is
+case-defined arrow, and its normal form is** (calibration; ledger G1.D4; HD4e, l. 31: "If M is
 functional at reachable points, specialized fibres singleton, so normalize using #492 to
 CaseArrow"). `f`, the constant `a` at `1 → 2` (`ctxConstInl`), reaches `inl ⋆` alone, where star
 `0` of `M = [+i(inl ⋆), −o(v)]` alone admits it, so `ContextOK f M`; and `M` is functional there,

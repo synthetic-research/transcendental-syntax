@@ -8,8 +8,155 @@ import Experiments.CaseTyped.Realisation
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module checks in Lean three hand results of the H-track's
-HD4 record (issuecomment-7327782545): HD4c's `ContextOK`, HD4d's locality under substitution, and
-HD4e's specialization theorem. Its fixtures are in `CaseTyped.ContextSpecializationCalibration`.
+HD4 record (issuecomment-7327782545), after HD4a and HD4b (`CaseTyped.AnchoredProbes`): HD4c's
+`ContextOK`, a context given by an actual case-defined arrow; HD4d's locality of `ContextOK` under
+substitution; and HD4e's specialization theorem. Its fixtures are in
+`CaseTyped.ContextSpecializationCalibration`.
+
+**What it proves.**
+- *HD4c's `ContextOK p M`* (`ContextOK`), for a case-defined `p : Γ → A` and a candidate `M` at
+  `A → B`, both at the arrows' placement: at every pair `(γ, y)` of `R_p`, exactly one star index of
+  `M` admits `y` (`AdmitsInput`, HD4b's `K_M(y)`). A supplied experimental predicate: the
+  quantification over the closed pairs of `R_p` and the counting rule are supplied, not generated
+  by tests, and it is no internal contextual judgement. Its two readings agree: for `M` typed and
+  arrow-shaped star by star, one admitting star index iff one anchored diagram class, HD4b's
+  `A_M(y)` (`exactlyOne_admitsInput_iff_anchoredClassCount`, through `anchoredInputProbe_count` and
+  `anchoredInputProbe`; for the predicate, `contextOK_iff_anchoredClassCount`).
+- *HD4d's locality under substitution* (`contextOK_substitution`), for case-defined `u : Δ → Γ` and
+  `p : Γ → A` between generated types, through #496's relation theorem (`compositionLemmaA_holds`):
+  `ContextOK p M` implies `ContextOK E M` for every composite `E` of `u` then `p`
+  (`contextOK_of_compositeExecution`); the converse holds for every composite when `u` is surjective
+  on closed values (`contextOK_of_compositeExecution_of_surjective`); and, for a jointly surjective
+  family of case-defined arrows with a composite of each, `ContextOK p M` iff it holds along each
+  (`contextOK_iff_of_jointlySurjective`). The composites are `CaseTyped.Composition`'s, every one
+  quantified, with their existence apart, under `HMGU` (`exists_compositeExecution_of_caseArrow`,
+  `exists_compositeExecution_family`).
+- *HD4e's `t_{k,y}`, one star specialized at an input* (`SpecializedOutput`, `guardSubst`), at any
+  sort signature: star `k`'s output with exactly the guard's variables sent to the values that
+  match the guard to `y`, under the star's context cut down to its variables. It is a term of `T_B`
+  whose instances are exactly the outputs that star `k` relates to `y`
+  (`specializedOutput_instanceSet`, the argument of `exists_instanceSet_fibre` at one star, with no
+  split disjointness), and it is fixed by `k` and `y` (`specializedOutput_unique`). With one star
+  admitting `y`, `R_M` at `y` is that star's relation (`arrowRel_iff_starJointRel_of_unique`).
+- *HD4e's specialization theorem* (`contextSpecialization`), at the generated types, for a
+  case-defined `p : Γ → A`, a candidate `M` at `A → B` with the arrow shape star by star, and
+  `ContextOK p M`. The outputs `t_{k,y}` exist at every closed value of `Γ`
+  (`exists_isContextSpecialization`) and are fixed by `p` and `M` (`isContextSpecialization_unique`,
+  `groundSplit_eq_of_isContextSpecialization`). The ground split over `V_Γ` with them,
+  `groundSplit (genValues Γ) u`, has a star, is R_c-shaped, so typed with well-shaped, disjoint
+  splits (`rcShaped_contextSpecialization`), is exhaustive (`exhaustiveAt_contextSpecialization`)
+  and a member of `⊢ Γ^⊥, B` (`arrowSequent_contextSpecialization`, IC6), and has the relation
+  exactly `R_M ∘ R_p` (`arrowRel_contextSpecialization_iff`). If `M` is functional at the points
+  that `p` reaches, its normal form `f°` (#492) is a case-defined arrow, `≃_c` to it, with the same
+  relation (`caseArrow_freshNormal_contextSpecialization`). The ground split itself need not be one:
+  a fixture of the calibration is not determinate.
+
+**Source contract.**
+- The HD4 record, issuecomment-7327782545 (its body, line by line). HD4c, l. 19: "Let p:Γ→A be a
+  case-defined arrow; define ContextOK(p,M) := ∀γ∈V_Γ, A_M(p(γ)) is a singleton. Here p(γ) is a
+  comparison notation: avoid assuming a function primitive; equivalently for every γ,y such that
+  the EXISTING graph probe for p passes, require A_M(y) singleton … Quantification over closed
+  values and the anchored counting/selection rule still supplied; not an internal contextual
+  judgment yet. An input outside im(p) imposes no condition". HD4d, l. 25: "For case-defined
+  u:Δ→Γ, ContextOK(p,M) implies ContextOK(p∘u,M) by #496's relation theorem. If u is surjective on
+  closed values the converse holds. More generally for a jointly surjective finite family u_j, the
+  contextual predicate holds iff it holds on each p∘u_j. This is a hand descent statement about a
+  predicate, not sheaf/descent of dependent types". HD4e, l. 31: "For ContextOK(p,M) and each
+  closed γ choose its unique y selected by p's graph probes and unique k selected by the anchored
+  probe. Match the guard π_k to y … replace just those variables in output t_k by their matched
+  values, leaving fresh output variables unchanged. The resulting t_{k,y} is well-sorted; its
+  instance set is exactly {z | R_{M,k}(y,z)} … Build groundSplit indexed by genValues Γ with closed
+  guards γ and output t_{k,y}. Nonempty, well-typed, split disjoint and exhaustive by #495's
+  groundSplit and IC6 (use fresh contexts per star). Its relation is exactly
+  ∃y R_p(γ,y)∧R_M(y,z). This is a new shaped representative relative to p; it does not assert raw M
+  is valid, nor that every M is context-repairable. If M is functional at reachable points,
+  specialized fibres singleton, so normalize using #492 to CaseArrow". The record's setting, l. 3:
+  "Work at generated finite nonempty sorts, apart single-leaf sites, finite per-star typed two-ray
+  shape plus optional plain R00 pads; do not assume global split disjointness on the candidate M".
+- The H-track record, issuecomment-7326503626, and the review of #497 (its "Next": "prioritize
+  H3c/HD3–HD4 operational context and empty-fibre counterexamples").
+
+**What is not claimed.**
+- HD4e's "stronger operational cut target" (l. 33), that the residual of `p ; M` is R_c-shaped iff
+  `ContextOK`: it needs the per-star generalisation of `CaseTyped.Composition`, a later step. Nor
+  HD4e's extensional repair (l. 31: "a separate extensional repair can exist even though ContextOK
+  fails"), HD4c's single flat contextual probe (l. 21), or HD4f's comparison with labelled bundles.
+- That raw `M` is valid, or that every `M` can be repaired in context: `ContextOK` is a hypothesis.
+- That `ContextOK` is a test, a pole, a typing judgement or an internal contextual judgement;
+  context extension, comprehension, dependent formation, or descent of dependent types. Nothing
+  about HoTT.
+- No definition of Gate 0 (`P_sh`, `RcShaped`, `H3_c`, `≃_c`, `IsExecution`, `CompositeExecution`)
+  is changed, and no execution rule is added.
+
+**Choices made here.**
+- *`ContextOK` at the arrows' placement*: `p` at `arrowLocation κ g a` and `M` at
+  `arrowLocation κ a b`, inputs at `(0, [])` and outputs at `(1, [])`, as `CaseTyped.Composition`
+  states its arrows. It is stated for any `p`, and for one that is not an arrow it can hold
+  vacuously (the empty `p` has no pair); every theorem here assumes `p` case-defined (`CaseArrow`),
+  the record's setting.
+- *"Exactly one"* is one star index, `∃ k, AdmitsInput … k ∧ ∀ k', AdmitsInput … k' → k' = k`, with
+  the reading by anchored classes proved equivalent.
+- *The composites* are `CompositeExecution g u p E`, the cut at `Γ`; the universal clauses need no
+  `HMGU`, their existence does. The jointly surjective family is indexed by any type; finiteness
+  enters only the existence of a family of composites, by `exists_fin_family`.
+- *HD4e's outputs are a function of the guard*, `u`, with their contexts `Δ`, as `Realisation`'s
+  `groundSplit` takes them, and `IsContextSpecialization` asks them to be `t_{k,y}` at every closed
+  value of `Γ`. They are chosen by `Classical.choice` (`exists_isContextSpecialization`): terms have
+  no decidable equality to define them by cases on the guard. They are unique on `V_Γ`, so the
+  ground split is.
+- *`t_{k,y}`'s context* is the admitting star's context cut down to the star's variables
+  (`restrictCtx`), HD4e's "fresh contexts per star"; the guard's variables are read off
+  `π.varList`, as `exists_instanceSet_fibre` reads them.
+- *Hypotheses on `M`*: the arrow shape star by star. HD4e's typing and finite support of `M` are
+  not used by the specialization: `AdmitsInput`'s witness types each admitting star, and the ground
+  split is indexed by `V_Γ`. Typing is used by the reading by anchored classes only.
+- *"It is a case-defined arrow"* is read as #492's normal form being one (`freshNormal`), `≃_c` to
+  the ground split, with its relation; the ground split itself is one only when it is
+  determinate.
+
+**Choice.** `Classical.choice` is used by HD4d's theorems, through `CaseTyped.Composition`'s
+composites (`compositionLemmaA_holds`, `compositionExecutions_holds`; `CompositeExecution` relocates
+by `SiteRelocation.relocate`, which chooses): `exists_compositeExecution_of_caseArrow`,
+`contextOK_of_compositeExecution`, `contextOK_of_compositeExecution_of_surjective`,
+`contextOK_substitution`, `contextOK_iff_of_jointlySurjective` and
+`exists_compositeExecution_family`; through IC6 by `arrowSequent_contextSpecialization` and
+`caseArrow_freshNormal_contextSpecialization` (with D1-b's `equivC_freshNormal`); by the choice of
+the outputs, and IC6 for the totality of `R_p`, in `exists_isContextSpecialization`; and by
+`contextSpecialization`. The rest use none: `ContextOK` and its two readings, `guardSubst`,
+`SpecializedOutput` and the star lemmas, `IsContextSpecialization`, the ground split's typing,
+shape, exhaustiveness and relation (`arrowRel_contextSpecialization_iff`), and the uniqueness of
+the outputs.
+
+**Ledger** (plan §4). Scope: base. Supplied here: `ContextOK` (S0.sequent), HD4c's experimental
+predicate, with the HD4 record. Generated here: `contextOK_of_compositeExecution`,
+`contextOK_of_compositeExecution_of_surjective` and `contextOK_iff_of_jointlySurjective` (G1.rel,
+given S0.*, S1.wire), `contextOK_substitution` (G1.rel, given S0.*, S1.wire, L.hMGU);
+`specializedOutput_instanceSet`, `arrowRel_contextSpecialization_iff` and `contextSpecialization`
+(G1.rel, given S0.*); `arrowSequent_contextSpecialization` (G0.exhaustive, given S0.*); and
+`caseArrow_freshNormal_contextSpecialization` (G1.D4, given S0.*). Support: the two readings
+(S0.psh), the composites' existence (S0.exec), `guardSubst` and `specializedOutput_unique`
+(S0.pres), the ground split's typing (S0.universe), and the other lemmas on stars and on the ground
+split (S0.sequent).
+
+**Imports.** `CaseTyped.AnchoredProbes`, for HD4b (`AdmitsInput`, `AnchoredClassCount`,
+`anchoredInputProbe`, `anchoredInputProbe_count`, `payload_eq_of_star`); `CaseTyped.Composition`,
+for #496's composites and its relation theorem (`CompositeExecution`, `compositionLemmaA_holds`,
+`compositionExecutions_holds`); `CaseTyped.Realisation`, for the ground split (`groundSplit`,
+`groundSplit_eq_some`, `groundStar`, `rayTyped_groundStar`, `rcShaped_groundSplit`,
+`arrowRel_groundSplit_iff`, `occurs_groundSplit`). Through them: `CaseTyped.DeterminacyCriterion`
+(`caseArrow_functional`, and IC6 on R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`),
+`CaseTyped.FreshNormalisation` (#492's `freshNormal`, `rcAdmissible_freshNormal`,
+`equivC_freshNormal`, `arrowRel_freshNormal_iff`), `CaseTyped.FreshVariables`
+(`freshOutputsOneValue_of_functional`), `CaseTyped.InternalCompleteness`
+(`memberIffExhaustive_holds`), `CaseTyped.JointRelations` (`StarJointRel`, `pairValues`,
+`jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (`isValue_of_arrowRel`,
+`exhaustiveAt_iff_arrowRel`, `restrictCtx_eq_some`), `CaseTyped.PointBiorthogonals` (`genValues`,
+`mem_genValues_iff`, `genValues_nodup`, `instanceSet_self_of_value`), `CaseTyped.Grounding`
+(`restrictCtx`, `starVars`, `RayTyped.restrictCtx`, `InTWith.subst`),
+`CaseTyped.RelationalInvariance` (`eq_of_subst_eq_of_hasVar`, `RayTyped.ctx_eq`), `CaseTyped.Sorts`
+(`exists_fin_family`) and
+`CaseTyped.ArrowPlacement` (`ArrowShape`, the arrows' location). It imports no calibration module;
+`CaseTyped.ContextSpecializationCalibration` imports it, and no other module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
