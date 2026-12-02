@@ -44,9 +44,10 @@ for every representative and principal solution that `IsExecution` admits:
 - *With no hypothesis on `ContextOK`* (`composite_equivC_caseArrow_iff`): `E` is `≃_c` to a
   case-defined arrow iff `ContextOK p M` and `ReachablyFunctional p M`, by the K3 analogue for
   every constellation (`equivC_caseArrow_iff_arrowSequent_functional`, D1-a with D4) and the two
-  first items. So `ContextOK` cannot be dropped from the P1 characterisation: two stars of `M` that
-  admit a reachable input with one output keep `M` reachably functional, and no composite is then
-  `≃_c` to a case-defined arrow (the calibration).
+  first items. So `ContextOK` cannot be dropped from the P1 characterisation: exactly two stars of
+  `M` admitting a reachable input, each relating it to one and the same output, break `ContextOK`
+  and leave `R_M` functional there, and where `ContextOK` fails no composite is `≃_c` to a
+  case-defined arrow (the calibration's `M_a`).
 - *The theorem, packaged* (`contextDeterminacy`): under `ContextOK`, with principal unifiers a
   composite exists; and every composite is `≃_c` to a case-defined arrow iff
   `ReachablyFunctional p M`, and then its normal form is one, `≃_c` to it. `HMGU` is a hypothesis
@@ -142,10 +143,10 @@ issuecomment-7327782545, l. 31: "If M is functional at reachable points"). For `
 the arrows' placement `arrowLocation κ g a`, and a candidate `M` at `A → B`, at
 `arrowLocation κ a b`: at every pair `(γ, y)` of `R_p` (`ArrowRel`), `R_M` relates `y` to at most
 one output. For a case-defined `p` the pairs of `R_p` are closed values, so the inputs are `p`'s
-image at the closed values of `Γ`. It reads the relations only, not the stars of `M`: two stars
-that admit `y` and relate it to one and the same output fail `ContextOK` at `y` and keep `R_M`
-functional there, and one star alone admitting `y`, with a fresh output variable of a type with two
-values, satisfies `ContextOK` at `y` and makes `R_M` not functional there (HD4b, l. 15: "a single
+image at the closed values of `Γ`. It reads the relations only, not the stars of `M`: when exactly
+two stars admit `y`, each relating it to one and the same output, `ContextOK` fails at `y` and `R_M`
+is functional there; when one star alone admits `y`, with a fresh output variable of a type with
+two values, `ContextOK` holds at `y` and `R_M` is not functional there (HD4b, l. 15: "a single
 fresh output variable of sort 2 gives one input-matching branch but two output values; two
 duplicate closed stars give two input matches but one output value"). -/
 def ReachablyFunctional (κ : Nat → Option (CaseSort S.Base)) (g a b : Nat)
