@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.ContextComposition
+import Experiments.CaseTyped.ContextDeterminacy
 import Experiments.CaseTyped.CutDischarge
 
 /-!
@@ -35,6 +36,11 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   classes: #510's count, for selected composites, with its correspondence between the two
   (`selectedComposite_admitsInput_correspondence`). With no star in `M` both counts are zero, at
   every input (`selectedComposite_admitsInput_count_empty`).
+- *Membership* (`selectedComposite_arrowSequent_iff_contextOK`): `E` is a member of `⊢ Γ^⊥, B` iff
+  `ContextOK p M`; and `E` is R_c-shaped and exhaustive iff `ContextOK p M`
+  (`selectedComposite_rcShaped_exhaustive_iff_contextOK`). With no star in `M` both sides are false
+  (`selectedComposite_not_arrowSequent_empty`), each because `Γ` has a closed value: `p` relates it
+  to something that no star admits, and a member would admit it (`not_arrowSequent_empty`).
 
 **Source contract.**
 - The review of #517 (review 6154361203), item 8: "Integrate #512/#514/#516 with the new per-star
@@ -339,5 +345,97 @@ theorem selectedComposite_admitsInput_count_empty (hg : κ g = some G) (hp : Cas
     fun y n => ClassCount.iff_eq_zero (fun k h => hM₀ k (occurs_of_admitsInput h)) n⟩
 
 end Count
+
+/-! ## Membership, and R_c-shape with exhaustiveness: `ContextOK`
+
+#510's characterisation and #516's membership, for every selected composite. With no star in `M`
+both sides fail, and each fails because the source `Γ` has a closed value `γ`
+(`sortInhabited_gen`): the case-defined `p` relates `γ` to some `y` (IC6), which no star of `M`
+admits, so `ContextOK` fails; and a member is exhaustive at its source (D1-a with IC6), so it would
+have a star that admits `γ`, which the empty constellation has not. Over a source with no closed
+value neither argument starts, and H3b's calibration has the empty constellation as a member of
+the vacuous sequent (`Fixtures.emptyBlankArrowMembersDistinct_holds`, in
+`CaseTyped.EmptyTypeCalibration`); nothing is claimed there. -/
+
+section Membership
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+
+/-- **At the generated types, the empty constellation is no member of `⊢ Γ^⊥, B`** (support; ledger
+S0.sequent; the review of #510, P2: "An empty constellation at an inhabited sort is not an empty
+mathematical type"): a member is exhaustive at its source (D1-a with IC6,
+`arrowSequent_iff_rcShaped_exhaustiveAt`), so some star of it admits each closed value of `Γ`; `Γ`
+has one (`sortInhabited_gen`), and the empty constellation has no star. The inhabitation of `Γ` is
+used here, for that value. -/
+theorem not_arrowSequent_empty (hg : κ g = some G) (hb : κ b = some B) :
+    ¬ arrowSequent κ g b (emptyConstellation signature) := fun h => by
+  obtain ⟨γ, hγ⟩ := sortInhabited_gen G
+  obtain ⟨k, s, -, -, -, hs, -⟩ := ((arrowSequent_iff_rcShaped_exhaustiveAt hg hb).mp h).2 γ hγ
+  cases hs
+
+/-- **Every selected composite of `p` then `M` is R_c-shaped and exhaustive iff `ContextOK p M`**
+(generated; ledger G1.comp, given S0.*, S1.wire, with the supplied selection `IsSelectedExecution`
+(S0.exec); the review of #514, item 7: "extend flat count and ContextOK iff shaped/exhaustive to
+selected composites including empty M at inhabited sorts"; the review of #512, item 7): for a
+case-defined `p : Γ → A`, a per-star arrow `M : A → B`, with or without a star, and every selected
+composite `E`, at the generated types. With a star in `M`, `E` is a composite and this is #510's
+characterisation (`composite_rcShaped_exhaustive_iff_contextOK`). With none, both sides fail: the
+empty constellation is not R_c-shaped, an R_c-shaped arrow having a star
+(`exists_occurs_of_rcShaped`), and `ContextOK` fails (#510's
+`not_contextOK_of_forall_not_occurs`, which takes a closed value of the inhabited `Γ`). Nothing
+about determinacy: `E` need not be a case-defined arrow. -/
+theorem selectedComposite_rcShaped_exhaustive_iff_contextOK (hg : κ g = some G)
+    (ha : κ a = some A) (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    {E : RawConstellation signature} (hE : SelectedCompositeExecution a p M E) :
+    RcShaped κ (arrowPlacement g b) E ∧
+        ExhaustiveAt genSignature (arrowLocation κ g b) (rootSite 0) G E ↔
+      ContextOK κ g a b p M := by
+  rcases (selectedComposite_iff_cases hg hp hM E).mp hE with ⟨hMne, hE'⟩ | ⟨hM₀, rfl⟩
+  · exact composite_rcShaped_exhaustive_iff_contextOK hg ha hb hp hM hMne hE'
+  · exact iff_of_false
+      (fun h => let ⟨k, hk⟩ := exists_occurs_of_rcShaped h.1; not_occurs_empty signature k hk)
+      (not_contextOK_of_forall_not_occurs hg ha hp hM₀)
+
+/-- **A selected composite is a member of `⊢ Γ^⊥, B` iff `ContextOK p M`** (generated; ledger
+G1.comp, given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); the
+review of #517, item 8: "membership iff ContextOK … for possibly empty M on inhabited generated
+sorts. Empty M gives E empty, zero counts, vacuously functional but ContextOK/membership false"):
+for a case-defined `p : Γ → A`, a per-star arrow `M : A → B`, with or without a star, and every
+selected composite `E`, at the generated types. With a star in `M`, `E` is a composite and this is
+#516's membership (`composite_arrowSequent_iff_contextOK`). With none, both sides are false
+(`not_arrowSequent_empty`, `not_contextOK_of_forall_not_occurs`), each by a closed value of the
+inhabited `Γ`. -/
+theorem selectedComposite_arrowSequent_iff_contextOK (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    {E : RawConstellation signature} (hE : SelectedCompositeExecution a p M E) :
+    arrowSequent κ g b E ↔ ContextOK κ g a b p M := by
+  rcases (selectedComposite_iff_cases hg hp hM E).mp hE with ⟨hMne, hE'⟩ | ⟨hM₀, rfl⟩
+  · exact composite_arrowSequent_iff_contextOK hg ha hb hp hM hMne hE'
+  · exact iff_of_false (not_arrowSequent_empty hg hb)
+      (not_contextOK_of_forall_not_occurs hg ha hp hM₀)
+
+/-- **With no star in `M`, a selected composite is no member, and `ContextOK` fails** (generated;
+ledger G1.comp, given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec);
+the review of #516, item 7: "ContextOK false, no membership"): for a case-defined `p : Γ → A`, a
+per-star arrow `M : A → B` with no star, and every selected composite `E`, both sides of
+`selectedComposite_arrowSequent_iff_contextOK` are false. Each failure takes one closed value `γ`
+of the source `Γ` (`sortInhabited_gen`), and that is where the proofs here use inhabitation:
+- `ContextOK p M` fails because `p`, a member, relates `γ` to some `y` (IC6), and no star of `M`
+  admits `y` (#510's `not_contextOK_of_forall_not_occurs`);
+- `E`, the empty constellation (`selectedComposite_iff_eq_empty`), is no member because a member
+  has a star that admits `γ` (`not_arrowSequent_empty`, by D1-a with IC6).
+
+The two results cited, IC6 and D1-a, are themselves proved over a signature with a value of each
+sort (`isValue_genValue`); they are used as they stand, at the generated types. -/
+theorem selectedComposite_not_arrowSequent_empty (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    (hM₀ : ∀ j, ¬ Occurs M j) {E : RawConstellation signature}
+    (hE : SelectedCompositeExecution a p M E) :
+    ¬ arrowSequent κ g b E ∧ ¬ ContextOK κ g a b p M := by
+  obtain rfl := (selectedComposite_iff_eq_empty hg hp hM hM₀ E).mp hE
+  exact ⟨not_arrowSequent_empty hg hb, not_contextOK_of_forall_not_occurs hg ha hp hM₀⟩
+
+end Membership
 
 end TranscendentalSyntax.MLL.CaseTyped
