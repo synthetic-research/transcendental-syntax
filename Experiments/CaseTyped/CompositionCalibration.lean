@@ -73,7 +73,9 @@ their shape, typing, relation and non-determinacy use none: `genValues_two`, `ca
 `calFreshOutput_rayRef`, `calFreshStar_rayTyped`, `calFreshOutput_rcShaped`,
 `calFreshOutput_arrowRel` and `not_caseArrow_calFreshOutput`.
 
-**Ledger** (plan §4). Scope: base. Calibration: every declaration here (G1.comp). Supplied here:
+**Ledger** (plan §4). Scope: base. Calibration: the data and the theorems (G1.comp). Support:
+`genValues_two` (S0.pres), the stars, guards and rays `calEtaTwo_isSome`, `calEtaTwo_input` and
+`calFreshOutput_rayRef` (S0.sequent), and `calFreshStar_rayTyped` (S0.universe). Supplied here:
 nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Composition`, for the composites (`composite_line`,
@@ -94,7 +96,7 @@ open SourceStellar
 
 /-! ## The constellations -/
 
-/-- **The values of `2`** (calibration; ledger G1.comp): `inl ⋆` and `inr ⋆`, in that order. -/
+/-- **The values of `2`** (support; ledger S0.pres): `inl ⋆` and `inr ⋆`, in that order. -/
 theorem genValues_two : genValues Fixtures.two = [inlTerm unitTerm, inrTerm unitTerm] := rfl
 
 /-- **`η_2 = [+i(inl ⋆), −o(inl ⋆)] ⊎ [+i(inr ⋆), −o(inr ⋆)]`** (calibration; ledger G1.comp; VDT
@@ -118,14 +120,14 @@ section Constellations
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base}
 
-/-- **`η_2` has two stars, `0` and `1`** (calibration; ledger G1.comp). -/
+/-- **`η_2` has two stars, `0` and `1`** (support; ledger S0.sequent). -/
 theorem calEtaTwo_isSome {j : Nat} (h : (calEtaTwo j).isSome = true) : j = 0 ∨ j = 1 := by
   have h' := (occurs_groundSplit (dom := genValues Fixtures.two) (u := fun c => c) (k := j)).mp h
   rw [genValues_two] at h'
   simp only [List.length_cons, List.length_nil] at h'
   omega
 
-/-- **The guards of `η_2`** (calibration; ledger G1.comp): the star `j` has the `j`-th value of `2`
+/-- **The guards of `η_2`** (support; ledger S0.sequent): the star `j` has the `j`-th value of `2`
 as its input payload. -/
 theorem calEtaTwo_input {j q : Nat} {u : Term signature}
     (h : calEtaTwo.rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) u)) :
@@ -158,7 +160,7 @@ theorem calEtaTwo_arrowSequent (ha : κ a = some Fixtures.two) (hb : κ b = some
       ⟨mem_genValues_iff.mp hd, isValue_iff_inT_none.mp (mem_genValues_iff.mp hd)⟩).mpr
     ⟨mem_genValues_iff.mpr hc, instanceSet_self_of_value hc⟩
 
-/-- **The rays of `[+i(x), −o(y)]`** (calibration; ledger G1.comp): its one star, at `0`, has
+/-- **The rays of `[+i(x), −o(y)]`** (support; ledger S0.sequent): its one star, at `0`, has
 `+i(x)` at `0` and `−o(y)` at `1`. -/
 theorem calFreshOutput_rayRef {k p : Nat} {r : Term signature}
     (h : calFreshOutput.rayRef k p = some r) :
@@ -171,8 +173,8 @@ theorem calFreshOutput_rayRef {k p : Nat} {r : Term signature}
       exact ⟨rfl, hr⟩
   | k + 1, hc => simp at hc
 
-/-- **The star of `[+i(x), −o(y)]` is typed** at `A → B` under `x : A`, `y : B` (calibration;
-ledger G1.comp). -/
+/-- **The star of `[+i(x), −o(y)]` is typed** at `A → B` under `x : A`, `y : B` (support;
+ledger S0.universe). -/
 theorem calFreshStar_rayTyped (ha : κ a = some A) (hb : κ b = some B)
     (j : Fin (groundStar X Fixtures.varY).1) :
     RayTyped genSignature (arrowLocation κ a b) (calFreshCtx A B)
