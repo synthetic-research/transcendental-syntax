@@ -7,9 +7,10 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module is the calibration of `CaseTyped.CutDischarge`,
 H3c's exit item 2 (#58 record 7327471280): the counterexample to cut discharge alone as an
-execution rule, and the selected execution's regressions; and the regressions of the follow-ups of
-the review of #504 (issuecomment-7339542342), at the closed tables' smallest instances. Each is
-stated first, as a `Fixtures.… : Prop`, and then proved.
+execution rule, and the selected execution's regressions; the regressions of the follow-ups of
+the review of #504 (issuecomment-7339542342), at the closed tables' smallest instances; and two
+regressions of the review of #512 (review 6149883564): nonempty incompatible tables, and a mixed
+selection. Each is stated first, as a `Fixtures.… : Prop`, and then proved.
 
 **What it proves.**
 - *The blank bystander* (`Fixtures.blankBystanderDischarges_holds`): `id_1` with a blank star beside
@@ -46,6 +47,17 @@ stated first, as a `Fixtures.… : Prop`, and then proved.
     `G` each `id_1`'s table or the empty table, an ordinary execution exists under `HMGU`, every one
     has a star, and an occurrence's representative discharges the cut iff both tables are nonempty:
     the restriction keeps every index at `id_1 ∘ id_1` and none at the three incomplete cuts.
+- *The review of #512's regressions* (review 6149883564, item 5):
+  - *nonempty incompatible tables* (`Fixtures.incompatibleTablesEmpty_holds`): `id_1`'s table then
+    `[(inl ⋆, ⋆)]` (`calInlOne`), each with a star and with no compatible pair, have exactly the
+    empty constellation as execution and as selected execution, in composite form too, with no
+    `HMGU`: an empty execution does not need an empty factor;
+  - *a mixed selection* (`Fixtures.mixedSelection_holds`): a blank bystander cut against the empty
+    table has two classes, the blank alone, which discharges the cut, and the bare wire, which does
+    not; so every execution has exactly two occurrences, and the restriction, with its bijection
+    onto the discharged occurrences (`isSelectedExecution_restrict_bijection`), keeps the
+    bystander's index, whose star has no ray, and rejects the wire's. An execution exists under
+    `HMGU`.
 
 **Source contract.** The record 7327471280 (H3c/HD2e), lines of the comment body: H3c.3, l. 25
 ("Adding a blank bystander gives a saturated singleton with no free cut ray, hence it discharges
@@ -58,7 +70,11 @@ intermediate regressions, plus blank-bystander counterexample"). The record 7327
 l. 21 (the bare wire under ordinary execution). The review of #504 (issuecomment-7339542342), its
 first three non-blocking follow-ups, for the regressions of `CaseTyped.CutDischarge`'s
 `selectedConservativeNonempty_holds`, `selectedEmptyAbsorbs_holds`,
-`isSelectedExecution_restrict_reps` and `tableExecutionExists_holds`.
+`isSelectedExecution_restrict_reps` and `tableExecutionExists_holds`. The review of #512 (review
+6149883564), item 5, for its two regressions ("nonempty incompatible tables whose ordinary and
+selected executions are both empty; and mixed selection with some retained and some rejected
+indices"), with item 2's correction ("nonempty incompatible factors can also yield an empty
+execution"), and item 6, for the given ids of the regressions' ledger rows.
 
 **What is not claimed.** The ordinary executions of these cuts: H3b's fixtures, the empty table
 against `id_1` and the bare wire under ordinary execution, with their exact output stars, are #500's
@@ -69,7 +85,8 @@ counts, at the tables `rowTable []` and `rowTable calIdOne` rather than #500's `
 No typed boundary obligation (H3c.3: "Need a typed boundary obligation/context"), no claim about
 finite-set comparison or identities, and no instance of an uninhabited sort: the regressions hold
 for every uninhabited sort of every signature, such as `EmptySortCalibration`'s, which no module
-may import.
+may import. No mixed selection inside the per-star fragment, where a cut keeps every class or none
+(`cutUnionDischarge_holds`): the mixed one is the bystander's, outside it.
 
 **Choices made here.**
 - *The bystander* is the blank star `[]` (`blankStar`), after `id_1`'s star in the first factor, so
@@ -85,21 +102,36 @@ may import.
 - *The restriction's kept indices* are stated through the representatives: an occurrence's
   representative discharges the cut iff both tables are nonempty, which is what
   `isSelectedExecution_restrict_reps`'s correspondence keeps.
+- *The incompatible tables* are `id_1`'s `[(⋆, ⋆)]` then `[(inl ⋆, ⋆)]`, the smallest nonempty
+  closed tables with no compatible pair: `id_1`'s output `⋆` is not the input `inl ⋆`.
+- *The mixed selection* is the smallest: the blank bystander alone (`blanks 1`), with no `id_1`
+  beside it, as the first factor, and the empty table as the second. Its cut union has no link, so
+  its two classes are its two stars. Its execution exists under `HMGU`, as the review of #504's
+  regressions state existence; the kept and rejected indices are stated for every execution and
+  every representatives `IsExecution` admits, and the restriction through
+  `isSelectedExecution_restrict_bijection`.
 
 **Choice.** Every statement about the cut union uses `Classical.choice`, through
 `SiteRelocation.relocate` (as in `CaseTyped.Composition`), and so do the selected executions,
 through `freezeRay`: `rayRef_calBystander_union`, `calBystander_single`,
-`selectedComposite_empty_of_incomplete`, the ten `Fixtures` statements and proofs of H3c, and the
-eight of the review of #504. Choice-free: `calBystander`, `calIdOne`, `rayRef_calBystander_one`,
+`selectedComposite_empty_of_incomplete`, the ten `Fixtures` statements and proofs of H3c, the
+eight of the review of #504, and the review of #512's four, `rayRef_bystanderWire`,
+`occurs_bystanderWire`, `bystanderWire_noLink`, `bystanderWire_single_discharged`, and
+`LinkDiagram.isoRel_of_noLink`, whose edge bijection `LinkDiagram.isoRel_of_vertexBijection`
+chooses. Choice-free: `calBystander`, `calIdOne`, `rayRef_calBystander_one`,
 `not_plainArrowShape_calBystander`, `closedRows_calIdOne`, `closedRows_nil`,
-`eq_nil_of_values_uninhabited`, `getElem?_calIdOne`, `tableCompatible_calIdOne` and
-`plainArrowShape_idArrow`: 10 of the 31 public declarations.
+`eq_nil_of_values_uninhabited`, `getElem?_calIdOne`, `tableCompatible_calIdOne`,
+`plainArrowShape_idArrow`, `calInlOne`, `closedRows_calInlOne` and
+`not_tableCompatible_calIdOne_calInlOne`: 13 of the 43 public declarations.
 
-**Ledger** (plan §4). Scope: base. Calibration: the data `calBystander` and `calIdOne`, and the
-fixtures and theorems (G1.comp, the nearest item, given S0.*, with L.hMGU where a fixture states
-existence). Support: the rays and the closedness of the data, `id_1`'s row and compatible pairs, the
-identity's place in the fragment, and `selectedComposite_empty_of_incomplete` (S0.sequent, S0.pres,
-S0.exec). Supplied here: nothing. Generated here: nothing.
+**Ledger** (plan §4). Scope: base. Calibration: the data `calBystander`, `calIdOne` and
+`calInlOne`, and the fixtures and theorems (G1.comp, the nearest item, given S0.*; the regressions
+of the review of #504 and of #512, which execute the wired cut, given S1.wire too, as the review of
+#512, item 6, asks; and L.hMGU where a fixture states existence). Support: the rays and the
+closedness of the data, `id_1`'s row and compatible pairs, the incompatible pair, the identity's
+place in the fragment, `selectedComposite_empty_of_incomplete` and the bystander's cut against the
+empty table (S0.sequent, S0.pres, S0.exec), and `LinkDiagram.isoRel_of_noLink` (S0.psh). Supplied
+here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.CutDischarge`, for cut discharge, the structural theorem
 (`cutUnion_cutDischarged_iff`, `cutUnion_wire_witness`, `cutUnionDischarge_holds`), the tables
@@ -107,13 +139,21 @@ S0.exec). Supplied here: nothing. Generated here: nothing.
 selected execution (`IsSelectedExecution`, `SelectedCompositeExecution`,
 `cutTable_selected_incomplete`, `selectedExecutionExists_holds`,
 `selectedExecutionConserves_holds`), with the review of #504's results
-(`selectedConservativeNonempty_holds`, `selectedEmptyAbsorbs_holds`, `tableExecutionExists_holds`);
-through it `CaseTyped.Composition` (`compositeUnion`, `compositeRelocations_root`, the identity's
-`idArrow_eq_listStar`, `idArrow_apply` and `rayRef_idArrow`), `CaseTyped.CopyLaw`
-(`starAt_eq_of_eq_some`), `CaseTyped.Realisation` (`groundStar`), `CaseTyped.Sorts` (`unitTerm`,
-`IsValue`, `SortInhabited`, `InTWith.plainTerm`, `eq_nil_of_forall_not_mem`),
-`CaseTyped.Constellations` (`blankStar`), `CaseTyped.Grounding` (`ground_of_isValue`) and the
-library's `fin_le_of_injective`, `rayRef_ofList_listStar` and `not_occurs_empty`. It is a
+(`selectedConservativeNonempty_holds`, `selectedEmptyAbsorbs_holds`, `tableExecutionExists_holds`)
+and the review of #512's (`isSelectedExecution_restrict_bijection`,
+`eq_some_iff_of_indexBijection`), and the generic `isSelectedExecution_iff_eq_empty`,
+`exists_isExecution`, `cutDischargedIsoInvariant_holds`, `LinkDiagram.cutDischarged_iff`,
+`LinkDiagram.isoRel_of_vertexBijection` and `cutTableClassesComplete_holds`; through it
+`CaseTyped.Composition` (`compositeUnion`, `compositeRelocations_root`, `compositeUnion_isSome` and
+its cases, `compositeUnion_rayRef_wire_zero`, the identity's `idArrow_eq_listStar`, `idArrow_apply`
+and `rayRef_idArrow`), `CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `wire_negAtom_rayRef`),
+`CaseTyped.CopyLaw` (`starAt_eq_of_eq_some`), `CaseTyped.Realisation` (`groundStar`),
+`CaseTyped.Sorts` (`unitTerm`, `inlTerm`, `ctorTerm_ne_of_ne`, `IsValue`, `SortInhabited`,
+`InTWith.plainTerm`, `eq_nil_of_forall_not_mem`), `CaseTyped.Constellations` (`blankStar`,
+`blanks`), `CaseTyped.CoPoints` (`occurs_blanks`, `rayRef_blanks`), `CaseTyped.PointTests`
+(`LinkDiagram.vertex_eq_of_noLink`, `LinkDiagram.noEdge`), `CaseTyped.Grounding`
+(`ground_of_isValue`) and the library's `fin_le_of_injective`, `rayRef_ofList_listStar`,
+`not_occurs_empty`, `IndexBijection.eq_of_fin` and `LocalisedStellar.dual_siteRay_iff`. It is a
 calibration module: no module imports it, and it imports no other calibration module.
 -/
 
@@ -377,8 +417,9 @@ one-row table (`calIdOne`) and the empty table. -/
 namespace Fixtures
 
 /-- **The statement: at `id_1 ∘ id_1` the composites are the selected composites, each the one star
-`[+i(⋆), −o(⋆)]`** (the review of #504, "explicit nonempty conservativity"; stated before its
-proof, `Fixtures.selectedConservativeIdOne_holds`): at the smallest closed tables with both factors
+`[+i(⋆), −o(⋆)]`** (the review of #504, "explicit nonempty conservativity"; calibration statement;
+ledger G1.comp, given S0.*, S1.wire and L.hMGU; stated before its proof,
+`Fixtures.selectedConservativeIdOne_holds`): at the smallest closed tables with both factors
 nonempty, `id_1`'s table twice, and at any atom of the cut,
 - `E` is a composite (`CompositeExecution`) iff it is a selected composite;
 - with principal unifiers a composite exists;
@@ -398,8 +439,9 @@ def selectedConservativeIdOne : Prop :=
 
 /-- **The statement: with an empty factor, the selected composite is the empty constellation, at the
 smallest instances, closed tables or not** (the review of #504, "Generalize empty-factor absorption
-beyond closed tables … selected execution iff empty residual, without HMGU"; stated before its
-proof, `Fixtures.selectedEmptyAbsorbsSmallest_holds`): at any atom of the cut, `E` is a selected
+beyond closed tables … selected execution iff empty residual, without HMGU"; calibration
+statement; ledger G1.comp, given S0.* and S1.wire; stated before its proof,
+`Fixtures.selectedEmptyAbsorbsSmallest_holds`): at any atom of the cut, `E` is a selected
 composite iff `E` is the empty constellation, with no `HMGU`, for
 - the closed tables `id_1 ∘ !_{0,1}` (the empty table, then `id_1`'s), `id_1`'s table then the
   empty table, and the empty table twice (the bare wire);
@@ -422,8 +464,9 @@ def selectedEmptyAbsorbsSmallest : Prop :=
 /-- **The statement: at the smallest closed tables an ordinary execution exists in all four presence
 cases, and its restriction keeps every index or none** (the review of #504, "Strengthen
 isSelectedExecution_restrict with explicit representative-index correspondence; separate ordinary
-table execution existence in all four cases under HMGU"; stated before its proof,
-`Fixtures.tableExecutionsSmallest_holds`): for `F` and `G` each `id_1`'s table or the empty table,
+table execution existence in all four cases under HMGU"; calibration statement; ledger G1.comp,
+given S0.*, S1.wire and L.hMGU; stated before its proof, `Fixtures.tableExecutionsSmallest_holds`):
+for `F` and `G` each `id_1`'s table or the empty table,
 at any relocations of a composite and any atom of the cut,
 - with principal unifiers, the cut union has an execution (`IsExecution`);
 - every execution has a star, and, for every representatives that `IsExecution` admits, an
@@ -445,8 +488,9 @@ def tableExecutionsSmallest : Prop :=
       ∀ o, ((rep o).CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) ↔ F ≠ [] ∧ G ≠ [])
 
 /-- **The statement: without a star in each factor, the composites are not the selected
-composites** (the review of #504, the hypothesis of "explicit nonempty conservativity"; stated
-before its proof, `Fixtures.selectedConservativeNeedsStars_holds`): at `id_1 ∘ !_{0,1}`, the empty
+composites** (the review of #504, the hypothesis of "explicit nonempty conservativity";
+calibration statement; ledger G1.comp, given S0.*, S1.wire and L.hMGU; stated before its proof,
+`Fixtures.selectedConservativeNeedsStars_holds`): at `id_1 ∘ !_{0,1}`, the empty
 table then `id_1`'s, and at any atom of the cut, no composite (`CompositeExecution`) is a selected
 composite, and with principal unifiers a composite exists. So `selectedConservativeNonempty`'s
 nonempty factors cannot be dropped. -/
@@ -480,8 +524,9 @@ theorem tableCompatible_calIdOne {k j : Nat} :
     exact ⟨_, _, rfl, rfl, rfl⟩
 
 /-- **At `id_1 ∘ id_1` the composites are the selected composites, each the one star
-`[+i(⋆), −o(⋆)]`** (the review of #504; calibration; ledger G1.comp, given S0.*; the statement
-`Fixtures.selectedConservativeIdOne`): both tables have a star, so nonempty conservativity applies
+`[+i(⋆), −o(⋆)]`** (the review of #504; calibration; ledger G1.comp, given S0.*, S1.wire and
+L.hMGU; the statement `Fixtures.selectedConservativeIdOne`): both tables have a star, so nonempty
+conservativity applies
 (`selectedConservativeNonempty_holds`); a selected composite exists under `HMGU`
 (`selectedExecutionExists_holds`); and a composite, a selected one, has one occurrence for each
 compatible pair (`selectedExecutionConserves_holds`), of which there is one, `(0, 0)`
@@ -546,8 +591,9 @@ theorem plainArrowShape_idArrow : PlainArrowShape Fixtures.idArrow where
     · exact .inr ⟨false, _, X, rfl, .var 0⟩
 
 /-- **With an empty factor, the selected composite is the empty constellation, at the smallest
-instances, closed tables or not** (the review of #504; calibration; ledger G1.comp, given S0.*; the
-statement `Fixtures.selectedEmptyAbsorbsSmallest`): each instance of `selectedEmptyAbsorbs_holds`,
+instances, closed tables or not** (the review of #504; calibration; ledger G1.comp, given S0.* and
+S1.wire; the statement `Fixtures.selectedEmptyAbsorbsSmallest`): each instance of
+`selectedEmptyAbsorbs_holds`,
 the empty table and the empty constellation having no star, and `id_1`'s table and the identity
 being in the fragment (`ClosedRows.plainArrowShape`, `plainArrowShape_idArrow`). -/
 theorem Fixtures.selectedEmptyAbsorbsSmallest_holds : Fixtures.selectedEmptyAbsorbsSmallest := by
@@ -566,7 +612,7 @@ theorem Fixtures.selectedEmptyAbsorbsSmallest_holds : Fixtures.selectedEmptyAbso
 
 /-- **At the smallest closed tables an ordinary execution exists in all four presence cases, and its
 restriction keeps every index or none** (the review of #504; calibration; ledger G1.comp, given
-S0.* and L.hMGU; the statement `Fixtures.tableExecutionsSmallest`): existence is
+S0.*, S1.wire and L.hMGU; the statement `Fixtures.tableExecutionsSmallest`): existence is
 `tableExecutionExists_holds`; each case has a correct saturated diagram, by its class count
 (`cutTableClassesComplete_holds` at the pair `(0, 0)`, `cutTableClassesFirstEmpty_holds`,
 `cutTableClassesSecondEmpty_holds`, `cutTableClassesBothEmpty_holds`), which coverage puts in a
@@ -614,7 +660,7 @@ theorem Fixtures.tableExecutionsSmallest_holds : Fixtures.tableExecutionsSmalles
       (hcs o).2).2.2.trans (and_congr (occ F) (occ G))
 
 /-- **Without a star in each factor, the composites are not the selected composites** (the review of
-#504; calibration; ledger G1.comp, given S0.* and L.hMGU; the statement
+#504; calibration; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the statement
 `Fixtures.selectedConservativeNeedsStars`): at `id_1 ∘ !_{0,1}` every composite has a star
 (`Fixtures.tableExecutionsSmallest_holds`) and every selected composite is empty
 (`Fixtures.selectedEmptyAbsorbsSmallest_holds`); a composite exists under `HMGU`, at R00's root
@@ -631,5 +677,341 @@ theorem Fixtures.selectedConservativeNeedsStars_holds :
   · obtain ⟨E, hE⟩ := (Fixtures.tableExecutionsSmallest_holds b _ _ [] calIdOne
       compositeRelocations_root (.inr rfl) (.inl rfl)).1 hMGU
     exact ⟨E, _, _, compositeRelocations_root, hE⟩
+
+/-! ## The review of #512's follow-ups: incompatible tables, and a mixed selection
+
+The review of #512, item 5, asks for two regressions: "nonempty incompatible tables whose ordinary
+and selected executions are both empty; and mixed selection with some retained and some rejected
+indices (e.g. an appropriate extension of the blank-bystander machinery), exercising the full
+restriction correspondence rather than all/none only". Each is stated first, then proved. -/
+
+/-- **The table `[(inl ⋆, ⋆)]`, of the star `[+i(inl ⋆), −o(⋆)]`** (calibration; ledger G1.comp):
+one row, whose input `inl ⋆` is not `id_1`'s output `⋆`. -/
+def calInlOne : List (Term signature × Term signature) := [(inlTerm unitTerm, unitTerm)]
+
+namespace Fixtures
+
+/-- **The statement: nonempty incompatible tables have only the empty execution, ordinary and
+selected** (the review of #512, item 5: "nonempty incompatible tables whose ordinary and selected
+executions are both empty"; item 2: "nonempty incompatible factors can also yield an empty
+execution … for closed tables the exact criterion is absence of compatible pairs"; calibration
+statement; ledger G1.comp, given S0.* and S1.wire; stated before its proof,
+`Fixtures.incompatibleTablesEmpty_holds`): `id_1`'s table `[(⋆, ⋆)]` then the table
+`[(inl ⋆, ⋆)]` (`calInlOne`), each with a star, have no compatible pair; so, at every relocations
+of a composite and any atom of the cut, `E` is an execution iff it is the empty constellation, and
+a selected execution iff it is the empty constellation; and so for the composite forms. With no
+`HMGU`. -/
+def incompatibleTablesEmpty : Prop :=
+  ∀ b : Nat,
+    (∃ k, Occurs (rowTable calIdOne) k) ∧ (∃ j, Occurs (rowTable calInlOne) j) ∧
+    (∀ k j, ¬ TableCompatible calIdOne calInlOne k j) ∧
+    (∀ (ρ₀ ρ₁ : SiteRelocation) (E : RawConstellation signature), CompositeRelocations ρ₀ ρ₁ →
+      (IsExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+          (compositeUnion b ρ₀ ρ₁ (rowTable calIdOne) (rowTable calInlOne)) E ↔
+        E = emptyConstellation signature) ∧
+      (IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+          (compositeUnion b ρ₀ ρ₁ (rowTable calIdOne) (rowTable calInlOne)) E ↔
+        E = emptyConstellation signature)) ∧
+    ∀ E, (CompositeExecution b (rowTable calIdOne) (rowTable calInlOne) E ↔
+        E = emptyConstellation signature) ∧
+      (SelectedCompositeExecution b (rowTable calIdOne) (rowTable calInlOne) E ↔
+        E = emptyConstellation signature)
+
+/-- **The statement: a mixed selection, which keeps the bystander's index and rejects the bare
+wire's** (the review of #512, item 5: "mixed selection with some retained and some rejected
+indices (e.g. an appropriate extension of the blank-bystander machinery), exercising the full
+restriction correspondence"; calibration statement; ledger G1.comp, given S0.*, S1.wire and
+L.hMGU; stated before its proof, `Fixtures.mixedSelection_holds`): a blank
+bystander `[]` (`blanks 1`) as the first factor, cut against the empty table, at every relocations
+of a composite and any atom of the cut. The cut union is the blank star, at `0`, and the bare wire,
+at `2`, with no link, so two classes: the blank alone, which discharges the cut vacuously, and the
+wire alone, which does not. Then
+- with principal unifiers an execution exists;
+- for every execution `E` and every representatives `rep` that `IsExecution` admits for it, `E`
+  has exactly two occurrences, `ok`, whose representative discharges the cut and whose star has no
+  ray, and `on`, whose representative does not; and the restriction of
+  `isSelectedExecution_restrict_bijection`, with its bijection onto the discharged occurrences, is
+  a selected execution that keeps `E`'s star at `ok`'s index and has a star at no other index. -/
+def mixedSelection : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation), CompositeRelocations ρ₀ ρ₁ →
+    (HMGU → ∃ E, IsExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+      (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) E) ∧
+    ∀ (E : RawConstellation signature)
+      (rep : E.Occurrence → LinkDiagram (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) DualD),
+      (∀ o, (rep o).CorrectSaturated) → (∀ o o', (rep o).IsoRel (rep o') → o = o') →
+      (∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) DualD,
+        δ.CorrectSaturated → ∃ o, δ.IsoRel (rep o)) →
+      (∀ o, ∃ u : ScopedEquation.PrincipalFamilySolution (rep o).equation,
+        (E.starAt o).Variant ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, [])))) →
+      ∃ ok on : E.Occurrence, ok ≠ on ∧ (∀ o, o = ok ∨ o = on) ∧
+        (rep ok).CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) ∧
+        ¬ (rep on).CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) ∧ (E.starAt ok).1 = 0 ∧
+        ∃ (E' : RawConstellation signature) (bij : IndexBijection E'.Occurrence
+            {o : E.Occurrence // (rep o).CutDischarged (cutSites (.negAtom b) (2, []) (3, []))}),
+          (∀ o', (bij.forward o').1.val = o'.val ∧ E'.starAt o' = E.starAt (bij.forward o').1) ∧
+          IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+            (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) E' ∧
+          E' ok.val = E ok.val ∧ ∀ k, Occurs E' k ↔ k = ok.val
+
+end Fixtures
+
+/-- **The table `[(inl ⋆, ⋆)]` is closed** (support; ledger S0.pres): `inl ⋆` and `⋆` are closed
+values. -/
+theorem closedRows_calInlOne : ClosedRows calInlOne := by
+  have hu : IsValue genSignature .one unitTerm := .unit
+  have hl : IsValue genSignature (.sum .one .one) (inlTerm unitTerm) := .inl .unit
+  intro r hr
+  rw [calInlOne, List.mem_singleton] at hr
+  subst hr
+  exact ⟨⟨InTWith.plainTerm hl, ground_of_isValue hl⟩, ⟨InTWith.plainTerm hu, ground_of_isValue hu⟩⟩
+
+/-- **`id_1`'s table and `[(inl ⋆, ⋆)]` have no compatible pair** (support; ledger S0.exec):
+`id_1`'s output `⋆` is not the input `inl ⋆`, their constructors being distinct
+(`ctorTerm_ne_of_ne`). -/
+theorem not_tableCompatible_calIdOne_calInlOne (k j : Nat) :
+    ¬ TableCompatible calIdOne calInlOne k j := by
+  rintro ⟨r, r', hk, hj, he⟩
+  obtain ⟨-, rfl⟩ := getElem?_calIdOne.mp hk
+  match j, hj with
+  | 0, hj =>
+      obtain rfl := Option.some.inj hj
+      exact ctorTerm_ne_of_ne (GenCtor.six_le_symbol .inl) (by decide) he
+  | n + 1, hj => simp [calInlOne] at hj
+
+/-- **Nonempty incompatible tables have only the empty execution, ordinary and selected** (the
+review of #512; calibration; ledger G1.comp, given S0.* and S1.wire; the statement
+`Fixtures.incompatibleTablesEmpty`): both tables have a star, so a correct saturated diagram would
+be in the class of a compatible pair (`cutTableClassesComplete_holds`), of which there is none; so
+no selected execution has a star (`isSelectedExecution_iff_eq_empty`), and, both factors being
+nonempty, the executions are the selected ones (`selectedConservativeNonempty_holds`). The
+composite forms are these at some relocations, and at R00's root ones. -/
+theorem Fixtures.incompatibleTablesEmpty_holds : Fixtures.incompatibleTablesEmpty := by
+  intro b
+  have hF := closedRows_calIdOne
+  have hG := closedRows_calInlOne
+  have hfn : ∃ k, Occurs (rowTable calIdOne) k := ⟨0, occurs_rowTable.mpr Nat.one_pos⟩
+  have hgn : ∃ j, Occurs (rowTable calInlOne) j := ⟨0, occurs_rowTable.mpr Nat.one_pos⟩
+  have hrel : ∀ (ρ₀ ρ₁ : SiteRelocation) (E : RawConstellation signature),
+      CompositeRelocations ρ₀ ρ₁ →
+      (IsExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+          (compositeUnion b ρ₀ ρ₁ (rowTable calIdOne) (rowTable calInlOne)) E ↔
+        E = emptyConstellation signature) ∧
+      (IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+          (compositeUnion b ρ₀ ρ₁ (rowTable calIdOne) (rowTable calInlOne)) E ↔
+        E = emptyConstellation signature) := by
+    intro ρ₀ ρ₁ E hρ
+    obtain ⟨D, -, -, hcov⟩ := cutTableClassesComplete_holds b ρ₀ ρ₁ calIdOne calInlOne hρ hF hG
+      (List.cons_ne_nil _ _) (List.cons_ne_nil _ _)
+    have hsel : IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+        (compositeUnion b ρ₀ ρ₁ (rowTable calIdOne) (rowTable calInlOne)) E ↔
+        E = emptyConstellation signature :=
+      isSelectedExecution_iff_eq_empty fun δ hδ _ => by
+        obtain ⟨q, -⟩ := hcov δ hδ
+        exact not_tableCompatible_calIdOne_calInlOne _ _ q.2
+    exact ⟨((selectedConservativeNonempty_holds b _ _ hF.plainArrowShape hG.plainArrowShape hfn
+      hgn).1 ρ₀ ρ₁ E hρ).symm.trans hsel, hsel⟩
+  refine ⟨hfn, hgn, not_tableCompatible_calIdOne_calInlOne, hrel, fun E => ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩⟩
+  · rintro ⟨ρ₀, ρ₁, hρ, hE⟩
+    exact (hrel ρ₀ ρ₁ E hρ).1.mp hE
+  · exact fun hE => ⟨_, _, compositeRelocations_root,
+      (hrel _ _ E compositeRelocations_root).1.mpr hE⟩
+  · rintro ⟨ρ₀, ρ₁, hρ, hE⟩
+    exact (hrel ρ₀ ρ₁ E hρ).2.mp hE
+  · exact fun hE => ⟨_, _, compositeRelocations_root,
+      (hrel _ _ E compositeRelocations_root).2.mpr hE⟩
+
+section Mixed
+
+variable {b : Nat} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The rays of a blank bystander cut against the empty table** (support; ledger S0.exec): the
+wire's `+(2)(X)` and `−(3)(X)`, at the star `2`; the blank star, at `0`, has none, and the empty
+table has no star. -/
+theorem rayRef_bystanderWire {k p : Nat} {x : Term signature}
+    (h : (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])).rayRef k p = some x) :
+    k = 2 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 2) X) ∨
+      (p = 1 ∧ x = LocalisedStellar.siteRay false (rootSite 3) X)) := by
+  unfold compositeUnion at h
+  rw [cutUnion_rayRef] at h
+  by_cases h₁ : k % 2 = 1
+  · rw [ite_eq_left h₁] at h
+    change ((rowTable []).mapRays ρ₁.ray).rayRef (k / 2) p = some x at h
+    rw [RawConstellation.rayRef_mapRays] at h
+    obtain ⟨y, hy, -⟩ := Option.map_eq_some_iff.mp h
+    obtain ⟨r, hr, -⟩ := rayRef_rowTable.mp hy
+    simp at hr
+  · rw [ite_eq_right h₁] at h
+    by_cases h₂ : k % 4 = 0
+    · rw [ite_eq_left h₂] at h
+      change ((blanks 1).mapRays ρ₀.ray).rayRef (k / 4) p = some x at h
+      rw [RawConstellation.rayRef_mapRays, rayRef_blanks] at h
+      cases h
+    · rw [ite_eq_right h₂] at h
+      obtain ⟨hj, hp⟩ := wire_negAtom_rayRef b (2, []) (3, []) h
+      exact ⟨by omega, hp⟩
+
+/-- **The stars of a blank bystander cut against the empty table** (support; ledger S0.exec): the
+blank, at `0`, and the wire, at `2`. -/
+theorem occurs_bystanderWire {k : Nat}
+    (h : Occurs (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) k) : k = 0 ∨ k = 2 := by
+  rcases compositeUnion_isSome h with ⟨h4, h0⟩ | h2 | ⟨-, h1⟩
+  · have := occurs_blanks.mp h0
+    exact .inl (by omega)
+  · exact .inr h2
+  · exact absurd (occurs_rowTable.mp h1) (Nat.not_lt_zero _)
+
+/-- **A blank bystander cut against the empty table has no link** (support; ledger S0.exec): its
+only rays are the wire's, at two sites. -/
+theorem bystanderWire_noLink :
+    LinkEdge (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) DualD → False := fun d => by
+  have hd := d.link
+  obtain ⟨-, ⟨-, hl⟩ | ⟨-, hl⟩⟩ := rayRef_bystanderWire d.left.rayRef_eq <;>
+    obtain ⟨-, ⟨-, hr⟩ | ⟨-, hr⟩⟩ := rayRef_bystanderWire d.right.rayRef_eq <;>
+    rw [hl, hr] at hd <;>
+    obtain ⟨hb, hℓ, -⟩ := (LocalisedStellar.dual_siteRay_iff plainTerm_X plainTerm_X).mp hd <;>
+    first | exact absurd hb (by decide) | exact absurd hℓ (by decide)
+
+/-- **The bystander alone discharges the cut, and the wire alone does not** (support; ledger
+S0.exec): the blank star has no ray, so no free cut ray; the wire's `+(2)(X)` is a free port, the
+diagram having no edge, at the cut site `(2, [])`. -/
+theorem bystanderWire_single_discharged
+    (hb0 : Occurs (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) 0)
+    (hw : Occurs (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) 2) :
+    (LinkDiagram.single _ DualD 0 hb0).CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) ∧
+      ¬ (LinkDiagram.single _ DualD 2 hw).CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) :=
+  ⟨((LinkDiagram.single _ DualD 0 hb0).cutDischarged_iff _).mpr fun _ _ _ _ _ hr _ => by
+      have h : (0 : Nat) = 2 := (rayRef_bystanderWire hr).1
+      exact absurd h (by decide),
+    fun hd => ((LinkDiagram.single _ DualD 2 hw).cutDischarged_iff _).mp hd ⟨0, Nat.one_pos⟩ 0
+      true (rootSite 2) X compositeUnion_rayRef_wire_zero (fun ⟨e, _, _⟩ => e.elim0) (.inl rfl)⟩
+
+end Mixed
+
+/-- **With no link, two diagrams whose vertices carry one star are in one class** (support; ledger
+S0.psh): each has one vertex and no edge (`LinkDiagram.vertex_eq_of_noLink`,
+`LinkDiagram.noEdge`), so the bijection of their one vertices keeps the star, and there is no edge
+to carry (`LinkDiagram.isoRel_of_vertexBijection`). -/
+theorem LinkDiagram.isoRel_of_noLink {X : RawConstellation signature} {R : LinkRelation}
+    (hR : LinkEdge X R → False) {δ ε : LinkDiagram X R} {v : Fin δ.graph.vertexCount}
+    {w : Fin ε.graph.vertexCount} (h : δ.map.vertex v = ε.map.vertex w) : δ.IsoRel ε :=
+  LinkDiagram.isoRel_of_vertexBijection
+    ⟨fun _ => w, fun _ => v, fun _ => LinkDiagram.vertex_eq_of_noLink hR δ _ _,
+      fun _ => LinkDiagram.vertex_eq_of_noLink hR ε _ _⟩
+    (fun v' => by rw [LinkDiagram.vertex_eq_of_noLink hR δ v' v]; exact h)
+    (fun e => (LinkDiagram.noEdge hR δ e).elim) (fun e' => (LinkDiagram.noEdge hR ε e').elim)
+
+/-- **With no link, diagrams in one class carry one star** (support; no ledger item). -/
+private theorem vertex_eq_of_isoRel_noLink {X : RawConstellation signature} {R : LinkRelation}
+    (hR : LinkEdge X R → False) {δ ε : LinkDiagram X R} (h : δ.IsoRel ε)
+    (v : Fin δ.graph.vertexCount) (w : Fin ε.graph.vertexCount) :
+    δ.map.vertex v = ε.map.vertex w := by
+  obtain ⟨i⟩ := h
+  rw [i.starLabel v, LinkDiagram.vertex_eq_of_noLink hR ε (i.vertex.forward v) w]
+
+/-- **A mixed selection, which keeps the bystander's index and rejects the bare wire's** (the review
+of #512; calibration; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the statement
+`Fixtures.mixedSelection`): the cut union has no link (`bystanderWire_noLink`), so every diagram
+is one vertex, at the blank (`0`) or at the wire (`2`), and diagrams with one star are in one class
+(`LinkDiagram.isoRel_of_noLink`); the blank alone discharges the cut and the wire alone does not
+(`bystanderWire_single_discharged`), and discharge is a property of the class
+(`cutDischargedIsoInvariant_holds`). An execution exists under `HMGU` (`exists_isExecution`), with
+the two as representatives. Every execution covers both classes, at two occurrences, and has no
+other, its representatives being in distinct classes; the bystander's star has no ray, its
+representative having no port. The restriction (`isSelectedExecution_restrict_bijection`) keeps
+exactly the discharged occurrence, `ok` (`eq_some_iff_of_indexBijection`). -/
+theorem Fixtures.mixedSelection_holds : Fixtures.mixedSelection := by
+  intro b ρ₀ ρ₁ _
+  have hb0 : Occurs (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) 0 :=
+    compositeUnion_isSome_first (j := 0) (occurs_blanks.mpr Nat.one_pos)
+  have hw : Occurs (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) 2 :=
+    compositeUnion_isSome_wire
+  have hδb := LinkDiagram.single_correctSaturated bystanderWire_noLink 0 hb0
+  have hδw := LinkDiagram.single_correctSaturated bystanderWire_noLink 2 hw
+  obtain ⟨hdb, hdw⟩ := bystanderWire_single_discharged hb0 hw
+  -- a diagram discharges the cut iff its vertex is the blank
+  have hdisc : ∀ (δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) DualD)
+      (v : Fin δ.graph.vertexCount),
+      δ.CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) ↔ δ.map.vertex v = 0 := by
+    intro δ v
+    rcases occurs_bystanderWire (δ.map.vertexDefined v) with h | h
+    · exact ⟨fun _ => h, fun _ => (cutDischargedIsoInvariant_holds _ _ _ δ _
+        (LinkDiagram.isoRel_of_noLink bystanderWire_noLink
+          (ε := LinkDiagram.single _ DualD 0 hb0) (w := ⟨0, Nat.one_pos⟩) h)).mpr hdb⟩
+    · refine ⟨fun hd => absurd ((cutDischargedIsoInvariant_holds _ _ _ δ _
+        (LinkDiagram.isoRel_of_noLink bystanderWire_noLink
+          (ε := LinkDiagram.single _ DualD 2 hw) (w := ⟨0, Nat.one_pos⟩) h)).mp hd) hdw,
+        fun h' => ?_⟩
+      rw [h] at h'
+      exact absurd h' (by decide)
+  refine ⟨fun hMGU => ?_, fun E rep hcs hiso hcov hvar => ?_⟩
+  · -- the two classes as representatives: the diagram of the star `2 * m`, for `m < 2`
+    have hocc : ∀ m, m < 2 → Occurs (compositeUnion b ρ₀ ρ₁ (blanks 1) (rowTable [])) (2 * m)
+      | 0, _ => hb0
+      | 1, _ => hw
+    refine exists_isExecution hMGU (valid := fun m => m < 2)
+      (fun m h => LinkDiagram.single _ DualD (2 * m) (hocc m h))
+      (fun m h => LinkDiagram.single_correctSaturated bystanderWire_noLink _ (hocc m h))
+      (fun m m' h h' hmm => ?_) (fun δ hδ => ?_)
+    · have key : 2 * m = 2 * m' :=
+        vertex_eq_of_isoRel_noLink bystanderWire_noLink hmm ⟨0, Nat.one_pos⟩ ⟨0, Nat.one_pos⟩
+      omega
+    · rcases occurs_bystanderWire (δ.map.vertexDefined ⟨0, δ.connected.1⟩) with h | h
+      · exact ⟨0, Nat.zero_lt_two, LinkDiagram.isoRel_of_noLink bystanderWire_noLink
+          (ε := LinkDiagram.single _ DualD (2 * 0) (hocc 0 Nat.zero_lt_two))
+          (w := ⟨0, Nat.one_pos⟩) h⟩
+      · exact ⟨1, Nat.one_lt_two, LinkDiagram.isoRel_of_noLink bystanderWire_noLink
+          (ε := LinkDiagram.single _ DualD (2 * 1) (hocc 1 Nat.one_lt_two))
+          (w := ⟨0, Nat.one_pos⟩) h⟩
+  -- the two occurrences
+  obtain ⟨ok, hok⟩ := hcov _ hδb
+  obtain ⟨on, hon⟩ := hcov _ hδw
+  have hokv : ∀ v, (rep ok).map.vertex v = 0 := fun v =>
+    (vertex_eq_of_isoRel_noLink bystanderWire_noLink hok ⟨0, Nat.one_pos⟩ v).symm
+  have honv : ∀ v, (rep on).map.vertex v = 2 := fun v =>
+    (vertex_eq_of_isoRel_noLink bystanderWire_noLink hon ⟨0, Nat.one_pos⟩ v).symm
+  have hdok : (rep ok).CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) :=
+    (hdisc (rep ok) ⟨0, (rep ok).connected.1⟩).mpr (hokv _)
+  have hdon : ¬ (rep on).CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) := fun h => by
+    have h' := (hdisc (rep on) ⟨0, (rep on).connected.1⟩).mp h
+    rw [honv] at h'
+    exact absurd h' (by decide)
+  have hne : ok ≠ on := fun h => hdon (h ▸ hdok)
+  have hall : ∀ o, o = ok ∨ o = on := by
+    intro o
+    have v₀ : Fin (rep o).graph.vertexCount := ⟨0, (rep o).connected.1⟩
+    rcases occurs_bystanderWire ((rep o).map.vertexDefined v₀) with h | h
+    · exact .inl (hiso o ok (LinkDiagram.isoRel_of_noLink bystanderWire_noLink
+        (w := ⟨0, (rep ok).connected.1⟩) (h.trans (hokv _).symm)))
+    · exact .inr (hiso o on (LinkDiagram.isoRel_of_noLink bystanderWire_noLink
+        (w := ⟨0, (rep on).connected.1⟩) (h.trans (honv _).symm)))
+  -- the bystander's star has no ray: its representative has no port
+  have hzero : (E.starAt ok).1 = 0 := by
+    have noPort : (rep ok).Port → False := fun q => by
+      have e := (rep ok).rayRef_starAt q.1 q.2
+      rw [hokv q.1] at e
+      have h : (0 : Nat) = 2 := (rayRef_bystanderWire e).1
+      exact absurd h (by decide)
+    obtain ⟨u, π, -, -⟩ := hvar ok
+    have h0 : ((rep ok).outputStar u (cutSites (.negAtom b) (2, []) (3, []))).1 = 0 := by
+      show ((rep ok).freePorts.map _).length = 0
+      rw [List.length_map, @eq_nil_of_forall_not_mem _ (rep ok).freePorts fun q _ => noPort q]
+      rfl
+    exact (IndexBijection.eq_of_fin π).trans h0
+  -- the restriction keeps exactly `ok`'s index
+  obtain ⟨E', bij, hidx, -, hsub, h₁, h₂, h₃, h₄⟩ :=
+    isSelectedExecution_restrict_bijection hcs hiso hcov hvar
+  have hkeep : E' ok.val = some (E.starAt ok) :=
+    (eq_some_iff_of_indexBijection hidx ok.val _).mpr ⟨⟨ok, hdok⟩, rfl, rfl⟩
+  refine ⟨ok, on, hne, hall, hdok, hdon, hzero, E', bij, hidx, ⟨fun o' => rep (bij.forward o').1,
+    h₁, h₂, h₃, h₄⟩, hkeep.trans (Option.some_get ok.property), fun k => ⟨fun hk => ?_, ?_⟩⟩
+  · obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨o, rfl, -⟩ := (eq_some_iff_of_indexBijection hidx k s).mp hs
+    rcases hall o.1 with h | h
+    · rw [h]
+    · exact absurd (h ▸ o.2) hdon
+  · rintro rfl
+    show (E' ok.val).isSome = true
+    rw [hkeep]
+    rfl
 
 end TranscendentalSyntax.MLL.CaseTyped
