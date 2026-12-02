@@ -12,7 +12,8 @@ there, star by star, for the modules that use them: `CaseTyped.CopyLawExecutions
 executions), `CaseTyped.InternalCompleteness` (IC3 and IC6) and, through it,
 `CaseTyped.ArrowRelations`, `CaseTyped.JointRelations` and `CaseTyped.CopyLaw`; and the converse,
 from the shape back to `RcShaped`, for `CaseTyped.FreshNormalisation` (`f°`),
-`CaseTyped.DeterminacyCalibration` and `CaseTyped.Realisation` (D1-c's ground splits).
+`CaseTyped.DeterminacyCalibration` and `CaseTyped.Realisation` (D1-c's ground splits); and the
+per-star class `PerStarArrow`, for `CaseTyped.Composition`'s general per-star lemmas (porter HF4).
 
 **Why a module of its own.** Both of those modules declared `arrowLocation_sites`,
 `arrowLocation_sortAt_input`, `arrowLocation_sortAt_output` and `holdsPlusAt_input` in the one
@@ -78,6 +79,14 @@ and statements kept.
   splits are at the input, with even profiles (`ArrowShape.evenProfiles`, by
   `siteRayAt_iff_of_eq`), and a branch keeps one star, found by a search below the support's bound
   (`exists_ne_occurs_or_eq`), so it is admissible-shaped.
+- *The per-star arrows* (`PerStarArrow`; porter HF4, HD4e, issuecomment-7327782545): finite
+  support, typing at the arrows' location and `ArrowShape`, with no split condition, the class
+  that `CaseTyped.Composition`'s general per-star lemmas take. An R_c-shaped arrow is one, given
+  only its input's sort (`perStarArrow_of_rcShaped`), whose shape is `arrowShape_of_rcShaped`'s;
+  conversely one with a star and pairwise non-unifiable guards is R_c-shaped
+  (`rcShaped_of_arrowShape`). It is bundled here, beside `ArrowShape` and the converse, its lowest
+  owner: the structure is new, and `rcShaped_of_arrowShape`'s hypotheses are its fields with a star
+  and the disjointness.
 
 **Choices made here.** None: these are proofs about the definitions of `CaseTyped.Constellations`,
 `CaseTyped.Bundles`, `CaseTyped.Behaviours` and `CaseTyped.Targets`, unchanged. `holdsPlusAt_input`
@@ -104,8 +113,9 @@ and `altIn_arrow_of_ne` under S0.H3c, the rows of `CaseTyped.InternalCompletenes
 `CaseTyped.ArrowRelations`; `arrowLocation_isCaseTyped` under S0.interface, its row in
 `CaseTyped.InternalCompleteness`; and the converse with its lemmas, `rcShaped_of_arrowShape` and
 `exists_ne_occurs_or_eq` under S0.sequent and `siteRayAt_iff_of_eq` and `ArrowShape.evenProfiles`
-under S0.H3c, their rows in `CaseTyped.FreshNormalisation`. Supplied here: nothing. Generated here:
-nothing.
+under S0.H3c, their rows in `CaseTyped.FreshNormalisation`; and HF4's `PerStarArrow`, with its
+fields, and `perStarArrow_of_rcShaped`, under S0.sequent, beside `ArrowShape`'s rows. Supplied
+here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Targets`, for the sites `rootSite`; through it `CaseTyped.Behaviours`
 (`arrowPlacement`, `arrowLocation`), `CaseTyped.Constellations` (`InputSite`, `HoldsPlusAt`,
@@ -365,10 +375,58 @@ structure ArrowShape (i o : StableSite) (f : RawConstellation signature) : Prop 
     f.rayRef k p = some (LocalisedStellar.siteRay c ℓ u) →
     f.rayRef k p' = some (LocalisedStellar.siteRay c ℓ u') → p = p'
 
+section PerStar
+
+variable {S : SortSignature}
+
+/-- **A per-star arrow `A → B`** (support; ledger S0.sequent; HD4e, issuecomment-7327782545: "extend
+#496's per-star geometry/grounding/actualisation lemmas from RcShaped factors to merely finite typed
+per-star ArrowShape (plain payloads/pads), with no split disjointness"): a constellation with finite
+support, typed at the arrows' location `⊢ A^⊥, B`, each of whose stars has the single-leaf arrow
+shape (`ArrowShape`): one `+` ray at the input, one `−` ray at the output, every other ray a pad.
+Typing makes every payload and every pad plain (`RayTyped`: a payload in `T_τ` or an R00 payload, a
+pad an R00 payload), so plainness is not asked apart. No split condition: two guards may unify, or
+be equal. An R_c-shaped arrow is one (`perStarArrow_of_rcShaped`), and one with a star and pairwise
+non-unifiable guards is R_c-shaped (`rcShaped_of_arrowShape`, given those). The empty constellation
+is one, so a star is asked apart where it is needed. -/
+structure PerStarArrow (κ : Nat → Option (CaseSort S.Base)) (a b : Nat)
+    (f : RawConstellation signature) : Prop where
+  /-- Finite support. -/
+  support : ∃ N, f.SupportBelow N
+  /-- Typed at the arrows' location. -/
+  typed : Typed S (arrowLocation κ a b) f
+  /-- The single-leaf arrow shape, star by star. -/
+  shape : ArrowShape (rootSite 0) (rootSite 1) f
+
+end PerStar
+
 section Shape
 
 variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
   {A B : CaseSort S.Base} {f : RawConstellation signature}
+
+/-- **An R_c-shaped arrow `A → B` is a per-star arrow** (support; ledger S0.sequent; HD4e,
+issuecomment-7327782545): its support and its typing, and the single-leaf arrow shape of its stars,
+each star a branch of the arrow (`isBranch_soloBranch`), so admissible-shaped in R00's sense:
+located at the two leaves, each site ray of the members' sign there, at most one at each, and one
+at each (`arrow_rays`, `arrow_input_exists`, `arrow_output_exists`, `arrow_ray_unique`). Of
+`RcShaped`'s fields the shape uses `oneInput`, `branches` and, of `splits`, only `oneSplit`: neither
+the disjointness of guards nor `splitsAtInputs`. Only the input's sort is asked;
+`arrowShape_of_rcShaped` is its shape. -/
+theorem perStarArrow_of_rcShaped (ha : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f) :
+    PerStarArrow κ a b f where
+  support := hf.support
+  typed := hf.typed
+  shape :=
+    ⟨fun {_ _ _ _ _} h => by
+        rcases arrow_rays ha hf h with ⟨π, he, -⟩ | ⟨t, he, -⟩ | hp
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inl ⟨rfl, rfl⟩
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inr ⟨rfl, rfl⟩
+        · exact absurd hp LocalisedStellar.siteRay_not_plain,
+      fun _ hk => arrow_input_exists ha hf hk, fun _ hk => arrow_output_exists ha hf hk,
+      fun {_ _ _ _ _ _ _} h h' => arrow_ray_unique ha hf h h'⟩
 
 /-- **The alternatives of an R_c-shaped arrow** (support; ledger S0.H3c): its stars, at the input,
 when it has two stars or more. Moved here from `CaseTyped.InternalCompleteness`; its (⇐) half is
@@ -389,21 +447,13 @@ theorem isAlternative_arrow_iff (ha : κ a = some A) (_hb : κ b = some B)
 S0.sequent; B19): each star is a branch (`isBranch_soloBranch`), so admissible-shaped in R00's
 sense: located at the two leaves, each site ray of the members' sign there (`+` at the input, `−`
 at the output), at most one at each, and one at each. Moved here from
-`CaseTyped.InternalCompleteness`, its statement unchanged; its fields are now the lemmas above
+`CaseTyped.InternalCompleteness`, its statement unchanged; its fields are the lemmas above
 (`arrow_rays`, `arrow_input_exists`, `arrow_output_exists`, `arrow_ray_unique`), which proved the
-same from the same branch construction. -/
+same from the same branch construction. Since HF4 it is the shape of the per-star arrow
+(`perStarArrow_of_rcShaped`), which builds it: one construction. -/
 theorem arrowShape_of_rcShaped (ha : κ a = some A) (_hb : κ b = some B)
-    (hf : RcShaped κ (arrowPlacement a b) f) : ArrowShape (rootSite 0) (rootSite 1) f where
-  sign h := by
-    rcases arrow_rays ha hf h with ⟨π, he, -⟩ | ⟨t, he, -⟩ | hp
-    · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
-      exact .inl ⟨rfl, rfl⟩
-    · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
-      exact .inr ⟨rfl, rfl⟩
-    · exact absurd hp LocalisedStellar.siteRay_not_plain
-  input _ hk := arrow_input_exists ha hf hk
-  output _ hk := arrow_output_exists ha hf hk
-  uniq h h' := arrow_ray_unique ha hf h h'
+    (hf : RcShaped κ (arrowPlacement a b) f) : ArrowShape (rootSite 0) (rootSite 1) f :=
+  (perStarArrow_of_rcShaped ha hf).shape
 
 end Shape
 
