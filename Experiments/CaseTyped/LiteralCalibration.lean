@@ -1,6 +1,7 @@
 import Experiments.CaseTyped.ProductExecutions
 import Experiments.CaseTyped.ProductCopyLaw
 import Experiments.CaseTyped.LiteralCopyLaw
+import Experiments.CaseTyped.ProductLiteralCopyLaw
 import Experiments.CaseTyped.DeterminacyCalibration
 
 /-!
@@ -179,6 +180,60 @@ theorem idArrowPadded_par (hMGU : HMGU) {ρ₀ ρ₁ : SiteRelocation}
       hadm.determinate
   · exact not_padFree_idArrowPadded
       ((parPair_plainSiteEquivalent_iff ha hb hadm.toRcShaped hne hρ₀i hρ₀o hρ₁i hρ₁o h₁ h₂).mp h).1
+
+/-- **VDT's padded identity, in `×` form: its copy composites are `≃_c` and `~E`, but not `~ps`; the
+first keeps the pad, and the second is pad-free** (calibration; ledger G1.D4; VDT report l. 201:
+"Diag∘f keeps the pad, while DT's f×f drops it (or doubles it, if pads are kept)"; ll. 202–205):
+the `×` clause of `Fixtures.fixturePaddedIdentity`, at `copyLawProduct`'s cuts and sites, with
+principal unifiers. The composites and an `f × f` exist (`copyLawProduct_executions`); for every
+execution `E₁` of `Diag_2 ∘ f`, every `f × f` and every execution `E₂` of `(f × f) ∘ Diag_2`:
+`≃_c`, `R_f` being functional (`copy_law_product`); `~E`, `f` being literally determinate
+(`prodPair_erasedEquivalent_iff`); not `~ps`, `f` having a pad (`prodPair_plainSiteEquivalent_iff`);
+`E₁` keeps the pad (`padFree_of_diagOut`), and `E₂` has none (`diagIn_padFree`), which pins the
+joint refinement's reading of pads. -/
+theorem idArrowPadded_prod (hMGU : HMGU) :
+    (∃ E₁, WiredCutExecution (.negAtom 1) (1, []) (2, []) Fixtures.idArrowPadded
+        (diagStar (rootSite 2) (rootSite 3)) E₁) ∧
+      (∃ F E₂, ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          Fixtures.idArrowPadded F ∧
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) ∧
+      ∀ E₁ F E₂, WiredCutExecution (.negAtom 1) (1, []) (2, []) Fixtures.idArrowPadded
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3)
+          Fixtures.idArrowPadded F →
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        EquivC ((Location.single (rootSite 0) Fixtures.two).union
+            (Location.single (rootSite 3) (.prod Fixtures.two Fixtures.two))) E₁ E₂ ∧
+          LocalisedStellar.ErasedEquivalent E₁ E₂ ∧
+          ¬ LocalisedStellar.PlainSiteEquivalent E₁ E₂ ∧ ¬ PadFree E₁ ∧ PadFree E₂ := by
+  have ha : calKappa Fixtures.two Fixtures.two 0 = some Fixtures.two := rfl
+  have hb : calKappa Fixtures.two Fixtures.two 1 = some Fixtures.two := rfl
+  obtain ⟨hadm, -, -⟩ := idArrowPadded_admissible ha hb
+  have hne : ∃ k, Occurs Fixtures.idArrowPadded k := ⟨0, rfl⟩
+  obtain ⟨⟨hE₁, -⟩, ⟨F, hF⟩, hE₂ex⟩ := copyLawProduct_executions hMGU SortOracle.gen SortCode.gen
+    sortInhabited_gen ha hb hadm.toRcShaped hne
+  obtain ⟨⟨E₂, hE₂⟩, -⟩ := hE₂ex F hF
+  refine ⟨hE₁, ⟨F, E₂, hF, hE₂⟩, fun E₁ F E₂ h₁ hF h₂ => ⟨?_, ?_, fun h => ?_, fun h => ?_, ?_⟩⟩
+  · exact (copy_law_product hMGU SortOracle.gen SortCode.gen sortInhabited_gen ha hb
+      hadm.toRcShaped hne).mpr (functional_of_rcAdmissible ha hb hadm) E₁ F E₂ h₁ hF h₂
+  · exact (prodPair_erasedEquivalent_iff SortOracle.gen SortCode.gen sortInhabited_gen ha hb
+      hadm.toRcShaped hne h₁ hF h₂).mpr hadm.determinate
+  · exact not_padFree_idArrowPadded ((prodPair_plainSiteEquivalent_iff SortOracle.gen SortCode.gen
+      sortInhabited_gen ha hb hadm.toRcShaped hne h₁ hF h₂).mp h).1
+  · exact not_padFree_idArrowPadded (padFree_of_diagOut SortOracle.gen SortCode.gen
+      sortInhabited_gen ha hb hadm.toRcShaped hne h₁ h)
+  · exact diagIn_padFree SortOracle.gen SortCode.gen sortInhabited_gen ha hb hadm.toRcShaped hne hF h₂
+
+/-- **VDT's padded identity is an admissible, exhaustive member whose copy composites are `≃_c` and
+`~E` but not `~ps`, in both forms** (calibration; ledger G1.D4; VDT report l. 25, claim 4c, and
+ll. 198–205): `Fixtures.fixturePaddedIdentity`, from its four clauses: the pad
+(`not_padFree_idArrowPadded`), admissibility, exhaustiveness and membership
+(`idArrowPadded_admissible`), the `⅋` clause (`idArrowPadded_par`) and the `×` clause
+(`idArrowPadded_prod`). -/
+theorem Fixtures.fixturePaddedIdentity_holds : Fixtures.fixturePaddedIdentity :=
+  ⟨not_padFree_idArrowPadded, fun _ _ _ ha hb => idArrowPadded_admissible ha hb,
+    fun hMGU _ _ hρ₀i hρ₀o hρ₁i hρ₁o => idArrowPadded_par hMGU hρ₀i hρ₀o hρ₁i hρ₁o,
+    idArrowPadded_prod⟩
 
 end PaddedIdentity
 
