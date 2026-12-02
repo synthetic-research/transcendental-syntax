@@ -3078,6 +3078,7 @@ CaseTyped.Naturals.rcShaped_cellSplit	Experiments.CaseTyped.Naturals.Presentatio
 CaseTyped.Naturals.typed_cellSplit	Experiments.CaseTyped.Naturals.Presentations	naturals	support	S0.universe	-	-	proved
 CaseTyped.Naturals.IsUnaryNormalForm	Experiments.CaseTyped.Naturals.UnaryArrows	naturals	support	G3.PM	-	7238107856,7238822093	target
 CaseTyped.Naturals.IsUnaryNormalForm.congr	Experiments.CaseTyped.Naturals.UnaryArrows	naturals	support	G3.PM	-	-	proved
+CaseTyped.Naturals.IsUnaryNormalForm.tail_nat	Experiments.CaseTyped.Naturals.UnaryArrows	naturals	support	G3.PM	-	-	proved
 CaseTyped.Naturals.arrowsOutOfNat_holds	Experiments.CaseTyped.Naturals.UnaryArrows	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6157090302,6157092229	proved
 CaseTyped.Naturals.eq_of_guard_eq	Experiments.CaseTyped.Naturals.UnaryArrows	naturals	support	S0.H3c	-	-	proved
 CaseTyped.Naturals.eq_or_rel_of_pairwise	Experiments.CaseTyped.Naturals.UnaryArrows	naturals	support	-	-	-	proved
@@ -3096,11 +3097,18 @@ CaseTyped.Naturals.exists_linear_cells	Experiments.CaseTyped.Naturals.PM	natural
 CaseTyped.Naturals.exists_refinement	Experiments.CaseTyped.Naturals.PM	naturals	support	S0.sequent	-	-	proved
 CaseTyped.Naturals.exists_values_nodup	Experiments.CaseTyped.Naturals.PM	naturals	support	S0.pres	-	-	proved
 CaseTyped.Naturals.isPMFunction_of_caseArrow	Experiments.CaseTyped.Naturals.PM	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6157090302,6157092229	proved
+CaseTyped.Naturals.isUnaryNormalForm_of_isPMFunction	Experiments.CaseTyped.Naturals.PM	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6157090302,6157092229	proved
 CaseTyped.Naturals.nodup_or_two_le_count	Experiments.CaseTyped.Naturals.PM	naturals	support	-	-	-	proved
 CaseTyped.Naturals.not_unifiable_subst	Experiments.CaseTyped.Naturals.PM	naturals	support	S0.H3c	-	-	proved
 CaseTyped.Naturals.pmAdequacy_holds	Experiments.CaseTyped.Naturals.PM	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6157090302,6157092229	proved
 CaseTyped.Naturals.sort_eq_of_values_eq	Experiments.CaseTyped.Naturals.PM	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6157090302,6157092229	proved
 CaseTyped.Naturals.subst_subst_closed	Experiments.CaseTyped.Naturals.PM	naturals	support	S0.sorts	-	-	proved
+CaseTyped.Naturals.diagonalGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	-	7238107856	proved
+CaseTyped.Naturals.exists_caseArrow_diagonal	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved
+CaseTyped.Naturals.isPMFunction_diagonalGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved
+CaseTyped.Naturals.not_isPMFunction_doublingGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved
+CaseTyped.Naturals.not_isPMFunction_halvingGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved
+CaseTyped.Naturals.not_isPMFunction_parityGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved
 CaseTyped.ClosedRows	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	7327471280	target
 CaseTyped.ClosedRows.plainArrowShape	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	-	proved
 CaseTyped.IsSelectedExecution	Experiments.CaseTyped.CutDischarge	base	supplied	S0.exec	-	7327471280,7327009857	target

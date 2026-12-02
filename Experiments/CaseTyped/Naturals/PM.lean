@@ -1,6 +1,5 @@
-import Experiments.CaseTyped.Naturals.Presentations
+import Experiments.CaseTyped.Naturals.UnaryArrows
 import Experiments.CaseTyped.Naturals.Linearisation
-import Experiments.CaseTyped.Naturals.InternalCompletenessAt
 
 /-!
 # R_c⁺ with N: PM adequacy, K2's image and objects
@@ -25,6 +24,8 @@ adequacy"): IK's K2, the target `pmAdequacy`, its three clauses.
   case-defined arrow, the split of its presentation (`caseArrow_cellSplit`,
   `arrowRel_cellSplit_iff`): "a PM presentation is admissible and exhaustive, hence a member (A1)".
 - *The target* (`pmAdequacy_holds`): `pmAdequacy`.
+- *A function of PM out of `N` has A2's shape* (`isUnaryNormalForm_of_isPMFunction`), by
+  `PM ⊆ image` and A2.
 
 Its support, over any sort signature: instances of non-unifiable terms do not unify
 (`not_unifiable_subst`); the relation of two lists of cells (`cellRel_append`); refining each item
@@ -34,9 +35,9 @@ non-unifiable (`exists_refinement`); a finite sort's values, listed without repe
 (`exists_linear_cells`), by induction on the guard's variable occurrences, as the base's
 `exists_lpats_at` expands a term into linear patterns, here with the output carried along.
 
-**Source contract.** IK report l. 78–79 (K2; "PM(A, B) is the set of functions V_A → V_B given by a
+**Source contract.** IK report ll. 78–79 (K2; "PM(A, B) is the set of functions V_A → V_B given by a
 finite partition of V_A into instance sets of linear patterns, with output terms over each
-pattern's variables") and §1.5, ll. 296–304 (Lemma L's corollary, "Arrow guards repeat only
+pattern's variables") and §1.5, ll. 297–304 (Lemma L's corollary, "Arrow guards repeat only
 finite-sort variables, which η-ref refines into closed values"; Theorem K2: "injective on objects:
 V_τ determines τ. Its image is PM. Image ⊆ PM is Lemma L. PM ⊆ image holds because a PM
 presentation is admissible and exhaustive, hence a member (A1)"); VIK report l. 18 and ll. 89–95
@@ -73,22 +74,26 @@ reports/VIK-final-report.md).
 **Choice.** `exists_values_nodup`, `exists_linear_cells`, `isPMFunction_of_caseArrow`,
 `exists_caseArrow_of_isPMFunction` and `pmAdequacy_holds` use `Classical.choice`: the first two by
 excluded middle on values, the image clause through them, Lemma L (the base's Ramsey step) and
-IC6, and the realisation clause through IC6. Injectivity on objects, `not_unifiable_subst`,
+IC6, and the realisation clause through IC6; `isUnaryNormalForm_of_isPMFunction` uses it through
+the realisation clause and A2. Injectivity on objects, `not_unifiable_subst`,
 `cellRel_append`, `exists_refinement`, `subst_subst_closed` and `nodup_or_two_le_count` use none.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `sort_eq_of_values_eq`,
-`isPMFunction_of_caseArrow`, `exists_caseArrow_of_isPMFunction` and `pmAdequacy_holds` (G3.PM,
-given S0.* and S3.N), and `exists_linear_cells` (G3.PM, given S0.*). Support, proved:
+`isPMFunction_of_caseArrow`, `exists_caseArrow_of_isPMFunction`,
+`isUnaryNormalForm_of_isPMFunction` and `pmAdequacy_holds` (G3.PM, given S0.* and S3.N), and
+`exists_linear_cells` (G3.PM, given S0.*). Support, proved:
 `not_unifiable_subst` (S0.H3c), `cellRel_append` and `exists_refinement` (S0.sequent),
 `exists_values_nodup` (S0.pres), `subst_subst_closed` (S0.sorts) and `nodup_or_two_le_count` (no
 ledger item). The kinds of types and of head symbols (`sortKind`, `symbolKind`, `isValue_head`,
 `sortKind_eq_of_values_eq`) are private, with no row. The target `pmAdequacy` (G3.PM) is proved
 here.
 
-**Imports.** `CaseTyped.Naturals.Presentations`, for the cells of an arrow and the split of a list
-of cells; `CaseTyped.Naturals.Linearisation`, for Lemma L, and through it `CaseTyped.Exactness`
-(`varOccurrences_subst_closed`, `exists_nodup_mem`, the inversions of values);
-`CaseTyped.Naturals.InternalCompletenessAt`, for N's values (`natValue`, `isValue_natValue`).
+**Imports.** `CaseTyped.Naturals.UnaryArrows`, for A2's shape (`IsUnaryNormalForm`,
+`isUnaryNormalForm_of_caseArrow`), and through it `CaseTyped.Naturals.Presentations` (the cells of
+an arrow and the split of a list of cells) and `CaseTyped.Naturals.InternalCompletenessAt` (N's
+values `natValue`, `isValue_natValue`); `CaseTyped.Naturals.Linearisation`, for Lemma L, and
+through it `CaseTyped.Exactness` (`varOccurrences_subst_closed`, `exists_nodup_mem`, the inversions
+of values).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -122,7 +127,7 @@ private theorem isValue_head {τ : CaseSort natSignature.Base} {v : Term signatu
       exact ⟨baseSymbol (natSignature.code c), _, rfl, six_le_baseSymbol _, by cases c <;> rfl⟩
 
 /-- **Two types of `M_c^N` with the same values are of one kind** (support; ledger S3.N; VIK report
-l. 91): `1`, a sum, a product or `N`. A value of the first, which every type has, is a value of
+l. 92): `1`, a sum, a product or `N`. A value of the first, which every type has, is a value of
 the second, and its head symbol, `⋆`, an injection, `pair`, or `z` or `s`, tells the kind. -/
 private theorem sortKind_eq_of_values_eq {τ τ' : CaseSort natSignature.Base}
     (h : ∀ v, IsValue natSignature τ v ↔ IsValue natSignature τ' v) :
@@ -131,8 +136,8 @@ private theorem sortKind_eq_of_values_eq {τ τ' : CaseSort natSignature.Base}
   obtain ⟨f', u', e', hf', hk'⟩ := isValue_head ((h _).mp (isValue_natValue τ))
   rw [← hk, ← hk', (ctorTerm_inj hf' (e.symm.trans e')).1]
 
-/-- **`V_τ` determines `τ`** (generated; ledger G3.PM, given S0.* and S3.N; IK report l. 301,
-"injective on objects: V_τ determines τ"; VIK report l. 91, "V_{A+B} and V_{A×B} determine their
+/-- **`V_τ` determines `τ`** (generated; ledger G3.PM, given S0.* and S3.N; IK report l. 302,
+"injective on objects: V_τ determines τ"; VIK report l. 92, "V_{A+B} and V_{A×B} determine their
 factors, since every type is inhabited"): two types of `M_c^N` with the same closed values are
 equal. They are of one kind, `1`, a sum, a product or `N`, a value's head symbol telling the
 kinds apart; the values of a sum are the injections of its components' values, and the values of a
@@ -280,7 +285,7 @@ theorem subst_subst_closed {y : Nat} {c : Term signature} (hc : Term.Ground c)
     rfl
 
 /-- **A cell whose guard repeats only variables of finite sorts is a finite list of cells with
-linear guards** (generated; ledger G3.PM, given S0.*; IK report §1.5, l. 296, "Arrow guards repeat
+linear guards** (generated; ledger G3.PM, given S0.*; IK report §1.5, l. 297, "Arrow guards repeat
 only finite-sort variables, which η-ref refines into closed values. So every arrow is ≃_c to a
 presentation with linear, N-sorted guards"; VIK report l. 90, "η-ref for finite-sort repeats"; IF
 report §1.3, l. 180), over any sort signature: for `π ∈ T_A` and `t ∈ T_B` under `Γ`, `t` over the
@@ -418,7 +423,7 @@ variable {κ : Nat → Option (CaseSort natSignature.Base)} {a b : Nat}
   {A B : CaseSort natSignature.Base}
 
 /-- **Image ⊆ PM: the relation of a case-defined arrow is a function of PM** (generated; ledger
-G3.PM, given S0.* and S3.N; IK report §1.5, ll. 296–302: "Arrow guards repeat only finite-sort
+G3.PM, given S0.* and S3.N; IK report §1.5, ll. 297–304: "Arrow guards repeat only finite-sort
 variables, which η-ref refines into closed values … Image ⊆ PM is Lemma L"; VIK report l. 90): the
 arrow's cells (`exists_cells_of_caseArrow`) have guards in `T_A`, pairwise non-unifiable and
 exhaustive, so none repeats a variable of an infinite sort (Lemma L,
@@ -461,7 +466,7 @@ theorem isPMFunction_of_caseArrow {f : RawConstellation signature} (ha : κ a = 
   exact ⟨(c'.1, c'.2.1), List.mem_map.mpr ⟨c', hc', rfl⟩, σ, hσ, e⟩
 
 /-- **PM ⊆ image: a function of PM is the relation of a case-defined arrow** (generated; ledger
-G3.PM, given S0.* and S3.N; IK report §1.5, l. 302: "PM ⊆ image holds because a PM presentation is
+G3.PM, given S0.* and S3.N; IK report §1.5, l. 304: "PM ⊆ image holds because a PM presentation is
 admissible and exhaustive, hence a member (A1)"; A2 (c), l. 195; VIK report l. 90): the split of
 the presentation's cells (`cellSplit`), one star `[+i(π), −o(t)]` for each cell, is a case-defined
 arrow (`caseArrow_cellSplit`) with the function as its relation (`arrowRel_cellSplit_iff`). The
@@ -478,6 +483,20 @@ theorem exists_caseArrow_of_isPMFunction (ha : κ a = some A) (hb : κ b = some 
     fun c hc => ⟨(hcells c hc).1, (hcells c hc).2.2.1, (hcells c hc).2.2.2⟩
   exact ⟨cellSplit cells, caseArrow_cellSplit isValue_natValue ha hb hc' hdis hex,
     fun x y => (arrowRel_cellSplit_iff isValue_natValue ha hb hc').trans (hrel x y).symm⟩
+
+/-- **A function of PM out of `N` has A2's shape** (generated; ledger G3.PM, given S0.* and S3.N; IK
+report §1.2, ll. 192–199, A2, with K2's `PM ⊆ image`, l. 304): it is the relation of a case-defined
+arrow `N → B` (`exists_caseArrow_of_isPMFunction`, at an assignment of `N` and `B` to two atoms),
+which has it (`isUnaryNormalForm_of_caseArrow`). So A2 and K5 are read on PM: parity is no function
+of PM (`CaseTyped.Naturals.PMCalibration`). -/
+theorem isUnaryNormalForm_of_isPMFunction {R : Term signature → Term signature → Prop}
+    (hR : IsPMFunction sortNat B R) : IsUnaryNormalForm B R := by
+  let κ₀ : Nat → Option (CaseSort natSignature.Base) :=
+    fun i => if i = 0 then some sortNat else some B
+  have ha : κ₀ 0 = some sortNat := ite_eq_left rfl
+  have hb : κ₀ 1 = some B := ite_eq_right (by decide)
+  obtain ⟨f, hf, hrel⟩ := exists_caseArrow_of_isPMFunction (κ := κ₀) (a := 0) (b := 1) ha hb hR
+  exact (isUnaryNormalForm_of_caseArrow (κ := κ₀) (a := 0) (b := 1) ha hb hf).congr hrel
 
 end Adequacy
 

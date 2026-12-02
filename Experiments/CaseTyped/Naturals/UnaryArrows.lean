@@ -18,7 +18,8 @@ forms"): IK's A2, the target `arrowsOutOfNat`.
   term of `T_B` over one variable of sort `N`.
 - *A2's shape as a predicate on relations* (`IsUnaryNormalForm`, with
   `isUnaryNormalForm_of_caseArrow` and `IsUnaryNormalForm.congr`): the target's conclusion, named,
-  for the relations that are not given as arrows', the functional members' and PM's.
+  for the relations that are not given as arrows', the functional members' and PM's. Into `N` it
+  is, from some `k` on, a constant or a translation (`IsUnaryNormalForm.tail_nat`).
 
 The proof follows IK's, "N1, determinacy and typing": the arrow's cells
 (`exists_cells_of_caseArrow`, at N's values) have guards that are well-sorted at `N`, pairwise
@@ -38,8 +39,9 @@ in the Gate 0 notes (reports/IK-final-report.md, reports/VIK-final-report.md).
   relation (`CaseTyped.Naturals.Targets`, its reading choices), and so does this proof.
 - A2's (b) and (c): its class is its function (`separationNat`, proved), and every such function is
   realised (K2's `PM ⊆ image`, `pmAdequacy`).
-- The hom-sets `M(N, F)` and `M(N, N)` as named statements (eventually constant; eventually
-  constant or a translation): consequences of this shape, not stated in `Targets`.
+- The hom-sets `M(N, F)` and `M(N, N)` as sets of classes: only the shape of a relation's tail
+  is stated, into `N` here (`IsUnaryNormalForm.tail_nat`) and into `2` in
+  `CaseTyped.Naturals.Parity`; that every such relation is an arrow's is K2's `PM ⊆ image`.
 - Anything about members that are not case-defined: for the functional ones it follows through
   semantic determinacy (`CaseTyped.Naturals.Parity`).
 
@@ -58,8 +60,9 @@ in the Gate 0 notes (reports/IK-final-report.md, reports/VIK-final-report.md).
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `arrowsOutOfNat_holds` and
 `isUnaryNormalForm_of_caseArrow` (G3.PM, given S0.* and S3.N). Support: `IsUnaryNormalForm`
-(G3.PM), and, proved, `IsUnaryNormalForm.congr` (G3.PM), `eq_or_rel_of_pairwise` (no ledger item)
-and `eq_of_guard_eq` (S0.H3c). The target `arrowsOutOfNat` (G3.PM) is proved here.
+(G3.PM), and, proved, `IsUnaryNormalForm.congr` and `IsUnaryNormalForm.tail_nat` (G3.PM),
+`eq_or_rel_of_pairwise` (no ledger item) and `eq_of_guard_eq` (S0.H3c). The target
+`arrowsOutOfNat` (G3.PM) is proved here.
 
 **Imports.** `CaseTyped.Naturals.Presentations`, for the cells of a case-defined arrow
 (`exists_cells_of_caseArrow`); `CaseTyped.Naturals.SplitLemma`, for the split lemma
@@ -251,5 +254,31 @@ theorem IsUnaryNormalForm.congr {B : CaseSort natSignature.Base}
     (hR : IsUnaryNormalForm B R) : IsUnaryNormalForm B R' :=
   let ⟨k, heads, Γ, t, h₁, h₂, h₃, h₄, h₅⟩ := hR
   ⟨k, heads, Γ, t, h₁, h₂, h₃, h₄, fun x z => (h x z).symm.trans (h₅ x z)⟩
+
+/-- **A relation of A2's shape into `N` is, from some `k` on, a constant or a translation**
+(support; ledger G3.PM; IK report l. 198, "M(N, N): the finitely patterned maps, constant or n ↦ n
++ d (d ∈ ℤ) from some k on"): the tail's term, a term of `T_N` over the variable `0`, is a numeral
+`c` or `s^c(x₀)` (`inT_nat_iff`), so `k + n` goes to `c`, or to `c + n`. The translation is by
+`c - k`, which may be negative; it is stated without subtraction. -/
+theorem IsUnaryNormalForm.tail_nat {R : Term signature → Term signature → Prop}
+    (hR : IsUnaryNormalForm sortNat R) :
+    ∃ k c, (∀ n z, R (numeral (k + n)) z ↔ z = numeral c) ∨
+      ∀ n z, R (numeral (k + n)) z ↔ z = numeral (c + n) := by
+  obtain ⟨k, heads, Γ, t, -, -, ht, -, hrel⟩ := hR
+  have key : ∀ n z, R (numeral (k + n)) z ↔ z = Term.subst (fun _ => numeral n) t := by
+    intro n z
+    rw [hrel]
+    constructor
+    · rintro (⟨i, hi, e, -⟩ | ⟨m, e, rfl⟩)
+      · exact absurd (numeral_injective e) (by omega)
+      · rw [Nat.add_left_cancel (numeral_injective e)]
+    · rintro rfl
+      exact .inr ⟨n, rfl, rfl⟩
+  rcases inT_nat_iff.mp ht with ⟨c, rfl⟩ | ⟨c, y, -, rfl⟩
+  · exact ⟨k, c, .inl fun n z => by rw [key, subst_numeral]⟩
+  · refine ⟨k, c, .inr fun n z => ?_⟩
+    rw [key, subst_succIter]
+    show z = succIter c (numeral n) ↔ _
+    rw [succIter_numeral]
 
 end TranscendentalSyntax.MLL.CaseTyped.Naturals

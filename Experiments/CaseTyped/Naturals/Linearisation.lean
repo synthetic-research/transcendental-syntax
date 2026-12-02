@@ -36,9 +36,10 @@ l. 188, the term lemma ("terms over N-sorted variables that agree on every close
 equal. At N positions, s^a(x) and s^b(y) are separated by some instance"); VIK report l. 19 and
 §1.1, ll. 53–69 (Lemma L's five steps), and l. 104 ("Step 4, the term lemma: a guard's instances are
 arbitrary ground substitutions of its variables, so repeated variables do no harm"); IF report
-§1.3, ll. 182–188 (the Ramsey step), and l. 193 ("IK's Lemma L is a corollary"). Read-only in the
-Gate 0 notes (reports/IK-final-report.md, reports/VIK-final-report.md,
-reports/IF-final-report.md).
+§1.3, ll. 182–188 (the Ramsey step), and l. 193 ("IK's Lemma L is a corollary. If a pattern P of
+an exhaustive disjoint family repeated an infinite-sort variable, the other patterns would realise
+V ∖ ⟦P⟧"), which is the proof here. Read-only in the Gate 0 notes (reports/IK-final-report.md,
+reports/VIK-final-report.md, reports/IF-final-report.md).
 
 **What is not claimed.**
 - IK's own proof of Lemma L, by large coordinates (IK report ll. 290–295): the proof here is IF's

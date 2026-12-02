@@ -90,6 +90,7 @@ import Experiments.CaseTyped.Naturals.Presentations
 import Experiments.CaseTyped.Naturals.UnaryArrows
 import Experiments.CaseTyped.Naturals.Parity
 import Experiments.CaseTyped.Naturals.PM
+import Experiments.CaseTyped.Naturals.PMCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

@@ -6,7 +6,7 @@ import Experiments.CaseTyped.Realisation
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module reads a case-defined arrow as the sources write it,
-`{[+i(π_k), −o(t_k)]}` (IK report l. 26), a finite list of cells `(Γ_k, π_k, t_k)`: a sort context,
+`{[+i(π_k), −o(t_k)]}` (IK report l. 27), a finite list of cells `(Γ_k, π_k, t_k)`: a sort context,
 a guard and an output; and, back, a list of cells as an arrow. P3's third proof wave reads arrows
 through it: A2 (`arrowsOutOfNat`, in `CaseTyped.Naturals.UnaryArrows`) and K2's image
 (`pmAdequacy`, in `CaseTyped.Naturals.PM`), whose target `IsPMFunction` is stated on such cells.
@@ -41,10 +41,10 @@ Nothing here is special to N: every statement is over any sort signature.
 - *A list of cells with pairwise non-unifiable, exhaustive guards is a case-defined arrow*
   (`caseArrow_cellSplit`), over a sort signature with a value of each sort: a member by IC6.
 
-**Source contract.** IK report l. 26 ("Arrows A → B are admissible single-leaf constellations
+**Source contract.** IK report l. 27 ("Arrows A → B are admissible single-leaf constellations
 {[+i(π_k), −o(t_k)]} at {i: A, o: B}: typed, determinate (vars(t_k) ⊆ vars(π_k)), with pairwise
 non-unifiable guards"), l. 79 (PM's presentations, "a finite partition of V_A into instance sets of
-linear patterns, with output terms over each pattern's variables") and §1.5, l. 302 ("a PM
+linear patterns, with output terms over each pattern's variables") and §1.5, l. 304 ("a PM
 presentation is admissible and exhaustive, hence a member (A1)"); DT report ll. 14–15 (`R_f`,
 "R_f(c) = ⟦t_kρ⟧ for the unique k with c = π_kρ"). Read-only in the Gate 0 notes
 (reports/IK-final-report.md, reports/DT-final-report.md).
@@ -108,7 +108,7 @@ section Cells
 variable {S : SortSignature} {L : Location S} {i o : StableSite}
   {f : RawConstellation signature} {k : Nat} {c : SortCtx S × Term signature × Term signature}
 
-/-- **`c` is a cell of the star `k` of `f`** (support; ledger S0.sequent; IK report l. 26, an
+/-- **`c` is a cell of the star `k` of `f`** (support; ledger S0.sequent; IK report l. 27, an
 arrow as `{[+i(π_k), −o(t_k)]}`): its guard `c.2.1` is the payload of a `+` ray of the star at `i`,
 its output `c.2.2` that of a `−` ray at `o`, and its context `c.1` a sort context that types the
 star at `L`, cut down to the star's variables. -/
@@ -202,7 +202,7 @@ theorem IsCellOf.arrowRel (h : IsCellOf L i o f k c) {σ : Nat → Term signatur
     rfl, rfl⟩
 
 /-- **In a determinate arrow, a cell's context sorts only variables of its guard** (support; ledger
-S0.sequent; IK report l. 26, "determinate (vars(t_k) ⊆ vars(π_k))"): a sorted variable of the
+S0.sequent; IK report l. 27, "determinate (vars(t_k) ⊆ vars(π_k))"): a sorted variable of the
 context is a variable of the star, which determinacy puts in the input payload. -/
 theorem IsCellOf.hasVar_guard {Θ : Placement} (hf : ArrowShape i o f) (hdet : Determinate L Θ f)
     (hin : ∀ ℓ, InputSite Θ ℓ → ℓ = i) (h : IsCellOf L i o f k c) {x : Nat}
@@ -330,7 +330,7 @@ end CellLists
 /-! ## A case-defined arrow is presented by cells -/
 
 /-- **A case-defined arrow `A → B` is presented by cells** (generated; ledger G3.PM, given S0.*;
-IK report l. 26, "Arrows A → B are admissible single-leaf constellations {[+i(π_k), −o(t_k)]} …
+IK report l. 27, "Arrows A → B are admissible single-leaf constellations {[+i(π_k), −o(t_k)]} …
 typed, determinate (vars(t_k) ⊆ vars(π_k)), with pairwise non-unifiable guards"; DT report
 ll. 14–15, `R_f`): over a sort signature with a value `d s` of each sort, a finite list of cells
 `(Γ, π, t)`, with `π ∈ T_A` and `t ∈ T_B` under `Γ`, `Γ` sorting only variables of `π`, the guards
@@ -377,7 +377,7 @@ section Split
 variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
   {A B : CaseSort S.Base} {cells : List (SortCtx S × Term signature × Term signature)}
 
-/-- **The split of a list of cells** (support; ledger S0.sequent; IK report l. 26, an arrow as
+/-- **The split of a list of cells** (support; ledger S0.sequent; IK report l. 27, an arrow as
 `{[+i(π_k), −o(t_k)]}`): the star `[+i(π), −o(t)]` of each cell `(Γ, π, t)`, at the arrows' input
 `(0, [])` and output `(1, [])`, with no pad, in the list's order. -/
 def cellSplit (cells : List (SortCtx S × Term signature × Term signature)) :
@@ -597,8 +597,8 @@ theorem arrowRel_cellSplit_iff {d : CaseSort S.Base → Term signature}
       ⟨1, Nat.one_lt_two⟩, c.2.1, c.2.2, rfl, rfl, σ, hσ, rfl, rfl⟩
 
 /-- **A list of cells with pairwise non-unifiable, exhaustive guards is a case-defined arrow**
-(generated; ledger G3.PM, given S0.*; IK report §1.5, l. 302, "a PM presentation is admissible and
-exhaustive, hence a member (A1)"; IK report l. 26): over a sort signature with a value `d s` of
+(generated; ledger G3.PM, given S0.*; IK report §1.5, l. 304, "a PM presentation is admissible and
+exhaustive, hence a member (A1)"; IK report l. 27): over a sort signature with a value `d s` of
 each sort, if each cell has its guard in `T_A` and its output in `T_B` under its context, the
 output over the guard's variables, and the guards are pairwise non-unifiable and exhaustive at
 `A`, then the split of the cells is a case-defined arrow `A → B`: R_c-shaped

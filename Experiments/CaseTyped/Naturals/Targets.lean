@@ -1389,7 +1389,8 @@ def additionGraph (x y : Term signature) : Prop :=
 /-- **PM is not full in Set** (fixture; ledger G3.PM; IK report l. 82 and l. 307: "Parity, 2n,
 ⌊n/2⌋ and m + n are not in it"; IK report §1.5, k2_adequacy, and the folds of k5_recursion (2),
 "none of the folds is finitely patterned on [0, 300]"; VIK report l. 220): parity, doubling, halving
-and addition are no functions of PM. -/
+and addition are no functions of PM. The first three are proved, each apart, in
+`CaseTyped.Naturals.PMCalibration`; addition is not, so the fixture stays stated. -/
 def fixtureNotPM : Prop :=
   ¬ IsPMFunction sortNat sortTwo parityGraph ∧ ¬ IsPMFunction sortNat sortNat doublingGraph ∧
     ¬ IsPMFunction sortNat sortNat halvingGraph ∧

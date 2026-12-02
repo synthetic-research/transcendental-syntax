@@ -105,7 +105,7 @@ theorem isUnaryNormalForm_of_functionalMember {κ : Nat → Option (CaseSort nat
 /-! ## A2's shape at `2` is eventually constant -/
 
 /-- **A term of `T_2` over one variable of sort `N` is closed** (support; ledger S0.sorts; IK report
-l. 410, "its tail output cannot mention x"): it is `a = inl ⋆` or `b = inr ⋆`, a variable of sort
+l. 411, "its tail output cannot mention x"): it is `a = inl ⋆` or `b = inr ⋆`, a variable of sort
 `N` being at no position of `2 = 1 + 1`. -/
 theorem eq_valueA_or_valueB_of_tail {Γ : SortCtx natSignature} (hΓ : Γ 0 = some sortNat)
     {t : Term signature} (ht : InT natSignature Γ sortTwo t) (hvars : ∀ x, t.HasVar x → x = 0) :
@@ -123,7 +123,7 @@ theorem eq_valueA_or_valueB_of_tail {Γ : SortCtx natSignature} (hΓ : Γ 0 = so
     · exact .inr rfl
 
 /-- **A relation of A2's shape into `2` is eventually constant** (support; ledger G3.PM; IK report
-l. 196, "M(N, F), for F finite: the eventually constant maps", at `F = 2`, and l. 405, "h̄ is
+l. 197, "M(N, F), for F finite: the eventually constant maps", at `F = 2`, and l. 407, "h̄ is
 eventually constant (A2)"): from some `k` on it holds exactly at one closed value of `2`, the
 tail's term, which is closed (`eq_valueA_or_valueB_of_tail`). -/
 theorem IsUnaryNormalForm.eventuallyConstant_two {R : Term signature → Term signature → Prop}
@@ -158,7 +158,7 @@ theorem parityGraph_functional {x y y' : Term signature} (h : parityGraph x y)
   obtain ⟨n', e, rfl⟩ := h'
   rw [numeral_injective e]
 
-/-- **Parity's graph has not A2's shape** (support; ledger G3.noinit; IK report l. 405, "h̄ is
+/-- **Parity's graph has not A2's shape** (support; ledger G3.noinit; IK report l. 407, "h̄ is
 parity. But h̄ is eventually constant (A2). Contradiction"): a relation of that shape into `2` is
 constant from some `k` on, and parity differs at `k` and `k + 1`. -/
 theorem not_isUnaryNormalForm_parityGraph : ¬ IsUnaryNormalForm sortTwo parityGraph := by
