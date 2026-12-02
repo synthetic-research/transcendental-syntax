@@ -51,6 +51,10 @@ by vacuity.
   their composites have one relation, and every composite of `f` then `M_a` has two occurrences,
   keyed `(0, 0)` and `(0, 1)` by #503's pair bijection, each relating `⋆` to `⋆`, against one, keyed
   `(0, 0)`, for `M_b`. So the repair is by relation, and keeps no occurrence key.
+- *The graph criterion counts outputs, not classes* (`contextObservations_ctxRepeat`): the graph
+  probe at `(a, ⋆)` has two anchored classes against `M_a` and one against `M_b`, and both are
+  reachably functional along `f`: the observational reading of reachable functionality allows
+  duplicates at one output.
 
 **Source contract.**
 - The review of #516, item 3: "constant context followed by calFreshOutput at 2→1 with a fresh
@@ -121,11 +125,11 @@ set is open, and the two fixtures decide two cases only. No Gate 0 definition, n
 `CaseTyped.Composition`, IC6, D1-a and D1-b: `contextRepair_ctxRepeat`,
 `contextRepair_ctxTwoOutputs`, `contextRepair_ctxAntiFibre`, `contextRepair_ctxFullFibre`,
 `composite_ctxConstInl_calFreshOutput_star`, `contextRepair_ctxFreshOne`,
-`contextRepair_ctxTwiceB` and `contextRepair_ctxRepeat_occurrences`. The data and the relational
-facts use none: `ctxUnitTable`,
-`rowTable_perStarArrow`, `arrowRel_rowTable_iff`, `admitsInput_rowTable_iff`, `ctxTwoOutputs`,
-`ctxAntiFibre`, `ctxFullFibre`, `ctxTwoOutputs_arrowRel`, `ctxTwoOutputs_compositeRel` and
-`ctxAntiFibre_not_realisable`.
+`contextRepair_ctxTwiceB` and `contextRepair_ctxRepeat_occurrences`; and by
+`contextObservations_ctxRepeat`, through #516's fixture and the anchored graph probes. The data and
+the relational facts use none: `ctxUnitTable`, `rowTable_perStarArrow`, `arrowRel_rowTable_iff`,
+`admitsInput_rowTable_iff`, `ctxTwoOutputs`, `ctxAntiFibre`, `ctxFullFibre`,
+`ctxTwoOutputs_arrowRel`, `ctxTwoOutputs_compositeRel` and `ctxAntiFibre_not_realisable`.
 
 **Ledger** (plan §4). Scope: base. Calibration: the data `ctxUnitTable` (G1.cmor), `ctxTwoOutputs`,
 `ctxAntiFibre` and `ctxFullFibre` (G1.rel); the fixture theorems `contextRepair_ctxRepeat` (G1.D4,
@@ -133,9 +137,10 @@ given S0.*, S1.wire, L.hMGU), `contextRepair_ctxTwoOutputs` (G1.comp, given S0.*
 `ctxAntiFibre_not_realisable` (G1.rel, given S0.*), `contextRepair_ctxAntiFibre` and
 `contextRepair_ctxFullFibre` (G1.rel, given S0.*, S1.wire, L.hMGU),
 `composite_ctxConstInl_calFreshOutput_star` (G1.comp, given S0.*, S1.wire),
-`contextRepair_ctxFreshOne` and `contextRepair_ctxTwiceB` (G1.D4, given S0.*, S1.wire, L.hMGU), and
-`contextRepair_ctxRepeat_occurrences` (G1.comp, given S0.*, S1.wire, L.hMGU); with the HD4 record,
-and HD3's for `f`. Support: the lemmas on tables of closed rows and on `ctxTwoOutputs`' relation
+`contextRepair_ctxFreshOne` and `contextRepair_ctxTwiceB` (G1.D4, given S0.*, S1.wire, L.hMGU),
+`contextRepair_ctxRepeat_occurrences` (G1.comp, given S0.*, S1.wire, L.hMGU), and
+`contextObservations_ctxRepeat` (G1.rel, given S0.*); with the HD4 record, and HD3's for `f`.
+Support: the lemmas on tables of closed rows and on `ctxTwoOutputs`' relation
 (S0.sequent). Four helpers are private: the rows of `ctxTwoOutputs`, and the solvable pairs of `f`
 then a ground split, then `M_a`, then `M_b`. Supplied here: nothing. Generated here: nothing.
 
@@ -146,25 +151,27 @@ then a ground split, then `M_a`, then `M_b`. Supplied here: nothing. Generated h
 (`contextDeterminacy_ctxRepeat`); `CaseTyped.CutDischarge`, for #504's tables (`rowTable`,
 `rowTable_apply`, `occurs_rowTable`, `plainArrowShape_rowTable`); and
 `CaseTyped.PerStarCalibration`, for the relation of a closed ground star
-(`starJointRel_groundStar_iff`). Through them `CaseTyped.ContextCompositionCalibration`
-(`groundSplit_two_one_perStarArrow`, `classCount_eq_length`), `CaseTyped.ContextCalibration`
-(`ctxRepeatA`, `ctxRepeatB`, `inl_unit_ne_inr_unit`), `CaseTyped.ContextSpecializationCalibration`
-(`ctxConstInl`, `ctxConstInl_arrowRel`, `ctxConstInl_caseArrow`),
-`CaseTyped.CompositionCalibration` (`calFreshOutput`, `calFreshOutput_rcShaped`,
-`calFreshOutput_arrowSequent`, `calFreshOutput_arrowRel`, `genValues_two`),
-`CaseTyped.Realisation` (`realPlusPartialMap_arrowRel`, `Fixtures.fixtureAntiDiagonal_holds`,
-`rayTyped_groundStar`), `CaseTyped.Members` (`rcShaped_of_arrowSequent`,
-`arrowSequent_of_equivC`), `CaseTyped.ContextComposition` (`composite_admitsInput_count`,
-`contextComposition`, `admitsInput_unique_of_rcShaped`), `CaseTyped.ContextDeterminacy`
-(`composite_caseArrow_freshNormal`,
-`composite_equivC_caseArrow_iff`), `CaseTyped.Composition` (`composite_line`,
-`composite_solves_iff`, `composite_outputStar_payloads`, `composite_perStarArrows`,
-`SolvablePair`),
-`CaseTyped.ChainExecutions` (`LinkDiagram.exists_eq_subst_solutionAt`), `CaseTyped.CopyLaw`
-(`exists_var_of_subst_eq_var`) and `CaseTyped.AnchoredProbes`
-(`exists_starJointRel_of_admitsInput`). The fixtures `ctxTwiceB`, with #510's
-`contextComposition_ctxTwiceB`, come through `CaseTyped.ContextCompositionCalibration`. It is
-a calibration module: it imports `CaseTyped.ContextDeterminacyCalibration` and
+(`starJointRel_groundStar_iff`). Through them:
+- the calibration modules `CaseTyped.ContextCompositionCalibration`
+  (`groundSplit_two_one_perStarArrow`, `classCount_eq_length`, `contextComposition_ctxTwiceB`),
+  `CaseTyped.ContextCalibration` (`ctxRepeatA`, `ctxRepeatB`, `ctxTwiceB`,
+  `typed_groundSplit_two_one`, `inl_unit_ne_inr_unit`),
+  `CaseTyped.ContextSpecializationCalibration` (`ctxConstInl`, `ctxConstInl_arrowRel`,
+  `ctxConstInl_caseArrow`) and `CaseTyped.CompositionCalibration` (`calFreshOutput`,
+  `calFreshOutput_rcShaped`, `calFreshOutput_arrowSequent`, `calFreshOutput_arrowRel`,
+  `genValues_two`);
+- `CaseTyped.Realisation` (`realPlusPartialMap_arrowRel`, `Fixtures.fixtureAntiDiagonal_holds`,
+  `rayTyped_groundStar`), `CaseTyped.Members` (`rcShaped_of_arrowSequent`,
+  `arrowSequent_of_equivC`), `CaseTyped.ContextComposition` (`composite_admitsInput_count`,
+  `contextComposition`, `admitsInput_unique_of_rcShaped`), `CaseTyped.ContextDeterminacy`
+  (`composite_caseArrow_freshNormal`, `composite_equivC_caseArrow_iff`), `CaseTyped.Composition`
+  (`composite_line`, `composite_solves_iff`, `composite_outputStar_payloads`,
+  `composite_perStarArrows`, `SolvablePair`), `CaseTyped.ChainExecutions`
+  (`LinkDiagram.exists_eq_subst_solutionAt`), `CaseTyped.CopyLaw` (`exists_var_of_subst_eq_var`)
+  and `CaseTyped.AnchoredProbes` (`exists_starJointRel_of_admitsInput`,
+  `GraphAnchoredClassCount`, `anchoredGraphProbe_count`).
+
+It is a calibration module: it imports `CaseTyped.ContextDeterminacyCalibration` and
 `CaseTyped.PerStarCalibration` to reuse their fixtures and lemmas, as the brief of this step
 allows, and no other calibration module directly; no module imports it.
 -/
@@ -1190,5 +1197,109 @@ theorem contextRepair_ctxRepeat_occurrences (hg : κ g = some .one)
     fun h => hnokA (hiffA.mp h), hiffB.mpr hokB⟩
 
 end Forgets
+
+/-! ## The graph criterion counts outputs, not classes
+
+The review of #516, item 6: "at-most-one distinct output z with an anchored graph witness (not
+at-most-one graph class: duplicates at the same z are allowed)". `M_a` has two anchored graph
+classes at its one output, and is reachably functional. -/
+
+section Observed
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+
+/-- **`M_a` at `(a, ⋆)`: two anchored graph classes at one output, and reachably functional**
+(calibration; ledger G1.rel, given S0.*; the review of #516, item 6: "not at-most-one graph class:
+duplicates at the same z are allowed"; HD4b, issuecomment-7327782545, l. 15: "two duplicate closed
+stars give two input matches but one output value"). At `2 → 1`, the graph probe
+`[−i(a)] ⊎ [+o(⋆)]` has exactly two anchored classes against `M_a = {a → ⋆, a → ⋆, b → ⋆}`
+(`ctxRepeatA`), one through each star at `a`, and exactly one against
+`M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`) (`anchoredGraphProbe_count`). Along `f`
+(`ctxConstInl`) both are reachably functional: at the one closed input `⋆`, the one output `⋆` has
+a witness, so at most one distinct output has (`reachablyFunctional_iff_graphAnchored`). So the
+graph criterion of reachable functionality counts the outputs that have a witness, not the
+witnesses: it holds of `M_a` with two classes at one output. Branch uniqueness is the other
+criterion, #514's flat probe, which has two classes of complete paths for `M_a` and one for `M_b`
+(`flatProbe_ctxRepeat`, in `CaseTyped.ContextNaturalityCalibration`): `ContextOK f M_a` fails and
+`ContextOK f M_b` holds. -/
+theorem contextObservations_ctxRepeat (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
+    (hb : κ b = some .one) :
+    (∀ n, GraphAnchoredClassCount (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxRepeatA
+        (inlTerm unitTerm) unitTerm n ↔ n = 2) ∧
+      (∀ n, GraphAnchoredClassCount (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxRepeatB
+        (inlTerm unitTerm) unitTerm n ↔ n = 1) ∧
+      ReachablyFunctional κ g a b ctxConstInl ctxRepeatA ∧
+      ReachablyFunctional κ g a b ctxConstInl ctxRepeatB ∧
+      ¬ ContextOK κ g a b ctxConstInl ctxRepeatA ∧ ContextOK κ g a b ctxConstInl ctxRepeatB := by
+  obtain ⟨-, -, hrfA, hnokA, hrfB, hokB, -⟩ := contextDeterminacy_ctxRepeat hg ha hb
+  have hi : (arrowLocation κ a b).CaseTypedAt (rootSite 0) Fixtures.two :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  have ho : (arrowLocation κ a b).CaseTypedAt (rootSite 1) .one :=
+    ⟨arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output.trans hb⟩
+  have hTA : Typed genSignature (arrowLocation κ a b) ctxRepeatA :=
+    typed_groundSplit_two_one ha hb (by simp)
+  have hTB : Typed genSignature (arrowLocation κ a b) ctxRepeatB :=
+    typed_groundSplit_two_one ha hb (by simp)
+  have hMA : ArrowShape (rootSite 0) (rootSite 1) ctxRepeatA := arrowShape_groundSplit
+  have hMB : ArrowShape (rootSite 0) (rootSite 1) ctxRepeatB := arrowShape_groundSplit
+  have hl : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  have hr : IsValue genSignature Fixtures.two (inrTerm unitTerm) := .inr .unit
+  -- the stars of a split with the output `⋆` that realise `(a, ⋆)`: those with the guard `a`
+  have hreal : ∀ {l : List (Term signature)}, (∀ c ∈ l, IsValue genSignature Fixtures.two c) →
+      ∀ k, (∃ s, groundSplit l (fun _ => unitTerm) k = some s ∧
+        StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1] s
+          (pairValues (inlTerm unitTerm) unitTerm)) ↔ l[k]? = some (inlTerm unitTerm) := by
+    intro l hlv k
+    constructor
+    · rintro ⟨s, hs, hsj⟩
+      obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+      rw [((starJointRel_groundStar_iff ha hb (hlv c (List.mem_of_getElem? hc)) .unit _ _).mp
+        hsj).1]
+      exact hc
+    · intro hk
+      exact ⟨_, groundSplit_eq_some.mpr ⟨_, hk, rfl⟩,
+        (starJointRel_groundStar_iff ha hb hl .unit _ _).mpr ⟨rfl, rfl⟩⟩
+  have hkA : ∀ k, k ∈ [0, 1] ↔
+      [inlTerm unitTerm, inlTerm unitTerm, inrTerm unitTerm][k]? = some (inlTerm unitTerm) :=
+    fun k => by
+      match k with
+      | 0 => exact ⟨fun _ => rfl, fun _ => by decide⟩
+      | 1 => exact ⟨fun _ => rfl, fun _ => by decide⟩
+      | 2 => exact ⟨fun h => absurd h (by decide),
+          fun h => absurd (Option.some.inj h).symm inl_unit_ne_inr_unit⟩
+      | k + 3 => exact ⟨fun h => by
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+          omega, fun h => by simp at h⟩
+  have hkB : ∀ k, k ∈ [0] ↔
+      [inlTerm unitTerm, inrTerm unitTerm, inrTerm unitTerm][k]? = some (inlTerm unitTerm) :=
+    fun k => by
+      match k with
+      | 0 => exact ⟨fun _ => rfl, fun _ => by decide⟩
+      | 1 => exact ⟨fun h => absurd h (by decide),
+          fun h => absurd (Option.some.inj h).symm inl_unit_ne_inr_unit⟩
+      | 2 => exact ⟨fun h => absurd h (by decide),
+          fun h => absurd (Option.some.inj h).symm inl_unit_ne_inr_unit⟩
+      | k + 3 => exact ⟨fun h => by
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+          omega, fun h => by simp at h⟩
+  have hlA : ∀ c ∈ [inlTerm unitTerm, inlTerm unitTerm, inrTerm unitTerm],
+      IsValue genSignature Fixtures.two c := fun c hc => by
+    have hc' : c = inlTerm unitTerm ∨ c = inrTerm unitTerm := by simpa using hc
+    rcases hc' with rfl | rfl
+    · exact hl
+    · exact hr
+  have hlB : ∀ c ∈ [inlTerm unitTerm, inrTerm unitTerm, inrTerm unitTerm],
+      IsValue genSignature Fixtures.two c := fun c hc => by
+    have hc' : c = inlTerm unitTerm ∨ c = inrTerm unitTerm := by simpa using hc
+    rcases hc' with rfl | rfl
+    · exact hl
+    · exact hr
+  exact ⟨fun n => anchoredGraphProbe_count SortOracle.gen rootSite_zero_ne_one hi ho hMA hTA hl
+      .unit (ks := [0, 1]) (by decide) (fun k => (hkA k).trans (hreal hlA k).symm) n,
+    fun n => anchoredGraphProbe_count SortOracle.gen rootSite_zero_ne_one hi ho hMB hTB hl .unit
+      (ks := [0]) (by decide) (fun k => (hkB k).trans (hreal hlB k).symm) n,
+    hrfA, hrfB, hnokA, hokB⟩
+
+end Observed
 
 end TranscendentalSyntax.MLL.CaseTyped

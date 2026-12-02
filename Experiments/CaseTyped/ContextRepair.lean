@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.ArrowCategory
 import Experiments.CaseTyped.ContextDeterminacy
+import Experiments.CaseTyped.ContextProbe
 
 /-!
 # R_c⁺: the extensional repair of a context, apart from branch uniqueness
@@ -63,6 +64,14 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
   realise each fibre. The calibration decides two contexts with a total, non-functional relation:
   one whose fibre is #495's anti-diagonal, which no R_c-shaped arrow realises, and one whose fibre
   a variable realises.
+- *The observational readings* (`reachablyFunctional_iff_graphAnchored`,
+  `reachablyTotal_iff_graphAnchored`, `contextObservations`), for a per-star arrow `M`:
+  `ReachablyFunctional p M` iff at each closed value of `Γ` at most one distinct output has an
+  anchored witness in HD4b's graph probes of `M` at the input that `p` reaches, and
+  `ReachablyTotal p M` iff some output has one, through #510's bridge from an anchored graph
+  diagram to `R_M` (`exists_graphAnchoredAt_iff_arrowRel`). The first counts distinct outputs, not
+  witnesses: duplicates at one output are allowed. Stated beside #514's count of complete flat
+  paths, which reads `ContextOK`; the criteria stay separate.
 
 **Source contract.**
 - The review of #516, item 6: "Next: separate the two repairs (HD4e/f, #510 P3). Define reachable
@@ -96,6 +105,10 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
 - That `ReachablyTotal` or `ReachablyFunctional` is a test, a pole, a typing judgement or an
   internal contextual judgement; dependent formation, comprehension, or descent of dependent types.
   No closure of C3 or B1.5.
+- That an observational reading is `P_sh`, a test or a new pole: each is a statement about which
+  diagrams of an existing probe exist. Nor a single flat probe for the outputs: the witnesses are
+  graph probes of `M` at the reached input, and #514's flat probe with an output point added is
+  not built.
 - No definition of Gate 0 (`P_sh`, `RcShaped`, `H3_c`, `≃_c`, `IsExecution`, `CompositeExecution`),
   no `CaseArrow`, no `ContextOK`, no `ReachablyFunctional`, no target and no existing statement is
   changed.
@@ -115,6 +128,10 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
 - *The ground table* is `CaseTyped.Realisation`'s `groundSplit` over `genValues Γ`, with a map of
   terms for its outputs, as `CaseTyped.ArrowCategory` realises a function (#498): `Γ`'s closed
   values in `genValues`' order, one closed star each.
+- *"An anchored graph witness"* at `(y, z)` is a correct saturated diagram of
+  `M ⊎ ([−i(y)] ⊎ [+o(z)])` anchored at both probes through a star of `M`
+  (`LinkDiagram.GraphAnchoredAt`), the review's "anchored graph witness". The input `y` is one
+  that `p` relates to `γ`, read off `R_p`, as `ContextOK` reads it.
 
 **Choice.** `Classical.choice` is used by `reachablyTotal_iff_forall_reached` and
 `reachablyTotal_of_contextOK`, through IC6 (the totality of `R_p`); by
@@ -123,15 +140,19 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
 (`composite_perStarArrows`), #510, #516 and D1-b; and by `caseArrow_groundSplit_reachable`,
 `exists_caseArrow_groundSplit_reachable` and `exists_caseArrow_compositeRel_iff`, through IC6 (the
 ground table's membership, and `R_f`'s totality) and #498's finite choice of the table's outputs;
-and by `exists_member_compositeRel_iff`, through D1-a, IC6 and D1-c's realisation
-(`memberClasses_correspond`). `ReachablyTotal` uses none.
+by `exists_member_compositeRel_iff`, through D1-a, IC6 and D1-c's realisation
+(`memberClasses_correspond`); and by `reachablyFunctional_iff_graphAnchored`,
+`reachablyTotal_iff_graphAnchored` and `contextObservations`, through the anchored graph probes
+(`exists_graphAnchoredAt_iff_arrowRel`) and #514's flat probe. `ReachablyTotal` uses none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `composite_exhaustiveAt_iff_reachablyTotal` and
 `composite_totalFunction_iff_reachable` (G1.comp, given S0.*, S1.wire);
 `caseArrow_groundSplit_reachable`, `exists_caseArrow_groundSplit_reachable` and
 `exists_caseArrow_compositeRel_iff` (G1.cmor, given S0.*); `composite_equivC_repair_iff_contextOK`
-(G1.D4, given S0.*, S1.wire); `extensionalRepair` (G1.D4, given S0.*, S1.wire, L.hMGU); and
-`exists_member_compositeRel_iff` (G1.rel, given S0.*); with the HD4 record. Support:
+(G1.D4, given S0.*, S1.wire); `extensionalRepair` (G1.D4, given S0.*, S1.wire, L.hMGU);
+`exists_member_compositeRel_iff`, `reachablyFunctional_iff_graphAnchored` and
+`reachablyTotal_iff_graphAnchored` (G1.rel, given S0.*); and `contextObservations` (G1.rel, given
+S0.*, S1.wire); with the HD4 record. Support:
 `ReachablyTotal`, `reachablyTotal_iff_forall_reached` and `reachablyTotal_of_contextOK`
 (S0.sequent, with the HD4 record). Supplied here: nothing.
 
@@ -139,10 +160,12 @@ and by `exists_member_compositeRel_iff`, through D1-a, IC6 and D1-c's realisatio
 `composite_functional_iff_reachablyFunctional`, `composite_equivC_caseArrow_iff`);
 `CaseTyped.ArrowCategory`, for #498's realisation of a function as a ground table
 (`caseArrow_groundSplit_values`, `exists_fun_of_forall_mem`, `caseArrow_arrowTyping_iff`,
-`arrowLocation_arrowTyping`). Through them `CaseTyped.ContextComposition` (#510:
-`composite_rcShaped_exhaustive_iff_contextOK`, `contextComposition`),
-`CaseTyped.ContextSpecialization` (`ContextOK`), `CaseTyped.AnchoredProbes`
-(`exists_starJointRel_of_admitsInput`), `CaseTyped.Composition` (`composite_perStarArrows`),
+`arrowLocation_arrowTyping`); `CaseTyped.ContextProbe`, for #514's flat probe
+(`FlatAnchoredClassCount`, `contextOK_iff_flatAnchoredClassCount`). Through them
+`CaseTyped.ContextComposition` (#510: `composite_rcShaped_exhaustive_iff_contextOK`,
+`contextComposition`), `CaseTyped.ContextSpecialization` (`ContextOK`), `CaseTyped.AnchoredProbes`
+(`exists_starJointRel_of_admitsInput`, `LinkDiagram.GraphAnchoredAt`,
+`exists_graphAnchoredAt_iff_arrowRel`), `CaseTyped.Composition` (`composite_perStarArrows`),
 `CaseTyped.Members` (`memberClasses_correspond`, `rcShaped_of_arrowSequent`),
 `CaseTyped.Realisation` (`groundSplit`, `RealPlusPartialMap`), `CaseTyped.CoPoints` (`genValue`,
 `isValue_genValue`), `CaseTyped.DeterminacyCriterion` (`caseArrow_functional`,
@@ -553,5 +576,154 @@ theorem exists_member_compositeRel_iff (hg : κ g = some G) (ha : κ a = some A)
     exact ⟨f, rcShaped_of_arrowSequent hg hb hmem, hmem, hrel⟩
 
 end Fibres
+
+/-! ## The observational readings, beside #514's flat probe
+
+The review of #516, item 6: "A further observation theorem could read reachable functionality via
+at-most-one distinct output z with an anchored graph witness (not at-most-one graph class:
+duplicates at the same z are allowed); combine with #514's flat input-path count. Keep both
+observational criteria separate, not PSh or a new pole." The witness is HD4b's graph probe of `M`
+at the input that `p` reaches (`LinkDiagram.GraphAnchoredAt`, #502), bridged to `R_M` by #510's
+count API (`exists_graphAnchoredAt_iff_arrowRel`). Branch uniqueness stays #514's count of complete
+flat paths. Neither is shown to be `P_sh`, a test or a pole. -/
+
+section Observation
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+
+/-- **Reachable functionality through graph probes: at each closed input, at most one distinct
+output has an anchored graph witness** (generated; ledger G1.rel, given S0.*; the review of #516,
+item 6: "read reachable functionality via at-most-one distinct output z with an anchored graph
+witness (not at-most-one graph class: duplicates at the same z are allowed)"; HD4b,
+issuecomment-7327782545, l. 11, `G_M(x, y)`): for a case-defined `p : Γ → A` and a per-star arrow
+`M : A → B`, `ReachablyFunctional p M` iff for every closed value `γ` of `Γ` and closed values `z`
+and `z'` of `B`, if `M ⊎ ([−i(y)] ⊎ [+o(z)])` and `M ⊎ ([−i(y')] ⊎ [+o(z')])` each have a correct
+saturated diagram anchored at both probes through a star of `M`, at inputs `y` and `y'` that `p`
+relates to `γ`, then `z = z'`. A witness at `(y, z)` exists iff `(y, z)` is in `R_M`
+(`exists_graphAnchoredAt_iff_arrowRel`), and `R_p` is functional. The criterion counts the distinct
+outputs that have a witness, not the witnesses: two stars realising one pair give two anchored
+classes at one output and leave it true (the calibration's `M_a`). It is not "at most one graph
+class", and it is not `ContextOK`, which #514 reads off the flat probe's complete paths
+(`contextOK_iff_flatAnchoredClassCount`). Not shown to be `P_sh`, a test or a pole. -/
+theorem reachablyFunctional_iff_graphAnchored (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M) :
+    ReachablyFunctional κ g a b p M ↔
+      ∀ γ, IsValue genSignature G γ → ∀ z z', IsValue genSignature B z →
+        IsValue genSignature B z' →
+        (∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ∃ δ : PairDiagram (arrowLocation κ a b) M (graphProbe (rootSite 0) (rootSite 1) y z),
+            δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt (rootSite 0) (rootSite 1) k) →
+        (∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ∃ δ : PairDiagram (arrowLocation κ a b) M (graphProbe (rootSite 0) (rootSite 1) y z'),
+            δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt (rootSite 0) (rootSite 1) k) →
+        z = z' := by
+  have hi : (arrowLocation κ a b).CaseTypedAt (rootSite 0) A :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  have ho : (arrowLocation κ a b).CaseTypedAt (rootSite 1) B :=
+    ⟨arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output.trans hb⟩
+  have hval : ∀ {γ y : Term signature},
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+        IsValue genSignature G γ ∧ IsValue genSignature A y := fun h =>
+    isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) h
+  have hfun := (caseArrow_functional hg ha hp).2.2
+  constructor
+  · rintro hrf γ - z z' hz hz' ⟨y, hpy, hδ⟩ ⟨y', hpy', hδ'⟩
+    have hyz := (exists_graphAnchoredAt_iff_arrowRel SortOracle.gen rootSite_zero_ne_one hi ho
+      hM.shape hM.typed (hval hpy).2 hz).mp hδ
+    have hyz' := (exists_graphAnchoredAt_iff_arrowRel SortOracle.gen rootSite_zero_ne_one hi ho
+      hM.shape hM.typed (hval hpy').2 hz').mp hδ'
+    rw [hfun γ y' y hpy' hpy] at hyz'
+    exact hrf γ y z z' hpy hyz hyz'
+  · intro h γ y z z' hpy hyz hyz'
+    have hz := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+      (arrowLocation_sortAt_output.trans hb) hyz).2
+    have hz' := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+      (arrowLocation_sortAt_output.trans hb) hyz').2
+    exact h γ (hval hpy).1 z z' hz hz'
+      ⟨y, hpy, (exists_graphAnchoredAt_iff_arrowRel SortOracle.gen rootSite_zero_ne_one hi ho
+        hM.shape hM.typed (hval hpy).2 hz).mpr hyz⟩
+      ⟨y, hpy, (exists_graphAnchoredAt_iff_arrowRel SortOracle.gen rootSite_zero_ne_one hi ho
+        hM.shape hM.typed (hval hpy).2 hz').mpr hyz'⟩
+
+/-- **Reachable totality through graph probes: at each closed input, some output has an anchored
+graph witness** (generated; ledger G1.rel, given S0.*; HD4b, l. 11, `G_M(x, y)`): for `p` at
+`Γ → A` and a per-star arrow `M : A → B`, `ReachablyTotal p M` iff every closed value `γ` of `Γ`
+has a closed value `z` of `B` and an input `y` that `p` relates to `γ` such that
+`M ⊎ ([−i(y)] ⊎ [+o(z)])` has a correct saturated diagram anchored at both probes through a star of
+`M` (`exists_graphAnchoredAt_iff_arrowRel`). Nothing is asked of `p`: its pairs are closed values
+by typing (`isValue_of_arrowRel`). Not shown to be `P_sh`, a test or a pole. -/
+theorem reachablyTotal_iff_graphAnchored (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hM : PerStarArrow κ a b M) :
+    ReachablyTotal κ g a b G p M ↔
+      ∀ γ, IsValue genSignature G γ → ∃ z, IsValue genSignature B z ∧
+        ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ∃ δ : PairDiagram (arrowLocation κ a b) M (graphProbe (rootSite 0) (rootSite 1) y z),
+            δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt (rootSite 0) (rootSite 1) k := by
+  have hi : (arrowLocation κ a b).CaseTypedAt (rootSite 0) A :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  have ho : (arrowLocation κ a b).CaseTypedAt (rootSite 1) B :=
+    ⟨arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output.trans hb⟩
+  refine forall_congr' fun γ => imp_congr_right fun _ => ⟨?_, ?_⟩
+  · rintro ⟨y, z, hpy, hyz⟩
+    have hy := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) hpy).2
+    have hz := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha)
+      (arrowLocation_sortAt_output.trans hb) hyz).2
+    exact ⟨z, hz, y, hpy, (exists_graphAnchoredAt_iff_arrowRel SortOracle.gen
+      rootSite_zero_ne_one hi ho hM.shape hM.typed hy hz).mpr hyz⟩
+  · rintro ⟨z, hz, y, hpy, hδ⟩
+    have hy := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) hpy).2
+    exact ⟨y, z, hpy, (exists_graphAnchoredAt_iff_arrowRel SortOracle.gen rootSite_zero_ne_one
+      hi ho hM.shape hM.typed hy hz).mp hδ⟩
+
+/-- **The observations of a context, side by side** (generated; ledger G1.rel, given S0.*, S1.wire;
+the review of #516, item 6: "combine with #514's flat input-path count. Keep both observational
+criteria separate, not PSh or a new pole"): for a case-defined `p : Γ → A`, a per-star arrow
+`M : A → B` and any relocations of the composite, between generated types,
+- *branch uniqueness, by input paths*: `ContextOK p M` iff at every closed value `γ` of `Γ` the
+  flat probe's complete paths, point – `p`'s star – wire – `M`'s star, form exactly one class
+  (#514, `contextOK_iff_flatAnchoredClassCount`);
+- *output functionality, by distinct outputs*: `ReachablyFunctional p M` iff at every closed `γ`
+  at most one distinct output `z` has an anchored graph witness of `M` at the input that `p`
+  reaches from `γ` (`reachablyFunctional_iff_graphAnchored`);
+- *output totality*: `ReachablyTotal p M` iff at every closed `γ` some output has one
+  (`reachablyTotal_iff_graphAnchored`).
+
+The three are separate criteria on separate diagrams: the first counts classes of complete paths
+of one flat diagram with its output free, the other two ask which outputs have a witness in `M`'s
+graph probes, whatever the number of witnesses. Together they read #516's and this module's
+characterisations: a composite is `≃_c` to a case-defined arrow iff the first two hold, and a
+case-defined arrow has the composite relation iff the last two hold. No flat probe with an output
+point is built, and none of the three is shown to be `P_sh`, a test, a pole or an internal
+judgement. -/
+theorem contextObservations {ρ₀ ρ₁ : SiteRelocation} (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hρ : CompositeRelocations ρ₀ ρ₁) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) :
+    (ContextOK κ g a b p M ↔ ∀ γ, IsValue genSignature G γ →
+        FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ 1) ∧
+      (ReachablyFunctional κ g a b p M ↔
+        ∀ γ, IsValue genSignature G γ → ∀ z z', IsValue genSignature B z →
+          IsValue genSignature B z' →
+          (∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+            ∃ δ : PairDiagram (arrowLocation κ a b) M (graphProbe (rootSite 0) (rootSite 1) y z),
+              δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt (rootSite 0) (rootSite 1) k) →
+          (∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+            ∃ δ : PairDiagram (arrowLocation κ a b) M
+                (graphProbe (rootSite 0) (rootSite 1) y z'),
+              δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt (rootSite 0) (rootSite 1) k) →
+          z = z') ∧
+      (ReachablyTotal κ g a b G p M ↔
+        ∀ γ, IsValue genSignature G γ → ∃ z, IsValue genSignature B z ∧
+          ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+            ∃ δ : PairDiagram (arrowLocation κ a b) M (graphProbe (rootSite 0) (rootSite 1) y z),
+              δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt (rootSite 0) (rootSite 1) k) :=
+  ⟨contextOK_iff_flatAnchoredClassCount hg ha hb hρ hp hM,
+    reachablyFunctional_iff_graphAnchored hg ha hb hp hM,
+    reachablyTotal_iff_graphAnchored hg ha hb hM⟩
+
+end Observation
 
 end TranscendentalSyntax.MLL.CaseTyped
