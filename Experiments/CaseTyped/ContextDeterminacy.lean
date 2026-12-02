@@ -281,8 +281,8 @@ and exhaustive (#510), and its relation `R_M ∘ R_p` is functional
 types (`freshOutputsOneValue_of_functional`) and #492's normal form `E°` (`freshNormal`) is
 R_c-admissible (`rcAdmissible_freshNormal`), with `E`'s relation (`arrowRel_freshNormal_iff`), so
 exhaustive and a member (IC6), and `E ≃_c E°` (`equivC_freshNormal`, D1-b). `E` itself is a
-case-defined arrow only when it is determinate: the normal form replaces the fresh output variables
-of one-value types, which `E` can have. -/
+case-defined arrow only when it is determinate; the normal form replaces its fresh output variables
+of one-value types. -/
 theorem composite_caseArrow_freshNormal (hg : κ g = some G) (ha : κ a = some A)
     (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
     (hMne : ∃ j, (M j).isSome = true) (hok : ContextOK κ g a b p M)
