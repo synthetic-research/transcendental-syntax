@@ -5,7 +5,159 @@ import Experiments.CaseTyped.Targets
 /-!
 # R_c⁺ with N: P3's target statements and the sources' computed cases
 
-(Header written last.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module states, for review before any proof, the targets
+of P3, the naturals extension E-N, in the order of the R_c⁺ Lean plan (issuecomment-7284732686, §3,
+"P3"), and the sources' computed cases at N as fixtures. Every target and every fixture is a
+`def … : Prop`: **nothing is proved here but twelve `rfl` instances** (`…_eq_…At`), and nothing
+here is a hypothesis of any definition. The extension is the scope `naturals`: it imports the base,
+which imports nothing of it.
+
+**The targets, in the plan's P3 order**, each with its ledger item (the synthesis's §4, P3:
+"Kleene's closed form; internal completeness and its exactness theorem; M_c^N ≅ PM; the absence of
+an initial object; Theorem U", 7240184179 l. 74).
+1. *Conservativity, and the base theorems at N by instance.*
+   - `conservativeVerdicts`, `conservativeEquivC` (G3.IC) and `conservativeArrows` (G3.PM): adding N,
+     or lists over 2, changes no pair verdict, no `≃_c` and no member or case-defined arrow at the
+     generated types and R00 sites (IF report ll. 423–439; IK report ll. 443–451).
+   - At every type of `M_c^N`, the base's generated-type targets, each through its statement over a
+     signature (`…At`), whose generated instance is the base target by `rfl`: the co-points
+     `copointsNat`, the members `typeMembersNat` and IC6 `memberIffExhaustiveNat` (G3.IC); D1-a
+     `arrowMembersRcShapedNat`, D1-b `equivCIffRelNat`, the copy law `copyLawNat` with
+     `copyLawExecutionsNat`, and composition `compositionExecutionsNat`, `compositionLemmaANat`,
+     `compositionCongrNat`, `compositionUnitsNat` and `compositionAssocNat` (G3.PM); and IF's IC5,
+     `teruiClosedPoints` (G3.IC). The base's targets for every signature hold at N by instance,
+     with `finiteCtors_nat` and `basesInhabited_nat`: `lemmaB`, `negativeTestRejection`,
+     `exactness`, `dEqualsDc`, `polarGalois`, `pshSymm`, `b18TestFamilies` and
+     `arrowSequentTests`.
+2. *Exactness* (G3.exact): `exactNaturalSorts` (N, N + N, 1 + N, 2 × N and the finite types),
+   `exactListsOverTwo`, and its failure, `notExactNatPair`, witnessed by SC's set
+   (`Fixtures.fixtureDiagonalInClosure`) (IF report ll. 190–192, 357–361).
+3. *The split lemma, Lemma L and Result S*: `splitLemma`, `linearisation`, `separationNat` and the
+   `termLemma` they rest on (G3.PM; IK report ll. 174–190, 288–297), with IF's Lemma R_N,
+   `realisableNat` (G3.IC; IF report l. 142).
+4. *`M_c^N ≅ PM`* (G3.PM): `pmAdequacy` (IK's K2: objects, image and realisation, with PM as
+   `IsPMFunction`; IK report ll. 299–304) and the arrows out of N, `arrowsOutOfNat` (IK's A2,
+   ll. 192–199).
+5. *Kleene's closed form* (G3.Kleene; IF report §1.4, ll. 195–214): `phiFormula`, `phiContinuous`,
+   `phiFoldTransport`, `kleeneStages`, `kleeneClosure`, `kleeneUniquePrefixedPoint`,
+   `kleeneFromGeneric` and `tailCriterion`; for lists over 2, `listsKleeneStages`,
+   `listsKleeneClosure` and `listsKleeneFromGeneric`; and TFa's sum formula at N + N,
+   `sumFormulaNatNat` (G3.IC).
+6. *The structure* (G3.PM; IK's K3 and K4.4, ll. 328–356, 380–382): `foldIsIso`,
+   `isomorphicNatSums`, `notIsomorphicNat`, `productsNat`, `coproductsNat`, `terminalNat`,
+   `distributiveNat`, `displayFibresEventuallyConstant`, and (S-N2)'s well-definedness,
+   `canonicalGridFormWellDefined`; and `noInitialObject` (G3.noinit).
+7. *Parity is no fold* (G3.noinit; IK's K5.1, ll. 404–412): `parityNoMember`.
+8. *`T_fix` and Theorem U's reduction* (G3.U): `tFixVerdict` (IK report ll. 239–243) and
+   `counterMachineReduction` (VIK report ll. 162–176). Both are stated with the base's pole and
+   relations alone, no notion of C1, the cyclic components; their proofs wait for C1.
+9. *The L′ calibrations*, fixtures only: `Fixtures.fixtureChatter` (IF's `T_m`) and
+   `Fixtures.fixtureGenericFailsAtLPrime` (VIF's `C(0, 1)`).
+10. *The exponentials of PM*, a headline result (G3.PM; DG record 7283809000 §4, ll. 297–307,
+    verified by VDG, 7284614656 §6): Proposition S, `pmEvaluationMisses`, and `pmExponentials`:
+    `Y^X` exists in PM iff `X` is finite or `Y` has one closed value.
+
+**The fixtures** (`Naturals.Fixtures`, ledger kind calibration, none proved): SC's diagonal at
+N × N (`fixtureDiagonalInClosure`); parity, doubling, halving and addition outside PM
+(`fixtureNotPM`); `T_fix` against `succ` and `pred` and at the finite types (`fixtureTFix`,
+`fixtureTFixFinite`); a fresh output before `pred`, out of `𝒰_c` (`fixtureFreshThenPred`); IF's
+sparse operator (`fixtureSparseOperator`); and, at `L′`, `T_m` and `C(0, 1)`.
+
+**Source contract.** The P3 reports and records, read-only in the Gate 0 notes
+(reports/IK-final-report.md, reports/VIK-final-report.md, reports/IF-final-report.md,
+reports/VIF-final-report.md; evidence branch `research/c3-judgment-evidence` at 934b2761), the
+records 7238107856 (IK), 7238822093 (VIK), 7238256438 (IF), 7238905935 (VIF) and 7238924693 (the
+P3 synthesis), the P1–P4 synthesis 7240184179 §4, and DG's and VDG's records, 7283809000 and
+7284614656; each target cites its lines.
+
+**Reading choices, where the sources leave room.**
+- *By instance.* A base target stated at the generated types is restated over a signature,
+  verbatim with `S` for `genSignature` (`…At S`), and `rfl` checks that the base target is its
+  generated instance; the N-target is its instance at `natSignature`. No base target changes.
+- *Conservativity* is stated for both P3 signatures, at every location of generated types and R00
+  sites and every assignment of such atoms, as three claims (verdicts, `≃_c`, arrows), the review of
+  #477's separation of conservativity claims. Both sides are R_c⁺ with the same test carriers.
+- *The co-points' `≃_c` clause* (`copointsNat`) is claimed at every type of `M_c^N`: IK classifies
+  the co-points at every type (IK report l. 137), IF proves the two classes at N (l. 83), and the
+  base's argument, η-ref, holds at infinite sorts (VIK report l. 106).
+- *Result S* is stated on R_c-admissible arrows, partial ones included (IK's "possibly partial");
+  it is `equivCIffRelNat` there, by another route (η-refinement and the term lemma).
+- *Shapes on relations.* IK's A2 says "~ps"; a member may carry pads in its arrow stars, which `~ps`
+  counts, so `arrowsOutOfNat` states the relation, which is what the hom-sets need.
+- *PM* is a predicate on relations (`IsPMFunction`), IK's definition with linear patterns; the
+  exponentials are stated in PM, as DG states Proposition S, and reach `M_c^N` through
+  `pmAdequacy` and `separationNat`.
+- *Products* use the base's supplied projections and TFb's joint refinement (`IsJointRefinement`,
+  S1.syntax). *Coproducts* quantify the mediating arrow, since copairing, P1's supplied syntax, is
+  not in the base; the injections and `!` are written out in the statements, as the base's
+  `compositionUnits` writes the identity. *Isomorphisms* (`IsoArrows`) quantify every composite
+  and assume `HMGU`, under which composites exist (`compositionExecutionsNat`).
+- *G3.noinit* holds both IK's "no initial object" (K3, the synthesis's bullet) and "the failure of
+  initiality" (K5, IK record §2), parity being no member's relation. The algebra equation
+  `h ∘ [z, s] ≃_c [a, not] ∘ (1 + h)` needs copairing and `1 + h` as syntax; by Result S it says
+  that `R_h` is parity's graph, which `parityNoMember` refutes for every member.
+- *Theorem U's machine* is a Minsky two-counter machine with states `0, …, halt`, `0` initial and
+  `halt` halting; its states are a sum of copies of `1`, as VIK's `Q̂`; at the halting state `f_M`
+  keeps the configuration and still raises the time counter, which no closed walk reaches but
+  through the reset. VIK's report fixes the arrow's role and the test, not these details.
+- *L′* is a location outside the interface convention: `T_m` has internal links (its `−q` rays face
+  its `+q` ray), so it is no interface test, and the fixtures state the pole `P_sh`, which takes any
+  pair of the pair universe, not `≃_c` or types.
+- *Ledger items.* Conservativity of verdicts and `≃_c` and IF's realisable sets are G3.IC; the
+  arrows, the split lemma, Lemma L, Result S and the structure are G3.PM (IK's K-results); `T_fix`
+  is G3.U, as VIK's Theorem U generalises it.
+
+**Deferred, with the reason.**
+- *Pullbacks with N* (IK's K4.1 and K4.2) and *strict comprehension* (K4.3, the use of S3.grid): they
+  are TS's Theorems 3 and 4 at N, and the base has not stated those yet (plan §3, base
+  follow-ups); "by instance" waits for the base statements.
+- *VIK's repaired decomposition* `E ≅ E_{<K} + N × F`, and the families with no display map
+  (`Fin(n + 1)`, `Fin(2ⁿ)`): consequences of `displayFibresEventuallyConstant`, needing the
+  objects `E_{<K}` and `F`.
+- *N × N's escape criterion* (IF's IC4 (b)) and IC4's other two failures: the plan keeps the
+  escape criterion hand-only "until IC7" (§6); IC7 has landed (`exactness_holds`), so it can be
+  stated next, after review.
+- *VTb's pairing obstruction at N* (IK report ll. 339–343): VTb's (d) is a base follow-up, not yet
+  stated in the base.
+
+**Hand-only** (plan §6): undecidability as a claim (no computability library; the reduction is
+`counterMachineReduction`); the enumeration counts (IK's and VIK's exact searches, IF's batteries),
+whose selected witnesses are the fixtures; the comparisons with Pavaux, Locus Solum, Terui and BDS
+(IF's F3 table, the ✠ analogy), analogies; IF's IC6 (no infinite sums: infinite tests are outside
+the regime) and F4's degenerate patterns (`ν = μ`, `μX.X`); IK's open problems, and VIK's question
+whether every verdict at `{i : N, o : N}` is decidable.
+
+**What is not claimed.** That any target or fixture holds: they are statements for review. The
+fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs will
+check. DG's Theorem D, Corollary D′ and Proposition F are P4's (`M^rec`), not P3's.
+
+**Choice.** No definition here chooses anything. Thirty-five declarations depend on
+`Classical.choice` through the base definitions they mention: `WiredCutExecution` (R00's
+`freezeRay`, `LinkDiagram.outputStar`), `parTwice` and `CompositeExecution`
+(`SiteRelocation.relocate`), and R00's `ErasedEquivalent` (`forgetSite`). They are `copointsAt`,
+`typeMembersAt`, `copyLawAt`, `copyLawExecutionsAt`, `compositionExecutionsAt`,
+`compositionLemmaAAt`, `compositionCongrAt`, `compositionUnitsAt` and `compositionAssocAt`, with
+their `rfl` instances and their N-targets; `IsoArrows`, `foldIsIso`, `isomorphicNatSums`,
+`notIsomorphicNat`, `distributiveNat`, `productsNat` and `coproductsNat`; and
+`Fixtures.fixtureFreshThenPred`. The others use at most `propext` and `Quot.sound`.
+
+**Ledger** (plan §4). Scope: naturals. Targets (kind target, lean target): items 1–8 and 10 above,
+under G3.Kleene, G3.IC, G3.exact, G3.PM, G3.noinit and G3.U, each with the supplied ids it rests on
+(S0.*, S1.*, L.hMGU, S3.N, S3.grid, S3.phi). Support: the statements over a signature (`…At`), the
+lifts of the generated types (`liftGenSort`, `liftGenLocation`, `liftGenAtoms`) and the
+conservativity shapes, `IsPMFunction`, `CoversValue`, `spine`, `listGenericSeed`, `IsoArrows`,
+`IsInitialType`, `HasAtLeast`, `valueA`, `valueB`, `parityGraph`, `tFixTest`, `HasClosedWalk`, VIK's
+machine and its encoding, and `IsPMTranspose`, `IsPMExponential` and `HasPMExponential`; the twelve
+`rfl` instances are proved. Calibrations: the fixtures and their data. Supplied here: nothing.
+Generated here: nothing.
+
+**Imports.** `CaseTyped.Naturals.Grid` (S3.grid) and `CaseTyped.Naturals.Formation` (S3.phi), and
+through them `CaseTyped.Naturals.Sorts` (S3.N); `CaseTyped.Targets`, the base's targets (for their
+`rfl` instances), `rootSite`, `leafSite`, `theorem2Formula`, `CompositeRelocations`,
+`CompositeExecution` and `Fixtures.idArrow`, and through it `CaseTyped.Execution` and
+`CaseTyped.Behaviours`. No proof or calibration module is imported.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -132,6 +284,21 @@ every type of `M_c^N`: "Bas_τ^⊥⊥ = {[−ℓ(t)] : t ∈ T_τ}"; IF report l
 single-star point"; IF report l. 382, at N × N, "with the correlated points"; VIF report l. 35):
 the members of `⟦τ⟧` at every type of `M_c^N` are its points `[−o(t)]`, `t ∈ T_τ`, up to pads. -/
 def typeMembersNat : Prop := typeMembersAt natSignature
+
+/-- **IF's IC5, Terui's form, at every type of `M_c^N`** (target; ledger G3.IC; IF report ll. 97–98
+and §1.9, ll. 402–403: "For every set X of numerals, finite or infinite, ClosedPts(X^⊥⊥) = X …
+More generally, ClosedPts(X^⊥⊥) = ClosedPts(X), up to ≃_c, for every set of points of every sort,
+N × N included. Closed terms are linear, so the complement of {c} is realisable"; VIF report l. 37
+and l. 214): a closed value is in `X^⊥⊥` iff some point of `X` has it as its only instance. "Up to
+`≃_c`" is read by instance sets, the equality of points (IC4): `inl(x : 1)` is the closed point
+`inl ⋆`. -/
+def teruiClosedPoints : Prop :=
+  ∀ (τ : CaseSort natSignature.Base) (o : StableSite)
+    (X : SortCtx natSignature → Term signature → Prop),
+    (∀ Γ x, X Γ x → InT natSignature Γ τ x) →
+    ∀ (Γ : SortCtx natSignature) (v : Term signature), IsValue natSignature τ v →
+      (pointClosure natSignature τ o X Γ v ↔
+        ∃ Γ' x, X Γ' x ∧ ∀ w, InstanceSet natSignature Γ' x w ↔ w = v)
 
 /-- **IC6's statement over a signature** (support; ledger G3.IC): `memberIffExhaustive` with `S`. -/
 def memberIffExhaustiveAt (S : SortSignature) : Prop :=
