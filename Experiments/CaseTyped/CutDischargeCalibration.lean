@@ -333,4 +333,87 @@ theorem Fixtures.blankBystanderSelected_holds : Fixtures.blankBystanderSelected 
   exact Nat.le_zero.mp (fin_le_of_injective π.forward fun x y h => by
     rw [← π.leftInv x, ← π.leftInv y, h])
 
+/-! ## The review of #504's follow-ups, at the smallest closed tables
+
+The regressions of `CaseTyped.CutDischarge`'s follow-ups (the review of #504,
+issuecomment-7339542342), each stated first, at the closed tables' smallest instances: `id_1`'s
+one-row table (`calIdOne`) and the empty table. -/
+
+namespace Fixtures
+
+/-- **The statement: at `id_1 ∘ id_1` the composites are the selected composites, each the one star
+`[+i(⋆), −o(⋆)]`** (the review of #504, "explicit nonempty conservativity"; stated before its
+proof, `Fixtures.selectedConservativeIdOne_holds`): at the smallest closed tables with both factors
+nonempty, `id_1`'s table twice, and at any atom of the cut,
+- `E` is a composite (`CompositeExecution`) iff it is a selected composite;
+- with principal unifiers a composite exists;
+- every composite has exactly one star, with two rays, `+(0)(⋆)` and `−(1)(⋆)`: through
+  conservativity, the conservation proved for selected executions
+  (`selectedExecutionConserves_holds`) holds for ordinary ones. -/
+def selectedConservativeIdOne : Prop :=
+  ∀ b : Nat,
+    (∀ E, SelectedCompositeExecution b (rowTable calIdOne) (rowTable calIdOne) E ↔
+      CompositeExecution b (rowTable calIdOne) (rowTable calIdOne) E) ∧
+    (HMGU → ∃ E, CompositeExecution b (rowTable calIdOne) (rowTable calIdOne) E) ∧
+    ∀ E, CompositeExecution b (rowTable calIdOne) (rowTable calIdOne) E →
+      (∃ k, Occurs E k) ∧ (∀ k k', Occurs E k → Occurs E k' → k = k') ∧
+      ∀ k s, E k = some s → s.1 = 2 ∧
+        (∃ i, s.2 i = LocalisedStellar.siteRay true (rootSite 0) unitTerm) ∧
+        ∃ i, s.2 i = LocalisedStellar.siteRay false (rootSite 1) unitTerm
+
+end Fixtures
+
+/-- **The one row of `id_1`'s table** (support; ledger S0.sequent): `(⋆, ⋆)`, at `0`. -/
+theorem getElem?_calIdOne {i : Nat} {r : Term signature × Term signature} :
+    calIdOne[i]? = some r ↔ i = 0 ∧ r = (unitTerm, unitTerm) := by
+  constructor
+  · intro h
+    match i, h with
+    | 0, h => exact ⟨rfl, (Option.some.inj h).symm⟩
+    | n + 1, h => simp [calIdOne] at h
+  · rintro ⟨rfl, rfl⟩
+    rfl
+
+/-- **The compatible pairs of `id_1`'s table with itself** (support; ledger S0.exec): `(0, 0)`
+alone. -/
+theorem tableCompatible_calIdOne {k j : Nat} :
+    TableCompatible calIdOne calIdOne k j ↔ k = 0 ∧ j = 0 := by
+  constructor
+  · rintro ⟨r, r', hk, hj, -⟩
+    exact ⟨(getElem?_calIdOne.mp hk).1, (getElem?_calIdOne.mp hj).1⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨_, _, rfl, rfl, rfl⟩
+
+/-- **At `id_1 ∘ id_1` the composites are the selected composites, each the one star
+`[+i(⋆), −o(⋆)]`** (the review of #504; calibration; ledger G1.comp, given S0.*; the statement
+`Fixtures.selectedConservativeIdOne`): both tables have a star, so nonempty conservativity applies
+(`selectedConservativeNonempty_holds`); a selected composite exists under `HMGU`
+(`selectedExecutionExists_holds`); and a composite, a selected one, has one occurrence for each
+compatible pair (`selectedExecutionConserves_holds`), of which there is one, `(0, 0)`
+(`tableCompatible_calIdOne`), its star the two ground external rays. -/
+theorem Fixtures.selectedConservativeIdOne_holds : Fixtures.selectedConservativeIdOne := by
+  intro b
+  have hf := closedRows_calIdOne.plainArrowShape
+  have hne : ∃ k, Occurs (rowTable calIdOne) k := ⟨0, occurs_rowTable.mpr Nat.one_pos⟩
+  obtain ⟨-, hcomp⟩ := selectedConservativeNonempty_holds b _ _ hf hf hne hne
+  refine ⟨hcomp, fun hMGU => ?_, fun E hE => ?_⟩
+  · obtain ⟨E, hE⟩ := selectedExecutionExists_holds b _ _ calIdOne calIdOne
+      compositeRelocations_root closedRows_calIdOne closedRows_calIdOne hMGU
+    exact ⟨E, (hcomp E).mp ⟨_, _, compositeRelocations_root, hE⟩⟩
+  · obtain ⟨ρ₀, ρ₁, hρ, hsel⟩ := (hcomp E).mpr hE
+    obtain ⟨key, hinj, hQ, hstar⟩ := (selectedExecutionConserves_holds b ρ₀ ρ₁ calIdOne calIdOne
+      hρ closedRows_calIdOne closedRows_calIdOne).2 E hsel
+    have hkey : ∀ o, key o = (0, 0) := fun o => by
+      have h := tableCompatible_calIdOne.mp ((hQ (key o).1 (key o).2).mpr ⟨o, rfl⟩)
+      exact Prod.ext h.1 h.2
+    refine ⟨?_, fun k k' hk hk' => ?_, fun k s hs => ?_⟩
+    · obtain ⟨o, -⟩ := (hQ 0 0).mp (tableCompatible_calIdOne.mpr ⟨rfl, rfl⟩)
+      exact ⟨o.val, o.property⟩
+    · exact congrArg Subtype.val (hinj ⟨k, hk⟩ ⟨k', hk'⟩ ((hkey _).trans (hkey _).symm))
+    · obtain ⟨r, r', hr, hr', hsize, hin, hout⟩ := hstar ⟨k, by rw [hs]; rfl⟩
+      rw [starAt_eq_of_eq_some hs] at hsize hin hout
+      obtain ⟨-, rfl⟩ := getElem?_calIdOne.mp hr
+      obtain ⟨-, rfl⟩ := getElem?_calIdOne.mp hr'
+      exact ⟨hsize, hin, hout⟩
+
 end TranscendentalSyntax.MLL.CaseTyped

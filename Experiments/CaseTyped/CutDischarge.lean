@@ -2368,6 +2368,18 @@ section Selected
 
 variable {X : RawConstellation signature} {R : LinkRelation} {Lcut : StableSite → Prop}
 
+/-- **When every correct saturated diagram discharges the cut, the selected executions are the
+executions** (support; ledger S0.exec): the two predicates then ask the same of the representatives
+and cover the same diagrams, with the same distinctness, principal solutions and variants. -/
+theorem isSelectedExecution_iff_of_discharged {E : RawConstellation signature}
+    (h : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → δ.CutDischarged Lcut) :
+    IsSelectedExecution R Lcut X E ↔ IsExecution R Lcut X E := by
+  constructor
+  · rintro ⟨rep, hcs, hiso, hcov, hvar⟩
+    exact ⟨rep, fun o => (hcs o).1, hiso, fun δ hδ => hcov δ hδ (h δ hδ), hvar⟩
+  · rintro ⟨rep, hcs, hiso, hcov, hvar⟩
+    exact ⟨rep, fun o => ⟨hcs o, h _ (hcs o)⟩, hiso, fun δ hδ _ => hcov δ hδ, hvar⟩
+
 /-- **An ordinary execution, restricted to the classes that discharge the cut, is a selected one**
 (support; ledger S0.exec; H3c.2: "Equivalently for these tables, take an ordinary execution
 together with its rep witness and restrict output occurrences to those whose pre-freeze diagrams
@@ -2447,6 +2459,56 @@ theorem exists_isSelectedExecution (hMGU : HMGU) {valid : Nat → Prop}
     exact RawStar.Variant.refl _
 
 end Selected
+
+/-! ## Nonempty conservativity (the review of #504)
+
+The user's review of #504 (issuecomment-7339542342) asks, among its non-blocking follow-ups:
+"Prove explicit nonempty conservativity: SelectedCompositeExecution iff CompositeExecution under
+the appropriate nonempty PlainArrowShape assumptions". By the structural theorem
+(`cutUnionDischarge_holds`), a saturated diagram of the cut union discharges the cut iff both
+factors have a star; so with both factors nonempty every correct saturated diagram does, and the
+selected execution asks what `IsExecution` asks (`isSelectedExecution_iff_of_discharged`). Stated
+first, then proved. -/
+
+/-- **The statement: with both factors nonempty, the selected executions are the executions** (the
+review of #504, issuecomment-7339542342: "explicit nonempty conservativity"; stated before its
+proof, `selectedConservativeNonempty_holds`; #58 record 7327471280, H3c.2, l. 19: "on any cut with
+both nonempty per-star shaped factors every saturated diagram discharges, so selected execution
+and IsExecution have the same admissible outputs, even if the two factors are partial or
+nondeterminate"): for factors `f` and `g` in the fragment (`PlainArrowShape`), each with a star,
+- at every relocations of a composite, `E` is a selected execution of the cut union iff it is an
+  execution of it (`IsExecution`), with the same representatives;
+- so `E` is a selected composite of `f` then `g` (`SelectedCompositeExecution`) iff it is a
+  composite (`CompositeExecution`).
+
+For every `E`, with no `HMGU`, and with no typing, no closed guards, no functionality and no
+exhaustiveness asked of the factors. -/
+def selectedConservativeNonempty : Prop :=
+  ∀ (b : Nat) (f g : RawConstellation signature), PlainArrowShape f → PlainArrowShape g →
+    (∃ k, Occurs f k) → (∃ j, Occurs g j) →
+    (∀ (ρ₀ ρ₁ : SiteRelocation) (E : RawConstellation signature), CompositeRelocations ρ₀ ρ₁ →
+      (IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+          (compositeUnion b ρ₀ ρ₁ f g) E ↔
+        IsExecution DualD (cutSites (.negAtom b) (2, []) (3, [])) (compositeUnion b ρ₀ ρ₁ f g) E)) ∧
+    ∀ E, SelectedCompositeExecution b f g E ↔ CompositeExecution b f g E
+
+/-- **With both factors nonempty, the selected executions are the executions** (the review of #504;
+generated; ledger G1.comp, given S0.exec; the statement `selectedConservativeNonempty`): every
+correct saturated diagram of the cut union discharges the cut, both factors having a star
+(`cutUnionDischarge_holds`), so the two predicates agree at every relocations
+(`isSelectedExecution_iff_of_discharged`), and so do their composite forms, which quantify over
+the same relocations. -/
+theorem selectedConservativeNonempty_holds : selectedConservativeNonempty := by
+  intro b f g hf hg hfn hgn
+  have hrel : ∀ (ρ₀ ρ₁ : SiteRelocation) (E : RawConstellation signature),
+      CompositeRelocations ρ₀ ρ₁ →
+      (IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+          (compositeUnion b ρ₀ ρ₁ f g) E ↔
+        IsExecution DualD (cutSites (.negAtom b) (2, []) (3, [])) (compositeUnion b ρ₀ ρ₁ f g) E) :=
+    fun ρ₀ ρ₁ _ hρ => isSelectedExecution_iff_of_discharged fun δ hδ =>
+      (cutUnionDischarge_holds b ρ₀ ρ₁ f g hρ hf hg δ hδ.2).2.2.mpr ⟨hfn, hgn⟩
+  exact ⟨hrel, fun E => ⟨fun ⟨ρ₀, ρ₁, hρ, hE⟩ => ⟨ρ₀, ρ₁, hρ, (hrel ρ₀ ρ₁ E hρ).mp hE⟩,
+    fun ⟨ρ₀, ρ₁, hρ, hE⟩ => ⟨ρ₀, ρ₁, hρ, (hrel ρ₀ ρ₁ E hρ).mpr hE⟩⟩⟩
 
 /-- **The statement: selected executions of a cut of closed tables exist** (H3c.2; stated before
 its proof, `selectedExecutionExists_holds`; #58 record 7327471280, H3c.2: "Under HMGU every finite
