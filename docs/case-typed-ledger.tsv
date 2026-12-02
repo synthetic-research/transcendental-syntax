@@ -2824,8 +2824,10 @@ CaseTyped.exists_starJointRel_of_admitsInput	Experiments.CaseTyped.AnchoredProbe
 CaseTyped.forall_psh_iff_of_not_splitsWellShaped	Experiments.CaseTyped.AnchoredProbes	base	support	S0.H3c	-	-	proved
 CaseTyped.graphAnchoredClassCount_iff_classCount	Experiments.CaseTyped.AnchoredProbes	base	generated	G1.rel	S0.*	7327782545	proved
 CaseTyped.graphAnchoredClassCount_zero_iff	Experiments.CaseTyped.AnchoredProbes	base	support	S0.psh	-	-	proved
+CaseTyped.graphProbe_empty	Experiments.CaseTyped.AnchoredProbes	base	support	S0.psh	-	-	proved
 CaseTyped.isoRel_of_anchoredAt	Experiments.CaseTyped.AnchoredProbes	base	support	S0.psh	-	-	proved
 CaseTyped.isoRel_of_graphAnchoredAt	Experiments.CaseTyped.AnchoredProbes	base	support	S0.psh	-	-	proved
+CaseTyped.noLink_graphProbe_of_empty	Experiments.CaseTyped.AnchoredProbes	base	support	S0.duality	-	-	proved
 CaseTyped.noLink_probe_of_empty	Experiments.CaseTyped.AnchoredProbes	base	support	S0.duality	-	-	proved
 CaseTyped.not_psh_of_not_splitsWellShaped	Experiments.CaseTyped.AnchoredProbes	base	support	S0.H3c	-	-	proved
 CaseTyped.occurs_probeUnion	Experiments.CaseTyped.AnchoredProbes	base	support	S0.pres	-	-	proved
