@@ -57,6 +57,23 @@ that module is changed here, and no definition is added to it.
 - *T8, bracketing* (`contextBracketing_holds`): each bracketing of a two-sided composite is a join
   of the three arrows keyed by flat triples of stars (`KeyedJoin₃`, `keyedJoin₃_left`,
   `keyedJoin₃_right`), so the two cover each other (`pointCover_of_keyedJoin₃`) and are `≃_c`.
+- *T6, soundness of the hitting function* (`contextSoundnessHitting_holds`), in three parts.
+  - *What the pole reads* (`equivC_of_poleView`, `equivC_of_sameHitsAt_points`): whether a star
+    relates each pair, and whether two distinct stars relate each input; as windows, the pairs'
+    (`pointWindow`) and the inputs' (`inputWindow`).
+  - *The counting step, for any window* (the coordinator's note of 2 December 2026): a window is
+    any predicate on pairs (`StarHits`, `HitOnce`, `HitTwice`, `SameHitsAt`); the stars of a keyed
+    join inside a window are the pairs of a star of the context and a star of the arrow inside
+    the window transported along the context's star (`transportLeft`, `transportRight`,
+    `starHits_keyedJoin_left`, `starHits_keyedJoin_right`, with the `hitOnce_` and `hitTwice_`
+    forms), so hitting alike passes through a context (`sameHitsAt_keyedJoin_left`,
+    `sameHitsAt_keyedJoin_right`). No typed pattern enters.
+  - *Typed patterns, in one place*: the windows that the pole reads, transported, are rectangles
+    of typed patterns (`IsPatternWindow`, `IsPointedWindow`, `isPatternWindow_transportLeft`,
+    `isPointedWindow_transportRight_pointWindow`, `isPointedWindow_transportRight_inputWindow`),
+    through a star's fibres over a closed input or output (`exists_fibre_pattern`,
+    `exists_forwardFibre`, `exists_backwardFibre`, `exists_guard_pattern`), where `SameHitting`
+    applies (`sameHitsAt_of_sameHitting`).
 
 **Source contract.** The statements are `CaseTyped.ContextualCongruence`'s, from the track's brief
 (porter C1, wave 6); its source contract is theirs. The library facts used are named in each
@@ -69,6 +86,18 @@ types only.
 **Choices made here.**
 - *The variables' names* are numbers of the sort and of the two values, by an injective pairing;
   the statement asks only that a variable determine its sort and its pair.
+- *Covering* (`PointCover`) is the soundness criterion for T2, T5, T8 and the fixtures: it compares
+  the stars' relations pointwise, two stars at a time. It is finer than `SameHitting`
+  (`sameHitting_of_pointCover`), and T6 does not go through it.
+- *Which windows are closed under transport.* T6 does not show that the transport of an arbitrary
+  rectangle of typed patterns along a star is a rectangle of typed patterns: that transport is the
+  image of an instance set under the star's relation, and making it one instance set would take a
+  sorted most general unifier, which no statement here assumes (`HMGU` is for existence only). It
+  shows it for the windows that the pole reads, whose first pattern is a closed value: there the
+  transport is a matching, not a unification. The counting step itself is for any window.
+- *A rectangle of typed patterns "where it has a pair"* (`IsPatternWindow`, `IsPointedWindow`):
+  stated as an implication from a pair of values inside the window, so that the empty window needs
+  no case distinction.
 - *T1 belongs lower*: it is about terms, sorts and instance sets only, and could stand beside
   `unifiable_iff_exists_instanceSet` in `CaseTyped.PointBiorthogonals`, with the value inversions
   it reads from `CaseTyped.Exactness`. It is kept here until a second consumer asks for it.
@@ -786,51 +815,77 @@ theorem rcShaped_of_no_overlap (ha : κ a = some A) (hb : κ b = some B)
       obtain ⟨z', hz'⟩ := exists_starRelates_of_admitsInput hE.shape hx'
       exact hno k k' x z z' hkk hz hz'
 
-/-- **The pole on per-star arrows: two arrows that cover each other are `≃_c`** (generated; ledger
-G1.eqc, given S0.*; the three facts of the track's brief, read together): for per-star arrows `E`
-and `E'` from `A` to `B`, generated types, each covering the other (`PointCover`),
+/-- **What the pole reads of a per-star arrow** (generated; ledger G1.eqc, given S0.*; the three
+facts of the track's brief, read together): two per-star arrows `E` and `E'` from `A` to `B`,
+generated types, are `≃_c` when
+- they relate the same pairs, each through some star; and
+- at each input, two distinct stars of `E` relate it iff two distinct stars of `E'` do.
+
+Then:
 - if `E` has no star, neither has `E'`, a star relating some pair, and both are the empty
   constellation;
 - if two stars of `E` relate one input, so do two stars of `E'`, and both fail every test
   (`not_splitsWellShaped_of_starRelates`, `equivC_of_not_splitsWellShaped`);
 - otherwise both are R_c-shaped with a star (`rcShaped_of_no_overlap`), with one relation, the
   union of their stars', so D1-b applies (`equivC_iff_arrowRel`).
-The cases are decided classically. The equality proved is `≃_c` at `⊢ A^⊥, B`. -/
-theorem equivC_of_pointCover (ha : κ a = some A) (hb : κ b = some B) (hE : PerStarArrow κ a b E)
-    (hE' : PerStarArrow κ a b E') (h : PointCover κ a b E E') (h' : PointCover κ a b E' E) :
+The cases are decided classically. The equality proved is `≃_c` at `⊢ A^⊥, B`. No count of stars
+or of classes is read: whether a star relates a pair, and whether two distinct stars relate one
+input. -/
+theorem equivC_of_poleView (ha : κ a = some A) (hb : κ b = some B) (hE : PerStarArrow κ a b E)
+    (hE' : PerStarArrow κ a b E')
+    (hrel : ∀ x z, (∃ k, StarRelates κ a b E k x z) ↔ ∃ k, StarRelates κ a b E' k x z)
+    (hov : ∀ x, (∃ k₁ k₂ z₁ z₂, k₁ ≠ k₂ ∧ StarRelates κ a b E k₁ x z₁ ∧
+        StarRelates κ a b E k₂ x z₂) ↔
+      ∃ k₁ k₂ z₁ z₂, k₁ ≠ k₂ ∧ StarRelates κ a b E' k₁ x z₁ ∧ StarRelates κ a b E' k₂ x z₂) :
     EquivC (arrowLocation κ a b) E E' := by
   by_cases hne : ∃ k, Occurs E k
   · obtain ⟨k₀, hk₀⟩ := hne
     obtain ⟨x₀, z₀, hr₀⟩ := exists_starRelates_of_occurs hE hk₀
-    obtain ⟨k₀', hr₀'⟩ := h.1 k₀ x₀ z₀ hr₀
-    by_cases hov : ∃ k₁ k₂ x z₁ z₂, k₁ ≠ k₂ ∧ StarRelates κ a b E k₁ x z₁ ∧
+    obtain ⟨k₀', hr₀'⟩ := (hrel x₀ z₀).mp ⟨k₀, hr₀⟩
+    by_cases hovE : ∃ k₁ k₂ x z₁ z₂, k₁ ≠ k₂ ∧ StarRelates κ a b E k₁ x z₁ ∧
         StarRelates κ a b E k₂ x z₂
-    · obtain ⟨k₁, k₂, x, z₁, z₂, hkk, h₁, h₂⟩ := hov
-      obtain ⟨k₁', k₂', hkk', h₁', h₂'⟩ := h.2 k₁ k₂ x z₁ x z₂ hkk h₁ h₂
+    · obtain ⟨k₁, k₂, x, z₁, z₂, hkk, h₁, h₂⟩ := hovE
+      obtain ⟨k₁', k₂', z₁', z₂', hkk', h₁', h₂'⟩ := (hov x).mp ⟨k₁, k₂, z₁, z₂, hkk, h₁, h₂⟩
       exact equivC_of_not_splitsWellShaped (not_splitsWellShaped_of_starRelates ha hE hkk h₁ h₂)
         (not_splitsWellShaped_of_starRelates ha hE' hkk' h₁' h₂')
     · have hno : ∀ k₁ k₂ x z₁ z₂, k₁ ≠ k₂ → StarRelates κ a b E k₁ x z₁ →
           StarRelates κ a b E k₂ x z₂ → False :=
-        fun k₁ k₂ x z₁ z₂ hkk h₁ h₂ => hov ⟨k₁, k₂, x, z₁, z₂, hkk, h₁, h₂⟩
+        fun k₁ k₂ x z₁ z₂ hkk h₁ h₂ => hovE ⟨k₁, k₂, x, z₁, z₂, hkk, h₁, h₂⟩
       have hno' : ∀ k₁ k₂ x z₁ z₂, k₁ ≠ k₂ → StarRelates κ a b E' k₁ x z₁ →
           StarRelates κ a b E' k₂ x z₂ → False := fun k₁ k₂ x z₁ z₂ hkk h₁ h₂ => by
-        obtain ⟨j₁, j₂, hjj, g₁, g₂⟩ := h'.2 k₁ k₂ x z₁ x z₂ hkk h₁ h₂
-        exact hno j₁ j₂ x z₁ z₂ hjj g₁ g₂
+        obtain ⟨j₁, j₂, w₁, w₂, hjj, g₁, g₂⟩ := (hov x).mpr ⟨k₁, k₂, z₁, z₂, hkk, h₁, h₂⟩
+        exact hno j₁ j₂ x w₁ w₂ hjj g₁ g₂
       have hrc := rcShaped_of_no_overlap ha hb hE ⟨k₀, hk₀⟩ hno
       have hrc' := rcShaped_of_no_overlap ha hb hE' ⟨k₀', hr₀'.occurs⟩ hno'
       refine (equivC_iff_arrowRel SortOracle.gen ha hb hrc hrc' ⟨k₀, hk₀⟩
         ⟨k₀', hr₀'.occurs⟩).mpr fun x y => ?_
       rw [arrowRel_iff_exists_starRelates hE.shape, arrowRel_iff_exists_starRelates hE'.shape]
-      exact ⟨fun ⟨k, hk⟩ => h.1 k x y hk, fun ⟨k, hk⟩ => h'.1 k x y hk⟩
+      exact hrel x y
   · have hE0 : E = emptyConstellation signature :=
       eq_emptyConstellation_of_forall_not_occurs fun k hk => hne ⟨k, hk⟩
     have hE0' : E' = emptyConstellation signature :=
       eq_emptyConstellation_of_forall_not_occurs fun k hk => by
         obtain ⟨x, z, hr⟩ := exists_starRelates_of_occurs hE' hk
-        obtain ⟨k', hr'⟩ := h'.1 k x z hr
+        obtain ⟨k', hr'⟩ := (hrel x z).mpr ⟨k, hr⟩
         exact hne ⟨k', hr'.occurs⟩
     rw [hE0, hE0']
     exact fun _ _ => Iff.rfl
+
+/-- **The pole on per-star arrows: two arrows that cover each other are `≃_c`** (generated; ledger
+G1.eqc, given S0.*): covering each other, they relate the same pairs, and two distinct stars of
+one relate an input iff two distinct stars of the other do, which is all the pole reads
+(`equivC_of_poleView`). The equality proved is `≃_c` at `⊢ A^⊥, B`. -/
+theorem equivC_of_pointCover (ha : κ a = some A) (hb : κ b = some B) (hE : PerStarArrow κ a b E)
+    (hE' : PerStarArrow κ a b E') (h : PointCover κ a b E E') (h' : PointCover κ a b E' E) :
+    EquivC (arrowLocation κ a b) E E' :=
+  equivC_of_poleView ha hb hE hE'
+    (fun x z => ⟨fun ⟨k, hk⟩ => h.1 k x z hk, fun ⟨k, hk⟩ => h'.1 k x z hk⟩)
+    fun x => ⟨fun ⟨k₁, k₂, z₁, z₂, hkk, h₁, h₂⟩ =>
+        let ⟨j₁, j₂, hjj, g₁, g₂⟩ := h.2 k₁ k₂ x z₁ x z₂ hkk h₁ h₂
+        ⟨j₁, j₂, z₁, z₂, hjj, g₁, g₂⟩,
+      fun ⟨k₁, k₂, z₁, z₂, hkk, h₁, h₂⟩ =>
+        let ⟨j₁, j₂, hjj, g₁, g₂⟩ := h'.2 k₁ k₂ x z₁ x z₂ hkk h₁ h₂
+        ⟨j₁, j₂, z₁, z₂, hjj, g₁, g₂⟩⟩
 
 /-- **Composition by the selected execution respects covering** (generated; ledger G1.comp, given
 S0.* and S1.wire): for per-star arrows `f`, `f'` from `A` to `B` and `g`, `g'` from `B` to `C`,
@@ -1817,5 +1872,679 @@ theorem contextBracketing_holds : contextBracketing := by
     exact ⟨E₁, E, E₂, E', hE₁, hE, hE₂, hE'⟩
 
 end Bracketing
+
+/-! ## Windows: the counting step, for any window
+
+A window is any predicate on pairs of closed values. The counting step transports a window along
+one star of a context: the stars of a composite that have a pair inside a window are the pairs of
+a star of the context and a star of the arrow that has a pair inside the transported window. Typed
+patterns do not enter here; they enter where a transported window is shown to be a rectangle of
+typed patterns again (the next section). -/
+
+section Windows
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {x a b c : Nat}
+  {A B : CaseSort genSignature.Base} {p F F' h E E' : RawConstellation signature}
+  {W : Term signature → Term signature → Prop}
+
+/-- **Star `k` of `F` has a pair inside the window `W`** (support; ledger S0.sequent): the star
+relates some `x` to some `z` with `W x z`. `W` is any predicate on pairs; `StarHitsWindow` is the
+case of a rectangle of two typed patterns. -/
+def StarHits (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (F : RawConstellation signature) (W : Term signature → Term signature → Prop) (k : Nat) :
+    Prop :=
+  ∃ x z, W x z ∧ StarRelates κ a b F k x z
+
+/-- **Some star of `F` has a pair inside `W`** (support; ledger S0.sequent). -/
+def HitOnce (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (F : RawConstellation signature) (W : Term signature → Term signature → Prop) : Prop :=
+  ∃ k, StarHits κ a b F W k
+
+/-- **Two distinct stars of `F` have a pair inside `W`** (support; ledger S0.sequent): two
+indices; two equal stars count twice. -/
+def HitTwice (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (F : RawConstellation signature) (W : Term signature → Term signature → Prop) : Prop :=
+  ∃ k k', k ≠ k' ∧ StarHits κ a b F W k ∧ StarHits κ a b F W k'
+
+/-- **`F` and `F'` hit the window `W` alike** (support; ledger S0.sequent): no star for both, one
+for both, or several for both, stated without a count as for `SameHitting`. -/
+def SameHitsAt (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (F F' : RawConstellation signature) (W : Term signature → Term signature → Prop) : Prop :=
+  (HitOnce κ a b F W ↔ HitOnce κ a b F' W) ∧ (HitTwice κ a b F W ↔ HitTwice κ a b F' W)
+
+/-- **The window transported along the star `i` of a left context `p`** (support; ledger
+S0.sequent): `(y, z)` is inside when the star relates some `x₀` to `y` with `(x₀, z)` inside `W`.
+A star of `F` has a pair inside it exactly when the star of `p ; F` keyed by it and by `i` has a
+pair inside `W` (`starHits_keyedJoin_left`). -/
+def transportLeft (κ : Nat → Option (CaseSort genSignature.Base)) (x a : Nat)
+    (p : RawConstellation signature) (i : Nat) (W : Term signature → Term signature → Prop) :
+    Term signature → Term signature → Prop :=
+  fun y z => ∃ x₀, StarRelates κ x a p i x₀ y ∧ W x₀ z
+
+/-- **The window transported along the star `j` of a right context `h`** (support; ledger
+S0.sequent): `(x₀, y)` is inside when the star relates `y` to some `z` with `(x₀, z)` inside
+`W`. -/
+def transportRight (κ : Nat → Option (CaseSort genSignature.Base)) (b c : Nat)
+    (h : RawConstellation signature) (j : Nat) (W : Term signature → Term signature → Prop) :
+    Term signature → Term signature → Prop :=
+  fun x₀ y => ∃ z, StarRelates κ b c h j y z ∧ W x₀ z
+
+/-- **A star that has a pair inside a window occurs** (support; ledger S0.sequent). -/
+theorem StarHits.occurs {k : Nat} (hk : StarHits κ a b F W k) : Occurs F k :=
+  let ⟨_, _, _, hr⟩ := hk
+  hr.occurs
+
+/-- **The counting step, on the left, star by star** (support; ledger S0.exec; the coordinator's
+note of 2 December 2026 on T6: "the occurrences of a composite that have a pair inside W correspond
+to the pairs (star of the context, star of F) such that the star of F has a pair inside the window
+transported along the context's star"): in a keyed join `E` of `p` and `F`, a star `o` has a pair
+inside `W` iff its star of `F` has a pair inside `W` transported along its star of `p`. For any
+window. -/
+theorem starHits_keyedJoin_left {key : Nat → Nat × Nat} (hk : KeyedJoin κ x a b p F E key)
+    {o : Nat} (ho : Occurs E o) (W : Term signature → Term signature → Prop) :
+    StarHits κ x b E W o ↔ StarHits κ a b F (transportLeft κ x a p (key o).1 W) (key o).2 := by
+  constructor
+  · rintro ⟨x₀, z, hW, hr⟩
+    obtain ⟨y, hp, hF⟩ := (hk.1 o ho x₀ z).mp hr
+    exact ⟨y, z, ⟨x₀, hp, hW⟩, hF⟩
+  · rintro ⟨y, z, ⟨x₀, hp, hW⟩, hF⟩
+    exact ⟨x₀, z, hW, (hk.1 o ho x₀ z).mpr ⟨y, hp, hF⟩⟩
+
+/-- **The counting step, on the right, star by star** (support; ledger S0.exec): in a keyed join
+`E` of `F` and `h`, a star `o` has a pair inside `W` iff its star of `F` has a pair inside `W`
+transported along its star of `h`. For any window. -/
+theorem starHits_keyedJoin_right {key : Nat → Nat × Nat} (hk : KeyedJoin κ a b c F h E key)
+    {o : Nat} (ho : Occurs E o) (W : Term signature → Term signature → Prop) :
+    StarHits κ a c E W o ↔ StarHits κ a b F (transportRight κ b c h (key o).2 W) (key o).1 := by
+  constructor
+  · rintro ⟨x₀, z, hW, hr⟩
+    obtain ⟨y, hF, hh⟩ := (hk.1 o ho x₀ z).mp hr
+    exact ⟨x₀, y, ⟨z, hh, hW⟩, hF⟩
+  · rintro ⟨x₀, y, ⟨z, hh, hW⟩, hF⟩
+    exact ⟨x₀, z, hW, (hk.1 o ho x₀ z).mpr ⟨y, hF, hh⟩⟩
+
+/-- **A star of `F` inside a window transported on the left is keyed by a star of the join**
+(support; ledger S0.exec), which has a pair inside the window. -/
+theorem exists_starHits_keyedJoin_left {key : Nat → Nat × Nat}
+    (hk : KeyedJoin κ x a b p F E key) {i k : Nat}
+    (hi : StarHits κ a b F (transportLeft κ x a p i W) k) :
+    ∃ o, Occurs E o ∧ key o = (i, k) ∧ StarHits κ x b E W o := by
+  obtain ⟨y, z, ⟨x₀, hp, hW⟩, hF⟩ := id hi
+  obtain ⟨o, ho, hko⟩ := hk.2.2 i k x₀ y z hp hF
+  refine ⟨o, ho, hko, (starHits_keyedJoin_left hk ho W).mpr ?_⟩
+  rw [hko]
+  exact hi
+
+/-- **A star of `F` inside a window transported on the right is keyed by a star of the join**
+(support; ledger S0.exec), which has a pair inside the window. -/
+theorem exists_starHits_keyedJoin_right {key : Nat → Nat × Nat}
+    (hk : KeyedJoin κ a b c F h E key) {k j : Nat}
+    (hj : StarHits κ a b F (transportRight κ b c h j W) k) :
+    ∃ o, Occurs E o ∧ key o = (k, j) ∧ StarHits κ a c E W o := by
+  obtain ⟨x₀, y, ⟨z, hh, hW⟩, hF⟩ := id hj
+  obtain ⟨o, ho, hko⟩ := hk.2.2 k j x₀ y z hF hh
+  refine ⟨o, ho, hko, (starHits_keyedJoin_right hk ho W).mpr ?_⟩
+  rw [hko]
+  exact hj
+
+/-- **The counting step on the left: some star** (support; ledger S0.exec): a keyed join of `p`
+and `F` has a star inside `W` iff, for some star of `p`, `F` has a star inside `W` transported
+along it. For any window. -/
+theorem hitOnce_keyedJoin_left {key : Nat → Nat × Nat} (hk : KeyedJoin κ x a b p F E key)
+    (W : Term signature → Term signature → Prop) :
+    HitOnce κ x b E W ↔ ∃ i, HitOnce κ a b F (transportLeft κ x a p i W) := by
+  constructor
+  · rintro ⟨o, ho⟩
+    exact ⟨(key o).1, (key o).2, (starHits_keyedJoin_left hk ho.occurs W).mp ho⟩
+  · rintro ⟨i, k, hi⟩
+    obtain ⟨o, -, -, ho⟩ := exists_starHits_keyedJoin_left hk hi
+    exact ⟨o, ho⟩
+
+/-- **The counting step on the left: two distinct stars** (support; ledger S0.exec): a keyed join
+of `p` and `F` has two distinct stars inside `W` iff, for some star of `p`, `F` has two distinct
+stars inside `W` transported along it, or, for two distinct stars of `p`, `F` has a star inside
+`W` transported along each. Distinct stars of the join have distinct keys, and conversely. For any
+window. -/
+theorem hitTwice_keyedJoin_left {key : Nat → Nat × Nat} (hk : KeyedJoin κ x a b p F E key)
+    (W : Term signature → Term signature → Prop) :
+    HitTwice κ x b E W ↔ (∃ i, HitTwice κ a b F (transportLeft κ x a p i W)) ∨
+      ∃ i i', i ≠ i' ∧ HitOnce κ a b F (transportLeft κ x a p i W) ∧
+        HitOnce κ a b F (transportLeft κ x a p i' W) := by
+  constructor
+  · rintro ⟨o, o', hoo, ho, ho'⟩
+    have h₁ := (starHits_keyedJoin_left hk ho.occurs W).mp ho
+    have h₂ := (starHits_keyedJoin_left hk ho'.occurs W).mp ho'
+    by_cases hi : (key o).1 = (key o').1
+    · refine .inl ⟨(key o).1, (key o).2, (key o').2,
+        fun e => hoo (hk.2.1 o o' ho.occurs ho'.occurs (Prod.ext hi e)), h₁, ?_⟩
+      rw [hi]
+      exact h₂
+    · exact .inr ⟨(key o).1, (key o').1, hi, ⟨_, h₁⟩, ⟨_, h₂⟩⟩
+  · rintro (⟨i, k, k', hkk, g, g'⟩ | ⟨i, i', hii, ⟨k, g⟩, ⟨k', g'⟩⟩)
+    · obtain ⟨o, -, e, ho⟩ := exists_starHits_keyedJoin_left hk g
+      obtain ⟨o', -, e', ho'⟩ := exists_starHits_keyedJoin_left hk g'
+      exact ⟨o, o', fun eo => hkk (Prod.mk.inj (e.symm.trans ((congrArg key eo).trans e'))).2,
+        ho, ho'⟩
+    · obtain ⟨o, -, e, ho⟩ := exists_starHits_keyedJoin_left hk g
+      obtain ⟨o', -, e', ho'⟩ := exists_starHits_keyedJoin_left hk g'
+      exact ⟨o, o', fun eo => hii (Prod.mk.inj (e.symm.trans ((congrArg key eo).trans e'))).1,
+        ho, ho'⟩
+
+/-- **The counting step on the right: some star** (support; ledger S0.exec): a keyed join of `F`
+and `h` has a star inside `W` iff, for some star of `h`, `F` has a star inside `W` transported
+along it. For any window. -/
+theorem hitOnce_keyedJoin_right {key : Nat → Nat × Nat} (hk : KeyedJoin κ a b c F h E key)
+    (W : Term signature → Term signature → Prop) :
+    HitOnce κ a c E W ↔ ∃ j, HitOnce κ a b F (transportRight κ b c h j W) := by
+  constructor
+  · rintro ⟨o, ho⟩
+    exact ⟨(key o).2, (key o).1, (starHits_keyedJoin_right hk ho.occurs W).mp ho⟩
+  · rintro ⟨j, k, hj⟩
+    obtain ⟨o, -, -, ho⟩ := exists_starHits_keyedJoin_right hk hj
+    exact ⟨o, ho⟩
+
+/-- **The counting step on the right: two distinct stars** (support; ledger S0.exec): a keyed join
+of `F` and `h` has two distinct stars inside `W` iff, for some star of `h`, `F` has two distinct
+stars inside `W` transported along it, or, for two distinct stars of `h`, `F` has a star inside
+`W` transported along each. For any window. -/
+theorem hitTwice_keyedJoin_right {key : Nat → Nat × Nat} (hk : KeyedJoin κ a b c F h E key)
+    (W : Term signature → Term signature → Prop) :
+    HitTwice κ a c E W ↔ (∃ j, HitTwice κ a b F (transportRight κ b c h j W)) ∨
+      ∃ j j', j ≠ j' ∧ HitOnce κ a b F (transportRight κ b c h j W) ∧
+        HitOnce κ a b F (transportRight κ b c h j' W) := by
+  constructor
+  · rintro ⟨o, o', hoo, ho, ho'⟩
+    have h₁ := (starHits_keyedJoin_right hk ho.occurs W).mp ho
+    have h₂ := (starHits_keyedJoin_right hk ho'.occurs W).mp ho'
+    by_cases hj : (key o).2 = (key o').2
+    · refine .inl ⟨(key o).2, (key o).1, (key o').1,
+        fun e => hoo (hk.2.1 o o' ho.occurs ho'.occurs (Prod.ext e hj)), h₁, ?_⟩
+      rw [hj]
+      exact h₂
+    · exact .inr ⟨(key o).2, (key o').2, hj, ⟨_, h₁⟩, ⟨_, h₂⟩⟩
+  · rintro (⟨j, k, k', hkk, g, g'⟩ | ⟨j, j', hjj, ⟨k, g⟩, ⟨k', g'⟩⟩)
+    · obtain ⟨o, -, e, ho⟩ := exists_starHits_keyedJoin_right hk g
+      obtain ⟨o', -, e', ho'⟩ := exists_starHits_keyedJoin_right hk g'
+      exact ⟨o, o', fun eo => hkk (Prod.mk.inj (e.symm.trans ((congrArg key eo).trans e'))).1,
+        ho, ho'⟩
+    · obtain ⟨o, -, e, ho⟩ := exists_starHits_keyedJoin_right hk g
+      obtain ⟨o', -, e', ho'⟩ := exists_starHits_keyedJoin_right hk g'
+      exact ⟨o, o', fun eo => hjj (Prod.mk.inj (e.symm.trans ((congrArg key eo).trans e'))).2,
+        ho, ho'⟩
+
+/-- **Hitting alike passes through a left context** (support; ledger S0.exec): if `F` and `F'` hit
+alike every transport of `W` along a star of `p`, then keyed joins of `p` with `F` and with `F'`
+hit `W` alike. For any window: the counting step, twice. Selected composites are keyed joins
+(`keyedJoin_of_selected`). -/
+theorem sameHitsAt_keyedJoin_left {key key' : Nat → Nat × Nat}
+    (hk : KeyedJoin κ x a b p F E key) (hk' : KeyedJoin κ x a b p F' E' key')
+    (W : Term signature → Term signature → Prop)
+    (hW : ∀ i, SameHitsAt κ a b F F' (transportLeft κ x a p i W)) : SameHitsAt κ x b E E' W := by
+  constructor
+  · rw [hitOnce_keyedJoin_left hk, hitOnce_keyedJoin_left hk']
+    exact ⟨fun ⟨i, hi⟩ => ⟨i, (hW i).1.mp hi⟩, fun ⟨i, hi⟩ => ⟨i, (hW i).1.mpr hi⟩⟩
+  · rw [hitTwice_keyedJoin_left hk, hitTwice_keyedJoin_left hk']
+    constructor
+    · rintro (⟨i, hi⟩ | ⟨i, i', hii, g, g'⟩)
+      · exact .inl ⟨i, (hW i).2.mp hi⟩
+      · exact .inr ⟨i, i', hii, (hW i).1.mp g, (hW i').1.mp g'⟩
+    · rintro (⟨i, hi⟩ | ⟨i, i', hii, g, g'⟩)
+      · exact .inl ⟨i, (hW i).2.mpr hi⟩
+      · exact .inr ⟨i, i', hii, (hW i).1.mpr g, (hW i').1.mpr g'⟩
+
+/-- **Hitting alike passes through a right context** (support; ledger S0.exec): if `F` and `F'` hit
+alike every transport of `W` along a star of `h`, then keyed joins of `F` and of `F'` with `h` hit
+`W` alike. For any window. -/
+theorem sameHitsAt_keyedJoin_right {key key' : Nat → Nat × Nat}
+    (hk : KeyedJoin κ a b c F h E key) (hk' : KeyedJoin κ a b c F' h E' key')
+    (W : Term signature → Term signature → Prop)
+    (hW : ∀ j, SameHitsAt κ a b F F' (transportRight κ b c h j W)) : SameHitsAt κ a c E E' W := by
+  constructor
+  · rw [hitOnce_keyedJoin_right hk, hitOnce_keyedJoin_right hk']
+    exact ⟨fun ⟨j, hj⟩ => ⟨j, (hW j).1.mp hj⟩, fun ⟨j, hj⟩ => ⟨j, (hW j).1.mpr hj⟩⟩
+  · rw [hitTwice_keyedJoin_right hk, hitTwice_keyedJoin_right hk']
+    constructor
+    · rintro (⟨j, hj⟩ | ⟨j, j', hjj, g, g'⟩)
+      · exact .inl ⟨j, (hW j).2.mp hj⟩
+      · exact .inr ⟨j, j', hjj, (hW j).1.mp g, (hW j').1.mp g'⟩
+    · rintro (⟨j, hj⟩ | ⟨j, j', hjj, g, g'⟩)
+      · exact .inl ⟨j, (hW j).2.mpr hj⟩
+      · exact .inr ⟨j, j', hjj, (hW j).1.mpr g, (hW j').1.mpr g'⟩
+
+/-- **The window of one pair** (support; ledger S0.sequent): `(x, z)` alone. The pole reads an
+arrow's relation at these. -/
+def pointWindow (x z : Term signature) : Term signature → Term signature → Prop :=
+  fun x' z' => x' = x ∧ z' = z
+
+/-- **The window of one input** (support; ledger S0.sequent): every pair at `x`. The pole reads at
+these whether two stars relate one input. -/
+def inputWindow (x : Term signature) : Term signature → Term signature → Prop :=
+  fun x' _ => x' = x
+
+/-- **A star is inside a pair's window iff it relates the pair** (support; ledger S0.sequent). -/
+theorem starHits_pointWindow_iff {k : Nat} {x₀ z₀ : Term signature} :
+    StarHits κ a b F (pointWindow x₀ z₀) k ↔ StarRelates κ a b F k x₀ z₀ := by
+  constructor
+  · rintro ⟨x', z', ⟨rfl, rfl⟩, hr⟩
+    exact hr
+  · exact fun hr => ⟨x₀, z₀, ⟨rfl, rfl⟩, hr⟩
+
+/-- **A star is inside an input's window iff it relates the input to something** (support; ledger
+S0.sequent). -/
+theorem starHits_inputWindow_iff {k : Nat} {x₀ : Term signature} :
+    StarHits κ a b F (inputWindow x₀) k ↔ ∃ z, StarRelates κ a b F k x₀ z := by
+  constructor
+  · rintro ⟨x', z', rfl, hr⟩
+    exact ⟨z', hr⟩
+  · exact fun ⟨z, hr⟩ => ⟨x₀, z, rfl, hr⟩
+
+/-- **Two per-star arrows that hit alike the windows of pairs and of inputs are `≃_c`** (generated;
+ledger G1.eqc, given S0.*): `equivC_of_poleView`, the pole reading the relation at the windows of
+pairs and the overlaps at the windows of inputs. -/
+theorem equivC_of_sameHitsAt_points (ha : κ a = some A) (hb : κ b = some B)
+    (hE : PerStarArrow κ a b E) (hE' : PerStarArrow κ a b E')
+    (hpt : ∀ x₀ z₀, SameHitsAt κ a b E E' (pointWindow x₀ z₀))
+    (hin : ∀ x₀, SameHitsAt κ a b E E' (inputWindow x₀)) : EquivC (arrowLocation κ a b) E E' := by
+  have once : ∀ {G : RawConstellation signature} {x₀ z₀ : Term signature},
+      (∃ k, StarRelates κ a b G k x₀ z₀) ↔ HitOnce κ a b G (pointWindow x₀ z₀) :=
+    ⟨fun ⟨k, hr⟩ => ⟨k, starHits_pointWindow_iff.mpr hr⟩,
+      fun ⟨k, hk⟩ => ⟨k, starHits_pointWindow_iff.mp hk⟩⟩
+  have twice : ∀ {G : RawConstellation signature} {x₀ : Term signature},
+      (∃ k₁ k₂ z₁ z₂, k₁ ≠ k₂ ∧ StarRelates κ a b G k₁ x₀ z₁ ∧ StarRelates κ a b G k₂ x₀ z₂) ↔
+        HitTwice κ a b G (inputWindow x₀) := by
+    intro G x₀
+    constructor
+    · rintro ⟨k₁, k₂, z₁, z₂, hkk, h₁, h₂⟩
+      exact ⟨k₁, k₂, hkk, starHits_inputWindow_iff.mpr ⟨z₁, h₁⟩,
+        starHits_inputWindow_iff.mpr ⟨z₂, h₂⟩⟩
+    · rintro ⟨k₁, k₂, hkk, g₁, g₂⟩
+      obtain ⟨z₁, h₁⟩ := starHits_inputWindow_iff.mp g₁
+      obtain ⟨z₂, h₂⟩ := starHits_inputWindow_iff.mp g₂
+      exact ⟨k₁, k₂, z₁, z₂, hkk, h₁, h₂⟩
+  exact equivC_of_poleView ha hb hE hE' (fun x₀ z₀ => once.trans ((hpt x₀ z₀).1.trans once.symm))
+    fun x₀ => twice.trans ((hin x₀).2.trans twice.symm)
+
+end Windows
+
+/-! ## Typed patterns: the windows the pole reads, transported, are rectangles of typed patterns
+
+The one place where typed patterns enter T6. The pole reads a per-star arrow at the windows of
+pairs and of inputs (`equivC_of_sameHitsAt_points`). Transported along a star of a right context,
+these are pointed windows: one input, and the instances of one typed pattern, the star's guard or
+its fibre over the output (`exists_guard_pattern`, `exists_backwardFibre`). Transported along a
+star of a left context, a pointed window is a rectangle of two typed patterns, the first the
+star's fibre over the input (`exists_forwardFibre`). The fibres are instance sets because the
+input, or the output, is closed: matching instantiates the variables it meets, with no
+unification. The transport of an arbitrary rectangle is the image of an instance set under a
+star's relation, which is not shown here to be one instance set, and is not needed. -/
+
+section PatternWindows
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {x a b c : Nat}
+  {X A B C : CaseSort genSignature.Base} {p F F' h : RawConstellation signature}
+  {W : Term signature → Term signature → Prop}
+
+/-- **A star relates values of its two sorts** (support; ledger S0.sequent): its pairs are pairs of
+the arrow's relation (`isValue_of_arrowRel`). -/
+theorem StarRelates.isValue (ha : κ a = some A) (hb : κ b = some B)
+    (hF : ArrowShape (rootSite 0) (rootSite 1) F) {k : Nat} {x₀ z : Term signature}
+    (hr : StarRelates κ a b F k x₀ z) : IsValue genSignature A x₀ ∧ IsValue genSignature B z :=
+  isValue_of_arrowRel (arrowLocation_sortAt_input.trans ha) (arrowLocation_sortAt_output.trans hb)
+    ((arrowRel_iff_exists_starRelates hF).mpr ⟨k, hr⟩)
+
+/-- **The fibre of one typed term over a closed image of another is an instance set** (support;
+ledger S0.pres; DT report l. 15, as `exists_instanceSet_fibre` proves it for a star's output over
+its guard): for `π` and `t` typed under `Γ` and a closed sorted `σ₀`, the images of `t` under the
+closed sorted substitutions that send `π` where `σ₀` sends it are the closed instances of `t` with
+the variables of `π` set to their values under `σ₀`. A substitution that agrees with `σ₀` on `π`
+agrees with it on the variables of `π`. No unification: `π`'s image is closed. -/
+theorem exists_fibre_pattern {Γ : SortCtx genSignature} {τ τ' : CaseSort genSignature.Base}
+    {π t : Term signature} (hπ : InT genSignature Γ τ π) (ht : InT genSignature Γ τ' t)
+    {σ₀ : Nat → Term signature} (hσ₀ : ClosedSorted genSignature Γ σ₀) :
+    ∃ u, InT genSignature Γ τ' u ∧ ∀ d,
+      (∃ σ, ClosedSorted genSignature Γ σ ∧ Term.subst σ π = Term.subst σ₀ π ∧
+        Term.subst σ t = d) ↔ InstanceSet genSignature Γ u d := by
+  have hground : ∀ n, n ∈ π.varList → Term.Ground (σ₀ n) := fun n hm => by
+    obtain ⟨s, hs⟩ := InTWith.exists_of_hasVar hπ (Term.hasVar_of_mem_varList hm)
+    exact ground_of_isValue (hσ₀ n s hs.1)
+  have key : ∀ θ : Nat → Term signature,
+      Term.subst θ (Term.subst (fun n => if n ∈ π.varList then σ₀ n else .var n) t) =
+        Term.subst (fun n => if n ∈ π.varList then σ₀ n else θ n) t := by
+    intro θ
+    rw [SourceDualDescent.subst_subst]
+    refine Term.subst_congr_hasVar _ _ fun n _ => ?_
+    show Term.subst θ (if n ∈ π.varList then σ₀ n else .var n) =
+      (if n ∈ π.varList then σ₀ n else θ n)
+    by_cases hm : n ∈ π.varList
+    · rw [ite_eq_left hm, ite_eq_left hm,
+        LocalisedStellar.subst_eq_self_of_ground (hground n hm)]
+    · rw [ite_eq_right hm, ite_eq_right hm]
+      rfl
+  refine ⟨Term.subst (fun n => if n ∈ π.varList then σ₀ n else .var n) t,
+    InTWith.subst ht fun n s hn => ?_, fun d => ⟨?_, ?_⟩⟩
+  · show InTWith genSignature (Z2Var genSignature Γ) s (if n ∈ π.varList then σ₀ n else .var n)
+    by_cases hm : n ∈ π.varList
+    · rw [ite_eq_left hm]
+      exact InTWith.mono (fun _ _ k => k.elim) (hσ₀ n s hn.1)
+    · rw [ite_eq_right hm]
+      exact .var hn
+  · rintro ⟨σ, hσ, hπσ, rfl⟩
+    refine ⟨σ, hσ, ?_⟩
+    rw [key]
+    refine Term.subst_congr_hasVar _ _ fun n _ => ?_
+    show (if n ∈ π.varList then σ₀ n else σ n) = σ n
+    by_cases hm : n ∈ π.varList
+    · rw [ite_eq_left hm]
+      exact (eq_of_subst_eq_of_hasVar hπσ (Term.hasVar_of_mem_varList hm)).symm
+    · exact ite_eq_right hm
+  · rintro ⟨θ, hθ, rfl⟩
+    refine ⟨fun n => if n ∈ π.varList then σ₀ n else θ n, fun n s hn => ?_, ?_, (key θ).symm⟩
+    · show IsValue genSignature s (if n ∈ π.varList then σ₀ n else θ n)
+      by_cases hm : n ∈ π.varList
+      · rw [ite_eq_left hm]
+        exact hσ₀ n s hn
+      · rw [ite_eq_right hm]
+        exact hθ n s hn
+    · exact Term.subst_congr_hasVar _ _ fun n hn => ite_eq_left (Term.mem_varList hn)
+
+/-- **The typing of a star of a per-star arrow, with its two payloads** (support; ledger
+S0.sequent): a context that types the star, its guard in `T_A` and its output in `T_B` under it,
+and the star's relation read under that context (`starRelates_iff_of_typed`). -/
+theorem exists_typed_payloads (ha : κ a = some A) (hb : κ b = some B)
+    (hF : PerStarArrow κ a b F) {k : Nat} (hk : Occurs F k) :
+    ∃ (Γ : SortCtx genSignature) (π t : Term signature), InT genSignature Γ A π ∧
+      InT genSignature Γ B t ∧ ∀ x₀ z, StarRelates κ a b F k x₀ z ↔
+        ∃ σ, ClosedSorted genSignature Γ σ ∧ Term.subst σ π = x₀ ∧ Term.subst σ t = z := by
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+  obtain ⟨Γ, hΓ⟩ := hF.typed k s hs
+  obtain ⟨pp, π, hpp⟩ := hF.shape.input k hk
+  obtain ⟨q, t, hq⟩ := hF.shape.output k hk
+  obtain ⟨jp, hjp, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs pp).symm.trans hpp)
+  obtain ⟨jq, hjq, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
+  exact ⟨Γ, π, t, inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hjp ▸ hΓ jp),
+    inT_of_rayTyped (arrowLocation_sortAt_output.trans hb) (hjq ▸ hΓ jq),
+    starRelates_iff_of_typed ha hb hF.shape hs hpp hq hΓ⟩
+
+/-- **The outputs that a star relates to one input are the instances of a typed pattern**
+(support; ledger S0.sequent; D1-c's first half, star by star, with no split condition): if the
+star `i` of a per-star arrow relates `x₀` to something, there is a term of `T_A` whose closed
+instances are exactly the outputs it relates `x₀` to (`exists_fibre_pattern`). -/
+theorem exists_forwardFibre (hx : κ x = some X) (ha : κ a = some A) (hp : PerStarArrow κ x a p)
+    {i : Nat} {x₀ y₀ : Term signature} (h₀ : StarRelates κ x a p i x₀ y₀) :
+    ∃ (Γ : SortCtx genSignature) (P : Term signature), InT genSignature Γ A P ∧
+      ∀ y, StarRelates κ x a p i x₀ y ↔ InstanceSet genSignature Γ P y := by
+  obtain ⟨Γ, π, t, hπ, ht, hiff⟩ := exists_typed_payloads hx ha hp h₀.occurs
+  obtain ⟨σ₀, hσ₀, hx₀, -⟩ := (hiff x₀ y₀).mp h₀
+  obtain ⟨u, hu, hfib⟩ := exists_fibre_pattern hπ ht hσ₀
+  refine ⟨Γ, u, hu, fun y => (hiff x₀ y).trans (Iff.trans ⟨?_, ?_⟩ (hfib y))⟩
+  · rintro ⟨σ, hσ, h1, h2⟩
+    exact ⟨σ, hσ, h1.trans hx₀.symm, h2⟩
+  · rintro ⟨σ, hσ, h1, h2⟩
+    exact ⟨σ, hσ, h1.trans hx₀, h2⟩
+
+/-- **The inputs that a star relates to one output are the instances of a typed pattern**
+(support; ledger S0.sequent): if the star `j` of a per-star arrow relates something to `z₀`, there
+is a term of `T_B` whose closed instances are exactly the inputs it relates to `z₀`
+(`exists_fibre_pattern`, the guard over the output). -/
+theorem exists_backwardFibre (hb : κ b = some B) (hc : κ c = some C) (hh : PerStarArrow κ b c h)
+    {j : Nat} {y₀ z₀ : Term signature} (h₀ : StarRelates κ b c h j y₀ z₀) :
+    ∃ (Γ : SortCtx genSignature) (Q : Term signature), InT genSignature Γ B Q ∧
+      ∀ y, StarRelates κ b c h j y z₀ ↔ InstanceSet genSignature Γ Q y := by
+  obtain ⟨Γ, π, t, hπ, ht, hiff⟩ := exists_typed_payloads hb hc hh h₀.occurs
+  obtain ⟨σ₀, hσ₀, -, hz₀⟩ := (hiff y₀ z₀).mp h₀
+  obtain ⟨u, hu, hfib⟩ := exists_fibre_pattern ht hπ hσ₀
+  refine ⟨Γ, u, hu, fun y => (hiff y z₀).trans (Iff.trans ⟨?_, ?_⟩ (hfib y))⟩
+  · rintro ⟨σ, hσ, h1, h2⟩
+    exact ⟨σ, hσ, h2.trans hz₀.symm, h1⟩
+  · rintro ⟨σ, hσ, h1, h2⟩
+    exact ⟨σ, hσ, h2, h1.trans hz₀⟩
+
+/-- **The inputs that a star relates to something are the instances of its guard** (support;
+ledger S0.sequent): a term of `T_B`, under a context that types the star. -/
+theorem exists_guard_pattern (hb : κ b = some B) (hc : κ c = some C) (hh : PerStarArrow κ b c h)
+    {j : Nat} (hj : Occurs h j) :
+    ∃ (Γ : SortCtx genSignature) (Q : Term signature), InT genSignature Γ B Q ∧
+      ∀ y, (∃ z, StarRelates κ b c h j y z) ↔ InstanceSet genSignature Γ Q y := by
+  obtain ⟨Γ, π, t, hπ, -, hiff⟩ := exists_typed_payloads hb hc hh hj
+  refine ⟨Γ, π, hπ, fun y => ⟨?_, ?_⟩⟩
+  · rintro ⟨z, hr⟩
+    obtain ⟨σ, hσ, h1, -⟩ := (hiff y z).mp hr
+    exact ⟨σ, hσ, h1⟩
+  · rintro ⟨σ, hσ, h1⟩
+    exact ⟨_, (hiff y _).mpr ⟨σ, hσ, h1, rfl⟩⟩
+
+/-- **A window that is, where it has a pair of values, a rectangle of two typed patterns**
+(support; ledger S0.pres): if `W` holds of some pair of values of `A` and `B`, then on such pairs
+it is the product of the instance sets of a typed pattern of `T_A` and one of `T_B`. The windows of
+`SameHitting`, up to their pairs of values, and the window with no pair. -/
+def IsPatternWindow (A B : CaseSort genSignature.Base)
+    (W : Term signature → Term signature → Prop) : Prop :=
+  ∀ x₁ z₁, IsValue genSignature A x₁ → IsValue genSignature B z₁ → W x₁ z₁ →
+    ∃ (ΓP : SortCtx genSignature) (P : Term signature) (ΓQ : SortCtx genSignature)
+      (Q : Term signature), InT genSignature ΓP A P ∧ InT genSignature ΓQ B Q ∧
+      ∀ x₀ z, IsValue genSignature A x₀ → IsValue genSignature B z →
+        (W x₀ z ↔ InstanceSet genSignature ΓP P x₀ ∧ InstanceSet genSignature ΓQ Q z)
+
+/-- **A pointed window** (support; ledger S0.pres): if `W` holds of a pair of values `(x₁, z₁)`,
+then on pairs of values it is `x₁` with the instances of one typed pattern of `T_B`. A rectangle
+whose first pattern is closed. -/
+def IsPointedWindow (A B : CaseSort genSignature.Base)
+    (W : Term signature → Term signature → Prop) : Prop :=
+  ∀ x₁ z₁, IsValue genSignature A x₁ → IsValue genSignature B z₁ → W x₁ z₁ →
+    ∃ (ΓQ : SortCtx genSignature) (Q : Term signature), InT genSignature ΓQ B Q ∧
+      ∀ x₀ z, IsValue genSignature A x₀ → IsValue genSignature B z →
+        (W x₀ z ↔ x₀ = x₁ ∧ InstanceSet genSignature ΓQ Q z)
+
+/-- **A pointed window is a rectangle of typed patterns** (support; ledger S0.pres): its input, a
+closed value, is a pattern with itself as only instance. -/
+theorem IsPointedWindow.isPatternWindow (hW : IsPointedWindow A B W) : IsPatternWindow A B W := by
+  intro x₁ z₁ hx₁ hz₁ hw
+  obtain ⟨ΓQ, Q, hQ, hiff⟩ := hW x₁ z₁ hx₁ hz₁ hw
+  exact ⟨fun _ => none, x₁, ΓQ, Q, isValue_iff_inT_none.mp hx₁, hQ, fun x₀ z hx₀ hz =>
+    (hiff x₀ z hx₀ hz).trans (and_congr (instanceSet_value_iff hx₁).symm Iff.rfl)⟩
+
+/-- **The same capped hitting function gives hitting alike at every rectangle of typed patterns**
+(support; ledger S0.sequent): `SameHitting` is about the windows given by two typed patterns;
+a window that is one of them on its pairs of values is hit alike, since stars relate values only
+(`StarRelates.isValue`), and a window with no pair of values is hit by no star. Each direction
+starts from a star inside the window, whose pair shows which rectangle the window is: no case
+distinction on whether the window has a pair. -/
+theorem sameHitsAt_of_sameHitting (ha : κ a = some A) (hb : κ b = some B)
+    (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') (hSH : SameHitting κ a b F F')
+    (hW : IsPatternWindow A B W) : SameHitsAt κ a b F F' W := by
+  have key : ∀ {G G' : RawConstellation signature}, PerStarArrow κ a b G →
+      PerStarArrow κ a b G' →
+      (∀ (ΓP : SortCtx genSignature) (P : Term signature) (ΓQ : SortCtx genSignature)
+        (Q : Term signature), InT genSignature ΓP A P → InT genSignature ΓQ B Q →
+          (WindowHit κ a b G ΓP P ΓQ Q → WindowHit κ a b G' ΓP P ΓQ Q) ∧
+            (WindowHitTwice κ a b G ΓP P ΓQ Q → WindowHitTwice κ a b G' ΓP P ΓQ Q)) →
+      (HitOnce κ a b G W → HitOnce κ a b G' W) ∧ (HitTwice κ a b G W → HitTwice κ a b G' W) := by
+    intro G G' hG hG' hGG
+    have conv : ∀ {ΓP : SortCtx genSignature} {P : Term signature} {ΓQ : SortCtx genSignature}
+        {Q : Term signature},
+        (∀ x₀ z, IsValue genSignature A x₀ → IsValue genSignature B z →
+          (W x₀ z ↔ InstanceSet genSignature ΓP P x₀ ∧ InstanceSet genSignature ΓQ Q z)) →
+        ∀ {H : RawConstellation signature}, PerStarArrow κ a b H → ∀ k,
+          StarHits κ a b H W k ↔ StarHitsWindow κ a b H ΓP P ΓQ Q k := by
+      intro ΓP P ΓQ Q hiff H hH k
+      constructor
+      · rintro ⟨x₀, z, hw, hr⟩
+        obtain ⟨hx₀, hz⟩ := hr.isValue ha hb hH.shape
+        obtain ⟨h₁, h₂⟩ := (hiff x₀ z hx₀ hz).mp hw
+        exact ⟨x₀, z, h₁, h₂, hr⟩
+      · rintro ⟨x₀, z, h₁, h₂, hr⟩
+        obtain ⟨hx₀, hz⟩ := hr.isValue ha hb hH.shape
+        exact ⟨x₀, z, (hiff x₀ z hx₀ hz).mpr ⟨h₁, h₂⟩, hr⟩
+    constructor
+    · rintro ⟨k, hk⟩
+      obtain ⟨x₀, z, hw, hr⟩ := id hk
+      obtain ⟨hx₀, hz⟩ := hr.isValue ha hb hG.shape
+      obtain ⟨ΓP, P, ΓQ, Q, hP, hQ, hiff⟩ := hW x₀ z hx₀ hz hw
+      obtain ⟨k', hk'⟩ := (hGG ΓP P ΓQ Q hP hQ).1 ⟨k, (conv hiff hG k).mp hk⟩
+      exact ⟨k', (conv hiff hG' k').mpr hk'⟩
+    · rintro ⟨k₁, k₂, hkk, g₁, g₂⟩
+      obtain ⟨x₀, z, hw, hr⟩ := id g₁
+      obtain ⟨hx₀, hz⟩ := hr.isValue ha hb hG.shape
+      obtain ⟨ΓP, P, ΓQ, Q, hP, hQ, hiff⟩ := hW x₀ z hx₀ hz hw
+      obtain ⟨j₁, j₂, hjj, f₁, f₂⟩ := (hGG ΓP P ΓQ Q hP hQ).2
+        ⟨k₁, k₂, hkk, (conv hiff hG k₁).mp g₁, (conv hiff hG k₂).mp g₂⟩
+      exact ⟨j₁, j₂, hjj, (conv hiff hG' j₁).mpr f₁, (conv hiff hG' j₂).mpr f₂⟩
+  have h₁ := key hF hF' fun ΓP P ΓQ Q hP hQ =>
+    ⟨(hSH A B ha hb ΓP P ΓQ Q hP hQ).1.mp, (hSH A B ha hb ΓP P ΓQ Q hP hQ).2.mp⟩
+  have h₂ := key hF' hF fun ΓP P ΓQ Q hP hQ =>
+    ⟨(hSH A B ha hb ΓP P ΓQ Q hP hQ).1.mpr, (hSH A B ha hb ΓP P ΓQ Q hP hQ).2.mpr⟩
+  exact ⟨⟨h₁.1, h₂.1⟩, ⟨h₁.2, h₂.2⟩⟩
+
+/-- **The window of one pair is pointed** (support; ledger S0.pres): its output, a closed value,
+is a pattern with itself as only instance. -/
+theorem isPointedWindow_pointWindow (A B : CaseSort genSignature.Base) (x₀ z₀ : Term signature) :
+    IsPointedWindow A B (pointWindow x₀ z₀) := by
+  intro x₁ z₁ _ hz₁ hw
+  obtain ⟨hx, hz⟩ := id hw
+  refine ⟨fun _ => none, z₁, isValue_iff_inT_none.mp hz₁, fun x' z _ _ => ⟨?_, ?_⟩⟩
+  · rintro ⟨hx', hz'⟩
+    exact ⟨hx'.trans hx.symm, (instanceSet_value_iff hz₁).mpr (hz'.trans hz.symm)⟩
+  · rintro ⟨hx', hz'⟩
+    exact ⟨hx'.trans hx, ((instanceSet_value_iff hz₁).mp hz').trans hz⟩
+
+/-- **The window of one input is pointed** (support; ledger S0.pres): its outputs, all the values
+of `B`, are the instances of the generic point (`instanceSet_genericPoint_iff`). -/
+theorem isPointedWindow_inputWindow (A B : CaseSort genSignature.Base) (x₀ : Term signature) :
+    IsPointedWindow A B (inputWindow x₀) := by
+  intro x₁ z₁ _ _ hw
+  have hx : x₁ = x₀ := hw
+  refine ⟨genericCtx B, .var 0, inT_genericPoint (sortInhabited_gen B), fun x' z _ hz => ⟨?_, ?_⟩⟩
+  · intro hx'
+    have hx'' : x' = x₀ := hx'
+    exact ⟨hx''.trans hx.symm, (instanceSet_genericPoint_iff (sortInhabited_gen B) z).mpr hz⟩
+  · rintro ⟨hx', -⟩
+    exact hx'.trans hx
+
+/-- **A pair's window, transported along a star of a right context, is pointed** (support; ledger
+S0.pres): the same input, and the inputs that the star relates to the pair's output, the
+instances of a typed pattern (`exists_backwardFibre`). -/
+theorem isPointedWindow_transportRight_pointWindow (X : CaseSort genSignature.Base)
+    (hb : κ b = some B) (hc : κ c = some C) (hh : PerStarArrow κ b c h) (j : Nat)
+    (x₀ z₀ : Term signature) :
+    IsPointedWindow X B (transportRight κ b c h j (pointWindow x₀ z₀)) := by
+  intro x₁ y₁ _ _ hw
+  obtain ⟨z, hr, hx, hz⟩ := id hw
+  have hz' : z = z₀ := hz
+  have hx' : x₁ = x₀ := hx
+  rw [hz'] at hr
+  obtain ⟨Γ, Q, hQ, hfib⟩ := exists_backwardFibre hb hc hh hr
+  refine ⟨Γ, Q, hQ, fun x' y _ _ => ⟨?_, ?_⟩⟩
+  · rintro ⟨w, hrw, hxw, hzw⟩
+    have hzw' : w = z₀ := hzw
+    have hxw' : x' = x₀ := hxw
+    rw [hzw'] at hrw
+    exact ⟨hxw'.trans hx'.symm, (hfib y).mp hrw⟩
+  · rintro ⟨hxy, hy⟩
+    exact ⟨z₀, (hfib y).mpr hy, hxy.trans hx', rfl⟩
+
+/-- **An input's window, transported along a star of a right context, is pointed** (support;
+ledger S0.pres): the same input, and the inputs that the star admits, the instances of its guard
+(`exists_guard_pattern`). -/
+theorem isPointedWindow_transportRight_inputWindow (X : CaseSort genSignature.Base)
+    (hb : κ b = some B) (hc : κ c = some C) (hh : PerStarArrow κ b c h) (j : Nat)
+    (x₀ : Term signature) :
+    IsPointedWindow X B (transportRight κ b c h j (inputWindow x₀)) := by
+  intro x₁ y₁ _ _ hw
+  obtain ⟨z, hr, hx⟩ := id hw
+  have hx' : x₁ = x₀ := hx
+  obtain ⟨Γ, Q, hQ, hg⟩ := exists_guard_pattern hb hc hh hr.occurs
+  refine ⟨Γ, Q, hQ, fun x' y _ _ => ⟨?_, ?_⟩⟩
+  · rintro ⟨w, hrw, hxw⟩
+    have hxw' : x' = x₀ := hxw
+    exact ⟨hxw'.trans hx'.symm, (hg y).mp ⟨w, hrw⟩⟩
+  · rintro ⟨hxy, hy⟩
+    obtain ⟨w, hrw⟩ := (hg y).mpr hy
+    exact ⟨w, hrw, hxy.trans hx'⟩
+
+/-- **A pointed window, transported along a star of a left context, is a rectangle of typed
+patterns** (support; ledger S0.pres): the outputs that the star relates to the window's input, the
+instances of a typed pattern (`exists_forwardFibre`), with the window's outputs. -/
+theorem isPatternWindow_transportLeft (hx : κ x = some X) (ha : κ a = some A)
+    (hp : PerStarArrow κ x a p) (i : Nat) (hW : IsPointedWindow X B W) :
+    IsPatternWindow A B (transportLeft κ x a p i W) := by
+  intro y₁ z₁ _ hz₁ hT
+  obtain ⟨x', hr, hw⟩ := id hT
+  have hx' : IsValue genSignature X x' := (hr.isValue hx ha hp.shape).1
+  obtain ⟨ΓQ, Q, hQ, hiff⟩ := hW x' z₁ hx' hz₁ hw
+  obtain ⟨ΓP, P, hP, hfib⟩ := exists_forwardFibre hx ha hp hr
+  refine ⟨ΓP, P, ΓQ, Q, hP, hQ, fun y z _ hz => ⟨?_, ?_⟩⟩
+  · rintro ⟨x'', hr'', hw''⟩
+    have hx'' : IsValue genSignature X x'' := (hr''.isValue hx ha hp.shape).1
+    obtain ⟨e, hq⟩ := (hiff x'' z hx'' hz).mp hw''
+    rw [e] at hr''
+    exact ⟨(hfib y).mp hr'', hq⟩
+  · rintro ⟨hy, hq⟩
+    exact ⟨x', (hfib y).mpr hy, (hiff x' z hx' hz).mpr ⟨rfl, hq⟩⟩
+
+end PatternWindows
+
+/-! ## T6: soundness of the hitting function -/
+
+section HittingSoundness
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {F F' : RawConstellation signature}
+
+/-- **T6, proved: the same capped hitting function gives context equivalence** (generated; ledger
+G1.comp, given S0.* and S1.wire; the statement `contextSoundnessHitting`). The pole reads a
+per-star arrow at the windows of pairs and of inputs (`equivC_of_sameHitsAt_points`), and the
+counting step carries hitting alike through a context, window by window
+(`sameHitsAt_keyedJoin_left`, `sameHitsAt_keyedJoin_right`). So it is enough that `F` and `F'` hit
+alike the transports of those windows, and these are rectangles of typed patterns, which
+`SameHitting` is about (`sameHitsAt_of_sameHitting`):
+- `≃_c`: the windows of pairs and of inputs themselves (`isPointedWindow_pointWindow`,
+  `isPointedWindow_inputWindow`);
+- a left context: their transports along its stars (`isPatternWindow_transportLeft`);
+- a right context: their transports along its stars
+  (`isPointedWindow_transportRight_pointWindow`, `isPointedWindow_transportRight_inputWindow`);
+- a two-sided context: transported along a star of the right context, then along a star of the
+  left one.
+For every selected execution of each side (`keyedJoin_of_selected`); no `HMGU`. Typed patterns
+enter through the last four lemmas only. -/
+theorem contextSoundnessHitting_holds : contextSoundnessHitting := by
+  intro κ a b A B ha hb F F' hF hF' hSH
+  have hpat : ∀ W, IsPatternWindow A B W → SameHitsAt κ a b F F' W :=
+    fun W hW => sameHitsAt_of_sameHitting ha hb hF hF' hSH hW
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact equivC_of_sameHitsAt_points ha hb hF hF'
+      (fun x₀ z₀ => hpat _ (isPointedWindow_pointWindow A B x₀ z₀).isPatternWindow)
+      (fun x₀ => hpat _ (isPointedWindow_inputWindow A B x₀).isPatternWindow)
+  · intro x X hx p hp E E' hE hE'
+    obtain ⟨hEp, key, hk⟩ := keyedJoin_of_selected hx ha hb hp hF hE
+    obtain ⟨hEp', key', hk'⟩ := keyedJoin_of_selected hx ha hb hp hF' hE'
+    have hW : ∀ W, IsPointedWindow X B W → SameHitsAt κ x b E E' W := fun W hW =>
+      sameHitsAt_keyedJoin_left hk hk' W fun i =>
+        hpat _ (isPatternWindow_transportLeft hx ha hp i hW)
+    exact equivC_of_sameHitsAt_points hx hb hEp hEp'
+      (fun x₀ z₀ => hW _ (isPointedWindow_pointWindow X B x₀ z₀))
+      (fun x₀ => hW _ (isPointedWindow_inputWindow X B x₀))
+  · intro c C hc h hh E E' hE hE'
+    obtain ⟨hEp, key, hk⟩ := keyedJoin_of_selected ha hb hc hF hh hE
+    obtain ⟨hEp', key', hk'⟩ := keyedJoin_of_selected ha hb hc hF' hh hE'
+    exact equivC_of_sameHitsAt_points ha hc hEp hEp'
+      (fun x₀ z₀ => sameHitsAt_keyedJoin_right hk hk' _ fun j => hpat _
+        (isPointedWindow_transportRight_pointWindow A hb hc hh j x₀ z₀).isPatternWindow)
+      (fun x₀ => sameHitsAt_keyedJoin_right hk hk' _ fun j => hpat _
+        (isPointedWindow_transportRight_inputWindow A hb hc hh j x₀).isPatternWindow)
+  · intro x c X C hx hc p h hp hh E₁ E₁' E E' hE₁ hE₁' hE hE'
+    obtain ⟨hp₁, key₁, hk₁⟩ := keyedJoin_of_selected hx ha hb hp hF hE₁
+    obtain ⟨hp₁', key₁', hk₁'⟩ := keyedJoin_of_selected hx ha hb hp hF' hE₁'
+    obtain ⟨hEp, key, hk⟩ := keyedJoin_of_selected hx hb hc hp₁ hh hE
+    obtain ⟨hEp', key', hk'⟩ := keyedJoin_of_selected hx hb hc hp₁' hh hE'
+    have hW₁ : ∀ W, IsPointedWindow X B W → SameHitsAt κ x b E₁ E₁' W := fun W hW =>
+      sameHitsAt_keyedJoin_left hk₁ hk₁' W fun i =>
+        hpat _ (isPatternWindow_transportLeft hx ha hp i hW)
+    exact equivC_of_sameHitsAt_points hx hc hEp hEp'
+      (fun x₀ z₀ => sameHitsAt_keyedJoin_right hk hk' _ fun j =>
+        hW₁ _ (isPointedWindow_transportRight_pointWindow X hb hc hh j x₀ z₀))
+      (fun x₀ => sameHitsAt_keyedJoin_right hk hk' _ fun j =>
+        hW₁ _ (isPointedWindow_transportRight_inputWindow X hb hc hh j x₀))
+
+end HittingSoundness
 
 end TranscendentalSyntax.MLL.CaseTyped

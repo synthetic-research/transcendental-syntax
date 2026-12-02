@@ -451,8 +451,10 @@ def contextRepeatedStar : Prop :=
       (∀ m, F' m = if m = n then some s else F m) →
         PerStarArrow κ a b F' ∧ ContextEquiv κ a b F F'
 
-/-- **T6. Soundness of the hitting function** (generated, stated; ledger G1.comp, given S0.* and
-S1.wire; the track's brief, T6: "SameHitting gives the three context equivalences"): two per-star
+/-- **T6. Soundness of the hitting function** (generated, proved in
+`CaseTyped.ContextualCongruenceProofs`: `contextSoundnessHitting_holds`; ledger G1.comp, given
+S0.* and S1.wire; the track's brief, T6: "SameHitting gives the three context equivalences"): two
+per-star
 arrows `A → B` between generated types, with or without a star, that have the same capped hitting
 function are context-equivalent: `≃_c`, and equivalent in every left, right and two-sided context.
 For every selected execution of each side; no `HMGU`. -/
