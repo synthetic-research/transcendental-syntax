@@ -49,8 +49,8 @@ and l. 106 (η-ref at infinite sorts, "Step 4 grounds ψ(π) using Z2 only"); TF
 reports/IF-final-report.md, reports/VIK-final-report.md).
 
 **What is not claimed.** IC5 at N (`teruiClosedPoints`, Terui's form) is proved in
-`CaseTyped.Naturals.ClosedPoints`; the other targets of item 1 (D1-a, composition) are later waves.
-Nothing about the base's statements at the generated types, which are unchanged.
+`CaseTyped.Naturals.ClosedPoints`, and D1-a at N in `CaseTyped.Naturals.Members`; composition at N
+is a later wave. Nothing about the base's statements at the generated types, which are unchanged.
 
 **Choices made here.**
 - *The value function is a parameter*, `d` with `hd`, rather than a sort oracle: the proofs read

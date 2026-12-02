@@ -145,7 +145,9 @@ each docstring naming its proof: `conservativeVerdicts`, `conservativeEquivC` an
 the base's proofs for every signature through N's sort oracle and code; and `copointsNat`,
 `typeMembersNat` and `memberIffExhaustiveNat`, in `CaseTyped.Naturals.InternalCompletenessAt`, by
 the base's proofs restated over any signature with a value of each sort; and `teruiClosedPoints`, in
-`CaseTyped.Naturals.ClosedPoints`, by IC7's proofs restated at one term.
+`CaseTyped.Naturals.ClosedPoints`, by IC7's proofs restated at one term. In P3's second proof wave
+(the reviews of #509 and #518): D1-a, `arrowMembersRcShapedNat`, in `CaseTyped.Naturals.Members`, by
+the base's D1-a over any sort signature with a value of each sort.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -359,7 +361,8 @@ types. -/
 theorem arrowMembersRcShaped_eq_arrowMembersRcShapedAt :
     arrowMembersRcShaped = arrowMembersRcShapedAt genSignature := rfl
 
-/-- **DT's D1-a at N** (target; ledger G3.PM; IK report §1.3, ll. 221–222: "Where finiteness does
+/-- **DT's D1-a at N** (target, proved in `CaseTyped.Naturals.Members`:
+`arrowMembersRcShapedNat_holds`; ledger G3.PM; IK report §1.3, ll. 221–222: "Where finiteness does
 not enter: D1-a uses closed points against ∅ and ε"; VIK report §1.4, l. 138, "None uses the size of
 a sort"): every member of `⊢ A^⊥, B` between types of `M_c^N` is R_c-shaped and exhaustive. -/
 def arrowMembersRcShapedNat : Prop := arrowMembersRcShapedAt natSignature
