@@ -35,8 +35,13 @@ generated types only through `SortOracle.gen` and `SortCode.gen`. N's infinite s
 the oracle's value (`z`) and the code (`r`) alone.
 
 **What is not claimed.** The other targets of item 1, whose base proofs are written at the generated
-types: they are in `CaseTyped.Naturals.InternalCompletenessAt` where proved, and the module
-docstrings say what blocks the rest.
+types. IC2, IC3 and IC6 are in `CaseTyped.Naturals.InternalCompletenessAt`, and IF's IC5 in
+`CaseTyped.Naturals.ClosedPoints`. D1-a (`arrowMembersRcShapedNat`) and the five composition targets
+stay stated: their base proofs (`CaseTyped.Members`, its sections at the generated types, with
+`CaseTyped.DeterminacyCriterion`'s IC6 on R_c-shaped arrows; and `CaseTyped.Composition`'s section
+at the generated types) read the generated types only through `genValue`, `sortInhabited_gen`,
+`SortOracle.gen` and `SortCode.gen`, never through their finiteness, but they are written at
+`genSignature`, and restating them over a signature is for a later wave.
 
 **Choices made here.** *The code of `N`* is `r = h_3`, R00's `branchTerm .right`, the one nullary
 plain symbol the generated types' code does not use; any term that decodes back would do.
