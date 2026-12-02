@@ -12,7 +12,8 @@ there, star by star, for the modules that use them: `CaseTyped.CopyLawExecutions
 executions), `CaseTyped.InternalCompleteness` (IC3 and IC6) and, through it,
 `CaseTyped.ArrowRelations`, `CaseTyped.JointRelations` and `CaseTyped.CopyLaw`; and the converse,
 from the shape back to `RcShaped`, for `CaseTyped.FreshNormalisation` (`f°`),
-`CaseTyped.DeterminacyCalibration` and `CaseTyped.Realisation` (D1-c's ground splits).
+`CaseTyped.DeterminacyCalibration` and `CaseTyped.Realisation` (D1-c's ground splits); and the
+per-star class `PerStarArrow`, for `CaseTyped.Composition`'s general per-star lemmas (porter HF4).
 
 **Why a module of its own.** Both of those modules declared `arrowLocation_sites`,
 `arrowLocation_sortAt_input`, `arrowLocation_sortAt_output` and `holdsPlusAt_input` in the one
@@ -78,6 +79,14 @@ and statements kept.
   splits are at the input, with even profiles (`ArrowShape.evenProfiles`, by
   `siteRayAt_iff_of_eq`), and a branch keeps one star, found by a search below the support's bound
   (`exists_ne_occurs_or_eq`), so it is admissible-shaped.
+- *The per-star arrows* (`PerStarArrow`; porter HF4, HD4e, issuecomment-7327782545): finite
+  support, typing at the arrows' location and `ArrowShape`, with no split condition, the class
+  that `CaseTyped.Composition`'s general per-star lemmas take. An R_c-shaped arrow is one, given
+  only its input's sort (`perStarArrow_of_rcShaped`), whose shape is `arrowShape_of_rcShaped`'s;
+  conversely one with a star and pairwise non-unifiable guards is R_c-shaped
+  (`rcShaped_of_arrowShape`). It is bundled here, beside `ArrowShape` and the converse, its lowest
+  owner: the structure is new, and `rcShaped_of_arrowShape`'s hypotheses are its fields with a star
+  and the disjointness.
 
 **Choices made here.** None: these are proofs about the definitions of `CaseTyped.Constellations`,
 `CaseTyped.Bundles`, `CaseTyped.Behaviours` and `CaseTyped.Targets`, unchanged. `holdsPlusAt_input`
@@ -104,8 +113,9 @@ and `altIn_arrow_of_ne` under S0.H3c, the rows of `CaseTyped.InternalCompletenes
 `CaseTyped.ArrowRelations`; `arrowLocation_isCaseTyped` under S0.interface, its row in
 `CaseTyped.InternalCompleteness`; and the converse with its lemmas, `rcShaped_of_arrowShape` and
 `exists_ne_occurs_or_eq` under S0.sequent and `siteRayAt_iff_of_eq` and `ArrowShape.evenProfiles`
-under S0.H3c, their rows in `CaseTyped.FreshNormalisation`. Supplied here: nothing. Generated here:
-nothing.
+under S0.H3c, their rows in `CaseTyped.FreshNormalisation`; and HF4's `PerStarArrow`, with its
+fields, and `perStarArrow_of_rcShaped`, under S0.sequent, beside `ArrowShape`'s rows. Supplied
+here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Targets`, for the sites `rootSite`; through it `CaseTyped.Behaviours`
 (`arrowPlacement`, `arrowLocation`), `CaseTyped.Constellations` (`InputSite`, `HoldsPlusAt`,

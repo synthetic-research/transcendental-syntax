@@ -64,6 +64,26 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 - *The targets*: `compositionExecutions_holds`, `compositionLemmaA_holds`, and, from Lemma A and
   D1-b (`equivC_iff_arrowRel`), `compositionCongr_holds`, `compositionUnits_holds` and
   `compositionAssoc_holds`.
+- *The per-star results for per-star arrows* (porter HF4; HD4e, issuecomment-7327782545): every
+  result above about the cut union, its chain, diagrams, output stars and executions holds for
+  factors that are per-star arrows with a star (`PerStarArrow`: finite, typed at the arrows'
+  location, of the single-leaf arrow shape star by star, with no split condition), as its general
+  form, named `…_perStar` (`compositeChainPerStar`, `compositeSortedPerStar`), with the arrow
+  lemmas `PerStarArrow.rays`, `PerStarArrow.relocate_rays`, `PerStarArrow.star_typed` and
+  `ArrowShape.star_payload_eq`. Each R_c-shaped form keeps its name and statement and is derived
+  from its general form in a line, an R_c-shaped arrow being a per-star arrow
+  (`perStarArrow_of_rcShaped`). Of `RcShaped` those proofs read only `oneInput`, `branches` and, of
+  `splits`, `oneSplit` (for the per-star shape), `typed` and, for existence, `support`: never
+  `splitsAtInputs` or the disjointness of guards.
+- *Every execution of a composite of per-star arrows* (the payoff): for every representative and
+  principal solution that `IsExecution` admits, the pair of stars that each occurrence's class
+  passes through is a bijection from the occurrences onto the solvable pairs (`SolvablePair`, the
+  cut's two equations through the wire jointly solvable), and each occurrence's relation is the
+  existential join of its pair's two star relations (`composite_execution_pairs_perStar`); every
+  execution is a per-star arrow `A → C` with relation `R_g ∘ R_f`
+  (`composite_execution_perStarArrow`), from which `composite_execution_shaped` now takes its shape,
+  typing, support and relation; and `composite_perStarArrows` gathers these, with existence under
+  `HMGU` as a separate clause. `CaseTyped.PerStarCalibration` shows it outside R_c-shape.
 
 **Source contract.** The regime's sources, on the evidence branch `research/c3-judgment-evidence` at
 934b2761, cited by the plan's labels (§0), and the #58 records by comment id.
@@ -91,6 +111,15 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   #494): existence under HMGU, membership, functional output relation, and congruence for
   arbitrary representatives … Keep HMGU explicit; do not replace operational composition with
   relational composition"; and its layering note, which moved the generic chain lemmas.
+- The H-track's HD4 record (issuecomment-7327782545), HD4e, the "Stronger operational cut target":
+  "extend #496's per-star geometry/grounding/actualisation lemmas from RcShaped factors to merely
+  finite typed per-star ArrowShape (plain payloads/pads), with no split disjointness on M. Do not
+  apply existing composite_execution_shaped to invalid M. Under HMGU existence by SiteChain keyed
+  by solvable pairs. For any such execution p;M, per-output-star joint relation is the existential
+  join of its factor-star relations, and each compatible pair occurs once"; the H3c/HD2e record
+  (issuecomment-7327471280), HD2e.3, which asks for "#496's unconditional per-star shape, typing
+  and star-joint-relation results"; and the HD7 record (issuecomment-7328195411), item 1, "per-star
+  adequacy".
 
 **What is not claimed.**
 - *The hom-sets as functions* `V_A → V_B`, toward TFa's `M_c^gen ≃ FinSet_{≠∅}`: the map from
@@ -108,6 +137,12 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 - A bundled category of classes, or its comparison with finite nonempty sets: the targets are for
   case-defined arrows (`CaseArrow`), and `composite_functionalMembers`, with D1-a, for every member
   whose relation is functional; nothing here is bundled.
+- For per-star arrows: that a composite is R_c-shaped, exhaustive, determinate or a member (its
+  guards can overlap: `CaseTyped.PerStarCalibration`); HD4c's `ContextOK`, HD4e's specialization and
+  its count of the occurrences that admit a closed input; HD3a's flat chains of `n` factors; empty
+  factors (H3c.1), which a site chain cannot hold; and that a solvable pair is one with closed
+  values meeting in the middle, HD3a's compatible key, which grounding would give but is not proved
+  here.
 
 **Choices made here.**
 - *The relocations*: the targets take any relocations that move the two roots as R00's do
@@ -124,26 +159,48 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   determinacy.
 - *Disjointness per closed input* (VDT's R6), through the relation and the functionality of `R_f`,
   as the copy law's executions argue, not by comparing unifiers.
+- *The per-star class* (`PerStarArrow`, in `CaseTyped.ArrowPlacement` beside `ArrowShape`, its
+  lowest owner): finite support, typing at the arrows' location and `ArrowShape`, bundled. A star
+  is asked apart (`hfne`, `hgne`), as with `RcShaped`, so the class keeps the empty constellation;
+  plain payloads and pads are not asked, the typing giving them. Each general lemma takes only the
+  sorts its proof reads: the chain, its ports, lines, free ports and cover none; the outputs `κ b`;
+  the sorting and the relation `κ a`, `κ b` and `κ c`.
+- *Names*: the general forms take the suffix `_perStar` (`PerStar` in definitions' names), and the
+  arrow lemmas live in `PerStarArrow`'s namespace; the R_c-shaped forms keep theirs.
+- *Solvable pairs* are stated by the unification, apart, of `f`'s output payload and `g`'s input
+  payload, the cut's equations themselves, not by closed values.
+- *An occurrence's pair* is chosen (`Classical.choose`) among the pairs its representative's class
+  passes through, of which there is one: so the bijection is for each representative, as
+  `IsExecution` admits several.
+- *One proof of the shaped closure*: `composite_execution_shaped` takes its shape, typing, support
+  and relation from `composite_execution_perStarArrow`, its statement unchanged, and adds the
+  disjointness, exhaustiveness and membership.
 
 **Choice.** `Classical.choice` is used by every statement about the cut union, through
 `SiteRelocation.relocate`'s renaming of colours (`SiteRelocation.colourMap`, by `Exists.choose`), so
-by `compositeUnion` and every lemma that mentions it; through `freezeRay` in the output stars;
-through `CaseTyped.ChainExecutions`' generic execution lemmas (by cases on validity, and
-`supportBelow_of_keys`); and through IC6 and D1-b in `caseArrow_idArrow`, `composite_copyMembers`,
-`composite_functionalMembers` and the five `_holds` theorems: 49 of the 62 public declarations.
-Choice-free: `compositeRelocations_root`, `oneCutSlot_second`, `compositeSite`,
-`compositeSite_cases`, `plainTerm_sortedGrounding_gen`, `arrow_star_payload_eq`,
-`not_cutSites_composite`, `compositeChoice`, `idArrow_eq_listStar`, `idArrow_apply`,
+by `compositeUnion`, `PerStarArrow.relocate_rays` and every lemma that mentions them; through
+`freezeRay` in the output stars; through `CaseTyped.ChainExecutions`' generic execution lemmas (by
+cases on validity, and `supportBelow_of_keys`); through the choice of an occurrence's pair in
+`composite_execution_pairs_perStar`; and through IC6 and D1-b in `caseArrow_idArrow`,
+`composite_copyMembers`, `composite_functionalMembers` and the five `_holds` theorems: 83 of the 100
+public declarations. Choice-free: `compositeRelocations_root`, `PerStarArrow.rays`,
+`PerStarArrow.star_typed`, `oneCutSlot_second`, `compositeSite`, `compositeSite_cases`,
+`plainTerm_sortedGrounding_gen`, `ArrowShape.star_payload_eq`, `arrow_star_payload_eq`,
+`not_cutSites_composite`, `compositeChoice`, `SolvablePair`, `idArrow_eq_listStar`, `idArrow_apply`,
 `rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`.
 
 **Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems,
 `composite_execution`, `composite_execution_shaped`, `composite_copyMembers`,
-`composite_functionalMembers` and `composite_nothing_frozen` (G1.comp, given S0.* and S1.wire, with
-L.hMGU for `compositionExecutions_holds` and `composite_functionalMembers`), and
-`caseArrow_idArrow` (G1.comp). Support, proved: every other
-declaration (S0.exec for the cut union, its chain, diagrams and executions; S0.universe for the
-sorting; S0.sequent for the stars' shape, relation and variables; S0.pres for the grounding).
-Supplied here: nothing.
+`composite_functionalMembers`, `composite_nothing_frozen` and `composite_nothing_frozen_perStar`
+(G1.comp, given S0.* and S1.wire, with L.hMGU for `compositionExecutions_holds` and
+`composite_functionalMembers`), `caseArrow_idArrow` (G1.comp), and HF4's
+`composite_execution_perStarArrow` and `composite_perStarArrows` (G1.comp, given S0.* and S1.wire,
+with L.hMGU for the latter's existence). Support, proved: every other declaration (S0.exec for the
+cut union, its chain, diagrams and executions, `SolvablePair` and the occurrences' bijection;
+S0.universe for the sorting and `PerStarArrow.star_typed`; S0.sequent for the stars' shape,
+relation and variables and `PerStarArrow.rays`; S1.syntax for `PerStarArrow.relocate_rays`; S0.pres
+for the grounding). Each general lemma sits beside its R_c-shaped form, on its row. Supplied here:
+nothing.
 
 **Imports.** `CaseTyped.DeterminacyCriterion`, for IC6 on R_c-shaped arrows
 (`arrowSequent_iff_exhaustiveAt`) and `caseArrow_functional`; through it `CaseTyped.CopyLaw`
@@ -154,7 +211,8 @@ Supplied here: nothing.
 `exists_chainSolves`, `outputStar_starTyped`, `typed_of_execution`, the executions for classes
 indexed by choices, `SiteChain.exists_execution_of_choices` and `SiteChain.supportBelow_of_choices`,
 the factorisation through the principal solution, `SortCode.gen`), `CaseTyped.ArrowPlacement`
-(`rcShaped_of_arrowShape`, moved there from `CaseTyped.FreshNormalisation` by #495),
+(`rcShaped_of_arrowShape`, moved there from `CaseTyped.FreshNormalisation` by #495; the per-star
+class `PerStarArrow` and `perStarArrow_of_rcShaped`), `CaseTyped.PointTests` (`Typed.rayTyped`),
 `CaseTyped.JointRelations` (`StarShape`, `StarJointRel`,
 `jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`,
 `exhaustiveAt_iff_arrowRel`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`),
@@ -647,7 +705,8 @@ theorem compositeChainPerStar_lPort {k p : Nat} {t : Term signature} :
       (compositeUnion b ρ₀ ρ₁ f g).rayRef k p =
         some (LocalisedStellar.siteRay true (compositeSite (oneCutSlot k - 1)) t) := Iff.rfl
 
-/-- **The right port of a star of `f` is its output** (support; ledger S0.exec). -/
+/-- **The right port of a star of `f` is its output, for per-star arrows** (support; ledger
+S0.exec). -/
 theorem composite_rPort_first_perStar {j p : Nat} {t : Term signature} :
     (compositeChainPerStar hρ hf hfne hg hgne).RPort (4 * j) p t ↔
       f.rayRef j p = some (LocalisedStellar.siteRay false (rootSite 1) t) := by
@@ -704,7 +763,8 @@ theorem not_composite_rPort_second_perStar {j p : Nat} {t : Term signature} :
   rw [oneCutSlot_second] at h1
   exact absurd h1 (by decide)
 
-/-- **The left port of a star of `g` is its input** (support; ledger S0.exec). -/
+/-- **The left port of a star of `g` is its input, for per-star arrows** (support; ledger S0.exec).
+-/
 theorem composite_lPort_second_perStar {j p : Nat} {u : Term signature} :
     (compositeChainPerStar hρ hf hfne hg hgne).LPort (2 * j + 1) p u ↔
       g.rayRef j p = some (LocalisedStellar.siteRay true (rootSite 0) u) := by
@@ -721,10 +781,10 @@ theorem composite_lPort_second_perStar {j p : Nat} {u : Term signature} :
     rw [hρ.2.2.1] at e
     exact e
 
-/-- **The line of a saturated diagram of a composite** (support; ledger S0.exec; H's T3 (a), H
-report ll. 260–262: "Every saturated diagram contains exactly one f-star occurrence σ, the wiring
-stars at its cut outputs, and one g-star at each"): a star `k` of `f`, the wire, a star `j` of `g`,
-and no other vertex. -/
+/-- **The line of a saturated diagram of a composite, for per-star arrows** (support; ledger
+S0.exec; H's T3 (a), H report ll. 260–262: "Every saturated diagram contains exactly one f-star
+occurrence σ, the wiring stars at its cut outputs, and one g-star at each"): a star `k` of `f`, the
+wire, a star `j` of `g`, and no other vertex. -/
 theorem composite_line_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hg : PerStarArrow κ b c g)
     (hgne : ∃ j, (g j).isSome = true)
@@ -766,9 +826,9 @@ theorem composite_line_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
   · exact .inr (.inl (hv.trans (congrArg line h)))
   · exact .inr (.inr (hv.trans (congrArg line h)))
 
-/-- **The solutions of a saturated diagram of a composite** (support; ledger S0.exec; H's T3 (b),
-"ψ = mgu{t_i = u_{j_i}}"): `f`'s output payload, the wire's two `X` and `g`'s input payload in one
-chain of equalities. -/
+/-- **The solutions of a saturated diagram of a composite, for per-star arrows** (support; ledger
+S0.exec; H's T3 (b), "ψ = mgu{t_i = u_{j_i}}"): `f`'s output payload, the wire's two `X` and `g`'s
+input payload in one chain of equalities. -/
 theorem composite_solves_iff_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hg : PerStarArrow κ b c g)
     (hgne : ∃ j, (g j).isSome = true)
@@ -850,8 +910,8 @@ theorem composite_solves_iff_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
       obtain ⟨-, rfl⟩ := composite_rPort_wire_perStar.mp hR
       exact h₂ q t' (composite_lPort_second_perStar.mp hL)
 
-/-- **The free ports of a saturated diagram of a composite** (support; ledger S0.exec): the rays of
-the star of `f` but its output, and those of the star of `g` but its input. -/
+/-- **The free ports of a saturated diagram of a composite, for per-star arrows** (support; ledger
+S0.exec): the rays of the star of `f` but its output, and those of the star of `g` but its input. -/
 theorem composite_mem_freePorts_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hg : PerStarArrow κ b c g)
     (hgne : ∃ j, (g j).isSome = true)
@@ -1031,10 +1091,10 @@ section Outputs
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
   {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
 
-/-- **A composite's chain is sorted** (support; ledger S0.universe): both boundaries carry `B`;
-`f`'s and `g`'s stars keep their contexts, the wire sorts its variable by `B`; the free rays are
-`f`'s input and pads and `g`'s output and pads, typed at the arrows' location of `⊢ A^⊥, C` and off
-`Lcut`, which holds neither root. -/
+/-- **A composite's chain is sorted, for per-star arrows** (support; ledger S0.universe): both
+boundaries carry `B`; `f`'s and `g`'s stars keep their contexts, the wire sorts its variable by `B`;
+the free rays are `f`'s input and pads and `g`'s output and pads, typed at the arrows' location of
+`⊢ A^⊥, C` and off `Lcut`, which holds neither root. -/
 def compositeSortedPerStar (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1122,10 +1182,10 @@ theorem plainTerm_sortedGrounding_gen (Γ : SortCtx genSignature) (θ : Nat → 
         (fun _ s' _ => sortInhabited_gen s') θ y s hy)
   | none => exact (SortOracle.gen.r00_sortedGrounding θ hy).2.1
 
-/-- **The principal solution of a correct saturated diagram of a composite has plain images**
-(support; ledger S0.exec): the diagram has a solution with plain images, the sorted grounding of
-any solution at `f`'s and `g`'s stars, the wire taking their common value; it is an instance of the
-principal one, and a substitution removes no coloured symbol. -/
+/-- **The principal solution of a correct saturated diagram of a composite has plain images, for
+per-star arrows** (support; ledger S0.exec): the diagram has a solution with plain images, the
+sorted grounding of any solution at `f`'s and `g`'s stars, the wire taking their common value; it is
+an instance of the principal one, and a substitution removes no coloured symbol. -/
 theorem composite_plain_solutionAt_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1198,10 +1258,11 @@ theorem composite_plain_solutionAt_perStar (hρ : CompositeRelocations ρ₀ ρ�
   · rw [hξ2]
     exact plainTerm_sortedGrounding_gen Γg _ y
 
-/-- **Nothing is frozen in a composite** (support; ledger S0.exec; H report l. 189; VH report
-l. 105): every output ray of a correct saturated diagram, at a free port, is its port's ray under
-the principal solution, unfrozen, at every `Lcut` that holds neither root. The free rays are `f`'s
-input and pads and `g`'s output and pads, at the roots `0` and `1` or plain, with plain images. -/
+/-- **Nothing is frozen in a composite, for per-star arrows** (support; ledger S0.exec; H report l.
+189; VH report l. 105): every output ray of a correct saturated diagram, at a free port, is its
+port's ray under the principal solution, unfrozen, at every `Lcut` that holds neither root. The free
+rays are `f`'s input and pads and `g`'s output and pads, at the roots `0` and `1` or plain, with
+plain images. -/
 theorem composite_outputRay_eq_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1235,8 +1296,8 @@ theorem composite_outputRay_eq_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
       exact freezeRay_siteRay hcut₁ (hplain _ hps)
     · exact freezeRay_of_plain (hplain _ hp)
 
-/-- **The output star does not depend on where it is frozen** (support; ledger S0.exec), among the
-`Lcut` that hold neither root: the cut sites, and the empty set. -/
+/-- **The output star does not depend on where it is frozen, for per-star arrows** (support; ledger
+S0.exec), among the `Lcut` that hold neither root: the cut sites, and the empty set. -/
 theorem composite_outputStar_eq_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1249,8 +1310,9 @@ theorem composite_outputStar_eq_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (composite_outputRay_eq_perStar hρ hf hfne hB hg hgne hδ u hcut₀ hcut₁ hq).trans
       (composite_outputRay_eq_perStar hρ hf hfne hB hg hgne hδ u hcut₀' hcut₁' hq).symm]
 
-/-- **The ray at a free port of a composite's diagram** (support; ledger S0.exec): at the star of
-`f`, its input or a pad, unmoved by the relocation; at the star of `g`, its output or a pad. -/
+/-- **The ray at a free port of a composite's diagram, for per-star arrows** (support; ledger
+S0.exec): at the star of `f`, its input or a pad, unmoved by the relocation; at the star of `g`, its
+output or a pad. -/
 theorem composite_freePort_ray_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hg : PerStarArrow κ b c g)
     (hgne : ∃ j, (g j).isSome = true)
@@ -1294,9 +1356,9 @@ theorem composite_freePort_ray_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
       · rw [he, hρ.2.2.2]
     · exact .inr ⟨hv', hr'', .inr hp⟩
 
-/-- **The output rays of a composite's diagram, classified** (support; ledger S0.exec; H's T3 (b),
-"Its stars are (σ⁻ ∪ ⋃ g_j⁻)ψ"): `f`'s input under the principal solution at its star, `g`'s
-output under it at the star of `g`, or plain. -/
+/-- **The output rays of a composite's diagram, classified, for per-star arrows** (support; ledger
+S0.exec; H's T3 (b), "Its stars are (σ⁻ ∪ ⋃ g_j⁻)ψ"): `f`'s input under the principal solution at
+its star, `g`'s output under it at the star of `g`, or plain. -/
 theorem composite_outputRay_cases_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1332,9 +1394,9 @@ theorem composite_outputRay_cases_perStar (hρ : CompositeRelocations ρ₀ ρ�
   · exact .inr (.inr (plainTerm_subst hp fun y _ =>
       composite_plain_solutionAt_perStar hρ hf hfne hB hg hgne hδ u v y))
 
-/-- **A composite's output star has the single-leaf arrow shape** (support; ledger S0.sequent; H's
-T3 (b)): one `+` ray at the input, `f`'s input under the principal solution, one `−` ray at the
-output, `g`'s output under it, and pads. -/
+/-- **A composite's output star has the single-leaf arrow shape, for per-star arrows** (support;
+ledger S0.sequent; H's T3 (b)): one `+` ray at the input, `f`'s input under the principal solution,
+one `−` ray at the output, `g`'s output under it, and pads. -/
 theorem composite_starShape_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1550,9 +1612,9 @@ section StarRelation
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
   {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
 
-/-- **The input and the output of a composite's output star** (support; ledger S0.exec): its `+`
-ray carries `f`'s input payload under the principal solution at `f`'s star, and its `−` ray `g`'s
-output payload under it at `g`'s star. -/
+/-- **The input and the output of a composite's output star, for per-star arrows** (support; ledger
+S0.exec): its `+` ray carries `f`'s input payload under the principal solution at `f`'s star, and
+its `−` ray `g`'s output payload under it at `g`'s star. -/
 theorem composite_outputStar_payloads_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1613,14 +1675,14 @@ theorem arrow_star_payload_eq (hA : κ a = some A) (hf : RcShaped κ (arrowPlace
     t' = t :=
   (perStarArrow_of_rcShaped hA hf).shape.star_payload_eq hs hp i hi
 
-/-- **The relation of a composite's output star is the composite of its two stars' relations**
-(support; ledger S0.sequent; H's T3 (c), "every ground input … outputs g(f(v))"; DT report l. 332,
-`R_{g∘f} = R_g∘R_f`, star by star): a closed sorted instance `(x, z)` of the output star of the
-class through the star `k` of `f` and the star `j` of `g` is a pair with some `y` such that
-`(x, y)` is an instance of the star of `f` and `(y, z)` one of the star of `g`. (⇒) by the sorted
-grounding of the instance composed with the principal solution, at each of the two stars; (⇐) by
-principality: the two instances, with the wire taking `y`, solve the diagram, so factor through the
-principal solution, whose image the sorted grounding takes to `(x, z)`. -/
+/-- **The relation of a composite's output star is the composite of its two stars' relations, for
+per-star arrows** (support; ledger S0.sequent; H's T3 (c), "every ground input … outputs g(f(v))";
+DT report l. 332, `R_{g∘f} = R_g∘R_f`, star by star): a closed sorted instance `(x, z)` of the
+output star of the class through the star `k` of `f` and the star `j` of `g` is a pair with some `y`
+such that `(x, y)` is an instance of the star of `f` and `(y, z)` one of the star of `g`. (⇒) by the
+sorted grounding of the instance composed with the principal solution, at each of the two stars; (⇐)
+by principality: the two instances, with the wire taking `y`, solve the diagram, so factor through
+the principal solution, whose image the sorted grounding takes to `(x, z)`. -/
 theorem composite_starJointRel_iff_perStar (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1784,11 +1846,12 @@ theorem composite_starJointRel_iff_perStar (hρ : CompositeRelocations ρ₀ ρ�
       have hv : Term.subst μ s' = w 1 := by rw [hOout i s' hi, hval, hξ2, hθs]
       rw [SortOracle.gen.subst_sortedGrounding_of_isValue hT (by rw [hv]; exact hvC), hv]
 
-/-- **A composite's output star is determinate** (support; ledger S0.sequent; H's T3 (b), VH
-report l. 102, "The composite is again determinate"): every variable of its output payload occurs
-in its input payload. A variable of `g`'s output payload under the principal solution comes from a
-variable of `g`'s output, which occurs in `g`'s input (`g` determinate); the principal solution
-equates `g`'s input with `f`'s output, whose variables occur in `f`'s input (`f` determinate). -/
+/-- **A composite's output star is determinate, for per-star arrows** (support; ledger S0.sequent;
+H's T3 (b), VH report l. 102, "The composite is again determinate"): every variable of its output
+payload occurs in its input payload. A variable of `g`'s output payload under the principal solution
+comes from a variable of `g`'s output, which occurs in `g`'s input (`g` determinate); the principal
+solution equates `g`'s input with `f`'s output, whose variables occur in `f`'s input (`f`
+determinate). -/
 theorem composite_output_vars_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -1934,9 +1997,9 @@ star `k` of `f`, the wire and the star `j` of `g`, for `N` a bound of `g`'s supp
 def compositeChoice (N m i : Nat) : Nat :=
   if i = 0 then 4 * (m / N) else if i = 1 then 2 else 2 * (m % N) + 1
 
-/-- **Every correct saturated diagram of a composite follows the choice of its two stars**
-(support; ledger S0.exec): its index is `j + N·k` for its star `k` of `f` and `j` of `g`, below
-`M·N` for bounds `M` and `N` of the two supports, and its choice is solvable. -/
+/-- **Every correct saturated diagram of a composite follows the choice of its two stars, for
+per-star arrows** (support; ledger S0.exec): its index is `j + N·k` for its star `k` of `f` and `j`
+of `g`, below `M·N` for bounds `M` and `N` of the two supports, and its choice is solvable. -/
 theorem composite_cover_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hg : PerStarArrow κ b c g)
     (hgne : ∃ j, (g j).isSome = true) {M N : Nat}
@@ -2030,10 +2093,10 @@ theorem composite_exists_execution_perStar (hMGU : HMGU) (hρ : CompositeRelocat
     have e₂ : m % N = m' % N := by simp at h2; omega
     rw [← Nat.mod_add_div m N, ← Nat.mod_add_div m' N, e₁, e₂]
 
-/-- **The variables of every execution of a composite** (support; ledger S0.sequent; VH report
-l. 102, "The composite is again determinate"): for determinate `f` and `g`, in each star of every
-execution, the variables of its output payload occur in its input payload
-(`composite_output_vars`, carried along the `Variant`). -/
+/-- **The variables of every execution of a composite, for per-star arrows** (support; ledger
+S0.sequent; VH report l. 102, "The composite is again determinate"): for determinate `f` and `g`, in
+each star of every execution, the variables of its output payload occur in its input payload
+(`composite_output_vars_perStar`, carried along the `Variant`). -/
 theorem composite_execution_vars_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -2066,12 +2129,12 @@ theorem composite_execution_vars_perStar (hρ : CompositeRelocations ρ₀ ρ₁
   have h := hπ₁.rename ρ.backward
   rwa [ρ.leftInv] at h
 
-/-- **Every execution of a composite, star by star** (support; ledger S0.exec): for every
-representative and every principal solution that `IsExecution` admits, each star of the
+/-- **Every execution of a composite, star by star, for per-star arrows** (support; ledger S0.exec):
+for every representative and every principal solution that `IsExecution` admits, each star of the
 execution is, up to `Variant`, the output star of a class through a star `k` of `f` and a star `j`
 of `g`; it has the single-leaf arrow shape, and its relation is that of `k` followed by that of `j`
-(`composite_starJointRel_iff`). Two occurrences whose classes pass through the same two stars are
-one. Neither factor need be determinate. -/
+(`composite_starJointRel_iff_perStar`). Two occurrences whose classes pass through the same two
+stars are one. Neither factor need be determinate. -/
 theorem composite_execution_stars_perStar (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -2142,10 +2205,10 @@ theorem composite_execution_stars_perStar (hρ : CompositeRelocations ρ₀ ρ�
     rw [e, e']
     exact congrArg (compositeChoice (j + 1) (j + (j + 1) * k)) hww'
 
-/-- **Two stars with a common value key an occurrence of every execution** (support; ledger
-S0.exec): when an instance of the star `k` of `f` and one of the star `j` of `g` meet at `y`, the
-path through them and the wire is a correct saturated diagram, so the class of a representative,
-which passes through the same two stars. -/
+/-- **Two stars with a common value key an occurrence of every execution, for per-star arrows**
+(support; ledger S0.exec): when an instance of the star `k` of `f` and one of the star `j` of `g`
+meet at `y`, the path through them and the wire is a correct saturated diagram, so the class of a
+representative, which passes through the same two stars. -/
 theorem composite_exists_occurrence_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hg : PerStarArrow κ b c g)
     (hgne : ∃ j, (g j).isSome = true)
@@ -2208,10 +2271,10 @@ theorem composite_exists_occurrence_perStar (hρ : CompositeRelocations ρ₀ ρ
       (by rw [h₁ 2 (show _ < 3 by decide), h₁' 2 (show _ < 3 by decide)]), hv,
       h₁ 2 (show _ < 3 by decide), e2]
 
-/-- **Nothing is frozen in a composite's executions** (support; ledger S0.exec; H report l. 189;
-VH report l. 105; TFb report l. 377, "0 frozen rays"): the executions of the wired cut, frozen at
-its cut sites, are exactly its executions with no freezing, since every output star is the same
-under both (`composite_outputStar_eq`). -/
+/-- **Nothing is frozen in a composite's executions, for per-star arrows** (support; ledger S0.exec;
+H report l. 189; VH report l. 105; TFb report l. 377, "0 frozen rays"): the executions of the wired
+cut, frozen at its cut sites, are exactly its executions with no freezing, since every output star
+is the same under both (`composite_outputStar_eq_perStar`). -/
 theorem composite_nothing_frozen_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -2483,8 +2546,9 @@ theorem composite_execution_pairs_perStar (hρ : CompositeRelocations ρ₀ ρ�
   · obtain ⟨sf, sg, -, -, hsf, hsg, -, -, hsh, hrel⟩ := Classical.choose_spec (hch o)
     exact ⟨sf, sg, hsf, hsg, hsh, hrel⟩
 
-/-- **A composite of per-star arrows is a per-star arrow, with relation `R_g ∘ R_f`** (support;
-ledger S0.exec; HD4e, issuecomment-7327782545): for per-star arrows `f : A → B` and `g : B → C`
+/-- **A composite of per-star arrows is a per-star arrow, with relation `R_g ∘ R_f`** (generated;
+ledger G1.comp, given S0.*, S1.wire; HD4e, issuecomment-7327782545): for per-star arrows
+`f : A → B` and `g : B → C`
 between generated types, with a star each, every execution of the wired cut, for every
 representative and principal solution that `IsExecution` admits, is a per-star arrow `A → C`: each
 star has the single-leaf arrow shape (`composite_execution_stars_perStar`), the execution is typed
@@ -2571,8 +2635,9 @@ theorem composite_execution_perStarArrow (hρ : CompositeRelocations ρ₀ ρ₁
     cases hsg'
     exact ⟨o.val, E.starAt o, (Option.some_get o.property).symm, (hrel' _).mpr ⟨y, hxy', hyz'⟩⟩
 
-/-- **Composition of per-star arrows, operationally** (support; ledger S0.exec; HD4e,
-issuecomment-7327782545, the "stronger operational cut target": "extend #496's per-star
+/-- **Composition of per-star arrows, operationally** (generated; ledger G1.comp, given S0.*,
+S1.wire, with L.hMGU for existence; HD4e, issuecomment-7327782545, the "stronger operational cut
+target": "extend #496's per-star
 geometry/grounding/actualisation lemmas from RcShaped factors to merely finite typed per-star
 ArrowShape … with no split disjointness on M … Under HMGU existence by SiteChain keyed by solvable
 pairs. For any such execution p;M, per-output-star joint relation is the existential join of its

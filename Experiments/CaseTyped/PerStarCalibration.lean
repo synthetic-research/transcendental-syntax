@@ -15,28 +15,28 @@ R_c-shape: a composite whose second factor is a per-star arrow (`PerStarArrow`) 
   per-star arrows (`calConstInr_perStarArrow`, `calDupInr_perStarArrow`); `M_dup` is not R_c-shaped,
   its two guards being equal, so unifiable (`not_rcShaped_calDupInr`). So the R_c-shaped composition
   lemmas (`composite_execution_shaped` and the rest) do not apply to it, and none is applied.
-- *The solvable pairs* (`solvablePair_calConstInr_calDupInr`): the one star of `f_b` with each star of
-  `M_dup`, and no other.
+- *The solvable pairs* (`solvablePair_calConstInr_calDupInr`): the one star of `f_b` with each star
+  of `M_dup`, and no other.
 - *The composite* (`calConstInr_calDupInr_composite`): with principal unifiers a composite exists;
   and every composite is a per-star arrow `1 → 1` with exactly two occurrences, each with the
   relation `{(⋆, ⋆)}`, whose guards unify, so it is not R_c-shaped either.
 - *A ground star's relation* (`starJointRel_groundStar_iff`): the star `[+i(c), −o(v)]`, for closed
-  values `c` and `v`, relates `c` to `v` and nothing else; the per-star join reads both factors' stars
-  with it.
+  values `c` and `v`, relates `c` to `v` and nothing else; the per-star join reads both factors'
+  stars with it.
 
 **Source contract.** The #58 records, by comment id.
 - HD4 (issuecomment-7327782545), HD4e: "Stronger operational cut target: extend #496's per-star
   geometry/grounding/actualisation lemmas from RcShaped factors to merely finite typed per-star
   ArrowShape (plain payloads/pads), with no split disjointness on M. Do not apply existing
-  composite_execution_shaped to invalid M. Under HMGU existence by SiteChain keyed by solvable pairs.
-  For any such execution p;M, per-output-star joint relation is the existential join of its
+  composite_execution_shaped to invalid M. Under HMGU existence by SiteChain keyed by solvable
+  pairs. For any such execution p;M, per-output-star joint relation is the existential join of its
   factor-star relations, and each compatible pair occurs once."
 - HD4b, its example: "two duplicate closed stars give two input matches but one output value"; and
   HD4f: "The duplicate-star example at b is functionally single-valued but fails ContextOK at b".
   `M_dup` is that duplicate star at `b`, and `f_b` reaches it: so `M_dup` is the invalid `M` of
   HD4e, and the two occurrences are its "residual occurrences whose input admits γ", for `γ = ⋆`.
-- HD3 (issuecomment-7327598315), HD3d: the closed-guard arrow `h : 2 → 1` with guards `a` and `b`, and
-  the constant `f`; here the guards are equal instead.
+- HD3 (issuecomment-7327598315), HD3d: the closed-guard arrow `h : 2 → 1` with guards `a` and `b`,
+  and the constant `f`; here the guards are equal instead.
 
 **What is not claimed.** HD4c's `ContextOK` and HD4e's specialization, which need the anchored
 counts of porter HF3; anything about the composite's membership, exhaustiveness or `≃_c` class; the
@@ -57,16 +57,19 @@ occurrences carry stars that are variants of each other.
 lemmas, and the choice of each occurrence's pair). The constellations, their shape, typing and
 solvable pairs, `not_rcShaped_calDupInr` and `starJointRel_groundStar_iff` use none.
 
-**Ledger** (plan §4). Scope: base. Calibration: every declaration here (G1.comp), the
-constellations as calibration data. Supplied here: nothing. Generated here: nothing.
+**Ledger** (plan §4). Scope: base. Calibration: the two constellations (data) and the theorems
+(G1.comp); support: `calDupInr_guard` and `starJointRel_groundStar_iff` (S0.sequent). Supplied here:
+nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Composition`, for the per-star composition (`composite_perStarArrows`,
-`SolvablePair`, `PerStarArrow`) and `compositeRelocations_root`; through it
-`CaseTyped.ArrowPlacement` (`PerStarArrow`, `inputSite_arrow_iff`), `CaseTyped.CopyLawExecutions`
+`SolvablePair`) and `compositeRelocations_root`; through it `CaseTyped.ArrowPlacement`
+(`PerStarArrow`, `arrowLocation_sortAt_input`), `CaseTyped.CopyLawExecutions`
 (`arrow_guards_apart`), `CaseTyped.Realisation` (`groundSplit`, `groundStar` and their lemmas),
-`CaseTyped.Grounding` (`ground_of_isValue`, `isValue_subst_of_closedSorted`, the sorted grounding)
-and `CaseTyped.PointBiorthogonals` (`eq_unitTerm_of_isValue_one`). It is a calibration module: no
-module imports it.
+`CaseTyped.JointRelations` (`StarJointRel`, `pairValues`), `CaseTyped.RelationalInvariance`
+(`rayRef_eq_rayAt`, `exists_of_starRayAt`), `CaseTyped.Grounding` (`ground_of_isValue`,
+`isValue_subst_of_closedSorted`, the sorted grounding), `CaseTyped.PointBiorthogonals`
+(`eq_unitTerm_of_isValue_one`) and `CaseTyped.Sorts` (`isValue_iff_inT_none`, `sortInhabited_gen`).
+It is a calibration module: no module imports it, and it imports no other calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -90,9 +93,9 @@ section Factors
 
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 
-/-- **`f_b` is a per-star arrow `1 → 2`** (calibration; ledger G1.comp): a ground split has the arrow
-shape and finite support, and it is typed, its guard a closed value of `1` and its output one of
-`2`. -/
+/-- **`f_b` is a per-star arrow `1 → 2`** (calibration; ledger G1.comp): a ground split has the
+arrow shape and finite support, and it is typed, its guard a closed value of `1` and its output one
+of `2`. -/
 theorem calConstInr_perStarArrow (ha : κ a = some .one) (hb : κ b = some Fixtures.two) :
     PerStarArrow κ a b calConstInr :=
   ⟨⟨_, supportBelow_groundSplit⟩, typed_groundSplit ha hb (Γ := fun _ _ => none) fun c hc => by
@@ -131,20 +134,26 @@ theorem not_rcShaped_calDupInr (hb : κ b = some Fixtures.two) :
   arrow_guards_apart hb hrc (k := 0) (k' := 1) (by decide) (calDupInr_guard (by decide))
     (calDupInr_guard (by decide)) ⟨fun z => .var z, fun z => .var z, rfl⟩
 
-/-- **The solvable pairs of `f_b` then `M_dup`** (calibration; ledger G1.comp): the one star of `f_b`
-with each of the two stars of `M_dup`, its output `b` meeting both guards `b`, and no other pair. -/
+/-- **The solvable pairs of `f_b` then `M_dup`** (calibration; ledger G1.comp): the one star of
+`f_b` with each of the two stars of `M_dup`, its output `b` meeting both guards `b`, and no other
+pair. -/
 theorem solvablePair_calConstInr_calDupInr {k j : Nat} :
     SolvablePair calConstInr calDupInr k j ↔ k = 0 ∧ (j = 0 ∨ j = 1) := by
   constructor
   · rintro ⟨q, t, q', u, hq, hq', -⟩
-    have hk := occurs_groundSplit.mp (RawConstellation.isSome_of_rayRef hq)
-    have hj := occurs_groundSplit.mp (RawConstellation.isSome_of_rayRef hq')
-    simp only [List.length_cons, List.length_nil] at hk hj
-    omega
+    have hk : k < 1 := occurs_groundSplit.mp (RawConstellation.isSome_of_rayRef hq)
+    have hj : j < 2 := occurs_groundSplit.mp (RawConstellation.isSome_of_rayRef hq')
+    refine ⟨?_, ?_⟩
+    · match k, hk with
+      | 0, _ => rfl
+    · match j, hj with
+      | 0, _ => exact .inl rfl
+      | 1, _ => exact .inr rfl
   · rintro ⟨rfl, hj⟩
     refine ⟨1, inrTerm unitTerm, 0, inrTerm unitTerm,
       rayRef_groundSplit.mpr ⟨unitTerm, rfl, .inr ⟨rfl, rfl⟩⟩,
-      calDupInr_guard (by omega), fun z => .var z, fun z => .var z, rfl⟩
+      calDupInr_guard (hj.elim (fun h => h ▸ Nat.zero_lt_two) (fun h => h ▸ Nat.one_lt_two)),
+      fun z => .var z, fun z => .var z, rfl⟩
 
 end Factors
 
