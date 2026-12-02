@@ -1,4 +1,4 @@
-import Experiments.CaseTyped.Naturals.InternalCompletenessAt
+import Experiments.CaseTyped.Naturals.Constructors
 import Experiments.CaseTyped.Exactness
 
 /-!
@@ -45,8 +45,8 @@ of each sort, `Classical.byContradiction`, the classical sort oracle through
 S0.* and S3.N). Support, proved: `theorem2Formula_at_of_complement` and `complement_of_isValue`
 (G3.exact, given S0.*), the pointwise forms of the base's IC7 lemmas.
 
-**Imports.** `CaseTyped.Naturals.InternalCompletenessAt`, and through it N's values
-(`natValueSubst`, `instanceSet_numeral_iff`'s module `CaseTyped.Naturals.Constructors`);
+**Imports.** `CaseTyped.Naturals.Constructors`, for N's values and closed substitutions
+(`natValueSubst`, `closedSorted_natValueSubst`);
 `CaseTyped.Exactness`, for the linear patterns (`exists_lpats`, `LPat.compList`, `LPat.toGuard`)
 and the lemmas of Theorem 2's proof (`exists_instanceSet`, `isValue_valueOf`,
 `unifiable_iff_exists_instanceSet_of_bases`, `exists_nodup_mem`), and through it

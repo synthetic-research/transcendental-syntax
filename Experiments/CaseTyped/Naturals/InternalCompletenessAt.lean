@@ -1,4 +1,4 @@
-import Experiments.CaseTyped.Naturals.Instances
+import Experiments.CaseTyped.Naturals.Constructors
 import Experiments.CaseTyped.InternalCompleteness
 
 /-!
@@ -62,13 +62,12 @@ none.
 `memberIffExhaustiveNat_holds` (G3.IC, given S0.* and S3.N). Support, proved: the restated lemmas
 (S0.*), and `natValue` with `isValue_natValue` (S3.N, S0.pres).
 
-**Imports.** `CaseTyped.Naturals.Instances` (`natSortInhabited`), and through it
-`CaseTyped.Naturals.Constructors` (`isValue_zeroTerm`); `CaseTyped.InternalCompleteness`, and
-through it `CaseTyped.CoPoints` (the families of consumers, Lemma B's normal form, `consumerStars`,
-`starRayAt_discard`, `eraseStar_discardStar`), `CaseTyped.Roles` (`arrowSequentTests_holds`,
-`psh_point_discardStar`), `CaseTyped.RelationalInvariance` (η-ref: `StarRefinement`, `NewSplit`,
-`equivC_replaceStar`) and `CaseTyped.ErasureInvariance` (`psh_iff_of_erasedEquivalent`,
-`equivC_of_erasedEquivalent`).
+**Imports.** `CaseTyped.Naturals.Constructors` (`isValue_zeroTerm`), and through it the naturals'
+targets; `CaseTyped.InternalCompleteness`, and through it `CaseTyped.CoPoints` (the families of
+consumers, Lemma B's normal form, `consumerStars`, `starRayAt_discard`, `eraseStar_discardStar`),
+`CaseTyped.Roles` (`arrowSequentTests_holds`, `psh_point_discardStar`),
+`CaseTyped.RelationalInvariance` (η-ref: `StarRefinement`, `NewSplit`, `equivC_replaceStar`) and
+`CaseTyped.ErasureInvariance` (`psh_iff_of_erasedEquivalent`, `equivC_of_erasedEquivalent`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
