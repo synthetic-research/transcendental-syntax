@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.DeterminacyCriterion
+import Experiments.CaseTyped.Members
 import Experiments.LocalisedStellar.AdmissibleCategory
 import TranscendentalSyntax.FreeTermLifts
 
@@ -30,11 +31,13 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   (`composite_outputRay_cases`, `composite_starShape`, `composite_outputStar_payloads`); its
   relation is that of `k` followed by that of `j` (`composite_starJointRel_iff`); and it is
   determinate (`composite_output_vars`), as VH checked: "The composite is again determinate".
-- *Executions whose classes are indexed by choices* (`SiteChain.exists_execution_of_choices`,
-  `SiteChain.supportBelow_of_choices`): a composite's classes are pairs of a star of `f` and a star
-  of `g`, indexed by `j + N·k` (`compositeChoice`, `composite_cover`), not keyed by `f`'s star alone
-  as `CaseTyped.ChainExecutions`' `SiteChain.KeyedBy` asks, since one star of `f` may face several
-  stars of `g` (VDT report l. 215). Existence under `HMGU`: `composite_exists_execution`.
+- *Executions whose classes are indexed by choices*: a composite's classes are pairs of a star of
+  `f` and a star of `g`, indexed by `j + N·k` (`compositeChoice`, `composite_cover`), not keyed by
+  `f`'s star alone as `CaseTyped.ChainExecutions`' `SiteChain.KeyedBy` asks, since one star of `f`
+  may face several stars of `g` (VDT report l. 215). The generic existence and finiteness lemmas
+  for such classes, `SiteChain.exists_execution_of_choices` and `SiteChain.supportBelow_of_choices`,
+  were proved here and moved to `CaseTyped.ChainExecutions` after the review of #496. Existence
+  under `HMGU`: `composite_exists_execution`.
 - *Every execution, star by star* (`composite_execution_stars`): for every representative and
   principal solution that `IsExecution` admits, each star is, up to `Variant`, the output star of
   its class; two occurrences through the same two stars are one; a pair of instances that meet
@@ -51,6 +54,11 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   330–332, "Composition by execution is well defined on these classes"): for R_c-shaped members `f`
   and `g` with functional relations, every composite is `≃_c` to every composite of case-defined
   `f₁ ≃_c f` and `g₁ ≃_c g`, which exist (`f°`, `g°`, by `equivC_caseArrow_iff`).
+- *The composition of every member whose relation is functional* (`composite_functionalMembers`;
+  the review of #496): with D1-a (`rcShaped_of_arrowSequent`, #494) for the shape, composites of
+  such members exist under `HMGU`, every composite is a member whose relation `R_g ∘ R_f` is
+  functional, and composites of `≃_c` factors are `≃_c`, for arbitrary representatives of the
+  factors' classes, which are members too (`arrowSequent_of_equivC`).
 - *The identity* `[+i(x), −o(x)]` (`Fixtures.idArrow`, `idArrow_eq_listStar`) is a case-defined
   arrow (`caseArrow_idArrow`) whose relation is the diagonal of the values (`arrowRel_idArrow`).
 - *The targets*: `compositionExecutions_holds`, `compositionLemmaA_holds`, and, from Lemma A and
@@ -79,6 +87,10 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 - R00's root composition, the template for the sites (`LocalisedStellar.AdmissibleCategory`:
   `rootComp`, the wired cut at the roots `2` and `3` of `f` relocated by `rootOut` and `g` by
   `rootIn`).
+- The review of #496: "State the combined public corollary for all functional members (using
+  #494): existence under HMGU, membership, functional output relation, and congruence for
+  arbitrary representatives … Keep HMGU explicit; do not replace operational composition with
+  relational composition"; and its layering note, which moved the generic chain lemmas.
 
 **What is not claimed.**
 - *The hom-sets as functions* `V_A → V_B`, toward TFa's `M_c^gen ≃ FinSet_{≠∅}`: the map from
@@ -86,11 +98,16 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   `arrowRel_idArrow`), but that every function is realised is D1-c's realisation, not here.
 - That executions are unique up to presentation; T3 (a)'s count of saturated diagrams; T3 (d)'s
   associativity, and TFb's units, up to `~ps`: the laws are up to `≃_c` only.
-- Composition of members that are not case-defined: candidates that are not determinate, generic
-  points (DT §3, item 3; TFb l. 379), GC's `Ex_sl` and labelled bundles; and `⅋`-stages.
+- Composition of members whose relation is not functional. Determinacy is not needed:
+  `composite_copyMembers` composes the R_c-shaped members whose relations are functional,
+  non-determinate ones among them (a fresh output variable of a one-value type passes through).
+  For a non-functional first factor the composite's guards can overlap (TFb report l. 379,
+  "disjointness needs a determinate first factor"; functionality suffices). Nor generic points
+  (DT §3, item 3), GC's `Ex_sl` and labelled bundles, or `⅋`-stages.
 - `dEqualsDc`: executions are under `D`, which the definitions use, and `D_c` is not needed.
-- That the hom-sets are the classes of all members: that needs D1-a. The statements are for
-  case-defined arrows (`CaseArrow`).
+- A bundled category of classes, or its comparison with finite nonempty sets: the targets are for
+  case-defined arrows (`CaseArrow`), and `composite_functionalMembers`, with D1-a, for every member
+  whose relation is functional; nothing here is bundled.
 
 **Choices made here.**
 - *The relocations*: the targets take any relocations that move the two roots as R00's do
@@ -98,7 +115,7 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   module imports rather than defining a second pair.
 - *Classes indexed by choices*: the copy law's executions keyed classes by the first slot; here the
   index of a class is `j + N·k`, decoded by division and remainder, and the generic existence and
-  finiteness lemmas take any family of choices.
+  finiteness lemmas, in `CaseTyped.ChainExecutions`, take any family of choices.
 - *Plain principal solutions*: the plainness that keeps the free rays unfrozen comes from a plain
   solution, the sorted grounding of any solution, through principality and `PlainTerm.of_subst`,
   rather than from the copy law's renamings, which a genuine unifier is not.
@@ -110,19 +127,20 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 
 **Choice.** `Classical.choice` is used by every statement about the cut union, through
 `SiteRelocation.relocate`'s renaming of colours (`SiteRelocation.colourMap`, by `Exists.choose`), so
-by `compositeUnion` and every lemma that mentions it; through `freezeRay` in the output stars; by
-the generic execution lemmas (by cases on validity, and `supportBelow_of_keys`); and through IC6 and
-D1-b in `caseArrow_idArrow`, `composite_copyMembers` and the five `_holds` theorems: 50 of the 63
-public declarations.
+by `compositeUnion` and every lemma that mentions it; through `freezeRay` in the output stars;
+through `CaseTyped.ChainExecutions`' generic execution lemmas (by cases on validity, and
+`supportBelow_of_keys`); and through IC6 and D1-b in `caseArrow_idArrow`, `composite_copyMembers`,
+`composite_functionalMembers` and the five `_holds` theorems: 49 of the 62 public declarations.
 Choice-free: `compositeRelocations_root`, `oneCutSlot_second`, `compositeSite`,
 `compositeSite_cases`, `plainTerm_sortedGrounding_gen`, `arrow_star_payload_eq`,
 `not_cutSites_composite`, `compositeChoice`, `idArrow_eq_listStar`, `idArrow_apply`,
 `rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`.
 
 **Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems,
-`composite_execution`, `composite_execution_shaped`, `composite_copyMembers` and
-`composite_nothing_frozen` (G1.comp, given S0.* and S1.wire, with L.hMGU for
-`compositionExecutions_holds`), and `caseArrow_idArrow` (G1.comp). Support, proved: every other
+`composite_execution`, `composite_execution_shaped`, `composite_copyMembers`,
+`composite_functionalMembers` and `composite_nothing_frozen` (G1.comp, given S0.* and S1.wire, with
+L.hMGU for `compositionExecutions_holds` and `composite_functionalMembers`), and
+`caseArrow_idArrow` (G1.comp). Support, proved: every other
 declaration (S0.exec for the cut union, its chain, diagrams and executions; S0.universe for the
 sorting; S0.sequent for the stars' shape, relation and variables; S0.pres for the grounding).
 Supplied here: nothing.
@@ -133,13 +151,18 @@ Supplied here: nothing.
 `CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `cutUnion_apply`, the wire's rays, `arrow_typed`,
 `arrow_guards_apart`, `relocate_arrow_rays`, `relocate_rayRef_siteRay`, `relocate_isSome`,
 `oneCutSlot`, `inT_X`), `CaseTyped.ChainExecutions` (site chains, `exists_chainDiagram`,
-`exists_chainSolves`, `outputStar_starTyped`, `typed_of_execution`, `supportBelow_of_keys`, the
-factorisation through the principal solution, `SortCode.gen`), `CaseTyped.FreshNormalisation`
-(`rcShaped_of_arrowShape`), `CaseTyped.JointRelations` (`StarShape`, `StarJointRel`,
+`exists_chainSolves`, `outputStar_starTyped`, `typed_of_execution`, the executions for classes
+indexed by choices, `SiteChain.exists_execution_of_choices` and `SiteChain.supportBelow_of_choices`,
+the factorisation through the principal solution, `SortCode.gen`), `CaseTyped.ArrowPlacement`
+(`rcShaped_of_arrowShape`, moved there from `CaseTyped.FreshNormalisation` by #495),
+`CaseTyped.JointRelations` (`StarShape`, `StarJointRel`,
 `jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`,
 `exhaustiveAt_iff_arrowRel`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`),
 `CaseTyped.ErasureInvariance` (`eq_siteRay_of_rename`) and `CaseTyped.Grounding` (the sorted
-grounding). `LocalisedStellar.AdmissibleCategory`, for R00's `rootOut` and `rootIn`.
+grounding). `CaseTyped.Members`, for D1-a's shape (`rcShaped_of_arrowSequent`) and
+`arrowSequent_of_equivC`, in `composite_functionalMembers`: it adds `CaseTyped.Members` and
+`CaseTyped.Realisation` to the import closure, both below this module, neither importing it.
+`LocalisedStellar.AdmissibleCategory`, for R00's `rootOut` and `rootIn`.
 `TranscendentalSyntax.FreeTermLifts`, for `FreeTermLifts.hasVar_subst`. `PlainTerm.of_subst`
 (`TranscendentalSyntax.ContractionIteration`) and `pairIndex`'s arithmetic lemmas are in the
 import closure. No foundation module imports this one.
@@ -1513,120 +1536,6 @@ theorem composite_output_vars (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ 
 
 end StarRelation
 
-/-! ## Executions of a site chain whose classes are indexed by choices
-
-`CaseTyped.ChainExecutions` builds the executions of a site chain whose classes are keyed by the
-first slot (`SiteChain.KeyedBy`), as the copy law's cuts are. A composite's classes are not: the
-star of `f` in a class may face several stars of `g` (VDT report l. 215: id_2's output meets both
-guards of η_2). Here the classes are indexed by a family of choices, one per index. -/
-
-namespace SiteChain
-
-variable {X : RawConstellation signature} (C : SiteChain X)
-
-/-- **An execution exists, for classes indexed by choices** (support; ledger S0.exec; candidate
-to move beside `SiteChain.exists_execution`): under `HMGU`, when every valid index is below `M` and
-names a solvable choice, distinct valid indices name distinct choices, and every correct saturated
-diagram follows the choice of a valid index; one star for each valid index, the output star of the
-path it names under a principal solution. With choice, by cases on validity. -/
-theorem exists_execution_of_choices (hMGU : HMGU) (Lcut : StableSite → Prop) (hn : 0 < C.n)
-    {M : Nat} (ch : Nat → Nat → Nat) (valid : Nat → Prop)
-    (hvalid : ∀ m, valid m → m < M ∧ C.Choice (ch m) ∧ ∃ θ, C.ChainSolves θ (ch m))
-    (hsep : ∀ m m', valid m → valid m' → (∀ i, i < C.n → ch m i = ch m' i) → m = m')
-    (hcover : ∀ δ : LinkDiagram X DualD, δ.CorrectSaturated →
-      ∃ m, valid m ∧ ∀ v, δ.map.vertex v = ch m (C.slot (δ.map.vertex v))) :
-    ∃ E, IsExecution DualD Lcut X E := by
-  have hfam : ∀ i : Fin M, ∃ x : Option (Σ δ : LinkDiagram X DualD,
-      ScopedEquation.PrincipalFamilySolution δ.equation),
-      (∀ y, x = some y → y.1.CorrectSaturated ∧
-        ∀ v, y.1.map.vertex v = ch i.val (C.slot (y.1.map.vertex v))) ∧
-      (x.isSome = true ↔ valid i.val) := by
-    intro i
-    by_cases hi : valid i.val
-    · obtain ⟨-, hc, θ, hθ⟩ := hvalid i.val hi
-      obtain ⟨δ, hδ, hv⟩ := C.exists_chainDiagram hn hc hθ
-      obtain ⟨u⟩ := ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
-        (hMGU δ.graph.vertexCount) δ.graph.edgeCount δ.equation hδ.1
-      refine ⟨some ⟨δ, u⟩, fun y hy => ?_, ⟨fun _ => hi, fun _ => rfl⟩⟩
-      cases hy
-      exact ⟨hδ, hv⟩
-    · refine ⟨none, fun y hy => ?_, ⟨fun h => ?_, fun h => absurd h hi⟩⟩
-      · cases hy
-      · cases h
-  obtain ⟨F, hF⟩ := exists_fin_family hfam
-  let E : RawConstellation signature := fun k =>
-    if h : k < M then (F ⟨k, h⟩).map (fun y => y.1.outputStar y.2 Lcut) else none
-  have hlt : ∀ o : E.Occurrence, o.val < M := fun o => by
-    have h := o.property
-    by_cases hk : o.val < M
-    · exact hk
-    · have h' : E o.val = none := dite_eq_right hk
-      rw [h'] at h
-      cases h
-  have hsome : ∀ o : E.Occurrence, (F ⟨o.val, hlt o⟩).isSome = true := fun o => by
-    have h := o.property
-    have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
-      dite_eq_left (hlt o)
-    rw [h', Option.isSome_map] at h
-    exact h
-  let rep : E.Occurrence → LinkDiagram X DualD := fun o => ((F ⟨o.val, hlt o⟩).get (hsome o)).1
-  have hrep : ∀ o, (rep o).CorrectSaturated ∧
-      ∀ v, (rep o).map.vertex v = ch o.val (C.slot ((rep o).map.vertex v)) := fun o =>
-    (hF ⟨o.val, hlt o⟩).1 _ (Option.some_get (hsome o)).symm
-  have hval : ∀ o : E.Occurrence, valid o.val := fun o => (hF ⟨o.val, hlt o⟩).2.mp (hsome o)
-  refine ⟨E, rep, fun o => (hrep o).1, fun o o' hoo => ?_, fun δ hδ => ?_, fun o => ?_⟩
-  · refine Subtype.ext (hsep _ _ (hval o) (hval o') fun i hi => ?_)
-    obtain ⟨line, h₁, -⟩ := C.exists_line (hrep o).1.2
-    obtain ⟨line', h₁', -⟩ := C.exists_line (hrep o').1.2
-    have hss := C.sameSlots_of_isoRel (hrep o').1.2 hoo (line i) (line' i)
-      (by rw [h₁ i hi, h₁' i hi])
-    have e₁ := (hrep o).2 (line i)
-    have e₂ := (hrep o').2 (line' i)
-    rw [h₁ i hi] at e₁
-    rw [h₁' i hi] at e₂
-    rw [← e₁, ← e₂]
-    exact hss
-  · obtain ⟨m, hm, hvm⟩ := hcover δ hδ
-    have hmM := (hvalid m hm).1
-    have hsk : (F ⟨m, hmM⟩).isSome = true := (hF ⟨m, hmM⟩).2.mpr hm
-    have hEk : (E m).isSome = true := by
-      have h' : E m = (F ⟨m, hmM⟩).map (fun y => y.1.outputStar y.2 Lcut) := dite_eq_left hmM
-      rw [h', Option.isSome_map]
-      exact hsk
-    let o : E.Occurrence := ⟨m, hEk⟩
-    refine ⟨o, C.isoRel_of_sameSlots hδ.2 (hrep o).1.2 fun w w' hww' => ?_⟩
-    rw [hvm w, (hrep o).2 w', hww']
-  · refine ⟨((F ⟨o.val, hlt o⟩).get (hsome o)).2, ?_⟩
-    have hE : E o.val = some ((rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut) := by
-      have h' : E o.val = (F ⟨o.val, hlt o⟩).map (fun y => y.1.outputStar y.2 Lcut) :=
-        dite_eq_left (hlt o)
-      rw [h', option_map_eq_some_get _ _ (hsome o)]
-    have hs : E.starAt o = (rep o).outputStar ((F ⟨o.val, hlt o⟩).get (hsome o)).2 Lcut :=
-      Option.get_of_eq_some o.property hE
-    rw [hs]
-    exact RawStar.Variant.refl _
-
-/-- **Every execution has finite support, for classes indexed by choices** (support; ledger
-S0.exec; candidate to move beside `SiteChain.supportBelow_of_execution`): an execution's stars
-inject, through their representatives' choices, into the valid indices, which are below `M`. With
-choice (`supportBelow_of_keys`). -/
-theorem supportBelow_of_choices {M : Nat} (ch : Nat → Nat → Nat) (valid : Nat → Prop)
-    (hvalid : ∀ m, valid m → m < M)
-    (hcover : ∀ δ : LinkDiagram X DualD, δ.CorrectSaturated →
-      ∃ m, valid m ∧ ∀ v, δ.map.vertex v = ch m (C.slot (δ.map.vertex v)))
-    {Lcut : StableSite → Prop} {E : RawConstellation signature}
-    (hE : IsExecution DualD Lcut X E) : ∃ N, E.SupportBelow N := by
-  obtain ⟨rep, hcs, hiso, -, -⟩ := hE
-  refine supportBelow_of_keys (M := M)
-    (fun o m => valid m ∧ ∀ v, (rep o).map.vertex v = ch m (C.slot ((rep o).map.vertex v)))
-    (fun o => ?_) (fun o o' m ⟨_, hv⟩ ⟨_, hv'⟩ => ?_)
-  · obtain ⟨m, hm, hv⟩ := hcover (rep o) (hcs o)
-    exact ⟨m, hvalid m hm, hm, hv⟩
-  · exact hiso o o' (C.isoRel_of_sameSlots (hcs o).2 (hcs o').2 fun w w' hww' => by
-      rw [hv w, hv' w', hww'])
-
-end SiteChain
-
 /-! ## Every execution of a composite -/
 
 section Executions
@@ -2202,7 +2111,8 @@ R_c-shaped members `f : A → B` and `g : B → C` whose relations are functiona
   `f°` and `g°` among them (`equivC_caseArrow_iff`, DT's admissible partner).
 So composition by execution on any representatives satisfying the copy law gives the class of the
 case-defined composite. `E` itself need not be determinate: a fresh output variable of a one-value
-type may pass through. Not claimed: members that are not R_c-shaped (D1-a). -/
+type may pass through. Every member is R_c-shaped (D1-a), and `composite_functionalMembers` drops
+the shape hypotheses. -/
 theorem composite_copyMembers (hρ : CompositeRelocations ρ₀ ρ₁) (ha : κ a = some A)
     (hb : κ b = some B) (hc : κ c = some C) (hfs : RcShaped κ (arrowPlacement a b) f)
     (hfm : arrowSequent κ a b f)
@@ -2243,6 +2153,91 @@ theorem composite_copyMembers (hρ : CompositeRelocations ρ₀ ρ₁) (ha : κ 
   rw [hErel, hE₁rel]
   exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mp h₁, (hgr y z).mp h₂⟩,
     fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mpr h₁, (hgr y z).mpr h₂⟩⟩
+
+/-- **Composition of the members whose relations are functional** (generated; ledger G1.comp,
+given S0.* and S1.wire, with L.hMGU for existence; DT report §1.10, ll. 330–332, "Composition by
+execution is well defined on these classes"; VDT report l. 214, and repair R6, l. 296; the review
+of #496: "State the combined public corollary for all functional members (using #494): existence
+under HMGU, membership, functional output relation, and congruence for arbitrary
+representatives"): for members `f : A → B` and `g : B → C` of the arrows' sequents, between
+generated types, whose relations are functional,
+- *existence*: with principal unifiers, for every choice of relocations of the composite, the
+  wired cut has an execution (`composite_exists_execution`, which asks only R_c-shaped non-empty
+  factors);
+- *membership*: every composite `E` is a member of `⊢ A^⊥, C`, with relation `R_g ∘ R_f`
+  (`composite_copyMembers`), which is functional, two functional relations composing to one;
+- *congruence for arbitrary representatives*: for any `f' ≃_c f` and `g' ≃_c g`, every composite
+  of `f'` and `g'` is `≃_c` to every composite of `f` and `g`. `f'` and `g'` are members, by the
+  sequent's tests (`arrowSequent_of_equivC`), with the relations of `f` and `g` (D1-b), so their
+  relations are functional too, and their composites have the relation `R_g ∘ R_f`.
+
+D1-a (`rcShaped_of_arrowSequent`, #494) gives the shape that `composite_copyMembers` and
+`composite_exists_execution` ask, and a member has a star (`exists_occurs_of_rcShaped`). `HMGU` is
+a hypothesis of existence only, kept explicit; membership and congruence hold of every execution
+that there is. Composition stays operational: every composite is an execution of the wired cut,
+and `R_g ∘ R_f` describes it, without replacing it. -/
+theorem composite_functionalMembers (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
+    (hfm : arrowSequent κ a b f)
+    (hffun : ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+      ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y')
+    (hgm : arrowSequent κ b c g)
+    (hgfun : ∀ y z z', ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z →
+      ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z' → z = z') :
+    (HMGU → ∀ σ₀ σ₁ : SiteRelocation, CompositeRelocations σ₀ σ₁ →
+      ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (σ₀.relocate f) (σ₁.relocate g) E) ∧
+    (∀ E, CompositeExecution b f g E → arrowSequent κ a c E ∧
+      (∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ∧
+          ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z) ∧
+      ∀ x z z', ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z →
+        ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z' → z = z') ∧
+    ∀ f' g' E E', EquivC (arrowLocation κ a b) f f' → EquivC (arrowLocation κ b c) g g' →
+      CompositeExecution b f g E → CompositeExecution b f' g' E' →
+      EquivC (arrowLocation κ a c) E E' := by
+  have hfs := rcShaped_of_arrowSequent ha hb hfm
+  have hgs := rcShaped_of_arrowSequent hb hc hgm
+  -- a composite of members with functional relations: a member with relation `R_g ∘ R_f`
+  have hcomp : ∀ {f₀ g₀ E₀ : RawConstellation signature}, arrowSequent κ a b f₀ →
+      (∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y →
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y' → y = y') →
+      arrowSequent κ b c g₀ →
+      (∀ y z z', ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z →
+        ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z' → z = z') →
+      CompositeExecution b f₀ g₀ E₀ → RcShaped κ (arrowPlacement a c) E₀ ∧ arrowSequent κ a c E₀ ∧
+        ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E₀ x z ↔
+          ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f₀ x y ∧
+            ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g₀ y z :=
+    fun hf₀ hf₀fun hg₀ hg₀fun ⟨_, _, hσ, hE₀⟩ =>
+      let h := composite_copyMembers hσ ha hb hc (rcShaped_of_arrowSequent ha hb hf₀) hf₀ hf₀fun
+        (rcShaped_of_arrowSequent hb hc hg₀) hg₀ hg₀fun hE₀
+      ⟨h.1, h.2.1, h.2.2.1⟩
+  refine ⟨fun hMGU σ₀ σ₁ hσ => composite_exists_execution hMGU hσ ha hfs
+      (exists_occurs_of_rcShaped hfs) hb hgs (exists_occurs_of_rcShaped hgs),
+    fun E hE => ?_, fun f' g' E E' hff' hgg' hE hE' => ?_⟩
+  · obtain ⟨-, hEm, hErel⟩ := hcomp hfm hffun hgm hgfun hE
+    refine ⟨hEm, hErel, fun x z z' h h' => ?_⟩
+    obtain ⟨y, hxy, hyz⟩ := (hErel x z).mp h
+    obtain ⟨y', hxy', hyz'⟩ := (hErel x z').mp h'
+    obtain rfl := hffun x y y' hxy hxy'
+    exact hgfun y z z' hyz hyz'
+  · -- `f'` and `g'` are members with the relations of `f` and `g`
+    have hf'm := arrowSequent_of_equivC ha hb hfm hff'.symm
+    have hg'm := arrowSequent_of_equivC hb hc hgm hgg'.symm
+    have hf's := rcShaped_of_arrowSequent ha hb hf'm
+    have hg's := rcShaped_of_arrowSequent hb hc hg'm
+    have hfr := (equivC_iff_arrowRel SortOracle.gen ha hb hfs hf's (exists_occurs_of_rcShaped hfs)
+      (exists_occurs_of_rcShaped hf's)).mp hff'
+    have hgr := (equivC_iff_arrowRel SortOracle.gen hb hc hgs hg's (exists_occurs_of_rcShaped hgs)
+      (exists_occurs_of_rcShaped hg's)).mp hgg'
+    obtain ⟨hEs, -, hErel⟩ := hcomp hfm hffun hgm hgfun hE
+    obtain ⟨hE's, -, hE'rel⟩ := hcomp hf'm
+      (fun x y y' h h' => hffun x y y' ((hfr x y).mpr h) ((hfr x y').mpr h')) hg'm
+      (fun y z z' h h' => hgfun y z z' ((hgr y z).mpr h) ((hgr y z').mpr h')) hE'
+    refine (equivC_iff_arrowRel SortOracle.gen ha hc hEs hE's (exists_occurs_of_rcShaped hEs)
+      (exists_occurs_of_rcShaped hE's)).mpr fun x z => ?_
+    rw [hErel, hE'rel]
+    exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mp h₁, (hgr y z).mp h₂⟩,
+      fun ⟨y, h₁, h₂⟩ => ⟨y, (hfr x y).mpr h₁, (hgr y z).mpr h₂⟩⟩
 
 end Executions
 
