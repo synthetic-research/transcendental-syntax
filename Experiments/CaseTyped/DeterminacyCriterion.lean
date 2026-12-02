@@ -15,8 +15,11 @@ proved yet."
 **What it proves.**
 - *IC6 on R_c-shaped arrows* (`arrowSequent_iff_exhaustiveAt`): an R_c-shaped arrow is a member of
   `⊢ A^⊥, B` iff it is exhaustive. IC6's proof reads no determinacy (the review of #487 noted that
-  it uses the shape only); it is restated with the shaped hypothesis, and IC6's target,
-  `memberIffExhaustive`, stays on its `RcAdmissible` domain.
+  it uses the shape only); it was restated here with the shaped hypothesis. After the review of
+  #509 (issuecomment-7342955052, item 3) it is stated once, over any sort signature with a value of
+  each sort, beside IC6 (`arrowSequent_iff_exhaustiveAt_at`, in `CaseTyped.InternalCompleteness`),
+  and `arrowSequent_iff_exhaustiveAt` is its instance at the generated types, its statement
+  unchanged. IC6's target, `memberIffExhaustive`, stays on its `RcAdmissible` domain.
 - *R_c-admissible arrows are functional* (`freshOutputsOneValue_of_determinate`,
   `functional_of_rcAdmissible`): a determinate arrow has no fresh output variable, so the
   criterion's sufficiency applies.
@@ -74,8 +77,12 @@ proved yet."
   R_c-admissible members) and, equivalently by IC6, as VDT's repair R7 does (exhaustive
   R_c-admissible arrows). With Gate 0's `RcAdmissible` alone it is proved to be the copy law
   (`equivC_rcAdmissible_iff`), not equivalent to the other arms. Gate 0's definitions are unchanged.
-- *IC6 on R_c-shaped arrows is restated*, its proof IC6's word for word, rather than IC6 changed:
-  IC6's module, target and proof stay as they are.
+- *IC6 on R_c-shaped arrows was restated*, its proof IC6's word for word, rather than IC6 changed.
+  Since the signature generalisation (the review of #509, items 3 and 6 (ii)) there is one proof,
+  `arrowSequent_iff_exhaustiveAt_at`, over any sort signature with a value of each sort, of which
+  IC6 and `arrowSequent_iff_exhaustiveAt` are instances, with their statements unchanged. Its
+  parameter is a value of each sort, as IC6's general form takes, not a sort oracle: the proof reads
+  values only, and a sort oracle gives values only at inhabited sorts.
 - *`R_f` a total function* is a definition of support (`ArrowRelTotalFunction`), the conjunction of
   totality and functionality.
 
@@ -99,9 +106,8 @@ Support: `ArrowRelTotalFunction`, `freshOutputsOneValue_of_determinate` and
 `equivC_freshNormal`, `arrowRel_freshNormal_iff`); through it `CaseTyped.FreshVariables` (the
 criterion), `CaseTyped.CopyLaw` (`copyLaw_holds`), D-2's `CaseTyped.ArrowRelations`
 (`equivC_iff_arrowRel`, `exhaustiveAt_iff_arrowRel`) and IC6's `CaseTyped.InternalCompleteness`
-(`memberIffExhaustive_holds`, and the lemmas of its proof: `arrowSequentTests_holds`,
-`typeMembers_holds`, `copoints_holds`, `pSh_arrowPair`, `exists_correctSaturated_arrowPair`,
-`not_shadowClassCount_one_arrowPair`, `exists_occurs_of_rcShaped`).
+(`memberIffExhaustive_holds`, and IC6 on R_c-shaped arrows over any signature,
+`arrowSequent_iff_exhaustiveAt_at`, instantiated with `CaseTyped.CoPoints`' `genValue`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -117,115 +123,17 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 
 /-- **IC6 on R_c-shaped arrows: member iff exhaustive** (generated; ledger G0.exhaustive, given
 S0.*; TFa record 7230024791 §1; the review of #487, which noted that IC6's proof uses the shape
-only): `memberIffExhaustive_holds` with `RcShaped` for `RcAdmissible`. The proof is IC6's, which
-reads of the arrow only its shape, typing, support and splits, never determinacy; it is restated
-here, word for word, with the shaped hypothesis, IC6's own statement staying on its
+only): `memberIffExhaustive_holds` with `RcShaped` for `RcAdmissible`, at the generated types. IC6's
+proof reads of the arrow only its shape, typing, support and splits, never determinacy. It was
+restated here, word for word, with the shaped hypothesis; after the review of #509 (item 3) it is
+stated once, for R_c-shaped arrows over any sort signature with a value of each sort, beside IC6
+(`arrowSequent_iff_exhaustiveAt_at`, in `CaseTyped.InternalCompleteness`), and this is its
+instance with the generated types' values, `genValue`. IC6's own statement stays on its
 `RcAdmissible` domain. -/
 theorem arrowSequent_iff_exhaustiveAt (ha : κ a = some A) (hb : κ b = some B)
     (hf : RcShaped κ (arrowPlacement a b) f) :
-    arrowSequent κ a b f ↔ ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f := by
-  have hio := rootSite_zero_ne_one
-  obtain ⟨hcti, hcto⟩ := arrowLocation_isCaseTyped ha hb
-  have hshape := arrowShape_of_rcShaped ha hb hf
-  have hfT : Typed genSignature (arrowLocation κ a b) f := hf.typed
-  have hfU : UniverseOne (arrowLocation κ a b) f := ⟨hf.typed, hf.support⟩
-  obtain ⟨k₀, hk₀⟩ := exists_occurs_of_rcShaped hf
-  have hπ : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
-      PlainTerm π := fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
-  have ht : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) →
-      PlainTerm t := fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
-  have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
-  constructor
-  · -- (⇒): an uncovered closed value against `∅`.
-    intro hmem v hv
-    apply Classical.byContradiction
-    intro hnot
-    have hT := (htests ((point (rootSite 0) v).disjointUnion
-      ((emptyConstellation signature).disjointUnion (emptyConstellation signature)))).mpr
-      ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩,
-        coPoints_of_shape testUniverse_empty (.inl (LocalisedStellar.ErasedEquivalent.refl _)),
-        rfl⟩
-    have hP := hmem.2 _ hT
-    rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := genSignature) (rootSite 1)] at hP
-    refine not_shadowClassCount_one_arrowPair hio hcti hshape
-      (isValue_iff_inT_none.mp hv).plainTerm hπ hk₀ (fun k p π hp hu => hnot ?_) hP.2
-    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hp)
-    obtain ⟨Γ, hΓ⟩ := hfT k s hs
-    have hpl : p < s.1 := by
-      have h := LocalisedStellar.rayRef_of_some hs p
-      rw [hp] at h
-      split at h
-      · assumption
-      · cases h
-    have hsp : s.2 ⟨p, hpl⟩ = LocalisedStellar.siteRay true (rootSite 0) π := by
-      have h := LocalisedStellar.rayRef_of_some hs p
-      rw [hp, dite_eq_left hpl] at h
-      exact (Option.some.inj h).symm
-    have hπA : InT genSignature Γ A π :=
-      inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hsp ▸ hΓ ⟨p, hpl⟩)
-    exact ⟨k, s, Γ, ⟨p, hpl⟩, π, hs, hΓ, hsp, instanceSet_of_unifiable isValue_genValue hπA hv hu⟩
-  · -- (⇐): every test is passed.
-    intro hexh
-    refine ⟨hfU, fun T hT => ?_⟩
-    obtain ⟨P, Q, hP, hQ, rfl⟩ := (htests T).mp hT
-    obtain ⟨hPU, Γ, x, hx, hPE⟩ := (typeMembers_holds A (rootSite 0) P).mp hP
-    obtain ⟨hQT, hQ'⟩ := (copoints_holds B (rootSite 1) Q).1.mp hQ
-    obtain ⟨G, hGws, hGdisj, hGexh, hQE⟩ : ∃ G : GuardFamily genSignature,
-        WellSortedFamily genSignature B G ∧ DisjointFamily genSignature G ∧
-          (G = [] ∨ ExhaustiveFamily genSignature B G) ∧
-          LocalisedStellar.ErasedEquivalent Q (familyConsumers (rootSite 1) G) := by
-      rcases hQ' with hE | ⟨G, -, hws, hdisj, hexh, hE⟩
-      · refine ⟨[], ⟨fun _ h => absurd h List.not_mem_nil, List.Pairwise.nil, Or.inl rfl, ?_⟩⟩
-        rw [familyConsumers_nil]
-        exact hE
-      · exact ⟨G, hws, hdisj, .inr hexh, hE⟩
-    have hGplain : ∀ g ∈ G, PlainTerm g.2 := fun g hg => (hGws g hg).plainTerm
-    have hTE : LocalisedStellar.ErasedEquivalent
-        (P.disjointUnion (Q.disjointUnion (emptyConstellation signature)))
-        (pointConsumers (rootSite 0) (rootSite 1) x G) :=
-      LocalisedStellar.erasedEquivalent_disjointUnion hPE
-        ((LocalisedStellar.ErasedEquivalent.of_equivalent
-          ⟨RawConstellation.disjointUnion_empty_right Q⟩).trans hQE)
-    have hTty : Typed genSignature (arrowLocation κ a b)
-        (P.disjointUnion (Q.disjointUnion (emptyConstellation signature))) :=
-      typed_pairUnion (hPU.1.arrow_input ha hb)
-        (typed_pairUnion (hQT.1.1.arrow_output ha hb) typed_empty)
-    have hT'ty : Typed genSignature (arrowLocation κ a b)
-        (pointConsumers (rootSite 0) (rootSite 1) x G) :=
-      typed_pairUnion ((typed_point hx).arrow_input ha hb)
-        ((typed_familyConsumers hGws).arrow_output ha hb)
-    refine (psh_iff_of_erasedEquivalent hfT hTty hfT hT'ty
-      (LocalisedStellar.ErasedEquivalent.refl f) hTE).mpr ?_
-    refine pSh_arrowPair hio hcti hcto hshape hfU hf.splits
-      ⟨hT'ty, _, supportBelow_pointConsumers⟩ hGdisj hGplain hx.plainTerm hπ ht hk₀ ?_
-    -- A correct saturated diagram, through a closed instance of `x`.
-    obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT hx
-    rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv)] at hαβ
-    obtain ⟨k, s, Γs, p, π, hs, hΓs, hsp, θ, hθ, hθπ⟩ := hexh v hv
-    have h₀ : f.rayRef k p.val = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
-      rw [LocalisedStellar.rayRef_of_some hs, dite_eq_left p.isLt, hsp]
-    obtain ⟨p₁, t, h₁⟩ := hshape.output k (by unfold Occurs; rw [hs]; rfl)
-    have hp₁ : p₁ < s.1 := by
-      have h := LocalisedStellar.rayRef_of_some hs p₁
-      rw [h₁] at h
-      split at h
-      · assumption
-      · cases h
-    have hsp₁ : s.2 ⟨p₁, hp₁⟩ = LocalisedStellar.siteRay false (rootSite 1) t := by
-      have h := LocalisedStellar.rayRef_of_some hs p₁
-      rw [h₁, dite_eq_left hp₁] at h
-      exact (Option.some.inj h).symm
-    have htB : InT genSignature Γs B t :=
-      inT_of_rayTyped (arrowLocation_sortAt_output.trans hb) (hsp₁ ▸ hΓs ⟨p₁, hp₁⟩)
-    have hw : IsValue genSignature B (Term.subst θ t) :=
-      InTWith.subst htB fun y s' hy => hθ y s' hy.1
-    refine exists_correctSaturated_arrowPair hio hcti hcto hshape hx.plainTerm hGplain h₀ h₁
-      (hπ _ _ _ h₀) (ht _ _ _ h₁) (α := β) (β := θ) (hαβ.symm.trans hθπ.symm) ?_
-    rcases hGexh with hG0 | hGexh
-    · exact .inl hG0
-    · obtain ⟨g, hg, γ, -, hγ⟩ := hGexh _ hw
-      obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hg
-      exact .inr ⟨c, hc, γ, hγ.symm⟩
+    arrowSequent κ a b f ↔ ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f :=
+  arrowSequent_iff_exhaustiveAt_at isValue_genValue ha hb hf
 
 end Shaped
 
