@@ -500,6 +500,7 @@ Experiments.CaseTyped.Naturals.ClosedPointsCalibration	X
 Experiments.CaseTyped.Naturals.Members	X
 Experiments.CaseTyped.Naturals.Normalisation	X
 Experiments.CaseTyped.Naturals.NormalisationCalibration	X
+Experiments.CaseTyped.Naturals.Composition	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
