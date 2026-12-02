@@ -1023,19 +1023,32 @@ def nonLocatedLocation : Location genSignature :=
     (rootSite 4, .prod (.sum .one .one) (.sum .one .one))]
 
 /-- **R12's hidden hypothesis: with an internal case-typed site, a non-located composite satisfies
-the closure principle for every interface test** (target; ledger G1.comp; VGC report §1.1 (d),
-ll. 82–97: "h is typed. The k-split is a valid R_c split, so h⊎T ∈ 𝒰_c for every interface test T.
-Contracting the pendant split (Lemma I) gives h ⊥ T ⇔ g′ ⊥ (f⊎K⊎T) for every interface test at
-{p, q}"; [computed] 400 tests on three executors; VGC record 7237143897 §2): `h` is typed at
-`{p : 1, q : 2 × 2, k : 2 × 2}` with finite support, its split at `k` is well-shaped, and against
-every interface test at `{p, q}` it has the verdict of `g′` against `f ⊎ K ⊎ T`. An R_c⁺ statement,
-with no label: "The internal-split route needs no labels and no relaxed shape. Its costs are
-non-located hom-sets that grow under composition" (l. 97). Its proof contracts a pendant split (GC's
-Lemma I), whose cyclic case needs C1. -/
+the closure principle for every compatible interface test** (target, repaired; ledger G1.comp; VGC
+report §1.1 (d), ll. 82–97: "h is typed. The k-split is a valid R_c split, so h⊎T ∈ 𝒰_c for every
+interface test T. Contracting the pendant split (Lemma I) gives h ⊥ T ⇔ g′ ⊥ (f⊎K⊎T) for every
+interface test at {p, q}"; [computed] 400 tests on three executors; VGC record 7237143897 §2): `h`
+is typed at `{p : 1, q : 2 × 2, k : 2 × 2}` with finite support, its split at `k` is well-shaped,
+and against every interface test at `{p, q}` whose regrouping with `f ⊎ K` keeps the inferred
+splits (`KeepsInferredSplits`, the contract of `slicedClosureForArrows`), it has the verdict of `g′`
+against `f ⊎ K ⊎ T`. An R_c⁺ statement, with no label: "The internal-split route needs no labels and
+no relaxed shape. Its costs are non-located hom-sets that grow under composition" (l. 97). Its proof
+contracts a pendant split (GC's Lemma I), whose cyclic case needs C1.
+
+*Repaired after the review of #508* (P1, "Same issue in R12's nonlocated escape"): for every
+interface test it is false, `Fixtures.fixtureNonLocatedRegrouping`, the one-star test
+`[+p(⋆), +q(pair(a, b))]`, which `h` passes and which on `f`'s side forms with `f` an inferred split
+at `p` with unifiable guards. The compatible tests are those with no `+` ray at `p`, `f`'s input;
+they include the polarity-correct ones, `−` at `p` and `+` at `q`. `locatedCompositesObstruction`
+is unchanged: its six probes have no `+` ray at `p`, and the review finds it not refuted. -/
 def nonLocatedCompositeClosure : Prop :=
   UniverseOne nonLocatedLocation nonLocatedComposite ∧
   SplitsWellShaped nonLocatedLocation nonLocatedComposite ∧
   ∀ T, TestUniverse obstructionInterface T →
+    KeepsInferredSplits obstructionCut (.unlabelled obstructionFirst)
+      (.unlabelled obstructionWire) →
+    KeepsInferredSplits obstructionCut
+      ((SlicedConstellation.unlabelled obstructionFirst).union (.unlabelled obstructionWire))
+      (.unlabelled T) →
     (PSh nonLocatedLocation nonLocatedComposite T ↔
       PSh obstructionCut obstructionSecond
         ((obstructionFirst.disjointUnion obstructionWire).disjointUnion T))
@@ -1406,6 +1419,33 @@ def fixtureClosureRegrouping : Prop :=
             (.negAtom 0) (2, []) (3, []) ((SlicedConstellation.unlabelled idArrow).relocate ρ₀)
             ((SlicedConstellation.unlabelled idArrow).relocate ρ₁) E →
           SlicedPSh (arrowLocation unitTyping 0 2) E (.unlabelled regroupingTest)
+
+/-- **The one-star test `[+p(⋆), +q(pair(a, b))]`** at `{p : 1, q : 2 × 2}` (calibration; ledger
+G1.comp; the review of #508, P1: "use the single unlabelled T=[+p(⋆),+q(pair(a,b))] at
+obstructionInterface"). -/
+def nonLocatedRegroupingTest : RawConstellation signature :=
+  stars [[plusRay (rootSite 0) unitTerm,
+    plusRay (rootSite 1) (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))]]
+
+/-- **R12's non-located escape fails at a test that joins `f`'s inferred split** (fixture; ledger
+G1.comp; the review of #508, P1, a hand counterexample from the definitions: "On h vs T, the
+internal k-split has the disjoint … alternatives ab and ba as written in h; the q test selects ab,
+the extra +p port is free; one correct shadow class. On g′ vs f⊎K⊎T, f and T share the side and
+form an invalid inferred split at p (unifiable guards, unequal profiles)"):
+- `T = [+p(⋆), +q(pair(a, b))]` is an interface test at `{p : 1, q : 2 × 2}`;
+- VGC's `h` passes `T`;
+- `g′` fails `f ⊎ K ⊎ T`;
+- the regrouping of `T` with `f ⊎ K` does not keep the inferred splits.
+So `nonLocatedCompositeClosure` for every interface test is false; it is stated for the tests that
+keep them. -/
+def fixtureNonLocatedRegrouping : Prop :=
+  TestUniverse obstructionInterface nonLocatedRegroupingTest ∧
+    PSh nonLocatedLocation nonLocatedComposite nonLocatedRegroupingTest ∧
+    ¬ PSh obstructionCut obstructionSecond
+      ((obstructionFirst.disjointUnion obstructionWire).disjointUnion nonLocatedRegroupingTest) ∧
+    ¬ KeepsInferredSplits obstructionCut
+      ((SlicedConstellation.unlabelled obstructionFirst).union (.unlabelled obstructionWire))
+      (.unlabelled nonLocatedRegroupingTest)
 
 end Fixtures
 
