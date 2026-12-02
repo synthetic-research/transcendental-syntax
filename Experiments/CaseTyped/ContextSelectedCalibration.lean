@@ -30,8 +30,10 @@ only where it needs it, so that nothing holds by vacuity.
   R_c-shaped, exhaustive and a member of `⊢ 1^⊥, 1`, relates `⋆` to `⋆` alone, and is `≃_c` to a
   case-defined arrow.
 
-So each iff of `CaseTyped.ContextSelected` takes both truth values, the false ones at a candidate
-with no star.
+So `CaseTyped.ContextSelected`'s iffs for membership, for R_c-shape with exhaustiveness and for the
+equivalence to a case-defined arrow are read with both sides true and with both sides false, the
+false ones at the candidate with no star, and its counts at `1` and at `0`. Reachable functionality
+holds of both candidates; #516's calibration has a candidate where it fails.
 
 **Source contract.**
 - The review of #517 (review 6154361203), item 8: "Empty M gives E empty, zero counts, vacuously
@@ -62,7 +64,8 @@ changed.
 - *The candidate with no star* is the empty constellation itself, at `2 → 1`
   (`perStarArrow_empty`).
 - *The candidate with stars* is #502's `ctxRepeatB`, imported, for which `ContextOK` and reachable
-  functionality both hold (`contextDeterminacy_ctxRepeat`), so that every iff is read at `true`.
+  functionality both hold (`contextDeterminacy_ctxRepeat`), so that the iffs are read with both
+  sides true.
 - *The ordinary composites of the empty candidate* are read through #512's closed tables: `f` is
   the table of its one row, and the empty constellation the empty table, both by definition
   (`cutTableClassesSecondEmpty_holds`, `tableExecutionExists_holds`).
