@@ -2528,6 +2528,7 @@ CaseTyped.arrowSequent_contextSpecialization	Experiments.CaseTyped.ContextSpecia
 CaseTyped.caseArrow_freshNormal_contextSpecialization	Experiments.CaseTyped.ContextSpecialization	base	generated	G1.D4	S0.*	7327782545	proved
 CaseTyped.contextOK_congr_equivC	Experiments.CaseTyped.ContextSpecialization	base	generated	G1.eqc	S0.*	7327782545	proved
 CaseTyped.contextOK_iff_anchoredClassCount	Experiments.CaseTyped.ContextSpecialization	base	support	S0.psh	-	-	proved
+CaseTyped.contextOK_iff_graphProbe	Experiments.CaseTyped.ContextSpecialization	base	support	S0.psh	-	-	proved
 CaseTyped.contextOK_iff_of_jointlySurjective	Experiments.CaseTyped.ContextSpecialization	base	generated	G1.rel	S0.*,S1.wire	7327782545	proved
 CaseTyped.contextOK_of_compositeExecution	Experiments.CaseTyped.ContextSpecialization	base	generated	G1.rel	S0.*,S1.wire	7327782545	proved
 CaseTyped.contextOK_of_compositeExecution_of_surjective	Experiments.CaseTyped.ContextSpecialization	base	generated	G1.rel	S0.*,S1.wire	7327782545	proved

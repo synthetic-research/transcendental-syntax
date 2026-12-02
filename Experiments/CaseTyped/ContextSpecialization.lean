@@ -21,7 +21,9 @@ substitution; and HD4e's specialization theorem. Its fixtures are in
   by tests, and it is no internal contextual judgement. Its two readings agree: for `M` typed and
   arrow-shaped star by star, one admitting star index iff one anchored diagram class, HD4b's
   `A_M(y)` (`exactlyOne_admitsInput_iff_anchoredClassCount`, through `anchoredInputProbe_count` and
-  `anchoredInputProbe`; for the predicate, `contextOK_iff_anchoredClassCount`).
+  `anchoredInputProbe`; for the predicate, `contextOK_iff_anchoredClassCount`). The reachable
+  inputs are those whose graph probe `p` passes, HD4c's "EXISTING graph probe for p"
+  (`contextOK_iff_graphProbe`, by D-1's `psh_graphProbe_iff`): no subset of inputs is supplied.
 - *HD4d's locality under substitution* (`contextOK_substitution`), for case-defined `u : Δ → Γ` and
   `p : Γ → A` between generated types, through #496's relation theorem (`compositionLemmaA_holds`):
   `ContextOK p M` implies `ContextOK E M` for every composite `E` of `u` then `p`
@@ -122,10 +124,12 @@ by `SiteRelocation.relocate`, which chooses): `exists_compositeExecution_of_case
 `contextOK_of_compositeExecution`, `contextOK_of_compositeExecution_of_surjective`,
 `contextOK_substitution`, `contextOK_iff_of_jointlySurjective` and
 `exists_compositeExecution_family`; through D1-b (`equivC_iff_arrowRel`) by
-`contextOK_congr_equivC`; through IC6 by `arrowSequent_contextSpecialization` and
+`contextOK_congr_equivC`, and through D-1 (`psh_graphProbe_iff`) by `contextOK_iff_graphProbe`;
+through IC6 by `arrowSequent_contextSpecialization` and
 `caseArrow_freshNormal_contextSpecialization` (with D1-b's `equivC_freshNormal`); by the choice of
 the outputs, and IC6 for the totality of `R_p`, in `exists_isContextSpecialization`; and by
-`contextSpecialization`. The rest use none: `ContextOK` and its two readings, `guardSubst`,
+`contextSpecialization`. The rest use none: `ContextOK` and its two readings by star indices and
+by anchored classes, `guardSubst`,
 `SpecializedOutput` and the star lemmas, `IsContextSpecialization`, the ground split's typing,
 shape, exhaustiveness and relation (`arrowRel_contextSpecialization_iff`), and the uniqueness of
 the outputs.
@@ -137,10 +141,10 @@ given S0.*, S1.wire), `contextOK_substitution` (G1.rel, given S0.*, S1.wire, L.h
 `contextOK_congr_equivC` (G1.eqc, given S0.*); `specializedOutput_instanceSet`,
 `arrowRel_contextSpecialization_iff` and `contextSpecialization` (G1.rel, given S0.*);
 `arrowSequent_contextSpecialization` (G0.exhaustive, given S0.*); and
-`caseArrow_freshNormal_contextSpecialization` (G1.D4, given S0.*). Support: the two readings
-(S0.psh), the composites' existence (S0.exec), `guardSubst` and `specializedOutput_unique`
-(S0.pres), the ground split's typing (S0.universe), and the other lemmas on stars and on the ground
-split (S0.sequent).
+`caseArrow_freshNormal_contextSpecialization` (G1.D4, given S0.*). Support: the readings by
+anchored classes and by graph probes (S0.psh), the composites' existence (S0.exec), `guardSubst`
+and `specializedOutput_unique` (S0.pres), the ground split's typing (S0.universe), and the other
+lemmas on stars and on the ground split (S0.sequent).
 
 **Imports.** `CaseTyped.AnchoredProbes`, for HD4b (`AdmitsInput`, `AnchoredClassCount`,
 `anchoredInputProbe`, `anchoredInputProbe_count`, `payload_eq_of_star`); `CaseTyped.Composition`,
@@ -154,7 +158,8 @@ for #496's composites and its relation theorem (`CompositeExecution`, `compositi
 (`freshOutputsOneValue_of_functional`), `CaseTyped.InternalCompleteness`
 (`memberIffExhaustive_holds`, `exists_occurs_of_rcShaped`), `CaseTyped.JointRelations`
 (`StarJointRel`, `pairValues`, `jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b's
-`equivC_iff_arrowRel`, `isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`, `restrictCtx_eq_some`),
+`equivC_iff_arrowRel`, D-1's `graphProbe` and `psh_graphProbe_iff`, `isValue_of_arrowRel`,
+`exhaustiveAt_iff_arrowRel`, `restrictCtx_eq_some`),
 `CaseTyped.PointBiorthogonals` (`genValues`, `mem_genValues_iff`, `genValues_nodup`,
 `instanceSet_self_of_value`), `CaseTyped.Grounding` (`restrictCtx`, `starVars`,
 `RayTyped.restrictCtx`, `InTWith.subst`, `SortOracle.gen`), `CaseTyped.RelationalInvariance`
@@ -186,7 +191,8 @@ HD4b's `K_M(y)`). An experimental predicate, supplied: the quantification over t
 internal contextual judgement. It is meant for a case-defined `p` (`CaseArrow`), and every theorem
 below assumes one: for such a `p` the pairs of `R_p` are closed values and `R_p` is total and
 functional, so one `y` is selected per closed `γ`. With `M` typed and arrow-shaped, the count of
-star indices is the count of anchored diagram classes (`contextOK_iff_anchoredClassCount`). -/
+star indices is the count of anchored diagram classes (`contextOK_iff_anchoredClassCount`); and the
+pairs of `R_p` are those whose graph probe `p` passes (`contextOK_iff_graphProbe`). -/
 def ContextOK (κ : Nat → Option (CaseSort S.Base)) (g a b : Nat)
     (p M : RawConstellation signature) : Prop :=
   ∀ γ y, ArrowRel S (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
@@ -240,6 +246,31 @@ theorem contextOK_iff_anchoredClassCount (O : SortOracle S) {κ : Nat → Option
   exact exactlyOne_admitsInput_iff_anchoredClassCount O rootSite_zero_ne_one hi hM hMT
     (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
       (arrowLocation_sortAt_output.trans ha) h).2
+
+/-- **`ContextOK` with the reachable inputs read off `p`'s graph probes** (support; ledger S0.psh;
+HD4c, l. 19: "equivalently for every γ,y such that the EXISTING graph probe for p passes, require
+A_M(y) singleton … This defines the reachable inputs through ordinary stellar probes; no additional
+arbitrary subset is supplied"): for a case-defined `p`, `ContextOK p M` iff, for all closed values
+`γ` of `Γ` and `y` of `A` such that `p` passes D-1's graph probe `[−i(γ)] ⊎ [+o(y)]` (`P_sh`),
+exactly one star of `M` admits `y`; the probe passes exactly at the pairs of `R_p`
+(`psh_graphProbe_iff`). -/
+theorem contextOK_iff_graphProbe (O : SortOracle S) {κ : Nat → Option (CaseSort S.Base)}
+    {g a b : Nat} {G A : CaseSort S.Base} (hg : κ g = some G) (ha : κ a = some A)
+    {p M : RawConstellation signature} (hp : CaseArrow κ g a p) :
+    ContextOK κ g a b p M ↔
+      ∀ γ y, IsValue S G γ → IsValue S A y →
+        PSh (arrowLocation κ g a) p (graphProbe (rootSite 0) (rootSite 1) γ y) →
+        ∃ k, AdmitsInput S (arrowLocation κ a b) (rootSite 0) M y k ∧
+          ∀ k', AdmitsInput S (arrowLocation κ a b) (rootSite 0) M y k' → k' = k := by
+  have hrc := hp.1.toRcShaped
+  have hne := exists_occurs_of_rcShaped hrc
+  constructor
+  · intro hok γ y hγ hy hpsh
+    exact hok γ y ((psh_graphProbe_iff O hg ha hrc hne hγ hy).mp hpsh)
+  · intro h γ y hpy
+    obtain ⟨hγ, hy⟩ := isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) hpy
+    exact h γ y hγ hy ((psh_graphProbe_iff O hg ha hrc hne hγ hy).mpr hpy)
 
 end Context
 
