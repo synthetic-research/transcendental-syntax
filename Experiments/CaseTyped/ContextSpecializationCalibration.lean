@@ -178,4 +178,200 @@ theorem contextOK_ctxOverlap (hg : κ g = some Fixtures.two) (ha : κ a = some F
 
 end Separation
 
+/-! ## HD4e: specializations of the fixtures -/
+
+section Specialization
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+
+/-- **The relation of HD4d's overlapping member** (support; ledger S0.sequent): an input that a star
+admits, with the output `⋆` (`arrowRel_groundSplit_closedOutput_iff`). -/
+theorem ctxOverlap_arrowRel_iff {y z : Term signature} :
+    ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxOverlap y z ↔
+      (∃ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap y k) ∧
+        z = unitTerm :=
+  arrowRel_groundSplit_closedOutput_iff (ground_of_isValue (S := genSignature) (τ := .one) .unit)
+
+/-- **HD4e on HD4d's overlapping member: specialized along the anti-diagonal, it becomes a
+case-defined arrow** (calibration; ledger G1.rel; HD4e, issuecomment-7327782545, l. 31: "This is a
+new shaped representative relative to p; it does not assert raw M is valid"; HD4d, l. 27: "The
+overlap must be restricted in its instance semantics, or guards specialized, not merely prune the
+list of stars"). `M` (`ctxOverlap`) is not R_c-shaped (`contextOK_ctxOverlap`), and deleting its
+stars cannot repair it (`ctxOverlap_live`); yet along `p` (`ctxAntiDiag`), with `ContextOK p M`,
+HD4e's ground split over `V_2` is an R_c-shaped member with relation `{(a, ⋆), (b, ⋆)}`, `R_M ∘ R_p`
+(`contextSpecialization`), and, `M`'s outputs being `⋆`, its normal form is a case-defined arrow.
+-/
+theorem contextSpecialization_ctxOverlap (hg : κ g = some Fixtures.two)
+    (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one) :
+    ∃ Δ u, IsContextSpecialization κ g a b Fixtures.two ctxAntiDiag ctxOverlap Δ u ∧
+      RcShaped κ (arrowPlacement g b) (groundSplit (genValues Fixtures.two) u) ∧
+      arrowSequent κ g b (groundSplit (genValues Fixtures.two) u) ∧
+      (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+          (groundSplit (genValues Fixtures.two) u) γ z ↔
+        (γ = inlTerm unitTerm ∨ γ = inrTerm unitTerm) ∧ z = unitTerm) ∧
+      CaseArrow κ g b (freshNormal (rootSite 1) .one (groundSplit (genValues Fixtures.two) u)) := by
+  obtain ⟨hcase, hok, -, -⟩ := contextOK_ctxOverlap hg ha hb
+  obtain ⟨hab, hba, -⟩ := ctxOverlap_live hg ha hb
+  have hrelp := ctxAntiDiag_arrowRel hg ha
+  obtain ⟨Δ, u, hu, -, hrc, -, hmem, hrel, hnorm⟩ :=
+    contextSpecialization hg ha hb hcase (ctxOverlap_typed ha hb).2 hok
+  refine ⟨Δ, u, hu, hrc, hmem, fun γ z => (hrel γ z).trans ⟨?_, ?_⟩,
+    (hnorm fun _ y z z' _ hz hz' =>
+      (ctxOverlap_arrowRel_iff.mp hz).2.trans (ctxOverlap_arrowRel_iff.mp hz').2.symm).1⟩
+  · rintro ⟨y, hpy, hMyz⟩
+    rcases (hrelp γ y).mp hpy with ⟨rfl, -⟩ | ⟨rfl, -⟩
+    · exact ⟨.inl rfl, (ctxOverlap_arrowRel_iff.mp hMyz).2⟩
+    · exact ⟨.inr rfl, (ctxOverlap_arrowRel_iff.mp hMyz).2⟩
+  · rintro ⟨rfl | rfl, rfl⟩
+    · exact ⟨_, (hrelp _ _).mpr (.inl ⟨rfl, rfl⟩),
+        ctxOverlap_arrowRel_iff.mpr ⟨⟨0, (hab 0).mpr rfl⟩, rfl⟩⟩
+    · exact ⟨_, (hrelp _ _).mpr (.inr ⟨rfl, rfl⟩),
+        ctxOverlap_arrowRel_iff.mpr ⟨⟨1, (hba 1).mpr rfl⟩, rfl⟩⟩
+
+/-- **`[+i(inl ⋆), −o(v)]` at `2 → 1`, its output `v` a fresh variable of sort `1`** (calibration;
+ledger G1.rel; HD4e: "If M is functional at reachable points, specialized fibres singleton, so
+normalize using #492 to CaseArrow"): the ground split of `[inl ⋆]` with the output the variable
+`0`, sorted by `ctxFreshUnitCtx`. Its one fresh output variable has a one-value sort, so it is
+functional, and not determinate. -/
+def ctxFreshUnit : RawConstellation signature :=
+  groundSplit [inlTerm unitTerm] fun _ => .var 0
+
+/-- **The sort context of `ctxFreshUnit`** (calibration; ledger G1.rel): its variable `0` of sort
+`1`. -/
+def ctxFreshUnitCtx : SortCtx genSignature := fun y => if y = 0 then some .one else none
+
+/-- **The guard of `ctxFreshUnit` is a value, its output a term of `T_1`** (support; ledger
+S0.universe). -/
+theorem ctxFreshUnit_dom :
+    ∀ c ∈ [inlTerm unitTerm], IsValue genSignature Fixtures.two c ∧
+      InT genSignature ((fun _ => ctxFreshUnitCtx : Term signature → SortCtx genSignature) c) .one
+        (.var 0) := fun c hc => by
+  rw [List.mem_singleton.mp hc]
+  exact ⟨.inl .unit, .var ⟨rfl, sortInhabited_gen _⟩⟩
+
+/-- **`ctxFreshUnit` sends `inl ⋆` to `⋆`, and nothing else** (calibration; ledger G1.rel):
+`arrowRel_groundSplit_iff`, `⋆` being the one value of `1`. -/
+theorem ctxFreshUnit_arrowRel (ha : κ a = some Fixtures.two) (hb : κ b = some .one)
+    (y z : Term signature) :
+    ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxFreshUnit y z ↔
+      y = inlTerm unitTerm ∧ z = unitTerm := by
+  unfold ctxFreshUnit
+  rw [arrowRel_groundSplit_iff ha hb ctxFreshUnit_dom, List.mem_singleton]
+  refine and_congr_right fun _ => ⟨fun ⟨θ, hθ, he⟩ => ?_, fun hz => ⟨fun _ => unitTerm,
+    fun x s hx => ?_, hz.symm⟩⟩
+  · have hv : IsValue genSignature .one (θ 0) := hθ 0 .one rfl
+    rw [← he]
+    exact List.mem_singleton.mp (mem_genValues_iff.mpr hv : θ 0 ∈ genValues .one)
+  · have hs : s = .one := by
+      unfold ctxFreshUnitCtx at hx
+      split at hx
+      · exact (Option.some.inj hx).symm
+      · cases hx
+    rw [hs]
+    exact .unit
+
+/-- **Star `0` of `ctxFreshUnit` alone admits `inl ⋆`** (calibration; ledger G1.rel):
+`admitsInput_groundSplit_iff`. -/
+theorem ctxFreshUnit_admits (ha : κ a = some Fixtures.two) (hb : κ b = some .one) (k : Nat) :
+    AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxFreshUnit (inlTerm unitTerm) k ↔
+      k = 0 := by
+  unfold ctxFreshUnit
+  rw [admitsInput_groundSplit_iff ha hb ctxFreshUnit_dom]
+  match k with
+  | 0 => simp
+  | k + 1 => simp
+
+/-- **HD4e's normalisation is needed: along `f`, the specialization of `ctxFreshUnit` is not a
+case-defined arrow, and its normal form is** (calibration; ledger G1.rel; HD4e, l. 31: "If M is
+functional at reachable points, specialized fibres singleton, so normalize using #492 to
+CaseArrow"). `f`, the constant `a` at `1 → 2` (`ctxConstInl`), reaches `inl ⋆` alone, where star
+`0` of `M = [+i(inl ⋆), −o(v)]` alone admits it, so `ContextOK f M`; and `M` is functional there,
+`v` having the one value `⋆`. For every choice of HD4e's outputs, the ground split `E` over `V_1`
+has the output `t_{0,inl ⋆} = v`, a fresh variable that its input `⋆` does not hold, so `E` is not
+determinate, and not a case-defined arrow; it is an R_c-shaped member with relation `{(⋆, ⋆)}`, and
+its normal form `E°` is a case-defined arrow (`contextSpecialization`). So "it is a case-defined
+arrow" holds of the normal form, not of the ground split itself. -/
+theorem contextSpecialization_ctxFreshUnit (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
+    (hb : κ b = some .one) :
+    ContextOK κ g a b ctxConstInl ctxFreshUnit ∧
+      (∃ Δ u, IsContextSpecialization κ g a b .one ctxConstInl ctxFreshUnit Δ u) ∧
+      ∀ Δ u, IsContextSpecialization κ g a b .one ctxConstInl ctxFreshUnit Δ u →
+        u unitTerm = .var 0 ∧
+          ¬ CaseArrow κ g b (groundSplit (genValues .one) u) ∧
+          RcShaped κ (arrowPlacement g b) (groundSplit (genValues .one) u) ∧
+          arrowSequent κ g b (groundSplit (genValues .one) u) ∧
+          (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+              (groundSplit (genValues .one) u) γ z ↔ γ = unitTerm ∧ z = unitTerm) ∧
+          CaseArrow κ g b (freshNormal (rootSite 1) .one (groundSplit (genValues .one) u)) := by
+  have hrelf := ctxConstInl_arrowRel hg ha
+  have hM : ArrowShape (rootSite 0) (rootSite 1) ctxFreshUnit := arrowShape_groundSplit
+  have hcase := ctxConstInl_caseArrow (a := a) hg ha
+  have hok : ContextOK κ g a b ctxConstInl ctxFreshUnit := fun γ y h => by
+    obtain ⟨-, rfl⟩ := (hrelf γ y).mp h
+    exact ⟨0, (ctxFreshUnit_admits ha hb 0).mpr rfl,
+      fun k' hk' => (ctxFreshUnit_admits ha hb k').mp hk'⟩
+  refine ⟨hok, exists_isContextSpecialization hg ha hcase hM hok, fun Δ u hu => ?_⟩
+  have hfun : ∀ γ y z z', ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1)
+        ctxConstInl γ y →
+      ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxFreshUnit y z →
+      ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxFreshUnit y z' →
+      z = z' := fun _ y z z' _ hz hz' =>
+    ((ctxFreshUnit_arrowRel ha hb y z).mp hz).2.trans
+      ((ctxFreshUnit_arrowRel ha hb y z').mp hz').2.symm
+  -- the output at `⋆` is the fresh variable `v`
+  have hu₀ : u unitTerm = .var 0 := by
+    obtain ⟨y, k, -, s, Γ, p, q, π, t, σ, hs, -, hp, hq, -, -, -, hv⟩ :=
+      hu unitTerm (List.mem_singleton.mpr rfl)
+    obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+    have hc' : c = inlTerm unitTerm := List.mem_singleton.mp (List.mem_of_getElem? hc)
+    have hπ : π = c := by
+      revert hp
+      show (if p.val = 0 then _ else _) = _ → _
+      split
+      · intro e
+        exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+      · intro e
+        exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+    have ht : t = .var 0 := by
+      revert hq
+      show (if q.val = 0 then _ else _) = _ → _
+      split
+      · intro e
+        exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+      · intro e
+        exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+    have hnot : 0 ∉ π.varList := fun hm => by
+      rw [hπ, hc'] at hm
+      exact Term.ground_iff_forall_not_hasVar.mp
+        (ground_of_isValue (S := genSignature) (τ := Fixtures.two) (.inl .unit)) 0
+        (Term.hasVar_of_mem_varList hm)
+    rw [hv, ht]
+    exact ite_eq_right hnot
+  have hrel := arrowRel_contextSpecialization_iff hg ha hb hcase hM hok hu
+  refine ⟨hu₀, fun hE => ?_, rcShaped_contextSpecialization hg ha hb hM hu,
+    arrowSequent_contextSpecialization hg ha hb hM hu, fun γ z => (hrel γ z).trans ⟨?_, ?_⟩,
+    (caseArrow_freshNormal_contextSpecialization hg ha hb hcase hM hok hu hfun).1⟩
+  · -- star `0` of `E` is `[+i(⋆), −o(v)]`, and `v` is not in its input
+    have hs₀ : groundSplit (genValues .one) u 0 = some (groundStar unitTerm (.var 0)) :=
+      groundSplit_eq_some.mpr ⟨unitTerm, rfl, by rw [hu₀]⟩
+    obtain ⟨p, ℓ, t, -, hp, ht⟩ := hE.1.determinate 0 _ hs₀ ctxFreshUnitCtx
+      (rayTyped_groundStar hg hb .unit (.var ⟨rfl, sortInhabited_gen _⟩)) 0 .one
+      ⟨1, Nat.one_lt_two⟩ rfl (hasVar_siteRay (rfl : (Term.var 0 : Term signature).HasVar 0))
+    revert hp
+    show (if p.val = 0 then _ else _) = _ → False
+    split
+    · intro e
+      obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj e
+      exact Term.ground_iff_forall_not_hasVar.mp
+        (ground_of_isValue (S := genSignature) (τ := .one) .unit) 0 ht
+    · intro e
+      exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+  · rintro ⟨y, hpy, hMyz⟩
+    obtain ⟨rfl, rfl⟩ := (hrelf γ y).mp hpy
+    exact ⟨rfl, ((ctxFreshUnit_arrowRel ha hb _ _).mp hMyz).2⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨_, (hrelf _ _).mpr ⟨rfl, rfl⟩, (ctxFreshUnit_arrowRel ha hb _ _).mpr ⟨rfl, rfl⟩⟩
+
+end Specialization
+
 end TranscendentalSyntax.MLL.CaseTyped
