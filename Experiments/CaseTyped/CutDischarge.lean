@@ -2397,7 +2397,9 @@ theorem cutTableDischargedClasses_holds : cutTableDischargedClasses := by
 restricted to the correct saturated diagrams that discharge the cut. It is a supplied selection
 rule (H3c.2: "This is a supplied selection rule, although its equivalence to endpoint-completeness
 is a derived result"), not derived from the pole, and `IsExecution` and `RcShaped` are unchanged.
-Stated first (`selectedExecutionExists`, `selectedExecutionConserves`), then proved. -/
+Here the definitions and the generic lemmas: the two predicates compared when every class or no
+class discharges the cut, the restriction of an ordinary execution, and existence from a family of
+representatives. -/
 
 /-- **`E` is a selected execution of `X` under `R`, frozen at `Lcut`** (H3c.2; supplied, an
 experimental rule; ledger S0.exec; #58 record 7327471280, H3c.2: "Define a downstream experimental
@@ -2705,6 +2707,11 @@ theorem selectedEmptyAbsorbs_holds : selectedEmptyAbsorbs := by
       · exact h j hj
   exact ⟨hrel, fun E => ⟨fun ⟨ρ₀, ρ₁, hρ, hE⟩ => (hrel ρ₀ ρ₁ E hρ).mp hE,
     fun hE => ⟨_, _, compositeRelocations_root, (hrel _ _ E compositeRelocations_root).mpr hE⟩⟩⟩
+
+/-! ## Selected executions of closed tables: existence and conservation (H3c.2)
+
+Stated first (`selectedExecutionExists`, `selectedExecutionConserves`), with the tables' rays, free
+ports and output stars, then proved. -/
 
 /-- **The statement: selected executions of a cut of closed tables exist** (H3c.2; stated before
 its proof, `selectedExecutionExists_holds`; #58 record 7327471280, H3c.2: "Under HMGU every finite
