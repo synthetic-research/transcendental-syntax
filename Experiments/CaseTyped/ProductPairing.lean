@@ -1076,6 +1076,185 @@ theorem pairing_bijection (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, So
       rfl)
     exact Subtype.ext (Prod.ext hk hl)
 
+variable (S) in
+/-- **The joint relation of a star of `f × g`** (support; ledger S0.sequent): the tuples
+`(pair(c, d), pair(e₁, e₂))` with `(c, e₁)` a tuple of the first star, at `L₁`, and `(d, e₂)` of
+the second, at `L₂`, the two factors independent. -/
+def ProdStarRel (L₁ L₂ : Location S) (s₁ s₂ : RawStar signature) (v : Nat → Term signature) :
+    Prop :=
+  ∃ c d e₁ e₂, v 0 = pairTerm c d ∧ v 1 = pairTerm e₁ e₂ ∧
+    StarJointRel S L₁ (rootSite 0) [rootSite 1] s₁ (pairValues c e₁) ∧
+    StarJointRel S L₂ (rootSite 0) [rootSite 1] s₂ (pairValues d e₂)
+
+/-- **Every `f × g`'s occurrences correspond one to one to all the ordered pairs of branches of
+`f` and `g`, each occurrence's relation the pair's independent product** (support; ledger
+S0.exec; `prodTwice_bijection` with two arrows, by relations): for every execution of `f ∘ π₁` and
+of `g ∘ π₂` and every joint refinement of the two, whatever its principal unifiers and variants, a
+bijection of `F`'s occurrences with the pairs `(k, l)` of a star of `f` and a star of `g`, such
+that the relation of each occurrence's star is `ProdStarRel` of its pair; the bijection is
+characterised by that, so it is unique. Every pair is matched, compatible or not: the projections'
+guards `pair(π_k, y)` and `pair(x, γ_l)` always meet. Only the pairing's diagonal cut restricts the
+pairs to the compatible ones (`pairing_bijection`). -/
+theorem prodOf_bijection (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B) (hf : RcShaped κ₁ (arrowPlacement a b) f)
+    (hfne : ∃ k, Occurs f k) (hA₂ : κ₂ a = some A) (hC : κ₂ b = some C)
+    (hg : RcShaped κ₂ (arrowPlacement a b) g) (hgne : ∃ k, Occurs g k)
+    {F : RawConstellation signature}
+    (hF : ProdOf (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1) (rootSite 1)
+      f g F) :
+    ∃ e : IndexBijection F.Occurrence (f.Occurrence × g.Occurrence),
+      ∀ c, (∀ v, StarJointRel S (prodOfLoc A (.prod B C)) (rootSite 5) [rootSite 1] (F.starAt c)
+          v ↔ ProdStarRel S (arrowLocation κ₁ a b) (arrowLocation κ₂ a b)
+            (f.starAt (e.forward c).1) (g.starAt (e.forward c).2) v) ∧
+        ∀ kl, e.forward c = kl ↔
+          ∀ v, (StarJointRel S (prodOfLoc A (.prod B C)) (rootSite 5) [rootSite 1] (F.starAt c)
+            v ↔ ProdStarRel S (arrowLocation κ₁ a b) (arrowLocation κ₂ a b) (f.starAt kl.1)
+              (g.starAt kl.2) v) := by
+  obtain ⟨G₁, G₂, hG₁, hG₂, h₁, h₂, key₂, hinj₂, hcov₂, hstar₂⟩ := hF
+  obtain ⟨-, hU₁, -⟩ := projCut_execution O K hinh false hA₁ hB hf hfne hG₁
+  obtain ⟨-, hU₂, -⟩ := projCut_execution O K hinh true hA₂ hC hg hgne hG₂
+  have hσ₁ : (projLoc A B).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
+  have hτ₁ : (projLoc A B).sortAt (rootSite 1) = some B := union_single_sortAt_right (by decide)
+  have hσ₁' : (projLoc A C).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
+  have hτ₁' : (projLoc A C).sortAt (rootSite 1) = some C := union_single_sortAt_right (by decide)
+  have hσ₂ : (prodOfLoc A (.prod B C)).sortAt (rootSite 5) = some (.prod A A) :=
+    union_single_sortAt_left
+  have hτ₂ : (prodOfLoc A (.prod B C)).sortAt (rootSite 1) = some (.prod B C) :=
+    union_single_sortAt_right (by decide)
+  have per₂ := jointRefinement_star_two O K hinh (L₂ := prodOfLoc A (.prod B C)) hσ₁ hτ₁ hσ₁'
+    hτ₁' (Or.inl rfl) hσ₂ (Or.inr rfl) hτ₂ hU₁.1 hU₂.1 hstar₂
+  obtain ⟨key₁, hinj₁, hon₁, hper₁⟩ := projCut_execution_keys O K hinh false hA₁ hB hf hfne hG₁
+  obtain ⟨key₁', hinj₁', hon₁', hper₁'⟩ :=
+    projCut_execution_keys O K hinh true hA₂ hC hg hgne hG₂
+  have hf1 : ∀ o₁, (f (key₁ o₁)).isSome = true := fun o₁ => by
+    obtain ⟨s, hs, -⟩ := hper₁ o₁
+    rw [hs]
+    rfl
+  have hg1 : ∀ o₂, (g (key₁' o₂)).isSome = true := fun o₂ => by
+    obtain ⟨s, hs, -⟩ := hper₁' o₂
+    rw [hs]
+    rfl
+  let fw : F.Occurrence → f.Occurrence × g.Occurrence := fun c =>
+    (⟨key₁ (key₂ c).1, hf1 _⟩, ⟨key₁' (key₂ c).2, hg1 _⟩)
+  have hvalf : ∀ {s : RawStar signature} {k : Nat} {x e₁ : Term signature}, f k = some s →
+      StarJointRel S (arrowLocation κ₁ a b) (rootSite 0) [rootSite 1] s (pairValues x e₁) →
+      IsValue S A x := fun {s k x e₁} hs h =>
+    (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hA₁)
+      (arrowLocation_sortAt_output.trans hB)
+      ((jointRel_singleton_iff (arrowShape_of_rcShaped hA₁ hB hf) (pairValues x e₁)).mp
+        ⟨k, s, hs, h⟩)).1
+  have hvalg : ∀ {s : RawStar signature} {k : Nat} {x e₂ : Term signature}, g k = some s →
+      StarJointRel S (arrowLocation κ₂ a b) (rootSite 0) [rootSite 1] s (pairValues x e₂) →
+      IsValue S A x := fun {s k x e₂} hs h =>
+    (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hA₂)
+      (arrowLocation_sortAt_output.trans hC)
+      ((jointRel_singleton_iff (arrowShape_of_rcShaped hA₂ hC hg) (pairValues x e₂)).mp
+        ⟨k, s, hs, h⟩)).1
+  -- every star of `f` and of `g` has a tuple, read off a star of the projections' executions
+  have hftuple : ∀ k : f.Occurrence, ∃ x e, StarJointRel S (arrowLocation κ₁ a b) (rootSite 0)
+      [rootSite 1] (f.starAt k) (pairValues x e) := fun k => by
+    obtain ⟨o₁, ho₁⟩ := hon₁ k.val k.property
+    obtain ⟨sf, hsf, hsh, hrel₁⟩ := hper₁ o₁
+    obtain ⟨Γ, hΓ⟩ := hU₁.1 o₁.val (G₁.starAt o₁) (Option.some_get o₁.property).symm
+    obtain ⟨w, hw, -⟩ := hsh.exists_starJointRel S (RayTyped.restrictCtx hΓ)
+      (O.closedSorted_sortedGrounding (fun x s hx => sortInhabited_of_restrictCtx hΓ hx) Term.var)
+    obtain ⟨c, -, -, -, hc⟩ := (hrel₁ w).mp hw
+    rw [ho₁] at hsf
+    exact ⟨c, w 1, by rw [starAt_eq_of_eq_some hsf]; exact hc⟩
+  have hgtuple : ∀ l : g.Occurrence, ∃ x e, StarJointRel S (arrowLocation κ₂ a b) (rootSite 0)
+      [rootSite 1] (g.starAt l) (pairValues x e) := fun l => by
+    obtain ⟨o₂, ho₂⟩ := hon₁' l.val l.property
+    obtain ⟨sg, hsg, hsh, hrel₁'⟩ := hper₁' o₂
+    obtain ⟨Γ, hΓ⟩ := hU₂.1 o₂.val (G₂.starAt o₂) (Option.some_get o₂.property).symm
+    obtain ⟨w, hw, -⟩ := hsh.exists_starJointRel S (RayTyped.restrictCtx hΓ)
+      (O.closedSorted_sortedGrounding (fun x s hx => sortInhabited_of_restrictCtx hΓ hx) Term.var)
+    obtain ⟨c, -, -, -, hc⟩ := (hrel₁' w).mp hw
+    rw [ho₂] at hsg
+    exact ⟨c, w 1, by rw [starAt_eq_of_eq_some hsg]; exact hc⟩
+  -- the relation of each occurrence, through the two keys
+  have hrelF : ∀ c v, StarJointRel S (prodOfLoc A (.prod B C)) (rootSite 5) [rootSite 1]
+      (F.starAt c) v ↔ ProdStarRel S (arrowLocation κ₁ a b) (arrowLocation κ₂ a b)
+        (f.starAt (fw c).1) (g.starAt (fw c).2) v := by
+    intro c v
+    obtain ⟨-, -, hrel₂⟩ := per₂ c
+    obtain ⟨sf, hsf, -, hrel₁⟩ := hper₁ (key₂ c).1
+    obtain ⟨sg, hsg, -, hrel₁'⟩ := hper₁' (key₂ c).2
+    have hfs : f.starAt (fw c).1 = sf := starAt_eq_of_eq_some hsf
+    have hgs : g.starAt (fw c).2 = sg := starAt_eq_of_eq_some hsg
+    rw [hrel₂]
+    unfold ProdStarRel
+    rw [hfs, hgs]
+    constructor
+    · rintro ⟨e₁, e₂, hv1, hG₁, hG₂⟩
+      obtain ⟨c₁, d₁, -, hcd, hc⟩ := (hrel₁ _).mp hG₁
+      obtain ⟨c₂, d₂, -, hcd', hc'⟩ := (hrel₁' _).mp hG₂
+      have e₀ : pairTerm c₁ d₁ = pairTerm d₂ c₂ := hcd.symm.trans hcd'
+      obtain ⟨-, e₀₂⟩ := pairTerm_inj e₀
+      refine ⟨c₁, d₁, e₁, e₂, hcd, hv1, hc, ?_⟩
+      rw [e₀₂]
+      exact hc'
+    · rintro ⟨c₁, d₁, e₁, e₂, hv0, hv1, hc, hd⟩
+      exact ⟨e₁, e₂, hv1, (hrel₁ _).mpr ⟨c₁, d₁, hvalg hsg hd, hv0, hc⟩,
+        (hrel₁' _).mpr ⟨d₁, c₁, hvalf hsf hc, hv0, hd⟩⟩
+  have hinj : Function.Injective fw := by
+    intro c c' h
+    have e₁ : (key₂ c).1 = (key₂ c').1 :=
+      hinj₁ _ _ (congrArg Subtype.val (congrArg Prod.fst h))
+    have e₂ : (key₂ c).2 = (key₂ c').2 :=
+      hinj₁' _ _ (congrArg Subtype.val (congrArg Prod.snd h))
+    exact hinj₂ _ _ (Prod.ext e₁ e₂)
+  have hsurj : ∀ kl : f.Occurrence × g.Occurrence, ∃ c, fw c = kl := by
+    rintro ⟨k, l⟩
+    obtain ⟨x₁, e₁, hk⟩ := hftuple k
+    obtain ⟨x₂, e₂, hl⟩ := hgtuple l
+    obtain ⟨o₁, ho₁⟩ := hon₁ k.val k.property
+    obtain ⟨o₂, ho₂⟩ := hon₁' l.val l.property
+    obtain ⟨sf, hsf, -, hrel₁⟩ := hper₁ o₁
+    obtain ⟨sg, hsg, -, hrel₁'⟩ := hper₁' o₂
+    rw [ho₁] at hsf
+    rw [ho₂] at hsg
+    have hk' : StarJointRel S (arrowLocation κ₁ a b) (rootSite 0) [rootSite 1] sf
+        (pairValues x₁ e₁) := by
+      rw [← starAt_eq_of_eq_some hsf]
+      exact hk
+    have hl' : StarJointRel S (arrowLocation κ₂ a b) (rootSite 0) [rootSite 1] sg
+        (pairValues x₂ e₂) := by
+      rw [← starAt_eq_of_eq_some hsg]
+      exact hl
+    have hG₁ : StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1] (G₁.starAt o₁)
+        (pairValues (pairTerm x₁ x₂) e₁) := (hrel₁ _).mpr ⟨x₁, x₂, hvalg hsg hl', rfl, hk'⟩
+    have hG₂ : StarJointRel S (projLoc A C) (rootSite 5) [rootSite 1] (G₂.starAt o₂)
+        (pairValues (pairTerm x₁ x₂) e₂) := (hrel₁' _).mpr ⟨x₂, x₁, hvalf hsf hk', rfl, hl'⟩
+    obtain ⟨π₁, t₁, ha₁⟩ := h₁ o₁
+    obtain ⟨π₂, t₂, ha₂⟩ := h₂ o₂
+    obtain ⟨-, -, α₁, -, hα₁, -⟩ := (starJointRel_arrowStar_iff ha₁ _).mp hG₁
+    obtain ⟨-, -, α₂, -, hα₂, -⟩ := (starJointRel_arrowStar_iff ha₂ _).mp hG₂
+    obtain ⟨c, hc⟩ := hcov₂ o₁ o₂ π₁ t₁ π₂ t₂ ha₁ ha₂ ⟨α₁, α₂, hα₁.trans hα₂.symm⟩
+    refine ⟨c, Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)⟩
+    · show key₁ (key₂ c).1 = k.val
+      rw [hc]
+      exact ho₁
+    · show key₁' (key₂ c).2 = l.val
+      rw [hc]
+      exact ho₂
+  refine ⟨IndexBijection.ofBijective fw hinj hsurj, fun c => ⟨hrelF c, fun kl => ⟨fun h => ?_,
+    fun h => ?_⟩⟩⟩
+  · subst h
+    exact hrelF c
+  · obtain ⟨x₁, e₁, hk⟩ := hftuple kl.1
+    obtain ⟨x₂, e₂, hl⟩ := hgtuple kl.2
+    obtain ⟨c₁, d₁, e₁', e₂', h0, -, hk', hl'⟩ := (hrelF c (pairValues (pairTerm x₁ x₂)
+      (pairTerm e₁ e₂))).mp ((h _).mpr ⟨x₁, x₂, e₁, e₂, rfl, rfl, hk, hl⟩)
+    have h0' : pairTerm x₁ x₂ = pairTerm c₁ d₁ := h0
+    obtain ⟨hc₁, hd₁⟩ := pairTerm_inj h0'
+    have hk₁ : (fw c).1 = kl.1 := Subtype.ext (eq_of_starJointRel_input hA₁ hf
+      (Option.some_get (fw c).1.property).symm (Option.some_get kl.1.property).symm hk' hk
+      hc₁.symm)
+    have hl₁ : (fw c).2 = kl.2 := Subtype.ext (eq_of_starJointRel_input hA₂ hg
+      (Option.some_get (fw c).2.property).symm (Option.some_get kl.2.property).symm hl' hl
+      hd₁.symm)
+    exact Prod.ext hk₁ hl₁
+
 end Correspondence
 
 /-! ## Item 3, literal determinacy: output variables, through the three cuts -/
