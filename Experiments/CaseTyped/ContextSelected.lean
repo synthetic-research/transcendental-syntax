@@ -16,7 +16,8 @@ probe (#514, `CaseTyped.ContextProbe`) and the exact separation of `ContextOK` f
 functionality (#516, `CaseTyped.ContextDeterminacy`). #517's bridge
 (`PlainArrowShape.of_perStarArrow`) makes a per-star arrow a factor of H3c's fragment, so that the
 candidate `M` may have no star: its composite with the context is then taken by the selected
-execution, a supplied rule, not by ordinary execution.
+execution, a supplied rule, not by ordinary execution. Its fixtures are in
+`CaseTyped.ContextSelectedCalibration`.
 
 **What it proves.** For a case-defined `p : Γ → A` and a per-star arrow `M` at `A → B`
 (`PerStarArrow`: finite, typed, of the arrow shape star by star, no split condition), with or
@@ -103,7 +104,9 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   stay open (`CaseTyped.CutDischargeCalibration`'s blank bystander).
 - Anything about the ordinary composites of an empty factor, which are H3b's and #512's
   (`CaseTyped.EmptyTypeCalibration`, `tableExecutionExists_holds`): conservativity is stated with a
-  star in `M` only, and nothing here reinterprets ordinary execution.
+  star in `M` only, and nothing here reinterprets ordinary execution. The calibration has one case
+  with no star in `M` where every ordinary composite has a star, so that none is the selected
+  composite.
 - That a selected composite is a case-defined arrow itself; an empty `p` (a case-defined arrow has
   a star); dependent formation, comprehension or an internal contextual judgement; a closure of C3
   or of B1.5.
@@ -179,8 +182,9 @@ case-defined arrow (`selectedComposite_equivC_caseArrow_iff`,
 `anchoredClassCount_iff_classCount`, `exists_admitsInput_of_arrowRel`), `CaseTyped.ArrowRelations`
 (`isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`), `CaseTyped.DeterminacyCriterion`
 (`arrowSequent_iff_exhaustiveAt`), `CaseTyped.CoPoints` (`typed_empty`), `CaseTyped.Shadows`
-(`ClassCount`), `CaseTyped.Sorts` (`sortInhabited_gen`) and the library's `not_occurs_empty`. It
-imports no calibration module.
+(`ClassCount`), `CaseTyped.Sorts` (`sortInhabited_gen`) and the library's `not_occurs_empty`.
+It imports no calibration module; `CaseTyped.ContextSelectedCalibration` imports it, and no other
+module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

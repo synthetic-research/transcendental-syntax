@@ -3294,6 +3294,8 @@ CaseTyped.selectedComposite_iff_composite_of_contextOK	Experiments.CaseTyped.Con
 CaseTyped.selectedComposite_iff_eq_empty	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
 CaseTyped.selectedComposite_not_arrowSequent_empty	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
 CaseTyped.selectedComposite_rcShaped_exhaustive_iff_contextOK	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
+CaseTyped.contextSelected_ctxEmpty	Experiments.CaseTyped.ContextSelectedCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327471280,7327782545,7327598315	proved
+CaseTyped.contextSelected_ctxRepeatB	Experiments.CaseTyped.ContextSelectedCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327471280,7327782545,7327598315	proved
 CaseTyped.calBracketing	Experiments.CaseTyped.ProvenanceCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7327598315	proved
 CaseTyped.calBracketing_factors	Experiments.CaseTyped.ProvenanceCalibration	base	calibration	G1.comp	S0.*	7327598315	proved
 CaseTyped.calBracketing_left	Experiments.CaseTyped.ProvenanceCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7327598315	proved
