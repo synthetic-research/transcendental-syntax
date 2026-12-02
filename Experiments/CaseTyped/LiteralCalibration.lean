@@ -9,16 +9,19 @@ import Experiments.CaseTyped.DeterminacyCalibration
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the clauses of D-5's two fixtures that
-the `⅋` form and the shapes settle, and a regression the review of #493 names; the fixtures
-themselves stay stated.
+reconstruction in the main library. This module proves D-5's fixture `fixturePaddedIdentity`, the
+clauses of `fixtureP` that the shapes settle, and the regressions the review of #493 names.
 
 **What it proves.**
 - *VDT's padded identity* `[+i(x), −o(x), l]` at `2 → 2` is #492's `calPaddedIdentity`
   (`idArrowPadded_eq`); it has a pad (`not_padFree_idArrowPadded`); at every assignment `κ` of `2`
   to the arrow's atoms it is R_c-admissible, exhaustive and a member (`idArrowPadded_admissible`);
   and, under `HMGU`, its `⅋` copy composites have executions, every two of which are `≃_c`, `~E`
-  and not `~ps` (`idArrowPadded_par`): `fixturePaddedIdentity`'s first three clauses.
+  and not `~ps` (`idArrowPadded_par`); and its `×` copy composites, with some `f × f`, have
+  executions, and for every execution of `Diag_2 ∘ f`, every `f × f` and every execution of
+  `(f × f) ∘ Diag_2`, the two are `≃_c` and `~E` but not `~ps`, the first keeping the pad and the
+  second pad-free (`idArrowPadded_prod`, by R1's `×` pair, `CaseTyped.ProductLiteralCopyLaw`): so
+  `Fixtures.fixturePaddedIdentity` holds (`Fixtures.fixturePaddedIdentity_holds`).
 - *DT's `P`* `[+i(x), −o(⋆), −o(⋆)]` at `1 → 1`: typed with finite support (`universeOne_starP`);
   not R_c-shaped, its two output rays against R_c's one (`not_rcShaped_starP`); against the sequent
   test `[−i(⋆)] ⊎ ε` (`placedTestsC_pointDiscardTest`), the consumer's ray has two partners in
@@ -42,10 +45,9 @@ supplies its own witness"; "Reuse #492's calibration via equality or a presentat
 of redoing its membership proof"; "A singleton-fresh-output literal/erasure negative case ... and a
 multi-star determinate product case are useful proof-phase regressions".
 
-**What is not claimed.** `fixturePaddedIdentity`'s `×` clause (R1's `×` pair, at the padded
-identity); `fixtureP`'s copy and discard laws on the nose, which need `P`'s diagrams classified
-directly, repeated hub and consumer occurrences included; so neither fixture is proved. The
-two-star arrow's `×` pair on the nose (R1's `×` pair); VDT's minimality of `P`, an enumeration.
+**What is not claimed.** `fixtureP`'s copy and discard laws on the nose, which need `P`'s
+diagrams classified directly, repeated hub and consumer occurrences included; so `fixtureP` is not
+proved here. VDT's minimality of `P`, an enumeration.
 
 **Choices made here.** The padded identity is reached through #492's datum by an equality
 (`idArrowPadded_eq`), and its admissibility re-run at any `κ`, `a`, `b` with #492's one-star
@@ -53,7 +55,9 @@ lemmas (`rcShaped_calOneStar`, `calArrowStar_typed`). `P`'s H3_c failure uses th
 disjunct of `D_c`, so it holds at every location; its non-membership follows at
 `arrowLocation κ a b`.
 
-**Choice.** The padded identity's admissibility and laws, `not_prodTwice_starP`,
+**Choice.** The padded identity's admissibility and laws (`idArrowPadded_admissible`,
+`idArrowPadded_par`, `idArrowPadded_prod`, `Fixtures.fixturePaddedIdentity_holds`),
+`not_prodTwice_starP`,
 `calFreshArrow_literal` and the two-star arrow's laws (`calSplitIdentity_copy`) use
 `Classical.choice`, through `copyLaw_holds`, IC6 and the executions. `P`'s rays, shape, typing,
 H3_c and `P_sh` failures, the sequent test and non-membership, the padded identity's equality and
@@ -68,7 +72,9 @@ Support: `starP_rayRef`, `starP_rayRef_output`, `calSplitIdentity_rayRef`,
 locations (`upChain`, `projCut`, `union_single_sortAt_left`); `CaseTyped.ProductCopyLaw`, for the
 copy law in `×` form (`copy_law_product`); `CaseTyped.LiteralCopyLaw`, for R1's
 `⅋` pair per pair (`parPair_plainSiteEquivalent_iff`, `parPair_erasedEquivalent_iff`,
-`parPair_executions`); `CaseTyped.DeterminacyCalibration`, #492's calibration (`calPaddedIdentity`,
+`parPair_executions`); `CaseTyped.ProductLiteralCopyLaw`, for R1's `×` pair per pair and the class
+ray forms (`prodPair_plainSiteEquivalent_iff`, `prodPair_erasedEquivalent_iff`, `diagIn_padFree`,
+`padFree_of_diagOut`); `CaseTyped.DeterminacyCalibration`, #492's calibration (`calPaddedIdentity`,
 `calFreshArrow`, `calFreshArrow_unit`). No calibration module of another wave is imported but
 #492's, as the review asks.
 -/
@@ -222,7 +228,8 @@ theorem idArrowPadded_prod (hMGU : HMGU) :
       sortInhabited_gen ha hb hadm.toRcShaped hne h₁ hF h₂).mp h).1
   · exact not_padFree_idArrowPadded (padFree_of_diagOut SortOracle.gen SortCode.gen
       sortInhabited_gen ha hb hadm.toRcShaped hne h₁ h)
-  · exact diagIn_padFree SortOracle.gen SortCode.gen sortInhabited_gen ha hb hadm.toRcShaped hne hF h₂
+  · exact diagIn_padFree SortOracle.gen SortCode.gen sortInhabited_gen ha hb hadm.toRcShaped hne hF
+      h₂
 
 /-- **VDT's padded identity is an admissible, exhaustive member whose copy composites are `≃_c` and
 `~E` but not `~ps`, in both forms** (calibration; ledger G1.D4; VDT report l. 25, claim 4c, and

@@ -50,9 +50,11 @@ are p versus 2p"; "For erasure, use the exact signed-ray presentation with share
 "#492's f° ... must not be substituted for f in a literal-law argument"; "R2's discard clause
 remains observational".
 
-**What is not claimed.** R1's `×` pair (`copyLawLiteralErased`'s second half), so
-`copyLawLiteralErased` stays stated; the copy laws beyond R_c shape (DT's `P`, calibrated in
-`CaseTyped.LiteralCalibration`). `f°` (`CaseTyped.FreshNormalisation`) enters no argument here.
+**What is not claimed.** R1's `×` pair (`copyLawLiteralErased`'s second half) here: it needs the
+hub chains of `CaseTyped.ProductExecutions`, which this module does not import, and
+`CaseTyped.ProductLiteralCopyLaw` proves it, with the target (`copyLawLiteralErased_holds`); the
+copy laws beyond R_c shape (DT's `P`, calibrated in `CaseTyped.LiteralCalibration`). `f°`
+(`CaseTyped.FreshNormalisation`) enters no argument here.
 
 **Choices made here.**
 - *The stronger, per-pair form is the primary statement*, the review of #493's "Keep the
@@ -1558,8 +1560,8 @@ theorem copyLawLiteral_holds : copyLawLiteral := by
 
 /-- **`copyLawLiteralErased`'s `⅋` pair holds** (generated; ledger G1.D4; VDT report §2, l. 291):
 the target's first conjunct, word for word, over the generated sorts (`copy_law_par_literal`,
-`copy_law_par_erased`). Its `×` pair, the other two conjuncts, is not claimed, so
-`copyLawLiteralErased` stays stated. -/
+`copy_law_par_erased`). Its `×` pair, the other two conjuncts, is proved in
+`CaseTyped.ProductLiteralCopyLaw`, which closes the target (`copyLawLiteralErased_holds`). -/
 theorem copyLawLiteralErased_par :
     HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
       (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →

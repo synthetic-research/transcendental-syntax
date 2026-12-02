@@ -4,7 +4,120 @@ import Experiments.CaseTyped.LiteralCopyLaw
 /-!
 # R_c⁺: the copy law on the nose and up to erasure, in `×` form (VDT's R1, its `×` pair)
 
-DOCSTRING TO COME
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves VDT's R1 for the `×` pair, per pair of
+executions and for every `f × f`, on the nose and up to erasure, and with it the target
+`copyLawLiteralErased`, whose `⅋` pair `CaseTyped.LiteralCopyLaw` proves.
+
+**What it proves.** For a non-empty R_c-shaped `f : A → B`, pads allowed, at `copyLawProduct`'s
+cuts and sites:
+- *Per-key syntactic normal forms*, for every execution, every representative and every principal
+  solution that `IsExecution` admits, and for every joint refinement, whatever its unifiers and
+  variants (the review of #493, §3), each through one star `k` of `f`, with input payload `π` and
+  output payload `t`:
+  - `Diag_B ∘ f` (`DiagOutNF`, `diagOut_execution_nf`): the rays `+(0)(πγ)`, `−(3)(pair(tγ, tγ))`
+    and the star's pads renamed, `γ` a renaming of the star's variables;
+  - `f ∘ π_j`, the projection class (`ProjStarNF`, `projCut_execution_nf`): an arrow star with the
+    guard `projPair j (πθ) y` and the output `tθ`, the hub's variable `y` kept apart from the
+    renamed ones;
+  - `f × f`, the joint unifier (`JointStarNF`, `prodTwice_nf`): through every ordered pair of stars
+    `k`, `l`, two rays, `+(5)(pair(πθ₀, π'θ₁))` and `−(3)(pair(tθ₀, t'θ₁))`, the two scopes renamed
+    apart; the pads are dropped;
+  - `(f × f) ∘ Diag_A`, the `Diag_A` class (`DiagInNF`, `diagIn_execution_nf`): only the diagonal
+    pairs `k = l` survive, with the rays `+(0)(πσ)` and `−(3)(pair(tσ, tσ'))`, where the two
+    factors' solutions agree on the guard (`πσ = πσ'`) and keep every other variable's images apart.
+  Each comes from a renaming argument with a shifted solution and principality, as
+  `copyCut_fresh_apart` does for `⅋`: the identity or `z ↦ z + 1` on the star, the hub's variable
+  at `0`; `z ↦ 2z` and `z ↦ 2z + 1` for the two scopes; and, on the diagonal, both scopes back to
+  `z` on the guard's variables, to `z` and `z + 1` elsewhere. Each normal form names its star
+  (`DiagOutNF.key_unique`, `JointStarNF.key_unique`, `DiagInNF.key_unique`), since the guards of
+  distinct stars do not unify, and keys the execution one-to-one onto the stars of `f`.
+- *R1's `×` pair, per pair*: every execution `E₁` of `Diag_B ∘ f`, every `f × f` and every
+  execution `E₂` of `(f × f) ∘ Diag_A` are `~ps` iff `f` is pad-free and literally determinate
+  (`prodPair_plainSiteEquivalent_iff`), and `~E` iff it is literally determinate
+  (`prodPair_erasedEquivalent_iff`); no `HMGU` is needed, the executions being given. With `HMGU`,
+  the quantified forms (`copy_law_prod_literal`, `copy_law_prod_erased`), at executions that exist
+  (`copyLawProduct_executions`); over the generated sorts, the target `copyLawLiteralErased`, with
+  its `⅋` pair (`copyLawLiteralErased_holds`).
+- *Necessity* (`prodStars_of_starRel`): a relation of two stars, once transformed (`~ps` itself, or
+  after erasure), matches their keys, and carries `pair(tγ, tγ)` to `pair(tσ, tσ')`, so a fresh
+  output variable would have one image in both factors, which the `Diag_A` normal form keeps apart,
+  at every sort, a singleton one included. *The pads count `p` against `0`*
+  (`prodStars_padFree_of_starRel`): `~ps` carries a plain ray to a plain ray, and `E₂` has none.
+- *Sufficiency*: through one determinate star, the stars are variants, on the nose without pads
+  (`prodStars_variant`) and once erased with them (`prodStars_variant_erased`), one permutation
+  matching their payloads (`prodStars_payloads`); the stars of `f` key both executions one-to-one
+  (`prodExecutions_bijection`).
+- *The class ray forms*: every execution of `(f × f) ∘ Diag_A` is pad-free (`diagIn_padFree`), and
+  an execution of `Diag_B ∘ f` is pad-free only if `f` is (`padFree_of_diagOut`).
+
+**Source contract.** VDT's final report §2, l. 291 ("R1, D2(e). For f ≠ ∅, each pair is ~ps iff f
+is pad-free and no output has a fresh variable. Each pair is ~E iff no output has a fresh
+variable."), l. 201 ("Diag∘f keeps the pad, while DT's f×f drops it (or doubles it, if pads are
+kept)") and ll. 198–205; DT's final report §0, l. 58 ("Diag_B∘f and (f×f)∘Diag_A are analogous,
+with outputs pair(t_k, t_k) and pair(t_k, t̃_k)"), §1.8 (e), ll. 292–294, and l. 273; TFb's final
+report l. 168 (R7) and l. 314 ("(f×f)∘Diag ~ps Diag∘f: 80/80"). The review of #493, §3: "Recommend
+proving the stronger per-key syntactic normal forms under arbitrary admitted principal solutions
+(up to variant), including exactly the surviving pad positions and no frozen boundary rays"; "in
+the pre-copy cut only guard-variable images are shared. Prove arbitrary MGUs preserve precisely
+these sharing patterns"; "A variable permutation cannot identify the two fresh images that the
+pre-copy side separates. This applies equally at a singleton sort"; "in the chosen product form p
+versus zero"; "For erasure, use the exact signed-ray presentation with shared variables";
+"#492's f° ... must not be substituted for f in a literal-law argument"; and "Keep the distinction
+when recording results".
+
+**What is not claimed.** The `×` form beyond R_c shape (DT's `P` has no `P × P`,
+`CaseTyped.LiteralCalibration`); the other reading of the joint refinement's pads, which keeps
+them (VDT's "or doubles it"), under which the `~ps` half fails too but is not proved here; the
+universal property of products. `f°` (`CaseTyped.FreshNormalisation`) enters no argument here.
+
+**Choices made here.**
+- *The stronger, per-pair form is the primary statement*, as for the `⅋` pair: the iff for every
+  pair of executions and every `f × f`, from which the quantified iff follows at executions that
+  exist (the review of #493, §3, "Keep the distinction").
+- *The normal forms are properties of stars, closed under variants* (`DiagOutNF.of_variant`,
+  `ProjStarNF.of_variant`, `DiagInNF.of_variant`), so they hold of every star of every execution,
+  not only of the representatives' output stars; the executions then correspond through the stars
+  of `f` they name, not through diagrams.
+- *Renamings are recorded by left inverses*: a substitution `μ` sending each renamed variable back
+  to a tagged one (`z`, `z + 1`, `2z`, `2z + 1`), which survives composition with further
+  principal solutions and variants (`subst_inv_rename`).
+- *The `×` pair's quantifiers are `copyLawProduct`'s*: every execution and every `f × f`, with
+  existence from `copyLawProduct_executions`.
+- *A split from `CaseTyped.LiteralCopyLaw`*: the `×` pair needs the hub chains of
+  `CaseTyped.ProductExecutions`, which `CaseTyped.LiteralCopyLaw` does not import; this module
+  imports both, and closes the target.
+
+**Choice.** The output stars' rays (through Gate 0's `outputStar` and the hub chains' sorted
+contexts), the execution normal forms and their keys, the variants of erased stars (R00's
+`starKeep`), the correspondence (`Classical.choose`), the laws, the class ray forms and the target
+use `Classical.choice`: `HubChain.Line.outputStar_rays`, `HubChain.Line.exists_outputStar_free₀`,
+`HubChain.Line.exists_outputStar_freeHub`, `diagOut_outputStar_nf`, `diagOut_execution_nf`,
+`proj_outputStar_nf`, `projCut_execution_nf`, `prodTwice_nf`, `diagIn_outputStar_nf`,
+`diagIn_execution_nf`, `prodStars_variant`, `prodStars_variant_erased`, `prodExecutions_bijection`,
+`prodPair_plainSiteEquivalent_iff`, `prodPair_erasedEquivalent_iff`, `copy_law_prod_literal`,
+`copy_law_prod_erased`, `diagIn_padFree`, `padFree_of_diagOut` and `copyLawLiteralErased_holds`.
+The others use none: `variant_ray_eq`, `rename_perm_inj`, `rename_pairTerm`, `subst_inv_rename`,
+`IsArrowStar.of_variant`, `plainTerm_of_sameRayUpToSite`, the three normal forms and their
+`of_variant` and `key_unique` lemmas, `rename_projPair`, `projGuards_meet`, `jointStar_nf`,
+`JointStarNF.guard_meet`, `jointStarNF_eq_of_splits`, `prodStars_of_starRel`,
+`prodStars_padFree_of_starRel` and `prodStars_payloads`.
+
+**Ledger** (plan §4). Scope: base. Generated here: `prodPair_plainSiteEquivalent_iff` and
+`prodPair_erasedEquivalent_iff` (G1.D4, given S0.*, S1.syntax and S1.wire), `copy_law_prod_literal`,
+`copy_law_prod_erased` and `copyLawLiteralErased_holds` (G1.D4, given S0.*, S1.syntax, S1.wire and
+L.hMGU). Support rows (S0.exec, S0.H3c, S0.pres, S0.interface, S1.syntax, L.encoding), proved; the
+`HubChain.Line` lemmas share `HubChain.Line`'s row. Supplied here: nothing.
+
+**Imports.** `CaseTyped.ProductExecutions`, for the hub chains of the four cuts and their sorted
+contexts (`projChain`, `diagOutChain`, `diagInChain`, `prodTwice_execution`,
+`copyLawProduct_executions`), and through it `CaseTyped.HubChains` (`HubChain.Line`,
+`HubChain.execution_keys`); `CaseTyped.LiteralCopyLaw`, for R1's `⅋` pair
+(`copyLawLiteralErased_par`) and the star relations' lemmas (`key_eq_of_starRel`,
+`starRel_siteRays`, `variant_of_starShape_sites`, `exists_perm_of_renamings`,
+`exists_bijection_of_keys`, `determinate_iff_outputs`), and through it `CaseTyped.CopyLaw`
+(`plainTerm_subst_of_inv`, `exists_var_of_subst_eq_var`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -36,7 +149,8 @@ theorem rename_pairTerm (ρ : Nat → Nat) (u v : Term signature) :
   rw [Term.rename_eq_subst, subst_pairTerm, ← Term.rename_eq_subst, ← Term.rename_eq_subst]
 
 /-- **A renamed substitution keeps a left inverse** (support; ledger S0.pres): if `μ` sends each
-`θ z` to `ζ z`, then `μ`, read through the inverse permutation, sends each renamed `θ z` to `ζ z`. -/
+`θ z` to `ζ z`, then `μ`, read through the inverse permutation, sends each renamed `θ z` to
+`ζ z`. -/
 theorem subst_inv_rename (ν : VariablePermutation) {θ μ ζ : Nat → Term signature}
     (h : ∀ z, Term.subst μ (θ z) = ζ z) (z : Nat) :
     Term.subst (fun w => μ (ν.backward w)) (Term.rename ν.forward (θ z)) = ζ z := by
@@ -323,8 +437,8 @@ theorem rename_projPair (ρ : Nat → Nat) (j : Bool) (c d : Term signature) :
 
 /-- **The per-key normal form of a star of `f ∘ π_j`** (support; ledger S0.exec; the review of
 #493, §3: "the projection class (the hub's variable kept apart)"): through the star `k` of `f`, with
-input payload `π` and output payload `t`, under a renaming `θ` of its variables, the star is an arrow
-star from `(5, [])` to `(1, [])` with the guard `projPair j (πθ) y` and the output `tθ`, the
+input payload `π` and output payload `t`, under a renaming `θ` of its variables, the star is an
+arrow star from `(5, [])` to `(1, [])` with the guard `projPair j (πθ) y` and the output `tθ`, the
 projected-away factor a variable `y` kept apart from the renamed ones: one substitution `μ` sends
 each `θ z` to `z + 1` and `y` to `0`. -/
 def ProjStarNF (f : RawConstellation signature) (j : Bool) (k : Nat) (s : RawStar signature) :
@@ -454,7 +568,8 @@ theorem projCut_execution_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ,
     (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
     (hne : ∃ k, Occurs f k) {G : RawConstellation signature}
     (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) :
-    (∀ o, ∃ k, ProjStarNF f j k (G.starAt o)) ∧ ∀ k, Occurs f k → ∃ o, ProjStarNF f j k (G.starAt o) := by
+    (∀ o, ∃ k, ProjStarNF f j k (G.starAt o)) ∧
+      ∀ k, Occurs f k → ∃ o, ProjStarNF f j k (G.starAt o) := by
   let P : Nat → RawStar signature → Prop := fun k s => ∃ k', k = 2 * k' + 1 ∧ ProjStarNF f j k' s
   obtain ⟨key, -, hP, hon⟩ := (projChain j hA hf hne).execution_keys hG P
     (fun δ l u hδ => by
@@ -485,11 +600,13 @@ theorem projGuards_meet {π π' : Term signature} {θ₁ θ₂ μ₁ μ₂ : Nat
     ∃ α₁ α₂ : Nat → Term signature,
       Term.subst α₁ (projPair false (Term.subst θ₁ π) (.var y₁)) =
         Term.subst α₂ (projPair true (Term.subst θ₂ π') (.var y₂)) ∧
-      (∀ z, Term.subst α₁ (θ₁ z) = .var (2 * z)) ∧ ∀ z, Term.subst α₂ (θ₂ z) = .var (2 * z + 1) := by
+      (∀ z, Term.subst α₁ (θ₁ z) = .var (2 * z)) ∧
+        ∀ z, Term.subst α₂ (θ₂ z) = .var (2 * z + 1) := by
   let ev : Nat → Term signature := fun z => .var (2 * z)
   let od : Nat → Term signature := fun z => .var (2 * z + 1)
   let κ₀ : Nat → Term signature := fun n => if n = 0 then Term.subst od π' else .var (2 * (n - 1))
-  let κ₁ : Nat → Term signature := fun n => if n = 0 then Term.subst ev π else .var (2 * (n - 1) + 1)
+  let κ₁ : Nat → Term signature := fun n =>
+    if n = 0 then Term.subst ev π else .var (2 * (n - 1) + 1)
   have h₁ : ∀ z, Term.subst (fun v => Term.subst κ₀ (μ₁ v)) (θ₁ z) = .var (2 * z) := fun z => by
     rw [← SourceDualDescent.subst_subst, hμ₁]
     show (if z + 1 = 0 then Term.subst od π' else .var (2 * (z + 1 - 1))) = _
@@ -510,8 +627,8 @@ theorem projGuards_meet {π π' : Term signature} {θ₁ θ₂ μ₁ μ₂ : Nat
   rfl
 
 /-- **The per-key normal form of a star of `f × f`** (support; ledger S0.exec; the review of #493,
-§3: "the joint unifier (scopes renamed apart)"; TFb's R7): through the stars `k` and `l` of `f`, with
-input payloads `π`, `π'` and output payloads `t`, `t'`, under renamings `θ₀` and `θ₁` of their
+§3: "the joint unifier (scopes renamed apart)"; TFb's R7): through the stars `k` and `l` of `f`,
+with input payloads `π`, `π'` and output payloads `t`, `t'`, under renamings `θ₀` and `θ₁` of their
 variables kept apart (one `μ` sends `θ₀ z` to `2z` and `θ₁ z` to `2z + 1`), the star has two rays,
 the guard `+(5)(pair(πθ₀, π'θ₁))` and the output `−(3)(pair(tθ₀, t'θ₁))`: the pads are dropped. -/
 def JointStarNF (f : RawConstellation signature) (k l : Nat) (s : RawStar signature) : Prop :=
@@ -883,7 +1000,8 @@ theorem diagIn_outputStar_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ,
 `f × f`** (support; ledger S0.exec; the review of #493, §2 and §3: "Only the subsequent diagonal
 cut restricts to equal keys by disjointness"): for every representative and principal solution
 that `IsExecution` admits, each star has the normal form of one star of `f`; two stars with the
-normal form of one star of `f` are one, their stars of `f × f` being one (`jointStarNF_eq_of_splits`);
+normal form of one star of `f` are one, their stars of `f × f` being one
+(`jointStarNF_eq_of_splits`);
 and every star of `f` has a star of the execution in its normal form, through the star of `f × f`
 that pairs it with itself. -/
 theorem diagIn_execution_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
@@ -954,8 +1072,8 @@ separates. This applies equally at a singleton sort"): for any transformation `T
 keeps their site rays (the identity, for `~ps`, or the erasure of the plain rays, for `~E`), if a
 star of `Diag_B ∘ f` through the star `k` and a star of `(f × f) ∘ Diag_A` through the star `k'` are
 related once transformed, the input rays match the keys (`key_eq_of_starRel`), and the output
-`pair(tγ, tγ)` goes to `pair(tσ, tσ')`, so `tσ = tσ'`: a variable of `t` outside the guard would have
-one image in both factors, which the normal form keeps apart. -/
+`pair(tγ, tγ)` goes to `pair(tσ, tσ')`, so `tσ = tσ'`: a variable of `t` outside the guard would
+have one image in both factors, which the normal form keeps apart. -/
 theorem prodStars_of_starRel (T : RawStar signature → RawStar signature)
     (hT : ∀ (s : RawStar signature) c ℓ w,
       (∃ j, (T s).2 j = LocalisedStellar.siteRay c ℓ w) ↔
@@ -981,7 +1099,8 @@ theorem prodStars_of_starRel (T : RawStar signature → RawStar signature)
     obtain rfl := arrow_ray_unique hA hf hp' hp₁
     exact (LocalisedStellar.siteRay_inj (Option.some.inj (hp'.symm.trans hp₁))).2.2
   have ht : ∀ {q' : Nat} {t' : Term signature},
-      f.rayRef k q' = some (LocalisedStellar.siteRay false (rootSite 1) t') → t' = t := fun hq' => by
+      f.rayRef k q' = some (LocalisedStellar.siteRay false (rootSite 1) t') → t' = t :=
+        fun hq' => by
     obtain rfl := arrow_ray_unique hA hf hq' hq₁
     exact (LocalisedStellar.siteRay_inj (Option.some.inj (hq'.symm.trans hq₁))).2.2
   rw [hπ hp] at ⊢
@@ -1151,7 +1270,8 @@ theorem prodExecutions_bijection (O : SortOracle S) (K : SortCode S)
     {E₁ F E₂ : RawConstellation signature}
     (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E₁)
     (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
-    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) :
+    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F
+      E₂) :
     ∃ e : IndexBijection E₁.Occurrence E₂.Occurrence,
       ∀ o k, DiagOutNF f k (E₁.starAt o) → DiagInNF f k (E₂.starAt (e.forward o)) := by
   obtain ⟨n₁a, n₁b, n₁c⟩ := diagOut_execution_nf O K hinh hA hB hf hne hE₁
@@ -1184,7 +1304,8 @@ theorem prodPair_plainSiteEquivalent_iff (O : SortOracle S) (K : SortCode S)
     {E₁ F E₂ : RawConstellation signature}
     (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E₁)
     (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
-    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) :
+    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F
+      E₂) :
     LocalisedStellar.PlainSiteEquivalent E₁ E₂ ↔
       PadFree f ∧ Determinate (arrowLocation κ a b) (arrowPlacement a b) f := by
   rw [determinate_iff_outputs hA hB hf]
@@ -1223,7 +1344,8 @@ theorem prodPair_erasedEquivalent_iff (O : SortOracle S) (K : SortCode S)
     {E₁ F E₂ : RawConstellation signature}
     (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E₁)
     (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
-    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) :
+    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F
+      E₂) :
     LocalisedStellar.ErasedEquivalent E₁ E₂ ↔
       Determinate (arrowLocation κ a b) (arrowPlacement a b) f := by
   rw [determinate_iff_outputs hA hB hf]
