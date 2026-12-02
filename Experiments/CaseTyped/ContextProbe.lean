@@ -49,14 +49,14 @@ theorem rayRef_flatProbe (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerStarA
             p.rayRef (n / 8) q = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∨
           (∃ t, r = LocalisedStellar.siteRay false (rootSite 2) t ∧
             p.rayRef (n / 8) q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∨
-          PlainTerm r)) ∨
+          (PlainTerm r ∧ p.rayRef (n / 8) q = some r))) ∨
       (n = 4 ∧ ((q = 0 ∧ r = LocalisedStellar.siteRay true (rootSite 2) X) ∨
         (q = 1 ∧ r = LocalisedStellar.siteRay false (rootSite 3) X))) ∨
       (n % 4 = 2 ∧ ((∃ u, r = LocalisedStellar.siteRay true (rootSite 3) u ∧
             M.rayRef (n / 4) q = some (LocalisedStellar.siteRay true (rootSite 0) u)) ∨
           (∃ s, r = LocalisedStellar.siteRay false (rootSite 1) s ∧
             M.rayRef (n / 4) q = some (LocalisedStellar.siteRay false (rootSite 1) s)) ∨
-          PlainTerm r)) := by
+          (PlainTerm r ∧ M.rayRef (n / 4) q = some r))) := by
   rw [rayRef_pairUnion] at h
   by_cases hn : n % 2 = 0
   · rw [ite_eq_left hn] at h
@@ -65,18 +65,18 @@ theorem rayRef_flatProbe (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerStarA
     · have hd : n / 2 / 4 = n / 8 := by omega
       rw [hd] at hcase
       refine .inr (.inl ⟨by omega, ?_⟩)
-      rcases hcase with ⟨π, rfl, hπ, -⟩ | ⟨t, rfl, ht, -⟩ | ⟨hpl, -⟩
+      rcases hcase with ⟨π, rfl, hπ, -⟩ | ⟨t, rfl, ht, -⟩ | ⟨hpl, hr⟩
       · exact .inl ⟨π, rfl, hπ⟩
       · exact .inr (.inl ⟨t, rfl, ht⟩)
-      · exact .inr (.inr hpl)
+      · exact .inr (.inr ⟨hpl, hr⟩)
     · exact .inr (.inr (.inl ⟨by omega, hcase⟩))
     · have hd : n / 2 / 2 = n / 4 := by omega
       rw [hd] at hcase
       refine .inr (.inr (.inr ⟨by omega, ?_⟩))
-      rcases hcase with ⟨u, rfl, hu, -⟩ | ⟨s, rfl, hs, -⟩ | ⟨hpl, -⟩
+      rcases hcase with ⟨u, rfl, hu, -⟩ | ⟨s, rfl, hs, -⟩ | ⟨hpl, hr⟩
       · exact .inl ⟨u, rfl, hu⟩
       · exact .inr (.inl ⟨s, rfl, hs⟩)
-      · exact .inr (.inr hpl)
+      · exact .inr (.inr ⟨hpl, hr⟩)
   · rw [ite_eq_right hn] at h
     obtain ⟨h0, rfl, rfl⟩ := LocalisedStellar.oneRay_rayRef h
     exact .inl ⟨by omega, rfl, rfl⟩
@@ -99,8 +99,8 @@ theorem siteRay_flatProbe (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerStar
         M.rayRef (n / 4) q = some (LocalisedStellar.siteRay true (rootSite 0) t)) ∨
       (ℓ = rootSite 1 ∧ c = false ∧ n % 4 = 2) := by
   rcases rayRef_flatProbe hρ hp hM h with ⟨hn, hq, he⟩ |
-      ⟨h8, ⟨π, he, hπ⟩ | ⟨t', he, ht'⟩ | hpl⟩ | ⟨hn, ⟨hq, he⟩ | ⟨hq, he⟩⟩ |
-      ⟨h2, ⟨u, he, hu⟩ | ⟨s, he, -⟩ | hpl⟩
+      ⟨h8, ⟨π, he, hπ⟩ | ⟨t', he, ht'⟩ | ⟨hpl, -⟩⟩ | ⟨hn, ⟨hq, he⟩ | ⟨hq, he⟩⟩ |
+      ⟨h2, ⟨u, he, hu⟩ | ⟨s, he, -⟩ | ⟨hpl, -⟩⟩
   · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
     exact .inl ⟨rfl, rfl, hn, hq⟩
   · obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj he
@@ -203,6 +203,129 @@ theorem occurs_flatProbe_second {j : Nat}
   · rwa [show (2 * j + 1) / 2 = j by omega] at h₃
 
 end Rays
+
+/-! ## The flat probe is typed -/
+
+section Typing
+
+/-- **The location of the flat probe** (support; ledger S0.interface; HD4c, l. 21: "Exact relocation,
+type context and coverage proofs remain Lean targets"): the composite's input `(0, [])` of sort `Γ`,
+its output `(1, [])` of sort `B`, and the cut's two sites `(2, [])` and `(3, [])`, each of the cut's
+sort `A`. -/
+def flatProbeLocation {S : SortSignature} (G A B : CaseSort S.Base) : Location S :=
+  ((Location.single (rootSite 0) G).union (Location.single (rootSite 1) B)).union
+    ((Location.single (rootSite 2) A).union (Location.single (rootSite 3) A))
+
+/-- **The sites and sorts of the flat probe's location** (support; ledger S0.interface). -/
+theorem flatProbeLocation_caseTypedAt {S : SortSignature} {G A B : CaseSort S.Base} :
+    (flatProbeLocation G A B).CaseTypedAt (rootSite 0) G ∧
+      (flatProbeLocation G A B).CaseTypedAt (rootSite 1) B ∧
+      (flatProbeLocation G A B).CaseTypedAt (rootSite 2) A ∧
+      (flatProbeLocation G A B).CaseTypedAt (rootSite 3) A := by
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
+    simp [flatProbeLocation, Location.union, Location.single, rootSite]
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+  {ρ₀ ρ₁ : SiteRelocation} {γ : Term signature}
+
+/-- **The flat probe is typed at its location** (support; ledger S0.universe; HD4c, l. 21: "type
+context"; the review of #510, P0: "including exact relocation, typing"): for `p` and `M` per-star
+arrows at `Γ → A` and `A → B` and `γ` a closed value of `Γ`, every star of
+`(p ⊎ K ⊎ M) ⊎ [−i(γ)]` is typed at `{(0, []) : Γ, (1, []) : B, (2, []) : A, (3, []) : A}`: the point
+under the empty context; a star of `p`, relocated, under its own context, its output now at
+`(2, [])` of sort `A`; the wire under the context giving its variable the sort `A`; a star of `M`,
+relocated, under its own context, its input now at `(3, [])`. -/
+theorem typed_flatProbe (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
+    (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerStarArrow κ g a p) (hM : PerStarArrow κ a b M)
+    (hγ : IsValue genSignature G γ) :
+    Typed genSignature (flatProbeLocation G A B)
+      (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)) := by
+  obtain ⟨⟨h0s, h0⟩, ⟨h1s, h1⟩, ⟨h2s, h2⟩, ⟨h3s, h3⟩⟩ :=
+    flatProbeLocation_caseTypedAt (S := genSignature) (G := G) (A := A) (B := B)
+  -- a pad stays a pad
+  have pad : ∀ {Γ : SortCtx genSignature} {L : Location genSignature} {r : Term signature},
+      PlainTerm r → RayTyped genSignature L Γ r →
+        RayTyped genSignature (flatProbeLocation G A B) Γ r := by
+    intro Γ L r hpl hr
+    rcases hr with ⟨_, _, _, rfl, -⟩ | hpad
+    · exact absurd hpl LocalisedStellar.siteRay_not_plain
+    · exact .inr hpad
+  -- one context types all the rays at each index of the probe
+  have key : ∀ n, ∃ Γ : SortCtx genSignature, ∀ q r,
+      (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef n q = some r →
+        RayTyped genSignature (flatProbeLocation G A B) Γ r := by
+    intro n
+    by_cases hn1 : n = 1
+    · refine ⟨fun _ => none, fun q r h => ?_⟩
+      rcases rayRef_flatProbe hρ hp hM h with ⟨-, -, rfl⟩ | ⟨h8, -⟩ | ⟨h4, -⟩ | ⟨h2', -⟩
+      · exact .inl ⟨false, rootSite 0, γ, rfl, h0s, .inl ⟨G, h0, isValue_iff_inT_none.mp hγ⟩⟩
+      all_goals omega
+    by_cases hn4 : n = 4
+    · refine ⟨fun x => if x = 0 then some A else none, fun q r h => ?_⟩
+      have hX : InT genSignature (fun x => if x = 0 then some A else none) A X :=
+        .var ⟨rfl, sortInhabited_gen A⟩
+      rcases rayRef_flatProbe hρ hp hM h with ⟨h1', -⟩ | ⟨h8, -⟩ |
+          ⟨-, ⟨-, rfl⟩ | ⟨-, rfl⟩⟩ | ⟨h2', -⟩
+      · omega
+      · omega
+      · exact .inl ⟨true, rootSite 2, X, rfl, h2s, .inl ⟨A, h2, hX⟩⟩
+      · exact .inl ⟨false, rootSite 3, X, rfl, h3s, .inl ⟨A, h3, hX⟩⟩
+      · omega
+    by_cases hn8 : n % 8 = 0
+    · by_cases hpk : (p (n / 8)).isSome = true
+      · obtain ⟨Γ, hΓ⟩ := hp.star_typed hpk
+        refine ⟨Γ, fun q r h => ?_⟩
+        rcases rayRef_flatProbe hρ hp hM h with ⟨h1', -⟩ |
+            ⟨-, ⟨π, rfl, hπ⟩ | ⟨t, rfl, ht⟩ | ⟨hpl, hr⟩⟩ | ⟨h4, -⟩ | ⟨h2', -⟩
+        · omega
+        · exact .inl ⟨true, rootSite 0, π, rfl, h0s, .inl ⟨G, h0,
+            inT_of_rayTyped (arrowLocation_sortAt_input.trans hg) (hΓ q _ hπ)⟩⟩
+        · exact .inl ⟨false, rootSite 2, t, rfl, h2s, .inl ⟨A, h2,
+            inT_of_rayTyped (arrowLocation_sortAt_output.trans ha) (hΓ q _ ht)⟩⟩
+        · exact pad hpl (hΓ q _ hr)
+        · omega
+        · omega
+      · refine ⟨fun _ => none, fun q r h => ?_⟩
+        rcases rayRef_flatProbe hρ hp hM h with ⟨h1', -⟩ |
+            ⟨-, ⟨π, -, hπ⟩ | ⟨t, -, ht⟩ | ⟨-, hr⟩⟩ | ⟨h4, -⟩ | ⟨h2', -⟩
+        · omega
+        · exact absurd (RawConstellation.isSome_of_rayRef hπ) hpk
+        · exact absurd (RawConstellation.isSome_of_rayRef ht) hpk
+        · exact absurd (RawConstellation.isSome_of_rayRef hr) hpk
+        · omega
+        · omega
+    by_cases hn2 : n % 4 = 2
+    · by_cases hMj : (M (n / 4)).isSome = true
+      · obtain ⟨Γ, hΓ⟩ := hM.star_typed hMj
+        refine ⟨Γ, fun q r h => ?_⟩
+        rcases rayRef_flatProbe hρ hp hM h with ⟨h1', -⟩ | ⟨h8, -⟩ | ⟨h4, -⟩ |
+            ⟨-, ⟨u, rfl, hu⟩ | ⟨s, rfl, hs⟩ | ⟨hpl, hr⟩⟩
+        · omega
+        · omega
+        · omega
+        · exact .inl ⟨true, rootSite 3, u, rfl, h3s, .inl ⟨A, h3,
+            inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hΓ q _ hu)⟩⟩
+        · exact .inl ⟨false, rootSite 1, s, rfl, h1s, .inl ⟨B, h1,
+            inT_of_rayTyped (arrowLocation_sortAt_output.trans hb) (hΓ q _ hs)⟩⟩
+        · exact pad hpl (hΓ q _ hr)
+      · refine ⟨fun _ => none, fun q r h => ?_⟩
+        rcases rayRef_flatProbe hρ hp hM h with ⟨h1', -⟩ | ⟨h8, -⟩ | ⟨h4, -⟩ |
+            ⟨-, ⟨u, -, hu⟩ | ⟨s, -, hs⟩ | ⟨-, hr⟩⟩
+        · omega
+        · omega
+        · omega
+        · exact absurd (RawConstellation.isSome_of_rayRef hu) hMj
+        · exact absurd (RawConstellation.isSome_of_rayRef hs) hMj
+        · exact absurd (RawConstellation.isSome_of_rayRef hr) hMj
+    · refine ⟨fun _ => none, fun q r h => ?_⟩
+      rcases rayRef_flatProbe hρ hp hM h with ⟨h1', -⟩ | ⟨h8, -⟩ | ⟨h4, -⟩ | ⟨h2', -⟩
+      all_goals omega
+  intro n s hs
+  obtain ⟨Γ, hΓ⟩ := key n
+  exact ⟨Γ, fun j => hΓ j.val _ (by rw [rayRef_eq_rayAt hs, starRayAt_val])⟩
+
+end Typing
 
 /-! ## The diagram of three links in a row -/
 
