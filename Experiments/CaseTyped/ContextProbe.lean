@@ -1,0 +1,545 @@
+import Experiments.CaseTyped.ContextComposition
+
+/-!
+# R_c⁺: HD4c's single flat contextual probe (draft)
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+/-! ## The flat probe and its complete paths -/
+
+/-- **A diagram of the flat probe holds every slot, through `p`'s star `k` and `M`'s star `j`**
+(supplied; ledger S0.psh; HD4c, issuecomment-7327782545, l. 21: "restrict to complete paths
+containing every required slot"): a vertex at the point `[−i(γ)]`, at `1` in `C ⊎ [−i(γ)]`, one at
+`p`'s star `k`, at `8k`, one at the wire, at `4`, and one at `M`'s star `j`, at `4j + 2`, `C` being
+the cut union `p ⊎ K ⊎ M` of `CaseTyped.Composition` (`compositeUnion`). It reads the diagram's
+vertex labels only. -/
+def LinkDiagram.FlatAnchoredAt {C T : RawConstellation signature} {R : LinkRelation}
+    (δ : LinkDiagram (pairUnion C T) R) (k j : Nat) : Prop :=
+  (∃ v, δ.map.vertex v = 1) ∧ (∃ v, δ.map.vertex v = 8 * k) ∧ (∃ v, δ.map.vertex v = 4) ∧
+    ∃ v, δ.map.vertex v = 4 * j + 2
+
+/-- **`|F_{p,M}(γ)| = n`: the complete paths of the flat probe form `n` classes** (supplied; ledger
+S0.psh; HD4c, l. 21): exactly `n` isomorphism classes of correct saturated `D_c`-diagrams at `L` of
+`(p ⊎ K ⊎ M) ⊎ [−i(γ)]` holding every slot (`LinkDiagram.FlatAnchoredAt`), counted by `ClassCount`
+as `AnchoredClassCount` counts, before any shadow. -/
+def FlatAnchoredClassCount {S : SortSignature} (L : Location S) (a : Nat) (ρ₀ ρ₁ : SiteRelocation)
+    (p M : RawConstellation signature) (γ : Term signature) (n : Nat) : Prop :=
+  ClassCount (fun δ : PairDiagram L (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ) =>
+    δ.CorrectSaturated ∧ ∃ k j, δ.FlatAnchoredAt k j) LinkDiagram.IsoRel n
+
+/-! ## The rays and the partners of the flat probe -/
+
+section Rays
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {p M : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation} {γ : Term signature}
+
+/-- **The rays of the flat probe** (support; ledger S0.pres): the point's `−i(γ)` at `(1, 0)`; at
+`8k`, `p`'s star `k` relocated by `ρ₀`, its input at `(0, [])`, its output moved to `(2, [])`, and
+its pads; at `4`, the wire `[+(2)(X), −(3)(X)]`; at `4j + 2`, `M`'s star `j` relocated by `ρ₁`, its
+input moved to `(3, [])`, its output at `(1, [])`, and its pads. -/
+theorem rayRef_flatProbe (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerStarArrow κ g a p)
+    (hM : PerStarArrow κ a b M) {n q : Nat} {r : Term signature}
+    (h : (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef n q = some r) :
+    (n = 1 ∧ q = 0 ∧ r = LocalisedStellar.siteRay false (rootSite 0) γ) ∨
+      (n % 8 = 0 ∧ ((∃ π, r = LocalisedStellar.siteRay true (rootSite 0) π ∧
+            p.rayRef (n / 8) q = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∨
+          (∃ t, r = LocalisedStellar.siteRay false (rootSite 2) t ∧
+            p.rayRef (n / 8) q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∨
+          PlainTerm r)) ∨
+      (n = 4 ∧ ((q = 0 ∧ r = LocalisedStellar.siteRay true (rootSite 2) X) ∨
+        (q = 1 ∧ r = LocalisedStellar.siteRay false (rootSite 3) X))) ∨
+      (n % 4 = 2 ∧ ((∃ u, r = LocalisedStellar.siteRay true (rootSite 3) u ∧
+            M.rayRef (n / 4) q = some (LocalisedStellar.siteRay true (rootSite 0) u)) ∨
+          (∃ s, r = LocalisedStellar.siteRay false (rootSite 1) s ∧
+            M.rayRef (n / 4) q = some (LocalisedStellar.siteRay false (rootSite 1) s)) ∨
+          PlainTerm r)) := by
+  rw [rayRef_pairUnion] at h
+  by_cases hn : n % 2 = 0
+  · rw [ite_eq_left hn] at h
+    rcases compositeUnion_rayRef_cases_perStar hρ hp hM h with ⟨h4, hcase⟩ | ⟨h2, hcase⟩ |
+        ⟨h1, hcase⟩
+    · have hd : n / 2 / 4 = n / 8 := by omega
+      rw [hd] at hcase
+      refine .inr (.inl ⟨by omega, ?_⟩)
+      rcases hcase with ⟨π, rfl, hπ, -⟩ | ⟨t, rfl, ht, -⟩ | ⟨hpl, -⟩
+      · exact .inl ⟨π, rfl, hπ⟩
+      · exact .inr (.inl ⟨t, rfl, ht⟩)
+      · exact .inr (.inr hpl)
+    · exact .inr (.inr (.inl ⟨by omega, hcase⟩))
+    · have hd : n / 2 / 2 = n / 4 := by omega
+      rw [hd] at hcase
+      refine .inr (.inr (.inr ⟨by omega, ?_⟩))
+      rcases hcase with ⟨u, rfl, hu, -⟩ | ⟨s, rfl, hs, -⟩ | ⟨hpl, -⟩
+      · exact .inl ⟨u, rfl, hu⟩
+      · exact .inr (.inl ⟨s, rfl, hs⟩)
+      · exact .inr (.inr hpl)
+  · rw [ite_eq_right hn] at h
+    obtain ⟨h0, rfl, rfl⟩ := LocalisedStellar.oneRay_rayRef h
+    exact .inl ⟨by omega, rfl, rfl⟩
+
+/-- **The site rays of the flat probe, by site and sign** (support; ledger S0.pres): at `(0, [])`
+the point's `−` ray and `p`'s inputs; at `(2, [])` `p`'s outputs and the wire's `+` ray; at
+`(3, [])` the wire's `−` ray and `M`'s inputs; at `(1, [])` `M`'s outputs, all `−`. -/
+theorem siteRay_flatProbe (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerStarArrow κ g a p)
+    (hM : PerStarArrow κ a b M) {n q : Nat} {c : Bool} {ℓ : StableSite} {t : Term signature}
+    (h : (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef n q =
+      some (LocalisedStellar.siteRay c ℓ t)) :
+    (ℓ = rootSite 0 ∧ c = false ∧ n = 1 ∧ q = 0) ∨
+      (ℓ = rootSite 0 ∧ c = true ∧ n % 8 = 0 ∧
+        p.rayRef (n / 8) q = some (LocalisedStellar.siteRay true (rootSite 0) t)) ∨
+      (ℓ = rootSite 2 ∧ c = false ∧ n % 8 = 0 ∧
+        p.rayRef (n / 8) q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∨
+      (ℓ = rootSite 2 ∧ c = true ∧ n = 4 ∧ q = 0) ∨
+      (ℓ = rootSite 3 ∧ c = false ∧ n = 4 ∧ q = 1) ∨
+      (ℓ = rootSite 3 ∧ c = true ∧ n % 4 = 2 ∧
+        M.rayRef (n / 4) q = some (LocalisedStellar.siteRay true (rootSite 0) t)) ∨
+      (ℓ = rootSite 1 ∧ c = false ∧ n % 4 = 2) := by
+  rcases rayRef_flatProbe hρ hp hM h with ⟨hn, hq, he⟩ |
+      ⟨h8, ⟨π, he, hπ⟩ | ⟨t', he, ht'⟩ | hpl⟩ | ⟨hn, ⟨hq, he⟩ | ⟨hq, he⟩⟩ |
+      ⟨h2, ⟨u, he, hu⟩ | ⟨s, he, -⟩ | hpl⟩
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inl ⟨rfl, rfl, hn, hq⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inl ⟨rfl, rfl, h8, hπ⟩)
+  · obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inr (.inl ⟨rfl, rfl, h8, ht'⟩))
+  · exact absurd hpl LocalisedStellar.siteRay_not_plain
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inr (.inr (.inl ⟨rfl, rfl, hn, hq⟩)))
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, hn, hq⟩))))
+  · obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inr (.inr (.inr (.inr (.inl ⟨rfl, rfl, h2, hu⟩)))))
+  · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+    exact .inr (.inr (.inr (.inr (.inr (.inr ⟨rfl, rfl, h2⟩)))))
+  · exact absurd hpl LocalisedStellar.siteRay_not_plain
+
+/-- **The partners of the flat probe** (support; ledger S0.duality), under `D_c` at any location:
+the point's ray and an input of `p`, at `(0, [])`; an output of `p` and the wire's port `0`, at
+`(2, [])`; the wire's port `1` and an input of `M`, at `(3, [])`; each way round. `M`'s outputs have
+no partner: nothing holds a `+` ray at `(1, [])`; and a pad none, being no site ray. -/
+theorem partnerC_flatProbe (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerStarArrow κ g a p)
+    (hM : PerStarArrow κ a b M) {L : Location genSignature} {n q m q' : Nat}
+    (h : PartnerC L (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)) n q m q') :
+    (n = 1 ∧ q = 0 ∧ m % 8 = 0 ∧
+        ∃ π, p.rayRef (m / 8) q' = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∨
+      (n % 8 = 0 ∧ (∃ π, p.rayRef (n / 8) q = some (LocalisedStellar.siteRay true (rootSite 0) π)) ∧
+        m = 1 ∧ q' = 0) ∨
+      (n % 8 = 0 ∧ (∃ t, p.rayRef (n / 8) q = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∧
+        m = 4 ∧ q' = 0) ∨
+      (n = 4 ∧ q = 0 ∧ m % 8 = 0 ∧
+        ∃ t, p.rayRef (m / 8) q' = some (LocalisedStellar.siteRay false (rootSite 1) t)) ∨
+      (n = 4 ∧ q = 1 ∧ m % 4 = 2 ∧
+        ∃ u, M.rayRef (m / 4) q' = some (LocalisedStellar.siteRay true (rootSite 0) u)) ∨
+      (n % 4 = 2 ∧ (∃ u, M.rayRef (n / 4) q = some (LocalisedStellar.siteRay true (rootSite 0) u)) ∧
+        m = 4 ∧ q' = 1) := by
+  obtain ⟨x, y, hx, hy, c, ℓ, t, u, rfl, rfl, -, -, -⟩ := h
+  rcases siteRay_flatProbe hρ hp hM hx with ⟨rfl, rfl, hn, hq⟩ | ⟨rfl, rfl, hn, hπ⟩ |
+      ⟨rfl, rfl, hn, ht⟩ | ⟨rfl, rfl, hn, hq⟩ | ⟨rfl, rfl, hn, hq⟩ | ⟨rfl, rfl, hn, hu⟩ |
+      ⟨rfl, rfl, hn⟩ <;>
+    rcases siteRay_flatProbe hρ hp hM hy with ⟨hℓ, hc, hm, hq'⟩ | ⟨hℓ, hc, hm, hπ'⟩ |
+      ⟨hℓ, hc, hm, ht'⟩ | ⟨hℓ, hc, hm, hq'⟩ | ⟨hℓ, hc, hm, hq'⟩ | ⟨hℓ, hc, hm, hu'⟩ |
+      ⟨hℓ, hc, hm⟩ <;>
+    first
+      | exact absurd hℓ (by decide)
+      | exact absurd hc (by decide)
+      | exact .inl ⟨hn, hq, hm, _, hπ'⟩
+      | exact .inr (.inl ⟨hn, ⟨_, hπ⟩, hm, hq'⟩)
+      | exact .inr (.inr (.inl ⟨hn, ⟨_, ht⟩, hm, hq'⟩))
+      | exact .inr (.inr (.inr (.inl ⟨hn, hq, hm, _, ht'⟩)))
+      | exact .inr (.inr (.inr (.inr (.inl ⟨hn, hq, hm, _, hu'⟩))))
+      | exact .inr (.inr (.inr (.inr (.inr ⟨hn, ⟨_, hu⟩, hm, hq'⟩))))
+
+/-- **The point's ray in the flat probe, at `(1, 0)`** (support; ledger S0.pres). -/
+theorem rayRef_flatProbe_point :
+    (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef 1 0 =
+      some (LocalisedStellar.siteRay false (rootSite 0) γ) :=
+  rayRef_probeUnion_point
+
+/-- **`p`'s star `k` in the flat probe, at `8k`, relocated by `ρ₀`** (support; ledger S0.pres). -/
+theorem rayRef_flatProbe_first (k q : Nat) :
+    (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef (8 * k) q =
+      (p.rayRef k q).map ρ₀.ray := by
+  rw [show 8 * k = 2 * (4 * k) by omega, rayRef_pairUnion_even, compositeUnion_rayRef_first]
+  exact RawConstellation.rayRef_mapRays _ _ _ _
+
+/-- **The wire in the flat probe, at `4`** (support; ledger S0.pres): `+(2)(X)` at `0`. -/
+theorem rayRef_flatProbe_wire_zero :
+    (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef 4 0 =
+      some (LocalisedStellar.siteRay true (rootSite 2) X) := by
+  rw [show (4 : Nat) = 2 * 2 by rfl, rayRef_pairUnion_even]
+  exact compositeUnion_rayRef_wire_zero
+
+/-- **The wire in the flat probe, at `4`** (support; ledger S0.pres): `−(3)(X)` at `1`. -/
+theorem rayRef_flatProbe_wire_one :
+    (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef 4 1 =
+      some (LocalisedStellar.siteRay false (rootSite 3) X) := by
+  rw [show (4 : Nat) = 2 * 2 by rfl, rayRef_pairUnion_even]
+  exact compositeUnion_rayRef_wire_one
+
+/-- **`M`'s star `j` in the flat probe, at `4j + 2`, relocated by `ρ₁`** (support; ledger S0.pres).
+-/
+theorem rayRef_flatProbe_second (j q : Nat) :
+    (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef (4 * j + 2) q =
+      (M.rayRef j q).map ρ₁.ray := by
+  rw [show 4 * j + 2 = 2 * (2 * j + 1) by omega, rayRef_pairUnion_even,
+    compositeUnion_rayRef_second]
+  exact RawConstellation.rayRef_mapRays _ _ _ _
+
+/-- **`M`'s star `j` is in the flat probe when it occurs** (support; ledger S0.pres): the star at
+`4j + 2` is `M`'s star `j`, relocated. -/
+theorem occurs_flatProbe_second {j : Nat}
+    (h : Occurs (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)) (4 * j + 2)) :
+    (M j).isSome = true := by
+  unfold Occurs at h
+  rw [show 4 * j + 2 = 2 * (2 * j + 1) by omega, pairUnion_member] at h
+  rcases compositeUnion_isSome h with ⟨h₁, -⟩ | h₂ | ⟨-, h₃⟩
+  · omega
+  · omega
+  · rwa [show (2 * j + 1) / 2 = j by omega] at h₃
+
+end Rays
+
+/-! ## The diagram of three links in a row -/
+
+namespace LinkDiagram
+
+variable {X : RawConstellation signature} {R : LinkRelation}
+
+/-- **The graph of three edges in a row** (support; ledger S0.psh): `0 – 1 – 2 – 3`, the edge `e`
+from `e` to `e + 1`. -/
+def chainGraph3 : FiniteMultigraph :=
+  ⟨4, 3, fun e => ⟨e.val, by have := e.isLt; omega⟩, fun e => ⟨e.val + 1, by have := e.isLt; omega⟩⟩
+
+/-- **It is connected** (support; ledger S0.psh). -/
+theorem chainGraph3_connected : chainGraph3.Connected := by
+  have to0 : ∀ w : Fin 4, FiniteMultigraph.Walk chainGraph3 w ⟨0, by decide⟩ := by
+    intro w
+    match w with
+    | ⟨0, _⟩ => exact .refl _
+    | ⟨1, _⟩ => exact .step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)
+    | ⟨2, _⟩ =>
+        exact .step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩) (.step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩)
+          (.refl _))
+    | ⟨3, _⟩ =>
+        exact .step ⟨2, by decide⟩ (.inr ⟨rfl, rfl⟩) (.step ⟨1, by decide⟩ (.inr ⟨rfl, rfl⟩)
+          (.step ⟨0, by decide⟩ (.inr ⟨rfl, rfl⟩) (.refl _)))
+  exact ⟨by decide, fun u v => (to0 u).trans (to0 v).symm⟩
+
+/-- **The diagram of three links in a row** (support; ledger S0.psh): the stars `k₁` to `k₄` at the
+vertices `0` to `3`; `r₁` linked to `r₂`, `s₂` to `r₃` and `s₃` to `r₄`, with `r₂`, `s₂` two rays of
+the second star and `r₃`, `s₃` two of the third. -/
+def ofChain3 {k₁ k₂ k₃ k₄ : Nat} (r₁ : IndexedRay X k₁) (r₂ s₂ : IndexedRay X k₂)
+    (r₃ s₃ : IndexedRay X k₃) (r₄ : IndexedRay X k₄) (h₁ : R r₁.value r₂.value)
+    (h₂ : R s₂.value r₃.value) (h₃ : R s₃.value r₄.value) (hne₂ : r₂.index.val ≠ s₂.index.val)
+    (hne₃ : r₃.index.val ≠ s₃.index.val) : LinkDiagram X R where
+  graph := chainGraph3
+  map :=
+    { vertex := fun v => if v.val = 0 then k₁ else if v.val = 1 then k₂ else if v.val = 2 then k₃
+        else k₄
+      vertexDefined := fun v => by
+        by_cases h0 : v.val = 0
+        · rw [ite_eq_left h0]
+          exact occurs_of_indexedRay r₁
+        · rw [ite_eq_right h0]
+          by_cases h1 : v.val = 1
+          · rw [ite_eq_left h1]
+            exact occurs_of_indexedRay r₂
+          · rw [ite_eq_right h1]
+            by_cases h2 : v.val = 2
+            · rw [ite_eq_left h2]
+              exact occurs_of_indexedRay r₃
+            · rw [ite_eq_right h2]
+              exact occurs_of_indexedRay r₄
+      edge := fun e => if e.val = 0 then ⟨k₁, k₂, r₁, r₂, h₁⟩ else if e.val = 1 then
+        ⟨k₂, k₃, s₂, r₃, h₂⟩ else ⟨k₃, k₄, s₃, r₄, h₃⟩
+      preservesSource := fun e => by
+        rcases fin_three_cases e with rfl | rfl | rfl <;> rfl
+      preservesTarget := fun e => by
+        rcases fin_three_cases e with rfl | rfl | rfl <;> rfl }
+  connected := chainGraph3_connected
+  rayInjective := fun e f b c h => by
+    have hv := congrArg (fun r => r.vertex.val) h
+    have hp := congrArg RayPort.position h
+    rcases fin_three_cases e with rfl | rfl | rfl <;>
+      rcases fin_three_cases f with rfl | rfl | rfl <;> cases b <;> cases c <;>
+      simp [LinkHom.endPort, chainGraph3] at hv hp <;>
+      first
+        | exact ⟨rfl, rfl⟩
+        | exact absurd hv (by decide)
+        | exact absurd hp hne₂
+        | exact absurd hp.symm hne₂
+        | exact absurd hp hne₃
+        | exact absurd hp.symm hne₃
+
+end LinkDiagram
+
+/-! ## A saturated diagram of the flat probe with a star of `M` is a complete path -/
+
+section Structure
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {p M : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation} {γ : Term signature}
+  {L : Location genSignature}
+
+/-- **An edge end of a diagram of the flat probe** (support; ledger S0.psh): the point's one ray, an
+input or an output of a star of `p`, either port of the wire, or an input of a star of `M`. -/
+theorem LinkDiagram.flatProbe_end (hρ : CompositeRelocations ρ₀ ρ₁) (hp : PerStarArrow κ g a p)
+    (hM : PerStarArrow κ a b M)
+    (δ : PairDiagram L (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ))
+    (e : Fin δ.graph.edgeCount) (c : Bool) :
+    (δ.map.vertex (δ.map.endPort e c).vertex = 1 ∧ (δ.map.endPort e c).position = 0) ∨
+      (δ.map.vertex (δ.map.endPort e c).vertex % 8 = 0 ∧
+        ∃ π, p.rayRef (δ.map.vertex (δ.map.endPort e c).vertex / 8) (δ.map.endPort e c).position =
+          some (LocalisedStellar.siteRay true (rootSite 0) π)) ∨
+      (δ.map.vertex (δ.map.endPort e c).vertex % 8 = 0 ∧
+        ∃ t, p.rayRef (δ.map.vertex (δ.map.endPort e c).vertex / 8) (δ.map.endPort e c).position =
+          some (LocalisedStellar.siteRay false (rootSite 1) t)) ∨
+      (δ.map.vertex (δ.map.endPort e c).vertex = 4 ∧ (δ.map.endPort e c).position = 0) ∨
+      (δ.map.vertex (δ.map.endPort e c).vertex = 4 ∧ (δ.map.endPort e c).position = 1) ∨
+      (δ.map.vertex (δ.map.endPort e c).vertex % 4 = 2 ∧
+        ∃ u, M.rayRef (δ.map.vertex (δ.map.endPort e c).vertex / 4) (δ.map.endPort e c).position =
+          some (LocalisedStellar.siteRay true (rootSite 0) u)) := by
+  rcases partnerC_flatProbe hρ hp hM (δ.partnerC_endPort e c) with ⟨hn, hq, -⟩ |
+      ⟨hn, hπ, -⟩ | ⟨hn, ht, -⟩ | ⟨hn, hq, -⟩ | ⟨hn, hq, -⟩ | ⟨hn, hu, -⟩
+  · exact .inl ⟨hn, hq⟩
+  · exact .inr (.inl ⟨hn, hπ⟩)
+  · exact .inr (.inr (.inl ⟨hn, ht⟩))
+  · exact .inr (.inr (.inr (.inl ⟨hn, hq⟩)))
+  · exact .inr (.inr (.inr (.inr (.inl ⟨hn, hq⟩))))
+  · exact .inr (.inr (.inr (.inr (.inr ⟨hn, hu⟩))))
+
+/-- **A saturated diagram of the flat probe through a star of `M` is the complete path point – `p`'s
+star – wire – `M`'s star** (support; ledger S0.psh; HD4c, l. 21: "For nonempty p,M the per-star
+shape and static linkability force one vertex per slot"): for `p` with a star, `M`'s star `j` at a
+vertex `v₄`, and `(0, [])` case-typed at `L`: its input port has the wire's port `1` as its only
+partner, which saturation links; that vertex's port `0` faces the outputs of `p`, one of which
+saturation links; that star's input faces the point, linked too. Each vertex's linkable ports are
+then used by these three edges alone (ray injectivity, `ArrowShape.uniq`), so by connectivity the
+diagram has these four vertices and three edges. No correctness is used. -/
+theorem LinkDiagram.flatPath_of_saturated (hρ : CompositeRelocations ρ₀ ρ₁)
+    (hp : PerStarArrow κ g a p) (hpne : ∃ k, (p k).isSome = true) (hM : PerStarArrow κ a b M)
+    (hL : L.IsCaseTyped (rootSite 0)) (hγ : PlainTerm γ)
+    {δ : PairDiagram L (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)} (hsat : δ.Saturated)
+    {v₄ : Fin δ.graph.vertexCount} {j : Nat} (hv₄ : δ.map.vertex v₄ = 4 * j + 2) :
+    ∃ (w₁ w₂ w₃ : Fin δ.graph.vertexCount) (e₁ e₂ e₃ : Fin δ.graph.edgeCount) (b₁ b₂ b₃ : Bool)
+      (k qi qo qm : Nat) (π t u : Term signature),
+      δ.map.vertex w₁ = 1 ∧ δ.map.vertex w₂ = 8 * k ∧ δ.map.vertex w₃ = 4 ∧
+      p.rayRef k qi = some (LocalisedStellar.siteRay true (rootSite 0) π) ∧
+      p.rayRef k qo = some (LocalisedStellar.siteRay false (rootSite 1) t) ∧
+      M.rayRef j qm = some (LocalisedStellar.siteRay true (rootSite 0) u) ∧
+      δ.map.endPort e₁ b₁ = ⟨w₁, 0⟩ ∧ δ.map.endPort e₁ (!b₁) = ⟨w₂, qi⟩ ∧
+      δ.map.endPort e₂ b₂ = ⟨w₂, qo⟩ ∧ δ.map.endPort e₂ (!b₂) = ⟨w₃, 0⟩ ∧
+      δ.map.endPort e₃ b₃ = ⟨w₃, 1⟩ ∧ δ.map.endPort e₃ (!b₃) = ⟨v₄, qm⟩ ∧
+      (∀ v, v = w₁ ∨ v = w₂ ∨ v = w₃ ∨ v = v₄) ∧ ∀ f, f = e₁ ∨ f = e₂ ∨ f = e₃ := by
+  have hρ₀₀ := hρ.1
+  have hρ₀₁ := hρ.2.1
+  have hρ₁₀ := hρ.2.2.1
+  -- `M`'s star `j`, and its input, whose only partner is the wire's port `1`
+  have hMj : (M j).isSome = true :=
+    occurs_flatProbe_second (ρ₀ := ρ₀) (ρ₁ := ρ₁) (p := p) (γ := γ) (by
+      rw [← hv₄]; exact δ.map.vertexDefined v₄)
+  obtain ⟨qm, u, hqm⟩ := hM.shape.input j hMj
+  have hu : PlainTerm u := by
+    rcases hM.rays hqm with ⟨π, he, hπ⟩ | ⟨s, he, -⟩ | hpl
+    · rw [(LocalisedStellar.siteRay_inj he).2.2]; exact hπ
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · exact absurd hpl LocalisedStellar.siteRay_not_plain
+  have hXm : (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef
+      (δ.map.vertex v₄) qm = some (LocalisedStellar.siteRay true (rootSite 3) u) := by
+    rw [hv₄, rayRef_flatProbe_second, hqm]
+    show some (ρ₁.ray _) = _
+    rw [LocalisedStellar.relocate_siteRay, hρ₁₀]
+  obtain ⟨e₃, c₃, he₃⟩ := hsat ⟨v₄, qm⟩ (linkable_of_hasPartner ⟨4, 1, _, _, hXm,
+    rayRef_flatProbe_wire_one, true, rootSite 3, u, X, rfl, rfl, hu, .var 0,
+    .inr (LocalisedStellar.unifiable_X u).symm⟩)
+  have he₃' : δ.map.endPort e₃ c₃ = ⟨v₄, qm⟩ := he₃
+  -- the other end of that edge is the wire's port `1`
+  have hp₃ : PartnerC L (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ))
+      (δ.map.vertex v₄) qm (δ.map.vertex (δ.map.endPort e₃ (!c₃)).vertex)
+      (δ.map.endPort e₃ (!c₃)).position := by
+    have h := δ.partnerC_endPort e₃ c₃
+    rw [he₃'] at h
+    exact h
+  obtain ⟨w₃, hw₃e⟩ : ∃ w, (δ.map.endPort e₃ (!c₃)).vertex = w := ⟨_, rfl⟩
+  rw [hw₃e] at hp₃
+  obtain ⟨hw₃, hq₃⟩ : δ.map.vertex w₃ = 4 ∧ (δ.map.endPort e₃ (!c₃)).position = 1 := by
+    rcases partnerC_flatProbe hρ hp hM hp₃ with ⟨hn, -⟩ | ⟨hn, -⟩ | ⟨hn, -⟩ | ⟨hn, -⟩ |
+        ⟨hn, -⟩ | ⟨-, -, hm, hq⟩
+    · rw [hv₄] at hn; omega
+    · rw [hv₄] at hn; omega
+    · rw [hv₄] at hn; omega
+    · rw [hv₄] at hn; omega
+    · rw [hv₄] at hn; omega
+    · exact ⟨hm, hq⟩
+  have hE₃ : δ.map.endPort e₃ (!c₃) = ⟨w₃, 1⟩ := rayPort_ext hw₃e hq₃
+  -- the wire's port `0` faces the outputs of `p`, and is linked to one
+  obtain ⟨k₀, hk₀⟩ := hpne
+  obtain ⟨q₀, t₀, hq₀⟩ := hp.shape.output k₀ hk₀
+  have ht₀ : PlainTerm t₀ := by
+    rcases hp.rays hq₀ with ⟨π, he, -⟩ | ⟨s, he, hs⟩ | hpl
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · rw [(LocalisedStellar.siteRay_inj he).2.2]; exact hs
+    · exact absurd hpl LocalisedStellar.siteRay_not_plain
+  have hX₀ : (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef (8 * k₀) q₀ =
+      some (LocalisedStellar.siteRay false (rootSite 2) t₀) := by
+    rw [rayRef_flatProbe_first, hq₀]
+    show some (ρ₀.ray _) = _
+    rw [LocalisedStellar.relocate_siteRay, hρ₀₁]
+  have hW₀ : (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef
+      (δ.map.vertex w₃) 0 = some (LocalisedStellar.siteRay true (rootSite 2) X) := by
+    rw [hw₃]
+    exact rayRef_flatProbe_wire_zero
+  obtain ⟨e₂, c₂, he₂⟩ := hsat ⟨w₃, 0⟩ (linkable_of_hasPartner ⟨8 * k₀, q₀, _, _, hW₀, hX₀, true,
+    rootSite 2, X, t₀, rfl, rfl, .var 0, ht₀, .inr (LocalisedStellar.unifiable_X t₀)⟩)
+  have he₂' : δ.map.endPort e₂ c₂ = ⟨w₃, 0⟩ := he₂
+  -- the other end is an output of a star `k` of `p`
+  have hp₂ : PartnerC L (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ))
+      (δ.map.vertex w₃) 0 (δ.map.vertex (δ.map.endPort e₂ (!c₂)).vertex)
+      (δ.map.endPort e₂ (!c₂)).position := by
+    have h := δ.partnerC_endPort e₂ c₂
+    rw [he₂'] at h
+    exact h
+  obtain ⟨w₂, hw₂e⟩ : ∃ w, (δ.map.endPort e₂ (!c₂)).vertex = w := ⟨_, rfl⟩
+  obtain ⟨qo, hqoe⟩ : ∃ q, (δ.map.endPort e₂ (!c₂)).position = q := ⟨_, rfl⟩
+  rw [hw₂e, hqoe] at hp₂
+  obtain ⟨hw₂8, t, ht⟩ : δ.map.vertex w₂ % 8 = 0 ∧
+      ∃ t, p.rayRef (δ.map.vertex w₂ / 8) qo =
+        some (LocalisedStellar.siteRay false (rootSite 1) t) := by
+    rcases partnerC_flatProbe hρ hp hM hp₂ with ⟨hn, -⟩ | ⟨hn, -⟩ | ⟨hn, -⟩ |
+        ⟨-, -, hm, ht⟩ | ⟨-, hq, -⟩ | ⟨hn, -⟩
+    · rw [hw₃] at hn; omega
+    · rw [hw₃] at hn; omega
+    · rw [hw₃] at hn; omega
+    · exact ⟨hm, ht⟩
+    · exact absurd hq (by decide)
+    · rw [hw₃] at hn; omega
+  obtain ⟨k, hk⟩ : ∃ k, δ.map.vertex w₂ = 8 * k := ⟨δ.map.vertex w₂ / 8, by omega⟩
+  rw [hk, show 8 * k / 8 = k by omega] at ht
+  have hE₂ : δ.map.endPort e₂ (!c₂) = ⟨w₂, qo⟩ := rayPort_ext hw₂e hqoe
+  -- that star's input faces the point, and is linked to it
+  obtain ⟨qi, π, hqi⟩ := hp.shape.input k (RawConstellation.isSome_of_rayRef ht)
+  have hπ : PlainTerm π := by
+    rcases hp.rays hqi with ⟨π', he, hπ'⟩ | ⟨s, he, -⟩ | hpl
+    · rw [(LocalisedStellar.siteRay_inj he).2.2]; exact hπ'
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · exact absurd hpl LocalisedStellar.siteRay_not_plain
+  have hXi : (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ)).rayRef
+      (δ.map.vertex w₂) qi = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
+    rw [hk, rayRef_flatProbe_first, hqi]
+    show some (ρ₀.ray _) = _
+    rw [LocalisedStellar.relocate_siteRay, hρ₀₀]
+  obtain ⟨e₁, c₁, he₁⟩ := hsat ⟨w₂, qi⟩ (linkable_of_hasPartner ⟨1, 0, _, _, hXi,
+    rayRef_flatProbe_point, true, rootSite 0, π, γ, rfl, rfl, hπ, hγ, .inl hL⟩)
+  have he₁' : δ.map.endPort e₁ c₁ = ⟨w₂, qi⟩ := he₁
+  -- the other end is the point
+  have hp₁ : PartnerC L (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ))
+      (δ.map.vertex w₂) qi (δ.map.vertex (δ.map.endPort e₁ (!c₁)).vertex)
+      (δ.map.endPort e₁ (!c₁)).position := by
+    have h := δ.partnerC_endPort e₁ c₁
+    rw [he₁'] at h
+    exact h
+  obtain ⟨w₁, hw₁e⟩ : ∃ w, (δ.map.endPort e₁ (!c₁)).vertex = w := ⟨_, rfl⟩
+  rw [hw₁e] at hp₁
+  obtain ⟨hw₁, hq₁⟩ : δ.map.vertex w₁ = 1 ∧ (δ.map.endPort e₁ (!c₁)).position = 0 := by
+    rcases partnerC_flatProbe hρ hp hM hp₁ with ⟨hn, -⟩ | ⟨-, -, hm, hq⟩ | ⟨-, ⟨t', ht'⟩, -⟩ |
+        ⟨hn, -⟩ | ⟨hn, -⟩ | ⟨hn, -⟩
+    · rw [hk] at hn; omega
+    · exact ⟨hm, hq⟩
+    · rw [hk, show 8 * k / 8 = k by omega, hqi] at ht'
+      exact absurd (LocalisedStellar.siteRay_inj (Option.some.inj ht')).1 (by decide)
+    · rw [hk] at hn; omega
+    · rw [hk] at hn; omega
+    · rw [hk] at hn; omega
+  have hE₁ : δ.map.endPort e₁ (!c₁) = ⟨w₁, 0⟩ := rayPort_ext hw₁e hq₁
+  -- an edge with an end at one of the four vertices is one of the three edges
+  have hat₁ : ∀ f c, (δ.map.endPort f c).vertex = w₁ → f = e₁ := by
+    intro f c hv
+    have hn : δ.map.vertex (δ.map.endPort f c).vertex = 1 := by rw [hv, hw₁]
+    rcases δ.flatProbe_end hρ hp hM f c with ⟨-, hq⟩ | ⟨h8, -⟩ | ⟨h8, -⟩ | ⟨h4, -⟩ | ⟨h4, -⟩ |
+        ⟨h2, -⟩
+    · exact (δ.rayInjective f e₁ c (!c₁) ((rayPort_ext hv hq).trans hE₁.symm)).1
+    all_goals omega
+  have hat₂ : ∀ f c, (δ.map.endPort f c).vertex = w₂ → f = e₁ ∨ f = e₂ := by
+    intro f c hv
+    have hn : δ.map.vertex (δ.map.endPort f c).vertex = 8 * k := by rw [hv, hk]
+    have hk8 : δ.map.vertex (δ.map.endPort f c).vertex / 8 = k := by omega
+    rcases δ.flatProbe_end hρ hp hM f c with ⟨h1, -⟩ | ⟨-, π', hπ'⟩ | ⟨-, t', ht'⟩ |
+        ⟨h4, -⟩ | ⟨h4, -⟩ | ⟨h2, -⟩
+    · omega
+    · rw [hk8] at hπ'
+      exact .inl (δ.rayInjective f e₁ c c₁
+        ((rayPort_ext hv (hp.shape.uniq hπ' hqi)).trans he₁'.symm)).1
+    · rw [hk8] at ht'
+      exact .inr (δ.rayInjective f e₂ c (!c₂)
+        ((rayPort_ext hv (hp.shape.uniq ht' ht)).trans hE₂.symm)).1
+    · omega
+    · omega
+    · omega
+  have hat₃ : ∀ f c, (δ.map.endPort f c).vertex = w₃ → f = e₂ ∨ f = e₃ := by
+    intro f c hv
+    have hn : δ.map.vertex (δ.map.endPort f c).vertex = 4 := by rw [hv, hw₃]
+    rcases δ.flatProbe_end hρ hp hM f c with ⟨h1, -⟩ | ⟨h8, -⟩ | ⟨h8, -⟩ | ⟨-, hq⟩ | ⟨-, hq⟩ |
+        ⟨h2, -⟩
+    · omega
+    · omega
+    · omega
+    · exact .inl (δ.rayInjective f e₂ c c₂ ((rayPort_ext hv hq).trans he₂'.symm)).1
+    · exact .inr (δ.rayInjective f e₃ c (!c₃) ((rayPort_ext hv hq).trans hE₃.symm)).1
+    · omega
+  have hat₄ : ∀ f c, (δ.map.endPort f c).vertex = v₄ → f = e₃ := by
+    intro f c hv
+    have hn : δ.map.vertex (δ.map.endPort f c).vertex = 4 * j + 2 := by rw [hv, hv₄]
+    have hj4 : δ.map.vertex (δ.map.endPort f c).vertex / 4 = j := by omega
+    rcases δ.flatProbe_end hρ hp hM f c with ⟨h1, -⟩ | ⟨h8, -⟩ | ⟨h8, -⟩ | ⟨h4, -⟩ | ⟨h4, -⟩ |
+        ⟨-, u', hu'⟩
+    · omega
+    · omega
+    · omega
+    · omega
+    · omega
+    · rw [hj4] at hu'
+      exact (δ.rayInjective f e₃ c c₃
+        ((rayPort_ext hv (hM.shape.uniq hu' hqm)).trans he₃'.symm)).1
+  -- the four vertices are closed along every edge, so they are all
+  let P : Fin δ.graph.vertexCount → Prop := fun v => v = w₁ ∨ v = w₂ ∨ v = w₃ ∨ v = v₄
+  have hedge : ∀ f c, P (δ.map.endPort f c).vertex → f = e₁ ∨ f = e₂ ∨ f = e₃ := by
+    rintro f c (hv | hv | hv | hv)
+    · exact .inl (hat₁ f c hv)
+    · rcases hat₂ f c hv with h | h
+      · exact .inl h
+      · exact .inr (.inl h)
+    · rcases hat₃ f c hv with h | h
+      · exact .inr (.inl h)
+      · exact .inr (.inr h)
+    · exact .inr (.inr (hat₄ f c hv))
+  have hends : ∀ f c, f = e₁ ∨ f = e₂ ∨ f = e₃ → P (δ.map.endPort f c).vertex := by
+    rintro f c (rfl | rfl | rfl)
+    · cases c <;> cases c₁
+      · exact .inr (.inl (congrArg RayPort.vertex he₁'))
+      · exact .inl (congrArg RayPort.vertex hE₁)
+      · exact .inl (congrArg RayPort.vertex hE₁)
+      · exact .inr (.inl (congrArg RayPort.vertex he₁'))
+    · cases c <;> cases c₂
+      · exact .inr (.inr (.inl (congrArg RayPort.vertex he₂')))
+      · exact .inr (.inl (congrArg RayPort.vertex hE₂))
+      · exact .inr (.inl (congrArg RayPort.vertex hE₂))
+      · exact .inr (.inr (.inl (congrArg RayPort.vertex he₂')))
+    · cases c <;> cases c₃
+      · exact .inr (.inr (.inr (congrArg RayPort.vertex he₃')))
+      · exact .inr (.inr (.inl (congrArg RayPort.vertex hE₃)))
+      · exact .inr (.inr (.inl (congrArg RayPort.vertex hE₃)))
+      · exact .inr (.inr (.inr (congrArg RayPort.vertex he₃')))
+  have hall : ∀ v, P v := δ.connected.forall_of_closed P v₄ (.inr (.inr (.inr rfl))) fun f =>
+    ⟨fun hs => hends f true (hedge f false hs), fun ht => hends f false (hedge f true ht)⟩
+  exact ⟨w₁, w₂, w₃, e₁, e₂, e₃, !c₁, !c₂, !c₃, k, qi, qo, qm, π, t, u, hw₁, hk, hw₃, hqi, ht,
+    hqm, hE₁, by rw [Bool.not_not]; exact he₁', hE₂, by rw [Bool.not_not]; exact he₂', hE₃,
+    by rw [Bool.not_not]; exact he₃', hall, fun f => hedge f false (hall _)⟩
+
+end Structure
+
+end TranscendentalSyntax.MLL.CaseTyped
