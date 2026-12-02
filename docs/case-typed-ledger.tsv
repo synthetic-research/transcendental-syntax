@@ -4177,7 +4177,6 @@ CaseTyped.calToUnit	Experiments.CaseTyped.PairingCalibration	base	calibration	G1
 CaseTyped.composite_oneStar_projArrow	Experiments.CaseTyped.PairingCalibration	base	support	S0.exec	-	7327782545	proved
 CaseTyped.hasVar_calInj	Experiments.CaseTyped.PairingCalibration	base	support	L.encoding	-	-	proved
 CaseTyped.inT_calInj	Experiments.CaseTyped.PairingCalibration	base	support	S0.universe	S0.universe	-	proved
-CaseTyped.instanceSet_X_iff	Experiments.CaseTyped.PairingCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.instanceSet_pairXX_iff	Experiments.CaseTyped.PairingCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.isValue_calInj	Experiments.CaseTyped.PairingCalibration	base	support	S0.pres	S0.pres,S0.sorts	-	proved
 CaseTyped.not_pairStarRel_calSplit	Experiments.CaseTyped.PairingCalibration	base	calibration	G1.comp	S0.*	7230026267,7236434619,7238091634	proved

@@ -66,7 +66,7 @@ the operands' scoping. Nothing imports it.
     of it with `π₁` and every composite with `π₂` (`composite_oneStar_projArrow`) has the full
     square as its relation, so is not `≃_c` to it.
 - *The scoping regression of the review of #519* (item 1; `calPairing_sameVariables`): the pairing
-  of `f = [+i(⋆), −o(x)] : 1 → 2` (`calFreshGround`, `instanceSet_X_iff`) with itself, two operands
+  of `f = [+i(⋆), −o(x)] : 1 → 2` (`calFreshGround`) with itself, two operands
   with the same sites and the same variable. Under `HMGU` an `f × f` and a pairing execution exist;
   every pairing execution relates `⋆` to `pair(b, b')` for all values `b` and `b'` of `2` and to
   nothing else, `pair(inl ⋆, inr ⋆)` among them: the two copies of `x` are two variables.
@@ -135,7 +135,7 @@ and `calPairing_etaFails`, the regression `calPairing_sameVariables`, and
 `calSplitCtx`, `inT_calInj`, `subst_calInj`, `hasVar_calInj`, `isValue_calInj`,
 `calSplit_star_typed`, `arrowRel_calSplit`, `starJointRel_calSplitStar`, `calSplit_star`,
 `not_pairStarRel_calSplit`, `arrowRel_groundSplit_closed`, `rcShaped_groundSplit_closed`,
-`pairStarRel_groundSplit_iff`, `instanceSet_pairXX_iff`, `instanceSet_X_iff` and the data
+`pairStarRel_groundSplit_iff`, `instanceSet_pairXX_iff` and the data
 `calInlBranch`, `calInrBranch`, `calToUnit`, `calEtaTwoSwapped`, `calSharedPair` and
 `calFreshGround`.
 
@@ -151,8 +151,8 @@ and `calPairing_etaFails`, the regression `calPairing_sameVariables`, and
 - Support, proved: `calSplit_rayRef`, `occurs_calSplit`, `calSplit_apply`,
   `arrowRel_groundSplit_closed`, `rcShaped_groundSplit_closed`, `pairStarRel_groundSplit_iff` and
   `starJointRel_idArrow` (S0.sequent), `inT_calInj` (S0.universe), `subst_calInj` and
-  `hasVar_calInj` (L.encoding), `isValue_calInj`, `instanceSet_pairXX_iff` and
-  `instanceSet_X_iff` (S0.pres), and `composite_oneStar_projArrow` (S0.exec).
+  `hasVar_calInj` (L.encoding), `isValue_calInj` and `instanceSet_pairXX_iff` (S0.pres), and
+  `composite_oneStar_projArrow` (S0.exec).
 - Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.ProductPairing`, for the pairing (`ProdOf`, `PairingExecution`,
@@ -160,7 +160,8 @@ and `calPairing_etaFails`, the regression `calPairing_sameVariables`, and
 `pairing_caseArrow_arrowTyping`); through it `CaseTyped.ArrowCategory` (`arrowTyping`),
 `CaseTyped.LiteralCopyLaw` (`determinate_iff_outputs`) and the foundation (`Fixtures.stars`,
 `Fixtures.two`, `rcShaped_of_arrowShape`, `arrowSequent_iff_exhaustiveAt`,
-`exhaustiveAt_iff_arrowRel`), `CaseTyped.Realisation` (#495's `groundSplit`,
+`exhaustiveAt_iff_arrowRel`), `CaseTyped.Exactness` (`instanceSet_genericPoint_iff`, the instances
+of a variable, for the scoping regression's operand), `CaseTyped.Realisation` (#495's `groundSplit`,
 `rcShaped_groundSplit`, `arrowRel_groundSplit_iff`), `CaseTyped.Composition` (#503's
 `composite_perStarArrows`, `idArrow_apply`), `CaseTyped.Members` (D1-a,
 `rcShaped_of_arrowSequent`) and `CaseTyped.ProductExecutions` (`diagCtx`, and the projections
@@ -1458,27 +1459,6 @@ theorem calPairing_etaFails :
 
 /-! ### Scoping: operands with the same sites and the same variable names -/
 
-section FreshOutput
-
-variable {τ : CaseSort genSignature.Base}
-
-/-- **The instances of the variable `x : τ` are the values of `τ`** (support; ledger S0.pres), under
-the context `x : τ` (`diagCtx`). -/
-theorem instanceSet_X_iff (y : Term signature) :
-    InstanceSet genSignature (diagCtx τ) X y ↔ IsValue genSignature τ y := by
-  constructor
-  · rintro ⟨θ, hθ, rfl⟩
-    exact hθ 0 τ rfl
-  · intro hy
-    refine ⟨fun _ => y, fun x s hx => ?_, rfl⟩
-    by_cases hx0 : x = 0
-    · rw [hx0] at hx
-      cases hx
-      exact hy
-    · simp [diagCtx, hx0] at hx
-
-end FreshOutput
-
 /-- **The arrow `[+i(⋆), −o(x)]`**, `x` fresh, at `1 → 2` (calibration; ledger G1.comp): #495's
 ground split of the one value of `1`, with the output a variable. An R_c-shaped member relating
 `⋆` to both values of `2`: not a function. -/
@@ -1524,7 +1504,8 @@ theorem calPairing_sameVariables :
       (rootSite 0) (rootSite 1) calFreshGround x y ↔
       x = unitTerm ∧ IsValue genSignature Fixtures.two y := fun x y => by
     rw [calFreshGround, arrowRel_groundSplit_iff h0 h1 hdom, List.mem_singleton]
-    exact and_congr_right fun _ => instanceSet_X_iff y
+    exact and_congr_right fun _ =>
+      instanceSet_genericPoint_iff (τ := Fixtures.two) (sortInhabited_gen _) y
   have hrel : ∀ P, PairingExecution 0 calFreshGround calFreshGround P → ∀ x y,
       ArrowRel genSignature (arrowLocation (arrowTyping .one (.prod Fixtures.two Fixtures.two)) 0 1)
           (rootSite 0) (rootSite 1) P x y ↔
