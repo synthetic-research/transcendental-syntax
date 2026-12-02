@@ -473,11 +473,11 @@ theorem exhaustiveAt_contextSpecialization (hg : κ g = some G) (ha : κ a = som
 HD4e, l. 31: "Its relation is exactly ∃y R_p(γ,y)∧R_M(y,z)"), for a case-defined `p` at `Γ → A`, a
 candidate `M` at `A → B` with the arrow shape star by star and `ContextOK p M`. The ground split
 relates `γ` to `z` iff `γ` is a closed value of `Γ` and `z` an instance of `t_{k,y}`
-(`arrowRel_groundSplit_iff`), iff `(y, z)` is realised by star `k` (`specializedOutput_instanceSet`),
-iff `(y, z)` is in `R_M`, star `k` being the one star that admits `y` (`ContextOK`,
-`arrowRel_iff_starJointRel_of_unique`); and `y` is the one value that `p` relates to `γ`
-(`caseArrow_functional`). No split disjointness of `M`, no typing of `M` beyond its admitting stars,
-and no finite support of `M`: the ground split is indexed by `V_Γ`. -/
+(`arrowRel_groundSplit_iff`), iff `(y, z)` is realised by star `k`
+(`specializedOutput_instanceSet`), iff `(y, z)` is in `R_M`, star `k` being the one star that
+admits `y` (`ContextOK`, `arrowRel_iff_starJointRel_of_unique`); and `y` is the one value that `p`
+relates to `γ` (`caseArrow_functional`). No split disjointness of `M`, no typing of `M` beyond its
+admitting stars, and no finite support of `M`: the ground split is indexed by `V_Γ`. -/
 theorem arrowRel_contextSpecialization_iff (hg : κ g = some G) (ha : κ a = some A)
     (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
     (hok : ContextOK κ g a b p M) (hu : IsContextSpecialization κ g a b G p M Δ u)
@@ -530,7 +530,8 @@ construction and removed by the normal form. -/
 theorem caseArrow_freshNormal_contextSpecialization (hg : κ g = some G) (ha : κ a = some A)
     (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
     (hok : ContextOK κ g a b p M) (hu : IsContextSpecialization κ g a b G p M Δ u)
-    (hfun : ∀ γ y z z', ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+    (hfun : ∀ γ y z z',
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
       ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z →
       ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z' → z = z') :
     CaseArrow κ g b (freshNormal (rootSite 1) B (groundSplit (genValues G) u)) ∧
@@ -671,7 +672,8 @@ theorem contextSpecialization (hg : κ g = some G) (ha : κ a = some A) (hb : κ
   obtain ⟨Δ, u, hu⟩ := exists_isContextSpecialization hg ha hp hM hok
   exact ⟨Δ, u, hu, ⟨0, occurs_groundSplit.mpr (List.length_pos_iff.mpr
       (List.ne_nil_of_mem (mem_genValues_iff.mpr (isValue_genValue G))))⟩,
-    rcShaped_contextSpecialization hg ha hb hM hu, exhaustiveAt_contextSpecialization hg ha hb hM hu,
+    rcShaped_contextSpecialization hg ha hb hM hu,
+    exhaustiveAt_contextSpecialization hg ha hb hM hu,
     arrowSequent_contextSpecialization hg ha hb hM hu,
     arrowRel_contextSpecialization_iff hg ha hb hp hM hok hu,
     caseArrow_freshNormal_contextSpecialization hg ha hb hp hM hok hu⟩

@@ -1,0 +1,181 @@
+import Experiments.CaseTyped.ContextSpecialization
+import Experiments.CaseTyped.ContextCalibration
+
+/-!
+# R_c⁺: a calibration of `ContextOK` and of the specialization (HD4c, HD4d, HD4e)
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the calibration of
+`CaseTyped.ContextSpecialization`: the fixtures of the H-track's HD4 record
+(issuecomment-7327782545) for HD4c's `ContextOK` and HD4e's specialization.
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+/-! ## Ground splits with one closed output -/
+
+section ClosedOutput
+
+/-- **The relation of a ground split whose outputs are one closed term** (support; ledger
+S0.sequent): an input that a star admits, with that term. -/
+theorem arrowRel_groundSplit_closedOutput_iff {S : SortSignature} {L : Location S}
+    {dom : List (Term signature)} {w : Term signature} (hw : Term.Ground w) {y z : Term signature} :
+    ArrowRel S L (rootSite 0) (rootSite 1) (groundSplit dom fun _ => w) y z ↔
+      (∃ k, AdmitsInput S L (rootSite 0) (groundSplit dom fun _ => w) y k) ∧ z = w := by
+  constructor
+  · intro h
+    refine ⟨exists_admitsInput_of_arrowRel h, ?_⟩
+    obtain ⟨k, s, Γ, hs, -, p, q, π, t, -, hq, σ, -, -, rfl⟩ := h
+    obtain ⟨c, -, rfl⟩ := groundSplit_eq_some.mp hs
+    have ht : t = w := by
+      revert hq
+      show (if q.val = 0 then _ else _) = _ → _
+      split
+      · intro e
+        exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+      · intro e
+        exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+    rw [ht, LocalisedStellar.subst_eq_self_of_ground hw]
+  · rintro ⟨⟨k, s, Γ, p, π, hs, hΓ, hp, σ, hσ, hπ⟩, rfl⟩
+    obtain ⟨c, -, rfl⟩ := groundSplit_eq_some.mp hs
+    exact ⟨k, _, Γ, hs, hΓ, p, ⟨1, Nat.one_lt_two⟩, π, z, hp, rfl, σ, hσ, hπ,
+      LocalisedStellar.subst_eq_self_of_ground hw σ⟩
+
+end ClosedOutput
+
+/-! ## HD3d's constant `f = a` at `1 → 2` -/
+
+/-- **HD3d's `f`, the constant `a` at `1 → 2`** (calibration; ledger G1.rel; HD3d,
+issuecomment-7327598315: "f:1→2 is the constant a"; HD4c, issuecomment-7327782545, l. 19: "Use f
+constant a from HD3"): the ground split `[+i(⋆), −o(inl ⋆)]`. #501 defines the same constellation,
+as `calConstInl`; #501 is not on this branch, so this is a duplicate under another name, to be
+merged into one at integration. -/
+def ctxConstInl : RawConstellation signature :=
+  groundSplit [unitTerm] fun _ => inlTerm unitTerm
+
+section ConstInl
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+
+/-- **The guard and output of `f` are values** (support; ledger S0.pres): `⋆` and `inl ⋆`. -/
+theorem ctxConstInl_dom :
+    ∀ c ∈ [unitTerm], IsValue genSignature .one c ∧
+      InT genSignature ((fun _ _ => none : Term signature → SortCtx genSignature) c) Fixtures.two
+        (inlTerm unitTerm) := fun c hc => by
+  rw [List.mem_singleton.mp hc]
+  exact ⟨.unit, isValue_iff_inT_none.mp (.inl .unit)⟩
+
+/-- **The relation of `f` sends `⋆` to `inl ⋆`, and nothing else** (calibration; ledger G1.rel;
+HD3d) (`arrowRel_groundSplit_iff`). -/
+theorem ctxConstInl_arrowRel (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
+    (x y : Term signature) :
+    ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl x y ↔
+      x = unitTerm ∧ y = inlTerm unitTerm := by
+  unfold ctxConstInl
+  rw [arrowRel_groundSplit_iff hg ha ctxConstInl_dom, List.mem_singleton,
+    instanceSet_value_iff (τ := Fixtures.two) (.inl .unit)]
+
+/-- **`f` is a case-defined arrow** (calibration; ledger G1.rel; HD3d: "All three are nonempty
+RcShaped exhaustive members"): a ground split of closed stars, so R_c-shaped
+(`rcShaped_groundSplit`), determinate, having no variable, and exhaustive, so a member (IC6 on
+R_c-shaped arrows). -/
+theorem ctxConstInl_caseArrow (hg : κ g = some .one) (ha : κ a = some Fixtures.two) :
+    CaseArrow κ g a ctxConstInl := by
+  have hrc : RcShaped κ (arrowPlacement g a) ctxConstInl :=
+    rcShaped_groundSplit hg ha (List.cons_ne_nil _ _)
+      (List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩) ctxConstInl_dom
+  have hdet : Determinate (arrowLocation κ g a) (arrowPlacement g a) ctxConstInl := by
+    intro k s hs Γ _ y τ j _ hy
+    exfalso
+    obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+    have hcd := ctxConstInl_dom c (List.mem_of_getElem? hc)
+    revert hy
+    show (if j.val = 0 then _ else _ : Term signature).HasVar y → False
+    split
+    · rintro ⟨_, h⟩
+      exact Term.ground_iff_forall_not_hasVar.mp (ground_of_isValue hcd.1) y h
+    · rintro ⟨_, h⟩
+      exact Term.ground_iff_forall_not_hasVar.mp
+        (ground_of_isValue (isValue_iff_inT_none.mpr hcd.2)) y h
+  refine ⟨⟨hrc, hdet⟩, (arrowSequent_iff_exhaustiveAt hg ha hrc).mpr
+    (exhaustiveAt_iff_admitsInput.mpr fun c hc => ?_)⟩
+  obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp (mem_genValues_iff.mpr hc : c ∈ genValues .one)
+  exact ⟨k, (admitsInput_groundSplit_iff hg ha ctxConstInl_dom).mpr hk⟩
+
+end ConstInl
+
+/-! ## HD4c: `ContextOK` separates what raw `≃_c` identifies -/
+
+section Separation
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+
+/-- **HD4c's fixture: `ContextOK f M_b` but not `ContextOK f M_a`, though `M_b ≃_c M_a`**
+(calibration; ledger G1.rel; HD4c, issuecomment-7327782545, l. 19: "Use f constant a from HD3:
+ContextOK(f,M), not ContextOK(f,M'); neither globally valid. This is a meaningful distinction
+invisible to raw EquivC"). `f`, the constant `a` at `1 → 2`, is a case-defined arrow, and it reaches
+`a = inl ⋆` alone. At `a`, star `0` of `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`) alone admits
+the input, and stars `0` and `1` of `M_a = {a → ⋆, a → ⋆, b → ⋆}` (`ctxRepeatA`)
+(`ctxRepeat_admits`). Neither has well-shaped splits, so each fails every test, and they are `≃_c`
+(`ctxRepeat_equivC`, #502). So `ContextOK f` does not descend to the raw `≃_c` quotient. -/
+theorem contextOK_ctxRepeat (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
+    (hb : κ b = some .one) :
+    CaseArrow κ g a ctxConstInl ∧ ContextOK κ g a b ctxConstInl ctxRepeatB ∧
+      ¬ ContextOK κ g a b ctxConstInl ctxRepeatA ∧
+      (∀ T, ¬ PSh (arrowLocation κ a b) ctxRepeatB T) ∧
+      (∀ T, ¬ PSh (arrowLocation κ a b) ctxRepeatA T) ∧
+      EquivC (arrowLocation κ a b) ctxRepeatB ctxRepeatA := by
+  have hrel := ctxConstInl_arrowRel hg ha
+  obtain ⟨hB, hA, heq⟩ := ctxRepeat_equivC (b := b) ha
+  refine ⟨ctxConstInl_caseArrow hg ha, fun γ y h => ?_, fun h => ?_, hB, hA, heq⟩
+  · obtain ⟨-, rfl⟩ := (hrel γ y).mp h
+    exact ⟨0, (ctxRepeat_admits ha hb 0).1.mpr rfl,
+      fun k' hk' => (ctxRepeat_admits ha hb k').1.mp hk'⟩
+  · obtain ⟨k, -, huniq⟩ := h unitTerm (inlTerm unitTerm) ((hrel _ _).mpr ⟨rfl, rfl⟩)
+    have h0 := huniq 0 ((ctxRepeat_admits ha hb 0).2.1.mpr (.inl rfl))
+    have h1 := huniq 1 ((ctxRepeat_admits ha hb 1).2.1.mpr (.inr rfl))
+    exact absurd (h0.trans h1.symm) (by decide)
+
+/-- **The same, read by anchored classes** (calibration; ledger G1.rel; HD4c: "A_M(p(γ)) is a
+singleton"; `contextOK_iff_anchoredClassCount`): at the one input that `f` reaches, `M_b` has one
+anchored diagram class and `M_a` two (`ctxRepeat_anchoredCounts`). -/
+theorem contextOK_ctxRepeat_anchoredClassCount (hg : κ g = some .one)
+    (ha : κ a = some Fixtures.two) (hb : κ b = some .one) :
+    (∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl γ y →
+        AnchoredClassCount (arrowLocation κ a b) (rootSite 0) ctxRepeatB y 1) ∧
+      ¬ ∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl γ
+        y → AnchoredClassCount (arrowLocation κ a b) (rootSite 0) ctxRepeatA y 1 := by
+  obtain ⟨-, hB, hA, -⟩ := contextOK_ctxRepeat hg ha hb
+  have hTB : Typed genSignature (arrowLocation κ a b) ctxRepeatB :=
+    typed_groundSplit_two_one ha hb (by simp)
+  have hTA : Typed genSignature (arrowLocation κ a b) ctxRepeatA :=
+    typed_groundSplit_two_one ha hb (by simp)
+  exact ⟨(contextOK_iff_anchoredClassCount SortOracle.gen hg ha arrowShape_groundSplit hTB).mp hB,
+    fun h => hA ((contextOK_iff_anchoredClassCount SortOracle.gen hg ha arrowShape_groundSplit
+      hTA).mpr h)⟩
+
+/-- **HD4d's overlapping member is `ContextOK` along the anti-diagonal, though ill-split**
+(calibration; ledger G1.rel; HD4d, issuecomment-7327782545, l. 27: "Both branches are live; each
+reachable point matches exactly one, yet the guards overlap at (a,a), which is unreachable"): the
+anti-diagonal `p : 2 → 2 × 2` (`ctxAntiDiag`) is a case-defined arrow; at its value `pair(a, b)`
+exactly star `0` of `M` (`ctxOverlap`) admits the input, and at `pair(b, a)` exactly star `1`
+(`ctxOverlap_live`); and `M`'s splits are not well-shaped, so it is not R_c-shaped
+(`not_rcShaped_ctxOverlap`). -/
+theorem contextOK_ctxOverlap (hg : κ g = some Fixtures.two) (ha : κ a = some Fixtures.twoTwo)
+    (hb : κ b = some .one) :
+    CaseArrow κ g a ctxAntiDiag ∧ ContextOK κ g a b ctxAntiDiag ctxOverlap ∧
+      ¬ SplitsWellShaped (arrowLocation κ a b) ctxOverlap ∧
+      ¬ RcShaped κ (arrowPlacement a b) ctxOverlap := by
+  obtain ⟨hab, hba, -⟩ := ctxOverlap_live hg ha hb
+  obtain ⟨hns, hnrc, -⟩ := not_rcShaped_ctxOverlap ha hb
+  refine ⟨ctxAntiDiag_caseArrow hg ha, fun γ y h => ?_, hns, hnrc⟩
+  rcases (ctxAntiDiag_arrowRel hg ha γ y).mp h with ⟨-, rfl⟩ | ⟨-, rfl⟩
+  · exact ⟨0, (hab 0).mpr rfl, fun k' hk' => (hab k').mp hk'⟩
+  · exact ⟨1, (hba 1).mpr rfl, fun k' hk' => (hba k').mp hk'⟩
+
+end Separation
+
+end TranscendentalSyntax.MLL.CaseTyped
