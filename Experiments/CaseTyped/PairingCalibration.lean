@@ -34,6 +34,8 @@ section Splits
 
 variable {b₀ b₁ : Bool}
 
+/-- **The rays of a split** (support; ledger S0.sequent): `+i(inl(x))`, `−o(calInj b₀ x)`,
+`+i(inr(x))` and `−o(calInj b₁ x)`, at stars `0` and `1`. -/
 theorem calSplit_rayRef {k p : Nat} {x : Term signature}
     (h : (calSplit b₀ b₁).rayRef k p = some x) :
     (k = 0 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) (inlTerm X)) ∨
@@ -52,6 +54,7 @@ theorem calSplit_rayRef {k p : Nat} {x : Term signature}
   | k + 2, p, h => exact absurd h (by simp [calSplit, Fixtures.stars,
       RawConstellation.ofList, RawConstellation.rayRef])
 
+/-- **A split has the stars `0` and `1`** (support; ledger S0.sequent). -/
 theorem occurs_calSplit {k : Nat} (hk : Occurs (calSplit b₀ b₁) k) : k = 0 ∨ k = 1 := by
   match k, hk with
   | 0, _ => exact .inl rfl
@@ -59,6 +62,7 @@ theorem occurs_calSplit {k : Nat} (hk : Occurs (calSplit b₀ b₁) k) : k = 0 �
   | k + 2, hk => exact absurd hk (by simp [Occurs, calSplit, Fixtures.stars,
       RawConstellation.ofList])
 
+/-- **The two stars of a split** (support; ledger S0.sequent). -/
 theorem calSplit_apply {k : Nat} {s : RawStar signature} (h : calSplit b₀ b₁ k = some s) :
     (k = 0 ∧ s = listStar [LocalisedStellar.siteRay true (rootSite 0) (inlTerm X),
         LocalisedStellar.siteRay false (rootSite 1) (calInj b₀ X)]) ∨
@@ -72,21 +76,25 @@ theorem calSplit_apply {k : Nat} {s : RawStar signature} (h : calSplit b₀ b₁
 /-- **The context of a split's star** (calibration; ledger G1.comp): `x : 1`. -/
 def calSplitCtx : SortCtx genSignature := fun n => if n = 0 then some .one else none
 
+/-- **`calInj b x` is a term of `2` in the context `x : 1`** (support; ledger S0.universe). -/
 theorem inT_calInj (b : Bool) : InT genSignature calSplitCtx Fixtures.two (calInj b X) := by
   cases b
   · exact .inl (.var ⟨rfl, sortInhabited_gen _⟩)
   · exact .inr (.var ⟨rfl, sortInhabited_gen _⟩)
 
+/-- **Substitution commutes with `calInj`** (support; ledger L.encoding). -/
 theorem subst_calInj (b : Bool) (σ : Nat → Term signature) (u : Term signature) :
     Term.subst σ (calInj b u) = calInj b (Term.subst σ u) := by
   cases b <;> rfl
 
+/-- **The variables of `calInj b u` are those of `u`** (support; ledger L.encoding). -/
 theorem hasVar_calInj {b : Bool} {u : Term signature} {x : Nat} :
     (calInj b u).HasVar x ↔ u.HasVar x := by
   cases b
   · exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨⟨0, lt_arity_of_six_le (GenCtor.six_le_symbol .inl)⟩, h⟩⟩
   · exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨⟨0, lt_arity_of_six_le (GenCtor.six_le_symbol .inr)⟩, h⟩⟩
 
+/-- **`inl(⋆)` and `inr(⋆)` are values of `2`** (support; ledger S0.pres). -/
 theorem isValue_calInj (b : Bool) : IsValue genSignature Fixtures.two (calInj b unitTerm) := by
   cases b
   · exact .inl .unit
@@ -163,18 +171,21 @@ theorem arrowRel_calSplit (x y : Term signature) :
         exact .unit
       · simp [calSplitCtx, h0] at hn
     rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact ⟨0, _, calSplitCtx, rfl, calSplit_star_typed _ _ (.inl (.var ⟨rfl, sortInhabited_gen _⟩))
-        (inT_calInj b₀), ⟨0, by simp [listStar]⟩, ⟨1, by simp [listStar]⟩, _, _, rfl, rfl,
+    · exact ⟨0, _, calSplitCtx, rfl,
+        calSplit_star_typed _ _ (.inl (.var ⟨rfl, sortInhabited_gen _⟩)) (inT_calInj b₀),
+        ⟨0, by simp [listStar]⟩, ⟨1, by simp [listStar]⟩, _, _, rfl, rfl,
         fun _ => unitTerm, hσ, rfl, by rw [subst_calInj]; rfl⟩
-    · exact ⟨1, _, calSplitCtx, rfl, calSplit_star_typed _ _ (.inr (.var ⟨rfl, sortInhabited_gen _⟩))
-        (inT_calInj b₁), ⟨0, by simp [listStar]⟩, ⟨1, by simp [listStar]⟩, _, _, rfl, rfl,
+    · exact ⟨1, _, calSplitCtx, rfl,
+        calSplit_star_typed _ _ (.inr (.var ⟨rfl, sortInhabited_gen _⟩)) (inT_calInj b₁),
+        ⟨0, by simp [listStar]⟩, ⟨1, by simp [listStar]⟩, _, _, rfl, rfl,
         fun _ => unitTerm, hσ, rfl, by rw [subst_calInj]; rfl⟩
 
 /-- **A split is a case-defined arrow `2 → 2`** (calibration; ledger G1.comp): arrow-shaped,
 typed, with the disjoint guards `inl(x)` and `inr(x)` (`rcShaped_of_arrowShape`), determinate,
 its one variable in both payloads (`determinate_iff_outputs`), and exhaustive, so a member (IC6 on
 R_c-shaped arrows). -/
-theorem calSplit_caseArrow : CaseArrow (arrowTyping Fixtures.two Fixtures.two) 0 1 (calSplit b₀ b₁) := by
+theorem calSplit_caseArrow :
+    CaseArrow (arrowTyping Fixtures.two Fixtures.two) 0 1 (calSplit b₀ b₁) := by
   have hshape : ArrowShape (rootSite 0) (rootSite 1) (calSplit b₀ b₁) :=
     ⟨fun {k p c ℓ u} h => by
         rcases calSplit_rayRef h with ⟨-, -, e⟩ | ⟨-, -, e⟩ | ⟨-, -, e⟩ | ⟨-, -, e⟩ <;>
@@ -337,9 +348,10 @@ theorem not_pairStarRel_calSplit {b₀ b₁ b₀' b₁' : Bool} {k l : Nat} {s�
 
 /-- **The smallest nontrivial pairing of independently supplied arrows, `⟨id, swap⟩ : 2 → 2 × 2`:
 existence, four occurrences of `f × g`, two of every pairing execution, and their relations**
-(calibration; ledger G1.comp; the review of #511, item 6; the brief's regression), with
-`f = calSplit false true`, the identity by cases (`calSplitIdentity`), and `g = calSplit true false`,
-the swap by cases, two case-defined arrows `2 → 2` with the same guards `inl(x)` and `inr(x)`.
+(calibration; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #511,
+item 6; R7's brief), with `f = calSplit false true`, the identity by cases (`calSplitIdentity`),
+and `g = calSplit true false`, the swap by cases, two case-defined arrows `2 → 2` with the same
+guards `inl(x)` and `inr(x)`.
 - *Existence*, with principal unifiers: an `f × g` and a pairing execution
   (`exists_pairingExecution`).
 - *Four occurrences of every `f × g`*, with no `HMGU`: one for each ordered pair of the two stars of

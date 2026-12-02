@@ -160,13 +160,13 @@ theorem valuePair_bijective :
 namespace CaseHom
 
 /-- **The comparison sends `π₁` to the first cartesian projection** (generated; ledger G1.cmor,
-given S0.*): `π₁`'s function sends `pair(b, c)` to `b` (`arrowRel_projArrow`). -/
+given S0.* and S1.syntax): `π₁`'s function sends `pair(b, c)` to `b` (`arrowRel_projArrow`). -/
 theorem toFun_fst (b : ValueSet B) (c : ValueSet C) : toFun (fst B C) (valuePair b c) = b :=
   ((CaseArrowRep.fst B C).toFun_eq_iff (valuePair b c) b).mpr
     ((arrowRel_projArrow (C := C) false _ _).mpr ⟨b.1, c.1, rfl, b.2, c.2, rfl⟩)
 
 /-- **The comparison sends `π₂` to the second cartesian projection** (generated; ledger G1.cmor,
-given S0.*). -/
+given S0.* and S1.syntax). -/
 theorem toFun_snd (b : ValueSet B) (c : ValueSet C) : toFun (snd B C) (valuePair b c) = c :=
   ((CaseArrowRep.snd B C).toFun_eq_iff (valuePair b c) c).mpr
     ((arrowRel_projArrow (B := B) true _ _).mpr ⟨b.1, c.1, rfl, b.2, c.2, rfl⟩)
@@ -182,7 +182,7 @@ theorem toFun_pair (hMGU : HMGU) (f : CaseHom A B) (g : CaseHom A C) (x : ValueS
       ⟨_, _, rfl, f.arrowRel_toFun x, g.arrowRel_toFun x⟩)
 
 /-- **A value of `B × C` is the pair of its projections' values** (support; ledger G1.cmor, given
-S0.*): through `valuePair`'s surjectivity and `toFun_fst`, `toFun_snd`. -/
+S0.* and S1.syntax): through `valuePair`'s surjectivity and `toFun_fst`, `toFun_snd`. -/
 theorem valuePair_toFun_fst_snd (v : ValueSet (.prod B C)) :
     valuePair (toFun (fst B C) v) (toFun (snd B C) v) = v := by
   obtain ⟨⟨b, c⟩, rfl⟩ := valuePair_bijective.2 v
@@ -192,8 +192,8 @@ theorem valuePair_toFun_fst_snd (v : ValueSet (.prod B C)) :
 end CaseHom
 
 /-- **The independent check: `B × C` is a product, through FinSet** (generated; ledger G1.cmor,
-given S0.*, S1.wire and L.hMGU; the review of #511, item 6: "FinSet is an independent reference,
-not a substitute for operational pairing"): the same universal property as
+given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #511, item 6: "FinSet is an independent
+reference, not a substitute for operational pairing"): the same universal property as
 `caseArrowCategory_isProd`, derived without the pairing by execution, from FinSet's cartesian
 product through #498's comparison: it keeps composition (`CaseHom.toFun_comp`), is faithful
 (`CaseHom.toFun_injective`) and full (`CaseHom.toFun_surjective`), and sends `B × C` and its

@@ -659,8 +659,7 @@ finite, with well-shaped splits, every execution has the joint shape with the in
 the output `(1, [])`, is typed at the arrows' location of `⊢ A^⊥, τ` with finite support, has
 well-shaped splits (two of its stars realising one input meet `F` at one star, by `F`'s splits),
 and `(x, w)` is in its relation exactly when `x` is a value of `A` and `(pair(x, x), w)` is in
-`F`'s. It has a star when some pair `(pair(c₀, c₀), w₀)` is in `F`'s relation
-(`pairingCut_occurs`). -/
+`F`'s. -/
 theorem pairingCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
     (hA : κ a = some A) (hτ : κ b = some τ) (hJ : JointShape (rootSite 5) [rootSite 1] F)
     (hU : UniverseOne (prodOfLoc A τ) F) (hsp : SplitsWellShaped (prodOfLoc A τ) F)
@@ -1617,15 +1616,18 @@ end Closure
 
 /-! ## The projections as case-defined arrows -/
 
-/-- **The projection `π_j` from `B × C`, as an arrow at the arrows' placement** (supplied; ledger
+/-- **The projection `π_j` from `B × C`, as an arrow at the arrows' placement** (support; ledger
 S1.syntax; TFb record 7230026267 §2, l. 59): `[+(0)(pair(x, y)), −(1)(x)]` for `j = false`, `π₁`,
-and `[+(0)(pair(x, y)), −(1)(y)]` for `j = true`, `π₂` (`projArrow_false`, `projArrow_true`):
-`projFirstStar` and `projSecondStar` from `(0, [])` to `(1, [])`, where `M_c^gen`'s arrows sit. -/
+and `[+(0)(pair(x, y)), −(1)(y)]` for `j = true`, `π₂` (`projArrow_false`, `projArrow_true`): the
+supplied `projFirstStar` and `projSecondStar` from `(0, [])` to `(1, [])`, where `M_c^gen`'s
+arrows sit, indexed by `j` as `projHub` indexes them at the hub's sites. No new syntax. -/
 def projArrow (j : Bool) : RawConstellation signature :=
   twoRayStar (rootSite 0) (pairTerm X (.var 1)) (rootSite 1) (.var j.toNat)
 
+/-- **`π₁` is the supplied `projFirstStar`** (support; ledger S1.syntax), by definition. -/
 theorem projArrow_false : projArrow false = projFirstStar (rootSite 0) (rootSite 1) := rfl
 
+/-- **`π₂` is the supplied `projSecondStar`** (support; ledger S1.syntax), by definition. -/
 theorem projArrow_true : projArrow true = projSecondStar (rootSite 0) (rootSite 1) := rfl
 
 /-- **The factor that `π_j` reads** (support; ledger S0.sorts): `B` for `j = false`, `C` for
@@ -1641,6 +1643,7 @@ variable {B C : CaseSort genSignature.Base}
 def projArrowCtx (B C : CaseSort genSignature.Base) : SortCtx genSignature :=
   fun y => if y = 0 then some B else if y = 1 then some C else none
 
+/-- **A projection has one star** (support; ledger S1.syntax): `[+(0)(pair(x, y)), −(1)(x_j)]`. -/
 theorem projArrow_apply {j : Bool} {k : Nat} {s : RawStar signature} (h : projArrow j k = some s) :
     k = 0 ∧ s = listStar [LocalisedStellar.siteRay true (rootSite 0) (pairTerm X (.var 1)),
       LocalisedStellar.siteRay false (rootSite 1) (.var j.toNat)] := by
@@ -1709,9 +1712,9 @@ theorem arrowRel_projArrow (j : Bool) (x y : Term signature) :
     · cases j <;> rfl
 
 /-- **The projection `π_j` is a case-defined arrow `B × C → B` or `→ C`** (generated; ledger
-G1.comp, given S0.*): one star, R_c-shaped (`rcShaped_of_arrowShape`), determinate, its output
-variable occurring in `pair(x, y)`, and exhaustive, every value of `B × C` being a pair of values
-(`isValue_prod_inv`), so a member (IC6 on R_c-shaped arrows). -/
+G1.comp, given S0.* and S1.syntax): one star, R_c-shaped (`rcShaped_of_arrowShape`),
+determinate, its output variable occurring in `pair(x, y)`, and exhaustive, every value of `B × C`
+being a pair of values (`isValue_prod_inv`), so a member (IC6 on R_c-shaped arrows). -/
 theorem caseArrow_projArrow (j : Bool) :
     CaseArrow (arrowTyping (.prod B C) (projSort j B C)) 0 1 (projArrow j) := by
   have hoccurs : ∀ {k}, Occurs (projArrow j) k → k = 0 := fun hk => twoRayStar_isSome hk
@@ -1826,13 +1829,14 @@ theorem exists_pairingExecution (hMGU : HMGU) (hf : CaseArrow (arrowTyping A B) 
     hf.1.toRcShaped (exists_occurs_of_rcShaped hf.1.toRcShaped) rfl rfl hg.1.toRcShaped
     (exists_occurs_of_rcShaped hg.1.toRcShaped)
 
-/-- **The projections are case-defined arrows, with their relations, at the fixed typing**
-(support; ledger S0.sequent): `caseArrow_projArrow` and `arrowRel_projArrow` with `projSort`
-read off. -/
+/-- **`π₁` is a case-defined arrow `B × C → B`** (support; ledger G1.comp):
+`caseArrow_projArrow` with `projSort` read off. -/
 theorem caseArrow_projArrow_false :
     CaseArrow (arrowTyping (.prod B C) B) 0 1 (projArrow false) :=
   caseArrow_projArrow (C := C) false
 
+/-- **`π₂` is a case-defined arrow `B × C → C`** (support; ledger G1.comp):
+`caseArrow_projArrow` with `projSort` read off. -/
 theorem caseArrow_projArrow_true :
     CaseArrow (arrowTyping (.prod B C) C) 0 1 (projArrow true) :=
   caseArrow_projArrow (B := B) true
