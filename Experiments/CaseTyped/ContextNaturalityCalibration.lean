@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.ContextNaturality
+import Experiments.CaseTyped.ContextProbe
 import Experiments.CaseTyped.ContextCompositionCalibration
 
 /-!
@@ -374,5 +375,47 @@ theorem contextOK_illTyped (ha : κ a = some .one) (hb : κ b = some Fixtures.tw
     ⟨σ₀, σ₁, hπ₀.trans hπ₁.symm⟩
 
 end IllTyped
+
+/-! ## The flat probe on #502's repeated branches -/
+
+section FlatProbe
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **The flat probe tells apart what raw `≃_c` identifies** (calibration; ledger G1.rel; HD4c,
+l. 21, and l. 19: "Use f constant a from HD3: ContextOK(f,M), not ContextOK(f,M')"; the review of
+#510, P0 and its B1.5 remark): at `1 → 2 → 1`, for the constant `f = inl ⋆` (`ctxConstInl`) and
+`M_a = {a → ⋆, a → ⋆, b → ⋆}`, `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatA`, `ctxRepeatB`), which
+are `≃_c` (#502), the flat probe at the one closed input `⋆` has two classes of complete paths for
+`M_a` and one for `M_b`, for any relocations of the composite
+(`flatAnchoredClassCount_iff_classCount`): an interaction observation, read on one diagram of
+`γ`, `f`, the wire and `M`, that separates them, as `ContextOK` does
+(`contextOK_iff_flatAnchoredClassCount`). -/
+theorem flatProbe_ctxRepeat (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
+    (hb : κ b = some .one) (hρ : CompositeRelocations ρ₀ ρ₁) :
+    EquivC (arrowLocation κ a b) ctxRepeatB ctxRepeatA ∧
+      FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ ctxConstInl ctxRepeatA unitTerm 2 ∧
+      FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ ctxConstInl ctxRepeatB unitTerm 1 ∧
+      ¬ ContextOK κ g a b ctxConstInl ctxRepeatA ∧ ContextOK κ g a b ctxConstInl ctxRepeatB := by
+  obtain ⟨hcase, hokB, hnokA, -, -, heq⟩ := contextOK_ctxRepeat hg ha hb
+  have hpy : ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl
+      unitTerm (inlTerm unitTerm) := (ctxConstInl_arrowRel hg ha _ _).mpr ⟨rfl, rfl⟩
+  have hA : PerStarArrow κ a b ctxRepeatA :=
+    groundSplit_two_one_perStarArrow ha hb (l := [inlTerm unitTerm, inlTerm unitTerm,
+      inrTerm unitTerm]) (by simp)
+  have hB : PerStarArrow κ a b ctxRepeatB :=
+    groundSplit_two_one_perStarArrow ha hb (l := [inlTerm unitTerm, inrTerm unitTerm,
+      inrTerm unitTerm]) (by simp)
+  refine ⟨heq, (flatAnchoredClassCount_iff_classCount hg ha hb hρ hcase hA hpy 2).mpr ?_,
+    (flatAnchoredClassCount_iff_classCount hg ha hb hρ hcase hB hpy 1).mpr ?_, hnokA, hokB⟩
+  · exact classCount_eq_length (ks := [0, 1]) (by decide) fun k => by
+      rw [(ctxRepeat_admits ha hb k).2.1]
+      simp
+  · exact classCount_eq_length (ks := [0]) (by decide) fun k => by
+      rw [(ctxRepeat_admits ha hb k).1]
+      simp
+
+end FlatProbe
 
 end TranscendentalSyntax.MLL.CaseTyped
