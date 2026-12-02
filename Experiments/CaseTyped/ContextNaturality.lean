@@ -202,4 +202,391 @@ theorem composite_naturality_equivC (hd : κ d = some D) (hg : κ g = some G) (h
 
 end Naturality
 
+/-! ## Invariance under the context's representative -/
+
+section Invariance
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p p' M : RawConstellation signature}
+  {Δ : Term signature → SortCtx genSignature} {w : Term signature → Term signature}
+
+/-- **HD4e's outputs along `p` are its outputs along any `p' ≃_c p`** (support; ledger S0.sequent):
+for case-defined `p` and `p'` with `p ≃_c p'`, `IsContextSpecialization` reads `p` through its
+relation only, and the relations are equal (D1-b, `equivC_iff_arrowRel`). The same predicate on
+`(Δ, w)`, not merely equivalent outputs. -/
+theorem isContextSpecialization_congr_equivC (hg : κ g = some G) (ha : κ a = some A)
+    (hp : CaseArrow κ g a p) (hp' : CaseArrow κ g a p')
+    (h : EquivC (arrowLocation κ g a) p p') :
+    IsContextSpecialization κ g a b G p M Δ w ↔ IsContextSpecialization κ g a b G p' M Δ w := by
+  have hrel := (equivC_iff_arrowRel SortOracle.gen hg ha hp.1.toRcShaped hp'.1.toRcShaped
+    (exists_occurs_of_rcShaped hp.1.toRcShaped) (exists_occurs_of_rcShaped hp'.1.toRcShaped)).mp h
+  refine forall_congr' fun γ => imp_congr_right fun _ => exists_congr fun y =>
+    exists_congr fun k => ?_
+  exact ⟨fun ⟨h₁, h₂⟩ => ⟨(hrel γ y).mp h₁, h₂⟩, fun ⟨h₁, h₂⟩ => ⟨(hrel γ y).mpr h₁, h₂⟩⟩
+
+/-- **Invariance: the specialization along `p` is literally the specialization along any `p' ≃_c p`**
+(generated; ledger G1.eqc, given S0.*; the review of #505, P2: "Prove invariance under context
+representative change"): for case-defined `p` and `p'` with `p ≃_c p'`, `M` with the arrow shape
+star by star and `ContextOK p M`, and any outputs `(Δ, w)` along `p` and `(Δ', w')` along `p'`, the
+contexts and the specialized patterns agree at every closed value of `Γ`, and the two ground
+splits are one constellation. This literal equality holds because the construction reads `p`
+through `R_p` alone (`isContextSpecialization_congr_equivC`) and its outputs are unique on `V_Γ`
+(`isContextSpecialization_unique`); it is an equality of the canonical construction, not of `p`
+and `p'`, which are only `≃_c`. -/
+theorem groundSplit_eq_of_equivC (hg : κ g = some G) (ha : κ a = some A)
+    (hp : CaseArrow κ g a p) (hp' : CaseArrow κ g a p')
+    (hM : ArrowShape (rootSite 0) (rootSite 1) M) (hok : ContextOK κ g a b p M)
+    (h : EquivC (arrowLocation κ g a) p p') {Δ' : Term signature → SortCtx genSignature}
+    {w' : Term signature → Term signature} (hw : IsContextSpecialization κ g a b G p M Δ w)
+    (hw' : IsContextSpecialization κ g a b G p' M Δ' w') :
+    (∀ γ ∈ genValues G, Δ γ = Δ' γ ∧ w γ = w' γ) ∧
+      groundSplit (genValues G) w = groundSplit (genValues G) w' := by
+  have hw'p := (isContextSpecialization_congr_equivC hg ha hp hp' h).mpr hw'
+  exact ⟨isContextSpecialization_unique hg ha hp hM hok hw hw'p,
+    groundSplit_eq_of_isContextSpecialization hg ha hp hM hok hw hw'p⟩
+
+/-- **Invariance, operationally: the composites along `p` and along `p' ≃_c p` are `≃_c`, not
+equal** (generated; ledger G1.eqc, given S0.*, S1.wire; the review of #505, P2: "don't mistake
+literal canonical equality for general semantic equality"): for case-defined `p ≃_c p'`, a per-star
+arrow `M` with a star and `ContextOK p M`, every composite `E` of `p` then `M` and every composite
+`E'` of `p'` then `M` have one relation and are `≃_c`: both are `≃_c` to the one ground split of
+`groundSplit_eq_of_equivC` (`composite_contextSpecialization_equivC`, with `ContextOK p' M` by
+`contextOK_congr_equivC`). `E` and `E'` are executions of different cuts; only `≃_c` is claimed.
+For a candidate that is no case-defined arrow, so outside `compositionCongr`. -/
+theorem composite_equivC_of_equivC_context (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hp' : CaseArrow κ g a p')
+    (hM : PerStarArrow κ a b M) (hMne : ∃ j, (M j).isSome = true) (hok : ContextOK κ g a b p M)
+    (h : EquivC (arrowLocation κ g a) p p') {E E' : RawConstellation signature}
+    (hE : CompositeExecution a p M E) (hE' : CompositeExecution a p' M E') :
+    (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z ↔
+        ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E' γ z) ∧
+      EquivC (arrowLocation κ g b) E E' := by
+  have hok' := (contextOK_congr_equivC hg ha hp hp' h).mp hok
+  obtain ⟨Δ₀, w₀, hw₀⟩ := exists_isContextSpecialization hg ha hp hM.shape hok
+  have hw₀' := (isContextSpecialization_congr_equivC hg ha hp hp' h).mp hw₀
+  obtain ⟨-, -, hrel, heq⟩ := composite_contextSpecialization_equivC hg ha hb hp hM hMne hok hw₀ hE
+  obtain ⟨-, -, hrel', heq'⟩ :=
+    composite_contextSpecialization_equivC hg ha hb hp' hM hMne hok' hw₀' hE'
+  exact ⟨fun γ z => (hrel γ z).trans (hrel' γ z).symm, heq.trans heq'.symm⟩
+
+end Invariance
+
+/-! ## Equivariance under renaming the candidate's variables
+
+A renaming of `M`'s variables is the library's star-local renaming by permutations,
+`renameRawConstellation ν M` (ES2022 Convention 2.5, `CaseTyped`'s `RawStar.Variant`): each star
+`k` renamed by its own permutation `ν k`. -/
+
+section Renaming
+
+variable {S : SortSignature} {L : Location S} {i o : StableSite} {M : RawConstellation signature}
+  (ν : Nat → VariablePermutation)
+
+/-- **The star `k` of a renamed constellation** (support; ledger S0.pres). -/
+theorem renameRawConstellation_apply (k : Nat) :
+    renameRawConstellation ν M k = (M k).map (renameRawStar (ν k)) := rfl
+
+/-- **The rays of a renamed constellation are the renamed rays** (support; ledger S0.pres). -/
+theorem rayRef_renameRawConstellation (k p : Nat) :
+    (renameRawConstellation ν M).rayRef k p = (M.rayRef k p).map (Term.rename (ν k).forward) := by
+  cases hk : M k with
+  | none =>
+      have h₁ : renameRawConstellation ν M k = none := by
+        rw [renameRawConstellation_apply, hk]
+        rfl
+      unfold RawConstellation.rayRef
+      rw [h₁, hk]
+      rfl
+  | some s =>
+      have h₁ : renameRawConstellation ν M k = some (renameRawStar (ν k) s) := by
+        rw [renameRawConstellation_apply, hk]
+        rfl
+      rw [rayRef_eq_rayAt h₁, rayRef_eq_rayAt hk]
+      unfold starRayAt
+      by_cases hp : p < s.1
+      · rw [dite_eq_left (show p < (renameRawStar (ν k) s).1 from hp), dite_eq_left hp]
+        rfl
+      · rw [dite_eq_right (show ¬ p < (renameRawStar (ν k) s).1 from hp), dite_eq_right hp]
+        rfl
+
+/-- **A renamed constellation has its stars where the constellation has them** (support; ledger
+S0.pres). -/
+theorem occurs_renameRawConstellation_iff {k : Nat} :
+    Occurs (renameRawConstellation ν M) k ↔ Occurs M k := by
+  unfold Occurs
+  rw [renameRawConstellation_apply, Option.isSome_map]
+
+/-- **Renaming keeps the arrow shape** (support; ledger S0.sequent): signs and sites are kept, ray
+by ray. -/
+theorem arrowShape_renameRawConstellation (hM : ArrowShape i o M) :
+    ArrowShape i o (renameRawConstellation ν M) where
+  sign h := by
+    rw [rayRef_renameRawConstellation] at h
+    obtain ⟨r, hr, he⟩ := Option.map_eq_some_iff.mp h
+    rw [eq_siteRay_of_rename he] at hr
+    exact hM.sign hr
+  input k hk := by
+    obtain ⟨p, π, hp⟩ := hM.input k ((occurs_renameRawConstellation_iff ν).mp hk)
+    exact ⟨p, Term.rename (ν k).forward π, by rw [rayRef_renameRawConstellation, hp]; rfl⟩
+  output k hk := by
+    obtain ⟨p, t, hp⟩ := hM.output k ((occurs_renameRawConstellation_iff ν).mp hk)
+    exact ⟨p, Term.rename (ν k).forward t, by rw [rayRef_renameRawConstellation, hp]; rfl⟩
+  uniq h h' := by
+    rw [rayRef_renameRawConstellation] at h h'
+    obtain ⟨r, hr, he⟩ := Option.map_eq_some_iff.mp h
+    obtain ⟨r', hr', he'⟩ := Option.map_eq_some_iff.mp h'
+    rw [eq_siteRay_of_rename he] at hr
+    rw [eq_siteRay_of_rename he'] at hr'
+    exact hM.uniq hr hr'
+
+/-- **Renaming keeps typing** (support; ledger S0.universe): each star under its context renamed
+(`RayTyped.rename`). -/
+theorem typed_renameRawConstellation (hM : Typed S L M) : Typed S L (renameRawConstellation ν M) := by
+  intro k s' hs'
+  rw [renameRawConstellation_apply] at hs'
+  obtain ⟨s, hs, rfl⟩ := Option.map_eq_some_iff.mp hs'
+  obtain ⟨Γ, hΓ⟩ := hM k s hs
+  exact ⟨fun z => Γ ((ν k).backward z), fun j => (hΓ j).rename (ν k)⟩
+
+/-- **Renaming keeps a per-star arrow** (support; ledger S0.sequent): its support, typing and
+shape. -/
+theorem perStarArrow_renameRawConstellation {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
+    (hM : PerStarArrow κ a b M) : PerStarArrow κ a b (renameRawConstellation ν M) := by
+  obtain ⟨N, hN⟩ := hM.support
+  exact ⟨⟨N, fun k hk => hN k ((occurs_renameRawConstellation_iff ν).mp hk)⟩,
+    typed_renameRawConstellation ν hM.typed, arrowShape_renameRawConstellation ν hM.shape⟩
+
+/-- **A renamed star admits what the star admits** (support; ledger S0.sequent): the context and
+the closed substitution are renamed with the variables. -/
+theorem admitsInput_renameRawConstellation_of {x : Term signature} {k : Nat}
+    (h : AdmitsInput S L i M x k) : AdmitsInput S L i (renameRawConstellation ν M) x k := by
+  obtain ⟨s, Γ, p, π, hs, hΓ, hp, θ, hθ, hx⟩ := h
+  refine ⟨renameRawStar (ν k) s, fun z => Γ ((ν k).backward z), p, Term.rename (ν k).forward π,
+    by rw [renameRawConstellation_apply, hs]; rfl, fun j => (hΓ j).rename (ν k), ?_,
+    fun z => θ ((ν k).backward z), fun z τ hz => hθ _ τ hz, ?_⟩
+  · show Term.rename (ν k).forward (s.2 p) = _
+    rw [hp]
+    rfl
+  · rw [Term.subst_rename]
+    simp only [(ν k).leftInv]
+    exact hx
+
+/-- **Admission does not see a renaming** (support; ledger S0.sequent): the converse renames back
+(`renameRawConstellation_symm`). -/
+theorem admitsInput_renameRawConstellation_iff {x : Term signature} {k : Nat} :
+    AdmitsInput S L i (renameRawConstellation ν M) x k ↔ AdmitsInput S L i M x k := by
+  refine ⟨fun h => ?_, admitsInput_renameRawConstellation_of ν⟩
+  have h' := admitsInput_renameRawConstellation_of (fun k => (ν k).symm) h
+  rwa [renameRawConstellation_symm] at h'
+
+/-- **A renamed constellation realises the pairs the constellation realises** (support; ledger
+S0.sequent). -/
+theorem arrowRel_renameRawConstellation_of {x y : Term signature} (h : ArrowRel S L i o M x y) :
+    ArrowRel S L i o (renameRawConstellation ν M) x y := by
+  obtain ⟨k, s, Γ, hs, hΓ, p, q, π, t, hp, hq, σ, hσ, rfl, rfl⟩ := h
+  refine ⟨k, renameRawStar (ν k) s, fun z => Γ ((ν k).backward z),
+    by rw [renameRawConstellation_apply, hs]; rfl, fun j => (hΓ j).rename (ν k), p, q,
+    Term.rename (ν k).forward π, Term.rename (ν k).forward t, ?_, ?_,
+    fun z => σ ((ν k).backward z), fun z τ hz => hσ _ τ hz, ?_, ?_⟩
+  · show Term.rename (ν k).forward (s.2 p) = _
+    rw [hp]
+    rfl
+  · show Term.rename (ν k).forward (s.2 q) = _
+    rw [hq]
+    rfl
+  · rw [Term.subst_rename]
+    simp only [(ν k).leftInv]
+  · rw [Term.subst_rename]
+    simp only [(ν k).leftInv]
+
+/-- **The relation does not see a renaming** (support; ledger S0.sequent). -/
+theorem arrowRel_renameRawConstellation_iff {x y : Term signature} :
+    ArrowRel S L i o (renameRawConstellation ν M) x y ↔ ArrowRel S L i o M x y := by
+  refine ⟨fun h => ?_, arrowRel_renameRawConstellation_of ν⟩
+  have h' := arrowRel_renameRawConstellation_of (fun k => (ν k).symm) h
+  rwa [renameRawConstellation_symm] at h'
+
+/-- **`ContextOK` does not see a renaming of the candidate** (support; ledger S0.sequent). -/
+theorem contextOK_renameRawConstellation_iff {κ : Nat → Option (CaseSort S.Base)} {g a b : Nat}
+    {p : RawConstellation signature} :
+    ContextOK κ g a b p (renameRawConstellation ν M) ↔ ContextOK κ g a b p M := by
+  unfold ContextOK
+  simp only [admitsInput_renameRawConstellation_iff]
+
+/-- **The variables of a renamed star** (support; ledger S0.universe): `x` is one iff `ρ⁻¹ x` is a
+variable of the star. -/
+theorem mem_starVars_renameRawStar (ρ : VariablePermutation) (s : RawStar signature) (x : Nat) :
+    x ∈ starVars (renameRawStar ρ s) ↔ ρ.backward x ∈ starVars s := by
+  rw [mem_starVars, mem_starVars]
+  constructor
+  · rintro ⟨j, hj⟩
+    obtain ⟨y, hy, rfl⟩ := exists_of_hasVar_rename (ν := ρ.forward) (t := s.2 j) hj
+    exact ⟨j, by rw [ρ.leftInv]; exact hy⟩
+  · rintro ⟨j, hj⟩
+    refine ⟨j, ?_⟩
+    have h := hj.rename ρ.forward
+    rwa [ρ.rightInv] at h
+
+/-- **The variables of a renamed term, at an image** (support; ledger S0.sorts). -/
+theorem forward_mem_varList_rename_iff (ρ : VariablePermutation) (t : Term signature) (x : Nat) :
+    ρ.forward x ∈ (Term.rename ρ.forward t).varList ↔ x ∈ t.varList := by
+  constructor
+  · intro h
+    obtain ⟨y, hy, hyx⟩ := exists_of_hasVar_rename (Term.hasVar_of_mem_varList h)
+    have hxy : y = x := by rw [← ρ.leftInv y, hyx, ρ.leftInv]
+    exact Term.mem_varList (hxy ▸ hy)
+  · intro h
+    exact Term.mem_varList ((Term.hasVar_of_mem_varList h).rename ρ.forward)
+
+/-- **Equivariance of `t_{k,y}`: the specialized output of a renamed star is the renamed specialized
+output** (support; ledger S0.pres; the review of #505, P2: "equivariance under candidate variable
+renaming"): at a case-typed input, if `v` under `Δ` is star `k`'s `t_{k,y}`, then
+`Term.rename (ν k).forward v` under `Δ ∘ (ν k)⁻¹` is the renamed star's. The guard's variables are
+sent to closed values, which a renaming fixes; the other variables, the fresh ones among them, are
+renamed. -/
+theorem specializedOutput_renameRawConstellation (hcti : L.IsCaseTyped i) {y : Term signature}
+    {k : Nat} {Δ : SortCtx S} {v : Term signature} (h : SpecializedOutput S L i o M y k Δ v) :
+    SpecializedOutput S L i o (renameRawConstellation ν M) y k
+      (fun x => Δ ((ν k).backward x)) (Term.rename (ν k).forward v) := by
+  obtain ⟨s, Γ, p, q, π, t, σ, hs, hΓ, hp, hq, hσ, hπ, rfl, rfl⟩ := h
+  obtain ⟨τi, -, hτi⟩ := hcti
+  have hπT : InT S Γ τi π := inT_of_rayTyped hτi (hp ▸ hΓ p)
+  have hground : ∀ x, x ∈ π.varList → Term.Ground (σ x) := fun x hm => by
+    obtain ⟨s', hs', -⟩ := InTWith.exists_of_hasVar hπT (Term.hasVar_of_mem_varList hm)
+    exact ground_of_isValue (hσ x s' hs')
+  refine ⟨renameRawStar (ν k) s, fun z => Γ ((ν k).backward z), p, q, Term.rename (ν k).forward π,
+    Term.rename (ν k).forward t, fun z => σ ((ν k).backward z),
+    by rw [renameRawConstellation_apply, hs]; rfl, fun j => (hΓ j).rename (ν k), ?_, ?_,
+    fun z τ hz => hσ _ τ hz, ?_, ?_, ?_⟩
+  · show Term.rename (ν k).forward (s.2 p) = _
+    rw [hp]
+    rfl
+  · show Term.rename (ν k).forward (s.2 q) = _
+    rw [hq]
+    rfl
+  · rw [Term.subst_rename]
+    simp only [(ν k).leftInv]
+    exact hπ
+  · funext x
+    show (if (ν k).backward x ∈ starVars s then Γ ((ν k).backward x) else none) =
+      (if x ∈ starVars (renameRawStar (ν k) s) then Γ ((ν k).backward x) else none)
+    by_cases hm : (ν k).backward x ∈ starVars s
+    · rw [ite_eq_left hm, ite_eq_left ((mem_starVars_renameRawStar (ν k) s x).mpr hm)]
+    · rw [ite_eq_right hm, ite_eq_right fun h => hm ((mem_starVars_renameRawStar (ν k) s x).mp h)]
+  · rw [SourceDualDescent.rename_subst, Term.subst_rename]
+    refine Term.subst_congr_hasVar _ _ fun x _ => ?_
+    show Term.rename (ν k).forward (if x ∈ π.varList then σ x else .var x) =
+      (if (ν k).forward x ∈ (Term.rename (ν k).forward π).varList then σ ((ν k).backward
+        ((ν k).forward x)) else .var ((ν k).forward x))
+    by_cases hm : x ∈ π.varList
+    · rw [ite_eq_left hm, ite_eq_left ((forward_mem_varList_rename_iff (ν k) π x).mpr hm),
+        (ν k).leftInv, LocalisedStellar.rename_eq_self_of_ground (hground x hm)]
+    · rw [ite_eq_right hm, ite_eq_right fun h => hm ((forward_mem_varList_rename_iff (ν k) π x).mp h)]
+      rfl
+
+/-- **A ground star renamed is the ground star of the renamed output** (support; ledger S0.pres):
+for a ground guard `c`, `groundStar c (ρ v)` is `groundStar c v` renamed by `ρ`. -/
+theorem groundStar_rename_of_ground (ρ : VariablePermutation) {c : Term signature}
+    (hc : Term.Ground c) (v : Term signature) :
+    groundStar c (Term.rename ρ.forward v) = renameRawStar ρ (groundStar c v) := by
+  unfold groundStar binaryStar renameRawStar renameStar
+  congr 1
+  funext j
+  by_cases hj : j.val = 0
+  · simp only [hj, ite_true, LocalisedStellar.rename_siteRay,
+      LocalisedStellar.rename_eq_self_of_ground hc]
+  · simp only [hj, ite_false, LocalisedStellar.rename_siteRay]
+
+end Renaming
+
+section Equivariance
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+  {Δ : Term signature → SortCtx genSignature} {w : Term signature → Term signature}
+  (ν : Nat → VariablePermutation)
+
+/-- **Equivariance, pointwise: the specialized pattern of the renamed candidate is the renamed
+pattern** (generated; ledger G1.rel, given S0.*; the review of #505, P2: "equivariance under
+candidate variable renaming"): for a case-defined `p : Γ → A`, `M` with the arrow shape star by star
+and `ContextOK p M`, a renaming `ν` of `M`'s stars, and any outputs `(Δ, w)` along `p` for `M` and
+`(Δ', w')` for `ν · M`: at every closed value `γ` of `Γ`, with `(γ, y)` in `R_p` and `k` the star of
+`M` that admits `y`, `w' γ = ν_k(w γ)` and `Δ' γ = Δ γ ∘ ν_k⁻¹`. A literal equality of terms after
+the named renaming `ν_k` of the admitting star, not an equality of `w' γ` and `w γ`: a fresh
+output variable is renamed. -/
+theorem isContextSpecialization_rename_eq (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) (hw : IsContextSpecialization κ g a b G p M Δ w)
+    {Δ' : Term signature → SortCtx genSignature} {w' : Term signature → Term signature}
+    (hw' : IsContextSpecialization κ g a b G p (renameRawConstellation ν M) Δ' w') :
+    ∀ γ ∈ genValues G, ∀ y k,
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+      AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y k →
+        Δ' γ = (fun x => Δ γ ((ν k).backward x)) ∧ w' γ = Term.rename (ν k).forward (w γ) := by
+  intro γ hγ y k hpy hk
+  obtain ⟨y₁, k₁, hpy₁, hspec'⟩ := hw' γ hγ
+  obtain ⟨y₀, k₀, hpy₀, hspec⟩ := hw γ hγ
+  have hfun := (caseArrow_functional hg ha hp).2.2
+  rw [hfun γ y₁ y hpy₁ hpy] at hspec'
+  rw [hfun γ y₀ y hpy₀ hpy] at hspec
+  obtain ⟨k₂, -, huniq⟩ := hok γ y hpy
+  have hk₀ : k₀ = k := (huniq k₀ (admitsInput_of_specializedOutput hspec)).trans (huniq k hk).symm
+  have hk₁ : k₁ = k := (huniq k₁ ((admitsInput_renameRawConstellation_iff ν).mp
+    (admitsInput_of_specializedOutput hspec'))).trans (huniq k hk).symm
+  rw [hk₀] at hspec
+  rw [hk₁] at hspec'
+  exact specializedOutput_unique (arrowShape_renameRawConstellation ν hM) hspec'
+    (specializedOutput_renameRawConstellation ν (arrowLocation_isCaseTyped ha hb).1 hspec)
+
+/-- **Equivariance, star by star: each star of the renamed specialization is the renamed star**
+(generated; ledger G1.rel, given S0.*): under the hypotheses of
+`isContextSpecialization_rename_eq`, the star `[+i(γ), −o(w' γ)]` is `[+i(γ), −o(w γ)]` renamed by
+the admitting star's permutation `ν_k`, the guard `γ` being closed. So the two ground splits are
+presentations of one another star by star (`RawConstellation.PresentationEquiv`), not one
+constellation. -/
+theorem groundStar_rename_eq (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
+    (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) (hw : IsContextSpecialization κ g a b G p M Δ w)
+    {Δ' : Term signature → SortCtx genSignature} {w' : Term signature → Term signature}
+    (hw' : IsContextSpecialization κ g a b G p (renameRawConstellation ν M) Δ' w') :
+    ∀ γ ∈ genValues G, ∀ y k,
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+      AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y k →
+        groundStar γ (w' γ) = renameRawStar (ν k) (groundStar γ (w γ)) := by
+  intro γ hγ y k hpy hk
+  rw [(isContextSpecialization_rename_eq ν hg ha hb hp hM hok hw hw' γ hγ y k hpy hk).2]
+  exact groundStar_rename_of_ground (ν k) (ground_of_isValue (mem_genValues_iff.mp hγ)) _
+
+/-- **Equivariance, semantically: the specializations of `M` and of its renaming have one relation
+and are `≃_c`** (generated; ledger G1.eqc, given S0.*): under the hypotheses of
+`isContextSpecialization_rename_eq`, both relations are `R_M ∘ R_p`, a renaming keeping `R_M`
+(`arrowRel_renameRawConstellation_iff`), and both ground splits are R_c-shaped with a star, so
+`≃_c` (D1-b). `ContextOK` holds for the renaming (`contextOK_renameRawConstellation_iff`). -/
+theorem contextSpecialization_rename_equivC (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
+    (hok : ContextOK κ g a b p M) (hw : IsContextSpecialization κ g a b G p M Δ w)
+    {Δ' : Term signature → SortCtx genSignature} {w' : Term signature → Term signature}
+    (hw' : IsContextSpecialization κ g a b G p (renameRawConstellation ν M) Δ' w') :
+    (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+        (groundSplit (genValues G) w') γ z ↔
+      ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+        (groundSplit (genValues G) w) γ z) ∧
+      EquivC (arrowLocation κ g b) (groundSplit (genValues G) w') (groundSplit (genValues G) w) := by
+  have hM' := arrowShape_renameRawConstellation ν hM
+  have hok' := (contextOK_renameRawConstellation_iff ν).mpr hok
+  have hrel : ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+      (groundSplit (genValues G) w') γ z ↔
+      ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
+        (groundSplit (genValues G) w) γ z := fun γ z => by
+    rw [arrowRel_contextSpecialization_iff hg ha hb hp hM' hok' hw',
+      arrowRel_contextSpecialization_iff hg ha hb hp hM hok hw]
+    exact exists_congr fun y => ⟨fun ⟨h₁, h₂⟩ => ⟨h₁, (arrowRel_renameRawConstellation_iff ν).mp h₂⟩,
+      fun ⟨h₁, h₂⟩ => ⟨h₁, (arrowRel_renameRawConstellation_iff ν).mpr h₂⟩⟩
+  have hgs := rcShaped_contextSpecialization hg ha hb hM hw
+  have hgs' := rcShaped_contextSpecialization hg ha hb hM' hw'
+  exact ⟨hrel, (equivC_iff_arrowRel SortOracle.gen hg hb hgs' hgs (exists_occurs_of_rcShaped hgs')
+    (exists_occurs_of_rcShaped hgs)).mpr hrel⟩
+
+end Equivariance
+
 end TranscendentalSyntax.MLL.CaseTyped
