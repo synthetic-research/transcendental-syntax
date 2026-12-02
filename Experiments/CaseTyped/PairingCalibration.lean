@@ -1,4 +1,4 @@
-import Experiments.CaseTyped.ProductUniversal
+import Experiments.CaseTyped.ProductPairing
 import Experiments.CaseTyped.LiteralCalibration
 
 /-!

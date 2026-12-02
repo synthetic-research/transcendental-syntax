@@ -1,4 +1,5 @@
-import Experiments.CaseTyped.ProductLiteralCopyLaw
+import Experiments.CaseTyped.ProductExecutions
+import Experiments.CaseTyped.LiteralCopyLaw
 import Experiments.CaseTyped.ArrowCategory
 import Experiments.CaseTyped.Exactness
 
