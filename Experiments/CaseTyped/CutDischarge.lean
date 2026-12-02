@@ -2380,6 +2380,25 @@ theorem isSelectedExecution_iff_of_discharged {E : RawConstellation signature}
   · rintro ⟨rep, hcs, hiso, hcov, hvar⟩
     exact ⟨rep, fun o => ⟨hcs o, h _ (hcs o)⟩, hiso, fun δ hδ _ => hcov δ hδ, hvar⟩
 
+/-- **When no correct saturated diagram discharges the cut, the one selected execution is the empty
+constellation** (support; ledger S0.exec): a star of a selected execution has a representative that
+discharges the cut, so there is none; and the empty constellation is a selected execution, its
+coverage vacuous. No principal unifier is asked (no `HMGU`). -/
+theorem isSelectedExecution_iff_eq_empty {E : RawConstellation signature}
+    (h : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → ¬ δ.CutDischarged Lcut) :
+    IsSelectedExecution R Lcut X E ↔ E = emptyConstellation signature := by
+  constructor
+  · rintro ⟨rep, hcs, -, -, -⟩
+    funext k
+    cases hk : E k with
+    | none => rfl
+    | some s => exact absurd (hcs ⟨k, by rw [hk]; rfl⟩).2 (h _ (hcs _).1)
+  · rintro rfl
+    exact ⟨fun o => absurd o.property (by simp [emptyConstellation]),
+      fun o => absurd o.property (by simp [emptyConstellation]),
+      fun o => absurd o.property (by simp [emptyConstellation]), fun δ h₁ h₂ => absurd h₂ (h δ h₁),
+      fun o => absurd o.property (by simp [emptyConstellation])⟩
+
 /-- **An ordinary execution, restricted to the classes that discharge the cut, is a selected one**
 (support; ledger S0.exec; H3c.2: "Equivalently for these tables, take an ordinary execution
 together with its rep witness and restrict output occurrences to those whose pre-freeze diagrams
@@ -2460,15 +2479,18 @@ theorem exists_isSelectedExecution (hMGU : HMGU) {valid : Nat → Prop}
 
 end Selected
 
-/-! ## Nonempty conservativity (the review of #504)
+/-! ## Nonempty conservativity and empty absorption (the review of #504)
 
 The user's review of #504 (issuecomment-7339542342) asks, among its non-blocking follow-ups:
 "Prove explicit nonempty conservativity: SelectedCompositeExecution iff CompositeExecution under
-the appropriate nonempty PlainArrowShape assumptions". By the structural theorem
+the appropriate nonempty PlainArrowShape assumptions", and "Generalize empty-factor absorption
+beyond closed tables: for appropriate PlainArrowShape factors, if either is empty, selected
+execution iff empty residual, without HMGU for the characterization". By the structural theorem
 (`cutUnionDischarge_holds`), a saturated diagram of the cut union discharges the cut iff both
-factors have a star; so with both factors nonempty every correct saturated diagram does, and the
-selected execution asks what `IsExecution` asks (`isSelectedExecution_iff_of_discharged`). Stated
-first, then proved. -/
+factors have a star. So with both factors nonempty every correct saturated diagram does, and the
+selected execution asks what `IsExecution` asks (`isSelectedExecution_iff_of_discharged`); with
+either empty none does, and the empty constellation is the one selected execution
+(`isSelectedExecution_iff_eq_empty`). Each stated first, then proved. -/
 
 /-- **The statement: with both factors nonempty, the selected executions are the executions** (the
 review of #504, issuecomment-7339542342: "explicit nonempty conservativity"; stated before its
@@ -2509,6 +2531,50 @@ theorem selectedConservativeNonempty_holds : selectedConservativeNonempty := by
       (cutUnionDischarge_holds b ρ₀ ρ₁ f g hρ hf hg δ hδ.2).2.2.mpr ⟨hfn, hgn⟩
   exact ⟨hrel, fun E => ⟨fun ⟨ρ₀, ρ₁, hρ, hE⟩ => ⟨ρ₀, ρ₁, hρ, (hrel ρ₀ ρ₁ E hρ).mp hE⟩,
     fun ⟨ρ₀, ρ₁, hρ, hE⟩ => ⟨ρ₀, ρ₁, hρ, (hrel ρ₀ ρ₁ E hρ).mpr hE⟩⟩⟩
+
+/-- **The statement: with either factor empty, the one selected execution is the empty
+constellation** (the review of #504, issuecomment-7339542342: "Generalize empty-factor absorption
+beyond closed tables: for appropriate PlainArrowShape factors, if either is empty, selected
+execution iff empty residual, without HMGU for the characterization"; stated before its proof,
+`selectedEmptyAbsorbs_holds`; #58 record 7327471280, H3c.2, l. 21: "For source 0, every selected
+output is empty"): for factors `f` and `g` in the fragment (`PlainArrowShape`), either of which has
+no star,
+- at every relocations of a composite, `E` is a selected execution of the cut union iff `E` is the
+  empty constellation;
+- so `E` is a selected composite of `f` then `g` iff `E` is the empty constellation.
+
+For every `E`, and with no `HMGU`: the characterisation includes that the empty constellation is
+a selected execution. The factors may have variables and pads: they need not be closed tables, and
+no typing is asked, so a factor's sorts may be empty or not. -/
+def selectedEmptyAbsorbs : Prop :=
+  ∀ (b : Nat) (f g : RawConstellation signature), PlainArrowShape f → PlainArrowShape g →
+    ((∀ k, ¬ Occurs f k) ∨ ∀ j, ¬ Occurs g j) →
+    (∀ (ρ₀ ρ₁ : SiteRelocation) (E : RawConstellation signature), CompositeRelocations ρ₀ ρ₁ →
+      (IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+          (compositeUnion b ρ₀ ρ₁ f g) E ↔
+        E = emptyConstellation signature)) ∧
+    ∀ E, SelectedCompositeExecution b f g E ↔ E = emptyConstellation signature
+
+/-- **With either factor empty, the one selected execution is the empty constellation** (the review
+of #504; generated; ledger G1.comp, given S0.exec; the statement `selectedEmptyAbsorbs`): a
+saturated diagram of the cut union discharges the cut only if both factors have a star
+(`cutUnionDischarge_holds`), so none does (`isSelectedExecution_iff_eq_empty`); a selected composite
+is a selected execution at some relocations, and the empty constellation is one at R00's root
+relocations (`compositeRelocations_root`). No principal unifier is used. -/
+theorem selectedEmptyAbsorbs_holds : selectedEmptyAbsorbs := by
+  intro b f g hf hg hempty
+  have hrel : ∀ (ρ₀ ρ₁ : SiteRelocation) (E : RawConstellation signature),
+      CompositeRelocations ρ₀ ρ₁ →
+      (IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+          (compositeUnion b ρ₀ ρ₁ f g) E ↔
+        E = emptyConstellation signature) :=
+    fun ρ₀ ρ₁ _ hρ => isSelectedExecution_iff_eq_empty fun δ hδ hd => by
+      obtain ⟨⟨k, hk⟩, ⟨j, hj⟩⟩ := (cutUnionDischarge_holds b ρ₀ ρ₁ f g hρ hf hg δ hδ.2).2.2.mp hd
+      rcases hempty with h | h
+      · exact h k hk
+      · exact h j hj
+  exact ⟨hrel, fun E => ⟨fun ⟨ρ₀, ρ₁, hρ, hE⟩ => (hrel ρ₀ ρ₁ E hρ).mp hE,
+    fun hE => ⟨_, _, compositeRelocations_root, (hrel _ _ E compositeRelocations_root).mpr hE⟩⟩⟩
 
 /-- **The statement: selected executions of a cut of closed tables exist** (H3c.2; stated before
 its proof, `selectedExecutionExists_holds`; #58 record 7327471280, H3c.2: "Under HMGU every finite
@@ -2758,29 +2824,21 @@ theorem cutTable_outputStar (hρ : CompositeRelocations ρ₀ ρ₁) (hF : Close
 /-- **With an empty table, no diagram discharges the cut, and every selected execution is empty**
 (support; ledger S0.exec; H3c.2: "the incomplete cases need no nonempty SiteChain"): the empty
 constellation is then a selected execution, with no principal unifier asked (no `HMGU`), and every
-selected execution has no star. -/
+selected execution has no star. The closed-table case of `selectedEmptyAbsorbs_holds`, an empty
+table having no star. -/
 theorem cutTable_selected_incomplete (hρ : CompositeRelocations ρ₀ ρ₁) (hF : ClosedRows F)
     (hG : ClosedRows G) (h : F = [] ∨ G = []) :
     IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
         (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) (emptyConstellation signature) ∧
       ∀ E, IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
         (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) E → ∀ k, E k = none := by
-  have none : ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
-      δ.CorrectSaturated → ¬ δ.CutDischarged (cutSites (.negAtom b) (2, []) (3, [])) := by
-    intro δ hδ hd
-    obtain ⟨k, j, ⟨r, r', hk, hj, -⟩, -⟩ :=
-      (cutTableDischargedClasses_holds b ρ₀ ρ₁ F G hρ hF hG δ hδ).mp hd
+  have hempty : (∀ k, ¬ Occurs (rowTable F) k) ∨ ∀ j, ¬ Occurs (rowTable G) j := by
     rcases h with rfl | rfl
-    · cases hk
-    · cases hj
-  refine ⟨⟨fun o => absurd o.property (by simp [emptyConstellation]), fun o => absurd o.property
-    (by simp [emptyConstellation]), fun o => absurd o.property (by simp [emptyConstellation]),
-    fun δ h₁ h₂ => absurd h₂ (none δ h₁), fun o => absurd o.property
-    (by simp [emptyConstellation])⟩, fun E ⟨rep, hcs, _, _, _⟩ k => ?_⟩
-  cases hk : E k with
-  | none => rfl
-  | some s =>
-      exact absurd (hcs ⟨k, by rw [hk]; rfl⟩).2 (none _ (hcs _).1)
+    · exact .inl fun k hk => Nat.not_lt_zero _ (occurs_rowTable.mp hk)
+    · exact .inr fun j hj => Nat.not_lt_zero _ (occurs_rowTable.mp hj)
+  have hrel := (selectedEmptyAbsorbs_holds b _ _ hF.plainArrowShape hG.plainArrowShape hempty).1
+    ρ₀ ρ₁
+  exact ⟨(hrel _ hρ).mpr rfl, fun E hE k => by rw [(hrel E hρ).mp hE]; rfl⟩
 
 end TableExecutions
 

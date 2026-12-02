@@ -361,6 +361,29 @@ def selectedConservativeIdOne : Prop :=
         (∃ i, s.2 i = LocalisedStellar.siteRay true (rootSite 0) unitTerm) ∧
         ∃ i, s.2 i = LocalisedStellar.siteRay false (rootSite 1) unitTerm
 
+/-- **The statement: with an empty factor, the selected composite is the empty constellation, at the
+smallest instances, closed tables or not** (the review of #504, "Generalize empty-factor absorption
+beyond closed tables … selected execution iff empty residual, without HMGU"; stated before its
+proof, `Fixtures.selectedEmptyAbsorbsSmallest_holds`): at any atom of the cut, `E` is a selected
+composite iff `E` is the empty constellation, with no `HMGU`, for
+- the closed tables `id_1 ∘ !_{0,1}` (the empty table, then `id_1`'s), `id_1`'s table then the
+  empty table, and the empty table twice (the bare wire);
+- beyond closed tables, the empty constellation then the identity `[+i(x), −o(x)]`
+  (`Fixtures.idArrow`), whose payloads are a variable, and the identity then the empty
+  constellation. -/
+def selectedEmptyAbsorbsSmallest : Prop :=
+  ∀ (b : Nat) (E : RawConstellation signature),
+    (SelectedCompositeExecution b (rowTable []) (rowTable calIdOne) E ↔
+      E = emptyConstellation signature) ∧
+    (SelectedCompositeExecution b (rowTable calIdOne) (rowTable []) E ↔
+      E = emptyConstellation signature) ∧
+    (SelectedCompositeExecution b (rowTable []) (rowTable []) E ↔
+      E = emptyConstellation signature) ∧
+    (SelectedCompositeExecution b (emptyConstellation signature) Fixtures.idArrow E ↔
+      E = emptyConstellation signature) ∧
+    (SelectedCompositeExecution b Fixtures.idArrow (emptyConstellation signature) E ↔
+      E = emptyConstellation signature)
+
 end Fixtures
 
 /-- **The one row of `id_1`'s table** (support; ledger S0.sequent): `(⋆, ⋆)`, at `0`. -/
@@ -415,5 +438,31 @@ theorem Fixtures.selectedConservativeIdOne_holds : Fixtures.selectedConservative
       obtain ⟨-, rfl⟩ := getElem?_calIdOne.mp hr
       obtain ⟨-, rfl⟩ := getElem?_calIdOne.mp hr'
       exact ⟨hsize, hin, hout⟩
+
+/-- **The identity `[+i(x), −o(x)]` is a factor in the fragment** (support; ledger S0.sequent): it
+is R_c-shaped, a case-defined arrow `1 → 1` (`caseArrow_idArrow`). Its payloads are a variable, so
+it is no closed table. -/
+theorem plainArrowShape_idArrow : PlainArrowShape Fixtures.idArrow :=
+  PlainArrowShape.of_rcShaped (κ := fun _ => some CaseSort.one) (a := 0) (b := 0) rfl rfl
+    (caseArrow_idArrow (κ := fun _ => some CaseSort.one) (a := 0) rfl).1.toRcShaped
+
+/-- **With an empty factor, the selected composite is the empty constellation, at the smallest
+instances, closed tables or not** (the review of #504; calibration; ledger G1.comp, given S0.*; the
+statement `Fixtures.selectedEmptyAbsorbsSmallest`): each instance of `selectedEmptyAbsorbs_holds`,
+the empty table and the empty constellation having no star, and `id_1`'s table and the identity
+being in the fragment (`ClosedRows.plainArrowShape`, `plainArrowShape_idArrow`). -/
+theorem Fixtures.selectedEmptyAbsorbsSmallest_holds : Fixtures.selectedEmptyAbsorbsSmallest := by
+  intro b E
+  have hid := closedRows_calIdOne.plainArrowShape
+  have hnil := closedRows_nil.plainArrowShape
+  have hnilE : ∀ k, ¬ Occurs (rowTable ([] : List (Term signature × Term signature))) k :=
+    fun k hk => Nat.not_lt_zero _ (occurs_rowTable.mp hk)
+  exact ⟨(selectedEmptyAbsorbs_holds b _ _ hnil hid (.inl hnilE)).2 E,
+    (selectedEmptyAbsorbs_holds b _ _ hid hnil (.inr hnilE)).2 E,
+    (selectedEmptyAbsorbs_holds b _ _ hnil hnil (.inl hnilE)).2 E,
+    (selectedEmptyAbsorbs_holds b _ _ plainArrowShape_empty plainArrowShape_idArrow
+      (.inl (not_occurs_empty signature))).2 E,
+    (selectedEmptyAbsorbs_holds b _ _ plainArrowShape_idArrow plainArrowShape_empty
+      (.inr (not_occurs_empty signature))).2 E⟩
 
 end TranscendentalSyntax.MLL.CaseTyped
