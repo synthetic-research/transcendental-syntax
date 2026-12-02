@@ -1295,6 +1295,51 @@ theorem contextOK_iff_flatAnchoredClassCount (hg : κ g = some G) (ha : κ a = s
     exact (one γ y hpy).mp (h γ (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
       (arrowLocation_sortAt_output.trans ha) hpy).1)
 
+/-- **HD4c's single flat contextual probe** (generated; ledger G1.rel, given S0.*, S1.wire; HD4c,
+issuecomment-7327782545, l. 21; the review of #505, P1, and of #510, P0: "Define independently a
+complete anchored path containing the closed input γ, p, wire and M, with output free. Prove that
+its diagram-class count is |K_M(p(γ))|, including exact relocation, typing, coverage and occurrence
+identity; then derive ContextOK through this interaction"): for a case-defined `p : Γ → A`, a
+per-star arrow `M : A → B` and any relocations of the composite, between generated types,
+- *typing*: at every closed value `γ` of `Γ`, the flat probe `(p ⊎ K ⊎ M) ⊎ [−i(γ)]` is typed at
+  `{(0, []) : Γ, (1, []) : B, (2, []) : A, (3, []) : A}` (`typed_flatProbe`);
+- *occurrence identity*: at every `(γ, y)` in `R_p`, two correct saturated diagrams of the probe
+  through stars `j` and `j'` of `M` are isomorphic iff `j = j'`;
+- *the count*: at every `(γ, y)` in `R_p`, for every `n`, the complete paths form `n` classes iff
+  exactly `n` stars of `M` admit `y`, `|K_M(p(γ))| = n`, iff `M ⊎ [−i(y)]` has `n` anchored classes;
+- *`ContextOK` through the probe*: `ContextOK p M` iff at every closed `γ` the complete paths form
+  exactly one class.
+
+The probe is defined without `ContextOK`, and it is not shown to be `P_sh` or a test. -/
+theorem flatContextualProbe (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
+    (hρ : CompositeRelocations ρ₀ ρ₁) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M) :
+    (∀ γ, IsValue genSignature G γ → Typed genSignature (flatProbeLocation G A B)
+      (pairUnion (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ))) ∧
+    (∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+      ∀ δ δ' : PairDiagram (arrowLocation κ g b) (compositeUnion a ρ₀ ρ₁ p M)
+          (point (rootSite 0) γ), δ.CorrectSaturated → δ'.CorrectSaturated →
+        ∀ (j j' : Nat) (v : Fin δ.graph.vertexCount) (v' : Fin δ'.graph.vertexCount),
+          δ.map.vertex v = 4 * j + 2 → δ'.map.vertex v' = 4 * j' + 2 → (δ.IsoRel δ' ↔ j = j')) ∧
+    (∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y → ∀ n,
+      (FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ n ↔
+        ClassCount (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y) Eq n) ∧
+      (FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ n ↔
+        AnchoredClassCount (arrowLocation κ a b) (rootSite 0) M y n)) ∧
+    (ContextOK κ g a b p M ↔ ∀ γ, IsValue genSignature G γ →
+      FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ 1) := by
+  have hpP := perStarArrow_of_rcShaped hg hp.1.toRcShaped
+  have hL := (arrowLocation_isCaseTyped hg hb).1
+  refine ⟨fun γ hγ => typed_flatProbe hg ha hb hρ hpP hM hγ,
+    fun γ y hpy δ δ' hδ hδ' j j' v v' hv hv' => ⟨fun h => ?_, fun e => ?_⟩,
+    fun γ y hpy n => ⟨flatAnchoredClassCount_iff_classCount hg ha hb hρ hp hM hpy n,
+      flatAnchoredClassCount_iff_anchoredClassCount hg ha hb hρ hp hM hpy n⟩,
+    contextOK_iff_flatAnchoredClassCount hg ha hb hρ hp hM⟩
+  · exact eq_of_isoRel_flatPath hg hρ hp hM hL (isValue_of_arrowRel
+      (arrowLocation_sortAt_input.trans hg) (arrowLocation_sortAt_output.trans ha) hpy).1.plainTerm
+      hδ'.2 hv hv' h
+  · subst e
+    exact isoRel_of_flatPath hg ha hρ hp hM hpy hL hδ hδ' hv hv'
+
 end Count
 
 end TranscendentalSyntax.MLL.CaseTyped
