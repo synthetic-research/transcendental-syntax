@@ -200,10 +200,10 @@ candidate output) independently of branch uniqueness"; HD4e, issuecomment-732778
 `arrowLocation κ a b`: every closed value `γ` of `Γ` has some `y` and `z` with `(γ, y)` in `R_p` and
 `(y, z)` in `R_M` (`ArrowRel`). It reads the relations only, as `ReachablyFunctional` does, and not
 the stars of `M`: whether one star or several admit `y` is `ContextOK`'s count, which it does not
-make. With `ReachablyFunctional` it says that `R_M ∘ R_p` is a total function on `V_Γ`; alone it
-permits several outputs, and `ReachablyFunctional` alone permits none. For a case-defined `p` it
-is `ReachablyFunctional`'s formula with "at least one" for "at most one"
-(`reachablyTotal_iff_forall_reached`). -/
+make. Alone it permits several outputs, and `ReachablyFunctional` alone permits none. For a
+case-defined `p` it is `ReachablyFunctional`'s formula with "at least one" for "at most one"
+(`reachablyTotal_iff_forall_reached`), and the two together say that `R_M ∘ R_p` is a total
+function on `V_Γ`. -/
 def ReachablyTotal (κ : Nat → Option (CaseSort S.Base)) (g a b : Nat) (G : CaseSort S.Base)
     (p M : RawConstellation signature) : Prop :=
   ∀ γ, IsValue S G γ → ∃ y z, ArrowRel S (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
@@ -284,9 +284,9 @@ functional** (generated; ledger G1.comp, given S0.*, S1.wire; the review of #516
 and every composite `E`, `R_E` is a total function on `V_Γ` (`ArrowRelTotalFunction`) iff
 `ReachablyTotal p M` and `ReachablyFunctional p M`: total iff exhaustive iff reachably total
 (`composite_exhaustiveAt_iff_reachablyTotal`), and functional iff reachably functional (#516,
-`composite_functional_iff_reachablyFunctional`). An equality of relations is all it reads: `E` with
-a total functional relation is still `≃_c` to a case-defined arrow only under `ContextOK` (#516,
-`composite_equivC_caseArrow_iff`). -/
+`composite_functional_iff_reachablyFunctional`). It reads the relation `R_E` only: a composite
+with a total functional relation is still `≃_c` to a case-defined arrow only under `ContextOK`
+(#516, `composite_equivC_caseArrow_iff`). -/
 theorem composite_totalFunction_iff_reachable (hg : κ g = some G) (ha : κ a = some A)
     (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
     (hMne : ∃ j, (M j).isSome = true) {E : RawConstellation signature}
@@ -474,7 +474,7 @@ star, between generated types,
 
 `HMGU` is a hypothesis of the composite's existence only, kept apart, so that nothing holds by
 vacuity; the repaired arrow needs none. Two repairs, kept apart: under `ContextOK`, HD4e's
-specialisation and #516's normal form are `≃_c` to the composite; without it, the repaired arrow
+specialization and #516's normal form are `≃_c` to the composite; without it, the repaired arrow
 has the composite's relation and nothing more. -/
 theorem extensionalRepair (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
     (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M) (hMne : ∃ j, (M j).isSome = true) :
@@ -535,12 +535,14 @@ fibre `{z | ∃ y, R_p γ y ∧ R_M y z}` is the instance set of one term of `T_
   pattern per closed input realises it.
 
 The condition is on the relation, not on the stars of `M`: nothing is asked of `p` or `M`. Reachable
-totality is part of it, a realisable set being nonempty; reachable functionality is its case of
-closed patterns (`exists_caseArrow_compositeRel_iff`). Under `ContextOK` it holds, by HD4e's
-specialisation; without `ContextOK` it can hold or fail (the calibration). Not claimed: a criterion
-on the stars of `M` for the union of the fibres of the stars that admit a reached input to be one
-instance set; that the member is `≃_c` to a composite, which it is only under `ContextOK`; or that
-such members compose. -/
+totality is part of it, a realisable set being nonempty. For a case-defined `p`, reachable
+functionality makes each fibre one closed value, its own pattern, and the member can then be taken
+case-defined (`exists_caseArrow_compositeRel_iff`); and under `ContextOK`, for `M` with the arrow
+shape star by star, the condition holds, by HD4e's specialization (`contextSpecialization`).
+Without `ContextOK` it can hold or fail (the calibration). Not claimed: a criterion on the stars of
+`M` for the union of the fibres of the stars that admit a reached input to be one instance set;
+that the member is `≃_c` to a composite, which it is only under `ContextOK`; or that such members
+compose. -/
 theorem exists_member_compositeRel_iff (hg : κ g = some G) (ha : κ a = some A)
     (hb : κ b = some B) :
     (∃ f, RcShaped κ (arrowPlacement g b) f ∧ arrowSequent κ g b f ∧

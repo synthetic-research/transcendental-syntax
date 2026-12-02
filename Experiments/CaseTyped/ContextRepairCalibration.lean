@@ -246,17 +246,18 @@ theorem contextRepair_ctxRepeat (hg : κ g = some .one) (ha : κ a = some Fixtur
   obtain ⟨hT, hTrel⟩ := caseArrow_groundSplit_reachable (u := fun _ => unitTerm) hg ha hb hcase
     hrfA hu
   have hTunit : ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1)
-      ctxUnitTable γ z ↔ γ = unitTerm ∧ z = unitTerm := fun γ z => (hTrel γ z).trans ⟨?_, ?_⟩
-  · refine ⟨fun γ hγ => let ⟨y, h₁, h₂⟩ := hu γ hγ; ⟨y, _, h₁, h₂⟩, hrfA, hnokA, hT, hTunit,
-      hTrel, fun hMGU => (hex hMGU).1, fun E hE => ?_⟩
-    obtain ⟨hEf, hiff⟩ :=
-      composite_equivC_repair_iff_contextOK hg ha hb hcase hA hAne hE hT hTrel
-    exact ⟨hEf, fun h => hnokA (hiff.mp h), (hallA E hE).2.2.2⟩
-  · rintro ⟨y, hpy, hyz⟩
-    obtain ⟨rfl, rfl⟩ := (hrel γ y).mp hpy
-    exact ⟨rfl, (hrelA z).mp hyz⟩
-  · rintro ⟨rfl, rfl⟩
-    exact ⟨inlTerm unitTerm, (hrel _ _).mpr ⟨rfl, rfl⟩, (hrelA _).mpr rfl⟩
+      ctxUnitTable γ z ↔ γ = unitTerm ∧ z = unitTerm := fun γ z => by
+    refine (hTrel γ z).trans ⟨?_, ?_⟩
+    · rintro ⟨y, hpy, hyz⟩
+      obtain ⟨rfl, rfl⟩ := (hrel γ y).mp hpy
+      exact ⟨rfl, (hrelA z).mp hyz⟩
+    · rintro ⟨rfl, rfl⟩
+      exact ⟨inlTerm unitTerm, (hrel _ _).mpr ⟨rfl, rfl⟩, (hrelA _).mpr rfl⟩
+  refine ⟨fun γ hγ => let ⟨y, h₁, h₂⟩ := hu γ hγ; ⟨y, _, h₁, h₂⟩, hrfA, hnokA, hT, hTunit,
+    hTrel, fun hMGU => (hex hMGU).1, fun E hE => ?_⟩
+  obtain ⟨hEf, hiff⟩ :=
+    composite_equivC_repair_iff_contextOK hg ha hb hcase hA hAne hE hT hTrel
+  exact ⟨hEf, fun h => hnokA (hiff.mp h), (hallA E hE).2.2.2⟩
 
 end Repeat
 
