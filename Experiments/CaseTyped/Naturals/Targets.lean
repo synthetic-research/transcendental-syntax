@@ -158,8 +158,11 @@ generalisation of `CaseTyped.Composition` over the sort signature (the review of
 the five composition targets, `compositionExecutionsNat`, `compositionLemmaANat`,
 `compositionCongrNat`, `compositionUnitsNat` and `compositionAssocNat`, in
 `CaseTyped.Naturals.Composition`, as the instances of the base's general forms at N's sort oracle,
-code and values. The composition laws are laws of composition by execution up to `≃_c`: no category
-at N is bundled, and no embedding of `M_c^gen` or equivalence is constructed.
+code and values; Result S, `separationNat`, in `CaseTyped.Naturals.Instances`, as D1-b at N on the
+admissible arrows; and the failure of exactness at `N × N`, `notExactNatPair`, in
+`CaseTyped.Naturals.Exactness`, by the base's exactness theorem at the diagonal. The composition
+laws are laws of composition by execution up to `≃_c`: no category at N is bundled, and no
+embedding of `M_c^gen` or equivalence is constructed.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -598,7 +601,8 @@ def exactNaturalSorts : Prop :=
 shared"; VIF report l. 86 and l. 238). -/
 def exactListsOverTwo : Prop := ∀ o : StableSite, theorem2Formula listTwoSignature sortList o
 
-/-- **Theorem 2's formula fails at N × N** (target; ledger G3.exact; IF report §1.3, l. 192: "Not
+/-- **Theorem 2's formula fails at N × N** (target, proved in `CaseTyped.Naturals.Exactness`:
+`notExactNatPair_holds`; ledger G3.exact; IF report §1.3, l. 192: "Not
 exact: N × N (pair(x, x))"; §1.8 (a), ll. 357–361, SC's counterexample; VIF report l. 31 and ll.
 184–186; IF record §2): at every site there is a set of points of `N × N` whose biorthogonal is not
 given by instance sets. SC's set is the fixture `Fixtures.fixtureDiagonalInClosure`. -/
@@ -636,12 +640,14 @@ def linearisation : Prop :=
     WellSortedFamily natSignature τ G → DisjointFamily natSignature G →
     ExhaustiveFamily natSignature τ G → ∀ g ∈ G, ¬ RepeatsInfiniteVar natSignature g.1 g.2
 
-/-- **Result S, separation at N** (target; ledger G3.PM; IK report §1.2, ll. 179–190: "For
+/-- **Result S, separation at N** (target, proved in `CaseTyped.Naturals.Instances`:
+`separationNat_holds`; ledger G3.PM; IK report §1.2, ll. 179–190: "For
 determinate admissible f and g, possibly partial: f ≃_c g iff f̄ = ḡ as partial functions", with
 TFb's probes for (⇒) and, for (⇐), η-refinement to common guards, expansion of the non-`N`
 variables and the term lemma; VIK report l. 21 and §1.2, ll. 97–116): on R_c-admissible arrows
 between types of `M_c^N`, exhaustive or not, `≃_c` is equality of the computed functions. It is
-`equivCIffRelNat` on the admissible arrows; IK's proof is a different route. -/
+`equivCIffRelNat` on the admissible arrows, which is how it is proved; IK's proof is a different
+route, through the term lemma (`termLemma`), which stays stated. -/
 def separationNat : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base),
     κ a = some A → κ b = some B → ∀ f g, RcAdmissible κ (arrowPlacement a b) f →
