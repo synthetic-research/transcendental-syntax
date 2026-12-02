@@ -45,6 +45,12 @@ by vacuity.
 - *No compatible pair* (`contextRepair_ctxTwiceB`): `f` then #502's `[+i(b), −o(⋆)]` twice
   (`ctxTwiceB`) is reachably functional, vacuously, and not reachably total: the composite relation
   is empty, no case-defined arrow has it, and every composite is empty.
+- *What the repair forgets* (`contextRepair_ctxRepeat_occurrences`): `M_a` and
+  `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`) have one repaired arrow along `f`, the table
+  `{⋆ → ⋆}`, which has one star, as every case-defined arrow `1 → 1` has one star admitting `⋆`;
+  their composites have one relation, and every composite of `f` then `M_a` has two occurrences,
+  keyed `(0, 0)` and `(0, 1)` by #503's pair bijection, each relating `⋆` to `⋆`, against one, keyed
+  `(0, 0)`, for `M_b`. So the repair is by relation, and keeps no occurrence key.
 
 **Source contract.**
 - The review of #516, item 3: "constant context followed by calFreshOutput at 2→1 with a fresh
@@ -56,7 +62,8 @@ by vacuity.
 - The review of #516, item 6: "RepeatA should be the positive regression of extensional repair and
   negative regression of raw EquivC. For nondeterministic fibres, separately test single-pattern
   realizability (anti-diagonal #495), and do not assume arbitrary total relations admit shaped
-  representatives".
+  representatives. Compare labelled bundles retaining duplicate occurrence keys and witnesses
+  (#515), not a quotient by pointwise multiplicities".
 - The review of #510, its P3: "Failure of ContextOK does not preclude a shaped extensional
   representative. Characterize when the union of reachable fibres is realizable".
 - The HD4 record, issuecomment-7327782545 (its body, line by line). HD4f, l. 37: "The duplicate-star
@@ -69,7 +76,12 @@ by vacuity.
 - DT's final report §1.5, l. 225: "at 2×2, the anti-diagonal is not realisable".
 
 **What is not claimed.** That a composite is a case-defined arrow, or equal to the table; that the
-repair composes. For nondeterministic fibres, no general theorem beyond
+repair composes. A comparison with labelled bundles themselves: they are the sliced extension's,
+where `M_a` and `M_b` with their labelled multiplicities are a stated fixture, not proved
+(`fixtureRepeatMultiplicities`, in `CaseTyped.Sliced.Targets`); only what the repair drops, the
+occurrences and their keys, is checked here, and no quotient of composites by pointwise
+multiplicities is defined. For
+nondeterministic fibres, no general theorem beyond
 `CaseTyped.ContextRepair`'s `exists_member_compositeRel_iff`: a criterion on the stars of a
 candidate for the union of the fibres of the stars admitting a reached input to be one instance
 set is open, and the two fixtures decide two cases only. No Gate 0 definition, no `ContextOK`, no
@@ -99,12 +111,18 @@ set is open, and the two fixtures decide two cases only. No Gate 0 definition, n
   ray is not stated.
 - *The zero-compatible-pair fixture* is #510's empty-output regression, `ctxTwiceB`, whose two
   factors are typed at one middle sort, as the review of #517 asks of such a pair.
+- *Occurrence keys* are the pairs of `composite_perStarArrows`' bijection of a composite's
+  occurrences with the solvable pairs of factor stars, as #515's provenance fixtures state them: an
+  existential bijection, for one representative family. *Witnesses* are read as each occurrence's
+  own relation (`StarJointRel` at its star): the two occurrences of `M_a`'s composites relate the
+  same one pair.
 
 **Choice.** `Classical.choice` is used by the fixture theorems about composites or members, through
 `CaseTyped.Composition`, IC6, D1-a and D1-b: `contextRepair_ctxRepeat`,
 `contextRepair_ctxTwoOutputs`, `contextRepair_ctxAntiFibre`, `contextRepair_ctxFullFibre`,
-`composite_ctxConstInl_calFreshOutput_star`, `contextRepair_ctxFreshOne` and
-`contextRepair_ctxTwiceB`. The data and the relational facts use none: `ctxUnitTable`,
+`composite_ctxConstInl_calFreshOutput_star`, `contextRepair_ctxFreshOne`,
+`contextRepair_ctxTwiceB` and `contextRepair_ctxRepeat_occurrences`. The data and the relational
+facts use none: `ctxUnitTable`,
 `rowTable_perStarArrow`, `arrowRel_rowTable_iff`, `admitsInput_rowTable_iff`, `ctxTwoOutputs`,
 `ctxAntiFibre`, `ctxFullFibre`, `ctxTwoOutputs_arrowRel`, `ctxTwoOutputs_compositeRel` and
 `ctxAntiFibre_not_realisable`.
@@ -114,11 +132,12 @@ set is open, and the two fixtures decide two cases only. No Gate 0 definition, n
 given S0.*, S1.wire, L.hMGU), `contextRepair_ctxTwoOutputs` (G1.comp, given S0.*, S1.wire, L.hMGU),
 `ctxAntiFibre_not_realisable` (G1.rel, given S0.*), `contextRepair_ctxAntiFibre` and
 `contextRepair_ctxFullFibre` (G1.rel, given S0.*, S1.wire, L.hMGU),
-`composite_ctxConstInl_calFreshOutput_star` (G1.comp, given S0.*, S1.wire), and
-`contextRepair_ctxFreshOne` and `contextRepair_ctxTwiceB` (G1.D4, given S0.*, S1.wire, L.hMGU); with
-the HD4 record, and HD3's for `f`. Support: the lemmas on tables of closed rows and on
-`ctxTwoOutputs`' relation (S0.sequent). One helper is private. Supplied here: nothing. Generated
-here: nothing.
+`composite_ctxConstInl_calFreshOutput_star` (G1.comp, given S0.*, S1.wire),
+`contextRepair_ctxFreshOne` and `contextRepair_ctxTwiceB` (G1.D4, given S0.*, S1.wire, L.hMGU), and
+`contextRepair_ctxRepeat_occurrences` (G1.comp, given S0.*, S1.wire, L.hMGU); with the HD4 record,
+and HD3's for `f`. Support: the lemmas on tables of closed rows and on `ctxTwoOutputs`' relation
+(S0.sequent). Four helpers are private: the rows of `ctxTwoOutputs`, and the solvable pairs of `f`
+then a ground split, then `M_a`, then `M_b`. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.ContextRepair`, for the theorems (`ReachablyTotal`,
 `caseArrow_groundSplit_reachable`, `composite_equivC_repair_iff_contextOK`,
@@ -129,16 +148,18 @@ here: nothing.
 `CaseTyped.PerStarCalibration`, for the relation of a closed ground star
 (`starJointRel_groundStar_iff`). Through them `CaseTyped.ContextCompositionCalibration`
 (`groundSplit_two_one_perStarArrow`, `classCount_eq_length`), `CaseTyped.ContextCalibration`
-(`ctxRepeatA`, `inl_unit_ne_inr_unit`), `CaseTyped.ContextSpecializationCalibration`
+(`ctxRepeatA`, `ctxRepeatB`, `inl_unit_ne_inr_unit`), `CaseTyped.ContextSpecializationCalibration`
 (`ctxConstInl`, `ctxConstInl_arrowRel`, `ctxConstInl_caseArrow`),
 `CaseTyped.CompositionCalibration` (`calFreshOutput`, `calFreshOutput_rcShaped`,
 `calFreshOutput_arrowSequent`, `calFreshOutput_arrowRel`, `genValues_two`),
 `CaseTyped.Realisation` (`realPlusPartialMap_arrowRel`, `Fixtures.fixtureAntiDiagonal_holds`,
 `rayTyped_groundStar`), `CaseTyped.Members` (`rcShaped_of_arrowSequent`,
 `arrowSequent_of_equivC`), `CaseTyped.ContextComposition` (`composite_admitsInput_count`,
-`contextComposition`), `CaseTyped.ContextDeterminacy` (`composite_caseArrow_freshNormal`,
+`contextComposition`, `admitsInput_unique_of_rcShaped`), `CaseTyped.ContextDeterminacy`
+(`composite_caseArrow_freshNormal`,
 `composite_equivC_caseArrow_iff`), `CaseTyped.Composition` (`composite_line`,
-`composite_solves_iff`, `composite_outputStar_payloads`, `composite_perStarArrows`),
+`composite_solves_iff`, `composite_outputStar_payloads`, `composite_perStarArrows`,
+`SolvablePair`),
 `CaseTyped.ChainExecutions` (`LinkDiagram.exists_eq_subst_solutionAt`), `CaseTyped.CopyLaw`
 (`exists_var_of_subst_eq_var`) and `CaseTyped.AnchoredProbes`
 (`exists_starJointRel_of_admitsInput`). The fixtures `ctxTwiceB`, with #510's
@@ -964,5 +985,210 @@ theorem contextRepair_ctxTwiceB (hg : κ g = some .one) (ha : κ a = some Fixtur
     fun h => hnok ((composite_equivC_caseArrow_iff hg ha hb hcase hM hMne hE).mp h).1⟩
 
 end Empty
+
+/-! ## What the repair forgets: one repaired arrow, two occurrences against one
+
+`M_a` and `M_b` have one composite relation along `f`, so one repaired arrow; their composites have
+two occurrences and one. The repair is by relation: it keeps no occurrence of the composite, no
+key of #503's pair bijection, and no witness of which star produced a pair (#515's provenance
+results). Nothing is quotiented here: the occurrences are counted, keyed and compared, not
+identified. -/
+
+section Forgets
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+
+/-- **The solvable pairs of `f` then a ground split with the output `⋆`** (support; private,
+S0.exec): `f`'s one star, with each star whose guard unifies with `f`'s output `inl ⋆`. -/
+private theorem solvablePair_ctxConstInl_iff {l : List (Term signature)} {k j : Nat} :
+    SolvablePair ctxConstInl (groundSplit l fun _ => unitTerm) k j ↔
+      k = 0 ∧ ∃ c, l[j]? = some c ∧ LocalisedStellar.Unifiable (inlTerm unitTerm) c := by
+  constructor
+  · rintro ⟨q, t, q', u, hq, hq', hu⟩
+    obtain ⟨c₀, hc₀, ⟨-, he⟩ | ⟨-, he⟩⟩ :=
+      (rayRef_groundSplit (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)).mp hq
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    obtain ⟨c, hc, ⟨-, he'⟩ | ⟨-, he'⟩⟩ :=
+      (rayRef_groundSplit (dom := l) (u := fun _ => unitTerm)).mp hq'
+    · rw [(LocalisedStellar.siteRay_inj he).2.2, (LocalisedStellar.siteRay_inj he').2.2] at hu
+      refine ⟨?_, c, hc, hu⟩
+      match k, hc₀ with
+      | 0, _ => rfl
+      | k + 1, hc₀ => simp at hc₀
+    · exact absurd (LocalisedStellar.siteRay_inj he').1 (by decide)
+  · rintro ⟨rfl, c, hc, hu⟩
+    exact ⟨1, inlTerm unitTerm, 0, c,
+      (rayRef_groundSplit (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)).mpr
+        ⟨unitTerm, rfl, .inr ⟨rfl, rfl⟩⟩,
+      (rayRef_groundSplit (dom := l) (u := fun _ => unitTerm)).mpr ⟨c, hc, .inl ⟨rfl, rfl⟩⟩, hu⟩
+
+/-- **The solvable pairs of `f` then `M_a`** (support; private, S0.exec): `f`'s star with each of
+the two stars at `a`. -/
+private theorem solvablePair_ctxConstInl_ctxRepeatA {k j : Nat} :
+    SolvablePair ctxConstInl ctxRepeatA k j ↔ k = 0 ∧ (j = 0 ∨ j = 1) := by
+  refine solvablePair_ctxConstInl_iff.trans (and_congr_right fun _ => ?_)
+  match j with
+  | 0 => exact ⟨fun _ => .inl rfl, fun _ => ⟨_, rfl, fun z => .var z, fun z => .var z, rfl⟩⟩
+  | 1 => exact ⟨fun _ => .inr rfl, fun _ => ⟨_, rfl, fun z => .var z, fun z => .var z, rfl⟩⟩
+  | 2 =>
+      refine ⟨fun ⟨c, hc, hu⟩ => ?_, fun h => by omega⟩
+      obtain rfl : inrTerm unitTerm = c := Option.some.inj hc
+      exact absurd hu Fixtures.not_unifiable_inl_inr
+  | j + 3 => exact ⟨fun ⟨c, hc, _⟩ => by simp at hc, fun h => by omega⟩
+
+/-- **The solvable pairs of `f` then `M_b`** (support; private, S0.exec): `f`'s star with the one
+star at `a`. -/
+private theorem solvablePair_ctxConstInl_ctxRepeatB {k j : Nat} :
+    SolvablePair ctxConstInl ctxRepeatB k j ↔ k = 0 ∧ j = 0 := by
+  refine solvablePair_ctxConstInl_iff.trans (and_congr_right fun _ => ?_)
+  match j with
+  | 0 => exact ⟨fun _ => rfl, fun _ => ⟨_, rfl, fun z => .var z, fun z => .var z, rfl⟩⟩
+  | 1 =>
+      refine ⟨fun ⟨c, hc, hu⟩ => ?_, fun h => by omega⟩
+      obtain rfl : inrTerm unitTerm = c := Option.some.inj hc
+      exact absurd hu Fixtures.not_unifiable_inl_inr
+  | 2 =>
+      refine ⟨fun ⟨c, hc, hu⟩ => ?_, fun h => by omega⟩
+      obtain rfl : inrTerm unitTerm = c := Option.some.inj hc
+      exact absurd hu Fixtures.not_unifiable_inl_inr
+  | j + 3 => exact ⟨fun ⟨c, hc, _⟩ => by simp at hc, fun h => by omega⟩
+
+/-- **`M_a` and `M_b` have one repaired arrow, with one star; their composites have two occurrences
+and one** (calibration; ledger G1.comp, given S0.*, S1.wire, L.hMGU; the review of #516, item 6:
+"Compare labelled bundles retaining duplicate occurrence keys and witnesses (#515), not a quotient
+by pointwise multiplicities"; HD4f, issuecomment-7327782545, l. 37: "Labelled bundles may retain
+both histories while recovering a valid extensional result … Do not conflate the two repairs"; the
+review of #503: "Retain indexed provenance, rather than treating pointwise multiplicity as
+compositional"). At `1 → 2 → 1`, along `f` (`ctxConstInl`), for `M_a = {a → ⋆, a → ⋆, b → ⋆}`
+(`ctxRepeatA`) and `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`):
+- *one repaired arrow*: the ground table `{⋆ → ⋆}` (`ctxUnitTable`) is a case-defined arrow whose
+  relation is `R_{M_a} ∘ R_f` and is `R_{M_b} ∘ R_f`. It has one star; and every case-defined arrow
+  `1 → 1` has exactly one star admitting `⋆` (`admitsInput_unique_of_rcShaped`, IC6), so no repaired
+  arrow, whichever is taken, holds two;
+- with principal unifiers both composites exist; and for *every* composite `E` of `f` then `M_a`
+  and every composite `E'` of `f` then `M_b`:
+  - `R_E = R_{E'}`, an equality of relations;
+  - `E` has exactly two occurrences, with the keys `(0, 0)` and `(0, 1)` under #503's bijection of
+    the occurrences with the solvable pairs (`composite_perStarArrows`), and each relates exactly
+    `⋆` to `⋆`; `E'` has exactly one, with the key `(0, 0)`;
+  - `E` is not `≃_c` to the table, and `E'` is (`composite_equivC_repair_iff_contextOK`).
+
+So the repair is by relation: it identifies the two contexts, which have one relation, and keeps
+neither the composites' occurrences nor their keys. The keys are those of one representative
+family, as `IsExecution` admits several. No quotient of composites by multiplicities is defined:
+the occurrences of `E` and `E'` are counted and keyed, not identified. -/
+theorem contextRepair_ctxRepeat_occurrences (hg : κ g = some .one)
+    (ha : κ a = some Fixtures.two) (hb : κ b = some .one) :
+    CaseArrow κ g b ctxUnitTable ∧
+      (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) ctxUnitTable
+          γ z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl
+            γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxRepeatA y z) ∧
+      (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) ctxUnitTable
+          γ z ↔
+        ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) ctxConstInl
+            γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) ctxRepeatB y z) ∧
+      (∀ k, Occurs ctxUnitTable k ↔ k = 0) ∧
+      (∀ f, CaseArrow κ g b f →
+        ∃ k, AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) f unitTerm k ∧
+          ∀ k', AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) f unitTerm k' →
+            k' = k) ∧
+      (HMGU → (∃ E, CompositeExecution a ctxConstInl ctxRepeatA E) ∧
+        ∃ E, CompositeExecution a ctxConstInl ctxRepeatB E) ∧
+      ∀ E E', CompositeExecution a ctxConstInl ctxRepeatA E →
+        CompositeExecution a ctxConstInl ctxRepeatB E' →
+        (∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E γ z ↔
+          ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) E' γ z) ∧
+        (∃ (o₀ o₁ : E.Occurrence) (pair : E.Occurrence → Nat × Nat), o₀ ≠ o₁ ∧
+          (∀ o, o = o₀ ∨ o = o₁) ∧
+          (∀ k j, SolvablePair ctxConstInl ctxRepeatA k j ↔ ∃ o, pair o = (k, j)) ∧
+          pair o₀ = (0, 0) ∧ pair o₁ = (0, 1)) ∧
+        (∀ (o : E.Occurrence) x z,
+          StarJointRel genSignature (arrowLocation κ g b) (rootSite 0) [rootSite 1] (E.starAt o)
+            (pairValues x z) ↔ x = unitTerm ∧ z = unitTerm) ∧
+        (∃ (o₀ : E'.Occurrence) (pair : E'.Occurrence → Nat × Nat), (∀ o, o = o₀) ∧
+          (∀ k j, SolvablePair ctxConstInl ctxRepeatB k j ↔ ∃ o, pair o = (k, j)) ∧
+          pair o₀ = (0, 0)) ∧
+        ¬ EquivC (arrowLocation κ g b) E ctxUnitTable ∧
+        EquivC (arrowLocation κ g b) E' ctxUnitTable := by
+  obtain ⟨hrelA, hrelB, hrfA, hnokA, hrfB, hokB, -, hex, -, -⟩ :=
+    contextDeterminacy_ctxRepeat hg ha hb
+  have hcase := ctxConstInl_caseArrow hg ha
+  have hrc := hcase.1.toRcShaped
+  have hrel := ctxConstInl_arrowRel hg ha
+  have hf := perStarArrow_of_rcShaped hg hrc
+  have hfne : ∃ k, (ctxConstInl k).isSome = true := ⟨0, rfl⟩
+  have hA : PerStarArrow κ a b ctxRepeatA :=
+    groundSplit_two_one_perStarArrow ha hb (l := [inlTerm unitTerm, inlTerm unitTerm,
+      inrTerm unitTerm]) (by simp)
+  have hB : PerStarArrow κ a b ctxRepeatB :=
+    groundSplit_two_one_perStarArrow ha hb (l := [inlTerm unitTerm, inrTerm unitTerm,
+      inrTerm unitTerm]) (by simp)
+  have hAne : ∃ j, (ctxRepeatA j).isSome = true := ⟨0, rfl⟩
+  have hBne : ∃ j, (ctxRepeatB j).isSome = true := ⟨0, rfl⟩
+  -- one table for both: each closed value of `1` reaches `⋆`, through `a`
+  obtain ⟨hT, hTA⟩ := caseArrow_groundSplit_reachable (u := fun _ => unitTerm) hg ha hb hcase
+    hrfA fun γ hγ => ⟨inlTerm unitTerm, (hrel _ _).mpr ⟨eq_unitTerm_of_isValue_one hγ, rfl⟩,
+      (hrelA _).mpr rfl⟩
+  obtain ⟨-, hTB⟩ := caseArrow_groundSplit_reachable (u := fun _ => unitTerm) hg ha hb hcase
+    hrfB fun γ hγ => ⟨inlTerm unitTerm, (hrel _ _).mpr ⟨eq_unitTerm_of_isValue_one hγ, rfl⟩,
+      (hrelB _).mpr rfl⟩
+  refine ⟨hT, hTA, hTB, fun k => ?_, fun f hf' => ?_, hex, fun E E' hE hE' => ?_⟩
+  · refine (occurs_groundSplit (dom := genValues .one) (u := fun _ => unitTerm)).trans ?_
+    show k < 1 ↔ k = 0
+    omega
+  · have hfrc := hf'.1.toRcShaped
+    obtain ⟨k, hk⟩ := exhaustiveAt_iff_admitsInput.mp
+      ((arrowSequent_iff_exhaustiveAt hg hb hfrc).mp hf'.2) unitTerm .unit
+    exact ⟨k, hk, fun k' hk' => admitsInput_unique_of_rcShaped hg hfrc hk' hk⟩
+  obtain ⟨-, hErel, pair, hinj, hsolv, hrels⟩ :=
+    (composite_perStarArrows hg ha hb hf hfne hA hAne).2 E hE
+  obtain ⟨-, hErel', pair', hinj', hsolv', -⟩ :=
+    (composite_perStarArrows hg ha hb hf hfne hB hBne).2 E' hE'
+  -- `E`: two occurrences, keyed by `f`'s star and each of the two stars at `a`
+  obtain ⟨o₀, h₀⟩ := (hsolv 0 0).mp (solvablePair_ctxConstInl_ctxRepeatA.mpr ⟨rfl, .inl rfl⟩)
+  obtain ⟨o₁, h₁⟩ := (hsolv 0 1).mp (solvablePair_ctxConstInl_ctxRepeatA.mpr ⟨rfl, .inr rfl⟩)
+  have hne : o₀ ≠ o₁ := fun h => by
+    rw [h, h₁] at h₀
+    cases h₀
+  have htwo : ∀ o, o = o₀ ∨ o = o₁ := fun o => by
+    obtain ⟨hk, hj⟩ := solvablePair_ctxConstInl_ctxRepeatA.mp ((hsolv _ _).mpr ⟨o, rfl⟩)
+    rcases hj with hj | hj
+    · exact .inl (hinj o o₀ (by rw [h₀]; exact Prod.ext hk hj))
+    · exact .inr (hinj o o₁ (by rw [h₁]; exact Prod.ext hk hj))
+  -- each occurrence relates `⋆` to `⋆`: the join of `f`'s star and a star `[+i(a), −o(⋆)]`
+  have hrelo : ∀ (o : E.Occurrence) x z,
+      StarJointRel genSignature (arrowLocation κ g b) (rootSite 0) [rootSite 1] (E.starAt o)
+        (pairValues x z) ↔ x = unitTerm ∧ z = unitTerm := fun o x z => by
+    obtain ⟨sf, sg, hsf, hsg, h⟩ := hrels o
+    obtain ⟨hk, hj⟩ := solvablePair_ctxConstInl_ctxRepeatA.mp ((hsolv _ _).mpr ⟨o, rfl⟩)
+    rw [hk] at hsf
+    obtain rfl : groundStar unitTerm (inlTerm unitTerm) = sf := Option.some.inj hsf
+    have hsg' : sg = groundStar (inlTerm unitTerm) unitTerm := by
+      rcases hj with hj | hj <;> rw [hj] at hsg <;> exact (Option.some.inj hsg).symm
+    subst hsg'
+    rw [h (pairValues x z)]
+    constructor
+    · rintro ⟨y, hxy, hyz⟩
+      exact ⟨((starJointRel_groundStar_iff hg ha .unit (.inl .unit) _ _).mp hxy).1,
+        ((starJointRel_groundStar_iff ha hb (.inl .unit) .unit _ _).mp hyz).2⟩
+    · rintro ⟨rfl, rfl⟩
+      exact ⟨inlTerm unitTerm,
+        (starJointRel_groundStar_iff hg ha .unit (.inl .unit) _ _).mpr ⟨rfl, rfl⟩,
+        (starJointRel_groundStar_iff ha hb (.inl .unit) .unit _ _).mpr ⟨rfl, rfl⟩⟩
+  -- `E'`: one occurrence
+  obtain ⟨o₀', h₀'⟩ := (hsolv' 0 0).mp (solvablePair_ctxConstInl_ctxRepeatB.mpr ⟨rfl, rfl⟩)
+  have hone : ∀ o, o = o₀' := fun o => by
+    obtain ⟨hk, hj⟩ := solvablePair_ctxConstInl_ctxRepeatB.mp ((hsolv' _ _).mpr ⟨o, rfl⟩)
+    exact hinj' o o₀' (by rw [h₀']; exact Prod.ext hk hj)
+  obtain ⟨-, hiffA⟩ := composite_equivC_repair_iff_contextOK hg ha hb hcase hA hAne hE hT hTA
+  obtain ⟨-, hiffB⟩ := composite_equivC_repair_iff_contextOK hg ha hb hcase hB hBne hE' hT hTB
+  exact ⟨fun γ z => (hErel γ z).trans ((hTA γ z).symm.trans ((hTB γ z).trans (hErel' γ z).symm)),
+    ⟨o₀, o₁, pair, hne, htwo, hsolv, h₀, h₁⟩, hrelo, ⟨o₀', pair', hone, hsolv', h₀'⟩,
+    fun h => hnokA (hiffA.mp h), hiffB.mpr hokB⟩
+
+end Forgets
 
 end TranscendentalSyntax.MLL.CaseTyped
