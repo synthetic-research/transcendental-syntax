@@ -120,10 +120,14 @@ and no proof uses `HMGU`.
   the smallest product of right combs whose reserve cylinders overlap; the fixture also states
   that the one test with both consumers is passed by nothing, the "ill-split collapse" that H8-14a
   avoids (l. 19).
-- *Helpers of `CaseTyped.Exactness`* with the content of some steps here (`inlTerm_inj`,
-  `inrTerm_inj`, `isValue_sum_inv`, `isValue_prod_inv`, `varOccurrences_eq_nil_of_isValue`) are not
-  imported: this module reads `ctorTerm_inj` and the constructors of `InTWith` directly, and
-  defines no second copy of them.
+- *Helpers beside `CaseTyped.Exactness`'.* `exists_closedSorted_gen` and `exists_instanceSet_gen`
+  are the generated types' forms, without choice, of its `closedSorted_valueSubst` and
+  `exists_instanceSet`, which pick values classically at inhabited bases; and
+  `instanceSet_var_of_isValue` is the converse half of its `instanceSet_genericPoint_iff`, at any
+  sorted variable of any context. That module also has one-line lemmas with the content of some
+  steps here (`inlTerm_inj`, `inrTerm_inj`, `isValue_sum_inv`, `isValue_prod_inv`,
+  `varOccurrences_eq_nil_of_isValue`). It is not imported: this module reads `ctorTerm_inj` and the
+  constructors of `InTWith` directly, and defines no second copy of them.
 
 **Choice.** Lemma B's verdict decides classically whether a point unifies with a guard, and `~E`
 is R00's, classical. So these use `Classical.choice`: `negativeGuard_pSh_iff_holds`,
@@ -170,11 +174,10 @@ open SourceStellar
 section NegativeGuard
 
 /-- **`N_g` is an interface test at `{o : τ}`, for a guard of `T_τ`** (support; ledger
-S0.interface; H8-14a, l. 12: "hT : TestUniverse ... N_g := ⟨hU.test,
-noInternalLinks_consumerBlank⟩"), over any sort signature: the first clause of the negative-guard
-lemma, which does not depend on the point. `N_g` is in the universe with a point of `T_τ`
-(`Fixtures.pairUniverseCore_consumerBlank`, read at the guard's own point) and has no internal link
-(`noInternalLinks_consumerBlank`). No axiom of choice. -/
+S0.interface; H8-14a, l. 12, its `hT`), over any sort signature: the first clause of the
+negative-guard lemma, which does not depend on the point. `N_g` is in the universe with a point of
+`T_τ` (`Fixtures.pairUniverseCore_consumerBlank`, read at the guard's own point) and has no
+internal link (`noInternalLinks_consumerBlank`). No axiom of choice. -/
 theorem testUniverse_guardTest {S : SortSignature} {τ : CaseSort S.Base} {o : StableSite}
     {g : SortCtx S × Term signature} (hg : InT S g.1 τ g.2) :
     TestUniverse (Location.single o τ) (guardTest o g) :=
@@ -456,7 +459,7 @@ end Cylinder
 #58 record 7341973333, H8-14a, l. 19; record 7342327667, H8-15a, l. 9): `cylinder_instanceSet`,
 the case `n = 0` of the induction at an arbitrary offset, under the cylinder's own context:
 typing (`Cylinder.inT_patternFrom`), linearity (`Cylinder.linearTerm_patternFrom`) and the exact
-instance set (`Cylinder.instanceSet_patternFrom_iff`). No axiom beyond `propext`. -/
+instance set (`Cylinder.instanceSet_patternFrom_iff`). No axiom of choice. -/
 theorem cylinder_instanceSet_holds : cylinder_instanceSet := fun _ hc =>
   ⟨Cylinder.inT_patternFrom hc fun _ _ h => h, Cylinder.linearTerm_patternFrom hc 0,
     Cylinder.instanceSet_patternFrom_iff hc fun _ _ h => h⟩
