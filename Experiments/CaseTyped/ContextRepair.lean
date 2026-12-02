@@ -55,6 +55,14 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
 - *The theorem, packaged* (`extensionalRepair`): with principal unifiers a composite exists; the
   repair's iff; and for every composite, exhaustiveness, functionality, and the comparison with
   every repaired arrow. `HMGU` is a hypothesis of the composite's existence only.
+- *Without functionality, fibre by fibre* (`exists_member_compositeRel_iff`): some member of
+  `⊢ Γ^⊥, B`, which is then R_c-shaped (D1-a), has `R_f = R_M ∘ R_p` iff at every closed value of
+  `Γ` the fibre of `R_M ∘ R_p` is the instance set of one term of `T_B`, an element of DT's
+  `Real⁺(B)`: D1-c for the members (`memberClasses_correspond`) read at the composite relation. So
+  a total relation of a context need not have an R_c-shaped representative: a single pattern must
+  realise each fibre. The calibration decides two contexts with a total, non-functional relation:
+  one whose fibre is #495's anti-diagonal, which no R_c-shaped arrow realises, and one whose fibre
+  a variable realises.
 
 **Source contract.**
 - The review of #516, item 6: "Next: separate the two repairs (HD4e/f, #510 P3). Define reachable
@@ -80,6 +88,11 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
   through its values on `V_Γ`.
 - That the repair is an operation on arrows that composes, a functor, or a quotient of the
   composites: it keeps no occurrence of the composite (the calibration).
+- For nondeterministic fibres, a criterion on the stars of `M`: when the union of the instance sets
+  of the stars that admit a reached input is itself one instance set is left open.
+  `exists_member_compositeRel_iff` states the condition on the relation, and the calibration tests
+  two fixtures. Nor that the members it gives compose: total relations with realisable fibres need
+  not be closed under relational composition (`memberClasses_correspond`'s remark).
 - That `ReachablyTotal` or `ReachablyFunctional` is a test, a pole, a typing judgement or an
   internal contextual judgement; dependent formation, comprehension, or descent of dependent types.
   No closure of C3 or B1.5.
@@ -109,16 +122,18 @@ counts the stars of `M` that admit each reached input, implies it and is not imp
 `composite_equivC_repair_iff_contextOK` and `extensionalRepair`, through `CaseTyped.Composition`
 (`composite_perStarArrows`), #510, #516 and D1-b; and by `caseArrow_groundSplit_reachable`,
 `exists_caseArrow_groundSplit_reachable` and `exists_caseArrow_compositeRel_iff`, through IC6 (the
-ground table's membership, and `R_f`'s totality) and #498's finite choice of the table's outputs.
-`ReachablyTotal` uses none.
+ground table's membership, and `R_f`'s totality) and #498's finite choice of the table's outputs;
+and by `exists_member_compositeRel_iff`, through D1-a, IC6 and D1-c's realisation
+(`memberClasses_correspond`). `ReachablyTotal` uses none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `composite_exhaustiveAt_iff_reachablyTotal` and
 `composite_totalFunction_iff_reachable` (G1.comp, given S0.*, S1.wire);
 `caseArrow_groundSplit_reachable`, `exists_caseArrow_groundSplit_reachable` and
 `exists_caseArrow_compositeRel_iff` (G1.cmor, given S0.*); `composite_equivC_repair_iff_contextOK`
-(G1.D4, given S0.*, S1.wire); and `extensionalRepair` (G1.D4, given S0.*, S1.wire, L.hMGU); with the
-HD4 record. Support: `ReachablyTotal`, `reachablyTotal_iff_forall_reached` and
-`reachablyTotal_of_contextOK` (S0.sequent, with the HD4 record). Supplied here: nothing.
+(G1.D4, given S0.*, S1.wire); `extensionalRepair` (G1.D4, given S0.*, S1.wire, L.hMGU); and
+`exists_member_compositeRel_iff` (G1.rel, given S0.*); with the HD4 record. Support:
+`ReachablyTotal`, `reachablyTotal_iff_forall_reached` and `reachablyTotal_of_contextOK`
+(S0.sequent, with the HD4 record). Supplied here: nothing.
 
 **Imports.** `CaseTyped.ContextDeterminacy`, for #516 (`ReachablyFunctional`,
 `composite_functional_iff_reachablyFunctional`, `composite_equivC_caseArrow_iff`);
@@ -128,7 +143,9 @@ HD4 record. Support: `ReachablyTotal`, `reachablyTotal_iff_forall_reached` and
 `composite_rcShaped_exhaustive_iff_contextOK`, `contextComposition`),
 `CaseTyped.ContextSpecialization` (`ContextOK`), `CaseTyped.AnchoredProbes`
 (`exists_starJointRel_of_admitsInput`), `CaseTyped.Composition` (`composite_perStarArrows`),
-`CaseTyped.Realisation` (`groundSplit`), `CaseTyped.DeterminacyCriterion` (`caseArrow_functional`,
+`CaseTyped.Members` (`memberClasses_correspond`, `rcShaped_of_arrowSequent`),
+`CaseTyped.Realisation` (`groundSplit`, `RealPlusPartialMap`), `CaseTyped.CoPoints` (`genValue`,
+`isValue_genValue`), `CaseTyped.DeterminacyCriterion` (`caseArrow_functional`,
 `arrowSequent_iff_exhaustiveAt`, `ArrowRelTotalFunction`), `CaseTyped.JointRelations`
 (`jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b's `equivC_iff_arrowRel`,
 `isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`), `CaseTyped.PointBiorthogonals` (`genValues`,
@@ -458,5 +475,83 @@ theorem extensionalRepair (hg : κ g = some G) (ha : κ a = some A) (hb : κ b =
         composite_equivC_repair_iff_contextOK hg ha hb hp hM hMne hE hf hrel⟩⟩
 
 end Repair
+
+/-! ## Without functionality: a member with the composite relation, fibre by fibre
+
+The review of #516, item 6: "For nondeterministic fibres, separately test single-pattern
+realizability (anti-diagonal #495), and do not assume arbitrary total relations admit shaped
+representatives". A total relation need not be the relation of an R_c-shaped arrow: each fibre of
+such an arrow is the instance set of one term (D1-c's first half), and not every nonempty set of
+closed values is one (#495's anti-diagonal). What decides it is stated here, from D1-a and D1-c;
+the calibration tests it on a fibre that is realisable and on one that is not. -/
+
+section Fibres
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+
+/-- **A member has the composite relation iff a single pattern realises each of its fibres**
+(generated; ledger G1.rel, given S0.*; the review of #510, P3: "Characterize when the union of
+reachable fibres is realizable"; the review of #516, item 6: "do not assume arbitrary total
+relations admit shaped representatives"; DT report §1.5, ll. 221–223, Corollary D1-c): between
+generated types, for `p` at `Γ → A` and a candidate `M` at `A → B`, some member `f` of `⊢ Γ^⊥, B`,
+which is then R_c-shaped (D1-a), has `R_f = R_M ∘ R_p` iff at every closed value `γ` of `Γ` the
+fibre `{z | ∃ y, R_p γ y ∧ R_M y z}` is the instance set of one term of `T_B`, an element of DT's
+`Real⁺(B)`. This is an equality of relations, and D1-c for the members
+(`memberClasses_correspond`) read at the relation `R_M ∘ R_p`:
+- (⇒) a member is exhaustive and R_c-shaped, so each fibre of its relation at a closed input is an
+  instance set (`realPlusPartialMap_arrowRel`);
+- (⇐) the fibres being instance sets, the relation is a total map `V_Γ → Real⁺(B)`, an instance
+  set of a term of a generated type being nonempty (`genValue`), and a ground split with one
+  pattern per closed input realises it.
+
+The condition is on the relation, not on the stars of `M`: nothing is asked of `p` or `M`. Reachable
+totality is part of it, a realisable set being nonempty; reachable functionality is its case of
+closed patterns (`exists_caseArrow_compositeRel_iff`). Under `ContextOK` it holds, by HD4e's
+specialisation; without `ContextOK` it can hold or fail (the calibration). Not claimed: a criterion
+on the stars of `M` for the union of the fibres of the stars that admit a reached input to be one
+instance set; that the member is `≃_c` to a composite, which it is only under `ContextOK`; or that
+such members compose. -/
+theorem exists_member_compositeRel_iff (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) :
+    (∃ f, RcShaped κ (arrowPlacement g b) f ∧ arrowSequent κ g b f ∧
+        ∀ γ z, ArrowRel genSignature (arrowLocation κ g b) (rootSite 0) (rootSite 1) f γ z ↔
+          ∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+            ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z) ↔
+      ∀ γ, IsValue genSignature G γ → ∃ (Δ : SortCtx genSignature) (u : Term signature),
+        InT genSignature Δ B u ∧
+          ∀ z, (∃ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+              ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z) ↔
+            InstanceSet genSignature Δ u z := by
+  obtain ⟨h₁, h₂, -⟩ := memberClasses_correspond (κ := κ) hg hb
+  constructor
+  · rintro ⟨f, -, hmem, hrel⟩ γ hγ
+    obtain ⟨hR, htot⟩ := h₁ f hmem
+    obtain ⟨z₀, hz₀⟩ := htot γ hγ
+    obtain ⟨-, Δ, u, hu, hfib⟩ := hR γ z₀ hz₀
+    exact ⟨Δ, u, hu, fun z => (hrel γ z).symm.trans (hfib z)⟩
+  · intro h
+    have hR : RealPlusPartialMap genSignature G B fun γ z => ∃ y,
+        ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y z := by
+      rintro γ z₀ ⟨y, hpy, -⟩
+      have hγ := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+        (arrowLocation_sortAt_output.trans ha) hpy).1
+      exact ⟨hγ, h γ hγ⟩
+    have htot : ∀ c, IsValue genSignature G c → ∃ d y,
+        ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p c y ∧
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) M y d := by
+      intro c hc
+      obtain ⟨Δ, u, -, hfib⟩ := h c hc
+      refine ⟨_, (hfib _).mpr ⟨fun x => match Δ x with
+        | some τ => genValue τ
+        | none => .var x, fun x τ hx => ?_, rfl⟩⟩
+      show IsValue genSignature τ (match Δ x with | some τ => genValue τ | none => .var x)
+      rw [hx]
+      exact isValue_genValue τ
+    obtain ⟨f, hmem, hrel⟩ := h₂ _ hR htot
+    exact ⟨f, rcShaped_of_arrowSequent hg hb hmem, hmem, hrel⟩
+
+end Fibres
 
 end TranscendentalSyntax.MLL.CaseTyped
