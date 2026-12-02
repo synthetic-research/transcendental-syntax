@@ -635,7 +635,7 @@ theorem projCut_isArrowStar (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, 
 
 end Projections
 
-/-! ## The joint refinement -/
+/-! ## Pairs in a product sort -/
 
 /-- **A term of `T_{a×b}` with a pair at its head has its components in `T_a` and `T_b`**
 (support; ledger S0.sorts), through `InTWith.inv_ctorTerm`. -/
@@ -757,6 +757,8 @@ theorem arrowRel_projArrow (j : Bool) (x y : Term signature) :
     · cases j <;> rfl
 
 end ProjectionArrows
+
+/-! ## The joint refinement -/
 
 section Joint
 
@@ -1528,7 +1530,7 @@ theorem exists_jointRefinement (hMGU : HMGU) {i o₁ o₂ o : StableSite}
     rw [hs]
     exact RawStar.Variant.refl _
 
-/-! ## `f × f` -/
+/-! ## `f × f`, and `f × g` unfolded -/
 
 /-- **The location of `f × f`**, `{(5, []) : A × A, (3, []) : B × B}` (support; ledger
 S0.interface). -/
@@ -2067,7 +2069,16 @@ theorem diagOut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, So
 
 end DiagOut
 
-/-! ## The composite `(f × f) ∘ Diag_A` -/
+/-! ## The diagonal-in cut `F ∘ Diag_A`, for a joint shape `F : A × A → τ` at any output site
+
+`(f × f) ∘ Diag_A`, at `f × f`'s output `(3, [])` of sort `B × B`, and the pairing's cut
+(`CaseTyped.ProductPairing`), at `f × g`'s output `(1, [])` of sort `B × C` and the arrows'
+location, are one hub chain: `Diag_A`, the wire, and a typed `F` of the shape of an arrow from
+`(5, [])` to an output site `o`. It is read here once, for any `o` apart from the cut and from
+`Diag_A`'s input, any location `LF` of `F` and any location `L` of the composite
+(`DiagInTyping`). The two cases are its instances, their statements unchanged (the review of #519,
+item 7: "Consolidate the generalized two-output-sort joint-refinement and diagonal-in cut APIs in
+ProductExecutions, derive old one-location/self specializations without statement changes"). -/
 
 /-- **A typed constellation of the shape with one output is the arrow side of an upstream chain**
 (support; ledger S0.exec): its `+` rays are its inputs at `w'`, its other site rays `−` rays at its
@@ -2091,17 +2102,6 @@ theorem upArrow_of_jointShape {L : Location S} {w w' : SequentVertex} {ℓh o : 
     · exact .inr (.inr hpad.1)
   input := hJ.input
   uniq _ _ _ _ _ h h' := hJ.uniq h h'
-
-/-! ## The diagonal-in cut `F ∘ Diag_A`, for a joint shape `F : A × A → τ` at any output site
-
-`(f × f) ∘ Diag_A`, at `f × f`'s output `(3, [])` of sort `B × B`, and the pairing's cut
-(`CaseTyped.ProductPairing`), at `f × g`'s output `(1, [])` of sort `B × C` and the arrows'
-location, are one hub chain: `Diag_A`, the wire, and a typed `F` of the shape of an arrow from
-`(5, [])` to an output site `o`. It is read here once, for any `o` apart from the cut and from
-`Diag_A`'s input, any location `LF` of `F` and any location `L` of the composite
-(`DiagInTyping`). The two cases are its instances, their statements unchanged (the review of #519,
-item 7: "Consolidate the generalized two-output-sort joint-refinement and diagonal-in cut APIs in
-ProductExecutions, derive old one-location/self specializations without statement changes"). -/
 
 /-- **The cut union of `(f × f) ∘ Diag_A`** (support; ledger S0.exec): `Diag_A`, the wire
 `[+(4)(z), −(5)(z)]`, and `f × f`. -/
@@ -2499,6 +2499,8 @@ theorem diagInAt_outputVarsInInput (O : SortOracle S) (K : SortCode S)
   exact (hkey r).2.2
 
 end DiagInAt
+
+/-! ## The composite `(f × f) ∘ Diag_A`: the diagonal-in cut at the output `(3, [])` -/
 
 section DiagIn
 
