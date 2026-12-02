@@ -13,9 +13,8 @@ adequacy"): IK's K2, the target `pmAdequacy`, its three clauses.
 
 **What it proves.**
 - *Injective on objects* (`sort_eq_of_values_eq`): two types of `M_c^N` with the same closed
-  values are equal. A value's head symbol tells `1`, a sum, a product and `N` apart
-  (`sortKind_eq_of_values_eq`), and the values of a sum or a product determine those of its
-  components, every type having a value.
+  values are equal. A value's head symbol tells `1`, a sum, a product and `N` apart, and the
+  values of a sum or a product determine those of its components, every type having a value.
 - *Image ⊆ PM* (`isPMFunction_of_caseArrow`): the relation of a case-defined arrow `A → B` is a
   function of `PM(A, B)`. The arrow's cells (`exists_cells_of_caseArrow`) have pairwise
   non-unifiable, exhaustive guards, so by Lemma L (`not_repeatsInfiniteVar_of_exhaustiveFamily`)
@@ -75,14 +74,16 @@ reports/VIK-final-report.md).
 `exists_caseArrow_of_isPMFunction` and `pmAdequacy_holds` use `Classical.choice`: the first two by
 excluded middle on values, the image clause through them, Lemma L (the base's Ramsey step) and
 IC6, and the realisation clause through IC6. Injectivity on objects, `not_unifiable_subst`,
-`cellRel_append`, `exists_refinement` and `nodup_or_two_le_count` use none.
+`cellRel_append`, `exists_refinement`, `subst_subst_closed` and `nodup_or_two_le_count` use none.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `sort_eq_of_values_eq`,
 `isPMFunction_of_caseArrow`, `exists_caseArrow_of_isPMFunction` and `pmAdequacy_holds` (G3.PM,
 given S0.* and S3.N), and `exists_linear_cells` (G3.PM, given S0.*). Support, proved:
-`sortKind_eq_of_values_eq` (S3.N), `not_unifiable_subst` (S0.H3c), `cellRel_append` and
-`exists_refinement` (S0.sequent), `exists_values_nodup` (S0.pres), `subst_subst_closed` (S0.sorts)
-and `nodup_or_two_le_count` (no ledger item). The target `pmAdequacy` (G3.PM) is proved here.
+`not_unifiable_subst` (S0.H3c), `cellRel_append` and `exists_refinement` (S0.sequent),
+`exists_values_nodup` (S0.pres), `subst_subst_closed` (S0.sorts) and `nodup_or_two_le_count` (no
+ledger item). The kinds of types and of head symbols (`sortKind`, `symbolKind`, `isValue_head`,
+`sortKind_eq_of_values_eq`) are private, with no row. The target `pmAdequacy` (G3.PM) is proved
+here.
 
 **Imports.** `CaseTyped.Naturals.Presentations`, for the cells of an arrow and the split of a list
 of cells; `CaseTyped.Naturals.Linearisation`, for Lemma L, and through it `CaseTyped.Exactness`
@@ -133,9 +134,9 @@ private theorem sortKind_eq_of_values_eq {τ τ' : CaseSort natSignature.Base}
 /-- **`V_τ` determines `τ`** (generated; ledger G3.PM, given S0.* and S3.N; IK report l. 301,
 "injective on objects: V_τ determines τ"; VIK report l. 91, "V_{A+B} and V_{A×B} determine their
 factors, since every type is inhabited"): two types of `M_c^N` with the same closed values are
-equal. They are of one kind (`sortKind_eq_of_values_eq`); the values of a sum are the injections
-of its components' values, and the values of a product the pairs, each component having a value
-(`natValue`). No choice. -/
+equal. They are of one kind, `1`, a sum, a product or `N`, a value's head symbol telling the
+kinds apart; the values of a sum are the injections of its components' values, and the values of a
+product the pairs, each component having a value (`natValue`). No choice. -/
 theorem sort_eq_of_values_eq : ∀ τ τ' : CaseSort natSignature.Base,
     (∀ v, IsValue natSignature τ v ↔ IsValue natSignature τ' v) → τ = τ'
   | .one, .one, _ => rfl
