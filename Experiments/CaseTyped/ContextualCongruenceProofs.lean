@@ -10,8 +10,9 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module proves the statements of the contextual congruence
 track, which `CaseTyped.ContextualCongruence` states first: what composition by execution respects
 of per-star arrows between generated types, when the observation is `≃_c` alone. It proves all of
-them: existence apart, and T1 to T8. No statement of that module is changed here, and no
-definition is added to it. The three fixtures are proved in
+them: existence apart, and T1 to T8; and, beyond them, that under `HMGU` context equivalence is an
+equivalence relation on per-star arrows that composition respects. No statement of that module is
+changed here, and no definition is added to it. The three fixtures are proved in
 `CaseTyped.ContextualCongruenceCalibration`.
 
 **What it proves,** in the brief's order.
@@ -87,6 +88,15 @@ definition is added to it. The three fixtures are proved in
   nothing, and only a member is `≃_c` to a member.
 - *T6 and T7 together* (`contextEquiv_iff_sameHitting`): under `HMGU`, with an atom of sort `1`,
   context equivalence of per-star arrows is the same capped hitting function.
+- *The congruence, beyond the targets.* Under `HMGU`, composition by the selected execution
+  respects context equivalence, on either side and on both at once
+  (`contextEquiv_selected_left`, `contextEquiv_selected_right`, `contextEquiv_selected`). A
+  context of a composite is a composite of contexts up to `≃_c`: by T8, and because the two
+  bracketings of three arrows cover each other (`pointCover_bracketings`), which a further
+  context keeps (`equivC_selected_right_of_pointCover`). Context equivalence is reflexive and
+  symmetric on per-star arrows, and transitive under `HMGU` (`contextEquiv_refl`,
+  `contextEquiv_symm`, `contextEquiv_trans`). It contains every relation inside `≃_c` that
+  composition respects, by the form of its definition (`contextEquiv_of_respected`).
 
 **Source contract.** The statements are `CaseTyped.ContextualCongruence`'s, from the track's brief
 (porter C1, wave 6); its source contract is theirs. The shape of T6's and T7's proofs follows the
@@ -97,9 +107,10 @@ one place). The library facts used are named in each docstring.
 - Anything beyond the statements proved: no identity type, higher structure or category, nothing
   about univalence, no new pole and no class count. The equality proved between composites is
   `≃_c`; between their stars, a correspondence of keys.
-- That context equivalence, with one context on each side, is itself kept by composition, or that
-  it is the coarsest congruence: T8 is for three arrows, and a context of a composite is a
-  four-fold composite.
+- As one statement, that context equivalence of per-star arrows is the largest relation inside
+  `≃_c` that composition respects: its two halves are proved apart (`contextEquiv_selected_left`
+  and `contextEquiv_selected_right` under `HMGU`; `contextEquiv_of_respected`). No quotient of the
+  per-star arrows is taken.
 - That the transport of an arbitrary rectangle of typed patterns along a star is a rectangle of
   typed patterns (below).
 - Anything at other sort signatures, at R00 sites, or for constellations that are not per-star
@@ -127,10 +138,12 @@ one place). The library facts used are named in each docstring.
 **Choice.** T1 and everything it rests on use no `Classical.choice`: `propext` and `Quot.sound`
 only; `omega` is used on arithmetic goals and on `False` alone, where it does not argue
 classically. Neither do the lemmas on one arrow's stars, the counting step for any window, the
-typed patterns of the transported windows, the ternary joins or `psh_empty_point`. Twenty-seven
-declarations use `Classical.choice`, through `SelectedCompositeExecution` (whose definition depends
-on it), `composite_perStarArrows`, D1-b, IC6 and D1-a, or by a classical case distinction (whether
-a factor has a star, whether two stars relate one input, which star is unmatched):
+typed patterns of the transported windows, the ternary joins, `psh_empty_point` or
+`splitsWellShaped_iff_admitsInput_apart`. Thirty-six declarations use `Classical.choice`, through
+`SelectedCompositeExecution` (whose definition depends on it, so every statement that mentions a
+selected composite or a context equivalence does), `composite_perStarArrows`, D1-b, IC6 and D1-a,
+or by a classical case distinction (whether a factor has a star, whether two stars relate one
+input, which star is unmatched):
 `keyedJoin_of_selected`, `equivC_of_poleView`, `equivC_of_pointCover`, `pointCover_composite`,
 `contextEquiv_of_pointCover`, `exists_selected_of_occurs`, `exists_selected_of_not_occurs`,
 `exists_selected_perStar`, `contextCompositesExist_holds`, `contextRepeatedStar_holds`,
@@ -139,8 +152,10 @@ a factor has a star, whether two stars relate one input, which star is unmatched
 `contextEquiv_of_sameRel_sameGuards`, `contextSoundnessShaped_holds`,
 `not_equivC_of_rcShaped_of_not_splitsWellShaped`, `contextCharacterisationShaped_holds`,
 `contextBracketing_holds`, `equivC_of_sameHitsAt_points`, `contextSoundnessHitting_holds`,
-`hits_between_oneStars`, `unit_arrow_cases`, `sameHitsAt_unit_of_equivC`,
-`hittingSeparation_holds` and `contextEquiv_iff_sameHitting`.
+`hits_between_oneStars`, `unit_arrow_cases`, `sameHitsAt_unit_of_equivC`, `hittingSeparation_holds`,
+`contextEquiv_iff_sameHitting`, `pointCover_bracketings`, `equivC_selected_right_of_pointCover`,
+`contextEquiv_selected_left`, `contextEquiv_selected_right`, `contextEquiv_refl`,
+`contextEquiv_symm`, `contextEquiv_trans`, `contextEquiv_selected` and `contextEquiv_of_respected`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `sortedAntiUnification_holds` (G1.rel, given S0.*); `equivC_of_poleView`, `equivC_of_pointCover`,
@@ -148,16 +163,20 @@ a factor has a star, whether two stars relate one input, which star is unmatched
 `keyedJoin_of_selected`, `pointCover_composite`, `contextEquiv_of_pointCover`,
 `exists_selected_of_not_occurs`, `contextRepeatedStar_holds`, `guardSeparation_core`,
 `contextEquiv_of_sameRel_sameGuards`, `contextSoundnessShaped_holds`,
-`contextSoundnessHitting_holds` and `hits_between_oneStars` (G1.comp, given S0.* and S1.wire);
-`exists_selected_of_occurs`, `exists_selected_perStar`, `contextCompositesExist_holds`,
-`guardSeparatedAt_of_covers`, `guardSeparation_holds`, `contextCharacterisationShaped_holds`,
-`contextBracketing_holds`, `hittingSeparation_holds` and `contextEquiv_iff_sameHitting` (G1.comp,
-given S0.*, S1.wire and L.hMGU). Support, proved: T1's numbers, `antiUnify` and its facts,
+`contextSoundnessHitting_holds`, `hits_between_oneStars`, `equivC_selected_right_of_pointCover`
+and `contextEquiv_refl` (G1.comp, given S0.* and S1.wire); `exists_selected_of_occurs`,
+`exists_selected_perStar`, `contextCompositesExist_holds`, `guardSeparatedAt_of_covers`,
+`guardSeparation_holds`, `contextCharacterisationShaped_holds`, `contextBracketing_holds`,
+`hittingSeparation_holds`, `contextEquiv_iff_sameHitting`, `contextEquiv_selected_left`,
+`contextEquiv_selected_right`, `contextEquiv_trans` and `contextEquiv_selected` (G1.comp, given
+S0.*, S1.wire and L.hMGU). Support, proved: `contextEquiv_symm` and `contextEquiv_of_respected`
+(S0.interface); T1's numbers, `antiUnify` and its facts,
 `exists_fibre_pattern` and the classes of windows with their closure lemmas (S0.pres;
 `genSortNat` and `genSortNat_inj` S0.sorts); the stars' relations and fibres, the
 empty arrow, covering, the one-star arrows, the splits of typed patterns, the windows,
 `sameHitsAt_of_sameHitting` and `unit_arrow_cases` (S0.sequent); the keyed joins, binary and
-ternary, and the counting step (S0.exec); `not_splitsWellShaped_of_starRelates`,
+ternary, the counting step and `pointCover_bracketings` (S0.exec);
+`not_splitsWellShaped_of_starRelates`,
 `splitsWellShaped_iff_admitsInput_apart` and
 `not_equivC_of_rcShaped_of_not_splitsWellShaped` (S0.H3c); `rayTyped_patternStar` (S0.universe);
 `psh_empty_point` (S0.psh).
@@ -2922,5 +2941,251 @@ theorem contextEquiv_iff_sameHitting (hMGU : HMGU) (hu : κ u = some .one) (ha :
   · exact contextSoundnessHitting_holds κ a b A B ha hb F F' hF hF'
 
 end HittingSeparation
+
+/-! ## Composition respects context equivalence
+
+The track's question, closed up: context equivalence, with one context on each side, is itself
+kept by composition by the selected execution, on either side, under `HMGU`. A context of a
+composite is a composite of contexts, up to `≃_c`: by T8, and by the fact that the two bracketings
+of three arrows cover each other, which composition keeps. `HMGU` is used for the existence of the
+rebracketed composites, through which the `≃_c` are chained. -/
+
+section Congruence
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {x y a b c : Nat}
+  {X Y A B C : CaseSort genSignature.Base}
+  {p F F' h E E' E₁ E₂ G G₁ H H₁ : RawConstellation signature}
+
+/-- **The two bracketings of three per-star arrows cover each other** (support; ledger S0.exec):
+both are per-star arrows and ternary joins of the three (`keyedJoin_of_selected`,
+`keyedJoin₃_left`, `keyedJoin₃_right`, `pointCover_of_keyedJoin₃`). T8 is its reading by the
+pole. -/
+theorem pointCover_bracketings (hx : κ x = some X) (ha : κ a = some A) (hb : κ b = some B)
+    (hc : κ c = some C) (hp : PerStarArrow κ x a p) (hF : PerStarArrow κ a b F)
+    (hh : PerStarArrow κ b c h) (hE₁ : SelectedCompositeExecution a p F E₁)
+    (hE : SelectedCompositeExecution b E₁ h E) (hE₂ : SelectedCompositeExecution b F h E₂)
+    (hE' : SelectedCompositeExecution a p E₂ E') :
+    PointCover κ x c E E' ∧ PointCover κ x c E' E ∧ PerStarArrow κ x c E ∧
+      PerStarArrow κ x c E' := by
+  obtain ⟨hp₁, key₁, hk₁⟩ := keyedJoin_of_selected hx ha hb hp hF hE₁
+  obtain ⟨hpE, key, hk⟩ := keyedJoin_of_selected hx hb hc hp₁ hh hE
+  obtain ⟨hp₂, key₂, hk₂⟩ := keyedJoin_of_selected ha hb hc hF hh hE₂
+  obtain ⟨hpE', key', hk'⟩ := keyedJoin_of_selected hx ha hc hp hp₂ hE'
+  have hL := keyedJoin₃_left hpE hk₁ hk
+  have hR := keyedJoin₃_right hpE' hk₂ hk'
+  exact ⟨pointCover_of_keyedJoin₃ hL hR, pointCover_of_keyedJoin₃ hR hL, hpE, hpE'⟩
+
+/-- **Two per-star arrows that cover each other, each then composed with one arrow, give `≃_c`
+composites** (generated; ledger G1.comp, given S0.* and S1.wire): `pointCover_composite`, with the
+arrow covering itself, and `equivC_of_pointCover`. For every selected execution of each. -/
+theorem equivC_selected_right_of_pointCover (hy : κ y = some Y) (hb : κ b = some B)
+    (hc : κ c = some C) (hG₁ : PerStarArrow κ y b G₁) (hH₁ : PerStarArrow κ y b H₁)
+    (hh : PerStarArrow κ b c h) (c₁ : PointCover κ y b G₁ H₁) (c₂ : PointCover κ y b H₁ G₁)
+    (hG : SelectedCompositeExecution b G₁ h G) (hH : SelectedCompositeExecution b H₁ h H) :
+    EquivC (arrowLocation κ y c) G H :=
+  equivC_of_pointCover hy hc (keyedJoin_of_selected hy hb hc hG₁ hh hG).1
+    (keyedJoin_of_selected hy hb hc hH₁ hh hH).1
+    (pointCover_composite hy hb hc hG₁ hH₁ hh hh c₁ (PointCover.refl h) hG hH)
+    (pointCover_composite hy hb hc hH₁ hG₁ hh hh c₂ (PointCover.refl h) hH hG)
+
+/-- **Composition on the left respects context equivalence** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU): with principal unifiers, if `F` and `F'`, per-star arrows `A → B`
+between generated types, are context-equivalent, then so are every selected composite of `p` then
+`F` and every selected composite of `p` then `F'`, for every per-star `p : X → A`.
+- `≃_c`, and in right contexts: the left and the two-sided equivalences of `F` and `F'`.
+- In a left context `q`: by T8, each composite is `≃_c` to a composite of (a composite of `q` then
+  `p`) then `F`, or `F'`, and those are `≃_c` by the left equivalence of `F` and `F'`.
+- In a two-sided context: the two bracketings of `q`, `p` and `F` cover each other
+  (`pointCover_bracketings`), which the right context keeps
+  (`equivC_selected_right_of_pointCover`); then the two-sided equivalence of `F` and `F'`.
+`HMGU` gives the rebracketed composites, through which the `≃_c` are chained. -/
+theorem contextEquiv_selected_left (hMGU : HMGU) (hx : κ x = some X) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : PerStarArrow κ x a p) (hF : PerStarArrow κ a b F)
+    (hF' : PerStarArrow κ a b F') (hce : ContextEquiv κ a b F F')
+    (hE : SelectedCompositeExecution a p F E) (hE' : SelectedCompositeExecution a p F' E') :
+    ContextEquiv κ x b E E' := by
+  obtain ⟨-, hL, -, hT⟩ := hce
+  refine ⟨hL x X hx p hp E E' hE hE', ?_,
+    fun c C hc h hh G G' hG hG' => hT x c X C hx hc p h hp hh E E' G G' hE hE' hG hG', ?_⟩
+  · intro y Y hy q hq G G' hG hG'
+    obtain ⟨Eqp, hqp⟩ := exists_selected_perStar hMGU hy hx ha hq hp
+    have hqpP := (keyedJoin_of_selected hy hx ha hq hp hqp).1
+    obtain ⟨H, hH⟩ := exists_selected_perStar hMGU hy ha hb hqpP hF
+    obtain ⟨H', hH'⟩ := exists_selected_perStar hMGU hy ha hb hqpP hF'
+    have t := (contextBracketing_holds κ y x a b Y X A B hy hx ha hb q p F hq hp hF).1
+      Eqp H E G hqp hH hE hG
+    have t' := (contextBracketing_holds κ y x a b Y X A B hy hx ha hb q p F' hq hp hF').1
+      Eqp H' E' G' hqp hH' hE' hG'
+    exact t.symm.trans ((hL y Y hy Eqp hqpP H H' hH hH').trans t')
+  · intro y c Y C hy hc q h hq hh G₁ G₁' G G' hG₁ hG₁' hG hG'
+    obtain ⟨Eqp, hqp⟩ := exists_selected_perStar hMGU hy hx ha hq hp
+    have hqpP := (keyedJoin_of_selected hy hx ha hq hp hqp).1
+    obtain ⟨H₁, hH₁⟩ := exists_selected_perStar hMGU hy ha hb hqpP hF
+    obtain ⟨H₁', hH₁'⟩ := exists_selected_perStar hMGU hy ha hb hqpP hF'
+    obtain ⟨c₁, c₂, pH₁, pG₁⟩ := pointCover_bracketings hy hx ha hb hq hp hF hqp hH₁ hE hG₁
+    obtain ⟨c₁', c₂', pH₁', pG₁'⟩ :=
+      pointCover_bracketings hy hx ha hb hq hp hF' hqp hH₁' hE' hG₁'
+    obtain ⟨H, hH⟩ := exists_selected_perStar hMGU hy hb hc pH₁ hh
+    obtain ⟨H', hH'⟩ := exists_selected_perStar hMGU hy hb hc pH₁' hh
+    have e := equivC_selected_right_of_pointCover hy hb hc pG₁ pH₁ hh c₂ c₁ hG hH
+    have e' := equivC_selected_right_of_pointCover hy hb hc pG₁' pH₁' hh c₂' c₁' hG' hH'
+    exact e.trans ((hT y c Y C hy hc Eqp h hqpP hh H₁ H₁' H H' hH₁ hH₁' hH hH').trans e'.symm)
+
+/-- **Composition on the right respects context equivalence** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU): with principal unifiers, if `F` and `F'`, per-star arrows `A → B`
+between generated types, are context-equivalent, then so are every selected composite of `F` then
+`h` and every selected composite of `F'` then `h`, for every per-star `h : B → C`.
+- `≃_c`: the right equivalence of `F` and `F'`.
+- In a left context `q`: by T8, each composite is `≃_c` to a composite of (a composite of `q` then
+  `F`, or `F'`) then `h`, and those are `≃_c` by the two-sided equivalence.
+- In a right context `h₂`: by T8, each composite is `≃_c` to a composite of `F`, or `F'`, then (a
+  composite of `h` then `h₂`), and those are `≃_c` by the right equivalence.
+- In a two-sided context: the two bracketings of `q`, `F` and `h` cover each other, which `h₂`
+  keeps; then T8 moves `h` to `h₂`, and the two-sided equivalence applies.
+`HMGU` gives the rebracketed composites. -/
+theorem contextEquiv_selected_right (hMGU : HMGU) (ha : κ a = some A) (hb : κ b = some B)
+    (hc : κ c = some C) (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F')
+    (hh : PerStarArrow κ b c h) (hce : ContextEquiv κ a b F F')
+    (hE : SelectedCompositeExecution b F h E) (hE' : SelectedCompositeExecution b F' h E') :
+    ContextEquiv κ a c E E' := by
+  obtain ⟨-, -, hR, hT⟩ := hce
+  refine ⟨hR c C hc h hh E E' hE hE', ?_, ?_, ?_⟩
+  · intro y Y hy q hq G G' hG hG'
+    obtain ⟨K₁, hK₁⟩ := exists_selected_perStar hMGU hy ha hb hq hF
+    obtain ⟨K₁', hK₁'⟩ := exists_selected_perStar hMGU hy ha hb hq hF'
+    have pK₁ := (keyedJoin_of_selected hy ha hb hq hF hK₁).1
+    have pK₁' := (keyedJoin_of_selected hy ha hb hq hF' hK₁').1
+    obtain ⟨K, hK⟩ := exists_selected_perStar hMGU hy hb hc pK₁ hh
+    obtain ⟨K', hK'⟩ := exists_selected_perStar hMGU hy hb hc pK₁' hh
+    have t := (contextBracketing_holds κ y a b c Y A B C hy ha hb hc q F h hq hF hh).1
+      K₁ K E G hK₁ hK hE hG
+    have t' := (contextBracketing_holds κ y a b c Y A B C hy ha hb hc q F' h hq hF' hh).1
+      K₁' K' E' G' hK₁' hK' hE' hG'
+    exact t.symm.trans ((hT y c Y C hy hc q h hq hh K₁ K₁' K K' hK₁ hK₁' hK hK').trans t')
+  · intro d D hd h₂ hh₂ G G' hG hG'
+    obtain ⟨Ehh, hhh⟩ := exists_selected_perStar hMGU hb hc hd hh hh₂
+    have pEhh := (keyedJoin_of_selected hb hc hd hh hh₂ hhh).1
+    obtain ⟨K, hK⟩ := exists_selected_perStar hMGU ha hb hd hF pEhh
+    obtain ⟨K', hK'⟩ := exists_selected_perStar hMGU ha hb hd hF' pEhh
+    have t := (contextBracketing_holds κ a b c d A B C D ha hb hc hd F h h₂ hF hh hh₂).1
+      E G Ehh K hE hG hhh hK
+    have t' := (contextBracketing_holds κ a b c d A B C D ha hb hc hd F' h h₂ hF' hh hh₂).1
+      E' G' Ehh K' hE' hG' hhh hK'
+    exact t.trans ((hR d D hd Ehh pEhh K K' hK hK').trans t'.symm)
+  · intro y d Y D hy hd q h₂ hq hh₂ G₁ G₁' G G' hG₁ hG₁' hG hG'
+    obtain ⟨K₁, hK₁⟩ := exists_selected_perStar hMGU hy ha hb hq hF
+    obtain ⟨K₁', hK₁'⟩ := exists_selected_perStar hMGU hy ha hb hq hF'
+    have pK₁ := (keyedJoin_of_selected hy ha hb hq hF hK₁).1
+    have pK₁' := (keyedJoin_of_selected hy ha hb hq hF' hK₁').1
+    obtain ⟨K₂, hK₂⟩ := exists_selected_perStar hMGU hy hb hc pK₁ hh
+    obtain ⟨K₂', hK₂'⟩ := exists_selected_perStar hMGU hy hb hc pK₁' hh
+    obtain ⟨c₁, c₂, pK₂, pG₁⟩ := pointCover_bracketings hy ha hb hc hq hF hh hK₁ hK₂ hE hG₁
+    obtain ⟨c₁', c₂', pK₂', pG₁'⟩ :=
+      pointCover_bracketings hy ha hb hc hq hF' hh hK₁' hK₂' hE' hG₁'
+    obtain ⟨M, hM⟩ := exists_selected_perStar hMGU hy hc hd pK₂ hh₂
+    obtain ⟨M', hM'⟩ := exists_selected_perStar hMGU hy hc hd pK₂' hh₂
+    have e := equivC_selected_right_of_pointCover hy hc hd pG₁ pK₂ hh₂ c₂ c₁ hG hM
+    have e' := equivC_selected_right_of_pointCover hy hc hd pG₁' pK₂' hh₂ c₂' c₁' hG' hM'
+    obtain ⟨Ehh, hhh⟩ := exists_selected_perStar hMGU hb hc hd hh hh₂
+    have pEhh := (keyedJoin_of_selected hb hc hd hh hh₂ hhh).1
+    obtain ⟨N, hN⟩ := exists_selected_perStar hMGU hy hb hd pK₁ pEhh
+    obtain ⟨N', hN'⟩ := exists_selected_perStar hMGU hy hb hd pK₁' pEhh
+    have t := (contextBracketing_holds κ y b c d Y B C D hy hb hc hd K₁ h h₂ pK₁ hh hh₂).1
+      K₂ M Ehh N hK₂ hM hhh hN
+    have t' := (contextBracketing_holds κ y b c d Y B C D hy hb hc hd K₁' h h₂ pK₁' hh hh₂).1
+      K₂' M' Ehh N' hK₂' hM' hhh hN'
+    have m := hT y d Y D hy hd q Ehh hq pEhh K₁ K₁' N N' hK₁ hK₁' hN hN'
+    exact e.trans (t.trans (m.trans (t'.symm.trans e'.symm)))
+
+end Congruence
+
+/-! ## Context equivalence is an equivalence relation that composition respects
+
+On per-star arrows between generated types. Reflexivity and symmetry take no hypothesis;
+transitivity takes `HMGU`, for the selected composites of the middle arrow. No quotient is taken,
+and no category is claimed. -/
+
+section CongruenceLaws
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+  {A B C : CaseSort genSignature.Base} {F F' F'' G G' E E' : RawConstellation signature}
+
+/-- **Context equivalence is reflexive on per-star arrows** (generated; ledger G1.comp, given S0.*
+and S1.wire): a per-star arrow covers itself (`contextEquiv_of_pointCover`). So any two selected
+executions of one composite, in any context, are `≃_c`. No `HMGU`. -/
+theorem contextEquiv_refl (ha : κ a = some A) (hb : κ b = some B) (hF : PerStarArrow κ a b F) :
+    ContextEquiv κ a b F F :=
+  contextEquiv_of_pointCover ha hb hF hF (PointCover.refl F) (PointCover.refl F)
+
+/-- **Context equivalence is symmetric** (support; ledger S0.interface): `≃_c` is. -/
+theorem contextEquiv_symm (h : ContextEquiv κ a b F F') : ContextEquiv κ a b F' F :=
+  ⟨h.1.symm, fun x X hx p hp E E' hE hE' => (h.2.1 x X hx p hp E' E hE' hE).symm,
+    fun c C hc g hg E E' hE hE' => (h.2.2.1 c C hc g hg E' E hE' hE).symm,
+    fun x c X C hx hc p g hp hg E₁ E₁' E E' hE₁ hE₁' hE hE' =>
+      (h.2.2.2 x c X C hx hc p g hp hg E₁' E₁ E' E hE₁' hE₁ hE' hE).symm⟩
+
+/-- **Context equivalence is transitive through a per-star arrow, with principal unifiers**
+(generated; ledger G1.comp, given S0.*, S1.wire and L.hMGU): `≃_c` is, and `HMGU` gives the
+selected composites of the middle arrow in each context (`exists_selected_perStar`), through which
+the `≃_c` are chained. -/
+theorem contextEquiv_trans (hMGU : HMGU) (ha : κ a = some A) (hb : κ b = some B)
+    (hF' : PerStarArrow κ a b F') (h₁ : ContextEquiv κ a b F F')
+    (h₂ : ContextEquiv κ a b F' F'') : ContextEquiv κ a b F F'' := by
+  refine ⟨h₁.1.trans h₂.1, ?_, ?_, ?_⟩
+  · intro x X hx p hp E E'' hE hE''
+    obtain ⟨E', hE'⟩ := exists_selected_perStar hMGU hx ha hb hp hF'
+    exact (h₁.2.1 x X hx p hp E E' hE hE').trans (h₂.2.1 x X hx p hp E' E'' hE' hE'')
+  · intro c C hc g hg E E'' hE hE''
+    obtain ⟨E', hE'⟩ := exists_selected_perStar hMGU ha hb hc hF' hg
+    exact (h₁.2.2.1 c C hc g hg E E' hE hE').trans (h₂.2.2.1 c C hc g hg E' E'' hE' hE'')
+  · intro x c X C hx hc p g hp hg E₁ E₁'' E E'' hE₁ hE₁'' hE hE''
+    obtain ⟨E₁', hE₁'⟩ := exists_selected_perStar hMGU hx ha hb hp hF'
+    obtain ⟨E', hE'⟩ := exists_selected_perStar hMGU hx hb hc
+      (keyedJoin_of_selected hx ha hb hp hF' hE₁').1 hg
+    exact (h₁.2.2.2 x c X C hx hc p g hp hg E₁ E₁' E E' hE₁ hE₁' hE hE').trans
+      (h₂.2.2.2 x c X C hx hc p g hp hg E₁' E₁'' E' E'' hE₁' hE₁'' hE' hE'')
+
+/-- **Composition respects context equivalence, on both sides at once** (generated; ledger
+G1.comp, given S0.*, S1.wire and L.hMGU): with principal unifiers, for per-star arrows
+`F, F' : A → B` and `G, G' : B → C` between generated types, if `F` and `F'` are
+context-equivalent and so are `G` and `G'`, then every selected composite of `F` then `G` is
+context-equivalent to every selected composite of `F'` then `G'`: through a selected composite of
+`F'` then `G` (`contextEquiv_selected_right`, `contextEquiv_selected_left`,
+`contextEquiv_trans`). -/
+theorem contextEquiv_selected (hMGU : HMGU) (ha : κ a = some A) (hb : κ b = some B)
+    (hc : κ c = some C) (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F')
+    (hG : PerStarArrow κ b c G) (hG' : PerStarArrow κ b c G')
+    (hFF : ContextEquiv κ a b F F') (hGG : ContextEquiv κ b c G G')
+    (hE : SelectedCompositeExecution b F G E) (hE' : SelectedCompositeExecution b F' G' E') :
+    ContextEquiv κ a c E E' := by
+  obtain ⟨M, hM⟩ := exists_selected_perStar hMGU ha hb hc hF' hG
+  exact contextEquiv_trans hMGU ha hc (keyedJoin_of_selected ha hb hc hF' hG hM).1
+    (contextEquiv_selected_right hMGU ha hb hc hF hF' hG hFF hE hM)
+    (contextEquiv_selected_left hMGU ha hb hc hF' hG hG' hGG hM hE')
+
+/-- **Context equivalence contains every relation inside `≃_c` that composition respects**
+(support; ledger S0.interface): if a relation `R` between constellations, at each pair of
+interfaces, is inside `≃_c`, and every selected composite with a per-star arrow, on the left and
+on the right, keeps it, then `R` is inside context equivalence. By the form of the definition; no
+hypothesis on the related constellations, and no `HMGU`. Conversely, under `HMGU`, context
+equivalence of per-star arrows between generated types is such a relation
+(`contextEquiv_selected_left`, `contextEquiv_selected_right`, with `keyedJoin_of_selected` for the
+composites being per-star arrows); that instance is not assembled as one statement. -/
+theorem contextEquiv_of_respected
+    {R : Nat → Nat → RawConstellation signature → RawConstellation signature → Prop}
+    (hsub : ∀ a b F F', R a b F F' → EquivC (arrowLocation κ a b) F F')
+    (hleft : ∀ x a b X p F F' E E', κ x = some X → PerStarArrow κ x a p → R a b F F' →
+      SelectedCompositeExecution a p F E → SelectedCompositeExecution a p F' E' → R x b E E')
+    (hright : ∀ a b c C g F F' E E', κ c = some C → PerStarArrow κ b c g → R a b F F' →
+      SelectedCompositeExecution b F g E → SelectedCompositeExecution b F' g E' → R a c E E')
+    (h : R a b F F') : ContextEquiv κ a b F F' :=
+  ⟨hsub _ _ _ _ h,
+    fun x X hx p hp E E' hE hE' => hsub _ _ _ _ (hleft x a b X p F F' E E' hx hp h hE hE'),
+    fun c C hc g hg E E' hE hE' => hsub _ _ _ _ (hright a b c C g F F' E E' hc hg h hE hE'),
+    fun x c X C hx hc p g hp hg E₁ E₁' E E' hE₁ hE₁' hE hE' =>
+      hsub _ _ _ _ (hright x b c C g E₁ E₁' E E' hc hg
+        (hleft x a b X p F F' E₁ E₁' hx hp h hE₁ hE₁') hE hE')⟩
+
+end CongruenceLaws
 
 end TranscendentalSyntax.MLL.CaseTyped

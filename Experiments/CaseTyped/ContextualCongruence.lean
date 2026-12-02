@@ -28,7 +28,8 @@ Together they explain HD3e's failure (`calCollapse_not_equivC`): two case-define
 relation, `≃_c`, whose composites after one non-functional member are a member and a non-member.
 The two differ in their guards: one covers `{l, r}` with a single branch, the other with two. The
 track asks: **what is the coarsest equivalence, finer than `≃_c`, that composition by execution
-respects?** This module states the candidate answers; it proves none.
+respects?** This module states the candidate answers and proves none itself; all of them are
+proved, in the two modules named above.
 
 **What it defines.**
 - *The domain*: the generated types (`genSignature`) and the per-star arrows `F : A → B` of #503
@@ -100,16 +101,18 @@ respects?** This module states the candidate answers; it proves none.
   three facts, not Lean, and it is cited nowhere as evidence.
 
 **What is not claimed.**
-- Any proof here: every statement and fixture is a `Prop`, proved elsewhere or not at all, as its
-  docstring says.
+- Any proof here: every statement and fixture is a `Prop`, proved in the module that its docstring
+  names.
 - An identity type, a higher structure, a category or anything about univalence: this
   characterises a contextual equivalence of raw per-star arrows under one observation. It defines
   no quotient, and composition stays a relation between constellations.
 - A new pole or a stronger observation. `P_sh`, `≃_c`, Gate 0, the targets of `CaseTyped.Targets`,
   `SelectedCompositeExecution` and every existing statement are unchanged. Class counts and
   anchored probes are finer observations and enter no definition here.
-- That `SameHitting` is the coarsest congruence beyond the two directions stated (T6, T7), or
-  anything at other sort signatures, at R00 sites, or for constellations that are not per-star
+- That context equivalence is itself kept by composition: no statement here says so. The proofs
+  module proves it beyond these targets, under `HMGU` (`contextEquiv_selected_left`,
+  `contextEquiv_selected_right`).
+- Anything at other sort signatures, at R00 sites, or for constellations that are not per-star
   arrows.
 
 **Choices made here,** where the brief leaves something open.
@@ -129,8 +132,8 @@ respects?** This module states the candidate answers; it proves none.
   to one value by both and that two variables of one sort sent to the same pair are one.
 - *T3's context* is `oneStarArrow ⋆ ℓ`, with `ℓ` any anti-unifier that T1 gives; the statement
   names the two inputs and which arrow covers them with one star.
-- *T4* is stated as two implications, so that `HMGU` is a hypothesis of one direction only. R_c-
-  shapedness at the arrows' placement already gives a star (`exists_occurs_of_rcShaped`); the
+- *T4* is stated as two implications, so that `HMGU` is a hypothesis of one direction only.
+  R_c-shapedness at the arrows' placement already gives a star (`exists_occurs_of_rcShaped`); the
   hypothesis is kept explicit, as D1-b keeps it.
 - *T5* gives `ContextEquiv`, the two-sided form included, beyond the brief's list.
 - *T6* gives `ContextEquiv`, so `≃_c` too.
@@ -148,7 +151,7 @@ equivalences, `GuardSeparatedAt`, every statement but T1, and the three fixtures
 at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: the definitions (S0.sequent,
-S0.interface, S0.pres). Generated here, each stated here and proved, where it is, in
+S0.interface, S0.pres). Generated here, each stated here and proved in
 `CaseTyped.ContextualCongruenceProofs`, none a target row, since in the base scope target rows
 stand only in `CaseTyped.Targets`: `sortedAntiUnification` (G1.rel, given S0.*);
 `contextCompositesExist`, `guardSeparation`, `contextCharacterisationShaped`, `hittingSeparation`

@@ -4155,7 +4155,14 @@ CaseTyped.contextCharacterisationShaped_holds	Experiments.CaseTyped.ContextualCo
 CaseTyped.contextCompositesExist_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextEquiv_iff_sameHitting	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextEquiv_of_pointCover	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
+CaseTyped.contextEquiv_of_respected	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.interface	-	-	proved
 CaseTyped.contextEquiv_of_sameRel_sameGuards	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
+CaseTyped.contextEquiv_refl	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
+CaseTyped.contextEquiv_selected	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
+CaseTyped.contextEquiv_selected_left	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
+CaseTyped.contextEquiv_selected_right	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
+CaseTyped.contextEquiv_symm	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.interface	-	-	proved
+CaseTyped.contextEquiv_trans	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280	proved
 CaseTyped.contextRepeatedStar_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
 CaseTyped.contextSoundnessHitting_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
 CaseTyped.contextSoundnessShaped_holds	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
@@ -4166,6 +4173,7 @@ CaseTyped.eq_emptyConstellation_of_forall_not_occurs	Experiments.CaseTyped.Conte
 CaseTyped.equivC_of_pointCover	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.eqc	S0.*	7327598315,7327782545,7327471280	proved
 CaseTyped.equivC_of_poleView	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.eqc	S0.*	7327598315,7327782545,7327471280	proved
 CaseTyped.equivC_of_sameHitsAt_points	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.eqc	S0.*	7327598315,7327782545,7327471280	proved
+CaseTyped.equivC_selected_right_of_pointCover	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
 CaseTyped.exists_backwardFibre	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.exists_coversOneTwo_of_not_sameGuards	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.exists_coversOneTwo_of_unmatched	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
@@ -4218,6 +4226,7 @@ CaseTyped.perStarArrow_addCopy	Experiments.CaseTyped.ContextualCongruenceProofs	
 CaseTyped.perStarArrow_emptyConstellation	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.perStarArrow_groundSplit	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.perStarArrow_oneStarArrow	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.pointCover_bracketings	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved
 CaseTyped.pointCover_composite	Experiments.CaseTyped.ContextualCongruenceProofs	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280	proved
 CaseTyped.pointCover_of_keyedJoin₃	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.exec	-	-	proved
 CaseTyped.pointCover_of_sameRel_sameGuards	Experiments.CaseTyped.ContextualCongruenceProofs	base	support	S0.sequent	-	-	proved
