@@ -34,14 +34,16 @@ finiteness of a sort: the base proved them for every signature, and instantiated
 generated types only through `SortOracle.gen` and `SortCode.gen`. N's infinite sort enters through
 the oracle's value (`z`) and the code (`r`) alone.
 
-**What is not claimed.** The other targets of item 1, whose base proofs are written at the generated
-types. IC2, IC3 and IC6 are in `CaseTyped.Naturals.InternalCompletenessAt`, and IF's IC5 in
-`CaseTyped.Naturals.ClosedPoints`. D1-a (`arrowMembersRcShapedNat`) and the five composition targets
-stay stated: their base proofs (`CaseTyped.Members`, its sections at the generated types, with
-`CaseTyped.DeterminacyCriterion`'s IC6 on R_c-shaped arrows; and `CaseTyped.Composition`'s section
-at the generated types) read the generated types only through `genValue`, `sortInhabited_gen`,
-`SortOracle.gen` and `SortCode.gen`, never through their finiteness, but they are written at
-`genSignature`, and restating them over a signature is for a later wave.
+**What is not claimed.** The other targets of item 1. IC2, IC3 and IC6 are in
+`CaseTyped.Naturals.InternalCompletenessAt`, and IF's IC5 in `CaseTyped.Naturals.ClosedPoints`.
+D1-a (`arrowMembersRcShapedNat`) and the five composition targets stay stated. Their base proofs
+read the generated types only through `genValue`, `sortInhabited_gen`, `SortOracle.gen` and
+`SortCode.gen`, never through their finiteness. Since the signature generalisation (the review of
+#509, item 6 (ii)), D1-a's is stated over any sort signature with a value of each sort
+(`CaseTyped.Members`' `arrowMembersRcShaped_at`, with IC6 on R_c-shaped arrows over any signature,
+`arrowSequent_iff_exhaustiveAt_at`), so D1-a at N is its instance at `natValue`, a proof left to
+P3's second wave; `CaseTyped.Composition`'s section is still written at `genSignature`, and is
+generalised separately.
 
 **Choices made here.** *The code of `N`* is `r = h_3`, R00's `branchTerm .right`, the one nullary
 plain symbol the generated types' code does not use; any term that decodes back would do.

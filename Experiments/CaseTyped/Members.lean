@@ -9,9 +9,25 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module is J1 of the R_c⁺ Lean plan
 (issuecomment-7284732686, §3, "Junction"): DT's D1-a, the classification of every member of the
 arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492 lists as open ("D1-a
-(all members up to appropriate presentation)"), with its two corollaries.
+(all members up to appropriate presentation)"), with its two corollaries; and D1-a over any sort
+signature with a value of each sort.
 
 **What it proves.**
+- *Over any sort signature with a value of each sort* (the review of #509, issuecomment-7342955052,
+  item 6 (ii): "Approve generalizing the base proofs in place"): the two test families, their
+  verdicts, DT's steps and D1-a read the generated types only through a value of each type
+  (`genValue`) and its inhabitedness (`sortInhabited_gen`), so they are stated over any signature
+  `S` with a value function `d`, `hd : ∀ s, IsValue S s (d s)`: the families `pointEmptyTestsAt`
+  and `pointDiscardTestsAt`, `placedTestsC_of_pointEmptyTests_at`,
+  `placedTestsC_of_pointDiscardTests_at`, `pSh_pointEmpty_of_arrowSequent_at`,
+  `pSh_pointDiscard_of_arrowSequent_at`, the steps (`hasPlusInput_of_pSh_at`, …,
+  `not_unifiable_inputs_of_h3c_at`), `rcShaped_of_pointTests_at`, `rcShaped_of_arrowSequent_at`,
+  `arrowMembersRcShaped_at` (the statement `CaseTyped.Naturals.Targets` names
+  `arrowMembersRcShapedAt S`) and `arrowSequent_iff_rcShaped_exhaustiveAt_at`. Steps 4 and 6 read
+  `d` through `exists_value_of_inT_at`, the other steps no value. The statements at the generated
+  types, the target's proof among them, are their instances with `genValue`, unchanged; and
+  `pointEmptyTests` and `pointDiscardTests` are the general families at the generated types, by
+  definition.
 - *D1-a* (`arrowMembersRcShaped_holds`, the target `arrowMembersRcShaped`): every member of
   `⊢ A^⊥, B` is R_c-shaped at the arrows' placement (`rcShaped_of_arrowSequent`) and exhaustive at
   its input, on the nose. `RcShaped` admits pads inside the arrow stars, and a member has no other
@@ -88,7 +104,11 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
 
 **What is not claimed.**
 - Anything beyond the arrows' placement (DT §3): `⅋`-codomains and `⅋`-domains, non-located
-  constellations, sort signatures other than the generated types'.
+  constellations; sort signatures with an empty sort (the general forms ask a value of every
+  sort). D1-a at N, `CaseTyped.Naturals.Targets`' `arrowMembersRcShapedNat`, is
+  `arrowMembersRcShaped_at`'s statement at N; its proof, by that instance, is left to P3's second
+  wave. The criterion with two test families, the member classes and the K3 corollaries below stay
+  at the generated types.
 - An equivalence on the quotient of the members by `≃_c`, or a category: `memberClasses_correspond`
   states the correspondence of classes by its three clauses, and total relations with realisable
   fibres need not be closed under relational composition (the review of #495).
@@ -102,40 +122,53 @@ arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492
   defined: DT's removal of pads is `RcShaped`'s admission of pads in its stars.
 - *The tests.* `ε` is read as IC6's `pointConsumers` with the one guard `X` under the empty sort
   context; the context does not change the constellation. Steps 4 and 6 take a closed instance of a
-  holder's guard (`exists_value_of_inT`), so that `P–h` is correct; the other steps any closed
-  value (`genValue`). The two families are named in that normal form, and the criterion is stated
-  for every constellation: the members' universe follows from one passed test.
+  holder's guard (`exists_value_of_inT_at`), so that `P–h` is correct; the other steps any closed
+  value (`d A`, `genValue` at the generated types). The two families are named in that normal form,
+  and the criterion is stated for every constellation: the members' universe follows from one
+  passed test.
+- *The families over a signature are new definitions of support* (`pointEmptyTestsAt`,
+  `pointDiscardTestsAt`): `pointEmptyTests` and `pointDiscardTests` are unchanged, and are those at
+  the generated types by definition, so the statements at the generated types keep their types.
+  Their parameter is a value of each sort, `d` with `hd`, as IC6's general form takes, not a sort
+  oracle: the proofs read values only.
 - *Step 5's "one per alternative"* is proved by the even split, H3_c (i), which DT's "ε's ray has
   one partner port" leaves implicit; `ε`'s port gives the "at most one" half.
 
 **Choice.** `rcShaped_of_arrowSequent`, D1-a's shape half, `rcShaped_of_pointTests`, every step,
-the two families and their lemmas use no `Classical.choice`: whether a ray is a site ray of a given
-sign and site is decided by R00's recogniser `siteRayParts` (`siteRay_or_not`), over a star's
-finitely many rays (`starSiteRay_or_not`) and a finite support (`hasSiteRay_or_not`, with
-`exists_lt_or_not`); and `omega` closes no goal but `False`. `arrowMembersRcShaped_holds` and
-`arrowSequent_iff_rcShaped_exhaustiveAt` use it through IC6 on R_c-shaped arrows
-(`arrowSequent_iff_exhaustiveAt`), `exhaustiveAt_of_pointEmptyTests` by contradiction, and
+the two families and their lemmas, and the general forms of all of these (the `…_at` forms and the
+families `pointEmptyTestsAt`, `pointDiscardTestsAt`), use no `Classical.choice`: whether a ray is a
+site ray of a given sign and site is decided by R00's recogniser `siteRayParts`
+(`siteRay_or_not`), over a star's finitely many rays (`starSiteRay_or_not`) and a finite support
+(`hasSiteRay_or_not`, with `exists_lt_or_not`); and `omega` closes no goal but `False`.
+`arrowMembersRcShaped_at`, `arrowMembersRcShaped_holds`,
+`arrowSequent_iff_rcShaped_exhaustiveAt_at` and `arrowSequent_iff_rcShaped_exhaustiveAt` use it
+through IC6 on R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt_at`,
+`arrowSequent_iff_exhaustiveAt`), `exhaustiveAt_of_pointEmptyTests` by contradiction, and
 `arrowSequent_iff_pointTests` through both; `memberClasses_correspond` through IC6, D1-b and the
 realisation; the four K3 corollaries through #492's `equivC_caseArrow_iff_member`.
 `testUniverse_of_placedTestsC` and `arrowSequent_of_equivC` use none.
 
-**Ledger** (plan §4). Scope: base. Generated here: `arrowMembersRcShaped_holds`,
-`rcShaped_of_arrowSequent`, `arrowSequent_iff_rcShaped_exhaustiveAt`, `rcShaped_of_pointTests`,
-`arrowSequent_iff_pointTests` and `memberClasses_correspond` (G1.rel, given S0.*);
+**Ledger** (plan §4). Scope: base. Generated here: `arrowMembersRcShaped_at`,
+`arrowMembersRcShaped_holds`, `rcShaped_of_arrowSequent_at`, `rcShaped_of_arrowSequent`,
+`arrowSequent_iff_rcShaped_exhaustiveAt_at`, `arrowSequent_iff_rcShaped_exhaustiveAt`,
+`rcShaped_of_pointTests_at`, `rcShaped_of_pointTests`, `arrowSequent_iff_pointTests` and
+`memberClasses_correspond` (G1.rel, given S0.*);
 `equivC_caseArrow_iff_functional_of_arrowSequent` and
 `equivC_caseArrow_iff_arrowSequent_functional` (G1.D4, given S0.*);
 `equivC_caseArrow_iff_copyLaw_of_arrowSequent` and `equivC_caseArrow_iff_arrowSequent_copyLaw`
 (G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support, proved: the steps and the helpers,
-each under the S-id its docstring names, and `exists_lt_or_not` under none. Supplied here: nothing.
-The target `arrowMembersRcShaped` (G1.rel) is proved here.
+each under the S-id its docstring names, with their general forms and the general families, and
+`exists_lt_or_not` under none. Supplied here: nothing. The target `arrowMembersRcShaped` (G1.rel)
+is proved here.
 
 **Imports.** `CaseTyped.DeterminacyCriterion`, for IC6 on R_c-shaped arrows and #492's K3
 analogue; through it `CaseTyped.InternalCompleteness` (IC6's `pointConsumers` and its lemmas,
 `not_shadowClassCount_one_of_noLink`, `not_shadowClassCount_one_arrowPair`, `noLink_of_sign`,
-`hasPartner_of_linkable`, `exists_occurs_of_rcShaped`), `CaseTyped.Roles`
+`hasPartner_of_linkable`, `exists_occurs_of_rcShaped`, and IC6 on R_c-shaped arrows over any
+signature, `arrowSequent_iff_exhaustiveAt_at`), `CaseTyped.Roles`
 (`arrowSequentTests_holds`, `caseType_of_basisPoints`, `discardStar_coPoints`,
 `not_h3c_of_internalLink`, `formulaLocation_literal`), `CaseTyped.CoPoints`
-(`coPoints_iff_testsOf_basis`, `psh_point_empty`, `exists_value_of_inT`,
+(`coPoints_iff_testsOf_basis`, `psh_point_empty`, `exists_value_of_inT_at`, `genValue`,
 `instanceSet_of_unifiable`), `CaseTyped.TreeComponents` (`PartnerC.exists_siteRay`, `rayPort_ext`),
 `CaseTyped.Grounding` (`LinkDiagram.correct_of_solves`, `LinkDiagram.edgeHolds_iff_payloads`),
 `CaseTyped.RelationalInvariance` (`rayRef_eq_rayAt`, `exists_of_starRayAt`, `starRayAt_val`) and
@@ -529,20 +562,42 @@ def pointDiscardTests (A : CaseSort genSignature.Base) : PreBehaviour signature 
   ∃ c, IsValue genSignature A c ∧
     T = pointConsumers (rootSite 0) (rootSite 1) c [((fun _ => none : SortCtx genSignature), X)]
 
+/-- **The point/empty tests over a sort signature** (support; ledger S0.sequent; DT report l. 175;
+the review of #494, item 1; the review of #509, item 6 (ii)): for each closed value `c` of `A`, the
+point `[−i(c)]` at the input with the co-point `∅` at the output, in IC6's normal form
+`pointConsumers`, with no consumer. `pointEmptyTests` is this family at the generated types, by
+definition. They are tests of `⊢ A^⊥, B` at a signature with a value of each sort
+(`placedTestsC_of_pointEmptyTests_at`). -/
+def pointEmptyTestsAt (S : SortSignature) (A : CaseSort S.Base) : PreBehaviour signature :=
+  fun T => ∃ c, IsValue S A c ∧ T = pointConsumers (rootSite 0) (rootSite 1) c ([] : GuardFamily S)
+
+/-- **The point/discard tests over a sort signature** (support; ledger S0.sequent; DT report l. 175;
+the review of #494, item 1; the review of #509, item 6 (ii)): for each closed value `c` of `A`, the
+point `[−i(c)]` at the input with the co-point `ε = [+o(X)]` at the output, in IC6's normal form
+`pointConsumers`, `ε`'s one guard `X` under the empty sort context. `pointDiscardTests` is this
+family at the generated types, by definition. They are tests of `⊢ A^⊥, B` at a signature with a
+value of each sort (`placedTestsC_of_pointDiscardTests_at`). -/
+def pointDiscardTestsAt (S : SortSignature) (A : CaseSort S.Base) : PreBehaviour signature :=
+  fun T => ∃ c, IsValue S A c ∧
+    T = pointConsumers (rootSite 0) (rootSite 1) c [((fun _ => none : SortCtx S), X)]
+
 section Verdicts
 
-variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
-  {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+  {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
 
-/-- **The point/empty tests are tests of `⊢ A^⊥, B`** (support; ledger S0.sequent; DT report
-l. 175): a point of `A` with the co-point `∅` is a test of the sequent (`arrowSequentTests_holds`),
-read as IC6's `pointConsumers` with no consumer. That `∅` is a co-point is read off the basis
-(`coPoints_iff_testsOf_basis`, `psh_point_empty`), with no choice. -/
-theorem placedTestsC_of_pointEmptyTests (ha : κ a = some A) (hb : κ b = some B)
-    {T : RawConstellation signature} (hT : pointEmptyTests A T) :
+/-- **The point/empty tests are tests of `⊢ A^⊥, B`, over any sort signature with a value `d s` of
+each sort** (support; ledger S0.sequent; DT report l. 175): a point of `A` with the co-point `∅` is
+a test of the sequent (`arrowSequentTests_holds`, its bases inhabited by `d`), read as IC6's
+`pointConsumers` with no consumer. That `∅` is a co-point is read off the basis
+(`coPoints_iff_testsOf_basis`, `psh_point_empty`), with no choice. `placedTestsC_of_pointEmptyTests`
+is its instance at the generated types. -/
+theorem placedTestsC_of_pointEmptyTests_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B) {T : RawConstellation signature} (hT : pointEmptyTestsAt S A T) :
     placedTestsC κ (arrowPlacement a b) T := by
   obtain ⟨v, hv, rfl⟩ := hT
-  have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
+  have htests := arrowSequentTests_holds S κ a b A B (fun b => ⟨d (.base b), hd _⟩) ha hb
   have hQ : coPoints B (rootSite 1) (emptyConstellation signature) :=
     (coPoints_iff_testsOf_basis _).mpr ⟨testUniverse_empty, fun _ ⟨w, hw, hM⟩ => by
       rw [hM]
@@ -550,58 +605,112 @@ theorem placedTestsC_of_pointEmptyTests (ha : κ a = some A) (hb : κ b = some B
   have hT := (htests ((point (rootSite 0) v).disjointUnion
       ((emptyConstellation signature).disjointUnion (emptyConstellation signature)))).mpr
       ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩, hQ, rfl⟩
-  rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := genSignature) (rootSite 1)] at hT
+  rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := S) (rootSite 1)] at hT
   exact hT
 
-/-- **The point/discard tests are tests of `⊢ A^⊥, B`** (support; ledger S0.sequent; DT report
-l. 175): a point of `A` with the co-point `ε` (`discardStar_coPoints`) is a test of the sequent,
-read as IC6's `pointConsumers` with one consumer, `ε`'s guard `X`. -/
-theorem placedTestsC_of_pointDiscardTests (ha : κ a = some A) (hb : κ b = some B)
-    {T : RawConstellation signature} (hT : pointDiscardTests A T) :
+/-- **The point/discard tests are tests of `⊢ A^⊥, B`, over any sort signature with a value `d s`
+of each sort** (support; ledger S0.sequent; DT report l. 175): a point of `A` with the co-point `ε`
+(`discardStar_coPoints`, at the sort `B`, inhabited by `d B`) is a test of the sequent, read as
+IC6's `pointConsumers` with one consumer, `ε`'s guard `X`. `placedTestsC_of_pointDiscardTests` is
+its instance at the generated types. -/
+theorem placedTestsC_of_pointDiscardTests_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B) {T : RawConstellation signature} (hT : pointDiscardTestsAt S A T) :
     placedTestsC κ (arrowPlacement a b) T := by
   obtain ⟨v, hv, rfl⟩ := hT
-  have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
+  have htests := arrowSequentTests_holds S κ a b A B (fun b => ⟨d (.base b), hd _⟩) ha hb
   have hT := (htests ((point (rootSite 0) v).disjointUnion
       ((discardStar (rootSite 1)).disjointUnion (emptyConstellation signature)))).mpr
-      ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩, discardStar_coPoints (sortInhabited_gen B),
-        rfl⟩
+      ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩, discardStar_coPoints ⟨d B, hd B⟩, rfl⟩
   rw [discardStar_disjointUnion_empty] at hT
   exact hT
 
-/-- **A member passes `[−i(c)] ⊎ ∅`** (support; ledger S0.sequent; DT report l. 175), for every
-closed value `c` of `A`: the point/empty tests are tests of the sequent
-(`placedTestsC_of_pointEmptyTests`). No choice. -/
-theorem pSh_pointEmpty_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
-    (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v) :
+/-- **A member passes `[−i(c)] ⊎ ∅`, over any sort signature with a value of each sort** (support;
+ledger S0.sequent; DT report l. 175), for every closed value `c` of `A`: the point/empty tests are
+tests of the sequent (`placedTestsC_of_pointEmptyTests_at`). No choice. -/
+theorem pSh_pointEmpty_of_arrowSequent_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B) (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue S A v) :
     PSh (arrowLocation κ a b) f
-      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)) :=
-  hmem.2 _ (placedTestsC_of_pointEmptyTests ha hb ⟨v, hv, rfl⟩)
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S)) :=
+  hmem.2 _ (placedTestsC_of_pointEmptyTests_at hd ha hb ⟨v, hv, rfl⟩)
 
-/-- **A member passes `[−i(c)] ⊎ ε`** (support; ledger S0.sequent; DT report l. 175), for every
-closed value `c` of `A`: the point/discard tests are tests of the sequent
-(`placedTestsC_of_pointDiscardTests`), `ε`'s guard `X` under any sort context, which does not
-change the constellation. -/
-theorem pSh_pointDiscard_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
-    (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v)
-    (Γ : SortCtx genSignature) :
+/-- **A member passes `[−i(c)] ⊎ ε`, over any sort signature with a value of each sort** (support;
+ledger S0.sequent; DT report l. 175), for every closed value `c` of `A`: the point/discard tests
+are tests of the sequent (`placedTestsC_of_pointDiscardTests_at`), `ε`'s guard `X` under any sort
+context, which does not change the constellation. -/
+theorem pSh_pointDiscard_of_arrowSequent_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B) (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue S A v)
+    (Γ : SortCtx S) :
     PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v [(Γ, X)]) :=
-  hmem.2 _ (placedTestsC_of_pointDiscardTests ha hb ⟨v, hv, rfl⟩)
+  hmem.2 _ (placedTestsC_of_pointDiscardTests_at hd ha hb ⟨v, hv, rfl⟩)
 
 end Verdicts
 
-/-! ## DT's steps, against `[−i(c)] ⊎ ∅` and `[−i(c)] ⊎ ε` -/
+/-! ### The two families' verdicts at the generated types
 
-section Steps
+The base's statements, unchanged: the instances of the general forms above with the generated
+types' values, `genValue`. -/
+
+section VerdictsGen
 
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
 
-/-- **Against `ε`, no `+o` ray beside a `−o` ray** (support; ledger S0.H3c; DT report l. 177 and
-step 4, l. 181; VDT report ll. 119 and 123): a `+o` ray of `f` and `ε`'s ray would both be
-partners of a `−o` ray, under two skeleton keys (H3_c (ii), `not_h3c_of_internalLink`). -/
-theorem not_plusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
-    {G : GuardFamily genSignature} (hG : G.length = 1) (hGp : ∀ g ∈ G, PlainTerm g.2)
+/-- **The point/empty tests are tests of `⊢ A^⊥, B`** (support; ledger S0.sequent; DT report
+l. 175): a point of `A` with the co-point `∅` is a test of the sequent (`arrowSequentTests_holds`),
+read as IC6's `pointConsumers` with no consumer; `placedTestsC_of_pointEmptyTests_at` at the
+generated types. No choice. -/
+theorem placedTestsC_of_pointEmptyTests (ha : κ a = some A) (hb : κ b = some B)
+    {T : RawConstellation signature} (hT : pointEmptyTests A T) :
+    placedTestsC κ (arrowPlacement a b) T :=
+  placedTestsC_of_pointEmptyTests_at isValue_genValue ha hb hT
+
+/-- **The point/discard tests are tests of `⊢ A^⊥, B`** (support; ledger S0.sequent; DT report
+l. 175): a point of `A` with the co-point `ε` (`discardStar_coPoints`) is a test of the sequent,
+read as IC6's `pointConsumers` with one consumer, `ε`'s guard `X`;
+`placedTestsC_of_pointDiscardTests_at` at the generated types. -/
+theorem placedTestsC_of_pointDiscardTests (ha : κ a = some A) (hb : κ b = some B)
+    {T : RawConstellation signature} (hT : pointDiscardTests A T) :
+    placedTestsC κ (arrowPlacement a b) T :=
+  placedTestsC_of_pointDiscardTests_at isValue_genValue ha hb hT
+
+/-- **A member passes `[−i(c)] ⊎ ∅`** (support; ledger S0.sequent; DT report l. 175), for every
+closed value `c` of `A`: `pSh_pointEmpty_of_arrowSequent_at` at the generated types. No choice. -/
+theorem pSh_pointEmpty_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
+    (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v) :
+    PSh (arrowLocation κ a b) f
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)) :=
+  pSh_pointEmpty_of_arrowSequent_at isValue_genValue ha hb hmem hv
+
+/-- **A member passes `[−i(c)] ⊎ ε`** (support; ledger S0.sequent; DT report l. 175), for every
+closed value `c` of `A`, `ε`'s guard `X` under any sort context, which does not change the
+constellation: `pSh_pointDiscard_of_arrowSequent_at` at the generated types. -/
+theorem pSh_pointDiscard_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
+    (hmem : arrowSequent κ a b f) {v : Term signature} (hv : IsValue genSignature A v)
+    (Γ : SortCtx genSignature) :
+    PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v [(Γ, X)]) :=
+  pSh_pointDiscard_of_arrowSequent_at isValue_genValue ha hb hmem hv Γ
+
+end VerdictsGen
+
+/-! ## DT's steps, against `[−i(c)] ⊎ ∅` and `[−i(c)] ⊎ ε`
+
+Over any sort signature: steps 4 and 6 take a closed instance of a holder's guard, through a value
+`d s` of each sort (`exists_value_of_inT_at`); the other steps read no value. Their statements at
+the generated types follow, as instances. -/
+
+section Steps
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+  {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **Against `ε`, no `+o` ray beside a `−o` ray, over any sort signature** (support; ledger S0.H3c;
+DT report l. 177 and step 4, l. 181; VDT report ll. 119 and 123): a `+o` ray of `f` and `ε`'s ray
+would both be partners of a `−o` ray, under two skeleton keys (H3_c (ii),
+`not_h3c_of_internalLink`). `not_plusOutput_of_pSh` is its instance at the generated types. -/
+theorem not_plusOutput_of_pSh_at (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed S (arrowLocation κ a b) f) {v : Term signature}
+    {G : GuardFamily S} (hG : G.length = 1) (hGp : ∀ g ∈ G, PlainTerm g.2)
     (hε : PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G))
     (hmo : LocalisedStellar.HasSiteRay f false (rootSite 1)) :
     ¬ LocalisedStellar.HasSiteRay f true (rootSite 1) := by
@@ -615,16 +724,17 @@ theorem not_plusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (hGp _ (List.getElem_mem hG0)) (not_isAlternative_pointConsumers_consumer hG)
     hε.1.core.h3c
 
-/-- **DT's step 1: `f` has a `+i` ray** (support; ledger S0.psh; DT report ll. 176–178; VDT report
-ll. 118–120). Otherwise the point is isolated. Against `ε`, `f` then needs a `−o` ray, or `ε` is
-isolated too (no link at all, two classes); and then no `+o` ray (H3_c). Against `∅` every site
-ray is then a `−` ray, so there is no link, and the point and a star of `f` give two classes. -/
-theorem hasPlusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f) {N : Nat} (hN : f.SupportBelow N)
-    {v : Term signature} {G : GuardFamily genSignature} (hG : G.length = 1)
+/-- **DT's step 1, over any sort signature: `f` has a `+i` ray** (support; ledger S0.psh; DT report
+ll. 176–178; VDT report ll. 118–120). Otherwise the point is isolated. Against `ε`, `f` then needs
+a `−o` ray, or `ε` is isolated too (no link at all, two classes); and then no `+o` ray (H3_c).
+Against `∅` every site ray is then a `−` ray, so there is no link, and the point and a star of `f`
+give two classes. `hasPlusInput_of_pSh` is its instance at the generated types. -/
+theorem hasPlusInput_of_pSh_at (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed S (arrowLocation κ a b) f) {N : Nat} (hN : f.SupportBelow N)
+    {v : Term signature} {G : GuardFamily S} (hG : G.length = 1)
     (hGp : ∀ g ∈ G, PlainTerm g.2)
     (hemp : PSh (arrowLocation κ a b) f
-      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S)))
     (hε : PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G)) :
     LocalisedStellar.HasSiteRay f true (rootSite 0) := by
   have hio := rootSite_zero_ne_one
@@ -648,7 +758,7 @@ theorem hasPlusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
       injection h₃ with h₃
       omega
   -- So no `+o` ray, by H3_c against `ε`.
-  have hpo := not_plusOutput_of_pSh ha hb hfT hG hGp hε hmo
+  have hpo := not_plusOutput_of_pSh_at ha hb hfT hG hGp hε hmo
   -- Against `∅`, every site ray of the pair is a `−` ray: no link, and two stars.
   obtain ⟨k, p, u, hu⟩ := hmo
   refine not_shadowClassCount_one_of_noLink (noLink_of_sign false fun n q c ℓ t h => ?_)
@@ -669,14 +779,15 @@ theorem hasPlusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     · injection he with he
       omega
 
-/-- **DT's step 2: `f` has no `−i` ray** (support; ledger S0.H3c; DT report l. 179; VDT report
-l. 121): beside a `+i` ray, a `−i` ray of `f` and the point's ray would both be partners of it,
-under two skeleton keys (H3_c (ii), `not_h3c_of_internalLink`). -/
-theorem not_minusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
-    (hv : IsValue genSignature A v)
+/-- **DT's step 2, over any sort signature: `f` has no `−i` ray** (support; ledger S0.H3c; DT report
+l. 179; VDT report l. 121): beside a `+i` ray, a `−i` ray of `f` and the point's ray would both be
+partners of it, under two skeleton keys (H3_c (ii), `not_h3c_of_internalLink`).
+`not_minusInput_of_pSh` is its instance at the generated types. -/
+theorem not_minusInput_of_pSh_at (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed S (arrowLocation κ a b) f) {v : Term signature}
+    (hv : IsValue S A v)
     (hemp : PSh (arrowLocation κ a b) f
-      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S)))
     (hplus : LocalisedStellar.HasSiteRay f true (rootSite 0)) :
     ¬ LocalisedStellar.HasSiteRay f false (rootSite 0) := by
   obtain ⟨hcti, -⟩ := arrowLocation_isCaseTyped ha hb
@@ -686,13 +797,14 @@ theorem not_minusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (plainTerm_of_typed_rayRef hfT hu) (plainTerm_of_typed_rayRef hfT hu')
     (isValue_iff_inT_none.mp hv).plainTerm not_isAlternative_pointConsumers_point hemp.1.core.h3c
 
-/-- **DT's step 3: each star has at most one `+i` ray** (support; ledger S0.H3c; DT report l. 180;
-VDT report l. 122): the point's ray would meet two rays of one star (H3_c (iii)). -/
-theorem input_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
-    (hv : IsValue genSignature A v)
+/-- **DT's step 3, over any sort signature: each star has at most one `+i` ray** (support; ledger
+S0.H3c; DT report l. 180; VDT report l. 122): the point's ray would meet two rays of one star
+(H3_c (iii)). `input_unique_of_pSh` is its instance at the generated types. -/
+theorem input_unique_of_pSh_at (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed S (arrowLocation κ a b) f) {v : Term signature}
+    (hv : IsValue S A v)
     (hemp : PSh (arrowLocation κ a b) f
-      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S)))
     {k p p' : Nat} {π π' : Term signature}
     (h : f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
     (h' : f.rayRef k p' = some (LocalisedStellar.siteRay true (rootSite 0) π')) : p = p' := by
@@ -702,11 +814,12 @@ theorem input_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (partnerC_arrowPair_input hcti hvp h (plainTerm_of_typed_rayRef hfT h)).symm
     (partnerC_arrowPair_input hcti hvp h' (plainTerm_of_typed_rayRef hfT h')).symm
 
-/-- **Each star has at most one `−o` ray** (support; ledger S0.H3c; DT report l. 182, "one per
-alternative"; VDT report l. 124): `ε`'s ray would meet two rays of one star (H3_c (iii)). -/
-theorem output_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
-    {G : GuardFamily genSignature} (hG0 : 0 < G.length) (hGp : ∀ g ∈ G, PlainTerm g.2)
+/-- **Each star has at most one `−o` ray, over any sort signature** (support; ledger S0.H3c; DT
+report l. 182, "one per alternative"; VDT report l. 124): `ε`'s ray would meet two rays of one star
+(H3_c (iii)). `output_unique_of_pSh` is its instance at the generated types. -/
+theorem output_unique_of_pSh_at (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed S (arrowLocation κ a b) f) {v : Term signature}
+    {G : GuardFamily S} (hG0 : 0 < G.length) (hGp : ∀ g ∈ G, PlainTerm g.2)
     (hε : PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G))
     {k p p' : Nat} {t t' : Term signature}
     (h : f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t))
@@ -717,14 +830,16 @@ theorem output_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     (partnerC_arrowPair_output hcto h (plainTerm_of_typed_rayRef hfT h) hG0 hg).symm
     (partnerC_arrowPair_output hcto h' (plainTerm_of_typed_rayRef hfT h') hG0 hg).symm
 
-/-- **DT's step 4: `f` has a `−o` ray** (support; ledger S0.psh; DT report l. 181; VDT report
-l. 123). Otherwise, for a closed instance `c` of the guard of a holder `h` of the input, `ε` is
-isolated against `[−i(c)] ⊎ ε`, its own class, beside the correct saturated diagram `P–h`
-(`exists_correctSaturated_pointHolder`): two classes. -/
-theorem hasMinusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f) {N : Nat} (hN : f.SupportBelow N)
-    {G : GuardFamily genSignature} (hG : G.length = 1)
-    (hε : ∀ v, IsValue genSignature A v →
+/-- **DT's step 4, over any sort signature with a value `d s` of each sort: `f` has a `−o` ray**
+(support; ledger S0.psh; DT report l. 181; VDT report l. 123). Otherwise, for a closed instance `c`
+of the guard of a holder `h` of the input (`exists_value_of_inT_at`), `ε` is isolated against
+`[−i(c)] ⊎ ε`, its own class, beside the correct saturated diagram `P–h`
+(`exists_correctSaturated_pointHolder`): two classes. `hasMinusOutput_of_pSh` is its instance at the
+generated types. -/
+theorem hasMinusOutput_of_pSh_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B) (hfT : Typed S (arrowLocation κ a b) f) {N : Nat} (hN : f.SupportBelow N)
+    {G : GuardFamily S} (hG : G.length = 1)
+    (hε : ∀ v, IsValue S A v →
       PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G))
     (hplus : LocalisedStellar.HasSiteRay f true (rootSite 0))
     (hmi : ¬ LocalisedStellar.HasSiteRay f false (rootSite 0))
@@ -738,7 +853,7 @@ theorem hasMinusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   refine (hasSiteRay_or_not hN false (rootSite 1)).resolve_right fun hno => ?_
   obtain ⟨k, p, π, hp⟩ := hplus
   obtain ⟨Γ, hπA⟩ := inT_input_of_typed_arrow ha hfT hp
-  obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT hπA
+  obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT_at hd hπA
   have hvp : PlainTerm v := (isValue_iff_inT_none.mp hv).plainTerm
   -- No `−o` ray in the pair: none in `f`, and the test's are `−i` and `+o`.
   have hnone : ¬ LocalisedStellar.HasSiteRay
@@ -765,15 +880,16 @@ theorem hasMinusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     · exact not_partnerC_of_not_hasSiteRay ht hnone m r hP
   · rcases hδv w with h | h <;> rw [h] at hw <;> omega
 
-/-- **DT's step 6: every star of `f` holds a `+i` ray** (support; ledger S0.psh; DT report
-l. 183, "No other stars. They would be isolated"; VDT report l. 125). A star without one has no
-ray with a partner against `[−i(c)] ⊎ ∅`: no `±i` ray, no `+o` ray, and its `−o` rays meet no
-`+o` ray. So it is isolated, its own class, beside `P–h` for a holder `h` and a closed instance
-`c` of its guard: two classes. -/
-theorem input_of_occurs_of_pSh (ha : κ a = some A) (hb : κ b = some B)
-    (hfT : Typed genSignature (arrowLocation κ a b) f)
-    (hemp : ∀ v, IsValue genSignature A v → PSh (arrowLocation κ a b) f
-      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
+/-- **DT's step 6, over any sort signature with a value `d s` of each sort: every star of `f` holds
+a `+i` ray** (support; ledger S0.psh; DT report l. 183, "No other stars. They would be isolated";
+VDT report l. 125). A star without one has no ray with a partner against `[−i(c)] ⊎ ∅`: no `±i`
+ray, no `+o` ray, and its `−o` rays meet no `+o` ray. So it is isolated, its own class, beside `P–h`
+for a holder `h` and a closed instance `c` of its guard (`exists_value_of_inT_at`): two classes.
+`input_of_occurs_of_pSh` is its instance at the generated types. -/
+theorem input_of_occurs_of_pSh_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B) (hfT : Typed S (arrowLocation κ a b) f)
+    (hemp : ∀ v, IsValue S A v → PSh (arrowLocation κ a b) f
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S)))
     (hplus : LocalisedStellar.HasSiteRay f true (rootSite 0))
     (hmi : ¬ LocalisedStellar.HasSiteRay f false (rootSite 0))
     (hpo : ¬ LocalisedStellar.HasSiteRay f true (rootSite 1))
@@ -787,23 +903,23 @@ theorem input_of_occurs_of_pSh (ha : κ a = some A) (hb : κ b = some B)
   obtain ⟨k', p', π', hp'⟩ := hplus
   have hne : k' ≠ k := fun e => hno ⟨p', π', e ▸ hp'⟩
   obtain ⟨Γ, hπA⟩ := inT_input_of_typed_arrow ha hfT hp'
-  obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT hπA
+  obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT_at hd hπA
   have hvp : PlainTerm v := (isValue_iff_inT_none.mp hv).plainTerm
   -- No `+o` ray in the pair: none in `f`, and the test has no consumer.
   have hnone : ¬ LocalisedStellar.HasSiteRay (pairUnion f
-      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature))) true
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S))) true
       (rootSite 1) :=
     not_hasSiteRay_arrowPair hpo (fun ⟨h, _⟩ => by cases h) (fun ⟨_, _, h⟩ => h rfl)
   have hout : ∀ {n q : Nat} {t : Term signature},
       f.rayRef n q = some (LocalisedStellar.siteRay false (rootSite 1) t) → ∀ m r,
         ¬ PartnerC (arrowLocation κ a b) (pairUnion f
-          (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature))) (2 * n) q
+          (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S))) (2 * n) q
           m r :=
     fun h m r => not_partnerC_of_not_hasSiteRay ((rayRef_pairUnion_even f _ _ _).trans h) hnone
       m r
   -- `P–h'`: the holder's other rays have no partner.
   obtain ⟨δ, hδ, hδv⟩ := exists_correctSaturated_pointHolder (o := rootSite 1)
-    (G := ([] : GuardFamily genSignature)) hcti hvp hp' (plainTerm_of_typed_rayRef hfT hp') hαβ
+    (G := ([] : GuardFamily S)) hcti hvp hp' (plainTerm_of_typed_rayRef hfT hp') hαβ
     fun q hq m r hP => by
       obtain ⟨c, ℓ, t, ht, -⟩ := hP.exists_siteRay
       rw [rayRef_pairUnion_even] at ht
@@ -814,7 +930,7 @@ theorem input_of_occurs_of_pSh (ha : κ a = some A) (hb : κ b = some B)
       · exact hpo ⟨_, _, _, ht⟩
   -- Star `2k` is isolated, and no alternative.
   refine not_shadowClassCount_one_of_isolated (occurs_pairUnion_even hk) (fun q m r hP => ?_)
-    (fun d hd => ?_) δ hδ (fun w hw => ?_) (hemp v hv).2
+    (fun d' hd' => ?_) δ hδ (fun w hw => ?_) (hemp v hv).2
   · obtain ⟨c, ℓ, t, ht, -⟩ := hP.exists_siteRay
     rw [rayRef_pairUnion_even] at ht
     rcases site_of_typed_arrow hfT ht with rfl | rfl <;> cases c
@@ -822,20 +938,21 @@ theorem input_of_occurs_of_pSh (ha : κ a = some A) (hb : κ b = some B)
     · exact hno ⟨_, _, ht⟩
     · exact hout ht m r hP
     · exact hpo ⟨_, _, _, ht⟩
-  · rcases hd with ⟨-, hd⟩ | ⟨h, -⟩
-    · rw [show 2 * k / 2 = k by omega] at hd
-      obtain ⟨-, ⟨q, t, hq⟩, -⟩ := hd
+  · rcases hd' with ⟨-, hd'⟩ | ⟨h, -⟩
+    · rw [show 2 * k / 2 = k by omega] at hd'
+      obtain ⟨-, ⟨q, t, hq⟩, -⟩ := hd'
       rcases site_of_typed_arrow hfT hq with rfl | rfl
       · exact hno ⟨q, t, hq⟩
       · exact hpo ⟨k, q, t, hq⟩
     · omega
   · rcases hδv w with h | h <;> rw [h] at hw <;> omega
 
-/-- **DT's step 5: every star of `f` holds a `−o` ray** (support; ledger S0.H3c; DT report l. 182,
-"All −o rays lie in the holders, one per alternative"; VDT report l. 124). Every star holds a `+i`
-ray, so with two stars or more each is an alternative of `f`'s split at the input, and the even
-split (H3_c (i)) carries a `−o` ray of one star to one of every other. -/
-theorem output_of_occurs_of_h3c (ha : κ a = some A) (hb : κ b = some B)
+/-- **DT's step 5, over any sort signature: every star of `f` holds a `−o` ray** (support; ledger
+S0.H3c; DT report l. 182, "All −o rays lie in the holders, one per alternative"; VDT report
+l. 124). Every star holds a `+i` ray, so with two stars or more each is an alternative of `f`'s
+split at the input, and the even split (H3_c (i)) carries a `−o` ray of one star to one of every
+other. `output_of_occurs_of_h3c` is its instance at the generated types. -/
+theorem output_of_occurs_of_h3c_at (ha : κ a = some A) (hb : κ b = some B)
     {T : RawConstellation signature} (hH : H3c (arrowLocation κ a b) f T)
     (hin : ∀ k, Occurs f k →
       ∃ p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
@@ -862,10 +979,11 @@ theorem output_of_occurs_of_h3c (ha : κ a = some A) (hb : κ b = some B)
     exact ⟨(ev.forward ⟨j₀, false, rootSite 1, t₀, hj₀⟩).1.val, t,
       by rw [rayRef_eq_rayAt hs, starRayAt_val, ht]⟩
 
-/-- **The input guards of two stars do not unify** (support; ledger S0.H3c; DT report l. 173,
-"pairwise non-unifiable guards"): two stars holding a `+i` ray are alternatives of `f`'s split at
-the input, whose guards H3_c (i) asks to be disjoint. -/
-theorem not_unifiable_inputs_of_h3c (ha : κ a = some A) (hb : κ b = some B)
+/-- **The input guards of two stars do not unify, over any sort signature** (support; ledger
+S0.H3c; DT report l. 173, "pairwise non-unifiable guards"): two stars holding a `+i` ray are
+alternatives of `f`'s split at the input, whose guards H3_c (i) asks to be disjoint.
+`not_unifiable_inputs_of_h3c` is its instance at the generated types. -/
+theorem not_unifiable_inputs_of_h3c_at (ha : κ a = some A) (hb : κ b = some B)
     {T : RawConstellation signature} (hH : H3c (arrowLocation κ a b) f T) {k k' p p' : Nat}
     {π π' : Term signature} (hne : k ≠ k')
     (h : f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
@@ -877,34 +995,158 @@ theorem not_unifiable_inputs_of_h3c (ha : κ a = some A) (hb : κ b = some B)
 
 end Steps
 
-/-! ## J1, D1-a: the members of `⊢ A^⊥, B` -/
+/-! ### DT's steps at the generated types
 
-section Members
+The base's statements, unchanged: the instances of the steps above at `genSignature`, steps 4 and
+6 with its values, `genValue`. -/
+
+section StepsGen
 
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
 
-/-- **The verdicts of the two test families give the shape** (generated; ledger G1.rel, given S0.*;
-DT report §1.4, ll. 175–183, steps 1–6; VDT report claim 2, ll. 117–125; the review of #494,
-item 1): a constellation that passes every point/empty test `[−i(c)] ⊎ ∅` and every point/discard
-test `[−i(c)] ⊎ ε` (`pointEmptyTests`, `pointDiscardTests`) is R_c-shaped at the arrows'
-placement. One passed test puts it in the members' universe (`PSh`'s pair universe), and DT's
-steps, which read no other verdict, give the shape of a single-leaf arrow (`ArrowShape`): a `+i`
-ray (step 1), no `−i` ray (step 2), one `+i` ray per star (step 3), a `−o` ray and no `+o` ray
-(step 4), one `−o` ray per star, in every star (step 5), and every star a holder (step 6). Its
-splits are well-shaped (H3_c (i)), so the guards of two stars do not unify, and
-`rcShaped_of_arrowShape` gives the shape `RcShaped`. No choice. -/
-theorem rcShaped_of_pointTests (ha : κ a = some A) (hb : κ b = some B)
-    (hempT : ∀ T, pointEmptyTests A T → PSh (arrowLocation κ a b) f T)
-    (hdisT : ∀ T, pointDiscardTests A T → PSh (arrowLocation κ a b) f T) :
+/-- **Against `ε`, no `+o` ray beside a `−o` ray** (support; ledger S0.H3c; DT report l. 177 and
+step 4, l. 181; VDT report ll. 119 and 123): `not_plusOutput_of_pSh_at` at the generated types. -/
+theorem not_plusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
+    {G : GuardFamily genSignature} (hG : G.length = 1) (hGp : ∀ g ∈ G, PlainTerm g.2)
+    (hε : PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G))
+    (hmo : LocalisedStellar.HasSiteRay f false (rootSite 1)) :
+    ¬ LocalisedStellar.HasSiteRay f true (rootSite 1) :=
+  not_plusOutput_of_pSh_at ha hb hfT hG hGp hε hmo
+
+/-- **DT's step 1: `f` has a `+i` ray** (support; ledger S0.psh; DT report ll. 176–178; VDT report
+ll. 118–120): `hasPlusInput_of_pSh_at` at the generated types. -/
+theorem hasPlusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed genSignature (arrowLocation κ a b) f) {N : Nat} (hN : f.SupportBelow N)
+    {v : Term signature} {G : GuardFamily genSignature} (hG : G.length = 1)
+    (hGp : ∀ g ∈ G, PlainTerm g.2)
+    (hemp : PSh (arrowLocation κ a b) f
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
+    (hε : PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G)) :
+    LocalisedStellar.HasSiteRay f true (rootSite 0) :=
+  hasPlusInput_of_pSh_at ha hb hfT hN hG hGp hemp hε
+
+/-- **DT's step 2: `f` has no `−i` ray** (support; ledger S0.H3c; DT report l. 179; VDT report
+l. 121): `not_minusInput_of_pSh_at` at the generated types. -/
+theorem not_minusInput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
+    (hv : IsValue genSignature A v)
+    (hemp : PSh (arrowLocation κ a b) f
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
+    (hplus : LocalisedStellar.HasSiteRay f true (rootSite 0)) :
+    ¬ LocalisedStellar.HasSiteRay f false (rootSite 0) :=
+  not_minusInput_of_pSh_at ha hb hfT hv hemp hplus
+
+/-- **DT's step 3: each star has at most one `+i` ray** (support; ledger S0.H3c; DT report l. 180;
+VDT report l. 122): `input_unique_of_pSh_at` at the generated types. -/
+theorem input_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
+    (hv : IsValue genSignature A v)
+    (hemp : PSh (arrowLocation κ a b) f
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
+    {k p p' : Nat} {π π' : Term signature}
+    (h : f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
+    (h' : f.rayRef k p' = some (LocalisedStellar.siteRay true (rootSite 0) π')) : p = p' :=
+  input_unique_of_pSh_at ha hb hfT hv hemp h h'
+
+/-- **Each star has at most one `−o` ray** (support; ledger S0.H3c; DT report l. 182, "one per
+alternative"; VDT report l. 124): `output_unique_of_pSh_at` at the generated types. -/
+theorem output_unique_of_pSh (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed genSignature (arrowLocation κ a b) f) {v : Term signature}
+    {G : GuardFamily genSignature} (hG0 : 0 < G.length) (hGp : ∀ g ∈ G, PlainTerm g.2)
+    (hε : PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G))
+    {k p p' : Nat} {t t' : Term signature}
+    (h : f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t))
+    (h' : f.rayRef k p' = some (LocalisedStellar.siteRay false (rootSite 1) t')) : p = p' :=
+  output_unique_of_pSh_at ha hb hfT hG0 hGp hε h h'
+
+/-- **DT's step 4: `f` has a `−o` ray** (support; ledger S0.psh; DT report l. 181; VDT report
+l. 123): `hasMinusOutput_of_pSh_at` with the generated types' values, `genValue`. -/
+theorem hasMinusOutput_of_pSh (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed genSignature (arrowLocation κ a b) f) {N : Nat} (hN : f.SupportBelow N)
+    {G : GuardFamily genSignature} (hG : G.length = 1)
+    (hε : ∀ v, IsValue genSignature A v →
+      PSh (arrowLocation κ a b) f (pointConsumers (rootSite 0) (rootSite 1) v G))
+    (hplus : LocalisedStellar.HasSiteRay f true (rootSite 0))
+    (hmi : ¬ LocalisedStellar.HasSiteRay f false (rootSite 0))
+    (huniq : ∀ {k p p' : Nat} {π π' : Term signature},
+      f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k p' = some (LocalisedStellar.siteRay true (rootSite 0) π') → p = p') :
+    LocalisedStellar.HasSiteRay f false (rootSite 1) :=
+  hasMinusOutput_of_pSh_at isValue_genValue ha hb hfT hN hG hε hplus hmi huniq
+
+/-- **DT's step 6: every star of `f` holds a `+i` ray** (support; ledger S0.psh; DT report l. 183,
+"No other stars. They would be isolated"; VDT report l. 125): `input_of_occurs_of_pSh_at` with the
+generated types' values, `genValue`. -/
+theorem input_of_occurs_of_pSh (ha : κ a = some A) (hb : κ b = some B)
+    (hfT : Typed genSignature (arrowLocation κ a b) f)
+    (hemp : ∀ v, IsValue genSignature A v → PSh (arrowLocation κ a b) f
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily genSignature)))
+    (hplus : LocalisedStellar.HasSiteRay f true (rootSite 0))
+    (hmi : ¬ LocalisedStellar.HasSiteRay f false (rootSite 0))
+    (hpo : ¬ LocalisedStellar.HasSiteRay f true (rootSite 1))
+    (huniq : ∀ {k p p' : Nat} {π π' : Term signature},
+      f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k p' = some (LocalisedStellar.siteRay true (rootSite 0) π') → p = p')
+    {k : Nat} (hk : Occurs f k) :
+    ∃ p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) :=
+  input_of_occurs_of_pSh_at isValue_genValue ha hb hfT hemp hplus hmi hpo huniq hk
+
+/-- **DT's step 5: every star of `f` holds a `−o` ray** (support; ledger S0.H3c; DT report l. 182,
+"All −o rays lie in the holders, one per alternative"; VDT report l. 124):
+`output_of_occurs_of_h3c_at` at the generated types. -/
+theorem output_of_occurs_of_h3c (ha : κ a = some A) (hb : κ b = some B)
+    {T : RawConstellation signature} (hH : H3c (arrowLocation κ a b) f T)
+    (hin : ∀ k, Occurs f k →
+      ∃ p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
+    (hmo : LocalisedStellar.HasSiteRay f false (rootSite 1)) {k : Nat} (hk : Occurs f k) :
+    ∃ p t, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) :=
+  output_of_occurs_of_h3c_at ha hb hH hin hmo hk
+
+/-- **The input guards of two stars do not unify** (support; ledger S0.H3c; DT report l. 173,
+"pairwise non-unifiable guards"): `not_unifiable_inputs_of_h3c_at` at the generated types. -/
+theorem not_unifiable_inputs_of_h3c (ha : κ a = some A) (hb : κ b = some B)
+    {T : RawConstellation signature} (hH : H3c (arrowLocation κ a b) f T) {k k' p p' : Nat}
+    {π π' : Term signature} (hne : k ≠ k')
+    (h : f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π))
+    (h' : f.rayRef k' p' = some (LocalisedStellar.siteRay true (rootSite 0) π')) :
+    ¬ LocalisedStellar.Unifiable π π' :=
+  not_unifiable_inputs_of_h3c_at ha hb hH hne h h'
+
+end StepsGen
+
+/-! ## J1, D1-a: the members of `⊢ A^⊥, B` -/
+
+section Members
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+  {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **The verdicts of the two test families give the shape, over any sort signature with a value
+`d s` of each sort** (generated; ledger G1.rel, given S0.*; DT report §1.4, ll. 175–183, steps 1–6;
+VDT report claim 2, ll. 117–125; the review of #494, item 1): a constellation that passes every
+point/empty test `[−i(c)] ⊎ ∅` and every point/discard test `[−i(c)] ⊎ ε` (`pointEmptyTestsAt`,
+`pointDiscardTestsAt`) is R_c-shaped at the arrows' placement. One passed test, at the closed value
+`d A`, puts it in the members' universe (`PSh`'s pair universe), and DT's steps, which read no other
+verdict, give the shape of a single-leaf arrow (`ArrowShape`): a `+i` ray (step 1), no `−i` ray
+(step 2), one `+i` ray per star (step 3), a `−o` ray and no `+o` ray (step 4), one `−o` ray per
+star, in every star (step 5), and every star a holder (step 6). Its splits are well-shaped (H3_c
+(i)), so the guards of two stars do not unify, and `rcShaped_of_arrowShape` gives the shape
+`RcShaped`. No choice. `rcShaped_of_pointTests` is its instance at the generated types. -/
+theorem rcShaped_of_pointTests_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B)
+    (hempT : ∀ T, pointEmptyTestsAt S A T → PSh (arrowLocation κ a b) f T)
+    (hdisT : ∀ T, pointDiscardTestsAt S A T → PSh (arrowLocation κ a b) f T) :
     RcShaped κ (arrowPlacement a b) f := by
-  have hemp := fun v (hv : IsValue genSignature A v) => hempT _ ⟨v, hv, rfl⟩
-  have hε := fun v (hv : IsValue genSignature A v) => hdisT _ ⟨v, hv, rfl⟩
-  have hv₀ := isValue_genValue A
+  have hemp := fun v (hv : IsValue S A v) => hempT _ ⟨v, hv, rfl⟩
+  have hε := fun v (hv : IsValue S A v) => hdisT _ ⟨v, hv, rfl⟩
+  have hv₀ := hd A
   have hfU : UniverseOne (arrowLocation κ a b) f := (hemp _ hv₀).1.core.member
   have hfT := hfU.1
   obtain ⟨N, hN⟩ := hfU.2
-  let G : GuardFamily genSignature := [((fun _ => none : SortCtx genSignature), X)]
+  let G : GuardFamily S := [((fun _ => none : SortCtx S), X)]
   have hG : G.length = 1 := rfl
   have hGp : ∀ g ∈ G, PlainTerm g.2 := by
     intro g hg
@@ -914,13 +1156,13 @@ theorem rcShaped_of_pointTests (ha : κ a = some A) (hb : κ b = some B)
   have huniq : ∀ {k p p' : Nat} {π π' : Term signature},
       f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
       f.rayRef k p' = some (LocalisedStellar.siteRay true (rootSite 0) π') → p = p' :=
-    fun h h' => input_unique_of_pSh ha hb hfT hv₀ (hemp _ hv₀) h h'
-  have hplus := hasPlusInput_of_pSh ha hb hfT hN hG hGp (hemp _ hv₀) (hε _ hv₀)
-  have hmi := not_minusInput_of_pSh ha hb hfT hv₀ (hemp _ hv₀) hplus
-  have hmo := hasMinusOutput_of_pSh ha hb hfT hN hG hε hplus hmi huniq
-  have hpo := not_plusOutput_of_pSh ha hb hfT hG hGp (hε _ hv₀) hmo
+    fun h h' => input_unique_of_pSh_at ha hb hfT hv₀ (hemp _ hv₀) h h'
+  have hplus := hasPlusInput_of_pSh_at ha hb hfT hN hG hGp (hemp _ hv₀) (hε _ hv₀)
+  have hmi := not_minusInput_of_pSh_at ha hb hfT hv₀ (hemp _ hv₀) hplus
+  have hmo := hasMinusOutput_of_pSh_at hd ha hb hfT hN hG hε hplus hmi huniq
+  have hpo := not_plusOutput_of_pSh_at ha hb hfT hG hGp (hε _ hv₀) hmo
   have hin := fun k (hk : Occurs f k) =>
-    input_of_occurs_of_pSh ha hb hfT hemp hplus hmi hpo huniq hk
+    input_of_occurs_of_pSh_at hd ha hb hfT hemp hplus hmi hpo huniq hk
   have hH := (hemp _ hv₀).1.core.h3c
   have hshape : ArrowShape (rootSite 0) (rootSite 1) f :=
     { sign := fun {k p c ℓ u} h => by
@@ -930,48 +1172,110 @@ theorem rcShaped_of_pointTests (ha : κ a = some A) (hb : κ b = some B)
         · exact .inr ⟨rfl, rfl⟩
         · exact absurd ⟨_, _, _, h⟩ hpo
       input := hin
-      output := fun k hk => output_of_occurs_of_h3c ha hb hH hin hmo hk
+      output := fun k hk => output_of_occurs_of_h3c_at ha hb hH hin hmo hk
       uniq := fun {k p p' c ℓ u u'} h h' => by
         rcases site_of_typed_arrow hfT h with rfl | rfl <;> cases c
         · exact absurd ⟨_, _, _, h⟩ hmi
         · exact huniq h h'
-        · exact output_unique_of_pSh ha hb hfT (by omega) hGp (hε _ hv₀) h h'
+        · exact output_unique_of_pSh_at ha hb hfT (by omega) hGp (hε _ hv₀) h h'
         · exact absurd ⟨_, _, _, h⟩ hpo }
   obtain ⟨k₀, p₀, π₀, h₀⟩ := hplus
   exact rcShaped_of_arrowShape ha hb hshape hfT hfU.2 ⟨k₀, RawConstellation.isSome_of_rayRef h₀⟩
-    fun hne h h' => not_unifiable_inputs_of_h3c ha hb hH hne h h'
+    fun hne h h' => not_unifiable_inputs_of_h3c_at ha hb hH hne h h'
+
+/-- **Every member of `⊢ A^⊥, B` is R_c-shaped, over any sort signature with a value of each sort**
+(generated; ledger G1.rel, given S0.*; DT report §1.4, ll. 175–183, steps 1–6; VDT report claim 2,
+ll. 117–125): a member passes the two test families, which are tests of the sequent
+(`placedTestsC_of_pointEmptyTests_at`, `placedTestsC_of_pointDiscardTests_at`), and their verdicts
+give the shape (`rcShaped_of_pointTests_at`), by DT's steps. No choice. `rcShaped_of_arrowSequent`
+is its instance at the generated types. -/
+theorem rcShaped_of_arrowSequent_at (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A)
+    (hb : κ b = some B) (hmem : arrowSequent κ a b f) : RcShaped κ (arrowPlacement a b) f :=
+  rcShaped_of_pointTests_at hd ha hb
+    (fun _ hT => hmem.2 _ (placedTestsC_of_pointEmptyTests_at hd ha hb hT))
+    fun _ hT => hmem.2 _ (placedTestsC_of_pointDiscardTests_at hd ha hb hT)
+
+variable (S) in
+/-- **J1, DT's D1-a, over any sort signature with a value `d s` of each sort** (generated; ledger
+G1.rel, given S0.*; DT report §1.4, ll. 168–191; VDT report claim 2, ll. 113–135; DT/GC record
+7236434619 §1; IK report §1.3, ll. 221–222: "D1-a uses closed points against ∅ and ε"):
+`arrowMembersRcShaped` with `S` for `genSignature`, the statement `CaseTyped.Naturals.Targets`
+names `arrowMembersRcShapedAt S`. Every member of `⊢ A^⊥, B` is R_c-shaped
+(`rcShaped_of_arrowSequent_at`), so IC6 on R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt_at`)
+makes it exhaustive: DT's step 7, an uncovered closed value against `∅`.
+`arrowMembersRcShaped_holds` is its instance at the generated types. -/
+theorem arrowMembersRcShaped_at (hd : ∀ s, IsValue S s (d s)) :
+    ∀ (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A B : CaseSort S.Base),
+      κ a = some A → κ b = some B → ∀ f, arrowSequent κ a b f →
+        RcShaped κ (arrowPlacement a b) f ∧
+          ExhaustiveAt S (arrowLocation κ a b) (rootSite 0) A f := by
+  intro κ a b A B ha hb f hmem
+  have hrc := rcShaped_of_arrowSequent_at hd ha hb hmem
+  exact ⟨hrc, (arrowSequent_iff_exhaustiveAt_at hd ha hb hrc).mp hmem⟩
+
+/-- **The members of `⊢ A^⊥, B` are exactly its exhaustive R_c-shaped arrows, over any sort
+signature with a value of each sort** (generated; ledger G1.rel, given S0.*; DT report l. 173, D1-a
+as an iff; DT report l. 42, "and conversely"): D1-a (`arrowMembersRcShaped_at`) with IC6 on
+R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt_at`), at every `κ`, for every constellation, on
+the nose. `arrowSequent_iff_rcShaped_exhaustiveAt` is its instance at the generated types. -/
+theorem arrowSequent_iff_rcShaped_exhaustiveAt_at (hd : ∀ s, IsValue S s (d s))
+    (ha : κ a = some A) (hb : κ b = some B) :
+    arrowSequent κ a b f ↔ RcShaped κ (arrowPlacement a b) f ∧
+      ExhaustiveAt S (arrowLocation κ a b) (rootSite 0) A f :=
+  ⟨arrowMembersRcShaped_at S hd κ a b A B ha hb f,
+    fun h => (arrowSequent_iff_exhaustiveAt_at hd ha hb h.1).mpr h.2⟩
+
+end Members
+
+/-! ### D1-a at the generated types
+
+The base's statements, unchanged, among them the target's proof `arrowMembersRcShaped_holds`: the
+instances of the general forms above with the generated types' values, `genValue`. -/
+
+section MembersGen
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {f : RawConstellation signature}
+
+/-- **The verdicts of the two test families give the shape** (generated; ledger G1.rel, given S0.*;
+DT report §1.4, ll. 175–183, steps 1–6; VDT report claim 2, ll. 117–125; the review of #494,
+item 1): a constellation that passes every point/empty test `[−i(c)] ⊎ ∅` and every point/discard
+test `[−i(c)] ⊎ ε` (`pointEmptyTests`, `pointDiscardTests`) is R_c-shaped at the arrows'
+placement: `rcShaped_of_pointTests_at` with the generated types' values, `genValue`, the families
+being `pointEmptyTestsAt` and `pointDiscardTestsAt` at the generated types. No choice. -/
+theorem rcShaped_of_pointTests (ha : κ a = some A) (hb : κ b = some B)
+    (hempT : ∀ T, pointEmptyTests A T → PSh (arrowLocation κ a b) f T)
+    (hdisT : ∀ T, pointDiscardTests A T → PSh (arrowLocation κ a b) f T) :
+    RcShaped κ (arrowPlacement a b) f :=
+  rcShaped_of_pointTests_at isValue_genValue ha hb hempT hdisT
 
 /-- **Every member of `⊢ A^⊥, B` is R_c-shaped** (generated; ledger G1.rel, given S0.*; DT report
-§1.4, ll. 175–183, steps 1–6; VDT report claim 2, ll. 117–125): a member passes the two test
-families, which are tests of the sequent (`placedTestsC_of_pointEmptyTests`,
-`placedTestsC_of_pointDiscardTests`), and their verdicts give the shape (`rcShaped_of_pointTests`),
-by DT's steps. No choice. -/
+§1.4, ll. 175–183, steps 1–6; VDT report claim 2, ll. 117–125): `rcShaped_of_arrowSequent_at` with
+the generated types' values. No choice. -/
 theorem rcShaped_of_arrowSequent (ha : κ a = some A) (hb : κ b = some B)
     (hmem : arrowSequent κ a b f) : RcShaped κ (arrowPlacement a b) f :=
-  rcShaped_of_pointTests ha hb (fun _ hT => hmem.2 _ (placedTestsC_of_pointEmptyTests ha hb hT))
-    fun _ hT => hmem.2 _ (placedTestsC_of_pointDiscardTests ha hb hT)
+  rcShaped_of_arrowSequent_at isValue_genValue ha hb hmem
 
 /-- **J1, DT's D1-a, proved** (generated; ledger G1.rel, given S0.*; DT report §1.4, ll. 168–191;
-VDT report claim 2, ll. 113–135; DT/GC record 7236434619 §1): `arrowMembersRcShaped`. Every member
-of `⊢ A^⊥, B` is R_c-shaped (`rcShaped_of_arrowSequent`), so IC6 on R_c-shaped arrows
+VDT report claim 2, ll. 113–135; DT/GC record 7236434619 §1): `arrowMembersRcShaped`, which is
+`arrowMembersRcShaped_at` at the generated types, with their values `genValue`. Every member of
+`⊢ A^⊥, B` is R_c-shaped (`rcShaped_of_arrowSequent`), so IC6 on R_c-shaped arrows
 (`arrowSequent_iff_exhaustiveAt`) makes it exhaustive: DT's step 7, an uncovered closed value
 against `∅`. -/
-theorem arrowMembersRcShaped_holds : arrowMembersRcShaped := by
-  intro κ a b A B ha hb f hmem
-  have hrc := rcShaped_of_arrowSequent ha hb hmem
-  exact ⟨hrc, (arrowSequent_iff_exhaustiveAt ha hb hrc).mp hmem⟩
+theorem arrowMembersRcShaped_holds : arrowMembersRcShaped :=
+  arrowMembersRcShaped_at genSignature isValue_genValue
 
 /-- **The members of `⊢ A^⊥, B` are exactly its exhaustive R_c-shaped arrows** (generated; ledger
 G1.rel, given S0.*; DT report l. 173, D1-a as an iff; DT report l. 42, "and conversely"): D1-a
 (`arrowMembersRcShaped_holds`) with IC6 on R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`), at
-generated types and every `κ`, for every constellation, on the nose. -/
+generated types and every `κ`, for every constellation, on the nose:
+`arrowSequent_iff_rcShaped_exhaustiveAt_at` with their values. -/
 theorem arrowSequent_iff_rcShaped_exhaustiveAt (ha : κ a = some A) (hb : κ b = some B) :
     arrowSequent κ a b f ↔ RcShaped κ (arrowPlacement a b) f ∧
       ExhaustiveAt genSignature (arrowLocation κ a b) (rootSite 0) A f :=
-  ⟨arrowMembersRcShaped_holds κ a b A B ha hb f,
-    fun h => (arrowSequent_iff_exhaustiveAt ha hb h.1).mpr h.2⟩
+  arrowSequent_iff_rcShaped_exhaustiveAt_at isValue_genValue ha hb
 
-end Members
+end MembersGen
 
 /-! ## The criterion with two test families
 
