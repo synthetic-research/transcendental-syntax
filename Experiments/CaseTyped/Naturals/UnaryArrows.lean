@@ -54,9 +54,9 @@ in the Gate 0 notes (reports/IK-final-report.md, reports/VIK-final-report.md).
 - *No value of `N` is enumerated*: the cells are finitely many, and the split lemma reads their
   guards.
 
-**Choice.** `arrowsOutOfNat_holds` uses `Classical.choice`, through IC6 in
-`exists_cells_of_caseArrow` (a case-defined arrow is exhaustive). `eq_or_rel_of_pairwise` and
-`eq_of_guard_eq` use none.
+**Choice.** `arrowsOutOfNat_holds` and `isUnaryNormalForm_of_caseArrow` use `Classical.choice`,
+through IC6 in `exists_cells_of_caseArrow` (a case-defined arrow is exhaustive). The lemmas on
+A2's shape, `eq_or_rel_of_pairwise` and `eq_of_guard_eq` use none.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `arrowsOutOfNat_holds` and
 `isUnaryNormalForm_of_caseArrow` (G3.PM, given S0.* and S3.N). Support: `IsUnaryNormalForm`
