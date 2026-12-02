@@ -84,6 +84,11 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   (`composite_execution_perStarArrow`), from which `composite_execution_shaped` now takes its shape,
   typing, support and relation; and `composite_perStarArrows` gathers these, with existence under
   `HMGU` as a separate clause. `CaseTyped.PerStarCalibration` shows it outside R_c-shape.
+- *Solvable pairs by closed values* (`solvablePair_iff_intermediateValue`; the review of #503): at
+  the generated types, a pair is solvable exactly when some closed value of `B` is output by its
+  star of `f` and admitted by its star of `g`, HD3a's compatible key for two factors, by the sorted
+  grounding of the two unifying substitutions. The intermediate value need not be unique, and each
+  solvable pair is still one occurrence: `CaseTyped.OccurrenceCalibration` has a pair with two.
 
 **Source contract.** The regime's sources, on the evidence branch `research/c3-judgment-evidence` at
 934b2761, cited by the plan's labels (§0), and the #58 records by comment id.
@@ -142,9 +147,9 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   its count of the occurrences that admit a closed input (these are in
   `CaseTyped.ContextSpecialization` and `CaseTyped.ContextComposition`, which characterises the
   R_c-shaped exhaustive composites by `ContextOK`); HD3a's flat chains of `n` factors; empty
-  factors (H3c.1), which a site chain cannot hold; and that a solvable pair is one with closed
-  values meeting in the middle, HD3a's compatible key, which grounding would give but is not proved
-  here.
+  factors (H3c.1), which a site chain cannot hold; and a count of a pair's intermediate values by
+  occurrences: a solvable pair is one occurrence of every execution, whatever their number
+  (`solvablePair_iff_intermediateValue` characterises the pairs by them, and counts nothing).
 
 **Choices made here.**
 - *The relocations*: the targets take any relocations that move the two roots as R00's do
@@ -171,7 +176,10 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 - *Names*: the general forms take the suffix `_perStar` (`PerStar` in definitions' names), and the
   arrow lemmas live in `PerStarArrow`'s namespace; the R_c-shaped forms keep theirs.
 - *Solvable pairs* are stated by the unification, apart, of `f`'s output payload and `g`'s input
-  payload, the cut's equations themselves, not by closed values.
+  payload, the cut's equations themselves, not by closed values;
+  `solvablePair_iff_intermediateValue` proves the two readings equivalent at the generated types,
+  with the intermediate value a tuple of each star's relation (`StarJointRel`), as the
+  occurrences' relations are stated.
 - *An occurrence's pair* is chosen (`Classical.choose`) among the pairs its representative's class
   passes through, of which there is one: so the bijection is for each representative, as
   `IsExecution` admits several.
@@ -185,12 +193,12 @@ by `compositeUnion`, `PerStarArrow.relocate_rays` and every lemma that mentions 
 `freezeRay` in the output stars; through `CaseTyped.ChainExecutions`' generic execution lemmas (by
 cases on validity, and `supportBelow_of_keys`); through the choice of an occurrence's pair in
 `composite_execution_pairs_perStar`; and through IC6 and D1-b in `caseArrow_idArrow`,
-`composite_copyMembers`, `composite_functionalMembers` and the five `_holds` theorems: 83 of the 100
+`composite_copyMembers`, `composite_functionalMembers` and the five `_holds` theorems: 83 of the 101
 public declarations. Choice-free: `compositeRelocations_root`, `PerStarArrow.rays`,
 `PerStarArrow.star_typed`, `oneCutSlot_second`, `compositeSite`, `compositeSite_cases`,
 `plainTerm_sortedGrounding_gen`, `ArrowShape.star_payload_eq`, `arrow_star_payload_eq`,
-`not_cutSites_composite`, `compositeChoice`, `SolvablePair`, `idArrow_eq_listStar`, `idArrow_apply`,
-`rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`.
+`not_cutSites_composite`, `compositeChoice`, `SolvablePair`, `solvablePair_iff_intermediateValue`,
+`idArrow_eq_listStar`, `idArrow_apply`, `rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`.
 
 **Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems,
 `composite_execution`, `composite_execution_shaped`, `composite_copyMembers`,
@@ -199,11 +207,11 @@ public declarations. Choice-free: `compositeRelocations_root`, `PerStarArrow.ray
 `composite_functionalMembers`), `caseArrow_idArrow` (G1.comp), and HF4's
 `composite_execution_perStarArrow` and `composite_perStarArrows` (G1.comp, given S0.* and S1.wire,
 with L.hMGU for the latter's existence). Support, proved: every other declaration (S0.exec for the
-cut union, its chain, diagrams and executions, `SolvablePair` and the occurrences' bijection;
-S0.universe for the sorting and `PerStarArrow.star_typed`; S0.sequent for the stars' shape,
-relation and variables and `PerStarArrow.rays`; S1.syntax for `PerStarArrow.relocate_rays`; S0.pres
-for the grounding). Each general lemma sits beside its R_c-shaped form, on its row. Supplied here:
-nothing.
+cut union, its chain, diagrams and executions, `SolvablePair`, its reading by closed values
+(`solvablePair_iff_intermediateValue`) and the occurrences' bijection; S0.universe for the sorting
+and `PerStarArrow.star_typed`; S0.sequent for the stars' shape, relation and variables and
+`PerStarArrow.rays`; S1.syntax for `PerStarArrow.relocate_rays`; S0.pres for the grounding). Each
+general lemma sits beside its R_c-shaped form, on its row. Supplied here: nothing.
 
 **Imports.** `CaseTyped.DeterminacyCriterion`, for IC6 on R_c-shaped arrows
 (`arrowSequent_iff_exhaustiveAt`) and `caseArrow_functional`; through it `CaseTyped.CopyLaw`
@@ -2274,10 +2282,10 @@ theorem composite_exists_occurrence_perStar (hρ : CompositeRelocations ρ₀ ρ
       (by rw [h₁ 2 (show _ < 3 by decide), h₁' 2 (show _ < 3 by decide)]), hv,
       h₁ 2 (show _ < 3 by decide), e2]
 
-/-- **Nothing is frozen in a composite's executions, for per-star arrows** (support; ledger S0.exec;
-H report l. 189; VH report l. 105; TFb report l. 377, "0 frozen rays"): the executions of the wired
-cut, frozen at its cut sites, are exactly its executions with no freezing, since every output star
-is the same under both (`composite_outputStar_eq_perStar`). -/
+/-- **Nothing is frozen in a composite's executions, for per-star arrows** (generated; ledger
+G1.comp, given S0.*, S1.wire; H report l. 189; VH report l. 105; TFb report l. 377, "0 frozen
+rays"): the executions of the wired cut, frozen at its cut sites, are exactly its executions with no
+freezing, since every output star is the same under both (`composite_outputStar_eq_perStar`). -/
 theorem composite_nothing_frozen_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
@@ -2404,8 +2412,8 @@ theorem composite_exists_occurrence (hρ : CompositeRelocations ρ₀ ρ₁) (hA
   composite_exists_occurrence_perStar hρ (perStarArrow_of_rcShaped hA hf) hfne
     (perStarArrow_of_rcShaped hB hg) hgne hcs hcov hk hj hθf hθg
 
-/-- **Nothing is frozen in a composite's executions** (support; ledger S0.exec; H report l. 189;
-VH report l. 105; TFb report l. 377, "0 frozen rays"). Derived from
+/-- **Nothing is frozen in a composite's executions** (generated; ledger G1.comp, given S0.*,
+S1.wire; H report l. 189; VH report l. 105; TFb report l. 377, "0 frozen rays"). Derived from
 `composite_nothing_frozen_perStar`. -/
 theorem composite_nothing_frozen (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
     (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
@@ -2465,6 +2473,78 @@ theorem composite_solvablePair_perStar (hρ : CompositeRelocations ρ₀ ρ₁)
   obtain ⟨q, t, hq⟩ := hf.shape.output _ hk'
   obtain ⟨q', u, hq'⟩ := hg.shape.input _ hj'
   exact ⟨q, t, q', u, hq, hq', ξ w₀, ξ w₂, (h₁ q t hq).trans (h₂ q' u hq')⟩
+
+/-- **A solvable pair is a pair of stars that meet at a closed sorted intermediate value, for
+per-star arrows** (support; ledger S0.exec; the review of #503: "Prove the closed sorted
+intermediate-value characterization of SolvablePair"; HD3a, issuecomment-7327598315, the compatible
+key at `n = 2`: "∃ x_0,...,x_n of their respective sorts, ∀i R_{i,k_i}(x_{i-1},x_i)"): at the
+generated types, the star `k` of `f : A → B` and the star `j` of `g : B → C` form a solvable pair
+exactly when some closed value `y` of `B` is output by the star `k`, from some input, and admitted
+by the star `j`, to some output, each a tuple of the star's relation (`StarJointRel`).
+- (⇒) The two substitutions that unify `f`'s output payload with `g`'s input payload, each grounded
+  under its star's sort context (`SortOracle.sortedGrounding`), are closed and sorted, and send the
+  two payloads, terms of `T_B`, to one value: the projection at `B` of their common image.
+- (⇐) The two closed sorted substitutions unify the two payloads.
+The intermediate value need not be unique, and an occurrence does not count it: each solvable pair
+is one occurrence of every execution (`composite_execution_pairs_perStar`), whatever the number of
+its intermediate values (`CaseTyped.OccurrenceCalibration`). Of the sorts only `κ b` is read. -/
+theorem solvablePair_iff_intermediateValue (hB : κ b = some B) (hf : PerStarArrow κ a b f)
+    (hg : PerStarArrow κ b c g) {k j : Nat} :
+    SolvablePair f g k j ↔ ∃ sf sg, f k = some sf ∧ g j = some sg ∧
+      ∃ y, IsValue genSignature B y ∧
+        (∃ x, StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1] sf
+          (pairValues x y)) ∧
+        ∃ z, StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1] sg
+          (pairValues y z) := by
+  constructor
+  · rintro ⟨q, t, q', u, hq, hq', α, β, hαβ⟩
+    have hk := RawConstellation.isSome_of_rayRef hq
+    have hj := RawConstellation.isSome_of_rayRef hq'
+    obtain ⟨sf, hsf⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨sg, hsg⟩ := Option.isSome_iff_exists.mp hj
+    obtain ⟨Γf, hΓf⟩ := hf.star_typed hk
+    obtain ⟨Γg, hΓg⟩ := hg.star_typed hj
+    obtain ⟨p, π, hp⟩ := hf.shape.input _ hk
+    obtain ⟨q₁, s, hq₁⟩ := hg.shape.output _ hj
+    have ht : InT genSignature Γf B t :=
+      inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓf _ _ hq)
+    have hu : InT genSignature Γg B u :=
+      inT_of_rayTyped (arrowLocation_sortAt_input.trans hB) (hΓg _ _ hq')
+    have hσ := SortOracle.gen.closedSorted_sortedGrounding (Γ := Γf)
+      (fun _ s₀ _ => sortInhabited_gen s₀) α
+    have hσ' := SortOracle.gen.closedSorted_sortedGrounding (Γ := Γg)
+      (fun _ s₀ _ => sortInhabited_gen s₀) β
+    have hy : Term.subst (SortOracle.gen.sortedGrounding Γg β) u =
+        Term.subst (SortOracle.gen.sortedGrounding Γf α) t := by
+      rw [SortOracle.gen.subst_sortedGrounding_of_inT hu,
+        SortOracle.gen.subst_sortedGrounding_of_inT ht, hαβ]
+    refine ⟨sf, sg, hsf, hsg, _, isValue_subst_of_closedSorted hσ ht,
+      ⟨Term.subst (SortOracle.gen.sortedGrounding Γf α) π, Γf,
+        fun i => hΓf i.val _ (by rw [rayRef_eq_rayAt hsf, starRayAt_val]), _, hσ,
+        fun i π' hi => ?_, fun n hn i t' hi => ?_⟩,
+      ⟨Term.subst (SortOracle.gen.sortedGrounding Γg β) s, Γg,
+        fun i => hΓg i.val _ (by rw [rayRef_eq_rayAt hsg, starRayAt_val]), _, hσ',
+        fun i u' hi => ?_, fun n hn i s' hi => ?_⟩⟩
+    · rw [hf.shape.star_payload_eq hsf hp i hi]
+      rfl
+    · have hn0 : n = 0 := by simp at hn; exact hn
+      subst hn0
+      rw [hf.shape.star_payload_eq hsf hq i hi]
+      rfl
+    · rw [hg.shape.star_payload_eq hsg hq' i hi]
+      exact hy
+    · have hn0 : n = 0 := by simp at hn; exact hn
+      subst hn0
+      rw [hg.shape.star_payload_eq hsg hq₁ i hi]
+      rfl
+  · rintro ⟨sf, sg, hsf, hsg, y, -, ⟨x, _, _, σ, _, _, hout⟩, z, _, _, σ', _, hin', _⟩
+    have hk : (f k).isSome = true := by rw [hsf]; rfl
+    have hj : (g j).isSome = true := by rw [hsg]; rfl
+    obtain ⟨q, t, hq⟩ := hf.shape.output _ hk
+    obtain ⟨q', u, hq'⟩ := hg.shape.input _ hj
+    obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsf q).symm.trans hq)
+    obtain ⟨i', hi', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsg q').symm.trans hq')
+    exact ⟨q, t, q', u, hq, hq', σ, σ', (hout 0 (by decide) i t hi).trans (hin' i' u hi').symm⟩
 
 /-- **Every execution of a composite of per-star arrows: its occurrences are the solvable pairs**
 (support; ledger S0.exec; HD4e, issuecomment-7327782545: "For any such execution p;M, per-output-
