@@ -939,4 +939,398 @@ theorem diagIn_execution_nf (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, 
 
 end DiagIn
 
+/-! ## The `×` pair's stars, compared -/
+
+section ProdStars
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **Related stars of the `×` pair go through one star of `f`, which has no fresh output
+variable** (support; ledger S0.exec; the review of #493, §3: "a star bijection must match the source
+key to itself by equality up to renaming of the unchanged guard and disjointness of distinct
+guards. A variable permutation cannot identify the two fresh images that the pre-copy side
+separates. This applies equally at a singleton sort"): for any transformation `T` of the stars that
+keeps their site rays (the identity, for `~ps`, or the erasure of the plain rays, for `~E`), if a
+star of `Diag_B ∘ f` through the star `k` and a star of `(f × f) ∘ Diag_A` through the star `k'` are
+related once transformed, the input rays match the keys (`key_eq_of_starRel`), and the output
+`pair(tγ, tγ)` goes to `pair(tσ, tσ')`, so `tσ = tσ'`: a variable of `t` outside the guard would have
+one image in both factors, which the normal form keeps apart. -/
+theorem prodStars_of_starRel (T : RawStar signature → RawStar signature)
+    (hT : ∀ (s : RawStar signature) c ℓ w,
+      (∃ j, (T s).2 j = LocalisedStellar.siteRay c ℓ w) ↔
+        ∃ j, s.2 j = LocalisedStellar.siteRay c ℓ w)
+    (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f) {k k' : Nat}
+    {e₁ e₂ : RawStar signature} (h₁ : DiagOutNF f k e₁) (h₂ : DiagInNF f k' e₂)
+    (h : LocalisedStellar.StarRel (T e₁) (T e₂)) :
+    k = k' ∧ ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x := by
+  obtain ⟨π, t, γ, μ, ⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩, -, -, -, hin₁, hout₁, -⟩ := h₁
+  obtain ⟨π₂, t₂, σ, σ', μ₂, ⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩, -, -, hfresh, -, hcases₂⟩ := h₂
+  have hkey : k = k' := key_eq_of_starRel hA hf h hp₁ hp₂ ((hT _ _ _ _).mpr hin₁)
+    fun j w hj => by
+      obtain ⟨j', hj'⟩ := (hT _ _ _ _).mp ⟨j, hj⟩
+      rcases hcases₂ j' with h' | h' <;> rw [hj'] at h'
+      · exact (LocalisedStellar.siteRay_inj h').2.2
+      · exact absurd (LocalisedStellar.siteRay_inj h').1 (by decide)
+  subst hkey
+  refine ⟨rfl, fun p q π₀ t₀ hp hq x hx => ?_⟩
+  have hπ : ∀ {p' : Nat} {π' : Term signature},
+      f.rayRef k p' = some (LocalisedStellar.siteRay true (rootSite 0) π') → π' = π := fun hp' => by
+    obtain rfl := arrow_ray_unique hA hf hp' hp₁
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hp'.symm.trans hp₁))).2.2
+  have ht : ∀ {q' : Nat} {t' : Term signature},
+      f.rayRef k q' = some (LocalisedStellar.siteRay false (rootSite 1) t') → t' = t := fun hq' => by
+    obtain rfl := arrow_ray_unique hA hf hq' hq₁
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hq'.symm.trans hq₁))).2.2
+  rw [hπ hp] at ⊢
+  rw [ht hq] at hx
+  rw [hπ hp₂] at hfresh hcases₂
+  rw [ht hq₂] at hcases₂
+  obtain ⟨ν, hν⟩ := starRel_siteRays h
+  obtain ⟨j, hj⟩ := (hT _ _ _ _).mpr hout₁
+  obtain ⟨j', hj'⟩ := hν j _ _ _ hj
+  obtain ⟨j'', hj''⟩ := (hT _ _ _ _).mp ⟨j', hj'⟩
+  have heq : Term.subst σ t = Term.subst σ' t := by
+    rcases hcases₂ j'' with h' | h' <;> rw [hj''] at h'
+    · exact absurd (LocalisedStellar.siteRay_inj h').1 (by decide)
+    · have e := (LocalisedStellar.siteRay_inj h').2.2
+      rw [rename_pairTerm] at e
+      obtain ⟨e₁, e₂⟩ := pairTerm_inj e
+      exact e₁.symm.trans e₂
+  by_cases hm : x ∈ π.varList
+  · exact Term.hasVar_of_mem_varList hm
+  · exact absurd (eq_of_subst_eq_of_hasVar heq hx) (hfresh x fun h' => hm (Term.mem_varList h'))
+
+/-- **Stars of the `×` pair related on the nose come from a star of `f` with no pad** (support;
+ledger S0.exec; the review of #493, §3: "in the chosen product form p versus zero"; VDT report
+l. 201): a pad of the star of `f` survives, renamed and plain, in the star of `Diag_B ∘ f`, and
+`~ps` carries a plain ray to a plain ray (`plainTerm_of_sameRayUpToSite`), while every ray of the
+star of `(f × f) ∘ Diag_A` is a site ray. -/
+theorem prodStars_padFree_of_starRel {k k' : Nat} {e₁ e₂ : RawStar signature}
+    (h₁ : DiagOutNF f k e₁) (h₂ : DiagInNF f k' e₂) (h : LocalisedStellar.StarRel e₁ e₂) :
+    ∀ p r, f.rayRef k p = some r → ¬ PlainTerm r := by
+  obtain ⟨π, t, γ, μ, -, -, hμ, -, -, -, -, hpads⟩ := h₁
+  obtain ⟨π₂, t₂, σ, σ', μ₂, -, -, -, -, -, -, hcases₂⟩ := h₂
+  intro p r hr hpl
+  obtain ⟨j, hj⟩ := hpads p r hr hpl
+  obtain ⟨e, ν, hν⟩ := h
+  have hp : PlainTerm (e₂.2 (e.forward j)) := plainTerm_of_sameRayUpToSite (hν j) (by
+    rw [hj, LocalisedStellar.plainTerm_rename_iff]
+    exact plainTerm_subst_of_inv hμ hpl)
+  rcases hcases₂ (e.forward j) with h' | h' <;> rw [h'] at hp <;>
+    exact LocalisedStellar.siteRay_not_plain hp
+
+/-- **The payloads of the `×` pair's stars through one determinate star, matched by one
+permutation** (support; ledger S0.exec; DT report l. 294): `γ` and `σ` rename the star's variables,
+so a permutation takes the first's renaming of the guard's variables to the second's
+(`exists_perm_of_renamings`); the output payload's variables are among them, and the two factors
+agree on them. -/
+theorem prodStars_payloads (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat}
+    {e₁ e₂ : RawStar signature} (h₁ : DiagOutNF f k e₁) (h₂ : DiagInNF f k e₂)
+    (hdet : ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x) :
+    ∃ ν : VariablePermutation, ∀ j j' c ℓ w w', e₁.2 j = LocalisedStellar.siteRay c ℓ w →
+      e₂.2 j' = LocalisedStellar.siteRay c ℓ w' → Term.rename ν.forward w = w' := by
+  obtain ⟨π, t, γ, μ, ⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩, hμ, -, hcases₁, -, -, -⟩ := h₁
+  obtain ⟨π₂, t₂, σ, σ', μ₂, ⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩, hμ₂, hσσ, -, -, hcases₂⟩ := h₂
+  have hππ : π₂ = π := by
+    obtain rfl := arrow_ray_unique hA hf hp₂ hp₁
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hp₂.symm.trans hp₁))).2.2
+  have htt : t₂ = t := by
+    obtain rfl := arrow_ray_unique hA hf hq₂ hq₁
+    exact (LocalisedStellar.siteRay_inj (Option.some.inj (hq₂.symm.trans hq₁))).2.2
+  rw [hππ] at hσσ hcases₂
+  rw [htt] at hcases₂
+  have hsub := hdet p₁ q₁ π t hp₁ hq₁
+  obtain ⟨ν, hν⟩ := exists_perm_of_renamings π hμ hμ₂
+  have hπ : Term.rename ν.forward (Term.subst γ π) = Term.subst σ π := by
+    rw [SourceDualDescent.rename_subst]
+    exact Term.subst_congr_hasVar _ _ hν
+  have ht : Term.rename ν.forward (Term.subst γ t) = Term.subst σ t := by
+    rw [SourceDualDescent.rename_subst]
+    exact Term.subst_congr_hasVar _ _ fun y hy => hν y (hsub y hy)
+  have ht' : Term.subst σ t = Term.subst σ' t :=
+    Term.subst_congr_hasVar _ _ fun y hy => eq_of_subst_eq_of_hasVar hσσ (hsub y hy)
+  refine ⟨ν, fun j j' c ℓ w w' hj hj' => ?_⟩
+  have e₁ : (c = true ∧ ℓ = rootSite 0 ∧ w = Term.subst γ π) ∨
+      (c = false ∧ ℓ = rootSite 3 ∧ w = pairTerm (Term.subst γ t) (Term.subst γ t)) := by
+    rcases hcases₁ j with h | h | ⟨hpl, -⟩
+    · rw [hj] at h
+      obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj h
+      exact .inl ⟨rfl, rfl, rfl⟩
+    · rw [hj] at h
+      obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj h
+      exact .inr ⟨rfl, rfl, rfl⟩
+    · rw [hj] at hpl
+      exact absurd hpl LocalisedStellar.siteRay_not_plain
+  have e₂ : (c = true ∧ ℓ = rootSite 0 ∧ w' = Term.subst σ π) ∨
+      (c = false ∧ ℓ = rootSite 3 ∧ w' = pairTerm (Term.subst σ t) (Term.subst σ' t)) := by
+    rcases hcases₂ j' with h | h
+    · rw [hj'] at h
+      obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj h
+      exact .inl ⟨rfl, rfl, rfl⟩
+    · rw [hj'] at h
+      obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj h
+      exact .inr ⟨rfl, rfl, rfl⟩
+  rcases e₁ with ⟨rfl, -, rfl⟩ | ⟨rfl, -, rfl⟩ <;> rcases e₂ with ⟨h1, -, rfl⟩ | ⟨h1, -, rfl⟩
+  · exact hπ
+  · cases h1
+  · cases h1
+  · rw [rename_pairTerm, ht, ht']
+
+/-- **Stars of the `×` pair through one determinate star with no pad are variants** (support;
+ledger S0.exec; DT report l. 294; TFb report l. 314, "(f×f)∘Diag ~ps Diag∘f: 80/80"): both have the
+shape with the output `(3, [])`, their rays are all site rays, and one permutation matches their
+payloads (`prodStars_payloads`). -/
+theorem prodStars_variant (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat}
+    {e₁ e₂ : RawStar signature} (h₁ : DiagOutNF f k e₁) (h₂ : DiagInNF f k e₂)
+    (hdet : ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x)
+    (hpad : ∀ p r, f.rayRef k p = some r → ¬ PlainTerm r) : e₁.Variant e₂ := by
+  obtain ⟨ν, hν⟩ := prodStars_payloads hA hf h₁ h₂ hdet
+  obtain ⟨π, t, γ, μ, -, -, -, hsh₁, hcases₁, -, -, -⟩ := h₁
+  obtain ⟨π₂, t₂, σ, σ', μ₂, -, -, -, -, -, hsh₂, hcases₂⟩ := h₂
+  refine variant_of_starShape_sites hsh₁ hsh₂ (fun j => ?_) (fun j => ?_) ν hν
+  · rcases hcases₁ j with h | h | ⟨-, p, r, hr, hpl⟩
+    · exact ⟨_, _, _, h⟩
+    · exact ⟨_, _, _, h⟩
+    · exact absurd hpl (hpad p r hr)
+  · rcases hcases₂ j with h | h
+    · exact ⟨_, _, _, h⟩
+    · exact ⟨_, _, _, h⟩
+
+/-- **Stars of the `×` pair through one determinate star are variants once their plain rays are
+erased** (support; ledger S0.exec; VDT report l. 291, "Each pair is ~E iff no output has a fresh
+variable"): pads allowed, the erased stars have the shape, only site rays, and the same permutation
+matches their payloads. -/
+theorem prodStars_variant_erased (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    {k : Nat} {e₁ e₂ : RawStar signature} (h₁ : DiagOutNF f k e₁) (h₂ : DiagInNF f k e₂)
+    (hdet : ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+      f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      ∀ x, t.HasVar x → π.HasVar x) :
+    (LocalisedStellar.eraseStar e₁).Variant (LocalisedStellar.eraseStar e₂) := by
+  obtain ⟨ν, hν⟩ := prodStars_payloads hA hf h₁ h₂ hdet
+  obtain ⟨π, t, γ, μ, -, -, -, hsh₁, hcases₁, -, -, -⟩ := h₁
+  obtain ⟨π₂, t₂, σ, σ', μ₂, -, -, -, -, -, hsh₂, hcases₂⟩ := h₂
+  have hkeep : ∀ c ℓ w, (fun t => ¬ PlainTerm t) (LocalisedStellar.siteRay c ℓ w) :=
+    fun _ _ _ => LocalisedStellar.siteRay_not_plain
+  refine variant_of_starShape_sites (hsh₁.starKeep hkeep) (hsh₂.starKeep hkeep)
+    (isSiteRayPos_eraseStar fun i => ?_) (isSiteRayPos_eraseStar fun i => ?_) ν
+    fun j j' c ℓ w w' hj hj' => ?_
+  · rcases hcases₁ i with h | h | ⟨hpl, -⟩
+    · exact .inl ⟨_, _, _, h⟩
+    · exact .inl ⟨_, _, _, h⟩
+    · exact .inr hpl
+  · rcases hcases₂ i with h | h
+    · exact .inl ⟨_, _, _, h⟩
+    · exact .inl ⟨_, _, _, h⟩
+  · obtain ⟨i, hi, -⟩ := starKeep_ray j
+    obtain ⟨i', hi', -⟩ := starKeep_ray j'
+    exact hν i i' c ℓ w w' (hi.symm.trans hj) (hi'.symm.trans hj')
+
+end ProdStars
+
+/-! ## VDT's R1 in `×` form -/
+
+section ProdLaws
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
+  {f : RawConstellation signature}
+
+/-- **The executions of the `×` pair correspond, star by star, through the stars of `f`** (support;
+ledger S0.exec): both are keyed one-to-one onto the stars of `f` by their normal forms
+(`diagOut_execution_nf`, `diagIn_execution_nf`), so they correspond
+(`exists_bijection_of_keys`), corresponding stars through one star of `f`. -/
+theorem prodExecutions_bijection (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    {E₁ F E₂ : RawConstellation signature}
+    (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E₁)
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
+    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) :
+    ∃ e : IndexBijection E₁.Occurrence E₂.Occurrence,
+      ∀ o k, DiagOutNF f k (E₁.starAt o) → DiagInNF f k (E₂.starAt (e.forward o)) := by
+  obtain ⟨n₁a, n₁b, n₁c⟩ := diagOut_execution_nf O K hinh hA hB hf hne hE₁
+  obtain ⟨n₂a, n₂b, n₂c⟩ := diagIn_execution_nf O K hinh hA hB hf hne hF hE₂
+  exact exists_bijection_of_keys (K₁ := fun o k => DiagOutNF f k (E₁.starAt o))
+    (K₂ := fun o k => DiagInNF f k (E₂.starAt o)) n₁a n₂a
+    (fun _ _ _ h h' => h.key_unique hA hf h') (fun _ _ _ h h' => h.key_unique hA hf h')
+    n₁b n₂b
+    (fun _ k h => n₂c k (by
+      obtain ⟨_, _, _, _, ⟨p, hp⟩, -⟩ := h
+      exact RawConstellation.isSome_of_rayRef hp))
+    (fun _ k h => n₁c k (by
+      obtain ⟨_, _, _, _, _, ⟨p, hp⟩, -⟩ := h
+      exact RawConstellation.isSome_of_rayRef hp))
+
+/-- **Each pair of executions of the `×` pair is `~ps` exactly when `f` is pad-free and literally
+determinate** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire; VDT report §2, l. 291; DT
+report §1.8 (e), ll. 292–294; TFb report l. 314; the review of #493, §3), pads allowed, for
+non-empty R_c-shaped `f : A → B`, every execution `E₁` of `Diag_B ∘ f`, every `f × f` and every
+execution `E₂` of `(f × f) ∘ Diag_A`: the stronger, per-pair form of R1's `×` pair on the nose.
+(⇒) the correspondence of a `~ps` pair matches each star of `E₁` with the star of `E₂` through the
+same star of `f` (`prodStars_of_starRel`); `~ps` keeps plain rays plain, and `E₂` has none, so that
+star has no pad (`prodStars_padFree_of_starRel`; the pads count `p` against `0`); and a fresh output
+variable would be shared after the copy and separated before it. (⇐) the stars through one star
+are variants (`prodStars_variant`), and the stars of `f` key both executions one-to-one
+(`prodExecutions_bijection`). -/
+theorem prodPair_plainSiteEquivalent_iff (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    {E₁ F E₂ : RawConstellation signature}
+    (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E₁)
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
+    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) :
+    LocalisedStellar.PlainSiteEquivalent E₁ E₂ ↔
+      PadFree f ∧ Determinate (arrowLocation κ a b) (arrowPlacement a b) f := by
+  rw [determinate_iff_outputs hA hB hf]
+  obtain ⟨n₁a, -, n₁c⟩ := diagOut_execution_nf O K hinh hA hB hf hne hE₁
+  obtain ⟨n₂a, -, -⟩ := diagIn_execution_nf O K hinh hA hB hf hne hF hE₂
+  constructor
+  · intro h
+    obtain ⟨e, he⟩ := LocalisedStellar.plainSiteEquivalent_iff.mp h
+    have key : ∀ k, Occurs f k → (∀ p r, f.rayRef k p = some r → ¬ PlainTerm r) ∧
+        ∀ p q π t, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
+          f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+          ∀ x, t.HasVar x → π.HasVar x := fun k hk => by
+      obtain ⟨o, ho⟩ := n₁c k hk
+      obtain ⟨k', ho'⟩ := n₂a (e.forward o)
+      obtain ⟨-, hdet⟩ := prodStars_of_starRel id (fun _ _ _ _ => Iff.rfl) hA hf ho ho' (he o)
+      exact ⟨prodStars_padFree_of_starRel ho ho' (he o), hdet⟩
+    exact ⟨fun k p r hr => (key k (RawConstellation.isSome_of_rayRef hr)).1 p r hr,
+      fun k p q π t hp hq => (key k (RawConstellation.isSome_of_rayRef hp)).2 p q π t hp hq⟩
+  · rintro ⟨hpad, hdet⟩
+    obtain ⟨e, he⟩ := prodExecutions_bijection O K hinh hA hB hf hne hE₁ hF hE₂
+    refine LocalisedStellar.plainSiteEquivalent_iff.mpr ⟨e, fun o => ?_⟩
+    obtain ⟨k, ho⟩ := n₁a o
+    exact starRel_of_variant (prodStars_variant hA hf ho (he o k ho) (hdet k) (hpad k))
+
+/-- **Each pair of executions of the `×` pair is `~E` exactly when `f` is literally determinate**
+(generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire; VDT report §2, l. 291: "Each pair is ~E
+iff no output has a fresh variable"; the review of #493, §3: "For erasure, use the exact signed-ray
+presentation with shared variables"), pads allowed, for non-empty R_c-shaped `f : A → B`, every
+execution of `Diag_B ∘ f`, every `f × f` and every execution of `(f × f) ∘ Diag_A`: the per-pair
+form of R1's `×` pair up to erasure. Erasure drops the pads, one copy in the first and none in the
+second, so only the fresh output variables count (`prodStars_of_starRel` with the erasure, and
+`prodStars_variant_erased`). -/
+theorem prodPair_erasedEquivalent_iff (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    {E₁ F E₂ : RawConstellation signature}
+    (hE₁ : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E₁)
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
+    (hE₂ : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂) :
+    LocalisedStellar.ErasedEquivalent E₁ E₂ ↔
+      Determinate (arrowLocation κ a b) (arrowPlacement a b) f := by
+  rw [determinate_iff_outputs hA hB hf]
+  obtain ⟨n₁a, -, n₁c⟩ := diagOut_execution_nf O K hinh hA hB hf hne hE₁
+  obtain ⟨n₂a, -, -⟩ := diagIn_execution_nf O K hinh hA hB hf hne hF hE₂
+  constructor
+  · intro h k p q π t hp hq
+    obtain ⟨e, he⟩ := LocalisedStellar.erasedEquivalent_iff_stars.mp h
+    obtain ⟨o, ho⟩ := n₁c k (RawConstellation.isSome_of_rayRef hp)
+    obtain ⟨k', ho'⟩ := n₂a (e.forward o)
+    exact (prodStars_of_starRel LocalisedStellar.eraseStar (fun _ _ _ _ => eraseStar_siteRay_iff)
+      hA hf ho ho' (LocalisedStellar.eStar_iff.mp (he o))).2 p q π t hp hq
+  · intro hdet
+    obtain ⟨e, he⟩ := prodExecutions_bijection O K hinh hA hB hf hne hE₁ hF hE₂
+    refine LocalisedStellar.erasedEquivalent_iff_stars.mpr ⟨e, fun o => ?_⟩
+    obtain ⟨k, ho⟩ := n₁a o
+    exact LocalisedStellar.eStar_iff.mpr
+      (starRel_of_variant (prodStars_variant_erased hA hf ho (he o k ho) (hdet k)))
+
+/-- **VDT's R1 in `×` form, on the nose** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire,
+L.hMGU; VDT report §2, l. 291; the review of #493, §3): with principal unifiers, for a non-empty
+R_c-shaped `f : A → B`, pads allowed, every execution of `Diag_B ∘ f` is `~ps` to every execution of
+`(f × f) ∘ Diag_A`, for every `f × f`, iff `f` is pad-free and literally determinate: the per-pair
+form (`prodPair_plainSiteEquivalent_iff`), at executions that exist
+(`copyLawProduct_executions`). -/
+theorem copy_law_prod_literal (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
+    (∀ E₁ F E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F →
+        WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        LocalisedStellar.PlainSiteEquivalent E₁ E₂) ↔
+      PadFree f ∧ Determinate (arrowLocation κ a b) (arrowPlacement a b) f := by
+  obtain ⟨⟨⟨E₁, hE₁⟩, -⟩, ⟨F, hF⟩, hE₂ex⟩ := copyLawProduct_executions hMGU O K hinh hA hB hf hne
+  obtain ⟨⟨E₂, hE₂⟩, -⟩ := hE₂ex F hF
+  exact ⟨fun h => (prodPair_plainSiteEquivalent_iff O K hinh hA hB hf hne hE₁ hF hE₂).mp
+      (h E₁ F E₂ hE₁ hF hE₂),
+    fun h E₁ F E₂ hE₁ hF hE₂ =>
+      (prodPair_plainSiteEquivalent_iff O K hinh hA hB hf hne hE₁ hF hE₂).mpr h⟩
+
+/-- **VDT's R1 in `×` form, up to erasure** (generated; ledger G1.D4, given S0.*, S1.syntax,
+S1.wire, L.hMGU; VDT report §2, l. 291; the review of #493, §3): with principal unifiers, for a
+non-empty R_c-shaped `f : A → B`, pads allowed, every execution of `Diag_B ∘ f` is `~E` to every
+execution of `(f × f) ∘ Diag_A`, for every `f × f`, iff `f` is literally determinate: the per-pair
+form (`prodPair_erasedEquivalent_iff`), at executions that exist (`copyLawProduct_executions`). -/
+theorem copy_law_prod_erased (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
+    (∀ E₁ F E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+          (diagStar (rootSite 2) (rootSite 3)) E₁ →
+        ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F →
+        WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E₂ →
+        LocalisedStellar.ErasedEquivalent E₁ E₂) ↔
+      Determinate (arrowLocation κ a b) (arrowPlacement a b) f := by
+  obtain ⟨⟨⟨E₁, hE₁⟩, -⟩, ⟨F, hF⟩, hE₂ex⟩ := copyLawProduct_executions hMGU O K hinh hA hB hf hne
+  obtain ⟨⟨E₂, hE₂⟩, -⟩ := hE₂ex F hF
+  exact ⟨fun h => (prodPair_erasedEquivalent_iff O K hinh hA hB hf hne hE₁ hF hE₂).mp
+      (h E₁ F E₂ hE₁ hF hE₂),
+    fun h E₁ F E₂ hE₁ hF hE₂ =>
+      (prodPair_erasedEquivalent_iff O K hinh hA hB hf hne hE₁ hF hE₂).mpr h⟩
+
+/-- **Every execution of `(f × f) ∘ Diag_A` is pad-free** (support; ledger S0.exec; VDT report
+l. 201: "DT's f×f drops it"): each star has the `Diag_A` normal form, whose rays are site rays. -/
+theorem diagIn_padFree (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {F E : RawConstellation signature}
+    (hF : ProdTwice (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 3) f F)
+    (hE : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E) :
+    PadFree E := by
+  obtain ⟨n₂a, -, -⟩ := diagIn_execution_nf O K hinh hA hB hf hne hF hE
+  intro k p r hr hpl
+  have hk : (E k).isSome = true := RawConstellation.isSome_of_rayRef hr
+  obtain ⟨k', hk'⟩ := n₂a ⟨k, hk⟩
+  obtain ⟨_, _, _, _, _, -, -, -, -, -, -, hcases⟩ := hk'
+  have hEs : E k = some (E.starAt ⟨k, hk⟩) := (Option.some_get hk).symm
+  obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hEs p).symm.trans hr)
+  rcases hcases i with h | h <;> rw [hi] at h <;> rw [h] at hpl <;>
+    exact LocalisedStellar.siteRay_not_plain hpl
+
+/-- **An execution of `Diag_B ∘ f` is pad-free only if `f` is** (support; ledger S0.exec; VDT report
+l. 201: "Diag∘f keeps the pad"): a pad of a star of `f` survives, renamed and plain, in the star of
+the execution through it. -/
+theorem padFree_of_diagOut (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom b) (1, []) (2, []) f (diagStar (rootSite 2) (rootSite 3)) E)
+    (h : PadFree E) : PadFree f := by
+  obtain ⟨-, -, n₁c⟩ := diagOut_execution_nf O K hinh hA hB hf hne hE
+  intro k p r hr hpl
+  obtain ⟨o, ho⟩ := n₁c k (RawConstellation.isSome_of_rayRef hr)
+  obtain ⟨_, _, γ, μ, -, -, hμ, -, -, -, -, hpads⟩ := ho
+  obtain ⟨j, hj⟩ := hpads p r hr hpl
+  have hEs : E o.val = some (E.starAt o) := (Option.some_get o.property).symm
+  exact h o.val j.val _ (by rw [rayRef_eq_rayAt hEs, starRayAt_val, hj])
+    (plainTerm_subst_of_inv hμ hpl)
+
+end ProdLaws
+
+/-- **`copyLawLiteralErased` holds** (generated; ledger G1.D4; VDT report §2, l. 291): over the
+generated sorts (`SortOracle.gen`, `SortCode.gen`, `sortInhabited_gen`), its `⅋` pair
+(`copyLawLiteralErased_par`) and its `×` pair (`copy_law_prod_literal`, `copy_law_prod_erased`). -/
+theorem copyLawLiteralErased_holds : copyLawLiteralErased := by
+  intro hMGU κ a b A B hA hB f hf hne
+  exact ⟨fun ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o =>
+      copyLawLiteralErased_par hMGU κ a b A B hA hB f hf hne ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o,
+    copy_law_prod_literal hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne,
+    copy_law_prod_erased hMGU SortOracle.gen SortCode.gen sortInhabited_gen hA hB hf hne⟩
+
 end TranscendentalSyntax.MLL.CaseTyped
