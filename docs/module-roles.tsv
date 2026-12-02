@@ -473,6 +473,9 @@ Experiments.CaseTyped.ContextSpecialization	X
 Experiments.CaseTyped.ContextSpecializationCalibration	X
 Experiments.CaseTyped.ContextComposition	X
 Experiments.CaseTyped.ContextCompositionCalibration	X
+Experiments.CaseTyped.ContextNaturality	X
+Experiments.CaseTyped.ContextProbe	X
+Experiments.CaseTyped.ContextNaturalityCalibration	X
 Experiments.CaseTyped.ContextDeterminacy	X
 Experiments.CaseTyped.ContextDeterminacyCalibration	X
 Experiments.CaseTyped.PerStarCalibration	X
@@ -491,6 +494,7 @@ Experiments.CaseTyped.Naturals.ClosedPoints	X
 Experiments.CaseTyped.Sliced.Universe	X
 Experiments.CaseTyped.Sliced.Execution	X
 Experiments.CaseTyped.Sliced.Targets	X
+Experiments.CaseTyped.NegativeGuards	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
