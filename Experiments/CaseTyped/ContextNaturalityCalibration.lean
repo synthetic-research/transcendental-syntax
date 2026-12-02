@@ -350,11 +350,11 @@ theorem ctxIllTyped_arrowRel_iff (ha : κ a = some .one) (hb : κ b = some Fixtu
       fun _ => unitTerm, (fun _ _ h => by cases h), LocalisedStellar.subst_eq_self_of_ground hgu _,
       LocalisedStellar.subst_eq_self_of_ground hgl _⟩
 
-/-- **An ill-typed branch that admission cannot see** (calibration; ledger G1.comp; the review of
-#505, P2: "the weaker assumptions of the relational theorem are justified by admitting-star
-witnesses, but ill-typed branches can be invisible to admission; add a calibration and retain the
-typed per-star domain for operational adequacy"). Let `κ a = 1`, `κ b = 1 + 1`,
-`κ b' = 1 + (1 + 1)`, `p` the identity on `1` and `M = M_ill` (`ctxIllTyped`).
+/-- **An ill-typed branch that admission cannot see** (calibration; ledger G1.comp, given S0.*,
+S1.wire, L.hMGU; the review of #505, P2: "the weaker assumptions of the relational theorem are
+justified by admitting-star witnesses, but ill-typed branches can be invisible to admission; add a
+calibration and retain the typed per-star domain for operational adequacy"). Let `κ a = 1`, `κ b = 1
++ 1`, `κ b' = 1 + (1 + 1)`, `p` the identity on `1` and `M = M_ill` (`ctxIllTyped`).
 - *At `1 → 1 + 1` the second branch is ill-typed*: `M` is not typed there, though it has the arrow
   shape star by star; so only the first branch admits `⋆`.
 - *So `ContextOK p M` holds, and the relational theorem applies*: its hypotheses are the arrow
@@ -470,14 +470,14 @@ section FlatProbe
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
   {ρ₀ ρ₁ : SiteRelocation}
 
-/-- **The flat probe tells apart what raw `≃_c` identifies** (calibration; ledger G1.rel; HD4c,
-l. 21, and l. 19: "Use f constant a from HD3: ContextOK(f,M), not ContextOK(f,M')"; the review of
-#510, P0 and its B1.5 remark): at `1 → 2 → 1`, for the constant `f = inl ⋆` (`ctxConstInl`) and
-`M_a = {a → ⋆, a → ⋆, b → ⋆}`, `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatA`, `ctxRepeatB`), which
-are `≃_c` (#502), the flat probe at the one closed input `⋆` has two classes of complete paths for
-`M_a` and one for `M_b`, for any relocations of the composite
-(`flatAnchoredClassCount_iff_classCount`): an interaction observation, read on one diagram of
-`γ`, `f`, the wire and `M`, that separates them, as `ContextOK` does
+/-- **The flat probe tells apart what raw `≃_c` identifies** (calibration; ledger G1.rel, given
+S0.*, S1.wire; HD4c, l. 21, and l. 19: "Use f constant a from HD3: ContextOK(f,M), not
+ContextOK(f,M')"; the review of #510, P0 and its B1.5 remark): at `1 → 2 → 1`, for the constant `f =
+inl ⋆` (`ctxConstInl`) and `M_a = {a → ⋆, a → ⋆, b → ⋆}`, `M_b = {a → ⋆, b → ⋆, b → ⋆}`
+(`ctxRepeatA`, `ctxRepeatB`), which are `≃_c` (#502), the flat probe at the one closed input `⋆` has
+two classes of complete paths for `M_a` and one for `M_b`, for any relocations of the composite
+(`flatAnchoredClassCount_iff_classCount`): an interaction observation, read on one diagram of `γ`,
+`f`, the wire and `M`, that separates them, as `ContextOK` does
 (`contextOK_iff_flatAnchoredClassCount`). -/
 theorem flatProbe_ctxRepeat (hg : κ g = some .one) (ha : κ a = some Fixtures.two)
     (hb : κ b = some .one) (hρ : CompositeRelocations ρ₀ ρ₁) :

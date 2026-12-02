@@ -3191,14 +3191,14 @@ CaseTyped.admitsInput_ctxIllTyped_wide_iff	Experiments.CaseTyped.ContextNaturali
 CaseTyped.admitsInput_unitGuardSplit	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.anchoredClassCount_congr_dualC	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.psh	S0.H3c,S0.duality,S0.psh	-	proved
 CaseTyped.arrowShape_unitGuardSplit	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.sequent	-	-	proved
-CaseTyped.contextOK_illTyped	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.comp	S0.*	7327782545	proved
+CaseTyped.contextOK_illTyped	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7327782545	proved
 CaseTyped.contextSpecialization_rename_ctxFreshVar	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.eqc	S0.*	7327782545	proved
 CaseTyped.ctxFreshVar	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.eqc	-	7327782545	proved
 CaseTyped.ctxFreshVarCtx	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.eqc	-	7327782545	proved
 CaseTyped.ctxIllTyped	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.comp	-	7327782545	proved
 CaseTyped.ctxIllTyped_arrowRel_iff	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.dualC_arrowLocation_eq	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.duality	S0.duality	-	proved
-CaseTyped.flatProbe_ctxRepeat	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.rel	S0.*	7327782545,7327598315	proved
+CaseTyped.flatProbe_ctxRepeat	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.rel	S0.*,S1.wire	7327782545,7327598315	proved
 CaseTyped.isCaseTyped_arrowLocation_iff	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.interface	S0.interface	-	proved
 CaseTyped.not_inT_two_inr_inl_unit	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.sorts	S0.sorts	-	proved
 CaseTyped.rayRef_unitGuardSplit	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.sequent	-	-	proved
