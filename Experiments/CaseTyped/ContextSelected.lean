@@ -1,3 +1,4 @@
+import Experiments.CaseTyped.ContextComposition
 import Experiments.CaseTyped.CutDischarge
 
 /-!
@@ -28,6 +29,12 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   one selected composite is the empty constellation, by #512's empty-factor absorption, with no
   `HMGU`. Both through `PlainArrowShape.of_perStarArrow`. Which case holds is decided by a search
   below `M`'s support (`exists_occurs_or_forall_not_occurs`).
+- *The exact input-admission count* (`selectedComposite_admitsInput_count`): at each pair `(γ, y)`
+  of `R_p`, so at each closed input `γ` with `y = p(γ)`, for every `n`, exactly `n` occurrences of
+  `E` admit `γ` iff exactly `n` stars of `M` admit `y`, iff `M ⊎ [−i(y)]` has `n` anchored diagram
+  classes: #510's count, for selected composites, with its correspondence between the two
+  (`selectedComposite_admitsInput_correspondence`). With no star in `M` both counts are zero, at
+  every input (`selectedComposite_admitsInput_count_empty`).
 
 **Source contract.**
 - The review of #517 (review 6154361203), item 8: "Integrate #512/#514/#516 with the new per-star
@@ -85,6 +92,9 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   The case split is decided below the support's bound, with no excluded middle.
 - *The domain* is the generated types, each inhabited (`sortInhabited_gen`), also where a proof
   uses no typing (the two cases), so that nothing is stated at a sort with no closed value.
+- *Counts* are `ClassCount` with equality on indices, at the pairs of `R_p`, as #510 states them;
+  "zero" is: the count is `n` iff `n = 0`. With no star in `M` the occurrences' count is zero at
+  every term `γ`, closed or not.
 - *The ledger* writes the selection as #512 does: `IsSelectedExecution` is a supplied row (S0.exec),
   so each row that rests on it gives S0.* with S1.wire, and each docstring names it.
 
@@ -205,5 +215,129 @@ theorem selectedComposite_iff_cases (hg : κ g = some G) (hp : CaseArrow κ g a 
     · exact (selectedComposite_iff_eq_empty hg hp hM hM₀ E).mpr hE
 
 end Cases
+
+/-! ## The exact input-admission count
+
+#510's count (`composite_admitsInput_count`), for every selected composite. With no star in `M`
+both counts are zero: the selected composite is the empty constellation, and no star of `M` admits
+anything. -/
+
+section Count
+
+/-- **No instance, no class** (support; ledger S0.psh): when nothing satisfies `P`, the classes
+among the `P`s number `n` iff `n = 0`. The empty family of representatives covers, and a
+representative would be an instance. No choice. -/
+theorem ClassCount.iff_eq_zero {α : Type} {P : α → Prop} {r : α → α → Prop}
+    (h : ∀ a, ¬ P a) (n : Nat) : ClassCount P r n ↔ n = 0 := by
+  constructor
+  · rintro ⟨rep, hP, -, -⟩
+    cases n with
+    | zero => rfl
+    | succ n => exact absurd (hP ⟨0, Nat.succ_pos n⟩) (h _)
+  · rintro rfl
+    exact ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun a ha => absurd ha (h a)⟩
+
+/-- **A star that admits an input occurs** (support; ledger S0.sequent): `AdmitsInput` names the
+star. So a constellation with no star admits no input. No choice. -/
+theorem occurs_of_admitsInput {S : SortSignature} {L : Location S} {i : StableSite}
+    {M : RawConstellation signature} {x : Term signature} {k : Nat}
+    (h : AdmitsInput S L i M x k) : Occurs M k := by
+  obtain ⟨s, -, -, -, hs, -⟩ := h
+  unfold Occurs
+  rw [hs]
+  rfl
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+
+/-- **#510's correspondence, for a selected composite: at `(γ, y)` in `R_p`, the occurrences that
+admit `γ` are the stars of `M` that admit `y`** (generated; ledger G1.comp, given S0.*, S1.wire,
+with the supplied selection `IsSelectedExecution` (S0.exec); the review of #510, item 1: "a
+bijection between residual occurrences admitting γ and stars of M admitting the unique y related to
+γ by p … preserve it as a primary mathematical result"): for a case-defined `p : Γ → A`, a per-star
+arrow `M : A → B`, with or without a star, and every selected composite `E`, a map `jOf` from the
+occurrences of `E` to star indices carries, at each pair `(γ, y)` of `R_p`, the occurrences of `E`
+that admit `γ` one to one onto the stars of `M` that admit `y`. With a star in `M`, `E` is a
+composite and this is #510's correspondence (`composite_admitsInput_correspondence`), `jOf` an
+occurrence's star of `M`. With none, `E` has no occurrence and no star of `M` admits anything: both
+sides are empty. -/
+theorem selectedComposite_admitsInput_correspondence (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    {E : RawConstellation signature} (hE : SelectedCompositeExecution a p M E) :
+    ∃ jOf : E.Occurrence → Nat, ∀ γ y,
+      ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+      (∀ o, AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ o.val →
+        AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y (jOf o)) ∧
+      (∀ o o', AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ o.val →
+        AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ o'.val → jOf o = jOf o' →
+          o = o') ∧
+      ∀ j, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y j →
+        ∃ o, AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ o.val ∧ jOf o = j := by
+  rcases (selectedComposite_iff_cases hg hp hM E).mp hE with ⟨hMne, hE'⟩ | ⟨hM₀, rfl⟩
+  · exact composite_admitsInput_correspondence hg ha hb hp hM hMne hE'
+  · exact ⟨fun _ => 0, fun _ _ _ =>
+      ⟨fun o => absurd o.property (not_occurs_empty signature o.val),
+        fun o => absurd o.property (not_occurs_empty signature o.val),
+        fun j hj => absurd (occurs_of_admitsInput hj) (hM₀ j)⟩⟩
+
+/-- **The exact input-admission count of a selected composite** (generated; ledger G1.comp, given
+S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); the review of #517,
+item 8: "selected composite exact input-admission counts … for possibly empty M on inhabited
+generated sorts"; HD4e, issuecomment-7327782545, l. 33: "the number of residual occurrences whose
+input admits γ equals |K_M(p(γ))|"): for a case-defined `p : Γ → A`, a per-star arrow
+`M : A → B`, with or without a star, every selected composite `E`, and `(γ, y)` in `R_p` (so `γ`
+is a closed value of `Γ` and `y = p(γ)`), for every `n`, exactly `n` occurrences of `E` admit `γ`
+iff exactly `n` stars of `M` admit `y`, iff `M ⊎ [−i(y)]` has exactly `n` anchored diagram
+classes, HD4b's `A_M(y)`. With a star in `M`, `E` is a composite and this is #510's count
+(`composite_admitsInput_count`). With none, `E` is the empty constellation and both counts are
+zero (`ClassCount.iff_eq_zero`), the anchored count being the count of admitting stars for every
+per-star arrow (`anchoredClassCount_iff_classCount`). Counts are `ClassCount` with equality on
+indices: actual occurrences, not shadows or distinct residual terms. -/
+theorem selectedComposite_admitsInput_count (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hp : CaseArrow κ g a p) (hM : PerStarArrow κ a b M)
+    {E : RawConstellation signature} (hE : SelectedCompositeExecution a p M E)
+    {γ y : Term signature}
+    (hpy : ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y)
+    (n : Nat) :
+    (ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ) Eq n ↔
+        ClassCount (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y) Eq n) ∧
+      (ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ) Eq n ↔
+        AnchoredClassCount (arrowLocation κ a b) (rootSite 0) M y n) := by
+  rcases (selectedComposite_iff_cases hg hp hM E).mp hE with ⟨hMne, hE'⟩ | ⟨hM₀, rfl⟩
+  · exact composite_admitsInput_count hg ha hb hp hM hMne hE' hpy n
+  · have hcount : ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0)
+          (emptyConstellation signature) γ) Eq n ↔
+        ClassCount (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y) Eq n :=
+      (ClassCount.iff_eq_zero
+        (fun k h => not_occurs_empty signature k (occurs_of_admitsInput h)) n).trans
+        (ClassCount.iff_eq_zero (fun k h => hM₀ k (occurs_of_admitsInput h)) n).symm
+    have hy : IsValue genSignature A y := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) hpy).2
+    exact ⟨hcount, hcount.trans (anchoredClassCount_iff_classCount SortOracle.gen
+      rootSite_zero_ne_one ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+      hM.shape hM.typed hy n).symm⟩
+
+/-- **With no star in `M`, the counts are zero** (generated; ledger G1.comp, given S0.*, S1.wire,
+with the supplied selection `IsSelectedExecution` (S0.exec); the review of #517, item 8: "Empty M
+gives E empty, zero counts"): for a case-defined `p : Γ → A`, a per-star arrow `M : A → B` with no
+star, and every selected composite `E`,
+- at every input `γ`, closed or not, the occurrences of `E` that admit `γ` number `n` iff `n = 0`;
+- at every `y`, the stars of `M` that admit `y` number `n` iff `n = 0`.
+
+`E` is the empty constellation (`selectedComposite_iff_eq_empty`), and a star that admits an input
+occurs (`occurs_of_admitsInput`). -/
+theorem selectedComposite_admitsInput_count_empty (hg : κ g = some G) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) (hM₀ : ∀ j, ¬ Occurs M j) {E : RawConstellation signature}
+    (hE : SelectedCompositeExecution a p M E) :
+    (∀ γ n, ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ) Eq n ↔
+        n = 0) ∧
+      ∀ y n, ClassCount (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y) Eq n ↔
+        n = 0 := by
+  obtain rfl := (selectedComposite_iff_eq_empty hg hp hM hM₀ E).mp hE
+  exact ⟨fun γ n => ClassCount.iff_eq_zero
+      (fun k h => not_occurs_empty signature k (occurs_of_admitsInput h)) n,
+    fun y n => ClassCount.iff_eq_zero (fun k h => hM₀ k (occurs_of_admitsInput h)) n⟩
+
+end Count
 
 end TranscendentalSyntax.MLL.CaseTyped

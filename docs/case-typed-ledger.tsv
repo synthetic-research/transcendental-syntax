@@ -3267,7 +3267,12 @@ CaseTyped.supportBelow_unitGuardSplit	Experiments.CaseTyped.ContextNaturalityCal
 CaseTyped.typed_unitGuardSplit	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.universe	S0.universe	-	proved
 CaseTyped.unitGuardSplit	Experiments.CaseTyped.ContextNaturalityCalibration	base	calibration	G1.comp	-	7327782545	proved
 CaseTyped.unitGuardSplit_eq_some	Experiments.CaseTyped.ContextNaturalityCalibration	base	support	S0.sequent	-	-	proved
+CaseTyped.ClassCount.iff_eq_zero	Experiments.CaseTyped.ContextSelected	base	support	S0.psh	-	-	proved
 CaseTyped.exists_occurs_or_forall_not_occurs	Experiments.CaseTyped.ContextSelected	base	support	S0.sequent	-	-	proved
+CaseTyped.occurs_of_admitsInput	Experiments.CaseTyped.ContextSelected	base	support	S0.sequent	-	-	proved
+CaseTyped.selectedComposite_admitsInput_correspondence	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
+CaseTyped.selectedComposite_admitsInput_count	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
+CaseTyped.selectedComposite_admitsInput_count_empty	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
 CaseTyped.selectedComposite_iff_cases	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
 CaseTyped.selectedComposite_iff_composite	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
 CaseTyped.selectedComposite_iff_eq_empty	Experiments.CaseTyped.ContextSelected	base	generated	G1.comp	S0.*,S1.wire	7327471280,7327782545	proved
