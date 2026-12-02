@@ -1045,4 +1045,133 @@ theorem eq_of_isoRel_flatPath (hg : κ g = some G) (hρ : CompositeRelocations �
 
 end Identity
 
+/-! ## HD4c's count, and `ContextOK` through the flat probe -/
+
+section Count
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {p M : RawConstellation signature}
+  {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **HD4c's count: the complete paths of the flat probe at `γ` form `|K_M(p(γ))|` classes**
+(generated; ledger G1.rel, given S0.*, S1.wire; HD4c, issuecomment-7327782545, l. 21: "F1 gives
+exactly one class per compatible pair (p-star,M-star) at γ. Since p is shaped/functional/total, its
+matching occurrence and intermediate value are unique; count is exactly |K_M(p(γ))|"; the review of
+#505, P1, and of #510, P0): for a case-defined `p : Γ → A`, a per-star arrow `M : A → B`, any
+relocations of the composite, and `(γ, y)` in `R_p`, for every `n`, the correct saturated `D_c`-
+diagrams of `(p ⊎ K ⊎ M) ⊎ [−i(γ)]` holding every slot form `n` isomorphism classes iff exactly `n`
+stars of `M` admit `y` (`ClassCount` with equality on indices). The class of a complete path is
+fixed by the occurrence of `M` it passes (`isoRel_of_flatPath`, `eq_of_isoRel_flatPath`): coverage
+by `LinkDiagram.flatPath_of_saturated` and `LinkDiagram.flatPath_admits`, every admitting star by
+`exists_flatPath`; the counts are carried along `ClassCount.transferRel`. Diagram classes are
+counted before any shadow. -/
+theorem flatAnchoredClassCount_iff_classCount (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hρ : CompositeRelocations ρ₀ ρ₁) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) {γ y : Term signature}
+    (hpy : ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y) (n : Nat) :
+    FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ n ↔
+      ClassCount (AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y) Eq n := by
+  have hpP := perStarArrow_of_rcShaped hg hp.1.toRcShaped
+  have hpne := exists_occurs_of_rcShaped hp.1.toRcShaped
+  have hL := (arrowLocation_isCaseTyped hg hb).1
+  have hγp : PlainTerm γ := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+    (arrowLocation_sortAt_output.trans ha) hpy).1.plainTerm
+  -- a correct saturated diagram and a star of `M` it passes
+  let rel : PairDiagram (arrowLocation κ g b) (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ) →
+      Nat → Prop := fun δ j => δ.CorrectSaturated ∧ ∃ v, δ.map.vertex v = 4 * j + 2
+  have forth : ∀ δ : PairDiagram (arrowLocation κ g b) (compositeUnion a ρ₀ ρ₁ p M)
+      (point (rootSite 0) γ), (δ.CorrectSaturated ∧ ∃ k j, δ.FlatAnchoredAt k j) →
+      ∃ j, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y j ∧ rel δ j := by
+    rintro δ ⟨hδ, k, j, -, -, -, v₄, hv₄⟩
+    obtain ⟨w₁, w₂, w₃, e₁, e₂, e₃, b₁, b₂, b₃, k', qi, qo, qm, π, t, u, hw₁, hw₂, hw₃, hqi, hqo,
+      hqm, hE₁, hE₁', hE₂, hE₂', hE₃, hE₃', -, -⟩ :=
+      δ.flatPath_of_saturated hρ hpP hpne hM hL hγp hδ.2 hv₄
+    exact ⟨j, (δ.flatPath_admits hg ha hρ hp hM hpy hδ.1 hw₁ hw₂ hw₃ hv₄ hqi hqo hqm hE₁ hE₁' hE₂
+      hE₂' hE₃ hE₃').2, hδ, v₄, hv₄⟩
+  have back : ∀ j, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y j →
+      ∃ δ : PairDiagram (arrowLocation κ g b) (compositeUnion a ρ₀ ρ₁ p M) (point (rootSite 0) γ),
+        (δ.CorrectSaturated ∧ ∃ k j, δ.FlatAnchoredAt k j) ∧ rel δ j := by
+    intro j hj
+    obtain ⟨δ, hδ, k, hk⟩ := exists_flatPath hg ha hb hρ hp hM hpy hj
+    exact ⟨δ, ⟨hδ, k, j, hk⟩, hδ, hk.2.2.2⟩
+  have compat : ∀ δ j δ' j', rel δ j → rel δ' j' → δ.IsoRel δ' → j = j' :=
+    fun _ _ _ _ ⟨_, _, hv⟩ ⟨hδ', _, hv'⟩ h =>
+      eq_of_isoRel_flatPath hg hρ hp hM hL hγp hδ'.2 hv hv' h
+  have compat' : ∀ δ j δ' j', rel δ j → rel δ' j' → j = j' → δ.IsoRel δ' := by
+    rintro δ j δ' j' ⟨hδ, v, hv⟩ ⟨hδ', v', hv'⟩ rfl
+    exact isoRel_of_flatPath hg ha hρ hp hM hpy hL hδ hδ' hv hv'
+  exact ⟨ClassCount.transferRel rel forth back compat compat',
+    ClassCount.transferRel (fun j δ => rel δ j) back forth
+      (fun j δ j' δ' h h' e => compat' δ j δ' j' h h' e)
+      (fun j δ j' δ' h h' e => compat δ j δ' j' h h' e)⟩
+
+/-- **The flat probe counts what the anchored input probe counts** (generated; ledger G1.rel, given
+S0.*, S1.wire; HD4b, HD4c): at `(γ, y)` in `R_p`, the classes of complete paths at `γ` number `n` iff
+`M ⊎ [−i(y)]` has `n` anchored diagram classes, HD4b's `A_M(p(γ))`
+(`anchoredClassCount_iff_classCount`). -/
+theorem flatAnchoredClassCount_iff_anchoredClassCount (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hρ : CompositeRelocations ρ₀ ρ₁) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) {γ y : Term signature}
+    (hpy : ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y) (n : Nat) :
+    FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ n ↔
+      AnchoredClassCount (arrowLocation κ a b) (rootSite 0) M y n :=
+  (flatAnchoredClassCount_iff_classCount hg ha hb hρ hp hM hpy n).trans
+    (anchoredClassCount_iff_classCount SortOracle.gen rootSite_zero_ne_one
+      ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩ hM.shape hM.typed
+      (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+        (arrowLocation_sortAt_output.trans ha) hpy).2 n).symm
+
+/-- **The flat probe counts what every composite's admitting occurrences count** (generated; ledger
+G1.comp, given S0.*, S1.wire; HD4e, l. 33, and HD4c, l. 21; the brief's link to
+`composite_admitsInput_count`): for `M` with a star, every composite `E` of `p` then `M` and
+`(γ, y)` in `R_p`, the classes of complete paths at `γ` number `n` iff exactly `n` occurrences of
+`E` admit `γ`. The flat probe is an interaction of `γ`, `p`, the wire and `M` in one diagram; the
+composite is an execution of the cut, its occurrences read afterwards. -/
+theorem flatAnchoredClassCount_iff_composite (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hρ : CompositeRelocations ρ₀ ρ₁) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) (hMne : ∃ j, (M j).isSome = true) {E : RawConstellation signature}
+    (hE : CompositeExecution a p M E) {γ y : Term signature}
+    (hpy : ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y) (n : Nat) :
+    FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ n ↔
+      ClassCount (AdmitsInput genSignature (arrowLocation κ g b) (rootSite 0) E γ) Eq n :=
+  (flatAnchoredClassCount_iff_classCount hg ha hb hρ hp hM hpy n).trans
+    (composite_admitsInput_count hg ha hb hp hM hMne hE hpy n).1.symm
+
+/-- **`ContextOK` through the flat probe: one class of complete paths at every closed input**
+(generated; ledger G1.rel, given S0.*, S1.wire; the review of #510, P0: "then derive ContextOK
+through this interaction"; HD4c, l. 21: "This is a direct contextual interaction criterion, not a
+precomputed reachability table"): for a case-defined `p : Γ → A` and a per-star arrow `M : A → B`,
+`ContextOK p M` iff at every closed value `γ` of `Γ` the flat probe's complete paths form exactly one
+class. `p` is total (IC6), so each closed `γ` has its `y = p(γ)`, and one class is one admitting
+star of `M` (`flatAnchoredClassCount_iff_classCount`, with
+`exactlyOne_admitsInput_iff_anchoredClassCount`). The probe is defined without `ContextOK`; neither
+is shown to be `P_sh` or a test. -/
+theorem contextOK_iff_flatAnchoredClassCount (hg : κ g = some G) (ha : κ a = some A)
+    (hb : κ b = some B) (hρ : CompositeRelocations ρ₀ ρ₁) (hp : CaseArrow κ g a p)
+    (hM : PerStarArrow κ a b M) :
+    ContextOK κ g a b p M ↔ ∀ γ, IsValue genSignature G γ →
+      FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ 1 := by
+  have hrc := hp.1.toRcShaped
+  have hi : (arrowLocation κ a b).CaseTypedAt (rootSite 0) A :=
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩
+  -- one class of complete paths at `γ` is one star of `M` admitting `p(γ)`
+  have one : ∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y →
+      (FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p M γ 1 ↔
+        ∃ k, AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y k ∧
+          ∀ k', AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) M y k' → k' = k) :=
+    fun γ y hpy => (flatAnchoredClassCount_iff_anchoredClassCount hg ha hb hρ hp hM hpy 1).trans
+      (exactlyOne_admitsInput_iff_anchoredClassCount SortOracle.gen rootSite_zero_ne_one hi hM.shape
+        hM.typed (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+          (arrowLocation_sortAt_output.trans ha) hpy).2).symm
+  constructor
+  · intro hok γ hγ
+    obtain ⟨y, hpy⟩ := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hg ha hrc)).mp
+      ((arrowSequent_iff_exhaustiveAt hg ha hrc).mp hp.2) γ hγ
+    exact (one γ y hpy).mpr (hok γ y hpy)
+  · intro h γ y hpy
+    exact (one γ y hpy).mp (h γ (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) hpy).1)
+
+end Count
+
 end TranscendentalSyntax.MLL.CaseTyped
