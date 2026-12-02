@@ -476,12 +476,39 @@ theorem Fixtures.selectedConservativeIdOne_holds : Fixtures.selectedConservative
       obtain ⟨-, rfl⟩ := getElem?_calIdOne.mp hr'
       exact ⟨hsize, hin, hout⟩
 
-/-- **The identity `[+i(x), −o(x)]` is a factor in the fragment** (support; ledger S0.sequent): it
-is R_c-shaped, a case-defined arrow `1 → 1` (`caseArrow_idArrow`). Its payloads are a variable, so
-it is no closed table. -/
-theorem plainArrowShape_idArrow : PlainArrowShape Fixtures.idArrow :=
-  PlainArrowShape.of_rcShaped (κ := fun _ => some CaseSort.one) (a := 0) (b := 0) rfl rfl
-    (caseArrow_idArrow (κ := fun _ => some CaseSort.one) (a := 0) rfl).1.toRcShaped
+/-- **The identity `[+i(x), −o(x)]` is a factor in the fragment** (support; ledger S0.sequent): one
+star, its input `+i(x)` at `0` and its output `−o(x)` at `1`, the payload the variable `x`, plain
+(`rayRef_idArrow`). Its payloads are a variable, so it is no closed table. Read off its rays, with
+no typing, so with no choice. -/
+theorem plainArrowShape_idArrow : PlainArrowShape Fixtures.idArrow where
+  shape :=
+    { sign := fun h => by
+        rcases (rayRef_idArrow h).2 with ⟨-, he⟩ | ⟨-, he⟩
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inl ⟨rfl, rfl⟩
+        · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+          exact .inr ⟨rfl, rfl⟩
+      input := fun k hk => by
+        obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+        obtain ⟨rfl, -⟩ := idArrow_apply hs
+        exact ⟨0, X, by rw [idArrow_eq_listStar, rayRef_ofList_listStar]; rfl⟩
+      output := fun k hk => by
+        obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+        obtain ⟨rfl, -⟩ := idArrow_apply hs
+        exact ⟨1, X, by rw [idArrow_eq_listStar, rayRef_ofList_listStar]; rfl⟩
+      uniq := fun h h' => by
+        rcases (rayRef_idArrow h).2 with ⟨rfl, he⟩ | ⟨rfl, he⟩ <;>
+          rcases (rayRef_idArrow h').2 with ⟨rfl, he'⟩ | ⟨rfl, he'⟩
+        · rfl
+        · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+            (LocalisedStellar.siteRay_inj he').1) (by decide)
+        · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
+            (LocalisedStellar.siteRay_inj he').1) (by decide)
+        · rfl }
+  plain h := by
+    rcases (rayRef_idArrow h).2 with ⟨-, rfl⟩ | ⟨-, rfl⟩
+    · exact .inr ⟨true, _, X, rfl, .var 0⟩
+    · exact .inr ⟨false, _, X, rfl, .var 0⟩
 
 /-- **With an empty factor, the selected composite is the empty constellation, at the smallest
 instances, closed tables or not** (the review of #504; calibration; ledger G1.comp, given S0.*; the
