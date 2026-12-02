@@ -68,9 +68,9 @@ and no proof uses `HMGU`.
    included, and then through the point theorem `membersOf_testsOf_closedPoints_iff`. The existence
    clause uses a typed point's instance. The classification is through `equivC_point_iff`.
 6. *The fixtures* (H8-14b): `Fixtures.fixtureC2Guards_holds`, `Fixtures.fixtureC2Fibres_holds` and
-   `Fixtures.fixtureC2Optimal_holds`, the last through the coordinate-box lemma for any well-formed
-   cylinder over `T` (`Fixtures.c2Coordinates`, `Fixtures.c2Triple_mem_of_mem`), leaves at product
-   nodes included (`Cylinder.exists_prod_of_sort_prod`, `Cylinder.eq_or_forall_mem_of_sort_sum`);
+   `Fixtures.fixtureC2Optimal_holds`, the last through the coordinate-box lemma for any cylinder
+   over `T`, well-formed or not (`Fixtures.c2Triple_mem_of_mem`), leaves at product nodes included
+   (`Cylinder.exists_prod_of_mem_pairTerm`, `Cylinder.eq_or_forall_mem_of_sort_sum`);
    and the two fixtures of the review of #513, `Fixtures.fixtureIllSortedGuard_holds` and
    `Fixtures.fixtureOverlappingGuards_holds` (`not_pSh_of_unifiable_guards`).
 
@@ -111,15 +111,16 @@ and no proof uses `HMGU`.
   sides', the right side's because the two intervals are apart.
 - *Rigidity without choice*: "two distinct instances" at a pair is split by deciding equality of
   the left components, closed values of a generated type (`isValue_gen_eq_or_ne`), not classically.
-- *The coordinate-box lemma* takes a well-formed cylinder, as the fixture's families are: a leaf at
-  a product node is then split into two leaves with the same values, a fixed value of a product
-  being a pair of values.
+- *The coordinate-box lemma* is stated on two triples of one cylinder over `T`: at each coordinate
+  they agree, or the coordinate is free. It needs no well-formedness: a fixed leaf at a product
+  node holds one pair, whatever its value. The fixture's families are well-formed anyway.
 - *Pairwise inequivalence* in `fixtureC2Guards` is `List.Pairwise` over the list of the six
   triples, which has no repetition.
 - *The overlapping family* is the two reserve guards `(r, x)` and `(x, r)` of `(1 + 1) × (1 + 1)`,
-  the smallest product of right combs whose reserve cylinders overlap; the fixture also states
-  that the one test with both consumers is passed by nothing, the "ill-split collapse" that H8-14a
-  avoids (l. 19).
+  the smallest product of right combs whose reserve cylinders overlap and still admit a value: with
+  a coordinate `1 = combSort 0`, whose one value is reserved, nothing is admitted. The fixture also
+  states that the one test with both consumers is passed by nothing, the "ill-split collapse" that
+  H8-14a avoids (l. 19).
 - *Helpers beside `CaseTyped.Exactness`'.* `exists_closedSorted_gen` and `exists_instanceSet_gen`
   are the generated types' forms, without choice, of its `closedSorted_valueSubst` and
   `exists_instanceSet`, which pick values classically at inhabited bases; and
@@ -1060,42 +1061,44 @@ theorem mem_prod_pairTerm_iff {l r : Cylinder} {a b : Term signature} :
   · rintro ⟨ha, hb⟩
     exact ⟨a, b, rfl, ha, hb⟩
 
-/-- **A leaf at a product node has the values of a product of two leaves** (support; ledger
-S0.pres; the specification's choice on cylinders: "a cylinder may fix or free a whole sub-product
-at once; its set of values is the same as with the sub-product's coordinates fixed or freed one by
-one"): every well-formed cylinder over `σ × τ` has the values of a product of two well-formed
-cylinders, over `σ` and over `τ`. A fixed value of `σ × τ` is a pair of values, and the values of
-`σ × τ` are the pairs of values. -/
-theorem exists_prod_of_sort_prod : ∀ {c : Cylinder}, c.WellFormed →
-    ∀ {σ τ : CaseSort genSignature.Base}, c.sort = .prod σ τ →
-    ∃ l r : Cylinder, l.WellFormed ∧ r.WellFormed ∧ l.sort = σ ∧ r.sort = τ ∧
-      ∀ w, c.Mem w ↔ (Cylinder.prod l r).Mem w
-  | .fixed _ v, hc, σ, τ, hs => by
+/-- **Two pairs of a cylinder over a product lie in a product of two cylinders inside it**
+(support; ledger S0.pres; the specification's choice on cylinders: "a cylinder may fix or free a
+whole sub-product at once"; the review of #513, point 4, "including fixed/wild whole subproducts"):
+for a cylinder over `σ × τ`, well-formed or not, and two pairs among its values, there are a
+cylinder over `σ` and one over `τ` that hold the two pairs' components and whose pairs are values
+of the cylinder. A product is its own two sides; a leaf at the product node is split, a fixed one,
+which holds one pair, into two fixed leaves, and a free one into two free leaves. -/
+theorem exists_prod_of_mem_pairTerm : ∀ {c : Cylinder} {σ τ : CaseSort genSignature.Base},
+    c.sort = .prod σ τ → ∀ {a b a' b' : Term signature}, c.Mem (pairTerm a b) →
+    c.Mem (pairTerm a' b') → ∃ l r : Cylinder, l.sort = σ ∧ r.sort = τ ∧ l.Mem a ∧ l.Mem a' ∧
+      r.Mem b ∧ r.Mem b' ∧ ∀ x y, l.Mem x → r.Mem y → c.Mem (pairTerm x y)
+  | .fixed _ v, σ, τ, _, a, b, a', b', h, h' => by
+      obtain ⟨rfl, rfl⟩ := pairTerm_inj
+        ((show pairTerm a b = v from h).trans (show pairTerm a' b' = v from h').symm)
+      refine ⟨.fixed σ a, .fixed τ b, rfl, rfl, rfl, rfl, rfl, rfl, fun x y hx hy => ?_⟩
+      show pairTerm x y = v
+      rw [show x = a from hx, show y = b from hy]
+      exact h
+  | .wild _, σ, τ, hs, _, _, _, _, h, h' => by
       have hs' : _ = CaseSort.prod σ τ := hs
       subst hs'
-      have hc' : InTWith genSignature (fun _ _ => False) (.prod σ τ) v := hc
-      cases hc' with
-      | var h => exact h.elim
-      | @pair _ _ v₁ v₂ h₁ h₂ =>
-          refine ⟨.fixed σ v₁, .fixed τ v₂, h₁, h₂, rfl, rfl, fun w => ⟨fun hw => ?_, ?_⟩⟩
-          · exact ⟨v₁, v₂, hw, rfl, rfl⟩
-          · rintro ⟨a, b, rfl, ha, hb⟩
-            show pairTerm a b = pairTerm v₁ v₂
-            rw [show a = v₁ from ha, show b = v₂ from hb]
-  | .wild _, _, σ, τ, hs => by
-      have hs' : _ = CaseSort.prod σ τ := hs
-      subst hs'
-      refine ⟨.wild σ, .wild τ, trivial, trivial, rfl, rfl, fun w => ⟨fun hw => ?_, ?_⟩⟩
-      · have hw' : InTWith genSignature (fun _ _ => False) (.prod σ τ) w := hw
-        cases hw' with
-        | var h => exact h.elim
-        | pair h₁ h₂ => exact ⟨_, _, rfl, h₁, h₂⟩
-      · rintro ⟨a, b, rfl, ha, hb⟩
-        exact InTWith.pair ha hb
-  | .prod l r, hc, σ, τ, hs => by
+      have inv : ∀ {x y : Term signature}, IsValue genSignature (.prod σ τ) (pairTerm x y) →
+          IsValue genSignature σ x ∧ IsValue genSignature τ y := by
+        intro x y hxy
+        generalize ht : pairTerm x y = t at hxy
+        cases hxy with
+        | var hv => exact hv.elim
+        | pair hu hw =>
+            obtain ⟨rfl, rfl⟩ := pairTerm_inj ht
+            exact ⟨hu, hw⟩
+      exact ⟨.wild σ, .wild τ, rfl, rfl, (inv h).1, (inv h').1, (inv h).2, (inv h').2,
+        fun _ _ hx hy => InTWith.pair hx hy⟩
+  | .prod l r, σ, τ, hs, _, _, _, _, h, h' => by
       have hs' : CaseSort.prod l.sort r.sort = CaseSort.prod σ τ := hs
       injection hs' with h₁ h₂
-      exact ⟨l, r, hc.1, hc.2, h₁, h₂, fun _ => Iff.rfl⟩
+      exact ⟨l, r, h₁, h₂, (mem_prod_pairTerm_iff.mp h).1, (mem_prod_pairTerm_iff.mp h').1,
+        (mem_prod_pairTerm_iff.mp h).2, (mem_prod_pairTerm_iff.mp h').2,
+        fun _ _ hx hy => mem_prod_pairTerm_iff.mpr ⟨hx, hy⟩⟩
 
 /-- **A cylinder over a sum is one coordinate, fixed or free** (support; ledger S0.pres; H8-14b,
 l. 30, "axis-aligned cylinders"): of two of its values, either they are equal, or the coordinate is
@@ -1411,40 +1414,31 @@ theorem fixtureC2Fibres_holds : fixtureC2Fibres := by
 
 /-! ### Optimality among the cylinders over `T` -/
 
-/-- **The coordinate-box lemma** (calibration; ledger G1.rel; #58 record 7341973333, H8-14b, l. 30,
-"axis-aligned cylinders over T"; the review of #513, point 4: "for arbitrary Cylinder of sort T
-(including fixed/wild whole subproducts)"): the triples of a well-formed cylinder over
-`T = D × (D × D)` are those of three cylinders over `D`, one for each coordinate, whichever nodes of
-the bracketing its leaves stand at (`Cylinder.exists_prod_of_sort_prod`, at both product nodes). -/
-theorem c2Coordinates {c : Cylinder} (hc : c.WellFormed) (hs : c.sort = c2Ambient) :
-    ∃ l m r : Cylinder, l.sort = c2Field ∧ m.sort = c2Field ∧ r.sort = c2Field ∧
-      ∀ e a z, c.Mem (c2Triple e a z) ↔ l.Mem e ∧ m.Mem a ∧ r.Mem z := by
-  obtain ⟨l, r', -, hr', hl, hrs, h₁⟩ :=
-    Cylinder.exists_prod_of_sort_prod hc (σ := c2Field) (τ := .prod c2Field c2Field) hs
-  obtain ⟨m, r, -, -, hm, hr, h₂⟩ := Cylinder.exists_prod_of_sort_prod hr' hrs
-  refine ⟨l, m, r, hl, hm, hr, fun e a z => ?_⟩
-  refine (h₁ _).trans (Cylinder.mem_prod_pairTerm_iff.trans (and_congr Iff.rfl ?_))
-  exact (h₂ _).trans Cylinder.mem_prod_pairTerm_iff
-
-/-- **Each coordinate of a cylinder over `T` is fixed or free** (calibration; ledger G1.rel;
-H8-14b, l. 30: "their agreeing coordinates, if any, have value 0"): of two triples of a well-formed
-cylinder over `T`, at each coordinate either they agree, or the coordinate is free, and the first
-triple with any value of `D` there is a triple of the cylinder too. -/
-theorem c2Triple_mem_of_mem {c : Cylinder} (hc : c.WellFormed) (hs : c.sort = c2Ambient)
+/-- **The coordinate-box lemma** (calibration; ledger G1.rel; #58 record 7341973333, H8-14b, l. 30:
+"Any cylinder containing two contains (0,0,0), since their agreeing coordinates, if any, have value
+0"; the review of #513, point 4: "for arbitrary Cylinder of sort T (including fixed/wild whole
+subproducts)"): each coordinate of a cylinder over `T = D × (D × D)` is fixed or free, whether the
+cylinder is well-formed or not and whichever nodes of the bracketing its leaves stand at. Of two
+triples among its values, at each coordinate either they agree, or the coordinate is free, and the
+first triple with any value of `D` there is a value of the cylinder too. The leaves at the two
+product nodes are split (`Cylinder.exists_prod_of_mem_pairTerm`), and a cylinder over `D`, a sum,
+is one leaf (`Cylinder.eq_or_forall_mem_of_sort_sum`). -/
+theorem c2Triple_mem_of_mem {c : Cylinder} (hs : c.sort = c2Ambient)
     {e a z e' a' z' : Term signature} (h : c.Mem (c2Triple e a z))
     (h' : c.Mem (c2Triple e' a' z')) :
     (e = e' ∨ ∀ x, IsValue genSignature c2Field x → c.Mem (c2Triple x a z)) ∧
     (a = a' ∨ ∀ x, IsValue genSignature c2Field x → c.Mem (c2Triple e x z)) ∧
     (z = z' ∨ ∀ x, IsValue genSignature c2Field x → c.Mem (c2Triple e a x)) := by
-  obtain ⟨l, m, r, hl, hm, hr, hiff⟩ := c2Coordinates hc hs
-  obtain ⟨h₁, h₂, h₃⟩ := (hiff e a z).mp h
-  obtain ⟨h₁', h₂', h₃'⟩ := (hiff e' a' z').mp h'
+  obtain ⟨l, r', hl, hr', h₁, h₁', h₂, h₂', hc⟩ :=
+    Cylinder.exists_prod_of_mem_pairTerm (σ := c2Field) (τ := .prod c2Field c2Field) hs h h'
+  obtain ⟨m, r, hm, hr, h₃, h₃', h₄, h₄', hr'c⟩ :=
+    Cylinder.exists_prod_of_mem_pairTerm hr' h₂ h₂'
   exact ⟨(Cylinder.eq_or_forall_mem_of_sort_sum hl h₁ h₁').imp id fun hf x hx =>
-      (hiff x a z).mpr ⟨hf x hx, h₂, h₃⟩,
-    (Cylinder.eq_or_forall_mem_of_sort_sum hm h₂ h₂').imp id fun hf x hx =>
-      (hiff e x z).mpr ⟨h₁, hf x hx, h₃⟩,
-    (Cylinder.eq_or_forall_mem_of_sort_sum hr h₃ h₃').imp id fun hf x hx =>
-      (hiff e a x).mpr ⟨h₁, h₂, hf x hx⟩⟩
+      hc _ _ (hf x hx) h₂,
+    (Cylinder.eq_or_forall_mem_of_sort_sum hm h₃ h₃').imp id fun hf x hx =>
+      hc _ _ h₁ (hr'c _ _ (hf x hx) h₄),
+    (Cylinder.eq_or_forall_mem_of_sort_sum hr h₄ h₄').imp id fun hf x hx =>
+      hc _ _ h₁ (hr'c _ _ h₃ (hf x hx))⟩
 
 /-- **The four guards are optimal among the cylinders over `T`, proved** (calibration; ledger
 G1.rel, given S0.*; #58 record 7341973333, H8-14b, l. 30): `fixtureC2Optimal`.
@@ -1493,17 +1487,17 @@ theorem fixtureC2Optimal_holds : fixtureC2Optimal := by
   have hfirst : ∀ {c : Cylinder} {e' a' z' : Term signature}, c ∈ cs →
       c.Mem (c2Triple c2Reserve c2Zero c2Zero) → c.Mem (c2Triple e' a' z') → c2Reserve ≠ e' →
       False := fun {c} _ _ _ hc h h' hne =>
-    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).1 (hcs c hc).2 h h').1.resolve_left hne) _
+    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).2 h h').1.resolve_left hne) _
       isValue_c2Zero)
   have hsecond : ∀ {c : Cylinder} {e' a' z' : Term signature}, c ∈ cs →
       c.Mem (c2Triple c2Zero c2Reserve c2Zero) → c.Mem (c2Triple e' a' z') → c2Reserve ≠ a' →
       False := fun {c} _ _ _ hc h h' hne =>
-    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).1 (hcs c hc).2 h h').2.1.resolve_left hne) _
+    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).2 h h').2.1.resolve_left hne) _
       isValue_c2Zero)
   have hthird : ∀ {c : Cylinder} {e' a' z' : Term signature}, c ∈ cs →
       c.Mem (c2Triple c2Zero c2Zero c2Reserve) → c.Mem (c2Triple e' a' z') → c2Reserve ≠ z' →
       False := fun {c} _ _ _ hc h h' hne =>
-    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).1 (hcs c hc).2 h h').2.2.resolve_left hne) _
+    hzero c hc (((c2Triple_mem_of_mem (hcs c hc).2 h h').2.2.resolve_left hne) _
       isValue_c2Zero)
   obtain ⟨k₁, hk₁, rfl⟩ := List.getElem_of_mem hc₁
   obtain ⟨k₂, hk₂, rfl⟩ := List.getElem_of_mem hc₂

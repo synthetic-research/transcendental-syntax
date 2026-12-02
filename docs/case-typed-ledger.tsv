@@ -3768,7 +3768,7 @@ CaseTyped.CombProduct.wildCylinder_wellFormed	Experiments.CaseTyped.NegativeGuar
 CaseTyped.Cylinder.ctxFrom_prod_of_left	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.sorts	-	-	proved
 CaseTyped.Cylinder.ctxFrom_prod_of_right	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.sorts	-	-	proved
 CaseTyped.Cylinder.eq_or_forall_mem_of_sort_sum	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
-CaseTyped.Cylinder.exists_prod_of_sort_prod	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
+CaseTyped.Cylinder.exists_prod_of_mem_pairTerm	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.Cylinder.inT_patternFrom	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.sorts	-	-	proved
 CaseTyped.Cylinder.instanceSet_patternFrom_iff	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.Cylinder.instanceSet_patternFrom_of_mem	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
@@ -3779,7 +3779,6 @@ CaseTyped.Cylinder.mem_prod_pairTerm_iff	Experiments.CaseTyped.NegativeGuardProo
 CaseTyped.Cylinder.mem_subst_patternFrom	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.Cylinder.varOccurrences_patternFrom	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.Fixtures.c2Admitted_nodup	Experiments.CaseTyped.NegativeGuardProofs	base	calibration	G1.rel	-	7341973333	proved
-CaseTyped.Fixtures.c2Coordinates	Experiments.CaseTyped.NegativeGuardProofs	base	calibration	G1.rel	-	7341973333	proved
 CaseTyped.Fixtures.c2One_ne_c2Reserve	Experiments.CaseTyped.NegativeGuardProofs	base	calibration	S0.pres	-	7341973333	proved
 CaseTyped.Fixtures.c2Triple_inj	Experiments.CaseTyped.NegativeGuardProofs	base	calibration	L.encoding	-	7341973333	proved
 CaseTyped.Fixtures.c2Triple_mem_of_mem	Experiments.CaseTyped.NegativeGuardProofs	base	calibration	G1.rel	-	7341973333	proved
