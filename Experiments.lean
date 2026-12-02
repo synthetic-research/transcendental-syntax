@@ -41,6 +41,7 @@ import Experiments.CaseTyped.Realisation
 import Experiments.CaseTyped.Composition
 import Experiments.CaseTyped.CompositionCalibration
 import Experiments.CaseTyped.CutDischarge
+import Experiments.CaseTyped.CutDischargeCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

@@ -459,6 +459,7 @@ Experiments.CaseTyped.Realisation	X
 Experiments.CaseTyped.Composition	X
 Experiments.CaseTyped.CompositionCalibration	X
 Experiments.CaseTyped.CutDischarge	X
+Experiments.CaseTyped.CutDischargeCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

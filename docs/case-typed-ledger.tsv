@@ -2510,3 +2510,11 @@ CaseTyped.rayRef_rowTable	Experiments.CaseTyped.CutDischarge	base	support	S0.seq
 CaseTyped.rowTable	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	7327471280	target
 CaseTyped.rowTable_apply	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	-	proved
 CaseTyped.sameUndirectedLink_of_ends	Experiments.CaseTyped.CutDischarge	base	support	-	-	-	proved
+CaseTyped.Fixtures.blankBystanderDischarges	Experiments.CaseTyped.CutDischargeCalibration	base	calibration	G1.comp	S0.*	7327471280	proved
+CaseTyped.Fixtures.blankBystanderDischarges_holds	Experiments.CaseTyped.CutDischargeCalibration	base	calibration	G1.comp	S0.*	7327471280	proved
+CaseTyped.calBystander	Experiments.CaseTyped.CutDischargeCalibration	base	calibration	G1.comp	-	7327471280	proved
+CaseTyped.calBystander_single	Experiments.CaseTyped.CutDischargeCalibration	base	support	S0.exec	-	-	proved
+CaseTyped.calIdOne	Experiments.CaseTyped.CutDischargeCalibration	base	calibration	G1.comp	-	7327471280	proved
+CaseTyped.not_plainArrowShape_calBystander	Experiments.CaseTyped.CutDischargeCalibration	base	calibration	G1.comp	S0.*	7327471280	proved
+CaseTyped.rayRef_calBystander_one	Experiments.CaseTyped.CutDischargeCalibration	base	support	S0.sequent	-	-	proved
+CaseTyped.rayRef_calBystander_union	Experiments.CaseTyped.CutDischargeCalibration	base	support	S0.exec	-	-	proved
