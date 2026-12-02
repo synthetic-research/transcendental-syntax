@@ -71,11 +71,11 @@ form.
 - *The per-star results for per-star arrows* (porter HF4; HD4e, issuecomment-7327782545): every
   result above about the cut union, its chain, diagrams, output stars and executions holds for
   factors that are per-star arrows with a star (`PerStarArrow`: finite, typed at the arrows'
-  location, of the single-leaf arrow shape star by star, with no split condition), as its general
+  location, of the single-leaf arrow shape star by star, with no split condition), as its per-star
   form, named `…_perStar` (`compositeChainPerStar`, `compositeSortedPerStar`), with the arrow
   lemmas `PerStarArrow.rays`, `PerStarArrow.relocate_rays`, `PerStarArrow.star_typed` and
   `ArrowShape.star_payload_eq`. Each R_c-shaped form keeps its name and statement and is derived
-  from its general form in a line, an R_c-shaped arrow being a per-star arrow
+  from its per-star form in a line, an R_c-shaped arrow being a per-star arrow
   (`perStarArrow_of_rcShaped`). Of `RcShaped` those proofs read only `oneInput`, `branches` and, of
   `splits`, `oneSplit` (for the per-star shape), `typed` and, for existence, `support`: never
   `splitsAtInputs` or the disjointness of guards.
@@ -207,11 +207,11 @@ form.
 - *The per-star class* (`PerStarArrow`, in `CaseTyped.ArrowPlacement` beside `ArrowShape`, its
   lowest owner): finite support, typing at the arrows' location and `ArrowShape`, bundled. A star
   is asked apart (`hfne`, `hgne`), as with `RcShaped`, so the class keeps the empty constellation;
-  plain payloads and pads are not asked, the typing giving them. Each general lemma takes only the
+  plain payloads and pads are not asked, the typing giving them. Each per-star lemma takes only the
   sorts its proof reads: the chain, its ports, lines, free ports, cover, existence, occurrences and
   solvable pairs none; the principal solutions and the output stars `κ b`; the output variables
   `κ b` and `κ c`; the sorting, the relation and the closure `κ a`, `κ b` and `κ c`.
-- *Names*: the general forms take the suffix `_perStar` (`PerStar` in definitions' names), and the
+- *Names*: the per-star forms take the suffix `_perStar` (`PerStar` in definitions' names), and the
   arrow lemmas live in `PerStarArrow`'s namespace; the R_c-shaped forms keep theirs.
 - *Solvable pairs* are stated by the unification, apart, of `f`'s output payload and `g`'s input
   payload, the cut's equations themselves, not by closed values;
@@ -270,7 +270,7 @@ cut union, its chain, diagrams and executions, `SolvablePair`, its reading by cl
 (`solvablePair_iff_intermediateValue`) and the occurrences' bijection; S0.universe for the sorting
 and `PerStarArrow.star_typed`; S0.sequent for the stars' shape, relation and variables and
 `PerStarArrow.rays`; S1.syntax for `PerStarArrow.relocate_rays`; S0.pres for the grounding). Each
-general lemma sits beside its R_c-shaped form, on its row; and each form over a sort signature
+per-star lemma sits beside its R_c-shaped form, on its row; and each form over a sort signature
 (`…_at`, `…At`) on the row of the statement it generalises, the five targets' forms on their
 `_holds` rows. Supplied here: nothing.
 
