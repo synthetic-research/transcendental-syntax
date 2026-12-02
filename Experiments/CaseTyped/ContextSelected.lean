@@ -121,7 +121,10 @@ composite `E` of `p` then `M` (`SelectedCompositeExecution`: a selected executio
   `∀ j, ¬ Occurs M j`, as #512's absorption and #510's `not_contextOK_of_forall_not_occurs` ask it.
   The case split is decided below the support's bound, with no excluded middle.
 - *The domain* is the generated types, each inhabited (`sortInhabited_gen`), also where a proof
-  uses no typing (the two cases), so that nothing is stated at a sort with no closed value.
+  uses no typing (the two cases), so that no statement about a selected composite, a membership or
+  a candidate is made at a sort with no closed value. Two support lemmas read only whether a
+  constellation has a star, and are stated over any sort signature, as `CaseTyped.AnchoredProbes`
+  states its lemmas on admission: `occurs_of_admitsInput` and `not_arrowRel_of_forall_not_occurs`.
 - *Counts* are `ClassCount` with equality on indices, at the pairs of `R_p`, as #510 states them;
   "zero" is: the count is `n` iff `n = 0`. With no star in `M` the occurrences' count is zero at
   every term `γ`, closed or not.
