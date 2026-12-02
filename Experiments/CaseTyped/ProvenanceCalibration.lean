@@ -195,6 +195,36 @@ theorem determinate_groundSplit (h : ∀ c ∈ dom, ∀ x, (u c).HasVar x → c.
   · exact fun ⟨_, hx⟩ => hx
   · exact fun ⟨_, hx⟩ => h c (List.mem_of_getElem? hc) x hx
 
+/-- **A star of a ground split with closed guards relates its guard as the split does** (support;
+ledger S0.sequent; the per-star form of `arrowRel_groundSplit_iff`'s relation): the star `k` relates
+`x` to `y` exactly when `x` is its guard `dom[k]` and the split relates `x` to `y`. A closed guard
+is its only instance; and a star of the split that relates `x` has the guard `x`, so it is the star
+`groundStar x (u x)`, the star `k`. -/
+theorem starJointRel_groundSplit_iff {L : Location S} (hground : ∀ c ∈ dom, Term.Ground c)
+    {k : Nat} {s : RawStar signature} (hs : groundSplit dom u k = some s) (x y : Term signature) :
+    StarJointRel S L (rootSite 0) [rootSite 1] s (pairValues x y) ↔
+      dom[k]? = some x ∧ ArrowRel S L (rootSite 0) (rootSite 1) (groundSplit dom u) x y := by
+  have hguard : ∀ {c : Term signature}, c ∈ dom →
+      StarJointRel S L (rootSite 0) [rootSite 1] (groundStar c (u c)) (pairValues x y) →
+        c = x := by
+    intro c hc h
+    obtain ⟨_, _, σ, _, hin, _⟩ := h
+    have h₀ := hin ⟨0, Nat.zero_lt_two⟩ c rfl
+    rw [LocalisedStellar.subst_eq_self_of_ground (hground c hc)] at h₀
+    exact h₀
+  obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+  constructor
+  · intro h
+    obtain rfl := hguard (List.mem_of_getElem? hc) h
+    exact ⟨hc, (jointRel_singleton_iff arrowShape_groundSplit (pairValues c y)).mp ⟨k, _, hs, h⟩⟩
+  · rintro ⟨hx, hxy⟩
+    obtain rfl : c = x := Option.some.inj (hc.symm.trans hx)
+    obtain ⟨k', s', hs', h'⟩ :=
+      (jointRel_singleton_iff arrowShape_groundSplit (pairValues c y)).mpr hxy
+    obtain ⟨c', hc', rfl⟩ := groundSplit_eq_some.mp hs'
+    obtain rfl := hguard (List.mem_of_getElem? hc') h'
+    exact h'
+
 end GroundSplit
 
 /-- **The values of `2`, as a membership** (support; ledger S0.pres): `inl ⋆` and `inr ⋆`
@@ -588,8 +618,10 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
   {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
 
 /-- **A class of a composite passes through one star of each factor** (support; ledger S0.exec): in
-a saturated diagram of a composite, one vertex is in each slot (`SiteChain.vertex_eq_of_slot`), so
-the star of `f` and the star of `g` that it passes through are fixed. -/
+a saturated diagram of a composite, one vertex is in each slot of the per-star chain
+(`compositeChainPerStar`, `SiteChain.vertex_eq_of_slot`), so the star of `f` and the star of `g`
+that it passes through are fixed. Proved through #503's per-star API, each R_c-shaped factor being
+a per-star arrow (`perStarArrow_of_rcShaped`). -/
 theorem composite_class_eq (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
     (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
@@ -597,9 +629,11 @@ theorem composite_class_eq (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a =
     {v₀ v₂ w₀ w₂ : Fin δ.graph.vertexCount} {k j k' j' : Nat} (hv₀ : δ.map.vertex v₀ = 4 * k)
     (hv₂ : δ.map.vertex v₂ = 2 * j + 1) (hw₀ : δ.map.vertex w₀ = 4 * k')
     (hw₂ : δ.map.vertex w₂ = 2 * j' + 1) : k = k' ∧ j = j' := by
-  have e₀ : v₀ = w₀ := (compositeChain hρ hA hf hfne hB hg hgne).vertex_eq_of_slot hsat
+  let C := compositeChainPerStar hρ (perStarArrow_of_rcShaped hA hf) hfne
+    (perStarArrow_of_rcShaped hB hg) hgne
+  have e₀ : v₀ = w₀ := C.vertex_eq_of_slot hsat
     (show oneCutSlot _ = oneCutSlot _ by rw [hv₀, hw₀, oneCutSlot_arrow, oneCutSlot_arrow])
-  have e₂ : v₂ = w₂ := (compositeChain hρ hA hf hfne hB hg hgne).vertex_eq_of_slot hsat
+  have e₂ : v₂ = w₂ := C.vertex_eq_of_slot hsat
     (show oneCutSlot _ = oneCutSlot _ by rw [hv₂, hw₂, oneCutSlot_second, oneCutSlot_second])
   subst e₀ e₂
   exact ⟨by omega, by omega⟩
@@ -607,10 +641,12 @@ theorem composite_class_eq (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a =
 /-- **The class of an occurrence of a composite, and what its star keeps** (support; ledger
 S0.exec; H's T3 (a) and (b)): for every representative and principal solution that `IsExecution`
 admits, the class of an occurrence passes through a star `k` of `f` and a star `j` of `g`
-(`composite_line`); `f`'s output there and `g`'s input unify, the class being correct
-(`composite_solves_iff`); and the occurrence's star, a variant of the class's output star
-(`composite_outputStar_payloads`), carries `f`'s input payload and `g`'s output payload unchanged
-when they are closed. Neither factor need be functional or determinate. -/
+(`composite_line_perStar`); they form a solvable pair (`composite_solvablePair_perStar`), so `f`'s
+output there and `g`'s input unify, each the star's one payload at its signed site
+(`ArrowShape.payload_eq`); and the occurrence's star, a variant of the class's output star
+(`composite_outputStar_payloads_perStar`), carries `f`'s input payload and `g`'s output payload
+unchanged when they are closed. Neither factor need be functional or determinate. Proved through
+#503's per-star API, each R_c-shaped factor being a per-star arrow (`perStarArrow_of_rcShaped`). -/
 theorem composite_occurrence_class (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
     (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
     (hg : RcShaped κ (arrowPlacement b c) g) (hgne : ∃ j, (g j).isSome = true)
@@ -636,11 +672,12 @@ theorem composite_occurrence_class (hρ : CompositeRelocations ρ₀ ρ₁) (hA 
     not_cutSites_composite (by decide) (by decide)
   have hcut₁ : ¬ cutSites (.negAtom b) (2, []) (3, []) (rootSite 1) :=
     not_cutSites_composite (by decide) (by decide)
+  have hfp := perStarArrow_of_rcShaped hA hf
+  have hgp := perStarArrow_of_rcShaped hB hg
   obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
-    composite_line hρ hA hf hfne hB hg hgne (hcs o).2
-  obtain ⟨ξ, hξ⟩ := (rep o).solves_of_correct (hcs o).1
-  obtain ⟨hξ₁, hξ₂⟩ :=
-    (composite_solves_iff hρ hA hf hfne hB hg hgne (hcs o).2 hv₀ hv₁ hv₂ hcases).mp hξ
+    composite_line_perStar hρ hfp hfne hgp hgne (hcs o).2
+  obtain ⟨q₀, t₀, q₀', u₀, hq₀, hq₀', hunif⟩ :=
+    composite_solvablePair_perStar hρ hfp hfne hgp hgne (hcs o) hv₀ hv₂
   obtain ⟨u, π, ρ, hρ'⟩ := hvar o
   -- a ray of the occurrence's star, renamed, is the output star's ray at the matching position
   have hO : ∀ i bb ℓ t, (E.starAt o).2 i = LocalisedStellar.siteRay bb ℓ t →
@@ -652,28 +689,29 @@ theorem composite_occurrence_class (hρ : CompositeRelocations ρ₀ ρ₁) (hA 
   have hback : ∀ {t t₀ : Term signature}, Term.Ground t₀ → Term.rename ρ.forward t = t₀ →
       t = t₀ := fun {t t₀} hg₀ h => by
     rw [← Term.rename_backward_forward ρ t, h, LocalisedStellar.rename_eq_self_of_ground hg₀]
-  refine ⟨v₀, v₂, k, j, hv₀, hk, hv₂, hj, fun q p t u' hq hp =>
-      ⟨ξ v₀, ξ v₂, (hξ₁ q t hq).trans (hξ₂ p u' hp)⟩, fun p π₀ i π' hp hg₀ hi => ?_,
-    fun q s₀ i s hq hg₀ hi => ?_⟩
-  · obtain ⟨q₁, s₁, hq₁⟩ := arrow_output_exists hB hg hj
-    obtain ⟨hOin, -⟩ := composite_outputStar_payloads hρ hA hf hfne hB hg hgne (hcs o) u hcut₀
-      hcut₁ hv₀ hv₁ hv₂ hcases hp hq₁
+  refine ⟨v₀, v₂, k, j, hv₀, hk, hv₂, hj, fun q p t u' hq hp => ?_,
+    fun p π₀ i π' hp hg₀ hi => ?_, fun q s₀ i s hq hg₀ hi => ?_⟩
+  · rw [hfp.shape.payload_eq hq hq₀, hgp.shape.payload_eq hp hq₀']
+    exact hunif
+  · obtain ⟨q₁, s₁, hq₁⟩ := hgp.shape.output _ hj
+    obtain ⟨hOin, -⟩ := composite_outputStar_payloads_perStar hρ hfp hfne hB hgp hgne (hcs o) u
+      hcut₀ hcut₁ hv₀ hv₁ hv₂ hcases hp hq₁
     refine hback hg₀ ?_
     rw [hOin _ _ (hO i true _ π' hi), LocalisedStellar.subst_eq_self_of_ground hg₀]
-  · obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
-    obtain ⟨-, hOout⟩ := composite_outputStar_payloads hρ hA hf hfne hB hg hgne (hcs o) u hcut₀
-      hcut₁ hv₀ hv₁ hv₂ hcases hp₀ hq
+  · obtain ⟨p₀, π₀, hp₀⟩ := hfp.shape.input _ hk
+    obtain ⟨-, hOout⟩ := composite_outputStar_payloads_perStar hρ hfp hfne hB hgp hgne (hcs o) u
+      hcut₀ hcut₁ hv₀ hv₁ hv₂ hcases hp₀ hq
     refine hback hg₀ ?_
     rw [hOout _ _ (hO i false _ s hi), LocalisedStellar.subst_eq_self_of_ground hg₀]
 
 /-- **The shape, typing, support and relation of every execution of a composite** (support; ledger
 S0.exec; the part of `composite_execution_shaped` that needs neither membership nor a functional
 `R_f`): for R_c-shaped `f : A → B` and `g : B → C`, every execution of the wired cut, for every
-representative and principal solution that `IsExecution` admits, has the arrow shape
-(`composite_execution_stars`), is typed at `⊢ A^⊥, C` (`SiteChain.typed_of_execution`), has finite
-support (`SiteChain.supportBelow_of_choices`), and has the relation `R_g ∘ R_f`
-(`composite_starJointRel_iff`, `composite_exists_occurrence`). Its guards need not be apart: that is
-the step of `composite_execution_shaped` that uses a functional `R_f`. -/
+representative and principal solution that `IsExecution` admits, has the arrow shape, is typed at
+`⊢ A^⊥, C`, has finite support, and has the relation `R_g ∘ R_f`: it is a per-star arrow with that
+relation (`composite_execution_perStarArrow`, #503's per-star closure, each R_c-shaped factor being
+a per-star arrow). Its guards need not be apart: that is the step of `composite_execution_shaped`
+that uses a functional `R_f`. -/
 theorem composite_execution_arrowRel (hρ : CompositeRelocations ρ₀ ρ₁) (ha : κ a = some A)
     (hb : κ b = some B) (hc : κ c = some C) (hfs : RcShaped κ (arrowPlacement a b) f)
     (hgs : RcShaped κ (arrowPlacement b c) g) {E : RawConstellation signature}
@@ -683,66 +721,10 @@ theorem composite_execution_arrowRel (hρ : CompositeRelocations ρ₀ ρ₁) (h
       ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
         ∃ y, ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ∧
           ArrowRel genSignature (arrowLocation κ b c) (rootSite 0) (rootSite 1) g y z := by
-  have hfne : ∃ k, (f k).isSome = true := exists_occurs_of_rcShaped hfs
-  have hgne : ∃ j, (g j).isSome = true := exists_occurs_of_rcShaped hgs
-  have hfsh := arrowShape_of_rcShaped ha hb hfs
-  have hgsh := arrowShape_of_rcShaped hb hc hgs
-  have hcut₀ : ¬ cutSites (.negAtom b) (2, []) (3, []) (rootSite 0) :=
-    not_cutSites_composite (by decide) (by decide)
-  have hcut₁ : ¬ cutSites (.negAtom b) (2, []) (3, []) (rootSite 1) :=
-    not_cutSites_composite (by decide) (by decide)
-  let Ch := compositeChain hρ ha hfs hfne hb hgs hgne
-  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := id hE
-  obtain ⟨per, -⟩ := composite_execution_stars hρ ha hfs hfne hb hgs hgne hc hcs hiso hvar
-  -- the shape
-  have hJS : JointShape (rootSite 0) [rootSite 1] E := JointShape.of_starShape fun k s hk => by
-    obtain ⟨-, -, -, -, -, -, -, -, -, -, hsh, -⟩ := per ⟨k, by rw [hk]; rfl⟩
-    rwa [starAt_eq_of_eq_some hk] at hsh
-  have hAS : ArrowShape (rootSite 0) (rootSite 1) E :=
-    ⟨fun h => (hJS.sign h).imp id fun ⟨hc', hℓ⟩ => ⟨hc', List.mem_singleton.mp hℓ⟩, hJS.input,
-      fun k hk => hJS.output k hk _ (List.mem_singleton.mpr rfl), hJS.uniq⟩
-  -- typing and support
-  have hET : Typed genSignature (arrowLocation κ a c) E :=
-    Ch.typed_of_execution (compositeSorted hρ ha hfs hfne hb hgs hgne hc hcut₀ hcut₁)
-      SortOracle.gen SortCode.gen sortInhabited_gen hE
-  obtain ⟨M, hM⟩ := hfs.support
-  obtain ⟨N, hN⟩ := hgs.support
-  have hsupp : ∃ n, E.SupportBelow n :=
-    Ch.supportBelow_of_choices (M := M * N) (compositeChoice N)
-      (fun m => m < M * N ∧ (f (m / N)).isSome = true ∧ (g (m % N)).isSome = true ∧
-        ∃ θ, Ch.ChainSolves θ (compositeChoice N m))
-      (fun m h => h.1) (fun δ hδ => composite_cover hρ ha hfs hfne hb hgs hgne hM hN hδ) hE
-  -- the relation
-  refine ⟨hAS, hET, hsupp, fun x z => (jointRel_singleton_iff hAS (pairValues x z)).symm.trans ?_⟩
-  constructor
-  · rintro ⟨k, s, hk, hs⟩
-    obtain ⟨k', j', sf, sg, -, -, hsf, hsg, -, -, -, hrel'⟩ := per ⟨k, by rw [hk]; rfl⟩
-    rw [starAt_eq_of_eq_some hk] at hrel'
-    obtain ⟨y, hxy, hyz⟩ := (hrel' _).mp hs
-    exact ⟨y, (jointRel_singleton_iff hfsh (pairValues x y)).mp ⟨k', sf, hsf, hxy⟩,
-      (jointRel_singleton_iff hgsh (pairValues y z)).mp ⟨j', sg, hsg, hyz⟩⟩
-  · rintro ⟨y, hxy, hyz⟩
-    obtain ⟨k, sf, hsf, hxy'⟩ := (jointRel_singleton_iff hfsh (pairValues x y)).mpr hxy
-    obtain ⟨j, sg, hsg, hyz'⟩ := (jointRel_singleton_iff hgsh (pairValues y z)).mpr hyz
-    obtain ⟨-, -, θf, -, -, houtf⟩ := id hxy'
-    obtain ⟨-, -, θg, -, hing, -⟩ := id hyz'
-    have hk : (f k).isSome = true := by rw [hsf]; rfl
-    have hj : (g j).isSome = true := by rw [hsg]; rfl
-    obtain ⟨o, v₀, v₂, hv₀, hv₂⟩ := composite_exists_occurrence hρ ha hfs hfne hb hgs hgne
-      hcs hcov hk hj (y := y) (θf := θf) (θg := θg)
-      (fun q t hq => by
-        obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsf q).symm.trans hq)
-        exact houtf 0 (by decide) i t hi)
-      (fun q u hq => by
-        obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hsg q).symm.trans hq)
-        exact hing i u hi)
-    obtain ⟨k', j', sf', sg', v₀', v₂', hsf', hsg', hv₀', hv₂', -, hrel'⟩ := per o
-    obtain ⟨hkk, hjj⟩ := composite_class_eq hρ ha hfs hfne hb hgs hgne (hcs o).2 hv₀' hv₂' hv₀ hv₂
-    rw [hkk, hsf] at hsf'
-    rw [hjj, hsg] at hsg'
-    cases hsf'
-    cases hsg'
-    exact ⟨o.val, E.starAt o, (Option.some_get o.property).symm, (hrel' _).mpr ⟨y, hxy', hyz'⟩⟩
+  obtain ⟨hp, hrel⟩ := composite_execution_perStarArrow hρ ha hb hc
+    (perStarArrow_of_rcShaped ha hfs) (exists_occurs_of_rcShaped hfs)
+    (perStarArrow_of_rcShaped hb hgs) (exists_occurs_of_rcShaped hgs) hE
+  exact ⟨hp.shape, hp.typed, hp.support, hrel⟩
 
 /-- **Against a split over the values of `2`, a variable output meets both guards** (support; ledger
 S0.exec; `calEtaTwo_two_occurrences`, generalised from `η_2` to every ground split over `genValues 2`
@@ -1240,8 +1222,9 @@ theorem calBracketing_right (hb : κ b = some Fixtures.two) (hc : κ c = some .o
 relational bracketings agree"): for every composite `E₁` of `f` then `g`, every composite `E` of
 `E₁` then `h`, and every composite `E₂` of `g` then `h`, the relation of `E` is `R_{E₂} ∘ R_f`,
 both being `{(⋆, ⋆)}` (`calBracketing_left`, `calBracketing_right`). This is relational only: it
-does not say that `f` then `E₂` has an execution, which the composition lemmas, stated for an
-R_c-shaped second factor, do not give. -/
+does not say that `f` then `E₂` has an execution, which the R_c-shaped composition lemmas do not
+give; the per-star composition does (`calBracketing_rightContinuation`), and `calBracketing`
+compares the two bracketings by flat keys. -/
 theorem calBracketing_relations (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
     (hc : κ c = some .one) {E₁ E E₂ : RawConstellation signature}
     (hE₁ : CompositeExecution b calConstInl calSplitFresh E₁)
@@ -1259,6 +1242,484 @@ theorem calBracketing_relations (ha : κ a = some .one) (hb : κ b = some Fixtur
     exact ⟨_, (calConstInl_arrowRel ha hb).mpr ⟨rfl, rfl⟩, (hrel₂ _ _).mpr ⟨.inl .unit, rfl⟩⟩
   · rintro ⟨y, hxy, hyz⟩
     exact ⟨((calConstInl_arrowRel ha hb).mp hxy).1, ((hrel₂ y z).mp hyz).2⟩
+
+/-! ### The raw right continuation and the two bracketings by flat keys
+
+The per-star composition of `CaseTyped.Composition` (`composite_perStarArrows`) takes `E₂ = h ∘ g`
+as a second factor, which the R_c-shaped lemmas cannot: each occurrence of a composite is a
+solvable pair of stars, with the joined relation. The helpers below compute the factors' star
+relations and solvable pairs. -/
+
+/-- **The values of `2` by position** (support; private, S0.pres): `a` at `0`, `b` at `1`. -/
+private theorem getElem?_genValues_two {k : Nat} {y : Term signature} :
+    (genValues Fixtures.two)[k]? = some y ↔
+      (k = 0 ∧ y = inlTerm unitTerm) ∨ (k = 1 ∧ y = inrTerm unitTerm) := by
+  constructor
+  · intro h
+    match k, h with
+    | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+    | 1, h => exact .inr ⟨rfl, (Option.some.inj h).symm⟩
+    | k + 2, h => simp [genValues_two] at h
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> rfl
+
+/-- **The only star of a constellation with one occurrence has its relation** (support; private,
+S0.sequent). -/
+private theorem starJointRel_iff_jointRel_of_unique {S : SortSignature} {L : Location S}
+    {i : StableSite} {os : List StableSite} {Φ : RawConstellation signature} (o₀ : Φ.Occurrence)
+    (hone : ∀ o, o = o₀) {k : Nat} {s : RawStar signature} (hs : Φ k = some s)
+    (v : Nat → Term signature) :
+    StarJointRel S L i os s v ↔ JointRel S L i os Φ v := by
+  refine ⟨fun h => ⟨k, s, hs, h⟩, fun ⟨k', s', hs', h⟩ => ?_⟩
+  have hk : (Φ k).isSome = true := by rw [hs]; rfl
+  have hk' : (Φ k').isSome = true := by rw [hs']; rfl
+  have e : k' = k := congrArg Subtype.val ((hone ⟨k', hk'⟩).trans (hone ⟨k, hk⟩).symm)
+  subst e
+  rw [hs] at hs'
+  cases hs'
+  exact h
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+
+/-- **The relation of `f`'s star** (support; private, S0.sequent): `⋆` to `a`. -/
+private theorem starJointRel_calConstInl (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    {k : Nat} {s : RawStar signature} (hs : calConstInl k = some s) (x y : Term signature) :
+    StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues x y) ↔
+      x = unitTerm ∧ y = inlTerm unitTerm := by
+  refine (starJointRel_groundSplit_iff (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)
+    (fun d hd => by
+      obtain rfl := List.mem_singleton.mp hd
+      exact ground_of_isValue (S := genSignature) (τ := .one) .unit) hs x y).trans ?_
+  refine (and_congr Iff.rfl (calConstInl_arrowRel ha hb)).trans ⟨fun ⟨_, h⟩ => h, ?_⟩
+  rintro ⟨rfl, rfl⟩
+  have hk : (calConstInl k).isSome = true := by rw [hs]; rfl
+  have h' := (occurs_groundSplit (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)).mp hk
+  simp only [List.length_cons, List.length_nil] at h'
+  obtain rfl : k = 0 := by omega
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- **The relations of `g`'s stars** (support; private, S0.sequent): the star `0` relates `a` to
+`a`, the star `1` relates `b` to every value of `2`. -/
+private theorem starJointRel_calSplitFresh (hb : κ b = some Fixtures.two) {k : Nat}
+    {s : RawStar signature} (hs : calSplitFresh k = some s) (y m : Term signature) :
+    StarJointRel genSignature (arrowLocation κ b b) (rootSite 0) [rootSite 1] s (pairValues y m) ↔
+      (k = 0 ∧ y = inlTerm unitTerm ∧ m = inlTerm unitTerm) ∨
+        (k = 1 ∧ y = inrTerm unitTerm ∧ IsValue genSignature Fixtures.two m) := by
+  refine (starJointRel_groundSplit_iff (dom := genValues Fixtures.two) (u := calSplitFreshOutput)
+    (fun d hd => ground_of_isValue (mem_genValues_iff.mp hd)) hs y m).trans ?_
+  refine (and_congr getElem?_genValues_two (calSplitFresh_arrowRel hb)).trans ⟨?_, ?_⟩
+  · rintro ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, h⟩
+    · rcases h with ⟨-, rfl⟩ | ⟨h, -⟩
+      · exact .inl ⟨rfl, rfl, rfl⟩
+      · exact absurd h inlTerm_unit_ne_inrTerm_unit
+    · rcases h with ⟨h, -⟩ | ⟨-, hm⟩
+      · exact absurd h.symm inlTerm_unit_ne_inrTerm_unit
+      · exact .inr ⟨rfl, rfl, hm⟩
+  · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, hm⟩)
+    · exact ⟨.inl ⟨rfl, rfl⟩, .inl ⟨rfl, rfl⟩⟩
+    · exact ⟨.inr ⟨rfl, rfl⟩, .inr ⟨rfl, hm⟩⟩
+
+/-- **The relations of `h`'s stars** (support; private, S0.sequent): the star `0` relates `a` to
+`⋆`, the star `1` relates `b` to `⋆`. -/
+private theorem starJointRel_calCollapseSplit (hb : κ b = some Fixtures.two)
+    (hc : κ c = some .one) {l : Nat} {s : RawStar signature} (hs : calCollapseSplit l = some s)
+    (m z : Term signature) :
+    StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1] s (pairValues m z) ↔
+      ((l = 0 ∧ m = inlTerm unitTerm) ∨ (l = 1 ∧ m = inrTerm unitTerm)) ∧ z = unitTerm := by
+  refine (starJointRel_groundSplit_iff (dom := genValues Fixtures.two) (u := fun _ => unitTerm)
+    (fun d hd => ground_of_isValue (mem_genValues_iff.mp hd)) hs m z).trans ?_
+  refine (and_congr getElem?_genValues_two (calCollapseSplit_arrowRel hb hc)).trans
+    ⟨fun ⟨h, _, hz⟩ => ⟨h, hz⟩, fun ⟨h, hz⟩ => ⟨h, ?_, hz⟩⟩
+  rcases h with ⟨-, rfl⟩ | ⟨-, rfl⟩
+  · exact .inl .unit
+  · exact .inr .unit
+
+/-- **The solvable pairs of `f` then `g`** (support; private, S0.exec): `f`'s star with `g`'s first,
+`a` meeting `a`; `a` does not unify with `b`. -/
+private theorem solvablePair_calConstInl_calSplitFresh {k j : Nat} :
+    SolvablePair calConstInl calSplitFresh k j ↔ k = 0 ∧ j = 0 := by
+  constructor
+  · rintro ⟨q, t, q', u, hq, hq', hu⟩
+    obtain ⟨d, hd, rfl⟩ := eq_output_of_rayRef_groundSplit (dom := [unitTerm])
+      (u := fun _ => inlTerm unitTerm) hq
+    have hu' := eq_guard_of_rayRef_groundSplit (dom := genValues Fixtures.two)
+      (u := calSplitFreshOutput) hq'
+    have hk : k = 0 := by
+      match k, hd with
+      | 0, _ => rfl
+      | k + 1, hd => simp at hd
+    refine ⟨hk, ?_⟩
+    rcases getElem?_genValues_two.mp hu' with ⟨hj, -⟩ | ⟨-, rfl⟩
+    · exact hj
+    · exact absurd (eq_of_unifiable_values (S := genSignature) (τ := Fixtures.two)
+        (τ' := Fixtures.two) (.inl .unit) (.inr .unit) hu) inlTerm_unit_ne_inrTerm_unit
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨1, inlTerm unitTerm, 0, inlTerm unitTerm,
+      (rayRef_groundSplit (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)).mpr
+        ⟨unitTerm, rfl, .inr ⟨rfl, rfl⟩⟩,
+      (rayRef_groundSplit (dom := genValues Fixtures.two) (u := calSplitFreshOutput)).mpr
+        ⟨inlTerm unitTerm, rfl, .inl ⟨rfl, rfl⟩⟩,
+      fun z => .var z, fun z => .var z, rfl⟩
+
+/-- **The solvable pairs of `g` then `h`** (support; private, S0.exec): `(g_a, h_a)`, `(g_b, h_a)`
+and `(g_b, h_b)`; `g`'s output `a` does not unify with `h`'s guard `b`, and its output `v` unifies
+with both guards. -/
+private theorem solvablePair_calSplitFresh_calCollapseSplit {k l : Nat} :
+    SolvablePair calSplitFresh calCollapseSplit k l ↔
+      (k = 0 ∧ l = 0) ∨ (k = 1 ∧ (l = 0 ∨ l = 1)) := by
+  constructor
+  · rintro ⟨q, t, q', u, hq, hq', hu⟩
+    obtain ⟨d, hd, rfl⟩ := eq_output_of_rayRef_groundSplit (dom := genValues Fixtures.two)
+      (u := calSplitFreshOutput) hq
+    have hu' := eq_guard_of_rayRef_groundSplit (dom := genValues Fixtures.two)
+      (u := fun _ => unitTerm) hq'
+    rcases getElem?_genValues_two.mp hd with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [calSplitFreshOutput_inl] at hu
+      rcases getElem?_genValues_two.mp hu' with ⟨rfl, -⟩ | ⟨-, rfl⟩
+      · exact .inl ⟨rfl, rfl⟩
+      · exact absurd (eq_of_unifiable_values (S := genSignature) (τ := Fixtures.two)
+          (τ' := Fixtures.two) (.inl .unit) (.inr .unit) hu) inlTerm_unit_ne_inrTerm_unit
+    · rcases getElem?_genValues_two.mp hu' with ⟨rfl, -⟩ | ⟨rfl, -⟩
+      · exact .inr ⟨rfl, .inl rfl⟩
+      · exact .inr ⟨rfl, .inr rfl⟩
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩)
+    · exact ⟨1, _, 0, _,
+        (rayRef_groundSplit (dom := genValues Fixtures.two) (u := calSplitFreshOutput)).mpr
+          ⟨inlTerm unitTerm, rfl, .inr ⟨rfl, rfl⟩⟩,
+        (rayRef_groundSplit (dom := genValues Fixtures.two) (u := fun _ => unitTerm)).mpr
+          ⟨inlTerm unitTerm, rfl, .inl ⟨rfl, rfl⟩⟩,
+        fun z => .var z, fun z => .var z, rfl⟩
+    · exact ⟨1, _, 0, _,
+        (rayRef_groundSplit (dom := genValues Fixtures.two) (u := calSplitFreshOutput)).mpr
+          ⟨inrTerm unitTerm, rfl, .inr ⟨rfl, rfl⟩⟩,
+        (rayRef_groundSplit (dom := genValues Fixtures.two) (u := fun _ => unitTerm)).mpr
+          ⟨inlTerm unitTerm, rfl, .inl ⟨rfl, rfl⟩⟩,
+        fun _ => inlTerm unitTerm, fun z => .var z, (Term.subst_var _).symm⟩
+    · exact ⟨1, _, 0, _,
+        (rayRef_groundSplit (dom := genValues Fixtures.two) (u := calSplitFreshOutput)).mpr
+          ⟨inrTerm unitTerm, rfl, .inr ⟨rfl, rfl⟩⟩,
+        (rayRef_groundSplit (dom := genValues Fixtures.two) (u := fun _ => unitTerm)).mpr
+          ⟨inrTerm unitTerm, rfl, .inl ⟨rfl, rfl⟩⟩,
+        fun _ => inrTerm unitTerm, fun z => .var z, (Term.subst_var _).symm⟩
+
+/-- **The right bracketing's intermediate by keys** (support; private, S0.exec): for every
+composite `E₂` of `g` then `h`, the bijection of `composite_perStarArrows` sends its three
+occurrences to the three solvable pairs, and each occurrence's relation is its pair's join:
+`{(a, ⋆)}` for `(g_a, h_a)`, `{(b, ⋆)}` for `(g_b, h_a)` and for `(g_b, h_b)`. -/
+private theorem calSplitFreshCollapse_keys (hb : κ b = some Fixtures.two) (hc : κ c = some .one)
+    {E₂ : RawConstellation signature}
+    (hE₂ : CompositeExecution b calSplitFresh calCollapseSplit E₂) :
+    ∃ (o₁ o₂ o₃ : E₂.Occurrence) (pair₂ : E₂.Occurrence → Nat × Nat),
+      o₁ ≠ o₂ ∧ o₁ ≠ o₃ ∧ o₂ ≠ o₃ ∧ (∀ o, o = o₁ ∨ o = o₂ ∨ o = o₃) ∧
+      (∀ k l, SolvablePair calSplitFresh calCollapseSplit k l ↔ ∃ o, pair₂ o = (k, l)) ∧
+      pair₂ o₁ = (0, 0) ∧ pair₂ o₂ = (1, 0) ∧ pair₂ o₃ = (1, 1) ∧
+      (∀ y z, StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1]
+        (E₂.starAt o₁) (pairValues y z) ↔ y = inlTerm unitTerm ∧ z = unitTerm) ∧
+      (∀ y z, StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1]
+        (E₂.starAt o₂) (pairValues y z) ↔ y = inrTerm unitTerm ∧ z = unitTerm) ∧
+      ∀ y z, StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1]
+        (E₂.starAt o₃) (pairValues y z) ↔ y = inrTerm unitTerm ∧ z = unitTerm := by
+  have hg := perStarArrow_of_rcShaped hb (calSplitFresh_rcShaped (κ := κ) hb)
+  have hh := perStarArrow_of_rcShaped hb (calCollapseSplit_rcShaped (κ := κ) hb hc)
+  obtain ⟨-, hall⟩ := composite_perStarArrows hb hb hc hg ⟨0, rfl⟩ hh ⟨0, rfl⟩
+  obtain ⟨-, -, pair₂, hinj, hsolv, hrels⟩ := hall E₂ hE₂
+  obtain ⟨o₁, h₁⟩ := (hsolv 0 0).mp
+    (solvablePair_calSplitFresh_calCollapseSplit.mpr (.inl ⟨rfl, rfl⟩))
+  obtain ⟨o₂, h₂⟩ := (hsolv 1 0).mp
+    (solvablePair_calSplitFresh_calCollapseSplit.mpr (.inr ⟨rfl, .inl rfl⟩))
+  obtain ⟨o₃, h₃⟩ := (hsolv 1 1).mp
+    (solvablePair_calSplitFresh_calCollapseSplit.mpr (.inr ⟨rfl, .inr rfl⟩))
+  -- each occurrence's relation, the join of its pair's star relations
+  have hrel : ∀ o k l, pair₂ o = (k, l) → ∀ y z,
+      StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1] (E₂.starAt o)
+          (pairValues y z) ↔
+        ∃ m, ((k = 0 ∧ y = inlTerm unitTerm ∧ m = inlTerm unitTerm) ∨
+            (k = 1 ∧ y = inrTerm unitTerm ∧ IsValue genSignature Fixtures.two m)) ∧
+          ((l = 0 ∧ m = inlTerm unitTerm) ∨ (l = 1 ∧ m = inrTerm unitTerm)) ∧ z = unitTerm := by
+    intro o k l ho y z
+    obtain ⟨sf, sg, hsf, hsg, h⟩ := hrels o
+    rw [ho] at hsf hsg
+    exact (h (pairValues y z)).trans (exists_congr fun m =>
+      and_congr (starJointRel_calSplitFresh hb hsf y m) (starJointRel_calCollapseSplit hb hc hsg m z))
+  refine ⟨o₁, o₂, o₃, pair₂, fun h => ?_, fun h => ?_, fun h => ?_, fun o => ?_, hsolv, h₁, h₂, h₃,
+    fun y z => (hrel o₁ 0 0 h₁ y z).trans ⟨?_, ?_⟩, fun y z => (hrel o₂ 1 0 h₂ y z).trans ⟨?_, ?_⟩,
+    fun y z => (hrel o₃ 1 1 h₃ y z).trans ⟨?_, ?_⟩⟩
+  · rw [h, h₂] at h₁
+    cases h₁
+  · rw [h, h₃] at h₁
+    cases h₁
+  · rw [h, h₃] at h₂
+    cases h₂
+  · rcases solvablePair_calSplitFresh_calCollapseSplit.mp ((hsolv _ _).mpr ⟨o, rfl⟩) with
+      ⟨hk, hl⟩ | ⟨hk, hl | hl⟩
+    · exact .inl (hinj o o₁ (by rw [h₁]; exact Prod.ext hk hl))
+    · exact .inr (.inl (hinj o o₂ (by rw [h₂]; exact Prod.ext hk hl)))
+    · exact .inr (.inr (hinj o o₃ (by rw [h₃]; exact Prod.ext hk hl)))
+  · rintro ⟨m, ⟨-, rfl, -⟩ | ⟨h, -⟩, -, hz⟩
+    · exact ⟨rfl, hz⟩
+    · exact absurd h (by decide)
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨_, .inl ⟨rfl, rfl, rfl⟩, .inl ⟨rfl, rfl⟩, rfl⟩
+  · rintro ⟨m, ⟨h, -⟩ | ⟨-, rfl, -⟩, -, hz⟩
+    · exact absurd h (by decide)
+    · exact ⟨rfl, hz⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨_, .inr ⟨rfl, rfl, .inl .unit⟩, .inl ⟨rfl, rfl⟩, rfl⟩
+  · rintro ⟨m, ⟨h, -⟩ | ⟨-, rfl, -⟩, -, hz⟩
+    · exact absurd h (by decide)
+    · exact ⟨rfl, hz⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨_, .inr ⟨rfl, rfl, .inr .unit⟩, .inr ⟨rfl, rfl⟩, rfl⟩
+
+/-- **HD3d's raw right continuation: `f` then `h ∘ g` executes** (calibration; ledger G1.comp; the
+review of #501, item 5: "calBracketing_relations is a relational comparison, not a theorem that the
+right-associated execution exists … finish HF4's raw continuation"; HD3d, #58 comment 7327598315:
+"This is failure of closure of an intermediate domain, NOT a proof that raw execution cannot
+continue"): at `1 → 2 → 1`, for every composite `E₂` of `g` then `h`,
+- `E₂` is a per-star arrow `2 → 1` (`calBracketing_right`), though not R_c-shaped;
+- the solvable pairs of `f` and `E₂` are `f`'s star with one star `j` of `E₂`, the one whose
+  relation is exactly `{(a, ⋆)}`, its key `(g_a, h_a)`: by `solvablePair_iff_intermediateValue`,
+  `f`'s one intermediate value `a` is admitted by that star alone, the two others admitting `b`;
+- with principal unifiers, `f` then `E₂` has a composite (`composite_perStarArrows`, `E₂` as the
+  second factor);
+- every composite `E` of `f` then `E₂` has exactly one occurrence, which relates exactly `⋆` to
+  `⋆`, the join of `f`'s star and the star `j`; `E` has the relation `{(⋆, ⋆)}`, and, with one
+  star, is R_c-shaped (the shape converse) and a member (IC6).
+So raw execution continues past an intermediate that is no R_c-shaped member: `f` then `h ∘ g`
+executes, with one occurrence and the left bracketing's relation. The intermediate stays outside
+the R_c-shaped members (`calBracketing_right`); nothing here claims a failure of `CaseArrow`
+associativity, `g` being no case-defined arrow. -/
+theorem calBracketing_rightContinuation (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (hc : κ c = some .one) :
+    ∀ E₂, CompositeExecution b calSplitFresh calCollapseSplit E₂ →
+      PerStarArrow κ b c E₂ ∧ ¬ RcShaped κ (arrowPlacement b c) E₂ ∧
+      (∃ j s, E₂ j = some s ∧
+        (∀ y z, StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1] s
+          (pairValues y z) ↔ y = inlTerm unitTerm ∧ z = unitTerm) ∧
+        ∀ k j', SolvablePair calConstInl E₂ k j' ↔ k = 0 ∧ j' = j) ∧
+      (HMGU → ∃ E, CompositeExecution b calConstInl E₂ E) ∧
+      ∀ E, CompositeExecution b calConstInl E₂ E →
+        (∃ o₀ : E.Occurrence, ∀ o, o = o₀) ∧
+        (∀ o x z, StarJointRel genSignature (arrowLocation κ a c) (rootSite 0) [rootSite 1]
+          (E.starAt o) (pairValues x z) ↔ x = unitTerm ∧ z = unitTerm) ∧
+        (∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+          x = unitTerm ∧ z = unitTerm) ∧
+        RcShaped κ (arrowPlacement a c) E ∧ arrowSequent κ a c E := by
+  intro E₂ hE₂
+  obtain ⟨-, hall₂⟩ := calBracketing_right (κ := κ) hb hc
+  obtain ⟨⟨o', -⟩, hAS, hET, hsupp, hnot, -, hrel₂⟩ := hall₂ E₂ hE₂
+  have hE₂p : PerStarArrow κ b c E₂ := ⟨hsupp, hET, hAS⟩
+  obtain ⟨o₁, o₂, o₃, -, -, -, -, hcov, -, -, -, -, hR₁, hR₂, hR₃⟩ :=
+    calSplitFreshCollapse_keys (κ := κ) hb hc hE₂
+  have hf := perStarArrow_of_rcShaped ha (calConstInl_rcShaped (κ := κ) ha hb)
+  have hva : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  -- the solvable pairs of `f` and `E₂`, by their intermediate values
+  have hsolvf : ∀ k j', SolvablePair calConstInl E₂ k j' ↔ k = 0 ∧ j' = o₁.val := by
+    intro k j'
+    rw [solvablePair_iff_intermediateValue hb hf hE₂p]
+    constructor
+    · rintro ⟨sf, sg, hsf, hsg, y, -, ⟨x, hxy⟩, z, hyz⟩
+      obtain ⟨-, rfl⟩ := (starJointRel_calConstInl ha hb hsf x y).mp hxy
+      have hk : (calConstInl k).isSome = true := by rw [hsf]; rfl
+      have h' := (occurs_groundSplit (dom := [unitTerm]) (u := fun _ => inlTerm unitTerm)).mp hk
+      simp only [List.length_cons, List.length_nil] at h'
+      have hj : (E₂ j').isSome = true := by rw [hsg]; rfl
+      have hsj : E₂.starAt ⟨j', hj⟩ = sg := starAt_eq_of_eq_some hsg
+      refine ⟨by omega, ?_⟩
+      rcases hcov ⟨j', hj⟩ with h | h | h
+      · exact congrArg Subtype.val h
+      · rw [h] at hsj
+        subst hsj
+        exact absurd ((hR₂ _ _).mp hyz).1 inlTerm_unit_ne_inrTerm_unit
+      · rw [h] at hsj
+        subst hsj
+        exact absurd ((hR₃ _ _).mp hyz).1 inlTerm_unit_ne_inrTerm_unit
+    · rintro ⟨rfl, rfl⟩
+      exact ⟨_, _, rfl, (Option.some_get o₁.property).symm, inlTerm unitTerm, hva,
+        ⟨unitTerm, (starJointRel_calConstInl (k := 0) ha hb rfl _ _).mpr ⟨rfl, rfl⟩⟩,
+        ⟨unitTerm, (hR₁ _ _).mpr ⟨rfl, rfl⟩⟩⟩
+  obtain ⟨hex, hall⟩ := composite_perStarArrows ha hb hc hf ⟨0, rfl⟩ hE₂p ⟨o'.val, o'.property⟩
+  refine ⟨hE₂p, hnot, ⟨o₁.val, E₂.starAt o₁, (Option.some_get o₁.property).symm, hR₁, hsolvf⟩,
+    fun hMGU => ?_, fun E hE => ?_⟩
+  · obtain ⟨E, hE⟩ := hex hMGU _ _ compositeRelocations_root
+    exact ⟨E, _, _, compositeRelocations_root, hE⟩
+  obtain ⟨hEp, hrel, pair, hinj, hsolv, hrels⟩ := hall E hE
+  obtain ⟨o₀, h₀⟩ := (hsolv 0 o₁.val).mp ((hsolvf 0 o₁.val).mpr ⟨rfl, rfl⟩)
+  have hone : ∀ o, o = o₀ := fun o => hinj o o₀ (by
+    obtain ⟨hk, hj⟩ := (hsolvf _ _).mp ((hsolv _ _).mpr ⟨o, rfl⟩)
+    rw [h₀]
+    exact Prod.ext hk hj)
+  -- the relation: `f` relates `⋆` to `a` only, and `E₂` relates every value of `2` to `⋆`
+  have hrelE : ∀ x z, ArrowRel genSignature (arrowLocation κ a c) (rootSite 0) (rootSite 1) E x z ↔
+      x = unitTerm ∧ z = unitTerm := fun x z => (hrel x z).trans ⟨fun ⟨y, hxy, hyz⟩ =>
+    ⟨((calConstInl_arrowRel ha hb).mp hxy).1, ((hrel₂ y z).mp hyz).2⟩, by
+    rintro ⟨rfl, rfl⟩
+    exact ⟨_, (calConstInl_arrowRel ha hb).mpr ⟨rfl, rfl⟩, (hrel₂ _ _).mpr ⟨hva, rfl⟩⟩⟩
+  -- each occurrence's star: the join of `f`'s star and `E₂`'s star `o₁`
+  have hrelo : ∀ o x z, StarJointRel genSignature (arrowLocation κ a c) (rootSite 0) [rootSite 1]
+      (E.starAt o) (pairValues x z) ↔ x = unitTerm ∧ z = unitTerm := fun o x z => by
+    obtain ⟨sf, sg, hsf, hsg, h⟩ := hrels o
+    obtain ⟨-, hj⟩ := (hsolvf _ _).mp ((hsolv _ _).mpr ⟨o, rfl⟩)
+    rw [hj] at hsg
+    obtain rfl : sg = E₂.starAt o₁ :=
+      Option.some.inj (hsg.symm.trans (Option.some_get o₁.property).symm)
+    refine (h (pairValues x z)).trans ⟨fun ⟨y, hxy, hyz⟩ =>
+      ⟨((starJointRel_calConstInl ha hb hsf _ _).mp hxy).1, ((hR₁ _ _).mp hyz).2⟩, ?_⟩
+    rintro ⟨rfl, rfl⟩
+    exact ⟨inlTerm unitTerm, (starJointRel_calConstInl ha hb hsf _ _).mpr ⟨rfl, rfl⟩,
+      (hR₁ _ _).mpr ⟨rfl, rfl⟩⟩
+  -- one star: R_c-shaped, and exhaustive at `1`
+  have hEs : RcShaped κ (arrowPlacement a c) E :=
+    rcShaped_of_arrowShape ha hc hEp.shape hEp.typed hEp.support ⟨o₀.val, o₀.property⟩
+      fun hne h h' => absurd (congrArg Subtype.val
+        ((hone ⟨_, RawConstellation.isSome_of_rayRef h⟩).trans
+          (hone ⟨_, RawConstellation.isSome_of_rayRef h'⟩).symm)) hne
+  exact ⟨⟨o₀, hone⟩, hrelo, hrelE, hEs, (arrowSequent_iff_exhaustiveAt ha hc hEs).mpr
+    ((exhaustiveAt_iff_arrowRel hEp.shape).mpr fun _ hx =>
+      ⟨unitTerm, (hrelE _ _).mpr ⟨eq_unitTerm_of_isValue_one hx, rfl⟩⟩)⟩
+
+/-- **HD3d bundled: both bracketings execute, compared by flat keys** (calibration; ledger G1.comp;
+the review of #501, item 5: "make a single bundled HD3d statement of nonempty execution at both
+trees, left admissibility and right intermediate failure, exact final counts and per-key relations
+… Compare bracketings at fixed presentations via flat keys, not naked occurrence numbers"; HD3d,
+#58 comment 7327598315): at `1 → 2 → 1`, for `f = [+i(⋆), −o(a)]`, `g = [+i(a), −o(a)] ⊎
+[+i(b), −o(v)]` and `h = [+i(a), −o(⋆)] ⊎ [+i(b), −o(⋆)]`,
+- *nonempty execution at both trees*: with principal unifiers, `f` then `g` has a composite `E₁`
+  and `E₁` then `h` one, and `g` then `h` has a composite `E₂` and `f` then `E₂` one;
+- *the left tree, for every execution*: `E₁` and `E` are case-defined arrows (left admissibility,
+  `calBracketing_left`), each with exactly one occurrence; under the bijections of
+  `composite_perStarArrows`, `E₁`'s occurrence has the key `(f, g_a)` and relates exactly `⋆` to
+  `a`, and `E`'s the key `(E₁'s occurrence, h_a)` and relates exactly `⋆` to `⋆`;
+- *the right tree, for every execution*: `E₂` is neither R_c-shaped nor a member (the right
+  intermediate's failure, `calBracketing_right`) and has exactly three occurrences, with the keys
+  `(g_a, h_a)`, `(g_b, h_a)` and `(g_b, h_b)` and the relations `{(a, ⋆)}`, `{(b, ⋆)}` and
+  `{(b, ⋆)}`; and `E` has exactly one occurrence (`calBracketing_rightContinuation`), with the key
+  `(f, E₂'s occurrence of key (g_a, h_a))`, relating exactly `⋆` to `⋆`.
+Both final occurrences have the flat key `(f, g_a, h_a)`, the stars `(0, 0, 0)` of `f`, `g` and
+`h`: the left one through `((0, 0), 0)`, the right one through `(0, (0, 0))`. The keys are those of
+the per-star bijections, for some representative family, as `IsExecution` admits several; the
+comparison is of these labelled keys at the fixed presentations, not of occurrence numbers, and
+not a coherence or higher-cell claim. -/
+theorem calBracketing (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (hc : κ c = some .one) :
+    (HMGU → (∃ E₁ E, CompositeExecution b calConstInl calSplitFresh E₁ ∧
+        CompositeExecution b E₁ calCollapseSplit E) ∧
+      ∃ E₂ E, CompositeExecution b calSplitFresh calCollapseSplit E₂ ∧
+        CompositeExecution b calConstInl E₂ E) ∧
+    (∀ E₁ E, CompositeExecution b calConstInl calSplitFresh E₁ →
+      CompositeExecution b E₁ calCollapseSplit E →
+      CaseArrow κ a b E₁ ∧ CaseArrow κ a c E ∧
+      ∃ (o₁ : E₁.Occurrence) (o : E.Occurrence) (pair₁ : E₁.Occurrence → Nat × Nat)
+        (pair : E.Occurrence → Nat × Nat), (∀ o', o' = o₁) ∧ (∀ o', o' = o) ∧
+        (∀ k j, SolvablePair calConstInl calSplitFresh k j ↔ ∃ o', pair₁ o' = (k, j)) ∧
+        (∀ k j, SolvablePair E₁ calCollapseSplit k j ↔ ∃ o', pair o' = (k, j)) ∧
+        pair₁ o₁ = (0, 0) ∧ pair o = (o₁.val, 0) ∧
+        (∀ x y, StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1]
+          (E₁.starAt o₁) (pairValues x y) ↔ x = unitTerm ∧ y = inlTerm unitTerm) ∧
+        ∀ x z, StarJointRel genSignature (arrowLocation κ a c) (rootSite 0) [rootSite 1]
+          (E.starAt o) (pairValues x z) ↔ x = unitTerm ∧ z = unitTerm) ∧
+    ∀ E₂ E, CompositeExecution b calSplitFresh calCollapseSplit E₂ →
+      CompositeExecution b calConstInl E₂ E →
+      ¬ RcShaped κ (arrowPlacement b c) E₂ ∧ ¬ arrowSequent κ b c E₂ ∧
+      ∃ (o₁ o₂ o₃ : E₂.Occurrence) (o : E.Occurrence) (pair₂ : E₂.Occurrence → Nat × Nat)
+        (pair : E.Occurrence → Nat × Nat),
+        o₁ ≠ o₂ ∧ o₁ ≠ o₃ ∧ o₂ ≠ o₃ ∧ (∀ o', o' = o₁ ∨ o' = o₂ ∨ o' = o₃) ∧ (∀ o', o' = o) ∧
+        (∀ k l, SolvablePair calSplitFresh calCollapseSplit k l ↔ ∃ o', pair₂ o' = (k, l)) ∧
+        (∀ k j, SolvablePair calConstInl E₂ k j ↔ ∃ o', pair o' = (k, j)) ∧
+        pair₂ o₁ = (0, 0) ∧ pair₂ o₂ = (1, 0) ∧ pair₂ o₃ = (1, 1) ∧ pair o = (0, o₁.val) ∧
+        (∀ y z, StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1]
+          (E₂.starAt o₁) (pairValues y z) ↔ y = inlTerm unitTerm ∧ z = unitTerm) ∧
+        (∀ y z, StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1]
+          (E₂.starAt o₂) (pairValues y z) ↔ y = inrTerm unitTerm ∧ z = unitTerm) ∧
+        (∀ y z, StarJointRel genSignature (arrowLocation κ b c) (rootSite 0) [rootSite 1]
+          (E₂.starAt o₃) (pairValues y z) ↔ y = inrTerm unitTerm ∧ z = unitTerm) ∧
+        ∀ x z, StarJointRel genSignature (arrowLocation κ a c) (rootSite 0) [rootSite 1]
+          (E.starAt o) (pairValues x z) ↔ x = unitTerm ∧ z = unitTerm := by
+  have hf := perStarArrow_of_rcShaped ha (calConstInl_rcShaped (κ := κ) ha hb)
+  have hg := perStarArrow_of_rcShaped hb (calSplitFresh_rcShaped (κ := κ) hb)
+  have hh := perStarArrow_of_rcShaped hb (calCollapseSplit_rcShaped (κ := κ) hb hc)
+  have hva : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  obtain ⟨hexL, hallL⟩ := calBracketing_left (κ := κ) ha hb hc
+  obtain ⟨hexR, -⟩ := calBracketing_right (κ := κ) hb hc
+  refine ⟨fun hMGU => ⟨?_, ?_⟩, fun E₁ E hE₁ hE => ?_, fun E₂ E hE₂ hE => ?_⟩
+  · obtain ⟨E₁, hE₁⟩ := hexL hMGU
+    obtain ⟨E, hE⟩ := ((hallL E₁ hE₁).2.2.2.1) hMGU
+    exact ⟨E₁, E, hE₁, hE⟩
+  · obtain ⟨E₂, hE₂⟩ := hexR hMGU
+    obtain ⟨E, hE⟩ := (calBracketing_rightContinuation ha hb hc E₂ hE₂).2.2.2.1 hMGU
+    exact ⟨E₂, E, hE₂, hE⟩
+  · -- the left tree
+    obtain ⟨⟨o₁, hone₁⟩, hE₁c, hrel₁, -, hallE⟩ := hallL E₁ hE₁
+    obtain ⟨⟨o, hone, -, -⟩, hEc, hrelE⟩ := hallE E hE
+    have hE₁p := perStarArrow_of_rcShaped ha hE₁c.1.toRcShaped
+    -- the star of `E₁` relates `⋆` to `a`, as `E₁` does
+    have hR₁ : ∀ {k s}, E₁ k = some s → ∀ x y,
+        StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1] s
+          (pairValues x y) ↔ x = unitTerm ∧ y = inlTerm unitTerm := fun hs x y =>
+      (starJointRel_iff_jointRel_of_unique o₁ hone₁ hs _).trans
+        ((jointRel_singleton_iff hE₁p.shape _).trans (hrel₁ x y))
+    -- the keys of `E₁`
+    obtain ⟨-, hall₁⟩ := composite_perStarArrows ha hb hb hf ⟨0, rfl⟩ hg ⟨0, rfl⟩
+    obtain ⟨-, -, pair₁, -, hsolv₁, -⟩ := hall₁ E₁ hE₁
+    have hp₁ : pair₁ o₁ = (0, 0) := by
+      obtain ⟨hk, hj⟩ :=
+        solvablePair_calConstInl_calSplitFresh.mp ((hsolv₁ _ _).mpr ⟨o₁, rfl⟩)
+      exact Prod.ext hk hj
+    -- the keys of `E`: `E₁`'s star with `h`'s first, the intermediate value `a`
+    have hsolvE : ∀ k j, SolvablePair E₁ calCollapseSplit k j ↔ k = o₁.val ∧ j = 0 := by
+      intro k j
+      rw [solvablePair_iff_intermediateValue hb hE₁p hh]
+      constructor
+      · rintro ⟨sf, sg, hsf, hsg, y, -, ⟨x, hxy⟩, z, hyz⟩
+        obtain ⟨-, rfl⟩ := (hR₁ hsf x y).mp hxy
+        have hk : (E₁ k).isSome = true := by rw [hsf]; rfl
+        refine ⟨congrArg Subtype.val (hone₁ ⟨k, hk⟩), ?_⟩
+        rcases ((starJointRel_calCollapseSplit hb hc hsg _ _).mp hyz).1 with ⟨hj, -⟩ | ⟨-, h⟩
+        · exact hj
+        · exact absurd h inlTerm_unit_ne_inrTerm_unit
+      · rintro ⟨rfl, rfl⟩
+        exact ⟨_, _, (Option.some_get o₁.property).symm, rfl, inlTerm unitTerm, hva,
+          ⟨unitTerm, (hR₁ (Option.some_get o₁.property).symm _ _).mpr ⟨rfl, rfl⟩⟩,
+          ⟨unitTerm, (starJointRel_calCollapseSplit (l := 0) hb hc rfl _ _).mpr ⟨.inl ⟨rfl, rfl⟩, rfl⟩⟩⟩
+    obtain ⟨-, hallE'⟩ := composite_perStarArrows ha hb hc hE₁p ⟨o₁.val, o₁.property⟩ hh ⟨0, rfl⟩
+    obtain ⟨-, -, pair, -, hsolv, -⟩ := hallE' E hE
+    have hp : pair o = (o₁.val, 0) := by
+      obtain ⟨hk, hj⟩ := (hsolvE _ _).mp ((hsolv _ _).mpr ⟨o, rfl⟩)
+      exact Prod.ext hk hj
+    have hEp := perStarArrow_of_rcShaped ha hEc.1.toRcShaped
+    exact ⟨hE₁c, hEc, o₁, o, pair₁, pair, hone₁, hone, hsolv₁, hsolv, hp₁, hp,
+      hR₁ (Option.some_get o₁.property).symm,
+      fun x z => (starJointRel_iff_jointRel_of_unique o hone
+        (Option.some_get o.property).symm _).trans
+          ((jointRel_singleton_iff hEp.shape _).trans (hrelE x z))⟩
+  · -- the right tree
+    obtain ⟨-, hallR⟩ := calBracketing_right (κ := κ) hb hc
+    obtain ⟨-, -, -, -, hnot, hnotm, -⟩ := hallR E₂ hE₂
+    obtain ⟨o₁, o₂, o₃, pair₂, h12, h13, h23, hcov, hsolv₂, hp₁, hp₂, hp₃, hR₁, hR₂, hR₃⟩ :=
+      calSplitFreshCollapse_keys (κ := κ) hb hc hE₂
+    obtain ⟨hE₂p, -, ⟨j, s, hs, hRs, hsolvf⟩, -, hallE⟩ :=
+      calBracketing_rightContinuation ha hb hc E₂ hE₂
+    obtain ⟨⟨o, hone⟩, hrelo, -⟩ := hallE E hE
+    -- the star `j` is `E₂`'s occurrence `o₁`, the one that admits `a`
+    have hj₁ : j = o₁.val := by
+      have hj : (E₂ j).isSome = true := by rw [hs]; rfl
+      have hsj : E₂.starAt ⟨j, hj⟩ = s := starAt_eq_of_eq_some hs
+      have ha' := (hRs (inlTerm unitTerm) unitTerm).mpr ⟨rfl, rfl⟩
+      rcases hcov ⟨j, hj⟩ with h | h | h
+      · exact congrArg Subtype.val h
+      · rw [h] at hsj
+        subst hsj
+        exact absurd ((hR₂ _ _).mp ha').1 inlTerm_unit_ne_inrTerm_unit
+      · rw [h] at hsj
+        subst hsj
+        exact absurd ((hR₃ _ _).mp ha').1 inlTerm_unit_ne_inrTerm_unit
+    subst hj₁
+    obtain ⟨-, hallF⟩ := composite_perStarArrows ha hb hc hf ⟨0, rfl⟩ hE₂p ⟨o₁.val, o₁.property⟩
+    obtain ⟨-, -, pair, -, hsolv, -⟩ := hallF E hE
+    have hp : pair o = (0, o₁.val) := by
+      obtain ⟨hk, hj⟩ := (hsolvf _ _).mp ((hsolv _ _).mpr ⟨o, rfl⟩)
+      exact Prod.ext hk hj
+    exact ⟨hnot, hnotm, o₁, o₂, o₃, o, pair₂, pair, h12, h13, h23, hcov, hone, hsolv₂, hsolv, hp₁,
+      hp₂, hp₃, hp, hR₁, hR₂, hR₃, hrelo o⟩
 
 end Bracketing
 
@@ -1489,6 +1950,47 @@ theorem calCollapse_presentations (ha : κ a = some .one) (hb : κ b = some Fixt
   obtain ⟨⟨o₀', o₁', hne, hcover, -⟩, hnot, -, hrel'⟩ := hall' E' hE'
   exact ⟨⟨⟨o₀, hone⟩, hEs⟩, ⟨⟨o₀', o₁', hne, hcover⟩, hnot⟩, fun x z =>
     (hrel x z).trans (hrel' x z).symm⟩
+
+/-- **The two presentations' composites are not `≃_c`** (calibration; ledger G1.comp; the review of
+#501, item 2: "the outputs are not EquivC: one is a member and the other is not, and membership in
+the same sequent is invariant under EquivC for universe members … This would state the actual
+failure of right-factor EquivC congruence on the larger nonfunctional-member composition domain;
+not on CaseArrow nor on #497's functional-member subdomain"): at `1 → 2 → 1`,
+- `f = calFreshOutput` is a member of `⊢ 1^⊥, 2` whose relation is not functional, `⋆` going to
+  both `a` and `b`; `g_gen` and `g_split` are case-defined arrows, and `g_gen ≃_c g_split` (D1-b);
+- with principal unifiers, both composites exist;
+- for every composite `E` of `f` then `g_gen` and every composite `E'` of `f` then `g_split`, `E`
+  is a member of `⊢ 1^⊥, 1` and `E'` is not (`calFreshCollapseGeneric_composite`,
+  `calFreshCollapseSplit_composite`), so `E` and `E'` are not `≃_c`: `≃_c` to a member is a member
+  (`arrowSequent_of_equivC`).
+So `≃_c` is not a congruence in the second factor of composition by execution on the larger domain
+of members whose relations need not be functional: the first factor `f` is such a member. This is
+not a failure on case-defined arrows, where it is a congruence (`compositionCongr_holds`), nor on
+the members with functional relations (`composite_functionalMembers`, #497): `f` is in neither. -/
+theorem calCollapse_not_equivC (ha : κ a = some .one) (hb : κ b = some Fixtures.two)
+    (hc : κ c = some .one) :
+    (arrowSequent κ a b calFreshOutput ∧
+      (¬ ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1)
+          calFreshOutput x y →
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) calFreshOutput x y' →
+          y = y') ∧
+      CaseArrow κ b c calCollapseGeneric ∧ CaseArrow κ b c calCollapseSplit ∧
+      EquivC (arrowLocation κ b c) calCollapseGeneric calCollapseSplit) ∧
+    (HMGU → (∃ E, CompositeExecution b calFreshOutput calCollapseGeneric E) ∧
+      ∃ E', CompositeExecution b calFreshOutput calCollapseSplit E') ∧
+    ∀ E E', CompositeExecution b calFreshOutput calCollapseGeneric E →
+      CompositeExecution b calFreshOutput calCollapseSplit E' →
+        arrowSequent κ a c E ∧ ¬ arrowSequent κ a c E' ∧ ¬ EquivC (arrowLocation κ a c) E E' := by
+  obtain ⟨hfac, hex, -⟩ := calCollapse_presentations (κ := κ) ha hb hc
+  obtain ⟨-, hall⟩ := calFreshCollapseGeneric_composite (κ := κ) ha hb hc
+  obtain ⟨-, hall'⟩ := calFreshCollapseSplit_composite (κ := κ) ha hb hc
+  refine ⟨⟨calFreshOutput_arrowSequent ha hb, fun h => inlTerm_unit_ne_inrTerm_unit
+      (h unitTerm _ _ ((calFreshOutput_arrowRel ha hb).mpr ⟨.unit, .inl .unit⟩)
+        ((calFreshOutput_arrowRel ha hb).mpr ⟨.unit, .inr .unit⟩)), hfac⟩, hex,
+    fun E E' hE hE' => ?_⟩
+  obtain ⟨-, -, hEm, -⟩ := hall E hE
+  obtain ⟨-, -, hE'm, -⟩ := hall' E' hE'
+  exact ⟨hEm, hE'm, fun h => hE'm (arrowSequent_of_equivC ha hc hEm h.symm)⟩
 
 end Presentation
 
