@@ -4,7 +4,123 @@ import Experiments.LocalisedStellar.CategoryData
 /-!
 # R_c⁺: the product's universal property in the bundled category of case-defined arrows
 
-(Docstring in progress.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the last item of TFb's R7 as the review of
+#511, item 6, sets it, "the product universal property in #498's bundled quotient. FinSet is an
+independent reference, not a substitute for operational pairing", and as the review of #507, §6,
+does: "the product UP for the bundled case-defined category (#498), with actual execution
+existence". In #498's bundled category of case-defined arrows up to `≃_c`
+(`CaseTyped.ArrowCategory`: `CaseHom`, `CaseHom.id`, `CaseHom.comp`), read as
+`LocalisedStellar.CategoryData`, `B × C` with the projections' classes is a product: the pairing
+by execution (`CaseTyped.ProductPairing`) gives the factorisation, β its equations and η its
+uniqueness. `HMGU` is an explicit argument of composition and of pairing, the existence of
+their executions.
+
+**What it proves.**
+- *The projections' classes* (`CaseArrowRep.fst`, `CaseArrowRep.snd`, `CaseHom.fst`,
+  `CaseHom.snd`): `π₁` and `π₂` at the arrows' placement (`projArrow`), case-defined
+  (`caseArrow_projArrow_false`, `caseArrow_projArrow_true`).
+- *Pairing on the classes* (`CaseHom.pair`): the class of a pairing execution of two
+  representatives, chosen under `HMGU` (`CaseArrowRep.pair`, `CaseArrowRep.pair_spec`, from
+  `exists_pairingExecution`), well defined by witness independence (`pairing_congr_arrowTyping`).
+  Every actual pairing execution of any representatives, for every `f × g`, computes it
+  (`CaseHom.pair_ofRep`).
+- *β and η as equations of classes*: `π₁ ∘ ⟨f, g⟩ = f` and `π₂ ∘ ⟨f, g⟩ = g` (`CaseHom.pair_fst`,
+  `CaseHom.pair_snd`, from `pairing_beta`), `⟨π₁ ∘ h, π₂ ∘ h⟩ = h` (`CaseHom.pair_eta`, from
+  `pairing_eta`), and so uniqueness: a class `h` with `π₁ ∘ h = f` and `π₂ ∘ h = g` is `⟨f, g⟩`
+  (`CaseHom.eq_pair`).
+- *The bundled category as category data* (`caseArrowCategory`): the generated types as objects,
+  the classes `CaseHom` as arrows, `CaseHom.id` as identities, and `comp g f` as #498's
+  `CaseHom.comp hMGU f g`, with #498's laws (`CaseHom.id_comp`, `CaseHom.comp_id`,
+  `CaseHom.comp_assoc`).
+- *The universal property* (`caseArrowCategory_isProd`): for generated types `B` and `C`, `B × C`
+  with `[π₁]` and `[π₂]` is a product relative to every object (`LocalisedStellar.CategoryData`'s
+  `IsProd` with every object a test object): every pair of arrows `f : Z → B` and `g : Z → C`
+  factors through the projections as `⟨f, g⟩` (`CaseHom.pair_fst`, `CaseHom.pair_snd`), uniquely
+  (`CaseHom.eq_pair`). So the bundled category has binary products.
+- *The independent check, through FinSet* (`caseArrowCategory_isProd_of_toFun`): the same
+  property, derived without the pairing by execution, from FinSet's cartesian product through
+  #498's comparison of hom-types with functions of values. The comparison keeps composition
+  (`CaseHom.toFun_comp`), is faithful (`CaseHom.toFun_injective`) and full
+  (`CaseHom.toFun_surjective`); `V_{B × C}` is the cartesian product `V_B × V_C` (`valuePair`,
+  `valuePair_bijective`), and the projections go to the cartesian projections
+  (`CaseHom.toFun_fst`, `CaseHom.toFun_snd`, `CaseHom.valuePair_toFun_fst_snd`). The factorisation
+  it finds is the class whose function is `x ↦ pair(f x, g x)`, which is the pairing by
+  execution's (`CaseHom.toFun_pair`): the two derivations agree.
+
+**Source contract.** The #58 records by comment id, cited by the plan's labels (§0).
+- TFb's record 7230026267, §2, ll. 57–58: "The universal properties: product, coproduct, terminal
+  1. Existence is by membership, and uniqueness by separation." Here existence is by the pairing,
+  a case-defined arrow, so a member (`pairing_caseArrow_arrowTyping`), and uniqueness by η, which
+  compares relations through D1-b, a separation theorem (`equivC_iff_arrowRel_arrowTyping`).
+- TFb's record 7230026267, §3, l. 103: "with FinSet as an oracle only", as
+  `CaseTyped.ArrowCategory` cites it; the check through FinSet is not the proof.
+- The DT/GC record 7236434619, §2, ll. 85–86: among members under GC's `Ex_sl`, "× is monoidal,
+  not a product", while "The comonoid morphisms are exactly the functions, and they form
+  M_c^gen": the arrows here are those functions' classes.
+- The reviews of #511, item 6, and of #507, §6, quoted above; the review of #498, item 1, for the
+  bundled interface, as `CaseTyped.ArrowCategory` records it.
+
+**What is not claimed.**
+- An `HMGU` discharge: the category data, the pairing on classes and every equation here take
+  `HMGU` as an argument.
+- A product among members: the arrows are the classes of case-defined arrows, the functions; among
+  members, `×` is monoidal, not a product (the DT/GC record, l. 85).
+- Coproducts, the terminal object, exponentials or other limits; a monoidal or Markov-category
+  structure; anything beyond the generated types; anything unconditional or univalent.
+- That FinSet proves the property: `caseArrowCategory_isProd` rests on the pairing by execution,
+  β and η; `caseArrowCategory_isProd_of_toFun` is a second derivation, a check.
+
+**Choices made here.**
+- *The order of composition*: `LocalisedStellar.CategoryData`'s `comp g f` is `g ∘ f`, and #498's
+  `CaseHom.comp hMGU f g` reads its factors in execution order, `f` first; `caseArrowCategory`
+  swaps them, so its laws are #498's with the factors swapped.
+- *Pairing on classes is chosen*, by `Classical.choose`, as #498's composition is; the actual
+  executions stay apart from that choice, each computing the class (`CaseHom.pair_ofRep`).
+- *Test objects*: every object (`fun _ => True`), so `IsProd` is the plain binary product.
+- *The check through FinSet is a second derivation*, through the comparison's functor laws,
+  faithfulness and fullness on the hom-types, not a transport along the equivalence
+  `arrowCategoryEquivFinSet`, whose objects are syntax.
+
+**Choice.** `Classical.choice` enters through the projections' membership proofs (IC6), the chosen
+pairing (`CaseArrowRep.pair`, by `Classical.choose`), and #498's composition and comparison
+(`CaseArrowRep.comp`, `CaseArrowRep.toFun`). Its users here: `CaseArrowRep.fst`,
+`CaseArrowRep.snd`, `CaseArrowRep.pair`, `CaseArrowRep.pair_spec`, `CaseHom.fst`, `CaseHom.snd`,
+`CaseHom.pair`, `CaseHom.pair_ofRep`, `CaseHom.pair_fst`, `CaseHom.pair_snd`, `CaseHom.pair_eta`,
+`CaseHom.eq_pair`, `caseArrowCategory`, `caseArrowCategory_isProd`, `CaseHom.toFun_fst`,
+`CaseHom.toFun_snd`, `CaseHom.toFun_pair`, `CaseHom.valuePair_toFun_fst_snd` and
+`caseArrowCategory_isProd_of_toFun`. Choice-free: `valuePair` and `valuePair_bijective`.
+
+**Ledger** (plan §4). Scope: base.
+- Generated here:
+  - `CaseHom.pair_ofRep`, `CaseHom.pair_fst`, `CaseHom.pair_snd`, `CaseHom.pair_eta`,
+    `CaseHom.eq_pair` and `caseArrowCategory_isProd` (G1.comp, given S0.*, S1.syntax, S1.wire and
+    L.hMGU);
+  - `CaseHom.toFun_fst` and `CaseHom.toFun_snd` (G1.cmor, given S0.* and S1.syntax),
+    `CaseHom.toFun_pair` and `caseArrowCategory_isProd_of_toFun` (G1.cmor, given S0.*, S1.syntax,
+    S1.wire and L.hMGU), and `valuePair_bijective` (G1.cmor, given S0.sorts and S0.pres).
+- Support, proved:
+  - `CaseArrowRep.fst`, `CaseArrowRep.snd`, `CaseArrowRep.pair_spec`, `CaseHom.fst` and
+    `CaseHom.snd` (G1.comp); `CaseArrowRep.pair` (G1.comp, given L.hMGU); `CaseHom.pair` (G1.comp,
+    given S0.*, S1.syntax, S1.wire and L.hMGU); `caseArrowCategory` (G1.comp, given S0.*, S1.wire
+    and L.hMGU);
+  - `CaseHom.valuePair_toFun_fst_snd` (G1.cmor, given S0.* and S1.syntax) and `valuePair`
+    (S0.pres).
+- Supplied here: nothing.
+
+**Imports.** `CaseTyped.ProductPairing`, for the pairing and its laws (`PairingExecution`,
+`exists_pairingExecution`, `pairing_caseArrow_arrowTyping`, `pairing_congr_arrowTyping`,
+`pairing_beta`, `pairing_eta`) and the projections (`projArrow`, `caseArrow_projArrow_false`,
+`caseArrow_projArrow_true`, `arrowRel_projArrow`); through it `CaseTyped.ArrowCategory`, #498's
+bundled category (`CaseArrowRep`, `CaseHom`, `CaseHom.ofRep`, `CaseHom.id`, `CaseHom.comp`,
+`CaseArrowRep.comp_spec`, `CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`, `ValueSet`,
+`CaseHom.toFun`, `CaseArrowRep.toFun_eq_iff`, `CaseHom.toFun_comp`, `CaseHom.toFun_injective`,
+`CaseHom.toFun_surjective`), `CaseTyped.Exactness` (`isValue_prod_inv`) and
+`CaseTyped.PointBiorthogonals` (`pairTerm_inj`). `LocalisedStellar.CategoryData`, for the
+category interface and `IsProd`. Core's `Quotient` (`Quotient.lift₂`, `Quotient.inductionOn₂`,
+`Quotient.sound`) and `Function.Injective`, `Function.Surjective`. No calibration module is
+imported, and no foundation module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -18,14 +134,14 @@ variable {A B C : CaseSort genSignature.Base}
 namespace CaseArrowRep
 
 /-- **The first projection, as a representative** (support; ledger G1.comp): `π₁`, the
-case-defined arrow `[+(0)(pair(x, y)), −(1)(x)] : B × C → B` (`caseArrow_projArrow_false`). No
-choice. -/
+case-defined arrow `[+(0)(pair(x, y)), −(1)(x)] : B × C → B` (`caseArrow_projArrow_false`),
+whose proof of membership uses `Classical.choice` (IC6). -/
 def fst (B C : CaseSort genSignature.Base) : CaseArrowRep (.prod B C) B :=
   ⟨projArrow false, caseArrow_projArrow_false⟩
 
 /-- **The second projection, as a representative** (support; ledger G1.comp): `π₂`, the
-case-defined arrow `[+(0)(pair(x, y)), −(1)(y)] : B × C → C` (`caseArrow_projArrow_true`). No
-choice. -/
+case-defined arrow `[+(0)(pair(x, y)), −(1)(y)] : B × C → C` (`caseArrow_projArrow_true`),
+whose proof of membership uses `Classical.choice` (IC6). -/
 def snd (B C : CaseSort genSignature.Base) : CaseArrowRep (.prod B C) C :=
   ⟨projArrow true, caseArrow_projArrow_true⟩
 

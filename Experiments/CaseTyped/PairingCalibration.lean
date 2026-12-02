@@ -4,7 +4,84 @@ import Experiments.CaseTyped.LiteralCalibration
 /-!
 # R_c⁺: calibration of the pairing by execution
 
-(Docstring in progress.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the regression of `CaseTyped.ProductPairing`
+that R7 asks for, the smallest nontrivial pairing, with existence and counts: the review of #511,
+item 6, "construct pairing of independently supplied case-defined f,g by actual execution,
+establish compatible branch-pair occurrence correspondence"; the review of #507, §6, "with actual
+execution existence". Nothing imports it.
+
+**What it proves.**
+- *Two case-defined arrows `2 → 2`, by cases* (`calSplit`, with `calInj`): `calSplit b₀ b₁` is
+  `[+i(inl(x)), −o(calInj b₀ x)] ⊎ [+i(inr(x)), −o(calInj b₁ x)]`, the identity for `false, true`,
+  `CaseTyped.LiteralCalibration`'s `calSplitIdentity` (`calSplitIdentity_eq`), and the swap for
+  `true, false`. Each is a case-defined arrow `2 → 2` (`calSplit_caseArrow`) relating `inl(⋆)` to
+  `calInj b₀ ⋆` and `inr(⋆)` to `calInj b₁ ⋆` (`arrowRel_calSplit`); each star relates its guard's
+  value only (`starJointRel_calSplitStar`, `calSplit_star`), and a star through `inl(x)` and one
+  through `inr(x)` are not compatible (`not_pairStarRel_calSplit`). The one-star lemmas:
+  `calSplit_rayRef`, `occurs_calSplit`, `calSplit_apply`, `calSplitCtx`, `inT_calInj`,
+  `subst_calInj`, `hasVar_calInj`, `isValue_calInj` and `calSplit_star_typed`.
+- *The pairing `⟨id, swap⟩ : 2 → 2 × 2`* (`calPairing_idSwap`), of two independently supplied,
+  distinct arrows with the same guards:
+  - *existence*, under `HMGU`: an `f × g` and a pairing execution (`exists_pairingExecution`);
+  - *four occurrences of every `f × g`*, without `HMGU`: one for each ordered pair of a star of the
+    identity and a star of the swap, the four distinct and no other (`prodOf_bijection`), the
+    crossed pairs included;
+  - *two occurrences of every pairing execution*, for every `f × g`: the compatible pairs, `inl`
+    with `inl` and `inr` with `inr` (`pairing_bijection`, `not_pairStarRel_calSplit`), relating
+    `inl(⋆)` to `pair(inl(⋆), inr(⋆))` only and `inr(⋆)` to `pair(inr(⋆), inl(⋆))` only;
+  - *closure*: every pairing execution is a case-defined arrow `2 → 2 × 2` with exactly these two
+    pairs (`pairing_caseArrow_arrowTyping`).
+  It is the smallest case in which the diagonal discards pairs of `f × g` (by hand, not in Lean):
+  an arrow with one star is exhaustive with one guard, which every value of `A` meets, so all its
+  pairs are compatible; with two stars each, `A` has two values at least, as `2` has.
+
+**Source contract.**
+- The reviews of #511, item 6, and of #507, §6, quoted above.
+- The DT/GC record 7236434619, §3, ll. 98–101: `Diag` and the joint refinement are supplied. DT's
+  report, l. 58: "Diag_B∘f and (f×f)∘Diag_A are analogous, with outputs pair(t_k, t_k) and
+  pair(t_k, t̃_k)"; with `g` for the second `f`, the outputs are `pair(f x, g x)`.
+
+**What is not claimed.** Minimality among all pairings, beyond the remark above; β, η and the
+universal property on the fixture, which `CaseTyped.ProductPairing` and
+`CaseTyped.ProductUniversal` prove in general; any presentation up to `~ps`; any type beyond
+`2 → 2 × 2`.
+
+**Choices made here.**
+- *The arrows*: the splits by cases on `2 = 1 + 1` (`Fixtures.two`), with the guards `inl(x)` and
+  `inr(x)`: the identity, #511's `calSplitIdentity`, and the swap. They differ, so they are
+  independent, and each guard of one meets exactly one guard of the other.
+- *The placement*: the arrows and the pairing at `arrowTyping`, the atoms `0` and `1`; `f × g` and
+  the cut at `CaseTyped.ProductPairing`'s sites, with the cut atom `0`.
+- *Counts* are stated as lists of distinct occurrences that exhaust them, and the two occurrences'
+  relations as their stars' joint relations.
+
+**Choice.** `calSplit_caseArrow` uses `Classical.choice`, through IC6 and the determinacy
+criterion, and `calPairing_idSwap` through executions, the correspondences and closure. The others
+use none: `calInj`, `calSplit`, `calSplitIdentity_eq`, `calSplit_rayRef`, `occurs_calSplit`,
+`calSplit_apply`, `calSplitCtx`, `inT_calInj`, `subst_calInj`, `hasVar_calInj`, `isValue_calInj`,
+`calSplit_star_typed`, `arrowRel_calSplit`, `starJointRel_calSplitStar`, `calSplit_star` and
+`not_pairStarRel_calSplit`.
+
+**Ledger** (plan §4). Scope: base.
+- Calibration (G1.comp): `calPairing_idSwap` (given S0.*, S1.syntax, S1.wire and L.hMGU: it composes
+  with the supplied `Diag_A` and joint refinement, executes wired cuts and asks for `HMGU`);
+  `calSplitIdentity_eq`, `calSplit_star_typed`, `arrowRel_calSplit`, `calSplit_caseArrow`,
+  `starJointRel_calSplitStar`, `calSplit_star` and `not_pairStarRel_calSplit` (given S0.*); the
+  data `calInj`, `calSplit` and `calSplitCtx`.
+- Support, proved: `calSplit_rayRef`, `occurs_calSplit` and `calSplit_apply` (S0.sequent),
+  `inT_calInj` (S0.universe), `subst_calInj` and `hasVar_calInj` (L.encoding), and `isValue_calInj`
+  (S0.pres).
+- Supplied here: nothing. Generated here: nothing.
+
+**Imports.** `CaseTyped.ProductPairing`, for the pairing (`ProdOf`, `PairingExecution`,
+`PairStarRel`, `exists_pairingExecution`, `prodOf_bijection`, `pairing_bijection`,
+`pairing_caseArrow_arrowTyping`); through it `CaseTyped.ArrowCategory` (`arrowTyping`),
+`CaseTyped.LiteralCopyLaw` (`determinate_iff_outputs`) and the foundation (`Fixtures.stars`,
+`Fixtures.two`, `rcShaped_of_arrowShape`, `arrowSequent_iff_exhaustiveAt`,
+`exhaustiveAt_iff_arrowRel`). `CaseTyped.LiteralCalibration`, for `calSplitIdentity` and
+`not_unifiable_inl_inr`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -316,8 +393,8 @@ theorem starJointRel_calSplitStar (c b : Bool) (v : Nat → Term signature) :
       | ⟨n + 2, h⟩, _ => exact absurd h (by simp [listStar])
 
 /-- **The stars of a split, read through `calInj`** (calibration; ledger G1.comp): the star `k` of
-`calSplit b₀ b₁` is `[+i(calInj c x), −o(calInj b x)]` with `c` for `k = 1` and `b` its
-branch's output. -/
+`calSplit b₀ b₁` is `[+i(calInj c x), −o(calInj b x)]`, with `c = false` and `b = b₀` for
+`k = 0`, and `c = true` and `b = b₁` for `k = 1`. -/
 theorem calSplit_star {b₀ b₁ : Bool} {k : Nat} {s : RawStar signature}
     (h : calSplit b₀ b₁ k = some s) :
     (k = 0 ∧ s = listStar [LocalisedStellar.siteRay true (rootSite 0) (calInj false X),

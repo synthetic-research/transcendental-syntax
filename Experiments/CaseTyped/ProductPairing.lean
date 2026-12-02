@@ -6,7 +6,209 @@ import Experiments.CaseTyped.Exactness
 /-!
 # R_c⁺: pairing by execution, and the laws of the product (TFb's R7)
 
-(Docstring in progress.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is TFb's R7 as the review of #511, item 6, sets
+it: "construct pairing of independently supplied case-defined f,g by actual execution, establish
+compatible branch-pair occurrence correspondence, closure, witness independence, β/η and the
+product universal property in #498's bundled quotient"; the universal property is
+`CaseTyped.ProductUniversal`'s. The pairing `⟨f, g⟩ : A → B × C` of two case-defined arrows
+`f : A → B` and `g : A → C`, supplied independently, is an actual execution of supplied syntax:
+the copy `Diag_A`, then `f × g`, the joint refinement of the executed `f ∘ π₁` and `g ∘ π₂`. Every
+result about executions holds for every execution, whatever its representatives, principal
+unifiers and solutions; existence is under explicit `HMGU`, in statements of its own.
+
+**What it proves.**
+- *`f × g`, supplied* (`ProdOf`): an execution `G₁` of `f ∘ π₁`, one `G₂` of `g ∘ π₂`, and a joint
+  refinement of the two, as `ProdTwice` is for `f × f` (`prodOf_self_iff`). For R_c-shaped
+  `f : A → B` and `g : A → C` with a star each, an `f × g` exists under `HMGU` (`exists_prodOf`),
+  and every one has the shape of an arrow from `(5, [])` to `(1, [])`, is typed at
+  `{(5, []) : A × A, (1, []) : B × C}` (`prodOfLoc`) with finite support, has disjoint guards, and
+  relates `pair(c, d)` to `pair(e₁, e₂)` exactly when `(c, e₁) ∈ R_f` and `(d, e₂) ∈ R_g`
+  (`prodOf_execution`). Its occurrences are in bijection with all the ordered pairs of a star of
+  `f` and a star of `g`, each occurrence's relation the pair's independent product
+  (`prodOf_bijection`, `ProdStarRel`): #511's `prodTwice_bijection`, for two arrows. Under it, the
+  joint refinement of two operands of their own locations and sorts, with the output sort
+  `τ₁ × τ₂` (`jointStar_typed_of_ctx_two`, `starJointRel_jointStar_iff_two`,
+  `jointRefinement_star_two`, `jointRefinement_jointRel_iff_two`, `jointRefinement_universe_two`):
+  `CaseTyped.ProductExecutions`' lemmas for one location, with two.
+- *The pairing, by execution* (`PairingExecution`): `E` is an execution of the cut of the supplied
+  `Diag_A`, `[+(0)(x), −(4)(pair(x, x))]`, against an `f × g`, wired from `(4, [])` to `(5, [])`;
+  the cut's atom is immaterial (`pairingExecution_cutAtom`). The cut is
+  `CaseTyped.ProductExecutions`' `diagInCut`, with the output at `(1, [])` of any sort: a sorted
+  hub chain (`pairingCutChain`, `pairingCutSorted`, `jointShape_typed_pairingCut`) whose classes
+  have the shape of an arrow (`pairingCut_starShape`) and relate `x` to `w` exactly when `x` is a
+  value of `A` and `(pair(x, x), w)` is a tuple of their star of `F`
+  (`pairingCut_starJointRel_iff`). It has an execution under `HMGU`
+  (`pairingCut_exists_execution`); every execution is keyed, star by star, by the stars of `F`
+  whose guard meets the diagonal (`pairingCut_execution_keys`), and is a typed,
+  finite arrow with disjoint guards whose relation is `F`'s on the diagonal
+  (`pairingCut_execution`).
+- *Existence*, under `HMGU`: an `f × g`, and, for every `f × g`, an execution of its cut against
+  `Diag_A`, so a pairing execution (`pairing_exists_execution`; at the fixed typing,
+  `exists_pairingExecution`). `HMGU` enters in these statements only.
+- *Every pairing execution* is an arrow from `(0, [])` to `(1, [])`, typed at the arrows' location
+  of `⊢ A^⊥, B × C` with finite support, with disjoint guards, relating `x` to `pair(e₁, e₂)`
+  exactly when `(x, e₁) ∈ R_f` and `(x, e₂) ∈ R_g` (`pairing_execution`).
+- *The compatible branch-pair occurrence correspondence* (`pairing_bijection`): for every `f × g`
+  and every execution of its cut against `Diag_A`, a bijection of the execution's occurrences with
+  the ordered pairs `(k, l)` of a star of `f` and a star of `g` that are compatible, their joint
+  relation `PairStarRel` having a tuple: their guards meet at a closed value of `A`. Each
+  occurrence's relation is its pair's joint relation, and its pair is the only one with that
+  relation. The pairs of `f × g` that are not compatible have no occurrence: the diagonal keeps the
+  compatible ones only.
+- *Closure* (at `genSignature`). For R_c-shaped members `f` and `g`, every pairing execution is an
+  R_c-shaped member of `⊢ A^⊥, B × C` with the relation above (`pairing_rcShaped_member`). For
+  case-defined `f` and `g` it is itself a case-defined arrow, with relation
+  `{(x, pair(f x, g x))}` (`pairing_caseArrow`): literally determinate, not only `≃_c` to a
+  determinate arrow, so #492's `freshNormal` is not needed. Determinacy is read star by star: the
+  output's variables of each star lie in its input (`OutputVarsInInput`, kept by variants,
+  `OutputVarsInInput.variant`), from the stars of `f` and `g` through the lines of the projections'
+  cuts (`HubChain.Line.outputVarsInInput`, `projCut_outputVarsInInput`), the joint refinement
+  (`outputVarsInInput_jointStar`, `prodOf_outputVarsInInput`, with `hasVar_pairTerm`) and the
+  diagonal cut (`pairingCut_outputVarsInInput`); then `determinate_iff_outputs`.
+- *Witness independence* (`pairing_congr`; at the fixed typing, `pairing_congr_arrowTyping`): for
+  case-defined `f ≃_c f'` and `g ≃_c g'`, every pairing execution of `f` and `g`, for every
+  `f × g`, is `≃_c` to every pairing execution of `f'` and `g'`. With `f' = f` and `g' = g`, any
+  two pairing executions are `≃_c`. Through D1-b (`equivC_iff_arrowRel`): their relations agree.
+- *The projections* from `B × C` at the arrows' placement (`projArrow`, the supplied
+  `projFirstStar` and `projSecondStar` there, `projArrow_false`, `projArrow_true`, with
+  `projArrow_apply`, `projSort`, `projArrowCtx` and `projArrow_typed`) are case-defined arrows
+  `B × C → B` and `B × C → C` (`caseArrow_projArrow`, `caseArrow_projArrow_false`,
+  `caseArrow_projArrow_true`), relating `pair(b, c)` to `b`, and to `c` (`arrowRel_projArrow`).
+- *β, for every execution* (`pairing_beta`): for case-defined `f : A → B` and `g : A → C` at the
+  fixed typing (`arrowTyping`), every composite by execution (`CompositeExecution`) of every
+  pairing execution with `π₁` is `≃_c` to `f`, and with `π₂` to `g`.
+- *η, for every execution* (`pairing_eta`): for a case-defined `h : A → B × C`, every pairing
+  execution of any composite of `h` with `π₁` and any composite of `h` with `π₂` is `≃_c` to `h`.
+- *The laws are not vacuous* (`pairingLaws_executions`): under `HMGU`, every pairing execution has
+  composites with both projections, and `h` has composites with both and a pairing of them.
+
+**Source contract.** The #58 records by comment id, and the reports of the Gate 0 notes, cited by
+the plan's labels (§0).
+- TFb's record 7230026267, §2: ll. 57–58, "The universal properties: product, coproduct, terminal
+  1. Existence is by membership, and uniqueness by separation."; l. 59, "The constructions
+  themselves (projections, pairing, injections, copairing, !) are written down as syntax, so they
+  are supplied."; l. 63, "β by execution: π_i∘⟨f₁, f₂⟩ ≃_c f_i. This is ~ps only when f_i's guards
+  are already the common refinement."; l. 65, "η by the repaired η-ref". TFb's report, ll.
+  165–168, R7, as `CaseTyped.Execution` cites it.
+- DT's report: l. 273, "f×f is the joint refinement of the executed f∘π₁ and f∘π₂ (TFb R7), which
+  is supplied"; l. 58, "Diag_B∘f and (f×f)∘Diag_A are analogous, with outputs pair(t_k, t_k) and
+  pair(t_k, t̃_k)". The DT/GC record 7236434619: §3, ll. 98–101, "Still supplied: δ, ε and Diag,
+  written as syntax; f⅋f and the joint refinement f×f; the wiring"; §2, ll. 85–86, on members
+  under GC's `Ex_sl`: "× is monoidal, not a product: |Hom(1, 2×2)| = 15 ≠ 3²", and "The comonoid
+  morphisms are exactly the functions, and they form M_c^gen".
+- VDT's report, l. 220: "the joint refinement needs one output per star", which arrows have.
+- The review of #511, item 6, quoted above, with "FinSet is an independent reference, not a
+  substitute for operational pairing" and "No Markov-category, unrestricted raw copy/discard, or
+  higher-type claim"; the review of #507, §6: "R7 pairing β/η and the product UP for the bundled
+  case-defined category (#498), with actual execution existence. … Keep the distinction between
+  derived observational structure and supplied copying/product syntax. No HMGU discharge
+  claimed."
+
+**What is not claimed.**
+- An `HMGU` discharge. Existence is under `HMGU`, an explicit hypothesis, in `exists_prodOf`,
+  `pairingCut_exists_execution`, `pairing_exists_execution`, `exists_pairingExecution` and
+  `pairingLaws_executions` only; every other statement quantifies over the executions there are.
+- β up to `~ps`, or the pairing as one constellation: β is `≃_c` (TFb's l. 63: `~ps` only when the
+  guards are already the common refinement), and what the pairing determines is its class.
+- That `×` is a product among members. A member's relation need not be a function, and among
+  members under `Ex_sl`, `×` is monoidal, not a product (the DT/GC record, l. 85). The pairing of
+  two R_c-shaped members is a member (`pairing_rcShaped_member`), but the laws and the universal
+  property are for case-defined arrows, the functions (l. 86).
+- A monoidal or Markov-category structure: `f × g` serves the pairing here; its functoriality, the
+  monoidal coherences and copying beyond D-5's laws (`CaseTyped.ProductCopyLaw`) are not proved
+  here. Nor coproducts, the terminal object, the injections, copairing or `!`, which TFb's R7 also
+  lists.
+- Anything beyond the generated types: closure, witness independence, β and η are at
+  `genSignature`; the execution lemmas hold over any signature with a sort oracle, a sort code and
+  inhabited sorts.
+- The `⅋` form: `(f ⅋ g) ∘ δ_A` through `copyStar` puts `B` and `C` at two leaves, not `B × C` at
+  one, and is not built.
+
+**Choices made here.**
+- *The `×` form.* The brief's "the copy δ_A, then f and g on the two copies" is read through the
+  supplied `Diag_A` (`diagStar`) and the joint refinement, which put `B × C` at the one output leaf
+  `(1, [])` of `⊢ A^⊥, B × C`, where `M_c^gen`'s arrows sit; `copyStar`'s `⅋` form would put `B`
+  and `C` at two leaves.
+- *No relocation.* `f` and `g` keep their sites: the two projections' cuts, executed apart, and
+  the joint refinement's scopes keep the copies apart, as `ProdTwice` does for `f × f`. The brief's
+  "relocated" is read as that separation.
+- *The sites.* `f × g` from `(5, [])` to `(1, [])`, through the projections' hub at `(6, [])`;
+  `Diag_A`'s output at `(4, [])`, wired to `(5, [])`; the pairing from `(0, [])` to `(1, [])`, the
+  arrows' placement, as are the projections (`projArrow`) and the composites of β and η, cut at
+  the atom `1`.
+- *Compatibility is relational*: two stars are compatible when their joint relation has a tuple.
+  The correspondences are characterised by relations, each occurrence's pair the only one with its
+  relation, rather than by syntactic keys.
+- *Witness independence and η through D1-b*: both compare relations, by `equivC_iff_arrowRel` and
+  its form at the fixed typing, `equivC_iff_arrowRel_arrowTyping`; η reads `R_h`'s outputs as
+  pairs of values (`isValue_prod_inv`).
+
+**Choice.** `Classical.choice` enters through executions: `WiredCutExecution` uses it through R00's
+`freezeRay` (`CaseTyped.Execution`), and so do `ProdOf` and `PairingExecution`, which mention it;
+through the keys of executions, taken by `Classical.choose` (`HubChain.execution_keys`,
+`projCut_execution_keys`); through `CompositeExecution` (`SiteRelocation.relocate`), D1-b
+(`equivC_iff_arrowRel`) and IC6 (`arrowSequent_iff_exhaustiveAt`). Its users here: `ProdOf`,
+`prodOf_self_iff`, `PairingExecution`, `pairingExecution_cutAtom`, `jointRefinement_universe_two`,
+`pairingCutChain`, `pairingCutSorted`, `pairingCut_starShape`, `pairingCut_starJointRel_iff`,
+`pairingCut_exists_execution`, `pairingCut_execution_keys`, `pairingCut_execution`,
+`exists_prodOf`, `prodOf_execution`, `pairing_exists_execution`, `pairing_execution`,
+`pairing_bijection`, `prodOf_bijection`, `HubChain.Line.outputVarsInInput`,
+`projCut_outputVarsInInput`, `prodOf_outputVarsInInput`, `pairingCut_outputVarsInInput`,
+`pairing_rcShaped_member`, `pairing_caseArrow`, `pairing_congr`, `caseArrow_projArrow`,
+`caseArrow_projArrow_false`, `caseArrow_projArrow_true`, `pairing_caseArrow_arrowTyping`,
+`pairing_congr_arrowTyping`, `exists_pairingExecution`, `pairing_beta`, `pairing_eta` and
+`pairingLaws_executions`. Choice-free: `jointStar_typed_of_ctx_two`,
+`starJointRel_jointStar_iff_two`, `jointRefinement_star_two`, `jointRefinement_jointRel_iff_two`,
+`prodOfLoc`, `jointShape_typed_pairingCut`, `PairStarRel`, `ProdStarRel`, `hasVar_pairTerm`,
+`OutputVarsInInput`, `OutputVarsInInput.variant`, `outputVarsInInput_jointStar`, `projArrow`,
+`projArrow_false`, `projArrow_true`, `projSort`, `projArrowCtx`, `projArrow_apply`,
+`projArrow_typed` and `arrowRel_projArrow`.
+
+**Ledger** (plan §4). Scope: base. A support row's item is the first id of its docstring's tag.
+- Supplied here: `ProdOf` (S1.syntax): R7's product syntax for two arrows. The copy stays
+  `CaseTyped.Execution`'s `diagStar`, and the projections its `projFirstStar` and
+  `projSecondStar`.
+- Generated here:
+  - `pairing_rcShaped_member`, `pairing_caseArrow`, `pairing_congr`,
+    `pairing_caseArrow_arrowTyping`, `pairing_congr_arrowTyping`, `pairing_beta` and `pairing_eta`
+    (G1.comp, given S0.*, S1.syntax and S1.wire);
+  - `exists_pairingExecution` and `pairingLaws_executions` (G1.comp, given S0.*, S1.syntax, S1.wire
+    and L.hMGU);
+  - `caseArrow_projArrow` (G1.comp, given S0.* and S1.syntax).
+- Support, proved:
+  - `PairingExecution`, `pairingExecution_cutAtom`, `pairingCutChain`,
+    `pairingCut_exists_execution`, `pairingCut_execution_keys`, `pairingCut_execution`,
+    `pairing_execution`, `pairing_bijection`, `prodOf_bijection`, `projCut_outputVarsInInput` and
+    `pairingCut_outputVarsInInput` (S0.exec), and `HubChain.Line.outputVarsInInput`, on
+    `HubChain.Line`'s row (S0.exec);
+  - `starJointRel_jointStar_iff_two`, `jointRefinement_star_two`,
+    `jointRefinement_jointRel_iff_two`, `pairingCut_starShape`, `pairingCut_starJointRel_iff`,
+    `prodOf_execution`, `PairStarRel`, `ProdStarRel`, `OutputVarsInInput`,
+    `OutputVarsInInput.variant`, `outputVarsInInput_jointStar`, `prodOf_outputVarsInInput` and
+    `arrowRel_projArrow` (S0.sequent);
+  - `jointStar_typed_of_ctx_two`, `jointRefinement_universe_two`, `jointShape_typed_pairingCut`,
+    `pairingCutSorted`, `projArrowCtx` and `projArrow_typed` (S0.universe);
+  - `prodOf_self_iff`, `exists_prodOf`, `pairing_exists_execution`, `projArrow`, `projArrow_false`,
+    `projArrow_true` and `projArrow_apply` (S1.syntax);
+  - `caseArrow_projArrow_false` and `caseArrow_projArrow_true` (G1.comp);
+  - `prodOfLoc` (S0.interface), `projSort` (S0.sorts) and `hasVar_pairTerm` (L.encoding).
+
+**Imports.** `CaseTyped.ProductExecutions`, for the projections' cuts (`projCut`, `projChain`,
+`projHub`, `projCut_exists_execution`, `projCut_execution_keys`, `projCut_execution`), the joint
+refinement (`jointAt`, `exists_jointRefinement`, `jointRefinement_star`,
+`jointRefinement_universe`, `starJointRel_jointStar_iff`), the diagonal cut (`diagInCut`) and
+`upArrow_of_jointShape`, `ArrowShape.of_jointShape` and `eq_of_starJointRel_of_splits`; through it
+`CaseTyped.HubChains` (`HubChain.exists_execution`, `HubChain.execution_keys`,
+`memberUniverse_of_execution`, `upCut_supportBelow`, `splitsWellShaped_of_inputs`,
+`twoRayStar_isSome`). `CaseTyped.LiteralCopyLaw`, for `determinate_iff_outputs`.
+`CaseTyped.ArrowCategory`, for the fixed typing (`arrowTyping`, `composite_arrowTyping`,
+`exists_composite_arrowTyping`, `equivC_iff_arrowRel_arrowTyping`, `valueFunction_arrowRel`);
+through it D1-b (`equivC_iff_arrowRel`), IC6 (`arrowSequent_iff_exhaustiveAt`,
+`exhaustiveAt_iff_arrowRel`), `isValue_of_arrowRel`, `exists_occurs_of_rcShaped`,
+`rcShaped_of_arrowShape` and `pairTerm_inj`. `CaseTyped.Exactness`, for `isValue_prod_inv` and
+`isValue_pair_inv`. No calibration module is imported, and no foundation module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -32,7 +234,8 @@ def ProdOf (A : Formula) (p : StableSite) (w w' : SequentVertex) (o₁ o₂ o' :
     WiredCutExecution A w w' (projSecondStar p (.address w)) g G₂ ∧
     IsJointRefinement p o₁ o₂ o' G₁ G₂ F
 
-/-- **`f × f` is `ProdTwice`** (support; ledger S1.syntax), by definition. No choice. -/
+/-- **`f × f` is `ProdTwice`** (support; ledger S1.syntax), by definition. Its proof is `Iff.rfl`;
+`Classical.choice` enters through the executions both sides mention. -/
 theorem prodOf_self_iff {A : Formula} {p : StableSite} {w w' : SequentVertex}
     {o o' : StableSite} {f F : RawConstellation signature} :
     ProdOf A p w w' o o o' f f F ↔ ProdTwice A p w w' o o' f F :=
