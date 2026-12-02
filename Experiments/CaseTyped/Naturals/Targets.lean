@@ -20,7 +20,8 @@ an initial object; Theorem U", 7240184179 l. 74).
 1. *Conservativity, and the base theorems at N by instance.*
    - `conservativeVerdicts`, `conservativeEquivC` (G3.IC) and `conservativeArrows` (G3.PM): adding
      N, or lists over 2, changes no pair verdict, no `≃_c` and no member or case-defined arrow at
-     the generated types and R00 sites (IF report ll. 423–439; IK report ll. 443–451).
+     the generated types and R00 sites (IF report ll. 423–439; IK report ll. 443–451). All three
+     are proved, for every signature, in `CaseTyped.Naturals.Conservativity`.
    - At every type of `M_c^N`, the base's generated-type targets, each through its statement over a
      signature (`…At`), whose generated instance is the base target by `rfl`: the co-points
      `copointsNat`, the members `typeMembersNat` and IC6 `memberIffExhaustiveNat` (G3.IC); D1-a
@@ -36,7 +37,9 @@ an initial object; Theorem U", 7240184179 l. 74).
    (`Fixtures.fixtureDiagonalInClosure`) (IF report ll. 190–192, 357–361).
 3. *The split lemma, Lemma L and Result S*: `splitLemma`, `linearisation`, `separationNat` and the
    `termLemma` they rest on (G3.PM; IK report ll. 174–190, 288–297), with IF's Lemma R_N,
-   `realisableNat` (G3.IC; IF report l. 142).
+   `realisableNat` (G3.IC; IF report l. 142); and, added after the review of #506 (its P1),
+   semantic determinacy at N, `semanticDeterminacyNat` (G3.PM; DT report §1.10, ll. 320–328): a
+   functional, exhaustive, R_c-shaped arrow is `≃_c` to a case-defined arrow with its relation.
 4. *`M_c^N ≅ PM`* (G3.PM): `pmAdequacy` (IK's K2: objects, image and realisation, with PM as
    `IsPMFunction`; IK report ll. 299–304) and the arrows out of N, `arrowsOutOfNat` (IK's A2,
    ll. 192–199).
@@ -48,8 +51,10 @@ an initial object; Theorem U", 7240184179 l. 74).
 6. *The structure* (G3.PM; IK's K3 and K4.4, ll. 328–356, 380–382): `foldIsIso`,
    `isomorphicNatSums`, `notIsomorphicNat`, `productsNat`, `coproductsNat`, `terminalNat`,
    `distributiveNat`, `displayFibresEventuallyConstant`, and (S-N2)'s well-definedness,
-   `canonicalGridFormWellDefined`; and `noInitialObject` (G3.noinit).
-7. *Parity is no fold* (G3.noinit; IK's K5.1, ll. 404–412): `parityNoMember`.
+   `canonicalGridFormWellDefined`; and `noInitialObject` (G3.noinit, its first result: no initial
+   *object*, IK's K3).
+7. *Parity is no fold* (G3.noinit, its second result: no initial *algebra*, IK's K5.1,
+   ll. 404–412): `parityNoMember`.
 8. *`T_fix` and Theorem U's reduction* (G3.U): `tFixVerdict` (IK report ll. 239–243) and
    `counterMachineReduction` (VIK report ll. 162–176). Both are stated with the base's pole and
    relations alone, no notion of C1, the cyclic components; their proofs wait for C1.
@@ -94,8 +99,12 @@ P3 synthesis), the P1–P4 synthesis 7240184179 §4, and DG's and VDG's records,
   not in the base; the injections and `!` are written out in the statements, as the base's
   `compositionUnits` writes the identity. *Isomorphisms* (`IsoArrows`) quantify every composite
   and assume `HMGU`, under which composites exist (`compositionExecutionsNat`).
-- *G3.noinit* holds both IK's "no initial object" (K3, the synthesis's bullet) and "the failure of
-  initiality" (K5, IK record §2), parity being no member's relation. The algebra equation
+- *G3.noinit* holds two results, which the ledger and the docstrings tell apart (the review of #506,
+  its answer to question 2): the initial *object*, IK's K3, "no initial object" (the synthesis's
+  bullet), `noInitialObject` with `IsInitialType`, about the objects of `M_c^N` and the arrows out
+  of them; and the initial *algebra*, IK's K5, "the failure of initiality" (IK record §2),
+  `parityNoMember` with `valueA`, `valueB` and `parityGraph`, about the algebra `[z, s] : 1 + N →
+  N` and its mediating maps, parity being no member's relation. The algebra equation
   `h ∘ [z, s] ≃_c [a, not] ∘ (1 + h)` needs copairing and `1 + h` as syntax; by Result S it says
   that `R_h` is parity's graph, which `parityNoMember` refutes for every member.
 - *Theorem U's machine* is a Minsky two-counter machine with states `0, …, halt`, `0` initial and
@@ -129,9 +138,18 @@ whose selected witnesses are the fixtures; the comparisons with Pavaux, Locus So
 the regime) and F4's degenerate patterns (`ν = μ`, `μX.X`); IK's open problems, and VIK's question
 whether every verdict at `{i : N, o : N}` is decidable.
 
-**What is not claimed.** That any target or fixture holds: they are statements for review. The
-fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs will
-check. DG's Theorem D, Corollary D′ and Proposition F are P4's (`M^rec`), not P3's.
+**Proved elsewhere**, in P3's first proof wave (the review of #506's order: conservativity first),
+each docstring naming its proof: `conservativeVerdicts`, `conservativeEquivC` and
+`conservativeArrows`, for every sort signature, in `CaseTyped.Naturals.Conservativity`;
+`equivCIffRelNat`, `copyLawNat` and `copyLawExecutionsNat`, in `CaseTyped.Naturals.Instances`, by
+the base's proofs for every signature through N's sort oracle and code; and `copointsNat`,
+`typeMembersNat` and `memberIffExhaustiveNat`, in `CaseTyped.Naturals.InternalCompletenessAt`, by
+the base's proofs restated over any signature with a value of each sort; and `teruiClosedPoints`, in
+`CaseTyped.Naturals.ClosedPoints`, by IC7's proofs restated at one term.
+
+**What is not claimed.** That any other target or fixture holds: they are statements for review.
+The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
+will check. DG's Theorem D, Corollary D′ and Proposition F are P4's (`M^rec`), not P3's.
 
 **Choice.** No definition here chooses anything. Thirty-five declarations depend on
 `Classical.choice` through the base definitions they mention: `WiredCutExecution` (R00's
@@ -143,15 +161,18 @@ their `rfl` instances and their N-targets; `IsoArrows`, `foldIsIso`, `isomorphic
 `notIsomorphicNat`, `distributiveNat`, `productsNat` and `coproductsNat`; and
 `Fixtures.fixtureFreshThenPred`. The others use at most `propext` and `Quot.sound`.
 
-**Ledger** (plan §4). Scope: naturals. Targets (kind target, lean target): items 1–8 and 10 above,
-under G3.Kleene, G3.IC, G3.exact, G3.PM, G3.noinit and G3.U, each with the supplied ids it rests on
-(S0.*, S1.*, L.hMGU, S3.N, S3.grid, S3.phi). Support: the statements over a signature (`…At`), the
-lifts of the generated types (`liftGenSort`, `liftGenLocation`, `liftGenAtoms`) and the
-conservativity shapes, `IsPMFunction`, `CoversValue`, `spine`, `listGenericSeed`, `IsoArrows`,
-`IsInitialType`, `HasAtLeast`, `valueA`, `valueB`, `parityGraph`, `tFixTest`, `HasClosedWalk`, VIK's
-machine and its encoding, and `IsPMTranspose`, `IsPMExponential` and `HasPMExponential`; the twelve
-`rfl` instances are proved. Calibrations: the fixtures and their data. Supplied here: nothing.
-Generated here: nothing.
+**Ledger** (plan §4). Scope: naturals. Targets (kind target; lean target, or proved for those listed
+under "Proved elsewhere"): items 1–8 and 10 above, and `semanticDeterminacyNat`, under G3.Kleene,
+G3.IC, G3.exact, G3.PM, G3.noinit and G3.U, each with the supplied ids it rests on (S0.*, S1.*,
+L.hMGU, S3.N, S3.grid, S3.phi). G3.noinit's two results are told apart: the initial object (IK's
+K3), `noInitialObject` with its support `IsInitialType`, and the initial algebra (IK's K5),
+`parityNoMember` with its support `valueA`, `valueB` and `parityGraph`. Support: the statements
+over a signature (`…At`), the lifts of the generated types (`liftGenSort`, `liftGenLocation`,
+`liftGenAtoms`) and the conservativity shapes, `IsPMFunction`, `CoversValue`, `spine`,
+`listGenericSeed`, `IsoArrows`, `IsInitialType`, `HasAtLeast`, `valueA`, `valueB`, `parityGraph`,
+`tFixTest`, `HasClosedWalk`, VIK's machine and its encoding, and `IsPMTranspose`,
+`IsPMExponential` and `HasPMExponential`; the twelve `rfl` instances are proved. Calibrations: the
+fixtures and their data. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Naturals.Grid` (S3.grid) and `CaseTyped.Naturals.Formation` (S3.phi), and
 through them `CaseTyped.Naturals.Sorts` (S3.N); `CaseTyped.Targets`, the base's targets (for their
@@ -208,7 +229,8 @@ def ConservativeArrows (S : SortSignature) : Prop :=
     (arrowSequent (liftGenAtoms S κ) a b f ↔ arrowSequent κ a b f) ∧
       (CaseArrow (liftGenAtoms S κ) a b f ↔ CaseArrow κ a b f)
 
-/-- **Conservativity, the verdicts** (target; ledger G3.IC; IF report §1.11, ll. 423–426: "With
+/-- **Conservativity, the verdicts** (target, proved in `CaseTyped.Naturals.Conservativity`:
+`conservativeVerdicts_holds`; ledger G3.IC; IF report §1.11, ll. 423–426: "With
 sorted constructors, a typed constellation at finite-type or R00 sites contains no N- or
 L2-position … So verdicts and ≃_c on the finite types are unchanged"; IK report §1.9, ll. 443–444;
 VIF report §1.8, ll. 241–244; VIK report l. 40 and ll. 230–231): adding N, or lists over 2, to the
@@ -219,14 +241,16 @@ unlike conservativity over R00 (plan §1.2 (f)), no fragment of the payloads nee
 def conservativeVerdicts : Prop :=
   ConservativeVerdicts natSignature ∧ ConservativeVerdicts listTwoSignature
 
-/-- **Conservativity, `≃_c`** (target; ledger G3.IC; IF report l. 106 and ll. 425–426; IK report
+/-- **Conservativity, `≃_c`** (target, proved in `CaseTyped.Naturals.Conservativity`:
+`conservativeEquivC_holds`; ledger G3.IC; IF report l. 106 and ll. 425–426; IK report
 l. 112, "On finite types, verdicts and ≃_c are unchanged"): stated apart from the verdicts, as the
 review of #477 asks of conservativity claims ("Equality of whole orthogonals or of contextual
 equivalences is a separate claim"). -/
 def conservativeEquivC : Prop :=
   ConservativeEquivC natSignature ∧ ConservativeEquivC listTwoSignature
 
-/-- **Conservativity, the arrows** (target; ledger G3.PM; IK report §1.9, l. 445: "M_c^gen is the
+/-- **Conservativity, the arrows** (target, proved in `CaseTyped.Naturals.Conservativity`:
+`conservativeArrows_holds`; ledger G3.PM; IK report §1.9, l. 445: "M_c^gen is the
 full subcategory of M_c^N on the finite types, with the same hom-sets, ≃_c and composition. So
 M_c^gen ≃ FinSet_{≠∅} is unchanged"; IF report l. 426; VIK report l. 40): the members of `⊢ A^⊥, B`
 and the case-defined arrows between generated types are the same in both signatures. With
@@ -259,7 +283,8 @@ def copointsAt (S : SortSignature) : Prop :=
 /-- (support; ledger G3.IC) `copoints` is `copointsAt` at the generated types. -/
 theorem copoints_eq_copointsAt : copoints = copointsAt genSignature := rfl
 
-/-- **IC2 at N, the co-points** (target; ledger G3.IC; IK report §1.0, l. 137, at every type of
+/-- **IC2 at N, the co-points** (target, proved in `CaseTyped.Naturals.InternalCompletenessAt`:
+`copointsNat_holds`; ledger G3.IC; IK report §1.0, l. 137, at every type of
 `M_c^N`: "The co-points are ∅, the total consumers and the exhaustive disjoint splits. A blank star
 is impossible, because every guard has a closed instance"; IF report l. 82–83 and §1.2, ll.
 152–154, at N: "∅ and the exhaustive splits D_m … Up to ≃_c there are two: ∅ and ε"; VIF report
@@ -278,14 +303,17 @@ def typeMembersAt (S : SortSignature) : Prop :=
 /-- (support; ledger G3.IC) `typeMembers` is `typeMembersAt` at the generated types. -/
 theorem typeMembers_eq_typeMembersAt : typeMembers = typeMembersAt genSignature := rfl
 
-/-- **IC1 and G1 at N, the members of a type** (target; ledger G3.IC; IK report §1.0, l. 138, at
+/-- **IC1 and G1 at N, the members of a type** (target, proved in
+`CaseTyped.Naturals.InternalCompletenessAt`: `typeMembersNat_holds`; ledger G3.IC; IK report §1.0,
+l. 138, at
 every type of `M_c^N`: "Bas_τ^⊥⊥ = {[−ℓ(t)] : t ∈ T_τ}"; IF report ll. 79–80 and l. 149, at N:
 "Bas_N^⊥⊥ = T_N, with the generic and partial points. Every member of every non-empty X^⊥⊥ is a
 single-star point"; IF report l. 382, at N × N, "with the correlated points"; VIF report l. 35):
 the members of `⟦τ⟧` at every type of `M_c^N` are its points `[−o(t)]`, `t ∈ T_τ`, up to pads. -/
 def typeMembersNat : Prop := typeMembersAt natSignature
 
-/-- **IF's IC5, Terui's form, at every type of `M_c^N`** (target; ledger G3.IC; IF report ll. 97–98
+/-- **IF's IC5, Terui's form, at every type of `M_c^N`** (target, proved in
+`CaseTyped.Naturals.ClosedPoints`: `teruiClosedPoints_holds`; ledger G3.IC; IF report ll. 97–98
 and §1.9, ll. 402–403: "For every set X of numerals, finite or infinite, ClosedPts(X^⊥⊥) = X …
 More generally, ClosedPts(X^⊥⊥) = ClosedPts(X), up to ≃_c, for every set of points of every sort,
 N × N included. Closed terms are linear, so the complement of {c} is realisable"; VIF report l. 37
@@ -311,7 +339,9 @@ types. -/
 theorem memberIffExhaustive_eq_memberIffExhaustiveAt :
     memberIffExhaustive = memberIffExhaustiveAt genSignature := rfl
 
-/-- **IK's A1, member iff exhaustive, at N** (target; ledger G3.IC; IK report l. 44 and §1.1,
+/-- **IK's A1, member iff exhaustive, at N** (target, proved in
+`CaseTyped.Naturals.InternalCompletenessAt`: `memberIffExhaustiveNat_holds`; ledger G3.IC; IK report
+l. 44 and §1.1,
 ll. 146–161: "For all types A and B of M_c^N, an admissible arrow is a member of ⊢ A^⊥, B iff it
 is exhaustive … No step uses the size of V_A or V_B"; VIK report l. 23; IF report l. 386 at
 N × N): IC6 at every pair of types of `M_c^N`. -/
@@ -346,10 +376,11 @@ def equivCIffRelAt (S : SortSignature) : Prop :=
 /-- (support; ledger G3.PM) `equivCIffRel` is `equivCIffRelAt` at the generated types. -/
 theorem equivCIffRel_eq_equivCIffRelAt : equivCIffRel = equivCIffRelAt genSignature := rfl
 
-/-- **DT's D1-b at N** (target; ledger G3.PM; IK report §1.3, ll. 223–227: "D1-b and D1-d. DT's
-normal form holds as stated … Lemma 0 is A_N(ii)"; VIK report l. 27 and l. 138): on non-empty
-R_c-shaped candidates between types of `M_c^N`, `≃_c` is equality of the relations. On the
-R_c-admissible arrows it is IK's Result S (`separationNat`). -/
+/-- **DT's D1-b at N** (target, proved in `CaseTyped.Naturals.Instances`: `equivCIffRelNat_holds`;
+ledger G3.PM; IK report §1.3, ll. 223–227: "D1-b and D1-d. DT's normal form holds as stated …
+Lemma 0 is A_N(ii)"; VIK report l. 27 and l. 138): on non-empty R_c-shaped candidates between types
+of `M_c^N`, `≃_c` is equality of the relations. On the R_c-admissible arrows it is IK's Result S
+(`separationNat`). -/
 def equivCIffRelNat : Prop := equivCIffRelAt natSignature
 
 /-- **D-4's statement over a signature** (support; ledger G3.PM): `copyLaw` with `S`. -/
@@ -376,9 +407,10 @@ def copyLawAt (S : SortSignature) : Prop :=
 /-- (support; ledger G3.PM) `copyLaw` is `copyLawAt` at the generated types. -/
 theorem copyLaw_eq_copyLawAt : copyLaw = copyLawAt genSignature := rfl
 
-/-- **DT's copy and discard laws at N** (target; ledger G3.PM; IK report l. 57–62 and §1.3,
-ll. 217–219: "DT's D4 equivalences hold up to ≃_c … D2 and D3: fibre sizes are ∏|V|, now possibly
-ℵ₀, and the one-value sorts are still the products of 1"; VIK report l. 27 and ll. 142–146): at
+/-- **DT's copy and discard laws at N** (target, proved in `CaseTyped.Naturals.Instances`:
+`copyLawNat_holds`; ledger G3.PM; IK report l. 57–62 and §1.3, ll. 217–219: "DT's D4 equivalences
+hold up to ≃_c … D2 and D3: fibre sizes are ∏|V|, now possibly ℵ₀, and the one-value sorts are
+still the products of 1"; VIK report l. 27 and ll. 142–146): at
 types of `M_c^N`, copy holds up to `≃_c` iff every fibre of `R_f` has at most one element, and
 discard iff `f` is exhaustive. -/
 def copyLawNat : Prop := copyLawAt natSignature
@@ -414,7 +446,8 @@ def copyLawExecutionsAt (S : SortSignature) : Prop :=
 theorem copyLawExecutions_eq_copyLawExecutionsAt :
     copyLawExecutions = copyLawExecutionsAt genSignature := rfl
 
-/-- **The copy law's executions at N exist and lie in the universe** (target; ledger G3.PM; the
+/-- **The copy law's executions at N exist and lie in the universe** (target, proved in
+`CaseTyped.Naturals.Instances`: `copyLawExecutionsNat_holds`; ledger G3.PM; the
 review of #474's rule that a law over executions comes with their existence, as `copyLawExecutions`
 for `copyLaw`; IK report §1.3, ll. 246–248, the executed copies at N): `copyLawNat` cannot hold by
 vacuity. -/
@@ -607,6 +640,48 @@ def termLemma : Prop :=
     InT natSignature Γ τ t → InT natSignature Γ τ t' →
     (∀ x, t.HasVar x ∨ t'.HasVar x → Γ x = some sortNat) →
     (∀ σ, ClosedSorted natSignature Γ σ → Term.subst σ t = Term.subst σ t') → t = t'
+
+/-! ## Semantic determinacy at N (the review of #506, its P1) -/
+
+/-- **Semantic determinacy at N: a functional, exhaustive, R_c-shaped arrow is `≃_c` to a
+case-defined arrow with its relation** (target; ledger G3.PM; the review of #506,
+issuecomment-7339544419, its P1: "explicitly state semantic determinacy normalization at N
+(functional exhaustive RcShaped → freshNormal CaseArrow, same relation and EquivC). This is
+essential for the no-member parity target, not just PM exclusion"; DT report §1.10, l. 324: "The
+admissible partner: f° = f with every one-value fresh variable replaced by its value", and l. 327,
+"Then R_{f°} = R_f, so f ≃_c f° by D1-b"; IK report §1.3, ll. 216–229, A3, "DT's D4 equivalences
+hold up to ≃_c … the one-value sorts are still the products of 1"; VIK report l. 27 and l. 138):
+between types of `M_c^N`, every R_c-shaped `f : A → B` that is exhaustive at its input and whose
+relation `R_f` has fibres of at most one element is `≃_c` to a case-defined arrow `g` with
+`R_g = R_f`.
+
+*The witness* is DT's admissible partner `f°`: in each star, the fresh output variables of a
+one-value type, the products of `1` (`N` having infinitely many values), replaced by their values.
+At the generated types the base constructs it, `freshNormal` in `CaseTyped.FreshNormalisation`, and
+proves this statement there (`equivC_caseArrow_iff`, its (⇐): `f°` R_c-admissible under the
+fresh-variable criterion, with the relation of `f`, so exhaustive and a member by IC6, and
+`≃_c` to `f` by D1-b).
+
+*Why the arrow is quantified, not named* (a reading choice). The base's `freshNormal` takes its
+output type in `genSignature` (its one-value decision `unitLike` and its fill read the generated
+types through their sort oracle), so it does not apply to a type with `N`; and `Targets` imports no
+proof module. The statement keeps what the review asks of `f°`: a case-defined arrow, the same
+relation, and `≃_c`. A proof exhibits `f°` at N.
+
+*Its uses.* `parityNoMember`: a member of `⊢ N^⊥, 2` with parity's relation would be R_c-shaped
+and exhaustive (D1-a at N, `arrowMembersRcShapedNat`), with a functional relation, so `≃_c` to a
+case-defined arrow with parity's relation, which A2 (`arrowsOutOfNat`) refutes, its relation being
+eventually constant; and `pmAdequacy`, whose image clause then covers the functional members. -/
+def semanticDeterminacyNat : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base),
+    κ a = some A → κ b = some B → ∀ f, RcShaped κ (arrowPlacement a b) f →
+      ExhaustiveAt natSignature (arrowLocation κ a b) (rootSite 0) A f →
+      (∀ x y y', ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+        ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' → y = y') →
+      ∃ g, CaseArrow κ a b g ∧
+        (∀ x y, ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y ↔
+          ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y) ∧
+        EquivC (arrowLocation κ a b) f g
 
 /-! ## Item 4: `M_c^N ≅ PM` -/
 
@@ -934,16 +1009,19 @@ def distributiveNat : Prop :=
         ∃ u w, IsValue natSignature A u ∧ IsValue natSignature C w ∧
           x = inrTerm (pairTerm u w) ∧ y = pairTerm u (inrTerm w)
 
-/-- **`I` is an initial object of `M_c^N`** (support; ledger G3.noinit): from `I` to every type, at
-every assignment of atoms, there is a case-defined arrow, and it is unique up to `≃_c`. -/
+/-- **`I` is an initial object of `M_c^N`** (support; ledger G3.noinit, the initial object, IK's
+K3): from `I` to every type, at every assignment of atoms, there is a case-defined arrow, and it is
+unique up to `≃_c`. An object, not an algebra: the initial algebra is K5's (`parityNoMember`). -/
 def IsInitialType (I : CaseSort natSignature.Base) : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (i b : Nat) (B : CaseSort natSignature.Base),
     κ i = some I → κ b = some B →
       ∃ f, CaseArrow κ i b f ∧ ∀ g, CaseArrow κ i b g → EquivC (arrowLocation κ i b) g f
 
-/-- **`M_c^N` has no initial object** (target; ledger G3.noinit; IK report l. 90: "Obstruction:
-there is no initial object"; l. 335: "Every type has a closed value, and const a ≄_c const b : I →
-2"; VIK report l. 185; the synthesis's §4, 7240184179 l. 74, "the absence of an initial object"). -/
+/-- **`M_c^N` has no initial object** (target; ledger G3.noinit, its first result, the initial
+*object*, IK's K3; IK report l. 90: "Obstruction: there is no initial object"; l. 335: "Every type
+has a closed value, and const a ≄_c const b : I → 2"; VIK report l. 185; the synthesis's §4,
+7240184179 l. 74, "the absence of an initial object"). Not the initial algebra: that `[z, s] : 1 +
+N → N` is no initial algebra is G3.noinit's second result, K5's, `parityNoMember`. -/
 def noInitialObject : Prop := ∀ I : CaseSort natSignature.Base, ¬ IsInitialType I
 
 /-- **`P` holds of at least `m` distinct terms** (support; ledger G3.PM), a fibre size in
@@ -990,19 +1068,23 @@ def canonicalGridFormWellDefined : Prop :=
 
 /-! ## Item 7: parity is no fold -/
 
-/-- **The closed value `a = inl ⋆` of `2`** (support; ledger G3.noinit; DG record 7283809000 l. 40,
-"2 := 1 + 1, whose closed values the records write a and b"). -/
+/-- **The closed value `a = inl ⋆` of `2`** (support; ledger G3.noinit, the initial algebra, IK's
+K5; DG record 7283809000 l. 40, "2 := 1 + 1, whose closed values the records write a and b"). -/
 def valueA : Term signature := inlTerm unitTerm
 
-/-- **The closed value `b = inr ⋆` of `2`** (support; ledger G3.noinit). -/
+/-- **The closed value `b = inr ⋆` of `2`** (support; ledger G3.noinit, the initial algebra, IK's
+K5). -/
 def valueB : Term signature := inrTerm unitTerm
 
-/-- **The graph of parity** `n ↦ a` for even `n`, `b` for odd `n` (support; ledger G3.noinit; IK
-report l. 103: "For (2, a, not), the mediating map would be parity"). -/
+/-- **The graph of parity** `n ↦ a` for even `n`, `b` for odd `n` (support; ledger G3.noinit, the
+initial algebra, IK's K5; IK report l. 103: "For (2, a, not), the mediating map would be
+parity"). -/
 def parityGraph (x y : Term signature) : Prop :=
   ∃ n, x = numeral n ∧ y = if n % 2 = 0 then valueA else valueB
 
-/-- **Parity is no fold: no member of `⊢ N^⊥, 2` computes it** (target; ledger G3.noinit; IK report
+/-- **Parity is no fold: no member of `⊢ N^⊥, 2` computes it** (target; ledger G3.noinit, its second
+result, the initial *algebra*, IK's K5: `[z, s] : 1 + N → N` is no initial algebra, the mediating
+map to `(2, a, not)` failing; not the initial object, which is K3's, `noInitialObject`; IK report
 §1.8, K5.1, ll. 404–407: "Suppose h ∈ M_c^N(N, 2) and h∘[z, s] ≃_c [a, not]∘(1+h). By S, h̄(0) = a
 and h̄(n+1) = not h̄(n), so h̄ is parity. But h̄ is eventually constant (A2). Contradiction"; ll.
 409–412: "The failure persists among all members, read as relations … So no member is the mediator";
@@ -1010,7 +1092,11 @@ l. 232–235, D1-c's realisation clause, false at N; VIK report l. 37 and §1.7;
 of a member of `⊢ N^⊥, 2`, R_c-admissible or not, is never parity's graph. Stated on the relation:
 the algebra equation `h ∘ [z, s] ≃_c [a, not] ∘ (1 + h)` needs the copairing and `1 + h` as syntax
 (P1's S1.syntax), which the base does not define, and by Result S (`separationNat`) it says exactly
-that `R_h` is parity's graph. -/
+that `R_h` is parity's graph. Its route for every member, not only the case-defined ones, is
+semantic determinacy at N (`semanticDeterminacyNat`, the review of #506, its P1): a member is
+R_c-shaped and exhaustive (D1-a at N, `arrowMembersRcShapedNat`), parity's graph is functional, so
+a member computing parity would be `≃_c` to a case-defined arrow computing it, whose relation A2
+(`arrowsOutOfNat`) makes eventually constant. -/
 def parityNoMember : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
     κ t = some sortTwo → ∀ h, arrowSequent κ n t h →
