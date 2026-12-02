@@ -12,9 +12,11 @@ base sort, as the review of #480 asks (§3, "Empty-sort boundary"). No definitio
 `ClosedSorted` and `InstanceSet` are as Gate 0 has them.
 
 **What it defines.**
-- `emptyBaseSignature`: one base sort, `b`, and no base constructor, so `b` is uninhabited while `1`
-  is not; and a sort oracle for it without choice (`SortOracle.emptyBase`): `SortOracle.ofData`
-  needs a value of every base sort, which this signature has not.
+- For `emptyBaseSignature`, one base sort, `b`, and no base constructor, so `b` is uninhabited while
+  `1` is not, a sort oracle without choice (`SortOracle.emptyBase`): `SortOracle.ofData` needs a
+  value of every base sort, which this signature has not. The signature was defined here, and moved
+  unchanged to `CaseTyped.Sorts`, its lowest actual owner, when `CaseTyped.EmptyTypeCalibration`
+  became its second consumer: no module may import a calibration module.
 - At `locOne = {o : 1}`, `o = (1, [])`: two sort contexts, `ctxGood`, empty, and `ctxBad`, which
   sorts `x` (name `0`) by `1` and an unused name (`1`) by the uninhabited `b`.
 - Two fixture statements, as `CaseTyped.Targets` states its fixtures, for the two calibrations that
@@ -52,28 +54,22 @@ sets to empty sorts. That the Gate 0 target `biorthogonalFormula` fails: it is s
 
 **Axioms.** No `Classical.choice`.
 
-**Ledger** (plan §4). Scope: base. Calibration: the signature, the contexts and the theorems
-(S0.sorts, S0.pres, S0.psh). Support: the oracle. Supplied here: nothing. Generated here: nothing.
+**Ledger** (plan §4). Scope: base. Calibration: the contexts and the theorems (S0.sorts, S0.pres,
+S0.psh); the signature's row moved with it to `CaseTyped.Sorts`. Support: the oracle. Supplied here:
+nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Grounding`, for F1's oracle path; `CaseTyped.Roles`, for the one-edge
-diagram, the point's universe and the Galois connection by role.
+diagram, the point's universe and the Galois connection by role. `emptyBaseSignature` comes from
+`CaseTyped.Sorts` through both.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
 
 open SourceStellar
 
-/-! ## A signature with an uninhabited base sort -/
+/-! ## A signature with an uninhabited base sort
 
-/-- **One base sort and no base constructor** (calibration; ledger S0.sorts; the review of #480,
-§3): its base sort `b` has no value. -/
-def emptyBaseSignature : SortSignature where
-  Base := Unit
-  Ctor := Empty
-  result := fun c => nomatch c
-  args := fun c => nomatch c
-  code := fun c => nomatch c
-  code_injective := fun {c} => nomatch c
+`emptyBaseSignature`, one base sort and no base constructor, is `CaseTyped.Sorts`'. -/
 
 /-- **The base sort has no value** (calibration; ledger S0.sorts). -/
 theorem emptyBase_not_inhabited : ¬ SortInhabited emptyBaseSignature (.base ()) := by

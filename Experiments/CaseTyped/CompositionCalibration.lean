@@ -28,12 +28,15 @@ execution under `HMGU`, so that no case holds by vacuity.
   (`composite_functionalMembers`), and is not determinate either, so not case-defined: a principal
   solution keeps `y` apart from `x` (`not_caseArrow_calFreshUnit_composite`).
 - *A non-functional first factor* (`calFreshTwo_composite`): `[+i(x), −o(y)]` at `1 → 2` relates
-  `⋆` to both values of `2`. Composed with `η_2`, a member too, every composite has two stars whose
-  guards unify, so it is not R_c-shaped, and not a member (D1-a): the functionality of `R_f`, which
-  `composite_execution_shaped` assumes, cannot be dropped.
+  `⋆` to both values of `2`. Composed with `η_2`, a member too, every composite has two distinct
+  stars whose guards unify, so it is not R_c-shaped, and not a member (D1-a): the functionality of
+  `R_f`, which `composite_execution_shaped` assumes, cannot be dropped. The theorem states at least
+  two such stars; exactly two, one for each solvable pair, is `calFreshTwo_two_pairs`, by the
+  argument of `calIdEtaTwo_two_pairs` (the review of #497, item 3).
 
 **Source contract.**
-- The review of #496 (the three fixtures; GC's anti-diagonal kept separate).
+- The review of #496 (the three fixtures; GC's anti-diagonal kept separate), and the review of #497,
+  item 3 (the exact count of the non-functional fixture's stars).
 - VDT's final report, claim 4e, l. 215: "DT's 'an output with only one-value fresh variables meets
   at most one guard' is false as worded: id_2's output x meets both guards of η_2. What holds, per
   closed input, suffices"; repair R6, l. 296.
@@ -62,13 +65,13 @@ the three the review names.
 
 **Choice.** Every theorem about a composite uses `Classical.choice`, through the cut union's
 relocations and `composite_functionalMembers` (IC6, D1-b): `calEtaTwo_two_occurrences`,
-`calIdEtaTwo_two_pairs`, `not_caseArrow_calFreshUnit_composite`, `calFreshUnit_composite` and
-`calFreshTwo_composite`; and so do the two membership facts, `calEtaTwo_arrowSequent` and
-`calFreshOutput_arrowSequent`, through IC6. The constellations and their shape, typing, relation
-and non-determinacy use none: `genValues_two`, `calEtaTwo`, `calFreshOutput`, `calFreshCtx`,
-`calEtaTwo_isSome`, `calEtaTwo_input`, `calEtaTwo_rcShaped`, `calFreshOutput_rayRef`,
-`calFreshStar_rayTyped`, `calFreshOutput_rcShaped`, `calFreshOutput_arrowRel` and
-`not_caseArrow_calFreshOutput`.
+`calIdEtaTwo_two_pairs`, `not_caseArrow_calFreshUnit_composite`, `calFreshUnit_composite`,
+`calFreshTwo_composite` and `calFreshTwo_two_pairs`; and so do the two membership facts,
+`calEtaTwo_arrowSequent` and `calFreshOutput_arrowSequent`, through IC6. The constellations and
+their shape, typing, relation and non-determinacy use none: `genValues_two`, `calEtaTwo`,
+`calFreshOutput`, `calFreshCtx`, `calEtaTwo_isSome`, `calEtaTwo_input`, `calEtaTwo_rcShaped`,
+`calFreshOutput_rayRef`, `calFreshStar_rayTyped`, `calFreshOutput_rcShaped`,
+`calFreshOutput_arrowRel` and `not_caseArrow_calFreshOutput`.
 
 **Ledger** (plan §4). Scope: base. Calibration: every declaration here (G1.comp). Supplied here:
 nothing. Generated here: nothing.
@@ -497,10 +500,12 @@ theorem calFreshUnit_composite (ha : κ a = some .one) :
 the review of #496, "a nonfunctional first-factor failure of shaped closure"; DT report l. 25; TFb
 report l. 379): at `1 → 2`, `[+i(x), −o(y)]` relates `⋆` to both values of `2`, so its relation is
 not functional, and it is a member, as `η_2` is. With principal unifiers their composite has an
-execution; and every composite has two stars, through each star of `η_2`
+execution; and every composite has two distinct stars, through the two stars of `η_2`
 (`calEtaTwo_two_occurrences`), whose guards, terms of `T_1`, unify, each having `⋆` among its
-instances. So no composite is R_c-shaped (`arrow_guards_apart`), and none is a member (D1-a):
-`composite_execution_shaped`'s hypothesis that `R_f` be functional cannot be dropped. -/
+instances. The statement asks for at least two such stars; there are exactly two
+(`calFreshTwo_two_pairs`). So no composite is R_c-shaped (`arrow_guards_apart`), and none is a
+member (D1-a): `composite_execution_shaped`'s hypothesis that `R_f` be functional cannot be
+dropped. -/
 theorem calFreshTwo_composite (ha : κ a = some .one) (hb : κ b = some Fixtures.two) :
     (arrowSequent κ a b calFreshOutput ∧ arrowSequent κ b b calEtaTwo ∧
       ¬ ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1)
@@ -575,6 +580,40 @@ theorem calFreshTwo_composite (ha : κ a = some .one) (hb : κ b = some Fixtures
     exact arrow_guards_apart ha hEs hne hp hp' hu
   · obtain ⟨k, k', p, p', π, π', hne, hp, hp', hu⟩ := hover E hE
     exact arrow_guards_apart ha (rcShaped_of_arrowSequent ha hb hEm) hne hp hp' hu
+
+/-- **A non-functional first factor: exactly two stars** (calibration; ledger G1.comp; the review
+of #497, item 3: "Either add the exact two-occurrence corollary via the per/uniq argument already
+used for calIdEtaTwo_two_pairs, or narrow the wording"): every composite of `[+i(x), −o(y)]` with
+`η_2`, at `1 → 2`, has exactly two stars, one for each solvable pair, as `calIdEtaTwo_two_pairs`
+counts `id_2`'s: the one star of `[+i(x), −o(y)]` with each star of `η_2`
+(`calEtaTwo_two_occurrences`), and no other (`composite_execution_stars`: an occurrence is fixed by
+its two stars). `calFreshTwo_composite` states at least two, with unifiable guards; this is the
+count. -/
+theorem calFreshTwo_two_pairs (ha : κ a = some .one) (hb : κ b = some Fixtures.two) :
+    ∀ E, CompositeExecution b calFreshOutput calEtaTwo E →
+      ∃ o₀ o₁ : E.Occurrence, o₀ ≠ o₁ ∧ ∀ o, o = o₀ ∨ o = o₁ := by
+  rintro E ⟨σ₀, σ₁, hσ, hE⟩
+  have hfs := calFreshOutput_rcShaped (κ := κ) ha hb
+  have hgs := calEtaTwo_rcShaped (κ := κ) hb hb
+  have hfne : ∃ k, (calFreshOutput k).isSome = true := ⟨0, rfl⟩
+  have hgne : ∃ j, (calEtaTwo j).isSome = true := ⟨0, rfl⟩
+  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := id hE
+  obtain ⟨o₀, o₁, v₀, w₀, v₁, w₁, hv₀, hw₀, hv₁, hw₁, hne⟩ :=
+    calEtaTwo_two_occurrences hσ ha hb hfs rfl (fun q t h => by
+      rcases (calFreshOutput_rayRef h).2 with ⟨-, he⟩ | ⟨-, he⟩
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+      · exact ⟨1, (LocalisedStellar.siteRay_inj he).2.2⟩) hcs hcov
+  obtain ⟨per, uniq⟩ := composite_execution_stars hσ ha hfs hfne hb hgs hgne hb hcs hiso hvar
+  refine ⟨o₀, o₁, hne, fun o => ?_⟩
+  obtain ⟨k, j, sf, sg, v, w, hsf, hsg, hv, hw, -, -⟩ := per o
+  obtain rfl : k = 0 := by
+    obtain ⟨c, hc, -⟩ := groundSplit_eq_some.mp hsf
+    match k, hc with
+    | 0, _ => rfl
+    | k + 1, hc => simp at hc
+  rcases calEtaTwo_isSome (j := j) (by rw [hsg]; rfl) with rfl | rfl
+  · exact .inl (uniq o o₀ 0 0 v w v₀ w₀ hv hw hv₀ hw₀)
+  · exact .inr (uniq o o₁ 0 1 v w v₁ w₁ hv hw hv₁ hw₁)
 
 end Fixtures
 
