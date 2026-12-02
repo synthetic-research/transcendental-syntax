@@ -3835,6 +3835,7 @@ CaseTyped.diagOut_starShape	Experiments.CaseTyped.ProductExecutions	base	support
 CaseTyped.downArrow_of_rcShaped	Experiments.CaseTyped.ProductExecutions	base	support	S0.exec	-	-	proved
 CaseTyped.eq_of_starJointRel_of_splits	Experiments.CaseTyped.ProductExecutions	base	support	S0.H3c	-	-	proved
 CaseTyped.exists_arrowRel_of_occurs	Experiments.CaseTyped.ProductExecutions	base	support	S0.sequent	-	-	proved
+CaseTyped.exists_jointProjections	Experiments.CaseTyped.ProductExecutions	base	support	S1.syntax	-	-	proved
 CaseTyped.exists_jointRefinement	Experiments.CaseTyped.ProductExecutions	base	support	S1.syntax	-	-	proved
 CaseTyped.exists_prodTwice	Experiments.CaseTyped.ProductExecutions	base	support	S1.syntax	-	-	proved
 CaseTyped.guardEquation_solvable	Experiments.CaseTyped.ProductExecutions	base	support	S1.syntax	-	-	proved
@@ -3844,6 +3845,7 @@ CaseTyped.jointAt_ctx	Experiments.CaseTyped.ProductExecutions	base	support	S0.un
 CaseTyped.jointAt_eq_unscoped	Experiments.CaseTyped.ProductExecutions	base	support	S1.syntax	-	-	proved
 CaseTyped.jointAt_principal	Experiments.CaseTyped.ProductExecutions	base	support	S1.syntax	-	-	proved
 CaseTyped.jointAt_solves	Experiments.CaseTyped.ProductExecutions	base	support	S1.syntax	-	-	proved
+CaseTyped.jointProjections_execution	Experiments.CaseTyped.ProductExecutions	base	support	S0.sequent	-	-	proved
 CaseTyped.jointRefinement_jointRel_iff	Experiments.CaseTyped.ProductExecutions	base	support	S0.sequent	-	-	proved
 CaseTyped.jointRefinement_jointRel_iff_two	Experiments.CaseTyped.ProductExecutions	base	support	S0.sequent	-	-	proved
 CaseTyped.jointRefinement_star	Experiments.CaseTyped.ProductExecutions	base	support	S1.syntax	-	-	proved
