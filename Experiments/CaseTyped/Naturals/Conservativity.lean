@@ -50,7 +50,9 @@ and in pads (`NoGenCtor` keeps only the generated constructors out; #506's readi
 in both signatures alike: `R00Payload` reads no code. So the proof does not exclude them; it shows
 that both signatures type the same constellations, and that the pole reads nothing else of the
 signature. What happens where the new codes stand, at R00 positions, in pads and at generated-type
-positions, is for fixtures (the review of #506, its P2).
+positions, is pinned by `CaseTyped.Naturals.ConservativityCalibration` (the review of #506, its P2):
+an R00 payload's code is read by the verdict, a pad's is not, and a generated-type position rejects
+it, in both signatures.
 
 **What is not claimed.** Anything at a location with a site of a sort outside the generated types:
 there the signatures differ, as they should. Nothing about executions or composition, which no
