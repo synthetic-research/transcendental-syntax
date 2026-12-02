@@ -3,7 +3,149 @@ import Experiments.CaseTyped.CompositionCalibration
 /-!
 # R_c⁺: provenance in composites, a calibration (HD3d and HD3e of #58's H-track)
 
-(Module docstring: drafted at the end.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module checks in Lean two hand fixtures of the H-track's
+HD3 record (#58 comment 7327598315), as its "Next formalisation priorities", item 1, asks: "Small
+fixture of HD3d/e using actual #496 execution coverage and star relations: counts 1 vs 3, failed
+split condition, presentation-relative collapse". They are negative fixtures and regressions for
+the composition of `CaseTyped.Composition` (#496), at the generated types `1` and `2 = 1 + 1`, `a`
+and `b` being the values `inl ⋆` and `inr ⋆` of `2` (`genValues_two`).
+
+**What it proves.** Every statement about a composite is for every execution (every
+`CompositeExecution`; for the classes, every representative family that `IsExecution` admits), with
+an execution's existence under `HMGU` a separate clause, so that nothing holds by vacuity; and it
+counts actual occurrences (`E.Occurrence`), not shadows or distinct residual terms.
+- *HD3d: whether a composite is admissible depends on its bracketing.* The factors
+  `f = [+i(⋆), −o(a)]` at `1 → 2` (`calConstInl`), `g = [+i(a), −o(a)] ⊎ [+i(b), −o(v)]` at
+  `2 → 2` with `v : 2` fresh (`calSplitFresh`), and `h = [+i(a), −o(⋆)] ⊎ [+i(b), −o(⋆)]` at
+  `2 → 1` (`calCollapseSplit`) are non-empty R_c-shaped members of their sequents; `f` and `h` are
+  functional case-defined arrows, and `g` is neither functional nor determinate
+  (`calBracketing_factors`).
+  - *The left bracketing `h ∘ (g ∘ f)` stays within case-defined arrows*: every composite `E₁` of
+    `f` then `g` has one occurrence and is a case-defined arrow with relation `{(⋆, a)}`
+    (`calConstInlSplitFresh_composite`, through `composite_execution_shaped`, `f` being
+    functional), and every composite of `E₁` then `h` has one occurrence and is a case-defined
+    arrow with relation `{(⋆, ⋆)}` (`calBracketing_left`, through Lemma A).
+  - *The right bracketing's intermediate `h ∘ g`* has exactly three occurrences, through
+    `(g_a, h_a)`, `(g_b, h_a)` and `(g_b, h_b)`, and none through `(g_a, h_b)`
+    (`calSplitFreshCollapse_classes`). Two of them have the guard `b`, so it is neither R_c-shaped
+    nor a member, though it keeps the arrow shape, typing, finite support and the relation
+    `R_h ∘ R_g = V_2 × {⋆}` (`calBracketing_right`). The two bracketings agree as relations
+    (`calBracketing_relations`).
+- *HD3e: what a composite records depends on its second factor's presentation.* With
+  `f = calFreshOutput = [+i(x), −o(y)]` at `1 → 2` (`CaseTyped.CompositionCalibration`), the
+  collapses `g_gen = [+i(w), −o(⋆)]` (`calCollapseGeneric`) and `g_split = h` at `2 → 1` are
+  case-defined arrows, and `g_gen ≃_c g_split` (`calCollapse_equivC`, D1-b). Every composite of `f`
+  then `g_gen` has one occurrence and is a case-defined arrow with relation `{(⋆, ⋆)}`
+  (`calFreshCollapseGeneric_composite`). Every composite of `f` then `g_split` has exactly two
+  occurrences, one through each star of `g_split` (`calFreshCollapseSplit_classes`), whose guards
+  unify, so it is neither R_c-shaped nor a member, with the same relation
+  (`calFreshCollapseSplit_composite`). Together: `calCollapse_presentations`.
+- *General support for the composites of R_c-shaped factors*, needing neither a functional nor a
+  determinate factor: the pair of stars of each occurrence's class, the unification of its cut
+  payloads and the closed payloads that its star keeps (`composite_occurrence_class`,
+  `composite_class_eq`); the arrow shape, typing, finite support and relation `R_g ∘ R_f` of every
+  execution (`composite_execution_arrowRel`, the part of `composite_execution_shaped` that does not
+  use a functional `R_f`); `calEtaTwo_two_occurrences` generalised to any split over the values of
+  `2` and to any star of the first factor (`groundSplitTwo_two_occurrences`); a ground split's
+  guards, outputs and determinacy (`eq_guard_of_rayRef_groundSplit`,
+  `eq_output_of_rayRef_groundSplit`, `determinate_groundSplit`); and determinacy from closed outputs
+  (`determinate_of_ground_outputs`).
+
+**HD3d's raw continuation, `f` then `h ∘ g`, is not proved.** HD3d's hand claim that, for every
+composite `E₂` of `g` then `h`, `f` then `E₂` has a composite under `HMGU`, with one occurrence and
+the relation `{(⋆, ⋆)}`, needs the composition lemmas with `E₂` as the second factor, and they do
+not apply. `compositeChain`, and every lemma built on it (`composite_line`, `composite_solves_iff`,
+`composite_exists_execution`, `composite_execution_stars`, `composite_exists_occurrence`,
+`composite_starJointRel_iff`), takes `RcShaped κ (arrowPlacement b c) g` of its second factor, and
+`E₂` is not R_c-shaped (`calBracketing_right`). Their proofs read that hypothesis only through
+per-star facts: the arrow shape and the plain payloads (`arrow_rays`, `arrow_input_exists`,
+`arrow_output_exists`, `arrow_ray_unique`, through `admissibleShaped_soloBranch`), the typing
+(`arrow_typed`), the support, and a star. `E₂` has their counterparts: the arrow shape, typing,
+finite support and stars (`calBracketing_right`), every premise of the shape converse
+`rcShaped_of_arrowShape` but disjoint guards. Restating `compositeChain` and the lemmas above it
+under these per-star hypotheses would be new general theory, which is not built here. The
+relational statement holds: `calBracketing_relations`.
+
+**Source contract.**
+- HD3, #58 comment 7327598315: §HD3d, ll. 27–35 of its body (l. 29: "f:1→2 is the constant a,
+  g:2→2 has stars [ +i(a), −o(a) ] and [ +i(b), −o(v) ] for fresh v:2; h:2→1 has two CLOSED guard
+  stars [ +i(a), −o(⋆) ], [ +i(b), −o(⋆) ]"; l. 33, the right tree's three classes: "This is
+  failure of closure of an intermediate domain, NOT a proof that raw execution cannot continue";
+  l. 35: "It does not refute #496, whose associativity assumes CaseArrow"); §HD3e, ll. 37–39 (l. 39:
+  "compare two representatives of the SAME functional collapse g:2→1: g_gen=[+i(w),−o(⋆)] with
+  generic w:2, versus g_split with distinct closed guards a,b"); "Next formalisation priorities",
+  item 1, l. 45.
+- H3c/HD2e, #58 comment 7327471280, HD2e.2, l. 39: "Take f:1→2 = [+i(⋆),−o(v)] (v:2 fresh),
+  g:2→1 = [+i(w),−o(⋆)] (w:2) … There is exactly one solvable three-slot diagram class".
+- HD7, #58 comment 7328195411, §D, item 1, l. 31: "finish outstanding Lean negative fixtures".
+- The review of #497, "Next": "Then prioritize H3c/HD3–HD4 operational context and empty-fibre
+  counterexamples".
+
+**What is not claimed.**
+- Nothing on flat chains, flattening or coherence (HD3a–HD3c). HD3d's flat five-slot cut, with its
+  one compatible triple, needs HD3a's flat n-factor union, which has no definition in the
+  repository.
+- No higher cells, identities or paths, nothing about HoTT, and no reduced witness records (HD2).
+- No new execution definition, no change to `RcShaped`, `CaseArrow`, `IsExecution` or
+  `CompositeExecution`, and no target statement.
+- HD3d does not refute #496: its associativity (`compositionAssoc`) is for case-defined arrows,
+  and `g` is not one. The fixture shows that the R_c-shaped members of the arrows' sequents are not
+  closed under every bracketing of execution, not that the composition of case-defined arrows
+  fails.
+- The raw continuation `f` then `h ∘ g` (above); presentations up to `~ps`; and the composites'
+  stars beyond their guards and outputs.
+
+**Choices made here.**
+- *The typing* is `CaseTyped.CompositionCalibration`'s: any atoms `a`, `b`, `c` with `κ a = 1`,
+  `κ b = 2` and `κ c = 1`, every cut being at `b`; `c` may be `a`.
+- *The constellations are ground splits* (`groundSplit`), each guard with its output. `g`'s outputs
+  are given by the guard's head symbol (`calSplitFreshOutput`), which is decidable, so that no
+  choice enters the definition. `g`'s fresh `v` is the variable `1`, typed `2` by `calFreshCtx 2 2`;
+  `g_gen`'s guard `w` is the variable `0`, typed `2` by `calFreshCtx 2 1`.
+- *HD3e's `f` is `calFreshOutput`*, whose guard is the variable `x : 1`, where HD2e.2 writes `⋆`.
+  The counts and relations are the same; the composite with `g_split` then has guards that are
+  images of `x`, terms of `T_1` that unify, where HD3e has "duplicate closed input guards" `⋆`.
+- *An occurrence goes through a pair of stars* when its representative's class has `f`'s star `k`
+  in its first slot and `g`'s star `j` in its third, at the cut union's indices `4k` and `2j + 1`.
+  This is a property of the representative family, so the pairs are stated for every family that
+  `IsExecution` admits (`calSplitFreshCollapse_classes`, `calFreshCollapseSplit_classes`); the
+  theorems about `CompositeExecution` state what the composites' own stars show, their guards and
+  outputs.
+- *Exactly `n` occurrences* is `n` pairwise distinct occurrences that every occurrence equals.
+
+**Choice.** `Classical.choice` is used through the cut union's relocations
+(`SiteRelocation.colourMap`) and `freezeRay` by every statement about a composite:
+`composite_class_eq`, `composite_occurrence_class`, `composite_execution_arrowRel`,
+`groundSplitTwo_two_occurrences`, `calConstInlSplitFresh_composite`, `calBracketing_left`,
+`calSplitFreshCollapse_classes`, `calBracketing_right`, `calBracketing_relations`,
+`calFreshCollapseGeneric_composite`, `calFreshCollapseSplit_classes`,
+`calFreshCollapseSplit_composite` and `calCollapse_presentations`; and through IC6 and D1-b by the
+membership facts and what rests on them: `calConstInl_arrowSequent`, `calConstInl_caseArrow`,
+`calSplitFresh_arrowSequent`, `calCollapseSplit_arrowSequent`, `calCollapseSplit_caseArrow`,
+`calCollapseGeneric_arrowSequent`, `calCollapseGeneric_caseArrow`, `calCollapse_equivC` and
+`calBracketing_factors`: 22 of the 53 public declarations. The constellations, their shape, typing,
+relations and determinacy or its failure, and the general lemmas on ground splits and determinacy,
+use none.
+
+**Ledger** (plan §4). Scope: base. Calibration: the constellations and the fixture theorems
+(G1.comp). Support, proved: the general lemmas (S0.exec for the composites' classes, S0.sequent for
+the ground splits' rays and determinacy, S0.universe for the typing, S0.pres for the values of `2`,
+L.encoding for `inl ⋆ ≠ inr ⋆`). Supplied here: nothing. Generated here: nothing.
+
+**Imports.** `CaseTyped.CompositionCalibration`, a calibration module, which the brief for these
+fixtures allows (as `CaseTyped.ErasureCalibration` imports `CaseTyped.TreeCalibration`), for
+`calFreshOutput`, `calFreshCtx`, `calFreshOutput_rayRef`, `calFreshOutput_rcShaped`,
+`calFreshOutput_arrowRel` and `genValues_two`; through it `CaseTyped.Composition` (the composites:
+`compositeChain`, `composite_line`, `composite_solves_iff`, `composite_outputStar_payloads`,
+`composite_exists_occurrence`, `composite_execution_stars`, `composite_exists_execution`,
+`composite_execution_shaped`, `composite_execution`, `compositeSorted`, `composite_cover`),
+`CaseTyped.Members` (D1-a, `rcShaped_of_arrowSequent`), `CaseTyped.Realisation` (`groundSplit` and
+its lemmas), `CaseTyped.DeterminacyCriterion` (IC6 on R_c-shaped arrows, `caseArrow_functional`),
+`CaseTyped.ArrowRelations` (D1-b), `CaseTyped.ArrowPlacement` (the shape converse) and
+`CaseTyped.ChainExecutions`. It imports no other calibration module, and no proof or calibration
+module imports it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
