@@ -255,7 +255,8 @@ theorem exists_anchoredAt_of_admitsInput (hio : i ≠ o) (hcti : L.IsCaseTyped i
       · exact absurd h0 (by decide)
     · change PartnerC L _ (2 * k) pos j q at hP
       rcases partnerC_probeUnion hio hM hP with ⟨h1, -⟩ | ⟨-, -, -, π', hπ'⟩
-      · omega
+      · exfalso
+        omega
       · rw [show 2 * k / 2 = k by omega] at hπ'
         exact ⟨⟨0, Nat.one_pos⟩, true, rayPort_ext rfl (hr₂i.trans (hM.uniq hpk hπ'))⟩
   · show M.rayRef k r₂.index.val = _
@@ -386,6 +387,311 @@ theorem eq_of_isoRel_anchoredAt (hio : i ≠ o) (hM : ArrowShape i o M)
   rcases (hε.shape hio hM).2.2 (iso.vertex.forward (δ.map.endPort e (!b)).vertex) with h | h <;>
     rw [h] at hl <;> omega
 
+/-- **Every edge anchors its diagram** (support; HD4b): its one end is at the point, its other at a
+star's input ray. -/
+theorem LinkDiagram.exists_anchoredAt_of_edge (hio : i ≠ o) (hM : ArrowShape i o M)
+    (δ : PairDiagram L M (point i x)) (e : Fin δ.graph.edgeCount) : ∃ k, δ.AnchoredAt i k := by
+  rcases partnerC_probeUnion hio hM (δ.partnerC_endPort e false) with
+    ⟨h1, -, hm, π, hπ⟩ | ⟨h1, -, hn, π, hπ⟩
+  · exact ⟨δ.map.vertex (δ.map.endPort e true).vertex / 2, e, false, π, h1,
+      show δ.map.vertex (δ.map.endPort e true).vertex =
+        2 * (δ.map.vertex (δ.map.endPort e true).vertex / 2) by
+          change δ.map.vertex (δ.map.endPort e true).vertex % 2 = 0 at hm
+          omega, hπ⟩
+  · exact ⟨δ.map.vertex (δ.map.endPort e false).vertex / 2, e, true, π, h1,
+      show δ.map.vertex (δ.map.endPort e false).vertex =
+        2 * (δ.map.vertex (δ.map.endPort e false).vertex / 2) by omega, hπ⟩
+
+/-- **Against a member with a star, a saturated diagram has an edge** (support; HD4b): the vertex `0`
+holds a ray with a partner, the point's or a star's input ray. -/
+theorem LinkDiagram.edgeCount_pos_probe (hcti : L.IsCaseTyped i) (hM : ArrowShape i o M)
+    (hMT : Typed S L M) (hx : PlainTerm x) {k₀ : Nat} (hk₀ : Occurs M k₀)
+    {δ : PairDiagram L M (point i x)} (hδ : δ.Saturated) : 0 < δ.graph.edgeCount := by
+  have v₀ : Fin δ.graph.vertexCount := ⟨0, δ.connected.1⟩
+  obtain ⟨p, hp⟩ : ∃ p, HasPartner L (pairUnion M (point i x)) (δ.map.vertex v₀) p := by
+    rcases occurs_probeUnion (δ.map.vertexDefined v₀) with ⟨hev, hocc⟩ | h1
+    · obtain ⟨p, π, hp⟩ := hM.input _ hocc
+      refine ⟨p, 1, 0, ?_⟩
+      rw [show δ.map.vertex v₀ = 2 * (δ.map.vertex v₀ / 2) by omega]
+      exact partnerC_probeUnion_input hcti hx hp (plainTerm_of_typed_rayRef hMT hp)
+    · obtain ⟨p, π, hp⟩ := hM.input k₀ hk₀
+      refine ⟨0, 2 * k₀, p, ?_⟩
+      rw [h1]
+      exact (partnerC_probeUnion_input hcti hx hp (plainTerm_of_typed_rayRef hMT hp)).symm
+  obtain ⟨e, -, -⟩ := hδ ⟨v₀, p⟩ (LinkDiagram.linkable_of_hasPartner hp)
+  exact e.pos
+
+/-- **Against a member with a star, every saturated diagram is anchored** (support; HD4b): so the
+anchoring clause excludes nothing there. -/
+theorem LinkDiagram.exists_anchoredAt_of_saturated (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : PlainTerm x) {k₀ : Nat} (hk₀ : Occurs M k₀)
+    {δ : PairDiagram L M (point i x)} (hδ : δ.Saturated) : ∃ k, δ.AnchoredAt i k :=
+  δ.exists_anchoredAt_of_edge hio hM ⟨0, δ.edgeCount_pos_probe hcti hM hMT hx hk₀ hδ⟩
+
+/-- **Against a member with no star, `M ⊎ [−i(x)]` has no link** (support; HD4b): its one ray is the
+point's. -/
+theorem noLink_probe_of_empty (hM₀ : ∀ k, ¬ Occurs M k) :
+    LinkEdge (pairUnion M (point i x)) (DualC L) → False := by
+  intro d
+  obtain ⟨c, ℓ, t, u, hx', hy', -⟩ := d.link
+  have hr₁ := d.left.rayRef_eq
+  have hr₂ := d.right.rayRef_eq
+  rw [hx'] at hr₁
+  rw [hy'] at hr₂
+  rcases rayRef_probeUnion hr₁ with ⟨-, hm⟩ | ⟨-, -, he⟩
+  · exact hM₀ _ (RawConstellation.isSome_of_rayRef hm)
+  · rcases rayRef_probeUnion hr₂ with ⟨-, hm⟩ | ⟨-, -, he'⟩
+    · exact hM₀ _ (RawConstellation.isSome_of_rayRef hm)
+    · have h1 := (LocalisedStellar.siteRay_inj he).1
+      have h2 := (LocalisedStellar.siteRay_inj he').1
+      subst h1
+      cases h2
+
+/-- **The empty member: the point alone is the one diagram class, and nothing is anchored**
+(support; HD4b: "In empty M case input probe is an isolated correct saturated singleton, so the
+anchoring clause is essential: actual raw class count is 1 but matched member count is 0"): no
+star admits the input, no diagram is anchored, the one-vertex diagram of the point is correct and
+saturated, and every correct saturated diagram is isomorphic to it. -/
+theorem probe_empty (hM₀ : ∀ k, ¬ Occurs M k) :
+    (∀ k, ¬ AdmitsInput S L i M x k) ∧
+      (∀ (δ : PairDiagram L M (point i x)) k, ¬ δ.AnchoredAt i k) ∧
+      (∃ h1 : Occurs (pairUnion M (point i x)) 1,
+        (LinkDiagram.single (pairUnion M (point i x)) (DualC L) 1 h1).CorrectSaturated) ∧
+      DiagramClassCount (pairUnion M (point i x)) (DualC L) 1 := by
+  have hR := noLink_probe_of_empty (L := L) (i := i) (x := x) hM₀
+  have h1 : Occurs (pairUnion M (point i x)) 1 := occurs_pairUnion_odd (k := 0) rfl
+  refine ⟨fun k ⟨s, _, _, _, hs, _⟩ => hM₀ k (by rw [Occurs, hs]; rfl),
+    fun δ k ⟨_, _, _, _, _, hπ⟩ => hM₀ k (RawConstellation.isSome_of_rayRef hπ),
+    ⟨h1, LinkDiagram.single_correctSaturated hR 1 h1⟩,
+    fun _ => LinkDiagram.single _ _ 1 h1, fun _ => LinkDiagram.single_correctSaturated hR 1 h1,
+    fun a b _ => Fin.ext (by have := a.isLt; have := b.isLt; omega), fun δ _ => ⟨0, ?_⟩⟩
+  have hedge : Fin δ.graph.edgeCount → False := fun e => hR (δ.map.edge e)
+  have hz : δ.graph.edgeCount = 0 := by
+    rcases Nat.eq_zero_or_pos δ.graph.edgeCount with h | h
+    · exact h
+    · exact (hedge ⟨0, h⟩).elim
+  have hv : ∀ u v : Fin δ.graph.vertexCount, u = v := δ.connected.vertex_eq_of_edgeless hz
+  have hlab : ∀ v, δ.map.vertex v = 1 := fun v => by
+    rcases occurs_probeUnion (δ.map.vertexDefined v) with ⟨-, hocc⟩ | h
+    · exact (hM₀ _ hocc).elim
+    · exact h
+  exact ⟨{ vertex := { forward := fun _ => ⟨0, Nat.one_pos⟩, backward := fun _ => ⟨0, δ.connected.1⟩,
+                       leftInv := fun _ => hv _ _,
+                       rightInv := fun v => Fin.ext (by
+                         have h : v.val < 1 := v.isLt
+                         show 0 = v.val
+                         omega) },
+           edge := { forward := fun e => (hedge e).elim, backward := fun e => e.elim0,
+                     leftInv := fun e => (hedge e).elim, rightInv := fun e => e.elim0 },
+           starLabel := hlab,
+           rayLink := fun e => (hedge e).elim }⟩
+
+/-- **The anchored classes are counted by the admitting stars** (support; HD4b): for a list `ks`
+of the stars that admit `x`, each once, the correct saturated anchored diagrams have exactly `n`
+isomorphism classes iff `n` is its length. Both ways without choice: the representatives are a
+finite family (`exists_fin_family`), and injections both ways compare the counts
+(`fin_le_of_injective`). -/
+theorem classCount_anchored_iff (O : SortOracle S) (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hM : ArrowShape i o M) (hMT : Typed S L M) (hpT : Typed S L (point i x)) (hx : PlainTerm x)
+    (hxg : Term.Ground x) {ks : List Nat} (hks : ks.Nodup)
+    (hmem : ∀ k, k ∈ ks ↔ AdmitsInput S L i M x k) (n : Nat) :
+    ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k)
+      LinkDiagram.IsoRel n ↔ n = ks.length := by
+  -- every star of the list anchors a correct saturated diagram
+  have hex : ∀ m : Fin ks.length, ∃ δ : PairDiagram L M (point i x),
+      δ.CorrectSaturated ∧ δ.AnchoredAt i ks[m] := fun m => by
+    obtain ⟨δ, hδ, hδk, -⟩ := exists_anchoredAt_of_admitsInput hio hcti hM hx hxg
+      ((hmem _).mp (List.getElem_mem m.isLt))
+    exact ⟨δ, hδ, hδk⟩
+  -- the star of a correct anchored diagram is in the list
+  have hin : ∀ δ : PairDiagram L M (point i x), δ.Correct → ∀ k, δ.AnchoredAt i k →
+      ∃ m : Fin ks.length, ks[m] = k := fun δ hδ k hk => by
+    obtain ⟨m, hm, he⟩ := List.mem_iff_getElem.mp
+      ((hmem k).mpr (admitsInput_of_anchoredAt O hMT hpT hx hxg hδ hk))
+    exact ⟨⟨m, hm⟩, he⟩
+  constructor
+  · rintro ⟨rep, hP, hdist, hcov⟩
+    obtain ⟨g, hg⟩ := exists_fin_family
+        (P := fun (j : Fin n) (m : Fin ks.length) => (rep j).AnchoredAt i ks[m]) fun j => by
+      obtain ⟨k, hk⟩ := (hP j).2
+      obtain ⟨m, rfl⟩ := hin _ (hP j).1.1 k hk
+      exact ⟨m, hk⟩
+    obtain ⟨h, hh⟩ := exists_fin_family
+        (P := fun (m : Fin ks.length) (j : Fin n) => (rep j).AnchoredAt i ks[m]) fun m => by
+      obtain ⟨δ, hδ, hδk⟩ := hex m
+      obtain ⟨j, hj⟩ := hcov δ ⟨hδ, _, hδk⟩
+      obtain ⟨k', hk'⟩ := (hP j).2
+      rw [eq_of_isoRel_anchoredAt hio hM hδk hk' hj]
+      exact ⟨j, hk'⟩
+    have hginj : Function.Injective g := fun j j' hjj' =>
+      hdist j j' (isoRel_of_anchoredAt hio hM (hg j) (by rw [hjj']; exact hg j'))
+    have hhinj : Function.Injective h := fun m m' hmm' => by
+      have hk := eq_of_isoRel_anchoredAt hio hM (hh m) (by rw [hmm']; exact hh m')
+        ⟨LinkDiagram.Iso.refl _⟩
+      exact Fin.ext ((List.Nodup.getElem_inj hks).mp hk)
+    have := fin_le_of_injective g hginj
+    have := fin_le_of_injective h hhinj
+    omega
+  · rintro rfl
+    obtain ⟨rep, hrep⟩ := exists_fin_family hex
+    refine ⟨rep, fun m => ⟨(hrep m).1, _, (hrep m).2⟩, fun m m' hmm' => ?_,
+      fun δ ⟨hδ, k, hk⟩ => ?_⟩
+    · exact Fin.ext ((List.Nodup.getElem_inj hks).mp
+        (eq_of_isoRel_anchoredAt hio hM (hrep m).2 (hrep m').2 hmm'))
+    · obtain ⟨m, rfl⟩ := hin δ hδ.1 k hk
+      exact ⟨m, isoRel_of_anchoredAt hio hM hk (hrep m).2⟩
+
+/-- **Against a member with a star, every diagram class is anchored, and counted by the admitting
+stars** (support; HD4b): the raw diagram classes of `M ⊎ [−i(x)]` are the anchored ones
+(`LinkDiagram.exists_anchoredAt_of_saturated`). -/
+theorem diagramClassCount_probe_iff (O : SortOracle S) (hio : i ≠ o) (hcti : L.IsCaseTyped i)
+    (hM : ArrowShape i o M) (hMT : Typed S L M) (hpT : Typed S L (point i x)) (hx : PlainTerm x)
+    (hxg : Term.Ground x) {k₀ : Nat} (hk₀ : Occurs M k₀) {ks : List Nat} (hks : ks.Nodup)
+    (hmem : ∀ k, k ∈ ks ↔ AdmitsInput S L i M x k) (n : Nat) :
+    DiagramClassCount (pairUnion M (point i x)) (DualC L) n ↔ n = ks.length := by
+  have hP : (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated) =
+      fun δ => δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k :=
+    funext fun δ => propext ⟨fun h => ⟨h, δ.exists_anchoredAt_of_saturated hio hcti hM hMT hx hk₀
+      h.2⟩, fun h => h.1⟩
+  show ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated) LinkDiagram.IsoRel n ↔ _
+  rw [hP]
+  exact classCount_anchored_iff O hio hcti hM hMT hpT hx hxg hks hmem n
+
+/-- **HD4a's remark: anchored diagrams have one trace shadow** (support; ledger S0.psh; HD4a: "the
+alternatives at a common input have identical shadow vertex/port profiles, so duplicate matches can
+collapse into one shadow class"): two diagrams anchored at any two stars of an arrow-shaped `M` are
+shadow-equivalent, since the stars of `M` share one vertex label (`sameVertexLabel_arrow`) and their
+input rays one end label (`sameEndLabel_arrow_iff`). So the shadow count does not see how many stars
+admit the input, where the diagram classes do. -/
+theorem shadowEquiv_of_anchoredAt (hio : i ≠ o) (hcti : L.IsCaseTyped i) (hM : ArrowShape i o M)
+    {δ ε : PairDiagram L M (point i x)} {k k' : Nat} (hδ : δ.AnchoredAt i k)
+    (hε : ε.AnchoredAt i k') : ShadowEquiv L M (point i x) δ ε := by
+  obtain ⟨e, b, π, hedge, hcov, h1, h0, h2, hπ⟩ := hδ.exists_edge hio hM
+  obtain ⟨e', b', π', hedge', hcov', h1', h0', h2', hπ'⟩ := hε.exists_edge hio hM
+  have hk : Occurs M k := RawConstellation.isSome_of_rayRef hπ
+  have hk' : Occurs M k' := RawConstellation.isSome_of_rayRef hπ'
+  have h21 : ¬ δ.map.vertex (δ.map.endPort e (!b)).vertex = 1 := by rw [h2]; omega
+  have h21' : ¬ ε.map.vertex (ε.map.endPort e' (!b')).vertex = 1 := by rw [h2']; omega
+  have hlab : ∀ v, δ.map.vertex v = 1 → v = (δ.map.endPort e b).vertex := fun v hv => by
+    rcases hcov v with h | h
+    · exact h
+    · rw [h] at hv
+      exact absurd hv h21
+  have hnot : ∀ v, ¬ δ.map.vertex v = 1 → v = (δ.map.endPort e (!b)).vertex := fun v hv => by
+    rcases hcov v with h | h
+    · rw [h] at hv
+      exact absurd h1 hv
+    · exact h
+  have hlab' : ∀ v, ε.map.vertex v = 1 → v = (ε.map.endPort e' b').vertex := fun v hv => by
+    rcases hcov' v with h | h
+    · exact h
+    · rw [h] at hv
+      exact absurd hv h21'
+  have hnot' : ∀ v, ¬ ε.map.vertex v = 1 → v = (ε.map.endPort e' (!b')).vertex := fun v hv => by
+    rcases hcov' v with h | h
+    · rw [h] at hv
+      exact absurd h1' hv
+    · exact h
+  let V : IndexBijection (Fin δ.graph.vertexCount) (Fin ε.graph.vertexCount) :=
+    { forward := fun v => if δ.map.vertex v = 1 then (ε.map.endPort e' b').vertex
+        else (ε.map.endPort e' (!b')).vertex
+      backward := fun v => if ε.map.vertex v = 1 then (δ.map.endPort e b).vertex
+        else (δ.map.endPort e (!b)).vertex
+      leftInv := fun v => by
+        by_cases hv : δ.map.vertex v = 1
+        · rw [ite_eq_left hv, ite_eq_left h1']
+          exact (hlab v hv).symm
+        · rw [ite_eq_right hv, ite_eq_right h21']
+          exact (hnot v hv).symm
+      rightInv := fun v => by
+        by_cases hv : ε.map.vertex v = 1
+        · rw [ite_eq_left hv, ite_eq_left h1]
+          exact (hlab' v hv).symm
+        · rw [ite_eq_right hv, ite_eq_right h21]
+          exact (hnot' v hv).symm }
+  let E : IndexBijection (Fin δ.graph.edgeCount) (Fin ε.graph.edgeCount) :=
+    { forward := fun _ => e'
+      backward := fun _ => e
+      leftInv := fun f => (hedge f).symm
+      rightInv := fun f => (hedge' f).symm }
+  have hVu : V.forward (δ.map.endPort e b).vertex = (ε.map.endPort e' b').vertex :=
+    ite_eq_left h1
+  have hVw : V.forward (δ.map.endPort e (!b)).vertex = (ε.map.endPort e' (!b')).vertex :=
+    ite_eq_right h21
+  refine ⟨{ vertex := V, edge := E, vertexLabel := fun v lab => ?_, edgeEnds := fun f => ?_ }⟩
+  · by_cases hv : δ.map.vertex v = 1
+    · rw [hv]
+      show _ ↔ VertexLabelOf L M (point i x)
+        (ε.map.vertex (if δ.map.vertex v = 1 then _ else _)) lab
+      rw [ite_eq_left hv, h1']
+    · rw [hnot v hv, hVw, h2, h2']
+      exact sameVertexLabel_arrow hcti hM hk hk' lab
+  · obtain rfl := hedge f
+    refine ⟨b ^^ b', fun c => ?_⟩
+    have hc : c = b ∨ c = !b := by cases c <;> cases b <;> simp
+    rcases hc with rfl | rfl
+    · rw [show (c ^^ (c ^^ b')) = b' by cases c <;> cases b' <;> rfl]
+      refine ⟨hVu, fun lab => ?_⟩
+      rw [h1, h0, h1', h0']
+    · rw [show ((!b) ^^ (b ^^ b')) = !b' by cases b <;> cases b' <;> rfl]
+      refine ⟨hVw, fun lab => ?_⟩
+      rw [h2, h2']
+      exact (sameEndLabel_arrow_iff hcti hM hk hk' hπ hπ').mpr ⟨rfl, rfl⟩ lab
+
 end Probe
+
+/-! ## HD4b at a location: `A_M(x) ≅ K_M(x)` -/
+
+section Location
+
+variable {L : Location S} {i o : StableSite} {M : RawConstellation signature}
+  {x : Term signature} {A : CaseSort S.Base}
+
+/-- **The point of a value of `A` is typed at a location where `i` has the sort `A`** (support). -/
+theorem typed_point_of_caseTypedAt (hi : L.CaseTypedAt i A) {Γ : SortCtx S} (hx : InT S Γ A x) :
+    Typed S L (point i x) :=
+  (typed_point hx).mono fun ℓ hℓ => by
+    have hℓ' : ℓ = i := hℓ
+    subst hℓ'
+    exact ⟨hi.1, hi.2.trans (single_sortAt_self _ _).symm⟩
+
+/-- **HD4b's hand theorem, `A_M(x) ≅ K_M(x)`, for a raw per-star typed `M`** (generated; ledger
+G1.rel; HD4b, 7327782545): with no `H3c`, no split disjointness and no finiteness, at a closed
+value `x` of the input's sort. (1) A star that admits `x` anchors a correct saturated diagram of two
+vertices, the point and the star. (2) The star of a correct saturated anchored diagram admits `x`,
+and every diagram anchored at that star is isomorphic to it. (3) Diagrams anchored at distinct
+stars are not isomorphic. -/
+theorem anchoredInputProbe (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedAt i A)
+    (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : IsValue S A x) :
+    (∀ k, AdmitsInput S L i M x k → ∃ δ : PairDiagram L M (point i x),
+        δ.CorrectSaturated ∧ δ.AnchoredAt i k ∧ δ.graph.vertexCount = 2 ∧
+          δ.graph.edgeCount = 1) ∧
+      (∀ δ : PairDiagram L M (point i x), δ.CorrectSaturated → ∀ k, δ.AnchoredAt i k →
+        AdmitsInput S L i M x k ∧ ∀ ε : PairDiagram L M (point i x), ε.AnchoredAt i k →
+          δ.IsoRel ε) ∧
+      ∀ (δ ε : PairDiagram L M (point i x)) (k k' : Nat), δ.AnchoredAt i k → ε.AnchoredAt i k' →
+        δ.IsoRel ε → k = k' := by
+  have hcti : L.IsCaseTyped i := ⟨A, hi⟩
+  have hpT := typed_point_of_caseTypedAt hi (isValue_iff_inT_none.mp hx)
+  have hxp := InTWith.plainTerm hx
+  have hxg := ground_of_isValue hx
+  exact ⟨fun k hk => exists_anchoredAt_of_admitsInput hio hcti hM hxp hxg hk,
+    fun δ hδ k hk => ⟨admitsInput_of_anchoredAt O hMT hpT hxp hxg hδ.1 hk,
+      fun ε hε => isoRel_of_anchoredAt hio hM hk hε⟩,
+    fun δ ε k k' hk hk' h => eq_of_isoRel_anchoredAt hio hM hk hk' h⟩
+
+/-- **The count: the anchored classes are as many as the admitting stars** (generated; ledger
+G1.rel; HD4b): for a list of the stars that admit `x`, each once, `n` anchored diagram classes iff
+`n` is its length (`classCount_anchored_iff`). -/
+theorem anchoredInputProbe_count (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedAt i A)
+    (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : IsValue S A x) {ks : List Nat}
+    (hks : ks.Nodup) (hmem : ∀ k, k ∈ ks ↔ AdmitsInput S L i M x k) (n : Nat) :
+    ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k)
+      LinkDiagram.IsoRel n ↔ n = ks.length :=
+  classCount_anchored_iff O hio ⟨A, hi⟩ hM hMT
+    (typed_point_of_caseTypedAt hi (isValue_iff_inT_none.mp hx)) (InTWith.plainTerm hx)
+    (ground_of_isValue hx) hks hmem n
+
+end Location
 
 end TranscendentalSyntax.MLL.CaseTyped
