@@ -4,7 +4,93 @@ import Experiments.CaseTyped.CompositionCalibration
 /-!
 # R_c⁺: a calibration of context-relative admissibility (HD4a, HD4b, HD4d)
 
-(Docstring to come.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module is the calibration of `CaseTyped.AnchoredProbes`:
+the fixtures of the H-track's HD4 record (issuecomment-7327782545) for HD4a, HD4b and HD4d, each
+checked against the actual definitions, every claim quantified over every diagram, and each
+existence claim stated apart, so that nothing holds by vacuity.
+
+**What it proves.**
+- *HD4a: restricting the existing tests cannot express context-relative admissibility*
+  (`ctxRepeat_not_splitsWellShaped`, `ctxRepeat_equivC`, `ctxRepeat_admits`,
+  `ctxRepeat_anchoredCounts`, `ctxRepeat_oneShadow`). `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`,
+  HD3d's intermediate, issuecomment-7327598315) and `M_a = {a → ⋆, a → ⋆, b → ⋆}` (`ctxRepeatA`), at
+  `2 → 1`, ground splits with a repeated guard: neither has well-shaped splits, so each fails every
+  test and they are `≃_c`. Yet at `a = inl ⋆` star `0` of `M_b` alone admits the input, and stars
+  `0` and `1` of `M_a`; at `b = inr ⋆`, stars `1` and `2` of `M_b`, and star `2` of `M_a` alone. So
+  their anchored classes number one and two at `a`, two and one at `b`, while against each point
+  each has one trace shadow class.
+- *HD4b: branch existence, branch uniqueness and output functionality come apart*
+  (`calFreshOutput_branches`, `ctxTwiceB_branches`). The fresh output `[+i(x), −o(y)]` at `1 → 2`
+  (`calFreshOutput`) has one star that admits `⋆`, one anchored class, and two output values;
+  `[+i(b), −o(⋆)]` twice at `2 → 1` (`ctxTwiceB`) has two stars that admit `b`, two anchored
+  classes, and one output value.
+- *HD4d: two live stars whose guards overlap where the context never reaches* (`ctxOverlap_typed`,
+  `ctxOverlap_guards_unify`, `not_rcShaped_ctxOverlap`, `ctxOverlap_common_iff`,
+  `ctxAntiDiag_arrowRel`, `ctxAntiDiag_caseArrow`, `ctxAntiDiag_values_not_instanceSet`,
+  `ctxOverlap_live`). `M = {[+i(pair(a, v)), −o(⋆)], [+i(pair(u, a)), −o(⋆)]}` at `2 × 2 → 1`
+  (`ctxOverlap`) is typed, with the arrow shape star by star, but its guards unify, their common
+  instances being exactly `(a, a)`; so it is neither R_c-shaped nor a member. The anti-diagonal
+  `p : 2 → 2 × 2` (`ctxAntiDiag`), `a ↦ (a, b)` and `b ↦ (b, a)`, is a case-defined arrow, and its
+  values are the instance set of no term. At each value of `p` exactly one star of `M` admits the
+  input, each star of `M` admits a value of `p`, and `(a, a)` is none. A sub-constellation of `M`
+  that still meets every value of `p` keeps both stars, so its splits are not well-shaped, and each
+  one-star sub-constellation misses a value of `p`: deleting stars cannot repair `M`.
+
+**Source contract.**
+- The HD4 record, issuecomment-7327782545 (its body, line by line). HD4a, l. 7: "In HD3's
+  intermediate M={a→*, b→*, b→*}, even T=[−i(a)] fails … Furthermore M'={a→*, a→*, b→*} is also
+  globally ill-split. Both are EquivC at the original location (both fail every test), but their
+  behavior at a differs in multiplicity. Thus a context-relative validity notion distinguishing
+  them cannot descend to the unrestricted raw EquivC quotient". HD4b, l. 15: "a single fresh output
+  variable of sort 2 gives one input-matching branch but two output values; two duplicate closed
+  stars give two input matches but one output value". HD4d, l. 27: "A=2×2, M with guards (a,v) and
+  (u,a), each with unit output. Let p:2→A send a↦(a,b), b↦(b,a) (the existing anti-diagonal
+  function). Both branches are live; each reachable point matches exactly one, yet the guards
+  overlap at (a,a), which is unreachable. Deleting unreachable stars leaves M ill-shaped … This
+  example also shows reachability need not be a single generated term pattern, by #495's
+  anti-diagonal theorem".
+- The HD3 record, issuecomment-7327598315, HD3d (`h`'s right-associated intermediate, the shape of
+  `M_b`).
+
+**What is not claimed.** Anything about the composites of `p` then `M`, which need the per-star
+generalisation of `CaseTyped.Composition`, a later step; HD4c's `ContextOK`, HD4e's specialization
+and HD4f's comparison with labelled bundles; that the anchored counts are verdicts of tests. No
+Gate 0 definition is changed.
+
+**Choices made here.**
+- *The constellations* are written with `CaseTyped.Realisation`'s `groundSplit`; `u` and `v` in
+  HD4d are each the variable `0` of its star, of sort `2` (`ctxOverlapCtx`). The fresh output is
+  `CaseTyped.CompositionCalibration`'s `calFreshOutput`, which this module imports, as its brief
+  allows.
+- *The anti-diagonal's outputs* are `pair(c, ctxOtherTwo c)`, with `ctxOtherTwo` the other value of
+  `2`, read off the encoded head (`ctxOtherTwo_inl`, `ctxOtherTwo_inr`): terms have no decidable
+  equality to define the output by cases on the guard. It is not #495's
+  `Fixtures.fixtureAntiDiagonal`, the set of its values, which is cited only for the instance set.
+- *Stars are counted* as `calIdEtaTwo_two_pairs` counts occurrences, by their distinct indices and
+  no other, and diagram classes by `AnchoredClassCount`, never by shadows.
+- *A sub-constellation* of `M` is a constellation `N` with `N k = M k` or `N k = none` at each `k`, as
+  a branch keeps its stars (`IsBranch`).
+
+**Choice.** One theorem uses `Classical.choice`: `ctxAntiDiag_caseArrow`, through IC6's membership
+(`arrowSequent_iff_exhaustiveAt`). The relation of `p` (`ctxAntiDiag_arrowRel`), and every other
+declaration here, `ctxOverlap_live` and `ctxAntiDiag_values_not_instanceSet` included, use none.
+
+**Ledger** (plan §4). Scope: base. Calibration: the constellations and the theorems, under G1.eqc
+for HD4a and G1.rel for HD4b and HD4d, with the HD4 record. Support: the lemmas on ground splits and
+on the stars of `M`. Supplied here: nothing. Generated here: nothing.
+
+**Imports.** `CaseTyped.AnchoredProbes`, for the anchored probes (`AdmitsInput`, `AnchoredClassCount`,
+`anchoredInputProbe_count`, `shadowClassCount_probe_one`, `exists_admitsInput_of_arrowRel`,
+`exhaustiveAt_iff_admitsInput`, the no-go); `CaseTyped.CompositionCalibration`, for `calFreshOutput`
+with its typing and relation, and `genValues_two`. Through them `CaseTyped.Members` (D1-a,
+`rcShaped_of_arrowSequent`), `CaseTyped.DeterminacyCriterion` (`arrowSequent_iff_exhaustiveAt`),
+`CaseTyped.Realisation` (`groundSplit` and its lemmas, `Fixtures.fixtureAntiDiagonal_holds`) and
+`CaseTyped.PointBiorthogonals` (`genValues`, `instanceSet_value_iff`, `pairTerm_inj`). It is a
+calibration module: the brief of this step allows it to import `CaseTyped.CompositionCalibration`,
+as `CaseTyped.ErasureCalibration` imports `CaseTyped.TreeCalibration`; it imports no other
+calibration module, and no module imports it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -19,11 +105,12 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base} {dom : List (Term signature)}
   {u : Term signature → Term signature}
 
-/-- **`inl ⋆` and `inr ⋆` are distinct** (calibration). -/
+/-- **`inl ⋆` and `inr ⋆` are distinct** (support; ledger L.encoding). -/
 theorem inl_unit_ne_inr_unit : inlTerm unitTerm ≠ inrTerm unitTerm :=
   ctorTerm_ne_of_ne (GenCtor.six_le_symbol .inr) (by decide)
 
-/-- **A star of a ground split admits only instances of its guard** (calibration). -/
+/-- **A star of a ground split admits only instances of its guard** (support; ledger S0.sequent).
+-/
 theorem exists_subst_of_admitsInput_groundSplit {S : SortSignature} {L : Location S}
     {z : Term signature} {k : Nat} (h : AdmitsInput S L (rootSite 0) (groundSplit dom u) z k) :
     ∃ c θ, dom[k]? = some c ∧ Term.subst θ c = z := by
@@ -41,7 +128,7 @@ theorem exists_subst_of_admitsInput_groundSplit {S : SortSignature} {L : Locatio
   exact ⟨π, θ, hc, hθ⟩
 
 /-- **The stars of a ground split of closed guards that admit a value are its positions in the
-list** (calibration). -/
+list** (support; ledger S0.sequent). -/
 theorem admitsInput_groundSplit_iff (ha : κ a = some A) (hb : κ b = some B)
     {Γ : Term signature → SortCtx genSignature}
     (hdom : ∀ c ∈ dom, IsValue genSignature A c ∧ InT genSignature (Γ c) B (u c))
@@ -59,7 +146,8 @@ theorem admitsInput_groundSplit_iff (ha : κ a = some A) (hb : κ b = some B)
     exact ⟨groundStar z (u z), Γ z, ⟨0, Nat.zero_lt_two⟩, z, groundSplit_eq_some.mpr ⟨z, hk, rfl⟩,
       rayTyped_groundStar ha hb hz.1 hz.2, rfl, instanceSet_self_of_value hz.1⟩
 
-/-- **Two stars of a ground split whose guards unify break its splits** (calibration): both are
+/-- **Two stars of a ground split whose guards unify break its splits** (support; ledger S0.H3c):
+both are
 alternatives at the case-typed input. -/
 theorem not_splitsWellShaped_groundSplit {S : SortSignature}
     {κ : Nat → Option (CaseSort S.Base)} {A : CaseSort S.Base} (ha : κ a = some A) {j j' : Nat}
@@ -78,8 +166,8 @@ theorem not_splitsWellShaped_groundSplit {S : SortSignature}
   exact h.disjoint j j' (rootSite 0) ⟨hct, ⟨0, c, hg⟩, j', Ne.symm hne, ⟨0, c', hg'⟩⟩
     ⟨hct, ⟨0, c', hg'⟩, j, hne, ⟨0, c, hg⟩⟩ hne 0 0 c c' hg hg' hu
 
-/-- **A ground split of values of `2` with the output `⋆` is typed and arrow-shaped at `2 → 1`**
-(calibration): its guards are values, its outputs `⋆`. -/
+/-- **A ground split of values of `2` with the output `⋆` is typed at `2 → 1`** (support; ledger
+S0.universe): its guards are values, its outputs `⋆`. -/
 theorem typed_groundSplit_two_one (ha : κ a = some Fixtures.two) (hb : κ b = some .one)
     {l : List (Term signature)}
     (hl : ∀ c ∈ l, c = inlTerm unitTerm ∨ c = inrTerm unitTerm) :
@@ -93,13 +181,13 @@ end GroundSplits
 
 /-! ## HD4a: two ill-split members, `≃_c`, that differ in multiplicity -/
 
-/-- **`M_b = {a → ⋆, b → ⋆, b → ⋆}` at `2 → 1`** (calibration; HD4a, 7327782545; HD3d's
+/-- **`M_b = {a → ⋆, b → ⋆, b → ⋆}` at `2 → 1`** (calibration; ledger G1.eqc; HD4a, 7327782545; HD3d's
 intermediate, 7327598315): the ground split of `[inl ⋆, inr ⋆, inr ⋆]` with the output `⋆`, the
 guard `b = inr ⋆` repeated. -/
 def ctxRepeatB : RawConstellation signature :=
   groundSplit [inlTerm unitTerm, inrTerm unitTerm, inrTerm unitTerm] fun _ => unitTerm
 
-/-- **`M_a = {a → ⋆, a → ⋆, b → ⋆}` at `2 → 1`** (calibration; HD4a): the guard `a = inl ⋆`
+/-- **`M_a = {a → ⋆, a → ⋆, b → ⋆}` at `2 → 1`** (calibration; ledger G1.eqc; HD4a): the guard `a = inl ⋆`
 repeated. -/
 def ctxRepeatA : RawConstellation signature :=
   groundSplit [inlTerm unitTerm, inlTerm unitTerm, inrTerm unitTerm] fun _ => unitTerm
@@ -108,7 +196,8 @@ section Repeat
 
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 
-/-- **Neither `M_b` nor `M_a` has well-shaped splits** (calibration; HD4a): two of its stars are
+/-- **Neither `M_b` nor `M_a` has well-shaped splits** (calibration; ledger G1.eqc; HD4a): two of
+its stars are
 alternatives at the input with one guard. -/
 theorem ctxRepeat_not_splitsWellShaped (ha : κ a = some Fixtures.two) :
     ¬ SplitsWellShaped (arrowLocation κ a b) ctxRepeatB ∧
@@ -118,7 +207,8 @@ theorem ctxRepeat_not_splitsWellShaped (ha : κ a = some Fixtures.two) :
     not_splitsWellShaped_groundSplit ha (j := 0) (j' := 1) (c := inlTerm unitTerm)
       (c' := inlTerm unitTerm) (by decide) rfl rfl ⟨fun z => .var z, fun z => .var z, rfl⟩⟩
 
-/-- **`M_b` and `M_a` fail every test, so they are `≃_c`** (calibration; HD4a: "Both are EquivC at
+/-- **`M_b` and `M_a` fail every test, so they are `≃_c`** (calibration; ledger G1.eqc; HD4a: "Both
+are EquivC at
 the original location (both fail every test)"), by the no-go (`not_psh_of_not_splitsWellShaped`,
 `equivC_of_not_splitsWellShaped`). -/
 theorem ctxRepeat_equivC (ha : κ a = some Fixtures.two) :
@@ -129,7 +219,8 @@ theorem ctxRepeat_equivC (ha : κ a = some Fixtures.two) :
   ⟨fun _ => not_psh_of_not_splitsWellShaped hB, fun _ => not_psh_of_not_splitsWellShaped hA,
     equivC_of_not_splitsWellShaped hB hA⟩
 
-/-- **The stars of `M_b` and `M_a` that admit each value of `2`** (calibration; HD4a: "their
+/-- **The stars of `M_b` and `M_a` that admit each value of `2`** (calibration; ledger G1.eqc;
+HD4a: "their
 behavior at a differs in multiplicity"): at `a = inl ⋆`, star `0` of `M_b` and no other, and the
 two stars `0` and `1` of `M_a` and no other; at `b = inr ⋆`, the two stars `1` and `2` of `M_b`,
 and star `2` of `M_a` alone. -/
@@ -162,7 +253,8 @@ theorem ctxRepeat_admits (ha : κ a = some Fixtures.two) (hb : κ b = some .one)
   | 2 => simp [Ne.symm hne]
   | k + 3 => simp
 
-/-- **The anchored classes of `M_b` and `M_a` at each value of `2`** (calibration; HD4a with HD4b's
+/-- **The anchored classes of `M_b` and `M_a` at each value of `2`** (calibration; ledger G1.eqc;
+HD4a with HD4b's
 count, `anchoredInputProbe_count`): one and two at `a`, two and one at `b`. So the number of
 anchored classes at `a`, an interaction count, separates `M_b` from `M_a`, which are `≃_c`
 (`ctxRepeat_equivC`): it does not descend to the raw `≃_c` quotient. -/
@@ -202,7 +294,8 @@ theorem ctxRepeat_anchoredCounts (ha : κ a = some Fixtures.two) (hb : κ b = so
   · rw [(ctxRepeat_admits ha hb k).2.2.2]
     simp
 
-/-- **HD4a's remark on `M_b` and `M_a`: one trace shadow at each value** (calibration; HD4a:
+/-- **HD4a's remark on `M_b` and `M_a`: one trace shadow at each value** (calibration; ledger
+G1.eqc; HD4a:
 "duplicate matches can collapse into one shadow class"; `shadowClassCount_probe_one`): against the
 point at `a` and at `b`, the correct saturated diagrams of each form one shadow class, though their
 diagram classes number one or two (`ctxRepeat_anchoredCounts`). So keeping shadow labels and
@@ -235,7 +328,8 @@ end Repeat
 
 /-! ## HD4b: branch existence, branch uniqueness and output functionality are different -/
 
-/-- **`[+i(b), −o(⋆)]` twice, at `2 → 1`** (calibration; HD4b, 7327782545: "two duplicate closed
+/-- **`[+i(b), −o(⋆)]` twice, at `2 → 1`** (calibration; ledger G1.rel; HD4b, 7327782545: "two
+duplicate closed
 stars give two input matches but one output value"): the ground split of `[inr ⋆, inr ⋆]` with the
 output `⋆`. -/
 def ctxTwiceB : RawConstellation signature :=
@@ -246,7 +340,7 @@ section Branches
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 
 /-- **The fresh output of sort `2`: one star admits `⋆`, and it has two output values**
-(calibration; HD4b: "a single fresh output variable of sort 2 gives one input-matching branch but
+(calibration; ledger G1.rel; HD4b: "a single fresh output variable of sort 2 gives one input-matching branch but
 two output values"): `[+i(x), −o(y)]` at `1 → 2` (`calFreshOutput`). Its one star admits `⋆` and
 no other does, so it has exactly one anchored class there (`anchoredInputProbe_count`); its
 relation sends `⋆` to `inl ⋆` and to `inr ⋆`. So a branch exists and is unique, and the output is
@@ -286,7 +380,7 @@ theorem calFreshOutput_branches (ha : κ a = some .one) (hb : κ b = some Fixtur
   exact ⟨fun h => hy.mp h.2, fun h => ⟨.unit, hy.mpr h⟩⟩
 
 /-- **Two duplicate closed stars: two stars admit `b`, and they have one output value**
-(calibration; HD4b): `[+i(b), −o(⋆)]` twice at `2 → 1` (`ctxTwiceB`). Its two stars admit
+(calibration; ledger G1.rel; HD4b): `[+i(b), −o(⋆)]` twice at `2 → 1` (`ctxTwiceB`). Its two stars admit
 `inr ⋆` and no other does, so it has exactly two anchored classes there
 (`anchoredInputProbe_count`); its relation sends `inr ⋆` to `⋆` alone. So a branch exists and is
 not unique, and the output is functional. -/
@@ -327,28 +421,32 @@ end Branches
 /-! ## HD4d: two live stars whose guards overlap where the context never reaches -/
 
 /-- **`M = {[+i(pair(a, v)), −o(⋆)], [+i(pair(u, a)), −o(⋆)]}` at `2 × 2 → 1`** (calibration;
-HD4d, 7327782545: "A=2×2, M with guards (a,v) and (u,a), each with unit output"): the ground split
+ledger G1.rel; HD4d, 7327782545: "A=2×2, M with guards (a,v) and (u,a), each with unit output"): the ground split
 of the two guards, `u` and `v` the variable `0` of their star, of sort `2`. -/
 def ctxOverlap : RawConstellation signature :=
   groundSplit [pairTerm (inlTerm unitTerm) (.var 0), pairTerm (.var 0) (inlTerm unitTerm)]
     fun _ => unitTerm
 
-/-- **The sort context of either star of `ctxOverlap`** (calibration): its variable `0` of sort
+/-- **The sort context of either star of `ctxOverlap`** (calibration; ledger G1.rel): its variable
+`0` of sort
 `2`. -/
 def ctxOverlapCtx : SortCtx genSignature := fun y => if y = 0 then some Fixtures.two else none
 
-/-- **The other value of `2`** (calibration): `inr ⋆` for `inl ⋆` and `inl ⋆` otherwise, read off
+/-- **The other value of `2`** (calibration; ledger G1.rel): `inr ⋆` for `inl ⋆` and `inl ⋆`
+otherwise, read off
 the encoded head symbol; only its values at `inl ⋆` and `inr ⋆` are used
 (`ctxOtherTwo_inl`, `ctxOtherTwo_inr`). -/
 def ctxOtherTwo : Term signature → Term signature
   | .app (.plain f) _ => if f = GenCtor.inl.symbol then inrTerm unitTerm else inlTerm unitTerm
   | _ => inlTerm unitTerm
 
+/-- **The other value of `inl ⋆` is `inr ⋆`** (support; ledger L.encoding). -/
 theorem ctxOtherTwo_inl : ctxOtherTwo (inlTerm unitTerm) = inrTerm unitTerm := rfl
 
+/-- **The other value of `inr ⋆` is `inl ⋆`** (support; ledger L.encoding). -/
 theorem ctxOtherTwo_inr : ctxOtherTwo (inrTerm unitTerm) = inlTerm unitTerm := rfl
 
-/-- **`p : 2 → 2 × 2`, the anti-diagonal function** (calibration; HD4d: "p:2→A send a↦(a,b),
+/-- **`p : 2 → 2 × 2`, the anti-diagonal function** (calibration; ledger G1.rel; HD4d: "p:2→A send a↦(a,b),
 b↦(b,a)"): the ground split `[+i(a), −o(pair(a, b))] ⊎ [+i(b), −o(pair(b, a))]` over `genValues 2`.
 Not #495's anti-diagonal fixture (`Fixtures.fixtureAntiDiagonal`), the set of its values, which no
 term has as its instance set (`ctxAntiDiag_values_not_instanceSet`). -/
@@ -359,7 +457,8 @@ section Overlap
 
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
 
-/-- **A pair with a closed first or second component, instantiated** (calibration). -/
+/-- **A guard of `M`, instantiated** (support; ledger S0.pres): `pair(a, v)` goes to `pair(a, θ 0)`
+and `pair(u, a)` to `pair(θ 0, a)`. -/
 theorem subst_pairTerm_inl_var (θ : Nat → Term signature) :
     Term.subst θ (pairTerm (inlTerm unitTerm) (.var 0)) = pairTerm (inlTerm unitTerm) (θ 0) ∧
       Term.subst θ (pairTerm (.var 0) (inlTerm unitTerm)) = pairTerm (θ 0) (inlTerm unitTerm) := by
@@ -368,7 +467,8 @@ theorem subst_pairTerm_inl_var (θ : Nat → Term signature) :
   rw [subst_pairTerm, subst_pairTerm, hg]
   exact ⟨rfl, rfl⟩
 
-/-- **The stars of `M` are typed** at `2 × 2 → 1`, under `ctxOverlapCtx` (calibration; HD4d: "M is
+/-- **The stars of `M` are typed** at `2 × 2 → 1`, under `ctxOverlapCtx` (support; ledger
+S0.universe; HD4d: "M is
 typed"). -/
 theorem ctxOverlap_rayTyped (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one)
     {c : Term signature} (hc : c ∈ [pairTerm (inlTerm unitTerm) (.var 0),
@@ -388,7 +488,7 @@ theorem ctxOverlap_rayTyped (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some
   · exact .inl ⟨false, rootSite 1, unitTerm, rfl, arrowLocation_sites.mpr (.inr rfl),
       .inl ⟨.one, arrowLocation_sortAt_output.trans hb, .unit⟩⟩
 
-/-- **`M` is typed, with the per-star arrow shape** (calibration; HD4d). -/
+/-- **`M` is typed, with the per-star arrow shape** (calibration; ledger G1.rel; HD4d). -/
 theorem ctxOverlap_typed (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one) :
     Typed genSignature (arrowLocation κ a b) ctxOverlap ∧
       ArrowShape (rootSite 0) (rootSite 1) ctxOverlap :=
@@ -397,7 +497,8 @@ theorem ctxOverlap_typed (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .o
     he ▸ ⟨ctxOverlapCtx, ctxOverlap_rayTyped ha hb (List.mem_of_getElem? hc)⟩,
     arrowShape_groundSplit⟩
 
-/-- **The two guards of `M` unify, at `(a, a)`** (calibration; HD4d: "its two guards unify, at
+/-- **The two guards of `M` unify, at `(a, a)`** (calibration; ledger G1.rel; HD4d: "its two guards
+unify, at
 (a, a)"). -/
 theorem ctxOverlap_guards_unify :
     LocalisedStellar.Unifiable (pairTerm (inlTerm unitTerm) (.var 0))
@@ -405,7 +506,8 @@ theorem ctxOverlap_guards_unify :
   ⟨fun _ => inlTerm unitTerm, fun _ => inlTerm unitTerm, by
     rw [(subst_pairTerm_inl_var _).1, (subst_pairTerm_inl_var _).2]⟩
 
-/-- **So `M` is neither R_c-shaped nor a member** (calibration; HD4d): its two stars are
+/-- **So `M` is neither R_c-shaped nor a member** (calibration; ledger G1.rel; HD4d): its two stars
+are
 alternatives at the input with unifiable guards, so its splits are not well-shaped; R_c-shapedness
 asks them to be, and so does membership, through D1-a (`rcShaped_of_arrowSequent`). -/
 theorem not_rcShaped_ctxOverlap (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one) :
@@ -417,7 +519,8 @@ theorem not_rcShaped_ctxOverlap (ha : κ a = some Fixtures.twoTwo) (hb : κ b = 
       (by decide) rfl rfl ctxOverlap_guards_unify
   exact ⟨hns, fun h => hns h.splits, fun h => hns (rcShaped_of_arrowSequent ha hb h).splits⟩
 
-/-- **What a star of `M` admits** (calibration): an instance of its guard, `pair(a, t)` for star
+/-- **What a star of `M` admits** (support; ledger S0.sequent): an instance of its guard,
+`pair(a, t)` for star
 `0` and `pair(t, a)` for star `1`; no other star. -/
 theorem ctxOverlap_admits_cases {z : Term signature} {k : Nat}
     (h : AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap z k) :
@@ -433,7 +536,8 @@ theorem ctxOverlap_admits_cases {z : Term signature} {k : Nat}
       exact .inr ⟨rfl, θ 0, (subst_pairTerm_inl_var θ).2⟩
   | k + 2, hc => simp at hc
 
-/-- **Each star of `M` admits the instances of its guard at values of `2`** (calibration). -/
+/-- **Each star of `M` admits the instances of its guard at values of `2`** (support; ledger
+S0.sequent). -/
 theorem ctxOverlap_admits_of (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one)
     {t : Term signature} (ht : IsValue genSignature Fixtures.two t) :
     AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) ctxOverlap
@@ -451,7 +555,8 @@ theorem ctxOverlap_admits_of (ha : κ a = some Fixtures.twoTwo) (hb : κ b = som
     ⟨_, ctxOverlapCtx, ⟨0, Nat.zero_lt_two⟩, _, rfl,
       ctxOverlap_rayTyped ha hb (.tail _ (.head _)), rfl, _, hθ, (subst_pairTerm_inl_var _).2⟩⟩
 
-/-- **The guards' common instances are exactly `(a, a)`** (calibration; HD4d: "the guards overlap at
+/-- **The guards' common instances are exactly `(a, a)`** (calibration; ledger G1.rel; HD4d: "the
+guards overlap at
 (a,a)"): a closed input that both stars admit is `pair(a, a)`, which both admit. -/
 theorem ctxOverlap_common_iff (ha : κ a = some Fixtures.twoTwo) (hb : κ b = some .one)
     (z : Term signature) :
@@ -468,7 +573,8 @@ theorem ctxOverlap_common_iff (ha : κ a = some Fixtures.twoTwo) (hb : κ b = so
   · rintro rfl
     exact ⟨(ctxOverlap_admits_of ha hb (.inl .unit)).1, (ctxOverlap_admits_of ha hb (.inl .unit)).2⟩
 
-/-- **The guards and outputs of `p` are values** (calibration): `a` and `b`, with `pair(a, b)` and
+/-- **The guards and outputs of `p` are values** (support; ledger S0.pres): `a` and `b`, with
+`pair(a, b)` and
 `pair(b, a)`. -/
 theorem ctxAntiDiag_dom :
     ∀ c ∈ genValues Fixtures.two, IsValue genSignature Fixtures.two c ∧
@@ -480,7 +586,8 @@ theorem ctxAntiDiag_dom :
   · exact ⟨.inl .unit, isValue_iff_inT_none.mp (.pair (.inl .unit) (.inr .unit))⟩
   · exact ⟨.inr .unit, isValue_iff_inT_none.mp (.pair (.inr .unit) (.inl .unit))⟩
 
-/-- **The values of `p` are `(a, b)` and `(b, a)`** (calibration; HD4d): its relation sends `a` to
+/-- **The values of `p` are `(a, b)` and `(b, a)`** (calibration; ledger G1.rel; HD4d): its relation
+sends `a` to
 `pair(a, b)` and `b` to `pair(b, a)`, and nothing else (`arrowRel_groundSplit_iff`). -/
 theorem ctxAntiDiag_arrowRel (hg : κ g = some Fixtures.two) (ha : κ a = some Fixtures.twoTwo)
     (x y : Term signature) :
@@ -504,7 +611,8 @@ theorem ctxAntiDiag_arrowRel (hg : κ g = some Fixtures.two) (ha : κ a = some F
     · exact ⟨.inl rfl, (instanceSet_value_iff hab).mpr rfl⟩
     · exact ⟨.inr rfl, (instanceSet_value_iff hba).mpr rfl⟩
 
-/-- **`p` is a case-defined arrow** (calibration; HD4d): its stars are closed, with the two values
+/-- **`p` is a case-defined arrow** (calibration; ledger G1.rel; HD4d): its stars are closed, with
+the two values
 of `2` as guards, so it is R_c-shaped (`rcShaped_groundSplit`), determinate, having no variable,
 and exhaustive, so a member (IC6 on R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`). -/
 theorem ctxAntiDiag_caseArrow (hg : κ g = some Fixtures.two) (ha : κ a = some Fixtures.twoTwo) :
@@ -530,7 +638,8 @@ theorem ctxAntiDiag_caseArrow (hg : κ g = some Fixtures.two) (ha : κ a = some 
   obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp (mem_genValues_iff.mpr hc)
   exact ⟨k, (admitsInput_groundSplit_iff hg ha ctxAntiDiag_dom).mpr hk⟩
 
-/-- **The values of `p` are the instance set of no term** (calibration; HD4d: "reachability need not
+/-- **The values of `p` are the instance set of no term** (calibration; ledger G1.rel; HD4d:
+"reachability need not
 be a single generated term pattern, by #495's anti-diagonal theorem"): they are `(a, b)` and
 `(b, a)` (`ctxAntiDiag_arrowRel`), and `Fixtures.fixtureAntiDiagonal_holds` says that no term of
 `T_{2×2}` has them as its instances. -/
@@ -550,7 +659,8 @@ theorem ctxAntiDiag_values_not_instanceSet (hg : κ g = some Fixtures.two)
     · exact ⟨_, .inl ⟨rfl, rfl⟩⟩
     · exact ⟨_, .inr ⟨rfl, rfl⟩⟩
 
-/-- **A sub-constellation's admissions are the member's** (calibration): a star kept is the member's
+/-- **A sub-constellation's admissions are the member's** (support; ledger S0.sequent): a star kept
+is the member's
 star. -/
 theorem admitsInput_of_sub {S : SortSignature} {L : Location S} {i : StableSite}
     {M N : RawConstellation signature} (hsub : ∀ k, N k = M k ∨ N k = none) {y : Term signature}
@@ -560,7 +670,7 @@ theorem admitsInput_of_sub {S : SortSignature} {L : Location S} {i : StableSite}
   exact ⟨⟨s, Γ, p, π, hk ▸ hs, hΓ, hp, hI⟩, hk⟩
 
 /-- **HD4d: both stars of `M` are live, each value of `p` meets exactly one, and deleting stars
-cannot repair `M`** (calibration; HD4d: "Both branches are live; each reachable point matches
+cannot repair `M`** (calibration; ledger G1.rel; HD4d, l. 27: "Both branches are live; each reachable point matches
 exactly one, yet the guards overlap at (a,a), which is unreachable. Deleting unreachable stars
 leaves M ill-shaped"). At `p`'s value `pair(a, b)` exactly star `0` of `M` admits the input, and at
 `pair(b, a)` exactly star `1`; each star of `M` admits a value of `p`; `pair(a, a)`, where the guards

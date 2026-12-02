@@ -1,9 +1,124 @@
 import Experiments.CaseTyped.ArrowRelations
 
 /-!
-# R_c⁺: anchored input probes (HD4a, HD4b)
+# R_c⁺: anchored input probes (HD4a's no-go, HD4b's correspondence)
 
-(Docstring to come.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module checks in Lean two hand results of the H-track's
+HD4 record (issuecomment-7327782545), which works toward context-relative admissibility: HD4a's
+no-go, that no restriction of the existing tests repairs a member with malformed splits, and HD4b's
+anchored input probes, whose diagram classes are counted by the stars whose typed guard admits the
+input, for a raw member typed star by star, with no `H3_c` and no split disjointness. Its fixtures
+are in `CaseTyped.ContextCalibration`.
+
+**What it proves.**
+- *HD4a's no-go* (`not_psh_of_not_splitsWellShaped`): a member whose splits are not well-shaped
+  fails every test, since `P_sh` asks `H3_c` of the pair and its clause (i) is on the member alone.
+  So it passes every test of a family exactly when the family is empty
+  (`forall_psh_iff_of_not_splitsWellShaped`), and two such members are `≃_c`
+  (`equivC_of_not_splitsWellShaped`).
+- *The stars that admit an input* (`AdmitsInput S L i M x k`, HD4b's `K_M(x)`): star `k` holds a
+  `+` ray at `i` whose payload, under a sort context typing the star, has the closed `x` as an
+  instance. Exhaustiveness is admission at every closed input (`exhaustiveAt_iff_admitsInput`),
+  and a pair of the relation is admitted at its input (`exists_admitsInput_of_arrowRel`).
+- *The anchoring clause* (`LinkDiagram.AnchoredAt δ i k`): an edge of a diagram of `M ⊎ [−i(x)]`
+  joins the point's vertex to a vertex of the star `k` of `M`, at its input ray.
+  `AnchoredClassCount L i M x n`: the correct saturated anchored diagrams form exactly `n`
+  isomorphism classes, HD4b's `A_M(x)`, counted as `DiagramClassCount` counts.
+- *The diagrams of `M ⊎ [−i(x)]`*, for `M` with the arrow shape star by star (`ArrowShape`) from `i`
+  to `o ≠ i`: every link joins the point's ray to an input ray (`partnerC_probeUnion`), so each
+  vertex meets at most one edge (`LinkDiagram.uniqueIncidentEdge_probe`), and an anchored diagram
+  is one edge between the point and its star, two vertices and one edge
+  (`LinkDiagram.AnchoredAt.exists_edge`, `LinkDiagram.AnchoredAt.shape`).
+- *HD4b's hand theorem, `A_M(x) ≅ K_M(x)`* (`anchoredInputProbe`), at a closed value `x` of the
+  sort of `i`: (1) a star that admits `x` anchors a correct saturated diagram of two vertices, the
+  point and the star (`exists_anchoredAt_of_admitsInput`); (2) the star of a correct anchored
+  diagram admits `x` (`admitsInput_of_anchoredAt`, through F1's sorted ground solutions), and every
+  diagram anchored at that star is isomorphic to it (`isoRel_of_anchoredAt`); (3) diagrams anchored
+  at distinct stars are not isomorphic (`eq_of_isoRel_anchoredAt`). As a count
+  (`anchoredInputProbe_count`, `classCount_anchored_iff`): for a list of the admitting stars, each
+  once, there are `n` anchored classes iff `n` is its length.
+- *The anchoring clause matters exactly at the empty member.* With a star, every saturated diagram
+  is anchored (`LinkDiagram.exists_anchoredAt_of_saturated`), so all the diagram classes are
+  counted by the admitting stars (`diagramClassCount_probe_iff`). With none, the point alone is the
+  one diagram class, while no star admits the input and no diagram is anchored (`probe_empty`):
+  HD4b's "actual raw class count is 1 but matched member count is 0".
+- *HD4a's remark, that duplicate matches collapse into one shadow class*
+  (`shadowEquiv_of_anchoredAt`, `shadowClassCount_probe_one`): any two anchored diagrams have one
+  trace shadow, the stars of `M` sharing one vertex label and their input rays one end label, so
+  when some star admits `x` the correct saturated diagrams form one shadow class, however many
+  stars admit it.
+
+**Source contract.**
+- The HD4 record, issuecomment-7327782545 (its body, line by line). HD4a, l. 7: "For any M failing
+  SplitsWellShaped at its original case-typed interface L, every PSh L M T is false: PSh requires
+  PairUniverse, which requires PairUniverseCore, whose H3c includes splitsMember independently of
+  T … Restricting to any nonempty subset of existing tests still rejects M; the empty family
+  accepts everything vacuously … the alternatives at a common input have identical shadow
+  vertex/port profiles, so duplicate matches can collapse into one shadow class". HD4b, l. 11:
+  "Let K_M(x) be the set of occurrence indices k whose typed input guard admits the closed input
+  x. For raw per-star typed M define A_M(x) as the set of LinkDiagram.Iso classes of correct
+  saturated DualC diagrams over M ⊎ point(i,x) that contain BOTH the distinguished point vertex and
+  a member vertex, connected by their input ports. … Do not count shadow classes"; l. 13: "Hand
+  theorem: A_M(x) ≅ K_M(x) … at the case-typed input all guards statically partner with the point
+  by DualC, independently of unifiability … Ray-injectivity, connectivity, one input per member and
+  one point port force one edge and two vertices … F1 sorted grounding of each typed diagram
+  identifies correctness with guard matching … In empty M case input probe is an isolated correct
+  saturated singleton, so the anchoring clause is essential: actual raw class count is 1 but
+  matched member count is 0. No use of H3c or the shaped graph-probe iff theorem outside their
+  domain". The record's setting, l. 3: "generated finite nonempty sorts, apart single-leaf sites,
+  finite per-star typed two-ray shape plus optional plain R00 pads; do not assume global split
+  disjointness on the candidate M".
+- The H-track record, issuecomment-7326503626, and the review of #497 (its "Next": "prioritize
+  H3c/HD3–HD4 operational context and empty-fibre counterexamples").
+
+**What is not claimed.**
+- HD4b's graph probes `G_M(x, y)`, HD4c's `ContextOK`, HD4e's specialization, the per-star
+  generalisation of `CaseTyped.Composition`, HD4f's comparison with labelled bundles: later steps.
+- That the anchored count is a test, a pole or a typing judgment: it counts diagram classes of one
+  probe, and is not shown to be generated by tests. No definition of Gate 0 (`P_sh`, `RcShaped`,
+  `H3_c`, `≃_c`, `IsExecution`) is changed, and no execution rule is added.
+- Anything at an R00 input site, where links need unifiable payloads, or for a member without the
+  arrow shape. Nothing about HoTT.
+
+**Choices made here.**
+- *The probe* is `M ⊎ [−i(x)]` with `[−i(x)]` R00's one-ray constellation (`point i x`), the point at
+  index `1` of the union; IC6's `pointConsumers i o x []` is the same constellation, written with an
+  empty family of consumers.
+- *Admission* is `ExhaustiveAt`'s clause at one star and one input, with a sort context typing the
+  whole star (`exhaustiveAt_iff_admitsInput` is `Iff.rfl`).
+- *The anchoring clause* is stated as the record words it, an edge between the point's vertex and a
+  member vertex at its input ray, and proved to be implied by saturation when the member has a star.
+- *Counts* are of distinct star indices, by a list without repetition, as `calIdEtaTwo_two_pairs`
+  counts occurrences, and of isomorphism classes, by `ClassCount`, as `DiagramClassCount` counts;
+  never of shadows.
+- *Hypotheses*: typing star by star (`Typed`), the arrow shape star by star (`ArrowShape`), `i ≠ o`,
+  and `i` case-typed at the sort of `x`; no `H3_c`, no split condition, no finite support. F1 takes
+  a sort oracle; `SortOracle.gen` is choice-free.
+
+**Choice.** No declaration here uses `Classical.choice`: the representatives of the classes are a
+finite family (`exists_fin_family`), counts are compared by injections (`fin_le_of_injective`), and
+`omega` closes no goal that is not arithmetic, since it would argue classically.
+
+**Ledger** (plan §4). Scope: base. Generated here: `equivC_of_not_splitsWellShaped` (G1.eqc) and
+`anchoredInputProbe`, `anchoredInputProbe_count` (G1.rel), given S0.*, with the HD4 record. Support:
+the no-go and its restriction (S0.H3c), admission (S0.sequent), the probe's rays and stars
+(S0.pres), its links (S0.duality), the point's typing (S0.universe), and the diagrams, counts and
+shadows (S0.psh). Supplied here: nothing.
+
+**Imports.** `CaseTyped.ArrowRelations`, for `LinkDiagram.subst_eq_of_endPort`,
+`sameVertexLabel_arrow` and `sameEndLabel_arrow_iff`; through it `CaseTyped.InternalCompleteness`
+(`hasPartner_of_linkable`, `occurs_pairUnion_cases`, `occurs_pairUnion_odd`,
+`plainTerm_of_typed_rayRef`, `Typed.mono`, `single_sortAt_self`), `CaseTyped.ArrowPlacement`
+(`ArrowShape`), `CaseTyped.Grounding` (F1: `LinkDiagram.groundCorrect_of_correct`,
+`SortOracle`), `CaseTyped.TreeComponents` (`LinkDiagram.partnerC_endPort`,
+`LinkDiagram.linkable_of_hasPartner`, `rayPort_ext`, `rayRef_pairUnion`),
+`CaseTyped.RelationalInvariance` (`rayRef_eq_rayAt`, `exists_of_starRayAt`, `pairUnion_member`),
+`CaseTyped.Roles` (`typed_point`, `rayRef_pairUnion_even`, `rayRef_pairUnion_odd`) and the library's
+`FiniteMultigraph.UniqueIncidentEdge` with its lemmas on connected graphs,
+`IndexBijection.ofTwo` and `fin_le_of_injective`. It imports no calibration module;
+`CaseTyped.ContextCalibration` imports it, and no other module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -19,18 +134,25 @@ section NoGo
 variable {L : Location S}
 
 /-- **A member whose splits are not well-shaped fails every test** (support; ledger S0.H3c; HD4a,
-7327782545). -/
+issuecomment-7327782545: "every PSh L M T is false: PSh requires PairUniverse, which requires
+PairUniverseCore, whose H3c includes splitsMember independently of T"). The one line of
+`Fixtures.not_psh_of_not_splits`, proved again here, since that one is in a calibration module
+(`CaseTyped.RefinementCounterexamples`), which no theorem module imports. -/
 theorem not_psh_of_not_splitsWellShaped {M T : RawConstellation signature}
     (h : ¬ SplitsWellShaped L M) : ¬ PSh L M T :=
   fun hp => h hp.1.core.h3c.splitsMember
 
-/-- **Restricting the tests does not help** (support; ledger S0.H3c; HD4a). -/
+/-- **Restricting the tests does not help** (support; ledger S0.H3c; HD4a: "Restricting to any
+nonempty subset of existing tests still rejects M; the empty family accepts everything
+vacuously"): such a member passes every test of a family exactly when the family is empty. -/
 theorem forall_psh_iff_of_not_splitsWellShaped {M : RawConstellation signature}
     (h : ¬ SplitsWellShaped L M) (P : PreBehaviour signature) :
     (∀ T, P T → PSh L M T) ↔ ∀ T, ¬ P T :=
   ⟨fun hall T hT => not_psh_of_not_splitsWellShaped h (hall T hT), fun hno T hT => (hno T hT).elim⟩
 
-/-- **Two members with malformed splits are `≃_c`** (generated; ledger G1.eqc; HD4a). -/
+/-- **Two members with malformed splits are `≃_c`** (generated; ledger G1.eqc, given S0.*; HD4a:
+"Both are EquivC at the original location (both fail every test)"): no test tells them apart, so a
+verdict that does is no function of their `≃_c`-class. -/
 theorem equivC_of_not_splitsWellShaped {f g : RawConstellation signature}
     (hf : ¬ SplitsWellShaped L f) (hg : ¬ SplitsWellShaped L g) : EquivC L f g :=
   fun _ _ => iff_of_false (not_psh_of_not_splitsWellShaped hf) (not_psh_of_not_splitsWellShaped hg)
@@ -40,27 +162,35 @@ end NoGo
 /-! ## HD4b: the stars whose guard admits an input, and the anchoring clause -/
 
 variable (S) in
-/-- **Star `k` of `M` admits the closed input `x` at `i`** (HD4b's `K_M(x)`). -/
+/-- **Star `k` of `M` admits the closed input `x` at `i`** (support; ledger S0.sequent; HD4b's
+`K_M(x)`: "the set of occurrence indices k whose typed input guard admits the closed input x"): the
+star holds a `+` ray at `i` whose payload, under a sort context typing the whole star, has `x` as a
+closed sorted instance. `ExhaustiveAt`'s clause at one star and one input. -/
 def AdmitsInput (L : Location S) (i : StableSite) (M : RawConstellation signature)
     (x : Term signature) (k : Nat) : Prop :=
   ∃ s Γ p π, M k = some s ∧ (∀ j, RayTyped S L Γ (s.2 j)) ∧
     s.2 p = LocalisedStellar.siteRay true i π ∧ InstanceSet S Γ π x
 
-/-- **A pair of the relation is admitted at its input** (support): the star that realises the pair
-admits its input. -/
+/-- **A pair of the relation is admitted at its input** (support; ledger S0.sequent): the star that
+realises the pair admits its input. -/
 theorem exists_admitsInput_of_arrowRel {L : Location S} {i o : StableSite}
     {M : RawConstellation signature} {x y : Term signature} (h : ArrowRel S L i o M x y) :
     ∃ k, AdmitsInput S L i M x k :=
   let ⟨k, s, Γ, hs, hΓ, p, _, π, _, hp, _, σ, hσ, hπ, _⟩ := h
   ⟨k, s, Γ, p, π, hs, hΓ, hp, σ, hσ, hπ⟩
 
-/-- **Exhaustiveness is admission at every closed input** (support). -/
+/-- **Exhaustiveness is admission at every closed input** (support; ledger S0.sequent):
+`ExhaustiveAt` unfolds to it. -/
 theorem exhaustiveAt_iff_admitsInput {L : Location S} {i : StableSite} {τ : CaseSort S.Base}
     {M : RawConstellation signature} :
     ExhaustiveAt S L i τ M ↔ ∀ a, IsValue S τ a → ∃ k, AdmitsInput S L i M a k :=
   Iff.rfl
 
-/-- **A diagram of `M ⊎ T` anchored at the star `k` of `M`** (HD4b's anchoring clause). -/
+/-- **A diagram of `M ⊎ T` anchored at the star `k` of `M`** (support; ledger S0.psh; HD4b's
+anchoring clause: "contain BOTH the distinguished point vertex and a member vertex, connected by
+their input ports"): one edge has an end at a vertex of the test's star `0`, at `1` in `M ⊎ T` (the
+point, when `T = [−i(x)]`), and its other end at a vertex of the member's star `k`, at a `+` ray at
+`i`. It reads the diagram only. -/
 def LinkDiagram.AnchoredAt {M T : RawConstellation signature} {R : LinkRelation}
     (δ : LinkDiagram (pairUnion M T) R) (i : StableSite) (k : Nat) : Prop :=
   ∃ (e : Fin δ.graph.edgeCount) (b : Bool) (π : Term signature),
@@ -68,9 +198,9 @@ def LinkDiagram.AnchoredAt {M T : RawConstellation signature} {R : LinkRelation}
       δ.map.vertex (δ.map.endPort e (!b)).vertex = 2 * k ∧
       M.rayRef k (δ.map.endPort e (!b)).position = some (LocalisedStellar.siteRay true i π)
 
-/-- **`|A_M(x)| = n`** (HD4b's `A_M(x)`): exactly `n` isomorphism classes of correct saturated
-`D_c`-diagrams of `M ⊎ [−i(x)]` anchored at a star of `M`, counted by `ClassCount` as
-`DiagramClassCount` counts all diagram classes. -/
+/-- **`|A_M(x)| = n`** (support; ledger S0.psh; HD4b's `A_M(x)`): exactly `n` isomorphism classes of
+correct saturated `D_c`-diagrams of `M ⊎ [−i(x)]` anchored at a star of `M`, counted by `ClassCount`
+as `DiagramClassCount` counts all diagram classes. -/
 def AnchoredClassCount (L : Location S) (i : StableSite) (M : RawConstellation signature)
     (x : Term signature) (n : Nat) : Prop :=
   ClassCount (fun δ : PairDiagram L M (point i x) => δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k)
@@ -81,7 +211,8 @@ section Probe
 variable {L : Location S} {i o : StableSite} {M : RawConstellation signature}
   {x : Term signature}
 
-/-- **The rays of `M ⊎ [−i(x)]`** (support). -/
+/-- **The rays of `M ⊎ [−i(x)]`** (support; ledger S0.pres): the member's at the even stars, the
+point's at `(1, 0)`. -/
 theorem rayRef_probeUnion {n p : Nat} {r : Term signature}
     (h : (pairUnion M (point i x)).rayRef n p = some r) :
     (n % 2 = 0 ∧ M.rayRef (n / 2) p = some r) ∨
@@ -94,12 +225,12 @@ theorem rayRef_probeUnion {n p : Nat} {r : Term signature}
     obtain ⟨h0, rfl, rfl⟩ := LocalisedStellar.oneRay_rayRef h
     exact .inr ⟨by omega, rfl, rfl⟩
 
-/-- **The point's ray, at `(1, 0)`** (support). -/
+/-- **The point's ray, at `(1, 0)`** (support; ledger S0.pres). -/
 theorem rayRef_probeUnion_point :
     (pairUnion M (point i x)).rayRef 1 0 = some (LocalisedStellar.siteRay false i x) :=
   (rayRef_pairUnion_odd M _ 0 0).trans rfl
 
-/-- **The stars of `M ⊎ [−i(x)]`** (support). -/
+/-- **The stars of `M ⊎ [−i(x)]`** (support; ledger S0.pres): the member's, and the point at `1`. -/
 theorem occurs_probeUnion {n : Nat} (h : Occurs (pairUnion M (point i x)) n) :
     (n % 2 = 0 ∧ Occurs M (n / 2)) ∨ n = 1 := by
   rcases occurs_pairUnion_cases h with h0 | ⟨hn, h1⟩
@@ -108,7 +239,9 @@ theorem occurs_probeUnion {n : Nat} (h : Occurs (pairUnion M (point i x)) n) :
     simp only [List.length_singleton] at this
     exact .inr (by omega)
 
-/-- **The partners of `M ⊎ [−i(x)]`** (support). -/
+/-- **The partners of `M ⊎ [−i(x)]`** (support; ledger S0.duality), for a member with the arrow shape
+from `i` to `o ≠ i`: the point's ray and an input ray, each way round. An output ray has no partner,
+since nothing holds a `+` ray at `o`, and a pad none, being no site ray. -/
 theorem partnerC_probeUnion (hio : i ≠ o) (hM : ArrowShape i o M) {n p m q : Nat}
     (h : PartnerC L (pairUnion M (point i x)) n p m q) :
     (n = 1 ∧ p = 0 ∧ m % 2 = 0 ∧
@@ -136,14 +269,17 @@ theorem partnerC_probeUnion (hio : i ≠ o) (hM : ArrowShape i o M) {n p m q : N
     subst h1
     cases h2
 
-/-- **The point's ray is a partner of every input ray** (support). -/
+/-- **The point's ray is a partner of every input ray** (support; ledger S0.duality; HD4b: "at the
+case-typed input all guards statically partner with the point by DualC, independently of
+unifiability"). -/
 theorem partnerC_probeUnion_input (hct : L.IsCaseTyped i) (hx : PlainTerm x) {k p : Nat}
     {π : Term signature} (h : M.rayRef k p = some (LocalisedStellar.siteRay true i π))
     (hπ : PlainTerm π) : PartnerC L (pairUnion M (point i x)) (2 * k) p 1 0 :=
   ⟨_, _, (rayRef_pairUnion_even M _ k p).trans h, rayRef_probeUnion_point, true, i, π, x, rfl, rfl,
     hπ, hx, .inl hct⟩
 
-/-- **An edge end of a diagram of `M ⊎ [−i(x)]`** (support). -/
+/-- **An edge end of a diagram of `M ⊎ [−i(x)]`** (support; ledger S0.psh): the point's one ray, or
+an input ray of a star of `M`. -/
 theorem LinkDiagram.probe_end (hio : i ≠ o) (hM : ArrowShape i o M)
     (δ : PairDiagram L M (point i x)) (e : Fin δ.graph.edgeCount) (b : Bool) :
     (δ.map.vertex (δ.map.endPort e b).vertex = 1 ∧ (δ.map.endPort e b).position = 0) ∨
@@ -154,7 +290,10 @@ theorem LinkDiagram.probe_end (hio : i ≠ o) (hM : ArrowShape i o M)
   · exact .inl ⟨h1, h0⟩
   · exact .inr ⟨hn, hπ⟩
 
-/-- **Each vertex of a diagram of `M ⊎ [−i(x)]` meets at most one edge** (support). -/
+/-- **Each vertex of a diagram of `M ⊎ [−i(x)]` meets at most one edge** (support; ledger S0.psh;
+HD4b: "Ray-injectivity, connectivity, one input per member and one point port force one edge and two
+vertices"): an edge end at a vertex is at the point's one ray or at the star's one input ray
+(`ArrowShape.uniq`), and no two edge ends share a port. -/
 theorem LinkDiagram.uniqueIncidentEdge_probe (hio : i ≠ o) (hM : ArrowShape i o M)
     (δ : PairDiagram L M (point i x)) : δ.graph.UniqueIncidentEdge := by
   intro v e f he hf
@@ -180,7 +319,7 @@ theorem LinkDiagram.uniqueIncidentEdge_probe (hio : i ≠ o) (hM : ArrowShape i 
       exact hM.uniq hπ hπ'
   exact (δ.rayInjective e f b c (rayPort_ext (hb.trans hc.symm) hpos)).1
 
-/-- **Two distinct indices that exhaust `Fin n`** (support): then `n = 2`. -/
+/-- **Two distinct indices that exhaust `Fin n`** (support; no ledger item): then `n = 2`. -/
 theorem eq_two_of_exhaust {n : Nat} {u w : Fin n} (huw : u ≠ w) (h : ∀ v, v = u ∨ v = w) :
     n = 2 := by
   let e := IndexBijection.ofTwo u w huw h
@@ -190,7 +329,8 @@ theorem eq_two_of_exhaust {n : Nat} {u w : Fin n} (huw : u ≠ w) (h : ∀ v, v 
     rw [← e.rightInv a, ← e.rightInv b, hab]
   omega
 
-/-- **The anchoring edge of an anchored diagram, and what it fixes** (support; HD4b): it is the
+/-- **The anchoring edge of an anchored diagram, and what it fixes** (support; ledger S0.psh): it is
+the
 diagram's only edge, its two ends are the diagram's only vertices, the point's end is at the point's
 one ray, and the star's end at its input ray. -/
 theorem LinkDiagram.AnchoredAt.exists_edge (hio : i ≠ o) (hM : ArrowShape i o M)
@@ -214,7 +354,8 @@ theorem LinkDiagram.AnchoredAt.exists_edge (hio : i ≠ o) (hM : ArrowShape i o 
     · rw [h1] at hev
       exact absurd hev (by decide)
 
-/-- **An anchored diagram is one edge between the point and its star** (support; HD4b): two
+/-- **An anchored diagram is one edge between the point and its star** (support; ledger S0.psh;
+HD4b): two
 vertices, one edge, and every vertex at the point or at the star. -/
 theorem LinkDiagram.AnchoredAt.shape (hio : i ≠ o) (hM : ArrowShape i o M)
     {δ : PairDiagram L M (point i x)} {k : Nat} (h : δ.AnchoredAt i k) :
@@ -235,7 +376,9 @@ theorem LinkDiagram.AnchoredAt.shape (hio : i ≠ o) (hM : ArrowShape i o M)
     · exact .inr h2
 
 /-- **HD4b (1): a star that admits the input anchors a correct saturated diagram of two vertices**
-(support; HD4b): the point and the star, linked at the star's input ray. -/
+(support; ledger S0.psh): the point and the star, linked at the star's input ray, solved by the
+closed sorted substitution that sends the guard to `x`, and saturated since the point's ray and the
+star's input ray are the only rays with a partner. -/
 theorem exists_anchoredAt_of_admitsInput (hio : i ≠ o) (hcti : L.IsCaseTyped i)
     (hM : ArrowShape i o M) (hx : PlainTerm x) (hxg : Term.Ground x) {k : Nat}
     (h : AdmitsInput S L i M x k) :
@@ -280,7 +423,7 @@ theorem exists_anchoredAt_of_admitsInput (hio : i ≠ o) (hcti : L.IsCaseTyped i
     exact hpk
 
 /-- **HD4b (2), the guard: the star of a correct anchored diagram admits the input** (support;
-HD4b; F1): a sorted ground solution (`groundCorrect_of_correct`) sends the star's input payload to
+ledger S0.psh; F1): a sorted ground solution (`groundCorrect_of_correct`) sends the star's input payload to
 the point's closed payload, with a sort context typing the star. -/
 theorem admitsInput_of_anchoredAt (O : SortOracle S) (hMT : Typed S L M)
     (hpT : Typed S L (point i x)) (hx : PlainTerm x) (hxg : Term.Ground x)
@@ -313,7 +456,8 @@ theorem admitsInput_of_anchoredAt (O : SortOracle S) (hMT : Typed S L M)
   obtain ⟨p', hp', -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs _).symm.trans hπ)
   exact ⟨_, Γ, p', π, hs, hΓ, hp', _, hcl, heq⟩
 
-/-- **HD4b (2), the class: two diagrams anchored at one star are isomorphic** (support; HD4b): each
+/-- **HD4b (2), the class: two diagrams anchored at one star are isomorphic** (support; ledger
+S0.psh): each
 is one edge between the point and the star, at the point's one ray and the star's one input ray
 (`ArrowShape.uniq`), so the vertex bijection that keeps the point and the star, and the bijection of
 the two edges, keep star labels and ports. No correctness is used. -/
@@ -390,7 +534,8 @@ theorem isoRel_of_anchoredAt (hio : i ≠ o) (hM : ArrowShape i o M)
     · exact .inr ⟨hnbm, hbm⟩
     · exact .inl ⟨hnbm, hbm⟩
 
-/-- **HD4b (3): diagrams anchored at distinct stars are not isomorphic** (support; HD4b): an
+/-- **HD4b (3): diagrams anchored at distinct stars are not isomorphic** (support; ledger S0.psh):
+an
 isomorphism keeps star labels, and the vertices of an anchored diagram are at the point, `1`, and
 at its star. -/
 theorem eq_of_isoRel_anchoredAt (hio : i ≠ o) (hM : ArrowShape i o M)
@@ -403,8 +548,8 @@ theorem eq_of_isoRel_anchoredAt (hio : i ≠ o) (hM : ArrowShape i o M)
   rcases (hε.shape hio hM).2.2 (iso.vertex.forward (δ.map.endPort e (!b)).vertex) with h | h <;>
     rw [h] at hl <;> omega
 
-/-- **Every edge anchors its diagram** (support; HD4b): its one end is at the point, its other at a
-star's input ray. -/
+/-- **Every edge anchors its diagram** (support; ledger S0.psh): its one end is at the point, its
+other at a star's input ray. -/
 theorem LinkDiagram.exists_anchoredAt_of_edge (hio : i ≠ o) (hM : ArrowShape i o M)
     (δ : PairDiagram L M (point i x)) (e : Fin δ.graph.edgeCount) : ∃ k, δ.AnchoredAt i k := by
   rcases partnerC_probeUnion hio hM (δ.partnerC_endPort e false) with
@@ -418,8 +563,8 @@ theorem LinkDiagram.exists_anchoredAt_of_edge (hio : i ≠ o) (hM : ArrowShape i
       show δ.map.vertex (δ.map.endPort e false).vertex =
         2 * (δ.map.vertex (δ.map.endPort e false).vertex / 2) by omega, hπ⟩
 
-/-- **Against a member with a star, a saturated diagram has an edge** (support; HD4b): the vertex `0`
-holds a ray with a partner, the point's or a star's input ray. -/
+/-- **Against a member with a star, a saturated diagram has an edge** (support; ledger S0.psh): the
+vertex `0` holds a ray with a partner, the point's or a star's input ray. -/
 theorem LinkDiagram.edgeCount_pos_probe (hcti : L.IsCaseTyped i) (hM : ArrowShape i o M)
     (hMT : Typed S L M) (hx : PlainTerm x) {k₀ : Nat} (hk₀ : Occurs M k₀)
     {δ : PairDiagram L M (point i x)} (hδ : δ.Saturated) : 0 < δ.graph.edgeCount := by
@@ -437,15 +582,15 @@ theorem LinkDiagram.edgeCount_pos_probe (hcti : L.IsCaseTyped i) (hM : ArrowShap
   obtain ⟨e, -, -⟩ := hδ ⟨v₀, p⟩ (LinkDiagram.linkable_of_hasPartner hp)
   exact e.pos
 
-/-- **Against a member with a star, every saturated diagram is anchored** (support; HD4b): so the
-anchoring clause excludes nothing there. -/
+/-- **Against a member with a star, every saturated diagram is anchored** (support; ledger S0.psh):
+so the anchoring clause excludes nothing there. -/
 theorem LinkDiagram.exists_anchoredAt_of_saturated (hio : i ≠ o) (hcti : L.IsCaseTyped i)
     (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : PlainTerm x) {k₀ : Nat} (hk₀ : Occurs M k₀)
     {δ : PairDiagram L M (point i x)} (hδ : δ.Saturated) : ∃ k, δ.AnchoredAt i k :=
   δ.exists_anchoredAt_of_edge hio hM ⟨0, δ.edgeCount_pos_probe hcti hM hMT hx hk₀ hδ⟩
 
-/-- **Against a member with no star, `M ⊎ [−i(x)]` has no link** (support; HD4b): its one ray is the
-point's. -/
+/-- **Against a member with no star, `M ⊎ [−i(x)]` has no link** (support; ledger S0.duality): its
+one ray is the point's. -/
 theorem noLink_probe_of_empty (hM₀ : ∀ k, ¬ Occurs M k) :
     LinkEdge (pairUnion M (point i x)) (DualC L) → False := by
   intro d
@@ -464,7 +609,7 @@ theorem noLink_probe_of_empty (hM₀ : ∀ k, ¬ Occurs M k) :
       cases h2
 
 /-- **The empty member: the point alone is the one diagram class, and nothing is anchored**
-(support; HD4b: "In empty M case input probe is an isolated correct saturated singleton, so the
+(support; ledger S0.psh; HD4b, l. 13: "In empty M case input probe is an isolated correct saturated singleton, so the
 anchoring clause is essential: actual raw class count is 1 but matched member count is 0"): no
 star admits the input, no diagram is anchored, the one-vertex diagram of the point is correct and
 saturated, and every correct saturated diagram is isomorphic to it. -/
@@ -502,7 +647,8 @@ theorem probe_empty (hM₀ : ∀ k, ¬ Occurs M k) :
            starLabel := hlab,
            rayLink := fun e => (hedge e).elim }⟩
 
-/-- **The anchored classes are counted by the admitting stars** (support; HD4b): for a list `ks`
+/-- **The anchored classes are counted by the admitting stars** (support; ledger S0.psh): for a
+list `ks`
 of the stars that admit `x`, each once, the correct saturated anchored diagrams have exactly `n`
 isomorphism classes iff `n` is its length. Both ways without choice: the representatives are a
 finite family (`exists_fin_family`), and injections both ways compare the counts
@@ -557,7 +703,7 @@ theorem classCount_anchored_iff (O : SortOracle S) (hio : i ≠ o) (hcti : L.IsC
       exact ⟨m, isoRel_of_anchoredAt hio hM hk (hrep m).2⟩
 
 /-- **Against a member with a star, every diagram class is anchored, and counted by the admitting
-stars** (support; HD4b): the raw diagram classes of `M ⊎ [−i(x)]` are the anchored ones
+stars** (support; ledger S0.psh): the raw diagram classes of `M ⊎ [−i(x)]` are the anchored ones
 (`LinkDiagram.exists_anchoredAt_of_saturated`). -/
 theorem diagramClassCount_probe_iff (O : SortOracle S) (hio : i ≠ o) (hcti : L.IsCaseTyped i)
     (hM : ArrowShape i o M) (hMT : Typed S L M) (hpT : Typed S L (point i x)) (hx : PlainTerm x)
@@ -677,7 +823,8 @@ section Location
 variable {L : Location S} {i o : StableSite} {M : RawConstellation signature}
   {x : Term signature} {A : CaseSort S.Base}
 
-/-- **The point of a value of `A` is typed at a location where `i` has the sort `A`** (support). -/
+/-- **The point of a term of `T_A` is typed at a location where `i` has the sort `A`** (support;
+ledger S0.universe). -/
 theorem typed_point_of_caseTypedAt (hi : L.CaseTypedAt i A) {Γ : SortCtx S} (hx : InT S Γ A x) :
     Typed S L (point i x) :=
   (typed_point hx).mono fun ℓ hℓ => by
@@ -686,7 +833,7 @@ theorem typed_point_of_caseTypedAt (hi : L.CaseTypedAt i A) {Γ : SortCtx S} (hx
     exact ⟨hi.1, hi.2.trans (single_sortAt_self _ _).symm⟩
 
 /-- **HD4b's hand theorem, `A_M(x) ≅ K_M(x)`, for a raw per-star typed `M`** (generated; ledger
-G1.rel; HD4b, 7327782545): with no `H3c`, no split disjointness and no finiteness, at a closed
+G1.rel, given S0.*; HD4b, issuecomment-7327782545, l. 13): with no `H3c`, no split disjointness and no finiteness, at a closed
 value `x` of the input's sort. (1) A star that admits `x` anchors a correct saturated diagram of two
 vertices, the point and the star. (2) The star of a correct saturated anchored diagram admits `x`,
 and every diagram anchored at that star is isomorphic to it. (3) Diagrams anchored at distinct
@@ -711,7 +858,7 @@ theorem anchoredInputProbe (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedA
     fun δ ε k k' hk hk' h => eq_of_isoRel_anchoredAt hio hM hk hk' h⟩
 
 /-- **The count: the anchored classes are as many as the admitting stars** (generated; ledger
-G1.rel; HD4b): for a list of the stars that admit `x`, each once, `n` anchored diagram classes iff
+G1.rel, given S0.*; HD4b): for a list of the stars that admit `x`, each once, `n` anchored diagram classes iff
 `n` is its length (`classCount_anchored_iff`). -/
 theorem anchoredInputProbe_count (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedAt i A)
     (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : IsValue S A x) {ks : List Nat}
