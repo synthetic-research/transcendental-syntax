@@ -516,7 +516,9 @@ def contextBracketing : Prop :=
 namespace Fixtures
 
 /-- **Fixture: HD3e's two collapses have one relation and different guards, and T3 separates them**
-(calibration, stated; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the track's brief: "the two
+(calibration, proved in `CaseTyped.ContextualCongruenceCalibration`:
+`Fixtures.fixtureCollapseGuards_holds`; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the
+track's brief: "the two
 collapses of calCollapse_not_equivC: SameRel, not SameGuards, and T3's separation read off"; HD3e,
 #58 record 7327598315, ll. 37–39): at `2 → 1`, with an atom `u` of sort `1`, the generic collapse
 `g_gen = [+i(w), −o(⋆)]` and the split collapse `g_split = [+i(l), −o(⋆)] ⊎ [+i(r), −o(⋆)]`
@@ -539,8 +541,10 @@ def fixtureCollapseGuards : Prop :=
       GuardSeparatedAt κ u a b two (groundSplit [X] fun _ => unitTerm)
         (groundSplit (genValues two) fun _ => unitTerm) (inlTerm unitTerm) (inrTerm unitTerm)
 
-/-- **Fixture: the generic star twice against three times** (calibration, stated; ledger G1.comp,
-given S0.* and S1.wire; the track's brief: "at 2 → 1, the generic star twice against three times
+/-- **Fixture: the generic star twice against three times** (calibration, proved in
+`CaseTyped.ContextualCongruenceCalibration`: `Fixtures.fixtureRepeatedGeneric_holds`; ledger
+G1.comp, given S0.* and S1.wire; the track's brief: "at 2 → 1, the generic star twice against
+three times
 (T5)"): at `2 → 1`, the constellations `(R, R)` and `(R, R, R)`, `R = [+i(w), −o(⋆)]` the generic
 star, are per-star arrows and are context-equivalent. -/
 def fixtureRepeatedGeneric : Prop :=
@@ -551,8 +555,10 @@ def fixtureRepeatedGeneric : Prop :=
       ContextEquiv κ a b (groundSplit [X, X] fun _ => unitTerm)
         (groundSplit [X, X, X] fun _ => unitTerm)
 
-/-- **Fixture: a branch inside two others** (calibration, stated; ledger G1.comp, given S0.* and
-S1.wire; the track's brief: "at 2 → 1, (R, R, T) against (R, R) with R the generic star and T the
+/-- **Fixture: a branch inside two others** (calibration, proved in
+`CaseTyped.ContextualCongruenceCalibration`: `Fixtures.fixtureContainedBranch_holds`; ledger
+G1.comp, given S0.* and S1.wire; the track's brief: "at 2 → 1, (R, R, T) against (R, R) with R
+the generic star and T the
 star at l: SameHitting, context-equivalent, and T a star of one only"): at `2 → 1`, with
 `R = [+i(w), −o(⋆)]` and `T = [+i(l), −o(⋆)]`, the constellations `(R, R, T)` and `(R, R)`
 - are per-star arrows with the same capped hitting function, and are context-equivalent;

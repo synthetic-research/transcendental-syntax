@@ -49,6 +49,11 @@ that module is changed here, and no definition is added to it.
 - *T4, the characterisation* (`contextCharacterisationShaped_holds`): T2 with D1-b one way; the
   other way, under `HMGU`, by T3's context from `A` itself, an R_c-shaped arrow with a star being
   `≃_c` to no arrow with ill-shaped splits (`not_equivC_of_rcShaped_of_not_splitsWellShaped`).
+- *For the fixtures*: two arrows that cover each other have the same capped hitting function
+  (`sameHitting_of_pointCover`), and a split of typed patterns is a per-star arrow whose stars'
+  relations are read under their contexts (`perStarArrow_groundSplit`,
+  `starRelates_groundSplit_iff`). The fixtures themselves are proved in
+  `CaseTyped.ContextualCongruenceCalibration`.
 
 **Source contract.** The statements are `CaseTyped.ContextualCongruence`'s, from the track's brief
 (porter C1, wave 6); its source contract is theirs. The library facts used are named in each
@@ -90,7 +95,8 @@ S0.*); `equivC_of_pointCover` (G1.eqc, given S0.*); `keyedJoin_of_selected`,
 `guardSeparation_holds` (G1.comp, with L.hMGU); `contextEquiv_of_sameRel_sameGuards` and
 `contextSoundnessShaped_holds` (G1.comp, given S0.* and S1.wire) and
 `contextCharacterisationShaped_holds` (G1.comp, with L.hMGU). Support, proved:
-`pointCover_of_sameRel_sameGuards` (S0.sequent) and
+`pointCover_of_sameRel_sameGuards`, `sameHitting_of_pointCover`, `perStarArrow_groundSplit` and
+`starRelates_groundSplit_iff` (S0.sequent) and
 `not_equivC_of_rcShaped_of_not_splitsWellShaped` (S0.H3c). Support, proved: `ctx_eq_of_inT`
 (S0.sorts), a
 star's relation under one context, the one-star arrows, `CoversOneTwo` and its two existence
@@ -1590,5 +1596,62 @@ theorem contextCharacterisationShaped_holds : contextCharacterisationShaped := b
       (hce.2.1 a A ha _ hp E E' hE hE').symm
 
 end Shaped
+
+/-! ## Covering gives the same hitting function; splits of typed patterns -/
+
+section CoverHitting
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {F F' : RawConstellation signature}
+
+/-- **Two arrows that cover each other have the same capped hitting function** (support; ledger
+S0.sequent): a star that hits a window does so at a pair, which a star of the other relates; and
+two distinct stars that hit it do so at two pairs, which two distinct stars of the other relate.
+The converse fails: the hitting function reads product windows only, covering every pair of
+points. -/
+theorem sameHitting_of_pointCover (h : PointCover κ a b F F') (h' : PointCover κ a b F' F) :
+    SameHitting κ a b F F' := by
+  intro A B _ _ ΓP P ΓQ Q _ _
+  have one : ∀ {G G' : RawConstellation signature}, PointCover κ a b G G' →
+      WindowHit κ a b G ΓP P ΓQ Q → WindowHit κ a b G' ΓP P ΓQ Q :=
+    fun hc ⟨k, x, z, hx, hz, hr⟩ =>
+      let ⟨k', hr'⟩ := hc.1 k x z hr
+      ⟨k', x, z, hx, hz, hr'⟩
+  have two : ∀ {G G' : RawConstellation signature}, PointCover κ a b G G' →
+      WindowHitTwice κ a b G ΓP P ΓQ Q → WindowHitTwice κ a b G' ΓP P ΓQ Q :=
+    fun hc ⟨k₁, k₂, hkk, ⟨x₁, z₁, hx₁, hz₁, hr₁⟩, ⟨x₂, z₂, hx₂, hz₂, hr₂⟩⟩ =>
+      let ⟨j₁, j₂, hjj, g₁, g₂⟩ := hc.2 k₁ k₂ x₁ z₁ x₂ z₂ hkk hr₁ hr₂
+      ⟨j₁, j₂, hjj, ⟨x₁, z₁, hx₁, hz₁, g₁⟩, ⟨x₂, z₂, hx₂, hz₂, g₂⟩⟩
+  exact ⟨⟨one h, one h'⟩, ⟨two h, two h'⟩⟩
+
+/-- **A split of typed patterns is a per-star arrow** (support; ledger S0.sequent): a list of
+guards, each with its output, each pair typed under a context of its own, as a ground split
+(`groundSplit`) whose guards need not be closed nor disjoint. -/
+theorem perStarArrow_groundSplit (ha : κ a = some A) (hb : κ b = some B)
+    {dom : List (Term signature)} {u : Term signature → Term signature}
+    (h : ∀ c ∈ dom, ∃ Γ : SortCtx genSignature, InT genSignature Γ A c ∧
+      InT genSignature Γ B (u c)) : PerStarArrow κ a b (groundSplit dom u) where
+  support := ⟨_, supportBelow_groundSplit⟩
+  typed k s hs := by
+    obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+    obtain ⟨Γ, hπ, ht⟩ := h c (List.mem_of_getElem? hc)
+    exact ⟨Γ, rayTyped_patternStar ha hb hπ ht⟩
+  shape := arrowShape_groundSplit
+
+/-- **The relation of a star of a split of typed patterns** (support; ledger S0.sequent): the star
+at `k`, with the guard `c = dom[k]` and the output `u c`, typed under `Γ`, relates `x` to `z`
+exactly when a closed sorted substitution for `Γ` sends `c` to `x` and `u c` to `z`
+(`starRelates_iff_of_typed`). -/
+theorem starRelates_groundSplit_iff (ha : κ a = some A) (hb : κ b = some B)
+    {dom : List (Term signature)} {u : Term signature → Term signature} {k : Nat}
+    {c : Term signature} (hc : dom[k]? = some c) {Γ : SortCtx genSignature}
+    (hπ : InT genSignature Γ A c) (ht : InT genSignature Γ B (u c)) (x z : Term signature) :
+    StarRelates κ a b (groundSplit dom u) k x z ↔
+      ∃ σ, ClosedSorted genSignature Γ σ ∧ Term.subst σ c = x ∧ Term.subst σ (u c) = z :=
+  starRelates_iff_of_typed ha hb arrowShape_groundSplit (groundSplit_eq_some.mpr ⟨c, hc, rfl⟩)
+    (rayRef_groundSplit.mpr ⟨c, hc, .inl ⟨rfl, rfl⟩⟩)
+    (rayRef_groundSplit.mpr ⟨c, hc, .inr ⟨rfl, rfl⟩⟩) (rayTyped_patternStar ha hb hπ ht) x z
+
+end CoverHitting
 
 end TranscendentalSyntax.MLL.CaseTyped
