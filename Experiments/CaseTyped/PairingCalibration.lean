@@ -1524,4 +1524,81 @@ theorem calPairing_sameVariables :
     exact ⟨hF, hP⟩
   · exact (hrel P hP _ _).mpr ⟨rfl, _, _, .inl .unit, .inr .unit, rfl⟩
 
+/-! ## The four re-expressed abbreviations keep their meaning
+
+`diagInChain`, `diagInSorted`, `pairingCutChain` and `pairingCutSorted` are now instances of the
+general `diagInAtChain` and `diagInAtSorted` (the review of #519, item 7). Each is, by definition,
+its body before the consolidation, copied here from #519's head 67d26409: every `example` below is
+closed by `rfl`. They add no declaration. -/
+
+section DefinitionalCompatibility
+
+variable {S : SortSignature}
+
+section DiagIn
+
+variable {a : Nat} {A B : CaseSort S.Base} {F : RawConstellation signature}
+
+example (hJ : JointShape (rootSite 5) [rootSite 3] F) (hT : Typed S (prodLoc A B) F)
+    (hne : ∃ c, Occurs F c) :
+    diagInChain (a := a) hJ hT hne =
+      upChain (upArrow_of_jointShape hJ hT ⟨by decide, by decide, by decide⟩) hne (by decide)
+        (by decide) (by decide) (.var 0) plainTerm_pairXX :=
+  rfl
+
+example (hinh : ∀ τ, SortInhabited S τ) (hJ : JointShape (rootSite 5) [rootSite 3] F)
+    (hT : Typed S (prodLoc A B) F) (hne : ∃ c, Occurs F c) :
+    diagInSorted (a := a) hinh hJ hT hne =
+      (upSorted (upArrow_of_jointShape hJ hT ⟨by decide, by decide, by decide⟩) hne (by decide)
+        (by decide) (by decide) (.var 0) plainTerm_pairXX (.prod A A) (hinh _)
+        (fun c hc => by
+          obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hc
+          obtain ⟨Γ, hΓ⟩ := hT c s hs
+          exact ⟨Γ, jointShape_typed_diagIn hJ fun p x hx => by
+            obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hx)
+            exact hi ▸ hΓ i⟩)
+        ⟨diagCtx A, .pair (diagCtx_inT hinh A) (diagCtx_inT hinh A),
+          .inl ⟨true, rootSite 0, X, rfl, .inl rfl, .inl ⟨A, union_single_sortAt_left,
+            diagCtx_inT hinh A⟩⟩⟩ :
+        (diagInChain (a := a) hJ hT hne).C.Sorted (diagLoc A B)
+          (cutSites (.negAtom a) (4, []) (5, []))) :=
+  rfl
+
+end DiagIn
+
+section PairingCut
+
+variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A τ : CaseSort S.Base}
+  {F : RawConstellation signature}
+
+example (hJ : JointShape (rootSite 5) [rootSite 1] F) (hT : Typed S (prodOfLoc A τ) F)
+    (hne : ∃ c, Occurs F c) :
+    pairingCutChain (a := a) hJ hT hne =
+      upChain (upArrow_of_jointShape hJ hT ⟨by decide, by decide, by decide⟩) hne (by decide)
+        (by decide) (by decide) (.var 0) plainTerm_pairXX :=
+  rfl
+
+example (hinh : ∀ τ, SortInhabited S τ) (hA : κ a = some A) (hτ : κ b = some τ)
+    (hJ : JointShape (rootSite 5) [rootSite 1] F) (hT : Typed S (prodOfLoc A τ) F)
+    (hne : ∃ c, Occurs F c) :
+    pairingCutSorted (a := a) hinh hA hτ hJ hT hne =
+      (upSorted (upArrow_of_jointShape hJ hT ⟨by decide, by decide, by decide⟩) hne (by decide)
+        (by decide) (by decide) (.var 0) plainTerm_pairXX (.prod A A) (hinh _)
+        (fun c hc => by
+          obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hc
+          obtain ⟨Γ, hΓ⟩ := hT c s hs
+          exact ⟨Γ, jointShape_typed_pairingCut hτ hJ fun p x hx => by
+            obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hx)
+            exact hi ▸ hΓ i⟩)
+        ⟨diagCtx A, .pair (diagCtx_inT hinh A) (diagCtx_inT hinh A),
+          .inl ⟨true, rootSite 0, X, rfl, arrowLocation_sites.mpr (.inl rfl),
+            .inl ⟨A, arrowLocation_sortAt_input.trans hA, diagCtx_inT hinh A⟩⟩⟩ :
+        (pairingCutChain (a := a) hJ hT hne).C.Sorted (arrowLocation κ a b)
+          (cutSites (.negAtom a) (4, []) (5, []))) :=
+  rfl
+
+end PairingCut
+
+end DefinitionalCompatibility
+
 end TranscendentalSyntax.MLL.CaseTyped
