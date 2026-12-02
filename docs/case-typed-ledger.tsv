@@ -4059,6 +4059,7 @@ CaseTyped.caseArrow_projArrow	Experiments.CaseTyped.ProductPairing	base	generate
 CaseTyped.caseArrow_projArrow_false	Experiments.CaseTyped.ProductPairing	base	support	G1.comp	-	-	proved
 CaseTyped.caseArrow_projArrow_true	Experiments.CaseTyped.ProductPairing	base	support	G1.comp	-	-	proved
 CaseTyped.exists_pairingExecution	Experiments.CaseTyped.ProductPairing	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
+CaseTyped.exists_pairingExecution_of_composites	Experiments.CaseTyped.ProductPairing	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
 CaseTyped.exists_prodOf	Experiments.CaseTyped.ProductPairing	base	support	S1.syntax	-	-	proved
 CaseTyped.hasVar_pairTerm	Experiments.CaseTyped.ProductPairing	base	support	L.encoding	-	-	proved
 CaseTyped.jointRefinement_jointRel_iff_two	Experiments.CaseTyped.ProductPairing	base	support	S0.sequent	-	-	proved
@@ -4075,6 +4076,7 @@ CaseTyped.pairingCut_exists_execution	Experiments.CaseTyped.ProductPairing	base	
 CaseTyped.pairingCut_outputVarsInInput	Experiments.CaseTyped.ProductPairing	base	support	S0.exec	-	-	proved
 CaseTyped.pairingCut_starJointRel_iff	Experiments.CaseTyped.ProductPairing	base	support	S0.sequent	-	-	proved
 CaseTyped.pairingCut_starShape	Experiments.CaseTyped.ProductPairing	base	support	S0.sequent	-	-	proved
+CaseTyped.pairingEta_executions	Experiments.CaseTyped.ProductPairing	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
 CaseTyped.pairingExecution_cutAtom	Experiments.CaseTyped.ProductPairing	base	support	S0.exec	-	-	proved
 CaseTyped.pairingLaws_executions	Experiments.CaseTyped.ProductPairing	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7236434619,7238091634	proved
 CaseTyped.pairing_beta	Experiments.CaseTyped.ProductPairing	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7236434619,7238091634	proved

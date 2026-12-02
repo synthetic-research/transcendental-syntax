@@ -82,7 +82,11 @@ unifiers and solutions; existence is under explicit `HMGU`, in statements of its
 - *η, for every execution* (`pairing_eta`): for a case-defined `h : A → B × C`, every pairing
   execution of any composite of `h` with `π₁` and any composite of `h` with `π₂` is `≃_c` to `h`.
 - *The laws are not vacuous* (`pairingLaws_executions`): under `HMGU`, every pairing execution has
-  composites with both projections, and `h` has composites with both and a pairing of them.
+  composites with both projections, and `h` has composites with both and a pairing of them. *η's
+  existence is universal in the supplied composites* (`exists_pairingExecution_of_composites`,
+  `pairingEta_executions`; the review of #519, item 4): under `HMGU`, every composite of `h` with
+  `π₁` and every composite of `h` with `π₂` have an `E₁ × E₂`, an execution of its cut against
+  `Diag_A` for every one, and so a pairing execution; and `h` has such composites.
 
 **Source contract.** The #58 records by comment id, and the reports of the Gate 0 notes, cited by
 the plan's labels (§0).
@@ -108,8 +112,9 @@ the plan's labels (§0).
 
 **What is not claimed.**
 - An `HMGU` discharge. Existence is under `HMGU`, an explicit hypothesis, in `exists_prodOf`,
-  `pairingCut_exists_execution`, `pairing_exists_execution`, `exists_pairingExecution` and
-  `pairingLaws_executions` only; every other statement quantifies over the executions there are.
+  `pairingCut_exists_execution`, `pairing_exists_execution`, `exists_pairingExecution`,
+  `pairingLaws_executions`, `exists_pairingExecution_of_composites` and `pairingEta_executions`
+  only; every other statement quantifies over the executions there are. β and η take no `HMGU`.
 - β up to `~ps`, or the pairing as one constellation: β is `≃_c` (TFb's l. 63: `~ps` only when the
   guards are already the common refinement), and what the pairing determines is its class.
 - That `×` is a product among members. A member's relation need not be a function, and among
@@ -158,8 +163,9 @@ through the keys of executions, taken by `Classical.choose` (`HubChain.execution
 `projCut_outputVarsInInput`, `prodOf_outputVarsInInput`, `pairingCut_outputVarsInInput`,
 `pairing_rcShaped_member`, `pairing_caseArrow`, `pairing_congr`, `caseArrow_projArrow`,
 `caseArrow_projArrow_false`, `caseArrow_projArrow_true`, `pairing_caseArrow_arrowTyping`,
-`pairing_congr_arrowTyping`, `exists_pairingExecution`, `pairing_beta`, `pairing_eta` and
-`pairingLaws_executions`. Choice-free: `jointStar_typed_of_ctx_two`,
+`pairing_congr_arrowTyping`, `exists_pairingExecution`, `pairing_beta`, `pairing_eta`,
+`pairingLaws_executions`, `exists_pairingExecution_of_composites` and `pairingEta_executions`.
+Choice-free: `jointStar_typed_of_ctx_two`,
 `starJointRel_jointStar_iff_two`, `jointRefinement_star_two`, `jointRefinement_jointRel_iff_two`,
 `prodOfLoc`, `jointShape_typed_pairingCut`, `PairStarRel`, `ProdStarRel`, `hasVar_pairTerm`,
 `OutputVarsInInput`, `OutputVarsInInput.variant`, `outputVarsInInput_jointStar`, `projArrow`,
@@ -174,8 +180,8 @@ through the keys of executions, taken by `Classical.choose` (`HubChain.execution
   - `pairing_rcShaped_member`, `pairing_caseArrow`, `pairing_congr`,
     `pairing_caseArrow_arrowTyping`, `pairing_congr_arrowTyping`, `pairing_beta` and `pairing_eta`
     (G1.comp, given S0.*, S1.syntax and S1.wire);
-  - `exists_pairingExecution` and `pairingLaws_executions` (G1.comp, given S0.*, S1.syntax, S1.wire
-    and L.hMGU);
+  - `exists_pairingExecution`, `pairingLaws_executions`, `exists_pairingExecution_of_composites`
+    and `pairingEta_executions` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
   - `caseArrow_projArrow` (G1.comp, given S0.* and S1.syntax).
 - Support, proved:
   - `PairingExecution`, `pairingExecution_cutAtom`, `pairingCutChain`,
@@ -2150,6 +2156,52 @@ theorem pairingLaws_executions (hMGU : HMGU) (hf : CaseArrow (arrowTyping A B) 0
       (caseArrow_projArrow_false (C := C)) h₁).1
       (composite_arrowTyping hh (caseArrow_projArrow_true (B := B)) h₂).1
     exact ⟨E₁, E₂, P, h₁, h₂, hP⟩
+
+/-- **η's pairings exist, for every pair of supplied projection composites** (generated; ledger
+G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #519, item 4: "expose ∀ E₁ E₂
+supplied projection composites, ∃ P pairing them, by existing closure/existence, so η nonvacuity is
+visibly universal in those witnesses too"): for a case-defined `h : A → B × C` and *every*
+composite `E₁` of `h` with `π₁` and `E₂` of `h` with `π₂`, by execution, supplied with whatever
+relocations, representatives and principal solutions, an `E₁ × E₂` exists, every `E₁ × E₂` has an
+execution of its cut against `Diag_A`, and so a pairing execution of `E₁` and `E₂` exists. `E₁` and
+`E₂` are case-defined (Lemma A, `composite_arrowTyping`), so this is `exists_pairingExecution` at
+them. *Where `HMGU` is used*: in the executions of `E₁ ∘ π₁` and `E₂ ∘ π₂`
+(`projCut_exists_execution`), the principal unifiers of the joint refinement
+(`exists_jointRefinement`) and the execution of the diagonal cut (`pairingCut_exists_execution`).
+The composites are supplied, so their existence is not asked here. η itself, `pairing_eta`, holds
+of every such pairing and takes no `HMGU`. -/
+theorem exists_pairingExecution_of_composites (hMGU : HMGU)
+    (hh : CaseArrow (arrowTyping A (.prod B C)) 0 1 h)
+    (h₁ : CompositeExecution 1 h (projArrow false) E₁)
+    (h₂ : CompositeExecution 1 h (projArrow true) E₂) :
+    (∃ F, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1) (rootSite 1)
+        E₁ E₂ F) ∧
+      (∀ F, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1)
+          (rootSite 1) E₁ E₂ F →
+        ∃ P, WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4))
+          F P) ∧
+      ∃ P, PairingExecution 0 E₁ E₂ P :=
+  exists_pairingExecution hMGU
+    (composite_arrowTyping hh (caseArrow_projArrow_false (C := C)) h₁).1
+    (composite_arrowTyping hh (caseArrow_projArrow_true (B := B)) h₂).1
+
+/-- **η is not vacuous, at every pair of supplied composites** (generated; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU; the review of #519, item 4): with principal unifiers, a
+case-defined `h : A → B × C` has a composite with each projection
+(`exists_composite_arrowTyping`), and *every* composite `E₁` of `h` with `π₁` and *every*
+composite `E₂` of `h` with `π₂` have a pairing execution (`exists_pairingExecution_of_composites`);
+`pairingLaws_executions` gives one such triple, this gives a pairing at each pair of composites.
+So η, `pairing_eta`, which is quantified over every pair of composites and every pairing of them
+and takes no `HMGU`, is vacuous at none of them. `HMGU` enters in existence only: of the
+composites, and of each pairing, as `exists_pairingExecution_of_composites` records. -/
+theorem pairingEta_executions (hMGU : HMGU) (hh : CaseArrow (arrowTyping A (.prod B C)) 0 1 h) :
+    (∃ E₁, CompositeExecution 1 h (projArrow false) E₁) ∧
+      (∃ E₂, CompositeExecution 1 h (projArrow true) E₂) ∧
+      ∀ E₁ E₂, CompositeExecution 1 h (projArrow false) E₁ →
+        CompositeExecution 1 h (projArrow true) E₂ → ∃ P, PairingExecution 0 E₁ E₂ P :=
+  ⟨exists_composite_arrowTyping hMGU hh (caseArrow_projArrow_false (C := C)),
+    exists_composite_arrowTyping hMGU hh (caseArrow_projArrow_true (B := B)),
+    fun _ _ h₁ h₂ => (exists_pairingExecution_of_composites hMGU hh h₁ h₂).2.2⟩
 
 end Laws
 
