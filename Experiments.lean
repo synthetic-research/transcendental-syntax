@@ -41,6 +41,8 @@ import Experiments.CaseTyped.Realisation
 import Experiments.CaseTyped.Composition
 import Experiments.CaseTyped.CompositionCalibration
 import Experiments.CaseTyped.Naturals.Sorts
+import Experiments.CaseTyped.Naturals.Grid
+import Experiments.CaseTyped.Naturals.Formation
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
