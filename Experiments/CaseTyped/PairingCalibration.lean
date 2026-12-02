@@ -47,9 +47,9 @@ the operands' scoping. Nothing imports it.
   - *Outputs of different sorts, and one generic branch against two split branches*
     (`calPairing_heterogeneous`): `⟨id_2, !_2⟩ : 2 → 2 × 1`, with the generic identity
     `[+i(x), −o(x)]` (`Fixtures.idArrow`, `starJointRel_idArrow`) and the two-branch split to `1`
-    (`calToUnit`). `2 ≠ 1`; every `f × g` has exactly two occurrences; every pairing execution is
-    a case-defined arrow `2 → 2 × 1` relating each `x` to `pair(x, ⋆)` only, with exactly two
-    occurrences, the generic star used at each of the two guards.
+    (HD3e's `calCollapseSplit`). `2 ≠ 1`; every `f × g` has exactly two occurrences; every pairing
+    execution is a case-defined arrow `2 → 2 × 1` relating each `x` to `pair(x, ⋆)` only, with
+    exactly two occurrences, the generic star used at each of the two guards.
   - *Swapped indices* (`calPairing_swappedIndices`): the identity of `2` split in the order
     `inl ⋆`, `inr ⋆` (`calEtaTwo`) against the same split in the order `inr ⋆`, `inl ⋆`
     (`calEtaTwoSwapped`). The compatible pairs of stars are exactly `(0, 1)` and `(1, 0)`; every
@@ -66,10 +66,10 @@ the operands' scoping. Nothing imports it.
     of it with `π₁` and every composite with `π₂` (`composite_oneStar_projArrow`) has the full
     square as its relation, so is not `≃_c` to it.
 - *The scoping regression of the review of #519* (item 1; `calPairing_sameVariables`): the pairing
-  of `f = [+i(⋆), −o(x)] : 1 → 2` (`calFreshGround`) with itself, two operands
-  with the same sites and the same variable. Under `HMGU` an `f × f` and a pairing execution exist;
-  every pairing execution relates `⋆` to `pair(b, b')` for all values `b` and `b'` of `2` and to
-  nothing else, `pair(inl ⋆, inr ⋆)` among them: the two copies of `x` are two variables.
+  of #497's `f = [+i(x), −o(y)] : 1 → 2` (`calFreshOutput`) with itself, two operands with the same
+  sites and the same variables. Under `HMGU` an `f × f` and a pairing execution exist; every
+  pairing execution relates `⋆` to `pair(b, b')` for all values `b` and `b'` of `2` and to nothing
+  else, `pair(inl ⋆, inr ⋆)` among them: the two copies of `y` are two variables.
 
 **Source contract.**
 - The reviews of #511, item 6, and of #507, §6, quoted above.
@@ -111,7 +111,11 @@ refuted beyond this one failure of η.
   relations as their stars' joint relations.
 - *The fixtures' operands are #495's ground splits*, one star for each closed guard of a list, in
   the list's order, so that a split's branches can be listed in either order and a partial split
-  written down; and, for a generic branch, the identity `Fixtures.idArrow`. The review's "unequal
+  written down; and, for a generic branch, the identity `Fixtures.idArrow`. An operand that the
+  calibration modules already have is taken from them, with its lemmas, not written again: HD3e's
+  `calCollapseSplit` (#501) and #497's `calEtaTwo` and `calFreshOutput`. The four written here are
+  the two one-branch splits (`calInlBranch`, which is #492's `calPartialArrow` as a ground split,
+  and `calInrBranch`), `calEtaTwo` in the other order and the shared pair. The review's "unequal
   splits" is read both ways: one generic branch against two split branches
   (`calPairing_heterogeneous`, which is also the fixture with `B ≠ C`), and swapped indices
   (`calPairing_swappedIndices`).
@@ -123,21 +127,22 @@ refuted beyond this one failure of η.
 - *The scoping regression pairs one constellation with itself*, so that the sites and the variable
   names coincide literally, and takes one whose output is a fresh variable, where a shared scope
   would change the relation: it would give the diagonal, two pairs, instead of the square, four.
-  That a shared scope gives the diagonal is by hand; Lean states the square.
+  That a shared scope gives the diagonal is by hand; Lean states the square. The operand is #497's
+  fixture `calFreshOutput`, with its shape and its relation (`calFreshOutput_rcShaped`,
+  `calFreshOutput_arrowRel`): no new operand is written for it.
 
 **Choice.** `calSplit_caseArrow` uses `Classical.choice`, through IC6 and the determinacy
 criterion, and `calPairing_idSwap` through executions, the correspondences and closure; so do the
 four fixtures `calPairing_heterogeneous`, `calPairing_swappedIndices`, `calPairing_disjointDomains`
 and `calPairing_etaFails`, the regression `calPairing_sameVariables`, and
-`composite_oneStar_projArrow` (through `CompositeExecution`);
-`starJointRel_idArrow` uses it through the identity's membership. The others use none: `calInj`,
+`composite_oneStar_projArrow` (through `CompositeExecution`); `starJointRel_idArrow` uses it
+through the identity's membership. The others use none: `calInj`,
 `calSplit`, `calSplitIdentity_eq`, `calSplit_rayRef`, `occurs_calSplit`, `calSplit_apply`,
 `calSplitCtx`, `inT_calInj`, `subst_calInj`, `hasVar_calInj`, `isValue_calInj`,
 `calSplit_star_typed`, `arrowRel_calSplit`, `starJointRel_calSplitStar`, `calSplit_star`,
 `not_pairStarRel_calSplit`, `arrowRel_groundSplit_closed`, `rcShaped_groundSplit_closed`,
-`pairStarRel_groundSplit_iff`, `instanceSet_pairXX_iff` and the data
-`calInlBranch`, `calInrBranch`, `calToUnit`, `calEtaTwoSwapped`, `calSharedPair` and
-`calFreshGround`.
+`pairStarRel_groundSplit_iff`, `instanceSet_pairXX_iff` and the data `calInlBranch`,
+`calInrBranch`, `calEtaTwoSwapped` and `calSharedPair`.
 
 **Ledger** (plan §4). Scope: base.
 - Calibration (G1.comp): `calPairing_idSwap`, `calPairing_heterogeneous`,
@@ -146,8 +151,8 @@ and `calPairing_etaFails`, the regression `calPairing_sameVariables`, and
   supplied `Diag_A` and joint refinement, executes wired cuts and asks for `HMGU`);
   `calSplitIdentity_eq`, `calSplit_star_typed`, `arrowRel_calSplit`, `calSplit_caseArrow`,
   `starJointRel_calSplitStar`, `calSplit_star` and `not_pairStarRel_calSplit` (given S0.*); the
-  data `calInj`, `calSplit`, `calSplitCtx`, `calInlBranch`, `calInrBranch`, `calToUnit`,
-  `calEtaTwoSwapped`, `calSharedPair` and `calFreshGround`.
+  data `calInj`, `calSplit`, `calSplitCtx`, `calInlBranch`, `calInrBranch`, `calEtaTwoSwapped` and
+  `calSharedPair`.
 - Support, proved: `calSplit_rayRef`, `occurs_calSplit`, `calSplit_apply`,
   `arrowRel_groundSplit_closed`, `rcShaped_groundSplit_closed`, `pairStarRel_groundSplit_iff` and
   `starJointRel_idArrow` (S0.sequent), `inT_calInj` (S0.universe), `subst_calInj` and
@@ -160,15 +165,17 @@ and `calPairing_etaFails`, the regression `calPairing_sameVariables`, and
 `pairing_caseArrow_arrowTyping`); through it `CaseTyped.ArrowCategory` (`arrowTyping`),
 `CaseTyped.LiteralCopyLaw` (`determinate_iff_outputs`) and the foundation (`Fixtures.stars`,
 `Fixtures.two`, `rcShaped_of_arrowShape`, `arrowSequent_iff_exhaustiveAt`,
-`exhaustiveAt_iff_arrowRel`), `CaseTyped.Exactness` (`instanceSet_genericPoint_iff`, the instances
-of a variable, for the scoping regression's operand), `CaseTyped.Realisation` (#495's `groundSplit`,
+`exhaustiveAt_iff_arrowRel`), `CaseTyped.Realisation` (#495's `groundSplit`,
 `rcShaped_groundSplit`, `arrowRel_groundSplit_iff`), `CaseTyped.Composition` (#503's
 `composite_perStarArrows`, `idArrow_apply`), `CaseTyped.Members` (D1-a,
 `rcShaped_of_arrowSequent`) and `CaseTyped.ProductExecutions` (`diagCtx`, and the projections
 `projArrow`, `projSort` and `arrowRel_projArrow`).
 `CaseTyped.LiteralCalibration`, for `calSplitIdentity` and `not_unifiable_inl_inr`.
 `CaseTyped.ProvenanceCalibration`, for a ground split's star relation
-(`starJointRel_groundSplit_iff`), and through it `CaseTyped.CompositionCalibration` (`calEtaTwo`).
+(`starJointRel_groundSplit_iff`) and HD3e's split `calCollapseSplit`, with
+`calCollapseSplit_caseArrow` and `calCollapseSplit_arrowRel`; and through it
+`CaseTyped.CompositionCalibration` (`calEtaTwo`, and #497's fresh output `calFreshOutput`, with
+`calFreshOutput_rcShaped` and `calFreshOutput_arrowRel`, the scoping regression's operand).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -757,7 +764,10 @@ end GroundOperands
 /-! ### No compatible pair: partial factors with disjoint guard domains -/
 
 /-- **The one-branch split `[+i(inl ⋆), −o(⋆)]`** at `2 → 1` (calibration; ledger G1.comp): #495's
-ground split of the one guard `inl ⋆`. Non-empty, R_c-shaped and partial: no star at `inr ⋆`. -/
+ground split of the one guard `inl ⋆`. Non-empty, R_c-shaped and partial: no star at `inr ⋆`. The
+arrow of #492's `calPartialArrow` (`CaseTyped.DeterminacyCalibration`), written as a ground split,
+as its partner `calInrBranch` is, so that the ground splits' lemmas read both factors
+(`pairStarRel_groundSplit_iff`). -/
 def calInlBranch : RawConstellation signature := groundSplit [inlTerm unitTerm] fun _ => unitTerm
 
 /-- **The one-branch split `[+i(inr ⋆), −o(⋆)]`** at `2 → 1` (calibration; ledger G1.comp): the
@@ -856,11 +866,6 @@ theorem calPairing_disjointDomains :
 
 /-! ### Outputs of different sorts, and one generic branch against two split branches -/
 
-/-- **The split `[+i(inl ⋆), −o(⋆)] ⊎ [+i(inr ⋆), −o(⋆)]`** at `2 → 1` (calibration; ledger
-G1.comp): #495's ground split of the two values of `2`, each sent to the point of `1`. A
-case-defined arrow `2 → 1` with two split branches (`caseArrow_groundSplit_values`). -/
-def calToUnit : RawConstellation signature := groundSplit (genValues Fixtures.two) fun _ => unitTerm
-
 /-- **The tuples of the identity's star** (support; ledger S0.sequent): `[+i(x), −o(x)]` relates
 each value of `A` to itself, and nothing else (`arrowRel_identity`, the identity having one star).
 -/
@@ -885,9 +890,11 @@ theorem starJointRel_idArrow {A : CaseSort genSignature.Base} {k : Nat} {s : Raw
 `⟨id_2, !_2⟩ : 2 → 2 × 1`** (calibration; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
 L.hMGU; the review of #519, item 6: "Add a heterogeneous-output fixture (B ≠ C) and unequal splits
 (e.g. one generic branch and two split branches …)"), with `f = [+i(x), −o(x)]`, the generic
-identity `Fixtures.idArrow`, one star, and `g = calToUnit`, two stars with the closed guards
-`inl ⋆` and `inr ⋆`. The two outputs have the sorts `2` and `1`, which differ, and the two splits
-differ: one generic guard against two closed ones.
+identity `Fixtures.idArrow`, one star, and `g = [+i(inl ⋆), −o(⋆)] ⊎ [+i(inr ⋆), −o(⋆)]`, HD3e's
+`calCollapseSplit` (`CaseTyped.ProvenanceCalibration`), a case-defined arrow `2 → 1`
+(`calCollapseSplit_caseArrow`) with two stars, at the closed guards `inl ⋆` and `inr ⋆`. The two
+outputs have the sorts `2` and `1`, which differ, and the two splits differ: one generic guard
+against two closed ones.
 - *Existence*, with principal unifiers: an `f × g` and a pairing execution
   (`exists_pairingExecution`).
 - *Two occurrences of every `f × g`*, with no `HMGU` (`prodOf_bijection`): the one star of `f`
@@ -899,12 +906,12 @@ differ: one generic guard against two closed ones.
 theorem calPairing_heterogeneous :
     Fixtures.two ≠ (CaseSort.one : CaseSort genSignature.Base) ∧
       (HMGU → (∃ F, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1)
-          (rootSite 1) Fixtures.idArrow calToUnit F) ∧
-        ∃ P, PairingExecution 0 Fixtures.idArrow calToUnit P) ∧
+          (rootSite 1) Fixtures.idArrow calCollapseSplit F) ∧
+        ∃ P, PairingExecution 0 Fixtures.idArrow calCollapseSplit P) ∧
       (∀ F, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1) (rootSite 1)
-          Fixtures.idArrow calToUnit F →
+          Fixtures.idArrow calCollapseSplit F →
         ∃ c₀ c₁ : F.Occurrence, c₀ ≠ c₁ ∧ ∀ c, c = c₀ ∨ c = c₁) ∧
-      ∀ P, PairingExecution 0 Fixtures.idArrow calToUnit P →
+      ∀ P, PairingExecution 0 Fixtures.idArrow calCollapseSplit P →
         CaseArrow (arrowTyping Fixtures.two (.prod Fixtures.two .one)) 0 1 P ∧
           (∀ x y, ArrowRel genSignature
               (arrowLocation (arrowTyping Fixtures.two (.prod Fixtures.two .one)) 0 1) (rootSite 0)
@@ -913,19 +920,19 @@ theorem calPairing_heterogeneous :
           ∃ o₀ o₁ : P.Occurrence, o₀ ≠ o₁ ∧ ∀ o, o = o₀ ∨ o = o₁ := by
   have hf : CaseArrow (arrowTyping Fixtures.two Fixtures.two) 0 1 Fixtures.idArrow :=
     (units_arrowTyping idArrow_eq_listStar Fixtures.two).1
-  obtain ⟨hg, hgrel⟩ := caseArrow_groundSplit_values (A := Fixtures.two) (B := .one)
-    (u := fun _ => unitTerm) fun _ _ => .unit
-  have hg' : CaseArrow (arrowTyping Fixtures.two .one) 0 1 calToUnit := hg
-  have hdom : ∀ c ∈ genValues Fixtures.two, IsValue genSignature Fixtures.two c ∧
-      IsValue genSignature .one ((fun _ => unitTerm) c) := fun c hc =>
-    ⟨mem_genValues_iff.mp hc, .unit⟩
+  have hg' : CaseArrow (arrowTyping Fixtures.two .one) 0 1 calCollapseSplit :=
+    calCollapseSplit_caseArrow rfl rfl
+  have hgrel : ∀ x y, ArrowRel genSignature (arrowLocation (arrowTyping Fixtures.two .one) 0 1)
+      (rootSite 0) (rootSite 1) calCollapseSplit x y ↔
+      IsValue genSignature Fixtures.two x ∧ y = unitTerm := fun _ _ =>
+    calCollapseSplit_arrowRel rfl rfl
   -- the stars of the two operands
   let k₀ : Fixtures.idArrow.Occurrence := ⟨0, rfl⟩
-  let l₀ : calToUnit.Occurrence := ⟨0, rfl⟩
-  let l₁ : calToUnit.Occurrence := ⟨1, rfl⟩
+  let l₀ : calCollapseSplit.Occurrence := ⟨0, rfl⟩
+  let l₁ : calCollapseSplit.Occurrence := ⟨1, rfl⟩
   have hk : ∀ k : Fixtures.idArrow.Occurrence, k = k₀ := fun k =>
     Subtype.ext (idArrow_apply (Option.some_get k.property).symm).1
-  have hl : ∀ l : calToUnit.Occurrence, l = l₀ ∨ l = l₁ := fun l => by
+  have hl : ∀ l : calCollapseSplit.Occurrence, l = l₀ ∨ l = l₁ := fun l => by
     have hlt : l.val < 2 := occurs_groundSplit.mp l.property
     have hcases : l.val = 0 ∨ l.val = 1 := by omega
     rcases hcases with h | h
@@ -960,11 +967,11 @@ theorem calPairing_heterogeneous :
         (exists_occurs_of_rcShaped hg'.1.toRcShaped)
         (κ := arrowTyping Fixtures.two (.prod Fixtures.two .one)) rfl rfl hF hE
       -- both pairs are compatible: the generic star meets each closed guard
-      have hcompat : ∀ (l : calToUnit.Occurrence) (c : Term signature),
+      have hcompat : ∀ (l : calCollapseSplit.Occurrence) (c : Term signature),
           (genValues Fixtures.two)[l.val]? = some c →
           PairStarRel genSignature (arrowLocation (arrowTyping Fixtures.two Fixtures.two) 0 1)
             (arrowLocation (arrowTyping Fixtures.two .one) 0 1) (Fixtures.idArrow.starAt k₀)
-            (calToUnit.starAt l) (pairValues c (pairTerm c unitTerm)) := fun l c hc =>
+            (calCollapseSplit.starAt l) (pairValues c (pairTerm c unitTerm)) := fun l c hc =>
         ⟨c, unitTerm, rfl,
           (starJointRel_idArrow (Option.some_get k₀.property).symm c c).mpr
             ⟨rfl, mem_genValues_iff.mp (List.mem_of_getElem? hc)⟩,
@@ -972,14 +979,14 @@ theorem calPairing_heterogeneous :
             (fun c hc => ground_of_isValue (mem_genValues_iff.mp hc))
             (Option.some_get l.property).symm c unitTerm).mpr
             ⟨hc, (hgrel c unitTerm).mpr ⟨mem_genValues_iff.mp (List.mem_of_getElem? hc), rfl⟩⟩⟩
-      let p₀ : {kl : Fixtures.idArrow.Occurrence × calToUnit.Occurrence //
+      let p₀ : {kl : Fixtures.idArrow.Occurrence × calCollapseSplit.Occurrence //
           ∃ v, PairStarRel genSignature (arrowLocation (arrowTyping Fixtures.two Fixtures.two) 0 1)
             (arrowLocation (arrowTyping Fixtures.two .one) 0 1) (Fixtures.idArrow.starAt kl.1)
-            (calToUnit.starAt kl.2) v} := ⟨(k₀, l₀), _, hcompat l₀ (inlTerm unitTerm) rfl⟩
-      let p₁ : {kl : Fixtures.idArrow.Occurrence × calToUnit.Occurrence //
+            (calCollapseSplit.starAt kl.2) v} := ⟨(k₀, l₀), _, hcompat l₀ (inlTerm unitTerm) rfl⟩
+      let p₁ : {kl : Fixtures.idArrow.Occurrence × calCollapseSplit.Occurrence //
           ∃ v, PairStarRel genSignature (arrowLocation (arrowTyping Fixtures.two Fixtures.two) 0 1)
             (arrowLocation (arrowTyping Fixtures.two .one) 0 1) (Fixtures.idArrow.starAt kl.1)
-            (calToUnit.starAt kl.2) v} := ⟨(k₀, l₁), _, hcompat l₁ (inrTerm unitTerm) rfl⟩
+            (calCollapseSplit.starAt kl.2) v} := ⟨(k₀, l₁), _, hcompat l₁ (inrTerm unitTerm) rfl⟩
       refine ⟨e.backward p₀, e.backward p₁,
         fun h => hl₀₁ (congrArg (fun p => p.1.2) (e.backward_injective h)), fun o => ?_⟩
       have hq : e.forward o = p₀ ∨ e.forward o = p₁ := by
@@ -1459,30 +1466,27 @@ theorem calPairing_etaFails :
 
 /-! ### Scoping: operands with the same sites and the same variable names -/
 
-/-- **The arrow `[+i(⋆), −o(x)]`**, `x` fresh, at `1 → 2` (calibration; ledger G1.comp): #495's
-ground split of the one value of `1`, with the output a variable. An R_c-shaped member relating
-`⋆` to both values of `2`: not a function. -/
-def calFreshGround : RawConstellation signature := groundSplit [unitTerm] fun _ => X
-
 /-- **Scoping: two operands with the same sites and the same variable names are unified with their
 variables apart** (calibration; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the
 review of #519, item 1: "Use independently scoped variables even when the operands' external site
 labels and local variable names coincide"), with both operands the one constellation
-`f = [+i(⋆), −o(x)] : 1 → 2`: the same sites `(0, [])` and `(1, [])`, and the same variable `x`.
+`f = [+i(x), −o(y)] : 1 → 2`, #497's `calFreshOutput`: the same sites `(0, [])` and `(1, [])`, the
+same guard variable `x` and the same output variable `y`.
 - *Existence*, with principal unifiers: an `f × f` and a pairing execution
   (`pairing_exists_execution`).
 - *Every pairing execution of `f` and `f`*, for every `f × f`, relates `⋆` to `pair(b, b')` for
-  all values `b` and `b'` of `2`, and to nothing else (`pairing_execution`): the full square, four
-  pairs. In particular it relates `⋆` to `pair(inl ⋆, inr ⋆)`.
+  all values `b` and `b'` of `2`, and to nothing else (`pairing_execution`, with `f`'s relation,
+  `calFreshOutput_arrowRel`): the full square, four pairs. In particular it relates `⋆` to
+  `pair(inl ⋆, inr ⋆)`.
 The joint refinement puts the two guards in two scopes (`guardEquation`), so the two copies of
-`x` are two variables. Were they one, the output would be `pair(x, x)` and the relation the
+`y` are two variables. Were they one, the output would be `pair(y, y)` and the relation the
 diagonal, two pairs, without `pair(inl ⋆, inr ⋆)` (by hand; `calPairing_etaFails` has that
 relation, for the arrow whose output is `pair(x, x)`). -/
 theorem calPairing_sameVariables :
     (HMGU → (∃ F, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1)
-        (rootSite 1) calFreshGround calFreshGround F) ∧
-      ∃ P, PairingExecution 0 calFreshGround calFreshGround P) ∧
-    ∀ P, PairingExecution 0 calFreshGround calFreshGround P →
+        (rootSite 1) calFreshOutput calFreshOutput F) ∧
+      ∃ P, PairingExecution 0 calFreshOutput calFreshOutput P) ∧
+    ∀ P, PairingExecution 0 calFreshOutput calFreshOutput P →
       (∀ x y, ArrowRel genSignature
           (arrowLocation (arrowTyping .one (.prod Fixtures.two Fixtures.two)) 0 1) (rootSite 0)
           (rootSite 1) P x y ↔
@@ -1492,21 +1496,15 @@ theorem calPairing_sameVariables :
         (rootSite 0) (rootSite 1) P unitTerm (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) := by
   have h0 : arrowTyping .one Fixtures.two 0 = some (.one : CaseSort genSignature.Base) := rfl
   have h1 : arrowTyping .one Fixtures.two 1 = some Fixtures.two := rfl
-  have hdom : ∀ c ∈ [unitTerm], IsValue genSignature .one c ∧
-      InT genSignature ((fun _ => diagCtx Fixtures.two) c) Fixtures.two ((fun _ => X) c) :=
-    fun c hc => by
-      rw [List.mem_singleton.mp hc]
-      exact ⟨.unit, diagCtx_inT sortInhabited_gen Fixtures.two⟩
-  have hfs : RcShaped (arrowTyping .one Fixtures.two) (arrowPlacement 0 1) calFreshGround :=
-    rcShaped_groundSplit h0 h1 (List.cons_ne_nil _ _) (List.pairwise_singleton _ _) hdom
-  have hfne : ∃ k, Occurs calFreshGround k := ⟨0, rfl⟩
+  have hfs : RcShaped (arrowTyping .one Fixtures.two) (arrowPlacement 0 1) calFreshOutput :=
+    calFreshOutput_rcShaped h0 h1
+  have hfne : ∃ k, Occurs calFreshOutput k := ⟨0, rfl⟩
   have hfrel : ∀ x y, ArrowRel genSignature (arrowLocation (arrowTyping .one Fixtures.two) 0 1)
-      (rootSite 0) (rootSite 1) calFreshGround x y ↔
+      (rootSite 0) (rootSite 1) calFreshOutput x y ↔
       x = unitTerm ∧ IsValue genSignature Fixtures.two y := fun x y => by
-    rw [calFreshGround, arrowRel_groundSplit_iff h0 h1 hdom, List.mem_singleton]
-    exact and_congr_right fun _ =>
-      instanceSet_genericPoint_iff (τ := Fixtures.two) (sortInhabited_gen _) y
-  have hrel : ∀ P, PairingExecution 0 calFreshGround calFreshGround P → ∀ x y,
+    rw [calFreshOutput_arrowRel h0 h1]
+    exact and_congr_left fun _ => ⟨eq_unitTerm_of_isValue_one, fun h => by rw [h]; exact .unit⟩
+  have hrel : ∀ P, PairingExecution 0 calFreshOutput calFreshOutput P → ∀ x y,
       ArrowRel genSignature (arrowLocation (arrowTyping .one (.prod Fixtures.two Fixtures.two)) 0 1)
           (rootSite 0) (rootSite 1) P x y ↔
         x = unitTerm ∧ ∃ b b', IsValue genSignature Fixtures.two b ∧

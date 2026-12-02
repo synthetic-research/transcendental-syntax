@@ -104,9 +104,9 @@ operands, or diagonal cuts of other shapes than `Diag_A` against one joint shape
 `diagInSorted`), the joint refinement's construction (`Classical.choose` of each star's guard and
 output, `Classical.choice` of each pair's unifier), `jointRefinement_universe_two`,
 `jointRefinement_universe`, `exists_jointProjections`, `jointProjections_execution`,
-`pairCode_inj`, the relations, the `diagInAt` lemmas but
-`jointShape_typed_diagInAt`, and the target use `Classical.choice`. The locations, the
-projections' hubs and contexts, `projArrow` with its typing and relation, the stars' typing lemmas
+`pairCode_inj`, the relations, the `diagInAt` lemmas but `jointShape_typed_diagInAt`, and the
+target use `Classical.choice`. The locations, the projections' hubs and contexts, `projArrow` with
+its typing and relation, `exists_arrowRel_of_occurs`, the stars' typing lemmas
 (`arrow_typed_proj`, `arrow_typed_diagOut`, `jointShape_typed_diagInAt`, `jointShape_typed_diagIn`,
 `jointStar_typed_of_ctx_two`, `jointStar_typed_of_ctx`), `DiagInTyping` and `diagInTyping_prod`,
 the arrow-star lemmas, `eq_of_starJointRel_of_splits` and the joint refinement's star-by-star
@@ -128,10 +128,9 @@ and the rows of the five `_two` lemmas and of the `projArrow` family came with t
 
 **Imports.** `CaseTyped.HubChains` (the hub chains, and `OutputVarsInInput` with the line's
 lemma, `HubChain.Line.outputVarsInInput`; through it `CaseTyped.Grounding`'s `hasVar_pairTerm`);
-`CaseTyped.CopyLaw`
-(`starAt_eq_of_eq_some`, `eq_of_starJointRel_input`, and through it the one-input arrows' lemmas of
-`CaseTyped.ArrowPlacement` and D1-d's `CaseTyped.JointRelations`); `CaseTyped.PointBiorthogonals`,
-for `pairTerm_inj`, the injectivity of `pair`.
+`CaseTyped.CopyLaw` (`starAt_eq_of_eq_some`, `eq_of_starJointRel_input`, and through it the
+one-input arrows' lemmas of `CaseTyped.ArrowPlacement` and D1-d's `CaseTyped.JointRelations`);
+`CaseTyped.PointBiorthogonals`, for `pairTerm_inj`, the injectivity of `pair`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

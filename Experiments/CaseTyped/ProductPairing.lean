@@ -238,12 +238,12 @@ Choice-free: `prodOfLoc`, `diagInTyping_arrow`, `jointShape_typed_pairingCut`, `
 `projHub`, `projCut_execution_keys`, `projCut_execution`), the joint refinement of two operands
 and `f × g` unfolded (`exists_jointProjections`, `jointProjections_execution`,
 `jointRefinement_star_two`, `jointStar_ray_cases`, `jointAt_solves`), the general diagonal-in cut
-(`diagInCut`, `DiagInTyping`, `diagInAtChain`,
-`diagInAtSorted` and the `diagInAt` lemmas), the projections at the arrows' placement
-(`projArrow`, `projSort`, `arrowRel_projArrow`) and `ArrowShape.of_jointShape`; through it
-`CaseTyped.HubChains` (`HubChain.execution_keys`, `OutputVarsInInput`,
-`HubChain.Line.outputVarsInInput`, `twoRayStar_isSome`) and `CaseTyped.Grounding`
-(`hasVar_pairTerm`). `CaseTyped.LiteralCopyLaw`, for `determinate_iff_outputs`.
+(`diagInCut`, `DiagInTyping`, `diagInAtChain`, `diagInAtSorted` and the `diagInAt` lemmas), the
+projections at the arrows' placement (`projArrow`, `projSort`, `arrowRel_projArrow`) and
+`ArrowShape.of_jointShape`; through it `CaseTyped.HubChains` (`HubChain.execution_keys`,
+`OutputVarsInInput`, `HubChain.Line.outputVarsInInput`, `twoRayStar_isSome`) and
+`CaseTyped.Grounding` (`hasVar_pairTerm`). `CaseTyped.LiteralCopyLaw`, for
+`determinate_iff_outputs`.
 `CaseTyped.ArrowCategory`, for the fixed typing (`arrowTyping`, `composite_arrowTyping`,
 `exists_composite_arrowTyping`, `equivC_iff_arrowRel_arrowTyping`, `valueFunction_arrowRel`);
 through it D1-b (`equivC_iff_arrowRel`), IC6 (`arrowSequent_iff_exhaustiveAt`,
