@@ -119,8 +119,8 @@ and the blank bystander are in `CaseTyped.CutDischargeCalibration`.
 - *Existence* indexes the compatible pair `(k, j)` by `j + |G| · k`.
 
 **Choice.** Every statement that mentions the cut union uses `Classical.choice`, through
-`SiteRelocation.relocate`'s renaming of colours, as in `CaseTyped.Composition`; `IsSelectedExecution`
-and `SelectedCompositeExecution` through `freezeRay` in `outputStar`;
+`SiteRelocation.relocate`'s renaming of colours, as in `CaseTyped.Composition`;
+`IsSelectedExecution` and `SelectedCompositeExecution` through `freezeRay` in `outputStar`;
 `LinkDiagram.isoRel_of_vertexBijection` chooses its edge bijection; the counts and existence choose
 their witnesses and principal solutions. Choice-free: `LinkDiagram.CutDischarged`,
 `LinkDiagram.cutDischarged_iff`, `LinkDiagram.lt_of_rayRef_vertex`, `LinkDiagram.Iso.portUsed_iff`,
@@ -135,11 +135,12 @@ module's 95 public declarations, counting `PlainArrowShape`'s two fields.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.exec, `LinkDiagram.CutDischarged` and
 `IsSelectedExecution`, the supplied selection rule beside B21's execution (record 7327471280,
-H3c.1–H3c.2). Targets, stated here and proved: the statements `cutDischargedIsoInvariant`,
-`cutUnionVertices`, `cutUnionDischarge`, the four counts, `cutTableDischargedClasses`,
-`selectedExecutionExists` and `selectedExecutionConserves` (G1.comp). Generated here: their `_holds`
-proofs (G1.comp, given S0.* and S1.wire, with L.hMGU for existence). Support, proved: every other
-declaration (S0.exec, S0.psh, S0.sequent).
+H3c.1–H3c.2). Generated here, each stated before its proof and proved: the statements
+`cutDischargedIsoInvariant`, `cutUnionVertices`, `cutUnionDischarge`, the four counts,
+`cutTableDischargedClasses`, `selectedExecutionExists` and `selectedExecutionConserves`, with their
+`_holds` proofs (G1.comp, given S0.* and S1.wire, with L.hMGU for existence). None is a target:
+targets live in `CaseTyped.Targets`. Support, proved: every other declaration (S0.exec, S0.psh,
+S0.sequent).
 
 **Imports.** `CaseTyped.Composition`, for the cut union of a composite (`compositeUnion`,
 `compositeUnion_rayRef_first`, `compositeUnion_rayRef_second`, the wire's rays,
@@ -443,7 +444,8 @@ theorem cutUnion_siteRay_cases (hρ : CompositeRelocations ρ₀ ρ₁) (hf : Pl
 
 /-- **One ray of each sign and site per star of the cut union** (support; ledger S0.exec): from
 the factors' arrow shape (`ArrowShape.uniq`), and the wire's two rays at two sites. -/
-theorem cutUnion_ray_unique (hf : PlainArrowShape f) (hg : PlainArrowShape g) {k p p' : Nat} {c : Bool} {ℓ : StableSite} {t t' : Term signature}
+theorem cutUnion_ray_unique (hf : PlainArrowShape f) (hg : PlainArrowShape g) {k p p' : Nat}
+    {c : Bool} {ℓ : StableSite} {t t' : Term signature}
     (h : (compositeUnion b ρ₀ ρ₁ f g).rayRef k p = some (LocalisedStellar.siteRay c ℓ t))
     (h' : (compositeUnion b ρ₀ ρ₁ f g).rayRef k p' = some (LocalisedStellar.siteRay c ℓ t')) :
     p = p' := by
@@ -601,7 +603,8 @@ theorem cutUnion_factor_end (hρ : CompositeRelocations ρ₀ ρ₁) (hf : Plain
             (δ.map.endPort e c).position = some (LocalisedStellar.siteRay false (rootSite 2) t)) ∨
         ((δ.map.endPort e (!c)).position = 1 ∧ δ.map.vertex (δ.map.endPort e c).vertex % 2 = 1 ∧
           ∃ u, (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex (δ.map.endPort e c).vertex)
-            (δ.map.endPort e c).position = some (LocalisedStellar.siteRay true (rootSite 3) u))) := by
+            (δ.map.endPort e c).position =
+              some (LocalisedStellar.siteRay true (rootSite 3) u))) := by
   obtain ⟨c', hc', hcase⟩ := cutUnion_edge_cases hρ hf hg δ e
   by_cases hcc : c' = c
   · subst hcc
@@ -815,11 +818,13 @@ theorem cutUnion_linkable_wire (hρ : CompositeRelocations ρ₀ ρ₁) (hf : Pl
   · obtain ⟨-, q, t, hq⟩ := cutUnion_first_rays (b := b) (g := g) hρ hf hk
     have ht := (cutUnion_siteRay_cases hρ hf hg hq).1
     refine cutUnion_linkable_of_rays δ (by rw [hw]; exact compositeUnion_rayRef_wire_zero) hq
-      ((LocalisedStellar.dual_siteRay_iff (.var 0) ht).mpr ⟨rfl, rfl, LocalisedStellar.unifiable_X t⟩)
+      ((LocalisedStellar.dual_siteRay_iff (.var 0) ht).mpr
+        ⟨rfl, rfl, LocalisedStellar.unifiable_X t⟩)
   · obtain ⟨⟨q, u, hq⟩, -⟩ := cutUnion_second_rays (b := b) (f := f) hρ hg hj
     have hu := (cutUnion_siteRay_cases hρ hf hg hq).1
     refine cutUnion_linkable_of_rays δ (by rw [hw]; exact compositeUnion_rayRef_wire_one) hq
-      ((LocalisedStellar.dual_siteRay_iff (.var 0) hu).mpr ⟨rfl, rfl, LocalisedStellar.unifiable_X u⟩)
+      ((LocalisedStellar.dual_siteRay_iff (.var 0) hu).mpr
+        ⟨rfl, rfl, LocalisedStellar.unifiable_X u⟩)
 
 /-- **The linkable ports of the cut union** (support; ledger S0.exec): a factor's cut ray, or the
 wire's port `0` when `f` has a star, or its port `1` when `g` has one. The external rays and the
@@ -1640,7 +1645,8 @@ theorem cutUnion_solves_of (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainA
     rcases hcase with ⟨hp, h4, t, ht⟩ | ⟨hp, h1, u, hu⟩
     · have hpt := (cutUnion_siteRay_cases hρ hf hg ht).1
       rw [hξw, ray c (by rw [hc, hp]; exact compositeUnion_rayRef_wire_zero), ray (!c) ht,
-        ite_eq_left h4, LocalisedStellar.subst_underlying_siteRay _ _ _ (show PlainTerm X from .var 0),
+        ite_eq_left h4,
+        LocalisedStellar.subst_underlying_siteRay _ _ _ (show PlainTerm X from .var 0),
         LocalisedStellar.subst_underlying_siteRay _ _ _ hpt, hF _ _ t h4 ht]
       rfl
     · have hpu := (cutUnion_siteRay_cases hρ hf hg hu).1
@@ -1938,7 +1944,8 @@ No sort is asked: the count needs no typing. -/
 def ClosedRows (F : List (Term signature × Term signature)) : Prop :=
   ∀ r ∈ F, (PlainTerm r.1 ∧ Term.Ground r.1) ∧ (PlainTerm r.2 ∧ Term.Ground r.2)
 
-/-- **The compatible pairs `Q`** (support; ledger S0.exec; H3c.1: "Q={(k,j): output(f_k)=input(g_j)}"):
+/-- **The compatible pairs `Q`** (support; ledger S0.exec; H3c.1:
+"Q={(k,j): output(f_k)=input(g_j)}"):
 the `k`-th row of `F` and the `j`-th row of `G`, the first's output the second's input. -/
 def TableCompatible (F G : List (Term signature × Term signature)) (k j : Nat) : Prop :=
   ∃ r r', F[k]? = some r ∧ G[j]? = some r' ∧ r.2 = r'.1
@@ -2277,7 +2284,8 @@ theorem cutTableClassesSecondEmpty_holds : cutTableClassesSecondEmpty := by
     refine ⟨⟨_, hk⟩, cutUnion_isoRel_of_vertexStars hρ hf hg hδ.2
       (Classical.choose_spec (wit ⟨_, hk⟩)).1.2 ?_ hst (Classical.choose_spec (wit ⟨_, hk⟩)).2⟩
     intro x hx y hy hxy
-    have sub : ∀ z ∈ [4 * (δ.map.vertex v₀ / 4), 2], z ∈ [4 * (δ.map.vertex v₀ / 4), 2, 2 * 0 + 1] :=
+    have sub : ∀ z ∈ [4 * (δ.map.vertex v₀ / 4), 2],
+        z ∈ [4 * (δ.map.vertex v₀ / 4), 2, 2 * 0 + 1] :=
       fun z hz => by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hz ⊢
         omega
@@ -2488,7 +2496,8 @@ variable {F G : List (Term signature × Term signature)} {b : Nat} {ρ₀ ρ₁ 
 
 /-- **The rays of the cut union of two tables** (support; ledger S0.exec): at `4k`, the row
 `(c, d)` of `F` at `k` as `+(0)(c)` at `0` and the cut ray `−(2)(d)` at `1`; at `2`, the wire; at
-`2j + 1`, the row `(c', d')` of `G` at `j` as the cut ray `+(3)(c')` at `0` and `−(1)(d')` at `1`. -/
+`2j + 1`, the row `(c', d')` of `G` at `j` as the cut ray `+(3)(c')` at `0` and `−(1)(d')` at
+`1`. -/
 theorem cutTable_ray_cases (hρ : CompositeRelocations ρ₀ ρ₁) {k p : Nat} {x : Term signature}
     (h : (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)).rayRef k p = some x) :
     (k % 4 = 0 ∧ ∃ r, F[k / 4]? = some r ∧

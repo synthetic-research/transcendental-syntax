@@ -78,8 +78,8 @@ here: nothing. Generated here: nothing.
 (`compositeUnion`, `compositeRelocations_root`), `CaseTyped.Realisation` (`groundStar`),
 `CaseTyped.Sorts` (`unitTerm`, `IsValue`, `SortInhabited`, `InTWith.plainTerm`,
 `eq_nil_of_forall_not_mem`), `CaseTyped.Constellations` (`blankStar`), `CaseTyped.Grounding`
-(`ground_of_isValue`) and the library's `fin_le_of_injective`. It is a calibration module: no module imports it, and it imports no
-other calibration module.
+(`ground_of_isValue`) and the library's `fin_le_of_injective`. It is a calibration module: no
+module imports it, and it imports no other calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
