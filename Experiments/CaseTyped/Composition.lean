@@ -14,7 +14,11 @@ reconstruction in the main library. This module is D-3 of the R_c⁺ Lean plan
 the K3 analogue "is a characterization of classes, not yet a construction of a category or a proof
 of composition closure"). It proves the five composition targets of `CaseTyped.Targets`:
 `compositionExecutions`, `compositionLemmaA`, `compositionCongr`, `compositionUnits` and
-`compositionAssoc`.
+`compositionAssoc`. Since the review of #518 (item 5 (ii): "Approve Composition generalization …
+Generalize the per-star proof stack once, then shaped/CaseArrow specializations, preserving every
+public theorem type; separate HMGU existence from per-execution properties") its proofs are stated
+over any sort signature, and each statement at the generated types is the instance of its general
+form.
 
 **What it proves.**
 - *The composite's cut union is a site chain* (`compositeUnion`, `compositeChain`): `f`, its output
@@ -89,6 +93,34 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   star of `f` and admitted by its star of `g`, HD3a's compatible key for two factors, by the sorted
   grounding of the two unifying substitutions. The intermediate value need not be unique, and each
   solvable pair is still one occurrence: `CaseTyped.OccurrenceCalibration` has a pair with two.
+- *Over a sort signature* (the reviews of #509, issuecomment-7342955052, items 6 (ii) and 7, and of
+  #518, items 5 (ii) and 7): the cut union, its chain, its ports and its diagrams read no sort's
+  values, and were stated over any sort signature `S` from the start. Every other result above is
+  proved over any `S`, as its general form `…_at` (`compositeSortedPerStarAt` and
+  `compositeSortedAt` for the two sortings), with the data of `S` that its proof reads and no more:
+  - a sort oracle `O`, where a substitution is grounded sort by sort
+    (`SortOracle.sortedGrounding`): the plain principal solutions, so the output stars and their
+    variables, nothing frozen, and the reading of solvable pairs by closed values;
+  - also a code of the sorts `K`, where the output stars are typed
+    (`SiteChain.outputStar_starTyped`): the stars' relations, every execution star by star, the
+    occurrences' bijection, the closure of the per-star arrows, Lemma A and its corollaries;
+  - a value `d s` of each sort, `hd : ∀ s, IsValue S s (d s)`, where inhabitedness is used; the
+    chain's sorting asks it of the cut's sort alone (`SortInhabited S B`), the identity's typing of
+    its own sort, and the identity's relation not at all;
+  - an exact singleton-sort classifier, for `composite_copyMembers_at` alone, which takes `f°`
+    (`equivC_caseArrow_iff_at`);
+  - nothing, for the chain's cover, the occurrence that two meeting stars key and the solvable pair
+    of a diagram; and `HMGU`, for the existence of an execution only.
+
+  The per-star stack is generalised once; the R_c-shaped forms are its specialisations, each in a
+  line, and the case-defined forms (`composite_execution_shaped_at`, `composite_execution_at`,
+  `composite_copyMembers_at`, `composite_functionalMembers_at`, `caseArrow_idArrow_at`) rest on them
+  with IC6, D1-a and K3 over a signature. The five targets are proved over `S`
+  (`compositionExecutions_at`, `compositionLemmaA_at`, `compositionCongr_at`, `compositionUnits_at`,
+  `compositionAssoc_at`), as the statements that `CaseTyped.Naturals.Targets` names `…At S`. Every
+  statement at the generated types keeps its name and its type, as the instance of its general form
+  at `SortOracle.gen`, `SortCode.gen`, `genValue` and `unitLike`. `CaseTyped.Naturals.Composition`
+  takes the five targets at N.
 
 **Source contract.** The regime's sources, on the evidence branch `research/c3-judgment-evidence` at
 934b2761, cited by the plan's labels (§0), and the #58 records by comment id.
@@ -150,6 +182,12 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
   factors (H3c.1), which a site chain cannot hold; and a count of a pair's intermediate values by
   occurrences: a solvable pair is one occurrence of every execution, whatever their number
   (`solvablePair_iff_intermediateValue` characterises the pairs by them, and counts nothing).
+- Over a sort signature: anything at a signature with an empty sort, the general forms asking a
+  value of every sort where they read inhabitedness (at an uninhabited sort D1-a fails, H3b,
+  `CaseTyped.EmptyTypeCalibration`); a signature whose sorts have no code; a category at another
+  signature, or an embedding or equivalence between two. Nothing here enumerates a sort's values:
+  the ground realisation (`groundSplit` over `genValues`), cardinalities and the comparison with
+  finite sets stay at the generated types, in `CaseTyped.Realisation` and `CaseTyped.ArrowCategory`.
 
 **Choices made here.**
 - *The relocations*: the targets take any relocations that move the two roots as R00's do
@@ -186,6 +224,23 @@ of composition closure"). It proves the five composition targets of `CaseTyped.T
 - *One proof of the shaped closure*: `composite_execution_shaped` takes its shape, typing, support
   and relation from `composite_execution_perStarArrow`, its statement unchanged, and adds the
   disjointness, exhaustiveness and membership.
+- *The signature's data.* Inhabitedness is taken as a value `d s` of each sort (`hd`), as IC6's
+  general form takes it (`arrowSequent_iff_exhaustiveAt_at`) and the other general forms of the
+  base do (the review of #518, item 1). The per-star stack reads it only as `SortInhabited`,
+  through the sorted grounding and `SiteChain.outputStar_starTyped`, which ask every sort
+  inhabited; `∀ τ, SortInhabited S τ` would do there. Where one sort's inhabitedness is all a
+  statement needs, it asks that alone (`compositeSortedPerStarAt`, as `oneCutSorted` does;
+  `idArrow_typed_at`), so that `arrowRel_idArrow_at` asks nothing. The oracle and the code are
+  explicit arguments, as in `CaseTyped.CopyLaw`; no general form takes one it does not read.
+- *The composition of the functional members without a classifier*: `composite_functionalMembers_at`
+  reads its composites through Lemma A without determinacy (`composite_execution_shaped_at`), whose
+  three conclusions are all it used of `composite_copyMembers`; so it needs no singleton-sort
+  classifier, and the second factor's functionality only for the composite's.
+- *The general forms' names*: `X_at` for a theorem `X`, `XAt` for a definition, as in
+  `CaseTyped.FreshNormalisation`; `plainTerm_sortedGrounding_at` for
+  `plainTerm_sortedGrounding_gen`. The lemmas that read no sort (`ArrowShape.star_payload_eq`,
+  `not_cutSites_composite`, `compositeChoice`, `SolvablePair`, the identity's constellation) have
+  one form.
 
 **Choice.** `Classical.choice` is used by every statement about the cut union, through
 `SiteRelocation.relocate`'s renaming of colours (`SiteRelocation.colourMap`, by `Exists.choose`), so
@@ -193,12 +248,16 @@ by `compositeUnion`, `PerStarArrow.relocate_rays` and every lemma that mentions 
 `freezeRay` in the output stars; through `CaseTyped.ChainExecutions`' generic execution lemmas (by
 cases on validity, and `supportBelow_of_keys`); through the choice of an occurrence's pair in
 `composite_execution_pairs_perStar`; and through IC6 and D1-b in `caseArrow_idArrow`,
-`composite_copyMembers`, `composite_functionalMembers` and the five `_holds` theorems: 83 of the 101
-public declarations. Choice-free: `compositeRelocations_root`, `PerStarArrow.rays`,
-`PerStarArrow.star_typed`, `oneCutSlot_second`, `compositeSite`, `compositeSite_cases`,
-`plainTerm_sortedGrounding_gen`, `ArrowShape.star_payload_eq`, `arrow_star_payload_eq`,
-`not_cutSites_composite`, `compositeChoice`, `SolvablePair`, `solvablePair_iff_intermediateValue`,
-`idArrow_eq_listStar`, `idArrow_apply`, `rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`.
+`composite_copyMembers`, `composite_functionalMembers` and the five `_holds` theorems, with the
+general forms of all these: 129 of the 152 public declarations. Choice-free:
+`compositeRelocations_root`, `PerStarArrow.rays`, `PerStarArrow.star_typed`, `oneCutSlot_second`,
+`compositeSite`, `compositeSite_cases`, `plainTerm_sortedGrounding_gen`,
+`ArrowShape.star_payload_eq`, `arrow_star_payload_eq`, `not_cutSites_composite`, `compositeChoice`,
+`SolvablePair`, `solvablePair_iff_intermediateValue`, `idArrow_eq_listStar`, `idArrow_apply`,
+`rayRef_idArrow`, `idArrow_typed` and `arrowRel_idArrow`, and the general forms of the five that
+have one (`plainTerm_sortedGrounding_at`, `arrow_star_payload_eq_at`,
+`solvablePair_iff_intermediateValue_at`, `idArrow_typed_at`, `arrowRel_idArrow_at`). No general
+form uses an axiom that its statement at the generated types did not.
 
 **Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems,
 `composite_execution`, `composite_execution_shaped`, `composite_copyMembers`,
@@ -211,10 +270,16 @@ cut union, its chain, diagrams and executions, `SolvablePair`, its reading by cl
 (`solvablePair_iff_intermediateValue`) and the occurrences' bijection; S0.universe for the sorting
 and `PerStarArrow.star_typed`; S0.sequent for the stars' shape, relation and variables and
 `PerStarArrow.rays`; S1.syntax for `PerStarArrow.relocate_rays`; S0.pres for the grounding). Each
-general lemma sits beside its R_c-shaped form, on its row. Supplied here: nothing.
+general lemma sits beside its R_c-shaped form, on its row; and each form over a sort signature
+(`…_at`, `…At`) on the row of the statement it generalises, the five targets' forms on their
+`_holds` rows. Supplied here: nothing.
 
-**Imports.** `CaseTyped.DeterminacyCriterion`, for IC6 on R_c-shaped arrows
-(`arrowSequent_iff_exhaustiveAt`) and `caseArrow_functional`; through it `CaseTyped.CopyLaw`
+**Imports.** `CaseTyped.DeterminacyCriterion`, for K3's first statement over a signature
+(`caseArrow_functional_at`) and arm (2) (`equivC_caseArrow_iff_at`), and through it IC6 on
+R_c-shaped arrows over a signature (`arrowSequent_iff_exhaustiveAt_at`, in
+`CaseTyped.InternalCompleteness`), the generated types' values (`genValue`, `isValue_genValue`, in
+`CaseTyped.CoPoints`) and their exact classifier (`unitLike`, `oneValueSort_iff_unitLike`, in
+`CaseTyped.FreshNormalisation`); through it `CaseTyped.CopyLaw`
 (`freezeRay_of_plain`, `freezeRay_siteRay`, `oneCutSlot_arrow`, `starAt_eq_of_eq_some`),
 `CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `cutUnion_apply`, the wire's rays, `arrow_typed`,
 `arrow_guards_apart`, `relocate_arrow_rays`, `relocate_rayRef_siteRay`, `relocate_isSome`,
@@ -228,9 +293,10 @@ class `PerStarArrow` and `perStarArrow_of_rcShaped`), `CaseTyped.PointTests` (`T
 `jointRel_singleton_iff`), `CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`,
 `exhaustiveAt_iff_arrowRel`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`),
 `CaseTyped.ErasureInvariance` (`eq_siteRay_of_rename`) and `CaseTyped.Grounding` (the sorted
-grounding). `CaseTyped.Members`, for D1-a's shape (`rcShaped_of_arrowSequent`) and
-`arrowSequent_of_equivC`, in `composite_functionalMembers`: it adds `CaseTyped.Members` and
-`CaseTyped.Realisation` to the import closure, both below this module, neither importing it.
+grounding). `CaseTyped.Members`, for D1-a's shape over a signature
+(`rcShaped_of_arrowSequent_at`) and `arrowSequent_of_equivC_at`, in
+`composite_functionalMembers_at`: it adds `CaseTyped.Members` and `CaseTyped.Realisation` to the
+import closure, both below this module, neither importing it. No naturals module is imported.
 `LocalisedStellar.AdmissibleCategory`, for R00's `rootOut` and `rootIn`.
 `TranscendentalSyntax.FreeTermLifts`, for `FreeTermLifts.hasVar_subst`. `PlainTerm.of_subst`
 (`TranscendentalSyntax.ContractionIteration`) and `pairIndex`'s arithmetic lemmas are in the

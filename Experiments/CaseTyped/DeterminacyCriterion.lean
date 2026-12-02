@@ -11,8 +11,8 @@ with IC6, for DT's D4 (DT report §0, ll. 68–74; §1.10, ll. 320–331) and it
 review of #490 asks: "Then combine with IC6, carefully respecting its current RcAdmissible domain
 or proving the shaped strengthening, for the K3 analogue. Do not call the full four-way theorem
 proved yet." After the reviews of #509 (issuecomment-7342955052, item 6 (i)) and #518 (item 5 (ii))
-the arms are proved over any sort signature, and their statements at the generated types are
-instances.
+the arms, and then the K3 analogue, are proved over any sort signature, and their statements at
+the generated types are instances.
 
 **What it proves.**
 - *IC6 on R_c-shaped arrows* (`arrowSequent_iff_exhaustiveAt`): an R_c-shaped arrow is a member of
@@ -66,6 +66,12 @@ instances.
   law)/≃_c"): a non-empty R_c-shaped `f` is `≃_c` to an arrow of `M_c^gen` iff it is a member of
   `⊢ A^⊥, B` satisfying the copy law, and every arrow of `M_c^gen` is such a member. So the
   `≃_c`-classes of `M_c^gen(A, B)` are those of the R_c-shaped members satisfying the copy law.
+  Each is the instance at the generated types of its form over a sort signature
+  (`caseArrow_functional_at`, which reads no datum of the signature;
+  `equivC_caseArrow_iff_member_at`, with a sort oracle, a value of each sort and an exact
+  singleton-sort classifier; `equivC_caseArrow_iff_member_copyLaw_at`, with principal unifiers and
+  a code of the sorts too), as IK and VIK read K3 at N (VIK report l. 138, "the K3 analogue … None
+  uses the size of a sort").
 
 **Source contract.**
 - DT's final report: §0, ll. 68–74 (D4: the four arms, ll. 69–73; "K3 analogue: M_c^gen(A,B) =
@@ -91,10 +97,11 @@ instances.
 - Members that are not R_c-shaped: that every member of `⊢ A^⊥, B` is, up to pads, an exhaustive
   R_c-shaped split is D1-a, proved in `CaseTyped.Members` (wave 4); the K3 analogue is stated here
   for R_c-shaped candidates, and there for every member.
-- The K3 analogue over other sort signatures: its three statements stay at the generated types.
 - A classifier of every sort signature, or anything at a signature with an empty sort: the general
-  arms take the classifier as data and a value of every sort, as `CaseTyped.FreshNormalisation`'s
-  general forms do.
+  arms and the K3 analogue's general forms take the classifier as data and a value of every sort,
+  as `CaseTyped.FreshNormalisation`'s general forms do.
+- That the classes of the case-defined arrows at another signature form a category, or its
+  comparison with the generated types': K3 over a signature characterises the classes only.
 - DT's "Beyond R_c shape" (ll. 335–342), composition on the classes (l. 332), and the categorical
   structure.
 - The first arm without principal unifiers: the copy and discard laws are `copyLaw_holds`', which
@@ -128,16 +135,16 @@ lemma) uses `Classical.choice`, and so does `arrowSequent_iff_exhaustiveAt`; D1-
 `copyLaw_tfae`, `equivC_caseArrow_iff_member` and `equivC_caseArrow_iff_member_copyLaw`, with their
 general forms `…_at` and `caseArrow_freshNormalAt`. `ArrowRelTotalFunction`,
 `freshOutputsOneValue_of_determinate`, `functional_of_rcAdmissible`,
-`totalFunction_iff_exhaustive_freshOutputs`, their general forms and `caseArrow_functional` use
+`totalFunction_iff_exhaustive_freshOutputs`, `caseArrow_functional` and their general forms use
 none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowSequent_iff_exhaustiveAt` (G0.exhaustive,
 given S0.*); `totalFunction_iff_exhaustive_freshOutputs`, `equivC_rcAdmissible_iff`,
 `equivC_caseArrow_iff`, `equivC_exhaustiveAdmissible_iff`, `caseArrow_functional` and
-`equivC_caseArrow_iff_member`, with the general forms `…_at` of the first four and
-`caseArrow_freshNormalAt` (G1.D4, given S0.*); `copyDiscard_iff_totalFunction`, `copyLaw_tfae` and
-`equivC_caseArrow_iff_member_copyLaw`, with the general forms `…_at` of the first two (G1.D4, given
-S0.*, S1.syntax, S1.wire and L.hMGU). Support: `ArrowRelTotalFunction`,
+`equivC_caseArrow_iff_member`, with their general forms `…_at` and `caseArrow_freshNormalAt` (G1.D4,
+given S0.*); `copyDiscard_iff_totalFunction`, `copyLaw_tfae` and
+`equivC_caseArrow_iff_member_copyLaw`, with their general forms `…_at` (G1.D4, given S0.*,
+S1.syntax, S1.wire and L.hMGU). Support: `ArrowRelTotalFunction`,
 `freshOutputsOneValue_of_determinate` and `functional_of_rcAdmissible`, with the general forms of
 the last two (S0.sequent). Supplied here: nothing.
 

@@ -9,8 +9,8 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module is J1 of the R_c⁺ Lean plan
 (issuecomment-7284732686, §3, "Junction"): DT's D1-a, the classification of every member of the
 arrows' sequent `⊢ A^⊥, B` between generated types, which the review of #492 lists as open ("D1-a
-(all members up to appropriate presentation)"), with its two corollaries; and D1-a over any sort
-signature with a value of each sort.
+(all members up to appropriate presentation)"), with its two corollaries; and D1-a, with the K3
+analogue for every member, over any sort signature with a value of each sort.
 
 **What it proves.**
 - *Over any sort signature with a value of each sort* (the review of #509, issuecomment-7342955052,
@@ -81,7 +81,16 @@ signature with a value of each sort.
   (`equivC_caseArrow_iff_arrowSequent_functional`, `equivC_caseArrow_iff_arrowSequent_copyLaw`):
   the sequent's tests are interface tests at the arrows' location
   (`testUniverse_of_placedTestsC`), so `≃_c` to a member makes a member (`arrowSequent_of_equivC`),
-  and `M_c^gen(A, B)` is, up to `≃_c`, the set of members satisfying the copy law.
+  and `M_c^gen(A, B)` is, up to `≃_c`, the set of members satisfying the copy law. Each is the
+  instance at the generated types of its form over a sort signature (the review of #518, item 5
+  (ii), "Other modules only when needed"; `CaseTyped.Composition`'s composition of the functional
+  members reads `arrowSequent_of_equivC_at`): `testUniverse_of_placedTestsC_at` reads no datum of
+  the signature, `arrowSequent_of_equivC_at` a value of each sort, and the four K3 statements
+  (`equivC_caseArrow_iff_functional_of_arrowSequent_at`,
+  `equivC_caseArrow_iff_copyLaw_of_arrowSequent_at`,
+  `equivC_caseArrow_iff_arrowSequent_functional_at`, `equivC_caseArrow_iff_arrowSequent_copyLaw_at`)
+  the data of #492's forms over a signature: a sort oracle, a value of each sort and an exact
+  singleton-sort classifier, with principal unifiers and a code of the sorts for the copy law.
 
 **Source contract.**
 - DT's final report: §0, ll. 41–45 (D1: "every member of ⊢ A^⊥, B is, up to pads, an exhaustive
@@ -108,8 +117,8 @@ signature with a value of each sort.
   sort). D1-a at N, `CaseTyped.Naturals.Targets`' `arrowMembersRcShapedNat`, is
   `arrowMembersRcShaped_at`'s statement at N; its proof, by that instance, is P3's second wave's,
   in `CaseTyped.Naturals.Members` (`arrowMembersRcShapedNat_holds`), which imports this module. The
-  criterion with two test families, the member classes and the K3 corollaries below stay at the
-  generated types.
+  criterion with two test families and the member classes stay at the generated types: the member
+  classes read the ground realisation, which enumerates the values of a type.
 - An equivalence on the quotient of the members by `≃_c`, or a category: `memberClasses_correspond`
   states the correspondence of classes by its three clauses, and total relations with realisable
   fibres need not be closed under relational composition (the review of #495).
@@ -146,8 +155,9 @@ site ray of a given sign and site is decided by R00's recogniser `siteRayParts`
 through IC6 on R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt_at`,
 `arrowSequent_iff_exhaustiveAt`), `exhaustiveAt_of_pointEmptyTests` by contradiction, and
 `arrowSequent_iff_pointTests` through both; `memberClasses_correspond` through IC6, D1-b and the
-realisation; the four K3 corollaries through #492's `equivC_caseArrow_iff_member`.
-`testUniverse_of_placedTestsC` and `arrowSequent_of_equivC` use none.
+realisation; the four K3 corollaries and their general forms through #492's
+`equivC_caseArrow_iff_member_at`. `testUniverse_of_placedTestsC`, `arrowSequent_of_equivC` and
+their general forms use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowMembersRcShaped_at`,
 `arrowMembersRcShaped_holds`, `rcShaped_of_arrowSequent_at`, `rcShaped_of_arrowSequent`,
@@ -155,12 +165,12 @@ realisation; the four K3 corollaries through #492's `equivC_caseArrow_iff_member
 `rcShaped_of_pointTests_at`, `rcShaped_of_pointTests`, `arrowSequent_iff_pointTests` and
 `memberClasses_correspond` (G1.rel, given S0.*);
 `equivC_caseArrow_iff_functional_of_arrowSequent` and
-`equivC_caseArrow_iff_arrowSequent_functional` (G1.D4, given S0.*);
-`equivC_caseArrow_iff_copyLaw_of_arrowSequent` and `equivC_caseArrow_iff_arrowSequent_copyLaw`
-(G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support, proved: the steps and the helpers,
-each under the S-id its docstring names, with their general forms and the general families, and
-`exists_lt_or_not` under none. Supplied here: nothing. The target `arrowMembersRcShaped` (G1.rel)
-is proved here.
+`equivC_caseArrow_iff_arrowSequent_functional`, with their general forms `…_at` (G1.D4, given S0.*);
+`equivC_caseArrow_iff_copyLaw_of_arrowSequent` and `equivC_caseArrow_iff_arrowSequent_copyLaw`, with
+their general forms `…_at` (G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support, proved: the
+steps and the helpers, each under the S-id its docstring names, with their general forms and the
+general families, and `exists_lt_or_not` under none. Supplied here: nothing. The target
+`arrowMembersRcShaped` (G1.rel) is proved here.
 
 **Imports.** `CaseTyped.DeterminacyCriterion`, for IC6 on R_c-shaped arrows and #492's K3
 analogue; through it `CaseTyped.InternalCompleteness` (IC6's `pointConsumers` and its lemmas,
