@@ -1651,4 +1651,225 @@ theorem anchoredGraphProbe_count (O : SortOracle S) (hio : i ≠ o) {B : CaseSor
 
 end Location
 
+/-! ## The count API
+
+The review of #502 (item 4) asks for direct equivalences, with no enumeration list and no
+decidability: `A_M(x)` is empty iff no star admits `x`, and a singleton iff exactly one does, with
+the analogues for graph probes; the bridge from a graph probe's anchored diagram to `ArrowRel`; and
+an admitting star's realised output. Each is read off `anchoredInputProbe` or `anchoredGraphProbe`:
+an admitting (or realising) star anchors a correct saturated diagram, and the representatives'
+coverage with the uniqueness of the anchoring star up to isomorphism (`eq_of_isoRel_anchoredAt`,
+`eq_of_isoRel_graphAnchoredAt`) gives the rest. The counts of any size, `ClassCount` with equality
+on star indices, are the list-free forms of `anchoredInputProbe_count` and
+`anchoredGraphProbe_count`. -/
+
+/-- **"Exactly one star admits `y`" in its two readings: one star index, or one anchored class**
+(support; ledger S0.psh; HD4c's "A_M(y) singleton", through HD4b's `A_M(y) ≅ K_M(y)`): for a member
+typed and arrow-shaped star by star, at a closed value `y` of the input's sort, exactly one star of
+`M` admits `y` iff the correct saturated diagrams of `M ⊎ [−i(y)]` anchored at a star of `M` form
+exactly one isomorphism class. (⇒) by `anchoredInputProbe_count` with the list `[k]`; (⇐) by
+`anchoredInputProbe`: the representative's star admits `y`, and an anchored diagram at any star
+that admits `y` is isomorphic to the representative, so anchored at the same star. Moved here from
+`CaseTyped.ContextSpecialization`, its name and statement unchanged, beside the other counts. -/
+theorem exactlyOne_admitsInput_iff_anchoredClassCount (O : SortOracle S) {L : Location S}
+    {i o : StableSite} {M : RawConstellation signature} {A : CaseSort S.Base} {y : Term signature}
+    (hio : i ≠ o) (hi : L.CaseTypedAt i A) (hM : ArrowShape i o M) (hMT : Typed S L M)
+    (hy : IsValue S A y) :
+    (∃ k, AdmitsInput S L i M y k ∧ ∀ k', AdmitsInput S L i M y k' → k' = k) ↔
+      AnchoredClassCount L i M y 1 := by
+  constructor
+  · rintro ⟨k, hk, huniq⟩
+    refine (anchoredInputProbe_count O hio hi hM hMT hy (ks := [k])
+      (List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩)
+      (fun k' => ⟨fun h => ?_, fun h => List.mem_singleton.mpr (huniq k' h)⟩) 1).mpr rfl
+    rw [List.mem_singleton.mp h]
+    exact hk
+  · rintro ⟨rep, hP, -, hcov⟩
+    obtain ⟨h₁, h₂, h₃⟩ := anchoredInputProbe O hio hi hM hMT hy
+    obtain ⟨hcs, k, hk⟩ := hP 0
+    refine ⟨k, (h₂ _ hcs k hk).1, fun k' hk' => ?_⟩
+    obtain ⟨δ, hδ, hδk, -⟩ := h₁ k' hk'
+    obtain ⟨j, hj⟩ := hcov δ ⟨hδ, k', hδk⟩
+    obtain rfl : j = 0 := Fin.ext (by have := j.isLt; omega)
+    exact h₃ δ (rep 0) k' k hδk hk hj
+
+section Counts
+
+variable {L : Location S} {i o : StableSite} {M : RawConstellation signature}
+  {x : Term signature} {A B : CaseSort S.Base} {y : Term signature}
+
+/-- **An admitting star has a realised output** (support; ledger S0.sequent; the review of #502,
+item 4: "every admitting star has some realized output"): with the arrow shape, the closed sorted
+substitution that sends the star's guard to `x` sends its output payload to some `z`, so the star
+realises `(x, z)`. The converse of `admitsInput_of_starJointRel` (`CaseTyped.ContextSpecialization`).
+No sort is asked: admission already types the whole star under its context. -/
+theorem exists_starJointRel_of_admitsInput (hM : ArrowShape i o M) {k : Nat}
+    (h : AdmitsInput S L i M x k) :
+    ∃ s z, M k = some s ∧ StarJointRel S L i [o] s (pairValues x z) := by
+  obtain ⟨s, Γ, p, π, hs, hΓ, hp, σ, hσ, hπ⟩ := h
+  have hk : Occurs M k := by
+    unfold Occurs
+    rw [hs]
+    rfl
+  obtain ⟨q, t, hq⟩ := hM.output k hk
+  have hk₀ : M.rayRef k p.val = some (LocalisedStellar.siteRay true i π) := by
+    rw [rayRef_eq_rayAt hs, starRayAt_val, hp]
+  refine ⟨s, Term.subst σ t, hs, Γ, hΓ, σ, hσ, fun j π' hj => ?_, fun n hn j t' hj => ?_⟩
+  · rw [payload_eq_of_star hM hs hj hk₀]
+    exact hπ
+  · obtain rfl : n = 0 := by simp only [List.length_singleton] at hn; omega
+    rw [payload_eq_of_star hM hs hj hq]
+    rfl
+
+/-- **No anchored class iff no star admits the input** (support; ledger S0.psh; the review of #502,
+item 4): at a closed value `x` of the input's sort, `|A_M(x)| = 0` iff `K_M(x)` is empty. (⇒) an
+admitting star anchors a correct saturated diagram (`anchoredInputProbe`), which no representative
+of an empty family covers; (⇐) the star of a correct anchored diagram admits `x`, so nothing is left
+to cover. -/
+theorem anchoredClassCount_zero_iff (O : SortOracle S) (hio : i ≠ o) (hi : L.CaseTypedAt i A)
+    (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : IsValue S A x) :
+    AnchoredClassCount L i M x 0 ↔ ∀ k, ¬ AdmitsInput S L i M x k := by
+  obtain ⟨h₁, h₂, -⟩ := anchoredInputProbe O hio hi hM hMT hx
+  constructor
+  · rintro ⟨_rep, -, -, hcov⟩ k hk
+    obtain ⟨δ, hδ, hδk, -⟩ := h₁ k hk
+    obtain ⟨j, -⟩ := hcov δ ⟨hδ, k, hδk⟩
+    exact j.elim0
+  · intro h
+    exact ⟨Fin.elim0, fun j => j.elim0, fun j => j.elim0,
+      fun δ ⟨hδ, k, hk⟩ => (h k (h₂ δ hδ k hk).1).elim⟩
+
+/-- **`|A_M(x)| = |K_M(x)|` at every size, with no list** (generated; ledger G1.rel, given S0.*;
+HD4b's hand theorem as a count, issuecomment-7327782545, l. 13): at a closed value `x` of the input's
+sort, the anchored classes number `n` iff exactly `n` star indices admit `x` (`ClassCount` with
+equality: `n` distinct admitting indices, every admitting index among them). Along the relation
+"`δ` is anchored at `k`", both ways (`ClassCount.transferRel`), by `anchoredInputProbe`: an anchored
+class has an admitting star and an admitting star an anchored class, isomorphic diagrams are
+anchored at one star, and diagrams anchored at one star are isomorphic. `anchoredInputProbe_count`
+is the form with a list of the admitting stars; this one assumes none. -/
+theorem anchoredClassCount_iff_classCount (O : SortOracle S) (hio : i ≠ o)
+    (hi : L.CaseTypedAt i A) (hM : ArrowShape i o M) (hMT : Typed S L M) (hx : IsValue S A x)
+    (n : Nat) : AnchoredClassCount L i M x n ↔ ClassCount (AdmitsInput S L i M x) Eq n := by
+  obtain ⟨h₁, h₂, h₃⟩ := anchoredInputProbe O hio hi hM hMT hx
+  have forth : ∀ δ : PairDiagram L M (point i x), (δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k) →
+      ∃ k, AdmitsInput S L i M x k ∧ δ.AnchoredAt i k :=
+    fun δ ⟨hδ, k, hk⟩ => ⟨k, (h₂ δ hδ k hk).1, hk⟩
+  have back : ∀ k, AdmitsInput S L i M x k → ∃ δ : PairDiagram L M (point i x),
+      (δ.CorrectSaturated ∧ ∃ k, δ.AnchoredAt i k) ∧ δ.AnchoredAt i k := fun k hk => by
+    obtain ⟨δ, hδ, hδk, -⟩ := h₁ k hk
+    exact ⟨δ, ⟨hδ, k, hδk⟩, hδk⟩
+  have hiso : ∀ (δ : PairDiagram L M (point i x)) k (δ' : PairDiagram L M (point i x)) k',
+      δ.AnchoredAt i k → δ'.AnchoredAt i k' → k = k' → δ.IsoRel δ' := by
+    rintro δ k δ' k' hk hk' rfl
+    exact isoRel_of_anchoredAt hio hM hk hk'
+  unfold AnchoredClassCount
+  exact ⟨ClassCount.transferRel (fun δ k => δ.AnchoredAt i k) forth back
+      (fun δ k δ' k' hk hk' h => h₃ δ δ' k k' hk hk' h) hiso,
+    ClassCount.transferRel (fun k δ => δ.AnchoredAt i k) back forth
+      (fun k δ k' δ' hk hk' h => hiso δ k δ' k' hk hk' h)
+      (fun k δ k' δ' hk hk' h => h₃ δ δ' k k' hk hk' h)⟩
+
+/-- **The bridge from graph probes to `ArrowRel`** (support; ledger S0.psh; the review of #502,
+item 4: "bridge graph existence to ArrowRel via jointRel_singleton_iff"): at closed values `x` and
+`y` of the input's and the output's sorts, a correct saturated diagram of
+`M ⊎ ([−i(x)] ⊎ [+o(y)])` anchored at both probes exists iff `(x, y)` is in `R_M`: its star realises
+the pair (`anchoredGraphProbe`), and `R_M` is the joint relation with one output
+(`jointRel_singleton_iff`). -/
+theorem exists_graphAnchoredAt_iff_arrowRel (O : SortOracle S) (hio : i ≠ o)
+    (hi : L.CaseTypedAt i A) (ho : L.CaseTypedAt o B) (hM : ArrowShape i o M) (hMT : Typed S L M)
+    (hx : IsValue S A x) (hy : IsValue S B y) :
+    (∃ δ : PairDiagram L M (graphProbe i o x y), δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt i o k) ↔
+      ArrowRel S L i o M x y := by
+  obtain ⟨h₁, h₂, -⟩ := anchoredGraphProbe O hio hi ho hM hMT hx hy
+  constructor
+  · rintro ⟨δ, hδ, k, hk⟩
+    obtain ⟨s, hs, hsj⟩ := (h₂ δ hδ k hk).1
+    exact (jointRel_singleton_iff hM (pairValues x y)).mp ⟨k, s, hs, hsj⟩
+  · intro h
+    obtain ⟨k, s, hs, hsj⟩ := (jointRel_singleton_iff hM (pairValues x y)).mpr h
+    obtain ⟨δ, hδ, hδk, -⟩ := h₁ k s hs hsj
+    exact ⟨δ, hδ, k, hδk⟩
+
+/-- **No anchored class of a graph probe iff the pair is not in `R_M`** (support; ledger S0.psh; the
+review of #502, item 4): at closed values `x` and `y` of the input's and the output's sorts,
+`|G_M(x, y)| = 0` iff no star realises `(x, y)`, iff `(x, y)` is not in `R_M`
+(`exists_graphAnchoredAt_iff_arrowRel`): an anchored diagram would be covered by a representative
+of an empty family, and with none there is nothing to cover. -/
+theorem graphAnchoredClassCount_zero_iff (O : SortOracle S) (hio : i ≠ o)
+    (hi : L.CaseTypedAt i A) (ho : L.CaseTypedAt o B) (hM : ArrowShape i o M) (hMT : Typed S L M)
+    (hx : IsValue S A x) (hy : IsValue S B y) :
+    GraphAnchoredClassCount L i o M x y 0 ↔ ¬ ArrowRel S L i o M x y := by
+  have hbr := exists_graphAnchoredAt_iff_arrowRel O hio hi ho hM hMT hx hy
+  constructor
+  · rintro ⟨_rep, -, -, hcov⟩ hxy
+    obtain ⟨δ, hδ, hk⟩ := hbr.mpr hxy
+    obtain ⟨j, -⟩ := hcov δ ⟨hδ, hk⟩
+    exact j.elim0
+  · intro h
+    exact ⟨Fin.elim0, fun j => j.elim0, fun j => j.elim0,
+      fun δ hδ => (h (hbr.mp ⟨δ, hδ⟩)).elim⟩
+
+/-- **Exactly one star realises the pair iff its graph probe has one anchored class** (support;
+ledger S0.psh; the review of #502, item 4): at closed values `x` and `y` of the input's and the
+output's sorts. (⇒) by `anchoredGraphProbe_count` with the list `[k]`; (⇐) by `anchoredGraphProbe`:
+the representative's star realises `(x, y)`, and a diagram anchored at any star that realises it is
+isomorphic to the representative, so anchored at the same star. -/
+theorem exactlyOne_starJointRel_iff_graphAnchoredClassCount (O : SortOracle S) (hio : i ≠ o)
+    (hi : L.CaseTypedAt i A) (ho : L.CaseTypedAt o B) (hM : ArrowShape i o M) (hMT : Typed S L M)
+    (hx : IsValue S A x) (hy : IsValue S B y) :
+    (∃ k, (∃ s, M k = some s ∧ StarJointRel S L i [o] s (pairValues x y)) ∧
+        ∀ k', (∃ s, M k' = some s ∧ StarJointRel S L i [o] s (pairValues x y)) → k' = k) ↔
+      GraphAnchoredClassCount L i o M x y 1 := by
+  constructor
+  · rintro ⟨k, hk, huniq⟩
+    refine (anchoredGraphProbe_count O hio hi ho hM hMT hx hy (ks := [k])
+      (List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩)
+      (fun k' => ⟨fun h => ?_, fun h => List.mem_singleton.mpr (huniq k' h)⟩) 1).mpr rfl
+    rw [List.mem_singleton.mp h]
+    exact hk
+  · rintro ⟨rep, hP, -, hcov⟩
+    obtain ⟨h₁, h₂, h₃⟩ := anchoredGraphProbe O hio hi ho hM hMT hx hy
+    obtain ⟨hcs, k, hk⟩ := hP 0
+    refine ⟨k, (h₂ _ hcs k hk).1, fun k' ⟨s, hs, hsj⟩ => ?_⟩
+    obtain ⟨δ, hδ, hδk, -⟩ := h₁ k' s hs hsj
+    obtain ⟨j, hj⟩ := hcov δ ⟨hδ, k', hδk⟩
+    obtain rfl : j = 0 := Fin.ext (by have := j.isLt; omega)
+    exact h₃ δ (rep 0) k' k hδk hk hj
+
+/-- **`|G_M(x, y)|` at every size, with no list** (generated; ledger G1.rel, given S0.*; HD4b's graph
+probes as a count, issuecomment-7327782545, l. 13): at closed values `x` and `y` of the input's and
+the output's sorts, the anchored classes of the graph probe number `n` iff exactly `n` star indices
+realise `(x, y)`. As `anchoredClassCount_iff_classCount`, along the relation "`δ` is anchored at
+`k`", by `anchoredGraphProbe`; `anchoredGraphProbe_count` is the form with a list. -/
+theorem graphAnchoredClassCount_iff_classCount (O : SortOracle S) (hio : i ≠ o)
+    (hi : L.CaseTypedAt i A) (ho : L.CaseTypedAt o B) (hM : ArrowShape i o M) (hMT : Typed S L M)
+    (hx : IsValue S A x) (hy : IsValue S B y) (n : Nat) :
+    GraphAnchoredClassCount L i o M x y n ↔
+      ClassCount (fun k => ∃ s, M k = some s ∧ StarJointRel S L i [o] s (pairValues x y)) Eq n := by
+  obtain ⟨h₁, h₂, h₃⟩ := anchoredGraphProbe O hio hi ho hM hMT hx hy
+  have forth : ∀ δ : PairDiagram L M (graphProbe i o x y),
+      (δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt i o k) →
+      ∃ k, (∃ s, M k = some s ∧ StarJointRel S L i [o] s (pairValues x y)) ∧
+        δ.GraphAnchoredAt i o k :=
+    fun δ ⟨hδ, k, hk⟩ => ⟨k, (h₂ δ hδ k hk).1, hk⟩
+  have back : ∀ k, (∃ s, M k = some s ∧ StarJointRel S L i [o] s (pairValues x y)) →
+      ∃ δ : PairDiagram L M (graphProbe i o x y),
+        (δ.CorrectSaturated ∧ ∃ k, δ.GraphAnchoredAt i o k) ∧ δ.GraphAnchoredAt i o k :=
+    fun k ⟨s, hs, hsj⟩ => by
+      obtain ⟨δ, hδ, hδk, -⟩ := h₁ k s hs hsj
+      exact ⟨δ, ⟨hδ, k, hδk⟩, hδk⟩
+  have hiso : ∀ (δ : PairDiagram L M (graphProbe i o x y)) k
+      (δ' : PairDiagram L M (graphProbe i o x y)) k',
+      δ.GraphAnchoredAt i o k → δ'.GraphAnchoredAt i o k' → k = k' → δ.IsoRel δ' := by
+    rintro δ k δ' k' hk hk' rfl
+    exact isoRel_of_graphAnchoredAt hio hM hk hk'
+  unfold GraphAnchoredClassCount
+  exact ⟨ClassCount.transferRel (fun δ k => δ.GraphAnchoredAt i o k) forth back
+      (fun δ k δ' k' hk hk' h => h₃ δ δ' k k' hk hk' h) hiso,
+    ClassCount.transferRel (fun k δ => δ.GraphAnchoredAt i o k) back forth
+      (fun k δ k' δ' hk hk' h => hiso δ k δ' k' hk hk' h)
+      (fun k δ k' δ' hk hk' h => h₃ δ δ' k k' hk hk' h)⟩
+
+end Counts
+
 end TranscendentalSyntax.MLL.CaseTyped

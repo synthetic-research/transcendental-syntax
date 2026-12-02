@@ -199,35 +199,6 @@ def ContextOK (κ : Nat → Option (CaseSort S.Base)) (g a b : Nat)
     ∃ k, AdmitsInput S (arrowLocation κ a b) (rootSite 0) M y k ∧
       ∀ k', AdmitsInput S (arrowLocation κ a b) (rootSite 0) M y k' → k' = k
 
-/-- **"Exactly one star admits `y`" in its two readings: one star index, or one anchored class**
-(support; ledger S0.psh; HD4c's "A_M(y) singleton", through HD4b's `A_M(y) ≅ K_M(y)`): for a member
-typed and arrow-shaped star by star, at a closed value `y` of the input's sort, exactly one star of
-`M` admits `y` iff the correct saturated diagrams of `M ⊎ [−i(y)]` anchored at a star of `M` form
-exactly one isomorphism class. (⇒) by `anchoredInputProbe_count` with the list `[k]`; (⇐) by
-`anchoredInputProbe`: the representative's star admits `y`, and an anchored diagram at any star
-that admits `y` is isomorphic to the representative, so anchored at the same star. -/
-theorem exactlyOne_admitsInput_iff_anchoredClassCount (O : SortOracle S) {L : Location S}
-    {i o : StableSite} {M : RawConstellation signature} {A : CaseSort S.Base} {y : Term signature}
-    (hio : i ≠ o) (hi : L.CaseTypedAt i A) (hM : ArrowShape i o M) (hMT : Typed S L M)
-    (hy : IsValue S A y) :
-    (∃ k, AdmitsInput S L i M y k ∧ ∀ k', AdmitsInput S L i M y k' → k' = k) ↔
-      AnchoredClassCount L i M y 1 := by
-  constructor
-  · rintro ⟨k, hk, huniq⟩
-    refine (anchoredInputProbe_count O hio hi hM hMT hy (ks := [k])
-      (List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩)
-      (fun k' => ⟨fun h => ?_, fun h => List.mem_singleton.mpr (huniq k' h)⟩) 1).mpr rfl
-    rw [List.mem_singleton.mp h]
-    exact hk
-  · rintro ⟨rep, hP, -, hcov⟩
-    obtain ⟨h₁, h₂, h₃⟩ := anchoredInputProbe O hio hi hM hMT hy
-    obtain ⟨hcs, k, hk⟩ := hP 0
-    refine ⟨k, (h₂ _ hcs k hk).1, fun k' hk' => ?_⟩
-    obtain ⟨δ, hδ, hδk, -⟩ := h₁ k' hk'
-    obtain ⟨j, hj⟩ := hcov δ ⟨hδ, k', hδk⟩
-    obtain rfl : j = 0 := Fin.ext (by have := j.isLt; omega)
-    exact h₃ δ (rep 0) k' k hδk hk hj
-
 /-- **`ContextOK` in the reading by anchored classes** (support; ledger S0.psh; HD4c: "A_M(p(γ)) is
 a singleton"): for `M` typed and arrow-shaped star by star at `A → B`, `ContextOK p M` iff at every
 pair `(γ, y)` of `R_p` the anchored diagram classes of `M ⊎ [−i(y)]` number exactly one
