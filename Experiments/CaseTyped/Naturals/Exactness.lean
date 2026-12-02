@@ -21,7 +21,7 @@ proof wave left as a scratch check: a few lines from the base's exactness theore
 
 **Source contract.** IF report §1.3, ll. 168–171 (the exactness theorem: "(i) Theorem 2's formula
 holds for every set of τ-points; (ii) for every t, V_τ ∖ ⟦t⟧ is empty or realisable; (iii) no term
-of T_τ has a variable of an infinite sort at two positions"), ll. 176–177 ((i) ⇒ (ii)), ll. 182–188
+of T_τ has a variable of an infinite sort at two positions"), l. 177 ((i) ⇒ (ii)), ll. 182–188
 ((ii) ⇒ (iii), by Ramsey) and l. 192 ("Not exact: N × N (pair(x, x))"); §1.8 (a), ll. 357–361, SC's
 counterexample; VIF report l. 31 and ll. 184–186; IF record 7238256438 §2. Read-only in the Gate 0
 notes (reports/IF-final-report.md, reports/VIF-final-report.md).

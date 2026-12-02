@@ -33,7 +33,7 @@ and `compositionAssoc_at`), and these are their instances at N's oracle `natOrac
 proofs ground substitutions sort by sort, type the output stars by the principal solution's sorts,
 and read IC6 at one closed value of each sort.
 
-**Source contract.** IK report §1.4, ll. 264–272 (A4: "For arrows f and g of M_c^N, the executed
+**Source contract.** IK report §1.4, ll. 265–272 (A4: "For arrows f and g of M_c^N, the executed
 wired cut g∘f is an arrow: typed, by A_N(iii); determinate, with non-unifiable guards …; exhaustive,
 and it computes ḡ∘f̄; nothing is frozen"; "Laws: associativity and units, with the single-star
 identity, hold up to ~ps"; "Congruence: f ≃_c f′ ⟹ f̄ = f̄′ ⟹ (g∘f)‾ = (g∘f′)‾ ⟹ g∘f ≃_c g∘f′, by
@@ -82,14 +82,14 @@ namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
 open SourceStellar
 
 /-- **`compositionExecutionsNat`, proved** (generated; ledger G3.PM, given S0.*, S1.wire, L.hMGU and
-S3.N; IK report §1.4, ll. 264–270; VIK report l. 18): the base's `compositionExecutions_at` at N's
+S3.N; IK report §1.4, ll. 266–270; VIK report l. 18): the base's `compositionExecutions_at` at N's
 oracle, code and values. With principal unifiers, the composites of case-defined arrows between
 types of `M_c^N` exist, for every choice of relocations, and lie in the members' universe. -/
 theorem compositionExecutionsNat_holds : compositionExecutionsNat :=
   compositionExecutions_at natOracle SortCode.nat isValue_natValue
 
 /-- **`compositionLemmaANat`, proved** (generated; ledger G3.PM, given S0.*, S1.wire and S3.N; IK
-report §1.4, ll. 264–270, A4: "the executed wired cut g∘f is an arrow … and it computes ḡ∘f̄;
+report §1.4, ll. 266–270, A4: "the executed wired cut g∘f is an arrow … and it computes ḡ∘f̄;
 nothing is frozen"; VIK report l. 18): the base's `compositionLemmaA_at` at N's oracle, code and
 values. Nothing is frozen, and every composite of case-defined arrows between types of `M_c^N` is a
 case-defined arrow whose relation is `R_g ∘ R_f`. No principal unifiers. -/
