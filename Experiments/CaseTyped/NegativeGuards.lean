@@ -11,9 +11,10 @@ immediate consequences, with H8-15a's rigidity at right combs and their products
 7342327667), specified as Gate 0 (#474), D-5 (#493) and P3 (#506) were. It calibrates how the pole
 `P_sh` counts shadow classes against one consumer beside one blank star, and what a finite family
 of such tests carves out of a generated type. It is not a step toward dependent or higher types,
-and nothing here claims one. Every result and every fixture is a `def … : Prop`, **stated, not
-proved**, for review before any proof. None is added to `CaseTyped.Targets`, and no Gate 0
-definition, base target, base module or checker changes.
+and nothing here claims one. Every result and every fixture is a `def … : Prop`, stated here for
+review before any proof, and since **proved in `CaseTyped.NegativeGuardProofs`**, each by its
+`_holds` theorem. None is added to `CaseTyped.Targets`, and no Gate 0 definition, base target, base
+module or checker changes.
 
 **What it defines.**
 - *The negative-guard test* `N_g = familyConsumers o [(Γg, g)] ⊎ blanks 1` (`guardTest`; H8-14a,
@@ -57,7 +58,11 @@ and `(1,1,x)`, with exactly six admitted values, the behaviour the biorthogonal 
 points, and six classes up to `≃_c` (ll. 23–28); `fixtureC2Fibres`, the fibres over a fixed
 `(e, a)`: two admitted values, and none at `(1, 1)`, where the behaviour has no member although `D`
 is inhabited (l. 26); and `fixtureC2Optimal`, the four guards' optimality among the cylinders over
-`T`, the co-points kept (l. 30).
+`T`, the co-points kept (l. 30). After the review of #513 (point 4), `fixtureC2Guards` also states
+that the six points are pairwise not `≃_c`, and `fixtureC2Fibres` that the reserve-only fibre has
+exactly the two classes of `0` and `1`. Two more fixtures come from the review's point 1:
+`fixtureIllSortedGuard`, at `τ = 1` the guard `inl ⋆`, for which the corollary fails; and
+`fixtureOverlappingGuards`, two guards that overlap, each tested on its own.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body.
 - H8-14 (7341973333): §a, ll. 5–19: the lemma, H8-14a's `forbiddenGuard_pSh_iff` (ll. 7–10), its
@@ -69,8 +74,9 @@ is inhabited (l. 26); and `fixtureC2Optimal`, the four guards' optimality among 
   (l. 7), the behaviour and its raw members (l. 9), rigidity at right combs and their products, and
   the classification with its empty case (l. 11).
 - The correction (7343109274): H8-15d's computations had no substantiated run when posted (l. 3);
-  H8-15a–c stand as hand arguments only, resting on H8-14's lemma, which is not proved in Lean
-  (l. 13); the earlier H7–H8 posts' computations are to be audited (l. 19).
+  H8-15a–c stand as hand arguments only, resting on H8-14's lemma, which was not proved in Lean
+  then (l. 13) and is `negativeGuard_pSh_iff_holds` now; the earlier H7–H8 posts' computations are
+  to be audited (l. 19).
 - The blind reproduction (7343331874, ll. 13 and 17; its README on `research/h8-evidence` at
   c7134e56, l. 56): among 552 sorted patterns with shared variables, over right combs with 2–4
   leaves and three products of them, no nonsingleton instance set misses a reserved leaf
@@ -80,7 +86,8 @@ is inhabited (l. 26); and `fixtureC2Optimal`, the four guards' optimality among 
   l. 23).
 
 **What is not claimed.**
-- Any proof: every statement and every fixture is stated, not proved.
+- Any proof in this module: the statements and the fixtures are stated here, and proved in
+  `CaseTyped.NegativeGuardProofs`.
 - Anything about dependent or higher types, central extensions, weak names or H8-13's parameter
   category. The fixtures pin the guard calculus on `T`, not its reading as lift labels.
 - That six raw constellations make up the C2 behaviour: raw members are classified up to erasure to
@@ -101,7 +108,8 @@ is inhabited (l. 26); and `fixtureC2Optimal`, the four guards' optimality among 
 - *Well-sorted guard families*: H8-14a's "any finite guard family G" (l. 16) is read with every
   guard in `T_τ`, as l. 7 types `g` (`WellSortedFamily`). Without it the corollary fails: at
   `τ = 1`, the guard `inl ⋆` has no instance in common with `⋆`, but its consumer is not typed at
-  `{o : 1}`, so the pair is outside the universe and `[−o(⋆)]` fails its `N_g`.
+  `{o : 1}`, so the pair is outside the universe and `[−o(⋆)]` fails its `N_g`
+  (`Fixtures.fixtureIllSortedGuard`).
 - *Cylinders*: a fixed coordinate holds a closed value of its leaf's sort; the free leaves get the
   variables `0, 1, …`, left to right, each sorted at its leaf's sort, and the guard's context sorts
   nothing else. A leaf may stand at any node of the bracketing, so a cylinder may fix or free a
@@ -145,20 +153,20 @@ is inhabited (l. 26); and `fixtureC2Optimal`, the four guards' optimality among 
 statement that mentions `~E`, through R00's `ErasedEquivalent`. Every other declaration uses at most
 `propext` and `Quot.sound`; the cylinders, the combs and the fixtures' data use no axiom.
 
-**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, each stated and not
-proved (lean target), none a target row, since in the base scope target rows stand only in
-`CaseTyped.Targets`: `negativeGuard_pSh_iff`, `cylinder_instanceSet`, `reservedRigidity`,
-`guardedPoints_members_iff`, `guardedPoints_closed`, `guardedBehaviour_members_iff` and
-`guardedBehaviour_classification` (G1.rel, given S0.*). Support: the definitions (S0.interface,
-S0.pres, S0.sorts). Calibration: the fixtures (G1.rel, given S0.*) and their data (S0.sorts,
-S0.pres).
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, each stated here and
+proved in `CaseTyped.NegativeGuardProofs` (lean proved), none a target row, since in the base scope
+target rows stand only in `CaseTyped.Targets`: `negativeGuard_pSh_iff`, `cylinder_instanceSet`,
+`reservedRigidity`, `guardedPoints_members_iff`, `guardedPoints_closed`,
+`guardedBehaviour_members_iff` and `guardedBehaviour_classification` (G1.rel, given S0.*). Support:
+the definitions (S0.interface, S0.pres, S0.sorts). Calibration: the fixtures (G1.rel, given S0.*),
+proved there too, and their data (S0.sorts, S0.pres, G1.rel).
 
 **Imports.** `CaseTyped.Behaviours`, for the types, co-points, points of a set and `≃_c`; through it
 `CaseTyped.Shadows` (`PSh`, `testsOf`, `membersOf`), `CaseTyped.Bundles` (`UniverseOne`,
 `TestUniverse`), `CaseTyped.Constellations` (`point`, `blanks`, `familyConsumers`),
 `CaseTyped.Patterns` (`GuardFamily`, `FamilyCovers`, `WellSortedFamily`, `LinearTerm`),
 `CaseTyped.Sorts` (the term languages, values and instance sets) and R00's `ErasedEquivalent`. No
-proof module: the statements' proofs, later, will import this module with
+proof module: `CaseTyped.NegativeGuardProofs` proves the statements, importing this module with
 `CaseTyped.PointBiorthogonals`, `CaseTyped.InternalCompleteness` and `CaseTyped.ErasureInvariance`.
 -/
 
@@ -331,9 +339,10 @@ def GuardAdmitted (τ : CaseSort genSignature.Base) (G : GuardFamily genSignatur
     (v : Term signature) : Prop :=
   IsValue genSignature τ v ∧ ¬ FamilyCovers genSignature G v
 
-/-! ## The statements, stated and not proved -/
+/-! ## The statements, proved in `CaseTyped.NegativeGuardProofs` -/
 
-/-- **1. The negative-guard lemma** (generated, stated; ledger G1.rel, given S0.*; #58 record
+/-- **1. The negative-guard lemma** (generated, proved in `CaseTyped.NegativeGuardProofs`:
+`negativeGuard_pSh_iff_holds`; ledger G1.rel, given S0.*; #58 record
 7341973333, H8-14a, ll. 7–10, its `forbiddenGuard_pSh_iff`: "PSh (Location.single o T) (point o t)
 N_g ↔ ¬ ∃ v, InstanceSet genSignature Γ t v ∧ InstanceSet genSignature Γg g v"; H8-15a, l. 7: "With
 typed t … gives PSh(point t,N_g) iff Inst(t)∩Inst(g)=∅. No HMGU"): at a generated type `τ` at its
@@ -356,7 +365,8 @@ def negativeGuard_pSh_iff : Prop :=
         (PSh (Location.single o τ) (point o t) (guardTest o (Γg, g)) ↔
           ¬ ∃ v, InstanceSet genSignature Γ t v ∧ InstanceSet genSignature Γg g v)
 
-/-- **2. A cylinder's instance set is the cylinder** (generated, stated; ledger G1.rel, given S0.*;
+/-- **2. A cylinder's instance set is the cylinder** (generated, proved in
+`CaseTyped.NegativeGuardProofs`: `cylinder_instanceSet_holds`; ledger G1.rel, given S0.*;
 #58 record 7341973333, H8-14a, l. 19: "By constructor inversion/injectivity and sorted
 substitution, every instance satisfies the assignment, and any completion is a sorted instance";
 H8-15a, l. 9: "For each guard, constructor inversion plus extension of sorted substitutions using
@@ -368,7 +378,8 @@ def cylinder_instanceSet : Prop :=
     InT genSignature c.guard.1 c.sort c.guard.2 ∧ LinearTerm c.guard.2 ∧
       ∀ w, InstanceSet genSignature c.guard.1 c.guard.2 w ↔ c.Mem w
 
-/-- **3. Reserved-value rigidity** (generated, stated; ledger G1.rel, given S0.*; #58 record
+/-- **3. Reserved-value rigidity** (generated, proved in `CaseTyped.NegativeGuardProofs`:
+`reservedRigidity_holds`; ledger G1.rel, given S0.*; #58 record
 7341973333, H8-14b, l. 28: "Any nonsingleton instance set contains j … This handles repeated
 variables, open unit subterms and variables at product nodes, not just ground table values";
 record 7342327667, H8-15a, l. 11: "a nonsingleton instance set in a right-comb D_i contains its
@@ -391,7 +402,8 @@ def reservedRigidity : Prop :=
     ∀ w, IsValue genSignature P.sort w →
       (P.HasReservedLeaf w ↔ FamilyCovers genSignature (P.reserveCylinders.map Cylinder.guard) w)
 
-/-- **4a. Point-level exactness for a finite guard family** (generated, stated; ledger G1.rel, given
+/-- **4a. Point-level exactness for a finite guard family** (generated, proved in
+`CaseTyped.NegativeGuardProofs`: `guardedPoints_members_iff_holds`; ledger G1.rel, given
 S0.*; #58 record 7341973333, H8-14a, ll. 16–17: "The exact corollary for any finite guard family G
 plus coPoints is member(point t) ↔ ∀ v∈Inst(t), ∀ g∈G, v∉Inst(g)"; record 7342327667, H8-15a, l. 9:
 "for typed t, B(point t) iff all closed instances satisfy every constraint and contain no
@@ -405,7 +417,8 @@ def guardedPoints_members_iff : Prop :=
         (guardedBehaviour τ o G (point o t) ↔
           ∀ v, InstanceSet genSignature Γ t v → ¬ FamilyCovers genSignature G v)
 
-/-- **4b. With reserve guards, the point members are closed points** (generated, stated; ledger
+/-- **4b. With reserve guards, the point members are closed points** (generated, proved in
+`CaseTyped.NegativeGuardProofs`: `guardedPoints_closed_holds`; ledger
 G1.rel, given S0.*; #58 record 7341973333, H8-14b, l. 28: "If every full instance has no reserve,
 each coordinate has singleton instance set; hence full instance set singleton (inhabitation ensures
 nonempty)"; record 7342327667, H8-15a, l. 11: "the full set is singleton, nonempty by
@@ -419,7 +432,8 @@ def guardedPoints_closed : Prop :=
         guardedBehaviour P.sort o G (point o t) →
           ∃ v, GuardAdmitted P.sort G v ∧ ∀ w, InstanceSet genSignature Γ t w ↔ w = v
 
-/-- **5a. The raw members, by erasure to typed points** (generated, stated; ledger G1.rel, given
+/-- **5a. The raw members, by erasure to typed points** (generated, proved in
+`CaseTyped.NegativeGuardProofs`: `guardedBehaviour_members_iff_holds`; ledger G1.rel, given
 S0.*; #58 record 7341973333, H8-14a, l. 18: "For arbitrary raw member Φ, inclusion of coPoints
 gives UniverseOne and erased-equivalent typed point via typeMembers_holds …; use
 psh_iff_of_erasedEquivalent … to transfer verdicts. Thus no extra raw members beyond erasure
@@ -444,7 +458,8 @@ def guardedBehaviour_members_iff : Prop :=
             (pointsOf o fun (_ : SortCtx genSignature) v => GuardAdmitted τ G v)) Φ) ∧
       ((∃ Φ, guardedBehaviour τ o G Φ) ↔ ∃ v, GuardAdmitted τ G v)
 
-/-- **5b. The classification up to `≃_c`** (generated, stated; ledger G1.rel, given S0.*; #58
+/-- **5b. The classification up to `≃_c`** (generated, proved in `CaseTyped.NegativeGuardProofs`:
+`guardedBehaviour_classification_holds`; ledger G1.rel, given S0.*; #58
 record 7341973333, H8-14b, l. 28: "By equivC_point_iff, exactly six observational point classes in
 B, one per valid triple. Arbitrary raw members are classified up to erasure to typed point and
 hence observationally by same six values"; record 7342327667, H8-15a, l. 11: "equivC_point_iff then
@@ -525,8 +540,9 @@ def c2Admitted : List (Term signature) :=
   [c2Triple c2Zero c2Zero c2Zero, c2Triple c2Zero c2Zero c2One, c2Triple c2Zero c2One c2Zero,
     c2Triple c2Zero c2One c2One, c2Triple c2One c2Zero c2Zero, c2Triple c2One c2Zero c2One]
 
-/-- **The C2 fixture** (calibration, stated; ledger G1.rel, given S0.*; #58 record 7341973333,
-H8-14b, ll. 23–28):
+/-- **The C2 fixture** (calibration, proved in `CaseTyped.NegativeGuardProofs`:
+`Fixtures.fixtureC2Guards_holds`; ledger G1.rel, given S0.*; #58 record 7341973333, H8-14b,
+ll. 23–28):
 - `D`'s values are `0`, `1` and the reserved `j` (l. 23);
 - the four guards are well-formed cylinders over `T`, and the first three are `T`'s reserve
   cylinders (ll. 24–25);
@@ -534,8 +550,10 @@ H8-14b, ll. 23–28):
   ambient values");
 - and at every site, the guarded behaviour is the biorthogonal of those six ground points (l. 26:
   "The resulting behaviour B is exactly the biorthogonal of six ground values"), their closed
-  points are members, and every member is `≃_c` to one of them (l. 28: "exactly six observational
-  point classes in B, one per valid triple"). -/
+  points are members, every member is `≃_c` to one of them, and the six points are pairwise not
+  `≃_c` (l. 28: "exactly six observational point classes in B, one per valid triple"). The
+  pairwise clause is the review of #513's addition (point 4), so that the six classes read from
+  the fixture alone. -/
 def fixtureC2Guards : Prop :=
   (∀ v, IsValue genSignature c2Field v ↔ v = c2Zero ∨ v = c2One ∨ v = c2Reserve) ∧
   (∀ c ∈ c2Cylinders, c.WellFormed ∧ c.sort = c2Ambient) ∧
@@ -560,12 +578,16 @@ def c2FibreReserve : Cylinder := .fixed c2Field c2Reserve
 e=a=1 also a wildcard guard at D (rejects all points)"). -/
 def c2FibreWildcard : Cylinder := .wild c2Field
 
-/-- **The fibres over a fixed `(e, a)`** (calibration, stated; ledger G1.rel, given S0.*; #58 record
+/-- **The fibres over a fixed `(e, a)`** (calibration, proved in `CaseTyped.NegativeGuardProofs`:
+`Fixtures.fixtureC2Fibres_holds`; ledger G1.rel, given S0.*; #58 record
 7341973333, H8-14b, l. 26: "Fixing (e,a) gives lift behaviour on D with reserve test (j); if e=a=1
 also a wildcard guard at D (rejects all points). Empty fibre is a polar in inhabited D, not native
 empty generated sort"; l. 28: "Empty fibre has no members (typed instance set nonempty)"): on `D`,
 the reserve guard `(j)` admits `0` and `1`; with the wildcard guard `(x)` as well, nothing is
-admitted, and the guarded behaviour has no member at any site, although `D` is inhabited. -/
+admitted, and the guarded behaviour has no member at any site, although `D` is inhabited. The last
+clause is the review of #513's addition (point 4): at every site, with the reserve guard alone,
+`[−o(0)]` and `[−o(1)]` are members, they are not `≃_c`, and every member is `≃_c` to one of them,
+so the reserve-only fibre has exactly these two observational classes. -/
 def fixtureC2Fibres : Prop :=
   (∀ v, GuardAdmitted c2Field [c2FibreReserve.guard] v ↔ v = c2Zero ∨ v = c2One) ∧
   (∀ v, ¬ GuardAdmitted c2Field [c2FibreReserve.guard, c2FibreWildcard.guard] v) ∧
@@ -579,7 +601,8 @@ def fixtureC2Fibres : Prop :=
       EquivC (Location.single o c2Field) Φ (point o c2Zero) ∨
         EquivC (Location.single o c2Field) Φ (point o c2One)
 
-/-- **The four guards are optimal among the cylinders over `T`** (calibration, stated; ledger
+/-- **The four guards are optimal among the cylinders over `T`** (calibration, proved in
+`CaseTyped.NegativeGuardProofs`: `Fixtures.fixtureC2Optimal_holds`; ledger
 G1.rel, given S0.*; #58 record 7341973333, H8-14b, l. 30: "Four guards are optimal in the class of
 axis-aligned cylinders over T, with coPoints baseline fixed: pick invalid witnesses (j,0,0),
 (0,j,0), (0,0,j), (1,1,0). Any cylinder containing two contains (0,0,0) … Need at least four;
@@ -601,7 +624,8 @@ def fixtureC2Optimal : Prop :=
 context. -/
 def illSortedGuard : SortCtx genSignature × Term signature := (fun _ => none, inlTerm unitTerm)
 
-/-- **Without well-sortedness the guard lemma's corollary fails** (calibration, stated; ledger
+/-- **Without well-sortedness the guard lemma's corollary fails** (calibration, proved in
+`CaseTyped.NegativeGuardProofs`: `Fixtures.fixtureIllSortedGuard_holds`; ledger
 G1.rel, given S0.*; #58 record 7341973333, H8-14a, ll. 7 and 16, whose "any finite guard family G"
 is read with every guard in `T_τ`; the review of #513, point 1: "an ill-sorted consumer cannot be
 treated as a disjoint guard merely because there is no common value"): at `τ = 1`, the guard
@@ -640,7 +664,8 @@ def overlapShared : Term signature := pairTerm (combReserved 1) (combReserved 1)
 /-- **The one value that no guard covers, `(inl ⋆, inl ⋆)`** (calibration; ledger S0.pres). -/
 def overlapAdmitted : Term signature := pairTerm (inlTerm unitTerm) (inlTerm unitTerm)
 
-/-- **An overlapping family, each guard its own test** (calibration, stated; ledger G1.rel, given
+/-- **An overlapping family, each guard its own test** (calibration, proved in
+`CaseTyped.NegativeGuardProofs`: `Fixtures.fixtureOverlappingGuards_holds`; ledger G1.rel, given
 S0.*; #58 record 7341973333, H8-14a, l. 19: "No requirement of pairwise disjoint guard tests; each
 separate N_g is tested, not concatenated into a multi-guard constellation. This is essential to
 avoid #502 ill-split collapse"; record 7342327667, H8-15a, l. 7: "Do NOT concatenate these tests

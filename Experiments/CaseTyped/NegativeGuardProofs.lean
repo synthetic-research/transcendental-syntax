@@ -6,7 +6,159 @@ import Experiments.CaseTyped.ErasureInvariance
 /-!
 # R_c⁺: the negative-guard calibration, proved (H8-14, H8-15a)
 
-Draft header: replaced before the last commit.
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves the statement-first specification
+`CaseTyped.NegativeGuards` (#513) of the H8 track's negative-guard calibration: H8-14's
+negative-guard lemma (#58 record 7341973333) and its immediate consequences, with H8-15a's rigidity
+at right combs and their products (record 7342327667), in the order that the review of #513
+approved. It is a bounded calibration of how the pole `P_sh` counts shadow classes against one
+consumer beside one blank star. It is not a step toward dependent or higher types, and nothing here
+claims one. No Gate 0 definition, base target, base module, `CaseTyped.Targets` or checker changes,
+and no proof uses `HMGU`.
+
+**What it proves,** in the approved order.
+1. *The negative-guard lemma* (`negativeGuard_pSh_iff_holds`; H8-14a, ll. 7–15), by H8-14a's
+   route: `N_g` is an interface test (`testUniverse_guardTest`), with no `−` ray at `o`, one guard
+   and one blank star, so Lemma B's verdict (`pSh_point_iff_of_testLists`) is "pass iff the point
+   does not unify with the guard", and over the generated types unification is a common closed
+   instance (`unifiable_iff_exists_instanceSet`).
+2. *Cylinders* (`cylinder_instanceSet_holds`; H8-14a, l. 19; H8-15a, l. 9), from an induction on
+   the cylinder at an arbitrary starting offset `n`:
+   - the support interval: the context sorts only `n, …, n + width − 1`
+     (`Cylinder.le_and_lt_of_ctxFrom`), and the pattern's variables lie there
+     (`Cylinder.le_and_lt_of_hasVar_patternFrom`);
+   - context agreement: a product's context extends each side's
+     (`Cylinder.ctxFrom_prod_of_left`, `Cylinder.ctxFrom_prod_of_right`);
+   - linearity: the pattern's variable occurrences are the interval, each once, in order
+     (`Cylinder.varOccurrences_patternFrom`, `Cylinder.linearTerm_patternFrom`);
+   - typing, under any sort context that extends the cylinder's (`Cylinder.inT_patternFrom`);
+   - the exact instance set, under any such context (`Cylinder.instanceSet_patternFrom_iff`, from
+     `Cylinder.mem_subst_patternFrom` and `Cylinder.instanceSet_patternFrom_of_mem`).
+
+   The guard's theorem is the offset `0`, under the cylinder's own context. For a family:
+   `familyCovers_guards_iff`, `wellSortedFamily_guards`.
+3. *Reserved-value rigidity* (`reservedRigidity_holds`; H8-14b, l. 28; H8-15a, ll. 7 and 11).
+   - The right-comb induction (`instanceSet_combReserved_of_ne`): a variable at a sum spans the
+     reserved leaf (`instanceSet_var_of_isValue`), the left branch is unit, with one instance, and
+     the right branch recurses.
+   - Products (`CombProduct.exists_instanceSet_hasReservedLeaf`): the instances of a pair are the
+     pairs of its components' instances under *one* sorted substitution on the common context
+     (`instanceSet_pairTerm_iff`), so each projection of the pair's instance set is the component's
+     instance set (`instanceSet_pairTerm_left_iff`, `instanceSet_pairTerm_right_iff`, with
+     `pairTerm_inj`); for sums, `instanceSet_inlTerm_iff` and `instanceSet_inrTerm_iff`. Which
+     component of two distinct pairs differs is decided on closed values
+     (`isValue_gen_eq_or_ne`), by the constructors' injectivity and distinct heads.
+   - The reserve cylinders, separately: well-formedness (`CombProduct.reserveCylinders_wellFormed`),
+     sort (`CombProduct.reserveCylinders_sort`) and the exact union
+     (`CombProduct.hasReservedLeaf_iff_mem_reserveCylinders`).
+   - The literal corollary of the review's answer 1: a family that holds the reserve cylinders'
+     guards covers the reserved values (`coversReserves_of_reserveCylinders`).
+4. *Typed points*: `guardedPoints_members_iff_holds` (H8-14a, ll. 16–17), each `N_g` on its own
+   beside the co-points (`psh_point_coPoint`); its closed-point form
+   `guardedBehaviour_closedPoint_iff`; and `guardedPoints_closed_holds` (H8-14b, l. 28), from
+   rigidity and the inhabitation of the generated sorts (`exists_instanceSet_gen`).
+5. *Raw members and the classification*: `guardedBehaviour_members_iff_holds` (H8-14a, l. 18;
+   H8-15a, l. 9) and `guardedBehaviour_classification_holds` (H8-14b, l. 28; H8-15a, l. 11). Both
+   directions are lifted from typed points to arbitrary raw members: through the co-points'
+   inclusion and the polar Galois law (`caseType_of_guardedBehaviour`, by
+   `coPoints_iff_testsOf_basis`), `typeMembers_holds`, and typed erasure invariance
+   (`membersOf_iff_of_erasedEquivalent`, by `psh_iff_of_erasedEquivalent`). The reverse biorthogonal
+   inclusion goes through the type (`caseType_of_membersOf_testsOf_values`), the empty admitted set
+   included, and then through the point theorem `membersOf_testsOf_closedPoints_iff`. The existence
+   clause uses a typed point's instance. The classification is through `equivC_point_iff`.
+6. *The fixtures* (H8-14b): `Fixtures.fixtureC2Guards_holds`, `Fixtures.fixtureC2Fibres_holds` and
+   `Fixtures.fixtureC2Optimal_holds`, the last through the coordinate-box lemma for any well-formed
+   cylinder over `T` (`Fixtures.c2Coordinates`, `Fixtures.c2Triple_mem_of_mem`), leaves at product
+   nodes included (`Cylinder.exists_prod_of_sort_prod`, `Cylinder.eq_or_forall_mem_of_sort_sum`);
+   and the two fixtures of the review of #513, `Fixtures.fixtureIllSortedGuard_holds` and
+   `Fixtures.fixtureOverlappingGuards_holds` (`not_pSh_of_unifiable_guards`).
+
+**Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
+`CaseTyped.NegativeGuards`.
+- H8-14 (7341973333): §a, ll. 5–19: the lemma and its proof from the library's lemmas (ll. 7–15),
+  the corollary for a finite guard family and the raw members (ll. 16–18), cylinders, and each
+  `N_g` a test on its own (l. 19); §b, ll. 21–30: the C2 encoding and its fibres (ll. 23–26),
+  rigidity and the classification (l. 28), optimality (l. 30).
+- H8-15 (7342327667): §a, ll. 5–13: separate tests and reserve cylinders (l. 7), the behaviour and
+  its raw members (l. 9), rigidity at right combs and products, the classification (l. 11).
+- The review of #513, which approves the specification and this order: its points 1 (well-sorted
+  families, each guard its own test, the two fixtures), 2 (the offset induction; one sorted
+  substitution at pairs; the reserve cylinders proved separately), 3 (both directions lifted to raw
+  members; the reverse inclusion through the type; existence through a typed instance), 4 (the
+  coordinate-box lemma for any cylinder over `T`; the fixtures' strengthenings) and its answer 1
+  (the semantic `CoversReserves`, with the literal corollary).
+- The blind reproduction (7343331874) is cited as [computed] evidence for rigidity only, in
+  `reservedRigidity_holds`; no proof here uses it. H8-14's own enumeration counts (l. 42) are
+  unaudited (the correction, 7343109274), and are neither stated nor used.
+
+**What is not claimed.**
+- Anything about dependent or higher types, central extensions, weak names or H8-13's parameter
+  category; nor a native empty sort or an initial object, from the empty fibre.
+- That a point member is a closed term: it has one instance, and may hold variables at unit
+  positions; at `combSort 0` every value is reserved. Nor that a raw member is `~E` to a closed
+  point: it is `~E` to a typed point, and `≃_c` to the closed point of that point's one instance.
+- Rigidity beyond products of right combs: no general "rigid family" framework.
+- Minimality among arbitrary stellar tests, correlated term patterns or multi-consumer tests, or
+  the uniqueness of the four-guard cover: optimality is among the well-formed cylinders over `T`.
+- H8-14c's selected cut, H8-14d's restricted quotient category, H8-15a's uniform compiler as a
+  general theorem, with its zero-field and empty-allowed cases, and H8-15b–c: deferred, as in the
+  specification.
+
+**Choices made here,** where the sources and the review leave something open.
+- *Context agreement* is stated as extension: typing and the exact instance set hold under any
+  sort context that extends the cylinder's, numbered from any `n`; a product's context extends both
+  sides', the right side's because the two intervals are apart.
+- *Rigidity without choice*: "two distinct instances" at a pair is split by deciding equality of
+  the left components, closed values of a generated type (`isValue_gen_eq_or_ne`), not classically.
+- *The coordinate-box lemma* takes a well-formed cylinder, as the fixture's families are: a leaf at
+  a product node is then split into two leaves with the same values, a fixed value of a product
+  being a pair of values.
+- *Pairwise inequivalence* in `fixtureC2Guards` is `List.Pairwise` over the list of the six
+  triples, which has no repetition.
+- *The overlapping family* is the two reserve guards `(r, x)` and `(x, r)` of `(1 + 1) × (1 + 1)`,
+  the smallest product of right combs whose reserve cylinders overlap; the fixture also states
+  that the one test with both consumers is passed by nothing, the "ill-split collapse" that H8-14a
+  avoids (l. 19).
+- *Helpers of `CaseTyped.Exactness`* with the content of some steps here (`inlTerm_inj`,
+  `inrTerm_inj`, `isValue_sum_inv`, `isValue_prod_inv`, `varOccurrences_eq_nil_of_isValue`) are not
+  imported: this module reads `ctorTerm_inj` and the constructors of `InTWith` directly, and
+  defines no second copy of them.
+
+**Choice.** Lemma B's verdict decides classically whether a point unifies with a guard, and `~E`
+is R00's, classical. So these use `Classical.choice`: `negativeGuard_pSh_iff_holds`,
+`pSh_point_guardTest_iff`, `guardedPoints_members_iff_holds`, `guardedBehaviour_closedPoint_iff`,
+`guardedPoints_closed_holds`, `membersOf_iff_of_erasedEquivalent`,
+`guardedBehaviour_members_iff_holds`, `guardedBehaviour_classification_holds`,
+`Fixtures.fixtureC2Guards_holds`, `Fixtures.fixtureC2Fibres_holds`,
+`Fixtures.fixtureC2Optimal_holds`, which also decides classically whether a family covers a
+witness, and `Fixtures.fixtureOverlappingGuards_holds`. Every other declaration uses at most
+`propext` and `Quot.sound`: `cylinder_instanceSet_holds` and `reservedRigidity_holds` with all
+their lemmas, the interface-test lemmas, `Fixtures.fixtureIllSortedGuard_holds`, and the fixtures'
+lemmas, the coordinate-box lemma among them. The library's `List.nodup_range'` uses choice; the
+private `nodup_range'_from` replaces it.
+
+**Ledger** (plan §4). Scope: base. Generated here: `negativeGuard_pSh_iff_holds`,
+`cylinder_instanceSet_holds`, `reservedRigidity_holds`, `guardedPoints_members_iff_holds`,
+`guardedPoints_closed_holds`, `guardedBehaviour_members_iff_holds` and
+`guardedBehaviour_classification_holds` (G1.rel, given S0.*), each with its statement's row, which
+is now proved. Support, proved: the lemmas on interface tests (S0.interface), on substitutions,
+instance sets, cylinders' patterns and values, and the reserve cylinders (S0.pres), on contexts,
+typing and sorts (S0.sorts), `membersOf_iff_of_erasedEquivalent` (S0.psh),
+`not_pSh_of_unifiable_guards` (S0.H3c), and the steps of rigidity, of the point theorem and of the
+raw members (G1.rel). Calibration, proved: the five fixtures' proofs (G1.rel, given S0.*) and their
+lemmas (S0.pres, S0.sorts, L.encoding, G1.rel). Supplied here: nothing.
+
+**Imports.** `CaseTyped.NegativeGuards`, for the statements; `CaseTyped.PointBiorthogonals`, for
+Lemma B's verdict (`pSh_point_iff_of_testLists`), unification as a common instance, IC4
+(`equivC_point_iff`) and Theorem 2's corollary (`membersOf_testsOf_closedPoints_iff`);
+`CaseTyped.InternalCompleteness`, for `typeMembers_holds` and `psh_point_coPoint`;
+`CaseTyped.ErasureInvariance`, for `psh_iff_of_erasedEquivalent` and `equivC_of_erasedEquivalent`.
+Through them `CaseTyped.CoPoints` (the consumer beside a blank star, `genValue`,
+`coPoints_iff_testsOf_basis`), `CaseTyped.Roles` (`universeOne_point`, `typed_point`,
+`caseType_of_basisPoints`), `CaseTyped.PointTests` (`siteRay_of_typed_single`) and
+`CaseTyped.Grounding` (`subst_pairTerm`, `subst_unitTerm`, `ground_of_isValue`). No calibration
+module is imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -17,13 +169,26 @@ open SourceStellar
 
 section NegativeGuard
 
+/-- **`N_g` is an interface test at `{o : τ}`, for a guard of `T_τ`** (support; ledger
+S0.interface; H8-14a, l. 12: "hT : TestUniverse ... N_g := ⟨hU.test,
+noInternalLinks_consumerBlank⟩"), over any sort signature: the first clause of the negative-guard
+lemma, which does not depend on the point. `N_g` is in the universe with a point of `T_τ`
+(`Fixtures.pairUniverseCore_consumerBlank`, read at the guard's own point) and has no internal link
+(`noInternalLinks_consumerBlank`). No axiom of choice. -/
+theorem testUniverse_guardTest {S : SortSignature} {τ : CaseSort S.Base} {o : StableSite}
+    {g : SortCtx S × Term signature} (hg : InT S g.1 τ g.2) :
+    TestUniverse (Location.single o τ) (guardTest o g) :=
+  ⟨(Fixtures.pairUniverseCore_consumerBlank (o := o) (g := g) hg hg).test,
+    noInternalLinks_consumerBlank⟩
+
 variable {τ : CaseSort genSignature.Base} {o : StableSite}
 
 /-- **1. The negative-guard lemma, proved** (generated; ledger G1.rel, given S0.*; #58 record
 7341973333, H8-14a, ll. 7–15; record 7342327667, H8-15a, l. 7): `negativeGuard_pSh_iff`, by H8-14a's
 route.
 - `N_g` is in the universe with the point (`Fixtures.pairUniverseCore_consumerBlank`) and has no
-  internal link (`noInternalLinks_consumerBlank`): an interface test (l. 12).
+  internal link (`noInternalLinks_consumerBlank`): an interface test (l. 12;
+  `testUniverse_guardTest`).
 - It has no `−` ray at `o` (`Fixtures.rayRef_consumerBlank`), its one guard is `g`, at `(0, 0)`
   (`guardAt_consumerBlank`), and its lists are the consumer `[0]` and the blank star `[1]`
   (`Fixtures.testLists_consumerBlank`; ll. 13–14).
@@ -38,7 +203,7 @@ theorem negativeGuard_pSh_iff_holds : negativeGuard_pSh_iff := by
   intro τ o Γ Γg t g ht hg
   have hU := Fixtures.pairUniverseCore_consumerBlank (o := o) (g := (Γg, g)) ht hg
   have hT : TestUniverse (Location.single o τ) (guardTest o (Γg, g)) :=
-    ⟨hU.test, noInternalLinks_consumerBlank⟩
+    testUniverse_guardTest (g := (Γg, g)) hg
   refine ⟨hT, ?_⟩
   have hm : NoMinusRayAt o (guardTest o (Γg, g)) := by
     rintro ⟨j, p, u, h⟩
@@ -54,13 +219,6 @@ theorem negativeGuard_pSh_iff_holds : negativeGuard_pSh_iff := by
     have he : g' = g := (LocalisedStellar.siteRay_inj (Fixtures.rayRef_consumerBlank hg').2.2).2.2
     subst he
     exact hnu hu
-
-/-- **`N_g` is an interface test at `{o : τ}`, for a guard of `T_τ`** (support; ledger
-S0.interface; H8-14a, l. 12): the first clause of the negative-guard lemma, which does not depend on
-the point. -/
-theorem testUniverse_guardTest {g : SortCtx genSignature × Term signature}
-    (hg : InT genSignature g.1 τ g.2) : TestUniverse (Location.single o τ) (guardTest o g) :=
-  (negativeGuard_pSh_iff_holds τ o g.1 g.1 g.2 g.2 hg hg).1
 
 /-- **A typed point passes `N_g` iff it shares no closed instance with the guard** (support; ledger
 G1.rel; H8-14a, ll. 7–10): the second clause of the negative-guard lemma, at a guard with its sort
