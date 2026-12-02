@@ -48,9 +48,9 @@ HD4e's outputs; each existence claim is stated apart, so that nothing holds by v
   using #492 to CaseArrow".
 - The HD3 record, issuecomment-7327598315, HD3d, l. 29: "f:1→2 is the constant a".
 
-**What is not claimed.** Composites of `p` then `M`, which need the per-star generalisation of
-`CaseTyped.Composition`, a later step; HD4e's cut target and its extensional repair; HD4f; that
-`ContextOK` is a test, a pole or a typing judgement. No Gate 0 definition is changed.
+**What is not claimed.** Composites of `p` then `M` and HD4e's cut target (calibrated in
+`CaseTyped.ContextCompositionCalibration`); HD4e's extensional repair; HD4f; that `ContextOK` is a
+test, a pole or a typing judgement. No Gate 0 definition is changed.
 
 **Choices made here.**
 - *`f`* is written with `CaseTyped.Realisation`'s `groundSplit`, as #502's fixtures are. #501
