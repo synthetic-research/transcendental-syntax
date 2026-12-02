@@ -11,10 +11,24 @@ reconstruction in the main library. This module is IC3 and IC6 of the R_c⁺ Lea
 generic, partial and correlated points"; "IC6: (TS-H4) = (J-H6), by the tree lemma, as in VH's
 completion, at case-typed sites, where F3's bundle hypotheses hold"), with the separating lemma that
 the review of #484 asked for (P2). It proves the targets `typeMembers` and `memberIffExhaustive` of
-`CaseTyped.Targets`, on the generated types (`genSignature`). Theorem 2 and the equality of points
-(IC5, IC4) are in `CaseTyped.PointBiorthogonals`, which needs nothing of this module.
+`CaseTyped.Targets`, on the generated types (`genSignature`), and their statements over any sort
+signature with a value of each sort. Theorem 2 and the equality of points (IC5, IC4) are in
+`CaseTyped.PointBiorthogonals`, which needs nothing of this module.
 
 **What it proves.**
+- *Over any sort signature with a value of each sort* (the review of #509, issuecomment-7342955052,
+  item 6 (ii), "Approve generalizing the base proofs in place", and item 3): IC3 and IC6 read the
+  generated types only through a value of each type (`genValue`) and its inhabitedness, so they
+  are stated over any signature `S` with a value function `d`, `hd : ∀ s, IsValue S s (d s)`:
+  `typeMembers_at`, through `psh_point_coPoint_at`, and `memberIffExhaustive_at`. IC6's proof
+  reads of the arrow only the fields of `RcShaped`, so it is stated for every R_c-shaped arrow,
+  under the same typing and inhabitedness assumptions (`arrowSequent_iff_exhaustiveAt_at`), and
+  `memberIffExhaustive_at` is its instance at R_c-admissible arrows. The statements at the generated
+  types, `psh_point_coPoint`, `typeMembers_holds` and `memberIffExhaustive_holds`, are their
+  instances with `genValue`, unchanged; `CaseTyped.DeterminacyCriterion`'s
+  `arrowSequent_iff_exhaustiveAt` states the shaped form at the generated types. P3's first proof
+  wave had restated these proofs in `CaseTyped.Naturals.InternalCompletenessAt`, under the same
+  names; those are now aliases of these.
 - *Exactly two co-points* (`not_equivC_empty_discard`, `coPoints_two_classes`; the review of #484,
   P2, its hand witness): `∅` and `ε = [+o(X)]` are not `≃_c` at `{o : τ}`, `τ` inhabited. The empty
   interface test separates them: `∅ ⊎ ∅` has no star, so no diagram (`not_pSh_empty_empty`), and
@@ -82,16 +96,20 @@ definitions, unchanged. The sequent's tests are read through their normal forms 
 which F2's `~E` invariance makes enough. IC6's (⇐) does not use determinacy: exhaustiveness and the
 closed sorted substitution of a covering guard give the output value.
 
-**What is not claimed.** IC6 for `⅋`-stages, at larger locations or over other sort signatures; the
-empty-sort extension; that a member of `⊢ A^⊥, B` that is not admissible is an arrow (determinacy
-stays supplied: TFa record 7230024791 §2). `exactness` (IC7), `copyLaw` and D4. Theorem 2 and the
-equality of points are in `CaseTyped.PointBiorthogonals`.
+**What is not claimed.** IC6 for `⅋`-stages, at larger locations, or over sort signatures with an
+empty sort (the general forms ask a value of every sort); the empty-sort extension; that a member
+of `⊢ A^⊥, B` that is not admissible is an arrow (determinacy stays supplied: TFa record 7230024791
+§2). `exactness` (IC7), `copyLaw` and D4. Theorem 2 and the equality of points are in
+`CaseTyped.PointBiorthogonals`.
 
 **Choice.** `~E` is defined through R00's classical erasure, and F2's verdict transfer
-(`psh_iff_of_erasedEquivalent`) and the co-points' classification (`shape_of_coPoints`) use
-`Classical.choice`; so do `typeMembers_holds`, `memberIffExhaustive_holds`, `coPoints_two_classes`,
-`psh_point_coPoint`, `point_of_psh_empty_discard`, `point_of_membersOf_testsOf_points` and
-`erasedEquivalent_unaryStar_of_single`. Besides, `exists_skelOf_of_siteRay` decides by excluded
+(`psh_iff_of_erasedEquivalent`) and the co-points' classification (`shape_of_coPoints_at`) use
+`Classical.choice`; so do `typeMembers_at`, `typeMembers_holds`, `arrowSequent_iff_exhaustiveAt_at`,
+`memberIffExhaustive_at`, `memberIffExhaustive_holds`, `coPoints_two_classes`,
+`psh_point_coPoint_at`, `psh_point_coPoint`, `point_of_psh_empty_discard`,
+`point_of_membersOf_testsOf_points` and `erasedEquivalent_unaryStar_of_single`. The general forms'
+value function `d` adds no choice: at the generated types it is `genValue`. Besides,
+`exists_skelOf_of_siteRay` decides by excluded
 middle whether a star is an alternative, and with it `skeletonForest_arrowPair`,
 `skelJoined_point_arrowPair` and `skeletonTree_arrowPair`; `pSh_arrowPair` goes through F3's
 `pSh_of_tree` (`labelled_classical`); `exists_occurs_of_rcShaped` argues by contradiction on the
@@ -100,10 +118,11 @@ with no link, the arrows' placement and shape (indices are decided), the partner
 the arrow pair, the path forest, and the path diagrams with their correctness and saturation
 (`exists_correctSaturated_arrowPair`).
 
-**Ledger** (plan §4). Scope: base. Generated here: `typeMembers_holds` and
-`point_of_membersOf_testsOf_points` (G0.members, given S0.*), `memberIffExhaustive_holds`
-(G0.exhaustive, given S0.*), `not_equivC_empty_discard` and `coPoints_two_classes` (G0.copoints,
-given S0.*). Support: IC5 literally and the points' verdicts (G0.members); the co-points'
+**Ledger** (plan §4). Scope: base. Generated here: `typeMembers_at`, `typeMembers_holds` and
+`point_of_membersOf_testsOf_points` (G0.members, given S0.*), `arrowSequent_iff_exhaustiveAt_at`,
+`memberIffExhaustive_at` and `memberIffExhaustive_holds` (G0.exhaustive, given S0.*),
+`not_equivC_empty_discard` and `coPoints_two_classes` (G0.copoints, given S0.*). Support: IC5
+literally and the points' verdicts, with `psh_point_coPoint_at` (G0.members); the co-points'
 separation (G0.copoints); and the lemmas on rays (S0.pres), typing (S0.universe), links
 (S0.duality), splits, keys and the skeleton (S0.H3c), diagrams, shadows and the verdicts of an
 arrow against a point with consumers (S0.psh), the arrows' placement (S0.sequent) and the
@@ -511,23 +530,34 @@ theorem point_of_psh_empty_discard {Φ : RawConstellation signature}
       | false => exact Fin.ext (hε.1.core.h3c.oneRayPerStar _ _ _ _ _ (hpartner hri) (hpartner hpt))
     · exact (hi hpad.1).elim
 
-/-- **A point of `T_τ` passes every co-point** (support; ledger G0.members; TFa record 7230024791
-§3), over the generated types, generic, partial and correlated points included: a co-point is `∅`
-or an exhaustive disjoint family of consumers up to `~E` (`shape_of_coPoints`); `∅` is passed
-(`psh_point_empty`), and a family is met by a guard, since a closed instance of the point's payload
-(`exists_value_of_inT`) is an instance of a guard, which then unifies with the payload. -/
-theorem psh_point_coPoint {τ : CaseSort genSignature.Base} {Γ : SortCtx genSignature}
-    {t : Term signature} (ht : InT genSignature Γ τ t) {T : RawConstellation signature}
-    (hT : coPoints τ o T) : PSh (Location.single o τ) (point o t) T := by
-  obtain ⟨hTU, hE | ⟨G, -, hws, hdisj, hexh, hE⟩⟩ := shape_of_coPoints hT
+/-- **A point of `T_τ` passes every co-point, over any sort signature with a value `d s` of each
+sort** (support; ledger G0.members; TFa record 7230024791 §3), generic, partial and correlated
+points included: a co-point is `∅` or an exhaustive disjoint family of consumers up to `~E`
+(`shape_of_coPoints_at`); `∅` is passed (`psh_point_empty`), and a family is met by a guard, since a
+closed instance of the point's payload (`exists_value_of_inT_at`) is an instance of a guard, which
+then unifies with the payload. Moved here from `CaseTyped.Naturals.InternalCompletenessAt`, where
+its name is now its alias; `psh_point_coPoint` is its instance at the generated types. -/
+theorem psh_point_coPoint_at {d : CaseSort S.Base → Term signature}
+    (hd : ∀ s, IsValue S s (d s)) {Γ : SortCtx S} {t : Term signature} (ht : InT S Γ τ t)
+    {T : RawConstellation signature} (hT : coPoints τ o T) :
+    PSh (Location.single o τ) (point o t) T := by
+  obtain ⟨hTU, hE | ⟨G, -, hws, hdisj, hexh, hE⟩⟩ := shape_of_coPoints_at hd hT
   · exact (psh_iff_of_erasedEquivalent (typed_point ht) hTU.1.1 (typed_point ht) typed_empty
       (LocalisedStellar.ErasedEquivalent.refl _) hE).mpr (psh_point_empty ht)
-  · obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT ht
+  · obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT_at hd ht
     rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv)] at hαβ
     obtain ⟨g, hg, θ, -, hθ⟩ := hexh v hv
     exact (psh_iff_of_erasedEquivalent (typed_point ht) hTU.1.1 (typed_point ht)
       (typed_familyConsumers hws) (LocalisedStellar.ErasedEquivalent.refl _) hE).mpr
       (psh_point_familyConsumers ht hws hdisj hg ⟨β, θ, hαβ.symm.trans hθ.symm⟩)
+
+/-- **A point of `T_τ` passes every co-point** (support; ledger G0.members; TFa record 7230024791
+§3), over the generated types, generic, partial and correlated points included:
+`psh_point_coPoint_at` with their values, `genValue`. -/
+theorem psh_point_coPoint {τ : CaseSort genSignature.Base} {Γ : SortCtx genSignature}
+    {t : Term signature} (ht : InT genSignature Γ τ t) {T : RawConstellation signature}
+    (hT : coPoints τ o T) : PSh (Location.single o τ) (point o t) T :=
+  psh_point_coPoint_at isValue_genValue ht hT
 
 /-- **`∅` is a test of every set of points** (support; ledger G0.members): every point passes it
 (`psh_point_empty`). -/
@@ -562,25 +592,39 @@ theorem point_of_membersOf_testsOf_points (hτ : SortInhabited S τ) {X : PreBeh
 
 end Points
 
-/-- **IC3, G1 and IC5, the members of a type, proved** (generated; ledger G0.members, given S0.*;
-TFa record 7230024791 §3, "G1, formation. Bas_τ^⊥⊥ = {[−ℓ(t)] : t ∈ T_τ}, with generic, partial
-and correlated points included"): `typeMembers`. (⇒) A member passes `∅` and `ε`, both tests of the
-closed points, so it is a point (`point_of_psh_empty_discard`). (⇐) The tests of the closed points
-are the co-points (`coPoints_iff_testsOf_basis`), which every point of `T_τ` passes
-(`psh_point_coPoint`), and `~E` keeps the verdict (F2, `psh_iff_of_erasedEquivalent`). -/
-theorem typeMembers_holds : typeMembers := by
+variable (S) in
+/-- **IC3, G1 and IC5, the members of a type, over any sort signature with a value `d s` of each
+sort** (generated; ledger G0.members, given S0.*; TFa record 7230024791 §3, "G1, formation.
+Bas_τ^⊥⊥ = {[−ℓ(t)] : t ∈ T_τ}, with generic, partial and correlated points included"; IK report
+l. 138): `typeMembers` with `S` for `genSignature`, the statement `CaseTyped.Naturals.Targets` names
+`typeMembersAt S`. (⇒) A member passes `∅` and `ε`, both tests of the closed points (`ε` at the
+inhabited sort `τ`, `d τ`), so it is a point (`point_of_psh_empty_discard`). (⇐) The tests of the
+closed points are the co-points (`coPoints_iff_testsOf_basis`), which every point of `T_τ` passes
+(`psh_point_coPoint_at`), and `~E` keeps the verdict (F2, `psh_iff_of_erasedEquivalent`). Moved
+here from `CaseTyped.Naturals.InternalCompletenessAt`, where its name is now its alias;
+`typeMembers_holds` is its instance at the generated types. -/
+theorem typeMembers_at {d : CaseSort S.Base → Term signature} (hd : ∀ s, IsValue S s (d s)) :
+    ∀ (τ : CaseSort S.Base) (o : StableSite) (Φ : RawConstellation signature),
+      caseType τ o Φ ↔ UniverseOne (Location.single o τ) Φ ∧
+        ∃ Γ t, InT S Γ τ t ∧ LocalisedStellar.ErasedEquivalent Φ (point o t) := by
   intro τ o Φ
-  have hbasis : ∀ Ψ, basisPoints genSignature τ o Ψ →
-      ∃ Γ t, InT genSignature Γ τ t ∧ Ψ = point o t := fun _ ⟨v, hv, h⟩ =>
+  have hbasis : ∀ Ψ, basisPoints S τ o Ψ →
+      ∃ Γ t, InT S Γ τ t ∧ Ψ = point o t := fun _ ⟨v, hv, h⟩ =>
     ⟨_, v, isValue_iff_inT_none.mp hv, h⟩
   constructor
   · intro hΦ
-    exact ⟨hΦ.1, point_of_membersOf_testsOf_points (sortInhabited_gen τ) hbasis hΦ⟩
+    exact ⟨hΦ.1, point_of_membersOf_testsOf_points ⟨d τ, hd τ⟩ hbasis hΦ⟩
   · rintro ⟨hU, Γ, t, ht, hE⟩
     refine ⟨hU, fun T hT => ?_⟩
     exact (psh_iff_of_erasedEquivalent hU.1 hT.1.1.1 (typed_point ht) hT.1.1.1 hE
       (LocalisedStellar.ErasedEquivalent.refl _)).mpr
-      (psh_point_coPoint ht ((coPoints_iff_testsOf_basis T).mpr hT))
+      (psh_point_coPoint_at hd ht ((coPoints_iff_testsOf_basis T).mpr hT))
+
+/-- **IC3, G1 and IC5, the members of a type, proved** (generated; ledger G0.members, given S0.*;
+TFa record 7230024791 §3, "G1, formation. Bas_τ^⊥⊥ = {[−ℓ(t)] : t ∈ T_τ}, with generic, partial
+and correlated points included"): `typeMembers`, which is `typeMembers_at` at the generated types,
+with their values `genValue`. -/
+theorem typeMembers_holds : typeMembers := typeMembers_at genSignature isValue_genValue
 
 /-! ## The arrows' sequent `⊢ A^⊥, B`: its placement and its location
 
@@ -1650,15 +1694,22 @@ theorem disjointUnion_empty_empty :
 
 end MemberIffExhaustive
 
-/-- **IC6, member iff exhaustive, proved** (generated; ledger G0.exhaustive, given S0.*; TFa record
-7230024791 §1, "(TS-H4) = (J-H6): theorem. An R_c-admissible arrow is a member of ⊢ A^⊥, B iff it is
-exhaustive"): `memberIffExhaustive`. The sequent's tests are a member of `⟦A⟧` at the input with a
-co-point of `B` at the output (`arrowSequentTests_holds`), that is, up to `~E`, a point `[−i(x)]`,
-`x ∈ T_A` (`typeMembers_holds`), with `∅` or an exhaustive disjoint family of consumers
-(`copoints_holds`); `~E` keeps the verdict (F2, `psh_iff_of_erasedEquivalent`).
+/-- **IC6 on R_c-shaped arrows, over any sort signature with a value `d s` of each sort: member iff
+exhaustive** (generated; ledger G0.exhaustive, given S0.*; TFa record 7230024791 §1, "(TS-H4) =
+(J-H6): theorem. An R_c-admissible arrow is a member of ⊢ A^⊥, B iff it is exhaustive"; IK report
+§1.1, ll. 146–161; the review of #487, which noted that IC6's proof uses the shape only, and the
+review of #509, item 3, which asked for this form). IC6's proof reads of the arrow only the fields
+of `RcShaped`, its shape, typing, support and splits, never determinacy, and of the signature only
+the values `d`; so it is stated here for every R_c-shaped arrow, under the same typing and
+inhabitedness assumptions. Its instances: IC6 itself, on `RcAdmissible` arrows
+(`memberIffExhaustive_at`, `memberIffExhaustive_holds`), and `CaseTyped.DeterminacyCriterion`'s
+`arrowSequent_iff_exhaustiveAt` at the generated types. The sequent's tests are a member of `⟦A⟧` at
+the input with a co-point of `B` at the output (`arrowSequentTests_holds`), that is, up to `~E`, a
+point `[−i(x)]`, `x ∈ T_A` (`typeMembers_at`), with `∅` or an exhaustive disjoint family of
+consumers (`copoints_at`); `~E` keeps the verdict (F2, `psh_iff_of_erasedEquivalent`).
 - (⇐) Against such a test the skeleton is a tree, the path point – `f` – consumers, so every correct
   saturated diagram has one trace shadow (F3, `pSh_arrowPair`); a correct one exists: a closed
-  instance `v` of `x` (`exists_value_of_inT`) is an instance of an input guard of `f` (`f`
+  instance `v` of `x` (`exists_value_of_inT_at`) is an instance of an input guard of `f` (`f`
   exhaustive), whose star's output payload is then a closed value, an instance of a consumer's
   guard (the co-point exhaustive), which solves the path (`exists_correctSaturated_arrowPair`).
   Generic, partial and correlated points are covered through that closed instance.
@@ -1666,19 +1717,22 @@ co-point of `B` at the output (`arrowSequentTests_holds`), that is, up to `~E`, 
   and the co-point `∅`, against which `f` has no class (`not_shadowClassCount_one_arrowPair`): `f`
   has a star (`exists_occurs_of_rcShaped`), so a saturated diagram has an edge, which would unify
   `v` with a guard. -/
-theorem memberIffExhaustive_holds : memberIffExhaustive := by
-  intro κ a b A B ha hb f hf
+theorem arrowSequent_iff_exhaustiveAt_at {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
+    {A B : CaseSort S.Base} {f : RawConstellation signature} {d : CaseSort S.Base → Term signature}
+    (hd : ∀ s, IsValue S s (d s)) (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) :
+    arrowSequent κ a b f ↔ ExhaustiveAt S (arrowLocation κ a b) (rootSite 0) A f := by
   have hio := rootSite_zero_ne_one
   obtain ⟨hcti, hcto⟩ := arrowLocation_isCaseTyped ha hb
-  have hshape := arrowShape_of_rcShaped ha hb hf.toRcShaped
-  have hfT : Typed genSignature (arrowLocation κ a b) f := hf.typed
+  have hshape := arrowShape_of_rcShaped ha hb hf
+  have hfT : Typed S (arrowLocation κ a b) f := hf.typed
   have hfU : UniverseOne (arrowLocation κ a b) f := ⟨hf.typed, hf.support⟩
-  obtain ⟨k₀, hk₀⟩ := exists_occurs_of_rcShaped hf.toRcShaped
+  obtain ⟨k₀, hk₀⟩ := exists_occurs_of_rcShaped hf
   have hπ : ∀ k p π, f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) →
       PlainTerm π := fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
   have ht : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) →
       PlainTerm t := fun _ _ _ h => plainTerm_of_typed_rayRef hfT h
-  have htests := arrowSequentTests_holds genSignature κ a b A B (fun b => nomatch b) ha hb
+  have htests := arrowSequentTests_holds S κ a b A B (fun b => ⟨d (.base b), hd _⟩) ha hb
   constructor
   · -- (⇒): an uncovered closed value against `∅`.
     intro hmem v hv
@@ -1687,10 +1741,10 @@ theorem memberIffExhaustive_holds : memberIffExhaustive := by
     have hT := (htests ((point (rootSite 0) v).disjointUnion
       ((emptyConstellation signature).disjointUnion (emptyConstellation signature)))).mpr
       ⟨_, _, caseType_of_basisPoints ⟨v, hv, rfl⟩,
-        coPoints_of_shape testUniverse_empty (.inl (LocalisedStellar.ErasedEquivalent.refl _)),
+        coPoints_of_shape_at testUniverse_empty (.inl (LocalisedStellar.ErasedEquivalent.refl _)),
         rfl⟩
     have hP := hmem.2 _ hT
-    rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := genSignature) (rootSite 1)] at hP
+    rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := S) (rootSite 1)] at hP
     refine not_shadowClassCount_one_arrowPair hio hcti hshape
       (isValue_iff_inT_none.mp hv).plainTerm hπ hk₀ (fun k p π hp hu => hnot ?_) hP.2
     obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hp)
@@ -1705,18 +1759,18 @@ theorem memberIffExhaustive_holds : memberIffExhaustive := by
       have h := LocalisedStellar.rayRef_of_some hs p
       rw [hp, dite_eq_left hpl] at h
       exact (Option.some.inj h).symm
-    have hπA : InT genSignature Γ A π :=
+    have hπA : InT S Γ A π :=
       inT_of_rayTyped (arrowLocation_sortAt_input.trans ha) (hsp ▸ hΓ ⟨p, hpl⟩)
-    exact ⟨k, s, Γ, ⟨p, hpl⟩, π, hs, hΓ, hsp, instanceSet_of_unifiable isValue_genValue hπA hv hu⟩
+    exact ⟨k, s, Γ, ⟨p, hpl⟩, π, hs, hΓ, hsp, instanceSet_of_unifiable hd hπA hv hu⟩
   · -- (⇐): every test is passed.
     intro hexh
     refine ⟨hfU, fun T hT => ?_⟩
     obtain ⟨P, Q, hP, hQ, rfl⟩ := (htests T).mp hT
-    obtain ⟨hPU, Γ, x, hx, hPE⟩ := (typeMembers_holds A (rootSite 0) P).mp hP
-    obtain ⟨hQT, hQ'⟩ := (copoints_holds B (rootSite 1) Q).1.mp hQ
-    obtain ⟨G, hGws, hGdisj, hGexh, hQE⟩ : ∃ G : GuardFamily genSignature,
-        WellSortedFamily genSignature B G ∧ DisjointFamily genSignature G ∧
-          (G = [] ∨ ExhaustiveFamily genSignature B G) ∧
+    obtain ⟨hPU, Γ, x, hx, hPE⟩ := (typeMembers_at S hd A (rootSite 0) P).mp hP
+    obtain ⟨hQT, hQ'⟩ := (copoints_at S hd B (rootSite 1) Q).1.mp hQ
+    obtain ⟨G, hGws, hGdisj, hGexh, hQE⟩ : ∃ G : GuardFamily S,
+        WellSortedFamily S B G ∧ DisjointFamily S G ∧
+          (G = [] ∨ ExhaustiveFamily S B G) ∧
           LocalisedStellar.ErasedEquivalent Q (familyConsumers (rootSite 1) G) := by
       rcases hQ' with hE | ⟨G, -, hws, hdisj, hexh, hE⟩
       · refine ⟨[], ⟨fun _ h => absurd h List.not_mem_nil, List.Pairwise.nil, Or.inl rfl, ?_⟩⟩
@@ -1730,11 +1784,11 @@ theorem memberIffExhaustive_holds : memberIffExhaustive := by
       LocalisedStellar.erasedEquivalent_disjointUnion hPE
         ((LocalisedStellar.ErasedEquivalent.of_equivalent
           ⟨RawConstellation.disjointUnion_empty_right Q⟩).trans hQE)
-    have hTty : Typed genSignature (arrowLocation κ a b)
+    have hTty : Typed S (arrowLocation κ a b)
         (P.disjointUnion (Q.disjointUnion (emptyConstellation signature))) :=
       typed_pairUnion (hPU.1.arrow_input ha hb)
         (typed_pairUnion (hQT.1.1.arrow_output ha hb) typed_empty)
-    have hT'ty : Typed genSignature (arrowLocation κ a b)
+    have hT'ty : Typed S (arrowLocation κ a b)
         (pointConsumers (rootSite 0) (rootSite 1) x G) :=
       typed_pairUnion ((typed_point hx).arrow_input ha hb)
         ((typed_familyConsumers hGws).arrow_output ha hb)
@@ -1743,7 +1797,7 @@ theorem memberIffExhaustive_holds : memberIffExhaustive := by
     refine pSh_arrowPair hio hcti hcto hshape hfU hf.splits
       ⟨hT'ty, _, supportBelow_pointConsumers⟩ hGdisj hGplain hx.plainTerm hπ ht hk₀ ?_
     -- A correct saturated diagram, through a closed instance of `x`.
-    obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT hx
+    obtain ⟨v, hv, α, β, hαβ⟩ := exists_value_of_inT_at hd hx
     rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv)] at hαβ
     obtain ⟨k, s, Γs, p, π, hs, hΓs, hsp, θ, hθ, hθπ⟩ := hexh v hv
     have h₀ : f.rayRef k p.val = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
@@ -1759,9 +1813,9 @@ theorem memberIffExhaustive_holds : memberIffExhaustive := by
       have h := LocalisedStellar.rayRef_of_some hs p₁
       rw [h₁, dite_eq_left hp₁] at h
       exact (Option.some.inj h).symm
-    have htB : InT genSignature Γs B t :=
+    have htB : InT S Γs B t :=
       inT_of_rayTyped (arrowLocation_sortAt_output.trans hb) (hsp₁ ▸ hΓs ⟨p₁, hp₁⟩)
-    have hw : IsValue genSignature B (Term.subst θ t) :=
+    have hw : IsValue S B (Term.subst θ t) :=
       InTWith.subst htB fun y s' hy => hθ y s' hy.1
     refine exists_correctSaturated_arrowPair hio hcti hcto hshape hx.plainTerm hGplain h₀ h₁
       (hπ _ _ _ h₀) (ht _ _ _ h₁) (α := β) (β := θ) (hαβ.symm.trans hθπ.symm) ?_
@@ -1770,5 +1824,27 @@ theorem memberIffExhaustive_holds : memberIffExhaustive := by
     · obtain ⟨g, hg, γ, -, hγ⟩ := hGexh _ hw
       obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hg
       exact .inr ⟨c, hc, γ, hγ.symm⟩
+
+variable (S) in
+/-- **IC6, member iff exhaustive, over any sort signature with a value `d s` of each sort**
+(generated; ledger G0.exhaustive, given S0.*; TFa record 7230024791 §1; IK report §1.1,
+ll. 146–161): `memberIffExhaustive` with `S` for `genSignature`, the statement
+`CaseTyped.Naturals.Targets` names `memberIffExhaustiveAt S`. An R_c-admissible arrow is R_c-shaped
+(`RcAdmissible.toRcShaped`), so this is `arrowSequent_iff_exhaustiveAt_at`. Moved here from
+`CaseTyped.Naturals.InternalCompletenessAt`, where its name is now its alias;
+`memberIffExhaustive_holds` is its instance at the generated types. -/
+theorem memberIffExhaustive_at {d : CaseSort S.Base → Term signature}
+    (hd : ∀ s, IsValue S s (d s)) :
+    ∀ (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A B : CaseSort S.Base),
+      κ a = some A → κ b = some B → ∀ f, RcAdmissible κ (arrowPlacement a b) f →
+        (arrowSequent κ a b f ↔ ExhaustiveAt S (arrowLocation κ a b) (rootSite 0) A f) :=
+  fun _ _ _ _ _ ha hb _ hf => arrowSequent_iff_exhaustiveAt_at hd ha hb hf.toRcShaped
+
+/-- **IC6, member iff exhaustive, proved** (generated; ledger G0.exhaustive, given S0.*; TFa record
+7230024791 §1, "(TS-H4) = (J-H6): theorem. An R_c-admissible arrow is a member of ⊢ A^⊥, B iff it is
+exhaustive"): `memberIffExhaustive`, which is `memberIffExhaustive_at` at the generated types, with
+their values `genValue`; its proof, IC6's, is `arrowSequent_iff_exhaustiveAt_at`'s. -/
+theorem memberIffExhaustive_holds : memberIffExhaustive :=
+  memberIffExhaustive_at genSignature isValue_genValue
 
 end TranscendentalSyntax.MLL.CaseTyped
