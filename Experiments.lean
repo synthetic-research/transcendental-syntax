@@ -49,6 +49,8 @@ import Experiments.CaseTyped.ProductLiteralCopyLaw
 import Experiments.CaseTyped.LiteralCalibration
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
+import Experiments.CaseTyped.AnchoredProbes
+import Experiments.CaseTyped.ContextCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
