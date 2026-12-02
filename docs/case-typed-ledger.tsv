@@ -3136,8 +3136,8 @@ CaseTyped.composite_equivC_caseArrow_iff_reachablyFunctional	Experiments.CaseTyp
 CaseTyped.composite_freshOutputsOneValue_iff_reachablyFunctional	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.D4	S0.*,S1.wire	7327782545	proved
 CaseTyped.composite_functional_iff_reachablyFunctional	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.comp	S0.*,S1.wire	7327782545	proved
 CaseTyped.contextDeterminacy	Experiments.CaseTyped.ContextDeterminacy	base	generated	G1.D4	S0.*,S1.wire,L.hMGU	7327782545	proved
-CaseTyped.contextDeterminacy_ctxFreshTwo	Experiments.CaseTyped.ContextDeterminacyCalibration	base	calibration	G1.D4	S0.*	7327782545,7327598315	proved
-CaseTyped.contextDeterminacy_ctxRepeat	Experiments.CaseTyped.ContextDeterminacyCalibration	base	calibration	G1.D4	S0.*	7327782545,7327598315	proved
+CaseTyped.contextDeterminacy_ctxFreshTwo	Experiments.CaseTyped.ContextDeterminacyCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327782545,7327598315	proved
+CaseTyped.contextDeterminacy_ctxRepeat	Experiments.CaseTyped.ContextDeterminacyCalibration	base	calibration	G1.D4	S0.*,S1.wire,L.hMGU	7327782545,7327598315	proved
 CaseTyped.calBracketing_factors	Experiments.CaseTyped.ProvenanceCalibration	base	calibration	G1.comp	S0.*	7327598315	proved
 CaseTyped.calBracketing_left	Experiments.CaseTyped.ProvenanceCalibration	base	calibration	G1.comp	S0.*	7327598315	proved
 CaseTyped.calBracketing_relations	Experiments.CaseTyped.ProvenanceCalibration	base	calibration	G1.comp	S0.*	7327598315	proved

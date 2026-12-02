@@ -92,14 +92,14 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
 
 /-- **`f` then `[+i(x), −o(y)]` at `2 → 2`: a uniquely admitting branch with a fresh output of sort
 `2`, so `ContextOK` holds, reachable functionality fails, and no composite is `≃_c` to a
-case-defined arrow** (calibration; ledger G1.D4; the review of #510, P1: "Add a fixture with a
-uniquely admitting branch and a fresh output variable at sort 2: ContextOK holds but functionality
-fails"; HD4b, l. 15: "a single fresh output variable of sort 2 gives one input-matching branch but
-two output values"). At `1 → 2 → 2`: `f` (`ctxConstInl`), the constant `a = inl ⋆`, then
-`M = [+i(x), −o(y)]` (`calFreshOutput`), `x` and `y` of sort `2`, `y` fresh. `M` is R_c-shaped; its
-one star admits `a`, and no other star does, so `ContextOK f M`; and `M` relates `a` to `inl ⋆` and
-to `inr ⋆`, so it is not reachably functional. With principal unifiers a composite exists; and every
-composite `E`
+case-defined arrow** (calibration; ledger G1.D4, given S0.*, S1.wire, L.hMGU; the review of #510,
+P1: "Add a fixture with a uniquely admitting branch and a fresh output variable at sort 2: ContextOK
+holds but functionality fails"; HD4b, l. 15: "a single fresh output variable of sort 2 gives one
+input-matching branch but two output values"). At `1 → 2 → 2`: `f` (`ctxConstInl`), the constant `a
+= inl ⋆`, then `M = [+i(x), −o(y)]` (`calFreshOutput`), `x` and `y` of sort `2`, `y` fresh. `M` is
+R_c-shaped; its one star admits `a`, and no other star does, so `ContextOK f M`; and `M` relates `a`
+to `inl ⋆` and to `inr ⋆`, so it is not reachably functional. With principal unifiers a composite
+exists; and every composite `E`
 - has exactly one occurrence admitting `⋆` (`composite_admitsInput_count`);
 - is R_c-shaped and a member of `⊢ 1^⊥, 2` (`composite_arrowSequent_iff_contextOK`, D1-a);
 - relates `⋆` to `inl ⋆` and to `inr ⋆`, and to nothing else (#503's relation, `R_M ∘ R_f`);
@@ -188,11 +188,11 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
 
 /-- **`f` then `M_a`: reachably functional, `ContextOK` failing, and no composite `≃_c` to a
 case-defined arrow; `f` then `M_b`: both, and every composite's normal form is a case-defined
-arrow** (calibration; ledger G1.D4; the review of #510, P1: "Retain the converse separation with
-duplicate branches producing the same value"; HD4f, l. 37: "Relative branch uniqueness is stricter
-than extensional functionality"; HD4c, l. 19: "Use f constant a from HD3"). At `1 → 2 → 1`, `f`
-(`ctxConstInl`) reaches `a = inl ⋆` alone, where stars `0` and `1` of `M_a = {a → ⋆, a → ⋆, b → ⋆}`
-(`ctxRepeatA`) admit the input, each with the output `⋆`, and star `0` alone of
+arrow** (calibration; ledger G1.D4, given S0.*, S1.wire, L.hMGU; the review of #510, P1: "Retain the
+converse separation with duplicate branches producing the same value"; HD4f, l. 37: "Relative branch
+uniqueness is stricter than extensional functionality"; HD4c, l. 19: "Use f constant a from HD3").
+At `1 → 2 → 1`, `f` (`ctxConstInl`) reaches `a = inl ⋆` alone, where stars `0` and `1` of `M_a = {a
+→ ⋆, a → ⋆, b → ⋆}` (`ctxRepeatA`) admit the input, each with the output `⋆`, and star `0` alone of
 `M_b = {a → ⋆, b → ⋆, b → ⋆}` (`ctxRepeatB`); `M_b ≃_c M_a` (#502). Both relate `a` to `⋆` alone
 (`arrowRel_groundSplit_iff`), so both are reachably functional, as every candidate into `1` is;
 `ContextOK f M_b` holds and `ContextOK f M_a` fails (`contextOK_ctxRepeat`). With principal unifiers
