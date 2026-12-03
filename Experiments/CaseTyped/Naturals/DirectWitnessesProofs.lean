@@ -100,11 +100,12 @@ or higher types, identity types or univalence; no closure of C3 or B1.5. In the 
 `Naturals.DirectWitnesses.outside_facingLinear`,
 `Naturals.DirectWitnesses.facingLinearOrInstance_diagTwo_eqTwo`,
 `Naturals.DirectWitnesses.outsideSolution_principal`, `Naturals.DirectWitnesses.instanceSubst`,
-`Naturals.DirectWitnesses.pmPrincipal_instanceSubst` and
-`Naturals.DirectWitnesses.inScope_instance`, by the axiom probe. The others mention IC6,
-executions (`CompositeExecution`) or the cut union, and #536's constructor chooses a diagram for
-each index and, of the principal solutions given, one for each diagram: existence, not a runnable
-normalisation algorithm.
+`Naturals.DirectWitnesses.pmPrincipal_instanceSubst`, `Naturals.DirectWitnesses.inScope_instance`,
+`Naturals.DirectWitnesses.arrowRel_diagTwo`, `Naturals.DirectWitnesses.arrowRel_eqTwo_pairSelf`
+and `Naturals.DirectWitnesses.compRel_diagTwo_eqTwo`, by the axiom probe: 14 of the 27 here. The
+13 others mention IC6, executions (`CompositeExecution`) or the cut union, whose relocations use
+it, and #536's constructor chooses a diagram for each index and, of the principal solutions given,
+one for each diagram: existence, not a runnable normalisation algorithm.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `Naturals.DirectWitnesses.directCuts_holds`
 (G1.comp, given S0.*, S1.syntax and S1.wire); `Naturals.DirectWitnesses.exists_directCuts`
@@ -794,7 +795,8 @@ variable (#558's `PMCuts.principal_extendAt`), solves the diagram's reified equa
 wire equations (`PMCuts.wireEquations_holds`), and every solution factors through it; so, read
 back through `liftTerm`, a `ScopedEquation.PrincipalFamilySolution`
 (`PMCuts.principalFamily_of_unscoped`). The second half of #558's
-`PMCuts.principalFactorisation_holds`, at any principal solution. No choice. -/
+`PMCuts.principalFactorisation_holds`, at any principal solution. With choice only through the cut
+union's relocations, which its statement mentions: the solution is given, not chosen. -/
 theorem principalFamily_of_pmPrincipal {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)}
     {a b c : Nat} {B : CaseSort S.Base} {ρ₀ ρ₁ : SiteRelocation} {f g : RawConstellation signature}
     (hcut : PMCuts.CutOf κ a b c B ρ₀ ρ₁ f g)

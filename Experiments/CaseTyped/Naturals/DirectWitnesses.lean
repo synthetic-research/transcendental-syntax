@@ -11,8 +11,10 @@ cuts with no `HMGU` that the two focused experiments of the reviews of #559 and 
 in the naturals' scope because #558's actual cuts (`CaseTyped.Naturals.PMCutsTargets` and its
 proofs) and its boundary fixture are there; its first and third statements hold over every sort
 signature, as #558's `linearCutExecutions` does. Statement first: this module holds the definitions
-and every target as a `def … : Prop`, **with no proof but those a definition needs**. Every name is
-in the namespace `Naturals.DirectWitnesses`.
+and every target as a `def … : Prop`, **with no proof but those a definition needs**. The
+statements were committed before any proof (4dfae488); the four targets are now proved, each in
+full, in `CaseTyped.Naturals.DirectWitnessesProofs`. Every name is in the namespace
+`Naturals.DirectWitnesses`.
 
 **Item 1, the direct arrow's actual cuts** (`directCuts`; the review of #559, 6178183346, item 6: "A
 direct two-star representative of distribution can serve as a focused HMGU-free experiment"). The
@@ -117,8 +119,8 @@ normalisation algorithm.
 **Ledger** (plan §4). Scope: naturals. Calibration, the boundary pair's data, definitions of a
 specification (lean target): `diagTwoCells`, `eqTwoCells`, `diagTwo` and `eqTwo` (G3.PM). Support,
 definitions of a specification (lean target): `outsideSolution` (G3.PM) and `FacingLinearOrInstance`
-(S0.exec). Targets (generated, lean target until proved by their `X_holds`): `directCuts` (G1.comp,
-given S0.*, S1.syntax and S1.wire: cuts enter, and `dist`'s pairings and copairing in its last
+(S0.exec). Targets (generated, lean proved, each by its `X_holds`): `directCuts` (G1.comp, given
+S0.*, S1.syntax and S1.wire: cuts enter, and `dist`'s pairings and copairing in its last
 clause); `outsideRoute` and `outsideComposite` (G3.PM, given S0.*, S1.wire and S3.N);
 `instanceCutExecutions` (G3.PM, given S0.* and S1.wire, over every sort signature). No `L.hMGU`: no
 statement takes it.
@@ -138,8 +140,8 @@ namespace DirectWitnesses
 
 /-! ## Item 1: the direct arrow's actual cuts against the inverse -/
 
-/-- **The statement: the direct arrow's cuts against the inverse, with no `HMGU`** (target, proved in
-`CaseTyped.Naturals.DirectWitnessesProofs`: `Naturals.DirectWitnesses.directCuts_holds`; ledger
+/-- **The statement: the direct arrow's cuts against the inverse, with no `HMGU`** (target, proved
+in `CaseTyped.Naturals.DirectWitnessesProofs`: `Naturals.DirectWitnesses.directCuts_holds`; ledger
 G1.comp, given S0.*, S1.syntax and S1.wire; the review of #559, 6178183346, item 6: "A direct
 two-star representative of distribution can serve as a focused HMGU-free experiment"):
 1. *a linear side at every facing pair, both ways round*: #558's `FacingLinear` holds for the direct
@@ -280,9 +282,10 @@ def outsideRoute : Prop :=
         (ρ₁.relocate eqTwo) E) ∧
     ∃ E, CompositeExecution 1 diagTwo eqTwo E
 
-/-- **The statement: the boundary pair's composite, its relation and its class** (target, proved in
-`CaseTyped.Naturals.DirectWitnessesProofs`: `Naturals.DirectWitnesses.outsideComposite_holds`; ledger
-G3.PM, given S0.*, S1.wire and S3.N; the review of #558, 7391521504, item 5), at N's signature:
+/-- **The statement: the boundary pair's composite, its relation and its class** (target, proved
+in `CaseTyped.Naturals.DirectWitnessesProofs`: `Naturals.DirectWitnesses.outsideComposite_holds`;
+ledger G3.PM, given S0.*, S1.wire and S3.N; the review of #558, 7391521504, item 5), at N's
+signature:
 1. *its relation*: every execution `E` of the wired cut of the diagonal against the equality test
    relates each closed value of `2` to `a`, and nothing else: the composite of the two functions,
    `x ↦ (x, x) ↦ a`; an equality of relations, by Lemma A at N, which takes no `HMGU`;

@@ -13,13 +13,15 @@ execution of the canonical construction". The owner is `CaseTyped.ArrowQuotient`
 distributivity (`CaseTyped.ArrowQuotientDistributive`): the `≃_c`-classes of the case-defined
 arrows at the fixed typing over a sort signature `S`. Statement first: this module holds the
 definitions and every target as a `def … : Prop`, **with no proof but those a definition needs**.
-Every name is in the namespace `DirectWitnesses`.
+The statements were committed before any proof (4dfae488); the three targets are now proved, each
+in full, in `CaseTyped.DirectWitnessesProofs`. Every name is in the namespace `DirectWitnesses`.
 
 **What it defines**, over a sort signature `S`.
 - *The direct arrow, written out* (`distStar`, `distArrow`): two stars,
-  `[+(0)(inl(pair(x, y))), −(1)(pair(x, inl y))]` and `[+(0)(inr(pair(x, y))), −(1)(pair(x, inr y))]`,
-  that is `inl(pair(x, y)) ↦ pair(x, inl y)` and `inr(pair(x, z)) ↦ pair(x, inr z)`: the mirror of
-  #559's written-out inverse `undistArrow`, a case split on the summand.
+  `[+(0)(inl(pair(x, y))), −(1)(pair(x, inl y))]` and
+  `[+(0)(inr(pair(x, y))), −(1)(pair(x, inr y))]`, that is `inl(pair(x, y)) ↦ pair(x, inl y)` and
+  `inr(pair(x, z)) ↦ pair(x, inr z)`: the mirror of #559's written-out inverse `undistArrow`, a case
+  split on the summand.
 - *That it is a representative at every three sorts* (`DistAt`), and its class (`directDist`).
 
 **What it states.** Each is a target, proved as `X_holds` in `CaseTyped.DirectWitnessesProofs`.
@@ -77,8 +79,8 @@ relations between closed terms (`arrowQuotientRel`). No category is bundled here
 
 **Reading choices.**
 - *The direct arrow is two `listStar` stars*, as #559's inverse is, indexed by the side `c`: the
-  guard `inj_c(pair(x, y))` and the output `pair(x, inj_c y)`, the variables `x` and `y` of each star
-  its own. It is not built with `cellSplit`, which is in the naturals' scope.
+  guard `inj_c(pair(x, y))` and the output `pair(x, inj_c y)`, the variables `x` and `y` of each
+  star its own. It is not built with `cellSplit`, which is in the naturals' scope.
 - *Its class is compared with `dist` through the relations*, which D1-b makes injective, so the
   equation holds at every proof of the statements that `dist` reads, the chosen pairing being a
   pairing of some representatives only.
@@ -91,7 +93,7 @@ relations between closed terms (`arrowQuotientRel`). No category is bundled here
 
 **Ledger** (plan §4). Scope: base. Support, definitions of a specification (lean target):
 `distStar` and `distArrow` (G1.comp, given S0.*); `DistAt` and `directDist` (G1.comp). Targets
-(generated, lean target until proved by their `X_holds`): `directArrow` (G1.comp, given S0.*);
+(generated, lean proved, each by its `X_holds`): `directArrow` (G1.comp, given S0.*);
 `directClass` (G1.comp, given S0.*, S1.syntax and S1.wire: the canonical arrow's pairings,
 copairing and cuts enter); `directInverseLaws` (G1.comp, given S0.* and S1.wire: a cut enters).
 No `L.hMGU`: no statement takes it.
