@@ -49,7 +49,11 @@ The statement "not `ContextEquiv`" uses #526's T4 (`contextCharacterisationShape
 arrows being R_c-shaped with a star, one relation and different guards; #526's iff with the
 capped hitting function gives the same, the output atom having the sort `1`. The context that
 separates them is exhibited twice: written out, with the numbers of stars of its composites, and
-as T3's `GuardSeparatedAt`, whose pattern is an anti-unifier of `inl ⋆` and `inr ⋆`.
+as T3's `GuardSeparatedAt`, whose pattern is an anti-unifier of `inl ⋆` and `inr ⋆`. The atom `u`
+of sort `1` that the contexts start from may be the output atom: at the bundled category's fixed
+typing `arrowTyping 2 1` every statement here holds with `u = 1`. So the class of `F` in #498's
+hom-type `CaseHom 2 1` is that of the arrow `2 → 1` (`CaseHom.eq_toUnit`), while the two
+representatives are not context-equivalent at that typing, under `HMGU`.
 
 **Source contract.** The review of #529 (6164738061), item 7, quoted above and in
 `CaseTyped.CoproductContexts`, whose source contract is this module's. The review of #526
