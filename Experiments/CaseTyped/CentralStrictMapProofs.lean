@@ -913,35 +913,23 @@ theorem Commutes.compose {Ε Δ Γ : Tables} {τ σ : TableMap} (hτ : Commutes 
 /-- **The reindexing reads coordinates in range** (support; ledger L.encoding; the review of
 #543, item 5, "coordinatewise equality of in-range codes"): two assignments that agree at every
 coordinate of `Γ` read through the reindexing to records that agree at every coordinate of `Δ`.
-A coordinate of `Δ` reads a coordinate of `Γ` or the constant `0`. Along any map. -/
+Along any map. A thin wrapper, at its exact type, of
+`CentralRestriction.TableMap.readThrough_congr`, now in `CaseTyped.CentralRestrictionProofs`. -/
 theorem readThrough_congr (σ : TableMap) {Δ Γ : Tables} {a a' : Nat → Nat}
     (h : ∀ i, i < Γ.coordinates.length → a i = a' i) {j : Nat}
     (hj : j < Δ.coordinates.length) :
-    readThrough (σ.reindex Δ Γ) a j = readThrough (σ.reindex Δ Γ) a' j := by
-  cases hx : Δ.coordinates[j]? with
-  | none => exact absurd hj (Nat.not_lt_of_le (List.getElem?_eq_none_iff.mp hx))
-  | some x =>
-      cases hΓ : Γ.slot (σ.onUnknown x) with
-      | none =>
-          rw [readThrough_const a (σ.reindex_const hx hΓ),
-            readThrough_const a' (σ.reindex_const hx hΓ)]
-      | some i =>
-          rw [readThrough_coord a (σ.reindex_coord hx hΓ),
-            readThrough_coord a' (σ.reindex_coord hx hΓ)]
-          exact h i (position_lt hΓ)
+    readThrough (σ.reindex Δ Γ) a j = readThrough (σ.reindex Δ Γ) a' j :=
+  CentralRestriction.TableMap.readThrough_congr σ h hj
 
 /-- **Records with one value restrict to records with one value** (support; ledger L.encoding;
-the review of #543, item 5): two records of `Γ` with one value agree at every coordinate (#540's
-`Tables.value_eq_iff`), so their restrictions agree at every coordinate of `Δ`
-(`readThrough_congr`), and have one value (#530's `RecordShape.value_eq_iff`). Along any map. -/
+the review of #543, item 5): two records of `Γ` with one value restrict to records with one value
+of `Δ`'s shape. Along any map. A thin wrapper, at its exact type, of
+`CentralRestriction.TableMap.value_restrict_congr`, now in `CaseTyped.CentralRestrictionProofs`. -/
 theorem value_restrict_congr (σ : TableMap) {Δ Γ : Tables} {a a' : Nat → Nat}
     (ha : Γ.IsRecord a) (ha' : Γ.IsRecord a') (hv : Γ.shape.value a = Γ.shape.value a') :
     Δ.shape.value (readThrough (σ.reindex Δ Γ) a) =
-      Δ.shape.value (readThrough (σ.reindex Δ Γ) a') := by
-  have hagree := (Γ.value_eq_iff ha ha').mp hv
-  refine (RecordShape.value_eq_iff Δ.shape _ _).mpr fun j hj => ?_
-  rw [Δ.arity_shape] at hj
-  rw [readThrough_congr σ hagree hj]
+      Δ.shape.value (readThrough (σ.reindex Δ Γ) a') :=
+  CentralRestriction.TableMap.value_restrict_congr σ ha ha' hv
 
 end CentralStrictMaps
 

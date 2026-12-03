@@ -228,6 +228,43 @@ theorem readsFrom_reindex (σ : TableMap) {Δ Γ : Tables} (hm : Δ.modulus = Γ
           rw [Γ.arity_shape, Γ.size_shape (position_lt hΓ), Δ.size_shape hj, hm]
           exact ⟨position_lt hΓ, Nat.le_refl _⟩
 
+/-- **The reindexing reads coordinates in range** (support; ledger L.encoding; the review of
+#543, review 6172297401, item 5, "coordinatewise equality of in-range codes"): two assignments
+that agree at every coordinate of `Γ` read through the reindexing to records that agree at every
+coordinate of `Δ`. A coordinate of `Δ` reads a coordinate of `Γ` or the constant `0`. Along any
+map. Moved here from #549's `CaseTyped.CentralStrictMapProofs`, where
+`CentralStrictMaps.readThrough_congr` is its thin wrapper. -/
+theorem readThrough_congr (σ : TableMap) {Δ Γ : Tables} {a a' : Nat → Nat}
+    (h : ∀ i, i < Γ.coordinates.length → a i = a' i) {j : Nat}
+    (hj : j < Δ.coordinates.length) :
+    readThrough (σ.reindex Δ Γ) a j = readThrough (σ.reindex Δ Γ) a' j := by
+  cases hx : Δ.coordinates[j]? with
+  | none => exact absurd hj (Nat.not_lt_of_le (List.getElem?_eq_none_iff.mp hx))
+  | some x =>
+      cases hΓ : Γ.slot (σ.onUnknown x) with
+      | none =>
+          rw [readThrough_const a (σ.reindex_const hx hΓ),
+            readThrough_const a' (σ.reindex_const hx hΓ)]
+      | some i =>
+          rw [readThrough_coord a (σ.reindex_coord hx hΓ),
+            readThrough_coord a' (σ.reindex_coord hx hΓ)]
+          exact h i (position_lt hΓ)
+
+/-- **Records with one value restrict to records with one value** (support; ledger L.encoding;
+the review of #543, item 5): two records of `Γ` with one value agree at every coordinate (#540's
+`Tables.value_eq_iff`), so their restrictions agree at every coordinate of `Δ`
+(`TableMap.readThrough_congr`), and have one value (#530's `RecordShape.value_eq_iff`). Along any
+map. Moved here from #549's `CaseTyped.CentralStrictMapProofs`, where
+`CentralStrictMaps.value_restrict_congr` is its thin wrapper. -/
+theorem value_restrict_congr (σ : TableMap) {Δ Γ : Tables} {a a' : Nat → Nat}
+    (ha : Γ.IsRecord a) (ha' : Γ.IsRecord a') (hv : Γ.shape.value a = Γ.shape.value a') :
+    Δ.shape.value (readThrough (σ.reindex Δ Γ) a) =
+      Δ.shape.value (readThrough (σ.reindex Δ Γ) a') := by
+  have hagree := (Γ.value_eq_iff ha ha').mp hv
+  refine (RecordShape.value_eq_iff Δ.shape _ _).mpr fun j hj => ?_
+  rw [Δ.arity_shape] at hj
+  rw [readThrough_congr σ hagree hj]
+
 end TableMap
 
 /-! ## 2. Each law, on the values it reads

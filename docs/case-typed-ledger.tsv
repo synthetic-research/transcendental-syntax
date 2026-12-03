@@ -7166,6 +7166,7 @@ CaseTyped.CentralRestriction.TableMap.isRecord_reindex	Experiments.CaseTyped.Cen
 CaseTyped.CentralRestriction.TableMap.naturalityReads_map_iff	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.onUnknown_comp	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.onUnknown_identity	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralRestriction.TableMap.readThrough_congr	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.readsFrom_reindex	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.reindex_comp	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.reindex_const	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
@@ -7174,6 +7175,7 @@ CaseTyped.CentralRestriction.TableMap.reindex_identity	Experiments.CaseTyped.Cen
 CaseTyped.CentralRestriction.TableMap.reindex_of_none	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.respects_identity	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.value_reindex	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralRestriction.TableMap.value_restrict_congr	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.verticalReads_map_iff	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.associativityEquation	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.associativityLaw_iff	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
