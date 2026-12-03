@@ -85,8 +85,8 @@ substitution; and HD4e's specialization theorem. Its fixtures are in
   exhaustive iff `ContextOK`: `CaseTyped.ContextComposition` proves it, on the per-star
   generalisation of `CaseTyped.Composition`, and compares the composites with the specialization
   here. Nor HD4e's extensional repair (l. 31: "a separate extensional repair can exist even though
-  ContextOK fails"), HD4c's single flat contextual probe (l. 21), or HD4f's comparison with
-  labelled bundles.
+  ContextOK fails"), which `CaseTyped.ContextRepair` proves; HD4c's single flat contextual probe
+  (l. 21), which is in `CaseTyped.ContextProbe`; or HD4f's comparison with labelled bundles.
 - That raw `M` is valid, or that every `M` can be repaired in context: `ContextOK` is a hypothesis.
 - That `ContextOK` is a test, a pole, a typing judgement or an internal contextual judgement;
   context extension, comprehension, dependent formation, or descent of dependent types. Nothing
@@ -812,9 +812,9 @@ candidate `M` at `A → B` with the arrow shape star by star, and `ContextOK p M
 - if `M` is functional at the points that `p` reaches, normalises to a case-defined arrow `E°`,
   `≃_c` to `E`, with the same relation.
 
-Not claimed: that `M` is valid, or that every `M` can be repaired in context; nor HD4e's
-extensional repair, nor its cut target, that the residual of `p ; M` is R_c-shaped iff
-`ContextOK`. -/
+Not claimed here: that `M` is valid, or that every `M` can be repaired in context. HD4e's
+extensional repair is in `CaseTyped.ContextRepair`, and its cut target, that the residual of
+`p ; M` is R_c-shaped iff `ContextOK`, in `CaseTyped.ContextComposition`. -/
 theorem contextSpecialization (hg : κ g = some G) (ha : κ a = some A) (hb : κ b = some B)
     (hp : CaseArrow κ g a p) (hM : ArrowShape (rootSite 0) (rootSite 1) M)
     (hok : ContextOK κ g a b p M) :
