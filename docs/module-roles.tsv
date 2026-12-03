@@ -550,6 +550,7 @@ Experiments.CaseTyped.ConstraintCompilerCategoryProofs	X
 Experiments.CaseTyped.PairingContexts	X
 Experiments.CaseTyped.PairingContextProofs	X
 Experiments.CaseTyped.PairingContextCalibration	X
+Experiments.CaseTyped.PairingContextReading	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
