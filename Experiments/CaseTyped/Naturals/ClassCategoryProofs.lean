@@ -71,6 +71,14 @@ review of #555's item 6 (b) (6176968952).
     have a pairing execution of such representatives: #555's `PairingClassesAt natSignature`, with
     no `HMGU`. So `B × C` is a product in the bundle with no hypothesis of existence
     (`ClassCategory.isProd`).
+- *Item 3, the terminal object and coproducts, with no `HMGU`.*
+  - *`1` is terminal* (`ClassCategory.terminalObject_holds`): `IsTerminal` reads the hom-types
+    only, which are the owner's, so #555's argument holds as it is.
+  - *`B + C` is a coproduct* (`ClassCategory.coproducts_holds`): an injection's output `inl x` or
+    `inr x` is linear (`ClassCategory.facingLinear_injArrow`), so every representative out of
+    `B + C` is cut by each injection (`ClassCategory.exists_cut_injArrow`); β and uniqueness through
+    these actual cuts, with #555's written-out copairing (`ArrowQuotientUniversal.copairOf_beta`,
+    `ArrowQuotientUniversal.copairOf_eta`).
 
 **Source contract.** `CaseTyped.Naturals.ClassCategory`'s, whose statements these are the proofs
 of: the review of #555 (6176968952), item 6 (b); the reviews of #542 (6171532939, item 8 (iv)),
@@ -96,17 +104,16 @@ types, identity types or univalence, and no closure of C3 or B1.5.
 - *An execution is built with chosen principal solutions*: `HubChain.exists_execution`'s
   construction, restated with a property of the solution
   (`ClassCategory.hubChain_exists_execution`), so that the guards of the projections' executions
-  are known to be linear; the base lemma is
-  unchanged. #555's `exists_jointRefinement` is restated likewise, with the unifiers given
-  (`ClassCategory.exists_jointRefinement_linear`): two copies, candidates to move beside their
-  originals, which they would then generalise.
+  are known to be linear; the base lemma is unchanged. #555's `exists_jointRefinement` is restated
+  likewise, with the unifiers given (`ClassCategory.exists_jointRefinement_linear`): two copies,
+  candidates to move beside their originals, which they would then generalise.
 
 **Choice.** `Classical.choice` is in every declaration here, by the axiom probe, except
-`ClassCategory.exists_principalUnifier_linear` and `ClassCategory.linearGuards_projArrow`: the
-upstream chain's lemmas mention its cut union and `upChain`, which use it; the class-level
-composite chooses by `Classical.choose`,
-the pairing on the classes too, the constructions of an execution and of a joint refinement choose
-their diagrams, solutions and unifiers, the statements mention executions (`freezeRay`,
+`ClassCategory.exists_principalUnifier_linear`, `ClassCategory.linearGuards_projArrow` and
+`ClassCategory.facingLinear_injArrow`: the upstream chain's lemmas mention its cut union and
+`upChain`, which use it; the class-level composite chooses by `Classical.choose`, the pairing on
+the classes too, the constructions of an execution and of a joint refinement choose their
+diagrams, solutions and unifiers, the statements mention executions (`freezeRay`,
 `SiteRelocation.relocate`), and the proofs read Result S at N (D1-b), Lemma A and congruence at N,
 which use it.
 
@@ -115,20 +122,19 @@ which use it.
 `ClassCategory.assoc` (G3.PM, given S0.*, S1.wire and S3.N); `ClassCategory.comparison_holds`
 (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N); `ClassCategory.pairLaws_holds`,
 `ClassCategory.products_holds`, `ClassCategory.exists_cut_projArrow`,
-`ClassCategory.pairingClasses_holds` and `ClassCategory.isProd` (G3.PM, given S0.*, S1.syntax,
-S1.wire and S3.N); `ClassCategory.productComparison_holds` (G3.PM, given S0.*, S1.syntax, S1.wire,
-L.hMGU and S3.N); `ClassCategory.linearPairings_holds`,
+`ClassCategory.pairingClasses_holds`, `ClassCategory.isProd`, `ClassCategory.terminalObject_holds`,
+`ClassCategory.coproducts_holds` and `ClassCategory.exists_cut_injArrow` (G3.PM, given S0.*,
+S1.syntax, S1.wire and S3.N); `ClassCategory.productComparison_holds` (G3.PM, given S0.*,
+S1.syntax, S1.wire, L.hMGU and S3.N); `ClassCategory.linearPairings_holds`,
 `ClassCategory.projCut_exists_execution_linear` and
 `ClassCategory.pairingCut_exists_execution_linear` (G3.PM, given S0.*, S1.syntax and S1.wire);
 `ClassCategory.upChain_principal` (G3.PM, given S0.* and S1.wire);
 `ClassCategory.exists_principalUnifier_linear` and `ClassCategory.exists_jointRefinement_linear`
 (G3.PM, given S0.* and S1.syntax). Support, proved: `ClassCategory.isValue_of_rel` (S0.pres);
-`ClassCategory.linearGuards_projArrow`, `ClassCategory.upChain_line_arrow`,
-`ClassCategory.upChain_line_equations` and `ClassCategory.hubChain_exists_execution` (S0.exec).
-The targets `ClassCategory.laws`, `ClassCategory.congruence`, `ClassCategory.comparison`,
-`ClassCategory.linearPairings`, `ClassCategory.pairingClasses`, `ClassCategory.pairLaws`,
-`ClassCategory.products` and `ClassCategory.productComparison` are proved here. Supplied here:
-nothing.
+`ClassCategory.linearGuards_projArrow`, `ClassCategory.facingLinear_injArrow`,
+`ClassCategory.upChain_line_arrow`, `ClassCategory.upChain_line_equations` and
+`ClassCategory.hubChain_exists_execution` (S0.exec). The ten targets of
+`CaseTyped.Naturals.ClassCategory` are proved here. Supplied here: nothing.
 
 **Imports.** `CaseTyped.Naturals.ClassCategory`, for the statements;
 `CaseTyped.Naturals.PMCutsProofs`, for #558's theorems (`PMCuts.classExecutionsNat_holds`,
@@ -1005,6 +1011,104 @@ theorem isProd (hcl : PMCuts.ClassExecutionsAt natSignature) (hl : ClassLaws hcl
     (categoryOf hcl hl).IsProd (fun _ => True) (ArrowQuotientUniversal.fst hπ B C)
       (ArrowQuotientUniversal.snd hπ B C) :=
   products_holds hcl hl hπ pairingClasses_holds.2 B C
+
+/-! ## Item 3: the terminal object and coproducts, with no `HMGU` -/
+
+/-- **`ClassCategory.terminalObject`, proved** (generated; ledger G3.PM, given S0.*, S1.syntax,
+S1.wire and S3.N): `IsTerminal` reads the hom-types only, the bundle's being the owner's, so #555's
+proof holds as it is: every sort has the class of the arrow into `1`
+(`ArrowQuotientUniversal.toUnit`), and it is the only class into `1`
+(`ArrowQuotientUniversal.eq_toUnit`, at N's sort oracle and values). No `HMGU`, and no composite. -/
+theorem terminalObject_holds : terminalObject :=
+  fun _ _ => ⟨trivial, fun Z _ => ⟨ArrowQuotientUniversal.toUnit
+    (ArrowQuotientUniversal.caseArrow_toUnitArrow isValue_natValue) Z,
+    fun f' => ArrowQuotientUniversal.eq_toUnit natOracle isValue_natValue _ f'⟩⟩
+
+/-- **An injection's output is linear, so every guard faces it with a linear side** (support;
+ledger S0.exec): `ι_c`'s one output is `inl x` or `inr x`. No choice. -/
+theorem facingLinear_injArrow (c : Bool) (h : RawConstellation signature) :
+    PMCuts.FacingLinear (injArrow c) h := by
+  intro k q t j q' u ht _
+  left
+  obtain ⟨-, ⟨-, he⟩ | ⟨-, he⟩⟩ := twoRayStar_rayRef ht
+  · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+  · rw [(LocalisedStellar.siteRay_inj he).2.2]
+    cases c
+    · show (varOccurrences (inlTerm X)).Nodup
+      rw [show varOccurrences (inlTerm X) = [0] from rfl]
+      exact List.nodup_cons.mpr ⟨(fun h => nomatch h), .nil⟩
+    · show (varOccurrences (inrTerm X)).Nodup
+      rw [show varOccurrences (inrTerm X) = [0] from rfl]
+      exact List.nodup_cons.mpr ⟨(fun h => nomatch h), .nil⟩
+
+/-- **Every representative out of `B + C` is cut by each injection, with no `HMGU`** (generated;
+ledger G3.PM, given S0.*, S1.syntax, S1.wire and S3.N): the injection, a representative
+(`ArrowQuotientUniversal.caseArrow_injArrow`), has a linear output
+(`ClassCategory.facingLinear_injArrow`), so #558's `PMCuts.linearCutExecutions`, its second
+clause, gives an actual execution of the wired cut. For every representative. -/
+theorem exists_cut_injArrow {A B C : CaseSort natSignature.Base}
+    (h : ArrowQuotientRep (.sum B C) A) (c : Bool) :
+    ∃ E, CompositeExecution 1 (injArrow c) h.1 E :=
+  PMCuts.linearCutExecutions_holds.2.1 natSignature _ (.sum B C) A
+    ⟨injArrow c, ArrowQuotientUniversal.caseArrow_injArrow isValue_natValue c B C⟩ h
+    (facingLinear_injArrow c h.1)
+
+/-- **`ClassCategory.coproducts`, proved** (generated; ledger G3.PM, given S0.*, S1.syntax,
+S1.wire and S3.N):
+1. `ClassCategory.exists_cut_injArrow`;
+2. the mediating class is #555's copairing, written out (`ArrowQuotientUniversal.copair`, with
+   no execution). β through an actual cut: the cut of `ι₁` against the copairing of
+   representatives `f` and `g` has an execution `E`, whose class is the class-level composite
+   (`ClassCategory.congruence_holds`), and `E ≃_c f` (#555's
+   `ArrowQuotientUniversal.copairOf_beta`);
+   likewise for `ι₂`. Uniqueness through actual cuts: for a representative `h`, the cuts of `ι₁` and
+   `ι₂` against it have executions `E₁` and `E₂`, the class-level composites, whose copairing is
+   `≃_c` to `h` (#555's `ArrowQuotientUniversal.copairOf_eta`).
+No `HMGU`. -/
+theorem coproducts_holds : coproducts := by
+  intro hcl hl hj
+  have hA := arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue
+  have hk := ArrowQuotientUniversal.copairings_at isValue_natValue
+  have hkc := ArrowQuotientUniversal.copairCongr_at natOracle isValue_natValue
+  refine ⟨fun A B C h => ⟨exists_cut_injArrow h false, exists_cut_injArrow h true⟩,
+    fun B C Z _ p q => ⟨ArrowQuotientUniversal.copair hk hkc p q, ⟨?_, ?_⟩, fun h' h₁ h₂ => ?_⟩⟩
+  · refine Quotient.inductionOn₂ p q (motive := fun p q =>
+      ClassCategory.comp hcl (ArrowQuotientUniversal.inl hj B C)
+        (ArrowQuotientUniversal.copair hk hkc p q) = p) fun f g => ?_
+    obtain ⟨E, hE⟩ := exists_cut_injArrow (ArrowQuotientUniversal.copairRep hk f g) false
+    have hβ := ArrowQuotientUniversal.copairOf_beta natOracle isValue_natValue hA f.2 g.2
+      (copairOf_copairing (rootSite 0) f.1 g.1)
+    show ClassCategory.comp hcl (ArrowQuotientHom.ofRep ⟨injArrow false, (hj B C).1⟩)
+      (ArrowQuotientHom.ofRep (ArrowQuotientUniversal.copairRep hk f g)) = ArrowQuotientHom.ofRep f
+    rw [congruence_holds hcl B (.sum B C) Z ⟨injArrow false, (hj B C).1⟩ _ E hE]
+    exact ArrowQuotientHom.ofRep_eq_ofRep_iff.mpr (hβ.1 E hE)
+  · refine Quotient.inductionOn₂ p q (motive := fun p q =>
+      ClassCategory.comp hcl (ArrowQuotientUniversal.inr hj B C)
+        (ArrowQuotientUniversal.copair hk hkc p q) = q) fun f g => ?_
+    obtain ⟨E, hE⟩ := exists_cut_injArrow (ArrowQuotientUniversal.copairRep hk f g) true
+    have hβ := ArrowQuotientUniversal.copairOf_beta natOracle isValue_natValue hA f.2 g.2
+      (copairOf_copairing (rootSite 0) f.1 g.1)
+    show ClassCategory.comp hcl (ArrowQuotientHom.ofRep ⟨injArrow true, (hj B C).2⟩)
+      (ArrowQuotientHom.ofRep (ArrowQuotientUniversal.copairRep hk f g)) = ArrowQuotientHom.ofRep g
+    rw [congruence_holds hcl C (.sum B C) Z ⟨injArrow true, (hj B C).2⟩ _ E hE]
+    exact ArrowQuotientHom.ofRep_eq_ofRep_iff.mpr (hβ.2 E hE)
+  · refine Quotient.inductionOn h' (motive := fun h' : ArrowQuotientHom (.sum B C) Z =>
+      ClassCategory.comp hcl (ArrowQuotientUniversal.inl hj B C) h' = p →
+      ClassCategory.comp hcl (ArrowQuotientUniversal.inr hj B C) h' = q →
+        h' = ArrowQuotientUniversal.copair hk hkc p q) (fun h₀ h₁ h₂ => ?_) h₁ h₂
+    obtain ⟨E₁, hE₁⟩ := exists_cut_injArrow h₀ false
+    obtain ⟨E₂, hE₂⟩ := exists_cut_injArrow h₀ true
+    have e₁ := congruence_holds hcl B (.sum B C) Z ⟨injArrow false, (hj B C).1⟩ h₀ E₁ hE₁
+    have e₂ := congruence_holds hcl C (.sum B C) Z ⟨injArrow true, (hj B C).2⟩ h₀ E₂ hE₂
+    rw [← h₁, ← h₂]
+    show ArrowQuotientHom.ofRep h₀ = ArrowQuotientUniversal.copair hk hkc
+      (ClassCategory.comp hcl (ArrowQuotientHom.ofRep ⟨injArrow false, (hj B C).1⟩)
+        (ArrowQuotientHom.ofRep h₀))
+      (ClassCategory.comp hcl (ArrowQuotientHom.ofRep ⟨injArrow true, (hj B C).2⟩)
+        (ArrowQuotientHom.ofRep h₀))
+    rw [e₁, e₂]
+    exact (Quotient.sound (ArrowQuotientUniversal.copairOf_eta natOracle isValue_natValue hA h₀.2
+      hE₁ hE₂ (copairOf_copairing (rootSite 0) E₁ E₂))).symm
 
 end ClassCategory
 

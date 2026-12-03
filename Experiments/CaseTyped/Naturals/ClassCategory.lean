@@ -17,9 +17,10 @@ composite (`PMCuts.classCompositionNat`). Statement first: this module holds the
 every target as a `def … : Prop`, **with no proof but those a definition needs**, and nothing here
 is a hypothesis of a definition of an existing module. Every name is in the namespace
 `Naturals.ClassCategory`. The statements were committed before any proof; item 1's three targets,
-`ClassCategory.laws`, `ClassCategory.congruence` and `ClassCategory.comparison`, and item 2's five,
+`ClassCategory.laws`, `ClassCategory.congruence` and `ClassCategory.comparison`, item 2's five,
 `ClassCategory.linearPairings`, `ClassCategory.pairingClasses`, `ClassCategory.pairLaws`,
-`ClassCategory.products` and `ClassCategory.productComparison`, are now proved, each in full, in
+`ClassCategory.products` and `ClassCategory.productComparison`, and item 3's two,
+`ClassCategory.terminalObject` and `ClassCategory.coproducts`, are now proved, each in full, in
 `CaseTyped.Naturals.ClassCategoryProofs`, each as `ClassCategory.X_holds`.
 
 **What it defines.**
@@ -156,7 +157,7 @@ target mention it, or an execution (`CompositeExecution`, `PairingExecution`,
 **Ledger** (plan §4). Scope: naturals. Support, lean target, as a statement module's definitions
 are: `ClassCategory.comp`, `ClassCategory.ClassLaws` and `ClassCategory.categoryOf` (G3.PM, given
 S0.*, S1.wire and S3.N). Targets (kind generated, lean target until their proofs; lean proved:
-items 1 and 2, proved in `CaseTyped.Naturals.ClassCategoryProofs`):
+all ten, proved in `CaseTyped.Naturals.ClassCategoryProofs`):
 `ClassCategory.laws` and `ClassCategory.congruence` (G3.PM, given S0.*, S1.wire and S3.N: a cut
 enters); `ClassCategory.comparison` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N);
 `ClassCategory.linearPairings` (G3.PM, given S0.*, S1.syntax and S1.wire: a pairing enters, over
@@ -389,16 +390,18 @@ def productComparison : Prop :=
 
 /-! ## Item 3: the terminal object and coproducts there -/
 
-/-- **The statement: `1` is terminal in the category on the classes at N** (target; ledger G3.PM,
-given S0.*, S1.syntax, S1.wire and S3.N), at every proof of the class-level interface at N and of
+/-- **The statement: `1` is terminal in the category on the classes at N** (target, proved in
+`CaseTyped.Naturals.ClassCategoryProofs`: `ClassCategory.terminalObject_holds`; ledger G3.PM, given
+S0.*, S1.syntax, S1.wire and S3.N), at every proof of the class-level interface at N and of
 its equations: `LocalisedStellar.CategoryData`'s `IsTerminal`, with every sort of N's signature a
 test object. No `HMGU`: the hom-types read none, and `IsTerminal` reads no composite. -/
 def terminalObject : Prop :=
   ∀ (hcl : PMCuts.ClassExecutionsAt natSignature) (hl : ClassLaws hcl),
     (categoryOf hcl hl).IsTerminal (fun _ => True) .one
 
-/-- **The statement: `B + C` is a coproduct in the category on the classes at N** (target; ledger
-G3.PM, given S0.*, S1.syntax, S1.wire and S3.N), at every proof of the class-level interface at N
+/-- **The statement: `B + C` is a coproduct in the category on the classes at N** (target, proved
+in `CaseTyped.Naturals.ClassCategoryProofs`: `ClassCategory.coproducts_holds`; ledger G3.PM, given
+S0.*, S1.syntax, S1.wire and S3.N), at every proof of the class-level interface at N
 and of its equations, and of the injections' membership:
 1. *the cuts exist*: every representative `h : B + C → A` has an execution of its wired cut against
    each injection on its left, with no `HMGU`;
