@@ -17,8 +17,10 @@ composite (`PMCuts.classCompositionNat`). Statement first: this module holds the
 every target as a `def … : Prop`, **with no proof but those a definition needs**, and nothing here
 is a hypothesis of a definition of an existing module. Every name is in the namespace
 `Naturals.ClassCategory`. The statements were committed before any proof; item 1's three targets,
-`ClassCategory.laws`, `ClassCategory.congruence` and `ClassCategory.comparison`, are now proved,
-each in full, in `CaseTyped.Naturals.ClassCategoryProofs`, each as `ClassCategory.X_holds`.
+`ClassCategory.laws`, `ClassCategory.congruence` and `ClassCategory.comparison`, and item 2's
+`ClassCategory.pairLaws`, `ClassCategory.products` and `ClassCategory.productComparison` are now
+proved, each in full, in `CaseTyped.Naturals.ClassCategoryProofs`, each as
+`ClassCategory.X_holds`.
 
 **What it defines.**
 - `ClassCategory.comp hcl`: #558's class-level composite at N, at a proof `hcl` of the interface
@@ -154,7 +156,8 @@ target mention it, or an execution (`CompositeExecution`, `PairingExecution`,
 **Ledger** (plan §4). Scope: naturals. Support, lean target, as a statement module's definitions
 are: `ClassCategory.comp`, `ClassCategory.ClassLaws` and `ClassCategory.categoryOf` (G3.PM, given
 S0.*, S1.wire and S3.N). Targets (kind generated, lean target until their proofs; lean proved:
-item 1's three, proved in `CaseTyped.Naturals.ClassCategoryProofs`):
+item 1's three, and `ClassCategory.pairLaws`, `ClassCategory.products` and
+`ClassCategory.productComparison`, proved in `CaseTyped.Naturals.ClassCategoryProofs`):
 `ClassCategory.laws` and `ClassCategory.congruence` (G3.PM, given S0.*, S1.wire and S3.N: a cut
 enters); `ClassCategory.comparison` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N);
 `ClassCategory.linearPairings` (G3.PM, given S0.*, S1.syntax and S1.wire: a pairing enters, over
@@ -302,8 +305,9 @@ def pairingClasses : Prop :=
     ArrowQuotientUniversal.PairingClassesAt natSignature
 
 /-- **The statement: the pairing on the classes at N, and its β and η through actual cuts, with no
-`HMGU`** (target; ledger G3.PM, given S0.*, S1.syntax, S1.wire and S3.N; the review of #555,
-6176968952, item 1: "witness independence and beta/eta using actual CompositeExecution and
+`HMGU`** (target, proved in `CaseTyped.Naturals.ClassCategoryProofs`:
+`ClassCategory.pairLaws_holds`; ledger G3.PM, given S0.*, S1.syntax, S1.wire and S3.N; the review
+of #555, 6176968952, item 1: "witness independence and beta/eta using actual CompositeExecution and
 PairingExecution"), at every proof of the class-level interface at N, of the projections'
 membership, of existence of pairings on the classes and of their closure:
 1. *the cuts exist*: every representative `h : A → B × C` has an execution of its wired cut against
@@ -336,8 +340,9 @@ def pairLaws : Prop :=
           (ClassCategory.comp hcl h (ArrowQuotientUniversal.fst hπ B C))
           (ClassCategory.comp hcl h (ArrowQuotientUniversal.snd hπ B C)) = h
 
-/-- **The statement: `B × C` is a product in the category on the classes at N** (target; ledger
-G3.PM, given S0.*, S1.syntax, S1.wire and S3.N; the review of #555, 6176968952, item 6 (b)), at
+/-- **The statement: `B × C` is a product in the category on the classes at N** (target, proved in
+`CaseTyped.Naturals.ClassCategoryProofs`: `ClassCategory.products_holds`; ledger G3.PM, given S0.*,
+S1.syntax, S1.wire and S3.N; the review of #555, 6176968952, item 6 (b)), at
 every proof of the class-level interface at N and of its equations, of the projections' membership,
 and with pairings on the classes: `LocalisedStellar.CategoryData`'s `IsProd` of the projections'
 classes in `ClassCategory.categoryOf hcl hl`, with every sort of N's signature a test object. The
@@ -353,8 +358,9 @@ def products : Prop :=
         (ArrowQuotientUniversal.snd hπ B C)
 
 /-- **The statement: under `HMGU`, the product is the category at N's, and productsNat's mediating
-arrow is the pairing** (target; ledger G3.PM, given S0.*, S1.syntax, S1.wire, L.hMGU and S3.N; the
-review of #542, 6171532939, item 8 (iv): "prove compatibility when both hold"):
+arrow is the pairing** (target, proved in `CaseTyped.Naturals.ClassCategoryProofs`:
+`ClassCategory.productComparison_holds`; ledger G3.PM, given S0.*, S1.syntax, S1.wire, L.hMGU and
+S3.N; the review of #542, 6171532939, item 8 (iv): "prove compatibility when both hold"):
 1. *under `HMGU`*: `B × C` with the projections is a product in `ClassCategory.categoryOf hcl hl`
    exactly when it is one in `natCaseArrowCategory hMGU`, #555's category at N;
 2. *the joint refinement*: for every two representatives `f` and `g` and every joint refinement
