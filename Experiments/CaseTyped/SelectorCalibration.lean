@@ -69,6 +69,17 @@ fixture 1 with ten coordinates; it was not run here. H8-15d's own numbers stay w
   satisfies the laws of fixture 2 restricted to its identity 2-cell, its 45 forms being zero at
   it by the kernel; a record of fixture 2 that satisfies the laws has `c(1, 1) = c(2, 2)`, by
   #540's `fixtureTwo_records_iff`, and the restriction reads those two coordinates.
+- *A regression of this module's own* (`CentralRestriction.fixtureUnvalidated_holds`), stated
+  here: at tables that are not validated, where a composite has the wrong target, a map that is
+  strict at every well-typed argument (`CentralRestriction.TableMap.CommutesOnTyped`) sends a
+  record that satisfies the target's laws to one that does not satisfy the source's cocycle law.
+
+**Finding.** *The hand form of (R1), with a map's equations taken at every well-typed argument,
+is false for tables that are not validated* [Lean, `fixtureUnvalidated_holds`]: a law of the
+source may read an ill-typed unknown, which #540's device reads as the literal zero, while its
+image is a coordinate of the target. The specification's form holds: the equations are taken at
+the arguments that the laws read, and an unknown read as the literal zero must go to one read as
+the literal zero. For validated tables the two forms should agree [hand; not proved].
 
 **Source contract.** As in `CaseTyped.Selectors`: H8-15 (#58 record 7342327667), §c, l. 29, and
 §d, l. 36, for the fixture's description; the correction (7343109274): "none of the following is
@@ -85,8 +96,11 @@ evidence"; the blind reproduction (7343331874; `evidence/h8-15` on `research/h8-
 - That either restricted table is a strict 2-groupoid with a strict action, or the inclusion a
   strict 2-functor: what is checked is the equations of `CaseTyped.CentralRestriction`, at these
   tables.
-- Anything beyond the six fixtures; a comparison with the reproduction's form with ten
+- Anything beyond the six fixtures and the regression; a comparison with the reproduction's
+  form with ten
   coordinates, whose 24 cylinders are distinct cylinders and whose candidates are enumerated.
+- That a map which is strict at every well-typed argument respects the families when the tables
+  are validated: it is stated nowhere, the validated table interface being a later task.
 - Minimality or deduplication: the 24 are forbidden assignments.
 - That a stellar variable indexes a field, or anything about dependent or higher types.
 
@@ -111,8 +125,9 @@ and counts, and the classes of members are (S4)'s, in `CaseTyped.SelectorProofs`
 
 **Ledger** (plan §4). Scope: base. Calibration: the six fixtures' proofs (G1.rel, given S0.* and
 L.encoding), each with its statement's row, which is now proved; their lemmas (G1.rel,
-L.encoding; proved); and their data (L.encoding). Supplied here: nothing. Generated here:
-nothing.
+L.encoding; proved); their data (L.encoding); and the regression on tables that are not
+validated, stated and proved here (G1.rel, given S0.* and L.encoding; proved), with its data.
+Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.SelectorProofs`, for (S3) and (S5); `CaseTyped.CentralRestriction`, for
 the restriction's two fixtures, whose proofs read the reindexing by the kernel and use nothing
@@ -780,6 +795,143 @@ theorem fixtureNotConverse_holds : fixtureNotConverse := by
       .coord 3 by decide +kernel)] at e3
     have h : (1 : Nat) = 0 := e0.symm.trans (h0.trans (h3.symm.trans e3))
     exact absurd h (by decide)
+
+/-! ## 7. Why the equations are taken at the arguments that the laws read
+
+`CaseTyped.CentralRestriction` takes a map's equations at the arguments that the laws read, with
+the literal zeros kept. This regression, stated and proved here, is the reason: at tables that
+are not validated, a map that commutes with every table at every well-typed argument, and keeps
+the ranges, the typing tests and the identities, need not send a record that satisfies the
+target's laws to one that satisfies the source's. -/
+
+/-- **A map of tables that is strict at every well-typed argument** (calibration; ledger
+L.encoding; #58 record 7342327667, H8-15c, l. 31: "Aσ strictly respects compositions, endpoints,
+identities and 2-actions"; the review of #540, item 8 (b), "the actual strict base-map
+conditions"): `σ` keeps the ranges; it keeps the typing tests and commutes with the composite of
+arrows, of 1-cells and of 2-cells at every composable pair, with the horizontal composite, with
+the source and the target of every arrow and of every 2-cell, and with the action on points, on
+arrows and by components wherever the action is read; and it sends identities to identities. The
+strict-map conditions at their natural domains, each a decidable statement about table entries.
+*They do not give restriction at tables that are not validated* (`fixtureUnvalidated`); for
+validated tables they should give `TableMap.Respects` [hand; not proved, the validated interface
+being a later task]. -/
+def TableMap.CommutesOnTyped (σ : TableMap) (Δ Γ : Tables) : Prop :=
+  (∀ u, u < Δ.cells1 → σ.one u < Γ.cells1) ∧ (∀ θ, θ < Δ.cells2 → σ.two θ < Γ.cells2) ∧
+  (∀ p, p < Δ.points → σ.point p < Γ.points) ∧ (∀ h, h < Δ.arrows → σ.arrow h < Γ.arrows) ∧
+  (∀ k, k < Δ.arrows → ∀ h, h < Δ.arrows → Δ.composable k h = true →
+    Γ.composable (σ.arrow k) (σ.arrow h) = true ∧
+      σ.arrow (Δ.comp k h) = Γ.comp (σ.arrow k) (σ.arrow h)) ∧
+  (∀ w, w < Δ.cells1 → ∀ u, u < Δ.cells1 → Δ.composable1 w u = true →
+    Γ.composable1 (σ.one w) (σ.one u) = true ∧
+      σ.one (Δ.comp1 w u) = Γ.comp1 (σ.one w) (σ.one u)) ∧
+  (∀ η, η < Δ.cells2 → ∀ θ, θ < Δ.cells2 → Δ.composable2 η θ = true →
+    Γ.composable2 (σ.two η) (σ.two θ) = true ∧
+      σ.two (Δ.vcomp η θ) = Γ.vcomp (σ.two η) (σ.two θ)) ∧
+  (∀ η, η < Δ.cells2 → ∀ θ, θ < Δ.cells2 → Δ.composable1 (Δ.src2 η) (Δ.src2 θ) = true →
+    σ.two (Δ.hcomp η θ) = Γ.hcomp (σ.two η) (σ.two θ)) ∧
+  (∀ h, h < Δ.arrows →
+    σ.point (Δ.src h) = Γ.src (σ.arrow h) ∧ σ.point (Δ.tgt h) = Γ.tgt (σ.arrow h) ∧
+      (Δ.isIdent h = true → Γ.isIdent (σ.arrow h) = true)) ∧
+  (∀ u, u < Δ.cells1 → Δ.isIdent1 u = true → Γ.isIdent1 (σ.one u) = true) ∧
+  (∀ θ, θ < Δ.cells2 →
+    σ.one (Δ.src2 θ) = Γ.src2 (σ.two θ) ∧ σ.one (Δ.tgt2 θ) = Γ.tgt2 (σ.two θ) ∧
+      (Δ.isIdent2 θ = true → Γ.isIdent2 (σ.two θ) = true)) ∧
+  (∀ u, u < Δ.cells1 → ∀ p, p < Δ.points → Δ.pointOver u p = true →
+    Γ.pointOver (σ.one u) (σ.point p) = true ∧
+      σ.point (Δ.actObj u p) = Γ.actObj (σ.one u) (σ.point p)) ∧
+  (∀ u, u < Δ.cells1 → ∀ h, h < Δ.arrows → Δ.arrowOver u h = true →
+    σ.arrow (Δ.actArr u h) = Γ.actArr (σ.one u) (σ.arrow h)) ∧
+  ∀ θ, θ < Δ.cells2 → ∀ p, p < Δ.points → Δ.pointOver (Δ.src2 θ) p = true →
+    σ.arrow (Δ.actCell θ p) = Γ.actCell (σ.two θ) (σ.point p)
+
+/-- **Tables that are not validated** (calibration; ledger L.encoding; the review of #540, item
+3, "can silently erase a malformed composition/action lookup"): one 1-cell and its identity
+2-cell; two points; the arrows `0` and `1`, the identities of the two points, `2 : 0 → 0` and
+`3 : 0 → 1`; and the composite of `2` with itself is `3`, *whose target is not that of `2`*. So
+the cocycle instance at `(2, 2, 2)` reads `c(2, 3)`, which is ill-typed, hence no coordinate, and
+#540's device reads it as the literal zero. `m = 3`. -/
+def unvalidatedTables : Tables where
+  modulus := 3
+  cells1 := 1
+  cells2 := 1
+  points := 2
+  arrows := 4
+  sources1 := [0]
+  targets1 := [0]
+  identities1 := [0]
+  composites1 := [[0]]
+  sources2 := [0]
+  targets2 := [0]
+  identities2 := [0]
+  verticals := [[0]]
+  horizontals := [[0]]
+  bases := [0, 0]
+  sources := [0, 1, 0, 0]
+  targets := [0, 1, 0, 1]
+  identities := [0, 1]
+  composites := [[0, 0, 2, 0], [0, 1, 0, 3], [2, 0, 3, 0], [3, 0, 0, 0]]
+  pointImages := [[0, 1]]
+  arrowImages := [[0, 1, 2, 3]]
+  components := [[0, 1]]
+
+/-- **A map from the tables that are not validated to `C3`** (calibration; ledger L.encoding):
+both points go to the one point of fixture 2 restricted to its identity 2-cell, the two
+identities to the identity, and the arrows `2` and `3` to the arrows `1` and `2` of `C3`. -/
+def collapseMap : TableMap := ⟨fun u => u, fun θ => θ, fun _ => 0, fun h => [0, 0, 1, 2].getD h 0⟩
+
+/-- **The equations at every well-typed argument do not give restriction at tables that are not
+validated** (calibration; ledger G1.rel, given S0.* and L.encoding; #58 record 7342327667,
+H8-15c, l. 31; the review of #540, items 3 and 8 (b)): with `Δ` the tables that are not
+validated, `Γ` fixture 2 restricted to its identity 2-cell, and the map `collapseMap`,
+- `Δ` is not validated: the composite of the arrow `2` with itself has not the target of `2`;
+- the map is strict at every well-typed argument (`TableMap.CommutesOnTyped`): it keeps the
+  ranges, the typing tests and the identities, and commutes with the sources, the targets, the
+  composites and the action;
+- `Δ` has the two coordinates `c(2, 2)` and `c(3, 2)`, read at the coordinates 0 and 2 of `Γ`;
+- the map does not respect the cocycle family in `CaseTyped.CentralRestriction`'s sense: at
+  `(2, 2, 2)` the instance of `Δ` reads `c(2, 3)`, no coordinate of `Δ`, whose image `c(1, 2)`
+  is a coordinate of `Γ`;
+- and restriction fails: the record `(1, 1, 1, 0)` of `Γ` satisfies `Γ`'s seven laws, and the
+  record read through the reindexing does not satisfy `Δ`'s cocycle law.
+
+So the hand form of (R1), with a map's equations taken at every well-typed argument, is false
+for tables that are not validated [Lean]; `centralRestriction_laws` is the form that holds, its
+equations taken at the arguments that the laws read, with the literal zeros kept. A fixture of
+this module's author, with no reference. -/
+def fixtureUnvalidated : Prop :=
+  unvalidatedTables.tgt (unvalidatedTables.comp 2 2) ≠ unvalidatedTables.tgt 2 ∧
+  collapseMap.CommutesOnTyped unvalidatedTables fixtureTwoTrivial ∧
+  unvalidatedTables.coordinates = [.c 2 2, .c 3 2] ∧
+  collapseMap.images unvalidatedTables fixtureTwoTrivial = [some 0, some 2] ∧
+  ¬ collapseMap.RespectsCocycle unvalidatedTables fixtureTwoTrivial ∧
+  fixtureTwoTrivial.IsRecord (fun i => [1, 1, 1, 0].getD i 0) ∧
+  fixtureTwoTrivial.Laws (fun i => [1, 1, 1, 0].getD i 0) ∧
+  ¬ unvalidatedTables.CocycleLaw
+    (readThrough (collapseMap.reindex unvalidatedTables fixtureTwoTrivial)
+      fun i => [1, 1, 1, 0].getD i 0)
+
+/-- **The equations at every well-typed argument do not give restriction at tables that are not
+validated, proved** (calibration; ledger G1.rel, given S0.* and L.encoding): `fixtureUnvalidated`.
+Each clause of `TableMap.CommutesOnTyped`, the coordinates, the places read and the failure of
+`TableMap.RespectsCocycle` are computed by the kernel; the record's laws are
+`fixtureNotConverse_holds`'s; and the cocycle law of the record read through fails at
+`(2, 2, 2)`, where it asks `c(3, 2) = 0` and the record has `1`, by the kernel. No axiom of
+choice. -/
+theorem fixtureUnvalidated_holds : fixtureUnvalidated := by
+  have hcommutes : collapseMap.CommutesOnTyped unvalidatedTables fixtureTwoTrivial := by
+    unfold TableMap.CommutesOnTyped
+    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      by decide +kernel, by decide +kernel⟩
+  have hnot : ¬ collapseMap.RespectsCocycle unvalidatedTables fixtureTwoTrivial := by
+    unfold TableMap.RespectsCocycle TableMap.RespectsFamily
+    decide +kernel
+  unfold fixtureUnvalidated
+  exact ⟨by decide +kernel, hcommutes, by decide +kernel, by decide +kernel, hnot,
+    fixtureNotConverse_holds.2.2.2.2.1, fixtureNotConverse_holds.2.2.2.2.2.1,
+    fun H => absurd (H 2 2 2 (by decide) (by decide) (by decide) (by decide +kernel)
+      (by decide +kernel)) (by decide +kernel)⟩
 
 end CentralRestriction
 

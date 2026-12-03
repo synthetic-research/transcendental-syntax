@@ -172,10 +172,11 @@ the two fixtures now are. H8-15d's own numbers are evidence of nothing: its auth
   and the base of a point is (i), the typing tests kept at the laws' indices.
 - *The equations are taken at the arguments that the laws read*, as the brief asks ("exactly the
   equations the theorem below uses"), each family having its own, so that (R1) is family by
-  family. Stated at every well-typed argument instead, they would not give (R1) for tables that
-  are not validated [hand]: a law of `Δ` reads `c(l, kh)`, and nothing says that `kh` is in range
-  or composable with `l` in `Δ`. For validated tables a strict map satisfies (i) and (ii) [hand;
-  the validated interface is a later task].
+  family. Stated at every well-typed argument instead, they do not give (R1) for tables that are
+  not validated [Lean: `CentralRestriction.fixtureUnvalidated_holds`, a regression of the
+  calibration]: a law of `Δ` reads `c(l, kh)`, and nothing says that `kh` is in range or
+  composable with `l` in `Δ`. For validated tables a strict map should satisfy the equations
+  [hand; not proved, the validated interface being a later task].
 - *Identities enter through the literal zeros.* An unknown with an identity among its indices is
   no coordinate, and reads as zero; so "σ respects identities" is used as (iii): what `Δ` reads
   as zero, `Γ` reads as zero at the image. The image of a coordinate of `Δ` may itself be read as
