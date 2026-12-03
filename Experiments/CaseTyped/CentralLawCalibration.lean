@@ -3,7 +3,123 @@ import Experiments.CaseTyped.CentralLawProofs
 /-!
 # R_c⁺: H8-15b's central laws as generated well-scoped systems, calibrated
 
-DRAFT HEADER (replaced before this module's last commit).
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves the eight fixtures that the specification
+`CaseTyped.CentralLaws` states on H8-15d's two fixtures (#58 record 7342327667, ll. 35 and 37),
+each by its `_holds` theorem: the tables, the counts (T5), the solved forms, the admitted values,
+and the 67 instances against the 45 by explicit counting (T6, the review of #535, review
+6166690965, item 9). No module imports it, and no Gate 0 definition, base target, existing
+statement or checker changes.
+
+**The numbers, and their standing.** Every number below is now [Lean]: a theorem of this module
+proves it. [computed] is the blind reproduction's `reproduce.out`, which they agree with; it was
+not run here. H8-15d's own numbers stay withdrawn (7343109274).
+- *Fixture 1*, with every `z` that is no identity a coordinate (`fixtureOneCounts_holds`): 14
+  coordinates; 16, 16, 24, 36, 16, 16 and 72 instances, in all 196; largest scope 4; 62 distinct
+  forms that are not zero. All as [computed]. New: 2, 2, 8, 16, 2, 2 and 48 instances whose form
+  is not zero, and a compiled family of 830 cylinders, not deduplicated.
+- *Fixture 1's admitted values*: 81 (`fixtureOne_admitted_values`, `fixtureOneAdmitted_holds`), as
+  [computed], through the solved form with four free coordinates (`fixtureOneSolved_holds`).
+- *Fixture 2* (`fixtureTwoCounts_holds`): 6 coordinates; 27, 9, 9, 9, 3, 1 and 9 instances, in all
+  67; largest scope 3; 14 distinct forms that are not zero. All as [computed]. New: 8, 0, 2, 4,
+  0, 0 and 4 instances whose form is not zero, and a compiled family of 258 cylinders.
+- *Fixture 2's admitted values*: 9 of 729 (`fixtureTwo_admitted_values`,
+  `fixtureTwoAdmitted_holds`), as [computed], through the solved form with two free coordinates
+  (`fixtureTwoSolved_holds`).
+- *The 67 against the 45* (`fixtureTwoIncidence_holds`): 67 = 45 + 13 + 9, where the 45 are the
+  cocycle, naturality and vertical instances, the 13 are zero forms, and the 9 horizontal
+  instances are the negatives of the 9 vertical ones; so the 45 have the satisfying records of
+  all 67. The brief's hand analysis holds in every clause.
+
+**What it proves.**
+- *The tables* (`fixtureTables_holds`): the lists as written are the formulas of the two
+  descriptions, equalities of lists computed by the kernel.
+- *The counts* (`fixtureOneCounts_holds`, `fixtureTwoCounts_holds`): the coordinates as lists, and
+  each count, computed by the kernel on the generated lists.
+- *The solved forms* (`fixtureOneSolved_holds`, `fixtureTwoSolved_holds`): at every assignment the
+  seven laws hold iff each solved coordinate equals its affine form of the free ones, in `Z/3`
+  (`fixtureOne_laws_iff`, `fixtureTwo_laws_iff`); and of a record, iff ten, or four, equations
+  between numbers below 3 hold (`fixtureOne_records_iff`, `fixtureTwo_records_iff`). Both
+  directions go through (T3): the laws hold iff the generated forms are zero
+  (`Tables.forms_zeroAt_iff`), each solved form is a combination of at most two generated forms,
+  by certificates (`fixtureOneCertificates`, `fixtureTwoCertificates`,
+  `fixtureOne_solved_of_forms`, `fixtureTwo_solved_of_forms`), and each generated form reduces to
+  the zero form when the solved form is substituted (`fixtureOne_forms_of_solved`,
+  `fixtureTwo_forms_of_solved`).
+- *The admitted values* (`fixtureOneAdmitted_holds`, `fixtureTwoAdmitted_holds`): by
+  `Tables.admitted_classes` at the solved form. The records of the choices of the free coordinates
+  satisfy the laws (`fixtureOneRecord_spec`, `fixtureOne_record_laws`, and the same at fixture 2),
+  and every record of which the laws hold is the record of its own free coordinates
+  (`fixtureOne_record_cover`, `fixtureTwo_record_cover`). The counts alone, with no axiom of
+  choice, are `fixtureOne_admitted_values` and `fixtureTwo_admitted_values`.
+- *The 67 against the 45* (`fixtureTwoIncidence_holds`): the clauses on counts and normal forms
+  are computed by the kernel; that the cocycle, naturality and vertical laws have the satisfying
+  assignments of the seven is `fixtureTwo_laws_iff_three`, by the brief's route; and that the
+  vertical law alone has them is `fixtureTwo_laws_iff_vertical`.
+
+**Findings.**
+- *The brief's hand analysis of fixture 2 is right in every clause.* One reason is to be read
+  with care: the functor instances are zero forms by normalisation *and* by aliasing. Every `b`
+  is a literal zero, and the two `c` that remain, `c(k, h)` and `c(A_e k, A_e h)`, are one slot
+  with the coefficient zero, the 1-cell acting as the identity.
+- *At fixture 2 the vertical law alone has the satisfying assignments of all seven* [Lean,
+  `fixtureTwo_laws_iff_vertical`]; this is not in the brief. Read as
+  `c(η, θ) = z_(η+θ) − z_θ − z_η`, it makes `c` a function of `z`, which is the solved form. So
+  the 9 vertical instances, 4 of them with a form that is not zero, already have the satisfying
+  records of the 67. It is a fact about this fixture, and no minimality is claimed.
+- *That the 45 are H8-15d's 45 is a reading of the note*, not a theorem: the note does not say
+  which families it counted, and its count is withdrawn.
+
+**Source contract.** As in `CaseTyped.CentralLaws`: H8-15 (#58 record 7342327667), §d, ll. 35 and
+37, for the fixtures' descriptions, and §b for the laws; the correction (7343109274): "none of the
+following is evidence"; the blind reproduction (7343331874; `evidence/h8-15` on
+`research/h8-evidence`), its `reproduce.py`, ll. 324–342, for the fixtures, and `reproduce.out`,
+ll. 11–16 and 25–30, for the reference numbers; its README, ll. 47 and 51: "Fixture 2's '45 local
+instances' is reached only by counting three families (cocycle 27, naturality 9 and vertical 9).
+Counting all seven gives 67." The review of #535 (review 6166690965), item 9: "independently
+verify the 67/45 discrepancy with explicit incidence/normalization counting".
+
+**What is not claimed.**
+- That either fixture is a strict 2-groupoid with a strict action: `fixtureTables_holds` says that
+  the lists are the formulas of the descriptions, and no more.
+- Anything beyond the eight fixtures: no other tables, no comparison with pseudofunctors, with the
+  reproduction's total system or with H8-13, nothing of H8-15c, and nothing about dependent or
+  higher types.
+- The reproduction's form of fixture 1 with ten coordinates, where `z` at one 2-cell is derived:
+  the device does not express a derived unknown, so its 228 distinct cylinders have no counterpart
+  here, and the form with fourteen coordinates has no reference count of cylinders. The sizes 830
+  and 258 count every forbidden assignment of every instance, with nothing deduplicated.
+- Minimality: the certificates show that the laws imply the solved form and conversely, not that
+  any family or instance is needed.
+
+**Choices made here.**
+- *The kernel computes*, by `decide +kernel`: every count, every equality of normal forms and
+  every finite case is a computation on closed terms, checked by the kernel, with no
+  `native_decide` and no axiom beyond `propext` and `Quot.sound`.
+- *No record is enumerated to count the admitted values*: the 81 and the 9 are the choices of the
+  free coordinates, and that there are no others is the solved form, proved from the laws by
+  certificates. The certificates of fixture 1 were found by a search outside Lean's kernel, and
+  are data that the kernel checks.
+- *Equations in `Z/3` between numbers below 3 are read by the nine or 27 cases*
+  (`eqMod_three_coord` and its three companions).
+- *The free coordinates of fixture 2 are `z_1` and `z_2`*: `c(1, 1)` and `z_1` would do as well.
+
+**Choice.** `Classical.choice` is used by the two theorems that state the classes of members,
+`fixtureOneAdmitted_holds` and `fixtureTwoAdmitted_holds`, through #520's classification by way of
+`Tables.admitted_classes`. Every other declaration uses at most `propext` and `Quot.sound`: the
+six other fixtures' proofs, and the counts `fixtureOne_admitted_values` and
+`fixtureTwo_admitted_values` among them.
+
+**Ledger** (plan §4). Scope: base. Calibration: the eight fixtures' proofs (G1.rel, given S0.* and
+L.encoding), each with its statement's row, which is now proved; their lemmas (G1.rel, L.encoding;
+proved); and their data, the certificates, the solved forms' forms and the two records
+(L.encoding). Supplied here: nothing. Generated here: nothing.
+
+**Imports.** `CaseTyped.CentralLawProofs`, for (T3)'s `Tables.forms_zeroAt_iff` and its
+companions, the span check and `Tables.admitted_values` and `Tables.admitted_classes`; through it
+`CaseTyped.CentralLaws`, for the fixtures' statements and data, and the checked layer of the
+constraint compiler. No calibration module is imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

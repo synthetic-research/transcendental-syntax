@@ -4,7 +4,132 @@ import Experiments.CaseTyped.ConstraintCompilerCheckedProofs
 /-!
 # R_c⁺: H8-15b's central laws as generated well-scoped systems, proved
 
-DRAFT HEADER (replaced before this module's last commit).
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves the thirteen statements of the
+statement-first specification `CaseTyped.CentralLaws`, the step that the review of #535 sets next
+(review 6166690965, item 9), each by its `_holds` theorem. The specification was committed before
+any of these proofs, and its statements' code has not changed since. No Gate 0 definition, base
+target, existing statement or checker changes, and no proof uses `HMGU`. The fixtures are proved
+in `CaseTyped.CentralLawCalibration`, with the support of this module's last section.
+
+**Three things are kept apart,** as in the specification.
+- *What is supplied*: the tables, the coefficients, the coordinates, the normalisation, the seven
+  generators and #530's compiler. Nothing here adds to them but `Tables.system`, the generated
+  system as a `WellScopedSystem`, which is the supplied shape and constraints with the proof of
+  (T1).
+- *What is derived here*: sections 1 to 10 but for the last two theorems of section 9. They are
+  about lists, integers and congruences: no value is tested, no pole enters, and no axiom of
+  choice is used.
+- *What the pole gives*: `centralLaws_classification_holds` is #535's
+  `constraintCompiler_checked_classification_holds` at the generated system, which is #530's
+  classification, which reads #520's theorems. Nothing about `P_sh` is proved again.
+
+**What it proves,** in the order of dependence.
+1. *Congruences* (`eqMod_iff_sub`, `EqMod.add`, `EqMod.neg`, `EqMod.mul_left`): equality in `Z/m`
+   is a congruence for sums, negatives and multiples, and an equation is its difference being
+   zero.
+2. *The value of a form* (`Form.eval_add`, `Form.eval_neg`, `Form.eval_sub`, `Form.eval_coord`,
+   `Form.zeroAt_sub_iff`): evaluation is additive, in the integers, so the form `l − r` of a law
+   is zero at an assignment, in `Z/m`, iff the law's two sides are equal there.
+3. *The normal form* (`Form.evalTerms_mergeTerms`, `Form.evalTerms_reduceTerms`,
+   `Form.eval_normal`, `Form.zeroAt_normal_iff`, `Form.zeroAt_congr`, `Form.zeroAt_of_isZero`,
+   `Form.zeroAt_neg_iff`): merging keeps the value, reducing keeps it in `Z/m`, so two forms with
+   one normal form are zero at the same assignments. The merged terms are in increasing order of
+   the coordinates (`Form.sorted_mergeTerms`, `Form.sorted_normal`), and the scope is the
+   coordinates with a nonzero coefficient (`Form.coeff_normal`, `Form.mem_scope_iff`).
+4. *(T2)* `centralLaws_constraint_iff_holds`: `Form.nodup_scope`, `Form.mem_scope_iff`,
+   `Form.nodup_allowed`, `Form.allowed_subset`, `Form.alias_constraint` and
+   `Form.constraint_holds_iff`. The relation's test on a record's tuple is the value of the normal
+   form (`Form.rowValue_map`), and a record's tuple is an assignment of numbers below `m` iff the
+   record is in range on the scope (`lt_of_map_mem_tuplesBelow` with #530's
+   `map_mem_tuplesBelow`).
+5. *The shape* (`arity_uniformShape`, `size_uniformShape`): `n` fields with `m` allowed values.
+6. *The coordinates and the forms within them* (`position_lt`, `position_of_getElem?`,
+   `position_eq_none_iff`, `Form.Within`, `Form.Within.scope`, `Tables.read_within`,
+   `Tables.eval_read`): an unknown's form is the form of its place among the coordinates, or the
+   zero form, so it reads coordinates of the record only, and its value is the record's accessor.
+7. *The enumerated lists* (`mem_loop₂`, `mem_loop₃`, `mem_loop₄`, `Tables.forall_cocycleIndices`
+   and its six companions): the listed indices of each law are those that pass its typing tests.
+8. *(T1)* `centralLaws_wellScoped_holds`: every generated form is within the coordinates
+   (`Tables.forms_within`), so every generated constraint is well-scoped (`Tables.wellScoped`);
+   `Tables.system` is the `WellScopedSystem`, and #535's validation and checked compiler succeed
+   on it.
+9. *(T3)* `centralLaws_cocycle_holds`, `centralLaws_functor_holds`, `centralLaws_naturality_holds`,
+   `centralLaws_vertical_holds`, `centralLaws_compositor_holds`,
+   `centralLaws_associativity_holds`, `centralLaws_horizontal_holds` and
+   `centralLaws_system_holds`: each generated form is zero iff its equation holds with the
+   record's accessors (`Tables.cocycleForm_zeroAt_iff` and its six companions), each family's
+   forms are zero iff its law holds (`Tables.cocycleForms_zeroAt_iff`, …), and the constraints of
+   forms within the coordinates hold of a record iff the forms are zero at it
+   (`Tables.holds_constraintsOf_iff`). *(T4)* `centralLaws_admitted_holds` and
+   `centralLaws_classification_holds`: #535's two checked theorems at the generated system, read
+   through `Tables.satisfies_iff`, `Tables.satisfies_value_iff` and `Tables.value_eq_iff`.
+10. *The coordinates and the normalisation* `centralLaws_normalisation_holds`: the lists
+    enumerated by loops have no element twice (`nodup_loop₂`, `nodup_loop₃`), so no unknown is a
+    coordinate twice (`Tables.nodup_coordinates`); the coordinates are the unknowns that pass the
+    typing tests and are no identity (`Tables.mem_coordinates_c` and its three companions); and an
+    unknown that is no coordinate has the value `0` (`Tables.value_of_not_mem`).
+11. *Support for the calibration*: multiples and combinations of forms (`Form.smul`,
+    `Form.combine`, `Form.zeroAt_combine`, `Form.zeroAt_of_combination`); a check, computed on
+    normal forms, that every form of one list is a combination of forms of another, and what it
+    gives (`Form.spanCheck`, `Form.zeroAt_of_spanCheck`, `Form.reduction`); and the admitted
+    values and the classes of members counted by a solved form (`Tables.admitted_iff`,
+    `Tables.admitted_values`, `Tables.admitted_classes`).
+
+**Source contract.** As in `CaseTyped.CentralLaws`: H8-15 (#58 record 7342327667), §b, l. 17 and
+ll. 18–24, each law quoted at its generator; §a, l. 7 and l. 13; §c, l. 31. The review of #535
+(review 6166690965), item 9: "Generate well-scoped systems by construction, prove each local
+relation iff its equation, alias before complement enumeration". The review of #530 (review
+6164795280), item 10: "prove satisfaction iff the supplied central coherence equations". And
+#530's and #535's theorems, used as stated: `LocalConstraint.alias_eq_self`,
+`map_mem_tuplesBelow`, `eq_map_of_mem_tuplesBelow`, `nodup_tuplesBelow`,
+`RecordShape.satisfies_value_iff`, `RecordShape.value_eq_iff`, `RecordShape.validate_iff`,
+`RecordShape.compileChecked_eq_ok_iff`, `WellScopedSystem.admitted_iff`,
+`constraintCompiler_checked_admitted_holds` and
+`constraintCompiler_checked_classification_holds`.
+
+**What is not claimed.**
+- Anything about the pole beyond #535's theorems, which are used as stated.
+- That any tables are a strict 2-groupoid with a strict action: every theorem is about any
+  `Tables`, and none uses an axiom of them.
+- Anything of H8-15c, of pseudofunctors, icons or weak names, of the restricted category, or of
+  dependent or higher types.
+- Minimality, deduplication or a bound on the compiled family. `Form.spanCheck` is a check of
+  given certificates, not a solver, and no elimination algorithm is verified.
+
+**Choices made here.**
+- *The scope is characterised through the indicator assignment*: the coefficient of a coordinate
+  is the value of the form's terms at the assignment that is `1` there and `0` elsewhere, so that
+  merging keeps it, and reducing keeps it in `Z/m`, by the lemmas on values.
+- *Each law is unfolded by `simp only`* with the definitions of its form and of the accessors and
+  the additivity of evaluation; everything else is by named lemmas, with no `omega`, so that the
+  proofs use no axiom of choice.
+- *A range's lack of repetition is proved here* (`nodup_range`), core's `List.nodup_range` using
+  `Classical.choice`.
+- *`Tables.system` is defined here*, not in the specification, because its third field is the
+  proof of (T1); the specification states that such a system exists.
+- *`EqMod` is given a `Decidable` instance* here, for the calibration's finite checks.
+
+**Choice.** Two theorems use `Classical.choice`: `centralLaws_classification_holds` and
+`Tables.admitted_classes`, both through #535's classification, which uses it through #520's
+theorems on the pole. Every other declaration uses at most `propext` and `Quot.sound`:
+`centralLaws_wellScoped_holds`, `centralLaws_constraint_iff_holds`,
+`centralLaws_normalisation_holds`, the eight theorems of (T3), `centralLaws_admitted_holds` and
+`Tables.admitted_values` among them.
+
+**Ledger** (plan §4). Scope: base. Generated here: the thirteen `_holds` theorems, each with its
+statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
+lemmas on congruences, forms, positions, the enumerated lists, the generators and the coordinates
+(L.encoding), those on the shape (S0.sorts), `Tables.admitted_iff` and `Tables.admitted_values`
+(L.encoding) and `Tables.admitted_classes` (G1.rel); and the definitions `Form.Sorted`,
+`Form.Within`, `Form.smul`, `Form.combine`, `Form.spanCheck`, `Form.reduction` and `Tables.system`
+(L.encoding). Supplied here: nothing.
+
+**Imports.** `CaseTyped.CentralLaws`, for the statements and the supplied definitions;
+`CaseTyped.ConstraintCompilerCheckedProofs`, the checked layer, for #535's theorems, and through
+it `CaseTyped.ConstraintCompilerProofs`, for #530's. No calibration module is imported, and
+nothing of the restricted category or of the arrow category.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

@@ -10,9 +10,10 @@ that the review of #535 sets next (review 6166690965, item 9): H8-15b's seven ce
 law families with its normalisation (#58 record 7342327667, ll. 15–25), generated from supplied
 finite tables as constraints of #530's compiler, well-scoped by construction and entered through
 #535's checked compiler. It is specified as the compiler was: every result and every fixture is a
-`def … : Prop`, stated here before any proof. The statements are to be proved in
-`CaseTyped.CentralLawProofs`, and the fixtures in `CaseTyped.CentralLawCalibration`, each by its
-`_holds` theorem. Nothing is proved in this module, and no existing module or statement changes.
+`def … : Prop`, stated here before any proof, and since **proved**, each by its `_holds` theorem:
+the statements in `CaseTyped.CentralLawProofs`, and the fixtures in
+`CaseTyped.CentralLawCalibration`. Nothing is proved in this module, and no existing module or
+statement changes.
 
 **Three things are kept apart.**
 - *What is supplied*: the tables, the coefficients `Z/m`, the record's coordinates, the
@@ -68,8 +69,8 @@ finite tables as constraints of #530's compiler, well-scoped by construction and
 - *Counts*, read on the generated lists: `Tables.instanceCounts`, `Tables.nonzeroCounts`,
   `Tables.largestScope` and `Tables.distinctForms`.
 
-**What it states.** Each is a `Prop`; none is proved here. All are to be proved in
-`CaseTyped.CentralLawProofs`.
+**What it states.** Each is a `Prop`; none is proved here. All thirteen are proved, each by its
+`_holds` theorem, in `CaseTyped.CentralLawProofs`.
 - (T1) `centralLaws_wellScoped`: the generated system is a `WellScopedSystem`, with no row of the
   wrong length and no entry out of range, and #535's checked compiler succeeds on it.
 - (T2) `centralLaws_constraint_iff`: an affine constraint has in its scope the coordinates with a
@@ -87,7 +88,7 @@ finite tables as constraints of #530's compiler, well-scoped by construction and
   of the guarded behaviour up to `≃_c` are those records' closed points. Instances of #535's two
   checked theorems.
 
-**The fixtures,** H8-15d's two (ll. 35 and 37), as tables, each fixture a `Prop` to be proved in
+**The fixtures,** H8-15d's two (ll. 35 and 37), as tables, each fixture a `Prop`, proved in
 `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureTables`, the tables are the described ones;
 (T5) `CentralLaws.fixtureOneCounts` and `CentralLaws.fixtureTwoCounts`, the coordinates, the
 instances by family, the largest scope and the other counts; `CentralLaws.fixtureOneSolved` and
@@ -97,16 +98,18 @@ and (T6) `CentralLaws.fixtureTwoIncidence`, the 67 instances against the 45 by e
 
 **The numbers, and their standing.** [computed] is the blind reproduction's `reproduce.out`;
 [hand] is a hand analysis; a number is [Lean] once its fixture's `_holds` theorem is proved, and
-none is yet. H8-15d's own numbers are evidence of nothing: its author withdrew them (7343109274).
+every number below now is. H8-15d's own numbers are evidence of nothing: its author withdrew them
+(7343109274).
 - Fixture 1, with every `z` that is no identity a coordinate: 14 coordinates; 16, 16, 24, 36, 16,
   16 and 72 instances, in all 196; largest scope 4; 62 distinct forms that are not zero; 81
-  admitted records. All [computed].
+  admitted records. All [Lean], and as [computed].
 - Fixture 2: 6 coordinates; 27, 9, 9, 9, 3, 1 and 9 instances, in all 67; largest scope 3; 14
-  distinct forms that are not zero; 9 admitted records of 729. All [computed].
-- The instances whose form is not zero, by family: 8, 0, 2, 4, 0, 0, 4 at fixture 2 [hand, in
-  part] and 2, 2, 8, 16, 2, 2, 48 at fixture 1; the sizes of the compiled families, 830 and 258,
-  not deduplicated; and the two solved forms. These were found by evaluating this module's
-  definitions, and are targets.
+  distinct forms that are not zero; 9 admitted records of 729. All [Lean], and as [computed].
+- The instances whose form is not zero, by family: 8, 0, 2, 4, 0, 0, 4 at fixture 2 and 2, 2, 8,
+  16, 2, 2, 48 at fixture 1; the sizes of the compiled families, 830 and 258, not deduplicated;
+  and the two solved forms. These were found by evaluating this module's definitions before they
+  were stated, some of fixture 2's by hand in the brief too, and are [Lean].
+- The 67 against the 45, at fixture 2: the brief's hand analysis, [Lean] in every clause.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body.
 - H8-15 (7342327667), §b, ll. 15–25. The setting, l. 17: "Fix finite strict 2-groupoid Γ, strict
@@ -203,12 +206,12 @@ computations on lists and integers, and the statements are `Prop`s whose terms u
 **Ledger** (plan §4). Scope: base. Supplied here: the coefficients, the affine forms with their
 operations, normal form and constraint, the tables with their readers and tests, the unknowns, the
 coordinates, the accessors, the seven generators, their laws, the generated system and its counts
-(L.encoding); and the record's shape (S0.sorts). Generated here, each stated here and to be proved
-in `CaseTyped.CentralLawProofs` (lean target), none a target row, since in the base scope target
+(L.encoding); and the record's shape (S0.sorts). Generated here, each stated here and proved in
+`CaseTyped.CentralLawProofs` (lean proved), none a target row, since in the base scope target
 rows stand only in `CaseTyped.Targets`: the thirteen statements (G1.rel, given S0.* and
 L.encoding). Calibration: the two fixtures' tables and their solved forms (L.encoding; lean target,
-as #530's fixture data), and the eight fixtures (G1.rel, given S0.* and L.encoding; lean target),
-to be proved in `CaseTyped.CentralLawCalibration`.
+as #530's fixture data), and the eight fixtures (G1.rel, given S0.* and L.encoding; lean proved),
+proved in `CaseTyped.CentralLawCalibration`.
 
 **Imports.** `CaseTyped.ConstraintCompilerChecked`, for `WellScopedSystem`,
 `RecordShape.validate` and `RecordShape.compileChecked`; through it `CaseTyped.ConstraintCompiler`,
@@ -957,7 +960,7 @@ Each is a `Prop`, stated here before any proof; `CaseTyped.CentralLawProofs` pro
 its `_holds` theorem. They are stated of every `Tables`, with no hypothesis on them. -/
 
 /-- **(T1) The generated system is well-scoped by construction** (generated; ledger G1.rel, given
-S0.* and L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+S0.* and L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_wellScoped_holds`; the review of #535, review 6166690965, item 9: "Generate
 well-scoped systems by construction"; H8-15a, l. 7, "scope J⊆I"): for every tables,
 - the record's shape has one field for each coordinate, each with `m` allowed values;
@@ -982,7 +985,7 @@ def centralLaws_wellScoped : Prop :=
     T.shape.compileChecked T.constraints = .ok (T.shape.compile T.constraints)
 
 /-- **(T2) An affine constraint means its equation** (generated; ledger G1.rel, given S0.* and
-L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_constraint_iff_holds`; the review of #535, item 9: "prove each local relation iff its
 equation, alias before complement enumeration"; H8-15a, l. 13): for every modulus `m` and every
 affine form, the form's constraint over `Z/m`
@@ -1012,7 +1015,7 @@ def centralLaws_constraint_iff : Prop :=
         (∀ i ∈ (f.constraint m).scope, a i < m) ∧ f.ZeroAt m a)
 
 /-- **The coordinates and the normalisation are what H8-15b says** (generated; ledger G1.rel, given
-S0.* and L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+S0.* and L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_normalisation_holds`; #58 record 7342327667, H8-15b, l. 17: "Normalization
 constraints c(id,h)=c(k,id)=0, b_id=0,b_u(id)=0,z_id=0,t(id,u)=t(w,id)=0"): for every tables,
 - no unknown is a coordinate twice;
@@ -1049,7 +1052,7 @@ def centralLaws_normalisation : Prop :=
       (∀ w u p, T.isIdent1 w = true ∨ T.isIdent1 u = true → T.t a w u p = 0)
 
 /-- **(T3.1) The cocycle family means the cocycle law** (generated; ledger G1.rel, given S0.* and
-L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_cocycle_holds`; #58 record 7342327667, H8-15b, l. 18: "c(k,h)+c(l,kh)=c(l,k)+c(lk,h)"):
 for every tables,
 - at every assignment, the family's forms are all zero, in `Z/m`, iff the law holds at every
@@ -1063,7 +1066,7 @@ def centralLaws_cocycle : Prop :=
     (T.IsRecord a → ((∀ c ∈ T.constraintsOf T.cocycleForms, c.Holds a) ↔ T.CocycleLaw a))
 
 /-- **(T3.2) The functor family means the functor law** (generated; ledger G1.rel, given S0.* and
-L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_functor_holds`; H8-15b, l. 19: "b_u(k)+b_u(h)−b_u(kh)=c_x(k,h)−c_y(Au k,Au h)"): the
 two clauses of `centralLaws_cocycle`, for the functor family and `Tables.FunctorLaw`. -/
 def centralLaws_functor : Prop :=
@@ -1072,7 +1075,7 @@ def centralLaws_functor : Prop :=
     (T.IsRecord a → ((∀ c ∈ T.constraintsOf T.functorForms, c.Holds a) ↔ T.FunctorLaw a))
 
 /-- **(T3.3) The naturality family means the naturality law** (generated; ledger G1.rel, given
-S0.* and L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+S0.* and L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_naturality_holds`; H8-15b, l. 20:
 "b_u'(h)−b_u(h)=zθ(b)−zθ(a)+c_y(α_b,Au h)−c_y(Au' h,α_a), h:a→b"): the two clauses of
 `centralLaws_cocycle`, for the naturality family and `Tables.NaturalityLaw`. -/
@@ -1083,7 +1086,7 @@ def centralLaws_naturality : Prop :=
       ((∀ c ∈ T.constraintsOf T.naturalityForms, c.Holds a) ↔ T.NaturalityLaw a))
 
 /-- **(T3.4) The vertical family means the vertical law** (generated; ledger G1.rel, given S0.*
-and L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+and L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_vertical_holds`; H8-15b, l. 21: "z_(η∘θ)(a)=zθ(a)+zη(a)+c_y((Aη)_a,α_a) for vertical
 η:u'⇒u''"): the two clauses of `centralLaws_cocycle`, for the vertical family and
 `Tables.VerticalLaw`. -/
@@ -1093,7 +1096,7 @@ def centralLaws_vertical : Prop :=
     (T.IsRecord a → ((∀ c ∈ T.constraintsOf T.verticalForms, c.Holds a) ↔ T.VerticalLaw a))
 
 /-- **(T3.5) The compositor naturality family means the compositor naturality law** (generated;
-ledger G1.rel, given S0.* and L.encoding; lean target, to be proved in
+ledger G1.rel, given S0.* and L.encoding; proved in
 `CaseTyped.CentralLawProofs`: `centralLaws_compositor_holds`; H8-15b, l. 22:
 "b_wu(h)−b_u(h)−b_w(Au h)=t(w,u,a)−t(w,u,b)"): the two clauses of `centralLaws_cocycle`, for the
 compositor naturality family and `Tables.CompositorLaw`. -/
@@ -1104,7 +1107,7 @@ def centralLaws_compositor : Prop :=
       ((∀ c ∈ T.constraintsOf T.compositorForms, c.Holds a) ↔ T.CompositorLaw a))
 
 /-- **(T3.6) The associativity family means the associativity law** (generated; ledger G1.rel,
-given S0.* and L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+given S0.* and L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_associativity_holds`; H8-15b, l. 23: "t(w,u,a)+t(v,wu,a)=t(v,w,Au a)+t(vw,u,a)"): the
 two clauses of `centralLaws_cocycle`, for the associativity family and
 `Tables.AssociativityLaw`. -/
@@ -1115,7 +1118,7 @@ def centralLaws_associativity : Prop :=
       ((∀ c ∈ T.constraintsOf T.associativityForms, c.Holds a) ↔ T.AssociativityLaw a))
 
 /-- **(T3.7) The horizontal family means the horizontal law** (generated; ledger G1.rel, given
-S0.* and L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+S0.* and L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_horizontal_holds`; H8-15b, l. 24: "let H=zη(Au' a)+zθ(a)+b_w(α_a)+c_z(β_(Au' a),Aw
 α_a). Then H−t(w',u',a)=z_(η*θ)(a)−t(w,u,a)"): the two clauses of `centralLaws_cocycle`, for the
 horizontal family and `Tables.HorizontalLaw`. -/
@@ -1126,7 +1129,7 @@ def centralLaws_horizontal : Prop :=
       ((∀ c ∈ T.constraintsOf T.horizontalForms, c.Holds a) ↔ T.HorizontalLaw a))
 
 /-- **(T3) The generated system means the seven laws** (generated; ledger G1.rel, given S0.* and
-L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_system_holds`; the review of #530, review 6164795280, item 10: "prove satisfaction
 iff the supplied central coherence equations"; H8-15b, ll. 18–24): for every tables,
 - at every assignment, the generated forms are all zero, in `Z/m`, iff the seven laws hold;
@@ -1142,8 +1145,8 @@ def centralLaws_system : Prop :=
     (T.IsRecord a → ((∀ c ∈ T.constraints, c.Holds a) ↔ T.Laws a)) ∧
     (T.shape.Satisfies T.constraints (T.shape.value a) ↔ T.IsRecord a ∧ T.Laws a)
 
-/-- **(T4) Admission, through #535** (generated; ledger G1.rel, given S0.* and L.encoding; lean
-target, to be proved in `CaseTyped.CentralLawProofs`: `centralLaws_admitted_holds`; #58 record
+/-- **(T4) Admission, through #535** (generated; ledger G1.rel, given S0.* and L.encoding; proved
+in `CaseTyped.CentralLawProofs`: `centralLaws_admitted_holds`; #58 record
 7342327667, H8-15a, l. 9; the review of #535, item 9: "interaction supplies
 admission/classification under the stipulated guard regime"): for every tables, #535's checked
 compiler returns a family on the generated system, and
@@ -1164,7 +1167,7 @@ def centralLaws_admitted : Prop :=
         T.IsRecord a ∧ T.Laws a)
 
 /-- **(T4) The classification, through #535** (generated; ledger G1.rel, given S0.* and
-L.encoding; lean target, to be proved in `CaseTyped.CentralLawProofs`:
+L.encoding; proved in `CaseTyped.CentralLawProofs`:
 `centralLaws_classification_holds`; #58 record 7342327667, H8-15a, ll. 9 and 11; the review of
 #535, item 9): for every tables, #535's checked compiler returns a family on the generated system,
 and at every site, for the behaviour guarded by that family's guards,
@@ -1200,11 +1203,11 @@ def centralLaws_classification : Prop :=
 
 /-! ## The two fixtures of H8-15d (calibration)
 
-The tables are data; each fixture is a `Prop`, stated here and to be proved in
-`CaseTyped.CentralLawCalibration`. Every number below is labelled: [computed] when it is the blind
-reproduction's (`reproduce.out`), [hand] when it is a hand analysis, and it becomes [Lean] when its
-fixture's `_holds` theorem is proved. None is H8-15d's own: the correction (7343109274) withdrew
-those. -/
+The tables are data; each fixture is a `Prop`, stated here and proved in
+`CaseTyped.CentralLawCalibration`. Every number below is labelled: [Lean] now that its fixture's
+`_holds` theorem is proved, with [computed] where it is also the blind reproduction's
+(`reproduce.out`) and "by hand" where a hand analysis had it first. None is H8-15d's own: the
+correction (7343109274) withdrew those. -/
 
 namespace CentralLaws
 
@@ -1273,7 +1276,7 @@ def fixtureTwo : Tables where
   components := [[0], [1], [2]]
 
 /-- **The fixtures' tables are the described ones** (calibration; ledger G1.rel, given S0.* and
-L.encoding; lean target, to be proved in `CaseTyped.CentralLawCalibration`:
+L.encoding; proved in `CaseTyped.CentralLawCalibration`:
 `CentralLaws.fixtureTables_holds`; H8-15d, ll. 35 and 37): *equalities of lists* between the
 tables as written and the formulas of the two descriptions.
 - Fixture 1: `C2` composes the 1-cells; the 2-cell `3u + θ` has the 1-cell `u` as source and
@@ -1311,23 +1314,23 @@ def fixtureTables : Prop :=
   fixtureTwo.arrowImages = [List.range 3] ∧
   fixtureTwo.components = (List.range 3).map (fun θ => [θ])
 
-/-- **Fixture 1, counted** (calibration; ledger G1.rel, given S0.* and L.encoding; lean target, to
-be proved in `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureOneCounts_holds`; H8-15d,
+/-- **Fixture 1, counted** (calibration; ledger G1.rel, given S0.* and L.encoding; proved in
+`CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureOneCounts_holds`; H8-15d,
 l. 35; the reproduction's `reproduce.out`, ll. 11–16, its variant where every `z` that is no
 identity is a coordinate): *equalities of lists and of numbers*, each to be computed by the kernel.
 - The coordinates, in order: `c(ab, ba)`, `c(ba, ab)`; `b_s(ab)`, `b_s(ba)`; `t_(s,s)(a)`,
   `t_(s,s)(b)`; and `z_θ(a)`, `z_θ(b)` for the four 2-cells `θ` that are no identity. They are
-  14 [computed].
-- The instances by family, 16, 16, 24, 36, 16, 16 and 72 [computed], in all 196 [computed]. An
+  14 [Lean, as computed].
+- The instances by family, 16, 16, 24, 36, 16, 16 and 72, in all 196 [Lean, as computed]. An
   instance count is the number of well-typed indices; it includes the instances whose form is the
   zero form.
 - The instances whose form is not the zero form in `Z/3`, by family: 2, 2, 8, 16, 2, 2 and 48, new
-  numbers, found by evaluating these definitions.
-- The largest scope: 4 [computed].
+  numbers [Lean].
+- The largest scope: 4 [Lean, as computed].
 - The distinct forms that are not zero, two forms counting as equal when they have one normal
-  form, so that a form and its negative count as two: 62 [computed].
+  form, so that a form and its negative count as two: 62 [Lean, as computed].
 - The size of the compiled family, with nothing deduplicated: 830, the 14 reserve cylinders and
-  816 forbidden assignments; a new number, found by evaluating these definitions. The reproduction
+  816 forbidden assignments; a new number [Lean]. The reproduction
   has no count of cylinders for this form: its 228 distinct cylinders are those of its form with
   ten coordinates, where `z` at one 2-cell is derived, which this device does not express. -/
 def fixtureOneCounts : Prop :=
@@ -1356,10 +1359,10 @@ def fixtureOneSolution : List (Nat × Form) :=
     (9, ⟨[(6, 2)], 0⟩), (10, .coord 6), (11, .coord 6), (12, ⟨[(6, 2)], 0⟩),
     (13, ⟨[(6, 2)], 0⟩)]
 
-/-- **Fixture 1, solved** (calibration; ledger G1.rel, given S0.* and L.encoding; lean target, to
-be proved in `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureOneSolved_holds`): the seven
-laws at fixture 1 are the solved form [hand, by this module's author; checked by evaluating these
-definitions on all `3^14` assignments before it was stated].
+/-- **Fixture 1, solved** (calibration; ledger G1.rel, given S0.* and L.encoding; proved in
+`CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureOneSolved_holds`): the seven
+laws at fixture 1 are the solved form [Lean; found by hand, and checked by a search of the `3^14`
+records with these definitions before it was stated].
 - The solved form reads the four free coordinates only, and the free and the solved coordinates
   are the fourteen, each once.
 - At every assignment, the seven laws hold iff each solved coordinate equals its affine form of
@@ -1380,10 +1383,10 @@ def fixtureOneSolved : Prop :=
         a 9 = (2 * a 6) % 3 ∧ a 10 = a 6 ∧ a 11 = a 6 ∧ a 12 = (2 * a 6) % 3 ∧
         a 13 = (2 * a 6) % 3)
 
-/-- **Fixture 1's admitted records** (calibration; ledger G1.rel, given S0.* and L.encoding; lean
-target, to be proved in `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureOneAdmitted_holds`;
+/-- **Fixture 1's admitted records** (calibration; ledger G1.rel, given S0.* and L.encoding;
+proved in `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureOneAdmitted_holds`;
 H8-15d, l. 35; `reproduce.out`, l. 16): the compiled family of fixture 1 admits exactly 81 closed
-values [computed], listed without repetition; and at every site the members of the guarded
+values [Lean, as computed], listed without repetition; and at every site the members of the guarded
 behaviour are, up to `≃_c`, the closed points of those 81 values, one class each. *Admission* in
 the first clause; *`≃_c`-classes* in the second, which is #520's classification through #530 and
 #535 and nothing new about the pole. -/
@@ -1400,20 +1403,21 @@ def fixtureOneAdmitted : Prop :=
       ∀ v ∈ L, ∀ v' ∈ L,
         (EquivC (Location.single o fixtureOne.shape.sort) (point o v) (point o v') ↔ v = v')
 
-/-- **Fixture 2, counted** (calibration; ledger G1.rel, given S0.* and L.encoding; lean target, to
-be proved in `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureTwoCounts_holds`; H8-15d,
+/-- **Fixture 2, counted** (calibration; ledger G1.rel, given S0.* and L.encoding; proved in
+`CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureTwoCounts_holds`; H8-15d,
 l. 37; `reproduce.out`, ll. 25–30): *equalities of lists and of numbers*, each to be computed by
 the kernel.
 - The coordinates, in order: `c(1, 1)`, `c(1, 2)`, `c(2, 1)`, `c(2, 2)`, `z_1` and `z_2`. They are
-  6 [computed], so there are `3^6 = 729` records.
-- The instances by family, 27, 9, 9, 9, 3, 1 and 9 [computed], in all 67 [computed]: all seven
+  6 [Lean, as computed], so there are `3^6 = 729` records.
+- The instances by family, 27, 9, 9, 9, 3, 1 and 9, in all 67 [Lean, as computed]: all seven
   families, where H8-15d's withdrawn count was 45.
 - The instances whose form is not the zero form in `Z/3`, by family: 8, 0, 2, 4, 0, 0 and 4
-  [hand, in the brief of this module for the cocycle, naturality and vertical families].
-- The largest scope: 3 [computed].
-- The distinct forms that are not zero, a form and its negative counting as two: 14 [computed].
+  [Lean; by hand in the brief for the cocycle, naturality and vertical families].
+- The largest scope: 3 [Lean, as computed].
+- The distinct forms that are not zero, a form and its negative counting as two: 14 [Lean, as
+  computed].
 - The size of the compiled family, with nothing deduplicated: 258, the 6 reserve cylinders and 252
-  forbidden assignments; a new number, found by evaluating these definitions. -/
+  forbidden assignments; a new number [Lean]. -/
 def fixtureTwoCounts : Prop :=
   fixtureTwo.coordinates = [.c 1 1, .c 1 2, .c 2 1, .c 2 2, .z 1 0, .z 2 0] ∧
   fixtureTwo.coordinates.length = 6 ∧
@@ -1436,9 +1440,9 @@ def fixtureTwoSolution : List (Nat × Form) :=
   [(0, ⟨[(4, 1), (5, 1)], 0⟩), (1, ⟨[(4, 2), (5, 2)], 0⟩), (2, ⟨[(4, 2), (5, 2)], 0⟩),
     (3, ⟨[(4, 1), (5, 1)], 0⟩)]
 
-/-- **Fixture 2, solved** (calibration; ledger G1.rel, given S0.* and L.encoding; lean target, to
-be proved in `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureTwoSolved_holds`): the seven
-laws at fixture 2 are the solved form [hand, by this module's author; checked by evaluating these
+/-- **Fixture 2, solved** (calibration; ledger G1.rel, given S0.* and L.encoding; proved in
+`CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureTwoSolved_holds`): the seven
+laws at fixture 2 are the solved form [Lean; found by hand, and checked by evaluating these
 definitions on the 729 records before it was stated].
 - The solved form reads the two free coordinates only, and the free and the solved coordinates
   are the six, each once.
@@ -1459,10 +1463,11 @@ def fixtureTwoSolved : Prop :=
       a 0 = (a 4 + a 5) % 3 ∧ a 1 = (2 * (a 4 + a 5)) % 3 ∧ a 2 = (2 * (a 4 + a 5)) % 3 ∧
         a 3 = (a 4 + a 5) % 3)
 
-/-- **Fixture 2's admitted records** (calibration; ledger G1.rel, given S0.* and L.encoding; lean
-target, to be proved in `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureTwoAdmitted_holds`;
+/-- **Fixture 2's admitted records** (calibration; ledger G1.rel, given S0.* and L.encoding;
+proved in `CaseTyped.CentralLawCalibration`: `CentralLaws.fixtureTwoAdmitted_holds`;
 H8-15d, l. 37; `reproduce.out`, l. 30): the compiled family of fixture 2 admits exactly 9 closed
-values [computed], of the 729 that have no reserved leaf, listed without repetition; and at every
+values [Lean, as computed], of the 729 that have no reserved leaf, listed without repetition; and
+at every
 site the members of the guarded behaviour are, up to `≃_c`, the closed points of those 9 values,
 one class each. *Admission* in the first clause; *`≃_c`-classes* in the second, which is #520's
 classification through #530 and #535 and nothing new about the pole. -/
@@ -1480,10 +1485,10 @@ def fixtureTwoAdmitted : Prop :=
         (EquivC (Location.single o fixtureTwo.shape.sort) (point o v) (point o v') ↔ v = v')
 
 /-- **(T6) Fixture 2: the 67 against the 45, by explicit counting** (calibration; ledger G1.rel,
-given S0.* and L.encoding; lean target, to be proved in `CaseTyped.CentralLawCalibration`:
+given S0.* and L.encoding; proved in `CaseTyped.CentralLawCalibration`:
 `CentralLaws.fixtureTwoIncidence_holds`; the review of #535, item 9: "independently verify the
 67/45 discrepancy with explicit incidence/normalization counting"; the reproduction's README,
-ll. 47 and 51): the hand analysis of the brief of this module [hand], clause by clause.
+ll. 47 and 51): the hand analysis of the brief of this module, [Lean] clause by clause.
 - *The count*: the seven families have 67 instances; the cocycle, naturality and vertical
   families have 27 + 9 + 9 = 45, the functor, compositor naturality and associativity families
   9 + 3 + 1 = 13, and the horizontal family 9: 67 = 45 + 13 + 9.
@@ -1500,7 +1505,7 @@ ll. 47 and 51): the hand analysis of the brief of this module [hand], clause by 
 - *So the three families have the satisfying records of all seven*: at every assignment the seven
   laws hold iff the cocycle, naturality and vertical laws do, and of every record the 67
   constraints hold iff those 45 do.
-- *And the vertical law alone has them too* [hand, by this module's author; not in the brief]: at
+- *And the vertical law alone has them too* [Lean; not in the brief]: at
   every assignment the seven laws hold iff the vertical law does, so that the vertical family's 9
   instances have the satisfying records of all 67.
 
