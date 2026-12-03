@@ -137,6 +137,7 @@ import Experiments.CaseTyped.CentralLawProofs
 import Experiments.CaseTyped.CentralLawCalibration
 import Experiments.CaseTyped.Selectors
 import Experiments.CaseTyped.SelectorProofs
+import Experiments.CaseTyped.CentralRestriction
 import Experiments.CaseTyped.SelectorCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
