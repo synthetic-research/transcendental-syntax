@@ -136,6 +136,7 @@ import Experiments.CaseTyped.CentralLaws
 import Experiments.CaseTyped.CentralLawProofs
 import Experiments.CaseTyped.CentralLawCalibration
 import Experiments.CaseTyped.Selectors
+import Experiments.CaseTyped.SelectorProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

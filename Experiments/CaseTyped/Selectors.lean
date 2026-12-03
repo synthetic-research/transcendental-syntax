@@ -11,9 +11,9 @@ H8-15b's law families (review 6164795280, item 10; review 6166690965, item 9): a
 endpoints are fields of the record, `q = b_u(h)` with `u` and `h` unknown, compiled to constraints
 of #530's compiler by enumerating the valid selector tuples. It is specified as the compiler and
 the central laws were: every result and every fixture is a `def … : Prop`, stated here before any
-proof. The statements are to be proved in `CaseTyped.SelectorProofs`, and the fixtures in
-`CaseTyped.SelectorCalibration`. Nothing is proved in this module, and no existing module or
-statement changes.
+proof. The seven statements are since **proved**, each by its `_holds` theorem, in
+`CaseTyped.SelectorProofs`; the fixtures are to be proved in `CaseTyped.SelectorCalibration`.
+Nothing is proved in this module, and no existing module or statement changes.
 
 **Three things are kept apart.**
 - *What is supplied*: the lookup, that is, its selector coordinates, its output coordinate and its
@@ -56,7 +56,8 @@ statement changes.
   `endpointLookup`, `fixtureOneShape`, `fixtureOneLookup`, and the small shapes and lookups of the
   regressions).
 
-**What it states.** Each is a `Prop`; none is proved here.
+**What it states.** Each is a `Prop`; none is proved here. All seven are proved, each by its
+`_holds` theorem, in `CaseTyped.SelectorProofs`.
 - (S1) `selectors_wellScoped`: the validation decides the side conditions; the lookup's
   constraints are well-scoped iff the lookup is, and #535's validation and checked compiler
   succeed on them iff it is; each constraint has no coordinate twice, no row twice, rows that are
@@ -212,8 +213,8 @@ computations on lists, and the statements are `Prop`s.
 
 **Ledger** (plan §4). Scope: base. Supplied here: what a row selects, the lookup, its constraints,
 its meaning, its side conditions and validation, and the records with its fields set
-(L.encoding). Generated here, each stated here and to be proved in `CaseTyped.SelectorProofs`
-(lean target until then), none a target row, since in the base scope target rows stand only in
+(L.encoding). Generated here, each stated here and proved in `CaseTyped.SelectorProofs` (lean
+proved), none a target row, since in the base scope target rows stand only in
 `CaseTyped.Targets`: the seven statements (G1.rel, given S0.* and L.encoding). Calibration: the
 fixtures' data (S0.sorts, L.encoding; lean target, as #530's fixture data) and the four fixtures
 (G1.rel, given S0.* and L.encoding), to be proved in `CaseTyped.SelectorCalibration`.
@@ -425,11 +426,11 @@ end Selectors
 
 /-! ## The statements
 
-Each is a `Prop`, stated here before any proof; `CaseTyped.SelectorProofs` is to prove them, each
-by its `_holds` theorem. They are stated of every shape and every lookup. -/
+Each is a `Prop`, stated here before any proof; `CaseTyped.SelectorProofs` proves them, each by
+its `_holds` theorem. They are stated of every shape and every lookup. -/
 
 /-- **(S1) The lookup's constraints are well-scoped exactly when the lookup is** (generated;
-ledger G1.rel, given S0.* and L.encoding; to be proved in `CaseTyped.SelectorProofs`:
+ledger G1.rel, given S0.* and L.encoding; proved in `CaseTyped.SelectorProofs`:
 `selectors_wellScoped_holds`; the review of #530, review 6164795280, item 3, "decidable validation
 and an iff for success"; the review of #535, review 6166690965, item 9, "checked scope/range
 semantics"): for every shape and every lookup,
@@ -461,7 +462,7 @@ def selectors_wellScoped : Prop :=
       S.compileChecked (cs ++ L.constraints S) = .ok (S.compile (cs ++ L.constraints S))
 
 /-- **(S2) A row's constraint means its branch** (generated; ledger G1.rel, given S0.* and
-L.encoding; to be proved in `CaseTyped.SelectorProofs`: `selectors_row_iff_holds`; #58 record
+L.encoding; proved in `CaseTyped.SelectorProofs`: `selectors_row_iff_holds`; #58 record
 7342327667, H8-15c, l. 29: "generate forbidden cylinders fixing s, q and that coordinate when
 q≠r_i(s) … only that branch's cylinders can match"): for every shape, every lookup and every
 row,
@@ -486,7 +487,7 @@ def selectors_row_iff : Prop :=
         (L.selectors.map a ≠ r.tuple ∨ a L.output = Selectors.select r.value a)))
 
 /-- **(S3) The lookup means the function it tabulates** (generated; ledger G1.rel, given S0.* and
-L.encoding; to be proved in `CaseTyped.SelectorProofs`: `selectors_lookup_iff_holds`; #58 record
+L.encoding; proved in `CaseTyped.SelectorProofs`: `selectors_lookup_iff_holds`; #58 record
 7342327667, H8-15c, l. 29: "Soundness/completeness: every closed candidate has one selector
 branch; only that branch's cylinders can match; their complement is exactly the required
 relation"): for every shape and every lookup,
@@ -519,7 +520,7 @@ def selectors_lookup_iff : Prop :=
         a L.output = a' L.output)
 
 /-- **What a row out of range compiles to** (generated; ledger G1.rel, given S0.* and L.encoding;
-to be proved in `CaseTyped.SelectorProofs`: `selectors_outOfRange_holds`; the review of #535,
+proved in `CaseTyped.SelectorProofs`: `selectors_outOfRange_holds`; the review of #535,
 review 6166690965, item 9, "checked scope/range semantics", and item 1, "out-of-range rows
 irrelevant on allowed records"): for every shape, every lookup and every row,
 - a row whose tuple is no assignment of allowed values to the selectors, one of the wrong length
@@ -542,7 +543,7 @@ def selectors_outOfRange : Prop :=
     (L.Valid S → r ∈ L.rows →
       r.tuple ∈ S.assignments L.selectors ∧ ∀ k, r.value = .const k → k < S.size L.output)
 
-/-- **(S4) Admission, through #535** (generated; ledger G1.rel, given S0.* and L.encoding; to be
+/-- **(S4) Admission, through #535** (generated; ledger G1.rel, given S0.* and L.encoding;
 proved in `CaseTyped.SelectorProofs`: `selectors_admitted_holds`; #58 record 7342327667, H8-15a,
 l. 9; the review of #535, item 9: "interaction supplies admission/classification under the
 stipulated guard regime"): for a well-scoped system and a well-scoped lookup on one shape, #535's
@@ -564,7 +565,7 @@ def selectors_admitted : Prop :=
           (GuardAdmitted S.sort (F.map Cylinder.guard) (S.value a) ↔ L.Admits S cs a)
 
 /-- **(S4) The classification, through #535** (generated; ledger G1.rel, given S0.* and
-L.encoding; to be proved in `CaseTyped.SelectorProofs`: `selectors_classification_holds`; #58
+L.encoding; proved in `CaseTyped.SelectorProofs`: `selectors_classification_holds`; #58
 record 7342327667, H8-15a, ll. 9 and 11; the review of #535, item 9): for a well-scoped system and
 a well-scoped lookup on one shape, #535's checked compiler returns a family on the system with the
 lookup's constraints, and at every site, for the behaviour guarded by that family's guards,
@@ -599,8 +600,8 @@ def selectors_classification : Prop :=
           ((∃ Φ, guardedBehaviour S.sort o (F.map Cylinder.guard) Φ) ↔
             ∃ a : Nat → Nat, L.Admits S cs a)
 
-/-- **(S5) A lookup added to a system** (generated; ledger G1.rel, given S0.* and L.encoding; to
-be proved in `CaseTyped.SelectorProofs`: `selectors_added_holds`; #58 record 7342327667, H8-15c,
+/-- **(S5) A lookup added to a system** (generated; ledger G1.rel, given S0.* and L.encoding;
+proved in `CaseTyped.SelectorProofs`: `selectors_added_holds`; #58 record 7342327667, H8-15c,
 l. 29: "every closed candidate has one selector branch"; H8-15d, l. 36, "one q for each
 record/selector triple"): let a well-scoped system and a valid lookup stand on one shape, no
 constraint of the system reading a selector or the output. Then, *a bijection*:
