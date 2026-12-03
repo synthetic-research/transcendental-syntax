@@ -12,7 +12,7 @@ endpoints are fields of the record, `q = b_u(h)` with `u` and `h` unknown, compi
 of #530's compiler by enumerating the valid selector tuples. It is specified as the compiler and
 the central laws were: every result and every fixture is a `def … : Prop`, stated here before any
 proof. The seven statements are since **proved**, each by its `_holds` theorem, in
-`CaseTyped.SelectorProofs`; the fixtures are to be proved in `CaseTyped.SelectorCalibration`.
+`CaseTyped.SelectorProofs`; the four fixtures are proved in `CaseTyped.SelectorCalibration`.
 Nothing is proved in this module, and no existing module or statement changes.
 
 **Three things are kept apart.**
@@ -77,7 +77,7 @@ Nothing is proved in this module, and no existing module or statement changes.
   the lookup, admits exactly the pairs of an admitted record and a row, the output read off; a
   bijection, with the count as its last clause.
 
-**The fixtures,** each a `Prop`, to be proved in `CaseTyped.SelectorCalibration`:
+**The fixtures,** each a `Prop`, proved in `CaseTyped.SelectorCalibration`:
 (S6) `Selectors.fixtureEndpoints`, H8-15b's lookup `q = b_u(h : a → d)` at #540's
 `CentralLaws.fixtureOne`, with its counts of cylinders; `Selectors.fixtureEndpointsAdmitted` and
 `Selectors.fixtureEndpointsCandidates`, the admitted values with and without the lookup; and
@@ -85,18 +85,19 @@ Nothing is proved in this module, and no existing module or statement changes.
 is a selector or the output, rows out of range, and an ill-scoped lookup.
 
 **The numbers, and their standing.** [computed] is the blind reproduction's `reproduce.out`
-(ll. 18–20), on its form of fixture 1 with ten coordinates, which #540 does not have; [hand] is a
-hand count; a number becomes [Lean] when its fixture's `_holds` theorem is proved. H8-15d's own
-numbers are evidence of nothing: its author withdrew them (7343109274).
-- The lookup has 8 rows, one for each selector triple, and none is ill-typed [hand; to be Lean].
+(ll. 18–20), on its form of fixture 1 with ten coordinates, which #540 does not have; a number
+is [Lean] once its fixture's `_holds` theorem is proved, and every number below now is. H8-15d's
+own numbers are evidence of nothing: its author withdrew them (7343109274).
+- The lookup has 8 rows, one for each selector triple, and none is ill-typed [Lean; first by
+  hand].
 - It compiles to 24 forbidden cylinders, 2 for each of the six rows whose value is the literal
-  zero and 6 for each of the two rows that read a coordinate [as computed: "forbidden cylinders
-  24"; to be Lean].
-- The four new fields have one reserve cylinder each [as computed: "reserve guards 4 (u, a, d,
-  q)"]; the shape has 18 fields, so the lookup alone compiles to 18 + 24 cylinders [hand; to be
-  Lean; a new number].
+  zero and 6 for each of the two rows that read a coordinate [Lean, as computed: "forbidden
+  cylinders 24"].
+- The four new fields have one reserve cylinder each [Lean, as computed: "reserve guards 4 (u,
+  a, d, q)"]; the shape has 18 fields, so the lookup alone compiles to 18 + 24 cylinders [Lean; a
+  new number].
 - The system without the lookup admits 1,944 values on that shape, and with it 648, which is
-  81 × 8 [as computed: "candidates … 1,944; admitted 648"; to be Lean]. The reproduction's
+  81 × 8 [Lean, as computed: "candidates … 1,944; admitted 648"]. The reproduction's
   candidates are its 81 records with each selector triple and each output; here they are the
   admitted values of the 14-coordinate system on the extended shape.
 
@@ -217,7 +218,7 @@ its meaning, its side conditions and validation, and the records with its fields
 proved), none a target row, since in the base scope target rows stand only in
 `CaseTyped.Targets`: the seven statements (G1.rel, given S0.* and L.encoding). Calibration: the
 fixtures' data (S0.sorts, L.encoding; lean target, as #530's fixture data) and the four fixtures
-(G1.rel, given S0.* and L.encoding), to be proved in `CaseTyped.SelectorCalibration`.
+(G1.rel, given S0.* and L.encoding; lean proved), proved in `CaseTyped.SelectorCalibration`.
 
 **Imports.** `CaseTyped.CentralLaws`, for the fixture's tables, and through it
 `CaseTyped.ConstraintCompilerChecked` and `CaseTyped.ConstraintCompiler`, for the constraints,
@@ -652,10 +653,10 @@ def selectors_added : Prop :=
 
 /-! ## The fixtures (calibration)
 
-The data are definitions; each fixture is a `Prop`, stated here and to be proved in
-`CaseTyped.SelectorCalibration`. Every number is labelled: [computed] where it is the blind
-reproduction's (`reproduce.out`), [hand] otherwise, and [Lean] once its fixture's `_holds` theorem
-is proved. None is H8-15d's own: the correction (7343109274) withdrew those. -/
+The data are definitions; each fixture is a `Prop`, stated here and proved in
+`CaseTyped.SelectorCalibration`. Every number is labelled: [Lean] now that its fixture's `_holds`
+theorem is proved, with [computed] where it is also the blind reproduction's (`reproduce.out`).
+None is H8-15d's own: the correction (7343109274) withdrew those. -/
 
 namespace Selectors
 
@@ -715,10 +716,10 @@ at `CentralLaws.fixtureOne`, where the arrow `a → d` of the pair groupoid is t
 def fixtureOneLookup : Lookup := endpointLookup CentralLaws.fixtureOne fun a d => 2 * a + d
 
 /-- **(S6) H8-15b's lookup `q = b_u(h : a → d)` at fixture 1, compiled and counted** (calibration;
-ledger G1.rel, given S0.* and L.encoding; to be proved in `CaseTyped.SelectorCalibration`:
+ledger G1.rel, given S0.* and L.encoding; proved in `CaseTyped.SelectorCalibration`:
 `Selectors.fixtureEndpoints_holds`; #58 record 7342327667, H8-15d, l. 36; the reproduction's
-`reproduce.out`, ll. 18–19): *equalities of lists and of numbers*, each to be computed by the
-kernel, and one equivalence.
+`reproduce.out`, ll. 18–19): *equalities of lists and of numbers*, each computed by the kernel,
+and one equivalence.
 - The shape has 18 fields: the record's fourteen, with three allowed values each, then `u`, `a`
   and `d` with two, and `q` with three.
 - The lookup is the described one: selectors 14, 15 and 16, output 17, and 8 rows. Six rows
@@ -728,14 +729,14 @@ kernel, and one equivalence.
   fibre over the source of the 1-cell, and the row selects the literal zero iff the 1-cell is the
   identity `e` or the arrow is an identity. No row reads an absent or ill-typed unknown.
 - The lookup is valid for the shape.
-- No selector triple is ill-typed: the constraint on the selectors forbids nothing [hand; to be
-  Lean].
-- The rows forbid 2, 2, 2, 2, 2, 6, 6 and 2 assignments, in all 24 [as computed: "forbidden
-  cylinders 24"; to be Lean].
+- No selector triple is ill-typed: the constraint on the selectors forbids nothing [Lean].
+- The rows forbid 2, 2, 2, 2, 2, 6, 6 and 2 assignments, in all 24 [Lean, as computed:
+  "forbidden cylinders 24"].
 - The scopes: the selectors and the output; with the coordinate 2 or 3 at the two rows that read
   one; and the selectors alone.
-- The lookup's constraints compile to 42 cylinders: the 18 reserve cylinders, of which 4 are
-  those of `u`, `a`, `d` and `q` [as computed: "reserve guards 4"], and the 24.
+- The lookup's constraints compile to 42 cylinders [Lean; a new number]: the 18 reserve
+  cylinders, of which 4 are those of `u`, `a`, `d` and `q` [Lean, as computed: "reserve guards
+  4"], and the 24.
 - *The lookup means `q = b_u(h)`*: a record whose selectors are in range is in the lookup's graph
   iff its output is the record's accessor `b` at the 1-cell `u` and the arrow `2a + d`. An
   equation between a number and #540's accessor, in the integers.
@@ -771,10 +772,10 @@ def fixtureEndpoints : Prop :=
       (a 17 : Int) = CentralLaws.fixtureOne.b a (a 14) (2 * a 15 + a 16))
 
 /-- **(S6) Fixture 1 with the lookup: the admitted values** (calibration; ledger G1.rel, given
-S0.* and L.encoding; to be proved in `CaseTyped.SelectorCalibration`:
+S0.* and L.encoding; proved in `CaseTyped.SelectorCalibration`:
 `Selectors.fixtureEndpointsAdmitted_holds`; H8-15d, l. 36; `reproduce.out`, l. 20): the compiled
 family of fixture 1's 196 constraints with the lookup's nine, on the shape with 18 fields, admits
-exactly 648 closed values [as computed: "admitted 648"; to be Lean], listed without repetition;
+exactly 648 closed values [Lean, as computed: "admitted 648"], listed without repetition;
 648 is 81 times 8, the admitted records of fixture 1 times the selector triples; and *there is
 one output for each record and selector triple*: two admitted records that agree at every
 coordinate other than `q` agree at `q`. *Admission*; through (S5) at the fixture, with no pole
@@ -791,12 +792,12 @@ def fixtureEndpointsAdmitted : Prop :=
     (∀ i, i ≠ 17 → a i = a' i) → a 17 = a' 17
 
 /-- **(S6) Fixture 1 without the lookup: the candidates** (calibration; ledger G1.rel, given S0.*
-and L.encoding; to be proved in `CaseTyped.SelectorCalibration`:
+and L.encoding; proved in `CaseTyped.SelectorCalibration`:
 `Selectors.fixtureEndpointsCandidates_holds`; H8-15d, l. 36; `reproduce.out`, l. 20): on the
 shape with 18 fields, the compiled family of fixture 1's 196 constraints alone admits exactly
-1,944 closed values [as computed: "candidates (admitted records × selectors × q): 1,944"; to be
-Lean], listed without repetition: each of the 81 admitted records with each of the 8 selector
-triples and each of the 3 outputs. So the lookup keeps a third of them, one output each.
+1,944 closed values [Lean, as computed: "candidates (admitted records × selectors × q): 1,944"],
+listed without repetition: each of the 81 admitted records with each of the 8 selector triples
+and each of the 3 outputs. So the lookup keeps a third of them, one output each.
 *Admission*; no pole. -/
 def fixtureEndpointsCandidates : Prop :=
   (∃ C : List (Term signature), C.Nodup ∧ C.length = 1944 ∧
@@ -839,11 +840,11 @@ does not have. -/
 def illScopedLookup : Lookup := ⟨[0, 5], 1, [⟨[0, 0], .coord 9⟩]⟩
 
 /-- **Regressions: an ill-typed selector, aliasing, rows out of range and an ill-scoped lookup**
-(calibration; ledger G1.rel, given S0.* and L.encoding; to be proved in
+(calibration; ledger G1.rel, given S0.* and L.encoding; proved in
 `CaseTyped.SelectorCalibration`: `Selectors.fixtureRegressions_holds`; the review of #530, item
 10, "finite valid selector tuples, ill-typed selector rejection, aliasing before complement
 enumeration"; the review of #535, item 9, "checked scope/range semantics"): on the three fields
-`u`, `q` and `x`, *equalities of lists*, each to be computed by the kernel.
+`u`, `q` and `x`, *equalities of lists*, each computed by the kernel.
 - *An ill-typed selector is rejected by a cylinder.* `regressionLookup` is valid; its rows have
   the scopes `(u, q, x)` and `(u, q)` and forbid `(0, 0, 1)`, `(0, 1, 0)` and `(1, 0)`; the
   constraint on the selectors forbids `u = 2`, the tuple with no row.

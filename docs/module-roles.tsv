@@ -555,6 +555,7 @@ Experiments.CaseTyped.CentralLawProofs	X
 Experiments.CaseTyped.CentralLawCalibration	X
 Experiments.CaseTyped.Selectors	X
 Experiments.CaseTyped.SelectorProofs	X
+Experiments.CaseTyped.SelectorCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
