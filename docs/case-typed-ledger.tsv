@@ -5775,7 +5775,9 @@ CaseTyped.WellScopedSystem.KeepsAdmitted	Experiments.CaseTyped.ConstraintCompile
 CaseTyped.WellScopedSystem.PreservingArrow	Experiments.CaseTyped.ConstraintCompilerCategory	base	support	G1.comp	-	7342327667,7341973333	target
 CaseTyped.WellScopedSystem.RestrictedHom	Experiments.CaseTyped.ConstraintCompilerCategory	base	support	G1.comp	-	7342327667,7341973333	target
 CaseTyped.WellScopedSystem.RestrictedHom.ofRep	Experiments.CaseTyped.ConstraintCompilerCategory	base	support	G1.comp	-	7342327667,7341973333	target
+CaseTyped.WellScopedSystem.RestrictedHom.toFunction	Experiments.CaseTyped.ConstraintCompilerCategory	base	support	G1.cmor	-	7342327667,7341973333	target
 CaseTyped.WellScopedSystem.SameOnAdmitted	Experiments.CaseTyped.ConstraintCompilerCategory	base	support	G1.comp	-	7342327667,7341973333	target
+CaseTyped.WellScopedSystem.admittedFunctionCategory	Experiments.CaseTyped.ConstraintCompilerCategory	base	supplied	L.encoding	-	7342327667,7341973333	target
 CaseTyped.WellScopedSystem.restrict	Experiments.CaseTyped.ConstraintCompilerCategory	base	support	G1.cmor	-	7342327667,7341973333	target
 CaseTyped.WellScopedSystem.restrictedSetoid	Experiments.CaseTyped.ConstraintCompilerCategory	base	support	G1.comp	-	7342327667,7341973333	target
 CaseTyped.constraintCompiler_composition	Experiments.CaseTyped.ConstraintCompilerCategory	base	generated	G1.comp	S0.*,S1.wire,L.hMGU,L.encoding	7342327667,7341973333	proved
@@ -5785,8 +5787,10 @@ CaseTyped.constraintCompiler_restricted_emptySource	Experiments.CaseTyped.Constr
 CaseTyped.constraintCompiler_restricted_emptyTarget	Experiments.CaseTyped.ConstraintCompilerCategory	base	generated	G1.comp	S0.*,L.encoding	7342327667,7341973333	proved
 CaseTyped.constraintCompiler_restricted_equivalence	Experiments.CaseTyped.ConstraintCompilerCategory	base	generated	G1.comp	S0.*,L.encoding	7342327667,7341973333	proved
 CaseTyped.constraintCompiler_restricted_functions	Experiments.CaseTyped.ConstraintCompilerCategory	base	generated	G1.cmor	S0.*,L.encoding	7342327667,7341973333	proved
+CaseTyped.constraintCompiler_restricted_functorial	Experiments.CaseTyped.ConstraintCompilerCategory	base	generated	G1.cmor	S0.*,S1.wire,L.hMGU,L.encoding	7342327667,7341973333	target
 CaseTyped.constraintCompiler_restricted_identity	Experiments.CaseTyped.ConstraintCompilerCategory	base	generated	G1.comp	S0.*,L.encoding	7342327667,7341973333	proved
 CaseTyped.constraintCompiler_restricted_laws	Experiments.CaseTyped.ConstraintCompilerCategory	base	generated	G1.comp	S0.*,S1.wire,L.hMGU,L.encoding	7342327667,7341973333	proved
+CaseTyped.constraintCompiler_restricted_toFunction	Experiments.CaseTyped.ConstraintCompilerCategory	base	generated	G1.cmor	S0.*,L.encoding	7342327667,7341973333	target
 CaseTyped.WellScopedSystem.KeepsAdmitted.congr	Experiments.CaseTyped.ConstraintCompilerCategoryProofs	base	support	G1.comp	-	-	proved
 CaseTyped.WellScopedSystem.RestrictedHom.comp	Experiments.CaseTyped.ConstraintCompilerCategoryProofs	base	support	G1.comp	S0.*,S1.wire,L.hMGU,L.encoding	-	proved
 CaseTyped.WellScopedSystem.RestrictedHom.comp_assoc	Experiments.CaseTyped.ConstraintCompilerCategoryProofs	base	support	G1.comp	S0.*,S1.wire,L.hMGU,L.encoding	-	proved
