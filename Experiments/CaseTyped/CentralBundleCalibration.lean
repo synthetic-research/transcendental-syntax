@@ -46,6 +46,17 @@ their modules define them; #544's `validate_iff`, `validateStrict_iff` and `size
 pseudofunctors or with H8-13, and nothing about dependent or higher types, identity types or
 univalence. `StrictLaws` is checked at the fixtures of item 1 and used by no statement.
 
+**Choices made here.**
+- *Tests, not predicates, are evaluated*: the kernel computes #544's and #549's `Bool` tests, and
+  their decisions (`validate_iff`, `validateStrict_iff`, `sized_iff`, `commutes_iff`,
+  `strict_iff`) turn each into its proposition.
+- *Field sources are not compared*: `pathToParallel`'s reindexing is read through #543's
+  `TableMap.reindex_const` and `TableMap.reindex_of_none`, from a slot and a list entry that the
+  kernel computes, since the decidable equality of field sources is `CaseTyped.Selectors`', which
+  this module does not import.
+- *The lookups read statement (2)*, at a bundle of `indiscrete 3` given as a hypothesis, so that
+  no bundle's proof is evaluated.
+
 **Choice.** No declaration of this module uses `Classical.choice`: every theorem is a kernel
 evaluation or reads statements (1) to (4), which use none.
 
