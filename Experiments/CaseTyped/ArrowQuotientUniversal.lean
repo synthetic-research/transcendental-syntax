@@ -132,10 +132,12 @@ the generated types' (`CaseTyped.TerminalObject`, `CaseTyped.Coproducts`,
 - *Preservation reads the embedding's map on classes* (`arrowQuotientLift`), at every proof of
   the two statements it reads, and the owner's category at `S` at every proof of its hypotheses.
 
-**Choice.** No `Classical.choice` in the statement shapes but those that mention
-`CompositeExecution`, `PairingExecution` or `IsJointRefinement` through the targets; `pair` chooses
-a pairing execution by `Classical.choose`. The targets mention executions, so their statements use
-it, as the owner's do.
+**Choice.** By the axiom probe, choice-free: `ToUnitAt`, `InjectionsAt`, `CopairingsAt`,
+`CopairCongrAt`, `ProjectionsAt`, `toUnit`, `inl`, `inr`, `copairRep`, `copair`, `fst`, `snd`, and
+the targets `terminalArrow`, `injections`, `copairings` and `projections`, which mention no
+execution. `PairingsAt`, `PairingClassesAt` and `PairingClosureAt` mention `PairingExecution`, and
+the other targets `CompositeExecution`, `PairingExecution` or `IsJointRefinement`, which use it, as
+the owner's statements do; `pair` chooses a pairing execution by `Classical.choose`.
 
 **Ledger** (plan §4). Scope: base. Support, definitions of a specification (lean target):
 `ToUnitAt`, `InjectionsAt`, `CopairingsAt`, `CopairCongrAt`, `ProjectionsAt`, `PairingsAt`,
