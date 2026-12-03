@@ -81,6 +81,7 @@ import Experiments.CaseTyped.Sliced.Universe
 import Experiments.CaseTyped.Sliced.Execution
 import Experiments.CaseTyped.Sliced.Targets
 import Experiments.CaseTyped.NegativeGuards
+import Experiments.CaseTyped.NegativeGuardProofs
 import Experiments.CaseTyped.Naturals.ClosedPointsCalibration
 import Experiments.CaseTyped.Naturals.Members
 import Experiments.CaseTyped.Naturals.Normalisation
