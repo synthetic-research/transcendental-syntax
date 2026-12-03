@@ -107,7 +107,8 @@ below, and each statement's docstring, mark the ones that are proved.
   base having none.
 - *The comparison is two maps and two laws*, with no `Equiv` record: the library has no Mathlib.
 - *The map back is computed*: `tableOfFunction` lists the rows in the carrier's order, by
-  `List.ofFn`, so choice enters the comparison through `TableArrowRep.toFunction` only.
+  `List.ofFn`, so choice enters the comparison with functions through `TableArrowRep.toFunction`
+  only. The inclusion of #498's category chooses too, in `TableArrowRep.ofCaseArrow`.
 - *Functoriality is stated for the composition with no hypothesis* (`TableHom.compose`, the first
   follow-up of the review of #528). For `TableHom.comp hMGU` it follows, the two being equal
   (`TableHom.comp_eq_compose`).

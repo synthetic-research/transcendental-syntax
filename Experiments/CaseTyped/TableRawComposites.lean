@@ -108,8 +108,9 @@ stated first, as a `def … : Prop`, and then proved.
 **Choice.** `Classical.choice` is used by 16 of this module's 22 public declarations: those that
 mention a cut union or a selected composite, through `SiteRelocation.relocate` and `freezeRay`,
 the five statements among them; `tableRays_selected_iff` also chooses the pair of occurrences of
-each representative, and the complete path of each pair. No unifier is chosen. Choice-free, the
-other six: `TableRays`, `tableRays_of_variants`, `TableRays.rayRef_cases`,
+each representative, and the complete path of each pair. No `HMGU` is assumed: the principal
+solutions are the explicit ones, of which the execution's constructor chooses one for each diagram.
+Choice-free, the other six: `TableRays`, `tableRays_of_variants`, `TableRays.rayRef_cases`,
 `TableRays.plainArrowShape`, `TableRays.ground_out` and `TableRays.ground_in`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing; the grammar and the reading

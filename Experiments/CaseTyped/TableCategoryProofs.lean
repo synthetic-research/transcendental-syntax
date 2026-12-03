@@ -190,8 +190,9 @@ composite and a table read off it; it is not computable, and no canonical compos
   representative as `TableArrowRep.comp` does: `TableArrowRep.compose`,
   `TableArrowRep.compose_spec`, `TableHom.compose`, `TableHom.compose_ofRep`,
   `TableHom.id_compose`, `TableHom.compose_id`, `TableHom.compose_assoc`,
-  `TableHom.comp_eq_compose` and `tableCategoryUnconditional`. No unifier is chosen: the principal
-  solutions are `CaseTyped.CutDischarge`'s explicit ones;
+  `TableHom.comp_eq_compose` and `tableCategoryUnconditional`. No `HMGU` is assumed: the principal
+  solutions are `CaseTyped.CutDischarge`'s explicit ones, of which the execution's constructor
+  chooses one for each diagram;
 - `rowTable_eq_groundSplit`, which reads a map of terms off the rows (`exists_fun_of_forall_mem`,
   deciding equality of terms classically), and with it, IC6 and D1-b, `caseArrow_rowTable`,
   `tableEq_iff_equivC` and `exists_tableArrow_equivC`;

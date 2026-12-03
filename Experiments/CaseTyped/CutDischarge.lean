@@ -3776,8 +3776,9 @@ complete paths, one for each compatible pair `(k, j)`, coded by `j + |G| · k`
 `f`–wire paths (`cutTableClassesSecondEmpty_holds`); or the bare wire
 (`cutTableClassesBothEmpty_holds`). Each has a principal solution, given explicitly
 (`tableCutPrincipal_holds`), so their frozen outputs are an execution
-(`tableExecution_of_principalFamily`). With choice, through the witnesses and the output stars; no
-unifier is chosen. -/
+(`tableExecution_of_principalFamily`). With choice, through the witnesses and the output stars:
+that constructor chooses, for each diagram, one of the principal solutions proved to exist. No
+`HMGU` is assumed, and no unifier is searched for. -/
 theorem tableExecutionExistsUnconditional_holds : tableExecutionExistsUnconditional := by
   intro b ρ₀ ρ₁ F G hρ hF hG
   have hu : ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
@@ -3828,8 +3829,8 @@ of #528, items 3 and 7; generated; ledger G1.comp, given S0.* and S1.wire; the s
 `tableSelectedExecutionExistsUnconditional`): with an empty table, the empty constellation
 (`cutTable_selected_incomplete`); with both nonempty, every class discharges the cut, so an
 execution (`tableExecutionExistsUnconditional_holds`) is a selected one
-(`selectedConservativeNonempty_holds`). With choice, through the witnesses and the output stars; no
-unifier is chosen. -/
+(`selectedConservativeNonempty_holds`). With choice, through the witnesses and the output stars,
+as for the ordinary execution. No `HMGU` is assumed. -/
 theorem tableSelectedExecutionExistsUnconditional_holds :
     tableSelectedExecutionExistsUnconditional := by
   intro b ρ₀ ρ₁ F G hρ hF hG
