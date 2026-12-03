@@ -268,9 +268,10 @@ and, given S0.* and S1.wire only, `TableArrowRep.compose`, `TableArrowRep.compos
 localised model's `siteRay_inj` and `rename_siteRay`, and the library's
 `ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`, `IndexBijection.ofBijective`,
 `starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`, `Term.subst_of_ground` and
-`RawStar.Variant`'s lemmas. It imports no calibration module; `CaseTyped.TableCategoryCalibration`
-and `CaseTyped.TableComparison`, the specification of the bundled comparisons, import it, and
-through the second its proofs, `CaseTyped.TableComparisonProofs`; no foundation module does.
+`RawStar.Variant`'s lemmas. It imports no calibration module; `CaseTyped.TableCategoryCalibration`,
+`CaseTyped.TableComparison`, the specification of the bundled comparisons, and
+`CaseTyped.TableRawComposites`, the raw continuation, import it, and through the second its
+proofs, `CaseTyped.TableComparisonProofs`; no foundation module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
