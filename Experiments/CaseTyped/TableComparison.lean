@@ -36,23 +36,25 @@ below, and each statement's docstring, mark the ones that are proved.
   by D1-b at the two generated types (`tableEq_iff_equivC`).
 
 **What it states.** Each is a target; one marked proved has its proof in
-`CaseTyped.TableComparisonProofs`. None is proved yet.
-- *The hom correspondence* (`tableHomFunctions`; target): `TableHom.toFunction` and
-  `TableHom.ofFunction` are inverse to each other, and they are the reading of a table through
-  `TableFunction`: the function of a class is the function of each of its tables.
-- *It is functorial* (`tableHomFunctorial`; target): the identity class goes to the identity
-  function and the composite, by selected execution with no hypothesis on unifiers
-  (`TableHom.compose`), to the composite function; and back, the identity function to the identity
-  class and a composite function to the composite class.
-- *What a fully faithful transfer needs* (`tableFunctionComparison`; target): on each hom-type the
-  map to functions is injective and surjective, and every finite cardinality, zero included, is the
-  number of positions of a carrier.
-- *The inclusion of #498's category* (`tableCaseInclusion`; target): at carriers of the values of
-  generated types, `TableHom.ofCaseHom` sends the class of `f` to the class of `F` exactly when
-  `f ≃_c rowTable F`; it is injective and surjective on each hom-type; it sends the identity class
-  to the identity table's class and #498's composite, under `HMGU`, to the composite by selected
-  execution; and it commutes with the two comparisons with finite sets, #498's `CaseHom.toFun` and
-  `TableHom.toFunction`.
+`CaseTyped.TableComparisonProofs`. All four are proved.
+- *The hom correspondence* (`tableHomFunctions`; proved, `tableHomFunctions_holds`):
+  `TableHom.toFunction` and `TableHom.ofFunction` are inverse to each other, and they are the
+  reading of a table through `TableFunction`: the function of a class is the function of each of
+  its tables.
+- *It is functorial* (`tableHomFunctorial`; proved, `tableHomFunctorial_holds`): the identity
+  class goes to the identity function and the composite, by selected execution with no hypothesis
+  on unifiers (`TableHom.compose`), to the composite function; and back, the identity function to
+  the identity class and a composite function to the composite class.
+- *What a fully faithful transfer needs* (`tableFunctionComparison`; proved,
+  `tableFunctionComparison_holds`): on each hom-type the map to functions is injective and
+  surjective, and every finite cardinality, zero included, is the number of positions of a
+  carrier.
+- *The inclusion of #498's category* (`tableCaseInclusion`; proved, `tableCaseInclusion_holds`):
+  at carriers of the values of generated types, `TableHom.ofCaseHom` sends the class of `f` to the
+  class of `F` exactly when `f ≃_c rowTable F`; it is injective and surjective on each hom-type;
+  it sends the identity class to the identity table's class and #498's composite, under `HMGU`, to
+  the composite by selected execution; and it commutes with the two comparisons with finite sets,
+  #498's `CaseHom.toFun` and `TableHom.toFunction`.
 
 **Source contract.**
 - The review of #528 (review 6164388961), item 5: "The comparison is at theorem level: add a
@@ -131,10 +133,10 @@ of this module's 14 public declarations.
 `TableHom.ofFunction`, `TableArrowRep.ofCaseArrow` and `TableHom.ofCaseHom`, and the three lemmas
 that their definitions need, `tableOfFunction_spec`, `TableArrowRep.toFunction_spec` and
 `TableArrowRep.equivC_ofCaseArrow` (proved). Generated here, each a statement, a target until
-`CaseTyped.TableComparisonProofs` proves it: `tableHomFunctions` and `tableFunctionComparison`
-(G1.cmor, given S0.*); `tableHomFunctorial` (G1.cmor, given S0.*, S1.wire, the selection being
-#512's supplied `IsSelectedExecution`); and `tableCaseInclusion` (G1.cmor, given S0.*, S1.wire,
-L.hMGU, which #498's composition takes).
+`CaseTyped.TableComparisonProofs` proves it, as it now does each: `tableHomFunctions` and
+`tableFunctionComparison` (G1.cmor, given S0.*); `tableHomFunctorial` (G1.cmor, given S0.*,
+S1.wire, the selection being #512's supplied `IsSelectedExecution`); and `tableCaseInclusion`
+(G1.cmor, given S0.*, S1.wire, L.hMGU, which #498's composition takes).
 
 **Imports.** `CaseTyped.TableCategoryProofs`, for the table category (`TableHom`,
 `TableArrowRep`, `TableHom.id`, `TableHom.compose`, `TableFunction`, `exists_tableFunction`,
@@ -262,9 +264,10 @@ end Inclusion
 
 /-! ## The targets -/
 
-/-- **The statement: the hom correspondence, two maps inverse to each other** (target; ledger
-G1.cmor, given S0.*; the review of #528, item 5: "add a noncomputable hom equivalence
-TableHom X Y ≃ (Fin |X| → Fin |Y|)"): for carriers `X` and `Y`,
+/-- **The statement: the hom correspondence, two maps inverse to each other** (target, proved in
+`CaseTyped.TableComparisonProofs`: `tableHomFunctions_holds`; ledger G1.cmor, given S0.*; the
+review of #528, item 5: "add a noncomputable hom equivalence TableHom X Y ≃ (Fin |X| → Fin |Y|)"):
+for carriers `X` and `Y`,
 - a class of table arrows is the class of its function's table:
   `ofFunction (toFunction f) = f`;
 - a function between positions is the function of its table's class:
@@ -285,9 +288,10 @@ def tableHomFunctions : Prop :=
       (TableFunction X Y F.1 φ ↔ TableHom.toFunction (TableHom.ofRep F) = φ) ∧
       (TableFunction X Y F.1 φ ↔ TableHom.ofFunction φ = TableHom.ofRep F)
 
-/-- **The statement: the hom correspondence is functorial** (target; ledger G1.cmor, given S0.*,
-S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); the review of #528, item 5:
-"then a bundled functor/equivalence to skeletal FinSet"):
+/-- **The statement: the hom correspondence is functorial** (target, proved in
+`CaseTyped.TableComparisonProofs`: `tableHomFunctorial_holds`; ledger G1.cmor, given S0.*, S1.wire,
+with the supplied selection `IsSelectedExecution` (S0.exec); the review of #528, item 5: "then a
+bundled functor/equivalence to skeletal FinSet"):
 - the identity class goes to the identity function;
 - the composite of two classes, by selected execution with no hypothesis on unifiers
   (`TableHom.compose`), goes to the composite function;
@@ -309,13 +313,14 @@ def tableHomFunctorial : Prop :=
       TableHom.compose (TableHom.ofFunction φ) (TableHom.ofFunction ψ)
 
 /-- **The statement: what a fully faithful transfer to the functions between finite sets needs**
-(target; ledger G1.cmor, given S0.*; the review of #528, item 5: "a bundled functor/equivalence to
-skeletal FinSet"): on each hom-type the map `TableHom.toFunction` is injective and surjective, the
-`inj` and `surj` of `LocalisedStellar.FullyFaithfulTransfer`, whose `map_id` and `map_comp` are
-`tableHomFunctorial`'s first two clauses; and on objects it is onto: every finite cardinality,
-zero included, is the number of positions of a carrier. `CaseTyped.TableComparisonProofs` bundles
-them as a record, with the category of the functions `Fin m → Fin n` that it defines. No
-equivalence of categories is stated as one theorem. -/
+(target, proved in `CaseTyped.TableComparisonProofs`: `tableFunctionComparison_holds`, with the
+record `tableFunctionTransfer`; ledger G1.cmor, given S0.*; the review of #528, item 5: "a bundled
+functor/equivalence to skeletal FinSet"): on each hom-type the map `TableHom.toFunction` is
+injective and surjective, the `inj` and `surj` of `LocalisedStellar.FullyFaithfulTransfer`, whose
+`map_id` and `map_comp` are `tableHomFunctorial`'s first two clauses; and on objects it is onto:
+every finite cardinality, zero included, is the number of positions of a carrier.
+`CaseTyped.TableComparisonProofs` bundles them as a record, with the category of the functions
+`Fin m → Fin n` that it defines. No equivalence of categories is stated as one theorem. -/
 def tableFunctionComparison : Prop :=
   (∀ X Y : TableCarrier,
     (∀ f f' : TableHom X Y, TableHom.toFunction f = TableHom.toFunction f' → f = f') ∧
@@ -324,10 +329,11 @@ def tableFunctionComparison : Prop :=
   ∀ n : Nat, ∃ X : TableCarrier, X.elems.length = n
 
 /-- **The statement: the inclusion of #498's category of case-defined arrows, through the carriers
-of values** (target; ledger G1.cmor, given S0.*, S1.wire, L.hMGU, with the supplied selection
-`IsSelectedExecution` (S0.exec); the review of #528, item 5: "A full faithful inclusion of the old
-CaseHom category via valuesCarrier, with composition preservation, is a valuable next bundled
-theorem"). On objects a generated type goes to a carrier of its values
+of values** (target, proved in `CaseTyped.TableComparisonProofs`: `tableCaseInclusion_holds`, with
+the record `tableCaseTransfer`; ledger G1.cmor, given S0.*, S1.wire, L.hMGU, with the supplied
+selection `IsSelectedExecution` (S0.exec); the review of #528, item 5: "A full faithful inclusion
+of the old CaseHom category via valuesCarrier, with composition preservation, is a valuable next
+bundled theorem"). On objects a generated type goes to a carrier of its values
 (`TableCarrier.IsValuesOf`); on arrows `TableHom.ofCaseHom` sends a `≃_c`-class of case-defined
 arrows to a class of table arrows. For generated types `A`, `B`, `C` and carriers `X` of `A`, `Y`
 of `B` and `Z` of `C`:

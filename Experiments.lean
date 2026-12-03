@@ -78,6 +78,7 @@ import Experiments.CaseTyped.TableCategory
 import Experiments.CaseTyped.TableCategoryProofs
 import Experiments.CaseTyped.TableCategoryCalibration
 import Experiments.CaseTyped.TableComparison
+import Experiments.CaseTyped.TableComparisonProofs
 import Experiments.CaseTyped.Naturals.Sorts
 import Experiments.CaseTyped.Naturals.Grid
 import Experiments.CaseTyped.Naturals.Formation

@@ -268,7 +268,8 @@ localised model's `siteRay_inj` and `rename_siteRay`, and the library's
 `ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`, `IndexBijection.ofBijective`,
 `starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`, `Term.subst_of_ground` and
 `RawStar.Variant`'s lemmas. It imports no calibration module; `CaseTyped.TableCategoryCalibration`
-imports it, and no other module does.
+and `CaseTyped.TableComparison`, the specification of the bundled comparisons, import it, and
+through the second its proofs, `CaseTyped.TableComparisonProofs`; no foundation module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
