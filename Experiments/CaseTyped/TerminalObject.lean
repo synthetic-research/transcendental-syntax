@@ -341,9 +341,10 @@ theorem arrowRel_toUnitArrow (x y : Term signature) :
     rwa [subst_unitTerm] at h
 
 /-- **Every case-defined arrow `A → 1` has the relation `{(x, ⋆)}`** (support; ledger S0.sequent):
-its relation is a function `V_A → V_1` (`valueFunction_arrowRel`), total, a member being
-exhaustive (IC6), and `V_1` has the one value `⋆` (`eq_unitTerm_of_isValue_one`). Determinacy is
-not used. An equality of relations. -/
+its relation lies between `V_A` and `V_1` and is total, a member being exhaustive (IC6), and `V_1`
+has the one value `⋆` (`eq_unitTerm_of_isValue_one`). Only the typing and totality parts of
+`valueFunction_arrowRel` are used. Its third part, functionality, is where determinacy enters, and
+it is not used. An equality of relations. -/
 theorem arrowRel_of_caseArrow_one (hf : CaseArrow (arrowTyping A .one) 0 1 f)
     (x y : Term signature) :
     ArrowRel genSignature (arrowLocation (arrowTyping A .one) 0 1) (rootSite 0) (rootSite 1)
@@ -383,8 +384,8 @@ theorem toUnitArrow_terminal_at {κ : Nat → Option (CaseSort genSignature.Base
 arrow `A → 1`** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire; GC report l. 252,
 "!∘f ≃ ! always", here for case-defined `f` and plain execution): the composite, by execution
 (`CompositeExecution`), is a case-defined arrow `A → 1` (Lemma A, `composite_arrowTyping`), so
-uniqueness applies (`equivC_toUnitArrow`). No principal unifiers; existence is
-`exists_composite_toUnitArrow`. -/
+uniqueness applies (`equivC_toUnitArrow`). No global `HMGU` premise: a supplied execution still
+contains its own principal solution. Existence is `exists_composite_toUnitArrow`. -/
 theorem composite_toUnitArrow (hf : CaseArrow (arrowTyping A B) 0 1 f)
     (hE : CompositeExecution 1 f toUnitArrow E) :
     EquivC (arrowLocation (arrowTyping A .one) 0 1) E toUnitArrow :=
