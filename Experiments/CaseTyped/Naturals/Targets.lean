@@ -1388,11 +1388,13 @@ def halvingGraph (x y : Term signature) : Prop := ∃ n, x = numeral n ∧ y = n
 def additionGraph (x y : Term signature) : Prop :=
   ∃ m n, x = pairTerm (numeral m) (numeral n) ∧ y = numeral (m + n)
 
-/-- **PM is not full in Set** (fixture; ledger G3.PM; IK report l. 82 and l. 307: "Parity, 2n,
+/-- **PM is not full in Set** (fixture, proved in `CaseTyped.Naturals.PMCalibration`:
+`Fixtures.fixtureNotPM_holds`; ledger G3.PM; IK report l. 82 and l. 307: "Parity, 2n,
 ⌊n/2⌋ and m + n are not in it"; IK report §1.5, k2_adequacy, and the folds of k5_recursion (2),
 "none of the folds is finitely patterned on [0, 300]"; VIK report l. 220): parity, doubling, halving
-and addition are no functions of PM. The first three are proved, each apart, in
-`CaseTyped.Naturals.PMCalibration`; addition is not, so the fixture stays stated. -/
+and addition are no functions of PM. The first three by A2's shape on PM; addition by the tail of a
+function of `PM(N × N, N)` on a far quadrant (`CaseTyped.Naturals.PMQuadrant`), read on the cells
+of a presentation. -/
 def fixtureNotPM : Prop :=
   ¬ IsPMFunction sortNat sortTwo parityGraph ∧ ¬ IsPMFunction sortNat sortNat doublingGraph ∧
     ¬ IsPMFunction sortNat sortNat halvingGraph ∧

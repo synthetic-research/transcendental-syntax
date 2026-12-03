@@ -512,6 +512,8 @@ Experiments.CaseTyped.Naturals.Presentations	X
 Experiments.CaseTyped.Naturals.UnaryArrows	X
 Experiments.CaseTyped.Naturals.Parity	X
 Experiments.CaseTyped.Naturals.PM	X
+Experiments.CaseTyped.Naturals.PMQuadrant	X
+Experiments.CaseTyped.Naturals.PMMembers	X
 Experiments.CaseTyped.Naturals.PMCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X

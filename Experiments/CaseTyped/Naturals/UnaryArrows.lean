@@ -27,7 +27,8 @@ non-unifiable and exhaustive, so they are the split `{sⁱ(z) : i < k} ∪ {s^k(
 (`splitLemma_holds`); each cell's context sorts only variables of its guard, so the output beside a
 numeral is closed, a value of `B`, and the output beside the tail has no variable but `y`, of sort
 `N`. Two cells with one guard are one cell (`eq_of_guard_eq`), the guards being pairwise
-non-unifiable, so the cell of a guard is determined.
+non-unifiable, so the cell of a guard is determined; more generally two cells whose guards unify
+are one (`eq_of_unifiable_guards`, added in P3's fourth proof wave for the cells of `N × N`).
 
 **Source contract.** IK report §1.2, ll. 192–199, Theorem A2 ("(a) Every arrow is ~ps [sⁱ(0) ↦ b_i
 (i < k)] ⊎ [s^k(x) ↦ t(x)], with b_i ∈ V_B and vars(t) ⊆ {x}. This follows from N1, determinacy and
@@ -56,13 +57,13 @@ in the Gate 0 notes (reports/IK-final-report.md, reports/VIK-final-report.md).
 
 **Choice.** `arrowsOutOfNat_holds` and `isUnaryNormalForm_of_caseArrow` use `Classical.choice`,
 through IC6 in `exists_cells_of_caseArrow` (a case-defined arrow is exhaustive). The lemmas on
-A2's shape, `eq_or_rel_of_pairwise` and `eq_of_guard_eq` use none.
+A2's shape, `eq_or_rel_of_pairwise`, `eq_of_unifiable_guards` and `eq_of_guard_eq` use none.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `arrowsOutOfNat_holds` and
 `isUnaryNormalForm_of_caseArrow` (G3.PM, given S0.* and S3.N). Support: `IsUnaryNormalForm`
 (G3.PM), and, proved, `IsUnaryNormalForm.congr` and `IsUnaryNormalForm.tail_nat` (G3.PM),
-`eq_or_rel_of_pairwise` (no ledger item) and `eq_of_guard_eq` (S0.H3c). The target
-`arrowsOutOfNat` (G3.PM) is proved here.
+`eq_or_rel_of_pairwise` (no ledger item), `eq_of_unifiable_guards` and `eq_of_guard_eq`
+(S0.H3c). The target `arrowsOutOfNat` (G3.PM) is proved here.
 
 **Imports.** `CaseTyped.Naturals.Presentations`, for the cells of a case-defined arrow
 (`exists_cells_of_caseArrow`); `CaseTyped.Naturals.SplitLemma`, for the split lemma
@@ -89,18 +90,27 @@ theorem eq_or_rel_of_pairwise {α : Type} {R : α → α → Prop} : ∀ {l : Li
       · exact .inr (.inr (hx a ha'))
       · exact eq_or_rel_of_pairwise hl ha' hb'
 
-/-- **Two cells with one guard are one cell** (support; ledger S0.H3c), in a list whose guards are
-pairwise non-unifiable: a term unifies with itself. -/
-theorem eq_of_guard_eq {S : SortSignature}
+/-- **Two cells whose guards unify are one cell** (support; ledger S0.H3c), in a list whose guards
+are pairwise non-unifiable. So a value is an instance of at most one cell's guard: two guards with
+a common instance unify (`unifiable_of_instanceSet_instanceSet`). -/
+theorem eq_of_unifiable_guards {S : SortSignature}
     {cells : List (SortCtx S × Term signature × Term signature)}
     (hdis : DisjointFamily S (cells.map fun c => (c.1, c.2.1)))
     {c c' : SortCtx S × Term signature × Term signature} (hc : c ∈ cells) (hc' : c' ∈ cells)
-    (e : c.2.1 = c'.2.1) : c = c' := by
-  have hu : LocalisedStellar.Unifiable c.2.1 c'.2.1 := ⟨fun x => .var x, fun x => .var x, by rw [e]⟩
+    (hu : LocalisedStellar.Unifiable c.2.1 c'.2.1) : c = c' := by
   rcases eq_or_rel_of_pairwise (List.pairwise_map.mp hdis) hc hc' with h | h | h
   · exact h
   · exact absurd hu h
   · exact absurd hu.symm h
+
+/-- **Two cells with one guard are one cell** (support; ledger S0.H3c), in a list whose guards are
+pairwise non-unifiable: a term unifies with itself (`eq_of_unifiable_guards`). -/
+theorem eq_of_guard_eq {S : SortSignature}
+    {cells : List (SortCtx S × Term signature × Term signature)}
+    (hdis : DisjointFamily S (cells.map fun c => (c.1, c.2.1)))
+    {c c' : SortCtx S × Term signature × Term signature} (hc : c ∈ cells) (hc' : c' ∈ cells)
+    (e : c.2.1 = c'.2.1) : c = c' :=
+  eq_of_unifiable_guards hdis hc hc' ⟨fun x => .var x, fun x => .var x, by rw [e]⟩
 
 /-! ## A2 -/
 

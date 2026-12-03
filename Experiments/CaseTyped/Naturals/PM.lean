@@ -413,6 +413,40 @@ theorem exists_linear_cells {A B : CaseSort S.Base} {Γ : SortCtx S} :
   termination_by n => n
   decreasing_by omega
 
+/-- **A list of cells whose guards repeat only variables of finite sorts has a linear refinement**
+(generated; ledger G3.PM, given S0.*; IK report §1.5, l. 297: "Arrow guards repeat only finite-sort
+variables, which η-ref refines into closed values. So every arrow is ≃_c to a presentation with
+linear, N-sorted guards"; VIK report l. 90, "η-ref for finite-sort repeats"), over any sort
+signature: for cells `(Γ, π, t)` with `π ∈ T_A` and `t ∈ T_B` under `Γ`, `t` over the variables of
+`π`, the guards pairwise non-unifiable, in which a variable that a guard repeats has a finite sort,
+a list of cells with linear guards, each an instance of a guard of the list, pairwise
+non-unifiable, across the cells of the list too, and with the same relation. Each cell is expanded
+by `exists_linear_cells`, and the lists are put end to end (`exists_refinement`). The guards need
+not be exhaustive, and no arrow is read. -/
+theorem exists_linear_presentation {A B : CaseSort S.Base}
+    {cells : List (SortCtx S × Term signature × Term signature)}
+    (hcells : ∀ c ∈ cells, InT S c.1 A c.2.1 ∧ InT S c.1 B c.2.2 ∧
+      ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
+    (hfin : ∀ c ∈ cells, ∀ y s, c.1 y = some s → 2 ≤ (varOccurrences c.2.1).count y →
+      FiniteSort S s)
+    (hdis : DisjointFamily S (cells.map fun c => (c.1, c.2.1))) :
+    ∃ cells' : List (SortCtx S × Term signature × Term signature),
+      (∀ c ∈ cells', (InT S c.1 A c.2.1 ∧ LinearTerm c.2.1 ∧ InT S c.1 B c.2.2 ∧
+          ∀ x, c.2.2.HasVar x → c.2.1.HasVar x) ∧
+        ∃ c₀ ∈ cells, ∃ ρ, c.2.1 = Term.subst ρ c₀.2.1) ∧
+      cells'.Pairwise (fun c c' => ¬ LocalisedStellar.Unifiable c.2.1 c'.2.1) ∧
+      ∀ x y, CellRel S cells x y ↔ CellRel S cells' x y :=
+  exists_refinement
+    (Q := fun c : SortCtx S × Term signature × Term signature =>
+      InT S c.1 A c.2.1 ∧ LinearTerm c.2.1 ∧ InT S c.1 B c.2.2 ∧
+        ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
+    (pat := fun c : SortCtx S × Term signature × Term signature => c.2.1)
+    (Rel := fun c x y => ∃ σ, ClosedSorted S c.1 σ ∧ Term.subst σ c.2.1 = x ∧
+      Term.subst σ c.2.2 = y)
+    cells (List.pairwise_map.mp hdis) fun c hc =>
+      exists_linear_cells _ c.2.1 c.2.2 (Nat.le_refl _) (hcells c hc).1 (hcells c hc).2.1
+        (hcells c hc).2.2 (hfin c hc)
+
 end Linear
 
 /-! ## K2: the image and the objects -/
@@ -421,6 +455,40 @@ section Adequacy
 
 variable {κ : Nat → Option (CaseSort natSignature.Base)} {a b : Nat}
   {A B : CaseSort natSignature.Base}
+
+/-- **Being a function of PM is a property of the relation** (support; ledger G3.PM): a relation
+with the pairs of a function of `PM(A, B)` is one, by the same presentation. No choice. -/
+theorem IsPMFunction.congr {R R' : Term signature → Term signature → Prop}
+    (h : ∀ x y, R x y ↔ R' x y) (hR : IsPMFunction A B R) : IsPMFunction A B R' :=
+  let ⟨cells, h₁, h₂, h₃, h₄⟩ := hR
+  ⟨cells, h₁, h₂, h₃, fun x y => (h x y).symm.trans (h₄ x y)⟩
+
+/-- **A presentation whose guards repeat only variables of finite sorts presents a function of PM**
+(generated; ledger G3.PM, given S0.* and S3.N; IK report §1.5, l. 297: "Arrow guards repeat only
+finite-sort variables, which η-ref refines into closed values. So every arrow is ≃_c to a
+presentation with linear, N-sorted guards"; VIK report l. 90, "η-ref for finite-sort repeats"): a
+list of cells `(Γ, π, t)`, with `π ∈ T_A` and `t ∈ T_B` under `Γ`, `t` over the variables of `π`,
+the guards pairwise non-unifiable and exhaustive, in which a variable that a guard repeats has a
+finite sort, has the relation of a function of `PM(A, B)`: its linear refinement
+(`exists_linear_presentation`) has pairwise non-unifiable guards and the same relation, so it is
+still exhaustive. The linearisation step of K2's image clause, apart from the arrow: the guards
+need not be linear, and no arrow is read. -/
+theorem isPMFunction_of_cells
+    {cells : List (SortCtx natSignature × Term signature × Term signature)}
+    (hcells : ∀ c ∈ cells, InT natSignature c.1 A c.2.1 ∧ InT natSignature c.1 B c.2.2 ∧
+      ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
+    (hfin : ∀ c ∈ cells, ∀ y s, c.1 y = some s → 2 ≤ (varOccurrences c.2.1).count y →
+      FiniteSort natSignature s)
+    (hdis : DisjointFamily natSignature (cells.map fun c => (c.1, c.2.1)))
+    (hex : ExhaustiveFamily natSignature A (cells.map fun c => (c.1, c.2.1))) :
+    IsPMFunction A B (CellRel natSignature cells) := by
+  obtain ⟨cells', hcells', hpw', hsame⟩ := exists_linear_presentation hcells hfin hdis
+  refine ⟨cells', fun c hc => (hcells' c hc).1, List.pairwise_map.mpr hpw', ?_, hsame⟩
+  intro v hv
+  obtain ⟨g, hg, θ, hθ, rfl⟩ := hex v hv
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hg
+  obtain ⟨c', hc', σ, hσ, e, -⟩ := (hsame _ _).mp ⟨c, hc, θ, hθ, rfl, rfl⟩
+  exact ⟨(c'.1, c'.2.1), List.mem_map.mpr ⟨c', hc', rfl⟩, σ, hσ, e⟩
 
 /-- **Image ⊆ PM: the relation of a case-defined arrow is a function of PM** (generated; ledger
 G3.PM, given S0.* and S3.N; IK report §1.5, ll. 297–304: "Arrow guards repeat only finite-sort
@@ -442,28 +510,12 @@ theorem isPMFunction_of_caseArrow {f : RawConstellation signature} (ha : κ a = 
     obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hg
     exact (hcells c hc).1
   have hL := not_repeatsInfiniteVar_of_exhaustiveFamily basesInhabited_nat hws hdis hex
-  obtain ⟨cells', hcells', hpw', hrel'⟩ := exists_refinement
-    (Q := fun c : SortCtx natSignature × Term signature × Term signature =>
-      InT natSignature c.1 A c.2.1 ∧ LinearTerm c.2.1 ∧ InT natSignature c.1 B c.2.2 ∧
-        ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
-    (pat := fun c : SortCtx natSignature × Term signature × Term signature => c.2.1)
-    (Rel := fun c x y => ∃ σ, ClosedSorted natSignature c.1 σ ∧ Term.subst σ c.2.1 = x ∧
-      Term.subst σ c.2.2 = y)
-    cells (List.pairwise_map.mp hdis) fun c hc => by
-      obtain ⟨hπ, ht, hctx⟩ := hcells c hc
-      exact exists_linear_cells _ c.2.1 c.2.2 (Nat.le_refl _) hπ ht
-        (fun x hx => let ⟨s, hs⟩ := InTWith.exists_of_hasVar ht hx; hctx x s hs.1)
-        fun y s hy h2 => Classical.byContradiction fun hinf =>
-          hL (c.1, c.2.1) (List.mem_map.mpr ⟨c, hc, rfl⟩) ⟨y, s, hy, hinf, h2⟩
-  have hsame : ∀ x y, CellRel natSignature cells x y ↔ CellRel natSignature cells' x y :=
-    fun x y => hrel' x y
-  refine ⟨cells', fun c hc => (hcells' c hc).1, List.pairwise_map.mpr hpw', ?_,
-    fun x y => (hrel x y).trans (hsame x y)⟩
-  intro v hv
-  obtain ⟨g, hg, θ, hθ, rfl⟩ := hex v hv
-  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hg
-  obtain ⟨c', hc', σ, hσ, e, -⟩ := (hsame _ _).mp ⟨c, hc, θ, hθ, rfl, rfl⟩
-  exact ⟨(c'.1, c'.2.1), List.mem_map.mpr ⟨c', hc', rfl⟩, σ, hσ, e⟩
+  refine (isPMFunction_of_cells (fun c hc => ?_) (fun c hc y s hy h2 => ?_) hdis hex).congr
+    fun x y => (hrel x y).symm
+  · obtain ⟨hπ, ht, hctx⟩ := hcells c hc
+    exact ⟨hπ, ht, fun x hx => let ⟨s, hs⟩ := InTWith.exists_of_hasVar ht hx; hctx x s hs.1⟩
+  · exact Classical.byContradiction fun hinf =>
+      hL (c.1, c.2.1) (List.mem_map.mpr ⟨c, hc, rfl⟩) ⟨y, s, hy, hinf, h2⟩
 
 /-- **PM ⊆ image: a function of PM is the relation of a case-defined arrow** (generated; ledger
 G3.PM, given S0.* and S3.N; IK report §1.5, l. 304: "PM ⊆ image holds because a PM presentation is
