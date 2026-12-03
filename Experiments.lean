@@ -208,6 +208,7 @@ import Experiments.CaseTyped.ConstantSplitCensusCalibration
 import Experiments.CaseTyped.BoundaryTestCensus
 import Experiments.CaseTyped.BoundaryTestCensusProofs
 import Experiments.CaseTyped.BoundaryTestCensusCalibration
+import Experiments.CaseTyped.ContextualSufficiency
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
