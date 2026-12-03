@@ -685,8 +685,9 @@ map of tables, the inclusion,
 - `Δ` has 4 coordinates, `c(1, 1)`, `c(1, 2)`, `c(2, 1)` and `c(2, 2)`, and no `z`;
 - the inclusion satisfies the equations, and reads the four coordinates at the coordinates 0, 1,
   2 and 3 of `Γ`;
-- the record `(1, 1, 1, 0)` of `Δ` satisfies `Δ`'s seven laws: it is a normalised 2-cocycle of
-  `C3` with values in `Z/3`, `c(1, 2) = c(2, 1) = c(1, 1) + c(2, 2)`;
+- the record `(1, 1, 1, 0)` of `Δ` satisfies `Δ`'s seven laws. Read by hand, it is a normalised
+  2-cocycle of `C3` with values in `Z/3`, `c(1, 2) = c(2, 1) = c(1, 1) + c(2, 2)`; no cohomology
+  is formalised;
 - *and it is the restriction of no record of `Γ` that satisfies `Γ`'s seven laws*: `Γ`'s laws
   give `c(1, 1) = c(2, 2)` (#540's `fixtureTwoSolved`), and here they are `1` and `0`.
 
