@@ -170,6 +170,9 @@ import Experiments.CaseTyped.CoproductEtaProofs
 import Experiments.CaseTyped.PairingContextLaws
 import Experiments.CaseTyped.PairingContextLawProofs
 import Experiments.CaseTyped.CoproductJointContextCalibration
+import Experiments.CaseTyped.CentralStrictMaps
+import Experiments.CaseTyped.CentralStrictMapProofs
+import Experiments.CaseTyped.CentralStrictMapCalibration
 import Experiments.CaseTyped.CaseArrowContexts
 import Experiments.CaseTyped.CaseArrowContextProofs
 import Experiments.CaseTyped.CaseArrowContextCalibration

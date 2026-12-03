@@ -588,6 +588,9 @@ Experiments.CaseTyped.CoproductEtaProofs	X
 Experiments.CaseTyped.PairingContextLaws	X
 Experiments.CaseTyped.PairingContextLawProofs	X
 Experiments.CaseTyped.CoproductJointContextCalibration	X
+Experiments.CaseTyped.CentralStrictMaps	X
+Experiments.CaseTyped.CentralStrictMapProofs	X
+Experiments.CaseTyped.CentralStrictMapCalibration	X
 Experiments.CaseTyped.CaseArrowContexts	X
 Experiments.CaseTyped.CaseArrowContextProofs	X
 Experiments.CaseTyped.CaseArrowContextCalibration	X

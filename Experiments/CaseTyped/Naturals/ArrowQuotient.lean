@@ -15,9 +15,16 @@ signature (`CaseTyped.ArrowQuotient`, `CaseTyped.ArrowQuotientProofs`), as the r
 types/definitions where possible and test any proposed definitional compatibility, not merely
 matching statement types"). **Every equality here is `rfl`.** With it, #538's comparison with PM
 (`NatHom.toPMHom`, `natPMTransfer`) is read at the owner's instance, and #538's two statements on
-initial objects are the owner's at N. No declaration of `CaseTyped.Naturals.Category` is changed;
-making the instance the definition is a later step, the switch-over, which this module records
-and checks.
+initial objects are the owner's at N.
+
+**After the switch-over** (the review of #542, 6171532939, item 3). These equalities were proved
+while `CaseTyped.Naturals.Category` built its own quotient beside the owner. It is now defined
+from the owner: its setoid, its hom-type, its operations, the relation of a class, its category
+and its laws are the owner's declarations at `natSignature`, under their own names. So the
+equalities on those hold by the definitions' own text, and those on `natArrowTyping`,
+`NatArrowRep` and `natArrowRel`, which keep their own text in
+`CaseTyped.Naturals.CategoryTargets`, still compare two texts. All of them stay, unchanged, as
+the regression that the instance is definitional.
 
 **What it proves.**
 - *The hom-types, as equalities of types and of data*: `natArrowTyping` is the owner's fixed
@@ -45,52 +52,29 @@ and checks.
 - *No initial object*: #538's `NatHom.exists_ne_two` and `NatHom.no_initial` are the owner's
   theorems at N's sort oracle and values (`arrowQuotientExistsNeTwo_nat`,
   `arrowQuotientNoInitial_nat`).
-- *The switch-over, checked* (the last sections): each theorem of `CaseTyped.Naturals.Category`
-  that the owner covers is proved again, with its statement unchanged, from the owner's
-  declaration that would replace its proof. They are anonymous: no name is added for them.
 
-**The switch-over, declaration by declaration.** What a later step would replace in
-`CaseTyped.Naturals.Category`, each with the owner's declaration that gives it:
-- the six typing lemmas over a sort signature, `arrowLocation_congr_at`,
-  `rcShaped_arrow_congr_at`, `determinate_arrow_congr_at`, `rcAdmissible_arrow_congr_at`,
-  `arrowSequent_congr_at` and `caseArrow_congr_at`: the owner's `arrowQuotientLocation_congr`,
-  `arrowQuotientRcShaped_congr`, `arrowQuotientDeterminate_congr`,
-  `arrowQuotientRcAdmissible_congr`, `arrowQuotientSequent_congr` and
-  `arrowQuotientCaseArrow_congr`, which have the same statements: the six move below, to one copy
-  in the base;
-- `arrowLocation_natArrowTyping` and `caseArrow_natArrowTyping_iff`:
-  `arrowQuotientLocation_typing` and `arrowQuotientCaseArrow_typing_iff`;
-- `natArrowTypingImmaterial_holds`: `arrowQuotientTypingImmaterial_holds`, at `natSignature`;
-- `exists_composite_natTyping`: `arrowQuotientExecutions_at hMGU`;
-- `composite_natTyping`, `composite_congr_natTyping`, `units_natTyping` and `assoc_natTyping`:
-  `arrowQuotientLemmaA_at`, `arrowQuotientCongr_at`, `arrowQuotientUnits_at` and
-  `arrowQuotientAssoc_at`, at `natOracle`, `SortCode.nat` and `isValue_natValue`;
-- `caseArrow_idArrow_natTyping`: `arrowQuotientIdentity_at isValue_natValue`;
-- `equivC_iff_natArrowRel`: `arrowQuotientSeparation_at natOracle`;
-- `natArrowRel_idArrow`: `arrowQuotientRel_idArrow`;
-- `natArrowSetoid`, `NatHom`, `NatHom.ofRep`, `NatArrowRep.id`, `NatArrowRep.comp`, `NatHom.id`,
-  `NatHom.comp`, `NatHom.rel` and `natCaseArrowCategory`: the owner's `arrowQuotientSetoid`,
-  `ArrowQuotientHom`, `ArrowQuotientHom.ofRep`, `ArrowQuotientRep.id`, `ArrowQuotientRep.comp`,
-  `ArrowQuotientHom.id`, `ArrowQuotientHom.comp`, `ArrowQuotientHom.rel` and
-  `arrowQuotientCategory`, by the equalities above; and, in
-  `CaseTyped.Naturals.CategoryTargets`, `natArrowTyping`, `NatArrowRep` and `natArrowRel`: the
-  owner's `arrowQuotientTyping`, `ArrowQuotientRep` and `arrowQuotientRel`;
-- `NatArrowRep.comp_spec`, `NatHom.ofRep_eq_ofRep_iff`, `NatHom.exists_rep`, `NatHom.comp_ofRep`,
-  `NatHom.id_comp`, `NatHom.comp_id`, `NatHom.comp_assoc`, `NatHom.rel_ofRep`,
-  `NatHom.rel_injective`, `NatHom.rel_id` and `NatHom.rel_comp`: `ArrowQuotientRep.comp_spec` and
-  the owner's `ArrowQuotientHom.…` of the same names;
-- in `CaseTyped.Naturals.NoInitialObject`, `NatHom.exists_ne_two` and `NatHom.no_initial`:
-  `ArrowQuotientHom.exists_ne_two` and `ArrowQuotientHom.no_initial`, at `natOracle` and
-  `isValue_natValue`.
+**What the switch-over replaced, and where it is recorded.** `CaseTyped.Naturals.Category`'s
+header has the account: of its 42 declarations, 37 are the owner's or the typing transport's
+under their own names, each in a line or two (the six typing lemmas over a signature, the two at
+the fixed typing, `natArrowTypingImmaterial_holds`, the laws at the fixed typing with the
+identity's membership, Result S and the identity's relation, the setoid, the hom-type, the
+operations, the relation of a class, the category and the eleven lemmas on representatives and
+classes), and five are its own. `natArrowTyping`, `NatArrowRep` and `natArrowRel` stay in
+`CaseTyped.Naturals.CategoryTargets`, the specification, and are the owner's by definition. Until
+the switch-over this module held that list as a forecast, with an `example` for each replaced
+theorem: its statement, copied, proved from the owner's declaration. Those are gone, since each
+is now the proof of the theorem itself, in its own module.
 
 What the owner does not give, and stays N's own: the specification `IsNatArrowCategory` and the
 targets `natArrowCategory_holds`, `isNatArrowCategory_natCaseArrowCategory` and
-`natArrowCategoryComparison_holds`, whose proofs would read the owner's lemmas as the last check
-below does; and the comparison with PM (`NatHom.isPMFunction_rel`,
-`NatHom.exists_rel_of_isPMFunction`, `NatHom.toPMHom` and its properties, `natPMTransfer`), which
-is N's and reads the owner's relation. `natConstArrowsApart` is already the instance of the base's
-`CoproductContexts.constArrowsApart_at`. No statement would change: each replaced declaration
-keeps its type, and gets its value from the owner.
+`natArrowCategoryComparison_holds`, which are proved on the names that are now the owner's; and
+the comparison with PM (`NatHom.isPMFunction_rel`, `NatHom.exists_rel_of_isPMFunction`,
+`NatHom.toPMHom` and its properties, `natPMTransfer`), which is N's and reads the owner's
+relation. `natConstArrowsApart` is already the instance of the base's
+`CoproductContexts.constArrowsApart_at`. Still proved apart from the owner, in
+`CaseTyped.Naturals.NoInitialObject`: `NatHom.exists_ne_two` and `NatHom.no_initial`, which
+`arrowQuotientExistsNeTwo_nat` and `arrowQuotientNoInitial_nat` prove from it here; that is the
+helpers' consolidation, the step after the switch-over.
 
 **Source contract.** The review of #531 (6165264900), item 7, quoted above; #538's description
 ("It would replace `NatHom.exists_ne_two`, `NatHom.no_initial` and `natConstArrowsApart` by its
@@ -105,7 +89,11 @@ review of #525) with `CaseTyped.Naturals.PMCategory` and `CaseTyped.Naturals.NoI
   (`not_isPMFunction_additionGraph`).
 - *Products, a terminal object or coproducts at N*, a natural-number object, recursion, an
   equivalence of categories, or anything about dependent or higher types or univalence.
-- *That `CaseTyped.Naturals.Category` is defined through the owner*: it is not, yet.
+- *That `natArrowTyping`, `NatArrowRep` and `natArrowRel` are written as the owner's*: they are
+  the owner's by definition, which `arrowQuotientTyping_nat`, `arrowQuotientRep_nat` and
+  `arrowQuotientRel_nat` check, and stay written out in `CaseTyped.Naturals.CategoryTargets`, the
+  specification. Every definition of `CaseTyped.Naturals.Category`'s bundled category is written
+  as the owner's.
 - *The embedding of the generated types' category*: `CaseTyped.Naturals.GeneratedEmbedding`'s.
 
 **Choices made here.**
@@ -116,7 +104,9 @@ review of #525) with `CaseTyped.Naturals.PMCategory` and `CaseTyped.Naturals.NoI
   (`arrowQuotientToPMHom_val`).
 - *The clause on composites is stated at every proof of the owner's hypotheses*, of which the
   existence of composites under `HMGU` is one; `NatHom.toPMHom_comp` is its instance.
-- *The checks of the switch-over are `example`s*, as at the generated types.
+- *The `example`s of the switch-over are removed, and the `rfl` theorems kept*, as at the
+  generated types (`CaseTyped.ArrowQuotientGenerated`): an `example` restated a theorem that is
+  now proved by that very term in `CaseTyped.Naturals.Category`.
 
 **Choice.** No `Classical.choice`: `arrowQuotientTyping_nat`, `arrowQuotientRep_nat`,
 `arrowQuotientRel_nat`, `arrowQuotientSetoid_nat`, `arrowQuotientHom_nat` and
@@ -146,8 +136,8 @@ S3.N). Supplied here: nothing.
 `CaseTyped.Naturals.Instances` (`natOracle`, `SortCode.nat`) and
 `CaseTyped.Naturals.InternalCompletenessAt` (`isValue_natValue`);
 `CaseTyped.ArrowQuotientProofs`, for the owner's (`arrowQuotientCategory`,
-`arrowQuotientSeparation_at`, `ArrowQuotientHom.rel_comp`, and the theorems of the checks), and
-through it `CaseTyped.ArrowQuotient`; `CaseTyped.ArrowQuotientNoInitial`, for
+`arrowQuotientSeparation_at`, `ArrowQuotientHom.rel_comp`), and through it
+`CaseTyped.ArrowQuotient` (the owner's definitions); `CaseTyped.ArrowQuotientNoInitial`, for
 `ArrowQuotientHom.exists_ne_two` and `ArrowQuotientHom.no_initial`. No calibration module.
 -/
 
@@ -357,212 +347,5 @@ class into every type, by `ArrowQuotientHom.no_initial` at N's sort oracle and v
 theorem arrowQuotientNoInitial_nat (I : CaseSort natSignature.Base) :
     ¬ ∀ Z : CaseSort natSignature.Base, ∃ f : NatHom I Z, ∀ f' : NatHom I Z, f' = f :=
   ArrowQuotientHom.no_initial natOracle isValue_natValue I
-
-/-! ## The switch-over, checked: the typing lemmas over a sort signature
-
-`CaseTyped.Naturals.Category`'s six, their statements copied unchanged, each from the owner's
-lemma, which has the same statement. They are `example`s: nothing is declared. -/
-
-section SwitchOver
-
-variable {S : SortSignature} {κ κ' : Nat → Option (CaseSort S.Base)} {a b a' b' : Nat}
-
--- `arrowLocation_congr_at`
-example (ha : κ a = κ' a') (hb : κ b = κ' b') : arrowLocation κ a b = arrowLocation κ' a' b' :=
-  arrowQuotientLocation_congr ha hb
-
--- `rcShaped_arrow_congr_at`
-example (ha : κ a = κ' a') (hb : κ b = κ' b') {f : RawConstellation signature} :
-    RcShaped κ (arrowPlacement a b) f ↔ RcShaped κ' (arrowPlacement a' b') f :=
-  arrowQuotientRcShaped_congr ha hb
-
--- `determinate_arrow_congr_at`
-example (ha : κ a = κ' a') (hb : κ b = κ' b') {f : RawConstellation signature} :
-    Determinate (arrowLocation κ a b) (arrowPlacement a b) f ↔
-      Determinate (arrowLocation κ' a' b') (arrowPlacement a' b') f :=
-  arrowQuotientDeterminate_congr ha hb
-
--- `rcAdmissible_arrow_congr_at`
-example (ha : κ a = κ' a') (hb : κ b = κ' b') {f : RawConstellation signature} :
-    RcAdmissible κ (arrowPlacement a b) f ↔ RcAdmissible κ' (arrowPlacement a' b') f :=
-  arrowQuotientRcAdmissible_congr ha hb
-
--- `arrowSequent_congr_at`
-example {A B : CaseSort S.Base} (ha : κ a = some A) (ha' : κ' a' = some A) (hb : κ b = some B)
-    (hb' : κ' b' = some B) : arrowSequent κ a b = arrowSequent κ' a' b' :=
-  arrowQuotientSequent_congr ha ha' hb hb'
-
--- `caseArrow_congr_at`
-example {A B : CaseSort S.Base} (ha : κ a = some A) (ha' : κ' a' = some A) (hb : κ b = some B)
-    (hb' : κ' b' = some B) {f : RawConstellation signature} :
-    CaseArrow κ a b f ↔ CaseArrow κ' a' b' f :=
-  arrowQuotientCaseArrow_congr ha ha' hb hb'
-
-end SwitchOver
-
-/-! ## The switch-over, checked: the laws, the classes and the relation at N
-
-Each theorem of `CaseTyped.Naturals.Category` at N that the owner covers, its statement copied
-unchanged, proved from the owner's declaration that would replace its proof; and, last, #531's
-specification `IsNatArrowCategory` at the owner's category. -/
-
-section SwitchOverNat
-
-variable {κ : Nat → Option (CaseSort natSignature.Base)} {a b : Nat}
-  {A B C D : CaseSort natSignature.Base} {f g h E : RawConstellation signature}
-
--- `arrowLocation_natArrowTyping`
-example (ha : κ a = some A) (hb : κ b = some B) :
-    arrowLocation κ a b = arrowLocation (natArrowTyping A B) 0 1 :=
-  arrowQuotientLocation_typing ha hb
-
--- `caseArrow_natArrowTyping_iff`
-example (ha : κ a = some A) (hb : κ b = some B) :
-    CaseArrow κ a b f ↔ CaseArrow (natArrowTyping A B) 0 1 f :=
-  arrowQuotientCaseArrow_typing_iff ha hb
-
--- `natArrowTypingImmaterial_holds`
-example : natArrowTypingImmaterial :=
-  ⟨arrowQuotientTypingImmaterial_holds.1 natSignature, arrowQuotientTypingImmaterial_holds.2⟩
-
--- `exists_composite_natTyping`
-example (hMGU : HMGU) (hf : CaseArrow (natArrowTyping A B) 0 1 f)
-    (hg : CaseArrow (natArrowTyping B C) 0 1 g) : ∃ E, CompositeExecution 1 f g E :=
-  arrowQuotientExecutions_at hMGU A B C ⟨f, hf⟩ ⟨g, hg⟩
-
--- `composite_natTyping`
-example (hf : CaseArrow (natArrowTyping A B) 0 1 f) (hg : CaseArrow (natArrowTyping B C) 0 1 g)
-    (hE : CompositeExecution 1 f g E) :
-    CaseArrow (natArrowTyping A C) 0 1 E ∧ ∀ x z,
-      natArrowRel A C E x z ↔ ∃ y, natArrowRel A B f x y ∧ natArrowRel B C g y z :=
-  arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue A B C ⟨f, hf⟩ ⟨g, hg⟩ E hE
-
--- `composite_congr_natTyping`
-example {f' g' E' : RawConstellation signature}
-    (hf : CaseArrow (natArrowTyping A B) 0 1 f) (hf' : CaseArrow (natArrowTyping A B) 0 1 f')
-    (hg : CaseArrow (natArrowTyping B C) 0 1 g) (hg' : CaseArrow (natArrowTyping B C) 0 1 g')
-    (hff : EquivC (arrowLocation (natArrowTyping A B) 0 1) f f')
-    (hgg : EquivC (arrowLocation (natArrowTyping B C) 0 1) g g')
-    (hE : CompositeExecution 1 f g E) (hE' : CompositeExecution 1 f' g' E') :
-    EquivC (arrowLocation (natArrowTyping A C) 0 1) E E' :=
-  arrowQuotientCongr_at natOracle SortCode.nat isValue_natValue A B C ⟨f, hf⟩ ⟨f', hf'⟩
-    ⟨g, hg⟩ ⟨g', hg'⟩ hff hgg E E' hE hE'
-
--- `caseArrow_idArrow_natTyping`
-example (A : CaseSort natSignature.Base) :
-    CaseArrow (natArrowTyping A A) 0 1 CaseTyped.Fixtures.idArrow :=
-  arrowQuotientIdentity_at isValue_natValue A
-
--- `units_natTyping`
-example (hf : CaseArrow (natArrowTyping A B) 0 1 f) :
-    (∀ E, CompositeExecution 1 CaseTyped.Fixtures.idArrow f E →
-        EquivC (arrowLocation (natArrowTyping A B) 0 1) E f) ∧
-      ∀ E, CompositeExecution 1 f CaseTyped.Fixtures.idArrow E →
-        EquivC (arrowLocation (natArrowTyping A B) 0 1) E f :=
-  arrowQuotientUnits_at natOracle SortCode.nat isValue_natValue A B ⟨f, hf⟩
-
--- `assoc_natTyping`
-example {E₁ E₂ E₃ E₄ : RawConstellation signature}
-    (hf : CaseArrow (natArrowTyping A B) 0 1 f) (hg : CaseArrow (natArrowTyping B C) 0 1 g)
-    (hh : CaseArrow (natArrowTyping C D) 0 1 h) (h₁ : CompositeExecution 1 f g E₁)
-    (h₂ : CompositeExecution 1 E₁ h E₂) (h₃ : CompositeExecution 1 g h E₃)
-    (h₄ : CompositeExecution 1 f E₃ E₄) :
-    EquivC (arrowLocation (natArrowTyping A D) 0 1) E₂ E₄ :=
-  arrowQuotientAssoc_at natOracle SortCode.nat isValue_natValue A B C D ⟨f, hf⟩ ⟨g, hg⟩
-    ⟨h, hh⟩ E₁ E₂ E₃ E₄ h₁ h₂ h₃ h₄
-
--- `equivC_iff_natArrowRel`
-example (hf : CaseArrow (natArrowTyping A B) 0 1 f) (hg : CaseArrow (natArrowTyping A B) 0 1 g) :
-    EquivC (arrowLocation (natArrowTyping A B) 0 1) f g ↔
-      ∀ x y, natArrowRel A B f x y ↔ natArrowRel A B g x y :=
-  arrowQuotientSeparation_at natOracle A B ⟨f, hf⟩ ⟨g, hg⟩
-
--- `natArrowRel_idArrow`
-example (A : CaseSort natSignature.Base) (x y : Term signature) :
-    natArrowRel A A CaseTyped.Fixtures.idArrow x y ↔ x = y ∧ IsValue natSignature A x :=
-  arrowQuotientRel_idArrow A x y
-
--- `NatArrowRep.comp_spec`
-example (hMGU : HMGU) (f : NatArrowRep A B) (g : NatArrowRep B C) :
-    CompositeExecution 1 f.1 g.1 (NatArrowRep.comp hMGU f g).1 :=
-  ArrowQuotientRep.comp_spec (arrowQuotientExecutions_at hMGU)
-    (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue) f g
-
--- `NatHom.ofRep_eq_ofRep_iff`
-example {f g : NatArrowRep A B} :
-    NatHom.ofRep f = NatHom.ofRep g ↔ EquivC (arrowLocation (natArrowTyping A B) 0 1) f.1 g.1 :=
-  ArrowQuotientHom.ofRep_eq_ofRep_iff
-
--- `NatHom.exists_rep`
-example (p : NatHom A B) : ∃ f : NatArrowRep A B, NatHom.ofRep f = p :=
-  ArrowQuotientHom.exists_rep p
-
--- `NatHom.comp_ofRep`
-example (hMGU : HMGU) (f : NatArrowRep A B) (g : NatArrowRep B C)
-    {E : RawConstellation signature} (hE : CompositeExecution 1 f.1 g.1 E) :
-    NatHom.comp hMGU (NatHom.ofRep f) (NatHom.ofRep g) =
-      NatHom.ofRep ⟨E, (composite_natTyping f.2 g.2 hE).1⟩ :=
-  ArrowQuotientHom.comp_ofRep (arrowQuotientExecutions_at hMGU)
-    (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue)
-    (arrowQuotientCongr_at natOracle SortCode.nat isValue_natValue) f g hE
-
--- `NatHom.id_comp`
-example (hMGU : HMGU) (p : NatHom A B) : NatHom.comp hMGU (NatHom.id A) p = p :=
-  ArrowQuotientHom.id_comp (arrowQuotientIdentity_at isValue_natValue)
-    (arrowQuotientExecutions_at hMGU)
-    (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue)
-    (arrowQuotientCongr_at natOracle SortCode.nat isValue_natValue)
-    (arrowQuotientUnits_at natOracle SortCode.nat isValue_natValue) p
-
--- `NatHom.comp_id`
-example (hMGU : HMGU) (p : NatHom A B) : NatHom.comp hMGU p (NatHom.id B) = p :=
-  ArrowQuotientHom.comp_id (arrowQuotientIdentity_at isValue_natValue)
-    (arrowQuotientExecutions_at hMGU)
-    (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue)
-    (arrowQuotientCongr_at natOracle SortCode.nat isValue_natValue)
-    (arrowQuotientUnits_at natOracle SortCode.nat isValue_natValue) p
-
--- `NatHom.comp_assoc`
-example (hMGU : HMGU) (p : NatHom A B) (q : NatHom B C) (r : NatHom C D) :
-    NatHom.comp hMGU (NatHom.comp hMGU p q) r = NatHom.comp hMGU p (NatHom.comp hMGU q r) :=
-  ArrowQuotientHom.comp_assoc (arrowQuotientExecutions_at hMGU)
-    (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue)
-    (arrowQuotientCongr_at natOracle SortCode.nat isValue_natValue)
-    (arrowQuotientAssoc_at natOracle SortCode.nat isValue_natValue) p q r
-
--- `NatHom.rel_ofRep`
-example (f : NatArrowRep A B) : NatHom.rel (NatHom.ofRep f) = natArrowRel A B f.1 :=
-  ArrowQuotientHom.rel_ofRep (arrowQuotientSeparation_at natOracle) f
-
--- `NatHom.rel_injective`
-example : Function.Injective (NatHom.rel : NatHom A B → _) :=
-  ArrowQuotientHom.rel_injective (arrowQuotientSeparation_at natOracle)
-
--- `NatHom.rel_id`
-example (A : CaseSort natSignature.Base) (x y : Term signature) :
-    NatHom.rel (NatHom.id A) x y ↔ x = y ∧ IsValue natSignature A x :=
-  ArrowQuotientHom.rel_id (arrowQuotientSeparation_at natOracle)
-    (arrowQuotientIdentity_at isValue_natValue) A x y
-
--- `NatHom.rel_comp`
-example (hMGU : HMGU) (p : NatHom A B) (q : NatHom B C) (x z : Term signature) :
-    NatHom.rel (NatHom.comp hMGU p q) x z ↔ ∃ y, NatHom.rel p x y ∧ NatHom.rel q y z :=
-  ArrowQuotientHom.rel_comp (arrowQuotientSeparation_at natOracle)
-    (arrowQuotientExecutions_at hMGU)
-    (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue)
-    (arrowQuotientCongr_at natOracle SortCode.nat isValue_natValue) p q x z
-
--- `isNatArrowCategory_natCaseArrowCategory`, at the owner's category
-example (hMGU : HMGU) :
-    IsNatArrowCategory (arrowQuotientCategory natOracle SortCode.nat isValue_natValue hMGU)
-      (fun A => A) fun _ _ f => ArrowQuotientHom.ofRep f :=
-  ⟨⟨fun _ _ h => h, fun A => ⟨A, rfl⟩⟩, fun _ _ p => ArrowQuotientHom.exists_rep p,
-    fun _ _ _ _ => ArrowQuotientHom.ofRep_eq_ofRep_iff,
-    fun _ _ hι => congrArg ArrowQuotientHom.ofRep (Subtype.ext hι.symm),
-    fun _ _ _ f g _ hE => ArrowQuotientHom.comp_ofRep (arrowQuotientExecutions_at hMGU)
-      (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue)
-      (arrowQuotientCongr_at natOracle SortCode.nat isValue_natValue) f g hE⟩
-
-end SwitchOverNat
 
 end TranscendentalSyntax.MLL.CaseTyped.Naturals
