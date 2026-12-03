@@ -21,10 +21,12 @@ the empty carrier. Statement first: this module holds the definitions and every 
 docstring, mark the ones that are proved.
 
 **What it defines.**
-- *A carrier* (`TableCarrier`; supplied): an explicit finite set of closed values, a list of plain
-  ground terms with no repetition, possibly empty (`emptyCarrier`). It is not a sort.
-- *A table arrow `X → Y`* (`IsTableArrow`; supplied): a list of rows of closed values whose inputs
-  are the elements of `X`, each once and in any order, and whose outputs are in `Y`: a total
+- *A carrier* (`TableCarrier`; supplied): an explicit finite set of plain closed terms, a list with
+  no repetition, possibly empty (`emptyCarrier`). It is not a sort, and no sort is asked of its
+  elements: they are called values only at the carrier of a generated type
+  (`TableCarrier.IsValuesOf`).
+- *A table arrow `X → Y`* (`IsTableArrow`; supplied): a list of rows of plain closed terms whose
+  inputs are the elements of `X`, each once and in any order, and whose outputs are in `Y`: a total
   function from `X` to `Y`, given by its rows. Its constellation is #504's `rowTable` of its rows.
   With `X` empty it is the empty table, whose constellation is the empty constellation.
 - *The explicit equality* (`TableEq`; supplied): the same pairs, so the same function. On table
@@ -54,7 +56,8 @@ docstring, mark the ones that are proved.
   empty `X` it is the empty constellation, by absorption.
 - *Existence, apart* (`tableCompositeExists`; proved, `tableCompositeExists_holds`): a selected
   composite exists under `HMGU`; with an empty table it exists with no `HMGU`; and one of the two
-  tables is empty exactly when the source is. So `HMGU` is needed exactly at a nonempty source.
+  tables is empty exactly when the source is. So the proof uses `HMGU` exactly at a nonempty
+  source. That it is necessary there is not claimed.
 - *Units* (`tableUnits`; proved, `tableUnits_holds`): the identity table is a table arrow, and
   every selected composite with it, on either side of `F`, presents `F`, and only tables equal to
   `F`.
@@ -122,9 +125,9 @@ docstring, mark the ones that are proved.
 - No initial object among sequent members, and no hom-set theorem for unrestricted membership: the
   initial object is the empty carrier of this grammar, and the arrow out of it is unique among
   table arrows, not among the members of a sequent (H3c.2, l. 21; H3c.3, l. 27).
-- No internal empty type and no type formation: a carrier is a list of values, not a sort, and no
-  sort of the regime is made empty. Nothing about the typed boundary obligations, which stay open
-  (`CaseTyped.CutDischargeCalibration`'s blank bystander).
+- No internal empty type and no type formation: a carrier is a list of plain closed terms, not a
+  sort, and no sort of the regime is made empty. Nothing about the typed boundary obligations,
+  which stay open (`CaseTyped.CutDischargeCalibration`'s blank bystander).
 - That the selection is justified by interaction: `IsSelectedExecution` is #512's supplied rule
   (S0.exec), read here in its composite form. Nothing here derives it from the pole.
 - That a selected composite is itself a row table: it presents one. Associativity composes the row
@@ -142,7 +145,7 @@ docstring, mark the ones that are proved.
   `ClosedRows` asks none. A list makes finiteness explicit; no repetition makes the identity table
   the list of the rows `(v, v)`, one row for each element, and makes the positions number the
   elements, each once, so that `Fin |X|` is the carrier's finite set, with no decision of equality
-  between terms, which the library's terms do not have. Two lists of the same values in another
+  between terms, which the library's terms do not have. Two lists of the same elements in another
   order are two carriers, two objects, as two generated types with as many values are two objects
   in #498; that they are isomorphic is not stated. The record's "finite codes of cardinalities n≥0
   (one empty base plus finite sums/unit)" (H3c.2, l. 21) are not used: they would make a sort
@@ -213,20 +216,21 @@ open SourceStellar
 
 /-- **A carrier** (supplied; ledger S0.pres; #58 record 7327471280, H3c.2, l. 21; the review of
 #522, item 6: "finite total-function table category allowing empty carriers"): an explicit finite
-set of closed values, as a list with no repetition of plain ground terms. It may be empty
-(`emptyCarrier`). It is not a sort: no sort is asked of its elements, as `ClosedRows` asks none of
-a table's values, so the elements need not be all the values of a sort, nor values of one sort.
+set of plain closed terms, as a list with no repetition. It may be empty (`emptyCarrier`). It is
+not a sort: no sort is asked of its elements, as `ClosedRows` asks none of a table's entries, so
+the elements need not be all the values of a sort, nor values of one sort. They are called values
+only at the carrier of a generated type (`TableCarrier.IsValuesOf`).
 
 Why a list with no repetition. A list makes the set finite and explicit, with no finiteness
 predicate. With no repetition, the identity table is the list of the rows `(v, v)`, one row for each
 element (`idTable`), and the positions `Fin elems.length` number the elements, each once, so a
 function between carriers is a function between positions (`TableFunction`); neither needs a
 decision of equality between terms, which the library's terms do not have. The order of the list
-is part of the carrier: two lists of the same values in another order are two carriers. -/
+is part of the carrier: two lists of the same elements in another order are two carriers. -/
 structure TableCarrier where
   /-- The elements, listed. -/
   elems : List (Term signature)
-  /-- Each element is a closed value: plain and ground. -/
+  /-- Each element is a plain closed term: plain and ground. -/
   closed : ∀ v ∈ elems, PlainTerm v ∧ Term.Ground v
   /-- No element is listed twice. -/
   nodup : elems.Nodup
@@ -383,7 +387,7 @@ def tableClosure : Prop :=
       (∀ H, PresentsTable E H ↔ IsTableArrow X Z H ∧ IsCompositeTable F G H) ∧
       (X.elems = [] → E = emptyConstellation signature)
 
-/-- **The statement: existence, apart, and where `HMGU` is needed** (target, proved in
+/-- **The statement: existence, apart, and where `HMGU` is used** (target, proved in
 `CaseTyped.TableCategoryProofs`: `tableCompositeExists_holds`; ledger G1.comp, given S0.*, S1.wire,
 L.hMGU, with the supplied selection `IsSelectedExecution` (S0.exec); the review of #522, item 5:
 "Keep existence conditional on HMGU only for nonempty M"; #58 record 7327471280, H3c.2, l. 19:
@@ -395,8 +399,9 @@ cut,
   constellation;
 - one of the two tables is empty exactly when the source `X` is empty.
 
-So `HMGU` is needed exactly when the source is nonempty, where both tables have a row and the
-selected composite has a star for each element of `X`. -/
+So the existence proof uses `HMGU` exactly when the source is nonempty, where both tables have a
+row and the selected composite has a star for each element of `X`. Necessity is not claimed: no
+theorem here shows that a nonempty table cut has no selected composite without `HMGU`. -/
 def tableCompositeExists : Prop :=
   ∀ (b : Nat) (X Y Z : TableCarrier) (F G : List (Term signature × Term signature)),
     IsTableArrow X Y F → IsTableArrow Y Z G →
