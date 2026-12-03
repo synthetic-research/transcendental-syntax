@@ -602,6 +602,7 @@ Experiments.CaseTyped.CaseArrowContextProofs	X
 Experiments.CaseTyped.CaseArrowContextCalibration	X
 Experiments.CaseTyped.CentralBundles	X
 Experiments.CaseTyped.CentralBundleProofs	X
+Experiments.CaseTyped.CentralBundleCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
