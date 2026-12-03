@@ -145,6 +145,7 @@ import Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration
 import Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetraction
 import Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs
 import Experiments.CaseTyped.Naturals.PMCutsTargets
+import Experiments.CaseTyped.Naturals.PMCutsProofs
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked

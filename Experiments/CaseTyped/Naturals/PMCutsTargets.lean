@@ -16,7 +16,8 @@ prove compatibility when both hold; don't weaken the all-witness operational law
 direct PM closure solves existence". Statement first: this module holds the definitions and every
 target as a `def … : Prop`, **with no proof but those a definition needs**, and nothing here is a
 hypothesis of a definition of an existing module. The statements were committed before any proof;
-their proofs are in `CaseTyped.Naturals.PMCutsProofs`. Every name is in the namespace `PMCuts`.
+their proofs are in `CaseTyped.Naturals.PMCutsProofs`, each as `PMCuts.X_holds`, in the route's
+order: the ledger says which are proved. Every name is in the namespace `PMCuts`.
 
 **The route, in the review of #538's order** (6169801694, item 7: "linear PM cell outputs/guards,
 apart scoped variables, wire equations and pads, all correct saturated diagram classes,

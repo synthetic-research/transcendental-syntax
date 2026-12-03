@@ -1,0 +1,219 @@
+import Experiments.CaseTyped.Naturals.PMCutsTargets
+import Experiments.CaseTyped.CutDischarge
+
+/-!
+# R_c⁺ with N: actual cuts of linear PM representatives with no `HMGU`, proved
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves the targets of
+`CaseTyped.Naturals.PMCutsTargets`, in the order of the route that the review of #538 sets
+(6169801694, item 7), each as `PMCuts.X_holds`.
+
+**What it proves.**
+- *Step 1, linear PM cell outputs and guards* (`PMCuts.cellOutputsGuards_holds`): the split of a
+  presentation with linear guards has linear guards (`PMCuts.linearGuards_cellSplit`); and a
+  correct saturated diagram of a cut is the chain of a star of `f`, the wire and a star of `g`
+  (`composite_line_perStar`), whose output and guard are typed at the cut sort, each under its
+  star's context (`PerStarArrow.star_typed`, `inT_of_rayTyped`).
+- *Step 2, apart scoped variables* (`PMCuts.apartScopedVariables_holds`): the variables of a term
+  in the scope of a vertex are the codes of its variables there (`PMCuts.hasVar_inScope`), which
+  `ScopeCode.forFin`'s injectivity keeps apart; the joined context reads each scope's context
+  back through `ScopeCode.forFinDecode` (`PMCuts.joinCtx`, `PMCuts.joinCtx_left`,
+  `PMCuts.joinCtx_right`); and an injective renaming keeps a term linear (#538's
+  `pmLinearTerm_rename`).
+- *Step 3, wire equations and pads* (`PMCuts.wireEquations_holds`): the reified equations of a
+  diagram are its unscoped equations at the vertex-by-vertex reading of the substitution
+  (`PMCuts.reified_iff_solves`), which the base reads as the two equations through the wire
+  (`composite_solves_iff_perStar`); a term in a scope under a substitution is the term under the
+  substitution read at that scope (`PMCuts.subst_inScope`).
+
+**Source contract.** `CaseTyped.Naturals.PMCutsTargets`', whose statements these are the proofs
+of: the review of #542 (6171532939), item 8 (iv); the review of #538 (6169801694), item 7; the
+review of #551 (6175459804), item 6; and the files and lines it cites.
+
+**What is not claimed.** What the specification does not claim: not the owner's present
+hypothesis `arrowQuotientExecutionsAt`, nothing inferred from `pmCompPresentation`, no most general
+unifier in general, no category law of the class-level composite with no `HMGU`, no natural-number
+object, recursion or internal empty type, nothing about dependent or higher types, identity types
+or univalence, and no closure of C3 or B1.5.
+
+**Choices made here.**
+- *Through the base's composite lemmas*, at per-star arrows: the line of a saturated diagram and
+  its solutions (`composite_line_perStar`, `composite_solves_iff_perStar`), the stars' typing
+  (`PerStarArrow.star_typed`); nothing about a cut is proved twice.
+- *The joined context decodes a variable once* (`PMCuts.joinCtx`): the variable `z` is the
+  variable `z / n` of the vertex `z % n`, read in the first context at `v₀`, in the second at
+  `v₂`, and unsorted elsewhere.
+
+**Choice.** No `Classical.choice` in `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`,
+`PMCuts.subst_inScope`, `PMCuts.joinCtx` and its two lemmas, `PMCuts.reified_iff_solves`,
+`PMCuts.cellOutputsGuards_holds` and `PMCuts.apartScopedVariables_holds`.
+`PMCuts.wireEquations_holds` mentions the cut union, whose relocations use it.
+
+**Ledger** (plan §4). Scope: naturals. Generated here: `PMCuts.cellOutputsGuards_holds` and
+`PMCuts.wireEquations_holds` (G3.PM, given S0.* and S1.wire); `PMCuts.apartScopedVariables_holds`
+(G3.PM, given S0.*). Support, proved: `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`,
+`PMCuts.subst_inScope` and `PMCuts.reified_iff_solves` (S0.exec); `PMCuts.joinCtx`,
+`PMCuts.joinCtx_left` and `PMCuts.joinCtx_right` (S0.sorts). Supplied here: nothing.
+
+**Imports.** `CaseTyped.Naturals.PMCutsTargets`, for the statements, and through it the owner,
+the base's composite lemmas, `liftTerm` and #538's unifier; `CaseTyped.CutDischarge`, for #536's
+representative-family constructor (`tableExecution_of_principalFamily`) and the injectivity of
+the reification (`tableLiftTerm_toSource`). No calibration module.
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
+
+open SourceStellar
+
+namespace PMCuts
+
+/-! ## Step 1: linear PM cell outputs and guards -/
+
+/-- **The split of a presentation with linear guards has linear guards** (support; ledger
+S0.exec): a `+` ray of the split at `(0, [])` is a cell's guard (`rayRef_cellSplit`). No
+choice. -/
+theorem linearGuards_cellSplit {S : SortSignature}
+    {cells : List (SortCtx S × Term signature × Term signature)}
+    (h : ∀ c ∈ cells, LinearTerm c.2.1) : LinearGuards (cellSplit cells) := by
+  intro j q u hu
+  obtain ⟨c, hc, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_cellSplit.mp hu
+  · rw [(LocalisedStellar.siteRay_inj he).2.2]
+    exact h c (List.mem_of_getElem? hc)
+  · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+
+/-- **`PMCuts.cellOutputsGuards`, proved** (generated; ledger G3.PM, given S0.* and S1.wire; the
+review of #538, 6169801694, item 7: "linear PM cell outputs/guards"):
+1. `PMCuts.linearGuards_cellSplit`;
+2. a correct saturated diagram is the chain of a star `k` of `f`, the wire and a star `j` of `g`
+   (`composite_line_perStar`); the star `k` has an output `t` and the star `j` a guard `u`
+   (`ArrowShape.output`, `ArrowShape.input`), each typed at the cut sort `B` under its star's
+   context (`PerStarArrow.star_typed`, `inT_of_rayTyped`, at the location's output and input
+   sorts); and a linear side at every facing pair is one at this one.
+No choice. -/
+theorem cellOutputsGuards_holds : cellOutputsGuards := by
+  refine ⟨fun _ _ h => linearGuards_cellSplit h, ?_⟩
+  intro S κ a b c B ρ₀ ρ₁ f g ⟨hB, hf, hfne, hg, hgne, hρ⟩ δ hδ
+  obtain ⟨v₀, v₁, v₂, k, j, hv₀, hk, hv₁, hv₂, hj, hcases⟩ :=
+    composite_line_perStar hρ hf hfne hg hgne hδ.2
+  obtain ⟨q, t, hq⟩ := hf.shape.output k hk
+  obtain ⟨q', u, hq'⟩ := hg.shape.input j hj
+  obtain ⟨Γ, hΓ⟩ := hf.star_typed hk
+  obtain ⟨Γ', hΓ'⟩ := hg.star_typed hj
+  exact ⟨v₀, v₁, v₂, k, j, q, q', t, u, Γ, Γ', hv₀, hv₁, hv₂, hcases, hq, hq',
+    inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓ q _ hq),
+    inT_of_rayTyped (arrowLocation_sortAt_input.trans hB) (hΓ' q' _ hq'),
+    fun hl => hl k q t j q' u hq hq'⟩
+
+/-! ## Step 2: apart scoped variables -/
+
+/-- **The variables of a term in the scope of a vertex** (support; ledger S0.exec): the codes of
+its variables at that vertex. No choice. -/
+theorem hasVar_inScope {n : Nat} {v : Fin n} {t : Term signature} {z : Nat} :
+    (inScope n v t).HasVar z ↔ ∃ y, t.HasVar y ∧ (ScopeCode.forFin n).encode v y = z :=
+  FreeTermLifts.hasVar_subst
+
+/-- **A term in the scope of a vertex, under a substitution** (support; ledger S0.exec): the term
+under the substitution read at that vertex. No choice. -/
+theorem subst_inScope (ρ : Nat → Term signature) {n : Nat} (v : Fin n) (t : Term signature) :
+    Term.subst ρ (inScope n v t) = Term.subst (fun y => ρ ((ScopeCode.forFin n).encode v y)) t :=
+  SourceDualDescent.subst_subst ρ _ t
+
+/-- **Two sort contexts joined at two vertices** (support; ledger S0.sorts): the variable `z` is
+the variable `z / n` of the vertex `z % n` (`ScopeCode.forFinDecode`); it has its sort in `Γ` at
+the vertex `v₀`, in `Γ'` at `v₂`, and none elsewhere. The scoped form of #538's `pmJoinCtx`. No
+choice. -/
+def joinCtx {S : SortSignature} {n : Nat} (hn : 0 < n) (v₀ v₂ : Fin n) (Γ Γ' : SortCtx S) :
+    SortCtx S := fun z =>
+  if (ScopeCode.forFinDecode n hn z).1 = v₀ then Γ (ScopeCode.forFinDecode n hn z).2
+  else if (ScopeCode.forFinDecode n hn z).1 = v₂ then Γ' (ScopeCode.forFinDecode n hn z).2
+  else none
+
+/-- (support; ledger S0.sorts) The joined context reads the first context at `v₀`. -/
+theorem joinCtx_left {S : SortSignature} {n : Nat} (hn : 0 < n) (v₀ v₂ : Fin n)
+    (Γ Γ' : SortCtx S) (y : Nat) :
+    joinCtx hn v₀ v₂ Γ Γ' ((ScopeCode.forFin n).encode v₀ y) = Γ y := by
+  unfold joinCtx
+  rw [ScopeCode.forFinDecode_encode]
+  exact ite_eq_left rfl
+
+/-- (support; ledger S0.sorts) The joined context reads the second context at `v₂ ≠ v₀`. -/
+theorem joinCtx_right {S : SortSignature} {n : Nat} (hn : 0 < n) {v₀ v₂ : Fin n} (h : v₀ ≠ v₂)
+    (Γ Γ' : SortCtx S) (y : Nat) :
+    joinCtx hn v₀ v₂ Γ Γ' ((ScopeCode.forFin n).encode v₂ y) = Γ' y := by
+  unfold joinCtx
+  rw [ScopeCode.forFinDecode_encode]
+  rw [ite_eq_right (Ne.symm h)]
+  exact ite_eq_left rfl
+
+/-- **`PMCuts.apartScopedVariables`, proved** (generated; ledger G3.PM, given S0.*; the review of
+#538, 6169801694, item 7: "apart scoped variables"): the variables of the two terms are codes at
+`v₀` and at `v₂` (`PMCuts.hasVar_inScope`), and `ScopeCode.forFin`'s codes are injective, so
+they are apart from each other and from the codes at `v₁`; the joined context
+(`PMCuts.joinCtx`) types both, a variable of sort `s` under `Γ` going to its code, of sort `s`
+under the join (`InTWith.subst`); and the renaming `y ↦ (v, y)` is injective, so it keeps a term
+linear (#538's `pmLinearTerm_rename`). No choice. -/
+theorem apartScopedVariables_holds : apartScopedVariables := by
+  intro S n v₀ v₁ v₂ B Γ Γ' t u h02 h10 h12 ht hu
+  have hn : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) v₀.isLt
+  have code : ∀ {v w : Fin n} {x y : Nat},
+      (ScopeCode.forFin n).encode v x = (ScopeCode.forFin n).encode w y → v = w ∧ x = y :=
+    fun h => (ScopeCode.forFin n).injective h
+  refine ⟨fun z hz hz' => ?_, fun y hy => ?_, fun y hy => ?_,
+    ⟨joinCtx hn v₀ v₂ Γ Γ', joinCtx_left hn v₀ v₂ Γ Γ', joinCtx_right hn h02 Γ Γ',
+      InTWith.subst ht fun x _ hx => .var ⟨(joinCtx_left hn v₀ v₂ Γ Γ' x).trans hx.1, hx.2⟩,
+      InTWith.subst hu fun x _ hx => .var ⟨(joinCtx_right hn h02 Γ Γ' x).trans hx.1, hx.2⟩⟩,
+    pmLinearTerm_rename fun a b h => (code h).2, pmLinearTerm_rename fun a b h => (code h).2⟩
+  · obtain ⟨y, -, rfl⟩ := hasVar_inScope.mp hz
+    obtain ⟨y', -, e⟩ := hasVar_inScope.mp hz'
+    exact h02 (code e).1.symm
+  · obtain ⟨y', -, e⟩ := hasVar_inScope.mp hy
+    exact h10 (code e).1.symm
+  · obtain ⟨y', -, e⟩ := hasVar_inScope.mp hy
+    exact h12 (code e).1.symm
+
+/-! ## Step 3: wire equations and pads -/
+
+/-- **A diagram's equations, reified, are its unscoped equations read vertex by vertex** (support;
+ledger S0.exec): reified through `ScopeCode.forFin`, an edge's sides are its rays' uncoloured terms
+renamed into their vertices' scopes (`ScopedTerm.toSource_fromTerm`), so a substitution solves
+them exactly when its vertex-by-vertex reading solves the diagram (`LinkDiagram.Solves`). No
+choice. -/
+theorem reified_iff_solves {X : RawConstellation signature} {R : LinkRelation}
+    (δ : LinkDiagram X R) (ρ : Nat → Term signature) :
+    (∀ e, Term.subst ρ ((δ.equation e).lhs.toSource (ScopeCode.forFin δ.graph.vertexCount)) =
+        Term.subst ρ ((δ.equation e).rhs.toSource (ScopeCode.forFin δ.graph.vertexCount))) ↔
+      δ.Solves fun v y => ρ ((ScopeCode.forFin δ.graph.vertexCount).encode v y) := by
+  refine forall_congr' fun e => ?_
+  show Term.subst ρ ((ScopedTerm.fromTerm _ _).toSource _) =
+      Term.subst ρ ((ScopedTerm.fromTerm _ _).toSource _) ↔ _
+  rw [ScopedTerm.toSource_fromTerm, ScopedTerm.toSource_fromTerm, Term.subst_rename,
+    Term.subst_rename]
+  rfl
+
+/-- **`PMCuts.wireEquations`, proved** (generated; ledger G3.PM, given S0.* and S1.wire; the review
+of #538, 6169801694, item 7: "wire equations and pads"): the reified equations are the diagram's
+unscoped ones (`PMCuts.reified_iff_solves`), which are `f`'s output, the wire's two `X` and `g`'s
+guard in one chain of equalities (`composite_solves_iff_perStar`); a star of each has one output
+and one guard (`ArrowShape.payload_eq`), and a term in a scope under a substitution is the term
+under its reading at that scope (`PMCuts.subst_inScope`). The pads meet no edge, so they enter no
+equation. -/
+theorem wireEquations_holds : wireEquations := by
+  intro S κ a b c B ρ₀ ρ₁ f g ⟨_, hf, hfne, hg, hgne, hρ⟩ δ hsat v₀ v₁ v₂ k j q q' t u hv₀ hv₁ hv₂
+    hcases hq hq' ρ
+  rw [reified_iff_solves, composite_solves_iff_perStar hρ hf hfne hg hgne hsat hv₀ hv₁ hv₂ hcases,
+    subst_inScope, subst_inScope]
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    exact ⟨h₁ q t hq, h₂ q' u hq'⟩
+  · rintro ⟨h₁, h₂⟩
+    refine ⟨fun q₁ t₁ h => ?_, fun q₁ u₁ h => ?_⟩
+    · rw [hf.shape.payload_eq h hq]
+      exact h₁
+    · rw [hg.shape.payload_eq h hq']
+      exact h₂
+
+end PMCuts
+
+end TranscendentalSyntax.MLL.CaseTyped.Naturals
