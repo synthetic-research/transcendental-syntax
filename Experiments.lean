@@ -194,6 +194,9 @@ import Experiments.CaseTyped.CaseArrowContextCalibration
 import Experiments.CaseTyped.CaseDefinedContexts
 import Experiments.CaseTyped.CaseDefinedContextProofs
 import Experiments.CaseTyped.CaseDefinedContextCalibration
+import Experiments.CaseTyped.CentralBundles
+import Experiments.CaseTyped.CentralBundleProofs
+import Experiments.CaseTyped.CentralBundleCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
