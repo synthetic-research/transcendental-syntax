@@ -36,6 +36,14 @@ reconstruction in the main library. This module proves the targets of
   `HMGU` (`Naturals.DirectWitnesses.exists_outsideExecution`); every execution relates each closed
   value of `2` to `a` (`Naturals.DirectWitnesses.compRel_diagTwo_eqTwo`, by Lemma A at N), and
   #558's class-level composite of the two classes is its class.
+- *The family* (`Naturals.DirectWitnesses.instanceCutExecutions_holds`): at a facing pair one side
+  of which is an instance of the other, the matcher (`Naturals.DirectWitnesses.instanceSubst`) is a
+  principal solution in #538's sense (`Naturals.DirectWitnesses.pmPrincipal_instanceSubst`), and
+  an instance stays one read in the scopes (`Naturals.DirectWitnesses.inScope_instance`); at a
+  linear side, #538's unifier gives one, as in #558's step 5; either, extended at the wire's
+  variable, gives the diagram's (`Naturals.DirectWitnesses.principalFamily_of_pmPrincipal`,
+  `Naturals.DirectWitnesses.principalFamily_of_facing`); so a cut in the family has an actual
+  execution with no `HMGU`, and so have two representatives in it at the owner's fixed typing.
 
 **The exact contracts the witness meets** (the review of #558, 7391521504, item 5: "a certified
 bridge must satisfy the exact scoped/source-grammar contracts").
@@ -62,8 +70,9 @@ bridge must satisfy the exact scoped/source-grammar contracts").
 **Source contract.** `CaseTyped.Naturals.DirectWitnesses`', whose statements these are the proofs
 of: the review of #559 (6178183346), item 6; the review of #558 (7391521504), item 5; and the
 files and lines it cites. #558's proofs (`CaseTyped.Naturals.PMCutsProofs`):
-`cellOutputsGuards_holds` (l. 149), `subst_inScope` (l. 173), `wireEquations_holds` (l. 256), `principalFamily_of_unscoped`
-(l. 409), `facingLinear_of_linearGuards` (l. 549), `cut_exists_execution` (l. 569),
+`cellOutputsGuards_holds` (l. 149), `subst_inScope` (l. 173), `wireEquations_holds` (l. 256),
+`principalFamily_of_unscoped` (l. 409), `principal_extendAt` (l. 448),
+`facingLinear_of_linearGuards` (l. 549), `cut_exists_execution` (l. 569),
 `linearCutExecutions_holds` (l. 629) and `classComposition_holds` (l. 678), as they stand; #558's
 calibration (`CaseTyped.Naturals.PMCutsCalibration`): `calDiag_caseArrow` (l. 85),
 `calEqTwo_caseArrow` (l. 210) and `fixtureOutsideRoute` (l. 293), whose proofs the boundary pair's
@@ -89,8 +98,10 @@ or higher types, identity types or univalence; no closure of C3 or B1.5. In the 
 `Naturals.DirectWitnesses.linearGuards_distArrow`, `Naturals.DirectWitnesses.diagTwoCells_typed`,
 `Naturals.DirectWitnesses.eqTwoCells_typed`, `Naturals.DirectWitnesses.pairSelf_not_linear`,
 `Naturals.DirectWitnesses.outside_facingLinear`,
-`Naturals.DirectWitnesses.facingLinearOrInstance_diagTwo_eqTwo` and
-`Naturals.DirectWitnesses.outsideSolution_principal`, by the axiom probe. The others mention IC6,
+`Naturals.DirectWitnesses.facingLinearOrInstance_diagTwo_eqTwo`,
+`Naturals.DirectWitnesses.outsideSolution_principal`, `Naturals.DirectWitnesses.instanceSubst`,
+`Naturals.DirectWitnesses.pmPrincipal_instanceSubst` and
+`Naturals.DirectWitnesses.inScope_instance`, by the axiom probe. The others mention IC6,
 executions (`CompositeExecution`) or the cut union, and #536's constructor chooses a diagram for
 each index and, of the principal solutions given, one for each diagram: existence, not a runnable
 normalisation algorithm.
@@ -103,15 +114,18 @@ normalisation algorithm.
 `Naturals.DirectWitnesses.facingLinearOrInstance_diagTwo_eqTwo` (G3.PM, given S0.* and S3.N);
 `Naturals.DirectWitnesses.outsideRoute_diagram`, `Naturals.DirectWitnesses.exists_outsideExecution`,
 `Naturals.DirectWitnesses.outsideRoute_holds` and `Naturals.DirectWitnesses.outsideComposite_holds`
-(G3.PM, given S0.*, S1.wire and S3.N). Support, proved:
-`Naturals.DirectWitnesses.linearGuards_undistArrow`,
-`Naturals.DirectWitnesses.linearGuards_distArrow` and `Naturals.DirectWitnesses.cutOf_diagTwo_eqTwo`
-(S0.exec);
+(G3.PM, given S0.*, S1.wire and S3.N); `Naturals.DirectWitnesses.principalFamily_of_facing` and
+`Naturals.DirectWitnesses.instanceCutExecutions_holds` (G3.PM, given S0.* and S1.wire). Support,
+proved: `Naturals.DirectWitnesses.linearGuards_undistArrow`,
+`Naturals.DirectWitnesses.linearGuards_distArrow`, `Naturals.DirectWitnesses.cutOf_diagTwo_eqTwo`
+and `Naturals.DirectWitnesses.inScope_instance` (S0.exec);
 `Naturals.DirectWitnesses.diagTwoCells_typed`, `Naturals.DirectWitnesses.eqTwoCells_typed`,
 `Naturals.DirectWitnesses.arrowRel_diagTwo`, `Naturals.DirectWitnesses.arrowRel_eqTwo_pairSelf` and
 `Naturals.DirectWitnesses.compRel_diagTwo_eqTwo` (S0.sequent);
 `Naturals.DirectWitnesses.pairSelf_not_linear` (S0.pres);
-`Naturals.DirectWitnesses.outsideSolution_principal` (G3.PM). Supplied here: nothing.
+`Naturals.DirectWitnesses.outsideSolution_principal`, `Naturals.DirectWitnesses.instanceSubst`,
+`Naturals.DirectWitnesses.pmPrincipal_instanceSubst` and
+`Naturals.DirectWitnesses.principalFamily_of_pmPrincipal` (G3.PM). Supplied here: nothing.
 
 **Imports.** `CaseTyped.Naturals.DirectWitnesses`, for the statements;
 `CaseTyped.Naturals.PMCutsProofs`, for #558's cuts, and through it #536's constructor
@@ -312,9 +326,10 @@ theorem eqTwoCells_typed : ∀ c ∈ eqTwoCells, InT natSignature c.1 (.prod sor
 
 /-- **The equality test `2 × 2 → 2` is a case-defined arrow** (generated; ledger G3.PM, given S0.*
 and S3.N): its guards are typed and its outputs closed
-(`Naturals.DirectWitnesses.eqTwoCells_typed`); no two unify, `a ≠ b` (`inlTerm_ne_inrTerm`); and every closed value `pair(c, d)` of `2 × 2` is an
-instance of one, by the four cases of `c` and `d` (`isValue_two_iff`). #558's
-`PMCuts.calEqTwo_caseArrow`, restated, its calibration being imported by nothing. -/
+(`Naturals.DirectWitnesses.eqTwoCells_typed`); no two unify, `a ≠ b` (`inlTerm_ne_inrTerm`); and
+every closed value `pair(c, d)` of `2 × 2` is an instance of one, by the four cases of `c` and `d`
+(`isValue_two_iff`). #558's `PMCuts.calEqTwo_caseArrow`, restated, its calibration being imported
+by nothing. -/
 theorem caseArrow_eqTwo :
     CaseArrow (arrowQuotientTyping (S := natSignature) (.prod sortTwo sortTwo) sortTwo) 0 1
       eqTwo := by
@@ -702,6 +717,214 @@ theorem outsideComposite_holds : outsideComposite := by
   · exact ((PMCuts.classComposition_holds natSignature).2.2.2
       (arrowQuotientSeparation_at natOracle) hcl hA _ _ _ _ _ x z).trans
       (compRel_diagTwo_eqTwo x z)
+
+/-! ## The family: a linear side, or one side an instance of the other
+
+A facing pair whose one side is an instance of the other has its matcher as a principal solution,
+written out (`Naturals.DirectWitnesses.instanceSubst`); at a linear side, #538's unifier gives one,
+as in #558's step 5. Either, extended at the wire's variable, is a principal solution of the
+diagram's equations; #536's constructor then gives the cut's execution. -/
+
+section Family
+
+/-- **The matcher of an instance, as a substitution** (support; ledger G3.PM): `σ` on the variables
+of `u`, the identity elsewhere. For `t = uσ` with `t` and `u` apart, a principal solution of
+`t = u` (`Naturals.DirectWitnesses.pmPrincipal_instanceSubst`). The variables of `u` are read off
+`varOccurrences`, a list, so the test is decidable. No choice. -/
+def instanceSubst (σ : Nat → Term signature) (u : Term signature) : Nat → Term signature :=
+  fun z => if z ∈ varOccurrences u then σ z else .var z
+
+/-- **The matcher of an instance is a principal solution, in #538's sense** (support; ledger G3.PM;
+the review of #558, 7391521504, item 5: "easily unifiable by hand after scoping"): for `t = uσ`,
+`t` and `u` sharing no variable, `instanceSubst σ u` sends `u` to `t` and fixes `t`, so solves
+`t = u`; every solution `ρ` has `ρ ∘ instanceSubst σ u = ρ`, since `uρ = tρ = u(σρ)` makes `ρ` and
+`σρ` agree on the variables of `u` (`FreeTermLifts.eq_of_subst_eq`); it fixes every variable of
+neither, and sends a variable of `u` to a term over those of `t`. At the empty sort context, whose
+sorted clause is vacuous. No choice. -/
+theorem pmPrincipal_instanceSubst {S : SortSignature} {σ : Nat → Term signature}
+    {t u : Term signature} (ht : t = Term.subst σ u) (hap : ∀ z, t.HasVar z → ¬ u.HasVar z) :
+    PMPrincipal S (fun _ => none) (fun z => t.HasVar z ∨ u.HasVar z)
+      (fun ρ => Term.subst ρ t = Term.subst ρ u) (instanceSubst σ u) := by
+  have hu : Term.subst (instanceSubst σ u) u = t := by
+    rw [ht]
+    exact Term.subst_congr_hasVar _ _ fun z hz => ite_eq_left (mem_varOccurrences_iff.mpr hz)
+  have ht' : Term.subst (instanceSubst σ u) t = t :=
+    (Term.subst_congr_hasVar _ (fun z => .var z) fun z hz =>
+      ite_eq_right fun hm => hap z hz (mem_varOccurrences_iff.mp hm)).trans (Term.subst_var t)
+  refine ⟨fun z s hz => (Option.some_ne_none s hz.1.symm).elim, ht'.trans hu.symm,
+    fun ρ hρ z => ?_, fun z hz => ite_eq_right fun hm => hz (.inr (mem_varOccurrences_iff.mp hm)),
+    fun z x hx => ?_⟩
+  · by_cases hm : z ∈ varOccurrences u
+    · rw [show instanceSubst σ u z = σ z from ite_eq_left hm]
+      have e : Term.subst ρ u = Term.subst (fun y => Term.subst ρ (σ y)) u := by
+        rw [← hρ, ht, SourceDualDescent.subst_subst]
+      exact (FreeTermLifts.eq_of_subst_eq (mem_varOccurrences_iff.mp hm) e).symm
+    · rw [show instanceSubst σ u z = .var z from ite_eq_right hm]
+      rfl
+  · by_cases hm : z ∈ varOccurrences u
+    · rw [show instanceSubst σ u z = σ z from ite_eq_left hm] at hx
+      have hzu := mem_varOccurrences_iff.mp hm
+      refine .inr ⟨.inr hzu, .inl ?_⟩
+      rw [ht]
+      exact FreeTermLifts.hasVar_subst.mpr ⟨z, hzu, hx⟩
+    · rw [show instanceSubst σ u z = .var z from ite_eq_right hm] at hx
+      exact .inl hx.symm
+
+/-- **An instance, read in two scopes, is an instance** (support; ledger S0.exec): if `t = uσ`, then
+`t` in the scope of `v₀` is `u` in the scope of `v₂` under the substitution that reads a variable
+of the scope of `v₂` back to `u`'s (`ScopeCode.forFinDecode`), applies `σ`, and reads the result
+in the scope of `v₀`. No choice. -/
+theorem inScope_instance {n : Nat} (hn : 0 < n) (v₀ v₂ : Fin n) {σ : Nat → Term signature}
+    {t u : Term signature} (ht : t = Term.subst σ u) :
+    PMCuts.inScope n v₀ t = Term.subst
+      (fun z => PMCuts.inScope n v₀ (σ (ScopeCode.forFinDecode n hn z).2))
+      (PMCuts.inScope n v₂ u) := by
+  rw [PMCuts.subst_inScope, ht]
+  unfold PMCuts.inScope
+  rw [SourceDualDescent.subst_subst]
+  refine Term.subst_congr_hasVar _ _ fun y _ => ?_
+  rw [ScopeCode.forFinDecode_encode]
+
+/-- **A principal solution of a diagram's facing pair, in #538's sense, gives one of the diagram's
+equations** (support; ledger G3.PM; the review of #538, 6169801694, item 7: "factorization in
+ScopedEquation.PrincipalFamilySolution"): at a saturated diagram of a cut, through a star `k` of
+`f`, the wire and a star `j` of `g`, with the output `t` and the guard `u`: a principal solution
+`θ₁` of `t = u` read in the scopes of `v₀` and `v₂`, under any sort context, extended at the wire's
+variable (#558's `PMCuts.principal_extendAt`), solves the diagram's reified equations, which are the
+wire equations (`PMCuts.wireEquations_holds`), and every solution factors through it; so, read
+back through `liftTerm`, a `ScopedEquation.PrincipalFamilySolution`
+(`PMCuts.principalFamily_of_unscoped`). The second half of #558's
+`PMCuts.principalFactorisation_holds`, at any principal solution. No choice. -/
+theorem principalFamily_of_pmPrincipal {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)}
+    {a b c : Nat} {B : CaseSort S.Base} {ρ₀ ρ₁ : SiteRelocation} {f g : RawConstellation signature}
+    (hcut : PMCuts.CutOf κ a b c B ρ₀ ρ₁ f g)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hsat : δ.Saturated)
+    {v₀ v₁ v₂ : Fin δ.graph.vertexCount} {k j q q' : Nat} {t u : Term signature}
+    (hv₀ : δ.map.vertex v₀ = 4 * k) (hv₁ : δ.map.vertex v₁ = 2)
+    (hv₂ : δ.map.vertex v₂ = 2 * j + 1) (hcases : ∀ v, v = v₀ ∨ v = v₁ ∨ v = v₂)
+    (hq : f.rayRef k q = some (LocalisedStellar.siteRay false (rootSite 1) t))
+    (hq' : g.rayRef j q' = some (LocalisedStellar.siteRay true (rootSite 0) u))
+    {S' : SortSignature} {Δ : SortCtx S'} {θ₁ : Nat → Term signature}
+    (hθ₁ : PMPrincipal S' Δ
+      (fun z => (PMCuts.inScope δ.graph.vertexCount v₀ t).HasVar z ∨
+        (PMCuts.inScope δ.graph.vertexCount v₂ u).HasVar z)
+      (fun σ => Term.subst σ (PMCuts.inScope δ.graph.vertexCount v₀ t) =
+        Term.subst σ (PMCuts.inScope δ.graph.vertexCount v₂ u)) θ₁) :
+    Nonempty (ScopedEquation.PrincipalFamilySolution δ.equation) := by
+  have h10 : v₁ ≠ v₀ := fun h => by
+    rw [h, hv₀] at hv₁
+    omega
+  have h12 : v₁ ≠ v₂ := fun h => by
+    rw [h, hv₂] at hv₁
+    omega
+  have hw : ∀ (v : Fin δ.graph.vertexCount) (s : Term signature), v₁ ≠ v →
+      ¬ (PMCuts.inScope δ.graph.vertexCount v s).HasVar
+        ((ScopeCode.forFin δ.graph.vertexCount).encode v₁ 0) := fun v s hne hs => by
+    obtain ⟨y, -, e⟩ := PMCuts.hasVar_inScope.mp hs
+    exact hne ((ScopeCode.forFin _).injective e).1.symm
+  have hwire := PMCuts.wireEquations_holds S κ a b c B ρ₀ ρ₁ f g hcut δ hsat v₀ v₁ v₂ k j q q' t u
+    hv₀ hv₁ hv₂ hcases hq hq'
+  obtain ⟨⟨hs₁, hs₂⟩, hp⟩ := PMCuts.principal_extendAt hθ₁ (hw v₀ t h10) (hw v₂ u h12)
+  obtain ⟨w, -⟩ := PMCuts.principalFamily_of_unscoped δ.connected.1 (P := δ.equation) _
+    ((hwire _).mpr ⟨hs₁, hs₂⟩) fun ρ hρ' => hp ρ ((hwire ρ).mp hρ')
+  exact ⟨w⟩
+
+/-- **Every correct saturated diagram of a cut in the family has a principal solution, with no
+`HMGU`** (generated; ledger G3.PM, given S0.* and S1.wire; the review of #558, 7391521504, item 5):
+the diagram is the chain of a star `k` of `f`, the wire and a star `j` of `g`, with the output `t`
+and the guard `u` typed at the cut sort (#558's `PMCuts.cellOutputsGuards_holds`), apart in their
+scopes (`PMCuts.apartScopedVariables_holds`); the pair is solvable
+(`composite_solvablePair_perStar_at`), so the family's condition applies:
+- at a linear side, #538's unifier (`pmUnified_of_linear`): no unifier contradicts the solvable
+  pair, read in the scopes; a principal one gives the diagram's
+  (`Naturals.DirectWitnesses.principalFamily_of_pmPrincipal`);
+- at an instance, either way round, the matcher read in the scopes
+  (`Naturals.DirectWitnesses.inScope_instance`) is principal
+  (`Naturals.DirectWitnesses.pmPrincipal_instanceSubst`), and gives it.
+Given, not searched for: no general unifier. -/
+theorem principalFamily_of_facing {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)}
+    {a b c : Nat} {B : CaseSort S.Base} {ρ₀ ρ₁ : SiteRelocation} {f g : RawConstellation signature}
+    (hcut : PMCuts.CutOf κ a b c B ρ₀ ρ₁ f g) (hfam : FacingLinearOrInstance f g)
+    (δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD) (hδ : δ.CorrectSaturated) :
+    Nonempty (ScopedEquation.PrincipalFamilySolution δ.equation) := by
+  obtain ⟨v₀, v₁, v₂, k, j, q, q', t, u, Γ, Γ', hv₀, hv₁, hv₂, hcases, hq, hq', ht, hu, -⟩ :=
+    PMCuts.cellOutputsGuards_holds.2 S κ a b c B ρ₀ ρ₁ f g hcut δ hδ
+  have hn : 0 < δ.graph.vertexCount := δ.connected.1
+  have h02 : v₀ ≠ v₂ := fun h => by
+    rw [h, hv₂] at hv₀
+    omega
+  have h10 : v₁ ≠ v₀ := fun h => by
+    rw [h, hv₀] at hv₁
+    omega
+  have h12 : v₁ ≠ v₂ := fun h => by
+    rw [h, hv₂] at hv₁
+    omega
+  obtain ⟨hap, -, -, ⟨Δ, -, -, ht', hu'⟩, hlt, hlu⟩ :=
+    PMCuts.apartScopedVariables_holds S _ v₀ v₁ v₂ B Γ Γ' t u h02 h10 h12 ht hu
+  obtain ⟨q₀, t₀, q₀', u₀, hq₀, hq₀', hun⟩ := composite_solvablePair_perStar_at hcut.2.2.2.2.2
+    hcut.2.1 hcut.2.2.1 hcut.2.2.2.1 hcut.2.2.2.2.1 hδ hv₀ hv₂
+  rw [hcut.2.1.shape.payload_eq hq₀ hq, hcut.2.2.2.1.shape.payload_eq hq₀' hq'] at hun
+  have hsc : ∃ σ : Nat → Term signature,
+      Term.subst σ (PMCuts.inScope δ.graph.vertexCount v₀ t) =
+        Term.subst σ (PMCuts.inScope δ.graph.vertexCount v₂ u) := by
+    obtain ⟨α, β, e⟩ := hun
+    refine ⟨fun z => if (ScopeCode.forFinDecode _ hn z).1 = v₀ then
+      α (ScopeCode.forFinDecode _ hn z).2 else β (ScopeCode.forFinDecode _ hn z).2, ?_⟩
+    rw [PMCuts.subst_inScope, PMCuts.subst_inScope]
+    refine ((Term.subst_congr_hasVar _ α fun y _ => ?_).trans e).trans
+      (Term.subst_congr_hasVar β _ fun y _ => ?_)
+    · show (if (ScopeCode.forFinDecode _ hn _).1 = v₀ then _ else _) = _
+      rw [ScopeCode.forFinDecode_encode]
+      exact ite_eq_left rfl
+    · show _ = (if (ScopeCode.forFinDecode _ hn _).1 = v₀ then _ else _)
+      rw [ScopeCode.forFinDecode_encode]
+      exact (ite_eq_right fun h => h02 h.symm).symm
+  rcases hfam k q t j q' u hq hq' hun with hlt' | hlu' | ⟨σ, hσ⟩ | ⟨σ, hσ⟩
+  · rcases pmUnified_of_linear ht' (hlt hlt') _ hu' (fun z hz hz' => hap z hz' hz) with
+      hno | ⟨θ₁, hθ₁, -⟩
+    · exact absurd (let ⟨σ, e⟩ := hsc; ⟨σ, e.symm⟩) hno
+    · exact principalFamily_of_pmPrincipal hcut hδ.2 hv₀ hv₁ hv₂ hcases hq hq'
+        (hθ₁.mono (fun _ hz => hz.symm) fun _ => eq_comm)
+  · rcases pmUnified_of_linear hu' (hlu hlu') _ ht' hap with hno | ⟨θ₁, hθ₁, -⟩
+    · exact absurd hsc hno
+    · exact principalFamily_of_pmPrincipal hcut hδ.2 hv₀ hv₁ hv₂ hcases hq hq' hθ₁
+  · exact principalFamily_of_pmPrincipal hcut hδ.2 hv₀ hv₁ hv₂ hcases hq hq'
+      (pmPrincipal_instanceSubst (S := S) (inScope_instance hn v₀ v₂ hσ) hap)
+  · exact principalFamily_of_pmPrincipal hcut hδ.2 hv₀ hv₁ hv₂ hcases hq hq'
+      ((pmPrincipal_instanceSubst (S := S) (inScope_instance hn v₂ v₀ hσ)
+        fun z hz hz' => hap z hz' hz).mono (fun _ hz => hz.symm) fun _ => eq_comm)
+
+end Family
+
+/-- **`Naturals.DirectWitnesses.instanceCutExecutions`, proved** (generated; ledger G3.PM, given
+S0.* and S1.wire; the review of #558, 7391521504, item 5):
+1. a linear side at a facing pair is one at every facing pair that unifies;
+2. `Naturals.DirectWitnesses.cut_exists_execution_of_principal`, at the principal solutions of
+   `Naturals.DirectWitnesses.principalFamily_of_facing`;
+3. at the owner's fixed typing, the two representatives at the typing `[A, B, C]` are per-star
+   arrows with a star, and R00's root relocations are relocations of a composite, as in #558's
+   `PMCuts.linearCutExecutions_holds`: a `CompositeExecution 1`.
+For every pair in the family, not for every pair: not the owner's `arrowQuotientExecutionsAt`. No
+`HMGU`. -/
+theorem instanceCutExecutions_holds : instanceCutExecutions := by
+  have hcut : ∀ (S : SortSignature) (κ : Nat → Option (CaseSort S.Base)) (a b c : Nat)
+      (B : CaseSort S.Base) (ρ₀ ρ₁ : SiteRelocation) (f g : RawConstellation signature),
+      PMCuts.CutOf κ a b c B ρ₀ ρ₁ f g → FacingLinearOrInstance f g →
+      ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E :=
+    fun _ _ _ _ _ _ _ _ _ _ h hfam =>
+      cut_exists_execution_of_principal h fun δ hδ => principalFamily_of_facing h hfam δ hδ
+  refine ⟨fun _ _ h k q t j q' u hq hq' _ => (h k q t j q' u hq hq').elim .inl
+    fun hu => .inr (.inl hu), hcut, fun S A B C f g hfam => ?_⟩
+  let κ : Nat → Option (CaseSort S.Base) := fun n => [A, B, C][n]?
+  have h0 : κ 0 = some A := rfl
+  have h1 : κ 1 = some B := rfl
+  have h2 : κ 2 = some C := rfl
+  have hf := ((arrowQuotientCaseArrow_typing_iff h0 h1).mpr f.2).1.toRcShaped
+  have hg := ((arrowQuotientCaseArrow_typing_iff h1 h2).mpr g.2).1.toRcShaped
+  obtain ⟨E, hE⟩ := hcut S κ 0 1 2 B _ _ f.1 g.1
+    ⟨h1, perStarArrow_of_rcShaped h0 hf, exists_occurs_of_rcShaped hf,
+      perStarArrow_of_rcShaped h1 hg, exists_occurs_of_rcShaped hg, compositeRelocations_root⟩ hfam
+  exact ⟨E, _, _, compositeRelocations_root, hE⟩
 
 end DirectWitnesses
 
