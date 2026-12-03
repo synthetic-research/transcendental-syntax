@@ -45,8 +45,9 @@ since. No Gate 0 definition, base target, existing statement or checker changes,
    (`map_form_readings`); at well-formed tables, each family's instance at a well-typed index
    reads well-typed unknowns (`WellFormed.cocycle_wellTyped` and its six companions), so every
    reading does (`WellFormed.readings_wellTyped`). *(V2)* `centralTables_noSilentZero_holds`.
-5. *Support for the calibration: the tables' modulus.* The two tests do not read it
-   (`validate_modulus`, `validateStrict_modulus`).
+5. *Support for the calibration: the tables' modulus.* The two tests, the generated forms and
+   the coordinates do not read it (`validate_modulus`, `validateStrict_modulus`,
+   `forms_modulus`, `coordinates_modulus`).
 6. *Support for the calibration: the affine device at the moduli `1` and `0`, and a constant on
    the empty scope.* At `m = 1` every congruence holds, every form is the zero form and every
    constraint is the true one on the empty scope (`eqMod_one`, `reduceTerms_one`, `normal_one`,
@@ -55,9 +56,11 @@ since. No Gate 0 definition, base target, existing statement or checker changes,
    congruence is an equality of integers (`eqMod_modulus_zero`), a constraint with a coordinate
    in its scope holds of nothing (`not_holds_modulus_zero`), and tables with a coordinate have
    no record, no admitted value and no member (`size_modulus_zero`,
-   `not_isRecord_modulus_zero`, `not_admitted_modulus_zero`, `no_member_modulus_zero`). A form
-   with no coordinate left has the constraint on the empty scope that lists the empty tuple, or
-   nothing, according to its constant (`constraint_of_terms_nil`).
+   `not_isRecord_modulus_zero`, `not_admitted_modulus_zero`, `no_member_modulus_zero`). A span
+   check that passes over the integers gives the zeros at every modulus
+   (`zeroAt_of_isZero_zero`, `zeroAt_of_spanCheck_zero`). A form with no coordinate left has the
+   constraint on the empty scope that lists the empty tuple, or nothing, according to its
+   constant (`constraint_of_terms_nil`).
 
 **Source contract.** As in `CaseTyped.CentralTables`: the review of #540 (review 6170157907),
 item 3, l. 9: "require a separate valid-table interface: declared sizes/ranges, valid
@@ -829,6 +832,15 @@ theorem validate_modulus (T : Tables) (m : Nat) :
 theorem validateStrict_modulus (T : Tables) (m : Nat) :
     validateStrict { T with modulus := m } = validateStrict T := rfl
 
+/-- **The generated forms do not read the modulus** (support; ledger L.encoding): the seven
+generators write integer coefficients, and the modulus enters with the constraints only. -/
+theorem forms_modulus (T : Tables) (m : Nat) : Tables.forms { T with modulus := m } = T.forms :=
+  rfl
+
+/-- **The coordinates do not read the modulus** (support; ledger L.encoding). -/
+theorem coordinates_modulus (T : Tables) (m : Nat) :
+    Tables.coordinates { T with modulus := m } = T.coordinates := rfl
+
 /-! ## 6. Support for the calibration: the affine device at the moduli `1` and `0`
 
 The review of #540, item 2: "Useful later regressions: nonzero constant on empty scope, composite
@@ -937,6 +949,40 @@ theorem no_member_modulus_zero {T : Tables} (h : T.modulus = 0) (hc : T.coordina
   have hpos : 0 < T.coordinates.length := List.length_pos_iff.mpr hc
   (constraintCompiler_emptyField_holds T.shape T.constraints 0 (T.arity_shape ▸ hpos)
     (size_modulus_zero h hpos)).2 o Φ
+
+/-- **A form that is the zero form over the integers is zero at every assignment, in every
+`Z/m`** (support; ledger L.encoding): at the modulus `0` nothing is reduced, so its value is the
+integer `0`. -/
+theorem zeroAt_of_isZero_zero {f : Form} (h : f.isZero 0 = true) (m : Nat) (a : Nat → Nat) :
+    f.ZeroAt m a := by
+  have h0 : f.eval a = 0 := (eqMod_modulus_zero _ _).mp (Form.zeroAt_of_isZero h a)
+  show EqMod m (f.eval a) 0
+  rw [h0]
+  exact EqMod.refl m 0
+
+/-- **A span checked over the integers gives the zeros at every modulus** (support; ledger
+L.encoding): when #540's check passes at the modulus `0`, each form of `G` is an integer
+combination of forms of `F`, so every assignment at which the forms of `F` are zero in `Z/m` is
+one at which the forms of `G` are, for every `m`. No division is made, so nothing is asked of
+`m`: `Z/m` is treated as no field. -/
+theorem zeroAt_of_spanCheck_zero {m : Nat} {a : Nat → Nat} {F G : List Form}
+    {certs : List (List (Int × Nat))} (h : Form.spanCheck 0 F G certs = true)
+    (hF : ∀ f ∈ F, f.ZeroAt m a) : ∀ g ∈ G, g.ZeroAt m a := by
+  intro g hg
+  obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hg
+  have hlt : j < G.length := by
+    refine Nat.lt_of_not_le fun hle => ?_
+    rw [List.getElem?_eq_none hle] at hj
+    exact nomatch hj
+  have hget : G.getD j Form.zero = g := by
+    rw [List.getD_eq_getElem?_getD, hj]
+    rfl
+  have hj' := List.all_eq_true.mp h j (List.mem_range.mpr hlt)
+  rw [hget] at hj'
+  refine ((Form.zeroAt_sub_iff m g _ a).mp (zeroAt_of_isZero_zero hj' m a)).trans
+    (Form.zeroAt_combine fun p hp => ?_)
+  obtain ⟨q, -, rfl⟩ := List.mem_map.mp hp
+  exact Form.zeroAt_getD hF q.2
 
 /-- **A form with no coordinate left: its constraint is on the empty scope, true or
 unsatisfiable according to its constant** (support; ledger L.encoding; the review of #540,
