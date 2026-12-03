@@ -6,18 +6,146 @@ import Experiments.CaseTyped.NegativeGuardProofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves statements of the statement-first
-specification `CaseTyped.ConstraintCompiler`, H8-15a's uniform compiler (#58 record 7342327667,
-ll. 7–13) with H8-15c's restriction and substitution (l. 31), in the specification's order. No
-Gate 0 definition, base target, existing module or checker changes, and no proof uses `HMGU`
-except that of `constraintCompiler_composition`, which takes it as its statement does.
+reconstruction in the main library. This module proves the twenty-one statements of the
+statement-first specification `CaseTyped.ConstraintCompiler`, H8-15a's uniform compiler (#58
+record 7342327667, ll. 7–13) with H8-15c's restriction and substitution (l. 31), each by its
+`_holds` theorem, in the specification's order. No Gate 0 definition, base target, existing module
+or checker changes, and no proof uses `HMGU` except that of `constraintCompiler_composition`,
+which takes it as its statement does. The fixtures are proved in
+`CaseTyped.ConstraintCompilerCalibration`.
 
 **Two things are kept apart,** as in the specification.
-- *The supplied encoding*: sections 1 to 4 are about lists, records and cylinders' values. They
-  do not mention the pole, a test or a behaviour.
-- *What the pole gives*: section 5 instantiates #520's `guardedBehaviour_members_iff_holds` and
-  `guardedBehaviour_classification_holds` at the compiled family. Nothing about `P_sh` is proved
-  again.
+- *The supplied encoding*: sections 1 to 3, 5, 6, 8 and most of 9 are about lists, records and
+  cylinders' values. They mention no test, no pole and no behaviour, and use no axiom of choice.
+- *What the pole gives*: section 4 instantiates #520's `guardedBehaviour_members_iff_holds` and
+  `guardedBehaviour_classification_holds` at the compiled family, read through exact admission.
+  The clauses on guarded behaviours of sections 7, 9 and 10 rest on it. Nothing about `P_sh` is
+  proved again.
+
+**What it proves,** in the specification's order.
+1. *The supplied encoding is exact* (`constraintCompiler_records_holds`). A comb's values are its
+   leaves (`isValue_combLeaf`, `exists_combLeaf_of_isValue`), distinct up to the reserved one
+   (`combLeaf_eq_iff`, `combLeaf_eq_combReserved_iff`). By induction on the bracketing, with the
+   coordinates numbered from any `n`: a record's value is a value, and every value is one
+   (`CombProduct.isValue_valueFrom`, `CombProduct.exists_valueFrom_of_isValue`); two records give
+   one value iff they hold the same leaves (`CombProduct.valueFrom_eq_iff`); the reserved values
+   (`CombProduct.hasReservedLeaf_valueFrom_iff`); and a cylinder of a partial record is
+   well-formed, over the sort, and holds a record's value iff they agree where it is defined
+   (`CombProduct.cylinderFrom_wellFormed`, `CombProduct.cylinderFrom_sort`,
+   `CombProduct.mem_cylinderFrom_valueFrom_iff`). The same at a `RecordShape`, the zero-coordinate
+   product included (`RecordShape.value_eq_iff`, `RecordShape.mem_cylinder_value_iff`, …).
+2. *Well-formedness* (`constraintCompiler_wellFormed_holds`), from `RecordShape.mem_compile_iff`.
+3. *Reserve coverage* (`constraintCompiler_coversReserves_holds`), by #520's
+   `coversReserves_of_reserveCylinders`.
+4. *Exact admission* (`constraintCompiler_admitted_iff_holds`). The reserve cylinders hold the
+   records with a reserved coordinate (`RecordShape.exists_mem_reserveCylinders_value_iff`, from
+   #520's exact union); on distinct coordinates a constraint's cylinders hold exactly the records,
+   with allowed values, that violate it (`RecordShape.exists_mem_constraintCylinders_value_iff`,
+   through `map_mem_tuplesBelow`, `lt_of_slotValue_of_mem_tuplesBelow` and
+   `eq_map_of_mem_tuplesBelow`, the last of which needs the coordinates distinct); the aliased
+   constraint holds of the same records (`LocalConstraint.alias_holds_iff`); and what a record's
+   value satisfies is read on the record (`RecordShape.satisfies_value_iff`).
+5. *The classification, through #520* (`constraintCompiler_classification_holds`): #520's
+   theorems at the compiled family; at the zero-coordinate product
+   `guardedBehaviour_classification_one`, from #520's raw-member theorem and IC4.
+6. *The size* (`constraintCompiler_size_holds`, `constraintCompiler_size_listed_holds`), from
+   `length_tuplesBelow` and `nodup_tuplesBelow`.
+7. *Aliasing* (`constraintCompiler_aliasing_holds`): `nodup_distinctCoordinates`,
+   `mem_distinctCoordinates`, `LocalConstraint.alias_holds_iff`, `LocalConstraint.alias_alias`
+   (through `LocalConstraint.alias_eq_self`) and `RecordShape.compile_map_alias`.
+8. *The edge cases* (`constraintCompiler_emptyRelation_holds`,
+   `constraintCompiler_emptyField_holds`, `constraintCompiler_zeroCoordinates_holds`,
+   `constraintCompiler_zeroCoordinates_false_holds`, `constraintCompiler_emptyScope_holds`), the
+   last through `RecordShape.constraintCylinders_of_scope_nil` and `RecordShape.compile_append`.
+9. *Restriction*: in place (`constraintCompiler_keep_holds`, through
+   `LocalConstraint.alias_keep` and `RecordShape.constraintCylinders_keep`), and to a fibre
+   (`constraintCompiler_fix_holds`, through `RecordShape.readsFrom_fixSource`).
+10. *Substitution* (`constraintCompiler_substitution_holds`,
+    `constraintCompiler_substitution_behaviours_holds`,
+    `constraintCompiler_substitution_comp_holds`): a pulled-back constraint holds of a record iff
+    the constraint holds of the record read through the map (`pullTuple_eq_some_map_iff`,
+    `LocalConstraint.pull_holds_iff`), a map of records keeps allowed values
+    (`RecordShape.ReadsFrom.allowed`), and pullbacks compose (`readThrough_composeSources`,
+    `pullScope_composeSources`, `pullTuple_composeSources`).
+11. *Encoding independence, two cases* (`constraintCompiler_sameAdmitted_holds`,
+    `constraintCompiler_permuteValues_holds`, through `LocalConstraint.permuteValues_holds_iff`).
+12. *Operational composition on admitted inputs* (`constraintCompiler_composition_holds`), by
+    #498's `CaseHom.toFun_comp`.
+
+**Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
+`CaseTyped.ConstraintCompiler`.
+- H8-15 (7342327667): §a, ll. 5–13: the fields, the constraints and the compiler (l. 7), the
+  admitted values (l. 9), the classification (l. 11), the size and aliasing (l. 13); §c, l. 31:
+  the pullback along a coordinate map, its exact preimage "at the level of closed codes and hence
+  rigid behaviours, not equality of raw guard lists", the "strict composition of restrictions on
+  record values", and the quotient "by equality on admitted inputs; toFun_comp gives congruence
+  (HMGU)".
+- H8-14 (7341973333), §b, l. 26: the fibres over a fixed `(e, a)`.
+- The correction (7343109274) and the blind reproduction (7343331874): H8-15a–c stand as hand
+  arguments, which this module replaces by proofs for part a and for the substitution of part c;
+  H8-15d's computations, with the one corrected count, 67 against 45 for all seven law families of
+  Fixture 2, are [computed] by the reproduction and are neither stated nor used here, and neither
+  is H8-15b.
+- The review of #513, points 5 and 7, and the review of #520, item 5, as quoted in the
+  specification.
+
+**What is not claimed.**
+- Anything about the pole beyond #520's theorems, which are used as stated.
+- Encoding independence beyond `constraintCompiler_sameAdmitted` and
+  `constraintCompiler_permuteValues`; minimality or deduplication of the compiled family.
+- An equality of guard lists under substitution or restriction to a fibre: the admitted values
+  correspond, and the behaviours up to `≃_c`.
+- A restricted category, the realisation of every map of admitted values, a native empty arrow, or
+  a compiler from guards to arrows: `constraintCompiler_composition_holds` is the congruence alone.
+- Anything about dependent or higher types, central extensions or 2-groupoids, H8-15b's law
+  families, or H8-15c's variable endpoints.
+
+**Choices made here,** where the specification leaves the proof open.
+- *The inductions on the bracketing* number the coordinates from any `n`, as #520's cylinders
+  are, and read the fields' sizes off `CombProduct.sizes` at the offset within the product
+  (`CombProduct.sizes_getD_left`, `CombProduct.sizes_getD_right`); the shape's statements are
+  the case `n = 0`.
+- *The zero-coordinate product* has no instance of #520's rigidity, whose shapes are
+  `CombProduct`s; its classification is proved from #520's raw-member theorem, the type `1`
+  having one value, and not from a general lemma on rigid families.
+- *That a constraint holds is decided* (`Decidable.byContradiction` on a list membership), and
+  whether a record's index is below a field's size is decided on numbers; so exact admission
+  uses no axiom of choice.
+- *No cylinder is pulled back*: substitution is proved on constraints and records, and the
+  discarding and merging that H8-15c describes on cylinders are done by the compiler's aliasing.
+- *Library lemmas that use `Classical.choice`* are avoided where a direct induction is short:
+  `List.getElem?_eraseIdx`, replaced by the private `getD_eraseIdx`, and `List.nodup_range`,
+  avoided in `nodup_tuplesBelow` by an induction on the first bound.
+
+**Choice.** Nine theorems use `Classical.choice`, each through #520's theorems on the pole, which
+use it, or through #498's `CaseHom`: `guardedBehaviour_classification_one`,
+`constraintCompiler_classification_holds`, `constraintCompiler_emptyRelation_holds`,
+`constraintCompiler_emptyField_holds`, `constraintCompiler_zeroCoordinates_holds`,
+`constraintCompiler_zeroCoordinates_false_holds`,
+`constraintCompiler_substitution_behaviours_holds`, `constraintCompiler_sameAdmitted_holds` and
+`constraintCompiler_composition_holds`. Every other declaration uses at most `propext` and
+`Quot.sound`: the encoding, well-formedness, reserve coverage, exact admission, the size,
+aliasing, the empty scope, both restrictions, the admitted values under substitution and its
+composition, and the permutation of a field's values.
+
+**Ledger** (plan §4). Scope: base. Generated here: the twenty-one `_holds` theorems, each with
+its statement's row, which is now proved (G1.rel, given S0.* and L.encoding;
+`constraintCompiler_composition_holds` G1.comp, given S0.*, S1.wire, L.hMGU and L.encoding).
+Support, proved: the lemmas on leaves, records, cylinders and the compiled family (S0.pres), on
+sizes and sorts (S0.sorts), on scopes, tuples, aliasing, pullbacks and permutations (L.encoding),
+and `guardedBehaviour_classification_one` (G1.rel). Supplied here: nothing.
+
+**Imports.** `CaseTyped.ConstraintCompiler`, for the statements and the supplied definitions, and
+through it `CaseTyped.ArrowCategory` (`CaseHom.toFun_comp`); `CaseTyped.NegativeGuardProofs`, for
+#520's theorems (`guardedBehaviour_members_iff_holds`, `guardedBehaviour_classification_holds`,
+`guardedBehaviour_closedPoint_iff`, `familyCovers_guards_iff`, `wellSortedFamily_guards`,
+`coversReserves_of_reserveCylinders`, `CombProduct.hasReservedLeaf_iff_mem_reserveCylinders`,
+`CombProduct.reserveCylinders_wellFormed`, `CombProduct.reserveCylinders_sort`, the all-wildcard
+cylinder's lemmas, `Cylinder.mem_prod_pairTerm_iff`, `exists_instanceSet_gen`), and through it
+`CaseTyped.PointBiorthogonals` (`equivC_point_iff`, `eq_unitTerm_of_isValue_one`, `pairTerm_inj`,
+`instanceSet_value_iff`), `CaseTyped.ErasureInvariance` (`equivC_of_erasedEquivalent`) and
+`CaseTyped.Roles` (`typed_point`). No calibration module is imported;
+`CaseTyped.ConstraintCompilerCalibration` imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

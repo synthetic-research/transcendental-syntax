@@ -12,8 +12,10 @@ item 5): from finite fields and finite local constraints, a finite family of cyl
 cylinder for each field and one cylinder for each forbidden local assignment; with H8-15c's
 restriction and substitution along a map of records (l. 31). It is specified as Gate 0 (#474), D-5
 (#493), P3 (#506) and the negative-guard calibration (#513) were: every result and every fixture is
-a `def … : Prop`, stated here for review before any proof. Nothing here is proved, no Gate 0
-definition, base target or existing module changes, and `CaseTyped.NegativeGuards` is not edited.
+a `def … : Prop`, stated here before any proof, and since **proved**, each by its `_holds` theorem:
+the statements in `CaseTyped.ConstraintCompilerProofs`, and the fixtures in
+`CaseTyped.ConstraintCompilerCalibration`. Nothing is proved in this module, no Gate 0 definition,
+base target or existing module changes, and `CaseTyped.NegativeGuards` is not edited.
 
 **Two things are kept apart.**
 - *What is supplied*, by this module: the fields, their values, the comb encoding with its reserved
@@ -101,7 +103,7 @@ each by its `_holds` theorem, in `CaseTyped.ConstraintCompilerProofs`.
     values, equality on the admitted inputs is a congruence for composition by execution, under
     `HMGU`.
 
-**The fixtures,** in `Fixtures`, each a `Prop`, proved in no module yet:
+**The fixtures,** in `Fixtures`, each a `Prop`, proved in `CaseTyped.ConstraintCompilerCalibration`:
 `fixtureCompiledC2`, #513's C2 family as the compiled family of the one constraint `e·a = 0` on
 `c2Shape`, equal as lists; `fixtureCompiledC2Fibres`, #513's fibres as the restrictions of that
 system to a fixed `(e, a)`, the empty one being the false constraint on the empty scope;
@@ -148,9 +150,13 @@ every value without a reserved leaf satisfies the constraint; `fixtureEmptyRelat
   and the interaction-derived classification; investigate encoding independence."
 
 **What is not claimed.**
-- Any proof: the statements and the fixtures are stated here only.
+- Any proof in this module: the statements are proved in `CaseTyped.ConstraintCompilerProofs`, and
+  the fixtures in `CaseTyped.ConstraintCompilerCalibration`.
 - Encoding independence, beyond the two stated cases: nothing says that the classification is
-  independent of the comb encoding, of the reserved leaf's place, or of the bracketing.
+  independent of the comb encoding or of the reserved leaf's place. Of the bracketing and of the
+  order of the fields, there is only what `constraintCompiler_substitution` gives along the
+  identity or a permutation of the coordinates: corresponding admitted values and
+  `≃_c`-classes, at two different sorts.
 - Anything about dependent or higher types, central extensions, 2-groupoids or weak names. The
   compiler is an external function on finite lists, not a type former of R_c⁺, and a record is a
   value of a product of sums.
@@ -196,15 +202,20 @@ and `CaseHom.toFun`. No other declaration of this module does.
 
 **Ledger** (plan §4). Scope: base. Supplied here: the fields, shapes and their values (S0.sorts,
 S0.pres), the constraints and their operations (L.encoding), and the compiler (S0.pres).
-Generated here, each stated, none proved (lean target), none a target row, since in the base scope
-target rows stand only in `CaseTyped.Targets`: the statements (G1.rel, given S0.* and L.encoding;
-`constraintCompiler_composition` G1.comp, given S0.*, S1.wire, L.hMGU and L.encoding). Calibration:
-the fixtures (G1.rel, given S0.* and L.encoding) and their data (S0.sorts, L.encoding, G1.rel).
+Generated here, each stated here and proved in `CaseTyped.ConstraintCompilerProofs` (lean proved),
+none a target row, since in the base scope target rows stand only in `CaseTyped.Targets`: the
+statements (G1.rel, given S0.* and L.encoding; `constraintCompiler_composition` G1.comp, given
+S0.*, S1.wire, L.hMGU and L.encoding). Calibration: the fixtures (G1.rel, given S0.* and
+L.encoding), proved in `CaseTyped.ConstraintCompilerCalibration`, and their data (S0.sorts,
+S0.pres, L.encoding; lean target, as #513's fixture data).
 
 **Imports.** `CaseTyped.NegativeGuards`, for cylinders, right combs and their products, the
 reserve cylinders, the guarded behaviour, `GuardAdmitted`, `CoversReserves` and the C2 data;
 `CaseTyped.ArrowCategory`, for `constraintCompiler_composition` alone (`CaseHom`, `CaseHom.comp`,
-`CaseHom.toFun`, `ValueSet`, and `HMGU` through `CaseTyped.Execution`). No calibration module.
+`CaseHom.toFun`, `ValueSet`, and `HMGU` through `CaseTyped.Execution`). No proof module and no
+calibration module: `CaseTyped.ConstraintCompilerProofs` proves the statements, importing this
+module with `CaseTyped.NegativeGuardProofs`, and `CaseTyped.ConstraintCompilerCalibration` the
+fixtures.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -924,11 +935,12 @@ def c2Record : RecordShape := .fields c2Shape
 than `(1, 1)`. -/
 def c2Constraint : LocalConstraint := ⟨[0, 1], [[0, 0], [0, 1], [1, 0]]⟩
 
-/-- **#513's C2 family, compiled** (calibration, stated; ledger G1.rel, given S0.* and L.encoding;
-#58 record 7341973333, H8-14b, ll. 23–25: "Generate exactly four guards"): the compiled family of
-the one constraint `e·a = 0` on `c2Shape` is `c2Cylinders`, the three reserve cylinders and
-`(1, 1, x)`, *equal as lists*, in that order; so its guards are `c2Guards`, and the satisfying
-values are #513's six admitted triples. -/
+/-- **#513's C2 family, compiled** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureCompiledC2_holds`; ledger G1.rel, given
+S0.* and L.encoding; #58 record 7341973333, H8-14b, ll. 23–25: "Generate exactly four guards"): the
+compiled family of the one constraint `e·a = 0` on `c2Shape` is `c2Cylinders`, the three reserve
+cylinders and `(1, 1, x)`, *equal as lists*, in that order; so its guards are `c2Guards`, and the
+satisfying values are #513's six admitted triples. -/
 def fixtureCompiledC2 : Prop :=
   c2Constraint.WellScoped c2Record ∧
   c2Record.compile [c2Constraint] = c2Cylinders ∧
@@ -947,10 +959,11 @@ def c2PairRecord : RecordShape := .fields (.prod (.comb 2) (.comb 2))
 def c2FibreConstraint (e a : Nat) : LocalConstraint :=
   (c2Constraint.pull (fixSource 0 e)).pull (fixSource 0 a)
 
-/-- **#513's fibres, as restrictions** (calibration, stated; ledger G1.rel, given S0.* and
-L.encoding; #58 record 7341973333, H8-14b, l. 26: "Fixing (e,a) gives lift behaviour on D with
-reserve test (j); if e=a=1 also a wildcard guard at D (rejects all points)"): fixing `e` and `a`
-in the C2 system leaves a constraint on the empty scope over the one field `z`,
+/-- **#513's fibres, as restrictions** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureCompiledC2Fibres_holds`; ledger G1.rel,
+given S0.* and L.encoding; #58 record 7341973333, H8-14b, l. 26: "Fixing (e,a) gives lift behaviour
+on D with reserve test (j); if e=a=1 also a wildcard guard at D (rejects all points)"): fixing `e`
+and `a` in the C2 system leaves a constraint on the empty scope over the one field `z`,
 - true at `(0, 0)`, `(0, 1)` and `(1, 0)`, where the compiled family is `[(j)]`;
 - false at `(1, 1)`, where it is `[(j), (x)]`, the wildcard guard being the false constraint's;
 
@@ -978,7 +991,8 @@ coordinate it enumerates assignments that give one coordinate two values. -/
 def unaliasedFamily (S : RecordShape) (cs : List LocalConstraint) : List Cylinder :=
   S.reserveCylinders ++ cs.flatMap fun c => S.constraintCylinders c
 
-/-- **Enumerating before aliasing gives a wrong family** (calibration, stated; ledger G1.rel, given
+/-- **Enumerating before aliasing gives a wrong family** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureAliasing_holds`; ledger G1.rel, given
 S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 13: "identify aliases BEFORE enumerating
 forbidden assignments"): on the one field `D`, the constraint `x = x` on two slots
 - aliases to the constraint on one slot that lists `0` and `1`, and compiles to the reserve
@@ -997,10 +1011,11 @@ def fixtureAliasing : Prop :=
   ∀ v, ¬ GuardAdmitted c2Field
     ((unaliasedFamily c2FibreRecord [selfEquality]).map Cylinder.guard) v
 
-/-- **An empty allowed relation on one field** (calibration, stated; ledger G1.rel, given S0.* and
-L.encoding; the review of #520, item 5, "allow empty allowed sets"): on the one field `D`, the
-constraint on the coordinate `0` that lists nothing compiles to `[(j), (0), (1)]`, *as lists*;
-nothing is admitted, and at every site the guarded behaviour has no member. -/
+/-- **An empty allowed relation on one field** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureEmptyRelation_holds`; ledger G1.rel,
+given S0.* and L.encoding; the review of #520, item 5, "allow empty allowed sets"): on the one field
+`D`, the constraint on the coordinate `0` that lists nothing compiles to `[(j), (0), (1)]`, *as
+lists*; nothing is admitted, and at every site the guarded behaviour has no member. -/
 def fixtureEmptyRelation : Prop :=
   c2FibreRecord.compile [⟨[0], []⟩] =
     [c2FibreReserve, .fixed c2Field c2Zero, .fixed c2Field c2One] ∧
@@ -1013,11 +1028,12 @@ l. 7, "Empty A_i is allowed (D_i=1, its sole value reserved)"): `1 × D`, the fi
 -/
 def emptyFieldRecord : RecordShape := .fields (.prod (.comb 0) (.comb 2))
 
-/-- **A field with no allowed value** (calibration, stated; ledger G1.rel, given S0.* and
-L.encoding; H8-15a, l. 7): at `1 × D`, whose first field has no allowed value, the compiled family
-of no constraint is the two reserve cylinders `(⋆, x)` and `(x, j)`; the first covers every value,
-so nothing is admitted, and at every site the guarded behaviour has no member, although the sort
-is inhabited. -/
+/-- **A field with no allowed value** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureEmptyField_holds`; ledger G1.rel, given
+S0.* and L.encoding; H8-15a, l. 7): at `1 × D`, whose first field has no allowed value, the compiled
+family of no constraint is the two reserve cylinders `(⋆, x)` and `(x, j)`; the first covers every
+value, so nothing is admitted, and at every site the guarded behaviour has no member, although the
+sort is inhabited. -/
 def fixtureEmptyField : Prop :=
   emptyFieldRecord.sizes = [0, 2] ∧
   emptyFieldRecord.compile [] =
@@ -1031,11 +1047,11 @@ def fixtureEmptyField : Prop :=
 value `0`. -/
 def zeroOnly : LocalConstraint := ⟨[0], [[0]]⟩
 
-/-- **The zero-coordinate product, as the fibres of a one-field system** (calibration, stated;
-ledger G1.rel, given S0.* and L.encoding; H8-15a, l. 7, "empty product is unit … Empty scope with
-false constraint generates the all-wildcard guard"; the review of #513, point 5): fixing the one
-field of the system `x = 0` leaves the zero-coordinate product with a constraint on the empty
-scope,
+/-- **The zero-coordinate product, as the fibres of a one-field system** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureZeroCoordinates_holds`; ledger G1.rel,
+given S0.* and L.encoding; H8-15a, l. 7, "empty product is unit … Empty scope with false constraint
+generates the all-wildcard guard"; the review of #513, point 5): fixing the one field of the system
+`x = 0` leaves the zero-coordinate product with a constraint on the empty scope,
 - true at `x = 0`: the compiled family is empty, `⋆` is the one admitted value, `[−o(⋆)]` is a
   member at every site, and every member is `≃_c` to it;
 - false at `x = 1`: the compiled family is the one variable of sort `1`, nothing is admitted, and
@@ -1062,7 +1078,8 @@ def fixtureZeroCoordinates : Prop :=
 `overlapShape`, each field with the one allowed value `inl ⋆`. -/
 def overlapRecord : RecordShape := .fields overlapShape
 
-/-- **A constraint on the empty scope, true and false** (calibration, stated; ledger G1.rel, given
+/-- **A constraint on the empty scope, true and false** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureEmptyScope_holds`; ledger G1.rel, given
 S0.* and L.encoding; H8-15a, l. 7; the review of #520, item 5, "handle false empty-scope
 constraints"): at `(1 + 1) × (1 + 1)`,
 - the true constraint on the empty scope adds no cylinder: the compiled family is the two reserve
@@ -1082,14 +1099,15 @@ def fixtureEmptyScope : Prop :=
 coordinates"): the map of records from `(x, z)` to `(e, a, z)` whose `e` and `a` both read `x`. -/
 def c2Diagonal : Nat → FieldSource := fun j => if j < 2 then .coord 0 else .coord 1
 
-/-- **A substitution that identifies two coordinates** (calibration, stated; ledger G1.rel, given
+/-- **A substitution that identifies two coordinates** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureDiagonal_holds`; ledger G1.rel, given
 S0.* and L.encoding; #58 record 7342327667, H8-15c, l. 31: "incompatible assignments to aliased
 coordinates … yield empty preimage (discard guard); otherwise merge agreeing assignments"): the C2
-constraint `e·a = 0` pulled back along the diagonal `e = a` is, as written, the same relation on
-two slots of the coordinate `x`. Aliasing discards `(0, 1)` and `(1, 0)`, which disagree at the
-two slots, and merges `(0, 0)`: the constraint `x = 0`. The compiled family is the two reserve
-cylinders and `(1, y)`, the merged forbidden pair `(1, 1)`, *as lists*; and the value of `(x, z)`
-is admitted iff `x = 0` and `z` is an allowed value. -/
+constraint `e·a = 0` pulled back along the diagonal `e = a` is, as written, the same relation on two
+slots of the coordinate `x`. Aliasing discards `(0, 1)` and `(1, 0)`, which disagree at the two
+slots, and merges `(0, 0)`: the constraint `x = 0`. The compiled family is the two reserve cylinders
+and `(1, y)`, the merged forbidden pair `(1, 1)`, *as lists*; and the value of `(x, z)` is admitted
+iff `x = 0` and `z` is an allowed value. -/
 def fixtureDiagonal : Prop :=
   c2Record.ReadsFrom c2PairRecord c2Diagonal ∧
   c2Constraint.pull c2Diagonal = ⟨[0, 0], [[0, 0], [0, 1], [1, 0]]⟩ ∧
