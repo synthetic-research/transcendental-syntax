@@ -1,3 +1,4 @@
+import Experiments.CaseTyped.ConstantArrowsAt
 import Experiments.CaseTyped.Coproducts
 import Experiments.CaseTyped.ContextualCongruence
 
@@ -7,11 +8,13 @@ import Experiments.CaseTyped.ContextualCongruence
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module is a statement-first specification, as
-`CaseTyped.ContextualCongruence` is: one definition, and every target and fixture as a
-`def … : Prop`, stated before any proof. It follows the review of #529 (the terminal object and
-binary coproducts of the case-defined arrows, up to `≃_c`), in its items 7, 1 and 9. The proofs
-are in `CaseTyped.CoproductContextProofs` ((a), (b), (c) and the unit at members), the fixture's in
-`CaseTyped.CoproductContextCalibration`, and the absence of an initial object in
+`CaseTyped.ContextualCongruence` is: every target and fixture as a `def … : Prop`, stated before
+any proof. Its one other definition, the constant arrow `constArrow`, is
+`CaseTyped.ConstantArrowsAt`'s since the helpers' consolidation (the review of #548, 6173764333,
+item 6), under its name, and this module imports it. It follows the review of #529 (the terminal
+object and binary coproducts of the case-defined arrows, up to `≃_c`), in its items 7, 1 and 9.
+The proofs are in `CaseTyped.CoproductContextProofs` ((a), (b), (c) and the unit at members), the
+fixture's in `CaseTyped.CoproductContextCalibration`, and the absence of an initial object in
 `CaseTyped.NoInitialObject`; each docstring names its statement's proof.
 
 **The question.** Two relations on per-star arrows are in the library, and they differ.
@@ -151,7 +154,7 @@ this.
   its two composites, beside T3's `GuardSeparatedAt`, whose pattern is an anti-unifier.
 - *The constant arrow is one generic star*, `constArrow v = [+(0)(x), −(1)(v)]`, as IK writes
   `const a`. The ground split of a constant function (`caseArrow_groundSplit_values`) is `≃_c` to
-  it.
+  it. It is defined in `CaseTyped.ConstantArrowsAt`, with its laws over any sort signature.
 - *No `IsInitial` is added* to `LocalisedStellar.CategoryData`. The absence is stated directly:
   P3's `IsInitialType`, written out at the generated types, and the dual of `IsTerminal`, written
   out on `CaseHom`.
@@ -160,13 +163,14 @@ this.
 **Choice.** `SelectedCompositeExecution` and `ContextEquiv` depend on `Classical.choice` in the
 library, so every statement here that mentions one of them does: (b) and its converse, (c) with
 its two companions, the four fixture statements, `copairEtaNotContextual` and
-`copairMediatorNotUnique`. The definition `constArrow` and the statements `copairSameHitting`,
-`unitUniquenessMembers`, `constArrowsApart`, `noInitialGeneratedType` and `noInitialCaseHom` depend
-on `propext` and `Quot.sound` at most.
+`copairMediatorNotUnique`. The statements `copairSameHitting`, `unitUniquenessMembers`,
+`constArrowsApart`, `noInitialGeneratedType` and `noInitialCaseHom` depend on `propext` and
+`Quot.sound` at most.
 
-**Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: `constArrow` (S0.sequent).
-Generated here, each stated here and proved in the module that its docstring names, none a target
-row, since in the base scope target rows stand only in `CaseTyped.Targets`:
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: nothing; `constArrow`'s row
+(S0.sequent) stays, with `CaseTyped.ConstantArrowsAt`, its module since the helpers'
+consolidation. Generated here, each stated here and proved in the module that its docstring names,
+none a target row, since in the base scope target rows stand only in `CaseTyped.Targets`:
 - `copairSameHitting` (G1.comp, given S0.* and S1.syntax);
 - `copairContextEquiv` and `copairContextEquivReflects` (G1.comp, given S0.*, S1.syntax, S1.wire
   and L.hMGU);
@@ -180,9 +184,10 @@ given S0.*, S1.syntax and S1.wire); `fixtureGenericRestrictions_separated`,
 `fixtureGenericRestrictions_exist`, `copairEtaNotContextual` and `copairMediatorNotUnique`
 (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU).
 
-**Imports.** `CaseTyped.Coproducts`, for the copairing and the injections (`CopairOf`, `injArrow`);
-through it `CaseTyped.TerminalObject` (`toUnitArrow`), `CaseTyped.ArrowCategory` (`arrowTyping`,
-`CaseHom`) and `CaseTyped.HubChains` (`twoRayStar`). `CaseTyped.ContextualCongruence`, for #526's
+**Imports.** `CaseTyped.ConstantArrowsAt`, for the constant arrow `constArrow`.
+`CaseTyped.Coproducts`, for the copairing and the injections (`CopairOf`, `injArrow`); through it
+`CaseTyped.TerminalObject` (`toUnitArrow`) and `CaseTyped.ArrowCategory` (`arrowTyping`,
+`CaseHom`). `CaseTyped.ContextualCongruence`, for #526's
 definitions; through it `CaseTyped.CutDischarge` (`SelectedCompositeExecution`) and
 `CaseTyped.Exactness` (`genericCtx`). No proof or calibration module of this step.
 -/
@@ -520,13 +525,6 @@ def unitUniquenessMembers : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a u : Nat)
     (A : CaseSort genSignature.Base), κ a = some A → κ u = some .one →
     ∀ f, arrowSequent κ a u f → EquivC (arrowLocation κ a u) f toUnitArrow
-
-/-- **The constant arrow at `v`**, `[+(0)(x), −(1)(v)]` (support; ledger S0.sequent; IK report
-l. 335, "const a"): one generic star, whose guard is a variable and whose output is the term `v`.
-For a closed value `v` of `B` it is a case-defined arrow `A → B` at every generated type `A`, its
-variable taking the sort of the input, as for `toUnitArrow`, which is `constArrow unitTerm`. -/
-def constArrow (v : Term signature) : RawConstellation signature :=
-  twoRayStar (rootSite 0) X (rootSite 1) v
 
 /-- **The two constant arrows into `2` are case-defined and not `≃_c`** (generated, proved in
 `CaseTyped.NoInitialObject`: `constArrowsApart_holds`; ledger G1.comp, given S0.*; the review of

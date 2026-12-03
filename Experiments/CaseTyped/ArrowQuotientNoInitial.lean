@@ -46,10 +46,10 @@ Gate 0 notes (reports/IK-final-report.md, reports/VIK-final-report.md). The revi
 - *A terminal object, products or coproducts over `S`*: the next step, on the owner.
 
 **Choices made here.**
-- *A module of its own.* `CaseTyped.ConstantArrowsAt` rests on `CaseTyped.CoproductContexts`, for
-  `constArrow`, and through it on `CaseTyped.ArrowCategory`. So this proof cannot be in
-  `CaseTyped.ArrowQuotientProofs`, which is below `CaseTyped.ArrowCategory`: since the switch-over
-  `CaseTyped.ArrowCategory` imports it, and defines its category from it.
+- *A module of its own.* Until the helpers' consolidation `CaseTyped.ConstantArrowsAt` rested on
+  `CaseTyped.CoproductContexts`, for `constArrow`, and through it on `CaseTyped.ArrowCategory`, so
+  this proof could not be in `CaseTyped.ArrowQuotientProofs`, which `CaseTyped.ArrowCategory`
+  imports. `CaseTyped.ConstantArrowsAt` now owns `constArrow` and rests on neither.
 - *`no_initial` is derived from `noInitialType_at`*, the statement on representatives, to show
   that the two forms agree; it also follows from `exists_ne_two` at once.
 

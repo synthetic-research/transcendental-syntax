@@ -1,6 +1,7 @@
 import Experiments.CaseTyped.ArrowCategory
 import Experiments.CaseTyped.ArrowQuotientNoInitial
 import Experiments.CaseTyped.ArrowQuotientProofs
+import Experiments.CaseTyped.CoproductContexts
 
 /-!
 # R_c⁺: #498's category of case-defined arrows is the quotient owner's instance, by `rfl`
@@ -110,8 +111,8 @@ nothing.
 
 **Imports.** `CaseTyped.ArrowCategory`, for #498's declarations; `CaseTyped.ArrowQuotientProofs`,
 for the owner's `arrowQuotientCategory`, and through it `CaseTyped.ArrowQuotient` (the owner's
-definitions); `CaseTyped.ArrowQuotientNoInitial`, for `arrowQuotientNoInitial_holds`,
-and through it `CaseTyped.CoproductContexts` (`CoproductContexts.noInitialCaseHom`). No module of
+definitions); `CaseTyped.ArrowQuotientNoInitial`, for `arrowQuotientNoInitial_holds`;
+`CaseTyped.CoproductContexts`, for the statement `CoproductContexts.noInitialCaseHom`. No module of
 an extension, and no calibration module.
 -/
 
