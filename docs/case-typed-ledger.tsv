@@ -5976,8 +5976,8 @@ CaseTyped.CaseArrowContexts.caseArrowEtaTagConfinement	Experiments.CaseTyped.Cas
 CaseTyped.CaseArrowContexts.caseArrowTagDichotomy	Experiments.CaseTyped.CaseArrowContexts	base	generated	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
 CaseTyped.CaseArrowContexts.copairContextAdequacy	Experiments.CaseTyped.CaseArrowContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	target
 CaseTyped.CaseArrowContexts.copairContextTotality	Experiments.CaseTyped.CaseArrowContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	target
-CaseTyped.CaseArrowContexts.fixtureConstantSplitEta	Experiments.CaseTyped.CaseArrowContexts	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	target
-CaseTyped.CaseArrowContexts.fixtureTwiceCriterion	Experiments.CaseTyped.CaseArrowContexts	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	target
+CaseTyped.CaseArrowContexts.fixtureConstantSplitEta	Experiments.CaseTyped.CaseArrowContexts	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseArrowContexts.fixtureTwiceCriterion	Experiments.CaseTyped.CaseArrowContexts	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
 CaseTyped.CaseArrowContexts.noTerminalCaseArrow	Experiments.CaseTyped.CaseArrowContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	proved
 CaseTyped.CaseArrowContexts.noUniversalCaseArrowFromTwo	Experiments.CaseTyped.CaseArrowContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	proved
 CaseTyped.CaseArrowContexts.unitTerminalOnlyUpToEquivC	Experiments.CaseTyped.CaseArrowContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	proved
@@ -5994,6 +5994,13 @@ CaseTyped.CaseArrowContexts.not_universal_of_symm_trans	Experiments.CaseTyped.Ca
 CaseTyped.CaseArrowContexts.oneTotalStar_of_not_tagConfined	Experiments.CaseTyped.CaseArrowContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CaseArrowContexts.starRelates_of_varGuard	Experiments.CaseTyped.CaseArrowContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CaseArrowContexts.unitTerminalOnlyUpToEquivC_holds	Experiments.CaseTyped.CaseArrowContextProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseArrowContexts.fixtureConstantSplitEta_holds	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseArrowContexts.fixtureTwiceCriterion_holds	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseArrowContexts.not_tagConfined_constArrow	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseArrowContexts.perStarArrow_twice	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseArrowContexts.starRelates_constArrow	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseArrowContexts.starRelates_twice_iff	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseArrowContexts.tagConfined_groundSplit_two	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CombProduct.hasReservedLeaf_iff_mem_reserveCylinders	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
