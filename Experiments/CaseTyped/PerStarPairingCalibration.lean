@@ -270,12 +270,6 @@ end Rows
 
 /-! ## Counting occurrences through an injective key onto a listed set -/
 
-private theorem exists_one_of_keys {α β : Type} {fw : α → β} (hinj : Function.Injective fw)
-    (hsurj : Function.Surjective fw) {b₀ : β} (hall : ∀ b, b = b₀) :
-    ∃ a₀, fw a₀ = b₀ ∧ ∀ a, a = a₀ := by
-  obtain ⟨a₀, h₀⟩ := hsurj b₀
-  exact ⟨a₀, h₀, fun a => hinj ((hall (fw a)).trans h₀.symm)⟩
-
 private theorem exists_two_of_keys {α β : Type} {fw : α → β} (hinj : Function.Injective fw)
     (hsurj : Function.Surjective fw) {b₀ b₁ : β} (hne : b₀ ≠ b₁) (hall : ∀ b, b = b₀ ∨ b = b₁) :
     ∃ a₀ a₁, fw a₀ = b₀ ∧ fw a₁ = b₁ ∧ a₀ ≠ a₁ ∧ ∀ a, a = a₀ ∨ a = a₁ := by
