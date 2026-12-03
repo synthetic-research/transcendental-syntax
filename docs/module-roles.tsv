@@ -567,6 +567,7 @@ Experiments.CaseTyped.CoproductJointContexts	X
 Experiments.CaseTyped.CoproductJointContextProofs	X
 Experiments.CaseTyped.CoproductEta	X
 Experiments.CaseTyped.CoproductEtaProofs	X
+Experiments.CaseTyped.PairingContextLaws	X
 Experiments.CaseTyped.CoproductJointContextCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
