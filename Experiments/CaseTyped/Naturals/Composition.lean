@@ -53,7 +53,9 @@ TFb's Lemma A, DT's §1.10 and VDT's repair R6. The reviews of #509 (issuecommen
   is built. Conservativity (`CaseTyped.Naturals.Conservativity`) is about verdicts, `≃_c` and
   arrows, not about a functor. The category is built from these laws, under `HMGU`, in
   `CaseTyped.Naturals.Category` (P3's fourth proof wave), with its comparison with PM; no embedding
-  of `M_c^gen` and no functor is constructed there either.
+  of `M_c^gen` and no functor is constructed there either. The embedding is
+  `CaseTyped.Naturals.GeneratedEmbedding`'s, a fully faithful transfer from the generated types'
+  category to the category at N; no equivalence of categories is constructed.
 - *The laws up to `~ps`*, IK's wording: only `≃_c` is claimed, as in the base.
 - *Composition beyond the case-defined arrows.* The base's general forms for per-star arrows
   (`composite_perStarArrows_at`), for R_c-shaped members with a functional first factor

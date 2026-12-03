@@ -79,7 +79,8 @@ ll. 78–79 (K2 and PM), §1.5, ll. 299–304 (Theorem K2) and l. 307 ("Not full
   of N's signature, the linear patterns and the regime stay supplied.
 - *Universal properties in PM*: products, coproducts, a terminal object, exponentials
   (`pmExponentials`, `pmEvaluationMisses`), a natural-number object, formation, recursion.
-- *An embedding of the generated types' category*, or one quotient owner over a sort signature.
+- *An embedding of the generated types' category*, or one quotient owner over a sort signature:
+  they are `CaseTyped.Naturals.GeneratedEmbedding`'s and `CaseTyped.ArrowQuotient`'s.
 
 **Choices made here.**
 - *The presentation of the identity is one generic cell*, the base's generic point
