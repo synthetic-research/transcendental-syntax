@@ -41,11 +41,14 @@ imports this module.
   (`calIdRow`), then composed, by selected composition, with the guard `[+i(pair(y, y)), −o(⋆)]`
   (`calDiagGuard`) after the generic point `[+i(⋆), −o(x)]` (`calPoint`). For `F` every such
   composite has exactly one occurrence and is a member of `⊢ 1^⊥, 1`; for `F′` every such
-  composite has exactly two occurrences, whose guards unify, and fails every test. The three
-  executions exist under `HMGU` (`exists_calDiagonalContext`).
+  composite has exactly two occurrences with one guard, `+(0)(⋆)` literally, and fails every
+  test. The three executions exist under `HMGU` (`exists_calDiagonalContext`).
 - *The context reads the diagonal* (`calDiagonalContext`): for any per-star `F : 2 → 2` with a
   star, the occurrences of every such composite are keyed, injectively, by the stars of `F` that
-  relate some value to itself, each relating `⋆` to `⋆` only. The two cases are its instances.
+  relate some value to itself, each relating `⋆` to `⋆` only, and every guard of the composite
+  is `⋆`, literally. The two cases are its instances. The guards are read through
+  `composite_guard_of_closedGuards`: a composite by execution keeps a closed guard of its first
+  factor, and the generic point's guard is `⋆`.
 - *Tables typed row by row* (`rayTyped_row`, `perStarArrow_rowTable`, `starJointRel_row_iff`,
   `starJointRel_idRow_iff`, `starAt_rowTable`, `rowTable_single_eq_some`,
   `starJointRel_constRow_iff`, `pairStarRel_closedRows_iff`, `pairStarRel_closedRow_idRow_iff`,
@@ -81,8 +84,8 @@ imports this module.
 - A congruence of any contextual equivalence for pairing, an invariant on joint patterns, or the
   abstract model's class counts: `calDiagonalContext` is about one context.
 - A product among relational members, or any universal property outside the case-defined arrows.
-- The composites' literal guards: "two occurrences with one guard" is stated as two occurrences
-  whose guards unify, each relating `⋆` to `⋆` only.
+- The literal form of the pairings' stars, or of the composites' beyond their guards: the
+  pairings' two occurrences at `inl ⋆` are stated with unifiable guards, not with their guards.
 - Anything about empty factors: `CaseTyped.ProductPairing`'s `not_pairingExecution_of_empty` and
   `selectedPairingExecution_eq_empty` are general theorems, and need no fixture.
 
@@ -103,8 +106,9 @@ imports this module.
 
 **Choice.** `Classical.choice` is used by every theorem that mentions an execution, through
 `ProdOf`, `PairingExecution`, `SelectedCompositeExecution` and the keyed correspondences:
-`calPairing_duplicatedStar`, `calPairing_overlappingBranches`, `calDiagonalContext`,
-`calPairing_illSplit`, `exists_calDiagonalContext` and `calPairing_diagonalContext`. The tables,
+`calPairing_duplicatedStar`, `calPairing_overlappingBranches`, `composite_guard_of_closedGuards`,
+`calDiagonalContext`, `calPairing_illSplit`, `exists_calDiagonalContext` and
+`calPairing_diagonalContext`. The tables,
 their typing and their stars' tuples, `pairStarRel_closedRows_iff`,
 `pairStarRel_closedRow_idRow_iff`, `pairStarRel_idRows_iff` and `exists_unifiable_guards` use
 none.
@@ -114,15 +118,16 @@ five operands' `_perStarArrow` theorems (G1.comp, given S0.*), and the fixtures
 `calPairing_duplicatedStar`, `calPairing_overlappingBranches`, `calPairing_illSplit`,
 `calDiagonalContext`, `exists_calDiagonalContext` and `calPairing_diagonalContext` (G1.comp, given
 S0.*, S1.syntax and S1.wire, with L.hMGU where existence is stated); support: the rows' lemmas
-(S0.universe, S0.sequent) and `exists_unifiable_guards` (S0.H3c). Supplied here: nothing.
-Generated here: nothing.
+(S0.universe, S0.sequent), `exists_unifiable_guards` (S0.H3c) and
+`composite_guard_of_closedGuards` (S0.exec). Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.ProductPairing`, for the per-star pairing (`pairing_keys_perStar`,
 `pairing_execution_perStarArrow`, `pairing_exists_execution_perStar`,
 `pairing_splitsWellShaped_iff`, `prodOf_keys_perStar`); through it `CaseTyped.CutDischarge`
 (`rowTable` and its lemmas, `SelectedCompositeExecution`, `selectedConservativeNonempty_holds`,
 `PlainArrowShape.of_perStarArrow`), `CaseTyped.Composition` (`composite_perStarArrows`,
-`solvablePair_iff_intermediateValue`, `compositeRelocations_root`), `CaseTyped.ProductExecutions`
+`solvablePair_iff_intermediateValue`, `compositeRelocations_root`, `composite_line_perStar`,
+`composite_outputStar_payloads_perStar`), `CaseTyped.ProductExecutions`
 (`eq_of_starJointRel_of_splits`, `exists_arrowRel_of_occurs_perStar`), `CaseTyped.Realisation`
 (`groundStar`), `CaseTyped.ArrowPlacement` (`PerStarArrow`, `rcShaped_of_arrowShape`) and IC6 on
 R_c-shaped arrows (`arrowSequent_iff_exhaustiveAt`). `CaseTyped.AnchoredProbes`, for
@@ -625,12 +630,53 @@ theorem starJointRel_calDiagGuard_iff (x y : Term signature) :
       InTWith.mono (fun _ _ h => h.elim) (.unit : IsValue _ .one unitTerm), closedSorted_xCtx hc,
       (subst_pairTerm _ X X).trans rfl, hunit _⟩
 
+/-- **A composite keeps a closed guard** (support; ledger S0.exec): if every guard of a per-star
+arrow `f` is the closed term `t`, every guard of every composite `g ∘ f` by execution is `t`,
+literally. A star of the composite is, up to renaming, the output star of a class through a star
+of `f`, whose guard it carries under the class's solution
+(`composite_outputStar_payloads_perStar`); a closed term is fixed by both. -/
+theorem composite_guard_of_closedGuards {κ : Nat → Option (CaseSort genSignature.Base)}
+    {a b c : Nat} {B : CaseSort genSignature.Base} {f g E : RawConstellation signature}
+    {t : Term signature} (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true)
+    (hB : κ b = some B) (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true)
+    (ht : Term.Ground t)
+    (hguards : ∀ k p π,
+      f.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) → π = t)
+    (hE : CompositeExecution b f g E) {k p : Nat} {π : Term signature}
+    (hπ : E.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π)) : π = t := by
+  obtain ⟨ρ₀, ρ₁, hρ, rep, hcs, -, -, hvar⟩ := hE
+  have hk : (E k).isSome = true := RawConstellation.isSome_of_rayRef hπ
+  let o : E.Occurrence := ⟨k, hk⟩
+  obtain ⟨i, hi, -⟩ : ∃ i : Fin (E.starAt o).1,
+      (E.starAt o).2 i = LocalisedStellar.siteRay true (rootSite 0) π ∧ i.val = p :=
+    exists_of_starRayAt ((rayRef_eq_rayAt (Option.some_get o.property).symm p).symm.trans hπ)
+  have hcut₀ : ¬ cutSites (.negAtom b) (2, []) (3, []) (rootSite 0) :=
+    not_cutSites_composite (by decide) (by decide)
+  have hcut₁ : ¬ cutSites (.negAtom b) (2, []) (3, []) (rootSite 1) :=
+    not_cutSites_composite (by decide) (by decide)
+  obtain ⟨u, e, ρ, hρ'⟩ := hvar o
+  have hO : ((rep o).outputStar u (cutSites (.negAtom b) (2, []) (3, []))).2 (e.forward i) =
+      LocalisedStellar.siteRay true (rootSite 0) (Term.rename ρ.forward π) :=
+    (hρ' i).symm.trans ((congrArg (Term.rename ρ.forward) hi).trans
+      (LocalisedStellar.rename_siteRay _ _ _ _))
+  obtain ⟨v₀, v₁, v₂, kf, j, hv₀, hkf, hv₁, hv₂, hj, hcases⟩ :=
+    composite_line_perStar hρ hf hfne hg hgne (hcs o).2
+  obtain ⟨p₀, π₀, hp₀⟩ := hf.shape.input kf hkf
+  obtain ⟨q₁, s₀, hq₁⟩ := hg.shape.output j hj
+  have h := (composite_outputStar_payloads_perStar hρ hf hfne hB hg hgne (hcs o) u hcut₀ hcut₁
+    hv₀ hv₁ hv₂ hcases hp₀ hq₁).1 _ _ hO
+  rw [hguards kf p₀ π₀ hp₀, LocalisedStellar.subst_eq_self_of_ground ht] at h
+  rw [← Term.rename_backward_forward ρ π, h]
+  exact LocalisedStellar.rename_eq_self_of_ground ht
+
 /-- **The context `h ∘ ⟨F, id⟩ ∘ p` reads the stars of `F` that meet the diagonal** (calibration;
 ledger G1.comp, given S0.*, S1.syntax, S1.wire; the product-context note 7357204609: "The context
 reads the diagonal of 2 × 2"): for a per-star arrow `F : 2 → 2` with a star, every pairing
 execution `P` of `F` with the identity, every selected composite `Q` of the generic point then
 `P`, and every selected composite `E` of `Q` then the diagonal guard:
 - `E` is a per-star arrow `1 → 1`;
+- every guard of `E` is `⋆`, literally (`composite_guard_of_closedGuards`, twice: the generic
+  point's guard is `⋆`);
 - its occurrences are keyed, injectively, by the stars of `F` that relate some value to itself,
   each such star once;
 - each occurrence relates `⋆` to `⋆`, and nothing else.
@@ -644,6 +690,8 @@ theorem calDiagonalContext {F P Q E : RawConstellation signature}
     (hP : PairingExecution 0 F calIdRow P) (hQ : SelectedCompositeExecution 0 calPoint P Q)
     (hE : SelectedCompositeExecution 1 Q calDiagGuard E) :
     PerStarArrow calCtxTyping 2 2 E ∧
+      (∀ k p π,
+        E.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) → π = unitTerm) ∧
       ∃ key : E.Occurrence → F.Occurrence, Function.Injective key ∧
         (∀ k, (∃ o, key o = k) ↔ ∃ c, StarJointRel genSignature
           (arrowLocation (arrowTyping Fixtures.two Fixtures.two) 0 1) (rootSite 0) [rootSite 1]
@@ -823,8 +871,23 @@ theorem calDiagonalContext {F P Q E : RawConstellation signature}
     exact ((hchain o x unitTerm).mp ((hrelE' o x unitTerm).mpr ⟨rfl, c, hc, by
       rw [starAt_eq_of_eq_some hsf]
       exact hx⟩)).2.2
-  refine ⟨hEper, key, fun o o' h => ?_, fun k => ⟨fun ⟨o, ho⟩ => ho ▸ hdiag o, fun ⟨c, hc⟩ => ?_⟩,
-    fun o x z => ?_⟩
+  -- the guards, literally: every guard of the point, so of `Q`, so of `E`, is `⋆`
+  have hground : Term.Ground unitTerm :=
+    ground_of_isValue (.unit : IsValue genSignature .one unitTerm)
+  have hQguard : ∀ k p π,
+      Q.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) → π = unitTerm :=
+    fun k p π h => composite_guard_of_closedGuards (κ := calCtxTyping) (a := 2) (b := 0) (c := 1)
+      (B := Fixtures.two) hpoint ⟨0, rfl⟩ rfl hPper hPne hground (fun k' p' π' h' => by
+        obtain ⟨r, hr, ⟨-, hx⟩ | ⟨-, hx⟩⟩ := rayRef_rowTable.mp h'
+        · rw [(LocalisedStellar.siteRay_inj hx).2.2,
+            List.mem_singleton.mp (List.mem_of_getElem? hr)]
+        · exact absurd (LocalisedStellar.siteRay_inj hx).1 (by decide)) hQ' h
+  have hEguard : ∀ k p π,
+      E.rayRef k p = some (LocalisedStellar.siteRay true (rootSite 0) π) → π = unitTerm :=
+    fun k p π h => composite_guard_of_closedGuards (κ := calCtxTyping) (a := 2) (b := 1) (c := 2)
+      (B := .prod Fixtures.two Fixtures.two) hQper hQne rfl hguard ⟨0, rfl⟩ hground hQguard hE' h
+  refine ⟨hEper, hEguard, key, fun o o' h => ?_,
+    fun k => ⟨fun ⟨o, ho⟩ => ho ▸ hdiag o, fun ⟨c, hc⟩ => ?_⟩, fun o x z => ?_⟩
   · have h₁ : mOf (qOf o) = mOf (qOf o') := hkP _ _ h
     have h₂ : qOf o = qOf o' := hinjQ' _ _ (congrArg Subtype.val h₁)
     exact hinjE' _ _ (congrArg Subtype.val h₂)
@@ -1206,9 +1269,9 @@ arrow whose guard is `pair(y, y)` and whose output is `⋆`, after the generic p
   (`exists_calDiagonalContext`).
 - *For `F`*, every such composite has exactly one occurrence, relating `⋆` to `⋆`, and is a member
   of `⊢ 1^⊥, 1`: one star of `F`, the identity, meets the diagonal.
-- *For `F′`*, every such composite has exactly two occurrences, each relating `⋆` to `⋆`, whose
-  guards unify; so its splits are not well-shaped, and it fails every test: two stars of `F′`
-  meet the diagonal.
+- *For `F′`*, every such composite has exactly two occurrences with one guard, `+(0)(⋆)`
+  literally, each relating `⋆` to `⋆`; so its splits are not well-shaped, and it fails every
+  test: two stars of `F′` meet the diagonal.
 So the two are separated by a context with pairing: one composite is a member, and the other
 passes no test, so they are not `≃_c`. That `F` and `F′` agree on every rectangle of typed
 patterns, so that no context by composition alone separates them, is #526's `SameHitting`, proved
@@ -1233,10 +1296,9 @@ theorem calPairing_diagonalContext :
         SelectedCompositeExecution 0 calPoint P Q →
         SelectedCompositeExecution 1 Q calDiagGuard E →
         (∃ o₀ o₁ : E.Occurrence, o₀ ≠ o₁ ∧ (∀ o, o = o₀ ∨ o = o₁) ∧
-          ∃ p p' π π',
-            E.rayRef o₀.val p = some (LocalisedStellar.siteRay true (rootSite 0) π) ∧
-            E.rayRef o₁.val p' = some (LocalisedStellar.siteRay true (rootSite 0) π') ∧
-            LocalisedStellar.Unifiable π π') ∧
+          ∃ p p',
+            E.rayRef o₀.val p = some (LocalisedStellar.siteRay true (rootSite 0) unitTerm) ∧
+            E.rayRef o₁.val p' = some (LocalisedStellar.siteRay true (rootSite 0) unitTerm)) ∧
           (∀ (o : E.Occurrence) (x z : Term signature),
             StarJointRel genSignature (arrowLocation calCtxTyping 2 2) (rootSite 0) [rootSite 1]
               (E.starAt o) (pairValues x z) ↔ x = unitTerm ∧ z = unitTerm) ∧
@@ -1245,7 +1307,7 @@ theorem calPairing_diagonalContext :
   refine ⟨fun hMGU => ⟨exists_calDiagonalContext hMGU calDiagSplit_perStarArrow ⟨0, rfl⟩,
     exists_calDiagonalContext hMGU calTriple_perStarArrow ⟨0, rfl⟩⟩, fun P Q E hP hQ hE => ?_,
     fun P Q E hP hQ hE => ?_⟩
-  · obtain ⟨hEper, key, hinj, himg, hrel⟩ :=
+  · obtain ⟨hEper, hEguard, key, hinj, himg, hrel⟩ :=
       calDiagonalContext calDiagSplit_perStarArrow ⟨0, rfl⟩ hP hQ hE
     let k₀ : calDiagSplit.Occurrence := ⟨0, rfl⟩
     let k₁ : calDiagSplit.Occurrence := ⟨1, rfl⟩
@@ -1277,7 +1339,7 @@ theorem calPairing_diagonalContext :
     rw [eq_unitTerm_of_isValue_one hx]
     exact (jointRel_singleton_iff hEper.shape (pairValues unitTerm unitTerm)).mp
       ⟨o₀.val, E.starAt o₀, (Option.some_get o₀.property).symm, (hrel o₀ _ _).mpr ⟨rfl, rfl⟩⟩
-  · obtain ⟨hEper, key, hinj, himg, hrel⟩ :=
+  · obtain ⟨hEper, hEguard, key, hinj, himg, hrel⟩ :=
       calDiagonalContext calTriple_perStarArrow ⟨0, rfl⟩ hP hQ hE
     let k₀ : calTriple.Occurrence := ⟨0, rfl⟩
     let k₁ : calTriple.Occurrence := ⟨1, rfl⟩
@@ -1321,7 +1383,11 @@ theorem calPairing_diagonalContext :
       hne (Subtype.ext (eq_of_starJointRel_of_splits hsp hEper.shape.jointShape
         (arrowLocation_isCaseTyped (κ := calCtxTyping) (a := 2) (b := 2) rfl rfl).1
         (Option.some_get o₀.property).symm (Option.some_get o₁.property).symm t₀ t₁ rfl))
-    exact ⟨⟨o₀, o₁, hne, hall, exists_unifiable_guards hEper t₀ t₁ rfl⟩, hrel, hsp,
+    obtain ⟨p, π, hp⟩ := hEper.shape.input o₀.val o₀.property
+    obtain ⟨p', π', hp'⟩ := hEper.shape.input o₁.val o₁.property
+    obtain rfl := hEguard _ _ _ hp
+    obtain rfl := hEguard _ _ _ hp'
+    exact ⟨⟨o₀, o₁, hne, hall, p, p', hp, hp'⟩, hrel, hsp,
       fun _ => not_psh_of_not_splitsWellShaped hsp⟩
 
 end Separation
