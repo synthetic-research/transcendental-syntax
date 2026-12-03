@@ -79,6 +79,7 @@ import Experiments.CaseTyped.Sliced.Execution
 import Experiments.CaseTyped.Sliced.Targets
 import Experiments.CaseTyped.NegativeGuards
 import Experiments.CaseTyped.NegativeGuardProofs
+import Experiments.CaseTyped.ConstraintCompiler
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
