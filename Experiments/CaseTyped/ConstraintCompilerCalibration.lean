@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.ConstraintCompilerProofs
 import Experiments.CaseTyped.ConstraintCompilerCheckedProofs
+import Experiments.CaseTyped.ConstraintCompilerCategoryProofs
 
 /-!
 # R_c⁺: the finite local constraint compiler, calibrated (H8-15a, H8-14b)
@@ -10,8 +11,9 @@ reconstruction in the main library. This module proves the nine fixtures that th
 `CaseTyped.ConstraintCompiler` states, and the two that `CaseTyped.ConstraintCompilerChecked` states
 for the checked entry point (the review of #530, item 3), each by its `_holds` theorem. It also
 states and proves the six regressions that the review of #530 lists (items 7 and 9), with the
-corollary on the classes of members that the last one uses. No module imports it, and no Gate 0
-definition, base target, existing statement or checker changes.
+corollary on the classes of members that the last one uses, and one fixture of the restricted
+category (item 10). No module imports it, and no Gate 0 definition, base target, existing
+statement or checker changes.
 
 **What it proves.**
 - *#513's C2 family, recovered* (`Fixtures.fixtureCompiledC2_holds`): the compiled family of the
@@ -71,6 +73,11 @@ definition, base target, existing statement or checker changes.
   two guarded behaviours correspond one to one (`RecordShape.ClassesCorrespond`), through
   `constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues` and the
   classification. It is general, not a fixture; it stands here because nothing else uses it.
+- *The restricted category at two objects* (`Fixtures.fixtureRestrictedArrows_holds`; the review
+  of #530, item 10): on the one field `D`, the system `x = 0` and a system that admits nothing.
+  Two different classes of case-defined arrows are identified on the admitted source, so the
+  restricted equality is strictly coarser than that of the ambient classes; the hom-type out of
+  the system that admits nothing has one element, and the one into it is empty.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
 `CaseTyped.ConstraintCompiler`.
@@ -94,7 +101,9 @@ law family of H8-15b, no minimality, and nothing about dependent or higher types
 compared as lists only where the fixture says so. Of encoding independence there is what #530 has
 and the corollary on classes, which concerns the order of a field's allowed values and nothing
 else: the reserved leaf stays last, and no raw member of one behaviour is compared with one of
-another. Nothing here concerns the restricted category or the table category.
+another. Of the restricted category there is the one fixture, at two supplied systems on one
+field: it claims no initial object among the members of a sequent, no internal empty type and no
+type formation. Nothing here concerns the table category.
 
 **Choices made here.**
 - *List equalities are computations*: each `rfl` unfolds the compiler on the fixture's data.
@@ -118,8 +127,10 @@ behaviour, through #520's theorems: the four fixtures `Fixtures.fixtureEmptyRela
 `Fixtures.fixtureEmptyField_holds`, `Fixtures.fixtureZeroCoordinates_holds` and
 `Fixtures.fixtureEmptyScope_holds`, and, of the regressions,
 `constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues_classes` and
-`Fixtures.fixturePermuteValues_holds`. Every other declaration uses at most `propext` and
-`Quot.sound`: the seven fixtures `Fixtures.fixtureCompiledC2_holds`,
+`Fixtures.fixturePermuteValues_holds`; and, through #498's `CaseHom`, by
+`Fixtures.fixtureRestrictedArrows` and `Fixtures.fixtureRestrictedArrows_holds`. Every other
+declaration uses at most `propext` and `Quot.sound`: the seven fixtures
+`Fixtures.fixtureCompiledC2_holds`,
 `Fixtures.fixtureCompiledC2Fibres_holds`, `Fixtures.fixtureAliasing_holds`,
 `Fixtures.fixtureDiagonal_holds`, `Fixtures.fixtureIllScoped_holds`,
 `Fixtures.fixtureCheckedAccepts_holds` and `Fixtures.fixtureCheckedRejects_holds`; the five
@@ -132,8 +143,9 @@ regressions `Fixtures.fixtureDuplicateRows_holds`, `Fixtures.fixtureRowLengths_h
 L.encoding), each with its statement's row, which is now proved, and two lemmas (L.encoding,
 G1.rel); the six regressions, each stated and proved here (G1.rel, given S0.* and L.encoding;
 proved), with their data (S0.sorts, L.encoding; lean target, as the other fixtures' data) and one
-lemma (L.encoding); and the corollary on classes with its definition and its lemma (G1.rel;
-proved). Supplied here: nothing. Generated here: nothing.
+lemma (L.encoding); the corollary on classes with its definition and its lemma (G1.rel; proved);
+and the restricted category's fixture (G1.comp, given S0.* and L.encoding; proved) with its two
+systems (L.encoding). Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.ConstraintCompilerProofs`, for the general theorems
 (`constraintCompiler_admitted_iff_holds`, `constraintCompiler_classification_holds`,
@@ -147,7 +159,11 @@ proved). Supplied here: nothing. Generated here: nothing.
 `Fixtures.fixtureOverlappingGuards_holds`, `familyCovers_guards_iff`).
 `CaseTyped.ConstraintCompilerCheckedProofs`, for `constraintCompiler_validate_iff_holds`; through it
 `CaseTyped.ConstraintCompilerChecked`, for the two checked fixtures' statements and the checked
-compiler. No calibration module is imported, and no module imports this one.
+compiler. `CaseTyped.ConstraintCompilerCategoryProofs`, for the restricted category's fixture
+(`WellScopedSystem.restrictedHom_unique_of_empty`,
+`constraintCompiler_restricted_emptyTarget_holds`, `WellScopedSystem.keepsAdmitted_id`); through it
+`CaseTyped.ArrowCategory` (`CaseHom.toFun_surjective`, `CaseHom.toFun_id`). No calibration module is
+imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -978,6 +994,75 @@ theorem fixturePermuteValues_holds : fixturePermuteValues := by
       wellScoped_c2Constraint fun i => [e, a, z].getD i 0
   · exact constraintCompiler_permuteValues_classes c2Record [c2Constraint] 0 swapBits hinj hrange
       hsurj wellScoped_c2Constraint o o'
+
+/-! ## The restricted category at two one-field systems (the review of #530, item 10) -/
+
+/-- **The system `x = 0` on one field, as an object** (calibration; ledger L.encoding): the shape
+`D` with the constraint `x = 0`, well-scoped by the validation. It admits the one value `0`, of
+the three values of `D`. -/
+def zeroSystem : WellScopedSystem :=
+  ⟨c2FibreRecord, [zeroOnly], (constraintCompiler_validate_iff_holds _ _).mp rfl⟩
+
+/-- **A system with an empty relation, as an object** (calibration; ledger L.encoding): the shape
+`D` with the constraint on the coordinate `0` that lists nothing, well-scoped by the validation.
+It admits no value, and its sort is `D`, which has three. -/
+def emptyRelationSystem : WellScopedSystem :=
+  ⟨c2FibreRecord, [⟨[0], []⟩], (constraintCompiler_validate_iff_holds _ _).mp rfl⟩
+
+/-- **The restricted category at two objects** (calibration; ledger G1.comp, given S0.* and
+L.encoding; #58 record 7341973333, H8-14d, l. 38: "restricted equality is new and generally
+coarser than ambient EquivC"; record 7342327667, H8-15c, l. 31: "Empty source allowed,
+nonempty-to-empty no preserving map"; the review of #530, item 10): on the one field `D`,
+- the system `x = 0` admits exactly the value `0`, and the system with an empty relation admits
+  nothing, while its sort has a closed value;
+- *the equality is strictly coarser than that of the ambient classes*: two different classes of
+  case-defined arrows `D → D` both keep the admitted values of `x = 0` and are identified on
+  them;
+- the hom-type from the system that admits nothing to `x = 0` has exactly one element;
+- and the hom-type from `x = 0` to the system that admits nothing is empty.
+
+The last two instantiate `constraintCompiler_restricted_emptySource` and
+`constraintCompiler_restricted_emptyTarget`, whose hypotheses are thus satisfiable. They are about
+two supplied systems and restricted classes of ambient arrows `D → D`: nothing here is an initial
+object among the members of a sequent, an internal empty type or type formation. No `HMGU`. -/
+def fixtureRestrictedArrows : Prop :=
+  (∀ v, zeroSystem.Admitted v ↔ v = c2Zero) ∧
+  (∀ v, ¬ emptyRelationSystem.Admitted v) ∧
+  (∃ v, IsValue genSignature emptyRelationSystem.sort v) ∧
+  (∃ f g : CaseHom zeroSystem.sort zeroSystem.sort,
+    f ≠ g ∧ zeroSystem.KeepsAdmitted zeroSystem f ∧ zeroSystem.KeepsAdmitted zeroSystem g ∧
+      zeroSystem.SameOnAdmitted f g) ∧
+  (∃ p : emptyRelationSystem.RestrictedHom zeroSystem,
+    ∀ q : emptyRelationSystem.RestrictedHom zeroSystem, q = p) ∧
+  (zeroSystem.RestrictedHom emptyRelationSystem → False)
+
+/-- **The restricted category at two objects, proved** (calibration; ledger G1.comp, given S0.*
+and L.encoding): `fixtureRestrictedArrows`. The admitted values are those of
+`fixtureCheckedAccepts` and `fixtureEmptyRelation`, the compiled guards being the same. The two
+classes are the identity class and a class whose function is constant at `0`, which exists by
+#498's `CaseHom.toFun_surjective`: they differ at the value `1`, and agree at `0`. The two
+hom-types are `WellScopedSystem.restrictedHom_unique_of_empty` and
+`constraintCompiler_restricted_emptyTarget`. It uses `Classical.choice`, through #498's
+`CaseHom`. -/
+theorem fixtureRestrictedArrows_holds : fixtureRestrictedArrows := by
+  have hadm : ∀ v, zeroSystem.Admitted v ↔ v = c2Zero :=
+    fixtureCheckedAccepts_holds.2.2.2.2.2.2
+  have hempty : ∀ v, ¬ emptyRelationSystem.Admitted v := fixtureEmptyRelation_holds.2.1
+  refine ⟨hadm, hempty, emptyRelationSystem.exists_isValue, ?_,
+    WellScopedSystem.restrictedHom_unique_of_empty hempty,
+    (constraintCompiler_restricted_emptyTarget_holds zeroSystem emptyRelationSystem
+      ⟨c2Zero, (hadm _).mpr rfl⟩ hempty).2.2⟩
+  obtain ⟨g, hg⟩ := CaseHom.toFun_surjective (A := zeroSystem.sort) (B := zeroSystem.sort)
+    fun _ => ⟨c2Zero, isValue_c2Zero⟩
+  refine ⟨CaseHom.id zeroSystem.sort, g, fun h => ?_, zeroSystem.keepsAdmitted_id,
+    fun x _ => ?_, fun x hx => ?_⟩
+  · have h' := congrFun (congrArg CaseHom.toFun h) ⟨c2One, isValue_c2One⟩
+    rw [CaseHom.toFun_id, hg] at h'
+    exact c2Zero_ne_c2One (congrArg Subtype.val h').symm
+  · rw [hg]
+    exact (hadm _).mpr rfl
+  · rw [CaseHom.toFun_id, hg]
+    exact Subtype.ext ((hadm _).mp hx)
 
 end Fixtures
 

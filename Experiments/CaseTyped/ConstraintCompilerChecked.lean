@@ -35,7 +35,8 @@ hypothesis; here that hypothesis is carried by the input, or decided.
   and admitted values are those of #530, read on the structure (`WellScopedSystem.sort`,
   `WellScopedSystem.compile`, `WellScopedSystem.guards`, `WellScopedSystem.Satisfies`,
   `WellScopedSystem.Admitted`). `WellScopedSystem.compile` is the entry point that takes a
-  well-scoped system: it cannot be given an ill-scoped input.
+  well-scoped system: it cannot be given an ill-scoped input. The well-scoped systems are also
+  the objects of the restricted category of `CaseTyped.ConstraintCompilerCategory`.
 - *The validation* (`RecordShape.validate`): a `Bool`, true when every slot of every constraint
   reads a coordinate of the shape. It reads the scopes only, never the allowed relations.
 - *The scope error* (`RecordShape.ScopeError`, `RecordShape.scopeErrorFrom`,
@@ -75,15 +76,14 @@ hypothesis; here that hypothesis is carried by the input, or decided.
 - The review of #530 (review 6164795280), item 3: "malformed scope fails open.
   fixtureIllScoped_holds (305) proves that a constraint on a missing coordinate with empty allowed
   relation compiles to no extra cylinder and leaves two admitted values, though no record satisfies
-  it. This is a real
-  hazard for downstream callers, not a false theorem in this PR. Keep the explicit WellScoped
-  hypothesis and negative fixture. Before exposing a compiler to H8-15b law generation or any
-  application, make the safe entry point take a well-scoped system (e.g. subtype/structure with
-  proof), or return an explicit validation error; do not silently accept a missing field and do
-  not conflate an empty allowed relation with malformed scope. Ideally add decidable validation
-  and an iff for success. … A checked wrapper should not impose Nodup or reject harmless
-  duplicate/out-of-range allowed rows unless desired as a separate input policy; the general
-  admission theorem already handles them."
+  it. This is a real hazard for downstream callers, not a false theorem in this PR. Keep the
+  explicit WellScoped hypothesis and negative fixture. Before exposing a compiler to H8-15b law
+  generation or any application, make the safe entry point take a well-scoped system (e.g.
+  subtype/structure with proof), or return an explicit validation error; do not silently accept a
+  missing field and do not conflate an empty allowed relation with malformed scope. Ideally add
+  decidable validation and an iff for success. … A checked wrapper should not impose Nodup or
+  reject harmless duplicate/out-of-range allowed rows unless desired as a separate input policy;
+  the general admission theorem already handles them."
 - H8-15 (#58 record 7342327667), §a, l. 7: "A finite constraint is scope J⊆I (distinct coordinate
   identities) and allowed relation R_J⊆∏_{i∈J} A_i", whose `J ⊆ I` is `LocalConstraint.WellScoped`;
   l. 9, the admitted values; l. 11, the classification. The correction (7343109274) stands as
