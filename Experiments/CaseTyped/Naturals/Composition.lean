@@ -51,7 +51,9 @@ TFb's Lemma A, DT's §1.10 and VDT's repair R6. The reviews of #509 (issuecommen
   equivalence, is
   constructed: the review of #509 asks that none be marked as constructed before the category at N
   is built. Conservativity (`CaseTyped.Naturals.Conservativity`) is about verdicts, `≃_c` and
-  arrows, not about a functor.
+  arrows, not about a functor. The category is built from these laws, under `HMGU`, in
+  `CaseTyped.Naturals.Category` (P3's fourth proof wave), with its comparison with PM; no embedding
+  of `M_c^gen` and no functor is constructed there either.
 - *The laws up to `~ps`*, IK's wording: only `≃_c` is claimed, as in the base.
 - *Composition beyond the case-defined arrows.* The base's general forms for per-star arrows
   (`composite_perStarArrows_at`), for R_c-shaped members with a functional first factor
@@ -116,7 +118,8 @@ theorem compositionUnitsNat_holds : compositionUnitsNat :=
 /-- **`compositionAssocNat`, proved** (generated; ledger G3.PM, given S0.*, S1.wire and S3.N; IK
 report l. 271; IK's K1, l. 286): the base's `compositionAssoc_at` at N's oracle, code and values.
 Composition by execution is associative up to `≃_c` on the case-defined arrows between types of
-`M_c^N`; IK's `~ps` is not claimed, and no category is bundled. -/
+`M_c^N`; IK's `~ps` is not claimed, and no category is bundled here: it is in
+`CaseTyped.Naturals.Category`, from these laws. -/
 theorem compositionAssocNat_holds : compositionAssocNat :=
   compositionAssoc_at natOracle SortCode.nat isValue_natValue
 
