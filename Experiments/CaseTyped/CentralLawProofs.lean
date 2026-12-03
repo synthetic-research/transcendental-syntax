@@ -254,10 +254,6 @@ theorem zeroAt_sub_iff (m : Nat) (f g : Form) (a : Nat → Nat) :
   rw [eval_sub]
   exact eqMod_iff_sub.symm
 
-end Form
-
-namespace Form
-
 /-! ## 3. The normal form -/
 
 /-- **Adding a term to the empty list** (support; ledger L.encoding). -/
