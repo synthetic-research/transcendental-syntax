@@ -1,4 +1,5 @@
-import Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets
+import Experiments.CaseTyped.Naturals.Conservativity
+import Experiments.CaseTyped.Naturals.GeneratedEmbedding
 
 /-!
 # R_c⁺ with N: no arrow from `N` into the embedding's image has a retraction, stated
@@ -97,12 +98,15 @@ Result S (D1-b), and the category through the chosen composite of its compositio
 `PMCuts.generatedEmbeddingNoRetraction` and `PMCuts.generatedEmbeddingNotRetract` (G3.PM, given
 S0.*, S1.wire, L.hMGU and S3.N). Supplied here: nothing. Generated here: nothing.
 
-**Imports.** `CaseTyped.Naturals.GeneratedEmbeddingImageTargets`, #547's statements, which these
-strengthen, and through it `CaseTyped.Naturals.GeneratedEmbedding` (the bundled transfer
-`arrowQuotientGeneratedTransfer`), `CaseTyped.Naturals.Category` (`NatHom`, `NatHom.rel`,
-`natCaseArrowCategory`), `CaseTyped.Naturals.Conservativity` (`unliftGenSort`),
-`CaseTyped.Naturals.Targets` (`liftGenSort`) and `CaseTyped.Naturals.Sorts` (`sortNat`). No
-calibration module.
+**Imports.** The two modules that #547's specification imports, whose declarations these
+statements use: `CaseTyped.Naturals.GeneratedEmbedding`, for the bundled transfer
+`arrowQuotientGeneratedTransfer`, and through it `CaseTyped.Naturals.Category` (`NatHom`,
+`NatHom.rel`, `natCaseArrowCategory`), `CaseTyped.Naturals.Targets` (`liftGenSort`) and
+`CaseTyped.Naturals.Sorts` (`sortNat`); `CaseTyped.Naturals.Conservativity`, for `unliftGenSort`.
+#547's statements, which these strengthen, are in
+`CaseTyped.Naturals.GeneratedEmbeddingImageTargets`, which the proofs import through
+`CaseTyped.Naturals.GeneratedEmbeddingImage`; this module uses none of its declarations, so it
+does not import it. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
