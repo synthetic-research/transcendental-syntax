@@ -34,7 +34,7 @@ imports this module.
   `pair(x, x)` and `inl ⋆` to `pair(inr ⋆, inl ⋆)`; `⟨F′, id⟩` has exactly three, relating `inl ⋆`
   to `pair(inl ⋆, inl ⋆)`, `inl ⋆` to `pair(inr ⋆, inl ⋆)` and `inr ⋆` to `pair(inr ⋆, inr ⋆)`.
   Each has two occurrences with unifiable guards and different relations, and splits that are not
-  well-shaped: an ill-split factor gives an ill-split pairing.
+  well-shaped: an ill-split factor gives an ill-split pairing. Both pairings exist under `HMGU`.
 - *The pair of the product-context note, separated* (`calPairing_diagonalContext`): with `F` the
   identity star with the star `inl ⋆ ↦ inr ⋆` (`calDiagSplit`) and `F′` the three stars
   `inl ⋆ ↦ inl ⋆`, `inl ⋆ ↦ inr ⋆` and `inr ⋆ ↦ inr ⋆` (`calTriple`), paired with the identity
@@ -935,10 +935,11 @@ theorem exists_unifiable_guards {κ : Nat → Option (CaseSort genSignature.Base
   exact ⟨p, p', π, π', hp, hp', θ, θ', by rw [hin i π hi, hin' i' π' hi', h0]⟩
 
 /-- **The pairings of `F` and of `F′` with the identity: their occurrences, their relations, and
-an ill-split result** (calibration; ledger G1.comp, given S0.*, S1.syntax, S1.wire; the review of
-#527, item 6: "an ill-split factor may give an ill-split result"; the product-context note
-7357204609, "pair with the identity"), for every `f × id` and every execution of its cut against
-`Diag_A`, at `2 → 2 × 2`:
+an ill-split result** (calibration; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU;
+the review of #527, item 6: "an ill-split factor may give an ill-split result"; the
+product-context note 7357204609, "pair with the identity"), at `2 → 2 × 2`. *Existence*, with
+principal unifiers: a pairing execution of `F` with the identity, and one of `F′`. And for every
+`f × id` and every execution of its cut against `Diag_A`:
 - *`⟨F, id⟩`* has exactly two occurrences: one relates each value `x` of `2` to `pair(x, x)`, the
   identity star's; the other relates `inl ⋆` to `pair(inr ⋆, inl ⋆)`, and nothing else.
 - *`⟨F′, id⟩`* has exactly three occurrences, relating `inl ⋆` to `pair(inl ⋆, inl ⋆)`, `inl ⋆` to
@@ -946,11 +947,13 @@ an ill-split result** (calibration; ledger G1.comp, given S0.*, S1.syntax, S1.wi
 - Both are *ill-split*: two occurrences relate `inl ⋆`, so their guards unify, and the pairing's
   splits are not well-shaped. Unlike the duplicated star's, the two occurrences have different
   relations.
-The keys are the pairing's keyed correspondence (`pairing_keys_perStar`). No `HMGU`: existence is
-in `calPairing_diagonalContext`. -/
+The keys are the pairing's keyed correspondence (`pairing_keys_perStar`). No `HMGU` but for
+existence. -/
 theorem calPairing_illSplit :
-    (∀ F P, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1) (rootSite 1)
-          calDiagSplit calIdRow F →
+    (HMGU → (∃ P, PairingExecution 0 calDiagSplit calIdRow P) ∧
+        ∃ P, PairingExecution 0 calTriple calIdRow P) ∧
+      (∀ F P, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1)
+          (rootSite 1) calDiagSplit calIdRow F →
         WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F P →
         (∃ o₀ o₁ : P.Occurrence, o₀ ≠ o₁ ∧ (∀ o, o = o₀ ∨ o = o₁) ∧
           (∀ x y, StarJointRel genSignature (arrowLocation calCtxTyping 0 1) (rootSite 0)
@@ -1001,7 +1004,11 @@ theorem calPairing_illSplit :
         hsp => hne (Subtype.ext (eq_of_starJointRel_of_splits hsp hP.shape.jointShape
           (arrowLocation_isCaseTyped (κ := calCtxTyping) (a := 0) (b := 1) rfl rfl).1
           (Option.some_get o.property).symm (Option.some_get o'.property).symm h h' h0))
-  refine ⟨fun F P hF hE => ?_, fun F P hF hE => ?_⟩
+  refine ⟨fun hMGU => ⟨(pairing_exists_execution_perStar hMGU SortOracle.gen SortCode.gen
+      sortInhabited_gen rfl rfl calDiagSplit_perStarArrow ⟨0, rfl⟩ rfl rfl hid hidne).2.2,
+    (pairing_exists_execution_perStar hMGU SortOracle.gen SortCode.gen sortInhabited_gen rfl rfl
+      calTriple_perStarArrow ⟨0, rfl⟩ rfl rfl hid hidne).2.2⟩,
+    fun F P hF hE => ?_, fun F P hF hE => ?_⟩
   · have hf := calDiagSplit_perStarArrow
     have hfne : ∃ k, Occurs calDiagSplit k := ⟨0, rfl⟩
     obtain ⟨hPper, -⟩ := pairing_execution_perStarArrow SortOracle.gen SortCode.gen
