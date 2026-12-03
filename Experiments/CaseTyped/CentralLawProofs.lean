@@ -1700,19 +1700,48 @@ theorem admitted_iff (T : Tables) (v : Term signature) :
       ∃ a : Nat → Nat, v = T.shape.value a ∧ T.IsRecord a ∧ T.Laws a :=
   (WellScopedSystem.admitted_iff T.system v).trans (T.satisfies_iff v)
 
-/-- **Counting the admitted values by a solved form** (support; ledger G1.rel, given S0.* and
-L.encoding): let `free` be coordinates of the record and `rec` send a choice of their values to
-an assignment, such that
+/-- **The admitted values, by a solved form** (support; ledger L.encoding): let `free` be
+coordinates of the record and `rec` send a choice of their values to an assignment, such that
 - at every choice of numbers below `m`, the assignment is a record of which the seven laws hold,
   whose free coordinates are the chosen values;
 - and every record of which the seven laws hold is, at every coordinate, the assignment of its
   own free coordinates.
 
-Then the admitted values are the values of the assignments of the choices, one for each choice,
-without repetition; and at every site the members of the guarded behaviour are, up to `≃_c`, the
-closed points of those values, one class each. Admission is `Tables.admitted_iff`; the classes
-are #520's classification, through #530 and #535's
-`constraintCompiler_checked_classification_holds`, and use `Classical.choice`, as it does. -/
+Then the values of the assignments of the choices are listed without repetition, and they are
+the admitted values (`Tables.admitted_iff`). About the supplied family and its admitted values
+only: no pole, and no axiom of choice. -/
+theorem admitted_values (T : Tables) (free : List Nat) (rec : List Nat → Nat → Nat)
+    (hfree : ∀ i ∈ free, i < T.coordinates.length)
+    (hrec : ∀ u ∈ tuplesBelow (free.map fun _ => T.modulus),
+      free.map (rec u) = u ∧ T.IsRecord (rec u) ∧ T.Laws (rec u))
+    (hcover : ∀ a : Nat → Nat, T.IsRecord a → T.Laws a →
+      ∀ i, i < T.coordinates.length → a i = rec (free.map a) i) :
+    ((tuplesBelow (free.map fun _ => T.modulus)).map fun u => T.shape.value (rec u)).Nodup ∧
+      ∀ v, GuardAdmitted T.shape.sort (T.shape.guards T.constraints) v ↔
+        v ∈ (tuplesBelow (free.map fun _ => T.modulus)).map fun u => T.shape.value (rec u) := by
+  constructor
+  · refine List.pairwise_map.mpr (List.Pairwise.imp_of_mem (fun {u u'} hu hu' hne e => hne ?_)
+      (nodup_tuplesBelow _))
+    have hagree := (T.value_eq_iff (hrec u hu).2.1 (hrec u' hu').2.1).mp e
+    rw [← (hrec u hu).1, ← (hrec u' hu').1]
+    exact List.map_congr_left fun i hi => hagree i (hfree i hi)
+  · intro v
+    rw [T.admitted_iff, List.mem_map]
+    constructor
+    · rintro ⟨a, rfl, ha, hl⟩
+      have hu : free.map a ∈ tuplesBelow (free.map fun _ => T.modulus) :=
+        map_mem_tuplesBelow fun i hi => ha i (hfree i hi)
+      exact ⟨free.map a, hu, ((T.value_eq_iff ha (hrec _ hu).2.1).mpr (hcover a ha hl)).symm⟩
+    · rintro ⟨u, hu, rfl⟩
+      exact ⟨rec u, rfl, (hrec u hu).2.1, (hrec u hu).2.2⟩
+
+/-- **The classes of members, by a solved form** (support; ledger G1.rel, given S0.* and
+L.encoding): under the hypotheses of `Tables.admitted_values`, there is a list of values, one for
+each choice of the free coordinates, without repetition, such that the admitted values are its
+members, and at every site the members of the guarded behaviour are, up to `≃_c`, the closed
+points of those values, one class each. Admission is `Tables.admitted_values`; the classes are
+#520's classification, through #530 and #535's `constraintCompiler_checked_classification_holds`,
+and use `Classical.choice`, as it does. -/
 theorem admitted_classes (T : Tables) (free : List Nat) (rec : List Nat → Nat → Nat)
     (hfree : ∀ i ∈ free, i < T.coordinates.length)
     (hrec : ∀ u ∈ tuplesBelow (free.map fun _ => T.modulus),
@@ -1728,33 +1757,18 @@ theorem admitted_classes (T : Tables) (free : List Nat) (rec : List Nat → Nat 
           ∃ v ∈ L, EquivC (Location.single o T.shape.sort) Φ (point o v)) ∧
         ∀ v ∈ L, ∀ v' ∈ L,
           (EquivC (Location.single o T.shape.sort) (point o v) (point o v') ↔ v = v') := by
-  have hmem : ∀ v, GuardAdmitted T.shape.sort (T.shape.guards T.constraints) v ↔
-      v ∈ (tuplesBelow (free.map fun _ => T.modulus)).map fun u => T.shape.value (rec u) := by
-    intro v
-    rw [T.admitted_iff, List.mem_map]
-    constructor
-    · rintro ⟨a, rfl, ha, hl⟩
-      have hu : free.map a ∈ tuplesBelow (free.map fun _ => T.modulus) :=
-        map_mem_tuplesBelow fun i hi => ha i (hfree i hi)
-      exact ⟨free.map a, hu, ((T.value_eq_iff ha (hrec _ hu).2.1).mpr (hcover a ha hl)).symm⟩
-    · rintro ⟨u, hu, rfl⟩
-      exact ⟨rec u, rfl, (hrec u hu).2.1, (hrec u hu).2.2⟩
+  obtain ⟨hnodup, hmem⟩ := T.admitted_values free rec hfree hrec hcover
   have hsat : ∀ v, v ∈ (tuplesBelow (free.map fun _ => T.modulus)).map
       (fun u => T.shape.value (rec u)) → T.shape.Satisfies T.constraints v := fun v hv =>
     (WellScopedSystem.admitted_iff T.system v).mp ((hmem v).mpr hv)
-  refine ⟨_, ?_, List.length_map _, hmem, fun o => ?_⟩
-  · refine List.pairwise_map.mpr (List.Pairwise.imp_of_mem (fun {u u'} hu hu' hne e => hne ?_)
-      (nodup_tuplesBelow _))
-    have hagree := (T.value_eq_iff (hrec u hu).2.1 (hrec u' hu').2.1).mp e
-    rw [← (hrec u hu).1, ← (hrec u' hu').1]
-    exact List.map_congr_left fun i hi => hagree i (hfree i hi)
-  · have hok := (centralLaws_wellScoped_holds T).2.2.2.2.2.2
-    obtain ⟨h₁, h₂, h₃, -, -⟩ :=
-      constraintCompiler_checked_classification_holds T.shape T.constraints _ hok o
-    refine ⟨fun v hv => h₁ v (hsat v hv), fun Φ hΦ => ?_,
-      fun v hv v' hv' => h₃ v v' (hsat v hv) (hsat v' hv')⟩
-    obtain ⟨v, hv, he⟩ := h₂ Φ hΦ
-    exact ⟨v, (hmem v).mp ((WellScopedSystem.admitted_iff T.system v).mpr hv), he⟩
+  refine ⟨_, hnodup, List.length_map _, hmem, fun o => ?_⟩
+  have hok := (centralLaws_wellScoped_holds T).2.2.2.2.2.2
+  obtain ⟨h₁, h₂, h₃, -, -⟩ :=
+    constraintCompiler_checked_classification_holds T.shape T.constraints _ hok o
+  refine ⟨fun v hv => h₁ v (hsat v hv), fun Φ hΦ => ?_,
+    fun v hv v' hv' => h₃ v v' (hsat v hv) (hsat v' hv')⟩
+  obtain ⟨v, hv, he⟩ := h₂ Φ hΦ
+  exact ⟨v, (hmem v).mp ((WellScopedSystem.admitted_iff T.system v).mpr hv), he⟩
 
 end Tables
 

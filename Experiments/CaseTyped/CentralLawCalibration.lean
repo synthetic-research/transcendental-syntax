@@ -199,34 +199,62 @@ theorem fixtureTwoRecord_spec : ∀ u ∈ tuplesBelow [3, 3],
       fixtureTwoRecord u 3 = (fixtureTwoRecord u 4 + fixtureTwoRecord u 5) % 3 := by
   decide +kernel
 
+/-- **Fixture 2's free coordinates are coordinates** (calibration; ledger L.encoding). -/
+theorem fixtureTwo_free_lt : ∀ i ∈ fixtureTwoFree, i < fixtureTwo.coordinates.length := by
+  rw [fixtureTwoCounts_holds.2.1]
+  decide
+
+/-- **The nine records of fixture 2's solved form satisfy the seven laws** (calibration; ledger
+G1.rel, given S0.* and L.encoding): `fixtureTwoRecord_spec`, read through
+`fixtureTwo_records_iff`. -/
+theorem fixtureTwo_record_laws :
+    ∀ u ∈ tuplesBelow (fixtureTwoFree.map fun _ => fixtureTwo.modulus),
+      fixtureTwoFree.map (fixtureTwoRecord u) = u ∧ fixtureTwo.IsRecord (fixtureTwoRecord u) ∧
+        fixtureTwo.Laws (fixtureTwoRecord u) := fun u hu => by
+  obtain ⟨h₁, h₂, h₃⟩ := fixtureTwoRecord_spec u hu
+  have hr : fixtureTwo.IsRecord (fixtureTwoRecord u) := fun i hi =>
+    h₂ i (by rw [← fixtureTwoCounts_holds.2.1]; exact hi)
+  exact ⟨h₁, hr, (fixtureTwo_records_iff hr).mpr h₃⟩
+
+/-- **A record of which fixture 2's laws hold is the record of its own `z_1` and `z_2`**
+(calibration; ledger G1.rel, given S0.* and L.encoding), at each of the six coordinates. -/
+theorem fixtureTwo_record_cover : ∀ a : Nat → Nat, fixtureTwo.IsRecord a → fixtureTwo.Laws a →
+    ∀ i, i < fixtureTwo.coordinates.length → a i = fixtureTwoRecord (fixtureTwoFree.map a) i :=
+  fun a ha hl i hi => by
+    obtain ⟨h0, h1, h2, h3⟩ := (fixtureTwo_records_iff ha).mp hl
+    rw [fixtureTwoCounts_holds.2.1] at hi
+    match i, hi with
+    | 0, _ => exact h0
+    | 1, _ => exact h1
+    | 2, _ => exact h2
+    | 3, _ => exact h3
+    | 4, _ => rfl
+    | 5, _ => rfl
+    | i + 6, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 6 i))
+
+/-- **Fixture 2 admits exactly 9 values** (calibration; ledger G1.rel, given S0.* and L.encoding;
+`reproduce.out`, l. 30): the first clause of `fixtureTwoAdmitted`, by `Tables.admitted_values`
+at the solved form. *Admission* only: no pole, and no axiom of choice. -/
+theorem fixtureTwo_admitted_values :
+    ∃ L : List (Term signature), L.Nodup ∧ L.length = 9 ∧
+      ∀ v, GuardAdmitted fixtureTwo.shape.sort (fixtureTwo.shape.guards fixtureTwo.constraints)
+        v ↔ v ∈ L :=
+  have h := fixtureTwo.admitted_values fixtureTwoFree fixtureTwoRecord fixtureTwo_free_lt
+    fixtureTwo_record_laws fixtureTwo_record_cover
+  ⟨_, h.1, (List.length_map _).trans (by decide +kernel), h.2⟩
+
 /-- **Fixture 2's admitted records, proved** (calibration; ledger G1.rel, given S0.* and
 L.encoding; H8-15d, l. 37; `reproduce.out`, l. 30): `fixtureTwoAdmitted`, by
 `Tables.admitted_classes` at the solved form: the nine records of `fixtureTwoRecord_spec` satisfy
-the laws, and every record of which the laws hold is the record of its own `z_1` and `z_2`
-(`fixtureTwo_records_iff`). So fixture 2's 9 admitted values are [Lean], and agree with the
-reproduction's [computed] 9 of 729. The classes of members are #520's classification, through
-#530 and #535, and use `Classical.choice`, as it does. -/
+the laws (`fixtureTwo_record_laws`), and every record of which the laws hold is the record of its
+own `z_1` and `z_2` (`fixtureTwo_record_cover`). So fixture 2's 9 admitted values are [Lean], and
+agree with the reproduction's [computed] 9 of 729. The classes of members are #520's
+classification, through #530 and #535, and use `Classical.choice`, as it does; the count alone is
+`fixtureTwo_admitted_values`, which does not. -/
 theorem fixtureTwoAdmitted_holds : fixtureTwoAdmitted := by
-  have hlen : fixtureTwo.coordinates.length = 6 := fixtureTwoCounts_holds.2.1
   obtain ⟨L, hnodup, hlength, hadm, hcls⟩ := fixtureTwo.admitted_classes fixtureTwoFree
-    fixtureTwoRecord (by rw [hlen]; decide)
-    (fun u hu => by
-      obtain ⟨h₁, h₂, h₃⟩ := fixtureTwoRecord_spec u hu
-      have hr : fixtureTwo.IsRecord (fixtureTwoRecord u) := fun i hi =>
-        h₂ i (by rw [← hlen]; exact hi)
-      exact ⟨h₁, hr, (fixtureTwo_records_iff hr).mpr h₃⟩)
-    (fun a ha hl i hi => by
-      obtain ⟨h0, h1, h2, h3⟩ := (fixtureTwo_records_iff ha).mp hl
-      rw [hlen] at hi
-      match i, hi with
-      | 0, _ => exact h0
-      | 1, _ => exact h1
-      | 2, _ => exact h2
-      | 3, _ => exact h3
-      | 4, _ => rfl
-      | 5, _ => rfl
-      | i + 6, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 6 i)))
-  exact ⟨L, hnodup, hlength, hadm, hcls⟩
+    fixtureTwoRecord fixtureTwo_free_lt fixtureTwo_record_laws fixtureTwo_record_cover
+  exact ⟨L, hnodup, hlength.trans (by decide +kernel), hadm, hcls⟩
 
 /-! ### Fixture 2: the 67 instances against the 45 (T6) -/
 
@@ -386,42 +414,71 @@ theorem fixtureOneRecord_spec : ∀ u ∈ tuplesBelow [3, 3, 3, 3],
       fixtureOneRecord u 13 = (2 * fixtureOneRecord u 6) % 3 := by
   decide +kernel
 
+/-- **Fixture 1's free coordinates are coordinates** (calibration; ledger L.encoding). -/
+theorem fixtureOne_free_lt : ∀ i ∈ fixtureOneFree, i < fixtureOne.coordinates.length := by
+  rw [fixtureOneCounts_holds.2.1]
+  decide
+
+/-- **The 81 records of fixture 1's solved form satisfy the seven laws** (calibration; ledger
+G1.rel, given S0.* and L.encoding): `fixtureOneRecord_spec`, read through
+`fixtureOne_records_iff`. -/
+theorem fixtureOne_record_laws :
+    ∀ u ∈ tuplesBelow (fixtureOneFree.map fun _ => fixtureOne.modulus),
+      fixtureOneFree.map (fixtureOneRecord u) = u ∧ fixtureOne.IsRecord (fixtureOneRecord u) ∧
+        fixtureOne.Laws (fixtureOneRecord u) := fun u hu => by
+  obtain ⟨h₁, h₂, h₃⟩ := fixtureOneRecord_spec u hu
+  have hr : fixtureOne.IsRecord (fixtureOneRecord u) := fun i hi =>
+    h₂ i (by rw [← fixtureOneCounts_holds.2.1]; exact hi)
+  exact ⟨h₁, hr, (fixtureOne_records_iff hr).mpr h₃⟩
+
+/-- **A record of which fixture 1's laws hold is the record of its own four free coordinates**
+(calibration; ledger G1.rel, given S0.* and L.encoding), at each of the fourteen coordinates. -/
+theorem fixtureOne_record_cover : ∀ a : Nat → Nat, fixtureOne.IsRecord a → fixtureOne.Laws a →
+    ∀ i, i < fixtureOne.coordinates.length → a i = fixtureOneRecord (fixtureOneFree.map a) i :=
+  fun a ha hl i hi => by
+    obtain ⟨h1, h3, h5, h7, h8, h9, h10, h11, h12, h13⟩ := (fixtureOne_records_iff ha).mp hl
+    rw [fixtureOneCounts_holds.2.1] at hi
+    match i, hi with
+    | 0, _ => rfl
+    | 1, _ => exact h1
+    | 2, _ => rfl
+    | 3, _ => exact h3
+    | 4, _ => rfl
+    | 5, _ => exact h5
+    | 6, _ => rfl
+    | 7, _ => exact h7
+    | 8, _ => exact h8
+    | 9, _ => exact h9
+    | 10, _ => exact h10
+    | 11, _ => exact h11
+    | 12, _ => exact h12
+    | 13, _ => exact h13
+    | i + 14, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 14 i))
+
+/-- **Fixture 1 admits exactly 81 values** (calibration; ledger G1.rel, given S0.* and
+L.encoding; `reproduce.out`, l. 16): the first clause of `fixtureOneAdmitted`, by
+`Tables.admitted_values` at the solved form. *Admission* only: no pole, and no axiom of
+choice. -/
+theorem fixtureOne_admitted_values :
+    ∃ L : List (Term signature), L.Nodup ∧ L.length = 81 ∧
+      ∀ v, GuardAdmitted fixtureOne.shape.sort (fixtureOne.shape.guards fixtureOne.constraints)
+        v ↔ v ∈ L :=
+  have h := fixtureOne.admitted_values fixtureOneFree fixtureOneRecord fixtureOne_free_lt
+    fixtureOne_record_laws fixtureOne_record_cover
+  ⟨_, h.1, (List.length_map _).trans (by decide +kernel), h.2⟩
+
 /-- **Fixture 1's admitted records, proved** (calibration; ledger G1.rel, given S0.* and
 L.encoding; H8-15d, l. 35; `reproduce.out`, l. 16): `fixtureOneAdmitted`, by
 `Tables.admitted_classes` at the solved form: the 81 records of `fixtureOneRecord_spec` satisfy
-the laws, and every record of which the laws hold is the record of its own four free coordinates
-(`fixtureOne_records_iff`). So fixture 1's 81 admitted values are [Lean], and agree with the
-reproduction's [computed] 81; no assignment is enumerated beyond the 81 choices. The classes of
-members are #520's classification, through #530 and #535, and use `Classical.choice`, as it
-does. -/
+the laws (`fixtureOne_record_laws`), and every record of which the laws hold is the record of its
+own four free coordinates (`fixtureOne_record_cover`). So fixture 1's 81 admitted values are
+[Lean], and agree with the reproduction's [computed] 81; no assignment is enumerated beyond the
+81 choices. The classes of members are #520's classification, through #530 and #535, and use
+`Classical.choice`, as it does; the count alone is `fixtureOne_admitted_values`, which does
+not. -/
 theorem fixtureOneAdmitted_holds : fixtureOneAdmitted := by
-  have hlen : fixtureOne.coordinates.length = 14 := fixtureOneCounts_holds.2.1
   obtain ⟨L, hnodup, hlength, hadm, hcls⟩ := fixtureOne.admitted_classes fixtureOneFree
-    fixtureOneRecord (by rw [hlen]; decide)
-    (fun u hu => by
-      obtain ⟨h₁, h₂, h₃⟩ := fixtureOneRecord_spec u hu
-      have hr : fixtureOne.IsRecord (fixtureOneRecord u) := fun i hi =>
-        h₂ i (by rw [← hlen]; exact hi)
-      exact ⟨h₁, hr, (fixtureOne_records_iff hr).mpr h₃⟩)
-    (fun a ha hl i hi => by
-      obtain ⟨h1, h3, h5, h7, h8, h9, h10, h11, h12, h13⟩ := (fixtureOne_records_iff ha).mp hl
-      rw [hlen] at hi
-      match i, hi with
-      | 0, _ => rfl
-      | 1, _ => exact h1
-      | 2, _ => rfl
-      | 3, _ => exact h3
-      | 4, _ => rfl
-      | 5, _ => exact h5
-      | 6, _ => rfl
-      | 7, _ => exact h7
-      | 8, _ => exact h8
-      | 9, _ => exact h9
-      | 10, _ => exact h10
-      | 11, _ => exact h11
-      | 12, _ => exact h12
-      | 13, _ => exact h13
-      | i + 14, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 14 i)))
+    fixtureOneRecord fixtureOne_free_lt fixtureOne_record_laws fixtureOne_record_cover
   exact ⟨L, hnodup, hlength.trans (by decide +kernel), hadm, hcls⟩
 
 end CentralLaws
