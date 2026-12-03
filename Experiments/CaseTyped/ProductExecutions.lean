@@ -210,6 +210,31 @@ theorem plainTerm_pairXY : PlainTerm (pairTerm X (.var 1) : Term signature) :=
 theorem plainTerm_pairXX : PlainTerm (pairTerm X X : Term signature) :=
   plainTerm_ctorTerm (plainTerm_dot (.var 0) (.var 0))
 
+/-- **A typed constellation of the shape with one output is the arrow side of an upstream chain**
+(support; ledger S0.exec): its `+` rays are its inputs at `w'`, its other site rays `−` rays at its
+output `o`, apart from the cut and from the hub's free site, and its payloads plain. The arrow side
+of the diagonal-in cut (`diagInAtChain`) and, for a per-star arrow, of the projections' cut
+(`upArrow_of_perStarArrow`). -/
+theorem upArrow_of_jointShape {L : Location S} {w w' : SequentVertex} {ℓh o : StableSite}
+    {Φ : RawConstellation signature} (hJ : JointShape (.address w') [o] Φ) (hT : Typed S L Φ)
+    (ho : o ≠ .address w ∧ o ≠ .address w' ∧ o ≠ ℓh) : UpArrow w w' ℓh Φ where
+  rays j p x hx := by
+    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hx)
+    obtain ⟨Γ, hΓ⟩ := hT j s hs
+    obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hx)
+    rcases hi ▸ hΓ i with ⟨bb, ℓ, t, rfl, -, hpay⟩ | hpad
+    · have ht : PlainTerm t := by
+        rcases hpay with ⟨_, _, h⟩ | ⟨_, h⟩
+        · exact InTWith.plainTerm h
+        · exact h.1
+      rcases hJ.sign hx with ⟨rfl, rfl⟩ | ⟨rfl, hℓ⟩
+      · exact .inl ⟨t, rfl, ht⟩
+      · rw [List.mem_singleton.mp hℓ]
+        exact .inr (.inl ⟨o, t, rfl, ht, ho.1, ho.2.1, ho.2.2⟩)
+    · exact .inr (.inr hpad.1)
+  input := hJ.input
+  uniq _ _ _ _ _ h h' := hJ.uniq h h'
+
 end Helpers
 
 /-! ## The projection composites `f ∘ π₁` and `f ∘ π₂` -/
@@ -279,11 +304,26 @@ theorem projHubCtx_rayTyped (hinh : ∀ τ, SortInhabited S τ) (A B : CaseSort 
   .inl ⟨true, rootSite 5, _, rfl, .inl rfl, .inl ⟨.prod A A, union_single_sortAt_left,
     .pair (.var ⟨rfl, hinh A⟩) (.var ⟨rfl, hinh A⟩)⟩⟩
 
-/-- **A star of an arrow, typed for the projections' cut** (support; ledger S0.universe): under the
-context that types it at the arrow's location, its input is in `T_A` and its other rays are typed
-at `{(5, []) : A × A, (1, []) : B}`. -/
-theorem arrow_typed_proj (hA : κ a = some A) (hB : κ b = some B)
-    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} {Γ : SortCtx S}
+/-- **A per-star arrow is the arrow side of the projections' cut** (support; ledger S0.exec): its
+shape and its typing give `upArrow_of_jointShape`'s hypotheses, with no split condition. The
+per-star form of `upArrow_of_rcShaped`. -/
+theorem upArrow_of_perStarArrow (hf : PerStarArrow κ a b f) :
+    UpArrow (6, []) (0, []) (rootSite 5) f :=
+  upArrow_of_jointShape hf.shape.jointShape hf.typed ⟨by decide, by decide, by decide⟩
+
+/-- **`f ∘ π_j` is a hub chain, for a per-star arrow** (support; ledger S0.exec): the per-star
+form of `projChain`, which is, by definition, its case at an R_c-shaped arrow, the two proofs of
+`UpArrow` being one. -/
+abbrev projChainPerStar (j : Bool) (hf : PerStarArrow κ a b f) (hne : ∃ k, Occurs f k) :
+    HubChain (projCut a j f) :=
+  upChain (upArrow_of_perStarArrow hf) hne (by decide) (by decide) (by decide) plainTerm_pairXY
+    (.var j.toNat)
+
+/-- **A star of a per-star arrow, typed for the projections' cut** (support; ledger S0.universe):
+under the context that types it at the arrow's location, its input is in `T_A` and its other rays
+are typed at `{(5, []) : A × A, (1, []) : B}`. The signs and the sites are the arrow shape's. -/
+theorem perStarArrow_typed_proj (hA : κ a = some A) (hB : κ b = some B)
+    (hf : PerStarArrow κ a b f) {k : Nat} {Γ : SortCtx S}
     (hΓ : ∀ p x, f.rayRef k p = some x → RayTyped S (arrowLocation κ a b) Γ x) :
     (∀ p π, f.rayRef k p = some (LocalisedStellar.siteRay true (.address (0, [])) π) →
       InT S Γ A π) ∧
@@ -292,13 +332,26 @@ theorem arrow_typed_proj (hA : κ a = some A) (hB : κ b = some B)
         RayTyped S (projLoc A B) Γ x := by
   refine ⟨fun p π hp => inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hΓ p _ hp),
     fun p x hx hnot => ?_⟩
-  rcases arrow_rays hA hf hx with ⟨π, rfl, -⟩ | ⟨t, rfl, -⟩ | hp
-  · exact absurd rfl (hnot π)
-  · exact .inl ⟨false, rootSite 1, t, rfl, .inr rfl, .inl ⟨B, union_single_sortAt_right (by decide),
-      inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓ p _ hx)⟩⟩
-  · rcases hΓ p x hx with ⟨bb, ℓ, t, rfl, -⟩ | hpad
-    · exact absurd hp LocalisedStellar.siteRay_not_plain
-    · exact .inr hpad
+  rcases hΓ p x hx with ⟨bb, ℓ, t, rfl, -, -⟩ | hpad
+  · rcases hf.shape.sign hx with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact absurd rfl (hnot t)
+    · exact .inl ⟨false, rootSite 1, t, rfl, .inr rfl, .inl ⟨B,
+        union_single_sortAt_right (by decide),
+        inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓ p _ hx)⟩⟩
+  · exact .inr hpad
+
+/-- **A star of an arrow, typed for the projections' cut** (support; ledger S0.universe): under the
+context that types it at the arrow's location, its input is in `T_A` and its other rays are typed
+at `{(5, []) : A × A, (1, []) : B}`. `perStarArrow_typed_proj` at an R_c-shaped arrow. -/
+theorem arrow_typed_proj (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} {Γ : SortCtx S}
+    (hΓ : ∀ p x, f.rayRef k p = some x → RayTyped S (arrowLocation κ a b) Γ x) :
+    (∀ p π, f.rayRef k p = some (LocalisedStellar.siteRay true (.address (0, [])) π) →
+      InT S Γ A π) ∧
+    ∀ p x, f.rayRef k p = some x →
+      (∀ π, x ≠ LocalisedStellar.siteRay true (.address (0, [])) π) →
+        RayTyped S (projLoc A B) Γ x :=
+  perStarArrow_typed_proj hA hB (perStarArrow_of_rcShaped hA hf) hΓ
 
 /-- **`f ∘ π_j` is sorted** (support; ledger S0.universe): both boundaries of sort `A`. -/
 abbrev projSorted (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
@@ -311,58 +364,88 @@ abbrev projSorted (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = so
       exact ⟨Γ, arrow_typed_proj hA hB hf hΓ⟩)
     ⟨projHubCtx A, projHubCtx_inT hinh A j, projHubCtx_rayTyped hinh A B⟩
 
+/-- **`f ∘ π_j` is sorted, for a per-star arrow** (support; ledger S0.universe): both boundaries
+of sort `A`, each star typed under the context of its typing. The per-star form of `projSorted`,
+which is, by definition, its case at an R_c-shaped arrow. -/
+abbrev projSortedPerStar (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A)
+    (hB : κ b = some B) (hf : PerStarArrow κ a b f) (hne : ∃ k, Occurs f k) :
+    (projChainPerStar j hf hne).C.Sorted (projLoc A B) (cutSites (.negAtom a) (6, []) (0, [])) :=
+  upSorted (upArrow_of_perStarArrow hf) hne (by decide) (by decide) (by decide) plainTerm_pairXY
+    (.var j.toNat) A (hinh A)
+    (fun k hk => by
+      obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
+      obtain ⟨Γ, hΓ⟩ := hf.typed k s hs
+      exact ⟨Γ, perStarArrow_typed_proj hA hB hf fun p x hx => by
+        obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hx)
+        exact hi ▸ hΓ i⟩)
+    ⟨projHubCtx A, projHubCtx_inT hinh A j, projHubCtx_rayTyped hinh A B⟩
+
 /-- **The output star of a class of `f ∘ π_j` has the shape of an arrow from `(5, [])` to
-`(1, [])`** (support; ledger S0.sequent): its free rays are the hub's `+(5)(pair(x, y))` and the
-rays of `f`'s star but its input, that is its output and its pads. -/
-theorem proj_starShape (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
-    (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
-    (hne : ∃ k, Occurs f k) {δ : LinkDiagram (projCut a j f) DualD} (hsat : δ.Saturated)
-    (l : (projChain j hA hf hne).Line δ) (u : ScopedEquation.PrincipalFamilySolution δ.equation) :
+`(1, [])`, for a per-star arrow** (support; ledger S0.sequent): its free rays are the hub's
+`+(5)(pair(x, y))` and the rays of `f`'s star but its input, that is its output and its pads. Only
+the star's shape and its typing are read: no split condition. -/
+theorem proj_starShape_perStar (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : PerStarArrow κ a b f) (hne : ∃ k, Occurs f k)
+    {δ : LinkDiagram (projCut a j f) DualD} (hsat : δ.Saturated)
+    (l : (projChainPerStar j hf hne).Line δ)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation) :
     StarShape (rootSite 5) [rootSite 1]
       (δ.outputStar u (cutSites (.negAtom a) (6, []) (0, []))) := by
   obtain ⟨k, hk, hfk⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
-  refine l.starShape (projSorted hinh j hA hB hf hne) O K hinh hsat u
+  refine l.starShape (projSortedPerStar hinh j hA hB hf hne) O K hinh hsat u
     (fun p c ℓ t h => ?_) (fun p c ℓ t h => ?_) (.inr ⟨0, _, upChain_freeHub.mpr ⟨rfl, rfl⟩⟩)
     (fun o ho => ?_) (fun p p' c ℓ t t' h h' => ?_) (fun p p' c ℓ t t' h h' => ?_)
     (fun p p' c ℓ t t' h h' => ?_)
   · rw [hk] at h
     obtain ⟨hx, hnot⟩ := upChain_free₀.mp h
-    rcases arrow_rays hA hf hx with ⟨π, he, -⟩ | ⟨t', he, -⟩ | hp
-    · exact absurd he (hnot π)
-    · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
-      exact .inr ⟨rfl, List.mem_singleton.mpr rfl⟩
-    · exact absurd hp LocalisedStellar.siteRay_not_plain
+    rcases hf.shape.sign hx with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact absurd rfl (hnot t)
+    · exact .inr ⟨rfl, List.mem_singleton.mpr rfl⟩
   · obtain ⟨-, he⟩ := upChain_freeHub.mp h
     obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
     exact .inl ⟨rfl, rfl⟩
   · rw [List.mem_singleton.mp ho]
-    obtain ⟨q, t, hq⟩ := arrow_output_exists hA hf hfk
+    obtain ⟨q, t, hq⟩ := hf.shape.output k hfk
     refine .inl ⟨q, t, ?_⟩
     rw [hk]
     exact upChain_free₀.mpr ⟨hq, fun π he => absurd (LocalisedStellar.siteRay_inj he).1
       (by decide)⟩
   · rw [hk] at h h'
-    exact arrow_ray_unique hA hf (upChain_free₀.mp h).1 (upChain_free₀.mp h').1
+    exact hf.shape.uniq (upChain_free₀.mp h).1 (upChain_free₀.mp h').1
   · rw [(upChain_freeHub.mp h).1, (upChain_freeHub.mp h').1]
   · rw [hk] at h
     obtain ⟨-, he'⟩ := upChain_freeHub.mp h'
     obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he'
-    obtain ⟨hx, hnot⟩ := upChain_free₀.mp h
-    rcases arrow_rays hA hf hx with ⟨π, he, -⟩ | ⟨t'', he, -⟩ | hp
-    · exact hnot π he
-    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
-    · exact absurd hp LocalisedStellar.siteRay_not_plain
+    obtain ⟨hx, -⟩ := upChain_free₀.mp h
+    rcases hf.shape.sign hx with ⟨-, h5⟩ | ⟨h0, -⟩
+    · exact absurd h5 (by decide)
+    · cases h0
 
-/-- **The joint tuples of a class of `f ∘ π_j`, from its star of `f`** (support; ledger
-S0.sequent; the review of #493, §2: "the correct per-source-key normal form"): a tuple `(x, e)` at
-`(5, [])` and `(1, [])` is the class's exactly when `x` is the pair `projPair j c d` of a tuple
-`(c, e)` of `f`'s star and a value `d` of `A`, the projected-away factor, free. Under every
-principal solution: (⇒) by `HubChain.Line.solutions_of_starJointRel`, (⇐) by
-`HubChain.Line.starJointRel_of_solutions`. -/
-theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+/-- **The output star of a class of `f ∘ π_j` has the shape of an arrow from `(5, [])` to
+`(1, [])`** (support; ledger S0.sequent): its free rays are the hub's `+(5)(pair(x, y))` and the
+rays of `f`'s star but its input, that is its output and its pads. `proj_starShape_perStar` at an
+R_c-shaped arrow. -/
+theorem proj_starShape (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
     (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
     (hne : ∃ k, Occurs f k) {δ : LinkDiagram (projCut a j f) DualD} (hsat : δ.Saturated)
-    (l : (projChain j hA hf hne).Line δ) (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (l : (projChain j hA hf hne).Line δ) (u : ScopedEquation.PrincipalFamilySolution δ.equation) :
+    StarShape (rootSite 5) [rootSite 1]
+      (δ.outputStar u (cutSites (.negAtom a) (6, []) (0, []))) :=
+  proj_starShape_perStar O K hinh j hA hB (perStarArrow_of_rcShaped hA hf) hne hsat l u
+
+/-- **The joint tuples of a class of `f ∘ π_j`, from its star of `f`, for a per-star arrow**
+(support; ledger S0.sequent; the review of #493, §2: "the correct per-source-key normal form"): a
+tuple `(x, e)` at `(5, [])` and `(1, [])` is the class's exactly when `x` is the pair
+`projPair j c d` of a tuple `(c, e)` of `f`'s star and a value `d` of `A`, the projected-away
+factor, free. Under every principal solution: (⇒) by `HubChain.Line.solutions_of_starJointRel`,
+(⇐) by `HubChain.Line.starJointRel_of_solutions`. Star by star, so with no split condition. -/
+theorem proj_starJointRel_iff_perStar (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : PerStarArrow κ a b f) (hne : ∃ k, Occurs f k)
+    {δ : LinkDiagram (projCut a j f) DualD} (hsat : δ.Saturated)
+    (l : (projChainPerStar j hf hne).Line δ)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation)
     {k : Nat} (hk : δ.map.vertex l.v₀ = 2 * k + 1) {s : RawStar signature} (hs : f k = some s)
     (v : Nat → Term signature) :
     StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1]
@@ -370,24 +453,28 @@ theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ
       ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
         StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues c (v 1)) := by
   have hfk : (f k).isSome = true := by rw [hs]; rfl
-  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hfk
-  obtain ⟨q₀, t₀, hq₀⟩ := arrow_output_exists hA hf hfk
+  obtain ⟨p₀, π₀, hp₀⟩ := hf.shape.input k hfk
+  obtain ⟨q₀, t₀, hq₀⟩ := hf.shape.output k hfk
   have hio : ∀ o ∈ [rootSite 1], (projLoc A B).sortAt o = some B := fun o ho => by
     rw [List.mem_singleton.mp ho]
     exact union_single_sortAt_right (by decide)
   constructor
   · intro h
-    obtain ⟨Γf, hΓf⟩ := arrow_typed hf hfk
-    have hctx := arrow_typed_proj hA hB hf hΓf
-    have hΓ₀ : (projChain j hA hf hne).C.SortedCtx (projSorted hinh j hA hB hf hne)
+    obtain ⟨Γf, hΓfs⟩ := hf.typed k s hs
+    have hΓf : ∀ p x, f.rayRef k p = some x → RayTyped S (arrowLocation κ a b) Γf x :=
+      fun p x hx => by
+        obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hx)
+        exact hi ▸ hΓfs i
+    have hctx := perStarArrow_typed_proj hA hB hf hΓf
+    have hΓ₀ : (projChainPerStar j hf hne).C.SortedCtx (projSortedPerStar hinh j hA hB hf hne)
         (δ.map.vertex l.v₀) Γf := by
       rw [hk]
       exact upSorted_sortedCtx_arrow hctx.1 hctx.2
-    have hΓ₂ : (projChain j hA hf hne).C.SortedCtx (projSorted hinh j hA hB hf hne)
-        (projChain j hA hf hne).hub (projHubCtx A) :=
+    have hΓ₂ : (projChainPerStar j hf hne).C.SortedCtx (projSortedPerStar hinh j hA hB hf hne)
+        (projChainPerStar j hf hne).hub (projHubCtx A) :=
       upSorted_sortedCtx_hub (projHubCtx_inT hinh A j) (projHubCtx_rayTyped hinh A B)
     obtain ⟨α, β, hα, hβ, hport, -, hinH, hout₀, -⟩ :=
-      l.solutions_of_starJointRel (projSorted hinh j hA hB hf hne) O K hinh hsat u
+      l.solutions_of_starJointRel (projSortedPerStar hinh j hA hB hf hne) O K hinh hsat u
         union_single_sortAt_left hio hΓ₀ hΓ₂ h
     have e₀ : Term.subst α π₀ = β j.toNat :=
       hport p₀ π₀ 1 (.var j.toNat) (by rw [hk]; exact upChain_rPort_arrow.mpr hp₀)
@@ -400,14 +487,13 @@ theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ
         rw [hk]
         exact upChain_free₀.mpr ⟨hq₀, fun π he => absurd (LocalisedStellar.siteRay_inj he).1
           (by decide)⟩)
-    refine ⟨β j.toNat, β (!j).toNat, hβ _ A (by cases j <;> rfl), ?_, Γf,
-      fun i => hΓf i.val _ (by rw [rayRef_eq_rayAt hs, starRayAt_val]), α, hα,
+    refine ⟨β j.toNat, β (!j).toNat, hβ _ A (by cases j <;> rfl), ?_, Γf, hΓfs, α, hα,
       fun i π hi => ?_, fun n hn i t hi => ?_⟩
     · rw [← e₁]
       cases j <;> rfl
     · have h' : f.rayRef k i.val = some (LocalisedStellar.siteRay true (rootSite 0) π) := by
         rw [rayRef_eq_rayAt hs, starRayAt_val, hi]
-      obtain rfl := arrow_ray_unique hA hf h' hp₀
+      obtain rfl := hf.shape.uniq h' hp₀
       rw [(LocalisedStellar.siteRay_inj (Option.some.inj (h'.symm.trans hp₀))).2.2, e₀]
       rfl
     · have hn0 : n = 0 := by simp at hn; exact hn
@@ -415,7 +501,7 @@ theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ
       have h' : f.rayRef k i.val = some (LocalisedStellar.siteRay false (rootSite 1) t) := by
         rw [rayRef_eq_rayAt hs, starRayAt_val, hi]
         rfl
-      obtain rfl := arrow_ray_unique hA hf h' hq₀
+      obtain rfl := hf.shape.uniq h' hq₀
       rw [(LocalisedStellar.siteRay_inj (Option.some.inj (h'.symm.trans hq₀))).2.2, e₂]
       rfl
   · rintro ⟨c, d, hd, hv0, Γ, hΓ, σ, hσ, hin, hout⟩
@@ -427,7 +513,7 @@ theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ
       (inT_of_rayTyped (arrowLocation_sortAt_input.trans hA) (hi₀ ▸ hΓ i₀))
     have hv1B : IsValue S B (v 1) := hv1 ▸ isValue_subst_of_closedSorted hσ
       (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hi₁ ▸ hΓ i₁))
-    refine l.starJointRel_of_solutions (projSorted hinh j hA hB hf hne) O K hinh hsat u
+    refine l.starJointRel_of_solutions (projSortedPerStar hinh j hA hB hf hne) O K hinh hsat u
       (τi := .prod A A) (τo := B) union_single_sortAt_left hio ?_ ?_
       (α := σ) (β := fun y => if y = j.toNat then c else d)
       (fun p t q t' hR hL => ?_) (fun p π h => ?_) (fun p π h => ?_) (fun n hn p t h => ?_)
@@ -444,17 +530,16 @@ theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ
       have hR' := upChain_rPort_arrow.mp hR
       obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
       have ht : t = π₀ := by
-        obtain rfl := arrow_ray_unique hA hf hR' hp₀
+        obtain rfl := hf.shape.uniq hR' hp₀
         exact (LocalisedStellar.siteRay_inj (Option.some.inj (hR'.symm.trans hp₀))).2.2
       rw [ht, hc]
       show c = if j.toNat = j.toNat then c else d
       rw [ite_eq_left rfl]
     · rw [hk] at h
       obtain ⟨hx, -⟩ := upChain_free₀.mp h
-      rcases arrow_rays hA hf hx with ⟨π', he, -⟩ | ⟨t', he, -⟩ | hp
-      · exact absurd (LocalisedStellar.siteRay_inj he).2.1 (by decide)
-      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
-      · exact absurd hp LocalisedStellar.siteRay_not_plain
+      rcases hf.shape.sign hx with ⟨-, h5⟩ | ⟨h0, -⟩
+      · exact absurd h5 (by decide)
+      · cases h0
     · obtain ⟨-, he⟩ := upChain_freeHub.mp h
       obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
       rw [subst_pairTerm, hv0]
@@ -468,30 +553,60 @@ theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ
     · obtain ⟨-, he⟩ := upChain_freeHub.mp h
       exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
 
-/-- **Every star of `f` keys a solvable class of `f ∘ π_j`** (support; ledger S0.exec): the
-projection's output is a variable, which takes `f`'s input guard. -/
-theorem proj_chainSolves (j : Bool) (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+/-- **The joint tuples of a class of `f ∘ π_j`, from its star of `f`** (support; ledger
+S0.sequent; the review of #493, §2: "the correct per-source-key normal form"): a tuple `(x, e)` at
+`(5, [])` and `(1, [])` is the class's exactly when `x` is the pair `projPair j c d` of a tuple
+`(c, e)` of `f`'s star and a value `d` of `A`, the projected-away factor, free. Under every
+principal solution. `proj_starJointRel_iff_perStar` at an R_c-shaped arrow. -/
+theorem proj_starJointRel_iff (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {δ : LinkDiagram (projCut a j f) DualD} (hsat : δ.Saturated)
+    (l : (projChain j hA hf hne).Line δ) (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    {k : Nat} (hk : δ.map.vertex l.v₀ = 2 * k + 1) {s : RawStar signature} (hs : f k = some s)
+    (v : Nat → Term signature) :
+    StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1]
+        (δ.outputStar u (cutSites (.negAtom a) (6, []) (0, []))) v ↔
+      ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
+        StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s (pairValues c (v 1)) :=
+  proj_starJointRel_iff_perStar O K hinh j hA hB (perStarArrow_of_rcShaped hA hf) hne hsat l u hk
+    hs v
+
+/-- **Every star of `f` keys a solvable class of `f ∘ π_j`, for a per-star arrow** (support;
+ledger S0.exec): the projection's output is a variable, which takes `f`'s input guard. -/
+theorem proj_chainSolves_perStar (j : Bool) (hf : PerStarArrow κ a b f)
     (hne : ∃ k, Occurs f k) {k : Nat} (hk : (f k).isSome = true) :
-    ∃ θ, (projChain j hA hf hne).C.ChainSolves θ ((projChain j hA hf hne).key (2 * k + 1)) := by
-  obtain ⟨p₀, π₀, hp₀⟩ := arrow_input_exists hA hf hk
-  refine (projChain j hA hf hne).exists_chainSolves_key (upCut_isSome_arrow hk)
+    ∃ θ, (projChainPerStar j hf hne).C.ChainSolves θ
+      ((projChainPerStar j hf hne).key (2 * k + 1)) := by
+  obtain ⟨p₀, π₀, hp₀⟩ := hf.shape.input k hk
+  refine (projChainPerStar j hf hne).exists_chainSolves_key (upCut_isSome_arrow hk)
     (upSlot_arrow (by omega)) (α := Term.var) (β := fun _ => π₀) fun p t q u hR hL => ?_
   have hR' := upChain_rPort_arrow.mp hR
   obtain ⟨-, rfl⟩ := upChain_lPort_hub.mp hL
-  obtain rfl := arrow_ray_unique hA hf hR' hp₀
+  obtain rfl := hf.shape.uniq hR' hp₀
   rw [(LocalisedStellar.siteRay_inj (Option.some.inj (hR'.symm.trans hp₀))).2.2, Term.subst_var]
   rfl
 
-/-- **Every execution of `f ∘ π_j`, star by star: the per-source-key normal form** (support;
-ledger S0.exec, S0.sequent; the review of #493, §2: every execution of `f∘π_j` should have "the
-correct per-source-key normal form"): for every representative and every principal solution that
-`IsExecution` admits, the stars of the execution correspond one to one, by an injective key onto
-the stars of `f`, to the stars of `f`; each has the shape of an arrow from `(5, [])` to `(1, [])`,
-and its tuples are those of its star of `f` with the projected-away factor free
-(`proj_starJointRel_iff`). The key is a function, taken by `Classical.choose`. -/
-theorem projCut_execution_keys (O : SortOracle S) (K : SortCode S)
+/-- **Every star of `f` keys a solvable class of `f ∘ π_j`** (support; ledger S0.exec): the
+projection's output is a variable, which takes `f`'s input guard. `proj_chainSolves_perStar` at an
+R_c-shaped arrow. -/
+theorem proj_chainSolves (j : Bool) (hA : κ a = some A) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {k : Nat} (hk : (f k).isSome = true) :
+    ∃ θ, (projChain j hA hf hne).C.ChainSolves θ ((projChain j hA hf hne).key (2 * k + 1)) :=
+  proj_chainSolves_perStar j (perStarArrow_of_rcShaped hA hf) hne hk
+
+/-- **Every execution of `f ∘ π_j`, star by star, for a per-star arrow: the per-source-key normal
+form** (support; ledger S0.exec, S0.sequent; the review of #493, §2: every execution of `f∘π_j`
+should have "the correct per-source-key normal form"; the review of #527, item 6: "a
+provenance-keyed correspondence valid for per-star factors"): for every representative and every
+principal solution that `IsExecution` admits, the stars of the execution correspond one to one, by
+an injective key onto the stars of `f`, to the stars of `f`; each has the shape of an arrow from
+`(5, [])` to `(1, [])`, and its tuples are those of its star of `f` with the projected-away factor
+free (`proj_starJointRel_iff_perStar`). The key is by provenance, the first star of the
+occurrence's line, so two equal stars of `f` key two occurrences. The key is a function, taken by
+`Classical.choose`. -/
+theorem projCut_execution_keys_perStar (O : SortOracle S) (K : SortCode S)
     (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
-    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    (hf : PerStarArrow κ a b f) (hne : ∃ k, Occurs f k)
     {G : RawConstellation signature}
     (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) :
     ∃ key : G.Occurrence → Nat, (∀ o o', key o = key o' → o = o') ∧
@@ -506,12 +621,12 @@ theorem projCut_execution_keys (O : SortOracle S) (K : SortCode S)
     ∀ v, StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1] s v ↔
       ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
         StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s₀ (pairValues c (v 1))
-  obtain ⟨key, hinj, hP, hon⟩ := (projChain j hA hf hne).execution_keys hG P
+  obtain ⟨key, hinj, hP, hon⟩ := (projChainPerStar j hf hne).execution_keys hG P
     (fun δ l u hδ => by
       obtain ⟨k', hk, hfk⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
       obtain ⟨s₀, hs₀⟩ := Option.isSome_iff_exists.mp hfk
-      exact ⟨k', s₀, hk, hs₀, proj_starShape O K hinh j hA hB hf hne hδ.2 l u,
-        proj_starJointRel_iff O K hinh j hA hB hf hne hδ.2 l u hk hs₀⟩)
+      exact ⟨k', s₀, hk, hs₀, proj_starShape_perStar O K hinh j hA hB hf hne hδ.2 l u,
+        proj_starJointRel_iff_perStar O K hinh j hA hB hf hne hδ.2 l u hk hs₀⟩)
     (fun k s s' hv ⟨k', s₀, hk, hs₀, hsh, hrel⟩ =>
       ⟨k', s₀, hk, hs₀, hsh.variant hv.symm, fun v =>
         ⟨fun h => (hrel v).mp (StarJointRel.variant S hv h),
@@ -528,43 +643,72 @@ theorem projCut_execution_keys (O : SortOracle S) (K : SortCode S)
     simp only at h
     omega
   · obtain ⟨o, ho⟩ := hon (2 * k + 1) (upCut_isSome_arrow hk) (upSlot_arrow (by omega))
-      (proj_chainSolves j hA hf hne hk)
+      (proj_chainSolves_perStar j hf hne hk)
     exact ⟨o, by simp only [ho]; omega⟩
   · obtain ⟨k', s₀, hk, hs₀, hsh, hrel⟩ := hodd o
     refine ⟨s₀, ?_, hsh, hrel⟩
     simp only [hk, show (2 * k' + 1) / 2 = k' by omega]
     exact hs₀
 
-/-- **`f ∘ π_j` has an execution** (support; ledger S0.exec), under `HMGU`. -/
-theorem projCut_exists_execution (hMGU : HMGU) (j : Bool) (hA : κ a = some A)
-    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
+/-- **Every execution of `f ∘ π_j`, star by star: the per-source-key normal form** (support;
+ledger S0.exec, S0.sequent; the review of #493, §2: every execution of `f∘π_j` should have "the
+correct per-source-key normal form"): for every representative and every principal solution that
+`IsExecution` admits, the stars of the execution correspond one to one, by an injective key onto
+the stars of `f`, to the stars of `f`; each has the shape of an arrow from `(5, [])` to `(1, [])`,
+and its tuples are those of its star of `f` with the projected-away factor free
+(`proj_starJointRel_iff`). The key is a function, taken by `Classical.choose`.
+`projCut_execution_keys_perStar` at an R_c-shaped arrow. -/
+theorem projCut_execution_keys (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k)
+    {G : RawConstellation signature}
+    (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) :
+    ∃ key : G.Occurrence → Nat, (∀ o o', key o = key o' → o = o') ∧
+      (∀ k, Occurs f k → ∃ o, key o = k) ∧
+      ∀ o, ∃ s, f (key o) = some s ∧ StarShape (rootSite 5) [rootSite 1] (G.starAt o) ∧
+        ∀ v, StarJointRel S (projLoc A B) (rootSite 5) [rootSite 1] (G.starAt o) v ↔
+          ∃ c d, IsValue S A d ∧ v 0 = projPair j c d ∧
+            StarJointRel S (arrowLocation κ a b) (rootSite 0) [rootSite 1] s
+              (pairValues c (v 1)) :=
+  projCut_execution_keys_perStar O K hinh j hA hB (perStarArrow_of_rcShaped hA hf) hne hG
+
+/-- **`f ∘ π_j` has an execution, for a per-star arrow** (support; ledger S0.exec, L.hMGU), under
+`HMGU`. -/
+theorem projCut_exists_execution_perStar (hMGU : HMGU) (j : Bool) (hf : PerStarArrow κ a b f)
+    (hne : ∃ k, Occurs f k) :
     ∃ G, WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G := by
   obtain ⟨N, hN⟩ := hf.support
-  exact (projChain j hA hf hne).exists_execution hMGU _ (upCut_supportBelow hN)
+  exact (projChainPerStar j hf hne).exists_execution hMGU _ (upCut_supportBelow hN)
 
-/-- **Every execution of `f ∘ π_j` is a non-empty, typed, finite single-leaf arrow from
-`A × A` to `B` with disjoint guards, whose relation is `R_f` on one factor** (support; ledger
-S0.exec, S0.sequent, S0.universe, S0.H3c; the review of #493, §2, "P2 proof-interface
-recommendation": "Every execution of f∘π_j should have a nonempty, typed finite single-leaf arrow
-shape at A×A→B with disjoint guards, and the correct per-source-key normal form"): for every
-execution, under every representative and principal solution that `IsExecution` admits,
+/-- **`f ∘ π_j` has an execution** (support; ledger S0.exec), under `HMGU`.
+`projCut_exists_execution_perStar` at an R_c-shaped arrow. -/
+theorem projCut_exists_execution (hMGU : HMGU) (j : Bool) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, Occurs f k) :
+    ∃ G, WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G :=
+  projCut_exists_execution_perStar hMGU j (perStarArrow_of_rcShaped hA hf) hne
+
+/-- **Every execution of `f ∘ π_j` of a per-star arrow is a non-empty, typed, finite single-leaf
+arrow from `A × A` to `B`, whose relation is `R_f` on one factor** (support; ledger S0.exec,
+S0.sequent, S0.universe; the review of #527, item 6: "separate typed shape/support/relational
+adequacy from SplitsWellShaped closure"): for every execution, under every representative and
+principal solution that `IsExecution` admits,
 - the shape of an arrow from `(5, [])` to `(1, [])`;
 - typed at `{(5, []) : A × A, (1, []) : B}`, with finite support;
-- well-shaped splits: two of its stars whose guards unify are one, their stars of `f` realising
-  one input;
 - a star;
 - its relation: `(x, e)` exactly when `x = projPair j c d`, `(c, e) ∈ R_f` and `d` a value of `A`.
-The per-key normal form is `projCut_execution_keys`. -/
-theorem projCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
-    (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
-    (hne : ∃ k, Occurs f k) {G : RawConstellation signature}
+No split condition is asked, and none is concluded: two guards of the execution unify when their
+stars of `f` do (`projCut_execution` adds the well-shaped splits of an R_c-shaped `f`). The
+per-key normal form is `projCut_execution_keys_perStar`. -/
+theorem projCut_execution_perStar (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : PerStarArrow κ a b f) (hne : ∃ k, Occurs f k) {G : RawConstellation signature}
     (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) :
     ArrowShape (rootSite 5) (rootSite 1) G ∧ MemberUniverse (projLoc A B) G ∧
-      SplitsWellShaped (projLoc A B) G ∧ (∃ k, Occurs G k) ∧
+      (∃ k, Occurs G k) ∧
       ∀ x e, ArrowRel S (projLoc A B) (rootSite 5) (rootSite 1) G x e ↔
         ∃ c d, IsValue S A d ∧ x = projPair j c d ∧
           ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c e := by
-  obtain ⟨key, hinj, hon, hper⟩ := projCut_execution_keys O K hinh j hA hB hf hne hG
+  obtain ⟨key, hinj, hon, hper⟩ := projCut_execution_keys_perStar O K hinh j hA hB hf hne hG
   obtain ⟨N, hN⟩ := hf.support
   have hsh : ∀ k s, G k = some s → StarShape (rootSite 5) [rootSite 1] s := fun k s hs => by
     obtain ⟨-, -, hsh, -⟩ := hper ⟨k, by rw [hs]; rfl⟩
@@ -572,9 +716,9 @@ theorem projCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, So
   have hJS : JointShape (rootSite 5) [rootSite 1] G := JointShape.of_starShape hsh
   have hAS : ArrowShape (rootSite 5) (rootSite 1) G := ArrowShape.of_jointShape hJS
   have hU : MemberUniverse (projLoc A B) G :=
-    (projChain j hA hf hne).C.memberUniverse_of_execution (projSorted hinh j hA hB hf hne) O K hinh
-      (upCut_supportBelow hN) HubChain.keyedBy hG
-  have hfA := arrowShape_of_rcShaped hA hB hf
+    (projChainPerStar j hf hne).C.memberUniverse_of_execution
+      (projSortedPerStar hinh j hA hB hf hne) O K hinh (upCut_supportBelow hN) HubChain.keyedBy hG
+  have hfA := hf.shape
   -- the relation, star by star
   have hrelG : ∀ x e, JointRel S (projLoc A B) (rootSite 5) [rootSite 1] G (pairValues x e) ↔
       ∃ c d, IsValue S A d ∧ x = projPair j c d ∧
@@ -593,21 +737,7 @@ theorem projCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, So
       cases hs₁
       exact ⟨o.val, G.starAt o, (Option.some_get o.property).symm,
         (hrel _).mpr ⟨c, d, hd, hx, hc⟩⟩
-  refine ⟨hAS, hU, splitsWellShaped_of_inputs O union_single_sortAt_left hsh hU.1
-    (fun k k' s s' w w' hs hs' hw hw' h0 => ?_), ?_, fun x e => ?_⟩
-  · obtain ⟨s₀, hs₀, -, hrel⟩ := hper ⟨k, by rw [hs]; rfl⟩
-    obtain ⟨s₀', hs₀', -, hrel'⟩ := hper ⟨k', by rw [hs']; rfl⟩
-    rw [starAt_eq_of_eq_some hs] at hrel
-    rw [starAt_eq_of_eq_some hs'] at hrel'
-    obtain ⟨c, d, -, hx, hc⟩ := (hrel w).mp hw
-    obtain ⟨c', d', -, hx', hc'⟩ := (hrel' w').mp hw'
-    have hcc : c = c' := by
-      rw [hx, hx'] at h0
-      cases j
-      · exact (pairTerm_inj h0).1
-      · exact (pairTerm_inj h0).2
-    have hkk := eq_of_starJointRel_input hA hf hs₀ hs₀' hc hc' hcc
-    exact congrArg Subtype.val (hinj ⟨k, _⟩ ⟨k', _⟩ hkk)
+  refine ⟨hAS, hU, ?_, fun x e => ?_⟩
   · obtain ⟨k₀, hk₀⟩ := hne
     obtain ⟨o, -⟩ := hon k₀ hk₀
     exact ⟨o.val, o.property⟩
@@ -620,17 +750,74 @@ theorem projCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, So
     · rintro ⟨c, d, hd, hx, h⟩
       exact ⟨c, d, hd, hx, (jointRel_singleton_iff hfA (pairValues c e)).mpr h⟩
 
+/-- **Every execution of `f ∘ π_j` is a non-empty, typed, finite single-leaf arrow from
+`A × A` to `B` with disjoint guards, whose relation is `R_f` on one factor** (support; ledger
+S0.exec, S0.sequent, S0.universe, S0.H3c; the review of #493, §2, "P2 proof-interface
+recommendation": "Every execution of f∘π_j should have a nonempty, typed finite single-leaf arrow
+shape at A×A→B with disjoint guards, and the correct per-source-key normal form"): for every
+execution, under every representative and principal solution that `IsExecution` admits,
+- the shape of an arrow from `(5, [])` to `(1, [])`;
+- typed at `{(5, []) : A × A, (1, []) : B}`, with finite support;
+- well-shaped splits: two of its stars whose guards unify are one, their stars of `f` realising
+  one input;
+- a star;
+- its relation: `(x, e)` exactly when `x = projPair j c d`, `(c, e) ∈ R_f` and `d` a value of `A`.
+The per-key normal form is `projCut_execution_keys`. The shape, the typing, the star and the
+relation are `projCut_execution_perStar`'s, at an R_c-shaped arrow; the well-shaped splits are
+added here, from `f`'s disjoint guards (`eq_of_starJointRel_input`). -/
+theorem projCut_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
+    (hne : ∃ k, Occurs f k) {G : RawConstellation signature}
+    (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) :
+    ArrowShape (rootSite 5) (rootSite 1) G ∧ MemberUniverse (projLoc A B) G ∧
+      SplitsWellShaped (projLoc A B) G ∧ (∃ k, Occurs G k) ∧
+      ∀ x e, ArrowRel S (projLoc A B) (rootSite 5) (rootSite 1) G x e ↔
+        ∃ c d, IsValue S A d ∧ x = projPair j c d ∧
+          ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c e := by
+  obtain ⟨hAS, hU, hGne, hrelG⟩ :=
+    projCut_execution_perStar O K hinh j hA hB (perStarArrow_of_rcShaped hA hf) hne hG
+  obtain ⟨key, hinj, -, hper⟩ := projCut_execution_keys O K hinh j hA hB hf hne hG
+  have hsh : ∀ k s, G k = some s → StarShape (rootSite 5) [rootSite 1] s := fun k s hs => by
+    obtain ⟨-, -, hsh, -⟩ := hper ⟨k, by rw [hs]; rfl⟩
+    rwa [starAt_eq_of_eq_some hs] at hsh
+  refine ⟨hAS, hU, splitsWellShaped_of_inputs O union_single_sortAt_left hsh hU.1
+    (fun k k' s s' w w' hs hs' hw hw' h0 => ?_), hGne, hrelG⟩
+  obtain ⟨s₀, hs₀, -, hrel⟩ := hper ⟨k, by rw [hs]; rfl⟩
+  obtain ⟨s₀', hs₀', -, hrel'⟩ := hper ⟨k', by rw [hs']; rfl⟩
+  rw [starAt_eq_of_eq_some hs] at hrel
+  rw [starAt_eq_of_eq_some hs'] at hrel'
+  obtain ⟨c, d, -, hx, hc⟩ := (hrel w).mp hw
+  obtain ⟨c', d', -, hx', hc'⟩ := (hrel' w').mp hw'
+  have hcc : c = c' := by
+    rw [hx, hx'] at h0
+    cases j
+    · exact (pairTerm_inj h0).1
+    · exact (pairTerm_inj h0).2
+  have hkk := eq_of_starJointRel_input hA hf hs₀ hs₀' hc hc' hcc
+  exact congrArg Subtype.val (hinj ⟨k, _⟩ ⟨k', _⟩ hkk)
+
+/-- **Every star of an execution of `f ∘ π_j` of a per-star arrow is an arrow star** (support;
+ledger S1.syntax): the joint refinement's domain (`IsArrowStar`, through
+`isArrowStar_of_starShape`). No split condition. -/
+theorem projCut_isArrowStar_perStar (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (j : Bool) (hA : κ a = some A) (hB : κ b = some B)
+    (hf : PerStarArrow κ a b f) (hne : ∃ k, Occurs f k) {G : RawConstellation signature}
+    (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) (o : G.Occurrence) :
+    ∃ π t, IsArrowStar (rootSite 5) (rootSite 1) (G.starAt o) π t := by
+  obtain ⟨-, hU, -⟩ := projCut_execution_perStar O K hinh j hA hB hf hne hG
+  obtain ⟨key, -, -, hper⟩ := projCut_execution_keys_perStar O K hinh j hA hB hf hne hG
+  obtain ⟨-, -, hsh, -⟩ := hper o
+  exact isArrowStar_of_starShape hsh (hU.1 o.val _ (Option.some_get o.property).symm)
+
 /-- **Every star of an execution of `f ∘ π_j` is an arrow star** (support; ledger S1.syntax): the
-joint refinement's domain (`IsArrowStar`, through `isArrowStar_of_starShape`). -/
+joint refinement's domain (`IsArrowStar`, through `isArrowStar_of_starShape`).
+`projCut_isArrowStar_perStar` at an R_c-shaped arrow. -/
 theorem projCut_isArrowStar (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
     (j : Bool) (hA : κ a = some A) (hB : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f)
     (hne : ∃ k, Occurs f k) {G : RawConstellation signature}
     (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) (o : G.Occurrence) :
-    ∃ π t, IsArrowStar (rootSite 5) (rootSite 1) (G.starAt o) π t := by
-  obtain ⟨-, hU, -⟩ := projCut_execution O K hinh j hA hB hf hne hG
-  obtain ⟨key, -, -, hper⟩ := projCut_execution_keys O K hinh j hA hB hf hne hG
-  obtain ⟨-, -, hsh, -⟩ := hper o
-  exact isArrowStar_of_starShape hsh (hU.1 o.val _ (Option.some_get o.property).symm)
+    ∃ π t, IsArrowStar (rootSite 5) (rootSite 1) (G.starAt o) π t :=
+  projCut_isArrowStar_perStar O K hinh j hA hB (perStarArrow_of_rcShaped hA hf) hne hG o
 
 end Projections
 
@@ -1309,21 +1496,20 @@ theorem jointRefinement_jointRel_iff_two (O : SortOracle S) (K : SortCode S)
     · rw [hc, starAt_eq_of_eq_some hs₂]
       exact he₂
 
-/-- **A joint refinement of typed, finite operands of their own sorts with well-shaped splits is
-typed, finite, has the joint shape and well-shaped splits** (support; ledger S0.universe,
-S0.H3c): two of its stars realising one input have operand stars realising it, which each
-operand's splits make one, so their keys, and the stars, are one. Moved here from
-`CaseTyped.ProductPairing`, its statement unchanged (the review of #519, item 7);
-`jointRefinement_universe` is its case of one location. -/
-theorem jointRefinement_universe_two (O : SortOracle S) (K : SortCode S)
+/-- **A joint refinement of typed, finite operands of their own sorts is typed, finite and has the
+joint shape** (support; ledger S0.universe; the review of #527, item 6: "separate typed
+shape/support/relational adequacy from SplitsWellShaped closure"): each star is a variant of a
+joint star, of the shape of an arrow from `p` to `o'` and typed (`jointRefinement_star_two`), and
+the keys, injective, bound the support by the operands'. No split condition on the operands, and
+none concluded: a joint refinement of operands with unifiable guards has unifiable guards
+(`jointRefinement_universe_two` adds the well-shaped splits of operands that have them). -/
+theorem jointRefinement_universe_two_perStar (O : SortOracle S) (K : SortCode S)
     (hinh : ∀ τ, SortInhabited S τ) (hσ₁ : L₁.sortAt p = some σ) (hτ₁ : L₁.sortAt o₁ = some τ₁)
-    (hct₁ : L₁.IsCaseTyped p) (hσ₁' : L₁'.sortAt p = some σ) (hτ₁' : L₁'.sortAt o₂ = some τ₂)
-    (hct₁' : L₁'.IsCaseTyped p) (hp₂ : L₂.sites p) (hσ₂ : L₂.sortAt p = some σ)
-    (ho₂ : L₂.sites o') (hτ₂ : L₂.sortAt o' = some (.prod τ₁ τ₂)) (hU₁ : UniverseOne L₁ G₁)
-    (hU₂ : UniverseOne L₁' G₂) (hJ₁ : JointShape p [o₁] G₁) (hJ₂ : JointShape p [o₂] G₂)
-    (hsp₁ : SplitsWellShaped L₁ G₁) (hsp₂ : SplitsWellShaped L₁' G₂)
+    (hσ₁' : L₁'.sortAt p = some σ) (hτ₁' : L₁'.sortAt o₂ = some τ₂) (hp₂ : L₂.sites p)
+    (hσ₂ : L₂.sortAt p = some σ) (ho₂ : L₂.sites o') (hτ₂ : L₂.sortAt o' = some (.prod τ₁ τ₂))
+    (hU₁ : UniverseOne L₁ G₁) (hU₂ : UniverseOne L₁' G₂)
     (hF : IsJointRefinement p o₁ o₂ o' G₁ G₂ F) :
-    JointShape p [o'] F ∧ UniverseOne L₂ F ∧ SplitsWellShaped L₂ F := by
+    JointShape p [o'] F ∧ UniverseOne L₂ F := by
   obtain ⟨-, -, key, hinj, -, hstar⟩ := hF
   have per := jointRefinement_star_two O K hinh hσ₁ hτ₁ hσ₁' hτ₁' hp₂ hσ₂ ho₂ hτ₂ hU₁.1 hU₂.1
     hstar
@@ -1347,8 +1533,34 @@ theorem jointRefinement_universe_two (O : SortOracle S) (K : SortCode S)
       have h2' := hM₂ _ (key c').2.property
       obtain ⟨e₁, e₂⟩ := pairCode_inj h2 h2' (h.symm.trans h')
       exact hinj c c' (Prod.ext (Subtype.ext e₁) (Subtype.ext e₂))
-  refine ⟨JointShape.of_starShape hsh, ⟨hFT, hfin⟩,
-    splitsWellShaped_of_inputs O hσ₂ hsh hFT fun c c' s s' w w' hs hs' hw hw' h0 => ?_⟩
+  exact ⟨JointShape.of_starShape hsh, hFT, hfin⟩
+
+/-- **A joint refinement of typed, finite operands of their own sorts with well-shaped splits is
+typed, finite, has the joint shape and well-shaped splits** (support; ledger S0.universe,
+S0.H3c): two of its stars realising one input have operand stars realising it, which each
+operand's splits make one, so their keys, and the stars, are one. Moved here from
+`CaseTyped.ProductPairing`, its statement unchanged (the review of #519, item 7);
+`jointRefinement_universe` is its case of one location. The shape, the typing and the support are
+`jointRefinement_universe_two_perStar`'s, which asks no splits; the splits are added here. -/
+theorem jointRefinement_universe_two (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hσ₁ : L₁.sortAt p = some σ) (hτ₁ : L₁.sortAt o₁ = some τ₁)
+    (hct₁ : L₁.IsCaseTyped p) (hσ₁' : L₁'.sortAt p = some σ) (hτ₁' : L₁'.sortAt o₂ = some τ₂)
+    (hct₁' : L₁'.IsCaseTyped p) (hp₂ : L₂.sites p) (hσ₂ : L₂.sortAt p = some σ)
+    (ho₂ : L₂.sites o') (hτ₂ : L₂.sortAt o' = some (.prod τ₁ τ₂)) (hU₁ : UniverseOne L₁ G₁)
+    (hU₂ : UniverseOne L₁' G₂) (hJ₁ : JointShape p [o₁] G₁) (hJ₂ : JointShape p [o₂] G₂)
+    (hsp₁ : SplitsWellShaped L₁ G₁) (hsp₂ : SplitsWellShaped L₁' G₂)
+    (hF : IsJointRefinement p o₁ o₂ o' G₁ G₂ F) :
+    JointShape p [o'] F ∧ UniverseOne L₂ F ∧ SplitsWellShaped L₂ F := by
+  obtain ⟨hJS, hU⟩ := jointRefinement_universe_two_perStar O K hinh hσ₁ hτ₁ hσ₁' hτ₁' hp₂ hσ₂
+    ho₂ hτ₂ hU₁ hU₂ hF
+  obtain ⟨-, -, key, hinj, -, hstar⟩ := hF
+  have per := jointRefinement_star_two O K hinh hσ₁ hτ₁ hσ₁' hτ₁' hp₂ hσ₂ ho₂ hτ₂ hU₁.1 hU₂.1
+    hstar
+  have hsh : ∀ c s, F c = some s → StarShape p [o'] s := fun c s hs => by
+    have := (per ⟨c, by rw [hs]; rfl⟩).1
+    rwa [starAt_eq_of_eq_some hs] at this
+  refine ⟨hJS, hU, splitsWellShaped_of_inputs O hσ₂ hsh hU.1
+    fun c c' s s' w w' hs hs' hw hw' h0 => ?_⟩
   have hc : (F c).isSome = true := by rw [hs]; rfl
   have hc' : (F c').isSome = true := by rw [hs']; rfl
   obtain ⟨-, -, hrel⟩ := per ⟨c, hc⟩
@@ -1541,24 +1753,30 @@ section ProdTwice
 variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
   {f : RawConstellation signature}
 
-/-- **A star of an R_c-shaped arrow realises a pair of its relation** (support; ledger S0.pres):
-the sorted grounding of the identity, under the star's context cut down to its variables, every
-sort being inhabited. -/
-theorem exists_arrowRel_of_occurs (O : SortOracle S) (hA : κ a = some A)
-    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} (hk : Occurs f k) :
+/-- **A star of a per-star arrow realises a pair of its relation** (support; ledger S0.pres): the
+sorted grounding of the identity, under the star's context cut down to its variables, every sort
+being inhabited. The star's shape and its typing are all it reads. -/
+theorem exists_arrowRel_of_occurs_perStar (O : SortOracle S) (hf : PerStarArrow κ a b f)
+    {k : Nat} (hk : Occurs f k) :
     ∃ c e, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c e := by
   obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hk
-  obtain ⟨Γ, hΓ⟩ := arrow_typed hf hk
-  have hΓs : ∀ j, RayTyped S (arrowLocation κ a b) Γ (s.2 j) := fun j =>
-    hΓ j.val _ (by rw [rayRef_eq_rayAt hs, starRayAt_val])
-  obtain ⟨p, π, hp⟩ := arrow_input_exists hA hf hk
-  obtain ⟨q, t, hq⟩ := arrow_output_exists hA hf hk
+  obtain ⟨Γ, hΓs⟩ := hf.typed k s hs
+  obtain ⟨p, π, hp⟩ := hf.shape.input k hk
+  obtain ⟨q, t, hq⟩ := hf.shape.output k hk
   obtain ⟨i₀, hi₀, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hp)
   obtain ⟨i₁, hi₁, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs q).symm.trans hq)
   exact ⟨_, _, k, s, restrictCtx Γ s, hs, RayTyped.restrictCtx hΓs, i₀, i₁, π, t, hi₀, hi₁,
     O.sortedGrounding (restrictCtx Γ s) Term.var,
     O.closedSorted_sortedGrounding (fun x s' hx => sortInhabited_of_restrictCtx hΓs hx) _,
     rfl, rfl⟩
+
+/-- **A star of an R_c-shaped arrow realises a pair of its relation** (support; ledger S0.pres):
+the sorted grounding of the identity, under the star's context cut down to its variables, every
+sort being inhabited. `exists_arrowRel_of_occurs_perStar` at an R_c-shaped arrow. -/
+theorem exists_arrowRel_of_occurs (O : SortOracle S) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) {k : Nat} (hk : Occurs f k) :
+    ∃ c e, ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f c e :=
+  exists_arrowRel_of_occurs_perStar O (perStarArrow_of_rcShaped hA hf) hk
 
 end ProdTwice
 
@@ -1574,11 +1792,36 @@ section JointProjections
 variable {κ₁ κ₂ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B C : CaseSort S.Base}
   {f g : RawConstellation signature}
 
+/-- **Executions of `f ∘ π₁` and of `g ∘ π₂`, and a joint refinement of the two, exist, for
+per-star arrows** (support; ledger S1.syntax, L.hMGU; DT report l. 273; the review of #527, item 6:
+"Reuse jointProjections, hub cuts and key machinery, not a new semantics"): under `HMGU`, for
+per-star arrows `f : A → B` and `g : A → C` with a star each and any output site `o'`, an
+execution of each projection's cut, whose stars are arrow stars, and a joint refinement of the two
+into `o'` (`exists_jointRefinement`). No split condition: two guards of `f`, or of `g`, may unify,
+or be equal. `HMGU` enters in existence only. -/
+theorem exists_jointProjections_perStar (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B)
+    (hf : PerStarArrow κ₁ a b f) (hfne : ∃ k, Occurs f k) (hA₂ : κ₂ a = some A)
+    (hC : κ₂ b = some C) (hg : PerStarArrow κ₂ a b g) (hgne : ∃ k, Occurs g k)
+    (o' : StableSite) :
+    ∃ G₁ G₂ F, WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub false) f G₁ ∧
+      WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub true) g G₂ ∧
+      IsJointRefinement (rootSite 5) (rootSite 1) (rootSite 1) o' G₁ G₂ F := by
+  obtain ⟨G₁, hG₁⟩ := projCut_exists_execution_perStar hMGU false hf hfne
+  obtain ⟨G₂, hG₂⟩ := projCut_exists_execution_perStar hMGU true hg hgne
+  obtain ⟨-, hU₂, -⟩ := projCut_execution_perStar O K hinh true hA₂ hC hg hgne hG₂
+  obtain ⟨M₂, hM₂⟩ := hU₂.2
+  obtain ⟨F, hF⟩ := exists_jointRefinement hMGU (o := o') hM₂
+    (projCut_isArrowStar_perStar O K hinh false hA₁ hB hf hfne hG₁)
+    (projCut_isArrowStar_perStar O K hinh true hA₂ hC hg hgne hG₂)
+  exact ⟨G₁, G₂, F, hG₁, hG₂, hF⟩
+
 /-- **Executions of `f ∘ π₁` and of `g ∘ π₂`, and a joint refinement of the two, exist** (support;
 ledger S1.syntax, L.hMGU; DT report l. 273): under `HMGU`, for R_c-shaped `f : A → B` and
 `g : A → C` with a star each and any output site `o'`, an execution of each projection's cut,
 whose stars are arrow stars, and a joint refinement of the two into `o'`
-(`exists_jointRefinement`). `exists_prodTwice` is its case `g = f` at `(3, [])`. -/
+(`exists_jointRefinement`). `exists_prodTwice` is its case `g = f` at `(3, [])`.
+`exists_jointProjections_perStar` at R_c-shaped arrows. -/
 theorem exists_jointProjections (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
     (hinh : ∀ τ, SortInhabited S τ) (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B)
     (hf : RcShaped κ₁ (arrowPlacement a b) f) (hfne : ∃ k, Occurs f k) (hA₂ : κ₂ a = some A)
@@ -1586,53 +1829,45 @@ theorem exists_jointProjections (hMGU : HMGU) (O : SortOracle S) (K : SortCode S
     (o' : StableSite) :
     ∃ G₁ G₂ F, WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub false) f G₁ ∧
       WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub true) g G₂ ∧
-      IsJointRefinement (rootSite 5) (rootSite 1) (rootSite 1) o' G₁ G₂ F := by
-  obtain ⟨G₁, hG₁⟩ := projCut_exists_execution hMGU false hA₁ hf hfne
-  obtain ⟨G₂, hG₂⟩ := projCut_exists_execution hMGU true hA₂ hg hgne
-  obtain ⟨-, hU₂, -⟩ := projCut_execution O K hinh true hA₂ hC hg hgne hG₂
-  obtain ⟨M₂, hM₂⟩ := hU₂.2
-  obtain ⟨F, hF⟩ := exists_jointRefinement hMGU (o := o') hM₂
-    (projCut_isArrowStar O K hinh false hA₁ hB hf hfne hG₁)
-    (projCut_isArrowStar O K hinh true hA₂ hC hg hgne hG₂)
-  exact ⟨G₁, G₂, F, hG₁, hG₂, hF⟩
+      IsJointRefinement (rootSite 5) (rootSite 1) (rootSite 1) o' G₁ G₂ F :=
+  exists_jointProjections_perStar hMGU O K hinh hA₁ hB (perStarArrow_of_rcShaped hA₁ hf) hfne hA₂
+    hC (perStarArrow_of_rcShaped hA₂ hg) hgne o'
 
-/-- **Every joint refinement of an execution of `f ∘ π₁` and one of `g ∘ π₂` is a non-empty, typed,
-finite single-leaf arrow from `A × A` to `B × C` with disjoint guards, whose relation is
-`R_f × R_g`** (support; ledger S0.sequent, S0.universe, S0.H3c; the review of #493, §2: "Every
-joint refinement of these should have the corresponding typed finite shape, nonempty support, guard
-disjointness and joint relation"; "matching pairs are all ordered pairs of source keys, not just
-the diagonal at this stage"): for every execution of `f ∘ π₁` and of `g ∘ π₂` and every joint
-refinement `F` of the two into an output site `o'`, whatever its principal unifiers and variants,
-at any location `L₂` with `(5, []) : A × A` and `o' : B × C`, `F` has the shape of an arrow from
-`(5, [])` to `o'`, is typed with finite support, has well-shaped splits and a star, and `(x, w)` is
-in its relation exactly when `x = pair(c, d)` and `w = pair(e₁, e₂)` with `(c, e₁) ∈ R_f` and
-`(d, e₂) ∈ R_g`, the two factors independent. `prodTwice_execution` is its case `g = f` at
-`(3, [])`, and `CaseTyped.ProductPairing`'s `prodOf_execution` its case at `(1, [])`. -/
-theorem jointProjections_execution (O : SortOracle S) (K : SortCode S)
+/-- **Every joint refinement of an execution of `f ∘ π₁` and one of `g ∘ π₂`, for per-star arrows,
+is a non-empty, typed, finite single-leaf arrow from `A × A` to `B × C`, whose relation is
+`R_f × R_g`** (support; ledger S0.sequent, S0.universe; the review of #527, item 6: "separate
+typed shape/support/relational adequacy from SplitsWellShaped closure; an ill-split factor may
+give an ill-split result"): for per-star arrows `f : A → B` and `g : A → C` with a star each,
+every execution of `f ∘ π₁` and of `g ∘ π₂` and every joint refinement `F` of the two into an
+output site `o'`, whatever its principal unifiers and variants, at any location `L₂` with
+`(5, []) : A × A` and `o' : B × C`, `F` has the shape of an arrow from `(5, [])` to `o'`, is typed
+with finite support, has a star, and `(x, w)` is in its relation exactly when `x = pair(c, d)` and
+`w = pair(e₁, e₂)` with `(c, e₁) ∈ R_f` and `(d, e₂) ∈ R_g`, the two factors independent. An
+equality of relations. No split condition is asked of `f` or `g`, and none is concluded of `F`:
+`jointProjections_execution` adds the well-shaped splits of R_c-shaped factors. -/
+theorem jointProjections_execution_perStar (O : SortOracle S) (K : SortCode S)
     (hinh : ∀ τ, SortInhabited S τ) (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B)
-    (hf : RcShaped κ₁ (arrowPlacement a b) f) (hfne : ∃ k, Occurs f k) (hA₂ : κ₂ a = some A)
-    (hC : κ₂ b = some C) (hg : RcShaped κ₂ (arrowPlacement a b) g) (hgne : ∃ k, Occurs g k)
+    (hf : PerStarArrow κ₁ a b f) (hfne : ∃ k, Occurs f k) (hA₂ : κ₂ a = some A)
+    (hC : κ₂ b = some C) (hg : PerStarArrow κ₂ a b g) (hgne : ∃ k, Occurs g k)
     {L₂ : Location S} {o' : StableSite} (hp₂ : L₂.sites (rootSite 5))
     (hσ₂ : L₂.sortAt (rootSite 5) = some (.prod A A)) (ho₂ : L₂.sites o')
     (hτ₂ : L₂.sortAt o' = some (.prod B C)) {G₁ G₂ F : RawConstellation signature}
     (hG₁ : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub false) f G₁)
     (hG₂ : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub true) g G₂)
     (hJR : IsJointRefinement (rootSite 5) (rootSite 1) (rootSite 1) o' G₁ G₂ F) :
-    JointShape (rootSite 5) [o'] F ∧ UniverseOne L₂ F ∧ SplitsWellShaped L₂ F ∧
-      (∃ c, Occurs F c) ∧
+    JointShape (rootSite 5) [o'] F ∧ UniverseOne L₂ F ∧ (∃ c, Occurs F c) ∧
       ∀ v, JointRel S L₂ (rootSite 5) [o'] F v ↔
         ∃ c d e₁ e₂, v 0 = pairTerm c d ∧ v 1 = pairTerm e₁ e₂ ∧
           ArrowRel S (arrowLocation κ₁ a b) (rootSite 0) (rootSite 1) f c e₁ ∧
           ArrowRel S (arrowLocation κ₂ a b) (rootSite 0) (rootSite 1) g d e₂ := by
-  obtain ⟨hAS₁, hU₁, hsp₁, -, hrel₁⟩ := projCut_execution O K hinh false hA₁ hB hf hfne hG₁
-  obtain ⟨hAS₂, hU₂, hsp₂, -, hrel₂⟩ := projCut_execution O K hinh true hA₂ hC hg hgne hG₂
+  obtain ⟨hAS₁, hU₁, -, hrel₁⟩ := projCut_execution_perStar O K hinh false hA₁ hB hf hfne hG₁
+  obtain ⟨hAS₂, hU₂, -, hrel₂⟩ := projCut_execution_perStar O K hinh true hA₂ hC hg hgne hG₂
   have hσ₁ : (projLoc A B).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
   have hτ₁ : (projLoc A B).sortAt (rootSite 1) = some B := union_single_sortAt_right (by decide)
   have hσ₁' : (projLoc A C).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
   have hτ₁' : (projLoc A C).sortAt (rootSite 1) = some C := union_single_sortAt_right (by decide)
-  obtain ⟨hJS, hU, hsp⟩ := jointRefinement_universe_two O K hinh hσ₁ hτ₁
-    ⟨.prod A A, .inl rfl, hσ₁⟩ hσ₁' hτ₁' ⟨.prod A A, .inl rfl, hσ₁'⟩ hp₂ hσ₂ ho₂ hτ₂ hU₁ hU₂
-    hAS₁.jointShape hAS₂.jointShape hsp₁ hsp₂ hJR
+  obtain ⟨hJS, hU⟩ := jointRefinement_universe_two_perStar O K hinh hσ₁ hτ₁ hσ₁' hτ₁' hp₂ hσ₂
+    ho₂ hτ₂ hU₁ hU₂ hJR
   have hrel : ∀ v, JointRel S L₂ (rootSite 5) [o'] F v ↔
       ∃ c d e₁ e₂, v 0 = pairTerm c d ∧ v 1 = pairTerm e₁ e₂ ∧
         ArrowRel S (arrowLocation κ₁ a b) (rootSite 0) (rootSite 1) f c e₁ ∧
@@ -1655,14 +1890,57 @@ theorem jointProjections_execution (O : SortOracle S) (K : SortCode S)
       refine ⟨e₁, e₂, hv1, (jointRel_singleton_iff hAS₁ _).mpr ((hrel₁ _ _).mpr
         ⟨c, d, hdA, hv0, hc⟩), (jointRel_singleton_iff hAS₂ _).mpr ((hrel₂ _ _).mpr
         ⟨d, c, hcA, hv0, hd⟩)⟩
-  refine ⟨hJS, hU, hsp, ?_, hrel⟩
+  refine ⟨hJS, hU, ?_, hrel⟩
   obtain ⟨k₀, hk₀⟩ := hfne
   obtain ⟨l₀, hl₀⟩ := hgne
-  obtain ⟨c₀, e₀, h₀⟩ := exists_arrowRel_of_occurs O hA₁ hf hk₀
-  obtain ⟨d₀, e₀', h₀'⟩ := exists_arrowRel_of_occurs O hA₂ hg hl₀
+  obtain ⟨c₀, e₀, h₀⟩ := exists_arrowRel_of_occurs_perStar O hf hk₀
+  obtain ⟨d₀, e₀', h₀'⟩ := exists_arrowRel_of_occurs_perStar O hg hl₀
   obtain ⟨c, s, hs, -⟩ := (hrel (pairValues (pairTerm c₀ d₀) (pairTerm e₀ e₀'))).mpr
     ⟨c₀, d₀, e₀, e₀', rfl, rfl, h₀, h₀'⟩
   exact ⟨c, by show (F c).isSome = true; rw [hs]; rfl⟩
+
+/-- **Every joint refinement of an execution of `f ∘ π₁` and one of `g ∘ π₂` is a non-empty, typed,
+finite single-leaf arrow from `A × A` to `B × C` with disjoint guards, whose relation is
+`R_f × R_g`** (support; ledger S0.sequent, S0.universe, S0.H3c; the review of #493, §2: "Every
+joint refinement of these should have the corresponding typed finite shape, nonempty support, guard
+disjointness and joint relation"; "matching pairs are all ordered pairs of source keys, not just
+the diagonal at this stage"): for every execution of `f ∘ π₁` and of `g ∘ π₂` and every joint
+refinement `F` of the two into an output site `o'`, whatever its principal unifiers and variants,
+at any location `L₂` with `(5, []) : A × A` and `o' : B × C`, `F` has the shape of an arrow from
+`(5, [])` to `o'`, is typed with finite support, has well-shaped splits and a star, and `(x, w)` is
+in its relation exactly when `x = pair(c, d)` and `w = pair(e₁, e₂)` with `(c, e₁) ∈ R_f` and
+`(d, e₂) ∈ R_g`, the two factors independent. `prodTwice_execution` is its case `g = f` at
+`(3, [])`, and `CaseTyped.ProductPairing`'s `prodOf_execution` its case at `(1, [])`. The shape,
+the typing, the star and the relation are `jointProjections_execution_perStar`'s, at R_c-shaped
+arrows; the well-shaped splits are added here (`jointRefinement_universe_two`). -/
+theorem jointProjections_execution (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B)
+    (hf : RcShaped κ₁ (arrowPlacement a b) f) (hfne : ∃ k, Occurs f k) (hA₂ : κ₂ a = some A)
+    (hC : κ₂ b = some C) (hg : RcShaped κ₂ (arrowPlacement a b) g) (hgne : ∃ k, Occurs g k)
+    {L₂ : Location S} {o' : StableSite} (hp₂ : L₂.sites (rootSite 5))
+    (hσ₂ : L₂.sortAt (rootSite 5) = some (.prod A A)) (ho₂ : L₂.sites o')
+    (hτ₂ : L₂.sortAt o' = some (.prod B C)) {G₁ G₂ F : RawConstellation signature}
+    (hG₁ : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub false) f G₁)
+    (hG₂ : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub true) g G₂)
+    (hJR : IsJointRefinement (rootSite 5) (rootSite 1) (rootSite 1) o' G₁ G₂ F) :
+    JointShape (rootSite 5) [o'] F ∧ UniverseOne L₂ F ∧ SplitsWellShaped L₂ F ∧
+      (∃ c, Occurs F c) ∧
+      ∀ v, JointRel S L₂ (rootSite 5) [o'] F v ↔
+        ∃ c d e₁ e₂, v 0 = pairTerm c d ∧ v 1 = pairTerm e₁ e₂ ∧
+          ArrowRel S (arrowLocation κ₁ a b) (rootSite 0) (rootSite 1) f c e₁ ∧
+          ArrowRel S (arrowLocation κ₂ a b) (rootSite 0) (rootSite 1) g d e₂ := by
+  obtain ⟨hJS, hU, hFne, hrel⟩ := jointProjections_execution_perStar O K hinh hA₁ hB
+    (perStarArrow_of_rcShaped hA₁ hf) hfne hA₂ hC (perStarArrow_of_rcShaped hA₂ hg) hgne hp₂ hσ₂
+    ho₂ hτ₂ hG₁ hG₂ hJR
+  obtain ⟨hAS₁, hU₁, hsp₁, -, -⟩ := projCut_execution O K hinh false hA₁ hB hf hfne hG₁
+  obtain ⟨hAS₂, hU₂, hsp₂, -, -⟩ := projCut_execution O K hinh true hA₂ hC hg hgne hG₂
+  have hσ₁ : (projLoc A B).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
+  have hτ₁ : (projLoc A B).sortAt (rootSite 1) = some B := union_single_sortAt_right (by decide)
+  have hσ₁' : (projLoc A C).sortAt (rootSite 5) = some (.prod A A) := union_single_sortAt_left
+  have hτ₁' : (projLoc A C).sortAt (rootSite 1) = some C := union_single_sortAt_right (by decide)
+  exact ⟨hJS, hU, (jointRefinement_universe_two O K hinh hσ₁ hτ₁ ⟨.prod A A, .inl rfl, hσ₁⟩ hσ₁'
+    hτ₁' ⟨.prod A A, .inl rfl, hσ₁'⟩ hp₂ hσ₂ ho₂ hτ₂ hU₁ hU₂ hAS₁.jointShape hAS₂.jointShape hsp₁
+    hsp₂ hJR).2.2, hFne, hrel⟩
 
 end JointProjections
 
@@ -2079,29 +2357,6 @@ location, are one hub chain: `Diag_A`, the wire, and a typed `F` of the shape of
 item 7: "Consolidate the generalized two-output-sort joint-refinement and diagonal-in cut APIs in
 ProductExecutions, derive old one-location/self specializations without statement changes"). -/
 
-/-- **A typed constellation of the shape with one output is the arrow side of an upstream chain**
-(support; ledger S0.exec): its `+` rays are its inputs at `w'`, its other site rays `−` rays at its
-output `o`, apart from the cut and from the hub's free site, and its payloads plain. -/
-theorem upArrow_of_jointShape {L : Location S} {w w' : SequentVertex} {ℓh o : StableSite}
-    {Φ : RawConstellation signature} (hJ : JointShape (.address w') [o] Φ) (hT : Typed S L Φ)
-    (ho : o ≠ .address w ∧ o ≠ .address w' ∧ o ≠ ℓh) : UpArrow w w' ℓh Φ where
-  rays j p x hx := by
-    obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (RawConstellation.isSome_of_rayRef hx)
-    obtain ⟨Γ, hΓ⟩ := hT j s hs
-    obtain ⟨i, hi, -⟩ := exists_of_starRayAt ((rayRef_eq_rayAt hs p).symm.trans hx)
-    rcases hi ▸ hΓ i with ⟨bb, ℓ, t, rfl, -, hpay⟩ | hpad
-    · have ht : PlainTerm t := by
-        rcases hpay with ⟨_, _, h⟩ | ⟨_, h⟩
-        · exact InTWith.plainTerm h
-        · exact h.1
-      rcases hJ.sign hx with ⟨rfl, rfl⟩ | ⟨rfl, hℓ⟩
-      · exact .inl ⟨t, rfl, ht⟩
-      · rw [List.mem_singleton.mp hℓ]
-        exact .inr (.inl ⟨o, t, rfl, ht, ho.1, ho.2.1, ho.2.2⟩)
-    · exact .inr (.inr hpad.1)
-  input := hJ.input
-  uniq _ _ _ _ _ h h' := hJ.uniq h h'
-
 /-- **The cut union of `(f × f) ∘ Diag_A`** (support; ledger S0.exec): `Diag_A`, the wire
 `[+(4)(z), −(5)(z)]`, and `f × f`. -/
 abbrev diagInCut (a : Nat) (F : RawConstellation signature) : RawConstellation signature :=
@@ -2396,20 +2651,22 @@ theorem diagInAt_execution_keys (O : SortOracle S) (K : SortCode S)
     simp only [hc, show (2 * c + 1) / 2 = c by omega]
     exact hs₀
 
-/-- **Every execution of `F ∘ Diag_A` is a typed, finite arrow from `A` to `τ` with disjoint
-guards, whose relation is `F`'s on the diagonal** (support; ledger S0.exec, S0.sequent,
-S0.universe, S0.H3c; DT report l. 58 and l. 282, in `×` form): for `F` of the shape of an arrow
-from `(5, [])` to `o`, typed and finite, with well-shaped splits, every execution has the joint
-shape with the input `(0, [])` and the output `o`, is typed at `L` with finite support, has
-well-shaped splits (two of its stars realising one input meet `F` at one star, by `F`'s splits),
-and `(x, w)` is in its relation exactly when `x` is a value of `A` and `(pair(x, x), w)` is in
-`F`'s. It may have no star: that needs a pair of `F` on the diagonal, as `diagIn_execution` asks.
--/
-theorem diagInAt_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
-    (W : DiagInTyping LF L o A τ) (hJ : JointShape (rootSite 5) [o] F) (hU : UniverseOne LF F)
-    (hsp : SplitsWellShaped LF F) (hne : ∃ c, Occurs F c) {E : RawConstellation signature}
+/-- **Every execution of `F ∘ Diag_A` is a typed, finite arrow from `A` to `τ`, whose relation is
+`F`'s on the diagonal, with no split condition on `F`** (support; ledger S0.exec, S0.sequent,
+S0.universe; DT report l. 58 and l. 282, in `×` form; the review of #527, item 6: "separate typed
+shape/support/relational adequacy from SplitsWellShaped closure"): for `F` of the shape of an
+arrow from `(5, [])` to `o`, typed and finite, with a star, every execution has the joint shape
+with the input `(0, [])` and the output `o`, is typed at `L` with finite support, and `(x, w)` is
+in its relation exactly when `x` is a value of `A` and `(pair(x, x), w)` is in `F`'s. It may have
+no star. No splits are asked of `F`, and none concluded: two stars of `F` whose guards meet the
+diagonal at one value give two stars with unifiable guards (`diagInAt_execution` adds the
+well-shaped splits of an `F` that has them). -/
+theorem diagInAt_execution_perStar (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (W : DiagInTyping LF L o A τ)
+    (hJ : JointShape (rootSite 5) [o] F) (hU : UniverseOne LF F) (hne : ∃ c, Occurs F c)
+    {E : RawConstellation signature}
     (hE : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E) :
-    JointShape (rootSite 0) [o] E ∧ MemberUniverse L E ∧ SplitsWellShaped L E ∧
+    JointShape (rootSite 0) [o] E ∧ MemberUniverse L E ∧
       ∀ v, JointRel S L (rootSite 0) [o] E v ↔
         IsValue S A (v 0) ∧ JointRel S LF (rootSite 5) [o] F
           (pairValues (pairTerm (v 0) (v 0)) (v 1)) := by
@@ -2421,24 +2678,45 @@ theorem diagInAt_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, S
   have hEU : MemberUniverse L E :=
     (diagInAtChain (a := a) W.apart hJ hU.1 hne).C.memberUniverse_of_execution
       (diagInAtSorted hinh W hJ hU.1 hne) O K hinh (upCut_supportBelow hN) HubChain.keyedBy hE
+  refine ⟨JointShape.of_starShape hsh, hEU, fun v => ?_⟩
+  constructor
+  · rintro ⟨k, s, hs, hsv⟩
+    obtain ⟨s₀, hs₀, -, hrel⟩ := hper ⟨k, by rw [hs]; rfl⟩
+    rw [starAt_eq_of_eq_some hs] at hrel
+    obtain ⟨hv0, h⟩ := (hrel v).mp hsv
+    exact ⟨hv0, _, s₀, hs₀, h⟩
+  · rintro ⟨hv0, c, s₀, hs₀, h⟩
+    obtain ⟨r, hr⟩ := hon c s₀ (v 0) (v 1) hs₀ h
+    obtain ⟨s₁, hs₁, -, hrel⟩ := hper r
+    rw [hr, hs₀] at hs₁
+    cases hs₁
+    exact ⟨r.val, E.starAt r, (Option.some_get r.property).symm, (hrel v).mpr ⟨hv0, h⟩⟩
+
+/-- **Every execution of `F ∘ Diag_A` is a typed, finite arrow from `A` to `τ` with disjoint
+guards, whose relation is `F`'s on the diagonal** (support; ledger S0.exec, S0.sequent,
+S0.universe, S0.H3c; DT report l. 58 and l. 282, in `×` form): for `F` of the shape of an arrow
+from `(5, [])` to `o`, typed and finite, with well-shaped splits, every execution has the joint
+shape with the input `(0, [])` and the output `o`, is typed at `L` with finite support, has
+well-shaped splits (two of its stars realising one input meet `F` at one star, by `F`'s splits),
+and `(x, w)` is in its relation exactly when `x` is a value of `A` and `(pair(x, x), w)` is in
+`F`'s. It may have no star: that needs a pair of `F` on the diagonal, as `diagIn_execution` asks.
+The shape, the typing and the relation are `diagInAt_execution_perStar`'s; the splits are added
+here. -/
+theorem diagInAt_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, SortInhabited S τ)
+    (W : DiagInTyping LF L o A τ) (hJ : JointShape (rootSite 5) [o] F) (hU : UniverseOne LF F)
+    (hsp : SplitsWellShaped LF F) (hne : ∃ c, Occurs F c) {E : RawConstellation signature}
+    (hE : WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E) :
+    JointShape (rootSite 0) [o] E ∧ MemberUniverse L E ∧ SplitsWellShaped L E ∧
+      ∀ v, JointRel S L (rootSite 0) [o] E v ↔
+        IsValue S A (v 0) ∧ JointRel S LF (rootSite 5) [o] F
+          (pairValues (pairTerm (v 0) (v 0)) (v 1)) := by
+  obtain ⟨hJE, hEU, hrel⟩ := diagInAt_execution_perStar O K hinh W hJ hU hne hE
+  obtain ⟨key, hinj, -, hper⟩ := diagInAt_execution_keys O K hinh W hJ hU.1 hne hE
+  have hsh : ∀ k s, E k = some s → StarShape (rootSite 0) [o] s := fun k s hs => by
+    obtain ⟨-, -, hsh, -⟩ := hper ⟨k, by rw [hs]; rfl⟩
+    rwa [starAt_eq_of_eq_some hs] at hsh
   have hct : LF.IsCaseTyped (rootSite 5) := ⟨.prod A A, W.srcSites, W.srcIn⟩
-  have hrel : ∀ v, JointRel S L (rootSite 0) [o] E v ↔
-      IsValue S A (v 0) ∧ JointRel S LF (rootSite 5) [o] F
-        (pairValues (pairTerm (v 0) (v 0)) (v 1)) := by
-    intro v
-    constructor
-    · rintro ⟨k, s, hs, hsv⟩
-      obtain ⟨s₀, hs₀, -, hrel⟩ := hper ⟨k, by rw [hs]; rfl⟩
-      rw [starAt_eq_of_eq_some hs] at hrel
-      obtain ⟨hv0, h⟩ := (hrel v).mp hsv
-      exact ⟨hv0, _, s₀, hs₀, h⟩
-    · rintro ⟨hv0, c, s₀, hs₀, h⟩
-      obtain ⟨r, hr⟩ := hon c s₀ (v 0) (v 1) hs₀ h
-      obtain ⟨s₁, hs₁, -, hrel⟩ := hper r
-      rw [hr, hs₀] at hs₁
-      cases hs₁
-      exact ⟨r.val, E.starAt r, (Option.some_get r.property).symm, (hrel v).mpr ⟨hv0, h⟩⟩
-  refine ⟨JointShape.of_starShape hsh, hEU, splitsWellShaped_of_inputs O W.inSort hsh hEU.1
+  refine ⟨hJE, hEU, splitsWellShaped_of_inputs O W.inSort hsh hEU.1
     (fun k k' s s' w w' hs hs' hw hw' h0 => ?_), hrel⟩
   obtain ⟨s₀, hs₀, -, hrel⟩ := hper ⟨k, by rw [hs]; rfl⟩
   obtain ⟨s₀', hs₀', -, hrel'⟩ := hper ⟨k', by rw [hs']; rfl⟩
