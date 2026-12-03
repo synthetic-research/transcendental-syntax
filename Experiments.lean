@@ -135,6 +135,9 @@ import Experiments.CaseTyped.ConstraintCompilerChecked
 import Experiments.CaseTyped.ConstraintCompilerCheckedProofs
 import Experiments.CaseTyped.ConstraintCompilerCategory
 import Experiments.CaseTyped.ConstraintCompilerCategoryProofs
+import Experiments.CaseTyped.PairingContexts
+import Experiments.CaseTyped.PairingContextProofs
+import Experiments.CaseTyped.PairingContextCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
