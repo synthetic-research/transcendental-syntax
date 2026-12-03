@@ -612,6 +612,7 @@ Experiments.CaseTyped.ConstantSplitCensus	X
 Experiments.CaseTyped.ConstantSplitCensusProofs	X
 Experiments.CaseTyped.ConstantSplitCensusCalibration	X
 Experiments.CaseTyped.BoundaryTestCensus	X
+Experiments.CaseTyped.BoundaryTestCensusProofs	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
