@@ -1383,7 +1383,8 @@ def pmExponentials : Prop :=
 /-! ## The fixtures: the sources' computed cases at N, and L′ as a calibration only
 
 Each fixture is a `Prop` that restates a verdict of the sources' computations or hand cases; its
-constellations are calibration data (ledger kind calibration). None is proved. -/
+constellations are calibration data (ledger kind calibration). None is proved in this module:
+`fixtureNotPM` is proved in `CaseTyped.Naturals.PMCalibration`, and the others stay stated. -/
 
 namespace Fixtures
 
