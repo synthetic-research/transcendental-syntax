@@ -4200,6 +4200,7 @@ CaseTyped.Fixtures.fixtureDiagonal	Experiments.CaseTyped.ConstraintCompiler	base
 CaseTyped.Fixtures.fixtureEmptyField	Experiments.CaseTyped.ConstraintCompiler	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.Fixtures.fixtureEmptyRelation	Experiments.CaseTyped.ConstraintCompiler	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.Fixtures.fixtureEmptyScope	Experiments.CaseTyped.ConstraintCompiler	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
+CaseTyped.Fixtures.fixtureIllScoped	Experiments.CaseTyped.ConstraintCompiler	base	calibration	G1.rel	S0.*,L.encoding	7342327667	target
 CaseTyped.Fixtures.fixtureZeroCoordinates	Experiments.CaseTyped.ConstraintCompiler	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.Fixtures.overlapRecord	Experiments.CaseTyped.ConstraintCompiler	base	calibration	S0.sorts	-	7342327667	target
 CaseTyped.Fixtures.selfEquality	Experiments.CaseTyped.ConstraintCompiler	base	calibration	L.encoding	-	7342327667	target

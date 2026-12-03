@@ -111,8 +111,9 @@ each by its `_holds` theorem, in `CaseTyped.ConstraintCompilerProofs`.
 system to a fixed `(e, a)`, the empty one being the false constraint on the empty scope;
 `fixtureAliasing`, where enumerating before aliasing gives a family that admits nothing while
 every value without a reserved leaf satisfies the constraint; `fixtureEmptyRelation`,
-`fixtureEmptyField`, `fixtureZeroCoordinates` and `fixtureEmptyScope`, one for each edge case; and
-`fixtureDiagonal`, a substitution that identifies two coordinates.
+`fixtureEmptyField`, `fixtureZeroCoordinates` and `fixtureEmptyScope`, one for each edge case;
+`fixtureDiagonal`, a substitution that identifies two coordinates; and `fixtureIllScoped`, a
+constraint outside the shape's coordinates, stated only, for which exact admission fails.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body.
 - H8-15 (7342327667). §a, ll. 5–13: the fields, the right combs with a reserved last leaf, "Empty
@@ -189,7 +190,10 @@ every value without a reserved leaf satisfies the constraint; `fixtureEmptyRelat
   in order, each one's forbidden assignments in the lexicographic order of its aliased scope.
   Nothing is deduplicated.
 - *Well-scoped constraints*: the statements that read a constraint's meaning take its scope within
-  the shape's coordinates (`LocalConstraint.WellScoped`), as H8-15a's `J ⊆ I`.
+  the shape's coordinates (`LocalConstraint.WellScoped`), as H8-15a's `J ⊆ I`. Without it exact
+  admission fails: a coordinate outside the shape has no allowed value to enumerate, so a
+  constraint that reads one compiles to no cylinder, whatever its relation
+  (`Fixtures.fixtureIllScoped`).
 - *A map of records* reads each coordinate of its target at a coordinate of its source with at
   most as many allowed values, or holds it at an allowed constant. Fixing a field is the map that
   inserts the constant, onto any shape whose fields are the others, in any bracketing.
@@ -1121,6 +1125,22 @@ def fixtureDiagonal : Prop :=
   ∀ x z : Nat,
     (GuardAdmitted c2PairRecord.sort (c2PairRecord.guards [c2Constraint.pull c2Diagonal])
         (c2PairRecord.value fun i => [x, z].getD i 0) ↔ x = 0 ∧ z < 2)
+
+/-- **Without well-scoped constraints exact admission fails** (calibration, stated; ledger G1.rel,
+given S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 7, "scope J⊆I"; the choice
+"Well-scoped constraints" of this module): on the one field `D`, the constraint whose scope reads
+the coordinate `1`, which the shape does not have, and whose relation lists nothing
+- is not well-scoped;
+- compiles to no cylinder, that coordinate having no allowed value to enumerate: the compiled
+  family is the reserve cylinder alone, *as lists*, and it admits `0` and `1`;
+- yet no value satisfies the system, the relation being empty.
+
+So `constraintCompiler_admitted_iff` needs `LocalConstraint.WellScoped`. -/
+def fixtureIllScoped : Prop :=
+  ¬ (⟨[1], []⟩ : LocalConstraint).WellScoped c2FibreRecord ∧
+  c2FibreRecord.compile [⟨[1], []⟩] = [c2FibreReserve] ∧
+  (∀ v, GuardAdmitted c2Field (c2FibreRecord.guards [⟨[1], []⟩]) v ↔ v = c2Zero ∨ v = c2One) ∧
+  ∀ v, ¬ c2FibreRecord.Satisfies [⟨[1], []⟩] v
 
 end Fixtures
 
