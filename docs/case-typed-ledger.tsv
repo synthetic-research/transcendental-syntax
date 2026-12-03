@@ -5268,6 +5268,7 @@ CaseTyped.Fixtures.zeroTwice	Experiments.CaseTyped.ConstraintCompilerCalibration
 CaseTyped.RecordShape.ClassesCorrespond	Experiments.CaseTyped.ConstraintCompilerCalibration	base	calibration	G1.rel	-	7342327667	proved
 CaseTyped.constraintCompiler_closedPoint_iff_admitted	Experiments.CaseTyped.ConstraintCompilerCalibration	base	calibration	G1.rel	-	7342327667	proved
 CaseTyped.constraintCompiler_permuteValues_classes	Experiments.CaseTyped.ConstraintCompilerCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
+CaseTyped.constraintCompiler_reaches_of_injective_range	Experiments.CaseTyped.ConstraintCompilerCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.Fixtures.fixtureCheckedAccepts	Experiments.CaseTyped.ConstraintCompilerChecked	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.Fixtures.fixtureCheckedRejects	Experiments.CaseTyped.ConstraintCompilerChecked	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.RecordShape.ScopeError	Experiments.CaseTyped.ConstraintCompilerChecked	base	supplied	L.encoding	-	7342327667	target

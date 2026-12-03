@@ -71,8 +71,10 @@ statement or checker changes.
 - *The corollary on classes* (`constraintCompiler_permuteValues_classes`, the review of #530,
   item 7): for a permutation of a field's allowed values, the `≃_c`-classes of the members of the
   two guarded behaviours correspond one to one (`RecordShape.ClassesCorrespond`), through
-  `constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues` and the
-  classification. It is general, not a fixture; it stands here because nothing else uses it.
+  `constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues`, the
+  classification, and `constraintCompiler_reaches_of_injective_range`, by which an injective map
+  that keeps a finite range reaches every value of it. It is general, not a fixture; it stands
+  here because nothing else uses it.
 - *The restricted category at two objects* (`Fixtures.fixtureRestrictedArrows_holds`; the review
   of #530, item 10): on the one field `D`, the system `x = 0` and a system that admits nothing.
   Two different classes of case-defined arrows are identified on the admitted source, so the
@@ -119,15 +121,17 @@ type formation. Nothing here concerns the table category.
 - *The correspondence of classes is a definition*, `RecordShape.ClassesCorrespond`, of four
   clauses on closed points and members, with no quotient type: defined on every class, onto,
   well defined and injective.
-- *That a permutation reaches every allowed value is a hypothesis* of the corollary. It follows
-  from injectivity and the range, which is finite; that is not derived here.
+- *That a permutation reaches every allowed value is derived*, by counting on lists
+  (`constraintCompiler_reaches_of_injective_range`), so that the corollary has the hypotheses of
+  `constraintCompiler_permuteValues` and no other.
 
 **Choice.** `Classical.choice` is used by the theorems that prove something of a guarded
 behaviour, through #520's theorems: the four fixtures `Fixtures.fixtureEmptyRelation_holds`,
 `Fixtures.fixtureEmptyField_holds`, `Fixtures.fixtureZeroCoordinates_holds` and
 `Fixtures.fixtureEmptyScope_holds`, and, of the regressions,
 `constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues_classes` and
-`Fixtures.fixturePermuteValues_holds`; and, through #498's `CaseHom`, by
+`Fixtures.fixturePermuteValues_holds`; through core's `List.nodup_range`, by
+`constraintCompiler_reaches_of_injective_range`; and, through #498's `CaseHom`, by
 `Fixtures.fixtureRestrictedArrows` and `Fixtures.fixtureRestrictedArrows_holds`. Every other
 declaration uses at most `propext` and `Quot.sound`: the seven fixtures
 `Fixtures.fixtureCompiledC2_holds`,
@@ -143,7 +147,8 @@ regressions `Fixtures.fixtureDuplicateRows_holds`, `Fixtures.fixtureRowLengths_h
 L.encoding), each with its statement's row, which is now proved, and two lemmas (L.encoding,
 G1.rel); the six regressions, each stated and proved here (G1.rel, given S0.* and L.encoding;
 proved), with their data (S0.sorts, L.encoding; lean target, as the other fixtures' data) and one
-lemma (L.encoding); the corollary on classes with its definition and its lemma (G1.rel; proved);
+lemma (L.encoding); the corollary on classes with its definition and its two lemmas (G1.rel,
+L.encoding; proved);
 and the restricted category's fixture (G1.comp, given S0.* and L.encoding; proved) with its two
 systems (L.encoding). Supplied here: nothing. Generated here: nothing.
 
@@ -221,13 +226,37 @@ theorem constraintCompiler_closedPoint_iff_admitted (S : RecordShape) (cs : List
   (guardedBehaviour_closedPoint_iff (S.wellSorted_guards cs) (S.isValue_value a)).trans
     ⟨fun h => ⟨S.isValue_value a, h⟩, fun h => h.2⟩
 
+/-- **An injective map that keeps a finite range reaches every value of it** (calibration; ledger
+L.encoding): the images of `0`, …, `n - 1` are `n` distinct numbers below `n`, so none is missing;
+if `y` were, they would be `n` distinct elements of a list of length `n - 1`. By counting, on
+lists, with core's `List.Nodup.length_le_of_subset`. It uses `Classical.choice`, through core's
+`List.nodup_range`. -/
+theorem constraintCompiler_reaches_of_injective_range {π : Nat → Nat} {n : Nat}
+    (hinj : ∀ x y, π x = π y → x = y) (hrange : ∀ x, π x < n ↔ x < n) :
+    ∀ y, y < n → ∃ x, π x = y := by
+  intro y hy
+  have hnodup : ((List.range n).map π).Nodup :=
+    List.Pairwise.map π (fun a b hab h => hab (hinj a b h)) List.nodup_range
+  have hmem : y ∈ (List.range n).map π := by
+    refine Decidable.byContradiction fun hno => ?_
+    have hsub : (List.range n).map π ⊆ (List.range n).erase y := fun z hz => by
+      obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hz
+      exact (List.mem_erase_of_ne fun h : π x = y => hno (h ▸ hz)).mpr
+        (List.mem_range.mpr ((hrange x).mpr (List.mem_range.mp hx)))
+    have hle := hnodup.length_le_of_subset hsub
+    rw [List.length_map, List.length_range,
+      List.length_erase_of_mem (List.mem_range.mpr hy), List.length_range] at hle
+    exact absurd hle (Nat.not_le_of_lt (Nat.sub_lt (Nat.zero_lt_of_lt hy) Nat.one_pos))
+  obtain ⟨x, -, hx⟩ := List.mem_map.mp hmem
+  exact ⟨x, hx⟩
+
 /-- **A permutation of a field's allowed values gives a bijection on the classes of members**
 (calibration; ledger G1.rel, given S0.* and L.encoding; the review of #530, item 7: "A finite
 allowed-range permutation gives a bijection on admitted classes; bundle that as a corollary if
-needed"): let `π` be injective, keep the allowed values of the field `i`, and reach each of them.
-Then, for a system of well-scoped constraints, at any two sites, the `≃_c`-classes of the members
-of its guarded behaviour and those of the system with `π` applied to that field's values
-correspond one to one, by `π` at the coordinate `i` of the records
+needed"): let `π` be injective and keep the allowed values of the field `i`, the hypotheses of
+`constraintCompiler_permuteValues`. Then, for a system of well-scoped constraints, at any two
+sites, the `≃_c`-classes of the members of its guarded behaviour and those of the system with `π`
+applied to that field's values correspond one to one, by `π` at the coordinate `i` of the records
 (`RecordShape.ClassesCorrespond`).
 
 *The equality* is `≃_c`-classes. The closed points correspond by
@@ -236,7 +265,7 @@ either behaviour is `≃_c` to a satisfying record's closed point, by the classi
 system, and a satisfying record of the permuted system is the image of one, `π` reaching every
 allowed value; and two satisfying values' closed points are `≃_c` iff the values are equal, which
 `π` keeps and reflects, being injective. That `π` reaches every allowed value follows from the
-other two hypotheses, the range being finite; it is asked here, not derived.
+two hypotheses, the range being finite (`constraintCompiler_reaches_of_injective_range`).
 
 This is independence of the order in which a field's allowed values are listed, on the classes of
 members, as `constraintCompiler_permuteValues` is on the admitted values; the reserved leaf stays
@@ -244,11 +273,11 @@ last, and nothing else of the encoding is concerned. It uses `Classical.choice`,
 theorems. -/
 theorem constraintCompiler_permuteValues_classes (S : RecordShape) (cs : List LocalConstraint)
     (i : Nat) (π : Nat → Nat) (hinj : ∀ x y, π x = π y → x = y)
-    (hrange : ∀ x, π x < S.size i ↔ x < S.size i)
-    (hsurj : ∀ y, y < S.size i → ∃ x, π x = y) (hcs : ∀ c ∈ cs, c.WellScoped S)
+    (hrange : ∀ x, π x < S.size i ↔ x < S.size i) (hcs : ∀ c ∈ cs, c.WellScoped S)
     (o o' : StableSite) :
     S.ClassesCorrespond cs (cs.map (LocalConstraint.permuteValues i π))
       (fun a j => if j = i then π (a j) else a j) o o' := by
+  have hsurj := constraintCompiler_reaches_of_injective_range hinj hrange
   have hcs' : ∀ c ∈ cs.map (LocalConstraint.permuteValues i π), c.WellScoped S := fun c hc => by
     obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
     exact hcs d hd
@@ -993,7 +1022,7 @@ theorem fixturePermuteValues_holds : fixturePermuteValues := by
   · exact constraintCompiler_permuteValues_holds c2Record [c2Constraint] 0 swapBits hinj hrange
       wellScoped_c2Constraint fun i => [e, a, z].getD i 0
   · exact constraintCompiler_permuteValues_classes c2Record [c2Constraint] 0 swapBits hinj hrange
-      hsurj wellScoped_c2Constraint o o'
+      wellScoped_c2Constraint o o'
 
 /-! ## The restricted category at two one-field systems (the review of #530, item 10) -/
 
