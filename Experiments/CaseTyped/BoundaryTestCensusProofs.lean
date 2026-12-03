@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.BoundaryTestCensus
 import Experiments.CaseTyped.ConstantSplitCensusProofs
+import Experiments.CaseTyped.InternalCompleteness
 
 /-!
 # R_c⁺: the constant and its split against a test with both boundary polarities, proofs
@@ -9,11 +10,14 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module proves the statements of
 `CaseTyped.BoundaryTestCensus`, after the review of #557 (review 6177802951), items 3 and 4: the
 census of #546's constant `x ↦ v : 2 → T` and its ground split against the two separate unary stars
-`[−i(inl ⋆)] ⊎ ([+o(g)] ⊎ ∅)`, at `g = v` and at `ε`, under B1.5's own execution and observations.
-No statement of `CaseTyped.BoundaryTestCensus`, or of any other module, is changed here, and every
-declaration is in the namespace `BoundaryTestCensus`. **Proved so far: the census and the
-observations (`boundaryTestCensus_holds`, `boundaryObservations_holds`); the review's prediction
-holds as stated.**
+`[−i(inl ⋆)] ⊎ ([+o(g)] ⊎ ∅)`, at `g = v` and at `ε`, under B1.5's own execution and observations;
+the tests' admissibility by B18's typing rule; and B1.5's contract on the sequent's tests and on the
+raw domain. No statement of `CaseTyped.BoundaryTestCensus`, or of any other module, is changed here,
+and every declaration is in the namespace `BoundaryTestCensus`. **Proved so far, as stated, none
+found false: the census and the observations (`boundaryTestCensus_holds`,
+`boundaryObservations_holds`), the review's prediction holding as stated; the admissibility
+(`outputCoPoint_holds`, `boundaryTestAdmissible_holds`, `testKinds_holds`); and the four contract
+statements.**
 
 **What it proves.**
 - *The rays, the stars and the links of the four unions* (`rayRef_boundaryTest`,
@@ -44,6 +48,23 @@ holds as stated.**
   constant's union has a vertex at its star, and every class of the split's at its first or second
   star, a vertex at a test star having an edge to one; so the constant has one class and the split
   two. With every ray coloured, `Roots` is `[]`, the constant's one entry: `⊥R` holds for it.
+- *Admissibility by B18's typing rule* (`sequentTest_iff`, `caseType_inputPoint`, `coPoints_empty`,
+  `testUniverse_consumer`, `coPoints_consumer_iff`, `inputPoint_eq_union`, `outputCoPoint_holds`,
+  `boundaryTestAdmissible_holds`, `testKinds_holds`): `[+o(v)]` is a co-point of `T` exactly when
+  `v` is `T`'s only closed value, the co-points being the tests of the closed points
+  (`coPoints_iff_testsOf_basis`): a closed point `[−o(w)]`, `w ≠ v`, meets no guard of it and has no
+  shadow class against it (Lemma B's count, `shadowClassCount_of_testLists`). So `P_v` is a test of
+  `⊢ 2^⊥, T` exactly then, its decomposition `P ⊎ (Q ⊎ ∅)` forcing `Q = [+o(v)]`. Input
+  evaluation, `[−i(inl ⋆)] = [−i(inl ⋆)] ⊎ (∅ ⊎ ∅)`, and `P_ε` are tests at every `T`; the raw empty
+  test is none, `∅` being no member of `⟦2⟧` (`typeMembers_holds`); the single two-ray star is none,
+  its ray at the output site being untyped at `⟦2⟧`'s location.
+- *B1.5's contract* (`typedContractFailsAt_of`, `boundaryTestContractFails_holds`,
+  `epsilonTestContractFails_holds`, `inputEvaluationContractFails_holds`,
+  `rawDomainContractFails_holds`): with the tests' admissibility proved, the census's separation
+  refutes the contract over the sequent's tests, through `P_v` at a type with one closed value and
+  through `P_ε` at every type, for `⊥1` and `⊥R` in both readings and class multiplicity; through
+  the input point at every type, #557's conditional with its hypothesis discharged; and over the raw
+  domain, #557's conditionals at `Adm := fun _ => True`.
 
 **Where `HMGU` enters.** Only where an entry is read, as in #557.
 
@@ -63,18 +84,28 @@ its lemmas (`TranscendentalSyntax.ExecutionConstellation`, l. 170);
 (`TranscendentalSyntax.LinearAssociativity`, ll. 939 and 107). From #557
 (`CaseTyped.ConstantSplitCensusProofs`): `dual_siteRay_iff_at`, `not_dual_sameSign`,
 `not_dual_of_site_ne`, `not_dual_of_ground_ne`, `rayRef_splitArrow`, `genValues_two`,
-`ne_of_onStars`, `not_singleClass_of_two`, `not_singleEntry_of_two`, `rootRays_eq_nil` and
-`not_agreeMultiplicity`. From R00: `oneRay_rayRef`, `value_of_rayRef`,
-`subst_underlying_siteRay`, `unifiable_X` (`LocalisedStellar.Core`) and `subst_eq_self_of_ground`
+`ne_of_onStars`, `not_singleClass_of_two`, `not_singleEntry_of_two`, `rootRays_eq_nil`,
+`not_agreeMultiplicity`, `not_contract_of_witnesses` and `exists_constSplit_reps`, and the proved
+statements `inputPointContractFails_holds` and `rawEmptyTestContractFails_holds`. From R00:
+`oneRay_rayRef`, `value_of_rayRef`, `subst_underlying_siteRay`, `unifiable_X`, `siteRay_inj` and
+`siteRay_not_plain` (`LocalisedStellar.Core`) and `subst_eq_self_of_ground`
 (`LocalisedStellar.TestFrames`). From R_c⁺: `twoRayStar_rayRef` and `twoRayStar_isSome`
 (`CaseTyped.HubChains`), `occurs_groundSplit` (`CaseTyped.Realisation`), `inlTerm_ne_inrTerm`
-(`CaseTyped.Exactness`), `ground_of_isValue` (`CaseTyped.Grounding`) and `InTWith.plainTerm`
-(`CaseTyped.Sorts`).
+(`CaseTyped.Exactness`), `ground_of_isValue` (`CaseTyped.Grounding`), `InTWith.plainTerm`,
+`isValue_iff_inT_none` and `sortInhabited_gen` (`CaseTyped.Sorts`); for the typing rule,
+`arrowSequentTests_holds`, `caseType_of_basisPoints`, `discardStar_coPoints` and `not_dualC_self`
+(`CaseTyped.Roles`), `coPoints_iff_testsOf_basis`, `psh_point_empty`, `psh_point_familyConsumers`,
+`testLists_familyConsumers`, `noMinusRayAt_familyConsumers`, `rayRef_familyConsumers` and
+`typed_empty` (`CaseTyped.CoPoints`), `shadowClassCount_of_testLists` and `pSh_iff_of_count`
+(`CaseTyped.ConsumerTests`), `typeMembers_holds` (`CaseTyped.InternalCompleteness`) and
+`hasSiteRay_of_erasedEquivalent` (`CaseTyped.PointTests`).
 
 **What is not claimed.** Anything beyond the statements proved: these two arrows, these tests and
-the selections named. No general theorem from the census; no new interface; no universal property
-at the finer observation; no closure of C3 or of B1.5; nothing about HoTT, dependent or identity
-types; nothing at N.
+the selections named. No general theorem from the census; that `P_v` is admissible at a type with
+two closed values (it is not); that a test with both polarities is a closing observation (the
+split's second class keeps a free ray); no new interface; no universal property at the finer
+observation; no closure of C3 or of B1.5; nothing about HoTT, dependent or identity types; nothing
+at N.
 
 **Choices made here.**
 - *The classes are found by saturation and embeddings*, not by the components of the links: the
@@ -86,22 +117,26 @@ types; nothing at N.
 **Choice.** The class carrier depends on `Classical.choice`, through the library's correctness
 (`SourceDiagram.correct2022`), and so do the entries and the representatives on the raw
 constellation (`RayInjectiveCorrectSaturatedDiagram.onRaw`, through `Classical.choose`);
-`exists_edgeAt` and
-`sourceDiagram_eq_of_embedding` decide by contradiction. So the classes, the census, the
-observations and the lemmas through them use it. The rays, stars and links, the correctness of
-every diagram, `exists_edge_of_linkedRefs`, `linkedRefs_of_linkable` and
-`empty_ne_unmatchedInputStar` rest on `propext` and `Quot.sound` at most, as the axiom probe
-reports.
+`exists_edgeAt` and `sourceDiagram_eq_of_embedding` decide by contradiction, and so does
+`coPoints_consumer_iff`, through Lemma B's count. So the classes, the census, the observations,
+the co-point criterion, the admissibility statements, the contracts and the lemmas through them use
+it. Which declarations rest on `propext` and `Quot.sound` at most is the axiom probe's report, given
+in the module's history and in the step's report.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
-`boundaryTestCensus_holds` and `boundaryObservations_holds` (G1.eqc, given S0.* and L.hMGU).
-Support, proved: `linkedRefs_constBoundary_iff` and `linkedRefs_splitBoundary_iff` (S0.duality);
-the rays, stars, correctness, saturation, embedding, fork, leg and census lemmas (S0.exec). The
+`boundaryTestCensus_holds`, `boundaryObservations_holds` and the four contracts'
+`…ContractFails_holds` (G1.eqc, given S0.* and L.hMGU); `outputCoPoint_holds` (G0.copoints, given
+S0.*); `boundaryTestAdmissible_holds` and `testKinds_holds` (G0.roles, given S0.*). Support, proved:
+`linkedRefs_constBoundary_iff` and `linkedRefs_splitBoundary_iff` (S0.duality); the rays, stars,
+correctness, saturation, embedding, fork, leg and census lemmas (S0.exec); `sequentTest_iff`,
+`caseType_inputPoint`, `coPoints_empty`, `testUniverse_consumer` and `inputPoint_eq_union`
+(S0.sequent); `coPoints_consumer_iff` (G0.copoints); `typedContractFailsAt_of` (S0.interface). The
 private helpers have no rows.
 
 **Imports.** `CaseTyped.BoundaryTestCensus`, for the statements;
-`CaseTyped.ConstantSplitCensusProofs`, for #557's lemmas, and through it the main library's
-execution facts above.
+`CaseTyped.ConstantSplitCensusProofs`, for #557's lemmas and proved statements, and through it the
+main library's execution facts above; `CaseTyped.InternalCompleteness`, for `typeMembers_holds`, and
+through it the regime's co-points, Lemma B's count, the roles and the point tests.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -1272,6 +1307,280 @@ theorem boundaryObservations_holds : boundaryObservations := by
       (θ := fun _ => v) rfl⟩
 
 end Census
+
+/-! ## Admissibility by B18's typing rule
+
+The tests of `⊢ 2^⊥, T` are the unions `P ⊎ (Q ⊎ ∅)` of a member `P` of `⟦2⟧` at the input and a
+co-point `Q` of `T` at the output (`arrowSequentTests_holds`). -/
+
+section Admissibility
+
+/-- **B18's sequent tests at the arrows' typing** (support; ledger S0.sequent):
+`arrowSequentTests_holds` at `arrowTyping 2 T`. No choice. -/
+theorem sequentTest_iff (T : CaseSort genSignature.Base) (X : RawConstellation signature) :
+    SequentTest T X ↔ ∃ P Q, caseType Fixtures.two (rootSite 0) P ∧ coPoints T (rootSite 1) Q ∧
+      X = P.disjointUnion (Q.disjointUnion (emptyConstellation signature)) :=
+  arrowSequentTests_holds genSignature (arrowTyping Fixtures.two T) 0 1 Fixtures.two T
+    (fun _ => sortInhabited_gen _) rfl rfl X
+
+/-- **The closed input point is a member of `⟦2⟧` at the input** (support; ledger S0.sequent): a
+closed point of the basis (`caseType_of_basisPoints`). No choice. -/
+theorem caseType_inputPoint : caseType Fixtures.two (rootSite 0) inputPoint :=
+  caseType_of_basisPoints ⟨inlTerm unitTerm, .inl .unit, rfl⟩
+
+/-- **`∅` is a co-point of every type** (support; ledger S0.sequent): every closed point passes it
+(`psh_point_empty`), and it is an interface test. No choice. -/
+theorem coPoints_empty (T : CaseSort genSignature.Base) :
+    coPoints T (rootSite 1) (emptyConstellation signature) := by
+  refine (coPoints_iff_testsOf_basis _).mpr ⟨⟨⟨typed_empty, 0, fun _ h => by cases h⟩,
+    fun _ _ _ _ _ _ h => by cases h⟩, ?_⟩
+  rintro _ ⟨w, hw, rfl⟩
+  exact psh_point_empty (isValue_iff_inT_none.mp hw)
+
+/-- **The consumer `[+o(v)]` is an interface test at `{o : T}`**, for a closed value `v` of `T`
+(support; ledger S0.sequent): typed, with one star, and its one ray is linked with no ray of it. No
+choice. -/
+theorem testUniverse_consumer {T : CaseSort genSignature.Base} {v : Term signature}
+    (hv : IsValue genSignature T v) :
+    TestUniverse (Location.single (rootSite 1) T) (consumer (rootSite 1) v) := by
+  refine ⟨⟨fun k s hs => ?_, 1, fun n hn => ?_⟩, fun k p j q x y hx hy => ?_⟩
+  · cases k with
+    | zero =>
+        cases hs
+        exact ⟨fun _ => none, fun _ => .inl ⟨true, rootSite 1, v, rfl, rfl,
+          .inl ⟨T, by simp [Location.single], isValue_iff_inT_none.mp hv⟩⟩⟩
+    | succ k => cases hs
+  · have := RawConstellation.ofList_isSome_iff.mp hn
+    simp at this
+    omega
+  · obtain ⟨-, -, rfl⟩ := LocalisedStellar.oneRay_rayRef hx
+    obtain ⟨-, -, rfl⟩ := LocalisedStellar.oneRay_rayRef hy
+    exact not_dualC_self
+
+/-- **`[+o(v)]` is a co-point of `T` exactly when `v` is `T`'s only closed value** (support; ledger
+G0.copoints): the co-points are the tests of the closed points (`coPoints_iff_testsOf_basis`). A
+closed point `[−o(w)]` with `w ≠ v` meets no guard of `[+o(v)]`, so by Lemma B's count it has no
+shadow class (`shadowClassCount_of_testLists`), and fails it (`pSh_iff_of_count`); the closed point
+`[−o(v)]` passes it (`psh_point_familyConsumers`). Choice: through `Classical.byContradiction` and
+Lemma B's count. -/
+theorem coPoints_consumer_iff {T : CaseSort genSignature.Base} {v : Term signature}
+    (hv : IsValue genSignature T v) :
+    coPoints T (rootSite 1) (consumer (rootSite 1) v) ↔ ∀ w, IsValue genSignature T w → w = v := by
+  have hfam : consumer (rootSite 1) v =
+      familyConsumers (rootSite 1) [((fun _ => none : SortCtx genSignature), v)] := rfl
+  have hws : WellSortedFamily genSignature T [((fun _ => none : SortCtx genSignature), v)] :=
+    fun g hg => by
+      rw [List.mem_singleton] at hg
+      subst hg
+      exact isValue_iff_inT_none.mp hv
+  have hdisj : DisjointFamily genSignature [((fun _ => none : SortCtx genSignature), v)] :=
+    List.pairwise_singleton _ _
+  constructor
+  · intro hc w hw
+    have hp := ((coPoints_iff_testsOf_basis _).mp hc).2 _ ⟨w, hw, rfl⟩
+    rw [hfam] at hp
+    have hU := hp.1.core
+    refine Classical.byContradiction fun hne => ?_
+    have hcount := (shadowClassCount_of_testLists hU noMinusRayAt_familyConsumers
+      testLists_familyConsumers).2 ⟨by simp, fun j q g hg hu => hne ?_⟩
+    · exact absurd ((pSh_iff_of_count hU hcount).mp hp) (by simp)
+    · obtain ⟨-, hj, hx⟩ := rayRef_familyConsumers hg
+      have hj0 : j = 0 := by simpa using hj
+      subst hj0
+      obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj hx
+      obtain ⟨α, β, e⟩ := hu
+      rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hw),
+        LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv)] at e
+      exact e
+  · intro hall
+    refine (coPoints_iff_testsOf_basis _).mpr ⟨testUniverse_consumer hv, ?_⟩
+    rintro _ ⟨w, hw, rfl⟩
+    rw [hall w hw, hfam]
+    exact psh_point_familyConsumers (isValue_iff_inT_none.mp hv) hws hdisj
+      (List.mem_singleton_self _) ⟨Term.var, Term.var, rfl⟩
+
+/-- **`[+o(v)]` is a co-point exactly at a type with one closed value, proved** (generated; ledger
+G0.copoints, given S0.*; the statement `outputCoPoint`): `coPoints_consumer_iff`. -/
+theorem outputCoPoint_holds : outputCoPoint := fun _ _ hv => coPoints_consumer_iff hv
+
+/-- **`P_v` is a test of the sequent exactly at a type with one closed value, proved** (generated;
+ledger G0.roles, given S0.*; the statement `boundaryTestAdmissible`): by `arrowSequentTests`, a
+decomposition `P ⊎ (Q ⊎ ∅)` of `P_v` has `Q = [+o(v)]`, read at the odd indices of the odd indices;
+and `[+o(v)]` is a co-point exactly then (`coPoints_consumer_iff`), the input point being a member
+of `⟦2⟧` (`caseType_inputPoint`). Choice: through `coPoints_consumer_iff`. -/
+theorem boundaryTestAdmissible_holds : boundaryTestAdmissible := by
+  intro T v hv
+  rw [sequentTest_iff]
+  constructor
+  · rintro ⟨P, Q, -, hQ, heq⟩
+    have hQ' : Q = consumer (rootSite 1) v := funext fun j => by
+      have h := congrFun heq (2 * (2 * j) + 1)
+      simp only [boundaryTest, RawConstellation.disjointUnion_odd,
+        RawConstellation.disjointUnion_even] at h
+      exact h.symm
+    rw [hQ'] at hQ
+    exact (coPoints_consumer_iff hv).mp hQ
+  · intro hall
+    exact ⟨inputPoint, consumer (rootSite 1) v, caseType_inputPoint,
+      (coPoints_consumer_iff hv).mpr hall, rfl⟩
+
+/-- A one-star constellation has no star past `0` (a private helper). -/
+private theorem ofList_singleton_succ (s : RawStar signature) (k : Nat) :
+    RawConstellation.ofList [s] (k + 1) = none := rfl
+
+/-- **The input point alone is the input point with the empty co-point** (support; ledger
+S0.sequent): `[−i(inl ⋆)] = [−i(inl ⋆)] ⊎ (∅ ⊎ ∅)`, star by star. No choice. -/
+theorem inputPoint_eq_union :
+    inputPoint = inputPoint.disjointUnion
+      ((emptyConstellation signature).disjointUnion (emptyConstellation signature)) := by
+  funext k
+  obtain ⟨m, rfl | rfl⟩ : ∃ m, k = 2 * m ∨ k = 2 * m + 1 := ⟨k / 2, by omega⟩
+  · rw [RawConstellation.disjointUnion_even]
+    cases m with
+    | zero => rfl
+    | succ m => exact (ofList_singleton_succ _ _).trans (ofList_singleton_succ _ _).symm
+  · rw [RawConstellation.disjointUnion_odd]
+    show RawConstellation.ofList _ (2 * m + 1) = _
+    rw [ofList_singleton_succ]
+    unfold RawConstellation.disjointUnion
+    split <;> rfl
+
+/-- **The kinds of test, by B18's typing rule, proved** (generated; ledger G0.roles, given S0.*; the
+statement `testKinds`): the input point is `[−i(inl ⋆)] ⊎ (∅ ⊎ ∅)` (`inputPoint_eq_union`), with the
+empty co-point (`coPoints_empty`); `P_ε` is `[−i(inl ⋆)] ⊎ (ε ⊎ ∅)`, `ε` a co-point of every type
+(`discardStar_coPoints`); the raw empty test's input part would be `∅`, which is no member of `⟦2⟧`,
+since a member is `~E` a point (`typeMembers_holds`) and `~E` keeps site rays
+(`hasSiteRay_of_erasedEquivalent`); and the single two-ray star's input part would hold its star,
+whose ray at the output site is not typed at `⟦2⟧`'s location. Choice: through
+`typeMembers_holds`. -/
+theorem testKinds_holds : testKinds := by
+  intro T
+  refine ⟨?_, ?_, ?_, fun v => ?_⟩
+  · rw [sequentTest_iff]
+    exact ⟨inputPoint, emptyConstellation signature, caseType_inputPoint, coPoints_empty T,
+      inputPoint_eq_union⟩
+  · rw [sequentTest_iff]
+    exact ⟨inputPoint, discardStar (rootSite 1), caseType_inputPoint,
+      discardStar_coPoints (sortInhabited_gen T), rfl⟩
+  · rw [sequentTest_iff]
+    rintro ⟨P, Q, hP, -, heq⟩
+    have hP' : P = emptyConstellation signature := funext fun j => by
+      have h := congrFun heq (2 * j)
+      simp only [RawConstellation.disjointUnion_even] at h
+      exact h.symm
+    subst hP'
+    obtain ⟨-, Γ, t, -, hE⟩ := (typeMembers_holds Fixtures.two (rootSite 0) _).mp hP
+    obtain ⟨k, p, u, h⟩ := hasSiteRay_of_erasedEquivalent hE.symm ⟨0, 0, t, rfl⟩
+    cases h
+  · rw [sequentTest_iff]
+    rintro ⟨P, Q, hP, -, heq⟩
+    have hP0 : P 0 = some (listStar [LocalisedStellar.siteRay false (rootSite 0) (inlTerm unitTerm),
+        LocalisedStellar.siteRay true (rootSite 1) v]) := by
+      have h := congrFun heq 0
+      rw [show (0 : Nat) = 2 * 0 from rfl, RawConstellation.disjointUnion_even] at h
+      exact h.symm
+    obtain ⟨Γ, hΓ⟩ := hP.1.1 0 _ hP0
+    rcases hΓ ⟨1, Nat.one_lt_two⟩ with ⟨b, ℓ, t, he, hs, -⟩ | hpad
+    · obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact absurd (show rootSite 1 = rootSite 0 from hs) (by decide)
+    · exact LocalisedStellar.siteRay_not_plain hpad.1
+
+end Admissibility
+
+/-! ## B1.5's contract on the sequent's tests and on the raw domain -/
+
+section Contract
+
+/-- **The contract fails on the sequent's tests, from an admissible test that separates the two**
+(support; ledger S0.interface): the constant and its split are case-defined arrows `2 → T` with one
+function (#557's `exists_constSplit_reps`), and an admissible test at which they differ in each of
+the five observations refutes the contract for each, over the sequent's tests (#557's
+`not_contract_of_witnesses`). Choice: through `CaseHom.toFun` and the observations. -/
+theorem typedContractFailsAt_of {T : CaseSort genSignature.Base} {v : Term signature}
+    {X : RawConstellation signature} {A : Bool → Nat → Prop} (hv : IsValue genSignature T v)
+    (hX : SequentTest T X)
+    (h1 : OrthogonalOneClasses A (CoproductContexts.constArrow v) X)
+    (h1' : ¬ OrthogonalOneClasses A (splitArrow v) X)
+    (h2 : ∀ hMGU : HMGU, OrthogonalOne hMGU A (CoproductContexts.constArrow v) X ∧
+      ¬ OrthogonalOne hMGU A (splitArrow v) X)
+    (h3 : ¬ AgreeMultiplicity A (CoproductContexts.constArrow v) (splitArrow v) X)
+    (h4 : ∀ hMGU : HMGU, OrthogonalRoots hMGU A (CoproductContexts.constArrow v) X ∧
+      ¬ OrthogonalRoots hMGU A (splitArrow v) X)
+    (h5 : ∀ hMGU : HMGU, OrthogonalRootsClasses hMGU A (CoproductContexts.constArrow v) X ∧
+      ¬ OrthogonalRootsClasses hMGU A (splitArrow v) X) :
+    TypedContractFailsAt T v X A := by
+  obtain ⟨f, g, hf, hg, hfun⟩ := exists_constSplit_reps hv
+  have n1 : ¬ AgreeOneClasses A f.1 g.1 X := fun h => by
+    rw [hf, hg] at h
+    exact h1' (h.mp h1)
+  have n2 : ∀ hMGU : HMGU, ¬ AgreeOne hMGU A f.1 g.1 X := fun hMGU h => by
+    rw [hf, hg] at h
+    exact (h2 hMGU).2 (h.mp (h2 hMGU).1)
+  have n3 : ¬ AgreeMultiplicity A f.1 g.1 X := by
+    rw [hf, hg]
+    exact h3
+  have n4 : ∀ hMGU : HMGU, ¬ AgreeRoots hMGU A f.1 g.1 X := fun hMGU h => by
+    rw [hf, hg] at h
+    exact (h4 hMGU).2 (h.mp (h4 hMGU).1)
+  have n5 : ∀ hMGU : HMGU, ¬ AgreeRootsClasses hMGU A f.1 g.1 X := fun hMGU h => by
+    rw [hf, hg] at h
+    exact (h5 hMGU).2 (h.mp (h5 hMGU).1)
+  exact ⟨⟨f, g, hf, hg, hfun, n1, n2, n3, n4, n5⟩, fun I hI =>
+    ⟨not_contract_of_witnesses hI hX hfun n1,
+      fun hMGU => not_contract_of_witnesses hI hX hfun (n2 hMGU),
+      not_contract_of_witnesses hI hX hfun n3,
+      fun hMGU => not_contract_of_witnesses hI hX hfun (n4 hMGU),
+      fun hMGU => not_contract_of_witnesses hI hX hfun (n5 hMGU)⟩⟩
+
+/-- **The contract's failure at an admissible boundary test, from the observations** (a private
+helper). -/
+private theorem typedContractFailsAt_boundary {T : CaseSort genSignature.Base}
+    {v g : Term signature} {A : Bool → Nat → Prop} (hv : IsValue genSignature T v)
+    (hA : MatchesBoth A)
+    (hX : SequentTest T (boundaryTest g)) (hO : boundaryObservationsAt v g) :
+    TypedContractFailsAt T v (boundaryTest g) A := by
+  obtain ⟨h1, h1', h3, -, -, h⟩ := hO A hA
+  exact typedContractFailsAt_of hv hX h1 h1' (fun hMGU => ⟨(h hMGU).1, (h hMGU).2.1⟩) h3
+    (fun hMGU => ⟨(h hMGU).2.2.1, (h hMGU).2.2.2.1⟩)
+    (fun hMGU => ⟨(h hMGU).2.2.2.2.1, (h hMGU).2.2.2.2.2⟩)
+
+/-- **At a type with one closed value, the contract fails on the sequent's tests through `P_v`,
+proved** (generated; ledger G1.eqc, given S0.* and L.hMGU; the statement
+`boundaryTestContractFails`): `P_v` is a test of the sequent there (`boundaryTestAdmissible_holds`),
+and the observations separate the two arrows at it (`boundaryObservations_holds`). -/
+theorem boundaryTestContractFails_holds : boundaryTestContractFails := by
+  intro T v hv hone A hA
+  have hX := (boundaryTestAdmissible_holds T v hv).mpr hone
+  exact ⟨hX, typedContractFailsAt_boundary hv hA hX (boundaryObservations_holds T v hv).1⟩
+
+/-- **At every type, the contract fails on the sequent's tests through `P_ε`, proved** (generated;
+ledger G1.eqc, given S0.* and L.hMGU; the statement `epsilonTestContractFails`): `P_ε` is a test of
+the sequent (`testKinds_holds`), and the observations separate the two arrows at it
+(`boundaryObservations_holds`). -/
+theorem epsilonTestContractFails_holds : epsilonTestContractFails := by
+  intro T v hv A hA
+  have hX := (testKinds_holds T).2.1
+  exact ⟨hX, typedContractFailsAt_boundary hv hA hX (boundaryObservations_holds T v hv).2⟩
+
+/-- **Input evaluation is a test of the sequent, and #557's conditional holds on the sequent's
+tests, proved** (generated; ledger G1.eqc, given S0.* and L.hMGU; the statement
+`inputEvaluationContractFails`): #557's `inputPointContractFails_holds` at
+`Adm := SequentTest T`, whose hypothesis `testKinds_holds` discharges. -/
+theorem inputEvaluationContractFails_holds : inputEvaluationContractFails := by
+  intro T v hv A hA
+  have hX := (testKinds_holds T).1
+  exact ⟨hX, fun I hI => (inputPointContractFails_holds T v hv A hA).2 (SequentTest T) hX I hI⟩
+
+/-- **The raw domain, proved** (generated; ledger G1.eqc, given S0.* and L.hMGU; the statement
+`rawDomainContractFails`): #557's `inputPointContractFails_holds` and
+`rawEmptyTestContractFails_holds` at `Adm := fun _ => True`. -/
+theorem rawDomainContractFails_holds : rawDomainContractFails := by
+  intro T v hv A
+  exact ⟨fun hA {_} I hI =>
+      (inputPointContractFails_holds T v hv A hA).2 (fun _ => True) trivial I hI,
+    fun I hI => (rawEmptyTestContractFails_holds T v hv A).2 (fun _ => True) trivial I hI⟩
+
+end Contract
 
 end BoundaryTestCensus
 
