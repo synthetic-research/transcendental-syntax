@@ -35,6 +35,14 @@ reconstruction in the main library. This module proves the targets of
   (`SiteChain.exists_chainDiagram`); and two saturated diagrams are isomorphic exactly when they
   pass through one pair (`SiteChain.sameSlots_of_isoRel`, `PMCuts.vertex_eq_pairChoice`,
   `SiteChain.isoRel_of_sameSlots`).
+- *Step 5, the factorisation in `ScopedEquation.PrincipalFamilySolution`*
+  (`PMCuts.principalFactorisation_holds`): an unscoped principal solution of a family's reified
+  equations, read back through `liftTerm`, is a scoped one (`PMCuts.principalFamily_of_unscoped`,
+  the converse of the base's `principal_unscoped`); and at a correct saturated diagram of a cut
+  with a linear side, #538's unifier of the output and the guard, in their scopes
+  (`pmUnified_of_linear`), extended at the wire's variable (`PMCuts.extendAt`,
+  `PMCuts.principal_extendAt`), is one, by the wire equations; its other alternative, no
+  unifier, contradicts the diagram's correctness.
 
 **Source contract.** `CaseTyped.Naturals.PMCutsTargets`', whose statements these are the proofs
 of: the review of #542 (6171532939), item 8 (iv); the review of #538 (6169801694), item 7; the
@@ -56,17 +64,21 @@ or univalence, and no closure of C3 or B1.5.
 
 **Choice.** No `Classical.choice` in `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`,
 `PMCuts.subst_inScope`, `PMCuts.joinCtx` and its two lemmas, `PMCuts.reified_iff_solves`,
-`PMCuts.cellOutputsGuards_holds`, `PMCuts.apartScopedVariables_holds` and `PMCuts.pairChoice`.
-`PMCuts.wireEquations_holds`, `PMCuts.vertex_eq_pairChoice` and `PMCuts.diagramClasses_holds`
-mention the cut union, whose relocations use it.
+`PMCuts.cellOutputsGuards_holds`, `PMCuts.apartScopedVariables_holds`, `PMCuts.pairChoice`,
+`PMCuts.principalFamily_of_unscoped`, `PMCuts.extendAt` and `PMCuts.principal_extendAt`.
+`PMCuts.wireEquations_holds`, `PMCuts.vertex_eq_pairChoice`, `PMCuts.diagramClasses_holds` and
+`PMCuts.principalFactorisation_holds` mention the cut union, whose relocations use it; the
+principal solutions themselves are given, not chosen.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `PMCuts.cellOutputsGuards_holds`,
-`PMCuts.wireEquations_holds` and `PMCuts.diagramClasses_holds` (G3.PM, given S0.* and S1.wire);
+`PMCuts.wireEquations_holds`, `PMCuts.diagramClasses_holds` and
+`PMCuts.principalFactorisation_holds` (G3.PM, given S0.* and S1.wire);
 `PMCuts.apartScopedVariables_holds` (G3.PM, given S0.*). Support, proved:
 `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`, `PMCuts.subst_inScope`,
-`PMCuts.reified_iff_solves`, `PMCuts.pairChoice` and `PMCuts.vertex_eq_pairChoice` (S0.exec);
-`PMCuts.joinCtx`, `PMCuts.joinCtx_left` and `PMCuts.joinCtx_right` (S0.sorts). Supplied here:
-nothing.
+`PMCuts.reified_iff_solves`, `PMCuts.pairChoice`, `PMCuts.vertex_eq_pairChoice` and
+`PMCuts.principalFamily_of_unscoped` (S0.exec); `PMCuts.joinCtx`, `PMCuts.joinCtx_left` and
+`PMCuts.joinCtx_right` (S0.sorts); `PMCuts.extendAt` and `PMCuts.principal_extendAt` (G3.PM).
+Supplied here: nothing.
 
 **Imports.** `CaseTyped.Naturals.PMCutsTargets`, for the statements, and through it the owner,
 the base's composite lemmas, `liftTerm` and #538's unifier; `CaseTyped.CutDischarge`, for #536's
@@ -351,6 +363,153 @@ theorem diagramClasses_holds : diagramClasses := by
       have hv' := vertex_eq_pairChoice hρ hf hfne hg hgne hδ'.2 hp'
       exact (compositeChainPerStar hρ hf hfne hg hgne).isoRel_of_sameSlots hδ.2 hδ'.2
         fun w w' hww' => (hv w).trans ((congrArg (pairChoice k j) hww').trans (hv' w').symm)
+
+/-! ## Step 5: the factorisation in `ScopedEquation.PrincipalFamilySolution` -/
+
+/-- **From an unscoped principal solution to a scoped one** (support; ledger S0.exec; the review
+of #538, 6169801694, item 7: "factorization in ScopedEquation.PrincipalFamilySolution"): for a
+family `P` of scoped equations over `n > 0` vertices and an unscoped `θ` that solves `P`'s
+equations reified through `ScopeCode.forFin n`, and through which every unscoped solution `ρ`
+factors (`ρ ∘ θ = ρ`), the scoped substitution `(v, y) ↦ liftTerm (θ (v, y))` is a principal
+family solution of `P`. It solves `P` by `scopedSubst_lift`; a scoped solution `η` reads unscoped
+as a solution (`toSource_scopedSubst`), so `η` factors through it by `η` itself, reification being
+injective (`tableLiftTerm_toSource`). The converse of the base's `principal_unscoped`. No
+unifier is asked for, and nothing is chosen. -/
+theorem principalFamily_of_unscoped {n : Nat} (hn : 0 < n) {ι : Type}
+    {P : ι → ScopedEquation signature (Fin n)} (θ : Nat → Term signature)
+    (hsol : ∀ e, Term.subst θ ((P e).lhs.toSource (ScopeCode.forFin n)) =
+      Term.subst θ ((P e).rhs.toSource (ScopeCode.forFin n)))
+    (hprin : ∀ ρ : Nat → Term signature,
+      (∀ e, Term.subst ρ ((P e).lhs.toSource (ScopeCode.forFin n)) =
+        Term.subst ρ ((P e).rhs.toSource (ScopeCode.forFin n))) →
+      ∀ z, Term.subst ρ (θ z) = ρ z) :
+    ∃ w : ScopedEquation.PrincipalFamilySolution P,
+      ∀ v y, w.substitution v y = liftTerm hn (θ ((ScopeCode.forFin n).encode v y)) := by
+  refine ⟨⟨fun v y => liftTerm hn (θ ((ScopeCode.forFin n).encode v y)), fun e => ?_,
+    fun η hη => ⟨η, fun v x => ?_⟩⟩, fun _ _ => rfl⟩
+  · show ScopedTerm.subst _ (P e).lhs = ScopedTerm.subst _ (P e).rhs
+    rw [scopedSubst_lift hn θ, scopedSubst_lift hn θ, hsol e]
+  · have hρ : ∀ e, Term.subst (unscopedSubst hn η) ((P e).lhs.toSource (ScopeCode.forFin n)) =
+        Term.subst (unscopedSubst hn η) ((P e).rhs.toSource (ScopeCode.forFin n)) := fun e => by
+      rw [← toSource_scopedSubst hn η, ← toSource_scopedSubst hn η]
+      exact congrArg _ (hη e)
+    have key := hprin _ hρ ((ScopeCode.forFin n).encode v x)
+    rw [unscopedSubst_encode hn η] at key
+    have h2 : (ScopedTerm.subst η (liftTerm hn (θ ((ScopeCode.forFin n).encode v x)))).toSource
+        (ScopeCode.forFin n) = (η v x).toSource (ScopeCode.forFin n) := by
+      rw [toSource_scopedSubst hn η, toSource_liftTerm hn, key]
+    have h3 := congrArg (liftTerm hn) h2
+    rw [tableLiftTerm_toSource hn, tableLiftTerm_toSource hn] at h3
+    exact h3.symm
+
+/-- **A substitution changed at one variable** (support; ledger G3.PM): `θ₁`, with `w` sent to
+`s`. No choice. -/
+def extendAt (θ₁ : Nat → Term signature) (w : Nat) (s : Term signature) : Nat → Term signature :=
+  fun z => if z = w then s else θ₁ z
+
+/-- **#538's principal unifier, extended at the wire's variable, solves the wire equations
+principally** (support; ledger G3.PM; the review of #538, 6169801694, item 7: "wire equations"):
+let `θ₁` be a principal solution of `t' = u'` in #538's sense (`PMPrincipal`), moving only their
+variables, and `w` a variable of neither. Then `θ₁` with `w` sent to `t'θ₁`
+(`PMCuts.extendAt`) sends `t'`, `w` and `u'` to one term, and every substitution that does so is
+an instance of it: at `w` because it unifies `t'` and `u'`, so factors through `θ₁` on `t'`, and
+elsewhere by `θ₁`'s principality. No choice. -/
+theorem principal_extendAt {S : SortSignature} {Δ : SortCtx S} {t' u' : Term signature}
+    {w : Nat} {θ₁ : Nat → Term signature}
+    (h : PMPrincipal S Δ (fun z => t'.HasVar z ∨ u'.HasVar z)
+      (fun σ => Term.subst σ t' = Term.subst σ u') θ₁)
+    (hwt : ¬ t'.HasVar w) (hwu : ¬ u'.HasVar w) :
+    (Term.subst (extendAt θ₁ w (Term.subst θ₁ t')) t' = extendAt θ₁ w (Term.subst θ₁ t') w ∧
+      extendAt θ₁ w (Term.subst θ₁ t') w = Term.subst (extendAt θ₁ w (Term.subst θ₁ t')) u') ∧
+    ∀ ρ : Nat → Term signature, Term.subst ρ t' = ρ w ∧ ρ w = Term.subst ρ u' →
+      ∀ z, Term.subst ρ (extendAt θ₁ w (Term.subst θ₁ t') z) = ρ z := by
+  have hagree : ∀ {s : Term signature}, ¬ s.HasVar w →
+      Term.subst (extendAt θ₁ w (Term.subst θ₁ t')) s = Term.subst θ₁ s := fun {s} hs =>
+    Term.subst_congr_hasVar _ _ fun x hx => ite_eq_right fun (e : x = w) => hs (e ▸ hx)
+  have hw : extendAt θ₁ w (Term.subst θ₁ t') w = Term.subst θ₁ t' := ite_eq_left rfl
+  refine ⟨⟨by rw [hagree hwt, hw], by rw [hagree hwu, hw]; exact h.2.1⟩, fun ρ ⟨h₁, h₂⟩ z => ?_⟩
+  have hp := h.2.2.1 ρ (h₁.trans h₂)
+  by_cases hz : z = w
+  · subst hz
+    rw [hw, SourceDualDescent.subst_subst,
+      show (fun x => Term.subst ρ (θ₁ x)) = ρ from funext hp]
+    exact h₁
+  · show Term.subst ρ (if z = w then _ else θ₁ z) = ρ z
+    rw [ite_eq_right hz]
+    exact hp z
+
+/-- **`PMCuts.principalFactorisation`, proved** (generated; ledger G3.PM, given S0.* and S1.wire;
+the review of #538, 6169801694, item 7: "factorization in ScopedEquation.PrincipalFamilySolution"):
+1. `PMCuts.principalFamily_of_unscoped`;
+2. for a correct saturated diagram of a cut whose facing pairs have a linear side: the output `t`
+   and the guard `u`, read in the scopes of `v₀` and `v₂`, are apart from each other and from
+   the wire's variable, and typed under one joined context (`PMCuts.apartScopedVariables_holds`);
+   one of them is linear, so #538's unifier (`pmUnified_of_linear`) gives no unifier, against the
+   diagram's correctness, read through the wire equations (`PMCuts.wireEquations_holds`), or a
+   principal one `θ₁`, which, extended at the wire's variable (`PMCuts.principal_extendAt`), is
+   an unscoped principal solution of the diagram's reified equations, by the wire equations
+   again; so a scoped one (`PMCuts.principalFamily_of_unscoped`).
+Equalities of scoped terms. No `HMGU`: #538's unifier is a proof of existence for this problem,
+and nothing is searched for. -/
+theorem principalFactorisation_holds : principalFactorisation := by
+  refine ⟨fun n hn ι P θ hsol hprin => principalFamily_of_unscoped hn θ hsol hprin, ?_⟩
+  intro S κ a b c B ρ₀ ρ₁ f g hcut hlin δ hδ v₀ v₁ v₂ k j q q' t u hv₀ hv₁ hv₂ hcases hq hq'
+  obtain ⟨hB, hf, hfne, hg, hgne, hρ⟩ := hcut
+  have hn : 0 < δ.graph.vertexCount := δ.connected.1
+  have h02 : v₀ ≠ v₂ := fun h => by
+    rw [h, hv₂] at hv₀
+    omega
+  have h10 : v₁ ≠ v₀ := fun h => by
+    rw [h, hv₀] at hv₁
+    omega
+  have h12 : v₁ ≠ v₂ := fun h => by
+    rw [h, hv₂] at hv₁
+    omega
+  obtain ⟨Γ, hΓ⟩ := hf.star_typed (RawConstellation.isSome_of_rayRef hq)
+  obtain ⟨Γ', hΓ'⟩ := hg.star_typed (RawConstellation.isSome_of_rayRef hq')
+  obtain ⟨hap, hw₀, hw₂, ⟨Δ, -, -, ht', hu'⟩, hlt, hlu⟩ :=
+    apartScopedVariables_holds S _ v₀ v₁ v₂ B Γ Γ' t u h02 h10 h12
+      (inT_of_rayTyped (arrowLocation_sortAt_output.trans hB) (hΓ q _ hq))
+      (inT_of_rayTyped (arrowLocation_sortAt_input.trans hB) (hΓ' q' _ hq'))
+  have hwire := wireEquations_holds S κ a b c B ρ₀ ρ₁ f g ⟨hB, hf, hfne, hg, hgne, hρ⟩ δ hδ.2
+    v₀ v₁ v₂ k j q q' t u hv₀ hv₁ hv₂ hcases hq hq'
+  have hun : (¬ ∃ σ : Nat → Term signature,
+        Term.subst σ (inScope δ.graph.vertexCount v₀ t) =
+          Term.subst σ (inScope δ.graph.vertexCount v₂ u)) ∨
+      ∃ θ₁, PMPrincipal S Δ
+        (fun z => (inScope δ.graph.vertexCount v₀ t).HasVar z ∨
+          (inScope δ.graph.vertexCount v₂ u).HasVar z)
+        (fun σ => Term.subst σ (inScope δ.graph.vertexCount v₀ t) =
+          Term.subst σ (inScope δ.graph.vertexCount v₂ u)) θ₁ := by
+    rcases hlin k q t j q' u hq hq' with hlt' | hlu'
+    · rcases pmUnified_of_linear ht' (hlt hlt') _ hu' (fun z hz hz' => hap z hz' hz) with
+        hno | ⟨θ₁, hθ₁, -⟩
+      · exact .inl fun ⟨σ, e⟩ => hno ⟨σ, e.symm⟩
+      · exact .inr ⟨θ₁, hθ₁.mono (fun _ hz => hz.symm) fun _ => eq_comm⟩
+    · rcases pmUnified_of_linear hu' (hlu hlu') _ ht' hap with hno | ⟨θ₁, hθ₁, -⟩
+      · exact .inl hno
+      · exact .inr ⟨θ₁, hθ₁⟩
+  rcases hun with hno | ⟨θ₁, hθ₁⟩
+  · exfalso
+    obtain ⟨ξ, hξ⟩ := δ.solves_of_correct hδ.1
+    let σ : Nat → Term signature := fun z =>
+      ξ (ScopeCode.forFinDecode _ hn z).1 (ScopeCode.forFinDecode _ hn z).2
+    have hσ : δ.Solves fun v y => σ ((ScopeCode.forFin δ.graph.vertexCount).encode v y) := by
+      have e : (fun v y => σ ((ScopeCode.forFin δ.graph.vertexCount).encode v y)) = ξ :=
+        funext fun v => funext fun y => by
+          show ξ (ScopeCode.forFinDecode _ hn _).1 (ScopeCode.forFinDecode _ hn _).2 = ξ v y
+          rw [ScopeCode.forFinDecode_encode]
+      rw [e]
+      exact hξ
+    obtain ⟨e₁, e₂⟩ := (hwire σ).mp ((reified_iff_solves δ σ).mpr hσ)
+    exact hno ⟨σ, e₁.trans e₂⟩
+  · obtain ⟨⟨hs₁, hs₂⟩, hp⟩ := principal_extendAt hθ₁ (hw₀ 0) (hw₂ 0)
+    obtain ⟨w, hw⟩ := principalFamily_of_unscoped hn
+      (P := δ.equation)
+      (extendAt θ₁ ((ScopeCode.forFin δ.graph.vertexCount).encode v₁ 0)
+        (Term.subst θ₁ (inScope δ.graph.vertexCount v₀ t)))
+      ((hwire _).mpr ⟨hs₁, hs₂⟩) fun ρ hρ' => hp ρ ((hwire ρ).mp hρ')
+    exact ⟨Δ, θ₁, hθ₁, w, hw⟩
 
 end PMCuts
 
