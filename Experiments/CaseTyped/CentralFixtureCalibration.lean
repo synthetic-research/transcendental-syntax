@@ -10,8 +10,129 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module proves the fixtures that the specification
 `CaseTyped.CentralFixtures` states, each by its `_holds` theorem, and states and proves one of its
 own, `CentralFixtures.fixtureTorsionCount`, on #544's calibration's tables `torsion m`, which the
-specification cannot import. No module imports it, and no Gate 0 definition, base target, existing
-statement or checker changes.
+specification cannot import; that statement was committed before its proof. None was found false.
+No module imports this module, and no Gate 0 definition, base target, existing statement or
+checker changes.
+
+**The numbers, and their standing.** Every number below is [Lean]: a theorem of this module
+proves it. Where a hand analysis had it first it is also [hand], and [computed] is a reference's.
+None of items 1 and (h) has a reference.
+- *(a)*, `translation 3`: 54 coordinates and 81, 81, 81, 81, 81, 81 and 243 instances, in all 729
+  [hand]; 24, 24, 36, 36, 24, 24 and 180 whose form is not zero, in all 348; largest scope 7.
+- *(b)*, `symmetric 3`: 49 coordinates and 64, 96, 24, 6, 144, 216 and 36 instances, in all 586
+  [hand]; 24, 45, 0, 0, 75, 122 and 0 whose form is not zero, in all 266; largest scope 5.
+  `semidirect 3`: 11 coordinates and 27, 18, 18, 18, 12, 8 and 36 instances, in all 137 [hand];
+  8, 4, 4, 8, 2, 0 and 24 whose form is not zero, in all 50; largest scope 5.
+- *(c)*, *(d)*: `m^3` and `gcd(2, m)` admitted values, at every positive modulus [hand, the
+  review's].
+- *(e)*: 3 admitted values at the defective tables and 27 at the example [computed, the
+  review's].
+- *(f)*: 9 satisfying records, of which 3 are restrictions [hand; computed, the review's];
+  fibres of 3, 3 and 3 over those, and none over the six others [hand].
+- *(g)*: 9 lifts of each record [hand; the blind reproduction's computed "lifts per hit record
+  [9]" is on its form of fixture 1, with ten coordinates, and #543's (R5) proves existence and
+  uniqueness at each value of two coordinates].
+- *(h)*: 4 omitted tuples, 46 cylinders, 648 = 81 × 8 admitted values [hand].
+- *(i)*: the forbidden assignments, 2, 6, 2 and none [hand].
+
+**What it proves.**
+- *(a) and (b), by the kernel's evaluation*: the tables' two checks, `WellFormed` and, apart,
+  `StrictLaws`, at `m = 3`, read at every modulus through #544's (V1) and its lemmas that the
+  tests do not read the modulus; the counts; and the rows: at the eighteen naturality rows of (a),
+  the sixteen rows of (b)'s `S3` table and the sixteen horizontal rows of its 2-group, the
+  generator reads the hand list of unknowns and the instance has the hand form.
+- *(c)*: through #543's `Selectors.admitted_values_of_parametrisation` at the remainders of #544's
+  solved form over the integers (`CentralTables.fixtureIndiscreteEveryModulus_holds`).
+- *(d)*: through `centralFixtures_doubleZeros_holds` and #544's `CentralTables.torsion_laws_iff`.
+- *(e)*: the defective tables' solved form by certificates in both directions
+  (`defective_solved_of_forms`, `defective_forms_of_solved`), and #540's `Tables.admitted_values`.
+- *(f)*: an enumeration of the 81 tuples by the kernel (`twoTrivial_enumeration`), and #540's
+  solved form of fixture 2 for the image and the fibres.
+- *(g)*: #543's lemmas on (R5) and #540's solved form of fixture 1.
+- *(h)*: the lists by the kernel, and #543's (S5) count (`Selectors.Lookup.admitted_values`) at
+  #540's 81 records on this shape.
+- *(i)*: the lists by the kernel, and #543's (S3) function form.
+
+**Findings.**
+- *No generated form disagrees with its hand form.* The 18 + 16 + 16 hand rows were derived
+  before any evaluation of the generator at their tables, and agreed at the first comparison; no
+  row was changed. So nothing is found against #540's reading of the note: of the sign of the
+  naturality law's two `c` (a), of the order of the composite of 1-cells in the compositor
+  naturality and associativity laws (b), or of the order of the horizontal composite in the
+  horizontal law (b).
+- *(a) closes the sign's blind spot at six rows*: at `e ⇒ s` and `s ⇒ e` the two `c` are two
+  coordinates at the arrows `x → x + 2` and `x → x + 1` respectively, at `(e ⇒ s, 0 → 2)` the
+  review's `c(2 → 0, 0 → 2)` and `c(1 → 0, 0 → 1)`, and the normal form keeps their difference
+  with its sign; at the six other arrows that are no identity they are one unknown, as at #544's
+  example.
+- *(b)'s base table is not the pair groupoid on three points.* `S3` acting on it was the first
+  table: its 24 hand rows agreed at the first comparison, but the kernel's evaluation of its
+  counts (117 coordinates, 1395 instances) had not ended after four and a half minutes, at 14 GB
+  of memory. `S3` acting faithfully on `B(V4)` replaced it, its hand rows derived anew before any
+  evaluation at it; they agreed at the first comparison too.
+- *(h) cannot be at fixture 1's own tables*: with one object, every arrow lies over the source of
+  every 1-cell. A second object whose fibre is empty adds no coordinate and no constraint, and
+  gives the omitted tuples.
+- *The defective tables' 3 admitted values are among the example's 27* [hand, from the two solved
+  forms: the defect forces `b_s(ab) = 0` and `z_(s⇒e)(a) = −z_(e⇒s)(a)`; not stated]. Here the
+  defect strengthens the system; no inclusion is stated in general.
+
+**Source contract.** As in `CaseTyped.CentralFixtures`: the review of #544 (review 6172458328),
+items 3, 4, 5 and 6, ll. 9, 11, 13 and 15; the review of #543 (review 6172297401), items 4 and 7,
+ll. 11 and 17; H8-15 (#58 record 7342327667), §b. And, used as stated: #540's
+`Tables.admitted_iff`, `Tables.admitted_values` and `Tables.constraints_hold_iff`, and its
+calibration (`CentralLaws.fixtureOneRecord`, `fixtureOne_record_laws`, `fixtureOne_record_cover`,
+`fixtureOneCounts_holds`, `fixtureTwoRecord`, `fixtureTwo_record_laws`,
+`fixtureTwo_record_cover`, `fixtureTwo_records_iff`, `fixtureTwoCounts_holds`,
+`fixtureTwo_free_lt`, `solvedForms`, `solvedForms_zeroAt_iff`, `eqMod_three_coord`,
+`eqMod_three_double`); #543's `CentralRestriction.fixtureOneUnit` and
+`CentralRestriction.fixtureTwoTrivial`, and its calibration
+(`Selectors.admitted_values_of_parametrisation`, `Selectors.fixtureOneRecord_high`,
+`Selectors.fixtureOne_records_pairwise`, `Selectors.fixtureOneShape_arity`,
+`Selectors.fixtureOneLookup_eq`, `CentralRestriction.fixtureOneUnit_records_iff`,
+`CentralRestriction.fixtureOneUnit_reindex`, `CentralRestriction.fixtureOneUnit_length`); and
+#544's calibration (`CentralTables.torsion`,
+`CentralTables.torsion_laws_iff`, `CentralTables.fixtureIndiscreteEveryModulus_holds`,
+`CentralTables.indiscreteIntegerSolution`, `CentralTables.indiscrete_admitted_values`,
+`CentralTables.fixtureNonUnit_holds`, `CentralTables.fixtureIndiscreteCounts_holds`).
+
+**What is not claimed.**
+- That the new tables are more than `WellFormed` and `StrictLaws` say, or any comparison with
+  total pseudofunctors, with the reproduction's total system or with H8-13.
+- That the counts count anything but the admitted values, the records of which the supplied laws
+  hold; no classification of members is used, and nothing about the pole is proved.
+- Anything beyond the cyclic `Z/m`, which is called no field; no rank or nullity argument is used.
+- That a lookup's rows are the tuples that an interpretation would type: a tuple with no row is
+  rejected by supply.
+- Minimality of anything; no bundled structure of validated tables, no category of tables;
+  nothing about dependent or higher types, identity types or univalence.
+
+**Choices made here.**
+- *The declarations are elaborated one after the other* (`Elab.async false`): the kernel's
+  evaluation of (a)'s counts holds about 4.8 GB, and two such evaluations at once would hold
+  more, on machines that build several modules at once.
+- *(c) is proved here, not in `CaseTyped.CentralFixtureProofs`*: it rests on #544's solved form at
+  every modulus and on #543's parametrisation theorem, which are calibration theorems; a proofs
+  module imports no calibration.
+- *(d)'s fixture is stated here*, `torsion` being #544's calibration's; its arithmetic is the
+  proofs module's statement.
+- *(f) reads the restricted laws on the generated constraints*, whose scopes are the four
+  coordinates (#540's `Tables.constraints_hold_iff`), so that the enumeration of 81 tuples gives
+  them for every record, with no congruence lemma for forms.
+- *The helpers on remainders* (`toNat_emod_lt`, `toNat_emod_of_lt`, `eqMod_toNat_emod`,
+  `eq_toNat_emod`) and `coordinates_modulus` stay here, their one consumer.
+
+**Choice.** No declaration of this module uses `Classical.choice`; each uses at most `propext` and
+`Quot.sound`, checked by `#print axioms`. Every count is of admitted values, through #540's
+`Tables.admitted_iff` and `Tables.admitted_values` and #543's (S5) and parametrisation theorem,
+none of which uses the classification of members.
+
+**Ledger** (plan §4). Scope: base. Calibration: the fixtures' proofs (G1.rel, given S0.* and
+L.encoding, the tables' validity given L.encoding alone), each with its statement's row, now
+proved; `CentralFixtures.fixtureTorsionCount` with its proof (G1.rel, given S0.* and L.encoding;
+proved); the lemmas (L.encoding, S0.sorts for the shape's; proved); and the data, the records and
+certificates (L.encoding; lean target, as the other fixtures' data). Supplied here: nothing.
+Generated here: nothing.
 
 **Imports.** `CaseTyped.CentralFixtureProofs`, for the statements and the count of `2x = 0` in
 `Z/m`; `CaseTyped.CentralTableCalibration`, #544's calibration, for `torsion`, the example's
@@ -921,11 +1042,12 @@ theorem partial_records_cover : ∀ a : Nat → Nat,
 /-- **(h) A lookup that omits in-range tuples because of a fibre mismatch, proved** (calibration;
 ledger G1.rel, given S0.* and L.encoding; the review of #543, item 4): `fixturePartialBranch`.
 The lists, the counts of forbidden assignments, the tables' tests and the lookup's validation are
-computed by the kernel; that no arrow lies over the 1-cell `2` is computed at the four tuples;
-and the 648 admitted values are #543's (S5) count (`Selectors.Lookup.admitted_values`) at #540's
-81 records and the eight rows, as #543's fixture at fixture 1 has them, on this shape. That no
-admitted record has `u = 2` is the lookup's graph: its selector tuple has a row, and no row has
-`u = 2`. *Admission*; no pole, and no axiom of choice. -/
+computed by the kernel; that the arrow `2a + d` does not lie over the source of the 1-cell `2`
+is computed at the four tuples; and the 648 admitted values are #543's (S5) count
+(`Selectors.Lookup.admitted_values`) at #540's 81 records and the eight rows, as #543's fixture
+at fixture 1 has them, on this shape. That no admitted record has `u = 2` is the lookup's
+graph: its selector tuple has a row, and no row has `u = 2`. *Admission*; no pole, and no axiom
+of choice. -/
 theorem fixturePartialBranch_holds : fixturePartialBranch := by
   have hv : partialLookup.Valid partialShape :=
     (partialLookup.validate_iff partialShape).mp (by decide +kernel)
@@ -981,21 +1103,36 @@ theorem fixtureSelectorAlias_holds : fixtureSelectorAlias := by
     rw [hr]
     show some (a 0) = some (a 1) ↔ _
     rw [Option.some.injEq]
-    omega
+    constructor
+    · exact fun e => .inl ⟨h, e.symm⟩
+    · rintro (⟨-, e⟩ | ⟨h', -⟩ | ⟨h', -⟩)
+      · exact e.symm
+      · exact absurd (h.symm.trans h') (by decide)
+      · exact absurd (h.symm.trans h') (by decide)
   · have hr : selectorLookup.rowAt [a 0] = some ⟨[1], .coord 2⟩ := by
       rw [h]
       decide
     rw [hr]
     show some (a 2) = some (a 1) ↔ _
     rw [Option.some.injEq]
-    omega
+    constructor
+    · exact fun e => .inr (.inl ⟨h, e.symm⟩)
+    · rintro (⟨h', -⟩ | ⟨-, e⟩ | ⟨h', -⟩)
+      · exact absurd (h.symm.trans h') (by decide)
+      · exact e.symm
+      · exact absurd (h.symm.trans h') (by decide)
   · have hr : selectorLookup.rowAt [a 0] = some ⟨[2], .const 1⟩ := by
       rw [h]
       decide
     rw [hr]
     show some 1 = some (a 1) ↔ _
     rw [Option.some.injEq]
-    omega
+    constructor
+    · exact fun e => .inr (.inr ⟨h, e.symm⟩)
+    · rintro (⟨h', -⟩ | ⟨h', -⟩ | ⟨-, e⟩)
+      · exact absurd (h.symm.trans h') (by decide)
+      · exact absurd (h.symm.trans h') (by decide)
+      · exact e.symm
 
 end CentralFixtures
 

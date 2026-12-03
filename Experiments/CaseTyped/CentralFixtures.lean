@@ -10,7 +10,8 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module is the statement-first specification of the
 fixtures and counts that the review of #544 (review 6172458328, items 3, 4, 5 and 6) and the review
 of #543 (review 6172297401, items 4 and 7) ask for. Every fixture is a `def … : Prop`, stated here
-before any proof. The fixtures are proved in `CaseTyped.CentralFixtureCalibration`, which nothing
+before any proof, and since **proved**, each by its `_holds` theorem; none was found false. The
+fixtures are proved in `CaseTyped.CentralFixtureCalibration`, which nothing
 imports; the one statement about every modulus that is no fixture, `centralFixtures_doubleZeros`,
 in `CaseTyped.CentralFixtureProofs`. One fixture is stated in the calibration itself, on tables
 that are #544's calibration's: `CentralFixtures.fixtureTorsionCount`. Nothing is proved in this
@@ -70,17 +71,18 @@ checked results": these are its constructions, with the hand rows derived before
   item): what its constraints forbid, and what it means.
 
 **The numbers, and their standing.** [hand] is a hand analysis, this module's; a number is
-[Lean] once its fixture's `_holds` theorem is proved; [computed] is a reference's. No reference
+[Lean] once its fixture's `_holds` theorem is proved, and every number below now is;
+[computed] is a reference's. No reference
 has any of these tables, so no number of items 1 and (h) is [computed]. The review recomputed the
 defective tables' 3 and `indiscrete 3`'s 27 (review of #544, item 3), and the 9 records of (R3)'s
 restricted laws with the 3 of the form `[s, 2s, 2s, s]` (review of #543, item 7): those four are
 the review's [computed], with a script that is not in the repository.
 - *(a)*: 54 coordinates and the instances by family, 81 of each family and 243 horizontal, in
-  all 729 [hand]; the instances whose form is not zero and the largest scope [found by
-  evaluation, after the hand rows were fixed].
+  all 729 [hand]; the instances whose form is not zero and the largest scope [Lean;
+  found by evaluation, after the hand rows were fixed].
 - *(b)*: at `symmetric 3`, 49 coordinates and 64, 96, 24, 6, 144, 216 and 36 instances, in all
   586 [hand]; at `semidirect 3`, 11 coordinates and 27, 18, 18, 18, 12, 8 and 36 instances, in
-  all 137 [hand]; the rest [found by evaluation].
+  all 137 [hand]; the rest [Lean; found by evaluation].
 - *(c), (d)*: `m^3` and `gcd(2, m)` [hand, the review's].
 - *(e)*: the solved form [hand, from the evaluated forms], 3 and 27 [computed, the review's;
   found again by evaluating these definitions on the `3^10` assignments before they were stated].
@@ -177,12 +179,13 @@ the review's [computed], with a script that is not in the repository.
 **Choice.** No declaration of this module uses `Classical.choice`: the definitions are
 computations on lists and numbers, and the statements are `Prop`s.
 
-**Ledger** (plan §4). Scope: base. Supplied here: nothing that is not data. Generated here:
-`centralFixtures_doubleZeros` (G1.rel, given L.encoding; lean target until
-`CaseTyped.CentralFixtureProofs` proves it). Calibration: the tables, the hand rows, the lists,
-the lookups and the shape (L.encoding, the shape S0.sorts; lean target, as #540's fixture data),
-and the fixtures (G1.rel, given S0.* and L.encoding, the tables' validity given L.encoding alone;
-lean target until `CaseTyped.CentralFixtureCalibration` proves them).
+**Ledger** (plan §4). Scope: base. Supplied here: nothing that is not data. Generated here,
+stated here and proved in `CaseTyped.CentralFixtureProofs` (lean proved), not a target row,
+since in the base scope target rows stand only in `CaseTyped.Targets`:
+`centralFixtures_doubleZeros` (G1.rel, given L.encoding). Calibration: the tables, the hand
+rows, the lists, the lookups and the shapes (L.encoding, the shapes S0.sorts; lean target, as
+#540's fixture data), and the fixtures (G1.rel, given S0.* and L.encoding, the tables' validity
+given L.encoding alone; lean proved), proved in `CaseTyped.CentralFixtureCalibration`.
 
 **Imports.** `CaseTyped.CentralTables`, for the validation, the strict laws, the readings and
 #544's fixtures, and through it `CaseTyped.CentralLaws`; `CaseTyped.CentralRestriction`, for the
@@ -324,7 +327,8 @@ numbers*, each computed by the kernel. New numbers, with no reference.
 - The instances by family: 81 of each of the first six families and 243 horizontal ones, in all
   729 [hand].
 - The instances whose form is not the zero form in `Z/3`, by family: 24, 24, 36, 36, 24, 24 and
-  180, in all 348; and the largest scope, 7 [found by evaluation, after the hand rows were fixed].
+  180, in all 348; and the largest scope, 7 [Lean; found by evaluation, after the hand rows
+  were fixed].
   The 36 naturality instances are those at the six 2-cells that are no identity and the six
   arrows that are no identity [hand]. -/
 def fixtureTranslationCounts : Prop :=
@@ -510,7 +514,8 @@ no reference.
 - The coordinates are `symmetricCoordinates`, 49 [hand].
 - The instances by family: 64, 96, 24, 6, 144, 216 and 36, in all 586 [hand].
 - The instances whose form is not the zero form in `Z/3`, by family: 24, 45, 0, 0, 75, 122 and
-  0, in all 266; and the largest scope, 5 [found by evaluation, after the hand rows were fixed].
+  0, in all 266; and the largest scope, 5 [Lean; found by evaluation, after the hand rows
+  were fixed].
   The naturality, vertical and horizontal instances are the zero form, every 2-cell being an
   identity [hand]: the horizontal composite is not reached at 2-cells that are no identity here,
   which is why `semidirect` follows. -/
@@ -668,7 +673,8 @@ numbers*, each computed by the kernel. New numbers, with no reference.
 - The coordinates are `semidirectCoordinates`, 11 [hand].
 - The instances by family: 27, 18, 18, 18, 12, 8 and 36, in all 137 [hand].
 - The instances whose form is not the zero form in `Z/3`, by family: 8, 4, 4, 8, 2, 0 and 24, in
-  all 50; and the largest scope, 5 [found by evaluation, after the hand rows were fixed]. -/
+  all 50; and the largest scope, 5 [Lean; found by evaluation, after the hand rows were
+  fixed]. -/
 def fixtureSemidirectCounts : Prop :=
   (semidirect 3).coordinates = semidirectCoordinates ∧
   (semidirect 3).coordinates.length = 11 ∧
