@@ -36,7 +36,8 @@ Nothing is proved in this module, and no existing module or statement changes.
   constant `0`.
 - *A lookup* (`Row`, `Lookup`): selector coordinates, an output coordinate, and a finite table of
   rows, each a selector tuple with what the output must equal there. A selector tuple with no row
-  is ill-typed.
+  is rejected, as an ill-typed one. The rows are the supplied list of the valid tuples: nothing
+  here says that they are exactly the tuples that an interpretation types.
 - *Its constraints* (`Lookup.rowConstraint`, `Lookup.validConstraint`, `Lookup.constraints`), as
   #530's `LocalConstraint`s over a shape: one for each row, on the selectors, the output and the
   selected coordinate, which allows every assignment except those at the row's tuple whose output
@@ -154,6 +155,10 @@ own numbers are evidence of nothing: its author withdrew them (7343109274).
   variable can dynamically index a field without this finite branching"). A selector is a field
   of the record with finitely many values, and the branching is enumerated: one constraint for
   each row.
+- Several selected coordinates in one branch, or several lookups in an order of dependency. This
+  is one lookup with one output, and a row reads one coordinate or a constant. H8-15c's branch
+  equations with several selected coordinates need a generalisation, and cycles between lookups
+  are not covered.
 - "More general equations" (l. 29): a row selects one coordinate or a constant. No equation that
   selects several coordinates in a branch is compiled.
 - Anything about dependent or higher types, identity types or univalence. A lookup is supplied
@@ -202,7 +207,9 @@ own numbers are evidence of nothing: its author withdrew them (7343109274).
   records (`RecordShape.ReadsFrom`), at one coordinate.
 - *(S5) is on one shape*: the system's constraints read neither a selector nor the output, and an
   admitted record is taken up to those fields. It is stated as a bijection, by `Lookup.place`;
-  the count is its last clause, for a list of the admitted records.
+  the count is its last clause. Its multiplier is the number of the system's satisfying
+  assignments on the coordinates outside the lookup, which a supplied list gives. It is not the
+  number of the system's admitted values on the shape, where the lookup's fields are free.
 - *The order*: the rows' constraints in the order of the table, then the constraint on the
   selectors.
 - *The fixture's lookup reads the endpoints* `a` and `d` of `h : a → d`, as H8-15d describes it;
@@ -272,7 +279,8 @@ structure Row where
 /-- **A lookup** (supplied; ledger L.encoding; #58 record 7342327667, H8-15c, l. 29: "A lookup
 like q=b_u(h) with u,h unknown is a constraint with selector coordinates"): the coordinates of the
 selectors, the coordinate of the output, and a finite table of rows. The selector tuples that have
-a row are the valid ones; a tuple with no row is ill-typed. A selector is a field of the record,
+a row are the valid ones, by supply, and a tuple with no row is rejected: no typing of the tuples
+is checked against an interpretation. A selector is a field of the record,
 with finitely many values; nothing here is a stellar variable. It is supplied data. -/
 structure Lookup where
   /-- The selector coordinates, in the order of the tuples' entries. -/
@@ -317,7 +325,8 @@ def validScope (L : Lookup) : List Nat := distinctCoordinates L.selectors
 H8-15c, l. 29: "Enumerate each well-typed selector tuple s (reject ill-typed choices by separate
 guards)"; the review of #530, item 10, "finite valid selector tuples, ill-typed selector
 rejection"): on the selectors, the relation that lists exactly the assignments whose selector
-tuple has a row. Its forbidden assignments are the ill-typed tuples, one cylinder each. -/
+tuple has a row. Its forbidden assignments are the tuples with no row, one cylinder each: the
+tuples that the supplied table treats as ill-typed. -/
 def validConstraint (S : RecordShape) (L : Lookup) : LocalConstraint where
   scope := L.validScope
   allowed := (S.assignments L.validScope).filter fun u =>
@@ -617,7 +626,9 @@ constraint of the system reading a selector or the output. Then, *a bijection*:
   coordinate of the shape that is neither a selector nor the output.
 
 So the admitted values of the system with the lookup are the pairs of an admitted record, taken
-up to the lookup's fields, and a valid selector tuple, with the output read off. *The count* is
+up to the lookup's fields, and a valid selector tuple, with the output read off. The multiplier is
+the number of those classes of records. It is not the number of the system's admitted values on
+the shape, where the lookup's fields are free. *The count* is
 the last clause: for a list of records that satisfy the system, pairwise different at some
 coordinate that is neither a selector nor the output, and holding every such record up to those
 fields, the values of its records placed at the rows are listed without repetition, as many as
@@ -698,7 +709,9 @@ there is a row for each 1-cell `u` and each pair of points `a`, `d`, which selec
 `b_u(h)` of the arrow `h` that the supplied function gives the endpoints, or the constant `0`
 where #540's device reads that unknown as the literal zero (`sourceOf`). The rows are in the
 order of the reproduction's loops. The tables are supplied and not validated: a row is listed for
-every 1-cell and every pair of points, whether or not the unknown is well-typed. -/
+every 1-cell and every pair of points, whether or not the unknown is well-typed. The supplied
+function gives one arrow for each pair of points, so the rows list every arrow only where a pair
+of points has at most one, as in a pair groupoid. -/
 def endpointLookup (T : CentralLaws.Tables) (arrowOf : Nat → Nat → Nat) : Lookup where
   selectors := [T.coordinates.length, T.coordinates.length + 1, T.coordinates.length + 2]
   output := T.coordinates.length + 3

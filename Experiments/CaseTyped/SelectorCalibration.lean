@@ -816,7 +816,8 @@ arrows and by components wherever the action is read; and it sends identities to
 strict-map conditions at their natural domains, each a decidable statement about table entries.
 *They do not give restriction at tables that are not validated* (`fixtureUnvalidated`); for
 validated tables they should give `TableMap.Respects` [hand; not proved, the validated interface
-being a later task]. -/
+being a later task]. The two moduli are not asked to be equal here, as `TableMap.Respects` asks;
+the regression's are equal. -/
 def TableMap.CommutesOnTyped (σ : TableMap) (Δ Γ : Tables) : Prop :=
   (∀ u, u < Δ.cells1 → σ.one u < Γ.cells1) ∧ (∀ θ, θ < Δ.cells2 → σ.two θ < Γ.cells2) ∧
   (∀ p, p < Δ.points → σ.point p < Γ.points) ∧ (∀ h, h < Δ.arrows → σ.arrow h < Γ.arrows) ∧
