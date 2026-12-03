@@ -72,6 +72,7 @@ import Experiments.CaseTyped.ArrowQuotientUniversalInstances
 import Experiments.CaseTyped.ArrowQuotientUniversalCalibration
 import Experiments.CaseTyped.ArrowQuotientDistributive
 import Experiments.CaseTyped.ArrowQuotientDistributiveProofs
+import Experiments.CaseTyped.DirectWitnesses
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -156,6 +157,7 @@ import Experiments.CaseTyped.Naturals.PMCutsProofs
 import Experiments.CaseTyped.Naturals.PMCutsCalibration
 import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances
 import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration
+import Experiments.CaseTyped.Naturals.DirectWitnesses
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
