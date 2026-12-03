@@ -90,6 +90,7 @@ import Experiments.CaseTyped.ContextualCongruence
 import Experiments.CaseTyped.ContextualCongruenceProofs
 import Experiments.CaseTyped.ContextualCongruenceCalibration
 import Experiments.CaseTyped.ContextualCongruenceLaws
+import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

@@ -4465,8 +4465,15 @@ CaseTyped.starRelates_calGeneric	Experiments.CaseTyped.ContextualCongruenceCalib
 CaseTyped.starRelates_calGenericSplit_out	Experiments.CaseTyped.ContextualCongruenceCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.PerStarContextEquiv	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.interface	-	-	proved
 CaseTyped.RespectedInsideEquivC	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.interface	-	-	proved
+CaseTyped.SameHitting.symm	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.sequent	-	-	proved
 CaseTyped.contextEquiv_bracketings	Experiments.CaseTyped.ContextualCongruenceLaws	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280,7355264998	proved
 CaseTyped.contextEquiv_greatestCongruence	Experiments.CaseTyped.ContextualCongruenceLaws	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280,7355264998	proved
+CaseTyped.contextEquiv_of_maskedBranch	Experiments.CaseTyped.ContextualCongruenceLaws	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280,7355264998	proved
+CaseTyped.contextEquiv_of_maskedStar	Experiments.CaseTyped.ContextualCongruenceLaws	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280,7355264998	proved
+CaseTyped.pointCover_of_maskedStar	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.sequent	-	-	proved
+CaseTyped.calContainedBranch_masked	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	calibration	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280,7355264998	proved
+CaseTyped.perStarArrow_constSplit	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	support	S0.sequent	-	-	proved
+CaseTyped.starRelates_genericStar_iff	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CombProduct.hasReservedLeaf_iff_mem_reserveCylinders	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved

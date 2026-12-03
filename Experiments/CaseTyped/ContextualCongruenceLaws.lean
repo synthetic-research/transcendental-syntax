@@ -10,6 +10,7 @@ for the contextual congruence track (`CaseTyped.ContextualCongruence`, with its 
 `CaseTyped.ContextualCongruenceProofs`), in its items 7, 8 and 9. Everything here is derived from
 that track's theorems and the library's: no statement of the track's three modules changes, and no
 pole, observation or execution is defined.
+The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
 
 **What it proves.**
 - *One bundled theorem* (`contextEquiv_greatestCongruence`; the review's item 7): on the per-star
@@ -24,6 +25,11 @@ pole, observation or execution is defined.
 - *Associativity up to context equivalence* (`contextEquiv_bracketings`; item 7): any supplied
   selected executions of the two bracketings of three per-star arrows are context-equivalent, and
   have the same capped hitting function, with no `HMGU`.
+- *The masked-branch lemma* (`contextEquiv_of_maskedBranch`, from `contextEquiv_of_maskedStar` and
+  `pointCover_of_maskedStar`; item 8): a star each of whose pairs two distinct other stars relate
+  can be added to a per-star arrow, or removed from it, without leaving its context-equivalence
+  class; in particular a star whose relation lies inside those of two distinct other stars. T5,
+  a further copy of a repeated star, and the track's third fixture are instances.
 
 **Source contract.**
 - The review of #526 (review 6164129859), whose follow-ups these are.
@@ -35,6 +41,8 @@ pole, observation or execution is defined.
     result is summarized."
   - Item 7: "Also expose associativity up to ContextEquiv directly from pointCover_bracketings +
     contextEquiv_of_pointCover (no global HMGU for supplied bracketings)".
+  - Item 8: "Add a general masked-branch lemma (T relation contained in two distinct existing
+    stars)".
 - The brief of this step (porter C1B, wave 6 of #58's C3 programme), which fixes the order and
   the wording of the items.
 - The track's record on #58, the C1 note, 7355264998, l. 4: "what is the coarsest equivalence,
@@ -61,20 +69,31 @@ pole, observation or execution is defined.
   that the review names.
 - *Associativity* concludes `ContextEquiv` and `SameHitting` together: both follow from the two
   covers, and the second needs no `HMGU` either.
+- *A masked star* is stated pointwise: each pair that the star relates is related by two distinct
+  other stars, which may depend on the pair. The review's form, one pair of stars for all pairs,
+  is the corollary `contextEquiv_of_maskedBranch`. "Added or removed" is the two orientations of
+  the conclusion; the new star stands at an index where the arrow has none, as in T5.
 
 **Choice.** `PerStarContextEquiv` and `RespectedInsideEquivC` mention a selected composite, whose
 definition depends on `Classical.choice`, and `contextEquiv_greatestCongruence` uses it through
 `CaseTyped.ContextualCongruenceProofs`.
 So does `contextEquiv_bracketings`.
+`contextEquiv_of_maskedStar` and `contextEquiv_of_maskedBranch` use it through
+`contextEquiv_of_pointCover`; `SameHitting.symm` and `pointCover_of_maskedStar` use `propext` and
+`Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `contextEquiv_greatestCongruence` (G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved:
 `PerStarContextEquiv` and `RespectedInsideEquivC` (S0.interface).
 Generated, proved: `contextEquiv_bracketings` (G1.comp, given S0.* and S1.wire).
+Generated, proved: `contextEquiv_of_maskedStar` and `contextEquiv_of_maskedBranch` (G1.comp, given
+S0.* and S1.wire). Support, proved: `SameHitting.symm` and `pointCover_of_maskedStar`
+(S0.sequent).
 
 **Imports.** `CaseTyped.ContextualCongruenceProofs`, for the track's theorems; through it
 `CaseTyped.ContextualCongruence`, for the statements and definitions.
 No calibration module.
+`CaseTyped.ContextualCongruenceLawsCalibration` imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -221,5 +240,109 @@ theorem contextEquiv_bracketings (hx : κ x = some X) (ha : κ a = some A) (hb :
   exact ⟨contextEquiv_of_pointCover hx hc hpE hpE' c₁ c₂, sameHitting_of_pointCover c₁ c₂⟩
 
 end Associativity
+
+/-! ## A star inside two others
+
+The track's third fixture, `(R, R, T)` against `(R, R)` with `T` inside `R`, in general: a star
+that cannot be reached without reaching two other stars is not observable. -/
+
+section Masked
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {F F' : RawConstellation signature}
+
+/-- **Having the same capped hitting function is symmetric** (support; ledger S0.sequent): both
+clauses of `SameHitting` are equivalences. -/
+theorem SameHitting.symm (h : SameHitting κ a b F F') : SameHitting κ a b F' F :=
+  fun A B ha hb ΓP P ΓQ Q hP hQ =>
+    ⟨(h A B ha hb ΓP P ΓQ Q hP hQ).1.symm, (h A B ha hb ΓP P ΓQ Q hP hQ).2.symm⟩
+
+/-- **An arrow and the same arrow with a masked star cover each other** (support; ledger
+S0.sequent): let `F'` be `F` with the star `t` also at an index `n` where `F` has none, and let
+each pair that this star relates be related by two distinct stars of `F`, which may depend on the
+pair. Then `F'` covers `F`, by the same indices, and `F` covers `F'` (`PointCover`): a pair of the
+new star goes to one of its two stars of `F`, and to the other one when the second star of a pair
+of stars is the first. No typing and no shape is asked, and no choice is used. T5's proof is the
+case where the two stars are two copies of `t`. -/
+theorem pointCover_of_maskedStar {t : RawStar signature} {n : Nat} (hn : F n = none)
+    (hF' : ∀ m, F' m = if m = n then some t else F m)
+    (hmask : ∀ x z, StarRelates κ a b F' n x z →
+      ∃ k₁ k₂, k₁ ≠ k₂ ∧ StarRelates κ a b F k₁ x z ∧ StarRelates κ a b F k₂ x z) :
+    PointCover κ a b F F' ∧ PointCover κ a b F' F := by
+  have hFm : ∀ m, m ≠ n → F' m = F m := fun m hm => by
+    rw [hF' m]
+    exact ite_eq_right hm
+  have hne : ∀ {m : Nat} {x z : Term signature}, StarRelates κ a b F m x z → m ≠ n :=
+    fun {m x z} h e => by
+      obtain ⟨s', hs', -⟩ := h
+      rw [e, hn] at hs'
+      cases hs'
+  have img : ∀ {m : Nat} {x z : Term signature}, m ≠ n → StarRelates κ a b F' m x z →
+      StarRelates κ a b F m x z := fun hm h => (starRelates_congr (hFm _ hm) _ _).mp h
+  refine ⟨⟨fun m x z h => ⟨m, (starRelates_congr (hFm m (hne h)) x z).mpr h⟩,
+      fun m₁ m₂ x₁ z₁ x₂ z₂ hmm g₁ g₂ => ⟨m₁, m₂, hmm,
+        (starRelates_congr (hFm m₁ (hne g₁)) x₁ z₁).mpr g₁,
+        (starRelates_congr (hFm m₂ (hne g₂)) x₂ z₂).mpr g₂⟩⟩,
+    ⟨fun m x z h => ?_, fun m₁ m₂ x₁ z₁ x₂ z₂ hmm g₁ g₂ => ?_⟩⟩
+  · by_cases hm : m = n
+    · rw [hm] at h
+      obtain ⟨k₁, -, -, h₁, -⟩ := hmask x z h
+      exact ⟨k₁, h₁⟩
+    · exact ⟨m, img hm h⟩
+  · by_cases hm₁ : m₁ = n
+    · have hm₂ : m₂ ≠ n := fun e => hmm (hm₁.trans e.symm)
+      rw [hm₁] at g₁
+      obtain ⟨k₁, k₂, hkk, h₁, h₂⟩ := hmask x₁ z₁ g₁
+      by_cases hk : k₁ = m₂
+      · exact ⟨k₂, m₂, fun e => hkk (hk.trans e.symm), h₂, img hm₂ g₂⟩
+      · exact ⟨k₁, m₂, hk, h₁, img hm₂ g₂⟩
+    · by_cases hm₂ : m₂ = n
+      · rw [hm₂] at g₂
+        obtain ⟨k₁, k₂, hkk, h₁, h₂⟩ := hmask x₂ z₂ g₂
+        by_cases hk : k₁ = m₁
+        · exact ⟨m₁, k₂, fun e => hkk (hk.trans e), img hm₁ g₁, h₂⟩
+        · exact ⟨m₁, k₁, fun e => hk e.symm, img hm₁ g₁, h₁⟩
+      · exact ⟨m₁, m₂, hmm, img hm₁ g₁, img hm₂ g₂⟩
+
+/-- **A masked star can be added or removed** (generated; ledger G1.comp, given S0.* and S1.wire;
+the review of #526, item 8, in its pointwise form): let `F` and `F'` be per-star arrows `A → B`
+between generated types, `F'` being `F` with one more star, at an index where `F` has none, each
+of whose pairs two distinct stars of `F` relate. Then `F` and `F'` are context-equivalent, each
+way round, and have the same capped hitting function: they cover each other
+(`pointCover_of_maskedStar`, `contextEquiv_of_pointCover`, `sameHitting_of_pointCover`). The two
+orientations are "added" and "removed". For every selected execution of each side; no `HMGU`.
+The two arrows need not have the same guards (`SameGuards`), as the track's third fixture
+shows. -/
+theorem contextEquiv_of_maskedStar (ha : κ a = some A) (hb : κ b = some B)
+    (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') {t : RawStar signature} {n : Nat}
+    (hn : F n = none) (hFF' : ∀ m, F' m = if m = n then some t else F m)
+    (hmask : ∀ x z, StarRelates κ a b F' n x z →
+      ∃ k₁ k₂, k₁ ≠ k₂ ∧ StarRelates κ a b F k₁ x z ∧ StarRelates κ a b F k₂ x z) :
+    ContextEquiv κ a b F F' ∧ ContextEquiv κ a b F' F ∧ SameHitting κ a b F F' := by
+  obtain ⟨c₁, c₂⟩ := pointCover_of_maskedStar hn hFF' hmask
+  exact ⟨contextEquiv_of_pointCover ha hb hF hF' c₁ c₂,
+    contextEquiv_of_pointCover ha hb hF' hF c₂ c₁, sameHitting_of_pointCover c₁ c₂⟩
+
+/-- **The masked-branch lemma** (generated; ledger G1.comp, given S0.* and S1.wire; the review of
+#526, item 8: "Add a general masked-branch lemma (T relation contained in two distinct existing
+stars)"): let `F` and `F'` be per-star arrows `A → B` between generated types, `F'` being `F`
+with one more star `T`, at an index where `F` has none, whose relation lies inside the relations
+of two distinct stars `k₁` and `k₂` of `F`. Then `F` and `F'` are context-equivalent, each way
+round, and have the same capped hitting function (`contextEquiv_of_maskedStar`, with the same two
+stars for every pair). The track's third fixture is the instance `T = [+i(l), −o(⋆)]` inside two
+generic stars (`calContainedBranch_masked`, in the calibration module), and T5 the instance where
+`T` is a third copy of a star that occurs twice. For every selected execution of each side; no
+`HMGU`. -/
+theorem contextEquiv_of_maskedBranch (ha : κ a = some A) (hb : κ b = some B)
+    (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') {t : RawStar signature}
+    {n k₁ k₂ : Nat} (hn : F n = none) (hFF' : ∀ m, F' m = if m = n then some t else F m)
+    (hkk : k₁ ≠ k₂)
+    (hsub : ∀ x z, StarRelates κ a b F' n x z →
+      StarRelates κ a b F k₁ x z ∧ StarRelates κ a b F k₂ x z) :
+    ContextEquiv κ a b F F' ∧ ContextEquiv κ a b F' F ∧ SameHitting κ a b F F' :=
+  contextEquiv_of_maskedStar ha hb hF hF' hn hFF' fun x z h =>
+    ⟨k₁, k₂, hkk, (hsub x z h).1, (hsub x z h).2⟩
+
+end Masked
 
 end TranscendentalSyntax.MLL.CaseTyped

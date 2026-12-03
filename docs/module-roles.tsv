@@ -508,6 +508,7 @@ Experiments.CaseTyped.ContextualCongruence	X
 Experiments.CaseTyped.ContextualCongruenceProofs	X
 Experiments.CaseTyped.ContextualCongruenceCalibration	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
+Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
