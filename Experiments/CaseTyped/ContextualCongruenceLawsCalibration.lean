@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.ContextualCongruenceLaws
+import Experiments.CaseTyped.ContextProbe
 
 /-!
 # R_c⁺: the contextual congruence of per-star arrows, the laws' calibration
@@ -43,33 +44,50 @@ Nothing imports this module.
   other, so covering does not give this equivalence. **The brief of this step asks to state that
   neither covers the other; that is false in one direction**, and the theorem states what holds.
   Both have ill-shaped splits.
+- *The class counts on the generic star twice and three times*
+  (`calRepeatedGeneric_classCounts`, `calRepeatedGeneric_flatClassCounts`,
+  `calRepeatedGeneric_flatIdentity`; item 9). `(R, R)` and `(R, R, R)` at `2 → 1` are
+  context-equivalent (T5). #502's anchored class count is `2` against `3` at every value of `2`,
+  and #514's flat anchored class count is `2` against `3` at every pair of every case-defined
+  context: both separate them. The shadow count against a point is one for both, each fails
+  every test, and `ContextOK` holds of neither: none of these separates them.
 
 **Source contract.**
-- The review of #526 (review 6164129859), quoted in each docstring. Item 8: "Add a general
-  masked-branch lemma (T relation contained in two distinct existing stars), and explicit unit
-  0/1/2 and nonempty incompatible selected-join calibration if desired."
-  Item 2: "Recommend explicit diagonal-vs-antidiagonal and different-sort disagreement
-  calibration later; avoid claiming a unique syntactic normal form or a general syntactic MGU."
-  Item 9: "The product-context note 7357204609 supplies an abstract-model candidate F={x→x,l→r},
-  F'={l→l,l→r,r→r}: same rectangle hits, different diagonal hits. Formalize SameHitting and a
-  separating paired context once per-star pairing … is proved. Do NOT assert general pairing
-  congruence, arbitrary joint-pattern closure or exact class counts from C1."
+- The review of #526 (review 6164129859), quoted in each docstring.
+  - Item 8: "Add a general masked-branch lemma (T relation contained in two distinct existing
+    stars), and explicit unit 0/1/2 and nonempty incompatible selected-join calibration if
+    desired."
+  - Item 2: "Recommend explicit diagonal-vs-antidiagonal and different-sort disagreement
+    calibration later; avoid claiming a unique syntactic normal form or a general syntactic
+    MGU."
+  - Item 9: "The product-context note 7357204609 supplies an abstract-model candidate
+    F={x→x,l→r}, F'={l→l,l→r,r→r}: same rectangle hits, different diagonal hits. Formalize
+    SameHitting and a separating paired context once per-star pairing … is proved. Do NOT assert
+    general pairing congruence, arbitrary joint-pattern closure or exact class counts from C1."
+  - Item 9: "Prove independence/scope of these premises and compare to the finer class-count
+    observers."
 - The brief of this step (porter C1B, wave 6 of #58's C3 programme): the fixtures and their
   wording.
 - The product-context note, #58 record 7357204609, ll. 25–29: "A smallest separated pair. `F`:
   the identity star `x ↦ x`, with the star `l ↦ r`. `F′`: the three stars `l ↦ l`, `l ↦ r` and
   `r ↦ r`. Both are ill-split, and every context by composition gives one verdict on both."
+- The C1 note, #58 record 7355264998, l. 18: "The observation: the pole alone … The class counts
+  of #502 and #514 are finer observations, and stay outside." HD4b and HD4c, #58 record
+  7327782545, ll. 13 and 21, for the two counts (`CaseTyped.AnchoredProbes`,
+  `CaseTyped.ContextProbe`).
 - The statement of the track's third fixture, `Fixtures.fixtureContainedBranch`
   (`CaseTyped.ContextualCongruence`).
 
 **What is not claimed.**
 - Anything beyond these instances. No identity type, quotient type, higher structure or category,
   and nothing about univalence.
-- Anything with pairing in the contexts.
-  The note separates `F` from `F′` by a context with a pairing; only the rectangle side is here,
-  and no pairing congruence or closure of joint patterns is asserted.
+- Anything with pairing in the contexts. The note separates `F` from `F′` by a context with a
+  pairing; only the rectangle side is here, and no pairing congruence or closure of joint
+  patterns is asserted.
 - A normal form of anti-unifiers, or a most general unifier: the T1 fixtures compare instance
   sets, and name the term that `antiUnify` computes without calling it the only one.
+- That a class count is a test of the pole, or part of context equivalence: the counts are
+  compared with it, and enter no definition. No count is derived from the track's theorems.
 - A new pole, observation or execution; no existing statement changes.
 
 **Choices made here.**
@@ -80,53 +98,55 @@ Nothing imports this module.
 - *The unit arrows* are the empty constellation, `oneStarArrow ⋆ ⋆` and
   `groundSplit [⋆, ⋆] fun _ => ⋆`; "none, one, several" is read at the window `(⋆, ⋆)`, as
   `unit_arrow_cases` states it.
-- *The incompatible join* is the smallest: one closed star on each side, `l` against `r` at `2`.
-  Its existence clause needs no `HMGU`, through H3c's class count for closed tables.
-- *The two sorts* of the third T1 fixture are `1 + 2` and `1 + (1 + 2)`, the smallest pair that
-  shares two values with different heads: `inl ⋆` and `inr (inl ⋆)`.
+- *The incompatible join* is small: one closed star on each side, `l` against `r` at `2`. Its
+  existence clause needs no `HMGU`, through H3c's class count for closed tables.
+- *The two sorts* of the third T1 fixture are `1 + 2` and `1 + (1 + 2)`, two distinct types that
+  share two values with different heads, `inl ⋆` and `inr (inl ⋆)`.
 - *"The least typed pattern"* is read as: an anti-unifier (`IsAntiUnifier`), and what every
   anti-unifier's instances are.
 - *The pair's constellations* are tables (`rowTable`), since `F′` gives the guard `l` two
   outputs. `F`'s identity star has the variable `X`.
 - *"Neither covers the other"* is replaced by what holds: one cover, and not the other.
 - *Existence* in the pair's fixture is stated for left and for right contexts.
+- *The flat count* is stated for every case-defined context and every relocations of a
+  composite; the identity is the instance that shows the statement is not vacuous.
 
-**Choice.** `calContainedBranch_masked` uses `Classical.choice`, through
-`contextEquiv_of_maskedBranch`; `starRelates_genericStar_iff` and `perStarArrow_constSplit` use
-`propext` and `Quot.sound` at most.
-`calUnit_none`, `calUnit_one`, `calUnit_two` and `calUnit_not_equivC` use it, through D1-a and
-IC6 (a member is R_c-shaped and has a star) and `unit_arrow_cases`; `calIncompatibleJoin` through
-the selected execution. `calUnit_shadowCount`, the three T1 fixtures and their support
-(`closedSorted_ctxVW`, `instanceSet_pairVV_iff`, `instanceSet_pairVW_iff`,
-`instanceSet_pairVars_mix`, `antiUnify_pairVars_mix`), `perStarArrow_unitTwice` and
-`admitsInput_unit_of_occurs` use none.
-`calIdentityLR_threePoints` uses it, through T6 and existence; `calIdentityLR_sameHitting`,
-`calIdentityLR_pointCover` and the four lemmas on the pair's stars use none.
+**Choice.** Ten of the 35 public declarations use `Classical.choice`: `calContainedBranch_masked`,
+through `contextEquiv_of_maskedBranch`; `calUnit_none`, `calUnit_one`, `calUnit_two` and
+`calUnit_not_equivC`, through D1-a and IC6 (a member is R_c-shaped and has a star) and
+`unit_arrow_cases`; `calIncompatibleJoin`, through the selected execution;
+`calIdentityLR_threePoints`, through T6 and existence; and the three theorems on the generic
+star, through T5 and the flat probe. The other 25 use `propext` and `Quot.sound` at most:
+`calUnit_shadowCount`, the three T1 fixtures, `calIdentityLR_sameHitting`,
+`calIdentityLR_pointCover`, the data and every support lemma.
 
-**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing.
-Calibration, proved: `calContainedBranch_masked` (G1.comp, given S0.* and S1.wire). Support,
-proved: `starRelates_genericStar_iff` and `perStarArrow_constSplit` (S0.sequent).
-Calibration, proved: the five theorems on the unit arrows (G1.eqc, given S0.*);
-`calIncompatibleJoin` (G1.comp, given S0.* and S1.wire); the three T1 fixtures (G1.rel, given
-S0.*), with their data `calWide` and `calWider` (S0.sorts). Support, proved:
-`perStarArrow_unitTwice` and `admitsInput_unit_of_occurs` (S0.sequent); `closedSorted_ctxVW`,
-`instanceSet_pairVV_iff`, `instanceSet_pairVW_iff`, `instanceSet_pairVars_mix` and
-`antiUnify_pairVars_mix` (S0.pres).
-Calibration, proved: `calIdentityLR_sameHitting` and `calIdentityLR_pointCover` (G1.comp, given
-S0.*) and `calIdentityLR_threePoints` (G1.comp, given S0.*, S1.wire and L.hMGU), with their data
-`calIdentityLR` and `calThreePoints` (G1.comp). Support, proved: the four lemmas on the pair's
-stars (S0.sequent).
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing. Calibration,
+proved: `calContainedBranch_masked` and `calIncompatibleJoin` (G1.comp, given S0.* and S1.wire);
+the five theorems on the unit arrows (G1.eqc, given S0.*); the three T1 fixtures (G1.rel, given
+S0.*), with their data `calWide` and `calWider` (S0.sorts); `calIdentityLR_sameHitting` and
+`calIdentityLR_pointCover` (G1.comp, given S0.*) and `calIdentityLR_threePoints` (G1.comp, given
+S0.*, S1.wire and L.hMGU), with their data `calIdentityLR` and `calThreePoints` (G1.comp);
+`calRepeatedGeneric_classCounts`, `calRepeatedGeneric_flatClassCounts` and
+`calRepeatedGeneric_flatIdentity` (G1.rel, given S0.* and S1.wire). Support, proved:
+`starRelates_genericStar_iff`, `perStarArrow_constSplit`, `perStarArrow_unitTwice`,
+`admitsInput_unit_of_occurs`, `admitsInput_genericSplit_iff` and the four lemmas on the pair's
+stars (S0.sequent); `closedSorted_ctxVW`, `instanceSet_pairVV_iff`, `instanceSet_pairVW_iff`,
+`instanceSet_pairVars_mix` and `antiUnify_pairVars_mix` (S0.pres);
+`anchoredClassCount_genericSplit` (S0.psh).
 
 **Imports.** `CaseTyped.ContextualCongruenceLaws`, for the masked-branch lemma and the track's
 follow-ups; through it `CaseTyped.ContextualCongruenceProofs` (`perStarArrow_groundSplit`,
-`starRelates_groundSplit_iff`, `StarRelates.isValue`) and `CaseTyped.Exactness`
-(`inT_genericPoint`, `genericCtx`).
-Through it also `CaseTyped.PointBiorthogonals` (`Fixtures.pairVV`, `Fixtures.pairVW`,
-`Fixtures.ctxVW`, `Fixtures.twoTwo`, `pairTerm_inj`), `CaseTyped.CutDischarge` (`ClosedRows`,
-`TableCompatible`, `cutTableClassesComplete_holds`, `isSelectedExecution_iff_eq_empty`),
-`CaseTyped.AnchoredProbes` (`shadowClassCount_probe_one`) and `CaseTyped.Members`
-(`rcShaped_of_arrowSequent`).
-It is a calibration module: it imports no other calibration module, and no module imports it.
+`starRelates_groundSplit_iff`, `StarRelates.isValue`, `unit_arrow_cases`, T1, T5 and T6),
+`CaseTyped.Exactness` (`inT_genericPoint`, `genericCtx`, `isValue_sum_inv`),
+`CaseTyped.PointBiorthogonals` (`Fixtures.pairVV`, `Fixtures.pairVW`, `Fixtures.ctxVW`,
+`Fixtures.twoTwo`, `pairTerm_inj`), `CaseTyped.CutDischarge` (`ClosedRows`, `TableCompatible`,
+`cutTableClassesComplete_holds`, `isSelectedExecution_iff_eq_empty`), `CaseTyped.AnchoredProbes`
+(`shadowClassCount_probe_one`, `anchoredInputProbe_count`), `CaseTyped.Members`
+(`rcShaped_of_arrowSequent`) and `CaseTyped.Composition` (`caseArrow_idArrow`,
+`arrowRel_idArrow`). `CaseTyped.ContextProbe`, for the flat anchored class count
+(`FlatAnchoredClassCount`, `flatAnchoredClassCount_iff_anchoredClassCount`,
+`contextOK_iff_flatAnchoredClassCount`). It is a calibration module: it imports no other
+calibration module, and no module imports it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -1170,5 +1190,215 @@ theorem calIdentityLR_threePoints (ha : κ a = some Fixtures.two) (hb : κ b = s
       exists_selected_perStar hMGU ha hb hc hF' hh⟩⟩
 
 end RectanglePair
+
+/-! ## The class counts, on the generic star twice and three times
+
+The track's second fixture, which context equivalence identifies (T5), under the finer observers
+that the track keeps outside the pole: #502's anchored class count and #514's flat anchored class
+count. They count the stars; the pole's shadow count and `ContextOK` do not tell two from three. -/
+
+section ClassCounts
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {g a b : Nat}
+  {G A B : CaseSort genSignature.Base} {dom : List (Term signature)} {d : Term signature}
+
+/-- **Every star of a split of generic stars admits every value** (support; ledger S0.sequent):
+for a split all of whose guards are the variable `X`, with one closed output, and a value `x` of
+the input sort, the stars that admit `x` are all its stars (`starRelates_genericStar_iff`). -/
+theorem admitsInput_genericSplit_iff (ha : κ a = some A) (hb : κ b = some B)
+    (hdom : ∀ c ∈ dom, c = X) (hd : IsValue genSignature B d) {x : Term signature}
+    (hx : IsValue genSignature A x) (k : Nat) :
+    AdmitsInput genSignature (arrowLocation κ a b) (rootSite 0) (groundSplit dom fun _ => d) x k ↔
+      k < dom.length := by
+  constructor
+  · rintro ⟨s, -, -, -, hs, -⟩
+    exact occurs_groundSplit.mp (by unfold Occurs; rw [hs]; rfl)
+  · intro hk
+    have hX : dom[k]? = some X := by
+      rw [List.getElem?_eq_getElem hk]
+      exact congrArg some (hdom _ (List.getElem_mem hk))
+    exact ((starRelates_genericStar_iff ha hb (u := fun _ => d) hX hd x d).mpr
+      ⟨hx, rfl⟩).admitsInput arrowShape_groundSplit
+
+/-- **The anchored classes of a split of generic stars are as many as its stars** (support;
+ledger S0.psh; HD4b, #58 record 7327782545, l. 13: "A_M(x) ≅ K_M(x)"): for a split all of whose
+guards are the variable `X`, with one closed output, at a value `x` of the input sort, and a list
+`ks` of its stars' indices, each once, the anchored diagram classes of the split against
+`[−i(x)]` number `n` iff `n` is the length of `ks` (`anchoredInputProbe_count`,
+`admitsInput_genericSplit_iff`). No choice. -/
+theorem anchoredClassCount_genericSplit (ha : κ a = some A) (hb : κ b = some B)
+    (hdom : ∀ c ∈ dom, c = X) (hd : IsValue genSignature B d) {x : Term signature}
+    (hx : IsValue genSignature A x) {ks : List Nat} (hks : ks.Nodup)
+    (hmem : ∀ k, k ∈ ks ↔ k < dom.length) (n : Nat) :
+    AnchoredClassCount (arrowLocation κ a b) (rootSite 0) (groundSplit dom fun _ => d) x n ↔
+      n = ks.length := by
+  have hE := perStarArrow_constSplit (κ := κ) ha hb (fun c hc => .inl (hdom c hc)) hd
+  exact anchoredInputProbe_count SortOracle.gen rootSite_zero_ne_one
+    ⟨arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩ hE.shape hE.typed
+    hx hks (fun k => (hmem k).trans (admitsInput_genericSplit_iff ha hb hdom hd hx k).symm) n
+
+private theorem mem_threeGeneric : ∀ c ∈ [X, X, X], c = X := fun c hc => by
+  rcases List.mem_cons.mp hc with h | h
+  · exact h
+  · exact mem_twoGeneric c h
+
+/-- **The generic star twice against three times: what each observer gives** (calibration; ledger
+G1.rel, given S0.* and S1.wire; the review of #526, item 9: "compare to the finer class-count
+observers"; the C1 note, #58 record 7355264998, l. 18: "The class counts of #502 and #514 are
+finer observations, and stay outside"): at `2 → 1`, for `(R, R)` and `(R, R, R)`, `R` the generic
+star `[+i(w), −o(⋆)]`.
+- *The pole in contexts identifies them*: they are context-equivalent (T5,
+  `contextRepeatedStar_holds`), for every selected execution of each side.
+- *The anchored class count separates them*: at every value `x` of `2`, the anchored diagram
+  classes against `[−i(x)]` number `2` for the first and `3` for the second
+  (`anchoredClassCount_genericSplit`): one class for each star.
+- *The shadow count does not*: against the same point each has exactly one shadow class.
+- *The pole does not*: each fails every test, by the universe's split condition
+  (`overlap_rejected_by_universe`).
+
+So the class count observes the multiplicity that context equivalence does not. It is a
+comparison: the class count enters no definition of the track, and it is not a test of the pole.
+That composites exist is `contextCompositesExist_holds`. -/
+theorem calRepeatedGeneric_classCounts (ha : κ a = some Fixtures.two) (hb : κ b = some .one) :
+    ContextEquiv κ a b (groundSplit [X, X] fun _ => unitTerm)
+        (groundSplit [X, X, X] fun _ => unitTerm) ∧
+      ∀ x, IsValue genSignature Fixtures.two x →
+        (∀ n, AnchoredClassCount (arrowLocation κ a b) (rootSite 0)
+          (groundSplit [X, X] fun _ => unitTerm) x n ↔ n = 2) ∧
+        (∀ n, AnchoredClassCount (arrowLocation κ a b) (rootSite 0)
+          (groundSplit [X, X, X] fun _ => unitTerm) x n ↔ n = 3) ∧
+        ShadowClassCount (arrowLocation κ a b) (groundSplit [X, X] fun _ => unitTerm)
+          (point (rootSite 0) x) 1 ∧
+        ShadowClassCount (arrowLocation κ a b) (groundSplit [X, X, X] fun _ => unitTerm)
+          (point (rootSite 0) x) 1 ∧
+        (∀ T, ¬ PSh (arrowLocation κ a b) (groundSplit [X, X] fun _ => unitTerm) T) ∧
+        ∀ T, ¬ PSh (arrowLocation κ a b) (groundSplit [X, X, X] fun _ => unitTerm) T := by
+  have hv : IsValue genSignature .one unitTerm := InTWith.unit
+  have h2 : PerStarArrow κ a b (groundSplit [X, X] fun _ => unitTerm) :=
+    perStarArrow_constSplit ha hb (fun c hc => .inl (mem_twoGeneric c hc)) hv
+  have h3 : PerStarArrow κ a b (groundSplit [X, X, X] fun _ => unitTerm) :=
+    perStarArrow_constSplit ha hb (fun c hc => .inl (mem_threeGeneric c hc)) hv
+  have hT5 := contextRepeatedStar_holds κ a b Fixtures.two .one ha hb
+    (groundSplit [X, X] fun _ => unitTerm) (groundSplit [X, X, X] fun _ => unitTerm)
+    (groundStar X unitTerm) 0 1 2 h2 (by decide) rfl rfl rfl fun m => by
+      match m with
+      | 0 => rfl
+      | 1 => rfl
+      | 2 => rfl
+      | m + 3 => rfl
+  refine ⟨hT5.2, fun x hx => ?_⟩
+  have r2 : ∀ k, [X, X][k]? = some X →
+      StarRelates κ a b (groundSplit [X, X] fun _ => unitTerm) k x unitTerm := fun k hk =>
+    (starRelates_genericStar_iff ha hb (u := fun _ => unitTerm) hk hv x unitTerm).mpr ⟨hx, rfl⟩
+  have r3 : ∀ k, [X, X, X][k]? = some X →
+      StarRelates κ a b (groundSplit [X, X, X] fun _ => unitTerm) k x unitTerm := fun k hk =>
+    (starRelates_genericStar_iff ha hb (u := fun _ => unitTerm) hk hv x unitTerm).mpr ⟨hx, rfl⟩
+  obtain ⟨-, s2, -, f2⟩ := overlap_rejected_by_universe ha hb h2 (by decide : (0 : Nat) ≠ 1)
+    (r2 0 rfl) (r2 1 rfl)
+  obtain ⟨-, s3, -, f3⟩ := overlap_rejected_by_universe ha hb h3 (by decide : (0 : Nat) ≠ 1)
+    (r3 0 rfl) (r3 1 rfl)
+  refine ⟨fun n => anchoredClassCount_genericSplit ha hb mem_twoGeneric hv hx (ks := [0, 1])
+      (by decide) (fun k => ?_) n,
+    fun n => anchoredClassCount_genericSplit ha hb mem_threeGeneric hv hx (ks := [0, 1, 2])
+      (by decide) (fun k => ?_) n, s2, s3, f2, f3⟩
+  · show k ∈ [0, 1] ↔ k < 2
+    constructor
+    · intro h
+      rcases List.mem_cons.mp h with rfl | h
+      · decide
+      · rw [List.mem_singleton.mp h]
+        decide
+    · intro h
+      match k, h with
+      | 0, _ => exact List.mem_cons_self
+      | 1, _ => exact List.mem_cons_of_mem _ List.mem_cons_self
+  · show k ∈ [0, 1, 2] ↔ k < 3
+    constructor
+    · intro h
+      rcases List.mem_cons.mp h with rfl | h
+      · decide
+      · rcases List.mem_cons.mp h with rfl | h
+        · decide
+        · rw [List.mem_singleton.mp h]
+          decide
+    · intro h
+      match k, h with
+      | 0, _ => exact List.mem_cons_self
+      | 1, _ => exact List.mem_cons_of_mem _ List.mem_cons_self
+      | 2, _ => exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)
+
+/-- **The flat anchored count through a case-defined context, on the generic star twice and three
+times** (calibration; ledger G1.rel, given S0.* and S1.wire; the review of #526, item 9: "compare
+to the finer class-count observers"; HD4c, #58 record 7327782545, l. 21: "count is exactly
+|K_M(p(γ))|"): for a case-defined `p : Γ → 2`, any relocations of a composite, and `(R, R)` and
+`(R, R, R)` at `2 → 1`,
+- at every pair `(γ, y)` of `R_p`, the complete paths of #514's flat probe at `γ` form `n`
+  classes iff `n = 2` for the first and iff `n = 3` for the second
+  (`flatAnchoredClassCount_iff_anchoredClassCount`, `calRepeatedGeneric_classCounts`): the count
+  separates them in every such context;
+- `ContextOK p` holds of neither (`contextOK_iff_flatAnchoredClassCount`): it asks one class at
+  every closed input, and `p` is total. So the verdict "exactly one" does not separate them
+  either; the count does.
+
+The flat count is an observation of one diagram of the cut union with a point, before any
+execution. It is compared with context equivalence here, and is no part of it. That a
+case-defined `p` exists is `calRepeatedGeneric_flatIdentity`. -/
+theorem calRepeatedGeneric_flatClassCounts (hg : κ g = some G) (ha : κ a = some Fixtures.two)
+    (hb : κ b = some .one) {ρ₀ ρ₁ : SiteRelocation} (hρ : CompositeRelocations ρ₀ ρ₁)
+    {p : RawConstellation signature} (hp : CaseArrow κ g a p) :
+    (∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1) p γ y → ∀ n,
+      (FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p
+        (groundSplit [X, X] fun _ => unitTerm) γ n ↔ n = 2) ∧
+      (FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p
+        (groundSplit [X, X, X] fun _ => unitTerm) γ n ↔ n = 3)) ∧
+    ¬ ContextOK κ g a b p (groundSplit [X, X] fun _ => unitTerm) ∧
+    ¬ ContextOK κ g a b p (groundSplit [X, X, X] fun _ => unitTerm) := by
+  have hv : IsValue genSignature .one unitTerm := InTWith.unit
+  have h2 : PerStarArrow κ a b (groundSplit [X, X] fun _ => unitTerm) :=
+    perStarArrow_constSplit ha hb (fun c hc => .inl (mem_twoGeneric c hc)) hv
+  have h3 : PerStarArrow κ a b (groundSplit [X, X, X] fun _ => unitTerm) :=
+    perStarArrow_constSplit ha hb (fun c hc => .inl (mem_threeGeneric c hc)) hv
+  have hcount : ∀ γ y, ArrowRel genSignature (arrowLocation κ g a) (rootSite 0) (rootSite 1)
+      p γ y → ∀ n,
+      (FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p
+        (groundSplit [X, X] fun _ => unitTerm) γ n ↔ n = 2) ∧
+      (FlatAnchoredClassCount (arrowLocation κ g b) a ρ₀ ρ₁ p
+        (groundSplit [X, X, X] fun _ => unitTerm) γ n ↔ n = 3) := by
+    intro γ y hpy n
+    have hy := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans hg)
+      (arrowLocation_sortAt_output.trans ha) hpy).2
+    obtain ⟨c2, c3, -⟩ := (calRepeatedGeneric_classCounts (κ := κ) ha hb).2 y hy
+    exact ⟨(flatAnchoredClassCount_iff_anchoredClassCount hg ha hb hρ hp h2 hpy n).trans (c2 n),
+      (flatAnchoredClassCount_iff_anchoredClassCount hg ha hb hρ hp h3 hpy n).trans (c3 n)⟩
+  -- `p` is total, so its relation has a pair
+  have hrc := hp.1.toRcShaped
+  obtain ⟨y, hpy⟩ := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped hg ha hrc)).mp
+    ((arrowSequent_iff_exhaustiveAt hg ha hrc).mp hp.2) (genValue G) (isValue_genValue G)
+  refine ⟨hcount, fun hok => ?_, fun hok => ?_⟩
+  · have h1 := (contextOK_iff_flatAnchoredClassCount hg ha hb hρ hp h2).mp hok (genValue G)
+      (isValue_genValue G)
+    exact absurd ((hcount _ y hpy 1).1.mp h1) (by decide)
+  · have h1 := (contextOK_iff_flatAnchoredClassCount hg ha hb hρ hp h3).mp hok (genValue G)
+      (isValue_genValue G)
+    exact absurd ((hcount _ y hpy 1).2.mp h1) (by decide)
+
+/-- **The flat count through the identity** (calibration; ledger G1.rel, given S0.* and S1.wire):
+the identity `[+i(x), −o(x)]` is a case-defined arrow `2 → 2` (`caseArrow_idArrow`), so
+`calRepeatedGeneric_flatClassCounts` has an instance; through it, at every value `γ` of `2`, the
+complete paths of the flat probe form `n` classes iff `n = 2` for `(R, R)` and iff `n = 3` for
+`(R, R, R)`. -/
+theorem calRepeatedGeneric_flatIdentity (ha : κ a = some Fixtures.two) (hb : κ b = some .one)
+    {ρ₀ ρ₁ : SiteRelocation} (hρ : CompositeRelocations ρ₀ ρ₁) {γ : Term signature}
+    (hγ : IsValue genSignature Fixtures.two γ) (n : Nat) :
+    CaseArrow κ a a Fixtures.idArrow ∧
+      (FlatAnchoredClassCount (arrowLocation κ a b) a ρ₀ ρ₁ Fixtures.idArrow
+        (groundSplit [X, X] fun _ => unitTerm) γ n ↔ n = 2) ∧
+      (FlatAnchoredClassCount (arrowLocation κ a b) a ρ₀ ρ₁ Fixtures.idArrow
+        (groundSplit [X, X, X] fun _ => unitTerm) γ n ↔ n = 3) :=
+  ⟨caseArrow_idArrow ha,
+    (calRepeatedGeneric_flatClassCounts ha ha hb hρ (caseArrow_idArrow ha)).1 γ γ
+      ((arrowRel_idArrow ha).mpr ⟨rfl, hγ⟩) n⟩
+
+end ClassCounts
 
 end TranscendentalSyntax.MLL.CaseTyped

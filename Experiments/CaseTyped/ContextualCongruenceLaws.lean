@@ -9,8 +9,8 @@ reconstruction in the main library. This module holds the follow-ups that the re
 for the contextual congruence track (`CaseTyped.ContextualCongruence`, with its proofs in
 `CaseTyped.ContextualCongruenceProofs`), in its items 7, 8 and 9. Everything here is derived from
 that track's theorems and the library's: no statement of the track's three modules changes, and no
-pole, observation or execution is defined.
-The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
+pole, observation or execution is defined. The calibrations are in
+`CaseTyped.ContextualCongruenceLawsCalibration`.
 
 **What it proves.**
 - *One bundled theorem* (`contextEquiv_greatestCongruence`; the review's item 7): on the per-star
@@ -40,6 +40,85 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
   `starRelates_rowTable_value_iff`): H3c's `rowTable`, with rows that are typed patterns, is a
   per-star arrow whose stars' relations are read row by row. Unlike `groundSplit`, a table may
   give one guard two outputs, which the pair of the product-context note needs.
+- *What each clause of the pole does* (`overlap_rejected_by_universe`,
+  `not_equivC_empty_of_not_splitsWellShaped`; item 9). `P_sh` is two clauses: the pair is in the
+  universe, and its diagrams form one shadow class. A per-star arrow two of whose stars relate one
+  input has exactly one shadow class against the point of that input, as an arrow with one star
+  there has, and fails that test, and every other, by the universe clause alone: H3_c's split
+  condition. So the pole's "several" is the universe's, and its shadow count does not tell one
+  star from two. And the empty constellation is not `≃_c` to such an arrow, which the
+  product-context note leaves without a theorem.
+- *Soundness of the hitting function, before the pole reads it*
+  (`sameHitsAtPoints_of_sameHitting`; item 9): two per-star arrows with the same capped hitting
+  function hit alike the windows of pairs and of inputs (`SameHitsAtPoints`), and so do their
+  selected composites in every left, right and two-sided context. The statement names no test, no
+  `P_sh` and no `≃_c`; T6 is this theorem followed by `equivC_of_sameHitsAt_points`.
+- *Ordinary execution where no factor is empty* (`keyedJoin_of_composite`; item 9): with a star in
+  each factor, an ordinary composite of per-star arrows is a per-star arrow and a keyed join, with
+  no selection.
+
+**What the track uses of the split condition, of D1-b and of the selection** (the review's item 9:
+"the 0/1/many distinction in C1 is driven by supplied H3c split condition and selected cut, not
+newly derived identity or multiplicity from the shadow pole alone. Prove independence/scope of
+these premises"). Read off the proof terms of the built modules: a declaration *uses* a fact when
+its proof names it, and *rests on* it when it reaches it through other declarations of the
+track's modules. `CaseTyped.ContextualCongruenceProofs` has 131 public declarations.
+- *The split condition*, H3_c (i), enters through HD4a's `not_psh_of_not_splitsWellShaped` and
+  `equivC_of_not_splitsWellShaped` only. Four lemmas of that module use them:
+  `equivC_of_poleView` (two arrows with ill-shaped splits are `≃_c`, their relations not being
+  compared), `guardSeparatedAt_of_covers` (T3's second composite fails every test),
+  `not_equivC_of_rcShaped_of_not_splitsWellShaped` and `sameHitsAt_unit_of_equivC` (the pole
+  tells "several" from "one" and from "none"). Seventeen more rest on them: through
+  `equivC_of_poleView`, the lemmas whose conclusion is `≃_c` or a context equivalence
+  (`equivC_of_pointCover`, `equivC_of_sameHitsAt_points`, `contextEquiv_of_pointCover`,
+  `equivC_selected_right_of_pointCover`, `contextEquiv_of_sameRel_sameGuards`,
+  `contextEquiv_refl`, T2, T4, T5, T6 and T8, `contextEquiv_iff_sameHitting`,
+  `contextEquiv_selected_left`, `contextEquiv_selected_right`, `contextEquiv_selected`); and T3
+  and T7, through the second and the fourth. So do the three fixtures. The other 110
+  declarations do not: T1 with its support, the keyed join (`keyedJoin_of_selected`), covering
+  and its composition (`pointCover_composite`, `pointCover_bracketings`,
+  `sameHitting_of_pointCover`), existence, the counting step and the windows,
+  `hits_between_oneStars`, `unit_arrow_cases`, `psh_empty_point`, `contextEquiv_symm`,
+  `contextEquiv_trans` and `contextEquiv_of_respected`. Four of these derive that a split is
+  ill-shaped and conclude nothing of the pole from it (`not_splitsWellShaped_of_starRelates`,
+  `splitsWellShaped_iff_admitsInput_apart`, `guardSeparation_core`, `unit_arrow_cases`).
+- *D1-b* (`equivC_iff_arrowRel`), where the count of shadow classes enters: `equivC_of_poleView`
+  uses it for two R_c-shaped arrows, and `contextCharacterisationShaped_holds` (T4) for `SameRel`
+  from `≃_c`. Fourteen lemmas rest on it, the seventeen above without T3, T7 and T4, and two of
+  the fixtures. D-1 (`psh_graphProbe_iff`) is used once, by
+  `not_equivC_of_rcShaped_of_not_splitsWellShaped`, on which T4 rests.
+- *Where each theorem meets the pole.* Each soundness proof is a statement about the stars'
+  relations, which names no test, followed by one reading by the pole. T2, T5 and T8, and the
+  masked-branch lemmas here: mutual covering, kept by composition (`pointCover_composite`), then
+  `equivC_of_pointCover`. T6: `sameHitsAtPoints_of_sameHitting`, then
+  `equivC_of_sameHitsAt_points`. Both readings are `equivC_of_poleView`, whose three cases take
+  nothing (both empty), the split condition alone (both ill-split) and D1-b (both R_c-shaped).
+  T3: `guardSeparation_core` gives one star against two at one input; the pole then makes a
+  member of the first (`arrowSequent_iff_rcShaped_exhaustiveAt`) and rejects the second by the
+  split condition. T7: `hits_between_oneStars` counts stars; `sameHitsAt_unit_of_equivC` then
+  tells none, one and several apart, by a point test, by membership and by the split condition.
+  The proofs of `keyedJoin_of_selected`, `pointCover_composite`, `pointCover_bracketings`,
+  `hits_between_oneStars` and `sameHitsAtPoints_of_sameHitting` reach neither `P_sh` nor `≃_c`,
+  even through the library's own proofs.
+- *The selection.* Empty absorption (`selectedEmptyAbsorbs_holds`) is used by
+  `keyedJoin_of_selected` and `exists_selected_of_not_occurs`, and nonempty conservativity
+  (`selectedConservativeNonempty_holds`) by `keyedJoin_of_selected` and
+  `exists_selected_of_occurs`. Twenty-three lemmas rest on both, through the keyed join or the
+  existence lemmas: every statement about a composite; and the three fixtures. With a star in
+  each factor the selected execution is ordinary execution, so each of these holds of the
+  ordinary composites of two such arrows (`keyedJoin_of_composite`). Absorption is needed where a
+  factor has no star, which happens in a two-sided context as soon as the first composite is
+  empty, though every arrow has a star (`calIncompatibleJoin`, in the calibration module). Under
+  ordinary execution a cut with an empty factor keeps a star, with a frozen cut ray (H3b's
+  fixtures in `CaseTyped.EmptyTypeCalibration`, and `Fixtures.selectedConservativeNeedsStars_holds`
+  in `CaseTyped.CutDischargeCalibration`), where the selected composite has none.
+- *In this module*, of its 19 public declarations: the bundled theorem, associativity and
+  `contextEquiv_of_maskedStar` with its corollary rest on the split condition, on D1-b and on
+  both facts about the selection; `sameHitsAtPoints_of_sameHitting`, `selected_eq_empty_iff` and
+  `keyedJoin_of_composite` on the two facts about the selection alone, which
+  `selected_perStar_cases` states; `overlap_rejected_by_universe` and
+  `not_equivC_empty_of_not_splitsWellShaped` use the split condition and no fact about
+  composites; the other nine rest on none of these.
 
 **Source contract.**
 - The review of #526 (review 6164129859), whose follow-ups these are.
@@ -56,13 +135,25 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
   - Item 3: "Empty-factor absorption is handled separately, and nonempty incompatible factors are
     allowed to have no output occurrence."
   - Item 2: "avoid claiming a unique syntactic normal form or a general syntactic MGU."
+  - Item 9: "A key foundational caveat: the 0/1/many distinction in C1 is driven by supplied H3c
+    split condition and selected cut, not newly derived identity or multiplicity from the shadow
+    pole alone. Prove independence/scope of these premises and compare to the finer class-count
+    observers."
+  - Item 5, on T6: "only needs point/input windows transported right then left".
 - The brief of this step (porter C1B, wave 6 of #58's C3 programme), which fixes the order and
   the wording of the items.
 - The track's record on #58, the C1 note, 7355264998, l. 4: "what is the coarsest equivalence,
   finer than `≃_c`, that composition respects?"
+- The product-context note, #58 record 7357204609, "Which clause of the pole does the work",
+  ll. 55–60: "In C1 as fixed, every rejection comes from the universe's split condition … The
+  count of shadow classes enters through D1-b only"; and l. 63: "The empty constellation against
+  an ill-split one … No single theorem states the comparison".
 - H3c.2, #58 record 7327471280, l. 19, for the two clauses of the selected execution ("on any cut
   with both nonempty per-star shaped factors every saturated diagram discharges, so selected
   execution and IsExecution have the same admissible outputs"), in `CaseTyped.CutDischarge`.
+- HD4a, #58 record 7327782545, l. 7, for the pole on a member with ill-shaped splits ("every PSh L
+  M T is false … the alternatives at a common input have identical shadow vertex/port profiles, so
+  duplicate matches can collapse into one shadow class"), in `CaseTyped.AnchoredProbes`.
 - The library facts used are named in each docstring.
 
 **What is not claimed.**
@@ -75,6 +166,11 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
   every existing statement are unchanged; no class count enters a definition.
 - A unique or syntactically normal anti-unifier: `IsAntiUnifier.instanceSet_iff` compares instance
   sets only.
+- That the split condition could be dropped, or what the track's results would be under another
+  universe: the scope above reports what the existing proofs use, and
+  `overlap_rejected_by_universe` what the two existing clauses give at one test.
+- That the empty constellation is not `≃_c` to an R_c-shaped arrow with a star, outside `1 → 1`
+  (there it is `sameHitsAt_unit_of_equivC`).
 
 **Choices made here.**
 - *The bundled theorem's domain*: one assignment `κ`, and the per-star arrows between atoms that
@@ -93,37 +189,38 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
   the conclusion; the new star stands at an index where the arrow has none, as in T5.
 - *A table of typed rows* is taken to be a per-star arrow where a star's relation is read
   (`starRelates_rowTable_iff`), for its shape, which `perStarArrow_rowTable` gives.
+- *The scope paragraph* counts a declaration once, under its own name, and leaves out the
+  compiler's auxiliaries; its lists were computed from the built modules' proof terms.
 
 **Choice.** `PerStarContextEquiv` and `RespectedInsideEquivC` mention a selected composite, whose
-definition depends on `Classical.choice`, and `contextEquiv_greatestCongruence` uses it through
-`CaseTyped.ContextualCongruenceProofs`.
-So does `contextEquiv_bracketings`.
-`contextEquiv_of_maskedStar` and `contextEquiv_of_maskedBranch` use it through
-`contextEquiv_of_pointCover`; `SameHitting.symm` and `pointCover_of_maskedStar` use `propext` and
-`Quot.sound` at most.
-`selected_perStar_cases` and `selected_eq_empty_iff` use it through the selected execution;
-`IsAntiUnifier.instanceSet_iff` uses none.
-The tables' three lemmas use none.
+definition depends on `Classical.choice`. Eight theorems use it, through
+`CaseTyped.ContextualCongruenceProofs` or the selected execution:
+`contextEquiv_greatestCongruence`, `contextEquiv_bracketings`, `contextEquiv_of_maskedStar`,
+`contextEquiv_of_maskedBranch`, `selected_perStar_cases`, `selected_eq_empty_iff`,
+`keyedJoin_of_composite` and `sameHitsAtPoints_of_sameHitting`. The other nine declarations use
+`propext` and `Quot.sound` at most: `SameHitting.symm`, `pointCover_of_maskedStar`,
+`IsAntiUnifier.instanceSet_iff`, `perStarArrow_rowTable`, `starRelates_rowTable_iff`,
+`starRelates_rowTable_value_iff`, `overlap_rejected_by_universe`,
+`not_equivC_empty_of_not_splitsWellShaped` and `SameHitsAtPoints`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
-`contextEquiv_greatestCongruence` (G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved:
-`PerStarContextEquiv` and `RespectedInsideEquivC` (S0.interface).
-Generated, proved: `contextEquiv_bracketings` (G1.comp, given S0.* and S1.wire).
-Generated, proved: `contextEquiv_of_maskedStar` and `contextEquiv_of_maskedBranch` (G1.comp, given
-S0.* and S1.wire). Support, proved: `SameHitting.symm` and `pointCover_of_maskedStar`
-(S0.sequent).
-Support, proved: `selected_perStar_cases` and `selected_eq_empty_iff` (S0.exec);
+`contextEquiv_greatestCongruence` (G1.comp, given S0.*, S1.wire and L.hMGU);
+`contextEquiv_bracketings`, `contextEquiv_of_maskedStar`, `contextEquiv_of_maskedBranch`,
+`keyedJoin_of_composite` and `sameHitsAtPoints_of_sameHitting` (G1.comp, given S0.* and S1.wire).
+Support, proved: `PerStarContextEquiv` and `RespectedInsideEquivC` (S0.interface);
+`SameHitting.symm`, `pointCover_of_maskedStar`, `SameHitsAtPoints` and the tables' three lemmas
+(S0.sequent); `selected_perStar_cases` and `selected_eq_empty_iff` (S0.exec);
+`overlap_rejected_by_universe` and `not_equivC_empty_of_not_splitsWellShaped` (S0.H3c);
 `IsAntiUnifier.instanceSet_iff` (S0.pres).
-Support, proved: `perStarArrow_rowTable`, `starRelates_rowTable_iff` and
-`starRelates_rowTable_value_iff` (S0.sequent).
 
 **Imports.** `CaseTyped.ContextualCongruenceProofs`, for the track's theorems; through it
-`CaseTyped.ContextualCongruence`, for the statements and definitions.
-Through it also `CaseTyped.CutDischarge` (`selectedConservativeNonempty_holds`,
-`selectedEmptyAbsorbs_holds`, `PlainArrowShape.of_perStarArrow`).
-`CaseTyped.CutDischarge` gives `rowTable` with its stars and rays too (`rowTable_apply`,
-`occurs_rowTable`, `rayRef_rowTable`, `plainArrowShape_rowTable`).
-No calibration module.
+`CaseTyped.ContextualCongruence` (the statements and definitions), `CaseTyped.CutDischarge`
+(`selectedConservativeNonempty_holds`, `selectedEmptyAbsorbs_holds`,
+`PlainArrowShape.of_perStarArrow`, and `rowTable` with `rowTable_apply`, `occurs_rowTable`,
+`rayRef_rowTable` and `plainArrowShape_rowTable`), `CaseTyped.AnchoredProbes`
+(`not_psh_of_not_splitsWellShaped`, `shadowClassCount_probe_one`), `CaseTyped.Shadows` (`PSh`,
+`PairUniverse`, `ShadowClassCount`), `CaseTyped.CoPoints` (`isValue_genValue`) and
+`CaseTyped.InternalCompleteness` (`rootSite_zero_ne_one`). No calibration module;
 `CaseTyped.ContextualCongruenceLawsCalibration` imports this one.
 -/
 
@@ -407,6 +504,23 @@ theorem selected_perStar_cases (hf : PerStarArrow κ a b f) (hg : PerStarArrow �
     fun hemp => (selectedEmptyAbsorbs_holds b f g (PlainArrowShape.of_perStarArrow hf)
       (PlainArrowShape.of_perStarArrow hg) hemp).2⟩
 
+/-- **With a star in each factor, an ordinary composite is a keyed join** (generated; ledger
+G1.comp, given S0.* and S1.wire; the review of #526, item 9: "Prove independence/scope of these
+premises"): for per-star arrows `f : A → B` and `g : B → C` between generated types, each with a
+star, every ordinary composite (`CompositeExecution`) is a per-star arrow `A → C` and the join of
+`f` and `g` under some key. It is a selected composite (`selected_perStar_cases`), so
+`keyedJoin_of_selected` applies; its proof then takes the branch that does not use empty
+absorption. So what the track proves of the selected composites of two arrows with a star each
+holds of their ordinary composites. With an empty factor it does not: ordinary execution then
+keeps a star (H3b's fixtures, `CaseTyped.EmptyTypeCalibration`), where the selected composite has
+none (`selected_perStar_cases`). -/
+theorem keyedJoin_of_composite (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
+    (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g) (hfne : ∃ k, Occurs f k)
+    (hgne : ∃ j, Occurs g j) (hE : CompositeExecution b f g E) :
+    PerStarArrow κ a c E ∧ ∃ key, KeyedJoin κ a b c f g E key :=
+  keyedJoin_of_selected ha hb hc hf hg
+    (((selected_perStar_cases hf hg).1 ⟨hfne, hgne⟩ E).mpr hE)
+
 /-- **A selected composite has no star iff no two stars of its factors meet** (support; ledger
 S0.exec; the review of #526, item 3: "nonempty incompatible factors are allowed to have no output
 occurrence"): for per-star arrows `f : A → B` and `g : B → C` between generated types and a
@@ -433,6 +547,151 @@ theorem selected_eq_empty_iff (ha : κ a = some A) (hb : κ b = some B) (hc : κ
     exact hno _ _ x y z hxy hyz
 
 end Selection
+
+/-! ## What the split condition does, and what the shadow count does
+
+`P_sh` asks two things of a pair: that it be in the universe, whose H3_c asks the member's splits
+to be well-shaped, and that its correct saturated diagrams form exactly one shadow class. On a
+per-star arrow with two stars at one input the two come apart. -/
+
+section PoleClauses
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {E : RawConstellation signature}
+
+/-- **Two stars at one input: one shadow class, and outside the universe** (support; ledger
+S0.H3c; the review of #526, item 9: "the 0/1/many distinction in C1 is driven by supplied H3c
+split condition and selected cut, not newly derived identity or multiplicity from the shadow pole
+alone"; the product-context note, #58 record 7357204609, ll. 55–57: "In C1 as fixed, every
+rejection comes from the universe's split condition … So the cap at two is H3c's"): let two
+distinct stars of a per-star arrow `E : A → B` between generated types relate one input `x`. Then,
+against the point `[−i(x)]`,
+- the point is an interface test at `⊢ A^⊥, B`;
+- the correct saturated diagrams of `E ⊎ [−i(x)]` form exactly one shadow class, as they do when
+  one star admits `x` (`shadowClassCount_probe_one`, HD4a's remark): the count clause of `P_sh`
+  holds;
+- the pair is not in the universe, its splits being ill-shaped
+  (`not_splitsWellShaped_of_starRelates`): the universe clause fails;
+- so `E` fails this test, and every other (`not_psh_of_not_splitsWellShaped`).
+
+The pole's verdict "several stars" is therefore the universe's split condition, a supplied
+clause, and not a count of shadow classes: at this test the count is one for one star and for
+several. No choice. This reports on the two clauses of `P_sh` as they are; no other pole is
+defined. -/
+theorem overlap_rejected_by_universe (ha : κ a = some A) (hb : κ b = some B)
+    (hE : PerStarArrow κ a b E) {k₁ k₂ : Nat} {x z₁ z₂ : Term signature} (hne : k₁ ≠ k₂)
+    (h₁ : StarRelates κ a b E k₁ x z₁) (h₂ : StarRelates κ a b E k₂ x z₂) :
+    TestUniverse (arrowLocation κ a b) (point (rootSite 0) x) ∧
+      ShadowClassCount (arrowLocation κ a b) E (point (rootSite 0) x) 1 ∧
+      ¬ PairUniverse (arrowLocation κ a b) E (point (rootSite 0) x) ∧
+      ∀ T, ¬ PSh (arrowLocation κ a b) E T := by
+  have hx : IsValue genSignature A x := (h₁.isValue ha hb hE.shape).1
+  have hsw := not_splitsWellShaped_of_starRelates ha hE hne h₁ h₂
+  exact ⟨(psh_empty_point (κ := κ) (b := b) ha hx).1,
+    shadowClassCount_probe_one rootSite_zero_ne_one
+      ⟨A, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans ha⟩ hE.shape
+      hE.typed (InTWith.plainTerm hx) (ground_of_isValue hx) (h₁.admitsInput hE.shape),
+    fun hu => hsw hu.core.h3c.splitsMember, fun _ => not_psh_of_not_splitsWellShaped hsw⟩
+
+/-- **The empty constellation is not `≃_c` to a constellation with ill-shaped splits** (support;
+ledger S0.H3c; the product-context note, #58 record 7357204609, l. 63: "The empty constellation
+against an ill-split one. The model keeps them apart, and Lean supports it … No single theorem
+states the comparison"): at `⊢ A^⊥, B` with `A` a generated type, the empty constellation passes
+the point of a value of `A` (`psh_empty_point`), and a constellation with ill-shaped splits passes
+no test (`not_psh_of_not_splitsWellShaped`). Nothing is asked of the second constellation but its
+splits. So "no star" and "several stars at one input" are apart under the pole, at any types. -/
+theorem not_equivC_empty_of_not_splitsWellShaped (ha : κ a = some A)
+    (hE : ¬ SplitsWellShaped (arrowLocation κ a b) E) :
+    ¬ EquivC (arrowLocation κ a b) (emptyConstellation signature) E := by
+  obtain ⟨hT, hpass⟩ := psh_empty_point (κ := κ) (b := b) ha (isValue_genValue A)
+  exact fun heq => not_psh_of_not_splitsWellShaped hE ((heq _ hT).mp hpass)
+
+end PoleClauses
+
+/-! ## Soundness of the hitting function, before the pole reads it
+
+T6's proof in two steps, the first of which names no pole: the same capped hitting function is
+carried through every context to the windows of pairs and of inputs. The pole then reads those
+windows (`equivC_of_sameHitsAt_points`), and only there do the split condition and D1-b enter. -/
+
+section BeforeThePole
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {F F' : RawConstellation signature}
+
+/-- **`E` and `E'` hit alike the windows of pairs and of inputs** (support; ledger S0.sequent):
+the same stars, none, one or several alike, at each pair of closed values and at each closed
+input. The two hypotheses of `equivC_of_sameHitsAt_points`, named: the data that suffice for the
+pole's verdict on two per-star arrows. It mentions no test and no pole. -/
+def SameHitsAtPoints (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (E E' : RawConstellation signature) : Prop :=
+  (∀ x₀ z₀, SameHitsAt κ a b E E' (pointWindow x₀ z₀)) ∧
+    ∀ x₀, SameHitsAt κ a b E E' (inputWindow x₀)
+
+/-- **The same capped hitting function, carried through every context, with no pole** (generated;
+ledger G1.comp, given S0.* and S1.wire; the review of #526, item 9: "Prove independence/scope of
+these premises"; item 5 on T6: "only needs point/input windows transported right then left"): for
+per-star arrows `F` and `F'` from `A` to `B`, generated types, with the same capped hitting
+function,
+- `F` and `F'` hit alike the windows of pairs and of inputs;
+- so do every selected composite of a per-star `p` then `F` and every one of `p` then `F'`;
+- so do every selected composite of `F` then a per-star `h` and every one of `F'` then `h`;
+- so do the two-sided composites, `p` first and then `h`.
+
+This is T6's proof without its last step: the composites are keyed joins
+(`keyedJoin_of_selected`), the counting step carries hitting alike through a context
+(`sameHitsAt_keyedJoin_left`, `sameHitsAt_keyedJoin_right`), and the transported windows are
+rectangles of typed patterns, where `SameHitting` applies (`sameHitsAt_of_sameHitting`). No test,
+no `P_sh` and no `≃_c` is named, so neither the split condition nor D1-b is used: T6 is this
+theorem followed by `equivC_of_sameHitsAt_points`, four times. Of the selection it uses what the
+keyed join uses. For every selected execution of each side; no `HMGU`. -/
+theorem sameHitsAtPoints_of_sameHitting (ha : κ a = some A) (hb : κ b = some B)
+    (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') (hSH : SameHitting κ a b F F') :
+    SameHitsAtPoints κ a b F F' ∧
+    (∀ (x : Nat) (X : CaseSort genSignature.Base) (p E E' : RawConstellation signature),
+      κ x = some X → PerStarArrow κ x a p → SelectedCompositeExecution a p F E →
+      SelectedCompositeExecution a p F' E' → SameHitsAtPoints κ x b E E') ∧
+    (∀ (c : Nat) (C : CaseSort genSignature.Base) (h E E' : RawConstellation signature),
+      κ c = some C → PerStarArrow κ b c h → SelectedCompositeExecution b F h E →
+      SelectedCompositeExecution b F' h E' → SameHitsAtPoints κ a c E E') ∧
+    ∀ (x c : Nat) (X C : CaseSort genSignature.Base)
+      (p h E₁ E₁' E E' : RawConstellation signature), κ x = some X → κ c = some C →
+      PerStarArrow κ x a p → PerStarArrow κ b c h → SelectedCompositeExecution a p F E₁ →
+      SelectedCompositeExecution a p F' E₁' → SelectedCompositeExecution b E₁ h E →
+      SelectedCompositeExecution b E₁' h E' → SameHitsAtPoints κ x c E E' := by
+  have hpat : ∀ W, IsPatternWindow A B W → SameHitsAt κ a b F F' W :=
+    fun W hW => sameHitsAt_of_sameHitting ha hb hF hF' hSH hW
+  refine ⟨⟨fun x₀ z₀ => hpat _ (isPointedWindow_pointWindow A B x₀ z₀).isPatternWindow,
+    fun x₀ => hpat _ (isPointedWindow_inputWindow A B x₀).isPatternWindow⟩, ?_, ?_, ?_⟩
+  · intro x X p E E' hx hp hE hE'
+    obtain ⟨-, key, hk⟩ := keyedJoin_of_selected hx ha hb hp hF hE
+    obtain ⟨-, key', hk'⟩ := keyedJoin_of_selected hx ha hb hp hF' hE'
+    have hW : ∀ W, IsPointedWindow X B W → SameHitsAt κ x b E E' W := fun W hW =>
+      sameHitsAt_keyedJoin_left hk hk' W fun i =>
+        hpat _ (isPatternWindow_transportLeft hx ha hp i hW)
+    exact ⟨fun x₀ z₀ => hW _ (isPointedWindow_pointWindow X B x₀ z₀),
+      fun x₀ => hW _ (isPointedWindow_inputWindow X B x₀)⟩
+  · intro c C h E E' hc hh hE hE'
+    obtain ⟨-, key, hk⟩ := keyedJoin_of_selected ha hb hc hF hh hE
+    obtain ⟨-, key', hk'⟩ := keyedJoin_of_selected ha hb hc hF' hh hE'
+    exact ⟨fun x₀ z₀ => sameHitsAt_keyedJoin_right hk hk' _ fun j => hpat _
+        (isPointedWindow_transportRight_pointWindow A hb hc hh j x₀ z₀).isPatternWindow,
+      fun x₀ => sameHitsAt_keyedJoin_right hk hk' _ fun j => hpat _
+        (isPointedWindow_transportRight_inputWindow A hb hc hh j x₀).isPatternWindow⟩
+  · intro x c X C p h E₁ E₁' E E' hx hc hp hh hE₁ hE₁' hE hE'
+    obtain ⟨hp₁, key₁, hk₁⟩ := keyedJoin_of_selected hx ha hb hp hF hE₁
+    obtain ⟨hp₁', key₁', hk₁'⟩ := keyedJoin_of_selected hx ha hb hp hF' hE₁'
+    obtain ⟨-, key, hk⟩ := keyedJoin_of_selected hx hb hc hp₁ hh hE
+    obtain ⟨-, key', hk'⟩ := keyedJoin_of_selected hx hb hc hp₁' hh hE'
+    have hW₁ : ∀ W, IsPointedWindow X B W → SameHitsAt κ x b E₁ E₁' W := fun W hW =>
+      sameHitsAt_keyedJoin_left hk₁ hk₁' W fun i =>
+        hpat _ (isPatternWindow_transportLeft hx ha hp i hW)
+    exact ⟨fun x₀ z₀ => sameHitsAt_keyedJoin_right hk hk' _ fun j =>
+        hW₁ _ (isPointedWindow_transportRight_pointWindow X hb hc hh j x₀ z₀),
+      fun x₀ => sameHitsAt_keyedJoin_right hk hk' _ fun j =>
+        hW₁ _ (isPointedWindow_transportRight_inputWindow X hb hc hh j x₀)⟩
+
+end BeforeThePole
 
 /-! ## Anti-unifiers up to their instances -/
 
