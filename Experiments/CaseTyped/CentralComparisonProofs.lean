@@ -1857,6 +1857,719 @@ theorem normalUnit_of_laws (hL : C.tables.Laws c.toRecord) :
 end LawsToPseudofunctor
 
 end CentralComparison
+namespace CentralComparison
+
+open CentralLaws CentralTables CentralBundles CentralTwoCategories
+
+section CanonicalValues
+
+variable (C : Checked) (hm : 0 < C.tables.modulus) (hG : (decodeBase C).IsStrictTwoGroupoid)
+  (hA : (decodeAction C).IsStrict) (c : Code C.tables)
+
+/-- **Two numbers below `m`, congruent, are equal** (support; ledger L.encoding). -/
+theorem nat_eq_of_eqMod {m x y : Nat} (hx : x < m) (hy : y < m) (h : EqMod m (x : Int) (y : Int)) :
+    x = y :=
+  congrArg Fin.val (fin_eq_of_eqMod (a := ⟨x, hx⟩) (b := ⟨y, hy⟩) h)
+
+/-- **The decoded compositor at two vertical arrows is `c(k, h)`** (support; ledger L.encoding;
+H8-13c, l. 31: "c_x restriction of C_N"): `C(V_k, V_h) = c(k, h)`, in `Z/m`. -/
+theorem decode_vertical_vertical (k h : (decodeAction C).Arrow)
+    (hkh : (decodeAction C).src k = (decodeAction C).tgt h) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).compositor
+      (TotalArrow.vertical hG.toIsStrict hA k) (TotalArrow.vertical hG.toIsStrict hA h) hkh).val
+      (C.tables.c c.toRecord (Fin.val k) (Fin.val h)) := by
+  obtain ⟨-, -, -, -, ⟨-, -, -, a4, -, -⟩, -⟩ := strictLaws_of_decoded C hG hA
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, -, hbz, -, htz⟩ := hval c.toRecord
+  have hx : C.tables.over (C.tables.src (Fin.val h)) < objects C.tables :=
+    Fin.isLt ((decodeAction C).over ((decodeAction C).src h))
+  have ek : C.tables.over (C.tables.src (Fin.val k)) = C.tables.over (C.tables.src (Fin.val h)) :=
+    (congrArg Fin.val (congrArg (decodeAction C).over hkh)).trans
+      (congrArg Fin.val (hA.over_src_tgt h)).symm
+  have v : EqMod C.tables.modulus ((decode C hG hA hm c).compositor
+      (TotalArrow.vertical hG.toIsStrict hA k) (TotalArrow.vertical hG.toIsStrict hA h) hkh).val
+      (C.tables.c c.toRecord (Fin.val k)
+          (C.tables.actArr (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val k))))
+            (Fin.val h)) +
+        C.tables.b c.toRecord (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val k))))
+          (Fin.val h) +
+        C.tables.t c.toRecord (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val k))))
+          (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val h))))
+          (C.tables.src (Fin.val h))) :=
+    decode_compositor_eqMod C hm hG hA c _ _ hkh
+  rw [ek, a4 _ (Fin.isLt h), hbz _ _ (Or.inl (isIdent1_ident1 C hx)),
+    htz _ _ _ (Or.inl (isIdent1_ident1 C hx)), Int.add_zero, Int.add_zero] at v
+  exact v
+
+/-- **The decoded compositor at a lift after a vertical arrow is `b_u(h)`** (support; ledger
+L.encoding; H8-13c, l. 31: "b_u(h)=C_N(L_u(b),V_h)"), in `Z/m`. -/
+theorem decode_lift_vertical (u : (decodeBase C).Cell1) (h : (decodeAction C).Arrow)
+    (hh : (decodeAction C).over ((decodeAction C).src h) = (decodeBase C).src1 u) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).compositor
+      (TotalArrow.lift hA u ((decodeAction C).tgt h) ((hA.over_src_tgt h).symm.trans hh))
+      (TotalArrow.vertical hG.toIsStrict hA h) rfl).val
+      (C.tables.b c.toRecord (Fin.val u) (Fin.val h)) := by
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, -, -, htz⟩ := hval c.toRecord
+  have hx : C.tables.over (C.tables.src (Fin.val h)) < objects C.tables :=
+    Fin.isLt ((decodeAction C).over ((decodeAction C).src h))
+  have hq : C.tables.actObj (Fin.val u) (C.tables.tgt (Fin.val h)) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint u ((decodeAction C).tgt h))
+  have v : EqMod C.tables.modulus ((decode C hG hA hm c).compositor
+      (TotalArrow.lift hA u ((decodeAction C).tgt h) ((hA.over_src_tgt h).symm.trans hh))
+      (TotalArrow.vertical hG.toIsStrict hA h) rfl).val
+      (C.tables.c c.toRecord (C.tables.ident (C.tables.actObj (Fin.val u)
+            (C.tables.tgt (Fin.val h))))
+          (C.tables.actArr (Fin.val u) (Fin.val h)) +
+        C.tables.b c.toRecord (Fin.val u) (Fin.val h) +
+        C.tables.t c.toRecord (Fin.val u) (C.tables.ident1 (C.tables.over
+          (C.tables.src (Fin.val h)))) (C.tables.src (Fin.val h))) :=
+    decode_compositor_eqMod C hm hG hA c _ _ rfl
+  rw [hcz _ _ (Or.inl (isIdent_ident C hq)), htz _ _ _ (Or.inr (isIdent1_ident1 C hx)),
+    Int.zero_add, Int.add_zero] at v
+  exact v
+
+/-- **The decoded compositor at two lifts is `t_(w,u)(a)`** (support; ledger L.encoding; H8-13c,
+l. 33: "t=C_N(L_w,L_u)"), in `Z/m`. -/
+theorem decode_lift_lift (w u : (decodeBase C).Cell1) (a : (decodeAction C).Point)
+    (hwu : (decodeBase C).src1 w = (decodeBase C).tgt1 u)
+    (ha : (decodeAction C).over a = (decodeBase C).src1 u) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).compositor
+      (TotalArrow.lift hA w ((decodeAction C).actPoint u a)
+        ((hA.over_actPoint u a ha).trans hwu.symm))
+      (TotalArrow.lift hA u a ha) (hA.tgt_id _).symm).val
+      (C.tables.t c.toRecord (Fin.val w) (Fin.val u) (Fin.val a)) := by
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, hbz, -, -⟩ := hval c.toRecord
+  have hq : C.tables.actObj (Fin.val u) (Fin.val a) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint u a)
+  have hq' : C.tables.actObj (Fin.val w) (C.tables.actObj (Fin.val u) (Fin.val a)) <
+      C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint w ((decodeAction C).actPoint u a))
+  have v : EqMod C.tables.modulus ((decode C hG hA hm c).compositor
+      (TotalArrow.lift hA w ((decodeAction C).actPoint u a)
+        ((hA.over_actPoint u a ha).trans hwu.symm))
+      (TotalArrow.lift hA u a ha) (hA.tgt_id _).symm).val
+      (C.tables.c c.toRecord (C.tables.ident (C.tables.actObj (Fin.val w)
+            (C.tables.actObj (Fin.val u) (Fin.val a))))
+          (C.tables.actArr (Fin.val w) (C.tables.ident (C.tables.actObj (Fin.val u)
+            (Fin.val a)))) +
+        C.tables.b c.toRecord (Fin.val w) (C.tables.ident (C.tables.actObj (Fin.val u)
+          (Fin.val a))) +
+        C.tables.t c.toRecord (Fin.val w) (Fin.val u) (Fin.val a)) :=
+    decode_compositor_eqMod C hm hG hA c _ _ _
+  rw [hcz _ _ (Or.inl (isIdent_ident C hq')), hbz _ _ (Or.inr (isIdent_ident C hq)),
+    Int.zero_add, Int.zero_add] at v
+  exact v
+
+/-- **The decoded 2-action at a canonical 2-cell is `−z_θ(a)`** (support; ledger L.encoding;
+H8-13c, l. 31: "Its label is -L_N of that comparison"), in `Z/m`. -/
+theorem decode_canonical (θ : (decodeBase C).Cell2) (a : (decodeAction C).Point)
+    (ha : (decodeAction C).over a = (decodeBase C).src1 ((decodeBase C).src2 θ)) :
+    EqMod C.tables.modulus
+      ((decode C hG hA hm c).action (TotalCell.canonical hG.toIsStrict hA θ a ha)).val
+      (-C.tables.z c.toRecord (Fin.val θ) (Fin.val a)) := by
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, -, -, -⟩ := hval c.toRecord
+  have hq : C.tables.actObj (C.tables.tgt2 (Fin.val θ)) (Fin.val a) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint ((decodeBase C).tgt2 θ) a)
+  have v : EqMod C.tables.modulus
+      ((decode C hG hA hm c).action (TotalCell.canonical hG.toIsStrict hA θ a ha)).val
+      (-C.tables.z c.toRecord (Fin.val θ) (Fin.val a) -
+        C.tables.c c.toRecord (C.tables.ident (C.tables.actObj (C.tables.tgt2 (Fin.val θ))
+          (Fin.val a))) (C.tables.actCell (Fin.val θ) (Fin.val a))) :=
+    decode_action_eqMod C hm hG hA c _
+  rw [hcz _ _ (Or.inl (isIdent_ident C hq)), Int.sub_zero] at v
+  exact v
+
+/-- **Every decoding is factorisation-normal** (support; ledger L.encoding; H8-13c, l. 29:
+"C_N(V_h,L_u)=0"): at `V_h ∘ ℓ_u(a)` the formula reads `c(h, 1)`, `b_1` and `t_(1,u)`, zeros of
+the normalisation, `A_1` keeping the identity. -/
+theorem factorisationNormal_decode : (decode C hG hA hm c).FactorisationNormal := by
+  intro f
+  obtain ⟨-, -, -, -, ⟨-, -, -, a4, -, -⟩, -⟩ := strictLaws_of_decoded C hG hA
+  obtain ⟨-, -, -, -, -, -, -, i8, -⟩ := C.wellFormed.2
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, hbz, -, htz⟩ := hval c.toRecord
+  have hx : C.tables.over (C.tables.src (Fin.val f.arrow)) < objects C.tables :=
+    Fin.isLt ((decodeAction C).over ((decodeAction C).src f.arrow))
+  have hq : C.tables.actObj (Fin.val f.cell) (Fin.val f.point) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint f.cell f.point)
+  have e2 : C.tables.actObj (Fin.val f.cell) (Fin.val f.point) = C.tables.src (Fin.val f.arrow) :=
+    (congrArg Fin.val f.src_arrow).symm
+  have v : EqMod C.tables.modulus ((decode C hG hA hm c).compositor
+      (TotalArrow.vertical hG.toIsStrict hA f.arrow)
+      (TotalArrow.lift hA f.cell f.point f.over_point)
+      (TotalArrow.factor_composable hG.toIsStrict hA f)).val
+      (C.tables.c c.toRecord (Fin.val f.arrow)
+          (C.tables.actArr (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val f.arrow))))
+            (C.tables.ident (C.tables.actObj (Fin.val f.cell) (Fin.val f.point)))) +
+        C.tables.b c.toRecord (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val f.arrow))))
+          (C.tables.ident (C.tables.actObj (Fin.val f.cell) (Fin.val f.point))) +
+        C.tables.t c.toRecord (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val f.arrow))))
+          (Fin.val f.cell) (Fin.val f.point)) :=
+    decode_compositor_eqMod C hm hG hA c _ _ _
+  have hid := a4 _ (C.wellFormed.ident_lt hq)
+  rw [(i8 _ hq).1, e2] at hid
+  rw [e2, hid, hcz _ _ (Or.inr (isIdent_ident C (e2 ▸ hq))),
+    hbz _ _ (Or.inl (isIdent1_ident1 C hx)), htz _ _ _ (Or.inl (isIdent1_ident1 C hx)),
+    Int.add_zero, Int.add_zero] at v
+  exact val_eq_zero_of_eqMod v
+
+/-- **The record's value at a coordinate is the code's entry** (support; ledger L.encoding): the
+`j`-th coordinate reads `c j`. -/
+theorem value_coordinate (j : Fin C.tables.coordinates.length) :
+    C.tables.value c.toRecord (C.tables.coordinates.get j) = (c j : Int) := by
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨hslot, -, -, -, -, -⟩ := hval c.toRecord
+  have hj : C.tables.coordinates[j.val]? = some (C.tables.coordinates.get j) := by
+    rw [List.get_eq_getElem]
+    exact List.getElem?_eq_getElem j.isLt
+  rw [hslot _ _ hj]
+  show ((if h : j.val < C.tables.coordinates.length then c ⟨j.val, h⟩ else 0 : Nat) : Int) = _
+  rw [dite_eq_left j.isLt]
+
+/-- **Encoding after decoding is the identity on codes in range** (support; ledger L.encoding;
+H8-13c, l. 39: "curry/uncurry are inverse"): at each coordinate, the canonical value of the
+decoding is the code's entry, in `Z/m`, and both are below `m`. -/
+theorem encode_decode (hc : C.tables.IsRecord c.toRecord) :
+    encode C hG hA (decode C hG hA hm c) = c := by
+  funext j
+  obtain ⟨-, hmc, hmb, hmt, hmz, -⟩ := centralLaws_normalisation_holds C.tables
+  have hlt : c j < C.tables.modulus := by
+    have h := hc j.val j.isLt
+    unfold Code.toRecord at h
+    rwa [dite_eq_left j.isLt] at h
+  have hv := value_coordinate C c j
+  have hmem : C.tables.coordinates.get j ∈ C.tables.coordinates := List.get_mem _ _
+  show valueAt C hG hA (decode C hG hA hm c) (C.tables.coordinates.get j) = c j
+  revert hv hmem
+  generalize C.tables.coordinates.get j = x
+  intro hv hmem
+  cases x with
+  | c k h =>
+    obtain ⟨hk, hh, hkh, -, -⟩ := (hmc k h).mp hmem
+    dsimp only [valueAt]
+    rw [dite_eq_left hk, dite_eq_left hh, dite_eq_left (composable_iff.mp hkh)]
+    refine nat_eq_of_eqMod (Fin.isLt _) hlt ?_
+    rw [← hv]
+    exact decode_vertical_vertical C hm hG hA c ⟨k, hk⟩ ⟨h, hh⟩ _
+  | b u h =>
+    obtain ⟨hu, hh, -, ho, -⟩ := (hmb u h).mp hmem
+    dsimp only [valueAt]
+    rw [dite_eq_left hu, dite_eq_left hh, dite_eq_left (arrowOver_iff.mp ho)]
+    refine nat_eq_of_eqMod (Fin.isLt _) hlt ?_
+    rw [← hv]
+    exact decode_lift_vertical C hm hG hA c ⟨u, hu⟩ ⟨h, hh⟩ (Fin.ext (arrowOver_iff.mp ho))
+  | t w u p =>
+    obtain ⟨hw, hu, hp, hwu, -, -, ho⟩ := (hmt w u p).mp hmem
+    dsimp only [valueAt]
+    rw [dite_eq_left hw, dite_eq_left hu, dite_eq_left hp, dite_eq_left (composable1_iff.mp hwu),
+      dite_eq_left (pointOver_iff.mp ho)]
+    refine nat_eq_of_eqMod (Fin.isLt _) hlt ?_
+    rw [← hv]
+    exact decode_lift_lift C hm hG hA c ⟨w, hw⟩ ⟨u, hu⟩ ⟨p, hp⟩ (Fin.ext (composable1_iff.mp hwu))
+      (Fin.ext (pointOver_iff.mp ho))
+  | z θ p =>
+    obtain ⟨hθ, hp, -, ho⟩ := (hmz θ p).mp hmem
+    dsimp only [valueAt]
+    rw [dite_eq_left hθ, dite_eq_left hp, dite_eq_left (pointOver_iff.mp ho)]
+    refine nat_eq_of_eqMod (Fin.isLt _) hlt ?_
+    rw [← hv]
+    have v := (val_neg_eqMod _).trans (decode_canonical C hm hG hA c ⟨θ, hθ⟩ ⟨p, hp⟩
+      (Fin.ext (pointOver_iff.mp ho))).neg
+    rw [Int.neg_neg] at v
+    exact v
+
+end CanonicalValues
+
+end CentralComparison
+namespace CentralComparison
+
+open CentralLaws CentralTables CentralBundles CentralTwoCategories
+
+section PseudofunctorToLaws
+
+/-- **An equation of residues `x + y = z + w`, read as a congruence** (support; ledger
+L.encoding). -/
+theorem eqMod_of_add_eq_add {m : Nat} {x y z w : Fin m} (h : x + y = z + w) {X Y Z W : Int}
+    (hx : EqMod m (x.val : Int) X) (hy : EqMod m (y.val : Int) Y) (hz : EqMod m (z.val : Int) Z)
+    (hw : EqMod m (w.val : Int) W) : EqMod m (X + Y) (Z + W) :=
+  ((hx.add hy).symm.trans ((val_add_eqMod x y).symm.trans ((eqMod_of_fin_eq h).trans
+    (val_add_eqMod z w)))).trans (hz.add hw)
+
+/-- **An equation of residues `x = y + z`, read as a congruence** (support; ledger L.encoding). -/
+theorem eqMod_of_eq_add {m : Nat} {x y z : Fin m} (h : x = y + z) {X Y Z : Int}
+    (hx : EqMod m (x.val : Int) X) (hy : EqMod m (y.val : Int) Y)
+    (hz : EqMod m (z.val : Int) Z) : EqMod m X (Y + Z) :=
+  hx.symm.trans ((eqMod_of_fin_eq h).trans ((val_add_eqMod y z).trans (hy.add hz)))
+
+/-- **An equation of residues `x + y = z + w + v`, read as a congruence** (support; ledger
+L.encoding). -/
+theorem eqMod_of_add_eq_add_add {m : Nat} {x y z w v : Fin m} (h : x + y = z + w + v)
+    {X Y Z W V : Int} (hx : EqMod m (x.val : Int) X) (hy : EqMod m (y.val : Int) Y)
+    (hz : EqMod m (z.val : Int) Z) (hw : EqMod m (w.val : Int) W)
+    (hv : EqMod m (v.val : Int) V) : EqMod m (X + Y) (Z + W + V) :=
+  ((hx.add hy).symm.trans ((val_add_eqMod x y).symm.trans ((eqMod_of_fin_eq h).trans
+    ((val_add_eqMod _ v).trans ((val_add_eqMod z w).add (EqMod.refl _ _)))))).trans
+    ((hz.add hw).add hv)
+
+variable (C : Checked) (hm : 0 < C.tables.modulus) (hG : (decodeBase C).IsStrictTwoGroupoid)
+  (hA : (decodeAction C).IsStrict) (c : Code C.tables)
+
+/-- **A normal-unit decoding satisfies the cocycle law** (support; ledger L.encoding; H8-13c,
+l. 39): the compositor's associativity at `V_l`, `V_k` and `V_h`. -/
+theorem cocycle_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) :
+    C.tables.CocycleLaw c.toRecord := by
+  intro h k l hh hk hl hkh hlk
+  obtain ⟨H, rfl⟩ : ∃ H : (decodeAction C).Arrow, Fin.val H = h := ⟨⟨h, hh⟩, rfl⟩
+  obtain ⟨K, rfl⟩ : ∃ K : (decodeAction C).Arrow, Fin.val K = k := ⟨⟨k, hk⟩, rfl⟩
+  obtain ⟨L, rfl⟩ : ∃ L : (decodeAction C).Arrow, Fin.val L = l := ⟨⟨l, hl⟩, rfl⟩
+  obtain ⟨⟨-, c2, -⟩, -, -, -, ⟨-, -, -, a4, -, -⟩, -⟩ := strictLaws_of_decoded C hG hA
+  obtain ⟨i1, -, -, -, -, -, -, -, i9, -⟩ := C.wellFormed.2
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, -, hbz, -, htz⟩ := hval c.toRecord
+  have hKH : (decodeAction C).src K = (decodeAction C).tgt H := Fin.ext (composable_iff.mp hkh)
+  have hLK : (decodeAction C).src L = (decodeAction C).tgt K := Fin.ext (composable_iff.mp hlk)
+  have h₁ := hLK.trans (total_tgt1_comp1 hG.toIsStrict hA
+    (TotalArrow.vertical hG.toIsStrict hA K) (TotalArrow.vertical hG.toIsStrict hA H) hKH).symm
+  have h₂ := (total_src1_comp1 hG.toIsStrict hA (TotalArrow.vertical hG.toIsStrict hA L)
+    (TotalArrow.vertical hG.toIsStrict hA K) hLK).trans hKH
+  have E := eqMod_of_add_eq_add (hN.assoc (TotalArrow.vertical hG.toIsStrict hA L)
+      (TotalArrow.vertical hG.toIsStrict hA K) (TotalArrow.vertical hG.toIsStrict hA H)
+      hLK hKH h₁ h₂)
+    (decode_vertical_vertical C hm hG hA c K H hKH)
+    (decode_compositor_comp_eqMod C hm hG hA c (TotalArrow.vertical hG.toIsStrict hA L)
+      (TotalArrow.vertical hG.toIsStrict hA K) (TotalArrow.vertical hG.toIsStrict hA H) hKH h₁)
+    (decode_vertical_vertical C hm hG hA c L K hLK)
+    (decode_comp_compositor_eqMod C hm hG hA c (TotalArrow.vertical hG.toIsStrict hA L)
+      (TotalArrow.vertical hG.toIsStrict hA K) (TotalArrow.vertical hG.toIsStrict hA H) hLK h₂)
+  dsimp only [TotalArrow.vertical, decodeBase, decodeAction] at E
+  have hx : C.tables.over (C.tables.src (Fin.val H)) < objects C.tables :=
+    Fin.isLt ((decodeAction C).over ((decodeAction C).src H))
+  have eK : C.tables.over (C.tables.src (Fin.val K)) = C.tables.over (C.tables.src (Fin.val H)) :=
+    (congrArg Fin.val (congrArg (decodeAction C).over hKH)).trans
+      (congrArg Fin.val (hA.over_src_tgt H)).symm
+  have eL : C.tables.over (C.tables.src (Fin.val L)) = C.tables.over (C.tables.src (Fin.val H)) :=
+    ((congrArg Fin.val (congrArg (decodeAction C).over hLK)).trans
+      (congrArg Fin.val (hA.over_src_tgt K)).symm).trans eK
+  have i11 : C.tables.comp1 (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val H))))
+      (C.tables.ident1 (C.tables.over (C.tables.src (Fin.val H)))) =
+        C.tables.ident1 (C.tables.over (C.tables.src (Fin.val H))) := by
+    have e := (c2 _ (C.wellFormed.ident1_lt hx)).1
+    rwa [(i1 _ hx).1] at e
+  have aK := a4 _ (Fin.isLt K)
+  rw [eK] at aK
+  have aKH := a4 _ (C.wellFormed.comp_lt (Fin.isLt K) (Fin.isLt H))
+  rw [(i9 _ (Fin.isLt K) _ (Fin.isLt H) hkh).1] at aKH
+  rw [eK, eL, i11, a4 _ (Fin.isLt H), aK, aKH, hbz _ _ (Or.inl (isIdent1_ident1 C hx)),
+    hbz _ _ (Or.inl (isIdent1_ident1 C hx)), htz _ _ _ (Or.inl (isIdent1_ident1 C hx))] at E
+  apply eqMod_of_dvd
+  obtain ⟨q, hq⟩ := dvd_of_eqMod E
+  exact ⟨q, by omega⟩
+
+/-- **A normal-unit decoding satisfies the functor law** (support; ledger L.encoding; H8-13c,
+l. 39): the compositor's associativity at `ℓ_u(c)`, `V_k` and `V_h`, for `h : a → b` and
+`k : b → c`. -/
+theorem functor_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) :
+    C.tables.FunctorLaw c.toRecord := by
+  intro u h k hu hh hk ho hkh
+  obtain ⟨U, rfl⟩ : ∃ U : (decodeBase C).Cell1, Fin.val U = u := ⟨⟨u, hu⟩, rfl⟩
+  obtain ⟨H, rfl⟩ : ∃ H : (decodeAction C).Arrow, Fin.val H = h := ⟨⟨h, hh⟩, rfl⟩
+  obtain ⟨K, rfl⟩ : ∃ K : (decodeAction C).Arrow, Fin.val K = k := ⟨⟨k, hk⟩, rfl⟩
+  obtain ⟨⟨-, c2, -⟩, -, -, ⟨-, f2, -⟩, ⟨-, -, -, a4, -, -⟩, -⟩ := strictLaws_of_decoded C hG hA
+  obtain ⟨i1, -, -, -, -, -, -, -, -, -, i11, -⟩ := C.wellFormed.2
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, -, -, htz⟩ := hval c.toRecord
+  have hKH : (decodeAction C).src K = (decodeAction C).tgt H := Fin.ext (composable_iff.mp hkh)
+  have hHo : (decodeAction C).over ((decodeAction C).src H) = (decodeBase C).src1 U :=
+    Fin.ext (arrowOver_iff.mp ho)
+  have hKo : (decodeAction C).over ((decodeAction C).src K) = (decodeBase C).src1 U :=
+    (congrArg (decodeAction C).over hKH).trans ((hA.over_src_tgt H).symm.trans hHo)
+  have heg : (TotalArrow.lift hA U ((decodeAction C).tgt K)
+      ((hA.over_src_tgt K).symm.trans hKo)).point =
+        (decodeAction C).tgt (TotalArrow.vertical hG.toIsStrict hA K).arrow := rfl
+  have h₁ := heg.trans (total_tgt1_comp1 hG.toIsStrict hA
+    (TotalArrow.vertical hG.toIsStrict hA K) (TotalArrow.vertical hG.toIsStrict hA H) hKH).symm
+  have h₂ := (total_src1_comp1 hG.toIsStrict hA (TotalArrow.lift hA U ((decodeAction C).tgt K)
+    ((hA.over_src_tgt K).symm.trans hKo)) (TotalArrow.vertical hG.toIsStrict hA K) heg).trans hKH
+  have E := eqMod_of_add_eq_add (hN.assoc (TotalArrow.lift hA U ((decodeAction C).tgt K)
+      ((hA.over_src_tgt K).symm.trans hKo)) (TotalArrow.vertical hG.toIsStrict hA K)
+      (TotalArrow.vertical hG.toIsStrict hA H) heg hKH h₁ h₂)
+    (decode_vertical_vertical C hm hG hA c K H hKH)
+    (decode_compositor_comp_eqMod C hm hG hA c (TotalArrow.lift hA U ((decodeAction C).tgt K)
+      ((hA.over_src_tgt K).symm.trans hKo)) (TotalArrow.vertical hG.toIsStrict hA K)
+      (TotalArrow.vertical hG.toIsStrict hA H) hKH h₁)
+    (decode_lift_vertical C hm hG hA c U K hKo)
+    (decode_comp_compositor_eqMod C hm hG hA c (TotalArrow.lift hA U ((decodeAction C).tgt K)
+      ((hA.over_src_tgt K).symm.trans hKo)) (TotalArrow.vertical hG.toIsStrict hA K)
+      (TotalArrow.vertical hG.toIsStrict hA H) heg h₂)
+  dsimp only [TotalArrow.vertical, TotalArrow.lift, decodeBase, decodeAction] at E
+  have hx : C.tables.src1 (Fin.val U) < objects C.tables := Fin.isLt ((decodeBase C).src1 U)
+  have hq : C.tables.actObj (Fin.val U) (C.tables.tgt (Fin.val K)) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint U ((decodeAction C).tgt K))
+  have eK : C.tables.over (C.tables.src (Fin.val K)) = C.tables.src1 (Fin.val U) :=
+    congrArg Fin.val hKo
+  have eH : C.tables.over (C.tables.src (Fin.val H)) = C.tables.src1 (Fin.val U) :=
+    arrowOver_iff.mp ho
+  have i11x : C.tables.comp1 (C.tables.ident1 (C.tables.src1 (Fin.val U)))
+      (C.tables.ident1 (C.tables.src1 (Fin.val U))) =
+        C.tables.ident1 (C.tables.src1 (Fin.val U)) := by
+    have e := (c2 _ (C.wellFormed.ident1_lt hx)).1
+    rwa [(i1 _ hx).1] at e
+  have aH := a4 _ (Fin.isLt H)
+  rw [eH] at aH
+  have eA : C.tables.comp (C.tables.ident (C.tables.actObj (Fin.val U) (C.tables.tgt (Fin.val K))))
+      (C.tables.actArr (Fin.val U) (Fin.val K)) = C.tables.actArr (Fin.val U) (Fin.val K) := by
+    have bA : C.tables.actArr (Fin.val U) (Fin.val K) < C.tables.arrows :=
+      Fin.isLt ((decodeAction C).actArrow U K)
+    have e := (f2 _ bA).2
+    rwa [(i11 _ (Fin.isLt U) _ (Fin.isLt K) (arrowOver_iff.mpr eK)).2] at e
+  rw [eK, eH, i11x, (c2 _ (Fin.isLt U)).1, aH, eA, hcz _ _ (Or.inl (isIdent_ident C hq)),
+    htz _ _ _ (Or.inr (isIdent1_ident1 C hx))] at E
+  apply eqMod_of_dvd
+  obtain ⟨q, hq⟩ := dvd_of_eqMod E
+  exact ⟨-q, by rw [Int.mul_neg]; omega⟩
+
+/-- **A normal-unit decoding satisfies the naturality law** (support; ledger L.encoding; H8-13c,
+l. 39): horizontal naturality at `θ̂_b` and the identity 2-cell of `V_h`, for `h : a → b`. -/
+theorem naturality_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) :
+    C.tables.NaturalityLaw c.toRecord := by
+  intro θ h hθ hh ho
+  obtain ⟨Θ, rfl⟩ : ∃ Θ : (decodeBase C).Cell2, Fin.val Θ = θ := ⟨⟨θ, hθ⟩, rfl⟩
+  obtain ⟨H, rfl⟩ : ∃ H : (decodeAction C).Arrow, Fin.val H = h := ⟨⟨h, hh⟩, rfl⟩
+  obtain ⟨-, -, ⟨-, h2, -, -⟩, ⟨-, f2, -⟩, -, ⟨-, k2, -, -⟩⟩ := strictLaws_of_decoded C hG hA
+  obtain ⟨i1, -, i3, -, -, -, -, -, -, -, i11, -⟩ := C.wellFormed.2
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, -, hzz, htz⟩ := hval c.toRecord
+  have hHo : (decodeAction C).over ((decodeAction C).src H) =
+      (decodeBase C).src1 ((decodeBase C).src2 Θ) := Fin.ext (arrowOver_iff.mp ho)
+  have hb : (decodeAction C).over ((decodeAction C).tgt H) =
+      (decodeBase C).src1 ((decodeBase C).src2 Θ) := (hA.over_src_tgt H).symm.trans hHo
+  have E := eqMod_of_add_eq_add_add
+    (hN.horizontal (TotalCell.canonical hG.toIsStrict hA Θ ((decodeAction C).tgt H) hb)
+      ((decodedTotal C hG hA).id2 (TotalArrow.vertical hG.toIsStrict hA H)) rfl rfl)
+    (decode_hcomp_eqMod C hm hG hA c
+      (TotalCell.canonical hG.toIsStrict hA Θ ((decodeAction C).tgt H) hb)
+      ((decodedTotal C hG hA).id2 (TotalArrow.vertical hG.toIsStrict hA H)) rfl)
+    (decode_compositor_eqMod C hm hG hA c
+      (TotalCell.canonical hG.toIsStrict hA Θ ((decodeAction C).tgt H) hb).source
+      ((decodedTotal C hG hA).id2 (TotalArrow.vertical hG.toIsStrict hA H)).source rfl)
+    (decode_compositor_eqMod C hm hG hA c
+      (TotalCell.canonical hG.toIsStrict hA Θ ((decodeAction C).tgt H) hb).target
+      ((decodedTotal C hG hA).id2 (TotalArrow.vertical hG.toIsStrict hA H)).target rfl)
+    (decode_canonical C hm hG hA c Θ ((decodeAction C).tgt H) hb)
+    (decode_action_eqMod C hm hG hA c
+      ((decodedTotal C hG hA).id2 (TotalArrow.vertical hG.toIsStrict hA H)))
+  dsimp only [TotalCell.canonical, TotalCell.identity, TotalArrow.vertical, TotalArrow.lift,
+    decodedTotal, total, decodeBase, decodeAction] at E
+  have hx : C.tables.src1 (C.tables.src2 (Fin.val Θ)) < objects C.tables :=
+    Fin.isLt ((decodeBase C).src1 ((decodeBase C).src2 Θ))
+  have hi : C.tables.ident1 (C.tables.src1 (C.tables.src2 (Fin.val Θ))) < C.tables.cells1 :=
+    C.wellFormed.ident1_lt hx
+  have hq : C.tables.actObj (C.tables.tgt2 (Fin.val Θ)) (C.tables.tgt (Fin.val H)) <
+      C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) ((decodeAction C).tgt H))
+  have hs : C.tables.src (Fin.val H) < C.tables.points := Fin.isLt ((decodeAction C).src H)
+  have eH : C.tables.over (C.tables.src (Fin.val H)) = C.tables.src1 (C.tables.src2 (Fin.val Θ)) :=
+    arrowOver_iff.mp ho
+  have eY : C.tables.comp (C.tables.ident (C.tables.actObj (C.tables.tgt2 (Fin.val Θ))
+      (C.tables.tgt (Fin.val H)))) (C.tables.actArr (C.tables.tgt2 (Fin.val Θ)) (Fin.val H)) =
+        C.tables.actArr (C.tables.tgt2 (Fin.val Θ)) (Fin.val H) := by
+    have bT : C.tables.tgt2 (Fin.val Θ) < C.tables.cells1 := Fin.isLt ((decodeBase C).tgt2 Θ)
+    have bA : C.tables.actArr (C.tables.tgt2 (Fin.val Θ)) (Fin.val H) < C.tables.arrows :=
+      Fin.isLt ((decodeAction C).actArrow ((decodeBase C).tgt2 Θ) H)
+    have e := (f2 _ bA).2
+    rwa [(i11 _ bT _ (Fin.isLt H)
+      (arrowOver_iff.mpr (eH.trans (i3 _ (Fin.isLt Θ)).1))).2] at e
+  have ek : C.tables.actCell (C.tables.ident2 (C.tables.ident1 (C.tables.src1 (C.tables.src2
+      (Fin.val Θ))))) (C.tables.src (Fin.val H)) = C.tables.ident (C.tables.actObj
+        (C.tables.ident1 (C.tables.src1 (C.tables.src2 (Fin.val Θ)))) (C.tables.src (Fin.val H))) :=
+    k2 _ hi _ hs (pointOver_iff.mpr (eH.trans (i1 _ hx).1.symm))
+  rw [eH, (h2 _ (Fin.isLt Θ)).1, eY, ek, hcz _ _ (Or.inl (isIdent_ident C hq)),
+    hcz _ _ (Or.inr (isIdent_ident C (C.wellFormed.actObj_lt hi hs))),
+    hzz _ _ (isIdent2_ident2 C hi), htz _ _ _ (Or.inr (isIdent1_ident1 C hx)),
+    htz _ _ _ (Or.inr (isIdent1_ident1 C hx))] at E
+  apply eqMod_of_dvd
+  obtain ⟨q, hq⟩ := dvd_of_eqMod E
+  exact ⟨-q, by rw [Int.mul_neg]; omega⟩
+
+/-- **A normal-unit decoding satisfies the vertical law** (support; ledger L.encoding; H8-13c,
+l. 39): the vertical law at `η̂_a` after the 2-cell over `θ` from `(u, β_a ∘ α_a)` to `(u′, β_a)`,
+whose composite is `(η ∘ θ)^_a`. -/
+theorem vertical_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) :
+    C.tables.VerticalLaw c.toRecord := by
+  intro θ η p hθ hη hp hc ho
+  obtain ⟨Θ, rfl⟩ : ∃ Θ : (decodeBase C).Cell2, Fin.val Θ = θ := ⟨⟨θ, hθ⟩, rfl⟩
+  obtain ⟨Η, rfl⟩ : ∃ Η : (decodeBase C).Cell2, Fin.val Η = η := ⟨⟨η, hη⟩, rfl⟩
+  obtain ⟨P, rfl⟩ : ∃ P : (decodeAction C).Point, Fin.val P = p := ⟨⟨p, hp⟩, rfl⟩
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, -, -, -⟩ := hval c.toRecord
+  have hb : (decodeBase C).src2 Η = (decodeBase C).tgt2 Θ := Fin.ext (composable2_iff.mp hc)
+  have hPo : (decodeAction C).over P = (decodeBase C).src1 ((decodeBase C).src2 Θ) :=
+    Fin.ext (pointOver_iff.mp ho)
+  have hPη : (decodeAction C).over P = (decodeBase C).src1 ((decodeBase C).src2 Η) :=
+    hPo.trans ((hG.src1_src2 Θ).trans (congrArg (decodeBase C).src1 hb.symm))
+  have hβα : (decodeAction C).src ((decodeAction C).component Η P) =
+      (decodeAction C).tgt ((decodeAction C).component Θ P) := by
+    rw [hA.src_component _ _ hPη, hA.tgt_component _ _ hPo, hb]
+  have E := eqMod_of_eq_add (hN.vertical (TotalCell.canonical hG.toIsStrict hA Η P hPη)
+      ⟨Θ, ⟨P, (decodeBase C).src2 Θ, (decodeAction C).comp ((decodeAction C).component Η P)
+          ((decodeAction C).component Θ P), hPo,
+          (hA.src_comp _ _ hβα).trans (hA.src_component _ _ hPo)⟩,
+        ⟨P, (decodeBase C).src2 Η, (decodeAction C).component Η P, hPη,
+          hA.src_component _ _ hPη⟩, rfl, hb, rfl, rfl⟩ rfl)
+    (decode_vcomp_eqMod C hm hG hA c _ _ (by rfl))
+    (decode_canonical C hm hG hA c Η P hPη)
+    (decode_action_eqMod C hm hG hA c _)
+  dsimp only [TotalCell.canonical, TotalArrow.lift, decodeBase, decodeAction] at E
+  have hq : C.tables.actObj (C.tables.tgt2 (Fin.val Η)) (Fin.val P) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint ((decodeBase C).tgt2 Η) P)
+  rw [hcz _ _ (Or.inl (isIdent_ident C hq))] at E
+  apply eqMod_of_dvd
+  obtain ⟨q, hq⟩ := dvd_of_eqMod E
+  exact ⟨-q, by rw [Int.mul_neg]; omega⟩
+
+/-- **A normal-unit decoding satisfies the compositor naturality law** (support; ledger
+L.encoding; H8-13c, l. 39): the compositor's associativity at `ℓ_w(A_u b)`, `ℓ_u(b)` and `V_h`,
+for `h : a → b`. -/
+theorem compositor_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) :
+    C.tables.CompositorLaw c.toRecord := by
+  intro w u h hw hu hh hwu ho
+  obtain ⟨W, rfl⟩ : ∃ W : (decodeBase C).Cell1, Fin.val W = w := ⟨⟨w, hw⟩, rfl⟩
+  obtain ⟨U, rfl⟩ : ∃ U : (decodeBase C).Cell1, Fin.val U = u := ⟨⟨u, hu⟩, rfl⟩
+  obtain ⟨H, rfl⟩ : ∃ H : (decodeAction C).Arrow, Fin.val H = h := ⟨⟨h, hh⟩, rfl⟩
+  obtain ⟨⟨-, c2, -⟩, -, -, ⟨-, f2, -⟩, ⟨a1, -, -, -, -, -⟩, -⟩ := strictLaws_of_decoded C hG hA
+  obtain ⟨-, -, -, -, -, -, -, i8, -, i10, i11, -⟩ := C.wellFormed.2
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, -, -, htz⟩ := hval c.toRecord
+  have hWU : (decodeBase C).src1 W = (decodeBase C).tgt1 U := Fin.ext (composable1_iff.mp hwu)
+  have hHo : (decodeAction C).over ((decodeAction C).src H) = (decodeBase C).src1 U :=
+    Fin.ext (arrowOver_iff.mp ho)
+  have hb : (decodeAction C).over ((decodeAction C).tgt H) = (decodeBase C).src1 U :=
+    (hA.over_src_tgt H).symm.trans hHo
+  have heg : (TotalArrow.lift hA W ((decodeAction C).actPoint U ((decodeAction C).tgt H))
+      ((hA.over_actPoint U _ hb).trans hWU.symm)).point =
+        (decodeAction C).tgt (TotalArrow.lift hA U ((decodeAction C).tgt H) hb).arrow :=
+    (hA.tgt_id _).symm
+  have hgf : (TotalArrow.lift hA U ((decodeAction C).tgt H) hb).point =
+      (decodeAction C).tgt (TotalArrow.vertical hG.toIsStrict hA H).arrow := rfl
+  have h₁ := heg.trans (total_tgt1_comp1 hG.toIsStrict hA
+    (TotalArrow.lift hA U ((decodeAction C).tgt H) hb) (TotalArrow.vertical hG.toIsStrict hA H)
+    hgf).symm
+  have h₂ := (total_src1_comp1 hG.toIsStrict hA
+    (TotalArrow.lift hA W ((decodeAction C).actPoint U ((decodeAction C).tgt H))
+      ((hA.over_actPoint U _ hb).trans hWU.symm))
+    (TotalArrow.lift hA U ((decodeAction C).tgt H) hb) heg).trans hgf
+  have E := eqMod_of_add_eq_add (hN.assoc
+      (TotalArrow.lift hA W ((decodeAction C).actPoint U ((decodeAction C).tgt H))
+        ((hA.over_actPoint U _ hb).trans hWU.symm))
+      (TotalArrow.lift hA U ((decodeAction C).tgt H) hb) (TotalArrow.vertical hG.toIsStrict hA H)
+      heg hgf h₁ h₂)
+    (decode_lift_vertical C hm hG hA c U H hHo)
+    (decode_compositor_comp_eqMod C hm hG hA c
+      (TotalArrow.lift hA W ((decodeAction C).actPoint U ((decodeAction C).tgt H))
+        ((hA.over_actPoint U _ hb).trans hWU.symm))
+      (TotalArrow.lift hA U ((decodeAction C).tgt H) hb) (TotalArrow.vertical hG.toIsStrict hA H)
+      hgf h₁)
+    (decode_lift_lift C hm hG hA c W U ((decodeAction C).tgt H) hWU hb)
+    (decode_comp_compositor_eqMod C hm hG hA c
+      (TotalArrow.lift hA W ((decodeAction C).actPoint U ((decodeAction C).tgt H))
+        ((hA.over_actPoint U _ hb).trans hWU.symm))
+      (TotalArrow.lift hA U ((decodeAction C).tgt H) hb) (TotalArrow.vertical hG.toIsStrict hA H)
+      heg h₂)
+  dsimp only [TotalArrow.vertical, TotalArrow.lift, decodeBase, decodeAction] at E
+  have hx : C.tables.src1 (Fin.val U) < objects C.tables := Fin.isLt ((decodeBase C).src1 U)
+  have bX : C.tables.actObj (Fin.val U) (C.tables.tgt (Fin.val H)) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint U ((decodeAction C).tgt H))
+  have bY : C.tables.actObj (Fin.val W) (C.tables.actObj (Fin.val U) (C.tables.tgt (Fin.val H))) <
+      C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint W ((decodeAction C).actPoint U ((decodeAction C).tgt H)))
+  have bA : C.tables.actArr (Fin.val U) (Fin.val H) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).actArrow U H)
+  have bt : C.tables.tgt (Fin.val H) < C.tables.points := Fin.isLt ((decodeAction C).tgt H)
+  have eH : C.tables.over (C.tables.src (Fin.val H)) = C.tables.src1 (Fin.val U) :=
+    arrowOver_iff.mp ho
+  have eA : C.tables.comp (C.tables.ident (C.tables.actObj (Fin.val U) (C.tables.tgt (Fin.val H))))
+      (C.tables.actArr (Fin.val U) (Fin.val H)) = C.tables.actArr (Fin.val U) (Fin.val H) := by
+    have e := (f2 _ bA).2
+    rwa [(i11 _ (Fin.isLt U) _ (Fin.isLt H) ho).2] at e
+  have hXo : C.tables.pointOver (Fin.val W) (C.tables.actObj (Fin.val U)
+      (C.tables.tgt (Fin.val H))) = true := by
+    rw [pointOver_iff, i10 _ (Fin.isLt U) _ bt (pointOver_iff.mpr (congrArg Fin.val hb))]
+    exact (composable1_iff.mp hwu).symm
+  have aW := a1 _ (Fin.isLt W) _ bX hXo
+  have iY : C.tables.comp (C.tables.ident (C.tables.actObj (Fin.val W) (C.tables.actObj
+      (Fin.val U) (C.tables.tgt (Fin.val H))))) (C.tables.ident (C.tables.actObj (Fin.val W)
+        (C.tables.actObj (Fin.val U) (C.tables.tgt (Fin.val H))))) =
+          C.tables.ident (C.tables.actObj (Fin.val W) (C.tables.actObj (Fin.val U)
+            (C.tables.tgt (Fin.val H)))) := by
+    have e := (f2 _ (C.wellFormed.ident_lt bY)).1
+    rwa [(i8 _ bY).1] at e
+  rw [eH, (c2 _ (Fin.isLt U)).1, eA, aW, iY, hcz _ _ (Or.inl (isIdent_ident C bY)),
+    hcz _ _ (Or.inl (isIdent_ident C bY)), htz _ _ _ (Or.inr (isIdent1_ident1 C hx))] at E
+  apply eqMod_of_dvd
+  obtain ⟨q, hq⟩ := dvd_of_eqMod E
+  exact ⟨-q, by rw [Int.mul_neg]; omega⟩
+
+/-- **A normal-unit decoding satisfies the associativity law** (support; ledger L.encoding;
+H8-13c, l. 39): the compositor's associativity at the three lifts `ℓ_v`, `ℓ_w` and `ℓ_u`. -/
+theorem associativity_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) :
+    C.tables.AssociativityLaw c.toRecord := by
+  intro v w u p hv hw hu hp hvw hwu ho
+  obtain ⟨Vc, rfl⟩ : ∃ Vc : (decodeBase C).Cell1, Fin.val Vc = v := ⟨⟨v, hv⟩, rfl⟩
+  obtain ⟨W, rfl⟩ : ∃ W : (decodeBase C).Cell1, Fin.val W = w := ⟨⟨w, hw⟩, rfl⟩
+  obtain ⟨U, rfl⟩ : ∃ U : (decodeBase C).Cell1, Fin.val U = u := ⟨⟨u, hu⟩, rfl⟩
+  obtain ⟨P, rfl⟩ : ∃ P : (decodeAction C).Point, Fin.val P = p := ⟨⟨p, hp⟩, rfl⟩
+  obtain ⟨-, -, -, ⟨-, f2, -⟩, ⟨a1, -, -, -, -, -⟩, -⟩ := strictLaws_of_decoded C hG hA
+  obtain ⟨-, i2, -, -, -, -, -, i8, -, -, -, -⟩ := C.wellFormed.2
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, hbz, -, -⟩ := hval c.toRecord
+  have hVW : (decodeBase C).src1 Vc = (decodeBase C).tgt1 W := Fin.ext (composable1_iff.mp hvw)
+  have hWU : (decodeBase C).src1 W = (decodeBase C).tgt1 U := Fin.ext (composable1_iff.mp hwu)
+  have hPo : (decodeAction C).over P = (decodeBase C).src1 U := Fin.ext (pointOver_iff.mp ho)
+  have hg : (decodeAction C).over ((decodeAction C).actPoint U P) = (decodeBase C).src1 W :=
+    (hA.over_actPoint U P hPo).trans hWU.symm
+  have he : (decodeAction C).over ((decodeAction C).actPoint W ((decodeAction C).actPoint U P)) =
+      (decodeBase C).src1 Vc :=
+    (hA.over_actPoint W _ hg).trans hVW.symm
+  have heg : (TotalArrow.lift hA Vc ((decodeAction C).actPoint W ((decodeAction C).actPoint U P))
+      he).point = (decodeAction C).tgt (TotalArrow.lift hA W
+        ((decodeAction C).actPoint U P) hg).arrow := (hA.tgt_id _).symm
+  have hgf : (TotalArrow.lift hA W ((decodeAction C).actPoint U P) hg).point =
+      (decodeAction C).tgt (TotalArrow.lift hA U P hPo).arrow := (hA.tgt_id _).symm
+  have h₁ := heg.trans (total_tgt1_comp1 hG.toIsStrict hA
+    (TotalArrow.lift hA W ((decodeAction C).actPoint U P) hg) (TotalArrow.lift hA U P hPo)
+    hgf).symm
+  have h₂ := (total_src1_comp1 hG.toIsStrict hA
+    (TotalArrow.lift hA Vc ((decodeAction C).actPoint W ((decodeAction C).actPoint U P)) he)
+    (TotalArrow.lift hA W ((decodeAction C).actPoint U P) hg) heg).trans hgf
+  have E := eqMod_of_add_eq_add (hN.assoc
+      (TotalArrow.lift hA Vc ((decodeAction C).actPoint W ((decodeAction C).actPoint U P)) he)
+      (TotalArrow.lift hA W ((decodeAction C).actPoint U P) hg) (TotalArrow.lift hA U P hPo)
+      heg hgf h₁ h₂)
+    (decode_lift_lift C hm hG hA c W U P hWU hPo)
+    (decode_compositor_comp_eqMod C hm hG hA c
+      (TotalArrow.lift hA Vc ((decodeAction C).actPoint W ((decodeAction C).actPoint U P)) he)
+      (TotalArrow.lift hA W ((decodeAction C).actPoint U P) hg) (TotalArrow.lift hA U P hPo)
+      hgf h₁)
+    (decode_lift_lift C hm hG hA c Vc W ((decodeAction C).actPoint U P) hVW hg)
+    (decode_comp_compositor_eqMod C hm hG hA c
+      (TotalArrow.lift hA Vc ((decodeAction C).actPoint W ((decodeAction C).actPoint U P)) he)
+      (TotalArrow.lift hA W ((decodeAction C).actPoint U P) hg) (TotalArrow.lift hA U P hPo)
+      heg h₂)
+  dsimp only [TotalArrow.lift, decodeBase, decodeAction] at E
+  have bX : C.tables.actObj (Fin.val U) (Fin.val P) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint U P)
+  have bY : C.tables.actObj (Fin.val W) (C.tables.actObj (Fin.val U) (Fin.val P)) <
+      C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint W ((decodeAction C).actPoint U P))
+  have bZ : C.tables.actObj (Fin.val Vc) (C.tables.actObj (Fin.val W) (C.tables.actObj
+      (Fin.val U) (Fin.val P))) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint Vc ((decodeAction C).actPoint W
+      ((decodeAction C).actPoint U P)))
+  have bVW : C.tables.comp1 (Fin.val Vc) (Fin.val W) < C.tables.cells1 :=
+    C.wellFormed.comp1_lt (Fin.isLt Vc) (Fin.isLt W)
+  have aW := a1 _ (Fin.isLt W) _ bX (pointOver_iff.mpr (congrArg Fin.val hg))
+  have iY : C.tables.comp (C.tables.ident (C.tables.actObj (Fin.val W) (C.tables.actObj
+      (Fin.val U) (Fin.val P)))) (C.tables.ident (C.tables.actObj (Fin.val W) (C.tables.actObj
+        (Fin.val U) (Fin.val P)))) = C.tables.ident (C.tables.actObj (Fin.val W)
+          (C.tables.actObj (Fin.val U) (Fin.val P))) := by
+    have e := (f2 _ (C.wellFormed.ident_lt bY)).1
+    rwa [(i8 _ bY).1] at e
+  have hXo : C.tables.pointOver (C.tables.comp1 (Fin.val Vc) (Fin.val W))
+      (C.tables.actObj (Fin.val U) (Fin.val P)) = true := by
+    rw [pointOver_iff, (i2 _ (Fin.isLt Vc) _ (Fin.isLt W) hvw).1]
+    exact congrArg Fin.val hg
+  have aVW := a1 _ bVW _ bX hXo
+  rw [aW, iY, aVW, hcz _ _ (Or.inl (isIdent_ident C bZ)),
+    hcz _ _ (Or.inr (isIdent_ident C (C.wellFormed.actObj_lt bVW bX))),
+    hbz _ _ (Or.inr (isIdent_ident C bY)), hbz _ _ (Or.inr (isIdent_ident C bX))] at E
+  apply eqMod_of_dvd
+  obtain ⟨q, hq⟩ := dvd_of_eqMod E
+  exact ⟨q, by omega⟩
+
+/-- **A normal-unit decoding satisfies the horizontal law** (support; ledger L.encoding; H8-13c,
+l. 39): horizontal naturality at the canonical 2-cells `η̂_(A_u′ a)` and `θ̂_a`. -/
+theorem horizontal_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) :
+    C.tables.HorizontalLaw c.toRecord := by
+  intro η θ p hη hθ hp hc ho
+  obtain ⟨Η, rfl⟩ : ∃ Η : (decodeBase C).Cell2, Fin.val Η = η := ⟨⟨η, hη⟩, rfl⟩
+  obtain ⟨Θ, rfl⟩ : ∃ Θ : (decodeBase C).Cell2, Fin.val Θ = θ := ⟨⟨θ, hθ⟩, rfl⟩
+  obtain ⟨P, rfl⟩ : ∃ P : (decodeAction C).Point, Fin.val P = p := ⟨⟨p, hp⟩, rfl⟩
+  obtain ⟨-, -, -, ⟨-, f2, -⟩, ⟨a1, -, -, -, -, -⟩, -⟩ := strictLaws_of_decoded C hG hA
+  obtain ⟨-, -, i3, -, -, -, -, i8, -, -, -, -⟩ := C.wellFormed.2
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, -, -, -⟩ := hval c.toRecord
+  have hcell : (decodeBase C).src1 ((decodeBase C).src2 Η) =
+      (decodeBase C).tgt1 ((decodeBase C).src2 Θ) := Fin.ext (composable1_iff.mp hc)
+  have hPo : (decodeAction C).over P = (decodeBase C).src1 ((decodeBase C).src2 Θ) :=
+    Fin.ext (pointOver_iff.mp ho)
+  have hPt : (decodeAction C).over P = (decodeBase C).src1 ((decodeBase C).tgt2 Θ) :=
+    hPo.trans (hG.src1_src2 Θ)
+  have hq : (decodeAction C).over ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P) =
+      (decodeBase C).src1 ((decodeBase C).src2 Η) :=
+    (hA.over_actPoint _ _ hPt).trans ((hG.tgt1_src2 Θ).symm.trans hcell.symm)
+  have hwu : (decodeBase C).src1 ((decodeBase C).tgt2 Η) =
+      (decodeBase C).tgt1 ((decodeBase C).tgt2 Θ) :=
+    (hG.src1_src2 Η).symm.trans (hcell.trans (hG.tgt1_src2 Θ))
+  have hs : (TotalCell.canonical hG.toIsStrict hA Η
+      ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P) hq).source.point =
+        (decodeAction C).tgt (TotalCell.canonical hG.toIsStrict hA Θ P hPo).source.arrow :=
+    (hA.tgt_component Θ P hPo).symm
+  have ht : (TotalCell.canonical hG.toIsStrict hA Η
+      ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P) hq).target.point =
+        (decodeAction C).tgt (TotalCell.canonical hG.toIsStrict hA Θ P hPo).target.arrow :=
+    (hA.tgt_id _).symm
+  have E := eqMod_of_add_eq_add_add (hN.horizontal (TotalCell.canonical hG.toIsStrict hA Η
+      ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P) hq)
+      (TotalCell.canonical hG.toIsStrict hA Θ P hPo) hs ht)
+    (decode_hcomp_eqMod C hm hG hA c (TotalCell.canonical hG.toIsStrict hA Η
+      ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P) hq)
+      (TotalCell.canonical hG.toIsStrict hA Θ P hPo) hs)
+    (decode_compositor_eqMod C hm hG hA c (TotalCell.canonical hG.toIsStrict hA Η
+      ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P) hq).source
+      (TotalCell.canonical hG.toIsStrict hA Θ P hPo).source hs)
+    (decode_lift_lift C hm hG hA c ((decodeBase C).tgt2 Η) ((decodeBase C).tgt2 Θ) P hwu hPt)
+    (decode_canonical C hm hG hA c Η ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P) hq)
+    (decode_canonical C hm hG hA c Θ P hPo)
+  dsimp only [TotalCell.canonical, TotalArrow.lift, decodeBase, decodeAction] at E
+  have bq : C.tables.actObj (C.tables.tgt2 (Fin.val Θ)) (Fin.val P) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P)
+  have bY : C.tables.actObj (C.tables.tgt2 (Fin.val Η)) (C.tables.actObj
+      (C.tables.tgt2 (Fin.val Θ)) (Fin.val P)) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint ((decodeBase C).tgt2 Η)
+      ((decodeAction C).actPoint ((decodeBase C).tgt2 Θ) P))
+  have bT : C.tables.tgt2 (Fin.val Η) < C.tables.cells1 := Fin.isLt ((decodeBase C).tgt2 Η)
+  have hqo : C.tables.pointOver (C.tables.tgt2 (Fin.val Η))
+      (C.tables.actObj (C.tables.tgt2 (Fin.val Θ)) (Fin.val P)) = true := by
+    rw [pointOver_iff, ← (i3 _ (Fin.isLt Η)).1]
+    exact congrArg Fin.val hq
+  have aη := a1 _ bT _ bq hqo
+  have iY : C.tables.comp (C.tables.ident (C.tables.actObj (C.tables.tgt2 (Fin.val Η))
+      (C.tables.actObj (C.tables.tgt2 (Fin.val Θ)) (Fin.val P)))) (C.tables.ident
+        (C.tables.actObj (C.tables.tgt2 (Fin.val Η)) (C.tables.actObj (C.tables.tgt2 (Fin.val Θ))
+          (Fin.val P)))) = C.tables.ident (C.tables.actObj (C.tables.tgt2 (Fin.val Η))
+            (C.tables.actObj (C.tables.tgt2 (Fin.val Θ)) (Fin.val P))) := by
+    have e := (f2 _ (C.wellFormed.ident_lt bY)).1
+    rwa [(i8 _ bY).1] at e
+  rw [aη, iY, hcz _ _ (Or.inl (isIdent_ident C bY))] at E
+  apply eqMod_of_dvd
+  obtain ⟨q, hq⟩ := dvd_of_eqMod E
+  exact ⟨q, by omega⟩
+
+/-- **A normal-unit decoding satisfies the seven laws** (support; ledger L.encoding; H8-13c,
+l. 39): each law is one pseudofunctor law at canonical cells, read through the reconstruction
+formulas. -/
+theorem laws_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) : C.tables.Laws c.toRecord :=
+  ⟨cocycle_of_normalUnit C hm hG hA c hN, functor_of_normalUnit C hm hG hA c hN,
+    naturality_of_normalUnit C hm hG hA c hN, vertical_of_normalUnit C hm hG hA c hN,
+    compositor_of_normalUnit C hm hG hA c hN, associativity_of_normalUnit C hm hG hA c hN,
+    horizontal_of_normalUnit C hm hG hA c hN⟩
+
+end PseudofunctorToLaws
+
+end CentralComparison
 
 /-! ## The statements, proved -/
 
