@@ -5577,6 +5577,13 @@ CaseTyped.calReadingOutside	Experiments.CaseTyped.PairingContextReadingCalibrati
 CaseTyped.calReadingTwo	Experiments.CaseTyped.PairingContextReadingCalibration	base	calibration	G1.comp	-	7355264998,7357204609,6169025961	proved
 CaseTyped.calReadingTyping	Experiments.CaseTyped.PairingContextReadingCalibration	base	calibration	G1.comp	-	7355264998,7357204609,6169025961	proved
 CaseTyped.calReadingTyping_noUnitAtom	Experiments.CaseTyped.PairingContextReadingCalibration	base	calibration	G1.comp	S0.*	7355264998,7357204609,6169025961	proved
+CaseTyped.CoproductJointContexts.copairBetaJointHitting	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998,7357204609,6169025961	target
+CaseTyped.CoproductJointContexts.copairBetaPairingContext	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998,7357204609,6169025961	target
+CaseTyped.CoproductJointContexts.copairPairingContextEquiv	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6169025961	target
+CaseTyped.CoproductJointContexts.copairPairingContextEquivReflects	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6169025961	target
+CaseTyped.CoproductJointContexts.copairSameJointHitting	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7355264998,7357204609,6169025961	target
+CaseTyped.CoproductJointContexts.summandInterpolation	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*	7230026267,7355264998,7357204609,6169025961	target
+CaseTyped.CoproductJointContexts.summandWindowClosure	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*	7230026267,7355264998,7357204609,6169025961	target
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CombProduct.hasReservedLeaf_iff_mem_reserveCylinders	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved

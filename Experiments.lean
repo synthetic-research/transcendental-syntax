@@ -135,6 +135,7 @@ import Experiments.CaseTyped.PairingContextCalibration
 import Experiments.CaseTyped.PairingContextReading
 import Experiments.CaseTyped.PairingContextReadingProofs
 import Experiments.CaseTyped.PairingContextReadingCalibration
+import Experiments.CaseTyped.CoproductJointContexts
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
