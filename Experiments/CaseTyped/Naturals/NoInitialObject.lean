@@ -22,9 +22,11 @@ restated here.
   initial, `CoproductContexts.noInitialType_at` at the same data. Every type of N's signature has
   a closed value, `N` having `z`.
 - *In the bundled category* (`NatHom.exists_ne_two`, `NatHom.no_initial`): every hom-type
-  `NatHom A 2` has two distinct classes, those of the two constant arrows
-  (`NatHom.ofRep_eq_ofRep_iff`); so no type has exactly one class into every type. The hom-types
-  do not depend on `HMGU`, and no composite enters.
+  `NatHom A 2` has two distinct classes, those of the two constant arrows; so no type has exactly
+  one class into every type. The hom-types do not depend on `HMGU`, and no composite enters. Both
+  are the quotient owner's theorems at N (`ArrowQuotientHom.exists_ne_two`,
+  `ArrowQuotientHom.no_initial`, in `CaseTyped.ArrowQuotientProofs`) since the helpers'
+  consolidation (the review of #548, 6173764333, item 6): `NatHom` is the owner's hom-type at N.
 
 **Source contract.** IK report l. 90 ("Obstruction: there is no initial object") and §1.6, l. 335
 ("No initial object. Every type has a closed value, and const a ≄_c const b : I → 2"); VIK report
@@ -52,10 +54,12 @@ item 8, quoted above. The target's statement, with `IsInitialType`, is
 - *By instance.* The proof is the base's general form at `natSignature`, `natOracle` and
   `isValue_natValue`; the carrier of `N` is not enumerated, and no numeral is listed: the source's
   closed value is `natValue I`.
-- *The bundled corollary is on #531's `NatHom`*, at the fixed typing `natArrowTyping`.
+- *The bundled corollary is on #531's `NatHom`*, at the fixed typing `natArrowTyping`: the
+  owner's, at N's sort oracle and values.
 
 **Choice.** All four theorems use `Classical.choice`, through the base's IC6
-(`arrowSequent_iff_exhaustiveAt_at`) and D1-b (`equivC_iff_arrowRel`).
+(`arrowSequent_iff_exhaustiveAt_at`) and D1-b (`equivC_iff_arrowRel`), which the forms over a
+signature read.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `natConstArrowsApart`,
 `noInitialObject_holds`, `NatHom.exists_ne_two` and `NatHom.no_initial` (G3.noinit, given S0.* and
@@ -63,9 +67,10 @@ S3.N). The target `noInitialObject` (G3.noinit, the initial object, IK's K3) is 
 Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConstantArrowsAt`, for the general forms
-(`CoproductContexts.constArrowsApart_at`, `CoproductContexts.noInitialType_at`), and through it
-`CaseTyped.CoproductContexts` (`constArrow`); `CaseTyped.Naturals.Category`, for the hom-types
-(`NatHom`, `NatHom.ofRep`, `NatHom.ofRep_eq_ofRep_iff`, `natArrowTyping`), and through it
+(`CoproductContexts.constArrowsApart_at`, `CoproductContexts.noInitialType_at`) and the constant
+arrow `CoproductContexts.constArrow`; `CaseTyped.Naturals.Category`, for the hom-types (`NatHom`,
+`natArrowTyping`), and through it `CaseTyped.ArrowQuotientProofs` (the owner's
+`ArrowQuotientHom.exists_ne_two` and `ArrowQuotientHom.no_initial`),
 `CaseTyped.Naturals.Instances` (`natOracle`), `CaseTyped.Naturals.InternalCompletenessAt`
 (`isValue_natValue`) and `CaseTyped.Naturals.Targets` (the target, `IsInitialType`). No
 calibration module is imported.
@@ -106,24 +111,23 @@ namespace NatHom
 
 /-- **Every type of `M_c^N` has two distinct arrows into `2`, in the bundled category**
 (generated; ledger G3.noinit, given S0.* and S3.N): the classes of the two constant arrows, which
-are not `≃_c` (`natConstArrowsApart`, `NatHom.ofRep_eq_ofRep_iff`). No `HMGU`: the hom-types do
-not depend on it. -/
+are not `≃_c`. The quotient owner's `ArrowQuotientHom.exists_ne_two`
+(`CaseTyped.ArrowQuotientProofs`) at N's sort oracle and values, `NatHom` being the owner's
+hom-type and `sortTwo` the sort `1 + 1`, by definition. No `HMGU`: the hom-types do not depend on
+it. -/
 theorem exists_ne_two (A : CaseSort natSignature.Base) : ∃ f g : NatHom A sortTwo, f ≠ g :=
-  let ⟨hl, hr, hne⟩ := natConstArrowsApart A
-  ⟨ofRep ⟨_, hl⟩, ofRep ⟨_, hr⟩, fun e => hne (ofRep_eq_ofRep_iff.mp e)⟩
+  ArrowQuotientHom.exists_ne_two natOracle isValue_natValue A
 
 /-- **No object of the bundled category of `M_c^N` is initial** (generated; ledger G3.noinit,
 given S0.* and S3.N; IK report l. 90, "there is no initial object"): no type `I` has exactly one
-class of case-defined arrows into every type, having two into `2` (`NatHom.exists_ne_two`). The
-dual of `LocalisedStellar.CategoryData`'s `IsTerminal`, relative to every object, written out on
-the hom-types `NatHom`, as the base's `noInitialCaseHom` is on `CaseHom`. No `HMGU`, and no
+class of case-defined arrows into every type. The quotient owner's `ArrowQuotientHom.no_initial`
+(`CaseTyped.ArrowQuotientProofs`) at N's sort oracle and values. The dual of
+`LocalisedStellar.CategoryData`'s `IsTerminal`, relative to every object, written out on the
+hom-types `NatHom`, as the base's `noInitialCaseHom` is on `CaseHom`. No `HMGU`, and no
 composite. -/
 theorem no_initial (I : CaseSort natSignature.Base) :
-    ¬ ∀ Z : CaseSort natSignature.Base, ∃ f : NatHom I Z, ∀ f' : NatHom I Z, f' = f := by
-  intro h
-  obtain ⟨f, g, hfg⟩ := exists_ne_two I
-  obtain ⟨k, hk⟩ := h sortTwo
-  exact hfg ((hk f).trans (hk g).symm)
+    ¬ ∀ Z : CaseSort natSignature.Base, ∃ f : NatHom I Z, ∀ f' : NatHom I Z, f' = f :=
+  ArrowQuotientHom.no_initial natOracle isValue_natValue I
 
 end NatHom
 

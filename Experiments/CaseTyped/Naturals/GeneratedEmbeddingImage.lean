@@ -118,7 +118,10 @@ nothing.
 it `CaseTyped.Naturals.GeneratedEmbedding` (`arrowQuotientGeneratedTransfer`),
 `CaseTyped.Naturals.Category` (`NatHom`, `NatHom.rel` and its lemmas, `natCaseArrowCategory`),
 `CaseTyped.Naturals.Conservativity` (`unliftGenSort` and its two lemmas,
-`isValue_liftGenSort_iff`), `CaseTyped.Naturals.InternalCompletenessAt` (`natValue`,
+`isValue_liftGenSort_iff`, all wrappers of the base's since the helpers' consolidation; so
+`generatedEmbeddingInjectiveValues` rewrites with `unliftGenSort`'s equation before it unfolds the
+base's `CaseTyped.unliftGenSort`, of `CaseTyped.GeneratedLiftProofs`),
+`CaseTyped.Naturals.InternalCompletenessAt` (`natValue`,
 `isValue_natValue`) and `CaseTyped.Naturals.Constructors` (`numeral_injective`,
 `isValue_numeral`). `CaseTyped.Naturals.PMCategory`, for `IsPMFunction.total` and
 `IsPMFunction.isValue`. Through them `CaseTyped.PointBiorthogonals` (`genValues`,
@@ -182,7 +185,9 @@ theorem generatedEmbeddingInjectiveValues :
               obtain ⟨e, he, hinj⟩ := generatedEmbeddingInjectiveValues b hb
               exact ⟨fun n => inrTerm (e n), fun n => InTWith.inr (he n),
                 fun m n hmn => hinj m n (inrTerm_inj hmn)⟩
-          | some b' => simp [unliftGenSort, ha, hb] at h
+          | some b' =>
+              rw [unliftGenSort] at h ha hb
+              simp [CaseTyped.unliftGenSort, ha, hb] at h
   | .prod a b, h => by
       cases ha : unliftGenSort natSignature a with
       | none =>
@@ -197,7 +202,9 @@ theorem generatedEmbeddingInjectiveValues :
               exact ⟨fun n => pairTerm (natValue a) (e n),
                 fun n => InTWith.pair (isValue_natValue a) (he n),
                 fun m n hmn => hinj m n (pairTerm_inj hmn).2⟩
-          | some b' => simp [unliftGenSort, ha, hb] at h
+          | some b' =>
+              rw [unliftGenSort] at h ha hb
+              simp [CaseTyped.unliftGenSort, ha, hb] at h
 
 /-- **The pigeonhole step: no relation sends an injective sequence of terms into the closed values
 of a sort that has finitely many, when another relation takes its outputs back** (support; ledger
