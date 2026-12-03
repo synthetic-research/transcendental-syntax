@@ -1291,4 +1291,595 @@ theorem constraintCompiler_emptyScope_holds : constraintCompiler_emptyScope := b
   · rw [S.compile_append, List.flatMap_cons, List.flatMap_nil, List.append_nil, hcyl,
       ite_eq_right fun h' => h (hmem.mp h')]
 
+/-! ## 8. Restriction in place (the review of #520, item 5)
+
+The unary constraint `keep i K` is its own aliased form, and its cylinders fix the coordinate `i`
+to each allowed value that `K` does not list. So keeping some of a field's allowed values appends
+those cylinders: an equality of lists. -/
+
+/-- A `flatMap` of singletons is a `map`. -/
+private theorem flatMap_singleton_eq_map {α β : Type} (f : α → β) :
+    ∀ l : List α, (l.flatMap fun x => [f x]) = l.map f
+  | [] => rfl
+  | x :: l => by
+      rw [List.flatMap_cons, flatMap_singleton_eq_map f l]
+      rfl
+
+/-- **The aliased form of the unary constraint `keep i K` is itself** (support; ledger
+L.encoding): one slot, and tuples with one value (`LocalConstraint.alias_eq_self`). -/
+theorem LocalConstraint.alias_keep (i : Nat) (K : List Nat) :
+    (LocalConstraint.keep i K).alias = LocalConstraint.keep i K :=
+  LocalConstraint.alias_eq_self (List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩)
+    fun _ hs =>
+      let ⟨k, _, hk⟩ := List.mem_map.mp hs
+      ⟨fun _ => k, hk.symm⟩
+
+/-- **The cylinders of the unary constraint `keep i K`** (support; ledger S0.pres): one for each
+allowed value of the field `i` that `K` does not list, in increasing order, which fixes the
+coordinate `i` to it. -/
+theorem RecordShape.constraintCylinders_keep (S : RecordShape) (i : Nat) (K : List Nat) :
+    S.constraintCylinders (LocalConstraint.keep i K) =
+      ((List.range (S.size i)).filter fun k => decide (k ∉ K)).map
+        (fun k => S.cylinder (slotValue [i] [k])) := by
+  have htuples : tuplesBelow [S.size i] = (List.range (S.size i)).map fun k => [k] :=
+    flatMap_singleton_eq_map (fun k => [k]) (List.range (S.size i))
+  have hfilter : ((List.range (S.size i)).filter
+      ((fun u => decide (u ∉ K.map fun k => [k])) ∘ fun k => [k])) =
+        (List.range (S.size i)).filter fun k => decide (k ∉ K) :=
+    List.filter_congr fun k _ => decide_eq_decide.mpr (not_congr
+      ⟨fun h =>
+        let ⟨k', hk', e⟩ := List.mem_map.mp h
+        (List.cons.inj e).1 ▸ hk', fun h => List.mem_map.mpr ⟨k, h, rfl⟩⟩)
+  show ((tuplesBelow [S.size i]).filter fun u => decide (u ∉ K.map fun k => [k])).map
+    (fun u => S.cylinder (slotValue [i] u)) = _
+  rw [htuples, List.filter_map, hfilter, List.map_map]
+  rfl
+
+/-- **9a. Restriction in place, proved** (generated; ledger G1.rel, given S0.* and L.encoding; the
+review of #520, item 5): `constraintCompiler_keep`.
+- *The family, as lists*: compiling appends the new constraint's cylinders
+  (`RecordShape.compile_append`); `keep i K` is its own aliased form
+  (`LocalConstraint.alias_keep`), and its cylinders are those of the discarded values
+  (`RecordShape.constraintCylinders_keep`).
+- *The admitted values*: the unary constraint holds of a record iff the record's value at `i` is
+  listed, and a satisfying record is determined at the coordinate by its value
+  (`RecordShape.eq_of_value_eq`).
+
+No axiom of choice. -/
+theorem constraintCompiler_keep_holds : constraintCompiler_keep := by
+  intro S cs i K
+  refine ⟨?_, fun hi a => ?_⟩
+  · rw [S.compile_append, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+      LocalConstraint.alias_keep, S.constraintCylinders_keep]
+  · constructor
+    · rintro ⟨b, hab, hb, hholds⟩
+      have hkeep : [b i] ∈ K.map fun k => [k] :=
+        hholds _ (List.mem_append.mpr (.inr (List.mem_singleton.mpr rfl)))
+      obtain ⟨k, hk, hkb⟩ := List.mem_map.mp hkeep
+      have hbi : b i ∈ K := (List.cons.inj hkb).1 ▸ hk
+      refine ⟨⟨b, hab, hb, fun c hc => hholds c (List.mem_append.mpr (.inl hc))⟩, ?_⟩
+      rw [S.eq_of_value_eq hab hb hi]
+      exact hbi
+    · rintro ⟨⟨b, hab, hb, hholds⟩, hai⟩
+      refine ⟨b, hab, hb, fun c hc => ?_⟩
+      rcases List.mem_append.mp hc with h | h
+      · exact hholds c h
+      · rw [List.mem_singleton.mp h]
+        show [b i] ∈ K.map fun k => [k]
+        rw [← S.eq_of_value_eq hab hb hi]
+        exact List.mem_map.mpr ⟨a i, hai, rfl⟩
+
+/-! ## 9. Substitution along a map of records, and the fibre (H8-15c, l. 31)
+
+A pulled-back constraint holds of a record iff the constraint holds of the record read through
+the map: a tuple is pulled back to the record's tuple on the pulled-back scope iff it is the
+tuple of the record read through the map, constants included. A map of records sends records with
+allowed values to records with allowed values. Exact admission, at both shapes, then gives the
+exact preimage of the admitted values; no cylinder is pulled back, and no list is compared. -/
+
+section Pullback
+
+variable {ρ : Nat → FieldSource}
+
+/-- **Reading a coordinate** (support; ledger L.encoding). -/
+theorem readThrough_coord {j i : Nat} (a : Nat → Nat) (h : ρ j = .coord i) :
+    readThrough ρ a j = a i := by
+  show (match ρ j with
+    | .coord i => a i
+    | .const k => k) = a i
+  rw [h]
+
+/-- **Reading a constant** (support; ledger L.encoding). -/
+theorem readThrough_const {j k : Nat} (a : Nat → Nat) (h : ρ j = .const k) :
+    readThrough ρ a j = k := by
+  show (match ρ j with
+    | .coord i => a i
+    | .const k => k) = k
+  rw [h]
+
+/-- **The pulled-back scope at a slot that reads a coordinate** (support; ledger L.encoding). -/
+theorem pullScope_cons_coord {j i : Nat} (J : List Nat) (h : ρ j = .coord i) :
+    pullScope ρ (j :: J) = i :: pullScope ρ J := by
+  show (match ρ j with
+    | .coord i => i :: pullScope ρ J
+    | .const _ => pullScope ρ J) = _
+  rw [h]
+
+/-- **The pulled-back scope at a slot that reads a constant** (support; ledger L.encoding). -/
+theorem pullScope_cons_const {j k : Nat} (J : List Nat) (h : ρ j = .const k) :
+    pullScope ρ (j :: J) = pullScope ρ J := by
+  show (match ρ j with
+    | .coord i => i :: pullScope ρ J
+    | .const _ => pullScope ρ J) = _
+  rw [h]
+
+/-- **A pulled-back tuple at a slot that reads a coordinate** (support; ledger L.encoding). -/
+theorem pullTuple_cons_coord {j i : Nat} (J : List Nat) (x : Nat) (t : List Nat)
+    (h : ρ j = .coord i) : pullTuple ρ (j :: J) (x :: t) = (pullTuple ρ J t).map (x :: ·) := by
+  show (match ρ j with
+    | .coord _ => (pullTuple ρ J t).map (x :: ·)
+    | .const k => if x = k then pullTuple ρ J t else none) = _
+  rw [h]
+
+/-- **A pulled-back tuple at a slot that reads a constant** (support; ledger L.encoding). -/
+theorem pullTuple_cons_const {j k : Nat} (J : List Nat) (x : Nat) (t : List Nat)
+    (h : ρ j = .const k) :
+    pullTuple ρ (j :: J) (x :: t) = if x = k then pullTuple ρ J t else none := by
+  show (match ρ j with
+    | .coord _ => (pullTuple ρ J t).map (x :: ·)
+    | .const k => if x = k then pullTuple ρ J t else none) = _
+  rw [h]
+
+/-- **The coordinates of a pulled-back scope are read by the scope's slots** (support; ledger
+L.encoding). -/
+theorem mem_pullScope : ∀ {J : List Nat} {i : Nat},
+    i ∈ pullScope ρ J → ∃ j ∈ J, ρ j = .coord i
+  | [], _, h => absurd h List.not_mem_nil
+  | j :: J, i, h => by
+      cases hρ : ρ j with
+      | coord i' =>
+          rw [pullScope_cons_coord J hρ] at h
+          rcases List.mem_cons.mp h with rfl | h'
+          · exact ⟨j, List.mem_cons_self, hρ⟩
+          · obtain ⟨j', hj', hρ'⟩ := mem_pullScope h'
+            exact ⟨j', List.mem_cons_of_mem _ hj', hρ'⟩
+      | const k =>
+          rw [pullScope_cons_const J hρ] at h
+          obtain ⟨j', hj', hρ'⟩ := mem_pullScope h
+          exact ⟨j', List.mem_cons_of_mem _ hj', hρ'⟩
+
+/-- **A tuple is pulled back to a record's tuple iff it is the tuple of the record read through
+the map** (support; ledger L.encoding; #58 record 7342327667, H8-15c, l. 31: "incompatible
+assignments to … constants yield empty preimage"): slot by slot, a slot that reads a coordinate
+holds the record's value there, and one that reads a constant holds the constant. -/
+theorem pullTuple_eq_some_map_iff (ρ : Nat → FieldSource) (a : Nat → Nat) :
+    ∀ J t : List Nat,
+      pullTuple ρ J t = some ((pullScope ρ J).map a) ↔ t = J.map (readThrough ρ a)
+  | [], [] => ⟨fun _ => rfl, fun _ => rfl⟩
+  | [], _ :: _ => ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+  | _ :: _, [] => ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+  | j :: J, x :: t => by
+      show _ ↔ x :: t = readThrough ρ a j :: J.map (readThrough ρ a)
+      cases hρ : ρ j with
+      | coord i =>
+          rw [pullTuple_cons_coord J x t hρ, pullScope_cons_coord J hρ, readThrough_coord a hρ,
+            Option.map_eq_some_iff]
+          constructor
+          · rintro ⟨s, hs, he⟩
+            obtain ⟨rfl, rfl⟩ := List.cons.inj he
+            rw [(pullTuple_eq_some_map_iff ρ a J t).mp hs]
+          · intro h
+            obtain ⟨rfl, rfl⟩ := List.cons.inj h
+            exact ⟨_, (pullTuple_eq_some_map_iff ρ a J _).mpr rfl, rfl⟩
+      | const k =>
+          rw [pullTuple_cons_const J x t hρ, pullScope_cons_const J hρ, readThrough_const a hρ]
+          by_cases hx : x = k
+          · rw [ite_eq_left hx, pullTuple_eq_some_map_iff ρ a J t, hx]
+            exact ⟨fun h => by rw [h], fun h => (List.cons.inj h).2⟩
+          · rw [ite_eq_right hx]
+            exact ⟨fun h => (nomatch h), fun h => absurd (List.cons.inj h).1 hx⟩
+
+/-- **A pulled-back constraint holds of a record iff the constraint holds of the record read
+through the map** (support; ledger L.encoding; H8-15c, l. 31, "exact preimage at the level of
+closed codes"): `pullTuple_eq_some_map_iff`, on the listed tuples. No hypothesis on the map. -/
+theorem LocalConstraint.pull_holds_iff (ρ : Nat → FieldSource) (c : LocalConstraint)
+    (a : Nat → Nat) : (c.pull ρ).Holds a ↔ c.Holds (readThrough ρ a) := by
+  show (pullScope ρ c.scope).map a ∈ c.allowed.filterMap (pullTuple ρ c.scope) ↔
+    c.scope.map (readThrough ρ a) ∈ c.allowed
+  rw [List.mem_filterMap]
+  constructor
+  · rintro ⟨t, ht, hpull⟩
+    rw [← (pullTuple_eq_some_map_iff ρ a c.scope t).mp hpull]
+    exact ht
+  · intro h
+    exact ⟨_, h, (pullTuple_eq_some_map_iff ρ a c.scope _).mpr rfl⟩
+
+/-- **Along a map of records, a well-scoped constraint is pulled back to a well-scoped one**
+(support; ledger L.encoding; H8-15c, l. 31). -/
+theorem LocalConstraint.pull_wellScoped {S T : RecordShape} (hρ : T.ReadsFrom S ρ)
+    {c : LocalConstraint} (hc : c.WellScoped T) : (c.pull ρ).WellScoped S := by
+  intro i hi
+  obtain ⟨j, hj, hji⟩ := mem_pullScope hi
+  have h := hρ j (hc j hj)
+  rw [hji] at h
+  exact (show i < S.arity ∧ S.size i ≤ T.size j from h).1
+
+/-- **Read through a map of records, a record with allowed values has allowed values** (support;
+ledger L.encoding; H8-15c, l. 31): a coordinate that reads a field with at most as many allowed
+values, or an allowed constant. -/
+theorem RecordShape.ReadsFrom.allowed {S T : RecordShape} (hρ : T.ReadsFrom S ρ)
+    {a : Nat → Nat} (ha : ∀ i, i < S.arity → a i < S.size i) :
+    ∀ j, j < T.arity → readThrough ρ a j < T.size j := by
+  intro j hj
+  have h := hρ j hj
+  cases hρj : ρ j with
+  | coord i =>
+      rw [hρj] at h
+      have h' : i < S.arity ∧ S.size i ≤ T.size j := h
+      rw [readThrough_coord a hρj]
+      exact Nat.lt_of_lt_of_le (ha i h'.1) h'.2
+  | const k =>
+      rw [hρj] at h
+      rw [readThrough_const a hρj]
+      exact h
+
+end Pullback
+
+/-- **10a. Substitution: the admitted values, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; #58 record 7342327667, H8-15c, l. 31): `constraintCompiler_substitution`. A
+pulled-back constraint is well-scoped (`LocalConstraint.pull_wellScoped`) and holds of a record
+iff the constraint holds of the record read through the map (`LocalConstraint.pull_holds_iff`);
+read through the map, a record with allowed values has allowed values
+(`RecordShape.ReadsFrom.allowed`); and exact admission, at both shapes
+(`constraintCompiler_admitted_iff`), turns this into the exact preimage of the admitted values.
+The discarding and the merging that H8-15c describes on cylinders are done by aliasing, inside
+exact admission; no cylinder is pulled back here. No axiom of choice. -/
+theorem constraintCompiler_substitution_holds : constraintCompiler_substitution := by
+  intro S T ρ ds hρ hds
+  have hpulled : ∀ c ∈ ds.map (LocalConstraint.pull ρ), c.WellScoped S := fun c hc => by
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+    exact LocalConstraint.pull_wellScoped hρ (hds d hd)
+  refine ⟨fun d hd => ⟨LocalConstraint.pull_wellScoped hρ (hds d hd), d.pull_holds_iff ρ⟩,
+    fun a => ?_⟩
+  have hS := constraintCompiler_admitted_iff_holds S _ hpulled
+  have hT := constraintCompiler_admitted_iff_holds T ds hds
+  refine ((hS.1 _).trans (hS.2 a)).trans
+    (Iff.trans ?_ (and_congr_right fun _ => ((hT.1 _).trans (hT.2 _)).symm))
+  constructor
+  · rintro ⟨ha, hholds⟩
+    exact ⟨ha, hρ.allowed ha, fun d hd =>
+      (d.pull_holds_iff ρ a).mp (hholds _ (List.mem_map.mpr ⟨d, hd, rfl⟩))⟩
+  · rintro ⟨ha, -, hholds⟩
+    refine ⟨ha, fun c hc => ?_⟩
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+    exact (d.pull_holds_iff ρ a).mpr (hholds d hd)
+
+/-- **10b. Substitution: the two guarded behaviours, proved** (generated; ledger G1.rel, given
+S0.* and L.encoding; H8-15c, l. 31): `constraintCompiler_substitution_behaviours`. A closed point
+is a member iff no guard covers its value (#520's `guardedBehaviour_closedPoint_iff`), at both
+shapes, so the first clause is the preimage of the admitted values
+(`constraintCompiler_substitution`). A member of the pulled-back behaviour is `≃_c` to the closed
+point of a satisfying record (`constraintCompiler_classification`), to which the first clause
+applies. What the pole gives is #520's; it uses `Classical.choice`, as #520's theorems do. -/
+theorem constraintCompiler_substitution_behaviours_holds :
+    constraintCompiler_substitution_behaviours := by
+  intro S T ρ ds hρ hds o o'
+  have hpulled : ∀ c ∈ ds.map (LocalConstraint.pull ρ), c.WellScoped S := fun c hc => by
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+    exact LocalConstraint.pull_wellScoped hρ (hds d hd)
+  have hsub := (constraintCompiler_substitution_holds S T ρ ds hρ hds).2
+  have hpoint : ∀ a : Nat → Nat,
+      guardedBehaviour S.sort o (S.guards (ds.map (LocalConstraint.pull ρ)))
+          (point o (S.value a)) ↔
+        (∀ i, i < S.arity → a i < S.size i) ∧
+          guardedBehaviour T.sort o' (T.guards ds) (point o' (T.value (readThrough ρ a))) := by
+    intro a
+    have h₁ := guardedBehaviour_closedPoint_iff (o := o)
+      (S.wellSorted_guards (ds.map (LocalConstraint.pull ρ))) (S.isValue_value a)
+    have h₂ := guardedBehaviour_closedPoint_iff (o := o') (T.wellSorted_guards ds)
+      (T.isValue_value (readThrough ρ a))
+    refine h₁.trans (Iff.trans ?_ (and_congr_right fun _ => h₂.symm))
+    exact ⟨fun hno =>
+      have h := (hsub a).mp ⟨S.isValue_value a, hno⟩
+      ⟨h.1, h.2.2⟩, fun ⟨ha, hno⟩ => ((hsub a).mpr ⟨ha, T.isValue_value _, hno⟩).2⟩
+  refine ⟨hpoint, fun Φ hΦ => ?_⟩
+  have hclass := constraintCompiler_classification_holds S _ hpulled o
+  obtain ⟨v, ⟨a, rfl, ha, hholds⟩, hE⟩ := hclass.2.1 Φ hΦ
+  exact ⟨a, ha, hE, ((hpoint a).mp (hclass.1 _ ⟨a, rfl, ha, hholds⟩)).2⟩
+
+section Composite
+
+variable {ρ ρ' : Nat → FieldSource}
+
+/-- **A composite reads through its second map where the first reads a coordinate** (support;
+ledger L.encoding). -/
+theorem composeSources_coord {j i : Nat} (h : ρ j = .coord i) :
+    composeSources ρ ρ' j = ρ' i := by
+  show (match ρ j with
+    | .coord i => ρ' i
+    | .const k => .const k) = ρ' i
+  rw [h]
+
+/-- **A composite keeps the first map's constants** (support; ledger L.encoding). -/
+theorem composeSources_const {j k : Nat} (h : ρ j = .const k) :
+    composeSources ρ ρ' j = .const k := by
+  show (match ρ j with
+    | .coord i => ρ' i
+    | .const k => .const k) = .const k
+  rw [h]
+
+/-- **Reading through two maps is reading through their composite** (support; ledger L.encoding;
+H8-15c, l. 31, "strict composition of restrictions on record values"), as functions. -/
+theorem readThrough_composeSources (ρ ρ' : Nat → FieldSource) (a : Nat → Nat) :
+    readThrough ρ (readThrough ρ' a) = readThrough (composeSources ρ ρ') a := by
+  funext j
+  cases hρ : ρ j with
+  | coord i =>
+      rw [readThrough_coord _ hρ]
+      show (match ρ' i with
+        | .coord i => a i
+        | .const k => k) = (match composeSources ρ ρ' j with
+        | .coord i => a i
+        | .const k => k)
+      rw [composeSources_coord hρ]
+  | const k => rw [readThrough_const _ hρ, readThrough_const a (composeSources_const hρ)]
+
+/-- **Pulling a scope back twice is pulling it back along the composite** (support; ledger
+L.encoding). -/
+theorem pullScope_composeSources (ρ ρ' : Nat → FieldSource) : ∀ J : List Nat,
+    pullScope ρ' (pullScope ρ J) = pullScope (composeSources ρ ρ') J
+  | [] => rfl
+  | j :: J => by
+      cases hρ : ρ j with
+      | coord i =>
+          rw [pullScope_cons_coord J hρ]
+          cases hρ' : ρ' i with
+          | coord i' =>
+              rw [pullScope_cons_coord _ hρ', pullScope_cons_coord J
+                ((composeSources_coord hρ).trans hρ'), pullScope_composeSources ρ ρ' J]
+          | const k' =>
+              rw [pullScope_cons_const _ hρ', pullScope_cons_const J
+                ((composeSources_coord hρ).trans hρ'), pullScope_composeSources ρ ρ' J]
+      | const k =>
+          rw [pullScope_cons_const J hρ, pullScope_cons_const J (composeSources_const hρ),
+            pullScope_composeSources ρ ρ' J]
+
+/-- **Pulling a tuple back twice is pulling it back along the composite** (support; ledger
+L.encoding), a tuple that either map discards being discarded. -/
+theorem pullTuple_composeSources (ρ ρ' : Nat → FieldSource) : ∀ J t : List Nat,
+    (pullTuple ρ J t).bind (pullTuple ρ' (pullScope ρ J)) =
+      pullTuple (composeSources ρ ρ') J t
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | j :: J, x :: t => by
+      have ih := pullTuple_composeSources ρ ρ' J t
+      cases hρ : ρ j with
+      | coord i =>
+          rw [pullTuple_cons_coord J x t hρ, pullScope_cons_coord J hρ]
+          cases hρ' : ρ' i with
+          | coord i' =>
+              rw [pullTuple_cons_coord J x t ((composeSources_coord hρ).trans hρ'), ← ih]
+              cases pullTuple ρ J t with
+              | none => rfl
+              | some s => exact pullTuple_cons_coord _ x s hρ'
+          | const k' =>
+              rw [pullTuple_cons_const J x t ((composeSources_coord hρ).trans hρ'), ← ih]
+              cases pullTuple ρ J t with
+              | none =>
+                  by_cases hx : x = k'
+                  · rw [ite_eq_left hx]
+                    rfl
+                  · rw [ite_eq_right hx]
+                    rfl
+              | some s => exact pullTuple_cons_const _ x s hρ'
+      | const k =>
+          rw [pullTuple_cons_const J x t hρ, pullScope_cons_const J hρ,
+            pullTuple_cons_const J x t (composeSources_const hρ), ← ih]
+          by_cases hx : x = k
+          · rw [ite_eq_left hx, ite_eq_left hx]
+          · rw [ite_eq_right hx, ite_eq_right hx]
+            rfl
+
+end Composite
+
+/-- **10c. Substitution composes strictly, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; H8-15c, l. 31): `constraintCompiler_substitution_comp`. Reading through two maps is
+reading through their composite (`readThrough_composeSources`), and so are the pulled-back scopes
+(`pullScope_composeSources`) and tuples (`pullTuple_composeSources`): an equality of constraints.
+No axiom of choice beyond function extensionality's `Quot.sound`. -/
+theorem constraintCompiler_substitution_comp_holds : constraintCompiler_substitution_comp :=
+  fun ρ ρ' => ⟨readThrough_composeSources ρ ρ', fun c => by
+    have h : (fun t => (pullTuple ρ c.scope t).bind (pullTuple ρ' (pullScope ρ c.scope))) =
+        pullTuple (composeSources ρ ρ') c.scope :=
+      funext fun t => pullTuple_composeSources ρ ρ' c.scope t
+    show LocalConstraint.mk (pullScope ρ' (pullScope ρ c.scope))
+        ((c.allowed.filterMap (pullTuple ρ c.scope)).filterMap
+          (pullTuple ρ' (pullScope ρ c.scope))) =
+      LocalConstraint.mk (pullScope (composeSources ρ ρ') c.scope)
+        (c.allowed.filterMap (pullTuple (composeSources ρ ρ') c.scope))
+    rw [pullScope_composeSources, List.filterMap_filterMap, h]⟩
+
+/-! ### The fibre: a field fixed to one allowed value, and removed (H8-14b, l. 26) -/
+
+/-- The entries of a list without its `i`-th: those before `i`, and those one place after. The
+library's `List.getElem?_eraseIdx` uses `Classical.choice`; this proof does not. -/
+private theorem getD_eraseIdx : ∀ (l : List Nat) (i j : Nat),
+    (l.eraseIdx i).getD j 0 = if j < i then l.getD j 0 else l.getD (j + 1) 0
+  | [], i, j => by
+      by_cases h : j < i
+      · rw [ite_eq_left h]
+        rfl
+      · rw [ite_eq_right h]
+        rfl
+  | _ :: _, 0, j => by
+      rw [ite_eq_right (Nat.not_lt_zero j)]
+      rfl
+  | _ :: _, i + 1, 0 => by
+      rw [ite_eq_left (Nat.succ_pos i)]
+      rfl
+  | _ :: l, i + 1, j + 1 => by
+      show (l.eraseIdx i).getD j 0 = if j + 1 < i + 1 then l.getD j 0 else l.getD (j + 1) 0
+      rw [getD_eraseIdx l i j]
+      by_cases h : j < i
+      · rw [ite_eq_left h, ite_eq_left (Nat.succ_lt_succ h)]
+      · rw [ite_eq_right h, ite_eq_right fun h' => h (Nat.lt_of_succ_lt_succ h')]
+
+/-- **The sizes of a shape without the field `i`** (support; ledger S0.sorts): those of the
+coordinates before `i`, and of those one place after. -/
+theorem RecordShape.size_of_sizes_eq_eraseIdx {S S' : RecordShape} {i : Nat}
+    (h : S'.sizes = S.sizes.eraseIdx i) (j : Nat) :
+    S'.size j = if j < i then S.size j else S.size (j + 1) := by
+  show S'.sizes.getD j 0 = if j < i then S.sizes.getD j 0 else S.sizes.getD (j + 1) 0
+  rw [h]
+  exact getD_eraseIdx S.sizes i j
+
+/-- **`fixSource i k` is a map of records onto a shape without the field `i`** (support; ledger
+L.encoding; H8-14b, l. 26, "Fixing (e,a)"): from any shape whose fields are the others, in any
+bracketing, when `k` is an allowed value of the field. The coordinates before `i` read
+themselves, `i` is the constant, and those after read the coordinate one place before, whose
+field is theirs. -/
+theorem RecordShape.readsFrom_fixSource {S S' : RecordShape} {i k : Nat} (hi : i < S.arity)
+    (hk : k < S.size i) (h : S'.sizes = S.sizes.eraseIdx i) : S.ReadsFrom S' (fixSource i k) := by
+  have harity : S'.arity + 1 = S.arity := by
+    rw [← S'.sizes_length, ← S.sizes_length, h, List.length_eraseIdx,
+      ite_eq_left (by rw [S.sizes_length]; exact hi)]
+    exact Nat.sub_add_cancel (by rw [S.sizes_length]; exact Nat.zero_lt_of_lt hi)
+  intro j hj
+  show match (if j < i then FieldSource.coord j else if j = i then .const k else .coord (j - 1))
+    with
+    | .coord i' => i' < S'.arity ∧ S'.size i' ≤ S.size j
+    | .const k' => k' < S.size j
+  by_cases hji : j < i
+  · rw [ite_eq_left hji]
+    show j < S'.arity ∧ S'.size j ≤ S.size j
+    rw [RecordShape.size_of_sizes_eq_eraseIdx h, ite_eq_left hji]
+    exact ⟨by omega, Nat.le_refl _⟩
+  · rw [ite_eq_right hji]
+    by_cases hje : j = i
+    · rw [ite_eq_left hje, hje]
+      exact hk
+    · rw [ite_eq_right hje]
+      show j - 1 < S'.arity ∧ S'.size (j - 1) ≤ S.size j
+      rw [RecordShape.size_of_sizes_eq_eraseIdx h, ite_eq_right (by omega),
+        Nat.sub_add_cancel (by omega)]
+      exact ⟨by omega, Nat.le_refl _⟩
+
+/-- **9b. Restriction to a fibre, proved** (generated; ledger G1.rel, given S0.* and L.encoding;
+#58 record 7341973333, H8-14b, l. 26): `constraintCompiler_fix`. `fixSource i k` is a map of
+records from any shape without the field `i` (`RecordShape.readsFrom_fixSource`), and the
+admitted values are `constraintCompiler_substitution` along it: the same admitted values, along
+the insertion of `k`. -/
+theorem constraintCompiler_fix_holds : constraintCompiler_fix := fun S S' cs i k hi hk h hcs =>
+  have hreads := RecordShape.readsFrom_fixSource hi hk h
+  ⟨hreads, (constraintCompiler_substitution_holds S' S (fixSource i k) cs hreads hcs).2⟩
+
+/-! ## 10. Encoding independence, two cases, and operational composition -/
+
+/-- **11a. A guarded behaviour depends on its family through the admitted values only, proved**
+(generated; ledger G1.rel, given S0.* and L.encoding; the review of #520, item 5; H8-15a, l. 9):
+`constraintCompiler_sameAdmitted`. #520's `guardedBehaviour_members_iff_holds` describes the
+members by the admitted values alone: the constellations of the universe that are `~E` to a typed
+point whose instances are all admitted. So two well-sorted families with the same admitted values
+have the same members; and two systems with the same satisfying values have the same admitted
+values (`constraintCompiler_admitted_iff`). It uses `Classical.choice`, as #520's theorem does. -/
+theorem constraintCompiler_sameAdmitted_holds : constraintCompiler_sameAdmitted := by
+  have hgen : ∀ (τ : CaseSort genSignature.Base) (o : StableSite)
+      (G G' : GuardFamily genSignature), WellSortedFamily genSignature τ G →
+      WellSortedFamily genSignature τ G' → (∀ v, GuardAdmitted τ G v ↔ GuardAdmitted τ G' v) →
+      ∀ Φ, guardedBehaviour τ o G Φ ↔ guardedBehaviour τ o G' Φ := by
+    intro τ o G G' hG hG' hadm Φ
+    refine ((guardedBehaviour_members_iff_holds τ o G hG).1 Φ).trans
+      (Iff.trans ?_ ((guardedBehaviour_members_iff_holds τ o G' hG').1 Φ).symm)
+    exact and_congr_right fun _ => exists_congr fun Γ => exists_congr fun t =>
+      and_congr_right fun _ => and_congr_right fun _ =>
+        forall_congr' fun v => imp_congr_right fun _ => hadm v
+  refine ⟨hgen, fun S cs cs' hcs hcs' hsat o Φ => ?_⟩
+  exact hgen S.sort o _ _ (S.wellSorted_guards cs) (S.wellSorted_guards cs') (fun v =>
+    ((constraintCompiler_admitted_iff_holds S cs hcs).1 v).trans
+      ((hsat v).trans ((constraintCompiler_admitted_iff_holds S cs' hcs').1 v).symm)) Φ
+
+/-- **A tuple with a field's values permuted is the permuted record's tuple iff the tuple is the
+record's** (support; ledger L.encoding), for an injective `π`. -/
+theorem permuteSlots_eq_map_iff {i : Nat} {π : Nat → Nat} (hπ : ∀ x y, π x = π y → x = y)
+    (a : Nat → Nat) : ∀ J t : List Nat,
+      permuteSlots i π J t = J.map (fun j => if j = i then π (a j) else a j) ↔ t = J.map a
+  | [], _ => Iff.rfl
+  | _ :: _, [] => ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+  | j :: J, x :: t => by
+      show (if j = i then π x else x) :: permuteSlots i π J t =
+          (if j = i then π (a j) else a j) :: J.map (fun j => if j = i then π (a j) else a j) ↔
+        x :: t = a j :: J.map a
+      constructor
+      · intro h
+        obtain ⟨h₁, h₂⟩ := List.cons.inj h
+        have hx : x = a j := by
+          by_cases hj : j = i
+          · rw [ite_eq_left hj, ite_eq_left hj] at h₁
+            exact hπ _ _ h₁
+          · rw [ite_eq_right hj, ite_eq_right hj] at h₁
+            exact h₁
+        rw [hx, (permuteSlots_eq_map_iff hπ a J t).mp h₂]
+      · intro h
+        obtain ⟨rfl, rfl⟩ := List.cons.inj h
+        rw [(permuteSlots_eq_map_iff hπ a J _).mpr rfl]
+
+/-- **The constraint with a field's values permuted holds of the permuted record iff the
+constraint holds of the record** (support; ledger L.encoding), for an injective `π`. -/
+theorem LocalConstraint.permuteValues_holds_iff {i : Nat} {π : Nat → Nat}
+    (hπ : ∀ x y, π x = π y → x = y) (c : LocalConstraint) (a : Nat → Nat) :
+    (c.permuteValues i π).Holds (fun j => if j = i then π (a j) else a j) ↔ c.Holds a := by
+  show c.scope.map (fun j => if j = i then π (a j) else a j) ∈
+    c.allowed.map (permuteSlots i π c.scope) ↔ c.scope.map a ∈ c.allowed
+  rw [List.mem_map]
+  constructor
+  · rintro ⟨t, ht, he⟩
+    rw [← (permuteSlots_eq_map_iff hπ a c.scope t).mp he]
+    exact ht
+  · intro h
+    exact ⟨_, h, (permuteSlots_eq_map_iff hπ a c.scope _).mpr rfl⟩
+
+/-- **11b. Permuting a field's allowed values, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; the review of #520, item 5): `constraintCompiler_permuteValues`. By exact admission on
+both systems (`constraintCompiler_admitted_iff`): the permuted record has allowed values iff the
+record has, `π` keeping the field's allowed values; and each permuted constraint holds of the
+permuted record iff the constraint holds of the record
+(`LocalConstraint.permuteValues_holds_iff`). No axiom of choice. -/
+theorem constraintCompiler_permuteValues_holds : constraintCompiler_permuteValues := by
+  intro S cs i π hinj hrange hcs a
+  have hcs' : ∀ c ∈ cs.map (LocalConstraint.permuteValues i π), c.WellScoped S := fun c hc => by
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+    exact hcs d hd
+  have h₁ := constraintCompiler_admitted_iff_holds S _ hcs'
+  have h₂ := constraintCompiler_admitted_iff_holds S cs hcs
+  refine ((h₁.1 _).trans (h₁.2 _)).trans (Iff.trans ?_ ((h₂.1 _).trans (h₂.2 a)).symm)
+  refine and_congr ?_ ?_
+  · refine forall_congr' fun j => imp_congr_right fun _ => ?_
+    show (if j = i then π (a j) else a j) < S.size j ↔ a j < S.size j
+    by_cases hj : j = i
+    · rw [ite_eq_left hj, hj]
+      exact hrange (a i)
+    · rw [ite_eq_right hj]
+  · constructor
+    · intro h d hd
+      exact (d.permuteValues_holds_iff hinj a).mp (h _ (List.mem_map.mpr ⟨d, hd, rfl⟩))
+    · intro h c hc
+      obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+      exact (d.permuteValues_holds_iff hinj a).mpr (h d hd)
+
+/-- **12. Operational composition on admitted inputs, proved** (generated; ledger G1.comp, given
+S0.*, S1.wire, L.hMGU and L.encoding; #58 record 7342327667, H8-15c, l. 31: "toFun_comp gives
+congruence (HMGU)"): `constraintCompiler_composition`. In #498's bundled category the function of
+a composite, an execution of the wired cut, is the composite of the functions
+(`CaseHom.toFun_comp`, under `HMGU`). So the composite keeps the admitted values when its factors
+do, and two composites agree on the admitted inputs when their factors agree on admitted values,
+the first factor's values being admitted. The systems enter through their admitted values only.
+It uses `Classical.choice`, through `CaseHom.comp` and `CaseHom.toFun`. -/
+theorem constraintCompiler_composition_holds : constraintCompiler_composition := by
+  intro hMGU S T U cs ds es f f' g g' hf hg hff' hgg' x hx
+  rw [CaseHom.toFun_comp hMGU f g, CaseHom.toFun_comp hMGU f' g']
+  refine ⟨hg _ (hf x hx), ?_⟩
+  show g.toFun (f.toFun x) = g'.toFun (f'.toFun x)
+  rw [← hff' x hx, hgg' _ (hf x hx)]
+
 end TranscendentalSyntax.MLL.CaseTyped

@@ -57,9 +57,8 @@ definition, base target or existing module changes, and `CaseTyped.NegativeGuard
   field to one value is the pullback along `fixSource`.
 - *A permutation of a field's allowed values*: `LocalConstraint.permuteValues`.
 
-**What it states,** in the brief's order. Each is a `Prop`; none is proved here. Items 1 to 8 are
-proved, each by its `_holds` theorem in `CaseTyped.ConstraintCompilerProofs`; the others are
-stated only.
+**What it states,** in the brief's order. Each is a `Prop`; none is proved here. All are proved,
+each by its `_holds` theorem, in `CaseTyped.ConstraintCompilerProofs`.
 1. `constraintCompiler_records`: the supplied encoding is exact. The closed values of a shape's
    sort are its records, two records give one value iff they agree at every coordinate up to the
    reserved leaf, and the values with a reserved leaf are those with a coordinate at or beyond its
@@ -738,10 +737,10 @@ def constraintCompiler_emptyScope : Prop :=
 
 /-! ## The statements: restriction and substitution (H8-15c, l. 31) -/
 
-/-- **9a. Restriction in place: keeping some of a field's allowed values** (generated, stated;
-ledger G1.rel, given S0.* and L.encoding; the review of #520, item 5, "Prove
-restriction/substitution at the appropriate equality level"): adding the unary constraint
-`LocalConstraint.keep i K` to a system
+/-- **9a. Restriction in place: keeping some of a field's allowed values** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_keep_holds`; ledger G1.rel, given S0.* and
+L.encoding; the review of #520, item 5, "Prove restriction/substitution at the appropriate equality
+level"): adding the unary constraint `LocalConstraint.keep i K` to a system
 - appends to the compiled family, *as lists*, one cylinder for each allowed value of the field
   that `K` does not list, in increasing order, which fixes the coordinate `i` to it and is free
   elsewhere; nothing else changes;
@@ -759,16 +758,17 @@ def constraintCompiler_keep : Prop :=
         S.Satisfies cs (S.value a) ∧ a i ∈ K))
 
 /-- **9b. Restriction to a fibre: a field fixed to one allowed value, and removed** (generated,
-stated; ledger G1.rel, given S0.* and L.encoding; #58 record 7341973333, H8-14b, l. 26: "Fixing
-(e,a) gives lift behaviour on D with reserve test (j); if e=a=1 also a wildcard guard at D"): let
-`S'` be any shape whose fields are those of `S` without the field `i`, in any bracketing, the
-zero-coordinate product when `S` has one field. Then `fixSource i k` is a map of records from `S'`
-to `S`, and the system pulled back along it has *the same admitted values, along the insertion of
-`k`*: a value of `S'` is admitted by the compiled family of the pulled-back system iff it has no
-reserved coordinate and, with `k` inserted at the coordinate `i`, it is admitted by the compiled
-family of the system. The two families stand at different sorts, and no equality of lists is
-claimed; `constraintCompiler_substitution_behaviours` gives the `≃_c`-classes. A constraint whose
-scope is the field alone becomes a constraint on the empty scope, true or false. -/
+proved in `CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_fix_holds`; ledger G1.rel, given
+S0.* and L.encoding; #58 record 7341973333, H8-14b, l. 26: "Fixing (e,a) gives lift behaviour on D
+with reserve test (j); if e=a=1 also a wildcard guard at D"): let `S'` be any shape whose fields are
+those of `S` without the field `i`, in any bracketing, the zero-coordinate product when `S` has one
+field. Then `fixSource i k` is a map of records from `S'` to `S`, and the system pulled back along
+it has *the same admitted values, along the insertion of `k`*: a value of `S'` is admitted by the
+compiled family of the pulled-back system iff it has no reserved coordinate and, with `k` inserted
+at the coordinate `i`, it is admitted by the compiled family of the system. The two families stand
+at different sorts, and no equality of lists is claimed;
+`constraintCompiler_substitution_behaviours` gives the `≃_c`-classes. A constraint whose scope is
+the field alone becomes a constraint on the empty scope, true or false. -/
 def constraintCompiler_fix : Prop :=
   ∀ (S S' : RecordShape) (cs : List LocalConstraint) (i k : Nat),
     i < S.arity → k < S.size i → S'.sizes = S.sizes.eraseIdx i → (∀ c ∈ cs, c.WellScoped S) →
@@ -779,12 +779,13 @@ def constraintCompiler_fix : Prop :=
           (∀ j, j < S'.arity → a' j < S'.size j) ∧
             GuardAdmitted S.sort (S.guards cs) (S.value (readThrough (fixSource i k) a')))
 
-/-- **10a. Substitution: the admitted values** (generated, stated; ledger G1.rel, given S0.* and
-L.encoding; #58 record 7342327667, H8-15c, l. 31: "Pull a forbidden cylinder back along any such
-coordinate map: incompatible assignments to aliased coordinates or constants yield empty preimage
-(discard guard); otherwise merge agreeing assignments and retain the resulting cylinder. This
-proves exact preimage at the level of closed codes"): for a map of records `ρ` from `S` to `T` and
-a system of well-scoped constraints on `T`,
+/-- **10a. Substitution: the admitted values** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_substitution_holds`; ledger G1.rel, given
+S0.* and L.encoding; #58 record 7342327667, H8-15c, l. 31: "Pull a forbidden cylinder back along any
+such coordinate map: incompatible assignments to aliased coordinates or constants yield empty
+preimage (discard guard); otherwise merge agreeing assignments and retain the resulting cylinder.
+This proves exact preimage at the level of closed codes"): for a map of records `ρ` from `S` to `T`
+and a system of well-scoped constraints on `T`,
 - each pulled-back constraint is well-scoped on `S`, and holds of a record of `S` iff the
   constraint holds of the record read through `ρ`;
 - and the compiled family of the pulled-back system admits *exactly the preimage*: the value of a
@@ -805,10 +806,11 @@ def constraintCompiler_substitution : Prop :=
           (∀ i, i < S.arity → a i < S.size i) ∧
             GuardAdmitted T.sort (T.guards ds) (T.value (readThrough ρ a)))
 
-/-- **10b. Substitution: the two guarded behaviours** (generated, stated; ledger G1.rel, given S0.*
-and L.encoding; H8-15c, l. 31: "exact preimage at the level of closed codes and hence rigid
-behaviours, not equality of raw guard lists"): for a map of records `ρ` from `S` to `T` and a
-system of well-scoped constraints on `T`, at any two sites,
+/-- **10b. Substitution: the two guarded behaviours** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_substitution_behaviours_holds`; ledger
+G1.rel, given S0.* and L.encoding; H8-15c, l. 31: "exact preimage at the level of closed codes and
+hence rigid behaviours, not equality of raw guard lists"): for a map of records `ρ` from `S` to `T`
+and a system of well-scoped constraints on `T`, at any two sites,
 - the closed point of a record of `S` is a member of the pulled-back system's behaviour iff the
   record has an allowed value at every coordinate and the closed point of the record read through
   `ρ` is a member of the system's behaviour;
@@ -831,10 +833,11 @@ def constraintCompiler_substitution_behaviours : Prop :=
           EquivC (Location.single o S.sort) Φ (point o (S.value a)) ∧
           guardedBehaviour T.sort o' (T.guards ds) (point o' (T.value (readThrough ρ a)))
 
-/-- **10c. Substitution composes strictly** (generated, stated; ledger G1.rel, given S0.* and
-L.encoding; H8-15c, l. 31: "gives strict composition of restrictions on record values"): reading
-through two maps is reading through their composite, and pulling a constraint back twice is
-pulling it back along the composite, *an equality of constraints*, scope and list. -/
+/-- **10c. Substitution composes strictly** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_substitution_comp_holds`; ledger G1.rel,
+given S0.* and L.encoding; H8-15c, l. 31: "gives strict composition of restrictions on record
+values"): reading through two maps is reading through their composite, and pulling a constraint back
+twice is pulling it back along the composite, *an equality of constraints*, scope and list. -/
 def constraintCompiler_substitution_comp : Prop :=
   ∀ (ρ ρ' : Nat → FieldSource),
     (∀ a : Nat → Nat, readThrough ρ (readThrough ρ' a) = readThrough (composeSources ρ ρ') a) ∧
@@ -842,14 +845,15 @@ def constraintCompiler_substitution_comp : Prop :=
 
 /-! ## The statements: encoding independence, two cases, and operational composition -/
 
-/-- **11a. A guarded behaviour depends on its family through the admitted values only**
-(generated, stated; ledger G1.rel, given S0.* and L.encoding; the review of #520, item 5,
-"investigate encoding independence"; H8-15a, l. 9): two well-sorted guard families at one type
-with the same admitted values have the same guarded behaviour, at every site, *as sets of
-constellations*; so two systems on one shape with the same satisfying values have one behaviour,
-whatever their constraints, their order, and the lists of their relations. This is the one
-independence of the presentation that is stated: of the family, not of the fields' encoding. It is
-#520's `guardedBehaviour_members_iff`, read on two families. -/
+/-- **11a. A guarded behaviour depends on its family through the admitted values only** (generated,
+proved in `CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_sameAdmitted_holds`; ledger
+G1.rel, given S0.* and L.encoding; the review of #520, item 5, "investigate encoding independence";
+H8-15a, l. 9): two well-sorted guard families at one type with the same admitted values have the
+same guarded behaviour, at every site, *as sets of constellations*; so two systems on one shape with
+the same satisfying values have one behaviour, whatever their constraints, their order, and the
+lists of their relations. This is the one independence of the presentation that is stated: of the
+family, not of the fields' encoding. It is #520's `guardedBehaviour_members_iff`, read on two
+families. -/
 def constraintCompiler_sameAdmitted : Prop :=
   (∀ (τ : CaseSort genSignature.Base) (o : StableSite) (G G' : GuardFamily genSignature),
     WellSortedFamily genSignature τ G → WellSortedFamily genSignature τ G' →
@@ -861,13 +865,14 @@ def constraintCompiler_sameAdmitted : Prop :=
       ∀ (o : StableSite) (Φ : RawConstellation signature),
         guardedBehaviour S.sort o (S.guards cs) Φ ↔ guardedBehaviour S.sort o (S.guards cs') Φ
 
-/-- **11b. Permuting a field's allowed values** (generated, stated; ledger G1.rel, given S0.* and
-L.encoding; the review of #520, item 5, "investigate encoding independence"): let `π` be
+/-- **11b. Permuting a field's allowed values** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_permuteValues_holds`; ledger G1.rel, given
+S0.* and L.encoding; the review of #520, item 5, "investigate encoding independence"): let `π` be
 injective and keep the allowed values of the field `i`, as a permutation of them extended by the
 identity does. Then the system with `π` applied to that field's values in every relation admits
-exactly the values of the admitted records with `π` applied at the coordinate `i`. The reserved
-leaf stays last, so this is independence of the order in which a field's allowed values are
-listed, and of nothing else in the encoding. -/
+exactly the values of the admitted records with `π` applied at the coordinate `i`. The reserved leaf
+stays last, so this is independence of the order in which a field's allowed values are listed, and
+of nothing else in the encoding. -/
 def constraintCompiler_permuteValues : Prop :=
   ∀ (S : RecordShape) (cs : List LocalConstraint) (i : Nat) (π : Nat → Nat),
     (∀ x y, π x = π y → x = y) → (∀ x, π x < S.size i ↔ x < S.size i) →
@@ -877,18 +882,19 @@ def constraintCompiler_permuteValues : Prop :=
             (S.value fun j => if j = i then π (a j) else a j) ↔
           GuardAdmitted S.sort (S.guards cs) (S.value a))
 
-/-- **12. Operational composition on admitted inputs** (generated, stated; ledger G1.comp, given
+/-- **12. Operational composition on admitted inputs** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_composition_holds`; ledger G1.comp, given
 S0.*, S1.wire, L.hMGU and L.encoding; #58 record 7342327667, H8-15c, l. 31: "For admitted subsets
 and ambient CaseHom, restrict to subset-preserving maps then quotient by equality on admitted
 inputs; toFun_comp gives congruence (HMGU)"; record 7341973333, H8-14d, l. 38: "f∼_S g iff ∀ x∈S,
 toFun f x=toFun g x"; the review of #520, item 5): under `HMGU`, for three shapes with a system
-each, and classes of case-defined arrows `f, f'` from the first sort to the second and `g, g'`
-from the second to the third in #498's bundled category, whose composition is by an execution of
-the wired cut: if `f` and `g` send admitted values to admitted values, `f` and `f'` agree on the
-admitted values of the first system and `g` and `g'` on those of the second, then the composite
-of `f` and `g` sends admitted values to admitted values, and the two composites agree on the
-admitted values of the first system. So equality on the admitted inputs is a congruence for
-operational composition, among the classes that keep the admitted values.
+each, and classes of case-defined arrows `f, f'` from the first sort to the second and `g, g'` from
+the second to the third in #498's bundled category, whose composition is by an execution of the
+wired cut: if `f` and `g` send admitted values to admitted values, `f` and `f'` agree on the
+admitted values of the first system and `g` and `g'` on those of the second, then the composite of
+`f` and `g` sends admitted values to admitted values, and the two composites agree on the admitted
+values of the first system. So equality on the admitted inputs is a congruence for operational
+composition, among the classes that keep the admitted values.
 
 This is an external restriction of the ambient category, as H8-15c says: no native empty arrow,
 no arrow defined on the admitted values alone, and no compiler from guards to arrows. -/
