@@ -139,6 +139,9 @@ import Experiments.CaseTyped.PairingContexts
 import Experiments.CaseTyped.PairingContextProofs
 import Experiments.CaseTyped.PairingContextCalibration
 import Experiments.CaseTyped.ConstraintCompilerCategoryCalibration
+import Experiments.CaseTyped.CentralLaws
+import Experiments.CaseTyped.CentralLawProofs
+import Experiments.CaseTyped.CentralLawCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
