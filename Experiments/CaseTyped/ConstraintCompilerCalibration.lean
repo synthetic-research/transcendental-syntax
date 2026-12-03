@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.ConstraintCompilerProofs
+import Experiments.CaseTyped.ConstraintCompilerCheckedProofs
 
 /-!
 # R_c⁺: the finite local constraint compiler, calibrated (H8-15a, H8-14b)
@@ -6,8 +7,9 @@ import Experiments.CaseTyped.ConstraintCompilerProofs
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the nine fixtures that the specification
-`CaseTyped.ConstraintCompiler` states, each by its `_holds` theorem. No module imports it, and no
-Gate 0 definition, base target, existing module or checker changes.
+`CaseTyped.ConstraintCompiler` states, and the two that `CaseTyped.ConstraintCompilerChecked` states
+for the checked entry point (the review of #530, item 3), each by its `_holds` theorem. No module
+imports it, and no Gate 0 definition, base target, existing statement or checker changes.
 
 **What it proves.**
 - *#513's C2 family, recovered* (`Fixtures.fixtureCompiledC2_holds`): the compiled family of the
@@ -34,6 +36,11 @@ Gate 0 definition, base target, existing module or checker changes.
   coordinate outside the shape, with an empty relation, compiles to no cylinder; the compiled
   family admits `0` and `1` while no value satisfies the system, so exact admission needs
   well-scoped constraints.
+- *The checked entry point* (`Fixtures.fixtureCheckedAccepts_holds`,
+  `Fixtures.fixtureCheckedRejects_holds`): the checked compiler accepts an empty relation, a
+  duplicated row, a row too short, a row too long and an out-of-range entry, each with the
+  family it compiles to, *as lists*, by computation, the family `[(j), (1)]` admitting exactly `0`
+  by exact admission; and it rejects `fixtureIllScoped`'s input, with its error.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
 `CaseTyped.ConstraintCompiler`.
@@ -42,6 +49,9 @@ Gate 0 definition, base target, existing module or checker changes.
 - H8-15 (7342327667): §a, the compiler, its empty cases and the all-wildcard guard (l. 7),
   aliasing (l. 13); §c, the pullback along a coordinate map with aliased coordinates (l. 31).
 - The review of #513, point 5, and the review of #520, item 5, for the edge cases.
+- The review of #530 (review 6164795280), item 3, for the checked entry point: "do not silently
+  accept a missing field and do not conflate an empty allowed relation with malformed scope … A
+  checked wrapper should not impose Nodup or reject harmless duplicate/out-of-range allowed rows".
 
 **What is not claimed.** Anything beyond the specification's fixtures: no count of H8-15d, no law
 family of H8-15b, no minimality, and nothing about dependent or higher types. The lists are
@@ -57,12 +67,13 @@ compared as lists only where the fixture says so.
 **Choice.** `Classical.choice` is used by the four fixtures that state a guarded behaviour,
 through #520's theorems: `Fixtures.fixtureEmptyRelation_holds`,
 `Fixtures.fixtureEmptyField_holds`, `Fixtures.fixtureZeroCoordinates_holds` and
-`Fixtures.fixtureEmptyScope_holds`. The five that state admitted values and lists only use at most
-`propext` and `Quot.sound`: `Fixtures.fixtureCompiledC2_holds`,
+`Fixtures.fixtureEmptyScope_holds`. The seven that state admitted values and lists only use at
+most `propext` and `Quot.sound`: `Fixtures.fixtureCompiledC2_holds`,
 `Fixtures.fixtureCompiledC2Fibres_holds`, `Fixtures.fixtureAliasing_holds`,
-`Fixtures.fixtureDiagonal_holds` and `Fixtures.fixtureIllScoped_holds`.
+`Fixtures.fixtureDiagonal_holds`, `Fixtures.fixtureIllScoped_holds`,
+`Fixtures.fixtureCheckedAccepts_holds` and `Fixtures.fixtureCheckedRejects_holds`.
 
-**Ledger** (plan §4). Scope: base. Calibration: the nine fixtures' proofs (G1.rel, given S0.* and
+**Ledger** (plan §4). Scope: base. Calibration: the eleven fixtures' proofs (G1.rel, given S0.* and
 L.encoding), each with its statement's row, which is now proved, and two lemmas (L.encoding,
 G1.rel). Supplied here: nothing. Generated here: nothing.
 
@@ -72,8 +83,10 @@ G1.rel). Supplied here: nothing. Generated here: nothing.
 `CaseTyped.ConstraintCompiler`, for the fixtures' statements and data, and
 `CaseTyped.NegativeGuardProofs`, for #520's lemmas (`Fixtures.guardAdmitted_c2_iff`,
 `guardAdmitted_reserveCylinders_iff`, `Fixtures.isValue_c2Field_iff`,
-`Fixtures.fixtureOverlappingGuards_holds`, `familyCovers_guards_iff`). No calibration module is
-imported, and no module imports this one.
+`Fixtures.fixtureOverlappingGuards_holds`, `familyCovers_guards_iff`).
+`CaseTyped.ConstraintCompilerCheckedProofs`, for `constraintCompiler_validate_iff_holds`; through it
+`CaseTyped.ConstraintCompilerChecked`, for the two checked fixtures' statements and the checked
+compiler. No calibration module is imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -306,6 +319,40 @@ theorem fixtureIllScoped_holds : fixtureIllScoped :=
   ⟨fun h => absurd (h 1 (List.mem_singleton.mpr rfl)) (by decide), rfl,
     guardAdmitted_c2FibreReserve_iff,
     fun _ ⟨_, _, _, h⟩ => List.not_mem_nil (h _ (List.mem_singleton.mpr rfl))⟩
+
+/-! ## The checked entry point (the review of #530, item 3) -/
+
+/-- **The checked compiler accepts every relation on a well-scoped scope, proved** (calibration;
+ledger G1.rel, given S0.* and L.encoding; the review of #530, item 3):
+`fixtureCheckedAccepts`. The six results of the checked compiler are computations: *equalities of
+lists*, under `Except.ok`. That `[(j), (1)]` admits exactly `0` is exact admission
+(`constraintCompiler_admitted_iff`) for the constraint `x = 0`, whose compiled guards they are and
+whose well-scopedness is read off the validation (`constraintCompiler_validate_iff`): the same
+admitted values. No axiom of choice. -/
+theorem fixtureCheckedAccepts_holds : fixtureCheckedAccepts := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, fun v => ?_⟩
+  have hcs : ∀ c ∈ [zeroOnly], c.WellScoped c2FibreRecord :=
+    (constraintCompiler_validate_iff_holds c2FibreRecord [zeroOnly]).mp rfl
+  refine ((constraintCompiler_admitted_iff_holds c2FibreRecord [zeroOnly] hcs).1 v).trans
+    ⟨?_, ?_⟩
+  · rintro ⟨a, rfl, -, hholds⟩
+    have h0 : [a 0] ∈ [[0]] := hholds zeroOnly (List.mem_singleton.mpr rfl)
+    have ha0 : a 0 = 0 := (List.cons.inj (List.mem_singleton.mp h0)).1
+    show combLeaf 2 (a 0) = c2Zero
+    rw [ha0]
+    rfl
+  · rintro rfl
+    refine ⟨fun _ => 0, rfl, fun i hi => ?_, fun c hc => ?_⟩
+    · rw [Nat.lt_one_iff.mp hi]
+      exact Nat.zero_lt_two
+    · rw [List.mem_singleton.mp hc]
+      exact List.mem_singleton.mpr rfl
+
+/-- **The checked compiler rejects `fixtureIllScoped`'s input, proved** (calibration; ledger
+G1.rel, given S0.* and L.encoding; the review of #530, item 3): `fixtureCheckedRejects`. The
+validation, the two errors and the unchecked family are computations: *equalities of lists*, and
+of errors under `Except.error`. No axiom of choice. -/
+theorem fixtureCheckedRejects_holds : fixtureCheckedRejects := ⟨rfl, rfl, rfl, rfl⟩
 
 end Fixtures
 

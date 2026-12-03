@@ -10,9 +10,9 @@ entry point of H8-15a's compiler (`CaseTyped.ConstraintCompiler`), which the rev
 before anything consumes the compiler (review 6164795280, item 3): a well-scoped system as a
 structure, a decidable validation, and a checked compiler that returns the compiled family on a
 valid input and an explicit error otherwise. It is specified as the compiler was: every result and
-every fixture is a `def … : Prop`, stated here before any proof. The statements are to be proved in
-`CaseTyped.ConstraintCompilerCheckedProofs`, each by its `_holds` theorem, and the fixtures in
-`CaseTyped.ConstraintCompilerCalibration`. Nothing is proved in this module, and no existing
+every fixture is a `def … : Prop`, stated here before any proof, and since **proved**, each by its
+`_holds` theorem: the statements in `CaseTyped.ConstraintCompilerCheckedProofs`, and the fixtures
+in `CaseTyped.ConstraintCompilerCalibration`. Nothing is proved in this module, and no existing
 statement changes.
 
 **Why it is needed.** `RecordShape.compile` does not validate scopes. A constraint that reads a
@@ -44,7 +44,8 @@ hypothesis; here that hypothesis is carried by the input, or decided.
 - *The checked compiler* (`RecordShape.compileChecked`): `Except.ok` of `RecordShape.compile`'s
   family when there is no scope error, and `Except.error` of the first scope error otherwise.
 
-**What it states.** Each is a `Prop`; none is proved here.
+**What it states.** Each is a `Prop`; none is proved here. All five are proved, each by its
+`_holds` theorem, in `CaseTyped.ConstraintCompilerCheckedProofs`.
 1. `constraintCompiler_validate_iff`: the validation is true iff every constraint is well-scoped.
 2. `constraintCompiler_checked_success`: the checked compiler succeeds iff the input is valid, and
    then returns exactly `RecordShape.compile`'s family; it succeeds iff the constraints are
@@ -60,7 +61,8 @@ hypothesis; here that hypothesis is carried by the input, or decided.
 5. `constraintCompiler_checked_classification`: on success, the classification of #530
    (`constraintCompiler_classification`) holds of the returned family.
 
-**The fixtures,** in `Fixtures`, each a `Prop`:
+**The fixtures,** in `Fixtures`, each a `Prop`, proved in
+`CaseTyped.ConstraintCompilerCalibration`:
 - `fixtureCheckedAccepts`: on one field with two allowed values, the checked compiler accepts an
   empty allowed relation, a duplicated allowed row, a row too short, a row too long and an
   out-of-range entry, with the family that each compiles to, *as lists*. The last four compile to
@@ -92,7 +94,9 @@ hypothesis; here that hypothesis is carried by the input, or decided.
   `Fixtures.fixtureIllScoped`.
 
 **What is not claimed.**
-- Any proof in this module.
+- Any proof in this module: the statements are proved in
+  `CaseTyped.ConstraintCompilerCheckedProofs`, and the fixtures in
+  `CaseTyped.ConstraintCompilerCalibration`.
 - Any policy on the allowed relations: the validation and the checked compiler read the scopes
   only. They impose no `Nodup`, and reject no duplicated row, no row of the wrong length and no
   out-of-range entry; such rows are listed in vain, and exact admission already handles them.
@@ -127,9 +131,10 @@ computations on lists, and the statements are `Prop`s whose terms use at most `p
 **Ledger** (plan §4). Scope: base. Supplied here: well-scoped systems and the scope error
 (L.encoding), the system's sort (S0.sorts), its compiled family, guards, satisfying and admitted
 values (S0.pres), the validation and the scope errors (L.encoding), and the checked compiler
-(S0.pres). Generated here, each stated here (lean target until proved in
-`CaseTyped.ConstraintCompilerCheckedProofs`), none a target row: the five statements (G1.rel, given
-S0.* and L.encoding). Calibration: the two fixtures (G1.rel, given S0.* and L.encoding).
+(S0.pres). Generated here, each stated here and proved in
+`CaseTyped.ConstraintCompilerCheckedProofs` (lean proved), none a target row: the five statements
+(G1.rel, given S0.* and L.encoding). Calibration: the two fixtures (G1.rel, given S0.* and
+L.encoding), proved in `CaseTyped.ConstraintCompilerCalibration`.
 
 **Imports.** `CaseTyped.ConstraintCompiler`, for the shapes, the constraints, `RecordShape.compile`,
 `RecordShape.guards`, `RecordShape.Satisfies`, `LocalConstraint.WellScoped` and the fixtures' data;
@@ -239,17 +244,19 @@ end RecordShape
 
 /-! ## The statements -/
 
-/-- **1. The validation decides well-scopedness** (generated; ledger G1.rel, given S0.* and
-L.encoding; the review of #530, item 3, "decidable validation and an iff"): the validation of a
-shape and a list of constraints is `true` iff every constraint is well-scoped. So
+/-- **1. The validation decides well-scopedness** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_validate_iff_holds`; ledger G1.rel,
+given S0.* and L.encoding; the review of #530, item 3, "decidable validation and an iff"): the
+validation of a shape and a list of constraints is `true` iff every constraint is well-scoped. So
 well-scopedness of a system is decided by a computation on its scopes. -/
 def constraintCompiler_validate_iff : Prop :=
   ∀ (S : RecordShape) (cs : List LocalConstraint),
     S.validate cs = true ↔ ∀ c ∈ cs, c.WellScoped S
 
-/-- **2. The checked compiler succeeds iff the input is valid** (generated; ledger G1.rel, given
-S0.* and L.encoding; the review of #530, item 3, "an iff for success"): for every shape and every
-list of constraints,
+/-- **2. The checked compiler succeeds iff the input is valid** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_checked_success_holds`; ledger
+G1.rel, given S0.* and L.encoding; the review of #530, item 3, "an iff for success"): for every
+shape and every list of constraints,
 - the checked compiler returns a family `F` iff the validation is `true` and `F` is exactly
   `RecordShape.compile`'s family;
 - it succeeds iff every constraint is well-scoped;
@@ -264,7 +271,8 @@ def constraintCompiler_checked_success : Prop :=
     ((∃ F : List Cylinder, S.compileChecked cs = .ok F) ↔ ∀ c ∈ cs, c.WellScoped S)) ∧
   ∀ A : WellScopedSystem, A.shape.compileChecked A.constraints = .ok A.compile
 
-/-- **3. The checked compiler rejects only ill-scoped input, with a witness** (generated; ledger
+/-- **3. The checked compiler rejects only ill-scoped input, with a witness** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_checked_failure_holds`; ledger
 G1.rel, given S0.* and L.encoding; the review of #530, item 3: "return an explicit validation
 error; do not silently accept a missing field and do not conflate an empty allowed relation with
 malformed scope"): for every shape and every list of constraints,
@@ -281,10 +289,11 @@ def constraintCompiler_checked_failure : Prop :=
       (∃ c, cs[e.constraint]? = some c ∧ e.coordinate ∈ c.scope ∧ S.arity ≤ e.coordinate) ∧
       ∀ n, n < e.constraint → ∀ c, cs[n]? = some c → c.WellScoped S
 
-/-- **4. On success, exact admission** (generated; ledger G1.rel, given S0.* and L.encoding; #58
-record 7342327667, H8-15a, l. 9: "for typed t, B(point t) iff all closed instances satisfy every
-constraint and contain no reserve"; the review of #530, item 3): when the checked compiler returns
-a family `F`,
+/-- **4. On success, exact admission** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_checked_admitted_holds`; ledger
+G1.rel, given S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 9: "for typed t, B(point t) iff
+all closed instances satisfy every constraint and contain no reserve"; the review of #530, item 3):
+when the checked compiler returns a family `F`,
 - a closed value is admitted by `F`'s guards iff it satisfies the system;
 - and the value of a record satisfies the system iff the record has an allowed value at every
   coordinate and every constraint holds of it;
@@ -301,9 +310,10 @@ def constraintCompiler_checked_admitted : Prop :=
         (∀ i, i < S.arity → a i < S.size i) ∧ ∀ c ∈ cs, c.Holds a) ∧
   ∀ (A : WellScopedSystem) (v : Term signature), A.Admitted v ↔ A.Satisfies v
 
-/-- **5. On success, the classification of #530** (generated; ledger G1.rel, given S0.* and
-L.encoding; #58 record 7342327667, H8-15a, ll. 9 and 11; the review of #530, item 4): when the
-checked compiler returns a family `F`, at every site,
+/-- **5. On success, the classification of #530** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_checked_classification_holds`;
+ledger G1.rel, given S0.* and L.encoding; #58 record 7342327667, H8-15a, ll. 9 and 11; the review of
+#530, item 4): when the checked compiler returns a family `F`, at every site,
 - the closed point `[−o(v)]` of every satisfying value is a member of the behaviour guarded by
   `F`'s guards;
 - every member, raw ones included, is `≃_c` to the closed point of a satisfying value;
@@ -332,9 +342,10 @@ def constraintCompiler_checked_classification : Prop :=
 
 namespace Fixtures
 
-/-- **The checked compiler accepts every relation on a well-scoped scope** (calibration; ledger
-G1.rel, given S0.* and L.encoding; the review of #530, item 3: "do not conflate an empty allowed
-relation with malformed scope … A checked wrapper should not impose Nodup or reject harmless
+/-- **The checked compiler accepts every relation on a well-scoped scope** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureCheckedAccepts_holds`; ledger G1.rel,
+given S0.* and L.encoding; the review of #530, item 3: "do not conflate an empty allowed relation
+with malformed scope … A checked wrapper should not impose Nodup or reject harmless
 duplicate/out-of-range allowed rows"): on the one field `D`, whose allowed values are `0` and `1`,
 the checked compiler succeeds on a constraint on the coordinate `0` whose relation
 - lists nothing: the family is `[(j), (0), (1)]`, which admits nothing;
@@ -361,10 +372,11 @@ def fixtureCheckedAccepts : Prop :=
   ∀ v, GuardAdmitted c2Field
     ([c2FibreReserve, Cylinder.fixed c2Field c2One].map Cylinder.guard) v ↔ v = c2Zero
 
-/-- **The checked compiler rejects `fixtureIllScoped`'s input** (calibration; ledger G1.rel, given
-S0.* and L.encoding; the review of #530, item 3: "malformed scope fails open … do not silently
-accept a missing field"): on the one field `D`, the constraint whose scope reads the coordinate
-`1`, which the shape does not have,
+/-- **The checked compiler rejects `fixtureIllScoped`'s input** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureCheckedRejects_holds`; ledger G1.rel,
+given S0.* and L.encoding; the review of #530, item 3: "malformed scope fails open … do not
+silently accept a missing field"): on the one field `D`, the constraint whose scope reads the
+coordinate `1`, which the shape does not have,
 - does not pass the validation;
 - is rejected by the checked compiler, with the error that names the constraint at the place `0`
   and the coordinate `1`;
