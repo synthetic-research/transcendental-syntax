@@ -12,7 +12,8 @@ with one rule for the apex, the legs and the decoder. #562 (`CaseTyped.FibreComp
 the four arrows, the criterion `pullbackByDecoder_of_values` and the pieces; here the apex and the
 decoder are uniform, and #562's four pullbacks are instances. Statement first: this module holds
 the definitions and every target as a `def … : Prop`, **with no proof but those a definition
-needs**, and its proofs are `CaseTyped.FibreComprehensionUniformProofs`'.
+needs**. The statements were committed before any proof; the six targets are now proved, each in
+full, in `CaseTyped.FibreComprehensionUniformProofs`.
 
 **Where.** `M_c^gen`: the owner's category (`CaseTyped.ArrowQuotient`) at `genSignature`, whose
 sorts are the generated types `1`, `+` and `×` and whose arrows are the `≃_c`-classes of the
@@ -145,8 +146,9 @@ class-level existence is not substituted for `hex` or `hpc`.
 
 **Choice.** By the axiom probe, no `Classical.choice` in `sumSorts`, `injAt`, `fibreSort`,
 `basePoint`, `fibreInj`, `pieceSorts`, `uniformApex`, `PieceInstance`, `fstRel`, `sndRel`,
-`decoderRel` and `Presents`; the targets mention the owner's composition, #555's pairing or
-`Admitted` over the owner's category, which choose by `Classical.choose`.
+`decoderRel`, `Presents` and the target `presentations`; the other five targets mention the
+owner's composition, #555's pairing, `Admitted` over the owner's category or `CompositeExecution`,
+which choose by `Classical.choose`.
 
 **Ledger** (plan §4). Scope: base. Support, definitions of a specification (lean target):
 `sumSorts`, `injAt`, `fibreSort`, `basePoint`, `fibreInj`, `pieceSorts`, `uniformApex`,
@@ -274,8 +276,9 @@ end Rule
 /-! ## The targets: TS's Theorem 3, uniformly in `σ` -/
 
 /-- **The statement: presentations exist, are full ground splits, and the rule depends on `σ`
-only** (target; ledger G1.cmor, given S0.* and S1.syntax; VTs record 7230621504, §2, item 7), in
-`M_c^gen`, where Result S holds, for every generated type `Δ` and every class `σ : Δ → 1 + 1`:
+only** (target, proved in `CaseTyped.FibreComprehensionUniformProofs`: `presentations_holds`;
+ledger G1.cmor, given S0.* and S1.syntax; VTs record 7230621504, §2, item 7), in `M_c^gen`, where
+Result S holds, for every generated type `Δ` and every class `σ : Δ → 1 + 1`:
 1. *existence*: some `c` presents `σ`;
 2. *the full ground split*: for every `c`, `[δ ↦ basePoint (c δ)]` over `genValues Δ` is a
    case-defined arrow `Δ → 1 + 1`, and `c` presents `σ` exactly when `σ` has its relation, so is
@@ -297,7 +300,8 @@ def presentations : Prop :=
       uniformApex Δ c = uniformApex Δ c' ∧ fstRel Δ c = fstRel Δ c' ∧
         sndRel Δ c = sndRel Δ c' ∧ decoderRel Δ c = decoderRel Δ c'
 
-/-- **The statement: TS's Theorem 3, uniformly in `σ`** (target; ledger G1.comp, given S0.*,
+/-- **The statement: TS's Theorem 3, uniformly in `σ`** (target, proved in
+`CaseTyped.FibreComprehensionUniformProofs`: `uniformPullback_holds`; ledger G1.comp, given S0.*,
 S1.syntax and S1.wire; TS record 7229504670, §1, Theorem 3, "Generated pullbacks, uniformly in σ";
 VTs record 7230621504, §1, Theorem 3), in `M_c^gen`, at every proof of the statements that the
 operations read: for every generated type `Δ`, every class `σ : Δ → 1 + 1` and every presentation
@@ -331,8 +335,9 @@ def uniformPullback : Prop :=
         cn.fst = f₁ ∧ cn.snd = f₂ ∧
           (arrowQuotientCategoryOf hι hex hA hc hl).IsPullback (fun _ => True) cn
 
-/-- **The statement: the apex's points are the instances of the pieces of `D ∘ (σ × p)`** (target;
-ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; TS record 7229504670, §1, "the pieces
+/-- **The statement: the apex's points are the instances of the pieces of `D ∘ (σ × p)`** (target,
+proved in `CaseTyped.FibreComprehensionUniformProofs`: `uniformPieces_holds`; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU; TS record 7229504670, §1, "the pieces
 are the guards of the executed cut D∘(σ×q)"; VTs record 7230621504, §2, item 7, "Only the pieces
 come from execution"), in `M_c^gen`, where Result S holds, for every class `σ : Δ → 1 + 1` and
 every presentation `c` of it:
@@ -364,9 +369,10 @@ def uniformPieces : Prop :=
           arrowQuotientRel (.prod Δ (totalSort genSignature)) .one E (pairTerm δ e) unitTerm
 
 /-- **The statement: `p` is admitted, with the uniform apexes, and carrable; `ι₁` is not
-carrable** (target; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief's item 1, "So `p`
-is admitted in #562's sense. It is not all pullbacks of the category"), in the owner's category at
-`genSignature`, at every proof of its hypotheses:
+carrable** (target, proved in `CaseTyped.FibreComprehensionUniformProofs`:
+`uniformAdmitted_holds`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief's item 1,
+"So `p` is admitted in #562's sense. It is not all pullbacks of the category"), in the owner's
+category at `genSignature`, at every proof of its hypotheses:
 1. *an admitted family structure on `p`* (#562's `Admitted`: a chosen pullback along every arrow
    into `1 + 1`, with its universal property relative to every object), whose apex along each `σ`
    is the uniform apex of each presentation of `σ`;
@@ -386,10 +392,11 @@ def uniformAdmitted : Prop :=
     ¬ (arrowQuotientCategoryOf hι hex hA hc hl).Carrable (fun _ => True)
       (ArrowQuotientUniversal.inl hj .one .one)
 
-/-- **The statement: the same in `caseArrowCategory hMGU`** (target; ledger G1.comp, given S0.*,
-S1.syntax, S1.wire and L.hMGU), `M_c^gen` with principal unifiers: an admitted family structure on
-`p` with the uniform apexes, `p` carrable, and `ι₁ : 1 → 1 + 1` not carrable. `HMGU` gives the
-existence of composites and of pairings, and nothing else. -/
+/-- **The statement: the same in `caseArrowCategory hMGU`** (target, proved in
+`CaseTyped.FibreComprehensionUniformProofs`: `uniformAdmittedHMGU_holds`; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU), `M_c^gen` with principal unifiers: an admitted family
+structure on `p` with the uniform apexes, `p` carrable, and `ι₁ : 1 → 1 + 1` not carrable. `HMGU`
+gives the existence of composites and of pairings, and nothing else. -/
 def uniformAdmittedHMGU : Prop :=
   ∀ (hMGU : HMGU) (hs : arrowQuotientSeparationAt genSignature) (hj : InjectionsAt genSignature)
     (hp : DisplayAt genSignature),
@@ -399,8 +406,9 @@ def uniformAdmittedHMGU : Prop :=
     (caseArrowCategory hMGU).Carrable (fun _ => True) (display hp) ∧
     ¬ (caseArrowCategory hMGU).Carrable (fun _ => True) (ArrowQuotientUniversal.inl hj .one .one)
 
-/-- **The statement: #562's four pullbacks are instances of the uniform rule** (target; ledger
-G1.comp, given S0.*, S1.syntax and S1.wire; the brief's item 1, "Check that they agree with the
+/-- **The statement: #562's four pullbacks are instances of the uniform rule** (target, proved in
+`CaseTyped.FibreComprehensionUniformProofs`: `instancesAgree_holds`; ledger G1.comp, given S0.*,
+S1.syntax and S1.wire; the brief's item 1, "Check that they agree with the
 uniform ones, by an isomorphism of apexes over the legs if not literally"; TS record 7229504670,
 §1, "Along id_B, P is E itself, with legs p and η_E"), in `M_c^gen`, at every proof of the
 statements that the operations read, for every `c`:

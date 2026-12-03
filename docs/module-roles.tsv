@@ -494,6 +494,7 @@ Experiments.CaseTyped.FibreComprehension	X
 Experiments.CaseTyped.FibreComprehensionProofs	X
 Experiments.CaseTyped.FibreComprehensionCalibration	X
 Experiments.CaseTyped.FibreComprehensionUniform	X
+Experiments.CaseTyped.FibreComprehensionUniformProofs	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
