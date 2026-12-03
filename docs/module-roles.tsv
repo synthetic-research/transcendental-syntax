@@ -546,6 +546,7 @@ Experiments.CaseTyped.Naturals.PMCategoryTargets	X
 Experiments.CaseTyped.Naturals.PMUnification	X
 Experiments.CaseTyped.Naturals.PMCategory	X
 Experiments.CaseTyped.Naturals.NoInitialObject	X
+Experiments.CaseTyped.Naturals.ExactSorts	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X

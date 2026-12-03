@@ -128,6 +128,7 @@ import Experiments.CaseTyped.Naturals.PMCategoryTargets
 import Experiments.CaseTyped.Naturals.PMUnification
 import Experiments.CaseTyped.Naturals.PMCategory
 import Experiments.CaseTyped.Naturals.NoInitialObject
+import Experiments.CaseTyped.Naturals.ExactSorts
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked

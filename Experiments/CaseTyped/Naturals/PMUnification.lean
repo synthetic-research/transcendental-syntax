@@ -107,7 +107,8 @@ second.
 (`exists_refinement`, `cellRel_append`), and through it `CaseTyped.Naturals.Presentations`
 (`CellRel`), `CaseTyped.Naturals.Linearisation` (`InTWith.prod_cases`),
 `CaseTyped.Naturals.Constructors` (`InTWith.one_cases`, `InTWith.sum_cases`),
-`CaseTyped.Exactness` (the injectivity of the encoded constructors), `CaseTyped.CoPoints`
+`CaseTyped.Exactness` (the injectivity of the encoded constructors, and `linear_app` and
+`linear_argsTerm`, the arguments of a linear term, by counts), `CaseTyped.CoPoints`
 (`mem_varOccurrences_iff`), `CaseTyped.Grounding` (`InTWith.subst`,
 `isValue_subst_of_closedSorted`, `hasVar_pairTerm`, `hasVar_argsTerm`) and
 `CaseTyped.RelationalInvariance` (`exists_hasVar_of_hasVar_subst`, `eq_of_subst_eq_of_hasVar`).
@@ -153,24 +154,15 @@ theorem pmFlatMap_fixed {θ : Nat → Term signature} :
       rfl
 
 /-- **The arguments of a linear application** (support; ledger S0.pres): each is linear, and two
-of them share no variable. What the unifier's recursion reads of `LinearTerm`. No choice. -/
-theorem pmLinearTerm_app {head : _} {args : Fin head.arity → Term signature}
+of them share no variable. What the unifier's recursion reads of `LinearTerm`: the base's
+`linear_app`, which counts occurrences, read on `LinearTerm`, a list with no repetition
+(`List.nodup_iff_count`). No choice. -/
+theorem pmLinearTerm_app {head : Head signature} {args : Fin head.arity → Term signature}
     (h : LinearTerm (.app head args)) :
     (∀ i, LinearTerm (args i)) ∧
-      ∀ i j, i ≠ j → ∀ z, (args i).HasVar z → ¬ (args j).HasVar z := by
-  have h' : List.Pairwise (· ≠ ·) (List.ofFn fun i => varOccurrences (args i)).flatten := h
-  obtain ⟨h₁, h₂⟩ := List.pairwise_flatten.mp h'
-  refine ⟨fun i => h₁ _ (List.mem_ofFn.mpr ⟨i, rfl⟩), fun i j hij z hi hj => ?_⟩
-  have hp := List.pairwise_iff_getElem.mp h₂
-  rcases Nat.lt_or_gt_of_ne (fun e => hij (Fin.ext e)) with hlt | hgt
-  · have h3 := hp i.val j.val (by rw [List.length_ofFn]; exact i.isLt)
-      (by rw [List.length_ofFn]; exact j.isLt) hlt
-    rw [List.getElem_ofFn, List.getElem_ofFn] at h3
-    exact h3 z (mem_varOccurrences_iff.mpr hi) z (mem_varOccurrences_iff.mpr hj) rfl
-  · have h3 := hp j.val i.val (by rw [List.length_ofFn]; exact j.isLt)
-      (by rw [List.length_ofFn]; exact i.isLt) hgt
-    rw [List.getElem_ofFn, List.getElem_ofFn] at h3
-    exact h3 z (mem_varOccurrences_iff.mpr hj) z (mem_varOccurrences_iff.mpr hi) rfl
+      ∀ i j, i ≠ j → ∀ z, (args i).HasVar z → ¬ (args j).HasVar z :=
+  let ⟨h₁, h₂⟩ := linear_app (List.nodup_iff_count.mp h)
+  ⟨fun i => List.nodup_iff_count.mpr (h₁ i), fun i j hij z hi hj => h₂ i j z hij hi hj⟩
 
 /-- **The argument of a linear constructor term is linear** (support; ledger S0.pres). -/
 theorem pmLinearTerm_ctorTerm {f : Nat} {u : Term signature} (hf : 6 ≤ f)
@@ -186,37 +178,13 @@ theorem pmLinearTerm_pairTerm {u v : Term signature} (h : LinearTerm (pairTerm u
   exact ⟨h₁ ⟨0, by decide⟩, h₁ ⟨1, by decide⟩, h₂ ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)⟩
 
 /-- **The arguments of a base constructor in a linear term** (support; ledger S0.pres): each is
-linear, and two of them share no variable, through the encoding `a·(b·…)` of `argsTerm`. -/
-theorem pmLinearTerm_argsTerm : ∀ (n : Nat) (us : Fin n → Term signature),
-    LinearTerm (argsTerm n us) →
-      (∀ i, LinearTerm (us i)) ∧ ∀ i j, i ≠ j → ∀ z, (us i).HasVar z → ¬ (us j).HasVar z
-  | 0, _, _ => ⟨fun i => i.elim0, fun i => i.elim0⟩
-  | 1, us, h => ⟨fun i => by
-      obtain rfl : i = 0 := Fin.ext (by omega)
-      exact h, fun i j hij => absurd (Fin.ext (by omega)) hij⟩
-  | n + 2, us, h => by
-      obtain ⟨h₁, h₂⟩ := pmLinearTerm_app
-        (show LinearTerm (dot (us 0) (argsTerm (n + 1) fun i => us i.succ)) from h)
-      have h0 : LinearTerm (us 0) := h₁ ⟨0, by decide⟩
-      have hr : LinearTerm (argsTerm (n + 1) fun i => us i.succ) := h₁ ⟨1, by decide⟩
-      have hd : ∀ z, (us 0).HasVar z → ¬ (argsTerm (n + 1) fun i => us i.succ).HasVar z :=
-        h₂ ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)
-      have hd' : ∀ z, (argsTerm (n + 1) fun i => us i.succ).HasVar z → ¬ (us 0).HasVar z :=
-        h₂ ⟨1, by decide⟩ ⟨0, by decide⟩ (by decide)
-      obtain ⟨ih₁, ih₂⟩ := pmLinearTerm_argsTerm (n + 1) _ hr
-      refine ⟨fun i => ?_, fun i j hij z hi hj => ?_⟩
-      · induction i using Fin.cases with
-        | zero => exact h0
-        | succ k => exact ih₁ k
-      · induction i using Fin.cases with
-        | zero =>
-            induction j using Fin.cases with
-            | zero => exact hij rfl
-            | succ l => exact hd z hi (hasVar_argsTerm (n + 1) _ l hj)
-        | succ k =>
-            induction j using Fin.cases with
-            | zero => exact hd' z (hasVar_argsTerm (n + 1) _ k hi) hj
-            | succ l => exact ih₂ k l (fun e => hij (congrArg Fin.succ e)) z hi hj
+linear, and two of them share no variable, through the encoding `a·(b·…)` of `argsTerm`: the
+base's `linear_argsTerm`, read on `LinearTerm`. No choice. -/
+theorem pmLinearTerm_argsTerm (n : Nat) (us : Fin n → Term signature)
+    (h : LinearTerm (argsTerm n us)) :
+    (∀ i, LinearTerm (us i)) ∧ ∀ i j, i ≠ j → ∀ z, (us i).HasVar z → ¬ (us j).HasVar z :=
+  let ⟨h₁, h₂⟩ := linear_argsTerm n (List.nodup_iff_count.mp h)
+  ⟨fun i => List.nodup_iff_count.mpr (h₁ i), fun i j hij z hi hj => h₂ i j z hij hi hj⟩
 
 /-- **An injective renaming keeps a term linear** (support; ledger S0.pres). -/
 theorem pmLinearTerm_rename {f : Nat → Nat} (hf : ∀ a b, f a = f b → a = b)

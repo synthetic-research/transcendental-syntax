@@ -607,7 +607,8 @@ def compositionAssocNat : Prop := compositionAssocAt natSignature
 
 /-! ## Item 2: exactness at N, N + N, 1 + N, 2 × N and lists over 2, and its failure at N × N -/
 
-/-- **Theorem 2's formula holds at N, N + N, 1 + N, 2 × N and every finite type** (target; ledger
+/-- **Theorem 2's formula holds at N, N + N, 1 + N, 2 × N and every finite type** (target, proved
+in `CaseTyped.Naturals.ExactSorts`: `exactNaturalSorts_holds`; ledger
 G3.exact; IF report §1.3, l. 191: "Exact: N, N + N, 1 + N, 2 × N, L2, and every finite sort"; IF
 report ll. 157–166, Theorem 2_N; VIF report ll. 13–16 and l. 86; IF record 7238256438 §2): at
 every site, for every set of points, finite or infinite, `X^⊥⊥` is given by instance sets. By the
@@ -621,7 +622,8 @@ def exactNaturalSorts : Prop :=
       theorem2Formula natSignature (.prod sortTwo sortNat) o ∧
       ∀ τ : CaseSort natSignature.Base, FiniteSort natSignature τ → theorem2Formula natSignature τ o
 
-/-- **Theorem 2's formula holds at lists over 2** (target; ledger G3.exact; IF report l. 191 and
+/-- **Theorem 2's formula holds at lists over 2** (target, proved in
+`CaseTyped.Naturals.ExactSorts`: `exactListsOverTwo_holds`; ledger G3.exact; IF report l. 191 and
 §1.7, l. 330: "It is exact: each term has one L2-position, and only variables of sort 2 are
 shared"; VIF report l. 86 and l. 238). -/
 def exactListsOverTwo : Prop := ∀ o : StableSite, theorem2Formula listTwoSignature sortList o
