@@ -10,8 +10,8 @@ review of #547 asks of the embedding of the generated types' category in the cat
 (review 6173651145, item 2: "The proof uses only the first diagonal, so expose the stronger
 no-retraction lemma and categorical corollary later (nonblocking)"). Statement first: this module
 holds every target as a `def … : Prop`, **with no proof**, and nothing here is a hypothesis of a
-definition of an existing module. The statements were committed before any proof; their proofs
-are in `CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs`.
+definition of an existing module. The statements were committed before any proof; the three
+targets are now proved, each in full, in `CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs`.
 
 **What it states.** Each is a target, proved there as `X_holds`. Every name is in the namespace
 `PMCuts`, as the brief of this wave asks of every new name.
@@ -91,7 +91,7 @@ takes none.
 `arrowQuotientGeneratedTransfer`, which use `Classical.choice`: the relation of a class through
 Result S (D1-b), and the category through the chosen composite of its composition.
 
-**Ledger** (plan §4). Scope: naturals. Targets (kind generated, lean target until proved in
+**Ledger** (plan §4). Scope: naturals. Targets (kind generated, lean proved: each is proved in
 `CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs`):
 `PMCuts.generatedEmbeddingNoRetractionRelations` (G3.PM, given S0.* and S3.N);
 `PMCuts.generatedEmbeddingNoRetraction` and `PMCuts.generatedEmbeddingNotRetract` (G3.PM, given
