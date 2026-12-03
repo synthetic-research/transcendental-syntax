@@ -21,6 +21,9 @@ pole, observation or execution is defined.
   of sort `1`. Each clause carries the hypotheses it takes and no other. Under `HMGU`, context
   equivalence on those arrows (`PerStarContextEquiv`) is itself one of the relations that it
   contains, so it is the greatest of them there.
+- *Associativity up to context equivalence* (`contextEquiv_bracketings`; item 7): any supplied
+  selected executions of the two bracketings of three per-star arrows are context-equivalent, and
+  have the same capped hitting function, with no `HMGU`.
 
 **Source contract.**
 - The review of #526 (review 6164129859), whose follow-ups these are.
@@ -30,6 +33,8 @@ pole, observation or execution is defined.
   - Item 1: "The iff needs HMGU and a unit atom; soundness does not. The greatest-congruence
     result itself does not need the unit atom. Keep these qualifications wherever the abstract
     result is summarized."
+  - Item 7: "Also expose associativity up to ContextEquiv directly from pointCover_bracketings +
+    contextEquiv_of_pointCover (no global HMGU for supplied bracketings)".
 - The brief of this step (porter C1B, wave 6 of #58's C3 programme), which fixes the order and
   the wording of the items.
 - The track's record on #58, the C1 note, 7355264998, l. 4: "what is the coarsest equivalence,
@@ -54,14 +59,18 @@ pole, observation or execution is defined.
 - *The description by the hitting function is in the bundle*, as its last two clauses, so that
   the one statement shows where an atom of sort `1` is taken: there, and nowhere in the four laws
   that the review names.
+- *Associativity* concludes `ContextEquiv` and `SameHitting` together: both follow from the two
+  covers, and the second needs no `HMGU` either.
 
 **Choice.** `PerStarContextEquiv` and `RespectedInsideEquivC` mention a selected composite, whose
 definition depends on `Classical.choice`, and `contextEquiv_greatestCongruence` uses it through
 `CaseTyped.ContextualCongruenceProofs`.
+So does `contextEquiv_bracketings`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `contextEquiv_greatestCongruence` (G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved:
 `PerStarContextEquiv` and `RespectedInsideEquivC` (S0.interface).
+Generated, proved: `contextEquiv_bracketings` (G1.comp, given S0.* and S1.wire).
 
 **Imports.** `CaseTyped.ContextualCongruenceProofs`, for the track's theorems; through it
 `CaseTyped.ContextualCongruence`, for the statements and definitions.
@@ -181,5 +190,36 @@ theorem contextEquiv_greatestCongruence :
       contextEquiv_selected_right hMGU ha hb hc hF hF' hg hce hE hE'⟩
 
 end Greatest
+
+/-! ## Associativity up to context equivalence -/
+
+section Associativity
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {x a b c : Nat}
+  {X A B C : CaseSort genSignature.Base} {p F h E E' E₁ E₂ : RawConstellation signature}
+
+/-- **The two bracketings of three per-star arrows are context-equivalent** (generated; ledger
+G1.comp, given S0.* and S1.wire; the review of #526, item 7: "expose associativity up to
+ContextEquiv directly from pointCover_bracketings + contextEquiv_of_pointCover (no global HMGU for
+supplied bracketings)"): for per-star arrows `p : X → A`, `F : A → B` and `h : B → C` between
+generated types, with or without stars, and any supplied selected executions `E₁` of `p` then `F`,
+`E` of `E₁` then `h`, `E₂` of `F` then `h` and `E'` of `p` then `E₂`, the two composites `E` and
+`E'` are context-equivalent and have the same capped hitting function. Both are per-star arrows
+that cover each other (`pointCover_bracketings`), which gives the first
+(`contextEquiv_of_pointCover`) and the second (`sameHitting_of_pointCover`). No `HMGU`: the four
+executions are supplied; that they exist under `HMGU` is T8's second clause
+(`contextBracketing_holds`). T8 is this theorem's first component, `≃_c`. The equality proved is
+`ContextEquiv`: nothing is said of the two constellations themselves, and no associativity of raw
+execution is claimed. -/
+theorem contextEquiv_bracketings (hx : κ x = some X) (ha : κ a = some A) (hb : κ b = some B)
+    (hc : κ c = some C) (hp : PerStarArrow κ x a p) (hF : PerStarArrow κ a b F)
+    (hh : PerStarArrow κ b c h) (hE₁ : SelectedCompositeExecution a p F E₁)
+    (hE : SelectedCompositeExecution b E₁ h E) (hE₂ : SelectedCompositeExecution b F h E₂)
+    (hE' : SelectedCompositeExecution a p E₂ E') :
+    ContextEquiv κ x c E E' ∧ SameHitting κ x c E E' := by
+  obtain ⟨c₁, c₂, hpE, hpE'⟩ := pointCover_bracketings hx ha hb hc hp hF hh hE₁ hE hE₂ hE'
+  exact ⟨contextEquiv_of_pointCover hx hc hpE hpE' c₁ c₂, sameHitting_of_pointCover c₁ c₂⟩
+
+end Associativity
 
 end TranscendentalSyntax.MLL.CaseTyped
