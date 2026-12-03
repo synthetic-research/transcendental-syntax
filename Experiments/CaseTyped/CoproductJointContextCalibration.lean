@@ -181,8 +181,9 @@ property is refuted beyond these two clauses of the supplied construction.
   condition.
 
 **Choices made here.**
-- *The statements are theorems of this module*, as #537's joined statement is: they are about
-  one pair of arrows, and no specification module states them.
+- *The statements of parts 1 and 4 are theorems of this module*, as #537's joined statement is:
+  they are about named arrows, and no specification module states them. The fixtures of parts 2
+  and 3 are stated in `CaseTyped.CoproductEta` and in `CaseTyped.PairingContextLaws`.
 - *The joined statement is for every restriction and every copairing*, with existence apart;
   the two gathered statements choose one, under `HMGU`, in the form of #534's
   `copairEtaNotContextual` and `copairMediatorNotUnique`, with `PairingContextEquiv` in the place
