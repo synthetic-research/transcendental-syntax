@@ -563,6 +563,15 @@ Experiments.CaseTyped.ConstraintCompilerCategoryProofs	X
 Experiments.CaseTyped.PairingContexts	X
 Experiments.CaseTyped.PairingContextProofs	X
 Experiments.CaseTyped.PairingContextCalibration	X
+Experiments.CaseTyped.ConstraintCompilerCategoryCalibration	X
+Experiments.CaseTyped.CentralLaws	X
+Experiments.CaseTyped.CentralLawProofs	X
+Experiments.CaseTyped.CentralLawCalibration	X
+Experiments.CaseTyped.PairingContextReading	X
+Experiments.CaseTyped.PairingContextReadingProofs	X
+Experiments.CaseTyped.PairingContextReadingCalibration	X
+Experiments.CaseTyped.CoproductJointContexts	X
+Experiments.CaseTyped.CoproductJointContextProofs	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
