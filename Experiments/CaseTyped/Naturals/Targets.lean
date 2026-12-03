@@ -35,8 +35,10 @@ an initial object; Theorem U", 7240184179 l. 74).
 2. *Exactness* (G3.exact): `exactNaturalSorts` (N, N + N, 1 + N, 2 × N and the finite types),
    `exactListsOverTwo`, and its failure, `notExactNatPair`, witnessed by SC's set
    (`Fixtures.fixtureDiagonalInClosure`) (IF report ll. 190–192, 357–361).
-3. *The split lemma, Lemma L and Result S*: `splitLemma`, `linearisation`, `separationNat` and the
-   `termLemma` they rest on (G3.PM; IK report ll. 174–190, 288–297), with IF's Lemma R_N,
+3. *The split lemma, Lemma L and Result S*: `splitLemma`, `linearisation` and `separationNat`, with
+   the `termLemma` of IK's route to them (G3.PM; IK report ll. 174–190, 288–297). In Lean none of
+   the three uses `termLemma`: `separationNat` is by D1-b, Lemma L by IF's route, and the split
+   lemma by unification at N. With them, IF's Lemma R_N,
    `realisableNat` (G3.IC; IF report l. 142); and, added after the review of #506 (its P1),
    semantic determinacy at N, `semanticDeterminacyNat` (G3.PM; DT report §1.10, ll. 320–328): a
    functional, exhaustive, R_c-shaped arrow is `≃_c` to a case-defined arrow with its relation.
@@ -162,7 +164,15 @@ code and values; Result S, `separationNat`, in `CaseTyped.Naturals.Instances`, a
 admissible arrows; and the failure of exactness at `N × N`, `notExactNatPair`, in
 `CaseTyped.Naturals.Exactness`, by the base's exactness theorem at the diagonal. The composition
 laws are laws of composition by execution up to `≃_c`: no category at N is bundled, and no
-embedding of `M_c^gen` or equivalence is constructed.
+embedding of `M_c^gen` or equivalence is constructed. In P3's third proof wave (the reviews of #521
+and #524, in their order): the split lemma and the realisable sets, `splitLemma` and
+`realisableNat`, in `CaseTyped.Naturals.SplitLemma`; Lemma L and the term lemma, `linearisation`
+and `termLemma`, in `CaseTyped.Naturals.Linearisation`, Lemma L as the base's exactness theorem,
+its Ramsey step, read at each guard of an exhaustive family; A2, `arrowsOutOfNat`, in
+`CaseTyped.Naturals.UnaryArrows`, on the arrow's cells (`CaseTyped.Naturals.Presentations`); parity,
+`parityNoMember`, in `CaseTyped.Naturals.Parity`, through semantic determinacy; and K2's image and
+objects, `pmAdequacy`, in `CaseTyped.Naturals.PM`. `pmAdequacy` is three clauses on relations: no
+category at N is bundled, and no equivalence with PM as categories is constructed.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -611,7 +621,8 @@ def notExactNatPair : Prop :=
 
 /-! ## Item 3: the split lemma, Lemma L and Result S -/
 
-/-- **The split lemma** (target; ledger G3.PM; IK report §1.2, ll. 174–177, Lemma N1: "A finite set
+/-- **The split lemma** (target, proved in `CaseTyped.Naturals.SplitLemma`: `splitLemma_holds`;
+ledger G3.PM; IK report §1.2, ll. 174–177, Lemma N1: "A finite set
 of pairwise non-unifiable terms of T_N covers ℕ iff it is split_k = {sⁱ(0) : i < k} ∪ {s^k(y)}";
 IF report l. 142, Lemma R_N: "A split is exhaustive iff it is some D_m"; VIK report l. 24 and
 l. 128): a well-sorted family of pairwise non-unifiable guards of `N` is exhaustive iff it is, up
@@ -622,7 +633,8 @@ def splitLemma : Prop :=
     (ExhaustiveFamily natSignature sortNat G ↔
       ∃ k y, (G.map Prod.snd).Perm ((List.range k).map numeral ++ [succIter k (.var y)]))
 
-/-- **The realisable sets of N** (target; ledger G3.IC; IF report l. 142, Lemma R_N: "The
+/-- **The realisable sets of N** (target, proved in `CaseTyped.Naturals.SplitLemma`:
+`realisableNat_holds`; ledger G3.IC; IF report l. 142, Lemma R_N: "The
 realisable subsets of ℕ are exactly the non-empty finite and cofinite sets"; IF record 7238256438,
 l. 11; VIF report l. 36): a set of values of `N` is `⟦G⟧` for a nonempty disjoint family of guards
 iff it is nonempty and finite or cofinite. -/
@@ -631,7 +643,8 @@ def realisableNat : Prop :=
     (∀ v, Y v → IsValue natSignature sortNat v) ∧ (∃ v, Y v) ∧
       ((∃ m, ∀ n, Y (numeral n) → n < m) ∨ ∃ m, ∀ n, m ≤ n → Y (numeral n))
 
-/-- **Lemma L, linearisation** (target; ledger G3.PM; IK report §1.5, ll. 288–295: "In a finite
+/-- **Lemma L, linearisation** (target, proved in `CaseTyped.Naturals.Linearisation`:
+`linearisation_holds`; ledger G3.PM; IK report §1.5, ll. 288–295: "In a finite
 exhaustive family of pairwise non-unifiable patterns of τ, no pattern repeats a variable of infinite
 sort"; VIK report l. 19 and §1.1, ll. 53–69, all five steps; IF report l. 193, "IK's Lemma L is a
 corollary" of the exactness theorem): at every type of `M_c^N`. -/
@@ -647,7 +660,7 @@ TFb's probes for (⇒) and, for (⇐), η-refinement to common guards, expansion
 variables and the term lemma; VIK report l. 21 and §1.2, ll. 97–116): on R_c-admissible arrows
 between types of `M_c^N`, exhaustive or not, `≃_c` is equality of the computed functions. It is
 `equivCIffRelNat` on the admissible arrows, which is how it is proved; IK's proof is a different
-route, through the term lemma (`termLemma`), which stays stated. -/
+route, through the term lemma (`termLemma`), which that proof does not use. -/
 def separationNat : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base),
     κ a = some A → κ b = some B → ∀ f g, RcAdmissible κ (arrowPlacement a b) f →
@@ -656,7 +669,8 @@ def separationNat : Prop :=
         ∀ x y, ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔
           ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y)
 
-/-- **The term lemma** (target; ledger G3.PM; IK report l. 188: "terms over N-sorted variables that
+/-- **The term lemma** (target, proved in `CaseTyped.Naturals.Linearisation`: `termLemma_holds`;
+ledger G3.PM; IK report l. 188: "terms over N-sorted variables that
 agree on every closed instance are equal. At N positions, s^a(x) and s^b(y) are separated by some
 instance"; VIK report l. 104): two terms of one type, all of whose variables have sort `N`, with
 the same closed instances under every closed sorted substitution, are equal. Result S and the
@@ -733,7 +747,8 @@ def IsPMFunction (A B : CaseSort natSignature.Base) (R : Term signature → Term
     ∀ x y, R x y ↔ ∃ c ∈ cells, ∃ σ, ClosedSorted natSignature c.1 σ ∧
       Term.subst σ c.2.1 = x ∧ Term.subst σ c.2.2 = y
 
-/-- **K2, `M_c^N ≅ PM`** (target, the image and the objects; ledger G3.PM; IK report l. 78 and §1.5,
+/-- **K2, `M_c^N ≅ PM`** (target, the image and the objects, proved in `CaseTyped.Naturals.PM`:
+`pmAdequacy_holds`; ledger G3.PM; IK report l. 78 and §1.5,
 ll. 299–304: "Φ : M_c^N → Set, τ ↦ V_τ, [f] ↦ f̄, is: a functor, by A4; faithful, by S; injective
 on objects: V_τ determines τ. Its image is PM. Image ⊆ PM is Lemma L. PM ⊆ image holds because a PM
 presentation is admissible and exhaustive, hence a member (A1). So M_c^N ≅ PM"; VIK report l. 18,
@@ -754,7 +769,8 @@ def pmAdequacy : Prop :=
       ∀ R, IsPMFunction A B R → ∃ f, CaseArrow κ a b f ∧
         ∀ x y, ArrowRel natSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y ↔ R x y
 
-/-- **IK's A2, the arrows out of N** (target; ledger G3.PM; IK report §1.2, ll. 192–199: "(a) Every
+/-- **IK's A2, the arrows out of N** (target, proved in `CaseTyped.Naturals.UnaryArrows`:
+`arrowsOutOfNat_holds`; ledger G3.PM; IK report §1.2, ll. 192–199: "(a) Every
 arrow is ~ps [sⁱ(0) ↦ b_i (i < k)] ⊎ [s^k(x) ↦ t(x)], with b_i ∈ V_B and vars(t) ⊆ {x}. This
 follows from N1, determinacy and typing"; IK record §1, "a head of k constants followed by one tail
 s^k(x) ↦ t(x)"; VIK report l. 24, "N1 and A2 … confirmed"): every case-defined arrow `N → B`
@@ -1115,7 +1131,8 @@ parity"). -/
 def parityGraph (x y : Term signature) : Prop :=
   ∃ n, x = numeral n ∧ y = if n % 2 = 0 then valueA else valueB
 
-/-- **Parity is no fold: no member of `⊢ N^⊥, 2` computes it** (target; ledger G3.noinit, its second
+/-- **Parity is no fold: no member of `⊢ N^⊥, 2` computes it** (target, proved in
+`CaseTyped.Naturals.Parity`: `parityNoMember_holds`; ledger G3.noinit, its second
 result, the initial *algebra*, IK's K5: `[z, s] : 1 + N → N` is no initial algebra, the mediating
 map to `(2, a, not)` failing; not the initial object, which is K3's, `noInitialObject`; IK report
 §1.8, K5.1, ll. 404–407: "Suppose h ∈ M_c^N(N, 2) and h∘[z, s] ≃_c [a, not]∘(1+h). By S, h̄(0) = a
@@ -1374,7 +1391,8 @@ def additionGraph (x y : Term signature) : Prop :=
 /-- **PM is not full in Set** (fixture; ledger G3.PM; IK report l. 82 and l. 307: "Parity, 2n,
 ⌊n/2⌋ and m + n are not in it"; IK report §1.5, k2_adequacy, and the folds of k5_recursion (2),
 "none of the folds is finitely patterned on [0, 300]"; VIK report l. 220): parity, doubling, halving
-and addition are no functions of PM. -/
+and addition are no functions of PM. The first three are proved, each apart, in
+`CaseTyped.Naturals.PMCalibration`; addition is not, so the fixture stays stated. -/
 def fixtureNotPM : Prop :=
   ¬ IsPMFunction sortNat sortTwo parityGraph ∧ ¬ IsPMFunction sortNat sortNat doublingGraph ∧
     ¬ IsPMFunction sortNat sortNat halvingGraph ∧

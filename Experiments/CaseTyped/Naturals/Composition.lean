@@ -46,7 +46,9 @@ TFb's Lemma A, DT's §1.10 and VDT's repair R6. The reviews of #509 (issuecommen
 **What is not claimed.**
 - *A category at N.* The five targets are laws of composition by execution on the case-defined
   arrows, up to `≃_c`. No category of `M_c^N` is bundled here, its hom-sets are not compared with
-  PM's (`pmAdequacy` stays stated), and no embedding of `M_c^gen` into it, or equivalence, is
+  PM's here (`pmAdequacy`, K2's image and objects on relations, is proved in
+  `CaseTyped.Naturals.PM`, with no category), and no embedding of `M_c^gen` into it, or
+  equivalence, is
   constructed: the review of #509 asks that none be marked as constructed before the category at N
   is built. Conservativity (`CaseTyped.Naturals.Conservativity`) is about verdicts, `≃_c` and
   arrows, not about a functor.
