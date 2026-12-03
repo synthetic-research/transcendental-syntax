@@ -80,7 +80,8 @@ companions; and the reading `readThrough_coord`, `readThrough_const`.
 **Choices made here.**
 - *Linear identities through congruences*: each identity of residues is proved by reading both
   sides as integers modulo `m` (`CentralComparisonGate.fin_eq_of_sum`), closed by `omega`, with a
-  law of `β` entering as a multiple of `m` (`CentralComparisonGate.fin_eq_of_sum_dvd`).
+  law of `β` entering as a multiple of `m` (`CentralComparisonGate.fin_eq_of_sum_dvd`), read by
+  #563's `CentralComparison.eqMod_of_add_eq_add` and `eqMod_of_add_eq_add_add`.
 - *The base change takes the statement's hypotheses and no other*: the clauses of
   `StrictMapData.IsStrict`, no pullback; at the tables, `Carrier.Commutes` for the decoded map, and
   a normal-unit `β` of any modulus for the encoding, whose values are read as numbers.
@@ -148,21 +149,6 @@ theorem fin_eq_of_sum_dvd {a b : Fin m} {x y : Int} (ha : EqMod m (a.val : Int) 
 theorem val_zero_of_sum {a : Fin m} {x : Int} (ha : EqMod m (a.val : Int) x) (h : x = 0) :
     a.val = 0 :=
   val_eq_zero_of_eqMod (by rw [← h]; exact ha)
-
-/-- **An equation of two sums of two residues, as a multiple of `m`** (support; ledger
-L.encoding): the form in which a law of `β` enters an identity. -/
-theorem dvd_of_add_eq_add {a b c d : Fin m} (h : a + b = c + d) :
-    (m : Int) ∣ ((a.val : Int) + b.val) - ((c.val : Int) + d.val) :=
-  dvd_of_eqMod ((eqMod_val_add (EqMod.refl _ _) (EqMod.refl _ _)).symm.trans
-    ((eqMod_of_fin_eq h).trans (eqMod_val_add (EqMod.refl _ _) (EqMod.refl _ _))))
-
-/-- **An equation of a sum of two residues and a sum of three, as a multiple of `m`** (support;
-ledger L.encoding). -/
-theorem dvd_of_add_eq_add_add {a b c d e : Fin m} (h : a + b = c + d + e) :
-    (m : Int) ∣ ((a.val : Int) + b.val) - ((c.val : Int) + d.val + e.val) :=
-  dvd_of_eqMod ((eqMod_val_add (EqMod.refl _ _) (EqMod.refl _ _)).symm.trans
-    ((eqMod_of_fin_eq h).trans
-      (eqMod_val_add (eqMod_val_add (EqMod.refl _ _) (EqMod.refl _ _)) (EqMod.refl _ _))))
 
 end Residues
 
@@ -246,7 +232,8 @@ theorem normalise_normalUnit (β : PseudofunctorData (total G A hG hA) m) (hN : 
         (β.compositor _ f h₂ + correction β ((total G A hG hA).comp1 e g) + correction β f -
           correction β ((total G A hG hA).comp1 ((total G A hG hA).comp1 e g) f))
     rw [(total_isStrict hG hA).comp1_assoc e g f heg hgf]
-    obtain ⟨q, hq⟩ := dvd_of_add_eq_add (hN.assoc e g f heg hgf h₁ h₂)
+    obtain ⟨q, hq⟩ := dvd_of_eqMod (eqMod_of_add_eq_add (hN.assoc e g f heg hgf h₁ h₂)
+      (EqMod.refl _ _) (EqMod.refl _ _) (EqMod.refl _ _) (EqMod.refl _ _))
     exact fin_eq_of_sum_dvd
       (eqMod_val_add (eqMod_val_sub (eqMod_val_add (eqMod_val_add (EqMod.refl _ _)
         (EqMod.refl _ _)) (EqMod.refl _ _)) (EqMod.refl _ _)) (eqMod_val_sub (eqMod_val_add
@@ -281,7 +268,8 @@ theorem normalise_normalUnit (β : PseudofunctorData (total G A hG hA) m) (hN : 
     have e : β.action ((total G A hG hA).hcomp φ θ) + β.compositor φ.source θ.source hs =
         β.compositor φ.target θ.target ht + β.action φ + β.action θ :=
       hN.horizontal φ θ hs ht
-    obtain ⟨q, hq⟩ := dvd_of_add_eq_add_add e
+    obtain ⟨q, hq⟩ := dvd_of_eqMod (eqMod_of_add_eq_add_add e (EqMod.refl _ _) (EqMod.refl _ _)
+      (EqMod.refl _ _) (EqMod.refl _ _) (EqMod.refl _ _))
     exact fin_eq_of_sum_dvd
       (eqMod_val_add (eqMod_val_sub (eqMod_val_add (EqMod.refl _ _) (EqMod.refl _ _))
         (EqMod.refl _ _)) (eqMod_val_sub (eqMod_val_add (eqMod_val_add (EqMod.refl _ _)

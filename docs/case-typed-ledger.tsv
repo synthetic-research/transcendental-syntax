@@ -8401,8 +8401,6 @@ CaseTyped.CentralComparisonGate.curryZ_precompose	Experiments.CaseTyped.CentralC
 CaseTyped.CentralComparisonGate.curryZ_zero	Experiments.CaseTyped.CentralComparisonGate	base	support	L.encoding	-	-	proved
 CaseTyped.CentralComparisonGate.decodeMap_isStrict	Experiments.CaseTyped.CentralComparisonGate	base	support	L.encoding	-	-	proved
 CaseTyped.CentralComparisonGate.dite_eq_zero	Experiments.CaseTyped.CentralComparisonGate	base	support	L.encoding	-	-	proved
-CaseTyped.CentralComparisonGate.dvd_of_add_eq_add	Experiments.CaseTyped.CentralComparisonGate	base	support	L.encoding	-	-	proved
-CaseTyped.CentralComparisonGate.dvd_of_add_eq_add_add	Experiments.CaseTyped.CentralComparisonGate	base	support	L.encoding	-	-	proved
 CaseTyped.CentralComparisonGate.encode_precompose	Experiments.CaseTyped.CentralComparisonGate	base	support	L.encoding	-	-	proved
 CaseTyped.CentralComparisonGate.eqMod_val_add	Experiments.CaseTyped.CentralComparisonGate	base	support	L.encoding	-	-	proved
 CaseTyped.CentralComparisonGate.eqMod_val_neg	Experiments.CaseTyped.CentralComparisonGate	base	support	L.encoding	-	-	proved
