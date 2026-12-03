@@ -59,6 +59,10 @@ import Experiments.CaseTyped.CoproductContextProofs
 import Experiments.CaseTyped.CoproductContextCalibration
 import Experiments.CaseTyped.NoInitialObject
 import Experiments.CaseTyped.ConstantArrowsAt
+import Experiments.CaseTyped.ArrowQuotient
+import Experiments.CaseTyped.ArrowQuotientProofs
+import Experiments.CaseTyped.ArrowQuotientNoInitial
+import Experiments.CaseTyped.ArrowQuotientGenerated
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -129,6 +133,9 @@ import Experiments.CaseTyped.Naturals.PMUnification
 import Experiments.CaseTyped.Naturals.PMCategory
 import Experiments.CaseTyped.Naturals.NoInitialObject
 import Experiments.CaseTyped.Naturals.ExactSorts
+import Experiments.CaseTyped.Naturals.ArrowQuotient
+import Experiments.CaseTyped.Naturals.GeneratedEmbeddingTargets
+import Experiments.CaseTyped.Naturals.GeneratedEmbedding
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
@@ -142,6 +149,11 @@ import Experiments.CaseTyped.ConstraintCompilerCategoryCalibration
 import Experiments.CaseTyped.CentralLaws
 import Experiments.CaseTyped.CentralLawProofs
 import Experiments.CaseTyped.CentralLawCalibration
+import Experiments.CaseTyped.PairingContextReading
+import Experiments.CaseTyped.PairingContextReadingProofs
+import Experiments.CaseTyped.PairingContextReadingCalibration
+import Experiments.CaseTyped.CoproductJointContexts
+import Experiments.CaseTyped.CoproductJointContextProofs
 import Experiments.CaseTyped.CentralTables
 import Experiments.CaseTyped.CentralTableProofs
 import Experiments.CaseTyped.CentralTableCalibration
