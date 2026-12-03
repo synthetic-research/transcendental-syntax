@@ -75,13 +75,19 @@ fixture 1 with ten coordinates; it was not run here. H8-15d's own numbers stay w
   here: at tables that are not validated, where a composite has the wrong target, a map that is
   strict at every well-typed argument (`CentralRestriction.TableMap.CommutesOnTyped`) sends a
   record that satisfies the target's laws to one that does not satisfy the source's cocycle law.
+  This module stated the predicate with the regression; since the consolidation after #549 (the
+  reviews of #543, review 6172297401, item 8, and of #549, review 6174340533, item 8), it is
+  defined in `CaseTyped.CentralStrictMaps`, as #549's `CentralStrictMaps.Commutes`, with its name
+  and type unchanged, and the regression's proof is unchanged.
 
 **Finding.** *The hand form of (R1), with a map's equations taken at every well-typed argument,
 is false for tables that are not validated* [Lean, `fixtureUnvalidated_holds`]: a law of the
 source may read an ill-typed unknown, which #540's device reads as the literal zero, while its
 image is a coordinate of the target. The specification's form holds: the equations are taken at
 the arguments that the laws read, and an unknown read as the literal zero must go to one read as
-the literal zero. For validated tables the two forms should agree [hand; not proved].
+the literal zero. At a well-formed source, a map that commutes with the tables at every
+well-typed argument respects each family, and a strict map, one with equal moduli besides,
+satisfies the equations: #549's (B1), `centralStrictMaps_respects_holds`.
 
 **Source contract.** As in `CaseTyped.Selectors` and `CaseTyped.CentralRestriction`: H8-15 (#58
 record 7342327667), §c, ll. 29 and 31, and §d, l. 36, for the fixtures' descriptions; the review
@@ -104,7 +110,7 @@ the reference numbers. And
   form with ten
   coordinates, whose 24 cylinders are distinct cylinders and whose candidates are enumerated.
 - That a map which is strict at every well-typed argument respects the families when the tables
-  are validated: it is stated nowhere, the validated table interface being a later task.
+  are validated: it is not stated here, but in #549's (B1), at a well-formed source.
 - Minimality or deduplication: the 24 are forbidden assignments.
 - That a stellar variable indexes a field, or anything about dependent or higher types.
 
@@ -130,14 +136,17 @@ and counts, and the classes of members are (S4)'s, in `CaseTyped.SelectorProofs`
 **Ledger** (plan §4). Scope: base. Calibration: the six fixtures' proofs (G1.rel, given S0.* and
 L.encoding), each with its statement's row, which is now proved; their lemmas (G1.rel,
 L.encoding; proved); their data (L.encoding); and the regression on tables that are not
-validated, stated and proved here (G1.rel, given S0.* and L.encoding; proved), with its data.
-Supplied here: nothing. Generated here: nothing.
+validated, stated and proved here (G1.rel, given S0.* and L.encoding; proved), with its data,
+`unvalidatedTables` and `collapseMap`. `CentralRestriction.TableMap.CommutesOnTyped` keeps its
+row, with its module, `CaseTyped.CentralStrictMaps`, as a supplied row. Supplied here: nothing.
+Generated here: nothing.
 
 **Imports.** `CaseTyped.SelectorProofs`, for (S3) and (S5); `CaseTyped.CentralRestriction`, for
 the restriction's two fixtures, whose proofs read the reindexing by the kernel and use nothing
-of `CaseTyped.CentralRestrictionProofs`; `CaseTyped.CentralLawCalibration`, for the two
-fixtures' solved forms and fixture 1's 81 records. No module imports this one but the calibration
-`CaseTyped.CentralStrictMapCalibration`.
+of `CaseTyped.CentralRestrictionProofs`; `CaseTyped.CentralStrictMaps`, #549's specification,
+for `CentralRestriction.TableMap.CommutesOnTyped`, which the regression reads;
+`CaseTyped.CentralLawCalibration`, for the two fixtures' solved forms and fixture 1's 81 records.
+No module imports this one but the calibration `CaseTyped.CentralStrictMapCalibration`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -807,7 +816,9 @@ theorem fixtureNotConverse_holds : fixtureNotConverse := by
 the literal zeros kept. This regression, stated and proved here, is the reason: at tables that
 are not validated, a map that commutes with every table at every well-typed argument, and keeps
 the ranges, the typing tests and the identities, need not send a record that satisfies the
-target's laws to one that satisfies the source's. -/
+target's laws to one that satisfies the source's. That predicate,
+`CentralRestriction.TableMap.CommutesOnTyped`, was stated here; since the consolidation after
+#549 it is defined in `CaseTyped.CentralStrictMaps`, as `CentralStrictMaps.Commutes`. -/
 
 /-- **Tables that are not validated** (calibration; ledger L.encoding; the review of #540, item
 3, "can silently erase a malformed composition/action lookup"): one 1-cell and its identity

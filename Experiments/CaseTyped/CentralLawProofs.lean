@@ -51,6 +51,9 @@ in `CaseTyped.CentralLawCalibration`, with the support of this module's last sec
    zero form, so it reads coordinates of the record only, and its value is the record's accessor.
 7. *The enumerated lists* (`mem_loop₂`, `mem_loop₃`, `mem_loop₄`, `Tables.forall_cocycleIndices`
    and its six companions): the listed indices of each law are those that pass its typing tests.
+   So an index that passes them is listed (`Tables.mem_cocycleIndices` and its six companions),
+   moved here from #549's `CaseTyped.CentralStrictMapProofs` at the consolidation after #549 (the
+   review of #549, review 6174340533, item 8), whose names for them are their thin wrappers.
 8. *(T1)* `centralLaws_wellScoped_holds`: every generated form is within the coordinates
    (`Tables.forms_within`), so every generated constraint is well-scoped (`Tables.wellScoped`);
    `Tables.system` is the `WellScopedSystem`, and #535's validation and checked compiler succeed
@@ -121,7 +124,8 @@ theorems on the pole. Every other declaration uses at most `propext` and `Quot.s
 **Ledger** (plan §4). Scope: base. Generated here: the thirteen `_holds` theorems, each with its
 statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
 lemmas on congruences, forms, positions, the enumerated lists, the generators and the coordinates
-(L.encoding), those on the shape (S0.sorts), `Tables.admitted_iff` and `Tables.admitted_values`
+(L.encoding), the seven `Tables.mem_…Indices` moved from #549's proofs among them, those on the
+shape (S0.sorts), `Tables.admitted_iff` and `Tables.admitted_values`
 (L.encoding) and `Tables.admitted_classes` (G1.rel); and the definitions `Form.Sorted`,
 `Form.Within`, `Form.smul`, `Form.combine`, `Form.spanCheck`, `Form.reduction` and `Tables.system`
 (L.encoding). Supplied here: nothing.

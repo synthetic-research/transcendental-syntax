@@ -37,7 +37,11 @@ Nothing is proved in this module, and no existing module or statement changes.
   reads the image as zero; a map `ρ` of records in #530's sense (`FieldSource`).
 - *The unknowns that a law instance reads* (`cocycleReads`, `functorReads`, `naturalityReads`,
   `verticalReads`, `compositorReads`, `associativityReads`, `horizontalReads`): for each of
-  #540's seven families, the unknowns of its law at an index, in the order of the law.
+  #540's seven families, the unknowns of its law at an index, in the order of the law. Since
+  the consolidation after #549 (the reviews of #544, review 6172458328, item 7, and of #549,
+  review 6174340533, items 1 and 8), each is the list of unknowns of #544's reading at the index
+  (`CentralTables.Reading.unknowns`), the one descriptor of what a law reads: a thin wrapper,
+  with its name and type unchanged.
 - *The equations* (`TableMap.RespectsFamily`, `TableMap.RespectsCocycle`, …,
   `TableMap.RespectsHorizontal`, `TableMap.Respects`): for a family, at every listed index of
   `Δ`, (i) the image index is a listed index of `Γ`, (ii) the unknowns read go to the unknowns
@@ -141,7 +145,9 @@ the two fixtures now are. H8-15d's own numbers are evidence of nothing: its auth
   `Tables.value`, the seven families' indices and laws, `Tables.shape`, `Tables.constraints`,
   `fixtureOne` and `fixtureTwo`. `CaseTyped.ConstraintCompiler` (#530): `FieldSource`,
   `readThrough`, `composeSources`, `RecordShape.ReadsFrom`, `LocalConstraint.pull` and
-  `constraintCompiler_substitution`.
+  `constraintCompiler_substitution`. `CaseTyped.CentralTables` (#544): `Reading`, its unknowns
+  `Reading.unknowns`, and the seven readings, `cocycleReading` to `horizontalReading`, whose
+  unknowns the read lists are.
 
 **What is not claimed.**
 - Any proof in this module.
@@ -176,8 +182,9 @@ the two fixtures now are. H8-15d's own numbers are evidence of nothing: its auth
   family. Stated at every well-typed argument instead, they do not give (R1) for tables that are
   not validated [Lean: `CentralRestriction.fixtureUnvalidated_holds`, a regression of the
   calibration]: a law of `Δ` reads `c(l, kh)`, and nothing says that `kh` is in range or
-  composable with `l` in `Δ`. For validated tables a strict map should satisfy the equations
-  [hand; not proved, the validated interface being a later task].
+  composable with `l` in `Δ`. At a well-formed source, a map that commutes with the tables
+  respects each family, and a strict map satisfies the equations: #549's (B1),
+  `centralStrictMaps_respects_holds`, in `CaseTyped.CentralStrictMapProofs`.
 - *Identities enter through the literal zeros.* An unknown with an identity among its indices is
   no coordinate, and reads as zero; so "σ respects identities" is used as (iii): what `Δ` reads
   as zero, `Γ` reads as zero at the image. The image of a coordinate of `Δ` may itself be read as
@@ -210,6 +217,8 @@ L.encoding; lean proved), proved in `CaseTyped.SelectorCalibration`.
 
 **Imports.** `CaseTyped.CentralLaws`, for the tables, the laws and the two fixtures; through it
 `CaseTyped.ConstraintCompilerChecked` and `CaseTyped.ConstraintCompiler`, for maps of records.
+`CaseTyped.CentralTables`, #544's specification, for the readings, whose unknowns the read lists
+are; it imports `CaseTyped.CentralLaws` alone, so no cycle arises.
 Nothing of the restricted category: `CaseTyped.ConstraintCompilerCategory` and
 `CaseTyped.ArrowCategory` are not imported. No proof module and no calibration module.
 -/

@@ -26,7 +26,9 @@ no proof uses `HMGU`. The fixtures are proved in `CaseTyped.CentralStrictMapCali
 
 **What it proves,** in the order of dependence.
 1. *(D1)* `centralStrictMaps_reads_holds`: each of #543's seven read lists is the list of unknowns
-   of #544's reading at the same index, by `rfl`: the orders agree, family by family.
+   of #544's reading at the same index, by `rfl`: the orders agree, family by family. Since the
+   consolidation after #549, each list is defined as its reading's unknowns, and the `rfl` is
+   unchanged.
 2. *(S1)* `centralStrictMaps_strict_iff_holds`, by `CentralStrictMaps.commutes_iff` and
    `CentralStrictMaps.strict_iff`: the tests are unfolded clause by clause with #544's lemmas on
    bounded quantifiers and guarded clauses.
@@ -35,20 +37,25 @@ no proof uses `HMGU`. The fixtures are proved in `CaseTyped.CentralStrictMapCali
    (`Commutes.arrowOver`), and points over a 2-cell's source 1-cell to points over its image's
    (`Commutes.pointOver_src2`). With the ranges of a sized table (`src_lt_of_sized`,
    `src2_lt_of_sized`, `src1_lt_of_sized`) and the identity test of a 1-cell as equations
-   (`isIdent1_iff`).
+   (`isIdent1_iff`): since the consolidation after #549 (the review of #549, review 6174340533,
+   item 8), thin wrappers of `CentralTables.Sized.src_lt`, `Sized.src2_lt`, `Sized.src1_lt` and
+   `CentralTables.isIdent1_iff`, in `CaseTyped.CentralTableProofs`.
 4. *(O)* `centralStrictMaps_objects_holds`: an object's identity 1-cell is composable with every
    1-cell that starts or ends there, and is an identity; its image is composable with the images
    and is an identity, so the source of the image is the source, and the target, of the images.
 5. *(K1) to (K3)*, `centralStrictMaps_typed_holds`, `centralStrictMaps_normalised_holds` and
    `centralStrictMaps_zeros_holds`, unknown by unknown (`Commutes.wellTyped`,
    `Commutes.normalised`, `Commutes.not_mem_coordinates`): a typed unknown that is no coordinate
-   is normalised (`normalised_of_not_mem`, from #544's `mem_coordinates_iff`), and the map keeps
-   that.
+   is normalised (`normalised_of_not_mem`, from #544's `mem_coordinates_iff`; since the
+   consolidation, a thin wrapper of `CentralTables.normalised_of_not_mem`, in
+   `CaseTyped.CentralTableProofs`), and the map keeps that.
 6. *(K4)* `centralStrictMaps_instances_holds`, family by family (`Commutes.cocycle_at`, …,
    `Commutes.horizontal_at`): the image index is listed (`mem_cocycleIndices` and its six
-   companions), and #543's `TableMap.cocycleReads_map_iff` and its six companions turn the
-   equality of read lists into the equations that the clauses of `Commutes` give, the source's
-   incidence carrying the typing tests where a law reads another argument.
+   companions; since the consolidation, thin wrappers of `CentralLaws.Tables.mem_cocycleIndices`
+   and its six companions, in `CaseTyped.CentralLawProofs`), and #543's
+   `TableMap.cocycleReads_map_iff` and its six companions turn the equality of read lists into
+   the equations that the clauses of `Commutes` give, the source's incidence carrying the typing
+   tests where a law reads another argument.
 7. *(B1)* `centralStrictMaps_respects_holds`: (K4), with (K3) at the unknowns read, which #544's
    `WellFormed.cocycle_wellTyped` and its six companions type (`Commutes.respectsCocycle`, …,
    `Strict.respects`). *(B2)* `centralStrictMaps_compositeZeros_holds`
@@ -58,25 +65,31 @@ no proof uses `HMGU`. The fixtures are proved in `CaseTyped.CentralStrictMapCali
 8. *(R1) to (R3)*: `centralStrictMaps_laws_holds` and `centralStrictMaps_admitted_holds`, #543's
    `centralRestriction_laws_holds` and `centralRestriction_admitted_holds` with (B1) in place of
    the supplied equations; `centralStrictMaps_classes_holds`, the reindexing reading coordinates
-   in range (`readThrough_congr`, `value_restrict_congr`), with #530's classification on classes
-   and (R2) on members.
+   in range (`readThrough_congr`, `value_restrict_congr`; since the consolidation, thin wrappers
+   of `CentralRestriction.TableMap.readThrough_congr` and `TableMap.value_restrict_congr`, in
+   `CaseTyped.CentralRestrictionProofs`), with #530's classification on classes and (R2) on
+   members.
 
 **Source contract.** As in `CaseTyped.CentralStrictMaps`: the review of #543 (review 6172297401),
 items 5, 6, 8 and 9; the review of #544 (review 6172458328), items 1, 2, 7 and 8; H8-15 (#58
 record 7342327667), §c, l. 31. And the theorems of #530, #540, #543 and #544, used as stated:
-`readThrough_coord`, `readThrough_const`, `RecordShape.value_eq_iff`,
 `constraintCompiler_classification_holds`, `CentralLaws.mem_loop₂`, `CentralLaws.mem_loop₃`,
-`CentralLaws.mem_loop₄`, `CentralLaws.position_lt`, the seven `CentralLaws.Tables.forall_…Indices`,
-`CentralLaws.Tables.arity_shape`, `CentralLaws.Tables.value_eq_iff`,
-`CentralLaws.Tables.satisfies_value_iff`, `CentralLaws.Tables.wellScoped`,
-`CentralRestriction.TableMap.reindex_coord`, `CentralRestriction.TableMap.reindex_const`, the seven
+`CentralLaws.mem_loop₄`, the seven `CentralLaws.Tables.mem_…Indices`,
+`CentralLaws.Tables.satisfies_value_iff`, `CentralLaws.Tables.wellScoped`, the seven
 `CentralRestriction.TableMap.…Reads_map_iff`, `CentralRestriction.TableMap.Respects.restrict`,
+`CentralRestriction.TableMap.readThrough_congr`, `CentralRestriction.TableMap.value_restrict_congr`,
 `centralRestriction_laws_holds`, `centralRestriction_admitted_holds`,
 `centralRestriction_identity_comp_holds`, `CentralTables.allBelow_eq_true`,
-`CentralTables.imp_eq_true`, `CentralTables.entry_lt`, the typing tests as equations
-(`CentralTables.composable_iff`, …), the lookups `CentralTables.WellFormed.…`,
-`CentralTables.wellTyped_c` and its three companions, `CentralTables.mem_coordinates_iff`, and
-`CentralTables.WellFormed.cocycle_wellTyped` and its six companions.
+`CentralTables.imp_eq_true`, the typing tests as equations (`CentralTables.composable_iff`, …,
+`CentralTables.isIdent1_iff`), the lookups `CentralTables.WellFormed.…` and
+`CentralTables.Sized.src_lt` with its two companions, `CentralTables.wellTyped_c` and its three
+companions, `CentralTables.mem_coordinates_iff`, `CentralTables.normalised_of_not_mem`, and
+`CentralTables.WellFormed.cocycle_wellTyped` and its six companions. Fourteen of these are the
+moved versions of this module's helpers, since the consolidation after #549; the lemmas that
+their proofs read, #530's `readThrough_coord`, `readThrough_const` and
+`RecordShape.value_eq_iff`, #540's `position_lt`, `Tables.forall_…Indices`, `Tables.arity_shape`
+and `Tables.value_eq_iff`, #543's `TableMap.reindex_coord` and `TableMap.reindex_const`, and
+#544's `entry_lt`, are read by them in their owners.
 
 **What is not claimed.**
 - Anything about the pole beyond #530's and #543's theorems, which are used as stated.
@@ -91,11 +104,13 @@ record 7342327667), §c, l. 31. And the theorems of #530, #540, #543 and #544, u
 **Choices made here.**
 - *(D1) is `rfl`*: #543's lists and #544's readings were written in one order, so no
   rearrangement is needed, and (K4) and (B1) pass between the two by definitional unfolding.
+  Since the consolidation, each list is defined as its reading's unknowns.
 - *Each clause of `Commutes` has its lemma*, so that the proofs name what they use, as #544's
   `WellFormed.…` lookups do; and *each family has one lemma* (`Commutes.…_at`) that gives its two
   equations of (K4) from the index's typing tests, which (K4) and (B1) both read.
 - *The ranges of a sized table are read directly*, with #544's `entry_lt`, where only `Sized` is
-  assumed; #544's lookups take `WellFormed`.
+  assumed; #544's lookups take `WellFormed`. Since the consolidation, the three are #544's own,
+  `CentralTables.Sized.src_lt` and its two companions, beside the lookups.
 - *No `omega` and no `Classical`*: the proofs are by named lemmas, definitional unfolding and
   `simp only` with the lemmas of #544's section 1, and a normalised unknown is found by
   `Decidable.byContradiction`, with #544's instance.
@@ -110,13 +125,15 @@ codes among them, as `readThrough_congr` and `value_restrict_congr`.
 statement's row, which is now proved (G1.rel, given L.encoding, or S0.* and L.encoding). Support,
 proved: the lemmas on the tests, on the clauses of a map that commutes, on the kinds of unknown,
 on the instances, on the families' equations, on composition and on the restriction of codes
-(L.encoding). Supplied here: nothing.
+(L.encoding); fourteen of them, since the consolidation, thin wrappers that keep their rows, their
+moved versions having rows of their own in their owners. Supplied here: nothing.
 
 **Imports.** `CaseTyped.CentralStrictMaps`, for the statements and the supplied definitions;
 `CaseTyped.CentralRestrictionProofs`, for #543's lemmas on the reindexing, the equations written
 out and its three theorems, and through it `CaseTyped.CentralLawProofs` and #530's proofs;
 `CaseTyped.CentralTableProofs`, for #544's lemmas on the tests, the lookups, the kinds of unknown
-and the readings. No calibration module is imported.
+and the readings. The moved versions of this module's helpers are in those three owners. No
+calibration module is imported.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -128,7 +145,8 @@ open SourceStellar
 /-- **(D1) #543's read lists are #544's readings' unknowns, proved** (generated; ledger G1.rel,
 given L.encoding; the review of #544, review 6172458328, item 7): `centralStrictMaps_reads`. Each
 of the fourteen definitions lists the unknowns of its law in the order in which the note writes
-the law, so each equality is `rfl`: no rearrangement. No axiom. -/
+the law, so each equality is `rfl`: no rearrangement. Since the consolidation after #549, each
+read list is defined as its reading's unknowns, and the proof is unchanged. No axiom. -/
 theorem centralStrictMaps_reads_holds : centralStrictMaps_reads := fun _ =>
   ⟨fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl,
     fun _ => rfl⟩

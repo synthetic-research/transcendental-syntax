@@ -27,7 +27,12 @@ in `CaseTyped.SelectorCalibration`.
    `TableMap.reindex_const`, `TableMap.reindex_of_none`, `TableMap.value_reindex`): at a
    coordinate of `Δ` it is the coordinate of the image unknown in `Γ`, or the constant `0`; so
    the record read through it has, at an unknown whose image keeps the literal zero, the value
-   of the image in `Γ`'s record.
+   of the image in `Γ`'s record. It reads coordinates in range, so two assignments that agree at
+   every coordinate of `Γ` restrict to records that agree at every coordinate of `Δ`, and two
+   records of `Γ` with one value to records with one value (`TableMap.readThrough_congr`,
+   `TableMap.value_restrict_congr`): moved here from #549's `CaseTyped.CentralStrictMapProofs` at
+   the consolidation after #549 (the review of #549, review 6174340533, item 8), whose names for
+   them are their thin wrappers.
 2. *Each law, on the values it reads* (`cocycleEquation`, …, `horizontalEquation`,
    `cocycleLaw_iff`, …, `horizontalLaw_iff`): #540's law holds iff, at every listed index, the
    law's equation holds of the values of the unknowns that the instance reads.
@@ -47,7 +52,7 @@ in `CaseTyped.SelectorCalibration`.
    each family, the unknowns read go to the unknowns read at the image index iff `σ` commutes
    with the table entries that the instance reads, an explicit list of equations between table
    entries. These are the strict-map conditions that the theorem uses, at the arguments where
-   it uses them.
+   it uses them. Each read list is #544's reading's unknowns, which the proofs compute.
 
 **Source contract.** As in `CaseTyped.CentralRestriction`: H8-15 (#58 record 7342327667), §c,
 l. 31, and §b, ll. 17–24; the review of #530 (review 6164795280), items 6 and 10; the review of
@@ -62,8 +67,11 @@ And #530's and #540's theorems, used as stated: `readThrough_coord`, `readThroug
 `CentralLaws.Tables.nodup_coordinates`, the seven `CentralLaws.Tables.forall_…Indices`,
 `CentralLaws.Tables.arity_shape`, `CentralLaws.Tables.size_shape`,
 `CentralLaws.Tables.constraints_hold_iff`, `CentralLaws.Tables.satisfies_value_iff`,
-`CentralLaws.Tables.satisfies_iff`, `CentralLaws.Tables.wellScoped` and
-`CentralLaws.Tables.system`.
+`CentralLaws.Tables.satisfies_iff`, `CentralLaws.Tables.wellScoped`,
+`CentralLaws.Tables.system`, `CentralLaws.Tables.value_eq_iff` and #530's
+`RecordShape.value_eq_iff`. #544's definitions of what an instance reads, through
+`CaseTyped.CentralRestriction`: `CentralTables.Reading.unknowns` and the seven readings,
+`CentralTables.cocycleReading` to `CentralTables.horizontalReading`.
 
 **What is not claimed.**
 - Anything about the pole beyond #530's theorems, which are used as stated.
@@ -84,21 +92,26 @@ And #530's and #540's theorems, used as stated: `readThrough_coord`, `readThroug
   of another length; the lists of unknowns have the right length by definition.
 - *No `omega`*: the proofs are by named lemmas and by definitional unfolding, so that they use
   no axiom of choice; `simp only` is used in section 6 alone, with the injectivity of the
-  constructors, where it uses `propext` and no more.
+  constructors, where it uses `propext` and no more. Since a read list is its reading's unknowns,
+  each of those `simp only` also unfolds the reading, `Reading.unknowns`, the class projections
+  of the reading's sums and differences (`HAdd.hAdd`, `Add.add`, `HSub.hSub`, `Sub.sub`), and the
+  appends of lists.
 
 **Choice.** One theorem uses `Classical.choice`: `centralRestriction_admitted_holds`, in its
 clauses on members, through #530's classification, which uses it through #520's theorems on the
 pole. Every other declaration uses at most `propext` and `Quot.sound`:
-`centralRestriction_laws_holds`, `centralRestriction_identity_comp_holds` and
-`TableMap.Respects.admitted`, the clauses of (R2) on admitted values, among them.
+`centralRestriction_laws_holds`, `centralRestriction_identity_comp_holds`,
+`TableMap.Respects.admitted`, the clauses of (R2) on admitted values, and
+`TableMap.readThrough_congr` and `TableMap.value_restrict_congr` among them.
 
 **Ledger** (plan §4). Scope: base. Generated here: the three `_holds` theorems, each with its
 statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
-lemmas on the reindexing, on the laws and on the equations, with the seven that write the
-equations out (L.encoding); and the seven definitions of a law's equation on a list of values
-(L.encoding). Supplied here: nothing.
+lemmas on the reindexing, the two moved from #549's proofs among them, on the laws and on the
+equations, with the seven that write the equations out (L.encoding); and the seven definitions of
+a law's equation on a list of values (L.encoding). Supplied here: nothing.
 
-**Imports.** `CaseTyped.CentralRestriction`, for the statements and the supplied definitions;
+**Imports.** `CaseTyped.CentralRestriction`, for the statements and the supplied definitions, and
+through it `CaseTyped.CentralTables`, for #544's readings, whose unknowns the read lists are;
 `CaseTyped.CentralLawProofs`, for #540's lemmas on the coordinates and on the generated system,
 and through it the checked layer and `CaseTyped.ConstraintCompilerProofs`, for #530's
 substitution theorem. No calibration module is imported, and nothing of the restricted category
