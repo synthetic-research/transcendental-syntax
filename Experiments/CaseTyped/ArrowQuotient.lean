@@ -16,19 +16,30 @@ Keep finite realization and FinSet comparison separate. Instantiate both old Cas
 preserve existing public types/definitions where possible and test any proposed definitional
 compatibility, not merely matching statement types"; item 8: "P0 signature-general quotient
 consolidation before porting products/terminal/coprod from #527/#529"). Two categories of
-case-defined arrows up to `≃_c` are built in parallel, declaration for declaration: #498's at the
+case-defined arrows up to `≃_c` were built in parallel, declaration for declaration: #498's at the
 generated types (`CaseTyped.ArrowCategory`: `CaseHom`, `caseArrowCategory`) and #531's at N
 (`CaseTyped.Naturals.Category`: `NatHom`, `natCaseArrowCategory`). This is the one construction,
-over a sort signature `S`, that both repeat. Statement first: this module holds the definitions and
-every target as a `def … : Prop`, **with no proof but those a definition needs**, and nothing here
-is a hypothesis of a definition of an existing module. The statements were committed before any
-proof; the six targets are now proved, each in full, five in `CaseTyped.ArrowQuotientProofs` and
-`arrowQuotientNoInitial` in `CaseTyped.ArrowQuotientNoInitial`. Neither existing category is
-edited: that each is this construction's instance, by definition, is
-`CaseTyped.ArrowQuotientGenerated`'s and `CaseTyped.Naturals.ArrowQuotient`'s to prove. So "one
-owner" is the target of the consolidation, and not yet the state: until the two categories are
-defined from this module, each builds its own quotient beside it, and the typing lemmas exist
-three times.
+over a sort signature `S`, that both repeated. Statement first: this module holds the definitions
+and every target as a `def … : Prop`, **with no proof but those a definition needs**. The
+statements were committed before any proof; the six targets are now proved, each in full, five in
+`CaseTyped.ArrowQuotientProofs` and `arrowQuotientNoInitial` in
+`CaseTyped.ArrowQuotientNoInitial`.
+
+**It is the owner in fact, since the switch-over** (the review of #542, 6171532939, item 3: "Now
+make ArrowQuotient/Proofs the actual canonical owner, keeping old public names as thin
+instances/wrappers and their exact types"). `CaseTyped.ArrowCategory` and
+`CaseTyped.Naturals.Category` define their setoids, their identities, their compositions, their
+categories and their laws from this module and its proofs, at `genSignature` and at
+`natSignature`, each under the name and at the statement it had. No target of this module is
+assumed there: the operations take the seven statements at their proofs for the signature
+(`CaseTyped.ArrowQuotientProofs`). The typing lemmas, which existed three times, have one proof,
+in `CaseTyped.ArrowPlacement`. What keeps its own text in the two instances, and is this module's by
+definition: the fixed typings `arrowTyping` and `natArrowTyping`, the types of representatives
+`CaseArrowRep` and `NatArrowRep`, `natArrowRel`, and the generated types' hom-type `CaseHom`,
+which is the quotient by the owner's setoid (`CaseTyped.ArrowCategory`'s header says why);
+`NatHom` is written as `ArrowQuotientHom`. `CaseTyped.ArrowQuotientGenerated` and
+`CaseTyped.Naturals.ArrowQuotient` check by `rfl` that every type, operation and category of the
+two is this construction's.
 
 **What `S` ranges over.** A sort signature: base sorts, and base constructors with their sorts and
 the codes of their symbols. The raw signature of terms, R00's `signature`, is the same for every
@@ -134,9 +145,10 @@ both is this consolidation's, and no source's.
 **Reading choices, where the sources leave room.**
 - *The typing is fixed at the atoms `0` and `1`*, as `arrowTyping` and `natArrowTyping` fix it,
   so that a hom-type depends on its two sorts alone; target 1 says that nothing depends on it.
-- *The definitions are those of the two existing categories, letter for letter*, with `S` for
-  `genSignature` or `natSignature`, so that each existing declaration can be compared with its
-  instance by `rfl`, and not only through a bijection.
+- *The definitions are those that the two categories had, letter for letter*, with `S` for
+  `genSignature` or `natSignature`, so that each of their declarations could be compared with its
+  instance by `rfl`, and not only through a bijection, and then be defined as that instance with
+  no change of its type.
 - *The construction takes statements, not data.* The operations depend on the sort oracle, the
   code and the values only through proofs, so they take the statements those prove. A composite
   is chosen by `Classical.choose` from the existence statement itself, so two proofs of that
@@ -197,7 +209,8 @@ through it `CaseTyped.Behaviours` (`CaseArrow`, `EquivC`, `arrowLocation`),
 `CaseTyped.Grounding`, for `SortOracle`; `CaseTyped.ChainExecutions`, for `SortCode`;
 `LocalisedStellar.CategoryData`, for the record `CategoryData`, which is model-free. No module of
 an extension and no calibration module. It imports neither `CaseTyped.Composition`, which its
-proofs use, nor `CaseTyped.ArrowCategory`, which can come to rest on it.
+proofs use, nor `CaseTyped.ArrowCategory`, which rests on it since the switch-over, through
+`CaseTyped.ArrowQuotientProofs`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

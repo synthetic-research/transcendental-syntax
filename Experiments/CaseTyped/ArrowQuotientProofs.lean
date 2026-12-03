@@ -65,9 +65,11 @@ laws; an oracle for Result S. `arrowQuotientCategory` takes them all.
 
 **Source contract.** `CaseTyped.ArrowQuotient`'s, whose statements these are the proofs of: the
 review of #531 (6165264900), items 5, 7 and 8; TFa's brief, l. 99; IK's report, l. 76, §1.4,
-ll. 265–272, and §1.5, l. 286. The proofs follow the two existing ones, `CaseTyped.ArrowCategory`'s
-at the generated types (the reviews of #496 and #498) and `CaseTyped.Naturals.Category`'s at N
-(the review of #525), with the sort signature as a parameter.
+ll. 265–272, and §1.5, l. 286. The proofs are those that `CaseTyped.ArrowCategory` had at the
+generated types (the reviews of #496 and #498) and `CaseTyped.Naturals.Category` at N (the review
+of #525), with the sort signature as a parameter. Since the switch-over (the review of #542,
+6171532939, item 3) both modules take theirs from here: each of their laws and of their lemmas
+on classes is a theorem of this module at its signature, in a line.
 
 **What is not claimed.**
 - *Anything that `CaseTyped.ArrowQuotient` does not state*: no product, terminal object or
@@ -76,10 +78,12 @@ at the generated types (the reviews of #496 and #498) and `CaseTyped.Naturals.Ca
 - *That composites exist with no `HMGU`*: `arrowQuotientExecutions_at` takes it, and
   `arrowQuotientCategory` with it.
 - *That the laws hold at a signature with an uninhabited sort, or with no code of its sorts.*
-- *A change to the two existing categories*: neither `CaseTyped.ArrowCategory` nor
-  `CaseTyped.Naturals.Category` is edited or imported. That they are this construction's
-  instances, by `rfl`, is `CaseTyped.ArrowQuotientGenerated`'s and
-  `CaseTyped.Naturals.ArrowQuotient`'s.
+- *Anything of the two instances' own*: the comparison with finite sets and "objects are syntax"
+  at the generated types, the specification `IsNatArrowCategory` and the comparison with PM at N.
+  This module imports neither `CaseTyped.ArrowCategory` nor `CaseTyped.Naturals.Category`; both
+  import it, and define their categories from it. That every type, operation and category of
+  theirs is this construction's by definition is checked by `rfl` in
+  `CaseTyped.ArrowQuotientGenerated` and `CaseTyped.Naturals.ArrowQuotient`.
 
 **Choices made here.**
 - *The six typing lemmas are stated here under the owner's names, and proved below.* Their one
@@ -95,8 +99,8 @@ at the generated types (the reviews of #496 and #498) and `CaseTyped.Naturals.Ca
   `composite_exists_execution_at`, which takes `HMGU` alone, and is what is instantiated here.
 - *The laws are instances.* Each of Lemma A, congruence, units and associativity is the base's
   theorem over the signature, at the typing `fun n => [A, B, C][n]?` where it puts its factors at
-  distinct atoms, carried to the fixed typing by the typing lemmas, as both existing modules do.
-  No proof of the base is restated.
+  distinct atoms, carried to the fixed typing by the typing lemmas, as both instances' modules
+  did for themselves until the switch-over. No proof of the base is restated.
 - *The atom of a cut is immaterial by definition*: `CompositeExecution b` reads the cut formula's
   leaves, not its atom's index, so the units' and associativity's cuts are read at the atom `1`
   with no lemma.
@@ -375,7 +379,7 @@ theorem arrowQuotientStatements_holds : arrowQuotientStatements :=
 
 /-! ## The classes
 
-The quotient interface over a sort signature, as `CaseTyped.ArrowCategory` builds it at the
+The quotient interface over a sort signature, which `CaseTyped.ArrowCategory` instantiates at the
 generated types and `CaseTyped.Naturals.Category` at N. Each law takes the statements at the fixed
 typing that it reads, as hypotheses. The chosen composite is the only choice made: every actual cut
 of any representatives computes the same class (`ArrowQuotientHom.comp_ofRep`). -/
@@ -545,10 +549,9 @@ that the base's `compositionExecutions_at` to `compositionAssoc_at` take. Its ob
 of `S`, its arrows the `≃_c`-classes of case-defined arrows at the fixed typing, its identities the
 classes of the identity star, and its composition is by execution. `HMGU` is the existence of
 composites; the oracle, the code and the values enter through proofs only, so two choices of them
-give one category. `caseArrowCategory hMGU` is it at `SortOracle.gen`, `SortCode.gen` and
-`isValue_genValue`, and `natCaseArrowCategory hMGU` at `natOracle`, `SortCode.nat` and
-`isValue_natValue`, both by `rfl` (`CaseTyped.ArrowQuotientGenerated`,
-`CaseTyped.Naturals.ArrowQuotient`). -/
+give one category. `caseArrowCategory hMGU` is defined as it at `SortOracle.gen`, `SortCode.gen`
+and `isValue_genValue`, and `natCaseArrowCategory hMGU` at `natOracle`, `SortCode.nat` and
+`isValue_natValue` (`CaseTyped.ArrowCategory`, `CaseTyped.Naturals.Category`). -/
 noncomputable def arrowQuotientCategory {S : SortSignature} (O : SortOracle S) (K : SortCode S)
     {d : CaseSort S.Base → Term signature} (hd : ∀ s, IsValue S s (d s)) (hMGU : HMGU) :
     LocalisedStellar.CategoryData :=
