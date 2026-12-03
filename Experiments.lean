@@ -63,6 +63,8 @@ import Experiments.CaseTyped.ContextProbe
 import Experiments.CaseTyped.ContextNaturalityCalibration
 import Experiments.CaseTyped.ContextDeterminacy
 import Experiments.CaseTyped.ContextDeterminacyCalibration
+import Experiments.CaseTyped.ContextRepair
+import Experiments.CaseTyped.ContextRepairCalibration
 import Experiments.CaseTyped.PerStarCalibration
 import Experiments.CaseTyped.OccurrenceCalibration
 import Experiments.CaseTyped.CutDischarge
@@ -88,6 +90,8 @@ import Experiments.CaseTyped.Naturals.ClosedPointsCalibration
 import Experiments.CaseTyped.Naturals.Members
 import Experiments.CaseTyped.Naturals.Normalisation
 import Experiments.CaseTyped.Naturals.NormalisationCalibration
+import Experiments.CaseTyped.Naturals.Composition
+import Experiments.CaseTyped.Naturals.Exactness
 import Experiments.CaseTyped.ContextualCongruence
 import Experiments.CaseTyped.ContextualCongruenceProofs
 import Experiments.CaseTyped.ContextualCongruenceCalibration

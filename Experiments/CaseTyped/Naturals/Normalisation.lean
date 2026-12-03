@@ -52,8 +52,10 @@ reports/IK-final-report.md, reports/VIK-final-report.md).
   functional. A genuine fresh variable at `N` is not (`CaseTyped.Naturals.NormalisationCalibration`,
   `freshArrow_nat_no_caseArrow`).
 - D4's four-way statement or the K3 analogue at N as named theorems: the base's general arms
-  (`copyLaw_tfae_at`, `equivC_caseArrow_iff_at`) apply at N with the data here; K3's three
-  statements stay at the generated types.
+  (`copyLaw_tfae_at`, `equivC_caseArrow_iff_at`) and K3's general forms
+  (`caseArrow_functional_at`, `equivC_caseArrow_iff_member_at`,
+  `equivC_caseArrow_iff_member_copyLaw_at`, and `CaseTyped.Members`' for every member) apply at N
+  with the data here.
 - `parityNoMember` and `pmAdequacy`, which use this target; `arrowsOutOfNat` (A2) is not proved.
 - Anything on the nose: `f°` differs from `f` literally where it replaces a variable.
 

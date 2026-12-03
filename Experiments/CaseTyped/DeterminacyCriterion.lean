@@ -11,8 +11,8 @@ with IC6, for DT's D4 (DT report §0, ll. 68–74; §1.10, ll. 320–331) and it
 review of #490 asks: "Then combine with IC6, carefully respecting its current RcAdmissible domain
 or proving the shaped strengthening, for the K3 analogue. Do not call the full four-way theorem
 proved yet." After the reviews of #509 (issuecomment-7342955052, item 6 (i)) and #518 (item 5 (ii))
-the arms are proved over any sort signature, and their statements at the generated types are
-instances.
+the arms, and then the K3 analogue, are proved over any sort signature, and their statements at
+the generated types are instances.
 
 **What it proves.**
 - *IC6 on R_c-shaped arrows* (`arrowSequent_iff_exhaustiveAt`): an R_c-shaped arrow is a member of
@@ -66,6 +66,12 @@ instances.
   law)/≃_c"): a non-empty R_c-shaped `f` is `≃_c` to an arrow of `M_c^gen` iff it is a member of
   `⊢ A^⊥, B` satisfying the copy law, and every arrow of `M_c^gen` is such a member. So the
   `≃_c`-classes of `M_c^gen(A, B)` are those of the R_c-shaped members satisfying the copy law.
+  Each is the instance at the generated types of its form over a sort signature
+  (`caseArrow_functional_at`, which reads no datum of the signature;
+  `equivC_caseArrow_iff_member_at`, with a sort oracle, a value of each sort and an exact
+  singleton-sort classifier; `equivC_caseArrow_iff_member_copyLaw_at`, with principal unifiers and
+  a code of the sorts too), as IK and VIK read K3 at N (VIK report l. 138, "the K3 analogue … None
+  uses the size of a sort").
 
 **Source contract.**
 - DT's final report: §0, ll. 68–74 (D4: the four arms, ll. 69–73; "K3 analogue: M_c^gen(A,B) =
@@ -91,10 +97,11 @@ instances.
 - Members that are not R_c-shaped: that every member of `⊢ A^⊥, B` is, up to pads, an exhaustive
   R_c-shaped split is D1-a, proved in `CaseTyped.Members` (wave 4); the K3 analogue is stated here
   for R_c-shaped candidates, and there for every member.
-- The K3 analogue over other sort signatures: its three statements stay at the generated types.
 - A classifier of every sort signature, or anything at a signature with an empty sort: the general
-  arms take the classifier as data and a value of every sort, as `CaseTyped.FreshNormalisation`'s
-  general forms do.
+  arms and the K3 analogue's general forms take the classifier as data and a value of every sort,
+  as `CaseTyped.FreshNormalisation`'s general forms do.
+- That the classes of the case-defined arrows at another signature form a category, or its
+  comparison with the generated types': K3 over a signature characterises the classes only.
 - DT's "Beyond R_c shape" (ll. 335–342), composition on the classes (l. 332), and the categorical
   structure.
 - The first arm without principal unifiers: the copy and discard laws are `copyLaw_holds`', which
@@ -128,16 +135,16 @@ lemma) uses `Classical.choice`, and so does `arrowSequent_iff_exhaustiveAt`; D1-
 `copyLaw_tfae`, `equivC_caseArrow_iff_member` and `equivC_caseArrow_iff_member_copyLaw`, with their
 general forms `…_at` and `caseArrow_freshNormalAt`. `ArrowRelTotalFunction`,
 `freshOutputsOneValue_of_determinate`, `functional_of_rcAdmissible`,
-`totalFunction_iff_exhaustive_freshOutputs`, their general forms and `caseArrow_functional` use
+`totalFunction_iff_exhaustive_freshOutputs`, `caseArrow_functional` and their general forms use
 none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowSequent_iff_exhaustiveAt` (G0.exhaustive,
 given S0.*); `totalFunction_iff_exhaustive_freshOutputs`, `equivC_rcAdmissible_iff`,
 `equivC_caseArrow_iff`, `equivC_exhaustiveAdmissible_iff`, `caseArrow_functional` and
-`equivC_caseArrow_iff_member`, with the general forms `…_at` of the first four and
-`caseArrow_freshNormalAt` (G1.D4, given S0.*); `copyDiscard_iff_totalFunction`, `copyLaw_tfae` and
-`equivC_caseArrow_iff_member_copyLaw`, with the general forms `…_at` of the first two (G1.D4, given
-S0.*, S1.syntax, S1.wire and L.hMGU). Support: `ArrowRelTotalFunction`,
+`equivC_caseArrow_iff_member`, with their general forms `…_at` and `caseArrow_freshNormalAt` (G1.D4,
+given S0.*); `copyDiscard_iff_totalFunction`, `copyLaw_tfae` and
+`equivC_caseArrow_iff_member_copyLaw`, with their general forms `…_at` (G1.D4, given S0.*,
+S1.syntax, S1.wire and L.hMGU). Support: `ArrowRelTotalFunction`,
 `freshOutputsOneValue_of_determinate` and `functional_of_rcAdmissible`, with the general forms of
 the last two (S0.sequent). Supplied here: nothing.
 
@@ -575,49 +582,62 @@ theorem copyLaw_tfae (hMGU : HMGU) (ha : κ a = some A) (hb : κ b = some B)
 
 end Arms
 
-/-! ## The K3 analogue -/
+/-! ## The K3 analogue, over a sort signature
 
-section K3
+DT's K3 analogue (DT report §1.10, ll. 330–331) for non-empty R_c-shaped candidates, over any sort
+signature `S`: that a case-defined arrow is an R_c-shaped member with a functional relation reads no
+datum of `S`; the relational form reads arm (2) and IC6 over a signature, so a sort oracle, a value
+`d s` of each sort and an exact singleton-sort classifier; and the form with the copy law reads
+`copy_law`, so principal unifiers and a code of the sorts too. The statements at the generated
+types follow, as instances. -/
 
-variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
-  {A B : CaseSort genSignature.Base} {f g : RawConstellation signature}
+section K3At
 
-/-- **An arrow of `M_c^gen` is an R_c-shaped member whose relation is functional** (generated;
-ledger G1.D4, given S0.*; DT report §1.10, l. 331): R_c-admissible, so R_c-shaped and functional
-(`functional_of_rcAdmissible`). -/
-theorem caseArrow_functional (ha : κ a = some A) (hb : κ b = some B) (hg : CaseArrow κ a b g) :
+variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
+  {A B : CaseSort S.Base} {f g : RawConstellation signature} {u : CaseSort S.Base → Bool}
+  {d : CaseSort S.Base → Term signature}
+
+/-- **A case-defined arrow is an R_c-shaped member whose relation is functional, over any sort
+signature** (generated; ledger G1.D4, given S0.*; DT report §1.10, l. 331): R_c-admissible, so
+R_c-shaped and functional (`functional_of_rcAdmissible_at`). No datum of the signature is read, and
+no choice. `caseArrow_functional` is its instance at the generated types. -/
+theorem caseArrow_functional_at (ha : κ a = some A) (hb : κ b = some B)
+    (hg : CaseArrow κ a b g) :
     RcShaped κ (arrowPlacement a b) g ∧ arrowSequent κ a b g ∧
-      ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y →
-        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y' → y = y' :=
-  ⟨hg.1.toRcShaped, hg.2, functional_of_rcAdmissible ha hb hg.1⟩
+      ∀ x y y', ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y →
+        ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y' → y = y' :=
+  ⟨hg.1.toRcShaped, hg.2, functional_of_rcAdmissible_at ha hb hg.1⟩
 
-/-- **The K3 analogue, relationally** (generated; ledger G1.D4, given S0.*; DT report §1.10,
-ll. 330–331: "M_c^gen(A,B) = (members satisfying the copy law)/≃_c"): a non-empty R_c-shaped `f` is
-`≃_c` to an arrow of `M_c^gen` iff it is a member of `⊢ A^⊥, B` whose relation's fibres have at most
-one element. A member is exhaustive (IC6 on R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`), so
-total, and `equivC_caseArrow_iff` applies. With `caseArrow_functional`, the `≃_c`-classes of the
-arrows of `M_c^gen` are those of the R_c-shaped members whose relation is functional. Members that
-are not R_c-shaped are not covered here: that every member is one is D1-a, proved in
-`CaseTyped.Members`, which states this for every member. -/
-theorem equivC_caseArrow_iff_member (ha : κ a = some A) (hb : κ b = some B)
+/-- **The K3 analogue, relationally, over any sort signature with a sort oracle, a value `d s` of
+each sort and an exact singleton-sort classifier** (generated; ledger G1.D4, given S0.*; DT report
+§1.10, ll. 330–331: "M_c^gen(A,B) = (members satisfying the copy law)/≃_c"; IK report §1.3,
+ll. 216–229, "DT's D4 equivalences hold up to ≃_c"; VIK report l. 138, "the K3 analogue … None
+uses the size of a sort"): a non-empty R_c-shaped `f` is `≃_c` to a case-defined arrow iff it is a
+member of `⊢ A^⊥, B` whose relation's fibres have at most one element. A member is exhaustive (IC6
+on R_c-shaped arrows over a signature, `arrowSequent_iff_exhaustiveAt_at`), so total, and
+`equivC_caseArrow_iff_at` applies. `equivC_caseArrow_iff_member` is its instance at the generated
+types. -/
+theorem equivC_caseArrow_iff_member_at (O : SortOracle S) (hd : ∀ s, IsValue S s (d s))
+    (hu : ∀ τ, OneValueSort S τ ↔ u τ = true) (ha : κ a = some A) (hb : κ b = some B)
     (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome) :
     (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
       arrowSequent κ a b f ∧
-        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
-          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' →
+        ∀ x y y', ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+          ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' →
             y = y' := by
-  rw [equivC_caseArrow_iff ha hb hf hne, arrowSequent_iff_exhaustiveAt ha hb hf,
+  rw [equivC_caseArrow_iff_at O hd hu ha hb hf hne, arrowSequent_iff_exhaustiveAt_at hd ha hb hf,
     exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped ha hb hf)]
   rfl
 
-/-- **The K3 analogue, with the copy law** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire
-and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619 §1, "So M_c^gen(A, B) = {members
-satisfying the copy law} / ≃_c"): with principal unifiers, a non-empty R_c-shaped `f` is `≃_c` to
-an arrow of `M_c^gen` iff it is a member of `⊢ A^⊥, B` satisfying the copy law (`⅋` form, every
-execution), by `copyLaw_holds`' copy clause. Every arrow of `M_c^gen` is such a member
-(`caseArrow_functional`, with the same clause), so `M_c^gen(A, B)` is the set of `≃_c`-classes of
-the R_c-shaped members of `⊢ A^⊥, B` satisfying the copy law. -/
-theorem equivC_caseArrow_iff_member_copyLaw (hMGU : HMGU) (ha : κ a = some A)
+/-- **The K3 analogue, with the copy law, over any sort signature with a sort oracle, a code of the
+sorts, a value `d s` of each sort and an exact singleton-sort classifier** (generated; ledger G1.D4,
+given S0.*, S1.syntax, S1.wire and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619
+§1, "So M_c^gen(A, B) = {members satisfying the copy law} / ≃_c"): with principal unifiers, a
+non-empty R_c-shaped `f` is `≃_c` to a case-defined arrow iff it is a member of `⊢ A^⊥, B`
+satisfying the copy law (`⅋` form, every execution), by `copy_law`, which holds for every such
+signature. `equivC_caseArrow_iff_member_copyLaw` is its instance at the generated types. -/
+theorem equivC_caseArrow_iff_member_copyLaw_at (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hd : ∀ s, IsValue S s (d s)) (hu : ∀ τ, OneValueSort S τ ↔ u τ = true) (ha : κ a = some A)
     (hb : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome)
     {ρ₀ ρ₁ : SiteRelocation}
     (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
@@ -633,8 +653,76 @@ theorem equivC_caseArrow_iff_member_copyLaw (hMGU : HMGU) (ha : κ a = some A)
           EquivC ((Location.single (rootSite 0) A).union
             ((Location.single (leafSite 3 .left) B).union
               (Location.single (leafSite 3 .right) B))) E₁ E₂ := by
-  rw [equivC_caseArrow_iff_member ha hb hf hne,
-    (copyLaw_holds hMGU κ a b A B ha hb f hf hne ρ₀ ρ₁ hρ₀i hρ₀o hρ₁i hρ₁o).1]
+  rw [equivC_caseArrow_iff_member_at O hd hu ha hb hf hne,
+    copy_law hMGU O K (fun τ => ⟨d τ, hd τ⟩) ha hb hf hne hρ₀i hρ₀o hρ₁i hρ₁o]
+
+end K3At
+
+/-! ### The K3 analogue at the generated types
+
+The base's statements, unchanged: the instances of the general forms above, with the generated
+types' oracle `SortOracle.gen`, the code of their sorts `SortCode.gen`, their values `genValue` and
+their exact classifier `unitLike` (`oneValueSort_iff_unitLike`). -/
+
+section K3
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {f g : RawConstellation signature}
+
+/-- **An arrow of `M_c^gen` is an R_c-shaped member whose relation is functional** (generated;
+ledger G1.D4, given S0.*; DT report §1.10, l. 331): R_c-admissible, so R_c-shaped and functional
+(`functional_of_rcAdmissible`). `caseArrow_functional_at` at the generated types. -/
+theorem caseArrow_functional (ha : κ a = some A) (hb : κ b = some B) (hg : CaseArrow κ a b g) :
+    RcShaped κ (arrowPlacement a b) g ∧ arrowSequent κ a b g ∧
+      ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y →
+        ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) g x y' → y = y' :=
+  caseArrow_functional_at ha hb hg
+
+/-- **The K3 analogue, relationally** (generated; ledger G1.D4, given S0.*; DT report §1.10,
+ll. 330–331: "M_c^gen(A,B) = (members satisfying the copy law)/≃_c"): a non-empty R_c-shaped `f` is
+`≃_c` to an arrow of `M_c^gen` iff it is a member of `⊢ A^⊥, B` whose relation's fibres have at most
+one element. A member is exhaustive (IC6 on R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`), so
+total, and `equivC_caseArrow_iff` applies. With `caseArrow_functional`, the `≃_c`-classes of the
+arrows of `M_c^gen` are those of the R_c-shaped members whose relation is functional. Members that
+are not R_c-shaped are not covered here: that every member is one is D1-a, proved in
+`CaseTyped.Members`, which states this for every member. `equivC_caseArrow_iff_member_at` at the
+generated types. -/
+theorem equivC_caseArrow_iff_member (ha : κ a = some A) (hb : κ b = some B)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      arrowSequent κ a b f ∧
+        ∀ x y y', ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y →
+          ArrowRel genSignature (arrowLocation κ a b) (rootSite 0) (rootSite 1) f x y' →
+            y = y' :=
+  equivC_caseArrow_iff_member_at SortOracle.gen isValue_genValue oneValueSort_iff_unitLike ha hb hf
+    hne
+
+/-- **The K3 analogue, with the copy law** (generated; ledger G1.D4, given S0.*, S1.syntax, S1.wire
+and L.hMGU; DT report §1.10, ll. 330–331; DT/GC record 7236434619 §1, "So M_c^gen(A, B) = {members
+satisfying the copy law} / ≃_c"): with principal unifiers, a non-empty R_c-shaped `f` is `≃_c` to
+an arrow of `M_c^gen` iff it is a member of `⊢ A^⊥, B` satisfying the copy law (`⅋` form, every
+execution), by the copy law's copy clause. Every arrow of `M_c^gen` is such a member
+(`caseArrow_functional`, with the same clause), so `M_c^gen(A, B)` is the set of `≃_c`-classes of
+the R_c-shaped members of `⊢ A^⊥, B` satisfying the copy law.
+`equivC_caseArrow_iff_member_copyLaw_at` at the generated types. -/
+theorem equivC_caseArrow_iff_member_copyLaw (hMGU : HMGU) (ha : κ a = some A)
+    (hb : κ b = some B) (hf : RcShaped κ (arrowPlacement a b) f) (hne : ∃ k, (f k).isSome)
+    {ρ₀ ρ₁ : SiteRelocation}
+    (hρ₀i : ρ₀.map (rootSite 0) = leafSite 5 .left)
+    (hρ₀o : ρ₀.map (rootSite 1) = leafSite 3 .left)
+    (hρ₁i : ρ₁.map (rootSite 0) = leafSite 5 .right)
+    (hρ₁o : ρ₁.map (rootSite 1) = leafSite 3 .right) :
+    (∃ g, CaseArrow κ a b g ∧ EquivC (arrowLocation κ a b) f g) ↔
+      arrowSequent κ a b f ∧
+        ∀ E₁ E₂, WiredCutExecution (.negAtom b) (1, []) (2, []) f
+            (copyStar (rootSite 2) (leafSite 3 .left) (leafSite 3 .right)) E₁ →
+          WiredCutExecution (.par (.negAtom a) (.negAtom a)) (4, []) (5, [])
+            (copyStar (rootSite 0) (leafSite 4 .left) (leafSite 4 .right)) (parTwice ρ₀ ρ₁ f) E₂ →
+          EquivC ((Location.single (rootSite 0) A).union
+            ((Location.single (leafSite 3 .left) B).union
+              (Location.single (leafSite 3 .right) B))) E₁ E₂ :=
+  equivC_caseArrow_iff_member_copyLaw_at hMGU SortOracle.gen SortCode.gen isValue_genValue
+    oneValueSort_iff_unitLike ha hb hf hne hρ₀i hρ₀o hρ₁i hρ₁o
 
 end K3
 
