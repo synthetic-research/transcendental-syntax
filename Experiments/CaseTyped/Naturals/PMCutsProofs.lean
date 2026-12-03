@@ -27,6 +27,14 @@ reconstruction in the main library. This module proves the targets of
   (`PMCuts.reified_iff_solves`), which the base reads as the two equations through the wire
   (`composite_solves_iff_perStar`); a term in a scope under a substitution is the term under the
   substitution read at that scope (`PMCuts.subst_inScope`).
+- *Step 4, all the correct saturated diagram classes* (`PMCuts.diagramClasses_holds`): a correct
+  saturated diagram passes through a solvable pair (`composite_solvablePair_perStar_at`); a
+  solvable pair is a choice of a star in each slot of the cut's site chain
+  (`PMCuts.pairChoice`), solved slot by slot by the two unifying substitutions with the wire's
+  variable sent to their common image, so the class of a correct saturated diagram
+  (`SiteChain.exists_chainDiagram`); and two saturated diagrams are isomorphic exactly when they
+  pass through one pair (`SiteChain.sameSlots_of_isoRel`, `PMCuts.vertex_eq_pairChoice`,
+  `SiteChain.isoRel_of_sameSlots`).
 
 **Source contract.** `CaseTyped.Naturals.PMCutsTargets`', whose statements these are the proofs
 of: the review of #542 (6171532939), item 8 (iv); the review of #538 (6169801694), item 7; the
@@ -48,14 +56,17 @@ or univalence, and no closure of C3 or B1.5.
 
 **Choice.** No `Classical.choice` in `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`,
 `PMCuts.subst_inScope`, `PMCuts.joinCtx` and its two lemmas, `PMCuts.reified_iff_solves`,
-`PMCuts.cellOutputsGuards_holds` and `PMCuts.apartScopedVariables_holds`.
-`PMCuts.wireEquations_holds` mentions the cut union, whose relocations use it.
+`PMCuts.cellOutputsGuards_holds`, `PMCuts.apartScopedVariables_holds` and `PMCuts.pairChoice`.
+`PMCuts.wireEquations_holds`, `PMCuts.vertex_eq_pairChoice` and `PMCuts.diagramClasses_holds`
+mention the cut union, whose relocations use it.
 
-**Ledger** (plan §4). Scope: naturals. Generated here: `PMCuts.cellOutputsGuards_holds` and
-`PMCuts.wireEquations_holds` (G3.PM, given S0.* and S1.wire); `PMCuts.apartScopedVariables_holds`
-(G3.PM, given S0.*). Support, proved: `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`,
-`PMCuts.subst_inScope` and `PMCuts.reified_iff_solves` (S0.exec); `PMCuts.joinCtx`,
-`PMCuts.joinCtx_left` and `PMCuts.joinCtx_right` (S0.sorts). Supplied here: nothing.
+**Ledger** (plan §4). Scope: naturals. Generated here: `PMCuts.cellOutputsGuards_holds`,
+`PMCuts.wireEquations_holds` and `PMCuts.diagramClasses_holds` (G3.PM, given S0.* and S1.wire);
+`PMCuts.apartScopedVariables_holds` (G3.PM, given S0.*). Support, proved:
+`PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`, `PMCuts.subst_inScope`,
+`PMCuts.reified_iff_solves`, `PMCuts.pairChoice` and `PMCuts.vertex_eq_pairChoice` (S0.exec);
+`PMCuts.joinCtx`, `PMCuts.joinCtx_left` and `PMCuts.joinCtx_right` (S0.sorts). Supplied here:
+nothing.
 
 **Imports.** `CaseTyped.Naturals.PMCutsTargets`, for the statements, and through it the owner,
 the base's composite lemmas, `liftTerm` and #538's unifier; `CaseTyped.CutDischarge`, for #536's
@@ -213,6 +224,133 @@ theorem wireEquations_holds : wireEquations := by
       exact h₁
     · rw [hg.shape.payload_eq h hq']
       exact h₂
+
+/-! ## Step 4: all the correct saturated diagram classes -/
+
+/-- **The stars of a pair, slot by slot** (support; ledger S0.exec): the star `4k` of the cut
+union in the slot `0`, the wire `2` in the slot `1` and the star `2j + 1` in the slot `2`, as
+the base's `compositeChoice` names them through an index `j + N·k`. No choice. -/
+def pairChoice (k j i : Nat) : Nat := if i = 0 then 4 * k else if i = 1 then 2 else 2 * j + 1
+
+section Classes
+
+variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b c : Nat}
+  {f g : RawConstellation signature} {ρ₀ ρ₁ : SiteRelocation}
+
+/-- **A saturated diagram through a pair follows the pair's choice** (support; ledger S0.exec):
+its three vertices are at the stars `4k`, `2` and `2j + 1` (`composite_line_perStar`), so each
+vertex is at the star that `PMCuts.pairChoice k j` gives its slot. No choice. -/
+theorem vertex_eq_pairChoice (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PerStarArrow κ a b f)
+    (hfne : ∃ k, (f k).isSome = true) (hg : PerStarArrow κ b c g)
+    (hgne : ∃ j, (g j).isSome = true) {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD}
+    (hsat : δ.Saturated) {k j : Nat} (hp : PassesThrough δ k j) :
+    ∀ v, δ.map.vertex v = pairChoice k j (oneCutSlot (δ.map.vertex v)) := by
+  obtain ⟨v₀, v₁, v₂, k', j', hv₀, -, hv₁, hv₂, -, hcases⟩ :=
+    composite_line_perStar hρ hf hfne hg hgne hsat
+  obtain ⟨x₀, x₂, hx₀, hx₂⟩ := hp
+  have hk : k' = k := by
+    rcases hcases x₀ with rfl | rfl | rfl
+    · rw [hv₀] at hx₀
+      omega
+    · rw [hv₁] at hx₀
+      omega
+    · rw [hv₂] at hx₀
+      omega
+  have hj : j' = j := by
+    rcases hcases x₂ with rfl | rfl | rfl
+    · rw [hv₀] at hx₂
+      omega
+    · rw [hv₁] at hx₂
+      omega
+    · rw [hv₂] at hx₂
+      omega
+  subst hk hj
+  intro v
+  rcases hcases v with rfl | rfl | rfl
+  · rw [hv₀, oneCutSlot_arrow]
+    rfl
+  · rw [hv₁]
+    rfl
+  · rw [hv₂, oneCutSlot_second]
+    rfl
+
+end Classes
+
+/-- **`PMCuts.diagramClasses`, proved** (generated; ledger G3.PM, given S0.* and S1.wire; the
+review of #538, 6169801694, item 7: "all correct saturated diagram classes"):
+1. a correct saturated diagram is the chain of a star `k` of `f`, the wire and a star `j` of `g`
+   (`composite_line_perStar`), and its two stars form a solvable pair
+   (`composite_solvablePair_perStar_at`);
+2. a solvable pair `(k, j)`, with `α` and `β` unifying `f`'s output `t` and `g`'s guard `u`, is a
+   choice of a star in each slot of the cut's site chain (`PMCuts.pairChoice`), solved slot by
+   slot by `α`, the wire's variable sent to `tα`, and `β` (`SiteChain.ChainSolves`, each port's
+   payload read by `composite_rPort_first_perStar`, `composite_lPort_wire_perStar`,
+   `composite_rPort_wire_perStar` and `composite_lPort_second_perStar`), so the class of a correct
+   saturated diagram (`SiteChain.exists_chainDiagram`), which passes through the pair;
+3. isomorphic diagrams have the same star in each slot (`SiteChain.sameSlots_of_isoRel`), so pass
+   through one pair; and two saturated diagrams through one pair follow its choice
+   (`PMCuts.vertex_eq_pairChoice`), so they are isomorphic (`SiteChain.isoRel_of_sameSlots`).
+No `HMGU`, and no execution. -/
+theorem diagramClasses_holds : diagramClasses := by
+  intro S κ a b c B ρ₀ ρ₁ f g ⟨_, hf, hfne, hg, hgne, hρ⟩
+  refine ⟨fun δ hδ => ?_, fun k j hkj => ?_, fun δ δ' k j k' j' hδ hδ' hp hp' => ?_⟩
+  · obtain ⟨v₀, -, v₂, k, j, hv₀, -, -, hv₂, -, -⟩ :=
+      composite_line_perStar hρ hf hfne hg hgne hδ.2
+    exact ⟨k, j, ⟨v₀, v₂, hv₀, hv₂⟩,
+      composite_solvablePair_perStar_at hρ hf hfne hg hgne hδ hv₀ hv₂⟩
+  · obtain ⟨q, t, q', u, hq, hq', α, β, e⟩ := hkj
+    have hk : (f k).isSome = true := RawConstellation.isSome_of_rayRef hq
+    have hj : (g j).isSome = true := RawConstellation.isSome_of_rayRef hq'
+    have hc : (compositeChainPerStar hρ hf hfne hg hgne).Choice (pairChoice k j) := by
+      intro i hi
+      have hi' : i < 3 := hi
+      rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl
+      · exact ⟨compositeUnion_isSome_first hk, oneCutSlot_arrow k⟩
+      · rw [show pairChoice k j 1 = 2 from rfl]
+        exact ⟨compositeUnion_isSome_wire, rfl⟩
+      · exact ⟨compositeUnion_isSome_second hj, oneCutSlot_second j⟩
+    have hθ : (compositeChainPerStar hρ hf hfne hg hgne).ChainSolves
+        (fun i => if i = 0 then α else if i = 1 then fun _ => Term.subst α t else β)
+        (pairChoice k j) := by
+      intro i hi p t₀ q₀ u₀ hR hL
+      have hi' : i + 1 < 3 := hi
+      rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+      · have hR' := composite_rPort_first_perStar.mp hR
+        obtain ⟨-, rfl⟩ := composite_lPort_wire_perStar.mp hL
+        rw [hf.shape.payload_eq hR' hq]
+        rfl
+      · obtain ⟨-, rfl⟩ := composite_rPort_wire_perStar.mp hR
+        have hL' := composite_lPort_second_perStar.mp hL
+        rw [hg.shape.payload_eq hL' hq']
+        exact e
+    obtain ⟨δ, hδ, hv⟩ :=
+      (compositeChainPerStar hρ hf hfne hg hgne).exists_chainDiagram (show 0 < 3 by decide) hc hθ
+    obtain ⟨v₀, -, v₂, k', j', hv₀, -, -, hv₂, -, -⟩ :=
+      composite_line_perStar hρ hf hfne hg hgne hδ.2
+    refine ⟨δ, hδ, v₀, v₂, ?_, ?_⟩
+    · calc δ.map.vertex v₀ = pairChoice k j (oneCutSlot (δ.map.vertex v₀)) := hv v₀
+        _ = 4 * k := by rw [hv₀, oneCutSlot_arrow]; rfl
+    · calc δ.map.vertex v₂ = pairChoice k j (oneCutSlot (δ.map.vertex v₂)) := hv v₂
+        _ = 2 * j + 1 := by rw [hv₂, oneCutSlot_second]; rfl
+  · constructor
+    · intro hiso
+      have hss := (compositeChainPerStar hρ hf hfne hg hgne).sameSlots_of_isoRel hδ'.2 hiso
+      obtain ⟨x₀, x₂, hx₀, hx₂⟩ := hp
+      obtain ⟨y₀, y₂, hy₀, hy₂⟩ := hp'
+      have e₀ := hss x₀ y₀ (by
+        show oneCutSlot _ = oneCutSlot _
+        rw [hx₀, hy₀, oneCutSlot_arrow, oneCutSlot_arrow])
+      have e₂ := hss x₂ y₂ (by
+        show oneCutSlot _ = oneCutSlot _
+        rw [hx₂, hy₂, oneCutSlot_second, oneCutSlot_second])
+      rw [hx₀, hy₀] at e₀
+      rw [hx₂, hy₂] at e₂
+      exact ⟨by omega, by omega⟩
+    · rintro ⟨rfl, rfl⟩
+      have hv := vertex_eq_pairChoice hρ hf hfne hg hgne hδ.2 hp
+      have hv' := vertex_eq_pairChoice hρ hf hfne hg hgne hδ'.2 hp'
+      exact (compositeChainPerStar hρ hf hfne hg hgne).isoRel_of_sameSlots hδ.2 hδ'.2
+        fun w w' hww' => (hv w).trans ((congrArg (pairChoice k j) hww').trans (hv' w').symm)
 
 end PMCuts
 
