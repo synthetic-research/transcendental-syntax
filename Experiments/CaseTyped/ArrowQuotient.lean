@@ -139,8 +139,11 @@ both is this consolidation's, and no source's.
   instance by `rfl`, and not only through a bijection.
 - *The construction takes statements, not data.* The operations depend on the sort oracle, the
   code and the values only through proofs, so they take the statements those prove. A composite
-  is chosen by `Classical.choose` from the existence statement itself: with it, a later proof
-  that some cuts have executions with no `HMGU` gives the same composition.
+  is chosen by `Classical.choose` from the existence statement itself, so two proofs of that
+  statement give one composition, by `rfl`, whether or not they use `HMGU`. The statement is
+  about the cuts of all the case-defined representatives: existence for some of them, or on the
+  classes only, does not prove it. And nothing is said of two supplied executions of one cut but
+  what congruence gives, that they are `≃_c`.
 - *Composition is `ArrowQuotientHom.comp … f g`, `f` first*, as `CompositeExecution` reads its
   factors and as `CaseHom.comp` and `NatHom.comp` do; `arrowQuotientCategoryOf`'s `comp g f` is
   `g ∘ f`.
