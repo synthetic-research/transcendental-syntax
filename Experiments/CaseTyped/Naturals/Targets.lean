@@ -35,8 +35,10 @@ an initial object; Theorem U", 7240184179 l. 74).
 2. *Exactness* (G3.exact): `exactNaturalSorts` (N, N + N, 1 + N, 2 × N and the finite types),
    `exactListsOverTwo`, and its failure, `notExactNatPair`, witnessed by SC's set
    (`Fixtures.fixtureDiagonalInClosure`) (IF report ll. 190–192, 357–361).
-3. *The split lemma, Lemma L and Result S*: `splitLemma`, `linearisation`, `separationNat` and the
-   `termLemma` they rest on (G3.PM; IK report ll. 174–190, 288–297), with IF's Lemma R_N,
+3. *The split lemma, Lemma L and Result S*: `splitLemma`, `linearisation` and `separationNat`, with
+   the `termLemma` of IK's route to them (G3.PM; IK report ll. 174–190, 288–297). In Lean none of
+   the three uses `termLemma`: `separationNat` is by D1-b, Lemma L by IF's route, and the split
+   lemma by unification at N. With them, IF's Lemma R_N,
    `realisableNat` (G3.IC; IF report l. 142); and, added after the review of #506 (its P1),
    semantic determinacy at N, `semanticDeterminacyNat` (G3.PM; DT report §1.10, ll. 320–328): a
    functional, exhaustive, R_c-shaped arrow is `≃_c` to a case-defined arrow with its relation.
