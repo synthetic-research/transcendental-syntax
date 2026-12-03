@@ -55,10 +55,10 @@ clauses, in order, and where each is used:
 9. the source, the target and the identity test of an arrow: (K2) at `c` and `b`; (K4) at the
    naturality and compositor naturality families; and the fibres of arrows, below;
 10. the identity test of a 1-cell: (K2) at `b` and `t`;
-11. the source, the target and the identity test of a 2-cell: (K2) at `z`; (K4) at the
-    naturality and horizontal families;
-12. a point over the source of a 1-cell, and its image: (K1) at `t`, `b` and `z`; (K4) at the
-    vertical, associativity and horizontal families;
+11. the source, the target and the identity test of a 2-cell: (K1) and (K2) at `z`; (K4) at the
+    naturality, vertical and horizontal families;
+12. a point over the source of a 1-cell, and its image: (K1) at `t`, `b` and `z`; (K4) at every
+    family but the cocycle family, directly or through the fibres of arrows;
 13. the image of an arrow: (K4) at the functor, naturality, compositor naturality and horizontal
     families;
 14. the component of a 2-cell: (K4) at the naturality, vertical and horizontal families.
@@ -227,9 +227,9 @@ interface.
   clauses of (B1) and (B3) take, the moduli playing no part there; and `Strict`, which (B1)'s
   `Respects`, (R1) and (R2) take, since `Respects` and the laws read the moduli.
 - *Two predicates on tables*: `Sized`, which (K1), (K3)'s second clause, (B2) and (B3) take, the
-  ranges alone being used there; and `WellFormed`, which (O), (K4), (B1), (R1) and (R2) take, the
-  incidence being used there. *No statement takes the target's well-formedness*, but for (O)'s
-  last clause, which takes the target's ranges.
+  ranges alone being used there; and `WellFormed`, which (O), (K4), (B1), (R1), (R2) and (R3)'s
+  last clause take, the incidence being used there. *No statement takes the target's
+  well-formedness*, but for (O)'s last clause, which takes the target's ranges.
 - *(K4) is stated with #544's readings, and (B1) with #543's lists*: (D1) says that the two are
   one, so that (B1) is (K4) read in #543's terms.
 - *Objects are induced, not supplied*: `objectMap`.
