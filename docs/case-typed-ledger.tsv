@@ -6135,7 +6135,7 @@ CaseTyped.ConstantSplitCensus.emptyTestCensus	Experiments.CaseTyped.ConstantSpli
 CaseTyped.ConstantSplitCensus.emptyTestCensusAt	Experiments.CaseTyped.ConstantSplitCensus	base	support	S0.exec	-	6176184052,6175160045	target
 CaseTyped.ConstantSplitCensus.finRootsCensus	Experiments.CaseTyped.ConstantSplitCensus	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.finRootsCensusAt	Experiments.CaseTyped.ConstantSplitCensus	base	support	S0.exec	-	6176184052,6175160045	target
-CaseTyped.ConstantSplitCensus.fixtureUnitCensus	Experiments.CaseTyped.ConstantSplitCensus	base	calibration	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	target
+CaseTyped.ConstantSplitCensus.fixtureUnitCensus	Experiments.CaseTyped.ConstantSplitCensus	base	calibration	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.inputPoint	Experiments.CaseTyped.ConstantSplitCensus	base	support	S0.exec	-	6176184052,6175160045	target
 CaseTyped.ConstantSplitCensus.inputPointCensus	Experiments.CaseTyped.ConstantSplitCensus	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.inputPointCensusAt	Experiments.CaseTyped.ConstantSplitCensus	base	support	S0.exec	-	6176184052,6175160045	target
@@ -6185,6 +6185,9 @@ CaseTyped.ConstantSplitCensus.rawEmptyTestContractFails_holds	Experiments.CaseTy
 CaseTyped.ConstantSplitCensus.rayRef_splitArrow	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.rootRays_eq_nil	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.single_ne_single	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ConstantSplitCensus.fixtureUnitCensus_holds	Experiments.CaseTyped.ConstantSplitCensusCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
+CaseTyped.ConstantSplitCensus.matchesInput_all	Experiments.CaseTyped.ConstantSplitCensusCalibration	base	calibration	G1.eqc	S0.*	6176184052,6175160045	proved
+CaseTyped.ConstantSplitCensus.matchesInput_selectStable	Experiments.CaseTyped.ConstantSplitCensusCalibration	base	calibration	G1.eqc	S0.*	6176184052,6175160045	proved
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CombProduct.hasReservedLeaf_iff_mem_reserveCylinders	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
