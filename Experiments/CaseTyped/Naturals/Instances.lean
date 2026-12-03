@@ -19,6 +19,10 @@ issuecomment-7339544419: "generalized grounding/IC"; P3's first proof wave).
 - *D1-b at N* (`equivCIffRelNat_holds`): on non-empty R_c-shaped candidates between types of
   `M_c^N`, `≃_c` is equality of the relations, by D-1's probes and D-2's correspondence
   (`equivC_iff_arrowRel`, for every signature with a sort oracle).
+- *Result S, separation at N* (`separationNat_holds`): on R_c-admissible arrows between types of
+  `M_c^N`, exhaustive or not, `≃_c` is equality of the relations. It is D1-b at N on the admissible
+  arrows, which are R_c-shaped with a star: the base's route, not IK's by η-refinement and the term
+  lemma.
 - *The copy and discard laws at N* (`copyLawNat_holds`, `copyLawExecutionsNat_holds`): by
   `copy_law`, `discard_law`, `oneCut_executions` and `copyCut_executions`, for every signature
   with a sort oracle, a code of the sorts and inhabited sorts.
@@ -37,31 +41,36 @@ the oracle's value (`z`) and the code (`r`) alone.
 **What is not claimed.** The other targets of item 1. IC2, IC3 and IC6 are in
 `CaseTyped.Naturals.InternalCompletenessAt`, and IF's IC5 in `CaseTyped.Naturals.ClosedPoints`.
 D1-a (`arrowMembersRcShapedNat`) is proved in `CaseTyped.Naturals.Members`, and the five
-composition targets stay stated. Their base proofs read the generated types only through
-`genValue`, `sortInhabited_gen`, `SortOracle.gen` and `SortCode.gen`, never through their
-finiteness. Since the signature generalisation (the review of #509, item 6 (ii)), D1-a's is stated
-over any sort signature with a value of each sort (`CaseTyped.Members`' `arrowMembersRcShaped_at`,
-with IC6 on R_c-shaped arrows over any signature, `arrowSequent_iff_exhaustiveAt_at`), so D1-a at N
-is its instance at `natValue`, proved in P3's second wave; `CaseTyped.Composition`'s section is
-still written at `genSignature`, and is generalised separately.
+composition targets in `CaseTyped.Naturals.Composition`. Their base proofs read the generated types
+only through `genValue`, `sortInhabited_gen`, `SortOracle.gen` and `SortCode.gen`, never through
+their finiteness. Since the signature generalisations (the reviews of #509, item 6 (ii), and of
+#518, item 5 (ii)), D1-a's is stated over any sort signature with a value of each sort
+(`CaseTyped.Members`' `arrowMembersRcShaped_at`, with IC6 on R_c-shaped arrows over any signature,
+`arrowSequent_iff_exhaustiveAt_at`), and `CaseTyped.Composition`'s over a signature with a sort
+oracle, a code of its sorts and a value of each sort; so those targets are instances at N's data.
+The term lemma (`termLemma`), on which IK's own proof of Result S rests, is proved in
+`CaseTyped.Naturals.Linearisation`; the proof of Result S here does not use it.
 
 **Choices made here.** *The code of `N`* is `r = h_3`, R00's `branchTerm .right`, the one nullary
 plain symbol the generated types' code does not use; any term that decodes back would do.
 
-**Choice.** No declaration here uses `Classical.choice` but the three target proofs, which inherit
-it from the base: `equivC_iff_arrowRel` (D1-b) and the copy law's executions (`WiredCutExecution`,
-`parTwice`).
+**Choice.** No declaration here uses `Classical.choice` but the four target proofs, which inherit
+it from the base: `equivC_iff_arrowRel` (D1-b), with `exists_occurs_of_rcShaped` in Result S, and
+the copy law's executions (`WiredCutExecution`, `parTwice`).
 
-**Ledger** (plan §4). Scope: naturals. Generated here: `equivCIffRelNat_holds` (G3.PM, given S0.*,
-S3.N), `copyLawNat_holds` and `copyLawExecutionsNat_holds` (G3.PM, given S0.*, S1.syntax, S1.wire,
-L.hMGU, S3.N). Support, proved: `natOracle`, `natSortCode`, `natSortDecode`,
-`natSortPairDecode`, `natSortDecode_code` and `natSortInhabited` (S3.N, S0.sorts).
+**Ledger** (plan §4). Scope: naturals. Generated here: `equivCIffRelNat_holds` and
+`separationNat_holds` (G3.PM, given S0.*, S3.N), `copyLawNat_holds` and
+`copyLawExecutionsNat_holds` (G3.PM, given S0.*, S1.syntax, S1.wire, L.hMGU, S3.N). Support, proved:
+`natOracle`, `natSortCode`, `natSortDecode`, `natSortPairDecode`, `natSortDecode_code` and
+`natSortInhabited` (S3.N, S0.sorts). The target `separationNat` (G3.PM) is proved here, beside
+`equivCIffRelNat`, `copyLawNat` and `copyLawExecutionsNat`.
 
 **Imports.** `CaseTyped.Naturals.Constructors`, for `isValue_zeroTerm`, and through it the naturals'
 targets; `CaseTyped.CopyLaw`, for `copy_law` and `discard_law`, and through it
 `CaseTyped.CopyLawExecutions` (`oneCut_executions`, `copyCut_executions`, `discardStar_eq_hub`),
-`CaseTyped.ArrowRelations` (`equivC_iff_arrowRel`), `CaseTyped.ChainExecutions` (`SortCode`) and
-`CaseTyped.Grounding` (`SortOracle.ofData`).
+`CaseTyped.ArrowRelations` (`equivC_iff_arrowRel`), `CaseTyped.InternalCompleteness`
+(`exists_occurs_of_rcShaped`), `CaseTyped.ChainExecutions` (`SortCode`) and `CaseTyped.Grounding`
+(`SortOracle.ofData`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -142,6 +151,18 @@ def SortCode.nat : SortCode natSignature where
 ll. 223–227; VIK report l. 27): D1-b at N, the base's `equivC_iff_arrowRel` through N's oracle. -/
 theorem equivCIffRelNat_holds : equivCIffRelNat :=
   fun _ _ _ _ _ ha hb _ _ hf hg hf₀ hg₀ => equivC_iff_arrowRel natOracle ha hb hf hg hf₀ hg₀
+
+/-- **`separationNat`, proved** (generated; ledger G3.PM, given S0.* and S3.N; IK report §1.2,
+ll. 179–190, Result S: "For determinate admissible f and g, possibly partial: f ≃_c g iff f̄ = ḡ as
+partial functions"; VIK report l. 21 and §1.2, ll. 97–116): on R_c-admissible arrows between types
+of `M_c^N`, exhaustive or not, `≃_c` is equality of the relations. It is D1-b at N
+(`equivC_iff_arrowRel` through N's oracle) on the admissible arrows, each R_c-shaped
+(`RcAdmissible.toRcShaped`) with a star (`exists_occurs_of_rcShaped`). This is the base's route, by
+D-1's probes and D-2's correspondence; IK's, by η-refinement to common guards and the term lemma,
+is not followed (`termLemma` is proved in `CaseTyped.Naturals.Linearisation`, for its own sake). -/
+theorem separationNat_holds : separationNat :=
+  fun _ _ _ _ _ ha hb _ _ hf hg => equivC_iff_arrowRel natOracle ha hb hf.toRcShaped hg.toRcShaped
+    (exists_occurs_of_rcShaped hf.toRcShaped) (exists_occurs_of_rcShaped hg.toRcShaped)
 
 /-- **`copyLawNat`, proved** (generated; ledger G3.PM, given S0.*, S1.syntax, S1.wire, L.hMGU and
 S3.N; IK report §1.3, ll. 217–229; VIK report ll. 142–146): the base's `copy_law` and `discard_law`
