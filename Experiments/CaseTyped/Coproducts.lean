@@ -28,8 +28,8 @@ HMGU, not all members or Ex_sl, not initial/empty objects, not cartesian closure
   choice.
 - *The injections are case-defined arrows* (`caseArrow_injArrow`, `caseArrow_injArrow_false`,
   `caseArrow_injArrow_true`), relating `x` to `inl x`, or `inr x`, only (`arrowRel_injArrow`).
-- *The stars of a copairing* (`CopairOf.sides`, `rayRef_of_tagged`), and tagged rays
-  (`tagRay_siteRay_true`, `tagRay_siteRay_false`, `tagRay_plain`, `ArrowRay`,
+- *The stars of a copairing* (`CopairOf.sides`, `CopairOf.supportBelow`, `rayRef_of_tagged`), and
+  tagged rays (`tagRay_siteRay_true`, `tagRay_siteRay_false`, `tagRay_plain`, `ArrowRay`,
   `tagRay_eq_siteRay`, `PerStarArrow.arrowRay`): tagging keeps every ray's sign and site, changes
   the guard's payload only, and keeps the typing under the same sort context
   (`rayTyped_tagRay_iff`, with `rayTyped_siteRay_iff`, `rayTyped_plain_iff` and
@@ -159,12 +159,11 @@ the plan's labels (§0).
 
 **Choice.** `Classical.choice` enters through IC6 and D1-a (`arrowSequent_iff_exhaustiveAt`,
 `arrowMembersRcShaped_holds`), D1-b (`equivC_iff_arrowRel`), `exists_occurs_of_rcShaped`,
-`CompositeExecution`, the finite support of a copairing (`supportBelow_of_keys`, which decides
-classically whether a name is taken), #498's comparison, and, in the check through FinSet, the
-function read off the bijection (`Classical.choose`). Its users here: `caseArrow_injArrow`,
-`caseArrow_injArrow_false`, `caseArrow_injArrow_true`, `copairOf_perStarArrow`,
-`copairOf_rcShaped`, `copairOf_exhaustiveAt`, `copairOf_determinate`, `copairOf_rcShaped_member`,
-`copairOf_caseArrow`, `copairOf_congr`, `copairOf_beta`, `composite_shaped_arrowTyping`,
+`CompositeExecution`, #498's comparison, and, in the check through FinSet, the function read off
+the bijection (`Classical.choose`). Its users here: `caseArrow_injArrow`,
+`caseArrow_injArrow_false`, `caseArrow_injArrow_true`, `copairOf_rcShaped`,
+`copairOf_determinate`, `copairOf_rcShaped_member`, `copairOf_caseArrow`, `copairOf_congr`,
+`copairOf_beta`, `composite_shaped_arrowTyping`,
 `exists_composite_shaped_arrowTyping`, `copairOf_eta_member`, `copairOfEta_member_executions`,
 `copairOf_eta`, `copairOf_unique`, `copairOfLaws_executions`, `injArrow_universal`, the bundle
 (`CaseArrowRep.inl`, `CaseArrowRep.inr`, `CaseArrowRep.copair`, `CaseArrowRep.copair_spec`,
@@ -178,8 +177,9 @@ syntax (`injTerm`, `injArrow`, `tagRay`, `CopairOf`, `copairing`), the construct
 `arrowRel_injArrow`, the tagged rays (`tagRay_siteRay_true`, `tagRay_siteRay_false`,
 `tagRay_plain`, `ArrowRay`, `tagRay_eq_siteRay`, `PerStarArrow.arrowRay`, `rayTyped_siteRay_iff`,
 `rayTyped_plain_iff`, `rayTyped_tagRay_iff`), `copairOf_copairing`, `exists_copairOf`,
-`CopairOf.sides`, `rayRef_of_tagged`, `copairOf_guards_apart`, `arrowRel_copairOf`, `valueInl`,
-`valueInr` and `valueSum_bijective`.
+`CopairOf.sides`, `CopairOf.supportBelow`, `rayRef_of_tagged`, `copairOf_perStarArrow`,
+`copairOf_guards_apart`, `arrowRel_copairOf`, `copairOf_exhaustiveAt`, `valueInl`, `valueInr` and
+`valueSum_bijective`.
 
 **Ledger** (plan §4). Scope: base.
 - Supplied here (S1.syntax; TFb record 7230026267 §2, l. 59): `injTerm`, `injArrow`, `tagRay` and
@@ -200,8 +200,8 @@ syntax (`injTerm`, `injArrow`, `tagRay`, `CopairOf`, `copairing`), the construct
     S1.wire and L.hMGU).
 - Support, proved:
   - `copairing`, `injArrow_false`, `injArrow_true`, `copairOf_copairing`, `exists_copairOf`,
-    `CopairOf.sides`, `rayRef_of_tagged`, `tagRay_siteRay_true`, `tagRay_siteRay_false`,
-    `tagRay_plain` and `tagRay_eq_siteRay` (S1.syntax);
+    `CopairOf.sides`, `CopairOf.supportBelow`, `rayRef_of_tagged`, `tagRay_siteRay_true`,
+    `tagRay_siteRay_false`, `tagRay_plain` and `tagRay_eq_siteRay` (S1.syntax);
   - `subst_injTerm`, `injTerm_inj` and `hasVar_injTerm` (L.encoding); `InTWith.sum_inlTerm_inv`,
     `InTWith.sum_inrTerm_inv` and `inTWith_injTerm_iff` (S0.sorts);
   - `ArrowRay`, `PerStarArrow.arrowRay`, `arrowRel_injArrow`, `copairOf_perStarArrow`,
@@ -226,13 +226,14 @@ bundled category and the laws at the fixed typing (`CaseArrowRep`, `CaseHom`, `C
 `CaseTyped.ArrowRelations` (D1-b, `exhaustiveAt_iff_arrowRel`, `isValue_of_arrowRel`);
 `CaseTyped.ArrowPlacement` (`PerStarArrow`, `perStarArrow_of_rcShaped`, `rcShaped_of_arrowShape`);
 `CaseTyped.LiteralCopyLaw` (`determinate_iff_outputs`, `rayRef_of_lt`);
-`CaseTyped.CopyLawExecutions` (`arrow_guards_apart`); `CaseTyped.ChainExecutions`
-(`supportBelow_of_keys`); `CaseTyped.RelationalInvariance` (`rayRef_eq_rayAt`,
-`starRayAt_mapRays`); `CaseTyped.Exactness` (`isValue_sum_inv`, `inlTerm_inj`, `inrTerm_inj`,
-`inlTerm_ne_inrTerm`, the generic point's context). `CaseTyped.ProductExecutions`, for `projSort`,
+`CaseTyped.CopyLawExecutions` (`arrow_guards_apart`); `CaseTyped.RelationalInvariance`
+(`rayRef_eq_rayAt`, `starRayAt_mapRays`); `CaseTyped.Exactness` (`isValue_sum_inv`,
+`inlTerm_inj`, `inrTerm_inj`, `inlTerm_ne_inrTerm`, the generic point's context).
+`CaseTyped.ProductExecutions`, for `projSort`,
 the selector of a factor, read here as that of a summand. The main library's
 `RawConstellation.mapRays`, `RawConstellation.disjointUnion` with its occurrences, and
-`IndexBijection`; R00's `LocalisedStellar.isSome_mapRays` and `LocalisedStellar.starAt_mapRays`.
+`IndexBijection`; R00's `LocalisedStellar.isSome_mapRays`, `LocalisedStellar.starAt_mapRays` and
+`LocalisedStellar.exists_bound_family`.
 Core's `Sum`, `Quotient` and `Function.Injective`, `Function.Surjective`. No calibration module is
 imported, and no foundation module imports this one.
 -/
@@ -614,6 +615,36 @@ theorem CopairOf.sides (h : CopairOf i f g F) :
     | false => exact ⟨key.backward (.inl ⟨k, hk⟩), hl _ _ (key.rightInv _)⟩
     | true => exact ⟨key.backward (.inr ⟨k, hk⟩), hr _ _ (key.rightInv _)⟩
 
+/-- **A copairing of two finite constellations is finite** (support; ledger S1.syntax): the
+bijection's inverse names the star of the copairing for each star of `f` and of `g`, below their
+bounds, so the largest such index bounds the copairing's support
+(`LocalisedStellar.exists_bound_family`). No choice: whether an index of `f` or of `g` holds a star
+is decidable. -/
+theorem CopairOf.supportBelow (h : CopairOf i f g F) {Nf Ng : Nat} (hNf : f.SupportBelow Nf)
+    (hNg : g.SupportBelow Ng) : ∃ N, F.SupportBelow N := by
+  obtain ⟨key, -⟩ := h
+  obtain ⟨bf, hbf⟩ := LocalisedStellar.exists_bound_family fun j : Fin Nf =>
+    if hj : (f j.val).isSome = true then (key.backward (.inl ⟨j.val, hj⟩)).val else 0
+  obtain ⟨bg, hbg⟩ := LocalisedStellar.exists_bound_family fun j : Fin Ng =>
+    if hj : (g j.val).isSome = true then (key.backward (.inr ⟨j.val, hj⟩)).val else 0
+  refine ⟨bf + bg + 1, fun n hn => ?_⟩
+  have hc : key.backward (key.forward ⟨n, hn⟩) = ⟨n, hn⟩ := key.leftInv _
+  rcases hk : key.forward ⟨n, hn⟩ with k | k
+  · rw [hk] at hc
+    have hb : (key.backward (.inl k)).val ≤ bf := by
+      have hb' : (if hj : (f k.val).isSome = true then (key.backward (.inl ⟨k.val, hj⟩)).val
+          else 0) ≤ bf := hbf ⟨k.val, hNf k.val k.property⟩
+      rwa [dite_eq_left k.property] at hb'
+    have e : (key.backward (.inl k)).val = n := congrArg Subtype.val hc
+    omega
+  · rw [hk] at hc
+    have hb : (key.backward (.inr k)).val ≤ bg := by
+      have hb' : (if hj : (g k.val).isSome = true then (key.backward (.inr ⟨k.val, hj⟩)).val
+          else 0) ≤ bg := hbg ⟨k.val, hNg k.val k.property⟩
+      rwa [dite_eq_left k.property] at hb'
+    have e : (key.backward (.inr k)).val = n := congrArg Subtype.val hc
+    omega
+
 /-- **The rays of a tagged star, by reference** (support; ledger S1.syntax): where `F` holds a star
 of `Φ` with its guard tagged, its ray at a position is the tagged ray of `Φ`'s at that position.
 No choice. -/
@@ -642,49 +673,20 @@ at `⊢ (B + C)^⊥, A`.
 - *The arrow shape, with the pads kept*: tagging keeps every ray's sign and site
   (`tagRay_eq_siteRay`), so each star has its one `+` ray at the input, its one `−` ray at the
   output, and its source star's pads at their positions.
-- *Finite support*: its stars are named one to one by a branch and an index below the operands'
-  bounds (`supportBelow_of_keys`, which decides classically whether a name is taken).
-No split condition is asked or given: that is `copairOf_guards_apart`. -/
+- *Finite support*: the bijection's inverse names its stars from those of the operands, below
+  their bounds (`CopairOf.supportBelow`).
+No split condition is asked or given: that is `copairOf_guards_apart`. No choice. -/
 theorem copairOf_perStarArrow (hf : PerStarArrow (arrowTyping B A) 0 1 f)
     (hg : PerStarArrow (arrowTyping C A) 0 1 g) (hF : CopairOf (rootSite 0) f g F) :
     PerStarArrow (arrowTyping (.sum B C) A) 0 1 F := by
   have hop : ∀ c₀ : Bool, PerStarArrow (arrowTyping (projSort c₀ B C) A) 0 1 (cond c₀ g f) :=
     fun c₀ => by cases c₀ <;> assumption
-  obtain ⟨src, hinj, hstar, -⟩ := hF.sides
+  obtain ⟨src, -, hstar, -⟩ := hF.sides
   refine ⟨?_, fun n s' hs' => ?_, fun {n p c' ℓ u} h => ?_, fun n hn => ?_, fun n hn => ?_,
     fun {n p p' c' ℓ u u'} h h' => ?_⟩
   · obtain ⟨Nf, hNf⟩ := hf.support
     obtain ⟨Ng, hNg⟩ := hg.support
-    refine supportBelow_of_keys (M := 2 * (Nf + Ng) + 2)
-      (fun c m => m = 2 * (src c).2 + (if (src c).1 = true then 1 else 0)) (fun c => ?_)
-      (fun c c' m h h' => hinj c c' ?_)
-    · rcases hsc : src c with ⟨c₀, k⟩
-      obtain ⟨s, hs, -⟩ := hstar c c₀ k hsc
-      have hk : k < Nf + Ng := by
-        cases c₀
-        · have := hNf k (by rw [show f k = some s from hs]; rfl)
-          omega
-        · have := hNg k (by rw [show g k = some s from hs]; rfl)
-          omega
-      refine ⟨_, ?_, rfl⟩
-      show 2 * k + (if c₀ = true then 1 else 0) < 2 * (Nf + Ng) + 2
-      split <;> omega
-    · have e : 2 * (src c).2 + (if (src c).1 = true then 1 else 0) =
-          2 * (src c').2 + (if (src c').1 = true then 1 else 0) := h.symm.trans h'
-      rcases hsc : src c with ⟨c₀, k⟩
-      rcases hsc' : src c' with ⟨c₀', k'⟩
-      rw [hsc, hsc'] at e
-      have e' : 2 * k + (if c₀ = true then 1 else 0) =
-          2 * k' + (if c₀' = true then 1 else 0) := e
-      have hc : c₀ = c₀' := by
-        cases c₀ <;> cases c₀' <;> simp at e' <;> first
-          | rfl
-          | omega
-      subst hc
-      have hk : k = k' := by
-        cases c₀ <;> simp at e' <;> omega
-      subst hk
-      rfl
+    exact hF.supportBelow hNf hNg
   · rcases hsc : src ⟨n, by rw [hs']; rfl⟩ with ⟨c₀, k⟩
     obtain ⟨s, hs, hFs⟩ := hstar _ c₀ k hsc
     obtain rfl : s.mapRays (tagRay c₀ (rootSite 0)) = s' := Option.some.inj (hFs.symm.trans hs')
@@ -846,7 +848,7 @@ theorem arrowRel_copairOf (hf : PerStarArrow (arrowTyping B A) 0 1 f)
 S0.sequent; B19): for per-star arrows `f : B → A` and `g : C → A`, exhaustive at their inputs,
 every copairing is exhaustive at `B + C`. A closed value of `B + C` is `inl u` or `inr u`, with `u`
 a value of the summand (`isValue_sum_inv`), which `f`, or `g`, relates to something; so does the
-copairing (`arrowRel_copairOf`, `exhaustiveAt_iff_arrowRel`). -/
+copairing (`arrowRel_copairOf`, `exhaustiveAt_iff_arrowRel`). No choice. -/
 theorem copairOf_exhaustiveAt (hf : PerStarArrow (arrowTyping B A) 0 1 f)
     (hg : PerStarArrow (arrowTyping C A) 0 1 g) (hF : CopairOf (rootSite 0) f g F)
     (hfe : ExhaustiveAt genSignature (arrowLocation (arrowTyping B A) 0 1) (rootSite 0) B f)

@@ -4228,6 +4228,7 @@ CaseTyped.CaseHom.toFun_inl	Experiments.CaseTyped.Coproducts	base	generated	G1.c
 CaseTyped.CaseHom.toFun_inr	Experiments.CaseTyped.Coproducts	base	generated	G1.cmor	S0.*,S1.syntax	7230026267,7238107856	proved
 CaseTyped.CopairOf	Experiments.CaseTyped.Coproducts	base	supplied	S1.syntax	-	7230026267,7238107856	target
 CaseTyped.CopairOf.sides	Experiments.CaseTyped.Coproducts	base	support	S1.syntax	-	-	proved
+CaseTyped.CopairOf.supportBelow	Experiments.CaseTyped.Coproducts	base	support	S1.syntax	-	-	proved
 CaseTyped.InTWith.sum_inlTerm_inv	Experiments.CaseTyped.Coproducts	base	support	S0.sorts	-	-	proved
 CaseTyped.InTWith.sum_inrTerm_inv	Experiments.CaseTyped.Coproducts	base	support	S0.sorts	-	-	proved
 CaseTyped.PerStarArrow.arrowRay	Experiments.CaseTyped.Coproducts	base	support	S0.sequent	-	-	proved
