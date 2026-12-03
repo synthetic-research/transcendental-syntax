@@ -70,6 +70,8 @@ import Experiments.CaseTyped.ArrowQuotientUniversal
 import Experiments.CaseTyped.ArrowQuotientUniversalProofs
 import Experiments.CaseTyped.ArrowQuotientUniversalInstances
 import Experiments.CaseTyped.ArrowQuotientUniversalCalibration
+import Experiments.CaseTyped.ArrowQuotientDistributive
+import Experiments.CaseTyped.ArrowQuotientDistributiveProofs
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -152,6 +154,8 @@ import Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs
 import Experiments.CaseTyped.Naturals.PMCutsTargets
 import Experiments.CaseTyped.Naturals.PMCutsProofs
 import Experiments.CaseTyped.Naturals.PMCutsCalibration
+import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances
+import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration
 import Experiments.CaseTyped.Naturals.ClassCategory
 import Experiments.CaseTyped.Naturals.ClassCategoryProofs
 import Experiments.CaseTyped.Naturals.ClassCategoryCalibration

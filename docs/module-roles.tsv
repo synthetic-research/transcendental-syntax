@@ -488,6 +488,8 @@ Experiments.CaseTyped.ArrowQuotientUniversal	X
 Experiments.CaseTyped.ArrowQuotientUniversalProofs	X
 Experiments.CaseTyped.ArrowQuotientUniversalInstances	X
 Experiments.CaseTyped.ArrowQuotientUniversalCalibration	X
+Experiments.CaseTyped.ArrowQuotientDistributive	X
+Experiments.CaseTyped.ArrowQuotientDistributiveProofs	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -570,6 +572,8 @@ Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs	X
 Experiments.CaseTyped.Naturals.PMCutsTargets	X
 Experiments.CaseTyped.Naturals.PMCutsProofs	X
 Experiments.CaseTyped.Naturals.PMCutsCalibration	X
+Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances	X
+Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	X
 Experiments.CaseTyped.Naturals.ClassCategory	X
 Experiments.CaseTyped.Naturals.ClassCategoryProofs	X
 Experiments.CaseTyped.Naturals.ClassCategoryCalibration	X
