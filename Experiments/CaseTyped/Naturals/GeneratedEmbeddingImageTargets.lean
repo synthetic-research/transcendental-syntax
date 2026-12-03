@@ -1,3 +1,4 @@
+import Experiments.CaseTyped.Naturals.Conservativity
 import Experiments.CaseTyped.Naturals.GeneratedEmbedding
 
 /-!
@@ -146,9 +147,10 @@ here: nothing. Generated here: nothing.
 **Imports.** `CaseTyped.Naturals.GeneratedEmbedding`, for the bundled transfer
 `arrowQuotientGeneratedTransfer`, which target 3 is about; it is a proof module, imported for that
 definition. Through it `CaseTyped.Naturals.Category` (`NatHom`, `NatHom.rel`,
-`natCaseArrowCategory`), `CaseTyped.Naturals.Conservativity` (`unliftGenSort`),
-`CaseTyped.Naturals.Targets` (`liftGenSort`) and `CaseTyped.Naturals.Sorts` (N's signature,
-`sortNat`). No calibration module.
+`natCaseArrowCategory`), `CaseTyped.Naturals.Targets` (`liftGenSort`) and
+`CaseTyped.Naturals.Sorts` (N's signature, `sortNat`). `CaseTyped.Naturals.Conservativity`, for
+`unliftGenSort`, which came through `CaseTyped.Naturals.GeneratedEmbedding` until the helpers'
+consolidation. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals

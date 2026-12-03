@@ -482,6 +482,8 @@ Experiments.CaseTyped.ArrowQuotientProofs	X
 Experiments.CaseTyped.ArrowQuotientGenerated	X
 Experiments.CaseTyped.GeneratedLift	X
 Experiments.CaseTyped.GeneratedLiftProofs	X
+Experiments.CaseTyped.GeneratedEmbeddingTargets	X
+Experiments.CaseTyped.GeneratedEmbedding	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
