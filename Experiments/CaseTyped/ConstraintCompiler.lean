@@ -57,11 +57,13 @@ definition, base target or existing module changes, and `CaseTyped.NegativeGuard
   field to one value is the pullback along `fixSource`.
 - *A permutation of a field's allowed values*: `LocalConstraint.permuteValues`.
 
-**What it states,** in the brief's order. Each is a `Prop`; none is proved here.
-1. `constraintCompiler_records`: the supplied encoding is exact. The closed values of a shape's
-   sort are its records, two records give one value iff they agree at every coordinate up to the
-   reserved leaf, and the values with a reserved leaf are those with a coordinate at or beyond its
-   field's size.
+**What it states,** in the brief's order. Each is a `Prop`; none is proved here. Those marked
+"proved" have their `_holds` theorem in `CaseTyped.ConstraintCompilerProofs`; the others are
+stated only.
+1. `constraintCompiler_records` (proved): the supplied encoding is exact. The closed values of a
+   shape's sort are its records, two records give one value iff they agree at every coordinate up
+   to the reserved leaf, and the values with a reserved leaf are those with a coordinate at or
+   beyond its field's size.
 2. `constraintCompiler_wellFormed`: every compiled cylinder is well-formed, of the shape's sort,
    and the compiled guards are a well-sorted family.
 3. `constraintCompiler_coversReserves`: the compiled family holds the reserve cylinders, and
@@ -526,8 +528,9 @@ def LocalConstraint.permuteValues (i : Nat) (π : Nat → Nat) (c : LocalConstra
 
 /-! ## The statements: the supplied encoding and the compiled family -/
 
-/-- **1. The supplied encoding is exact** (generated, stated; ledger G1.rel, given S0.* and
-L.encoding; #58 record 7342327667, H8-15a, l. 7): at every shape,
+/-- **1. The supplied encoding is exact** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_records_holds`; ledger G1.rel, given
+S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 7): at every shape,
 - the closed values of its sort are the values of its records;
 - two records give one value iff, at every coordinate, they hold the same leaf, an index at or
   beyond the field's size being the reserved leaf;
