@@ -56,7 +56,9 @@ reports/IK-final-report.md, reports/VIK-final-report.md).
   (`caseArrow_functional_at`, `equivC_caseArrow_iff_member_at`,
   `equivC_caseArrow_iff_member_copyLaw_at`, and `CaseTyped.Members`' for every member) apply at N
   with the data here.
-- `parityNoMember` and `pmAdequacy`, which use this target; `arrowsOutOfNat` (A2) is not proved.
+- `parityNoMember`, which uses this target, `arrowsOutOfNat` (A2) and `pmAdequacy`: they are
+  proved in P3's third proof wave (`CaseTyped.Naturals.Parity`, `CaseTyped.Naturals.UnaryArrows`,
+  `CaseTyped.Naturals.PM`), not here.
 - Anything on the nose: `f°` differs from `f` literally where it replaces a variable.
 
 **Choices made here.**
