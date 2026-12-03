@@ -40,7 +40,7 @@ docstring, mark the ones that are proved.
   with the base.
 
 **What it states.** Each is a target; one marked proved has its proof in
-`CaseTyped.TableCategoryProofs`.
+`CaseTyped.TableCategoryProofs`. All eleven are proved.
 - *The explicit equality and the order of the rows* (`tableEqRowOrder`; proved,
   `tableEqRowOrder_holds`): two table arrows `X → Y` are equal iff one is the other with its rows
   in another order.
@@ -143,9 +143,10 @@ docstring, mark the ones that are proved.
   the list of the rows `(v, v)`, one row for each element, and makes the positions number the
   elements, each once, so that `Fin |X|` is the carrier's finite set, with no decision of equality
   between terms, which the library's terms do not have. Two lists of the same values in another
-  order are two carriers, isomorphic objects, as two generated types with as many values are in
-  #498. The record's "finite codes of cardinalities n≥0 (one empty base plus finite sums/unit)"
-  (H3c.2, l. 21) are not used: they would make a sort empty.
+  order are two carriers, two objects, as two generated types with as many values are two objects
+  in #498; that they are isomorphic is not stated. The record's "finite codes of cardinalities n≥0
+  (one empty base plus finite sums/unit)" (H3c.2, l. 21) are not used: they would make a sort
+  empty.
 - *A table arrow is its list of rows*, in any order, the inputs a permutation of the carrier
   (`List.Perm`): "one row for each element". Its outputs' membership in `Y` is asked row by row.
 - *The explicit equality is the same pairs*, stated on lists. It is the equality of table arrows
@@ -186,12 +187,12 @@ grammar, its equality and its reading, with the H3c record. Support: `emptyCarri
 `TableCarrier.IsValuesOf` (S0.pres), `idTable` and `IsCompositeTable` (S0.sequent),
 `TableArrowRep`, `tableSetoid`, `TableHom` and `TableHom.ofRep` (G1.comp) and `TableFunction`
 (G1.cmor). Generated here, each a statement, a target until `CaseTyped.TableCategoryProofs` proves
-it: `tableEqRowOrder`, `tablePresentation`, `tableInitial` and `tableEmptyContrast` (G1.comp, given
-S0.*); `tableClosure`, `tableUnits` and `tableAssoc` (G1.comp, given S0.*, S1.wire);
-`tableCompositeExists` and `tableCategoryBundled` (G1.comp, given S0.*, S1.wire, L.hMGU);
-`tableComparison` (G1.cmor, given S0.*, S1.wire); and `tableConservative` (G1.eqc, given S0.*,
-S1.wire). The selection is #512's `IsSelectedExecution` (supplied, S0.exec), and each row that
-rests on it gives S0.* with S1.wire.
+it, as it now does each: `tableEqRowOrder`, `tablePresentation`, `tableInitial` and
+`tableEmptyContrast` (G1.comp, given S0.*); `tableClosure`, `tableUnits` and `tableAssoc` (G1.comp,
+given S0.*, S1.wire); `tableCompositeExists` and `tableCategoryBundled` (G1.comp, given S0.*,
+S1.wire, L.hMGU); `tableComparison` (G1.cmor, given S0.*, S1.wire); and `tableConservative`
+(G1.eqc, given S0.*, S1.wire). The selection is #512's `IsSelectedExecution` (supplied, S0.exec),
+and each row that rests on it gives S0.* with S1.wire.
 
 **Imports.** `CaseTyped.CutDischarge`, for the closed tables and the selected execution
 (`rowTable`, `SelectedCompositeExecution`); through it `CaseTyped.Realisation` (`groundStar`),
@@ -221,8 +222,7 @@ predicate. With no repetition, the identity table is the list of the rows `(v, v
 element (`idTable`), and the positions `Fin elems.length` number the elements, each once, so a
 function between carriers is a function between positions (`TableFunction`); neither needs a
 decision of equality between terms, which the library's terms do not have. The order of the list
-is part of the carrier: two lists of the same values in another order are two carriers, with a
-table arrow each way whose composites are identities. -/
+is part of the carrier: two lists of the same values in another order are two carriers. -/
 structure TableCarrier where
   /-- The elements, listed. -/
   elems : List (Term signature)
@@ -489,9 +489,10 @@ allowed, and a function is a function between such types.
 7. *Every finite size is a carrier's*, zero included.
 
 So table arrows up to the explicit equality correspond one to one to the functions between the
-elements, compatibly with composition and identities, and the table category is equivalent to that
-of the finite sets `Fin n`, `n ≥ 0`, by the usual argument from 1–7; no isomorphism of categories
-is asserted. Clause 6 quantifies over every selected composite; that one exists is
+positions, compatibly with composition and identities (2–6), and every finite set `Fin n`, `n ≥ 0`,
+is the set of positions of a carrier (7). These are the clauses of a full, faithful and essentially
+surjective comparison; no equivalence of categories is stated as one theorem, and no isomorphism
+of categories is asserted. Clause 6 quantifies over every selected composite; that one exists is
 `tableCompositeExists`. -/
 def tableComparison : Prop :=
   (∀ X : TableCarrier, (∀ i j : Fin X.elems.length, X.elems.get i = X.elems.get j → i = j) ∧
