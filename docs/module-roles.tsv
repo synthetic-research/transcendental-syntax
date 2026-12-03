@@ -600,6 +600,7 @@ Experiments.CaseTyped.CentralStrictMapCalibration	X
 Experiments.CaseTyped.CaseArrowContexts	X
 Experiments.CaseTyped.CaseArrowContextProofs	X
 Experiments.CaseTyped.CaseArrowContextCalibration	X
+Experiments.CaseTyped.ConstantSplitCensus	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
