@@ -12,7 +12,9 @@ pair of the product-context note (7357204609): its rectangle side, in
 `CaseTyped.ContextualCongruenceLawsCalibration` (#533), and its pairing side, in
 `CaseTyped.PerStarPairingCalibration` (#532). It is the "dedicated integration calibration over
 both" that the review of #533 allows, so that neither calibration imports the other and no theory
-module imports a calibration. Nothing imports this module.
+module imports a calibration. It also holds the fixtures of the invariant for contexts with
+pairing (`CaseTyped.PairingContexts`, proved in `CaseTyped.PairingContextProofs`), all on that
+one pair. Nothing imports this module.
 
 **What it proves.**
 - *The bridges* (`calIdentityLR_eq_calDiagSplit`, `calThreePoints_eq_calTriple`): #533's two row
@@ -37,6 +39,21 @@ module imports a calibration. Nothing imports this module.
   **What this shows, exactly:** pairing with the identity does not preserve `ContextEquiv`, on
   these two ill-split per-star arrows. `ContextEquiv` reads contexts built by selected composition
   alone; a context that also pairs with a fixed arrow separates two arrows that it identifies.
+- *(J1) is strict* (`Fixtures.fixtureJointHittingStrict_holds`, the fixture of
+  `CaseTyped.PairingContexts`): the pair has the same capped hitting function on rectangles and
+  not on joint patterns; at the diagonal `pair(x, x)` one star of `F` hits, and two of `F′`.
+- *The reading context at the diagonal is #532's* (`calIdRow_eq_oneStarArrow`,
+  `calPoint_eq_oneStarArrow`, `calDiagGuard_eq_oneStarArrow`, by `rfl`), and the general reading
+  (J5) at the fixture gives its two verdicts (`calPairingContext_read`): a member for `F`, and a
+  constellation that fails every test for `F′`, for every selected execution.
+- *The atom of the product sort is needed* (`calNoProductAtom_greatest`): at a typing with an
+  atom of sort `1` and none of a product sort (`calNoProductTyping`), under `HMGU`, context
+  equivalence on per-star arrows is kept by the four formers, the pairing ones having nowhere to
+  land, and relates `F` and `F′`, which do not have `SameJointHitting`. So the greatest clause
+  of (J6) cannot drop that atom.
+- *The one-hole contexts with pairing refine `ContextEquiv` strictly*
+  (`calPairingContext_strict`): `F` and `F′` are context-equivalent, and under `HMGU` they are
+  not equivalent in the one-hole contexts with pairing (`PairingContextEquiv`).
 
 **Source contract.**
 - The review of #533 (review 6166037431), item 8: "I compared the actual definitions:
@@ -61,13 +78,20 @@ module imports a calibration. Nothing imports this module.
   and `calPairing_diagonalContext` (`CaseTyped.PerStarPairingCalibration`), whose statements are
   not changed.
 - The brief of this step (porter C2, wave 6 of #58's C3 programme), item 1: the clauses of the
-  joined theorem and their order.
+  joined theorem and their order; item 2, (J1): "F, F′ of item 1 have SameHitting and not
+  SameJointHitting, at the diagonal"; (J5): "This is #532's fixture with the diagonal replaced by
+  any W"; (J6): "Say which clauses take HMGU and which an atom of sort 1".
+- The review of #533, item 8: "define the expanded one-hole context relation and prove strict
+  refinement"; the review of #532, item 7: "A minimal counterexample is enough for strict
+  refinement if the expanded grammar includes the old contexts".
 
 **What is not claimed.**
 - Anything about the case-defined arrows. Neither `F` nor `F′` is a member, and on the
   case-defined arrows pairing respects `≃_c` (#519's `pairing_congr`): nothing here bears on it.
-- An invariant for contexts with pairing, or a congruence: this is one pair of arrows in one
-  context. The general statements are `CaseTyped.PairingContexts`'s.
+- A general statement: every theorem here is about one pair of arrows. The general statements
+  are `CaseTyped.PairingContexts`'s, proved in `CaseTyped.PairingContextProofs`.
+- That an atom of sort `1` is needed for (J5) or (J6): only the atom of the product sort is
+  shown to be needed.
 - A category, a quotient type or an identity type, anything about univalence, anything about
   coproducts, or a context with more than one hole.
 - The product-context note's class counts (120 against 124, and the others). They are computed
@@ -86,23 +110,39 @@ module imports a calibration. Nothing imports this module.
   `TwoSidedContextEquiv` is.
 - *"Neither is a member"* is a clause of the theorem, so that the docstring's scope is checked.
 - *The theorem is stated on #532's names*; the bridges carry #533's results to them.
+- *`calPairingContext_read` is on the selected pairing*, as (J5) is; it is the ordinary one
+  there. It recovers the two verdicts of #532's fixture, and not its occurrences or guards.
+- *The typing with no atom of a product sort* is the smallest that has an atom of sort `2` and
+  one of sort `1`: the atoms `0 : 2` and `1 : 1`.
 
-**Choice.** `calPairingContext_joined` uses `Classical.choice`, through `ContextEquiv`,
-`PairingExecution` and `SelectedCompositeExecution`, whose definitions depend on it, and through
-the two halves. The two bridges use no axiom.
+**Choice.** Four of the eleven public declarations use `Classical.choice`:
+`calPairingContext_joined`, `calPairingContext_read`, `calNoProductAtom_greatest` and
+`calPairingContext_strict`, through `ContextEquiv`, `PairingExecution`,
+`SelectedCompositeExecution` and `SelectedPairingExecution`, whose definitions depend on it, and
+through the theorems they apply. The five bridges and
+`Fixtures.fixtureJointHittingStrict_holds` use `propext` and `Quot.sound` at most, and
+`calNoProductTyping` no axiom.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing. Calibration,
-proved: `calIdentityLR_eq_calDiagSplit` and `calThreePoints_eq_calTriple` (G1.comp, given S0.*);
-`calPairingContext_joined` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU).
+proved: `calIdentityLR_eq_calDiagSplit`, `calThreePoints_eq_calTriple`,
+`calIdRow_eq_oneStarArrow`, `calPoint_eq_oneStarArrow`, `calDiagGuard_eq_oneStarArrow` and
+`Fixtures.fixtureJointHittingStrict_holds` (G1.comp, given S0.*); `calPairingContext_read`
+(G1.comp, given S0.*, S1.syntax and S1.wire); `calPairingContext_joined`,
+`calNoProductAtom_greatest` and `calPairingContext_strict` (G1.comp, given S0.*, S1.syntax,
+S1.wire and L.hMGU); with the data `calNoProductTyping` (G1.comp).
 
 **Imports.** `CaseTyped.ContextualCongruenceLawsCalibration`, for the rectangle side
-(`calIdentityLR`, `calThreePoints`, `calIdentityLR_threePoints`); through it
-`CaseTyped.ContextualCongruenceProofs` (`exists_selected_perStar`, `keyedJoin_of_selected`) and
+(`calIdentityLR`, `calThreePoints`, `calIdentityLR_threePoints`, `calIdentityLR_sameHitting`,
+`starRelates_calIdentityLR_iff`, `starRelates_calThreePoints_iff`); through it
+`CaseTyped.ContextualCongruenceProofs` (`exists_selected_perStar`, `keyedJoin_of_selected`),
+`CaseTyped.ContextualCongruenceLaws` (`contextEquiv_greatestCongruence`) and
 `CaseTyped.Members` (`rcShaped_of_arrowSequent`, `arrowSequent_of_equivC`).
 `CaseTyped.PerStarPairingCalibration`, for the pairing side (`calDiagSplit`, `calTriple`,
 `calIdRow`, `calPoint`, `calDiagGuard`, `calCtxTyping`, `calPairing_diagonalContext`); through it
-`CaseTyped.ProductPairing` (`pairing_execution_perStarArrow`). Both are calibration modules, and
-this is one: no module imports it.
+`CaseTyped.ProductPairing` (`pairing_execution_perStarArrow`).
+`CaseTyped.PairingContextProofs`, for the general statements (`jointWindowRead_holds`,
+`pairingContextCompleteness_holds`, `PairingContexts.instanceSet_pair_iff`). The first two are
+calibration modules, and this is one: no module imports it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

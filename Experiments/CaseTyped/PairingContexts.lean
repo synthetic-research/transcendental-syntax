@@ -11,8 +11,10 @@ reconstruction in the main library. This module continues the contextual-congrue
 #533) to contexts that also pair with a fixed arrow (`CaseTyped.ProductPairing`, #532). It is a
 statement-first specification, as that track's was: the definitions, and every target and fixture
 as a `def … : Prop`, stated before any proof. The proofs are in `CaseTyped.PairingContextProofs`,
-the fixture's in `CaseTyped.PairingContextCalibration`; each docstring says where its statement is
-proved, once it is.
+the fixture's in `CaseTyped.PairingContextCalibration`; each docstring names its proof. Every
+statement here is proved. The module was written in three parts, each stated before its own
+proofs and none changing the code of the parts before it: the invariant with (J1) to (J7); the
+grammar of one-hole contexts as data; and the completeness of #526 with no atom of sort `1`.
 
 **The question.** #526 characterises the contexts built by selected composition alone: two
 per-star arrows `A → B` are interchangeable in them exactly when they have the same capped hitting
@@ -38,6 +40,12 @@ smallest pattern that is none. This module states that invariant and what is to 
   that the four one-hole formers keep: selected composition with a per-star arrow on the left and
   on the right (#533's `RespectedInsideEquivC`), and the selected pairing with a fixed per-star
   arrow, the hole on the left and on the right.
+- *The grammar, as data*: `PairingContexts.Context κ a b a' b'`, the one-hole contexts that take
+  an arrow at the atoms `(a, b)` to one at `(a', b')`, built from the hole by those four formers,
+  each carrying its typing; `PairingContexts.Context.Sends`, what a context sends an arrow to, a
+  relation, since executions are not functions; and `PairingContextEquiv`, "every result of `F` is
+  `≃_c` to every result of `F′`", in every context of the grammar. **The hole occurs exactly
+  once:** the fixed arrows are constants. Contexts with several holes are not specified.
 
 **The setting, fixed for every statement.**
 - *The domain*: the generated types and the per-star arrows of #503 (`PerStarArrow`), with or
@@ -54,7 +62,7 @@ smallest pattern that is none. This module states that invariant and what is to 
 - *Quantifiers*: every statement about composites or pairings holds for every selected execution
   of each side. Existence is stated apart, under `HMGU`.
 
-**What it states.** None is proved here.
+**What it states.** None is proved here; all are proved in the two modules named above.
 - *Existence, apart* (`selectedPairingsExist`): a selected pairing of per-star arrows exists under
   `HMGU`; every one is a per-star arrow `A → B × C` whose relation pairs the factors' on one
   input.
@@ -78,12 +86,25 @@ smallest pattern that is none. This module states that invariant and what is to 
   and contains every relation inside `≃_c` that they keep; and it refines `SameHitting`.
 - (J7) `jointHittingOfPointCover`: two arrows that cover each other (`PointCover`) have
   `SameJointHitting`.
+- *The grammar*: `pairingContextSoundness`, `SameJointHitting` gives `PairingContextEquiv`, at
+  any depth; `pairingContextCompleteness`, the converse, under `HMGU` with the two atoms;
+  `pairingContextGreatest`, `PairingContextEquiv` is the greatest relation inside `≃_c` that the
+  four formers keep, with no hypothesis, it refines `ContextEquiv`, and on per-star arrows it is
+  `SameJointHitting`.
+- *With no atom of sort `1`*: `hittingSeparationClosedEndpoints`, two per-star arrows `A → B`
+  without `SameHitting` are separated by a two-sided context by composition that starts at `A`
+  and ends at `B`; `contextEquivIffSameHittingClosedEndpoints`, so #526's iff holds under `HMGU`
+  alone.
 
 **Where `HMGU` and the atoms enter the statements.** `HMGU` is a hypothesis of existence only: of
-`selectedPairingsExist`'s first clause, of the existence clauses of (J5), and of (J6)'s greatest
-clause, which needs the separating composites to exist. (J1), (J2), (J3), (J4) and (J7) are stated
-with no `HMGU`: the hand argument for (J3) and (J4) pulls a window back through a star, and this
-specification does not grant it a most general unifier of two typed patterns. An atom of sort `1`
+`selectedPairingsExist`'s first clause, of the existence clauses of (J5), of (J6)'s greatest
+clause and of `pairingContextCompleteness`, which need the separating composites to exist, and of
+the direction from the contexts to the invariant in the two statements with no atom of sort `1`.
+(J1), (J2), (J3), (J4), (J7) and `pairingContextSoundness` are stated with no `HMGU`: the hand
+argument for (J3) and (J4) pulls a window back through a star, and this specification does not
+grant it a most general unifier of two typed patterns. They are proved with none: the proofs read
+the pull-back two pairs at a time through anti-unifiers (#526's T1), and never show it to be one
+typed pattern's instances. An atom of sort `1`
 and an atom of the product sort `B × A` are hypotheses of (J5) and of (J6)'s greatest clause: the
 separating context starts and ends at `1`, and its pairing lands at `B × A`.
 
@@ -91,7 +112,12 @@ separating context starts and ends at `1`, and its pairing lands at `B × A`.
 - The brief of this step (porter C2, wave 6 of #58's C3 programme), item 2, which fixes the
   invariant's wording ("for every typed pattern W of the product sort A × B, under its own sort
   context, some star of F relates a pair that is an instance of W iff some star of F′ does, and
-  two distinct stars of F do iff two distinct stars of F′ do") and the targets (J1) to (J7).
+  two distinct stars of F do iff two distinct stars of F′ do") and the targets (J1) to (J7); item
+  3, for the grammar ("contexts with one hole, built from the hole by selected composition with a
+  per-star arrow on either side and by pairing with a fixed per-star arrow on either side; what it
+  is for a context to send an arrow to a constellation, as a relation, since executions are not
+  functions; and the equivalence 'every result of F is ≃_c to every result of F′'. Then: it is
+  the relation of (J6)"); and item 4, for the atom of sort `1`.
 - The review of #532 (review 6165622414), item 7: "General next target: typed joint-pattern
   hitting at A×B, pullback of a window through a fixed per-star context via scoped unification
   (including typing, empty/no-solution and singleton sorts), capped sum transport, and
@@ -104,7 +130,8 @@ separating context starts and ends at `1`, and its pairing lands at `B × A`.
   but pairing congruence itself needs its own proof"; item 8: "investigate joint-pattern transport
   and completeness separately. Keep selected pairing closure over empty factors and bracketings
   explicit"; item 10: "general joint-pattern invariant (typed pullbacks through selected
-  composition/pairing, arbitrary windows and empty cases, actual keys)".
+  composition/pairing, arbitrary windows and empty cases, actual keys); test if the unit-atom
+  premise can be removed using arbitrary closed endpoints and three distinct verdicts".
 - The product-context note, #58 record 7357204609, "The invariant, and why", ll. 36–43: "A star
   A → B is one pattern of sort A × B, and a family is a multiset of them … Counts transport … Each
   count is read by one context: the one above, with z as the guard"; and ll. 25–34, "A smallest
@@ -121,7 +148,14 @@ separating context starts and ends at `1`, and its pairing lands at `B × A`.
   `pairing_congr`), and the invariant's new content is on ill-split arrows only.
 - A category, a quotient type or an identity type, or anything about univalence: this states one
   relation between raw per-star arrows and what four operations do to it.
-- A context with more than one hole: each former has one hole, and a fixed arrow beside it.
+- A context with more than one hole: each former has one hole, and a fixed arrow beside it, and
+  the grammar's contexts have exactly one. The pairing of an arrow with itself is no context here.
+- That the atom of the product sort can be dropped from (J5) and (J6): it cannot
+  (`calNoProductAtom_greatest`, in `CaseTyped.PairingContextCalibration`). Whether their atom of
+  sort `1` can is not stated; for the contexts by composition it can
+  (`contextEquivIffSameHittingClosedEndpoints`).
+- That the pole tells the empty constellation from an R_c-shaped arrow with a star outside
+  `1 → 1`: the statements with closed endpoints are arranged not to need it.
 - Anything about coproducts, at other sort signatures, or at R00 sites.
 - A new pole or observation. `P_sh`, `≃_c`, Gate 0, `SelectedCompositeExecution`,
   `PairingExecution`, `SelectedPairingExecution`, `ContextEquiv`, `SameHitting` and every existing
@@ -155,25 +189,42 @@ separating context starts and ends at `1`, and its pairing lands at `B × A`.
   module: the two tables are `calIdentityLR` and `calThreePoints`
   (`CaseTyped.ContextualCongruenceLawsCalibration`), which are `calDiagSplit` and `calTriple`
   (`CaseTyped.PerStarPairingCalibration`).
+- *The grammar is an indexed family*, `Context κ a b a' b'`, whose formers carry their typing as
+  arguments: the sorts of their atoms and the per-star typing of their fixed arrow. A context is
+  written from the hole outwards: the outermost former is applied last. `Sends` is defined by
+  recursion on the context, with `E = F` at the hole.
+- *`PairingContextEquiv`* has no clause for `≃_c` apart: the hole is a context.
+- *The statements with no atom of sort `1`* are about the contexts by composition, #526's, and
+  their contexts stand at the two arrows' own atoms, `(a, a)` and `(b, b)`.
 
 **Choice.** `SelectedCompositeExecution` and `SelectedPairingExecution` depend on
 `Classical.choice` in the library, so every definition and statement here that mentions a selected
-composite or pairing does: `PairingContexts.RespectedByFormers`, `selectedPairingsExist`,
-`jointHittingSelected`, `jointHittingPairing`, `jointWindowRead`, `jointHittingSeparation` and
-`jointHittingGreatest`. `StarHitsJointWindow`, `JointWindowHit`, `JointWindowHitTwice`,
-`SameJointHitting`, `PairingContexts.PerStarSameJointHitting`, `jointHittingRefinesRectangles`,
-`jointHittingEquivC`, `jointHittingOfPointCover` and the fixture's statement depend on `propext`
-and `Quot.sound` at most.
+composite or pairing does, fourteen of the 29 declarations: `PairingContexts.RespectedByFormers`,
+`PairingContexts.Context.Sends`, `PairingContextEquiv`, `selectedPairingsExist`,
+`jointHittingSelected`, `jointHittingPairing`, `jointWindowRead`, `jointHittingSeparation`,
+`jointHittingGreatest`, `pairingContextSoundness`, `pairingContextCompleteness`,
+`pairingContextGreatest`, `hittingSeparationClosedEndpoints` and
+`contextEquivIffSameHittingClosedEndpoints`. `StarHitsJointWindow`, `JointWindowHit`,
+`JointWindowHitTwice`, `SameJointHitting`, `PairingContexts.PerStarSameJointHitting`,
+`PairingContexts.Context` with its five constructors, `jointHittingRefinesRectangles`,
+`jointHittingEquivC`,
+`jointHittingOfPointCover` and the fixture's statement depend on `propext` and `Quot.sound` at
+most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: the invariant's four
-definitions (S0.sequent) and the bundle's two relations (S0.interface). Generated here, each
-stated here and to be proved in `CaseTyped.PairingContextProofs`, none a target row, since in the
-base scope target rows stand only in `CaseTyped.Targets`: `jointHittingRefinesRectangles` and
-`jointHittingOfPointCover` (G1.comp, given S0.*); `jointHittingEquivC` (G1.eqc, given S0.*);
-`jointHittingSelected` (G1.comp, given S0.* and S1.wire); `jointHittingPairing` (G1.comp, given
-S0.*, S1.syntax and S1.wire); `selectedPairingsExist`, `jointWindowRead`,
-`jointHittingSeparation` and `jointHittingGreatest` (G1.comp, given S0.*, S1.syntax, S1.wire and
-L.hMGU). Calibration: `Fixtures.fixtureJointHittingStrict` (G1.comp, given S0.*).
+definitions (S0.sequent); the bundle's two relations, the grammar `PairingContexts.Context` with
+its constructors, `PairingContexts.Context.Sends` and `PairingContextEquiv` (S0.interface).
+Generated here, each stated here and proved in `CaseTyped.PairingContextProofs`, none a target
+row, since in the base scope target rows stand only in `CaseTyped.Targets`:
+`jointHittingRefinesRectangles` and `jointHittingOfPointCover` (G1.comp, given S0.*);
+`jointHittingEquivC` (G1.eqc, given S0.*); `jointHittingSelected` (G1.comp, given S0.* and
+S1.wire); `jointHittingPairing` and `pairingContextSoundness` (G1.comp, given S0.*, S1.syntax and
+S1.wire); `selectedPairingsExist`, `jointWindowRead`, `jointHittingSeparation`,
+`jointHittingGreatest`, `pairingContextCompleteness` and `pairingContextGreatest` (G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU); `hittingSeparationClosedEndpoints` and
+`contextEquivIffSameHittingClosedEndpoints` (G1.comp, given S0.*, S1.wire and L.hMGU).
+Calibration: `Fixtures.fixtureJointHittingStrict` (G1.comp, given S0.*), proved in
+`CaseTyped.PairingContextCalibration`.
 
 **Imports.** `CaseTyped.ContextualCongruenceLaws`, for `RespectedInsideEquivC`; through it
 `CaseTyped.ContextualCongruenceProofs` (`PointCover`), `CaseTyped.ContextualCongruence`
@@ -281,8 +332,9 @@ end PairingContexts
 
 /-! ## Existence, stated apart -/
 
-/-- **Selected pairings of per-star arrows exist, and are per-star arrows** (generated, to be
-proved in `CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+/-- **Selected pairings of per-star arrows exist, and are per-star arrows** (generated, proved in
+`CaseTyped.PairingContextProofs`: `selectedPairingsExist_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and
 L.hMGU; the brief of this step: "Existence apart, under HMGU"; the review of #533, item 8: "Keep
 selected pairing closure over empty factors … explicit"): for per-star arrows `F : A → B`, at the
 atoms `a` and `b`, and `G : A → C`, at `a` and `c`, between generated types, with or without a
@@ -311,8 +363,9 @@ def selectedPairingsExist : Prop :=
 
 /-! ## The targets, stated -/
 
-/-- **(J1) The invariant refines the rectangle invariant** (generated, to be proved in
-`CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*; the brief of this step, (J1):
+/-- **(J1) The invariant refines the rectangle invariant** (generated, proved in
+`CaseTyped.PairingContextProofs`: `jointHittingRefinesRectangles_holds`; ledger G1.comp, given
+S0.*; the brief of this step, (J1):
 "SameJointHitting → SameHitting"): two constellations with the same capped hitting function on
 joint patterns have the same capped hitting function on rectangles. A rectangle of two typed
 patterns, each under its own context, is the joint pattern of their pair once their variables are
@@ -322,8 +375,9 @@ def jointHittingRefinesRectangles : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (F F' : RawConstellation signature), SameJointHitting κ a b F F' → SameHitting κ a b F F'
 
-/-- **(J2) The invariant decides the pole** (generated, to be proved in
-`CaseTyped.PairingContextProofs`; ledger G1.eqc, given S0.*; the brief of this step, (J2): "two
+/-- **(J2) The invariant decides the pole** (generated, proved in
+`CaseTyped.PairingContextProofs`: `jointHittingEquivC_holds`; ledger G1.eqc, given S0.*; the
+brief of this step, (J2): "two
 per-star arrows with SameJointHitting are ≃_c"): two per-star arrows `A → B` between generated
 types, with or without a star, that have the same capped hitting function on joint patterns are
 `≃_c` at `⊢ A^⊥, B`. By hand: whether a star relates a closed pair, and whether two distinct stars
@@ -335,8 +389,9 @@ def jointHittingEquivC : Prop :=
     ∀ F F', PerStarArrow κ a b F → PerStarArrow κ a b F' → SameJointHitting κ a b F F' →
       EquivC (arrowLocation κ a b) F F'
 
-/-- **(J3) Selected composition keeps the invariant, on each side** (generated, to be proved in
-`CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.* and S1.wire; the brief of this step,
+/-- **(J3) Selected composition keeps the invariant, on each side** (generated, proved in
+`CaseTyped.PairingContextProofs`: `jointHittingSelected_holds`; ledger G1.comp, given S0.* and
+S1.wire; the brief of this step,
 (J3): "Selected composition keeps it, on each side, for every execution"): for per-star arrows
 `F` and `F'` from `A` to `B`, generated types, with the same capped hitting function on joint
 patterns,
@@ -345,11 +400,12 @@ patterns,
 - for every per-star `h : B → C`, every selected composite of `F` then `h` and every one of `F'`
   then `h` have it, at `A × C`.
 
-For every selected execution of each side. Stated with no `HMGU`: by hand, the stars of a
-composite inside a joint pattern are counted through the pattern pulled back along each star of
-the context, and the statement does not grant that pull-back a most general unifier. The
-composites are per-star arrows (`keyedJoin_of_selected`), so the statement applies to them
-again. -/
+For every selected execution of each side. Stated with no `HMGU`, and proved with none: the stars
+of a composite inside a joint pattern are counted through the pattern pulled back along each star
+of the context; the proof does not show that pull-back to be one typed pattern's instances, which
+would take a most general unifier of two typed patterns, and reads it two pairs at a time through
+anti-unifiers. The composites are per-star arrows (`keyedJoin_of_selected`), so the statement
+applies to them again. -/
 def jointHittingSelected : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
@@ -361,8 +417,9 @@ def jointHittingSelected : Prop :=
         κ c = some C → PerStarArrow κ b c h → SelectedCompositeExecution b F h E →
         SelectedCompositeExecution b F' h E' → SameJointHitting κ a c E E'
 
-/-- **(J4) Pairing with a fixed per-star arrow keeps the invariant, on each side** (generated, to
-be proved in `CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.syntax and S1.wire;
+/-- **(J4) Pairing with a fixed per-star arrow keeps the invariant, on each side** (generated,
+proved in `CaseTyped.PairingContextProofs`: `jointHittingPairing_holds`; ledger G1.comp, given
+S0.*, S1.syntax and S1.wire;
 the brief of this step, (J4): "Pairing with a fixed per-star arrow keeps it, on each side, for
 every execution. Use #532's SelectedPairingExecution, so that an empty factor is covered"): for
 per-star arrows `F` and `F'` from `A` to `B`, at the atoms `a` and `b`, with the same capped
@@ -375,8 +432,8 @@ generated types, with or without stars,
   it, at `A × (C × B)`.
 
 For every selected execution of each side; with a factor that has no star the selected pairing is
-the empty constellation (`selectedPairingExecution_eq_empty`). Stated with no `HMGU`, as (J3) is.
-The pairings are per-star arrows (`selectedPairingsExist`). -/
+the empty constellation (`selectedPairingExecution_eq_empty`). Stated with no `HMGU`, and proved
+with none, as (J3) is. The pairings are per-star arrows (`selectedPairingsExist`). -/
 def jointHittingPairing : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b c d : Nat)
     (A B C : CaseSort genSignature.Base), κ a = some A → κ b = some B → κ c = some C →
@@ -387,8 +444,9 @@ def jointHittingPairing : Prop :=
       (κ d = some (.prod C B) → ∀ P P', SelectedPairingExecution a G F P →
         SelectedPairingExecution a G F' P' → SameJointHitting κ a d P P')
 
-/-- **(J5) The context that reads the count at a joint pattern** (generated, to be proved in
-`CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the
+/-- **(J5) The context that reads the count at a joint pattern** (generated, proved in
+`CaseTyped.PairingContextProofs`: `jointWindowRead_holds`; ledger G1.comp, given S0.*, S1.syntax,
+S1.wire and L.hMGU; the
 brief of this step, (J5): "pair each with the identity, put the one-star arrow whose guard is W
 (read at B × A …) and whose output is ⋆ behind, and the generic point in front. For every
 execution the composite has as many stars as F has stars hitting W: none, one, or several … This
@@ -435,8 +493,9 @@ def jointWindowRead : Prop :=
         SelectedCompositeExecution a (oneStarArrow unitTerm X) P₁ Q₁ ∧
         SelectedCompositeExecution d Q₁ (oneStarArrow (pairTerm Q P) unitTerm) E)
 
-/-- **(J5) Completeness: arrows that differ at a joint pattern are separated** (generated, to be
-proved in `CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+/-- **(J5) Completeness: arrows that differ at a joint pattern are separated** (generated, proved
+in `CaseTyped.PairingContextProofs`: `jointHittingSeparation_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and
 L.hMGU; the brief of this step, (J5): "Completeness, with the context exhibited … The three
 verdicts are pairwise not ≃_c. Existence apart, under HMGU"): for per-star arrows `F` and `F'`
 from `A` to `B`, generated types, at the atoms `a` and `b`, an atom `u` of sort `1` and an atom
@@ -489,8 +548,9 @@ def jointHittingSeparation : Prop :=
             SelectedCompositeExecution d Q₁' (oneStarArrow (pairTerm Q P) unitTerm) E'))
 
 /-- **(J6) The bundle: the capped hitting function on joint patterns is the greatest relation
-inside `≃_c` that selected composition and pairing with a fixed arrow keep** (generated, to be
-proved in `CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+inside `≃_c` that selected composition and pairing with a fixed arrow keep** (generated, proved
+in `CaseTyped.PairingContextProofs`: `jointHittingGreatest_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and
 L.hMGU; the brief of this step, (J6): "The bundle, as #533's contextEquiv_greatestCongruence is:
 on typed per-star arrows, SameJointHitting lies inside ≃_c, selected composition and pairing with
 a fixed arrow keep it on each side, and every relation inside ≃_c that those four operations keep
@@ -536,8 +596,9 @@ def jointHittingGreatest : Prop :=
     ∀ (a b : Nat) (F F' : RawConstellation signature), SameJointHitting κ a b F F' →
       SameHitting κ a b F F'
 
-/-- **(J7) Mutual point cover is sufficient** (generated, to be proved in
-`CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*; the brief of this step, (J7): "two
+/-- **(J7) Mutual point cover is sufficient** (generated, proved in
+`CaseTyped.PairingContextProofs`: `jointHittingOfPointCover_holds`; ledger G1.comp, given S0.*;
+the brief of this step, (J7): "two
 arrows that cover each other have SameJointHitting"; the review of #533, item 2: "mutual
 PointCover preserves one/two hits for ANY window of pairs, not just rectangles"): two
 constellations each of which covers the other (`PointCover`) have the same capped hitting function
@@ -555,7 +616,8 @@ def jointHittingOfPointCover : Prop :=
 namespace Fixtures
 
 /-- **Fixture: the pair of the product-context note has one hitting function on rectangles and
-two on joint patterns** (calibration, to be proved in `CaseTyped.PairingContextCalibration`;
+two on joint patterns** (calibration, proved in `CaseTyped.PairingContextCalibration`:
+`Fixtures.fixtureJointHittingStrict_holds`;
 ledger G1.comp, given S0.*; the brief of this step, (J1): "F, F′ of item 1 have SameHitting and
 not SameJointHitting, at the diagonal"; the product-context note, #58 record 7357204609, l. 34:
 "The context reads the diagonal of 2 × 2: one star of F meets it, and two stars of F′ do"): at
@@ -687,7 +749,8 @@ def PairingContextEquiv (κ : Nat → Option (CaseSort genSignature.Base)) (a b 
     C.Sends F E → C.Sends F' E' → EquivC (arrowLocation κ a' b') E E'
 
 /-- **Soundness: the capped hitting function on joint patterns gives equivalence in every
-one-hole context with pairing** (generated, to be proved in `CaseTyped.PairingContextProofs`;
+one-hole context with pairing** (generated, proved in `CaseTyped.PairingContextProofs`:
+`pairingContextSoundness_holds`;
 ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief of this step, item 3: "Then: it is
 the relation of (J6)"): two per-star arrows `A → B` between generated types, with or without a
 star, that have the same capped hitting function on joint patterns are equivalent in every
@@ -701,7 +764,8 @@ def pairingContextSoundness : Prop :=
       PairingContextEquiv κ a b F F'
 
 /-- **Completeness: equivalence in every one-hole context with pairing gives the capped hitting
-function on joint patterns** (generated, to be proved in `CaseTyped.PairingContextProofs`; ledger
+function on joint patterns** (generated, proved in `CaseTyped.PairingContextProofs`:
+`pairingContextCompleteness_holds`; ledger
 G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU): with principal unifiers, an atom `u` of sort
 `1` and an atom `d` of sort `B × A`, two per-star arrows `A → B` between generated types that
 are equivalent in every context of the grammar have the same capped hitting function on joint
@@ -715,8 +779,9 @@ def pairingContextCompleteness : Prop :=
       PairingContextEquiv κ a b F F' → SameJointHitting κ a b F F'
 
 /-- **The equivalence in one-hole contexts with pairing is the greatest relation inside `≃_c`
-that the four formers keep, and it is the relation of (J6)** (generated, to be proved in
-`CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the
+that the four formers keep, and it is the relation of (J6)** (generated, proved in
+`CaseTyped.PairingContextProofs`: `pairingContextGreatest_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU; the
 brief of this step, item 3: "Then: it is the relation of (J6)"; the review of #533, item 8:
 "define the expanded one-hole context relation and prove strict refinement"): for one assignment
 `κ`, four clauses, each with the hypotheses it takes and no other.
@@ -758,7 +823,8 @@ endpoints at any sort do as well. By hand they do, with two contexts instead of 
 statements below say so for the contexts by composition. -/
 
 /-- **Separation by the hitting function, with closed endpoints at the arrow's own sorts**
-(generated, to be proved in `CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.wire
+(generated, proved in `CaseTyped.PairingContextProofs`:
+`hittingSeparationClosedEndpoints_holds`; ledger G1.comp, given S0.*, S1.wire
 and L.hMGU; the review of #533, item 10: "test if the unit-atom premise can be removed using
 arbitrary closed endpoints and three distinct verdicts"; the brief of this step, item 4): for
 per-star arrows `F` and `F'` from `A` to `B`, generated types, at the atoms `a` and `b`, that do
@@ -790,7 +856,8 @@ def hittingSeparationClosedEndpoints : Prop :=
           SelectedCompositeExecution b E₁' h E')
 
 /-- **On all per-star arrows, context equivalence is the same capped hitting function, with no
-atom of sort `1`** (generated, to be proved in `CaseTyped.PairingContextProofs`; ledger G1.comp,
+atom of sort `1`** (generated, proved in `CaseTyped.PairingContextProofs`:
+`contextEquivIffSameHittingClosedEndpoints_holds`; ledger G1.comp,
 given S0.*, S1.wire and L.hMGU; the review of #533, item 10; the brief of this step, item 4:
 "For #526's iff … a statement, or a fixture that shows the premise is needed"): with principal
 unifiers, two per-star arrows `A → B` between generated types, with or without a star, are

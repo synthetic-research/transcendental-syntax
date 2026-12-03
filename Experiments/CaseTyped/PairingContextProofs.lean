@@ -2,9 +2,165 @@ import Experiments.CaseTyped.PairingContexts
 import Experiments.CaseTyped.ArrowCategory
 
 /-!
-# R_c⁺: contexts with pairing, proofs
+# R_c⁺: contexts with pairing, and the capped hitting function on joint patterns, proofs
 
-(Header to be completed with the module's last proof.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves the statements of
+`CaseTyped.PairingContexts`: what the contexts built by selected composition and by the selected
+pairing with a fixed arrow respect of per-star arrows between generated types, when the
+observation is `≃_c` alone. It proves all of them but the fixture, which is proved in
+`CaseTyped.PairingContextCalibration`. No statement of that module is changed here. Every helper
+is in the namespace `PairingContexts`.
+
+**What it proves.**
+- *(J1), the invariant refines the rectangle invariant* (`jointHittingRefinesRectangles_holds`): a
+  rectangle of two typed patterns is a joint pattern, its variables renamed apart
+  (`PairingContexts.exists_jointPattern_of_rectangle`).
+- *(J7), mutual point cover is sufficient* (`jointHittingOfPointCover_holds`): two arrows that
+  cover each other hit every window alike (`PairingContexts.sameHitsAt_of_pointCover`).
+- *(J2), the invariant decides the pole* (`jointHittingEquivC_holds`): the windows of pairs and of
+  inputs, which decide the pole's verdict (`equivC_of_sameHitsAt_points`), are windows of joint
+  patterns.
+- *(J3), selected composition keeps the invariant* (`jointHittingSelected_holds`), **with no
+  `HMGU`**. See "the crux" below.
+- *Existence, apart* (`selectedPairingsExist_holds`), and the selected pairing as a keyed pairing
+  in one assignment (`PairingContexts.KeyedPairing`, `PairingContexts.keyedPairing_of_selected`):
+  each star of a pairing is keyed by a pair of stars that share an input, each pair once, with
+  the paired relation, whether or not the factors have a star.
+- *(J4), pairing with a fixed per-star arrow keeps the invariant*, the hole on either side
+  (`jointHittingPairing_holds`), **with no `HMGU`**: the counting step for a pairing
+  (`PairingContexts.sameHitsAt_keyedPairing_fst`, `PairingContexts.sameHitsAt_keyedPairing_snd`,
+  from `PairingContexts.capped_of_keyed`, capped counts through a keyed correspondence, stated
+  once with no constellation), and the pull-backs along a star of the fixed factor.
+- *(J5), the context that reads the count* (`jointWindowRead_holds`,
+  `jointHittingSeparation_holds`, from `PairingContexts.hits_pairingContext`): between the generic
+  point and the guard `pair(Q, P)`, the stars of every result of the pairing of `F` with the
+  identity are keyed one to one by the stars of `F` that hit `pair(P, Q)`; a per-star arrow
+  `1 → 1` is the empty constellation, a member, or ill-split, and the pole tells the three apart
+  (`unit_arrow_cases`, `sameHitsAt_unit_of_equivC`). Existence under `HMGU`
+  (`PairingContexts.exists_pairingContext`).
+- *(J6), the bundle* (`jointHittingGreatest_holds`): seven clauses, of which only the greatest
+  one takes a hypothesis: `HMGU`, an atom of sort `1` and an atom of sort `B × A`.
+- *The grammar* (`pairingContextSoundness_holds`, `pairingContextCompleteness_holds`,
+  `pairingContextGreatest_holds`): the invariant is carried through every one-hole context, by
+  induction (`PairingContexts.Context.sameJointHitting_of_sends`); (J5)'s reading context is a
+  context of depth three; and the equivalence in every context is kept by the four formers and
+  contains every relation that they keep, with no hypothesis, a context plugged into a context
+  being one (`PairingContexts.Context.comp`, `PairingContexts.Context.sends_comp`,
+  `PairingContexts.Context.respected_of_sends`).
+- *With no atom of sort `1`* (`hittingSeparationClosedEndpoints_holds`,
+  `contextEquivIffSameHittingClosedEndpoints_holds`): #526's completeness with closed endpoints
+  at the two arrows' own sorts. Every star of a composite between `[+i(c), −o(P)]` and
+  `[+i(Q), −o(c')]` relates `c` to `c'` only (`PairingContexts.hits_closedEndpoints`), so the
+  composite is empty, R_c-shaped with one star, or ill-split
+  (`PairingContexts.pointed_arrow_cases`). The pole tells "ill-split" from the other two at any
+  generated types (`PairingContexts.hitTwice_iff_of_equivC_pointed`); with the point twice,
+  "one" becomes ill-split, and "none" against "one" is read too
+  (`PairingContexts.hitOnce_iff_of_equivC_doubled`).
+
+**The crux: a window pulled back through a star.** The counting step carries hitting alike
+through a keyed join or a keyed pairing window by window, so (J3) and (J4) need the two arrows to
+hit alike the pull-back of a joint pattern's window along a star of the context. That pull-back
+is the set of common instances of two typed patterns, projected. The brief expected this to need
+a most general unifier of two typed patterns, so that the pull-back is one typed pattern's
+instances, and so `HMGU`. **No unifier is used, and no `HMGU`.** What is proved instead:
+- any two pairs of the pull-back lie in a typed joint pattern inside it
+  (`PairingContexts.IsJointUnionWindow`; `PairingContexts.isJointUnionWindow_transportLeft`,
+  `_transportRight`, `_pairTransportSnd`, `_pairTransportFst`): the pattern is made of the
+  anti-unifiers of the two pairs' components, typed under one context with the anti-unifier of
+  their witnesses (`PairingContexts.exists_antiUnifier_triple`, from #526's T1), and its
+  instances are inside each of the two patterns by minimality
+  (`PairingContexts.instanceSet_of_antiUnify`, T1's minimality under any context that types the
+  anti-unifier);
+- the capped hitting function on joint patterns decides hitting alike at every such window,
+  "some star" being witnessed by one pair and "two distinct stars" by two
+  (`PairingContexts.sameHitsAt_of_sameJointHitting`).
+The invariant is not weakened: on per-star arrows, `SameJointHitting` is hitting alike every
+window of that class (`PairingContexts.sameJointHitting_iff_jointUnionWindows`). The cap at two
+is what makes two pairs enough; an exact count would need the unifier. That the pull-back *is*
+one typed pattern's window, where it has a pair, is not proved here.
+
+**Source contract.** The statements are `CaseTyped.PairingContexts`'s, from the brief of this
+step (porter C2, wave 6 of #58's C3 programme); its source contract is theirs. The shape of the
+proofs of (J3) to (J5) follows the brief's "How the hand argument goes" (the counting step at an
+arbitrary window; the pulled-back window; reading a count), with the one difference recorded
+under "the crux". The library facts used are named in each docstring: #526's keyed join, counting
+step and T1 (`CaseTyped.ContextualCongruenceProofs`), #533's `RespectedInsideEquivC`
+(`CaseTyped.ContextualCongruenceLaws`), and #532's keyed correspondence of the pairing and its
+selected form (`CaseTyped.ProductPairing`).
+
+**What is not claimed.**
+- Anything beyond the statements proved. No identity type, quotient type or category, nothing
+  about univalence or about coproducts, no context with more than one hole, no new pole and no
+  class count. The equality proved between results is `≃_c`; between their stars, a
+  correspondence of keys.
+- Anything about the case-defined arrows, on which pairing respects `≃_c` (#519).
+- That the pull-back of a joint pattern's window along a star is one typed pattern's window, or
+  any sorted most general unifier.
+- That the atom of sort `1` can be dropped from (J5), (J6) or the grammar's completeness. It can
+  from #526's iff (`contextEquivIffSameHittingClosedEndpoints_holds`); the same two contexts
+  would be tried there, and that is not done.
+- That the pole tells the empty constellation from an R_c-shaped arrow with a star at general
+  types: the closed-endpoint proofs avoid it.
+- The product-context note's class counts: they are computed in a bounded abstract model, and
+  are not checked here.
+
+**Choices made here.**
+- *The typing of a pairing in one assignment* is by conversion: the library's lemmas are applied
+  at the fixed typings `arrowTyping` of the three pairs of sorts, a location reading its
+  assignment at its two atoms only (`arrowLocation_arrowTyping`), and a pairing's cuts not
+  reading their atom.
+- *The window class* is stated by existence of a joint pattern through two pairs, rather than by
+  the anti-unifier itself, so that the window of a joint pattern belongs to it by definition.
+- *The counting step for a pairing* is derived from one abstract lemma on keyed correspondences;
+  #526's lemmas for keyed joins are used as they are, their module not being edited.
+- *(J2)* is proved through the windows of pairs and of inputs; it also follows from (J1) and T6.
+- *The closed endpoints* are the generated types' values `genValue`.
+
+**Choice.** Twenty-six of the 79 public declarations use `Classical.choice`, through
+`SelectedCompositeExecution` and `SelectedPairingExecution`, whose definitions depend on it,
+through #526's keyed join and its pole lemmas, or by a classical case distinction (whether a
+factor has a star; which window two arrows differ at): the twelve `_holds` theorems other than
+(J1)'s and (J7)'s; `PairingContexts.keyedPairing_of_selected`,
+`PairingContexts.hits_pairingContext`, `PairingContexts.exists_pairingContext`,
+`PairingContexts.hits_closedEndpoints`, `PairingContexts.hitTwice_iff_of_equivC_pointed` and
+`PairingContexts.hitOnce_iff_of_equivC_doubled`; and the eight lemmas on what a context sends an
+arrow to (`PairingContexts.Context.sends_hole`, `.sends_compLeft`, `.sends_compRight`,
+`.sends_pairLeft`, `.sends_pairRight`, `.sends_comp`, `.respected_of_sends`,
+`.sameJointHitting_of_sends`). The other 53 use `propext` and `Quot.sound` at most, or no axiom:
+(J1) and (J7), the windows of joint patterns, the whole of "the crux" (the window class, the
+anti-unifiers and the four pull-backs), the capped counts and the counting step for a pairing.
+
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
+`jointHittingRefinesRectangles_holds` and `jointHittingOfPointCover_holds` (G1.comp, given S0.*);
+`jointHittingEquivC_holds`, `PairingContexts.hitTwice_iff_of_equivC_pointed` and
+`PairingContexts.hitOnce_iff_of_equivC_doubled` (G1.eqc, given S0.*);
+`jointHittingSelected_holds` and `PairingContexts.hits_closedEndpoints` (G1.comp, given S0.* and
+S1.wire); `jointHittingPairing_holds`, `pairingContextSoundness_holds`,
+`PairingContexts.keyedPairing_of_selected`, `PairingContexts.hits_pairingContext` and
+`PairingContexts.Context.sameJointHitting_of_sends` (G1.comp, given S0.*, S1.syntax and
+S1.wire); `selectedPairingsExist_holds`, `jointWindowRead_holds`,
+`jointHittingSeparation_holds`, `jointHittingGreatest_holds`,
+`pairingContextCompleteness_holds`, `pairingContextGreatest_holds` and
+`PairingContexts.exists_pairingContext` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
+`hittingSeparationClosedEndpoints_holds` and `contextEquivIffSameHittingClosedEndpoints_holds`
+(G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved, all in the namespace
+`PairingContexts`: the windows of joint patterns, covering at any window, the stars' relations
+of the contexts' one-star arrows and the arrows read at a fixed typing (S0.sequent); the
+instances of pairs, the window class with its pull-backs and the anti-unifiers (S0.pres;
+`genericPairCtx` and `inT_genericPair` S0.sorts); the capped counts, `KeyedPairing` and the
+counting step for a pairing (S0.exec); what a context sends an arrow to, `Context.comp` and the
+induction for a relation that the formers keep (S0.interface).
+
+**Imports.** `CaseTyped.PairingContexts`, for the statements; through it
+`CaseTyped.ContextualCongruenceLaws` and `CaseTyped.ContextualCongruenceProofs` (the keyed join,
+the counting step, T1, the one-star arrows, `unit_arrow_cases`, T6),
+`CaseTyped.ProductPairing` (`pairing_keys_perStar`, `pairing_execution_perStarArrow`,
+`selectedPairingExecution_iff`, `selectedPairingExecution_eq_empty`,
+`exists_selectedPairingExecution`), `CaseTyped.Exactness` (`genericCtx`,
+`instanceSet_genericPoint_iff`, `isValue_pair_inv`) and `CaseTyped.CoPoints` (`genValue`).
+`CaseTyped.ArrowCategory`, for `arrowLocation_arrowTyping`. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
