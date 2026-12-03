@@ -159,6 +159,9 @@ import Experiments.CaseTyped.SelectorProofs
 import Experiments.CaseTyped.CentralRestriction
 import Experiments.CaseTyped.CentralRestrictionProofs
 import Experiments.CaseTyped.SelectorCalibration
+import Experiments.CaseTyped.CentralTables
+import Experiments.CaseTyped.CentralTableProofs
+import Experiments.CaseTyped.CentralTableCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
