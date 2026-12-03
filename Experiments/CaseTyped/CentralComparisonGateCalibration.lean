@@ -393,6 +393,34 @@ theorem sliceAt_of {T : Tables} {onArrows onCells : List Int} (hv : validate T =
   obtain ⟨hNU, hFN, -, hED, -⟩ := centralComparison_equivalence_holds ⟨T', hwf⟩ hm hG hA
   exact ⟨(hNU _).mp hlaws, hFN _, hED _ hr⟩
 
+set_option Elab.async false
+
+section Slices
+
+open CentralFixtures
+
+/-- **The slice at `translation 3`** (calibration; ledger L.encoding; #552's base 2-action that
+is not trivial): `β` the indicator of the arrow `0 → 1`, `λ` that of `s`. Computed by the
+kernel. -/
+theorem sliceTranslation : SliceAt (translation 3) [0, 1, 0, 0, 0, 0, 0, 0, 0] [0, 1, 0] :=
+  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
+
+/-- **The slice at `symmetric 3`** (calibration; ledger L.encoding; #552's base composite whose
+order matters): `β` and `λ` the indicators of the arrow and the 1-cell `1`. Computed by the
+kernel. -/
+theorem sliceSymmetric : SliceAt (symmetric 3) [0, 1, 0, 0] [0, 1, 0, 0, 0, 0] :=
+  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
+
+/-- **The slice at `semidirect 3`** (calibration; ledger L.encoding; #552's horizontal composite
+whose order matters): `β` and `λ` the indicators of `1`. Computed by the kernel. -/
+theorem sliceSemidirect : SliceAt (semidirect 3) [0, 1, 0] [0, 1] :=
+  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
+
+end Slices
+
 end CentralComparisonGate
 
 namespace CentralComparison
@@ -413,30 +441,6 @@ theorem fixtureSplittingThree_holds : fixtureSplittingThree :=
       (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
       (by decide +kernel),
     rfl⟩
-
-set_option Elab.async false
-
-/-- **The slice at `translation 3`** (calibration; ledger L.encoding; #552's base 2-action that
-is not trivial): `β` the indicator of the arrow `0 → 1`, `λ` that of `s`. Computed by the
-kernel. -/
-theorem CentralComparisonGate.sliceTranslation :
-    SliceAt (translation 3) [0, 1, 0, 0, 0, 0, 0, 0, 0] [0, 1, 0] :=
-  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
-
-/-- **The slice at `symmetric 3`** (calibration; ledger L.encoding; #552's base composite whose
-order matters): `β` and `λ` the indicators of the arrow and the 1-cell `1`. Computed by the
-kernel. -/
-theorem CentralComparisonGate.sliceSymmetric :
-    SliceAt (symmetric 3) [0, 1, 0, 0] [0, 1, 0, 0, 0, 0] :=
-  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
-
-/-- **The slice at `semidirect 3`** (calibration; ledger L.encoding; #552's horizontal composite
-whose order matters): `β` and `λ` the indicators of `1`. Computed by the kernel. -/
-theorem CentralComparisonGate.sliceSemidirect : SliceAt (semidirect 3) [0, 1, 0] [0, 1] :=
-  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
 
 /-- **#552's three tables, each with an admitted code decoded and encoded back, proved**
 (calibration; ledger G1.rel, given S0.* and L.encoding; the review of #556, item 6: "nontrivial base
