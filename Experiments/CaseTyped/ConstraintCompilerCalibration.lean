@@ -5,7 +5,7 @@ import Experiments.CaseTyped.ConstraintCompilerProofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the eight fixtures that the specification
+reconstruction in the main library. This module proves the nine fixtures that the specification
 `CaseTyped.ConstraintCompiler` states, each by its `_holds` theorem. No module imports it, and no
 Gate 0 definition, base target, existing module or checker changes.
 
@@ -30,6 +30,10 @@ Gate 0 definition, base target, existing module or checker changes.
 - *A substitution that identifies two coordinates* (`Fixtures.fixtureDiagonal_holds`): the C2
   constraint along the diagonal `e = a`; aliasing discards the two tuples that disagree and
   merges `(0, 0)`, and the compiled family is the two reserve cylinders and `(1, y)`.
+- *The well-scopedness hypothesis* (`Fixtures.fixtureIllScoped_holds`): a constraint that reads a
+  coordinate outside the shape, with an empty relation, compiles to no cylinder; the compiled
+  family admits `0` and `1` while no value satisfies the system, so exact admission needs
+  well-scoped constraints.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
 `CaseTyped.ConstraintCompiler`.
@@ -53,14 +57,14 @@ compared as lists only where the fixture says so.
 **Choice.** `Classical.choice` is used by the four fixtures that state a guarded behaviour,
 through #520's theorems: `Fixtures.fixtureEmptyRelation_holds`,
 `Fixtures.fixtureEmptyField_holds`, `Fixtures.fixtureZeroCoordinates_holds` and
-`Fixtures.fixtureEmptyScope_holds`. The four that state admitted values and lists only use at most
+`Fixtures.fixtureEmptyScope_holds`. The five that state admitted values and lists only use at most
 `propext` and `Quot.sound`: `Fixtures.fixtureCompiledC2_holds`,
-`Fixtures.fixtureCompiledC2Fibres_holds`, `Fixtures.fixtureAliasing_holds` and
-`Fixtures.fixtureDiagonal_holds`.
+`Fixtures.fixtureCompiledC2Fibres_holds`, `Fixtures.fixtureAliasing_holds`,
+`Fixtures.fixtureDiagonal_holds` and `Fixtures.fixtureIllScoped_holds`.
 
-**Ledger** (plan §4). Scope: base. Calibration: the eight fixtures' proofs (G1.rel, given S0.* and
-L.encoding), each with its statement's row, which is now proved. Supplied here: nothing. Generated
-here: nothing.
+**Ledger** (plan §4). Scope: base. Calibration: the nine fixtures' proofs (G1.rel, given S0.* and
+L.encoding), each with its statement's row, which is now proved, and two lemmas (L.encoding,
+G1.rel). Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.ConstraintCompilerProofs`, for the general theorems
 (`constraintCompiler_admitted_iff_holds`, `constraintCompiler_classification_holds`,
@@ -131,23 +135,30 @@ theorem fixtureCompiledC2Fibres_holds : fixtureCompiledC2Fibres := by
       | 0, _ => exact ha
       | 1, _ => exact hz
 
+/-- **The reserve guard of the one field `D` admits `0` and `1`** (calibration; ledger G1.rel; #58
+record 7341973333, H8-14b, l. 26, "reserve test (j)"): #520's
+`guardAdmitted_reserveCylinders_iff` at the comb `D`, whose values are `0`, `1` and `j`
+(`isValue_c2Field_iff`). No axiom of choice. -/
+theorem guardAdmitted_c2FibreReserve_iff (v : Term signature) :
+    GuardAdmitted c2Field [c2FibreReserve.guard] v ↔ v = c2Zero ∨ v = c2One := by
+  refine (guardAdmitted_reserveCylinders_iff (.comb 2) v).trans ⟨fun ⟨hv, hne⟩ => ?_, ?_⟩
+  · rcases isValue_c2Field_iff.mp hv with h | h | h
+    · exact .inl h
+    · exact .inr h
+    · exact absurd h hne
+  · rintro (rfl | rfl)
+    · exact ⟨isValue_c2Zero, c2Zero_ne_c2Reserve⟩
+    · exact ⟨isValue_c2One, c2One_ne_c2Reserve⟩
+
 /-- **Enumerating before aliasing gives a wrong family, proved** (calibration; ledger G1.rel,
 given S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 13): `fixtureAliasing`. The aliased
 constraint and the two families are computations. The compiled guards are the reserve guard's,
 which admits the two values other than `j`; the constraint holds of every record with an allowed
 value, by cases; and the family enumerated as written holds `(j)`, `(0)` and `(1)`, which
 cover the three values of `D` (`isValue_c2Field_iff`). No axiom of choice: the admitted values
-are read from #520's `guardAdmitted_reserveCylinders_iff`, not from its fibre fixture. -/
+are `guardAdmitted_c2FibreReserve_iff`, not read from #520's fibre fixture. -/
 theorem fixtureAliasing_holds : fixtureAliasing := by
-  refine ⟨rfl, rfl, fun v => ?_, fun a ha => ?_, rfl, ?_⟩
-  · refine (guardAdmitted_reserveCylinders_iff (.comb 2) v).trans ⟨fun ⟨hv, hne⟩ => ?_, ?_⟩
-    · rcases isValue_c2Field_iff.mp hv with h | h | h
-      · exact .inl h
-      · exact .inr h
-      · exact absurd h hne
-    · rintro (rfl | rfl)
-      · exact ⟨isValue_c2Zero, c2Zero_ne_c2Reserve⟩
-      · exact ⟨isValue_c2One, c2One_ne_c2Reserve⟩
+  refine ⟨rfl, rfl, guardAdmitted_c2FibreReserve_iff, fun a ha => ?_, rfl, ?_⟩
   · show [a 0, a 0] ∈ [[0, 0], [1, 1]]
     rcases Nat.lt_or_ge (a 0) 1 with h | h
     · rw [Nat.lt_one_iff.mp h]
@@ -284,6 +295,17 @@ theorem fixtureDiagonal_holds : fixtureDiagonal := by
         | 1, _ => exact hz
       · rw [List.mem_singleton.mp hc]
         exact (List.mem_cons_self : [0, 0] ∈ [[0, 0], [0, 1], [1, 0]])
+
+/-- **Without well-scoped constraints exact admission fails, proved** (calibration; ledger G1.rel,
+given S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 7, "scope J⊆I"): `fixtureIllScoped`.
+The coordinate `1` is not below the one-field shape's arity; the family is a computation, the
+coordinate having size `0`; its guards are the reserve guard's, which admits `0` and `1`
+(`guardAdmitted_c2FibreReserve_iff`); and the constraint's relation is empty. No axiom of choice.
+-/
+theorem fixtureIllScoped_holds : fixtureIllScoped :=
+  ⟨fun h => absurd (h 1 (List.mem_singleton.mpr rfl)) (by decide), rfl,
+    guardAdmitted_c2FibreReserve_iff,
+    fun _ ⟨_, _, _, h⟩ => List.not_mem_nil (h _ (List.mem_singleton.mpr rfl))⟩
 
 end Fixtures
 

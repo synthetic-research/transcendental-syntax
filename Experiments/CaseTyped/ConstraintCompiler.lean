@@ -113,7 +113,7 @@ system to a fixed `(e, a)`, the empty one being the false constraint on the empt
 every value without a reserved leaf satisfies the constraint; `fixtureEmptyRelation`,
 `fixtureEmptyField`, `fixtureZeroCoordinates` and `fixtureEmptyScope`, one for each edge case;
 `fixtureDiagonal`, a substitution that identifies two coordinates; and `fixtureIllScoped`, a
-constraint outside the shape's coordinates, stated only, for which exact admission fails.
+constraint outside the shape's coordinates, for which exact admission fails.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body.
 - H8-15 (7342327667). §a, ll. 5–13: the fields, the right combs with a reserved last leaf, "Empty
@@ -1126,10 +1126,11 @@ def fixtureDiagonal : Prop :=
     (GuardAdmitted c2PairRecord.sort (c2PairRecord.guards [c2Constraint.pull c2Diagonal])
         (c2PairRecord.value fun i => [x, z].getD i 0) ↔ x = 0 ∧ z < 2)
 
-/-- **Without well-scoped constraints exact admission fails** (calibration, stated; ledger G1.rel,
-given S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 7, "scope J⊆I"; the choice
-"Well-scoped constraints" of this module): on the one field `D`, the constraint whose scope reads
-the coordinate `1`, which the shape does not have, and whose relation lists nothing
+/-- **Without well-scoped constraints exact admission fails** (calibration, proved in
+`CaseTyped.ConstraintCompilerCalibration`: `Fixtures.fixtureIllScoped_holds`; ledger G1.rel, given
+S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 7, "scope J⊆I"; the choice "Well-scoped
+constraints" of this module): on the one field `D`, the constraint whose scope reads the coordinate
+`1`, which the shape does not have, and whose relation lists nothing
 - is not well-scoped;
 - compiles to no cylinder, that coordinate having no allowed value to enumerate: the compiled
   family is the reserve cylinder alone, *as lists*, and it admits `0` and `1`;
