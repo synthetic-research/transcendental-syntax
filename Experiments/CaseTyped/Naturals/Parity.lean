@@ -44,7 +44,7 @@ notes (reports/IK-final-report.md, reports/VIK-final-report.md).
   parity's graph, which is what is refuted (`CaseTyped.Naturals.Targets`, its reading choices).
 - That `[z, s]` is no initial algebra as a categorical statement, a recursion principle or its
   failure in general, or anything about folds other than parity: only this mediating map is
-  excluded. No category at N is bundled.
+  excluded. The category bundled in `CaseTyped.Naturals.Category` states no algebra.
 - That every member of `⊢ N^⊥, 2` has an eventually constant relation (IK's argument for all
   members, its ll. 409–411, on the tail output of any member): the proof here covers the
   functional members, which is all the target needs, parity's graph being functional.
