@@ -137,7 +137,6 @@ theorem fixtureTables_holds : fixtureTables := by
   unfold fixtureTables
   decide +kernel
 
-set_option maxHeartbeats 2000000 in
 /-- **Fixture 1, counted, proved** (calibration; ledger G1.rel, given S0.* and L.encoding;
 H8-15d, l. 35; `reproduce.out`, ll. 11–16): `fixtureOneCounts`, each count computed by the kernel
 on the generated lists. So fixture 1's 14 coordinates, its 16, 16, 24, 36, 16, 16 and 72
@@ -175,8 +174,8 @@ theorem solvedForms_zeroAt_iff (m : Nat) (sol : List (Nat × Form)) (a : Nat →
 
 /-- **Fixture 2's certificates** (calibration; ledger L.encoding): each solved form of fixture 2
 as a multiple of one generated form, by its place among the 67. The four are vertical instances,
-at the pairs `(1, 1)`, `(2, 1)`, `(1, 2)` and `(2, 2)` of 2-cells, each with the multiplier `2`,
-which is `−1` in `Z/3`. -/
+at the indices `(θ, η)` that are `(1, 1)`, `(2, 1)`, `(1, 2)` and `(2, 2)`, each with the
+multiplier `2`, which is `−1` in `Z/3`. -/
 def fixtureTwoCertificates : List (List (Int × Nat)) := [[(2, 49)], [(2, 52)], [(2, 50)], [(2, 53)]]
 
 /-- **Fixture 2's certificates in the vertical family** (calibration; ledger L.encoding): the same
@@ -220,7 +219,6 @@ theorem fixtureOne_solved_of_forms :
       true := by
   decide +kernel
 
-set_option maxHeartbeats 2000000 in
 /-- **At fixture 1, every generated form is a combination of the solved forms** (calibration;
 ledger L.encoding): substituting the solved form in each of the 196 forms gives the zero form in
 `Z/3`, computed by the kernel. -/
