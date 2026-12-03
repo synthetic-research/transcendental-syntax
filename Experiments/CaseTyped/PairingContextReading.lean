@@ -9,9 +9,11 @@ reconstruction in the main library. This module continues `CaseTyped.PairingCont
 contexts built by selected composition and by the selected pairing with a fixed arrow), after the
 review of #537 (review 6169025961), in its items 7 and 9 and in its item 6. It is a
 statement-first specification, as that module is: the definitions, and every target as a
-`def … : Prop`, stated before any proof. The proofs are to be in
-`CaseTyped.PairingContextReadingProofs`; each docstring names its proof. No statement of
-`CaseTyped.PairingContexts` is changed: the statements here stand beside them, under new names.
+`def … : Prop`, stated before any proof. The proofs are in
+`CaseTyped.PairingContextReadingProofs`; each docstring names its proof. Every statement here is
+proved; none was found false, and the code of this module has not changed since the commit
+that stated it. No statement of `CaseTyped.PairingContexts` is changed: the statements here
+stand beside them, under new names.
 
 **The two questions.**
 - *The atom of sort `1`.* #537 reads the capped hitting function on joint patterns with a context
@@ -51,7 +53,8 @@ selected pairing; the observation is the pole alone, `EquivC` at the result's lo
 statement about composites or pairings holds for every selected execution of each side, and
 existence is stated apart, under `HMGU`.
 
-**What it states.** None is proved here.
+**What it states.** None is proved here; all are proved in
+`CaseTyped.PairingContextReadingProofs`.
 - (R1) `jointWindowReadClosedEndpoints`: the reading. For a per-star `F : A → B`, an atom of
   sort `B × A`, closed values `c` of `A` and `c'` of `B`, and a joint pattern given by its two
   components under one sort context, every result of the context with the hole on the left
@@ -134,8 +137,8 @@ existence is stated apart, under `HMGU`.
   (`CaseTyped.ProductPairing`). None is changed.
 
 **What is not claimed.**
-- Any proof here: every statement is a `Prop`. The hand arguments, the review's and the brief's,
-  are not checked results.
+- Any proof here: every statement is a `Prop`, proved in
+  `CaseTyped.PairingContextReadingProofs`.
 - That (R4) and (R5) hold at every assignment `κ`. They are full abstraction where the assignment
   has the sorts that the reading context uses: an atom of sort `B × A`, or one of sort `A × B`.
   They are not a characterisation at every `κ`, and no product type is formed. Some atom of a
@@ -186,11 +189,13 @@ existence is stated apart, under `HMGU`.
 
 **Choice.** `SelectedCompositeExecution` and `SelectedPairingExecution` depend on
 `Classical.choice` in the library, so every definition and statement here that mentions a selected
-composite or pairing does: all but `PairingContextReading.closedPoint`.
+composite or pairing does, sixteen of the eighteen declarations: all but
+`PairingContextReading.closedPoint` and `PairingContextReading.ReadsJointWindow`, which depend
+on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: `closedPoint`
 (S0.sequent); `ReadsLeft`, `ReadsRight`, `ReadsJointWindow` and `PerStarPairingContextEquiv`
-(S0.interface). Generated here, each stated here and to be proved in
+(S0.interface). Generated here, each stated here and proved in
 `CaseTyped.PairingContextReadingProofs`, none a target row, since in the base scope target rows
 stand only in `CaseTyped.Targets`: `jointWindowReadClosedEndpoints`,
 `jointHittingSeparationClosedEndpoints`, `jointWindowReadClosedEndpointsRight`,
@@ -312,7 +317,7 @@ open PairingContextReading
 /-! ## (R1) and (R2): the reading and the separation, at an atom of sort `B × A` -/
 
 /-- **(R1) The reading context with closed endpoints reads the capped count at a joint pattern**
-(generated, to be proved in `CaseTyped.PairingContextReadingProofs`:
+(generated, proved in `CaseTyped.PairingContextReadingProofs`:
 `jointWindowReadClosedEndpoints_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
 L.hMGU; the review of #537, item 7; the brief of this step, (R1): "for every execution, the
 result is a per-star arrow a → b whose stars relate c to c′ only. With one copy it hits that
@@ -349,7 +354,7 @@ def jointWindowReadClosedEndpoints : Prop :=
       (HMGU → ∀ n, ∃ E, ReadsLeft a d n c c' P Q F E)
 
 /-- **(R2) Arrows that differ at a joint pattern are separated, with closed endpoints**
-(generated, to be proved in `CaseTyped.PairingContextReadingProofs`:
+(generated, proved in `CaseTyped.PairingContextReadingProofs`:
 `jointHittingSeparationClosedEndpoints_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
 L.hMGU; the brief of this step, (R2): "if two per-star arrows lack SameJointHitting, one of the
 two contexts separates them: for every execution the two results are not ≃_c, and under HMGU they
@@ -396,7 +401,7 @@ def jointHittingSeparationClosedEndpoints : Prop :=
 
 /-! ## (R3): the pairing in the other order, at an atom of sort `A × B` -/
 
-/-- **(R3) The reading, with the pairing in the other order** (generated, to be proved in
+/-- **(R3) The reading, with the pairing in the other order** (generated, proved in
 `CaseTyped.PairingContextReadingProofs`: `jointWindowReadClosedEndpointsRight_holds`; ledger
 G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #537, item 7: "Also support the
 opposite-order product atom A×B"; the brief of this step, (R3): "the same with the pairing
@@ -417,7 +422,7 @@ def jointWindowReadClosedEndpointsRight : Prop :=
       (∀ n E, 0 < n → ReadsRight a d n c c' P Q F E → ReadsJointWindow κ a b F Γ P Q c c' n E) ∧
       (HMGU → ∀ n, ∃ E, ReadsRight a d n c c' P Q F E)
 
-/-- **(R3) The separation, with the pairing in the other order** (generated, to be proved in
+/-- **(R3) The separation, with the pairing in the other order** (generated, proved in
 `CaseTyped.PairingContextReadingProofs`: `jointHittingSeparationClosedEndpointsRight_holds`;
 ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the brief of this step, (R3)): (R2)
 with an atom `d` of sort `A × B` and the context with the hole on the right
@@ -448,7 +453,7 @@ def jointHittingSeparationClosedEndpointsRight : Prop :=
 
 /-! ## (R4): the greatest clause, and the bundle, with no atom of sort `1` -/
 
-/-- **(R4) The greatest clause with no atom of sort `1`** (generated, to be proved in
+/-- **(R4) The greatest clause with no atom of sort `1`** (generated, proved in
 `CaseTyped.PairingContextReadingProofs`: `jointHittingGreatestClauseClosedEndpoints_holds`;
 ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the brief of this step, (R4): "every
 relation that the four formers keep, inside ≃_c, lies inside SameJointHitting on per-star arrows
@@ -472,7 +477,7 @@ def jointHittingGreatestClauseClosedEndpoints : Prop :=
         PerStarArrow κ a b F → PerStarArrow κ a b F' → R a b F F' →
           SameJointHitting κ a b F F'
 
-/-- **(R4) The bundle, with no atom of sort `1`** (generated, to be proved in
+/-- **(R4) The bundle, with no atom of sort `1`** (generated, proved in
 `CaseTyped.PairingContextReadingProofs`: `jointHittingGreatestClosedEndpoints_holds`; ledger
 G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the brief of this step, (R4): "Then the bundle
 of #537's seven clauses with that clause in place of the sixth, as a statement of its own"): for
@@ -516,7 +521,7 @@ def jointHittingGreatestClosedEndpoints : Prop :=
 
 /-! ## (R5): the grammar, with no atom of sort `1` -/
 
-/-- **(R5) Completeness of the grammar, with no atom of sort `1`** (generated, to be proved in
+/-- **(R5) Completeness of the grammar, with no atom of sort `1`** (generated, proved in
 `CaseTyped.PairingContextReadingProofs`: `pairingContextCompletenessClosedEndpoints_holds`;
 ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the brief of this step, (R5)): with
 principal unifiers and an atom `d` of sort `B × A` or of sort `A × B`, two per-star arrows
@@ -534,7 +539,7 @@ def pairingContextCompletenessClosedEndpoints : Prop :=
       PairingContextEquiv κ a b F F' → SameJointHitting κ a b F F'
 
 /-- **(R5) On per-star arrows, equivalence in every one-hole context with pairing is the capped
-hitting function on joint patterns, with no atom of sort `1`** (generated, to be proved in
+hitting function on joint patterns, with no atom of sort `1`** (generated, proved in
 `CaseTyped.PairingContextReadingProofs`:
 `pairingContextIffSameJointHittingClosedEndpoints_holds`; ledger G1.comp, given S0.*, S1.syntax,
 S1.wire and L.hMGU; the brief of this step, (R5): "the fourth clause of pairingContextGreatest
@@ -551,7 +556,7 @@ def pairingContextIffSameJointHittingClosedEndpoints : Prop :=
       PerStarArrow κ a b F → PerStarArrow κ a b F' →
         (PairingContextEquiv κ a b F F' ↔ SameJointHitting κ a b F F')
 
-/-- **(R5) The two reading contexts are contexts of the grammar** (generated, to be proved in
+/-- **(R5) The two reading contexts are contexts of the grammar** (generated, proved in
 `CaseTyped.PairingContextReadingProofs`: `pairingContextReadingInGrammar_holds`; ledger G1.comp,
 given S0.*, S1.syntax and S1.wire; the brief of this step, (R5): "Each of the two reading
 contexts is a context of the grammar"): at atoms `a : A` and `b : B`, for typed patterns `P` of
@@ -580,7 +585,7 @@ def pairingContextReadingInGrammar : Prop :=
 /-! ## The typed contexts: closure, totality and witness independence -/
 
 /-- **Closure: a context sends a per-star arrow between generated types to per-star arrows
-between generated types** (generated, to be proved in `CaseTyped.PairingContextReadingProofs`:
+between generated types** (generated, proved in `CaseTyped.PairingContextReadingProofs`:
 `pairingContextClosure_holds`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the review of
 #537, item 6: "Export Context.Sends existence and closure for every typed context"; the brief of
 this step, item 2: "a context of the grammar sends a per-star arrow between generated types to
@@ -597,7 +602,7 @@ def pairingContextClosure : Prop :=
       C.Sends F E → ∃ A' B', κ a' = some A' ∧ κ b' = some B' ∧ PerStarArrow κ a' b' E
 
 /-- **Totality: under `HMGU`, every context has a result at every per-star arrow between
-generated types** (generated, to be proved in `CaseTyped.PairingContextReadingProofs`:
+generated types** (generated, proved in `CaseTyped.PairingContextReadingProofs`:
 `pairingContextTotality_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the
 review of #537, item 6: "Export Context.Sends existence … for every typed context under HMGU by
 induction"; the brief of this step, item 2): with principal unifiers, for a per-star arrow
@@ -612,7 +617,7 @@ def pairingContextTotality : Prop :=
     ∀ (a' b' : Nat) (C : PairingContexts.Context κ a b a' b'), ∃ E, C.Sends F E
 
 /-- **Witness independence: two results of one context at one per-star arrow are `≃_c`**
-(generated, to be proved in `CaseTyped.PairingContextReadingProofs`:
+(generated, proved in `CaseTyped.PairingContextReadingProofs`:
 `pairingContextWitnessIndependence_holds`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the
 review of #537, item 6: "bundle typed equivalence and witness independence"; the brief of this
 step, item 2: "two results of one context at one such arrow are ≃_c. No HMGU. This is reflexivity
@@ -632,7 +637,7 @@ def pairingContextWitnessIndependence : Prop :=
 
 /-- **The typed bundle: on the per-star arrows between generated types, equivalence in every
 one-hole context with pairing is an equivalence relation that the four formers keep** (generated,
-to be proved in `CaseTyped.PairingContextReadingProofs`: `pairingContextEquivTyped_holds`; ledger
+proved in `CaseTyped.PairingContextReadingProofs`: `pairingContextEquivTyped_holds`; ledger
 G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #537, item 6: "Typed
 reflexivity follows from J2/J3/J4 and soundness, symmetry from EquivC, transitivity under
 sufficient existence … bundle typed equivalence and witness independence independently of the
