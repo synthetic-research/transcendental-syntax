@@ -65,11 +65,14 @@ reviews of #496 and #498 that `CaseTyped.ArrowCategory` follows at the generated
 **What is not claimed.**
 - *An embedding of the generated types' category*, a functor to or from it, or a comparison of
   `natCaseArrowCategory` with `CaseTyped.ProductUniversal`'s `caseArrowCategory`: none is stated.
-- *PM as a category*, or an isomorphism of categories as one object: PM stays a predicate on
-  relations, and the comparison is the map `NatHom.rel` with its properties.
+- *PM as a category*, or an isomorphism of categories as one object: here PM stays a predicate on
+  relations, and the comparison is the map `NatHom.rel` with its properties. PM's own hom-types
+  and category, and the comparison bundled as a fully faithful transfer, are P3's fifth proof
+  wave's (`CaseTyped.Naturals.PMCategoryTargets`, `CaseTyped.Naturals.PMCategory`).
 - *Universal properties in the category*: products, coproducts, the terminal object,
   distributivity, the isomorphism `[z, s]`, the absence of an initial object, exponentials. Their
-  targets stay stated on representatives (`CaseTyped.Naturals.Targets`).
+  targets stay stated on representatives (`CaseTyped.Naturals.Targets`), but `noInitialObject`,
+  which `CaseTyped.Naturals.NoInitialObject` proves, with its form on the hom-types `NatHom`.
 - *A natural-number object, formation or recursion*, and anything unconditional or univalent: the
   category exists under `HMGU`.
 - *That a category with the specification's data is unique*: with principal unifiers its
