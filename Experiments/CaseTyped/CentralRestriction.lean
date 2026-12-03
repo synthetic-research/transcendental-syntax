@@ -47,7 +47,8 @@ Nothing is proved in this module, and no existing module or statement changes.
 **The equations, family by family.** (i) says that `σ` keeps the ranges and the typing tests at
 the law's indices: sources, targets and the fibre that an index lies over. (ii) is an equality of
 two lists of unknowns, that is, of table entries; written out, with `σ` for the map on each kind
-of cell, it is these equations, at every listed index of `Δ`:
+of cell, it is these equations, at every listed index of `Δ` (proved equivalent to (ii) in
+`CaseTyped.CentralRestrictionProofs`: `TableMap.cocycleReads_map_iff` and its six companions):
 - cocycle, at `(h, k, l)`: `σ(kh) = σk·σh` and `σ(lk) = σl·σk`;
 - functor, at `(u, h, k)`: `σ(kh) = σk·σh`, `σ(A_u k) = A_σu(σk)` and `σ(A_u h) = A_σu(σh)`;
 - naturality, at `(θ, h)`: `σ(src θ) = src(σθ)`, `σ(tgt θ) = tgt(σθ)`, `σ(src h) = src(σh)`,

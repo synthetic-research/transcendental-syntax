@@ -43,6 +43,11 @@ in `CaseTyped.SelectorCalibration`.
 5. *(R4)* `centralRestriction_identity_comp_holds`: the identity (`TableMap.onUnknown_identity`,
    `TableMap.RespectsFamily.identity`, `TableMap.reindex_identity`) and the composition
    (`TableMap.onUnknown_comp`, `TableMap.RespectsFamily.comp`, `TableMap.reindex_comp`).
+6. *The equations, written out* (`TableMap.cocycleReads_map_iff` and its six companions): for
+   each family, the unknowns read go to the unknowns read at the image index iff `σ` commutes
+   with the table entries that the instance reads, an explicit list of equations between table
+   entries. These are the strict-map conditions that the theorem uses, at the arguments where
+   it uses them.
 
 **Source contract.** As in `CaseTyped.CentralRestriction`: H8-15 (#58 record 7342327667), §c,
 l. 31, and §b, ll. 17–24; the review of #530 (review 6164795280), items 6 and 10; the review of
@@ -77,8 +82,9 @@ l. 31, and §b, ll. 17–24; the review of #530 (review 6164795280), items 6 and
   values of its unknowns, so that keeping a law is keeping that list.
 - *The law's equation on a list of values is a definition by cases on the list*, true on a list
   of another length; the lists of unknowns have the right length by definition.
-- *No `omega` and no `simp`*: the proofs are by named lemmas and by definitional unfolding, so
-  that they use no axiom of choice.
+- *No `omega`*: the proofs are by named lemmas and by definitional unfolding, so that they use
+  no axiom of choice; `simp only` is used in section 6 alone, with the injectivity of the
+  constructors, where it uses `propext` and no more.
 
 **Choice.** One theorem uses `Classical.choice`: `centralRestriction_admitted_holds`, in its
 clauses on members, through #530's classification, which uses it through #520's theorems on the
@@ -88,8 +94,9 @@ pole. Every other declaration uses at most `propext` and `Quot.sound`:
 
 **Ledger** (plan §4). Scope: base. Generated here: the three `_holds` theorems, each with its
 statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
-lemmas on the reindexing, on the laws and on the equations (L.encoding); and the seven
-definitions of a law's equation on a list of values (L.encoding). Supplied here: nothing.
+lemmas on the reindexing, on the laws and on the equations, with the seven that write the
+equations out (L.encoding); and the seven definitions of a law's equation on a list of values
+(L.encoding). Supplied here: nothing.
 
 **Imports.** `CaseTyped.CentralRestriction`, for the statements and the supplied definitions;
 `CaseTyped.CentralLawProofs`, for #540's lemmas on the coordinates and on the generated system,
@@ -613,6 +620,108 @@ theorem reindex_comp (σ τ : TableMap) (Ε Δ Γ : Tables)
               refine (σ.comp τ).reindex_coord hx ?_
               rw [onUnknown_comp]
               exact hΓ
+
+/-! ## 6. The equations, written out
+
+Clause (ii) of `TableMap.RespectsFamily`, that the unknowns read go to the unknowns read at the
+image index, is an equality of two lists of unknowns. Written out, family by family, it is `σ`
+commuting with the table entries that the instance reads: compositions, sources and targets, and
+the action. These are the equations that the specification's header lists. -/
+
+/-- **The cocycle family's equations, written out** (support; ledger L.encoding; H8-15c, l. 31,
+"respects compositions"): at `(h, k, l)`, `σ(kh) = σk·σh` and `σ(lk) = σl·σk`. -/
+theorem cocycleReads_map_iff (σ : TableMap) (Δ Γ : Tables) (h k l : Nat) :
+    (cocycleReads Δ (h, k, l)).map σ.onUnknown =
+        cocycleReads Γ (σ.arrow h, σ.arrow k, σ.arrow l) ↔
+      σ.arrow (Δ.comp k h) = Γ.comp (σ.arrow k) (σ.arrow h) ∧
+        σ.arrow (Δ.comp l k) = Γ.comp (σ.arrow l) (σ.arrow k) := by
+  simp only [cocycleReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq, true_and,
+    and_true]
+
+/-- **The functor family's equations, written out** (support; ledger L.encoding; H8-15c, l. 31,
+"compositions … and 2-actions"): at `(u, h, k)`, `σ(kh) = σk·σh`, `σ(A_u k) = A_σu(σk)` and
+`σ(A_u h) = A_σu(σh)`. -/
+theorem functorReads_map_iff (σ : TableMap) (Δ Γ : Tables) (u h k : Nat) :
+    (functorReads Δ (u, h, k)).map σ.onUnknown =
+        functorReads Γ (σ.one u, σ.arrow h, σ.arrow k) ↔
+      σ.arrow (Δ.comp k h) = Γ.comp (σ.arrow k) (σ.arrow h) ∧
+        σ.arrow (Δ.actArr u k) = Γ.actArr (σ.one u) (σ.arrow k) ∧
+        σ.arrow (Δ.actArr u h) = Γ.actArr (σ.one u) (σ.arrow h) := by
+  simp only [functorReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq,
+    Unknown.b.injEq, true_and, and_true]
+
+/-- **The naturality family's equations, written out** (support; ledger L.encoding; H8-15c,
+l. 31, "endpoints … and 2-actions"): at `(θ, h)`, `σ` commutes with the target and the source of
+`θ` and of `h`, with the components of `θ` at the target and at the source of `h`, and with the
+action of the source and of the target of `θ` on `h`. -/
+theorem naturalityReads_map_iff (σ : TableMap) (Δ Γ : Tables) (θ h : Nat) :
+    (naturalityReads Δ (θ, h)).map σ.onUnknown = naturalityReads Γ (σ.two θ, σ.arrow h) ↔
+      σ.one (Δ.tgt2 θ) = Γ.tgt2 (σ.two θ) ∧ σ.one (Δ.src2 θ) = Γ.src2 (σ.two θ) ∧
+        σ.point (Δ.tgt h) = Γ.tgt (σ.arrow h) ∧ σ.point (Δ.src h) = Γ.src (σ.arrow h) ∧
+        σ.arrow (Δ.actCell θ (Δ.tgt h)) = Γ.actCell (σ.two θ) (Γ.tgt (σ.arrow h)) ∧
+        σ.arrow (Δ.actArr (Δ.src2 θ) h) = Γ.actArr (Γ.src2 (σ.two θ)) (σ.arrow h) ∧
+        σ.arrow (Δ.actArr (Δ.tgt2 θ) h) = Γ.actArr (Γ.tgt2 (σ.two θ)) (σ.arrow h) ∧
+        σ.arrow (Δ.actCell θ (Δ.src h)) = Γ.actCell (σ.two θ) (Γ.src (σ.arrow h)) := by
+  simp only [naturalityReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq,
+    Unknown.b.injEq, Unknown.z.injEq, true_and, and_true, and_assoc]
+
+/-- **The vertical family's equations, written out** (support; ledger L.encoding; H8-15c, l. 31,
+"compositions … and 2-actions"): at `(θ, η, p)`, `σ(η∘θ) = ση∘σθ`, and `σ` commutes with the
+components of `η` and of `θ` at `p`. -/
+theorem verticalReads_map_iff (σ : TableMap) (Δ Γ : Tables) (θ η p : Nat) :
+    (verticalReads Δ (θ, η, p)).map σ.onUnknown =
+        verticalReads Γ (σ.two θ, σ.two η, σ.point p) ↔
+      σ.two (Δ.vcomp η θ) = Γ.vcomp (σ.two η) (σ.two θ) ∧
+        σ.arrow (Δ.actCell η p) = Γ.actCell (σ.two η) (σ.point p) ∧
+        σ.arrow (Δ.actCell θ p) = Γ.actCell (σ.two θ) (σ.point p) := by
+  simp only [verticalReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq,
+    Unknown.z.injEq, true_and, and_true]
+
+/-- **The compositor naturality family's equations, written out** (support; ledger L.encoding;
+H8-15c, l. 31): at `(w, u, h)`, `σ(wu) = σw·σu`, `σ(A_u h) = A_σu(σh)`, and `σ` commutes with
+the source and the target of `h`. -/
+theorem compositorReads_map_iff (σ : TableMap) (Δ Γ : Tables) (w u h : Nat) :
+    (compositorReads Δ (w, u, h)).map σ.onUnknown =
+        compositorReads Γ (σ.one w, σ.one u, σ.arrow h) ↔
+      σ.one (Δ.comp1 w u) = Γ.comp1 (σ.one w) (σ.one u) ∧
+        σ.arrow (Δ.actArr u h) = Γ.actArr (σ.one u) (σ.arrow h) ∧
+        σ.point (Δ.src h) = Γ.src (σ.arrow h) ∧ σ.point (Δ.tgt h) = Γ.tgt (σ.arrow h) := by
+  simp only [compositorReads, List.map, onUnknown, List.cons.injEq, Unknown.b.injEq,
+    Unknown.t.injEq, true_and, and_true]
+
+/-- **The associativity family's equations, written out** (support; ledger L.encoding; H8-15c,
+l. 31): at `(v, w, u, p)`, `σ(wu) = σw·σu`, `σ(A_u p) = A_σu(σp)` and `σ(vw) = σv·σw`. -/
+theorem associativityReads_map_iff (σ : TableMap) (Δ Γ : Tables) (v w u p : Nat) :
+    (associativityReads Δ (v, w, u, p)).map σ.onUnknown =
+        associativityReads Γ (σ.one v, σ.one w, σ.one u, σ.point p) ↔
+      σ.one (Δ.comp1 w u) = Γ.comp1 (σ.one w) (σ.one u) ∧
+        σ.point (Δ.actObj u p) = Γ.actObj (σ.one u) (σ.point p) ∧
+        σ.one (Δ.comp1 v w) = Γ.comp1 (σ.one v) (σ.one w) := by
+  simp only [associativityReads, List.map, onUnknown, List.cons.injEq, Unknown.t.injEq,
+    true_and, and_true]
+
+/-- **The horizontal family's equations, written out** (support; ledger L.encoding; H8-15c,
+l. 31): at `(η, θ, p)`, `σ` commutes with the action of the target of `θ` on `p`, with the
+sources and the targets of `η` and of `θ`, with the component of `θ` at `p`, with the component
+of `η` at `A_u′ p`, with the action of the source of `η` on the component of `θ`, and with
+`η*θ`. -/
+theorem horizontalReads_map_iff (σ : TableMap) (Δ Γ : Tables) (η θ p : Nat) :
+    (horizontalReads Δ (η, θ, p)).map σ.onUnknown =
+        horizontalReads Γ (σ.two η, σ.two θ, σ.point p) ↔
+      σ.point (Δ.actObj (Δ.tgt2 θ) p) = Γ.actObj (Γ.tgt2 (σ.two θ)) (σ.point p) ∧
+        σ.one (Δ.src2 η) = Γ.src2 (σ.two η) ∧
+        σ.arrow (Δ.actCell θ p) = Γ.actCell (σ.two θ) (σ.point p) ∧
+        σ.arrow (Δ.actCell η (Δ.actObj (Δ.tgt2 θ) p)) =
+          Γ.actCell (σ.two η) (Γ.actObj (Γ.tgt2 (σ.two θ)) (σ.point p)) ∧
+        σ.arrow (Δ.actArr (Δ.src2 η) (Δ.actCell θ p)) =
+          Γ.actArr (Γ.src2 (σ.two η)) (Γ.actCell (σ.two θ) (σ.point p)) ∧
+        σ.one (Δ.tgt2 η) = Γ.tgt2 (σ.two η) ∧ σ.one (Δ.tgt2 θ) = Γ.tgt2 (σ.two θ) ∧
+        σ.two (Δ.hcomp η θ) = Γ.hcomp (σ.two η) (σ.two θ) ∧
+        σ.one (Δ.src2 θ) = Γ.src2 (σ.two θ) := by
+  simp only [horizontalReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq,
+    Unknown.b.injEq, Unknown.z.injEq, Unknown.t.injEq, true_and, and_true, and_assoc]
+  exact ⟨fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, _, h₉⟩ => ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩,
+    fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩ => ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₂, h₉⟩⟩
 
 end TableMap
 
