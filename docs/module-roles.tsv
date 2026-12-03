@@ -547,6 +547,9 @@ Experiments.CaseTyped.ConstraintCompilerChecked	X
 Experiments.CaseTyped.ConstraintCompilerCheckedProofs	X
 Experiments.CaseTyped.ConstraintCompilerCategory	X
 Experiments.CaseTyped.ConstraintCompilerCategoryProofs	X
+Experiments.CaseTyped.PairingContexts	X
+Experiments.CaseTyped.PairingContextProofs	X
+Experiments.CaseTyped.PairingContextCalibration	X
 Experiments.CaseTyped.CentralLaws	X
 Experiments.CaseTyped.CentralLawProofs	X
 Experiments.CaseTyped.CentralLawCalibration	X
