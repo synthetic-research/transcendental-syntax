@@ -63,11 +63,11 @@ docstring, mark the ones that are proved.
 - *The initial object* (`tableInitial`; proved, `tableInitial_holds`): the empty table is a table
   arrow from the empty carrier to every carrier, every such arrow is equal to it, and no table
   arrow goes from a nonempty carrier to the empty one.
-- *The comparison with finite sets* (`tableComparison`): the positions of a carrier number its
-  elements, each once; a table arrow has exactly one function between positions; two table arrows
-  are equal iff their functions are; every function is a table arrow's; identities go to identities
-  and composites, by selected execution, to composite functions; and every finite size, zero
-  included, is a carrier's.
+- *The comparison with finite sets* (`tableComparison`; proved, `tableComparison_holds`): the
+  positions of a carrier number its elements, each once; a table arrow has exactly one function
+  between positions; two table arrows are equal iff their functions are; every function is a table
+  arrow's; identities go to identities and composites, by selected execution, to composite
+  functions; and every finite size, zero included, is a carrier's.
 - *The category, bundled* (`tableCategoryBundled`): under `HMGU`, a `LocalisedStellar.CategoryData`
   on the carriers and the classes of table arrows, whose identities are the identity tables'
   classes, whose composition every selected composite computes, and in which the empty carrier is
@@ -470,8 +470,9 @@ def tableInitial : Prop :=
     ∀ (X : TableCarrier) (F : List (Term signature × Term signature)),
       X.elems ≠ [] → ¬ IsTableArrow X emptyCarrier F
 
-/-- **The statement: the comparison with finite sets** (target; ledger G1.cmor, given S0.*, S1.wire,
-with the supplied selection `IsSelectedExecution` (S0.exec); the review of #512, item 8: "FinSet
+/-- **The statement: the comparison with finite sets** (target, proved in
+`CaseTyped.TableCategoryProofs`: `tableComparison_holds`; ledger G1.cmor, given S0.*, S1.wire, with
+the supplied selection `IsSelectedExecution` (S0.exec); the review of #512, item 8: "FinSet
 comparison"; #58 record 7327471280, H3c.2, l. 21: "this gives the finite-set category including
 initial object"). FinSet is supplied, as an oracle: a finite set is some `Fin n`, with `n = 0`
 allowed, and a function is a function between such types.

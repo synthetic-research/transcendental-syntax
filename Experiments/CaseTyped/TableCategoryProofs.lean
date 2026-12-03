@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.TableCategory
+import Experiments.CaseTyped.ArrowCategory
 
 /-!
 # R_c⁺: the finite category of total-function tables, with empty carriers (the proofs)
@@ -50,6 +51,16 @@ proved. No statement is changed. Composition is by H3c's selected execution, #51
   constellation (`rowTable_nil`), a carrier with no element is the empty carrier
   (`TableCarrier.eq_emptyCarrier`), and no table arrow goes from a nonempty carrier to the empty
   one (`IsTableArrow.source_eq_nil`).
+- *The comparison with finite sets* (`tableComparison_holds`), FinSet an oracle, a finite set being
+  the type of a carrier's positions: the positions number the elements, each once
+  (`TableCarrier.get_injective`, `TableCarrier.mem_iff_get`); a table arrow has exactly one
+  function between positions (`exists_tableFunction`, `TableFunction.unique`); two table arrows
+  are equal in the explicit equality iff their functions are (`tableEq_iff_tableFunction_eq`);
+  every function is a table arrow's (`exists_tableArrow_of_function`); the identity table's
+  function is the identity (`tableFunction_idTable`); every table that a selected composite
+  presents has the composite of the factors' functions, by closure; and every finite size, zero
+  included, is a carrier's (`exists_tableCarrier_length`, by the carriers of the generated types,
+  `valuesCarrier`, at #498's `sizedType`).
 
 **Source contract.**
 - The statements, and the reviews and the record they come from, are
@@ -89,7 +100,8 @@ existing theorem is changed: every declaration here is new.
 each occurrence's row and the inverse of the correspondence (`IndexBijection.ofBijective`), and by
 the declarations that mention a selected composite, through `SelectedCompositeExecution` (the cut
 union's relocations and `freezeRay`, as in `CaseTyped.CutDischarge`): `tableComposite_rows`,
-`tableClosure_holds`, `tableCompositeExists_holds`, `tableUnits_holds` and `tableAssoc_holds`.
+`tableClosure_holds`, `tableCompositeExists_holds`, `tableUnits_holds`, `tableAssoc_holds` and
+`tableComparison_holds`, the last in its composition clause only.
 Choice-free: the three list lemmas, the grammar's lemmas
 (`IsTableArrow.nodup_inputs`, `IsTableArrow.nodup`, `IsTableArrow.input_mem`,
 `IsTableArrow.output_mem`, `IsTableArrow.total`, `IsTableArrow.functional`,
@@ -98,26 +110,36 @@ Choice-free: the three list lemmas, the grammar's lemmas
 `tableEqRowOrder_holds`, `eq_of_variant_groundStar`, `variant_groundStar_of_rays`,
 `presentsTable_rowTable`, `presentsTable_empty_iff`, `mem_of_presentsTable`,
 `PresentsTable.of_tableEq`, `tablePresentation_holds`, the units' lemmas (`mem_idTable`,
-`isTableArrow_idTable`, `isCompositeTable_idTable_left`, `isCompositeTable_idTable_right`), and the
+`isTableArrow_idTable`, `isCompositeTable_idTable_left`, `isCompositeTable_idTable_right`), the
 initial object's (`rowTable_nil`, `TableCarrier.eq_emptyCarrier`, `isTableArrow_nil`,
-`tableInitial_holds`).
+`tableInitial_holds`), and the comparison's (`TableCarrier.get_injective`,
+`TableCarrier.mem_iff_get`, `TableFunction.mem_iff`, `TableFunction.unique`,
+`exists_tableFunction`, `tableEq_iff_tableFunction_eq`, `exists_tableArrow_of_function`,
+`tableFunction_idTable`, `valuesCarrier`, `valuesCarrier_isValuesOf`,
+`exists_tableCarrier_length`).
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing; the grammar is
 `CaseTyped.TableCategory`'s, and the selection is #512's `IsSelectedExecution` (supplied, S0.exec).
 Generated here, with the H3c record: `tableEqRowOrder_holds`, `tablePresentation_holds` and
 `tableInitial_holds` (G1.comp, given S0.*); `tableComposite_rows`, `tableClosure_holds`,
-`tableUnits_holds` and `tableAssoc_holds` (G1.comp, given S0.*, S1.wire); and
-`tableCompositeExists_holds` (G1.comp, given S0.*, S1.wire, L.hMGU). Support: the grammar's lemmas,
-the units' and the initial object's (S0.sequent; `tableEq_iff_perm` S0.interface;
-`TableCarrier.eq_emptyCarrier` S0.pres), the presentation's lemmas (S0.exec), and the three list
-lemmas (no item).
+`tableUnits_holds` and `tableAssoc_holds` (G1.comp, given S0.*, S1.wire);
+`tableCompositeExists_holds` (G1.comp, given S0.*, S1.wire, L.hMGU); and `tableComparison_holds`
+(G1.cmor, given S0.*, S1.wire). Support: the grammar's lemmas, the units' and the initial object's
+(S0.sequent; `tableEq_iff_perm` S0.interface; `TableCarrier.eq_emptyCarrier` S0.pres), the
+presentation's lemmas (S0.exec), the comparison's lemmas on functions (G1.cmor) and on carriers
+(S0.pres: `TableCarrier.get_injective`, `TableCarrier.mem_iff_get`, `valuesCarrier`,
+`valuesCarrier_isValuesOf`, `exists_tableCarrier_length`), and the three list lemmas (no item).
 
-**Imports.** `CaseTyped.TableCategory`, for the specification; through it
+**Imports.** `CaseTyped.TableCategory`, for the specification; `CaseTyped.ArrowCategory`, for
+#498's sized types (`sizedType`, `length_genValues_sizedType`). Through them
+`CaseTyped.PointBiorthogonals` (`genValues`, `mem_genValues_iff`, `genValues_nodup`),
+`CaseTyped.Grounding` (`ground_of_isValue`),
 `CaseTyped.CutDischarge` (`rowTable`, `ClosedRows`, `occurs_rowTable`, `rowTable_apply`,
 `ClosedRows.plainArrowShape`, `SelectedCompositeExecution`, `selectedExecutionConserves_holds`,
 `selectedEmptyAbsorbs_holds`, `selectedExecutionExists_holds`), `CaseTyped.Composition`
 (`compositeRelocations_root`), `CaseTyped.Realisation` (`groundStar`), `CaseTyped.Sorts`
-(`exists_fin_family`, `eq_nil_of_forall_not_mem`, `unitTerm`), `LocalisedStellar.GNetCells`
+(`exists_fin_family`, `eq_nil_of_forall_not_mem`, `unitTerm`, `InTWith.plainTerm`),
+`LocalisedStellar.GNetCells`
 (`nodup_of_map`), the localised model's `siteRay_inj` and `rename_siteRay`, and the library's
 `ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`, `IndexBijection.ofBijective`,
 `starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`, `Term.subst_of_ground` and
@@ -829,5 +851,138 @@ theorem tableInitial_holds : tableInitial := by
     fun F hF => ?_, fun X F hX hF => hX (hF.source_eq_nil rfl)⟩⟩
   rw [hF.eq_nil_iff.mpr rfl]
   exact fun _ _ => Iff.rfl
+
+/-! ## The comparison with finite sets
+
+FinSet is the comparison's oracle: the finite set of a carrier is the type of its positions,
+`Fin elems.length`, and a function between finite sets is a function between positions. A table
+arrow has exactly one such function (`TableFunction`), every such function has a table arrow, and
+two table arrows are equal in the explicit equality iff their functions are equal. -/
+
+section Comparison
+
+variable {X Y : TableCarrier} {F F' : List (Term signature × Term signature)}
+  {φ φ' : Fin X.elems.length → Fin Y.elems.length}
+
+/-- **The positions of a carrier number its elements, each once** (support; ledger S0.pres): no
+element is listed twice. No choice. -/
+theorem TableCarrier.get_injective (X : TableCarrier) {i j : Fin X.elems.length}
+    (h : X.elems.get i = X.elems.get j) : i = j :=
+  Fin.ext ((List.Nodup.getElem_inj X.nodup).mp h)
+
+/-- **An element of a carrier is at a position** (support; ledger S0.pres). No choice. -/
+theorem TableCarrier.mem_iff_get (X : TableCarrier) {v : Term signature} :
+    v ∈ X.elems ↔ ∃ i : Fin X.elems.length, X.elems.get i = v :=
+  ⟨fun h => let ⟨i, hi, e⟩ := List.mem_iff_getElem.mp h; ⟨⟨i, hi⟩, e⟩,
+    fun ⟨i, e⟩ => e ▸ List.getElem_mem i.isLt⟩
+
+/-- **The pairs of a table arrow, through its function** (support; ledger G1.cmor): `(x, y)` is a
+row iff `x` is at some position `i` and `y` at the position `φ i`. No choice. -/
+theorem TableFunction.mem_iff (hφ : TableFunction X Y F φ) (hF : IsTableArrow X Y F)
+    {x y : Term signature} :
+    (x, y) ∈ F ↔ ∃ i, X.elems.get i = x ∧ Y.elems.get (φ i) = y := by
+  constructor
+  · intro h
+    obtain ⟨i, rfl⟩ := X.mem_iff_get.mp (hF.input_mem h)
+    exact ⟨i, rfl, hF.functional (hφ i) h⟩
+  · rintro ⟨i, rfl, rfl⟩
+    exact hφ i
+
+/-- **A table arrow has at most one function** (support; ledger G1.cmor): a row's output is
+determined by its input, and a position of `Y` by its element. No choice. -/
+theorem TableFunction.unique (hφ : TableFunction X Y F φ) (hφ' : TableFunction X Y F φ')
+    (hF : IsTableArrow X Y F) : φ' = φ :=
+  funext fun i => Y.get_injective (hF.functional (hφ' i) (hφ i))
+
+/-- **A table arrow has a function** (support; ledger G1.cmor): the position of each row's output,
+by a finite choice over the positions of `X` (`exists_fin_family`). No choice. -/
+theorem exists_tableFunction (hF : IsTableArrow X Y F) : ∃ φ, TableFunction X Y F φ :=
+  exists_fin_family (P := fun (i : Fin X.elems.length) (j : Fin Y.elems.length) =>
+      (X.elems.get i, Y.elems.get j) ∈ F) fun i => by
+    obtain ⟨y, hy⟩ := hF.total (List.getElem_mem i.isLt)
+    obtain ⟨j, rfl⟩ := Y.mem_iff_get.mp (hF.output_mem hy)
+    exact ⟨j, hy⟩
+
+/-- **Two table arrows are equal in the explicit equality iff their functions are equal** (support;
+ledger G1.cmor): the comparison is well defined and faithful. No choice. -/
+theorem tableEq_iff_tableFunction_eq (hF : IsTableArrow X Y F) (hF' : IsTableArrow X Y F')
+    (hφ : TableFunction X Y F φ) (hφ' : TableFunction X Y F' φ') : TableEq F F' ↔ φ = φ' := by
+  constructor
+  · intro h
+    exact TableFunction.unique hφ' (fun i => (h _ _).mp (hφ i)) hF'
+  · rintro rfl x y
+    rw [hφ.mem_iff hF, hφ'.mem_iff hF']
+
+/-- **Every function between the positions is a table arrow's** (support; ledger G1.cmor): the
+rows `(x, φ(x))` in the order of `X` (`exists_rows_of_forall_mem`); the comparison is full. No
+choice. -/
+theorem exists_tableArrow_of_function (X Y : TableCarrier)
+    (φ : Fin X.elems.length → Fin Y.elems.length) :
+    ∃ F, IsTableArrow X Y F ∧ TableFunction X Y F φ := by
+  obtain ⟨F, hF, hP⟩ := exists_rows_of_forall_mem (l := X.elems)
+    (P := fun x y => ∃ i, X.elems.get i = x ∧ Y.elems.get (φ i) = y) fun x hx => by
+      obtain ⟨i, rfl⟩ := X.mem_iff_get.mp hx
+      exact ⟨_, i, rfl, rfl⟩
+  refine ⟨F, ⟨by rw [hF], fun r hr => ?_⟩, fun i => ?_⟩
+  · obtain ⟨i, -, e⟩ := hP r hr
+    rw [← e]
+    exact List.getElem_mem _
+  · have hi : X.elems.get i ∈ F.map Prod.fst := by
+      rw [hF]
+      exact List.getElem_mem i.isLt
+    obtain ⟨r, hr, e⟩ := List.mem_map.mp hi
+    obtain ⟨i', e₁, e₂⟩ := hP r hr
+    obtain rfl : i' = i := X.get_injective (e₁.trans e)
+    have hr' : r = (X.elems.get i', Y.elems.get (φ i')) := Prod.ext e₁.symm e₂.symm
+    rw [← hr']
+    exact hr
+
+/-- **The identity table's function is the identity** (support; ledger G1.cmor). No choice. -/
+theorem tableFunction_idTable (X : TableCarrier) : TableFunction X X (idTable X) fun i => i :=
+  fun i => mem_idTable.mpr ⟨List.getElem_mem i.isLt, rfl⟩
+
+/-- **The carrier of a generated type** (support; ledger S0.pres): its closed values, in
+`genValues`' order. They are plain and ground (`InTWith.plainTerm`, `ground_of_isValue`), with no
+repetition (`genValues_nodup`), and it is nonempty, a generated type having a value. -/
+def valuesCarrier (A : CaseSort genSignature.Base) : TableCarrier :=
+  ⟨genValues A, fun _ hv => ⟨InTWith.plainTerm (mem_genValues_iff.mp hv),
+    ground_of_isValue (mem_genValues_iff.mp hv)⟩, genValues_nodup A⟩
+
+/-- **It is the carrier of its type** (support; ledger S0.pres): `mem_genValues_iff`. No choice. -/
+theorem valuesCarrier_isValuesOf (A : CaseSort genSignature.Base) :
+    (valuesCarrier A).IsValuesOf A :=
+  fun _ => mem_genValues_iff
+
+/-- **Every finite size is a carrier's, zero included** (support; ledger S0.pres): the empty carrier
+for `0`, and for `k + 1` the carrier of #498's `N_{k+1}` (`sizedType`), with `k + 1` values. No
+choice. -/
+theorem exists_tableCarrier_length : ∀ n : Nat, ∃ X : TableCarrier, X.elems.length = n
+  | 0 => ⟨emptyCarrier, rfl⟩
+  | k + 1 => ⟨valuesCarrier (sizedType k), length_genValues_sizedType k⟩
+
+end Comparison
+
+/-- **`tableComparison`, proved** (generated; ledger G1.cmor, given S0.*, S1.wire, with the supplied
+selection `IsSelectedExecution` (S0.exec); the review of #512, item 8: "FinSet comparison"; #58
+record 7327471280, H3c.2, l. 21: "this gives the finite-set category including initial object"):
+the positions number a carrier's elements (`TableCarrier.get_injective`,
+`TableCarrier.mem_iff_get`); a table arrow has exactly one function (`exists_tableFunction`,
+`TableFunction.unique`); two table arrows are equal iff their functions are
+(`tableEq_iff_tableFunction_eq`); every function is a table arrow's
+(`exists_tableArrow_of_function`); the identity table's function is the identity
+(`tableFunction_idTable`); every table that a selected composite presents is a table of the
+composite function (`tableClosure_holds`), so its function is the composite of the factors'; and
+every finite size is a carrier's (`exists_tableCarrier_length`). With choice in the composition
+clause only, through the selected composite. -/
+theorem tableComparison_holds : tableComparison := by
+  refine ⟨fun X => ⟨fun _ _ h => X.get_injective h, fun _ => X.mem_iff_get⟩,
+    fun X Y F hF => ?_, fun X Y F F' φ φ' hF hF' hφ hφ' =>
+      tableEq_iff_tableFunction_eq hF hF' hφ hφ', exists_tableArrow_of_function,
+    tableFunction_idTable, fun b X Y Z F G φ ψ hF hG hφ hψ E H hE hH i => ?_,
+    exists_tableCarrier_length⟩
+  · obtain ⟨φ, hφ⟩ := exists_tableFunction hF
+    exact ⟨φ, hφ, fun φ' hφ' => TableFunction.unique hφ hφ' hF⟩
+  · exact ((((tableClosure_holds b X Y Z F G hF hG).2 E hE).1 H).mp hH).2 _ _ |>.mpr
+      ⟨_, hφ i, hψ (φ i)⟩
 
 end TranscendentalSyntax.MLL.CaseTyped
