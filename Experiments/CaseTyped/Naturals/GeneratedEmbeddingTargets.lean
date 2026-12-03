@@ -20,7 +20,8 @@ it is stated first at the quotient owner over a sort signature (`CaseTyped.Arrow
 the owner's instance at `genSignature` to its instance at any sort signature. Statement first:
 this module holds the definitions and every target as a `def … : Prop`, **with no proof but those
 a definition needs**, and nothing here is a hypothesis of a definition of an existing module. The
-statements were committed before any proof.
+statements were committed before any proof; the three targets are now proved, each in full, in
+`CaseTyped.Naturals.GeneratedEmbedding`.
 
 **What it defines**, over a sort signature `S`.
 - *The two statements that the map reads* (`arrowQuotientLiftArrowsAt`,
@@ -34,7 +35,8 @@ statements were committed before any proof.
   From the owner's hom-types at `genSignature`, which are `CaseHom`, to its hom-types at `S`,
   which at `natSignature` are `NatHom`.
 
-**What it states.** Each is a target.
+**What it states.** Each is a target, proved in `CaseTyped.Naturals.GeneratedEmbedding` as
+`X_holds`.
 1. `arrowQuotientLiftConservative`, on terms and representatives, over every sort signature: the
    closed values of a lifted sort are those of the generated type, the same terms; the case-defined
    arrows are kept and reflected; `≃_c` is kept and reflected; a constellation has one relation
@@ -48,7 +50,9 @@ statements were committed before any proof.
    and surjective, it sends the class of a constellation to the class of the same constellation,
    it keeps identities and, under `HMGU`, composition. These are the fields of a
    `LocalisedStellar.FullyFaithfulTransfer` from `caseArrowCategory hMGU` to
-   `natCaseArrowCategory hMGU`, indexed by the generated types; the proofs bundle the record.
+   `natCaseArrowCategory hMGU`, indexed by the generated types; the proofs bundle the record
+   (`arrowQuotientGeneratedTransfer`), and, between the owner's instances,
+   `arrowQuotientLiftTransfer`.
 
 **Which equality each clause states.** The values: equality of terms. Arrows and `≃_c`: the same
 constellations satisfy the same predicate, an iff. Relations: equality of relations between closed
@@ -107,7 +111,8 @@ of the constellations, at two signatures. Identities and composition: equalities
 `arrowQuotientLiftClasses` and `arrowQuotientGeneratedEmbedding` mention `CompositeExecution` and
 the chosen composite of the owner's and the two categories' compositions, which use it.
 
-**Ledger** (plan §4). Scope: naturals. Targets (kind generated, lean target: each is stated here):
+**Ledger** (plan §4). Scope: naturals. Targets (kind generated, lean proved: each is proved in
+`CaseTyped.Naturals.GeneratedEmbedding`):
 `arrowQuotientLiftConservative` (G3.PM, given S0.*), `arrowQuotientLiftClasses` (G3.PM, given
 S0.*, S1.wire and L.hMGU) and `arrowQuotientGeneratedEmbedding` (G3.PM, given S0.*, S1.wire,
 L.hMGU and S3.N). Support: `arrowQuotientLiftArrowsAt`, `arrowQuotientLiftEquivCAt`,
@@ -175,9 +180,10 @@ end Map
 /-! ## The targets -/
 
 /-- **The statement: the generated types' terms, arrows, `≃_c` and relations are those of their
-lifts** (target; ledger G3.PM, given S0.*; IK report §1.9, ll. 443–445; the review of #531,
-6165264900, item 8: "transport typed terms, arrows, EquivC and actual composition; no new value
-enumeration at N"), over every sort signature `S`:
+lifts** (target, proved in `CaseTyped.Naturals.GeneratedEmbedding`:
+`arrowQuotientLiftConservative_holds`; ledger G3.PM, given S0.*; IK report §1.9, ll. 443–445; the
+review of #531, 6165264900, item 8: "transport typed terms, arrows, EquivC and actual composition;
+no new value enumeration at N"), over every sort signature `S`:
 1. *values*: the closed values of `liftGenSort S A` are those of `A`, the same terms;
 2. *arrows*: a constellation is a case-defined arrow between two lifted sorts exactly when it is
    one between the generated types (`arrowQuotientLiftArrowsAt S`);
@@ -197,10 +203,11 @@ def arrowQuotientLiftConservative : Prop :=
       arrowQuotientRel (liftGenSort S A) (liftGenSort S B) f x y ↔ arrowQuotientRel A B f x y) ∧
     ∀ A B : CaseSort genSignature.Base, liftGenSort S A = liftGenSort S B → A = B
 
-/-- **The statement: the embedding on the classes, between the owner's instances** (target; ledger
-G3.PM, given S0.*, S1.wire and L.hMGU; IK report l. 445, "M_c^gen is the full subcategory of
-M_c^N on the finite types, with the same hom-sets, ≃_c and composition"), over every sort
-signature `S` and every proof of the two statements that the map reads:
+/-- **The statement: the embedding on the classes, between the owner's instances** (target, proved
+in `CaseTyped.Naturals.GeneratedEmbedding`: `arrowQuotientLiftClasses_holds`; ledger G3.PM, given
+S0.*, S1.wire and L.hMGU; IK report l. 445, "M_c^gen is the full subcategory of M_c^N on the
+finite types, with the same hom-sets, ≃_c and composition"), over every sort signature `S` and
+every proof of the two statements that the map reads:
 1. *the map on representatives*: the class of a representative goes to the class of the same
    constellation;
 2. *faithful and full on the generated types*: on each hom-type the map is injective, and
@@ -245,10 +252,12 @@ def arrowQuotientLiftClasses : Prop :=
       ArrowQuotientHom.rel hs' (arrowQuotientLift ha he p) = ArrowQuotientHom.rel hs p
 
 /-- **The statement: #498's category of case-defined arrows between generated types is embedded,
-fully and faithfully, in #531's category at N** (target; ledger G3.PM, given S0.*, S1.wire, L.hMGU
-and S3.N; IK report §1.9, l. 445: "M_c^gen is the full subcategory of M_c^N on the finite types,
-with the same hom-sets, ≃_c and composition"; the review of #531, 6165264900, item 8: "P1 fully
-faithful embedding of the finite generated subcategory"), for the map `arrowQuotientLift` at
+fully and faithfully, in #531's category at N** (target, proved in
+`CaseTyped.Naturals.GeneratedEmbedding`: `arrowQuotientGeneratedEmbedding_holds`, with the record
+`arrowQuotientGeneratedTransfer`; ledger G3.PM, given S0.*, S1.wire, L.hMGU and S3.N; IK report
+§1.9, l. 445: "M_c^gen is the full subcategory of M_c^N on the finite types, with the same
+hom-sets, ≃_c and composition"; the review of #531, 6165264900, item 8: "P1 fully faithful
+embedding of the finite generated subcategory"), for the map `arrowQuotientLift` at
 `natSignature`, read from `CaseHom A B` to `NatHom (liftGenSort natSignature A)
 (liftGenSort natSignature B)`, which are the owner's hom-types by definition, at every proof of
 the two statements that it reads:
