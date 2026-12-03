@@ -92,10 +92,10 @@ and `pairingContextSoundness_holds` (l. 1782); #541's, in
 `CaseTyped.CoproductJointContextProofs`: `taggedWindow` (l. 216), `summandWindow_taggedWindow`
 (l. 223) and `jointWindow_injTerm` (l. 274), and in `CaseTyped.PairingContextReadingProofs`:
 `pairingContextCompletenessClosedEndpoints_holds` (l. 1147). For the second part: #529's
-`toUnitArrow_terminal_at` (`CaseTyped.TerminalObject`, l. 435), `caseArrow_groundSplit_values`,
+`toUnitArrow_terminal_at` (`CaseTyped.TerminalObject`, l. 336), `caseArrow_groundSplit_values`,
 `equivC_iff_arrowRel_arrowTyping` and `caseArrow_arrowTyping_iff` (`CaseTyped.ArrowCategory`,
 ll. 589, 541 and 389); #534's `CoproductContexts.caseArrow_constArrow_at` and
-`CoproductContexts.arrowRel_constArrow_at` (`CaseTyped.ConstantArrowsAt`, ll. 165 and 175);
+`CoproductContexts.arrowRel_constArrow_at` (`CaseTyped.ConstantArrowsAt`, ll. 294 and 305);
 #526's `perStarArrow_groundSplit` (l. 1758), `starRelates_groundSplit_iff` (l. 1773),
 `not_splitsWellShaped_of_starRelates` (l. 833) and
 `not_equivC_of_rcShaped_of_not_splitsWellShaped` (l. 1676), in

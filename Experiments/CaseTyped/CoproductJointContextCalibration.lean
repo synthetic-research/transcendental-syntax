@@ -151,11 +151,11 @@ property is refuted beyond these two clauses of the supplied construction.
   `jointHittingSeparationClosedEndpointsRight_holds` (`CaseTyped.PairingContextReadingProofs`,
   ll. 853 and 865), and the mixed-sort fixture `calReadingOne`, `calReadingMixed_hits` and
   `calReadingMixed_read` (`CaseTyped.PairingContextReadingCalibration`, ll. 506, 534 and 635).
-- #534, in the library: `CoproductContexts.fixtureGenericRestrictions` (l. 357),
-  `CoproductContexts.fixtureGenericRestrictions_separated` (l. 397),
-  `CoproductContexts.fixtureGenericRestrictions_exist` (l. 446),
-  `CoproductContexts.copairEtaNotContextual` (l. 470) and
-  `CoproductContexts.copairMediatorNotUnique` (l. 490), of `CaseTyped.CoproductContexts`, proved
+- #534, in the library: `CoproductContexts.fixtureGenericRestrictions` (l. 362),
+  `CoproductContexts.fixtureGenericRestrictions_separated` (l. 402),
+  `CoproductContexts.fixtureGenericRestrictions_exist` (l. 451),
+  `CoproductContexts.copairEtaNotContextual` (l. 475) and
+  `CoproductContexts.copairMediatorNotUnique` (l. 495), of `CaseTyped.CoproductContexts`, proved
   in `CaseTyped.CoproductContextCalibration`.
 - #541, in the library: `CoproductJointContexts.copairRestrictionsPairingContext`
   (`CaseTyped.CoproductJointContexts`, l. 369), proved in
