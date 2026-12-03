@@ -19,8 +19,9 @@ definition needs, and no existing statement changes.
 **Since the review of #535** (review 6166690965, items 3 and 4), the comparison with functions is
 also stated at the quotient, statement first: the map from the hom-type of the restricted category
 to the functions between the admitted values, the category of those functions, and two statements,
-10 and 11 below, which are targets: stated here, with no proof yet. They are what a fully faithful
-functor from the restricted category to the category of functions needs.
+10 and 11 below, which were stated here before any proof and are since **proved**, in
+`CaseTyped.ConstraintCompilerCategoryProofs`. They are what a fully faithful functor from the
+restricted category to the category of functions needs.
 
 **Why it is a module of its own.** The review of #530 decides it (item 8): "I recommend moving the
 composition target and proof to a separate RestrictedArrows/ConstraintCompilerCategory module,
@@ -63,9 +64,9 @@ no longer imports `CaseTyped.ArrowCategory`.
   supplied: the target of the comparison, defined here because the base has none with these
   objects. It is not the table category's `tableFunctionCategory`.
 
-**What it states.** Each is a `Prop`; none is proved here. The first nine are proved, each by its
-`_holds` theorem, in `CaseTyped.ConstraintCompilerCategoryProofs`. The two of the review of #535,
-10 and 11, are targets, not yet proved.
+**What it states.** Each is a `Prop`; none is proved here. All eleven are proved, each by its
+`_holds` theorem, in `CaseTyped.ConstraintCompilerCategoryProofs`: the nine of #530 and of its
+review, and the two of the review of #535, 10 and 11.
 1. `constraintCompiler_composition` (H8-15c, l. 31): operational composition on admitted
    inputs, on shapes and lists of constraints. For classes of case-defined arrows between the
    sorts of three shapes that keep the admitted values, equality on the admitted inputs is a
@@ -91,19 +92,19 @@ no longer imports `CaseTyped.ArrowCategory`.
 9. `constraintCompiler_restricted_bundled`: under `HMGU`, a `LocalisedStellar.CategoryData` whose
    objects are the well-scoped systems and whose arrows are the classes of preserving arrows, with
    the identity classes, composition by the ambient composite, and the two statements above.
-10. `constraintCompiler_restricted_toFunction` (a target): the function of the class of a
+10. `constraintCompiler_restricted_toFunction`: the function of the class of a
     preserving arrow is that arrow's restriction, and the map from classes to functions between
     the admitted values is injective and surjective.
-11. `constraintCompiler_restricted_functorial` (a target): the function of the class of the
+11. `constraintCompiler_restricted_functorial`: the function of the class of the
     identity class is the identity function, and, under `HMGU`, the function of the class of an
     ambient composite is the composite of the two classes' functions.
 
 Statements 10 and 11 are the `inj`, `surj`, `map_id` and `map_comp` of a
 `LocalisedStellar.FullyFaithfulTransfer` from the restricted category to
 `WellScopedSystem.admittedFunctionCategory`, the identity on objects, read at the classes'
-representatives. The record itself is to be `CaseTyped.ConstraintCompilerCategoryProofs`'s, where
-the restricted category's record is: `WellScopedSystem.restrictedFunctionTransfer`. `HMGU` enters
-in the restricted category's composition only.
+representatives. The record itself is `CaseTyped.ConstraintCompilerCategoryProofs`'s, where the
+restricted category's record is: `WellScopedSystem.restrictedFunctionTransfer`. `HMGU` enters in
+the restricted category's composition only.
 
 **The object with no admitted value.** In this category an object with no admitted value has
 exactly one arrow to every object. That is a statement about well-scoped systems, which are
@@ -113,7 +114,7 @@ that object is inhabited, its ambient hom-types are inhabited, and nothing of R_
 It does not conflict with #534's theorem that no generated type is initial
 (`CaseTyped.NoInitialObject`), which is about #498's category of the ambient classes between
 generated types. The review of #535 asks to name this at the bundled category (item 4): the
-theorem is to be `WellScopedSystem.restrictedCategory_unique_of_empty`, in
+theorem is `WellScopedSystem.restrictedCategory_unique_of_empty`, in
 `CaseTyped.ConstraintCompilerCategoryProofs`, where the record is. Its statement is the last
 clause of `constraintCompiler_restricted_emptySource`, stated here in #535, read at
 `WellScopedSystem.restrictedCategory`.
@@ -228,9 +229,9 @@ proved), none a target row: `constraintCompiler_composition` (G1.comp, given S0.
 and L.encoding); the statements on the equality, the identity and the two empty admitted sets
 (G1.comp, given S0.* and L.encoding), on composition, the laws and the bundle (G1.comp, given
 S0.*, S1.wire, L.hMGU and L.encoding), and the comparison with functions (G1.cmor, given S0.* and
-L.encoding). And the two statements of the review of #535, lean target until proved: the function
-of a class (G1.cmor, given S0.* and L.encoding) and its functoriality (G1.cmor, given S0.*,
-S1.wire, L.hMGU and L.encoding).
+L.encoding). And the two statements of the review of #535, proved there too: the function of a
+class (G1.cmor, given S0.* and L.encoding) and its functoriality (G1.cmor, given S0.*, S1.wire,
+L.hMGU and L.encoding).
 
 **Imports.** `CaseTyped.ConstraintCompilerChecked`, for well-scoped systems and their admitted
 values, and through it `CaseTyped.ConstraintCompiler`, for the shapes, the constraints and the
@@ -565,7 +566,7 @@ def constraintCompiler_restricted_bundled : Prop :=
 /-! ## The statements: the comparison at the quotient (the review of #535, item 3) -/
 
 /-- **The function of a class: what it is, and that the map is injective and surjective**
-(generated, a target: to be proved in `CaseTyped.ConstraintCompilerCategoryProofs`, as
+(generated, proved in `CaseTyped.ConstraintCompilerCategoryProofs`:
 `constraintCompiler_restricted_toFunction_holds`; ledger G1.cmor, given S0.* and L.encoding; the
 review of #535, item 3: "expose the actual quotient-level map RestrictedHom → (A.AdmittedSet →
 B.AdmittedSet) by Quotient.lift, prove bijective"; #58 record 7341973333, H8-14d, l. 38): for two
@@ -594,8 +595,8 @@ def constraintCompiler_restricted_toFunction : Prop :=
     ∀ φ : A.AdmittedSet → B.AdmittedSet,
       ∃ p : A.RestrictedHom B, WellScopedSystem.RestrictedHom.toFunction p = φ
 
-/-- **The function of a class keeps identities and, under `HMGU`, composition** (generated, a
-target: to be proved in `CaseTyped.ConstraintCompilerCategoryProofs`, as
+/-- **The function of a class keeps identities and, under `HMGU`, composition** (generated,
+proved in `CaseTyped.ConstraintCompilerCategoryProofs`:
 `constraintCompiler_restricted_functorial_holds`; ledger G1.cmor, given S0.*, S1.wire, L.hMGU and
 L.encoding; the review of #535, item 3: "prove bijective and id/comp preservation by induction, and
 bundle a hom equivalence and comparison functor"):
