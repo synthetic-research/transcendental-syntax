@@ -439,8 +439,9 @@ of whose pairs two distinct stars of `F` relate. Then `F` and `F'` are context-e
 way round, and have the same capped hitting function: they cover each other
 (`pointCover_of_maskedStar`, `contextEquiv_of_pointCover`, `sameHitting_of_pointCover`). The two
 orientations are "added" and "removed". For every selected execution of each side; no `HMGU`.
-The two arrows need not have the same guards (`SameGuards`), as the track's third fixture
-shows. -/
+The equality proved is `ContextEquiv`, with the equality of the two hitting functions; between
+the stars it is a mutual covering, not a bijection, and the two arrows need not have the same
+guards (`SameGuards`), as the track's third fixture shows. -/
 theorem contextEquiv_of_maskedStar (ha : κ a = some A) (hb : κ b = some B)
     (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') {t : RawStar signature} {n : Nat}
     (hn : F n = none) (hFF' : ∀ m, F' m = if m = n then some t else F m)
@@ -508,12 +509,13 @@ theorem selected_perStar_cases (hf : PerStarArrow κ a b f) (hg : PerStarArrow �
 G1.comp, given S0.* and S1.wire; the review of #526, item 9: "Prove independence/scope of these
 premises"): for per-star arrows `f : A → B` and `g : B → C` between generated types, each with a
 star, every ordinary composite (`CompositeExecution`) is a per-star arrow `A → C` and the join of
-`f` and `g` under some key. It is a selected composite (`selected_perStar_cases`), so
-`keyedJoin_of_selected` applies; its proof then takes the branch that does not use empty
-absorption. So what the track proves of the selected composites of two arrows with a star each
-holds of their ordinary composites. With an empty factor it does not: ordinary execution then
-keeps a star (H3b's fixtures, `CaseTyped.EmptyTypeCalibration`), where the selected composite has
-none (`selected_perStar_cases`). -/
+`f` and `g` under some key, a correspondence of its occurrences with the pairs of stars whose
+relations meet. It is a selected composite (`selected_perStar_cases`), so `keyedJoin_of_selected`
+applies; its proof then takes the branch that does not use empty absorption. So what the track
+proves of the selected composites of two arrows with a star each holds of their ordinary
+composites. With an empty factor it does not: ordinary execution then keeps a star (H3b's
+fixtures, `CaseTyped.EmptyTypeCalibration`), where the selected composite has none
+(`selected_perStar_cases`). -/
 theorem keyedJoin_of_composite (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
     (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g) (hfne : ∃ k, Occurs f k)
     (hgne : ∃ j, Occurs g j) (hE : CompositeExecution b f g E) :
@@ -620,9 +622,10 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
   {A B : CaseSort genSignature.Base} {F F' : RawConstellation signature}
 
 /-- **`E` and `E'` hit alike the windows of pairs and of inputs** (support; ledger S0.sequent):
-the same stars, none, one or several alike, at each pair of closed values and at each closed
-input. The two hypotheses of `equivC_of_sameHitsAt_points`, named: the data that suffice for the
-pole's verdict on two per-star arrows. It mentions no test and no pole. -/
+at each pair of closed values and at each closed input, the stars inside the window are none for
+both, one for both, or several for both (`SameHitsAt`). The two hypotheses of
+`equivC_of_sameHitsAt_points`, named: data that suffice for the pole's verdict on two per-star
+arrows. It mentions no test and no pole. -/
 def SameHitsAtPoints (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (E E' : RawConstellation signature) : Prop :=
   (∀ x₀ z₀, SameHitsAt κ a b E E' (pointWindow x₀ z₀)) ∧
@@ -644,7 +647,9 @@ This is T6's proof without its last step: the composites are keyed joins
 rectangles of typed patterns, where `SameHitting` applies (`sameHitsAt_of_sameHitting`). No test,
 no `P_sh` and no `≃_c` is named, so neither the split condition nor D1-b is used: T6 is this
 theorem followed by `equivC_of_sameHitsAt_points`, four times. Of the selection it uses what the
-keyed join uses. For every selected execution of each side; no `HMGU`. -/
+keyed join uses. What is proved is agreement of the stars' hits at those windows, none, one or
+several alike; no equivalence under the pole is concluded here. For every selected execution of
+each side; no `HMGU`. -/
 theorem sameHitsAtPoints_of_sameHitting (ha : κ a = some A) (hb : κ b = some B)
     (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') (hSH : SameHitting κ a b F F') :
     SameHitsAtPoints κ a b F F' ∧

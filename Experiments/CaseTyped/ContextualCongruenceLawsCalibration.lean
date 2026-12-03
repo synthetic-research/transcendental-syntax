@@ -773,8 +773,8 @@ at the head in both. Then
   context giving a variable one sort;
 - at `(1 + 2) × (1 + 2)`, it sends them to `pair(x, x)`;
 - every anti-unifier of `(u, u)` and `(v, v)` at the first product has the mixed pair `(u, v)` as
-  an instance, and none at the second has: the two components are independent exactly when their
-  sorts differ.
+  an instance, and none at the second has: the two components are independent at the first
+  product and correlated at the second.
 
 Up to instance sets; no normal form is claimed. No `HMGU`, and no choice. -/
 theorem calAntiUnify_sorts :
