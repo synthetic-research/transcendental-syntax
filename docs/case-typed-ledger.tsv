@@ -3328,6 +3328,7 @@ CaseTyped.Naturals.arrowQuotientLiftRep	Experiments.CaseTyped.Naturals.Generated
 CaseTyped.Naturals.arrowQuotientArrowRel_liftGenLocation_iff	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	support	G3.PM	-	-	proved
 CaseTyped.Naturals.arrowQuotientGeneratedEmbedding_holds	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,7238256438,6165264900	proved
 CaseTyped.Naturals.arrowQuotientGeneratedTransfer	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	support	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	-	proved
+CaseTyped.Naturals.arrowQuotientGeneratedTransfer_eq	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	support	G3.PM	L.hMGU	-	proved
 CaseTyped.Naturals.arrowQuotientLiftArrows_at	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	generated	G3.PM	S0.*	7238107856,7238822093,7238256438,6165264900	proved
 CaseTyped.Naturals.arrowQuotientLiftClasses_holds	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU	7238107856,7238822093,7238256438,6165264900	proved
 CaseTyped.Naturals.arrowQuotientLiftConservative_holds	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	generated	G3.PM	S0.*	7238107856,7238822093,7238256438,6165264900	proved
@@ -5288,6 +5289,7 @@ CaseTyped.arrowQuotientCaseArrow_congr	Experiments.CaseTyped.ArrowQuotientProofs
 CaseTyped.arrowQuotientCaseArrow_typing_iff	Experiments.CaseTyped.ArrowQuotientProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.arrowQuotientCategory	Experiments.CaseTyped.ArrowQuotientProofs	base	support	G1.comp	S0.*,S1.wire,L.hMGU	-	proved
 CaseTyped.arrowQuotientCategoryExists_holds	Experiments.CaseTyped.ArrowQuotientProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7238107856,6165264900	proved
+CaseTyped.arrowQuotientCategory_eq	Experiments.CaseTyped.ArrowQuotientProofs	base	support	G1.comp	L.hMGU	-	proved
 CaseTyped.arrowQuotientClassLaws_at	Experiments.CaseTyped.ArrowQuotientProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7238107856,6165264900	proved
 CaseTyped.arrowQuotientClasses_holds	Experiments.CaseTyped.ArrowQuotientProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7238107856,6165264900	proved
 CaseTyped.arrowQuotientCongr_at	Experiments.CaseTyped.ArrowQuotientProofs	base	generated	G1.comp	S0.*,S1.wire	7238107856,6165264900	proved

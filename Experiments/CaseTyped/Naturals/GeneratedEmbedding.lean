@@ -43,7 +43,8 @@ enumeration at N)").
   (`arrowQuotientGeneratedEmbedding_holds`), and bundled (`arrowQuotientGeneratedTransfer`): a
   `LocalisedStellar.FullyFaithfulTransfer` from #498's `caseArrowCategory hMGU` to #531's
   `natCaseArrowCategory hMGU`, indexed by the generated types, the identity on the first's
-  objects and `liftGenSort natSignature` on the second's.
+  objects and `liftGenSort natSignature` on the second's. It is the owner's bundle at N's sort
+  oracle, code and values (`arrowQuotientGeneratedTransfer_eq`, by `rfl`).
 
 **What it is, and what it is not.** Full and faithful on the generated types: a bijection of
 classes on each hom-type between two lifted sorts, the identity on the underlying constellations,
@@ -96,7 +97,8 @@ generated types is read in `S` (`liftCtx`), with the same closed sorted substitu
 `arrowQuotientLiftConservative_holds`, `arrowQuotientLift_ofRep`, `arrowQuotientLift_injective`,
 `arrowQuotientLift_surjective`, `arrowQuotientLift_id` and `arrowQuotientLift_rel`. The others,
 `arrowQuotientLift_comp`, `arrowQuotientLiftClasses_holds`, `arrowQuotientGeneratedEmbedding_holds`
-and the three bundles, use it, through `CompositeExecution` and the chosen composite.
+and the three bundles, with `arrowQuotientGeneratedTransfer_eq`, use it, through
+`CompositeExecution` and the chosen composite.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `arrowQuotientLiftArrows_at`,
 `arrowQuotientLiftEquivC_at`, `arrowQuotientRel_liftGen_iff`,
@@ -105,11 +107,12 @@ and the three bundles, use it, through `CompositeExecution` and the chosen compo
 S0.*); `arrowQuotientLift_comp` and `arrowQuotientLiftClasses_holds` (G3.PM, given S0.*, S1.wire
 and L.hMGU); `arrowQuotientGeneratedEmbedding_holds` (G3.PM, given S0.*, S1.wire, L.hMGU and
 S3.N). Support, proved: `arrowQuotientLocation_liftGen` and `arrowQuotientLiftGenSort_injective`
-(G3.IC); `arrowQuotientArrowRel_liftGenLocation_iff` and `arrowQuotientLift_ofRep` (G3.PM).
-Support, data: `arrowQuotientLiftTransferOf` and `arrowQuotientLiftTransfer` (G3.PM, given S0.*,
-S1.wire and L.hMGU) and `arrowQuotientGeneratedTransfer` (G3.PM, given S0.*, S1.wire, L.hMGU and
-S3.N). The three targets of `CaseTyped.Naturals.GeneratedEmbeddingTargets` are proved here.
-Supplied here: nothing.
+(G3.IC); `arrowQuotientArrowRel_liftGenLocation_iff` and `arrowQuotientLift_ofRep` (G3.PM);
+`arrowQuotientGeneratedTransfer_eq` (G3.PM, given L.hMGU). Support, data:
+`arrowQuotientLiftTransferOf` and `arrowQuotientLiftTransfer` (G3.PM, given S0.*, S1.wire and
+L.hMGU) and `arrowQuotientGeneratedTransfer` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N). The
+three targets of `CaseTyped.Naturals.GeneratedEmbeddingTargets` are proved here. Supplied here:
+nothing.
 
 **Imports.** `CaseTyped.Naturals.GeneratedEmbeddingTargets`, for the statements and the map, and
 through it `CaseTyped.ArrowCategory` and `CaseTyped.Naturals.Category` (the two categories and
@@ -120,7 +123,9 @@ sort contexts (`liftCtx`, `unliftCtx`, `rayTyped_liftGenLocation`, `rayTyped_unl
 (`arrowQuotientLocation_congr`, `arrowQuotientCaseArrow_congr`), its classes
 (`ArrowQuotientHom.ofRep_eq_ofRep_iff`, `ArrowQuotientHom.exists_rep`,
 `ArrowQuotientHom.comp_ofRep`, `ArrowQuotientRep.comp_spec`), `arrowQuotientExecutions_at` and
-`arrowQuotientCategory`. No calibration module.
+`arrowQuotientCategory`. Through `CaseTyped.Naturals.Category`, `CaseTyped.Naturals.Instances`
+(`natOracle`, `SortCode.nat`) and `CaseTyped.Naturals.InternalCompletenessAt`
+(`isValue_natValue`). No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -402,5 +407,16 @@ def arrowQuotientGeneratedTransfer (hMGU : HMGU) :
   surj := fun _ _ => (arrowQuotientGeneratedEmbedding_holds _ _).1 _ _ |>.2
   map_comp := fun _ _ _ g f => (arrowQuotientGeneratedEmbedding_holds _ _).2.2.2 hMGU _ _ _ f g
   map_id := fun A => (arrowQuotientGeneratedEmbedding_holds _ _).2.2.1 A
+
+/-- **The embedding at N is the owner's, at N's sort oracle, code and values** (support; ledger
+G3.PM, given L.hMGU): `arrowQuotientGeneratedTransfer hMGU`, between the two existing categories,
+is `arrowQuotientLiftTransfer` between the owner's categories at `genSignature` and at
+`natSignature`, the two pairs of categories being equal by definition
+(`arrowQuotientCategory_gen`, `arrowQuotientCategory_nat`): an equality of the two records, by
+`rfl`. -/
+theorem arrowQuotientGeneratedTransfer_eq (hMGU : HMGU) :
+    arrowQuotientGeneratedTransfer hMGU =
+      arrowQuotientLiftTransfer natOracle SortCode.nat isValue_natValue hMGU :=
+  rfl
 
 end TranscendentalSyntax.MLL.CaseTyped.Naturals

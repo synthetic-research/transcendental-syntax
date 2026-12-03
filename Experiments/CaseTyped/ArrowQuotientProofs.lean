@@ -50,8 +50,8 @@ the constant arrows that it uses are above `CaseTyped.ArrowCategory`, and this m
   (`ArrowQuotientHom.rel_comp`). Together, the target `arrowQuotientRelation_holds`.
 - *The category* (`arrowQuotientCategory O K hd hMGU`): `arrowQuotientCategoryOf` at the proofs
   above, a `LocalisedStellar.CategoryData` on the sorts of `S`, for a sort oracle `O`, a code of
-  the sorts `K`, closed values `hd` and `HMGU`; and the target
-  `arrowQuotientCategoryExists_holds`.
+  the sorts `K`, closed values `hd` and `HMGU`; it is the same category for every such choice
+  (`arrowQuotientCategory_eq`, by `rfl`); and the target `arrowQuotientCategoryExists_holds`.
 
 **Which hypothesis each law reads**, as its arguments say. An operation or a law takes the
 statements at the fixed typing that it reads, and nothing else: the identity class
@@ -121,8 +121,9 @@ choice of a composite.
 (G1.rel, given S0.*). Support, proved: the six typing lemmas, `arrowQuotientLocation_typing`,
 `arrowQuotientCaseArrow_typing_iff` and `arrowQuotientRel_idArrow` (S0.sequent);
 `ArrowQuotientRep.comp_spec`, `ArrowQuotientHom.ofRep_eq_ofRep_iff` and
-`ArrowQuotientHom.exists_rep` (G1.comp); `ArrowQuotientHom.rel_ofRep` (G1.eqc). Support, data:
-`arrowQuotientCategory` (G1.comp, given S0.*, S1.wire and L.hMGU). Five targets of
+`ArrowQuotientHom.exists_rep` (G1.comp); `ArrowQuotientHom.rel_ofRep` (G1.eqc);
+`arrowQuotientCategory_eq` (G1.comp, given L.hMGU). Support, data: `arrowQuotientCategory`
+(G1.comp, given S0.*, S1.wire and L.hMGU). Five targets of
 `CaseTyped.ArrowQuotient` are proved here. Supplied here: nothing.
 
 **Imports.** `CaseTyped.ArrowQuotient`, for the statements and the definitions.
@@ -582,6 +583,18 @@ noncomputable def arrowQuotientCategory {S : SortSignature} (O : SortOracle S) (
     (arrowQuotientLemmaA_at O K hd) (arrowQuotientCongr_at O K hd)
     (arrowQuotientClassLaws_at _ _ _ _ (arrowQuotientUnits_at O K hd)
       (arrowQuotientAssoc_at O K hd))
+
+/-- **The category does not depend on the sort oracle, the code or the values** (support; ledger
+G1.comp, given L.hMGU): two choices of them, and two proofs of `HMGU`, give one category: an
+equality of the two `LocalisedStellar.CategoryData`, by `rfl`. They enter the identities and the
+composition through proofs only, the chosen composite being `Classical.choose` of one existence
+statement. So the oracle, the code and the values are hypotheses under which the category
+exists, not data of it. -/
+theorem arrowQuotientCategory_eq {S : SortSignature} (O O' : SortOracle S) (K K' : SortCode S)
+    {d d' : CaseSort S.Base → Term signature} (hd : ∀ s, IsValue S s (d s))
+    (hd' : ∀ s, IsValue S s (d' s)) (hMGU hMGU' : HMGU) :
+    arrowQuotientCategory O K hd hMGU = arrowQuotientCategory O' K' hd' hMGU' :=
+  rfl
 
 /-- **`arrowQuotientCategoryExists`, proved** (generated; ledger G1.comp, given S0.*, S1.wire and
 L.hMGU; IK report l. 76 and l. 286, K1, for `M_c^N`): with a sort oracle, a code of the sorts, a
