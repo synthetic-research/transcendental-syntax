@@ -29,9 +29,11 @@ changed here, and no definition is added to it. The three fixtures are proved in
   per-star arrow and a keyed join of its factors (`KeyedJoin`, `keyedJoin_of_selected`): the three
   facts of the brief in one form, on the stars' relations (`StarRelates`). The splits of a
   per-star arrow are well-shaped iff no two of its stars admit one input
-  (`splitsWellShaped_iff_admitsInput_apart`). The pole reads of a per-star arrow whether a star
-  relates each pair, and whether two distinct stars relate each input (`equivC_of_poleView`: both
-  empty, both ill-split, or both R_c-shaped with one relation).
+  (`splitsWellShaped_iff_admitsInput_apart`). Two data are enough for the pole's verdict on a
+  per-star arrow: whether a star relates each pair, and whether two distinct stars relate each
+  input (`equivC_of_poleView`: both empty, both ill-split, or both R_c-shaped with one relation).
+  That is a sufficient condition for `≃_c`, not a converse: two ill-split arrows are `≃_c` whatever
+  their relations. Below, "the pole reads" a window in this sense only.
   `PointCover E E'` says that every pair a star of `E` relates is related by a star of `E'`, and
   two pairs of two distinct stars by two distinct stars. Two per-star arrows that cover each other
   are `≃_c` (`equivC_of_pointCover`); composition by the selected execution respects covering
@@ -63,7 +65,8 @@ changed here, and no definition is added to it. The three fixtures are proved in
   of the three arrows keyed by flat triples of stars (`KeyedJoin₃`, `keyedJoin₃_left`,
   `keyedJoin₃_right`), so the two cover each other (`pointCover_of_keyedJoin₃`) and are `≃_c`.
 - *T6, soundness of the hitting function* (`contextSoundnessHitting_holds`), in three parts.
-  - *What the pole reads* (`equivC_of_poleView`, `equivC_of_sameHitsAt_points`), as windows: the
+  - *Data that decide the pole's verdict* (`equivC_of_poleView`, `equivC_of_sameHitsAt_points`), as
+    windows: the
     pairs' (`pointWindow`) and the inputs' (`inputWindow`).
   - *The counting step, for any window* (the coordinator's note of 2 December 2026): a window is
     any predicate on pairs (`StarHits`, `HitOnce`, `HitTwice`, `SameHitsAt`); the stars of a keyed
@@ -890,9 +893,10 @@ theorem splitsWellShaped_iff_admitsInput_apart (ha : κ a = some A) (hE : PerSta
     obtain ⟨x, -, hx, hx'⟩ := exists_admitsInput_of_unifiable ha hE.typed hg hg' hu
     exact hno k k' x hne hx hx'
 
-/-- **What the pole reads of a per-star arrow** (generated; ledger G1.eqc, given S0.*; the three
-facts of the track's brief, read together): two per-star arrows `E` and `E'` from `A` to `B`,
-generated types, are `≃_c` when
+/-- **Data that decide the pole's verdict on a per-star arrow** (generated; ledger G1.eqc, given
+S0.*; the three facts of the track's brief, read together): a sufficient condition for `≃_c`, and
+not a converse, since two ill-split arrows are `≃_c` whatever their relations and wherever their
+stars overlap. Two per-star arrows `E` and `E'` from `A` to `B`, generated types, are `≃_c` when
 - they relate the same pairs, each through some star; and
 - at each input, two distinct stars of `E` relate it iff two distinct stars of `E'` do.
 
@@ -948,8 +952,8 @@ theorem equivC_of_poleView (ha : κ a = some A) (hb : κ b = some B) (hE : PerSt
 
 /-- **The pole on per-star arrows: two arrows that cover each other are `≃_c`** (generated; ledger
 G1.eqc, given S0.*): covering each other, they relate the same pairs, and two distinct stars of
-one relate an input iff two distinct stars of the other do, which is all the pole reads
-(`equivC_of_poleView`). The equality proved is `≃_c` at `⊢ A^⊥, B`. -/
+one relate an input iff two distinct stars of the other do, which is enough for the pole's
+verdict (`equivC_of_poleView`). The equality proved is `≃_c` at `⊢ A^⊥, B`. -/
 theorem equivC_of_pointCover (ha : κ a = some A) (hb : κ b = some B) (hE : PerStarArrow κ a b E)
     (hE' : PerStarArrow κ a b E') (h : PointCover κ a b E E') (h' : PointCover κ a b E' E) :
     EquivC (arrowLocation κ a b) E E' :=
