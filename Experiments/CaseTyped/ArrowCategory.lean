@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.Composition
 import Experiments.CaseTyped.Realisation
+import Experiments.LocalisedStellar.CategoryData
 
 /-!
 # R_c⁺: the category of case-defined arrows, and `M_c^gen ≃ FinSet_{≠∅}`
@@ -57,7 +58,9 @@ comparison as a map on them.
   (`CaseArrowRep.comp`, `CaseArrowRep.comp_spec`), well defined by `composite_congr_arrowTyping`.
   Every actual cut of any representatives computes the composite class (`CaseHom.comp_ofRep`). The
   unit and associativity laws are equations in the quotient (`CaseHom.id_comp`, `CaseHom.comp_id`,
-  `CaseHom.comp_assoc`).
+  `CaseHom.comp_assoc`). The interface is packaged as `LocalisedStellar.CategoryData`
+  (`caseArrowCategory`), whose `comp g f` is `CaseHom.comp hMGU f g`; moved here from
+  `CaseTyped.ProductUniversal`, unchanged (the review of #519, item 7).
 - *The comparison on the hom-types*: a class goes to its function `ValueSet A → ValueSet B`
   (`CaseHom.toFun`, through `CaseArrowRep.toFun`, `CaseArrowRep.arrowRel_toFun` and
   `CaseArrowRep.toFun_eq_iff`), whose graph is `R_f` (`CaseHom.arrowRel_iff_toFun`). It keeps
@@ -66,7 +69,9 @@ comparison as a map on them.
   full (`CaseHom.toFun_surjective`). On objects each `ValueSet A` is a finite nonempty set
   (`valueSet_finite`), and every `Fin n`, `n > 0`, is in bijection with some `ValueSet A`
   (`exists_valueSet_bijection`): essential surjectivity, clause 14 on the value types, through
-  `bijective_of_enumeratesValues`.
+  `bijective_of_enumeratesValues`. `V_{B × C}` is the cartesian product `V_B × V_C`, by `pair`
+  (`valuePair`, `valuePair_bijective`); moved here from `CaseTyped.ProductUniversal`, their
+  statements unchanged (the review of #519, item 7).
 - *Objects are syntax* (calibration; the review of #498, item 3): two generated types with as
   many values are isomorphic, by representatives whose two composites exist under `HMGU` and are
   `≃_c` to the identity (`isomorphic_of_length_genValues_eq`), through the pairing of their lists
@@ -145,6 +150,10 @@ the plan's labels (§0).
   `HMGU` is an explicit argument of composition, the one place it enters. A composite of two
   representatives is chosen by `Classical.choose`, since its existence is a proposition; the
   actual cuts stay apart from that choice, each computing the class (`CaseHom.comp_ofRep`).
+- *The same interface as `LocalisedStellar.CategoryData`* (`caseArrowCategory`), the record that
+  R00's adapters and the product's universal property read, so that the bundled category's data
+  is packaged where the category is, and no later module is imported for it. It adds nothing: its
+  fields are `CaseHom`, `CaseHom.id`, `CaseHom.comp` and their three laws, the factors swapped.
 - *Composition is written `comp hMGU f g`, `f` first*, as `CompositeExecution` reads its factors:
   it is `g ∘ f`.
 - *The comparison on the hom-types goes to functions between value types*,
@@ -171,8 +180,8 @@ Its users here:
 - in the bundled category, `CaseArrowRep.id`, `CaseArrowRep.comp`, `CaseArrowRep.comp_spec`,
   `CaseArrowRep.toFun`, `CaseArrowRep.arrowRel_toFun`, `CaseArrowRep.toFun_eq_iff`, `CaseHom.id`,
   `CaseHom.comp`, `CaseHom.comp_ofRep`, `CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`,
-  `CaseHom.toFun`, `CaseHom.arrowRel_iff_toFun`, `CaseHom.toFun_id`, `CaseHom.toFun_comp`,
-  `CaseHom.toFun_injective` and `CaseHom.toFun_surjective`;
+  `caseArrowCategory`, `CaseHom.toFun`, `CaseHom.arrowRel_iff_toFun`, `CaseHom.toFun_id`,
+  `CaseHom.toFun_comp`, `CaseHom.toFun_injective` and `CaseHom.toFun_surjective`;
 - in the calibration, `isomorphic_of_length_genValues_eq`, `CaseHom.iso_of_length_genValues_eq`,
   `length_genValues_le_of_injective`, `CaseHom.length_genValues_eq_of_iso` and
   `sumAssoc_isomorphic`.
@@ -182,8 +191,8 @@ Choice-free: the typing lemmas (`arrowLocation_congr` to `caseArrow_arrowTyping_
 `arrowRel_identity`, `sizedType`, `length_genValues_sizedType`, `exists_enumeratesValues`,
 `CaseArrowRep`, `caseArrowSetoid`, `CaseHom`, `ValueSet`, `CaseHom.ofRep`,
 `CaseHom.ofRep_eq_ofRep_iff`, `bijective_of_enumeratesValues`, `valueSet_finite`,
-`exists_valueSet_bijection`, `valuePairing`, `valueFunction_valuePairing` and
-`valuePairing_comp_iff`.
+`exists_valueSet_bijection`, `valuePair`, `valuePair_bijective`, `valuePairing`,
+`valueFunction_valuePairing` and `valuePairing_comp_iff`.
 
 **Ledger** (plan §4). Scope: base.
 - Generated here:
@@ -199,8 +208,8 @@ Choice-free: the typing lemmas (`arrowLocation_congr` to `caseArrow_arrowTyping_
     `CaseHom.comp_assoc` (G1.comp, given S0.*, S1.wire and L.hMGU);
   - the comparison on the hom-types, `CaseHom.toFun_id`, `CaseHom.toFun_injective` and
     `CaseHom.toFun_surjective` (G1.cmor, given S0.*) and `CaseHom.toFun_comp` (G1.cmor, given S0.*,
-    S1.wire and L.hMGU), and on objects `valueSet_finite` and `exists_valueSet_bijection`
-    (G1.cmor, given S0.sorts and S0.pres);
+    S1.wire and L.hMGU), and on objects `valueSet_finite`, `exists_valueSet_bijection` and
+    `valuePair_bijective` (G1.cmor, given S0.sorts and S0.pres);
   - `isomorphic_of_length_genValues_eq`, `CaseHom.iso_of_length_genValues_eq` and
     `CaseHom.length_genValues_eq_of_iso` (G1.cmor, given S0.*, S1.wire and L.hMGU).
 - Calibration: `sumAssoc_isomorphic` (G1.cmor, given S0.*, S1.wire and L.hMGU; proved).
@@ -209,11 +218,12 @@ Choice-free: the typing lemmas (`arrowLocation_congr` to `caseArrow_arrowTyping_
     (S0.sequent);
   - `enumeratesValues_genValues`, `length_genValues_pos`, `length_genValues_sizedType`,
     `valuePairing`, `valueFunction_valuePairing`, `valuePairing_comp_iff`, `ValueSet`,
-    `bijective_of_enumeratesValues` and `length_genValues_le_of_injective` (S0.pres), and
-    `sizedType` (S0.sorts);
+    `valuePair`, `bijective_of_enumeratesValues` and `length_genValues_le_of_injective` (S0.pres),
+    and `sizedType` (S0.sorts);
   - the bundled category's data, `CaseArrowRep`, `caseArrowSetoid`, `CaseHom`, `CaseHom.ofRep`,
     `CaseHom.ofRep_eq_ofRep_iff`, `CaseArrowRep.id`, `CaseHom.id`, `CaseArrowRep.comp`,
-    `CaseArrowRep.comp_spec` and `CaseHom.comp` (G1.comp);
+    `CaseArrowRep.comp_spec` and `CaseHom.comp` (G1.comp), and `caseArrowCategory` (G1.comp, given
+    S0.*, S1.wire and L.hMGU);
   - the comparison's data, `CaseArrowRep.toFun`, `CaseArrowRep.arrowRel_toFun`,
     `CaseArrowRep.toFun_eq_iff`, `CaseHom.toFun` and `CaseHom.arrowRel_iff_toFun` (G1.cmor);
   - the finite choice `exists_fun_of_forall_mem` (no item).
@@ -233,7 +243,8 @@ Choice-free: the typing lemmas (`arrowLocation_congr` to `caseArrow_arrowTyping_
 `mem_genValues_iff`, `genValues_nodup`, `instanceSet_value_iff`) and `CaseTyped.CoPoints`
 (`isValue_genValue`). Core's `Quotient` (with `Quotient.lift₂` and `Quotient.inductionOn₃`),
 `Function.Injective`, `Function.Surjective` and `List.Nodup.length_le_of_subset` are Lean's core
-library. No calibration module is imported, and no foundation module imports this one.
+library. `LocalisedStellar.CategoryData`, the model-free record of a category's data, for
+`caseArrowCategory`. No calibration module is imported, and no foundation module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -905,6 +916,22 @@ theorem toFun_surjective :
 
 end CaseHom
 
+/-- **The bundled category of case-defined arrows, as category data** (support; ledger G1.comp,
+given S0.*, S1.wire and L.hMGU): #498's quotient interface (`CaseHom`, `CaseHom.id`,
+`CaseHom.comp`, with its unit and associativity equations) read as `LocalisedStellar.CategoryData`,
+whose `comp g f` is `g ∘ f`, so `CaseHom.comp hMGU f g`. Its objects are the generated types, its
+arrows the `≃_c`-classes of case-defined arrows at the fixed typing. `HMGU` is its parameter, the
+existence of composites. Moved here from `CaseTyped.ProductUniversal`, unchanged (the review of
+#519, item 7), so that nothing depends on the pairing merely to package the category's data. -/
+noncomputable def caseArrowCategory (hMGU : HMGU) : LocalisedStellar.CategoryData where
+  Obj := CaseSort genSignature.Base
+  Hom := CaseHom
+  comp g f := CaseHom.comp hMGU f g
+  id := CaseHom.id
+  id_comp f := CaseHom.comp_id hMGU f
+  comp_id f := CaseHom.id_comp hMGU f
+  assoc h g f := (CaseHom.comp_assoc hMGU f g h).symm
+
 /-- **A list of `V_A` is a bijection onto `ValueSet A`** (support; ledger S0.pres): read through
 `EnumeratesValues`. No choice. -/
 theorem bijective_of_enumeratesValues {A : CaseSort genSignature.Base} {n : Nat}
@@ -930,6 +957,35 @@ theorem exists_valueSet_bijection {n : Nat} (hn : 0 < n) :
       Function.Injective e ∧ Function.Surjective e := by
   obtain ⟨A, e, he⟩ := exists_enumeratesValues hn
   exact ⟨A, _, bijective_of_enumeratesValues he⟩
+
+/-! ### The values of a product -/
+
+section ValuePair
+
+variable {B C : CaseSort genSignature.Base}
+
+/-- **The pair of two values, a value of the product** (support; ledger S0.pres): `pair(b, c)`. No
+choice. -/
+def valuePair (b : ValueSet B) (c : ValueSet C) : ValueSet (.prod B C) :=
+  ⟨pairTerm b.1 c.1, .pair b.2 c.2⟩
+
+/-- **`V_{B × C}` is the cartesian product `V_B × V_C`** (generated; ledger G1.cmor, given
+S0.sorts and S0.pres): `valuePair` is a bijection, by `pair`'s injectivity (`pairTerm_inj`) and
+since every value of `B × C` is a pair of values, by cases on its derivation. No choice. Moved
+here from `CaseTyped.ProductUniversal` with `valuePair`, their statements unchanged (the review of
+#519, item 7). -/
+theorem valuePair_bijective :
+    Function.Injective (fun p : ValueSet B × ValueSet C => valuePair p.1 p.2) ∧
+      Function.Surjective (fun p : ValueSet B × ValueSet C => valuePair p.1 p.2) := by
+  refine ⟨fun p q h => ?_, fun v => ?_⟩
+  · obtain ⟨e₁, e₂⟩ := pairTerm_inj (congrArg Subtype.val h)
+    exact Prod.ext (Subtype.ext e₁) (Subtype.ext e₂)
+  · obtain ⟨t, ht⟩ := v
+    cases ht with
+    | var hv => exact hv.elim
+    | pair hb hc => exact ⟨(⟨_, hb⟩, ⟨_, hc⟩), rfl⟩
+
+end ValuePair
 
 end Bundled
 
