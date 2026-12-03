@@ -34,8 +34,8 @@ number first it is also marked [hand].
   `Z/4` has 8 rows of 16; the tables `torsion 4` admit exactly 2 values, the solutions of
   `2z = 0` in `Z/4` [hand], which is no power of 4 (`fixtureNonUnit_holds`). At `m = 1` and at
   `m = 0` the example's compiled family is its 10 reserve cylinders (`fixtureModulusOne_holds`,
-  `fixtureModulusZero_holds`). At `m = 2` the example has 26 distinct forms, where `m = 3` has
-  32 (`fixtureIndiscreteModulusTwo_holds`).
+  `fixtureModulusZero_holds`). At `m = 2` the example has 26 distinct forms that are not zero,
+  where `m = 3` has 32 (`fixtureIndiscreteModulusTwo_holds`).
 
 **What it proves.**
 - *(F1) The tables* (`fixtureIndiscreteTables_holds`): the lists as written are the formulas of
@@ -171,8 +171,8 @@ theorem fixtureIndiscreteTables_holds : fixtureIndiscreteTables := fun _ =>
 the review of #540, item 8 (a)): `fixtureIndiscreteCounts`, each count computed by the kernel on
 the generated lists. So the example's 10 coordinates, its 16, 16, 16, 16, 16, 16 and 32
 instances, in all 128, of which 2, 2, 4, 4, 2, 2 and 16 have a form that is not zero, its largest
-scope 4, its 32 distinct forms and the size 1042 of its compiled family are [Lean]. They have no
-reference in the reproduction. No axiom of choice. -/
+scope 4, its 32 distinct forms that are not zero and the size 1042 of its compiled family are
+[Lean]. They have no reference in the reproduction. No axiom of choice. -/
 theorem fixtureIndiscreteCounts_holds : fixtureIndiscreteCounts := by
   unfold fixtureIndiscreteCounts
   decide +kernel
@@ -456,7 +456,9 @@ of lists*, each to be computed by the kernel.
 - *One of the seven reads no ill-typed unknown*: the compositor naturality instance at
   `(s, s, ab)` reads `b_s(A_s ab)` as `b_s(ab)`, a coordinate, where the example reads
   `b_s(ba)`. So a malformed lookup can also return a well-typed unknown that is the wrong one;
-  no zero is involved, and only the validation of the tables sees it.
+  no zero is involved, and only the validation of the tables sees it. A defect can so strengthen
+  a constraint as well as lose a term: no inclusion between the two systems' admitted values is
+  stated.
 
 New numbers [Lean], with no reference. -/
 def fixtureDefectiveReads : Prop :=
@@ -509,8 +511,9 @@ scope with false constraint generates the all-wildcard guard"), stated here.
 - *What it compiles to*: at every shape, added to any system, exactly the all-wildcard cylinder,
   *as lists*; on one field of `Z/3` the family is that field's reserve cylinder and the
   all-wildcard cylinder. #535's checked compiler accepts it: an empty scope is well-scoped.
-- *The system admits nothing*, and at every site its guarded behaviour has no member, although
-  the sort is inhabited: *admission*, then #520's existence clause.
+- *That system, on one field of `Z/3`, admits nothing*, and at every site its guarded behaviour
+  has no member, although the sort is inhabited: *admission*, then #520's existence clause. The
+  equality of compiled families is at every shape; these two clauses are at that one.
 
 The generators of the seven laws write no constant, so this is a regression of the device and
 of no table. -/
@@ -809,7 +812,7 @@ forms*, each computed by the kernel.
   and 16 of them not the zero form, and largest scope 4.
 - *A sign cannot be seen*: the two cocycle instances that are not zero are `c(ba, ab) − c(ab, ba)`
   and its negative; they have one normal form in `Z/2` and two in `Z/3`. So the example has 26
-  distinct forms at `m = 2`, where it has 32 at `m = 3`.
+  distinct forms that are not zero at `m = 2`, where it has 32 at `m = 3`.
 - *The coefficient `2` cannot be seen*: the horizontal instance at `(s ⇒ e, s ⇒ e, a)` has four
   coordinates in its scope at `m = 3` and three at `m = 2`, the slot of `z_(s⇒e)(a)`, read twice,
   having left it.

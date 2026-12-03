@@ -98,8 +98,9 @@ reference for this fixture*, and no number here is [computed].
   generators by evaluating this module's definitions before the module was committed: every row
   agreed, and none was changed.
 - The counts of (F2), 16, 16, 16, 16, 16, 16 and 32 instances, in all 128, of which 2, 2, 4, 4, 2,
-  2 and 16 have a form that is not zero; largest scope 4; 32 distinct forms; a compiled family of
-  1042 cylinders: the instances by family and those that are not zero were first counted by
+  2 and 16 have a form that is not zero; largest scope 4; 32 distinct forms that are not zero; a
+  compiled family of 1042 cylinders. The instances by family and those that are not zero were
+  first counted by
   hand, [hand], and all were found by evaluating this module's definitions before they were
   stated. They are new numbers, and are [Lean].
 - The solved form of (F4), three free coordinates and 27 admitted values at `m = 3`: found by
@@ -177,7 +178,8 @@ reference for this fixture*, and no number here is [computed].
   1-cell for each object. So that list's length is right by definition.
 - *Every entry is in its range*, at ill-typed positions too: a composite of two cells that are
   not composable must still be a cell. A filler `0` is in range whenever the table has an entry.
-  What an entry at an ill-typed position is, beyond that, is not asked.
+  What an entry at an ill-typed position is, beyond that, is not asked. This is a policy of the
+  encoding by total tables, and no law of a groupoid.
 - *The typing tests are #540's*, unchanged: two cells are composable when the source of one is
   the target of the other, a point is over the source of a 1-cell, an arrow is over it when its
   source point is. Well-formedness adds that an arrow's two ends lie over one object.
