@@ -2912,6 +2912,241 @@ theorem diagIn_execution (O : SortOracle S) (K : SortCode S) (hinh : ∀ τ, Sor
 
 end DiagIn
 
+/-! ## An upstream hub cut whose arrow side has no star
+
+The projections' cut `f ∘ π_j` and the diagonal-in cut `F ∘ Diag_A` are upstream hub cuts,
+`hub ⊎ K ⊎ Φ`, read above as hub chains when `Φ` has a star. With no star in `Φ` there is no site
+chain (`SiteChain.nonempty` fails), and the union is the hub and the wire alone: it is read here
+directly on its diagrams, for `CaseTyped.ProductPairing`'s empty factors (the review of #527,
+item 6: "Treat empty factors separately …; do not infer ordinary execution emptiness from selected
+composition"). The union has one link, the hub's output to the wire's `+` port
+(`upCut_link_of_empty`); so one diagram of the two is correct and saturated
+(`upCut_exists_correctSaturated_of_empty`), every diagram leaves a ray free at a cut site
+(`upCut_exists_freeCutPort_of_empty`), and the only site rays of an output star are the hub's
+input's (`upCut_outputStar_siteRay_of_empty`): the wire's free end is frozen into a pad. -/
+
+section UpCutEmpty
+
+variable {a : Nat} {w w' : SequentVertex} {ℓh : StableSite} {g h : Term signature}
+  {Φ : RawConstellation signature}
+
+/-- **The rays of an upstream cut union whose arrow side has no star** (support; ledger S0.exec):
+the wire's `+w(X)` and `−w'(X)` at `2`, and the hub's `+ℓh(g)` and `−w(h)` at `0`. -/
+theorem upCut_rayRef_of_empty (hΦ : ∀ j, ¬ Occurs Φ j) {k p : Nat} {x : Term signature}
+    (hx : (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef k p = some x) :
+    (k = 2 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (.address w) X) ∨
+      (k = 2 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (.address w') X) ∨
+      (k = 0 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true ℓh g) ∨
+      (k = 0 ∧ p = 1 ∧ x = LocalisedStellar.siteRay false (.address w) h) := by
+  rcases upCut_rayRef_cases hx with ⟨-, hΦx⟩ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ |
+      ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+  · exact absurd (RawConstellation.isSome_of_rayRef hΦx) (hΦ _)
+  · exact .inl ⟨rfl, rfl, rfl⟩
+  · exact .inr (.inl ⟨rfl, rfl, rfl⟩)
+  · exact .inr (.inr (.inl ⟨rfl, rfl, rfl⟩))
+  · exact .inr (.inr (.inr ⟨rfl, rfl, rfl⟩))
+
+/-- **The one link of an upstream cut union whose arrow side has no star** (support; ledger
+S0.exec): the hub's output `−w(h)`, at its port `1`, with the wire's `+w(X)`, at its port `0`, in
+either orientation. The hub's input and the wire's `−w'(X)` have no partner: no ray of the union
+has the opposite sign at their site. No choice. -/
+theorem upCut_link_of_empty (hΦ : ∀ j, ¬ Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h)
+    (d : LinkEdge (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ) DualD) :
+    (d.source = 0 ∧ d.left.index.val = 1 ∧ d.target = 2 ∧ d.right.index.val = 0) ∨
+      (d.source = 2 ∧ d.left.index.val = 0 ∧ d.target = 0 ∧ d.right.index.val = 1) := by
+  have hl := d.left.rayRef_eq
+  have hr := d.right.rayRef_eq
+  have hd := d.link
+  have key : ∀ {c c' : Bool} {ℓ ℓ' : StableSite} {t s : Term signature}, PlainTerm t →
+      PlainTerm s → d.left.value = LocalisedStellar.siteRay c ℓ t →
+      d.right.value = LocalisedStellar.siteRay c' ℓ' s → c = !c' ∧ ℓ = ℓ' :=
+    fun ht hs e e' => by
+      rw [e, e'] at hd
+      exact ⟨((LocalisedStellar.dual_siteRay_iff ht hs).mp hd).1,
+        ((LocalisedStellar.dual_siteRay_iff ht hs).mp hd).2.1⟩
+  have hX : PlainTerm (X : Term signature) := .var 0
+  rcases upCut_rayRef_of_empty hΦ hl with ⟨h1, h2, e⟩ | ⟨h1, h2, e⟩ | ⟨h1, h2, e⟩ | ⟨h1, h2, e⟩ <;>
+    rcases upCut_rayRef_of_empty hΦ hr with ⟨h1', h2', e'⟩ | ⟨h1', h2', e'⟩ | ⟨h1', h2', e'⟩ |
+      ⟨h1', h2', e'⟩
+  · exact absurd (key hX hX e e').1 (by decide)
+  · exact absurd (key hX hX e e').2 hww
+  · exact absurd (key hX hg e e').1 (by decide)
+  · exact .inr ⟨h1, h2, h1', h2'⟩
+  · exact absurd (key hX hX e e').2.symm hww
+  · exact absurd (key hX hX e e').1 (by decide)
+  · exact absurd (key hX hg e e').2.symm hℓw'
+  · exact absurd (key hX hh e e').1 (by decide)
+  · exact absurd (key hg hX e e').1 (by decide)
+  · exact absurd (key hg hX e e').2 hℓw'
+  · exact absurd (key hg hg e e').1 (by decide)
+  · exact absurd (key hg hh e e').2 hℓw
+  · exact .inl ⟨h1, h2, h1', h2'⟩
+  · exact absurd (key hh hX e e').1 (by decide)
+  · exact absurd (key hh hg e e').2.symm hℓw
+  · exact absurd (key hh hh e e').1 (by decide)
+
+/-- **An upstream cut union whose arrow side has no star has a correct saturated diagram**
+(support; ledger S0.exec): the hub linked to the wire (`LinkDiagram.ofLink`). It is correct, the
+wire's variable sent to the hub's output payload; and saturated, the union's one link being used
+at both ends (`upCut_link_of_empty`). So every ordinary execution of the cut has a star. No
+choice. -/
+theorem upCut_exists_correctSaturated_of_empty (hΦ : ∀ j, ¬ Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h) :
+    ∃ δ : LinkDiagram (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ) DualD,
+      δ.CorrectSaturated := by
+  obtain ⟨r₁, hr₁, hv₁⟩ := RawConstellation.exists_ray_of_rayRef
+    (upCut_rayRef_hub_one (a := a) (w := w) (w' := w') (ℓh := ℓh) (g := g) (h := h) (Φ := Φ))
+  obtain ⟨r₂, hr₂, hv₂⟩ := RawConstellation.exists_ray_of_rayRef
+    (upCut_rayRef_wire_zero (a := a) (w := w) (w' := w') (ℓh := ℓh) (g := g) (h := h) (Φ := Φ))
+  have hd : DualD r₁.value r₂.value := by
+    rw [hv₁, hv₂]
+    exact (LocalisedStellar.dual_siteRay_iff hh (.var 0)).mpr
+      ⟨rfl, rfl, (LocalisedStellar.unifiable_X h).symm⟩
+  let δ := LinkDiagram.ofLink r₁ r₂ hd
+  have hlt : ∀ v : Fin δ.graph.vertexCount, v.val < 2 := fun v => v.isLt
+  refine ⟨δ, ?_, ?_⟩
+  · let ξ : Fin δ.graph.vertexCount → Nat → Term signature :=
+      fun v => if v.val = 0 then fun x => .var x else fun _ => h
+    refine δ.correct_of_solves (ξ := ξ) fun e => ?_
+    have hs : ξ (δ.graph.source e) = fun x => .var x := rfl
+    have hT : ξ (δ.graph.target e) = fun _ => h := rfl
+    have hl : (δ.map.edge e).left.value = r₁.value := rfl
+    have hr : (δ.map.edge e).right.value = r₂.value := rfl
+    show Term.subst (ξ (δ.graph.source e)) (Term.underlying (δ.map.edge e).left.value) =
+      Term.subst (ξ (δ.graph.target e)) (Term.underlying (δ.map.edge e).right.value)
+    rw [hs, hT, hl, hr, hv₁, hv₂, LocalisedStellar.subst_underlying_siteRay _ _ _ hh,
+      LocalisedStellar.subst_underlying_siteRay _ _ _ (show PlainTerm X from .var 0),
+      Term.subst_var]
+    rfl
+  · rintro ⟨v, p⟩ ⟨out, d, hd1, hd2⟩
+    have hd1' : cond out d.source d.target = if v.val = 0 then 0 else 2 := hd1
+    have hd2' : cond out d.left.index.val d.right.index.val = p := hd2
+    have hv := hlt v
+    rcases upCut_link_of_empty hΦ hww hℓw hℓw' hg hh d with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ <;>
+      cases out <;> simp only [Bool.cond_true, Bool.cond_false, h1, h2, h3, h4] at hd1' hd2'
+    · have h0 : ¬ v.val = 0 := fun h0 => by rw [ite_eq_left h0] at hd1'; cases hd1'
+      exact ⟨⟨0, Nat.one_pos⟩, true, RayPort.ext (Fin.ext (show (1 : Nat) = v.val by omega))
+        (hr₂.trans hd2')⟩
+    · have h0 : v.val = 0 := Decidable.byContradiction fun h0 => by
+        rw [ite_eq_right h0] at hd1'; cases hd1'
+      exact ⟨⟨0, Nat.one_pos⟩, false, RayPort.ext (Fin.ext h0.symm) (hr₁.trans hd2')⟩
+    · have h0 : v.val = 0 := Decidable.byContradiction fun h0 => by
+        rw [ite_eq_right h0] at hd1'; cases hd1'
+      exact ⟨⟨0, Nat.one_pos⟩, false, RayPort.ext (Fin.ext h0.symm) (hr₁.trans hd2')⟩
+    · have h0 : ¬ v.val = 0 := fun h0 => by rw [ite_eq_left h0] at hd1'; cases hd1'
+      exact ⟨⟨0, Nat.one_pos⟩, true, RayPort.ext (Fin.ext (show (1 : Nat) = v.val by omega))
+        (hr₂.trans hd2')⟩
+
+/-- **Every diagram of an upstream cut union whose arrow side has no star leaves a ray free at a
+cut site** (support; ledger S0.exec): the wire's `−w'(X)`, which has no partner, when the diagram
+holds the wire; and the hub's `−w(h)` otherwise, the diagram then having no edge, every edge
+ending at the wire (`upCut_link_of_empty`). For every diagram, correct and saturated or not. So no
+diagram discharges the cut (`CaseTyped.CutDischarge`'s `LinkDiagram.CutDischarged`, which this
+module does not import). No choice. -/
+theorem upCut_exists_freeCutPort_of_empty (hΦ : ∀ j, ¬ Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h)
+    (δ : LinkDiagram (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ) DualD) :
+    ∃ (v : Fin δ.graph.vertexCount) (p : Nat) (c : Bool) (ℓ : StableSite) (t : Term signature),
+      (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef (δ.map.vertex v) p =
+        some (LocalisedStellar.siteRay c ℓ t) ∧ ¬ δ.PortUsed v p ∧
+      cutSites (.negAtom a) w w' ℓ := by
+  -- every edge joins a hub vertex's port `1` and a wire vertex's port `0`
+  have hedge : ∀ e : Fin δ.graph.edgeCount,
+      (δ.map.vertex (δ.graph.source e) = 0 ∧ (δ.map.edge e).left.index.val = 1 ∧
+        δ.map.vertex (δ.graph.target e) = 2 ∧ (δ.map.edge e).right.index.val = 0) ∨
+      (δ.map.vertex (δ.graph.source e) = 2 ∧ (δ.map.edge e).left.index.val = 0 ∧
+        δ.map.vertex (δ.graph.target e) = 0 ∧ (δ.map.edge e).right.index.val = 1) := fun e => by
+    rw [← δ.map.preservesSource e, ← δ.map.preservesTarget e]
+    exact upCut_link_of_empty hΦ hww hℓw hℓw' hg hh (δ.map.edge e)
+  by_cases hwire : ∃ v, δ.map.vertex v = 2
+  · obtain ⟨v, hv⟩ := hwire
+    refine ⟨v, 1, false, .address w', X, by rw [hv]; exact upCut_rayRef_wire_one, ?_, .inr rfl⟩
+    rintro ⟨e, b, he⟩
+    cases b
+    · have hs : δ.graph.source e = v := congrArg RayPort.vertex he
+      have hp : (δ.map.edge e).left.index.val = 1 := congrArg RayPort.position he
+      rcases hedge e with ⟨h1, -⟩ | ⟨-, h2, -⟩
+      · rw [hs, hv] at h1
+        cases h1
+      · rw [hp] at h2
+        cases h2
+    · have hs : δ.graph.target e = v := congrArg RayPort.vertex he
+      have hp : (δ.map.edge e).right.index.val = 1 := congrArg RayPort.position he
+      rcases hedge e with ⟨-, -, -, h4⟩ | ⟨-, -, h3, -⟩
+      · rw [hp] at h4
+        cases h4
+      · rw [hs, hv] at h3
+        cases h3
+  · -- no wire vertex: no edge, and a hub vertex's port `1` is free
+    have hnoedge : ∀ e : Fin δ.graph.edgeCount, False := fun e => by
+      rcases hedge e with ⟨-, -, h3, -⟩ | ⟨h1, -⟩
+      · exact hwire ⟨_, h3⟩
+      · exact hwire ⟨_, h1⟩
+    let v₀ : Fin δ.graph.vertexCount := ⟨0, δ.connected.1⟩
+    have hv₀ : δ.map.vertex v₀ = 0 := by
+      rcases upCut_isSome (δ.map.vertexDefined v₀) with ⟨-, hj⟩ | h2 | h0
+      · exact absurd hj (hΦ _)
+      · exact absurd ⟨v₀, h2⟩ hwire
+      · exact h0
+    exact ⟨v₀, 1, false, .address w, h, by rw [hv₀]; exact upCut_rayRef_hub_one,
+      fun ⟨e, _, _⟩ => hnoedge e, .inl rfl⟩
+
+/-- **The site rays of an output star of an upstream cut union whose arrow side has no star are
+the hub's input's** (support; ledger S0.exec): under every principal solution, a ray of an output
+star that is a site ray is a `+` ray at the hub's free site `ℓh`. The union's other rays are at
+the cut sites `w` and `w'`, so they are frozen into pads (`freezeRay`), which are plain. So an
+output star holds no `−` ray at all: the wire's free end "erases to a blank". With choice, through
+`outputStar`. -/
+theorem upCut_outputStar_siteRay_of_empty (hΦ : ∀ j, ¬ Occurs Φ j)
+    (δ : LinkDiagram (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ) DualD)
+    (u : ScopedEquation.PrincipalFamilySolution δ.equation)
+    (j : Fin (δ.outputStar u (cutSites (.negAtom a) w w')).1) {c : Bool} {ℓ : StableSite}
+    {t : Term signature}
+    (hj : (δ.outputStar u (cutSites (.negAtom a) w w')).2 j = LocalisedStellar.siteRay c ℓ t) :
+    c = true ∧ ℓ = ℓh := by
+  rw [LinkDiagram.outputStar_apply, LinkDiagram.outputRay_eq] at hj
+  have hr := δ.rayRef_starAt (δ.freePortAt u (cutSites (.negAtom a) w w') j).1
+    (δ.freePortAt u (cutSites (.negAtom a) w w') j).2
+  generalize (δ.starAt (δ.freePortAt u (cutSites (.negAtom a) w w') j).1).2
+    (δ.freePortAt u (cutSites (.negAtom a) w w') j).2 = x at hr hj
+  generalize δ.solutionAt u (δ.freePortAt u (cutSites (.negAtom a) w w') j).1 = σ at hj
+  -- a frozen ray is plain, so no site ray
+  have frozen : ∀ {y : Term signature},
+      LocalisedStellar.freezeRay (cutSites (.negAtom a) w w') y =
+        LocalisedStellar.siteRay c ℓ t →
+      LocalisedStellar.freezeRay (cutSites (.negAtom a) w w') y = y := fun {y} hy => by
+    by_cases hsel : HasSelectedColour
+        (LocalisedStellar.siteColours (cutSites (.negAtom a) w w')) y
+    · rw [LocalisedStellar.freezeRay_of_selected hsel] at hy
+      exact absurd (hy ▸ PlainTerm.underlying_is_plain y) LocalisedStellar.siteRay_not_plain
+    · exact LocalisedStellar.freezeRay_of_not_selected hsel
+  have cut : ∀ (bb : Bool) (ℓ' : StableSite) (s : Term signature),
+      cutSites (.negAtom a) w w' ℓ' →
+      LocalisedStellar.freezeRay (cutSites (.negAtom a) w w')
+          (LocalisedStellar.siteRay bb ℓ' s) ≠
+        LocalisedStellar.siteRay c ℓ t := fun bb ℓ' s hℓ' hy => by
+    have hsel : HasSelectedColour (LocalisedStellar.siteColours (cutSites (.negAtom a) w w'))
+        (LocalisedStellar.siteRay bb ℓ' s) := Or.inl ⟨ℓ', hℓ', rfl⟩
+    rw [LocalisedStellar.freezeRay_of_selected hsel] at hy
+    exact absurd (hy ▸ PlainTerm.underlying_is_plain _) LocalisedStellar.siteRay_not_plain
+  rcases upCut_rayRef_of_empty hΦ hr with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩
+  · rw [LocalisedStellar.subst_siteRay] at hj
+    exact absurd hj (cut _ _ _ (.inl rfl))
+  · rw [LocalisedStellar.subst_siteRay] at hj
+    exact absurd hj (cut _ _ _ (.inr rfl))
+  · rw [LocalisedStellar.subst_siteRay] at hj
+    rw [frozen hj] at hj
+    obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj hj
+    exact ⟨rfl, rfl⟩
+  · rw [LocalisedStellar.subst_siteRay] at hj
+    exact absurd hj (cut _ _ _ (.inl rfl))
+
+end UpCutEmpty
+
 /-! ## The target `copyLawProductExecutions` -/
 
 section ProductTarget

@@ -2,6 +2,7 @@ import Experiments.CaseTyped.ProductExecutions
 import Experiments.CaseTyped.LiteralCopyLaw
 import Experiments.CaseTyped.ArrowCategory
 import Experiments.CaseTyped.Exactness
+import Experiments.CaseTyped.CutDischarge
 
 /-!
 # R_c⁺: pairing by execution, and the laws of the product (TFb's R7)
@@ -1867,5 +1868,377 @@ theorem pairingEta_executions (hMGU : HMGU) (hh : CaseArrow (arrowTyping A (.pro
     fun _ _ h₁ h₂ => (exists_pairingExecution_of_composites hMGU hh h₁ h₂).2.2⟩
 
 end Laws
+
+/-! ## Empty factors: what the ordinary pairing gives, and the selected pairing
+
+The review of #527, item 6: "Treat empty factors separately with explicit selection/absorption and
+nonempty conservativity if needed; do not infer ordinary execution emptiness from selected
+composition". `ProdOf` and `PairingExecution` are ordinary wired-cut executions. When a factor has
+no star, the ordinary execution of its projection's cut is not empty: it has a star, the
+projection linked to the wire, whose free end at the cut is frozen into a pad
+(`projCut_execution_of_empty`). That star has no output, so it is no arrow star, and the joint
+refinement, whose domain is the arrow stars, does not exist: *there is no ordinary `f × g` and no
+ordinary pairing execution* (`not_prodOf_of_empty`, `not_pairingExecution_of_empty`). This is read
+on the cut's own diagrams, not through selected composition.
+
+The selected pairing is the same construction with each of its three cuts' executions selected
+(`CaseTyped.CutDischarge`'s `IsSelectedExecution`, #512's supplied selection rule):
+`SelectedProdOf` and `SelectedPairingExecution`. It is the ordinary pairing when both factors
+have a star (`selectedProdOf_iff`, `selectedPairingExecution_iff`), and the empty constellation
+when a factor has none (`selectedProdOf_eq_empty`, `selectedPairingExecution_eq_empty`); it
+exists under `HMGU` in every case (`exists_selectedPairingExecution`). -/
+
+section CutDischargeUp
+
+variable {a : Nat} {w w' : SequentVertex} {ℓh : StableSite} {g h : Term signature}
+  {Φ : RawConstellation signature}
+
+/-- **Every saturated diagram of an upstream hub chain discharges its cut** (support; ledger
+S0.exec; #58 record 7327471280, H3c.2: "on any cut with both nonempty per-star shaped factors
+every saturated diagram discharges"): for the hub chain `hub ⊎ K ⊎ Φ` (`upChain`) of an arrow
+side with a star, a saturated diagram is a line (`HubChain.exists_line`), whose free ports are the
+rays of its star of `Φ` off its input, at sites apart from the cut, and the hub's input
+(`HubChain.Line.mem_freePorts_iff`); none is at a cut site. What nonempty conservativity rests on,
+for the projections' cuts and the diagonal cut, as `selectedConservativeNonempty_holds` does for
+composition. -/
+theorem upChain_cutDischarged (hΦ : UpArrow w w' ℓh Φ) (hne : ∃ j, Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h)
+    {δ : LinkDiagram (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ) DualD}
+    (hsat : δ.Saturated) : δ.CutDischarged (cutSites (.negAtom a) w w') := by
+  obtain ⟨l⟩ := HubChain.exists_line (H := upChain (a := a) hΦ hne hww hℓw hℓw' hg hh) hsat
+  intro q hq b ℓ ⟨t, ht⟩ hcut
+  have hr := δ.rayRef_starAt q.1 q.2
+  rw [ht] at hr
+  rcases (l.mem_freePorts_iff hsat).mp hq with ⟨h0, hR⟩ | ⟨h2, hL⟩
+  · obtain ⟨k, hk, -⟩ := upCut_slot_zero (δ.map.vertexDefined l.v₀) l.slot₀
+    have hv : δ.map.vertex q.1 = 2 * k + 1 := (congrArg δ.map.vertex h0).trans hk
+    rw [hv, upCut_rayRef_arrow] at hr
+    rcases hΦ.rays _ _ _ hr with ⟨π, he, -⟩ | ⟨ℓ', t', he, -, h₁ℓ, h₂ℓ, -⟩ | hp
+    · obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj he
+      exact hR t (by rw [hk]; exact upChain_rPort_arrow.mpr hr)
+    · obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact hcut.elim h₁ℓ h₂ℓ
+    · exact LocalisedStellar.siteRay_not_plain hp
+  · have hv : δ.map.vertex q.1 = 0 := (congrArg δ.map.vertex h2).trans l.hub₂
+    rw [hv] at hr
+    have hr' : (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ).rayRef 0 q.2.val =
+        some (LocalisedStellar.siteRay b ℓ t) := hr
+    rcases upCut_rayRef_cases hr' with ⟨h', -⟩ | ⟨h', -⟩ | ⟨-, ⟨-, he⟩ | ⟨hp, he⟩⟩
+    · exact absurd h' (by decide)
+    · exact absurd h' (by decide)
+    · obtain ⟨-, rfl, -⟩ := LocalisedStellar.siteRay_inj he
+      exact hcut.elim hℓw hℓw'
+    · exact hL h (upChain_lPort_hub.mpr ⟨hp, rfl⟩)
+
+/-- **No diagram of an upstream cut union whose arrow side has no star discharges the cut**
+(support; ledger S0.exec): every diagram leaves a ray free at a cut site
+(`CaseTyped.ProductExecutions`' `upCut_exists_freeCutPort_of_empty`). What absorption rests on,
+with no `HMGU` and no site chain. No choice. -/
+theorem upCut_not_cutDischarged_of_empty (hΦ : ∀ j, ¬ Occurs Φ j)
+    (hww : (StableSite.address w) ≠ .address w') (hℓw : ℓh ≠ .address w)
+    (hℓw' : ℓh ≠ .address w') (hg : PlainTerm g) (hh : PlainTerm h)
+    (δ : LinkDiagram (cutUnion (.negAtom a) w w' (twoRayStar ℓh g (.address w) h) Φ) DualD) :
+    ¬ δ.CutDischarged (cutSites (.negAtom a) w w') := by
+  obtain ⟨v, p, c, ℓ, t, hr, hnu, hcut⟩ :=
+    upCut_exists_freeCutPort_of_empty hΦ hww hℓw hℓw' hg hh δ
+  exact fun hd => (δ.cutDischarged_iff _).mp hd v p c ℓ t hr hnu hcut
+
+end CutDischargeUp
+
+section EmptyFactors
+
+variable {a : Nat} {f g : RawConstellation signature}
+
+/-- **Every ordinary execution of `f ∘ π_j`, for an `f` with no star, has a star, and its stars
+hold no output** (support; ledger S0.exec; the review of #527, item 6: "do not infer ordinary
+execution emptiness from selected composition"): the projection linked to the wire is a correct
+saturated diagram (`upCut_exists_correctSaturated_of_empty`), so every execution, whatever its
+representatives and principal solutions, has a star; and the only site rays of its stars are `+`
+rays at `(5, [])`, the projection's input, the wire's free end at `(0, [])` being frozen into a pad
+(`upCut_outputStar_siteRay_of_empty`). So the ordinary execution is not empty, and none of its
+stars is an arrow star: it has no `−` ray at all. No `HMGU`, and no hypothesis on `f` but that it
+has no star. -/
+theorem projCut_execution_of_empty (j : Bool) (hf : ∀ k, ¬ Occurs f k)
+    {G : RawConstellation signature}
+    (hG : WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G) :
+    (∃ k, Occurs G k) ∧ ∀ (o : G.Occurrence) (q : Fin (G.starAt o).1) (c : Bool)
+      (ℓ : StableSite) (t : Term signature),
+      (G.starAt o).2 q = LocalisedStellar.siteRay c ℓ t → c = true ∧ ℓ = rootSite 5 := by
+  obtain ⟨rep, hcs, hiso, hcov, hvar⟩ := hG
+  refine ⟨?_, fun o q c ℓ t hq => ?_⟩
+  · obtain ⟨δ, hδ⟩ := upCut_exists_correctSaturated_of_empty (a := a) (w := (6, []))
+      (w' := (0, [])) (ℓh := rootSite 5) (g := pairTerm X (.var 1)) (h := .var j.toNat) hf
+      (by decide) (by decide) (by decide) plainTerm_pairXY (.var j.toNat)
+    obtain ⟨o, -⟩ := hcov δ hδ
+    exact ⟨o.val, o.property⟩
+  · obtain ⟨u, e, ρ, hρ⟩ := hvar o
+    have h' : ((rep o).outputStar u (cutSites (.negAtom a) (6, []) (0, []))).2 (e.forward q) =
+        LocalisedStellar.siteRay c ℓ (Term.rename ρ.forward t) := by
+      rw [← hρ, hq, LocalisedStellar.rename_siteRay]
+    exact upCut_outputStar_siteRay_of_empty (a := a) (w := (6, [])) (w' := (0, []))
+      (ℓh := rootSite 5) (g := pairTerm X (.var 1)) (h := .var j.toNat) hf (rep o) u _ h'
+
+/-- **There is no ordinary `f × g` when a factor has no star** (support; ledger S1.syntax; the
+review of #527, item 6): for any `f` and `g` of which one has no star, at any output sites, no
+constellation is an `f × g` (`ProdOf`). Every execution of the empty factor's projection has a
+star with no output (`projCut_execution_of_empty`), which is no arrow star, and a joint refinement
+asks that every star of its operands be one (`IsJointRefinement`; VDT report l. 220: "the joint
+refinement needs one output per star"). What the ordinary construction gives, exactly: nothing,
+where the selected one gives the empty constellation (`selectedProdOf_eq_empty`). No `HMGU`. -/
+theorem not_prodOf_of_empty (hfg : (∀ k, ¬ Occurs f k) ∨ ∀ k, ¬ Occurs g k)
+    {o₁ o₂ o' : StableSite} {F : RawConstellation signature} :
+    ¬ ProdOf (.negAtom a) (rootSite 5) (6, []) (0, []) o₁ o₂ o' f g F := by
+  rintro ⟨G₁, G₂, hG₁, hG₂, h₁, h₂, -⟩
+  rcases hfg with hf | hg
+  · obtain ⟨⟨k, hk⟩, hrays⟩ := projCut_execution_of_empty false hf hG₁
+    obtain ⟨π, t, p, q, -, hq, -⟩ := h₁ ⟨k, hk⟩
+    exact absurd (hrays ⟨k, hk⟩ q false o₁ t hq).1 (by decide)
+  · obtain ⟨⟨k, hk⟩, hrays⟩ := projCut_execution_of_empty true hg hG₂
+    obtain ⟨π, t, p, q, -, hq, -⟩ := h₂ ⟨k, hk⟩
+    exact absurd (hrays ⟨k, hk⟩ q false o₂ t hq).1 (by decide)
+
+/-- **There is no ordinary pairing execution when a factor has no star** (support; ledger S0.exec;
+the review of #527, item 6): `PairingExecution a f g E` holds of no `E`, there being no `f × g`
+(`not_prodOf_of_empty`). So the statements about every pairing execution hold of an empty factor
+by vacuity, and say nothing: the empty case is the selected pairing's
+(`selectedPairingExecution_eq_empty`). No `HMGU`. -/
+theorem not_pairingExecution_of_empty (hfg : (∀ k, ¬ Occurs f k) ∨ ∀ k, ¬ Occurs g k)
+    {E : RawConstellation signature} : ¬ PairingExecution a f g E :=
+  fun ⟨_, hF, _⟩ => not_prodOf_of_empty hfg hF
+
+end EmptyFactors
+
+/-- **`F` is a selected `f × g`** (support; ledger S1.syntax; the review of #527, item 6:
+"explicit selection/absorption"): `ProdOf` with the selected execution
+(`CaseTyped.CutDischarge`'s `IsSelectedExecution`, the supplied selection rule of #512) in place
+of the ordinary one at both projections' cuts; the joint refinement is `ProdOf`'s. Nothing else
+changes: the same projections, cut sites and wiring. -/
+def SelectedProdOf (A : Formula) (p : StableSite) (w w' : SequentVertex) (o₁ o₂ o' : StableSite)
+    (f g F : RawConstellation signature) : Prop :=
+  ∃ G₁ G₂,
+    IsSelectedExecution DualD (cutSites A w w')
+      (cutUnion A w w' (projFirstStar p (.address w)) f) G₁ ∧
+    IsSelectedExecution DualD (cutSites A w w')
+      (cutUnion A w w' (projSecondStar p (.address w)) g) G₂ ∧
+    IsJointRefinement p o₁ o₂ o' G₁ G₂ F
+
+/-- **`E` is a selected execution of the pairing `⟨f, g⟩`** (support; ledger S0.exec; the review
+of #527, item 6): `PairingExecution` with each of its three cuts' executions selected: a selected
+`f × g` (`SelectedProdOf`), and a selected execution of its cut against `Diag_A`. The sites are
+`PairingExecution`'s. It is the ordinary pairing when both factors have a star
+(`selectedPairingExecution_iff`) and the empty constellation when one has none
+(`selectedPairingExecution_eq_empty`). -/
+def SelectedPairingExecution (a : Nat) (f g E : RawConstellation signature) : Prop :=
+  ∃ F, SelectedProdOf (.negAtom a) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1)
+      (rootSite 1) f g F ∧
+    IsSelectedExecution DualD (cutSites (.negAtom a) (4, []) (5, []))
+      (cutUnion (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F) E
+
+section Selected
+
+variable {κ₁ κ₂ κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B C : CaseSort S.Base}
+  {f g : RawConstellation signature}
+
+/-- **A selected execution of `f ∘ π_j` is an execution, for a per-star arrow with a star**
+(support; ledger S0.exec): every saturated diagram of the cut discharges it
+(`upChain_cutDischarged`), so the two predicates agree (`isSelectedExecution_iff_of_discharged`).
+No sort is read, and no `HMGU`. -/
+theorem projCut_selected_iff (j : Bool) (hf : PerStarArrow κ a b f) (hne : ∃ k, Occurs f k)
+    {G : RawConstellation signature} :
+    IsSelectedExecution DualD (cutSites (.negAtom a) (6, []) (0, [])) (projCut a j f) G ↔
+      WiredCutExecution (.negAtom a) (6, []) (0, []) (projHub j) f G :=
+  isSelectedExecution_iff_of_discharged fun _ hδ =>
+    upChain_cutDischarged (upArrow_of_perStarArrow hf) hne (by decide) (by decide) (by decide)
+      plainTerm_pairXY (.var j.toNat) hδ.2
+
+/-- **The selected execution of `f ∘ π_j` is the empty constellation, for an `f` with no star**
+(support; ledger S0.exec): no diagram of the cut discharges it
+(`upCut_not_cutDischarged_of_empty`), so the one selected execution is empty
+(`isSelectedExecution_iff_eq_empty`). No `HMGU`; the ordinary execution has a star
+(`projCut_execution_of_empty`). -/
+theorem projCut_selected_iff_eq_empty (j : Bool) (hf : ∀ k, ¬ Occurs f k)
+    {G : RawConstellation signature} :
+    IsSelectedExecution DualD (cutSites (.negAtom a) (6, []) (0, [])) (projCut a j f) G ↔
+      G = emptyConstellation signature :=
+  isSelectedExecution_iff_eq_empty fun δ _ =>
+    upCut_not_cutDischarged_of_empty hf (by decide) (by decide) (by decide) plainTerm_pairXY
+      (.var j.toNat) δ
+
+/-- **A selected execution of `F ∘ Diag_A` is an execution, for a typed `F` of the joint shape
+with a star** (support; ledger S0.exec): every saturated diagram of the diagonal-in cut discharges
+it (`upChain_cutDischarged`). At any output site, as `diagInAtChain`. No `HMGU`. -/
+theorem diagInAt_selected_iff {LF : Location S} {o : StableSite} {F : RawConstellation signature}
+    (ho : o ≠ .address (4, []) ∧ o ≠ .address (5, []) ∧ o ≠ rootSite 0)
+    (hJ : JointShape (rootSite 5) [o] F) (hT : Typed S LF F) (hne : ∃ c, Occurs F c)
+    {E : RawConstellation signature} :
+    IsSelectedExecution DualD (cutSites (.negAtom a) (4, []) (5, [])) (diagInCut a F) E ↔
+      WiredCutExecution (.negAtom a) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E :=
+  isSelectedExecution_iff_of_discharged fun _ hδ =>
+    upChain_cutDischarged (upArrow_of_jointShape hJ hT ho) hne (by decide) (by decide) (by decide)
+      (.var 0) plainTerm_pairXX hδ.2
+
+/-- **The selected execution of `F ∘ Diag_A` is the empty constellation, for an `F` with no star**
+(support; ledger S0.exec): no diagram of the cut discharges it
+(`upCut_not_cutDischarged_of_empty`). No `HMGU`. -/
+theorem diagInCut_selected_iff_eq_empty {F : RawConstellation signature}
+    (hF : ∀ c, ¬ Occurs F c) {E : RawConstellation signature} :
+    IsSelectedExecution DualD (cutSites (.negAtom a) (4, []) (5, [])) (diagInCut a F) E ↔
+      E = emptyConstellation signature :=
+  isSelectedExecution_iff_eq_empty fun δ _ =>
+    upCut_not_cutDischarged_of_empty hF (by decide) (by decide) (by decide) (.var 0)
+      plainTerm_pairXX δ
+
+/-- **Nonempty conservativity of the selected `f × g`** (support; ledger S1.syntax; the review of
+#527, item 6: "nonempty conservativity"): for per-star arrows `f` and `g` with a star each, at any
+output sites, the selected `f × g` are the ordinary ones: `F` is a selected `f × g` exactly when
+it is an `f × g`. Both projections' cuts discharge (`projCut_selected_iff`). No sort is read, and
+no `HMGU`. -/
+theorem selectedProdOf_iff (hf : PerStarArrow κ₁ a b f) (hfne : ∃ k, Occurs f k)
+    (hg : PerStarArrow κ₂ a b g) (hgne : ∃ k, Occurs g k) {o₁ o₂ o' : StableSite}
+    {F : RawConstellation signature} :
+    SelectedProdOf (.negAtom a) (rootSite 5) (6, []) (0, []) o₁ o₂ o' f g F ↔
+      ProdOf (.negAtom a) (rootSite 5) (6, []) (0, []) o₁ o₂ o' f g F := by
+  constructor
+  · rintro ⟨G₁, G₂, h₁, h₂, hJ⟩
+    exact ⟨G₁, G₂, (projCut_selected_iff false hf hfne).mp h₁,
+      (projCut_selected_iff true hg hgne).mp h₂, hJ⟩
+  · rintro ⟨G₁, G₂, h₁, h₂, hJ⟩
+    exact ⟨G₁, G₂, (projCut_selected_iff false hf hfne).mpr h₁,
+      (projCut_selected_iff true hg hgne).mpr h₂, hJ⟩
+
+/-- **Nonempty conservativity of the selected pairing** (support; ledger S0.exec; the review of
+#527, item 6: "nonempty conservativity"): for per-star arrows `f : A → B` and `g : A → C` with a
+star each, the selected pairing executions are the ordinary ones: `E` is a selected execution of
+`⟨f, g⟩` exactly when it is a pairing execution. The projections' cuts discharge
+(`selectedProdOf_iff`); so `f × g` is an ordinary one, of the joint shape, typed, with a star
+(`prodOf_execution_perStar`), and its cut against `Diag_A` discharges (`diagInAt_selected_iff`).
+So every statement about the pairing executions of per-star arrows with a star each holds of the
+selected ones. No `HMGU`: the sorts are read for `f × g`'s shape only. -/
+theorem selectedPairingExecution_iff (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B)
+    (hf : PerStarArrow κ₁ a b f) (hfne : ∃ k, Occurs f k) (hA₂ : κ₂ a = some A)
+    (hC : κ₂ b = some C) (hg : PerStarArrow κ₂ a b g) (hgne : ∃ k, Occurs g k)
+    {E : RawConstellation signature} :
+    SelectedPairingExecution a f g E ↔ PairingExecution a f g E := by
+  constructor
+  · rintro ⟨F, hSF, hSE⟩
+    have hF := (selectedProdOf_iff hf hfne hg hgne).mp hSF
+    obtain ⟨hJ, hU, hFne, -⟩ :=
+      prodOf_execution_perStar O K hinh hA₁ hB hf hfne hA₂ hC hg hgne hF
+    exact ⟨F, hF, (diagInAt_selected_iff ⟨by decide, by decide, by decide⟩ hJ hU.1 hFne).mp hSE⟩
+  · rintro ⟨F, hF, hE⟩
+    obtain ⟨hJ, hU, hFne, -⟩ :=
+      prodOf_execution_perStar O K hinh hA₁ hB hf hfne hA₂ hC hg hgne hF
+    exact ⟨F, (selectedProdOf_iff hf hfne hg hgne).mpr hF,
+      (diagInAt_selected_iff ⟨by decide, by decide, by decide⟩ hJ hU.1 hFne).mpr hE⟩
+
+/-- **Absorption, for `f × g`: a selected `f × g` with an empty factor is the empty
+constellation** (support; ledger S1.syntax; the review of #527, item 6: "explicit
+selection/absorption"): for any `f` and `g` of which one has no star, at any output sites. The
+empty factor's projection has the empty constellation for its one selected execution
+(`projCut_selected_iff_eq_empty`), and a joint refinement's stars are keyed, injectively, by pairs
+of its operands' stars. No `HMGU`, and no hypothesis on the other factor. -/
+theorem selectedProdOf_eq_empty (hfg : (∀ k, ¬ Occurs f k) ∨ ∀ k, ¬ Occurs g k)
+    {o₁ o₂ o' : StableSite} {F : RawConstellation signature}
+    (hF : SelectedProdOf (.negAtom a) (rootSite 5) (6, []) (0, []) o₁ o₂ o' f g F) :
+    F = emptyConstellation signature := by
+  obtain ⟨G₁, G₂, hG₁, hG₂, -, -, key, -, -, -⟩ := hF
+  funext c
+  cases hc : F c with
+  | none => rfl
+  | some s =>
+      have hocc : (F c).isSome = true := by rw [hc]; rfl
+      rcases hfg with hf | hg
+      · obtain rfl := (projCut_selected_iff_eq_empty false hf).mp hG₁
+        exact absurd (key ⟨c, hocc⟩).1.property (not_occurs_empty signature _)
+      · obtain rfl := (projCut_selected_iff_eq_empty true hg).mp hG₂
+        exact absurd (key ⟨c, hocc⟩).2.property (not_occurs_empty signature _)
+
+/-- **Absorption: a selected pairing execution with an empty factor is the empty constellation**
+(support; ledger S0.exec; the review of #527, item 6: "explicit selection/absorption"): for any
+`f` and `g` of which one has no star, every selected execution of `⟨f, g⟩` is the empty
+constellation: its `f × g` is (`selectedProdOf_eq_empty`), and the diagonal cut of the empty
+constellation has the empty constellation for its one selected execution
+(`diagInCut_selected_iff_eq_empty`). No `HMGU`, and no hypothesis on the other factor. That one
+exists is apart (`selectedPairingExecution_empty`, `exists_selectedPairingExecution`). The
+ordinary pairing has no execution there (`not_pairingExecution_of_empty`). -/
+theorem selectedPairingExecution_eq_empty (hfg : (∀ k, ¬ Occurs f k) ∨ ∀ k, ¬ Occurs g k)
+    {E : RawConstellation signature} (hE : SelectedPairingExecution a f g E) :
+    E = emptyConstellation signature := by
+  obtain ⟨F, hF, hE⟩ := hE
+  obtain rfl := selectedProdOf_eq_empty hfg hF
+  exact (diagInCut_selected_iff_eq_empty (not_occurs_empty signature)).mp hE
+
+/-- **With an empty factor, the empty constellation is a selected pairing execution as soon as
+both projections' cuts have selected executions of arrow stars** (support; ledger S0.exec): for
+supplied selected executions `G₁` of `f ∘ π₁` and `G₂` of `g ∘ π₂` whose stars are arrow stars,
+one of `f` and `g` having no star, the empty constellation is a joint refinement of the two, one of
+them being empty, and the one selected execution of its own cut against `Diag_A`. No `HMGU`: the
+executions are supplied. With both factors empty they are the empty constellation; for a per-star
+factor with a star, one exists under `HMGU` (`exists_selectedPairingExecution`). -/
+theorem selectedPairingExecution_empty (hfg : (∀ k, ¬ Occurs f k) ∨ ∀ k, ¬ Occurs g k)
+    {G₁ G₂ : RawConstellation signature}
+    (hG₁ : IsSelectedExecution DualD (cutSites (.negAtom a) (6, []) (0, []))
+      (projCut a false f) G₁)
+    (h₁ : ∀ k : G₁.Occurrence, ∃ π t, IsArrowStar (rootSite 5) (rootSite 1) (G₁.starAt k) π t)
+    (hG₂ : IsSelectedExecution DualD (cutSites (.negAtom a) (6, []) (0, []))
+      (projCut a true g) G₂)
+    (h₂ : ∀ k : G₂.Occurrence, ∃ π t, IsArrowStar (rootSite 5) (rootSite 1) (G₂.starAt k) π t) :
+    SelectedPairingExecution a f g (emptyConstellation signature) := by
+  have hemp : ∀ {G : RawConstellation signature}, G = emptyConstellation signature →
+      G.Occurrence → False := fun {G} e k => by
+    subst e
+    exact not_occurs_empty signature _ k.property
+  have hno : G₁.Occurrence × G₂.Occurrence → False := fun kk => by
+    rcases hfg with hf | hg
+    · exact hemp ((projCut_selected_iff_eq_empty false hf).mp hG₁) kk.1
+    · exact hemp ((projCut_selected_iff_eq_empty true hg).mp hG₂) kk.2
+  have hE : ∀ c : (emptyConstellation signature).Occurrence, False := hemp rfl
+  refine ⟨emptyConstellation signature, ⟨G₁, G₂, hG₁, hG₂, h₁, h₂, fun c => (hE c).elim,
+    fun c => (hE c).elim, fun k₁ k₂ _ _ _ _ _ _ _ => (hno (k₁, k₂)).elim, fun c => (hE c).elim⟩,
+    (diagInCut_selected_iff_eq_empty (not_occurs_empty signature)).mpr rfl⟩
+
+/-- **A selected pairing execution exists, with principal unifiers, whether or not the factors
+have a star** (support; ledger S0.exec, L.hMGU; the review of #527, item 6): under `HMGU`, for
+per-star arrows `f : A → B` and `g : A → C`, with or without a star, `⟨f, g⟩` has a selected
+execution. With a star each it is an ordinary pairing execution
+(`pairing_exists_execution_perStar`, `selectedPairingExecution_iff`); otherwise it is the empty
+constellation (`selectedPairingExecution_empty`), each projection's cut having a selected
+execution of arrow stars: an ordinary one for a factor with a star, under `HMGU`
+(`projCut_exists_execution_perStar`, `projCut_isArrowStar_perStar`), and the empty constellation
+for a factor with none. `HMGU` is a hypothesis of existence only: conservativity and absorption
+take none. Whether a factor has a star is decided by excluded middle. -/
+theorem exists_selectedPairingExecution (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hinh : ∀ τ, SortInhabited S τ) (hA₁ : κ₁ a = some A) (hB : κ₁ b = some B)
+    (hf : PerStarArrow κ₁ a b f) (hA₂ : κ₂ a = some A) (hC : κ₂ b = some C)
+    (hg : PerStarArrow κ₂ a b g) : ∃ E, SelectedPairingExecution a f g E := by
+  -- a selected execution of each projection's cut, of arrow stars
+  have hproj : ∀ {κ' : Nat → Option (CaseSort S.Base)} {B' : CaseSort S.Base}
+      {f' : RawConstellation signature} (j : Bool), κ' a = some A → κ' b = some B' →
+      PerStarArrow κ' a b f' → ∃ G, IsSelectedExecution DualD
+        (cutSites (.negAtom a) (6, []) (0, [])) (projCut a j f') G ∧
+        ∀ k : G.Occurrence, ∃ π t, IsArrowStar (rootSite 5) (rootSite 1) (G.starAt k) π t :=
+    fun {κ' B' f'} j hA' hB' hf' => by
+      by_cases hne : ∃ k, Occurs f' k
+      · obtain ⟨G, hG⟩ := projCut_exists_execution_perStar hMGU j hf' hne
+        exact ⟨G, (projCut_selected_iff j hf' hne).mpr hG,
+          projCut_isArrowStar_perStar O K hinh j hA' hB' hf' hne hG⟩
+      · exact ⟨emptyConstellation signature,
+          (projCut_selected_iff_eq_empty j fun k hk => hne ⟨k, hk⟩).mpr rfl,
+          fun k => absurd k.property (not_occurs_empty signature _)⟩
+  by_cases hfne : ∃ k, Occurs f k
+  · by_cases hgne : ∃ k, Occurs g k
+    · obtain ⟨-, -, E, hE⟩ :=
+        pairing_exists_execution_perStar hMGU O K hinh hA₁ hB hf hfne hA₂ hC hg hgne
+      exact ⟨E, (selectedPairingExecution_iff O K hinh hA₁ hB hf hfne hA₂ hC hg hgne).mpr hE⟩
+    · obtain ⟨G₁, hG₁, h₁⟩ := hproj false hA₁ hB hf
+      obtain ⟨G₂, hG₂, h₂⟩ := hproj true hA₂ hC hg
+      exact ⟨_, selectedPairingExecution_empty (.inr fun k hk => hgne ⟨k, hk⟩) hG₁ h₁ hG₂ h₂⟩
+  · obtain ⟨G₁, hG₁, h₁⟩ := hproj false hA₁ hB hf
+    obtain ⟨G₂, hG₂, h₂⟩ := hproj true hA₂ hC hg
+    exact ⟨_, selectedPairingExecution_empty (.inl fun k hk => hfne ⟨k, hk⟩) hG₁ h₁ hG₂ h₂⟩
+
+end Selected
 
 end TranscendentalSyntax.MLL.CaseTyped
