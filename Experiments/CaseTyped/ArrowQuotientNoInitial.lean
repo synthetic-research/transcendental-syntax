@@ -48,8 +48,8 @@ Gate 0 notes (reports/IK-final-report.md, reports/VIK-final-report.md). The revi
 **Choices made here.**
 - *A module of its own.* `CaseTyped.ConstantArrowsAt` rests on `CaseTyped.CoproductContexts`, for
   `constArrow`, and through it on `CaseTyped.ArrowCategory`. So this proof cannot be in
-  `CaseTyped.ArrowQuotientProofs`, which stays below `CaseTyped.ArrowCategory`, so that
-  `CaseTyped.ArrowCategory` can come to rest on it.
+  `CaseTyped.ArrowQuotientProofs`, which is below `CaseTyped.ArrowCategory`: since the switch-over
+  `CaseTyped.ArrowCategory` imports it, and defines its category from it.
 - *`no_initial` is derived from `noInitialType_at`*, the statement on representatives, to show
   that the two forms agree; it also follows from `exists_ne_two` at once.
 
