@@ -173,6 +173,9 @@ import Experiments.CaseTyped.CoproductJointContextCalibration
 import Experiments.CaseTyped.CentralStrictMaps
 import Experiments.CaseTyped.CentralStrictMapProofs
 import Experiments.CaseTyped.CentralStrictMapCalibration
+import Experiments.CaseTyped.CaseArrowContexts
+import Experiments.CaseTyped.CaseArrowContextProofs
+import Experiments.CaseTyped.CaseArrowContextCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
