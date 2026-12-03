@@ -134,8 +134,9 @@ through it `CaseTyped.CutDischarge` (`PlainArrowShape`, the cut union's structur
 `CaseTyped.Execution` (the output stars), `CaseTyped.Realisation` (`groundStar`), and the
 library's `IndexBijection`, `RawStar.Variant`, `RawConstellation.rayRef_mapRays`,
 `RawConstellation.isSome_of_rayRef` and the localised model's `rayRef_of_some`, `siteRay_inj`,
-`relocate_siteRay` and `subst_siteRay`. It imports no calibration module, and no foundation module
-imports it.
+`relocate_siteRay` and `subst_siteRay`. It imports no calibration module;
+`CaseTyped.TableCategoryCalibration` imports it, for its raw regression, and no foundation module
+does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
