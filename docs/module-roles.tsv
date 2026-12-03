@@ -510,6 +510,13 @@ Experiments.CaseTyped.Naturals.Normalisation	X
 Experiments.CaseTyped.Naturals.NormalisationCalibration	X
 Experiments.CaseTyped.Naturals.Composition	X
 Experiments.CaseTyped.Naturals.Exactness	X
+Experiments.CaseTyped.Naturals.SplitLemma	X
+Experiments.CaseTyped.Naturals.Linearisation	X
+Experiments.CaseTyped.Naturals.Presentations	X
+Experiments.CaseTyped.Naturals.UnaryArrows	X
+Experiments.CaseTyped.Naturals.Parity	X
+Experiments.CaseTyped.Naturals.PM	X
+Experiments.CaseTyped.Naturals.PMCalibration	X
 Experiments.CaseTyped.ContextualCongruence	X
 Experiments.CaseTyped.ContextualCongruenceProofs	X
 Experiments.CaseTyped.ContextualCongruenceCalibration	X

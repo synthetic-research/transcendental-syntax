@@ -48,7 +48,8 @@ their finiteness. Since the signature generalisations (the reviews of #509, item
 (`CaseTyped.Members`' `arrowMembersRcShaped_at`, with IC6 on R_c-shaped arrows over any signature,
 `arrowSequent_iff_exhaustiveAt_at`), and `CaseTyped.Composition`'s over a signature with a sort
 oracle, a code of its sorts and a value of each sort; so those targets are instances at N's data.
-The term lemma (`termLemma`), on which IK's own proof of Result S rests, stays stated.
+The term lemma (`termLemma`), on which IK's own proof of Result S rests, is proved in
+`CaseTyped.Naturals.Linearisation`; the proof of Result S here does not use it.
 
 **Choices made here.** *The code of `N`* is `r = h_3`, R00's `branchTerm .right`, the one nullary
 plain symbol the generated types' code does not use; any term that decodes back would do.
@@ -158,7 +159,7 @@ of `M_c^N`, exhaustive or not, `≃_c` is equality of the relations. It is D1-b 
 (`equivC_iff_arrowRel` through N's oracle) on the admissible arrows, each R_c-shaped
 (`RcAdmissible.toRcShaped`) with a star (`exists_occurs_of_rcShaped`). This is the base's route, by
 D-1's probes and D-2's correspondence; IK's, by η-refinement to common guards and the term lemma,
-is not followed, and `termLemma` stays stated. -/
+is not followed (`termLemma` is proved in `CaseTyped.Naturals.Linearisation`, for its own sake). -/
 theorem separationNat_holds : separationNat :=
   fun _ _ _ _ _ ha hb _ _ hf hg => equivC_iff_arrowRel natOracle ha hb hf.toRcShaped hg.toRcShaped
     (exists_occurs_of_rcShaped hf.toRcShaped) (exists_occurs_of_rcShaped hg.toRcShaped)
