@@ -1,7 +1,7 @@
 import Experiments.CaseTyped.Targets
 
 /-!
-# R_c⁺: the arrows' placement `⊢ A^⊥, B`, its sites, signs and location, and the arrows' shape
+# R_c⁺: the arrows' placement `⊢ A^⊥, B`, its location, the arrows' shape, and its typing transport
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -13,7 +13,10 @@ executions), `CaseTyped.InternalCompleteness` (IC3 and IC6) and, through it,
 `CaseTyped.ArrowRelations`, `CaseTyped.JointRelations` and `CaseTyped.CopyLaw`; and the converse,
 from the shape back to `RcShaped`, for `CaseTyped.FreshNormalisation` (`f°`),
 `CaseTyped.DeterminacyCalibration` and `CaseTyped.Realisation` (D1-c's ground splits); and the
-per-star class `PerStarArrow`, for `CaseTyped.Composition`'s general per-star lemmas (porter HF4).
+per-star class `PerStarArrow`, for `CaseTyped.Composition`'s general per-star lemmas (porter HF4);
+and that the typing of `⊢ A^⊥, B` is immaterial, for the quotient of the case-defined arrows and
+its two instances (`CaseTyped.ArrowQuotientProofs`, `CaseTyped.ArrowCategory`,
+`CaseTyped.Naturals.Category`).
 
 **Why a module of its own.** Both of those modules declared `arrowLocation_sites`,
 `arrowLocation_sortAt_input`, `arrowLocation_sortAt_output` and `holdsPlusAt_input` in the one
@@ -55,6 +58,22 @@ importing generated-sort normalization"). `CaseTyped.FreshNormalisation` proved 
 `InternalCompleteness`' `arrowLocation_isCaseTyped`, which it reads, a fact of the location; names
 and statements kept.
 
+**The typing transport, one proof** (the switch-over to the quotient owner; the reviews of #531,
+6165264900, item 7, and of #542, 6171532939, item 3). That the typing of `⊢ A^⊥, B` is immaterial
+was proved three times: at the generated types in `CaseTyped.ArrowCategory` (six lemmas, and five
+on the placement alone), over any sort signature in `CaseTyped.Naturals.Category` (the same six),
+and again over any sort signature in `CaseTyped.ArrowQuotientProofs`, which could import neither.
+The review of #531: "The six generic congruence lemmas belong lower (ArrowPlacement / generic
+category typing), not in Naturals". The review of #542: "Preserve the five placement-only lemmas in
+a lower placement/typing owner. Move signature-independent typing transport below both
+categories, ideally beside the existing arrow typing rather than make low-level users import the
+whole quotient". So the eleven have one proof each, here, beside `placedSites_arrow` and
+`inputSite_arrow_iff`, which the five on the placement rest on, and below every module that states
+them: the proofs are `CaseTyped.ArrowCategory`'s, with the sort signature as a parameter. Their
+names here are new, `…_transport`; the three modules keep their own names and exact statements,
+each now this module's lemma in a line. A user of the transport imports this module and nothing
+of the quotient.
+
 **What it proves.**
 - *The placement* (`placedSites_arrow`, `placedSign_arrow_input`, `placedSign_arrow_output`,
   `inputSite_arrow_iff`): its sites are the two roots `rootSite 0` and `rootSite 1`, its members
@@ -62,6 +81,16 @@ and statements kept.
 - *The location* (`arrowLocation_sites`, `arrowLocation_sortAt_input`,
   `arrowLocation_sortAt_output`): the same two sites, at the sorts `κ a` and `κ b`, with no
   hypothesis on `κ`; both case-typed when `κ a` and `κ b` are sorts (`arrowLocation_isCaseTyped`).
+- *The typing is immaterial* (the transport along the two sorts). On the placement alone, with no
+  signature in the statements: the sites, the signs, the input site, the input rays and R00's
+  admissible shape over `arrowPlacement a b` are those over `arrowPlacement a' b'`, for all atoms
+  (`placedSites_arrow_transport`, `placedSign_arrow_transport`, `inputSite_arrow_transport`,
+  `inputRayAt_arrow_transport`, `admissibleShaped_arrow_transport`). Over any sort signature, where
+  `κ a = κ' a'` and `κ b = κ' b'`: the locations are equal (`arrowLocation_transport`), and
+  R_c-shape, determinacy and R_c-admissibility hold of the same constellations
+  (`rcShaped_arrow_transport`, `determinate_arrow_transport`, `rcAdmissible_arrow_transport`);
+  and where both atoms are case-typed, at the sorts `A` and `B`, the sequents have the same members
+  and the same case-defined arrows (`arrowSequent_transport`, `caseArrow_transport`).
 - *Every star of an R_c-shaped arrow holds a `+` ray at the input* (`holdsPlusAt_input`): one input
   leaf per star (`RcShaped.oneInput`), and the input is the first root.
 - *The stars of an R_c-shaped arrow*: two stars are alternatives of the split at the input
@@ -99,8 +128,13 @@ F2's `rayRef_eq_rayAt`, `starRayAt_val`, `exists_of_starRayAt` and `rayRef_congr
 context with `RawConstellation.exists_ray_of_rayRef` (where it used `CaseTyped.PointTests`'
 `Typed.rayTyped`).
 
-**What is not claimed.** Anything about the members or the tests of `⊢ A^⊥, B`: those are
-`CaseTyped.Roles`, `CaseTyped.InternalCompleteness` and `CaseTyped.CopyLawExecutions`.
+**What is not claimed.** Anything about the members or the tests of `⊢ A^⊥, B`, but that they
+read the typing at the two atoms only, through their sorts (`arrowSequent_transport`,
+`caseArrow_transport`): which constellations are members is `CaseTyped.Roles`',
+`CaseTyped.InternalCompleteness`' and `CaseTyped.CopyLawExecutions`'. No equality of two
+placements either: what is equal is what R_c-shape, determinacy and the sequent read through them.
+And nothing at an R00 atom, where R00's generators read the atom's index: `arrowSequent_transport`
+and `caseArrow_transport` ask both atoms to be case-typed.
 
 **Choice.** None: every declaration here rests on `propext` and `Quot.sound` alone.
 
@@ -114,12 +148,15 @@ and `altIn_arrow_of_ne` under S0.H3c, the rows of `CaseTyped.InternalCompletenes
 `CaseTyped.InternalCompleteness`; and the converse with its lemmas, `rcShaped_of_arrowShape` and
 `exists_ne_occurs_or_eq` under S0.sequent and `siteRayAt_iff_of_eq` and `ArrowShape.evenProfiles`
 under S0.H3c, their rows in `CaseTyped.FreshNormalisation`; and HF4's `PerStarArrow`, with its
-fields, and `perStarArrow_of_rcShaped`, under S0.sequent, beside `ArrowShape`'s rows. Supplied
+fields, and `perStarArrow_of_rcShaped`, under S0.sequent, beside `ArrowShape`'s rows; and the
+eleven transport lemmas under S0.sequent, the rows of the lemmas of `CaseTyped.ArrowCategory`,
+`CaseTyped.Naturals.Category` and `CaseTyped.ArrowQuotientProofs` that restate them. Supplied
 here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.Targets`, for the sites `rootSite`; through it `CaseTyped.Behaviours`
-(`arrowPlacement`, `arrowLocation`), `CaseTyped.Constellations` (`InputSite`, `HoldsPlusAt`,
-`IsAlternative`, `IsBranch`, `RcShaped`), `CaseTyped.Bundles` (`AltIn`), the library's
+(`arrowPlacement`, `arrowLocation`, `arrowSequent`, `CaseArrow`), `CaseTyped.Constellations`
+(`InputSite`, `InputRayAt`, `HoldsPlusAt`, `IsAlternative`, `IsBranch`, `RcShaped`, `Determinate`,
+`RcAdmissible`), `CaseTyped.Bundles` (`AltIn`), the library's
 `placedSites` and `placedSign`, the library's `RawConstellation.exists_ray_of_rayRef`, and R00's
 `LocalisedStellar.rayRef_of_some`, `siteRay_inj`, `siteRay_not_plain`, `Unifiable` and
 `AdmissibleShaped`. No foundation module imports this one; `CaseTyped.CopyLawExecutions` and
@@ -191,6 +228,149 @@ theorem arrowLocation_isCaseTyped {A B : CaseSort S.Base} (ha : κ a = some A)
     ⟨B, arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output.trans hb⟩⟩
 
 end Placement
+
+/-! ## The typing is immaterial: the transport along the two sorts
+
+The placement of `⊢ A^⊥, B` is read through its sites, its signs and its input site, which are the
+same for every pair of atoms; and its location, and the shape, the determinacy and the membership
+of its arrows, read the assignment `κ` at the two atoms only, through their sorts. Each has one
+proof, here, over any sort signature, and three modules restate it under a name of their own, in a
+line: the quotient owner (`CaseTyped.ArrowQuotientProofs`, `arrowQuotientLocation_congr` to
+`arrowQuotientCaseArrow_congr`), the generated types' category (`CaseTyped.ArrowCategory`,
+`arrowLocation_congr` to `caseArrow_congr`, and the five on the placement alone,
+`placedSites_arrow_congr` to `admissibleShaped_arrow_congr`) and the category at N
+(`CaseTyped.Naturals.Category`, `arrowLocation_congr_at` to `caseArrow_congr_at`). Until the
+switch-over to the quotient owner each of the three proved its own copy. The proofs moved here as
+the reviews ask (the review of #531, 6165264900, item 7: "The six generic congruence lemmas belong
+lower (ArrowPlacement / generic category typing), not in Naturals"; the review of #542,
+6171532939, item 3: "Preserve the five placement-only lemmas in a lower placement/typing owner.
+Move signature-independent typing transport below both categories, ideally beside the existing
+arrow typing rather than make low-level users import the whole quotient"). What is transported is
+each component of an arrow's shape, its determinacy and its sequent's tests, along the equality of
+the two sorts; no equality of two placements is asserted. -/
+
+section TypingTransport
+
+variable {S : SortSignature} {κ κ' : Nat → Option (CaseSort S.Base)} {a b a' b' : Nat}
+
+/-- **The sites of `⊢ A^⊥, B` do not depend on its atoms** (support; ledger S0.sequent): they are
+the two roots (`placedSites_arrow`). An equality of predicates on sites, with no signature in it.
+No choice. -/
+theorem placedSites_arrow_transport :
+    placedSites (arrowPlacement a b) = placedSites (arrowPlacement a' b') :=
+  funext fun _ => propext (placedSites_arrow.trans placedSites_arrow.symm)
+
+/-- **Nor do its signs** (support; ledger S0.sequent): a leaf's sign reads whether it is an atom
+or a negated atom, not its index, so the two are equal by definition. No axiom. -/
+theorem placedSign_arrow_transport :
+    placedSign (arrowPlacement a b) = placedSign (arrowPlacement a' b') :=
+  rfl
+
+/-- **Nor its input site** (support; ledger S0.sequent): the first root (`inputSite_arrow_iff`).
+No choice. -/
+theorem inputSite_arrow_transport :
+    InputSite (arrowPlacement a b) = InputSite (arrowPlacement a' b') :=
+  funext fun _ => propext (inputSite_arrow_iff.trans inputSite_arrow_iff.symm)
+
+/-- **Nor R00's admissible shape over it** (support; ledger S0.sequent), which reads the placement
+through its sites and signs only. No choice. -/
+theorem admissibleShaped_arrow_transport {Φ : RawConstellation signature} :
+    LocalisedStellar.AdmissibleShaped (arrowPlacement a b) Φ ↔
+      LocalisedStellar.AdmissibleShaped (arrowPlacement a' b') Φ := by
+  have hs := placedSites_arrow_transport (a := a) (b := b) (a' := a') (b' := b')
+  constructor
+  · intro h
+    exact ⟨h.support, hs ▸ h.located, h.sign, h.uniq, fun ℓ hℓ => h.cover ℓ (hs ▸ hℓ), h.holds⟩
+  · intro h
+    exact ⟨h.support, hs ▸ h.located, h.sign, h.uniq, fun ℓ hℓ => h.cover ℓ (hs ▸ hℓ), h.holds⟩
+
+/-- **Nor its input rays** (support; ledger S0.sequent). No choice. -/
+theorem inputRayAt_arrow_transport :
+    InputRayAt (arrowPlacement a b) = InputRayAt (arrowPlacement a' b') := by
+  funext s p
+  unfold InputRayAt
+  rw [inputSite_arrow_transport (a := a) (b := b) (a' := a') (b' := b')]
+
+/-- **The location of `⊢ A^⊥, B` reads `κ` at its two atoms only, over a sort signature** (support;
+ledger S0.sequent): the location is the two roots, at the sorts `κ a` and `κ b`. No choice. -/
+theorem arrowLocation_transport (ha : κ a = κ' a') (hb : κ b = κ' b') :
+    arrowLocation κ a b = arrowLocation κ' a' b' := by
+  simp only [arrowLocation, placedLocation, arrowPlacement, rootPlacement, formulaLocation, ha, hb]
+
+/-- **R_c-shape at `⊢ A^⊥, B` reads `κ` at its two atoms only, over a sort signature** (support;
+ledger S0.sequent): its location through `arrowLocation_transport`, and its placement through the
+sites, the input site, the input rays and R00's admissible shape, which do not depend on the atoms
+(`inputSite_arrow_transport`, `inputRayAt_arrow_transport`, `admissibleShaped_arrow_transport`).
+No choice. -/
+theorem rcShaped_arrow_transport (ha : κ a = κ' a') (hb : κ b = κ' b')
+    {f : RawConstellation signature} :
+    RcShaped κ (arrowPlacement a b) f ↔ RcShaped κ' (arrowPlacement a' b') f := by
+  have hL : placedLocation κ (arrowPlacement a b) = placedLocation κ' (arrowPlacement a' b') :=
+    arrowLocation_transport ha hb
+  have hI := inputSite_arrow_transport (a := a) (b := b) (a' := a') (b' := b')
+  have hR := inputRayAt_arrow_transport (a := a) (b := b) (a' := a') (b' := b')
+  constructor
+  · intro h
+    refine ⟨h.support, hL ▸ h.typed, hL ▸ h.splits, ?_, fun k d hd => ?_, fun B hB => ?_⟩
+    · unfold OneInputPerStar
+      rw [← hR]
+      exact h.oneInput
+    · rw [← hI]
+      exact h.splitsAtInputs k d (hL ▸ hd)
+    · exact admissibleShaped_arrow_transport.mp (h.branches B (hL ▸ hB))
+  · intro h
+    refine ⟨h.support, hL ▸ h.typed, hL ▸ h.splits, ?_, fun k d hd => ?_, fun B hB => ?_⟩
+    · unfold OneInputPerStar
+      rw [hR]
+      exact h.oneInput
+    · rw [hI]
+      exact h.splitsAtInputs k d (hL ▸ hd)
+    · exact admissibleShaped_arrow_transport.mp (h.branches B (hL ▸ hB))
+
+/-- **So does determinacy** (support; ledger S0.sequent): through the location and the input site.
+No choice. -/
+theorem determinate_arrow_transport (ha : κ a = κ' a') (hb : κ b = κ' b')
+    {f : RawConstellation signature} :
+    Determinate (arrowLocation κ a b) (arrowPlacement a b) f ↔
+      Determinate (arrowLocation κ' a' b') (arrowPlacement a' b') f := by
+  unfold Determinate
+  rw [arrowLocation_transport ha hb,
+    inputSite_arrow_transport (a := a) (b := b) (a' := a') (b' := b')]
+
+/-- **And R_c-admissibility** (support; ledger S0.sequent). No choice. -/
+theorem rcAdmissible_arrow_transport (ha : κ a = κ' a') (hb : κ b = κ' b')
+    {f : RawConstellation signature} :
+    RcAdmissible κ (arrowPlacement a b) f ↔ RcAdmissible κ' (arrowPlacement a' b') f :=
+  ⟨fun h => ⟨(rcShaped_arrow_transport ha hb).mp h.toRcShaped,
+      (determinate_arrow_transport ha hb).mp h.determinate⟩,
+    fun h => ⟨(rcShaped_arrow_transport ha hb).mpr h.toRcShaped,
+      (determinate_arrow_transport ha hb).mpr h.determinate⟩⟩
+
+/-- **The members of `⊢ A^⊥, B` read `κ` at its two atoms only, through their sorts, over a sort
+signature** (support; ledger S0.sequent): at a case-typed atom, the positive literal is the
+co-points' orthogonal and the negative literal the type, both at the literal's location, and
+neither reads the atom's index (`posLiteral`, `negLiteral`). At an R00 atom R00's generators read
+the index, which is why both atoms are asked to be case-typed. An equality of the two sequents'
+sets of members. No choice. -/
+theorem arrowSequent_transport {A B : CaseSort S.Base} (ha : κ a = some A)
+    (ha' : κ' a' = some A) (hb : κ b = some B) (hb' : κ' b' = some B) :
+    arrowSequent κ a b = arrowSequent κ' a' b' := by
+  simp only [arrowSequent, sequentC, placedC, placedTestsC, testsC, interpC, posLiteral,
+    negLiteral, formulaLocation, placedLocation, literalLocation, rootPlacement, ha, hb, ha', hb']
+
+/-- **The case-defined arrows `A → B` do not depend on the typing, over a sort signature**
+(support; ledger S0.sequent): at every `κ`, `a` and `b` with `κ a = some A` and `κ b = some B`
+they are the same constellations, being the R_c-admissible members
+(`rcAdmissible_arrow_transport`, `arrowSequent_transport`). No choice. -/
+theorem caseArrow_transport {A B : CaseSort S.Base} (ha : κ a = some A)
+    (ha' : κ' a' = some A) (hb : κ b = some B) (hb' : κ' b' = some B)
+    {f : RawConstellation signature} :
+    CaseArrow κ a b f ↔ CaseArrow κ' a' b' f := by
+  unfold CaseArrow
+  rw [rcAdmissible_arrow_transport (ha.trans ha'.symm) (hb.trans hb'.symm),
+    arrowSequent_transport ha ha' hb hb']
+
+end TypingTransport
 
 /-! ## The stars of an R_c-shaped arrow
 
