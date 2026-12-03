@@ -47,6 +47,9 @@ import Experiments.CaseTyped.ProductCopyLaw
 import Experiments.CaseTyped.LiteralCopyLaw
 import Experiments.CaseTyped.ProductLiteralCopyLaw
 import Experiments.CaseTyped.LiteralCalibration
+import Experiments.CaseTyped.ProductPairing
+import Experiments.CaseTyped.ProductUniversal
+import Experiments.CaseTyped.PairingCalibration
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -83,6 +86,7 @@ import Experiments.CaseTyped.Sliced.Universe
 import Experiments.CaseTyped.Sliced.Execution
 import Experiments.CaseTyped.Sliced.Targets
 import Experiments.CaseTyped.NegativeGuards
+import Experiments.CaseTyped.NegativeGuardProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
