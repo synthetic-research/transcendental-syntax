@@ -5768,10 +5768,14 @@ CaseTyped.PairingContextLaws.witnessJointHitting_holds	Experiments.CaseTyped.Pai
 CaseTyped.CoproductEta.calEtaMediator_joined	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CoproductEta.calEtaNotPairingContextual	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CoproductEta.calMediatorNotUniquePairingContext	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.CoproductEta.calOtherOrderTyping	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	-	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.CoproductEta.calOtherOrderTyping_atoms	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.CoproductEta.calOtherOrder_read	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CoproductEta.etaCriterion_fullDiag	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CoproductEta.fixtureEtaCriterionFails_holds	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CoproductEta.fixtureEtaCriterionHolds_holds	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CoproductEta.genericPointContext	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	-	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.CoproductEta.jointWindowHit_typing	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CoproductEta.jointWindow_two_antidiagonal	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CoproductEta.not_equivC_of_member_of_fails	Experiments.CaseTyped.CoproductJointContextCalibration	base	support	S0.interface	-	-	proved
 CaseTyped.CoproductEta.perStarArrow_fullDiag	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6170615542	proved

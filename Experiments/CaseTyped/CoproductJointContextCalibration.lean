@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.CoproductContextCalibration
+import Experiments.CaseTyped.PairingContextReadingCalibration
 import Experiments.CaseTyped.CoproductJointContextProofs
 import Experiments.CaseTyped.CoproductEtaProofs
 import Experiments.CaseTyped.PairingContextLawProofs
@@ -15,10 +16,11 @@ composition, and #541's theorem that their composites with each injection are eq
 one-hole context with pairing (`CaseTyped.CoproductJointContextProofs`). It is the "downstream
 calibration importing both" that the review of #541 asks for in its item 7, so that no proof
 module imports a calibration. It also proves the two fixtures of the exact η criterion
-(`CaseTyped.CoproductEta`, (H5)), and the three fixtures of `CaseTyped.PairingContextLaws` on
-whether mutual point cover is necessary for the invariant. Nothing imports this module.
+(`CaseTyped.CoproductEta`, (H5)), the three fixtures of `CaseTyped.PairingContextLaws` on
+whether mutual point cover is necessary for the invariant, and #541's reading in the other
+order at two different sorts. Nothing imports this module.
 
-**What it proves, in three parts.** *Part 1, the joint fixture.* Let `h = toUnitArrow`, the arrow
+**What it proves, in four parts.** *Part 1, the joint fixture.* Let `h = toUnitArrow`, the arrow
 `2 → 1`, the one generic star `x ↦ ⋆`; let
 `E₁` and `E₂` be any selected composites of `ι₁` and of `ι₂` then `h`, its two restrictions; and
 let `F` be any copairing of `E₁` and `E₂`. Every statement is for every such `E₁`, `E₂` and `F`,
@@ -88,6 +90,18 @@ at every typing with an atom `a` of sort `2`, an atom `b` of sort `1`, and an at
 - *So mutual point cover is not necessary* (`pointCoverNotNecessary_holds`): the two copairings
   written out are witnesses. No `HMGU` in this part, and no atom of a product sort.
 
+*Part 4, the reading in the other order, at unequal sorts* (the review of #541, item 4).
+#541's reading context with the hole on the right, its (R3), reads #541's mixed-sort fixture:
+the three arrows `2 × 2 → (2 × 2) × 2` and the joint pattern `pair(z, pair(z, x))`, at a typing
+with an atom of sort `A × B = (2 × 2) × ((2 × 2) × 2)`, no atom of sort `B × A` and no atom of
+sort `1` (`calOtherOrderTyping`, `calOtherOrderTyping_atoms`). For every execution
+(`calOtherOrder_read`): a result at the arrow with one star inside the pattern is R_c-shaped
+with exactly one star; a result at the arrow with two has two distinct stars and fails every
+test; a result at the arrow with none is the empty constellation; a result at the first and a
+result at the second are not `≃_c`; and results exist under `HMGU`. The hits are #541's,
+carried to this typing (`jointWindowHit_typing`). In #541's calibration the other order is read
+at `A = B = 2`, where one atom has both product sorts.
+
 **Which atoms each clause takes.** The inequivalence (clauses 3 and 4, and the two gathered
 statements' last clauses) takes an atom of sort `2`, an atom of sort `1` where the arrows end,
 and an atom of sort `1` where the separator starts, which may be the same one. *No atom of a
@@ -95,7 +109,8 @@ product sort is asked*: the separator is a context by composition, and `PairingC
 quantifies over the contexts that the assignment allows, of which it is one at every assignment.
 The equivalence of the restrictions (clause 5) takes the same atoms. `HMGU` is a hypothesis of
 existence only: of clause 6, and of clause 4 and the gathered statements, whose separating
-results must exist.
+results must exist. Part 4 takes the three atoms of its typing, of the sorts `A`, `B` and
+`A × B`, and `HMGU` for its existence clause only.
 
 **What this is, exactly.** A failure of η and of the mediating arrow's uniqueness *for the
 supplied injections `ι₁`, `ι₂` and the supplied copairing* (`injArrow`, `CopairOf`), up to
@@ -126,6 +141,16 @@ property is refuted beyond these two clauses of the supplied construction.
   and `PairingContextLaws.pointCoverNotNecessary` (`CaseTyped.PairingContextLaws`); `PointCover`
   is #526's (`CaseTyped.ContextualCongruenceProofs`, l. 817), and (J7) is #537's
   `jointHittingOfPointCover` (`CaseTyped.PairingContexts`, l. 617).
+- For part 4: the review of #541, item 4: "The both-orders diagonal uses A=B=2, so it exercises
+  both constructors but not different product sorts; later add the opposite-order reading at
+  genuinely unequal A,B (the existing mixed-sort fixture is a convenient starting point)"; the
+  brief's item 5: "The reading in the other order at unequal sorts … In your calibration
+  module." #541, in the library: `PairingContextReading.ReadsRight`
+  (`CaseTyped.PairingContextReading`, l. 259), (R3)'s
+  `jointWindowReadClosedEndpointsRight_holds` and
+  `jointHittingSeparationClosedEndpointsRight_holds` (`CaseTyped.PairingContextReadingProofs`,
+  ll. 853 and 865), and the mixed-sort fixture `calReadingOne`, `calReadingMixed_hits` and
+  `calReadingMixed_read` (`CaseTyped.PairingContextReadingCalibration`, ll. 506, 534 and 635).
 - #534, in the library: `CoproductContexts.fixtureGenericRestrictions` (l. 357),
   `CoproductContexts.fixtureGenericRestrictions_separated` (l. 397),
   `CoproductContexts.fixtureGenericRestrictions_exist` (l. 446),
@@ -178,8 +203,13 @@ property is refuted beyond these two clauses of the supplied construction.
   tags on the tables themselves; "neither covers the other" is obtained by copairing the two in
   the two orders, a cover of a copairing being a cover of each operand
   (`PairingContextLaws.pointCover_of_copair`).
-- *Namespace.* The declarations of parts 1 and 2 are in `CoproductEta`, and those of part 3 in
-  `PairingContextLaws`, as their statements are.
+- *The typing of part 4 has the atom of sort `A × B` and not the one of sort `B × A`*, so that
+  the reading with the hole on the left is not available there; the three arrows and their hits
+  are #541's, carried by the transport of typings, and not written again.
+- *Part 4 adds (R3)'s separation* to the three verdicts of #541's `calReadingMixed_read`: a
+  result at one star and a result at two are not `≃_c`.
+- *Namespace.* The declarations of parts 1, 2 and 4 are in `CoproductEta`, and those of part 3
+  in `PairingContextLaws`, as their statements are.
 
 **Choice.** `Classical.choice` enters through `SelectedCompositeExecution`,
 `PairingContexts.Context.Sends`, `PairingContextEquiv` and the theorems applied. Its users here:
@@ -192,7 +222,10 @@ property is refuted beyond these two clauses of the supplied construction.
 `fixtureNeitherCovers_holds` and `pointCoverNotNecessary_holds` use it, through
 `PairingContextEquiv` and through `CoproductEta.etaCriterion_iff_twoStars`;
 `perStarArrow_fullDiagSplit`, `starRelates_fullDiagSplit` and `tagSplit_fullDiagSplit` use
-`propext` and `Quot.sound` only. So 10 of the 18 declarations use it.
+`propext` and `Quot.sound` only. In part 4, `calOtherOrder_read` uses it, through the
+selected executions; `jointWindowHit_typing` uses `propext` and `Quot.sound`, and
+`calOtherOrderTyping` and `calOtherOrderTyping_atoms` no axiom. So 11 of the 22 declarations use
+it.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing. Calibration,
 proved: `calEtaMediator_joined`, `calEtaNotPairingContextual`,
@@ -204,7 +237,10 @@ and S1.wire); `sends_genericPointContext` (G1.comp, given S0.* and S1.wire);
 In part 3: `fixturePointCoverNotNecessary_holds`, `perStarArrow_fullDiagSplit`,
 `starRelates_fullDiagSplit` and `tagSplit_fullDiagSplit` (G1.comp, given S0.*);
 `fixtureNeitherCovers_holds` and `pointCoverNotNecessary_holds` (G1.comp, given S0.* and
-S1.syntax). Support, proved: `not_equivC_of_member_of_fails` (S0.interface).
+S1.syntax). In part 4: `calOtherOrder_read` (G1.comp, given S0.*, S1.syntax, S1.wire and
+L.hMGU); `calOtherOrderTyping_atoms` and `jointWindowHit_typing` (G1.comp, given S0.*); with the
+data `calOtherOrderTyping` (G1.comp). Support, proved: `not_equivC_of_member_of_fails`
+(S0.interface).
 
 **Imports.** `CaseTyped.CoproductContextCalibration`, for #534's fixture
 (`fixtureGenericRestrictions_holds`, `fixtureGenericRestrictions_separated_holds`,
@@ -218,14 +254,18 @@ it `CaseTyped.PairingContextProofs` (`pairingContextGreatest_holds`,
 `etaPairingContextEquiv_holds`); through it `CaseTyped.CoproductEta`, whose two fixtures are
 proved here. `CaseTyped.PairingContextLawProofs`, for part 3 (`pointCover_tagSplit`,
 `pointCover_of_copair`); through it `CaseTyped.PairingContextLaws`, whose three fixtures are
-proved here. The first is a calibration module, and this is one: no module imports it.
+proved here. `CaseTyped.PairingContextReadingCalibration`, for #541's mixed-sort fixture
+(`calReadingOne`, `calReadingTwo`, `calReadingOutside`, `calReadingMixed_hits`,
+`calReadingTyping`); through it `CaseTyped.PairingContextReadingProofs` ((R3)). The first and
+this last are calibration modules, the two that the review's "downstream calibration importing
+both calibrations" names, and this is one: no module imports it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
 
 open SourceStellar
 
-open PairingContexts CoproductContexts CoproductJointContexts
+open PairingContexts PairingContextReading CoproductContexts CoproductJointContexts
 
 namespace CoproductEta
 
@@ -708,6 +748,159 @@ theorem fixtureEtaCriterionHolds_holds : fixtureEtaCriterionHolds := by
     exact hkk ((only hk).trans (only hk').symm)
 
 end EtaFixtures
+
+/-! ## The reading in the other order, at unequal sorts
+
+#541's reading context with the hole on the right (its (R3)) is exercised in its calibration at
+`A = B = 2`, where the atom of sort `2 × 2` has both product sorts at once. Here it reads #541's
+mixed-sort fixture, at `A = 2 × 2` and `B = (2 × 2) × 2`, at a typing that has an atom of sort
+`A × B` and none of sort `B × A`. -/
+
+section OtherOrder
+
+/-- **The typing of the other order** (calibration; ledger G1.comp): the atom `1` of sort
+`2 × 2`, the atom `2` of sort `(2 × 2) × 2`, and the atom `3` of sort
+`(2 × 2) × ((2 × 2) × 2)`. With `A = 2 × 2` and `B = (2 × 2) × 2`, two different sorts, the atom
+`3` has the sort `A × B`, where #541's `calReadingTyping` has an atom of sort `B × A`. -/
+def calOtherOrderTyping : Nat → Option (CaseSort genSignature.Base)
+  | 1 => some (.prod Fixtures.two Fixtures.two)
+  | 2 => some (.prod (.prod Fixtures.two Fixtures.two) Fixtures.two)
+  | 3 => some (.prod (.prod Fixtures.two Fixtures.two)
+      (.prod (.prod Fixtures.two Fixtures.two) Fixtures.two))
+  | _ => none
+
+/-- **The typing of the other order has no atom of sort `1` and none of sort `B × A`**
+(calibration; ledger G1.comp, given S0.*): so neither #537's reading, which starts and ends at
+`1`, nor #541's reading with the hole on the left, whose pairing lands at `B × A`, stands at
+it. -/
+theorem calOtherOrderTyping_atoms (u : Nat) :
+    calOtherOrderTyping u ≠ some .one ∧
+      calOtherOrderTyping u ≠ some (.prod (.prod (.prod Fixtures.two Fixtures.two) Fixtures.two)
+        (.prod Fixtures.two Fixtures.two)) := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · match u, h with
+    | 0, h => cases h
+    | 1, h => cases h
+    | 2, h => cases h
+    | 3, h => cases h
+    | _ + 4, h => cases h
+  · match u, h with
+    | 0, h => cases h
+    | 1, h => cases h
+    | 2, h => cases h
+    | 3, h => cases h
+    | _ + 4, h => cases h
+
+/-- **The hits of a joint pattern read the typing through the sorts of the two atoms**
+(calibration; ledger G1.comp, given S0.*): `JointWindowHit` and `JointWindowHitTwice` mention
+the typing in the arrows' location only (`arrowLocation_congr`). #541's
+`CoproductJointContexts.sameJointHitting_typing`, for one arrow and one pattern. No choice. -/
+theorem jointWindowHit_typing {κ κ' : Nat → Option (CaseSort genSignature.Base)}
+    {a b a' b' : Nat} {F : RawConstellation signature} (ha : κ a = κ' a') (hb : κ b = κ' b')
+    (Γ : SortCtx genSignature) (W : Term signature) :
+    (JointWindowHit κ a b F Γ W ↔ JointWindowHit κ' a' b' F Γ W) ∧
+      (JointWindowHitTwice κ a b F Γ W ↔ JointWindowHitTwice κ' a' b' F Γ W) := by
+  unfold JointWindowHit JointWindowHitTwice StarHitsJointWindow StarRelates
+  rw [arrowLocation_congr ha hb]
+  exact ⟨Iff.rfl, Iff.rfl⟩
+
+/-- **The reading in the other order, at unequal sorts** (calibration; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU; the review of #541, item 4: "The both-orders diagonal uses
+A=B=2, so it exercises both constructors but not different product sorts; later add the
+opposite-order reading at genuinely unequal A,B (the existing mixed-sort fixture is a convenient
+starting point)"): at `calOtherOrderTyping`, for the three arrows `2 × 2 → (2 × 2) × 2` of #541's
+mixed-sort fixture (`calReadingOne`, `calReadingTwo`, `calReadingOutside`), the joint pattern
+`pair(z, pair(z, x))`, `z` of sort `2 × 2` and `x` of sort `2`, the closed endpoints
+`pair(l, l)` and `pair(pair(l, l), l)`, and the reading context with the hole on the right
+(`PairingContextReading.ReadsRight`), at the atom `3` of sort `(2 × 2) × ((2 × 2) × 2)`, with
+one copy of the point:
+1. *every execution, one star inside the pattern*: every result at `calReadingOne` is a per-star
+   arrow with exactly one star, and is R_c-shaped;
+2. *every execution, two*: every result at `calReadingTwo` has two distinct stars and fails every
+   test;
+3. *every execution, none*: every result at `calReadingOutside` is the empty constellation;
+4. *every execution*: a result at `calReadingOne` and a result at `calReadingTwo` are not `≃_c`
+   (#541's (R3), the separation);
+5. *existence, apart, under `HMGU`*: a result exists at each of the three.
+
+The context pairs the identity with the hole, `⟨id, □⟩`, and its guard is the pattern in its own
+order, `pair(z, pair(z, x))`, at `A × B`: the repeated variable `z` is the input component and
+inside the output component. The verdicts are #541's `calReadingMixed_read`'s, which reads the
+same three arrows with the hole on the left at an atom of sort `B × A`; the hits are its
+`calReadingMixed_hits`, carried to this typing (`jointWindowHit_typing`). The stars are counted
+by their indices; clause 3 is an equality of constellations, and clause 4 is about `≃_c`. -/
+theorem calOtherOrder_read :
+    (∀ E, ReadsRight 1 3 1 (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) (.var 0)
+        (pairTerm (.var 0) (.var 1)) calReadingOne E →
+      PerStarArrow calOtherOrderTyping 1 2 E ∧ (∃ o, Occurs E o) ∧
+        ¬ (∃ o o', o ≠ o' ∧ Occurs E o ∧ Occurs E o') ∧
+        RcShaped calOtherOrderTyping (arrowPlacement 1 2) E) ∧
+    (∀ E, ReadsRight 1 3 1 (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) (.var 0)
+        (pairTerm (.var 0) (.var 1)) calReadingTwo E →
+      (∃ o o', o ≠ o' ∧ Occurs E o ∧ Occurs E o') ∧
+        ∀ T, ¬ PSh (arrowLocation calOtherOrderTyping 1 2) E T) ∧
+    (∀ E, ReadsRight 1 3 1 (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) (.var 0)
+        (pairTerm (.var 0) (.var 1)) calReadingOutside E → E = emptyConstellation signature) ∧
+    (∀ E E', ReadsRight 1 3 1 (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) (.var 0)
+        (pairTerm (.var 0) (.var 1)) calReadingOne E →
+      ReadsRight 1 3 1 (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) (.var 0)
+        (pairTerm (.var 0) (.var 1)) calReadingTwo E' →
+      ¬ EquivC (arrowLocation calOtherOrderTyping 1 2) E E') ∧
+    (HMGU → (∃ E, ReadsRight 1 3 1 (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) (.var 0)
+        (pairTerm (.var 0) (.var 1)) calReadingOne E) ∧
+      (∃ E, ReadsRight 1 3 1 (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) (.var 0)
+        (pairTerm (.var 0) (.var 1)) calReadingTwo E) ∧
+      ∃ E, ReadsRight 1 3 1 (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) (.var 0)
+        (pairTerm (.var 0) (.var 1)) calReadingOutside E) := by
+  obtain ⟨-, ⟨hOne₀, hTwo₀, hOut₀⟩, ⟨h1₀, hno₀⟩, h2₀, h0₀⟩ := calReadingMixed_hits
+  have tr : ∀ {F : RawConstellation signature}, PerStarArrow calReadingTyping 1 2 F →
+      PerStarArrow calOtherOrderTyping 1 2 F := fun h =>
+    (perStarArrow_typing (κ := calReadingTyping) (a := 1) (b := 2) (κ' := calOtherOrderTyping)
+      (a' := 1) (b' := 2) rfl rfl).mp h
+  have th := fun (F : RawConstellation signature) (Γ : SortCtx genSignature)
+      (W : Term signature) =>
+    jointWindowHit_typing (κ := calReadingTyping) (κ' := calOtherOrderTyping) (a := 1) (a' := 1)
+      (b := 2) (b' := 2) (F := F) rfl rfl Γ W
+  have hOne := tr hOne₀
+  have hTwo := tr hTwo₀
+  have hOut := tr hOut₀
+  have h1 := (th _ _ _).1.mp h1₀
+  have hno := fun h => hno₀ ((th _ _ _).2.mpr h)
+  have h2 := (th _ _ _).2.mp h2₀
+  have h0 := fun h => h0₀ ((th _ _ _).1.mpr h)
+  have hz := (inT_genericPair (.prod Fixtures.two Fixtures.two) Fixtures.two).1
+  have hx := (inT_genericPair (.prod Fixtures.two Fixtures.two) Fixtures.two).2
+  have hl : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  have hR3 := fun (G : RawConstellation signature)
+      (hG : PerStarArrow calOtherOrderTyping 1 2 G) =>
+    (jointWindowReadClosedEndpointsRight_holds calOtherOrderTyping 1 2 3
+      (.prod Fixtures.two Fixtures.two) (.prod (.prod Fixtures.two Fixtures.two) Fixtures.two)
+      rfl rfl rfl G hG (genericPairCtx (.prod Fixtures.two Fixtures.two) Fixtures.two) (.var 0)
+      (pairTerm (.var 0) (.var 1)) (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+      (pairTerm (pairTerm (inlTerm unitTerm) (inlTerm unitTerm)) (inlTerm unitTerm)) hz
+      (.pair hz hx) (.pair hl hl) (.pair (.pair hl hl) hl)).2.2.2
+  refine ⟨fun E hE => ?_, fun E hE => ?_, fun E hE => ?_, fun E E' hE hE' heq => ?_,
+    fun hMGU => ⟨(hR3 _ hOne).2 hMGU 1, (hR3 _ hTwo).2 hMGU 1, (hR3 _ hOut).2 hMGU 1⟩⟩
+  · obtain ⟨hEp, -, r₃, r₄, -, -, r₇, -⟩ := (hR3 _ hOne).1 1 E Nat.one_pos hE
+    exact ⟨hEp, r₃.mpr h1, fun h => hno ((r₄ rfl).mp h), (r₇ rfl h1 hno).1⟩
+  · obtain ⟨-, -, -, r₄, -, -, -, r₈⟩ := (hR3 _ hTwo).1 1 E Nat.one_pos hE
+    exact ⟨(r₄ rfl).mpr h2, r₈ ((r₄ rfl).mpr h2)⟩
+  · exact ((hR3 _ hOut).1 1 E Nat.one_pos hE).2.2.2.2.2.1 h0
+  · exact hno ((((jointHittingSeparationClosedEndpointsRight_holds calOtherOrderTyping 1 2 3
+      (.prod Fixtures.two Fixtures.two) (.prod (.prod Fixtures.two Fixtures.two) Fixtures.two)
+      rfl rfl rfl _ _ hOne hTwo).1 (genericPairCtx (.prod Fixtures.two Fixtures.two)
+        Fixtures.two) (.var 0) (pairTerm (.var 0) (.var 1)) _ _ hz (.pair hz hx) (.pair hl hl)
+      (.pair (.pair hl hl) hl)).1 E E' hE hE' heq).mpr h2)
+
+end OtherOrder
 
 end CoproductEta
 
