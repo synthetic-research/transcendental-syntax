@@ -167,39 +167,40 @@ open CentralLaws CentralRestriction CentralTables
 /-! ## 3. The clauses of a map that commutes, and the ranges of a sized table -/
 
 /-- **The source of an arrow of a sized table is a point** (support; ledger L.encoding): #544's
-`WellFormed.src_lt`, from the ranges alone. -/
+`WellFormed.src_lt`, from the ranges alone. A thin wrapper, at its exact type, of
+`CentralTables.Sized.src_lt`, now in `CaseTyped.CentralTableProofs`. -/
 theorem src_lt_of_sized {T : Tables} (hT : Sized T) {h : Nat} (hh : h < T.arrows) :
     T.src h < T.points :=
-  let ⟨_, _, _, _, _, _, _, _, _, _, hs, _⟩ := hT
-  entry_lt hs hh
+  hT.src_lt hh
 
 /-- **The source of a 2-cell of a sized table is a 1-cell** (support; ledger L.encoding): #544's
-`WellFormed.src2_lt`, from the ranges alone. -/
+`WellFormed.src2_lt`, from the ranges alone. A thin wrapper, at its exact type, of
+`CentralTables.Sized.src2_lt`, now in `CaseTyped.CentralTableProofs`. -/
 theorem src2_lt_of_sized {T : Tables} (hT : Sized T) {θ : Nat} (hθ : θ < T.cells2) :
     T.src2 θ < T.cells1 :=
-  let ⟨_, _, _, _, hs, _⟩ := hT
-  entry_lt hs hθ
+  hT.src2_lt hθ
 
 /-- **The source of a 1-cell of a sized table is an object** (support; ledger L.encoding):
-#544's `WellFormed.src1_lt`, from the ranges alone. -/
+#544's `WellFormed.src1_lt`, from the ranges alone. A thin wrapper, at its exact type, of
+`CentralTables.Sized.src1_lt`, now in `CaseTyped.CentralTableProofs`. -/
 theorem src1_lt_of_sized {T : Tables} (hT : Sized T) {u : Nat} (hu : u < T.cells1) :
     T.src1 u < objects T :=
-  let ⟨hs, _⟩ := hT
-  entry_lt hs hu
+  hT.src1_lt hu
 
 /-- **A 1-cell is an identity iff it is a loop at an object and that object's identity**
-(support; ledger L.encoding): #540's test, as equations. -/
+(support; ledger L.encoding): #540's test, as equations. A thin wrapper, at its exact type, of
+`CentralTables.isIdent1_iff`, now in `CaseTyped.CentralTableProofs`. -/
 theorem isIdent1_iff {T : Tables} {u : Nat} :
-    T.isIdent1 u = true ↔ T.src1 u = T.tgt1 u ∧ u = T.ident1 (T.src1 u) := by
-  unfold Tables.isIdent1
-  simp only [Bool.and_eq_true, beq_iff_eq]
+    T.isIdent1 u = true ↔ T.src1 u = T.tgt1 u ∧ u = T.ident1 (T.src1 u) :=
+  CentralTables.isIdent1_iff
 
 /-- **A typed unknown that is no coordinate is normalised** (support; ledger L.encoding; the
-review of #540, item 3): #544's `mem_coordinates_iff`, read at a typed unknown. With the
-decidability of `Normalised`, and no axiom of choice. -/
+review of #540, item 3): #544's `mem_coordinates_iff`, read at a typed unknown. A thin wrapper,
+at its exact type, of `CentralTables.normalised_of_not_mem`, now in
+`CaseTyped.CentralTableProofs`. No axiom of choice. -/
 theorem normalised_of_not_mem {T : Tables} {x : Unknown} (hx : WellTyped T x)
     (hnot : x ∉ T.coordinates) : Normalised T x :=
-  Decidable.byContradiction fun hn => hnot ((mem_coordinates_iff T x).mpr ⟨hx, hn⟩)
+  CentralTables.normalised_of_not_mem hx hnot
 
 namespace Commutes
 
@@ -495,54 +496,60 @@ open CentralLaws CentralRestriction CentralTables
 /-! ## 6. The instances and their ordered reads (K4) -/
 
 /-- **A composable triple of arrows is a cocycle index** (support; ledger L.encoding): #540's
-`Tables.forall_cocycleIndices`, read at membership. -/
+`Tables.forall_cocycleIndices`, read at membership. A thin wrapper, at its exact type, of
+`CentralLaws.Tables.mem_cocycleIndices`, now in `CaseTyped.CentralLawProofs`. -/
 theorem mem_cocycleIndices {T : Tables} {h k l : Nat} (hh : h < T.arrows) (hk : k < T.arrows)
     (hl : l < T.arrows) (h₁ : T.composable k h = true) (h₂ : T.composable l k = true) :
     (h, k, l) ∈ T.cocycleIndices :=
-  (T.forall_cocycleIndices fun h k l => (h, k, l) ∈ T.cocycleIndices).mp (fun _ hi => hi)
-    h k l hh hk hl h₁ h₂
+  CentralLaws.Tables.mem_cocycleIndices hh hk hl h₁ h₂
 
-/-- **A functor index, from its typing tests** (support; ledger L.encoding). -/
+/-- **A functor index, from its typing tests** (support; ledger L.encoding). A thin wrapper, at
+its exact type, of `CentralLaws.Tables.mem_functorIndices`, now in
+`CaseTyped.CentralLawProofs`. -/
 theorem mem_functorIndices {T : Tables} {u h k : Nat} (hu : u < T.cells1) (hh : h < T.arrows)
     (hk : k < T.arrows) (h₁ : T.arrowOver u h = true) (h₂ : T.composable k h = true) :
     (u, h, k) ∈ T.functorIndices :=
-  (T.forall_functorIndices fun u h k => (u, h, k) ∈ T.functorIndices).mp (fun _ hi => hi)
-    u h k hu hh hk h₁ h₂
+  CentralLaws.Tables.mem_functorIndices hu hh hk h₁ h₂
 
-/-- **A naturality index, from its typing test** (support; ledger L.encoding). -/
+/-- **A naturality index, from its typing test** (support; ledger L.encoding). A thin wrapper,
+at its exact type, of `CentralLaws.Tables.mem_naturalityIndices`, now in
+`CaseTyped.CentralLawProofs`. -/
 theorem mem_naturalityIndices {T : Tables} {θ h : Nat} (hθ : θ < T.cells2) (hh : h < T.arrows)
     (h₁ : T.arrowOver (T.src2 θ) h = true) : (θ, h) ∈ T.naturalityIndices :=
-  (T.forall_naturalityIndices fun θ h => (θ, h) ∈ T.naturalityIndices).mp (fun _ hi => hi)
-    θ h hθ hh h₁
+  CentralLaws.Tables.mem_naturalityIndices hθ hh h₁
 
-/-- **A vertical index, from its typing tests** (support; ledger L.encoding). -/
+/-- **A vertical index, from its typing tests** (support; ledger L.encoding). A thin wrapper, at
+its exact type, of `CentralLaws.Tables.mem_verticalIndices`, now in
+`CaseTyped.CentralLawProofs`. -/
 theorem mem_verticalIndices {T : Tables} {θ η p : Nat} (hθ : θ < T.cells2) (hη : η < T.cells2)
     (hp : p < T.points) (h₁ : T.composable2 η θ = true)
     (h₂ : T.pointOver (T.src2 θ) p = true) : (θ, η, p) ∈ T.verticalIndices :=
-  (T.forall_verticalIndices fun θ η p => (θ, η, p) ∈ T.verticalIndices).mp (fun _ hi => hi)
-    θ η p hθ hη hp h₁ h₂
+  CentralLaws.Tables.mem_verticalIndices hθ hη hp h₁ h₂
 
-/-- **A compositor naturality index, from its typing tests** (support; ledger L.encoding). -/
+/-- **A compositor naturality index, from its typing tests** (support; ledger L.encoding). A thin
+wrapper, at its exact type, of `CentralLaws.Tables.mem_compositorIndices`, now in
+`CaseTyped.CentralLawProofs`. -/
 theorem mem_compositorIndices {T : Tables} {w u h : Nat} (hw : w < T.cells1) (hu : u < T.cells1)
     (hh : h < T.arrows) (h₁ : T.composable1 w u = true) (h₂ : T.arrowOver u h = true) :
     (w, u, h) ∈ T.compositorIndices :=
-  (T.forall_compositorIndices fun w u h => (w, u, h) ∈ T.compositorIndices).mp
-    (fun _ hi => hi) w u h hw hu hh h₁ h₂
+  CentralLaws.Tables.mem_compositorIndices hw hu hh h₁ h₂
 
-/-- **An associativity index, from its typing tests** (support; ledger L.encoding). -/
+/-- **An associativity index, from its typing tests** (support; ledger L.encoding). A thin
+wrapper, at its exact type, of `CentralLaws.Tables.mem_associativityIndices`, now in
+`CaseTyped.CentralLawProofs`. -/
 theorem mem_associativityIndices {T : Tables} {v w u p : Nat} (hv : v < T.cells1)
     (hw : w < T.cells1) (hu : u < T.cells1) (hp : p < T.points) (h₁ : T.composable1 v w = true)
     (h₂ : T.composable1 w u = true) (h₃ : T.pointOver u p = true) :
     (v, w, u, p) ∈ T.associativityIndices :=
-  (T.forall_associativityIndices fun v w u p => (v, w, u, p) ∈ T.associativityIndices).mp
-    (fun _ hi => hi) v w u p hv hw hu hp h₁ h₂ h₃
+  CentralLaws.Tables.mem_associativityIndices hv hw hu hp h₁ h₂ h₃
 
-/-- **A horizontal index, from its typing tests** (support; ledger L.encoding). -/
+/-- **A horizontal index, from its typing tests** (support; ledger L.encoding). A thin wrapper,
+at its exact type, of `CentralLaws.Tables.mem_horizontalIndices`, now in
+`CaseTyped.CentralLawProofs`. -/
 theorem mem_horizontalIndices {T : Tables} {η θ p : Nat} (hη : η < T.cells2) (hθ : θ < T.cells2)
     (hp : p < T.points) (h₁ : T.composable1 (T.src2 η) (T.src2 θ) = true)
     (h₂ : T.pointOver (T.src2 θ) p = true) : (η, θ, p) ∈ T.horizontalIndices :=
-  (T.forall_horizontalIndices fun η θ p => (η, θ, p) ∈ T.horizontalIndices).mp
-    (fun _ hi => hi) η θ p hη hθ hp h₁ h₂
+  CentralLaws.Tables.mem_horizontalIndices hη hθ hp h₁ h₂
 
 namespace Commutes
 

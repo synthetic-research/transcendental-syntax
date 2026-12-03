@@ -975,6 +975,62 @@ theorem forall_horizontalIndices (T : Tables) (P : Nat → Nat → Nat → Prop)
     obtain ⟨h₁, h₂⟩ := Bool.and_eq_true_iff.mp hq
     exact H η θ p hη hθ hp h₁ h₂
 
+/-! ### An index from its typing tests
+
+Each family's `forall_…Indices`, read at membership: moved here from #549's
+`CaseTyped.CentralStrictMapProofs`, whose names for them, `CentralStrictMaps.mem_…Indices`, are
+their thin wrappers. -/
+
+/-- **A composable triple of arrows is a cocycle index** (support; ledger L.encoding):
+`forall_cocycleIndices`, read at membership. -/
+theorem mem_cocycleIndices {T : Tables} {h k l : Nat} (hh : h < T.arrows) (hk : k < T.arrows)
+    (hl : l < T.arrows) (h₁ : T.composable k h = true) (h₂ : T.composable l k = true) :
+    (h, k, l) ∈ T.cocycleIndices :=
+  (T.forall_cocycleIndices fun h k l => (h, k, l) ∈ T.cocycleIndices).mp (fun _ hi => hi)
+    h k l hh hk hl h₁ h₂
+
+/-- **A functor index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_functorIndices {T : Tables} {u h k : Nat} (hu : u < T.cells1) (hh : h < T.arrows)
+    (hk : k < T.arrows) (h₁ : T.arrowOver u h = true) (h₂ : T.composable k h = true) :
+    (u, h, k) ∈ T.functorIndices :=
+  (T.forall_functorIndices fun u h k => (u, h, k) ∈ T.functorIndices).mp (fun _ hi => hi)
+    u h k hu hh hk h₁ h₂
+
+/-- **A naturality index, from its typing test** (support; ledger L.encoding). -/
+theorem mem_naturalityIndices {T : Tables} {θ h : Nat} (hθ : θ < T.cells2) (hh : h < T.arrows)
+    (h₁ : T.arrowOver (T.src2 θ) h = true) : (θ, h) ∈ T.naturalityIndices :=
+  (T.forall_naturalityIndices fun θ h => (θ, h) ∈ T.naturalityIndices).mp (fun _ hi => hi)
+    θ h hθ hh h₁
+
+/-- **A vertical index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_verticalIndices {T : Tables} {θ η p : Nat} (hθ : θ < T.cells2) (hη : η < T.cells2)
+    (hp : p < T.points) (h₁ : T.composable2 η θ = true)
+    (h₂ : T.pointOver (T.src2 θ) p = true) : (θ, η, p) ∈ T.verticalIndices :=
+  (T.forall_verticalIndices fun θ η p => (θ, η, p) ∈ T.verticalIndices).mp (fun _ hi => hi)
+    θ η p hθ hη hp h₁ h₂
+
+/-- **A compositor naturality index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_compositorIndices {T : Tables} {w u h : Nat} (hw : w < T.cells1) (hu : u < T.cells1)
+    (hh : h < T.arrows) (h₁ : T.composable1 w u = true) (h₂ : T.arrowOver u h = true) :
+    (w, u, h) ∈ T.compositorIndices :=
+  (T.forall_compositorIndices fun w u h => (w, u, h) ∈ T.compositorIndices).mp
+    (fun _ hi => hi) w u h hw hu hh h₁ h₂
+
+/-- **An associativity index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_associativityIndices {T : Tables} {v w u p : Nat} (hv : v < T.cells1)
+    (hw : w < T.cells1) (hu : u < T.cells1) (hp : p < T.points) (h₁ : T.composable1 v w = true)
+    (h₂ : T.composable1 w u = true) (h₃ : T.pointOver u p = true) :
+    (v, w, u, p) ∈ T.associativityIndices :=
+  (T.forall_associativityIndices fun v w u p => (v, w, u, p) ∈ T.associativityIndices).mp
+    (fun _ hi => hi) v w u p hv hw hu hp h₁ h₂ h₃
+
+/-- **A horizontal index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_horizontalIndices {T : Tables} {η θ p : Nat} (hη : η < T.cells2) (hθ : θ < T.cells2)
+    (hp : p < T.points) (h₁ : T.composable1 (T.src2 η) (T.src2 θ) = true)
+    (h₂ : T.pointOver (T.src2 θ) p = true) : (η, θ, p) ∈ T.horizontalIndices :=
+  (T.forall_horizontalIndices fun η θ p => (η, θ, p) ∈ T.horizontalIndices).mp
+    (fun _ hi => hi) η θ p hη hθ hp h₁ h₂
+
 /-! ### The generated forms read coordinates of the record only -/
 
 /-- **A cocycle form is within the coordinates** (support; ledger L.encoding). -/

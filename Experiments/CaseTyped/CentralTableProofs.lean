@@ -295,6 +295,45 @@ L.encoding). -/
 theorem arrowOver_iff {T : Tables} {u h : Nat} :
     T.arrowOver u h = true ↔ T.over (T.src h) = T.src1 u := beq_iff_eq
 
+/-- **A 1-cell is an identity iff it is a loop at an object and that object's identity**
+(support; ledger L.encoding): #540's test, as equations. Moved here from #549's
+`CaseTyped.CentralStrictMapProofs`, where `CentralStrictMaps.isIdent1_iff` is its thin
+wrapper. -/
+theorem isIdent1_iff {T : Tables} {u : Nat} :
+    T.isIdent1 u = true ↔ T.src1 u = T.tgt1 u ∧ u = T.ident1 (T.src1 u) := by
+  unfold Tables.isIdent1
+  simp only [Bool.and_eq_true, beq_iff_eq]
+
+/-! The lookups that the ranges alone give, at a table that is `Sized`: moved here from #549's
+`CaseTyped.CentralStrictMapProofs`, whose names for them are their thin wrappers. -/
+
+namespace Sized
+
+variable {T : Tables}
+
+/-- **The source of an arrow of a sized table is a point** (support; ledger L.encoding):
+`WellFormed.src_lt`, from the ranges alone. `CentralStrictMaps.src_lt_of_sized` is its thin
+wrapper. -/
+theorem src_lt (hT : Sized T) {h : Nat} (hh : h < T.arrows) : T.src h < T.points :=
+  let ⟨_, _, _, _, _, _, _, _, _, _, hs, _⟩ := hT
+  entry_lt hs hh
+
+/-- **The source of a 2-cell of a sized table is a 1-cell** (support; ledger L.encoding):
+`WellFormed.src2_lt`, from the ranges alone. `CentralStrictMaps.src2_lt_of_sized` is its thin
+wrapper. -/
+theorem src2_lt (hT : Sized T) {θ : Nat} (hθ : θ < T.cells2) : T.src2 θ < T.cells1 :=
+  let ⟨_, _, _, _, hs, _⟩ := hT
+  entry_lt hs hθ
+
+/-- **The source of a 1-cell of a sized table is an object** (support; ledger L.encoding):
+`WellFormed.src1_lt`, from the ranges alone. `CentralStrictMaps.src1_lt_of_sized` is its thin
+wrapper. -/
+theorem src1_lt (hT : Sized T) {u : Nat} (hu : u < T.cells1) : T.src1 u < objects T :=
+  let ⟨hs, _⟩ := hT
+  entry_lt hs hu
+
+end Sized
+
 namespace WellFormed
 
 variable {T : Tables}
@@ -548,6 +587,14 @@ theorem mem_coordinates_iff (T : Tables) (x : Unknown) :
       rw [Bool.not_eq_true]
       exact ⟨fun ⟨h₁, h₂, h₃, h₄⟩ => ⟨⟨h₁, h₂, h₄⟩, h₃⟩,
         fun ⟨⟨h₁, h₂, h₄⟩, h₃⟩ => ⟨h₁, h₂, h₃, h₄⟩⟩
+
+/-- **A typed unknown that is no coordinate is normalised** (support; ledger L.encoding; the
+review of #540, item 3): `mem_coordinates_iff`, read at a typed unknown. With the decidability of
+`Normalised`, and no axiom of choice. Moved here from #549's `CaseTyped.CentralStrictMapProofs`,
+where `CentralStrictMaps.normalised_of_not_mem` is its thin wrapper. -/
+theorem normalised_of_not_mem {T : Tables} {x : Unknown} (hx : WellTyped T x)
+    (hnot : x ∉ T.coordinates) : Normalised T x :=
+  Decidable.byContradiction fun hn => hnot ((mem_coordinates_iff T x).mpr ⟨hx, hn⟩)
 
 /-- **An unknown reads as the literal zero iff it is no coordinate** (support; ledger
 L.encoding): #540's device. The form of a coordinate has a term, and the zero form has none. -/
