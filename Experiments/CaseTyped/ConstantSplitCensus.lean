@@ -19,7 +19,9 @@ constellations joined by `⊎`, not #550's or #554's contexts. It is a statement
 specification: every target and the fixture are `def … : Prop`, stated before any proof. The
 proofs are in `CaseTyped.ConstantSplitCensusProofs`, the fixture's in
 `CaseTyped.ConstantSplitCensusCalibration`; each docstring names its proof. Every declaration
-here is in the namespace `ConstantSplitCensus`.
+here is in the namespace `ConstantSplitCensus`. **Status: the four statements of the census are
+proved, as stated, and none was found false; the contract's two statements and the fixture are
+not yet proved.** The module's code has not changed since the commit that stated it.
 
 **What it states.** #554's §4 argued all of it by hand; the review: "These are hand arguments here,
 not Lean results."

@@ -183,6 +183,7 @@ import Experiments.CaseTyped.CaseArrowContexts
 import Experiments.CaseTyped.CaseArrowContextProofs
 import Experiments.CaseTyped.CaseArrowContextCalibration
 import Experiments.CaseTyped.ConstantSplitCensus
+import Experiments.CaseTyped.ConstantSplitCensusProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
