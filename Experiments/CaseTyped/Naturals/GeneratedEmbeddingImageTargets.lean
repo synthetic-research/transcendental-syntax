@@ -17,11 +17,11 @@ assertion that all semantically finite objects have that form; at N the latter f
 structural inhabitation and infinite-position injection"; and item 8 (iii): "bundle the
 nonessential-surjectivity proof". Statement first: this module holds every target as a
 `def … : Prop`, **with no proof**, and nothing here is a hypothesis of a definition of an existing
-module. The statements are committed before any proof; the proofs are
-`CaseTyped.Naturals.GeneratedEmbeddingImage`'s.
+module. The statements were committed before any proof; the five targets are now proved, each in
+full, in `CaseTyped.Naturals.GeneratedEmbeddingImage`.
 
-**What it states.** Each is a target, to be proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`
-as `X_holds`.
+**What it states.** Each is a target, proved in `CaseTyped.Naturals.GeneratedEmbeddingImage` as
+`X_holds`.
 1. `generatedEmbeddingNoInverseRelations`, on relations, with no `HMGU`: for every generated type
    `A` there are no two classes of case-defined arrows at N, one `N → liftGenSort natSignature A`
    and one back, whose relations compose to the diagonal of the closed values on each side.
@@ -131,8 +131,8 @@ mention `NatHom.rel`, or `natCaseArrowCategory` and `arrowQuotientGeneratedTrans
 it: the relation of a class through Result S (D1-b), and the category through the chosen composite
 of its composition.
 
-**Ledger** (plan §4). Scope: naturals. Targets (kind generated, lean target until
-`CaseTyped.Naturals.GeneratedEmbeddingImage` proves each):
+**Ledger** (plan §4). Scope: naturals. Targets (kind generated, lean proved: each is proved in
+`CaseTyped.Naturals.GeneratedEmbeddingImage`):
 `generatedEmbeddingNoInverseRelations` and `generatedEmbeddingFiniteSorts` (G3.PM, given S0.* and
 S3.N); `generatedEmbeddingNatNotIsomorphic`, `generatedEmbeddingNotEssentiallySurjective` and
 `generatedEmbeddingBaseSortsNotIsomorphic` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N). Supplied
@@ -153,7 +153,7 @@ open SourceStellar
 /-! ## On relations, with no `HMGU` -/
 
 /-- **The statement: no two classes between `N` and a lifted generated type have relations that
-compose to the two diagonals** (target, to be proved in
+compose to the two diagonals** (target, proved in
 `CaseTyped.Naturals.GeneratedEmbeddingImage`: `generatedEmbeddingNoInverseRelations_holds`;
 ledger G3.PM, given S0.* and S3.N; the review of #542, 6171532939, item 6: "an isomorphism of
 these categories induces inverse typed total functions on values, by rel_id/rel_comp and the
@@ -179,7 +179,7 @@ def generatedEmbeddingNoInverseRelations : Prop :=
 /-! ## In the category at N, under `HMGU` -/
 
 /-- **The statement: `N` is isomorphic to no lifted generated type, in the category at N**
-(target, to be proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`:
+(target, proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`:
 `generatedEmbeddingNatNotIsomorphic_holds`; ledger G3.PM, given S0.*, S1.wire, L.hMGU and S3.N;
 the review of #542, 6171532939, item 6: "Formalize this short nonessential-surjectivity theorem"):
 with principal unifiers, which the composition of `natCaseArrowCategory hMGU` takes, and for every
@@ -198,7 +198,7 @@ def generatedEmbeddingNatNotIsomorphic : Prop :=
       ¬ (natCaseArrowCategory hMGU).IsIso θ
 
 /-- **The statement: the embedding of the generated types' category in the category at N is not
-essentially surjective** (target, to be proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`:
+essentially surjective** (target, proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`:
 `generatedEmbeddingNotEssentiallySurjective_holds`; ledger G3.PM, given S0.*, S1.wire, L.hMGU and
 S3.N; the review of #542, 6171532939, item 8 (iii): "bundle the nonessential-surjectivity proof"),
 for the bundled transfer `arrowQuotientGeneratedTransfer hMGU`, whose indices are the generated
@@ -227,7 +227,7 @@ def generatedEmbeddingNotEssentiallySurjective : Prop :=
 /-! ## "Finite", semantically, at N -/
 
 /-- **The statement: at N, the sorts with finitely many closed values are the lifts of the
-generated types** (target, to be proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`:
+generated types** (target, proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`:
 `generatedEmbeddingFiniteSorts_holds`; ledger G3.PM, given S0.* and S3.N; IK report l. 26: "V_τ is
 the set of closed values. It is countably infinite iff τ contains N"; the review of #542,
 6171532939, item 6: "distinguish 'finite types' as syntactic N-free sorts from the assertion that
@@ -257,7 +257,7 @@ def generatedEmbeddingFiniteSorts : Prop :=
 /-! ## At every sort in which a base sort occurs -/
 
 /-- **The statement: a sort in which a base sort occurs is isomorphic to no lifted generated
-type** (target, to be proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`:
+type** (target, proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`:
 `generatedEmbeddingBaseSortsNotIsomorphic_holds`; ledger G3.PM, given S0.*, S1.wire, L.hMGU and
 S3.N; the review of #542, 6171532939, item 6), `generatedEmbeddingNoInverseRelations` and
 `generatedEmbeddingNatNotIsomorphic` with any such sort in place of `N`: for every sort `τ` of N's
