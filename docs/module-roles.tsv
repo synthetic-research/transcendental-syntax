@@ -489,6 +489,7 @@ Experiments.CaseTyped.ArrowQuotientUniversalProofs	X
 Experiments.CaseTyped.ArrowQuotientUniversalInstances	X
 Experiments.CaseTyped.ArrowQuotientUniversalCalibration	X
 Experiments.CaseTyped.ArrowQuotientDistributive	X
+Experiments.CaseTyped.ArrowQuotientDistributiveProofs	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
