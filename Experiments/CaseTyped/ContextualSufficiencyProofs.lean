@@ -14,8 +14,8 @@ or of any other module, is changed here, and every declaration is in the namespa
 `ContextualSufficiency`. **Six statements are proved, as stated, and none was found false: the
 fragment's characterisation, the tests' admissibility, the pole's constancy, the general census of
 the classes and of the entries against `∅` and `ε`, and the kernel of class multiplicity. The
-other seven of the module's statements are left targets, the proofs having passed the brief's size
-limit (its item 5); their hand arguments are in their docstrings.**
+other seven of the module's statements are proved in `CaseTyped.ContextualSufficiencyKernels`, the
+step after this one; their hand arguments are in their docstrings.**
 
 **What it proves.**
 - *The fragment* (`caseConditions_of_inFragment`, `inFragment_of_caseConditions`,

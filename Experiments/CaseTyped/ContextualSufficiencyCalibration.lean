@@ -10,8 +10,7 @@ reconstruction in the main library. This module proves the separators that
 two arrows of the fragment with one interface that an observation tells apart against a test of the
 class. Nothing imports it. Every declaration is in the namespace `ContextualSufficiency`. **Status:
 `countSeparator` is proved, as stated; `functionSeparator`, `sharingSeparator` and `guardSeparator`
-are left stated, not proved: the proofs had passed the brief's size limit after the census and class
-multiplicity (the brief's item 5).**
+are proved in `CaseTyped.ContextualSufficiencyKernelsCalibration`, the step after this one.**
 
 **What it proves.**
 - *`countSeparator`, class multiplicity against `oneStar` and the function*: at `(1 + 1) + 1 → 1`,
@@ -33,7 +32,8 @@ tests". The library facts used: `valueFunction_arrowRel` (`CaseTyped.ArrowCatego
 proofs module's `inFragment_of_caseConditions` and `multiplicityKernel_holds`.
 
 **What is not claimed.** Anything beyond the two arrows, the sort `(1 + 1) + 1 → 1` and class
-multiplicity; the other three separators are stated, not proved here. No closure of B1.5 or of C3,
+multiplicity; the other three separators are proved in
+`CaseTyped.ContextualSufficiencyKernelsCalibration`, not here. No closure of B1.5 or of C3,
 nothing about HoTT, dependent types or identity types, nothing at N.
 
 **Choices made here.** The sort `(1 + 1) + 1`, "arrows out of 1 + 1 + 1" in the brief, is the
