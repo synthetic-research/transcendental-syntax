@@ -149,6 +149,7 @@ import Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets
 import Experiments.CaseTyped.Naturals.GeneratedEmbeddingImage
 import Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration
 import Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances
+import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
