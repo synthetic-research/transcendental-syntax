@@ -3510,6 +3510,14 @@ CaseTyped.Naturals.ClassCategory.terminalObject_holds	Experiments.CaseTyped.Natu
 CaseTyped.Naturals.ClassCategory.upChain_line_arrow	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	support	S0.exec	-	-	proved
 CaseTyped.Naturals.ClassCategory.upChain_line_equations	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	support	S0.exec	-	-	proved
 CaseTyped.Naturals.ClassCategory.upChain_principal	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	generated	G3.PM	S0.*,S1.wire	7238107856,6169801694,6171532939,6175459804,6176968952	proved
+CaseTyped.Naturals.ClassCategory.calCodiagOne	Experiments.CaseTyped.Naturals.ClassCategoryCalibration	naturals	calibration	G3.PM	S0.*,S3.N	6176968952	proved
+CaseTyped.Naturals.ClassCategory.calCodiagOneLin	Experiments.CaseTyped.Naturals.ClassCategoryCalibration	naturals	calibration	G3.PM	S0.*,S3.N	6176968952	proved
+CaseTyped.Naturals.ClassCategory.calDiagOne	Experiments.CaseTyped.Naturals.ClassCategoryCalibration	naturals	calibration	G3.PM	S0.*,S3.N	6176968952	proved
+CaseTyped.Naturals.ClassCategory.fixtureDiagonalPairing	Experiments.CaseTyped.Naturals.ClassCategoryCalibration	naturals	calibration	G3.PM	S0.*,S1.syntax,S1.wire,S3.N	6176968952	proved
+CaseTyped.Naturals.ClassCategory.fixtureLinearRepresentativeCut	Experiments.CaseTyped.Naturals.ClassCategoryCalibration	naturals	calibration	G3.PM	S0.*,S1.wire,S3.N	6176968952	proved
+CaseTyped.Naturals.ClassCategory.isValue_prod_one	Experiments.CaseTyped.Naturals.ClassCategoryCalibration	naturals	calibration	G3.PM	S0.*,S3.N	6176968952	proved
+CaseTyped.Naturals.ClassCategory.linearGuards_idArrow	Experiments.CaseTyped.Naturals.ClassCategoryCalibration	naturals	calibration	G3.PM	-	6176968952	proved
+CaseTyped.Naturals.ClassCategory.not_linearTerm_pairTerm_X	Experiments.CaseTyped.Naturals.ClassCategoryCalibration	naturals	calibration	G3.PM	-	6176968952	proved
 CaseTyped.Naturals.arrowQuotientUniversal_coproductsNat	Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.Naturals.arrowQuotientUniversal_preservationAtNat	Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.Naturals.arrowQuotientUniversal_preservationNat	Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7230026267,7238107856,6175459804,6173764333	proved
