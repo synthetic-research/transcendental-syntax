@@ -44,11 +44,13 @@ full, in `CaseTyped.Naturals.GeneratedEmbeddingImage`.
 the sorts in which no base sort occurs, which are the lifts of the generated types
 (`unliftGenSort`, in `CaseTyped.Naturals.Conservativity`). The *semantic* reading is: the sorts
 with finitely many closed values, where "finitely many" is stated as a list that has every closed
-value (the base's `FiniteSort`, by definition). Target 4 says that at N the two readings give the
-same sorts. Wherever a statement or a comment of this module says "finite", it says which
-reading. Targets 1, 2, 3 and 5 are about the syntactic one: the lifted sorts.
+value (the base's `FiniteSort`, by definition); P3's targets that speak of a finite type take it
+as their hypothesis (`exactNaturalSorts`, `isomorphicNatSums`, `pmExponentials` and
+`Fixtures.fixtureTFixFinite`, in `CaseTyped.Naturals.Targets`). Target 4 says that at N the two
+readings give the same sorts. Wherever a statement or a comment of this module says "finite", it
+says which reading. Targets 1, 2, 3 and 5 are about the syntactic one: the lifted sorts.
 
-**By hand, the review's and the porter's brief's argument.** Suppose classes `f : N → T` and
+**The hand argument, the review's, which the proofs follow.** Suppose classes `f : N → T` and
 `g : T → N` at N, `T` the lift of a generated type, whose relations compose to the two diagonals.
 A class's relation is a function of PM (`NatHom.isPMFunction_rel`), so it is total on the closed
 values of its source and its outputs are closed values of its target. Then `f`'s relation sends
@@ -107,16 +109,19 @@ they mention no composite.
   the latter is `liftGenSort natSignature A = τ`.
 - *N's signature has one base sort*, `N` (`NatBase`): target 4 is stated for every sort of the
   signature, and leaves none out.
-- *Target 1 states both diagonals*, as the brief asks. The hand argument reads the diagonal at
-  `N` only; the statement with that diagonal alone is stronger, and is not stated: nothing is
-  claimed here of the arrows from or to `N` beyond these targets.
+- *Target 1 states both diagonals*, the two equations of an isomorphism read on relations. The
+  hand argument reads the diagonal at `N` only; the statement with that diagonal alone is
+  stronger, and is not stated: nothing is claimed here of the arrows from or to `N` beyond these
+  targets.
 
 **What is not claimed.**
 - *An equivalence of categories, or an inverse functor*: none is stated. Target 3 says that the
   embedding is not essentially surjective; it does not compare the category at N with any other.
 - *Anything about arrows from or to `N`* beyond targets 1, 2 and 5: no arrow is classified, and
-  no statement is made of the sorts in which a base sort occurs among themselves (IK's
-  `1 + N ≅ N`, and `N × 2 ≇ N`, stay where they are).
+  no statement is made of the sorts in which a base sort occurs among themselves. IK's
+  `1 + N ≅ N`, `N × 2 ≅ N + N`, `N + N ≇ N` and `N × N ≇ N` are `foldIsIso`,
+  `isomorphicNatSums` and `notIsomorphicNat` of `CaseTyped.Naturals.Targets`, on representatives
+  (`IsoArrows`); they stay stated, and nothing here proves or restates them.
 - *Products, a terminal object or coproducts*, at N or at the owner, and no universal property:
   `LocalisedStellar.FullyFaithfulTransfer`'s theorems on pullbacks and products take the indexed
   objects as their only test objects, and nothing here is about them.

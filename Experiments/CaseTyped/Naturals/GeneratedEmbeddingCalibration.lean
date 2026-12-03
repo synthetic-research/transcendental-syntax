@@ -82,10 +82,10 @@ no execution is chosen in it.
 the embedding's composition law: "uses the actual chosen source cut as a target cut (the execution
 predicate is signature-independent), and the target all-witness comp_ofRep law".
 `CaseTyped.Naturals.GeneratedEmbeddingTargets`, for the embedding. #536's table category
-(`CaseTyped.TableCategory`, `CaseTyped.TableCategoryProofs`), for the row tables, their case-defined
-arrows and their executions; the review of #528, item 7, for its many-to-one fixture on one sort
-(`CaseTyped.TableCategoryCalibration`'s `tableManyToOne`), of which this is the form at three
-sorts.
+(`CaseTyped.TableCategory`, `CaseTyped.TableCategoryProofs`), for the row tables, their
+case-defined arrows and their executions; the review of #528, item 7, for its many-to-one fixture
+on one sort (`CaseTyped.TableCategoryCalibration`'s `Fixtures.tableManyToOne`: the constant
+`inl ⋆` then the swap, on `2`), of which this is the form at three sorts.
 
 **What is not claimed.**
 - *Anything beyond this fixture*: one pair of arrows. The general statements are
@@ -108,7 +108,11 @@ sorts.
 - *The two helpers are stated generally*, for any re-indexing and for any table arrows at carriers
   of generated types; they stay here, having one consumer.
 - *The embedding is read as the map `arrowQuotientLift`*, at every proof of the two statements
-  that it reads, and as the bundled transfer, whose map on arrows it is.
+  that it reads, and as the bundled transfer, whose map on arrows it is. The two clauses for the
+  transfer are the clause for the map, read through the transfer's record and the two
+  categories' compositions, which are those by definition; every other step is by the public
+  lemmas of the two categories (`CaseHom.comp_ofRep`, `NatHom.comp_ofRep`) and of the embedding
+  (`arrowQuotientGeneratedEmbedding_holds`).
 
 **Choice.** No `Classical.choice`: the data (`generatedEmbeddingCalSource`,
 `generatedEmbeddingCalMiddle`, `generatedEmbeddingCalTarget`, the three tables and the three

@@ -50,8 +50,8 @@ first class's relation then sends the numerals into the closed values of the lif
 `genValues` lists; were two numerals sent to one value, the second class's relation would take
 that value to both, by the diagonal at `N`, so the two are equal (`numeral_injective`). The
 pigeonhole principle is the main library's, for `Fin` (`no_injection_fin_succ`), after a finite
-choice of the images' positions in the list (`exists_fin_family`): no classical step. The proof
-reads the diagonal at the sort with the injective sequence only; the statements keep both
+choice of the images' positions in the list (`exists_fin_family`): no classical step there. The
+proof reads the diagonal at the sort with the injective sequence only; the statements keep both
 diagonals, as the targets do.
 
 **Source contract.** `CaseTyped.Naturals.GeneratedEmbeddingImageTargets`', whose statements these
@@ -74,13 +74,19 @@ is the set of closed values. It is countably infinite iff τ contains N"), l. 12
 **Choices made here.**
 - *Through the public lemmas of the category at N.* The proofs read `NatHom` through
   `NatHom.isPMFunction_rel`, `NatHom.rel_comp` and `NatHom.rel_id`, and `IsPMFunction` through
-  `IsPMFunction.total` and `IsPMFunction.isValue`; no definition of the two categories is
-  unfolded. One step is by definition: that an isomorphism of `natCaseArrowCategory hMGU` is two
+  `IsPMFunction.total` and `IsPMFunction.isValue`; `NatHom`, its operations and `IsPMFunction`
+  are not unfolded. Two steps read a record by definition, as `natPMTransfer` and
+  `arrowQuotientGeneratedTransfer` do: that an isomorphism of `natCaseArrowCategory hMGU` is two
   equations of `NatHom.comp hMGU` against `NatHom.id`, the record's fields being those
-  (`generatedEmbeddingRelations_of_isIso`), as `natPMTransfer` and
-  `arrowQuotientGeneratedTransfer` read them.
+  (`generatedEmbeddingRelations_of_isIso`); and that the indices of
+  `arrowQuotientGeneratedTransfer hMGU` are the generated types, with `liftGenSort natSignature`
+  as its `b` (`generatedEmbeddingNotEssentiallySurjective_holds`).
 - *The relational step is stated at a sort with an injective sequence of closed values*, so that
   it serves `N` and every sort in which a base sort occurs.
+- *The pigeonhole step is stated on relations.* `CaseTyped.Naturals.Exactness`'
+  `not_finiteSort_nat` is the same argument at the numerals and the identity relation. To use it
+  as it is, a list of the numerals would have to be built from a list of the lifted sort's
+  values, by choosing a preimage of each; on relations no list is built, and nothing is chosen.
 - *"Infinitely many" is proved positively*: the sequence is built by recursion on the sort, and
   the direction "finitely many closed values, so a lift" of target 4 is the pigeonhole step at
   the identity relation. `CaseTyped.Naturals.ExactSorts`' `natFiniteSort_sum_inv` and
