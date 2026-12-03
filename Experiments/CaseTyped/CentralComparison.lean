@@ -40,7 +40,8 @@ which nothing imports. No existing module or statement changes.
   (`FibreClass`); H8-12e's mixed tables (`mixed`); and a coboundary's code
   (`coboundaryValue`, `coboundaryCode`), the admitted codes chosen at #552's tables.
 
-**What it states.** Each a `Prop`; none is proved here.
+**What it states.** Each a `Prop`; none is proved here. The seven of 1 to 3 are proved in
+`CaseTyped.CentralComparisonProofs`, each by its `_holds` theorem; the two of 4 stay targets.
 1. *The decoding* (the review's item 6, first sentence).
    - `centralComparison_decode`: every operation of the decoded data is the tables' entry, and the
      carriers are the declared ranges.
@@ -72,7 +73,8 @@ which nothing imports. No existing module or statement changes.
      `N (β ∘ σ⁺) = (N β) ∘ σ⁺`; and at checked tables, a carrier that commutes decodes to a strict
      map, along which encoding `β ∘ σ⁺` is restricting the encoding of `β`.
 
-**The fixtures,** each a `Prop`, proved in `CaseTyped.CentralComparisonCalibration`.
+**The fixtures,** each a `Prop`; `CaseTyped.CentralComparisonCalibration` proves the first, and
+the others stay targets.
 - `CentralComparison.fixtureSplittingTwo` and `CentralComparison.fixtureSplittingThree`: H8-13d's
   splitting obstruction, the numbers of factorisation-normal pseudofunctors over each fibre class.
 - `CentralComparison.fixtureMixed`: H8-12e's mixed cocycle.
@@ -81,8 +83,8 @@ which nothing imports. No existing module or statement changes.
 
 **The numbers, and their standing.** [hand] is H8-13's or H8-12's Python, as the records report it;
 a number is [Lean] once its fixture's `_holds` theorem is proved.
-- H8-13d, l. 53: `[2, 2]` at `ε = 0` and `[2, 0]` at `ε = 1` for `C2`; `[3, 3, 3]` and `[3, 0, 0]`
-  for `C3`. [hand]
+- H8-13d, l. 53: `[2, 2]` at `ε = 0` and `[2, 0]` at `ε = 1` for `C2` [Lean]; `[3, 3, 3]` and
+  `[3, 0, 0]` for `C3` [hand].
 - H8-12e, l. 31: 512 normal-unit cochains, 16 cocycles, and 8 factorisation-normal forms, each with
   two cocycles over it. [hand]
 
@@ -128,11 +130,13 @@ a number is [Lean] once its fixture's `_holds` theorem is proved.
 **Choice.** No declaration of this module uses `Classical.choice`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: the decoding, `ofInt`, `decode`, `valueAt`,
-`encode`, `decodeMap`, `FibreClass` (L.encoding). Generated here: the eight statements (G1.rel,
-given L.encoding; the equivalence and normalisation given S0.* and L.encoding, as they read
-admission), lean target until each is proved. Calibration: the fixtures' tables and codes
-(L.encoding; lean target, as fixture data) and the four fixtures (G1.rel; lean target until
-`CaseTyped.CentralComparisonCalibration` proves them).
+`encode`, `decodeMap` (L.encoding). Generated here: the nine statements (G1.rel, given
+L.encoding; the equivalence given S0.* and L.encoding, as it reads admission), lean target until
+each is proved: seven are, by `CaseTyped.CentralComparisonProofs`, and the two of 4 stay target.
+Calibration: the fixtures' tables and codes and `FibreClass` (L.encoding; lean target, as fixture
+data), and the fixtures with `SplittingCounts` and `SliceAt` (G1.rel, given S0.* and L.encoding;
+lean target until `CaseTyped.CentralComparisonCalibration` proves them: it proves
+`fixtureSplittingTwo`).
 
 **Imports.** `CaseTyped.CentralTwoCategories`, the independent data. `CaseTyped.CentralBundles`
 (#556), for `Checked`, `Code`, `Carrier` and the restriction, and through it #540's to #549's
@@ -315,7 +319,9 @@ open CentralLaws CentralTables CentralBundles CentralTwoCategories CentralCompar
 L.encoding; the review of #556, item 6: "Every operation of the decoded data equals the tables'
 entry"): at checked tables, the decoded carriers are the declared ranges, *equalities of types*,
 and each of the seventeen operations is the entry of its table at the indices, *equalities of
-numbers*. No strict law is used. -/
+numbers*. No strict law is used.
+
+*Proved* in `CaseTyped.CentralComparisonProofs`, by `centralComparison_decode_holds`. -/
 def centralComparison_decode : Prop :=
   ∀ C : Checked,
     (decodeBase C).Obj = Fin (objects C.tables) ∧ (decodeBase C).Cell1 = Fin C.tables.cells1 ∧
@@ -360,7 +366,9 @@ independently defined categorical data"): at checked tables,
 Both directions: the decoded data satisfies them when the tables satisfy `StrictLaws`, and
 well-formed tables whose decoding satisfies them satisfy `StrictLaws`. The independent laws' typing
 clauses, sources, targets and incidences, are well-formedness, which the bundle carries. Inverses
-are asked to exist on both sides. -/
+are asked to exist on both sides.
+
+*Proved* in `CaseTyped.CentralComparisonProofs`, by `centralComparison_laws_holds`. -/
 def centralComparison_laws : Prop :=
   ∀ C : Checked,
     ((decodeBase C).IsStrictTwoGroupoid ↔
@@ -380,7 +388,9 @@ unit coordinates"): at checked tables, under the decoding, both ways,
 - `z_θ(a)` iff `θ` is a 2-cell, no identity, and `a` a point over the source of its 1-cells.
 
 An identity is `CentralTwoCategories`', the identity cell of its source. *Equalities of indices*:
-the decoded cells are determined by their numbers. Only well-formedness is used. -/
+the decoded cells are determined by their numbers. Only well-formedness is used.
+
+*Proved* in `CaseTyped.CentralComparisonProofs`, by `centralComparison_coordinates_holds`. -/
 def centralComparison_coordinates : Prop :=
   ∀ C : Checked,
     (∀ k h : Nat, Unknown.c k h ∈ C.tables.coordinates ↔
@@ -417,7 +427,9 @@ l. 19, "Identities and inverses inherited"):
 - and at checked tables with `StrictLaws`, the decoded data has its laws, and its total category
   is a strict 2-groupoid.
 
-*Equalities of cells* of the total category and of `Γ`. -/
+*Equalities of cells* of the total category and of `Γ`.
+
+*Proved* in `CaseTyped.CentralComparisonProofs`, by `centralComparison_total_holds`. -/
 def centralComparison_total : Prop :=
   (∀ (m : Nat) (hm : 0 < m), (bTwo m hm).IsStrictTwoGroupoid) ∧
   (∀ (G : TwoCategoryData) (A : ActionData G) [DecidableEq A.Point] [DecidableEq G.Cell1]
@@ -456,7 +468,9 @@ strict action `A` on groupoids,
 - and with an arrow over its target, its target lift, one 2-cell over it to that arrow.
 
 The first lifting uses the inverses of the fibres; the projection being locally faithful, a
-2-cell is determined by its base, source and target. -/
+2-cell is determined by its base, source and target.
+
+*Proved* in `CaseTyped.CentralComparisonProofs`, by `centralComparison_factorisation_holds`. -/
 def centralComparison_factorisation : Prop :=
   ∀ (G : TwoCategoryData) (A : ActionData G) [DecidableEq A.Point] [DecidableEq G.Cell1]
     [DecidableEq A.Arrow] (hG : G.IsStrictTwoGroupoid) (hA : A.IsStrict),
@@ -486,7 +500,9 @@ factorization-normal record data"; ll. 36 and 38): for a strict 2-groupoid `Γ`,
   curried value at the canonical 2-cell (`curryZ`).
 
 *Equalities in `Z/m`*, at every composable pair and every 2-cell: the independent laws alone,
-with no table. -/
+with no table.
+
+*Proved* in `CaseTyped.CentralComparisonProofs`, by `centralComparison_reconstruction_holds`. -/
 def centralComparison_reconstruction : Prop :=
   ∀ (G : TwoCategoryData) (A : ActionData G) [DecidableEq A.Point] [DecidableEq G.Cell1]
     [DecidableEq A.Arrow] (hG : G.IsStrictTwoGroupoid) (hA : A.IsStrict) (m : Nat)
@@ -519,7 +535,9 @@ as the seven table equations"): at checked tables with the decoded laws (equival
 
 So decoding and encoding are inverse bijections between the admitted codes and the normal-unit,
 factorisation-normal pseudofunctors. The seven laws are compared with the independent laws, not
-taken as their definition. -/
+taken as their definition.
+
+*Proved* in `CaseTyped.CentralComparisonProofs`, by `centralComparison_equivalence_holds`. -/
 def centralComparison_equivalence : Prop :=
   ∀ (C : Checked) (hm : 0 < C.tables.modulus) (hG : (decodeBase C).IsStrictTwoGroupoid)
     (hA : (decodeAction C).IsStrict),
@@ -534,8 +552,8 @@ def centralComparison_equivalence : Prop :=
       β.NormalUnit → β.FactorisationNormal →
         (encode C hG hA β).Admitted ∧ decode C hG hA hm (encode C hG hA β) = β
 
-/-- **(4) Normalisation by an invertible icon** (generated; ledger G1.rel, given S0.* and
-L.encoding; the review of #556, item 6: "arbitrary normal-unit pseudofunctors require
+/-- **(4) Normalisation by an invertible icon** (generated; ledger G1.rel, given L.encoding;
+the review of #556, item 6: "arbitrary normal-unit pseudofunctors require
 normalization with an invertible icon, not literal equality or automatic quotient by icons";
 H8-13c, l. 29: "B is the invertible icon Nβ⇒β … N²=N"): for a strict 2-groupoid `Γ`, a strict
 action `A` on groupoids, and a normal-unit pseudofunctor `β : ∫_Γ A → B²(Z/m)`,
@@ -548,7 +566,9 @@ action `A` on groupoids, and a normal-unit pseudofunctor `β : ∫_Γ A → B²(
   (`CentralComparison.fixtureMixed`).
 
 The normal units and the factorisation stay two predicates: `β` is compared with `N β` through the
-icon, not by an equality, and no quotient by icons is formed. -/
+icon, not by an equality, and no quotient by icons is formed.
+
+*A target*: `CaseTyped.CentralComparisonProofs` does not prove it. -/
 def centralComparison_normalisation : Prop :=
   (∀ (G : TwoCategoryData) (A : ActionData G) [DecidableEq A.Point] [DecidableEq G.Cell1]
       [DecidableEq A.Arrow] (hG : G.IsStrictTwoGroupoid) (hA : A.IsStrict) (m : Nat)
@@ -562,7 +582,7 @@ def centralComparison_normalisation : Prop :=
     (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus),
     β.NormalUnit → decode C hG hA hm (encode C hG hA (normalise β)) = normalise β
 
-/-- **(4) Strict base change** (generated; ledger G1.rel, given S0.* and L.encoding; the review of
+/-- **(4) Strict base change** (generated; ledger G1.rel, given L.encoding; the review of
 #556, item 6: "Show naturality under strict base change via induced total functors, with explicit
 pullback/action hypotheses"; H8-13c, l. 39: "curry(βσ⁺)=curry(β)σ and N(βσ⁺)=(Nβ)σ⁺"):
 - *the induced functor*: for strict 2-groupoids `Δ` and `Γ` with strict actions, and a strict map
@@ -579,7 +599,9 @@ pullback/action hypotheses"; H8-13c, l. 39: "curry(βσ⁺)=curry(β)σ and N(β
 
 The hypotheses are explicit: on the map, the clauses of `StrictMapData.IsStrict`, or #549's
 `Commutes` at checked tables; on the actions, their strict laws. No pullback is assumed, and no
-modulus is compared: restriction of codes reads no modulus. -/
+modulus is compared: restriction of codes reads no modulus.
+
+*A target*: `CaseTyped.CentralComparisonProofs` does not prove it. -/
 def centralComparison_baseChange : Prop :=
   (∀ (Δ Γ : TwoCategoryData) (AΔ : ActionData Δ) (AΓ : ActionData Γ) [DecidableEq AΔ.Point]
       [DecidableEq Δ.Cell1] [DecidableEq AΔ.Arrow] [DecidableEq AΓ.Point] [DecidableEq Γ.Cell1]
@@ -664,9 +686,10 @@ def splitting (n ε : Nat) : Tables where
   arrowImages := [List.range n]
   components := (List.range n).map fun θ => [(ε * θ) % n]
 
-/-- **The fibre class of pseudofunctor data** (supplied; ledger L.encoding; H8-13d, l. 43: "Fibre
-cocycles c_a(k,h)=a floor((k+h)/n), a∈C_n (one per cohomology class)"): at decoded tables whose
-arrows are the numbers below `n`, its fibre compositor `C(V_k, V_h)` is `c_a(k, h)`. -/
+/-- **The fibre class of pseudofunctor data** (calibration; ledger L.encoding; H8-13d, l. 43:
+"Fibre cocycles c_a(k,h)=a floor((k+h)/n), a∈C_n (one per cohomology class)"): at decoded
+tables whose arrows are the numbers below `n`, its fibre compositor `C(V_k, V_h)` is
+`c_a(k, h)`. -/
 def FibreClass {C : Checked} {hG : (decodeBase C).IsStrictTwoGroupoid}
     {hA : (decodeAction C).IsStrict} {m : Nat} (β : PseudofunctorData (decodedTotal C hG hA) m)
     (n a : Nat) : Prop :=
@@ -690,7 +713,8 @@ def SplittingCounts (n ε : Nat) (counts : List Nat) : Prop :=
         ∀ β, (β.NormalUnit ∧ β.FactorisationNormal ∧ FibreClass β n a) ↔ β ∈ L
 
 /-- **H8-13d's obstruction at `C2`** (calibration; ledger G1.rel, given S0.* and L.encoding;
-H8-13d, l. 53: "counts [2,2], [2,0]"): `[2, 2]` at `ε = 0` and `[2, 0]` at `ε = 1`. [hand] -/
+H8-13d, l. 53: "counts [2,2], [2,0]"): `[2, 2]` at `ε = 0` and `[2, 0]` at `ε = 1`. [Lean]:
+`CentralComparison.fixtureSplittingTwo_holds`, in `CaseTyped.CentralComparisonCalibration`. -/
 def fixtureSplittingTwo : Prop :=
   SplittingCounts 2 0 [2, 2] ∧ SplittingCounts 2 1 [2, 0]
 

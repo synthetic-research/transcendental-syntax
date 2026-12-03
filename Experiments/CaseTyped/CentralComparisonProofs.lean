@@ -5,9 +5,111 @@ import Experiments.CaseTyped.CentralBundleProofs
 # R_c⁺: the central tables decoded and compared with independent categorical data, proved
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
-(role X). This module proves the targets that `CaseTyped.CentralComparison` states.
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves seven of the nine statements of the
+statement-first specification `CaseTyped.CentralComparison`, the decisive H8 gate that the review
+of #556 sets (review 6177271465, items 5 and 6), each by its `_holds` theorem: the decoding of
+checked tables, the total category with its factorisation and liftings, H8-13c's reconstruction,
+and the equivalence of admitted codes with factorisation-normal pseudofunctor records by explicit
+encoding and decoding. The specification was committed before any of these proofs, and none of
+its statements has changed since. `centralComparison_normalisation` and
+`centralComparison_baseChange` stay targets. No Gate 0 definition, existing module or statement,
+or checker changes. The fixture at `C2` is proved in `CaseTyped.CentralComparisonCalibration`.
 
-(The module header is completed with the proofs.)
+**Three things are kept apart,** as in the specification.
+- *The independent data*, `CaseTyped.CentralTwoCategories`': sections 2 to 4 are about it alone,
+  for any strict 2-groupoid with a strict action on groupoids, and read no table.
+- *The tables*: section 1 compares the decoded laws with #544's `StrictLaws`, both ways; section
+  5 compares #540's seven laws with the independent pseudofunctor laws, both ways, and does not
+  take them as their definition.
+- *The comparison*, section 5: at checked tables, with the decoded laws and `m > 0`.
+
+**What it proves,** in the order of dependence.
+0. *`Z/m` as `Fin m`*: residues compared through congruences of integers
+   (`CentralComparison.fin_eq_of_eqMod`, `CentralComparison.val_add_eqMod` and its companions,
+   `CentralComparison.ofInt_eqMod`, `CentralComparison.ofInt_val`).
+1. *(1) The decoding*: `centralComparison_decode_holds`, by definition;
+   `centralComparison_laws_holds`, the decoded laws and #544's six groups, both ways
+   (`CentralComparison.decodeBase_of_strict`, `CentralComparison.strict_of_decodeBase`,
+   `CentralComparison.decodeAction_of_strict`, `CentralComparison.strict_of_decodeAction`); and
+   `centralComparison_coordinates_holds`, #540's characterisation of the coordinates read at the
+   decoded cells, #540's identity tests being the independent identities
+   (`CentralComparison.isIdentity_iff` and its companions).
+2. *(2) The total category*: its laws (`CentralTwoCategories.total_isStrict`, from
+   `TotalArrow.comp_assoc`, `TotalCell.vcomp_identity` and their companions, the interchange law
+   from the components' naturality) and its inverses (`total_inv1`, `total_inv2`, from those of
+   `Γ` and of the fibres), so `total_isStrictTwoGroupoid`; `bTwo_isStrictTwoGroupoid`; the strict
+   projection (`total_comp1_cell`, `total_vcomp_base`, `total_hcomp_base`) and the fibres as the
+   vertical arrows (`vertical_comp`, `vertical_id`, `eq_vertical`): `centralComparison_total_holds`.
+   The canonical factorisation `V_h ∘ ℓ_u(a)`, unique (`factor`, `factor_unique`), and the unique
+   source and target liftings of 2-cells (`lift_source`, `lift_target`, through the fibres'
+   inverses): `centralComparison_factorisation_holds`.
+3. *(3) H8-13c's reconstruction*: for a normal-unit, factorisation-normal pseudofunctor, the
+   compositor after a vertical arrow, before one and at two lifts (`compositor_vertical_after`,
+   `compositor_vertical`, `compositor_lift`), so `reconstruction_compositor`; and the 2-action
+   through the canonical 2-cell's whiskering (`whisker_canonical`, `reconstruction_action`):
+   `centralComparison_reconstruction_holds`.
+4. *(3) The equivalence*, `centralComparison_equivalence_holds`. The value lemmas
+   (`CentralComparison.decode_compositor_eqMod` and its five companions) read a decoding through
+   #540's accessors. The seven laws make it normal-unit (`CentralComparison.normalUnit_of_laws`):
+   the unit laws from the normalisation's zeros, associativity from the functor, compositor
+   naturality, associativity and cocycle laws, the vertical law from the vertical and cocycle
+   laws, and horizontal naturality from the horizontal, naturality and functor laws and four
+   cocycle laws. A normal-unit decoding satisfies the seven laws
+   (`CentralComparison.laws_of_normalUnit`), each one pseudofunctor law at vertical arrows, lifts
+   and canonical 2-cells (`CentralComparison.cocycle_of_normalUnit` and its six companions). Every
+   decoding is factorisation-normal (`CentralComparison.factorisationNormal_decode`). Encoding
+   after decoding is the identity on codes in range (`CentralComparison.encode_decode`, by the
+   canonical values `CentralComparison.decode_vertical_vertical`, `decode_lift_vertical`,
+   `decode_lift_lift` and `decode_canonical`), and decoding after encoding on normal-unit,
+   factorisation-normal data (`CentralComparison.decode_encode`, by the encoded accessors
+   `CentralComparison.encode_c` and its three companions, and the reconstruction); the encoding
+   is in range (`CentralComparison.isRecord_encode`).
+
+**Source contract.** As in `CaseTyped.CentralComparison`: the review of #556 (review 6177271465,
+items 5 and 6); H8-13 (#58 record 7341828593), §§b and c, ll. 19–39; H8-15 (#58 record
+7342327667), §b, ll. 17–24. And the theorems of #540, #544 and #556, used as stated:
+`centralLaws_normalisation_holds`; `CentralTables.composable_iff`, `composable1_iff`,
+`composable2_iff`, `pointOver_iff`, `arrowOver_iff`, `isIdent1_iff` and the ranges
+`CentralTables.WellFormed.ident_lt` and their companions; and `CentralBundles.admitted_value_iff`.
+
+**What is not claimed.**
+- `centralComparison_normalisation` and `centralComparison_baseChange`: stated, not proved here.
+- A comparison of mapping bicategories; anything for an arbitrary target `W`; a classification up
+  to icons or cohomology; a quotient by icons.
+- That the decoded total category is #556's `strictCategory`, an ordinary category of checked
+  tables and strict carriers, which is not a 2-category, whose objects need not be groupoids,
+  whose maps have not been identified with strict 2-functors, and which includes modulus zero.
+- Stellar execution: the comparison is of supplied tables, records and categorical data.
+- Anything about dependent or higher types, identity types or univalence. It closes none of C3,
+  B1.5 or H8.
+
+**Choices made here.**
+- *Congruences, not residues*: each law in `Z/m` is read through the value lemmas as integers
+  modulo `m`, and closed by an explicit integer combination of the tables' laws, multiples of `m`
+  (`CentralComparison.dvd_of_eqMod`, `omega`).
+- *Canonical cells*: the converse reads each table law off one pseudofunctor law at canonical
+  cells; the vertical law at `η̂_a` after the 2-cell over `θ` from `(u, β_a ∘ α_a)` to
+  `(u′, β_a)`, whose composite is `(η ∘ θ)^_a`.
+- *Admission is read through #556's `CentralBundles.admitted_value_iff`*, the clause of
+  `centralBundles_classes` that uses no choice.
+- *No congruence lemma is generated*: decoded terms are rewritten with `rw` and `dsimp only`,
+  never `simp`, which would add `congr_simp` declarations to the environment.
+
+**Choice.** No declaration of this module uses `Classical.choice`: each uses at most `propext` and
+`Quot.sound`. `Decidable` instances decide every case split, and `omega` meets no negated
+conjunction.
+
+**Ledger** (plan §4). Scope: base. Generated here: the seven `_holds` theorems, each with its
+statement's row, which is now proved (G1.rel, given L.encoding, or S0.* and L.encoding for the
+equivalence). Support, proved: the residues, the decoding's laws, the identity tests, the total
+category's laws, inverses, projection, fibres, factorisation and liftings, `B²(Z/m)`'s laws, the
+reconstruction, the value lemmas, both directions of the seven laws, the canonical values and the
+encoding (L.encoding). Supplied here: nothing.
+
+**Imports.** `CaseTyped.CentralComparison`, for the statements and the decoding, and through it
+the independent data; `CaseTyped.CentralBundleProofs`, for #540's, #544's and #556's theorems. No
+calibration module is imported.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -742,10 +844,8 @@ theorem total_isStrictTwoGroupoid (hG : G.IsStrictTwoGroupoid) (hA : A.IsStrict)
 
 end TotalGroupoid
 
-end CentralTwoCategories
-namespace CentralTwoCategories
 
-/-! ## 2. `B²(Z/m)`, the projection, the fibres, the factorisation and the liftings -/
+/-! ## 3. `B²(Z/m)`, the projection, the fibres, the factorisation and the liftings -/
 
 section Residues
 
@@ -983,10 +1083,8 @@ theorem lift_target (hG : G.IsStrict) (hA : A.IsStrict) (θ : G.Cell2) (g : Tota
 
 end Lifting
 
-end CentralTwoCategories
-namespace CentralTwoCategories
 
-/-! ## 3. The reconstruction (H8-13c) -/
+/-! ## 4. The reconstruction (H8-13c) -/
 
 section ResiduesMore
 
@@ -1321,11 +1419,17 @@ theorem reconstruction_action (β : PseudofunctorData (total G A hG hA) m) (hN :
 end Reconstruction
 
 end CentralTwoCategories
+
 namespace CentralComparison
 
 open CentralLaws CentralTables CentralBundles CentralTwoCategories
 
-/-! ## 3. The equivalence at the tables -/
+/-! ## 5. The equivalence at the tables
+
+The value lemmas read the decoded compositor and 2-action through #540's accessors; the seven
+laws make a decoding normal-unit, and a normal-unit decoding satisfies them; the canonical values
+give encoding after decoding; and the encoded accessors, with H8-13c's reconstruction, give
+decoding after encoding. -/
 
 section Values
 
@@ -1454,10 +1558,6 @@ theorem decode_hcomp_eqMod (φ θ : TotalCell (decodeBase C) (decodeAction C))
 
 end Values
 
-end CentralComparison
-namespace CentralComparison
-
-open CentralLaws CentralTables CentralBundles CentralTwoCategories
 
 section LawsToPseudofunctor
 
@@ -1856,10 +1956,6 @@ theorem normalUnit_of_laws (hL : C.tables.Laws c.toRecord) :
 
 end LawsToPseudofunctor
 
-end CentralComparison
-namespace CentralComparison
-
-open CentralLaws CentralTables CentralBundles CentralTwoCategories
 
 section CanonicalValues
 
@@ -2083,10 +2179,6 @@ theorem encode_decode (hc : C.tables.IsRecord c.toRecord) :
 
 end CanonicalValues
 
-end CentralComparison
-namespace CentralComparison
-
-open CentralLaws CentralTables CentralBundles CentralTwoCategories
 
 section PseudofunctorToLaws
 
@@ -2570,6 +2662,7 @@ theorem laws_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) : C.tables.La
 end PseudofunctorToLaws
 
 end CentralComparison
+
 namespace CentralTwoCategories
 
 /-- **Pseudofunctor data with the same compositors and 2-actions are equal** (support; ledger
@@ -2910,15 +3003,21 @@ section Holds
 
 open CentralLaws CentralTables CentralBundles CentralTwoCategories CentralComparison
 
-/-- **(1a) holds** (generated; ledger G1.rel, given L.encoding): each operation is the entry, by
-definition. -/
+/-- **(1a) The decoded operations are the tables' entries, proved** (generated; ledger G1.rel,
+given L.encoding): `centralComparison_decode`. Each type and each operation is the tables' entry
+by definition. No axiom of choice. -/
 theorem centralComparison_decode_holds : centralComparison_decode := fun _ =>
   ⟨rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl,
     fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ => rfl,
     fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl,
     fun _ _ => rfl⟩
 
-/-- **(1b) holds** (generated; ledger G1.rel, given L.encoding): both ways, group by group. -/
+/-- **(1b) The laws, against the independent definitions, both ways, proved** (generated; ledger
+G1.rel, given L.encoding): `centralComparison_laws`. The decoded base and action satisfy the
+independent laws iff #544's three groups of each hold (`CentralComparison.decodeBase_of_strict`,
+`CentralComparison.strict_of_decodeBase`, `CentralComparison.decodeAction_of_strict`,
+`CentralComparison.strict_of_decodeAction`); so both do iff `StrictLaws` holds. No axiom of
+choice. -/
 theorem centralComparison_laws_holds : centralComparison_laws := fun C =>
   have hB : (decodeBase C).IsStrictTwoGroupoid ↔
       CellsStrict C.tables ∧ VerticalStrict C.tables ∧ HorizontalStrict C.tables :=
@@ -2931,10 +3030,11 @@ theorem centralComparison_laws_holds : centralComparison_laws := fun C =>
     exact ⟨fun ⟨⟨h1, h2, h3⟩, ⟨h4, h5, h6⟩⟩ => ⟨h1, h2, h3, h4, h5, h6⟩,
       fun ⟨h1, h2, h3, h4, h5, h6⟩ => ⟨⟨h1, h2, h3⟩, ⟨h4, h5, h6⟩⟩⟩⟩
 
-
-/-- **(1c) holds** (generated; ledger G1.rel, given L.encoding): #540's characterisation of the
+/-- **(1c) The record's coordinates are the categorical indices, proved** (generated; ledger
+G1.rel, given L.encoding): `centralComparison_coordinates`. #540's characterisation of the
 coordinates (`centralLaws_normalisation`), read at the decoded cells, with #540's identity tests
-as `CentralTwoCategories`' identities at well-formed tables. -/
+as `CentralTwoCategories`' identities at well-formed tables
+(`CentralComparison.not_isIdentity_iff` and its companions). No axiom of choice. -/
 theorem centralComparison_coordinates_holds : centralComparison_coordinates := fun C => by
   obtain ⟨-, hc, hb, ht, hz, -⟩ := centralLaws_normalisation_holds C.tables
   refine ⟨fun k h => ?_, fun u h => ?_, fun w u p => ?_, fun θ p => ?_⟩
@@ -2973,10 +3073,12 @@ theorem centralComparison_coordinates_holds : centralComparison_coordinates := f
       exact ⟨Fin.isLt θ', Fin.isLt p', (not_isIdentity2_iff C θ').mp nθ,
         pointOver_iff.mpr (congrArg Fin.val ho)⟩
 
-/-- **(2) holds** (generated; ledger G1.rel, given L.encoding): `B²(Z/m)` and the total category
+/-- **(2) The total category is a strict 2-groupoid with groupoid fibres, proved** (generated;
+ledger G1.rel, given L.encoding): `centralComparison_total`. `B²(Z/m)` and the total category
 are strict 2-groupoids (`bTwo_isStrictTwoGroupoid`, `total_isStrictTwoGroupoid`), the projection
 is strict, the vertical arrows are the fibres (`vertical_comp`, `vertical_id`, `eq_vertical`), and
-at checked tables with `StrictLaws` the decoded data has its laws (`centralComparison_laws`). -/
+at checked tables with `StrictLaws` the decoded data has its laws (`centralComparison_laws`). No
+axiom of choice. -/
 theorem centralComparison_total_holds : centralComparison_total :=
   ⟨fun m hm => bTwo_isStrictTwoGroupoid m hm,
     fun _ _ _ _ _ hG hA =>
@@ -2994,8 +3096,9 @@ theorem centralComparison_total_holds : centralComparison_total :=
       have h := (centralComparison_laws_holds C).2.2.mpr hS
       ⟨h.1, h.2, total_isStrictTwoGroupoid h.1 h.2⟩⟩
 
-/-- **(2) The factorisation and the liftings hold** (generated; ledger G1.rel, given
-L.encoding): `factor`, `factor_unique`, `lift_source` and `lift_target`. -/
+/-- **(2) The canonical factorisation and the lifting of 2-cells, proved** (generated; ledger
+G1.rel, given L.encoding): `centralComparison_factorisation`, by `factor`, `factor_unique`,
+`lift_source` and `lift_target`. No axiom of choice. -/
 theorem centralComparison_factorisation_holds : centralComparison_factorisation :=
   fun _ _ _ _ _ hG hA =>
     ⟨fun f => factor hG.toIsStrict hA f,
@@ -3003,8 +3106,10 @@ theorem centralComparison_factorisation_holds : centralComparison_factorisation 
       fun θ f hf => lift_source hG.toIsStrict hA θ f hf,
       fun θ g hg => lift_target hG.toIsStrict hA θ g hg⟩
 
-/-- **(3) The reconstruction holds** (generated; ledger G1.rel, given L.encoding): H8-13c's two
-formulas, `reconstruction_compositor` and `reconstruction_action`, from the independent laws. -/
+/-- **(3) A factorisation-normal pseudofunctor is its reconstruction, proved** (generated; ledger
+G1.rel, given L.encoding): `centralComparison_reconstruction`. H8-13c's two formulas,
+`reconstruction_compositor` and `reconstruction_action`, from the independent laws alone. No
+axiom of choice. -/
 theorem centralComparison_reconstruction_holds : centralComparison_reconstruction :=
   fun _ _ _ _ _ _ _ _ β hN hF =>
     ⟨fun g f h => reconstruction_compositor β hN hF g f h,
@@ -3018,10 +3123,10 @@ lemmas, to integer congruences closed by the laws), and a normal-unit decoding g
 (`CentralComparison.laws_of_normalUnit`: each law is one pseudofunctor law at canonical cells);
 every decoding is factorisation-normal (`CentralComparison.factorisationNormal_decode`);
 admission is a record in range with the seven laws (#556's `CentralBundles.admitted_value_iff`,
-the clause of `centralBundles_classes` that uses no choice); encoding
-after decoding is the identity on codes in range (`CentralComparison.encode_decode`), and
-decoding after encoding on normal-unit, factorisation-normal data
-(`CentralComparison.decode_encode`, through H8-13c's reconstruction). No axiom of choice. -/
+the clause of `centralBundles_classes` that uses no choice); encoding after decoding is the
+identity on codes in range (`CentralComparison.encode_decode`), and decoding after encoding on
+normal-unit, factorisation-normal data (`CentralComparison.decode_encode`, through H8-13c's
+reconstruction). No axiom of choice. -/
 theorem centralComparison_equivalence_holds : centralComparison_equivalence := by
   intro C hm hG hA
   have hclass : ∀ c : Code C.tables,

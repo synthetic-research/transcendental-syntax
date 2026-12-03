@@ -7,7 +7,8 @@ reconstruction in the main library. This module defines, from the categorical de
 none of the central tables' modules imported, the data that the review of #556 asks the supplied
 tables to be compared with (review 6177271465, items 5 and 6): "independent categorical decoding
 and comparison". It defines and does not prove: the laws of each structure are a predicate on its
-data, and every target about them is stated in `CaseTyped.CentralComparison` and proved in
+data, and every target about them is stated in `CaseTyped.CentralComparison`; all but
+`centralComparison_normalisation` and `centralComparison_baseChange` are proved in
 `CaseTyped.CentralComparisonProofs`. The only proofs here are the small lemmas that the
 constructions of §4 need for their typing, each a support row.
 
@@ -668,7 +669,8 @@ objects the points, `(x, a)` with `x` the object under `a`; arrows `TotalArrow`;
 `TotalCell`; composition `(w, k) ∘ (u, h) = (w ∘ u, k ∘ A_w h)`; and the 2-cells composed as their
 bases. The three compositions are total functions, as `TwoCategoryData`'s are: at cells that are
 not composable they return their first argument, which no law reads; composability is decided by
-the instances. Its laws are a target (`centralComparison_total`), from those of `Γ` and `A`. -/
+the instances. Its laws are a target (`centralComparison_total`, proved), from those of `Γ` and
+`A`. -/
 def total (G : TwoCategoryData) (A : ActionData G) [DecidableEq A.Point] [DecidableEq G.Cell1]
     [DecidableEq A.Arrow] (hG : G.IsStrict) (hA : A.IsStrict) : TwoCategoryData where
   Obj := A.Point
@@ -725,7 +727,8 @@ end Canonical
 /-- **`B²(Z/m)`** (supplied; ledger L.encoding; the review of #556, item 6: "B²(Z/m)"; H8-13a,
 l. 7: "M finite abelian, B²M one object, one 1-cell, 2-cells M (both compositions addition)"), for
 `m > 0`: one object, one 1-cell, and the 2-cells `Z/m`, the numbers below `m`, both compositions
-the addition of `Z/m` and the identity `0`. Its laws are a target (`centralComparison_total`). -/
+the addition of `Z/m` and the identity `0`. Its laws are a target (`centralComparison_total`,
+proved). -/
 def bTwo (m : Nat) (hm : 0 < m) : TwoCategoryData where
   Obj := Unit
   Cell1 := Unit
@@ -870,7 +873,8 @@ L.encoding; #58 record 7341828593, H8-13c, l. 36: "C_N((w,k),(u,h))=c_z(k,A(w)h)
 t_(w,u)(a)"; l. 38: "L_N(θtot)=-z_a-c_y(k,α_a)"): for `(u, h)` from `a` and `(w, k)` after it, the
 compositor `c(k, A_w h) + b_w(h) + t_(w,u)(a)`; and for `θ : (u, h) ⇒ (u′, k)` from `a`, the
 2-action `−z_θ(a) − c(k, (A_θ)_a)`. The record is four functions on the cells, read only at the
-indices these formulas name; whether the result is a pseudofunctor is a target. -/
+indices these formulas name; whether the result is a pseudofunctor is a target, proved at
+checked tables for the decoded codes (`centralComparison_equivalence`). -/
 def uncurry (c : A.Arrow → A.Arrow → Fin m) (b : G.Cell1 → A.Arrow → Fin m)
     (t : G.Cell1 → G.Cell1 → A.Point → Fin m) (z : G.Cell2 → A.Point → Fin m) :
     PseudofunctorData (total G A hG hA) m where
