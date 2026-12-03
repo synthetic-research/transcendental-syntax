@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.CentralLaws
+import Experiments.CaseTyped.CentralTables
 
 /-!
 # R_c⁺: restriction of the central laws along a map of bases, statement first (H8-15c)
@@ -283,57 +284,53 @@ end TableMap
 
 For each of #540's seven families, the unknowns of the law at an index, in the order in which
 `CaseTyped.CentralLaws` writes the law. The index is the family's tuple, as its list of indices
-has it. -/
+has it. Each list is the list of unknowns of #544's reading at the index
+(`CentralTables.Reading.unknowns`), the one descriptor of what a law reads: a thin wrapper, with
+its name and type unchanged (the review of #544, review 6172458328, item 7). -/
 
 /-- **The unknowns of the cocycle law at `(h, k, l)`** (supplied; ledger L.encoding; H8-15b,
-l. 18): `c(k, h)`, `c(l, kh)`, `c(l, k)` and `c(lk, h)`. -/
+l. 18): `c(k, h)`, `c(l, kh)`, `c(l, k)` and `c(lk, h)`, the unknowns of #544's
+`CentralTables.cocycleReading` at the index. -/
 def cocycleReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.c i.2.1 i.1, .c i.2.2 (T.comp i.2.1 i.1), .c i.2.2 i.2.1, .c (T.comp i.2.2 i.2.1) i.1]
+  (CentralTables.cocycleReading T i.1 i.2.1 i.2.2).unknowns
 
 /-- **The unknowns of the functor law at `(u, h, k)`** (supplied; ledger L.encoding; H8-15b,
-l. 19): `b_u(k)`, `b_u(h)`, `b_u(kh)`, `c(k, h)` and `c(A_u k, A_u h)`. -/
+l. 19): `b_u(k)`, `b_u(h)`, `b_u(kh)`, `c(k, h)` and `c(A_u k, A_u h)`, the unknowns of #544's
+`CentralTables.functorReading` at the index. -/
 def functorReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.b i.1 i.2.2, .b i.1 i.2.1, .b i.1 (T.comp i.2.2 i.2.1), .c i.2.2 i.2.1,
-    .c (T.actArr i.1 i.2.2) (T.actArr i.1 i.2.1)]
+  (CentralTables.functorReading T i.1 i.2.1 i.2.2).unknowns
 
 /-- **The unknowns of the naturality law at `(θ, h)`** (supplied; ledger L.encoding; H8-15b,
 l. 20): `b_u′(h)`, `b_u(h)`, `z_θ(b)`, `z_θ(a)`, `c(α_b, A_u h)` and `c(A_u′ h, α_a)`, for
-`θ : u ⇒ u′` with components `α` and `h : a → b`. -/
+`θ : u ⇒ u′` with components `α` and `h : a → b`, the unknowns of #544's
+`CentralTables.naturalityReading` at the index. -/
 def naturalityReads (T : Tables) (i : Nat × Nat) : List Unknown :=
-  [.b (T.tgt2 i.1) i.2, .b (T.src2 i.1) i.2, .z i.1 (T.tgt i.2), .z i.1 (T.src i.2),
-    .c (T.actCell i.1 (T.tgt i.2)) (T.actArr (T.src2 i.1) i.2),
-    .c (T.actArr (T.tgt2 i.1) i.2) (T.actCell i.1 (T.src i.2))]
+  (CentralTables.naturalityReading T i.1 i.2).unknowns
 
 /-- **The unknowns of the vertical law at `(θ, η, p)`** (supplied; ledger L.encoding; H8-15b,
-l. 21): `z_(η∘θ)(p)`, `z_θ(p)`, `z_η(p)` and `c((Aη)_p, (Aθ)_p)`. -/
+l. 21): `z_(η∘θ)(p)`, `z_θ(p)`, `z_η(p)` and `c((Aη)_p, (Aθ)_p)`, the unknowns of #544's
+`CentralTables.verticalReading` at the index. -/
 def verticalReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.z (T.vcomp i.2.1 i.1) i.2.2, .z i.1 i.2.2, .z i.2.1 i.2.2,
-    .c (T.actCell i.2.1 i.2.2) (T.actCell i.1 i.2.2)]
+  (CentralTables.verticalReading T i.1 i.2.1 i.2.2).unknowns
 
 /-- **The unknowns of the compositor naturality law at `(w, u, h)`** (supplied; ledger
 L.encoding; H8-15b, l. 22): `b_wu(h)`, `b_u(h)`, `b_w(A_u h)`, `t_(w,u)(a)` and `t_(w,u)(b)`, for
-`h : a → b`. -/
+`h : a → b`, the unknowns of #544's `CentralTables.compositorReading` at the index. -/
 def compositorReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.b (T.comp1 i.1 i.2.1) i.2.2, .b i.2.1 i.2.2, .b i.1 (T.actArr i.2.1 i.2.2),
-    .t i.1 i.2.1 (T.src i.2.2), .t i.1 i.2.1 (T.tgt i.2.2)]
+  (CentralTables.compositorReading T i.1 i.2.1 i.2.2).unknowns
 
 /-- **The unknowns of the associativity law at `(v, w, u, p)`** (supplied; ledger L.encoding;
-H8-15b, l. 23): `t_(w,u)(p)`, `t_(v,wu)(p)`, `t_(v,w)(A_u p)` and `t_(vw,u)(p)`. -/
+H8-15b, l. 23): `t_(w,u)(p)`, `t_(v,wu)(p)`, `t_(v,w)(A_u p)` and `t_(vw,u)(p)`, the unknowns of
+#544's `CentralTables.associativityReading` at the index. -/
 def associativityReads (T : Tables) (i : Nat × Nat × Nat × Nat) : List Unknown :=
-  [.t i.2.1 i.2.2.1 i.2.2.2, .t i.1 (T.comp1 i.2.1 i.2.2.1) i.2.2.2,
-    .t i.1 i.2.1 (T.actObj i.2.2.1 i.2.2.2), .t (T.comp1 i.1 i.2.1) i.2.2.1 i.2.2.2]
+  (CentralTables.associativityReading T i.1 i.2.1 i.2.2.1 i.2.2.2).unknowns
 
 /-- **The unknowns of the horizontal law at `(η, θ, p)`** (supplied; ledger L.encoding; H8-15b,
 l. 24): `z_η(A_u′ p)`, `z_θ(p)`, `b_w(α_p)`, `c(β_(A_u′ p), A_w α_p)`, `t_(w′,u′)(p)`,
 `z_(η*θ)(p)` and `t_(w,u)(p)`, for `η : w ⇒ w′` with components `β` and `θ : u ⇒ u′` with
-components `α`. -/
+components `α`, the unknowns of #544's `CentralTables.horizontalReading` at the index. -/
 def horizontalReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.z i.1 (T.actObj (T.tgt2 i.2.1) i.2.2), .z i.2.1 i.2.2,
-    .b (T.src2 i.1) (T.actCell i.2.1 i.2.2),
-    .c (T.actCell i.1 (T.actObj (T.tgt2 i.2.1) i.2.2))
-      (T.actArr (T.src2 i.1) (T.actCell i.2.1 i.2.2)),
-    .t (T.tgt2 i.1) (T.tgt2 i.2.1) i.2.2, .z (T.hcomp i.1 i.2.1) i.2.2,
-    .t (T.src2 i.1) (T.src2 i.2.1) i.2.2]
+  (CentralTables.horizontalReading T i.1 i.2.1 i.2.2).unknowns
 
 /-! ## The equations that a map of tables satisfies -/
 

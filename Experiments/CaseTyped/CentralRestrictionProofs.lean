@@ -635,8 +635,9 @@ theorem cocycleReads_map_iff (σ : TableMap) (Δ Γ : Tables) (h k l : Nat) :
         cocycleReads Γ (σ.arrow h, σ.arrow k, σ.arrow l) ↔
       σ.arrow (Δ.comp k h) = Γ.comp (σ.arrow k) (σ.arrow h) ∧
         σ.arrow (Δ.comp l k) = Γ.comp (σ.arrow l) (σ.arrow k) := by
-  simp only [cocycleReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq, true_and,
-    and_true]
+  simp only [cocycleReads, CentralTables.cocycleReading, CentralTables.Reading.unknowns,
+    HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, List.cons_append, List.nil_append, List.map,
+    onUnknown, List.cons.injEq, Unknown.c.injEq, true_and, and_true]
 
 /-- **The functor family's equations, written out** (support; ledger L.encoding; H8-15c, l. 31,
 "compositions … and 2-actions"): at `(u, h, k)`, `σ(kh) = σk·σh`, `σ(A_u k) = A_σu(σk)` and
@@ -647,8 +648,9 @@ theorem functorReads_map_iff (σ : TableMap) (Δ Γ : Tables) (u h k : Nat) :
       σ.arrow (Δ.comp k h) = Γ.comp (σ.arrow k) (σ.arrow h) ∧
         σ.arrow (Δ.actArr u k) = Γ.actArr (σ.one u) (σ.arrow k) ∧
         σ.arrow (Δ.actArr u h) = Γ.actArr (σ.one u) (σ.arrow h) := by
-  simp only [functorReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq,
-    Unknown.b.injEq, true_and, and_true]
+  simp only [functorReads, CentralTables.functorReading, CentralTables.Reading.unknowns,
+    HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, List.cons_append, List.nil_append, List.map,
+    onUnknown, List.cons.injEq, Unknown.c.injEq, Unknown.b.injEq, true_and, and_true]
 
 /-- **The naturality family's equations, written out** (support; ledger L.encoding; H8-15c,
 l. 31, "endpoints … and 2-actions"): at `(θ, h)`, `σ` commutes with the target and the source of
@@ -662,8 +664,10 @@ theorem naturalityReads_map_iff (σ : TableMap) (Δ Γ : Tables) (θ h : Nat) :
         σ.arrow (Δ.actArr (Δ.src2 θ) h) = Γ.actArr (Γ.src2 (σ.two θ)) (σ.arrow h) ∧
         σ.arrow (Δ.actArr (Δ.tgt2 θ) h) = Γ.actArr (Γ.tgt2 (σ.two θ)) (σ.arrow h) ∧
         σ.arrow (Δ.actCell θ (Δ.src h)) = Γ.actCell (σ.two θ) (Γ.src (σ.arrow h)) := by
-  simp only [naturalityReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq,
-    Unknown.b.injEq, Unknown.z.injEq, true_and, and_true, and_assoc]
+  simp only [naturalityReads, CentralTables.naturalityReading, CentralTables.Reading.unknowns,
+    HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, List.cons_append, List.nil_append, List.map,
+    onUnknown, List.cons.injEq, Unknown.c.injEq, Unknown.b.injEq, Unknown.z.injEq, true_and,
+    and_true, and_assoc]
 
 /-- **The vertical family's equations, written out** (support; ledger L.encoding; H8-15c, l. 31,
 "compositions … and 2-actions"): at `(θ, η, p)`, `σ(η∘θ) = ση∘σθ`, and `σ` commutes with the
@@ -674,8 +678,9 @@ theorem verticalReads_map_iff (σ : TableMap) (Δ Γ : Tables) (θ η p : Nat) :
       σ.two (Δ.vcomp η θ) = Γ.vcomp (σ.two η) (σ.two θ) ∧
         σ.arrow (Δ.actCell η p) = Γ.actCell (σ.two η) (σ.point p) ∧
         σ.arrow (Δ.actCell θ p) = Γ.actCell (σ.two θ) (σ.point p) := by
-  simp only [verticalReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq,
-    Unknown.z.injEq, true_and, and_true]
+  simp only [verticalReads, CentralTables.verticalReading, CentralTables.Reading.unknowns,
+    HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, List.cons_append, List.nil_append, List.map,
+    onUnknown, List.cons.injEq, Unknown.c.injEq, Unknown.z.injEq, true_and, and_true]
 
 /-- **The compositor naturality family's equations, written out** (support; ledger L.encoding;
 H8-15c, l. 31): at `(w, u, h)`, `σ(wu) = σw·σu`, `σ(A_u h) = A_σu(σh)`, and `σ` commutes with
@@ -686,8 +691,9 @@ theorem compositorReads_map_iff (σ : TableMap) (Δ Γ : Tables) (w u h : Nat) :
       σ.one (Δ.comp1 w u) = Γ.comp1 (σ.one w) (σ.one u) ∧
         σ.arrow (Δ.actArr u h) = Γ.actArr (σ.one u) (σ.arrow h) ∧
         σ.point (Δ.src h) = Γ.src (σ.arrow h) ∧ σ.point (Δ.tgt h) = Γ.tgt (σ.arrow h) := by
-  simp only [compositorReads, List.map, onUnknown, List.cons.injEq, Unknown.b.injEq,
-    Unknown.t.injEq, true_and, and_true]
+  simp only [compositorReads, CentralTables.compositorReading, CentralTables.Reading.unknowns,
+    HSub.hSub, Sub.sub, List.cons_append, List.nil_append, List.map, onUnknown, List.cons.injEq,
+    Unknown.b.injEq, Unknown.t.injEq, true_and, and_true]
 
 /-- **The associativity family's equations, written out** (support; ledger L.encoding; H8-15c,
 l. 31): at `(v, w, u, p)`, `σ(wu) = σw·σu`, `σ(A_u p) = A_σu(σp)` and `σ(vw) = σv·σw`. -/
@@ -697,8 +703,9 @@ theorem associativityReads_map_iff (σ : TableMap) (Δ Γ : Tables) (v w u p : N
       σ.one (Δ.comp1 w u) = Γ.comp1 (σ.one w) (σ.one u) ∧
         σ.point (Δ.actObj u p) = Γ.actObj (σ.one u) (σ.point p) ∧
         σ.one (Δ.comp1 v w) = Γ.comp1 (σ.one v) (σ.one w) := by
-  simp only [associativityReads, List.map, onUnknown, List.cons.injEq, Unknown.t.injEq,
-    true_and, and_true]
+  simp only [associativityReads, CentralTables.associativityReading,
+    CentralTables.Reading.unknowns, HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, List.cons_append,
+    List.nil_append, List.map, onUnknown, List.cons.injEq, Unknown.t.injEq, true_and, and_true]
 
 /-- **The horizontal family's equations, written out** (support; ledger L.encoding; H8-15c,
 l. 31): at `(η, θ, p)`, `σ` commutes with the action of the target of `θ` on `p`, with the
@@ -718,8 +725,10 @@ theorem horizontalReads_map_iff (σ : TableMap) (Δ Γ : Tables) (η θ p : Nat)
         σ.one (Δ.tgt2 η) = Γ.tgt2 (σ.two η) ∧ σ.one (Δ.tgt2 θ) = Γ.tgt2 (σ.two θ) ∧
         σ.two (Δ.hcomp η θ) = Γ.hcomp (σ.two η) (σ.two θ) ∧
         σ.one (Δ.src2 θ) = Γ.src2 (σ.two θ) := by
-  simp only [horizontalReads, List.map, onUnknown, List.cons.injEq, Unknown.c.injEq,
-    Unknown.b.injEq, Unknown.z.injEq, Unknown.t.injEq, true_and, and_true, and_assoc]
+  simp only [horizontalReads, CentralTables.horizontalReading, CentralTables.Reading.unknowns,
+    HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, List.cons_append, List.nil_append, List.map,
+    onUnknown, List.cons.injEq, Unknown.c.injEq, Unknown.b.injEq, Unknown.z.injEq,
+    Unknown.t.injEq, true_and, and_true, and_assoc]
   exact ⟨fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, _, h₉⟩ => ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩,
     fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩ => ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₂, h₉⟩⟩
 
