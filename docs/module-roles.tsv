@@ -554,6 +554,7 @@ Experiments.CaseTyped.PairingContextReading	X
 Experiments.CaseTyped.PairingContextReadingProofs	X
 Experiments.CaseTyped.PairingContextReadingCalibration	X
 Experiments.CaseTyped.CoproductJointContexts	X
+Experiments.CaseTyped.CoproductJointContextProofs	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

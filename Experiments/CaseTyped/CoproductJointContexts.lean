@@ -10,9 +10,11 @@ reconstruction in the main library. This module puts #534's copairing (`CaseType
 `CaseTyped.CoproductContexts`) against #537's invariant for contexts with pairing
 (`SameJointHitting`, `CaseTyped.PairingContexts`), after the review of #537 (review 6169025961),
 item 9. It is a statement-first specification, as those two modules are: every target as a
-`def … : Prop`, stated before any proof. The proofs are to be in
-`CaseTyped.CoproductJointContextProofs`; each docstring names its proof. No statement of #534 or of
-#537 is changed, and every declaration here is in the namespace `CoproductJointContexts`.
+`def … : Prop`, stated before any proof. The proofs are in
+`CaseTyped.CoproductJointContextProofs`; each docstring names its proof. Every statement here is
+proved; none was found false, and the code of this module has not changed since the commit
+that stated it. No statement of #534 or of #537 is changed, and every declaration here is in
+the namespace `CoproductJointContexts`.
 
 **The question.** #534 proves that the copairing respects and reflects the capped hitting
 function on rectangles (`SameHitting`), with no `HMGU`: a copairing is the tagged sum of its
@@ -26,8 +28,9 @@ weaker sense that any two of their pairs lie in one typed pattern inside them
 the joint-window invariant: tagged restrictions of joint patterns need a typed
 interpolation/closure lemma, then the existing arbitrary-window tagged counting should apply."
 
-**What it states.** None is proved here. The letters are #534's: `f, f' : B → A`, `g, g' : C → A`,
-and copairings `F, F' : B + C → A`.
+**What it states.** None is proved here; all are proved in
+`CaseTyped.CoproductJointContextProofs`. The letters are #534's: `f, f' : B → A`,
+`g, g' : C → A`, and copairings `F, F' : B + C → A`.
 - *The interpolation lemma* `summandInterpolation`: the window of a typed joint pattern of
   `(B + C) × A`, restricted to the inputs under one tag (`CoproductContexts.summandWindow`), has
   the two-point property at `B × A`, or at `C × A`. `summandWindowClosure`: so the class of
@@ -87,7 +90,8 @@ is asked anywhere.
   `PairingContexts.IsTwoPointPatternWindow` (`CaseTyped.PairingContextProofs`, ll. 195 and 473).
 
 **What is not claimed.**
-- Any proof here: every statement is a `Prop`. The hand arguments are not checked results.
+- Any proof here: every statement is a `Prop`, proved in
+  `CaseTyped.CoproductJointContextProofs`.
 - A coproduct up to `PairingContextEquiv`, a universal property up to it, or a category up to
   it: (b′) and (c′) are two laws of the construction, and η and the mediator's uniqueness fail
   up to it, as said above.
@@ -124,7 +128,7 @@ in the library, so the statements here that mention one of them do: (b′) and i
 `copairSameJointHitting` depend on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, each stated here and
-to be proved in `CaseTyped.CoproductJointContextProofs`, none a target row, since in the base
+proved in `CaseTyped.CoproductJointContextProofs`, none a target row, since in the base
 scope target rows stand only in `CaseTyped.Targets`: `summandInterpolation` and
 `summandWindowClosure` (G1.comp, given S0.*); `copairSameJointHitting` (G1.comp, given S0.* and
 S1.syntax); `copairBetaJointHitting` and `copairBetaPairingContext` (G1.comp, given S0.*,
@@ -149,7 +153,7 @@ namespace CoproductJointContexts
 /-! ## The interpolation lemma: a joint pattern's window, restricted to a summand -/
 
 /-- **The interpolation lemma: the window of a joint pattern at `(B + C) × A`, restricted to a
-summand, has the two-point property** (generated, to be proved in
+summand, has the two-point property** (generated, proved in
 `CaseTyped.CoproductJointContextProofs`: `summandInterpolation_holds`; ledger G1.comp, given S0.*;
 the review of #537, item 9: "tagged restrictions of joint patterns need a typed
 interpolation/closure lemma"; the brief of this step, item 4): for a typed pattern `W` of
@@ -172,7 +176,7 @@ def summandInterpolation : Prop :=
         (CoproductContexts.summandWindow c₀ (PairingContexts.jointWindow Γ W))
 
 /-- **Closure: the windows with the two-point property are closed under the restriction to a
-summand** (generated, to be proved in `CaseTyped.CoproductJointContextProofs`:
+summand** (generated, proved in `CaseTyped.CoproductJointContextProofs`:
 `summandWindowClosure_holds`; ledger G1.comp, given S0.*; the review of #537, item 9: "a typed
 interpolation/closure lemma"): if any two pairs of values of `(B + C) × A` inside a window `W`
 lie in one typed pattern inside it, then the same holds, at `B × A` or at `C × A`, of `W`
@@ -190,7 +194,7 @@ def summandWindowClosure : Prop :=
 /-! ## (a′) and (b′): the copairing and the capped hitting function on joint patterns -/
 
 /-- **(a′) The copairing respects and reflects the capped hitting function on joint patterns**
-(generated, to be proved in `CaseTyped.CoproductJointContextProofs`:
+(generated, proved in `CaseTyped.CoproductJointContextProofs`:
 `copairSameJointHitting_holds`; ledger G1.comp, given S0.* and S1.syntax; the brief of this step,
 item 4: "copairing respects and reflects SameJointHitting, with no HMGU: the copairings of f, g
 and of f′, g′ have it iff f, f′ do and g, g′ do"): for per-star arrows `f, f' : B → A` and
@@ -216,7 +220,7 @@ def copairSameJointHitting : Prop :=
         SameJointHitting (arrowTyping B A) 0 1 f f' ∧ SameJointHitting (arrowTyping C A) 0 1 g g')
 
 /-- **(b′) The copairing respects equivalence in every one-hole context with pairing, in each
-argument** (generated, to be proved in `CaseTyped.CoproductJointContextProofs`:
+argument** (generated, proved in `CaseTyped.CoproductJointContextProofs`:
 `copairPairingContextEquiv_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU;
 beyond the brief's list, from (a′), as #534's (b) is from its (a)): for per-star arrows
 `f, f' : B → A` at a typing `κf`, `g, g' : C → A` at a typing `κg`, a copairing `F` of `f` and `g`
@@ -251,7 +255,7 @@ def copairPairingContextEquiv : Prop :=
             PairingContextEquiv κF aF bF F F')
 
 /-- **(b′), conversely: the copairing reflects equivalence in every one-hole context with
-pairing** (generated, to be proved in `CaseTyped.CoproductJointContextProofs`:
+pairing** (generated, proved in `CaseTyped.CoproductJointContextProofs`:
 `copairPairingContextEquivReflects_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
 L.hMGU; beyond the brief's list, from (a′)'s "only if"): in the setting of
 `copairPairingContextEquiv`, with principal unifiers (`HMGU`) and an atom of sort `A × (B + C)`
@@ -273,7 +277,7 @@ def copairPairingContextEquivReflects : Prop :=
 
 /-! ## (c′): β, at joint patterns -/
 
-/-- **(c′) β holds for the capped hitting function on joint patterns** (generated, to be proved
+/-- **(c′) β holds for the capped hitting function on joint patterns** (generated, proved
 in `CaseTyped.CoproductJointContextProofs`: `copairBetaJointHitting_holds`; ledger G1.comp, given
 S0.*, S1.syntax and S1.wire; the brief of this step, item 4: "β at joint patterns: a selected
 composite of an injection with a copairing has the joint hitting function of the component, for
@@ -296,7 +300,7 @@ def copairBetaJointHitting : Prop :=
       ∀ E, SelectedCompositeExecution 1 (injArrow true) F E →
         PerStarArrow (arrowTyping C A) 0 1 E ∧ SameJointHitting (arrowTyping C A) 0 1 E g
 
-/-- **(c′), for equivalence in every one-hole context with pairing: β holds** (generated, to be
+/-- **(c′), for equivalence in every one-hole context with pairing: β holds** (generated,
 proved in `CaseTyped.CoproductJointContextProofs`: `copairBetaPairingContext_holds`; ledger
 G1.comp, given S0.*, S1.syntax and S1.wire; beyond the brief's list, from (c′)): for per-star
 arrows `f : B → A` at a typing `κf` and `g : C → A` at a typing `κg`, and a copairing `F` of them,
