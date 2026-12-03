@@ -480,6 +480,7 @@ Experiments.CaseTyped.ConstantArrowsAt	X
 Experiments.CaseTyped.ArrowQuotient	X
 Experiments.CaseTyped.ArrowQuotientProofs	X
 Experiments.CaseTyped.ArrowQuotientNoInitial	X
+Experiments.CaseTyped.ArrowQuotientGenerated	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -550,6 +551,7 @@ Experiments.CaseTyped.Naturals.PMUnification	X
 Experiments.CaseTyped.Naturals.PMCategory	X
 Experiments.CaseTyped.Naturals.NoInitialObject	X
 Experiments.CaseTyped.Naturals.ExactSorts	X
+Experiments.CaseTyped.Naturals.ArrowQuotient	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
