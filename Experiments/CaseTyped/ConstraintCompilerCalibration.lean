@@ -8,8 +8,10 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the nine fixtures that the specification
 `CaseTyped.ConstraintCompiler` states, and the two that `CaseTyped.ConstraintCompilerChecked` states
-for the checked entry point (the review of #530, item 3), each by its `_holds` theorem. No module
-imports it, and no Gate 0 definition, base target, existing statement or checker changes.
+for the checked entry point (the review of #530, item 3), each by its `_holds` theorem. It also
+states and proves the six regressions that the review of #530 lists (items 7 and 9), with the
+corollary on the classes of members that the last one uses. No module imports it, and no Gate 0
+definition, base target, existing statement or checker changes.
 
 **What it proves.**
 - *#513's C2 family, recovered* (`Fixtures.fixtureCompiledC2_holds`): the compiled family of the
@@ -41,6 +43,34 @@ imports it, and no Gate 0 definition, base target, existing statement or checker
   duplicated row, a row too short, a row too long and an out-of-range entry, each with the
   family it compiles to, *as lists*, by computation, the family `[(j), (1)]` admitting exactly `0`
   by exact admission; and it rejects `fixtureIllScoped`'s input, with its error.
+- *Six regressions* (the review of #530, items 7 and 9), each stated here, as a `Prop` of
+  `Fixtures`, and proved here, and each saying which equality it proves.
+  - *A duplicated allowed row* (`Fixtures.fixtureDuplicateRows_holds`): the same compiled family,
+    as lists, the same records and the same admitted values; and the listed size formula fails, so
+    `constraintCompiler_size_listed` needs `Nodup`.
+  - *Rows too short and too long* (`Fixtures.fixtureRowLengths_holds`): aliasing drops them, an
+    equality of constraints; the same compiled family, as lists, and the same records; and the
+    identity map of records drops them too, so pulling back along it changes such a constraint.
+  - *Out-of-range entries* (`Fixtures.fixtureOutOfRange_holds`): aliasing keeps them; the same
+    compiled family, as lists, and the same admitted values; the same records among those with an
+    allowed value only; and the listed size formula fails, so
+    `constraintCompiler_size_listed` needs the relation within the assignments.
+  - *A composition of maps that mixes coordinates and constants*
+    (`Fixtures.fixtureMixedComposition_holds`): `(e, a, z) = (1, x, z)` after `(x, z) = (w, 0)` is
+    `(1, w, 0)`; two constraints pulled back in two steps and at once are equal constraints; the
+    compiled family, as lists; and the same admitted values along the composite.
+  - *A pullback with a strictly smaller source range* (`Fixtures.fixtureSmallerRange_holds`): from
+    a field with two allowed values to one with three; the constraint is pulled back to itself,
+    the two families as lists, and the source admits the preimage among its allowed values, a
+    record admitted on the target having the reserved leaf as its value on the source.
+  - *A value permutation that is not the identity* (`Fixtures.fixturePermuteValues_holds`): the
+    swap of `e`'s two values in the C2 system; the permuted constraint and its family, as lists;
+    the same admitted values along the swap; and a bijection on the `≃_c`-classes of members.
+- *The corollary on classes* (`constraintCompiler_permuteValues_classes`, the review of #530,
+  item 7): for a permutation of a field's allowed values, the `≃_c`-classes of the members of the
+  two guarded behaviours correspond one to one (`RecordShape.ClassesCorrespond`), through
+  `constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues` and the
+  classification. It is general, not a fixture; it stands here because nothing else uses it.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
 `CaseTyped.ConstraintCompiler`.
@@ -52,10 +82,19 @@ imports it, and no Gate 0 definition, base target, existing statement or checker
 - The review of #530 (review 6164795280), item 3, for the checked entry point: "do not silently
   accept a missing field and do not conflate an empty allowed relation with malformed scope … A
   checked wrapper should not impose Nodup or reject harmless duplicate/out-of-range allowed rows".
+- The review of #530, item 9, for the regressions: "Additional nonblocking regressions: duplicate
+  allowed rows, too-short/too-long rows and out-of-range entries, mixed coordinate/constant
+  composition, pullback with strictly smaller source range and a nontrivial value permutation";
+  item 7, for the corollary: "A finite allowed-range permutation gives a bijection on admitted
+  classes; bundle that as a corollary if needed"; and item 5, for the two hypotheses of the listed
+  size: "the Nodup/subset hypotheses are essential".
 
-**What is not claimed.** Anything beyond the specification's fixtures: no count of H8-15d, no law
-family of H8-15b, no minimality, and nothing about dependent or higher types. The lists are
-compared as lists only where the fixture says so.
+**What is not claimed.** Anything beyond the fixtures and the one corollary: no count of H8-15d, no
+law family of H8-15b, no minimality, and nothing about dependent or higher types. The lists are
+compared as lists only where the fixture says so. Of encoding independence there is what #530 has
+and the corollary on classes, which concerns the order of a field's allowed values and nothing
+else: the reserved leaf stays last, and no raw member of one behaviour is compared with one of
+another. Nothing here concerns the restricted category or the table category.
 
 **Choices made here.**
 - *List equalities are computations*: each `rfl` unfolds the compiler on the fixture's data.
@@ -63,23 +102,45 @@ compared as lists only where the fixture says so.
   C2 family, the reserve guards and the overlapping shape, whose guards the compiled guards are;
   and exact admission, the fibre and the edge cases of `CaseTyped.ConstraintCompilerProofs`
   elsewhere.
+- *The regressions are stated in this module*, not in a specification, as the table category's
+  calibration states its fixtures: they are checks of existing statements, and nothing is to be
+  proved about them elsewhere.
+- *Well-scopedness is read off the validation* in the new proofs, by
+  `constraintCompiler_validate_iff` and a computation.
+- *The correspondence of classes is a definition*, `RecordShape.ClassesCorrespond`, of four
+  clauses on closed points and members, with no quotient type: defined on every class, onto,
+  well defined and injective.
+- *That a permutation reaches every allowed value is a hypothesis* of the corollary. It follows
+  from injectivity and the range, which is finite; that is not derived here.
 
-**Choice.** `Classical.choice` is used by the four fixtures that state a guarded behaviour,
-through #520's theorems: `Fixtures.fixtureEmptyRelation_holds`,
+**Choice.** `Classical.choice` is used by the theorems that prove something of a guarded
+behaviour, through #520's theorems: the four fixtures `Fixtures.fixtureEmptyRelation_holds`,
 `Fixtures.fixtureEmptyField_holds`, `Fixtures.fixtureZeroCoordinates_holds` and
-`Fixtures.fixtureEmptyScope_holds`. The seven that state admitted values and lists only use at
-most `propext` and `Quot.sound`: `Fixtures.fixtureCompiledC2_holds`,
+`Fixtures.fixtureEmptyScope_holds`, and, of the regressions,
+`constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues_classes` and
+`Fixtures.fixturePermuteValues_holds`. Every other declaration uses at most `propext` and
+`Quot.sound`: the seven fixtures `Fixtures.fixtureCompiledC2_holds`,
 `Fixtures.fixtureCompiledC2Fibres_holds`, `Fixtures.fixtureAliasing_holds`,
 `Fixtures.fixtureDiagonal_holds`, `Fixtures.fixtureIllScoped_holds`,
-`Fixtures.fixtureCheckedAccepts_holds` and `Fixtures.fixtureCheckedRejects_holds`.
+`Fixtures.fixtureCheckedAccepts_holds` and `Fixtures.fixtureCheckedRejects_holds`; the five
+regressions `Fixtures.fixtureDuplicateRows_holds`, `Fixtures.fixtureRowLengths_holds`,
+`Fixtures.fixtureOutOfRange_holds`, `Fixtures.fixtureMixedComposition_holds` and
+`Fixtures.fixtureSmallerRange_holds`; and the definitions and statements,
+`RecordShape.ClassesCorrespond` and `Fixtures.fixturePermuteValues` among them.
 
 **Ledger** (plan §4). Scope: base. Calibration: the eleven fixtures' proofs (G1.rel, given S0.* and
 L.encoding), each with its statement's row, which is now proved, and two lemmas (L.encoding,
-G1.rel). Supplied here: nothing. Generated here: nothing.
+G1.rel); the six regressions, each stated and proved here (G1.rel, given S0.* and L.encoding;
+proved), with their data (S0.sorts, L.encoding; lean target, as the other fixtures' data) and one
+lemma (L.encoding); and the corollary on classes with its definition and its lemma (G1.rel;
+proved). Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.ConstraintCompilerProofs`, for the general theorems
 (`constraintCompiler_admitted_iff_holds`, `constraintCompiler_classification_holds`,
-`constraintCompiler_fix_holds`, the edge cases) and `LocalConstraint.pull_wellScoped`; through it
+`constraintCompiler_fix_holds`, `constraintCompiler_substitution_holds`,
+`constraintCompiler_permuteValues_holds`, the edge cases), `LocalConstraint.pull_wellScoped`,
+`LocalConstraint.alias_holds_iff`, `RecordShape.readsFrom_fixSource` and
+`RecordShape.ReadsFrom.comp`; through it
 `CaseTyped.ConstraintCompiler`, for the fixtures' statements and data, and
 `CaseTyped.NegativeGuardProofs`, for #520's lemmas (`Fixtures.guardAdmitted_c2_iff`,
 `guardAdmitted_reserveCylinders_iff`, `Fixtures.isValue_c2Field_iff`,
@@ -92,6 +153,167 @@ compiler. No calibration module is imported, and no module imports this one.
 namespace TranscendentalSyntax.MLL.CaseTyped
 
 open SourceStellar
+
+/-! ## A corollary: a permutation of a field's allowed values, on the classes of members
+
+The review of #530, item 7: "A finite allowed-range permutation gives a bijection on admitted
+classes; bundle that as a corollary if needed." It is a corollary of
+`constraintCompiler_permuteValues` and of the classification, stated with an explicit notion of
+correspondence between the `≃_c`-classes of two guarded behaviours, and it is the one statement
+on encoding independence that this follow-up adds. -/
+
+/-- **A relabelling of records gives a bijection between the `≃_c`-classes of two guarded
+behaviours** (calibration; ledger G1.rel; the review of #530, item 7, "a bijection on admitted
+classes"): for two systems on one shape, at two sites, and a map `p` of records,
+- the closed point of a record is a member of the first behaviour iff the closed point of its
+  image is a member of the second;
+- every member of the first is `≃_c` to the closed point of a record whose image's closed point
+  is a member of the second: the correspondence is defined on every class;
+- every member of the second is `≃_c` to the closed point of the image of a record whose closed
+  point is a member of the first: it reaches every class;
+- and two closed points that are members of the first are `≃_c` iff their images' closed points
+  are: it is well defined on the classes, and injective.
+
+*The equality* is `≃_c`, on both sides: the classes of members correspond one to one. No raw
+constellation of one behaviour is compared with one of the other, and nothing is said of the
+cylinders. -/
+def RecordShape.ClassesCorrespond (S : RecordShape) (cs cs' : List LocalConstraint)
+    (p : (Nat → Nat) → Nat → Nat) (o o' : StableSite) : Prop :=
+  (∀ a : Nat → Nat,
+    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
+      guardedBehaviour S.sort o' (S.guards cs') (point o' (S.value (p a)))) ∧
+  (∀ Φ, guardedBehaviour S.sort o (S.guards cs) Φ →
+    ∃ a : Nat → Nat, EquivC (Location.single o S.sort) Φ (point o (S.value a)) ∧
+      guardedBehaviour S.sort o' (S.guards cs') (point o' (S.value (p a)))) ∧
+  (∀ Ψ, guardedBehaviour S.sort o' (S.guards cs') Ψ →
+    ∃ a : Nat → Nat, EquivC (Location.single o' S.sort) Ψ (point o' (S.value (p a))) ∧
+      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a))) ∧
+  ∀ a b : Nat → Nat,
+    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) →
+    guardedBehaviour S.sort o (S.guards cs) (point o (S.value b)) →
+      (EquivC (Location.single o S.sort) (point o (S.value a)) (point o (S.value b)) ↔
+        EquivC (Location.single o' S.sort) (point o' (S.value (p a)))
+          (point o' (S.value (p b))))
+
+/-- **The closed point of a record is a member iff the record's value is admitted** (calibration;
+ledger G1.rel): #520's `guardedBehaviour_closedPoint_iff` at a compiled family, whose guards are
+well-sorted, and a record's value, which is a value of the sort. -/
+theorem constraintCompiler_closedPoint_iff_admitted (S : RecordShape) (cs : List LocalConstraint)
+    (o : StableSite) (a : Nat → Nat) :
+    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
+      GuardAdmitted S.sort (S.guards cs) (S.value a) :=
+  (guardedBehaviour_closedPoint_iff (S.wellSorted_guards cs) (S.isValue_value a)).trans
+    ⟨fun h => ⟨S.isValue_value a, h⟩, fun h => h.2⟩
+
+/-- **A permutation of a field's allowed values gives a bijection on the classes of members**
+(calibration; ledger G1.rel, given S0.* and L.encoding; the review of #530, item 7: "A finite
+allowed-range permutation gives a bijection on admitted classes; bundle that as a corollary if
+needed"): let `π` be injective, keep the allowed values of the field `i`, and reach each of them.
+Then, for a system of well-scoped constraints, at any two sites, the `≃_c`-classes of the members
+of its guarded behaviour and those of the system with `π` applied to that field's values
+correspond one to one, by `π` at the coordinate `i` of the records
+(`RecordShape.ClassesCorrespond`).
+
+*The equality* is `≃_c`-classes. The closed points correspond by
+`constraintCompiler_permuteValues` and #520's `guardedBehaviour_closedPoint_iff`; every member of
+either behaviour is `≃_c` to a satisfying record's closed point, by the classification at each
+system, and a satisfying record of the permuted system is the image of one, `π` reaching every
+allowed value; and two satisfying values' closed points are `≃_c` iff the values are equal, which
+`π` keeps and reflects, being injective. That `π` reaches every allowed value follows from the
+other two hypotheses, the range being finite; it is asked here, not derived.
+
+This is independence of the order in which a field's allowed values are listed, on the classes of
+members, as `constraintCompiler_permuteValues` is on the admitted values; the reserved leaf stays
+last, and nothing else of the encoding is concerned. It uses `Classical.choice`, through #520's
+theorems. -/
+theorem constraintCompiler_permuteValues_classes (S : RecordShape) (cs : List LocalConstraint)
+    (i : Nat) (π : Nat → Nat) (hinj : ∀ x y, π x = π y → x = y)
+    (hrange : ∀ x, π x < S.size i ↔ x < S.size i)
+    (hsurj : ∀ y, y < S.size i → ∃ x, π x = y) (hcs : ∀ c ∈ cs, c.WellScoped S)
+    (o o' : StableSite) :
+    S.ClassesCorrespond cs (cs.map (LocalConstraint.permuteValues i π))
+      (fun a j => if j = i then π (a j) else a j) o o' := by
+  have hcs' : ∀ c ∈ cs.map (LocalConstraint.permuteValues i π), c.WellScoped S := fun c hc => by
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+    exact hcs d hd
+  have hperm := constraintCompiler_permuteValues_holds S cs i π hinj hrange hcs
+  have hadm := constraintCompiler_admitted_iff_holds S cs hcs
+  have hadm' := constraintCompiler_admitted_iff_holds S _ hcs'
+  have hclass := constraintCompiler_classification_holds S cs hcs o
+  have hclass' := constraintCompiler_classification_holds S _ hcs' o'
+  have hpoint : ∀ a : Nat → Nat,
+      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
+        guardedBehaviour S.sort o' (S.guards (cs.map (LocalConstraint.permuteValues i π)))
+          (point o' (S.value fun j => if j = i then π (a j) else a j)) := fun a =>
+    (constraintCompiler_closedPoint_iff_admitted S cs o a).trans
+      ((hperm a).symm.trans (constraintCompiler_closedPoint_iff_admitted S _ o' _).symm)
+  have hallowed : ∀ {a : Nat → Nat},
+      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) →
+        ∀ j, j < S.arity → a j < S.size j := fun {a} h =>
+    ((hadm.2 a).mp ((hadm.1 _).mp
+      ((constraintCompiler_closedPoint_iff_admitted S cs o a).mp h))).1
+  refine ⟨hpoint, fun Φ hΦ => ?_, fun Ψ hΨ => ?_, fun a b ha hb => ?_⟩
+  · obtain ⟨v, ⟨a, rfl, ha, hholds⟩, hE⟩ := hclass.2.1 Φ hΦ
+    exact ⟨a, hE, (hpoint a).mp (hclass.1 _ ⟨a, rfl, ha, hholds⟩)⟩
+  · obtain ⟨v, ⟨b, rfl, hb, hholds⟩, hE⟩ := hclass'.2.1 Ψ hΨ
+    have hmem : guardedBehaviour S.sort o' (S.guards (cs.map (LocalConstraint.permuteValues i π)))
+        (point o' (S.value b)) := hclass'.1 _ ⟨b, rfl, hb, hholds⟩
+    by_cases hi : i < S.arity
+    · obtain ⟨x, hx⟩ := hsurj (b i) (hb i hi)
+      have hfun : (fun j => if j = i then π ((fun j => if j = i then x else b j) j)
+          else (fun j => if j = i then x else b j) j) = b := funext fun j => by
+        show (if j = i then π (if j = i then x else b j) else if j = i then x else b j) = b j
+        by_cases hj : j = i
+        · rw [ite_eq_left hj, ite_eq_left hj, hx, hj]
+        · rw [ite_eq_right hj, ite_eq_right hj]
+      refine ⟨fun j => if j = i then x else b j, ?_, ?_⟩
+      · show EquivC (Location.single o' S.sort) Ψ (point o' (S.value fun j =>
+          if j = i then π ((fun j => if j = i then x else b j) j)
+          else (fun j => if j = i then x else b j) j))
+        rw [hfun]
+        exact hE
+      · refine (hpoint _).mpr ?_
+        rw [hfun]
+        exact hmem
+    · have hval : S.value (fun j => if j = i then π (b j) else b j) = S.value b :=
+        (S.value_eq_iff _ b).mpr fun j hj => by
+          show min (if j = i then π (b j) else b j) (S.size j) = min (b j) (S.size j)
+          rw [ite_eq_right fun hji : j = i => hi (hji ▸ hj)]
+      refine ⟨b, ?_, ?_⟩
+      · show EquivC (Location.single o' S.sort) Ψ
+          (point o' (S.value fun j => if j = i then π (b j) else b j))
+        rw [hval]
+        exact hE
+      · refine (hpoint b).mpr ?_
+        rw [hval]
+        exact hmem
+  · have hb' := hallowed hb
+    have hsa : S.Satisfies cs (S.value a) :=
+      (hadm.1 _).mp ((constraintCompiler_closedPoint_iff_admitted S cs o a).mp ha)
+    have hsb : S.Satisfies cs (S.value b) :=
+      (hadm.1 _).mp ((constraintCompiler_closedPoint_iff_admitted S cs o b).mp hb)
+    have hsa' := (hadm'.1 _).mp
+      ((constraintCompiler_closedPoint_iff_admitted S _ o' _).mp ((hpoint a).mp ha))
+    have hsb' := (hadm'.1 _).mp
+      ((constraintCompiler_closedPoint_iff_admitted S _ o' _).mp ((hpoint b).mp hb))
+    have hpb : ∀ j, j < S.arity → (fun j => if j = i then π (b j) else b j) j < S.size j :=
+      ((hadm'.2 _).mp hsb').1
+    refine (hclass.2.2.1 _ _ hsa hsb).trans (Iff.trans ?_ (hclass'.2.2.1 _ _ hsa' hsb').symm)
+    constructor
+    · intro h
+      refine (S.value_eq_iff _ _).mpr fun j hj => ?_
+      show min (if j = i then π (a j) else a j) (S.size j) =
+        min (if j = i then π (b j) else b j) (S.size j)
+      rw [S.eq_of_value_eq h hb' hj]
+    · intro h
+      refine (S.value_eq_iff _ _).mpr fun j hj => ?_
+      have hj' : (if j = i then π (a j) else a j) = if j = i then π (b j) else b j :=
+        S.eq_of_value_eq h hpb hj
+      by_cases hji : j = i
+      · rw [ite_eq_left hji, ite_eq_left hji] at hj'
+        rw [hinj _ _ hj']
+      · rw [ite_eq_right hji, ite_eq_right hji] at hj'
+        rw [hj']
 
 namespace Fixtures
 
@@ -353,6 +575,409 @@ G1.rel, given S0.* and L.encoding; the review of #530, item 3): `fixtureCheckedR
 validation, the two errors and the unchecked family are computations: *equalities of lists*, and
 of errors under `Except.error`. No axiom of choice. -/
 theorem fixtureCheckedRejects_holds : fixtureCheckedRejects := ⟨rfl, rfl, rfl, rfl⟩
+
+/-! ## Regressions (the review of #530, items 7 and 9)
+
+"Additional nonblocking regressions: duplicate allowed rows, too-short/too-long rows and
+out-of-range entries, mixed coordinate/constant composition, pullback with strictly smaller source
+range and a nontrivial value permutation" (item 9). Each fixture is stated here, as a `Prop`, and
+proved here, and says which equality it proves. -/
+
+/-- **`x = 0`, its row listed twice** (calibration; ledger L.encoding; the review of #530,
+item 9, "duplicate allowed rows"). -/
+def zeroTwice : LocalConstraint := ⟨[0], [[0], [0]]⟩
+
+/-- **A duplicated allowed row** (calibration; ledger G1.rel, given S0.* and L.encoding; the
+review of #530, item 9, "duplicate allowed rows"; item 5, "For the simpler
+product-minus-listed-length formula the Nodup/subset hypotheses are essential"): on the one field
+`D`, the constraint that lists the row `0` twice
+- is its own aliased form: aliasing does not remove a repeated row, *an equality of
+  constraints*;
+- compiles to the family of the constraint that lists it once, *as lists*;
+- holds of *the same records*, and admits *the same values*, the one value `0`;
+- and lists its rows with a repetition, so the listed size formula fails: the forbidden
+  assignments and the listed rows are `1 + 2`, not the `2` assignments. So
+  `constraintCompiler_size_listed` needs its hypothesis that the relation has no repetition. -/
+def fixtureDuplicateRows : Prop :=
+  zeroTwice.alias = zeroTwice ∧
+  c2FibreRecord.compile [zeroTwice] = c2FibreRecord.compile [zeroOnly] ∧
+  (∀ a : Nat → Nat, zeroTwice.Holds a ↔ zeroOnly.Holds a) ∧
+  (∀ v, GuardAdmitted c2Field (c2FibreRecord.guards [zeroTwice]) v ↔ v = c2Zero) ∧
+  ¬ zeroTwice.allowed.Nodup ∧
+  (c2FibreRecord.forbidden zeroTwice).length + zeroTwice.allowed.length ≠
+    (zeroTwice.scope.map c2FibreRecord.size).foldr (· * ·) 1
+
+/-- **A duplicated allowed row, proved** (calibration; ledger G1.rel, given S0.* and L.encoding):
+`fixtureDuplicateRows`. The two equalities are computations; the records are compared row by
+row; the admitted values are those of `fixtureCheckedAccepts`, the compiled guards being the
+same; and the last two clauses are decided. No axiom of choice. -/
+theorem fixtureDuplicateRows_holds : fixtureDuplicateRows := by
+  refine ⟨rfl, rfl, fun a => ?_, fixtureCheckedAccepts_holds.2.2.2.2.2.2, by decide, by decide⟩
+  show [a 0] ∈ [[0], [0]] ↔ [a 0] ∈ [[0]]
+  constructor
+  · intro h
+    rcases List.mem_cons.mp h with h | h
+    · exact List.mem_singleton.mpr h
+    · exact h
+  · intro h
+    exact List.mem_cons_of_mem _ h
+
+/-- **`(x, z) = (0, 1)` on two fields** (calibration; ledger L.encoding): the one allowed pair. -/
+def pairZeroOne : LocalConstraint := ⟨[0, 1], [[0, 1]]⟩
+
+/-- **The same, with rows of the wrong length** (calibration; ledger L.encoding; the review of
+#530, item 9, "too-short/too-long rows"): beside the pair `(0, 1)`, a row with one value, a row
+with three and the empty row. -/
+def pairZeroOneRagged : LocalConstraint := ⟨[0, 1], [[0], [0, 1], [0, 1, 1], []]⟩
+
+/-- **Rows too short and too long** (calibration; ledger G1.rel, given S0.* and L.encoding; the
+review of #530, item 9, "too-short/too-long rows"; item 2, "simultaneously rejects wrong tuple
+lengths"): on the two fields `D × D`, the constraint with three rows of the wrong length beside
+the pair `(0, 1)`
+- has the aliased form of the constraint with the one pair, which is its own: aliasing drops the
+  rows of the wrong length, *an equality of constraints*;
+- compiles to the same family, *as lists*: the two reserve cylinders and the three forbidden
+  pairs;
+- holds of *the same records*;
+- is pulled back along the identity map of records to the constraint with the one pair, *an
+  equality of constraints*, and so not to itself: `pull` along the identity does change a
+  constraint with a row of the wrong length (`constraintCompiler_recordMaps_identity`). The
+  smallest case is the row `(0, 0)` on one slot. -/
+def fixtureRowLengths : Prop :=
+  pairZeroOneRagged.alias = pairZeroOne ∧
+  pairZeroOne.alias = pairZeroOne ∧
+  c2PairRecord.compile [pairZeroOneRagged] = c2PairRecord.compile [pairZeroOne] ∧
+  c2PairRecord.compile [pairZeroOne] =
+    [.prod (.fixed c2Field c2Reserve) (.wild c2Field),
+      .prod (.wild c2Field) (.fixed c2Field c2Reserve),
+      .prod (.fixed c2Field c2Zero) (.fixed c2Field c2Zero),
+      .prod (.fixed c2Field c2One) (.fixed c2Field c2Zero),
+      .prod (.fixed c2Field c2One) (.fixed c2Field c2One)] ∧
+  (∀ a : Nat → Nat, pairZeroOneRagged.Holds a ↔ pairZeroOne.Holds a) ∧
+  pairZeroOneRagged.pull FieldSource.coord = pairZeroOne ∧
+  pairZeroOneRagged.pull FieldSource.coord ≠ pairZeroOneRagged ∧
+  (⟨[0], [[0, 0]]⟩ : LocalConstraint).pull FieldSource.coord = ⟨[0], []⟩
+
+/-- **Rows too short and too long, proved** (calibration; ledger G1.rel, given S0.* and
+L.encoding): `fixtureRowLengths`. The equalities are computations; the records are those of the
+aliased forms (`LocalConstraint.alias_holds_iff`), which are equal; and the pulled-back constraint
+has one row where the constraint has four. No axiom of choice. -/
+theorem fixtureRowLengths_holds : fixtureRowLengths :=
+  ⟨rfl, rfl, rfl, rfl,
+    fun a => (pairZeroOneRagged.alias_holds_iff a).symm.trans (pairZeroOne.alias_holds_iff a),
+    rfl,
+    fun h => absurd (congrArg (fun c : LocalConstraint => c.allowed.length) h) (by decide),
+    rfl⟩
+
+/-- **`x = 0`, with two entries that are no allowed value** (calibration; ledger L.encoding; the
+review of #530, item 9, "out-of-range entries"): beside `0`, the index `2`, which is the reserved
+leaf of a field with two allowed values, and `7`, beyond it. -/
+def zeroOrBeyond : LocalConstraint := ⟨[0], [[0], [2], [7]]⟩
+
+/-- **Out-of-range entries** (calibration; ledger G1.rel, given S0.* and L.encoding; the review of
+#530, item 9, "out-of-range entries"; item 5, "the Nodup/subset hypotheses are essential"): on the
+one field `D`, the constraint that lists `0`, `2` and `7`
+- is its own aliased form: aliasing does not read the fields' sizes, *an equality of
+  constraints*;
+- compiles to the family of the constraint that lists `0` alone, *as lists*;
+- holds of *the same records with an allowed value*, though not of the same records: it holds of
+  the record `2`, whose value is the reserved leaf;
+- admits *the same values*, the one value `0`;
+- and lists rows that are no assignment of allowed values, without repetition, so the listed size
+  formula fails: `1 + 3`, not `2`. So `constraintCompiler_size_listed` needs its hypothesis that
+  the relation lies within the assignments. -/
+def fixtureOutOfRange : Prop :=
+  zeroOrBeyond.alias = zeroOrBeyond ∧
+  c2FibreRecord.compile [zeroOrBeyond] = c2FibreRecord.compile [zeroOnly] ∧
+  (∀ a : Nat → Nat, a 0 < 2 → (zeroOrBeyond.Holds a ↔ zeroOnly.Holds a)) ∧
+  zeroOrBeyond.Holds (fun _ => 2) ∧ ¬ zeroOnly.Holds (fun _ => 2) ∧
+  (∀ v, GuardAdmitted c2Field (c2FibreRecord.guards [zeroOrBeyond]) v ↔ v = c2Zero) ∧
+  zeroOrBeyond.allowed.Nodup ∧
+  ¬ (∀ t ∈ zeroOrBeyond.allowed, t ∈ c2FibreRecord.assignments zeroOrBeyond.scope) ∧
+  (c2FibreRecord.forbidden zeroOrBeyond).length + zeroOrBeyond.allowed.length ≠
+    (zeroOrBeyond.scope.map c2FibreRecord.size).foldr (· * ·) 1
+
+/-- **Out-of-range entries, proved** (calibration; ledger G1.rel, given S0.* and L.encoding):
+`fixtureOutOfRange`. The two equalities are computations; the records are compared row by row;
+the admitted values are those of `fixtureCheckedAccepts`, the compiled guards being the same; and
+the other clauses are decided. No axiom of choice. -/
+theorem fixtureOutOfRange_holds : fixtureOutOfRange := by
+  refine ⟨rfl, rfl, fun a ha => ?_, (by decide : [2] ∈ [[0], [2], [7]]),
+    (by decide : [2] ∉ [[0]]), fixtureCheckedAccepts_holds.2.2.2.2.2.2, by decide,
+    fun h => absurd (h [2] (by decide)) (by decide), by decide⟩
+  show [a 0] ∈ [[0], [2], [7]] ↔ [a 0] ∈ [[0]]
+  constructor
+  · intro h
+    rcases List.mem_cons.mp h with h | h
+    · exact List.mem_singleton.mpr h
+    rcases List.mem_cons.mp h with h | h
+    · exact absurd ((List.cons.inj h).1 ▸ ha) (by decide)
+    · exact absurd ((List.cons.inj (List.mem_singleton.mp h)).1 ▸ ha) (by decide)
+  · intro h
+    exact List.mem_cons.mpr (.inl (List.mem_singleton.mp h))
+
+/-- **`(x, z) = (w, 0)`** (calibration; ledger L.encoding; the review of #530, item 9, "mixed
+coordinate/constant composition"): the map of records from `(w)` to `(x, z)` whose `x` reads `w`
+and whose `z` is the constant `0`. -/
+def pairWithZero : Nat → FieldSource := fun j => if j = 0 then .coord 0 else .const 0
+
+/-- **`a = z`** (calibration; ledger L.encoding): on the coordinates `a` and `z` of the C2 shape,
+the two equal pairs. -/
+def aEqualsZ : LocalConstraint := ⟨[1, 2], [[0, 0], [1, 1]]⟩
+
+/-- **A composition of maps that mixes coordinates and constants** (calibration; ledger G1.rel,
+given S0.* and L.encoding; the review of #530, item 9, "mixed coordinate/constant composition";
+#58 record 7342327667, H8-15c, l. 31, "strict composition of restrictions on record values"): the
+map `(e, a, z) = (1, x, z)` from `(x, z)`, which is `fixSource 0 1`, composed with
+`(x, z) = (w, 0)` from `(w)`.
+- Both are maps of records, and so is their composite, from `(w)` to `(e, a, z)`
+  (`RecordShape.ReadsFrom.comp`).
+- The composite is `(e, a, z) = (1, w, 0)`: a constant kept, a coordinate read through a
+  coordinate, and a coordinate read through a constant.
+- Along the first map `e·a = 0` is pulled back to `x = 0`, and `a = z` to `x = z`.
+- Each of the two constraints, pulled back along the first map and then the second, is the
+  constraint pulled back along the composite, `w = 0`: *equalities of constraints*.
+- The pulled-back system compiles to `[(j), (1), (1)]`, *as lists*: one cylinder for each
+  constraint, the same one, nothing being deduplicated.
+- *The same admitted values*: the value of `(w)` is admitted by the pulled-back system iff `w` is
+  an allowed value and the value of `(1, w, 0)` is admitted by the system, which is `w = 0`. -/
+def fixtureMixedComposition : Prop :=
+  c2Record.ReadsFrom c2PairRecord (fixSource 0 1) ∧
+  c2PairRecord.ReadsFrom c2FibreRecord pairWithZero ∧
+  c2Record.ReadsFrom c2FibreRecord (composeSources (fixSource 0 1) pairWithZero) ∧
+  composeSources (fixSource 0 1) pairWithZero 0 = .const 1 ∧
+  composeSources (fixSource 0 1) pairWithZero 1 = .coord 0 ∧
+  composeSources (fixSource 0 1) pairWithZero 2 = .const 0 ∧
+  c2Constraint.pull (fixSource 0 1) = ⟨[0], [[0]]⟩ ∧
+  aEqualsZ.pull (fixSource 0 1) = ⟨[0, 1], [[0, 0], [1, 1]]⟩ ∧
+  (∀ c ∈ [c2Constraint, aEqualsZ],
+    (c.pull (fixSource 0 1)).pull pairWithZero =
+        c.pull (composeSources (fixSource 0 1) pairWithZero) ∧
+      c.pull (composeSources (fixSource 0 1) pairWithZero) = ⟨[0], [[0]]⟩) ∧
+  c2FibreRecord.compile ([c2Constraint, aEqualsZ].map
+      (LocalConstraint.pull (composeSources (fixSource 0 1) pairWithZero))) =
+    [c2FibreReserve, .fixed c2Field c2One, .fixed c2Field c2One] ∧
+  ∀ w : Nat,
+    (GuardAdmitted c2Field (c2FibreRecord.guards ([c2Constraint, aEqualsZ].map
+        (LocalConstraint.pull (composeSources (fixSource 0 1) pairWithZero))))
+        (c2FibreRecord.value fun _ => w) ↔
+      w < 2 ∧ GuardAdmitted c2Ambient (c2Record.guards [c2Constraint, aEqualsZ])
+        (c2Record.value fun i => [1, w, 0].getD i 0)) ∧
+    (GuardAdmitted c2Ambient (c2Record.guards [c2Constraint, aEqualsZ])
+        (c2Record.value fun i => [1, w, 0].getD i 0) ↔ w = 0)
+
+/-- **A composition of maps that mixes coordinates and constants, proved** (calibration; ledger
+G1.rel, given S0.* and L.encoding): `fixtureMixedComposition`. The first map is a map of records
+by `RecordShape.readsFrom_fixSource`, the second by cases, and the composite by
+`RecordShape.ReadsFrom.comp`. What the composite reads, the pulled-back constraints and the
+compiled family are computations. The admitted values are `constraintCompiler_substitution` along
+the composite, the record `(w)` read through it being `(1, w, 0)` by computation; and exact
+admission on the C2 shape, where `(1, w)` is one of the three listed pairs iff `w = 0`. The
+well-scopedness is read off the validation. No axiom of choice. -/
+theorem fixtureMixedComposition_holds : fixtureMixedComposition := by
+  have hρ : c2Record.ReadsFrom c2PairRecord (fixSource 0 1) :=
+    RecordShape.readsFrom_fixSource (by decide) (by decide) rfl
+  have hρ' : c2PairRecord.ReadsFrom c2FibreRecord pairWithZero := fun j hj => by
+    have hj' : j < 2 := hj
+    match j, hj' with
+    | 0, _ =>
+        show 0 < c2FibreRecord.arity ∧ c2FibreRecord.size 0 ≤ c2PairRecord.size 0
+        exact ⟨by decide, Nat.le_refl _⟩
+    | 1, _ =>
+        show 0 < c2PairRecord.size 1
+        decide
+  have hcomp := hρ.comp hρ'
+  have hds : ∀ d ∈ [c2Constraint, aEqualsZ], d.WellScoped c2Record :=
+    (constraintCompiler_validate_iff_holds c2Record [c2Constraint, aEqualsZ]).mp rfl
+  have hsub := (constraintCompiler_substitution_holds c2FibreRecord c2Record _
+    [c2Constraint, aEqualsZ] hcomp hds).2
+  have hT := constraintCompiler_admitted_iff_holds c2Record [c2Constraint, aEqualsZ] hds
+  refine ⟨hρ, hρ', hcomp, rfl, rfl, rfl, rfl, rfl, fun c hc => ?_, rfl, fun w => ⟨?_, ?_⟩⟩
+  · rcases List.mem_cons.mp hc with rfl | hc
+    · exact ⟨rfl, rfl⟩
+    · rw [List.mem_singleton.mp hc]
+      exact ⟨rfl, rfl⟩
+  · refine (hsub fun _ => w).trans (and_congr ⟨fun h => h 0 (by decide), fun h j hj => ?_⟩ Iff.rfl)
+    rw [Nat.lt_one_iff.mp hj]
+    exact h
+  · refine ((hT.1 _).trans (hT.2 _)).trans ⟨?_, ?_⟩
+    · rintro ⟨-, hholds⟩
+      have h : [1, w] ∈ [[0, 0], [0, 1], [1, 0]] := hholds c2Constraint List.mem_cons_self
+      rcases List.mem_cons.mp h with h | h
+      · exact absurd (List.cons.inj h).1 (by decide)
+      rcases List.mem_cons.mp h with h | h
+      · exact absurd (List.cons.inj h).1 (by decide)
+      · exact (List.cons.inj (List.cons.inj (List.mem_singleton.mp h)).2).1
+    · rintro rfl
+      refine ⟨fun j hj => ?_, fun c hc => ?_⟩
+      · have hj' : j < 3 := hj
+        match j, hj' with
+        | 0, _ => exact (by decide : 1 < 2)
+        | 1, _ => exact (by decide : 0 < 2)
+        | 2, _ => exact (by decide : 0 < 2)
+      · rcases List.mem_cons.mp hc with rfl | hc
+        · exact (by decide : [1, 0] ∈ [[0, 0], [0, 1], [1, 0]])
+        · rw [List.mem_singleton.mp hc]
+          exact (by decide : [0, 0] ∈ [[0, 0], [1, 1]])
+
+/-- **One field with three allowed values** (calibration; ledger S0.sorts; the review of #530,
+item 9, "pullback with strictly smaller source range"): the comb `1 + (1 + (1 + 1))`, whose
+leaves are `0`, `1`, `2` and the reserved one. -/
+def threeValueRecord : RecordShape := .fields (.comb 3)
+
+/-- **`x ≠ 0` on a field with three allowed values** (calibration; ledger L.encoding): the rows
+`1` and `2`. -/
+def notZero : LocalConstraint := ⟨[0], [[1], [2]]⟩
+
+/-- **A pullback whose source has a strictly smaller range than its target's field** (calibration;
+ledger G1.rel, given S0.* and L.encoding; the review of #530, item 9, "pullback with strictly
+smaller source range"; item 6, "ReadsFrom supplies precisely the index/range compatibility
+required for allowed records in the preimage theorem"): from the field `D`, with two allowed
+values, to the field with three, along the identity map of the coordinates.
+- It is a map of records, the source's field having strictly fewer allowed values; the identity
+  is no map of records the other way.
+- The constraint `x ≠ 0` is pulled back to itself, *an equality of constraints*: its rows have
+  the scope's length.
+- On the target it compiles to `[(reserved), (0)]`, and on the source to `[(j), (0)]`, *as
+  lists*: the row `2` forbids nothing on the source, where `2` is no allowed value.
+- The target admits the records `1` and `2`, and the source the record `1` alone: *the admitted
+  values* of the source are the preimage, among the records with an allowed value. The record `2`
+  is admitted on the target; on the source its value is the reserved leaf. -/
+def fixtureSmallerRange : Prop :=
+  threeValueRecord.ReadsFrom c2FibreRecord FieldSource.coord ∧
+  c2FibreRecord.size 0 < threeValueRecord.size 0 ∧
+  ¬ c2FibreRecord.ReadsFrom threeValueRecord FieldSource.coord ∧
+  notZero.pull FieldSource.coord = notZero ∧
+  threeValueRecord.compile [notZero] =
+    [.fixed (combSort 3) (combReserved 3), .fixed (combSort 3) (combLeaf 3 0)] ∧
+  c2FibreRecord.compile [notZero.pull FieldSource.coord] =
+    [c2FibreReserve, .fixed c2Field c2Zero] ∧
+  (∀ w : Nat, GuardAdmitted (combSort 3) (threeValueRecord.guards [notZero])
+    (threeValueRecord.value fun _ => w) ↔ w = 1 ∨ w = 2) ∧
+  ∀ w : Nat, GuardAdmitted c2Field (c2FibreRecord.guards [notZero.pull FieldSource.coord])
+    (c2FibreRecord.value fun _ => w) ↔ w = 1
+
+/-- **A pullback whose source has a strictly smaller range, proved** (calibration; ledger G1.rel,
+given S0.* and L.encoding): `fixtureSmallerRange`. The sizes and the equalities are computations.
+The admitted values are exact admission at each shape (`constraintCompiler_admitted_iff`), the
+well-scopedness being read off the validation: a record `(w)` is admitted iff `w` is an allowed
+value of the shape and `w` is listed. No axiom of choice. -/
+theorem fixtureSmallerRange_holds : fixtureSmallerRange := by
+  have hT := constraintCompiler_admitted_iff_holds threeValueRecord [notZero]
+    ((constraintCompiler_validate_iff_holds threeValueRecord [notZero]).mp rfl)
+  have hS := constraintCompiler_admitted_iff_holds c2FibreRecord [notZero.pull FieldSource.coord]
+    ((constraintCompiler_validate_iff_holds c2FibreRecord _).mp rfl)
+  refine ⟨fun j hj => ?_, by decide, fun h => absurd (h 0 (by decide)).2 (by decide), rfl, rfl,
+    rfl, fun w => ?_, fun w => ?_⟩
+  · rw [Nat.lt_one_iff.mp hj]
+    show 0 < c2FibreRecord.arity ∧ c2FibreRecord.size 0 ≤ threeValueRecord.size 0
+    exact ⟨by decide, by decide⟩
+  · refine ((hT.1 _).trans (hT.2 _)).trans ⟨?_, ?_⟩
+    · rintro ⟨-, hholds⟩
+      have h : [w] ∈ [[1], [2]] := hholds notZero (List.mem_singleton.mpr rfl)
+      rcases List.mem_cons.mp h with h | h
+      · exact .inl (List.cons.inj h).1
+      · exact .inr (List.cons.inj (List.mem_singleton.mp h)).1
+    · intro hw
+      refine ⟨fun j hj => ?_, fun c hc => ?_⟩
+      · rw [Nat.lt_one_iff.mp hj]
+        rcases hw with rfl | rfl
+        · exact (by decide : 1 < 3)
+        · exact (by decide : 2 < 3)
+      · rw [List.mem_singleton.mp hc]
+        rcases hw with rfl | rfl
+        · exact (by decide : [1] ∈ [[1], [2]])
+        · exact (by decide : [2] ∈ [[1], [2]])
+  · refine ((hS.1 _).trans (hS.2 _)).trans ⟨?_, ?_⟩
+    · rintro ⟨hallowed, hholds⟩
+      have hw : w < 2 := hallowed 0 (by decide)
+      have h : [w] ∈ [[1], [2]] := hholds _ (List.mem_singleton.mpr rfl)
+      rcases List.mem_cons.mp h with h | h
+      · exact (List.cons.inj h).1
+      · exact absurd ((List.cons.inj (List.mem_singleton.mp h)).1 ▸ hw) (by decide)
+    · rintro rfl
+      refine ⟨fun j hj => ?_, fun c hc => ?_⟩
+      · rw [Nat.lt_one_iff.mp hj]
+        exact (by decide : 1 < 2)
+      · rw [List.mem_singleton.mp hc]
+        exact (by decide : [1] ∈ [[1], [2]])
+
+/-- **The swap of `0` and `1`** (calibration; ledger L.encoding; the review of #530, item 9, "a
+nontrivial value permutation"): the permutation of a field's two allowed values that is not the
+identity, extended by the identity beyond them. -/
+def swapBits : Nat → Nat := fun x => if x = 0 then 1 else if x = 1 then 0 else x
+
+/-- **The swap is its own inverse** (calibration; ledger L.encoding). -/
+theorem swapBits_swapBits (x : Nat) : swapBits (swapBits x) = x := by
+  show (if (if x = 0 then 1 else if x = 1 then 0 else x) = 0 then 1
+    else if (if x = 0 then 1 else if x = 1 then 0 else x) = 1 then 0
+    else if x = 0 then 1 else if x = 1 then 0 else x) = x
+  by_cases h0 : x = 0
+  · rw [h0]
+    rfl
+  · by_cases h1 : x = 1
+    · rw [h1]
+      rfl
+    · rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h0, ite_eq_right h1]
+
+/-- **A value permutation that is not the identity, with its bijection on classes** (calibration;
+ledger G1.rel, given S0.* and L.encoding; the review of #530, item 9, "a nontrivial value
+permutation"; item 7, "A finite allowed-range permutation gives a bijection on admitted classes"):
+the swap of the two allowed values of `e`, in the C2 system `e·a = 0`.
+- The swap is injective, keeps the allowed values and reaches both, and it is not the identity.
+- The permuted constraint lists `(1, 0)`, `(1, 1)` and `(0, 0)`, *an equality of constraints*:
+  it is `(1 − e)·a = 0`.
+- Its compiled family is the three reserve cylinders and `(0, 1, x)`, *as lists*, where the C2
+  family has `(1, 1, x)`.
+- *The same admitted values, along the swap*: the value of `(swap e, a, z)` is admitted by the
+  permuted family iff the value of `(e, a, z)` is admitted by the C2 family.
+- *A bijection on `≃_c`-classes*: at any two sites, the classes of the members of the two guarded
+  behaviours correspond one to one, by the swap at the coordinate `e`
+  (`RecordShape.ClassesCorrespond`).
+
+The two families are different lists, and no raw member of one behaviour is compared with one of
+the other. -/
+def fixturePermuteValues : Prop :=
+  (∀ x y, swapBits x = swapBits y → x = y) ∧
+  (∀ x, swapBits x < 2 ↔ x < 2) ∧
+  (∀ y, y < 2 → ∃ x, swapBits x = y) ∧
+  swapBits 0 = 1 ∧ swapBits 1 = 0 ∧
+  c2Constraint.permuteValues 0 swapBits = ⟨[0, 1], [[1, 0], [1, 1], [0, 0]]⟩ ∧
+  c2Record.compile [c2Constraint.permuteValues 0 swapBits] =
+    [c2ReserveFirst, c2ReserveSecond, c2ReserveThird,
+      .prod (.fixed c2Field c2Zero) (.prod (.fixed c2Field c2One) (.wild c2Field))] ∧
+  (∀ e a z : Nat,
+    (GuardAdmitted c2Ambient (c2Record.guards [c2Constraint.permuteValues 0 swapBits])
+        (c2Record.value fun i => [swapBits e, a, z].getD i 0) ↔
+      GuardAdmitted c2Ambient c2Guards (c2Record.value fun i => [e, a, z].getD i 0))) ∧
+  ∀ o o' : StableSite,
+    c2Record.ClassesCorrespond [c2Constraint] [c2Constraint.permuteValues 0 swapBits]
+      (fun a j => if j = 0 then swapBits (a j) else a j) o o'
+
+/-- **A value permutation that is not the identity, with its bijection on classes, proved**
+(calibration; ledger G1.rel, given S0.* and L.encoding): `fixturePermuteValues`. The swap is its
+own inverse (`swapBits_swapBits`), hence injective and onto, and it keeps the allowed values by
+cases. The permuted constraint and its compiled family are computations. The admitted values are
+`constraintCompiler_permuteValues` at the record `(e, a, z)`, and the classes
+`constraintCompiler_permuteValues_classes`. It uses `Classical.choice`, through the latter. -/
+theorem fixturePermuteValues_holds : fixturePermuteValues := by
+  have hinj : ∀ x y, swapBits x = swapBits y → x = y := fun x y h => by
+    rw [← swapBits_swapBits x, h, swapBits_swapBits]
+  have hrange : ∀ x, swapBits x < 2 ↔ x < 2 := fun x => by
+    show (if x = 0 then 1 else if x = 1 then 0 else x) < 2 ↔ x < 2
+    by_cases h0 : x = 0
+    · rw [h0]
+      decide
+    · by_cases h1 : x = 1
+      · rw [h1]
+        decide
+      · rw [ite_eq_right h0, ite_eq_right h1]
+  have hsurj : ∀ y, y < 2 → ∃ x, swapBits x = y := fun y _ => ⟨swapBits y, swapBits_swapBits y⟩
+  refine ⟨hinj, hrange, hsurj, rfl, rfl, rfl, rfl, fun e a z => ?_, fun o o' => ?_⟩
+  · exact constraintCompiler_permuteValues_holds c2Record [c2Constraint] 0 swapBits hinj hrange
+      wellScoped_c2Constraint fun i => [e, a, z].getD i 0
+  · exact constraintCompiler_permuteValues_classes c2Record [c2Constraint] 0 swapBits hinj hrange
+      hsurj wellScoped_c2Constraint o o'
 
 end Fixtures
 

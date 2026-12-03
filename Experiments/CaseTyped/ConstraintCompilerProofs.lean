@@ -2096,8 +2096,8 @@ typed record maps later"): the identity map of records, `FieldSource.coord`,
 - and changes no compiled family, *as lists*.
 
 That `pull` along the identity changes no constraint at all is false: a row of the wrong length is
-dropped, `⟨[0], [[0, 0]]⟩` being pulled back to `⟨[0], []⟩`. The third and fourth clauses are what
-holds instead. No axiom of choice. -/
+dropped, `⟨[0], [[0, 0]]⟩` being pulled back to `⟨[0], []⟩` (`Fixtures.fixtureRowLengths`, in the
+calibration). The third and fourth clauses are what holds instead. No axiom of choice. -/
 theorem constraintCompiler_recordMaps_identity :
     (∀ S : RecordShape, S.ReadsFrom S FieldSource.coord) ∧
     (∀ a : Nat → Nat, readThrough FieldSource.coord a = a) ∧
