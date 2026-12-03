@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.Naturals.PMCutsTargets
+import Experiments.CaseTyped.Naturals.Conservativity
 import Experiments.CaseTyped.ArrowQuotientUniversal
 
 /-!
@@ -65,6 +66,16 @@ is a hypothesis of a definition of an existing module. Every name is in the name
    - `ClassCategory.terminalObject`: `1` is terminal in the category on the classes.
    - `ClassCategory.coproducts`: every representative out of `B + C` is cut by each injection, with
      no `HMGU`; and `B + C` is a coproduct in the category on the classes.
+- *After items 1 and 2, #558's no-retraction results in the bundle*, added after the review of
+  #558 (c7391521504, item 4: "Then lift the embedding/no-retraction and other categorical results
+  where their only HMGU dependency is composition"), and committed before their proofs:
+  - `ClassCategory.noRetraction`: #558's `PMCuts.generatedEmbeddingNoRetraction`, restated in the
+    bundle with no `HMGU`: no arrow from a sort with a base sort into a lifted generated type has
+    a retraction;
+  - `ClassCategory.notRetract`: #558's `PMCuts.generatedEmbeddingNotRetract`, restated likewise:
+    `N` is a retract of no lifted generated type, nor of an object isomorphic to one.
+  The original statements are unchanged; the embedding's transfer, whose composition on the
+  generated side takes `HMGU` too, is not restated, so the image's objects are named as the lifts.
 
 **The two existences, never mixed.**
 - *For every representative*: the owner's `arrowQuotientExecutionsAt`, and #555's `PairingsAt`.
@@ -164,14 +175,18 @@ enters); `ClassCategory.comparison` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N
 every sort signature); `ClassCategory.pairingClasses`, `ClassCategory.pairLaws`,
 `ClassCategory.products`, `ClassCategory.terminalObject` and `ClassCategory.coproducts` (G3.PM,
 given S0.*, S1.syntax, S1.wire and S3.N); `ClassCategory.productComparison` (G3.PM, given S0.*,
-S1.syntax, S1.wire, L.hMGU and S3.N). Supplied here: nothing.
+S1.syntax, S1.wire, L.hMGU and S3.N). Added after the review of #558, lean target until their
+proofs: `ClassCategory.noRetraction` and `ClassCategory.notRetract` (G3.PM, given S0.*, S1.wire and
+S3.N: no L.hMGU). Supplied here: nothing.
 
 **Imports.** `CaseTyped.Naturals.PMCutsTargets`, for #558's interface and composite
 (`PMCuts.ClassExecutionsAt`, `PMCuts.classComp`, `PMCuts.LinearGuards`), and through it the
 category at N (`CaseTyped.Naturals.Category`: `NatHom`, `NatHom.id`, `natCaseArrowCategory`, N's
-sort oracle, code and values) and the owner; `CaseTyped.ArrowQuotientUniversal`, for #555's
-statements and operations (`PairingClassesAt`, `PairingClosureAt`, `ProjectionsAt`,
-`InjectionsAt`, `pair`, `fst`, `snd`, `inl`, `inr`), and through it `PairingExecution`,
+sort oracle, code and values) and the owner, and N's `liftGenSort` and `sortNat`;
+`CaseTyped.Naturals.Conservativity`, for `unliftGenSort`, as #558's no-retraction statements read
+it; `CaseTyped.ArrowQuotientUniversal`, for #555's statements and operations (`PairingClassesAt`,
+`PairingClosureAt`, `ProjectionsAt`, `InjectionsAt`, `pair`, `fst`, `snd`, `inl`, `inr`), and
+through it `PairingExecution`,
 `IsJointRefinement`, `projArrow` and `injArrow`. No calibration module.
 -/
 
@@ -418,6 +433,55 @@ def coproducts : Prop :=
     ∀ B C : CaseSort natSignature.Base,
       (categoryOf hcl hl).IsCoprod (fun _ => True) (ArrowQuotientUniversal.inl hj B C)
         (ArrowQuotientUniversal.inr hj B C)
+
+/-! ## After items 1 and 2: #558's no-retraction results in the bundle, with no `HMGU`
+
+The review of #558 (c7391521504), item 4: "Then lift the embedding/no-retraction and other
+categorical results where their only HMGU dependency is composition." #558's two categorical
+statements take `HMGU` for the composition of `natCaseArrowCategory hMGU` only; here they are
+restated in `ClassCategory.categoryOf`, whose composition takes none. The originals are unchanged.
+-/
+
+/-- **The statement: no arrow from a sort with a base sort into a lifted generated type has a
+retraction, in the category on the classes at N, with no `HMGU`** (target; ledger G3.PM, given
+S0.*, S1.wire and S3.N; the review of #558, c7391521504, item 4; the review of #547, 6173651145,
+item 2): #558's `PMCuts.generatedEmbeddingNoRetraction`, restated in the bundle: at every proof of
+the class-level interface at N and of its equations, for every sort `τ` of N's signature in which a
+base sort occurs (`unliftGenSort natSignature τ = none`; `N` is one), every generated type `A` and
+every arrow `θ : τ → liftGenSort natSignature A`, no arrow `r` back has `r ∘ θ = 1_τ`. An equality
+of `≃_c`-classes, refuted. No `HMGU`: the composite `r ∘ θ` is the class-level one. -/
+def noRetraction : Prop :=
+  ∀ (hcl : PMCuts.ClassExecutionsAt natSignature) (hl : ClassLaws hcl)
+    (τ : CaseSort natSignature.Base), unliftGenSort natSignature τ = none →
+    ∀ (A : CaseSort genSignature.Base)
+      (θ : (categoryOf hcl hl).Hom τ (liftGenSort natSignature A)),
+      ¬ ∃ r : (categoryOf hcl hl).Hom (liftGenSort natSignature A) τ,
+        (categoryOf hcl hl).comp r θ = (categoryOf hcl hl).id τ
+
+/-- **The statement: `N` is a retract of no lifted generated type, and of no object isomorphic to
+one, in the category on the classes at N, with no `HMGU`** (target; ledger G3.PM, given S0.*,
+S1.wire and S3.N; the review of #558, c7391521504, item 4; the review of #547, 6173651145, item 2):
+#558's `PMCuts.generatedEmbeddingNotRetract`, restated in the bundle, at every proof of the
+class-level interface at N and of its equations:
+1. *the image*: for every generated type `x`, no arrows `s : N → liftGenSort natSignature x` and
+   `r` back have `r ∘ s = 1_N`;
+2. *the essential image*: for every object `Y` isomorphic to some `liftGenSort natSignature x`, no
+   arrows `s : N → Y` and `r : Y → N` have `r ∘ s = 1_N`.
+The original reads the image as the objects `b x` of the bundled transfer
+`arrowQuotientGeneratedTransfer hMGU`, which are these lifts by definition; the transfer itself,
+whose composition on the generated side takes `HMGU` too, is not restated. Equalities of
+`≃_c`-classes, refuted. No `HMGU`. -/
+def notRetract : Prop :=
+  ∀ (hcl : PMCuts.ClassExecutionsAt natSignature) (hl : ClassLaws hcl),
+    (∀ (x : CaseSort genSignature.Base)
+        (s : (categoryOf hcl hl).Hom sortNat (liftGenSort natSignature x))
+        (r : (categoryOf hcl hl).Hom (liftGenSort natSignature x) sortNat),
+        (categoryOf hcl hl).comp r s ≠ (categoryOf hcl hl).id sortNat) ∧
+      ∀ (Y : (categoryOf hcl hl).Obj) (x : CaseSort genSignature.Base)
+        (θ : (categoryOf hcl hl).Hom (liftGenSort natSignature x) Y),
+        (categoryOf hcl hl).IsIso θ →
+        ∀ (s : (categoryOf hcl hl).Hom sortNat Y) (r : (categoryOf hcl hl).Hom Y sortNat),
+          (categoryOf hcl hl).comp r s ≠ (categoryOf hcl hl).id sortNat
 
 end ClassCategory
 
