@@ -11,10 +11,11 @@ reconstruction in the main library. This module puts #534's copairing (`CaseType
 (`SameJointHitting`, `CaseTyped.PairingContexts`), after the review of #537 (review 6169025961),
 item 9. It is a statement-first specification, as those two modules are: every target as a
 `def … : Prop`, stated before any proof. The proofs are in
-`CaseTyped.CoproductJointContextProofs`; each docstring names its proof. Every statement here is
-proved; none was found false, and the code of this module has not changed since the commit
-that stated it. No statement of #534 or of #537 is changed, and every declaration here is in
-the namespace `CoproductJointContexts`.
+`CaseTyped.CoproductJointContextProofs`; each docstring names its proof. The module was written
+in two parts, each stated before its own proof and the second not changing the code of the
+first: the interpolation lemma with (a′) to (c′), all proved, none found false; and the
+restrictions of a copairing of restrictions, which is to be proved. No statement of #534 or of
+#537 is changed, and every declaration here is in the namespace `CoproductJointContexts`.
 
 **The question.** #534 proves that the copairing respects and reflects the capped hitting
 function on rectangles (`SameHitting`), with no `HMGU`: a copairing is the tagged sum of its
@@ -49,6 +50,10 @@ interpolation/closure lemma, then the existing arbitrary-window tagged counting 
   execution; `copairBetaPairingContext`: so it is equivalent to that operand in every one-hole
   context with pairing, with no `HMGU`. That the composites exist under `HMGU` is #534's
   `CoproductContexts.copairBetaExists`.
+- *The restrictions of a copairing of restrictions* `copairRestrictionsPairingContext`: for
+  an arrow `h : B + C → A` and a copairing `F` of its two restrictions, every selected
+  composite of an injection then `h` is equivalent, in every one-hole context with pairing,
+  to every selected composite of that injection then `F`. No `HMGU`.
 
 **What transfers by inclusion, and what does not.** `PairingContextEquiv` lies inside
 `ContextEquiv` (#537's `pairingContextGreatest`, clause 3).
@@ -60,16 +65,18 @@ interpolation/closure lemma, then the existing arbitrary-window tagged counting 
 - *The mediating arrow's uniqueness.* Its failure
   (`CoproductContexts.copairMediatorNotUnique`) does not transfer by inclusion alone: it
   asks for two arrows whose composites with each injection are equivalent, and that is more
-  to ask of the finer relation. By hand, not in Lean: at that fixture those composites are
-  equivalent in every one-hole context with pairing, by (c′) here and #537's (J3), so the
-  failure holds up to `PairingContextEquiv` too.
+  to ask of the finer relation. That half is stated here, for any arrow
+  (`copairRestrictionsPairingContext`). With #534's fixture, where the arrow and the
+  copairing of its restrictions are not context-equivalent, the failure then holds up to
+  `PairingContextEquiv` too; that last step is by hand, not in Lean.
 
-Neither is restated as a theorem here: #534's fixture is proved in a calibration module,
-which no module of this step imports.
+The two failures themselves are not restated as theorems here: #534's fixture is proved in
+a calibration module, which no module of this step imports.
 
 **Where `HMGU` and the atoms enter the statements.** The interpolation lemma, its closure, (a′),
-the first two clauses of (b′), and (c′) with its companion are stated with no `HMGU`: the
-copairing is no execution, and (c′) is about supplied composites. `HMGU` and an atom of a product
+the first two clauses of (b′), (c′) with its companion and `copairRestrictionsPairingContext`
+are stated with no `HMGU`: the copairing is no execution, and the last three are about
+supplied composites. `HMGU` and an atom of a product
 sort enter the third clause of (b′) and its converse, where equivalence in every context is read
 back as the invariant (`pairingContextCompletenessClosedEndpoints`, of
 `CaseTyped.PairingContextReading`), whose reading context must have results. No atom of sort `1`
@@ -131,18 +138,19 @@ is asked anywhere.
   `B × A`.
 - *Existence of β's composites is not restated*: it is #534's `copairBetaExists`.
 
-**Choice.** `SelectedCompositeExecution` and `PairingContextEquiv` depend on `Classical.choice`
-in the library, so the statements here that mention one of them do: (b′) and its converse, and
-(c′) with its companion. `summandInterpolation`, `summandWindowClosure` and
-`copairSameJointHitting` depend on `propext` and `Quot.sound` at most.
+**Choice.** `SelectedCompositeExecution` and `PairingContextEquiv` depend on `Classical.choice` in
+the library, so the statements here that mention one of them do: (b′) and its converse, (c′) with
+its companion, and `copairRestrictionsPairingContext`. `summandInterpolation`,
+`summandWindowClosure` and `copairSameJointHitting` depend on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, each stated here and
-proved in `CaseTyped.CoproductJointContextProofs`, none a target row, since in the base
-scope target rows stand only in `CaseTyped.Targets`: `summandInterpolation` and
+proved in `CaseTyped.CoproductJointContextProofs`, the last to be proved there, none a target row,
+since in the base scope target rows stand only in `CaseTyped.Targets`: `summandInterpolation` and
 `summandWindowClosure` (G1.comp, given S0.*); `copairSameJointHitting` (G1.comp, given S0.* and
-S1.syntax); `copairBetaJointHitting` and `copairBetaPairingContext` (G1.comp, given S0.*,
-S1.syntax and S1.wire); `copairPairingContextEquiv` and `copairPairingContextEquivReflects`
-(G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU).
+S1.syntax); `copairBetaJointHitting` and `copairBetaPairingContext` (G1.comp, given S0.*, S1.syntax
+and S1.wire); `copairPairingContextEquiv` and `copairPairingContextEquivReflects` (G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU); `copairRestrictionsPairingContext` (G1.comp, given S0.*,
+S1.syntax and S1.wire).
 
 **Imports.** `CaseTyped.CoproductContextProofs`, for `CoproductContexts.summandWindow`; through
 it `CaseTyped.Coproducts` (`CopairOf`, `injArrow`, `projSort`) and `CaseTyped.ArrowCategory`
@@ -327,6 +335,45 @@ def copairBetaPairingContext : Prop :=
       (∀ E, SelectedCompositeExecution 1 (injArrow false) F E →
         PairingContextEquiv κf af bf E f) ∧
       ∀ E, SelectedCompositeExecution 1 (injArrow true) F E → PairingContextEquiv κg ag bg E g
+
+/-! ## The restrictions of a copairing of restrictions
+
+Added after the statements above were proved, and stated before its own proof; the code above is
+unchanged. The failure of η up to `ContextEquiv` (#534) is a failure up to `PairingContextEquiv`
+by inclusion. The failure of the mediating arrow's uniqueness is not: it asks for two arrows
+whose composites with each injection are equivalent, and the statement below is that half, for
+the finer relation and for any arrow. -/
+
+/-- **A copairing of the two restrictions of an arrow has that arrow's restrictions, up to
+equivalence in every one-hole context with pairing** (generated, to be proved in
+`CaseTyped.CoproductJointContextProofs`: `copairRestrictionsPairingContext_holds`; ledger G1.comp,
+given S0.*, S1.syntax and S1.wire; beyond the brief's list, for its remark that "η and the
+mediator's uniqueness fail up to ContextEquiv (#534), so they fail up to PairingContextEquiv,
+which lies inside it"): for a per-star arrow `h : B + C → A` between generated types, at the
+atoms `a` and `b` of a typing `κ`, selected composites `E₁` of `ι₁` then `h` and `E₂` of `ι₂`
+then `h`, its two restrictions, and a copairing `F` of `E₁` and `E₂`: for either injection `ι`,
+with an atom `u` of the summand's sort, every selected composite of `ι` then `h` is equivalent,
+in every one-hole context with pairing (`PairingContextEquiv`), to every selected composite of
+`ι` then `F`.
+
+By hand: a composite of `ι` then `F` has the capped hitting function on joint patterns of the
+operand on that side, (c′); that operand is a composite of `ι` then `h`, and two such composites
+have the invariant, by #537's (J3); the invariant is transitive, and gives the equivalence by
+#537's soundness. For every selected execution, with no `HMGU`, no atom of sort `1` and no atom
+of a product sort.
+
+So `h` and `F` cannot be told apart through the injections, up to the finer relation; where they
+are not `PairingContextEquiv`, the mediating arrow is not unique up to it. That they are not is
+#534's fixture at `2 → 1`, under `HMGU`, read by inclusion; it is proved in a calibration module
+and is not restated here. No universal property up to `PairingContextEquiv` is claimed. -/
+def copairRestrictionsPairingContext : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (u a b : Nat)
+    (A B C : CaseSort genSignature.Base) (c₀ : Bool), κ u = some (projSort c₀ B C) →
+    κ a = some (.sum B C) → κ b = some A →
+    ∀ h E₁ E₂ F, PerStarArrow κ a b h → SelectedCompositeExecution a (injArrow false) h E₁ →
+      SelectedCompositeExecution a (injArrow true) h E₂ → CopairOf (rootSite 0) E₁ E₂ F →
+      ∀ D D', SelectedCompositeExecution a (injArrow c₀) h D →
+        SelectedCompositeExecution a (injArrow c₀) F D' → PairingContextEquiv κ u b D D'
 
 end CoproductJointContexts
 

@@ -5581,6 +5581,7 @@ CaseTyped.CoproductJointContexts.copairBetaJointHitting	Experiments.CaseTyped.Co
 CaseTyped.CoproductJointContexts.copairBetaPairingContext	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998,7357204609,6169025961	proved
 CaseTyped.CoproductJointContexts.copairPairingContextEquiv	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6169025961	proved
 CaseTyped.CoproductJointContexts.copairPairingContextEquivReflects	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6169025961	proved
+CaseTyped.CoproductJointContexts.copairRestrictionsPairingContext	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998,7357204609,6169025961	target
 CaseTyped.CoproductJointContexts.copairSameJointHitting	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7355264998,7357204609,6169025961	proved
 CaseTyped.CoproductJointContexts.summandInterpolation	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*	7230026267,7355264998,7357204609,6169025961	proved
 CaseTyped.CoproductJointContexts.summandWindowClosure	Experiments.CaseTyped.CoproductJointContexts	base	generated	G1.comp	S0.*	7230026267,7355264998,7357204609,6169025961	proved
