@@ -122,6 +122,10 @@ import Experiments.CaseTyped.Naturals.CategoryTargets
 import Experiments.CaseTyped.Naturals.Category
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
+import Experiments.CaseTyped.ConstraintCompilerChecked
+import Experiments.CaseTyped.ConstraintCompilerCheckedProofs
+import Experiments.CaseTyped.ConstraintCompilerCategory
+import Experiments.CaseTyped.ConstraintCompilerCategoryProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
