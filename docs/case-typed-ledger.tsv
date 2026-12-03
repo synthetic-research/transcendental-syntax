@@ -4463,6 +4463,9 @@ CaseTyped.calCollapseSplit_eq_groundSplit	Experiments.CaseTyped.ContextualCongru
 CaseTyped.perStarArrow_calGenericSplit	Experiments.CaseTyped.ContextualCongruenceCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.starRelates_calGeneric	Experiments.CaseTyped.ContextualCongruenceCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.starRelates_calGenericSplit_out	Experiments.CaseTyped.ContextualCongruenceCalibration	base	support	S0.sequent	-	-	proved
+CaseTyped.PerStarContextEquiv	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.interface	-	-	proved
+CaseTyped.RespectedInsideEquivC	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.interface	-	-	proved
+CaseTyped.contextEquiv_greatestCongruence	Experiments.CaseTyped.ContextualCongruenceLaws	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7327598315,7327782545,7327471280,7355264998	proved
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CombProduct.hasReservedLeaf_iff_mem_reserveCylinders	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
