@@ -134,7 +134,9 @@ modulus equality"), stated here, where #543's predicate was in its calibration: 
 every two tables, `Commutes` and #543's `TableMap.CommutesOnTyped` are one proposition, and
 `Strict` is it with `Δ.modulus = Γ.modulus`. *Equivalences of propositions*, each by `Iff.rfl`:
 the specification wrote `CommutesOnTyped` out clause by clause in the same order, and since the
-consolidation after #549 `CommutesOnTyped` is defined as `Commutes`. -/
+consolidation after #549 `CommutesOnTyped` is defined as `Commutes`. The audit is then a
+definitional check of compatibility, not an independent one: #549's head, where the two were
+written apart, is its evidence. -/
 def fixtureAudit : Prop :=
   ∀ (σ : TableMap) (Δ Γ : Tables),
     (Commutes σ Δ Γ ↔ TableMap.CommutesOnTyped σ Δ Γ) ∧

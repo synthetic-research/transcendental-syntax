@@ -421,7 +421,9 @@ read list is the list of unknowns of #544's reading at that index, *an equality 
 unknowns*, in order and with repetitions. So the unknowns that `TableMap.Respects` reads are those
 of `Reading`, whose form is the generated form. #543's lists are not removed; since the
 consolidation after #549, each is defined as its reading's unknowns, a thin wrapper, in
-`CaseTyped.CentralRestriction`. Of any tables; no hypothesis. -/
+`CaseTyped.CentralRestriction`, so this equality now holds by definition: a check of
+compatibility, not independent evidence that two descriptions agree. That evidence is #549's
+head, where the lists and the readings were written apart. Of any tables; no hypothesis. -/
 def centralStrictMaps_reads : Prop :=
   ∀ T : Tables,
     (∀ i, cocycleReads T i = (cocycleReading T i.1 i.2.1 i.2.2).unknowns) ∧

@@ -104,7 +104,8 @@ and `Tables.value_eq_iff`, #543's `TableMap.reindex_coord` and `TableMap.reindex
 **Choices made here.**
 - *(D1) is `rfl`*: #543's lists and #544's readings were written in one order, so no
   rearrangement is needed, and (K4) and (B1) pass between the two by definitional unfolding.
-  Since the consolidation, each list is defined as its reading's unknowns.
+  Since the consolidation, each list is defined as its reading's unknowns, so (D1) holds by
+  definition: a check of compatibility, not independent evidence.
 - *Each clause of `Commutes` has its lemma*, so that the proofs name what they use, as #544's
   `WellFormed.…` lookups do; and *each family has one lemma* (`Commutes.…_at`) that gives its two
   equations of (K4) from the index's typing tests, which (K4) and (B1) both read.
@@ -146,7 +147,9 @@ open SourceStellar
 given L.encoding; the review of #544, review 6172458328, item 7): `centralStrictMaps_reads`. Each
 of the fourteen definitions lists the unknowns of its law in the order in which the note writes
 the law, so each equality is `rfl`: no rearrangement. Since the consolidation after #549, each
-read list is defined as its reading's unknowns, and the proof is unchanged. No axiom. -/
+read list is defined as its reading's unknowns, and the proof is unchanged: the equality is now
+definitional, and no independent evidence that the two descriptions agree. #549's head, where
+they were written apart, gave that evidence. No axiom. -/
 theorem centralStrictMaps_reads_holds : centralStrictMaps_reads := fun _ =>
   ⟨fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl,
     fun _ => rfl⟩
