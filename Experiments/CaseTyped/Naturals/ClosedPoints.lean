@@ -35,7 +35,8 @@ two directions, whose proofs the base states at one term). Read-only in the Gate
 (reports/IF-final-report.md, reports/VIF-final-report.md).
 
 **What is not claimed.** Theorem 2's formula for every term at `N × N`, which fails
-(`notExactNatPair`, stated). The base's statements, which are unchanged.
+(`notExactNatPair`, proved in `CaseTyped.Naturals.Exactness`). The base's statements, which are
+unchanged.
 
 **Choices made here.** None beyond the target's: "up to `≃_c`" is read by instance sets. The names
 of P3's first proof wave are kept: `theorem2Formula_at_of_complement` as the alias of the base's,
