@@ -190,9 +190,10 @@ Support: the grammar's lemmas, the units' and the initial object's, and `rowTabl
 presentation's lemmas (S0.exec); the comparison's lemmas on functions (G1.cmor) and on carriers
 (S0.pres: `TableCarrier.get_injective`, `TableCarrier.mem_iff_get`, `valuesCarrier`,
 `valuesCarrier_isValuesOf`, `exists_tableCarrier_length`, `TableCarrier.IsValuesOf.ne_nil`); the
-bundled interface's definitions and lemmas (G1.comp: `TableArrowRep.id`, `TableArrowRep.comp`,
-`TableArrowRep.comp_spec`, `TableHom.id`, `TableHom.comp`, `TableHom.ofRep_eq_ofRep_iff`,
-`tableCategory`); and the three list lemmas (no item).
+bundled interface's definitions and lemmas (G1.comp: `TableArrowRep.id`, `TableHom.id` and
+`TableHom.ofRep_eq_ofRep_iff`; and, given S0.*, S1.wire and L.hMGU, since they use the selection
+and `HMGU`, `TableArrowRep.comp`, `TableArrowRep.comp_spec`, `TableHom.comp` and `tableCategory`);
+and the three list lemmas (no item).
 
 **Imports.** `CaseTyped.TableCategory`, for the specification; `CaseTyped.ArrowCategory`, for
 #498's sized types (`sizedType`, `length_genValues_sizedType`), D1-b at the fixed typing
@@ -1114,16 +1115,16 @@ namespace TableArrowRep
 def id (X : TableCarrier) : TableArrowRep X X :=
   ⟨idTable X, isTableArrow_idTable X⟩
 
-/-- **A composite by selected execution, chosen** (support; ledger G1.comp, given L.hMGU): with
-principal unifiers some selected composite of the two row tables presents a table arrow
-(`exists_presented_composite`); one such table arrow is chosen, by `Classical.choose`. `F` comes
-first: this is `G ∘ F`. -/
+/-- **A composite by selected execution, chosen** (support; ledger G1.comp, given S0.*, S1.wire and
+L.hMGU): with principal unifiers some selected composite of the two row tables presents a table
+arrow (`exists_presented_composite`); one such table arrow is chosen, by `Classical.choose`. `F`
+comes first: this is `G ∘ F`. -/
 noncomputable def comp (hMGU : HMGU) (F : TableArrowRep X Y) (G : TableArrowRep Y Z) :
     TableArrowRep X Z :=
   Classical.choose (exists_presented_composite hMGU F G)
 
 /-- **The chosen composite is presented by a selected composite of the row tables** (support;
-ledger G1.comp). -/
+ledger G1.comp, given S0.*, S1.wire and L.hMGU). -/
 theorem comp_spec (hMGU : HMGU) (F : TableArrowRep X Y) (G : TableArrowRep Y Z) :
     ∃ E, SelectedCompositeExecution 1 (rowTable F.1) (rowTable G.1) E ∧
       PresentsTable E (comp hMGU F G).1 :=
