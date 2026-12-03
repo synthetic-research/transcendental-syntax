@@ -24,8 +24,11 @@ signature-general before instantiating them at generated types and N"). The owne
 sort signature `S`, with the raw signature of terms fixed, and composition by execution. It is one
 typed category built from interaction, not the unique or a logically prior calculus. Statement
 first: this module holds the definitions and every target as a `def … : Prop`, **with no proof but
-those a definition needs**; the proofs are in `CaseTyped.ArrowQuotientUniversalProofs` and
-`CaseTyped.ArrowQuotientUniversalInstances`.
+those a definition needs**. The statements were committed before any proof; the fifteen targets
+are now proved, each in full: thirteen in `CaseTyped.ArrowQuotientUniversalProofs`, and
+`preservation` and `generated` in `CaseTyped.ArrowQuotientUniversalInstances`. P3's targets at N
+(`Naturals.terminalNat`, `Naturals.coproductsNat`, `Naturals.productsNat`) are proved from them,
+as stated, in `CaseTyped.Naturals.ArrowQuotientUniversalInstances`.
 
 **What it defines**, over a sort signature `S`.
 - *What the classes read*, each a statement at the fixed typing, as the owner's operations read
@@ -139,8 +142,8 @@ it, as the owner's do.
 `PairingClassesAt`, `PairingClosureAt`, `toUnit`, `inl`, `inr`, `fst` and `snd` (G1.comp);
 `copairRep` and `copair` (G1.comp, given S0.* and S1.syntax); `pair` (G1.comp, given S0.*,
 S1.syntax, S1.wire and L.hMGU, the existence of pairings being its hypothesis). Targets (generated,
-lean target until proved): `terminalArrow`, `injections`, `copairings` and `projections` (G1.comp,
-given S0.* and S1.syntax); `terminalUnique`, `terminalObject`, `copairLaws`, `coproducts`,
+lean proved, each by its `X_holds`): `terminalArrow`, `injections`, `copairings` and `projections`
+(G1.comp, given S0.* and S1.syntax); `terminalUnique`, `terminalObject`, `copairLaws`, `coproducts`,
 `pairLaws` and `products` (G1.comp, given S0.*, S1.syntax and S1.wire); `pairings`,
 `jointRefinements`, `category` and `generated` (G1.comp, given S0.*, S1.syntax, S1.wire and
 L.hMGU); `preservation` (G3.PM, given S0.*, S1.syntax and S1.wire).
@@ -300,7 +303,8 @@ end Operations
 
 /-! ## The targets: the terminal object -/
 
-/-- **The statement: the arrow `A → 1`, its parts apart** (target; ledger G1.comp, given S0.* and
+/-- **The statement: the arrow `A → 1`, its parts apart** (target, proved in
+`CaseTyped.ArrowQuotientUniversalProofs`: `terminalArrow_holds`; ledger G1.comp, given S0.* and
 S1.syntax; TFb record 7230026267 §2, l. 58, "Existence is by membership"; IK report l. 332), over
 every sort signature with a closed value of each sort, at every sort `A`:
 1. *typing and membership*: `toUnitArrow` is R_c-shaped at `⊢ A^⊥, 1` and a member of it;
@@ -322,9 +326,10 @@ def terminalArrow : Prop :=
       arrowQuotientRel A .one toUnitArrow x y ↔ IsValue S A x ∧ y = unitTerm
 
 /-- **The statement: uniqueness into `1`, on representatives and on classes, and through actual
-cuts** (target; ledger G1.comp, given S0.*, S1.syntax and S1.wire; TS record 7229504670, l. 27:
-"f ≃_c g iff f̄ = ḡ. Hence 1 is terminal"; IK report l. 334, "uniqueness by S"), over every sort
-signature with a sort oracle and a closed value of each sort:
+cuts** (target, proved in `CaseTyped.ArrowQuotientUniversalProofs`: `terminalUnique_holds`; ledger
+G1.comp, given S0.*, S1.syntax and S1.wire; TS record 7229504670, l. 27: "f ≃_c g iff f̄ = ḡ. Hence
+1 is terminal"; IK report l. 334, "uniqueness by S"), over every sort signature with a sort oracle
+and a closed value of each sort:
 1. *every R_c-shaped member* `g` of `⊢ A^⊥, 1`, determinate or not, is `≃_c` to `toUnitArrow`;
 2. *every class* `A → 1` is `toUnit hT A`: an equality of classes;
 3. *every actual cut into `1`*: for a representative `f : A → B` and every execution `E` of the
@@ -348,12 +353,12 @@ def terminalUnique : Prop :=
       ArrowQuotientHom.comp hex hA hc p (toUnit hT B) = toUnit hT A
 
 /-- **The statement: `1` is a terminal object of the owner's category, relative to every object**
-(target; ledger G1.comp, given S0.*, S1.syntax and S1.wire; TFb record 7230026267 §2, l. 57; IK
-report l. 332, "1 is terminal"), over every sort signature with a sort oracle and a closed value of
-each sort, at every proof of the hypotheses of `arrowQuotientCategoryOf`:
-`LocalisedStellar.CategoryData`'s `IsTerminal` with every sort of `S` a test object. No `HMGU` is an
-argument: the hom-types read none, and the category's hypotheses hold the existence of
-composites. -/
+(target, proved in `CaseTyped.ArrowQuotientUniversalProofs`: `terminalObject_holds`; ledger G1.comp,
+given S0.*, S1.syntax and S1.wire; TFb record 7230026267 §2, l. 57; IK report l. 332, "1 is
+terminal"), over every sort signature with a sort oracle and a closed value of each sort, at every
+proof of the hypotheses of `arrowQuotientCategoryOf`: `LocalisedStellar.CategoryData`'s `IsTerminal`
+with every sort of `S` a test object. No `HMGU` is an argument: the hom-types read none, and the
+category's hypotheses hold the existence of composites. -/
 def terminalObject : Prop :=
   ∀ (S : SortSignature), SortOracle S → ∀ d : CaseSort S.Base → Term signature,
     (∀ s, IsValue S s (d s)) →
@@ -364,7 +369,8 @@ def terminalObject : Prop :=
 
 /-! ## The targets: binary coproducts -/
 
-/-- **The statement: the injections, their parts apart** (target; ledger G1.comp, given S0.* and
+/-- **The statement: the injections, their parts apart** (target, proved in
+`CaseTyped.ArrowQuotientUniversalProofs`: `injections_holds`; ledger G1.comp, given S0.* and
 S1.syntax; TFb record 7230026267 §2, l. 59), over every sort signature with a closed value of each
 sort, at every two sorts `B` and `C`:
 1. *typing and membership*: `ι₁` is R_c-shaped at `⊢ B^⊥, B + C` and a member of it, and `ι₂` at
@@ -390,7 +396,8 @@ def injections : Prop :=
       (arrowQuotientRel B (.sum B C) (injArrow false) x y ↔ IsValue S B x ∧ y = inlTerm x) ∧
         (arrowQuotientRel C (.sum B C) (injArrow true) x y ↔ IsValue S C x ∧ y = inrTerm x)
 
-/-- **The statement: the copairing, its parts apart** (target; ledger G1.comp, given S0.* and
+/-- **The statement: the copairing, its parts apart** (target, proved in
+`CaseTyped.ArrowQuotientUniversalProofs`: `copairings_holds`; ledger G1.comp, given S0.* and
 S1.syntax; TFb record 7230026267 §2, l. 49, "C(A+B, C) ≅ C(A, C) × C(B, C) by copairing, unique up
 to ≃_c"; IK report l. 331), over every sort signature:
 1. *existence*: any two constellations have a copairing, with no hypothesis, no unifier and no
@@ -433,10 +440,11 @@ def copairings : Prop :=
     ∀ d : CaseSort S.Base → Term signature, (∀ s, IsValue S s (d s)) →
       CopairingsAt S ∧ (SortOracle S → CopairCongrAt S)
 
-/-- **The statement: β and η of the copairing, through actual cuts** (target; ledger G1.comp, given
-S0.*, S1.syntax and S1.wire; TFb record 7230026267 §2, l. 64, "[f, g]∘inl ~ps f", l. 65; IK report
-l. 334, "β by execution"), over every sort signature with a sort oracle and a closed value of each
-sort, given Lemma A at the fixed typing:
+/-- **The statement: β and η of the copairing, through actual cuts** (target, proved in
+`CaseTyped.ArrowQuotientUniversalProofs`: `copairLaws_holds`; ledger G1.comp, given S0.*, S1.syntax
+and S1.wire; TFb record 7230026267 §2, l. 64, "[f, g]∘inl ~ps f", l. 65; IK report l. 334, "β by
+execution"), over every sort signature with a sort oracle and a closed value of each sort, given
+Lemma A at the fixed typing:
 1. *β on representatives*: for representatives `f : B → A` and `g : C → A`, every copairing `F`,
    and every execution `E` of the wired cut of `ι₁` (resp. `ι₂`) against `F`, `E ≃_c f` (resp.
    `g`);
@@ -472,9 +480,10 @@ def copairLaws : Prop :=
           (ArrowQuotientHom.comp hex hA hc (inr hj B C) h) = h
 
 /-- **The statement: `B + C` is a coproduct in the owner's category, relative to every object**
-(target; ledger G1.comp, given S0.*, S1.syntax and S1.wire; TFb record 7230026267 §2, l. 57; IK
-report l. 331, "A + B is a coproduct, with [f, g]"), over every sort signature with a sort oracle
-and a closed value of each sort, at every proof of the hypotheses of `arrowQuotientCategoryOf`:
+(target, proved in `CaseTyped.ArrowQuotientUniversalProofs`: `coproducts_holds`; ledger G1.comp,
+given S0.*, S1.syntax and S1.wire; TFb record 7230026267 §2, l. 57; IK report l. 331, "A + B is a
+coproduct, with [f, g]"), over every sort signature with a sort oracle and a closed value of each
+sort, at every proof of the hypotheses of `arrowQuotientCategoryOf`:
 `LocalisedStellar.CategoryData`'s `IsCoprod` of the injections' classes, with every sort of `S` a
 test object. The mediating class is the copairing. No `HMGU` is an argument. -/
 def coproducts : Prop :=
@@ -487,7 +496,8 @@ def coproducts : Prop :=
 
 /-! ## The targets: binary products -/
 
-/-- **The statement: the projections, their parts apart** (target; ledger G1.comp, given S0.* and
+/-- **The statement: the projections, their parts apart** (target, proved in
+`CaseTyped.ArrowQuotientUniversalProofs`: `projections_holds`; ledger G1.comp, given S0.* and
 S1.syntax; TFb record 7230026267 §2, l. 59), over every sort signature with a closed value of each
 sort, at every two sorts `B` and `C`:
 1. *typing and membership*: `π₁` is R_c-shaped at `⊢ (B × C)^⊥, B` and a member of it, and `π₂`
@@ -515,8 +525,9 @@ def projections : Prop :=
       (arrowQuotientRel (.prod B C) C (projArrow true) x y ↔
         ∃ b c, x = pairTerm b c ∧ IsValue S B b ∧ IsValue S C c ∧ y = c)
 
-/-- **The statement: the pairing by execution, its parts apart** (target; ledger G1.comp, given
-S0.*, S1.syntax, S1.wire and L.hMGU; TFb's R7; IK report l. 330), over every sort signature:
+/-- **The statement: the pairing by execution, its parts apart** (target, proved in
+`CaseTyped.ArrowQuotientUniversalProofs`: `pairings_holds`; ledger G1.comp, given S0.*, S1.syntax,
+S1.wire and L.hMGU; TFb's R7; IK report l. 330), over every sort signature:
 1. *existence, for every representative*: with principal unifiers (`HMGU`), a sort oracle, a code
    of the sorts and a closed value of each sort, `PairingsAt S`;
 2. *existence on the classes, from it*: `PairingsAt S` gives `PairingClassesAt S`, with no
@@ -559,10 +570,11 @@ def pairings : Prop :=
         ∀ P P', PairingExecution 0 f.1 g.1 P → PairingExecution 0 f'.1 g'.1 P' →
           EquivC (arrowLocation (arrowQuotientTyping A (.prod B C)) 0 1) P P')
 
-/-- **The statement: TFb's joint refinement `⟨f, g⟩`, against the pairing by execution** (target;
-ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; TFb's R7, TFb report l. 168; IK report
-l. 330, "A × B is a product, with π_i and ⟨f, g⟩ the joint refinement"; the pairing that
-`Naturals.productsNat` names), over every sort signature:
+/-- **The statement: TFb's joint refinement `⟨f, g⟩`, against the pairing by execution** (target,
+proved in `CaseTyped.ArrowQuotientUniversalProofs`: `jointRefinements_holds`; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU; TFb's R7, TFb report l. 168; IK report l. 330, "A × B is a
+product, with π_i and ⟨f, g⟩ the joint refinement"; the pairing that `Naturals.productsNat` names),
+over every sort signature:
 1. *existence*, with principal unifiers (`HMGU`), for every representative `f : A → B` and every
    representative `g : A → C`: a joint refinement of `f` and `g` at the arrows' placement
    (`IsJointRefinement`, from `(0, [])` to `(1, [])`);
@@ -585,10 +597,11 @@ def jointRefinements : Prop :=
           ∀ P, PairingExecution 0 f.1 g.1 P →
             EquivC (arrowLocation (arrowQuotientTyping A (.prod B C)) 0 1) h P)
 
-/-- **The statement: β and η of the pairing, through actual cuts** (target; ledger G1.comp, given
-S0.*, S1.syntax and S1.wire; TFb record 7230026267 §2, l. 63, "β by execution: π_i∘⟨f₁, f₂⟩ ≃_c
-f_i", l. 65; IK report l. 334), over every sort signature with a sort oracle, a code of its sorts
-and a closed value of each sort, given Lemma A at the fixed typing:
+/-- **The statement: β and η of the pairing, through actual cuts** (target, proved in
+`CaseTyped.ArrowQuotientUniversalProofs`: `pairLaws_holds`; ledger G1.comp, given S0.*, S1.syntax
+and S1.wire; TFb record 7230026267 §2, l. 63, "β by execution: π_i∘⟨f₁, f₂⟩ ≃_c f_i", l. 65; IK
+report l. 334), over every sort signature with a sort oracle, a code of its sorts and a closed value
+of each sort, given Lemma A at the fixed typing:
 1. *β on representatives*: for representatives `f : A → B` and `g : A → C`, every pairing execution
    `P`, and every execution `E` of the wired cut of `P` against `π₁` (resp. `π₂`), `E ≃_c f` (resp.
    `g`);
@@ -627,12 +640,13 @@ def pairLaws : Prop :=
           (ArrowQuotientHom.comp hex hA hc h (snd hπ B C)) = h
 
 /-- **The statement: `B × C` is a product in the owner's category, relative to every object**
-(target; ledger G1.comp, given S0.*, S1.syntax and S1.wire; TFb record 7230026267 §2, l. 57; IK
-report l. 330), over every sort signature with a sort oracle, a code of its sorts and a closed value
-of each sort, with pairings on the classes (`PairingClassesAt S`), at every proof of the hypotheses
-of `arrowQuotientCategoryOf`: `LocalisedStellar.CategoryData`'s `IsProd` of the projections'
-classes, with every sort of `S` a test object. The mediating class is the chosen pairing. `HMGU` is
-not an argument: the existence of pairings on the classes and of composites are. -/
+(target, proved in `CaseTyped.ArrowQuotientUniversalProofs`: `products_holds`; ledger G1.comp, given
+S0.*, S1.syntax and S1.wire; TFb record 7230026267 §2, l. 57; IK report l. 330), over every sort
+signature with a sort oracle, a code of its sorts and a closed value of each sort, with pairings on
+the classes (`PairingClassesAt S`), at every proof of the hypotheses of `arrowQuotientCategoryOf`:
+`LocalisedStellar.CategoryData`'s `IsProd` of the projections' classes, with every sort of `S` a
+test object. The mediating class is the chosen pairing. `HMGU` is not an argument: the existence of
+pairings on the classes and of composites are. -/
 def products : Prop :=
   ∀ (S : SortSignature), SortOracle S → SortCode S → ∀ d : CaseSort S.Base → Term signature,
     (∀ s, IsValue S s (d s)) →
@@ -645,11 +659,12 @@ def products : Prop :=
 /-! ## The targets: with principal unifiers, by the embedding, at the generated types -/
 
 /-- **The statement: with principal unifiers, the owner's category has a terminal object, binary
-coproducts and binary products, relative to every object** (target; ledger G1.comp, given S0.*,
-S1.syntax, S1.wire and L.hMGU), over every sort signature with a sort oracle, a code of its sorts
-and a closed value of each sort: `arrowQuotientCategory O K hd hMGU` has `1` terminal, `B + C` with
-the injections a coproduct, and `B × C` with the projections a product. `HMGU` gives the existence
-of composites and of pairings, and is used for nothing else. -/
+coproducts and binary products, relative to every object** (target, proved in
+`CaseTyped.ArrowQuotientUniversalProofs`: `category_holds`; ledger G1.comp, given S0.*, S1.syntax,
+S1.wire and L.hMGU), over every sort signature with a sort oracle, a code of its sorts and a closed
+value of each sort: `arrowQuotientCategory O K hd hMGU` has `1` terminal, `B + C` with the
+injections a coproduct, and `B × C` with the projections a product. `HMGU` gives the existence of
+composites and of pairings, and is used for nothing else. -/
 def category : Prop :=
   ∀ (S : SortSignature) (O : SortOracle S) (K : SortCode S) (d : CaseSort S.Base → Term signature)
     (hd : ∀ s, IsValue S s (d s)) (hMGU : HMGU),
@@ -660,12 +675,13 @@ def category : Prop :=
       (arrowQuotientCategory O K hd hMGU).IsProd (fun _ => True) (fst hπ B C) (snd hπ B C)
 
 /-- **The statement: the embedding of the generated types preserves the terminal object, binary
-coproducts and binary products, against every object of the target category** (target; ledger
-G3.PM, given S0.*, S1.syntax and S1.wire; the review of #551, 6175459804, item 6: "Prove the
-embedding preserves the universal structures against arbitrary target objects, not merely via full
-faithfulness"; the review of #542, 6171532939, item 6; IK report l. 445), over every sort signature
-with a sort oracle, a code of its sorts and a closed value of each sort, at every proof of the two
-statements that the embedding's map reads:
+coproducts and binary products, against every object of the target category** (target, proved in
+`CaseTyped.ArrowQuotientUniversalInstances`: `preservation_holds`; ledger G3.PM, given S0.*,
+S1.syntax and S1.wire; the review of #551, 6175459804, item 6: "Prove the embedding preserves the
+universal structures against arbitrary target objects, not merely via full faithfulness"; the review
+of #542, 6171532939, item 6; IK report l. 445), over every sort signature with a sort oracle, a code
+of its sorts and a closed value of each sort, at every proof of the two statements that the
+embedding's map reads:
 1. *the constructions go to the constructions*: the map on classes (`arrowQuotientLift`) sends
    `toUnit`, `inl`, `inr`, `fst` and `snd` at the generated types to the same at the lifted sorts,
    copairing to copairing and pairing to pairing, at every proof of what they read: equalities of
@@ -712,13 +728,13 @@ def preservation : Prop :=
         (arrowQuotientCategoryOf hι hex hA hc hl).IsProd (fun _ => True)
           (arrowQuotientLift ha he (fst hπ₀ B C)) (arrowQuotientLift ha he (snd hπ₀ B C))
 
-/-- **The statement: at the generated types, the owner's constructions are `CaseHom`'s** (target;
-ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #548, 6173764333, item 6),
-at every proof of what they read: `toUnit`, `inl`, `inr`, `copair`, `fst` and `snd` at
-`genSignature` are `CaseHom.toUnit`, `CaseHom.inl`, `CaseHom.inr`, `CaseHom.copair`, `CaseHom.fst`
-and `CaseHom.snd`, and `pair` is `CaseHom.pair hMGU`, for every proof of `HMGU`: equalities of
-classes, in `CaseHom`, the owner's hom-type there. `CaseHom`'s constructions and theorems are
-unchanged. -/
+/-- **The statement: at the generated types, the owner's constructions are `CaseHom`'s** (target,
+proved in `CaseTyped.ArrowQuotientUniversalInstances`: `generated_holds`; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU; the review of #548, 6173764333, item 6), at every proof of what
+they read: `toUnit`, `inl`, `inr`, `copair`, `fst` and `snd` at `genSignature` are `CaseHom.toUnit`,
+`CaseHom.inl`, `CaseHom.inr`, `CaseHom.copair`, `CaseHom.fst` and `CaseHom.snd`, and `pair` is
+`CaseHom.pair hMGU`, for every proof of `HMGU`: equalities of classes, in `CaseHom`, the owner's
+hom-type there. `CaseHom`'s constructions and theorems are unchanged. -/
 def generated : Prop :=
   (∀ (hT : ToUnitAt genSignature) (A : CaseSort genSignature.Base),
     toUnit hT A = CaseHom.toUnit A) ∧
