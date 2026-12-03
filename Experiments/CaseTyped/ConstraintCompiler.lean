@@ -23,7 +23,9 @@ base target or existing module changes, and `CaseTyped.NegativeGuards` is not ed
   defines" is a supplied row of the ledger.
 - *What the pole gives*: the classification of the members of the guarded behaviour, which is
   #520's (`guardedBehaviour_members_iff`, `guardedBehaviour_classification`). The statements here
-  only instantiate it at the compiled family; nothing about `P_sh` is stated again.
+  read it at the compiled family. Two read #520's raw-member theorem beyond that instance:
+  `constraintCompiler_sameAdmitted`, at any two well-sorted families, and the zero-coordinate
+  product, where #520's classification has no shape. Nothing about `P_sh` is stated again.
 
 **What it defines.**
 - *Fields* (H8-15a, l. 7): a field with `n` allowed values is the right comb `combSort n`, with the
