@@ -6556,6 +6556,10 @@ CaseTyped.ContextualSufficiency.caseConditions_of_inFragment	Experiments.CaseTyp
 CaseTyped.ContextualSufficiency.caseStars_apply	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.caseStars_eq_some	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.existsUnique_matchesAt	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiency.exists_boundLegClass	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiency.exists_forkClassAt	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiency.exists_isolatedClass	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiency.exists_matchedLegClass	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiency.fragmentCharacterised_holds	Experiments.CaseTyped.ContextualSufficiencyProofs	base	generated	G0.exhaustive	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.hasColour_union	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiency.inFragment_of_caseConditions	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
@@ -6563,6 +6567,7 @@ CaseTyped.ContextualSufficiency.linkedRefs_union_iff	Experiments.CaseTyped.Conte
 CaseTyped.ContextualSufficiency.occurs_caseStars	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.occurs_union	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.poleConstant_holds	Experiments.CaseTyped.ContextualSufficiencyProofs	base	generated	G0.roles	S0.*	6177802951	proved
+CaseTyped.ContextualSufficiency.rayInjectiveExecution_of_actualisation	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiency.rayKind_union	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.rayRef_caseStars	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.rayRef_inputTest	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
