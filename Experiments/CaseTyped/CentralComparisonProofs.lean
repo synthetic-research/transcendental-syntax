@@ -2570,6 +2570,339 @@ theorem laws_of_normalUnit (hN : (decode C hG hA hm c).NormalUnit) : C.tables.La
 end PseudofunctorToLaws
 
 end CentralComparison
+namespace CentralTwoCategories
+
+/-- **Pseudofunctor data with the same compositors and 2-actions are equal** (support; ledger
+L.encoding). -/
+theorem PseudofunctorData.eq_of_values {K : TwoCategoryData} {m : Nat}
+    {β β' : PseudofunctorData K m} (hc : ∀ g f h, β.compositor g f h = β'.compositor g f h)
+    (ha : ∀ Θ, β.action Θ = β'.action Θ) : β = β' := by
+  obtain ⟨c, a⟩ := β
+  obtain ⟨c', a'⟩ := β'
+  have e₁ : c = c' := funext fun g => funext fun f => funext fun h => hc g f h
+  have e₂ : a = a' := funext ha
+  subst e₁
+  subst e₂
+  rfl
+
+section Identities
+
+variable {G : TwoCategoryData} {A : ActionData G} [DecidableEq A.Point] [DecidableEq G.Cell1]
+  [DecidableEq A.Arrow]
+
+/-- **The lift along an identity 1-cell is the identity arrow** (support; ledger L.encoding). -/
+theorem lift_id1 (hG : G.IsStrict) (hA : A.IsStrict) (u : G.Cell1) (a : A.Point)
+    (ha : A.over a = G.src1 u) (hu : u = G.id1 (G.src1 u)) :
+    TotalArrow.lift hA u a ha = (total G A hG hA).id1 a := by
+  apply TotalArrow.ext
+  · rfl
+  · show u = G.id1 (A.over a)
+    rw [ha]
+    exact hu
+  · show A.id (A.actPoint u a) = A.id a
+    rw [hu, ← ha, hA.actPoint_id1]
+
+/-- **The canonical 2-cell of an identity 2-cell is an identity** (support; ledger
+L.encoding). -/
+theorem canonical_id2 (hG : G.IsStrict) (hA : A.IsStrict) (θ : G.Cell2) (a : A.Point)
+    (ha : A.over a = G.src1 (G.src2 θ)) (hθ : θ = G.id2 (G.src2 θ)) :
+    TotalCell.canonical hG hA θ a ha =
+      (total G A hG hA).id2 (TotalArrow.lift hA (G.src2 θ) a ha) := by
+  have ht : G.tgt2 θ = G.src2 θ := by
+    rw [hθ, hG.tgt2_id2, hG.src2_id2]
+  apply TotalCell.ext
+  · exact hθ
+  · apply TotalArrow.ext
+    · rfl
+    · rfl
+    · show A.component θ a = A.id (A.actPoint (G.src2 θ) a)
+      rw [← hA.component_id2 _ _ ha, ← hθ]
+  · exact lift_congr hA ht rfl _ _
+
+end Identities
+
+end CentralTwoCategories
+
+namespace CentralComparison
+
+open CentralLaws CentralTables CentralBundles CentralTwoCategories
+
+section Encoding
+
+variable (C : Checked) (hm : 0 < C.tables.modulus) (hG : (decodeBase C).IsStrictTwoGroupoid)
+  (hA : (decodeAction C).IsStrict)
+
+/-- **The encoded record at a coordinate is the value of the pseudofunctor** (support; ledger
+L.encoding). -/
+theorem value_encode (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus)
+    {x : Unknown} (hx : x ∈ C.tables.coordinates) :
+    C.tables.value (encode C hG hA β).toRecord x = (valueAt C hG hA β x : Int) := by
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨hslot, -, -, -, -, -⟩ := hval (encode C hG hA β).toRecord
+  obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hx
+  obtain ⟨hlen, hget⟩ := List.getElem?_eq_some_iff.mp hi
+  rw [hslot _ _ hi]
+  have e : C.tables.coordinates.get ⟨i, hlen⟩ = x := by
+    rw [List.get_eq_getElem]
+    exact hget
+  show ((if h : i < C.tables.coordinates.length then
+    valueAt C hG hA β (C.tables.coordinates.get ⟨i, h⟩) else 0 : Nat) : Int) = _
+  rw [dite_eq_left hlen, e]
+
+/-- **`0`, read in `Z/m`, is a residue whose number is `0`** (support; ledger L.encoding). -/
+theorem ofInt_zero {m : Nat} (hm : 0 < m) {x : Fin m} (hx : x.val = 0) : ofInt hm 0 = x :=
+  fin_eq_of_eqMod (by rw [hx]; exact ofInt_eqMod hm 0)
+
+/-- **The encoded `c(k, h)` reads `C(V_k, V_h)`** (support; ledger L.encoding; H8-13c, l. 31), for
+a normal-unit pseudofunctor: at a coordinate by the encoding, and otherwise `k` or `h` is an
+identity, whose vertical arrow is an identity, so that both are `0`. -/
+theorem encode_c (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus)
+    (hN : β.NormalUnit) (k h : (decodeAction C).Arrow)
+    (hkh : (decodeAction C).src k = (decodeAction C).tgt h) :
+    ofInt hm (C.tables.c (encode C hG hA β).toRecord (Fin.val k) (Fin.val h)) =
+      curryC β k h hkh := by
+  obtain ⟨-, hmc, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, hnone, -, -, -, -⟩ := hval (encode C hG hA β).toRecord
+  show ofInt hm (C.tables.value _ (Unknown.c (Fin.val k) (Fin.val h))) = _
+  by_cases hmem : Unknown.c (Fin.val k) (Fin.val h) ∈ C.tables.coordinates
+  · rw [value_encode C hG hA β hmem]
+    dsimp only [valueAt]
+    rw [dite_eq_left (Fin.isLt k), dite_eq_left (Fin.isLt h),
+      dite_eq_left (show C.tables.src (Fin.val k) = C.tables.tgt (Fin.val h) from
+        congrArg Fin.val hkh)]
+    exact ofInt_val hm _
+  · rw [hnone _ hmem]
+    refine ofInt_zero hm ?_
+    cases hk' : C.tables.isIdent (Fin.val k) with
+    | true =>
+      have ek : k = (decodeAction C).id ((decodeAction C).src k) := (isIdentity_iff C k).mpr hk'
+      have eV : TotalArrow.vertical hG.toIsStrict hA k =
+          (decodedTotal C hG hA).id1 ((decodeAction C).tgt h) :=
+        (congrArg (TotalArrow.vertical hG.toIsStrict hA) ek).trans
+          ((vertical_id hG.toIsStrict hA _).trans (congrArg (decodedTotal C hG hA).id1 hkh))
+      exact (congrArg Fin.val (β.compositor_congr (f := TotalArrow.vertical hG.toIsStrict hA h)
+        (f' := TotalArrow.vertical hG.toIsStrict hA h) eV rfl hkh
+        rfl)).trans (hN.unit_left (TotalArrow.vertical hG.toIsStrict hA h) _)
+    | false =>
+      cases hh' : C.tables.isIdent (Fin.val h) with
+      | true =>
+        have eh : h = (decodeAction C).id ((decodeAction C).src h) :=
+          (isIdentity_iff C h).mpr hh'
+        have ht : (decodeAction C).tgt h = (decodeAction C).src h :=
+          (congrArg (decodeAction C).tgt eh).trans (hA.tgt_id _)
+        have eV : TotalArrow.vertical hG.toIsStrict hA h =
+            (decodedTotal C hG hA).id1 ((decodeAction C).src k) :=
+          (congrArg (TotalArrow.vertical hG.toIsStrict hA) eh).trans
+            ((vertical_id hG.toIsStrict hA _).trans
+              (congrArg (decodedTotal C hG hA).id1 (hkh.trans ht).symm))
+        exact (congrArg Fin.val (β.compositor_congr (g := TotalArrow.vertical hG.toIsStrict hA k)
+          (g' := TotalArrow.vertical hG.toIsStrict hA k) rfl eV hkh
+          (hA.tgt_id _).symm)).trans (hN.unit_right _ _)
+      | false =>
+        exact absurd ((hmc _ _).mpr ⟨Fin.isLt k, Fin.isLt h,
+          composable_iff.mpr (congrArg Fin.val hkh), hk', hh'⟩) hmem
+
+/-- **The encoded `b_u(h)` reads `C(ℓ_u(b), V_h)`** (support; ledger L.encoding; H8-13c, l. 31),
+for a normal-unit pseudofunctor: otherwise `u` or `h` is an identity, and so is the lift or the
+vertical arrow. -/
+theorem encode_b (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus)
+    (hN : β.NormalUnit) (u : (decodeBase C).Cell1) (h : (decodeAction C).Arrow)
+    (hh : (decodeAction C).over ((decodeAction C).src h) = (decodeBase C).src1 u) :
+    ofInt hm (C.tables.b (encode C hG hA β).toRecord (Fin.val u) (Fin.val h)) =
+      curryB β u h hh := by
+  obtain ⟨-, -, hmb, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, hnone, -, -, -, -⟩ := hval (encode C hG hA β).toRecord
+  show ofInt hm (C.tables.value _ (Unknown.b (Fin.val u) (Fin.val h))) = _
+  by_cases hmem : Unknown.b (Fin.val u) (Fin.val h) ∈ C.tables.coordinates
+  · rw [value_encode C hG hA β hmem]
+    dsimp only [valueAt]
+    rw [dite_eq_left (Fin.isLt u), dite_eq_left (Fin.isLt h),
+      dite_eq_left (show C.tables.over (C.tables.src (Fin.val h)) = C.tables.src1 (Fin.val u)
+        from congrArg Fin.val hh)]
+    exact ofInt_val hm _
+  · rw [hnone _ hmem]
+    refine ofInt_zero hm ?_
+    cases hu' : C.tables.isIdent1 (Fin.val u) with
+    | true =>
+      have eL : TotalArrow.lift hA u ((decodeAction C).tgt h)
+          ((hA.over_src_tgt h).symm.trans hh) =
+            (decodedTotal C hG hA).id1 ((decodeAction C).tgt h) :=
+        lift_id1 hG.toIsStrict hA u _ _ ((isIdentity1_iff C u).mpr hu')
+      exact (congrArg Fin.val (β.compositor_congr (f := TotalArrow.vertical hG.toIsStrict hA h)
+        (f' := TotalArrow.vertical hG.toIsStrict hA h) eL rfl rfl
+        rfl)).trans (hN.unit_left (TotalArrow.vertical hG.toIsStrict hA h) _)
+    | false =>
+      cases hh' : C.tables.isIdent (Fin.val h) with
+      | true =>
+        have eh : h = (decodeAction C).id ((decodeAction C).src h) :=
+          (isIdentity_iff C h).mpr hh'
+        have ht : (decodeAction C).tgt h = (decodeAction C).src h :=
+          (congrArg (decodeAction C).tgt eh).trans (hA.tgt_id _)
+        have eV : TotalArrow.vertical hG.toIsStrict hA h =
+            (decodedTotal C hG hA).id1 ((decodeAction C).tgt h) :=
+          (congrArg (TotalArrow.vertical hG.toIsStrict hA) eh).trans
+            ((vertical_id hG.toIsStrict hA _).trans
+              (congrArg (decodedTotal C hG hA).id1 ht.symm))
+        exact (congrArg Fin.val (β.compositor_congr
+          (g := TotalArrow.lift hA u ((decodeAction C).tgt h) ((hA.over_src_tgt h).symm.trans hh))
+          (g' := TotalArrow.lift hA u ((decodeAction C).tgt h) ((hA.over_src_tgt h).symm.trans hh))
+          rfl eV rfl (hA.tgt_id _).symm)).trans (hN.unit_right _ _)
+      | false =>
+        exact absurd ((hmb _ _).mpr ⟨Fin.isLt u, Fin.isLt h, hu',
+          arrowOver_iff.mpr (congrArg Fin.val hh), hh'⟩) hmem
+
+/-- **The encoded `t_(w,u)(a)` reads `C(ℓ_w(A_u a), ℓ_u(a))`** (support; ledger L.encoding;
+H8-13c, l. 33), for a normal-unit pseudofunctor: otherwise `w` or `u` is an identity, and so is
+its lift. -/
+theorem encode_t (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus)
+    (hN : β.NormalUnit) (w u : (decodeBase C).Cell1) (a : (decodeAction C).Point)
+    (hwu : (decodeBase C).src1 w = (decodeBase C).tgt1 u)
+    (ha : (decodeAction C).over a = (decodeBase C).src1 u) :
+    ofInt hm (C.tables.t (encode C hG hA β).toRecord (Fin.val w) (Fin.val u) (Fin.val a)) =
+      curryT β w u a hwu ha := by
+  obtain ⟨-, -, -, hmt, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, hnone, -, -, -, -⟩ := hval (encode C hG hA β).toRecord
+  show ofInt hm (C.tables.value _ (Unknown.t (Fin.val w) (Fin.val u) (Fin.val a))) = _
+  by_cases hmem : Unknown.t (Fin.val w) (Fin.val u) (Fin.val a) ∈ C.tables.coordinates
+  · rw [value_encode C hG hA β hmem]
+    dsimp only [valueAt]
+    rw [dite_eq_left (Fin.isLt w), dite_eq_left (Fin.isLt u), dite_eq_left (Fin.isLt a),
+      dite_eq_left (show C.tables.src1 (Fin.val w) = C.tables.tgt1 (Fin.val u) from
+        congrArg Fin.val hwu),
+      dite_eq_left (show C.tables.over (Fin.val a) = C.tables.src1 (Fin.val u) from
+        congrArg Fin.val ha)]
+    exact ofInt_val hm _
+  · rw [hnone _ hmem]
+    refine ofInt_zero hm ?_
+    cases hw' : C.tables.isIdent1 (Fin.val w) with
+    | true =>
+      have eL : TotalArrow.lift hA w ((decodeAction C).actPoint u a)
+          ((hA.over_actPoint u a ha).trans hwu.symm) = (decodedTotal C hG hA).id1
+            ((decodeAction C).tgt (TotalArrow.lift hA u a ha).arrow) :=
+        (lift_id1 hG.toIsStrict hA w _ _ ((isIdentity1_iff C w).mpr hw')).trans
+          (congrArg (decodedTotal C hG hA).id1 (hA.tgt_id _).symm)
+      exact (congrArg Fin.val (β.compositor_congr (f := TotalArrow.lift hA u a ha)
+        (f' := TotalArrow.lift hA u a ha) eL rfl (hA.tgt_id _).symm rfl)).trans
+        (hN.unit_left (TotalArrow.lift hA u a ha) _)
+    | false =>
+      cases hu' : C.tables.isIdent1 (Fin.val u) with
+      | true =>
+        have eu : u = (decodeBase C).id1 ((decodeBase C).src1 u) := (isIdentity1_iff C u).mpr hu'
+        have eA : (decodeAction C).actPoint u a = a := by
+          rw [eu, ← ha, hA.actPoint_id1]
+        have eL : TotalArrow.lift hA u a ha =
+            (decodedTotal C hG hA).id1 ((decodeAction C).actPoint u a) :=
+          (lift_id1 hG.toIsStrict hA u _ _ eu).trans
+            (congrArg (decodedTotal C hG hA).id1 eA.symm)
+        exact (congrArg Fin.val (β.compositor_congr
+          (g := TotalArrow.lift hA w ((decodeAction C).actPoint u a)
+            ((hA.over_actPoint u a ha).trans hwu.symm))
+          (g' := TotalArrow.lift hA w ((decodeAction C).actPoint u a)
+            ((hA.over_actPoint u a ha).trans hwu.symm))
+          rfl eL (hA.tgt_id _).symm (hA.tgt_id _).symm)).trans (hN.unit_right _ _)
+      | false =>
+        exact absurd ((hmt _ _ _).mpr ⟨Fin.isLt w, Fin.isLt u, Fin.isLt a,
+          composable1_iff.mpr (congrArg Fin.val hwu), hw', hu',
+          pointOver_iff.mpr (congrArg Fin.val ha)⟩) hmem
+
+/-- **The encoded `z_θ(a)` reads minus the 2-action at `θ̂_a`** (support; ledger L.encoding;
+H8-13c, l. 31), for a normal-unit pseudofunctor: otherwise `θ` is an identity 2-cell, and so is
+`θ̂_a`. -/
+theorem encode_z (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus)
+    (hN : β.NormalUnit) (θ : (decodeBase C).Cell2) (a : (decodeAction C).Point)
+    (ha : (decodeAction C).over a = (decodeBase C).src1 ((decodeBase C).src2 θ)) :
+    ofInt hm (C.tables.z (encode C hG hA β).toRecord (Fin.val θ) (Fin.val a)) =
+      curryZ β θ a ha := by
+  obtain ⟨-, -, -, -, hmz, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, hnone, -, -, -, -⟩ := hval (encode C hG hA β).toRecord
+  show ofInt hm (C.tables.value _ (Unknown.z (Fin.val θ) (Fin.val a))) = _
+  by_cases hmem : Unknown.z (Fin.val θ) (Fin.val a) ∈ C.tables.coordinates
+  · rw [value_encode C hG hA β hmem]
+    dsimp only [valueAt]
+    rw [dite_eq_left (Fin.isLt θ), dite_eq_left (Fin.isLt a),
+      dite_eq_left (show C.tables.over (Fin.val a) = C.tables.src1 (C.tables.src2 (Fin.val θ))
+        from congrArg Fin.val ha)]
+    exact ofInt_val hm _
+  · rw [hnone _ hmem]
+    refine ofInt_zero hm ?_
+    cases hθ' : C.tables.isIdent2 (Fin.val θ) with
+    | true =>
+      have h0 : (β.action (TotalCell.canonical hG.toIsStrict hA θ a ha)).val = 0 := by
+        rw [canonical_id2 hG.toIsStrict hA θ a ha ((isIdentity2_iff C θ).mpr hθ')]
+        exact hN.action_id2 _
+      have v := val_neg_eqMod (β.action (TotalCell.canonical hG.toIsStrict hA θ a ha))
+      rw [h0] at v
+      exact val_eq_zero_of_eqMod v
+    | false =>
+      exact absurd ((hmz _ _).mpr ⟨Fin.isLt θ, Fin.isLt a, hθ',
+        pointOver_iff.mpr (congrArg Fin.val ha)⟩) hmem
+
+/-- **Decoding after encoding is the identity on normal-unit, factorisation-normal pseudofunctor
+data** (support; ledger L.encoding; H8-13c, l. 39: "curry/uncurry are inverse ON
+factorization-normal record data"): by H8-13c's reconstruction
+(`centralComparison_reconstruction`) and the encoded accessors. -/
+theorem decode_encode (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus)
+    (hN : β.NormalUnit) (hF : β.FactorisationNormal) :
+    decode C hG hA hm (encode C hG hA β) = β := by
+  apply PseudofunctorData.eq_of_values
+  · intro g f h
+    show ofInt hm (C.tables.c (encode C hG hA β).toRecord (Fin.val g.arrow)
+        (Fin.val ((decodeAction C).actArrow g.cell f.arrow))) +
+      ofInt hm (C.tables.b (encode C hG hA β).toRecord (Fin.val g.cell) (Fin.val f.arrow)) +
+      ofInt hm (C.tables.t (encode C hG hA β).toRecord (Fin.val g.cell) (Fin.val f.cell)
+        (Fin.val f.point)) = β.compositor g f h
+    rw [encode_c C hm hG hA β hN _ _ (TotalArrow.arrows_composable hA h),
+      encode_b C hm hG hA β hN _ _ (TotalArrow.over_src_of_composable hA h),
+      encode_t C hm hG hA β hN _ _ _ (TotalArrow.cells_composable hA h) f.over_point]
+    exact (reconstruction_compositor β hN hF g f h).symm
+  · intro Θ
+    show -ofInt hm (C.tables.z (encode C hG hA β).toRecord (Fin.val Θ.base)
+        (Fin.val Θ.source.point)) -
+      ofInt hm (C.tables.c (encode C hG hA β).toRecord (Fin.val Θ.target.arrow)
+        (Fin.val ((decodeAction C).component Θ.base Θ.source.point))) = β.action Θ
+    rw [encode_z C hm hG hA β hN _ _ Θ.over_point,
+      encode_c C hm hG hA β hN _ _ (Θ.target_composable hA)]
+    exact (reconstruction_action β hN hF Θ).symm
+
+/-- **A choice of numbers below `m` is below `m`** (support; ledger L.encoding). -/
+theorem dite_lt {p : Prop} [hp : Decidable p] {m : Nat} {a : p → Nat} {b : ¬p → Nat}
+    (ha : ∀ h, a h < m) (hb : ∀ h, b h < m) : dite p a b < m := by
+  cases hp with
+  | isTrue h => exact ha h
+  | isFalse h => exact hb h
+
+include hm in
+/-- **Every value of pseudofunctor data is below `m`** (support; ledger L.encoding). -/
+theorem valueAt_lt (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus)
+    (x : Unknown) : valueAt C hG hA β x < C.tables.modulus := by
+  cases x with
+  | c k h =>
+    exact dite_lt (fun _ => dite_lt (fun _ => dite_lt (fun _ => Fin.isLt _) (fun _ => hm))
+      (fun _ => hm)) (fun _ => hm)
+  | b u h =>
+    exact dite_lt (fun _ => dite_lt (fun _ => dite_lt (fun _ => Fin.isLt _) (fun _ => hm))
+      (fun _ => hm)) (fun _ => hm)
+  | t w u p =>
+    exact dite_lt (fun _ => dite_lt (fun _ => dite_lt (fun _ => dite_lt (fun _ =>
+      dite_lt (fun _ => Fin.isLt _) (fun _ => hm)) (fun _ => hm)) (fun _ => hm))
+      (fun _ => hm)) (fun _ => hm)
+  | z θ p =>
+    exact dite_lt (fun _ => dite_lt (fun _ => dite_lt (fun _ => Fin.isLt _) (fun _ => hm))
+      (fun _ => hm)) (fun _ => hm)
+
+include hm in
+/-- **The encoding is in range** (support; ledger L.encoding). -/
+theorem isRecord_encode (β : PseudofunctorData (decodedTotal C hG hA) C.tables.modulus) :
+    C.tables.IsRecord (encode C hG hA β).toRecord := by
+  intro i hi
+  show (if h : i < C.tables.coordinates.length then
+    valueAt C hG hA β (C.tables.coordinates.get ⟨i, h⟩) else 0) < C.tables.modulus
+  rw [dite_eq_left hi]
+  exact valueAt_lt C hm hG hA β _
+
+end Encoding
+
+end CentralComparison
 
 /-! ## The statements, proved -/
 
@@ -2676,6 +3009,35 @@ theorem centralComparison_reconstruction_holds : centralComparison_reconstructio
   fun _ _ _ _ _ _ _ _ β hN hF =>
     ⟨fun g f h => reconstruction_compositor β hN hF g f h,
       fun Θ => reconstruction_action β hN hF Θ⟩
+
+/-- **(3) Admitted codes and factorisation-normal pseudofunctors, by explicit encoding and
+decoding, proved** (generated; ledger G1.rel, given S0.* and L.encoding; the review of #556,
+item 6): `centralComparison_equivalence`. The seven laws give a normal-unit decoding
+(`CentralComparison.normalUnit_of_laws`: each pseudofunctor law reduces, through the value
+lemmas, to integer congruences closed by the laws), and a normal-unit decoding gives the seven laws
+(`CentralComparison.laws_of_normalUnit`: each law is one pseudofunctor law at canonical cells);
+every decoding is factorisation-normal (`CentralComparison.factorisationNormal_decode`);
+admission is a record in range with the seven laws (#556's `CentralBundles.admitted_value_iff`,
+the clause of `centralBundles_classes` that uses no choice); encoding
+after decoding is the identity on codes in range (`CentralComparison.encode_decode`), and
+decoding after encoding on normal-unit, factorisation-normal data
+(`CentralComparison.decode_encode`, through H8-13c's reconstruction). No axiom of choice. -/
+theorem centralComparison_equivalence_holds : centralComparison_equivalence := by
+  intro C hm hG hA
+  have hclass : ∀ c : Code C.tables,
+      c.Admitted ↔ C.tables.IsRecord c.toRecord ∧ C.tables.Laws c.toRecord :=
+    fun c => CentralBundles.admitted_value_iff C.tables c.toRecord
+  refine ⟨fun c => ⟨normalUnit_of_laws C hm hG hA c, laws_of_normalUnit C hm hG hA c⟩,
+    factorisationNormal_decode C hm hG hA, fun c => ?_, fun c hc => encode_decode C hm hG hA c hc,
+    fun β hN hF => ⟨?_, decode_encode C hm hG hA β hN hF⟩⟩
+  · rw [hclass c]
+    exact ⟨fun ⟨hr, hl⟩ => ⟨hr, normalUnit_of_laws C hm hG hA c hl,
+        factorisationNormal_decode C hm hG hA c⟩,
+      fun ⟨hr, hn, _⟩ => ⟨hr, laws_of_normalUnit C hm hG hA c hn⟩⟩
+  · rw [hclass]
+    refine ⟨isRecord_encode C hm hG hA β, laws_of_normalUnit C hm hG hA _ ?_⟩
+    rw [decode_encode C hm hG hA β hN hF]
+    exact hN
 end Holds
 
 end TranscendentalSyntax.MLL.CaseTyped
