@@ -37,7 +37,9 @@ of that module is changed here.
 - P3's target `Naturals.noInitialObject`, with `Naturals.IsInitialType`
   (`CaseTyped.Naturals.Targets`): "from `I` to every type, at every assignment of atoms, there is
   a case-defined arrow, and it is unique up to `≃_c`". `noInitialGeneratedType` writes the same
-  property out at `genSignature`. The target at the naturals' signature stays stated there.
+  property out at `genSignature`. The target at the naturals' signature is proved in
+  `CaseTyped.Naturals.NoInitialObject`, from the forms over any signature of
+  `CaseTyped.ConstantArrowsAt`.
 - TFb's record 7230026267, §3, l. 103: "uniqueness, terminality and M_c^gen ≃ FinSet_{≠∅}, by
   separation, with FinSet as an oracle only": the category of nonempty finite sets has no initial
   object either. That comparison is not used here.

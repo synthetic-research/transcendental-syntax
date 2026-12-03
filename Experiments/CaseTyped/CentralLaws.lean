@@ -28,9 +28,10 @@ statement changes.
   about `P_sh` is stated again.
 
 **What it defines.** All in the namespace `CentralLaws`.
-- *The coefficients*: `Z/m` is the numbers below `m` with congruence modulo `m`. A coordinate's
-  values are numbers below `m`; an equation in `Z/m` is `EqMod m x y`, two integers with one
-  remainder.
+- *The coefficients*: the cyclic group `Z/m`, the numbers below `m` with congruence modulo `m`.
+  A coordinate's values are numbers below `m`; an equation in `Z/m` is `EqMod m x y`, two
+  integers with one remainder. H8-15b's `M` is any finite abelian group: only the cyclic case is
+  here, and it models the group `Z/m` for `m > 0` only ("Choices made here").
 - *Affine forms* (`Form`): a list of terms, each a coordinate with an integer coefficient, and a
   constant; with `Form.zero`, `Form.coord`, sum, negative and difference, the value at an
   assignment (`Form.eval`), and being zero there in `Z/m` (`Form.ZeroAt`).
@@ -161,7 +162,16 @@ every number below now is. H8-15d's own numbers are evidence of nothing: its aut
   2-cell is derived by the vertical law, is not expressed, so its 228 distinct cylinders have no
   counterpart here: the form with fourteen coordinates has no reference count of cylinders.
 - Minimality of the compiled family, deduplication, or a bound polynomial in an equation's arity.
-  A relation is listed by enumerating the assignments of its scope.
+  A relation is listed by enumerating the assignments of its scope. Nor is a normal form a least
+  defining equation: a form times a unit of `Z/m` has another normal form and the same relation.
+- An arbitrary finite abelian `M`, which H8-15b allows: the coefficients are cyclic. A product of
+  cyclic groups would compile each component with its own modulus; that is not done here. And
+  `Z/m` is treated as no field: `m` need not be prime, and no rank or nullity argument is used.
+- A model of `Z/0`: at `m = 0` the theorems hold as stated, with equality of integers and no
+  allowed value at any coordinate, which is no finite model of the group `Z`.
+- A validation of the tables. The record's scopes are checked; the tables' entries are not, and
+  an absent or ill-typed read is the literal zero, as a normalised unknown is. A validated table
+  interface, which would keep the two apart, is a later step.
 - Internal type formation. The carriers, the laws and the encoding are supplied data; what
   interaction supplies is admission and the classification, in the stipulated guard regime.
 
@@ -182,7 +192,9 @@ every number below now is. H8-15d's own numbers are evidence of nothing: its aut
   reproduction has them; so is any unknown that is no coordinate.
 - *Coefficients are integers and equations are congruences*: a form is evaluated in the integers
   and compared modulo `m`, so that the note's differences are written as they are. `m ≥ 1` is not
-  asked: at `m = 0` the congruence is equality and no field has an allowed value.
+  asked: at `m = 0` the congruence is equality of integers and no coordinate has an allowed
+  value. The theorems hold there as stated, but the reading as records over the group `Z/m` is
+  for `m > 0`.
 - *The scope is in increasing order of the coordinates*, each once, and the relation is listed in
   `tuplesBelow`'s lexicographic order, each row once.
 - *The order of the instances* is that of the reproduction's loops, and the families follow the
@@ -231,8 +243,9 @@ namespace CentralLaws
 /-! ## The coefficients: `Z/m` -/
 
 /-- **Equality in `Z/m`** (supplied; ledger L.encoding; #58 record 7342327667, H8-15b, l. 17,
-"finite abelian M"): two integers with one remainder modulo `m`. The coefficients are `Z/m`, a
-coordinate's values are the numbers below `m`, and an equation in `Z/m` is such a congruence. -/
+"finite abelian M"): two integers with one remainder modulo `m`. The coefficients are the cyclic
+`Z/m`, of the note's finite abelian groups the cyclic ones only; a coordinate's values are the
+numbers below `m`, and an equation in `Z/m` is such a congruence. -/
 def EqMod (m : Nat) (x y : Int) : Prop := x % (m : Int) = y % (m : Int)
 
 /-! ## Affine forms, and the constraint of a form -/
@@ -324,7 +337,8 @@ def reduceTerms (m : Nat) (ts : List (Nat × Int)) : List (Nat × Int) :=
 of #535, item 9, "alias before complement enumeration"): its terms merged, then reduced modulo `m`,
 and its constant reduced modulo `m`. So it has one term for each coordinate whose coefficient in
 `Z/m` is not zero, in the increasing order of the coordinates, with that coefficient between `1`
-and `m - 1`. *Two forms count as equal in `Z/m` when they have the same normal form*, and a form
+and `m - 1` when `m > 0`; at `m = 0` nothing is reduced, and the coefficients are the merged
+integers. *Two forms count as equal in `Z/m` when they have the same normal form*, and a form
 is the zero form in `Z/m` when its normal form is `Form.zero`. The scope and the relation of a
 form's constraint are read on the normal form: aliasing comes before the scope is read. -/
 def normal (m : Nat) (f : Form) : Form := ⟨reduceTerms m (mergeTerms f.terms), f.const % (m : Int)⟩
@@ -385,7 +399,7 @@ def entry2 (l : List (List Nat)) (i j : Nat) : Nat := (l.getD i []).getD j 0
 "Fix finite strict 2-groupoid Γ, strict A=Eρ:Γ→FinGpd, finite abelian M; all
 incidence/composition/transport tables supplied"): the finite index sets and the tables that the
 seven laws read, and nothing else.
-- `M` is `Z/m`, `m` the `modulus`.
+- `M` is the cyclic `Z/m`, `m` the `modulus`. The note's `M` is any finite abelian group.
 - `Γ`: its 1-cells are the numbers below `cells1` and its 2-cells those below `cells2`; its
   objects are numbers, compared and never listed. A 1-cell has a source and a target object, an
   object an identity 1-cell, and `w` after `u` a composite. A 2-cell `θ : u ⇒ u′` has a source and
@@ -1333,7 +1347,8 @@ identity is a coordinate): *equalities of lists and of numbers*, each to be comp
 - The size of the compiled family, with nothing deduplicated: 830, the 14 reserve cylinders and
   816 forbidden assignments; a new number [Lean]. The reproduction
   has no count of cylinders for this form: its 228 distinct cylinders are those of its form with
-  ten coordinates, where `z` at one 2-cell is derived, which this device does not express. -/
+  ten coordinates, where `z` at one 2-cell is derived, which this device does not express. The
+  two numbers count different things, and no discrepancy is to be read between them. -/
 def fixtureOneCounts : Prop :=
   fixtureOne.coordinates =
     [.c 1 2, .c 2 1, .b 1 1, .b 1 2, .t 1 1 0, .t 1 1 1, .z 1 0, .z 1 1, .z 2 0, .z 2 1,

@@ -1,6 +1,5 @@
 import Experiments.CaseTyped.ConstraintCompilerProofs
 import Experiments.CaseTyped.ConstraintCompilerCheckedProofs
-import Experiments.CaseTyped.ConstraintCompilerCategoryProofs
 
 /-!
 # R_c⁺: the finite local constraint compiler, calibrated (H8-15a, H8-14b)
@@ -8,12 +7,22 @@ import Experiments.CaseTyped.ConstraintCompilerCategoryProofs
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the nine fixtures that the specification
-`CaseTyped.ConstraintCompiler` states, and the two that `CaseTyped.ConstraintCompilerChecked` states
-for the checked entry point (the review of #530, item 3), each by its `_holds` theorem. It also
-states and proves the six regressions that the review of #530 lists (items 7 and 9), with the
-corollary on the classes of members that the last one uses, and one fixture of the restricted
-category (item 10). No module imports it, and no Gate 0 definition, base target, existing
+`CaseTyped.ConstraintCompiler` states, and the three that `CaseTyped.ConstraintCompilerChecked`
+states, two for the checked entry point (the review of #530, item 3) and one for the checked
+constructor and the validated pullback (the review of #535, items 1 and 5), each by its `_holds`
+theorem. It also states and proves the six regressions that the review of #530 lists (items 7 and
+9), and the regression for the order of the diagnostics that the review of #535 asks for (review
+6166690965, item 1). No module imports it, and no Gate 0 definition, base target, existing
 statement or checker changes.
+
+**Since the review of #535** (item 8), two things are elsewhere, each with its name, its statement
+and its row of the ledger.
+- *The corollary on the classes of members*, which the last of the six regressions uses, is
+  `CaseTyped.ConstraintCompilerProofs`'s, with its two lemmas, and its definition
+  `RecordShape.ClassesCorrespond` the specification's: they are general, and no fixture.
+- *The restricted category's fixture*, with its two systems, is
+  `CaseTyped.ConstraintCompilerCategoryCalibration`'s. So this module no longer imports
+  `CaseTyped.ConstraintCompilerCategoryProofs`, and nothing of the arrow category.
 
 **What it proves.**
 - *#513's C2 family, recovered* (`Fixtures.fixtureCompiledC2_holds`): the compiled family of the
@@ -45,6 +54,13 @@ statement or checker changes.
   duplicated row, a row too short, a row too long and an out-of-range entry, each with the
   family it compiles to, *as lists*, by computation, the family `[(j), (1)]` admitting exactly `0`
   by exact admission; and it rejects `fixtureIllScoped`'s input, with its error.
+- *The checked constructor, and the identity pullback of a system with a row too long*
+  (`Fixtures.fixtureCheckedSystem_holds`; the review of #535, items 1 and 5): the checked
+  constructor returns a system, with its input's shape and constraints, on each of the six
+  relations above, and the two errors on the two rejected inputs. The system that it returns on a
+  relation with a row too long is changed by the pullback along the identity map of records,
+  which has the one constraint `x = 0`, an equality of lists of constraints, while the compiled
+  family is the same, as lists. So the identity's pullback is not the system, in general.
 - *Six regressions* (the review of #530, items 7 and 9), each stated here, as a `Prop` of
   `Fixtures`, and proved here, and each saying which equality it proves.
   - *A duplicated allowed row* (`Fixtures.fixtureDuplicateRows_holds`): the same compiled family,
@@ -67,19 +83,16 @@ statement or checker changes.
     record admitted on the target having the reserved leaf as its value on the source.
   - *A value permutation that is not the identity* (`Fixtures.fixturePermuteValues_holds`): the
     swap of `e`'s two values in the C2 system; the permuted constraint and its family, as lists;
-    the same admitted values along the swap; and a bijection on the `≃_c`-classes of members.
-- *The corollary on classes* (`constraintCompiler_permuteValues_classes`, the review of #530,
-  item 7): for a permutation of a field's allowed values, the `≃_c`-classes of the members of the
-  two guarded behaviours correspond one to one (`RecordShape.ClassesCorrespond`), through
-  `constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues`, the
-  classification, and `constraintCompiler_reaches_of_injective_range`, by which an injective map
-  that keeps a finite range reaches every value of it. It is general, not a fixture; it stands
-  here because nothing else uses it.
-- *The restricted category at two objects* (`Fixtures.fixtureRestrictedArrows_holds`; the review
-  of #530, item 10): on the one field `D`, the system `x = 0` and a system that admits nothing.
-  Two different classes of case-defined arrows are identified on the admitted source, so the
-  restricted equality is strictly coarser than that of the ambient classes; the hom-type out of
-  the system that admits nothing has one element, and the one into it is empty.
+    the same admitted values along the swap; and a bijection on the `≃_c`-classes of members, by
+    the corollary `constraintCompiler_permuteValues_classes` of
+    `CaseTyped.ConstraintCompilerProofs`.
+- *The order of the diagnostics* (`Fixtures.fixtureDiagnosticOrder_holds`; the review of #535,
+  item 1), stated here and proved here too: on two fields, two well-scoped constraints, then one
+  that reads three coordinates the shape lacks, then another ill-scoped one. The checked
+  compiler's error names the place `2`, the first constraint with a missing coordinate, and with
+  the last two exchanged it names the place `2` again, with the other constraint's coordinate.
+  What is promised is the first ill-scoped constraint; which of its missing coordinates is
+  reported is not.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
 `CaseTyped.ConstraintCompiler`.
@@ -97,15 +110,24 @@ statement or checker changes.
   item 7, for the corollary: "A finite allowed-range permutation gives a bijection on admitted
   classes; bundle that as a corollary if needed"; and item 5, for the two hypotheses of the listed
   size: "the Nodup/subset hypotheses are essential".
+- The review of #535 (review 6166690965), item 1, for the order of the diagnostics: "Accept Except
+  ScopeError with zero-based constraint index and offending coordinate; no need to prove the
+  coordinate is the first in its scope unless that becomes a promised diagnostic API. The
+  first-constraint guarantee is already proved. … Add a multi-constraint regression with a valid
+  prefix, several bad coordinates and another invalid constraint afterwards to exercise diagnostic
+  order"; and item 8, for what left this module: "separate the restricted category fixture from
+  the compiler calibration … Move general ClassesCorrespond and its three supporting
+  lemmas/theorem to compiler spec/proofs rather than leave general results inside calibration".
 
-**What is not claimed.** Anything beyond the fixtures and the one corollary: no count of H8-15d, no
-law family of H8-15b, no minimality, and nothing about dependent or higher types. The lists are
-compared as lists only where the fixture says so. Of encoding independence there is what #530 has
-and the corollary on classes, which concerns the order of a field's allowed values and nothing
-else: the reserved leaf stays last, and no raw member of one behaviour is compared with one of
-another. Of the restricted category there is the one fixture, at two supplied systems on one
-field: it claims no initial object among the members of a sequent, no internal empty type and no
-type formation. Nothing here concerns the table category.
+**What is not claimed.** Anything beyond the fixtures: no count of H8-15d, no law family of H8-15b,
+no minimality, and nothing about dependent or higher types. The lists are compared as lists only
+where the fixture says so. Of encoding independence there is what #530 has and its corollary on
+classes, at one fixture: it concerns the order of a field's allowed values and nothing else, the
+reserved leaf stays last, and no raw member of one behaviour is compared with one of another. Of
+the diagnostics, nothing beyond `constraintCompiler_checked_failure` is promised: that the
+fixture's error names the first missing coordinate of its scope is what the computation gives, and
+no statement says so. Nothing here concerns the arrow category, the restricted category or the
+table category.
 
 **Choices made here.**
 - *List equalities are computations*: each `rfl` unfolds the compiler on the fixture's data.
@@ -118,247 +140,57 @@ type formation. Nothing here concerns the table category.
   proved about them elsewhere.
 - *Well-scopedness is read off the validation* in the new proofs, by
   `constraintCompiler_validate_iff` and a computation.
-- *The correspondence of classes is a definition*, `RecordShape.ClassesCorrespond`, of four
-  clauses on closed points and members, with no quotient type: defined on every class, onto,
-  well defined and injective.
-- *That a permutation reaches every allowed value is derived*, by counting on lists
-  (`constraintCompiler_reaches_of_injective_range`), so that the corollary has the hypotheses of
-  `constraintCompiler_permuteValues` and no other.
+- *The diagnostics' regression names its two ill-scoped constraints*, `Fixtures.threeMissing` and
+  `Fixtures.oneMissing`, and states the two errors as they compute, by `rfl`; its docstring says
+  which part of each error is promised.
 
 **Choice.** `Classical.choice` is used by the theorems that prove something of a guarded
 behaviour, through #520's theorems: the four fixtures `Fixtures.fixtureEmptyRelation_holds`,
 `Fixtures.fixtureEmptyField_holds`, `Fixtures.fixtureZeroCoordinates_holds` and
-`Fixtures.fixtureEmptyScope_holds`, and, of the regressions,
-`constraintCompiler_closedPoint_iff_admitted`, `constraintCompiler_permuteValues_classes` and
-`Fixtures.fixturePermuteValues_holds`; through core's `List.nodup_range`, by
-`constraintCompiler_reaches_of_injective_range`; and, through #498's `CaseHom`, by
-`Fixtures.fixtureRestrictedArrows` and `Fixtures.fixtureRestrictedArrows_holds`. Every other
-declaration uses at most `propext` and `Quot.sound`: the seven fixtures
-`Fixtures.fixtureCompiledC2_holds`,
+`Fixtures.fixtureEmptyScope_holds`, and, of the regressions, `Fixtures.fixturePermuteValues_holds`,
+through `constraintCompiler_permuteValues_classes`. Every other declaration uses at most `propext`
+and `Quot.sound`: the seven fixtures `Fixtures.fixtureCompiledC2_holds`,
 `Fixtures.fixtureCompiledC2Fibres_holds`, `Fixtures.fixtureAliasing_holds`,
 `Fixtures.fixtureDiagonal_holds`, `Fixtures.fixtureIllScoped_holds`,
-`Fixtures.fixtureCheckedAccepts_holds` and `Fixtures.fixtureCheckedRejects_holds`; the five
-regressions `Fixtures.fixtureDuplicateRows_holds`, `Fixtures.fixtureRowLengths_holds`,
-`Fixtures.fixtureOutOfRange_holds`, `Fixtures.fixtureMixedComposition_holds` and
-`Fixtures.fixtureSmallerRange_holds`; and the definitions and statements,
-`RecordShape.ClassesCorrespond` and `Fixtures.fixturePermuteValues` among them.
+`Fixtures.fixtureCheckedAccepts_holds` and `Fixtures.fixtureCheckedRejects_holds`, and with them
+`Fixtures.fixtureCheckedSystem_holds`; the six regressions `Fixtures.fixtureDuplicateRows_holds`,
+`Fixtures.fixtureRowLengths_holds`, `Fixtures.fixtureOutOfRange_holds`,
+`Fixtures.fixtureMixedComposition_holds`, `Fixtures.fixtureSmallerRange_holds` and
+`Fixtures.fixtureDiagnosticOrder_holds`; and the definitions and statements,
+`Fixtures.fixturePermuteValues` among them.
 
-**Ledger** (plan §4). Scope: base. Calibration: the eleven fixtures' proofs (G1.rel, given S0.* and
+**Ledger** (plan §4). Scope: base. Calibration: the twelve fixtures' proofs (G1.rel, given S0.* and
 L.encoding), each with its statement's row, which is now proved, and two lemmas (L.encoding,
-G1.rel); the six regressions, each stated and proved here (G1.rel, given S0.* and L.encoding;
-proved), with their data (S0.sorts, L.encoding; lean target, as the other fixtures' data) and one
-lemma (L.encoding); the corollary on classes with its definition and its two lemmas (G1.rel,
-L.encoding; proved);
-and the restricted category's fixture (G1.comp, given S0.* and L.encoding; proved) with its two
-systems (L.encoding). Supplied here: nothing. Generated here: nothing.
+G1.rel); the six regressions of the review of #530 and the one of the review of #535, each stated
+and proved here (G1.rel, given S0.* and L.encoding; proved), with their data (S0.sorts, L.encoding;
+lean target, as the other fixtures' data) and one lemma (L.encoding). Supplied here: nothing.
+Generated here: nothing. The corollary on classes, with its definition and its two lemmas, and the
+restricted category's fixture, with its two systems, changed module with their rows (the review of
+#535, item 8).
 
 **Imports.** `CaseTyped.ConstraintCompilerProofs`, for the general theorems
 (`constraintCompiler_admitted_iff_holds`, `constraintCompiler_classification_holds`,
 `constraintCompiler_fix_holds`, `constraintCompiler_substitution_holds`,
-`constraintCompiler_permuteValues_holds`, the edge cases), `LocalConstraint.pull_wellScoped`,
+`constraintCompiler_permuteValues_holds`, `constraintCompiler_permuteValues_classes`, the edge
+cases), `LocalConstraint.pull_wellScoped`,
 `LocalConstraint.alias_holds_iff`, `RecordShape.readsFrom_fixSource` and
 `RecordShape.ReadsFrom.comp`; through it
 `CaseTyped.ConstraintCompiler`, for the fixtures' statements and data, and
 `CaseTyped.NegativeGuardProofs`, for #520's lemmas (`Fixtures.guardAdmitted_c2_iff`,
 `guardAdmitted_reserveCylinders_iff`, `Fixtures.isValue_c2Field_iff`,
 `Fixtures.fixtureOverlappingGuards_holds`, `familyCovers_guards_iff`).
-`CaseTyped.ConstraintCompilerCheckedProofs`, for `constraintCompiler_validate_iff_holds`; through it
-`CaseTyped.ConstraintCompilerChecked`, for the two checked fixtures' statements and the checked
-compiler. `CaseTyped.ConstraintCompilerCategoryProofs`, for the restricted category's fixture
-(`WellScopedSystem.restrictedHom_unique_of_empty`,
-`constraintCompiler_restricted_emptyTarget_holds`, `WellScopedSystem.keepsAdmitted_id`); through it
-`CaseTyped.ArrowCategory` (`CaseHom.toFun_surjective`, `CaseHom.toFun_id`). No calibration module is
-imported, and no module imports this one.
+`CaseTyped.ConstraintCompilerCheckedProofs`, for `constraintCompiler_validate_iff_holds`,
+`constraintCompiler_checkedSystem_holds` and `WellScopedSystem.pullback_identity_compile`; through
+it `CaseTyped.ConstraintCompilerChecked`, for the three checked fixtures' statements, the checked
+compiler, the checked constructor and the validated pullback. Nothing of the arrow category:
+`CaseTyped.ConstraintCompilerCategoryProofs` is no longer imported, the restricted category's
+fixture being `CaseTyped.ConstraintCompilerCategoryCalibration`'s (the review of #535, item 8). No
+calibration module is imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
 
 open SourceStellar
-
-/-! ## A corollary: a permutation of a field's allowed values, on the classes of members
-
-The review of #530, item 7: "A finite allowed-range permutation gives a bijection on admitted
-classes; bundle that as a corollary if needed." It is a corollary of
-`constraintCompiler_permuteValues` and of the classification, stated with an explicit notion of
-correspondence between the `≃_c`-classes of two guarded behaviours, and it is the one statement
-on encoding independence that this follow-up adds. -/
-
-/-- **A relabelling of records gives a bijection between the `≃_c`-classes of two guarded
-behaviours** (calibration; ledger G1.rel; the review of #530, item 7, "a bijection on admitted
-classes"): for two systems on one shape, at two sites, and a map `p` of records,
-- the closed point of a record is a member of the first behaviour iff the closed point of its
-  image is a member of the second;
-- every member of the first is `≃_c` to the closed point of a record whose image's closed point
-  is a member of the second: the correspondence is defined on every class;
-- every member of the second is `≃_c` to the closed point of the image of a record whose closed
-  point is a member of the first: it reaches every class;
-- and two closed points that are members of the first are `≃_c` iff their images' closed points
-  are: it is well defined on the classes, and injective.
-
-*The equality* is `≃_c`, on both sides: the classes of members correspond one to one. No raw
-constellation of one behaviour is compared with one of the other, and nothing is said of the
-cylinders. -/
-def RecordShape.ClassesCorrespond (S : RecordShape) (cs cs' : List LocalConstraint)
-    (p : (Nat → Nat) → Nat → Nat) (o o' : StableSite) : Prop :=
-  (∀ a : Nat → Nat,
-    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
-      guardedBehaviour S.sort o' (S.guards cs') (point o' (S.value (p a)))) ∧
-  (∀ Φ, guardedBehaviour S.sort o (S.guards cs) Φ →
-    ∃ a : Nat → Nat, EquivC (Location.single o S.sort) Φ (point o (S.value a)) ∧
-      guardedBehaviour S.sort o' (S.guards cs') (point o' (S.value (p a)))) ∧
-  (∀ Ψ, guardedBehaviour S.sort o' (S.guards cs') Ψ →
-    ∃ a : Nat → Nat, EquivC (Location.single o' S.sort) Ψ (point o' (S.value (p a))) ∧
-      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a))) ∧
-  ∀ a b : Nat → Nat,
-    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) →
-    guardedBehaviour S.sort o (S.guards cs) (point o (S.value b)) →
-      (EquivC (Location.single o S.sort) (point o (S.value a)) (point o (S.value b)) ↔
-        EquivC (Location.single o' S.sort) (point o' (S.value (p a)))
-          (point o' (S.value (p b))))
-
-/-- **The closed point of a record is a member iff the record's value is admitted** (calibration;
-ledger G1.rel): #520's `guardedBehaviour_closedPoint_iff` at a compiled family, whose guards are
-well-sorted, and a record's value, which is a value of the sort. -/
-theorem constraintCompiler_closedPoint_iff_admitted (S : RecordShape) (cs : List LocalConstraint)
-    (o : StableSite) (a : Nat → Nat) :
-    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
-      GuardAdmitted S.sort (S.guards cs) (S.value a) :=
-  (guardedBehaviour_closedPoint_iff (S.wellSorted_guards cs) (S.isValue_value a)).trans
-    ⟨fun h => ⟨S.isValue_value a, h⟩, fun h => h.2⟩
-
-/-- **An injective map that keeps a finite range reaches every value of it** (calibration; ledger
-L.encoding): the images of `0`, …, `n - 1` are `n` distinct numbers below `n`, so none is missing;
-if `y` were, they would be `n` distinct elements of a list of length `n - 1`. By counting, on
-lists, with core's `List.Nodup.length_le_of_subset`. It uses `Classical.choice`, through core's
-`List.nodup_range`. -/
-theorem constraintCompiler_reaches_of_injective_range {π : Nat → Nat} {n : Nat}
-    (hinj : ∀ x y, π x = π y → x = y) (hrange : ∀ x, π x < n ↔ x < n) :
-    ∀ y, y < n → ∃ x, π x = y := by
-  intro y hy
-  have hnodup : ((List.range n).map π).Nodup :=
-    List.Pairwise.map π (fun a b hab h => hab (hinj a b h)) List.nodup_range
-  have hmem : y ∈ (List.range n).map π := by
-    refine Decidable.byContradiction fun hno => ?_
-    have hsub : (List.range n).map π ⊆ (List.range n).erase y := fun z hz => by
-      obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hz
-      exact (List.mem_erase_of_ne fun h : π x = y => hno (h ▸ hz)).mpr
-        (List.mem_range.mpr ((hrange x).mpr (List.mem_range.mp hx)))
-    have hle := hnodup.length_le_of_subset hsub
-    rw [List.length_map, List.length_range,
-      List.length_erase_of_mem (List.mem_range.mpr hy), List.length_range] at hle
-    exact absurd hle (Nat.not_le_of_lt (Nat.sub_lt (Nat.zero_lt_of_lt hy) Nat.one_pos))
-  obtain ⟨x, -, hx⟩ := List.mem_map.mp hmem
-  exact ⟨x, hx⟩
-
-/-- **A permutation of a field's allowed values gives a bijection on the classes of members**
-(calibration; ledger G1.rel, given S0.* and L.encoding; the review of #530, item 7: "A finite
-allowed-range permutation gives a bijection on admitted classes; bundle that as a corollary if
-needed"): let `π` be injective and keep the allowed values of the field `i`, the hypotheses of
-`constraintCompiler_permuteValues`. Then, for a system of well-scoped constraints, at any two
-sites, the `≃_c`-classes of the members of its guarded behaviour and those of the system with `π`
-applied to that field's values correspond one to one, by `π` at the coordinate `i` of the records
-(`RecordShape.ClassesCorrespond`).
-
-*The equality* is `≃_c`-classes. The closed points correspond by
-`constraintCompiler_permuteValues` and #520's `guardedBehaviour_closedPoint_iff`; every member of
-either behaviour is `≃_c` to a satisfying record's closed point, by the classification at each
-system, and a satisfying record of the permuted system is the image of one, `π` reaching every
-allowed value; and two satisfying values' closed points are `≃_c` iff the values are equal, which
-`π` keeps and reflects, being injective. That `π` reaches every allowed value follows from the
-two hypotheses, the range being finite (`constraintCompiler_reaches_of_injective_range`).
-
-This is independence of the order in which a field's allowed values are listed, on the classes of
-members, as `constraintCompiler_permuteValues` is on the admitted values; the reserved leaf stays
-last, and nothing else of the encoding is concerned. It uses `Classical.choice`, through #520's
-theorems. -/
-theorem constraintCompiler_permuteValues_classes (S : RecordShape) (cs : List LocalConstraint)
-    (i : Nat) (π : Nat → Nat) (hinj : ∀ x y, π x = π y → x = y)
-    (hrange : ∀ x, π x < S.size i ↔ x < S.size i) (hcs : ∀ c ∈ cs, c.WellScoped S)
-    (o o' : StableSite) :
-    S.ClassesCorrespond cs (cs.map (LocalConstraint.permuteValues i π))
-      (fun a j => if j = i then π (a j) else a j) o o' := by
-  have hsurj := constraintCompiler_reaches_of_injective_range hinj hrange
-  have hcs' : ∀ c ∈ cs.map (LocalConstraint.permuteValues i π), c.WellScoped S := fun c hc => by
-    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
-    exact hcs d hd
-  have hperm := constraintCompiler_permuteValues_holds S cs i π hinj hrange hcs
-  have hadm := constraintCompiler_admitted_iff_holds S cs hcs
-  have hadm' := constraintCompiler_admitted_iff_holds S _ hcs'
-  have hclass := constraintCompiler_classification_holds S cs hcs o
-  have hclass' := constraintCompiler_classification_holds S _ hcs' o'
-  have hpoint : ∀ a : Nat → Nat,
-      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
-        guardedBehaviour S.sort o' (S.guards (cs.map (LocalConstraint.permuteValues i π)))
-          (point o' (S.value fun j => if j = i then π (a j) else a j)) := fun a =>
-    (constraintCompiler_closedPoint_iff_admitted S cs o a).trans
-      ((hperm a).symm.trans (constraintCompiler_closedPoint_iff_admitted S _ o' _).symm)
-  have hallowed : ∀ {a : Nat → Nat},
-      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) →
-        ∀ j, j < S.arity → a j < S.size j := fun {a} h =>
-    ((hadm.2 a).mp ((hadm.1 _).mp
-      ((constraintCompiler_closedPoint_iff_admitted S cs o a).mp h))).1
-  refine ⟨hpoint, fun Φ hΦ => ?_, fun Ψ hΨ => ?_, fun a b ha hb => ?_⟩
-  · obtain ⟨v, ⟨a, rfl, ha, hholds⟩, hE⟩ := hclass.2.1 Φ hΦ
-    exact ⟨a, hE, (hpoint a).mp (hclass.1 _ ⟨a, rfl, ha, hholds⟩)⟩
-  · obtain ⟨v, ⟨b, rfl, hb, hholds⟩, hE⟩ := hclass'.2.1 Ψ hΨ
-    have hmem : guardedBehaviour S.sort o' (S.guards (cs.map (LocalConstraint.permuteValues i π)))
-        (point o' (S.value b)) := hclass'.1 _ ⟨b, rfl, hb, hholds⟩
-    by_cases hi : i < S.arity
-    · obtain ⟨x, hx⟩ := hsurj (b i) (hb i hi)
-      have hfun : (fun j => if j = i then π ((fun j => if j = i then x else b j) j)
-          else (fun j => if j = i then x else b j) j) = b := funext fun j => by
-        show (if j = i then π (if j = i then x else b j) else if j = i then x else b j) = b j
-        by_cases hj : j = i
-        · rw [ite_eq_left hj, ite_eq_left hj, hx, hj]
-        · rw [ite_eq_right hj, ite_eq_right hj]
-      refine ⟨fun j => if j = i then x else b j, ?_, ?_⟩
-      · show EquivC (Location.single o' S.sort) Ψ (point o' (S.value fun j =>
-          if j = i then π ((fun j => if j = i then x else b j) j)
-          else (fun j => if j = i then x else b j) j))
-        rw [hfun]
-        exact hE
-      · refine (hpoint _).mpr ?_
-        rw [hfun]
-        exact hmem
-    · have hval : S.value (fun j => if j = i then π (b j) else b j) = S.value b :=
-        (S.value_eq_iff _ b).mpr fun j hj => by
-          show min (if j = i then π (b j) else b j) (S.size j) = min (b j) (S.size j)
-          rw [ite_eq_right fun hji : j = i => hi (hji ▸ hj)]
-      refine ⟨b, ?_, ?_⟩
-      · show EquivC (Location.single o' S.sort) Ψ
-          (point o' (S.value fun j => if j = i then π (b j) else b j))
-        rw [hval]
-        exact hE
-      · refine (hpoint b).mpr ?_
-        rw [hval]
-        exact hmem
-  · have hb' := hallowed hb
-    have hsa : S.Satisfies cs (S.value a) :=
-      (hadm.1 _).mp ((constraintCompiler_closedPoint_iff_admitted S cs o a).mp ha)
-    have hsb : S.Satisfies cs (S.value b) :=
-      (hadm.1 _).mp ((constraintCompiler_closedPoint_iff_admitted S cs o b).mp hb)
-    have hsa' := (hadm'.1 _).mp
-      ((constraintCompiler_closedPoint_iff_admitted S _ o' _).mp ((hpoint a).mp ha))
-    have hsb' := (hadm'.1 _).mp
-      ((constraintCompiler_closedPoint_iff_admitted S _ o' _).mp ((hpoint b).mp hb))
-    have hpb : ∀ j, j < S.arity → (fun j => if j = i then π (b j) else b j) j < S.size j :=
-      ((hadm'.2 _).mp hsb').1
-    refine (hclass.2.2.1 _ _ hsa hsb).trans (Iff.trans ?_ (hclass'.2.2.1 _ _ hsa' hsb').symm)
-    constructor
-    · intro h
-      refine (S.value_eq_iff _ _).mpr fun j hj => ?_
-      show min (if j = i then π (a j) else a j) (S.size j) =
-        min (if j = i then π (b j) else b j) (S.size j)
-      rw [S.eq_of_value_eq h hb' hj]
-    · intro h
-      refine (S.value_eq_iff _ _).mpr fun j hj => ?_
-      have hj' : (if j = i then π (a j) else a j) = if j = i then π (b j) else b j :=
-        S.eq_of_value_eq h hpb hj
-      by_cases hji : j = i
-      · rw [ite_eq_left hji, ite_eq_left hji] at hj'
-        rw [hinj _ _ hj']
-      · rw [ite_eq_right hji, ite_eq_right hji] at hj'
-        rw [hj']
 
 namespace Fixtures
 
@@ -620,6 +452,45 @@ G1.rel, given S0.* and L.encoding; the review of #530, item 3): `fixtureCheckedR
 validation, the two errors and the unchecked family are computations: *equalities of lists*, and
 of errors under `Except.error`. No axiom of choice. -/
 theorem fixtureCheckedRejects_holds : fixtureCheckedRejects := ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **The checked constructor on one field, and the identity pullback of a system with a row too
+long, proved** (calibration; ledger G1.rel, given S0.* and L.encoding; the review of #535, items 1
+and 5): `fixtureCheckedSystem`. Each of the six relations passes the validation, by computation, so
+the checked constructor returns a system with this shape and these constraints
+(`constraintCompiler_checkedSystem`); the two errors are computations, *equalities of errors*. A
+system that the constructor returns on the relation with a row too long has that relation
+(`constraintCompiler_checkedSystem`), so its pullback along the identity map has the one constraint
+`x = 0`, by computation, *an equality of lists of constraints*; the two systems' relations then
+list one row and two, so they differ; and the compiled family is the same, as lists
+(`WellScopedSystem.pullback_identity_compile`). No axiom of choice. -/
+theorem fixtureCheckedSystem_holds : fixtureCheckedSystem := by
+  refine ⟨fun cs hcs => ?_, rfl, rfl, fun A hA h => ?_⟩
+  · have hvalid : c2FibreRecord.validate cs = true := by
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rw [List.mem_singleton.mp hcs]
+      rfl
+    obtain ⟨A, hA⟩ := (constraintCompiler_checkedSystem_holds.1 c2FibreRecord cs).1.mpr hvalid
+    exact ⟨A, hA, (constraintCompiler_checkedSystem_holds.1 c2FibreRecord cs).2.1 A hA⟩
+  · obtain ⟨-, hc⟩ := (constraintCompiler_checkedSystem_holds.1 c2FibreRecord _).2.1 A hA
+    have hpulled : (A.pullback A.shape FieldSource.coord h).constraints = [zeroOnly] := by
+      show A.constraints.map (LocalConstraint.pull FieldSource.coord) = [zeroOnly]
+      rw [hc]
+      rfl
+    refine ⟨hpulled, fun heq => ?_, A.pullback_identity_compile h⟩
+    have hlen : (A.pullback A.shape FieldSource.coord h).constraints.map
+        (fun c => c.allowed.length) = A.constraints.map fun c => c.allowed.length :=
+      congrArg (fun B : WellScopedSystem => B.constraints.map fun c => c.allowed.length) heq
+    rw [hpulled, hc] at hlen
+    exact absurd hlen (by decide)
 
 /-! ## Regressions (the review of #530, items 7 and 9)
 
@@ -1024,74 +895,61 @@ theorem fixturePermuteValues_holds : fixturePermuteValues := by
   · exact constraintCompiler_permuteValues_classes c2Record [c2Constraint] 0 swapBits hinj hrange
       wellScoped_c2Constraint o o'
 
-/-! ## The restricted category at two one-field systems (the review of #530, item 10) -/
+/-! ## A regression for the order of the diagnostics (the review of #535, item 1)
 
-/-- **The system `x = 0` on one field, as an object** (calibration; ledger L.encoding): the shape
-`D` with the constraint `x = 0`, well-scoped by the validation. It admits the one value `0`, of
-the three values of `D`. -/
-def zeroSystem : WellScopedSystem :=
-  ⟨c2FibreRecord, [zeroOnly], (constraintCompiler_validate_iff_holds _ _).mp rfl⟩
+"Add a multi-constraint regression with a valid prefix, several bad coordinates and another
+invalid constraint afterwards to exercise diagnostic order." Stated here, as a `Prop`, and proved
+here, as the regressions above are. -/
 
-/-- **A system with an empty relation, as an object** (calibration; ledger L.encoding): the shape
-`D` with the constraint on the coordinate `0` that lists nothing, well-scoped by the validation.
-It admits no value, and its sort is `D`, which has three. -/
-def emptyRelationSystem : WellScopedSystem :=
-  ⟨c2FibreRecord, [⟨[0], []⟩], (constraintCompiler_validate_iff_holds _ _).mp rfl⟩
+/-- **A constraint that reads three coordinates outside two fields** (calibration; ledger
+L.encoding; the review of #535, item 1, "several bad coordinates"): its scope reads the coordinates
+`5`, `3` and `7`, which a shape with two fields lacks, among `0` and `1`, which it has. Its
+relation lists one row; the scope alone makes it ill-scoped. -/
+def threeMissing : LocalConstraint := ⟨[0, 5, 1, 3, 7], [[0, 0, 1, 0, 0]]⟩
 
-/-- **The restricted category at two objects** (calibration; ledger G1.comp, given S0.* and
-L.encoding; #58 record 7341973333, H8-14d, l. 38: "restricted equality is new and generally
-coarser than ambient EquivC"; record 7342327667, H8-15c, l. 31: "Empty source allowed,
-nonempty-to-empty no preserving map"; the review of #530, item 10): on the one field `D`,
-- the system `x = 0` admits exactly the value `0`, and the system with an empty relation admits
-  nothing, while its sort has a closed value;
-- *the equality is strictly coarser than that of the ambient classes*: two different classes of
-  case-defined arrows `D → D` both keep the admitted values of `x = 0` and are identified on
-  them;
-- the hom-type from the system that admits nothing to `x = 0` has exactly one element;
-- and the hom-type from `x = 0` to the system that admits nothing is empty.
+/-- **A constraint that reads one coordinate outside two fields** (calibration; ledger L.encoding;
+the review of #535, item 1, "another invalid constraint afterwards"): the coordinate `9`. -/
+def oneMissing : LocalConstraint := ⟨[9], [[0]]⟩
 
-The last two instantiate `constraintCompiler_restricted_emptySource` and
-`constraintCompiler_restricted_emptyTarget`, whose hypotheses are thus satisfiable. They are about
-two supplied systems and restricted classes of ambient arrows `D → D`: nothing here is an initial
-object among the members of a sequent, an internal empty type or type formation. No `HMGU`. -/
-def fixtureRestrictedArrows : Prop :=
-  (∀ v, zeroSystem.Admitted v ↔ v = c2Zero) ∧
-  (∀ v, ¬ emptyRelationSystem.Admitted v) ∧
-  (∃ v, IsValue genSignature emptyRelationSystem.sort v) ∧
-  (∃ f g : CaseHom zeroSystem.sort zeroSystem.sort,
-    f ≠ g ∧ zeroSystem.KeepsAdmitted zeroSystem f ∧ zeroSystem.KeepsAdmitted zeroSystem g ∧
-      zeroSystem.SameOnAdmitted f g) ∧
-  (∃ p : emptyRelationSystem.RestrictedHom zeroSystem,
-    ∀ q : emptyRelationSystem.RestrictedHom zeroSystem, q = p) ∧
-  (zeroSystem.RestrictedHom emptyRelationSystem → False)
+/-- **Four constraints on two fields, the last two ill-scoped** (calibration; ledger L.encoding;
+the review of #535, item 1: "a valid prefix, several bad coordinates and another invalid
+constraint afterwards"): `x = 0` and `(x, z) = (0, 1)`, which read coordinates of `D × D`; then
+`threeMissing`; then `oneMissing`. -/
+def diagnosticOrder : List LocalConstraint := [zeroOnly, pairZeroOne, threeMissing, oneMissing]
 
-/-- **The restricted category at two objects, proved** (calibration; ledger G1.comp, given S0.*
-and L.encoding): `fixtureRestrictedArrows`. The admitted values are those of
-`fixtureCheckedAccepts` and `fixtureEmptyRelation`, the compiled guards being the same. The two
-classes are the identity class and a class whose function is constant at `0`, which exists by
-#498's `CaseHom.toFun_surjective`: they differ at the value `1`, and agree at `0`. The two
-hom-types are `WellScopedSystem.restrictedHom_unique_of_empty` and
-`constraintCompiler_restricted_emptyTarget`. It uses `Classical.choice`, through #498's
-`CaseHom`. -/
-theorem fixtureRestrictedArrows_holds : fixtureRestrictedArrows := by
-  have hadm : ∀ v, zeroSystem.Admitted v ↔ v = c2Zero :=
-    fixtureCheckedAccepts_holds.2.2.2.2.2.2
-  have hempty : ∀ v, ¬ emptyRelationSystem.Admitted v := fixtureEmptyRelation_holds.2.1
-  refine ⟨hadm, hempty, emptyRelationSystem.exists_isValue, ?_,
-    WellScopedSystem.restrictedHom_unique_of_empty hempty,
-    (constraintCompiler_restricted_emptyTarget_holds zeroSystem emptyRelationSystem
-      ⟨c2Zero, (hadm _).mpr rfl⟩ hempty).2.2⟩
-  obtain ⟨g, hg⟩ := CaseHom.toFun_surjective (A := zeroSystem.sort) (B := zeroSystem.sort)
-    fun _ => ⟨c2Zero, isValue_c2Zero⟩
-  refine ⟨CaseHom.id zeroSystem.sort, g, fun h => ?_, zeroSystem.keepsAdmitted_id,
-    fun x _ => ?_, fun x hx => ?_⟩
-  · have h' := congrFun (congrArg CaseHom.toFun h) ⟨c2One, isValue_c2One⟩
-    rw [CaseHom.toFun_id, hg] at h'
-    exact c2Zero_ne_c2One (congrArg Subtype.val h').symm
-  · rw [hg]
-    exact (hadm _).mpr rfl
-  · rw [CaseHom.toFun_id, hg]
-    exact Subtype.ext ((hadm _).mp hx)
+/-- **The order of the diagnostics** (calibration; ledger G1.rel, given S0.* and L.encoding; the
+review of #535, review 6166690965, item 1: "Add a multi-constraint regression with a valid prefix,
+several bad coordinates and another invalid constraint afterwards to exercise diagnostic order"):
+on the two fields `D × D`, for the four constraints of `diagnosticOrder`,
+- the first two pass the validation, and the four do not;
+- the checked compiler returns the error that names the place `2`, the first constraint with a
+  coordinate that the shape lacks, and the coordinate `5`;
+- that constraint reads three such coordinates, `5`, `3` and `7`;
+- the constraint at the place `3` is ill-scoped too, and is not the one reported;
+- and with the last two constraints exchanged the error names the place `2` again, now with the
+  coordinate `9`: the constraint reported is the first ill-scoped one in the order of the list.
+
+*What is promised* is `constraintCompiler_checked_failure`: the error names the first constraint
+with a missing coordinate, by its place, and a coordinate of that constraint's scope that the shape
+lacks. *Which of that constraint's missing coordinates is reported is not promised*: here it is
+`5`, the first in the order of the scope, where `3` and `7` would meet the statement as well (the
+review of #535, item 1: "no need to prove the coordinate is the first in its scope unless that
+becomes a promised diagnostic API"). The equalities are of errors, under `Except.error`, and of
+`Bool`s. -/
+def fixtureDiagnosticOrder : Prop :=
+  c2PairRecord.validate [zeroOnly, pairZeroOne] = true ∧
+  c2PairRecord.validate diagnosticOrder = false ∧
+  c2PairRecord.compileChecked diagnosticOrder = .error ⟨2, 5⟩ ∧
+  (∀ i ∈ [5, 3, 7], i ∈ threeMissing.scope ∧ c2PairRecord.arity ≤ i) ∧
+  ¬ oneMissing.WellScoped c2PairRecord ∧
+  c2PairRecord.compileChecked [zeroOnly, pairZeroOne, oneMissing, threeMissing] = .error ⟨2, 9⟩
+
+/-- **The order of the diagnostics, proved** (calibration; ledger G1.rel, given S0.* and
+L.encoding): `fixtureDiagnosticOrder`. The two validations and the two errors are computations;
+the three coordinates are in the scope and at or beyond the shape's two coordinates, by decision;
+and the coordinate `9` is not below `2`. No axiom of choice. -/
+theorem fixtureDiagnosticOrder_holds : fixtureDiagnosticOrder :=
+  ⟨rfl, rfl, rfl, by decide, fun h => absurd (h 9 (List.mem_singleton.mpr rfl)) (by decide), rfl⟩
 
 end Fixtures
 

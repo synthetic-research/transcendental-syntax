@@ -98,7 +98,8 @@ verify the 67/45 discrepancy with explicit incidence/normalization counting".
 - The reproduction's form of fixture 1 with ten coordinates, where `z` at one 2-cell is derived:
   the device does not express a derived unknown, so its 228 distinct cylinders have no counterpart
   here, and the form with fourteen coordinates has no reference count of cylinders. The sizes 830
-  and 258 count every forbidden assignment of every instance, with nothing deduplicated.
+  and 258 count the reserve cylinders and every forbidden assignment of every instance, with
+  nothing deduplicated: another convention than the 228, and no discrepancy with it.
 - Minimality: the certificates show that the laws imply the solved form and conversely, not that
   any family or instance is needed.
 
