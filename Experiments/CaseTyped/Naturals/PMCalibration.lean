@@ -1,6 +1,6 @@
 import Experiments.CaseTyped.Naturals.PMMembers
 import Experiments.CaseTyped.Naturals.Parity
-import Experiments.CaseTyped.Naturals.PMCategory
+import Experiments.CaseTyped.Naturals.PMCategoryTargets
 
 /-!
 # R_c⁺ with N: calibrations of PM adequacy and of A2
@@ -115,8 +115,8 @@ quadrant of `N × N`), `CaseTyped.Naturals.PM` (K2's two clauses, A2 on PM, `isP
 (`IsUnaryNormalForm.tail_nat`), `CaseTyped.Naturals.SplitLemma` (`tailCtx`, `inT_tail`) and
 `CaseTyped.NegativeGuardProofs` (`varOccurrences_pairTerm`); `CaseTyped.Naturals.Parity`, for
 parity's graph (`not_isUnaryNormalForm_parityGraph`) and `valueA_ne_valueB`;
-`CaseTyped.Naturals.PMCategory`, for the hom-types of PM and the comparison's map (`PMHom`,
-`NatHom.toPMHom`). No calibration module is imported, and no module imports this one.
+`CaseTyped.Naturals.PMCategoryTargets`, for the hom-types of PM and the comparison's map
+(`PMHom`, `NatHom.toPMHom`). No calibration module is imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
