@@ -13,7 +13,11 @@ empty carriers that the reviews of #512, #517 and #522 name next (review 6149883
 review 6154361203, item 8; review 6157090838, item 6). Each statement `X` of the specification is
 proved here as `X_holds`, in the specification's order, and all eleven are proved. No statement is
 changed. Composition is by H3c's selected execution, #512's supplied rule. The fixtures are in
-`CaseTyped.TableCategoryCalibration`.
+`CaseTyped.TableCategoryCalibration`. It also holds the first follow-up of the review of #528
+(review 6164388961, items 3 and 7): a selected composite of two table arrows exists with no
+hypothesis on unifiers, so the table category is built with none
+(`tableCompositeExistsUnconditional`, `tableCategoryAgrees` and `tableCategoryBundledUnconditional`,
+each stated here before its proof, the specification's code being kept as it is).
 
 **What it proves.**
 - *The explicit equality and the order of the rows* (`tableEqRowOrder_holds`): two table arrows
@@ -36,11 +40,15 @@ changed. Composition is by H3c's selected execution, #512's supplied rule. The f
   function, each once (`tableComposite_rows`, from #512's `selectedExecutionConserves_holds`); so
   `E` presents a list `H` iff `H` is a table arrow `X → Z` and a table of the composite function.
   With `X` empty, `E` is the empty constellation, by #512's `selectedEmptyAbsorbs_holds`.
-- *Existence, apart* (`tableCompositeExists_holds`): under `HMGU` a selected composite of the row
-  tables of two table arrows exists (#512's `selectedExecutionExists_holds`, at R00's root
-  relocations); with an empty table one exists with no hypothesis on unifiers, the empty
-  constellation; and one of the two tables is empty exactly when the source is. `HMGU` enters the
-  first clause only.
+- *Existence, apart, with no hypothesis on unifiers* (`tableCompositeExistsUnconditional_holds`, of
+  the statement `tableCompositeExistsUnconditional`; the review of #528, item 3): a selected
+  composite of the row tables of two table arrows exists, whether the source is empty or not. It is
+  `CaseTyped.CutDischarge`'s `tableSelectedExecutionExistsUnconditional_holds`, at R00's root
+  relocations: the equations of a cut of closed tables have a principal solution that is given
+  explicitly, the wire's variable sent to the closed middle value. `tableCompositeExists_holds` is
+  its corollary: the specification's statement keeps `HMGU` in its first clause, and no clause of
+  its proof uses it; with an empty table the selected composite is the empty constellation; and one
+  of the two tables is empty exactly when the source is.
 - *Units* (`tableUnits_holds`): the identity table is a table arrow (`isTableArrow_idTable`), and
   every selected composite of it with `F`, on either side, presents `F`, and only tables equal to
   `F` in the explicit equality (`isCompositeTable_idTable_left`, `isCompositeTable_idTable_right`,
@@ -73,6 +81,14 @@ changed. Composition is by H3c's selected execution, #512's supplied rule. The f
   presents compute the composite class (`TableHom.comp_ofRep`). The unit laws and associativity are
   equations of classes (`TableHom.id_comp`, `TableHom.comp_id`, `TableHom.comp_assoc`), and the
   empty carrier has exactly one arrow to every object (`TableHom.eq_ofRep_nil`), with no unifier.
+- *The category, with no hypothesis* (the review of #528, item 3): the composition by selected
+  execution is defined with no `HMGU` (`tablePresentedCompositeExists`, `TableArrowRep.compose`,
+  `TableHom.compose`), every selected composite computes it (`TableHom.compose_ofRep`), and it has
+  the same laws (`TableHom.id_compose`, `TableHom.compose_id`, `TableHom.compose_assoc`). The
+  record is `tableCategoryUnconditional`. For every `hMGU` the record `tableCategory hMGU` is equal
+  to it, the same objects, arrows, identities and composition (`tableCategoryAgrees_holds`, by
+  `TableHom.comp_eq_compose`); and the bundled statement holds with no hypothesis
+  (`tableCategoryBundledUnconditional_holds`), `tableCategoryBundled` being its consequence.
 - *Conservativity on the overlap with the base* (`tableConservative_holds`), at the carriers of
   generated types, each of which has a closed value: every generated type has a carrier
   (`valuesCarrier`), nonempty (`TableCarrier.IsValuesOf.ne_nil`); the row table of a table arrow
@@ -102,6 +118,14 @@ changed. Composition is by H3c's selected execution, #512's supplied rule. The f
   `CaseHom.comp`, `CaseHom.comp_ofRep`), whose shape `TableHom`'s follows; for conservativity,
   #498's `caseArrow_groundSplit_values`, the ground split of `genValues A`, of which
   `caseArrow_rowTable` is the form for the inputs in a table's order.
+- For existence with no hypothesis, the review of #528 (review 6164388961): item 3 ("Wording
+  correction (nonblocking): 'HMGU is needed exactly when source nonempty' should mean 'the present
+  general existence proof invokes HMGU only in the nonempty case', not logical necessity. No theorem
+  proves HMGU necessary for nonempty closed-table cuts; explicit principal solutions for ground
+  paths may remove the global hypothesis. The abstract table category can already be built with
+  relational/table composition without HMGU; the operational agreement with supplied executions is
+  the additional goal") and item 7 ("Consider local ground unifier existence before adding a second
+  execution abstraction").
 
 **What is not claimed.** What `CaseTyped.TableCategory` does not claim: no extension of `EquivC`
 or of D1-b to empty sorts (D1-b is used in `tableEq_iff_equivC` and `exists_tableArrow_equivC`
@@ -110,12 +134,17 @@ no hom-set theorem for unrestricted membership, no internal empty type, nothing 
 boundary obligations, and no justification of the supplied selection. Closure is for table arrows,
 tables of total functions: nothing is proved here about tables of partial functions or of
 relations, whose selected composites `selectedExecutionConserves_holds` describes pair by pair.
-Nor is the cut of a selected composite itself treated: a selected composite presents a table, and
-the next cut is of that table's row table, which #512's conservation covers; the composite's own
-stars have their two rays in either order, at indices that the execution does not fix. No
+Nor is the cut of a selected composite itself treated here: a selected composite presents a table,
+and the next cut is of that table's row table, which #512's conservation covers; the composite's
+own stars have their two rays in either order, at indices that the execution does not fix
+(`CaseTyped.TableRawComposites`, the review of #528's third follow-up, treats that cut). No
 definition of Gate 0, no target of `CaseTyped.Targets`, no `EquivC`, `PSh` or
 `SelectedCompositeExecution`, and no statement of an existing theorem is changed: every
-declaration here is new.
+declaration here is new. The follow-up of the review of #528 shows that the table category needs no
+`HMGU`, and nothing more: nothing about `HMGU` outside the cuts of closed tables, nothing about a
+cut of row tables with variables, and no second notion of execution, the composites being #512's
+selected composites. The composition of `tableCategoryUnconditional` still chooses a selected
+composite and a table read off it; it is not computable, and no canonical composite is claimed.
 
 **Choices made here.**
 - *The rows of a selected composite* (`tableComposite_rows`) are read through #512's key, the
@@ -129,13 +158,20 @@ declaration here is new.
   `1`, as #498 does; `TableHom.comp_ofRep` is at every atom. The chosen representative is a table
   arrow presented by a selected composite, so two choices are made, the composite and the table;
   neither is seen on the classes.
+- *The category with no hypothesis is a second record*, `tableCategoryUnconditional`, beside
+  `tableCategory hMGU`, whose statement and data are kept: `tableCategoryAgrees` says that the two
+  are one, by Lean's equality of records, for every `hMGU`. Its composition is by selected
+  execution, as `TableHom.comp`'s is, not by the relational composite of the tables' pairs, which
+  needs no execution: that every selected composite computes it is `TableHom.compose_ofRep`.
+  `tableCompositeExists_holds` is proved again, from the unconditional statement; its statement is
+  the specification's, unchanged.
 - *The carrier of a generated type* (`valuesCarrier`) lists its values in `genValues`' order; the
   statements about the overlap are for any carrier with those elements, in any order.
 - *The generic list lemmas* stay here, each with one consumer: `perm_of_nodup_of_mem_iff`,
   `exists_indexBijection_of_mem_iff` and `exists_rows_of_forall_mem`. The library's
   `LocalisedStellar.nodup_of_map` and `ProofStructure.inj_of_nodup_map` are used as they stand.
 
-**Choice.** `Classical.choice` is used by 24 of this module's 71 public declarations:
+**Choice.** `Classical.choice` is used by 40 of this module's 87 public declarations:
 - `presentsTable_of_rows`, which chooses the position of each occurrence's row and the inverse of
   the correspondence (`IndexBijection.ofBijective`);
 - the declarations that mention a selected composite, through `SelectedCompositeExecution` (the
@@ -147,6 +183,16 @@ declaration here is new.
   `TableArrowRep.comp`, `TableArrowRep.comp_spec`, `TableHom.comp`, `TableHom.comp_ofRep`,
   `TableHom.id_comp`, `TableHom.comp_id`, `TableHom.comp_assoc`, `tableCategory` and
   `tableCategoryBundled_holds`;
+- the sixteen declarations of the review of #528's follow-up, each of which mentions a selected
+  composite: the statements `tableCompositeExistsUnconditional`, `tableCategoryAgrees` and
+  `tableCategoryBundledUnconditional` with their `_holds` proofs,
+  `tablePresentedCompositeExists`, and the composition with no hypothesis, which chooses its
+  representative as `TableArrowRep.comp` does: `TableArrowRep.compose`,
+  `TableArrowRep.compose_spec`, `TableHom.compose`, `TableHom.compose_ofRep`,
+  `TableHom.id_compose`, `TableHom.compose_id`, `TableHom.compose_assoc`,
+  `TableHom.comp_eq_compose` and `tableCategoryUnconditional`. No `HMGU` is assumed: the principal
+  solutions are `CaseTyped.CutDischarge`'s explicit ones, of which the execution's constructor
+  chooses one for each diagram;
 - `rowTable_eq_groundSplit`, which reads a map of terms off the rows (`exists_fun_of_forall_mem`,
   deciding equality of terms classically), and with it, IC6 and D1-b, `caseArrow_rowTable`,
   `tableEq_iff_equivC` and `exists_tableArrow_equivC`;
@@ -179,7 +225,14 @@ Generated here, with the H3c record:
   `tableEq_of_presented` (G1.comp, given S0.*, S1.wire);
 - `tableCompositeExists_holds`, `exists_presented_composite`, `TableHom.comp_ofRep`,
   `TableHom.id_comp`, `TableHom.comp_id`, `TableHom.comp_assoc` and `tableCategoryBundled_holds`
-  (G1.comp, given S0.*, S1.wire, L.hMGU);
+  (G1.comp, given S0.*, S1.wire, L.hMGU, which their statements take);
+- the review of #528's follow-up: the statements `tableCompositeExistsUnconditional` and
+  `tableCategoryBundledUnconditional` with their `_holds` proofs,
+  `tablePresentedCompositeExists`, `TableHom.compose_ofRep`, `TableHom.id_compose`,
+  `TableHom.compose_id` and `TableHom.compose_assoc` (G1.comp, given S0.*, S1.wire, with no L.hMGU:
+  they take none); and the statement `tableCategoryAgrees` with its `_holds` proof and
+  `TableHom.comp_eq_compose` (G1.comp, given S0.*, S1.wire, L.hMGU: they compare with the
+  composition under `HMGU`);
 - `tableComparison_holds` (G1.cmor, given S0.*, S1.wire), `caseArrow_rowTable` and
   `exists_tableArrow_equivC` (G1.cmor, given S0.*);
 - `tableEq_iff_equivC` (G1.eqc, given S0.*) and `tableConservative_holds` (G1.eqc, given S0.*,
@@ -192,8 +245,9 @@ presentation's lemmas (S0.exec); the comparison's lemmas on functions (G1.cmor) 
 `valuesCarrier_isValuesOf`, `exists_tableCarrier_length`, `TableCarrier.IsValuesOf.ne_nil`); the
 bundled interface's definitions and lemmas (G1.comp: `TableArrowRep.id`, `TableHom.id` and
 `TableHom.ofRep_eq_ofRep_iff`; and, given S0.*, S1.wire and L.hMGU, since they use the selection
-and `HMGU`, `TableArrowRep.comp`, `TableArrowRep.comp_spec`, `TableHom.comp` and `tableCategory`);
-and the three list lemmas (no item).
+and `HMGU`, `TableArrowRep.comp`, `TableArrowRep.comp_spec`, `TableHom.comp` and `tableCategory`;
+and, given S0.* and S1.wire only, `TableArrowRep.compose`, `TableArrowRep.compose_spec`,
+`TableHom.compose` and `tableCategoryUnconditional`); and the three list lemmas (no item).
 
 **Imports.** `CaseTyped.TableCategory`, for the specification; `CaseTyped.ArrowCategory`, for
 #498's sized types (`sizedType`, `length_genValues_sizedType`), D1-b at the fixed typing
@@ -201,7 +255,7 @@ and the three list lemmas (no item).
 `CaseTyped.ContextSelected`, for #522's `not_arrowSequent_empty`. Through them
 `CaseTyped.CutDischarge` (`rowTable`, `ClosedRows`, `occurs_rowTable`, `rowTable_apply`,
 `ClosedRows.plainArrowShape`, `SelectedCompositeExecution`, `selectedExecutionConserves_holds`,
-`selectedEmptyAbsorbs_holds`, `selectedExecutionExists_holds`,
+`selectedEmptyAbsorbs_holds`, `tableSelectedExecutionExistsUnconditional_holds`,
 `selectedConservativeNonempty_holds`), `CaseTyped.Composition` (`compositeRelocations_root`),
 `CaseTyped.Members` (`equivC_caseArrow_iff_arrowSequent_functional`), `CaseTyped.Realisation`
 (`groundStar`, `groundSplit`, `groundSplit_eq_some`, `arrowShape_groundSplit`,
@@ -215,8 +269,10 @@ and the three list lemmas (no item).
 localised model's `siteRay_inj` and `rename_siteRay`, and the library's
 `ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`, `IndexBijection.ofBijective`,
 `starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`, `Term.subst_of_ground` and
-`RawStar.Variant`'s lemmas. It imports no calibration module; `CaseTyped.TableCategoryCalibration`
-imports it, and no other module does.
+`RawStar.Variant`'s lemmas. It imports no calibration module; `CaseTyped.TableCategoryCalibration`,
+`CaseTyped.TableComparison`, the specification of the bundled comparisons, and
+`CaseTyped.TableRawComposites`, the raw continuation, import it, and through the second its
+proofs, `CaseTyped.TableComparisonProofs`; no foundation module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -750,22 +806,49 @@ theorem tableClosure_holds : tableClosure := by
 
 /-! ## Existence, apart
 
-A selected composite of two table arrows exists under `HMGU` (#512's
-`selectedExecutionExists_holds`, at R00's root relocations). With an empty table it exists with no
-hypothesis on unifiers: the empty constellation, by #512's absorption. And one of two composable
-table arrows is the empty table exactly when the source is empty, so `HMGU` is used exactly at a
-nonempty source. -/
+A selected composite of two table arrows exists, with no hypothesis on unifiers
+(`tableCompositeExistsUnconditional_holds`, the review of #528's follow-up): the equations of a cut
+of closed tables are between the wire's variable and closed payloads, and their principal solution
+is given explicitly (`CaseTyped.CutDischarge`'s `tableCutPrincipal_holds`). So the specification's
+statement, which takes `HMGU` in its first clause, is a corollary. With an empty table the selected
+composite is the empty constellation, by #512's absorption. And one of two composable table arrows
+is the empty table exactly when the source is empty. -/
+
+/-- **The statement: a selected composite of two table arrows exists, with no hypothesis on
+unifiers** (the review of #528, review 6164388961, item 3: "No theorem proves HMGU necessary for
+nonempty closed-table cuts; explicit principal solutions for ground paths may remove the global
+hypothesis"; stated before its proof, `tableCompositeExistsUnconditional_holds`; ledger G1.comp,
+given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec)): for table arrows
+`F : X → Y` and `G : Y → Z`, at any atom of the cut, a selected composite of `rowTable F` then
+`rowTable G` exists. It is `tableCompositeExists`' first clause with no `HMGU`: whether the source
+is empty or not, no hypothesis on unifiers is taken. -/
+def tableCompositeExistsUnconditional : Prop :=
+  ∀ (b : Nat) (X Y Z : TableCarrier) (F G : List (Term signature × Term signature)),
+    IsTableArrow X Y F → IsTableArrow Y Z G →
+    ∃ E, SelectedCompositeExecution b (rowTable F) (rowTable G) E
+
+/-- **`tableCompositeExistsUnconditional`, proved** (generated; ledger G1.comp, given S0.*,
+S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); the review of #528, item 3):
+`CaseTyped.CutDischarge`'s `tableSelectedExecutionExistsUnconditional_holds` at R00's root
+relocations (`compositeRelocations_root`), the row tables of table arrows being closed tables
+(`IsTableArrow.closedRows`). The principal solutions are given explicitly, the wire's variable sent
+to the closed middle value (`tableCutPrincipal_holds`); no `HMGU`. With choice, through the selected
+composite. -/
+theorem tableCompositeExistsUnconditional_holds : tableCompositeExistsUnconditional := by
+  intro b X Y Z F G hF hG
+  obtain ⟨E, hE⟩ := tableSelectedExecutionExistsUnconditional_holds b _ _ F G
+    compositeRelocations_root hF.closedRows hG.closedRows
+  exact ⟨E, _, _, compositeRelocations_root, hE⟩
 
 /-- **`tableCompositeExists`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU,
 with the supplied selection `IsSelectedExecution` (S0.exec); the review of #522, item 5: "Keep
-existence conditional on HMGU only for nonempty M"; #58 record 7327471280, H3c.2, l. 19): under
-`HMGU`, #512's `selectedExecutionExists_holds` at R00's root relocations
-(`compositeRelocations_root`), the row tables of table arrows being closed tables
-(`IsTableArrow.closedRows`); with an empty table, the empty constellation is a selected composite
-(`selectedEmptyAbsorbs_holds`), with no unifier; and `F` is empty iff `X` is
-(`IsTableArrow.eq_nil_iff`), while an empty `G` has an empty source `Y`, which leaves `F` no output
-(`IsTableArrow.source_eq_nil`). `HMGU` enters the first clause only. With choice, through the
-selected composite. -/
+existence conditional on HMGU only for nonempty M"; #58 record 7327471280, H3c.2, l. 19): its first
+clause is `tableCompositeExistsUnconditional_holds`, with the hypothesis `HMGU` unused (the review
+of #528's follow-up; it was #512's `selectedExecutionExists_holds`, under `HMGU`); with an empty
+table, the empty constellation is a selected composite (`selectedEmptyAbsorbs_holds`); and `F` is
+empty iff `X` is (`IsTableArrow.eq_nil_iff`), while an empty `G` has an empty source `Y`, which
+leaves `F` no output (`IsTableArrow.source_eq_nil`). The statement is unchanged, and no clause of
+its proof uses `HMGU` now. With choice, through the selected composite. -/
 theorem tableCompositeExists_holds : tableCompositeExists := by
   intro b X Y Z F G hF hG
   have hnil : ∀ {K : List (Term signature × Term signature)}, K = [] →
@@ -773,10 +856,8 @@ theorem tableCompositeExists_holds : tableCompositeExists := by
     have h := occurs_rowTable.mp hk
     rw [e] at h
     exact Nat.not_lt_zero _ h
-  refine ⟨fun hMGU => ?_, fun h => ?_, fun h => ?_, fun hX => .inl (hF.eq_nil_iff.mpr hX)⟩
-  · obtain ⟨E, hE⟩ := selectedExecutionExists_holds b _ _ F G compositeRelocations_root
-      hF.closedRows hG.closedRows hMGU
-    exact ⟨E, _, _, compositeRelocations_root, hE⟩
+  refine ⟨fun _ => tableCompositeExistsUnconditional_holds b X Y Z F G hF hG, fun h => ?_,
+    fun h => ?_, fun hX => .inl (hF.eq_nil_iff.mpr hX)⟩
   · exact ⟨_, ((selectedEmptyAbsorbs_holds b _ _ hF.closedRows.plainArrowShape
       hG.closedRows.plainArrowShape (h.imp hnil hnil)).2 _).mpr rfl⟩
   · rcases h with h | h
@@ -1239,6 +1320,210 @@ theorem tableCategoryBundled_holds : tableCategoryBundled := fun hMGU =>
     fun _ _ => ⟨fun _ _ h => h, fun g => ⟨g, rfl⟩⟩,
     fun _ _ => rfl,
     fun _ _ _ _ F G _ _ hE hH => TableHom.comp_ofRep hMGU F G hE hH,
+    fun Y => ⟨TableHom.ofRep ⟨[], isTableArrow_nil Y⟩, TableHom.eq_ofRep_nil Y⟩⟩
+
+/-! ## The category, with no hypothesis on unifiers (review of #528)
+
+The user's review of #528 (review 6164388961, item 3) notes that `HMGU` entered the table category
+only through the existence of a selected composite of two nonempty tables, and that explicit
+principal solutions may remove it. They do (`tableCompositeExistsUnconditional_holds`). So the
+composition by selected execution is defined with no hypothesis (`TableArrowRep.compose`,
+`TableHom.compose`), with the same laws, and the record `tableCategoryUnconditional` has the data
+of `tableCategory hMGU`: for every `hMGU` the two are equal (`tableCategoryAgrees_holds`). -/
+
+section Unconditional
+
+variable {W X Y Z : TableCarrier}
+
+/-- **Some selected composite of two table arrows presents a table arrow, with no hypothesis on
+unifiers** (generated; ledger G1.comp, given S0.*, S1.wire, with the supplied selection
+`IsSelectedExecution` (S0.exec)): `exists_presented_composite` with no `HMGU`. A selected composite
+exists (`tableCompositeExistsUnconditional_holds`), at the atom `1`, as #498 cuts, and it presents
+the composite function's table (`tableClosure_holds`). -/
+theorem tablePresentedCompositeExists (F : TableArrowRep X Y) (G : TableArrowRep Y Z) :
+    ∃ H : TableArrowRep X Z, ∃ E, SelectedCompositeExecution 1 (rowTable F.1) (rowTable G.1) E ∧
+      PresentsTable E H.1 := by
+  obtain ⟨E, hE⟩ := tableCompositeExistsUnconditional_holds 1 X Y Z F.1 G.1 F.2 G.2
+  obtain ⟨⟨H, hH, hc⟩, hcl⟩ := tableClosure_holds 1 X Y Z F.1 G.1 F.2 G.2
+  exact ⟨⟨H, hH⟩, E, hE, ((hcl E hE).1 H).mpr ⟨hH, hc⟩⟩
+
+namespace TableArrowRep
+
+/-- **A composite by selected execution, chosen, with no hypothesis on unifiers** (support; ledger
+G1.comp, given S0.*, S1.wire): some selected composite of the two row tables presents a table arrow
+(`tablePresentedCompositeExists`); one such table arrow is chosen, by `Classical.choose`.
+`TableArrowRep.comp` with no `HMGU`. `F` comes first: this is `G ∘ F`. -/
+noncomputable def compose (F : TableArrowRep X Y) (G : TableArrowRep Y Z) : TableArrowRep X Z :=
+  Classical.choose (tablePresentedCompositeExists F G)
+
+/-- **The chosen composite is presented by a selected composite of the row tables** (support;
+ledger G1.comp, given S0.*, S1.wire). -/
+theorem compose_spec (F : TableArrowRep X Y) (G : TableArrowRep Y Z) :
+    ∃ E, SelectedCompositeExecution 1 (rowTable F.1) (rowTable G.1) E ∧
+      PresentsTable E (compose F G).1 :=
+  Classical.choose_spec (tablePresentedCompositeExists F G)
+
+end TableArrowRep
+
+namespace TableHom
+
+/-- **Composition on the classes, by selected execution, with no hypothesis on unifiers** (support;
+ledger G1.comp, given S0.*, S1.wire): the class of the chosen table arrow presented by a selected
+composite of two representatives' row tables (`TableArrowRep.compose`), the same for all
+representatives (`tableEq_of_presented`). `TableHom.comp` with no `HMGU`, and equal to it for every
+`hMGU` (`TableHom.comp_eq_compose`). `f` comes first: this is `g ∘ f`. -/
+noncomputable def compose : TableHom X Y → TableHom Y Z → TableHom X Z :=
+  Quotient.lift₂ (fun F G => ofRep (TableArrowRep.compose F G)) fun F G F' G' hF hG => by
+    obtain ⟨E, hE, hH⟩ := TableArrowRep.compose_spec F G
+    obtain ⟨E', hE', hH'⟩ := TableArrowRep.compose_spec F' G'
+    exact Quotient.sound (tableEq_of_presented F.2 F'.2 G.2 G'.2 hF hG hE hH hE' hH')
+
+/-- **Every selected composite computes the composite class** (generated; ledger G1.comp, given
+S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec)): for table arrows `F`
+and `G`, every selected composite `E` of their row tables, at any atom, and every table arrow `H`
+that `E` presents, the class `compose [F] [G]` is the class of `H`, whichever composite and table
+`compose` chose (`tableEq_of_presented`). `TableHom.comp_ofRep` with no `HMGU`. -/
+theorem compose_ofRep (F : TableArrowRep X Y) (G : TableArrowRep Y Z) {b : Nat}
+    {E : RawConstellation signature} {H : TableArrowRep X Z}
+    (hE : SelectedCompositeExecution b (rowTable F.1) (rowTable G.1) E)
+    (hH : PresentsTable E H.1) : compose (ofRep F) (ofRep G) = ofRep H := by
+  obtain ⟨E₀, hE₀, hH₀⟩ := TableArrowRep.compose_spec F G
+  exact Quotient.sound (tableEq_of_presented F.2 F.2 G.2 G.2 (fun _ _ => Iff.rfl)
+    (fun _ _ => Iff.rfl) hE₀ hH₀ hE hH)
+
+/-- **The identity is a left unit, with no hypothesis on unifiers** (generated; ledger G1.comp,
+given S0.*, S1.wire): `tableUnits_holds`, on the chosen composite. -/
+theorem id_compose (f : TableHom X Y) : compose (id X) f = f :=
+  Quotient.inductionOn f fun F => by
+    obtain ⟨E, hE, hH⟩ := TableArrowRep.compose_spec (TableArrowRep.id X) F
+    exact Quotient.sound ((((tableUnits_holds X).2 1 Y F.1 F.2).1 E hE).2 _ hH)
+
+/-- **The identity is a right unit, with no hypothesis on unifiers** (generated; ledger G1.comp,
+given S0.*, S1.wire): `tableUnits_holds`, on the chosen composite. -/
+theorem compose_id (f : TableHom X Y) : compose f (id Y) = f :=
+  Quotient.inductionOn f fun F => by
+    obtain ⟨E, hE, hH⟩ := TableArrowRep.compose_spec F (TableArrowRep.id Y)
+    exact Quotient.sound ((((tableUnits_holds X).2 1 Y F.1 F.2).2 E hE).2 _ hH)
+
+/-- **Composition is associative, with no hypothesis on unifiers** (generated; ledger G1.comp,
+given S0.*, S1.wire): `tableAssoc_holds`, on the four chosen composites. -/
+theorem compose_assoc (f : TableHom W X) (g : TableHom X Y) (h : TableHom Y Z) :
+    compose (compose f g) h = compose f (compose g h) :=
+  Quotient.inductionOn₃ f g h fun F G H => by
+    obtain ⟨E₁, hE₁, hK₁⟩ := TableArrowRep.compose_spec F G
+    obtain ⟨E₂, hE₂, hL⟩ := TableArrowRep.compose_spec (TableArrowRep.compose F G) H
+    obtain ⟨E₃, hE₃, hK₂⟩ := TableArrowRep.compose_spec G H
+    obtain ⟨E₄, hE₄, hL'⟩ := TableArrowRep.compose_spec F (TableArrowRep.compose G H)
+    exact Quotient.sound (tableAssoc_holds 1 1 W X Y Z F.1 G.1 H.1 F.2 G.2 H.2 E₁ E₂ E₃ E₄ _ _ _ _
+      hE₁ hK₁ hE₂ hL hE₃ hK₂ hE₄ hL').2.2
+
+/-- **With principal unifiers, the composition is the same** (generated; ledger G1.comp, given
+S0.*, S1.wire, L.hMGU): for every `hMGU`, `comp hMGU f g = compose f g`. The selected composite
+that `compose` chose computes the class that `comp hMGU` chose (`TableHom.comp_ofRep`), so the
+hypothesis changes nothing on the classes. -/
+theorem comp_eq_compose (hMGU : HMGU) (f : TableHom X Y) (g : TableHom Y Z) :
+    comp hMGU f g = compose f g :=
+  Quotient.inductionOn₂ f g fun F G => by
+    obtain ⟨E, hE, hH⟩ := TableArrowRep.compose_spec F G
+    exact comp_ofRep hMGU F G hE hH
+
+end TableHom
+
+/-- **The table category, as data, with no hypothesis** (support; ledger G1.comp, given S0.*,
+S1.wire; the review of #528, item 3): the record `LocalisedStellar.CategoryData` whose objects are
+the carriers, whose arrows `X → Y` are the classes of table arrows under the explicit equality
+(`TableHom`), whose identities are the identity tables' classes (`TableHom.id`), and whose
+composition is by selected execution (`TableHom.compose`: the record's `comp g f` is
+`TableHom.compose f g`). Its unit laws and associativity are `TableHom.compose_id`,
+`TableHom.id_compose` and `TableHom.compose_assoc`. It is `tableCategory hMGU` with no `hMGU`, and
+equal to it for every `hMGU` (`tableCategoryAgrees_holds`). The composition still chooses a
+selected composite and a table read off it; neither is seen on the classes. -/
+noncomputable def tableCategoryUnconditional : LocalisedStellar.CategoryData where
+  Obj := TableCarrier
+  Hom := TableHom
+  comp g f := TableHom.compose f g
+  id := TableHom.id
+  id_comp f := TableHom.compose_id f
+  comp_id f := TableHom.id_compose f
+  assoc h g f := (TableHom.compose_assoc f g h).symm
+
+end Unconditional
+
+/-- **The statement: the category with no hypothesis is the category under `HMGU`** (the review of
+#528, review 6164388961, item 3; stated before its proof, `tableCategoryAgrees_holds`; ledger
+G1.comp, given S0.*, S1.wire, L.hMGU): for every `hMGU`,
+- the record `tableCategory hMGU` is the record `tableCategoryUnconditional`: the same objects, the
+  carriers; the same arrows, the classes of table arrows under the explicit equality; the same
+  identities, the identity tables' classes; the same composition; and so the same laws;
+- on the classes, `TableHom.comp hMGU f g = TableHom.compose f g`.
+
+The equality is Lean's equality of records. So `HMGU` was a hypothesis of the existence proof, not
+of the category: nothing in `tableCategory hMGU` depends on which proof of `HMGU` is given, nor on
+there being one. -/
+def tableCategoryAgrees : Prop :=
+  ∀ hMGU : HMGU, tableCategory hMGU = tableCategoryUnconditional ∧
+    ∀ (X Y Z : TableCarrier) (f : TableHom X Y) (g : TableHom Y Z),
+      TableHom.comp hMGU f g = TableHom.compose f g
+
+/-- **`tableCategoryAgrees`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU; the
+review of #528, item 3): the two compositions are equal on the classes
+(`TableHom.comp_eq_compose`), the other data are the same by definition, and the laws are
+propositions. With choice, through the chosen composites. -/
+theorem tableCategoryAgrees_holds : tableCategoryAgrees := fun hMGU => by
+  have hc : (fun {X Y Z : TableCarrier} (g : TableHom Y Z) (f : TableHom X Y) =>
+      TableHom.comp hMGU f g) = fun {X Y Z : TableCarrier} (g : TableHom Y Z)
+        (f : TableHom X Y) => TableHom.compose f g := by
+    funext X Y Z g f
+    exact TableHom.comp_eq_compose hMGU f g
+  refine ⟨?_, fun _ _ _ f g => TableHom.comp_eq_compose hMGU f g⟩
+  unfold tableCategory tableCategoryUnconditional
+  congr 1
+
+/-- **The statement: the table category, bundled as data, with no hypothesis** (the review of #528,
+review 6164388961, item 3; stated before its proof, `tableCategoryBundledUnconditional_holds`;
+ledger G1.comp, given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec)):
+`tableCategoryBundled` with no `HMGU`. There is a category as data
+(`LocalisedStellar.CategoryData`), with a map `obj` from the carriers to its objects and maps `hom`
+from the classes of table arrows (`TableHom`) to its arrows, such that
+- `obj` is a bijection, and each `hom` is;
+- its identity at `X` is the class of the identity table;
+- its composition is computed by every selected composite: for table arrows `F : X → Y` and
+  `G : Y → Z`, every selected composite `E` of their row tables, at any atom, and every table arrow
+  `H : X → Z` that `E` presents, the composite of the classes of `F` and of `G` is the class of
+  `H`;
+- the empty carrier is initial: it has exactly one arrow to every object.
+
+`tableCategoryBundled` is its consequence, the hypothesis unused. -/
+def tableCategoryBundledUnconditional : Prop :=
+  ∃ (𝒞 : LocalisedStellar.CategoryData) (obj : TableCarrier → 𝒞.Obj)
+      (hom : (X Y : TableCarrier) → TableHom X Y → 𝒞.Hom (obj X) (obj Y)),
+    ((∀ X X', obj X = obj X' → X = X') ∧ ∀ O : 𝒞.Obj, ∃ X, obj X = O) ∧
+    (∀ X Y, (∀ f f', hom X Y f = hom X Y f' → f = f') ∧
+      ∀ g : 𝒞.Hom (obj X) (obj Y), ∃ f, hom X Y f = g) ∧
+    (∀ (X : TableCarrier) (h : IsTableArrow X X (idTable X)),
+      𝒞.id (obj X) = hom X X (TableHom.ofRep ⟨idTable X, h⟩)) ∧
+    (∀ (b : Nat) (X Y Z : TableCarrier) (F : TableArrowRep X Y) (G : TableArrowRep Y Z)
+        (E : RawConstellation signature) (H : TableArrowRep X Z),
+      SelectedCompositeExecution b (rowTable F.1) (rowTable G.1) E → PresentsTable E H.1 →
+        𝒞.comp (hom Y Z (TableHom.ofRep G)) (hom X Y (TableHom.ofRep F)) =
+          hom X Z (TableHom.ofRep H)) ∧
+    ∀ Y : TableCarrier, ∃ f : 𝒞.Hom (obj emptyCarrier) (obj Y),
+      ∀ f' : 𝒞.Hom (obj emptyCarrier) (obj Y), f' = f
+
+/-- **`tableCategoryBundledUnconditional`, proved** (generated; ledger G1.comp, given S0.*,
+S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); the review of #528, item 3):
+the record `tableCategoryUnconditional`, with the identity maps as the identification of its
+objects with the carriers and of its arrows with the classes of table arrows. Its identity at `X`
+is the class of the identity table, by definition; its composition is computed by every selected
+composite (`TableHom.compose_ofRep`); and the empty carrier has exactly one arrow to every object
+(`TableHom.eq_ofRep_nil`). No `HMGU`. With choice, through the selected composite and the chosen
+representative. -/
+theorem tableCategoryBundledUnconditional_holds : tableCategoryBundledUnconditional :=
+  ⟨tableCategoryUnconditional, fun X => X, fun _ _ f => f,
+    ⟨fun _ _ h => h, fun O => ⟨O, rfl⟩⟩,
+    fun _ _ => ⟨fun _ _ h => h, fun g => ⟨g, rfl⟩⟩,
+    fun _ _ => rfl,
+    fun _ _ _ _ F G _ _ hE hH => TableHom.compose_ofRep F G hE hH,
     fun Y => ⟨TableHom.ofRep ⟨[], isTableArrow_nil Y⟩, TableHom.eq_ofRep_nil Y⟩⟩
 
 /-! ## Conservativity on the overlap with the base
