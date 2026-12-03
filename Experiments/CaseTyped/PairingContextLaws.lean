@@ -8,10 +8,11 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module continues the typed contexts of
 `CaseTyped.PairingContextReading` (#541), after the review of #541 (review 6170615542), item 3.
 It is a statement-first specification, as that module is: every target as a `def … : Prop`,
-stated before any proof. The proofs are to be in `CaseTyped.PairingContextLawProofs`; each
-docstring names where its statement is to be proved. **Status: stated; no statement of this
-module is proved yet.** No statement of #537 or of #541 is changed, and every declaration here is
-in the namespace `PairingContextLaws`.
+stated before any proof. The proofs are in `CaseTyped.PairingContextLawProofs`; each docstring
+names its proof. **Status: the three statements are proved, as stated, and none was found
+false.** The code of this first part of the module has not changed since the commit that stated
+it. No statement of #537 or of #541 is changed, and every declaration here is in the namespace
+`PairingContextLaws`.
 
 **The question.** #541 proves, on the per-star arrows between generated types, that two results
 of one context of the grammar at one arrow are `≃_c` (`pairingContextWitnessIndependence`), and
@@ -29,7 +30,8 @@ over the atoms of one assignment `κ`; composition is the selected execution and
 selected pairing; the observation is the pole alone, `≃_c` at the result's location; every
 statement about composites or pairings holds for every selected execution of each side.
 
-**What it states.** None is proved here.
+**What it states.** None is proved here; all are proved in
+`CaseTyped.PairingContextLawProofs`.
 - *Stronger witness independence* (`witnessJointHitting`): two results of one context of the
   grammar at one per-star arrow between generated types have the same capped hitting function on
   joint patterns (`SameJointHitting`), and are equivalent in every one-hole context with pairing
@@ -113,7 +115,7 @@ claimed.
 depend on `Classical.choice` in the library, so the three statements do.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, each stated here and
-to be proved in `CaseTyped.PairingContextLawProofs`, none a target row, since in the base scope
+proved in `CaseTyped.PairingContextLawProofs`, none a target row, since in the base scope
 target rows stand only in `CaseTyped.Targets`: `witnessJointHitting` (G1.comp, given S0.*,
 S1.syntax and S1.wire); `compositionRespectsBoth` and `pairingRespectsBoth` (G1.comp, given
 S0.*, S1.syntax, S1.wire and L.hMGU).
@@ -133,14 +135,14 @@ namespace PairingContextLaws
 /-! ## Stronger witness independence -/
 
 /-- **Stronger witness independence: two results of one context at one per-star arrow have the
-same capped hitting function on joint patterns** (generated; lean target, to be proved in
-`CaseTyped.PairingContextLawProofs`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the
-review of #541, item 3: "any two results of a single typed context have SameJointHitting by the
-existing induction at F against itself, hence PairingContextEquiv by soundness, without HMGU or
-special atoms. Export this as the stronger witness-independence theorem before constructing a
-quotient"): for a per-star arrow `F : A → B` between generated types, at the atoms `a` and `b`,
-with or without a star, and a context `C` of the grammar from `(a, b)` to `(a', b')`, any two
-constellations that `C` sends `F` to
+same capped hitting function on joint patterns** (generated, proved in
+`CaseTyped.PairingContextLawProofs`: `witnessJointHitting_holds`; ledger G1.comp, given S0.*,
+S1.syntax and S1.wire; the review of #541, item 3: "any two results of a single typed context
+have SameJointHitting by the existing induction at F against itself, hence PairingContextEquiv by
+soundness, without HMGU or special atoms. Export this as the stronger witness-independence
+theorem before constructing a quotient"): for a per-star arrow `F : A → B` between generated
+types, at the atoms `a` and `b`, with or without a star, and a context `C` of the grammar from
+`(a, b)` to `(a', b')`, any two constellations that `C` sends `F` to
 - have the same capped hitting function on joint patterns (`SameJointHitting`), at `(a', b')`;
 - and are equivalent in every one-hole context with pairing (`PairingContextEquiv`), there.
 
@@ -160,16 +162,16 @@ def witnessJointHitting : Prop :=
 
 /-! ## Two equivalent factors at once, at a binary former -/
 
-/-- **Two factors at once, at composition** (generated; lean target, to be proved in
-`CaseTyped.PairingContextLawProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU;
-the review of #541, item 3: "For simultaneous substitution of two equivalent factors at a binary
-former, use HMGU to choose a mixed intermediate result, apply the two one-factor preservation
-laws and typed transitivity"; the brief of this step, item 2): with principal unifiers
-(`HMGU`), for per-star arrows `F, F' : A → B`, at the atoms `a` and `b`, and `G, G' : B → C`, at
-`b` and `c`, between generated types, with or without stars: if `F` and `F'` are equivalent in
-every one-hole context with pairing (`PairingContextEquiv`), and `G` and `G'` are, then every
-selected composite of `F` then `G` is equivalent, in every one-hole context with pairing, to
-every selected composite of `F'` then `G'`, at `(a, c)`.
+/-- **Two factors at once, at composition** (generated, proved in
+`CaseTyped.PairingContextLawProofs`: `compositionRespectsBoth_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU; the review of #541, item 3: "For simultaneous substitution of two
+equivalent factors at a binary former, use HMGU to choose a mixed intermediate result, apply the
+two one-factor preservation laws and typed transitivity"; the brief of this step, item 2): with
+principal unifiers (`HMGU`), for per-star arrows `F, F' : A → B`, at the atoms `a` and `b`, and
+`G, G' : B → C`, at `b` and `c`, between generated types, with or without stars: if `F` and `F'`
+are equivalent in every one-hole context with pairing (`PairingContextEquiv`), and `G` and `G'`
+are, then every selected composite of `F` then `G` is equivalent, in every one-hole context with
+pairing, to every selected composite of `F'` then `G'`, at `(a, c)`.
 
 By hand, the review's: a selected composite `M` of `F'` then `G` exists, under `HMGU`; a
 composite of `F` then `G` is equivalent to `M`, the former keeping the equivalence in its first
@@ -189,15 +191,15 @@ def compositionRespectsBoth : Prop :=
       ∀ E E', SelectedCompositeExecution b F G E → SelectedCompositeExecution b F' G' E' →
         PairingContextEquiv κ a c E E'
 
-/-- **Two factors at once, at pairing** (generated; lean target, to be proved in
-`CaseTyped.PairingContextLawProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU;
-the review of #541, item 3; the brief of this step, item 2: "the same for the selected pairing of
-two arrows out of one atom"): with principal unifiers (`HMGU`), for per-star arrows
-`F, F' : A → B`, at the atoms `a` and `b`, and `G, G' : A → C`, at `a` and `c`, between
-generated types, with or without stars, and an atom `d` of sort `B × C`: if `F` and `F'` are
-equivalent in every one-hole context with pairing, and `G` and `G'` are, then every selected
-pairing `⟨F, G⟩` is equivalent, in every one-hole context with pairing, to every selected
-pairing `⟨F', G'⟩`, at `(a, d)`.
+/-- **Two factors at once, at pairing** (generated, proved in
+`CaseTyped.PairingContextLawProofs`: `pairingRespectsBoth_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU; the review of #541, item 3; the brief of this step, item 2: "the
+same for the selected pairing of two arrows out of one atom"): with principal unifiers
+(`HMGU`), for per-star arrows `F, F' : A → B`, at the atoms `a` and `b`, and `G, G' : A → C`, at
+`a` and `c`, between generated types, with or without stars, and an atom `d` of sort `B × C`: if
+`F` and `F'` are equivalent in every one-hole context with pairing, and `G` and `G'` are, then
+every selected pairing `⟨F, G⟩` is equivalent, in every one-hole context with pairing, to every
+selected pairing `⟨F', G'⟩`, at `(a, d)`.
 
 By hand: through a selected pairing `⟨F', G⟩`, which exists under `HMGU`
 (`selectedPairingsExist`) and is a per-star arrow; the pairing keeps the equivalence with the
