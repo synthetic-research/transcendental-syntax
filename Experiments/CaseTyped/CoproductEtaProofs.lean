@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.CoproductEta
 import Experiments.CaseTyped.CoproductJointContextProofs
+import Experiments.CaseTyped.ConstantArrowsAt
 
 /-!
 # R_c⁺: the exact η criterion for the copairing, up to the contexts with pairing, proofs
@@ -10,10 +11,11 @@ reconstruction in the main library. This module proves the six statements of
 `CaseTyped.CoproductEta`, after the review of #541 (review 6170615542), items 7 and 5: at which
 per-star arrows `h : B + C → A` the copairing `F` of the two restrictions of `h` is equivalent to
 `h`, up to the capped hitting function on joint patterns and up to the one-hole contexts with
-pairing. **All six are proved as stated; none was found false**, and no statement of that
-module, of #534, of #537 or of #541 is changed here. The two fixtures of that module are proved
-in `CaseTyped.CoproductJointContextCalibration`. Every declaration is in the namespace
-`CoproductEta`.
+pairing. It also proves the four statements of that module's second part (the review's items 7
+and 9): whether any generated type is terminal. **All ten are proved as stated; none was found
+false**, and no statement of that module, of #534, of #537 or of #541 is changed here. The two
+fixtures of that module are proved in `CaseTyped.CoproductJointContextCalibration`. Every
+declaration is in the namespace `CoproductEta`.
 
 **What it proves.**
 - *The stars of a restriction* (`perStarArrow_cut`, `restriction_keys`): a selected composite of
@@ -48,11 +50,29 @@ in `CaseTyped.CoproductJointContextCalibration`. Every declaration is in the nam
   pattern's input is a variable of the sum sort, that variable is set to the tag of a variable
   of the summand's sort, in both components at once.
 
+**What it proves, for the second part** (is any generated type terminal?).
+- *The notion at the known case* (`terminalForReadsUnit_holds`): #529's
+  `toUnitArrow_terminal_at`.
+- *Two per-star arrows that are not `≃_c`* (`perStarArrowsApart_holds`): between any two
+  generated types, a constant arrow, which is a member, and its star taken twice, whose splits
+  are ill-shaped; the second fails every test.
+- *No generated type is terminal for the per-star arrows* (`noTerminalPerStar_holds`,
+  `not_terminalFor_perStar_of_inside_equivC`), up to `≃_c`, up to `ContextEquiv` and up to
+  `PairingContextEquiv`: the three relations lie inside `≃_c`. No `HMGU`.
+- *The generic constant against the split constant* (`constantSplitApart_holds`): from `2` into
+  any generated type they are case-defined arrows with one relation, so `≃_c`; the window of the
+  variable of `2` and of the value is hit by one star of the first and by two of the second;
+  and, under `HMGU`, they are not `ContextEquiv`, by #537's reading with closed endpoints, nor
+  `PairingContextEquiv`.
+
 **Where `HMGU` and the atoms enter.** `HMGU` enters `etaCopairingsExist_holds`, and the second
 clause of `etaPairingContextEquiv_holds`, through
 `pairingContextCompletenessClosedEndpoints_holds`, with an atom of sort `A × (B + C)` or
 `(B + C) × A`. Nothing else takes it: (H1), (H2), (H3) and (H4)'s first clause are about supplied
-executions, and the counting and the criterion are about no execution at all.
+executions, and the counting and the criterion are about no execution at all. In the second
+part it enters the last clause of `constantSplitApart_holds` only, where a separating context's
+results must exist (`contextEquivIffSameHittingClosedEndpoints_holds`); no atom of sort `1` and
+no atom of a product sort is asked there.
 
 **Source contract.** The statements are `CaseTyped.CoproductEta`'s, from the review of #541
 (review 6170615542), item 7 ("Prove the exact per-key splitting and counting before making the
@@ -71,7 +91,17 @@ and 5; its source contract is theirs. The library facts used are #526's, in
 and `pairingContextSoundness_holds` (l. 1782); #541's, in
 `CaseTyped.CoproductJointContextProofs`: `taggedWindow` (l. 216), `summandWindow_taggedWindow`
 (l. 223) and `jointWindow_injTerm` (l. 274), and in `CaseTyped.PairingContextReadingProofs`:
-`pairingContextCompletenessClosedEndpoints_holds` (l. 1147).
+`pairingContextCompletenessClosedEndpoints_holds` (l. 1147). For the second part: #529's
+`toUnitArrow_terminal_at` (`CaseTyped.TerminalObject`, l. 435), `caseArrow_groundSplit_values`,
+`equivC_iff_arrowRel_arrowTyping` and `caseArrow_arrowTyping_iff` (`CaseTyped.ArrowCategory`,
+ll. 589, 541 and 389); #534's `CoproductContexts.caseArrow_constArrow_at` and
+`CoproductContexts.arrowRel_constArrow_at` (`CaseTyped.ConstantArrowsAt`, ll. 165 and 175);
+#526's `perStarArrow_groundSplit` (l. 1758), `starRelates_groundSplit_iff` (l. 1773),
+`not_splitsWellShaped_of_starRelates` (l. 833) and
+`not_equivC_of_rcShaped_of_not_splitsWellShaped` (l. 1676), in
+`CaseTyped.ContextualCongruenceProofs`; `perStarArrow_of_rcShaped` (`CaseTyped.ArrowPlacement`,
+l. 416); and #537's `contextEquivIffSameHittingClosedEndpoints_holds` (l. 2169) and
+`pairingContextGreatest_holds` (l. 1835), in `CaseTyped.PairingContextProofs`.
 
 **What is not claimed.**
 - Anything beyond the statements proved: no coproduct, and no nonexistence of one, up to
@@ -83,6 +113,9 @@ and `pairingContextSoundness_holds` (l. 1782); #541's, in
   identity type, univalence, a context with more than one hole, or anything at N.
 - A sorted most general unifier: the restriction to a summand is computed by a substitution of
   one variable, with no unification.
+- A terminal object, or its absence, among the case-defined arrows or among the members up to a
+  contextual relation, or the nonexistence of a coproduct: the second part is about the per-star
+  arrows, and about two named arrows.
 
 **Choices made here.**
 - *The counting is proved from `TagSplit` alone*, for any window and any two constellations
@@ -97,12 +130,22 @@ and `pairingContextSoundness_holds` (l. 1782); #541's, in
   classical contrapositive (`etaCriterion_iff_twoStars`).
 - *The restriction at a variable reuses the variable's name*, at the summand's sort, in place
   of a fresh one: the new context differs from the old at that name only.
+- *The two per-star arrows that are not `≃_c`* are a member and an arrow with ill-shaped
+  splits, and not the empty constellation against one, which #526's
+  `not_equivC_empty_of_not_splitsWellShaped` would give as well: so the failure of uniqueness is
+  seen at an arrow that the case-defined arrows have.
+- *`constantSplitApart_holds` reads `ContextEquiv` through #537's closed endpoints*, and not
+  through the generic point in front, which the brief's hand argument names: no atom of sort `1`
+  is then asked.
 
-**Choice.** Eight of the 24 public declarations use `Classical.choice`: `restriction_keys`,
+**Choice.** Thirteen of the 29 public declarations use `Classical.choice`: the five of the
+second part, through #529's and #534's theorems on the case-defined arrows, D1-b and the
+contextual relations; and, in the first part, `restriction_keys`,
 `tagSplit_of_copair_restrictions` and the five `_holds` theorems of (H1) to (H4) and of
 existence, through `SelectedCompositeExecution` and the theorems they apply; and
 `etaCriterion_iff_twoStars`, whose direction from the brief's wording to the positive form is by
-contradiction. The other sixteen use `propext` and `Quot.sound` at most: the counting from
+contradiction. The other sixteen, all of the first part, use `propext` and `Quot.sound` at
+most: the counting from
 `TagSplit`, `soleStarThroughBothTags_iff`, `sameJointHitting_tagSplit_iff`, and the exact
 one-pattern restriction with `summandPatternRestriction_holds`.
 
@@ -114,14 +157,19 @@ one-pattern restriction with `summandPatternRestriction_holds`.
 `sameJointHitting_tagSplit_iff` (S0.sequent); `TagSplit.exists_relates`, `starHits_tagSplit`,
 `exists_starHits_tagSplit`, `hitOnce_tagSplit`, `hitTwice_tagSplit` and `jointHits_tagSplit`
 (S0.exec); `exists_jointWindow_of_inT`, `summandWindow_jointWindow_var` and
-`summandWindow_jointWindow_pair` (S0.pres).
+`summandWindow_jointWindow_pair` (S0.pres). The second part: generated, proved,
+`perStarArrowsApart_holds`, `noTerminalPerStar_holds` and `constantSplitApart_holds`, with their
+statements' items and given ids; calibration, `terminalForReadsUnit_holds`; support,
+`not_terminalFor_perStar_of_inside_equivC` (S0.interface).
 
 **Imports.** `CaseTyped.CoproductEta`, for the statements; through it
 `CaseTyped.CoproductContextProofs` (#534's tagged sum and the transport of typings) and
 `CaseTyped.PairingContextProofs` (#537's joint windows and soundness).
 `CaseTyped.CoproductJointContextProofs`, for #541's window under a tag and
 `jointWindow_injTerm`; through it `CaseTyped.PairingContextReadingProofs` (the completeness with
-no atom of sort `1`). No calibration module.
+no atom of sort `1`). `CaseTyped.ConstantArrowsAt`, for the constant arrows at every typing
+(`CoproductContexts.caseArrow_constArrow_at`, `CoproductContexts.arrowRel_constArrow_at`). No
+calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -742,6 +790,146 @@ theorem summandPatternRestriction_holds : summandPatternRestriction := by
     exact ⟨u, z, (hiff u z).mp huz⟩
 
 end PatternRestriction
+
+/-! ## The second part: is any generated type terminal? -/
+
+/-- **The notion, read at the known case, proved** (calibration; ledger G1.comp, given S0.* and
+S1.syntax; the statement `terminalForReadsUnit`): #529's `toUnitArrow_terminal_at`, clause for
+clause. -/
+theorem terminalForReadsUnit_holds : terminalForReadsUnit :=
+  fun _ _ _ _ ha ht =>
+    ⟨toUnitArrow, (toUnitArrow_terminal_at ha ht).1, (toUnitArrow_terminal_at ha ht).2⟩
+
+/-- **Between any two generated types there are two per-star arrows that are not `≃_c`, proved**
+(generated; ledger G1.comp, given S0.*; the statement `perStarArrowsApart`). The witnesses, at
+`v` the standard value of `T`:
+- the constant arrow `x ↦ v`, a case-defined arrow (#534's
+  `CoproductContexts.caseArrow_constArrow_at`), so R_c-shaped with a star and a per-star arrow
+  (`perStarArrow_of_rcShaped`);
+- its star taken twice, the split of the guards `x` and `x` (`perStarArrow_groundSplit`): its
+  two stars relate the standard value of `A` to `v` (`starRelates_groundSplit_iff`), so its
+  splits are ill-shaped (`not_splitsWellShaped_of_starRelates`).
+
+An R_c-shaped arrow with a star is not `≃_c` to an arrow with ill-shaped splits, which fails
+every test (#526's `not_equivC_of_rcShaped_of_not_splitsWellShaped`). No context, no execution
+and no `HMGU`. -/
+theorem perStarArrowsApart_holds : perStarArrowsApart := by
+  intro κ a t A T ha ht
+  have hv := isValue_genValue T
+  have hX : InT genSignature (genericCtx A) A X := inT_genericPoint (sortInhabited_gen A)
+  have hvT : InT genSignature (genericCtx A) T (genValue T) :=
+    InTWith.mono (fun _ _ h => h.elim) hv
+  have hc : CaseArrow κ a t (constArrow (genValue T)) :=
+    caseArrow_constArrow_at (d := genValue) isValue_genValue ha ht hv
+  have hD : PerStarArrow κ a t (groundSplit [X, X] fun _ => genValue T) :=
+    perStarArrow_groundSplit ha ht fun c hc' => by
+      obtain rfl : c = X := by
+        rcases List.mem_cons.mp hc' with h | h
+        · exact h
+        · exact List.mem_singleton.mp h
+      exact ⟨_, hX, hvT⟩
+  obtain ⟨σ, hσ, hσ0⟩ :=
+    (instanceSet_genericPoint_iff (sortInhabited_gen A) _).mpr (isValue_genValue A)
+  have rel : ∀ k, k < 2 → StarRelates κ a t (groundSplit [X, X] fun _ => genValue T) k
+      (genValue A) (genValue T) := fun k hk => by
+    have hk' : ([X, X] : List (Term signature))[k]? = some X := by
+      obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
+      · rfl
+      · rfl
+    exact (starRelates_groundSplit_iff ha ht hk' hX hvT _ _).mpr
+      ⟨σ, hσ, hσ0, LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv) σ⟩
+  exact ⟨_, _, perStarArrow_of_rcShaped ha hc.1.toRcShaped, hD,
+    not_equivC_of_rcShaped_of_not_splitsWellShaped ha ht hc.1.toRcShaped
+      (exists_occurs_of_rcShaped hc.1.toRcShaped)
+      (not_splitsWellShaped_of_starRelates ha hD (by decide : (0 : Nat) ≠ 1)
+        (rel 0 (by decide)) (rel 1 (by decide)))⟩
+
+/-- **No generated type is terminal for the per-star arrows up to a relation inside `≃_c`**
+(support; ledger S0.interface): if `R` relates only constellations that are `≃_c`, an arrow to
+which every per-star arrow `1 → T` is related by `R` would be `≃_c` to two per-star arrows that
+are not `≃_c` (`perStarArrowsApart_holds`, at the fixed typing of the arrows `1 → T`), `≃_c`
+being symmetric and transitive (`EquivC.symm`, `EquivC.trans`). No `HMGU`. -/
+theorem not_terminalFor_perStar_of_inside_equivC
+    {R : (Nat → Option (CaseSort genSignature.Base)) → Nat → Nat →
+      RawConstellation signature → RawConstellation signature → Prop}
+    (hR : ∀ κ a b F F', R κ a b F F' → EquivC (arrowLocation κ a b) F F')
+    (T : CaseSort genSignature.Base) : ¬ TerminalFor PerStarArrow R T := by
+  intro hT
+  obtain ⟨f, -, hf⟩ := hT (arrowTyping .one T) 0 1 .one rfl rfl
+  obtain ⟨g₁, g₂, hg₁, hg₂, hne⟩ := perStarArrowsApart_holds (arrowTyping .one T) 0 1 .one T rfl
+    rfl
+  exact hne ((hR _ _ _ _ _ (hf g₁ hg₁)).trans (hR _ _ _ _ _ (hf g₂ hg₂)).symm)
+
+/-- **No generated type is terminal for the per-star arrows, proved** (generated; ledger
+G1.comp, given S0.*, S1.syntax and S1.wire; the statement `noTerminalPerStar`): the three
+relations lie inside `≃_c`: `≃_c` itself; `ContextEquiv`, whose first clause it is; and
+`PairingContextEquiv`, inside `ContextEquiv` (#537's `pairingContextGreatest_holds`, clause 3).
+Then `not_terminalFor_perStar_of_inside_equivC`. No `HMGU`: no context has to exist. -/
+theorem noTerminalPerStar_holds : noTerminalPerStar := fun T =>
+  ⟨not_terminalFor_perStar_of_inside_equivC (fun _ _ _ _ _ h => h) T,
+    not_terminalFor_perStar_of_inside_equivC (fun _ _ _ _ _ h => h.1) T,
+    not_terminalFor_perStar_of_inside_equivC
+      (fun κ a b F F' h => ((pairingContextGreatest_holds κ).2.2.1 a b F F' h).1) T⟩
+
+/-- **The generic constant and the split constant, from `2`, are `≃_c` and not
+context-equivalent, proved** (generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+L.hMGU; the statement `constantSplitApart`).
+1. *Case-defined, and `≃_c`*: #534's `CoproductContexts.caseArrow_constArrow_at` and #529's
+   `caseArrow_groundSplit_values`, carried to the typing (`caseArrow_arrowTyping_iff`); the two
+   relate every value of `2` to `v` and nothing else
+   (`CoproductContexts.arrowRel_constArrow_at`), and D1-b for case-defined arrows gives `≃_c`
+   (`equivC_iff_arrowRel_arrowTyping`).
+2. *Not the same capped hitting function*: at the window of the variable of `2` and of the
+   closed pattern `v`, the split constant's stars at `0` and at `1` have the pairs `(inl ⋆, v)`
+   and `(inr ⋆, v)` (`starRelates_groundSplit_iff`), and the constant arrow has one star
+   (`twoRayStar_isSome`).
+3. *Under `HMGU`, not context-equivalent*: #537's reading with closed endpoints
+   (`contextEquivIffSameHittingClosedEndpoints_holds`), which asks no atom of sort `1`; and not
+   `PairingContextEquiv`, which lies inside (`pairingContextGreatest_holds`, clause 3). -/
+theorem constantSplitApart_holds : constantSplitApart := by
+  intro κ a t T v ha ht hv
+  have hc : CaseArrow κ a t (constArrow v) :=
+    caseArrow_constArrow_at (d := genValue) isValue_genValue ha ht hv
+  obtain ⟨hs₀, hrel⟩ := caseArrow_groundSplit_values (A := Fixtures.two) (B := T)
+    (u := fun _ => v) fun _ _ => hv
+  have hs : CaseArrow κ a t (groundSplit (genValues Fixtures.two) fun _ => v) :=
+    (caseArrow_arrowTyping_iff ha ht).mpr hs₀
+  have heq : EquivC (arrowLocation κ a t) (constArrow v)
+      (groundSplit (genValues Fixtures.two) fun _ => v) := by
+    rw [arrowLocation_arrowTyping ha ht]
+    exact (equivC_iff_arrowRel_arrowTyping ((caseArrow_arrowTyping_iff ha ht).mp hc) hs₀).mpr
+      fun x y => (arrowRel_constArrow_at (κ := arrowTyping Fixtures.two T) (a := 0) (b := 1)
+        (sortInhabited_gen _) rfl rfl hv x y).trans (hrel x y).symm
+  have hl : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  have hr : IsValue genSignature Fixtures.two (inrTerm unitTerm) := .inr .unit
+  have hX : InT genSignature (genericCtx Fixtures.two) Fixtures.two X :=
+    inT_genericPoint (sortInhabited_gen _)
+  have hQ : InT genSignature (fun _ => none) T v := isValue_iff_inT_none.mp hv
+  have star : ∀ {k : Nat} {c : Term signature}, (genValues Fixtures.two)[k]? = some c →
+      IsValue genSignature Fixtures.two c →
+      StarRelates κ a t (groundSplit (genValues Fixtures.two) fun _ => v) k c v :=
+    fun hk hcv => (starRelates_groundSplit_iff ha ht hk (isValue_iff_inT_none.mp hcv) hQ _ _).mpr
+      ⟨fun y => .var y, (fun _ _ h => by cases h),
+        LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hcv) _,
+        LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv) _⟩
+  have inst : ∀ {c : Term signature}, IsValue genSignature Fixtures.two c →
+      InstanceSet genSignature (genericCtx Fixtures.two) X c := fun hcv =>
+    (instanceSet_genericPoint_iff (sortInhabited_gen _) _).mpr hcv
+  have hnS : ¬ SameHitting κ a t (constArrow v)
+      (groundSplit (genValues Fixtures.two) fun _ => v) := fun hS => by
+    obtain ⟨k, k', hkk, ⟨_, _, _, _, r⟩, ⟨_, _, _, _, r'⟩⟩ :=
+      (hS _ _ ha ht _ X _ v hX hQ).2.mpr
+        ⟨0, 1, by decide,
+          ⟨_, _, inst hl, (instanceSet_value_iff hv).mpr rfl, star (k := 0) rfl hl⟩,
+          ⟨_, _, inst hr, (instanceSet_value_iff hv).mpr rfl, star (k := 1) rfl hr⟩⟩
+    exact hkk ((twoRayStar_isSome r.occurs).trans (twoRayStar_isSome r'.occurs).symm)
+  refine ⟨⟨hc, hs, heq⟩, hnS, fun hMGU => ?_⟩
+  have hnC : ¬ ContextEquiv κ a t (constArrow v)
+      (groundSplit (genValues Fixtures.two) fun _ => v) := fun hC =>
+    hnS ((contextEquivIffSameHittingClosedEndpoints_holds hMGU κ a t _ _ ha ht _ _
+      (perStarArrow_of_rcShaped ha hc.1.toRcShaped)
+      (perStarArrow_of_rcShaped ha hs.1.toRcShaped)).mp hC)
+  exact ⟨hnC, fun hP => hnC ((pairingContextGreatest_holds κ).2.2.1 a t _ _ hP)⟩
 
 end CoproductEta
 

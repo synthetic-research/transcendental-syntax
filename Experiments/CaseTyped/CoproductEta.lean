@@ -13,9 +13,8 @@ modules are: the definitions, and every target and fixture as a `def … : Prop`
 proof. The proofs are in `CaseTyped.CoproductEtaProofs`, and the fixtures' in
 `CaseTyped.CoproductJointContextCalibration`; each docstring names its proof. The module was
 written in two parts, each stated before its own proofs: the η criterion; and whether any
-generated type is terminal. **Status: the six statements and the two fixtures of the first part
-are proved, as stated, and none was found false; the four statements of the second part are
-stated, and not proved yet.** The code of the first part has not changed since the commit that
+generated type is terminal. **Status: the ten statements and the two fixtures are proved, as
+stated, and none was found false.** The code of each part has not changed since the commit that
 stated it. No statement of #534, of #537 or of #541 is changed, and every declaration here is in
 the namespace `CoproductEta`.
 
@@ -76,7 +75,8 @@ restrictions; and a copairing `F` of `E₁` and `E₂`. Every statement holds fo
 supplied unit terminal arrow is not unique under this observation, but any-terminal-object
 nonexistence needs a separate proof", and "Study terminal/coproduct nonexistence versus failure
 of these particular constructors; do not infer all universal properties from the equality
-refinement").
+refinement"). Its four statements are proved in `CaseTyped.CoproductEtaProofs`. **For the
+per-star arrows the answer is no, and at `≃_c` already.**
 - `TerminalFor`: what it is for a generated type to be terminal for a class of arrows up to a
   relation, at every assignment and from every generated type; the class and the relation are
   its parameters. `terminalForReadsUnit`: read at the case-defined arrows and `≃_c`, it holds of
@@ -217,11 +217,12 @@ given S0.*, S1.syntax and S1.wire); `etaCopairingsExist` and `etaPairingContextE
 given S0.*, S1.syntax, S1.wire and L.hMGU); `summandPatternRestriction` (G1.comp, given S0.*).
 Calibration, proved in `CaseTyped.CoproductJointContextCalibration`:
 `fixtureEtaCriterionFails` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU) and
-`fixtureEtaCriterionHolds` (G1.comp, given S0.*, S1.syntax and S1.wire). The second part, lean
-targets: support, `TerminalFor` (S0.interface); calibration, `terminalForReadsUnit` (G1.comp,
-given S0.* and S1.syntax); generated, `perStarArrowsApart` (G1.comp, given S0.*),
-`noTerminalPerStar` (G1.comp, given S0.*, S1.syntax and S1.wire) and `constantSplitApart`
-(G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU).
+`fixtureEtaCriterionHolds` (G1.comp, given S0.*, S1.syntax and S1.wire). The second part, each
+proved in `CaseTyped.CoproductEtaProofs`: support, `TerminalFor` (S0.interface; a lean target,
+as a statement module's definitions are); calibration, `terminalForReadsUnit` (G1.comp, given
+S0.* and S1.syntax); generated, `perStarArrowsApart` (G1.comp, given S0.*), `noTerminalPerStar`
+(G1.comp, given S0.*, S1.syntax and S1.wire) and `constantSplitApart` (G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU).
 
 **Imports.** `CaseTyped.CoproductContextProofs`, for `CoproductContexts.summandWindow`; through
 it `CaseTyped.Coproducts` (`CopairOf`, `injArrow`, `injTerm`), `CaseTyped.TerminalObject`
@@ -613,8 +614,9 @@ def TerminalFor
       ∃ f, Arr κ a t f ∧ ∀ g, Arr κ a t g → R κ a t g f
 
 /-- **The notion, read at the known case: `1` is terminal for the case-defined arrows up to
-`≃_c`** (calibration; lean target, to be proved in `CaseTyped.CoproductEtaProofs`; ledger
-G1.comp, given S0.* and S1.syntax): `TerminalFor`, at the case-defined arrows and `≃_c`, holds of
+`≃_c`** (calibration, proved in `CaseTyped.CoproductEtaProofs`: `terminalForReadsUnit_holds`;
+ledger G1.comp, given S0.* and S1.syntax): `TerminalFor`, at the case-defined arrows and `≃_c`,
+holds of
 `1`. This is #529's `toUnitArrow_terminal_at` in this module's words, and it is stated to fix
 what `TerminalFor` means: nothing new is said of the case-defined arrows. -/
 def terminalForReadsUnit : Prop :=
@@ -622,9 +624,9 @@ def terminalForReadsUnit : Prop :=
     .one
 
 /-- **Between any two generated types there are two per-star arrows that are not `≃_c`**
-(generated; lean target, to be proved in `CaseTyped.CoproductEtaProofs`; ledger G1.comp, given
-S0.*): at every assignment, from every atom `a` of a generated type `A` to every atom `t` of a
-generated type `T`, there are two per-star arrows `A → T` that the pole separates.
+(generated, proved in `CaseTyped.CoproductEtaProofs`: `perStarArrowsApart_holds`; ledger
+G1.comp, given S0.*): at every assignment, from every atom `a` of a generated type `A` to every
+atom `t` of a generated type `T`, there are two per-star arrows `A → T` that the pole separates.
 
 By hand: a constant arrow, a member, and its star taken twice, an arrow with ill-shaped splits,
 which fails every test. No context is taken, and no `HMGU`. The per-star arrows are the arrows of
@@ -637,9 +639,9 @@ def perStarArrowsApart : Prop :=
     ∃ f g, PerStarArrow κ a t f ∧ PerStarArrow κ a t g ∧ ¬ EquivC (arrowLocation κ a t) f g
 
 /-- **No generated type is terminal for the per-star arrows, up to `≃_c`, up to `ContextEquiv`
-or up to `PairingContextEquiv`** (generated; lean target, to be proved in
-`CaseTyped.CoproductEtaProofs`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief of
-this step, item 4: "no generated type is terminal up to ContextEquiv … State it, statement
+or up to `PairingContextEquiv`** (generated, proved in `CaseTyped.CoproductEtaProofs`:
+`noTerminalPerStar_holds`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief of this
+step, item 4: "no generated type is terminal up to ContextEquiv … State it, statement
 first, for per-star arrows up to ContextEquiv and up to PairingContextEquiv"; the review of #541,
 item 7: "any-terminal-object nonexistence needs a separate proof"): for every generated type
 `T`, `T` is not terminal (`TerminalFor`) for the per-star arrows up to `≃_c`; nor up to
@@ -661,13 +663,14 @@ def noTerminalPerStar : Prop :=
     ¬ TerminalFor PerStarArrow PairingContextEquiv T
 
 /-- **The generic constant and the split constant, from `2`, are `≃_c` and not
-context-equivalent** (generated; lean target, to be proved in `CaseTyped.CoproductEtaProofs`;
-ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the brief of this step, item 4, by
-hand: "From 2 into any inhabited T, the generic constant star and the two split constant stars
-are per-star arrows that the generic point in front separates"): at every typing with an atom
-`a` of sort `2` and an atom `t` of a generated type `T`, for every closed value `v` of `T`, the
-constant arrow `x ↦ v`, one generic star (`CoproductContexts.constArrow`), and the split
-constant, the two stars `inl ⋆ ↦ v` and `inr ⋆ ↦ v` (the ground split of the values of `2`),
+context-equivalent** (generated, proved in `CaseTyped.CoproductEtaProofs`:
+`constantSplitApart_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the brief
+of this step, item 4, by hand: "From 2 into any inhabited T, the generic constant star and the
+two split constant stars are per-star arrows that the generic point in front separates"): at
+every typing with an atom `a` of sort `2` and an atom `t` of a generated type `T`, for every
+closed value `v` of `T`, the constant arrow `x ↦ v`, one generic star
+(`CoproductContexts.constArrow`), and the split constant, the two stars `inl ⋆ ↦ v` and
+`inr ⋆ ↦ v` (the ground split of the values of `2`),
 1. are case-defined arrows `2 → T`, and `≃_c`: they have one relation;
 2. do not have the same capped hitting function on rectangles (`SameHitting`): the window of the
    variable of `2` and of `v` is hit by one star of the first and by two of the second;
