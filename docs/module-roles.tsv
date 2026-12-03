@@ -472,6 +472,10 @@ Experiments.CaseTyped.TerminalObject	X
 Experiments.CaseTyped.Coproducts	X
 Experiments.CaseTyped.CoproductCalibration	X
 Experiments.CaseTyped.PerStarPairingCalibration	X
+Experiments.CaseTyped.CoproductContexts	X
+Experiments.CaseTyped.CoproductContextProofs	X
+Experiments.CaseTyped.CoproductContextCalibration	X
+Experiments.CaseTyped.NoInitialObject	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
