@@ -36,7 +36,7 @@ pole, observation or execution is defined. The calibrations are in
   factor relates a value to one that a star of the second relates on.
 - *Anti-unifiers up to their instances* (`IsAntiUnifier.instanceSet_iff`; item 2): two
   anti-unifiers of the same two values have the same instances. Nothing is said of their syntax.
-- *Tables of typed rows* (`perStarArrow_rowTable`, `starRelates_rowTable_iff`,
+- *Tables of typed rows* (`perStarArrow_rowTable_of_typed`, `starRelates_rowTable_iff`,
   `starRelates_rowTable_value_iff`): H3c's `rowTable`, with rows that are typed patterns, is a
   per-star arrow whose stars' relations are read row by row. Unlike `groundSplit`, a table may
   give one guard two outputs, which the pair of the product-context note needs.
@@ -192,7 +192,7 @@ track's modules. `CaseTyped.ContextualCongruenceProofs` has 131 public declarati
   is the corollary `contextEquiv_of_maskedBranch`. "Added or removed" is the two orientations of
   the conclusion; the new star stands at an index where the arrow has none, as in T5.
 - *A table of typed rows* is taken to be a per-star arrow where a star's relation is read
-  (`starRelates_rowTable_iff`), for its shape, which `perStarArrow_rowTable` gives.
+  (`starRelates_rowTable_iff`), for its shape, which `perStarArrow_rowTable_of_typed` gives.
 - *The scope paragraph* counts a declaration once, under its own name, and leaves out the
   compiler's auxiliaries; its lists were computed from the built modules' proof terms.
 
@@ -203,7 +203,7 @@ definition depends on `Classical.choice`. Eight theorems use it, through
 `contextEquiv_of_maskedBranch`, `selected_perStar_cases`, `selected_eq_empty_iff`,
 `keyedJoin_of_composite` and `sameHitsAtPoints_of_sameHitting`. The other nine declarations use
 `propext` and `Quot.sound` at most: `SameHitting.symm`, `pointCover_of_maskedStar`,
-`IsAntiUnifier.instanceSet_iff`, `perStarArrow_rowTable`, `starRelates_rowTable_iff`,
+`IsAntiUnifier.instanceSet_iff`, `perStarArrow_rowTable_of_typed`, `starRelates_rowTable_iff`,
 `starRelates_rowTable_value_iff`, `overlap_rejected_by_universe`,
 `not_equivC_empty_of_not_splitsWellShaped` and `SameHitsAtPoints`.
 
@@ -737,7 +737,7 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 the star `[+i(c), −o(d)]` for each row `(c, d)`, with each row's guard in `T_A` and its output in
 `T_B` under a sort context of its own. The guards need not be closed, distinct or disjoint, and
 two rows may have one guard. `perStarArrow_groundSplit` is the case of one output for each guard. -/
-theorem perStarArrow_rowTable (ha : κ a = some A) (hb : κ b = some B)
+theorem perStarArrow_rowTable_of_typed (ha : κ a = some A) (hb : κ b = some B)
     (h : ∀ r ∈ rows, ∃ Γ : SortCtx genSignature, InT genSignature Γ A r.1 ∧
       InT genSignature Γ B r.2) : PerStarArrow κ a b (rowTable rows) where
   support := ⟨rows.length, fun _ hk => occurs_rowTable.mp hk⟩

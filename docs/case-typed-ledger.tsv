@@ -4693,7 +4693,7 @@ CaseTyped.contextEquiv_of_maskedStar	Experiments.CaseTyped.ContextualCongruenceL
 CaseTyped.keyedJoin_of_composite	Experiments.CaseTyped.ContextualCongruenceLaws	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280,7355264998	proved
 CaseTyped.not_equivC_empty_of_not_splitsWellShaped	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.H3c	-	-	proved
 CaseTyped.overlap_rejected_by_universe	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.H3c	-	-	proved
-CaseTyped.perStarArrow_rowTable	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.sequent	-	-	proved
+CaseTyped.perStarArrow_rowTable_of_typed	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.sequent	-	-	proved
 CaseTyped.pointCover_of_maskedStar	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.sequent	-	-	proved
 CaseTyped.sameHitsAtPoints_of_sameHitting	Experiments.CaseTyped.ContextualCongruenceLaws	base	generated	G1.comp	S0.*,S1.wire	7327598315,7327782545,7327471280,7355264998	proved
 CaseTyped.selected_eq_empty_iff	Experiments.CaseTyped.ContextualCongruenceLaws	base	support	S0.exec	-	-	proved

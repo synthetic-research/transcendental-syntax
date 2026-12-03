@@ -855,11 +855,12 @@ def calThreePoints : RawConstellation signature :=
   rowTable [(inlTerm unitTerm, inlTerm unitTerm), (inlTerm unitTerm, inrTerm unitTerm),
     (inrTerm unitTerm, inrTerm unitTerm)]
 
-/-- **`F` is a per-star arrow `2 → 2`** (support; ledger S0.sequent): `perStarArrow_rowTable`,
-the identity's variable at `2` under the generic point's context. -/
+/-- **`F` is a per-star arrow `2 → 2`** (support; ledger S0.sequent):
+`perStarArrow_rowTable_of_typed`, the identity's variable at `2` under the generic point's
+context. -/
 theorem perStarArrow_calIdentityLR (ha : κ a = some Fixtures.two) (hb : κ b = some Fixtures.two) :
     PerStarArrow κ a b calIdentityLR :=
-  perStarArrow_rowTable ha hb fun r hr => by
+  perStarArrow_rowTable_of_typed ha hb fun r hr => by
     rcases List.mem_cons.mp hr with h | h
     · rw [h]
       exact ⟨genericCtx Fixtures.two, inT_genericPoint (sortInhabited_gen _),
@@ -868,11 +869,11 @@ theorem perStarArrow_calIdentityLR (ha : κ a = some Fixtures.two) (hb : κ b = 
       exact ⟨fun _ => none, isValue_iff_inT_none.mp (.inl .unit),
         isValue_iff_inT_none.mp (.inr .unit)⟩
 
-/-- **`F′` is a per-star arrow `2 → 2`** (support; ledger S0.sequent): `perStarArrow_rowTable`,
-its rows closed. -/
+/-- **`F′` is a per-star arrow `2 → 2`** (support; ledger S0.sequent):
+`perStarArrow_rowTable_of_typed`, its rows closed. -/
 theorem perStarArrow_calThreePoints (ha : κ a = some Fixtures.two)
     (hb : κ b = some Fixtures.two) : PerStarArrow κ a b calThreePoints :=
-  perStarArrow_rowTable ha hb fun r hr => by
+  perStarArrow_rowTable_of_typed ha hb fun r hr => by
     rcases List.mem_cons.mp hr with h | h
     · rw [h]
       exact ⟨fun _ => none, isValue_iff_inT_none.mp (.inl .unit),
