@@ -1321,6 +1321,542 @@ theorem reconstruction_action (β : PseudofunctorData (total G A hG hA) m) (hN :
 end Reconstruction
 
 end CentralTwoCategories
+namespace CentralComparison
+
+open CentralLaws CentralTables CentralBundles CentralTwoCategories
+
+/-! ## 3. The equivalence at the tables -/
+
+section Values
+
+variable (C : Checked) {m : Nat}
+
+/-- **Differences respect congruences** (support; ledger L.encoding). -/
+theorem eqMod_sub {x x' y y' : Int} (h : EqMod m x x') (h' : EqMod m y y') :
+    EqMod m (x - y) (x' - y') := by
+  rw [Int.sub_eq_add_neg, Int.sub_eq_add_neg]
+  exact h.add h'.neg
+
+/-- **A residue congruent to `0` is `0`** (support; ledger L.encoding). -/
+theorem val_eq_zero_of_eqMod {x : Fin m} (h : EqMod m (x.val : Int) 0) : x.val = 0 := by
+  have hx : ((x.val : Int)) % (m : Int) = x.val :=
+    Int.emod_eq_of_lt (by omega) (by have := x.isLt; omega)
+  have h' : ((x.val : Int)) % (m : Int) = (0 : Int) % (m : Int) := h
+  rw [hx, Int.zero_emod] at h'
+  omega
+
+/-- **An identity arrow is an identity, at well-formed tables** (support; ledger L.encoding). -/
+theorem isIdent_ident {p : Nat} (hp : p < C.tables.points) :
+    C.tables.isIdent (C.tables.ident p) = true := by
+  obtain ⟨-, -, -, -, -, -, -, i8, -⟩ := C.wellFormed.2
+  rw [isIdent_iff_eq C (C.wellFormed.ident_lt hp), (i8 _ hp).1]
+
+/-- **An identity 1-cell is an identity, at well-formed tables** (support; ledger L.encoding). -/
+theorem isIdent1_ident1 {x : Nat} (hx : x < objects C.tables) :
+    C.tables.isIdent1 (C.tables.ident1 x) = true := by
+  obtain ⟨i1, -⟩ := C.wellFormed.2
+  rw [isIdent1_iff_eq C (C.wellFormed.ident1_lt hx), (i1 _ hx).1]
+
+/-- **An identity 2-cell is an identity, at well-formed tables** (support; ledger L.encoding). -/
+theorem isIdent2_ident2 {u : Nat} (hu : u < C.tables.cells1) :
+    C.tables.isIdent2 (C.tables.ident2 u) = true := by
+  obtain ⟨-, -, -, i4, -⟩ := C.wellFormed.2
+  rw [isIdent2_iff_eq C (C.wellFormed.ident2_lt hu), (i4 _ hu).1]
+
+variable (hm : 0 < C.tables.modulus) (hG : (decodeBase C).IsStrictTwoGroupoid)
+  (hA : (decodeAction C).IsStrict) (c : Code C.tables)
+
+/-- **The decoded compositor, read through #540's accessors** (support; ledger L.encoding; H8-13c,
+l. 36): `C((w,k),(u,h)) = c(k, A_w h) + b_w(h) + t_(w,u)(a)`, in `Z/m`. -/
+theorem decode_compositor_eqMod (g f : TotalArrow (decodeBase C) (decodeAction C))
+    (h : g.point = (decodeAction C).tgt f.arrow) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).compositor g f h).val
+      (C.tables.c c.toRecord (Fin.val g.arrow)
+          (C.tables.actArr (Fin.val g.cell) (Fin.val f.arrow)) +
+        C.tables.b c.toRecord (Fin.val g.cell) (Fin.val f.arrow) +
+        C.tables.t c.toRecord (Fin.val g.cell) (Fin.val f.cell) (Fin.val f.point)) :=
+  (val_add_eqMod _ _).trans (EqMod.add ((val_add_eqMod _ _).trans
+    (EqMod.add (ofInt_eqMod hm _) (ofInt_eqMod hm _))) (ofInt_eqMod hm _))
+
+/-- **The decoded 2-action, read through #540's accessors** (support; ledger L.encoding; H8-13c,
+l. 38): `L(θ) = −z_θ(a) − c(k, (A_θ)_a)`, in `Z/m`. -/
+theorem decode_action_eqMod (Θ : TotalCell (decodeBase C) (decodeAction C)) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).action Θ).val
+      (-C.tables.z c.toRecord (Fin.val Θ.base) (Fin.val Θ.source.point) -
+        C.tables.c c.toRecord (Fin.val Θ.target.arrow)
+          (C.tables.actCell (Fin.val Θ.base) (Fin.val Θ.source.point))) :=
+  (val_sub_eqMod _ _).trans (eqMod_sub ((val_neg_eqMod _).trans (ofInt_eqMod hm _).neg)
+    (ofInt_eqMod hm _))
+
+/-- **The decoded compositor after a composite** (support; ledger L.encoding). -/
+theorem decode_compositor_comp_eqMod (e g f : TotalArrow (decodeBase C) (decodeAction C))
+    (hgf : g.point = (decodeAction C).tgt f.arrow)
+    (h : e.point = (decodeAction C).tgt ((decodedTotal C hG hA).comp1 g f).arrow) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).compositor e
+        ((decodedTotal C hG hA).comp1 g f) h).val
+      (C.tables.c c.toRecord (Fin.val e.arrow) (C.tables.actArr (Fin.val e.cell)
+          (C.tables.comp (Fin.val g.arrow) (C.tables.actArr (Fin.val g.cell) (Fin.val f.arrow)))) +
+        C.tables.b c.toRecord (Fin.val e.cell)
+          (C.tables.comp (Fin.val g.arrow) (C.tables.actArr (Fin.val g.cell) (Fin.val f.arrow))) +
+        C.tables.t c.toRecord (Fin.val e.cell)
+          (C.tables.comp1 (Fin.val g.cell) (Fin.val f.cell)) (Fin.val f.point)) := by
+  have h' : e.point = (decodeAction C).tgt (TotalArrow.comp hG.toIsStrict hA g f hgf).arrow := by
+    rw [← total_comp1 hG.toIsStrict hA g f hgf]
+    exact h
+  rw [(decode C hG hA hm c).compositor_congr rfl (total_comp1 hG.toIsStrict hA g f hgf) h h']
+  exact decode_compositor_eqMod C hm hG hA c e _ h'
+
+/-- **The decoded compositor before a composite** (support; ledger L.encoding). -/
+theorem decode_comp_compositor_eqMod (e g f : TotalArrow (decodeBase C) (decodeAction C))
+    (heg : e.point = (decodeAction C).tgt g.arrow)
+    (h : ((decodedTotal C hG hA).comp1 e g).point = (decodeAction C).tgt f.arrow) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).compositor
+        ((decodedTotal C hG hA).comp1 e g) f h).val
+      (C.tables.c c.toRecord
+          (C.tables.comp (Fin.val e.arrow) (C.tables.actArr (Fin.val e.cell) (Fin.val g.arrow)))
+          (C.tables.actArr (C.tables.comp1 (Fin.val e.cell) (Fin.val g.cell)) (Fin.val f.arrow)) +
+        C.tables.b c.toRecord (C.tables.comp1 (Fin.val e.cell) (Fin.val g.cell)) (Fin.val f.arrow) +
+        C.tables.t c.toRecord (C.tables.comp1 (Fin.val e.cell) (Fin.val g.cell))
+          (Fin.val f.cell) (Fin.val f.point)) := by
+  have h' : (TotalArrow.comp hG.toIsStrict hA e g heg).point = (decodeAction C).tgt f.arrow := by
+    rw [← total_comp1 hG.toIsStrict hA e g heg]
+    exact h
+  rw [(decode C hG hA hm c).compositor_congr (total_comp1 hG.toIsStrict hA e g heg) rfl h h']
+  exact decode_compositor_eqMod C hm hG hA c _ f h'
+
+/-- **The decoded 2-action at a vertical composite** (support; ledger L.encoding). -/
+theorem decode_vcomp_eqMod (η θ : TotalCell (decodeBase C) (decodeAction C))
+    (hc : η.source = θ.target) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).action ((decodedTotal C hG hA).vcomp η θ)).val
+      (-C.tables.z c.toRecord (C.tables.vcomp (Fin.val η.base) (Fin.val θ.base))
+          (Fin.val θ.source.point) -
+        C.tables.c c.toRecord (Fin.val η.target.arrow)
+          (C.tables.actCell (C.tables.vcomp (Fin.val η.base) (Fin.val θ.base))
+            (Fin.val θ.source.point))) := by
+  rw [show (decodedTotal C hG hA).vcomp η θ = TotalCell.vcomp hG.toIsStrict hA η θ hc from
+    total_vcomp hG.toIsStrict hA η θ hc]
+  exact decode_action_eqMod C hm hG hA c _
+
+/-- **The decoded 2-action at a horizontal composite** (support; ledger L.encoding). -/
+theorem decode_hcomp_eqMod (φ θ : TotalCell (decodeBase C) (decodeAction C))
+    (hc : φ.source.point = (decodeAction C).tgt θ.source.arrow) :
+    EqMod C.tables.modulus ((decode C hG hA hm c).action ((decodedTotal C hG hA).hcomp φ θ)).val
+      (-C.tables.z c.toRecord (C.tables.hcomp (Fin.val φ.base) (Fin.val θ.base))
+          (Fin.val θ.source.point) -
+        C.tables.c c.toRecord
+          (C.tables.comp (Fin.val φ.target.arrow)
+            (C.tables.actArr (Fin.val φ.target.cell) (Fin.val θ.target.arrow)))
+          (C.tables.actCell (C.tables.hcomp (Fin.val φ.base) (Fin.val θ.base))
+            (Fin.val θ.source.point))) := by
+  rw [show (decodedTotal C hG hA).hcomp φ θ = TotalCell.hcomp hG.toIsStrict hA φ θ hc from
+    total_hcomp hG.toIsStrict hA φ θ hc]
+  exact decode_action_eqMod C hm hG hA c _
+
+end Values
+
+end CentralComparison
+namespace CentralComparison
+
+open CentralLaws CentralTables CentralBundles CentralTwoCategories
+
+section LawsToPseudofunctor
+
+variable (C : Checked) (hm : 0 < C.tables.modulus) (hG : (decodeBase C).IsStrictTwoGroupoid)
+  (hA : (decodeAction C).IsStrict) (c : Code C.tables)
+
+/-- **The decoded compositor after an identity is `0`** (support; ledger L.encoding): every term
+of the formula reads an identity, which the normalisation makes zero. -/
+theorem decode_unit_left (f : TotalArrow (decodeBase C) (decodeAction C))
+    (h : ((decodedTotal C hG hA).id1 (decodedTotal C hG hA |>.tgt1 f)).point =
+      (decodeAction C).tgt f.arrow) :
+    ((decode C hG hA hm c).compositor ((decodedTotal C hG hA).id1
+      ((decodedTotal C hG hA).tgt1 f)) f h).val = 0 := by
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, hbz, -, htz⟩ := hval c.toRecord
+  have hx : C.tables.tgt (Fin.val f.arrow) < C.tables.points :=
+    Fin.isLt ((decodeAction C).tgt f.arrow)
+  have hy : C.tables.over (C.tables.tgt (Fin.val f.arrow)) < objects C.tables :=
+    Fin.isLt ((decodeAction C).over ((decodeAction C).tgt f.arrow))
+  have v : EqMod C.tables.modulus ((decode C hG hA hm c).compositor ((decodedTotal C hG hA).id1
+      ((decodedTotal C hG hA).tgt1 f)) f h).val
+      (C.tables.c c.toRecord (C.tables.ident (C.tables.tgt (Fin.val f.arrow)))
+          (C.tables.actArr (C.tables.ident1 (C.tables.over (C.tables.tgt (Fin.val f.arrow))))
+            (Fin.val f.arrow)) +
+        C.tables.b c.toRecord (C.tables.ident1 (C.tables.over (C.tables.tgt (Fin.val f.arrow))))
+          (Fin.val f.arrow) +
+        C.tables.t c.toRecord (C.tables.ident1 (C.tables.over (C.tables.tgt (Fin.val f.arrow))))
+          (Fin.val f.cell) (Fin.val f.point)) :=
+    decode_compositor_eqMod C hm hG hA c _ f h
+  rw [hcz _ _ (Or.inl (isIdent_ident C hx)), hbz _ _ (Or.inl (isIdent1_ident1 C hy)),
+    htz _ _ _ (Or.inl (isIdent1_ident1 C hy)), Int.add_zero, Int.add_zero] at v
+  exact val_eq_zero_of_eqMod v
+
+/-- **The decoded compositor before an identity is `0`** (support; ledger L.encoding): `A_u`
+keeps identities (`ActionStrict`). -/
+theorem decode_unit_right (hS : StrictLaws C.tables)
+    (f : TotalArrow (decodeBase C) (decodeAction C))
+    (h : f.point = (decodeAction C).tgt ((decodedTotal C hG hA).id1
+      ((decodedTotal C hG hA).src1 f)).arrow) :
+    ((decode C hG hA hm c).compositor f ((decodedTotal C hG hA).id1
+      ((decodedTotal C hG hA).src1 f)) h).val = 0 := by
+  obtain ⟨-, -, -, -, ⟨a1, -⟩, -⟩ := hS
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, hbz, -, htz⟩ := hval c.toRecord
+  have hp : Fin.val f.point < C.tables.points := Fin.isLt f.point
+  have hy : C.tables.over (Fin.val f.point) < objects C.tables :=
+    Fin.isLt ((decodeAction C).over f.point)
+  have hq : C.tables.actObj (Fin.val f.cell) (Fin.val f.point) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint f.cell f.point)
+  have ho : C.tables.pointOver (Fin.val f.cell) (Fin.val f.point) = true :=
+    pointOver_iff.mpr (congrArg Fin.val f.over_point)
+  have v : EqMod C.tables.modulus ((decode C hG hA hm c).compositor f ((decodedTotal C hG hA).id1
+      ((decodedTotal C hG hA).src1 f)) h).val
+      (C.tables.c c.toRecord (Fin.val f.arrow)
+          (C.tables.actArr (Fin.val f.cell) (C.tables.ident (Fin.val f.point))) +
+        C.tables.b c.toRecord (Fin.val f.cell) (C.tables.ident (Fin.val f.point)) +
+        C.tables.t c.toRecord (Fin.val f.cell) (C.tables.ident1 (C.tables.over (Fin.val f.point)))
+          (Fin.val f.point)) :=
+    decode_compositor_eqMod C hm hG hA c f _ h
+  rw [a1 _ (Fin.isLt f.cell) _ hp ho, hcz _ _ (Or.inr (isIdent_ident C hq)),
+    hbz _ _ (Or.inr (isIdent_ident C hp)), htz _ _ _ (Or.inr (isIdent1_ident1 C hy)),
+    Int.add_zero, Int.add_zero] at v
+  exact val_eq_zero_of_eqMod v
+
+/-- **The decoded 2-action at an identity 2-cell is `0`** (support; ledger L.encoding): the
+components of an identity are identities (`ComponentsStrict`). -/
+theorem decode_action_id2 (hS : StrictLaws C.tables)
+    (f : TotalArrow (decodeBase C) (decodeAction C)) :
+    ((decode C hG hA hm c).action ((decodedTotal C hG hA).id2 f)).val = 0 := by
+  obtain ⟨-, -, -, -, -, ⟨-, k2, -⟩⟩ := hS
+  obtain ⟨-, -, -, -, -, hval⟩ := centralLaws_normalisation_holds C.tables
+  obtain ⟨-, -, hcz, -, hzz, -⟩ := hval c.toRecord
+  have hu : Fin.val f.cell < C.tables.cells1 := Fin.isLt f.cell
+  have hq : C.tables.actObj (Fin.val f.cell) (Fin.val f.point) < C.tables.points :=
+    Fin.isLt ((decodeAction C).actPoint f.cell f.point)
+  have ho : C.tables.pointOver (Fin.val f.cell) (Fin.val f.point) = true :=
+    pointOver_iff.mpr (congrArg Fin.val f.over_point)
+  have v : EqMod C.tables.modulus ((decode C hG hA hm c).action ((decodedTotal C hG hA).id2 f)).val
+      (-C.tables.z c.toRecord (C.tables.ident2 (Fin.val f.cell)) (Fin.val f.point) -
+        C.tables.c c.toRecord (Fin.val f.arrow)
+          (C.tables.actCell (C.tables.ident2 (Fin.val f.cell)) (Fin.val f.point))) :=
+    decode_action_eqMod C hm hG hA c _
+  rw [k2 _ hu _ (Fin.isLt f.point) ho, hzz _ _ (isIdent2_ident2 C hu),
+    hcz _ _ (Or.inr (isIdent_ident C hq)), Int.neg_zero, Int.sub_zero] at v
+  exact val_eq_zero_of_eqMod v
+
+/-- **The decoded compositor is associative, from the cocycle, functor, compositor naturality
+and associativity laws** (support; ledger L.encoding; H8-13c, l. 39). -/
+theorem decode_assoc (hS : StrictLaws C.tables) (hL : C.tables.Laws c.toRecord)
+    (e g f : TotalArrow (decodeBase C) (decodeAction C))
+    (heg : e.point = (decodeAction C).tgt g.arrow) (hgf : g.point = (decodeAction C).tgt f.arrow)
+    (h₁ : e.point = (decodeAction C).tgt ((decodedTotal C hG hA).comp1 g f).arrow)
+    (h₂ : ((decodedTotal C hG hA).comp1 e g).point = (decodeAction C).tgt f.arrow) :
+    (decode C hG hA hm c).compositor g f hgf +
+        (decode C hG hA hm c).compositor e ((decodedTotal C hG hA).comp1 g f) h₁ =
+      (decode C hG hA hm c).compositor e g heg +
+        (decode C hG hA hm c).compositor ((decodedTotal C hG hA).comp1 e g) f h₂ := by
+  obtain ⟨-, -, -, -, ⟨-, a2, -, -, -, a6⟩, -⟩ := hS
+  obtain ⟨hco, hfu, -, -, hcp, has, -⟩ := hL
+  have hcg := TotalArrow.cells_composable hA heg
+  have hcf := TotalArrow.cells_composable hA hgf
+  have hof := TotalArrow.over_src_of_composable hA hgf
+  have hog := TotalArrow.over_src_of_composable hA heg
+  have hag := TotalArrow.arrows_composable hA heg
+  have haf := TotalArrow.arrows_composable hA hgf
+  have hoX : (decodeAction C).over ((decodeAction C).src
+      ((decodeAction C).actArrow g.cell f.arrow)) =
+      (decodeBase C).src1 e.cell :=
+    (TotalArrow.over_src_actArrow hA hgf).trans hcg.symm
+  have hcX : (decodeAction C).src ((decodeAction C).actArrow e.cell g.arrow) =
+      (decodeAction C).tgt ((decodeAction C).actArrow e.cell
+        ((decodeAction C).actArrow g.cell f.arrow)) := by
+    rw [hA.src_actArrow _ _ hog, hA.tgt_actArrow _ _ hoX, haf]
+  have bX : C.tables.actArr (Fin.val g.cell) (Fin.val f.arrow) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).actArrow g.cell f.arrow)
+  have bvk : C.tables.actArr (Fin.val e.cell) (Fin.val g.arrow) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).actArrow e.cell g.arrow)
+  have bvX : C.tables.actArr (Fin.val e.cell) (C.tables.actArr (Fin.val g.cell) (Fin.val f.arrow)) <
+      C.tables.arrows :=
+    Fin.isLt ((decodeAction C).actArrow e.cell ((decodeAction C).actArrow g.cell f.arrow))
+  have S1 := a2 _ (Fin.isLt e.cell) _ (Fin.isLt g.arrow) _ bX
+    (arrowOver_iff.mpr (congrArg Fin.val hoX)) (composable_iff.mpr (congrArg Fin.val haf))
+  have S2 := a6 _ (Fin.isLt e.cell) _ (Fin.isLt g.cell) _ (Fin.isLt f.arrow)
+    (composable1_iff.mpr (congrArg Fin.val hcg)) (arrowOver_iff.mpr (congrArg Fin.val hof))
+  have S3 : Fin.val g.point = C.tables.tgt (Fin.val f.arrow) := congrArg Fin.val hgf
+  have S4 : C.tables.src (Fin.val f.arrow) = C.tables.actObj (Fin.val f.cell) (Fin.val f.point) :=
+    congrArg Fin.val f.src_arrow
+  have F := hfu _ _ _ (Fin.isLt e.cell) bX (Fin.isLt g.arrow)
+    (arrowOver_iff.mpr (congrArg Fin.val hoX)) (composable_iff.mpr (congrArg Fin.val haf))
+  have P := hcp _ _ _ (Fin.isLt e.cell) (Fin.isLt g.cell) (Fin.isLt f.arrow)
+    (composable1_iff.mpr (congrArg Fin.val hcg)) (arrowOver_iff.mpr (congrArg Fin.val hof))
+  have As := has _ _ _ _ (Fin.isLt e.cell) (Fin.isLt g.cell) (Fin.isLt f.cell) (Fin.isLt f.point)
+    (composable1_iff.mpr (congrArg Fin.val hcg)) (composable1_iff.mpr (congrArg Fin.val hcf))
+    (pointOver_iff.mpr (congrArg Fin.val f.over_point))
+  have Co := hco _ _ _ bvX bvk (Fin.isLt e.arrow) (composable_iff.mpr (congrArg Fin.val hcX))
+    (composable_iff.mpr (congrArg Fin.val hag))
+  apply fin_eq_of_eqMod
+  refine ((val_add_eqMod _ _).trans (EqMod.add (decode_compositor_eqMod C hm hG hA c g f hgf)
+    (decode_compositor_comp_eqMod C hm hG hA c e g f hgf h₁))).trans
+    (EqMod.trans ?_ ((val_add_eqMod _ _).trans (EqMod.add
+      (decode_compositor_eqMod C hm hG hA c e g heg)
+      (decode_comp_compositor_eqMod C hm hG hA c e g f heg h₂))).symm)
+  rw [S1, S2, S3]
+  rw [← S4] at As
+  apply eqMod_of_dvd
+  obtain ⟨q₁, hq₁⟩ := dvd_of_eqMod F
+  obtain ⟨q₂, hq₂⟩ := dvd_of_eqMod P
+  obtain ⟨q₃, hq₃⟩ := dvd_of_eqMod As
+  obtain ⟨q₄, hq₄⟩ := dvd_of_eqMod Co
+  refine ⟨-q₁ - q₂ + q₃ + q₄, ?_⟩
+  simp only [Int.mul_add, Int.mul_sub, Int.mul_neg]
+  omega
+
+/-- **The decoded 2-action respects vertical composition, from the vertical and cocycle laws**
+(support; ledger L.encoding; H8-13c, l. 39). -/
+theorem decode_vertical (hS : StrictLaws C.tables) (hL : C.tables.Laws c.toRecord)
+    (η θ : TotalCell (decodeBase C) (decodeAction C)) (hc : η.source = θ.target) :
+    (decode C hG hA hm c).action ((decodedTotal C hG hA).vcomp η θ) =
+      (decode C hG hA hm c).action η + (decode C hG hA hm c).action θ := by
+  obtain ⟨-, -, -, -, -, ⟨-, -, k3, -⟩⟩ := hS
+  obtain ⟨hco, -, -, hve, -, -, -⟩ := hL
+  have hb : (decodeBase C).src2 η.base = (decodeBase C).tgt2 θ.base :=
+    η.source_cell.symm.trans ((congrArg TotalArrow.cell hc).trans θ.target_cell)
+  have hp : η.source.point = θ.source.point := (congrArg TotalArrow.point hc).trans θ.point_eq.symm
+  have hθo := θ.over_point
+  have hηo : (decodeAction C).over θ.source.point =
+      (decodeBase C).src1 ((decodeBase C).src2 η.base) :=
+    hp ▸ η.over_point
+  have hβα : (decodeAction C).src ((decodeAction C).component η.base θ.source.point) =
+      (decodeAction C).tgt ((decodeAction C).component θ.base θ.source.point) := by
+    rw [hA.src_component _ _ hηo, hA.tgt_component _ _ hθo, hb]
+  have hlβ : (decodeAction C).src η.target.arrow =
+      (decodeAction C).tgt ((decodeAction C).component η.base θ.source.point) :=
+    hp ▸ η.target_composable hA
+  have Pη : Fin.val η.source.point = Fin.val θ.source.point := congrArg Fin.val hp
+  have Kθ : Fin.val θ.target.arrow = C.tables.comp (Fin.val η.target.arrow)
+      (C.tables.actCell (Fin.val η.base) (Fin.val η.source.point)) := by
+    have e₁ : Fin.val η.source.arrow = Fin.val θ.target.arrow :=
+      congrArg (fun x : TotalArrow (decodeBase C) (decodeAction C) => Fin.val x.arrow) hc
+    rw [← e₁]
+    exact congrArg Fin.val η.arrow_eq
+  have Kv := k3 _ (Fin.isLt η.base) _ (Fin.isLt θ.base) _ (Fin.isLt θ.source.point)
+    (composable2_iff.mpr (congrArg Fin.val hb)) (pointOver_iff.mpr (congrArg Fin.val hθo))
+  have Ve := hve _ _ _ (Fin.isLt θ.base) (Fin.isLt η.base) (Fin.isLt θ.source.point)
+    (composable2_iff.mpr (congrArg Fin.val hb)) (pointOver_iff.mpr (congrArg Fin.val hθo))
+  have bα : C.tables.actCell (Fin.val θ.base) (Fin.val θ.source.point) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).component θ.base θ.source.point)
+  have bβ : C.tables.actCell (Fin.val η.base) (Fin.val θ.source.point) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).component η.base θ.source.point)
+  have Co := hco _ _ _ bα bβ (Fin.isLt η.target.arrow)
+    (composable_iff.mpr (congrArg Fin.val hβα)) (composable_iff.mpr (congrArg Fin.val hlβ))
+  apply fin_eq_of_eqMod
+  refine (decode_vcomp_eqMod C hm hG hA c η θ hc).trans (EqMod.trans ?_ ((val_add_eqMod _ _).trans
+    (EqMod.add (decode_action_eqMod C hm hG hA c η) (decode_action_eqMod C hm hG hA c θ))).symm)
+  rw [Kθ, Pη, Kv]
+  apply eqMod_of_dvd
+  obtain ⟨q₁, hq₁⟩ := dvd_of_eqMod Ve
+  obtain ⟨q₂, hq₂⟩ := dvd_of_eqMod Co
+  refine ⟨-q₁ - q₂, ?_⟩
+  simp only [Int.mul_sub, Int.mul_neg]
+  omega
+
+/-- **The decoded compositor is horizontally natural, from the horizontal, naturality, functor and
+cocycle laws** (support; ledger L.encoding; H8-13c, l. 39): with `w`, `w′`, `u′` the 1-cells of
+`φ` and `θ`, `k` and `m` the target arrows, `α` and `β` the components, `X = A_w α`,
+`Y = β_(A_u′ a)`, `K = A_w′ k`, `K₀ = A_w k` and `B = β_b`, the difference of the two sides is the
+horizontal law, less the naturality and functor laws, and four cocycle laws, at
+`(X, Y, m K)`, `(Y, K, m)`, `(X, K₀, m B)` and `(K₀, B, m)`, read with `K Y = B K₀`. -/
+theorem decode_horizontal (hS : StrictLaws C.tables) (hL : C.tables.Laws c.toRecord)
+    (φ θ : TotalCell (decodeBase C) (decodeAction C))
+    (hs : φ.source.point = (decodeAction C).tgt θ.source.arrow)
+    (ht : φ.target.point = (decodeAction C).tgt θ.target.arrow) :
+    (decode C hG hA hm c).action ((decodedTotal C hG hA).hcomp φ θ) +
+        (decode C hG hA hm c).compositor φ.source θ.source hs =
+      (decode C hG hA hm c).compositor φ.target θ.target ht +
+        (decode C hG hA hm c).action φ + (decode C hG hA hm c).action θ := by
+  obtain ⟨-, -, -, ⟨f1, -, -⟩, ⟨-, a2, -, -, -, -⟩, ⟨k1, -, -, k4⟩⟩ := hS
+  obtain ⟨hco, hfu, hna, -, -, -, hho⟩ := hL
+  -- the incidences, at the decoded cells
+  have hθo := θ.over_point
+  have hφo := φ.over_point
+  have hcell : (decodeBase C).src1 ((decodeBase C).src2 φ.base) =
+      (decodeBase C).tgt1 ((decodeBase C).src2 θ.base) := by
+    rw [← φ.source_cell, ← θ.source_cell]
+    exact TotalArrow.cells_composable hA hs
+  have hb : φ.source.point = (decodeAction C).tgt θ.target.arrow := hs.trans (θ.tgt_eq hA)
+  have hsrck : (decodeAction C).src θ.target.arrow =
+      (decodeAction C).actPoint ((decodeBase C).tgt2 θ.base) θ.source.point := by
+    rw [θ.target.src_arrow, θ.target_cell, θ.point_eq]
+  have hk : (decodeAction C).over ((decodeAction C).src θ.target.arrow) =
+      (decodeBase C).src1 ((decodeBase C).src2 φ.base) := by
+    rw [← φ.source_cell]
+    exact TotalArrow.over_src_of_composable hA hb
+  have hk' : (decodeAction C).over ((decodeAction C).src θ.target.arrow) =
+      (decodeBase C).src1 ((decodeBase C).tgt2 φ.base) := hk.trans (hG.src1_src2 _)
+  have hα : (decodeAction C).over ((decodeAction C).src
+      ((decodeAction C).component θ.base θ.source.point)) =
+        (decodeBase C).src1 ((decodeBase C).src2 φ.base) := by
+    rw [hA.src_component _ _ hθo, hA.over_actPoint _ _ hθo]
+    exact hcell.symm
+  have hkα : (decodeAction C).src θ.target.arrow =
+      (decodeAction C).tgt ((decodeAction C).component θ.base θ.source.point) :=
+    θ.target_composable hA
+  have hβs : (decodeAction C).over ((decodeAction C).actPoint ((decodeBase C).tgt2 θ.base)
+      θ.source.point) = (decodeBase C).src1 ((decodeBase C).src2 φ.base) := hsrck ▸ hk
+  -- the composabilities of the four cocycles
+  have cQZ : (decodeAction C).src ((decodeAction C).component φ.base
+      ((decodeAction C).actPoint ((decodeBase C).tgt2 θ.base) θ.source.point)) =
+        (decodeAction C).tgt ((decodeAction C).actArrow ((decodeBase C).src2 φ.base)
+          ((decodeAction C).component θ.base θ.source.point)) := by
+    rw [hA.src_component _ _ hβs, hA.tgt_actArrow _ _ hα, hA.tgt_component _ _ hθo]
+  have cPQ : (decodeAction C).src ((decodeAction C).actArrow ((decodeBase C).tgt2 φ.base)
+      θ.target.arrow) = (decodeAction C).tgt ((decodeAction C).component φ.base
+        ((decodeAction C).actPoint ((decodeBase C).tgt2 θ.base) θ.source.point)) := by
+    rw [hA.src_actArrow _ _ hk', hA.tgt_component _ _ hβs, hsrck]
+  have cmP : (decodeAction C).src φ.target.arrow = (decodeAction C).tgt
+      ((decodeAction C).actArrow ((decodeBase C).tgt2 φ.base) θ.target.arrow) := by
+    rw [φ.target.src_arrow, hA.tgt_actArrow _ _ hk', ← hb, φ.target_cell, φ.point_eq]
+  have cYZ : (decodeAction C).src ((decodeAction C).actArrow ((decodeBase C).src2 φ.base)
+      θ.target.arrow) = (decodeAction C).tgt ((decodeAction C).actArrow
+        ((decodeBase C).src2 φ.base) ((decodeAction C).component θ.base θ.source.point)) := by
+    rw [hA.src_actArrow _ _ hk, hA.tgt_actArrow _ _ hα, hkα]
+  have cXY : (decodeAction C).src ((decodeAction C).component φ.base φ.source.point) =
+      (decodeAction C).tgt ((decodeAction C).actArrow ((decodeBase C).src2 φ.base)
+        θ.target.arrow) := by
+    rw [hA.src_component _ _ hφo, hA.tgt_actArrow _ _ hk, ← hb]
+  have cmX : (decodeAction C).src φ.target.arrow =
+      (decodeAction C).tgt ((decodeAction C).component φ.base φ.source.point) :=
+    φ.target_composable hA
+  have cMKY : (decodeAction C).src ((decodeAction C).comp φ.target.arrow
+      ((decodeAction C).actArrow ((decodeBase C).tgt2 φ.base) θ.target.arrow)) =
+        (decodeAction C).tgt ((decodeAction C).component φ.base
+          ((decodeAction C).actPoint ((decodeBase C).tgt2 θ.base) θ.source.point)) := by
+    rw [hA.src_comp _ _ cmP]
+    exact cPQ
+  have cMBK : (decodeAction C).src ((decodeAction C).comp φ.target.arrow
+      ((decodeAction C).component φ.base φ.source.point)) =
+        (decodeAction C).tgt ((decodeAction C).actArrow ((decodeBase C).src2 φ.base)
+          θ.target.arrow) := by
+    rw [hA.src_comp _ _ cmX]
+    exact cXY
+  -- the arrows, bounded
+  have bα : C.tables.actCell (Fin.val θ.base) (Fin.val θ.source.point) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).component θ.base θ.source.point)
+  have bX : C.tables.actArr (C.tables.src2 (Fin.val φ.base))
+      (C.tables.actCell (Fin.val θ.base) (Fin.val θ.source.point)) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).actArrow ((decodeBase C).src2 φ.base)
+      ((decodeAction C).component θ.base θ.source.point))
+  have bY : C.tables.actCell (Fin.val φ.base) (C.tables.actObj (C.tables.tgt2 (Fin.val θ.base))
+      (Fin.val θ.source.point)) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).component φ.base
+      ((decodeAction C).actPoint ((decodeBase C).tgt2 θ.base) θ.source.point))
+  have bK : C.tables.actArr (C.tables.tgt2 (Fin.val φ.base)) (Fin.val θ.target.arrow) <
+      C.tables.arrows :=
+    Fin.isLt ((decodeAction C).actArrow ((decodeBase C).tgt2 φ.base) θ.target.arrow)
+  have bK₀ : C.tables.actArr (C.tables.src2 (Fin.val φ.base)) (Fin.val θ.target.arrow) <
+      C.tables.arrows :=
+    Fin.isLt ((decodeAction C).actArrow ((decodeBase C).src2 φ.base) θ.target.arrow)
+  have bB : C.tables.actCell (Fin.val φ.base) (Fin.val φ.source.point) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).component φ.base φ.source.point)
+  have bMK : C.tables.comp (Fin.val φ.target.arrow)
+      (C.tables.actArr (C.tables.tgt2 (Fin.val φ.base)) (Fin.val θ.target.arrow)) <
+        C.tables.arrows :=
+    Fin.isLt ((decodeAction C).comp φ.target.arrow
+      ((decodeAction C).actArrow ((decodeBase C).tgt2 φ.base) θ.target.arrow))
+  have bMB : C.tables.comp (Fin.val φ.target.arrow) (C.tables.actCell (Fin.val φ.base)
+      (Fin.val φ.source.point)) < C.tables.arrows :=
+    Fin.isLt ((decodeAction C).comp φ.target.arrow
+      ((decodeAction C).component φ.base φ.source.point))
+  have bW : C.tables.src2 (Fin.val φ.base) < C.tables.cells1 :=
+    Fin.isLt ((decodeBase C).src2 φ.base)
+  -- the equations at the table
+  have R1 : Fin.val φ.source.cell = C.tables.src2 (Fin.val φ.base) := congrArg Fin.val φ.source_cell
+  have R2 : Fin.val φ.target.cell = C.tables.tgt2 (Fin.val φ.base) := congrArg Fin.val φ.target_cell
+  have R3 : Fin.val θ.source.cell = C.tables.src2 (Fin.val θ.base) := congrArg Fin.val θ.source_cell
+  have R4 : Fin.val θ.target.cell = C.tables.tgt2 (Fin.val θ.base) := congrArg Fin.val θ.target_cell
+  have R5 : Fin.val θ.target.point = Fin.val θ.source.point := congrArg Fin.val θ.point_eq.symm
+  have R6 : Fin.val φ.source.arrow = C.tables.comp (Fin.val φ.target.arrow)
+      (C.tables.actCell (Fin.val φ.base) (Fin.val φ.source.point)) := congrArg Fin.val φ.arrow_eq
+  have R7 : Fin.val θ.source.arrow = C.tables.comp (Fin.val θ.target.arrow)
+      (C.tables.actCell (Fin.val θ.base) (Fin.val θ.source.point)) := congrArg Fin.val θ.arrow_eq
+  have R8 := a2 _ bW _ (Fin.isLt θ.target.arrow) _ bα
+    (arrowOver_iff.mpr (congrArg Fin.val hα)) (composable_iff.mpr (congrArg Fin.val hkα))
+  have R9 := k4 _ (Fin.isLt φ.base) _ (Fin.isLt θ.base) _ (Fin.isLt θ.source.point)
+    (composable1_iff.mpr (congrArg Fin.val hcell)) (pointOver_iff.mpr (congrArg Fin.val hθo))
+  have Rb : C.tables.tgt (Fin.val θ.target.arrow) = Fin.val φ.source.point :=
+    (congrArg Fin.val hb).symm
+  have Rs : C.tables.src (Fin.val θ.target.arrow) =
+      C.tables.actObj (C.tables.tgt2 (Fin.val θ.base)) (Fin.val θ.source.point) :=
+    congrArg Fin.val hsrck
+  have nat := k1 _ (Fin.isLt φ.base) _ (Fin.isLt θ.target.arrow)
+    (arrowOver_iff.mpr (congrArg Fin.val hk))
+  rw [Rb, Rs] at nat
+  have E1 := f1 _ (Fin.isLt φ.target.arrow) _ bK _ bY (composable_iff.mpr (congrArg Fin.val cmP))
+    (composable_iff.mpr (congrArg Fin.val cPQ))
+  have E2 := f1 _ (Fin.isLt φ.target.arrow) _ bB _ bK₀ (composable_iff.mpr (congrArg Fin.val cmX))
+    (composable_iff.mpr (congrArg Fin.val cXY))
+  have R13 := nat.symm
+  have R12 := E1.symm.trans ((congrArg (C.tables.comp (Fin.val φ.target.arrow)) R13).trans E2)
+  -- the seven law instances
+  have H := hho _ _ _ (Fin.isLt φ.base) (Fin.isLt θ.base) (Fin.isLt θ.source.point)
+    (composable1_iff.mpr (congrArg Fin.val hcell)) (pointOver_iff.mpr (congrArg Fin.val hθo))
+  have N := hna _ _ (Fin.isLt φ.base) (Fin.isLt θ.target.arrow)
+    (arrowOver_iff.mpr (congrArg Fin.val hk))
+  rw [Rb, Rs] at N
+  have F := hfu _ _ _ bW bα (Fin.isLt θ.target.arrow)
+    (arrowOver_iff.mpr (congrArg Fin.val hα)) (composable_iff.mpr (congrArg Fin.val hkα))
+  have C1 := hco _ _ _ bX bY bMK (composable_iff.mpr (congrArg Fin.val cQZ))
+    (composable_iff.mpr (congrArg Fin.val cMKY))
+  have C2 := hco _ _ _ bY bK (Fin.isLt φ.target.arrow) (composable_iff.mpr (congrArg Fin.val cPQ))
+    (composable_iff.mpr (congrArg Fin.val cmP))
+  have C3 := hco _ _ _ bX bK₀ bMB (composable_iff.mpr (congrArg Fin.val cYZ))
+    (composable_iff.mpr (congrArg Fin.val cMBK))
+  have C4 := hco _ _ _ bK₀ bB (Fin.isLt φ.target.arrow) (composable_iff.mpr (congrArg Fin.val cXY))
+    (composable_iff.mpr (congrArg Fin.val cmX))
+  rw [R12] at C1
+  rw [R13] at C2
+  apply fin_eq_of_eqMod
+  refine ((val_add_eqMod _ _).trans (EqMod.add (decode_hcomp_eqMod C hm hG hA c φ θ hs)
+    (decode_compositor_eqMod C hm hG hA c φ.source θ.source hs))).trans
+    (EqMod.trans ?_ ((val_add_eqMod _ _).trans (EqMod.add ((val_add_eqMod _ _).trans (EqMod.add
+      (decode_compositor_eqMod C hm hG hA c φ.target θ.target ht)
+      (decode_action_eqMod C hm hG hA c φ))) (decode_action_eqMod C hm hG hA c θ))).symm)
+  rw [R7, R6, R1, R2, R3, R4, R5, R8, R9]
+  apply eqMod_of_dvd
+  obtain ⟨q₁, hq₁⟩ := dvd_of_eqMod H
+  obtain ⟨q₂, hq₂⟩ := dvd_of_eqMod N
+  obtain ⟨q₃, hq₃⟩ := dvd_of_eqMod F
+  obtain ⟨q₄, hq₄⟩ := dvd_of_eqMod C1
+  obtain ⟨q₅, hq₅⟩ := dvd_of_eqMod C2
+  obtain ⟨q₆, hq₆⟩ := dvd_of_eqMod C3
+  obtain ⟨q₇, hq₇⟩ := dvd_of_eqMod C4
+  refine ⟨q₁ - q₂ - q₃ + q₆ - q₄ + q₅ - q₇, ?_⟩
+  simp only [Int.mul_add, Int.mul_sub]
+  omega
+
+/-- **The decoded data satisfies `StrictLaws`' consequences** (support; ledger L.encoding): the
+decoded laws give `StrictLaws`, by `strict_of_decodeBase` and `strict_of_decodeAction`. -/
+theorem strictLaws_of_decoded (hG : (decodeBase C).IsStrictTwoGroupoid)
+    (hA : (decodeAction C).IsStrict) : StrictLaws C.tables :=
+  have h₁ := strict_of_decodeBase C hG
+  have h₂ := strict_of_decodeAction C hA
+  ⟨h₁.1, h₁.2.1, h₁.2.2, h₂.1, h₂.2.1, h₂.2.2⟩
+
+/-- **The seven laws make the decoding a normal-unit pseudofunctor** (support; ledger L.encoding;
+H8-13c, l. 39: "These match e n⁺ exactly"). -/
+theorem normalUnit_of_laws (hL : C.tables.Laws c.toRecord) :
+    (decode C hG hA hm c).NormalUnit :=
+  have hS := strictLaws_of_decoded C hG hA
+  { unit_left := fun f h => decode_unit_left C hm hG hA c f h
+    unit_right := fun f h => decode_unit_right C hm hG hA c hS f h
+    action_id2 := fun f => decode_action_id2 C hm hG hA c hS f
+    assoc := fun e g f heg hgf h₁ h₂ => decode_assoc C hm hG hA c hS hL e g f heg hgf h₁ h₂
+    vertical := fun η θ hc => decode_vertical C hm hG hA c hS hL η θ hc
+    horizontal := fun φ θ hs ht => decode_horizontal C hm hG hA c hS hL φ θ hs ht }
+
+end LawsToPseudofunctor
+
+end CentralComparison
 
 /-! ## The statements, proved -/
 
