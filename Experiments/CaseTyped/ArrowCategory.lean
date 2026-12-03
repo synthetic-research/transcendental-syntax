@@ -1,3 +1,4 @@
+import Experiments.CaseTyped.ArrowQuotientProofs
 import Experiments.CaseTyped.Composition
 import Experiments.CaseTyped.Realisation
 import Experiments.LocalisedStellar.CategoryData
@@ -17,6 +18,32 @@ of `CaseTyped.Targets`, and builds the bundled category that the review of #498 
 explicit `HMGU`: the quotient hom-types, the identities and composition on them, and the
 comparison as a map on them.
 
+**How it is built, since the switch-over** (the review of #542, 6171532939, item 3: "Now make
+ArrowQuotient/Proofs the actual canonical owner, keeping old public names as thin
+instances/wrappers and their exact types"). The quotient of the case-defined arrows up to `≃_c`
+has one owner over a sort signature, `CaseTyped.ArrowQuotient` with its proofs in
+`CaseTyped.ArrowQuotientProofs`, and this module's category is that owner at `genSignature`, with
+the generated types' sort oracle, code and values (`SortOracle.gen`, `SortCode.gen`,
+`isValue_genValue`). Of its 69 declarations:
+- *29 are the owner's or the typing transport's, under this module's names and at its
+  statements, each in a line or two*: the six typing lemmas, the two at the fixed typing and
+  `compositeExecution_cutAtom`; the laws at the fixed typing (`exists_composite_arrowTyping` to
+  `assoc_arrowTyping`, `equivC_iff_arrowRel_arrowTyping`, `arrowRel_identity`); the setoid, the
+  identity and the chosen composite of representatives, the class map, the identity class,
+  composition on the classes and the category (`caseArrowSetoid`, `CaseArrowRep.id`,
+  `CaseArrowRep.comp`, `CaseHom.ofRep`, `CaseHom.id`, `CaseHom.comp`, `caseArrowCategory`); and
+  the six lemmas on classes (`CaseArrowRep.comp_spec`, `CaseHom.ofRep_eq_ofRep_iff`,
+  `CaseHom.comp_ofRep`, `CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`).
+- *2 are the owner's by definition, and keep their own text*: the types `CaseArrowRep` and
+  `CaseHom` (below, "Choices made here").
+- *5 are the typing transport's on the placement alone* (`placedSites_arrow_congr` to
+  `admissibleShaped_arrow_congr`), `CaseTyped.ArrowPlacement`'s under this module's names.
+- *33 are this module's own*: the comparison with finite sets, with its value types, and "objects
+  are syntax". They are proved here, as before, on the names above.
+
+No statement changed: every declaration has the type it had, and `HMGU` is an argument of exactly
+the declarations that took it.
+
 **What it proves.**
 - *The typing is immaterial* (`arrowLocation_congr`, `caseArrow_congr`; at the fixed typing,
   `arrowLocation_arrowTyping` and `caseArrow_arrowTyping_iff`). The location of `⊢ A^⊥, B` reads
@@ -31,11 +58,14 @@ comparison as a map on them.
   signature; here each keeps its name and its statement at the generated types, in a line. The
   atom of a cut is immaterial to its composites, by definition (`compositeExecution_cutAtom`):
   R00's wiring reads only the leaves of the cut formula.
-- *The category, at the fixed typing*, from the composition targets of D-3 at a typing of three or
-  four atoms, transported by the above: composites exist under `HMGU`
+- *The category, at the fixed typing*, each law the owner's statement at the generated types,
+  which reads the base's composition theorem over a sort signature at a typing of three or four
+  atoms and carries it to the fixed typing: composites exist under `HMGU`
   (`exists_composite_arrowTyping`), each is a case-defined arrow with relation `R_g ∘ R_f`
   (`composite_arrowTyping`, Lemma A), `≃_c` is a congruence (`composite_congr_arrowTyping`), the
   identity is a unit (`units_arrowTyping`), and composition is associative (`assoc_arrowTyping`).
+  Existence takes `HMGU`; the four laws are about supplied executions, and take no global `HMGU`
+  premise.
 - *The comparison with FinSet_{≠∅}*:
   - `V_A`, listed by `genValues`, is a finite nonempty set (`enumeratesValues_genValues`,
     `length_genValues_pos`);
@@ -63,7 +93,9 @@ comparison as a map on them.
   unit and associativity laws are equations in the quotient (`CaseHom.id_comp`, `CaseHom.comp_id`,
   `CaseHom.comp_assoc`). The interface is packaged as `LocalisedStellar.CategoryData`
   (`caseArrowCategory`), whose `comp g f` is `CaseHom.comp hMGU f g`; moved here from
-  `CaseTyped.ProductUniversal`, unchanged (the review of #519, item 7).
+  `CaseTyped.ProductUniversal` (the review of #519, item 7). Each of these is the owner's
+  declaration at `genSignature`, and `caseArrowCategory hMGU` is the owner's
+  `arrowQuotientCategory` at the generated types' sort oracle, code and values.
 - *The comparison on the hom-types*: a class goes to its function `ValueSet A → ValueSet B`
   (`CaseHom.toFun`, through `CaseArrowRep.toFun`, `CaseArrowRep.arrowRel_toFun` and
   `CaseArrowRep.toFun_eq_iff`), whose graph is `R_f` (`CaseHom.arrowRel_iff_toFun`). It keeps
@@ -141,22 +173,39 @@ the plan's labels (§0).
 **Choices made here.**
 - *The typing* is fixed by `arrowTyping` (`CaseTyped.Targets`) and proved immaterial, rather than
   quantified over: a hom-set then depends on its two types alone.
-- *The laws* are read off D-3's targets at the typing of three or four atoms,
-  `fun n => [A, B, C][n]?`, where those targets put all the factors; the typing lemmas carry them
-  to the fixed typing, with the cut's atom changed by `compositeExecution_cutAtom`.
+- *The laws are the owner's.* It reads them off the base's composition theorems over a sort
+  signature at the typing of three or four atoms, `fun n => [A, B, C][n]?`, where those put all
+  the factors, and carries them to the fixed typing by the typing lemmas; this module did the same
+  from D-3's targets until the switch-over, and now instantiates the owner's statements.
+- *Two types keep their own text, and are the owner's by definition.* `CaseArrowRep A B` stays
+  the subtype at `arrowTyping A B`, as `arrowTyping` stays in `CaseTyped.Targets`: it is the
+  owner's `ArrowQuotientRep A B`, by `rfl`, but a statement that reads a representative's
+  constellation `f.1`, or builds a representative `⟨E, h⟩`, records this subtype's predicate, so
+  with the type defined as `ArrowQuotientRep A B`, whose predicate is at `arrowQuotientTyping A B`,
+  six statements of this module, and those of the modules above that mention a representative,
+  would change to types equal by definition only. `CaseHom A B` stays the quotient by
+  `caseArrowSetoid A B`, which is the owner's setoid: it is the owner's `ArrowQuotientHom A B`, by
+  `rfl`, but written as that the representatives of a class would have the owner's type in every
+  proof by induction on a class, where `CaseArrowRep.toFun` and its lemmas are not found by name;
+  two proofs of this module and proofs of `CaseTyped.ProductUniversal`, `CaseTyped.Coproducts`
+  and `CaseTyped.TableComparisonProofs` would not compile unchanged.
 - *FinSet's functions are graphs* (`ValueFunction`), so the arrow map needs no choice; fullness
   reads a map of terms off a graph by finite choice over `genValues A`.
 - *`V_A` is listed by `genValues`*, in its order; any list of `V_A` without repetition would do.
 - *`N_n`* is `sizedType (n − 1)`: `sizedType k` has `k + 1` values.
 - *The bundled category is a quotient of a subtype*, with core's `Quotient`, and no category
   library: the hom-type, the identities, composition and the laws, as definitions and equations.
-  `HMGU` is an explicit argument of composition, the one place it enters. A composite of two
-  representatives is chosen by `Classical.choose`, since its existence is a proposition; the
-  actual cuts stay apart from that choice, each computing the class (`CaseHom.comp_ofRep`).
+  `HMGU` is an explicit argument of composition, the one place it enters: it is sufficient for the
+  existence of composites, which is what the owner's composition takes, and no part of the
+  quotient's definition. A composite of two representatives is chosen by `Classical.choose`,
+  since its existence is a proposition; two proofs of that existence give one chosen composite.
+  The actual cuts stay apart from that choice, each computing the class (`CaseHom.comp_ofRep`);
+  of two supplied executions of one cut nothing is said but that they are `≃_c`.
 - *The same interface as `LocalisedStellar.CategoryData`* (`caseArrowCategory`), the record that
   R00's adapters and the product's universal property read, so that the bundled category's data
   is packaged where the category is, and no later module is imported for it. It adds nothing: its
-  fields are `CaseHom`, `CaseHom.id`, `CaseHom.comp` and their three laws, the factors swapped.
+  fields are `CaseHom`, `CaseHom.id`, `CaseHom.comp` and their three laws, the factors swapped,
+  each by definition, the record being the owner's `arrowQuotientCategory`.
 - *Composition is written `comp hMGU f g`, `f` first*, as `CompositeExecution` reads its factors:
   it is `g ∘ f`.
 - *The comparison on the hom-types goes to functions between value types*,
@@ -232,20 +281,21 @@ Choice-free: the typing lemmas (`arrowLocation_congr` to `caseArrow_arrowTyping_
   - the finite choice `exists_fun_of_forall_mem` (no item).
 - Supplied here: nothing.
 
-**Imports.** `CaseTyped.Composition`, for D-3's targets (`compositionExecutions_holds`,
-`compositionLemmaA_holds`, `compositionCongr_holds`, `compositionUnits_holds`,
-`compositionAssoc_holds`) and the identity (`idArrow_eq_listStar`, `arrowRel_idArrow`); through it
-`CaseTyped.DeterminacyCriterion` (`caseArrow_functional`, `arrowSequent_iff_exhaustiveAt`),
-`CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`),
-`CaseTyped.InternalCompleteness` (`memberIffExhaustive_holds`, `exists_occurs_of_rcShaped`),
-`CaseTyped.ArrowPlacement` (the typing transport, `placedSites_arrow_transport` to
-`caseArrow_transport`; the location's sorts; `arrowShape_of_rcShaped`) and F1's
-`CaseTyped.Grounding` (`InTWith.exists_of_hasVar`,
+**Imports.** `CaseTyped.ArrowQuotientProofs`, for the owner's theorems (the seven statements at
+a sort signature, `arrowQuotientIdentity_at` to `arrowQuotientSeparation_at`; the typing at the
+fixed typing; the classes' lemmas; `arrowQuotientCategory`), and through it
+`CaseTyped.ArrowQuotient` (the owner's definitions) and `CaseTyped.ChainExecutions`
+(`SortCode.gen`). `CaseTyped.Composition`, for the identity star (`idArrow_eq_listStar`); through
+it `CaseTyped.DeterminacyCriterion` (`caseArrow_functional`, `arrowSequent_iff_exhaustiveAt`),
+`CaseTyped.ArrowRelations` (`isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`),
+`CaseTyped.InternalCompleteness` (`memberIffExhaustive_holds`), `CaseTyped.ArrowPlacement` (the
+typing transport, `placedSites_arrow_transport` to `caseArrow_transport`; the location's sorts;
+`arrowShape_of_rcShaped`) and F1's `CaseTyped.Grounding` (`InTWith.exists_of_hasVar`,
 `SortOracle.gen`). `CaseTyped.Realisation`, for #495's ground split (`groundSplit`,
 `groundSplit_eq_some`, `arrowShape_groundSplit`, `rcShaped_groundSplit`,
 `arrowRel_groundSplit_iff`); through it `CaseTyped.PointBiorthogonals` (`genValues`,
 `mem_genValues_iff`, `genValues_nodup`, `instanceSet_value_iff`) and `CaseTyped.CoPoints`
-(`isValue_genValue`). Core's `Quotient` (with `Quotient.lift₂` and `Quotient.inductionOn₃`),
+(`isValue_genValue`). Core's `Quotient` (with `Quotient.lift` and `Quotient.inductionOn₂`),
 `Function.Injective`, `Function.Surjective` and `List.Nodup.length_le_of_subset` are Lean's core
 library. `LocalisedStellar.CategoryData`, the model-free record of a category's data, for
 `caseArrowCategory`. No calibration module is imported, and no foundation module imports this one.
@@ -353,50 +403,52 @@ theorem caseArrow_congr {A B : CaseSort genSignature.Base} (ha : κ a = some A)
 
 /-- **The atom of a cut is immaterial to its composites** (support; ledger S0.exec): R00's wiring
 and the cut sites read the cut formula's leaves, not its atom's index, so the two are equal by
-definition. The statement mentions `CompositeExecution`, so it uses `Classical.choice`. -/
+definition. The second clause of the owner's `arrowQuotientTypingImmaterial_holds`. The statement
+mentions `CompositeExecution`, so it uses `Classical.choice`. -/
 theorem compositeExecution_cutAtom (b b' : Nat) (f g E : RawConstellation signature) :
     CompositeExecution b f g E ↔ CompositeExecution b' f g E :=
-  Iff.rfl
+  arrowQuotientTypingImmaterial_holds.2 b b' f g E
 
-/-- **The location of `⊢ A^⊥, B` is the fixed typing's** (support; ledger S0.sequent). No
-choice. -/
+/-- **The location of `⊢ A^⊥, B` is the fixed typing's** (support; ledger S0.sequent): the
+owner's `arrowQuotientLocation_typing` at the generated types, `arrowTyping` being its fixed
+typing there. No choice. -/
 theorem arrowLocation_arrowTyping {A B : CaseSort genSignature.Base} (ha : κ a = some A)
     (hb : κ b = some B) : arrowLocation κ a b = arrowLocation (arrowTyping A B) 0 1 :=
-  arrowLocation_congr ha hb
+  arrowQuotientLocation_typing ha hb
 
-/-- **So are its case-defined arrows** (support; ledger S0.sequent). No choice. -/
+/-- **So are its case-defined arrows** (support; ledger S0.sequent): the owner's
+`arrowQuotientCaseArrow_typing_iff` at the generated types. No choice. -/
 theorem caseArrow_arrowTyping_iff {A B : CaseSort genSignature.Base} (ha : κ a = some A)
     (hb : κ b = some B) {f : RawConstellation signature} :
     CaseArrow κ a b f ↔ CaseArrow (arrowTyping A B) 0 1 f :=
-  caseArrow_congr ha rfl hb rfl
+  arrowQuotientCaseArrow_typing_iff ha hb
 
 end Typing
 
 /-! ## The category, at the fixed typing
 
-D-3's targets, stated at one assignment with the factors at distinct atoms, read at the typing of
-three or four atoms `fun n => [A, B, C][n]?` and carried to the fixed typing `arrowTyping`. -/
+The owner's seven statements at the generated types, under this module's names and at its
+statements: the base's composition theorems over a sort signature, stated at one assignment with
+the factors at distinct atoms, which `CaseTyped.ArrowQuotientProofs` reads at the typing of three
+or four atoms `fun n => [A, B, C][n]?` and carries to the fixed typing. -/
 
 section Category
 
 variable {A B C D : CaseSort genSignature.Base} {f g h E : RawConstellation signature}
 
 /-- **Composites exist, with principal unifiers** (generated; ledger G1.comp, given S0.*, S1.wire
-and L.hMGU): `compositionExecutions_holds` at the typing `[A, B, C]`. -/
+and L.hMGU): the owner's `arrowQuotientExecutions_at hMGU` at the generated types, which is the
+base's `composite_exists_execution_at` at the typing `[A, B, C]`. `HMGU` is sufficient for the
+existence; it is the one hypothesis. -/
 theorem exists_composite_arrowTyping (hMGU : HMGU) (hf : CaseArrow (arrowTyping A B) 0 1 f)
-    (hg : CaseArrow (arrowTyping B C) 0 1 g) : ∃ E, CompositeExecution 1 f g E := by
-  let κ : Nat → Option (CaseSort genSignature.Base) := fun n => [A, B, C][n]?
-  have h0 : κ 0 = some A := rfl
-  have h1 : κ 1 = some B := rfl
-  have h2 : κ 2 = some C := rfl
-  obtain ⟨⟨ρ₀, ρ₁, hρ⟩, hex, -⟩ := compositionExecutions_holds hMGU κ 0 1 2 A B C h0 h1 h2 f g
-    ((caseArrow_arrowTyping_iff h0 h1).mpr hf) ((caseArrow_arrowTyping_iff h1 h2).mpr hg)
-  obtain ⟨E, hE⟩ := hex ρ₀ ρ₁ hρ
-  exact ⟨E, ρ₀, ρ₁, hρ, hE⟩
+    (hg : CaseArrow (arrowTyping B C) 0 1 g) : ∃ E, CompositeExecution 1 f g E :=
+  arrowQuotientExecutions_at hMGU A B C ⟨f, hf⟩ ⟨g, hg⟩
 
 /-- **Lemma A at the fixed typing** (generated; ledger G1.comp, given S0.* and S1.wire): every
 composite of `f : A → B` and `g : B → C` is a case-defined arrow `A → C` with relation
-`R_g ∘ R_f` (`compositionLemmaA_holds` at the typing `[A, B, C]`). No principal unifiers. -/
+`R_g ∘ R_f`. The owner's `arrowQuotientLemmaA_at` at the generated types' sort oracle, code and
+values, which is the base's `compositionLemmaA_at` at the typing `[A, B, C]`. About a supplied
+execution: no global `HMGU` premise. -/
 theorem composite_arrowTyping (hf : CaseArrow (arrowTyping A B) 0 1 f)
     (hg : CaseArrow (arrowTyping B C) 0 1 g) (hE : CompositeExecution 1 f g E) :
     CaseArrow (arrowTyping A C) 0 1 E ∧ ∀ x z,
@@ -404,42 +456,29 @@ theorem composite_arrowTyping (hf : CaseArrow (arrowTyping A B) 0 1 f)
         ∃ y, ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1)
             f x y ∧
           ArrowRel genSignature (arrowLocation (arrowTyping B C) 0 1) (rootSite 0) (rootSite 1)
-            g y z := by
-  let κ : Nat → Option (CaseSort genSignature.Base) := fun n => [A, B, C][n]?
-  have h0 : κ 0 = some A := rfl
-  have h1 : κ 1 = some B := rfl
-  have h2 : κ 2 = some C := rfl
-  obtain ⟨hE', hrel⟩ := (compositionLemmaA_holds κ 0 1 2 A B C h0 h1 h2 f g
-    ((caseArrow_arrowTyping_iff h0 h1).mpr hf) ((caseArrow_arrowTyping_iff h1 h2).mpr hg)).2 E hE
-  refine ⟨(caseArrow_arrowTyping_iff h0 h2).mp hE', ?_⟩
-  rw [← arrowLocation_arrowTyping h0 h2, ← arrowLocation_arrowTyping h0 h1,
-    ← arrowLocation_arrowTyping h1 h2]
-  exact hrel
+            g y z :=
+  arrowQuotientLemmaA_at SortOracle.gen SortCode.gen isValue_genValue A B C ⟨f, hf⟩ ⟨g, hg⟩ E hE
 
 /-- **`≃_c` is a congruence for composition, at the fixed typing** (generated; ledger G1.comp,
-given S0.* and S1.wire): `compositionCongr_holds` at the typing `[A, B, C]`. -/
+given S0.* and S1.wire): the owner's `arrowQuotientCongr_at` at the generated types' sort oracle,
+code and values, which is the base's `compositionCongr_at` at the typing `[A, B, C]`. About
+supplied executions: no global `HMGU` premise. -/
 theorem composite_congr_arrowTyping {f' g' E' : RawConstellation signature}
     (hf : CaseArrow (arrowTyping A B) 0 1 f) (hf' : CaseArrow (arrowTyping A B) 0 1 f')
     (hg : CaseArrow (arrowTyping B C) 0 1 g) (hg' : CaseArrow (arrowTyping B C) 0 1 g')
     (hff : EquivC (arrowLocation (arrowTyping A B) 0 1) f f')
     (hgg : EquivC (arrowLocation (arrowTyping B C) 0 1) g g')
     (hE : CompositeExecution 1 f g E) (hE' : CompositeExecution 1 f' g' E') :
-    EquivC (arrowLocation (arrowTyping A C) 0 1) E E' := by
-  let κ : Nat → Option (CaseSort genSignature.Base) := fun n => [A, B, C][n]?
-  have h0 : κ 0 = some A := rfl
-  have h1 : κ 1 = some B := rfl
-  have h2 : κ 2 = some C := rfl
-  rw [← arrowLocation_arrowTyping h0 h2]
-  rw [← arrowLocation_arrowTyping h0 h1] at hff
-  rw [← arrowLocation_arrowTyping h1 h2] at hgg
-  exact compositionCongr_holds κ 0 1 2 A B C h0 h1 h2 f f' g g'
-    ((caseArrow_arrowTyping_iff h0 h1).mpr hf) ((caseArrow_arrowTyping_iff h0 h1).mpr hf')
-    ((caseArrow_arrowTyping_iff h1 h2).mpr hg) ((caseArrow_arrowTyping_iff h1 h2).mpr hg')
-    hff hgg E E' hE hE'
+    EquivC (arrowLocation (arrowTyping A C) 0 1) E E' :=
+  arrowQuotientCongr_at SortOracle.gen SortCode.gen isValue_genValue A B C ⟨f, hf⟩ ⟨f', hf'⟩
+    ⟨g, hg⟩ ⟨g', hg'⟩ hff hgg E E' hE hE'
 
 /-- **The identity is a case-defined arrow, and a unit, at the fixed typing** (generated; ledger
-G1.comp, given S0.* and S1.wire): `compositionUnits_holds` at the typings `[A, A]` and `[A, B]`,
-the cut of `ι` against `f` moved from the atom `1` to the atom `0`. -/
+G1.comp, given S0.* and S1.wire): the owner's `arrowQuotientIdentity_at`, at the generated types'
+values, and `arrowQuotientUnits_at`, at their sort oracle, code and values, read at the star
+`ι`, which is `Fixtures.idArrow` (`idArrow_eq_listStar`). They are the base's
+`caseArrow_idArrow_at` and `compositionUnits_at`. About supplied executions: no global `HMGU`
+premise. -/
 theorem units_arrowTyping {ι : RawConstellation signature}
     (hι : ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
       LocalisedStellar.siteRay false (rootSite 1) X]]) (A : CaseSort genSignature.Base) :
@@ -448,31 +487,22 @@ theorem units_arrowTyping {ι : RawConstellation signature}
         CaseArrow (arrowTyping A B) 0 1 f →
         (∀ E, CompositeExecution 1 ι f E → EquivC (arrowLocation (arrowTyping A B) 0 1) E f) ∧
         ∀ E, CompositeExecution 1 f ι E → EquivC (arrowLocation (arrowTyping A B) 0 1) E f := by
-  refine ⟨(caseArrow_congr (κ := arrowTyping A A) (a := 0) (b := 0) rfl rfl rfl rfl).mp
-    (compositionUnits_holds (arrowTyping A A) 0 0 A A rfl rfl ι hι).1, fun B f hf => ?_⟩
-  obtain ⟨hl, hr⟩ := (compositionUnits_holds (arrowTyping A B) 0 1 A B rfl rfl ι hι).2 f hf
-  exact ⟨fun E hE => hl E ((compositeExecution_cutAtom 1 0 ι f E).mp hE), hr⟩
+  rw [hι, ← idArrow_eq_listStar]
+  exact ⟨arrowQuotientIdentity_at isValue_genValue A, fun B f hf =>
+    arrowQuotientUnits_at SortOracle.gen SortCode.gen isValue_genValue A B ⟨f, hf⟩⟩
 
 /-- **Composition is associative, at the fixed typing** (generated; ledger G1.comp, given S0.* and
-S1.wire): `compositionAssoc_holds` at the typing `[A, B, C, D]`, two cuts moved from the atom `1`
-to the atom `2`. -/
+S1.wire): the owner's `arrowQuotientAssoc_at` at the generated types' sort oracle, code and
+values, which is the base's `compositionAssoc_at` at the typing `[A, B, C, D]`. About supplied
+executions: no global `HMGU` premise. -/
 theorem assoc_arrowTyping {E₁ E₂ E₃ E₄ : RawConstellation signature}
     (hf : CaseArrow (arrowTyping A B) 0 1 f) (hg : CaseArrow (arrowTyping B C) 0 1 g)
     (hh : CaseArrow (arrowTyping C D) 0 1 h) (h₁ : CompositeExecution 1 f g E₁)
     (h₂ : CompositeExecution 1 E₁ h E₂) (h₃ : CompositeExecution 1 g h E₃)
     (h₄ : CompositeExecution 1 f E₃ E₄) :
-    EquivC (arrowLocation (arrowTyping A D) 0 1) E₂ E₄ := by
-  let κ : Nat → Option (CaseSort genSignature.Base) := fun n => [A, B, C, D][n]?
-  have h0 : κ 0 = some A := rfl
-  have h1 : κ 1 = some B := rfl
-  have h2 : κ 2 = some C := rfl
-  have h3 : κ 3 = some D := rfl
-  rw [← arrowLocation_arrowTyping h0 h3]
-  exact compositionAssoc_holds κ 0 1 2 3 A B C D h0 h1 h2 h3 f g h
-    ((caseArrow_arrowTyping_iff h0 h1).mpr hf) ((caseArrow_arrowTyping_iff h1 h2).mpr hg)
-    ((caseArrow_arrowTyping_iff h2 h3).mpr hh) E₁ E₂ E₃ E₄ h₁
-    ((compositeExecution_cutAtom 1 2 E₁ h E₂).mp h₂) ((compositeExecution_cutAtom 1 2 g h E₃).mp h₃)
-    h₄
+    EquivC (arrowLocation (arrowTyping A D) 0 1) E₂ E₄ :=
+  arrowQuotientAssoc_at SortOracle.gen SortCode.gen isValue_genValue A B C D ⟨f, hf⟩ ⟨g, hg⟩
+    ⟨h, hh⟩ E₁ E₂ E₃ E₄ h₁ h₂ h₃ h₄
 
 end Category
 
@@ -515,30 +545,29 @@ theorem valueFunction_arrowRel (hf : CaseArrow (arrowTyping A B) 0 1 f) :
     ((memberIffExhaustive_holds _ 0 1 A B h0 h1 f hf.1).mp hf.2) x hx
 
 /-- **D1-b at the fixed typing** (generated; ledger G1.eqc, given S0.*): two case-defined arrows
-`A → B` are `≃_c` exactly when their relations are equal (`equivC_iff_arrowRel`), each having a
-star (`exists_occurs_of_rcShaped`). -/
+`A → B` are `≃_c` exactly when their relations are equal. The owner's
+`arrowQuotientSeparation_at` at the generated types' sort oracle, which is D1-b
+(`equivC_iff_arrowRel`) on two representatives, each having a star. -/
 theorem equivC_iff_arrowRel_arrowTyping (hf : CaseArrow (arrowTyping A B) 0 1 f)
     (hg : CaseArrow (arrowTyping A B) 0 1 g) :
     EquivC (arrowLocation (arrowTyping A B) 0 1) f g ↔ ∀ x y,
       ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f x y ↔
         ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) g
           x y :=
-  equivC_iff_arrowRel SortOracle.gen rfl rfl hf.1.toRcShaped hg.1.toRcShaped
-    (exists_occurs_of_rcShaped hf.1.toRcShaped) (exists_occurs_of_rcShaped hg.1.toRcShaped)
+  arrowQuotientSeparation_at SortOracle.gen A B ⟨f, hf⟩ ⟨g, hg⟩
 
 /-- **The identity's relation is the diagonal of `V_A`, at the fixed typing** (support; ledger
-S0.sequent): `arrowRel_idArrow` at the typing `arrowTyping A A`, whose two atoms have one sort. No
-choice. -/
+S0.sequent): the owner's `arrowQuotientRel_idArrow` at the generated types, read at the star `ι`,
+which is `Fixtures.idArrow` (`idArrow_eq_listStar`). It is the base's `arrowRel_idArrow_at` at the
+typing `arrowTyping A A`, whose two atoms have one sort. No choice. -/
 theorem arrowRel_identity {ι : RawConstellation signature}
     (hι : ι = RawConstellation.ofList [listStar [LocalisedStellar.siteRay true (rootSite 0) X,
       LocalisedStellar.siteRay false (rootSite 1) X]]) (A : CaseSort genSignature.Base)
     (x y : Term signature) :
     ArrowRel genSignature (arrowLocation (arrowTyping A A) 0 1) (rootSite 0) (rootSite 1) ι x y ↔
       x = y ∧ IsValue genSignature A x := by
-  rw [hι, ← idArrow_eq_listStar,
-    arrowLocation_congr (κ := arrowTyping A A) (a := 0) (b := 1) (κ' := arrowTyping A A) (a' := 0)
-      (b' := 0) rfl rfl]
-  exact arrowRel_idArrow rfl
+  rw [hι, ← idArrow_eq_listStar]
+  exact arrowQuotientRel_idArrow A x y
 
 /-- **Finite choice, into maps of terms** (support): a relation total on a list of terms is read as
 a map of terms on it. The library's terms have no decidable equality, so the map's cases are
@@ -683,32 +712,38 @@ theorem arrowCategoryEquivFinSet_holds : arrowCategoryEquivFinSet :=
 The thin quotient interface that the review of #498 asks for, for later proofs to consume: the
 case-defined representatives of the arrows `A → B` (`CaseArrowRep`), `≃_c` on them
 (`caseArrowSetoid`), and the hom-type of their classes (`CaseHom`), with the identity class
-(`CaseHom.id`) and composition on the classes (`CaseHom.comp`). Composition takes `HMGU` as an
-explicit argument and composes by execution: it chooses an execution of the wired cut of two
-representatives (`exists_composite_arrowTyping`, `CaseArrowRep.comp`), and it is well defined
-because every execution of every pair of `≃_c` representatives lies in one class
-(`composite_congr_arrowTyping`). The chosen composite is the only choice made: every actual cut of
-any representatives computes the same class (`CaseHom.comp_ofRep`). The comparison is a map on the
-hom-types, to the functions between the value sets (`ValueSet`, `CaseHom.toFun`). Relational
-composition enters only as a theorem about that map (`CaseHom.toFun_comp`, through Lemma A), never
-as the definition of composition. -/
+(`CaseHom.id`) and composition on the classes (`CaseHom.comp`). It is the owner's quotient
+(`CaseTyped.ArrowQuotient`) at `genSignature`: the setoid, the operations and the laws are the
+owner's declarations, at the proofs of its hypotheses for the generated types. Composition takes
+`HMGU` as an explicit argument and composes by execution: it chooses an execution of the wired cut
+of two representatives (`CaseArrowRep.comp`), and it is well defined because every execution of
+every pair of `≃_c` representatives lies in one class (congruence). The chosen composite is the
+only choice made: every actual cut of any representatives computes the same class
+(`CaseHom.comp_ofRep`). The comparison is a map on the hom-types, to the functions between the
+value sets (`ValueSet`, `CaseHom.toFun`). Relational composition enters only as a theorem about
+that map (`CaseHom.toFun_comp`, through Lemma A), never as the definition of composition. -/
 
 section Bundled
 
 /-- **The case-defined representatives of the arrows `A → B`** (support; ledger G1.comp): the
-constellations that are case-defined arrows at the fixed typing `arrowTyping A B`. -/
+constellations that are case-defined arrows at the fixed typing `arrowTyping A B`. The owner's
+`ArrowQuotientRep A B` at `genSignature`, by definition (`arrowQuotientRep_gen`). It keeps its own
+text, as `arrowTyping` does, so that the statements that read a representative's constellation
+keep their types (the module's header, "Choices made here"). -/
 abbrev CaseArrowRep (A B : CaseSort genSignature.Base) : Type :=
   {f : RawConstellation signature // CaseArrow (arrowTyping A B) 0 1 f}
 
 /-- **`≃_c` on the representatives** (support; ledger G1.comp): `EquivC` at the location of
-`⊢ A^⊥, B`, an equivalence relation (`Iff.rfl`, `EquivC.symm`, `EquivC.trans`). -/
-def caseArrowSetoid (A B : CaseSort genSignature.Base) : Setoid (CaseArrowRep A B) where
-  r f g := EquivC (arrowLocation (arrowTyping A B) 0 1) f.1 g.1
-  iseqv := ⟨fun _ _ _ => Iff.rfl, EquivC.symm, EquivC.trans⟩
+`⊢ A^⊥, B`, an equivalence relation. The owner's `arrowQuotientSetoid` at `genSignature`. -/
+def caseArrowSetoid (A B : CaseSort genSignature.Base) : Setoid (CaseArrowRep A B) :=
+  arrowQuotientSetoid A B
 
 /-- **The hom-type `M_c^gen(A, B)`** (support; ledger G1.comp; TFa brief l. 99: "M_c^gen:
 single-leaf generated types, with case-defined arrows up to ≃_c"): the `≃_c`-classes of the
-case-defined arrows `A → B`. -/
+case-defined arrows `A → B`, the quotient by `caseArrowSetoid A B`, which is the owner's setoid.
+So it is the owner's `ArrowQuotientHom A B` at `genSignature`, by definition
+(`arrowQuotientHom_gen`). It keeps its own text so that the representatives of a class have the
+type `CaseArrowRep A B` in the proofs above (the module's header, "Choices made here"). -/
 def CaseHom (A B : CaseSort genSignature.Base) : Type :=
   Quotient (caseArrowSetoid A B)
 
@@ -722,24 +757,28 @@ namespace CaseArrowRep
 variable {A B C : CaseSort genSignature.Base}
 
 /-- **The identity `[+i(x), −o(x)]` at `A`, as a representative** (support; ledger G1.comp):
-`Fixtures.idArrow`, a case-defined arrow `A → A` (`units_arrowTyping`). No choice. -/
+`Fixtures.idArrow`, a case-defined arrow `A → A`. The owner's `ArrowQuotientRep.id` at the proof
+`arrowQuotientIdentity_at isValue_genValue` that the identity star is one. -/
 def id (A : CaseSort genSignature.Base) : CaseArrowRep A A :=
-  ⟨Fixtures.idArrow, (units_arrowTyping idArrow_eq_listStar A).1⟩
+  ArrowQuotientRep.id (arrowQuotientIdentity_at isValue_genValue) A
 
 /-- **A composite by execution, chosen** (support; ledger G1.comp, given L.hMGU): with principal
-unifiers the wired cut of `f` and `g` has an execution (`exists_composite_arrowTyping`); one is
-chosen, by `Classical.choose`, and it is a case-defined arrow `A → C` (Lemma A,
-`composite_arrowTyping`). -/
+unifiers the wired cut of `f` and `g` has an execution; one is chosen, by `Classical.choose`, and
+it is a case-defined arrow `A → C` (Lemma A). The owner's `ArrowQuotientRep.comp` at the existence
+that `HMGU` gives (`arrowQuotientExecutions_at hMGU`) and at Lemma A for the generated types
+(`arrowQuotientLemmaA_at`). `HMGU` is sufficient for that existence, and no part of the quotient's
+definition: two proofs of the existence statement give one chosen composite. -/
 noncomputable def comp (hMGU : HMGU) (f : CaseArrowRep A B) (g : CaseArrowRep B C) :
     CaseArrowRep A C :=
-  ⟨Classical.choose (exists_composite_arrowTyping hMGU f.2 g.2),
-    (composite_arrowTyping f.2 g.2
-      (Classical.choose_spec (exists_composite_arrowTyping hMGU f.2 g.2))).1⟩
+  ArrowQuotientRep.comp (arrowQuotientExecutions_at hMGU)
+    (arrowQuotientLemmaA_at SortOracle.gen SortCode.gen isValue_genValue) f g
 
-/-- **The chosen composite is an execution of the cut** (support; ledger G1.comp). -/
+/-- **The chosen composite is an execution of the cut** (support; ledger G1.comp): the owner's
+`ArrowQuotientRep.comp_spec`. -/
 theorem comp_spec (hMGU : HMGU) (f : CaseArrowRep A B) (g : CaseArrowRep B C) :
     CompositeExecution 1 f.1 g.1 (comp hMGU f g).1 :=
-  Classical.choose_spec (exists_composite_arrowTyping hMGU f.2 g.2)
+  ArrowQuotientRep.comp_spec (arrowQuotientExecutions_at hMGU)
+    (arrowQuotientLemmaA_at SortOracle.gen SortCode.gen isValue_genValue) f g
 
 /-- **The function of a representative** (support; ledger G1.cmor): each value `x` of `A` goes to
 the value of `B` that `R_f` relates to it, chosen by `Classical.choose`; `R_f` is a function
@@ -770,63 +809,74 @@ namespace CaseHom
 
 variable {A B C D : CaseSort genSignature.Base}
 
-/-- **The class of a representative** (support; ledger G1.comp). -/
+/-- **The class of a representative** (support; ledger G1.comp): the owner's
+`ArrowQuotientHom.ofRep`. -/
 def ofRep (f : CaseArrowRep A B) : CaseHom A B :=
-  Quotient.mk (caseArrowSetoid A B) f
+  ArrowQuotientHom.ofRep f
 
 /-- **Two representatives have one class exactly when they are `≃_c`** (support; ledger
-G1.comp). -/
+G1.comp): the owner's `ArrowQuotientHom.ofRep_eq_ofRep_iff`. -/
 theorem ofRep_eq_ofRep_iff {f g : CaseArrowRep A B} :
     ofRep f = ofRep g ↔ EquivC (arrowLocation (arrowTyping A B) 0 1) f.1 g.1 :=
-  ⟨fun h => Quotient.exact (s := caseArrowSetoid A B) h,
-    fun h => Quotient.sound (s := caseArrowSetoid A B) h⟩
+  ArrowQuotientHom.ofRep_eq_ofRep_iff
 
-/-- **The identity class at `A`**, that of `[+i(x), −o(x)]` (support; ledger G1.comp). -/
+/-- **The identity class at `A`**, that of `[+i(x), −o(x)]` (support; ledger G1.comp): the owner's
+`ArrowQuotientHom.id`, the class of `CaseArrowRep.id A`. -/
 def id (A : CaseSort genSignature.Base) : CaseHom A A :=
-  ofRep (CaseArrowRep.id A)
+  ArrowQuotientHom.id (arrowQuotientIdentity_at isValue_genValue) A
 
 /-- **Composition on the classes, by execution, with principal unifiers** (support; ledger
 G1.comp, given S0.*, S1.wire and L.hMGU): the class of the chosen execution of the wired cut of two
-representatives (`CaseArrowRep.comp`), the same for all representatives
-(`composite_congr_arrowTyping`). `f` comes first, as in `CompositeExecution`: this is `g ∘ f`. -/
+representatives (`CaseArrowRep.comp`), the same for all representatives by congruence. `f` comes
+first, as in `CompositeExecution`: this is `g ∘ f`. The owner's `ArrowQuotientHom.comp` at the
+existence that `HMGU` gives (`arrowQuotientExecutions_at hMGU`) and at Lemma A and congruence for
+the generated types (`arrowQuotientLemmaA_at`, `arrowQuotientCongr_at`). `HMGU` stays an explicit
+argument here, the one hypothesis of that existence. -/
 noncomputable def comp (hMGU : HMGU) : CaseHom A B → CaseHom B C → CaseHom A C :=
-  Quotient.lift₂ (fun f g => ofRep (CaseArrowRep.comp hMGU f g)) fun f g f' g' hf hg =>
-    Quotient.sound (composite_congr_arrowTyping f.2 f'.2 g.2 g'.2 hf hg
-      (CaseArrowRep.comp_spec hMGU f g) (CaseArrowRep.comp_spec hMGU f' g'))
+  ArrowQuotientHom.comp (arrowQuotientExecutions_at hMGU)
+    (arrowQuotientLemmaA_at SortOracle.gen SortCode.gen isValue_genValue)
+    (arrowQuotientCongr_at SortOracle.gen SortCode.gen isValue_genValue)
 
 /-- **Every actual cut computes the composite class** (generated; ledger G1.comp, given S0.*,
 S1.wire and L.hMGU): for representatives `f` and `g`, every execution `E` of their wired cut lies in
-the class `comp hMGU [f] [g]`, whichever execution `comp` chose (`composite_congr_arrowTyping`). So
-the choice of a representative composite is invisible on the classes. -/
+the class `comp hMGU [f] [g]`, whichever execution `comp` chose, by congruence. So the choice of a
+representative composite is invisible on the classes. The owner's `ArrowQuotientHom.comp_ofRep`. -/
 theorem comp_ofRep (hMGU : HMGU) (f : CaseArrowRep A B) (g : CaseArrowRep B C)
     {E : RawConstellation signature} (hE : CompositeExecution 1 f.1 g.1 E) :
     comp hMGU (ofRep f) (ofRep g) = ofRep ⟨E, (composite_arrowTyping f.2 g.2 hE).1⟩ :=
-  Quotient.sound (composite_congr_arrowTyping f.2 f.2 g.2 g.2 (fun _ _ => Iff.rfl)
-    (fun _ _ => Iff.rfl) (CaseArrowRep.comp_spec hMGU f g) hE)
+  ArrowQuotientHom.comp_ofRep (arrowQuotientExecutions_at hMGU)
+    (arrowQuotientLemmaA_at SortOracle.gen SortCode.gen isValue_genValue)
+    (arrowQuotientCongr_at SortOracle.gen SortCode.gen isValue_genValue) f g hE
 
 /-- **The identity is a left unit, as an equation of classes** (generated; ledger G1.comp, given
-S0.*, S1.wire and L.hMGU): `units_arrowTyping`. -/
+S0.*, S1.wire and L.hMGU): the owner's `ArrowQuotientHom.id_comp`, by the unit statement for the
+generated types (`arrowQuotientUnits_at`). -/
 theorem id_comp (hMGU : HMGU) (f : CaseHom A B) : comp hMGU (id A) f = f :=
-  Quotient.inductionOn f fun f => Quotient.sound
-    (((units_arrowTyping idArrow_eq_listStar A).2 B f.1 f.2).1 _
-      (CaseArrowRep.comp_spec hMGU (CaseArrowRep.id A) f))
+  ArrowQuotientHom.id_comp (arrowQuotientIdentity_at isValue_genValue)
+    (arrowQuotientExecutions_at hMGU)
+    (arrowQuotientLemmaA_at SortOracle.gen SortCode.gen isValue_genValue)
+    (arrowQuotientCongr_at SortOracle.gen SortCode.gen isValue_genValue)
+    (arrowQuotientUnits_at SortOracle.gen SortCode.gen isValue_genValue) f
 
 /-- **The identity is a right unit, as an equation of classes** (generated; ledger G1.comp, given
-S0.*, S1.wire and L.hMGU): `units_arrowTyping`. -/
+S0.*, S1.wire and L.hMGU): the owner's `ArrowQuotientHom.comp_id`, by the unit statement for the
+generated types (`arrowQuotientUnits_at`). -/
 theorem comp_id (hMGU : HMGU) (f : CaseHom A B) : comp hMGU f (id B) = f :=
-  Quotient.inductionOn f fun f => Quotient.sound
-    (((units_arrowTyping idArrow_eq_listStar A).2 B f.1 f.2).2 _
-      (CaseArrowRep.comp_spec hMGU f (CaseArrowRep.id B)))
+  ArrowQuotientHom.comp_id (arrowQuotientIdentity_at isValue_genValue)
+    (arrowQuotientExecutions_at hMGU)
+    (arrowQuotientLemmaA_at SortOracle.gen SortCode.gen isValue_genValue)
+    (arrowQuotientCongr_at SortOracle.gen SortCode.gen isValue_genValue)
+    (arrowQuotientUnits_at SortOracle.gen SortCode.gen isValue_genValue) f
 
 /-- **Composition is associative, as an equation of classes** (generated; ledger G1.comp, given
-S0.*, S1.wire and L.hMGU): `assoc_arrowTyping`, on the four chosen composites. -/
+S0.*, S1.wire and L.hMGU): the owner's `ArrowQuotientHom.comp_assoc`, by the associativity
+statement for the generated types (`arrowQuotientAssoc_at`), on the four chosen composites. -/
 theorem comp_assoc (hMGU : HMGU) (f : CaseHom A B) (g : CaseHom B C) (h : CaseHom C D) :
     comp hMGU (comp hMGU f g) h = comp hMGU f (comp hMGU g h) :=
-  Quotient.inductionOn₃ f g h fun f g h => Quotient.sound
-    (assoc_arrowTyping f.2 g.2 h.2 (CaseArrowRep.comp_spec hMGU f g)
-      (CaseArrowRep.comp_spec hMGU (CaseArrowRep.comp hMGU f g) h)
-      (CaseArrowRep.comp_spec hMGU g h)
-      (CaseArrowRep.comp_spec hMGU f (CaseArrowRep.comp hMGU g h)))
+  ArrowQuotientHom.comp_assoc (arrowQuotientExecutions_at hMGU)
+    (arrowQuotientLemmaA_at SortOracle.gen SortCode.gen isValue_genValue)
+    (arrowQuotientCongr_at SortOracle.gen SortCode.gen isValue_genValue)
+    (arrowQuotientAssoc_at SortOracle.gen SortCode.gen isValue_genValue) f g h
 
 /-- **The comparison on the hom-types: a class goes to its function `V_A → V_B`** (support; ledger
 G1.cmor): the function of any representative (`CaseArrowRep.toFun`), the same for `≃_c`
@@ -900,16 +950,13 @@ given S0.*, S1.wire and L.hMGU): #498's quotient interface (`CaseHom`, `CaseHom.
 `CaseHom.comp`, with its unit and associativity equations) read as `LocalisedStellar.CategoryData`,
 whose `comp g f` is `g ∘ f`, so `CaseHom.comp hMGU f g`. Its objects are the generated types, its
 arrows the `≃_c`-classes of case-defined arrows at the fixed typing. `HMGU` is its parameter, the
-existence of composites. Moved here from `CaseTyped.ProductUniversal`, unchanged (the review of
-#519, item 7), so that nothing depends on the pairing merely to package the category's data. -/
-noncomputable def caseArrowCategory (hMGU : HMGU) : LocalisedStellar.CategoryData where
-  Obj := CaseSort genSignature.Base
-  Hom := CaseHom
-  comp g f := CaseHom.comp hMGU f g
-  id := CaseHom.id
-  id_comp f := CaseHom.comp_id hMGU f
-  comp_id f := CaseHom.id_comp hMGU f
-  assoc h g f := (CaseHom.comp_assoc hMGU f g h).symm
+existence of composites. It is the owner's `arrowQuotientCategory` at the generated types' sort
+oracle, code and values: its hom-types, identities and composition are `CaseHom`, `CaseHom.id`
+and `CaseHom.comp hMGU`, each by definition. Moved here from `CaseTyped.ProductUniversal` (the
+review of #519, item 7), so that nothing depends on the pairing merely to package the category's
+data. -/
+noncomputable def caseArrowCategory (hMGU : HMGU) : LocalisedStellar.CategoryData :=
+  arrowQuotientCategory SortOracle.gen SortCode.gen isValue_genValue hMGU
 
 /-- **A list of `V_A` is a bijection onto `ValueSet A`** (support; ledger S0.pres): read through
 `EnumeratesValues`. No choice. -/
