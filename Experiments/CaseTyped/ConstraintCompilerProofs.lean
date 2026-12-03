@@ -109,7 +109,7 @@ under a permutation of a field's allowed values, with its two lemmas, is here si
   arguments, which this module replaces by proofs for part a and for the substitution of part c;
   H8-15d's computations, with the one corrected count, 67 against 45 for all seven law families of
   Fixture 2, are [computed] by the reproduction and are neither stated nor used here, and neither
-  is H8-15b.
+  is H8-15b. Since #540 both are `CaseTyped.CentralLaws`'s, where the counts are theorems.
 - The review of #513, points 5 and 7, and the review of #520, item 5, as quoted in the
   specification.
 

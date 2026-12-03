@@ -154,8 +154,9 @@ constraint outside the shape's coordinates, for which exact admission fails.
   "What stands: H8-15a–c as hand arguments only" (l. 13). The blind reproduction (7343331874; its
   README on `research/h8-evidence`, ll. 47 and 51) reproduced each reported count but one: Fixture
   2's "45 local instances" is reached only by counting three of the seven law families, and all
-  seven give 67 [computed, by that reproduction; not checked here]. That correction stands as
-  recorded. None of H8-15b's law families and none of H8-15d's counts is stated or used here.
+  seven give 67 [computed, by that reproduction; not checked in this module]. That correction
+  stands as recorded. None of H8-15b's law families and none of H8-15d's counts is stated or
+  used here: since #540 they are `CaseTyped.CentralLaws`'s, where the 67 is a theorem.
 - H8-14 (7341973333): §b, ll. 23–26, the C2 encoding and its fibres, which the fixtures recover.
 - The review of #513: its point 5, "explicitly handle the zero-field product as unit with no
   reserve guards and false empty-scope constraint as wildcard, rather than encoding it as comb 0";
