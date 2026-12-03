@@ -16,7 +16,8 @@ relations (`IsPMFunction`), gets its own hom-types, identities and composition, 
 of #531 (`NatHom.rel`, clause by clause) becomes a map between hom-types. Statement first: this
 module holds the definitions and every target as a `def … : Prop`, **with no proof but those a
 definition needs**, and nothing here is a hypothesis of a definition of the base. The statements
-were committed before any proof.
+were committed before any proof; the five targets are now proved, each in full, in
+`CaseTyped.Naturals.PMCategory`.
 
 **What it defines.**
 - *The two relations* (`pmIdRel`, `pmCompRel`): equality on the closed values of a type, and the
@@ -33,12 +34,15 @@ were committed before any proof.
 - *The comparison's map* (`NatHom.toPMHom`): a `≃_c`-class of case-defined arrows goes to its
   relation (`NatHom.rel`), a function of PM by #531's `NatHom.isPMFunction_rel`.
 
-**What it states.** Each is a target.
+**What it states.** Each is a target, proved in `CaseTyped.Naturals.PMCategory` as `X_holds`.
 1. `pmIdentity`: equality on the values of `A` is a function of `PM(A, A)`.
 2. `pmComposition`, the direct closure: the relational composite of a function of `PM(A, B)` and
    one of `PM(B, C)` is a function of `PM(A, C)`. No `HMGU`: the proof is to compose the two
    presentations, each cell of the composite coming from a cell of the first function and a cell
-   of the second whose guard meets the first's output.
+   of the second whose guard meets the first's output. It needs a principal unifier of a typed
+   term with a linear typed pattern, proved by recursion on the pattern
+   (`CaseTyped.Naturals.PMUnification`), and nothing else: no split lemma, no Lemma L, no
+   linearisation and no choice.
 3. `pmCompositionByCuts`, the closure through actual cuts: with principal unifiers (`HMGU`), two
    functions of PM are the relations of two classes of case-defined arrows whose composite, by
    execution, has the relational composite as its relation; so that composite is a function of PM.
@@ -49,7 +53,8 @@ were committed before any proof.
    identity relation; and with `HMGU`, which the composition of classes takes, the composite of
    two classes goes to the relational composite. These are what a
    `LocalisedStellar.FullyFaithfulTransfer` from #531's `natCaseArrowCategory hMGU` to the
-   category of PM needs, the identity on objects; the proofs bundle the record.
+   category of PM needs, the identity on objects; the proofs bundle the record
+   (`natPMTransfer`, to `pmCategory`, which is `pmCategoryOf` at the three proofs).
 
 **Source contract.** The review of #531 (6165264900), items 6 and 8, quoted above, with its
 caution in item 6: "Do not call the comparison full into Set: the addition obstruction proves
@@ -113,7 +118,8 @@ presentations. #531's comparison, `CaseTyped.Naturals.Category` (`NatHom.rel`,
 through #531's `NatHom.comp` (a chosen composite, `CompositeExecution`) and
 `NatHom.isPMFunction_rel` (Lemma L's Ramsey step, IC6).
 
-**Ledger** (plan §4). Scope: naturals. Targets (kind target): `pmIdentity`, `pmComposition` and
+**Ledger** (plan §4). Scope: naturals. Targets (kind target, lean proved: each is proved in
+`CaseTyped.Naturals.PMCategory`): `pmIdentity`, `pmComposition` and
 `pmLaws` (G3.PM, given S0.* and S3.N); `pmCompositionByCuts` and `natHomPMComparison` (G3.PM, given
 S0.*, S1.wire, L.hMGU and S3.N). Support: `pmIdRel`, `pmCompRel`, `PMHom`, `PMHom.id`,
 `PMHom.comp`, `pmCategoryOf` and `NatHom.toPMHom` (G3.PM). Supplied here: nothing. Generated here:
@@ -158,13 +164,15 @@ abbrev PMHom (A B : CaseSort natSignature.Base) : Type :=
 
 /-! ## The targets on PM -/
 
-/-- **The identity of PM** (target; ledger G3.PM, given S0.* and S3.N; the review of #531,
-6165264900, item 6: "give identity and relational composition with closure"): equality on the
-closed values of `A` is a function of `PM(A, A)`, at every type of N's signature. -/
+/-- **The identity of PM** (target, proved in `CaseTyped.Naturals.PMCategory`: `pmIdentity_holds`;
+ledger G3.PM, given S0.* and S3.N; the review of #531, 6165264900, item 6: "give identity and
+relational composition with closure"): equality on the closed values of `A` is a function of
+`PM(A, A)`, at every type of N's signature. -/
 def pmIdentity : Prop :=
   ∀ A : CaseSort natSignature.Base, IsPMFunction A A (pmIdRel A)
 
-/-- **PM is closed under relational composition, with no `HMGU`** (target; ledger G3.PM, given
+/-- **PM is closed under relational composition, with no `HMGU`** (target, proved in
+`CaseTyped.Naturals.PMCategory`: `pmComposition_holds`, with no choice; ledger G3.PM, given
 S0.* and S3.N; the review of #531, 6165264900, item 6: "closure (under HMGU via actual cuts, or
 separately via finite pattern composition) … Prefer proving direct PM closure separately if
 feasible so the comparison does not define PM by transport from NatHom"; IK report l. 312, "PM is
@@ -177,7 +185,8 @@ def pmComposition : Prop :=
   ∀ (A B C : CaseSort natSignature.Base) (R R' : Term signature → Term signature → Prop),
     IsPMFunction A B R → IsPMFunction B C R' → IsPMFunction A C (pmCompRel R R')
 
-/-- **PM is closed under relational composition, through actual cuts** (target; ledger G3.PM,
+/-- **PM is closed under relational composition, through actual cuts** (target, proved in
+`CaseTyped.Naturals.PMCategory`: `pmCompositionByCuts_holds`; ledger G3.PM,
 given S0.*, S1.wire, L.hMGU and S3.N; the review of #531, 6165264900, item 6: "closure (under HMGU
 via actual cuts …)"; IK report §1.5, ll. 299–304, K2, "a functor, by A4 … Its image is PM"): with
 principal unifiers, a function `R` of `PM(A, B)` and a function `R'` of `PM(B, C)` are the
@@ -193,7 +202,8 @@ def pmCompositionByCuts : Prop :=
         NatHom.rel (NatHom.comp hMGU p q) = pmCompRel R R') ∧
       IsPMFunction A C (pmCompRel R R')
 
-/-- **The laws of PM: units and associativity, as equalities of relations** (target; ledger G3.PM,
+/-- **The laws of PM: units and associativity, as equalities of relations** (target, proved in
+`CaseTyped.Naturals.PMCategory`: `pmLaws_holds`; ledger G3.PM,
 given S0.* and S3.N; the review of #531, 6165264900, item 6):
 - on a function `R` of `PM(A, B)`, the identity of `A` is a unit before `R`, and the identity of
   `B` after it, a function of PM relating closed values of `A` to closed values of `B` only;
@@ -253,7 +263,9 @@ a function of `PM(A, B)` by K2's image clause on the classes (`NatHom.isPMFuncti
 def NatHom.toPMHom {A B : CaseSort natSignature.Base} (p : NatHom A B) : PMHom A B :=
   ⟨NatHom.rel p, NatHom.isPMFunction_rel p⟩
 
-/-- **`NatHom` against `PMHom`: the comparison of `M_c^N` with PM, on the hom-types** (target;
+/-- **`NatHom` against `PMHom`: the comparison of `M_c^N` with PM, on the hom-types** (target,
+proved in `CaseTyped.Naturals.PMCategory`: `natHomPMComparison_holds`, with the record
+`natPMTransfer`;
 ledger G3.PM, given S0.*, S1.wire, L.hMGU and S3.N; the review of #531, 6165264900, item 6: "bundle
 NatHom ≃ PMHom with identity/composition … Do not call the comparison full into Set: the addition
 obstruction proves precisely the contrary"; IK report l. 78, "K2 … M_c^N ≅ PM, an isomorphism of
