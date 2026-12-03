@@ -12,8 +12,11 @@ a sum; the review asks for both on the **case-defined arrows** (`CaseArrow`), wh
 intended total functions. It is a statement-first specification: the definitions, and every
 target and fixture as a `def … : Prop`, stated before any proof. The proofs are in
 `CaseTyped.CaseArrowContextProofs`, and the fixtures' in `CaseTyped.CaseArrowContextCalibration`;
-each docstring names its proof. **Status: stated, not proved here.** No statement of #534, #537,
-#541 or #546 is changed, and every declaration here is in the namespace `CaseArrowContexts`.
+each docstring names its proof. **Status: the seven statements and the two fixtures are proved,
+as stated, and none was found false: the review's conjecture of part 2 holds.** The module's code
+has not changed since the commit that stated it, all three parts at once, before any proof. No
+statement of #534, #537, #541 or #546 is changed, and every declaration here is in the namespace
+`CaseArrowContexts`.
 
 **What it states, in three parts.**
 - *Part 1, no generated type is terminal for the case-defined arrows*, up to `ContextEquiv` and
@@ -141,9 +144,13 @@ supplied executions.
   hole's source sort, the fixed arrow's source sort, the sum where the copairing stands, and
   the fixed arrow, a per-star arrow at the common target.
 
-**Choice.** `ContextEquiv`, `PairingContextEquiv`, `CaseArrow`, the execution predicates and
-`CopairOf` depend on `Classical.choice` in the library, so the statements that mention one of
-them do. `TagConfined` and `OneTotalStar` depend on `propext` and `Quot.sound` at most.
+**Choice.** `ContextEquiv`, `PairingContextEquiv` and the execution predicates
+(`SelectedCompositeExecution`, `SelectedPairingExecution`) depend on `Classical.choice` in the
+library, so the statements that mention one of them do: the three of part 1,
+`caseArrowEtaTagConfinement`, `fixtureConstantSplitEta`, `CopairContext.Sends`,
+`CopairContextEquiv`, `copairContextAdequacy` and `copairContextTotality`. `CaseArrow` and
+`CopairOf` do not, and `TagConfined`, `OneTotalStar`, `caseArrowTagDichotomy`,
+`fixtureTwiceCriterion` and `CopairContext` depend on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: `TagConfined` and
 `OneTotalStar` (S0.sequent), `CopairContext`, `CopairContext.Sends` and `CopairContextEquiv`
@@ -291,14 +298,15 @@ types, for every case-defined arrow `h : B + C → A` at `(a, b)`,
    - with principal unifiers (`HMGU`) and an atom `d` of sort `A × (B + C)` or `(B + C) × A`, if
      `h` and `F` are `PairingContextEquiv`, `h` is tag-confined.
 
-**A conjecture until it is proved.** By hand, the review's sketch: a star that relates inputs
-under both tags has a typed guard of the sum sort with instances under both tags, so a variable
-of the sum sort; then it covers every input, and the guards of a case-defined arrow with two
-stars are pairwise non-unifiable, while a variable unifies with every payload: so it is the only
-star, and it hits the generic pattern of `(B + C) × A` through both tags as the sole star, where
-the criterion fails. Conversely a tag-confined arrow has no star that hits any pattern through
-both tags. The other clauses are #546's (H3) and (H4) (`etaCriterionJointHitting`,
-`etaPairingContextEquiv`), read through the first.
+**Stated as a conjecture, and proved as stated** (`caseArrowEtaTagConfinement_holds`). By hand,
+the review's sketch, which the proof follows: a star that relates inputs under both tags has a
+typed guard of the sum sort with instances under both tags, so a variable of the sum sort; then
+it covers every input, and the guards of a case-defined arrow with two stars are pairwise
+non-unifiable, while a variable unifies with every payload: so it is the only star, and it hits
+the generic pattern of `(B + C) × A` through both tags as the sole star, where the criterion
+fails. Conversely a tag-confined arrow has no star that hits any pattern through both tags. The
+other clauses are #546's (H3) and (H4) (`etaCriterionJointHitting`, `etaPairingContextEquiv`),
+read through the first.
 
 The relations are `SameJointHitting` and `PairingContextEquiv`, between `h` and the supplied
 copairing of its supplied restrictions; the class is the case-defined arrows out of a sum. It is

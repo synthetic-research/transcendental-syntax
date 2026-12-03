@@ -57,11 +57,12 @@ coproduct or of a category. The constant star taken twice is ill-split and no me
 - *The constant's relation is read through its arrow relation* (#534's
   `arrowRel_constArrow_at`), its one star being at the index `0`.
 
-**Choice.** The two `_holds` theorems use `Classical.choice`, through the statements they read
-(#546's separation, the case-defined arrows' theorems and #546's criterion), and so does
-`starRelates_constArrow`, through #534's arrow relation of the constant, and
-`not_tagConfined_constArrow` through it. `tagConfined_groundSplit_two`, `perStarArrow_twice` and
-`starRelates_twice_iff` use `propext` and `Quot.sound` at most.
+**Choice.** Four of the seven declarations use `Classical.choice`: `starRelates_constArrow`,
+through #546's `constantSplitApart_holds`, which gives that the constant is case-defined, and
+`not_tagConfined_constArrow` through it; `fixtureConstantSplitEta_holds`, through it and the
+theorems of `CaseTyped.CaseArrowContextProofs` that it reads; and `fixtureTwiceCriterion_holds`,
+through #546's `etaCriterion_iff_twoStars`. `tagConfined_groundSplit_two`, `perStarArrow_twice`
+and `starRelates_twice_iff` use `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Calibration, proved: the two fixtures' `_holds` theorems, with
 their statements' items and given ids; `starRelates_constArrow`, `not_tagConfined_constArrow`,
