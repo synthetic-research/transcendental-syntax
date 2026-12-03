@@ -564,6 +564,7 @@ Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetraction	X
 Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs	X
 Experiments.CaseTyped.Naturals.PMCutsTargets	X
 Experiments.CaseTyped.Naturals.PMCutsProofs	X
+Experiments.CaseTyped.Naturals.PMCutsCalibration	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
