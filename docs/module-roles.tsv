@@ -589,6 +589,7 @@ Experiments.CaseTyped.PairingContextLaws	X
 Experiments.CaseTyped.PairingContextLawProofs	X
 Experiments.CaseTyped.CoproductJointContextCalibration	X
 Experiments.CaseTyped.CaseArrowContexts	X
+Experiments.CaseTyped.CaseArrowContextProofs	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

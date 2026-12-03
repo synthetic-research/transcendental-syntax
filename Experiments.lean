@@ -171,6 +171,7 @@ import Experiments.CaseTyped.PairingContextLaws
 import Experiments.CaseTyped.PairingContextLawProofs
 import Experiments.CaseTyped.CoproductJointContextCalibration
 import Experiments.CaseTyped.CaseArrowContexts
+import Experiments.CaseTyped.CaseArrowContextProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
