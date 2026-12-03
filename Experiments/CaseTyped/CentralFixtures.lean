@@ -11,9 +11,9 @@ reconstruction in the main library. This module is the statement-first specifica
 fixtures and counts that the review of #544 (review 6172458328, items 3, 4, 5 and 6) and the review
 of #543 (review 6172297401, items 4 and 7) ask for. Every fixture is a `def … : Prop`, stated here
 before any proof, and since **proved**, each by its `_holds` theorem; none was found false. The
-fixtures are proved in `CaseTyped.CentralFixtureCalibration`, which nothing
-imports; the one statement about every modulus that is no fixture, `centralFixtures_doubleZeros`,
-in `CaseTyped.CentralFixtureProofs`. One fixture is stated in the calibration itself, on tables
+fixtures are proved in `CaseTyped.CentralFixtureCalibration`, which nothing imports; the one
+statement about every modulus that is no fixture, `centralFixtures_doubleZeros`, in
+`CaseTyped.CentralFixtureProofs`. One fixture is stated in the calibration itself, on tables
 that are #544's calibration's: `CentralFixtures.fixtureTorsionCount`. Nothing is proved in this
 module, and no existing module or statement changes.
 
@@ -72,11 +72,11 @@ checked results": these are its constructions, with the hand rows derived before
 
 **The numbers, and their standing.** [hand] is a hand analysis, this module's; a number is
 [Lean] once its fixture's `_holds` theorem is proved, and every number below now is;
-[computed] is a reference's. No reference
-has any of these tables, so no number of items 1 and (h) is [computed]. The review recomputed the
-defective tables' 3 and `indiscrete 3`'s 27 (review of #544, item 3), and the 9 records of (R3)'s
-restricted laws with the 3 of the form `[s, 2s, 2s, s]` (review of #543, item 7): those four are
-the review's [computed], with a script that is not in the repository.
+[computed] is a reference's. No reference has any of these tables, so no number of items 1 and
+(h) is [computed]. The review recomputed the defective tables' 3 and `indiscrete 3`'s 27 (review
+of #544, item 3), and the 9 records of (R3)'s restricted laws with the 3 of the form
+`[s, 2s, 2s, s]` (review of #543, item 7): those four are the review's [computed], with a script
+that is not in the repository.
 - *(a)*: 54 coordinates and the instances by family, 81 of each family and 243 horizontal, in
   all 729 [hand]; the instances whose form is not zero and the largest scope [Lean;
   found by evaluation, after the hand rows were fixed].
