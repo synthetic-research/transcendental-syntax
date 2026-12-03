@@ -57,13 +57,13 @@ definition, base target or existing module changes, and `CaseTyped.NegativeGuard
   field to one value is the pullback along `fixSource`.
 - *A permutation of a field's allowed values*: `LocalConstraint.permuteValues`.
 
-**What it states,** in the brief's order. Each is a `Prop`; none is proved here. Those marked
-"proved" have their `_holds` theorem in `CaseTyped.ConstraintCompilerProofs`; the others are
+**What it states,** in the brief's order. Each is a `Prop`; none is proved here. Items 1 to 8 are
+proved, each by its `_holds` theorem in `CaseTyped.ConstraintCompilerProofs`; the others are
 stated only.
-1. `constraintCompiler_records` (proved): the supplied encoding is exact. The closed values of a
-   shape's sort are its records, two records give one value iff they agree at every coordinate up
-   to the reserved leaf, and the values with a reserved leaf are those with a coordinate at or
-   beyond its field's size.
+1. `constraintCompiler_records`: the supplied encoding is exact. The closed values of a shape's
+   sort are its records, two records give one value iff they agree at every coordinate up to the
+   reserved leaf, and the values with a reserved leaf are those with a coordinate at or beyond its
+   field's size.
 2. `constraintCompiler_wellFormed`: every compiled cylinder is well-formed, of the shape's sort,
    and the compiled guards are a well-sorted family.
 3. `constraintCompiler_coversReserves`: the compiled family holds the reserve cylinders, and
@@ -548,28 +548,31 @@ def constraintCompiler_records : Prop :=
     P.HasReservedLeaf ((RecordShape.fields P).value a) ↔
       ∃ i, i < P.arity ∧ (RecordShape.fields P).size i ≤ a i
 
-/-- **2. Well-formedness** (generated, stated; ledger G1.rel, given S0.* and L.encoding; H8-15a,
-l. 7): every compiled cylinder is well-formed, of the shape's sort, whatever the constraints; so
-the compiled guards are a well-sorted family, which #520's theorems ask. -/
+/-- **2. Well-formedness** (generated, proved in `CaseTyped.ConstraintCompilerProofs`:
+`constraintCompiler_wellFormed_holds`; ledger G1.rel, given S0.* and L.encoding; H8-15a, l. 7):
+every compiled cylinder is well-formed, of the shape's sort, whatever the constraints; so the
+compiled guards are a well-sorted family, which #520's theorems ask. -/
 def constraintCompiler_wellFormed : Prop :=
   ∀ (S : RecordShape) (cs : List LocalConstraint),
     (∀ c ∈ S.compile cs, c.WellFormed ∧ c.sort = S.sort) ∧
     WellSortedFamily genSignature S.sort (S.guards cs)
 
-/-- **3. Reserve coverage** (generated, stated; ledger G1.rel, given S0.* and L.encoding; H8-15a,
-l. 7, "(i) one reserve cylinder fixing j_i for each i"; the review of #513, answer 1): at a
-product of right combs, the compiled family holds the reserve cylinders, so it covers every value
-with a reserved leaf (`CoversReserves`), whatever the constraints. The zero-coordinate product has
-no reserved leaf, and nothing to cover. -/
+/-- **3. Reserve coverage** (generated, proved in `CaseTyped.ConstraintCompilerProofs`:
+`constraintCompiler_coversReserves_holds`; ledger G1.rel, given S0.* and L.encoding; H8-15a, l. 7,
+"(i) one reserve cylinder fixing j_i for each i"; the review of #513, answer 1): at a product of
+right combs, the compiled family holds the reserve cylinders, so it covers every value with a
+reserved leaf (`CoversReserves`), whatever the constraints. The zero-coordinate product has no
+reserved leaf, and nothing to cover. -/
 def constraintCompiler_coversReserves : Prop :=
   ∀ (P : CombProduct) (cs : List LocalConstraint),
     (∀ c ∈ P.reserveCylinders, c ∈ (RecordShape.fields P).compile cs) ∧
     CoversReserves P ((RecordShape.fields P).guards cs)
 
-/-- **4. Exact admission** (generated, stated; ledger G1.rel, given S0.* and L.encoding; #58 record
-7342327667, H8-15a, l. 9: "for typed t, B(point t) iff all closed instances satisfy every
-constraint and contain no reserve"; the review of #513, point 7, "exact admitted closed records"):
-for a system of well-scoped constraints,
+/-- **4. Exact admission** (generated, proved in `CaseTyped.ConstraintCompilerProofs`:
+`constraintCompiler_admitted_iff_holds`; ledger G1.rel, given S0.* and L.encoding; #58 record
+7342327667, H8-15a, l. 9: "for typed t, B(point t) iff all closed instances satisfy every constraint
+and contain no reserve"; the review of #513, point 7, "exact admitted closed records"): for a system
+of well-scoped constraints,
 - a closed value is admitted by the compiled family, that is, it is a value of the shape's sort
   that no compiled guard covers, iff it satisfies the system;
 - and the value of a record satisfies the system iff the record has an allowed value at every
@@ -584,10 +587,11 @@ def constraintCompiler_admitted_iff : Prop :=
     ∀ a : Nat → Nat, S.Satisfies cs (S.value a) ↔
       (∀ i, i < S.arity → a i < S.size i) ∧ ∀ c ∈ cs, c.Holds a
 
-/-- **5. The classification, through #520** (generated, stated; ledger G1.rel, given S0.* and
-L.encoding; #58 record 7342327667, H8-15a, l. 9: "B is exactly the biorthogonal of valid closed
-records"; l. 11: "equivC_point_iff then classifies B modulo EquivC by valid records, including the
-empty-behaviour case"): for a system of well-scoped constraints, at every site,
+/-- **5. The classification, through #520** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_classification_holds`; ledger G1.rel,
+given S0.* and L.encoding; #58 record 7342327667, H8-15a, l. 9: "B is exactly the biorthogonal of
+valid closed records"; l. 11: "equivC_point_iff then classifies B modulo EquivC by valid records,
+including the empty-behaviour case"): for a system of well-scoped constraints, at every site,
 - the closed point `[−o(v)]` of every satisfying value is a member of the guarded behaviour;
 - every member, raw ones included, is `≃_c` to the closed point of a satisfying value;
 - the closed points of two satisfying values are `≃_c` iff the values are equal;
@@ -612,14 +616,15 @@ def constraintCompiler_classification : Prop :=
           (pointsOf o fun (_ : SortCtx genSignature) v => S.Satisfies cs v)) Φ) ∧
       ((∃ Φ, guardedBehaviour S.sort o (S.guards cs) Φ) ↔ ∃ v, S.Satisfies cs v)
 
-/-- **6a. The size of the compiled family** (generated, stated; ledger G1.rel, given S0.* and
+/-- **6a. The size of the compiled family** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_size_holds`; ledger G1.rel, given S0.* and
 L.encoding; #58 record 7342327667, H8-15a, l. 13: "Compiler size ≤ |I| + Σ_q (∏_{i∈J_q}|A_i| −
-|R_q|), before deduplication. … No minimality assertion"): the compiled family has one cylinder
-for each field and, for each constraint, one for each assignment that its aliased form forbids;
-and, for any constraint, the forbidden assignments and the assignments that its relation lists
-are together all the assignments of allowed values to its scope, whose number is the product of
-the fields' sizes. Nothing is deduplicated, so H8-15a's bound is an equality here; no bound in the
-scopes' arities and no minimality is claimed. -/
+|R_q|), before deduplication. … No minimality assertion"): the compiled family has one cylinder for
+each field and, for each constraint, one for each assignment that its aliased form forbids; and, for
+any constraint, the forbidden assignments and the assignments that its relation lists are together
+all the assignments of allowed values to its scope, whose number is the product of the fields'
+sizes. Nothing is deduplicated, so H8-15a's bound is an equality here; no bound in the scopes'
+arities and no minimality is claimed. -/
 def constraintCompiler_size : Prop :=
   ∀ (S : RecordShape) (cs : List LocalConstraint),
     (S.compile cs).length = S.arity + (cs.map fun c => (S.forbidden c.alias).length).sum ∧
@@ -628,18 +633,20 @@ def constraintCompiler_size : Prop :=
           ((S.assignments c.scope).filter fun u => decide (u ∈ c.allowed)).length =
         (c.scope.map S.size).foldr (· * ·) 1
 
-/-- **6b. The size, for a relation listed without repetition** (generated, stated; ledger G1.rel,
-given S0.* and L.encoding; H8-15a, l. 13, `∏_{i∈J_q}|A_i| − |R_q|`): when the relation lists
-assignments of allowed values to the scope, each once, the forbidden assignments are as many as
-the product of the fields' sizes less the length of the list. -/
+/-- **6b. The size, for a relation listed without repetition** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_size_listed_holds`; ledger G1.rel, given
+S0.* and L.encoding; H8-15a, l. 13, `∏_{i∈J_q}|A_i| − |R_q|`): when the relation lists assignments
+of allowed values to the scope, each once, the forbidden assignments are as many as the product of
+the fields' sizes less the length of the list. -/
 def constraintCompiler_size_listed : Prop :=
   ∀ (S : RecordShape) (c : LocalConstraint), c.allowed.Nodup →
     (∀ t ∈ c.allowed, t ∈ S.assignments c.scope) →
       (S.forbidden c).length + c.allowed.length = (c.scope.map S.size).foldr (· * ·) 1
 
-/-- **7. Aliasing** (generated, stated; ledger G1.rel, given S0.* and L.encoding; #58 record
-7342327667, H8-15a, l. 13: "identify aliases BEFORE enumerating forbidden assignments, or
-enumerate consistent valuations on distinct coordinates"): for every constraint as written,
+/-- **7. Aliasing** (generated, proved in `CaseTyped.ConstraintCompilerProofs`:
+`constraintCompiler_aliasing_holds`; ledger G1.rel, given S0.* and L.encoding; #58 record
+7342327667, H8-15a, l. 13: "identify aliases BEFORE enumerating forbidden assignments, or enumerate
+consistent valuations on distinct coordinates"): for every constraint as written,
 - its aliased form has no coordinate twice, and the coordinates of the scope as written;
 - on a scope with no coordinate twice the aliased scope is the scope;
 - the aliased form holds of the same records;
@@ -660,12 +667,13 @@ def constraintCompiler_aliasing : Prop :=
 
 /-! ## The statements: the edge cases -/
 
-/-- **8a. An empty allowed relation** (generated, stated; ledger G1.rel, given S0.* and L.encoding;
-the review of #520, item 5, "allow empty allowed sets"): a constraint whose relation lists nothing
-forbids every assignment of allowed values to its distinct coordinates, one cylinder each; a
-system that holds it admits no value, and its guarded behaviour has no member. On a nonempty scope
-these are the cylinders that fix the scope in every way; on the empty scope it is the false
-constraint of `constraintCompiler_emptyScope`. -/
+/-- **8a. An empty allowed relation** (generated, proved in `CaseTyped.ConstraintCompilerProofs`:
+`constraintCompiler_emptyRelation_holds`; ledger G1.rel, given S0.* and L.encoding; the review of
+#520, item 5, "allow empty allowed sets"): a constraint whose relation lists nothing forbids every
+assignment of allowed values to its distinct coordinates, one cylinder each; a system that holds it
+admits no value, and its guarded behaviour has no member. On a nonempty scope these are the
+cylinders that fix the scope in every way; on the empty scope it is the false constraint of
+`constraintCompiler_emptyScope`. -/
 def constraintCompiler_emptyRelation : Prop :=
   ∀ (S : RecordShape) (cs : List LocalConstraint) (c : LocalConstraint),
     (∀ c ∈ cs, c.WellScoped S) → c ∈ cs → c.allowed = [] →
@@ -674,9 +682,10 @@ def constraintCompiler_emptyRelation : Prop :=
       ∀ (o : StableSite) (Φ : RawConstellation signature),
         ¬ guardedBehaviour S.sort o (S.guards cs) Φ
 
-/-- **8b. A field with no allowed value** (generated, stated; ledger G1.rel, given S0.* and
-L.encoding; H8-15a, l. 7: "Empty A_i is allowed (D_i=1, its sole value reserved)"): a shape with a
-field of size `0` admits no value, whatever the constraints, since that field's one value is
+/-- **8b. A field with no allowed value** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_emptyField_holds`; ledger G1.rel, given
+S0.* and L.encoding; H8-15a, l. 7: "Empty A_i is allowed (D_i=1, its sole value reserved)"): a shape
+with a field of size `0` admits no value, whatever the constraints, since that field's one value is
 reserved; and the guarded behaviour has no member, although the sort is inhabited. -/
 def constraintCompiler_emptyField : Prop :=
   ∀ (S : RecordShape) (cs : List LocalConstraint) (i : Nat), i < S.arity → S.size i = 0 →
@@ -684,8 +693,9 @@ def constraintCompiler_emptyField : Prop :=
     ∀ (o : StableSite) (Φ : RawConstellation signature),
       ¬ guardedBehaviour S.sort o (S.guards cs) Φ
 
-/-- **8c. The zero-coordinate product, unconstrained** (generated, stated; ledger G1.rel, given
-S0.* and L.encoding; H8-15a, l. 7, "empty product is unit"; the review of #513, point 5, "the
+/-- **8c. The zero-coordinate product, unconstrained** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_zeroCoordinates_holds`; ledger G1.rel,
+given S0.* and L.encoding; H8-15a, l. 7, "empty product is unit"; the review of #513, point 5, "the
 zero-field product as unit with no reserve guards"): with no constraint, the compiled family is
 empty; `⋆` is the one admitted value; and at every site `[−o(⋆)]` is a member of the guarded
 behaviour and every member is `≃_c` to it: one class. -/
@@ -697,12 +707,13 @@ def constraintCompiler_zeroCoordinates : Prop :=
     ∀ Φ, guardedBehaviour RecordShape.unit.sort o (RecordShape.unit.guards []) Φ →
       EquivC (Location.single o RecordShape.unit.sort) Φ (point o unitTerm)
 
-/-- **8d. The zero-coordinate product, with a false constraint** (generated, stated; ledger G1.rel,
-given S0.* and L.encoding; H8-15a, l. 7: "Empty scope with false constraint generates the
-all-wildcard guard"; the review of #513, point 5): the false constraint on the empty scope
-compiles to the one variable of sort `1`; and a system on the zero-coordinate product with a
-constraint that does not list the empty tuple admits nothing, and its guarded behaviour has no
-member, although `1` is inhabited. -/
+/-- **8d. The zero-coordinate product, with a false constraint** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_zeroCoordinates_false_holds`; ledger
+G1.rel, given S0.* and L.encoding; H8-15a, l. 7: "Empty scope with false constraint generates the
+all-wildcard guard"; the review of #513, point 5): the false constraint on the empty scope compiles
+to the one variable of sort `1`; and a system on the zero-coordinate product with a constraint that
+does not list the empty tuple admits nothing, and its guarded behaviour has no member, although `1`
+is inhabited. -/
 def constraintCompiler_zeroCoordinates_false : Prop :=
   RecordShape.unit.compile [⟨[], []⟩] = [Cylinder.wild .one] ∧
   ∀ (cs : List LocalConstraint) (c : LocalConstraint),
@@ -711,12 +722,13 @@ def constraintCompiler_zeroCoordinates_false : Prop :=
       ∀ (o : StableSite) (Φ : RawConstellation signature),
         ¬ guardedBehaviour RecordShape.unit.sort o (RecordShape.unit.guards cs) Φ
 
-/-- **8e. A constraint on the empty scope** (generated, stated; ledger G1.rel, given S0.* and
-L.encoding; H8-15a, l. 7: "Empty scope with false constraint generates the all-wildcard guard";
-the review of #520, item 5, "handle false empty-scope constraints"): at any shape, added to any
-system, a constraint on the empty scope adds no cylinder when its relation lists the empty tuple,
-and exactly the all-wildcard cylinder when it does not, *as lists*; and the all-wildcard cylinder
-is well-formed, of the shape's sort, and its values are all the values of the sort. -/
+/-- **8e. A constraint on the empty scope** (generated, proved in
+`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_emptyScope_holds`; ledger G1.rel, given
+S0.* and L.encoding; H8-15a, l. 7: "Empty scope with false constraint generates the all-wildcard
+guard"; the review of #520, item 5, "handle false empty-scope constraints"): at any shape, added to
+any system, a constraint on the empty scope adds no cylinder when its relation lists the empty
+tuple, and exactly the all-wildcard cylinder when it does not, *as lists*; and the all-wildcard
+cylinder is well-formed, of the shape's sort, and its values are all the values of the sort. -/
 def constraintCompiler_emptyScope : Prop :=
   ∀ (S : RecordShape) (cs : List LocalConstraint) (c : LocalConstraint), c.scope = [] →
     ([] ∈ c.allowed → S.compile (cs ++ [c]) = S.compile cs) ∧

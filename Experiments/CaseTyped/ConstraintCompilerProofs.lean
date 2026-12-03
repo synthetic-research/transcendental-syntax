@@ -720,4 +720,575 @@ theorem RecordShape.compile_map_alias (S : RecordShape) (cs : List LocalConstrai
       fun c => S.constraintCylinders c.alias := funext fun c => by rw [c.alias_alias]
   rw [h]
 
+/-! ## 3. The compiled family: well-formedness, reserve coverage and exact admission (H8-15a)
+
+Every compiled cylinder is a reserve cylinder or the cylinder of a forbidden assignment of an
+aliased constraint. On distinct coordinates, the cylinders of a constraint hold exactly the
+records, with allowed values, that violate it; and the reserve cylinders exactly the records with
+a reserved coordinate. So the compiled family admits exactly the satisfying values. Nothing in
+this section mentions the pole. -/
+
+namespace RecordShape
+
+/-- **The cylinders of the compiled family** (support; ledger S0.pres; H8-15a, l. 7, "(i) … (ii)"):
+a reserve cylinder, or the cylinder of a forbidden assignment of an aliased constraint. -/
+theorem mem_compile_iff (S : RecordShape) (cs : List LocalConstraint) (c : Cylinder) :
+    c ∈ S.compile cs ↔ c ∈ S.reserveCylinders ∨
+      ∃ d ∈ cs, ∃ u ∈ S.forbidden d.alias, c = S.cylinder (slotValue d.alias.scope u) := by
+  show c ∈ S.reserveCylinders ++ cs.flatMap (fun d => S.constraintCylinders d.alias) ↔ _
+  rw [List.mem_append, List.mem_flatMap]
+  refine or_congr Iff.rfl (exists_congr fun d => and_congr_right fun _ => ?_)
+  show c ∈ (S.forbidden d.alias).map (fun u => S.cylinder (slotValue d.alias.scope u)) ↔ _
+  rw [List.mem_map]
+  exact exists_congr fun u => and_congr_right fun _ => eq_comm
+
+/-- **Compiling a longer system appends the new constraints' cylinders** (support; ledger S0.pres;
+H8-15a, l. 7), as lists: the compiler reads each constraint on its own. -/
+theorem compile_append (S : RecordShape) (cs ds : List LocalConstraint) :
+    S.compile (cs ++ ds) = S.compile cs ++ ds.flatMap fun c => S.constraintCylinders c.alias := by
+  show S.reserveCylinders ++ (cs ++ ds).flatMap (fun c => S.constraintCylinders c.alias) =
+    S.reserveCylinders ++ cs.flatMap (fun c => S.constraintCylinders c.alias) ++
+      ds.flatMap fun c => S.constraintCylinders c.alias
+  rw [List.flatMap_append, List.append_assoc]
+
+end RecordShape
+
+/-- **2. Well-formedness, proved** (generated; ledger G1.rel, given S0.* and L.encoding; H8-15a,
+l. 7): `constraintCompiler_wellFormed`. A compiled cylinder is a reserve cylinder, well-formed and
+over the sort by #520 (`RecordShape.reserveCylinders_wellFormed`), or the cylinder of a partial
+record, which is well-formed and over the sort whatever the partial record
+(`RecordShape.cylinder_wellFormed`, `RecordShape.cylinder_sort`); so the guards are well-sorted
+(`wellSortedFamily_guards`). No hypothesis on the constraints, and no axiom of choice. -/
+theorem constraintCompiler_wellFormed_holds : constraintCompiler_wellFormed := fun S cs =>
+  have hwf : ∀ c ∈ S.compile cs, c.WellFormed ∧ c.sort = S.sort := fun c hc => by
+    rcases (S.mem_compile_iff cs c).mp hc with h | ⟨d, -, u, -, rfl⟩
+    · exact S.reserveCylinders_wellFormed c h
+    · exact ⟨S.cylinder_wellFormed _, S.cylinder_sort _⟩
+  ⟨hwf, wellSortedFamily_guards hwf⟩
+
+namespace RecordShape
+
+/-- **The compiled guards are a well-sorted family** (support; ledger S0.sorts; H8-15a, l. 7):
+`constraintCompiler_wellFormed`, as #520's theorems ask it. -/
+theorem wellSorted_guards (S : RecordShape) (cs : List LocalConstraint) :
+    WellSortedFamily genSignature S.sort (S.guards cs) :=
+  (constraintCompiler_wellFormed_holds S cs).2
+
+/-- **The values that the compiled guards cover are the compiled cylinders' values** (support;
+ledger S0.pres; H8-14a, l. 19): #520's `familyCovers_guards_iff`, the compiled cylinders being
+well-formed. -/
+theorem familyCovers_compiled_iff (S : RecordShape) (cs : List LocalConstraint)
+    (w : Term signature) :
+    FamilyCovers genSignature (S.guards cs) w ↔ ∃ c ∈ S.compile cs, c.Mem w :=
+  familyCovers_guards_iff (fun c hc => ((constraintCompiler_wellFormed_holds S cs).1 c hc).1) w
+
+end RecordShape
+
+/-- **3. Reserve coverage, proved** (generated; ledger G1.rel, given S0.* and L.encoding; H8-15a,
+l. 7; the review of #513, answer 1): `constraintCompiler_coversReserves`. The compiled family
+begins with the reserve cylinders, and a family that holds their guards covers the reserved values
+(#520's `coversReserves_of_reserveCylinders`). No axiom of choice. -/
+theorem constraintCompiler_coversReserves_holds : constraintCompiler_coversReserves :=
+  fun P cs =>
+    have h : ∀ c ∈ P.reserveCylinders, c ∈ (RecordShape.fields P).compile cs := fun c hc =>
+      ((RecordShape.fields P).mem_compile_iff cs c).mpr (.inl hc)
+    ⟨h, coversReserves_of_reserveCylinders fun c hc => List.mem_map.mpr ⟨c, h c hc, rfl⟩⟩
+
+namespace RecordShape
+
+/-- **On distinct coordinates, a constraint's cylinders hold exactly the records that violate it**
+(support; ledger S0.pres; #58 record 7342327667, H8-15a, l. 7: "one cylinder for each locally
+forbidden tuple …, fixing exactly J"): for a well-scoped constraint with no coordinate twice and a
+record with an allowed value at every coordinate, some cylinder of the constraint holds the
+record's value iff the constraint does not hold of the record.
+- A cylinder that holds the value fixes the scope to a forbidden assignment `u`, which the record
+  agrees with, leaf by leaf (`mem_cylinder_value_iff`), hence value by value, both being allowed
+  values (`eq_of_combLeaf_eq`); so `u` is the record's tuple (`eq_map_of_mem_tuplesBelow`, which
+  needs the coordinates distinct), and it is not listed.
+- Conversely the record's tuple is an assignment (`map_mem_tuplesBelow`), forbidden when the
+  constraint does not hold, and its cylinder holds the record's value. -/
+theorem exists_mem_constraintCylinders_value_iff (S : RecordShape) {c : LocalConstraint}
+    (hnd : c.scope.Nodup) (hsc : c.WellScoped S) {a : Nat → Nat}
+    (ha : ∀ i, i < S.arity → a i < S.size i) :
+    (∃ cyl ∈ S.constraintCylinders c, cyl.Mem (S.value a)) ↔ ¬ c.Holds a := by
+  constructor
+  · rintro ⟨cyl, hcyl, hm⟩ hholds
+    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hcyl
+    obtain ⟨hu₁, hu₂⟩ := List.mem_filter.mp hu
+    have hagree := (S.mem_cylinder_value_iff _ a).mp hm
+    have hu' : u = c.scope.map a := eq_map_of_mem_tuplesBelow hnd hu₁ fun i k hik => by
+      have hk : k < S.size i := lt_of_slotValue_of_mem_tuplesBelow hu₁ hik
+      have hi : i < S.arity := S.lt_arity_of_lt_size hk
+      exact (eq_of_combLeaf_eq hk (ha i hi) (hagree i hi k hik)).symm
+    refine of_decide_eq_true hu₂ ?_
+    rw [hu']
+    exact hholds
+  · intro hno
+    refine ⟨S.cylinder (slotValue c.scope (c.scope.map a)), List.mem_map.mpr ⟨c.scope.map a,
+      List.mem_filter.mpr ⟨map_mem_tuplesBelow fun i hi => ha i (hsc i hi), decide_eq_true hno⟩,
+      rfl⟩, ?_⟩
+    refine (S.mem_cylinder_value_iff _ a).mpr fun i _ k hik => ?_
+    have h := slotValue_map a (mem_of_slotValue_eq_some hik)
+    rw [Option.some.inj (hik.symm.trans h)]
+
+/-- **What a record's value satisfies is read on the record** (support; ledger S0.pres; H8-15a,
+l. 9): for well-scoped constraints, the value of a record satisfies the system iff the record has
+an allowed value at every coordinate and every constraint holds of it. A record with allowed
+values is determined, on the coordinates, by its value (`eq_of_value_eq`), and a well-scoped
+constraint reads the coordinates only. -/
+theorem satisfies_value_iff (S : RecordShape) {cs : List LocalConstraint}
+    (hcs : ∀ c ∈ cs, c.WellScoped S) (a : Nat → Nat) :
+    S.Satisfies cs (S.value a) ↔ (∀ i, i < S.arity → a i < S.size i) ∧ ∀ c ∈ cs, c.Holds a := by
+  constructor
+  · rintro ⟨b, hab, hb, hholds⟩
+    have heq : ∀ i, i < S.arity → a i = b i := fun i hi => S.eq_of_value_eq hab hb hi
+    refine ⟨fun i hi => by rw [heq i hi]; exact hb i hi, fun c hc => ?_⟩
+    have hmap : c.scope.map a = c.scope.map b :=
+      List.map_congr_left fun i hi => heq i (hcs c hc i hi)
+    show c.scope.map a ∈ c.allowed
+    rw [hmap]
+    exact hholds c hc
+  · rintro ⟨ha, hholds⟩
+    exact ⟨a, rfl, ha, hholds⟩
+
+end RecordShape
+
+/-- **4. Exact admission, proved** (generated; ledger G1.rel, given S0.* and L.encoding; #58 record
+7342327667, H8-15a, l. 9; the review of #513, point 7): `constraintCompiler_admitted_iff`.
+- A value of the sort is a record's value (`RecordShape.exists_value_of_isValue`), and the guards
+  cover it iff a compiled cylinder holds it (`RecordShape.familyCovers_compiled_iff`).
+- No reserve cylinder holds it iff the record has an allowed value at every coordinate
+  (`RecordShape.exists_mem_reserveCylinders_value_iff`).
+- For such a record, no cylinder of a constraint holds it iff the aliased constraint holds
+  (`RecordShape.exists_mem_constraintCylinders_value_iff`), iff the constraint as written does
+  (`LocalConstraint.alias_holds_iff`). That a constraint holds is decided, not assumed.
+- The second clause is `RecordShape.satisfies_value_iff`.
+
+About the supplied family and its instance sets only: no test, no pole, and no axiom of choice. -/
+theorem constraintCompiler_admitted_iff_holds : constraintCompiler_admitted_iff := by
+  intro S cs hcs
+  have hK : ∀ {a : Nat → Nat}, (∀ i, i < S.arity → a i < S.size i) → ∀ c ∈ cs,
+      ((∃ cyl ∈ S.constraintCylinders c.alias, cyl.Mem (S.value a)) ↔ ¬ c.Holds a) :=
+    fun ha c hc => (S.exists_mem_constraintCylinders_value_iff
+      (nodup_distinctCoordinates c.scope)
+      (fun i hi => hcs c hc i (mem_distinctCoordinates.mp hi)) ha).trans
+        (not_congr (c.alias_holds_iff _))
+  refine ⟨fun v => ⟨?_, ?_⟩, S.satisfies_value_iff hcs⟩
+  · rintro ⟨hv, hno⟩
+    obtain ⟨a, rfl⟩ := S.exists_value_of_isValue hv
+    have hno' : ¬ ∃ c ∈ S.compile cs, c.Mem (S.value a) := fun h =>
+      hno ((S.familyCovers_compiled_iff cs _).mpr h)
+    have ha : ∀ i, i < S.arity → a i < S.size i := fun i hi => Nat.lt_of_not_le fun hle => by
+      obtain ⟨c, hc, hm⟩ := (S.exists_mem_reserveCylinders_value_iff a).mpr ⟨i, hi, hle⟩
+      exact hno' ⟨c, (S.mem_compile_iff cs c).mpr (.inl hc), hm⟩
+    refine ⟨a, rfl, ha, fun c hc => ?_⟩
+    refine Decidable.byContradiction (p := c.scope.map a ∈ c.allowed) fun hn => ?_
+    obtain ⟨cyl, hcyl, hm⟩ := (hK ha c hc).mpr hn
+    exact hno' ⟨cyl, List.mem_append.mpr (.inr (List.mem_flatMap.mpr ⟨c, hc, hcyl⟩)), hm⟩
+  · rintro ⟨a, rfl, ha, hholds⟩
+    refine ⟨S.isValue_value a, fun hcov => ?_⟩
+    obtain ⟨cyl, hcyl, hm⟩ := (S.familyCovers_compiled_iff cs _).mp hcov
+    rcases List.mem_append.mp hcyl with h | h
+    · obtain ⟨i, hi, hle⟩ := (S.exists_mem_reserveCylinders_value_iff a).mp ⟨cyl, h, hm⟩
+      exact Nat.not_le_of_lt (ha i hi) hle
+    · obtain ⟨c, hc, hcyl'⟩ := List.mem_flatMap.mp h
+      exact (hK ha c hc).mp ⟨cyl, hcyl', hm⟩ (hholds c hc)
+
+/-! ## 4. The classification, through #520 (H8-15a, ll. 9 and 11)
+
+What the pole gives is #520's: `guardedBehaviour_members_iff_holds` and
+`guardedBehaviour_classification_holds`, at the compiled family, which is well-sorted and covers
+the reserved values. Exact admission then reads `GuardAdmitted` as `RecordShape.Satisfies`. At the
+zero-coordinate product #520's classification has no instance: `CombProduct` has no such shape,
+and `comb 0`, of the same sort, has its one value reserved. There the members are classified from
+#520's raw-member theorem and IC4, the sort `1` having one value. -/
+
+/-- **The classification at the unit type** (support; ledger G1.rel; #58 record 7342327667,
+H8-15a, l. 7, "empty product is unit"; l. 11): at the type `1`, every member of a well-sorted
+family's guarded behaviour is `≃_c` to the closed point of an admitted value. A member is `~E` to
+a typed point whose instances are admitted (#520's `guardedBehaviour_members_iff_holds`); a term
+of `1` has an instance (`exists_instanceSet_gen`), and only `⋆` (`eq_unitTerm_of_isValue_one`); so
+the member is `≃_c` to that point (`equivC_of_erasedEquivalent`), and the point to the closed one
+(`equivC_point_iff`). The argument of #520's classification, with "the type has one value" in
+place of rigidity; no reserved leaf is involved. -/
+theorem guardedBehaviour_classification_one {o : StableSite} {G : GuardFamily genSignature}
+    (hws : WellSortedFamily genSignature .one G) {Φ : RawConstellation signature}
+    (hΦ : guardedBehaviour .one o G Φ) :
+    ∃ v, GuardAdmitted .one G v ∧
+      EquivC (Location.single (S := genSignature) o .one) Φ (point o v) := by
+  obtain ⟨hU, Γ, t, ht, hE, hadm⟩ :=
+    ((guardedBehaviour_members_iff_holds .one o G hws).1 Φ).mp hΦ
+  obtain ⟨v, hv⟩ := exists_instanceSet_gen Γ t
+  have hvadm := hadm v hv
+  refine ⟨v, hvadm, (equivC_of_erasedEquivalent hU.1 (typed_point ht) hE).trans ?_⟩
+  refine (equivC_point_iff ht (isValue_iff_inT_none.mp hvadm.1)).mpr fun u => ?_
+  have hiff : InstanceSet genSignature Γ t u ↔ u = v :=
+    ⟨fun hu => by
+      rw [eq_unitTerm_of_isValue_one (isValue_of_instanceSet ht hu),
+        eq_unitTerm_of_isValue_one hvadm.1], fun hu => hu ▸ hv⟩
+  exact hiff.trans (instanceSet_value_iff hvadm.1).symm
+
+/-- **5. The classification, through #520, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; #58 record 7342327667, H8-15a, ll. 9 and 11): `constraintCompiler_classification`.
+The compiled guards are well-sorted (`constraintCompiler_wellFormed`), and exact admission
+(`constraintCompiler_admitted_iff`) reads #520's `GuardAdmitted` as `RecordShape.Satisfies`.
+- A satisfying value's closed point is a member: #520's `guardedBehaviour_closedPoint_iff`.
+- Every member is `≃_c` to one: at a product of right combs, #520's
+  `guardedBehaviour_classification_holds`, the family covering the reserved values
+  (`constraintCompiler_coversReserves`); at the zero-coordinate product,
+  `guardedBehaviour_classification_one`.
+- Two satisfying values' closed points are `≃_c` iff the values are equal: IC4
+  (`equivC_point_iff`).
+- The biorthogonal and the existence of a member: #520's `guardedBehaviour_members_iff_holds`.
+
+Nothing about the pole is proved here. It uses `Classical.choice`, as #520's theorems do. -/
+theorem constraintCompiler_classification_holds : constraintCompiler_classification := by
+  intro S cs hcs o
+  have hws := S.wellSorted_guards cs
+  have hadm := (constraintCompiler_admitted_iff_holds S cs hcs).1
+  have hmem := guardedBehaviour_members_iff_holds S.sort o (S.guards cs) hws
+  have h₁ : ∀ v, S.Satisfies cs v → guardedBehaviour S.sort o (S.guards cs) (point o v) :=
+    fun v hv =>
+      have h := (hadm v).mpr hv
+      (guardedBehaviour_closedPoint_iff hws h.1).mpr h.2
+  have h₃ : ∀ v v', S.Satisfies cs v → S.Satisfies cs v' →
+      (EquivC (Location.single o S.sort) (point o v) (point o v') ↔ v = v') := by
+    intro v v' hv hv'
+    have hv₁ := ((hadm v).mpr hv).1
+    have hv₂ := ((hadm v').mpr hv').1
+    refine (equivC_point_iff (isValue_iff_inT_none.mp hv₁) (isValue_iff_inT_none.mp hv₂)).trans
+      ⟨fun h => ?_, fun h u => ?_⟩
+    · exact (instanceSet_value_iff hv₂).mp ((h v).mp ((instanceSet_value_iff hv₁).mpr rfl))
+    · rw [h]
+  have h₂ : ∀ Φ, guardedBehaviour S.sort o (S.guards cs) Φ →
+      ∃ v, S.Satisfies cs v ∧ EquivC (Location.single o S.sort) Φ (point o v) := by
+    intro Φ hΦ
+    cases S with
+    | unit =>
+        obtain ⟨v, hv, hE⟩ := guardedBehaviour_classification_one hws hΦ
+        exact ⟨v, (hadm v).mp hv, hE⟩
+    | fields P =>
+        obtain ⟨v, hv, hE⟩ := (guardedBehaviour_classification_holds P o _ hws
+          (constraintCompiler_coversReserves_holds P cs).2).2.1 Φ hΦ
+        exact ⟨v, (hadm v).mp hv, hE⟩
+  refine ⟨h₁, h₂, h₃, fun Φ => ?_, ?_⟩
+  · have he : (fun (_ : SortCtx genSignature) v => GuardAdmitted S.sort (S.guards cs) v) =
+        fun _ v => S.Satisfies cs v := funext fun _ => funext fun v => propext (hadm v)
+    have h := hmem.2.1 Φ
+    rw [he] at h
+    exact h
+  · exact hmem.2.2.trans
+      ⟨fun ⟨v, hv⟩ => ⟨v, (hadm v).mp hv⟩, fun ⟨v, hv⟩ => ⟨v, (hadm v).mpr hv⟩⟩
+
+/-! ## 5. The size of the compiled family (H8-15a, l. 13)
+
+One cylinder for each field and, for each constraint, one for each forbidden assignment of its
+aliased form. The assignments of a scope are as many as the product of its fields' sizes, and the
+forbidden ones are those that the relation does not list. Nothing is deduplicated, and no
+minimality is claimed. -/
+
+section Counting
+
+/-- The pieces of a `flatMap` all of one length. -/
+private theorem length_flatMap_const {α β : Type} (f : α → List β) (m : Nat) :
+    ∀ l : List α, (∀ x ∈ l, (f x).length = m) → (l.flatMap f).length = l.length * m
+  | [], _ => (Nat.zero_mul m).symm
+  | x :: l, h => by
+      rw [List.flatMap_cons, List.length_append, h x List.mem_cons_self,
+        length_flatMap_const f m l fun y hy => h y (List.mem_cons_of_mem _ hy), List.length_cons,
+        Nat.succ_mul, Nat.add_comm]
+
+/-- A decidable property splits a list in two. -/
+private theorem length_filter_not_add {α : Type} (p : α → Prop) [DecidablePred p] :
+    ∀ l : List α, (l.filter fun x => decide (¬ p x)).length +
+      (l.filter fun x => decide (p x)).length = l.length
+  | [] => rfl
+  | x :: l => by
+      by_cases hx : p x
+      · rw [List.filter_cons_of_neg (p := fun x => decide (¬ p x))
+            (fun h => of_decide_eq_true h hx),
+          List.filter_cons_of_pos (p := fun x => decide (p x)) (decide_eq_true hx),
+          List.length_cons, List.length_cons, ← Nat.add_assoc, length_filter_not_add p l]
+      · rw [List.filter_cons_of_pos (p := fun x => decide (¬ p x)) (decide_eq_true hx),
+          List.filter_cons_of_neg (p := fun x => decide (p x))
+            (fun h => hx (of_decide_eq_true h)),
+          List.length_cons, List.length_cons, Nat.add_right_comm, length_filter_not_add p l]
+
+/-- Without one of its elements, a list with no repetition is one shorter. -/
+private theorem length_filter_ne_add_one {α : Type} [DecidableEq α] {x : α} :
+    ∀ {R : List α}, R.Nodup → x ∈ R → (R.filter fun y => decide (y ≠ x)).length + 1 = R.length
+  | y :: R, hR, hx => by
+      have hR' := List.nodup_cons.mp hR
+      by_cases hyx : y = x
+      · have hf : (R.filter fun z => decide (z ≠ x)) = R :=
+          List.filter_eq_self.mpr fun z hz => decide_eq_true fun (e : z = x) =>
+            hR'.1 (hyx ▸ e ▸ hz)
+        rw [List.filter_cons_of_neg (p := fun z => decide (z ≠ x))
+          (fun h => of_decide_eq_true h hyx), hf, List.length_cons]
+      · rw [List.filter_cons_of_pos (p := fun z => decide (z ≠ x)) (decide_eq_true hyx),
+          List.length_cons, List.length_cons,
+          length_filter_ne_add_one hR'.2 ((List.mem_cons.mp hx).resolve_left fun e => hyx e.symm)]
+
+/-- In a list with no repetition, the elements that a list with no repetition lists, all of them
+in the first, are as many as the second's. -/
+private theorem length_filter_mem_of_nodup {α : Type} [DecidableEq α] :
+    ∀ {L R : List α}, L.Nodup → R.Nodup → (∀ t ∈ R, t ∈ L) →
+      (L.filter fun u => decide (u ∈ R)).length = R.length
+  | [], R, _, _, hsub => by
+      rw [eq_nil_of_forall_not_mem fun t ht => List.not_mem_nil (hsub t ht)]
+      rfl
+  | x :: L, R, hL, hR, hsub => by
+      have hL' := List.nodup_cons.mp hL
+      by_cases hx : x ∈ R
+      · have hsub' : ∀ t ∈ R.filter (fun y => decide (y ≠ x)), t ∈ L := fun t ht => by
+          obtain ⟨ht₁, ht₂⟩ := List.mem_filter.mp ht
+          exact (List.mem_cons.mp (hsub t ht₁)).resolve_left (of_decide_eq_true ht₂)
+        have hcongr : (L.filter fun u => decide (u ∈ R)) =
+            L.filter fun u => decide (u ∈ R.filter fun y => decide (y ≠ x)) :=
+          List.filter_congr fun u hu => by
+            have hne : u ≠ x := fun e => hL'.1 (e ▸ hu)
+            by_cases huR : u ∈ R
+            · rw [decide_eq_true huR, decide_eq_true (List.mem_filter.mpr
+                ⟨huR, decide_eq_true hne⟩)]
+            · rw [decide_eq_false huR, decide_eq_false fun h => huR (List.mem_filter.mp h).1]
+        rw [List.filter_cons_of_pos (p := fun u => decide (u ∈ R)) (decide_eq_true hx),
+          List.length_cons, hcongr,
+          length_filter_mem_of_nodup hL'.2 (List.Pairwise.filter _ hR) hsub',
+          length_filter_ne_add_one hR hx]
+      · rw [List.filter_cons_of_neg (p := fun u => decide (u ∈ R))
+          (fun h => hx (of_decide_eq_true h))]
+        exact length_filter_mem_of_nodup hL'.2 hR fun t ht =>
+          (List.mem_cons.mp (hsub t ht)).resolve_left fun e => hx (e ▸ ht)
+
+/-- Prefixing one index to the tuples of a list with no repetition gives no repetition. -/
+private theorem nodup_map_cons (k : Nat) : ∀ {L : List (List Nat)}, L.Nodup →
+    (L.map (k :: ·)).Nodup
+  | [], _ => List.nodup_nil
+  | x :: L, h => by
+      have h' := List.nodup_cons.mp h
+      refine List.nodup_cons.mpr ⟨fun hmem => ?_, nodup_map_cons k h'.2⟩
+      obtain ⟨y, hy, e⟩ := List.mem_map.mp hmem
+      exact h'.1 ((List.cons.inj e).2 ▸ hy)
+
+/-- **The number of the tuples below a list of bounds is the bounds' product** (support; ledger
+L.encoding; H8-15a, l. 13, `∏_{i∈J_q}|A_i|`). -/
+theorem length_tuplesBelow : ∀ ns : List Nat, (tuplesBelow ns).length = ns.foldr (· * ·) 1
+  | [] => rfl
+  | n :: ns => by
+      show ((List.range n).flatMap fun k => (tuplesBelow ns).map (k :: ·)).length =
+        n * ns.foldr (· * ·) 1
+      rw [length_flatMap_const _ (tuplesBelow ns).length _ fun k _ => List.length_map _,
+        List.length_range, length_tuplesBelow ns]
+
+/-- **The tuples below a list of bounds are listed once each** (support; ledger L.encoding;
+H8-15a, l. 13): distinct first indices give distinct tuples, and so do distinct tails. The
+library's lemma on `List.range` is not used. -/
+theorem nodup_tuplesBelow : ∀ ns : List Nat, (tuplesBelow ns).Nodup
+  | [] => List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩
+  | n :: ns => by
+      have hstep : ∀ m : Nat,
+          ((List.range m).flatMap fun k => (tuplesBelow ns).map (k :: ·)).Nodup := by
+        intro m
+        induction m with
+        | zero => exact List.nodup_nil
+        | succ m ih =>
+            rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
+            refine List.nodup_append.mpr ⟨ih, nodup_map_cons m (nodup_tuplesBelow ns), ?_⟩
+            intro u hu w hw e
+            obtain ⟨k, hk, hu'⟩ := List.mem_flatMap.mp hu
+            obtain ⟨u', -, rfl⟩ := List.mem_map.mp hu'
+            obtain ⟨w', -, rfl⟩ := List.mem_map.mp hw
+            have hkm : k < m := List.mem_range.mp hk
+            rw [(List.cons.inj e).1] at hkm
+            exact Nat.lt_irrefl m hkm
+      exact hstep n
+
+end Counting
+
+/-- **6a. The size of the compiled family, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; #58 record 7342327667, H8-15a, l. 13): `constraintCompiler_size`. The reserve
+cylinders are as many as the fields (`RecordShape.reserveCylinders_length`), and each constraint
+gives one cylinder for each forbidden assignment of its aliased form; a list is split by a
+decidable property, and the assignments of a scope are as many as the product of its fields'
+sizes (`length_tuplesBelow`). No minimality is claimed, and no axiom of choice is used. -/
+theorem constraintCompiler_size_holds : constraintCompiler_size := fun S cs =>
+  ⟨by
+    show (S.reserveCylinders ++ cs.flatMap fun c => S.constraintCylinders c.alias).length = _
+    have h : (cs.map fun c => (S.constraintCylinders c.alias).length) =
+        cs.map fun c => (S.forbidden c.alias).length :=
+      List.map_congr_left fun c _ => List.length_map _
+    rw [List.length_append, S.reserveCylinders_length, List.length_flatMap, h], fun c => by
+    show ((S.assignments c.scope).filter fun u => decide (u ∉ c.allowed)).length + _ = _
+    rw [length_filter_not_add (fun u => u ∈ c.allowed)]
+    exact length_tuplesBelow _⟩
+
+/-- **6b. The size, for a relation listed without repetition, proved** (generated; ledger G1.rel,
+given S0.* and L.encoding; H8-15a, l. 13, `∏_{i∈J_q}|A_i| − |R_q|`):
+`constraintCompiler_size_listed`. The assignments of a scope are listed once each
+(`nodup_tuplesBelow`), so those that a list without repetition names, all of them assignments,
+are as many as the list is long. No axiom of choice. -/
+theorem constraintCompiler_size_listed_holds : constraintCompiler_size_listed :=
+  fun S c hnd hsub => by
+    have h := (constraintCompiler_size_holds S []).2 c
+    have hcount := length_filter_mem_of_nodup (L := S.assignments c.scope)
+      (nodup_tuplesBelow _) hnd hsub
+    rw [← hcount]
+    refine Eq.trans ?_ h
+    exact congrArg (fun n => (S.forbidden c).length + n)
+      (congrArg List.length (List.filter_congr fun _ _ => decide_eq_decide.mpr Iff.rfl))
+
+/-! ## 6. Aliasing (H8-15a, l. 13) -/
+
+/-- **7. Aliasing, proved** (generated; ledger G1.rel, given S0.* and L.encoding; #58 record
+7342327667, H8-15a, l. 13): `constraintCompiler_aliasing`. The aliased scope is the distinct
+coordinates (`nodup_distinctCoordinates`, `mem_distinctCoordinates`,
+`distinctCoordinates_of_nodup`); the aliased constraint holds of the same records
+(`LocalConstraint.alias_holds_iff`) and is its own aliased form (`LocalConstraint.alias_alias`);
+so compiling the aliased constraints is compiling the constraints, as lists
+(`RecordShape.compile_map_alias`). No axiom of choice. -/
+theorem constraintCompiler_aliasing_holds : constraintCompiler_aliasing := fun c =>
+  ⟨nodup_distinctCoordinates c.scope, fun _ => mem_distinctCoordinates,
+    distinctCoordinates_of_nodup, c.alias_holds_iff, c.alias_alias,
+    fun S cs => (S.compile_map_alias cs).symm⟩
+
+/-! ## 7. The edge cases -/
+
+/-- **The cylinders of a constraint on the empty scope** (support; ledger S0.pres; #58 record
+7342327667, H8-15a, l. 7: "Empty scope with false constraint generates the all-wildcard guard"):
+none when its relation lists the empty tuple, and the all-wildcard cylinder alone when it does
+not. The empty scope has one assignment, the empty one, whose partial record is defined nowhere
+(`RecordShape.cylinder_eq_wildCylinder`). -/
+theorem RecordShape.constraintCylinders_of_scope_nil (S : RecordShape) {c : LocalConstraint}
+    (hs : c.scope = []) :
+    S.constraintCylinders c = if [] ∈ c.allowed then [] else [S.wildCylinder] := by
+  show ((S.assignments c.scope).filter fun u => decide (u ∉ c.allowed)).map
+    (fun u => S.cylinder (slotValue c.scope u)) = _
+  rw [hs]
+  show (([[]] : List (List Nat)).filter fun u => decide (u ∉ c.allowed)).map
+    (fun u => S.cylinder (slotValue [] u)) = _
+  by_cases h : [] ∈ c.allowed
+  · rw [ite_eq_left h, List.filter_cons_of_neg (p := fun u => decide (u ∉ c.allowed))
+      (fun hd => of_decide_eq_true hd h)]
+    rfl
+  · rw [ite_eq_right h, List.filter_cons_of_pos (p := fun u => decide (u ∉ c.allowed))
+      (decide_eq_true h)]
+    show [S.cylinder (slotValue [] [])] = [S.wildCylinder]
+    rw [S.cylinder_eq_wildCylinder (σ := slotValue [] []) fun _ _ => rfl]
+
+/-- **8a. An empty allowed relation, proved** (generated; ledger G1.rel, given S0.* and L.encoding;
+the review of #520, item 5): `constraintCompiler_emptyRelation`. The aliased relation is empty
+too, so every assignment is forbidden; no record satisfies the system, so nothing is admitted
+(`constraintCompiler_admitted_iff`) and the behaviour has no member
+(`constraintCompiler_classification`, its existence clause, which is #520's). -/
+theorem constraintCompiler_emptyRelation_holds : constraintCompiler_emptyRelation := by
+  intro S cs c hcs hc hempty
+  have hnone : ∀ v, ¬ S.Satisfies cs v := fun v ⟨a, _, _, hholds⟩ => by
+    have h : c.scope.map a ∈ c.allowed := hholds c hc
+    rw [hempty] at h
+    exact List.not_mem_nil h
+  refine ⟨?_, fun v hv => hnone v (((constraintCompiler_admitted_iff_holds S cs hcs).1 v).mp hv),
+    fun o Φ hΦ => ?_⟩
+  · have halias : c.alias.allowed = [] := by
+      show ((c.allowed.filter fun t =>
+        decide (c.scope.map (slotValue c.scope t) = t.map some)).map fun t =>
+          (distinctCoordinates c.scope).map fun i => (slotValue c.scope t i).getD 0) = []
+      rw [hempty]
+      rfl
+    show (S.assignments c.alias.scope).filter (fun u => decide (u ∉ c.alias.allowed)) = _
+    rw [halias]
+    exact List.filter_eq_self.mpr fun u _ => decide_eq_true List.not_mem_nil
+  · obtain ⟨v, hv⟩ :=
+      ((constraintCompiler_classification_holds S cs hcs o).2.2.2.2).mp ⟨Φ, hΦ⟩
+    exact hnone v hv
+
+/-- **8b. A field with no allowed value, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; H8-15a, l. 7): `constraintCompiler_emptyField`. Every record's index at that field is
+at or beyond its size, `0`, so the field's reserve cylinder holds every value
+(`RecordShape.exists_mem_reserveCylinders_value_iff`): nothing is admitted, whatever the
+constraints, and by #520's existence clause (`guardedBehaviour_members_iff_holds`) the behaviour
+has no member. -/
+theorem constraintCompiler_emptyField_holds : constraintCompiler_emptyField := by
+  intro S cs i hi hsize
+  have hnone : ∀ v, ¬ GuardAdmitted S.sort (S.guards cs) v := by
+    rintro v ⟨hv, hno⟩
+    obtain ⟨a, rfl⟩ := S.exists_value_of_isValue hv
+    obtain ⟨c, hc, hm⟩ := (S.exists_mem_reserveCylinders_value_iff a).mpr
+      ⟨i, hi, by rw [hsize]; exact Nat.zero_le _⟩
+    exact hno ((S.familyCovers_compiled_iff cs _).mpr
+      ⟨c, (S.mem_compile_iff cs c).mpr (.inl hc), hm⟩)
+  refine ⟨hnone, fun o Φ hΦ => ?_⟩
+  obtain ⟨v, hv⟩ := ((guardedBehaviour_members_iff_holds S.sort o (S.guards cs)
+    (S.wellSorted_guards cs)).2.2).mp ⟨Φ, hΦ⟩
+  exact hnone v hv
+
+/-- **8c. The zero-coordinate product, unconstrained, proved** (generated; ledger G1.rel, given
+S0.* and L.encoding; H8-15a, l. 7; the review of #513, point 5):
+`constraintCompiler_zeroCoordinates`. The compiled family is empty by computation; the one record
+value is `⋆`, which satisfies the empty system; and the one class is
+`constraintCompiler_classification` at the zero-coordinate product. -/
+theorem constraintCompiler_zeroCoordinates_holds : constraintCompiler_zeroCoordinates := by
+  have hcs : ∀ c ∈ ([] : List LocalConstraint), c.WellScoped RecordShape.unit :=
+    fun c hc => absurd hc List.not_mem_nil
+  have hsat : ∀ v, RecordShape.unit.Satisfies [] v ↔ v = unitTerm := fun v =>
+    ⟨fun ⟨_, hv, _, _⟩ => hv, fun hv => ⟨fun _ => 0, hv,
+      fun i hi => absurd hi (Nat.not_lt_zero i), fun c hc => absurd hc List.not_mem_nil⟩⟩
+  have hadm := (constraintCompiler_admitted_iff_holds RecordShape.unit [] hcs).1
+  refine ⟨rfl, fun v => (hadm v).trans (hsat v), fun o => ?_⟩
+  obtain ⟨h₁, h₂, -⟩ := constraintCompiler_classification_holds RecordShape.unit [] hcs o
+  refine ⟨h₁ unitTerm ((hsat _).mpr rfl), fun Φ hΦ => ?_⟩
+  obtain ⟨v, hv, hE⟩ := h₂ Φ hΦ
+  rw [(hsat v).mp hv] at hE
+  exact hE
+
+/-- **8d. The zero-coordinate product, with a false constraint, proved** (generated; ledger
+G1.rel, given S0.* and L.encoding; H8-15a, l. 7; the review of #513, point 5):
+`constraintCompiler_zeroCoordinates_false`. The false constraint's family is the one variable of
+sort `1`, by computation. A well-scoped constraint on the zero-coordinate product has the empty
+scope, so it holds of a record iff it lists the empty tuple; one that does not is satisfied by
+nothing. -/
+theorem constraintCompiler_zeroCoordinates_false_holds :
+    constraintCompiler_zeroCoordinates_false := by
+  refine ⟨rfl, fun cs c hcs hc hfalse => ?_⟩
+  have hnone : ∀ v, ¬ RecordShape.unit.Satisfies cs v := fun v ⟨a, _, _, hholds⟩ => by
+    have hscope : c.scope = [] :=
+      eq_nil_of_forall_not_mem fun i hi => Nat.not_lt_zero i (hcs c hc i hi)
+    have h : c.scope.map a ∈ c.allowed := hholds c hc
+    rw [hscope] at h
+    exact hfalse h
+  refine ⟨fun v hv => hnone v (((constraintCompiler_admitted_iff_holds _ cs hcs).1 v).mp hv),
+    fun o Φ hΦ => ?_⟩
+  obtain ⟨v, hv⟩ := ((constraintCompiler_classification_holds _ cs hcs o).2.2.2.2).mp ⟨Φ, hΦ⟩
+  exact hnone v hv
+
+/-- **8e. A constraint on the empty scope, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; H8-15a, l. 7; the review of #520, item 5): `constraintCompiler_emptyScope`. The
+aliased constraint is on the empty scope too, and lists the empty tuple iff the constraint does
+(`LocalConstraint.alias_holds_iff`); its cylinders are none or the all-wildcard cylinder
+(`RecordShape.constraintCylinders_of_scope_nil`), appended to the family
+(`RecordShape.compile_append`). The all-wildcard cylinder's values are the values of the sort
+(`RecordShape.mem_wildCylinder_iff`). No axiom of choice. -/
+theorem constraintCompiler_emptyScope_holds : constraintCompiler_emptyScope := by
+  intro S cs c hscope
+  have hs : c.alias.scope = [] := by
+    show distinctCoordinates c.scope = []
+    rw [hscope]
+    rfl
+  have hmem : [] ∈ c.alias.allowed ↔ [] ∈ c.allowed := by
+    have h₁ : c.alias.Holds (fun _ => 0) ↔ [] ∈ c.alias.allowed := by
+      show c.alias.scope.map _ ∈ _ ↔ _
+      rw [hs]
+      exact Iff.rfl
+    have h₂ : c.Holds (fun _ => 0) ↔ [] ∈ c.allowed := by
+      show c.scope.map _ ∈ _ ↔ _
+      rw [hscope]
+      exact Iff.rfl
+    exact h₁.symm.trans ((c.alias_holds_iff _).trans h₂)
+  have hcyl := S.constraintCylinders_of_scope_nil hs
+  refine ⟨fun h => ?_, fun h => ?_, S.wildCylinder_wellFormed, S.wildCylinder_sort,
+    fun v => S.mem_wildCylinder_iff⟩
+  · rw [S.compile_append, List.flatMap_cons, List.flatMap_nil, List.append_nil, hcyl,
+      ite_eq_left (hmem.mpr h), List.append_nil]
+  · rw [S.compile_append, List.flatMap_cons, List.flatMap_nil, List.append_nil, hcyl,
+      ite_eq_right fun h' => h (hmem.mp h')]
+
 end TranscendentalSyntax.MLL.CaseTyped
