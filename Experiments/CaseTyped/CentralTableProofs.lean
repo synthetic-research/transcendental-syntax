@@ -45,9 +45,8 @@ since. No Gate 0 definition, base target, existing statement or checker changes,
    (`map_form_readings`); at well-formed tables, each family's instance at a well-typed index
    reads well-typed unknowns (`WellFormed.cocycle_wellTyped` and its six companions), so every
    reading does (`WellFormed.readings_wellTyped`). *(V2)* `centralTables_noSilentZero_holds`.
-5. *Support for the calibration: the tables' modulus.* The two tests, the generated forms and
-   the coordinates do not read it (`validate_modulus`, `validateStrict_modulus`,
-   `forms_modulus`, `coordinates_modulus`).
+5. *Support for the calibration: the tables' modulus.* The two tests and the generated forms do
+   not read it (`validate_modulus`, `validateStrict_modulus`, `forms_modulus`).
 6. *Support for the calibration: the affine device at the moduli `1` and `0`, and a constant on
    the empty scope.* At `m = 1` every congruence holds, every form is the zero form and every
    constraint is the true one on the empty scope (`eqMod_one`, `reduceTerms_one`, `normal_one`,
@@ -104,8 +103,9 @@ declaration uses at most `propext` and `Quot.sound`: the three `_holds` theorems
 
 **Ledger** (plan §4). Scope: base. Generated here: the three `_holds` theorems, each with its
 statement's row, which is now proved (G1.rel, given L.encoding). Support, proved: the lemmas on
-the tests, the lookups, the kinds of unknown, the readings and the moduli (L.encoding), and
-`no_member_modulus_zero` (G1.rel, given S0.* and L.encoding). Supplied here: nothing.
+the tests, the lookups, the kinds of unknown, the readings and the moduli (L.encoding),
+`size_modulus_zero` (S0.sorts) and `no_member_modulus_zero` (G1.rel, given S0.* and L.encoding).
+Supplied here: nothing.
 
 **Imports.** `CaseTyped.CentralTables`, for the statements and the supplied definitions;
 `CaseTyped.CentralLawProofs`, for #540's lemmas on the index lists, the coordinates and the
@@ -836,10 +836,6 @@ theorem validateStrict_modulus (T : Tables) (m : Nat) :
 generators write integer coefficients, and the modulus enters with the constraints only. -/
 theorem forms_modulus (T : Tables) (m : Nat) : Tables.forms { T with modulus := m } = T.forms :=
   rfl
-
-/-- **The coordinates do not read the modulus** (support; ledger L.encoding). -/
-theorem coordinates_modulus (T : Tables) (m : Nat) :
-    Tables.coordinates { T with modulus := m } = T.coordinates := rfl
 
 /-! ## 6. Support for the calibration: the affine device at the moduli `1` and `0`
 

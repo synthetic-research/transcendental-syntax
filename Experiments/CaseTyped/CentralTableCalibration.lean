@@ -63,11 +63,23 @@ number first it is also marked [hand].
   are one solved form over the integers, read in `Z/m`, by certificates checked at the modulus
   `0`; and the tables `torsion m`, whose laws are `2z = 0` in `Z/m` at every modulus
   (`torsion_laws_iff`).
+- *What the example does not exercise* (`fixtureIndiscreteLimits`, stated here): the sign of the
+  difference of the two `c` of the naturality law, and the order of the arguments of a composite
+  of 1-cells and of a horizontal composite.
 
 **Findings.**
-- *(F3) holds at every row.* The sixteen horizontal rows and the eight naturality rows were
-  written by hand before any evaluation, and agreed with the generators at the first comparison.
-  So the regression finds nothing against #540's reading of the note.
+- *(F3) holds at every row.* The hand forms of the sixteen horizontal rows and of the eight
+  naturality rows were derived before any evaluation, and the lists of unknowns were then written
+  by hand from the same derivation; both agreed with the generators at their first comparison,
+  and no row was changed. So the regression finds nothing against #540's reading of the note.
+- *The example has two blind spots* (`fixtureIndiscreteLimits_holds`). At the four naturality
+  rows whose arrow is no identity, the two `c` of the equation are one unknown, a pair groupoid
+  on two points having one arrow between two points: the example checks that they cancel, and
+  cannot tell the sign of their difference. #540's fixture 2 reads that difference, at
+  2-automorphisms (`CentralLaws.fixtureTwoIncidence`). And `C2` is abelian: at every table of the
+  two calibrations the composite of two 1-cells and the horizontal composite of two 2-cells do
+  not depend on the order of their arguments, so no fixture exercises that order. A base that
+  is not abelian would be a further regression.
 - *The example's solved form has only the pivots `1` and `−1`.* It is the same at every modulus
   (`fixtureIndiscreteEveryModulus_holds`): no coefficient is divided by. This is a fact about
   this example; `torsion 4` shows that it is not general, a pivot `2` in `Z/4` giving 2 solutions
@@ -98,6 +110,8 @@ constraint generates the all-wildcard guard." #540's calibration, for `CentralLa
   the 27 admitted values of the example, or the 2 of `torsion 4`, count anything but the records
   of which the seven supplied laws hold. The readings in brackets marked [hand] are no theorems.
 - Anything of H8-15c, and nothing about dependent or higher types, identity types or univalence.
+- That the example exercises every convention of the generators: `fixtureIndiscreteLimits` says
+  what it does not.
 - A count of the example's admitted values at a modulus other than `3`:
   `fixtureIndiscreteEveryModulus` gives the solved form at every modulus, not a list of values.
 - That `Z/m` is a field, or a rank or nullity argument: the two solved forms here are read by
@@ -888,6 +902,42 @@ theorem fixtureIndiscreteEveryModulus_holds : fixtureIndiscreteEveryModulus := f
     ⟨zeroAt_of_spanCheck_zero indiscrete_integer_solved_of_forms,
       zeroAt_of_spanCheck_zero indiscrete_integer_forms_of_solved⟩
     (solvedForms_zeroAt_iff m indiscreteIntegerSolution a))
+
+/-! ## 8. What the example does not exercise -/
+
+/-- **What the example does not exercise** (calibration; ledger G1.rel, given S0.* and
+L.encoding; the review of #540, item 8 (a)), stated here: *equalities of unknowns and of cells*,
+each to be computed by the kernel. The regression of (F3) is of the roles of `u`, `u′`, `w` and
+`w′`; these are its limits.
+- *The two `c` of the naturality law.* At each of the four rows of `indiscreteNaturality` whose
+  arrow is no identity, the unknowns `c(α_b, A_u h)` and `c(A_u′ h, α_a)` are one unknown: in the
+  pair groupoid on two points an arrow `h : a → b` between different points is the component
+  `α_a`. So the example checks that the two cancel, and not the sign of their difference. That
+  difference is read at #540's fixture 2, whose naturality instance at `(θ, h)` is
+  `c(h, θ) − c(θ, h)` (`CentralLaws.fixtureTwoIncidence`), with `u = u′`.
+- *The order of two compositions.* At each of the five tables of the two calibrations, #540's
+  two fixtures, its tables at two objects, the example and `torsion 4`, the composite of two
+  1-cells and the horizontal composite of two 2-cells are the same in both orders, at all the
+  declared cells: their 1-cells are `C2`, one cell or identities. So no fixture exercises the
+  order of the arguments of `wu` or of `η * θ`.
+
+The order of the vertical composite and that of the composite of two arrows are exercised: the
+example's two tables are not symmetric. -/
+def fixtureIndiscreteLimits : Prop :=
+  (∀ p ∈ indiscreteNaturality, (indiscrete 3).isIdent p.1.2 = false →
+    p.2.1.getD 4 (.c 0 0) = p.2.1.getD 5 (.c 0 0)) ∧
+  (indiscreteNaturality.filter fun p => !(indiscrete 3).isIdent p.1.2).length = 4 ∧
+  (∀ T ∈ [fixtureOne, fixtureTwo, twoObjects, indiscrete 3, torsion 4],
+    (∀ w, w < T.cells1 → ∀ u, u < T.cells1 → T.comp1 w u = T.comp1 u w) ∧
+    (∀ η, η < T.cells2 → ∀ θ, θ < T.cells2 → T.hcomp η θ = T.hcomp θ η)) ∧
+  (indiscrete 3).vcomp 2 1 ≠ (indiscrete 3).vcomp 1 2 ∧
+  (indiscrete 3).comp 2 1 ≠ (indiscrete 3).comp 1 2
+
+/-- **What the example does not exercise, proved** (calibration; ledger G1.rel, given S0.* and
+L.encoding): `fixtureIndiscreteLimits`, computed by the kernel. No axiom of choice. -/
+theorem fixtureIndiscreteLimits_holds : fixtureIndiscreteLimits := by
+  unfold fixtureIndiscreteLimits
+  decide +kernel
 
 end CentralTables
 

@@ -6523,7 +6523,6 @@ CaseTyped.CentralTables.composable2_iff	Experiments.CaseTyped.CentralTableProofs
 CaseTyped.CentralTables.composable_iff	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.constraint_of_terms_nil	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.constraint_one	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
-CaseTyped.CentralTables.coordinates_modulus	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.entry2_lt	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.entry_lt	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.eqMod_modulus_zero	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
@@ -6582,6 +6581,8 @@ CaseTyped.CentralTables.fixtureIndiscreteCounts_holds	Experiments.CaseTyped.Cent
 CaseTyped.CentralTables.fixtureIndiscreteEveryModulus	Experiments.CaseTyped.CentralTableCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,6170157907	proved
 CaseTyped.CentralTables.fixtureIndiscreteEveryModulus_holds	Experiments.CaseTyped.CentralTableCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,6170157907	proved
 CaseTyped.CentralTables.fixtureIndiscreteHorizontal_holds	Experiments.CaseTyped.CentralTableCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,6170157907	proved
+CaseTyped.CentralTables.fixtureIndiscreteLimits	Experiments.CaseTyped.CentralTableCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,6170157907	proved
+CaseTyped.CentralTables.fixtureIndiscreteLimits_holds	Experiments.CaseTyped.CentralTableCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,6170157907	proved
 CaseTyped.CentralTables.fixtureIndiscreteModulusTwo	Experiments.CaseTyped.CentralTableCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,6170157907	proved
 CaseTyped.CentralTables.fixtureIndiscreteModulusTwo_holds	Experiments.CaseTyped.CentralTableCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,6170157907	proved
 CaseTyped.CentralTables.fixtureIndiscreteNaturality_holds	Experiments.CaseTyped.CentralTableCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,6170157907	proved

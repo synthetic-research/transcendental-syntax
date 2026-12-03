@@ -10,11 +10,11 @@ that the review of #540 sets next (review 6170157907, item 8 (a), with its item 
 of H8-15b's central laws at tables with 2-cells between different 1-cells and an action that is
 not trivial, and a validated interface for the supplied tables. It is specified as
 `CaseTyped.CentralLaws` was: every target and every fixture is a `def … : Prop`, stated here
-before any proof. The targets are to be proved in `CaseTyped.CentralTableProofs`, and the
-fixtures in `CaseTyped.CentralTableCalibration`, each by its `_holds` theorem. Nothing is proved
-in this module, and no existing module or statement changes: the theorems of
-`CaseTyped.CentralLaws` about any tables stay as they are, and usable. The interface adds a
-guarantee and replaces nothing.
+before any proof, and since **proved**, each by its `_holds` theorem: the targets in
+`CaseTyped.CentralTableProofs`, and the fixtures in `CaseTyped.CentralTableCalibration`. None was
+found false. Nothing is proved in this module, and no existing module or statement changes: the
+theorems of `CaseTyped.CentralLaws` about any tables stay as they are, and usable. The interface
+adds a guarantee and replaces nothing.
 
 **Four things are kept apart.**
 - *What is supplied*: the tables, the cyclic coefficients `Z/m`, the record's coordinates, the
@@ -57,7 +57,8 @@ guarantee and replaces nothing.
   hand forms `indiscreteNaturality` and `indiscreteHorizontal`; the solved form
   `indiscreteFree` and `indiscreteSolution`; and the tables `defective`.
 
-**What it states.** Each is a `Prop`; none is proved here.
+**What it states.** Each is a `Prop`; none is proved here. All three are proved, each by its
+`_holds` theorem, in `CaseTyped.CentralTableProofs`.
 - (V1) `centralTables_validate_iff`: the validation decides well-formedness; and
   `centralTables_validateStrict_iff`: the strict test decides the strict laws.
 - (V2) `centralTables_noSilentZero`: the generated forms are the forms of the readings; an
@@ -66,7 +67,10 @@ guarantee and replaces nothing.
   the literal zero iff the normalisation makes it zero. It assumes well-formedness, and no strict
   law.
 
-**The fixtures,** each a `Prop`, to be proved in `CaseTyped.CentralTableCalibration`.
+**The fixtures,** each a `Prop`, proved in `CaseTyped.CentralTableCalibration`, which also
+states and proves fixtures of its own: the regressions for the affine device that the review's
+item 2 asks for, a count of the defective tables' reads, and the example's solved form at every
+modulus.
 - (F1) `CentralTables.fixtureIndiscreteTables`: the tables are what the example says.
 - (F2) `CentralTables.fixtureIndiscreteCounts`: the coordinates and the counts.
 - (F3) `CentralTables.fixtureIndiscreteNaturality` and
@@ -84,10 +88,11 @@ guarantee and replaces nothing.
   reads an ill-typed unknown as the literal zero.
 
 **The numbers, and their standing.** [hand] is a hand analysis; a number is [Lean] once its
-fixture's `_holds` theorem is proved. The blind reproduction (`reproduce.out`) covers a `Γ` with
-one object whose 2-cells are automorphisms, so *it has no reference for this fixture*, and no
-number here is [computed].
-- The example and its 10 coordinates are the brief's and the review's, [hand].
+fixture's `_holds` theorem is proved, and every number below now is. The blind reproduction
+(`reproduce.out`) covers a `Γ` with one object whose 2-cells are automorphisms, so *it has no
+reference for this fixture*, and no number here is [computed].
+- The example is the review's, as the brief spells it out; its 10 coordinates were the brief's,
+  [hand], and are [Lean].
 - The hand forms of (F3), and the lists of unknowns beside them, were written by hand from
   H8-15b's two equations and the example's description, [hand]. They were then compared with the
   generators by evaluating this module's definitions before the module was committed: every row
@@ -96,10 +101,10 @@ number here is [computed].
   2 and 16 have a form that is not zero; largest scope 4; 32 distinct forms; a compiled family of
   1042 cylinders: the instances by family and those that are not zero were first counted by
   hand, [hand], and all were found by evaluating this module's definitions before they were
-  stated. They are new numbers, to be [Lean].
+  stated. They are new numbers, and are [Lean].
 - The solved form of (F4), three free coordinates and 27 admitted values at `m = 3`: found by
   hand, [hand], and checked by evaluating these definitions on the `3^10` assignments before it
-  was stated.
+  was stated. Both are [Lean].
 
 **Source contract.**
 - The review of #540 (review 6170157907), item 8, l. 19: "(a) Add a regression with actual
@@ -158,6 +163,9 @@ number here is [computed].
   treated as no field, and no rank or nullity argument is used: the admitted values of (F4) are
   counted through a solved form whose every pivot is `1` or `−1`. The reading as records over the
   group `Z/m` is for `m > 0`.
+- That `WellFormed` with `StrictLaws` is the usual definition of a finite strict 2-groupoid with
+  a strict 2-functor to finite groupoids. The list is this module's reading of H8-15b's sentence,
+  [hand], and no formal definition is compared with.
 - Minimality of anything: of the validation's clauses, of the strict laws as a presentation, of
   the compiled family, or of the solved form. A normal form is no least defining equation.
 - Anything about dependent or higher types, identity types or univalence. The carriers, the laws
@@ -199,12 +207,13 @@ number here is [computed].
 computations on lists and numbers, and the statements are `Prop`s.
 
 **Ledger** (plan §4). Scope: base. Supplied here: the validation's and the strict laws' tests
-and propositions, the kinds of unknown, the readings (L.encoding). Generated here, each to be
-proved in `CaseTyped.CentralTableProofs` (lean target until then), none a target row, since in
-the base scope target rows stand only in `CaseTyped.Targets`: the three statements (G1.rel, given
+and propositions, the kinds of unknown, the readings (L.encoding). Generated here, each stated
+here and proved in `CaseTyped.CentralTableProofs` (lean proved), none a target row, since in the
+base scope target rows stand only in `CaseTyped.Targets`: the three statements (G1.rel, given
 L.encoding). Calibration: the tables `indiscrete` and `defective`, the hand forms and the solved
 form (L.encoding; lean target, as #540's fixture data), and the eight fixtures (G1.rel, given
-S0.* and L.encoding; lean target until `CaseTyped.CentralTableCalibration` proves them).
+S0.* and L.encoding, the fixtures' validity given L.encoding alone; lean proved), proved in
+`CaseTyped.CentralTableCalibration`.
 
 **Imports.** `CaseTyped.CentralLaws`, for the tables, the unknowns, the generators and #540's two
 fixtures; through it `CaseTyped.ConstraintCompilerChecked`, for `RecordShape.validate` and
@@ -581,9 +590,10 @@ def componentsStrict (T : Tables) : Bool :=
 H8-15b, l. 17: "Fix finite strict 2-groupoid Γ, strict A=Eρ:Γ→FinGpd"; the review of #540, item
 3: "then strict category/groupoid/functor laws as the intended interpretation demands"): the six
 groups, `CellsStrict`, `VerticalStrict`, `HorizontalStrict`, `FibresStrict`, `ActionStrict` and
-`ComponentsStrict`. With `WellFormed` they say that the tables present a finite strict
-2-groupoid and a strict action on finite groupoids, in this presentation, which is not claimed
-minimal. *A second predicate, apart from well-formedness, and used by no theorem of this track*:
+`ComponentsStrict`. With `WellFormed` they are this module's reading of what it is for the
+tables to present a finite strict 2-groupoid and a strict action on finite groupoids [hand]: a
+presentation that is not claimed minimal, and that is compared with no formal definition. *A
+second predicate, apart from well-formedness, and used by no theorem of this track*:
 #540's theorems are about any tables, and `centralTables_noSilentZero` assumes `WellFormed`
 alone. -/
 def StrictLaws (T : Tables) : Prop :=
@@ -734,11 +744,11 @@ end CentralTables
 
 /-! ## The statements
 
-Each is a `Prop`, stated here before any proof; `CaseTyped.CentralTableProofs` is to prove them,
-each by its `_holds` theorem. -/
+Each is a `Prop`, stated here before any proof; `CaseTyped.CentralTableProofs` proves them, each
+by its `_holds` theorem. -/
 
 /-- **(V1) The validation decides well-formedness** (generated; ledger G1.rel, given L.encoding;
-to be proved in `CaseTyped.CentralTableProofs`: `centralTables_validate_iff_holds`; the review of
+proved in `CaseTyped.CentralTableProofs`: `centralTables_validate_iff_holds`; the review of
 #540, review 6170157907, item 3: "require a separate valid-table interface"): for every tables,
 the validation is `true` iff the tables are well-formed, and so are its two halves. So
 well-formedness of supplied tables is decided by a computation on their lists, as #535's
@@ -749,8 +759,8 @@ def centralTables_validate_iff : Prop :=
     (CentralTables.incident T = true ↔ CentralTables.Incident T) ∧
     (CentralTables.validate T = true ↔ CentralTables.WellFormed T)
 
-/-- **The strict test decides the strict laws** (generated; ledger G1.rel, given L.encoding; to
-be proved in `CaseTyped.CentralTableProofs`: `centralTables_validateStrict_iff_holds`; the review
+/-- **The strict test decides the strict laws** (generated; ledger G1.rel, given L.encoding;
+proved in `CaseTyped.CentralTableProofs`: `centralTables_validateStrict_iff_holds`; the review
 of #540, item 3: "then strict category/groupoid/functor laws as the intended interpretation
 demands"): for every tables, each group's test is `true` iff the group's laws hold, and
 `validateStrict` is `true` iff all the strict laws hold. A second decision, apart from (V1): it
@@ -765,8 +775,8 @@ def centralTables_validateStrict_iff : Prop :=
     (CentralTables.componentsStrict T = true ↔ CentralTables.ComponentsStrict T) ∧
     (CentralTables.validateStrict T = true ↔ CentralTables.StrictLaws T)
 
-/-- **(V2) No silent zero at well-formed tables** (generated; ledger G1.rel, given L.encoding; to
-be proved in `CaseTyped.CentralTableProofs`: `centralTables_noSilentZero_holds`; the review of
+/-- **(V2) No silent zero at well-formed tables** (generated; ledger G1.rel, given L.encoding;
+proved in `CaseTyped.CentralTableProofs`: `centralTables_noSilentZero_holds`; the review of
 #540, item 3: "The total entry/getD 0 and read-of-absent-slot=0 convention … can silently erase a
 malformed composition/action lookup. … Do not equate absent/ill-typed unknowns with legitimately
 normalized zeros in that validated interface"): for every tables,
@@ -807,7 +817,7 @@ def centralTables_noSilentZero : Prop :=
 
 /-! ## The fixtures (calibration)
 
-The tables are data; each fixture is a `Prop`, stated here and to be proved in
+The tables are data; each fixture is a `Prop`, stated here and proved in
 `CaseTyped.CentralTableCalibration`. The blind reproduction has no reference for them. -/
 
 namespace CentralTables
@@ -851,7 +861,7 @@ def indiscrete (m : Nat) : Tables where
   components := [[0, 3], [1, 2], [2, 1], [3, 0]]
 
 /-- **(F1) The example's tables are the described ones** (calibration; ledger G1.rel, given S0.*
-and L.encoding; to be proved in `CaseTyped.CentralTableCalibration`:
+and L.encoding; proved in `CaseTyped.CentralTableCalibration`:
 `CentralTables.fixtureIndiscreteTables_holds`; the review of #540, item 8 (a)): at every modulus,
 *equalities of numbers and of lists* between the tables as written and the formulas of the
 description, entry by entry, as #540's `CentralLaws.fixtureTables`.
@@ -896,20 +906,20 @@ def fixtureIndiscreteTables : Prop :=
     (indiscrete m).components = (List.range 4).map (fun θ => (List.range 2).map fun x =>
       2 * ((x + θ / 2) % 2) + (x + θ % 2) % 2)
 
-/-- **(F2) The example, counted** (calibration; ledger G1.rel, given S0.* and L.encoding; to be
+/-- **(F2) The example, counted** (calibration; ledger G1.rel, given S0.* and L.encoding;
 proved in `CaseTyped.CentralTableCalibration`: `CentralTables.fixtureIndiscreteCounts_holds`; the
 review of #540, item 8 (a)): at `m = 3`, *equalities of lists and of numbers*, each to be
 computed by the kernel. They are new numbers, with no reference: the reproduction has no table
 with a 2-cell between different 1-cells.
 - The coordinates, in order: `c(ab, ba)`, `c(ba, ab)`; `b_s(ab)`, `b_s(ba)`; `t_(s,s)(a)`,
-  `t_(s,s)(b)`; `z_(e⇒s)(a)`, `z_(e⇒s)(b)`, `z_(s⇒e)(a)` and `z_(s⇒e)(b)`. They are 10 [hand, the
-  brief's; to be Lean].
-- The instances by family, 16, 16, 16, 16, 16, 16 and 32, in all 128 [hand; to be Lean].
+  `t_(s,s)(b)`; `z_(e⇒s)(a)`, `z_(e⇒s)(b)`, `z_(s⇒e)(a)` and `z_(s⇒e)(b)`. They are 10 [Lean;
+  by hand in the brief].
+- The instances by family, 16, 16, 16, 16, 16, 16 and 32, in all 128 [Lean; first by hand].
 - The instances whose form is not the zero form in `Z/3`, by family: 2, 2, 4, 4, 2, 2 and 16
-  [hand; to be Lean].
+  [Lean; first by hand].
 - The largest scope: 4. The distinct forms that are not zero, a form and its negative counting
   as two: 32. The size of the compiled family, with nothing deduplicated: 1042, the 10 reserve
-  cylinders and 1032 forbidden assignments. [found by evaluation; to be Lean] -/
+  cylinders and 1032 forbidden assignments. [Lean; found by evaluation] -/
 def fixtureIndiscreteCounts : Prop :=
   (indiscrete 3).coordinates =
     [.c 1 2, .c 2 1, .b 1 1, .b 1 2, .t 1 1 0, .t 1 1 1, .z 1 0, .z 1 1, .z 2 0, .z 2 1] ∧
@@ -955,7 +965,7 @@ def indiscreteNaturality : List ((Nat × Nat) × List Unknown × Form) :=
     ((2, 3), [.b 0 3, .b 1 3, .z 2 1, .z 2 1, .c 1 0, .c 3 1], ⟨[(9, -1), (9, 1)], 0⟩)]
 
 /-- **(F3) The naturality family at different 1-cells** (calibration; ledger G1.rel, given S0.*
-and L.encoding; to be proved in `CaseTyped.CentralTableCalibration`:
+and L.encoding; proved in `CaseTyped.CentralTableCalibration`:
 `CentralTables.fixtureIndiscreteNaturality_holds`; the review of #540, item 8 (a): "verify
 naturality and horizontal forms using genuinely different source/target 1-cells"; H8-15b, l. 20):
 at the example, `m = 3`,
@@ -1048,7 +1058,7 @@ def indiscreteHorizontal : List ((Nat × Nat × Nat) × List Unknown × Form) :=
       ⟨[(8, 1), (7, -1), (5, 1)], 0⟩)]
 
 /-- **(F3) The horizontal family at different 1-cells** (calibration; ledger G1.rel, given S0.*
-and L.encoding; to be proved in `CaseTyped.CentralTableCalibration`:
+and L.encoding; proved in `CaseTyped.CentralTableCalibration`:
 `CentralTables.fixtureIndiscreteHorizontal_holds`; the review of #540, item 8 (a): "verify
 naturality and horizontal forms using genuinely different source/target 1-cells, especially b_w
 and t(w',u',a)"; H8-15b, l. 24): at the example, `m = 3`,
@@ -1058,8 +1068,9 @@ and t(w',u',a)"; H8-15b, l. 24): at the example, `m = 3`,
   equality of lists of unknowns: so the roles of `u`, `u′`, `w` and `w′` are the note's, `b_w`
   and `t(w′, u′, a)` among them;
 - at each row, *the instance's form is the hand form*, an equality of normal forms in `Z/3`;
-- `b_w(α_a)` is a coordinate at eight rows, those where `w = s`, and `t(w′, u′, a)` at eight,
-  those where `w′ = u′ = s`; both are at the two rows of the identity of `s` with `e ⇒ s`;
+- `b_w(α_a)` is a coordinate at eight rows, those where `w = s` and `θ` is no identity, and
+  `t(w′, u′, a)` at six, those where `w′ = u′ = s`; both are at the two rows of the identity of
+  `s` with `e ⇒ s`;
 - every horizontal instance that is no row, sixteen of the thirty-two, is the zero form;
 - and at the instance `(s ⇒ e, s ⇒ e, a)` the slot of `z_(s⇒e)(a)`, read twice, has the
   coefficient `2`: it is in the scope at `m = 3`, and leaves it at `m = 2`.
@@ -1099,10 +1110,10 @@ def indiscreteSolution : List (Nat × Form) :=
     (4, ⟨[(2, 1), (6, 1), (8, 2)], 0⟩), (5, ⟨[(2, 1), (6, 1), (8, 2)], 0⟩),
     (7, ⟨[(2, 1), (6, 1)], 0⟩), (9, ⟨[(2, 2), (8, 1)], 0⟩)]
 
-/-- **(F4) The example, solved** (calibration; ledger G1.rel, given S0.* and L.encoding; to be
+/-- **(F4) The example, solved** (calibration; ledger G1.rel, given S0.* and L.encoding;
 proved in `CaseTyped.CentralTableCalibration`: `CentralTables.fixtureIndiscreteSolved_holds`): the
-seven laws at the example, `m = 3`, are the solved form [hand; checked by evaluating these
-definitions on the `3^10` assignments before it was stated; to be Lean], as #540's
+seven laws at the example, `m = 3`, are the solved form [Lean; found by hand, and checked by
+evaluating these definitions on the `3^10` assignments before it was stated], as #540's
 `CentralLaws.fixtureOneSolved`.
 - The solved form reads the three free coordinates only, and the free and the solved coordinates
   are the ten, each once.
@@ -1125,9 +1136,9 @@ def fixtureIndiscreteSolved : Prop :=
         a 7 = (a 2 + a 6) % 3 ∧ a 9 = (2 * a 2 + a 8) % 3)
 
 /-- **(F4) The example's admitted records** (calibration; ledger G1.rel, given S0.* and
-L.encoding; to be proved in `CaseTyped.CentralTableCalibration`:
+L.encoding; proved in `CaseTyped.CentralTableCalibration`:
 `CentralTables.fixtureIndiscreteAdmitted_holds`): the compiled family of the example at `m = 3`
-admits exactly 27 closed values [hand, `3^3`; to be Lean], listed without repetition; and at
+admits exactly 27 closed values [Lean; `3^3` by hand], listed without repetition; and at
 every site the members of the guarded behaviour are, up to `≃_c`, the closed points of those 27
 values, one class each. *Admission* in the first clause; *`≃_c`-classes* in the second, which is
 #520's classification through #530, #535 and #540, and nothing new about the pole. -/
@@ -1145,11 +1156,11 @@ def fixtureIndiscreteAdmitted : Prop :=
         (EquivC (Location.single o (indiscrete 3).shape.sort) (point o v) (point o v') ↔ v = v')
 
 /-- **(V3) The fixtures are well-formed and satisfy the strict laws** (calibration; ledger
-G1.rel, given L.encoding; to be proved in `CaseTyped.CentralTableCalibration`:
+G1.rel, given L.encoding; proved in `CaseTyped.CentralTableCalibration`:
 `CentralTables.fixturesValid_holds`; the review of #540, item 3): #540's two fixtures,
 `CentralLaws.fixtureOne` and `CentralLaws.fixtureTwo`, and the example at every modulus, by the
 kernel's evaluation of the two tests. So these three are tables of a finite strict 2-groupoid
-with a strict action on finite groupoids, in the presentation of `WellFormed` and `StrictLaws`.
+with a strict action on finite groupoids, as `WellFormed` and `StrictLaws` read those words.
 #540's tables at two objects are its calibration's; their clause is
 `CentralTables.fixtureTwoObjectsValid`, stated in `CaseTyped.CentralTableCalibration`. -/
 def fixturesValid : Prop :=
@@ -1164,7 +1175,7 @@ the action on arrows changed. The image of the arrow `ab` under `s` is written `
 def defective : Tables := { indiscrete 3 with arrowImages := [[0, 1, 2, 3], [3, 1, 1, 0]] }
 
 /-- **(V4) A defective table is rejected, and what it would erase** (calibration; ledger G1.rel,
-given S0.* and L.encoding; to be proved in `CaseTyped.CentralTableCalibration`:
+given S0.* and L.encoding; proved in `CaseTyped.CentralTableCalibration`:
 `CentralTables.fixtureDefective_holds`; the review of #540, item 3): at `defective`,
 - the tables are the example's but for one entry of the action on arrows;
 - the lists have their lengths and ranges, the incidence test fails, *the validation rejects the
