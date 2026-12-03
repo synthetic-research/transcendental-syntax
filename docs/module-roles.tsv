@@ -477,6 +477,7 @@ Experiments.CaseTyped.CoproductContextProofs	X
 Experiments.CaseTyped.CoproductContextCalibration	X
 Experiments.CaseTyped.NoInitialObject	X
 Experiments.CaseTyped.ConstantArrowsAt	X
+Experiments.CaseTyped.ArrowQuotient	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X

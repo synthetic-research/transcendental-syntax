@@ -59,6 +59,7 @@ import Experiments.CaseTyped.CoproductContextProofs
 import Experiments.CaseTyped.CoproductContextCalibration
 import Experiments.CaseTyped.NoInitialObject
 import Experiments.CaseTyped.ConstantArrowsAt
+import Experiments.CaseTyped.ArrowQuotient
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
