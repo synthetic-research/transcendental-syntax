@@ -5735,8 +5735,17 @@ CaseTyped.CoproductEta.summandPatternRestriction_holds	Experiments.CaseTyped.Cop
 CaseTyped.CoproductEta.summandWindow_jointWindow_pair	Experiments.CaseTyped.CoproductEtaProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CoproductEta.summandWindow_jointWindow_var	Experiments.CaseTyped.CoproductEtaProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CoproductEta.tagSplit_of_copair_restrictions	Experiments.CaseTyped.CoproductEtaProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.PairingContextLaws.RespectedByCopairing	Experiments.CaseTyped.PairingContextLaws	base	support	S0.interface	-	7230026267,7355264998,7357204609,6170615542	target
+CaseTyped.PairingContextLaws.RespectedBySixFormers	Experiments.CaseTyped.PairingContextLaws	base	support	S0.interface	-	7230026267,7355264998,7357204609,6170615542	target
 CaseTyped.PairingContextLaws.compositionRespectsBoth	Experiments.CaseTyped.PairingContextLaws	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6170615542	proved
+CaseTyped.PairingContextLaws.copairRestrictionsCover	Experiments.CaseTyped.PairingContextLaws	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998,7357204609,6170615542	target
+CaseTyped.PairingContextLaws.fixtureNeitherCovers	Experiments.CaseTyped.PairingContextLaws	base	calibration	G1.comp	S0.*,S1.syntax	7230026267,7355264998,7357204609,6170615542	target
+CaseTyped.PairingContextLaws.fixturePointCoverNotNecessary	Experiments.CaseTyped.PairingContextLaws	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6170615542	target
+CaseTyped.PairingContextLaws.fullDiag	Experiments.CaseTyped.PairingContextLaws	base	calibration	G1.comp	-	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.PairingContextLaws.fullDiagSplit	Experiments.CaseTyped.PairingContextLaws	base	calibration	G1.comp	-	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.PairingContextLaws.jointHittingGreatestWithCopairing	Experiments.CaseTyped.PairingContextLaws	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	target
 CaseTyped.PairingContextLaws.pairingRespectsBoth	Experiments.CaseTyped.PairingContextLaws	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6170615542	proved
+CaseTyped.PairingContextLaws.pointCoverNotNecessary	Experiments.CaseTyped.PairingContextLaws	base	calibration	G1.comp	S0.*,S1.syntax	7230026267,7355264998,7357204609,6170615542	target
 CaseTyped.PairingContextLaws.witnessJointHitting	Experiments.CaseTyped.PairingContextLaws	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7355264998,7357204609,6170615542	proved
 CaseTyped.PairingContextLaws.compositionRespectsBoth_holds	Experiments.CaseTyped.PairingContextLawProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6170615542	proved
 CaseTyped.PairingContextLaws.pairingRespectsBoth_holds	Experiments.CaseTyped.PairingContextLawProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6170615542	proved
