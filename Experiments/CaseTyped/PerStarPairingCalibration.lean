@@ -10,9 +10,10 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module holds the regressions that the review of #527,
 item 6, asks of the pairing by execution for per-star factors (`CaseTyped.ProductPairing`'s
 `pairing_keys_perStar`, `pairing_execution_perStarArrow` and `pairing_splitsWellShaped_iff`): a
-duplicated star, an ill-split result, and the pair of the product-context note (7357204609),
-separated by a context with pairing. Each fixture states existence, under `HMGU`, apart from its
-clauses about every execution, which take none. Nothing imports this module.
+duplicated star, overlapping branches with equal relations, an ill-split result, and the pair of
+the product-context note (7357204609), separated by a context with pairing. Each fixture states
+existence, under `HMGU`, apart from its clauses about every execution, which take none. Nothing
+imports this module.
 
 **What it proves.**
 - *A duplicated star* (`calPairing_duplicatedStar`): `f` is the star `[+i(inl ⋆), −o(⋆)]` twice
@@ -21,6 +22,13 @@ clauses about every execution, which take none. Nothing imports this module.
   relating `inl ⋆` to `pair(⋆, ⋆)`: the keyed correspondence has two keys with one relation. The
   pairing's splits are not well-shaped, and no bijection of its occurrences with the compatible
   pairs is characterised by relations: the conclusion of `pairing_bijection` is false there.
+- *Overlapping branches with equal relations* (`calPairing_overlappingBranches`): `f` is the two
+  stars `[+i(⋆), −o(⋆)]` and `[+i(x), −o(⋆)]` (`calOverlapRows`), `g` the first alone
+  (`calUnitRow`), at `1 → 1`. It differs from the duplicated star: `f` repeats no star, its
+  guards `⋆` and `x` not being variants, and only the two stars' relations are equal. Every
+  pairing execution has exactly two occurrences, each relating `⋆` to `pair(⋆, ⋆)`; its splits
+  are not well-shaped, and the conclusion of `pairing_bijection` is false there too. Both
+  fixtures are read through one private lemma, two keys with one relation.
 - *The pairings of the note's pair with the identity, and an ill-split result*
   (`calPairing_illSplit`): `⟨F, id⟩` has exactly two occurrences, relating each `x` to
   `pair(x, x)` and `inl ⋆` to `pair(inr ⋆, inl ⋆)`; `⟨F′, id⟩` has exactly three, relating `inl ⋆`
@@ -40,12 +48,12 @@ clauses about every execution, which take none. Nothing imports this module.
   relate some value to itself, each relating `⋆` to `⋆` only. The two cases are its instances.
 - *Tables typed row by row* (`rayTyped_row`, `perStarArrow_rowTable`, `starJointRel_row_iff`,
   `starJointRel_idRow_iff`, `starAt_rowTable`, `rowTable_single_eq_some`,
-  `pairStarRel_closedRows_iff`, `pairStarRel_closedRow_idRow_iff`, `pairStarRel_idRows_iff`): a
-  table of `CaseTyped.CutDischarge`'s `rowTable` whose rows are typed, each under its own context,
-  is a per-star arrow, with the tuples of each row's star; the operands here are such tables, with
-  open rows (`(x, x)`, `(⋆, x)`, `(pair(y, y), ⋆)`) and closed ones. And
-  `exists_unifiable_guards`: two occurrences of a per-star arrow that realise one input have
-  unifiable guards.
+  `starJointRel_constRow_iff`, `pairStarRel_closedRows_iff`, `pairStarRel_closedRow_idRow_iff`,
+  `pairStarRel_idRows_iff`): a table of `CaseTyped.CutDischarge`'s `rowTable` whose rows are
+  typed, each under its own context, is a per-star arrow, with the tuples of each row's star; the
+  operands here are such tables, with open rows (`(x, x)`, `(x, ⋆)`, `(⋆, x)`,
+  `(pair(y, y), ⋆)`) and closed ones. And `exists_unifiable_guards`: two occurrences of a
+  per-star arrow that realise one input have unifiable guards.
 
 **Source contract.**
 - The review of #527 (6164192233), item 6: "Do not generalize pairing_bijection verbatim to
@@ -73,9 +81,6 @@ clauses about every execution, which take none. Nothing imports this module.
 - A congruence of any contextual equivalence for pairing, an invariant on joint patterns, or the
   abstract model's class counts: `calDiagonalContext` is about one context.
 - A product among relational members, or any universal property outside the case-defined arrows.
-- Overlapping branches with equal relations and different stars (two stars such as `⋆ ↦ ⋆` and
-  `x ↦ ⋆` at `1 → 1`): uniqueness by relation fails there for the reason it fails for a duplicated
-  star, two keys with one relation, and no fixture of it is given.
 - The composites' literal guards: "two occurrences with one guard" is stated as two occurrences
   whose guards unify, each relating `⋆` to `⋆` only.
 - Anything about empty factors: `CaseTyped.ProductPairing`'s `not_pairingExecution_of_empty` and
@@ -98,17 +103,19 @@ clauses about every execution, which take none. Nothing imports this module.
 
 **Choice.** `Classical.choice` is used by every theorem that mentions an execution, through
 `ProdOf`, `PairingExecution`, `SelectedCompositeExecution` and the keyed correspondences:
-`calPairing_duplicatedStar`, `calDiagonalContext`, `calPairing_illSplit`,
-`exists_calDiagonalContext` and `calPairing_diagonalContext`. The tables, their typing and their
-stars' tuples, `pairStarRel_closedRows_iff`, `pairStarRel_closedRow_idRow_iff`,
-`pairStarRel_idRows_iff` and `exists_unifiable_guards` use none.
+`calPairing_duplicatedStar`, `calPairing_overlappingBranches`, `calDiagonalContext`,
+`calPairing_illSplit`, `exists_calDiagonalContext` and `calPairing_diagonalContext`. The tables,
+their typing and their stars' tuples, `pairStarRel_closedRows_iff`,
+`pairStarRel_closedRow_idRow_iff`, `pairStarRel_idRows_iff` and `exists_unifiable_guards` use
+none.
 
-**Ledger** (plan §4). Scope: base. Calibration: the seven operands and `calCtxTyping` (data) and
-the fixtures `calPairing_duplicatedStar`, `calPairing_illSplit`, `calDiagonalContext`,
-`exists_calDiagonalContext` and `calPairing_diagonalContext` (G1.comp, given S0.*, S1.syntax and
-S1.wire, with L.hMGU where existence is stated); support: the rows' lemmas (S0.universe,
-S0.sequent) and `exists_unifiable_guards` (S0.H3c). Supplied here: nothing. Generated here:
-nothing.
+**Ledger** (plan §4). Scope: base. Calibration: the nine operands and `calCtxTyping` (data), the
+five operands' `_perStarArrow` theorems (G1.comp, given S0.*), and the fixtures
+`calPairing_duplicatedStar`, `calPairing_overlappingBranches`, `calPairing_illSplit`,
+`calDiagonalContext`, `exists_calDiagonalContext` and `calPairing_diagonalContext` (G1.comp, given
+S0.*, S1.syntax and S1.wire, with L.hMGU where existence is stated); support: the rows' lemmas
+(S0.universe, S0.sequent) and `exists_unifiable_guards` (S0.H3c). Supplied here: nothing.
+Generated here: nothing.
 
 **Imports.** `CaseTyped.ProductPairing`, for the per-star pairing (`pairing_keys_perStar`,
 `pairing_execution_perStarArrow`, `pairing_exists_execution_perStar`,
@@ -289,6 +296,83 @@ private theorem exists_three_of_keys {α β : Type} {fw : α → β} (hinj : Fun
   · exact .inr (.inl (hinj (h.trans e₁.symm)))
   · exact .inr (.inr (hinj (h.trans e₂.symm)))
 
+/-! ## Two keys with one relation -/
+
+/-- Two keys with one relation, the computation that the duplicated star and the overlapping
+branches share: `f` has exactly two stars and `g` one, and both pairs have the one joint relation
+`{(c, e)}`. Then every execution of the pairing's cut has exactly two occurrences, each with that
+relation; its splits are not well-shaped; and no bijection of its occurrences with the compatible
+pairs is characterised by relations, which is the conclusion of `pairing_bijection`. -/
+private theorem pairing_twoKeys_oneRelation {A B C : CaseSort genSignature.Base}
+    {f g : RawConstellation signature} (hf : PerStarArrow (arrowTyping A B) 0 1 f)
+    (hg : PerStarArrow (arrowTyping A C) 0 1 g) {k₀ k₁ : f.Occurrence} {l₀ : g.Occurrence}
+    (hk₀₁ : k₀ ≠ k₁) (hk : ∀ k, k = k₀ ∨ k = k₁) (hlall : ∀ l, l = l₀) {c e : Term signature}
+    (hpair : ∀ (kl : f.Occurrence × g.Occurrence) (v : Nat → Term signature),
+      PairStarRel genSignature (arrowLocation (arrowTyping A B) 0 1)
+        (arrowLocation (arrowTyping A C) 0 1) (f.starAt kl.1) (g.starAt kl.2) v ↔
+      v 0 = c ∧ v 1 = e)
+    {F E : RawConstellation signature}
+    (hF : ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1) (rootSite 1)
+      f g F)
+    (hE : WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4))
+      F E) :
+    (∃ o₀ o₁ : E.Occurrence, o₀ ≠ o₁ ∧ ∀ o, o = o₀ ∨ o = o₁) ∧
+      (∀ (o : E.Occurrence) (x y : Term signature),
+        StarJointRel genSignature (arrowLocation (arrowTyping A (.prod B C)) 0 1) (rootSite 0)
+            [rootSite 1] (E.starAt o) (pairValues x y) ↔ x = c ∧ y = e) ∧
+      ¬ SplitsWellShaped (arrowLocation (arrowTyping A (.prod B C)) 0 1) E ∧
+      ¬ ∃ b : IndexBijection E.Occurrence
+          {kl : f.Occurrence × g.Occurrence //
+            ∃ v, PairStarRel genSignature (arrowLocation (arrowTyping A B) 0 1)
+              (arrowLocation (arrowTyping A C) 0 1) (f.starAt kl.1) (g.starAt kl.2) v},
+        ∀ o, (∀ v, StarJointRel genSignature (arrowLocation (arrowTyping A (.prod B C)) 0 1)
+              (rootSite 0) [rootSite 1] (E.starAt o) v ↔
+            PairStarRel genSignature (arrowLocation (arrowTyping A B) 0 1)
+              (arrowLocation (arrowTyping A C) 0 1) (f.starAt (b.forward o).1.1)
+              (g.starAt (b.forward o).1.2) v) ∧
+          ∀ kl, b.forward o = kl ↔
+            ∀ v, (StarJointRel genSignature (arrowLocation (arrowTyping A (.prod B C)) 0 1)
+                (rootSite 0) [rootSite 1] (E.starAt o) v ↔
+              PairStarRel genSignature (arrowLocation (arrowTyping A B) 0 1)
+                (arrowLocation (arrowTyping A C) 0 1) (f.starAt kl.1.1) (g.starAt kl.1.2) v) := by
+  have hfne : ∃ k, Occurs f k := ⟨k₀.val, k₀.property⟩
+  have hgne : ∃ k, Occurs g k := ⟨l₀.val, l₀.property⟩
+  obtain ⟨fw, hinj, hsurj, hrel⟩ := pairing_keys_perStar SortOracle.gen SortCode.gen
+    sortInhabited_gen rfl rfl hf hfne rfl rfl hg hgne (κ := arrowTyping A (.prod B C)) rfl rfl
+    hF hE
+  have hcompat : ∀ kl : f.Occurrence × g.Occurrence,
+      PairStarRel genSignature (arrowLocation (arrowTyping A B) 0 1)
+        (arrowLocation (arrowTyping A C) 0 1) (f.starAt kl.1) (g.starAt kl.2) (pairValues c e) :=
+    fun kl => (hpair kl _).mpr ⟨rfl, rfl⟩
+  have hsp : ¬ SplitsWellShaped (arrowLocation (arrowTyping A (.prod B C)) 0 1) E := fun hsp =>
+    hk₀₁ (congrArg Prod.fst ((pairing_splitsWellShaped_iff SortOracle.gen SortCode.gen
+      sortInhabited_gen rfl rfl hf hfne rfl rfl hg hgne (κ := arrowTyping A (.prod B C)) rfl rfl
+      hF hE).mp hsp (k₀, l₀) (k₁, l₀) _ _ (hcompat _) (hcompat _) rfl))
+  refine ⟨?_, fun o x y => ?_, hsp, ?_⟩
+  · obtain ⟨o₀, o₁, -, -, hne, hall⟩ := exists_two_of_keys hinj hsurj
+      (b₀ := ⟨(k₀, l₀), _, hcompat _⟩) (b₁ := ⟨(k₁, l₀), _, hcompat _⟩)
+      (fun h => hk₀₁ (congrArg (fun p => p.1.1) h)) fun p => by
+        rcases hk p.1.1 with h | h
+        · exact .inl (Subtype.ext (Prod.ext h (hlall _)))
+        · exact .inr (Subtype.ext (Prod.ext h (hlall _)))
+    exact ⟨o₀, o₁, hne, hall⟩
+  · rw [hrel o, hpair]
+    rfl
+  · rintro ⟨b, hb⟩
+    let p₀ : {kl : f.Occurrence × g.Occurrence //
+        ∃ v, PairStarRel genSignature (arrowLocation (arrowTyping A B) 0 1)
+          (arrowLocation (arrowTyping A C) 0 1) (f.starAt kl.1) (g.starAt kl.2) v} :=
+      ⟨(k₀, l₀), _, hcompat _⟩
+    let p₁ : {kl : f.Occurrence × g.Occurrence //
+        ∃ v, PairStarRel genSignature (arrowLocation (arrowTyping A B) 0 1)
+          (arrowLocation (arrowTyping A C) 0 1) (f.starAt kl.1) (g.starAt kl.2) v} :=
+      ⟨(k₁, l₀), _, hcompat _⟩
+    have h01 : b.forward (b.backward p₀) = p₁ :=
+      ((hb (b.backward p₀)).2 p₁).mpr fun v => by
+        rw [(hb (b.backward p₀)).1 v, hpair, hpair]
+    rw [b.rightInv] at h01
+    exact hk₀₁ (congrArg (fun p => p.1.1) h01)
+
 /-! ## A duplicated star: two keys with one relation -/
 
 /-- **The star `[+i(inl ⋆), −o(⋆)]` twice**, at `2 → 1` (calibration; ledger G1.comp; the review
@@ -415,52 +499,9 @@ theorem calPairing_duplicatedStar :
         · exact .inr (Prod.ext h (hlall _))
     refine ⟨c₀, c₁, hne, hall, fun v => ?_⟩
     rw [hrel c₀ v, hrel c₁ v, hfstar, hfstar, hgstar, hgstar]
-  · obtain ⟨fw, hinj, hsurj, hrel⟩ := pairing_keys_perStar SortOracle.gen SortCode.gen
-      sortInhabited_gen h0 h1 hf hfne h0 h1 hg hgne
-      (κ := arrowTyping Fixtures.two (.prod .one .one)) rfl rfl hF hE
-    -- the joint relation of every pair of stars
-    have hpair : ∀ (kl : calDupRows.Occurrence × calInlRow.Occurrence) (v : Nat → Term signature),
-        PairStarRel genSignature (arrowLocation (arrowTyping Fixtures.two .one) 0 1)
-          (arrowLocation (arrowTyping Fixtures.two .one) 0 1) (calDupRows.starAt kl.1)
-          (calInlRow.starAt kl.2) v ↔
-        v 0 = inlTerm unitTerm ∧ v 1 = pairTerm unitTerm unitTerm := fun kl v => by
+  · exact pairing_twoKeys_oneRelation hf hg hk₀₁ hk hlall (fun kl v => by
       rw [hfstar, hgstar, pairStarRel_closedRows_iff h0 h1 h0 h1 hl hu hl hu]
-      exact ⟨fun ⟨h, _, h'⟩ => ⟨h, h'⟩, fun ⟨h, h'⟩ => ⟨h, h, h'⟩⟩
-    have hcompat : ∀ kl : calDupRows.Occurrence × calInlRow.Occurrence,
-        PairStarRel genSignature (arrowLocation (arrowTyping Fixtures.two .one) 0 1)
-          (arrowLocation (arrowTyping Fixtures.two .one) 0 1) (calDupRows.starAt kl.1)
-          (calInlRow.starAt kl.2) (pairValues (inlTerm unitTerm) (pairTerm unitTerm unitTerm)) :=
-      fun kl => (hpair kl _).mpr ⟨rfl, rfl⟩
-    have hsp : ¬ SplitsWellShaped
-        (arrowLocation (arrowTyping Fixtures.two (.prod .one .one)) 0 1) E := fun hsp =>
-      hk₀₁ (congrArg Prod.fst ((pairing_splitsWellShaped_iff SortOracle.gen SortCode.gen
-        sortInhabited_gen h0 h1 hf hfne h0 h1 hg hgne
-        (κ := arrowTyping Fixtures.two (.prod .one .one)) rfl rfl hF hE).mp hsp (k₀, l₀) (k₁, l₀)
-        _ _ (hcompat _) (hcompat _) rfl))
-    refine ⟨?_, fun o x y => ?_, hsp, ?_⟩
-    · obtain ⟨o₀, o₁, -, -, hne, hall⟩ := exists_two_of_keys hinj hsurj
-        (b₀ := ⟨(k₀, l₀), _, hcompat _⟩) (b₁ := ⟨(k₁, l₀), _, hcompat _⟩)
-        (fun h => hk₀₁ (congrArg (fun p => p.1.1) h)) fun p => by
-          rcases hk p.1.1 with h | h
-          · exact .inl (Subtype.ext (Prod.ext h (hlall _)))
-          · exact .inr (Subtype.ext (Prod.ext h (hlall _)))
-      exact ⟨o₀, o₁, hne, hall⟩
-    · rw [hrel o, hpair]
-      rfl
-    · rintro ⟨e, he⟩
-      let p₀ : {kl : calDupRows.Occurrence × calInlRow.Occurrence //
-          ∃ v, PairStarRel genSignature (arrowLocation (arrowTyping Fixtures.two .one) 0 1)
-            (arrowLocation (arrowTyping Fixtures.two .one) 0 1) (calDupRows.starAt kl.1)
-            (calInlRow.starAt kl.2) v} := ⟨(k₀, l₀), _, hcompat _⟩
-      let p₁ : {kl : calDupRows.Occurrence × calInlRow.Occurrence //
-          ∃ v, PairStarRel genSignature (arrowLocation (arrowTyping Fixtures.two .one) 0 1)
-            (arrowLocation (arrowTyping Fixtures.two .one) 0 1) (calDupRows.starAt kl.1)
-            (calInlRow.starAt kl.2) v} := ⟨(k₁, l₀), _, hcompat _⟩
-      have h01 : e.forward (e.backward p₀) = p₁ :=
-        ((he (e.backward p₀)).2 p₁).mpr fun v => by
-          rw [(he (e.backward p₀)).1 v, hpair, hpair]
-      rw [e.rightInv] at h01
-      exact hk₀₁ (congrArg (fun p => p.1.1) h01)
+      exact ⟨fun ⟨h, _, h'⟩ => ⟨h, h'⟩, fun ⟨h, h'⟩ => ⟨h, h, h'⟩⟩) hF hE
 
 /-! ## The product-context pair: pairing reads the diagonal -/
 
@@ -1277,5 +1318,172 @@ theorem calPairing_diagonalContext :
       fun _ => not_psh_of_not_splitsWellShaped hsp⟩
 
 end Separation
+
+/-! ## Overlapping branches with equal relations: two keys with one relation, no star repeated -/
+
+section Overlap
+
+/-- **The stars `[+i(⋆), −o(⋆)]` and `[+i(x), −o(⋆)]`**, at `1 → 1` (calibration; ledger G1.comp;
+the review of #527, item 6: "duplicated or overlapping equal-relation branches"): the table of
+the rows `(⋆, ⋆)` and `(x, ⋆)`. Two different stars, whose guards overlap, each relating `⋆` to
+`⋆`. A per-star arrow, not R_c-shaped. -/
+def calOverlapRows : RawConstellation signature :=
+  rowTable [(unitTerm, unitTerm), (X, unitTerm)]
+
+/-- **The one star `[+i(⋆), −o(⋆)]`**, at `1 → 1` (calibration; ledger G1.comp): the table of the
+one row `(⋆, ⋆)`. -/
+def calUnitRow : RawConstellation signature := rowTable [(unitTerm, unitTerm)]
+
+/-- **The tuples of a constant row with a generic guard** (support; ledger S0.sequent):
+`[+i(x), −o(d)]`, for a closed value `d` of `B`, relates every value of `A` to `d`, and nothing
+else. -/
+theorem starJointRel_constRow_iff {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+    {A B : CaseSort genSignature.Base} (ha : κ a = some A) (hb : κ b = some B)
+    {d : Term signature} (hd : IsValue genSignature B d) (x y : Term signature) :
+    StarJointRel genSignature (arrowLocation κ a b) (rootSite 0) [rootSite 1] (groundStar X d)
+        (pairValues x y) ↔ IsValue genSignature A x ∧ y = d := by
+  rw [starJointRel_row_iff ha hb]
+  constructor
+  · rintro ⟨Γ, σ, hc, -, hσ, rfl, rfl⟩
+    exact ⟨isValue_subst_of_closedSorted hσ hc,
+      LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hd) σ⟩
+  · rintro ⟨hx, rfl⟩
+    exact ⟨xCtx A, fun _ => x, inT_X (sortInhabited_gen A),
+      InTWith.mono (fun _ _ h => h.elim) hd, closedSorted_xCtx hx, rfl,
+      LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hd) _⟩
+
+/-- **Overlapping branches with equal relations: two keys with one relation, and no star is
+repeated** (calibration; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of
+#527, item 6: "relation-based uniqueness is FALSE for duplicated or overlapping equal-relation
+branches"), with `f = [+i(⋆), −o(⋆)] ⊎ [+i(x), −o(⋆)]` and `g = [+i(⋆), −o(⋆)]`, at `1 → 1`.
+It differs from the duplicated star in that `f` repeats no star: its guards are `⋆` and `x`,
+which are not variants, and only the two stars' relations are equal.
+- *The factors*: both are per-star arrows; `f` is not R_c-shaped, its guards `⋆` and `x`
+  unifying.
+- *Existence*, with principal unifiers: an `f × g` and a pairing execution
+  (`pairing_exists_execution_perStar`).
+- *Every pairing execution*, for every `f × g`, has exactly two occurrences, each relating `⋆` to
+  `pair(⋆, ⋆)` and nothing else: two keys, both compatible, with one joint relation
+  (`pairing_keys_perStar`). Its splits are not well-shaped, and no bijection of its occurrences
+  with the compatible pairs is characterised by relations: the conclusion of `pairing_bijection`
+  is false here too.
+No `HMGU` but for existence. -/
+theorem calPairing_overlappingBranches :
+    (PerStarArrow (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1 calOverlapRows ∧
+        ¬ RcShaped (arrowTyping (.one : CaseSort genSignature.Base) .one) (arrowPlacement 0 1)
+          calOverlapRows ∧
+        calOverlapRows.rayRef 0 0 = some (LocalisedStellar.siteRay true (rootSite 0) unitTerm) ∧
+        calOverlapRows.rayRef 1 0 = some (LocalisedStellar.siteRay true (rootSite 0) X) ∧
+        PerStarArrow (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1 calUnitRow) ∧
+      (HMGU → (∃ F, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1)
+          (rootSite 1) calOverlapRows calUnitRow F) ∧
+        ∃ P, PairingExecution 0 calOverlapRows calUnitRow P) ∧
+      ∀ F E, ProdOf (.negAtom 0) (rootSite 5) (6, []) (0, []) (rootSite 1) (rootSite 1)
+          (rootSite 1) calOverlapRows calUnitRow F →
+        WiredCutExecution (.negAtom 0) (4, []) (5, []) (diagStar (rootSite 0) (rootSite 4)) F E →
+        (∃ o₀ o₁ : E.Occurrence, o₀ ≠ o₁ ∧ ∀ o, o = o₀ ∨ o = o₁) ∧
+          (∀ (o : E.Occurrence) (x y : Term signature),
+            StarJointRel genSignature
+                (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) (.prod .one .one))
+                  0 1) (rootSite 0) [rootSite 1] (E.starAt o) (pairValues x y) ↔
+              x = unitTerm ∧ y = pairTerm unitTerm unitTerm) ∧
+          ¬ SplitsWellShaped
+            (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) (.prod .one .one))
+              0 1) E ∧
+          ¬ ∃ e : IndexBijection E.Occurrence
+              {kl : calOverlapRows.Occurrence × calUnitRow.Occurrence //
+                ∃ v, PairStarRel genSignature
+                  (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1)
+                  (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1)
+                  (calOverlapRows.starAt kl.1) (calUnitRow.starAt kl.2) v},
+            ∀ o, (∀ v, StarJointRel genSignature
+                  (arrowLocation
+                    (arrowTyping (.one : CaseSort genSignature.Base) (.prod .one .one)) 0 1)
+                  (rootSite 0) [rootSite 1] (E.starAt o) v ↔
+                PairStarRel genSignature
+                  (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1)
+                  (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1)
+                  (calOverlapRows.starAt (e.forward o).1.1) (calUnitRow.starAt (e.forward o).1.2)
+                  v) ∧
+              ∀ kl, e.forward o = kl ↔
+                ∀ v, (StarJointRel genSignature
+                    (arrowLocation
+                      (arrowTyping (.one : CaseSort genSignature.Base) (.prod .one .one)) 0 1)
+                    (rootSite 0) [rootSite 1] (E.starAt o) v ↔
+                  PairStarRel genSignature
+                    (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1)
+                    (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1)
+                    (calOverlapRows.starAt kl.1.1) (calUnitRow.starAt kl.1.2) v) := by
+  have h0 : arrowTyping (.one : CaseSort genSignature.Base) .one 0 = some .one := rfl
+  have h1 : arrowTyping (.one : CaseSort genSignature.Base) .one 1 = some .one := rfl
+  have hu : IsValue genSignature .one unitTerm := .unit
+  have hf : PerStarArrow (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1
+      calOverlapRows :=
+    perStarArrow_rowTable h0 h1 fun r hr => by
+      rcases List.mem_cons.mp hr with rfl | hr
+      · exact ⟨fun _ => none, isValue_iff_inT_none.mp hu, isValue_iff_inT_none.mp hu⟩
+      · rw [List.mem_singleton.mp hr]
+        exact ⟨xCtx .one, inT_X (sortInhabited_gen _), InTWith.mono (fun _ _ h => h.elim) hu⟩
+  have hg : PerStarArrow (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1 calUnitRow :=
+    perStarArrow_rowTable h0 h1 fun r hr => by
+      rw [List.mem_singleton.mp hr]
+      exact ⟨fun _ => none, isValue_iff_inT_none.mp hu, isValue_iff_inT_none.mp hu⟩
+  have hfne : ∃ k, Occurs calOverlapRows k := ⟨0, rfl⟩
+  have hgne : ∃ k, Occurs calUnitRow k := ⟨0, rfl⟩
+  have hg₀ : calOverlapRows.rayRef 0 0 =
+      some (LocalisedStellar.siteRay true (rootSite 0) unitTerm) :=
+    rayRef_rowTable.mpr ⟨_, rfl, .inl ⟨rfl, rfl⟩⟩
+  have hg₁ : calOverlapRows.rayRef 1 0 = some (LocalisedStellar.siteRay true (rootSite 0) X) :=
+    rayRef_rowTable.mpr ⟨_, rfl, .inl ⟨rfl, rfl⟩⟩
+  have hnrc : ¬ RcShaped (arrowTyping (.one : CaseSort genSignature.Base) .one)
+      (arrowPlacement 0 1) calOverlapRows :=
+    fun hrc => arrow_guards_apart h0 hrc (k := 0) (k' := 1) (by decide) hg₀ hg₁
+      ⟨fun z => .var z, fun _ => unitTerm,
+        LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hu) _⟩
+  -- the stars, and the occurrences, of the two factors
+  let k₀ : calOverlapRows.Occurrence := ⟨0, rfl⟩
+  let k₁ : calOverlapRows.Occurrence := ⟨1, rfl⟩
+  let l₀ : calUnitRow.Occurrence := ⟨0, rfl⟩
+  have hs₀ : calOverlapRows.starAt k₀ = groundStar unitTerm unitTerm := rfl
+  have hs₁ : calOverlapRows.starAt k₁ = groundStar X unitTerm := rfl
+  have hgstar : ∀ l : calUnitRow.Occurrence,
+      calUnitRow.starAt l = groundStar unitTerm unitTerm := fun l => by
+    obtain ⟨r, hr, hs⟩ := starAt_rowTable l
+    exact hs.trans (by rw [List.mem_singleton.mp (List.mem_of_getElem? hr)])
+  have hk₀₁ : k₀ ≠ k₁ := fun h => absurd (congrArg Subtype.val h) (show (0 : Nat) ≠ 1 by decide)
+  have hk : ∀ k : calOverlapRows.Occurrence, k = k₀ ∨ k = k₁ := fun k => by
+    have hlt : k.val < 2 := occurs_rowTable.mp k.property
+    have hc : k.val = 0 ∨ k.val = 1 := by omega
+    exact hc.imp (fun h => Subtype.ext h) (fun h => Subtype.ext h)
+  have hlall : ∀ l : calUnitRow.Occurrence, l = l₀ := fun l =>
+    Subtype.ext (Nat.lt_one_iff.mp (occurs_rowTable.mp l.property))
+  -- the one joint relation of both pairs
+  have hpair : ∀ (kl : calOverlapRows.Occurrence × calUnitRow.Occurrence)
+      (v : Nat → Term signature),
+      PairStarRel genSignature
+        (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1)
+        (arrowLocation (arrowTyping (.one : CaseSort genSignature.Base) .one) 0 1)
+        (calOverlapRows.starAt kl.1) (calUnitRow.starAt kl.2) v ↔
+      v 0 = unitTerm ∧ v 1 = pairTerm unitTerm unitTerm := fun kl v => by
+    rcases hk kl.1 with h | h
+    · rw [h, hs₀, hgstar, pairStarRel_closedRows_iff h0 h1 h0 h1 hu hu hu hu]
+      exact ⟨fun ⟨h, _, h'⟩ => ⟨h, h'⟩, fun ⟨h, h'⟩ => ⟨h, h, h'⟩⟩
+    · rw [h, hs₁, hgstar]
+      constructor
+      · rintro ⟨e₁, e₂, hv1, h₁, h₂⟩
+        obtain ⟨-, rfl⟩ := (starJointRel_constRow_iff h0 h1 hu _ _).mp h₁
+        obtain ⟨h₂x, rfl⟩ := (starJointRel_groundStar_iff h0 h1 hu hu _ _).mp h₂
+        exact ⟨h₂x, hv1⟩
+      · rintro ⟨hv0, hv1⟩
+        exact ⟨unitTerm, unitTerm, hv1,
+          (starJointRel_constRow_iff h0 h1 hu _ _).mpr ⟨by rw [hv0]; exact hu, rfl⟩,
+          (starJointRel_groundStar_iff h0 h1 hu hu _ _).mpr ⟨hv0, rfl⟩⟩
+  refine ⟨⟨hf, hnrc, hg₀, hg₁, hg⟩, fun hMGU => ?_, fun F E hF hE =>
+    pairing_twoKeys_oneRelation hf hg hk₀₁ hk hlall hpair hF hE⟩
+  obtain ⟨hF, -, hP⟩ := pairing_exists_execution_perStar hMGU SortOracle.gen SortCode.gen
+    sortInhabited_gen h0 h1 hf hfne h0 h1 hg hgne
+  exact ⟨hF, hP⟩
+
+end Overlap
 
 end TranscendentalSyntax.MLL.CaseTyped
