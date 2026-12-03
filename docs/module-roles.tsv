@@ -572,6 +572,11 @@ Experiments.CaseTyped.PairingContextReadingProofs	X
 Experiments.CaseTyped.PairingContextReadingCalibration	X
 Experiments.CaseTyped.CoproductJointContexts	X
 Experiments.CaseTyped.CoproductJointContextProofs	X
+Experiments.CaseTyped.Selectors	X
+Experiments.CaseTyped.SelectorProofs	X
+Experiments.CaseTyped.CentralRestriction	X
+Experiments.CaseTyped.CentralRestrictionProofs	X
+Experiments.CaseTyped.SelectorCalibration	X
 Experiments.CaseTyped.CentralTables	X
 Experiments.CaseTyped.CentralTableProofs	X
 Experiments.CaseTyped.CentralTableCalibration	X

@@ -158,6 +158,7 @@ every number below now is. H8-15d's own numbers are evidence of nothing: its aut
   here compares them with pseudofunctors, with the reproduction's total system, or with H8-13, and
   nothing concerns icons, weak names, dependent or higher types, identity types or univalence.
 - Anything of H8-15c: no selector, no variable endpoint, and no restriction along a map of bases.
+  They are `CaseTyped.Selectors`' and `CaseTyped.CentralRestriction`'s, which import this module.
 - A derived unknown. The reproduction's form of fixture 1 with ten coordinates, where `z` at one
   2-cell is derived by the vertical law, is not expressed, so its 228 distinct cylinders have no
   counterpart here: the form with fourteen coordinates has no reference count of cylinders.
