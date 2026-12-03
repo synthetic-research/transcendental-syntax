@@ -96,7 +96,10 @@ and 107); `OrthogonalOneClasses.orthogonalOne` and `OrthogonalRoots.orthogonalOn
 (`CaseTyped.HubChains`, ll. 1204 and 1232), `rayRef_groundSplit` and `occurs_groundSplit`
 (`CaseTyped.Realisation`, ll. 191 and 184), `inlTerm_ne_inrTerm` (`CaseTyped.Exactness`,
 l. 1237), `ground_of_isValue` (`CaseTyped.Grounding`, l. 561) and `InTWith.plainTerm`
-(`CaseTyped.Sorts`, l. 410). For the contract: #546's `CoproductEta.constantSplitApart_holds`
+(`CaseTyped.Sorts`, l. 410). For the stars, the main library's `listStar_pair`
+(`TranscendentalSyntax.LocatedStructuralCompleteness`, l. 109) and `filter_starRays_eq_nil`
+(`TranscendentalSyntax.ProofStructureTestUnion`, l. 138), reused rather than restated. For the
+contract: #546's `CoproductEta.constantSplitApart_holds`
 (`CaseTyped.CoproductEtaProofs`, l. 889) and `CaseHom.ofRep_eq_ofRep_iff`
 (`CaseTyped.ArrowCategory`, l. 833).
 
@@ -125,14 +128,13 @@ l. 1237), `ground_of_isValue` (`CaseTyped.Grounding`, l. 561) and `InTWith.plain
 
 **Choice.** The class carrier depends on `Classical.choice`, through the library's correctness
 (`SourceDiagram.correct2022`), and so do the entries (`rayInjectiveExecution`), `unlinkedCensus`
-and #498's `CaseHom.toFun`. Of the 41 public declarations here, 18 use it: the six `_holds`
+and #498's `CaseHom.toFun`. Of the 39 public declarations here, 18 use it: the six `_holds`
 theorems; `onStars_of_single`, `eq_single_of_unlinked`, `single_ne_single`,
 `exists_singleClass_of_isolated`, `ne_of_onStars`, `exists_linkClass`, `not_singleClass_of_two`,
 `not_orthogonalRoots_of_entry` and `not_agreeMultiplicity`, through the carrier or the entries;
 `not_contract_of_witnesses` and `exists_constSplit_reps`, through `CaseHom.toFun` and #546's
-separation; and `rootRays_eq_nil`, through `simp`'s lemmas on lists. The other 23 rest on `propext`
-and `Quot.sound` at most: the links, the stars, the one-link lemmas, `not_singleEntry_of_two` and
-`mem_starRays`.
+separation; and `rootRays_eq_nil`, through `simp`'s lemmas on lists. The other 21 rest on `propext`
+and `Quot.sound` at most: the links, the stars, the one-link lemmas and `not_singleEntry_of_two`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `emptyTestCensus_holds`, `inputPointCensus_holds`, `orthogonalOneCensus_holds` and
@@ -143,12 +145,12 @@ Support, proved: `dual_siteRay_iff_at`, `not_dual_sameSign`, `not_dual_of_site_n
 `linkedRefs_constPoint_iff`, `linkedRefs_splitPoint_iff`, `linked_of_oneLink`,
 `atMostOnePartner_of_oneLink`, `dependencyAcyclic_of_oneLink`, `linkReach_of_oneLink`,
 `linkReach_zero_one`, `linkReach_one_zero` and `linksSolved_of_oneLink` (S0.duality);
-`genValues_two` (S0.pres); `rayRef_splitArrow`, `listStar_eq_groundStar`, `groundStar_ne`,
-`groundStars_distinct`, `outputStar_ne_groundStar`, `onStars_of_single`, `eq_single_of_unlinked`,
-`single_ne_single`, `exists_singleClass_of_isolated`, `ne_of_onStars`, `exists_linkClass`,
-`not_singleClass_of_two`, `not_singleEntry_of_two`, `mem_starRays`, `rootRays_eq_nil` and
-`not_orthogonalRoots_of_entry` (S0.exec); `not_agreeMultiplicity`, `not_contract_of_witnesses` and
-`exists_constSplit_reps` (S0.interface). The private helpers have no rows.
+`genValues_two` (S0.pres); `rayRef_splitArrow`, `groundStar_ne`, `groundStars_distinct`,
+`outputStar_ne_groundStar`, `onStars_of_single`, `eq_single_of_unlinked`, `single_ne_single`,
+`exists_singleClass_of_isolated`, `ne_of_onStars`, `exists_linkClass`, `not_singleClass_of_two`,
+`not_singleEntry_of_two`, `rootRays_eq_nil` and `not_orthogonalRoots_of_entry` (S0.exec);
+`not_agreeMultiplicity`, `not_contract_of_witnesses` and `exists_constSplit_reps` (S0.interface).
+The private helpers have no rows.
 
 **Imports.** `CaseTyped.ConstantSplitCensus`, for the statements; through it the regime's
 definitions and `TranscendentalSyntax.Orthogonality`. `TranscendentalSyntax.ExecutionIdempotence`,
@@ -441,15 +443,6 @@ section Stars
 
 variable {v : Term signature}
 
-/-- **The constant's star is `[+i(x), −o(v)]`, DT's star at the generic guard** (support; ledger
-S0.exec): its presentation as a list is `groundStar X v`. No choice. -/
-theorem listStar_eq_groundStar (t : Term signature) :
-    listStar [LocalisedStellar.siteRay true (rootSite 0) t,
-      LocalisedStellar.siteRay false (rootSite 1) v] = groundStar t v :=
-  congrArg (Sigma.mk 2) (funext fun i => match i with
-    | ⟨0, _⟩ => rfl
-    | ⟨1, _⟩ => rfl)
-
 /-- **Two of DT's stars with guards that no renaming identifies are distinct entries** (support;
 ledger S0.exec): a variant of `[+i(t), −o(v)]` sends its `+` ray to a `+` ray, so it renames `t`
 to the other guard. No choice. -/
@@ -505,7 +498,7 @@ private theorem starAt_constEmpty
       groundStar X v :=
   (Option.get_of_eq_some _
     (show ((CoproductContexts.constArrow v).disjointUnion emptyTest) 0 = _ by rfl)).trans
-    (listStar_eq_groundStar (v := v) X)
+    (listStar_pair _ _)
 
 /-- **The star at `0` of the split `⊎ X` is `[+i(inl ⋆), −o(v)]`**, whatever the test `X` (a private
 helper). -/
@@ -1133,20 +1126,9 @@ theorem not_singleEntry_of_two {E : UnorderedAlphaStar signature → Prop}
     {e₁ e₂ : UnorderedAlphaStar signature} (h₁ : E e₁) (h₂ : E e₂) (hne : e₁ ≠ e₂) :
     ¬ SingleEntry E := fun ⟨_, hs⟩ => hne (((hs e₁).mp h₁).trans ((hs e₂).mp h₂).symm)
 
-/-- **The rays of a star, listed, are its rays** (support; ledger S0.exec). No choice. -/
-theorem mem_starRays {n : Nat} {f : Fin n → Term signature} {t : Term signature}
-    (h : t ∈ starRays n f) : ∃ k, f k = t := by
-  induction n with
-  | zero => exact absurd h List.not_mem_nil
-  | succ n ih =>
-      rcases List.mem_cons.mp h with rfl | h
-      · exact ⟨0, rfl⟩
-      · obtain ⟨k, rfl⟩ := ih h
-        exact ⟨k.succ, rfl⟩
-
 /-- **With every ray coloured, the star of uncoloured rays is empty** (support; ledger S0.exec):
-`Roots(Φ)` of ES2022 Def 5.1, as `Orthogonality` states it. Choice: through `simp`'s lemmas on
-lists. -/
+`Roots(Φ)` of ES2022 Def 5.1, as `Orthogonality` states it, star by star
+(`filter_starRays_eq_nil`). Choice: through `simp`'s lemmas on lists. -/
 theorem rootRays_eq_nil (h : ∀ i p x, R.rayRef i p = some x → x.hasColour = true) (N : Nat) :
     R.rootRays N = [] := by
   unfold RawConstellation.rootRays
@@ -1154,11 +1136,8 @@ theorem rootRays_eq_nil (h : ∀ i p x, R.rayRef i p = some x → x.hasColour = 
   split
   · rfl
   · rename_i s hs
-    refine List.filter_eq_nil_iff.mpr fun t ht => ?_
-    obtain ⟨k, rfl⟩ := mem_starRays ht
-    have hk : R.rayRef i k.val = some (s.2 k) := by
-      simp [RawConstellation.rayRef, hs, k.isLt]
-    simp [h i k.val _ hk]
+    refine filter_starRays_eq_nil fun k => h i k.val _ ?_
+    simp [RawConstellation.rayRef, hs, k.isLt]
 
 /-- **With every ray coloured, `⊥R` asks for the empty star as the one entry** (support; ledger
 S0.exec): so a union whose entries are exactly one nonempty star is not `⊥R`-orthogonal. Choice:

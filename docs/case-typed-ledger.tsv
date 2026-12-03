@@ -6165,8 +6165,6 @@ CaseTyped.ConstantSplitCensus.linkedRefs_constPoint_iff	Experiments.CaseTyped.Co
 CaseTyped.ConstantSplitCensus.linkedRefs_splitPoint_iff	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.linked_of_oneLink	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.linksSolved_of_oneLink	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
-CaseTyped.ConstantSplitCensus.listStar_eq_groundStar	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
-CaseTyped.ConstantSplitCensus.mem_starRays	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.ne_of_onStars	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.not_agreeMultiplicity	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ConstantSplitCensus.not_contract_of_witnesses	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.interface	-	-	proved
