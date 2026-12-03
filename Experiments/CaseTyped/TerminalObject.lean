@@ -126,9 +126,10 @@ Its users here: `caseArrow_twoRayStar`, `caseArrow_toUnitArrow`, `arrowRel_of_ca
     and `toUnitArrow_terminal_at` (G1.comp, given S0.* and S1.syntax);
   - `composite_toUnitArrow` (G1.comp, given S0.*, S1.syntax and S1.wire), and
     `exists_composite_toUnitArrow` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
-  - `toUnitArrow_discardStar_contrast` (G1.comp, given S0.* and S1.syntax);
-  - `CaseHom.eq_toUnit`, `CaseHom.comp_toUnit` and `caseArrowCategory_isTerminal` (G1.comp, given
-    S0.*, S1.syntax, S1.wire and L.hMGU);
+  - `toUnitArrow_discardStar_contrast` and `CaseHom.eq_toUnit` (G1.comp, given S0.* and
+    S1.syntax);
+  - `CaseHom.comp_toUnit` and `caseArrowCategory_isTerminal` (G1.comp, given S0.*, S1.syntax,
+    S1.wire and L.hMGU);
   - `CaseHom.toFun_toUnit` (G1.cmor, given S0.* and S1.syntax), and
     `caseArrowCategory_isTerminal_of_toFun` (G1.cmor, given S0.*, S1.wire and L.hMGU).
 - Support, proved: `twoRayStar_apply` and `toUnitArrow_eq_listStar` (S1.syntax);
@@ -453,8 +454,8 @@ def toUnit (A : CaseSort genSignature.Base) : CaseHom A .one :=
   ofRep (CaseArrowRep.toUnit A)
 
 /-- **Every class `A → 1` is the class of the arrow `A → 1`** (generated; ledger G1.comp, given
-S0.*, S1.syntax, S1.wire and L.hMGU, the bundled category's; the proof takes no `HMGU`):
-`equivC_toUnitArrow` on a representative. An equation of classes. -/
+S0.* and S1.syntax): `equivC_toUnitArrow` on a representative. An equation of classes, with no
+`HMGU`: no composite enters. -/
 theorem eq_toUnit (f : CaseHom A .one) : f = toUnit A :=
   Quotient.inductionOn f fun f => Quotient.sound (equivC_toUnitArrow f.2)
 
