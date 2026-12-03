@@ -1692,4 +1692,313 @@ theorem pairingContextGreatest_holds : pairingContextGreatest := by
       (Context.sends_compRight.mpr ⟨E₁, Context.sends_compLeft.mpr ⟨F, rfl, hE₁⟩, hE⟩)
       (Context.sends_compRight.mpr ⟨E₁', Context.sends_compLeft.mpr ⟨F', rfl, hE₁'⟩, hE'⟩)
 
+namespace PairingContexts
+
+/-! ## Completeness with closed endpoints, with no atom of sort `1`
+
+#526's separating contexts start and end at `1`. Here they start at the arrow's own source sort
+and end at its target sort, with closed endpoints: `[+i(c), −o(P)]`, once or twice, in front, and
+`[+i(Q), −o(c')]` behind. Every star of the composite relates `c` to `c'` and nothing else, so it
+is the empty constellation, R_c-shaped with one star, or ill-split. The pole is known to tell
+"ill-split" from the other two at any generated types; "empty" from "R_c-shaped with a star" it
+is known to tell at `1 → 1` only. So "none" against "one" is read with the point twice, where
+"one" becomes ill-split too. -/
+
+section ClosedEndpoints
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {F E₁ E E' : RawConstellation signature}
+  {ΓP ΓQ : SortCtx genSignature} {P Q c c' : Term signature} {dom : List (Term signature)}
+
+/-- **The relation of a split of copies of one closed guard** (support; ledger S0.sequent): for a
+list `dom` of copies of a closed value `c` of `A` and a typed pattern `P`, the star at `i` of
+`{[+i(c), −o(P)]}`, one star for each copy, relates `c` to each closed instance of `P`, and
+nothing else (`starRelates_groundSplit_iff`). With one copy it is `oneStarArrow c P`. -/
+theorem starRelates_copies_iff (ha : κ a = some A) (hc : IsValue genSignature A c)
+    (hdom : ∀ g ∈ dom, g = c) (hP : InT genSignature ΓP A P) {i : Nat} (x₀ y : Term signature) :
+    StarRelates κ a a (groundSplit dom fun _ => P) i x₀ y ↔
+      i < dom.length ∧ x₀ = c ∧ InstanceSet genSignature ΓP P y := by
+  have hcT : InT genSignature ΓP A c := InTWith.mono (fun _ _ k => k.elim) hc
+  have hcg := LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hc)
+  have hget : ∀ hi : i < dom.length, dom[i]? = some c := fun hi => by
+    rw [List.getElem?_eq_getElem hi, hdom _ (List.getElem_mem hi)]
+  constructor
+  · intro h
+    have hi : i < dom.length := occurs_groundSplit.mp h.occurs
+    obtain ⟨σ, hσ, rfl, rfl⟩ := (starRelates_groundSplit_iff ha ha (hget hi) hcT hP x₀ y).mp h
+    exact ⟨hi, hcg σ, σ, hσ, rfl⟩
+  · rintro ⟨hi, hx, σ, hσ, rfl⟩
+    exact (starRelates_groundSplit_iff ha ha (hget hi) hcT hP x₀ _).mpr
+      ⟨σ, hσ, (hcg σ).trans hx.symm, rfl⟩
+
+/-- **The relation of a guard with a closed output** (support; ledger S0.sequent):
+`[+i(Q), −o(c')]`, at an atom of sort `B`, `Q` a typed pattern and `c'` a closed value of `B`,
+has its one star at `0`, which relates each closed instance of `Q` to `c'` and nothing else. -/
+theorem starRelates_closedOutput_iff (hb : κ b = some B) (hc' : IsValue genSignature B c')
+    (hQ : InT genSignature ΓQ B Q) {j : Nat} (y z : Term signature) :
+    StarRelates κ b b (oneStarArrow Q c') j y z ↔
+      j = 0 ∧ InstanceSet genSignature ΓQ Q y ∧ z = c' := by
+  have hcg := LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hc')
+  rw [starRelates_oneStarArrow_iff hb hb hQ (InTWith.mono (fun _ _ k => k.elim) hc')]
+  constructor
+  · rintro ⟨hj, σ, hσ, rfl, rfl⟩
+    exact ⟨hj, ⟨σ, hσ, rfl⟩, hcg σ⟩
+  · rintro ⟨hj, ⟨σ, hσ, rfl⟩, hz⟩
+    exact ⟨hj, σ, hσ, rfl, (hcg σ).trans hz.symm⟩
+
+/-- **The stars of a composite between closed endpoints are the stars of the arrow inside the
+window, once for each copy of the point** (generated; ledger G1.comp, given S0.* and S1.wire; the
+review of #533, item 10: "arbitrary closed endpoints"): for a per-star arrow `F : A → B` between
+generated types, typed patterns `P` of `T_A` and `Q` of `T_B`, closed values `c` of `A` and `c'`
+of `B`, and a nonempty list `dom` of copies of `c`, every selected composite `E` of (a selected
+composite of `{[+i(c), −o(P)]}`, one star for each copy, then `F`) then `[+i(Q), −o(c')]` is a
+per-star arrow `A → B`, and
+- each of its stars relates `c` to `c'` and nothing else;
+- it has a star iff some star of `F` hits the window of `P` and `Q`;
+- with one copy, it has two distinct stars iff two distinct stars of `F` hit the window;
+- with two copies or more, it has two distinct stars as soon as one star of `F` hits the window.
+
+#526's `hits_between_oneStars` is the case of one copy at `1 → 1`. The counting step
+(`hit_keyedJoin_right_oneStar`, `hitOnce_keyedJoin_left`, `hitTwice_keyedJoin_left`), for any
+sorts of the endpoints. No `HMGU`. -/
+theorem hits_closedEndpoints (ha : κ a = some A) (hb : κ b = some B)
+    (hc : IsValue genSignature A c) (hc' : IsValue genSignature B c')
+    (hdom : ∀ g ∈ dom, g = c) (hne : 0 < dom.length) (hP : InT genSignature ΓP A P)
+    (hQ : InT genSignature ΓQ B Q) (hF : PerStarArrow κ a b F)
+    (hE₁ : SelectedCompositeExecution a (groundSplit dom fun _ => P) F E₁)
+    (hE : SelectedCompositeExecution b E₁ (oneStarArrow Q c') E) :
+    PerStarArrow κ a b E ∧
+      (∀ o x₀ z, StarRelates κ a b E o x₀ z → x₀ = c ∧ z = c') ∧
+      (HitOnce κ a b E (pointWindow c c') ↔ WindowHit κ a b F ΓP P ΓQ Q) ∧
+      (dom.length = 1 →
+        (HitTwice κ a b E (pointWindow c c') ↔ WindowHitTwice κ a b F ΓP P ΓQ Q)) ∧
+      (2 ≤ dom.length → WindowHit κ a b F ΓP P ΓQ Q → HitTwice κ a b E (pointWindow c c')) := by
+  have hp : PerStarArrow κ a a (groundSplit dom fun _ => P) :=
+    perStarArrow_groundSplit ha ha fun g hg =>
+      ⟨ΓP, hdom g hg ▸ InTWith.mono (fun _ _ k => k.elim) hc, hP⟩
+  have hh : PerStarArrow κ b b (oneStarArrow Q c') :=
+    perStarArrow_oneStarArrow hb hb hQ (InTWith.mono (fun _ _ k => k.elim) hc')
+  obtain ⟨hE₁p, key₁, hk₁⟩ := keyedJoin_of_selected ha ha hb hp hF hE₁
+  obtain ⟨hEp, key, hk⟩ := keyedJoin_of_selected ha hb hb hE₁p hh hE
+  obtain ⟨r₁, r₂⟩ := hit_keyedJoin_right_oneStar hk
+    (fun j _ _ hr => occurs_oneStarArrow.mp hr.occurs) (pointWindow c c')
+  have l₁ := hitOnce_keyedJoin_left hk₁
+    (transportRight κ b b (oneStarArrow Q c') 0 (pointWindow c c'))
+  have l₂ := hitTwice_keyedJoin_left hk₁
+    (transportRight κ b b (oneStarArrow Q c') 0 (pointWindow c c'))
+  -- the window `(c, c')`, pulled back along the guard and a copy of the point
+  have hstar : ∀ i k, StarHits κ a b F (transportLeft κ a a (groundSplit dom fun _ => P) i
+      (transportRight κ b b (oneStarArrow Q c') 0 (pointWindow c c'))) k ↔
+        i < dom.length ∧ StarHitsWindow κ a b F ΓP P ΓQ Q k := by
+    intro i k
+    constructor
+    · rintro ⟨y, z, ⟨x₀, hpr, z', hhr, -, -⟩, hr⟩
+      obtain ⟨hi, -, hy⟩ := (starRelates_copies_iff ha hc hdom hP x₀ y).mp hpr
+      obtain ⟨-, hz, -⟩ := (starRelates_closedOutput_iff hb hc' hQ z z').mp hhr
+      exact ⟨hi, y, z, hy, hz, hr⟩
+    · rintro ⟨hi, y, z, hy, hz, hr⟩
+      exact ⟨y, z, ⟨c, (starRelates_copies_iff ha hc hdom hP c y).mpr ⟨hi, rfl, hy⟩, c',
+        (starRelates_closedOutput_iff hb hc' hQ z c').mpr ⟨rfl, hz, rfl⟩, rfl, rfl⟩, hr⟩
+  refine ⟨hEp, fun o x₀ z hr => ?_, r₁.trans (l₁.trans ⟨?_, ?_⟩), fun h1 =>
+    r₂.trans (l₂.trans ⟨?_, ?_⟩), fun h2 ⟨k, hk'⟩ => r₂.mpr (l₂.mpr (.inr ⟨0, 1, by decide,
+      ⟨k, (hstar 0 k).mpr ⟨hne, hk'⟩⟩, ⟨k, (hstar 1 k).mpr ⟨h2, hk'⟩⟩⟩))⟩
+  · obtain ⟨y', h₁, h₂⟩ := (hk.1 o hr.occurs x₀ z).mp hr
+    obtain ⟨-, -, hz⟩ := (starRelates_closedOutput_iff hb hc' hQ y' z).mp h₂
+    obtain ⟨y, h₃, -⟩ := (hk₁.1 _ h₁.occurs x₀ y').mp h₁
+    exact ⟨((starRelates_copies_iff ha hc hdom hP x₀ y).mp h₃).2.1, hz⟩
+  · rintro ⟨i, k, hik⟩
+    exact ⟨k, ((hstar i k).mp hik).2⟩
+  · rintro ⟨k, hk'⟩
+    exact ⟨0, k, (hstar 0 k).mpr ⟨hne, hk'⟩⟩
+  · rintro (⟨i, k, k', hkk, g, g'⟩ | ⟨i, i', hii, ⟨k, g⟩, ⟨k', g'⟩⟩)
+    · exact ⟨k, k', hkk, ((hstar i k).mp g).2, ((hstar i k').mp g').2⟩
+    · have hi := ((hstar i k).mp g).1
+      have hi' := ((hstar i' k').mp g').1
+      exact absurd (by omega : i = i') hii
+  · rintro ⟨k, k', hkk, g, g'⟩
+    exact .inl ⟨0, k, k', hkk, (hstar 0 k).mpr ⟨hne, g⟩, (hstar 0 k').mpr ⟨hne, g'⟩⟩
+
+/-- **A per-star arrow all of whose stars relate one pair: empty, R_c-shaped with a star, or
+ill-split** (support; ledger S0.sequent): if every star of a per-star arrow `E : A → B` between
+generated types relates `c` to `c'` and nothing else, then with no star it is the empty
+constellation; with exactly one it is R_c-shaped with a star (`rcShaped_of_no_overlap`); and with
+two distinct stars its splits are ill-shaped, both relating `c`
+(`not_splitsWellShaped_of_starRelates`). `unit_arrow_cases` at any sorts, where "one star" need
+not be a member: the input `c` need not be the only value of `A`. -/
+theorem pointed_arrow_cases (ha : κ a = some A) (hb : κ b = some B) (hE : PerStarArrow κ a b E)
+    (hpt : ∀ o x₀ z, StarRelates κ a b E o x₀ z → x₀ = c ∧ z = c') :
+    (¬ HitOnce κ a b E (pointWindow c c') → E = emptyConstellation signature) ∧
+      (HitOnce κ a b E (pointWindow c c') → ¬ HitTwice κ a b E (pointWindow c c') →
+        RcShaped κ (arrowPlacement a b) E ∧ ∃ k, Occurs E k) ∧
+      (HitTwice κ a b E (pointWindow c c') → ¬ SplitsWellShaped (arrowLocation κ a b) E) := by
+  have hin : ∀ {o : Nat}, Occurs E o → StarHits κ a b E (pointWindow c c') o := fun {o} ho => by
+    obtain ⟨x₀, z, hr⟩ := exists_starRelates_of_occurs hE ho
+    exact ⟨x₀, z, hpt o x₀ z hr, hr⟩
+  refine ⟨fun hno => eq_emptyConstellation_of_forall_not_occurs fun k hk => hno ⟨k, hin hk⟩,
+    fun ⟨o, ho⟩ hnot => ⟨rcShaped_of_no_overlap ha hb hE ⟨o, ho.occurs⟩
+      fun k₁ k₂ _ _ _ hkk h₁ h₂ => hnot ⟨k₁, k₂, hkk, hin h₁.occurs, hin h₂.occurs⟩,
+      o, ho.occurs⟩,
+    fun ⟨o, o', hoo, ho, ho'⟩ => ?_⟩
+  obtain ⟨x₁, z₁, -, h₁⟩ := id ho
+  obtain ⟨x₂, z₂, -, h₂⟩ := id ho'
+  rw [(hpt o x₁ z₁ h₁).1] at h₁
+  rw [(hpt o' x₂ z₂ h₂).1] at h₂
+  exact not_splitsWellShaped_of_starRelates ha hE hoo h₁ h₂
+
+/-- **"Several" is told apart from "none" and from "one", at any generated types** (generated;
+ledger G1.eqc, given S0.*): two per-star arrows `A → B` between generated types all of whose
+stars relate one pair `(c, c')`, and that are `≃_c`, have two distinct stars alike. An arrow with
+two is ill-split and passes no test; the empty constellation passes a point test
+(`not_equivC_empty_of_not_splitsWellShaped`), and an R_c-shaped arrow with a star passes a graph
+probe (`not_equivC_of_rcShaped_of_not_splitsWellShaped`). Nothing is concluded on "none" against
+"one": that would ask the pole to tell the empty constellation from an R_c-shaped arrow with a
+star. Classical. -/
+theorem hitTwice_iff_of_equivC_pointed (ha : κ a = some A) (hb : κ b = some B)
+    (hE : PerStarArrow κ a b E) (hE' : PerStarArrow κ a b E')
+    (hpt : ∀ o x₀ z, StarRelates κ a b E o x₀ z → x₀ = c ∧ z = c')
+    (hpt' : ∀ o x₀ z, StarRelates κ a b E' o x₀ z → x₀ = c ∧ z = c')
+    (heq : EquivC (arrowLocation κ a b) E E') :
+    HitTwice κ a b E (pointWindow c c') ↔ HitTwice κ a b E' (pointWindow c c') := by
+  have key : ∀ {G G' : RawConstellation signature}, PerStarArrow κ a b G →
+      PerStarArrow κ a b G' → (∀ o x₀ z, StarRelates κ a b G o x₀ z → x₀ = c ∧ z = c') →
+      (∀ o x₀ z, StarRelates κ a b G' o x₀ z → x₀ = c ∧ z = c') →
+      EquivC (arrowLocation κ a b) G G' → HitTwice κ a b G (pointWindow c c') →
+        HitTwice κ a b G' (pointWindow c c') := by
+    intro G G' hG hG' hp hp' hGG h2
+    have hill := (pointed_arrow_cases ha hb hG hp).2.2 h2
+    obtain ⟨e', m', -⟩ := pointed_arrow_cases ha hb hG' hp'
+    refine Classical.byContradiction fun hno => ?_
+    by_cases h1' : HitOnce κ a b G' (pointWindow c c')
+    · obtain ⟨hrc', hne'⟩ := m' h1' hno
+      exact not_equivC_of_rcShaped_of_not_splitsWellShaped ha hb hrc' hne' hill hGG.symm
+    · have hG'e := e' h1'
+      rw [hG'e] at hGG
+      exact not_equivC_empty_of_not_splitsWellShaped ha hill hGG.symm
+  exact ⟨key hE hE' hpt hpt' heq, key hE' hE hpt' hpt heq.symm⟩
+
+/-- **With the point twice, "none" is told apart from "some", at any generated types**
+(generated; ledger G1.eqc, given S0.*): two per-star arrows `A → B` between generated types that
+are `≃_c`, all of whose stars relate one pair `(c, c')`, and each of which has two distinct stars
+as soon as it has one, have a star alike: the one with a star is ill-split, and the empty
+constellation is `≃_c` to no ill-split arrow (`not_equivC_empty_of_not_splitsWellShaped`).
+Classical. -/
+theorem hitOnce_iff_of_equivC_doubled (ha : κ a = some A) (hb : κ b = some B)
+    (hE : PerStarArrow κ a b E) (hE' : PerStarArrow κ a b E')
+    (hpt : ∀ o x₀ z, StarRelates κ a b E o x₀ z → x₀ = c ∧ z = c')
+    (hpt' : ∀ o x₀ z, StarRelates κ a b E' o x₀ z → x₀ = c ∧ z = c')
+    (hd : HitOnce κ a b E (pointWindow c c') → HitTwice κ a b E (pointWindow c c'))
+    (hd' : HitOnce κ a b E' (pointWindow c c') → HitTwice κ a b E' (pointWindow c c'))
+    (heq : EquivC (arrowLocation κ a b) E E') :
+    HitOnce κ a b E (pointWindow c c') ↔ HitOnce κ a b E' (pointWindow c c') := by
+  have key : ∀ {G G' : RawConstellation signature}, PerStarArrow κ a b G →
+      PerStarArrow κ a b G' → (∀ o x₀ z, StarRelates κ a b G o x₀ z → x₀ = c ∧ z = c') →
+      (∀ o x₀ z, StarRelates κ a b G' o x₀ z → x₀ = c ∧ z = c') →
+      (HitOnce κ a b G (pointWindow c c') → HitTwice κ a b G (pointWindow c c')) →
+      EquivC (arrowLocation κ a b) G G' → HitOnce κ a b G (pointWindow c c') →
+        HitOnce κ a b G' (pointWindow c c') := by
+    intro G G' hG hG' hp hp' hdG hGG h1
+    have hill := (pointed_arrow_cases ha hb hG hp).2.2 (hdG h1)
+    refine Classical.byContradiction fun hno => ?_
+    have hG'e := (pointed_arrow_cases ha hb hG' hp').1 hno
+    rw [hG'e] at hGG
+    exact not_equivC_empty_of_not_splitsWellShaped ha hill hGG.symm
+  exact ⟨key hE hE' hpt hpt' hd heq, key hE' hE hpt' hpt hd' heq.symm⟩
+
+end ClosedEndpoints
+
+end PairingContexts
+
+/-- **Separation by the hitting function with closed endpoints, proved** (generated; ledger
+G1.comp, given S0.*, S1.wire and L.hMGU; the statement `hittingSeparationClosedEndpoints`): the
+two arrows differ at a window of two typed patterns `P` and `Q` (classically). With `c` and `c'`
+the generated types' values `genValue`, `h` is `[+i(Q), −o(c')]`.
+- If they differ on "two distinct stars inside the window", `p` is `[+i(c), −o(P)]`: the
+  composites have two distinct stars iff their arrows have two inside the window
+  (`PairingContexts.hits_closedEndpoints`, one copy), and `≃_c` composites have two alike
+  (`PairingContexts.hitTwice_iff_of_equivC_pointed`).
+- Otherwise they differ on "some star inside the window", and `p` is that star twice: each
+  composite has a star iff its arrow has one inside the window, and then has two; `≃_c`
+  composites have a star alike (`PairingContexts.hitOnce_iff_of_equivC_doubled`).
+Under `HMGU` the composites exist (`exists_selected_perStar`). No atom of sort `1` is used: the
+contexts stand at the atoms `a` and `b` of the two arrows. -/
+theorem hittingSeparationClosedEndpoints_holds : hittingSeparationClosedEndpoints := by
+  intro κ a b A B ha hb F F' hF hF' hnSH
+  obtain ⟨A', hn⟩ := Classical.not_forall.mp hnSH
+  obtain ⟨B', hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨ha', hn⟩ := Classical.not_imp.mp hn
+  obtain ⟨hb', hn⟩ := Classical.not_imp.mp hn
+  obtain ⟨ΓP, hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨P, hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨ΓQ, hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨Q, hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨hP, hn⟩ := Classical.not_imp.mp hn
+  obtain ⟨hQ, hdiff⟩ := Classical.not_imp.mp hn
+  obtain rfl : A' = A := Option.some.inj (ha'.symm.trans ha)
+  obtain rfl : B' = B := Option.some.inj (hb'.symm.trans hb)
+  have hc := isValue_genValue A'
+  have hc' := isValue_genValue B'
+  have hh : PerStarArrow κ b b (oneStarArrow Q (genValue B')) :=
+    perStarArrow_oneStarArrow hb hb hQ (InTWith.mono (fun _ _ k => k.elim) hc')
+  have hp : ∀ dom : List (Term signature), (∀ g ∈ dom, g = genValue A') →
+      PerStarArrow κ a a (groundSplit dom fun _ => P) := fun dom hdom =>
+    perStarArrow_groundSplit ha ha fun g hg =>
+      ⟨ΓP, hdom g hg ▸ InTWith.mono (fun _ _ k => k.elim) hc, hP⟩
+  have hex : ∀ dom : List (Term signature), (∀ g ∈ dom, g = genValue A') → HMGU →
+      ∃ E₁ E₁' E E', SelectedCompositeExecution a (groundSplit dom fun _ => P) F E₁ ∧
+        SelectedCompositeExecution a (groundSplit dom fun _ => P) F' E₁' ∧
+        SelectedCompositeExecution b E₁ (oneStarArrow Q (genValue B')) E ∧
+        SelectedCompositeExecution b E₁' (oneStarArrow Q (genValue B')) E' := by
+    intro dom hdom hMGU
+    obtain ⟨E₁, hE₁⟩ := exists_selected_perStar hMGU ha ha hb (hp dom hdom) hF
+    obtain ⟨E₁', hE₁'⟩ := exists_selected_perStar hMGU ha ha hb (hp dom hdom) hF'
+    obtain ⟨E, hE⟩ := exists_selected_perStar hMGU ha hb hb
+      (keyedJoin_of_selected ha ha hb (hp dom hdom) hF hE₁).1 hh
+    obtain ⟨E', hE'⟩ := exists_selected_perStar hMGU ha hb hb
+      (keyedJoin_of_selected ha ha hb (hp dom hdom) hF' hE₁').1 hh
+    exact ⟨E₁, E₁', E, E', hE₁, hE₁', hE, hE'⟩
+  have hdom1 : ∀ g ∈ [genValue A'], g = genValue A' := fun g hg => List.mem_singleton.mp hg
+  have hdom2 : ∀ g ∈ [genValue A', genValue A'], g = genValue A' := fun g hg => by
+    rcases List.mem_cons.mp hg with h | h
+    · exact h
+    · exact List.mem_singleton.mp h
+  by_cases htw : WindowHitTwice κ a b F ΓP P ΓQ Q ↔ WindowHitTwice κ a b F' ΓP P ΓQ Q
+  · -- they differ on "some star": the point twice
+    refine ⟨groundSplit [genValue A', genValue A'] fun _ => P, oneStarArrow Q (genValue B'),
+      hp _ hdom2, hh, fun E₁ E₁' E E' hE₁ hE₁' hE hE' heq => hdiff ⟨?_, htw⟩, hex _ hdom2⟩
+    obtain ⟨hEp, hpt, o₁, -, d₂⟩ := PairingContexts.hits_closedEndpoints ha hb hc hc' hdom2
+      (Nat.zero_lt_succ 1) hP hQ hF hE₁ hE
+    obtain ⟨hEp', hpt', o₁', -, d₂'⟩ := PairingContexts.hits_closedEndpoints ha hb hc hc' hdom2
+      (Nat.zero_lt_succ 1) hP hQ hF' hE₁' hE'
+    exact o₁.symm.trans ((PairingContexts.hitOnce_iff_of_equivC_doubled ha hb hEp hEp' hpt hpt'
+      (fun h => d₂ (Nat.le_refl 2) (o₁.mp h)) (fun h => d₂' (Nat.le_refl 2) (o₁'.mp h)) heq).trans
+      o₁')
+  · -- they differ on "two distinct stars": the point once
+    refine ⟨groundSplit [genValue A'] fun _ => P, oneStarArrow Q (genValue B'), hp _ hdom1, hh,
+      fun E₁ E₁' E E' hE₁ hE₁' hE hE' heq => htw ?_, hex _ hdom1⟩
+    obtain ⟨hEp, hpt, -, t₂, -⟩ := PairingContexts.hits_closedEndpoints ha hb hc hc' hdom1
+      (Nat.zero_lt_succ 0) hP hQ hF hE₁ hE
+    obtain ⟨hEp', hpt', -, t₂', -⟩ := PairingContexts.hits_closedEndpoints ha hb hc hc' hdom1
+      (Nat.zero_lt_succ 0) hP hQ hF' hE₁' hE'
+    exact (t₂ rfl).symm.trans ((PairingContexts.hitTwice_iff_of_equivC_pointed ha hb hEp hEp'
+      hpt hpt' heq).trans (t₂' rfl))
+
+/-- **On all per-star arrows, context equivalence is the same capped hitting function, with no
+atom of sort `1`, proved** (generated; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the
+statement `contextEquivIffSameHittingClosedEndpoints`): (⇐) is T6
+(`contextSoundnessHitting_holds`), with no `HMGU`. (⇒): two arrows without the same hitting
+function are separated by a two-sided context at their own atoms
+(`hittingSeparationClosedEndpoints_holds`), whose composites exist under `HMGU`, against the
+two-sided clause of `ContextEquiv`. So #526's `contextEquiv_iff_sameHitting` holds without its
+atom of sort `1`, and clause 9 of #533's `contextEquiv_greatestCongruence` takes `HMGU` alone. -/
+theorem contextEquivIffSameHittingClosedEndpoints_holds :
+    contextEquivIffSameHittingClosedEndpoints := by
+  intro hMGU κ a b A B ha hb F F' hF hF'
+  refine ⟨fun hce => Classical.byContradiction fun hn => ?_,
+    contextSoundnessHitting_holds κ a b A B ha hb F F' hF hF'⟩
+  obtain ⟨p, h, hp, hh, hsep, hex⟩ :=
+    hittingSeparationClosedEndpoints_holds κ a b A B ha hb F F' hF hF' hn
+  obtain ⟨E₁, E₁', E, E', hE₁, hE₁', hE, hE'⟩ := hex hMGU
+  exact hsep E₁ E₁' E E' hE₁ hE₁' hE hE'
+    (hce.2.2.2 a b A B ha hb p h hp hh E₁ E₁' E E' hE₁ hE₁' hE hE')
+
 end TranscendentalSyntax.MLL.CaseTyped

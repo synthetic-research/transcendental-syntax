@@ -5197,8 +5197,8 @@ CaseTyped.PairingContexts.PerStarSameJointHitting	Experiments.CaseTyped.PairingC
 CaseTyped.PairingContexts.RespectedByFormers	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.SameJointHitting	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.StarHitsJointWindow	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
-CaseTyped.contextEquivIffSameHittingClosedEndpoints	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	target
-CaseTyped.hittingSeparationClosedEndpoints	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.contextEquivIffSameHittingClosedEndpoints	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.hittingSeparationClosedEndpoints	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingEquivC	Experiments.CaseTyped.PairingContexts	base	generated	G1.eqc	S0.*	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingGreatest	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingOfPointCover	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*	7355264998,7357204609,6165622414,6166037431	proved
@@ -5231,9 +5231,12 @@ CaseTyped.PairingContexts.exists_pairingContext	Experiments.CaseTyped.PairingCon
 CaseTyped.PairingContexts.exists_starHits_keyedPairing_fst	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved
 CaseTyped.PairingContexts.exists_starHits_keyedPairing_snd	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved
 CaseTyped.PairingContexts.genericPairCtx	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sorts	-	-	proved
+CaseTyped.PairingContexts.hitOnce_iff_of_equivC_doubled	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.eqc	S0.*	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.PairingContexts.hitOnce_jointWindow_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.PairingContexts.hitTwice_iff_of_equivC_pointed	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.eqc	S0.*	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.PairingContexts.hitTwice_jointWindow_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PairingContexts.hit_keyedPairing_fst_oneStar	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved
+CaseTyped.PairingContexts.hits_closedEndpoints	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.wire	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.PairingContexts.hits_pairingContext	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.PairingContexts.inT_genericPair	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sorts	-	-	proved
 CaseTyped.PairingContexts.instanceSet_of_antiUnify	Experiments.CaseTyped.PairingContextProofs	base	support	S0.pres	-	-	proved
@@ -5256,6 +5259,7 @@ CaseTyped.PairingContexts.pairTransportSnd	Experiments.CaseTyped.PairingContextP
 CaseTyped.PairingContexts.perStarArrow_arrowTyping	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PairingContexts.perStarArrow_contextPieces	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PairingContexts.perStarArrow_of_arrowTyping	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.PairingContexts.pointed_arrow_cases	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PairingContexts.sameCapped_of_keyed	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved
 CaseTyped.PairingContexts.sameHitsAt_keyedPairing_fst	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved
 CaseTyped.PairingContexts.sameHitsAt_keyedPairing_snd	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved
@@ -5267,9 +5271,13 @@ CaseTyped.PairingContexts.starHits_jointWindow_iff	Experiments.CaseTyped.Pairing
 CaseTyped.PairingContexts.starHits_keyedPairing_fst	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved
 CaseTyped.PairingContexts.starHits_keyedPairing_snd	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved
 CaseTyped.PairingContexts.starRelates_arrowTyping_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.PairingContexts.starRelates_closedOutput_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.PairingContexts.starRelates_copies_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PairingContexts.starRelates_genericPoint_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PairingContexts.starRelates_guard_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PairingContexts.starRelates_identity_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.contextEquivIffSameHittingClosedEndpoints_holds	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.hittingSeparationClosedEndpoints_holds	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingEquivC_holds	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.eqc	S0.*	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingGreatest_holds	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingOfPointCover_holds	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*	7355264998,7357204609,6165622414,6166037431	proved
