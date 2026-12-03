@@ -608,4 +608,507 @@ theorem jointHittingSelected_holds : jointHittingSelected := by
     exact sameHitsAt_keyedJoin_right hk hk' (jointWindow Γ W) fun j =>
       hall _ (isJointUnionWindow_transportRight hb hc hh j (isJointUnionWindow_jointWindow hW))
 
+namespace PairingContexts
+
+/-! ## Capped counts through a keyed correspondence
+
+#526's counting step is proved for keyed joins (`hitOnce_keyedJoin_left` and its companions). Its
+combinatorics is the same for a pairing, keyed by pairs of stars too; here it is stated once, with
+no constellation: `H o` for "the star `o` of the result is inside the window", `K i k` for "the
+star `k` of the arrow is inside the window pulled back along the star `i` of the fixed arrow". -/
+
+section Capped
+
+/-- **Capped counts through a keyed correspondence** (support; ledger S0.exec; the review of #533,
+item 5: "The stronger logical factorization would parameterize the counting theorem over abstract
+keyed joins"): let `key` send each `o` with `H o` to a pair `(i, k)` with `K i k`, injectively,
+and onto the pairs with `K`. Then some `o` has `H` iff some pair has `K`; and two distinct `o`
+have `H` iff some `i` has two distinct `k` with `K i k`, or two distinct `i` have each some `k`.
+No choice: the indices are numbers. -/
+theorem capped_of_keyed {H : Nat → Prop} {K : Nat → Nat → Prop} {key : Nat → Nat × Nat}
+    (h₁ : ∀ o, H o → K (key o).1 (key o).2)
+    (h₂ : ∀ o o', H o → H o' → key o = key o' → o = o')
+    (h₃ : ∀ i k, K i k → ∃ o, H o ∧ key o = (i, k)) :
+    ((∃ o, H o) ↔ ∃ i k, K i k) ∧
+      ((∃ o o', o ≠ o' ∧ H o ∧ H o') ↔
+        (∃ i k k', k ≠ k' ∧ K i k ∧ K i k') ∨ ∃ i i' k k', i ≠ i' ∧ K i k ∧ K i' k') := by
+  refine ⟨⟨fun ⟨o, ho⟩ => ⟨_, _, h₁ o ho⟩, fun ⟨i, k, hik⟩ =>
+    let ⟨o, ho, _⟩ := h₃ i k hik
+    ⟨o, ho⟩⟩, ⟨?_, ?_⟩⟩
+  · rintro ⟨o, o', hoo, ho, ho'⟩
+    by_cases hi : (key o).1 = (key o').1
+    · refine .inl ⟨(key o).1, (key o).2, (key o').2,
+        fun e => hoo (h₂ o o' ho ho' (Prod.ext hi e)), h₁ o ho, ?_⟩
+      rw [hi]
+      exact h₁ o' ho'
+    · exact .inr ⟨(key o).1, (key o').1, (key o).2, (key o').2, hi, h₁ o ho, h₁ o' ho'⟩
+  · rintro (⟨i, k, k', hkk, g, g'⟩ | ⟨i, i', k, k', hii, g, g'⟩)
+    · obtain ⟨o, ho, e⟩ := h₃ i k g
+      obtain ⟨o', ho', e'⟩ := h₃ i k' g'
+      exact ⟨o, o', fun eo => hkk (Prod.mk.inj (e.symm.trans ((congrArg key eo).trans e'))).2,
+        ho, ho'⟩
+    · obtain ⟨o, ho, e⟩ := h₃ i k g
+      obtain ⟨o', ho', e'⟩ := h₃ i' k' g'
+      exact ⟨o, o', fun eo => hii (Prod.mk.inj (e.symm.trans ((congrArg key eo).trans e'))).1,
+        ho, ho'⟩
+
+/-- **Two keyed correspondences over arrows that hit alike hit alike** (support; ledger S0.exec):
+if, for each `i`, some `k` has `K i k` iff some has `K' i k`, and two distinct ones have iff two
+have, then some `o` has `H` iff some has `H'`, and two distinct ones have iff two have
+(`capped_of_keyed`, twice). "None, one, several" of a disjoint union over `i` is determined by
+"none, one, several" of each part. -/
+theorem sameCapped_of_keyed {H H' : Nat → Prop} {K K' : Nat → Nat → Prop}
+    {key key' : Nat → Nat × Nat} (h₁ : ∀ o, H o → K (key o).1 (key o).2)
+    (h₂ : ∀ o o', H o → H o' → key o = key o' → o = o')
+    (h₃ : ∀ i k, K i k → ∃ o, H o ∧ key o = (i, k))
+    (h₁' : ∀ o, H' o → K' (key' o).1 (key' o).2)
+    (h₂' : ∀ o o', H' o → H' o' → key' o = key' o' → o = o')
+    (h₃' : ∀ i k, K' i k → ∃ o, H' o ∧ key' o = (i, k))
+    (hone : ∀ i, (∃ k, K i k) ↔ ∃ k, K' i k)
+    (htwo : ∀ i, (∃ k k', k ≠ k' ∧ K i k ∧ K i k') ↔ ∃ k k', k ≠ k' ∧ K' i k ∧ K' i k') :
+    ((∃ o, H o) ↔ ∃ o, H' o) ∧
+      ((∃ o o', o ≠ o' ∧ H o ∧ H o') ↔ ∃ o o', o ≠ o' ∧ H' o ∧ H' o') := by
+  obtain ⟨c₁, c₂⟩ := capped_of_keyed h₁ h₂ h₃
+  obtain ⟨c₁', c₂'⟩ := capped_of_keyed h₁' h₂' h₃'
+  refine ⟨c₁.trans (Iff.trans ⟨?_, ?_⟩ c₁'.symm), c₂.trans (Iff.trans ⟨?_, ?_⟩ c₂'.symm)⟩
+  · exact fun ⟨i, hi⟩ => ⟨i, (hone i).mp hi⟩
+  · exact fun ⟨i, hi⟩ => ⟨i, (hone i).mpr hi⟩
+  · rintro (⟨i, hi⟩ | ⟨i, i', k, k', hii, g, g'⟩)
+    · exact .inl ⟨i, (htwo i).mp hi⟩
+    · obtain ⟨j, gj⟩ := (hone i).mp ⟨k, g⟩
+      obtain ⟨j', gj'⟩ := (hone i').mp ⟨k', g'⟩
+      exact .inr ⟨i, i', j, j', hii, gj, gj'⟩
+  · rintro (⟨i, hi⟩ | ⟨i, i', k, k', hii, g, g'⟩)
+    · exact .inl ⟨i, (htwo i).mpr hi⟩
+    · obtain ⟨j, gj⟩ := (hone i).mpr ⟨k, g⟩
+      obtain ⟨j', gj'⟩ := (hone i').mpr ⟨k', g'⟩
+      exact .inr ⟨i, i', j, j', hii, gj, gj'⟩
+
+end Capped
+
+/-! ## The selected pairing as a keyed pairing
+
+The library types the two factors of a pairing at one pair of atoms under two assignments, and
+keys the pairing's occurrences by compatible pairs of occurrences (`pairing_keys_perStar`). Here
+both are read in one assignment, on the stars' relations (`StarRelates`), as `KeyedJoin` reads a
+composite: `F : A → B` at `(a, b)`, `G : A → C` at `(a, c)` and the pairing at `(a, d)`, `d` an
+atom of sort `B × C`. A location reads its assignment at its two atoms only
+(`arrowLocation_arrowTyping`), and a pairing's cuts do not read their atom. -/
+
+section KeyedPairings
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c d : Nat}
+  {A B C : CaseSort genSignature.Base} {F F' G P P' : RawConstellation signature}
+  {W : Term signature → Term signature → Prop}
+
+/-- **A per-star arrow, read at the fixed typing of its two sorts** (support; ledger S0.sequent):
+`arrowLocation_arrowTyping`. -/
+theorem perStarArrow_arrowTyping (ha : κ a = some A) (hb : κ b = some B)
+    (hF : PerStarArrow κ a b F) : PerStarArrow (arrowTyping A B) 0 1 F :=
+  ⟨hF.support, arrowLocation_arrowTyping ha hb ▸ hF.typed, hF.shape⟩
+
+/-- **A per-star arrow at the fixed typing, read at any atoms of its two sorts** (support; ledger
+S0.sequent): `arrowLocation_arrowTyping`. -/
+theorem perStarArrow_of_arrowTyping (ha : κ a = some A) (hb : κ b = some B)
+    (hF : PerStarArrow (arrowTyping A B) 0 1 F) : PerStarArrow κ a b F :=
+  ⟨hF.support, (arrowLocation_arrowTyping ha hb).symm ▸ hF.typed, hF.shape⟩
+
+/-- **The relation of the star at an occurrence, at the fixed typing** (support; ledger
+S0.sequent): `StarRelates` at the index of an occurrence is the joint relation of its star
+(`StarJointRel`), at the location of the fixed typing of the two sorts. The form in which the
+library's keyed correspondences state a star's relation. -/
+theorem starRelates_arrowTyping_iff (ha : κ a = some A) (hb : κ b = some B) (o : F.Occurrence)
+    (x₀ z : Term signature) :
+    StarRelates κ a b F o.val x₀ z ↔
+      StarJointRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) [rootSite 1]
+        (F.starAt o) (pairValues x₀ z) := by
+  rw [← arrowLocation_arrowTyping ha hb]
+  have ho : F o.val = some (F.starAt o) := (Option.some_get o.property).symm
+  constructor
+  · rintro ⟨s, hs, h⟩
+    obtain rfl : s = F.starAt o := Option.some.inj (hs.symm.trans ho)
+    exact h
+  · exact fun h => ⟨_, ho, h⟩
+
+/-- **`P` is the pairing of `F` and `G`, keyed by `key`** (support; ledger S0.exec; the review of
+#527, item 6, for `pairing_keys_perStar`: "a provenance-keyed correspondence valid for per-star
+factors (actual map, injection, coverage of compatible pairs, exact per-key joint relation)"):
+each star `o` of `P` relates `x₀` to `w` exactly when `w = pair(e₁, e₂)` with the star `(key o).1`
+of `F` relating `x₀` to `e₁` and the star `(key o).2` of `G` relating `x₀` to `e₂`; distinct stars
+of `P` have distinct keys; and every pair of a star of `F` and a star of `G` that relate one input
+is the key of a star of `P`. `KeyedJoin` for a pairing: it reads the stars' relations only, in
+one assignment, and holds of the empty constellation when no two stars share an input. -/
+def KeyedPairing (κ : Nat → Option (CaseSort genSignature.Base)) (a b c d : Nat)
+    (F G P : RawConstellation signature) (key : Nat → Nat × Nat) : Prop :=
+  (∀ o, Occurs P o → ∀ x₀ w, StarRelates κ a d P o x₀ w ↔
+      ∃ e₁ e₂, w = pairTerm e₁ e₂ ∧ StarRelates κ a b F (key o).1 x₀ e₁ ∧
+        StarRelates κ a c G (key o).2 x₀ e₂) ∧
+    (∀ o o', Occurs P o → Occurs P o' → key o = key o' → o = o') ∧
+    ∀ k l x₀ e₁ e₂, StarRelates κ a b F k x₀ e₁ → StarRelates κ a c G l x₀ e₂ →
+      ∃ o, Occurs P o ∧ key o = (k, l)
+
+/-- **A selected pairing of per-star arrows is a per-star arrow and a keyed pairing** (generated;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief of this step, (J4): "Use #532's
+SelectedPairingExecution, so that an empty factor is covered, with pairing_keys_perStar where both
+factors have a star"): for per-star arrows `F : A → B`, at `(a, b)`, and `G : A → C`, at
+`(a, c)`, between generated types, with or without a star, and an atom `d` of sort `B × C`, every
+selected pairing `P` is a per-star arrow `A → B × C` at `(a, d)`, and the pairing of `F` and `G`
+under some key.
+- With a star in each, the selected pairings are the pairings (`selectedPairingExecution_iff`),
+  which are per-star arrows (`pairing_execution_perStarArrow`) whose occurrences are keyed by the
+  compatible pairs, with the pairs' joint relations (`pairing_keys_perStar`).
+- With no star in one, the selected pairing is the empty constellation
+  (`selectedPairingExecution_eq_empty`), and no two stars share an input.
+Which case holds is decided classically. No `HMGU`. -/
+theorem keyedPairing_of_selected (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
+    (hd : κ d = some (.prod B C)) (hF : PerStarArrow κ a b F) (hG : PerStarArrow κ a c G)
+    (hP : SelectedPairingExecution a F G P) :
+    PerStarArrow κ a d P ∧ ∃ key, KeyedPairing κ a b c d F G P key := by
+  have hF₁ := perStarArrow_arrowTyping ha hb hF
+  have hG₂ := perStarArrow_arrowTyping ha hc hG
+  have hP₀ : SelectedPairingExecution 0 F G P := hP
+  by_cases hne : (∃ k, Occurs F k) ∧ ∃ l, Occurs G l
+  · obtain ⟨hFne, hGne⟩ := hne
+    have hP' : PairingExecution 0 F G P :=
+      (selectedPairingExecution_iff SortOracle.gen SortCode.gen sortInhabited_gen
+        (κ₁ := arrowTyping A B) (κ₂ := arrowTyping A C) rfl rfl hF₁ hFne rfl rfl hG₂ hGne).mp hP₀
+    obtain ⟨hPper, -⟩ := pairing_execution_perStarArrow SortOracle.gen SortCode.gen
+      sortInhabited_gen rfl rfl hF₁ hFne rfl rfl hG₂ hGne (κ := arrowTyping A (.prod B C)) rfl rfl
+      hP'
+    obtain ⟨F₀, hF₀, hE⟩ := hP'
+    obtain ⟨fw, hinj, hsurj, hrel⟩ := pairing_keys_perStar SortOracle.gen SortCode.gen
+      sortInhabited_gen rfl rfl hF₁ hFne rfl rfl hG₂ hGne (κ := arrowTyping A (.prod B C)) rfl rfl
+      hF₀ hE
+    -- the relation of each star of the pairing, on the stars' relations
+    have hstar : ∀ (o : P.Occurrence) (x₀ w : Term signature), StarRelates κ a d P o.val x₀ w ↔
+        ∃ e₁ e₂, w = pairTerm e₁ e₂ ∧ StarRelates κ a b F (fw o).1.1.val x₀ e₁ ∧
+          StarRelates κ a c G (fw o).1.2.val x₀ e₂ := fun o x₀ w => by
+      rw [starRelates_arrowTyping_iff ha hd o, hrel o]
+      constructor
+      · rintro ⟨e₁, e₂, hw, h₁, h₂⟩
+        exact ⟨e₁, e₂, hw, (starRelates_arrowTyping_iff ha hb _ _ _).mpr h₁,
+          (starRelates_arrowTyping_iff ha hc _ _ _).mpr h₂⟩
+      · rintro ⟨e₁, e₂, hw, h₁, h₂⟩
+        exact ⟨e₁, e₂, hw, (starRelates_arrowTyping_iff ha hb _ _ _).mp h₁,
+          (starRelates_arrowTyping_iff ha hc _ _ _).mp h₂⟩
+    have hkey : ∀ {o : Nat} (ho : (P o).isSome = true),
+        (if h : (P o).isSome = true then ((fw ⟨o, h⟩).1.1.val, (fw ⟨o, h⟩).1.2.val) else (0, 0)) =
+          ((fw ⟨o, ho⟩).1.1.val, (fw ⟨o, ho⟩).1.2.val) := fun ho => dite_eq_left ho
+    refine ⟨perStarArrow_of_arrowTyping ha hd hPper,
+      fun o => if h : (P o).isSome = true then ((fw ⟨o, h⟩).1.1.val, (fw ⟨o, h⟩).1.2.val)
+        else (0, 0),
+      fun o ho x₀ w => ?_, fun o o' ho ho' e => ?_, fun k l x₀ e₁ e₂ hk hl => ?_⟩
+    · dsimp only
+      rw [hkey ho]
+      exact hstar ⟨o, ho⟩ x₀ w
+    · dsimp only at e
+      rw [hkey ho, hkey ho'] at e
+      obtain ⟨e₁, e₂⟩ := Prod.mk.inj e
+      exact congrArg Subtype.val (hinj (Subtype.ext (Prod.ext (Subtype.ext e₁) (Subtype.ext e₂))))
+    · have hko : (F k).isSome = true := hk.occurs
+      have hlo : (G l).isSome = true := hl.occurs
+      obtain ⟨o, ho⟩ := hsurj ⟨(⟨k, hko⟩, ⟨l, hlo⟩), pairValues x₀ (pairTerm e₁ e₂), e₁, e₂, rfl,
+        (starRelates_arrowTyping_iff ha hb ⟨k, hko⟩ _ _).mp hk,
+        (starRelates_arrowTyping_iff ha hc ⟨l, hlo⟩ _ _).mp hl⟩
+      refine ⟨o.val, o.property, ?_⟩
+      dsimp only
+      rw [hkey o.property]
+      show ((fw o).1.1.val, (fw o).1.2.val) = (k, l)
+      rw [ho]
+  · have hemp : (∀ k, ¬ Occurs F k) ∨ ∀ l, ¬ Occurs G l := by
+      by_cases hF0 : ∃ k, Occurs F k
+      · exact .inr fun l hl => hne ⟨hF0, l, hl⟩
+      · exact .inl fun k hk => hF0 ⟨k, hk⟩
+    obtain rfl := selectedPairingExecution_eq_empty hemp hP
+    refine ⟨perStarArrow_emptyConstellation, fun _ => (0, 0),
+      fun o ho => absurd ho (not_occurs_empty _ o), fun o _ ho => absurd ho (not_occurs_empty _ o),
+      fun k l x₀ e₁ e₂ hk hl => ?_⟩
+    rcases hemp with h | h
+    · exact absurd hk.occurs (h k)
+    · exact absurd hl.occurs (h l)
+
+/-- **The window pulled back along a star of the fixed second factor of a pairing** (support;
+ledger S0.sequent): `(x₀, e₁)` is inside when the star `l` of `G` relates `x₀` to some `e₂` with
+`(x₀, pair(e₁, e₂))` inside `W`. A star of `F` has a pair inside it exactly when the star of
+`⟨F, G⟩` keyed by it and by `l` has a pair inside `W` (`starHits_keyedPairing_fst`). -/
+def pairTransportSnd (κ : Nat → Option (CaseSort genSignature.Base)) (a c : Nat)
+    (G : RawConstellation signature) (l : Nat) (W : Term signature → Term signature → Prop) :
+    Term signature → Term signature → Prop :=
+  fun x₀ e₁ => ∃ e₂, StarRelates κ a c G l x₀ e₂ ∧ W x₀ (pairTerm e₁ e₂)
+
+/-- **The window pulled back along a star of the fixed first factor of a pairing** (support;
+ledger S0.sequent): `(x₀, e₂)` is inside when the star `k` of `G` relates `x₀` to some `e₁` with
+`(x₀, pair(e₁, e₂))` inside `W`. For `⟨G, F⟩`, the hole on the right. -/
+def pairTransportFst (κ : Nat → Option (CaseSort genSignature.Base)) (a c : Nat)
+    (G : RawConstellation signature) (k : Nat) (W : Term signature → Term signature → Prop) :
+    Term signature → Term signature → Prop :=
+  fun x₀ e₂ => ∃ e₁, StarRelates κ a c G k x₀ e₁ ∧ W x₀ (pairTerm e₁ e₂)
+
+/-- **The counting step for a pairing, the hole on the left, star by star** (support; ledger
+S0.exec): in a keyed pairing `P` of `F` and `G`, a star `o` has a pair inside `W` iff its star of
+`F` has a pair inside `W` pulled back along its star of `G`. For any window. -/
+theorem starHits_keyedPairing_fst {key : Nat → Nat × Nat}
+    (hk : KeyedPairing κ a b c d F G P key) {o : Nat} (ho : Occurs P o)
+    (W : Term signature → Term signature → Prop) :
+    StarHits κ a d P W o ↔ StarHits κ a b F (pairTransportSnd κ a c G (key o).2 W) (key o).1 := by
+  constructor
+  · rintro ⟨x₀, w, hW, hr⟩
+    obtain ⟨e₁, e₂, rfl, hF, hG⟩ := (hk.1 o ho x₀ w).mp hr
+    exact ⟨x₀, e₁, ⟨e₂, hG, hW⟩, hF⟩
+  · rintro ⟨x₀, e₁, ⟨e₂, hG, hW⟩, hF⟩
+    exact ⟨x₀, pairTerm e₁ e₂, hW, (hk.1 o ho x₀ _).mpr ⟨e₁, e₂, rfl, hF, hG⟩⟩
+
+/-- **The counting step for a pairing, the hole on the right, star by star** (support; ledger
+S0.exec): in a keyed pairing `P` of `G` and `F`, a star `o` has a pair inside `W` iff its star of
+`F` has a pair inside `W` pulled back along its star of `G`. For any window. -/
+theorem starHits_keyedPairing_snd {key : Nat → Nat × Nat}
+    (hk : KeyedPairing κ a c b d G F P key) {o : Nat} (ho : Occurs P o)
+    (W : Term signature → Term signature → Prop) :
+    StarHits κ a d P W o ↔ StarHits κ a b F (pairTransportFst κ a c G (key o).1 W) (key o).2 := by
+  constructor
+  · rintro ⟨x₀, w, hW, hr⟩
+    obtain ⟨e₁, e₂, rfl, hG, hF⟩ := (hk.1 o ho x₀ w).mp hr
+    exact ⟨x₀, e₂, ⟨e₁, hG, hW⟩, hF⟩
+  · rintro ⟨x₀, e₂, ⟨e₁, hG, hW⟩, hF⟩
+    exact ⟨x₀, pairTerm e₁ e₂, hW, (hk.1 o ho x₀ _).mpr ⟨e₁, e₂, rfl, hG, hF⟩⟩
+
+/-- **A star of `F` inside a window pulled back along a star of the second factor is keyed by a
+star of the pairing** (support; ledger S0.exec), which has a pair inside the window. -/
+theorem exists_starHits_keyedPairing_fst {key : Nat → Nat × Nat}
+    (hk : KeyedPairing κ a b c d F G P key) {k l : Nat}
+    (h : StarHits κ a b F (pairTransportSnd κ a c G l W) k) :
+    ∃ o, Occurs P o ∧ key o = (k, l) ∧ StarHits κ a d P W o := by
+  obtain ⟨x₀, e₁, ⟨e₂, hG, -⟩, hF⟩ := id h
+  obtain ⟨o, ho, hko⟩ := hk.2.2 k l x₀ e₁ e₂ hF hG
+  refine ⟨o, ho, hko, (starHits_keyedPairing_fst hk ho W).mpr ?_⟩
+  rw [hko]
+  exact h
+
+/-- **A star of `F` inside a window pulled back along a star of the first factor is keyed by a
+star of the pairing** (support; ledger S0.exec), which has a pair inside the window. -/
+theorem exists_starHits_keyedPairing_snd {key : Nat → Nat × Nat}
+    (hk : KeyedPairing κ a c b d G F P key) {k l : Nat}
+    (h : StarHits κ a b F (pairTransportFst κ a c G k W) l) :
+    ∃ o, Occurs P o ∧ key o = (k, l) ∧ StarHits κ a d P W o := by
+  obtain ⟨x₀, e₂, ⟨e₁, hG, -⟩, hF⟩ := id h
+  obtain ⟨o, ho, hko⟩ := hk.2.2 k l x₀ e₁ e₂ hG hF
+  refine ⟨o, ho, hko, (starHits_keyedPairing_snd hk ho W).mpr ?_⟩
+  rw [hko]
+  exact h
+
+/-- **Hitting alike passes through a pairing, the hole on the left** (support; ledger S0.exec):
+if `F` and `F'` hit alike every pull-back of `W` along a star of `G`, then keyed pairings of `F`
+with `G` and of `F'` with `G` hit `W` alike (`sameCapped_of_keyed`). For any window. Selected
+pairings are keyed pairings (`keyedPairing_of_selected`). -/
+theorem sameHitsAt_keyedPairing_fst {key key' : Nat → Nat × Nat}
+    (hk : KeyedPairing κ a b c d F G P key) (hk' : KeyedPairing κ a b c d F' G P' key')
+    (W : Term signature → Term signature → Prop)
+    (hW : ∀ l, SameHitsAt κ a b F F' (pairTransportSnd κ a c G l W)) :
+    SameHitsAt κ a d P P' W :=
+  sameCapped_of_keyed (H := fun o => StarHits κ a d P W o)
+    (K := fun l k => StarHits κ a b F (pairTransportSnd κ a c G l W) k)
+    (key := fun o => ((key o).2, (key o).1)) (H' := fun o => StarHits κ a d P' W o)
+    (K' := fun l k => StarHits κ a b F' (pairTransportSnd κ a c G l W) k)
+    (key' := fun o => ((key' o).2, (key' o).1))
+    (fun _ ho => (starHits_keyedPairing_fst hk ho.occurs W).mp ho)
+    (fun o o' ho ho' e => hk.2.1 o o' ho.occurs ho'.occurs
+      (Prod.ext (congrArg Prod.snd e) (congrArg Prod.fst e)))
+    (fun _ _ h =>
+      let ⟨o, _, hko, ho⟩ := exists_starHits_keyedPairing_fst hk h
+      ⟨o, ho, Prod.ext (congrArg Prod.snd hko) (congrArg Prod.fst hko)⟩)
+    (fun _ ho => (starHits_keyedPairing_fst hk' ho.occurs W).mp ho)
+    (fun o o' ho ho' e => hk'.2.1 o o' ho.occurs ho'.occurs
+      (Prod.ext (congrArg Prod.snd e) (congrArg Prod.fst e)))
+    (fun _ _ h =>
+      let ⟨o, _, hko, ho⟩ := exists_starHits_keyedPairing_fst hk' h
+      ⟨o, ho, Prod.ext (congrArg Prod.snd hko) (congrArg Prod.fst hko)⟩)
+    (fun l => (hW l).1) (fun l => (hW l).2)
+
+/-- **Hitting alike passes through a pairing, the hole on the right** (support; ledger S0.exec):
+if `F` and `F'` hit alike every pull-back of `W` along a star of `G`, then keyed pairings of `G`
+with `F` and of `G` with `F'` hit `W` alike. For any window. -/
+theorem sameHitsAt_keyedPairing_snd {key key' : Nat → Nat × Nat}
+    (hk : KeyedPairing κ a c b d G F P key) (hk' : KeyedPairing κ a c b d G F' P' key')
+    (W : Term signature → Term signature → Prop)
+    (hW : ∀ k, SameHitsAt κ a b F F' (pairTransportFst κ a c G k W)) :
+    SameHitsAt κ a d P P' W :=
+  sameCapped_of_keyed (H := fun o => StarHits κ a d P W o)
+    (K := fun k l => StarHits κ a b F (pairTransportFst κ a c G k W) l) (key := key)
+    (H' := fun o => StarHits κ a d P' W o)
+    (K' := fun k l => StarHits κ a b F' (pairTransportFst κ a c G k W) l) (key' := key')
+    (fun _ ho => (starHits_keyedPairing_snd hk ho.occurs W).mp ho)
+    (fun o o' ho ho' e => hk.2.1 o o' ho.occurs ho'.occurs e)
+    (fun _ _ h =>
+      let ⟨o, _, hko, ho⟩ := exists_starHits_keyedPairing_snd hk h
+      ⟨o, ho, hko⟩)
+    (fun _ ho => (starHits_keyedPairing_snd hk' ho.occurs W).mp ho)
+    (fun o o' ho ho' e => hk'.2.1 o o' ho.occurs ho'.occurs e)
+    (fun _ _ h =>
+      let ⟨o, _, hko, ho⟩ := exists_starHits_keyedPairing_snd hk' h
+      ⟨o, ho, hko⟩)
+    (fun k => (hW k).1) (fun k => (hW k).2)
+
+/-- **The counting step through a pairing whose fixed second factor has one star** (support;
+ledger S0.exec): if the stars of `G` are all at index `0`, a keyed pairing of `F` and `G` has a
+star, or two distinct stars, inside `W` iff `F` has inside `W` pulled back along that star
+(`capped_of_keyed`, with no second star of the fixed factor). For any window. -/
+theorem hit_keyedPairing_fst_oneStar {key : Nat → Nat × Nat}
+    (hk : KeyedPairing κ a b c d F G P key)
+    (hG0 : ∀ l x₀ e, StarRelates κ a c G l x₀ e → l = 0)
+    (W : Term signature → Term signature → Prop) :
+    (HitOnce κ a d P W ↔ HitOnce κ a b F (pairTransportSnd κ a c G 0 W)) ∧
+      (HitTwice κ a d P W ↔ HitTwice κ a b F (pairTransportSnd κ a c G 0 W)) := by
+  have h0 : ∀ {l k : Nat}, StarHits κ a b F (pairTransportSnd κ a c G l W) k → l = 0 :=
+    fun ⟨_, _, ⟨_, hr, _⟩, _⟩ => hG0 _ _ _ hr
+  obtain ⟨c₁, c₂⟩ := capped_of_keyed (H := fun o => StarHits κ a d P W o)
+    (K := fun l k => StarHits κ a b F (pairTransportSnd κ a c G l W) k)
+    (key := fun o => ((key o).2, (key o).1))
+    (fun o ho => (starHits_keyedPairing_fst hk ho.occurs W).mp ho)
+    (fun o o' ho ho' e => hk.2.1 o o' ho.occurs ho'.occurs
+      (Prod.ext (congrArg Prod.snd e) (congrArg Prod.fst e)))
+    (fun l k h =>
+      let ⟨o, _, hko, ho⟩ := exists_starHits_keyedPairing_fst hk h
+      ⟨o, ho, Prod.ext (congrArg Prod.snd hko) (congrArg Prod.fst hko)⟩)
+  constructor
+  · refine c₁.trans ⟨?_, fun ⟨k, hk0⟩ => ⟨0, k, hk0⟩⟩
+    rintro ⟨l, k, hl⟩
+    obtain rfl := h0 hl
+    exact ⟨k, hl⟩
+  · refine c₂.trans ⟨?_, fun ⟨k, k', hkk, g, g'⟩ => .inl ⟨0, k, k', hkk, g, g'⟩⟩
+    rintro (⟨l, k, k', hkk, g, g'⟩ | ⟨l, l', k, k', hll, g, g'⟩)
+    · obtain rfl := h0 g
+      exact ⟨k, k', hkk, g, g'⟩
+    · exact absurd ((h0 g).trans (h0 g').symm) hll
+
+/-- **The pull-back of a union of joint patterns along a star of a pairing's fixed second factor
+is one** (support; ledger S0.pres): for a per-star `G : A → C` between generated types and a
+window `W` at `A × (B × C)` of `IsJointUnionWindow`, the window `pairTransportSnd` of `W` along
+the star `l` of `G` is of `IsJointUnionWindow` at `A × B`. Two of its pairs `(x₁, e₁)` and
+`(x₂, e₁')`, with their witnesses in `C`: the pattern `pair(ℓ_A, ℓ_B)` of the anti-unifiers, under
+the context that also types the anti-unifier `ℓ_C` of the two witnesses
+(`exists_antiUnifier_triple`). An instance of it comes with an instance of `ℓ_C` that the star
+relates its first component to, and with which it lies inside `W`, by minimality against the
+star's pattern and against a joint pattern of `A × (B × C)` through the two triples inside `W`
+(`instanceSet_of_antiUnify_pair`, twice nested). The input is shared between the two factors: the
+one variable-sharing that a pairing adds, read here with no unification, no `HMGU` and no
+choice. -/
+theorem isJointUnionWindow_pairTransportSnd (ha : κ a = some A) (hc : κ c = some C)
+    (hG : PerStarArrow κ a c G) (l : Nat) (hW : IsJointUnionWindow A (.prod B C) W) :
+    IsJointUnionWindow A B (pairTransportSnd κ a c G l W) := by
+  rintro x₁ e₁ x₂ e₁' hx₁ he₁ hx₂ he₁' ⟨e₂, hr₁, hw₁⟩ ⟨e₂', hr₂, hw₂⟩
+  have he₂ := (hr₁.isValue ha hc hG.shape).2
+  have he₂' := (hr₂.isValue ha hc hG.shape).2
+  obtain ⟨Γ₀, T₀, hT₀, h₀₁, h₀₂, hsub⟩ :=
+    hW x₁ (pairTerm e₁ e₂) x₂ (pairTerm e₁' e₂') hx₁ (.pair he₁ he₂) hx₂ (.pair he₁' he₂') hw₁ hw₂
+  obtain ⟨Γₗ, Tₗ, hTₗ, hgraph⟩ := exists_graph_pattern ha hc hG hr₁.occurs
+  obtain ⟨ΓM, θ, θ', hM₀, hM₁, hM₂, hθ, hθ', a₀, a₁, -, b₀, b₁, -⟩ :=
+    exists_antiUnifier_triple hx₁ hx₂ he₁ he₁' he₂ he₂'
+  refine ⟨ΓM, pairTerm (antiUnify A x₁ x₂) (antiUnify B e₁ e₁'), .pair hM₀ hM₁,
+    instanceSet_pair_iff.mpr ⟨θ, hθ, a₀, a₁⟩, instanceSet_pair_iff.mpr ⟨θ', hθ', b₀, b₁⟩,
+    fun x₀ e hxe => ?_⟩
+  obtain ⟨σ, hσ, rfl, rfl⟩ := instanceSet_pair_iff.mp hxe
+  refine ⟨Term.subst σ (antiUnify C e₂ e₂'),
+    (hgraph _ _).mpr (instanceSet_of_antiUnify_pair hM₀ hM₂ hTₗ ((hgraph _ _).mp hr₁)
+      ((hgraph _ _).mp hr₂) hσ), hsub _ _ ?_⟩
+  have h := instanceSet_of_antiUnify_pair (s₁ := A) (s₂ := .prod B C) (u₁ := x₁)
+    (u₂ := pairTerm e₁ e₂) (v₁ := x₂) (v₂ := pairTerm e₁' e₂') (Γ := ΓM) hM₀
+    (by rw [antiUnify_pair]; exact .pair hM₁ hM₂) hT₀ h₀₁ h₀₂ hσ
+  rw [antiUnify_pair, subst_pairTerm] at h
+  exact h
+
+/-- **The pull-back of a union of joint patterns along a star of a pairing's fixed first factor
+is one** (support; ledger S0.pres): for a per-star `G : A → C` between generated types and a
+window `W` at `A × (C × B)` of `IsJointUnionWindow`, the window `pairTransportFst` of `W` along
+the star `k` of `G` is of `IsJointUnionWindow` at `A × B`. As for the second factor, the two
+components of the product exchanged. No unification, no `HMGU` and no choice. -/
+theorem isJointUnionWindow_pairTransportFst (ha : κ a = some A) (hc : κ c = some C)
+    (hG : PerStarArrow κ a c G) (k : Nat) (hW : IsJointUnionWindow A (.prod C B) W) :
+    IsJointUnionWindow A B (pairTransportFst κ a c G k W) := by
+  rintro x₁ e₂ x₂ e₂' hx₁ he₂ hx₂ he₂' ⟨e₁, hr₁, hw₁⟩ ⟨e₁', hr₂, hw₂⟩
+  have he₁ := (hr₁.isValue ha hc hG.shape).2
+  have he₁' := (hr₂.isValue ha hc hG.shape).2
+  obtain ⟨Γ₀, T₀, hT₀, h₀₁, h₀₂, hsub⟩ :=
+    hW x₁ (pairTerm e₁ e₂) x₂ (pairTerm e₁' e₂') hx₁ (.pair he₁ he₂) hx₂ (.pair he₁' he₂') hw₁ hw₂
+  obtain ⟨Γₖ, Tₖ, hTₖ, hgraph⟩ := exists_graph_pattern ha hc hG hr₁.occurs
+  obtain ⟨ΓM, θ, θ', hM₀, hM₁, hM₂, hθ, hθ', a₀, -, a₂, b₀, -, b₂⟩ :=
+    exists_antiUnifier_triple hx₁ hx₂ he₁ he₁' he₂ he₂'
+  refine ⟨ΓM, pairTerm (antiUnify A x₁ x₂) (antiUnify B e₂ e₂'), .pair hM₀ hM₂,
+    instanceSet_pair_iff.mpr ⟨θ, hθ, a₀, a₂⟩, instanceSet_pair_iff.mpr ⟨θ', hθ', b₀, b₂⟩,
+    fun x₀ e hxe => ?_⟩
+  obtain ⟨σ, hσ, rfl, rfl⟩ := instanceSet_pair_iff.mp hxe
+  refine ⟨Term.subst σ (antiUnify C e₁ e₁'),
+    (hgraph _ _).mpr (instanceSet_of_antiUnify_pair hM₀ hM₁ hTₖ ((hgraph _ _).mp hr₁)
+      ((hgraph _ _).mp hr₂) hσ), hsub _ _ ?_⟩
+  have h := instanceSet_of_antiUnify_pair (s₁ := A) (s₂ := .prod C B) (u₁ := x₁)
+    (u₂ := pairTerm e₁ e₂) (v₁ := x₂) (v₂ := pairTerm e₁' e₂') (Γ := ΓM) hM₀
+    (by rw [antiUnify_pair]; exact .pair hM₁ hM₂) hT₀ h₀₁ h₀₂ hσ
+  rw [antiUnify_pair, subst_pairTerm] at h
+  exact h
+
+end KeyedPairings
+
+end PairingContexts
+
+/-- **Existence, proved: selected pairings of per-star arrows exist under `HMGU`, and are per-star
+arrows** (generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the statement
+`selectedPairingsExist`): under `HMGU` one exists (`exists_selectedPairingExecution`, the two
+factors read at the fixed typings of their sorts); and every selected pairing is a per-star arrow
+and a keyed pairing (`PairingContexts.keyedPairing_of_selected`), whose relation pairs the
+factors' relations on one input, each the union of its stars'
+(`arrowRel_iff_exists_starRelates`). `HMGU` enters the first clause only. -/
+theorem selectedPairingsExist_holds : selectedPairingsExist := by
+  intro κ a b c d A B C ha hb hc hd F G hF hG
+  refine ⟨fun hMGU => ?_, fun P hP => ?_⟩
+  · exact exists_selectedPairingExecution hMGU SortOracle.gen SortCode.gen sortInhabited_gen
+      (κ₁ := arrowTyping A B) (κ₂ := arrowTyping A C) (a := 0) (b := 1) rfl rfl
+      (perStarArrow_arrowTyping ha hb hF) rfl rfl (perStarArrow_arrowTyping ha hc hG)
+  · obtain ⟨hPp, key, hrel, -, honto⟩ := keyedPairing_of_selected ha hb hc hd hF hG hP
+    refine ⟨hPp, fun x₀ w => ?_⟩
+    rw [arrowRel_iff_exists_starRelates hPp.shape]
+    constructor
+    · rintro ⟨o, ho⟩
+      obtain ⟨e₁, e₂, rfl, h₁, h₂⟩ := (hrel o ho.occurs x₀ w).mp ho
+      exact ⟨e₁, e₂, rfl, (arrowRel_iff_exists_starRelates hF.shape).mpr ⟨_, h₁⟩,
+        (arrowRel_iff_exists_starRelates hG.shape).mpr ⟨_, h₂⟩⟩
+    · rintro ⟨e₁, e₂, rfl, h₁, h₂⟩
+      obtain ⟨k, hk⟩ := (arrowRel_iff_exists_starRelates hF.shape).mp h₁
+      obtain ⟨l, hl⟩ := (arrowRel_iff_exists_starRelates hG.shape).mp h₂
+      obtain ⟨o, ho, hko⟩ := honto k l x₀ e₁ e₂ hk hl
+      refine ⟨o, (hrel o ho x₀ _).mpr ⟨e₁, e₂, rfl, ?_, ?_⟩⟩
+      · rw [hko]
+        exact hk
+      · rw [hko]
+        exact hl
+
+/-- **(J4), proved: pairing with a fixed per-star arrow keeps the invariant, on each side**
+(generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the statement
+`jointHittingPairing`). A selected pairing is a keyed pairing, with or without stars
+(`PairingContexts.keyedPairing_of_selected`), and the counting step carries hitting alike through
+it, window by window (`PairingContexts.sameHitsAt_keyedPairing_fst`,
+`PairingContexts.sameHitsAt_keyedPairing_snd`). The window of a joint pattern of `A × (B × C)`,
+pulled back along a star of the fixed factor, is a union of joint patterns of `A × B`, two pairs
+at a time (`PairingContexts.isJointUnionWindow_pairTransportSnd`,
+`PairingContexts.isJointUnionWindow_pairTransportFst`), where `SameJointHitting` applies. **No
+`HMGU`**, as for (J3): the two factors of a pairing share their input, and the pull-back is the
+set of common instances of two typed patterns, which is read two pairs at a time through
+anti-unifiers. For every selected execution of each side. -/
+theorem jointHittingPairing_holds : jointHittingPairing := by
+  intro κ a b c d A B C ha hb hc F F' G hF hF' hG hSJ
+  have hall : ∀ W, IsJointUnionWindow A B W → SameHitsAt κ a b F F' W :=
+    fun W hW => sameHitsAt_of_sameJointHitting ha hb hF hF' hSJ hW
+  refine ⟨fun hd P P' hP hP' A' D ha' hd' Γ W hW => ?_,
+    fun hd P P' hP hP' A' D ha' hd' Γ W hW => ?_⟩
+  · obtain rfl : A = A' := Option.some.inj (ha.symm.trans ha')
+    obtain rfl : CaseSort.prod B C = D := Option.some.inj (hd.symm.trans hd')
+    obtain ⟨-, key, hk⟩ := keyedPairing_of_selected ha hb hc hd hF hG hP
+    obtain ⟨-, key', hk'⟩ := keyedPairing_of_selected ha hb hc hd hF' hG hP'
+    exact sameHitsAt_keyedPairing_fst hk hk' (jointWindow Γ W) fun l =>
+      hall _ (isJointUnionWindow_pairTransportSnd ha hc hG l (isJointUnionWindow_jointWindow hW))
+  · obtain rfl : A = A' := Option.some.inj (ha.symm.trans ha')
+    obtain rfl : CaseSort.prod C B = D := Option.some.inj (hd.symm.trans hd')
+    obtain ⟨-, key, hk⟩ := keyedPairing_of_selected ha hc hb hd hG hF hP
+    obtain ⟨-, key', hk'⟩ := keyedPairing_of_selected ha hc hb hd hG hF' hP'
+    exact sameHitsAt_keyedPairing_snd hk hk' (jointWindow Γ W) fun k =>
+      hall _ (isJointUnionWindow_pairTransportFst ha hc hG k (isJointUnionWindow_jointWindow hW))
+
 end TranscendentalSyntax.MLL.CaseTyped
