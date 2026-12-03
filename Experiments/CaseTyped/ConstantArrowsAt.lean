@@ -16,7 +16,9 @@ entrenching a context dependency for initiality") and the review of #542 repeats
 item 4: "Move the generic constant-arrow realization and separation to a lower common owner as
 requested in #538; then initiality can depend only on that and the quotient"). It is a base
 module: it imports no module of an extension, and none of `CaseTyped.CoproductContexts`,
-`CaseTyped.ContextualCongruence`, `CaseTyped.ArrowCategory` or `CaseTyped.ArrowQuotientProofs`.
+`CaseTyped.ContextualCongruence`, `CaseTyped.ArrowCategory` or `CaseTyped.ArrowQuotientProofs`,
+which imports it for the quotient owner's absence of an initial object
+(`ArrowQuotientHom.exists_ne_two`, `ArrowQuotientHom.no_initial`).
 
 **What it proves**, over a sort signature `S` with a value `d s` of each sort.
 - *One-star arrows*: `[+i(s), −o(t)]` has one star (`twoRayStar_apply`) and the arrow shape

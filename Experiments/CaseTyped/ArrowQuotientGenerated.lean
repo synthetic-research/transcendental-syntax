@@ -1,5 +1,4 @@
 import Experiments.CaseTyped.ArrowCategory
-import Experiments.CaseTyped.ArrowQuotientNoInitial
 import Experiments.CaseTyped.ArrowQuotientProofs
 import Experiments.CaseTyped.CoproductContexts
 
@@ -63,10 +62,10 @@ What the owner does not give, and stays the generated types' own: `arrowTyping` 
 definition of `CaseTyped.Targets`, which the owner cannot be imported by; and the comparison with
 FinSet_{≠∅}, with its value types (`enumeratesValues_genValues` to
 `arrowCategoryEquivFinSet_holds`, `ValueSet`, `CaseArrowRep.toFun` to `CaseHom.toFun_surjective`,
-`valuePair`, and "objects are syntax"). Still proved apart from the owner, in
-`CaseTyped.NoInitialObject`: `CoproductContexts.noInitialCaseHom_holds`, which
-`arrowQuotientNoInitial_gen` proves from it here; that is the helpers' consolidation, the step
-after the switch-over.
+`valuePair`, and "objects are syntax"). Since the helpers' consolidation (the review of #548,
+6173764333, item 6), `CaseTyped.NoInitialObject`'s `CoproductContexts.noInitialCaseHom_holds` is
+the owner's `arrowQuotientNoInitial_holds` at the generated types too, the term of
+`arrowQuotientNoInitial_gen` here.
 
 **Source contract.** The review of #531 (6165264900), item 7, quoted above. The two sides are
 `CaseTyped.ArrowCategory` (#498, after the reviews of #496 and #498) and `CaseTyped.ArrowQuotient`
@@ -110,10 +109,10 @@ L.hMGU). Generated here: `arrowQuotientNoInitial_gen` (G1.comp, given S0.*). Sup
 nothing.
 
 **Imports.** `CaseTyped.ArrowCategory`, for #498's declarations; `CaseTyped.ArrowQuotientProofs`,
-for the owner's `arrowQuotientCategory`, and through it `CaseTyped.ArrowQuotient` (the owner's
-definitions); `CaseTyped.ArrowQuotientNoInitial`, for `arrowQuotientNoInitial_holds`;
-`CaseTyped.CoproductContexts`, for the statement `CoproductContexts.noInitialCaseHom`. No module of
-an extension, and no calibration module.
+for the owner's `arrowQuotientCategory` and `arrowQuotientNoInitial_holds`, and through it
+`CaseTyped.ArrowQuotient` (the owner's definitions); `CaseTyped.CoproductContexts`, for the
+statement `CoproductContexts.noInitialCaseHom`. No module of an extension, and no calibration
+module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

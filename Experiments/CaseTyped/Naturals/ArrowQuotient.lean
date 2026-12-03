@@ -1,4 +1,3 @@
-import Experiments.CaseTyped.ArrowQuotientNoInitial
 import Experiments.CaseTyped.ArrowQuotientProofs
 import Experiments.CaseTyped.Naturals.PMCategory
 
@@ -71,10 +70,10 @@ targets `natArrowCategory_holds`, `isNatArrowCategory_natCaseArrowCategory` and
 the comparison with PM (`NatHom.isPMFunction_rel`, `NatHom.exists_rel_of_isPMFunction`,
 `NatHom.toPMHom` and its properties, `natPMTransfer`), which is N's and reads the owner's
 relation. `natConstArrowsApart` is already the instance of the base's
-`CoproductContexts.constArrowsApart_at`. Still proved apart from the owner, in
-`CaseTyped.Naturals.NoInitialObject`: `NatHom.exists_ne_two` and `NatHom.no_initial`, which
-`arrowQuotientExistsNeTwo_nat` and `arrowQuotientNoInitial_nat` prove from it here; that is the
-helpers' consolidation, the step after the switch-over.
+`CoproductContexts.constArrowsApart_at`. Since the helpers' consolidation (the review of #548,
+6173764333, item 6), `CaseTyped.Naturals.NoInitialObject`'s `NatHom.exists_ne_two` and
+`NatHom.no_initial` are the owner's theorems at N too, the terms of
+`arrowQuotientExistsNeTwo_nat` and `arrowQuotientNoInitial_nat` here.
 
 **Source contract.** The review of #531 (6165264900), item 7, quoted above; #538's description
 ("It would replace `NatHom.exists_ne_two`, `NatHom.no_initial` and `natConstArrowsApart` by its
@@ -136,9 +135,9 @@ S3.N). Supplied here: nothing.
 `CaseTyped.Naturals.Instances` (`natOracle`, `SortCode.nat`) and
 `CaseTyped.Naturals.InternalCompletenessAt` (`isValue_natValue`);
 `CaseTyped.ArrowQuotientProofs`, for the owner's (`arrowQuotientCategory`,
-`arrowQuotientSeparation_at`, `ArrowQuotientHom.rel_comp`), and through it
-`CaseTyped.ArrowQuotient` (the owner's definitions); `CaseTyped.ArrowQuotientNoInitial`, for
-`ArrowQuotientHom.exists_ne_two` and `ArrowQuotientHom.no_initial`. No calibration module.
+`arrowQuotientSeparation_at`, `ArrowQuotientHom.rel_comp`, `ArrowQuotientHom.exists_ne_two`,
+`ArrowQuotientHom.no_initial`), and through it `CaseTyped.ArrowQuotient` (the owner's
+definitions). No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals

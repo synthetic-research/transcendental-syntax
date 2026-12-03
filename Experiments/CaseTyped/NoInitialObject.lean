@@ -32,8 +32,10 @@ of that module is changed here.
   (`SortOracle.gen`) and their values (`isValue_genValue`), a line each since the helpers'
   consolidation (the review of #548, 6173764333, item 6); their statements are unchanged.
 - *`noInitialCaseHom_holds`*: in #498's bundled category of case-defined arrows up to `≃_c`, every
-  object has two distinct arrows into `2`, the classes of the two constant arrows
-  (`CaseHom.ofRep_eq_ofRep_iff`); so no object has exactly one arrow into every object.
+  object has two distinct arrows into `2`, the classes of the two constant arrows; so no object
+  has exactly one arrow into every object. It is the quotient owner's `arrowQuotientNoInitial_holds`
+  (`CaseTyped.ArrowQuotientProofs`) at the generated types, since the helpers' consolidation:
+  `CaseHom` is the owner's hom-type there, by definition (`CaseTyped.ArrowQuotientGenerated`).
 
 **Source contract.**
 - The review of #529 (6164738061), item 9, quoted above.
@@ -91,8 +93,8 @@ S0.*): `caseArrow_constArrow`, `constArrow_not_equivC`, `constArrowsApart_holds`
 `constArrowsApart_at`, `noInitialType_at`) and `constArrow`; through it `CaseTyped.Grounding`
 (`SortOracle.gen`), `CaseTyped.Sorts` (`sortInhabited_gen`) and `CaseTyped.CoPoints`
 (`isValue_genValue`). `CaseTyped.CoproductContexts`, for the statements; through it
-`CaseTyped.ArrowCategory` (`arrowTyping`, `CaseHom`, `CaseHom.ofRep`,
-`CaseHom.ofRep_eq_ofRep_iff`). No proof or calibration module of this step.
+`CaseTyped.ArrowCategory` (`arrowTyping`, `CaseHom`) and `CaseTyped.ArrowQuotientProofs` (the
+owner's `arrowQuotientNoInitial_holds`). No proof or calibration module of this step.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -155,19 +157,13 @@ theorem noInitialGeneratedType_holds : noInitialGeneratedType := fun I =>
   noInitialType_at SortOracle.gen isValue_genValue I
 
 /-- **No object of the bundled category is initial, proved** (generated; ledger G1.comp, given
-S0.*; the statement `noInitialCaseHom`): the classes of the two constant arrows `A → 2` are
-distinct, two representatives having one class exactly when they are `≃_c`
-(`CaseHom.ofRep_eq_ofRep_iff`); so an object with exactly one arrow into `2` does not exist. No
-`HMGU`: the hom-types do not depend on it. -/
-theorem noInitialCaseHom_holds : noInitialCaseHom := by
-  have two : ∀ A : CaseSort genSignature.Base, ∃ f g : CaseHom A Fixtures.two, f ≠ g := fun A =>
-    let ⟨hl, hr, hne⟩ := constArrowsApart_holds A
-    ⟨CaseHom.ofRep ⟨_, hl⟩, CaseHom.ofRep ⟨_, hr⟩,
-      fun e => hne (CaseHom.ofRep_eq_ofRep_iff.mp e)⟩
-  refine ⟨two, fun I h => ?_⟩
-  obtain ⟨f, g, hfg⟩ := two I
-  obtain ⟨k, hk⟩ := h Fixtures.two
-  exact hfg ((hk f).trans (hk g).symm)
+S0.*; the statement `noInitialCaseHom`): the quotient owner's `arrowQuotientNoInitial_holds`
+(`CaseTyped.ArrowQuotientProofs`) at the generated types, their sort oracle and their values,
+`CaseHom` being the owner's hom-type and `Fixtures.two` the sort `1 + 1` by definition: the classes
+of the two constant arrows `A → 2` are distinct, so an object with exactly one arrow into every
+object does not exist. No `HMGU`: the hom-types do not depend on it. -/
+theorem noInitialCaseHom_holds : noInitialCaseHom :=
+  arrowQuotientNoInitial_holds genSignature SortOracle.gen genValue isValue_genValue
 
 end CoproductContexts
 

@@ -479,7 +479,6 @@ Experiments.CaseTyped.NoInitialObject	X
 Experiments.CaseTyped.ConstantArrowsAt	X
 Experiments.CaseTyped.ArrowQuotient	X
 Experiments.CaseTyped.ArrowQuotientProofs	X
-Experiments.CaseTyped.ArrowQuotientNoInitial	X
 Experiments.CaseTyped.ArrowQuotientGenerated	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
