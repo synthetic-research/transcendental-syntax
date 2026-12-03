@@ -499,6 +499,7 @@ Experiments.CaseTyped.Sliced.Universe	X
 Experiments.CaseTyped.Sliced.Execution	X
 Experiments.CaseTyped.Sliced.Targets	X
 Experiments.CaseTyped.NegativeGuards	X
+Experiments.CaseTyped.NegativeGuardProofs	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
