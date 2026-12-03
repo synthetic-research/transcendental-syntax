@@ -8,7 +8,7 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the statements of
 `CaseTyped.CoproductJointContexts`, after the review of #537 (review 6169025961), item 9: where
-#534's copairing stands under #537's invariant for contexts with pairing. It proves all seven.
+#534's copairing stands under #537's invariant for contexts with pairing. It proves all eight.
 None was found false, and no statement of that module, of #534 or of #537 is changed here. Every
 declaration is in the namespace `CoproductJointContexts`.
 
@@ -46,6 +46,12 @@ declaration is in the namespace `CoproductJointContexts`.
 - *(c′)* (`copairBetaJointHitting_holds`, `copairBetaPairingContext_holds`): #534's
   `pointCover_copairBeta` gives that the composite and the operand cover each other, and #537's
   (J7) that two arrows that cover each other have the invariant; then soundness.
+- *The restrictions of a copairing of restrictions* (`copairRestrictionsPairingContext_holds`):
+  a composite of an injection then `h` and the restriction on that side are two composites of
+  one arrow in one context, which have the invariant by #537's (J3); a composite of the
+  injection then the copairing `F` of the restrictions has the restriction's, by (c′); the
+  invariant is transitive, and gives the equivalence by soundness. So `h` and `F` are not told
+  apart through the injections, up to `PairingContextEquiv`.
 
 **Where `HMGU` and the atoms enter.** `HMGU` and an atom of a product sort enter the third
 clause of (b′) and its converse only, through `pairingContextCompletenessClosedEndpoints_holds`.
@@ -74,8 +80,10 @@ T1, in `CaseTyped.ContextualCongruenceProofs`: `isAntiUnifier_antiUnify` (l. 563
   `ContextEquiv` (#537's `pairingContextGreatest_holds`, clause 3), so η fails up to it. For the
   mediating arrow's uniqueness the inclusion is not enough: its failure asks for two arrows
   whose composites with each injection are equivalent, which is more to ask of the finer
-  relation; by hand, not in Lean, (c′) with #537's (J3) gives that at the fixture. Neither is
-  a theorem here: #534's fixture is proved in `CaseTyped.CoproductContextCalibration`, and no
+  relation. That half is proved here, for any arrow (`copairRestrictionsPairingContext_holds`);
+  with #534's fixture, where the arrow and the copairing of its restrictions are not
+  context-equivalent, the failure follows, by hand, not in Lean. The two failures are not
+  theorems here: #534's fixture is proved in `CaseTyped.CoproductContextCalibration`, and no
   proof module imports a calibration module.
 - That the restricted window of a joint pattern is one typed pattern's window.
 - Anything about the case-defined arrows, the terminal object, products and coproducts
@@ -92,16 +100,17 @@ T1, in `CaseTyped.ContextualCongruenceProofs`: `isAntiUnifier_antiUnify` (l. 563
   copairing lives, and the conclusion to the copairing's typing.
 - *(c′) goes through covering*, as #534's (c) does: it gives the invariant at once.
 
-**Choice.** Four of the seventeen public declarations use `Classical.choice`:
+**Choice.** Five of the eighteen public declarations use `Classical.choice`:
 `copairPairingContextEquiv_holds`, `copairPairingContextEquivReflects_holds`,
-`copairBetaJointHitting_holds` and `copairBetaPairingContext_holds`, through
+`copairBetaJointHitting_holds`, `copairBetaPairingContext_holds` and
+`copairRestrictionsPairingContext_holds`, through
 `SelectedCompositeExecution` and `PairingContextEquiv`, whose definitions depend on it, and
 through the theorems they apply. The other thirteen use `propext` and `Quot.sound` at most, or no
 axiom: the interpolation lemma and its closure, the windows under a tag, the transport of
 typings, and (a′) itself, `copairSameJointHitting_holds`, with `sameJointHitting_copair_iff` and
 `sameJointHitting_copair_typing`.
 
-**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved: the seven
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved: the eight
 `_holds` theorems, with their statements' items and given ids; `sameJointHitting_copair_typing`
 (G1.comp, given S0.* and S1.syntax). Support, proved: `antiUnify_tagged`,
 `isTwoPointPatternWindow_summand_jointWindow`, `isTwoPointPatternWindow_summandWindow` and
@@ -481,6 +490,73 @@ theorem copairBetaPairingContext_holds : copairBetaPairingContext := by
     exact pairingContextSoundness_holds κg ag bg C A hga hgb E g
       ((perStarArrow_typing (κ' := arrowTyping C A) (a' := 0) (b' := 1) hga hgb).mpr hEp) hg
       ((sameJointHitting_typing (κ' := arrowTyping C A) (a' := 0) (b' := 1) hga hgb).mpr hS)
+
+/-! ## The restrictions of a copairing of restrictions -/
+
+/-- **A copairing of the two restrictions of an arrow has that arrow's restrictions, up to
+equivalence in every one-hole context with pairing, proved** (generated; ledger G1.comp, given
+S0.*, S1.syntax and S1.wire; the statement `copairRestrictionsPairingContext`). At the typing of
+the cut (#534's `cutTyping`), the injection and `h` are per-star arrows, so each restriction is
+one, at the fixed typing (`keyedJoin_of_selected`).
+- A composite `D` of the injection then `h` and the restriction on that side, both composites
+  of one arrow in one context, have the same capped hitting function on joint patterns: #537's
+  (J3) at `h` against itself (`jointHittingSelected_holds`).
+- A composite `D'` of the injection then `F` has that of the restriction on that side: (c′)
+  (`copairBetaJointHitting_holds`).
+- The invariant is symmetric and transitive, so `D` and `D'` have it; read at the typing `κ`
+  (`sameJointHitting_typing`), it gives the equivalence, by #537's soundness
+  (`pairingContextSoundness_holds`).
+
+For every selected execution; no `HMGU`, no atom of sort `1` and no atom of a product sort. The
+cut's atom is immaterial to a selected composite, by definition. -/
+theorem copairRestrictionsPairingContext_holds : copairRestrictionsPairingContext := by
+  intro κ u a b A B C c₀ hu ha hb h E₁ E₂ F hh hE₁ hE₂ hF D D' hD hD'
+  have hι : ∀ c : Bool,
+      PerStarArrow (cutTyping (projSort c B C) (.sum B C) A) 0 1 (injArrow c) := fun c =>
+    perStarArrow_twoRayStar (A := projSort c B C) (B := .sum B C) rfl rfl
+      (inT_genericPoint (sortInhabited_gen _))
+      ((inTWith_injTerm_iff c).mpr (inT_genericPoint (sortInhabited_gen _)))
+  have hh' : ∀ c : Bool, PerStarArrow (cutTyping (projSort c B C) (.sum B C) A) 1 2 h := fun c =>
+    (perStarArrow_typing (κ := κ) (a := a) (b := b)
+      (κ' := cutTyping (projSort c B C) (.sum B C) A) (a' := 1) (b' := 2) ha hb).mp hh
+  -- a restriction is a per-star arrow from the summand to `A`
+  have hres : ∀ (c : Bool) {E : RawConstellation signature},
+      SelectedCompositeExecution a (injArrow c) h E →
+      PerStarArrow (arrowTyping (projSort c B C) A) 0 1 E := fun c {E} hE =>
+    (perStarArrow_typing (κ := cutTyping (projSort c B C) (.sum B C) A) (a := 0) (b := 2)
+      (κ' := arrowTyping (projSort c B C) A) (a' := 0) (b' := 1) rfl rfl).mp
+      (keyedJoin_of_selected (A := projSort c B C) (B := .sum B C) (C := A) rfl rfl rfl (hι c)
+        (hh' c) hE).1
+  have hEc : SelectedCompositeExecution a (injArrow c₀) h (cond c₀ E₂ E₁) := by
+    cases c₀
+    · exact hE₁
+    · exact hE₂
+  -- two composites of the injection then `h` have the invariant: (J3)
+  have hJ3 : SameJointHitting (arrowTyping (projSort c₀ B C) A) 0 1 D (cond c₀ E₂ E₁) :=
+    (sameJointHitting_typing (κ := cutTyping (projSort c₀ B C) (.sum B C) A) (a := 0) (b := 2)
+      (κ' := arrowTyping (projSort c₀ B C) A) (a' := 0) (b' := 1) rfl rfl).mp
+      ((jointHittingSelected_holds (cutTyping (projSort c₀ B C) (.sum B C) A) 1 2 (.sum B C) A
+        rfl rfl h h (hh' c₀) (hh' c₀) (fun _ _ _ _ _ _ _ => ⟨Iff.rfl, Iff.rfl⟩)).1 0
+        (projSort c₀ B C) (injArrow c₀) D (cond c₀ E₂ E₁) rfl (hι c₀) hD hEc)
+  -- a composite of the injection then `F` has the invariant of the restriction on that side
+  obtain ⟨β₁, β₂⟩ := copairBetaJointHitting_holds A B C E₁ E₂ F (hres false hE₁)
+    (hres true hE₂) hF
+  have hβ : PerStarArrow (arrowTyping (projSort c₀ B C) A) 0 1 D' ∧
+      SameJointHitting (arrowTyping (projSort c₀ B C) A) 0 1 D' (cond c₀ E₂ E₁) := by
+    cases c₀
+    · exact β₁ D' hD'
+    · exact β₂ D' hD'
+  have hSJ : SameJointHitting (arrowTyping (projSort c₀ B C) A) 0 1 D D' :=
+    fun A' B' ha' hb' Γ W hW =>
+      ⟨(hJ3 A' B' ha' hb' Γ W hW).1.trans (hβ.2 A' B' ha' hb' Γ W hW).1.symm,
+        (hJ3 A' B' ha' hb' Γ W hW).2.trans (hβ.2 A' B' ha' hb' Γ W hW).2.symm⟩
+  exact pairingContextSoundness_holds κ u b (projSort c₀ B C) A hu hb D D'
+    ((perStarArrow_typing (κ' := arrowTyping (projSort c₀ B C) A) (a' := 0) (b' := 1) hu hb).mpr
+      (hres c₀ hD))
+    ((perStarArrow_typing (κ' := arrowTyping (projSort c₀ B C) A) (a' := 0) (b' := 1) hu hb).mpr
+      hβ.1)
+    ((sameJointHitting_typing (κ' := arrowTyping (projSort c₀ B C) A) (a' := 0) (b' := 1) hu
+      hb).mpr hSJ)
 
 end CoproductJointContexts
 

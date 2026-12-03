@@ -11,11 +11,11 @@ reconstruction in the main library. This module puts #534's copairing (`CaseType
 (`SameJointHitting`, `CaseTyped.PairingContexts`), after the review of #537 (review 6169025961),
 item 9. It is a statement-first specification, as those two modules are: every target as a
 `def … : Prop`, stated before any proof. The proofs are in
-`CaseTyped.CoproductJointContextProofs`; each docstring names its proof. The module was written
-in two parts, each stated before its own proof and the second not changing the code of the
-first: the interpolation lemma with (a′) to (c′), all proved, none found false; and the
-restrictions of a copairing of restrictions, which is to be proved. No statement of #534 or of
-#537 is changed, and every declaration here is in the namespace `CoproductJointContexts`.
+`CaseTyped.CoproductJointContextProofs`; each docstring names its proof. The module was written in
+two parts, each stated before its own proof and the second not changing the code of the first: the
+interpolation lemma with (a′) to (c′); and the restrictions of a copairing of restrictions. Every
+statement here is proved, and none was found false. No statement of #534 or of #537 is changed, and
+every declaration here is in the namespace `CoproductJointContexts`.
 
 **The question.** #534 proves that the copairing respects and reflects the capped hitting
 function on rectangles (`SameHitting`), with no `HMGU`: a copairing is the tagged sum of its
@@ -144,7 +144,7 @@ its companion, and `copairRestrictionsPairingContext`. `summandInterpolation`,
 `summandWindowClosure` and `copairSameJointHitting` depend on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, each stated here and
-proved in `CaseTyped.CoproductJointContextProofs`, the last to be proved there, none a target row,
+proved in `CaseTyped.CoproductJointContextProofs`, none a target row,
 since in the base scope target rows stand only in `CaseTyped.Targets`: `summandInterpolation` and
 `summandWindowClosure` (G1.comp, given S0.*); `copairSameJointHitting` (G1.comp, given S0.* and
 S1.syntax); `copairBetaJointHitting` and `copairBetaPairingContext` (G1.comp, given S0.*, S1.syntax
@@ -345,7 +345,7 @@ whose composites with each injection are equivalent, and the statement below is 
 the finer relation and for any arrow. -/
 
 /-- **A copairing of the two restrictions of an arrow has that arrow's restrictions, up to
-equivalence in every one-hole context with pairing** (generated, to be proved in
+equivalence in every one-hole context with pairing** (generated, proved in
 `CaseTyped.CoproductJointContextProofs`: `copairRestrictionsPairingContext_holds`; ledger G1.comp,
 given S0.*, S1.syntax and S1.wire; beyond the brief's list, for its remark that "η and the
 mediator's uniqueness fail up to ContextEquiv (#534), so they fail up to PairingContextEquiv,
