@@ -1,4 +1,4 @@
-import Experiments.CaseTyped.CentralComparisonGate
+import Experiments.CaseTyped.CentralComparisonProofs
 
 /-!
 # R_c⁺: the decisive H8 comparison's remaining fixtures, calibrated
@@ -10,7 +10,8 @@ specification `CaseTyped.CentralComparison` (the review of #556, review 61772714
 by its `_holds` theorem, as stated there, through the comparison that
 `CaseTyped.CentralComparisonProofs` proves. No module imports it. The tests and lists below are
 computed by the kernel's evaluation (`decide +kernel`), with no `native_decide`; the rest reads the
-statements of `CaseTyped.CentralComparisonProofs` and `CaseTyped.CentralComparisonGate`.
+statements of `CaseTyped.CentralComparisonProofs`. It needs nothing of
+`CaseTyped.CentralComparisonGate`, and does not import it.
 
 **What it proves.**
 - *Counting through the equivalence* (`CentralComparisonGate.counts_of_codes`): at checked tables,
@@ -84,8 +85,8 @@ L.encoding); the counting lemmas, `sliceAt_of` and the three slices (L.encoding)
 target: the enumerations and records (`vectors`, `lawsHold`, `classRecord`, `classVectors`,
 `zPart`), as fixture data (L.encoding).
 
-**Imports.** `CaseTyped.CentralComparisonGate`, and through it `CaseTyped.CentralComparisonProofs`,
-the specification, the independent data and #540's to #556's modules. No other calibration module.
+**Imports.** `CaseTyped.CentralComparisonProofs`, for the statements and #563's lemmas, and through
+it the specification, the independent data and #540's to #556's modules. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
