@@ -984,6 +984,343 @@ theorem lift_target (hG : G.IsStrict) (hA : A.IsStrict) (θ : G.Cell2) (g : Tota
 end Lifting
 
 end CentralTwoCategories
+namespace CentralTwoCategories
+
+/-! ## 3. The reconstruction (H8-13c) -/
+
+section ResiduesMore
+
+open CentralLaws CentralComparison
+
+variable {m : Nat}
+
+/-- **`0` is a left unit of the sum** (support; ledger L.encoding). -/
+theorem fin_zero_add {z c : Fin m} (hz : z.val = 0) : z + c = c :=
+  (fin_add_comm z c).trans (add_of_val_zero c z hz)
+
+/-- **A sum solved for a summand** (support; ledger L.encoding). -/
+theorem fin_eq_sub_of_add_eq {a b c : Fin m} (h : a + b = c) : a = c - b := by
+  apply fin_eq_of_eqMod
+  have h₁ := (val_add_eqMod a b).symm.trans (eqMod_of_fin_eq h)
+  refine EqMod.trans ?_ (val_sub_eqMod c b).symm
+  apply eqMod_of_dvd
+  have e : (a.val : Int) - (c.val - b.val) = ((a.val : Int) + b.val) - c.val := by omega
+  rw [e]
+  exact dvd_of_eqMod h₁
+
+/-- **The negative of a negative** (support; ledger L.encoding). -/
+theorem fin_neg_neg (a : Fin m) : -(-a) = a := by
+  apply fin_eq_of_eqMod
+  refine (val_neg_eqMod (-a)).trans ?_
+  have h := EqMod.neg (val_neg_eqMod a)
+  rw [Int.neg_neg] at h
+  exact h
+
+end ResiduesMore
+
+section Congruences
+
+variable {G : TwoCategoryData} {A : ActionData G}
+
+/-- **Lifts of equal 1-cells at equal points are equal** (support; ledger L.encoding). -/
+theorem lift_congr (hA : A.IsStrict) {u u' : G.Cell1} {a a' : A.Point} (hu : u = u') (ha : a = a')
+    (h : A.over a = G.src1 u) (h' : A.over a' = G.src1 u') :
+    TotalArrow.lift hA u a h = TotalArrow.lift hA u' a' h' := by
+  subst hu
+  subst ha
+  rfl
+
+variable [DecidableEq A.Point] [DecidableEq G.Cell1] [DecidableEq A.Arrow] {hG : G.IsStrict}
+  {hA : A.IsStrict} {m : Nat}
+
+/-- **The compositor at equal arrows** (support; ledger L.encoding): its proof of composability
+is irrelevant. -/
+theorem PseudofunctorData.compositor_congr (β : PseudofunctorData (total G A hG hA) m)
+    {g g' f f' : TotalArrow G A} (hg : g = g') (hf : f = f') (h : g.point = A.tgt f.arrow)
+    (h' : g'.point = A.tgt f'.arrow) : β.compositor g f h = β.compositor g' f' h' := by
+  subst hg
+  subst hf
+  rfl
+
+end Congruences
+
+section Reconstruction
+
+open CentralComparison
+
+variable {G : TwoCategoryData} {A : ActionData G} [DecidableEq A.Point] [DecidableEq G.Cell1]
+  [DecidableEq A.Arrow] {hG : G.IsStrict} {hA : A.IsStrict} {m : Nat}
+
+/-- **A vertical arrow after any arrow** (support; ledger L.encoding; H8-13c, l. 31): for a
+normal-unit, factorisation-normal `β`, `C(V_k, s) = c(k, h)` for `s = (u, h)`, since
+`s = V_h ∘ ℓ_u(a)` and the compositor vanishes on both canonical factorisations. -/
+theorem compositor_vertical_after (β : PseudofunctorData (total G A hG hA) m) (hN : β.NormalUnit)
+    (hF : β.FactorisationNormal) (k : A.Arrow) (s : TotalArrow G A)
+    (hk : A.src k = A.tgt s.arrow) :
+    β.compositor (TotalArrow.vertical hG hA k) s hk = curryC β k s.arrow hk := by
+  have hVL := TotalArrow.factor_composable hG hA s
+  have hfac := factor hG hA s
+  have hkV : (TotalArrow.vertical hG hA k).point =
+      A.tgt (TotalArrow.vertical hG hA s.arrow).arrow :=
+    hk
+  have hcomp := vertical_comp hG hA k s.arrow hk
+  let r : TotalArrow G A := ⟨s.point, s.cell, A.comp k s.arrow, s.over_point, by
+    rw [hA.src_comp _ _ hk, s.src_arrow]⟩
+  have h₁ : (TotalArrow.vertical hG hA k).point =
+      A.tgt ((total G A hG hA).comp1 (TotalArrow.vertical hG hA s.arrow)
+        (TotalArrow.lift hA s.cell s.point s.over_point)).arrow := by
+    rw [hfac]
+    exact hk
+  have h₂ : ((total G A hG hA).comp1 (TotalArrow.vertical hG hA k)
+      (TotalArrow.vertical hG hA s.arrow)).point =
+        A.tgt (TotalArrow.lift hA s.cell s.point s.over_point).arrow := by
+    rw [hcomp]
+    show A.src (A.comp k s.arrow) = A.tgt (A.id (A.actPoint s.cell s.point))
+    rw [hA.src_comp _ _ hk, hA.tgt_id, s.src_arrow]
+  have e := hN.assoc (TotalArrow.vertical hG hA k) (TotalArrow.vertical hG hA s.arrow)
+    (TotalArrow.lift hA s.cell s.point s.over_point) hkV hVL h₁ h₂
+  have z₁ : (β.compositor (TotalArrow.vertical hG hA s.arrow)
+      (TotalArrow.lift hA s.cell s.point s.over_point) hVL).val = 0 := hF s
+  have z₂ : (β.compositor ((total G A hG hA).comp1 (TotalArrow.vertical hG hA k)
+      (TotalArrow.vertical hG hA s.arrow)) (TotalArrow.lift hA s.cell s.point s.over_point)
+      h₂).val = 0 := by
+    rw [β.compositor_congr hcomp rfl h₂ (TotalArrow.factor_composable hG hA r)]
+    exact hF r
+  rw [fin_zero_add z₁, add_of_val_zero _ _ z₂, β.compositor_congr rfl hfac h₁ hk] at e
+  exact e
+
+/-- **The compositor after a vertical arrow** (support; ledger L.encoding; H8-13c, l. 39:
+"conjugating vertical h by ℓ_w"): for a normal-unit, factorisation-normal `β`, an arrow
+`p = (w, k)` and an arrow `x` of the fibre ending at its source,
+`C(p, V_x) = b_w(x) + c(k, A_w x)`. -/
+theorem compositor_vertical (β : PseudofunctorData (total G A hG hA) m) (hN : β.NormalUnit)
+    (hF : β.FactorisationNormal) (p : TotalArrow G A) (x : A.Arrow) (hp : p.point = A.tgt x)
+    (hb : A.over (A.src x) = G.src1 p.cell)
+    (hc : A.src p.arrow = A.tgt (A.actArrow p.cell x)) :
+    β.compositor p (TotalArrow.vertical hG hA x) hp =
+      curryB β p.cell x hb + curryC β p.arrow (A.actArrow p.cell x) hc := by
+  have hVL := TotalArrow.factor_composable hG hA p
+  have hfac := factor hG hA p
+  have hLx : (TotalArrow.lift hA p.cell p.point p.over_point).point =
+      A.tgt (TotalArrow.vertical hG hA x).arrow := hp
+  let q : TotalArrow G A := ⟨A.src x, p.cell, A.actArrow p.cell x, hb, hA.src_actArrow _ _ hb⟩
+  have hq : (total G A hG hA).comp1 (TotalArrow.lift hA p.cell p.point p.over_point)
+      (TotalArrow.vertical hG hA x) = q := by
+    rw [total_comp1 hG hA _ _ hLx]
+    apply TotalArrow.ext
+    · rfl
+    · show G.comp1 p.cell (G.id1 (A.over (A.src x))) = p.cell
+      rw [hb]
+      exact hG.comp1_id1 _
+    · show A.comp (A.id (A.actPoint p.cell p.point)) (A.actArrow p.cell x) = A.actArrow p.cell x
+      rw [hp, ← hA.tgt_actArrow _ _ hb, hA.id_comp]
+  have h₁ : (TotalArrow.vertical hG hA p.arrow).point =
+      A.tgt ((total G A hG hA).comp1 (TotalArrow.lift hA p.cell p.point p.over_point)
+        (TotalArrow.vertical hG hA x)).arrow := by
+    rw [hq]
+    exact hc
+  have h₂ : ((total G A hG hA).comp1 (TotalArrow.vertical hG hA p.arrow)
+      (TotalArrow.lift hA p.cell p.point p.over_point)).point =
+        A.tgt (TotalArrow.vertical hG hA x).arrow := by
+    rw [hfac]
+    exact hp
+  have e := hN.assoc (TotalArrow.vertical hG hA p.arrow)
+    (TotalArrow.lift hA p.cell p.point p.over_point) (TotalArrow.vertical hG hA x) hVL hLx h₁ h₂
+  have z : (β.compositor (TotalArrow.vertical hG hA p.arrow)
+      (TotalArrow.lift hA p.cell p.point p.over_point) hVL).val = 0 := hF p
+  have hb' : A.over (A.tgt x) = G.src1 p.cell := (hA.over_src_tgt x).symm.trans hb
+  rw [fin_zero_add z, β.compositor_congr hfac rfl h₂ hp,
+    β.compositor_congr rfl hq h₁ hc,
+    compositor_vertical_after β hN hF p.arrow q hc,
+    β.compositor_congr (lift_congr hA rfl hp p.over_point hb') rfl hLx rfl] at e
+  exact e.symm
+
+/-- **The compositor after a lift** (support; ledger L.encoding; H8-13c, l. 39: "replacing the
+pair of lifts by the composite lift with label t"): for a normal-unit, factorisation-normal `β`,
+an arrow `p = (w, k)` from `A_v c`, `C(p, ℓ_v(c)) = t_(w,v)(c)`. -/
+theorem compositor_lift (β : PseudofunctorData (total G A hG hA) m) (hN : β.NormalUnit)
+    (hF : β.FactorisationNormal) (p : TotalArrow G A) (v : G.Cell1) (c : A.Point)
+    (hc : A.over c = G.src1 v) (hp : p.point = A.tgt (TotalArrow.lift hA v c hc).arrow)
+    (hpv : G.src1 p.cell = G.tgt1 v) :
+    β.compositor p (TotalArrow.lift hA v c hc) hp = curryT β p.cell v c hpv hc := by
+  have hpt : p.point = A.actPoint v c := hp.trans (hA.tgt_id _)
+  have hVL := TotalArrow.factor_composable hG hA p
+  have hfac := factor hG hA p
+  have hLl : (TotalArrow.lift hA p.cell p.point p.over_point).point =
+      A.tgt (TotalArrow.lift hA v c hc).arrow := hp
+  have hcwv : A.over c = G.src1 (G.comp1 p.cell v) := hc.trans (hG.src1_comp1 _ _ hpv).symm
+  let r : TotalArrow G A := ⟨c, G.comp1 p.cell v, p.arrow, hcwv, by
+    rw [p.src_arrow, hpt, hA.actPoint_comp1 _ _ _ hpv hc]⟩
+  have hl : (total G A hG hA).comp1 (TotalArrow.lift hA p.cell p.point p.over_point)
+      (TotalArrow.lift hA v c hc) = TotalArrow.lift hA r.cell r.point r.over_point := by
+    rw [total_comp1 hG hA _ _ hLl]
+    apply TotalArrow.ext
+    · rfl
+    · rfl
+    · show A.comp (A.id (A.actPoint p.cell p.point))
+          (A.actArrow p.cell (A.id (A.actPoint v c))) =
+        A.id (A.actPoint (G.comp1 p.cell v) c)
+      have hpv' : A.over (A.actPoint v c) = G.src1 p.cell :=
+        (hA.over_actPoint _ _ hc).trans hpv.symm
+      have hii := hA.id_comp (A.id (A.actPoint p.cell (A.actPoint v c)))
+      rw [hA.tgt_id] at hii
+      rw [hA.actArrow_id _ _ hpv', hpt, hii, hA.actPoint_comp1 _ _ _ hpv hc]
+  have h₁ : (TotalArrow.vertical hG hA p.arrow).point =
+      A.tgt ((total G A hG hA).comp1 (TotalArrow.lift hA p.cell p.point p.over_point)
+        (TotalArrow.lift hA v c hc)).arrow := by
+    rw [hl]
+    exact TotalArrow.factor_composable hG hA r
+  have h₂ : ((total G A hG hA).comp1 (TotalArrow.vertical hG hA p.arrow)
+      (TotalArrow.lift hA p.cell p.point p.over_point)).point =
+        A.tgt (TotalArrow.lift hA v c hc).arrow := by
+    rw [hfac]
+    exact hp
+  have e := hN.assoc (TotalArrow.vertical hG hA p.arrow)
+    (TotalArrow.lift hA p.cell p.point p.over_point) (TotalArrow.lift hA v c hc) hVL hLl h₁ h₂
+  have z₁ : (β.compositor (TotalArrow.vertical hG hA p.arrow)
+      (TotalArrow.lift hA p.cell p.point p.over_point) hVL).val = 0 := hF p
+  have z₂ : (β.compositor (TotalArrow.vertical hG hA p.arrow)
+      ((total G A hG hA).comp1 (TotalArrow.lift hA p.cell p.point p.over_point)
+        (TotalArrow.lift hA v c hc)) h₁).val = 0 := by
+    rw [β.compositor_congr rfl hl h₁ (TotalArrow.factor_composable hG hA r)]
+    exact hF r
+  have hlift : TotalArrow.lift hA p.cell p.point p.over_point =
+      TotalArrow.lift hA p.cell (A.actPoint v c) ((hA.over_actPoint v c hc).trans hpv.symm) :=
+    lift_congr hA rfl hpt _ _
+  rw [add_of_val_zero _ _ z₂, fin_zero_add z₁, β.compositor_congr hfac rfl h₂ hp,
+    β.compositor_congr hlift rfl hLl (hA.tgt_id _).symm] at e
+  exact e.symm
+
+/-- **The compositor of a factorisation-normal pseudofunctor, reconstructed** (support; ledger
+L.encoding; H8-13c, l. 36: "C_N((w,k),(u,h))=c_z(k,A(w)h)+b_w(h)+t_(w,u)(a)"). -/
+theorem reconstruction_compositor (β : PseudofunctorData (total G A hG hA) m) (hN : β.NormalUnit)
+    (hF : β.FactorisationNormal) (g f : TotalArrow G A) (h : g.point = A.tgt f.arrow) :
+    β.compositor g f h =
+      curryC β g.arrow (A.actArrow g.cell f.arrow) (TotalArrow.arrows_composable hA h) +
+        curryB β g.cell f.arrow (TotalArrow.over_src_of_composable hA h) +
+        curryT β g.cell f.cell f.point (TotalArrow.cells_composable hA h) f.over_point := by
+  have hVL := TotalArrow.factor_composable hG hA f
+  have hfac := factor hG hA f
+  have hgV : g.point = A.tgt (TotalArrow.vertical hG hA f.arrow).arrow := h
+  have hob := TotalArrow.over_src_of_composable hA h
+  have h₁ : g.point = A.tgt ((total G A hG hA).comp1 (TotalArrow.vertical hG hA f.arrow)
+      (TotalArrow.lift hA f.cell f.point f.over_point)).arrow := by
+    rw [hfac]
+    exact h
+  have h₂ : ((total G A hG hA).comp1 g (TotalArrow.vertical hG hA f.arrow)).point =
+      A.tgt (TotalArrow.lift hA f.cell f.point f.over_point).arrow := by
+    rw [total_src1_comp1 hG hA g _ hgV]
+    exact hVL
+  have hcell : ((total G A hG hA).comp1 g (TotalArrow.vertical hG hA f.arrow)).cell = g.cell := by
+    rw [total_comp1_cell hG hA g _ hgV]
+    show G.comp1 g.cell (G.id1 (A.over (A.src f.arrow))) = g.cell
+    rw [hob]
+    exact hG.comp1_id1 _
+  have hpv : G.src1 ((total G A hG hA).comp1 g (TotalArrow.vertical hG hA f.arrow)).cell =
+      G.tgt1 f.cell := by
+    rw [hcell]
+    exact TotalArrow.cells_composable hA h
+  have e := hN.assoc g (TotalArrow.vertical hG hA f.arrow)
+    (TotalArrow.lift hA f.cell f.point f.over_point) hgV hVL h₁ h₂
+  have z : (β.compositor (TotalArrow.vertical hG hA f.arrow)
+      (TotalArrow.lift hA f.cell f.point f.over_point) hVL).val = 0 := hF f
+  have hT : curryT β ((total G A hG hA).comp1 g (TotalArrow.vertical hG hA f.arrow)).cell f.cell
+      f.point hpv f.over_point =
+        curryT β g.cell f.cell f.point (TotalArrow.cells_composable hA h) f.over_point :=
+    β.compositor_congr (lift_congr hA hcell rfl _ _) rfl _ _
+  rw [fin_zero_add z, β.compositor_congr rfl hfac h₁ h,
+    compositor_vertical β hN hF g f.arrow hgV hob (TotalArrow.arrows_composable hA h),
+    compositor_lift β hN hF _ f.cell f.point f.over_point h₂ hpv, hT] at e
+  rw [e, fin_add_comm (curryB β _ _ _)]
+
+/-- **The canonical 2-cell, whiskered by `V_k`, is the 2-cell** (support; ledger L.encoding;
+H8-13c, l. 39: "postwhiskering the canonical comparison by V_k"): `θ : (u, k ∘ α_a) ⇒ (u′, k)` is
+`1_(V_k) * θ̂_a`. -/
+theorem whisker_canonical (hG' : G.IsStrict) (hA' : A.IsStrict) (Θ : TotalCell G A)
+    (hc : (TotalCell.identity hG' hA' (TotalArrow.vertical hG' hA' Θ.target.arrow)).source.point =
+      A.tgt (TotalCell.canonical hG' hA' Θ.base Θ.source.point Θ.over_point).source.arrow) :
+    (total G A hG' hA').hcomp
+      (TotalCell.identity hG' hA' (TotalArrow.vertical hG' hA' Θ.target.arrow))
+      (TotalCell.canonical hG' hA' Θ.base Θ.source.point Θ.over_point) = Θ := by
+  rw [total_hcomp hG' hA' _ _ hc]
+  have hk : A.over (A.src Θ.target.arrow) = G.tgt1 (G.src2 Θ.base) := by
+    rw [Θ.target.over_src hA', Θ.target_cell]
+    exact (hG'.tgt1_src2 _).symm
+  have hα : A.over (A.src (A.component Θ.base Θ.source.point)) =
+      A.over (A.src Θ.target.arrow) := by
+    rw [hA'.over_src_tgt, Θ.target_composable hA']
+  apply TotalCell.ext
+  · show G.hcomp (G.id2 (G.id1 (A.over (A.src Θ.target.arrow)))) Θ.base = Θ.base
+    rw [hk]
+    exact hG'.id2_hcomp _
+  · apply TotalArrow.ext
+    · rfl
+    · show G.comp1 (G.id1 (A.over (A.src Θ.target.arrow))) (G.src2 Θ.base) = Θ.source.cell
+      rw [hk, hG'.id1_comp1, Θ.source_cell]
+    · show A.comp Θ.target.arrow (A.actArrow (G.id1 (A.over (A.src Θ.target.arrow)))
+          (A.component Θ.base Θ.source.point)) = Θ.source.arrow
+      rw [← hα, hA'.actArrow_id1, Θ.arrow_eq]
+  · apply TotalArrow.ext
+    · exact Θ.point_eq
+    · show G.comp1 (G.id1 (A.over (A.src Θ.target.arrow))) (G.tgt2 Θ.base) = Θ.target.cell
+      rw [hk, hG'.tgt1_src2, hG'.id1_comp1, Θ.target_cell]
+    · show A.comp Θ.target.arrow (A.actArrow (G.id1 (A.over (A.src Θ.target.arrow)))
+          (A.id (A.actPoint (G.tgt2 Θ.base) Θ.source.point))) = Θ.target.arrow
+      have hs : A.src Θ.target.arrow = A.actPoint (G.tgt2 Θ.base) Θ.source.point := by
+        rw [Θ.target.src_arrow, Θ.target_cell, Θ.point_eq]
+      rw [hs, hA'.actArrow_id _ _ (hG'.src1_id1 _).symm, hA'.actPoint_id1, ← hs, hA'.comp_id]
+
+/-- **The 2-action of a factorisation-normal pseudofunctor, reconstructed** (support; ledger
+L.encoding; H8-13c, l. 38: "L_N(θtot)=-z_a-c_y(k,α_a)"): by the horizontal law at `1_(V_k)` and
+`θ̂_a`, whose composite is the 2-cell (`whisker_canonical`). -/
+theorem reconstruction_action (β : PseudofunctorData (total G A hG hA) m) (hN : β.NormalUnit)
+    (hF : β.FactorisationNormal) (Θ : TotalCell G A) :
+    β.action Θ = -curryZ β Θ.base Θ.source.point Θ.over_point -
+      curryC β Θ.target.arrow (A.component Θ.base Θ.source.point) (Θ.target_composable hA) := by
+  have hc : (TotalCell.identity hG hA (TotalArrow.vertical hG hA Θ.target.arrow)).source.point =
+      A.tgt (TotalCell.canonical hG hA Θ.base Θ.source.point Θ.over_point).source.arrow :=
+    Θ.target_composable hA
+  have ht : (TotalCell.identity hG hA (TotalArrow.vertical hG hA Θ.target.arrow)).target.point =
+      A.tgt (TotalCell.canonical hG hA Θ.base Θ.source.point Θ.over_point).target.arrow := by
+    show A.src Θ.target.arrow = A.tgt (A.id (A.actPoint (G.tgt2 Θ.base) Θ.source.point))
+    rw [hA.tgt_id, Θ.target.src_arrow, Θ.target_cell, Θ.point_eq]
+  have e : β.action ((total G A hG hA).hcomp
+        (TotalCell.identity hG hA (TotalArrow.vertical hG hA Θ.target.arrow))
+        (TotalCell.canonical hG hA Θ.base Θ.source.point Θ.over_point)) +
+      β.compositor (TotalArrow.vertical hG hA Θ.target.arrow)
+        (TotalCell.canonical hG hA Θ.base Θ.source.point Θ.over_point).source hc =
+      β.compositor (TotalArrow.vertical hG hA Θ.target.arrow)
+          (TotalArrow.lift hA (G.tgt2 Θ.base) Θ.source.point
+            (Θ.over_point.trans (hG.src1_src2 Θ.base))) ht +
+        β.action (TotalCell.identity hG hA (TotalArrow.vertical hG hA Θ.target.arrow)) +
+        β.action (TotalCell.canonical hG hA Θ.base Θ.source.point Θ.over_point) :=
+    hN.horizontal (TotalCell.identity hG hA (TotalArrow.vertical hG hA Θ.target.arrow))
+      (TotalCell.canonical hG hA Θ.base Θ.source.point Θ.over_point) hc ht
+  have z₁ : (β.compositor (TotalArrow.vertical hG hA Θ.target.arrow)
+      (TotalArrow.lift hA (G.tgt2 Θ.base) Θ.source.point
+        (Θ.over_point.trans (hG.src1_src2 Θ.base))) ht).val = 0 := by
+    have hcg := β.compositor_congr (g := TotalArrow.vertical hG hA Θ.target.arrow)
+      (g' := TotalArrow.vertical hG hA Θ.target.arrow) rfl
+      (lift_congr hA Θ.target_cell Θ.point_eq.symm Θ.target.over_point
+        (Θ.over_point.trans (hG.src1_src2 Θ.base)))
+      (TotalArrow.factor_composable hG hA Θ.target) ht
+    rw [← hcg]
+    exact hF Θ.target
+  have z₂ : (β.action (TotalCell.identity hG hA
+      (TotalArrow.vertical hG hA Θ.target.arrow))).val = 0 :=
+    hN.action_id2 _
+  rw [whisker_canonical hG hA Θ hc,
+    compositor_vertical_after β hN hF Θ.target.arrow
+      (TotalCell.canonical hG hA Θ.base Θ.source.point Θ.over_point).source hc, fin_zero_add z₁,
+    fin_zero_add z₂] at e
+  rw [fin_eq_sub_of_add_eq e]
+  show _ = -(-β.action (TotalCell.canonical hG hA Θ.base Θ.source.point Θ.over_point)) - _
+  rw [fin_neg_neg]
+  rfl
+
+end Reconstruction
+
+end CentralTwoCategories
 
 /-! ## The statements, proved -/
 
@@ -1083,6 +1420,13 @@ theorem centralComparison_factorisation_holds : centralComparison_factorisation 
       fun f h u a ha hc he => factor_unique hG.toIsStrict hA f h u a ha hc he,
       fun θ f hf => lift_source hG.toIsStrict hA θ f hf,
       fun θ g hg => lift_target hG.toIsStrict hA θ g hg⟩
+
+/-- **(3) The reconstruction holds** (generated; ledger G1.rel, given L.encoding): H8-13c's two
+formulas, `reconstruction_compositor` and `reconstruction_action`, from the independent laws. -/
+theorem centralComparison_reconstruction_holds : centralComparison_reconstruction :=
+  fun _ _ _ _ _ _ _ _ β hN hF =>
+    ⟨fun g f h => reconstruction_compositor β hN hF g f h,
+      fun Θ => reconstruction_action β hN hF Θ⟩
 end Holds
 
 end TranscendentalSyntax.MLL.CaseTyped

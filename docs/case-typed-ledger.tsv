@@ -8051,7 +8051,7 @@ CaseTyped.centralComparison_equivalence	Experiments.CaseTyped.CentralComparison	
 CaseTyped.centralComparison_factorisation	Experiments.CaseTyped.CentralComparison	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.centralComparison_laws	Experiments.CaseTyped.CentralComparison	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.centralComparison_normalisation	Experiments.CaseTyped.CentralComparison	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	target
-CaseTyped.centralComparison_reconstruction	Experiments.CaseTyped.CentralComparison	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	target
+CaseTyped.centralComparison_reconstruction	Experiments.CaseTyped.CentralComparison	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.centralComparison_total	Experiments.CaseTyped.CentralComparison	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.CentralComparison.add_of_val_zero	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralComparison.decodeAction_of_strict	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
@@ -8077,6 +8077,7 @@ CaseTyped.CentralComparison.val_add_eqMod	Experiments.CaseTyped.CentralCompariso
 CaseTyped.CentralComparison.val_neg_eqMod	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralComparison.val_ofInt	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralComparison.val_sub_eqMod	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.PseudofunctorData.compositor_congr	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.TotalArrow.comp_assoc	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.TotalArrow.comp_congr	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.TotalArrow.comp_identity	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
@@ -8085,6 +8086,9 @@ CaseTyped.CentralTwoCategories.TotalArrow.over_src_actArrow	Experiments.CaseType
 CaseTyped.CentralTwoCategories.TotalCell.identity_vcomp	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.TotalCell.vcomp_identity	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.bTwo_isStrictTwoGroupoid	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.compositor_lift	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.compositor_vertical	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.compositor_vertical_after	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.eq_vertical	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.factor	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.factor_unique	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
@@ -8092,10 +8096,16 @@ CaseTyped.CentralTwoCategories.fin_add_add_comm	Experiments.CaseTyped.CentralCom
 CaseTyped.CentralTwoCategories.fin_add_assoc	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.fin_add_comm	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.fin_add_neg	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.fin_eq_sub_of_add_eq	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.fin_neg_add	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.fin_neg_neg	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.fin_zero_add	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.id1_comp1_id1	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.lift_congr	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.lift_source	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.lift_target	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.reconstruction_action	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.reconstruction_compositor	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.total_comp1	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.total_comp1_assoc	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.total_comp1_cell	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
@@ -8121,10 +8131,12 @@ CaseTyped.CentralTwoCategories.total_vcomp_assoc	Experiments.CaseTyped.CentralCo
 CaseTyped.CentralTwoCategories.total_vcomp_base	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.vertical_comp	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTwoCategories.vertical_id	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTwoCategories.whisker_canonical	Experiments.CaseTyped.CentralComparisonProofs	base	support	L.encoding	-	-	proved
 CaseTyped.centralComparison_coordinates_holds	Experiments.CaseTyped.CentralComparisonProofs	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.centralComparison_decode_holds	Experiments.CaseTyped.CentralComparisonProofs	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.centralComparison_factorisation_holds	Experiments.CaseTyped.CentralComparisonProofs	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.centralComparison_laws_holds	Experiments.CaseTyped.CentralComparisonProofs	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
+CaseTyped.centralComparison_reconstruction_holds	Experiments.CaseTyped.CentralComparisonProofs	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.centralComparison_total_holds	Experiments.CaseTyped.CentralComparisonProofs	base	generated	G1.rel	L.encoding	7341828593,7342327667,6177271465	proved
 CaseTyped.Fixtures.emptyRelationSystem	Experiments.CaseTyped.ConstraintCompilerCategoryCalibration	base	calibration	L.encoding	-	7342327667	target
 CaseTyped.Fixtures.fixtureRestrictedArrows	Experiments.CaseTyped.ConstraintCompilerCategoryCalibration	base	calibration	G1.comp	S0.*,L.encoding	7342327667,7341973333	proved
