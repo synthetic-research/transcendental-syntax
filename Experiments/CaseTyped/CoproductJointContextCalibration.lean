@@ -1,6 +1,7 @@
 import Experiments.CaseTyped.CoproductContextCalibration
 import Experiments.CaseTyped.CoproductJointContextProofs
 import Experiments.CaseTyped.CoproductEtaProofs
+import Experiments.CaseTyped.PairingContextLawProofs
 
 /-!
 # R_c⁺: η and the mediating arrow's uniqueness up to the contexts with pairing, calibration
@@ -14,9 +15,10 @@ composition, and #541's theorem that their composites with each injection are eq
 one-hole context with pairing (`CaseTyped.CoproductJointContextProofs`). It is the "downstream
 calibration importing both" that the review of #541 asks for in its item 7, so that no proof
 module imports a calibration. It also proves the two fixtures of the exact η criterion
-(`CaseTyped.CoproductEta`, (H5)). Nothing imports this module.
+(`CaseTyped.CoproductEta`, (H5)), and the three fixtures of `CaseTyped.PairingContextLaws` on
+whether mutual point cover is necessary for the invariant. Nothing imports this module.
 
-**What it proves, in two parts.** *Part 1, the joint fixture.* Let `h = toUnitArrow`, the arrow
+**What it proves, in three parts.** *Part 1, the joint fixture.* Let `h = toUnitArrow`, the arrow
 `2 → 1`, the one generic star `x ↦ ⋆`; let
 `E₁` and `E₂` be any selected composites of `ι₁` and of `ι₂` then `h`, its two restrictions; and
 let `F` be any copairing of `E₁` and `E₂`. Every statement is for every such `E₁`, `E₂` and `F`,
@@ -67,6 +69,25 @@ at every typing with an atom `a` of sort `2`, an atom `b` of sort `1`, and an at
   `PairingContextEquiv`, with no `HMGU`. The equivalence is not between two arrows that the pole
   rejects at every window: the closed pattern `pair(inl ⋆, inr ⋆)` is hit by one star only.
 
+*Part 3, mutual point cover is not necessary for the invariant* (the second part of
+`CaseTyped.PairingContextLaws`; the review of #541, item 9). The same table, named
+`PairingContextLaws.fullDiag`, and its four stars split by tags, the table of the rows
+`(inl ⋆, y)`, `(inl ⋆, inl ⋆)`, `(inr ⋆, y)` and `(inr ⋆, inr ⋆)`
+(`PairingContextLaws.fullDiagSplit`), written out by hand with no execution.
+- *The second is the first split by tags* (`perStarArrow_fullDiagSplit`,
+  `starRelates_fullDiagSplit`, `tagSplit_fullDiagSplit`), in the sense of (H1)'s keyed
+  correspondence.
+- *The invariant with a cover on one side only* (`fixturePointCoverNotNecessary_holds`): the two
+  have `SameJointHitting`, the first passing the η criterion (part 2), and are
+  `PairingContextEquiv`; the second covers the first; the first does not cover the second, whose
+  stars `inl ⋆ ↦ y` and `inr ⋆ ↦ y` relate the two pairs of the anti-diagonal, which the first
+  relates by its one star `x ↦ y`.
+- *With no cover on either side* (`fixtureNeitherCovers_holds`): every copairing of the two and
+  every copairing of the two in the other order, at `2 + 2 → 2`, have `SameJointHitting`, are
+  `PairingContextEquiv`, and neither covers the other.
+- *So mutual point cover is not necessary* (`pointCoverNotNecessary_holds`): the two copairings
+  written out are witnesses. No `HMGU` in this part, and no atom of a product sort.
+
 **Which atoms each clause takes.** The inequivalence (clauses 3 and 4, and the two gathered
 statements' last clauses) takes an atom of sort `2`, an atom of sort `1` where the arrows end,
 and an atom of sort `1` where the separator starts, which may be the same one. *No atom of a
@@ -97,6 +118,14 @@ property is refuted beyond these two clauses of the supplied construction.
   clause again; and one fixture where it holds and η holds, with an arrow that is no copairing by
   construction." Their statements are `CoproductEta.fixtureEtaCriterionFails` and
   `CoproductEta.fixtureEtaCriterionHolds` (`CaseTyped.CoproductEta`).
+- For part 3: the review of #541, item 9 ("Investigate whether mutual PointCover is necessary
+  for SameJointHitting"), and the brief's item 3: "A proof, or a fixture of two per-star arrows
+  with SameJointHitting neither of which covers the other. #533's witness against necessity for
+  SameHitting does not serve: it lacks SameJointHitting." The statements are
+  `PairingContextLaws.fixturePointCoverNotNecessary`, `PairingContextLaws.fixtureNeitherCovers`
+  and `PairingContextLaws.pointCoverNotNecessary` (`CaseTyped.PairingContextLaws`); `PointCover`
+  is #526's (`CaseTyped.ContextualCongruenceProofs`, l. 817), and (J7) is #537's
+  `jointHittingOfPointCover` (`CaseTyped.PairingContexts`, l. 617).
 - #534, in the library: `CoproductContexts.fixtureGenericRestrictions` (l. 357),
   `CoproductContexts.fixtureGenericRestrictions_separated` (l. 397),
   `CoproductContexts.fixtureGenericRestrictions_exist` (l. 446),
@@ -119,7 +148,8 @@ property is refuted beyond these two clauses of the supplied construction.
 - Anything about the laws of the case-defined arrows up to `≃_c` (#529), which hold: both arrows
   of part 1 are case-defined and `≃_c`, and the context that separates them is a per-star arrow
   that is not case-defined. The table of part 2 is ill-split, its two stars relating one input,
-  and is no member. The distinction from `CaseHom` stays.
+  and is no member; so are the arrows of part 3, which says nothing of whether case-defined
+  arrows with the invariant cover each other. The distinction from `CaseHom` stays.
 - A category, a quotient type or an identity type, anything about univalence, a context with
   more than one hole, or anything at N.
 - A count of shadow classes: "fails every test" is #534's verdict, the universe's split
@@ -144,7 +174,12 @@ property is refuted beyond these two clauses of the supplied construction.
 - *The typed patterns of `2 × 2` through the two points of the anti-diagonal* are read through
   the anti-unifier of the two pairs, whose two variables differ, as #537 reads a pulled-back
   window; no case analysis on the pattern is made.
-- *Namespace.* Every declaration here is in `CoproductEta`.
+- *The tables of part 3 are written out*, and the second is shown to be the first split by
+  tags on the tables themselves; "neither covers the other" is obtained by copairing the two in
+  the two orders, a cover of a copairing being a cover of each operand
+  (`PairingContextLaws.pointCover_of_copair`).
+- *Namespace.* The declarations of parts 1 and 2 are in `CoproductEta`, and those of part 3 in
+  `PairingContextLaws`, as their statements are.
 
 **Choice.** `Classical.choice` enters through `SelectedCompositeExecution`,
 `PairingContexts.Context.Sends`, `PairingContextEquiv` and the theorems applied. Its users here:
@@ -153,7 +188,11 @@ property is refuted beyond these two clauses of the supplied construction.
 `fixtureEtaCriterionHolds_holds`; and `not_equivC_of_member_of_fails`, through D1-a
 (`rcShaped_of_arrowSequent`). `genericPointContext`, `perStarArrow_fullDiag`,
 `starRelates_fullDiag_iff`, `jointWindow_two_antidiagonal` and `etaCriterion_fullDiag` use
-`propext` and `Quot.sound` at most.
+`propext` and `Quot.sound` at most. In part 3, `fixturePointCoverNotNecessary_holds`,
+`fixtureNeitherCovers_holds` and `pointCoverNotNecessary_holds` use it, through
+`PairingContextEquiv` and through `CoproductEta.etaCriterion_iff_twoStars`;
+`perStarArrow_fullDiagSplit`, `starRelates_fullDiagSplit` and `tagSplit_fullDiagSplit` use
+`propext` and `Quot.sound` only. So 10 of the 18 declarations use it.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing. Calibration,
 proved: `calEtaMediator_joined`, `calEtaNotPairingContextual`,
@@ -162,7 +201,10 @@ S1.syntax, S1.wire and L.hMGU); `fixtureEtaCriterionHolds_holds` (G1.comp, given
 and S1.wire); `sends_genericPointContext` (G1.comp, given S0.* and S1.wire);
 `perStarArrow_fullDiag`, `starRelates_fullDiag_iff`, `jointWindow_two_antidiagonal` and
 `etaCriterion_fullDiag` (G1.comp, given S0.*); with the data `genericPointContext` (G1.comp).
-Support, proved: `not_equivC_of_member_of_fails` (S0.interface).
+In part 3: `fixturePointCoverNotNecessary_holds`, `perStarArrow_fullDiagSplit`,
+`starRelates_fullDiagSplit` and `tagSplit_fullDiagSplit` (G1.comp, given S0.*);
+`fixtureNeitherCovers_holds` and `pointCoverNotNecessary_holds` (G1.comp, given S0.* and
+S1.syntax). Support, proved: `not_equivC_of_member_of_fails` (S0.interface).
 
 **Imports.** `CaseTyped.CoproductContextCalibration`, for #534's fixture
 (`fixtureGenericRestrictions_holds`, `fixtureGenericRestrictions_separated_holds`,
@@ -174,6 +216,8 @@ it `CaseTyped.PairingContextProofs` (`pairingContextGreatest_holds`,
 `CaseTyped.PairingContexts` (`PairingContexts.Context`, `PairingContextEquiv`).
 `CaseTyped.CoproductEtaProofs`, for (H3) and (H4) (`etaCriterionJointHitting_holds`,
 `etaPairingContextEquiv_holds`); through it `CaseTyped.CoproductEta`, whose two fixtures are
+proved here. `CaseTyped.PairingContextLawProofs`, for part 3 (`pointCover_tagSplit`,
+`pointCover_of_copair`); through it `CaseTyped.PairingContextLaws`, whose three fixtures are
 proved here. The first is a calibration module, and this is one: no module imports it.
 -/
 
@@ -666,5 +710,246 @@ theorem fixtureEtaCriterionHolds_holds : fixtureEtaCriterionHolds := by
 end EtaFixtures
 
 end CoproductEta
+
+namespace PairingContextLaws
+
+/-! ## Mutual point cover is not necessary for the invariant: the fixtures
+
+The fixtures of the second part of `CaseTyped.PairingContextLaws` (the review of #541, item 9),
+in that module's namespace. -/
+
+section CoverFixtures
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+
+/-- **The four stars split by tags are a per-star arrow `2 → 2`** (calibration; ledger G1.comp,
+given S0.*): the table of the rows `(inl ⋆, y)`, `(inl ⋆, inl ⋆)`, `(inr ⋆, y)` and
+`(inr ⋆, inr ⋆)`, each typed under the generic point's context
+(`perStarArrow_rowTable_of_typed`). No choice. -/
+theorem perStarArrow_fullDiagSplit (ha : κ a = some Fixtures.two)
+    (hb : κ b = some Fixtures.two) : PerStarArrow κ a b fullDiagSplit :=
+  perStarArrow_rowTable_of_typed ha hb fun r hr => by
+    have hX : InT genSignature (genericCtx Fixtures.two) Fixtures.two X :=
+      inT_genericPoint (sortInhabited_gen _)
+    have hl : InT genSignature (genericCtx Fixtures.two) Fixtures.two (inlTerm unitTerm) :=
+      .inl .unit
+    have hr' : InT genSignature (genericCtx Fixtures.two) Fixtures.two (inrTerm unitTerm) :=
+      .inr .unit
+    rcases List.mem_cons.mp hr with h | h
+    · rw [h]
+      exact ⟨_, hl, hX⟩
+    rcases List.mem_cons.mp h with h | h
+    · rw [h]
+      exact ⟨_, hl, hl⟩
+    rcases List.mem_cons.mp h with h | h
+    · rw [h]
+      exact ⟨_, hr', hX⟩
+    · rw [List.mem_singleton.mp h]
+      exact ⟨_, hr', hr'⟩
+
+/-- **The relations of the four stars split by tags** (calibration; ledger G1.comp, given
+S0.*): under the tag `c`, `inl` for `false` and `inr` for `true`, the star at `0`, or at `2`,
+relates `c ⋆` to every value of `2`, and the star at `1`, or at `3`, relates `c ⋆` to itself
+(`starRelates_rowTable_iff`, `starRelates_rowTable_value_iff`). No choice. -/
+theorem starRelates_fullDiagSplit (ha : κ a = some Fixtures.two) (hb : κ b = some Fixtures.two)
+    (c : Bool) (x z : Term signature) :
+    (StarRelates κ a b fullDiagSplit (cond c 2 0) x z ↔
+        x = injTerm c unitTerm ∧ IsValue genSignature Fixtures.two z) ∧
+      (StarRelates κ a b fullDiagSplit (cond c 3 1) x z ↔
+        x = injTerm c unitTerm ∧ z = injTerm c unitTerm) := by
+  have hT := perStarArrow_fullDiagSplit ha hb
+  have hX : InT genSignature (genericCtx Fixtures.two) Fixtures.two X :=
+    inT_genericPoint (sortInhabited_gen _)
+  have hv : IsValue genSignature Fixtures.two (injTerm c unitTerm) := by
+    cases c
+    · exact .inl .unit
+    · exact .inr .unit
+  have hc : InT genSignature (genericCtx Fixtures.two) Fixtures.two (injTerm c unitTerm) := by
+    cases c
+    · exact .inl .unit
+    · exact .inr .unit
+  constructor
+  · refine (starRelates_rowTable_iff ha hb hT (k := cond c 2 0) (r := (injTerm c unitTerm, X))
+      (by cases c <;> rfl) hc hX x z).trans ⟨?_, ?_⟩
+    · rintro ⟨σ, hσ, rfl, rfl⟩
+      exact ⟨LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv) σ,
+        hσ 0 _ (ite_eq_left rfl)⟩
+    · rintro ⟨rfl, hz⟩
+      obtain ⟨σ, hσ, hσ0⟩ := (instanceSet_genericPoint_iff (sortInhabited_gen _) _).mpr hz
+      exact ⟨σ, hσ, LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv) σ, hσ0⟩
+  · exact starRelates_rowTable_value_iff ha hb hT (k := cond c 3 1)
+      (r := (injTerm c unitTerm, injTerm c unitTerm)) (by cases c <;> rfl) hv hv x z
+
+/-- **The four stars are the two stars `x ↦ y` and `x ↦ x` split by tags** (calibration; ledger
+G1.comp, given S0.*): `fullDiagSplit` is `fullDiag` split by tags, in the sense of (H1) of
+`CaseTyped.CoproductEta` (`CoproductEta.TagSplit`), by the key that sends `0`, `1`, `2`, `3` to
+`(inl, 0)`, `(inl, 1)`, `(inr, 0)`, `(inr, 1)`: the star of `fullDiagSplit` at `n` relates the
+pairs of its star of `fullDiag` whose input is under its tag, a value of `2` under a tag being
+that tag at `⋆` (`starRelates_fullDiagSplit`, `CoproductEta.starRelates_fullDiag_iff`). Shown
+on the two tables: no execution and no copairing is taken, and no choice. -/
+theorem tagSplit_fullDiagSplit (ha : κ a = some Fixtures.two) (hb : κ b = some Fixtures.two) :
+    CoproductEta.TagSplit κ a b fullDiag fullDiagSplit fun n => (decide (2 ≤ n), n % 2) := by
+  have val : ∀ {c : Bool} {u : Term signature},
+      IsValue genSignature Fixtures.two (injTerm c u) → u = unitTerm := fun {c u} h => by
+    cases c
+    · exact eq_unitTerm_of_isValue_one ((inTWith_injTerm_iff (B := .one) (C := .one) false).mp h)
+    · exact eq_unitTerm_of_isValue_one ((inTWith_injTerm_iff (B := .one) (C := .one) true).mp h)
+  have hv : ∀ c : Bool, IsValue genSignature Fixtures.two (injTerm c unitTerm) := fun c => by
+    cases c
+    · exact .inl .unit
+    · exact .inr .unit
+  have full : ∀ k x z, StarRelates κ a b fullDiag k x z ↔
+      (k = 0 ∧ IsValue genSignature Fixtures.two x ∧ IsValue genSignature Fixtures.two z) ∨
+        (k = 1 ∧ IsValue genSignature Fixtures.two x ∧ z = x) :=
+    CoproductEta.starRelates_fullDiag_iff ha hb
+  -- the star `x ↦ y` at the inputs under a tag, and the star `x ↦ x` there
+  have cl0 : ∀ (c : Bool) (x z : Term signature),
+      (x = injTerm c unitTerm ∧ IsValue genSignature Fixtures.two z) ↔
+        (∃ u, x = injTerm c u) ∧ StarRelates κ a b fullDiag 0 x z := fun c x z =>
+    ⟨fun ⟨hx, hz⟩ => ⟨⟨_, hx⟩, (full 0 x z).mpr (.inl ⟨rfl, by rw [hx]; exact hv c, hz⟩)⟩,
+      fun ⟨⟨u, hu⟩, hr⟩ => by
+        rcases (full 0 x z).mp hr with ⟨-, hxv, hz⟩ | ⟨h01, -⟩
+        · subst hu
+          exact ⟨by rw [val hxv], hz⟩
+        · exact absurd h01 (by decide)⟩
+  have cl1 : ∀ (c : Bool) (x z : Term signature),
+      (x = injTerm c unitTerm ∧ z = injTerm c unitTerm) ↔
+        (∃ u, x = injTerm c u) ∧ StarRelates κ a b fullDiag 1 x z := fun c x z =>
+    ⟨fun ⟨hx, hz⟩ => ⟨⟨_, hx⟩,
+        (full 1 x z).mpr (.inr ⟨rfl, by rw [hx]; exact hv c, hz.trans hx.symm⟩)⟩,
+      fun ⟨⟨u, hu⟩, hr⟩ => by
+        rcases (full 1 x z).mp hr with ⟨h10, -⟩ | ⟨-, hxv, hz⟩
+        · exact absurd h10 (by decide)
+        · subst hu
+          have hu' := val hxv
+          subst hu'
+          exact ⟨rfl, hz⟩⟩
+  refine ⟨fun n c k hn hk x z => ?_, fun n n' hn hn' e => ?_, fun c k u z hr => ?_⟩
+  · have hlt : n < 4 := occurs_rowTable.mp hn
+    obtain rfl | rfl | rfl | rfl : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 := by omega
+    · have e : ((false, 0) : Bool × Nat) = (c, k) := hk
+      cases e
+      exact (starRelates_fullDiagSplit ha hb false x z).1.trans (cl0 false x z)
+    · have e : ((false, 1) : Bool × Nat) = (c, k) := hk
+      cases e
+      exact (starRelates_fullDiagSplit ha hb false x z).2.trans (cl1 false x z)
+    · have e : ((true, 0) : Bool × Nat) = (c, k) := hk
+      cases e
+      exact (starRelates_fullDiagSplit ha hb true x z).1.trans (cl0 true x z)
+    · have e : ((true, 1) : Bool × Nat) = (c, k) := hk
+      cases e
+      exact (starRelates_fullDiagSplit ha hb true x z).2.trans (cl1 true x z)
+  · have hlt : n < 4 := occurs_rowTable.mp hn
+    have hlt' : n' < 4 := occurs_rowTable.mp hn'
+    obtain rfl | rfl | rfl | rfl : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 := by omega
+    all_goals obtain rfl | rfl | rfl | rfl : n' = 0 ∨ n' = 1 ∨ n' = 2 ∨ n' = 3 := by omega
+    all_goals first | rfl | exact absurd e (by decide)
+  · rcases (full k _ z).mp hr with ⟨rfl, -⟩ | ⟨rfl, -⟩
+    · cases c
+      · exact ⟨0, occurs_rowTable.mpr (by decide), rfl⟩
+      · exact ⟨2, occurs_rowTable.mpr (by decide), rfl⟩
+    · cases c
+      · exact ⟨1, occurs_rowTable.mpr (by decide), rfl⟩
+      · exact ⟨3, occurs_rowTable.mpr (by decide), rfl⟩
+
+end CoverFixtures
+
+/-- **Fixture, proved: the invariant with a cover on one side only** (calibration; ledger
+G1.comp, given S0.*; the statement `PairingContextLaws.fixturePointCoverNotNecessary`).
+- *Per-star arrows*: `CoproductEta.perStarArrow_fullDiag`, `perStarArrow_fullDiagSplit`.
+- *The invariant*: the second is the first split by tags (`tagSplit_fullDiagSplit`), and the
+  first passes the η criterion (`CoproductEta.etaCriterion_fullDiag`), which for a split by tags
+  is the invariant (`CoproductEta.sameJointHitting_tagSplit_iff`, through
+  `CoproductEta.etaCriterion_iff_twoStars`).
+- *Equivalent in every one-hole context with pairing*: #537's soundness
+  (`pairingContextSoundness_holds`). No `HMGU`.
+- *The second covers the first*: a split by tags covers its arrow (`pointCover_tagSplit`).
+- *The first does not cover the second*: the stars at `0` and at `2` of the second relate
+  `inl ⋆` to `inr ⋆` and `inr ⋆` to `inl ⋆` (`starRelates_fullDiagSplit`); a star of the first
+  that relates two different values is its star at `0`
+  (`CoproductEta.starRelates_fullDiag_iff`), so no two distinct stars of the first relate the
+  two pairs.
+
+No execution. Both arrows are ill-split, and no member. -/
+theorem fixturePointCoverNotNecessary_holds : fixturePointCoverNotNecessary := by
+  intro κ a b ha hb
+  have hT : PerStarArrow κ a b fullDiag := CoproductEta.perStarArrow_fullDiag ha hb
+  have hS := perStarArrow_fullDiagSplit ha hb
+  have hTag := tagSplit_fullDiagSplit ha hb
+  have hSJ : SameJointHitting κ a b fullDiag fullDiagSplit :=
+    (CoproductEta.sameJointHitting_tagSplit_iff ha hb hT hTag).mpr
+      (CoproductEta.etaCriterion_iff_twoStars.mp (CoproductEta.etaCriterion_fullDiag ha hb))
+  refine ⟨hT, hS, hSJ, pairingContextSoundness_holds κ a b _ _ ha hb _ _ hT hS hSJ,
+    (pointCover_tagSplit ha hb hT hTag).1, fun hc => ?_⟩
+  have hl : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  have hr : IsValue genSignature Fixtures.two (inrTerm unitTerm) := .inr .unit
+  obtain ⟨k₁, k₂, hkk, g₁, g₂⟩ := hc.2 0 2 (inlTerm unitTerm) (inrTerm unitTerm)
+    (inrTerm unitTerm) (inlTerm unitTerm) (by decide)
+    ((starRelates_fullDiagSplit ha hb false _ _).1.mpr ⟨rfl, hr⟩)
+    ((starRelates_fullDiagSplit ha hb true _ _).1.mpr ⟨rfl, hl⟩)
+  have only : ∀ {j : Nat} {x z : Term signature}, x ≠ z → StarRelates κ a b fullDiag j x z →
+      j = 0 := fun hne hj => by
+    rcases (CoproductEta.starRelates_fullDiag_iff ha hb _ _ _).mp hj with ⟨rfl, -⟩ | ⟨-, -, e⟩
+    · rfl
+    · exact absurd e.symm hne
+  exact hkk ((only inlTerm_ne_inrTerm g₁).trans (only (Ne.symm inlTerm_ne_inrTerm) g₂).symm)
+
+/-- **Fixture, proved: the invariant with no cover on either side** (calibration; ledger
+G1.comp, given S0.* and S1.syntax; the statement `PairingContextLaws.fixtureNeitherCovers`).
+The two operands are read at the fixed typing of the arrows `2 → 2`, where
+`fixturePointCoverNotNecessary_holds` gives that they are per-star arrows with the invariant
+and that `fullDiag` does not cover `fullDiagSplit`.
+- *Per-star arrows*: #534's `CoproductContexts.copairOf_perStarArrow_typing`.
+- *The invariant*: #541's (a′) at the three typings
+  (`CoproductJointContexts.sameJointHitting_copair_typing`), the operands having it on each
+  side, the invariant being symmetric.
+- *Equivalent in every one-hole context with pairing*: #537's soundness. No `HMGU`.
+- *Neither covers the other*: a cover of a copairing by a copairing is a cover of each operand
+  by the operand on its side (`pointCover_of_copair`); a cover of `G` by `G'` would have
+  `fullDiag` cover `fullDiagSplit` on the right, and a cover of `G'` by `G` on the left.
+
+For every copairing of each pair; no execution, and no `HMGU`. -/
+theorem fixtureNeitherCovers_holds : fixtureNeitherCovers := by
+  intro κ e b he hb G G' hG hG'
+  obtain ⟨hT, hS, hSJ, -, -, hno⟩ := fixturePointCoverNotNecessary_holds
+    (arrowTyping Fixtures.two Fixtures.two) 0 1 rfl rfl
+  have hGp : PerStarArrow κ e b G :=
+    copairOf_perStarArrow_typing (κf := arrowTyping Fixtures.two Fixtures.two) (af := 0)
+      (bf := 1) (κg := arrowTyping Fixtures.two Fixtures.two) (ag := 0) (bg := 1) rfl rfl rfl
+      rfl he hb hT hS hG
+  have hGp' : PerStarArrow κ e b G' :=
+    copairOf_perStarArrow_typing (κf := arrowTyping Fixtures.two Fixtures.two) (af := 0)
+      (bf := 1) (κg := arrowTyping Fixtures.two Fixtures.two) (ag := 0) (bg := 1) rfl rfl rfl
+      rfl he hb hS hT hG'
+  have hSJ' : SameJointHitting (arrowTyping Fixtures.two Fixtures.two) 0 1 fullDiagSplit
+      fullDiag := fun S T hs ht Γ W hW =>
+    ⟨(hSJ S T hs ht Γ W hW).1.symm, (hSJ S T hs ht Γ W hW).2.symm⟩
+  have hGS : SameJointHitting κ e b G G' :=
+    (sameJointHitting_copair_typing (κf := arrowTyping Fixtures.two Fixtures.two) (af := 0)
+      (bf := 1) (κg := arrowTyping Fixtures.two Fixtures.two) (ag := 0) (bg := 1) rfl rfl rfl
+      rfl he hb hT hS hS hT hG hG').mpr ⟨hSJ, hSJ'⟩
+  refine ⟨hGp, hGp', hGS, pairingContextSoundness_holds κ e b _ _ he hb G G' hGp hGp' hGS,
+    fun hc => ?_, fun hc => ?_⟩
+  · exact hno (pointCover_of_copair (κf := arrowTyping Fixtures.two Fixtures.two) (af := 0)
+      (bf := 1) (κg := arrowTyping Fixtures.two Fixtures.two) (ag := 0) (bg := 1) rfl rfl rfl
+      rfl he hb hT hS hS hT hG hG' hc).2
+  · exact hno (pointCover_of_copair (κf := arrowTyping Fixtures.two Fixtures.two) (af := 0)
+      (bf := 1) (κg := arrowTyping Fixtures.two Fixtures.two) (ag := 0) (bg := 1) rfl rfl rfl
+      rfl he hb hS hT hT hS hG' hG hc).1
+
+/-- **Mutual point cover is not necessary for the invariant, proved** (calibration; ledger
+G1.comp, given S0.* and S1.syntax; the statement `PairingContextLaws.pointCoverNotNecessary`):
+the witnesses are the copairing of `fullDiag` and `fullDiagSplit` and the copairing of the two
+in the other order, each written out (#529's `copairing`, `copairOf_copairing`), at the fixed
+typing of the arrows `2 + 2 → 2`, by `fixtureNeitherCovers_holds`. So the answer to the review's
+question is no: #537's (J7) has no converse. -/
+theorem pointCoverNotNecessary_holds : pointCoverNotNecessary := by
+  obtain ⟨hG, hG', hS, hP, n₁, n₂⟩ := fixtureNeitherCovers_holds
+    (arrowTyping (.sum Fixtures.two Fixtures.two) Fixtures.two) 0 1 rfl rfl _ _
+    (copairOf_copairing (rootSite 0) fullDiag fullDiagSplit)
+    (copairOf_copairing (rootSite 0) fullDiagSplit fullDiag)
+  exact ⟨_, 0, 1, _, _, _, _, rfl, rfl, hG, hG', hS, hP, n₁, n₂⟩
+
+end PairingContextLaws
 
 end TranscendentalSyntax.MLL.CaseTyped

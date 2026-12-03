@@ -9,14 +9,14 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module continues the typed contexts of
 `CaseTyped.PairingContextReading` (#541), after the review of #541 (review 6170615542), item 3.
 It is a statement-first specification, as that module is: every target as a `def … : Prop`,
-stated before any proof. The proofs are in `CaseTyped.PairingContextLawProofs`; each docstring
-names its proof. The module was written in two parts, each stated before its own proofs: the
-laws of the review's item 3; and, for its item 9, two questions about the invariant. **Status:
-the three statements of the first part are proved, as stated, and none was found false; the
-statements and fixtures of the second part are stated, and not proved yet.** The code of the
-first part has not changed since the commit that stated it, but for one import line that the
-second part's statements read (`CaseTyped.Coproducts`). No statement of #534, of #537 or of #541
-is changed, and every declaration here is in the namespace `PairingContextLaws`.
+stated before any proof. The proofs are in `CaseTyped.PairingContextLawProofs`, and the
+fixtures' in `CaseTyped.CoproductJointContextCalibration`; each docstring names its proof. The
+module was written in two parts, each stated before its own proofs: the laws of the review's
+item 3; and, for its item 9, two questions about the invariant. **Status: the five statements
+and the three fixtures are proved, as stated, and none was found false.** The code of each part
+has not changed since the commit that stated it, but, for the first part, for one import line
+that the second part's statements read (`CaseTyped.Coproducts`). No statement of #534, of #537
+or of #541 is changed, and every declaration here is in the namespace `PairingContextLaws`.
 
 **The question.** #541 proves, on the per-star arrows between generated types, that two results
 of one context of the grammar at one arrow are `≃_c` (`pairingContextWitnessIndependence`), and
@@ -34,7 +34,7 @@ over the atoms of one assignment `κ`; composition is the selected execution and
 selected pairing; the observation is the pole alone, `≃_c` at the result's location; every
 statement about composites or pairings holds for every selected execution of each side.
 
-**What it states.** None is proved here; all are proved in
+**What it states.** None is proved here; the first part's three statements are proved in
 `CaseTyped.PairingContextLawProofs`.
 - *Stronger witness independence* (`witnessJointHitting`): two results of one context of the
   grammar at one per-star arrow between generated types have the same capped hitting function on
@@ -71,19 +71,22 @@ claimed.
 PointCover is necessary for SameJointHitting, and whether the joint-pattern congruence is
 greatest for an explicitly extended grammar including copairing (state availability hypotheses
 for intermediate sorts)").
-- *Is mutual point cover necessary for `SameJointHitting`?* #537's (J7) proves it sufficient,
-  and leaves the converse open. Stated here, as targets: `copairRestrictionsCover`, for a
-  per-star arrow `h : B + C → A` and a copairing `F` of its two restrictions, `F` covers `h`,
-  and `h` covers `F` iff any two pairs that one star of `h` relates under the two tags are
-  related by two distinct stars of `h`; the fixture `fixturePointCoverNotNecessary`, the two
+- *Is mutual point cover necessary for `SameJointHitting`?* **No.** #537's (J7) proves it
+  sufficient, and leaves the converse open. Stated here, and proved: `copairRestrictionsCover`
+  (in `CaseTyped.PairingContextLawProofs`), for a per-star arrow `h : B + C → A` and a copairing
+  `F` of its two restrictions, `F` covers `h`, and `h` covers `F` iff any two pairs that one
+  star of `h` relates under the two tags are related by two distinct stars of `h`; the fixture
+  `fixturePointCoverNotNecessary`, the two
   stars `x ↦ y` and `x ↦ x` at `2 → 2` (`fullDiag`) and the four stars of that arrow split by
   tags (`fullDiagSplit`) have `SameJointHitting`, the second covers the first, and the first
   does not cover the second; the fixture `fixtureNeitherCovers`, the copairing of the two and the
   copairing of the two in the other order, at `2 + 2 → 2`, have `SameJointHitting` and neither
   covers the other; and `pointCoverNotNecessary`, so two per-star arrows between generated types
-  with `SameJointHitting`, neither of which covers the other, exist. If these hold, the answer
-  is no.
-- *The formers with copairing.* `RespectedByCopairing`: what it is for a relation to be kept by
+  with `SameJointHitting`, neither of which covers the other, exist. The three fixtures are
+  proved in `CaseTyped.CoproductJointContextCalibration`.
+- *The formers with copairing*, proved in `CaseTyped.PairingContextLawProofs`: the invariant is
+  the greatest relation inside `≃_c` that the six formers keep, where the assignment has the
+  reading context's sorts. `RespectedByCopairing`: what it is for a relation to be kept by
   the copairing with a fixed per-star arrow, the hole on either side. The sort that an instance
   of it needs is that of an atom where the copairing stands, of the sum sort; where the
   assignment has no such atom, the clause asks nothing. `RespectedBySixFormers`: a relation
@@ -187,13 +190,14 @@ most.
 proved in `CaseTyped.PairingContextLawProofs`, none a target row, since in the base scope
 target rows stand only in `CaseTyped.Targets`: `witnessJointHitting` (G1.comp, given S0.*,
 S1.syntax and S1.wire); `compositionRespectsBoth` and `pairingRespectsBoth` (G1.comp, given
-S0.*, S1.syntax, S1.wire and L.hMGU). The second part, lean targets: support,
-`RespectedByCopairing` and `RespectedBySixFormers` (S0.interface); generated,
-`copairRestrictionsCover` (G1.comp, given S0.*, S1.syntax and S1.wire) and
-`jointHittingGreatestWithCopairing` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
-calibration, to be proved in `CaseTyped.CoproductJointContextCalibration`, the data `fullDiag`
-and `fullDiagSplit` (G1.comp), `fixturePointCoverNotNecessary` (G1.comp, given S0.*), and
-`fixtureNeitherCovers` and `pointCoverNotNecessary` (G1.comp, given S0.* and S1.syntax).
+S0.*, S1.syntax, S1.wire and L.hMGU). The second part: support, `RespectedByCopairing` and
+`RespectedBySixFormers` (S0.interface; lean targets, as a statement module's definitions are);
+generated, proved in `CaseTyped.PairingContextLawProofs`, `copairRestrictionsCover` (G1.comp,
+given S0.*, S1.syntax and S1.wire) and `jointHittingGreatestWithCopairing` (G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU); calibration, proved in
+`CaseTyped.CoproductJointContextCalibration`, the data `fullDiag` and `fullDiagSplit` (G1.comp),
+`fixturePointCoverNotNecessary` (G1.comp, given S0.*), and `fixtureNeitherCovers` and
+`pointCoverNotNecessary` (G1.comp, given S0.* and S1.syntax).
 
 **Imports.** `CaseTyped.PairingContexts`, for the grammar, `PairingContextEquiv` and the
 invariant; through it `CaseTyped.CutDischarge` (`SelectedCompositeExecution`, `rowTable`),
@@ -308,9 +312,10 @@ that cover each other have the same capped hitting function on joint patterns
 
 /-- **A copairing of the two restrictions of an arrow covers it; the arrow covers the copairing
 iff two pairs that one star relates under the two tags are always related by two distinct
-stars** (generated; lean target, to be proved in `CaseTyped.PairingContextLawProofs`; ledger
-G1.comp, given S0.*, S1.syntax and S1.wire; beyond the brief's list, for its item 3: "Is mutual
-point cover necessary for SameJointHitting?"): in the setting of the η criterion
+stars** (generated, proved in `CaseTyped.PairingContextLawProofs`:
+`copairRestrictionsCover_holds`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; beyond the
+brief's list, for its item 3: "Is mutual point cover necessary for SameJointHitting?"): in the
+setting of the η criterion
 (`CoproductEta.etaKeySplitting`), for a per-star arrow `h : B + C → A` between generated types,
 at the atoms `a` and `b`, selected composites `E₁` of `ι₁` then `h` and `E₂` of `ι₂` then `h`,
 its two restrictions, and a copairing `F` of them,
@@ -360,10 +365,11 @@ def fullDiagSplit : RawConstellation signature :=
   rowTable [(inlTerm unitTerm, X), (inlTerm unitTerm, inlTerm unitTerm),
     (inrTerm unitTerm, X), (inrTerm unitTerm, inrTerm unitTerm)]
 
-/-- **Fixture: the invariant with a cover on one side only** (calibration; lean target, to be
-proved in `CaseTyped.CoproductJointContextCalibration`; ledger G1.comp, given S0.*; the brief of
-this step, item 3: "A proof, or a fixture of two per-star arrows with SameJointHitting neither
-of which covers the other. #533's witness against necessity for SameHitting does not serve"):
+/-- **Fixture: the invariant with a cover on one side only** (calibration, proved in
+`CaseTyped.CoproductJointContextCalibration`: `fixturePointCoverNotNecessary_holds`; ledger
+G1.comp, given S0.*; the brief of this step, item 3: "A proof, or a fixture of two per-star
+arrows with SameJointHitting neither of which covers the other. #533's witness against necessity
+for SameHitting does not serve"):
 at a typing with atoms `a` and `b` of sort `2`,
 - the two stars `x ↦ y` and `x ↦ x` (`fullDiag`) and their four stars split by tags
   (`fullDiagSplit`) are per-star arrows `2 → 2`;
@@ -390,9 +396,9 @@ def fixturePointCoverNotNecessary : Prop :=
       PairingContextEquiv κ a b fullDiag fullDiagSplit ∧
       PointCover κ a b fullDiag fullDiagSplit ∧ ¬ PointCover κ a b fullDiagSplit fullDiag
 
-/-- **Fixture: the invariant with no cover on either side** (calibration; lean target, to be
-proved in `CaseTyped.CoproductJointContextCalibration`; ledger G1.comp, given S0.* and
-S1.syntax; the brief of this step, item 3: "a fixture of two per-star arrows with
+/-- **Fixture: the invariant with no cover on either side** (calibration, proved in
+`CaseTyped.CoproductJointContextCalibration`: `fixtureNeitherCovers_holds`; ledger G1.comp,
+given S0.* and S1.syntax; the brief of this step, item 3: "a fixture of two per-star arrows with
 SameJointHitting neither of which covers the other"): at a typing with an atom `e` of sort
 `2 + 2` and an atom `b` of sort `2`, for every copairing `G` of `fullDiag` and `fullDiagSplit`
 and every copairing `G'` of `fullDiagSplit` and `fullDiag`, the two in the other order,
@@ -418,11 +424,11 @@ def fixtureNeitherCovers : Prop :=
       PerStarArrow κ e b G ∧ PerStarArrow κ e b G' ∧ SameJointHitting κ e b G G' ∧
         PairingContextEquiv κ e b G G' ∧ ¬ PointCover κ e b G G' ∧ ¬ PointCover κ e b G' G
 
-/-- **Mutual point cover is not necessary for the invariant** (calibration; lean target, to be
-proved in `CaseTyped.CoproductJointContextCalibration`; ledger G1.comp, given S0.* and
-S1.syntax; the review of #541, item 9: "Investigate whether mutual PointCover is necessary for
-SameJointHitting"): there are an assignment, two atoms of generated types and two per-star
-arrows between them that have the same capped hitting function on joint patterns
+/-- **Mutual point cover is not necessary for the invariant** (calibration, proved in
+`CaseTyped.CoproductJointContextCalibration`: `pointCoverNotNecessary_holds`; ledger G1.comp,
+given S0.* and S1.syntax; the review of #541, item 9: "Investigate whether mutual PointCover is
+necessary for SameJointHitting"): there are an assignment, two atoms of generated types and two
+per-star arrows between them that have the same capped hitting function on joint patterns
 (`SameJointHitting`), that are equivalent in every one-hole context with pairing
 (`PairingContextEquiv`), and neither of which covers the other (`PointCover`).
 
@@ -482,8 +488,9 @@ def RespectedBySixFormers (κ : Nat → Option (CaseSort genSignature.Base))
   PairingContexts.RespectedByFormers κ R ∧ RespectedByCopairing κ R
 
 /-- **The invariant is the greatest relation that the six formers keep, where the assignment has
-the reading context's sorts** (generated; lean target, to be proved in
-`CaseTyped.PairingContextLawProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU;
+the reading context's sorts** (generated, proved in `CaseTyped.PairingContextLawProofs`:
+`jointHittingGreatestWithCopairing_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+L.hMGU;
 the review of #541, item 9: "whether the joint-pattern congruence is greatest for an explicitly
 extended grammar including copairing (state availability hypotheses for intermediate sorts)";
 the brief of this step, item 3: "'greatest' follows from #541's (R4) if the extended class is
