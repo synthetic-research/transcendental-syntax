@@ -193,6 +193,8 @@ import Experiments.CaseTyped.CaseDefinedContextCalibration
 import Experiments.CaseTyped.CentralBundles
 import Experiments.CaseTyped.CentralBundleProofs
 import Experiments.CaseTyped.CentralBundleCalibration
+import Experiments.CaseTyped.CentralTwoCategories
+import Experiments.CaseTyped.CentralComparison
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
