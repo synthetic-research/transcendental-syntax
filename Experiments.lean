@@ -110,6 +110,9 @@ import Experiments.CaseTyped.Naturals.PMCalibration
 import Experiments.CaseTyped.ContextualCongruence
 import Experiments.CaseTyped.ContextualCongruenceProofs
 import Experiments.CaseTyped.ContextualCongruenceCalibration
+import Experiments.CaseTyped.ConstraintCompiler
+import Experiments.CaseTyped.ConstraintCompilerProofs
+import Experiments.CaseTyped.ConstraintCompilerCalibration
 import Experiments.CaseTyped.Naturals.CategoryTargets
 import Experiments.CaseTyped.Naturals.Category
 import Experiments.ColouredResidualRealisation
