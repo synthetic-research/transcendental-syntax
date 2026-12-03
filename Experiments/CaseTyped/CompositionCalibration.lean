@@ -619,4 +619,39 @@ theorem calFreshTwo_two_pairs (ha : κ a = some .one) (hb : κ b = some Fixtures
 
 end Fixtures
 
+/-! ## The two sorting definitions after the signature generalisation
+
+`compositeSortedPerStar` and `compositeSorted` are now instances of their general forms
+(`compositeSortedPerStarAt`, `compositeSortedAt`), where they were structure literals
+`where sort _ := B; ctx k hk := …`. `SiteChain.Sorted` has one data field, `sort`, and one
+proposition-valued field, `ctx`, so two of its values with one `sort` are equal. The examples check
+that each definition's `sort` is still `fun _ => B`, by `rfl`: so each is, by definition, the
+structure literal it was (the review of #524, item 6: "Add an explicit old-body compatibility
+check"). They add no declaration. -/
+
+section SortingCompatibility
+
+example {S : SortSignature} {X : RawConstellation signature} {C : SiteChain X} {L : Location S}
+    {Lcut : StableSite → Prop} (s s' : C.Sorted L Lcut) (h : s.sort = s'.sort) : s = s' := by
+  cases s; cases s'; cases h; rfl
+
+example {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+    {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature}
+    {ρ₀ ρ₁ : SiteRelocation} (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : PerStarArrow κ a b f) (hfne : ∃ k, (f k).isSome = true) (hB : κ b = some B)
+    (hg : PerStarArrow κ b c g) (hgne : ∃ j, (g j).isSome = true) (hC : κ c = some C)
+    {Lcut : StableSite → Prop} (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1)) :
+    (compositeSortedPerStar hρ hA hf hfne hB hg hgne hC hcut₀ hcut₁).sort = fun _ => B := rfl
+
+example {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+    {A B C : CaseSort genSignature.Base} {f g : RawConstellation signature}
+    {ρ₀ ρ₁ : SiteRelocation} (hρ : CompositeRelocations ρ₀ ρ₁) (hA : κ a = some A)
+    (hf : RcShaped κ (arrowPlacement a b) f) (hfne : ∃ k, (f k).isSome = true)
+    (hB : κ b = some B) (hg : RcShaped κ (arrowPlacement b c) g)
+    (hgne : ∃ j, (g j).isSome = true) (hC : κ c = some C) {Lcut : StableSite → Prop}
+    (hcut₀ : ¬ Lcut (rootSite 0)) (hcut₁ : ¬ Lcut (rootSite 1)) :
+    (compositeSorted hρ hA hf hfne hB hg hgne hC hcut₀ hcut₁).sort = fun _ => B := rfl
+
+end SortingCompatibility
+
 end TranscendentalSyntax.MLL.CaseTyped

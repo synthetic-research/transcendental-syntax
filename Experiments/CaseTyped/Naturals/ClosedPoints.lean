@@ -35,11 +35,15 @@ two directions, whose proofs the base states at one term). Read-only in the Gate
 (reports/IF-final-report.md, reports/VIF-final-report.md).
 
 **What is not claimed.** Theorem 2's formula for every term at `N × N`, which fails
-(`notExactNatPair`, stated). The base's statements, which are unchanged.
+(`notExactNatPair`, proved in `CaseTyped.Naturals.Exactness`). The base's statements, which are
+unchanged.
 
 **Choices made here.** None beyond the target's: "up to `≃_c`" is read by instance sets. The names
 of P3's first proof wave are kept: `theorem2Formula_at_of_complement` as the alias of the base's,
-`complement_of_isValue` as the instance of the base's form at one term.
+`complement_of_isValue` as the instance of the base's form at one term. Since P3's second proof
+wave (the review of #518, item 5 (i)) the target's proof calls the base's canonical form,
+`CaseTyped.theorem2Formula_at_of_complement`; the alias is a compatibility wrapper with no caller
+in the naturals modules.
 
 **Choice.** `theorem2Formula_at_of_complement`, `complement_of_isValue` and
 `teruiClosedPoints_holds` use `Classical.choice`, as the base's exactness proofs do (a chosen value
@@ -120,7 +124,7 @@ theorem teruiClosedPoints_holds : teruiClosedPoints := by
     · exact .inl fun w hw => (hsame w).mpr (hall w hw)
     · exact .inr ⟨G, hG, hws, hdisj, fun w =>
         (and_congr Iff.rfl (not_congr (hsame w))).trans (hGiff w)⟩
-  have hformula := theorem2Formula_at_of_complement basesInhabited_nat o X hX hvΓ hc
+  have hformula := CaseTyped.theorem2Formula_at_of_complement basesInhabited_nat o X hX hvΓ hc
   constructor
   · rintro ⟨-, hmem⟩
     obtain ⟨⟨Γ', x, hx, hsub⟩, -⟩ := hformula.mp hmem

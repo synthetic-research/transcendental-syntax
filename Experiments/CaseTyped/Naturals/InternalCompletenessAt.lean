@@ -15,7 +15,11 @@ item 6 (ii): "Approve generalizing the base proofs in place … then delete dupl
 aliases"), the base proves them in that generality itself, in `CaseTyped.CoPoints` and
 `CaseTyped.InternalCompleteness`, under the same names, and the base's statements at the generated
 types are their instances. The `…_at` lemmas here keep their names and statements, as forwarding
-aliases of the base's.
+aliases of the base's. Since P3's second proof wave (the review of #518, item 5 (i): "Canonical
+owners are CaseTyped.CoPoints/InternalCompleteness/Exactness; Naturals aliases are compatibility
+wrappers, not new proof owners … In P3 wave 2 migrate callers to canonical names") the three
+targets at N call the base's canonical forms, `CaseTyped.copoints_at`, `CaseTyped.typeMembers_at`
+and `CaseTyped.memberIffExhaustive_at`, and no naturals module calls an alias.
 
 **What it proves.** For every sort signature `S` and every value function `d` (`IsValue S s (d s)`
 for every sort `s`), as aliases of the base's general forms:
@@ -49,15 +53,16 @@ and l. 106 (η-ref at infinite sorts, "Step 4 grounds ψ(π) using Z2 only"); TF
 reports/IF-final-report.md, reports/VIK-final-report.md).
 
 **What is not claimed.** IC5 at N (`teruiClosedPoints`, Terui's form) is proved in
-`CaseTyped.Naturals.ClosedPoints`; the other targets of item 1 (D1-a, composition) are later waves.
-Nothing about the base's statements at the generated types, which are unchanged.
+`CaseTyped.Naturals.ClosedPoints`, and D1-a at N in `CaseTyped.Naturals.Members`; composition at N
+is a later wave. Nothing about the base's statements at the generated types, which are unchanged.
 
 **Choices made here.**
 - *The value function is a parameter*, `d` with `hd`, rather than a sort oracle: the proofs read
   values only, and at N it is `caseValue` with `z`, without choice. The base's general forms take
   the same parameter.
 - *The names are kept, as aliases.* Each `…_at` lemma here has the statement it had, and is proved
-  by the base's lemma of the same name; none is deleted.
+  by the base's lemma of the same name; none is deleted. They are compatibility wrappers with no
+  caller in the naturals modules; removing them is an API cleanup that needs approval.
 
 **Choice.** The aliases use the axioms of the base's forms. `memberIffExhaustive_at` and
 `memberIffExhaustiveNat_holds` use `Classical.choice`, as the base's IC6 does
@@ -188,16 +193,20 @@ theorem isValue_natValue (s : CaseSort natSignature.Base) : IsValue natSignature
   isValue_caseValue (fun b => by cases b; exact isValue_zeroTerm) s
 
 /-- **`copointsNat`, proved** (generated; ledger G3.IC, given S0.* and S3.N; IK report l. 137; IF
-report ll. 82–83, ll. 152–154; VIK report l. 106): `copoints_at` with N's values. -/
-theorem copointsNat_holds : copointsNat := copoints_at natSignature isValue_natValue
+report ll. 82–83, ll. 152–154; VIK report l. 106): the base's `CaseTyped.copoints_at`, the
+canonical form, with N's values. -/
+theorem copointsNat_holds : copointsNat := CaseTyped.copoints_at natSignature isValue_natValue
 
 /-- **`typeMembersNat`, proved** (generated; ledger G3.IC, given S0.* and S3.N; IK report l. 138;
-IF report ll. 79–80, l. 149): `typeMembers_at` with N's values. -/
-theorem typeMembersNat_holds : typeMembersNat := typeMembers_at natSignature isValue_natValue
+IF report ll. 79–80, l. 149): the base's `CaseTyped.typeMembers_at`, the canonical form, with N's
+values. -/
+theorem typeMembersNat_holds : typeMembersNat :=
+  CaseTyped.typeMembers_at natSignature isValue_natValue
 
 /-- **`memberIffExhaustiveNat`, proved** (generated; ledger G3.IC, given S0.* and S3.N; IK report
-§1.1, ll. 146–161): `memberIffExhaustive_at` with N's values. -/
+§1.1, ll. 146–161): the base's `CaseTyped.memberIffExhaustive_at`, the canonical form, with N's
+values. -/
 theorem memberIffExhaustiveNat_holds : memberIffExhaustiveNat :=
-  memberIffExhaustive_at natSignature isValue_natValue
+  CaseTyped.memberIffExhaustive_at natSignature isValue_natValue
 
 end TranscendentalSyntax.MLL.CaseTyped.Naturals
