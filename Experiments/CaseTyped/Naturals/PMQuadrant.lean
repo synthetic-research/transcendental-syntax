@@ -49,7 +49,8 @@ full in Set: parity, 2n, ⌊n/2⌋ and m + n are missing"). Read-only in the Gat
 - IK's intrinsic description of `PM(N^k, N)` in full: only `k = 2`, and only the cell of the far
   quadrant. The cells with a numeral component, the boxes that are no quadrant, are not described.
 - A normal form: the bound `M` and the term `t` are not unique, and nothing is said below the
-  quadrant, where finitely many columns and rows remain, each an arrow out of `N` (A2).
+  quadrant, where finitely many columns and rows remain; reading them, each by A2, is not done
+  here.
 - Anything about members that are not case-defined: for the functional ones it follows, through
   `CaseTyped.Naturals.PMMembers`. Nothing about products of `M_c^N` (`productsNat`, stated) or
   about `N × N ≇ N` (`notIsomorphicNat`, stated).
