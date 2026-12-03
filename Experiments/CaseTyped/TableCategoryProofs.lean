@@ -11,8 +11,9 @@ reconstruction in the main library. This module proves the statements of
 `CaseTyped.TableCategory`, the specification of the finite category of total-function tables with
 empty carriers that the reviews of #512, #517 and #522 name next (review 6149883564, item 8;
 review 6154361203, item 8; review 6157090838, item 6). Each statement `X` of the specification is
-proved here as `X_holds`, in the specification's order; a statement with no `X_holds` here is not
-proved. No statement is changed. Composition is by H3c's selected execution, #512's supplied rule.
+proved here as `X_holds`, in the specification's order, and all eleven are proved. No statement is
+changed. Composition is by H3c's selected execution, #512's supplied rule. The fixtures are in
+`CaseTyped.TableCategoryCalibration`.
 
 **What it proves.**
 - *The explicit equality and the order of the rows* (`tableEqRowOrder_holds`): two table arrows
@@ -97,17 +98,24 @@ proved. No statement is changed. Composition is by H3c's selected execution, #51
   partial-function composition up to presentation. For total functions this is total, including
   empty source". Its first sentence is #512's `selectedExecutionConserves_holds`
   (`CaseTyped.CutDischarge`); the rest is proved here, for total functions.
+- For the bundled category, #498's quotient interface (`CaseTyped.ArrowCategory`: `CaseHom`,
+  `CaseHom.comp`, `CaseHom.comp_ofRep`), whose shape `TableHom`'s follows; for conservativity,
+  #498's `caseArrow_groundSplit_values`, the ground split of `genValues A`, of which
+  `caseArrow_rowTable` is the form for the inputs in a table's order.
 
 **What is not claimed.** What `CaseTyped.TableCategory` does not claim: no extension of `EquivC`
 or of D1-b to empty sorts (D1-b is used in `tableEq_iff_equivC` and `exists_tableArrow_equivC`
 only, at generated types, each with a closed value), no initial object among sequent members and
 no hom-set theorem for unrestricted membership, no internal empty type, nothing about the typed
 boundary obligations, and no justification of the supplied selection. Closure is for table arrows,
-tables of total functions:
-nothing is proved here about tables of partial functions or of relations, whose selected composites
-`selectedExecutionConserves_holds` describes pair by pair. No definition of Gate 0, no target of
-`CaseTyped.Targets`, no `EquivC`, `PSh` or `SelectedCompositeExecution`, and no statement of an
-existing theorem is changed: every declaration here is new.
+tables of total functions: nothing is proved here about tables of partial functions or of
+relations, whose selected composites `selectedExecutionConserves_holds` describes pair by pair.
+Nor is the cut of a selected composite itself treated: a selected composite presents a table, and
+the next cut is of that table's row table, which #512's conservation covers; the composite's own
+stars have their two rays in either order, at indices that the execution does not fix. No
+definition of Gate 0, no target of `CaseTyped.Targets`, no `EquivC`, `PSh` or
+`SelectedCompositeExecution`, and no statement of an existing theorem is changed: every
+declaration here is new.
 
 **Choices made here.**
 - *The rows of a selected composite* (`tableComposite_rows`) are read through #512's key, the
@@ -121,86 +129,93 @@ existing theorem is changed: every declaration here is new.
   `1`, as #498 does; `TableHom.comp_ofRep` is at every atom. The chosen representative is a table
   arrow presented by a selected composite, so two choices are made, the composite and the table;
   neither is seen on the classes.
+- *The carrier of a generated type* (`valuesCarrier`) lists its values in `genValues`' order; the
+  statements about the overlap are for any carrier with those elements, in any order.
 - *The generic list lemmas* stay here, each with one consumer: `perm_of_nodup_of_mem_iff`,
   `exists_indexBijection_of_mem_iff` and `exists_rows_of_forall_mem`. The library's
   `LocalisedStellar.nodup_of_map` and `ProofStructure.inj_of_nodup_map` are used as they stand.
 
-**Choice.** `Classical.choice` is used by `presentsTable_of_rows`, which chooses the position of
-each occurrence's row and the inverse of the correspondence (`IndexBijection.ofBijective`), and by
-the declarations that mention a selected composite, through `SelectedCompositeExecution` (the cut
-union's relocations and `freezeRay`, as in `CaseTyped.CutDischarge`): `tableComposite_rows`,
-`tableClosure_holds`, `tableCompositeExists_holds`, `tableUnits_holds`, `tableAssoc_holds`,
-`tableComparison_holds`, in its composition clause only, `tableEq_of_presented`,
-`exists_presented_composite`, and with them the bundled composition, which also chooses its
-representative (`Classical.choose`): `TableArrowRep.comp`, `TableArrowRep.comp_spec`,
-`TableHom.comp`, `TableHom.comp_ofRep`, `TableHom.id_comp`, `TableHom.comp_id`,
-`TableHom.comp_assoc`, `tableCategory` and `tableCategoryBundled_holds`. It is used by
-`rowTable_eq_groundSplit`, which reads a map of terms off the rows
-(`exists_fun_of_forall_mem`, deciding equality of terms classically), and through it, IC6, D1-b
-and D1-a by `caseArrow_rowTable`, `tableEq_iff_equivC`, `exists_tableArrow_equivC`,
-`tableConservative_holds` and `tableEmptyContrast_holds`.
-Choice-free: the three list lemmas, the grammar's lemmas
+**Choice.** `Classical.choice` is used by 24 of this module's 71 public declarations:
+- `presentsTable_of_rows`, which chooses the position of each occurrence's row and the inverse of
+  the correspondence (`IndexBijection.ofBijective`);
+- the declarations that mention a selected composite, through `SelectedCompositeExecution` (the
+  cut union's relocations and `freezeRay`, as in `CaseTyped.CutDischarge`): `tableComposite_rows`,
+  `tableClosure_holds`, `tableCompositeExists_holds`, `tableUnits_holds`, `tableAssoc_holds`,
+  `tableComparison_holds`, in its composition clause only, `tableEq_of_presented`,
+  `exists_presented_composite` and `tableConservative_holds`;
+- the bundled composition, which also chooses its representative (`Classical.choose`):
+  `TableArrowRep.comp`, `TableArrowRep.comp_spec`, `TableHom.comp`, `TableHom.comp_ofRep`,
+  `TableHom.id_comp`, `TableHom.comp_id`, `TableHom.comp_assoc`, `tableCategory` and
+  `tableCategoryBundled_holds`;
+- `rowTable_eq_groundSplit`, which reads a map of terms off the rows (`exists_fun_of_forall_mem`,
+  deciding equality of terms classically), and with it, IC6 and D1-b, `caseArrow_rowTable`,
+  `tableEq_iff_equivC` and `exists_tableArrow_equivC`;
+- `tableEmptyContrast_holds`, through `not_arrowSequent_empty` (D1-a with IC6).
+
+Choice-free, the other 47: the three list lemmas; the grammar's lemmas
 (`IsTableArrow.nodup_inputs`, `IsTableArrow.nodup`, `IsTableArrow.input_mem`,
 `IsTableArrow.output_mem`, `IsTableArrow.total`, `IsTableArrow.functional`,
 `IsTableArrow.length_eq`, `IsTableArrow.closedRows`, `IsTableArrow.eq_nil_iff`,
-`IsTableArrow.source_eq_nil`, `tableEq_iff_perm`, `exists_compositeTable`),
-`tableEqRowOrder_holds`, `eq_of_variant_groundStar`, `variant_groundStar_of_rays`,
-`presentsTable_rowTable`, `presentsTable_empty_iff`, `mem_of_presentsTable`,
-`PresentsTable.of_tableEq`, `tablePresentation_holds`, the units' lemmas (`mem_idTable`,
-`isTableArrow_idTable`, `isCompositeTable_idTable_left`, `isCompositeTable_idTable_right`), the
-initial object's (`rowTable_nil`, `TableCarrier.eq_emptyCarrier`, `isTableArrow_nil`,
-`tableInitial_holds`), and the comparison's (`TableCarrier.get_injective`,
-`TableCarrier.mem_iff_get`, `TableFunction.mem_iff`, `TableFunction.unique`,
-`exists_tableFunction`, `tableEq_iff_tableFunction_eq`, `exists_tableArrow_of_function`,
-`tableFunction_idTable`, `valuesCarrier`, `valuesCarrier_isValuesOf`,
-`exists_tableCarrier_length`), of the bundled interface, `TableArrowRep.id`, `TableHom.id`,
-`TableHom.ofRep_eq_ofRep_iff` and `TableHom.eq_ofRep_nil`, and `TableCarrier.IsValuesOf.ne_nil`:
-47 of this module's 71 public declarations.
+`IsTableArrow.source_eq_nil`, `tableEq_iff_perm`, `exists_compositeTable`) and
+`tableEqRowOrder_holds`; the presentation's (`eq_of_variant_groundStar`,
+`variant_groundStar_of_rays`, `presentsTable_rowTable`, `presentsTable_empty_iff`,
+`mem_of_presentsTable`, `PresentsTable.of_tableEq`) and `tablePresentation_holds`; the units'
+lemmas (`mem_idTable`, `isTableArrow_idTable`, `isCompositeTable_idTable_left`,
+`isCompositeTable_idTable_right`); the initial object's (`rowTable_nil`,
+`TableCarrier.eq_emptyCarrier`, `isTableArrow_nil`) and `tableInitial_holds`; the comparison's
+(`TableCarrier.get_injective`, `TableCarrier.mem_iff_get`, `TableFunction.mem_iff`,
+`TableFunction.unique`, `exists_tableFunction`, `tableEq_iff_tableFunction_eq`,
+`exists_tableArrow_of_function`, `tableFunction_idTable`, `valuesCarrier`,
+`valuesCarrier_isValuesOf`, `exists_tableCarrier_length`); of the bundled interface,
+`TableArrowRep.id`, `TableHom.id`, `TableHom.ofRep_eq_ofRep_iff` and `TableHom.eq_ofRep_nil`; and
+`TableCarrier.IsValuesOf.ne_nil`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing; the grammar is
 `CaseTyped.TableCategory`'s, and the selection is #512's `IsSelectedExecution` (supplied, S0.exec).
-Generated here, with the H3c record: `tableEqRowOrder_holds`, `tablePresentation_holds` and
-`tableInitial_holds` (G1.comp, given S0.*); `tableComposite_rows`, `tableClosure_holds`,
-`tableUnits_holds` and `tableAssoc_holds` (G1.comp, given S0.*, S1.wire);
-`tableCompositeExists_holds` (G1.comp, given S0.*, S1.wire, L.hMGU); `tableComparison_holds`
-(G1.cmor, given S0.*, S1.wire); and the bundled category's: `tableEq_of_presented` (G1.comp, given
-S0.*, S1.wire), `exists_presented_composite`, `TableHom.comp_ofRep`, `TableHom.id_comp`,
-`TableHom.comp_id`, `TableHom.comp_assoc` and `tableCategoryBundled_holds` (G1.comp, given S0.*,
-S1.wire, L.hMGU), and `TableHom.eq_ofRep_nil` (G1.comp, given S0.*); conservativity's:
-`caseArrow_rowTable` and `exists_tableArrow_equivC` (G1.cmor, given S0.*), `tableEq_iff_equivC`
-(G1.eqc, given S0.*) and `tableConservative_holds` (G1.eqc, given S0.*, S1.wire); and
-`tableEmptyContrast_holds` (G1.comp, given S0.*). Support: `rowTable_eq_groundSplit` (S0.sequent),
-`TableCarrier.IsValuesOf.ne_nil` (S0.pres), the bundled
-interface's definitions and lemmas (G1.comp: `TableArrowRep.id`, `TableArrowRep.comp`,
-`TableArrowRep.comp_spec`, `TableHom.id`, `TableHom.comp`, `TableHom.ofRep_eq_ofRep_iff`,
-`tableCategory`), the grammar's lemmas, the units' and the initial object's
-(S0.sequent; `tableEq_iff_perm` S0.interface; `TableCarrier.eq_emptyCarrier` S0.pres), the
-presentation's lemmas (S0.exec), the comparison's lemmas on functions (G1.cmor) and on carriers
+Generated here, with the H3c record:
+- `tableEqRowOrder_holds`, `tablePresentation_holds`, `tableInitial_holds`,
+  `tableEmptyContrast_holds` and `TableHom.eq_ofRep_nil` (G1.comp, given S0.*);
+- `tableComposite_rows`, `tableClosure_holds`, `tableUnits_holds`, `tableAssoc_holds` and
+  `tableEq_of_presented` (G1.comp, given S0.*, S1.wire);
+- `tableCompositeExists_holds`, `exists_presented_composite`, `TableHom.comp_ofRep`,
+  `TableHom.id_comp`, `TableHom.comp_id`, `TableHom.comp_assoc` and `tableCategoryBundled_holds`
+  (G1.comp, given S0.*, S1.wire, L.hMGU);
+- `tableComparison_holds` (G1.cmor, given S0.*, S1.wire), `caseArrow_rowTable` and
+  `exists_tableArrow_equivC` (G1.cmor, given S0.*);
+- `tableEq_iff_equivC` (G1.eqc, given S0.*) and `tableConservative_holds` (G1.eqc, given S0.*,
+  S1.wire).
+
+Support: the grammar's lemmas, the units' and the initial object's, and `rowTable_eq_groundSplit`
+(S0.sequent; `tableEq_iff_perm` S0.interface; `TableCarrier.eq_emptyCarrier` S0.pres); the
+presentation's lemmas (S0.exec); the comparison's lemmas on functions (G1.cmor) and on carriers
 (S0.pres: `TableCarrier.get_injective`, `TableCarrier.mem_iff_get`, `valuesCarrier`,
-`valuesCarrier_isValuesOf`, `exists_tableCarrier_length`), and the three list lemmas (no item).
+`valuesCarrier_isValuesOf`, `exists_tableCarrier_length`, `TableCarrier.IsValuesOf.ne_nil`); the
+bundled interface's definitions and lemmas (G1.comp: `TableArrowRep.id`, `TableArrowRep.comp`,
+`TableArrowRep.comp_spec`, `TableHom.id`, `TableHom.comp`, `TableHom.ofRep_eq_ofRep_iff`,
+`tableCategory`); and the three list lemmas (no item).
 
 **Imports.** `CaseTyped.TableCategory`, for the specification; `CaseTyped.ArrowCategory`, for
 #498's sized types (`sizedType`, `length_genValues_sizedType`), D1-b at the fixed typing
 (`equivC_iff_arrowRel_arrowTyping`), `valueFunction_arrowRel` and `exists_fun_of_forall_mem`;
 `CaseTyped.ContextSelected`, for #522's `not_arrowSequent_empty`. Through them
-`CaseTyped.Members` (`equivC_caseArrow_iff_arrowSequent_functional`), `CaseTyped.Realisation`
-(`groundSplit`, `groundSplit_eq_some`, `arrowShape_groundSplit`, `rcShaped_groundSplit`,
-`arrowRel_groundSplit_iff`), `CaseTyped.DeterminacyCriterion` (`arrowSequent_iff_exhaustiveAt`),
-`CaseTyped.ArrowRelations` (`exhaustiveAt_iff_arrowRel`), `CaseTyped.CoPoints` (`genValue`,
-`isValue_genValue`), `CaseTyped.PointBiorthogonals` (`genValues`, `mem_genValues_iff`,
-`genValues_nodup`, `instanceSet_value_iff`), `CaseTyped.Grounding` (`ground_of_isValue`,
-`InTWith.exists_of_hasVar`),
 `CaseTyped.CutDischarge` (`rowTable`, `ClosedRows`, `occurs_rowTable`, `rowTable_apply`,
 `ClosedRows.plainArrowShape`, `SelectedCompositeExecution`, `selectedExecutionConserves_holds`,
 `selectedEmptyAbsorbs_holds`, `selectedExecutionExists_holds`,
-`selectedConservativeNonempty_holds`), `CaseTyped.Composition`
-(`compositeRelocations_root`), `CaseTyped.Realisation` (`groundStar`), `CaseTyped.Sorts`
-(`exists_fin_family`, `eq_nil_of_forall_not_mem`, `unitTerm`, `InTWith.plainTerm`),
-`LocalisedStellar.GNetCells` (`nodup_of_map`), the localised model's `siteRay_inj` and
-`rename_siteRay`, and the library's `ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`,
-`IndexBijection.ofBijective`, `starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`,
-`Term.subst_of_ground` and `RawStar.Variant`'s lemmas; and `LocalisedStellar.CategoryData`, for the
-record. It imports no calibration module; no foundation module imports it.
+`selectedConservativeNonempty_holds`), `CaseTyped.Composition` (`compositeRelocations_root`),
+`CaseTyped.Members` (`equivC_caseArrow_iff_arrowSequent_functional`), `CaseTyped.Realisation`
+(`groundStar`, `groundSplit`, `groundSplit_eq_some`, `arrowShape_groundSplit`,
+`rcShaped_groundSplit`, `arrowRel_groundSplit_iff`), `CaseTyped.DeterminacyCriterion`
+(`arrowSequent_iff_exhaustiveAt`), `CaseTyped.ArrowRelations` (`exhaustiveAt_iff_arrowRel`),
+`CaseTyped.CoPoints` (`genValue`, `isValue_genValue`), `CaseTyped.PointBiorthogonals` (`genValues`,
+`mem_genValues_iff`, `genValues_nodup`, `instanceSet_value_iff`), `CaseTyped.Grounding`
+(`ground_of_isValue`, `InTWith.exists_of_hasVar`), `CaseTyped.Sorts` (`exists_fin_family`,
+`eq_nil_of_forall_not_mem`, `unitTerm`, `InTWith.plainTerm`, `InTWith.mono`),
+`LocalisedStellar.GNetCells` (`nodup_of_map`), `LocalisedStellar.CategoryData` (the record), the
+localised model's `siteRay_inj` and `rename_siteRay`, and the library's
+`ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`, `IndexBijection.ofBijective`,
+`starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`, `Term.subst_of_ground` and
+`RawStar.Variant`'s lemmas. It imports no calibration module; `CaseTyped.TableCategoryCalibration`
+imports it, and no other module does.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
