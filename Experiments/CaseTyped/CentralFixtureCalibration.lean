@@ -464,6 +464,313 @@ theorem fixtureDefectiveCount_holds : fixtureDefectiveCount := by
   exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, defective_laws_iff,
     defective_admitted_values, indiscrete_admitted_values⟩
 
+/-! ## 3. The restriction's image and fibres (the review of #543, item 7) -/
+
+/-! ### (f) At (R3)'s fixture -/
+
+/-- **Fixture 2 restricted to its identity 2-cell has four coordinates** (calibration; ledger
+L.encoding). -/
+theorem twoTrivial_coordinates_length : fixtureTwoTrivial.coordinates.length = 4 := by
+  decide +kernel
+
+/-- **The 81 tuples, enumerated** (calibration; ledger L.encoding; the review of #543, item 7:
+"Independent small enumeration of the normalized C3 cocycle equations over all 81 four-coordinate
+assignments"): a tuple of four numbers below 3 satisfies every generated constraint of fixture 2
+restricted to its identity 2-cell iff it is one of `notConverseSolutions`; computed by the
+kernel. -/
+theorem twoTrivial_enumeration : ∀ u ∈ tuplesBelow [3, 3, 3, 3],
+    ((∀ c ∈ fixtureTwoTrivial.constraints, (c.scope.map fun i => u.getD i 0) ∈ c.allowed) ↔
+      u ∈ notConverseSolutions) := by
+  decide +kernel
+
+/-- **A record read at its first four coordinates** (calibration; ledger L.encoding). -/
+theorem getD_four : ∀ {b : Nat → Nat} {i : Nat}, i < 4 → [b 0, b 1, b 2, b 3].getD i 0 = b i
+  | _, 0, _ => rfl
+  | _, 1, _ => rfl
+  | _, 2, _ => rfl
+  | _, 3, _ => rfl
+  | _, i + 4, h => absurd h (Nat.not_lt_of_le (Nat.le_add_left 4 i))
+
+/-- **The restricted laws of a record are membership among the nine** (calibration; ledger
+G1.rel, given S0.* and L.encoding): of a record, the seven laws are the generated constraints
+(#540's `Tables.constraints_hold_iff`), which read the four coordinates only; so they hold iff
+the record's four values are one of the 81 tuples that the enumeration keeps. -/
+theorem twoTrivial_laws_iff {b : Nat → Nat} (hb : fixtureTwoTrivial.IsRecord b) :
+    fixtureTwoTrivial.Laws b ↔ [b 0, b 1, b 2, b 3] ∈ notConverseSolutions := by
+  have r : ∀ i, i < 4 → b i < 3 := fun i hi =>
+    hb i (by rw [twoTrivial_coordinates_length]; exact hi)
+  have hu : [b 0, b 1, b 2, b 3] ∈ tuplesBelow [3, 3, 3, 3] :=
+    map_mem_tuplesBelow (J := [0, 1, 2, 3]) (sz := fun _ => 3) fun i hi =>
+      r i ((by decide : ∀ i ∈ [0, 1, 2, 3], i < 4) i hi)
+  rw [← fixtureTwoTrivial.constraints_hold_iff hb, ← twoTrivial_enumeration _ hu]
+  refine forall_congr' fun c => imp_congr_right fun hc => ?_
+  have hmap : c.scope.map b = c.scope.map fun i => [b 0, b 1, b 2, b 3].getD i 0 :=
+    List.map_congr_left fun i hi => by
+      have h := fixtureTwoTrivial.wellScoped c hc i hi
+      rw [fixtureTwoTrivial.arity_shape, twoTrivial_coordinates_length] at h
+      exact (getD_four h).symm
+  show c.scope.map b ∈ c.allowed ↔ _
+  rw [hmap]
+
+/-- **The nine tuples are records, each its own four values** (calibration; ledger L.encoding):
+computed by the kernel. -/
+theorem notConverseSolutions_spec : ∀ t ∈ notConverseSolutions,
+    (∀ i, i < 4 → t.getD i 0 < 3) ∧ [t.getD 0 0, t.getD 1 0, t.getD 2 0, t.getD 3 0] = t := by
+  decide +kernel
+
+/-- **Two of the nine tuples with the same four values are one** (calibration; ledger
+L.encoding): computed by the kernel. -/
+theorem notConverseSolutions_ext : ∀ t ∈ notConverseSolutions, ∀ t' ∈ notConverseSolutions,
+    (∀ i, i < 4 → t.getD i 0 = t'.getD i 0) → t = t' := by
+  decide +kernel
+
+/-- **Fixture 2 restricted to its identity 2-cell admits exactly 9 values** (calibration; ledger
+G1.rel, given S0.* and L.encoding): the values of the nine tuples, by #540's
+`Tables.admitted_iff` and `Tables.value_eq_iff`. *Admission* only: no pole, and no axiom of
+choice. -/
+theorem twoTrivial_admitted_values :
+    ∃ L : List (Term signature), L.Nodup ∧ L.length = 9 ∧
+      ∀ v, GuardAdmitted fixtureTwoTrivial.shape.sort
+        (fixtureTwoTrivial.shape.guards fixtureTwoTrivial.constraints) v ↔ v ∈ L := by
+  have hrec : ∀ t ∈ notConverseSolutions, fixtureTwoTrivial.IsRecord fun i => t.getD i 0 :=
+    fun t ht i hi =>
+      (notConverseSolutions_spec t ht).1 i (by rw [← twoTrivial_coordinates_length]; exact hi)
+  refine ⟨notConverseSolutions.map fun t => fixtureTwoTrivial.shape.value fun i => t.getD i 0,
+    ?_, by rw [List.length_map]; decide, fun v => ?_⟩
+  · refine List.pairwise_map.mpr (List.Pairwise.imp_of_mem (fun {t t'} ht ht' hne e => hne ?_)
+      (by decide : notConverseSolutions.Nodup))
+    refine notConverseSolutions_ext t ht t' ht' fun i hi => ?_
+    exact (fixtureTwoTrivial.value_eq_iff (hrec t ht) (hrec t' ht')).mp e i
+      (by rw [twoTrivial_coordinates_length]; exact hi)
+  · rw [fixtureTwoTrivial.admitted_iff]
+    constructor
+    · rintro ⟨a, rfl, ha, hl⟩
+      refine List.mem_map.mpr ⟨_, (twoTrivial_laws_iff ha).mp hl, ?_⟩
+      refine (fixtureTwoTrivial.value_eq_iff (hrec _ ((twoTrivial_laws_iff ha).mp hl)) ha).mpr
+        fun i hi => ?_
+      rw [twoTrivial_coordinates_length] at hi
+      exact getD_four hi
+    · intro hv
+      obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hv
+      refine ⟨_, rfl, hrec t ht, (twoTrivial_laws_iff (hrec t ht)).mpr ?_⟩
+      rw [(notConverseSolutions_spec t ht).2]
+      exact ht
+
+/-- **The inclusion reads the four coordinates as themselves** (calibration; ledger
+L.encoding): computed by the kernel. -/
+theorem twoTrivial_reindex : ∀ j, j < 4 →
+    TableMap.identity.reindex fixtureTwoTrivial fixtureTwo j = .coord j := by
+  decide +kernel
+
+/-- **The restriction of a record of fixture 2, at the four coordinates** (calibration; ledger
+L.encoding): its own first four values. -/
+theorem twoTrivial_restriction (a : Nat → Nat) {j : Nat} (hj : j < 4) :
+    readThrough (TableMap.identity.reindex fixtureTwoTrivial fixtureTwo) a j = a j :=
+  readThrough_coord a (twoTrivial_reindex j hj)
+
+/-- **The four `c` of fixture 2's solved records** (calibration; ledger L.encoding): at a choice
+`(z₁, z₂)`, with `s = z₁ + z₂` modulo 3, they are `[s, 2s, 2s, s]` modulo 3; computed by the
+kernel. -/
+theorem fixtureTwoRecord_restriction : ∀ u ∈ tuplesBelow [3, 3],
+    [fixtureTwoRecord u 0, fixtureTwoRecord u 1, fixtureTwoRecord u 2, fixtureTwoRecord u 3] =
+      [(u.getD 0 0 + u.getD 1 0) % 3, 2 * ((u.getD 0 0 + u.getD 1 0) % 3) % 3,
+        2 * ((u.getD 0 0 + u.getD 1 0) % 3) % 3, (u.getD 0 0 + u.getD 1 0) % 3] := by
+  decide +kernel
+
+/-- **The records of the form `[s, 2s, 2s, s]` modulo 3 are the image list** (calibration;
+ledger L.encoding). -/
+theorem notConverseImage_mem : ∀ s, s < 3 → [s, 2 * s % 3, 2 * s % 3, s] ∈ notConverseImage := by
+  decide
+
+/-- **The fibres' sizes, over the nine** (calibration; ledger L.encoding): of the nine choices
+`(z₁, z₂)`, those whose four `c` are a given solution are 3 when it is of the form
+`[s, 2s, 2s, s]` and none otherwise; computed by the kernel. -/
+theorem notConverse_fibre_lengths : ∀ t ∈ notConverseSolutions,
+    ((tuplesBelow [3, 3]).filter fun u => decide ([fixtureTwoRecord u 0, fixtureTwoRecord u 1,
+      fixtureTwoRecord u 2, fixtureTwoRecord u 3] = t)).length =
+        if t ∈ notConverseImage then 3 else 0 := by
+  decide +kernel
+
+/-- **(f) The image and the fibres of the restriction at (R3)'s fixture, proved** (calibration;
+ledger G1.rel, given S0.* and L.encoding; the review of #543, item 7): `fixtureNotConverseImage`.
+- The nine solutions and the 9 admitted values: the enumeration of the 81 tuples
+  (`twoTrivial_enumeration`), read on records (`twoTrivial_laws_iff`,
+  `twoTrivial_admitted_values`).
+- The image: a record of fixture 2 that satisfies its laws has `c(1, 1) = c(2, 2) = s` and
+  `c(1, 2) = c(2, 1) = 2s` with `s = z₁ + z₂` (#540's `fixtureTwo_records_iff`), so its
+  restriction is of the form `[s, 2s, 2s, s]`; and each such tuple is the restriction of #540's
+  record at `(s, 0)`.
+- The fibres: over a solution `t`, the admitted values of fixture 2 whose records restrict to `t`
+  are the values of #540's records at the choices `(z₁, z₂)` whose four `c` are `t`, a sublist of
+  the nine (#540's `Tables.admitted_values`), every satisfying record being the record of its
+  own `z₁` and `z₂` (#540's `fixtureTwo_record_cover`); there are 3 or none
+  (`notConverse_fibre_lengths`).
+
+So the review's 9 and 3 are [Lean], with the fibres. *Admission* and lists of tuples; no pole,
+and no axiom of choice. -/
+theorem fixtureNotConverseImage_holds : fixtureNotConverseImage := by
+  have hcov := fixtureTwo_record_cover
+  have hlaws := fixtureTwo_record_laws
+  have hlen2 := fixtureTwoCounts_holds.2.1
+  have hrestr : ∀ a : Nat → Nat, fixtureTwo.IsRecord a → fixtureTwo.Laws a →
+      [a 0, a 1, a 2, a 3] = [fixtureTwoRecord [a 4, a 5] 0, fixtureTwoRecord [a 4, a 5] 1,
+        fixtureTwoRecord [a 4, a 5] 2, fixtureTwoRecord [a 4, a 5] 3] := fun a ha hl => by
+    rw [hcov a ha hl 0 (by rw [hlen2]; decide), hcov a ha hl 1 (by rw [hlen2]; decide),
+      hcov a ha hl 2 (by rw [hlen2]; decide), hcov a ha hl 3 (by rw [hlen2]; decide)]
+    rfl
+  refine ⟨by decide, by decide, fun b hb => twoTrivial_laws_iff hb, twoTrivial_admitted_values,
+    by decide, by decide +kernel, fun t ht => ?_, fun t ht => ?_⟩
+  · constructor
+    · rintro ⟨a, ha, hl, hr⟩
+      have h4 : a 4 < 3 := ha 4 (by rw [hlen2]; decide)
+      have h5 : a 5 < 3 := ha 5 (by rw [hlen2]; decide)
+      have hu : [a 4, a 5] ∈ tuplesBelow [3, 3] :=
+        mem_tuplesBelow_cons.mpr ⟨_, _, h4, mem_tuplesBelow_cons.mpr ⟨_, _, h5,
+          List.mem_singleton.mpr rfl, rfl⟩, rfl⟩
+      have ht' : t = [a 0, a 1, a 2, a 3] := by
+        rw [← (notConverseSolutions_spec t ht).2]
+        rw [← hr 0 (by decide), ← hr 1 (by decide), ← hr 2 (by decide), ← hr 3 (by decide),
+          twoTrivial_restriction a (by decide : 0 < 4),
+          twoTrivial_restriction a (by decide : 1 < 4),
+          twoTrivial_restriction a (by decide : 2 < 4),
+          twoTrivial_restriction a (by decide : 3 < 4)]
+      rw [ht', hrestr a ha hl, fixtureTwoRecord_restriction _ hu]
+      exact notConverseImage_mem _ (Nat.mod_lt _ (by decide))
+    · intro hi
+      obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hi
+      have hs3 : s < 3 := List.mem_range.mp hs
+      have hu : [s, 0] ∈ tuplesBelow [3, 3] :=
+        mem_tuplesBelow_cons.mpr ⟨s, [0], hs3, mem_tuplesBelow_cons.mpr ⟨0, [], by decide,
+          List.mem_singleton.mpr rfl, rfl⟩, rfl⟩
+      obtain ⟨-, hrec, hl⟩ := hlaws [s, 0] hu
+      refine ⟨_, hrec, hl, fun j hj => ?_⟩
+      rw [twoTrivial_restriction _ hj]
+      exact (by decide : ∀ s, s < 3 → ∀ j, j < 4 →
+        fixtureTwoRecord [s, 0] j = [s, 2 * s % 3, 2 * s % 3, s].getD j 0) s hs3 j hj
+  · have hnd : ((tuplesBelow [3, 3]).map fun u =>
+        fixtureTwo.shape.value (fixtureTwoRecord u)).Nodup :=
+      (fixtureTwo.admitted_values fixtureTwoFree fixtureTwoRecord fixtureTwo_free_lt hlaws
+        hcov).1
+    refine ⟨((tuplesBelow [3, 3]).filter fun u => decide ([fixtureTwoRecord u 0,
+      fixtureTwoRecord u 1, fixtureTwoRecord u 2, fixtureTwoRecord u 3] = t)).map fun u =>
+        fixtureTwo.shape.value (fixtureTwoRecord u),
+      hnd.sublist (List.filter_sublist.map _),
+      by rw [List.length_map]; exact notConverse_fibre_lengths t ht, fun v => ?_⟩
+    constructor
+    · rintro ⟨hadm, a, rfl, ha, hr⟩
+      obtain ⟨a', he, ha', hl'⟩ := (fixtureTwo.admitted_iff _).mp hadm
+      have hagree := (fixtureTwo.value_eq_iff ha ha').mp he
+      have hu : [a' 4, a' 5] ∈ tuplesBelow [3, 3] :=
+        map_mem_tuplesBelow (J := [4, 5]) (sz := fun _ => 3) fun i hi =>
+          ha' i (by rw [hlen2]; exact (by decide : ∀ i ∈ [4, 5], i < 6) i hi)
+      have hta : ∀ j, j < 4 → t.getD j 0 = a' j := fun j hj => by
+        rw [← hr j hj, twoTrivial_restriction a hj, hagree j (by rw [hlen2]; omega)]
+      have ht4 : t = [a' 0, a' 1, a' 2, a' 3] := by
+        rw [← (notConverseSolutions_spec t ht).2, hta 0 (by decide), hta 1 (by decide),
+          hta 2 (by decide), hta 3 (by decide)]
+      obtain ⟨-, hrecu, -⟩ := hlaws [a' 4, a' 5] hu
+      refine List.mem_map.mpr ⟨[a' 4, a' 5], List.mem_filter.mpr ⟨hu, decide_eq_true ?_⟩, ?_⟩
+      · rw [ht4, hrestr a' ha' hl']
+      · rw [he]
+        exact (fixtureTwo.value_eq_iff hrecu ha').mpr fun i hi => (hcov a' ha' hl' i hi).symm
+    · intro hv
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
+      obtain ⟨hu', hdec⟩ := List.mem_filter.mp hu
+      have heq := of_decide_eq_true hdec
+      obtain ⟨-, hrec, hl⟩ := hlaws u hu'
+      refine ⟨(fixtureTwo.admitted_iff _).mpr ⟨_, rfl, hrec, hl⟩, _, rfl, hrec, fun j hj => ?_⟩
+      rw [twoTrivial_restriction _ hj, ← heq]
+      exact (getD_four hj).symm
+
+/-! ### (g) At (R5)'s fixture -/
+
+/-- **The lift of a record of fixture 1's unit 1-cell at a choice of `b_s(ab)` and `t_(s,s)(a)`**
+(calibration; ledger L.encoding): #540's record of fixture 1's solved form at the record's
+`c(ab, ba)` and `z_1(a)` and the two chosen values, as in #543's
+`CentralRestriction.fixtureUnitCell_holds`. -/
+def unitLift (b : Nat → Nat) (u : List Nat) : Nat → Nat :=
+  fixtureOneRecord [b 0, u.getD 0 0, u.getD 1 0, b 2]
+
+/-- **(g) The nine lifts at (R5)'s fixture, as a list of admitted values, proved** (calibration;
+ledger G1.rel, given S0.* and L.encoding; the review of #543, item 7): `fixtureUnitCellLifts`.
+For a record `b` that satisfies the restricted laws, the list is the values of `unitLift b` at
+the nine choices below 3. Each is admitted (#540's `fixtureOne_record_laws`) and restricts to
+`b` (#543's `CentralRestriction.fixtureOneUnit_records_iff` and the places that the inclusion
+reads); two of them have different values, their records differing at `b_s(ab)` or
+`t_(s,s)(a)`; and every admitted value that restricts to `b` is one of them, its record being
+#540's record of its own four free coordinates (`fixtureOne_record_cover`), two of which the
+restriction reads. *Admission*; no pole, and no axiom of choice. -/
+theorem fixtureUnitCellLifts_holds : fixtureUnitCellLifts := by
+  intro b hb hl
+  have hlen := fixtureOneCounts_holds.2.1
+  have hread : ∀ (a : Nat → Nat) (j : Nat), j < 6 →
+      readThrough (TableMap.identity.reindex fixtureOneUnit fixtureOne) a j =
+        a ([0, 1, 6, 7, 8, 9].getD j 0) := fun a j hj =>
+    readThrough_coord a (fixtureOneUnit_reindex j hj)
+  obtain ⟨h1, h3, h4, h5⟩ := (fixtureOneUnit_records_iff hb).mp hl
+  have r : ∀ i, i < 6 → b i < 3 := fun i hi => hb i (by rw [fixtureOneUnit_length]; exact hi)
+  have hmem : ∀ u ∈ tuplesBelow [3, 3], [b 0, u.getD 0 0, u.getD 1 0, b 2] ∈
+      tuplesBelow (fixtureOneFree.map fun _ => fixtureOne.modulus) := fun u hu => by
+    obtain ⟨x, u₁, hx, hu₁, rfl⟩ := mem_tuplesBelow_cons.mp hu
+    obtain ⟨y, u₂, hy, hu₂, rfl⟩ := mem_tuplesBelow_cons.mp hu₁
+    obtain rfl : u₂ = [] := List.mem_singleton.mp hu₂
+    exact mem_tuplesBelow_cons.mpr ⟨_, _, r 0 (by decide), mem_tuplesBelow_cons.mpr ⟨_, _, hx,
+      mem_tuplesBelow_cons.mpr ⟨_, _, hy, mem_tuplesBelow_cons.mpr ⟨_, _, r 2 (by decide),
+        List.mem_singleton.mpr rfl, rfl⟩, rfl⟩, rfl⟩, rfl⟩
+  have hlift : ∀ u ∈ tuplesBelow [3, 3], fixtureOne.IsRecord (unitLift b u) ∧
+      fixtureOne.Laws (unitLift b u) := fun u hu =>
+    (fixtureOne_record_laws _ (hmem u hu)).2
+  have hres : ∀ u, ∀ j, j < 6 →
+      readThrough (TableMap.identity.reindex fixtureOneUnit fixtureOne) (unitLift b u) j = b j :=
+    fun u j hj => by
+      rw [hread _ j hj]
+      match j, hj with
+      | 0, _ => rfl
+      | 1, _ => exact h1.symm
+      | 2, _ => rfl
+      | 3, _ => exact h3.symm
+      | 4, _ => exact h4.symm
+      | 5, _ => exact h5.symm
+      | j + 6, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 6 j))
+  refine ⟨(tuplesBelow [3, 3]).map fun u => fixtureOne.shape.value (unitLift b u), ?_,
+    by rw [List.length_map]; decide, fun v => ?_⟩
+  · refine List.pairwise_map.mpr (List.Pairwise.imp_of_mem (fun {u u'} hu hu' hne e => hne ?_)
+      (nodup_tuplesBelow _))
+    have hagree := (fixtureOne.value_eq_iff (hlift u hu).1 (hlift u' hu').1).mp e
+    have e2 := hagree 2 (by rw [hlen]; decide)
+    have e4 := hagree 4 (by rw [hlen]; decide)
+    obtain ⟨x, u₁, -, hu₁, rfl⟩ := mem_tuplesBelow_cons.mp hu
+    obtain ⟨y, u₂, -, hu₂, rfl⟩ := mem_tuplesBelow_cons.mp hu₁
+    obtain rfl : u₂ = [] := List.mem_singleton.mp hu₂
+    obtain ⟨x', u₁', -, hu₁', rfl⟩ := mem_tuplesBelow_cons.mp hu'
+    obtain ⟨y', u₂', -, hu₂', rfl⟩ := mem_tuplesBelow_cons.mp hu₁'
+    obtain rfl : u₂' = [] := List.mem_singleton.mp hu₂'
+    have ex : x = x' := e2
+    have ey : y = y' := e4
+    rw [ex, ey]
+  · constructor
+    · rintro ⟨hadm, a, rfl, ha, hr⟩
+      obtain ⟨a', he, ha', hl'⟩ := (fixtureOne.admitted_iff _).mp hadm
+      have hagree := (fixtureOne.value_eq_iff ha ha').mp he
+      have hr' : ∀ j, j < 6 → a' ([0, 1, 6, 7, 8, 9].getD j 0) = b j := fun j hj => by
+        rw [← hr j hj, hread a j hj]
+        exact (hagree _ (by rw [hlen]; revert j; decide)).symm
+      have hu : [a' 2, a' 4] ∈ tuplesBelow [3, 3] :=
+        map_mem_tuplesBelow (J := [2, 4]) (sz := fun _ => 3) fun i hi =>
+          ha' i (by rw [hlen]; exact (by decide : ∀ i ∈ [2, 4], i < 14) i hi)
+      refine List.mem_map.mpr ⟨[a' 2, a' 4], hu, ?_⟩
+      rw [he]
+      refine (fixtureOne.value_eq_iff (hlift _ hu).1 ha').mpr fun i hi => ?_
+      rw [fixtureOne_record_cover a' ha' hl' i hi]
+      show fixtureOneRecord [b 0, a' 2, a' 4, b 2] i =
+        fixtureOneRecord [a' 0, a' 2, a' 4, a' 6] i
+      rw [← hr' 0 (by decide), ← hr' 2 (by decide)]
+      rfl
+    · intro hv
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
+      exact ⟨(fixtureOne.admitted_iff _).mpr ⟨_, rfl, (hlift u hu).1, (hlift u hu).2⟩, _, rfl,
+        (hlift u hu).1, hres u⟩
+
 end CentralFixtures
 
 end TranscendentalSyntax.MLL.CaseTyped
