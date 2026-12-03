@@ -69,11 +69,14 @@ T1, in `CaseTyped.ContextualCongruenceProofs`: `isAntiUnifier_antiUnify` (l. 563
 **What is not claimed.**
 - Anything beyond the statements proved: no coproduct, universal property or category up to
   `PairingContextEquiv`. (b′) and (c′) are two laws of the supplied construction.
-- That η or the uniqueness of the mediating arrow holds up to `PairingContextEquiv`. They fail
-  up to `ContextEquiv` at #534's fixture, and `PairingContextEquiv` lies inside `ContextEquiv`
-  (#537's `pairingContextGreatest_holds`, clause 3), so they fail up to it. That is not restated
-  as a theorem here: #534's two failures are proved in `CaseTyped.CoproductContextCalibration`,
-  and no proof module imports a calibration module.
+- That η or the uniqueness of the mediating arrow holds up to `PairingContextEquiv`. η fails up
+  to `ContextEquiv` at #534's fixture, under `HMGU`, and `PairingContextEquiv` lies inside
+  `ContextEquiv` (#537's `pairingContextGreatest_holds`, clause 3), so η fails up to it. For the
+  mediating arrow's uniqueness the inclusion is not enough: its failure asks for two arrows
+  whose composites with each injection are equivalent, which is more to ask of the finer
+  relation; by hand, not in Lean, (c′) with #537's (J3) gives that at the fixture. Neither is
+  a theorem here: #534's fixture is proved in `CaseTyped.CoproductContextCalibration`, and no
+  proof module imports a calibration module.
 - That the restricted window of a joint pattern is one typed pattern's window.
 - Anything about the case-defined arrows, the terminal object, products and coproducts
   together, a context with more than one hole, an identity type, univalence, or anything at N.

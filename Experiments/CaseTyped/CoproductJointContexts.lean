@@ -50,12 +50,22 @@ interpolation/closure lemma, then the existing arbitrary-window tagged counting 
   context with pairing, with no `HMGU`. That the composites exist under `HMGU` is #534's
   `CoproductContexts.copairBetaExists`.
 
-**What transfers with no proof.** `PairingContextEquiv` lies inside `ContextEquiv` (#537's
-`pairingContextGreatest`, clause 3). So #534's two failures up to `ContextEquiv`, of η and of the
-uniqueness of the mediating arrow at the fixture `2 → 1` (`CoproductContexts.copairEtaNotContextual`
-and `CoproductContexts.copairMediatorNotUnique`, proved in `CaseTyped.CoproductContextCalibration`),
-are failures up to `PairingContextEquiv`. They are not restated here: their proofs are in a
-calibration module, which no module of this step imports.
+**What transfers by inclusion, and what does not.** `PairingContextEquiv` lies inside
+`ContextEquiv` (#537's `pairingContextGreatest`, clause 3).
+- *η.* #534's failure of η up to `ContextEquiv`, under `HMGU`, at the fixture `2 → 1`
+  (`CoproductContexts.copairEtaNotContextual`, proved in
+  `CaseTyped.CoproductContextCalibration`), is a failure up to `PairingContextEquiv`: an
+  arrow and a copairing of its two restrictions that are `≃_c` and not context-equivalent
+  are not equivalent in every one-hole context with pairing.
+- *The mediating arrow's uniqueness.* Its failure
+  (`CoproductContexts.copairMediatorNotUnique`) does not transfer by inclusion alone: it
+  asks for two arrows whose composites with each injection are equivalent, and that is more
+  to ask of the finer relation. By hand, not in Lean: at that fixture those composites are
+  equivalent in every one-hole context with pairing, by (c′) here and #537's (J3), so the
+  failure holds up to `PairingContextEquiv` too.
+
+Neither is restated as a theorem here: #534's fixture is proved in a calibration module,
+which no module of this step imports.
 
 **Where `HMGU` and the atoms enter the statements.** The interpolation lemma, its closure, (a′),
 the first two clauses of (b′), and (c′) with its companion are stated with no `HMGU`: the
@@ -93,8 +103,7 @@ is asked anywhere.
 - Any proof here: every statement is a `Prop`, proved in
   `CaseTyped.CoproductJointContextProofs`.
 - A coproduct up to `PairingContextEquiv`, a universal property up to it, or a category up to
-  it: (b′) and (c′) are two laws of the construction, and η and the mediator's uniqueness fail
-  up to it, as said above.
+  it: (b′) and (c′) are two laws of the construction, and η fails up to it, as said above.
 - That the restricted window of a joint pattern is one typed pattern's window. The brief's hand
   argument for it, by substituting the tagged variable, is not formalised: the two-point
   property is what the counting needs, and it is stated alone.
@@ -308,8 +317,8 @@ every selected composite of `ι₁` then `F` is equivalent to `f` in every one-h
 pairing at `κf` (`PairingContextEquiv`), and every selected composite of `ι₂` then `F` to `g` at
 `κg`. No `HMGU`, no atom of sort `1` and no atom of a product sort: (c′) and #537's soundness.
 For every selected execution; existence is #534's `CoproductContexts.copairBetaExists`. It is a
-law of the supplied injections and copairing: η and the uniqueness of the mediating arrow fail up
-to this equivalence, as they do up to `ContextEquiv`, which contains it. -/
+law of the supplied injections and copairing: η fails up to this equivalence at #534's fixture,
+as it does up to `ContextEquiv`, which contains it. -/
 def copairBetaPairingContext : Prop :=
   ∀ (κf κg : Nat → Option (CaseSort genSignature.Base)) (af bf ag bg : Nat)
     (A B C : CaseSort genSignature.Base), κf af = some B → κf bf = some A → κg ag = some C →
