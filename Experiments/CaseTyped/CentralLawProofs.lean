@@ -1587,6 +1587,177 @@ theorem centralLaws_normalisation_holds : centralLaws_normalisation := fun T =>
 
 namespace CentralLaws
 
+/-! ## 11. Combinations of forms, for the calibration
+
+Two forms lists have the same zeros when each form of one is, in `Z/m`, a combination of forms of
+the other. The calibration reads a solved form this way: a certificate names the instances that
+give a solved coordinate, and the kernel checks an equality of normal forms. -/
+
+instance (m : Nat) (x y : Int) : Decidable (EqMod m x y) :=
+  inferInstanceAs (Decidable (x % (m : Int) = y % (m : Int)))
+
+namespace Form
+
+/-- **A multiple of a form** (support; ledger L.encoding): every coefficient and the constant
+multiplied by an integer. -/
+def smul (k : Int) (f : Form) : Form := ⟨f.terms.map fun p => (p.1, k * p.2), k * f.const⟩
+
+/-- **The value of the multiplied terms** (support; ledger L.encoding). -/
+theorem evalTerms_smul (a : Nat → Nat) (k : Int) : ∀ ts : List (Nat × Int),
+    evalTerms a (ts.map fun p => (p.1, k * p.2)) = k * evalTerms a ts
+  | [] => by
+      show (0 : Int) = k * 0
+      rw [Int.mul_zero]
+  | p :: ts => by
+      show k * p.2 * (a p.1 : Int) + evalTerms a (ts.map fun p => (p.1, k * p.2)) =
+        k * (p.2 * (a p.1 : Int) + evalTerms a ts)
+      rw [evalTerms_smul a k ts, Int.mul_add, Int.mul_assoc]
+
+/-- **The value of a multiple of a form** (support; ledger L.encoding). -/
+theorem eval_smul (k : Int) (f : Form) (a : Nat → Nat) : (smul k f).eval a = k * f.eval a := by
+  show k * f.const + evalTerms a (f.terms.map fun p => (p.1, k * p.2)) =
+    k * (f.const + evalTerms a f.terms)
+  rw [evalTerms_smul, Int.mul_add]
+
+/-- **A combination of forms** (support; ledger L.encoding): the sum of the multiples. -/
+def combine : List (Int × Form) → Form
+  | [] => zero
+  | p :: ps => smul p.1 p.2 + combine ps
+
+/-- **A combination of forms that are zero at an assignment is zero there, in `Z/m`** (support;
+ledger L.encoding). -/
+theorem zeroAt_combine {m : Nat} {a : Nat → Nat} : ∀ {ps : List (Int × Form)},
+    (∀ p ∈ ps, p.2.ZeroAt m a) → (combine ps).ZeroAt m a
+  | [], _ => EqMod.refl m _
+  | p :: ps, h => by
+      show EqMod m ((smul p.1 p.2 + combine ps).eval a) 0
+      rw [eval_add, eval_smul]
+      have h₁ : EqMod m (p.1 * p.2.eval a) (p.1 * 0) :=
+        EqMod.mul_left p.1 (h p List.mem_cons_self)
+      have h₂ := h₁.add (zeroAt_combine fun q hq => h q (List.mem_cons_of_mem _ hq))
+      rw [Int.mul_zero, Int.add_zero] at h₂
+      exact h₂
+
+/-- **A form that is a combination, in `Z/m`, of forms that are zero at an assignment is zero
+there** (support; ledger L.encoding): the form less the combination is the zero form in `Z/m`. -/
+theorem zeroAt_of_combination {m : Nat} {a : Nat → Nat} {g : Form} {ps : List (Int × Form)}
+    (hps : ∀ p ∈ ps, p.2.ZeroAt m a) (h : (g - combine ps).isZero m = true) : g.ZeroAt m a :=
+  ((zeroAt_sub_iff m g (combine ps) a).mp (zeroAt_of_isZero h a)).trans (zeroAt_combine hps)
+
+/-- **The `i`-th form of a list that is zero at an assignment is zero there** (support; ledger
+L.encoding), the zero form standing beyond the list. -/
+theorem zeroAt_getD {m : Nat} {a : Nat → Nat} {F : List Form} (hF : ∀ f ∈ F, f.ZeroAt m a)
+    (i : Nat) : (F.getD i zero).ZeroAt m a := by
+  rw [List.getD_eq_getElem?_getD]
+  cases h : F[i]? with
+  | none => exact EqMod.refl m _
+  | some f => exact hF f (List.mem_of_getElem? h)
+
+/-- **The check that every form of one list is a combination of forms of another, in `Z/m`**
+(support; ledger L.encoding): the `j`-th certificate lists multipliers with places in `F`, and
+the `j`-th form of `G` less that combination must be the zero form in `Z/m`. A computation on
+normal forms. -/
+def spanCheck (m : Nat) (F G : List Form) (certs : List (List (Int × Nat))) : Bool :=
+  (List.range G.length).all fun j =>
+    (G.getD j zero - combine ((certs.getD j []).map fun p => (p.1, F.getD p.2 zero))).isZero m
+
+/-- **A checked span gives the zeros** (support; ledger L.encoding): when the check passes, every
+assignment at which the forms of `F` are zero, in `Z/m`, is one at which the forms of `G` are. -/
+theorem zeroAt_of_spanCheck {m : Nat} {a : Nat → Nat} {F G : List Form}
+    {certs : List (List (Int × Nat))} (h : spanCheck m F G certs = true)
+    (hF : ∀ f ∈ F, f.ZeroAt m a) : ∀ g ∈ G, g.ZeroAt m a := by
+  intro g hg
+  obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hg
+  have hlt : j < G.length := by
+    refine Nat.lt_of_not_le fun hle => ?_
+    rw [List.getElem?_eq_none hle] at hj
+    exact nomatch hj
+  have hget : G.getD j zero = g := by
+    rw [List.getD_eq_getElem?_getD, hj]
+    rfl
+  have hj' := List.all_eq_true.mp h j (List.mem_range.mpr hlt)
+  rw [hget] at hj'
+  refine zeroAt_of_combination (fun p hp => ?_) hj'
+  obtain ⟨q, -, rfl⟩ := List.mem_map.mp hp
+  exact zeroAt_getD hF q.2
+
+/-- **The certificate that reduces a form by a solved form** (support; ledger L.encoding): the
+multiplier of the `j`-th solved coordinate is the form's coefficient at it. Subtracting that
+combination substitutes the solved form for the solved coordinates. -/
+def reduction (solved : List Nat) (g : Form) : List (Int × Nat) :=
+  (List.range solved.length).map fun j => (g.coeff (solved.getD j 0), j)
+
+end Form
+
+namespace Tables
+
+/-- **The admitted values of the generated system are the values of the records of which the
+seven laws hold** (support; ledger L.encoding; H8-15a, l. 9): #535's
+`WellScopedSystem.admitted_iff`, at `Tables.system`, read through `Tables.satisfies_iff`. No
+axiom of choice. -/
+theorem admitted_iff (T : Tables) (v : Term signature) :
+    GuardAdmitted T.shape.sort (T.shape.guards T.constraints) v ↔
+      ∃ a : Nat → Nat, v = T.shape.value a ∧ T.IsRecord a ∧ T.Laws a :=
+  (WellScopedSystem.admitted_iff T.system v).trans (T.satisfies_iff v)
+
+/-- **Counting the admitted values by a solved form** (support; ledger G1.rel, given S0.* and
+L.encoding): let `free` be coordinates of the record and `rec` send a choice of their values to
+an assignment, such that
+- at every choice of numbers below `m`, the assignment is a record of which the seven laws hold,
+  whose free coordinates are the chosen values;
+- and every record of which the seven laws hold is, at every coordinate, the assignment of its
+  own free coordinates.
+
+Then the admitted values are the values of the assignments of the choices, one for each choice,
+without repetition; and at every site the members of the guarded behaviour are, up to `≃_c`, the
+closed points of those values, one class each. Admission is `Tables.admitted_iff`; the classes
+are #520's classification, through #530 and #535's
+`constraintCompiler_checked_classification_holds`, and use `Classical.choice`, as it does. -/
+theorem admitted_classes (T : Tables) (free : List Nat) (rec : List Nat → Nat → Nat)
+    (hfree : ∀ i ∈ free, i < T.coordinates.length)
+    (hrec : ∀ u ∈ tuplesBelow (free.map fun _ => T.modulus),
+      free.map (rec u) = u ∧ T.IsRecord (rec u) ∧ T.Laws (rec u))
+    (hcover : ∀ a : Nat → Nat, T.IsRecord a → T.Laws a →
+      ∀ i, i < T.coordinates.length → a i = rec (free.map a) i) :
+    ∃ L : List (Term signature), L.Nodup ∧
+      L.length = (tuplesBelow (free.map fun _ => T.modulus)).length ∧
+      (∀ v, GuardAdmitted T.shape.sort (T.shape.guards T.constraints) v ↔ v ∈ L) ∧
+      ∀ o : StableSite,
+        (∀ v ∈ L, guardedBehaviour T.shape.sort o (T.shape.guards T.constraints) (point o v)) ∧
+        (∀ Φ, guardedBehaviour T.shape.sort o (T.shape.guards T.constraints) Φ →
+          ∃ v ∈ L, EquivC (Location.single o T.shape.sort) Φ (point o v)) ∧
+        ∀ v ∈ L, ∀ v' ∈ L,
+          (EquivC (Location.single o T.shape.sort) (point o v) (point o v') ↔ v = v') := by
+  have hmem : ∀ v, GuardAdmitted T.shape.sort (T.shape.guards T.constraints) v ↔
+      v ∈ (tuplesBelow (free.map fun _ => T.modulus)).map fun u => T.shape.value (rec u) := by
+    intro v
+    rw [T.admitted_iff, List.mem_map]
+    constructor
+    · rintro ⟨a, rfl, ha, hl⟩
+      have hu : free.map a ∈ tuplesBelow (free.map fun _ => T.modulus) :=
+        map_mem_tuplesBelow fun i hi => ha i (hfree i hi)
+      exact ⟨free.map a, hu, ((T.value_eq_iff ha (hrec _ hu).2.1).mpr (hcover a ha hl)).symm⟩
+    · rintro ⟨u, hu, rfl⟩
+      exact ⟨rec u, rfl, (hrec u hu).2.1, (hrec u hu).2.2⟩
+  have hsat : ∀ v, v ∈ (tuplesBelow (free.map fun _ => T.modulus)).map
+      (fun u => T.shape.value (rec u)) → T.shape.Satisfies T.constraints v := fun v hv =>
+    (WellScopedSystem.admitted_iff T.system v).mp ((hmem v).mpr hv)
+  refine ⟨_, ?_, List.length_map _, hmem, fun o => ?_⟩
+  · refine List.pairwise_map.mpr (List.Pairwise.imp_of_mem (fun {u u'} hu hu' hne e => hne ?_)
+      (nodup_tuplesBelow _))
+    have hagree := (T.value_eq_iff (hrec u hu).2.1 (hrec u' hu').2.1).mp e
+    rw [← (hrec u hu).1, ← (hrec u' hu').1]
+    exact List.map_congr_left fun i hi => hagree i (hfree i hi)
+  · have hok := (centralLaws_wellScoped_holds T).2.2.2.2.2.2
+    obtain ⟨h₁, h₂, h₃, -, -⟩ :=
+      constraintCompiler_checked_classification_holds T.shape T.constraints _ hok o
+    refine ⟨fun v hv => h₁ v (hsat v hv), fun Φ hΦ => ?_,
+      fun v hv v' hv' => h₃ v v' (hsat v hv) (hsat v' hv')⟩
+    obtain ⟨v, hv, he⟩ := h₂ Φ hΦ
+    exact ⟨v, (hmem v).mp ((WellScopedSystem.admitted_iff T.system v).mpr hv), he⟩
+
+end Tables
+
 end CentralLaws
 
 end TranscendentalSyntax.MLL.CaseTyped
