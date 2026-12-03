@@ -142,6 +142,7 @@ import Experiments.CaseTyped.ConstraintCompilerCategoryCalibration
 import Experiments.CaseTyped.CentralLaws
 import Experiments.CaseTyped.CentralLawProofs
 import Experiments.CaseTyped.CentralLawCalibration
+import Experiments.CaseTyped.CentralTables
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
