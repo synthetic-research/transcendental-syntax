@@ -213,6 +213,699 @@ theorem d1Test_holds : d1Test := by
 
 end Obstruction
 
+/-! ## TS's display map and its fibres -/
+
+section Display
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **`p` is a case-defined arrow with the relation `displayRel`, over a signature with a closed
+value of each sort** (generated; ledger G1.comp, given S0.* and S1.syntax): the constant arrows at
+`a` and at `b` are case-defined (`CoproductContexts.caseArrow_constArrow_at`), so their copairing
+is (#555's `copairOf_caseArrow`), relating `inl u` to `a` and `inr ⋆` to `b`
+(`CoproductContexts.arrowRel_constArrow_at`). -/
+theorem caseArrow_displayArrow (hd : ∀ s, IsValue S s (d s)) :
+    CaseArrow (arrowQuotientTyping (totalSort S) (twoSort S)) 0 1 displayArrow ∧
+      ∀ x y, arrowQuotientRel (totalSort S) (twoSort S) displayArrow x y ↔ displayRel S x y := by
+  have ha : CaseArrow (arrowQuotientTyping (twoSort S) (twoSort S)) 0 1
+      (CoproductContexts.constArrow (inlTerm unitTerm)) :=
+    CoproductContexts.caseArrow_constArrow_at hd rfl rfl (.inl .unit)
+  have hb : CaseArrow (arrowQuotientTyping .one (twoSort S)) 0 1
+      (CoproductContexts.constArrow (inrTerm unitTerm)) :=
+    CoproductContexts.caseArrow_constArrow_at hd rfl rfl (.inr .unit)
+  obtain ⟨hcase, hrel⟩ := ArrowQuotientUniversal.copairOf_caseArrow hd ha hb
+    (copairOf_copairing (rootSite 0) _ _)
+  refine ⟨hcase, fun x y => (hrel x y).trans ?_⟩
+  have hca := CoproductContexts.arrowRel_constArrow_at
+    (κ := arrowQuotientTyping (twoSort S) (twoSort S)) (a := 0) (b := 1) ⟨d _, hd _⟩ rfl rfl
+    (InTWith.inl InTWith.unit : IsValue S (twoSort S) (inlTerm unitTerm))
+  have hcb := CoproductContexts.arrowRel_constArrow_at
+    (κ := arrowQuotientTyping .one (twoSort S)) (a := 0) (b := 1) ⟨d _, hd _⟩ rfl rfl
+    (InTWith.inr InTWith.unit : IsValue S (twoSort S) (inrTerm unitTerm))
+  constructor
+  · rintro (⟨u, rfl, h⟩ | ⟨u, rfl, h⟩)
+    · obtain ⟨hu, rfl⟩ := (hca u y).mp h
+      exact .inl ⟨u, hu, rfl, rfl⟩
+    · obtain ⟨hu, rfl⟩ := (hcb u y).mp h
+      rw [eq_unitTerm_of_isValue_one hu]
+      exact .inr ⟨rfl, rfl⟩
+  · rintro (⟨u, hu, rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact .inl ⟨u, rfl, (hca u _).mpr ⟨hu, rfl⟩⟩
+    · exact .inr ⟨unitTerm, rfl, (hcb unitTerm _).mpr ⟨.unit, rfl⟩⟩
+
+/-- **`displayMap`, proved** (generated; ledger G1.comp, given S0.* and S1.syntax): R_c-shaped, a
+member and determinate, with its relation (`caseArrow_displayArrow`); its class is the copairing of
+the constant classes, the written-out copairing of their representatives being `displayArrow`
+(#555's `copair_ofRep`). -/
+theorem displayMap_holds : displayMap := by
+  intro S d hd
+  obtain ⟨hcase, hrel⟩ := caseArrow_displayArrow hd
+  exact ⟨⟨hcase.1.toRcShaped, hcase.2⟩, hcase.1.determinate, hcase, hrel,
+    fun hk hkc ha hb _ => (ArrowQuotientUniversal.copair_ofRep hk hkc ⟨_, ha⟩ ⟨_, hb⟩
+      (copairOf_copairing (rootSite 0) _ _)).symm⟩
+
+/-- **The relation of `p`'s class** (support; ledger S0.sequent): `displayRel`
+(`caseArrow_displayArrow`). -/
+theorem rel_display (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hp : DisplayAt S) (x y : Term signature) :
+    ArrowQuotientHom.rel hs (display hp) x y ↔ displayRel S x y :=
+  (caseArrow_displayArrow hd).2 x y
+
+/-- **`p` relates to `a` exactly the values `inl u`** (support; ledger S0.sequent): the fibre over
+`a`. No choice. -/
+theorem rel_display_a (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hp : DisplayAt S) (e : Term signature) :
+    ArrowQuotientHom.rel hs (display hp) e (inlTerm unitTerm) ↔
+      ∃ u, IsValue S (twoSort S) u ∧ e = inlTerm u := by
+  rw [rel_display hd hs hp]
+  constructor
+  · rintro (⟨u, hu, rfl, -⟩ | ⟨-, h⟩)
+    · exact ⟨u, hu, rfl⟩
+    · exact absurd h inlTerm_ne_inrTerm
+  · rintro ⟨u, hu, rfl⟩
+    exact .inl ⟨u, hu, rfl, rfl⟩
+
+/-- **`p` relates to `b` exactly `inr ⋆`** (support; ledger S0.sequent): the fibre over `b`. No
+choice. -/
+theorem rel_display_b (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hp : DisplayAt S) (e : Term signature) :
+    ArrowQuotientHom.rel hs (display hp) e (inrTerm unitTerm) ↔ e = inrTerm unitTerm := by
+  rw [rel_display hd hs hp]
+  constructor
+  · rintro (⟨u, -, -, h⟩ | ⟨rfl, -⟩)
+    · exact absurd h.symm inlTerm_ne_inrTerm
+    · rfl
+  · rintro rfl
+    exact .inr ⟨rfl, rfl⟩
+
+/-- **`p` relates every value to `a` or to `b`** (support; ledger S0.sequent): the cases of
+`displayRel`. No choice. -/
+theorem rel_display_cases (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hp : DisplayAt S) {e z : Term signature} (h : ArrowQuotientHom.rel hs (display hp) e z) :
+    (∃ u, IsValue S (twoSort S) u ∧ e = inlTerm u ∧ z = inlTerm unitTerm) ∨
+      (e = inrTerm unitTerm ∧ z = inrTerm unitTerm) :=
+  (rel_display hd hs hp e z).mp h
+
+/-- **An object with two distinct points is not isomorphic to one with a single arrow from the
+same object, in any category given as data** (support; ledger G1.comp): if `i ≠ j : T → X` and all
+arrows `T → Y` are equal, no `f : X → Y` is an isomorphism, since `i = g ∘ f ∘ i = g ∘ f ∘ j = j`
+for an inverse `g`. No choice. -/
+theorem not_isIso_of_points (𝒞 : LocalisedStellar.CategoryData) {T X Y : 𝒞.Obj}
+    {i j : 𝒞.Hom T X} (hij : i ≠ j) (hY : ∀ a b : 𝒞.Hom T Y, a = b) (f : 𝒞.Hom X Y) :
+    ¬ 𝒞.IsIso f := by
+  rintro ⟨g, -, hgf⟩
+  have key : ∀ k : 𝒞.Hom T X, k = 𝒞.comp g (𝒞.comp f k) := fun k => by
+    rw [← 𝒞.assoc, hgf, 𝒞.id_comp]
+  exact hij ((key i).trans ((congrArg (𝒞.comp g) (hY _ _)).trans (key j).symm))
+
+/-- **`displayFibres`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire): the
+fibres over `a` and `b` (`rel_display_a`, `rel_display_b`); every closed value of `1 + 1` is `a`
+or `b` (`isValue_sum_inv`), each with a value in its fibre; and `1 + 1 ≇ 1`
+(`not_isIso_of_points`), the injections `1 → 1 + 1` being distinct (#559's `inl_ne_inr`) and every
+class `1 → 1` the arrow into `1` (#555's `eq_toUnit`). -/
+theorem displayFibres_holds : displayFibres := by
+  intro S O d hd hs hp
+  refine ⟨rel_display_a hd hs hp, rel_display_b hd hs hp, fun c hc => ?_,
+    fun hι hex hA hc hl ⟨f, hf⟩ => ?_⟩
+  · rcases isValue_sum_inv hc with ⟨u, rfl, hu⟩ | ⟨u, rfl, hu⟩
+    · rw [eq_unitTerm_of_isValue_one hu]
+      exact ⟨_, (rel_display_a hd hs hp _).mpr ⟨_, .inl .unit, rfl⟩⟩
+    · rw [eq_unitTerm_of_isValue_one hu]
+      exact ⟨_, (rel_display_b hd hs hp _).mpr rfl⟩
+  · have hT : ToUnitAt S := ArrowQuotientUniversal.caseArrow_toUnitArrow hd
+    have hj : InjectionsAt S := ArrowQuotientUniversal.injections_at hd
+    exact not_isIso_of_points (arrowQuotientCategoryOf hι hex hA hc hl)
+      (ArrowQuotientDistributive.inl_ne_inr O hd hj)
+      (fun a b => (ArrowQuotientUniversal.eq_toUnit O hd hT a).trans
+        (ArrowQuotientUniversal.eq_toUnit O hd hT b).symm) f hf
+
+end Display
+
+/-! ## A pullback by a decoder, from the apex's values -/
+
+section Criterion
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **A pullback by a decoder, from TS's key lemma on values and the decoder's values, over a
+signature with a sort oracle, a code of its sorts and a closed value of each sort** (generated;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire; the existence of pairings on the classes is a
+hypothesis): where Result S holds, at every proof of the statements that composition and pairing
+read, if the legs satisfy TS's key lemma on values (`ApexValues`) and the decoder `r` sends every
+pair `(δ, e)` of the pullback set to the value `x` of the apex that the legs send to it, then
+`(f₁, f₂)` is a pullback by `r` (`PullbackByDecoder`).
+- *The square*: both composites relate a value `x` of the apex to the common value of `p (f₁ x)`
+  and `σ (f₂ x)`, the relations being total and functional; the relation of a class is injective.
+- *The mediator* `r ∘ ⟨v, u⟩`: at a value `y` of `D`, the cone condition read on relations gives
+  `p (u y) = σ (v y)` (`ArrowQuotientHom.rel_comp`), the pairing's relation (#559's `rel_pair`)
+  gives `⟨v, u⟩ y = (v y, u y)`, and the decoder its value `x`, which the legs send to `u y` and
+  `v y`.
+- *Uniqueness*: two classes with the same composites with both legs send each value to values with
+  the same images under both legs, which are one by the key lemma's injectivity.
+Equalities of classes, through relations. -/
+theorem pullbackByDecoder_of_values (O : SortOracle S) (K : SortCode S)
+    (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) (hpc : PairingClassesAt S) (hpk : PairingClosureAt S)
+    {E Γ Δ P : CaseSort S.Base} {p : ArrowQuotientHom E Γ} {σ : ArrowQuotientHom Δ Γ}
+    {f₁ : ArrowQuotientHom P E} {f₂ : ArrowQuotientHom P Δ} {r : ArrowQuotientHom (.prod Δ E) P}
+    (hv : ApexValues hs p σ f₁ f₂)
+    (hr : ∀ e δ z, ArrowQuotientHom.rel hs p e z → ArrowQuotientHom.rel hs σ δ z →
+      ∃ x, ArrowQuotientHom.rel hs r (pairTerm δ e) x ∧ ArrowQuotientHom.rel hs f₁ x e ∧
+        ArrowQuotientHom.rel hs f₂ x δ) :
+    PullbackByDecoder hex hA hc hpc hpk p σ f₁ f₂ r := by
+  obtain ⟨hsq, -, hinj⟩ := hv
+  refine ⟨?_, fun D u v huv => ?_, fun D m m' h₁ h₂ => ?_⟩
+  · -- the square
+    refine ArrowQuotientHom.rel_injective hs (funext fun x => funext fun z => propext ?_)
+    rw [ArrowQuotientHom.rel_comp hs hex hA hc, ArrowQuotientHom.rel_comp hs hex hA hc]
+    constructor
+    · rintro ⟨e, he, hez⟩
+      obtain ⟨δ, hδ⟩ := rel_total_class hd hs f₂ (rel_isValue_class hs f₁ he).1
+      obtain ⟨z', hz'p, hz'σ⟩ := hsq x e δ he hδ
+      rw [rel_functional_class hs p hez hz'p]
+      exact ⟨δ, hδ, hz'σ⟩
+    · rintro ⟨δ, hδ, hδz⟩
+      obtain ⟨e, he⟩ := rel_total_class hd hs f₁ (rel_isValue_class hs f₂ hδ).1
+      obtain ⟨z', hz'p, hz'σ⟩ := hsq x e δ he hδ
+      rw [rel_functional_class hs σ hδz hz'σ]
+      exact ⟨e, he, hz'p⟩
+  · -- the mediator, value by value
+    have hmed : ∀ y, IsValue S D y → ∃ δ e x, ArrowQuotientHom.rel hs v y δ ∧
+        ArrowQuotientHom.rel hs u y e ∧ ArrowQuotientHom.rel hs f₁ x e ∧
+        ArrowQuotientHom.rel hs f₂ x δ ∧ ∀ x', ArrowQuotientHom.rel hs
+          (ArrowQuotientHom.comp hex hA hc (ArrowQuotientUniversal.pair hpc hpk v u) r) y x' ↔
+            x' = x := by
+      intro y hy
+      obtain ⟨e, he⟩ := rel_total_class hd hs u hy
+      obtain ⟨δ, hδ⟩ := rel_total_class hd hs v hy
+      obtain ⟨z, hz⟩ := rel_total_class hd hs p (rel_isValue_class hs u he).2
+      have h₁ : ArrowQuotientHom.rel hs (ArrowQuotientHom.comp hex hA hc u p) y z :=
+        (ArrowQuotientHom.rel_comp hs hex hA hc u p y z).mpr ⟨e, he, hz⟩
+      rw [huv] at h₁
+      obtain ⟨δ', hδ', hδ'z⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc v σ y z).mp h₁
+      rw [rel_functional_class hs v hδ' hδ] at hδ'z
+      obtain ⟨x, hrx, hx₁, hx₂⟩ := hr e δ z hz hδ'z
+      refine ⟨δ, e, x, hδ, he, hx₁, hx₂, fun x' => ?_⟩
+      rw [ArrowQuotientHom.rel_comp hs hex hA hc]
+      constructor
+      · rintro ⟨w, hw, hwx⟩
+        obtain ⟨e₁, e₂, rfl, h₁, h₂⟩ :=
+          (ArrowQuotientDistributive.rel_pair O K hd hs hpc hpk v u y w).mp hw
+        rw [rel_functional_class hs v h₁ hδ, rel_functional_class hs u h₂ he] at hwx
+        exact rel_functional_class hs r hwx hrx
+      · rintro rfl
+        exact ⟨pairTerm δ e, (ArrowQuotientDistributive.rel_pair O K hd hs hpc hpk v u y _).mpr
+          ⟨δ, e, rfl, hδ, he⟩, hrx⟩
+    constructor
+    · refine ArrowQuotientHom.rel_injective hs (funext fun y => funext fun e' => propext ?_)
+      rw [ArrowQuotientHom.rel_comp hs hex hA hc]
+      constructor
+      · rintro ⟨x', hmx', hx'e'⟩
+        obtain ⟨δ, e, x, -, he, hx₁, -, hm⟩ :=
+          hmed y (rel_isValue_class hs (ArrowQuotientHom.comp hex hA hc
+            (ArrowQuotientUniversal.pair hpc hpk v u) r) hmx').1
+        obtain rfl := (hm x').mp hmx'
+        rw [rel_functional_class hs f₁ hx'e' hx₁]
+        exact he
+      · intro he'
+        obtain ⟨δ, e, x, -, he, hx₁, -, hm⟩ := hmed y (rel_isValue_class hs u he').1
+        rw [rel_functional_class hs u he' he]
+        exact ⟨x, (hm x).mpr rfl, hx₁⟩
+    · refine ArrowQuotientHom.rel_injective hs (funext fun y => funext fun δ' => propext ?_)
+      rw [ArrowQuotientHom.rel_comp hs hex hA hc]
+      constructor
+      · rintro ⟨x', hmx', hx'δ'⟩
+        obtain ⟨δ, e, x, hδ, -, -, hx₂, hm⟩ :=
+          hmed y (rel_isValue_class hs (ArrowQuotientHom.comp hex hA hc
+            (ArrowQuotientUniversal.pair hpc hpk v u) r) hmx').1
+        obtain rfl := (hm x').mp hmx'
+        rw [rel_functional_class hs f₂ hx'δ' hx₂]
+        exact hδ
+      · intro hδ'
+        obtain ⟨δ, e, x, hδ, -, -, hx₂, hm⟩ := hmed y (rel_isValue_class hs v hδ').1
+        rw [rel_functional_class hs v hδ' hδ]
+        exact ⟨x, (hm x).mpr rfl, hx₂⟩
+  · -- uniqueness
+    have dir : ∀ (n n' : ArrowQuotientHom D P),
+        ArrowQuotientHom.comp hex hA hc n f₁ = ArrowQuotientHom.comp hex hA hc n' f₁ →
+        ArrowQuotientHom.comp hex hA hc n f₂ = ArrowQuotientHom.comp hex hA hc n' f₂ →
+        ∀ y x, ArrowQuotientHom.rel hs n y x → ArrowQuotientHom.rel hs n' y x := by
+      intro n n' e₁ e₂ y x hnx
+      have hxv := (rel_isValue_class hs n hnx).2
+      obtain ⟨x', hn'x'⟩ := rel_total_class hd hs n' (rel_isValue_class hs n hnx).1
+      obtain ⟨e, he⟩ := rel_total_class hd hs f₁ hxv
+      obtain ⟨δ, hδ⟩ := rel_total_class hd hs f₂ hxv
+      have h₁ : ArrowQuotientHom.rel hs (ArrowQuotientHom.comp hex hA hc n f₁) y e :=
+        (ArrowQuotientHom.rel_comp hs hex hA hc n f₁ y e).mpr ⟨x, hnx, he⟩
+      have h₂ : ArrowQuotientHom.rel hs (ArrowQuotientHom.comp hex hA hc n f₂) y δ :=
+        (ArrowQuotientHom.rel_comp hs hex hA hc n f₂ y δ).mpr ⟨x, hnx, hδ⟩
+      rw [e₁] at h₁
+      rw [e₂] at h₂
+      obtain ⟨x₁, hx₁, hx₁e⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc n' f₁ y e).mp h₁
+      obtain ⟨x₂, hx₂, hx₂δ⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc n' f₂ y δ).mp h₂
+      rw [rel_functional_class hs n' hx₁ hn'x'] at hx₁e
+      rw [rel_functional_class hs n' hx₂ hn'x'] at hx₂δ
+      rw [hinj x x' e δ he hδ hx₁e hx₂δ]
+      exact hn'x'
+    exact ArrowQuotientHom.rel_injective hs (funext fun y => funext fun x => propext
+      ⟨dir m m' h₁ h₂ y x, dir m' m h₁.symm h₂.symm y x⟩)
+
+/-- **A pullback by a decoder is a pullback cone in the owner's category, relative to every
+object** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire): the square is the cone's,
+the mediator `r ∘ ⟨v, u⟩` and uniqueness are `IsPullback`'s, at every proof of the category's
+hypotheses. -/
+theorem isPullback_of_pullbackByDecoder (hι : arrowQuotientIdentityAt S)
+    (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) (hl : arrowQuotientClassLawsAt hι hex hA hc)
+    (hpc : PairingClassesAt S) (hpk : PairingClosureAt S) {E Γ Δ P : CaseSort S.Base}
+    {p : ArrowQuotientHom E Γ} {σ : ArrowQuotientHom Δ Γ} {f₁ : ArrowQuotientHom P E}
+    {f₂ : ArrowQuotientHom P Δ} {r : ArrowQuotientHom (.prod Δ E) P}
+    (h : PullbackByDecoder hex hA hc hpc hpk p σ f₁ f₂ r) :
+    ∃ c : (arrowQuotientCategoryOf hι hex hA hc hl).Cone p σ P, c.fst = f₁ ∧ c.snd = f₂ ∧
+      (arrowQuotientCategoryOf hι hex hA hc hl).IsPullback (fun _ => True) c :=
+  ⟨⟨f₁, f₂, h.1⟩, rfl, rfl, fun D _ dc =>
+    ⟨ArrowQuotientHom.comp hex hA hc (ArrowQuotientUniversal.pair hpc hpk dc.snd dc.fst) r,
+      h.2.1 D dc.fst dc.snd dc.comm, fun m' h₁ h₂ => h.2.2 D m' _
+        (h₁.trans (h.2.1 D dc.fst dc.snd dc.comm).1.symm)
+        (h₂.trans (h.2.1 D dc.fst dc.snd dc.comm).2.symm)⟩⟩
+
+end Criterion
+
+/-! ## The relations of TS's legs and decoders -/
+
+section LegRelations
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **The relation of the retraction `[1, const_a] : E → 1 + 1`** (support; ledger S0.sequent):
+`inl u ↦ u`, and `inr ⋆ ↦ inl ⋆` (#559's `rel_copair`, `ArrowQuotientHom.rel_id`, `rel_const`). -/
+theorem rel_retract (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hk : CopairingsAt S) (hkc : CopairCongrAt S) (hι : arrowQuotientIdentityAt S)
+    (ha : ConstAt S .one (twoSort S) (inlTerm unitTerm)) (x y : Term signature) :
+    ArrowQuotientHom.rel hs (retract hk hkc hι ha) x y ↔
+      (∃ u, IsValue S (twoSort S) u ∧ x = inlTerm u ∧ y = u) ∨
+        (x = inrTerm unitTerm ∧ y = inlTerm unitTerm) := by
+  unfold retract
+  rw [ArrowQuotientDistributive.rel_copair hs hk hkc]
+  constructor
+  · rintro (⟨u, rfl, h⟩ | ⟨u, rfl, h⟩)
+    · obtain ⟨rfl, hu⟩ := (ArrowQuotientHom.rel_id hs hι _ u y).mp h
+      exact .inl ⟨_, hu, rfl, rfl⟩
+    · obtain ⟨hu, rfl⟩ := (rel_const hd hs ha (.inl .unit) u y).mp h
+      rw [eq_unitTerm_of_isValue_one hu]
+      exact .inr ⟨rfl, rfl⟩
+  · rintro (⟨u, hu, rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact .inl ⟨_, rfl, (ArrowQuotientHom.rel_id hs hι _ _ _).mpr ⟨rfl, hu⟩⟩
+    · exact .inr ⟨unitTerm, rfl, (rel_const hd hs ha (.inl .unit) unitTerm _).mpr ⟨.unit, rfl⟩⟩
+
+/-- **The decoder along the identity relates `pair(δ, e)` to `e`** (support; ledger S0.sequent):
+`rel_snd`. No choice. -/
+theorem rel_decoderId (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hπ : ProjectionsAt S) {δ e : Term signature} (hδ : IsValue S (twoSort S) δ)
+    (he : IsValue S (totalSort S) e) :
+    ArrowQuotientHom.rel hs (decoderId hπ) (pairTerm δ e) e :=
+  (rel_snd hd hs hπ _ _ _ _).mpr ⟨δ, e, rfl, hδ, he, rfl⟩
+
+/-- **The decoder along `a` relates `pair(⋆, inl u)` to `u`** (support; ledger S0.sequent):
+`π₂`, then the retraction (`rel_snd`, `rel_retract`, `ArrowQuotientHom.rel_comp`). -/
+theorem rel_decoderA (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hk : CopairingsAt S) (hkc : CopairCongrAt S) (hι : arrowQuotientIdentityAt S)
+    (hπ : ProjectionsAt S) (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) (ha : ConstAt S .one (twoSort S) (inlTerm unitTerm))
+    {u : Term signature} (hu : IsValue S (twoSort S) u) :
+    ArrowQuotientHom.rel hs (decoderA hk hkc hι hπ hex hA hc ha) (pairTerm unitTerm (inlTerm u)) u :=
+  (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr ⟨inlTerm u,
+    (rel_snd hd hs hπ _ _ _ _).mpr ⟨unitTerm, inlTerm u, rfl, .unit, .inl hu, rfl⟩,
+    (rel_retract hd hs hk hkc hι ha _ _).mpr (.inl ⟨u, hu, rfl, rfl⟩)⟩
+
+/-- **The decoder along `b` relates every value of `1 × E` to `⋆`** (support; ledger S0.sequent):
+`rel_toUnit`. No choice. -/
+theorem rel_decoderB (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hT : ToUnitAt S) {x : Term signature} (hx : IsValue S (.prod .one (totalSort S)) x) :
+    ArrowQuotientHom.rel hs (decoderB hT) x unitTerm :=
+  (rel_toUnit hd hs hT _ x unitTerm).mpr ⟨hx, rfl⟩
+
+/-- **The relation of the kernel pair's leg `[ι₁ ∘ π₁, ι₂ ∘ π₁]`** (support; ledger S0.sequent):
+`inl(pair(w, w')) ↦ inl w` and `inr(pair(⋆, ⋆)) ↦ inr ⋆` (#559's `rel_copair`,
+`ArrowQuotientHom.rel_comp`, `rel_fst`, `rel_inl`, `rel_inr`). -/
+theorem rel_kernelLeft (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hj : InjectionsAt S) (hk : CopairingsAt S) (hkc : CopairCongrAt S) (hπ : ProjectionsAt S)
+    (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) (x e : Term signature) :
+    ArrowQuotientHom.rel hs (kernelLeft hj hk hkc hπ hex hA hc) x e ↔
+      (∃ w w', IsValue S (twoSort S) w ∧ IsValue S (twoSort S) w' ∧
+          x = inlTerm (pairTerm w w') ∧ e = inlTerm w) ∨
+        (x = inrTerm (pairTerm unitTerm unitTerm) ∧ e = inrTerm unitTerm) := by
+  unfold kernelLeft
+  rw [ArrowQuotientDistributive.rel_copair hs hk hkc]
+  constructor
+  · rintro (⟨u, rfl, h⟩ | ⟨u, rfl, h⟩)
+    · obtain ⟨m, hm, hme⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc _ _ u e).mp h
+      obtain ⟨b, c, rfl, hb, hc', hmb⟩ := (rel_fst hd hs hπ _ _ u m).mp hm
+      subst hmb
+      obtain ⟨-, rfl⟩ := (rel_inl hd hs hj _ _ m e).mp hme
+      exact .inl ⟨m, c, hb, hc', rfl, rfl⟩
+    · obtain ⟨m, hm, hme⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc _ _ u e).mp h
+      obtain ⟨b, c, rfl, hb, hc', hmb⟩ := (rel_fst hd hs hπ _ _ u m).mp hm
+      subst hmb
+      obtain ⟨-, rfl⟩ := (rel_inr hd hs hj _ _ m e).mp hme
+      rw [eq_unitTerm_of_isValue_one hb, eq_unitTerm_of_isValue_one hc']
+      exact .inr ⟨rfl, rfl⟩
+  · rintro (⟨w, w', hw, hw', rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact .inl ⟨pairTerm w w', rfl, (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+        ⟨w, (rel_fst hd hs hπ _ _ _ _).mpr ⟨w, w', rfl, hw, hw', rfl⟩,
+          (rel_inl hd hs hj _ _ _ _).mpr ⟨hw, rfl⟩⟩⟩
+    · exact .inr ⟨pairTerm unitTerm unitTerm, rfl,
+        (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+        ⟨unitTerm, (rel_fst hd hs hπ _ _ _ _).mpr ⟨unitTerm, unitTerm, rfl, .unit, .unit, rfl⟩,
+          (rel_inr hd hs hj _ _ _ _).mpr ⟨.unit, rfl⟩⟩⟩
+
+/-- **The relation of the kernel pair's leg `[ι₁ ∘ π₂, ι₂ ∘ π₂]`** (support; ledger S0.sequent):
+`inl(pair(w, w')) ↦ inl w'` and `inr(pair(⋆, ⋆)) ↦ inr ⋆`. -/
+theorem rel_kernelRight (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hj : InjectionsAt S) (hk : CopairingsAt S) (hkc : CopairCongrAt S) (hπ : ProjectionsAt S)
+    (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) (x e : Term signature) :
+    ArrowQuotientHom.rel hs (kernelRight hj hk hkc hπ hex hA hc) x e ↔
+      (∃ w w', IsValue S (twoSort S) w ∧ IsValue S (twoSort S) w' ∧
+          x = inlTerm (pairTerm w w') ∧ e = inlTerm w') ∨
+        (x = inrTerm (pairTerm unitTerm unitTerm) ∧ e = inrTerm unitTerm) := by
+  unfold kernelRight
+  rw [ArrowQuotientDistributive.rel_copair hs hk hkc]
+  constructor
+  · rintro (⟨u, rfl, h⟩ | ⟨u, rfl, h⟩)
+    · obtain ⟨m, hm, hme⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc _ _ u e).mp h
+      obtain ⟨b, c, rfl, hb, hc', hmc⟩ := (rel_snd hd hs hπ _ _ u m).mp hm
+      subst hmc
+      obtain ⟨-, rfl⟩ := (rel_inl hd hs hj _ _ m e).mp hme
+      exact .inl ⟨b, m, hb, hc', rfl, rfl⟩
+    · obtain ⟨m, hm, hme⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc _ _ u e).mp h
+      obtain ⟨b, c, rfl, hb, hc', hmc⟩ := (rel_snd hd hs hπ _ _ u m).mp hm
+      subst hmc
+      obtain ⟨-, rfl⟩ := (rel_inr hd hs hj _ _ m e).mp hme
+      rw [eq_unitTerm_of_isValue_one hb, eq_unitTerm_of_isValue_one hc']
+      exact .inr ⟨rfl, rfl⟩
+  · rintro (⟨w, w', hw, hw', rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact .inl ⟨pairTerm w w', rfl, (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+        ⟨w', (rel_snd hd hs hπ _ _ _ _).mpr ⟨w, w', rfl, hw, hw', rfl⟩,
+          (rel_inl hd hs hj _ _ _ _).mpr ⟨hw', rfl⟩⟩⟩
+    · exact .inr ⟨pairTerm unitTerm unitTerm, rfl,
+        (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+        ⟨unitTerm, (rel_snd hd hs hπ _ _ _ _).mpr ⟨unitTerm, unitTerm, rfl, .unit, .unit, rfl⟩,
+          (rel_inr hd hs hj _ _ _ _).mpr ⟨.unit, rfl⟩⟩⟩
+
+/-- **The kernel pair's legs, read together on a value of the apex** (support; ledger
+S0.sequent): `x = inl(pair(w, w'))` with `x ↦ inl w'` and `x ↦ inl w`, or `x = inr(pair(⋆, ⋆))`
+with both legs to `inr ⋆` (`rel_kernelRight`, `rel_kernelLeft`, `pairTerm_inj`). No choice. -/
+theorem kernel_legs_cases (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hj : InjectionsAt S) (hk : CopairingsAt S) (hkc : CopairCongrAt S) (hπ : ProjectionsAt S)
+    (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) {x e δ : Term signature}
+    (h₁ : ArrowQuotientHom.rel hs (kernelRight hj hk hkc hπ hex hA hc) x e)
+    (h₂ : ArrowQuotientHom.rel hs (kernelLeft hj hk hkc hπ hex hA hc) x δ) :
+    (∃ w w', IsValue S (twoSort S) w ∧ IsValue S (twoSort S) w' ∧
+        x = inlTerm (pairTerm w w') ∧ e = inlTerm w' ∧ δ = inlTerm w) ∨
+      (x = inrTerm (pairTerm unitTerm unitTerm) ∧ e = inrTerm unitTerm ∧
+        δ = inrTerm unitTerm) := by
+  rcases (rel_kernelRight hd hs hj hk hkc hπ hex hA hc x e).mp h₁ with
+    ⟨w, w', hw, hw', rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    rcases (rel_kernelLeft hd hs hj hk hkc hπ hex hA hc _ δ).mp h₂ with
+      ⟨v, v', -, -, h, rfl⟩ | ⟨h, rfl⟩
+  · obtain ⟨rfl, rfl⟩ := pairTerm_inj (inlTerm_inj h)
+    exact .inl ⟨_, _, hw, hw', rfl, rfl, rfl⟩
+  · exact absurd h inlTerm_ne_inrTerm
+  · exact absurd h.symm inlTerm_ne_inrTerm
+  · exact .inr ⟨rfl, rfl, rfl⟩
+
+/-- **The kernel pair's decoder on the pullback set, at `a`** (support; ledger S0.sequent):
+`pair(inl w, inl w') ↦ inl(pair(w, w'))`: #559's `undist` (`arrowRel_undistArrow`), the copairing's
+first branch (`rel_copair`), the pairing (`rel_pair`) of `retract ∘ π₁` and `π₂`, and `ι₁`. -/
+theorem rel_decoderKernel_a (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (hs : arrowQuotientSeparationAt S) (hj : InjectionsAt S) (hk : CopairingsAt S)
+    (hkc : CopairCongrAt S) (hι : arrowQuotientIdentityAt S) (hπ : ProjectionsAt S)
+    (hpc : PairingClassesAt S) (hpk : PairingClosureAt S) (hu : UndistAt S)
+    (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) (ha : ConstAt S .one (twoSort S) (inlTerm unitTerm))
+    (hw : ConstAt S (.prod (totalSort S) .one) (kernelSort S)
+      (inrTerm (pairTerm unitTerm unitTerm))) {w w' : Term signature}
+    (hwv : IsValue S (twoSort S) w) (hw'v : IsValue S (twoSort S) w') :
+    ArrowQuotientHom.rel hs (decoderKernel hj hk hkc hι hπ hpc hpk hu hex hA hc ha hw)
+      (pairTerm (inlTerm w) (inlTerm w')) (inlTerm (pairTerm w w')) := by
+  unfold decoderKernel
+  refine (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+    ⟨inlTerm (pairTerm (inlTerm w) w'), ?_, ?_⟩
+  · exact (ArrowQuotientDistributive.arrowRel_undistArrow hd (totalSort S) (twoSort S) .one _ _).mpr
+      (.inl ⟨inlTerm w, w', .inl hwv, hw'v, rfl, rfl⟩)
+  · refine (ArrowQuotientDistributive.rel_copair hs hk hkc _ _ _ _).mpr
+      (.inl ⟨pairTerm (inlTerm w) w', rfl, ?_⟩)
+    refine (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr ⟨pairTerm w w', ?_,
+      (rel_inl hd hs hj _ _ _ _).mpr ⟨.pair hwv hw'v, rfl⟩⟩
+    refine (ArrowQuotientDistributive.rel_pair O K hd hs hpc hpk _ _ _ _).mpr
+      ⟨w, w', rfl, ?_, (rel_snd hd hs hπ _ _ _ _).mpr ⟨inlTerm w, w', rfl, .inl hwv, hw'v, rfl⟩⟩
+    exact (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr ⟨inlTerm w,
+      (rel_fst hd hs hπ _ _ _ _).mpr ⟨inlTerm w, w', rfl, .inl hwv, hw'v, rfl⟩,
+      (rel_retract hd hs hk hkc hι ha _ _).mpr (.inl ⟨w, hwv, rfl, rfl⟩)⟩
+
+/-- **The kernel pair's decoder on the pullback set, at `b`** (support; ledger S0.sequent):
+`pair(inr ⋆, inr ⋆) ↦ inr(pair(⋆, ⋆))`: #559's `undist`, the copairing's second branch, the
+constant (`rel_const`). -/
+theorem rel_decoderKernel_b (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hj : InjectionsAt S) (hk : CopairingsAt S) (hkc : CopairCongrAt S)
+    (hι : arrowQuotientIdentityAt S) (hπ : ProjectionsAt S) (hpc : PairingClassesAt S)
+    (hpk : PairingClosureAt S) (hu : UndistAt S) (hex : arrowQuotientExecutionsAt S)
+    (hA : arrowQuotientLemmaAAt S) (hc : arrowQuotientCongrAt S)
+    (ha : ConstAt S .one (twoSort S) (inlTerm unitTerm))
+    (hw : ConstAt S (.prod (totalSort S) .one) (kernelSort S)
+      (inrTerm (pairTerm unitTerm unitTerm))) :
+    ArrowQuotientHom.rel hs (decoderKernel hj hk hkc hι hπ hpc hpk hu hex hA hc ha hw)
+      (pairTerm (inrTerm unitTerm) (inrTerm unitTerm))
+      (inrTerm (pairTerm unitTerm unitTerm)) := by
+  unfold decoderKernel
+  refine (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+    ⟨inrTerm (pairTerm (inrTerm unitTerm) unitTerm), ?_, ?_⟩
+  · exact (ArrowQuotientDistributive.arrowRel_undistArrow hd (totalSort S) (twoSort S) .one _ _).mpr
+      (.inr ⟨inrTerm unitTerm, unitTerm, .inr .unit, .unit, rfl, rfl⟩)
+  · exact (ArrowQuotientDistributive.rel_copair hs hk hkc _ _ _ _).mpr
+      (.inr ⟨pairTerm (inrTerm unitTerm) unitTerm, rfl,
+        (rel_const hd hs hw (.inr (.pair .unit .unit)) _ _).mpr ⟨.pair (.inr .unit) .unit, rfl⟩⟩)
+
+end LegRelations
+
+/-! ## TS's key lemma, and the four pullbacks -/
+
+section Pullbacks
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **TS's key lemma along the identity** (generated; ledger G1.comp, given S0.* and S1.syntax):
+the apex `E` with the legs `1_E` and `p`: a value `e` goes to `(e, p e)`, and the pairs
+`(e, δ)` with `p e = δ` are reached once (`ArrowQuotientHom.rel_id`). -/
+theorem apexValues_id (hs : arrowQuotientSeparationAt S) (hι : arrowQuotientIdentityAt S)
+    (hp : DisplayAt S) :
+    ApexValues hs (display hp) (ArrowQuotientHom.id hι (twoSort S))
+      (ArrowQuotientHom.id hι (totalSort S)) (display hp) := by
+  refine ⟨fun x e δ h₁ h₂ => ?_, fun e δ z h₁ h₂ => ?_, fun x x' e δ h₁ _ h₁' _ => ?_⟩
+  · obtain ⟨rfl, -⟩ := (ArrowQuotientHom.rel_id hs hι _ x e).mp h₁
+    exact ⟨δ, h₂, (ArrowQuotientHom.rel_id hs hι _ δ δ).mpr
+      ⟨rfl, (rel_isValue_class hs _ h₂).2⟩⟩
+  · obtain ⟨rfl, -⟩ := (ArrowQuotientHom.rel_id hs hι _ δ z).mp h₂
+    exact ⟨e, (ArrowQuotientHom.rel_id hs hι _ e e).mpr ⟨rfl, (rel_isValue_class hs _ h₁).1⟩, h₁⟩
+  · obtain ⟨rfl, -⟩ := (ArrowQuotientHom.rel_id hs hι _ x e).mp h₁
+    obtain ⟨rfl, -⟩ := (ArrowQuotientHom.rel_id hs hι _ x' x).mp h₁'
+    rfl
+
+/-- **`pullbackAlongIdentity`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax and
+S1.wire): TS's key lemma (`apexValues_id`); the decoder `π₂` sends `(δ, e)` with `p e = δ` to `e`
+(`rel_decoderId`); so a pullback by it (`pullbackByDecoder_of_values`), and a pullback cone
+(`isPullback_of_pullbackByDecoder`). -/
+theorem pullbackAlongIdentity_holds : pullbackAlongIdentity := by
+  intro S O K d hd hs hι hex hA hc hl hπ hpc hpk hp
+  have hv := apexValues_id hs hι hp
+  have hpb : PullbackByDecoder hex hA hc hpc hpk (display hp) (ArrowQuotientHom.id hι (twoSort S))
+      (ArrowQuotientHom.id hι (totalSort S)) (display hp) (decoderId hπ) :=
+    pullbackByDecoder_of_values O K hd hs hex hA hc hpc hpk hv fun e δ z h₁ h₂ => by
+      obtain ⟨rfl, -⟩ := (ArrowQuotientHom.rel_id hs hι _ δ z).mp h₂
+      have he := (rel_isValue_class hs _ h₁).1
+      exact ⟨e, rel_decoderId hd hs hπ (rel_isValue_class hs _ h₁).2 he,
+        (ArrowQuotientHom.rel_id hs hι _ e e).mpr ⟨rfl, he⟩, h₁⟩
+  exact ⟨hv, hpb, isPullback_of_pullbackByDecoder hι hex hA hc hl hpc hpk hpb⟩
+
+/-- **TS's key lemma along the point `a`** (generated; ledger G1.comp, given S0.* and S1.syntax):
+the apex `1 + 1` with the legs `ι₁` and `1 + 1 → 1`: a value `u` goes to `(inl u, ⋆)`, and the
+pairs `(e, ⋆)` with `p e = a` are the `(inl u, ⋆)` (`rel_display_a`), reached once. -/
+theorem apexValues_a (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hT : ToUnitAt S) (hj : InjectionsAt S) (hp : DisplayAt S)
+    (ha : ConstAt S .one (twoSort S) (inlTerm unitTerm)) :
+    ApexValues hs (display hp) (const ha) (ArrowQuotientUniversal.inl hj (twoSort S) .one)
+      (ArrowQuotientUniversal.toUnit hT (twoSort S)) := by
+  have hav : IsValue S (twoSort S) (inlTerm unitTerm) := .inl .unit
+  refine ⟨fun x e δ h₁ h₂ => ?_, fun e δ z h₁ h₂ => ?_, fun x x' e δ h₁ _ h₁' _ => ?_⟩
+  · obtain ⟨hx, rfl⟩ := (rel_inl hd hs hj _ _ x e).mp h₁
+    obtain ⟨-, rfl⟩ := (rel_toUnit hd hs hT _ x δ).mp h₂
+    exact ⟨inlTerm unitTerm, (rel_display_a hd hs hp _).mpr ⟨x, hx, rfl⟩,
+      (rel_const hd hs ha hav _ _).mpr ⟨.unit, rfl⟩⟩
+  · obtain ⟨hδ, rfl⟩ := (rel_const hd hs ha hav δ z).mp h₂
+    obtain ⟨u, hu, rfl⟩ := (rel_display_a hd hs hp e).mp h₁
+    exact ⟨u, (rel_inl hd hs hj _ _ u _).mpr ⟨hu, rfl⟩,
+      (rel_toUnit hd hs hT _ u δ).mpr ⟨hu, eq_unitTerm_of_isValue_one hδ⟩⟩
+  · obtain ⟨-, rfl⟩ := (rel_inl hd hs hj _ _ x e).mp h₁
+    obtain ⟨-, h⟩ := (rel_inl hd hs hj _ _ x' _).mp h₁'
+    exact inlTerm_inj h
+
+/-- **TS's key lemma along the point `b`** (generated; ledger G1.comp, given S0.* and S1.syntax):
+the apex `1` with the legs `ι₂` and `1 → 1`: `⋆` goes to `(inr ⋆, ⋆)`, the only pair `(e, ⋆)` with
+`p e = b` (`rel_display_b`). -/
+theorem apexValues_b (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hT : ToUnitAt S) (hj : InjectionsAt S) (hp : DisplayAt S)
+    (hb : ConstAt S .one (twoSort S) (inrTerm unitTerm)) :
+    ApexValues hs (display hp) (const hb) (ArrowQuotientUniversal.inr hj (twoSort S) .one)
+      (ArrowQuotientUniversal.toUnit hT .one) := by
+  have hbv : IsValue S (twoSort S) (inrTerm unitTerm) := .inr .unit
+  refine ⟨fun x e δ h₁ h₂ => ?_, fun e δ z h₁ h₂ => ?_, fun x x' e δ h₁ _ h₁' _ => ?_⟩
+  · obtain ⟨hx, rfl⟩ := (rel_inr hd hs hj _ _ x e).mp h₁
+    obtain ⟨-, rfl⟩ := (rel_toUnit hd hs hT _ x δ).mp h₂
+    rw [eq_unitTerm_of_isValue_one hx]
+    exact ⟨inrTerm unitTerm, (rel_display_b hd hs hp _).mpr rfl,
+      (rel_const hd hs hb hbv _ _).mpr ⟨.unit, rfl⟩⟩
+  · obtain ⟨hδ, rfl⟩ := (rel_const hd hs hb hbv δ z).mp h₂
+    obtain rfl := (rel_display_b hd hs hp e).mp h₁
+    exact ⟨unitTerm, (rel_inr hd hs hj _ _ _ _).mpr ⟨.unit, rfl⟩,
+      (rel_toUnit hd hs hT _ _ δ).mpr ⟨.unit, eq_unitTerm_of_isValue_one hδ⟩⟩
+  · obtain ⟨hx, -⟩ := (rel_inr hd hs hj _ _ x e).mp h₁
+    obtain ⟨hx', -⟩ := (rel_inr hd hs hj _ _ x' e).mp h₁'
+    rw [eq_unitTerm_of_isValue_one hx, eq_unitTerm_of_isValue_one hx']
+
+/-- **`pullbackAlongPoints`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax and
+S1.wire): TS's key lemma along each point (`apexValues_a`, `apexValues_b`); the decoders send the
+pullback set's pairs to their values (`rel_decoderA`, `rel_decoderB`); so pullbacks by them
+(`pullbackByDecoder_of_values`), and pullback cones (`isPullback_of_pullbackByDecoder`). -/
+theorem pullbackAlongPoints_holds : pullbackAlongPoints := by
+  intro S O K d hd hs hι hex hA hc hl hT hj hk hkc hπ hpc hpk hp ha hb
+  have hav : IsValue S (twoSort S) (inlTerm unitTerm) := .inl .unit
+  have hbv : IsValue S (twoSort S) (inrTerm unitTerm) := .inr .unit
+  have hva := apexValues_a hd hs hT hj hp ha
+  have hvb := apexValues_b hd hs hT hj hp hb
+  have hpa : PullbackByDecoder hex hA hc hpc hpk (display hp) (const ha)
+      (ArrowQuotientUniversal.inl hj (twoSort S) .one)
+      (ArrowQuotientUniversal.toUnit hT (twoSort S)) (decoderA hk hkc hι hπ hex hA hc ha) :=
+    pullbackByDecoder_of_values O K hd hs hex hA hc hpc hpk hva fun e δ z h₁ h₂ => by
+      obtain ⟨hδ, rfl⟩ := (rel_const hd hs ha hav δ z).mp h₂
+      obtain ⟨u, hu, rfl⟩ := (rel_display_a hd hs hp e).mp h₁
+      rw [eq_unitTerm_of_isValue_one hδ]
+      exact ⟨u, rel_decoderA hd hs hk hkc hι hπ hex hA hc ha hu,
+        (rel_inl hd hs hj _ _ u _).mpr ⟨hu, rfl⟩, (rel_toUnit hd hs hT _ u _).mpr ⟨hu, rfl⟩⟩
+  have hpb : PullbackByDecoder hex hA hc hpc hpk (display hp) (const hb)
+      (ArrowQuotientUniversal.inr hj (twoSort S) .one)
+      (ArrowQuotientUniversal.toUnit hT .one) (decoderB hT) :=
+    pullbackByDecoder_of_values O K hd hs hex hA hc hpc hpk hvb fun e δ z h₁ h₂ => by
+      obtain ⟨hδ, rfl⟩ := (rel_const hd hs hb hbv δ z).mp h₂
+      obtain rfl := (rel_display_b hd hs hp e).mp h₁
+      rw [eq_unitTerm_of_isValue_one hδ]
+      exact ⟨unitTerm, rel_decoderB hd hs hT (.pair .unit (.inr .unit)),
+        (rel_inr hd hs hj _ _ _ _).mpr ⟨.unit, rfl⟩, (rel_toUnit hd hs hT _ _ _).mpr ⟨.unit, rfl⟩⟩
+  exact ⟨⟨hva, hpa, isPullback_of_pullbackByDecoder hι hex hA hc hl hpc hpk hpa⟩,
+    hvb, hpb, isPullback_of_pullbackByDecoder hι hex hA hc hl hpc hpk hpb⟩
+
+/-- **TS's key lemma for the kernel pair** (generated; ledger G1.comp, given S0.*, S1.syntax and
+S1.wire): the apex `(1 + 1) × (1 + 1) + 1 × 1` with the legs `kernelRight` and `kernelLeft`: a
+value `inl(pair(w, w'))` goes to `(inl w', inl w)`, `inr(pair(⋆, ⋆))` to `(inr ⋆, inr ⋆)`
+(`kernel_legs_cases`); these are the pairs with `p e = p δ` (`rel_display_cases`), each reached
+once. -/
+theorem apexValues_kernel (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparationAt S)
+    (hj : InjectionsAt S) (hk : CopairingsAt S) (hkc : CopairCongrAt S) (hπ : ProjectionsAt S)
+    (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) (hp : DisplayAt S) :
+    ApexValues hs (display hp) (display hp) (kernelRight hj hk hkc hπ hex hA hc)
+      (kernelLeft hj hk hkc hπ hex hA hc) := by
+  refine ⟨fun x e δ h₁ h₂ => ?_, fun e δ z h₁ h₂ => ?_, fun x x' e δ h₁ h₂ h₁' h₂' => ?_⟩
+  · rcases kernel_legs_cases hd hs hj hk hkc hπ hex hA hc h₁ h₂ with
+      ⟨w, w', hw, hw', rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact ⟨inlTerm unitTerm, (rel_display_a hd hs hp _).mpr ⟨w', hw', rfl⟩,
+        (rel_display_a hd hs hp _).mpr ⟨w, hw, rfl⟩⟩
+    · exact ⟨inrTerm unitTerm, (rel_display_b hd hs hp _).mpr rfl,
+        (rel_display_b hd hs hp _).mpr rfl⟩
+  · rcases rel_display_cases hd hs hp h₁ with ⟨w', hw', rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · obtain ⟨w, hw, rfl⟩ := (rel_display_a hd hs hp δ).mp h₂
+      exact ⟨inlTerm (pairTerm w w'),
+        (rel_kernelRight hd hs hj hk hkc hπ hex hA hc _ _).mpr (.inl ⟨w, w', hw, hw', rfl, rfl⟩),
+        (rel_kernelLeft hd hs hj hk hkc hπ hex hA hc _ _).mpr (.inl ⟨w, w', hw, hw', rfl, rfl⟩)⟩
+    · obtain rfl := (rel_display_b hd hs hp δ).mp h₂
+      exact ⟨inrTerm (pairTerm unitTerm unitTerm),
+        (rel_kernelRight hd hs hj hk hkc hπ hex hA hc _ _).mpr (.inr ⟨rfl, rfl⟩),
+        (rel_kernelLeft hd hs hj hk hkc hπ hex hA hc _ _).mpr (.inr ⟨rfl, rfl⟩)⟩
+  · rcases kernel_legs_cases hd hs hj hk hkc hπ hex hA hc h₁ h₂ with
+      ⟨w, w', -, -, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+      rcases kernel_legs_cases hd hs hj hk hkc hπ hex hA hc h₁' h₂' with
+        ⟨v, v', -, -, rfl, h₃, h₄⟩ | ⟨rfl, h₃, h₄⟩
+    · rw [inlTerm_inj h₃, inlTerm_inj h₄]
+    · exact absurd h₃ inlTerm_ne_inrTerm
+    · exact absurd h₃.symm inlTerm_ne_inrTerm
+    · rfl
+
+/-- **`kernelPair`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire): TS's
+key lemma (`apexValues_kernel`); the decoder sends `(inl w, inl w')` to `inl(pair(w, w'))` and
+`(inr ⋆, inr ⋆)` to `inr(pair(⋆, ⋆))` (`rel_decoderKernel_a`, `rel_decoderKernel_b`), the pairs of
+the pullback set (`rel_display_cases`); so a pullback by it, and a pullback cone. -/
+theorem kernelPair_holds : kernelPair := by
+  intro S O K d hd hs hι hex hA hc hl hj hk hkc hπ hpc hpk hu hp ha hw
+  have hv := apexValues_kernel hd hs hj hk hkc hπ hex hA hc hp
+  have hpb : PullbackByDecoder hex hA hc hpc hpk (display hp) (display hp)
+      (kernelRight hj hk hkc hπ hex hA hc) (kernelLeft hj hk hkc hπ hex hA hc)
+      (decoderKernel hj hk hkc hι hπ hpc hpk hu hex hA hc ha hw) :=
+    pullbackByDecoder_of_values O K hd hs hex hA hc hpc hpk hv fun e δ z h₁ h₂ => by
+      rcases rel_display_cases hd hs hp h₁ with ⟨w', hw', rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · obtain ⟨w, hwv, rfl⟩ := (rel_display_a hd hs hp δ).mp h₂
+        exact ⟨inlTerm (pairTerm w w'),
+          rel_decoderKernel_a O K hd hs hj hk hkc hι hπ hpc hpk hu hex hA hc ha hw hwv hw',
+          (rel_kernelRight hd hs hj hk hkc hπ hex hA hc _ _).mpr
+            (.inl ⟨w, w', hwv, hw', rfl, rfl⟩),
+          (rel_kernelLeft hd hs hj hk hkc hπ hex hA hc _ _).mpr
+            (.inl ⟨w, w', hwv, hw', rfl, rfl⟩)⟩
+      · obtain rfl := (rel_display_b hd hs hp δ).mp h₂
+        exact ⟨inrTerm (pairTerm unitTerm unitTerm),
+          rel_decoderKernel_b hd hs hj hk hkc hι hπ hpc hpk hu hex hA hc ha hw,
+          (rel_kernelRight hd hs hj hk hkc hπ hex hA hc _ _).mpr (.inr ⟨rfl, rfl⟩),
+          (rel_kernelLeft hd hs hj hk hkc hπ hex hA hc _ _).mpr (.inr ⟨rfl, rfl⟩)⟩
+  exact ⟨hv, hpb, isPullback_of_pullbackByDecoder hι hex hA hc hl hpc hpk hpb⟩
+
+/-- **`pullbacksHMGU`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+L.hMGU): `arrowQuotientCategory O K hd hMGU` is `arrowQuotientCategoryOf` at the owner's proofs
+(`arrowQuotientIdentity_at`, `arrowQuotientExecutions_at`, `arrowQuotientLemmaA_at`,
+`arrowQuotientCongr_at`, `arrowQuotientClassLaws_at`), where the three statements above hold with
+#555's and #559's proofs of what the operations read, the pairings on the classes from `HMGU`
+(`pairingClasses_of_pairings`, `pairings_at`). -/
+theorem pullbacksHMGU_holds : pullbacksHMGU := by
+  intro S O K d hd hMGU hp ha hb
+  have hs := arrowQuotientSeparation_at O
+  have hι := arrowQuotientIdentity_at hd
+  have hex := arrowQuotientExecutions_at (S := S) hMGU
+  have hA := arrowQuotientLemmaA_at O K hd
+  have hc := arrowQuotientCongr_at O K hd
+  have hl := arrowQuotientClassLaws_at hι hex hA hc (arrowQuotientUnits_at O K hd)
+    (arrowQuotientAssoc_at O K hd)
+  have hT := ArrowQuotientUniversal.caseArrow_toUnitArrow hd
+  have hj := ArrowQuotientUniversal.injections_at hd
+  have hk := ArrowQuotientUniversal.copairings_at hd
+  have hkc := ArrowQuotientUniversal.copairCongr_at O hd
+  have hπ := ArrowQuotientUniversal.projections_at hd
+  have hpc := ArrowQuotientUniversal.pairingClasses_of_pairings
+    (ArrowQuotientUniversal.pairings_at hMGU O K hd)
+  have hpk := ArrowQuotientUniversal.pairingClosure_at O K hd
+  have hu := ArrowQuotientDistributive.undist_at hd
+  have hw : ConstAt S (.prod (totalSort S) .one) (kernelSort S)
+      (inrTerm (pairTerm unitTerm unitTerm)) :=
+    CoproductContexts.caseArrow_constArrow_at hd rfl rfl (.inr (.pair .unit .unit))
+  obtain ⟨-, -, c₁, -, -, h₁⟩ :=
+    pullbackAlongIdentity_holds S O K d hd hs hι hex hA hc hl hπ hpc hpk hp
+  obtain ⟨⟨-, -, c₂, -, -, h₂⟩, -, -, c₃, -, -, h₃⟩ :=
+    pullbackAlongPoints_holds S O K d hd hs hι hex hA hc hl hT hj hk hkc hπ hpc hpk hp ha hb
+  obtain ⟨-, -, c₄, -, -, h₄⟩ :=
+    kernelPair_holds S O K d hd hs hι hex hA hc hl hj hk hkc hπ hpc hpk hu hp ha hw
+  exact ⟨⟨c₁, h₁⟩, ⟨c₂, h₂⟩, ⟨c₃, h₃⟩, ⟨c₄, h₄⟩⟩
+
+end Pullbacks
+
 end FibreComprehension
 
 end TranscendentalSyntax.MLL.CaseTyped
