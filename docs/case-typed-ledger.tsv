@@ -3150,6 +3150,7 @@ CaseTyped.Naturals.joinCells_linearised	Experiments.CaseTyped.Naturals.PMCalibra
 CaseTyped.Naturals.joinCells_typed	Experiments.CaseTyped.Naturals.PMCalibration	naturals	support	S0.sequent	-	-	proved
 CaseTyped.Naturals.joinGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	-	6164060826	proved
 CaseTyped.Naturals.linearCells_diagonalCell	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093,6164060826	proved
+CaseTyped.Naturals.natPMComparison_not_full_into_sets	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,6165264900	proved
 CaseTyped.Naturals.not_hasVar_of_linearTerm_pair_self	Experiments.CaseTyped.Naturals.PMCalibration	naturals	support	S0.pres	-	-	proved
 CaseTyped.Naturals.not_isPMFunction_additionGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093,6164060826	proved
 CaseTyped.Naturals.not_isPMFunction_doublingGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved

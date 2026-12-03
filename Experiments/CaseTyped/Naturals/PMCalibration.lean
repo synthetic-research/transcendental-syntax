@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.Naturals.PMMembers
 import Experiments.CaseTyped.Naturals.Parity
+import Experiments.CaseTyped.Naturals.PMCategory
 
 /-!
 # R_c⁺ with N: calibrations of PM adequacy and of A2
@@ -26,6 +27,13 @@ of a finite sort, which the image clause linearises. Nothing imports it.
   (`isPMFunction_of_functionalMember`).
 - *The fixture* (`Fixtures.fixtureNotPM_holds`): parity, doubling, halving and addition are no
   functions of PM.
+- *The comparison of `M_c^N` with PM is not full into sets*
+  (`natPMComparison_not_full_into_sets`, P3's fifth proof wave; the review of #531, 6165264900,
+  item 6: "Do not call the comparison full into Set: the addition obstruction proves precisely
+  the contrary"): addition is a function `V_{N×N} → V_N`, total and single-valued on the closed
+  values, that is no hom of PM (`PMHom`) and the relation of no class of case-defined arrows
+  (`NatHom.toPMHom`). So `CaseTyped.Naturals.PMCategory`'s comparison, full onto PM, is not full
+  into the functions between the sets of values.
 - *The diagonal `n ↦ pair(n, n)` is a function of PM* (`isPMFunction_diagonalGraph`), by the one
   cell `(x₀, pair(x₀, x₀))`: its pattern is linear and its output is not. So it is the relation of
   a case-defined arrow `N → N × N` (`exists_caseArrow_diagonal`), by K2's `PM ⊆ image`.
@@ -82,7 +90,8 @@ relation and cross-cell disjointness") and item 7 ("Finish fixtureNotPM").
 `exists_caseArrow_diagonal`, `linearCells_diagonalCell`, `joinCells_linearised`,
 `isPMFunction_joinGraph` and `caseArrow_joinSplit` use `Classical.choice`: through K2's
 `PM ⊆ image` (IC6) and A2, through semantic determinacy, or through the listing of a finite sort's
-values in `exists_linear_cells`. `not_isPMFunction_additionGraph`, `additionGraph_functional`,
+values in `exists_linear_cells`; `natPMComparison_not_full_into_sets` uses it through the type of
+its last clause, #531's classes. `not_isPMFunction_additionGraph`, `additionGraph_functional`,
 `isPMFunction_diagonalGraph` and the lemmas on the join's cells use none.
 
 **Ledger** (plan §4). Scope: naturals. Calibrations, proved: `diagonalGraph`, `twoCtx`,
@@ -90,8 +99,9 @@ values in `exists_linear_cells`. `not_isPMFunction_additionGraph`, `additionGrap
 `not_isPMFunction_doublingGraph`, `not_isPMFunction_halvingGraph`,
 `not_isPMFunction_additionGraph`, `additionGraph_functional`, `addition_no_member`,
 `Fixtures.fixtureNotPM_holds`, `isPMFunction_diagonalGraph`, `exists_caseArrow_diagonal`,
-`linearCells_diagonalCell`, `joinCells_linearised`, `isPMFunction_joinGraph` and
-`caseArrow_joinSplit` (G3.PM, given S0.* and S3.N). Support, proved: `isValue_valueA`,
+`linearCells_diagonalCell`, `joinCells_linearised`, `isPMFunction_joinGraph`,
+`caseArrow_joinSplit` and `natPMComparison_not_full_into_sets` (G3.PM, given S0.* and S3.N).
+Support, proved: `isValue_valueA`,
 `isValue_valueB` (S0.pres), `finiteSort_two`, `closedSorted_twoCtx` (S0.sorts),
 `not_hasVar_of_linearTerm_pair_self` (S0.pres), `subst_pair_values` (S0.sorts),
 `diagonalCell_rel_iff`, `inT_diagonalCell`, `joinCells_typed`, `joinCells_finite`,
@@ -104,8 +114,9 @@ quadrant of `N × N`), `CaseTyped.Naturals.PM` (K2's two clauses, A2 on PM, `isP
 `exists_linear_cells`, `exists_linear_presentation`), `CaseTyped.Naturals.UnaryArrows`
 (`IsUnaryNormalForm.tail_nat`), `CaseTyped.Naturals.SplitLemma` (`tailCtx`, `inT_tail`) and
 `CaseTyped.NegativeGuardProofs` (`varOccurrences_pairTerm`); `CaseTyped.Naturals.Parity`, for
-parity's graph (`not_isUnaryNormalForm_parityGraph`) and `valueA_ne_valueB`. No calibration module
-is imported, and no module imports this one.
+parity's graph (`not_isUnaryNormalForm_parityGraph`) and `valueA_ne_valueB`;
+`CaseTyped.Naturals.PMCategory`, for the hom-types of PM and the comparison's map (`PMHom`,
+`NatHom.toPMHom`). No calibration module is imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -202,6 +213,33 @@ theorem addition_no_member {κ : Nat → Option (CaseSort natSignature.Base)} {a
   not_isPMFunction_additionGraph ((isPMFunction_of_functionalMember ha hb hmem
     fun x y y' hxy hxy' => additionGraph_functional ((hadd x y).mp hxy)
       ((hadd x y').mp hxy')).congr hadd)
+
+/-- **The comparison of `M_c^N` with PM is not full into sets** (calibration; ledger G3.PM, given
+S0.* and S3.N; IK report l. 307: "Not full in Set: parity, 2n, ⌊n/2⌋ and m + n are missing"; the
+review of #531, 6165264900, item 6: "Do not call the comparison full into Set: the addition
+obstruction proves precisely the contrary"): addition's graph
+- is a function from the closed values of `N × N` to those of `N`: every value `pair(m, n)` has
+  the sum `m + n`, and only it (`additionGraph_functional`);
+- is no hom of PM from `N × N` to `N` (`not_isPMFunction_additionGraph`);
+- so is the image under `NatHom.toPMHom` of no class of case-defined arrows.
+
+The comparison `NatHom.toPMHom` is full onto the hom-types of PM
+(`NatHom.toPMHom_surjective`); those are not all the functions between the sets of values. No
+value of `N` is enumerated. -/
+theorem natPMComparison_not_full_into_sets :
+    (∀ x, IsValue natSignature (.prod sortNat sortNat) x →
+      ∃ y, Fixtures.additionGraph x y ∧ IsValue natSignature sortNat y ∧
+        ∀ y', Fixtures.additionGraph x y' → y' = y) ∧
+    (∀ f : PMHom (.prod sortNat sortNat) sortNat, f.1 ≠ Fixtures.additionGraph) ∧
+    ∀ p : NatHom (.prod sortNat sortNat) sortNat,
+      (NatHom.toPMHom p).1 ≠ Fixtures.additionGraph := by
+  refine ⟨fun x hx => ?_, fun f e => not_isPMFunction_additionGraph (e ▸ f.2),
+    fun p e => not_isPMFunction_additionGraph (e ▸ (NatHom.toPMHom p).2)⟩
+  obtain ⟨u, w, rfl, hu, hw⟩ := isValue_prod_inv hx
+  obtain ⟨m, rfl⟩ := isValue_nat_iff.mp hu
+  obtain ⟨n, rfl⟩ := isValue_nat_iff.mp hw
+  exact ⟨numeral (m + n), ⟨m, n, rfl, rfl⟩, isValue_numeral _,
+    fun y' hy' => additionGraph_functional hy' ⟨m, n, rfl, rfl⟩⟩
 
 /-! ## A map in PM whose output repeats a variable -/
 

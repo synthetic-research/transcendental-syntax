@@ -184,9 +184,19 @@ on the cells of a presentation; PM as the relations of the functional members, o
 `CaseTyped.Naturals.CategoryTargets`: IK's K1, as `LocalisedStellar.CategoryData` under `HMGU`
 (`natArrowCategory`), the immateriality of its typing (`natArrowTypingImmaterial`) and K2's
 comparison with PM on it (`natArrowCategoryComparison`); the three are proved in
-`CaseTyped.Naturals.Category`. So a category at N is now bundled, with its comparison with PM on
-objects, homs, identities and composition; no embedding of `M_c^gen`, no functor to or from it and
-no category of PM is constructed.
+`CaseTyped.Naturals.Category`. So a category at N is bundled, with its comparison with PM on
+objects, homs, identities and composition; that wave constructed no category of PM. In P3's fifth
+proof wave (the review of #531, 6165264900, items 6 and 8): PM as its own homs, stated apart in
+`CaseTyped.Naturals.PMCategoryTargets` and proved in `CaseTyped.Naturals.PMCategory`, the
+identity, the closure of PM under relational composition with no `HMGU`, by composing
+presentations (`CaseTyped.Naturals.PMUnification`), and through actual cuts under `HMGU`, the
+laws, the category of PM with no hypothesis, and #531's comparison as a fully faithful functor to
+it that is the identity on objects, full onto PM and not full into sets; the absence of an
+initial object, `noInitialObject`, in `CaseTyped.Naturals.NoInitialObject`, as the instance at N
+of the base's form over any sort signature (`CaseTyped.ConstantArrowsAt`), apart from the initial
+algebra (`parityNoMember`); and the exact sorts, `exactNaturalSorts` and `exactListsOverTwo`, in
+`CaseTyped.Naturals.ExactSorts`, by the base's exactness theorem, its condition (iii) checked sort
+by sort. No embedding of `M_c^gen` and no functor to or from it is constructed.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
