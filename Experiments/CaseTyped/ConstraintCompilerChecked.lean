@@ -20,7 +20,11 @@ statement changes.
 systems are specified here, statement first: *the checked constructor*, from a shape and a list of
 constraints to a well-scoped system or the checked compiler's scope error, and *the validated
 pullback* of a well-scoped system along a map of records. Their four statements, 6 to 9 below, and
-their fixture are targets: stated here, with no proof yet.
+their fixture were stated here before any proof, and are since **proved**:
+`CaseTyped.ConstraintCompilerCheckedProofs` and `CaseTyped.ConstraintCompilerCalibration`. Of
+proofs, this module now holds what these two definitions need, and no other: each returns a
+structure with a proof field, read off the validation for the one and off #530's
+`LocalConstraint.pull_wellScoped` for the other.
 
 **Why it is needed.** `RecordShape.compile` does not validate scopes. A constraint that reads a
 coordinate the shape lacks compiles to no cylinder, whatever its relation, so the compiled family
@@ -60,9 +64,9 @@ hypothesis; here that hypothesis is carried by the input, or decided.
   (`RecordShape.ReadsFrom`), the well-scoped system on `S` whose constraints are `B`'s pulled back
   along `ρ` (`LocalConstraint.pull`); well-scoped by #530's `LocalConstraint.pull_wellScoped`.
 
-**What it states.** Each is a `Prop`; none is proved here. The first five are proved, each by its
-`_holds` theorem, in `CaseTyped.ConstraintCompilerCheckedProofs`. The four of the review of #535,
-6 to 9, are targets, not yet proved.
+**What it states.** Each is a `Prop`; none is proved here. All nine are proved, each by its
+`_holds` theorem, in `CaseTyped.ConstraintCompilerCheckedProofs`: the five of the review of #530,
+and the four of the review of #535, 6 to 9.
 1. `constraintCompiler_validate_iff`: the validation is true iff every constraint is well-scoped.
 2. `constraintCompiler_checked_success`: the checked compiler succeeds iff the input is valid, and
    then returns exactly `RecordShape.compile`'s family; it succeeds iff the constraints are
@@ -77,17 +81,17 @@ hypothesis; here that hypothesis is carried by the input, or decided.
    are its satisfying values.
 5. `constraintCompiler_checked_classification`: on success, the classification of #530
    (`constraintCompiler_classification`) holds of the returned family.
-6. `constraintCompiler_checkedSystem` (a target): the checked constructor returns a system iff the
+6. `constraintCompiler_checkedSystem`: the checked constructor returns a system iff the
    validation is `true`; the system has the input's shape and constraints, literally; its errors
    are the checked compiler's; on success the checked compiler returns the system's compiled
    family; and on a well-scoped system's own shape and constraints it returns that system.
-7. `constraintCompiler_pullback` (a target): the validated pullback is a system on the source
+7. `constraintCompiler_pullback`: the validated pullback is a system on the source
    shape with the pulled-back constraints, and it admits exactly the preimage: *the same admitted
    values, along the map*, as `constraintCompiler_substitution` says of shapes and lists.
-8. `constraintCompiler_pullback_comp` (a target): pulling back along two maps is pulling back along
+8. `constraintCompiler_pullback_comp`: pulling back along two maps is pulling back along
    their composite (`composeSources`), *an equality of well-scoped systems*, as
    `constraintCompiler_substitution_comp` is an equality of constraints.
-9. `constraintCompiler_pullback_identity` (a target): along the identity map of records the
+9. `constraintCompiler_pullback_identity`: along the identity map of records the
    pullback has the same compiled family, as lists, and *the same admitted values*; it is the
    system when every row has its scope's length; and the identity is a strict unit on pulled-back
    systems. That the pullback along the identity is the system is not claimed, and is false.
@@ -101,7 +105,7 @@ hypothesis; here that hypothesis is carried by the input, or decided.
 - `fixtureCheckedRejects`: the input of `fixtureIllScoped` is rejected, with its error, while the
   unchecked primitive compiles it; and an ill-scoped constraint after a well-scoped one is found at
   its place.
-- `fixtureCheckedSystem` (a target, the review of #535, items 1 and 5): the checked constructor
+- `fixtureCheckedSystem` (the review of #535, items 1 and 5): the checked constructor
   returns a system on each of `fixtureCheckedAccepts`' six relations and `fixtureCheckedRejects`'
   two errors on its two inputs; and the system that it returns on a relation with a row too long
   is changed by the pullback along the identity map of records, which drops that row, though its
@@ -212,12 +216,10 @@ computations on lists, and the statements are `Prop`s whose terms use at most `p
 (L.encoding), the system's sort (S0.sorts), its compiled family, guards, satisfying and admitted
 values (S0.pres), the validation and the scope errors (L.encoding), the checked compiler
 (S0.pres), and the checked constructor and the validated pullback (L.encoding). Generated here,
-each stated here, none a target row: the five statements of the review of #530 (G1.rel, given S0.*
-and L.encoding), proved in `CaseTyped.ConstraintCompilerCheckedProofs` (lean proved); and the four
-of the review of #535 (the same; lean target until proved). Calibration: the two fixtures of the
-review of #530 (G1.rel, given S0.* and L.encoding), proved in
-`CaseTyped.ConstraintCompilerCalibration`, and `fixtureCheckedSystem` (the same; lean target until
-proved).
+each stated here and proved in `CaseTyped.ConstraintCompilerCheckedProofs` (lean proved), none a
+target row: the five statements of the review of #530 and the four of the review of #535 (G1.rel,
+given S0.* and L.encoding). Calibration: the three fixtures (G1.rel, given S0.* and L.encoding),
+proved in `CaseTyped.ConstraintCompilerCalibration`.
 
 **Imports.** `CaseTyped.ConstraintCompiler`, for the shapes, the constraints, `RecordShape.compile`,
 `RecordShape.guards`, `RecordShape.Satisfies`, `LocalConstraint.WellScoped` and the fixtures' data;
@@ -485,8 +487,8 @@ def constraintCompiler_checked_classification : Prop :=
 
 /-! ## The statements: the checked constructor, and the validated pullback -/
 
-/-- **6. The checked constructor** (generated, a target: to be proved in
-`CaseTyped.ConstraintCompilerCheckedProofs`, as `constraintCompiler_checkedSystem_holds`; ledger
+/-- **6. The checked constructor** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_checkedSystem_holds`; ledger
 G1.rel, given S0.* and L.encoding; the review of #535, item 1: "a checked constructor returning
 WellScopedSystem … Do not impose extra row-validity policy on this API"): for every shape and every
 list of constraints,
@@ -512,8 +514,8 @@ def constraintCompiler_checkedSystem : Prop :=
     ∀ A : WellScopedSystem, S.systemChecked cs = .ok A → S.compileChecked cs = .ok A.compile) ∧
   ∀ A : WellScopedSystem, A.shape.systemChecked A.constraints = .ok A
 
-/-- **7. The validated pullback admits exactly the preimage** (generated, a target: to be proved in
-`CaseTyped.ConstraintCompilerCheckedProofs`, as `constraintCompiler_pullback_holds`; ledger G1.rel,
+/-- **7. The validated pullback admits exactly the preimage** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_pullback_holds`; ledger G1.rel,
 given S0.* and L.encoding; the review of #535, item 5; #58 record 7342327667, H8-15c, l. 31: "This
 proves exact preimage at the level of closed codes"): for a well-scoped system `B` and a map of
 records `ρ` from a shape `S` to `B`'s shape,
@@ -543,9 +545,8 @@ def constraintCompiler_pullback : Prop :=
       ∃ a : Nat → Nat, v = S.value a ∧ (∀ i, i < S.arity → a i < S.size i) ∧
         B.Admitted (B.shape.value (readThrough ρ a))
 
-/-- **8. The validated pullback respects the composition of maps** (generated, a target: to be
-proved in `CaseTyped.ConstraintCompilerCheckedProofs`, as
-`constraintCompiler_pullback_comp_holds`; ledger
+/-- **8. The validated pullback respects the composition of maps** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_pullback_comp_holds`; ledger
 G1.rel, given S0.* and L.encoding; the review of #535, item 5; H8-15c, l. 31: "gives strict
 composition of restrictions on record values"): for a well-scoped system `C`, a map of records `ρ`
 from `T` to `C`'s shape and a map of records `ρ'` from `S` to `T`, their composite
@@ -562,8 +563,8 @@ def constraintCompiler_pullback_comp : Prop :=
     ∃ h : C.shape.ReadsFrom S (composeSources ρ ρ'),
       (C.pullback T ρ hρ).pullback S ρ' hρ' = C.pullback S (composeSources ρ ρ') h
 
-/-- **9. The validated pullback along the identity map** (generated, a target: to be proved in
-`CaseTyped.ConstraintCompilerCheckedProofs`, as `constraintCompiler_pullback_identity_holds`; ledger
+/-- **9. The validated pullback along the identity map** (generated, proved in
+`CaseTyped.ConstraintCompilerCheckedProofs`: `constraintCompiler_pullback_identity_holds`; ledger
 G1.rel, given S0.* and L.encoding; the review of #535, item 5: "For a strictly unital pullback
 action on constraints, use well-length normalized data or semantic equivalence rather than silently
 claiming identity on raw malformed lists"): for a well-scoped system `B`, pulled back along the
@@ -647,7 +648,7 @@ def fixtureCheckedRejects : Prop :=
   c2FibreRecord.compileChecked [zeroOnly, ⟨[0, 3], [[0, 0]]⟩] = .error ⟨1, 3⟩
 
 /-- **The checked constructor on one field, and the identity pullback of a system with a row too
-long** (calibration, a target: to be proved in `CaseTyped.ConstraintCompilerCalibration`, as
+long** (calibration, proved in `CaseTyped.ConstraintCompilerCalibration`:
 `Fixtures.fixtureCheckedSystem_holds`; ledger G1.rel, given S0.* and L.encoding; the review of
 #535, item 1: "Do not impose extra row-validity policy on this API"; item 5: "rather than silently
 claiming identity on raw malformed lists"): on the one field `D`,

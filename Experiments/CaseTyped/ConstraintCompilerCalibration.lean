@@ -7,12 +7,13 @@ import Experiments.CaseTyped.ConstraintCompilerCheckedProofs
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the nine fixtures that the specification
-`CaseTyped.ConstraintCompiler` states, and the two that `CaseTyped.ConstraintCompilerChecked` states
-for the checked entry point (the review of #530, item 3), each by its `_holds` theorem. It also
-states and proves the six regressions that the review of #530 lists (items 7 and 9), and the
-regression for the order of the diagnostics that the review of #535 asks for (review 6166690965,
-item 1). No module imports it, and no Gate 0 definition, base target, existing statement or checker
-changes.
+`CaseTyped.ConstraintCompiler` states, and the three that `CaseTyped.ConstraintCompilerChecked`
+states, two for the checked entry point (the review of #530, item 3) and one for the checked
+constructor and the validated pullback (the review of #535, items 1 and 5), each by its `_holds`
+theorem. It also states and proves the six regressions that the review of #530 lists (items 7 and
+9), and the regression for the order of the diagnostics that the review of #535 asks for (review
+6166690965, item 1). No module imports it, and no Gate 0 definition, base target, existing
+statement or checker changes.
 
 **Since the review of #535** (item 8), two things are elsewhere, each with its name, its statement
 and its row of the ledger.
@@ -53,6 +54,13 @@ and its row of the ledger.
   duplicated row, a row too short, a row too long and an out-of-range entry, each with the
   family it compiles to, *as lists*, by computation, the family `[(j), (1)]` admitting exactly `0`
   by exact admission; and it rejects `fixtureIllScoped`'s input, with its error.
+- *The checked constructor, and the identity pullback of a system with a row too long*
+  (`Fixtures.fixtureCheckedSystem_holds`; the review of #535, items 1 and 5): the checked
+  constructor returns a system, with its input's shape and constraints, on each of the six
+  relations above, and the two errors on the two rejected inputs. The system that it returns on a
+  relation with a row too long is changed by the pullback along the identity map of records,
+  which has the one constraint `x = 0`, an equality of lists of constraints, while the compiled
+  family is the same, as lists. So the identity's pullback is not the system, in general.
 - *Six regressions* (the review of #530, items 7 and 9), each stated here, as a `Prop` of
   `Fixtures`, and proved here, and each saying which equality it proves.
   - *A duplicated allowed row* (`Fixtures.fixtureDuplicateRows_holds`): the same compiled family,
@@ -144,13 +152,14 @@ through `constraintCompiler_permuteValues_classes`. Every other declaration uses
 and `Quot.sound`: the seven fixtures `Fixtures.fixtureCompiledC2_holds`,
 `Fixtures.fixtureCompiledC2Fibres_holds`, `Fixtures.fixtureAliasing_holds`,
 `Fixtures.fixtureDiagonal_holds`, `Fixtures.fixtureIllScoped_holds`,
-`Fixtures.fixtureCheckedAccepts_holds` and `Fixtures.fixtureCheckedRejects_holds`; the six
-regressions `Fixtures.fixtureDuplicateRows_holds`, `Fixtures.fixtureRowLengths_holds`,
-`Fixtures.fixtureOutOfRange_holds`, `Fixtures.fixtureMixedComposition_holds`,
-`Fixtures.fixtureSmallerRange_holds` and `Fixtures.fixtureDiagnosticOrder_holds`; and the
-definitions and statements, `Fixtures.fixturePermuteValues` among them.
+`Fixtures.fixtureCheckedAccepts_holds` and `Fixtures.fixtureCheckedRejects_holds`, and with them
+`Fixtures.fixtureCheckedSystem_holds`; the six regressions `Fixtures.fixtureDuplicateRows_holds`,
+`Fixtures.fixtureRowLengths_holds`, `Fixtures.fixtureOutOfRange_holds`,
+`Fixtures.fixtureMixedComposition_holds`, `Fixtures.fixtureSmallerRange_holds` and
+`Fixtures.fixtureDiagnosticOrder_holds`; and the definitions and statements,
+`Fixtures.fixturePermuteValues` among them.
 
-**Ledger** (plan §4). Scope: base. Calibration: the eleven fixtures' proofs (G1.rel, given S0.* and
+**Ledger** (plan §4). Scope: base. Calibration: the twelve fixtures' proofs (G1.rel, given S0.* and
 L.encoding), each with its statement's row, which is now proved, and two lemmas (L.encoding,
 G1.rel); the six regressions of the review of #530 and the one of the review of #535, each stated
 and proved here (G1.rel, given S0.* and L.encoding; proved), with their data (S0.sorts, L.encoding;
@@ -170,12 +179,13 @@ cases), `LocalConstraint.pull_wellScoped`,
 `CaseTyped.NegativeGuardProofs`, for #520's lemmas (`Fixtures.guardAdmitted_c2_iff`,
 `guardAdmitted_reserveCylinders_iff`, `Fixtures.isValue_c2Field_iff`,
 `Fixtures.fixtureOverlappingGuards_holds`, `familyCovers_guards_iff`).
-`CaseTyped.ConstraintCompilerCheckedProofs`, for `constraintCompiler_validate_iff_holds`; through it
-`CaseTyped.ConstraintCompilerChecked`, for the two checked fixtures' statements and the checked
-compiler. Nothing of the arrow category: `CaseTyped.ConstraintCompilerCategoryProofs` is no longer
-imported, the restricted category's fixture being
-`CaseTyped.ConstraintCompilerCategoryCalibration`'s (the review of #535, item 8). No calibration
-module is imported, and no module imports this one.
+`CaseTyped.ConstraintCompilerCheckedProofs`, for `constraintCompiler_validate_iff_holds`,
+`constraintCompiler_checkedSystem_holds` and `WellScopedSystem.pullback_identity_compile`; through
+it `CaseTyped.ConstraintCompilerChecked`, for the three checked fixtures' statements, the checked
+compiler, the checked constructor and the validated pullback. Nothing of the arrow category:
+`CaseTyped.ConstraintCompilerCategoryProofs` is no longer imported, the restricted category's
+fixture being `CaseTyped.ConstraintCompilerCategoryCalibration`'s (the review of #535, item 8). No
+calibration module is imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -442,6 +452,45 @@ G1.rel, given S0.* and L.encoding; the review of #530, item 3): `fixtureCheckedR
 validation, the two errors and the unchecked family are computations: *equalities of lists*, and
 of errors under `Except.error`. No axiom of choice. -/
 theorem fixtureCheckedRejects_holds : fixtureCheckedRejects := ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **The checked constructor on one field, and the identity pullback of a system with a row too
+long, proved** (calibration; ledger G1.rel, given S0.* and L.encoding; the review of #535, items 1
+and 5): `fixtureCheckedSystem`. Each of the six relations passes the validation, by computation, so
+the checked constructor returns a system with this shape and these constraints
+(`constraintCompiler_checkedSystem`); the two errors are computations, *equalities of errors*. A
+system that the constructor returns on the relation with a row too long has that relation
+(`constraintCompiler_checkedSystem`), so its pullback along the identity map has the one constraint
+`x = 0`, by computation, *an equality of lists of constraints*; the two systems' relations then
+list one row and two, so they differ; and the compiled family is the same, as lists
+(`WellScopedSystem.pullback_identity_compile`). No axiom of choice. -/
+theorem fixtureCheckedSystem_holds : fixtureCheckedSystem := by
+  refine ⟨fun cs hcs => ?_, rfl, rfl, fun A hA h => ?_⟩
+  · have hvalid : c2FibreRecord.validate cs = true := by
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rcases List.mem_cons.mp hcs with rfl | hcs
+      · rfl
+      rw [List.mem_singleton.mp hcs]
+      rfl
+    obtain ⟨A, hA⟩ := (constraintCompiler_checkedSystem_holds.1 c2FibreRecord cs).1.mpr hvalid
+    exact ⟨A, hA, (constraintCompiler_checkedSystem_holds.1 c2FibreRecord cs).2.1 A hA⟩
+  · obtain ⟨-, hc⟩ := (constraintCompiler_checkedSystem_holds.1 c2FibreRecord _).2.1 A hA
+    have hpulled : (A.pullback A.shape FieldSource.coord h).constraints = [zeroOnly] := by
+      show A.constraints.map (LocalConstraint.pull FieldSource.coord) = [zeroOnly]
+      rw [hc]
+      rfl
+    refine ⟨hpulled, fun heq => ?_, A.pullback_identity_compile h⟩
+    have hlen : (A.pullback A.shape FieldSource.coord h).constraints.map
+        (fun c => c.allowed.length) = A.constraints.map fun c => c.allowed.length :=
+      congrArg (fun B : WellScopedSystem => B.constraints.map fun c => c.allowed.length) heq
+    rw [hpulled, hc] at hlen
+    exact absurd hlen (by decide)
 
 /-! ## Regressions (the review of #530, items 7 and 9)
 
