@@ -11,11 +11,13 @@ congruences (`CaseTyped.CoproductContexts`, `CaseTyped.CoproductJointContexts`),
 of #541 (review 6170615542), items 7 and 5. It is a statement-first specification, as those
 modules are: the definitions, and every target and fixture as a `def … : Prop`, stated before any
 proof. The proofs are in `CaseTyped.CoproductEtaProofs`, and the fixtures' in
-`CaseTyped.CoproductJointContextCalibration`; each docstring names its proof. **Status: the six
-statements and the two fixtures are proved, as stated, and none was found false.** The code of
-this first part of the module has not changed since the commit that stated it. No
-statement of #534, of #537 or of #541 is changed, and every declaration here is in the namespace
-`CoproductEta`.
+`CaseTyped.CoproductJointContextCalibration`; each docstring names its proof. The module was
+written in two parts, each stated before its own proofs: the η criterion; and whether any
+generated type is terminal. **Status: the six statements and the two fixtures of the first part
+are proved, as stated, and none was found false; the four statements of the second part are
+stated, and not proved yet.** The code of the first part has not changed since the commit that
+stated it. No statement of #534, of #537 or of #541 is changed, and every declaration here is in
+the namespace `CoproductEta`.
 
 **The question.** #534 proves that η fails for the supplied copairing up to `ContextEquiv`, at
 the arrow `2 → 1`: the one generic star `x ↦ ⋆` and a copairing of its two restrictions are
@@ -70,6 +72,24 @@ restrictions; and a copairing `F` of `E₁` and `E₂`. Every statement holds fo
   two stars `x ↦ y` and `x ↦ x` are no copairing of per-star arrows, the criterion holds, and so
   does η up to `PairingContextEquiv`.
 
+**The second part: is any generated type terminal?** (the review of #541, items 7 and 9: "the
+supplied unit terminal arrow is not unique under this observation, but any-terminal-object
+nonexistence needs a separate proof", and "Study terminal/coproduct nonexistence versus failure
+of these particular constructors; do not infer all universal properties from the equality
+refinement").
+- `TerminalFor`: what it is for a generated type to be terminal for a class of arrows up to a
+  relation, at every assignment and from every generated type; the class and the relation are
+  its parameters. `terminalForReadsUnit`: read at the case-defined arrows and `≃_c`, it holds of
+  `1`, which is #529's theorem.
+- `perStarArrowsApart`: between any two generated types there are two per-star arrows that are
+  not `≃_c`, a member and an arrow with ill-shaped splits.
+- `noTerminalPerStar`: so no generated type is terminal for the per-star arrows, up to `≃_c`,
+  up to `ContextEquiv` or up to `PairingContextEquiv`. No `HMGU`: the failure is at `≃_c`, and
+  no context has to exist.
+- `constantSplitApart`: what the contexts add. From `2` into any generated type, the generic
+  constant star and the two split constant stars are case-defined arrows that are `≃_c`, do not
+  have `SameHitting`, and, under `HMGU`, are neither `ContextEquiv` nor `PairingContextEquiv`.
+
 **Where `HMGU` and the atoms enter the statements.** (H1), (H2), (H3), the first clause of (H4),
 the restriction statement and the fixtures' clauses about supplied restrictions and copairings
 are stated with no `HMGU`: they are about supplied executions, or about no execution. `HMGU` is a
@@ -78,6 +98,9 @@ of (H4) and the last clause of `fixtureEtaCriterionFails`, where equivalence in 
 read back as the invariant by a reading context whose results must exist
 (`pairingContextCompletenessClosedEndpoints`, #541's (R5)). That clause also takes an atom of a
 product sort, where the reading context's pairing lands; no atom of sort `1` is asked anywhere.
+In the second part, `HMGU` is a hypothesis of the last clause of `constantSplitApart` only, where
+a separating context's results must exist; no atom of sort `1` and no atom of a product sort is
+asked.
 
 **Source contract.**
 - The review of #541 (review 6170615542), item 7, quoted above, and item 5: "Nonempty exact
@@ -114,12 +137,28 @@ product sort, where the reading context's pairing lands; no atom of sort `1` is 
 - The keyed correspondences it is modelled on: `KeyedJoin`
   (`CaseTyped.ContextualCongruenceProofs`, l. 734), for a selected composite, and
   `CoproductContexts.TaggedJoin` (`CaseTyped.CoproductContextProofs`, l. 323), for a copairing.
+- For the second part: the review's items 7 and 9, quoted above; the brief's item 4: "By hand,
+  mine, not checked: no generated type is terminal up to ContextEquiv. From 2 into any inhabited
+  T, the generic constant star and the two split constant stars are per-star arrows that the
+  generic point in front separates. State it, statement first, for per-star arrows up to
+  ContextEquiv and up to PairingContextEquiv, and prove it or report what fails. Say what
+  'terminal' quantifies over: which arrows, and which relation. Nothing about the nonexistence of
+  a coproduct is asked here." The definitions: `ContextEquiv` and `SameHitting`
+  (`CaseTyped.ContextualCongruence`, ll. 227 and 289); `CaseArrow` (`CaseTyped.Behaviours`,
+  l. 211); `CoproductContexts.constArrow` (`CaseTyped.CoproductContexts`, l. 528) and
+  `groundSplit` (`CaseTyped.Realisation`, l. 164); the notion it parametrises,
+  `CoproductContexts.noInitialGeneratedType` (`CaseTyped.CoproductContexts`, l. 557); #529's
+  `toUnitArrow_terminal_at` (`CaseTyped.TerminalObject`, l. 435); and #534's
+  `CoproductContexts.unitUniquenessMembers` (`CaseTyped.CoproductContexts`, l. 519).
 
 **What is not claimed.**
 - Any proof here: every statement and fixture is a `Prop`.
 - A coproduct, or its nonexistence, up to `PairingContextEquiv`, or a universal property up to
   it: the criterion says at which arrows η holds *for the supplied injections and the supplied
-  copairing*. It refutes no other candidate.
+  copairing*. It refutes no other candidate. The second part is about terminal types only.
+- A terminal object, or its absence, among the case-defined arrows or among the members up to a
+  contextual relation: `noTerminalPerStar` is about the per-star arrows, and `constantSplitApart`
+  about two named arrows. No category of per-star arrows is defined.
 - Anything about the laws of the case-defined arrows up to `≃_c` (#529), where η holds; the
   distinction from `CaseHom` stays.
 - That (H4)'s second clause holds at every assignment: it is full abstraction where the
@@ -152,12 +191,22 @@ product sort, where the reading context's pairing lands; no atom of sort `1` is 
 - *The fixtures are spelled out* on `toUnitArrow` and on `rowTable`, since no statement module
   imports a calibration module. "No copairing by construction" is stated as: one star relates an
   input under each tag, and the arrow is a copairing of no two per-star arrows.
+- *`TerminalFor` takes the class of arrows and the relation as parameters*, in the form of
+  #529's `noInitialGeneratedType`: at every assignment, an arrow of the class to which every
+  arrow of the class is related. It asks the relation of every arrow towards the chosen one, and
+  no symmetry.
+- *`noTerminalPerStar` is stated with no `HMGU`*, the brief's hand argument giving it under
+  `HMGU`: on the per-star arrows the failure is at `≃_c`. The hand argument's two arrows are
+  stated apart, as `constantSplitApart`, where `HMGU` enters.
+- *The split constant* is the ground split of the values of `2` (`groundSplit`, `genValues`), as
+  #529 writes the arrows of a function.
 
 **Choice.** `SelectedCompositeExecution` and `PairingContextEquiv` depend on `Classical.choice`
 in the library, so the statements here that mention one of them do: `etaCopairingsExist`,
 `etaKeySplitting`, `etaCounting`, `etaCriterionJointHitting`, `etaPairingContextEquiv` and the
 two fixtures. The six definitions and `summandPatternRestriction` depend on `propext` and
-`Quot.sound` at most.
+`Quot.sound` at most. In the second part, `noTerminalPerStar` and `constantSplitApart` mention
+`ContextEquiv` and `PairingContextEquiv`, and depend on it.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: `StarHitsThroughTag`,
 `HitThroughBothTags`, `SoleStarThroughBothTags`, `EtaCriterion` and `EtaCriterionTwoStars`
@@ -168,11 +217,16 @@ given S0.*, S1.syntax and S1.wire); `etaCopairingsExist` and `etaPairingContextE
 given S0.*, S1.syntax, S1.wire and L.hMGU); `summandPatternRestriction` (G1.comp, given S0.*).
 Calibration, proved in `CaseTyped.CoproductJointContextCalibration`:
 `fixtureEtaCriterionFails` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU) and
-`fixtureEtaCriterionHolds` (G1.comp, given S0.*, S1.syntax and S1.wire).
+`fixtureEtaCriterionHolds` (G1.comp, given S0.*, S1.syntax and S1.wire). The second part, lean
+targets: support, `TerminalFor` (S0.interface); calibration, `terminalForReadsUnit` (G1.comp,
+given S0.* and S1.syntax); generated, `perStarArrowsApart` (G1.comp, given S0.*),
+`noTerminalPerStar` (G1.comp, given S0.*, S1.syntax and S1.wire) and `constantSplitApart`
+(G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU).
 
 **Imports.** `CaseTyped.CoproductContextProofs`, for `CoproductContexts.summandWindow`; through
 it `CaseTyped.Coproducts` (`CopairOf`, `injArrow`, `injTerm`), `CaseTyped.TerminalObject`
-(`toUnitArrow`) and `CaseTyped.ArrowCategory` (`arrowTyping`). `CaseTyped.PairingContextProofs`,
+(`toUnitArrow`), `CaseTyped.CoproductContexts` (`CoproductContexts.constArrow`) and
+`CaseTyped.ArrowCategory` (`arrowTyping`). `CaseTyped.PairingContextProofs`,
 for `PairingContexts.jointWindow`; through it `CaseTyped.PairingContexts` (`SameJointHitting`,
 `PairingContextEquiv`) and `CaseTyped.CutDischarge` (`SelectedCompositeExecution`, `rowTable`).
 Both are proof modules of earlier steps, imported for the two definitions that the restriction
@@ -520,6 +574,132 @@ def fixtureEtaCriterionHolds : Prop :=
           (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) ∧
         ¬ JointWindowHitTwice κ a b (rowTable [(X, .var 1), (X, X)]) (fun _ => none)
           (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)))
+
+/-! ## The second part: is any generated type terminal?
+
+Added after the statements above were proved, and stated before its own proofs; the code above
+is unchanged. #529 proves that `1` is terminal for the case-defined arrows up to `≃_c`
+(`toUnitArrow_terminal_at`), and #534 that the arrow `2 → 1` is not the only member up to
+`ContextEquiv`. The review of #541, item 7: "the supplied unit terminal arrow is not unique under
+this observation, but any-terminal-object nonexistence needs a separate proof." The statements
+below are that proof's, for the per-star arrows. -/
+
+/-- **A generated type is terminal, for a class of arrows up to a relation** (support; ledger
+S0.interface; the brief of this step, item 4: "Say what 'terminal' quantifies over: which
+arrows, and which relation"): `T` is terminal for the arrows `Arr` up to `R` when, at every
+assignment `κ`, from every atom `a` of a generated type `A` to every atom `t` of sort `T`, there
+is an arrow of the class to which every arrow of the class is related by `R`, at that
+assignment.
+
+It quantifies over
+- *the assignments and the atoms*: every `κ`, every sorted atom `a`, and every atom `t` of
+  sort `T`; `R` is read at `κ`, so a relation defined by the contexts of the grammar quantifies
+  over the contexts that `κ` allows;
+- *the arrows*: the constellations `f` with `Arr κ a t f`; for the per-star arrows,
+  `PerStarArrow`, with or without a star, members or not;
+- *the relation*: `R κ a t`, between raw constellations, from each arrow of the class to the
+  chosen one. `R` need not be an equivalence relation, and no quotient is taken.
+
+It is #529's `CoproductContexts.noInitialGeneratedType`'s notion, dual and with the class and
+the relation as parameters. An object of no category: none is defined here. -/
+def TerminalFor
+    (Arr : (Nat → Option (CaseSort genSignature.Base)) → Nat → Nat →
+      RawConstellation signature → Prop)
+    (R : (Nat → Option (CaseSort genSignature.Base)) → Nat → Nat →
+      RawConstellation signature → RawConstellation signature → Prop)
+    (T : CaseSort genSignature.Base) : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a t : Nat)
+    (A : CaseSort genSignature.Base), κ a = some A → κ t = some T →
+      ∃ f, Arr κ a t f ∧ ∀ g, Arr κ a t g → R κ a t g f
+
+/-- **The notion, read at the known case: `1` is terminal for the case-defined arrows up to
+`≃_c`** (calibration; lean target, to be proved in `CaseTyped.CoproductEtaProofs`; ledger
+G1.comp, given S0.* and S1.syntax): `TerminalFor`, at the case-defined arrows and `≃_c`, holds of
+`1`. This is #529's `toUnitArrow_terminal_at` in this module's words, and it is stated to fix
+what `TerminalFor` means: nothing new is said of the case-defined arrows. -/
+def terminalForReadsUnit : Prop :=
+  TerminalFor (fun κ a b f => CaseArrow κ a b f) (fun κ a b => EquivC (arrowLocation κ a b))
+    .one
+
+/-- **Between any two generated types there are two per-star arrows that are not `≃_c`**
+(generated; lean target, to be proved in `CaseTyped.CoproductEtaProofs`; ledger G1.comp, given
+S0.*): at every assignment, from every atom `a` of a generated type `A` to every atom `t` of a
+generated type `T`, there are two per-star arrows `A → T` that the pole separates.
+
+By hand: a constant arrow, a member, and its star taken twice, an arrow with ill-shaped splits,
+which fails every test. No context is taken, and no `HMGU`. The per-star arrows are the arrows of
+the contextual relations, and they are not all members: so uniqueness up to `≃_c`, which holds
+among the members of `⊢ A^⊥, 1` (#534's `unitUniquenessMembers`), fails among them at every pair
+of types, for a reason that is not contextual. -/
+def perStarArrowsApart : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a t : Nat)
+    (A T : CaseSort genSignature.Base), κ a = some A → κ t = some T →
+    ∃ f g, PerStarArrow κ a t f ∧ PerStarArrow κ a t g ∧ ¬ EquivC (arrowLocation κ a t) f g
+
+/-- **No generated type is terminal for the per-star arrows, up to `≃_c`, up to `ContextEquiv`
+or up to `PairingContextEquiv`** (generated; lean target, to be proved in
+`CaseTyped.CoproductEtaProofs`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief of
+this step, item 4: "no generated type is terminal up to ContextEquiv … State it, statement
+first, for per-star arrows up to ContextEquiv and up to PairingContextEquiv"; the review of #541,
+item 7: "any-terminal-object nonexistence needs a separate proof"): for every generated type
+`T`, `T` is not terminal (`TerminalFor`) for the per-star arrows up to `≃_c`; nor up to
+`ContextEquiv`; nor up to `PairingContextEquiv`.
+
+By hand: the two relations of the contexts lie inside `≃_c`, at the hole; an arrow to which
+every per-star arrow is related would be `≃_c` to two per-star arrows that are not `≃_c`
+(`perStarArrowsApart`), `≃_c` being symmetric and transitive. **No `HMGU`**: no context has to
+exist, the failure being at `≃_c` already.
+
+So the answer is no, and for the per-star arrows it is not a matter of the refinement: it is the
+non-members among them. What the contexts add is `constantSplitApart`. Nothing is said of the
+case-defined arrows, among which `1` is terminal up to `≃_c`; no category is defined, and the
+nonexistence of a coproduct is not addressed. -/
+def noTerminalPerStar : Prop :=
+  ∀ T : CaseSort genSignature.Base,
+    ¬ TerminalFor PerStarArrow (fun κ a b => EquivC (arrowLocation κ a b)) T ∧
+    ¬ TerminalFor PerStarArrow ContextEquiv T ∧
+    ¬ TerminalFor PerStarArrow PairingContextEquiv T
+
+/-- **The generic constant and the split constant, from `2`, are `≃_c` and not
+context-equivalent** (generated; lean target, to be proved in `CaseTyped.CoproductEtaProofs`;
+ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the brief of this step, item 4, by
+hand: "From 2 into any inhabited T, the generic constant star and the two split constant stars
+are per-star arrows that the generic point in front separates"): at every typing with an atom
+`a` of sort `2` and an atom `t` of a generated type `T`, for every closed value `v` of `T`, the
+constant arrow `x ↦ v`, one generic star (`CoproductContexts.constArrow`), and the split
+constant, the two stars `inl ⋆ ↦ v` and `inr ⋆ ↦ v` (the ground split of the values of `2`),
+1. are case-defined arrows `2 → T`, and `≃_c`: they have one relation;
+2. do not have the same capped hitting function on rectangles (`SameHitting`): the window of the
+   variable of `2` and of `v` is hit by one star of the first and by two of the second;
+3. under `HMGU`, are not context-equivalent (`ContextEquiv`), and so are not equivalent in the
+   one-hole contexts with pairing (`PairingContextEquiv`), which lies inside.
+
+`HMGU` is a hypothesis of clause 3 only, where a separating context's results must exist; it is
+#537's reading with closed endpoints (`contextEquivIffSameHittingClosedEndpoints`), which asks
+no atom of sort `1`, where the hand argument's generic point in front asks one. Every generated
+type has a closed value, so this is at every `T`.
+
+So the arrows into any generated type are not unique up to the two contextual relations even
+between two arrows that the pole identifies: #534's failure of the unit arrow's uniqueness, at
+every target. A statement about two named arrows and the relations `≃_c`, `SameHitting`,
+`ContextEquiv` and `PairingContextEquiv`. No terminal object is claimed or refuted among the
+case-defined arrows, where no contextual relation is defined as an equality of arrows; the
+extensional `CaseHom` stays apart. -/
+def constantSplitApart : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a t : Nat)
+    (T : CaseSort genSignature.Base) (v : Term signature), κ a = some Fixtures.two →
+    κ t = some T → IsValue genSignature T v →
+      (CaseArrow κ a t (CoproductContexts.constArrow v) ∧
+        CaseArrow κ a t (groundSplit (genValues Fixtures.two) fun _ => v) ∧
+        EquivC (arrowLocation κ a t) (CoproductContexts.constArrow v)
+          (groundSplit (genValues Fixtures.two) fun _ => v)) ∧
+      ¬ SameHitting κ a t (CoproductContexts.constArrow v)
+        (groundSplit (genValues Fixtures.two) fun _ => v) ∧
+      (HMGU →
+        ¬ ContextEquiv κ a t (CoproductContexts.constArrow v)
+          (groundSplit (genValues Fixtures.two) fun _ => v) ∧
+        ¬ PairingContextEquiv κ a t (CoproductContexts.constArrow v)
+          (groundSplit (genValues Fixtures.two) fun _ => v))
 
 end CoproductEta
 
