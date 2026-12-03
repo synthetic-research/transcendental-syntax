@@ -6139,16 +6139,17 @@ CaseTyped.ConstantSplitCensus.fixtureUnitCensus	Experiments.CaseTyped.ConstantSp
 CaseTyped.ConstantSplitCensus.inputPoint	Experiments.CaseTyped.ConstantSplitCensus	base	support	S0.exec	-	6176184052,6175160045	target
 CaseTyped.ConstantSplitCensus.inputPointCensus	Experiments.CaseTyped.ConstantSplitCensus	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.inputPointCensusAt	Experiments.CaseTyped.ConstantSplitCensus	base	support	S0.exec	-	6176184052,6175160045	target
-CaseTyped.ConstantSplitCensus.inputPointContractFails	Experiments.CaseTyped.ConstantSplitCensus	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	target
+CaseTyped.ConstantSplitCensus.inputPointContractFails	Experiments.CaseTyped.ConstantSplitCensus	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.orthogonalOneCensus	Experiments.CaseTyped.ConstantSplitCensus	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.orthogonalOneCensusAt	Experiments.CaseTyped.ConstantSplitCensus	base	support	S0.exec	-	6176184052,6175160045	target
-CaseTyped.ConstantSplitCensus.rawEmptyTestContractFails	Experiments.CaseTyped.ConstantSplitCensus	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	target
+CaseTyped.ConstantSplitCensus.rawEmptyTestContractFails	Experiments.CaseTyped.ConstantSplitCensus	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.splitArrow	Experiments.CaseTyped.ConstantSplitCensus	base	support	S0.exec	-	6176184052,6175160045	target
 CaseTyped.ConstantSplitCensus.atMostOnePartner_of_oneLink	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.dependencyAcyclic_of_oneLink	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.dual_siteRay_iff_at	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.emptyTestCensus_holds	Experiments.CaseTyped.ConstantSplitCensusProofs	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.eq_single_of_unlinked	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ConstantSplitCensus.exists_constSplit_reps	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ConstantSplitCensus.exists_linkClass	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.exists_singleClass_of_isolated	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.finRootsCensus_holds	Experiments.CaseTyped.ConstantSplitCensusProofs	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
@@ -6156,6 +6157,7 @@ CaseTyped.ConstantSplitCensus.genValues_two	Experiments.CaseTyped.ConstantSplitC
 CaseTyped.ConstantSplitCensus.groundStar_ne	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.groundStars_distinct	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.inputPointCensus_holds	Experiments.CaseTyped.ConstantSplitCensusProofs	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
+CaseTyped.ConstantSplitCensus.inputPointContractFails_holds	Experiments.CaseTyped.ConstantSplitCensusProofs	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.linkReach_of_oneLink	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.linkReach_one_zero	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.linkReach_zero_one	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
@@ -6166,6 +6168,8 @@ CaseTyped.ConstantSplitCensus.linksSolved_of_oneLink	Experiments.CaseTyped.Const
 CaseTyped.ConstantSplitCensus.listStar_eq_groundStar	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.mem_starRays	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.ne_of_onStars	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ConstantSplitCensus.not_agreeMultiplicity	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.interface	-	-	proved
+CaseTyped.ConstantSplitCensus.not_contract_of_witnesses	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ConstantSplitCensus.not_dual_of_ground_ne	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.not_dual_of_site_ne	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
 CaseTyped.ConstantSplitCensus.not_dual_sameSign	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.duality	-	-	proved
@@ -6177,6 +6181,7 @@ CaseTyped.ConstantSplitCensus.not_singleEntry_of_two	Experiments.CaseTyped.Const
 CaseTyped.ConstantSplitCensus.onStars_of_single	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.orthogonalOneCensus_holds	Experiments.CaseTyped.ConstantSplitCensusProofs	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.outputStar_ne_groundStar	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ConstantSplitCensus.rawEmptyTestContractFails_holds	Experiments.CaseTyped.ConstantSplitCensusProofs	base	generated	G1.eqc	S0.*,L.hMGU	6176184052,6175160045	proved
 CaseTyped.ConstantSplitCensus.rayRef_splitArrow	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.rootRays_eq_nil	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ConstantSplitCensus.single_ne_single	Experiments.CaseTyped.ConstantSplitCensusProofs	base	support	S0.exec	-	-	proved

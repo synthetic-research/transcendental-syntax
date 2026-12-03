@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.ConstantSplitCensus
+import Experiments.CaseTyped.CoproductEtaProofs
 import TranscendentalSyntax.ExecutionIdempotence
 import TranscendentalSyntax.ExecutionLinkPaths
 import TranscendentalSyntax.ExecutionOneVariable
@@ -14,10 +15,11 @@ reconstruction in the main library. This module proves the statements of
 `CaseTyped.ConstantSplitCensus`, after the review of #554 (review 6176184052), items 4 and 5: the
 census of #546's constant `x ↦ v : 2 → T` and its ground split against B1.5's own execution, the
 library's ray-injective execution of ES2022 Def 2.27, and its observation, ES2022 Def 5.1's `⊥1` as
-`TranscendentalSyntax.Orthogonality` states it. **The four statements of the census are proved as
-stated, and none was found false**: #554's hand argument (§4) holds, at every closed value `v` of
-every generated type `T`. No statement of `CaseTyped.ConstantSplitCensus`, or of any other module,
-is changed here, and every declaration is in the namespace `ConstantSplitCensus`.
+`TranscendentalSyntax.Orthogonality` states it, and B1.5's contract for the interfaces that see
+only the arrow's function. **The six statements, the census's four and the contract's two, are
+proved as stated, and none was found false**: #554's hand argument (§4) holds, at every closed
+value `v` of every generated type `T`. No statement of `CaseTyped.ConstantSplitCensus`, or of any
+other module, is changed here, and every declaration is in the namespace `ConstantSplitCensus`.
 
 **What it proves.**
 - *Which rays are linked* (`dual_siteRay_iff_at`, `not_linkedRefs_constEmpty`,
@@ -55,6 +57,13 @@ is changed here, and every declaration is in the namespace `ConstantSplitCensus`
   entries rule out both (`not_singleClass_of_two`, `not_singleEntry_of_two`). The classes are
   listed, so finitely many. Every ray is a site ray, coloured, so the star of uncoloured rays is
   empty (`rootRays_eq_nil`), and no entry is (`not_orthogonalRoots_of_entry`).
+- *B1.5's contract, as conditionals* (`exists_constSplit_reps`, `not_agreeMultiplicity`,
+  `not_contract_of_witnesses`, `inputPointContractFails_holds`, `rawEmptyTestContractFails_holds`):
+  the constant and its split are case-defined arrows `2 → T` at the fixed typing, `≃_c` by #546's
+  `constantSplitApart`, so with one class and one function (`CaseHom.ofRep_eq_ofRep_iff`); the
+  census separates them at each test in `⊥1`, both readings, and in class multiplicity, one class
+  against two, which no bijection matches. So an interface that sees only the function gives them
+  one value, and the contract fails for every class of tests that contains the test.
 
 **Where `HMGU` enters.** Only where an entry is read: `rayInjectiveExecution` takes it. The classes,
 their number, their shapes, saturation and correctness, and `⊥1` and `⊥fin` counting classes take
@@ -87,11 +96,17 @@ and 107); `OrthogonalOneClasses.orthogonalOne` and `OrthogonalRoots.orthogonalOn
 (`CaseTyped.HubChains`, ll. 1204 and 1232), `rayRef_groundSplit` and `occurs_groundSplit`
 (`CaseTyped.Realisation`, ll. 191 and 184), `inlTerm_ne_inrTerm` (`CaseTyped.Exactness`,
 l. 1237), `ground_of_isValue` (`CaseTyped.Grounding`, l. 561) and `InTWith.plainTerm`
-(`CaseTyped.Sorts`, l. 410).
+(`CaseTyped.Sorts`, l. 410). For the contract: #546's `CoproductEta.constantSplitApart_holds`
+(`CaseTyped.CoproductEtaProofs`, l. 889) and `CaseHom.ofRep_eq_ofRep_iff`
+(`CaseTyped.ArrowCategory`, l. 833).
 
 **What is not claimed.**
 - Anything beyond the statements proved, which are about these two arrows, these two tests and
-  the selections named. That either test is in B1.5's admissible class is not claimed.
+  the selections named. That either test is in B1.5's admissible class is not claimed: the
+  contract's statements are conditionals on it.
+- That finiteness fails, or that every possible typed observation fails: only `⊥1`, in both
+  readings, and class multiplicity fail the contract here, for the interfaces that see only the
+  arrow's function. The raw empty test is not necessarily a complete typed test.
 - That `⊥fin` fails: it holds for both arrows at both tests. That `⊥R` separates them: it fails
   for both.
 - A new interface, a universal property at the finer observation, a closure of C3 or of B1.5,
@@ -110,11 +125,13 @@ l. 1237), `ground_of_isValue` (`CaseTyped.Grounding`, l. 561) and `InTWith.plain
 
 **Choice.** `unlinkedCensus` is noncomputable, and the entries go through `rayInjectiveExecution`'s
 chosen presentation, so the theorems that read an entry or the census at the raw empty test use
-`Classical.choice`; the axiom probe of the final checks lists them.
+`Classical.choice`; so do the contract's, through `constantSplitApart_holds` and `CaseHom.toFun`.
+The axiom probe of the final checks lists them.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `emptyTestCensus_holds`, `inputPointCensus_holds`, `orthogonalOneCensus_holds` and
-`finRootsCensus_holds`, with their statements' items and given ids (G1.eqc, given S0.* and L.hMGU).
+`finRootsCensus_holds`, and `inputPointContractFails_holds` and `rawEmptyTestContractFails_holds`,
+with their statements' items and given ids (G1.eqc, given S0.* and L.hMGU).
 Support, proved: `dual_siteRay_iff_at`, `not_dual_sameSign`, `not_dual_of_site_ne`,
 `not_dual_of_ground_ne`, `not_linkedRefs_constEmpty`, `not_linkedRefs_splitEmpty`,
 `linkedRefs_constPoint_iff`, `linkedRefs_splitPoint_iff`, `linked_of_oneLink`,
@@ -124,13 +141,15 @@ Support, proved: `dual_siteRay_iff_at`, `not_dual_sameSign`, `not_dual_of_site_n
 `groundStars_distinct`, `outputStar_ne_groundStar`, `onStars_of_single`, `eq_single_of_unlinked`,
 `single_ne_single`, `exists_singleClass_of_isolated`, `ne_of_onStars`, `exists_linkClass`,
 `not_singleClass_of_two`, `not_singleEntry_of_two`, `mem_starRays`, `rootRays_eq_nil` and
-`not_orthogonalRoots_of_entry` (S0.exec). The private helpers have no rows.
+`not_orthogonalRoots_of_entry` (S0.exec); `not_agreeMultiplicity`, `not_contract_of_witnesses` and
+`exists_constSplit_reps` (S0.interface). The private helpers have no rows.
 
 **Imports.** `CaseTyped.ConstantSplitCensus`, for the statements; through it the regime's
 definitions and `TranscendentalSyntax.Orthogonality`. `TranscendentalSyntax.ExecutionIdempotence`,
 `TranscendentalSyntax.ExecutionLinkPaths`, `TranscendentalSyntax.ExecutionOneVariable`,
 `TranscendentalSyntax.RayInjectiveSaturation` and `TranscendentalSyntax.CyclicCovers`, for the
-execution's facts above. No calibration module, and no module of #554.
+execution's facts above. `CaseTyped.CoproductEtaProofs`, for #546's `constantSplitApart_holds`. No
+calibration module, and no module of #554.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -1197,6 +1216,101 @@ theorem finRootsCensus_holds : finRootsCensus := by
     · rcases rayRef_constPoint h with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;> rfl
 
 end Orthogonality
+
+/-! ## B1.5's contract, as conditionals -/
+
+section Contract
+
+variable {A : Bool → Nat → Prop}
+
+/-- **One class against two distinct ones: class multiplicity disagrees** (support; ledger
+S0.interface): a bijection would send the two back to the one class and forward again. No
+choice. -/
+theorem not_agreeMultiplicity {Φ Ψ X : RawConstellation signature} {c : Classes A Φ X}
+    (hc : ∀ d, d = c) {c₁ c₂ : Classes A Ψ X} (hne : c₁ ≠ c₂) : ¬ AgreeMultiplicity A Φ Ψ X :=
+  fun ⟨b⟩ => hne ((b.rightInv c₁).symm.trans
+    ((congrArg b.forward ((hc _).trans (hc _).symm)).trans (b.rightInv c₂)))
+
+/-- **Two arrows with one function that an admissible test tells apart refute the contract for an
+interface that sees only the function** (support; ledger S0.interface): such an interface gives
+them one value, and the contract then asks that they agree on the test. No choice. -/
+theorem not_contract_of_witnesses {ι : Type} {T : CaseSort genSignature.Base}
+    {I : CaseArrowRep Fixtures.two T → ι} (hI : SeesOnlyFunction I)
+    {Adm : RawConstellation signature → Prop}
+    {Agree : RawConstellation signature → RawConstellation signature →
+      RawConstellation signature → Prop}
+    {X : RawConstellation signature} (hX : Adm X) {f g : CaseArrowRep Fixtures.two T}
+    (hfun : CaseHom.toFun (CaseHom.ofRep f) = CaseHom.toFun (CaseHom.ofRep g))
+    (hnot : ¬ Agree f.1 g.1 X) : ¬ Contract I Adm Agree :=
+  fun hC => hnot (hC f g (hI f g hfun) X hX)
+
+/-- **The constant and its split are case-defined arrows `2 → T` with one function** (support;
+ledger S0.interface): #546's `constantSplitApart`, clause 1, at the fixed typing `arrowTyping 2 T`,
+gives them case-defined and `≃_c`; `≃_c` representatives have one class
+(`CaseHom.ofRep_eq_ofRep_iff`), so one function. Choice: through `constantSplitApart_holds` and
+`CaseHom.toFun`. -/
+theorem exists_constSplit_reps {T : CaseSort genSignature.Base} {v : Term signature}
+    (hv : IsValue genSignature T v) :
+    ∃ f g : CaseArrowRep Fixtures.two T, f.1 = CoproductContexts.constArrow v ∧
+      g.1 = splitArrow v ∧ CaseHom.toFun (CaseHom.ofRep f) = CaseHom.toFun (CaseHom.ofRep g) := by
+  obtain ⟨⟨hc, hs, heq⟩, -, -⟩ :=
+    CoproductEta.constantSplitApart_holds (arrowTyping Fixtures.two T) 0 1 T v rfl rfl hv
+  exact ⟨⟨_, hc⟩, ⟨_, hs⟩, rfl, rfl,
+    congrArg CaseHom.toFun (CaseHom.ofRep_eq_ofRep_iff.mpr heq)⟩
+
+/-- **If the closed input point is an admissible test, no interface that sees only the arrow's
+function meets B1.5's contract for `⊥1` or for class multiplicity, proved** (generated; ledger
+G1.eqc, given S0.* and L.hMGU; the statement `inputPointContractFails`): the constant and its split
+have one function (`exists_constSplit_reps`), and against the point the census separates them, in
+`⊥1` counting classes and on sets of entries (`orthogonalOneCensus_holds`) and in class
+multiplicity, one class against two (`inputPointCensus_holds`, `not_agreeMultiplicity`); so the
+contract fails for every class of tests containing the point (`not_contract_of_witnesses`). -/
+theorem inputPointContractFails_holds : inputPointContractFails := by
+  intro T v hv A hA
+  obtain ⟨f, g, hf, hg, hfun⟩ := exists_constSplit_reps hv
+  have hO := (orthogonalOneCensus_holds T v hv A).2 hA
+  obtain ⟨-, -, ⟨c, hc, -⟩, ⟨c₁, c₂, hne, -⟩, -⟩ := inputPointCensus_holds T v hv A hA
+  have n1 : ¬ AgreeOneClasses A f.1 g.1 inputPoint := fun h => by
+    rw [hf, hg] at h
+    exact hO.2.1 (h.mp hO.1)
+  have n2 : ∀ hMGU : HMGU, ¬ AgreeOne hMGU A f.1 g.1 inputPoint := fun hMGU h => by
+    rw [hf, hg] at h
+    exact (hO.2.2 hMGU).2 (h.mp (hO.2.2 hMGU).1)
+  have n3 : ¬ AgreeMultiplicity A f.1 g.1 inputPoint := by
+    rw [hf, hg]
+    exact not_agreeMultiplicity hc hne
+  refine ⟨⟨f, g, hf, hg, hfun, n1, n2, n3⟩, ?_⟩
+  intro Adm hAdm ι I hI
+  exact ⟨not_contract_of_witnesses hI hAdm hfun n1,
+    fun hMGU => not_contract_of_witnesses hI hAdm hfun (n2 hMGU),
+    not_contract_of_witnesses hI hAdm hfun n3⟩
+
+/-- **The same at the raw empty test, proved** (generated; ledger G1.eqc, given S0.* and L.hMGU;
+the statement `rawEmptyTestContractFails`): against the raw empty test the census separates the
+constant from its split, in `⊥1` in both readings (`orthogonalOneCensus_holds`) and in class
+multiplicity (`emptyTestCensus_holds`), for every selection; the raw empty test is not necessarily a
+complete typed test. -/
+theorem rawEmptyTestContractFails_holds : rawEmptyTestContractFails := by
+  intro T v hv A
+  obtain ⟨f, g, hf, hg, hfun⟩ := exists_constSplit_reps hv
+  have hO := (orthogonalOneCensus_holds T v hv A).1
+  obtain ⟨-, -, ⟨c, hc, -⟩, ⟨c₁, c₂, hne, -⟩, -⟩ := emptyTestCensus_holds T v hv A
+  have n1 : ¬ AgreeOneClasses A f.1 g.1 emptyTest := fun h => by
+    rw [hf, hg] at h
+    exact hO.2.1 (h.mp hO.1)
+  have n2 : ∀ hMGU : HMGU, ¬ AgreeOne hMGU A f.1 g.1 emptyTest := fun hMGU h => by
+    rw [hf, hg] at h
+    exact (hO.2.2 hMGU).2 (h.mp (hO.2.2 hMGU).1)
+  have n3 : ¬ AgreeMultiplicity A f.1 g.1 emptyTest := by
+    rw [hf, hg]
+    exact not_agreeMultiplicity hc hne
+  refine ⟨⟨f, g, hf, hg, hfun, n1, n2, n3⟩, ?_⟩
+  intro Adm hAdm ι I hI
+  exact ⟨not_contract_of_witnesses hI hAdm hfun n1,
+    fun hMGU => not_contract_of_witnesses hI hAdm hfun (n2 hMGU),
+    not_contract_of_witnesses hI hAdm hfun n3⟩
+
+end Contract
 
 end ConstantSplitCensus
 
