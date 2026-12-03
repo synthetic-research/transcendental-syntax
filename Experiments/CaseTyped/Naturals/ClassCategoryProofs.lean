@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.Naturals.ClassCategory
 import Experiments.CaseTyped.Naturals.PMCutsProofs
+import Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs
 import Experiments.CaseTyped.ArrowQuotientUniversalProofs
 
 /-!
@@ -79,9 +80,16 @@ review of #555's item 6 (b) (6176968952).
     `B + C` is cut by each injection (`ClassCategory.exists_cut_injArrow`); β and uniqueness through
     these actual cuts, with #555's written-out copairing (`ArrowQuotientUniversal.copairOf_beta`,
     `ArrowQuotientUniversal.copairOf_eta`).
+- *After items 1 and 2, #558's no-retraction results in the bundle, with no `HMGU`*
+  (`ClassCategory.noRetraction_holds`, `ClassCategory.notRetract_holds`): #558's proofs, with the
+  class-level composite for `NatHom.comp hMGU`: a retraction would make the relational composite
+  the diagonal (`PMCuts.classCompositionNat`, `NatHom.rel_id`), which #558's relational step
+  refutes with no `HMGU` (`PMCuts.generatedEmbeddingNoRetractionRelations_holds`); through an
+  isomorphic object, by #558's `PMCuts.retraction_through_iso` in the bundle.
 
 **Source contract.** `CaseTyped.Naturals.ClassCategory`'s, whose statements these are the proofs
-of: the review of #555 (6176968952), item 6 (b); the reviews of #542 (6171532939, item 8 (iv)),
+of: the review of #555 (6176968952), item 6 (b); the review of #558 (c7391521504), item 4, for the
+no-retraction results; the reviews of #542 (6171532939, item 8 (iv)),
 #538 (6169801694, item 7) and #551 (6175459804, item 6); and the files and lines it cites.
 
 **What is not claimed.** What the specification does not claim: not the owner's hypothesis
@@ -133,10 +141,14 @@ S1.syntax, S1.wire, L.hMGU and S3.N); `ClassCategory.linearPairings_holds`,
 (G3.PM, given S0.* and S1.syntax). Support, proved: `ClassCategory.isValue_of_rel` (S0.pres);
 `ClassCategory.linearGuards_projArrow`, `ClassCategory.facingLinear_injArrow`,
 `ClassCategory.upChain_line_arrow`, `ClassCategory.upChain_line_equations` and
-`ClassCategory.hubChain_exists_execution` (S0.exec). The ten targets of
-`CaseTyped.Naturals.ClassCategory` are proved here. Supplied here: nothing.
+`ClassCategory.hubChain_exists_execution` (S0.exec). After the review of #558:
+`ClassCategory.noRetraction_holds` and `ClassCategory.notRetract_holds` (G3.PM, given S0.*, S1.wire
+and S3.N). The twelve targets of `CaseTyped.Naturals.ClassCategory` are proved here. Supplied here:
+nothing.
 
 **Imports.** `CaseTyped.Naturals.ClassCategory`, for the statements;
+`CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs`, for #558's no-retraction lemmas
+(`PMCuts.generatedEmbeddingNoRetractionRelations_holds`, `PMCuts.retraction_through_iso`);
 `CaseTyped.Naturals.PMCutsProofs`, for #558's theorems (`PMCuts.classExecutionsNat_holds`,
 `PMCuts.classComposition_holds`, `PMCuts.classCompositionNat_holds`,
 `PMCuts.linearCutExecutions_holds`, `PMCuts.exists_linearRep_nat` and the route's lemmas
@@ -1109,6 +1121,38 @@ theorem coproducts_holds : coproducts := by
     rw [e₁, e₂]
     exact (Quotient.sound (ArrowQuotientUniversal.copairOf_eta natOracle isValue_natValue hA h₀.2
       hE₁ hE₂ (copairOf_copairing (rootSite 0) E₁ E₂))).symm
+
+/-! ## After items 1 and 2: #558's no-retraction results in the bundle, with no `HMGU` -/
+
+/-- **`ClassCategory.noRetraction`, proved** (generated; ledger G3.PM, given S0.*, S1.wire and S3.N;
+the review of #558, c7391521504, item 4): a retraction `r` of `θ` in the bundle,
+`ClassCategory.comp hcl θ r = 1_τ`, makes the relational composite of `θ`'s relation then `r`'s
+the diagonal of the closed values of `τ` (#558's `PMCuts.classCompositionNat`, the class-level
+composite's relation; `NatHom.rel_id`, the identity's), which #558's
+`PMCuts.generatedEmbeddingNoRetractionRelations_holds` refutes, on relations, with no `HMGU`. The
+original's proof with the class-level composite for `NatHom.comp hMGU`. -/
+theorem noRetraction_holds : noRetraction := by
+  intro hcl hl τ hτ A θ ⟨r, hr⟩
+  have hr' : ClassCategory.comp hcl θ r = NatHom.id τ := hr
+  have hrel := (PMCuts.classCompositionNat_holds.2 hcl).1 τ (liftGenSort natSignature A) τ θ r
+  exact PMCuts.generatedEmbeddingNoRetractionRelations_holds τ hτ A θ r fun x z =>
+    (hrel x z).symm.trans
+      ((Iff.of_eq (congrArg (fun p => NatHom.rel p x z) hr')).trans (NatHom.rel_id τ x z))
+
+/-- **`ClassCategory.notRetract`, proved** (generated; ledger G3.PM, given S0.*, S1.wire and S3.N;
+the review of #558, c7391521504, item 4): `r ∘ s = 1_N` through a lift would be a retraction of `s`,
+against `ClassCategory.noRetraction_holds` at `N`, a base sort; through an object isomorphic to a
+lift, `(r ∘ θ) ∘ (θ' ∘ s) = 1_N` is one through the lift (#558's `PMCuts.retraction_through_iso`,
+in any category data, here the bundle). The original's proof, in the bundle. No `HMGU`. -/
+theorem notRetract_holds : notRetract := by
+  intro hcl hl
+  have h₁ : ∀ (x : CaseSort genSignature.Base)
+      (s : (categoryOf hcl hl).Hom sortNat (liftGenSort natSignature x))
+      (r : (categoryOf hcl hl).Hom (liftGenSort natSignature x) sortNat),
+      (categoryOf hcl hl).comp r s ≠ (categoryOf hcl hl).id sortNat :=
+    fun x s r hrs => noRetraction_holds hcl hl sortNat rfl x s ⟨r, hrs⟩
+  exact ⟨h₁, fun Y x θ ⟨θ', hθθ', _⟩ s r hrs =>
+    h₁ x _ _ (PMCuts.retraction_through_iso (categoryOf hcl hl) hθθ' hrs)⟩
 
 end ClassCategory
 

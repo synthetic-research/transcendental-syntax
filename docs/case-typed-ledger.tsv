@@ -3474,8 +3474,8 @@ CaseTyped.Naturals.ClassCategory.congruence	Experiments.CaseTyped.Naturals.Class
 CaseTyped.Naturals.ClassCategory.coproducts	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,S3.N	7238107856,6169801694,6171532939,6175459804,6176968952	proved
 CaseTyped.Naturals.ClassCategory.laws	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.wire,S3.N	7238107856,6169801694,6171532939,6175459804,6176968952	proved
 CaseTyped.Naturals.ClassCategory.linearPairings	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire	7238107856,6169801694,6171532939,6175459804,6176968952	proved
-CaseTyped.Naturals.ClassCategory.noRetraction	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.wire,S3.N	7238107856,6171532939,6173651145,6176968952	target
-CaseTyped.Naturals.ClassCategory.notRetract	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.wire,S3.N	7238107856,6171532939,6173651145,6176968952	target
+CaseTyped.Naturals.ClassCategory.noRetraction	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.wire,S3.N	7238107856,6171532939,6173651145,6176968952	proved
+CaseTyped.Naturals.ClassCategory.notRetract	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.wire,S3.N	7238107856,6171532939,6173651145,6176968952	proved
 CaseTyped.Naturals.ClassCategory.pairLaws	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,S3.N	7238107856,6169801694,6171532939,6175459804,6176968952	proved
 CaseTyped.Naturals.ClassCategory.pairingClasses	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,S3.N	7238107856,6169801694,6171532939,6175459804,6176968952	proved
 CaseTyped.Naturals.ClassCategory.productComparison	Experiments.CaseTyped.Naturals.ClassCategory	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7238107856,6169801694,6171532939,6175459804,6176968952	proved
@@ -3498,6 +3498,8 @@ CaseTyped.Naturals.ClassCategory.isValue_of_rel	Experiments.CaseTyped.Naturals.C
 CaseTyped.Naturals.ClassCategory.laws_holds	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	generated	G3.PM	S0.*,S1.wire,S3.N	7238107856,6169801694,6171532939,6175459804,6176968952	proved
 CaseTyped.Naturals.ClassCategory.linearGuards_projArrow	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	support	S0.exec	-	-	proved
 CaseTyped.Naturals.ClassCategory.linearPairings_holds	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire	7238107856,6169801694,6171532939,6175459804,6176968952	proved
+CaseTyped.Naturals.ClassCategory.noRetraction_holds	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	generated	G3.PM	S0.*,S1.wire,S3.N	7238107856,6171532939,6173651145,6176968952	proved
+CaseTyped.Naturals.ClassCategory.notRetract_holds	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	generated	G3.PM	S0.*,S1.wire,S3.N	7238107856,6171532939,6173651145,6176968952	proved
 CaseTyped.Naturals.ClassCategory.pairLaws_holds	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,S3.N	7238107856,6169801694,6171532939,6175459804,6176968952	proved
 CaseTyped.Naturals.ClassCategory.pairingClasses_holds	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,S3.N	7238107856,6169801694,6171532939,6175459804,6176968952	proved
 CaseTyped.Naturals.ClassCategory.pairingCut_exists_execution_linear	Experiments.CaseTyped.Naturals.ClassCategoryProofs	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire	7238107856,6169801694,6171532939,6175459804,6176968952	proved

@@ -22,7 +22,9 @@ is a hypothesis of a definition of an existing module. Every name is in the name
 `ClassCategory.linearPairings`, `ClassCategory.pairingClasses`, `ClassCategory.pairLaws`,
 `ClassCategory.products` and `ClassCategory.productComparison`, and item 3's two,
 `ClassCategory.terminalObject` and `ClassCategory.coproducts`, are now proved, each in full, in
-`CaseTyped.Naturals.ClassCategoryProofs`, each as `ClassCategory.X_holds`.
+`CaseTyped.Naturals.ClassCategoryProofs`, each as `ClassCategory.X_holds`; so are the two added
+after the review of #558, `ClassCategory.noRetraction` and `ClassCategory.notRetract`, which were
+committed before their proofs too.
 
 **What it defines.**
 - `ClassCategory.comp hcl`: #558's class-level composite at N, at a proof `hcl` of the interface
@@ -175,9 +177,9 @@ enters); `ClassCategory.comparison` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N
 every sort signature); `ClassCategory.pairingClasses`, `ClassCategory.pairLaws`,
 `ClassCategory.products`, `ClassCategory.terminalObject` and `ClassCategory.coproducts` (G3.PM,
 given S0.*, S1.syntax, S1.wire and S3.N); `ClassCategory.productComparison` (G3.PM, given S0.*,
-S1.syntax, S1.wire, L.hMGU and S3.N). Added after the review of #558, lean target until their
-proofs: `ClassCategory.noRetraction` and `ClassCategory.notRetract` (G3.PM, given S0.*, S1.wire and
-S3.N: no L.hMGU). Supplied here: nothing.
+S1.syntax, S1.wire, L.hMGU and S3.N). Added after the review of #558, lean proved:
+`ClassCategory.noRetraction` and `ClassCategory.notRetract` (G3.PM, given S0.*, S1.wire and S3.N:
+no L.hMGU). Supplied here: nothing.
 
 **Imports.** `CaseTyped.Naturals.PMCutsTargets`, for #558's interface and composite
 (`PMCuts.ClassExecutionsAt`, `PMCuts.classComp`, `PMCuts.LinearGuards`), and through it the
@@ -443,7 +445,8 @@ restated in `ClassCategory.categoryOf`, whose composition takes none. The origin
 -/
 
 /-- **The statement: no arrow from a sort with a base sort into a lifted generated type has a
-retraction, in the category on the classes at N, with no `HMGU`** (target; ledger G3.PM, given
+retraction, in the category on the classes at N, with no `HMGU`** (target, proved in
+`CaseTyped.Naturals.ClassCategoryProofs`: `ClassCategory.noRetraction_holds`; ledger G3.PM, given
 S0.*, S1.wire and S3.N; the review of #558, c7391521504, item 4; the review of #547, 6173651145,
 item 2): #558's `PMCuts.generatedEmbeddingNoRetraction`, restated in the bundle: at every proof of
 the class-level interface at N and of its equations, for every sort `τ` of N's signature in which a
@@ -459,8 +462,10 @@ def noRetraction : Prop :=
         (categoryOf hcl hl).comp r θ = (categoryOf hcl hl).id τ
 
 /-- **The statement: `N` is a retract of no lifted generated type, and of no object isomorphic to
-one, in the category on the classes at N, with no `HMGU`** (target; ledger G3.PM, given S0.*,
-S1.wire and S3.N; the review of #558, c7391521504, item 4; the review of #547, 6173651145, item 2):
+one, in the category on the classes at N, with no `HMGU`** (target, proved in
+`CaseTyped.Naturals.ClassCategoryProofs`: `ClassCategory.notRetract_holds`; ledger G3.PM, given
+S0.*, S1.wire and S3.N; the review of #558, c7391521504, item 4; the review of #547, 6173651145,
+item 2):
 #558's `PMCuts.generatedEmbeddingNotRetract`, restated in the bundle, at every proof of the
 class-level interface at N and of its equations:
 1. *the image*: for every generated type `x`, no arrows `s : N → liftGenSort natSignature x` and
