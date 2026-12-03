@@ -5500,7 +5500,7 @@ CaseTyped.ArrowQuotientUniversal.copairRep	Experiments.CaseTyped.ArrowQuotientUn
 CaseTyped.ArrowQuotientUniversal.copairings	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.coproducts	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.fst	Experiments.CaseTyped.ArrowQuotientUniversal	base	support	G1.comp	-	7230026267,7238107856,6175459804,6173764333	target
-CaseTyped.ArrowQuotientUniversal.generated	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	target
+CaseTyped.ArrowQuotientUniversal.generated	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.injections	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.inl	Experiments.CaseTyped.ArrowQuotientUniversal	base	support	G1.comp	-	7230026267,7238107856,6175459804,6173764333	target
 CaseTyped.ArrowQuotientUniversal.inr	Experiments.CaseTyped.ArrowQuotientUniversal	base	support	G1.comp	-	7230026267,7238107856,6175459804,6173764333	target
@@ -5508,7 +5508,7 @@ CaseTyped.ArrowQuotientUniversal.jointRefinements	Experiments.CaseTyped.ArrowQuo
 CaseTyped.ArrowQuotientUniversal.pair	Experiments.CaseTyped.ArrowQuotientUniversal	base	support	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	target
 CaseTyped.ArrowQuotientUniversal.pairLaws	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.pairings	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	proved
-CaseTyped.ArrowQuotientUniversal.preservation	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G3.PM	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	target
+CaseTyped.ArrowQuotientUniversal.preservation	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G3.PM	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.products	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.projections	Experiments.CaseTyped.ArrowQuotientUniversal	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.snd	Experiments.CaseTyped.ArrowQuotientUniversal	base	support	G1.comp	-	7230026267,7238107856,6175459804,6173764333	target
@@ -5587,6 +5587,9 @@ CaseTyped.ArrowQuotientUniversal.side	Experiments.CaseTyped.ArrowQuotientUnivers
 CaseTyped.ArrowQuotientUniversal.terminalArrow_holds	Experiments.CaseTyped.ArrowQuotientUniversalProofs	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.terminalObject_holds	Experiments.CaseTyped.ArrowQuotientUniversalProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.terminalUnique_holds	Experiments.CaseTyped.ArrowQuotientUniversalProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.caseArrowCategory_universal	Experiments.CaseTyped.ArrowQuotientUniversalInstances	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.generated_holds	Experiments.CaseTyped.ArrowQuotientUniversalInstances	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.preservation_holds	Experiments.CaseTyped.ArrowQuotientUniversalInstances	base	generated	G3.PM	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.CombProduct	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
 CaseTyped.CombProduct.HasReservedLeaf	Experiments.CaseTyped.NegativeGuards	base	support	S0.pres	-	7342327667,7341973333	target
 CaseTyped.CombProduct.comb	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
