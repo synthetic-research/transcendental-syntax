@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.SelectorProofs
 import Experiments.CaseTyped.CentralRestriction
+import Experiments.CaseTyped.CentralStrictMaps
 import Experiments.CaseTyped.CentralLawCalibration
 
 /-!
@@ -807,47 +808,6 @@ the literal zeros kept. This regression, stated and proved here, is the reason: 
 are not validated, a map that commutes with every table at every well-typed argument, and keeps
 the ranges, the typing tests and the identities, need not send a record that satisfies the
 target's laws to one that satisfies the source's. -/
-
-/-- **A map of tables that is strict at every well-typed argument** (calibration; ledger
-L.encoding; #58 record 7342327667, H8-15c, l. 31: "Aσ strictly respects compositions, endpoints,
-identities and 2-actions"; the review of #540, item 8 (b), "the actual strict base-map
-conditions"): `σ` keeps the ranges; it keeps the typing tests and commutes with the composite of
-arrows, of 1-cells and of 2-cells at every composable pair, with the horizontal composite, with
-the source and the target of every arrow and of every 2-cell, and with the action on points, on
-arrows and by components wherever the action is read; and it sends identities to identities. The
-strict-map conditions at their natural domains, each a decidable statement about table entries.
-*They do not give restriction at tables that are not validated* (`fixtureUnvalidated`); for
-validated tables they should give `TableMap.Respects` [hand; not proved, the validated interface
-being a later task]. The two moduli are not asked to be equal here, as `TableMap.Respects` asks;
-the regression's are equal. -/
-def TableMap.CommutesOnTyped (σ : TableMap) (Δ Γ : Tables) : Prop :=
-  (∀ u, u < Δ.cells1 → σ.one u < Γ.cells1) ∧ (∀ θ, θ < Δ.cells2 → σ.two θ < Γ.cells2) ∧
-  (∀ p, p < Δ.points → σ.point p < Γ.points) ∧ (∀ h, h < Δ.arrows → σ.arrow h < Γ.arrows) ∧
-  (∀ k, k < Δ.arrows → ∀ h, h < Δ.arrows → Δ.composable k h = true →
-    Γ.composable (σ.arrow k) (σ.arrow h) = true ∧
-      σ.arrow (Δ.comp k h) = Γ.comp (σ.arrow k) (σ.arrow h)) ∧
-  (∀ w, w < Δ.cells1 → ∀ u, u < Δ.cells1 → Δ.composable1 w u = true →
-    Γ.composable1 (σ.one w) (σ.one u) = true ∧
-      σ.one (Δ.comp1 w u) = Γ.comp1 (σ.one w) (σ.one u)) ∧
-  (∀ η, η < Δ.cells2 → ∀ θ, θ < Δ.cells2 → Δ.composable2 η θ = true →
-    Γ.composable2 (σ.two η) (σ.two θ) = true ∧
-      σ.two (Δ.vcomp η θ) = Γ.vcomp (σ.two η) (σ.two θ)) ∧
-  (∀ η, η < Δ.cells2 → ∀ θ, θ < Δ.cells2 → Δ.composable1 (Δ.src2 η) (Δ.src2 θ) = true →
-    σ.two (Δ.hcomp η θ) = Γ.hcomp (σ.two η) (σ.two θ)) ∧
-  (∀ h, h < Δ.arrows →
-    σ.point (Δ.src h) = Γ.src (σ.arrow h) ∧ σ.point (Δ.tgt h) = Γ.tgt (σ.arrow h) ∧
-      (Δ.isIdent h = true → Γ.isIdent (σ.arrow h) = true)) ∧
-  (∀ u, u < Δ.cells1 → Δ.isIdent1 u = true → Γ.isIdent1 (σ.one u) = true) ∧
-  (∀ θ, θ < Δ.cells2 →
-    σ.one (Δ.src2 θ) = Γ.src2 (σ.two θ) ∧ σ.one (Δ.tgt2 θ) = Γ.tgt2 (σ.two θ) ∧
-      (Δ.isIdent2 θ = true → Γ.isIdent2 (σ.two θ) = true)) ∧
-  (∀ u, u < Δ.cells1 → ∀ p, p < Δ.points → Δ.pointOver u p = true →
-    Γ.pointOver (σ.one u) (σ.point p) = true ∧
-      σ.point (Δ.actObj u p) = Γ.actObj (σ.one u) (σ.point p)) ∧
-  (∀ u, u < Δ.cells1 → ∀ h, h < Δ.arrows → Δ.arrowOver u h = true →
-    σ.arrow (Δ.actArr u h) = Γ.actArr (σ.one u) (σ.arrow h)) ∧
-  ∀ θ, θ < Δ.cells2 → ∀ p, p < Δ.points → Δ.pointOver (Δ.src2 θ) p = true →
-    σ.arrow (Δ.actCell θ p) = Γ.actCell (σ.two θ) (σ.point p)
 
 /-- **Tables that are not validated** (calibration; ledger L.encoding; the review of #540, item
 3, "can silently erase a malformed composition/action lookup"): one 1-cell and its identity

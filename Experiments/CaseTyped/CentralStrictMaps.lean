@@ -368,6 +368,26 @@ def objectMap (σ : TableMap) (Δ Γ : Tables) (x : Nat) : Nat := Γ.src1 (σ.on
 
 end CentralStrictMaps
 
+/-! ## #543's name for `Commutes` -/
+
+namespace CentralRestriction
+
+open CentralLaws
+
+/-- **A map of tables that is strict at every well-typed argument** (supplied; ledger L.encoding;
+#58 record 7342327667, H8-15c, l. 31: "Aσ strictly respects compositions, endpoints, identities
+and 2-actions"; the review of #543, review 6172297401, item 8: "Move CommutesOnTyped to the
+validated interface when that exists"; the review of #549, review 6174340533, item 8:
+"CommutesOnTyped wrapper"): #543's name for `CentralStrictMaps.Commutes`, defined as it, with its
+name and type unchanged. #543 stated it in its calibration, `CaseTyped.SelectorCalibration`,
+clause by clause, for its regression `CentralRestriction.fixtureUnvalidated`; `Commutes` wrote the
+same fourteen clauses in the same order, and is now its one definition. Moduli are not compared:
+that is `CentralStrictMaps.Strict`. -/
+def TableMap.CommutesOnTyped (σ : TableMap) (Δ Γ : Tables) : Prop :=
+  CentralStrictMaps.Commutes σ Δ Γ
+
+end CentralRestriction
+
 /-! ## The statements
 
 Each is a `Prop`, stated here before any proof; `CaseTyped.CentralStrictMapProofs` proves them,

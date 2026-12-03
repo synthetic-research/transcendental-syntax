@@ -7180,7 +7180,6 @@ CaseTyped.CentralRestriction.verticalLaw_iff	Experiments.CaseTyped.CentralRestri
 CaseTyped.centralRestriction_admitted_holds	Experiments.CaseTyped.CentralRestrictionProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667,6164795280,6166690965,6170157907	proved
 CaseTyped.centralRestriction_identity_comp_holds	Experiments.CaseTyped.CentralRestrictionProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667,6164795280,6166690965,6170157907	proved
 CaseTyped.centralRestriction_laws_holds	Experiments.CaseTyped.CentralRestrictionProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667,6164795280,6166690965,6170157907	proved
-CaseTyped.CentralRestriction.TableMap.CommutesOnTyped	Experiments.CaseTyped.SelectorCalibration	base	calibration	L.encoding	-	7342327667	target
 CaseTyped.CentralRestriction.collapseMap	Experiments.CaseTyped.SelectorCalibration	base	calibration	L.encoding	-	7342327667	target
 CaseTyped.CentralRestriction.fixtureNotConverse_holds	Experiments.CaseTyped.SelectorCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874,7343109274,6164795280	proved
 CaseTyped.CentralRestriction.fixtureOneUnit_admitted_values	Experiments.CaseTyped.SelectorCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874	proved
@@ -7227,6 +7226,7 @@ CaseTyped.Selectors.fixtureOne_scopes	Experiments.CaseTyped.SelectorCalibration	
 CaseTyped.Selectors.fixtureOne_wellScoped	Experiments.CaseTyped.SelectorCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.Selectors.fixtureRegressions_holds	Experiments.CaseTyped.SelectorCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874,7343109274,6164795280,6166690965	proved
 CaseTyped.Selectors.lt_two	Experiments.CaseTyped.SelectorCalibration	base	calibration	L.encoding	-	7342327667	proved
+CaseTyped.CentralRestriction.TableMap.CommutesOnTyped	Experiments.CaseTyped.CentralStrictMaps	base	supplied	L.encoding	-	7342327667	target
 CaseTyped.CentralStrictMaps.Commutes	Experiments.CaseTyped.CentralStrictMaps	base	supplied	L.encoding	-	7342327667,6172297401,6172458328	target
 CaseTyped.CentralStrictMaps.Strict	Experiments.CaseTyped.CentralStrictMaps	base	supplied	L.encoding	-	7342327667,6172297401,6172458328	target
 CaseTyped.CentralStrictMaps.commutes	Experiments.CaseTyped.CentralStrictMaps	base	supplied	L.encoding	-	7342327667,6172297401,6172458328	target
