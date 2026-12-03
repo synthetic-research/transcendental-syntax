@@ -211,6 +211,7 @@ import Experiments.CaseTyped.BoundaryTestCensusCalibration
 import Experiments.CaseTyped.ContextualSufficiency
 import Experiments.CaseTyped.ContextualSufficiencyProofs
 import Experiments.CaseTyped.ContextualSufficiencyCalibration
+import Experiments.CaseTyped.ContextualSufficiencyKernels
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
