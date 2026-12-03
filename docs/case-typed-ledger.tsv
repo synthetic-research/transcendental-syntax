@@ -3408,6 +3408,11 @@ CaseTyped.Naturals.arrowQuotientUniversal_preservationNat	Experiments.CaseTyped.
 CaseTyped.Naturals.arrowQuotientUniversal_productsNat	Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.Naturals.arrowQuotientUniversal_terminalNat	Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances	naturals	generated	G3.PM	S0.*,S1.syntax,S3.N	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.Naturals.arrowQuotientDistributive_distributiveNat	Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances	naturals	generated	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6176968952	proved
+CaseTyped.Naturals.arrowQuotientDistributive_etaNat	Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	naturals	calibration	G3.PM	-	7238107856,7238822093,6176968952	proved
+CaseTyped.Naturals.arrowQuotientDistributive_etaNat_equivC	Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093,6176968952	proved
+CaseTyped.Naturals.arrowQuotientDistributive_fixtureEtaSuccPair	Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	naturals	calibration	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6176968952	proved
+CaseTyped.Naturals.arrowQuotientDistributive_fixtureSuccPair	Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	naturals	calibration	G3.PM	S0.*,S1.syntax,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6176968952	proved
+CaseTyped.Naturals.arrowQuotientDistributive_succArrow	Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093,6176968952	proved
 CaseTyped.ClosedRows	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	7327471280	target
 CaseTyped.ClosedRows.plainArrowShape	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	-	proved
 CaseTyped.IsSelectedExecution	Experiments.CaseTyped.CutDischarge	base	supplied	S0.exec	-	7327471280,7327009857	target

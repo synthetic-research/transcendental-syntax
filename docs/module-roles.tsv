@@ -568,6 +568,7 @@ Experiments.CaseTyped.Naturals.GeneratedEmbeddingImage	X
 Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration	X
 Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances	X
 Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances	X
+Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
