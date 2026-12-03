@@ -51,6 +51,17 @@ reconstruction in the main library. This module proves the targets of
   root relocations, a `CompositeExecution 1` of every two representatives with a linear side at
   each facing pair, in particular of every first representative with every second one whose
   guards are linear (`PMCuts.facingLinear_of_linearGuards`).
+- *Existence on classes, apart* (`PMCuts.classComposition_holds`, over every sort signature): the
+  owner's hypothesis gives the class-level one; the class-level composite is the class of what it
+  chose (`PMCuts.classComp_spec`), so of every actual cut, by congruence; it is the owner's
+  composite when both hypotheses hold (`ArrowQuotientHom.comp_ofRep`); and its relation is the
+  relational composite, by Lemma A.
+- *At N, with no `HMGU`* (`PMCuts.classExecutionsNat_holds`, `PMCuts.classCompositionNat_holds`):
+  every class has a representative with linear guards, the split of a linear presentation of its
+  relation, one class with the original by Result S (`PMCuts.exists_linearRep_nat`); so every
+  first representative cuts it, and the class-level interface holds; its composite's relation is
+  the relational composite, and under `HMGU` it is `NatHom.comp hMGU`, the composition of
+  `natCaseArrowCategory hMGU`.
 
 **Source contract.** `CaseTyped.Naturals.PMCutsTargets`', whose statements these are the proofs
 of: the review of #542 (6171532939), item 8 (iv); the review of #538 (6169801694), item 7; the
@@ -80,13 +91,20 @@ or univalence, and no closure of C3 or B1.5.
 principal solutions themselves are given, not chosen. `PMCuts.cut_exists_execution` and
 `PMCuts.linearCutExecutions_holds` mention executions (`LocalisedStellar.freezeRay`), and #536's
 constructor chooses a diagram for each index and, of the principal solutions proved to exist, one
-for each diagram.
+for each diagram. The class-level declarations use it too: `PMCuts.classComp_spec` and
+`PMCuts.classComposition_holds` through `PMCuts.classComp`'s `Classical.choose` and the
+executions; `PMCuts.exists_linearRep_nat`, `PMCuts.classExecutionsNat_holds` and
+`PMCuts.classCompositionNat_holds` also through Lemma L, IC6 and Result S at N.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `PMCuts.cellOutputsGuards_holds`,
 `PMCuts.wireEquations_holds`, `PMCuts.diagramClasses_holds`,
-`PMCuts.principalFactorisation_holds`, `PMCuts.cut_exists_execution` and
-`PMCuts.linearCutExecutions_holds` (G3.PM, given S0.* and S1.wire);
-`PMCuts.apartScopedVariables_holds` (G3.PM, given S0.*). Support, proved:
+`PMCuts.principalFactorisation_holds`, `PMCuts.cut_exists_execution`,
+`PMCuts.linearCutExecutions_holds` and `PMCuts.classComposition_holds` (G3.PM, given S0.* and
+S1.wire); `PMCuts.apartScopedVariables_holds` (G3.PM, given S0.*); `PMCuts.exists_linearRep_nat`
+(G3.PM, given S0.* and S3.N); `PMCuts.classExecutionsNat_holds` (G3.PM, given S0.*, S1.wire and
+S3.N); `PMCuts.classCompositionNat_holds` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N). The nine
+targets of `CaseTyped.Naturals.PMCutsTargets` are proved here. Support, proved:
+`PMCuts.classComp_spec` (G1.comp, given S0.* and S1.wire);
 `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`, `PMCuts.subst_inScope`,
 `PMCuts.reified_iff_solves`, `PMCuts.pairChoice`, `PMCuts.vertex_eq_pairChoice`,
 `PMCuts.principalFamily_of_unscoped` and `PMCuts.facingLinear_of_linearGuards` (S0.exec);
@@ -625,6 +643,121 @@ theorem linearCutExecutions_holds : linearCutExecutions := by
     exact ⟨E, _, _, compositeRelocations_root, hE⟩
   exact ⟨fun _ _ _ _ _ _ _ _ _ _ hcut hlin => cut_exists_execution hcut hlin, h2,
     fun S A B C f g hlin => h2 S A B C f g (facingLinear_of_linearGuards hlin)⟩
+
+/-! ## Existence on classes, and its compatibility with the owner's -/
+
+/-- **What the class-level composite chose** (support; ledger G1.comp, given S0.* and S1.wire):
+representatives `f` of `p` and `g` of `q`, and an execution `E` of their wired cut, a
+representative by Lemma A, whose class `PMCuts.classComp` is, by definition. Equalities of
+`≃_c`-classes. -/
+theorem classComp_spec {S : SortSignature} (hcl : ClassExecutionsAt S)
+    (hA : arrowQuotientLemmaAAt S) {A B C : CaseSort S.Base} (p : ArrowQuotientHom A B)
+    (q : ArrowQuotientHom B C) :
+    ∃ (f : ArrowQuotientRep A B) (g : ArrowQuotientRep B C) (E : ArrowQuotientRep A C),
+      ArrowQuotientHom.ofRep f = p ∧ ArrowQuotientHom.ofRep g = q ∧
+        CompositeExecution 1 f.1 g.1 E.1 ∧ classComp hcl hA p q = ArrowQuotientHom.ofRep E :=
+  have h := hcl A B C p q
+  ⟨Classical.choose h, Classical.choose (Classical.choose_spec h),
+    ⟨Classical.choose (Classical.choose_spec (Classical.choose_spec h)),
+      (hA A B C _ _ _ (Classical.choose_spec (Classical.choose_spec
+        (Classical.choose_spec h))).2.2).1⟩,
+    (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec h))).1,
+    (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec h))).2.1,
+    (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec h))).2.2, rfl⟩
+
+/-- **`PMCuts.classComposition`, proved** (generated; ledger G3.PM, given S0.* and S1.wire; the
+review of #542, 6171532939, item 8 (iv): "prove compatibility when both hold"), over every sort
+signature:
+1. the owner's hypothesis at a class's representatives (`ArrowQuotientHom.exists_rep`);
+2. the class-level composite is the class of an execution of representatives of the two classes
+   (`PMCuts.classComp_spec`), so of every execution of every representatives, by congruence;
+3. the owner's composite is the class of every actual cut (`ArrowQuotientHom.comp_ofRep`), so of
+   the class-level composite's;
+4. the class-level composite's relation is its execution's, the relational composite by Lemma A.
+Equalities of `≃_c`-classes, and of relations between closed terms in clause 4. No `HMGU`. -/
+theorem classComposition_holds : classComposition := by
+  intro S
+  refine ⟨fun hex A B C p q => ?_, fun hcl hA hc A B C f g E hE => ?_,
+    fun hex hcl hA hc A B C p q => ?_, fun hs hcl hA A B C p q x z => ?_⟩
+  · obtain ⟨f, rfl⟩ := ArrowQuotientHom.exists_rep p
+    obtain ⟨g, rfl⟩ := ArrowQuotientHom.exists_rep q
+    obtain ⟨E, hE⟩ := hex A B C f g
+    exact ⟨f, g, E, rfl, rfl, hE⟩
+  · obtain ⟨f', g', E', hf', hg', hE', heq⟩ :=
+      classComp_spec hcl hA (ArrowQuotientHom.ofRep f) (ArrowQuotientHom.ofRep g)
+    rw [heq]
+    exact ArrowQuotientHom.ofRep_eq_ofRep_iff.mpr (hc A B C f' f g' g
+      (ArrowQuotientHom.ofRep_eq_ofRep_iff.mp hf') (ArrowQuotientHom.ofRep_eq_ofRep_iff.mp hg')
+      E'.1 E.1 hE' hE)
+  · obtain ⟨f, g, E, rfl, rfl, hE, heq⟩ := classComp_spec hcl hA p q
+    rw [heq]
+    exact ArrowQuotientHom.comp_ofRep hex hA hc f g hE
+  · obtain ⟨f, g, E, rfl, rfl, hE, heq⟩ := classComp_spec hcl hA p q
+    rw [heq]
+    exact (hA A B C f g E.1 hE).2 x z
+
+/-! ## At N, with no `HMGU` -/
+
+/-- **Every class at N has a representative with linear guards** (generated; ledger G3.PM, given
+S0.* and S3.N; IK report §1.5, l. 297: "every arrow is ≃_c to a presentation with linear, N-sorted
+guards"): a representative's relation is a function of PM (`isPMFunction_of_caseArrow`, by Lemma
+L), whose linear presentation splits into a case-defined arrow with that relation
+(`caseArrow_cellSplit`, `arrowRel_cellSplit_iff`), with linear guards
+(`PMCuts.linearGuards_cellSplit`); one relation, so one class, by Result S at N
+(`arrowQuotientSeparation_at`, D1-b). An equality of `≃_c`-classes; no `HMGU`, and no
+execution. -/
+theorem exists_linearRep_nat (A B : CaseSort natSignature.Base) (p : ArrowQuotientHom A B) :
+    ∃ f : ArrowQuotientRep A B, ArrowQuotientHom.ofRep f = p ∧ LinearGuards f.1 := by
+  obtain ⟨f₀, rfl⟩ := ArrowQuotientHom.exists_rep p
+  obtain ⟨cells, hcells, hdis, hex, hrel⟩ :=
+    isPMFunction_of_caseArrow (κ := arrowQuotientTyping A B) (a := 0) (b := 1) rfl rfl f₀.2
+  have hc' : ∀ c ∈ cells, InT natSignature c.1 A c.2.1 ∧ InT natSignature c.1 B c.2.2 ∧
+      ∀ x, c.2.2.HasVar x → c.2.1.HasVar x :=
+    fun c hc => ⟨(hcells c hc).1, (hcells c hc).2.2.1, (hcells c hc).2.2.2⟩
+  refine ⟨⟨cellSplit cells, caseArrow_cellSplit isValue_natValue rfl rfl hc' hdis hex⟩,
+    ArrowQuotientHom.ofRep_eq_ofRep_iff.mpr ((arrowQuotientSeparation_at natOracle A B _ f₀).mpr
+      fun x y => (arrowRel_cellSplit_iff isValue_natValue rfl rfl hc').trans (hrel x y).symm),
+    linearGuards_cellSplit fun c hc => (hcells c hc).2.1⟩
+
+/-- **`PMCuts.classExecutionsNat`, proved** (generated; ledger G3.PM, given S0.*, S1.wire and S3.N;
+the review of #542, 6171532939, item 8 (iv): "a new existence hypothesis on CLASSES"):
+1. `PMCuts.exists_linearRep_nat`;
+2. a representative with linear guards of the second class has an execution of its wired cut
+   with every first representative (`PMCuts.linearCutExecutions_holds`, clause 3);
+3. so every two classes have representatives with an execution, a representative of the first
+   class being taken (`ArrowQuotientHom.exists_rep`).
+Existence on classes, and in clause 2 for every first representative. No `HMGU`. -/
+theorem classExecutionsNat_holds : classExecutionsNat := by
+  have h2 : ∀ (A B C : CaseSort natSignature.Base) (f : ArrowQuotientRep A B)
+      (q : ArrowQuotientHom B C), ∃ (g : ArrowQuotientRep B C) (E : RawConstellation signature),
+        ArrowQuotientHom.ofRep g = q ∧ LinearGuards g.1 ∧ CompositeExecution 1 f.1 g.1 E := by
+    intro A B C f q
+    obtain ⟨g, hg, hlin⟩ := exists_linearRep_nat B C q
+    obtain ⟨E, hE⟩ := linearCutExecutions_holds.2.2 natSignature A B C f g hlin
+    exact ⟨g, E, hg, hlin, hE⟩
+  refine ⟨exists_linearRep_nat, h2, fun A B C p q => ?_⟩
+  obtain ⟨f, rfl⟩ := ArrowQuotientHom.exists_rep p
+  obtain ⟨g, E, hg, -, hE⟩ := h2 A B C f q
+  exact ⟨f, g, E, rfl, hg, hE⟩
+
+/-- **`PMCuts.classCompositionNat`, proved** (generated; ledger G3.PM, given S0.*, S1.wire, L.hMGU
+and S3.N; the review of #542, 6171532939, item 8 (iv): "prove compatibility when both hold"):
+1. `PMCuts.classExecutionsNat_holds`, clause 3;
+2. `PMCuts.classComposition_holds`, clause 4, at Result S at N, `NatHom.rel` being the owner's
+   relation of a class at it, by definition;
+3. `PMCuts.classComposition_holds`, clause 3, at the existence that `HMGU` gives
+   (`arrowQuotientExecutions_at`) and at Lemma A and congruence at N, `NatHom.comp hMGU` being
+   the owner's composition at them, by definition.
+`HMGU` enters clause 3 only, as the hypothesis of the composition compared with. -/
+theorem classCompositionNat_holds : classCompositionNat :=
+  ⟨classExecutionsNat_holds.2.2, fun hcl =>
+    ⟨fun A B C p q x z => (classComposition_holds natSignature).2.2.2
+        (arrowQuotientSeparation_at natOracle) hcl
+        (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue) A B C p q x z,
+      fun hMGU A B C p q => (classComposition_holds natSignature).2.2.1
+        (arrowQuotientExecutions_at hMGU) hcl
+        (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue)
+        (arrowQuotientCongr_at natOracle SortCode.nat isValue_natValue) A B C p q⟩⟩
 
 end PMCuts
 

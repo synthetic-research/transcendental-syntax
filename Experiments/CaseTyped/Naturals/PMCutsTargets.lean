@@ -16,8 +16,8 @@ prove compatibility when both hold; don't weaken the all-witness operational law
 direct PM closure solves existence". Statement first: this module holds the definitions and every
 target as a `def … : Prop`, **with no proof but those a definition needs**, and nothing here is a
 hypothesis of a definition of an existing module. The statements were committed before any proof;
-their proofs are in `CaseTyped.Naturals.PMCutsProofs`, each as `PMCuts.X_holds`, in the route's
-order: the ledger says which are proved. Every name is in the namespace `PMCuts`.
+the nine targets are now proved, each in full, in `CaseTyped.Naturals.PMCutsProofs`, each as
+`PMCuts.X_holds`, in the route's order. Every name is in the namespace `PMCuts`.
 
 **The route, in the review of #538's order** (6169801694, item 7: "linear PM cell outputs/guards,
 apart scoped variables, wire equations and pads, all correct saturated diagram classes,
@@ -164,8 +164,8 @@ or `NatHom.comp` through Result S and the chosen composite.
 
 **Ledger** (plan §4). Scope: naturals. Support: `PMCuts.LinearGuards`, `PMCuts.FacingLinear`,
 `PMCuts.CutOf`, `PMCuts.inScope` and `PMCuts.PassesThrough` (S0.exec); `PMCuts.ClassExecutionsAt`
-and `PMCuts.classComp` (G1.comp, given S0.* and S1.wire). Targets (kind generated, lean target
-until proved in `CaseTyped.Naturals.PMCutsProofs`): `PMCuts.cellOutputsGuards`,
+and `PMCuts.classComp` (G1.comp, given S0.* and S1.wire). Targets (kind generated, lean proved:
+each is proved in `CaseTyped.Naturals.PMCutsProofs`): `PMCuts.cellOutputsGuards`,
 `PMCuts.wireEquations`, `PMCuts.diagramClasses`, `PMCuts.principalFactorisation` and
 `PMCuts.linearCutExecutions` (G3.PM, given S0.* and S1.wire: a cut enters);
 `PMCuts.apartScopedVariables` (G3.PM, given S0.*); `PMCuts.classComposition` (G3.PM, given S0.*
