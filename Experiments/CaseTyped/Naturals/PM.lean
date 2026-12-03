@@ -26,6 +26,12 @@ adequacy"): IK's K2, the target `pmAdequacy`, its three clauses.
 - *The target* (`pmAdequacy_holds`): `pmAdequacy`.
 - *A function of PM out of `N` has A2's shape* (`isUnaryNormalForm_of_isPMFunction`), by
   `PM ⊆ image` and A2.
+- *The linearisation, apart from the arrow* (P3's fourth proof wave; the review of #525,
+  6164060826, item 6): a list of cells whose guards repeat only variables of finite sorts has a
+  linear refinement, over any sort signature (`exists_linear_presentation`), so, its guards being
+  exhaustive, the relation of a function of PM (`isPMFunction_of_cells`). The image clause is this
+  step at the arrow's cells, with Lemma L. Being a function of PM is a property of the relation
+  (`IsPMFunction.congr`).
 
 Its support, over any sort signature: instances of non-unifiable terms do not unify
 (`not_unifiable_subst`); the relation of two lists of cells (`cellRel_append`); refining each item
@@ -47,11 +53,13 @@ objects: V_{A+B} and V_{A×B} determine their factors, since every type is inhab
 reports/VIK-final-report.md).
 
 **What is not claimed.**
-- *An isomorphism or equivalence of categories.* No category at N is bundled, PM is no category
-  here (it is a predicate on relations, `IsPMFunction`), and no functor is constructed. The three
+- *An isomorphism or equivalence of categories.* No category is bundled here, PM is no category
+  (it is a predicate on relations, `IsPMFunction`), and no functor is constructed. The three
   clauses are K2's image and objects; with `separationNat` (faithful) and `compositionLemmaANat`
   (composition computes relational composition), both proved, they are the content of IK's
-  `M_c^N ≅ PM`, which is not stated as one theorem.
+  `M_c^N ≅ PM`. The category `M_c^N` is bundled, under `HMGU`, in `CaseTyped.Naturals.Category`,
+  where these clauses are its comparison with PM (`natArrowCategoryComparison`); an isomorphism of
+  categories is not stated as one theorem.
 - *That every function `V_A → V_B` is realised*: only the functions of PM, from their finite
   presentations. The split of a presentation is no table over the values of `N`: its guards are
   the presentation's patterns. Parity is no function of PM (`parityNoMember`).
@@ -71,17 +79,20 @@ reports/VIK-final-report.md).
 - *The general statements stay here* (candidates to move beside `CaseTyped.Exactness`'
   `exists_lpats_at`).
 
-**Choice.** `exists_values_nodup`, `exists_linear_cells`, `isPMFunction_of_caseArrow`,
-`exists_caseArrow_of_isPMFunction` and `pmAdequacy_holds` use `Classical.choice`: the first two by
-excluded middle on values, the image clause through them, Lemma L (the base's Ramsey step) and
-IC6, and the realisation clause through IC6; `isUnaryNormalForm_of_isPMFunction` uses it through
-the realisation clause and A2. Injectivity on objects, `not_unifiable_subst`,
-`cellRel_append`, `exists_refinement`, `subst_subst_closed` and `nodup_or_two_le_count` use none.
+**Choice.** `exists_values_nodup`, `exists_linear_cells`, `exists_linear_presentation`,
+`isPMFunction_of_cells`, `isPMFunction_of_caseArrow`, `exists_caseArrow_of_isPMFunction` and
+`pmAdequacy_holds` use `Classical.choice`: the first two by excluded middle on values, the next
+two through them, the image clause through them, Lemma L (the base's Ramsey step) and IC6, and
+the realisation clause through IC6; `isUnaryNormalForm_of_isPMFunction` uses it through the
+realisation clause and A2. Injectivity on objects, `not_unifiable_subst`, `cellRel_append`,
+`exists_refinement`, `subst_subst_closed`, `nodup_or_two_le_count` and `IsPMFunction.congr` use
+none.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `sort_eq_of_values_eq`,
 `isPMFunction_of_caseArrow`, `exists_caseArrow_of_isPMFunction`,
-`isUnaryNormalForm_of_isPMFunction` and `pmAdequacy_holds` (G3.PM, given S0.* and S3.N), and
-`exists_linear_cells` (G3.PM, given S0.*). Support, proved:
+`isUnaryNormalForm_of_isPMFunction`, `isPMFunction_of_cells` and `pmAdequacy_holds` (G3.PM, given
+S0.* and S3.N), and `exists_linear_cells` and `exists_linear_presentation` (G3.PM, given S0.*).
+Support, proved: `IsPMFunction.congr` (G3.PM),
 `not_unifiable_subst` (S0.H3c), `cellRel_append` and `exists_refinement` (S0.sequent),
 `exists_values_nodup` (S0.pres), `subst_subst_closed` (S0.sorts) and `nodup_or_two_le_count` (no
 ledger item). The kinds of types and of head symbols (`sortKind`, `symbolKind`, `isValue_head`,
@@ -413,6 +424,40 @@ theorem exists_linear_cells {A B : CaseSort S.Base} {Γ : SortCtx S} :
   termination_by n => n
   decreasing_by omega
 
+/-- **A list of cells whose guards repeat only variables of finite sorts has a linear refinement**
+(generated; ledger G3.PM, given S0.*; IK report §1.5, l. 297: "Arrow guards repeat only finite-sort
+variables, which η-ref refines into closed values. So every arrow is ≃_c to a presentation with
+linear, N-sorted guards"; VIK report l. 90, "η-ref for finite-sort repeats"), over any sort
+signature: for cells `(Γ, π, t)` with `π ∈ T_A` and `t ∈ T_B` under `Γ`, `t` over the variables of
+`π`, the guards pairwise non-unifiable, in which a variable that a guard repeats has a finite sort,
+a list of cells with linear guards, each an instance of a guard of the list, pairwise
+non-unifiable, across the cells of the list too, and with the same relation. Each cell is expanded
+by `exists_linear_cells`, and the lists are put end to end (`exists_refinement`). The guards need
+not be exhaustive, and no arrow is read. -/
+theorem exists_linear_presentation {A B : CaseSort S.Base}
+    {cells : List (SortCtx S × Term signature × Term signature)}
+    (hcells : ∀ c ∈ cells, InT S c.1 A c.2.1 ∧ InT S c.1 B c.2.2 ∧
+      ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
+    (hfin : ∀ c ∈ cells, ∀ y s, c.1 y = some s → 2 ≤ (varOccurrences c.2.1).count y →
+      FiniteSort S s)
+    (hdis : DisjointFamily S (cells.map fun c => (c.1, c.2.1))) :
+    ∃ cells' : List (SortCtx S × Term signature × Term signature),
+      (∀ c ∈ cells', (InT S c.1 A c.2.1 ∧ LinearTerm c.2.1 ∧ InT S c.1 B c.2.2 ∧
+          ∀ x, c.2.2.HasVar x → c.2.1.HasVar x) ∧
+        ∃ c₀ ∈ cells, ∃ ρ, c.2.1 = Term.subst ρ c₀.2.1) ∧
+      cells'.Pairwise (fun c c' => ¬ LocalisedStellar.Unifiable c.2.1 c'.2.1) ∧
+      ∀ x y, CellRel S cells x y ↔ CellRel S cells' x y :=
+  exists_refinement
+    (Q := fun c : SortCtx S × Term signature × Term signature =>
+      InT S c.1 A c.2.1 ∧ LinearTerm c.2.1 ∧ InT S c.1 B c.2.2 ∧
+        ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
+    (pat := fun c : SortCtx S × Term signature × Term signature => c.2.1)
+    (Rel := fun c x y => ∃ σ, ClosedSorted S c.1 σ ∧ Term.subst σ c.2.1 = x ∧
+      Term.subst σ c.2.2 = y)
+    cells (List.pairwise_map.mp hdis) fun c hc =>
+      exists_linear_cells _ c.2.1 c.2.2 (Nat.le_refl _) (hcells c hc).1 (hcells c hc).2.1
+        (hcells c hc).2.2 (hfin c hc)
+
 end Linear
 
 /-! ## K2: the image and the objects -/
@@ -421,6 +466,40 @@ section Adequacy
 
 variable {κ : Nat → Option (CaseSort natSignature.Base)} {a b : Nat}
   {A B : CaseSort natSignature.Base}
+
+/-- **Being a function of PM is a property of the relation** (support; ledger G3.PM): a relation
+with the pairs of a function of `PM(A, B)` is one, by the same presentation. No choice. -/
+theorem IsPMFunction.congr {R R' : Term signature → Term signature → Prop}
+    (h : ∀ x y, R x y ↔ R' x y) (hR : IsPMFunction A B R) : IsPMFunction A B R' :=
+  let ⟨cells, h₁, h₂, h₃, h₄⟩ := hR
+  ⟨cells, h₁, h₂, h₃, fun x y => (h x y).symm.trans (h₄ x y)⟩
+
+/-- **A presentation whose guards repeat only variables of finite sorts presents a function of PM**
+(generated; ledger G3.PM, given S0.* and S3.N; IK report §1.5, l. 297: "Arrow guards repeat only
+finite-sort variables, which η-ref refines into closed values. So every arrow is ≃_c to a
+presentation with linear, N-sorted guards"; VIK report l. 90, "η-ref for finite-sort repeats"): a
+list of cells `(Γ, π, t)`, with `π ∈ T_A` and `t ∈ T_B` under `Γ`, `t` over the variables of `π`,
+the guards pairwise non-unifiable and exhaustive, in which a variable that a guard repeats has a
+finite sort, has the relation of a function of `PM(A, B)`: its linear refinement
+(`exists_linear_presentation`) has pairwise non-unifiable guards and the same relation, so it is
+still exhaustive. The linearisation step of K2's image clause, apart from the arrow: the guards
+need not be linear, and no arrow is read. -/
+theorem isPMFunction_of_cells
+    {cells : List (SortCtx natSignature × Term signature × Term signature)}
+    (hcells : ∀ c ∈ cells, InT natSignature c.1 A c.2.1 ∧ InT natSignature c.1 B c.2.2 ∧
+      ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
+    (hfin : ∀ c ∈ cells, ∀ y s, c.1 y = some s → 2 ≤ (varOccurrences c.2.1).count y →
+      FiniteSort natSignature s)
+    (hdis : DisjointFamily natSignature (cells.map fun c => (c.1, c.2.1)))
+    (hex : ExhaustiveFamily natSignature A (cells.map fun c => (c.1, c.2.1))) :
+    IsPMFunction A B (CellRel natSignature cells) := by
+  obtain ⟨cells', hcells', hpw', hsame⟩ := exists_linear_presentation hcells hfin hdis
+  refine ⟨cells', fun c hc => (hcells' c hc).1, List.pairwise_map.mpr hpw', ?_, hsame⟩
+  intro v hv
+  obtain ⟨g, hg, θ, hθ, rfl⟩ := hex v hv
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hg
+  obtain ⟨c', hc', σ, hσ, e, -⟩ := (hsame _ _).mp ⟨c, hc, θ, hθ, rfl, rfl⟩
+  exact ⟨(c'.1, c'.2.1), List.mem_map.mpr ⟨c', hc', rfl⟩, σ, hσ, e⟩
 
 /-- **Image ⊆ PM: the relation of a case-defined arrow is a function of PM** (generated; ledger
 G3.PM, given S0.* and S3.N; IK report §1.5, ll. 297–304: "Arrow guards repeat only finite-sort
@@ -442,28 +521,12 @@ theorem isPMFunction_of_caseArrow {f : RawConstellation signature} (ha : κ a = 
     obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hg
     exact (hcells c hc).1
   have hL := not_repeatsInfiniteVar_of_exhaustiveFamily basesInhabited_nat hws hdis hex
-  obtain ⟨cells', hcells', hpw', hrel'⟩ := exists_refinement
-    (Q := fun c : SortCtx natSignature × Term signature × Term signature =>
-      InT natSignature c.1 A c.2.1 ∧ LinearTerm c.2.1 ∧ InT natSignature c.1 B c.2.2 ∧
-        ∀ x, c.2.2.HasVar x → c.2.1.HasVar x)
-    (pat := fun c : SortCtx natSignature × Term signature × Term signature => c.2.1)
-    (Rel := fun c x y => ∃ σ, ClosedSorted natSignature c.1 σ ∧ Term.subst σ c.2.1 = x ∧
-      Term.subst σ c.2.2 = y)
-    cells (List.pairwise_map.mp hdis) fun c hc => by
-      obtain ⟨hπ, ht, hctx⟩ := hcells c hc
-      exact exists_linear_cells _ c.2.1 c.2.2 (Nat.le_refl _) hπ ht
-        (fun x hx => let ⟨s, hs⟩ := InTWith.exists_of_hasVar ht hx; hctx x s hs.1)
-        fun y s hy h2 => Classical.byContradiction fun hinf =>
-          hL (c.1, c.2.1) (List.mem_map.mpr ⟨c, hc, rfl⟩) ⟨y, s, hy, hinf, h2⟩
-  have hsame : ∀ x y, CellRel natSignature cells x y ↔ CellRel natSignature cells' x y :=
-    fun x y => hrel' x y
-  refine ⟨cells', fun c hc => (hcells' c hc).1, List.pairwise_map.mpr hpw', ?_,
-    fun x y => (hrel x y).trans (hsame x y)⟩
-  intro v hv
-  obtain ⟨g, hg, θ, hθ, rfl⟩ := hex v hv
-  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hg
-  obtain ⟨c', hc', σ, hσ, e, -⟩ := (hsame _ _).mp ⟨c, hc, θ, hθ, rfl, rfl⟩
-  exact ⟨(c'.1, c'.2.1), List.mem_map.mpr ⟨c', hc', rfl⟩, σ, hσ, e⟩
+  refine (isPMFunction_of_cells (fun c hc => ?_) (fun c hc y s hy h2 => ?_) hdis hex).congr
+    fun x y => (hrel x y).symm
+  · obtain ⟨hπ, ht, hctx⟩ := hcells c hc
+    exact ⟨hπ, ht, fun x hx => let ⟨s, hs⟩ := InTWith.exists_of_hasVar ht hx; hctx x s hs.1⟩
+  · exact Classical.byContradiction fun hinf =>
+      hL (c.1, c.2.1) (List.mem_map.mpr ⟨c, hc, rfl⟩) ⟨y, s, hy, hinf, h2⟩
 
 /-- **PM ⊆ image: a function of PM is the relation of a case-defined arrow** (generated; ledger
 G3.PM, given S0.* and S3.N; IK report §1.5, l. 304: "PM ⊆ image holds because a PM presentation is
@@ -506,8 +569,9 @@ end Adequacy
 (`sort_eq_of_values_eq`); the relation of every case-defined arrow `A → B` is a function of
 `PM(A, B)` (`isPMFunction_of_caseArrow`, by Lemma L); and every function of `PM(A, B)` is the
 relation of a case-defined arrow (`exists_caseArrow_of_isPMFunction`, by IC6). No category is
-bundled and no isomorphism of categories is constructed: with `separationNat` and
-`compositionLemmaANat`, both proved, these clauses are the content of IK's `M_c^N ≅ PM`. -/
+bundled here and no isomorphism of categories is constructed: with `separationNat` and
+`compositionLemmaANat`, both proved, these clauses are the content of IK's `M_c^N ≅ PM`, and on
+the category bundled in `CaseTyped.Naturals.Category` they are its comparison with PM. -/
 theorem pmAdequacy_holds : pmAdequacy :=
   ⟨sort_eq_of_values_eq, fun _ _ _ _ _ ha hb =>
     ⟨fun _ hf => isPMFunction_of_caseArrow ha hb hf,

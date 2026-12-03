@@ -471,6 +471,7 @@ Experiments.CaseTyped.PairingCalibration	X
 Experiments.CaseTyped.TerminalObject	X
 Experiments.CaseTyped.Coproducts	X
 Experiments.CaseTyped.CoproductCalibration	X
+Experiments.CaseTyped.PerStarPairingCalibration	X
 Experiments.CaseTyped.CoproductContexts	X
 Experiments.CaseTyped.CoproductContextProofs	X
 Experiments.CaseTyped.CoproductContextCalibration	X
@@ -526,10 +527,17 @@ Experiments.CaseTyped.Naturals.Presentations	X
 Experiments.CaseTyped.Naturals.UnaryArrows	X
 Experiments.CaseTyped.Naturals.Parity	X
 Experiments.CaseTyped.Naturals.PM	X
+Experiments.CaseTyped.Naturals.PMQuadrant	X
+Experiments.CaseTyped.Naturals.PMMembers	X
 Experiments.CaseTyped.Naturals.PMCalibration	X
 Experiments.CaseTyped.ContextualCongruence	X
 Experiments.CaseTyped.ContextualCongruenceProofs	X
 Experiments.CaseTyped.ContextualCongruenceCalibration	X
+Experiments.CaseTyped.ConstraintCompiler	X
+Experiments.CaseTyped.ConstraintCompilerProofs	X
+Experiments.CaseTyped.ConstraintCompilerCalibration	X
+Experiments.CaseTyped.Naturals.CategoryTargets	X
+Experiments.CaseTyped.Naturals.Category	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

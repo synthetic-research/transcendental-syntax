@@ -28,6 +28,14 @@ item 3 that the others read: IK's Lemma N1, `splitLemma`, and IF's Lemma R_N, `r
 - *The realisable sets of N* (`realisableNat_holds`, the target `realisableNat`): a set of terms is
   `⟦G⟧` for a nonempty well-sorted family of pairwise non-unifiable guards of `N` iff it is a
   nonempty set of numerals that is bounded or contains every numeral from some `m` on.
+- *The same, with no excluded middle* (P3's fourth proof wave; the review of #525, 6164060826,
+  item 1: "A decidable-predicate variant would be useful"). A realisable set decides its numerals,
+  its family deciding those it covers (`familyCovers_numeral_or_not`,
+  `shape_of_realisable_nat`); a set whose numerals are decided, nonempty, and bounded or cofinite,
+  is realisable (`realisable_nat_of_decidable`, the converse for a decidable predicate, through
+  `exists_list_below_of_decidable`); so the realisable sets are exactly those
+  (`realisable_nat_iff_decidable`). And the target itself decides every proposition
+  (`em_of_realisableNat`), by the set `{0} ∪ {1 : P}`.
 
 **Source contract.** IK report §1.2, ll. 174–177, Lemma N1 ("A finite set of pairwise
 non-unifiable terms of T_N covers ℕ iff it is split_k = {sⁱ(0) : i < k} ∪ {s^k(y)}. Proof. ⟦sⁿ(0)⟧
@@ -45,8 +53,10 @@ guard families of `N`. That the guards of an arrow out of `N` are such a split i
 realisable set need not be finite or cofinite, and exactness fails (`notExactNatPair`).
 
 **Choices made here.**
-- *No value of `N` is enumerated.* The proofs read the guards, which are finitely many terms, each
-  a numeral or a tail (`inT_nat_iff`); a family with no tail misses the numeral above its bound.
+- *The carrier of `N` is not enumerated.* The proofs read the guards, which are finitely many
+  terms, each a numeral or a tail (`inT_nat_iff`); a family with no tail misses the numeral above
+  its bound. A realising family does list a finite prefix of numerals
+  (`realisable_nat_of_decidable`).
 - *"Finite" and "cofinite"* are read as the target states them: bounded (`∃ m, ∀ n, Y (numeral n)
   → n < m`), or containing every numeral from some `m` on.
 - *The split's order.* The target states the split up to a permutation of the guards; the proof
@@ -55,15 +65,23 @@ realisable set need not be finite or cofinite, and exactness fails (`notExactNat
 - *The realising family of a bounded or cofinite set* takes the numerals of the set below the
   bound, each under the empty sort context, and for a cofinite set the tail `s^m(x₀)` with every
   variable of sort `N`.
+- *"A decidable predicate"* is read as a proposition, `Y (numeral n) ∨ ¬ Y (numeral n)` for each
+  `n`, on the numerals only: a `DecidablePred` gives it, and it is what a realisable set has. The
+  classical target is its instance at excluded middle; the proofs are not written twice.
 
-**Choice.** `realisableNat_holds` uses `Classical.choice`, through `exists_list_below`: the numerals
-of an arbitrary set below a bound are listed by excluded middle. It cannot be avoided: for a
+**Choice.** `realisableNat_holds` and `exists_list_below` use `Classical.choice`: the numerals of
+an arbitrary set below a bound are decided by excluded middle. It cannot be avoided: for a
 proposition `P`, the set `{0} ∪ {1 : P}` is bounded, and a realising family decides `P`, its guards
-being terms. Every other declaration here, the split lemma among them, rests on `propext` and
-`Quot.sound` alone.
+being terms, which `em_of_realisableNat` proves from the target. Every other declaration here, the
+split lemma and the four statements with no excluded middle among them
+(`exists_list_below_of_decidable`, `familyCovers_numeral_or_not`, `shape_of_realisable_nat`,
+`realisable_nat_of_decidable`, `realisable_nat_iff_decidable` and `em_of_realisableNat`), rests on
+`propext` and `Quot.sound` alone.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `splitLemma_holds` (G3.PM, given S0.* and
-S3.N) and `realisableNat_holds` (G3.IC, given S0.* and S3.N). Support, proved:
+S3.N), and `realisableNat_holds`, `shape_of_realisable_nat`, `realisable_nat_of_decidable`,
+`realisable_nat_iff_decidable` and `em_of_realisableNat` (G3.IC, given S0.* and S3.N). Support,
+proved: `exists_list_below_of_decidable` (S0.pres), `familyCovers_numeral_or_not` (S3.N),
 `succIter_var_ne_numeral`, `succIter_var_inj`, `numeral_eq_succIter`, `inT_succIter_var`,
 `hasVar_succIter_var`, `succIter_numeral`, `subst_numeral`, `closedSorted_update`,
 `subst_update_succIter_self`, `subst_update_succIter_of_ne`, `unifiable_numeral_numeral_iff`,
@@ -365,20 +383,21 @@ theorem splitLemma_holds : splitLemma := by
 
 /-! ## The realisable sets of N -/
 
-/-- **The members of a set of numbers below a bound, listed** (support; ledger S0.pres),
-classically: a duplicate-free list of the `n < m` with `P n`. Excluded middle decides `P`. -/
-theorem exists_list_below (P : Nat → Prop) :
+/-- **The members of a decidable set of numbers below a bound, listed** (support; ledger S0.pres):
+a duplicate-free list of the `n < m` with `P n`, when `P n` or its negation holds of each `n`. No
+excluded middle: the hypothesis decides `P`. -/
+theorem exists_list_below_of_decidable (P : Nat → Prop) (hP : ∀ n, P n ∨ ¬ P n) :
     ∀ m : Nat, ∃ l : List Nat, l.Nodup ∧ ∀ n, n ∈ l ↔ n < m ∧ P n
   | 0 => ⟨[], List.nodup_nil, fun _ => ⟨(fun h => nomatch h), fun h => absurd h.1 (by omega)⟩⟩
   | m + 1 => by
-      obtain ⟨l, hnd, hl⟩ := exists_list_below P m
-      rcases Classical.em (P m) with hP | hP
+      obtain ⟨l, hnd, hl⟩ := exists_list_below_of_decidable P hP m
+      rcases hP m with hPm | hPm
       · refine ⟨m :: l, List.nodup_cons.mpr ⟨fun h => absurd ((hl m).mp h).1 (by omega), hnd⟩,
           fun n => ?_⟩
         rw [List.mem_cons, hl]
         constructor
         · rintro (rfl | ⟨h₁, h₂⟩)
-          · exact ⟨by omega, hP⟩
+          · exact ⟨by omega, hPm⟩
           · exact ⟨by omega, h₂⟩
         · rintro ⟨h₁, h₂⟩
           by_cases hnm : n = m
@@ -392,8 +411,15 @@ theorem exists_list_below (P : Nat → Prop) :
         · rintro ⟨h₁, h₂⟩
           refine ⟨?_, h₂⟩
           by_cases hnm : n = m
-          · exact absurd (hnm ▸ h₂) hP
+          · exact absurd (hnm ▸ h₂) hPm
           · omega
+
+/-- **The members of a set of numbers below a bound, listed** (support; ledger S0.pres),
+classically: a duplicate-free list of the `n < m` with `P n`. Excluded middle decides `P`
+(`exists_list_below_of_decidable`). -/
+theorem exists_list_below (P : Nat → Prop) :
+    ∀ m : Nat, ∃ l : List Nat, l.Nodup ∧ ∀ n, n ∈ l ↔ n < m ∧ P n :=
+  exists_list_below_of_decidable P fun n => Classical.em (P n)
 
 /-- **The sort context of a tail guard** (support; ledger S3.N): every variable of sort `N`. -/
 def tailCtx : SortCtx natSignature := fun _ => some sortNat
@@ -402,105 +428,209 @@ def tailCtx : SortCtx natSignature := fun _ => some sortNat
 theorem inT_tail (m : Nat) : InT natSignature tailCtx sortNat (succIter m (.var 0)) :=
   inT_nat_iff.mpr (.inr ⟨m, 0, rfl, rfl⟩)
 
+/-- **A family of guards of `N` decides the numerals it covers** (support; ledger S3.N): a numeral
+is an instance of one of the guards, or of none. A guard is a numeral `i`, which covers `n` iff
+`n = i`, or a tail `s^k(y)`, which covers `n` iff `k ≤ n` (`inT_nat_iff`), guard by guard. No
+excluded middle. -/
+theorem familyCovers_numeral_or_not : ∀ G : GuardFamily natSignature,
+    WellSortedFamily natSignature sortNat G → ∀ n : Nat,
+      FamilyCovers natSignature G (numeral n) ∨ ¬ FamilyCovers natSignature G (numeral n)
+  | [], _, _ => .inr fun ⟨_, h, _⟩ => nomatch h
+  | g :: G, hws, n => by
+      have hhead : InstanceSet natSignature g.1 g.2 (numeral n) ∨
+          ¬ InstanceSet natSignature g.1 g.2 (numeral n) := by
+        rcases inT_nat_iff.mp (hws g List.mem_cons_self) with ⟨i, hi⟩ | ⟨k, y, hy, hk⟩
+        · rw [hi, instanceSet_numeral_iff]
+          by_cases hni : n = i
+          · exact .inl (by rw [hni])
+          · exact .inr fun e => hni (numeral_injective e)
+        · rw [hk, instanceSet_succIter_var_iff hy]
+          by_cases hkn : k ≤ n
+          · exact .inl ⟨n - k, by rw [Nat.add_sub_cancel' hkn]⟩
+          · exact .inr fun ⟨m, e⟩ => hkn (by have := numeral_injective e; omega)
+      rcases hhead with h | h
+      · exact .inl ⟨g, List.mem_cons_self, h⟩
+      · rcases familyCovers_numeral_or_not G
+            (fun g' hg' => hws g' (List.mem_cons_of_mem _ hg')) n with h' | h'
+        · obtain ⟨g', hg', hinst⟩ := h'
+          exact .inl ⟨g', List.mem_cons_of_mem _ hg', hinst⟩
+        · refine .inr fun ⟨g', hg', hinst⟩ => ?_
+          rcases List.mem_cons.mp hg' with rfl | hg'
+          · exact h hinst
+          · exact h' ⟨g', hg', hinst⟩
+
+/-- **A realisable set of `N` is decidable on the numerals, nonempty, and bounded or cofinite**
+(generated; ledger G3.IC, given S0.* and S3.N; IF report l. 142, Lemma R_N; the review of #525,
+6164060826, item 1): the (⇒) of `realisableNat`, with the decidability that its converse needs.
+The realising family decides the numerals it covers (`familyCovers_numeral_or_not`). The first
+guard has an instance. If some guard is a tail `s^k(y)`, every numeral from `k` on is covered; if
+none is, the guards are numerals below some `m` (`exists_tail_or_bound`). No excluded middle. -/
+theorem shape_of_realisable_nat {Y : Term signature → Prop}
+    (h : Realisable natSignature sortNat Y) :
+    (∀ n, Y (numeral n) ∨ ¬ Y (numeral n)) ∧ (∀ v, Y v → IsValue natSignature sortNat v) ∧
+      (∃ v, Y v) ∧
+      ((∃ m, ∀ n, Y (numeral n) → n < m) ∨ ∃ m, ∀ n, m ≤ n → Y (numeral n)) := by
+  obtain ⟨G, hne, hws, -, hY⟩ := h
+  refine ⟨fun n => ?_, fun v hv => ((hY v).mp hv).1, ?_, ?_⟩
+  · rcases familyCovers_numeral_or_not G hws n with hc | hc
+    · exact .inl ((hY _).mpr ⟨isValue_numeral n, hc⟩)
+    · exact .inr fun hn => hc ((hY _).mp hn).2
+  · obtain ⟨g, hg⟩ := List.exists_mem_of_ne_nil G hne
+    rcases inT_nat_iff.mp (hws g hg) with ⟨n, hn⟩ | ⟨n, y, hy, hn⟩
+    · exact ⟨numeral n, (hY _).mpr ⟨isValue_numeral n, g, hg, by
+        rw [hn]; exact instanceSet_numeral_iff.mpr rfl⟩⟩
+    · exact ⟨numeral n, (hY _).mpr ⟨isValue_numeral n, g, hg, by
+        rw [hn]; exact (instanceSet_succIter_var_iff hy).mpr ⟨0, rfl⟩⟩⟩
+  · rcases exists_tail_or_bound G hws with ⟨g, hg, k, y, hy, e⟩ | ⟨m, hm⟩
+    · refine .inr ⟨k, fun n hn => (hY _).mpr ⟨isValue_numeral n, g, hg, ?_⟩⟩
+      rw [e]
+      exact (instanceSet_succIter_var_iff hy).mpr ⟨n - k, by rw [Nat.add_sub_cancel' hn]⟩
+    · refine .inl ⟨m, fun n hn => ?_⟩
+      obtain ⟨-, g, hg, hinst⟩ := (hY _).mp hn
+      obtain ⟨n', hn', e⟩ := hm g hg
+      rw [e] at hinst
+      rw [numeral_injective (instanceSet_numeral_iff.mp hinst)]
+      exact hn'
+
+/-- **A decidable, nonempty set of numerals that is bounded or cofinite is realisable** (generated;
+ledger G3.IC, given S0.* and S3.N; IF report l. 142, Lemma R_N; the review of #525, 6164060826,
+item 1: "The reverse direction uses excluded middle to list an arbitrary bounded predicate … A
+decidable-predicate variant would be useful"): the (⇐) of `realisableNat` for a set whose numerals
+are decided, with no excluded middle. The numerals of the set below the bound `m`, listed without
+repetition (`exists_list_below_of_decidable`), are pairwise non-unifiable guards; for a cofinite
+set the tail `s^m(x₀)` joins them, which unifies with none of them
+(`unifiable_numeral_succIter_var_iff`). A finite prefix of numerals is listed; the carrier of `N`
+is not enumerated. The hypothesis is a proposition, `Y (numeral n) ∨ ¬ Y (numeral n)` for each
+`n`; a `DecidablePred` gives it (`Decidable.em`), and it is necessary
+(`shape_of_realisable_nat`). -/
+theorem realisable_nat_of_decidable {Y : Term signature → Prop}
+    (hdec : ∀ n, Y (numeral n) ∨ ¬ Y (numeral n))
+    (hval : ∀ v, Y v → IsValue natSignature sortNat v) (hne : ∃ v, Y v)
+    (hfc : (∃ m, ∀ n, Y (numeral n) → n < m) ∨ ∃ m, ∀ n, m ≤ n → Y (numeral n)) :
+    Realisable natSignature sortNat Y := by
+  obtain ⟨v₀, hv₀⟩ := hne
+  obtain ⟨n₀, rfl⟩ := isValue_nat_iff.mp (hval v₀ hv₀)
+  -- the numerals of `Y` below a bound, as guards under the empty context
+  have hnum : ∀ l : List Nat, l.Nodup →
+      WellSortedFamily natSignature sortNat
+          (l.map fun n => ((fun _ => none : SortCtx natSignature), numeral n)) ∧
+        DisjointFamily natSignature
+          (l.map fun n => ((fun _ => none : SortCtx natSignature), numeral n)) ∧
+        ∀ v, FamilyCovers natSignature
+            (l.map fun n => ((fun _ => none : SortCtx natSignature), numeral n)) v ↔
+          ∃ n ∈ l, v = numeral n := by
+    intro l hnd
+    refine ⟨fun g hg => ?_, ?_, fun v => ⟨?_, ?_⟩⟩
+    · obtain ⟨n, -, rfl⟩ := List.mem_map.mp hg
+      exact isValue_iff_inT_none.mp (isValue_numeral n)
+    · exact List.pairwise_map.mpr (List.Pairwise.imp
+        (fun {a b} hab hu => hab (unifiable_numeral_numeral_iff.mp hu)) hnd)
+    · rintro ⟨g, hg, hinst⟩
+      obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hg
+      exact ⟨n, hn, instanceSet_numeral_iff.mp hinst⟩
+    · rintro ⟨n, hn, rfl⟩
+      exact ⟨_, List.mem_map.mpr ⟨n, hn, rfl⟩, instanceSet_numeral_iff.mpr rfl⟩
+  rcases hfc with ⟨m, hm⟩ | ⟨m, hm⟩
+  · -- bounded: the numerals of `Y`
+    obtain ⟨l, hnd, hl⟩ := exists_list_below_of_decidable (fun n => Y (numeral n)) hdec m
+    obtain ⟨hws, hdis, hcov⟩ := hnum l hnd
+    refine ⟨_, fun h => ?_, hws, hdis, fun v => ⟨fun hv => ?_, ?_⟩⟩
+    · have h₀ : n₀ ∈ l := (hl n₀).mpr ⟨hm n₀ hv₀, hv₀⟩
+      rw [List.map_eq_nil_iff.mp h] at h₀
+      cases h₀
+    · obtain ⟨n, rfl⟩ := isValue_nat_iff.mp (hval v hv)
+      exact ⟨isValue_numeral n, (hcov _).mpr ⟨n, (hl n).mpr ⟨hm n hv, hv⟩, rfl⟩⟩
+    · rintro ⟨-, hc⟩
+      obtain ⟨n, hn, rfl⟩ := (hcov v).mp hc
+      exact ((hl n).mp hn).2
+  · -- cofinite: the numerals of `Y` below `m`, and the tail `s^m(x₀)`
+    obtain ⟨l, hnd, hl⟩ := exists_list_below_of_decidable (fun n => Y (numeral n)) hdec m
+    obtain ⟨hws, hdis, hcov⟩ := hnum l hnd
+    refine ⟨(l.map fun n => ((fun _ => none : SortCtx natSignature), numeral n)) ++
+        [(tailCtx, succIter m (.var 0))], fun h => ?_, fun g hg => ?_, ?_,
+      fun v => ⟨fun hv => ?_, ?_⟩⟩
+    · exact absurd (List.append_eq_nil_iff.mp h).2 (List.cons_ne_nil _ _)
+    · rcases List.mem_append.mp hg with hg | hg
+      · exact hws g hg
+      · rw [List.mem_singleton.mp hg]
+        exact inT_tail m
+    · refine List.pairwise_append.mpr ⟨hdis, List.pairwise_singleton _ _, fun g hg g' hg' => ?_⟩
+      obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hg
+      rw [List.mem_singleton.mp hg']
+      exact fun hu => absurd (unifiable_numeral_succIter_var_iff.mp hu)
+        (Nat.not_le.mpr ((hl n).mp hn).1)
+    · obtain ⟨n, rfl⟩ := isValue_nat_iff.mp (hval v hv)
+      refine ⟨isValue_numeral n, ?_⟩
+      by_cases hnm : n < m
+      · obtain ⟨g, hg, hinst⟩ := (hcov (numeral n)).mpr ⟨n, (hl n).mpr ⟨hnm, hv⟩, rfl⟩
+        exact ⟨g, List.mem_append_left _ hg, hinst⟩
+      · exact ⟨_, List.mem_append_right _ (List.mem_singleton_self _),
+          (instanceSet_succIter_var_iff (Γ := tailCtx) rfl).mpr
+            ⟨n - m, by rw [Nat.add_sub_cancel' (Nat.le_of_not_lt hnm)]⟩⟩
+    · rintro ⟨-, g, hg, hinst⟩
+      rcases List.mem_append.mp hg with hg | hg
+      · obtain ⟨n, hn, rfl⟩ := (hcov v).mp ⟨g, hg, hinst⟩
+        exact ((hl n).mp hn).2
+      · rw [List.mem_singleton.mp hg] at hinst
+        obtain ⟨j, rfl⟩ := (instanceSet_succIter_var_iff (Γ := tailCtx) rfl).mp hinst
+        exact hm _ (Nat.le_add_right m j)
+
+/-- **The realisable sets of `N`, with no excluded middle** (generated; ledger G3.IC, given S0.*
+and S3.N; IF report l. 142, Lemma R_N: "The realisable subsets of ℕ are exactly the non-empty
+finite and cofinite sets"; the review of #525, item 1): a set of terms is `⟦G⟧` for a nonempty
+well-sorted family of pairwise non-unifiable guards of `N` iff its numerals are decided, its
+members are values of `N`, it has one, and its numerals are bounded or hold every numeral from some
+`m` on (`shape_of_realisable_nat`, `realisable_nat_of_decidable`). Classically the first clause
+holds of every set, which gives `realisableNat`. -/
+theorem realisable_nat_iff_decidable (Y : Term signature → Prop) :
+    Realisable natSignature sortNat Y ↔
+      (∀ n, Y (numeral n) ∨ ¬ Y (numeral n)) ∧ (∀ v, Y v → IsValue natSignature sortNat v) ∧
+        (∃ v, Y v) ∧
+        ((∃ m, ∀ n, Y (numeral n) → n < m) ∨ ∃ m, ∀ n, m ≤ n → Y (numeral n)) :=
+  ⟨shape_of_realisable_nat, fun ⟨hdec, hval, hne, hfc⟩ =>
+    realisable_nat_of_decidable hdec hval hne hfc⟩
+
 /-- **`realisableNat`, proved** (generated; ledger G3.IC, given S0.* and S3.N; IF report l. 142,
 Lemma R_N: "The realisable subsets of ℕ are exactly the non-empty finite and cofinite sets"; IF
 record 7238256438, l. 11; VIF report l. 36): a set of terms is `⟦G⟧` for a nonempty well-sorted
 family of pairwise non-unifiable guards of `N` iff its members are values of `N`, it has one, and
 its numerals are bounded or hold every numeral from some `m` on.
 
-(⇒) The first guard has an instance. If some guard is a tail `s^k(y)`, every numeral from `k` on is
-covered; if none is, the guards are numerals below some `m` (`exists_tail_or_bound`).
+(⇒) `shape_of_realisable_nat`: the first guard has an instance; if some guard is a tail `s^k(y)`,
+every numeral from `k` on is covered; if none is, the guards are numerals below some `m`
+(`exists_tail_or_bound`).
 
-(⇐) The numerals of the set below the bound `m`, listed without repetition
-(`exists_list_below`, classically), are pairwise non-unifiable guards; for a cofinite set the tail
-`s^m(x₀)` joins them, which unifies with none of them (`unifiable_numeral_succIter_var_iff`). No
-value of `N` is enumerated. -/
-theorem realisableNat_holds : realisableNat := by
-  intro Y
-  constructor
-  · rintro ⟨G, hne, hws, -, hY⟩
-    refine ⟨fun v hv => ((hY v).mp hv).1, ?_, ?_⟩
-    · obtain ⟨g, hg⟩ := List.exists_mem_of_ne_nil G hne
-      rcases inT_nat_iff.mp (hws g hg) with ⟨n, hn⟩ | ⟨n, y, hy, hn⟩
-      · exact ⟨numeral n, (hY _).mpr ⟨isValue_numeral n, g, hg, by
-          rw [hn]; exact instanceSet_numeral_iff.mpr rfl⟩⟩
-      · exact ⟨numeral n, (hY _).mpr ⟨isValue_numeral n, g, hg, by
-          rw [hn]; exact (instanceSet_succIter_var_iff hy).mpr ⟨0, rfl⟩⟩⟩
-    · rcases exists_tail_or_bound G hws with ⟨g, hg, k, y, hy, e⟩ | ⟨m, hm⟩
-      · refine .inr ⟨k, fun n hn => (hY _).mpr ⟨isValue_numeral n, g, hg, ?_⟩⟩
-        rw [e]
-        exact (instanceSet_succIter_var_iff hy).mpr ⟨n - k, by rw [Nat.add_sub_cancel' hn]⟩
-      · refine .inl ⟨m, fun n hn => ?_⟩
-        obtain ⟨-, g, hg, hinst⟩ := (hY _).mp hn
-        obtain ⟨n', hn', e⟩ := hm g hg
-        rw [e] at hinst
-        rw [numeral_injective (instanceSet_numeral_iff.mp hinst)]
-        exact hn'
-  · rintro ⟨hval, ⟨v₀, hv₀⟩, hfc⟩
-    obtain ⟨n₀, rfl⟩ := isValue_nat_iff.mp (hval v₀ hv₀)
-    -- the numerals of `Y` below a bound, as guards under the empty context
-    have hnum : ∀ l : List Nat, l.Nodup →
-        WellSortedFamily natSignature sortNat
-            (l.map fun n => ((fun _ => none : SortCtx natSignature), numeral n)) ∧
-          DisjointFamily natSignature
-            (l.map fun n => ((fun _ => none : SortCtx natSignature), numeral n)) ∧
-          ∀ v, FamilyCovers natSignature
-              (l.map fun n => ((fun _ => none : SortCtx natSignature), numeral n)) v ↔
-            ∃ n ∈ l, v = numeral n := by
-      intro l hnd
-      refine ⟨fun g hg => ?_, ?_, fun v => ⟨?_, ?_⟩⟩
-      · obtain ⟨n, -, rfl⟩ := List.mem_map.mp hg
-        exact isValue_iff_inT_none.mp (isValue_numeral n)
-      · exact List.pairwise_map.mpr (List.Pairwise.imp
-          (fun {a b} hab hu => hab (unifiable_numeral_numeral_iff.mp hu)) hnd)
-      · rintro ⟨g, hg, hinst⟩
-        obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hg
-        exact ⟨n, hn, instanceSet_numeral_iff.mp hinst⟩
-      · rintro ⟨n, hn, rfl⟩
-        exact ⟨_, List.mem_map.mpr ⟨n, hn, rfl⟩, instanceSet_numeral_iff.mpr rfl⟩
-    rcases hfc with ⟨m, hm⟩ | ⟨m, hm⟩
-    · -- bounded: the numerals of `Y`
-      obtain ⟨l, hnd, hl⟩ := exists_list_below (fun n => Y (numeral n)) m
-      obtain ⟨hws, hdis, hcov⟩ := hnum l hnd
-      refine ⟨_, fun h => ?_, hws, hdis, fun v => ⟨fun hv => ?_, ?_⟩⟩
-      · have h₀ : n₀ ∈ l := (hl n₀).mpr ⟨hm n₀ hv₀, hv₀⟩
-        rw [List.map_eq_nil_iff.mp h] at h₀
-        cases h₀
-      · obtain ⟨n, rfl⟩ := isValue_nat_iff.mp (hval v hv)
-        exact ⟨isValue_numeral n, (hcov _).mpr ⟨n, (hl n).mpr ⟨hm n hv, hv⟩, rfl⟩⟩
-      · rintro ⟨-, hc⟩
-        obtain ⟨n, hn, rfl⟩ := (hcov v).mp hc
-        exact ((hl n).mp hn).2
-    · -- cofinite: the numerals of `Y` below `m`, and the tail `s^m(x₀)`
-      obtain ⟨l, hnd, hl⟩ := exists_list_below (fun n => Y (numeral n)) m
-      obtain ⟨hws, hdis, hcov⟩ := hnum l hnd
-      refine ⟨(l.map fun n => ((fun _ => none : SortCtx natSignature), numeral n)) ++
-          [(tailCtx, succIter m (.var 0))], fun h => ?_, fun g hg => ?_, ?_,
-        fun v => ⟨fun hv => ?_, ?_⟩⟩
-      · exact absurd (List.append_eq_nil_iff.mp h).2 (List.cons_ne_nil _ _)
-      · rcases List.mem_append.mp hg with hg | hg
-        · exact hws g hg
-        · rw [List.mem_singleton.mp hg]
-          exact inT_tail m
-      · refine List.pairwise_append.mpr ⟨hdis, List.pairwise_singleton _ _, fun g hg g' hg' => ?_⟩
-        obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hg
-        rw [List.mem_singleton.mp hg']
-        exact fun hu => absurd (unifiable_numeral_succIter_var_iff.mp hu)
-          (Nat.not_le.mpr ((hl n).mp hn).1)
-      · obtain ⟨n, rfl⟩ := isValue_nat_iff.mp (hval v hv)
-        refine ⟨isValue_numeral n, ?_⟩
-        by_cases hnm : n < m
-        · obtain ⟨g, hg, hinst⟩ := (hcov (numeral n)).mpr ⟨n, (hl n).mpr ⟨hnm, hv⟩, rfl⟩
-          exact ⟨g, List.mem_append_left _ hg, hinst⟩
-        · exact ⟨_, List.mem_append_right _ (List.mem_singleton_self _),
-            (instanceSet_succIter_var_iff (Γ := tailCtx) rfl).mpr
-              ⟨n - m, by rw [Nat.add_sub_cancel' (Nat.le_of_not_lt hnm)]⟩⟩
-      · rintro ⟨-, g, hg, hinst⟩
-        rcases List.mem_append.mp hg with hg | hg
-        · obtain ⟨n, hn, rfl⟩ := (hcov v).mp ⟨g, hg, hinst⟩
-          exact ((hl n).mp hn).2
-        · rw [List.mem_singleton.mp hg] at hinst
-          obtain ⟨j, rfl⟩ := (instanceSet_succIter_var_iff (Γ := tailCtx) rfl).mp hinst
-          exact hm _ (Nat.le_add_right m j)
+(⇐) `realisable_nat_of_decidable`, the numerals of the set being decided by excluded middle: the
+numerals of the set below the bound `m`, listed without repetition, are pairwise non-unifiable
+guards; for a cofinite set the tail `s^m(x₀)` joins them. A finite prefix of numerals is listed;
+the carrier of `N` is not enumerated. -/
+theorem realisableNat_holds : realisableNat := fun _ =>
+  ⟨fun h => (shape_of_realisable_nat h).2, fun ⟨hval, hne, hfc⟩ =>
+    realisable_nat_of_decidable (fun _ => Classical.em _) hval hne hfc⟩
+
+/-- **`realisableNat` decides every proposition** (generated; ledger G3.IC, given S0.* and S3.N;
+the review of #525, 6164060826, item 1: "the {0} ∪ {1 : P} argument explains why this general
+assertion cannot be uniformly constructive"): from the target, with no axiom of choice, `P ∨ ¬ P`
+for every proposition `P`. The set `{0} ∪ {1 : P}` is nonempty and bounded, so by the target's (⇐)
+it is realisable, and a realisable set decides its numerals (`shape_of_realisable_nat`), here
+whether `1` is in it. So the excluded middle of `realisableNat_holds` cannot be avoided, and the
+decidability hypothesis of `realisable_nat_of_decidable` cannot be dropped. -/
+theorem em_of_realisableNat (h : realisableNat) (P : Prop) : P ∨ ¬ P := by
+  have hY : Realisable natSignature sortNat fun v => v = numeral 0 ∨ (v = numeral 1 ∧ P) :=
+    (h _).mpr ⟨fun v hv => by
+        rcases hv with rfl | ⟨rfl, -⟩
+        · exact isValue_numeral 0
+        · exact isValue_numeral 1,
+      ⟨numeral 0, .inl rfl⟩, .inl ⟨2, fun n hn => by
+        rcases hn with e | ⟨e, -⟩
+        · have := numeral_injective e
+          omega
+        · have := numeral_injective e
+          omega⟩⟩
+  rcases (shape_of_realisable_nat hY).1 1 with h₁ | h₁
+  · rcases h₁ with e | ⟨-, hP⟩
+    · exact absurd (numeral_injective e) (by omega)
+    · exact .inl hP
+  · exact .inr fun hP => h₁ (.inr ⟨rfl, hP⟩)
 
 end TranscendentalSyntax.MLL.CaseTyped.Naturals
