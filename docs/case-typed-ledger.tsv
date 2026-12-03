@@ -5595,6 +5595,13 @@ CaseTyped.ArrowQuotientUniversal.terminalUnique_holds	Experiments.CaseTyped.Arro
 CaseTyped.ArrowQuotientUniversal.caseArrowCategory_universal	Experiments.CaseTyped.ArrowQuotientUniversalInstances	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.generated_holds	Experiments.CaseTyped.ArrowQuotientUniversalInstances	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.ArrowQuotientUniversal.preservation_holds	Experiments.CaseTyped.ArrowQuotientUniversalInstances	base	generated	G3.PM	S0.*,S1.syntax,S1.wire	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.calB4Values	Experiments.CaseTyped.ArrowQuotientUniversalCalibration	base	calibration	G1.comp	-	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.calCopair	Experiments.CaseTyped.ArrowQuotientUniversalCalibration	base	calibration	G1.comp	-	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.calHatB	Experiments.CaseTyped.ArrowQuotientUniversalCalibration	base	calibration	G1.comp	-	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.fixtureCopairAtBase	Experiments.CaseTyped.ArrowQuotientUniversalCalibration	base	calibration	G1.comp	S0.*,S1.syntax	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.fixtureCopairInjections	Experiments.CaseTyped.ArrowQuotientUniversalCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.fixturePairProjections	Experiments.CaseTyped.ArrowQuotientUniversalCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7238107856,6175459804,6173764333	proved
+CaseTyped.ArrowQuotientUniversal.fixtureTerminalAtBaseN	Experiments.CaseTyped.ArrowQuotientUniversalCalibration	base	calibration	G1.comp	S0.*,S1.syntax	7230026267,7238107856,6175459804,6173764333	proved
 CaseTyped.CombProduct	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
 CaseTyped.CombProduct.HasReservedLeaf	Experiments.CaseTyped.NegativeGuards	base	support	S0.pres	-	7342327667,7341973333	target
 CaseTyped.CombProduct.comb	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target

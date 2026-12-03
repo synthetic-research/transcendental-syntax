@@ -69,6 +69,7 @@ import Experiments.CaseTyped.GeneratedEmbedding
 import Experiments.CaseTyped.ArrowQuotientUniversal
 import Experiments.CaseTyped.ArrowQuotientUniversalProofs
 import Experiments.CaseTyped.ArrowQuotientUniversalInstances
+import Experiments.CaseTyped.ArrowQuotientUniversalCalibration
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
