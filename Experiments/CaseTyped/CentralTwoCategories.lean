@@ -894,7 +894,8 @@ def correction (β : PseudofunctorData (total G A hG hA) m) (f : TotalArrow G A)
 /-- **The normalisation `N β`** (supplied; ledger L.encoding; H8-13c, l. 29: "C_N=C+δB,
 L_N(θ:f⇒g)=L(θ)+B(f)-B(g)"): the compositor `C(g, f) + B(g) + B(f) − B(g ∘ f)` and the 2-action
 `L(θ) + B(f) − B(g)` for `θ : f ⇒ g`. That it is factorisation-normal, with `B` an invertible icon
-`N β ⇒ β`, is a target; it is no quotient and no equality with `β`. -/
+`N β ⇒ β`, is `centralComparison_normalisation`, proved; it is no quotient and no equality with
+`β`. -/
 def normalise (β : PseudofunctorData (total G A hG hA) m) :
     PseudofunctorData (total G A hG hA) m where
   compositor g f h := β.compositor g f h + correction β g + correction β f -
