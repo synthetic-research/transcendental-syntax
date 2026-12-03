@@ -1111,4 +1111,314 @@ theorem jointHittingPairing_holds : jointHittingPairing := by
     exact sameHitsAt_keyedPairing_snd hk hk' (jointWindow Γ W) fun k =>
       hall _ (isJointUnionWindow_pairTransportFst ha hc hG k (isJointUnionWindow_jointWindow hW))
 
+namespace PairingContexts
+
+/-! ## (J5): the context that reads the count at a joint pattern
+
+#532's separating context, with the diagonal replaced by any joint pattern `pair(P, Q)` of
+`A × B`: the pairing with the identity, `⟨F, id⟩ : A → B × A`; the generic point
+`[+i(⋆), −o(x)] : 1 → A` in front; the guard `[+i(pair(Q, P)), −o(⋆)] : B × A → 1` behind. Its
+result is a per-star arrow `1 → 1` whose stars are keyed, one to one, by the stars of `F` that
+hit the joint pattern. -/
+
+section Reading
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {u a b d : Nat}
+  {A B D : CaseSort genSignature.Base} {F P₁ Q₁ E : RawConstellation signature}
+  {Γ : SortCtx genSignature} {P Q T : Term signature}
+
+/-- **The relation of the identity star** (support; ledger S0.sequent): `[+i(x), −o(x)]`, at an
+atom of sort `A`, has its one star at `0`, which relates each value of `A` to itself and nothing
+else (`starRelates_oneStarArrow_iff`). -/
+theorem starRelates_identity_iff (ha : κ a = some A) {k : Nat} (x₀ e : Term signature) :
+    StarRelates κ a a (oneStarArrow X X) k x₀ e ↔
+      k = 0 ∧ IsValue genSignature A x₀ ∧ e = x₀ := by
+  have hX : InT genSignature (genericCtx A) A X := inT_genericPoint (sortInhabited_gen A)
+  rw [starRelates_oneStarArrow_iff ha ha hX hX]
+  constructor
+  · rintro ⟨hk, σ, hσ, rfl, rfl⟩
+    exact ⟨hk, hσ 0 A (ite_eq_left rfl), rfl⟩
+  · rintro ⟨hk, hx, rfl⟩
+    obtain ⟨σ, hσ, hσ0⟩ := (instanceSet_genericPoint_iff (sortInhabited_gen A) _).mpr hx
+    exact ⟨hk, σ, hσ, hσ0, hσ0⟩
+
+/-- **The relation of the generic point** (support; ledger S0.sequent): `[+i(⋆), −o(x)]`, from an
+atom of sort `1` to one of sort `A`, has its one star at `0`, which relates `⋆` to every value of
+`A` and nothing else. -/
+theorem starRelates_genericPoint_iff (hu : κ u = some .one) (ha : κ a = some A) {k : Nat}
+    (x₀ y : Term signature) :
+    StarRelates κ u a (oneStarArrow unitTerm X) k x₀ y ↔
+      k = 0 ∧ x₀ = unitTerm ∧ IsValue genSignature A y := by
+  have hX : InT genSignature (genericCtx A) A X := inT_genericPoint (sortInhabited_gen A)
+  rw [starRelates_oneStarArrow_iff hu ha InTWith.unit hX]
+  constructor
+  · rintro ⟨hk, σ, hσ, rfl, rfl⟩
+    exact ⟨hk, subst_unitTerm σ, hσ 0 A (ite_eq_left rfl)⟩
+  · rintro ⟨hk, rfl, hy⟩
+    obtain ⟨σ, hσ, hσ0⟩ := (instanceSet_genericPoint_iff (sortInhabited_gen A) y).mpr hy
+    exact ⟨hk, σ, hσ, subst_unitTerm σ, hσ0⟩
+
+/-- **The relation of a guard with output `⋆`** (support; ledger S0.sequent): `[+i(T), −o(⋆)]`,
+from an atom of sort `D` to one of sort `1`, `T` a typed pattern of `T_D`, has its one star at
+`0`, which relates each closed instance of `T` to `⋆` and nothing else. -/
+theorem starRelates_guard_iff (hd : κ d = some D) (hu : κ u = some .one)
+    (hT : InT genSignature Γ D T) {k : Nat} (y z : Term signature) :
+    StarRelates κ d u (oneStarArrow T unitTerm) k y z ↔
+      k = 0 ∧ InstanceSet genSignature Γ T y ∧ z = unitTerm := by
+  rw [starRelates_oneStarArrow_iff hd hu hT InTWith.unit]
+  constructor
+  · rintro ⟨hk, σ, hσ, rfl, rfl⟩
+    exact ⟨hk, ⟨σ, hσ, rfl⟩, subst_unitTerm σ⟩
+  · rintro ⟨hk, ⟨σ, hσ, rfl⟩, rfl⟩
+    exact ⟨hk, σ, hσ, rfl, subst_unitTerm σ⟩
+
+/-- **The pieces of the reading context are per-star arrows** (support; ledger S0.sequent): the
+identity at `(a, a)`, the generic point at `(u, a)`, and the guard `[+i(pair(Q, P)), −o(⋆)]` at
+`(d, u)`, for `P` of `T_A` and `Q` of `T_B` under one context and `d` of sort `B × A`
+(`perStarArrow_oneStarArrow`). -/
+theorem perStarArrow_contextPieces (hu : κ u = some .one) (ha : κ a = some A)
+    (hd : κ d = some (.prod B A)) (hP : InT genSignature Γ A P) (hQ : InT genSignature Γ B Q) :
+    PerStarArrow κ a a (oneStarArrow X X) ∧ PerStarArrow κ u a (oneStarArrow unitTerm X) ∧
+      PerStarArrow κ d u (oneStarArrow (pairTerm Q P) unitTerm) :=
+  ⟨perStarArrow_oneStarArrow ha ha (inT_genericPoint (sortInhabited_gen A))
+      (inT_genericPoint (sortInhabited_gen A)),
+    perStarArrow_oneStarArrow hu ha InTWith.unit (inT_genericPoint (sortInhabited_gen A)),
+    perStarArrow_oneStarArrow hd hu (.pair hQ hP) InTWith.unit⟩
+
+/-- **The stars of the reading context's result are the stars of `F` that hit the joint pattern**
+(generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief of this step, (J5): "For
+every execution the composite has as many stars as F has stars hitting W"; the product-context
+note, #58 record 7357204609, l. 40: "Each count is read by one context"): for a per-star arrow
+`F : A → B` between generated types, typed patterns `P` of `T_A` and `Q` of `T_B` under one
+context, an atom `u` of sort `1` and an atom `d` of sort `B × A`, every selected composite `E` of
+(a selected composite of the generic point then a selected pairing of `F` with the identity) then
+the guard `[+i(pair(Q, P)), −o(⋆)]` is a per-star arrow `1 → 1` that has a star relating `⋆` to
+`⋆` iff some star of `F` hits `pair(P, Q)`, and two distinct such stars iff two distinct stars of
+`F` hit it. The counting step, through the one star of each fixed arrow
+(`hit_keyedJoin_right_oneStar`, `hit_keyedJoin_left_oneStar`, `hit_keyedPairing_fst_oneStar`):
+the window `(⋆, ⋆)`, pulled back along the guard, the point and the identity, is the window of
+`pair(P, Q)`. The pairing lists `(output, input)`, so the guard reads the pattern with its two
+components exchanged. With or without stars in `F`; no `HMGU`. -/
+theorem hits_pairingContext (hu : κ u = some .one) (ha : κ a = some A) (hb : κ b = some B)
+    (hd : κ d = some (.prod B A)) (hF : PerStarArrow κ a b F) (hP : InT genSignature Γ A P)
+    (hQ : InT genSignature Γ B Q) (hP₁ : SelectedPairingExecution a F (oneStarArrow X X) P₁)
+    (hQ₁ : SelectedCompositeExecution a (oneStarArrow unitTerm X) P₁ Q₁)
+    (hE : SelectedCompositeExecution d Q₁ (oneStarArrow (pairTerm Q P) unitTerm) E) :
+    PerStarArrow κ u u E ∧
+      (HitOnce κ u u E (pointWindow unitTerm unitTerm) ↔
+        JointWindowHit κ a b F Γ (pairTerm P Q)) ∧
+      (HitTwice κ u u E (pointWindow unitTerm unitTerm) ↔
+        JointWindowHitTwice κ a b F Γ (pairTerm P Q)) := by
+  obtain ⟨hid, hpt, hgd⟩ := perStarArrow_contextPieces hu ha hd hP hQ
+  obtain ⟨hP₁p, keyP, hkP⟩ := keyedPairing_of_selected ha hb ha hd hF hid hP₁
+  obtain ⟨hQ₁p, keyQ, hkQ⟩ := keyedJoin_of_selected hu ha hd hpt hP₁p hQ₁
+  obtain ⟨hEp, keyE, hkE⟩ := keyedJoin_of_selected hu hd hu hQ₁p hgd hE
+  obtain ⟨r₁, r₂⟩ := hit_keyedJoin_right_oneStar hkE
+    (fun j _ _ hr => occurs_oneStarArrow.mp hr.occurs) (pointWindow unitTerm unitTerm)
+  obtain ⟨l₁, l₂⟩ := hit_keyedJoin_left_oneStar hkQ
+    (fun i _ _ hr => occurs_oneStarArrow.mp hr.occurs)
+    (transportRight κ d u (oneStarArrow (pairTerm Q P) unitTerm) 0
+      (pointWindow unitTerm unitTerm))
+  obtain ⟨p₁, p₂⟩ := hit_keyedPairing_fst_oneStar hkP
+    (fun l _ _ hr => occurs_oneStarArrow.mp hr.occurs)
+    (transportLeft κ u a (oneStarArrow unitTerm X) 0
+      (transportRight κ d u (oneStarArrow (pairTerm Q P) unitTerm) 0
+        (pointWindow unitTerm unitTerm)))
+  -- the window `(⋆, ⋆)`, pulled back along the three stars, is the joint pattern's
+  have hwin : pairTransportSnd κ a a (oneStarArrow X X) 0
+      (transportLeft κ u a (oneStarArrow unitTerm X) 0
+        (transportRight κ d u (oneStarArrow (pairTerm Q P) unitTerm) 0
+          (pointWindow unitTerm unitTerm))) = jointWindow Γ (pairTerm P Q) := by
+    funext x₀ e₁
+    refine propext ⟨?_, fun hw => ?_⟩
+    · rintro ⟨e₂, hid', x₁, -, z, hgd', -, -⟩
+      obtain ⟨-, -, rfl⟩ := (starRelates_identity_iff ha _ _).mp hid'
+      obtain ⟨-, hinst, -⟩ := (starRelates_guard_iff hd hu (.pair hQ hP) _ _).mp hgd'
+      obtain ⟨σ, hσ, h1, h2⟩ := instanceSet_pair_iff.mp hinst
+      exact instanceSet_pair_iff.mpr ⟨σ, hσ, h2, h1⟩
+    · obtain ⟨σ, hσ, h1, h2⟩ := instanceSet_pair_iff.mp hw
+      have hx₀ : IsValue genSignature A x₀ := h1 ▸ isValue_subst_of_closedSorted hσ hP
+      exact ⟨x₀, (starRelates_identity_iff ha _ _).mpr ⟨rfl, hx₀, rfl⟩, unitTerm,
+        (starRelates_genericPoint_iff hu ha _ _).mpr ⟨rfl, rfl, hx₀⟩, unitTerm,
+        (starRelates_guard_iff hd hu (.pair hQ hP) _ _).mpr
+          ⟨rfl, instanceSet_pair_iff.mpr ⟨σ, hσ, h2, h1⟩, rfl⟩, rfl, rfl⟩
+  rw [hwin] at p₁ p₂
+  exact ⟨hEp, r₁.trans (l₁.trans p₁), r₂.trans (l₂.trans p₂)⟩
+
+/-- **The reading context's three executions exist, with principal unifiers** (generated; ledger
+G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU): under `HMGU`, for a per-star arrow
+`F : A → B` between generated types, with or without a star, a selected pairing of `F` with the
+identity (`selectedPairingsExist_holds`), a selected composite of the generic point then it, and
+a selected composite of that then the guard (`exists_selected_perStar`). `HMGU` enters here
+only. -/
+theorem exists_pairingContext (hMGU : HMGU) (hu : κ u = some .one) (ha : κ a = some A)
+    (hb : κ b = some B) (hd : κ d = some (.prod B A)) (hF : PerStarArrow κ a b F)
+    (hP : InT genSignature Γ A P) (hQ : InT genSignature Γ B Q) :
+    ∃ P₁ Q₁ E, SelectedPairingExecution a F (oneStarArrow X X) P₁ ∧
+      SelectedCompositeExecution a (oneStarArrow unitTerm X) P₁ Q₁ ∧
+      SelectedCompositeExecution d Q₁ (oneStarArrow (pairTerm Q P) unitTerm) E := by
+  obtain ⟨hid, hpt, hgd⟩ := perStarArrow_contextPieces hu ha hd hP hQ
+  obtain ⟨hex, hall⟩ := selectedPairingsExist_holds κ a b a d A B A ha hb ha hd F _ hF hid
+  obtain ⟨P₁, hP₁⟩ := hex hMGU
+  obtain ⟨Q₁, hQ₁⟩ := exists_selected_perStar hMGU hu ha hd hpt (hall P₁ hP₁).1
+  obtain ⟨E, hE⟩ := exists_selected_perStar hMGU hu hd hu
+    (keyedJoin_of_selected hu ha hd hpt (hall P₁ hP₁).1 hQ₁).1 hgd
+  exact ⟨P₁, Q₁, E, hP₁, hQ₁, hE⟩
+
+end Reading
+
+end PairingContexts
+
+/-- **(J5), proved: the context that reads the count at a joint pattern** (generated; ledger
+G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the statement `jointWindowRead`): the three
+pieces are per-star arrows (`PairingContexts.perStarArrow_contextPieces`); the stars of every
+result are counted by `PairingContexts.hits_pairingContext`, every star of a per-star arrow
+`1 → 1` lying in the window `(⋆, ⋆)` (`starHits_unit_iff`); the three verdicts are
+`unit_arrow_cases`'s, an arrow with ill-shaped splits failing every test
+(`not_psh_of_not_splitsWellShaped`); and the executions exist under `HMGU`
+(`PairingContexts.exists_pairingContext`). The verdict "several" is the universe's split
+condition, as in #526: no count of shadow classes is taken. -/
+theorem jointWindowRead_holds : jointWindowRead := by
+  intro κ u a b d A B hu ha hb hd F hF Γ P Q hP hQ
+  obtain ⟨hid, hpt, hgd⟩ := perStarArrow_contextPieces hu ha hd hP hQ
+  refine ⟨hid, hpt, hgd, fun P₁ Q₁ E hP₁ hQ₁ hE => ?_,
+    fun hMGU => exists_pairingContext hMGU hu ha hb hd hF hP hQ⟩
+  obtain ⟨hEp, h₁, h₂⟩ := hits_pairingContext hu ha hb hd hF hP hQ hP₁ hQ₁ hE
+  obtain ⟨c₀, c₁, c₂⟩ := unit_arrow_cases hu hEp
+  have occ₁ : (∃ o, Occurs E o) ↔ HitOnce κ u u E (pointWindow unitTerm unitTerm) :=
+    ⟨fun ⟨o, ho⟩ => ⟨o, (starHits_unit_iff hu hEp).mpr ho⟩, fun ⟨o, ho⟩ => ⟨o, ho.occurs⟩⟩
+  have occ₂ : (∃ o o', o ≠ o' ∧ Occurs E o ∧ Occurs E o') ↔
+      HitTwice κ u u E (pointWindow unitTerm unitTerm) :=
+    ⟨fun ⟨o, o', hoo, ho, ho'⟩ => ⟨o, o', hoo, (starHits_unit_iff hu hEp).mpr ho,
+        (starHits_unit_iff hu hEp).mpr ho'⟩,
+      fun ⟨o, o', hoo, ho, ho'⟩ => ⟨o, o', hoo, ho.occurs, ho'.occurs⟩⟩
+  exact ⟨hEp, occ₁.trans h₁, occ₂.trans h₂, fun hno => c₀ fun h => hno (h₁.mp h),
+    fun h hno => c₁ (h₁.mpr h) fun h' => hno (h₂.mp h'),
+    fun h _ => not_psh_of_not_splitsWellShaped (c₂ (h₂.mpr h))⟩
+
+/-- **(J5), proved: arrows that differ at a joint pattern are separated** (generated; ledger
+G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the statement `jointHittingSeparation`).
+- *The verdicts are told apart:* the stars of each result are counted by
+  `PairingContexts.hits_pairingContext`, and two per-star arrows `1 → 1` that are `≃_c` have
+  none, one or several stars alike (`sameHitsAt_unit_of_equivC`): the empty constellation passes
+  a point test, an ill-split arrow passes none, and only a member is `≃_c` to a member.
+- *Separation:* the two arrows differ at some typed pattern of `A × B` (classically), which has
+  the window of a pair `pair(P, Q)` under one context
+  (`PairingContexts.exists_pair_of_jointPattern`); results that were `≃_c` would make them hit
+  it alike. Under `HMGU` results of both exist (`PairingContexts.exists_pairingContext`).
+`HMGU` is a hypothesis of existence only. -/
+theorem jointHittingSeparation_holds : jointHittingSeparation := by
+  intro κ u a b d A B hu ha hb hd F F' hF hF'
+  have key : ∀ (Γ : SortCtx genSignature) (P Q : Term signature), InT genSignature Γ A P →
+      InT genSignature Γ B Q →
+      ∀ P₁ Q₁ E P₁' Q₁' E', SelectedPairingExecution a F (oneStarArrow X X) P₁ →
+        SelectedCompositeExecution a (oneStarArrow unitTerm X) P₁ Q₁ →
+        SelectedCompositeExecution d Q₁ (oneStarArrow (pairTerm Q P) unitTerm) E →
+        SelectedPairingExecution a F' (oneStarArrow X X) P₁' →
+        SelectedCompositeExecution a (oneStarArrow unitTerm X) P₁' Q₁' →
+        SelectedCompositeExecution d Q₁' (oneStarArrow (pairTerm Q P) unitTerm) E' →
+        EquivC (arrowLocation κ u u) E E' →
+          (JointWindowHit κ a b F Γ (pairTerm P Q) ↔
+            JointWindowHit κ a b F' Γ (pairTerm P Q)) ∧
+          (JointWindowHitTwice κ a b F Γ (pairTerm P Q) ↔
+            JointWindowHitTwice κ a b F' Γ (pairTerm P Q)) := by
+    intro Γ P Q hP hQ P₁ Q₁ E P₁' Q₁' E' hP₁ hQ₁ hE hP₁' hQ₁' hE' heq
+    obtain ⟨hEp, h₁, h₂⟩ := hits_pairingContext hu ha hb hd hF hP hQ hP₁ hQ₁ hE
+    obtain ⟨hEp', h₁', h₂'⟩ := hits_pairingContext hu ha hb hd hF' hP hQ hP₁' hQ₁' hE'
+    obtain ⟨s₁, s₂⟩ := sameHitsAt_unit_of_equivC hu hEp hEp' heq
+    exact ⟨h₁.symm.trans (s₁.trans h₁'), h₂.symm.trans (s₂.trans h₂')⟩
+  refine ⟨key, fun hn => ?_⟩
+  -- a joint pattern at which the two differ
+  obtain ⟨A', hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨B', hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨ha', hn⟩ := Classical.not_imp.mp hn
+  obtain ⟨hb', hn⟩ := Classical.not_imp.mp hn
+  obtain ⟨Γ, hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨W, hn⟩ := Classical.not_forall.mp hn
+  obtain ⟨hW, hdiff⟩ := Classical.not_imp.mp hn
+  obtain rfl : A' = A := Option.some.inj (ha'.symm.trans ha)
+  obtain rfl : B' = B := Option.some.inj (hb'.symm.trans hb)
+  obtain ⟨Γ', P, Q, hP, hQ, hiff⟩ := exists_pair_of_jointPattern hW
+  have hfun : jointWindow Γ W = jointWindow Γ' (pairTerm P Q) :=
+    funext fun x₀ => funext fun z => propext (hiff x₀ z)
+  refine ⟨Γ', P, Q, hP, hQ, fun P₁ Q₁ E P₁' Q₁' E' hP₁ hQ₁ hE hP₁' hQ₁' hE' heq => hdiff ?_,
+    fun hMGU => ?_⟩
+  · show SameHitsAt κ a b F F' (jointWindow Γ W)
+    rw [hfun]
+    exact key Γ' P Q hP hQ P₁ Q₁ E P₁' Q₁' E' hP₁ hQ₁ hE hP₁' hQ₁' hE' heq
+  · obtain ⟨P₁, Q₁, E, hP₁, hQ₁, hE⟩ := exists_pairingContext hMGU hu ha hb hd hF hP hQ
+    obtain ⟨P₁', Q₁', E', hP₁', hQ₁', hE'⟩ := exists_pairingContext hMGU hu ha hb hd hF' hP hQ
+    exact ⟨P₁, Q₁, E, P₁', Q₁', E', hP₁, hQ₁, hE, hP₁', hQ₁', hE'⟩
+
+/-- **(J6), proved: the capped hitting function on joint patterns is the greatest relation inside
+`≃_c` that selected composition and pairing with a fixed arrow keep** (generated; ledger G1.comp,
+given S0.*, S1.syntax, S1.wire and L.hMGU; the statement `jointHittingGreatest`). Clause by
+clause, with the hypotheses each takes:
+1. inside `≃_c`: (J2), `jointHittingEquivC_holds`. None.
+2. to 4. reflexive, symmetric, transitive: the invariant is two equivalences at each joint
+   pattern. None, and no `HMGU` for transitivity, unlike `ContextEquiv`'s.
+5. the four formers keep it: (J2) again; (J3), `jointHittingSelected_holds`, with the composites
+   per-star arrows (`keyedJoin_of_selected`); (J4), `jointHittingPairing_holds`, with the pairings
+   per-star arrows (`PairingContexts.keyedPairing_of_selected`). **None: no `HMGU`.**
+6. greatest: a relation of that kind relates the two results of the reading context, by its
+   pairing clause at the identity, then its two composition clauses; so they are `≃_c`, and (J5)
+   applies at every joint pattern (`jointHittingSeparation_holds`,
+   `PairingContexts.exists_pair_of_jointPattern`). **`HMGU`**, for the results to exist
+   (`PairingContexts.exists_pairingContext`); **an atom of sort `1`** and **an atom of sort
+   `B × A`**, where the context starts, ends and pairs.
+7. it refines the rectangle invariant: (J1). None.
+
+So only clause 6 takes a hypothesis. That its atoms are needed is shown at a typing with no atom
+of a product sort (`calNoProductAtom_greatest`, in `CaseTyped.PairingContextCalibration`). -/
+theorem jointHittingGreatest_holds : jointHittingGreatest := by
+  intro κ
+  refine ⟨fun a b A B F F' ha hb hF hF' h => jointHittingEquivC_holds κ a b A B ha hb F F' hF hF' h,
+    fun _ _ _ _ _ _ _ _ _ _ => ⟨Iff.rfl, Iff.rfl⟩,
+    fun _ _ _ _ h A B ha hb Γ W hW =>
+      ⟨(h A B ha hb Γ W hW).1.symm, (h A B ha hb Γ W hW).2.symm⟩,
+    fun _ _ _ _ _ h h' A B ha hb Γ W hW =>
+      ⟨(h A B ha hb Γ W hW).1.trans (h' A B ha hb Γ W hW).1,
+        (h A B ha hb Γ W hW).2.trans (h' A B ha hb Γ W hW).2⟩,
+    ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩, fun hMGU R hR u a b d A B F F' hu ha hb hd hF hF' h => ?_,
+    fun a b F F' h => jointHittingRefinesRectangles_holds κ a b F F' h⟩
+  · rintro a b F F' ⟨⟨A, ha⟩, ⟨B, hb⟩, hF, hF', hSJ⟩
+    exact jointHittingEquivC_holds κ a b A B ha hb F F' hF hF' hSJ
+  · rintro x a b U p F F' E E' hx hp ⟨⟨A, ha⟩, ⟨B, hb⟩, hF, hF', hSJ⟩ hE hE'
+    exact ⟨⟨U, hx⟩, ⟨B, hb⟩, (keyedJoin_of_selected hx ha hb hp hF hE).1,
+      (keyedJoin_of_selected hx ha hb hp hF' hE').1,
+      (jointHittingSelected_holds κ a b A B ha hb F F' hF hF' hSJ).1 x U p E E' hx hp hE hE'⟩
+  · rintro a b c C g F F' E E' hc hg ⟨⟨A, ha⟩, ⟨B, hb⟩, hF, hF', hSJ⟩ hE hE'
+    exact ⟨⟨A, ha⟩, ⟨C, hc⟩, (keyedJoin_of_selected ha hb hc hF hg hE).1,
+      (keyedJoin_of_selected ha hb hc hF' hg hE').1,
+      (jointHittingSelected_holds κ a b A B ha hb F F' hF hF' hSJ).2 c C g E E' hc hg hE hE'⟩
+  · rintro a b c d B C G F F' P P' hb hc hd hG ⟨⟨A, ha⟩, -, hF, hF', hSJ⟩ hP hP'
+    exact ⟨⟨A, ha⟩, ⟨_, hd⟩, (keyedPairing_of_selected ha hb hc hd hF hG hP).1,
+      (keyedPairing_of_selected ha hb hc hd hF' hG hP').1,
+      (jointHittingPairing_holds κ a b c d A B C ha hb hc F F' G hF hF' hG hSJ).1 hd P P' hP
+        hP'⟩
+  · rintro a b c d B C G F F' P P' hb hc hd hG ⟨⟨A, ha⟩, -, hF, hF', hSJ⟩ hP hP'
+    exact ⟨⟨A, ha⟩, ⟨_, hd⟩, (keyedPairing_of_selected ha hc hb hd hG hF hP).1,
+      (keyedPairing_of_selected ha hc hb hd hG hF' hP').1,
+      (jointHittingPairing_holds κ a b c d A B C ha hb hc F F' G hF hF' hG hSJ).2 hd P P' hP
+        hP'⟩
+  · intro A' B' ha' hb' Γ W hW
+    obtain rfl : A = A' := Option.some.inj (ha.symm.trans ha')
+    obtain rfl : B = B' := Option.some.inj (hb.symm.trans hb')
+    obtain ⟨Γ', P, Q, hP, hQ, hiff⟩ := exists_pair_of_jointPattern hW
+    have hfun : jointWindow Γ W = jointWindow Γ' (pairTerm P Q) :=
+      funext fun x₀ => funext fun z => propext (hiff x₀ z)
+    obtain ⟨hid, hpt, hgd⟩ := perStarArrow_contextPieces hu ha hd hP hQ
+    obtain ⟨P₁, Q₁, E, hP₁, hQ₁, hE⟩ := exists_pairingContext hMGU hu ha hb hd hF hP hQ
+    obtain ⟨P₁', Q₁', E', hP₁', hQ₁', hE'⟩ := exists_pairingContext hMGU hu ha hb hd hF' hP hQ
+    have r₁ : R a d P₁ P₁' :=
+      hR.2.1 a b a d B A (oneStarArrow X X) F F' P₁ P₁' hb ha hd hid h hP₁ hP₁'
+    have r₂ : R u d Q₁ Q₁' :=
+      hR.1.2.1 u a d .one (oneStarArrow unitTerm X) P₁ P₁' Q₁ Q₁' hu hpt r₁ hQ₁ hQ₁'
+    have r₃ : R u u E E' :=
+      hR.1.2.2 u d u .one (oneStarArrow (pairTerm Q P) unitTerm) Q₁ Q₁' E E' hu hgd r₂ hE hE'
+    show SameHitsAt κ a b F F' (jointWindow Γ W)
+    rw [hfun]
+    exact (jointHittingSeparation_holds κ u a b d A B hu ha hb hd F F' hF hF').1 Γ' P Q hP hQ
+      P₁ Q₁ E P₁' Q₁' E' hP₁ hQ₁ hE hP₁' hQ₁' hE' (hR.1.1 u u E E' r₃)
+
 end TranscendentalSyntax.MLL.CaseTyped
