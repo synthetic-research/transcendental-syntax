@@ -186,7 +186,9 @@ cylinder's lemmas, `Cylinder.mem_prod_pairTerm_iff`, `exists_instanceSet_gen`), 
 `CaseTyped.PointBiorthogonals` (`equivC_point_iff`, `eq_unitTerm_of_isValue_one`, `pairTerm_inj`,
 `instanceSet_value_iff`), `CaseTyped.ErasureInvariance` (`equivC_of_erasedEquivalent`) and
 `CaseTyped.Roles` (`typed_point`). No calibration module is imported;
-`CaseTyped.ConstraintCompilerCalibration` imports this one.
+`CaseTyped.ConstraintCompilerCalibration` imports this one, and so does, since the review of #535,
+the specification `CaseTyped.ConstraintCompilerChecked`, for `LocalConstraint.pull_wellScoped`,
+which the definition of its validated pullback needs.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
