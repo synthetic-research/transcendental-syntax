@@ -19,7 +19,8 @@ where it is an argument of #498's `CaseHom.comp`, and the parameter of the two r
 it.
 
 **Two things are kept apart,** as in the specification.
-- *What is supplied*: the objects, well-scoped systems, and the external restriction.
+- *What is supplied*: the objects, well-scoped systems, the external restriction, and the
+  category of the functions between admitted sets, the comparison's target.
 - *What the pole gives*: #498's ambient classes, their composition by execution and their
   comparison with functions. Every proof here reads them through `CaseHom.toFun_id`,
   `CaseHom.toFun_comp`, `CaseHom.toFun_surjective` and the three laws `CaseHom.id_comp`,

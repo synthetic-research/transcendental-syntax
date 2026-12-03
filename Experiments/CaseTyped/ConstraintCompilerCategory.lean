@@ -36,7 +36,9 @@ no longer imports `CaseTyped.ArrowCategory`.
   `CaseTyped.ConstraintCompilerChecked`) is two finite lists with a proof; its admitted values are
   those that its compiled guards admit. The restriction itself is external: which ambient classes
   are kept, and when two are identified, are defined here from the admitted values, as H8-15c
-  says ("an external restricted category construction using existing comparison").
+  says ("an external restricted category construction using existing comparison"). The category
+  of the functions between admitted sets, the target of the comparison since the review of #535,
+  is supplied too: its objects are the same systems, and its arrows are functions.
 - *What the pole gives*: the ambient arrows, #498's `≃_c`-classes of case-defined arrows, with
   their composition by execution and their comparison with functions (`CaseHom`, `CaseHom.comp`,
   `CaseHom.toFun`); and the classification of the members of an object's guarded behaviour, which
@@ -92,12 +94,12 @@ review, and the two of the review of #535, 10 and 11.
 9. `constraintCompiler_restricted_bundled`: under `HMGU`, a `LocalisedStellar.CategoryData` whose
    objects are the well-scoped systems and whose arrows are the classes of preserving arrows, with
    the identity classes, composition by the ambient composite, and the two statements above.
-10. `constraintCompiler_restricted_toFunction`: the function of the class of a
-    preserving arrow is that arrow's restriction, and the map from classes to functions between
-    the admitted values is injective and surjective.
-11. `constraintCompiler_restricted_functorial`: the function of the class of the
-    identity class is the identity function, and, under `HMGU`, the function of the class of an
-    ambient composite is the composite of the two classes' functions.
+10. `constraintCompiler_restricted_toFunction`: the function of the class of a preserving arrow
+    is that arrow's restriction, and the map from classes to functions between the admitted
+    values is injective and surjective.
+11. `constraintCompiler_restricted_functorial`: the function of the class of the identity class
+    is the identity function, and, under `HMGU`, the function of the class of an ambient
+    composite is the composite of the two classes' functions.
 
 Statements 10 and 11 are the `inj`, `surj`, `map_id` and `map_comp` of a
 `LocalisedStellar.FullyFaithfulTransfer` from the restricted category to

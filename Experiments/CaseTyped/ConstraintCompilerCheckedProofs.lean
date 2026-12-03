@@ -15,8 +15,11 @@ target, existing statement or checker changes, and no proof uses `HMGU`. The thr
 proved in `CaseTyped.ConstraintCompilerCalibration`.
 
 **Two things are kept apart,** as in the specification.
-- *The supplied validation*: sections 1 and 2 are about lists of scopes. They mention no value, no
-  test, no pole and no behaviour, and use no axiom of choice.
+- *The supplied validation*: sections 1 and 2 are about lists of scopes, and so is section 4, on
+  the checked constructor. They mention no value, no test, no pole and no behaviour, and use no
+  axiom of choice. Section 5, on the validated pullback, is about lists of constraints and, through
+  #530's exact admission and substitution, about admitted values: no test, no pole, no behaviour
+  and no axiom of choice either.
 - *What the pole gives*: `constraintCompiler_checked_classification_holds` is #530's
   `constraintCompiler_classification_holds`, which reads #520's theorems at the compiled family.
   Nothing about `P_sh` is proved again.
@@ -105,10 +108,10 @@ pullback among them.
 **Ledger** (plan §4). Scope: base. Generated here: the nine `_holds` theorems, each with its
 statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
 lemmas on the validation, the scope error and the checked compiler (L.encoding, S0.pres), on the
-checked constructor and on the equalities of pulled-back systems (L.encoding), on the pullback's
-admitted values and compiled family (S0.pres),
-`WellScopedSystem.admitted_iff` (S0.pres), and the two lemmas on a system's sort (S0.pres), whose
-rows changed module only. Supplied here: nothing.
+checked constructor and on the equalities of pulled-back systems (L.encoding), and on the
+pullback's admitted values and compiled family (S0.pres); `WellScopedSystem.admitted_iff`
+(S0.pres); and the two lemmas on a system's sort (S0.pres), whose rows changed module only.
+Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConstraintCompilerChecked`, for the statements and the supplied
 definitions; `CaseTyped.ConstraintCompilerProofs`, for #530's
