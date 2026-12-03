@@ -165,6 +165,7 @@ import Experiments.CaseTyped.SelectorCalibration
 import Experiments.CaseTyped.CentralTables
 import Experiments.CaseTyped.CentralTableProofs
 import Experiments.CaseTyped.CentralTableCalibration
+import Experiments.CaseTyped.CentralFixtures
 import Experiments.CaseTyped.CoproductEta
 import Experiments.CaseTyped.CoproductEtaProofs
 import Experiments.CaseTyped.PairingContextLaws
