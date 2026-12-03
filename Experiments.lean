@@ -108,6 +108,9 @@ import Experiments.CaseTyped.Naturals.PMCalibration
 import Experiments.CaseTyped.ContextualCongruence
 import Experiments.CaseTyped.ContextualCongruenceProofs
 import Experiments.CaseTyped.ContextualCongruenceCalibration
+import Experiments.CaseTyped.ConstraintCompiler
+import Experiments.CaseTyped.ConstraintCompilerProofs
+import Experiments.CaseTyped.ConstraintCompilerCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
