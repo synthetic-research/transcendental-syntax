@@ -159,6 +159,7 @@ import Experiments.CaseTyped.Naturals.PMCutsCalibration
 import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances
 import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration
 import Experiments.CaseTyped.Naturals.DirectWitnesses
+import Experiments.CaseTyped.Naturals.DirectWitnessesProofs
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
