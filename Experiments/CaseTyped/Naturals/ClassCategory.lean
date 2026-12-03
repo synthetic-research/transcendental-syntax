@@ -17,10 +17,10 @@ composite (`PMCuts.classCompositionNat`). Statement first: this module holds the
 every target as a `def … : Prop`, **with no proof but those a definition needs**, and nothing here
 is a hypothesis of a definition of an existing module. Every name is in the namespace
 `Naturals.ClassCategory`. The statements were committed before any proof; item 1's three targets,
-`ClassCategory.laws`, `ClassCategory.congruence` and `ClassCategory.comparison`, and item 2's
-`ClassCategory.pairLaws`, `ClassCategory.products` and `ClassCategory.productComparison` are now
-proved, each in full, in `CaseTyped.Naturals.ClassCategoryProofs`, each as
-`ClassCategory.X_holds`.
+`ClassCategory.laws`, `ClassCategory.congruence` and `ClassCategory.comparison`, and item 2's five,
+`ClassCategory.linearPairings`, `ClassCategory.pairingClasses`, `ClassCategory.pairLaws`,
+`ClassCategory.products` and `ClassCategory.productComparison`, are now proved, each in full, in
+`CaseTyped.Naturals.ClassCategoryProofs`, each as `ClassCategory.X_holds`.
 
 **What it defines.**
 - `ClassCategory.comp hcl`: #558's class-level composite at N, at a proof `hcl` of the interface
@@ -156,8 +156,7 @@ target mention it, or an execution (`CompositeExecution`, `PairingExecution`,
 **Ledger** (plan §4). Scope: naturals. Support, lean target, as a statement module's definitions
 are: `ClassCategory.comp`, `ClassCategory.ClassLaws` and `ClassCategory.categoryOf` (G3.PM, given
 S0.*, S1.wire and S3.N). Targets (kind generated, lean target until their proofs; lean proved:
-item 1's three, and `ClassCategory.pairLaws`, `ClassCategory.products` and
-`ClassCategory.productComparison`, proved in `CaseTyped.Naturals.ClassCategoryProofs`):
+items 1 and 2, proved in `CaseTyped.Naturals.ClassCategoryProofs`):
 `ClassCategory.laws` and `ClassCategory.congruence` (G3.PM, given S0.*, S1.wire and S3.N: a cut
 enters); `ClassCategory.comparison` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N);
 `ClassCategory.linearPairings` (G3.PM, given S0.*, S1.syntax and S1.wire: a pairing enters, over
@@ -273,8 +272,10 @@ def comparison : Prop :=
 /-! ## Item 2: pairing on the classes at N, with no `HMGU` -/
 
 /-- **The statement: a pairing execution of every two representatives with linear guards, with no
-`HMGU`** (target; ledger G3.PM, given S0.*, S1.syntax and S1.wire; the review of #555, 6176968952,
-item 6 (b)), over every sort signature `S` with a sort oracle, a code of its sorts and a closed
+`HMGU`** (target, proved in `CaseTyped.Naturals.ClassCategoryProofs`:
+`ClassCategory.linearPairings_holds`; ledger G3.PM, given S0.*, S1.syntax and S1.wire; the review
+of #555, 6176968952, item 6 (b)), over every sort signature `S` with a sort oracle, a code of its
+sorts and a closed
 value of each sort: for every two representatives `f : A → B` and `g : A → C` whose guards are
 linear (`PMCuts.LinearGuards`), a pairing execution of `f` and `g` exists (`PairingExecution`, the
 copy `Diag_A` cut against an `f × g`). #555's `pairings`, its first clause, with `HMGU` replaced by
@@ -288,7 +289,8 @@ def linearPairings : Prop :=
     ∀ (A B C : CaseSort S.Base) (f : ArrowQuotientRep A B) (g : ArrowQuotientRep A C),
       PMCuts.LinearGuards f.1 → PMCuts.LinearGuards g.1 → ∃ P, PairingExecution 0 f.1 g.1 P
 
-/-- **The statement: pairings on the classes at N, with no `HMGU`** (target; ledger G3.PM, given
+/-- **The statement: pairings on the classes at N, with no `HMGU`** (target, proved in
+`CaseTyped.Naturals.ClassCategoryProofs`: `ClassCategory.pairingClasses_holds`; ledger G3.PM, given
 S0.*, S1.syntax, S1.wire and S3.N; the review of #555, 6176968952, item 6 (b): "via a proved
 suitable representative existence theorem"), at N's signature:
 1. *through representatives with linear guards*: every two classes `p : A → B` and `q : A → C` have
