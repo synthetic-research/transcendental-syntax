@@ -25,10 +25,16 @@ base target or existing module changes, and `CaseTyped.NegativeGuards` is not ed
 - *The checked entry point* is `CaseTyped.ConstraintCompilerChecked`'s. `RecordShape.compile`, here,
   is the unchecked primitive: it does not validate scopes (`Fixtures.fixtureIllScoped`).
 
+**Since the review of #535** (review 6166690965, item 8), one definition came the other way:
+`RecordShape.ClassesCorrespond`, the correspondence of the `≃_c`-classes of two guarded behaviours,
+is here, moved from `CaseTyped.ConstraintCompilerCalibration` with its name and its statement, and
+its three lemmas are `CaseTyped.ConstraintCompilerProofs`'s. They are general, and no fixture.
+
 **Two things are kept apart.**
 - *What is supplied*, by this module: the fields, their values, the comb encoding with its reserved
   leaf, the constraints as lists, and the compiler, a function on lists. Everything under "What it
-  defines" is a supplied row of the ledger.
+  defines" is a supplied row of the ledger, but the correspondence of classes, which supplies
+  nothing: it is a `Prop` about two guarded behaviours.
 - *What the pole gives*: the classification of the members of the guarded behaviour, which is
   #520's (`guardedBehaviour_members_iff`, `guardedBehaviour_classification`). The statements here
   read it at the compiled family. Two read #520's raw-member theorem beyond that instance:
@@ -68,6 +74,11 @@ base target or existing module changes, and `CaseTyped.NegativeGuards` is not ed
   constant (`FieldSource`, `readThrough`, `RecordShape.ReadsFrom`, `composeSources`). Fixing a
   field to one value is the pullback along `fixSource`.
 - *A permutation of a field's allowed values*: `LocalConstraint.permuteValues`.
+- *A correspondence of classes* (`RecordShape.ClassesCorrespond`; the review of #530, item 7): what
+  it is for a relabelling of records to give a bijection between the `≃_c`-classes of the members
+  of two guarded behaviours, four clauses on closed points and members, with no quotient type. The
+  corollary on a permutation of a field's allowed values is stated with it, in
+  `CaseTyped.ConstraintCompilerProofs` (`constraintCompiler_permuteValues_classes`).
 
 **What it states,** in the brief's order, eleven groups, twenty statements. Each is a `Prop`; none
 is proved here. All are proved, each by its `_holds` theorem, in
@@ -215,7 +226,9 @@ Generated here, each stated here and proved in `CaseTyped.ConstraintCompilerProo
 none a target row, since in the base scope target rows stand only in `CaseTyped.Targets`: the
 statements (G1.rel, given S0.* and L.encoding). Calibration: the fixtures (G1.rel, given S0.* and
 L.encoding), proved in `CaseTyped.ConstraintCompilerCalibration`, and their data (S0.sorts,
-S0.pres, L.encoding; lean target, as #513's fixture data).
+S0.pres, L.encoding; lean target, as #513's fixture data). Support: `RecordShape.ClassesCorrespond`
+(G1.rel, lean proved), moved from the calibration (the review of #535, item 8), whose row is a
+support row since the review of #539 (item 7).
 
 **Imports.** `CaseTyped.NegativeGuards`, for cylinders, right combs and their products, the
 reserve cylinders, the guarded behaviour, `GuardAdmitted`, `CoversReserves` and the C2 data.
@@ -907,6 +920,51 @@ def constraintCompiler_permuteValues : Prop :=
         (GuardAdmitted S.sort (S.guards (cs.map (LocalConstraint.permuteValues i π)))
             (S.value fun j => if j = i then π (a j) else a j) ↔
           GuardAdmitted S.sort (S.guards cs) (S.value a))
+
+/-! ## A correspondence of the classes of two guarded behaviours (the review of #530, item 7)
+
+The definition that the corollary on a permutation of a field's allowed values is stated with
+(`constraintCompiler_permuteValues_classes`, in `CaseTyped.ConstraintCompilerProofs`). It is a
+definition, not a statement: nothing is asserted here. -/
+
+/-- **A relabelling of records gives a bijection between the `≃_c`-classes of two guarded
+behaviours** (support; ledger G1.rel; the review of #530, item 7, "a bijection on admitted
+classes"): for two systems on one shape, at two sites, and a map `p` of records,
+- the closed point of a record is a member of the first behaviour iff the closed point of its
+  image is a member of the second;
+- every member of the first is `≃_c` to the closed point of a record whose image's closed point
+  is a member of the second: the correspondence is defined on every class;
+- every member of the second is `≃_c` to the closed point of the image of a record whose closed
+  point is a member of the first: it reaches every class;
+- and two closed points that are members of the first are `≃_c` iff their images' closed points
+  are: it is well defined on the classes, and injective.
+
+*The equality* is `≃_c`, on both sides: the classes of members correspond one to one. No raw
+constellation of one behaviour is compared with one of the other, and nothing is said of the
+cylinders.
+
+Moved here from `CaseTyped.ConstraintCompilerCalibration`, its name and its statement unchanged
+(the review of #535, review 6166690965, item 8: "Move general ClassesCorrespond and its three
+supporting lemmas/theorem to compiler spec/proofs rather than leave general results inside
+calibration"). Its row of the ledger changed module then, and is a support row since the review
+of #539 (item 7): the definition is general, and no fixture's. -/
+def RecordShape.ClassesCorrespond (S : RecordShape) (cs cs' : List LocalConstraint)
+    (p : (Nat → Nat) → Nat → Nat) (o o' : StableSite) : Prop :=
+  (∀ a : Nat → Nat,
+    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
+      guardedBehaviour S.sort o' (S.guards cs') (point o' (S.value (p a)))) ∧
+  (∀ Φ, guardedBehaviour S.sort o (S.guards cs) Φ →
+    ∃ a : Nat → Nat, EquivC (Location.single o S.sort) Φ (point o (S.value a)) ∧
+      guardedBehaviour S.sort o' (S.guards cs') (point o' (S.value (p a)))) ∧
+  (∀ Ψ, guardedBehaviour S.sort o' (S.guards cs') Ψ →
+    ∃ a : Nat → Nat, EquivC (Location.single o' S.sort) Ψ (point o' (S.value (p a))) ∧
+      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a))) ∧
+  ∀ a b : Nat → Nat,
+    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) →
+    guardedBehaviour S.sort o (S.guards cs) (point o (S.value b)) →
+      (EquivC (Location.single o S.sort) (point o (S.value a)) (point o (S.value b)) ↔
+        EquivC (Location.single o' S.sort) (point o' (S.value (p a)))
+          (point o' (S.value (p b))))
 
 /-! ## The fixtures -/
 

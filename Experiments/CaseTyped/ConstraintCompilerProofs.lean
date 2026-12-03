@@ -16,7 +16,9 @@ the closure of `RecordShape.ReadsFrom` under composition, stand beside the compo
 (the review of #530, item 6). The proof of #530's twenty-first statement,
 `constraintCompiler_composition_holds`, is `CaseTyped.ConstraintCompilerCategoryProofs`'s since the
 review of #530 (review 6164795280, item 8), with its statement; neither this module nor the
-specification imports `CaseTyped.ArrowCategory` any more.
+specification imports `CaseTyped.ArrowCategory` any more. The corollary on the classes of members
+under a permutation of a field's allowed values, with its two lemmas, is here since the review of
+#535 (review 6166690965, item 8), moved from the calibration: it is general, and no fixture.
 
 **Two things are kept apart,** as in the specification.
 - *The supplied encoding*: sections 1 to 3, 5, 6, 8 and most of 9 are about lists, records and
@@ -87,6 +89,13 @@ specification imports `CaseTyped.ArrowCategory` any more.
     (`constraintCompiler_composeSources_assoc`).
 11. *Encoding independence, two cases* (`constraintCompiler_sameAdmitted_holds`,
     `constraintCompiler_permuteValues_holds`, through `LocalConstraint.permuteValues_holds_iff`).
+    *And the second, on the classes of members* (the review of #530, item 7;
+    `constraintCompiler_permuteValues_classes`): for a permutation of a field's allowed values, the
+    `≃_c`-classes of the members of the two guarded behaviours correspond one to one
+    (`RecordShape.ClassesCorrespond`), through `constraintCompiler_closedPoint_iff_admitted`,
+    `constraintCompiler_permuteValues`, the classification, and
+    `constraintCompiler_reaches_of_injective_range`, by which an injective map that keeps a finite
+    range reaches every value of it.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
 `CaseTyped.ConstraintCompiler`.
@@ -106,8 +115,11 @@ specification imports `CaseTyped.ArrowCategory` any more.
 
 **What is not claimed.**
 - Anything about the pole beyond #520's theorems, which are used as stated.
-- Encoding independence beyond `constraintCompiler_sameAdmitted` and
-  `constraintCompiler_permuteValues`; minimality or deduplication of the compiled family.
+- Encoding independence beyond `constraintCompiler_sameAdmitted`,
+  `constraintCompiler_permuteValues` and its corollary on the classes of members, which concerns
+  the order of a field's allowed values and nothing else: the reserved leaf stays last, and no raw
+  member of one behaviour is compared with one of another. Minimality or deduplication of the
+  compiled family.
 - An equality of guard lists under substitution or restriction to a fibre: the admitted values
   correspond, and the behaviours up to `≃_c`.
 - Anything about arrows: `constraintCompiler_composition_holds` and the restricted category are
@@ -135,13 +147,21 @@ specification imports `CaseTyped.ArrowCategory` any more.
   discarding and merging that H8-15c describes on cylinders are done by the compiler's aliasing.
 - *Library lemmas that use `Classical.choice`* are avoided where a direct induction is short:
   `List.getElem?_eraseIdx`, replaced by the private `getD_eraseIdx`, and `List.nodup_range`,
-  avoided in `nodup_tuplesBelow` by an induction on the first bound.
+  avoided in `nodup_tuplesBelow` by an induction on the first bound. One lemma does use it,
+  `constraintCompiler_reaches_of_injective_range`, which came from the calibration with its proof.
+- *The correspondence of classes is a definition*, the specification's
+  `RecordShape.ClassesCorrespond`, of four clauses on closed points and members, with no quotient
+  type; *that a permutation reaches every allowed value is derived*, by counting on lists, so that
+  the corollary has the hypotheses of `constraintCompiler_permuteValues` and no other.
 
-**Choice.** Eight theorems use `Classical.choice`, each through #520's theorems on the pole, which
-use it: `guardedBehaviour_classification_one`, `constraintCompiler_classification_holds`,
+**Choice.** Eleven theorems use `Classical.choice`. Ten use it through #520's theorems on the pole,
+which use it: `guardedBehaviour_classification_one`, `constraintCompiler_classification_holds`,
 `constraintCompiler_emptyRelation_holds`, `constraintCompiler_emptyField_holds`,
 `constraintCompiler_zeroCoordinates_holds`, `constraintCompiler_zeroCoordinates_false_holds`,
-`constraintCompiler_substitution_behaviours_holds` and `constraintCompiler_sameAdmitted_holds`.
+`constraintCompiler_substitution_behaviours_holds`, `constraintCompiler_sameAdmitted_holds`, and,
+moved here from the calibration, `constraintCompiler_closedPoint_iff_admitted` and
+`constraintCompiler_permuteValues_classes`. One uses it through core's `List.nodup_range`:
+`constraintCompiler_reaches_of_injective_range`, moved here too.
 Every other declaration uses at most `propext` and `Quot.sound`: the encoding, well-formedness,
 reserve coverage, exact admission, the size, aliasing, the empty scope, both restrictions, the
 admitted values under substitution and its composition, and the permutation of a field's values.
@@ -151,7 +171,11 @@ statement's row, which is now proved (G1.rel, given S0.* and L.encoding), and th
 typed record maps (G1.rel, given S0.* and L.encoding; proved). Support, proved: the
 lemmas on leaves, records, cylinders and the compiled family (S0.pres), on sizes and sorts
 (S0.sorts), on scopes, tuples, aliasing, pullbacks and permutations (L.encoding), and
-`guardedBehaviour_classification_one` (G1.rel). Supplied here: nothing.
+`guardedBehaviour_classification_one` (G1.rel). And, since the review of #535 (item 8), the
+corollary on the classes of members with its two lemmas, moved from the calibration. Since the
+review of #539 (item 7) the corollary's row is a generated row (G1.rel, given S0.* and
+L.encoding; proved) and the two lemmas' are support rows (G1.rel; L.encoding for the counting
+lemma; proved): they are general, and no fixture. Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConstraintCompiler`, for the statements and the supplied definitions;
 `CaseTyped.NegativeGuardProofs`, for #520's theorems (`guardedBehaviour_members_iff_holds`,
@@ -163,7 +187,9 @@ cylinder's lemmas, `Cylinder.mem_prod_pairTerm_iff`, `exists_instanceSet_gen`), 
 `CaseTyped.PointBiorthogonals` (`equivC_point_iff`, `eq_unitTerm_of_isValue_one`, `pairTerm_inj`,
 `instanceSet_value_iff`), `CaseTyped.ErasureInvariance` (`equivC_of_erasedEquivalent`) and
 `CaseTyped.Roles` (`typed_point`). No calibration module is imported;
-`CaseTyped.ConstraintCompilerCalibration` imports this one.
+`CaseTyped.ConstraintCompilerCalibration` imports this one, and so does, since the review of #535,
+the specification `CaseTyped.ConstraintCompilerChecked`, for `LocalConstraint.pull_wellScoped`,
+which the definition of its validated pullback needs.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -2300,5 +2326,167 @@ theorem constraintCompiler_permuteValues_holds : constraintCompiler_permuteValue
     · intro h c hc
       obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
       exact (d.permuteValues_holds_iff hinj a).mpr (h d hd)
+
+/-! ### A permutation of a field's allowed values, on the classes of members
+
+The review of #530, item 7: "A finite allowed-range permutation gives a bijection on admitted
+classes; bundle that as a corollary if needed." It is a corollary of
+`constraintCompiler_permuteValues` and of the classification, stated with an explicit notion of
+correspondence between the `≃_c`-classes of two guarded behaviours, the specification's
+`RecordShape.ClassesCorrespond`. The corollary and its two lemmas are general: they stood in
+`CaseTyped.ConstraintCompilerCalibration`, and are here since the review of #535 (review
+6166690965, item 8: "Move general ClassesCorrespond and its three supporting lemmas/theorem to
+compiler spec/proofs rather than leave general results inside calibration"), with their names,
+their statements and their proofs. Their rows of the ledger keep their values. -/
+
+/-- **The closed point of a record is a member iff the record's value is admitted** (support;
+ledger G1.rel): #520's `guardedBehaviour_closedPoint_iff` at a compiled family, whose guards are
+well-sorted, and a record's value, which is a value of the sort. Moved here from
+`CaseTyped.ConstraintCompilerCalibration`, unchanged (the review of #535, item 8). -/
+theorem constraintCompiler_closedPoint_iff_admitted (S : RecordShape) (cs : List LocalConstraint)
+    (o : StableSite) (a : Nat → Nat) :
+    guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
+      GuardAdmitted S.sort (S.guards cs) (S.value a) :=
+  (guardedBehaviour_closedPoint_iff (S.wellSorted_guards cs) (S.isValue_value a)).trans
+    ⟨fun h => ⟨S.isValue_value a, h⟩, fun h => h.2⟩
+
+/-- **An injective map that keeps a finite range reaches every value of it** (support; ledger
+L.encoding): the images of `0`, …, `n - 1` are `n` distinct numbers below `n`, so none is missing;
+if `y` were, they would be `n` distinct elements of a list of length `n - 1`. By counting, on
+lists, with core's `List.Nodup.length_le_of_subset`. It uses `Classical.choice`, through core's
+`List.nodup_range`. Moved here from `CaseTyped.ConstraintCompilerCalibration`, unchanged (the
+review of #535, item 8). -/
+theorem constraintCompiler_reaches_of_injective_range {π : Nat → Nat} {n : Nat}
+    (hinj : ∀ x y, π x = π y → x = y) (hrange : ∀ x, π x < n ↔ x < n) :
+    ∀ y, y < n → ∃ x, π x = y := by
+  intro y hy
+  have hnodup : ((List.range n).map π).Nodup :=
+    List.Pairwise.map π (fun a b hab h => hab (hinj a b h)) List.nodup_range
+  have hmem : y ∈ (List.range n).map π := by
+    refine Decidable.byContradiction fun hno => ?_
+    have hsub : (List.range n).map π ⊆ (List.range n).erase y := fun z hz => by
+      obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hz
+      exact (List.mem_erase_of_ne fun h : π x = y => hno (h ▸ hz)).mpr
+        (List.mem_range.mpr ((hrange x).mpr (List.mem_range.mp hx)))
+    have hle := hnodup.length_le_of_subset hsub
+    rw [List.length_map, List.length_range,
+      List.length_erase_of_mem (List.mem_range.mpr hy), List.length_range] at hle
+    exact absurd hle (Nat.not_le_of_lt (Nat.sub_lt (Nat.zero_lt_of_lt hy) Nat.one_pos))
+  obtain ⟨x, -, hx⟩ := List.mem_map.mp hmem
+  exact ⟨x, hx⟩
+
+/-- **A permutation of a field's allowed values gives a bijection on the classes of members**
+(generated; ledger G1.rel, given S0.* and L.encoding; the review of #530, item 7: "A finite
+allowed-range permutation gives a bijection on admitted classes; bundle that as a corollary if
+needed"): let `π` be injective and keep the allowed values of the field `i`, the hypotheses of
+`constraintCompiler_permuteValues`. Then, for a system of well-scoped constraints, at any two
+sites, the `≃_c`-classes of the members of its guarded behaviour and those of the system with `π`
+applied to that field's values correspond one to one, by `π` at the coordinate `i` of the records
+(`RecordShape.ClassesCorrespond`).
+
+*The equality* is `≃_c`-classes. The closed points correspond by
+`constraintCompiler_permuteValues` and #520's `guardedBehaviour_closedPoint_iff`; every member of
+either behaviour is `≃_c` to a satisfying record's closed point, by the classification at each
+system, and a satisfying record of the permuted system is the image of one, `π` reaching every
+allowed value; and two satisfying values' closed points are `≃_c` iff the values are equal, which
+`π` keeps and reflects, being injective. That `π` reaches every allowed value follows from the
+two hypotheses, the range being finite (`constraintCompiler_reaches_of_injective_range`).
+
+This is independence of the order in which a field's allowed values are listed, on the classes of
+members, as `constraintCompiler_permuteValues` is on the admitted values; the reserved leaf stays
+last, and nothing else of the encoding is concerned. It uses `Classical.choice`, through #520's
+theorems.
+
+Moved here from `CaseTyped.ConstraintCompilerCalibration`, its name, its statement and its proof
+unchanged (the review of #535, item 8). Its fixture, `Fixtures.fixturePermuteValues`, stays in the
+calibration. -/
+theorem constraintCompiler_permuteValues_classes (S : RecordShape) (cs : List LocalConstraint)
+    (i : Nat) (π : Nat → Nat) (hinj : ∀ x y, π x = π y → x = y)
+    (hrange : ∀ x, π x < S.size i ↔ x < S.size i) (hcs : ∀ c ∈ cs, c.WellScoped S)
+    (o o' : StableSite) :
+    S.ClassesCorrespond cs (cs.map (LocalConstraint.permuteValues i π))
+      (fun a j => if j = i then π (a j) else a j) o o' := by
+  have hsurj := constraintCompiler_reaches_of_injective_range hinj hrange
+  have hcs' : ∀ c ∈ cs.map (LocalConstraint.permuteValues i π), c.WellScoped S := fun c hc => by
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+    exact hcs d hd
+  have hperm := constraintCompiler_permuteValues_holds S cs i π hinj hrange hcs
+  have hadm := constraintCompiler_admitted_iff_holds S cs hcs
+  have hadm' := constraintCompiler_admitted_iff_holds S _ hcs'
+  have hclass := constraintCompiler_classification_holds S cs hcs o
+  have hclass' := constraintCompiler_classification_holds S _ hcs' o'
+  have hpoint : ∀ a : Nat → Nat,
+      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) ↔
+        guardedBehaviour S.sort o' (S.guards (cs.map (LocalConstraint.permuteValues i π)))
+          (point o' (S.value fun j => if j = i then π (a j) else a j)) := fun a =>
+    (constraintCompiler_closedPoint_iff_admitted S cs o a).trans
+      ((hperm a).symm.trans (constraintCompiler_closedPoint_iff_admitted S _ o' _).symm)
+  have hallowed : ∀ {a : Nat → Nat},
+      guardedBehaviour S.sort o (S.guards cs) (point o (S.value a)) →
+        ∀ j, j < S.arity → a j < S.size j := fun {a} h =>
+    ((hadm.2 a).mp ((hadm.1 _).mp
+      ((constraintCompiler_closedPoint_iff_admitted S cs o a).mp h))).1
+  refine ⟨hpoint, fun Φ hΦ => ?_, fun Ψ hΨ => ?_, fun a b ha hb => ?_⟩
+  · obtain ⟨v, ⟨a, rfl, ha, hholds⟩, hE⟩ := hclass.2.1 Φ hΦ
+    exact ⟨a, hE, (hpoint a).mp (hclass.1 _ ⟨a, rfl, ha, hholds⟩)⟩
+  · obtain ⟨v, ⟨b, rfl, hb, hholds⟩, hE⟩ := hclass'.2.1 Ψ hΨ
+    have hmem : guardedBehaviour S.sort o' (S.guards (cs.map (LocalConstraint.permuteValues i π)))
+        (point o' (S.value b)) := hclass'.1 _ ⟨b, rfl, hb, hholds⟩
+    by_cases hi : i < S.arity
+    · obtain ⟨x, hx⟩ := hsurj (b i) (hb i hi)
+      have hfun : (fun j => if j = i then π ((fun j => if j = i then x else b j) j)
+          else (fun j => if j = i then x else b j) j) = b := funext fun j => by
+        show (if j = i then π (if j = i then x else b j) else if j = i then x else b j) = b j
+        by_cases hj : j = i
+        · rw [ite_eq_left hj, ite_eq_left hj, hx, hj]
+        · rw [ite_eq_right hj, ite_eq_right hj]
+      refine ⟨fun j => if j = i then x else b j, ?_, ?_⟩
+      · show EquivC (Location.single o' S.sort) Ψ (point o' (S.value fun j =>
+          if j = i then π ((fun j => if j = i then x else b j) j)
+          else (fun j => if j = i then x else b j) j))
+        rw [hfun]
+        exact hE
+      · refine (hpoint _).mpr ?_
+        rw [hfun]
+        exact hmem
+    · have hval : S.value (fun j => if j = i then π (b j) else b j) = S.value b :=
+        (S.value_eq_iff _ b).mpr fun j hj => by
+          show min (if j = i then π (b j) else b j) (S.size j) = min (b j) (S.size j)
+          rw [ite_eq_right fun hji : j = i => hi (hji ▸ hj)]
+      refine ⟨b, ?_, ?_⟩
+      · show EquivC (Location.single o' S.sort) Ψ
+          (point o' (S.value fun j => if j = i then π (b j) else b j))
+        rw [hval]
+        exact hE
+      · refine (hpoint b).mpr ?_
+        rw [hval]
+        exact hmem
+  · have hb' := hallowed hb
+    have hsa : S.Satisfies cs (S.value a) :=
+      (hadm.1 _).mp ((constraintCompiler_closedPoint_iff_admitted S cs o a).mp ha)
+    have hsb : S.Satisfies cs (S.value b) :=
+      (hadm.1 _).mp ((constraintCompiler_closedPoint_iff_admitted S cs o b).mp hb)
+    have hsa' := (hadm'.1 _).mp
+      ((constraintCompiler_closedPoint_iff_admitted S _ o' _).mp ((hpoint a).mp ha))
+    have hsb' := (hadm'.1 _).mp
+      ((constraintCompiler_closedPoint_iff_admitted S _ o' _).mp ((hpoint b).mp hb))
+    have hpb : ∀ j, j < S.arity → (fun j => if j = i then π (b j) else b j) j < S.size j :=
+      ((hadm'.2 _).mp hsb').1
+    refine (hclass.2.2.1 _ _ hsa hsb).trans (Iff.trans ?_ (hclass'.2.2.1 _ _ hsa' hsb').symm)
+    constructor
+    · intro h
+      refine (S.value_eq_iff _ _).mpr fun j hj => ?_
+      show min (if j = i then π (a j) else a j) (S.size j) =
+        min (if j = i then π (b j) else b j) (S.size j)
+      rw [S.eq_of_value_eq h hb' hj]
+    · intro h
+      refine (S.value_eq_iff _ _).mpr fun j hj => ?_
+      have hj' : (if j = i then π (a j) else a j) = if j = i then π (b j) else b j :=
+        S.eq_of_value_eq h hpb hj
+      by_cases hji : j = i
+      · rw [ite_eq_left hji, ite_eq_left hji] at hj'
+        rw [hinj _ _ hj']
+      · rw [ite_eq_right hji, ite_eq_right hji] at hj'
+        rw [hj']
 
 end TranscendentalSyntax.MLL.CaseTyped
