@@ -10,8 +10,9 @@ second half of H8-15c (#58 record 7342327667, l. 31): a map of supplied tables `
 a record of `Γ` back to a record of `Δ` by reindexing its coordinates, and a record that
 satisfies `Γ`'s seven central laws (#540, `CaseTyped.CentralLaws`) is pulled back to one that
 satisfies `Δ`'s; not conversely. It is specified as the central laws were: every result and every
-fixture is a `def … : Prop`, stated here before any proof. The statements are to be proved in
-`CaseTyped.CentralRestrictionProofs`, and the fixtures in `CaseTyped.SelectorCalibration`.
+fixture is a `def … : Prop`, stated here before any proof. The three statements are since
+**proved**, each by its `_holds` theorem, in `CaseTyped.CentralRestrictionProofs`; the fixtures
+are to be proved in `CaseTyped.SelectorCalibration`.
 Nothing is proved in this module, and no existing module or statement changes.
 
 **Three things are kept apart.**
@@ -65,7 +66,8 @@ These are "compositions, endpoints, identities and 2-actions" (H8-15c, l. 31), t
 arguments that the laws read, and nowhere else. (iii) is what the theorem uses of the identities:
 see the choices.
 
-**What it states.** Each is a `Prop`; none is proved here.
+**What it states.** Each is a `Prop`; none is proved here. All three are proved, each by its
+`_holds` theorem, in `CaseTyped.CentralRestrictionProofs`.
 - (R1) `centralRestriction_laws`: the record read through the reindexing has, at each unknown
   whose image keeps the literal zeros, the value of the image unknown in `Γ`'s record; for tables
   with one modulus, each family's equations give that `Γ`'s law implies `Δ`'s law of the record
@@ -195,9 +197,9 @@ computations on lists, and the statements are `Prop`s.
 
 **Ledger** (plan §4). Scope: base. Supplied here: the map of tables with its identity, composite
 and action on unknowns, the reindexing, the unknowns that each family reads, and the equations
-(L.encoding). Generated here, each stated here and to be proved in
-`CaseTyped.CentralRestrictionProofs` (lean target until then), none a target row: the three
-statements (G1.rel, given S0.* and L.encoding). Calibration: the two fixtures' tables
+(L.encoding). Generated here, each stated here and proved in
+`CaseTyped.CentralRestrictionProofs` (lean proved), none a target row: the three statements
+(G1.rel, given S0.* and L.encoding). Calibration: the two fixtures' tables
 (L.encoding; lean target, as #530's fixture data) and the two fixtures (G1.rel, given S0.* and
 L.encoding), to be proved in `CaseTyped.SelectorCalibration`.
 
@@ -422,12 +424,12 @@ end CentralRestriction
 
 /-! ## The statements
 
-Each is a `Prop`, stated here before any proof; `CaseTyped.CentralRestrictionProofs` is to prove
+Each is a `Prop`, stated here before any proof; `CaseTyped.CentralRestrictionProofs` proves
 them, each by its `_holds` theorem. They are stated of every two tables and every map of tables,
 with no hypothesis but the equations named. -/
 
-/-- **(R1) Restriction keeps the laws** (generated; ledger G1.rel, given S0.* and L.encoding; to
-be proved in `CaseTyped.CentralRestrictionProofs`: `centralRestriction_laws_holds`; #58 record
+/-- **(R1) Restriction keeps the laws** (generated; ledger G1.rel, given S0.* and L.encoding;
+proved in `CaseTyped.CentralRestrictionProofs`: `centralRestriction_laws_holds`; #58 record
 7342327667, H8-15c, l. 31: "Source validity implies restricted validity"; the review of #540,
 item 8 (b)): for every two tables `Δ` and `Γ`, every map of tables `σ` and every assignment `a`
 of `Γ`'s coordinates, with `ρ` the reindexing,
@@ -465,7 +467,7 @@ def centralRestriction_laws : Prop :=
       (0 < Δ.modulus → Γ.IsRecord a → Δ.IsRecord (readThrough (σ.reindex Δ Γ) a)))
 
 /-- **(R2) Restriction on admitted values and on members, through #530's substitution**
-(generated; ledger G1.rel, given S0.* and L.encoding; to be proved in
+(generated; ledger G1.rel, given S0.* and L.encoding; proved in
 `CaseTyped.CentralRestrictionProofs`: `centralRestriction_admitted_holds`; #58 record 7342327667,
 H8-15c, l. 31: "This proves exact preimage at the level of closed codes and hence rigid
 behaviours, not equality of raw guard lists"): for tables `Δ` and `Γ` with a positive modulus and
@@ -509,7 +511,7 @@ def centralRestriction_admitted : Prop :=
               (point o' (Δ.shape.value (readThrough (σ.reindex Δ Γ) a)))
 
 /-- **(R4) The identity and the composition of reindexings** (generated; ledger G1.rel, given
-S0.* and L.encoding; to be proved in `CaseTyped.CentralRestrictionProofs`:
+S0.* and L.encoding; proved in `CaseTyped.CentralRestrictionProofs`:
 `centralRestriction_identity_comp_holds`; the review of #530, review 6164795280, item 10: "typed
 reindexing identities/composition"; H8-15c, l. 31, "strict composition of restrictions on record
 values"):
