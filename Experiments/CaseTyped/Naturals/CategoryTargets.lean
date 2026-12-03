@@ -12,7 +12,8 @@ and quotient/category comparison"; 6164060826, item 7: "Bundle the quotient cate
 comparison on objects/homs, identity and composition with conditional execution existence;
 explicit finite-signature embedding follows only once defined"): IK's K1, `M_c^N` as a category,
 and the comparison of IK's K2 with PM, on the category. Every target is a `def … : Prop`:
-**nothing is proved here**, and nothing here is a hypothesis of any definition. The proofs are in
+**nothing is proved here**, and nothing here is a hypothesis of any definition. The statements
+were committed before any proof; the three targets are now proved, each in full, in
 `CaseTyped.Naturals.Category`.
 
 **The targets.**
@@ -62,9 +63,12 @@ explicit HMGU").
   arrows is *the* category of case-defined arrows when `o` is a bijection, each `cls A B` is onto
   the arrows `o A → o B` with the `≃_c`-classes as its fibres, the identities are the classes of
   the identity star, and the composite of two classes is the class of every execution of the wired
-  cut of their representatives (`IsNatArrowCategory`). Two such categories are isomorphic, by a
-  unique isomorphism that commutes with `o` and `cls`; the quotient hom-types that
-  `CaseTyped.Naturals.Category` builds are one. This keeps the statements free of the
+  cut of their representatives (`IsNatArrowCategory`). The quotient hom-types that
+  `CaseTyped.Naturals.Category` builds give one (`natCaseArrowCategory`). With principal unifiers
+  the identities and the composites of such a category are determined on the classes, executions
+  existing, so two such categories are then isomorphic, by a unique isomorphism over `o` and
+  `cls`: a remark by hand, which is not stated in Lean. Where a wired cut has no execution the
+  composition clause says nothing of that composite. This keeps the statements free of the
   construction, and lets the comparison be stated for every such category.
 - *Composition is execution.* The predicate mentions `CompositeExecution` only: relational
   composition appears in the comparison's last clause, as what the composite's relation is, never
@@ -103,8 +107,8 @@ through it `WiredCutExecution` and `SiteRelocation.relocate`, which use `Classic
 base's composition targets do; `natArrowTypingImmaterial` mentions it too. `natArrowTyping`,
 `NatArrowRep` and `natArrowRel` use none; `IsNatArrowCategory` mentions `CompositeExecution`.
 
-**Ledger** (plan §4). Scope: naturals. Targets (kind target; lean target, or proved once
-`CaseTyped.Naturals.Category` proves them): `natArrowTypingImmaterial` (G3.PM, given S0.* and
+**Ledger** (plan §4). Scope: naturals. Targets (kind target, lean proved: each is proved in
+`CaseTyped.Naturals.Category`): `natArrowTypingImmaterial` (G3.PM, given S0.* and
 S3.N), `natArrowCategory` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N) and
 `natArrowCategoryComparison` (G3.PM, given S0.*, S1.wire and S3.N). Support: `natArrowTyping`,
 `NatArrowRep`, `natArrowRel` and `IsNatArrowCategory` (G3.PM). Supplied here: nothing. Generated
@@ -163,7 +167,7 @@ case-defined arrows up to ≃_c"):
   class `[g] ∘ [f]`.
 The identity star is a representative, every execution of two representatives is one, and with
 principal unifiers executions exist: that is `natArrowCategory`, which makes the last two clauses
-bind. A category with these data is determined up to a unique isomorphism over `o` and `cls`. -/
+bind. Where a wired cut has no execution, the last clause says nothing of that composite. -/
 def IsNatArrowCategory (𝒞 : LocalisedStellar.CategoryData)
     (o : CaseSort natSignature.Base → 𝒞.Obj)
     (cls : (A B : CaseSort natSignature.Base) → NatArrowRep A B → 𝒞.Hom (o A) (o B)) : Prop :=
@@ -177,8 +181,9 @@ def IsNatArrowCategory (𝒞 : LocalisedStellar.CategoryData)
 
 /-! ## The targets -/
 
-/-- **The typing of the arrows of `M_c^N` is immaterial, and so is the atom of a cut** (target;
-ledger G3.PM; the review of #496, for the base: "account for the fixed typing
+/-- **The typing of the arrows of `M_c^N` is immaterial, and so is the atom of a cut** (target,
+proved in `CaseTyped.Naturals.Category`: `natArrowTypingImmaterial_holds`; ledger G3.PM; the review
+of #496, for the base: "account for the fixed typing
 assignment/indexing"; the base's `arrowCategoryEquivFinSet`, its clauses 1 and 2, at the generated
 types): at every assignment `κ` and atoms `a`, `b` with `κ a = some A` and `κ b = some B`, the
 location of `⊢ A^⊥, B` and its case-defined arrows are those of `natArrowTyping A B`, so `≃_c` and
@@ -192,7 +197,9 @@ def natArrowTypingImmaterial : Prop :=
     ∀ (b b' : Nat) (f g E : RawConstellation signature),
       CompositeExecution b f g E ↔ CompositeExecution b' f g E
 
-/-- **K1: `M_c^N` is a category, as category data, with principal unifiers** (target; ledger G3.PM;
+/-- **K1: `M_c^N` is a category, as category data, with principal unifiers** (target, proved in
+`CaseTyped.Naturals.Category`: `natArrowCategory_holds`, with the category `natCaseArrowCategory`;
+ledger G3.PM;
 IK report l. 76, "K1: theorem. M_c^N is a category", and §1.5, l. 286, "by A4"; VIK report l. 18;
 the review of #525, 6164060826, item 7: "Bundle the quotient category … with conditional execution
 existence"; the review of #498, for the base: "construct the thin quotient interface under explicit
@@ -220,7 +227,8 @@ def natArrowCategory : Prop :=
         (cls : (A B : CaseSort natSignature.Base) → NatArrowRep A B → 𝒞.Hom (o A) (o B)),
       IsNatArrowCategory 𝒞 o cls)
 
-/-- **K2 on the category: the comparison of `M_c^N` with PM** (target; ledger G3.PM; IK report
+/-- **K2 on the category: the comparison of `M_c^N` with PM** (target, proved in
+`CaseTyped.Naturals.Category`: `natArrowCategoryComparison_holds`; ledger G3.PM; IK report
 l. 78, "K2 … M_c^N ≅ PM, an isomorphism of categories", and §1.5, ll. 299–304: "Φ : M_c^N → Set,
 τ ↦ V_τ, [f] ↦ f̄, is: a functor, by A4; faithful, by S; injective on objects: V_τ determines τ.
 Its image is PM"; VIK report l. 18 and ll. 89–95; the review of #525, 6164060826, item 7: "prove the
