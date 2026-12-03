@@ -596,6 +596,7 @@ Experiments.CaseTyped.CaseArrowContextProofs	X
 Experiments.CaseTyped.CaseArrowContextCalibration	X
 Experiments.CaseTyped.CaseDefinedContexts	X
 Experiments.CaseTyped.CaseDefinedContextProofs	X
+Experiments.CaseTyped.CaseDefinedContextCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
