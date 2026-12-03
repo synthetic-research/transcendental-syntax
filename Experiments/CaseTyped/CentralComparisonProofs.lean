@@ -1,0 +1,1088 @@
+import Experiments.CaseTyped.CentralComparison
+import Experiments.CaseTyped.CentralBundleProofs
+
+/-!
+# R_c⁺: the central tables decoded and compared with independent categorical data, proved
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X). This module proves the targets that `CaseTyped.CentralComparison` states.
+
+(The module header is completed with the proofs.)
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+namespace CentralComparison
+
+open CentralLaws CentralTables CentralBundles CentralTwoCategories
+
+/-! ## 0. `Z/m` as `Fin m`, read through congruences of integers -/
+
+section Residues
+
+variable {m : Nat}
+
+/-- **A congruence is a multiple of the modulus** (support; ledger L.encoding). -/
+theorem dvd_of_eqMod {x y : Int} (h : EqMod m x y) : (m : Int) ∣ x - y :=
+  Int.dvd_of_emod_eq_zero (Int.emod_eq_emod_iff_emod_sub_eq_zero.mp h)
+
+/-- **A multiple of the modulus is a congruence** (support; ledger L.encoding). -/
+theorem eqMod_of_dvd {x y : Int} (h : (m : Int) ∣ x - y) : EqMod m x y :=
+  Int.emod_eq_emod_iff_emod_sub_eq_zero.mpr (Int.emod_eq_zero_of_dvd h)
+
+/-- **Two residues are equal iff congruent** (support; ledger L.encoding). -/
+theorem fin_eq_of_eqMod {a b : Fin m} (h : EqMod m (a.val : Int) (b.val : Int)) : a = b := by
+  apply Fin.ext
+  have ha : ((a.val : Int)) % (m : Int) = a.val :=
+    Int.emod_eq_of_lt (by omega) (by have := a.isLt; omega)
+  have hb : ((b.val : Int)) % (m : Int) = b.val :=
+    Int.emod_eq_of_lt (by omega) (by have := b.isLt; omega)
+  have h' : ((a.val : Int)) % (m : Int) = ((b.val : Int)) % (m : Int) := h
+  rw [ha, hb] at h'
+  omega
+
+/-- **Equal residues are congruent** (support; ledger L.encoding). -/
+theorem eqMod_of_fin_eq {a b : Fin m} (h : a = b) : EqMod m (a.val : Int) (b.val : Int) := by
+  rw [h]
+  exact EqMod.refl _ _
+
+/-- **The sum of residues** (support; ledger L.encoding): congruent to the sum of the numbers. -/
+theorem val_add_eqMod (a b : Fin m) :
+    EqMod m ((a + b : Fin m).val : Int) ((a.val : Int) + b.val) := by
+  show ((a + b : Fin m).val : Int) % (m : Int) = ((a.val : Int) + b.val) % (m : Int)
+  rw [Fin.val_add, Int.natCast_emod, Int.natCast_add, Int.emod_emod]
+
+/-- **The difference of residues** (support; ledger L.encoding). -/
+theorem val_sub_eqMod (a b : Fin m) :
+    EqMod m ((a - b : Fin m).val : Int) ((a.val : Int) - b.val) := by
+  show ((a - b : Fin m).val : Int) % (m : Int) = ((a.val : Int) - b.val) % (m : Int)
+  rw [Fin.val_sub, Int.natCast_emod, Int.emod_emod, Int.natCast_add,
+    Int.natCast_sub (Nat.le_of_lt b.isLt)]
+  have h : (m : Int) - b.val + a.val = (a.val - b.val) + m := by omega
+  rw [h, Int.add_emod_right]
+
+/-- **The negative of a residue** (support; ledger L.encoding). -/
+theorem val_neg_eqMod (a : Fin m) : EqMod m ((-a : Fin m).val : Int) (-(a.val : Int)) := by
+  show ((-a : Fin m).val : Int) % (m : Int) = (-(a.val : Int)) % (m : Int)
+  rw [Fin.neg_def]
+  show (((m - a.val) % m : Nat) : Int) % (m : Int) = _
+  rw [Int.natCast_emod, Int.emod_emod, Int.natCast_sub (Nat.le_of_lt a.isLt)]
+  have h : (m : Int) - a.val = -(a.val : Int) + m := by omega
+  rw [h, Int.add_emod_right]
+
+/-- **A residue read back** (support; ledger L.encoding): `ofInt` of an integer is its remainder. -/
+theorem val_ofInt (hm : 0 < m) (x : Int) : ((ofInt hm x).val : Int) = x % (m : Int) :=
+  Int.toNat_of_nonneg (Int.emod_nonneg x (by omega))
+
+/-- **A residue read back, as a congruence** (support; ledger L.encoding). -/
+theorem ofInt_eqMod (hm : 0 < m) (x : Int) : EqMod m ((ofInt hm x).val : Int) x := by
+  show ((ofInt hm x).val : Int) % (m : Int) = x % (m : Int)
+  rw [val_ofInt, Int.emod_emod]
+
+/-- **`ofInt` of a residue is the residue** (support; ledger L.encoding). -/
+theorem ofInt_val (hm : 0 < m) (a : Fin m) : ofInt hm (a.val : Int) = a :=
+  fin_eq_of_eqMod (ofInt_eqMod hm _)
+
+/-- **A residue whose number is `0` is a unit of the sum** (support; ledger L.encoding). -/
+theorem add_of_val_zero (a z : Fin m) (hz : z.val = 0) : a + z = a :=
+  fin_eq_of_eqMod ((val_add_eqMod a z).trans (by rw [hz]; exact EqMod.refl _ _))
+
+end Residues
+
+/-! ## 1. The decoding -/
+
+section Laws
+
+variable (C : Checked)
+
+/-- **The decoded base has the independent laws, from the first three strict groups** (support;
+ledger L.encoding): the typing laws from well-formedness, the rest from `CellsStrict`,
+`VerticalStrict` and `HorizontalStrict`. -/
+theorem decodeBase_of_strict (h1 : CellsStrict C.tables) (h2 : VerticalStrict C.tables)
+    (h3 : HorizontalStrict C.tables) : (decodeBase C).IsStrictTwoGroupoid := by
+  obtain ⟨i1, i2, i3, i4, i5, i6, -⟩ := C.wellFormed.2
+  obtain ⟨c1, c2, c3⟩ := h1
+  obtain ⟨v1, v2, v3⟩ := h2
+  obtain ⟨z1, z2, z3, z4⟩ := h3
+  exact
+    { src1_id1 := fun x => Fin.ext (i1 _ (Fin.isLt x)).1
+      tgt1_id1 := fun x => Fin.ext (i1 _ (Fin.isLt x)).2
+      src1_comp1 := fun w u h =>
+        Fin.ext (i2 _ (Fin.isLt w) _ (Fin.isLt u) (composable1_iff.mpr (congrArg Fin.val h))).1
+      tgt1_comp1 := fun w u h =>
+        Fin.ext (i2 _ (Fin.isLt w) _ (Fin.isLt u) (composable1_iff.mpr (congrArg Fin.val h))).2
+      comp1_id1 := fun u => Fin.ext (c2 _ (Fin.isLt u)).1
+      id1_comp1 := fun u => Fin.ext (c2 _ (Fin.isLt u)).2
+      comp1_assoc := fun v w u hvw hwu =>
+        Fin.ext (c1 _ (Fin.isLt v) _ (Fin.isLt w) _ (Fin.isLt u)
+          (composable1_iff.mpr (congrArg Fin.val hvw)) (composable1_iff.mpr (congrArg Fin.val hwu)))
+      src1_src2 := fun θ => Fin.ext (i3 _ (Fin.isLt θ)).1
+      tgt1_src2 := fun θ => Fin.ext (i3 _ (Fin.isLt θ)).2
+      src2_id2 := fun u => Fin.ext (i4 _ (Fin.isLt u)).1
+      tgt2_id2 := fun u => Fin.ext (i4 _ (Fin.isLt u)).2
+      src2_vcomp := fun η θ h =>
+        Fin.ext (i5 _ (Fin.isLt η) _ (Fin.isLt θ) (composable2_iff.mpr (congrArg Fin.val h))).1
+      tgt2_vcomp := fun η θ h =>
+        Fin.ext (i5 _ (Fin.isLt η) _ (Fin.isLt θ) (composable2_iff.mpr (congrArg Fin.val h))).2
+      vcomp_id2 := fun θ => Fin.ext (v2 _ (Fin.isLt θ)).1
+      id2_vcomp := fun θ => Fin.ext (v2 _ (Fin.isLt θ)).2
+      vcomp_assoc := fun ζ η θ hζη hηθ =>
+        Fin.ext (v1 _ (Fin.isLt ζ) _ (Fin.isLt η) _ (Fin.isLt θ)
+          (composable2_iff.mpr (congrArg Fin.val hζη)) (composable2_iff.mpr (congrArg Fin.val hηθ)))
+      src2_hcomp := fun η θ h =>
+        Fin.ext (i6 _ (Fin.isLt η) _ (Fin.isLt θ) (composable1_iff.mpr (congrArg Fin.val h))).1
+      tgt2_hcomp := fun η θ h =>
+        Fin.ext (i6 _ (Fin.isLt η) _ (Fin.isLt θ) (composable1_iff.mpr (congrArg Fin.val h))).2
+      hcomp_id2 := fun θ => Fin.ext (z2 _ (Fin.isLt θ)).1
+      id2_hcomp := fun θ => Fin.ext (z2 _ (Fin.isLt θ)).2
+      hcomp_assoc := fun ζ η θ hζη hηθ =>
+        Fin.ext (z1 _ (Fin.isLt ζ) _ (Fin.isLt η) _ (Fin.isLt θ)
+          (composable1_iff.mpr (congrArg Fin.val hζη)) (composable1_iff.mpr (congrArg Fin.val hηθ)))
+      hcomp_id2_id2 := fun w u h =>
+        Fin.ext (z3 _ (Fin.isLt w) _ (Fin.isLt u) (composable1_iff.mpr (congrArg Fin.val h)))
+      interchange := fun η' η θ' θ hη hθ h =>
+        Fin.ext (z4 _ (Fin.isLt η') _ (Fin.isLt η) _ (Fin.isLt θ') _ (Fin.isLt θ)
+          (composable2_iff.mpr (congrArg Fin.val hη)) (composable2_iff.mpr (congrArg Fin.val hθ))
+          (composable1_iff.mpr (congrArg Fin.val h)))
+      inv1 := fun u => by
+        obtain ⟨v, hv, h₁, h₂, h₃, h₄⟩ := c3 _ (Fin.isLt u)
+        exact ⟨⟨v, hv⟩, Fin.ext h₁, Fin.ext h₂, Fin.ext h₃, Fin.ext h₄⟩
+      inv2 := fun θ => by
+        obtain ⟨η, hη, h₁, h₂, h₃, h₄⟩ := v3 _ (Fin.isLt θ)
+        exact ⟨⟨η, hη⟩, Fin.ext h₁, Fin.ext h₂, Fin.ext h₃, Fin.ext h₄⟩ }
+
+/-- **The first three strict groups, from the decoded base's independent laws** (support; ledger
+L.encoding). -/
+theorem strict_of_decodeBase (hD : (decodeBase C).IsStrictTwoGroupoid) :
+    CellsStrict C.tables ∧ VerticalStrict C.tables ∧ HorizontalStrict C.tables := by
+  refine ⟨⟨fun v hv w hw u hu hvw hwu => ?_, fun u hu => ?_, fun u hu => ?_⟩,
+    ⟨fun ζ hζ η hη θ hθ hζη hηθ => ?_, fun θ hθ => ?_, fun θ hθ => ?_⟩,
+    ⟨fun ζ hζ η hη θ hθ hζη hηθ => ?_, fun θ hθ => ?_, fun w hw u hu h => ?_,
+      fun η' hη' η hη θ' hθ' θ hθ h₁ h₂ h₃ => ?_⟩⟩
+  · exact congrArg Fin.val (hD.comp1_assoc ⟨v, hv⟩ ⟨w, hw⟩ ⟨u, hu⟩
+      (Fin.ext (composable1_iff.mp hvw)) (Fin.ext (composable1_iff.mp hwu)))
+  · exact ⟨congrArg Fin.val (hD.comp1_id1 ⟨u, hu⟩), congrArg Fin.val (hD.id1_comp1 ⟨u, hu⟩)⟩
+  · obtain ⟨v, h₁, h₂, h₃, h₄⟩ := hD.inv1 ⟨u, hu⟩
+    exact ⟨v.val, v.isLt, congrArg Fin.val h₁, congrArg Fin.val h₂, congrArg Fin.val h₃,
+      congrArg Fin.val h₄⟩
+  · exact congrArg Fin.val (hD.vcomp_assoc ⟨ζ, hζ⟩ ⟨η, hη⟩ ⟨θ, hθ⟩
+      (Fin.ext (composable2_iff.mp hζη)) (Fin.ext (composable2_iff.mp hηθ)))
+  · exact ⟨congrArg Fin.val (hD.vcomp_id2 ⟨θ, hθ⟩), congrArg Fin.val (hD.id2_vcomp ⟨θ, hθ⟩)⟩
+  · obtain ⟨η, h₁, h₂, h₃, h₄⟩ := hD.inv2 ⟨θ, hθ⟩
+    exact ⟨η.val, η.isLt, congrArg Fin.val h₁, congrArg Fin.val h₂, congrArg Fin.val h₃,
+      congrArg Fin.val h₄⟩
+  · exact congrArg Fin.val (hD.hcomp_assoc ⟨ζ, hζ⟩ ⟨η, hη⟩ ⟨θ, hθ⟩
+      (Fin.ext (composable1_iff.mp hζη)) (Fin.ext (composable1_iff.mp hηθ)))
+  · exact ⟨congrArg Fin.val (hD.hcomp_id2 ⟨θ, hθ⟩), congrArg Fin.val (hD.id2_hcomp ⟨θ, hθ⟩)⟩
+  · exact congrArg Fin.val (hD.hcomp_id2_id2 ⟨w, hw⟩ ⟨u, hu⟩ (Fin.ext (composable1_iff.mp h)))
+  · exact congrArg Fin.val (hD.interchange ⟨η', hη'⟩ ⟨η, hη⟩ ⟨θ', hθ'⟩ ⟨θ, hθ⟩
+      (Fin.ext (composable2_iff.mp h₁)) (Fin.ext (composable2_iff.mp h₂))
+      (Fin.ext (composable1_iff.mp h₃)))
+
+/-- **The decoded action has the independent laws, from the last three strict groups** (support;
+ledger L.encoding): the typing laws from well-formedness, the rest from `FibresStrict`,
+`ActionStrict` and `ComponentsStrict`. -/
+theorem decodeAction_of_strict (h1 : FibresStrict C.tables) (h2 : ActionStrict C.tables)
+    (h3 : ComponentsStrict C.tables) : (decodeAction C).IsStrict := by
+  obtain ⟨-, -, -, -, -, -, i7, i8, i9, i10, i11, i12⟩ := C.wellFormed.2
+  obtain ⟨f1, f2, f3⟩ := h1
+  obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h2
+  obtain ⟨k1, k2, k3, k4⟩ := h3
+  exact
+    { over_src_tgt := fun h => Fin.ext (i7 _ (Fin.isLt h))
+      src_id := fun a => Fin.ext (i8 _ (Fin.isLt a)).1
+      tgt_id := fun a => Fin.ext (i8 _ (Fin.isLt a)).2
+      src_comp := fun k h hc =>
+        Fin.ext (i9 _ (Fin.isLt k) _ (Fin.isLt h) (composable_iff.mpr (congrArg Fin.val hc))).1
+      tgt_comp := fun k h hc =>
+        Fin.ext (i9 _ (Fin.isLt k) _ (Fin.isLt h) (composable_iff.mpr (congrArg Fin.val hc))).2
+      comp_id := fun h => Fin.ext (f2 _ (Fin.isLt h)).1
+      id_comp := fun h => Fin.ext (f2 _ (Fin.isLt h)).2
+      comp_assoc := fun l k h hlk hkh =>
+        Fin.ext (f1 _ (Fin.isLt l) _ (Fin.isLt k) _ (Fin.isLt h)
+          (composable_iff.mpr (congrArg Fin.val hlk)) (composable_iff.mpr (congrArg Fin.val hkh)))
+      inv := fun h => by
+        obtain ⟨k, hk, h₁, h₂, h₃, h₄⟩ := f3 _ (Fin.isLt h)
+        exact ⟨⟨k, hk⟩, Fin.ext h₁, Fin.ext h₂, Fin.ext h₃, Fin.ext h₄⟩
+      over_actPoint := fun u a ha =>
+        Fin.ext (i10 _ (Fin.isLt u) _ (Fin.isLt a) (pointOver_iff.mpr (congrArg Fin.val ha)))
+      src_actArrow := fun u h ho =>
+        Fin.ext (i11 _ (Fin.isLt u) _ (Fin.isLt h) (arrowOver_iff.mpr (congrArg Fin.val ho))).1
+      tgt_actArrow := fun u h ho =>
+        Fin.ext (i11 _ (Fin.isLt u) _ (Fin.isLt h) (arrowOver_iff.mpr (congrArg Fin.val ho))).2
+      actArrow_id := fun u a ha =>
+        Fin.ext (a1 _ (Fin.isLt u) _ (Fin.isLt a) (pointOver_iff.mpr (congrArg Fin.val ha)))
+      actArrow_comp := fun u k h ho hc =>
+        Fin.ext (a2 _ (Fin.isLt u) _ (Fin.isLt k) _ (Fin.isLt h)
+          (arrowOver_iff.mpr (congrArg Fin.val ho)) (composable_iff.mpr (congrArg Fin.val hc)))
+      actPoint_id1 := fun a => Fin.ext (a3 _ (Fin.isLt a))
+      actArrow_id1 := fun h => Fin.ext (a4 _ (Fin.isLt h))
+      actPoint_comp1 := fun w u a hwu ha =>
+        Fin.ext (a5 _ (Fin.isLt w) _ (Fin.isLt u) _ (Fin.isLt a)
+          (composable1_iff.mpr (congrArg Fin.val hwu)) (pointOver_iff.mpr (congrArg Fin.val ha)))
+      actArrow_comp1 := fun w u h hwu ho =>
+        Fin.ext (a6 _ (Fin.isLt w) _ (Fin.isLt u) _ (Fin.isLt h)
+          (composable1_iff.mpr (congrArg Fin.val hwu)) (arrowOver_iff.mpr (congrArg Fin.val ho)))
+      src_component := fun θ a ha =>
+        Fin.ext (i12 _ (Fin.isLt θ) _ (Fin.isLt a) (pointOver_iff.mpr (congrArg Fin.val ha))).1
+      tgt_component := fun θ a ha =>
+        Fin.ext (i12 _ (Fin.isLt θ) _ (Fin.isLt a) (pointOver_iff.mpr (congrArg Fin.val ha))).2
+      naturality := fun θ h ho =>
+        Fin.ext (k1 _ (Fin.isLt θ) _ (Fin.isLt h) (arrowOver_iff.mpr (congrArg Fin.val ho)))
+      component_id2 := fun u a ha =>
+        Fin.ext (k2 _ (Fin.isLt u) _ (Fin.isLt a) (pointOver_iff.mpr (congrArg Fin.val ha)))
+      component_vcomp := fun η θ a hc ha =>
+        Fin.ext (k3 _ (Fin.isLt η) _ (Fin.isLt θ) _ (Fin.isLt a)
+          (composable2_iff.mpr (congrArg Fin.val hc)) (pointOver_iff.mpr (congrArg Fin.val ha)))
+      component_hcomp := fun η θ a hc ha =>
+        Fin.ext (k4 _ (Fin.isLt η) _ (Fin.isLt θ) _ (Fin.isLt a)
+          (composable1_iff.mpr (congrArg Fin.val hc)) (pointOver_iff.mpr (congrArg Fin.val ha))) }
+
+/-- **The last three strict groups, from the decoded action's independent laws** (support; ledger
+L.encoding). -/
+theorem strict_of_decodeAction (hE : (decodeAction C).IsStrict) :
+    FibresStrict C.tables ∧ ActionStrict C.tables ∧ ComponentsStrict C.tables := by
+  refine ⟨⟨fun l hl k hk h hh hlk hkh => ?_, fun h hh => ?_, fun h hh => ?_⟩,
+    ⟨fun u hu a ha ho => ?_, fun u hu k hk h hh ho hc => ?_, fun a ha => ?_, fun h hh => ?_,
+      fun w hw u hu a ha hwu ho => ?_, fun w hw u hu h hh hwu ho => ?_⟩,
+    ⟨fun θ hθ h hh ho => ?_, fun u hu a ha ho => ?_, fun η hη θ hθ a ha hc ho => ?_,
+      fun η hη θ hθ a ha hc ho => ?_⟩⟩
+  · exact congrArg Fin.val (hE.comp_assoc ⟨l, hl⟩ ⟨k, hk⟩ ⟨h, hh⟩
+      (Fin.ext (composable_iff.mp hlk)) (Fin.ext (composable_iff.mp hkh)))
+  · exact ⟨congrArg Fin.val (hE.comp_id ⟨h, hh⟩), congrArg Fin.val (hE.id_comp ⟨h, hh⟩)⟩
+  · obtain ⟨k, h₁, h₂, h₃, h₄⟩ := hE.inv ⟨h, hh⟩
+    exact ⟨k.val, k.isLt, congrArg Fin.val h₁, congrArg Fin.val h₂, congrArg Fin.val h₃,
+      congrArg Fin.val h₄⟩
+  · exact congrArg Fin.val (hE.actArrow_id ⟨u, hu⟩ ⟨a, ha⟩ (Fin.ext (pointOver_iff.mp ho)))
+  · exact congrArg Fin.val (hE.actArrow_comp ⟨u, hu⟩ ⟨k, hk⟩ ⟨h, hh⟩
+      (Fin.ext (arrowOver_iff.mp ho)) (Fin.ext (composable_iff.mp hc)))
+  · exact congrArg Fin.val (hE.actPoint_id1 ⟨a, ha⟩)
+  · exact congrArg Fin.val (hE.actArrow_id1 ⟨h, hh⟩)
+  · exact congrArg Fin.val (hE.actPoint_comp1 ⟨w, hw⟩ ⟨u, hu⟩ ⟨a, ha⟩
+      (Fin.ext (composable1_iff.mp hwu)) (Fin.ext (pointOver_iff.mp ho)))
+  · exact congrArg Fin.val (hE.actArrow_comp1 ⟨w, hw⟩ ⟨u, hu⟩ ⟨h, hh⟩
+      (Fin.ext (composable1_iff.mp hwu)) (Fin.ext (arrowOver_iff.mp ho)))
+  · exact congrArg Fin.val (hE.naturality ⟨θ, hθ⟩ ⟨h, hh⟩ (Fin.ext (arrowOver_iff.mp ho)))
+  · exact congrArg Fin.val (hE.component_id2 ⟨u, hu⟩ ⟨a, ha⟩ (Fin.ext (pointOver_iff.mp ho)))
+  · exact congrArg Fin.val (hE.component_vcomp ⟨η, hη⟩ ⟨θ, hθ⟩ ⟨a, ha⟩
+      (Fin.ext (composable2_iff.mp hc)) (Fin.ext (pointOver_iff.mp ho)))
+  · exact congrArg Fin.val (hE.component_hcomp ⟨η, hη⟩ ⟨θ, hθ⟩ ⟨a, ha⟩
+      (Fin.ext (composable1_iff.mp hc)) (Fin.ext (pointOver_iff.mp ho)))
+
+end Laws
+
+
+section Coordinates
+
+variable (C : Checked)
+
+/-- **An arrow is an identity iff it is the identity of its source** (support; ledger
+L.encoding): #540's test, at well-formed tables, whose identities are loops. -/
+theorem isIdent_iff_eq {h : Nat} (hh : h < C.tables.arrows) :
+    C.tables.isIdent h = true ↔ h = C.tables.ident (C.tables.src h) := by
+  unfold Tables.isIdent
+  simp only [Bool.and_eq_true, beq_iff_eq]
+  refine ⟨fun h' => h'.2, fun he => ⟨?_, he⟩⟩
+  obtain ⟨-, -, -, -, -, -, -, i8, -⟩ := C.wellFormed.2
+  exact ((congrArg C.tables.tgt he).trans (i8 _ (C.wellFormed.src_lt hh)).2).symm
+
+/-- **A 1-cell is an identity iff it is the identity of its source** (support; ledger
+L.encoding): at well-formed tables. -/
+theorem isIdent1_iff_eq {u : Nat} (hu : u < C.tables.cells1) :
+    C.tables.isIdent1 u = true ↔ u = C.tables.ident1 (C.tables.src1 u) := by
+  rw [isIdent1_iff]
+  refine ⟨fun h' => h'.2, fun he => ⟨?_, he⟩⟩
+  obtain ⟨i1, -⟩ := C.wellFormed.2
+  exact ((congrArg C.tables.tgt1 he).trans (i1 _ (C.wellFormed.src1_lt hu)).2).symm
+
+/-- **A 2-cell is an identity iff it is the identity of its source** (support; ledger
+L.encoding): at well-formed tables. -/
+theorem isIdent2_iff_eq {θ : Nat} (hθ : θ < C.tables.cells2) :
+    C.tables.isIdent2 θ = true ↔ θ = C.tables.ident2 (C.tables.src2 θ) := by
+  unfold Tables.isIdent2
+  simp only [Bool.and_eq_true, beq_iff_eq]
+  refine ⟨fun h' => h'.2, fun he => ⟨?_, he⟩⟩
+  obtain ⟨-, -, -, i4, -⟩ := C.wellFormed.2
+  exact ((congrArg C.tables.tgt2 he).trans (i4 _ (C.wellFormed.src2_lt hθ)).2).symm
+
+/-- **A decoded arrow is an identity iff #540's test says so** (support; ledger L.encoding). -/
+theorem isIdentity_iff (h : (decodeAction C).Arrow) :
+    (decodeAction C).IsIdentity h ↔ C.tables.isIdent (Fin.val h) = true :=
+  Fin.ext_iff.trans (isIdent_iff_eq C (Fin.isLt h)).symm
+
+/-- **A decoded 1-cell is an identity iff #540's test says so** (support; ledger L.encoding). -/
+theorem isIdentity1_iff (u : (decodeBase C).Cell1) :
+    (decodeBase C).IsIdentity1 u ↔ C.tables.isIdent1 (Fin.val u) = true :=
+  Fin.ext_iff.trans (isIdent1_iff_eq C (Fin.isLt u)).symm
+
+/-- **A decoded 2-cell is an identity iff #540's test says so** (support; ledger L.encoding). -/
+theorem isIdentity2_iff (θ : (decodeBase C).Cell2) :
+    (decodeBase C).IsIdentity2 θ ↔ C.tables.isIdent2 (Fin.val θ) = true :=
+  Fin.ext_iff.trans (isIdent2_iff_eq C (Fin.isLt θ)).symm
+
+/-- **A decoded arrow is no identity iff #540's test says so** (support; ledger L.encoding). -/
+theorem not_isIdentity_iff (h : (decodeAction C).Arrow) :
+    ¬ (decodeAction C).IsIdentity h ↔ C.tables.isIdent (Fin.val h) = false := by
+  rw [Bool.eq_false_iff]
+  exact not_congr (isIdentity_iff C h)
+
+/-- **A decoded 1-cell is no identity iff #540's test says so** (support; ledger L.encoding). -/
+theorem not_isIdentity1_iff (u : (decodeBase C).Cell1) :
+    ¬ (decodeBase C).IsIdentity1 u ↔ C.tables.isIdent1 (Fin.val u) = false := by
+  rw [Bool.eq_false_iff]
+  exact not_congr (isIdentity1_iff C u)
+
+/-- **A decoded 2-cell is no identity iff #540's test says so** (support; ledger L.encoding). -/
+theorem not_isIdentity2_iff (θ : (decodeBase C).Cell2) :
+    ¬ (decodeBase C).IsIdentity2 θ ↔ C.tables.isIdent2 (Fin.val θ) = false := by
+  rw [Bool.eq_false_iff]
+  exact not_congr (isIdentity2_iff C θ)
+
+end Coordinates
+
+end CentralComparison
+
+namespace CentralTwoCategories
+
+/-! ## 2. The total category -/
+
+section TotalLaws
+
+variable {G : TwoCategoryData} {A : ActionData G} (hG : G.IsStrict) (hA : A.IsStrict)
+
+/-- **An identity after a total arrow** (support; ledger L.encoding). -/
+theorem TotalArrow.comp_identity (f : TotalArrow G A) (a : A.Point) (ha : a = f.point)
+    (h : f.point = A.tgt (TotalArrow.identity hG hA a).arrow) :
+    TotalArrow.comp hG hA f (TotalArrow.identity hG hA a) h = f := by
+  subst ha
+  apply TotalArrow.ext
+  · rfl
+  · show G.comp1 f.cell (G.id1 (A.over f.point)) = f.cell
+    rw [f.over_point]
+    exact hG.comp1_id1 _
+  · show A.comp f.arrow (A.actArrow f.cell (A.id f.point)) = f.arrow
+    rw [hA.actArrow_id _ _ f.over_point, ← f.src_arrow, hA.comp_id]
+
+/-- **A total arrow after an identity** (support; ledger L.encoding). -/
+theorem TotalArrow.identity_comp (f : TotalArrow G A) (a : A.Point) (ha : a = A.tgt f.arrow)
+    (h : (TotalArrow.identity hG hA a).point = A.tgt f.arrow) :
+    TotalArrow.comp hG hA (TotalArrow.identity hG hA a) f h = f := by
+  subst ha
+  apply TotalArrow.ext
+  · rfl
+  · show G.comp1 (G.id1 (A.over (A.tgt f.arrow))) f.cell = f.cell
+    rw [f.over_tgt hA]
+    exact hG.id1_comp1 _
+  · show A.comp (A.id (A.tgt f.arrow)) (A.actArrow (G.id1 (A.over (A.tgt f.arrow))) f.arrow) =
+      f.arrow
+    rw [← hA.over_src_tgt, hA.actArrow_id1, hA.id_comp]
+
+/-- **`A_w h` lies over the target of `w`** (support; ledger L.encoding): for `(w, k)` after
+`(u, h)`. -/
+theorem TotalArrow.over_src_actArrow (hA : A.IsStrict) {g f : TotalArrow G A}
+    (hc : g.point = A.tgt f.arrow) :
+    A.over (A.src (A.actArrow g.cell f.arrow)) = G.tgt1 g.cell := by
+  rw [hA.over_src_tgt, ← TotalArrow.arrows_composable hA hc]
+  exact g.over_src hA
+
+/-- **Composites of equal total arrows are equal** (support; ledger L.encoding): the proof of
+composability is irrelevant. -/
+theorem TotalArrow.comp_congr {g g' f f' : TotalArrow G A} (hg : g = g') (hf : f = f')
+    (h : g.point = A.tgt f.arrow) (h' : g'.point = A.tgt f'.arrow) :
+    TotalArrow.comp hG hA g f h = TotalArrow.comp hG hA g' f' h' := by
+  subst hg
+  subst hf
+  rfl
+
+/-- **Composition of total arrows is associative** (support; ledger L.encoding). -/
+theorem TotalArrow.comp_assoc (e g f : TotalArrow G A) (heg : e.point = A.tgt g.arrow)
+    (hgf : g.point = A.tgt f.arrow) (h₁ : e.point = A.tgt (TotalArrow.comp hG hA g f hgf).arrow)
+    (h₂ : (TotalArrow.comp hG hA e g heg).point = A.tgt f.arrow) :
+    TotalArrow.comp hG hA e (TotalArrow.comp hG hA g f hgf) h₁ =
+      TotalArrow.comp hG hA (TotalArrow.comp hG hA e g heg) f h₂ := by
+  have hcg := TotalArrow.cells_composable hA heg
+  have hcf := TotalArrow.cells_composable hA hgf
+  have hof := TotalArrow.over_src_of_composable hA hgf
+  have hog := TotalArrow.over_src_of_composable hA heg
+  have hag := TotalArrow.arrows_composable hA heg
+  have haf := TotalArrow.arrows_composable hA hgf
+  have hoAf : A.over (A.src (A.actArrow g.cell f.arrow)) = G.src1 e.cell :=
+    (TotalArrow.over_src_actArrow hA hgf).trans hcg.symm
+  apply TotalArrow.ext
+  · rfl
+  · exact hG.comp1_assoc _ _ _ hcg hcf
+  · show A.comp e.arrow (A.actArrow e.cell (A.comp g.arrow (A.actArrow g.cell f.arrow))) =
+      A.comp (A.comp e.arrow (A.actArrow e.cell g.arrow))
+        (A.actArrow (G.comp1 e.cell g.cell) f.arrow)
+    have h3 : A.src (A.actArrow e.cell g.arrow) =
+        A.tgt (A.actArrow e.cell (A.actArrow g.cell f.arrow)) := by
+      rw [hA.src_actArrow _ _ hog, hA.tgt_actArrow _ _ hoAf, haf]
+    rw [hA.actArrow_comp _ _ _ hoAf haf, hA.actArrow_comp1 _ _ _ hcg hof,
+      hA.comp_assoc _ _ _ hag h3]
+
+/-- **An identity 2-cell after a total 2-cell, vertically** (support; ledger L.encoding). -/
+theorem TotalCell.vcomp_identity (θ : TotalCell G A)
+    (h : θ.source = (TotalCell.identity hG hA θ.source).target) :
+    TotalCell.vcomp hG hA θ (TotalCell.identity hG hA θ.source) h = θ := by
+  apply TotalCell.ext
+  · show G.vcomp θ.base (G.id2 θ.source.cell) = θ.base
+    rw [θ.source_cell]
+    exact hG.vcomp_id2 _
+  · rfl
+  · rfl
+
+/-- **A total 2-cell after an identity 2-cell, vertically** (support; ledger L.encoding). -/
+theorem TotalCell.identity_vcomp (θ : TotalCell G A)
+    (h : (TotalCell.identity hG hA θ.target).source = θ.target) :
+    TotalCell.vcomp hG hA (TotalCell.identity hG hA θ.target) θ h = θ := by
+  apply TotalCell.ext
+  · show G.vcomp (G.id2 θ.target.cell) θ.base = θ.base
+    rw [θ.target_cell]
+    exact hG.id2_vcomp _
+  · rfl
+  · rfl
+
+variable [DecidableEq A.Point] [DecidableEq G.Cell1] [DecidableEq A.Arrow]
+
+/-- **The total composite of composable arrows** (support; ledger L.encoding). -/
+theorem total_comp1 (g f : TotalArrow G A) (h : g.point = A.tgt f.arrow) :
+    (total G A hG hA).comp1 g f = TotalArrow.comp hG hA g f h :=
+  dite_eq_left h
+
+/-- **The total vertical composite of composable 2-cells** (support; ledger L.encoding). -/
+theorem total_vcomp (η θ : TotalCell G A) (h : η.source = θ.target) :
+    (total G A hG hA).vcomp η θ = TotalCell.vcomp hG hA η θ h :=
+  dite_eq_left h
+
+/-- **The total horizontal composite of composable 2-cells** (support; ledger L.encoding). -/
+theorem total_hcomp (φ θ : TotalCell G A) (h : φ.source.point = A.tgt θ.source.arrow) :
+    (total G A hG hA).hcomp φ θ = TotalCell.hcomp hG hA φ θ h :=
+  dite_eq_left h
+
+/-- **A total composite starts where its first arrow does** (support; ledger L.encoding). -/
+theorem total_src1_comp1 (w u : TotalArrow G A) (h : w.point = A.tgt u.arrow) :
+    ((total G A hG hA).comp1 w u).point = u.point := by
+  rw [total_comp1 hG hA w u h]
+  rfl
+
+/-- **A total composite ends where its second arrow does** (support; ledger L.encoding). -/
+theorem total_tgt1_comp1 (w u : TotalArrow G A) (h : w.point = A.tgt u.arrow) :
+    A.tgt ((total G A hG hA).comp1 w u).arrow = A.tgt w.arrow := by
+  rw [total_comp1 hG hA w u h]
+  exact hA.tgt_comp _ _ (TotalArrow.arrows_composable hA h)
+
+/-- **Total composition is associative** (support; ledger L.encoding). -/
+theorem total_comp1_assoc (v w u : TotalArrow G A) (hvw : v.point = A.tgt w.arrow)
+    (hwu : w.point = A.tgt u.arrow) :
+    (total G A hG hA).comp1 v ((total G A hG hA).comp1 w u) =
+      (total G A hG hA).comp1 ((total G A hG hA).comp1 v w) u := by
+  have h₁ : v.point = A.tgt (TotalArrow.comp hG hA w u hwu).arrow := by
+    show v.point = A.tgt (A.comp w.arrow (A.actArrow w.cell u.arrow))
+    rw [hA.tgt_comp _ _ (TotalArrow.arrows_composable hA hwu)]
+    exact hvw
+  have h₂ : (TotalArrow.comp hG hA v w hvw).point = A.tgt u.arrow := hwu
+  rw [total_comp1 hG hA w u hwu, total_comp1 hG hA v w hvw,
+    total_comp1 hG hA v (TotalArrow.comp hG hA w u hwu) h₁,
+    total_comp1 hG hA (TotalArrow.comp hG hA v w hvw) u h₂]
+  exact TotalArrow.comp_assoc hG hA v w u hvw hwu h₁ h₂
+
+/-- **A total vertical composite starts where its first 2-cell does** (support; ledger
+L.encoding). -/
+theorem total_src2_vcomp (η θ : TotalCell G A) (h : η.source = θ.target) :
+    ((total G A hG hA).vcomp η θ).source = θ.source := by
+  rw [total_vcomp hG hA η θ h]
+  rfl
+
+/-- **A total vertical composite ends where its second 2-cell does** (support; ledger
+L.encoding). -/
+theorem total_tgt2_vcomp (η θ : TotalCell G A) (h : η.source = θ.target) :
+    ((total G A hG hA).vcomp η θ).target = η.target := by
+  rw [total_vcomp hG hA η θ h]
+  rfl
+
+/-- **Total vertical composition is associative** (support; ledger L.encoding). -/
+theorem total_vcomp_assoc (ζ η θ : TotalCell G A) (hζη : ζ.source = η.target)
+    (hηθ : η.source = θ.target) :
+    (total G A hG hA).vcomp ζ ((total G A hG hA).vcomp η θ) =
+      (total G A hG hA).vcomp ((total G A hG hA).vcomp ζ η) θ := by
+  rw [total_vcomp hG hA η θ hηθ, total_vcomp hG hA ζ η hζη,
+    total_vcomp hG hA ζ (TotalCell.vcomp hG hA η θ hηθ) hζη,
+    total_vcomp hG hA (TotalCell.vcomp hG hA ζ η hζη) θ hηθ]
+  have hb₁ : G.src2 ζ.base = G.tgt2 η.base :=
+    ζ.source_cell.symm.trans ((congrArg TotalArrow.cell hζη).trans η.target_cell)
+  have hb₂ : G.src2 η.base = G.tgt2 θ.base :=
+    η.source_cell.symm.trans ((congrArg TotalArrow.cell hηθ).trans θ.target_cell)
+  exact TotalCell.ext (hG.vcomp_assoc _ _ _ hb₁ hb₂) rfl rfl
+
+/-- **A total horizontal composite starts at the composite of the sources** (support; ledger
+L.encoding). -/
+theorem total_src2_hcomp (η θ : TotalCell G A) (h : η.source.point = A.tgt θ.source.arrow) :
+    ((total G A hG hA).hcomp η θ).source = (total G A hG hA).comp1 η.source θ.source := by
+  rw [total_hcomp hG hA η θ h, total_comp1 hG hA η.source θ.source h]
+  rfl
+
+/-- **A total horizontal composite ends at the composite of the targets** (support; ledger
+L.encoding). -/
+theorem total_tgt2_hcomp (η θ : TotalCell G A) (h : η.source.point = A.tgt θ.source.arrow) :
+    ((total G A hG hA).hcomp η θ).target = (total G A hG hA).comp1 η.target θ.target := by
+  rw [total_hcomp hG hA η θ h,
+    total_comp1 hG hA η.target θ.target (η.point_eq.symm.trans (h.trans (θ.tgt_eq hA)))]
+  rfl
+
+/-- **The identity 2-cell of an identity is a right unit, horizontally** (support; ledger
+L.encoding). -/
+theorem total_hcomp_id2 (θ : TotalCell G A) :
+    (total G A hG hA).hcomp θ
+      (TotalCell.identity hG hA (TotalArrow.identity hG hA θ.source.point)) = θ := by
+  rw [total_hcomp hG hA θ (TotalCell.identity hG hA (TotalArrow.identity hG hA θ.source.point))
+    (hA.tgt_id _).symm]
+  have hb : G.hcomp θ.base (G.id2 (G.id1 (A.over θ.source.point))) = θ.base := by
+    rw [θ.over_point]
+    exact hG.hcomp_id2 _
+  exact TotalCell.ext hb (TotalArrow.comp_identity hG hA θ.source _ rfl (hA.tgt_id _).symm)
+    (TotalArrow.comp_identity hG hA θ.target _ θ.point_eq
+      (θ.point_eq.symm.trans (hA.tgt_id _).symm))
+
+/-- **The identity 2-cell of an identity is a left unit, horizontally** (support; ledger
+L.encoding). -/
+theorem total_id2_hcomp (θ : TotalCell G A) :
+    (total G A hG hA).hcomp
+      (TotalCell.identity hG hA (TotalArrow.identity hG hA (A.tgt θ.source.arrow))) θ = θ := by
+  rw [total_hcomp hG hA
+    (TotalCell.identity hG hA (TotalArrow.identity hG hA (A.tgt θ.source.arrow))) θ rfl]
+  have hb : G.hcomp (G.id2 (G.id1 (A.over (A.tgt θ.source.arrow)))) θ.base = θ.base := by
+    rw [θ.source.over_tgt hA, θ.source_cell]
+    exact hG.id2_hcomp _
+  exact TotalCell.ext hb (TotalArrow.identity_comp hG hA θ.source _ rfl rfl)
+    (TotalArrow.identity_comp hG hA θ.target _ (θ.tgt_eq hA) (θ.tgt_eq hA))
+
+/-- **Total horizontal composition is associative** (support; ledger L.encoding). -/
+theorem total_hcomp_assoc (ζ η θ : TotalCell G A) (h₁ : ζ.source.point = A.tgt η.source.arrow)
+    (h₂ : η.source.point = A.tgt θ.source.arrow) :
+    (total G A hG hA).hcomp ζ ((total G A hG hA).hcomp η θ) =
+      (total G A hG hA).hcomp ((total G A hG hA).hcomp ζ η) θ := by
+  have h₃ : ζ.source.point = A.tgt (TotalCell.hcomp hG hA η θ h₂).source.arrow := by
+    show ζ.source.point = A.tgt (A.comp η.source.arrow (A.actArrow η.source.cell θ.source.arrow))
+    rw [hA.tgt_comp _ _ (TotalArrow.arrows_composable hA h₂)]
+    exact h₁
+  have h₄ : (TotalCell.hcomp hG hA ζ η h₁).source.point = A.tgt θ.source.arrow := h₂
+  rw [total_hcomp hG hA η θ h₂, total_hcomp hG hA ζ η h₁,
+    total_hcomp hG hA ζ (TotalCell.hcomp hG hA η θ h₂) h₃,
+    total_hcomp hG hA (TotalCell.hcomp hG hA ζ η h₁) θ h₄]
+  have hb₁ : G.src1 (G.src2 ζ.base) = G.tgt1 (G.src2 η.base) := by
+    rw [← ζ.source_cell, ← η.source_cell]
+    exact TotalArrow.cells_composable hA h₁
+  have hb₂ : G.src1 (G.src2 η.base) = G.tgt1 (G.src2 θ.base) := by
+    rw [← η.source_cell, ← θ.source_cell]
+    exact TotalArrow.cells_composable hA h₂
+  have ht₁ : ζ.target.point = A.tgt η.target.arrow :=
+    ζ.point_eq.symm.trans (h₁.trans (η.tgt_eq hA))
+  have ht₂ : η.target.point = A.tgt θ.target.arrow :=
+    η.point_eq.symm.trans (h₂.trans (θ.tgt_eq hA))
+  have ht₃ : ζ.target.point = A.tgt (TotalArrow.comp hG hA η.target θ.target ht₂).arrow := by
+    show ζ.target.point = A.tgt (A.comp η.target.arrow (A.actArrow η.target.cell θ.target.arrow))
+    rw [hA.tgt_comp _ _ (TotalArrow.arrows_composable hA ht₂)]
+    exact ht₁
+  exact TotalCell.ext (hG.hcomp_assoc _ _ _ hb₁ hb₂)
+    (TotalArrow.comp_assoc hG hA _ _ _ h₁ h₂ h₃ h₄)
+    (TotalArrow.comp_assoc hG hA _ _ _ ht₁ ht₂ ht₃ ht₂)
+
+/-- **Total horizontal composition keeps identity 2-cells** (support; ledger L.encoding). -/
+theorem total_hcomp_id2_id2 (w u : TotalArrow G A) (h : w.point = A.tgt u.arrow) :
+    (total G A hG hA).hcomp (TotalCell.identity hG hA w) (TotalCell.identity hG hA u) =
+      TotalCell.identity hG hA ((total G A hG hA).comp1 w u) := by
+  rw [total_hcomp hG hA (TotalCell.identity hG hA w) (TotalCell.identity hG hA u) h,
+    total_comp1 hG hA w u h]
+  exact TotalCell.ext (hG.hcomp_id2_id2 _ _ (TotalArrow.cells_composable hA h)) rfl rfl
+
+/-- **The interchange law in the total category** (support; ledger L.encoding). -/
+theorem total_interchange (η' η θ' θ : TotalCell G A) (hη : η'.source = η.target)
+    (hθ : θ'.source = θ.target) (h : η.source.point = A.tgt θ.source.arrow) :
+    (total G A hG hA).hcomp ((total G A hG hA).vcomp η' η) ((total G A hG hA).vcomp θ' θ) =
+      (total G A hG hA).vcomp ((total G A hG hA).hcomp η' θ') ((total G A hG hA).hcomp η θ) := by
+  have hv₁ : (TotalCell.vcomp hG hA η' η hη).source.point =
+      A.tgt (TotalCell.vcomp hG hA θ' θ hθ).source.arrow := h
+  have hη' : η'.source.point = A.tgt θ'.source.arrow :=
+    (congrArg TotalArrow.point hη).trans (η.point_eq.symm.trans (h.trans ((θ.tgt_eq hA).trans
+      (congrArg (fun f : TotalArrow G A => A.tgt f.arrow) hθ).symm)))
+  have hv₂ : (TotalCell.hcomp hG hA η' θ' hη').source = (TotalCell.hcomp hG hA η θ h).target :=
+    TotalArrow.comp_congr hG hA hη hθ hη' (η.point_eq.symm.trans (h.trans (θ.tgt_eq hA)))
+  rw [total_vcomp hG hA η' η hη, total_vcomp hG hA θ' θ hθ,
+    total_hcomp hG hA (TotalCell.vcomp hG hA η' η hη) (TotalCell.vcomp hG hA θ' θ hθ) hv₁,
+    total_hcomp hG hA η' θ' hη', total_hcomp hG hA η θ h,
+    total_vcomp hG hA (TotalCell.hcomp hG hA η' θ' hη') (TotalCell.hcomp hG hA η θ h) hv₂]
+  have hb₁ : G.src2 η'.base = G.tgt2 η.base :=
+    η'.source_cell.symm.trans ((congrArg TotalArrow.cell hη).trans η.target_cell)
+  have hb₂ : G.src2 θ'.base = G.tgt2 θ.base :=
+    θ'.source_cell.symm.trans ((congrArg TotalArrow.cell hθ).trans θ.target_cell)
+  have hb₃ : G.src1 (G.src2 η.base) = G.tgt1 (G.src2 θ.base) := by
+    rw [← η.source_cell, ← θ.source_cell]
+    exact TotalArrow.cells_composable hA h
+  exact TotalCell.ext (hG.interchange _ _ _ _ hb₁ hb₂ hb₃) rfl rfl
+
+/-- **The total category is a strict 2-category** (support; ledger L.encoding; H8-13b, l. 19):
+every law of `TwoCategoryData.IsStrict`, from those of `Γ` and `A`. -/
+theorem total_isStrict : (total G A hG hA).IsStrict where
+  src1_id1 _ := rfl
+  tgt1_id1 a := hA.tgt_id a
+  src1_comp1 w u h := total_src1_comp1 hG hA w u h
+  tgt1_comp1 w u h := total_tgt1_comp1 hG hA w u h
+  comp1_id1 u := (total_comp1 hG hA u (TotalArrow.identity hG hA u.point) (hA.tgt_id _).symm).trans
+    (TotalArrow.comp_identity hG hA u _ rfl (hA.tgt_id _).symm)
+  id1_comp1 u := (total_comp1 hG hA (TotalArrow.identity hG hA (A.tgt u.arrow)) u rfl).trans
+    (TotalArrow.identity_comp hG hA u _ rfl rfl)
+  comp1_assoc v w u hvw hwu := total_comp1_assoc hG hA v w u hvw hwu
+  src1_src2 Θ := Θ.point_eq
+  tgt1_src2 Θ := Θ.tgt_eq hA
+  src2_id2 _ := rfl
+  tgt2_id2 _ := rfl
+  src2_vcomp η θ h := total_src2_vcomp hG hA η θ h
+  tgt2_vcomp η θ h := total_tgt2_vcomp hG hA η θ h
+  vcomp_id2 θ := (total_vcomp hG hA θ (TotalCell.identity hG hA θ.source) rfl).trans
+    (TotalCell.vcomp_identity hG hA θ rfl)
+  id2_vcomp θ := (total_vcomp hG hA (TotalCell.identity hG hA θ.target) θ rfl).trans
+    (TotalCell.identity_vcomp hG hA θ rfl)
+  vcomp_assoc ζ η θ hζη hηθ := total_vcomp_assoc hG hA ζ η θ hζη hηθ
+  src2_hcomp η θ h := total_src2_hcomp hG hA η θ h
+  tgt2_hcomp η θ h := total_tgt2_hcomp hG hA η θ h
+  hcomp_id2 θ := total_hcomp_id2 hG hA θ
+  id2_hcomp θ := total_id2_hcomp hG hA θ
+  hcomp_assoc ζ η θ h₁ h₂ := total_hcomp_assoc hG hA ζ η θ h₁ h₂
+  hcomp_id2_id2 w u h := total_hcomp_id2_id2 hG hA w u h
+  interchange η' η θ' θ hη hθ h := total_interchange hG hA η' η θ' θ hη hθ h
+
+end TotalLaws
+
+section TotalGroupoid
+
+variable {G : TwoCategoryData} {A : ActionData G} [DecidableEq A.Point] [DecidableEq G.Cell1]
+  [DecidableEq A.Arrow]
+
+/-- **Every total arrow has an inverse** (support; ledger L.encoding; H8-13b, l. 19): the inverse
+of `(u, h) : (x, a) → (y, b)` is `(u⁻¹, A_(u⁻¹)(h⁻¹)) : (y, b) → (x, a)`. -/
+theorem total_inv1 (hG : G.IsStrictTwoGroupoid) (hA : A.IsStrict) (f : TotalArrow G A) :
+    ∃ g : TotalArrow G A, g.point = A.tgt f.arrow ∧ A.tgt g.arrow = f.point ∧
+      (total G A hG.toIsStrict hA).comp1 g f = TotalArrow.identity hG.toIsStrict hA f.point ∧
+      (total G A hG.toIsStrict hA).comp1 f g =
+        TotalArrow.identity hG.toIsStrict hA (A.tgt f.arrow) := by
+  obtain ⟨v, hv₁, hv₂, hv₃, hv₄⟩ := hG.inv1 f.cell
+  obtain ⟨k, hk₁, hk₂, hk₃, hk₄⟩ := hA.inv f.arrow
+  have hob : A.over (A.tgt f.arrow) = G.src1 v := (f.over_tgt hA).trans hv₁.symm
+  have hok : A.over (A.src k) = G.src1 v := by
+    rw [hk₁]
+    exact hob
+  have hoh : A.over (A.src f.arrow) = G.src1 v := (f.over_src hA).trans hv₁.symm
+  let g : TotalArrow G A := ⟨A.tgt f.arrow, v, A.actArrow v k, hob, by
+    rw [hA.src_actArrow _ _ hok, hk₁]⟩
+  have hgf : g.point = A.tgt f.arrow := rfl
+  have hfg : f.point = A.tgt g.arrow := by
+    show f.point = A.tgt (A.actArrow v k)
+    rw [hA.tgt_actArrow _ _ hok, hk₂, f.src_arrow,
+      ← hA.actPoint_comp1 _ _ _ hv₁ f.over_point, hv₃, ← f.over_point, hA.actPoint_id1]
+  refine ⟨g, rfl, hfg.symm, ?_, ?_⟩
+  · rw [total_comp1 hG.toIsStrict hA g f hgf]
+    apply TotalArrow.ext
+    · rfl
+    · show G.comp1 v f.cell = G.id1 (A.over f.point)
+      rw [hv₃, f.over_point]
+    · show A.comp (A.actArrow v k) (A.actArrow v f.arrow) = A.id f.point
+      rw [← hA.actArrow_comp _ _ _ hoh hk₁, hk₃, hA.actArrow_id _ _ hoh, f.src_arrow,
+        ← hA.actPoint_comp1 _ _ _ hv₁ f.over_point, hv₃, ← f.over_point, hA.actPoint_id1]
+  · rw [total_comp1 hG.toIsStrict hA f g hfg]
+    apply TotalArrow.ext
+    · rfl
+    · show G.comp1 f.cell v = G.id1 (A.over (A.tgt f.arrow))
+      rw [hv₄, f.over_tgt hA]
+    · show A.comp f.arrow (A.actArrow f.cell (A.actArrow v k)) = A.id (A.tgt f.arrow)
+      have hko : A.over (A.src k) = G.tgt1 f.cell := by
+        rw [hk₁]
+        exact f.over_tgt hA
+      rw [← hA.actArrow_comp1 _ _ _ hv₂.symm hok, hv₄, ← hko, hA.actArrow_id1, hk₄]
+
+/-- **Every total 2-cell has a vertical inverse** (support; ledger L.encoding; H8-13b, l. 19):
+over the inverse of its base, between the same arrows the other way. -/
+theorem total_inv2 (hG : G.IsStrictTwoGroupoid) (hA : A.IsStrict) (Θ : TotalCell G A) :
+    ∃ Θ' : TotalCell G A, Θ'.source = Θ.target ∧ Θ'.target = Θ.source ∧
+      (total G A hG.toIsStrict hA).vcomp Θ' Θ = TotalCell.identity hG.toIsStrict hA Θ.source ∧
+      (total G A hG.toIsStrict hA).vcomp Θ Θ' = TotalCell.identity hG.toIsStrict hA Θ.target := by
+  obtain ⟨η, hη₁, hη₂, hη₃, hη₄⟩ := hG.inv2 Θ.base
+  have hp := Θ.over_point
+  have hpη : A.over Θ.source.point = G.src1 (G.src2 η) := by
+    rw [hp, hη₁]
+    exact hG.src1_src2 _
+  have hαβ : A.src (A.component Θ.base Θ.source.point) =
+      A.tgt (A.component η Θ.source.point) := by
+    rw [hA.src_component _ _ hp, hA.tgt_component _ _ hpη, hη₂]
+  let Θ' : TotalCell G A := ⟨η, Θ.target, Θ.source, Θ.target_cell.trans hη₁.symm,
+    Θ.source_cell.trans hη₂.symm, Θ.point_eq.symm, by
+      show Θ.target.arrow = A.comp Θ.source.arrow (A.component η Θ.target.point)
+      rw [Θ.arrow_eq, ← Θ.point_eq, ← hA.comp_assoc _ _ _ (Θ.target_composable hA) hαβ,
+        ← hA.component_vcomp _ _ _ hη₂.symm hpη, hη₄,
+        hA.component_id2 _ _ (hp.trans (hG.src1_src2 _)), ← Θ.target_cell, Θ.point_eq,
+        ← Θ.target.src_arrow, hA.comp_id]⟩
+  have hb₃ : G.vcomp η Θ.base = G.id2 Θ.source.cell := by
+    rw [hη₃, Θ.source_cell]
+  have hb₄ : G.vcomp Θ.base η = G.id2 Θ.target.cell := by
+    rw [hη₄, Θ.target_cell]
+  refine ⟨Θ', rfl, rfl, ?_, ?_⟩
+  · rw [total_vcomp hG.toIsStrict hA Θ' Θ rfl]
+    exact TotalCell.ext hb₃ rfl rfl
+  · rw [total_vcomp hG.toIsStrict hA Θ Θ' rfl]
+    exact TotalCell.ext hb₄ rfl rfl
+
+/-- **The total category is a strict 2-groupoid** (support; ledger L.encoding; H8-13b, l. 19,
+"Identities and inverses inherited"). -/
+theorem total_isStrictTwoGroupoid (hG : G.IsStrictTwoGroupoid) (hA : A.IsStrict) :
+    (total G A hG.toIsStrict hA).IsStrictTwoGroupoid :=
+  { total_isStrict hG.toIsStrict hA with
+    inv1 := fun f => total_inv1 hG hA f
+    inv2 := fun Θ => total_inv2 hG hA Θ }
+
+end TotalGroupoid
+
+end CentralTwoCategories
+namespace CentralTwoCategories
+
+/-! ## 2. `B²(Z/m)`, the projection, the fibres, the factorisation and the liftings -/
+
+section Residues
+
+open CentralComparison
+
+variable {m : Nat}
+
+/-- **Addition of residues commutes** (support; ledger L.encoding). -/
+theorem fin_add_comm (a b : Fin m) : a + b = b + a :=
+  Fin.ext (by rw [Fin.val_add, Fin.val_add, Nat.add_comm])
+
+/-- **Addition of residues is associative** (support; ledger L.encoding). -/
+theorem fin_add_assoc (a b c : Fin m) : a + b + c = a + (b + c) :=
+  Fin.ext (by simp only [Fin.val_add, Nat.mod_add_mod, Nat.add_mod_mod, Nat.add_assoc])
+
+/-- **A residue and its negative sum to `0`** (support; ledger L.encoding). -/
+theorem fin_neg_add (a : Fin m) : (-a + a).val = 0 := by
+  rw [Fin.val_add, Fin.neg_def]
+  show ((m - a.val) % m + a.val) % m = 0
+  rw [Nat.mod_add_mod, Nat.sub_add_cancel (Nat.le_of_lt a.isLt), Nat.mod_self]
+
+/-- **A residue and its negative sum to `0`, the other way** (support; ledger L.encoding). -/
+theorem fin_add_neg (a : Fin m) : (a + -a).val = 0 := by
+  rw [fin_add_comm]
+  exact fin_neg_add a
+
+/-- **The middle two of four residues exchange** (support; ledger L.encoding). -/
+theorem fin_add_add_comm (a b c d : Fin m) : a + b + (c + d) = a + c + (b + d) := by
+  rw [fin_add_assoc, fin_add_assoc, ← fin_add_assoc b, ← fin_add_assoc c, fin_add_comm b c]
+
+end Residues
+
+/-- **`B²(Z/m)` is a strict 2-groupoid** (support; ledger L.encoding): one object and one 1-cell,
+and the 2-cells `Z/m` under addition, a commutative group, so that the interchange law holds. -/
+theorem bTwo_isStrictTwoGroupoid (m : Nat) (hm : 0 < m) : (bTwo m hm).IsStrictTwoGroupoid where
+  src1_id1 _ := rfl
+  tgt1_id1 _ := rfl
+  src1_comp1 _ _ _ := rfl
+  tgt1_comp1 _ _ _ := rfl
+  comp1_id1 _ := rfl
+  id1_comp1 _ := rfl
+  comp1_assoc _ _ _ _ _ := rfl
+  src1_src2 _ := rfl
+  tgt1_src2 _ := rfl
+  src2_id2 _ := rfl
+  tgt2_id2 _ := rfl
+  src2_vcomp _ _ _ := rfl
+  tgt2_vcomp _ _ _ := rfl
+  vcomp_id2 θ := CentralComparison.add_of_val_zero θ ⟨0, hm⟩ rfl
+  id2_vcomp θ := (fin_add_comm _ θ).trans (CentralComparison.add_of_val_zero θ ⟨0, hm⟩ rfl)
+  vcomp_assoc ζ η θ _ _ := (fin_add_assoc ζ η θ).symm
+  src2_hcomp _ _ _ := rfl
+  tgt2_hcomp _ _ _ := rfl
+  hcomp_id2 θ := CentralComparison.add_of_val_zero θ ⟨0, hm⟩ rfl
+  id2_hcomp θ := (fin_add_comm _ θ).trans (CentralComparison.add_of_val_zero θ ⟨0, hm⟩ rfl)
+  hcomp_assoc ζ η θ _ _ := (fin_add_assoc ζ η θ).symm
+  hcomp_id2_id2 _ _ _ := CentralComparison.add_of_val_zero _ ⟨0, hm⟩ rfl
+  interchange η' η θ' θ _ _ _ := fin_add_add_comm η' η θ' θ
+  inv1 _ := ⟨(), rfl, rfl, rfl, rfl⟩
+  inv2 θ := ⟨@Neg.neg (Fin m) _ θ, rfl, rfl, Fin.ext (fin_neg_add θ), Fin.ext (fin_add_neg θ)⟩
+
+section Plain
+
+variable {G : TwoCategoryData} {A : ActionData G}
+
+/-- **The identity 1-cell of an object composed with itself** (support; ledger L.encoding). -/
+theorem id1_comp1_id1 (hG : G.IsStrict) (x : G.Obj) : G.comp1 (G.id1 x) (G.id1 x) = G.id1 x := by
+  have h := hG.comp1_id1 (G.id1 x)
+  rw [hG.src1_id1] at h
+  exact h
+
+/-- **An arrow over an identity 1-cell is vertical** (support; ledger L.encoding): the fibre over
+`x` is all of the arrows over `1_x`. -/
+theorem eq_vertical (hG : G.IsStrict) (hA : A.IsStrict) (f : TotalArrow G A)
+    (hf : G.IsIdentity1 f.cell) :
+    f = TotalArrow.vertical hG hA f.arrow := by
+  have hpt : f.point = A.src f.arrow := by
+    rw [f.src_arrow, hf, ← f.over_point, hA.actPoint_id1]
+  apply TotalArrow.ext
+  · exact hpt
+  · show f.cell = G.id1 (A.over (A.src f.arrow))
+    rw [← hpt, f.over_point]
+    exact hf
+  · rfl
+
+end Plain
+
+section Fibres
+
+variable {G : TwoCategoryData} {A : ActionData G} [DecidableEq A.Point] [DecidableEq G.Cell1]
+  [DecidableEq A.Arrow] (hG : G.IsStrict) (hA : A.IsStrict)
+
+/-- **The 1-cell of a total composite** (support; ledger L.encoding): the projection keeps
+composites. -/
+theorem total_comp1_cell (g f : TotalArrow G A) (h : g.point = A.tgt f.arrow) :
+    ((total G A hG hA).comp1 g f).cell = G.comp1 g.cell f.cell := by
+  rw [total_comp1 hG hA g f h]
+  rfl
+
+/-- **The base of a total vertical composite** (support; ledger L.encoding). -/
+theorem total_vcomp_base (η θ : TotalCell G A) (h : η.source = θ.target) :
+    ((total G A hG hA).vcomp η θ).base = G.vcomp η.base θ.base := by
+  rw [total_vcomp hG hA η θ h]
+  rfl
+
+/-- **The base of a total horizontal composite** (support; ledger L.encoding). -/
+theorem total_hcomp_base (φ θ : TotalCell G A) (h : φ.source.point = A.tgt θ.source.arrow) :
+    ((total G A hG hA).hcomp φ θ).base = G.hcomp φ.base θ.base := by
+  rw [total_hcomp hG hA φ θ h]
+  rfl
+
+/-- **Vertical arrows compose as their arrows do** (support; ledger L.encoding): the fibre is a
+subcategory of vertical arrows. -/
+theorem vertical_comp (k h : A.Arrow) (hkh : A.src k = A.tgt h) :
+    (total G A hG hA).comp1 (TotalArrow.vertical hG hA k) (TotalArrow.vertical hG hA h) =
+      TotalArrow.vertical hG hA (A.comp k h) := by
+  rw [total_comp1 hG hA _ _ hkh]
+  have hx : A.over (A.src k) = A.over (A.src h) := by
+    rw [hkh]
+    exact (hA.over_src_tgt h).symm
+  apply TotalArrow.ext
+  · show A.src h = A.src (A.comp k h)
+    rw [hA.src_comp _ _ hkh]
+  · show G.comp1 (G.id1 (A.over (A.src k))) (G.id1 (A.over (A.src h))) =
+      G.id1 (A.over (A.src (A.comp k h)))
+    rw [hA.src_comp _ _ hkh, hx]
+    exact id1_comp1_id1 hG _
+  · show A.comp k (A.actArrow (G.id1 (A.over (A.src k))) h) = A.comp k h
+    rw [hx, hA.actArrow_id1]
+
+/-- **The vertical arrow of an identity is the identity** (support; ledger L.encoding). -/
+theorem vertical_id (a : A.Point) :
+    TotalArrow.vertical hG hA (A.id a) = (total G A hG hA).id1 a := by
+  apply TotalArrow.ext
+  · exact hA.src_id a
+  · show G.id1 (A.over (A.src (A.id a))) = G.id1 (A.over a)
+    rw [hA.src_id]
+  · rfl
+
+/-- **Every total arrow is `V_h ∘ ℓ_u(a)`** (support; ledger L.encoding; H8-13c, l. 29). -/
+theorem factor (f : TotalArrow G A) :
+    (total G A hG hA).comp1 (TotalArrow.vertical hG hA f.arrow)
+      (TotalArrow.lift hA f.cell f.point f.over_point) = f := by
+  rw [total_comp1 hG hA _ _ (TotalArrow.factor_composable hG hA f)]
+  apply TotalArrow.ext
+  · rfl
+  · show G.comp1 (G.id1 (A.over (A.src f.arrow))) f.cell = f.cell
+    rw [f.over_src hA]
+    exact hG.id1_comp1 _
+  · show A.comp f.arrow (A.actArrow (G.id1 (A.over (A.src f.arrow)))
+      (A.id (A.actPoint f.cell f.point))) = f.arrow
+    rw [← f.src_arrow, hA.actArrow_id _ _ (hG.src1_id1 _).symm, hA.actPoint_id1, hA.comp_id]
+
+/-- **The factorisation is unique** (support; ledger L.encoding): a vertical arrow after a lift
+determines the arrow, the 1-cell and the point. -/
+theorem factor_unique (f : TotalArrow G A) (h : A.Arrow) (u : G.Cell1) (a : A.Point)
+    (ha : A.over a = G.src1 u) (hc : A.src h = A.tgt (TotalArrow.lift hA u a ha).arrow)
+    (he : (total G A hG hA).comp1 (TotalArrow.vertical hG hA h) (TotalArrow.lift hA u a ha) = f) :
+    h = f.arrow ∧ u = f.cell ∧ a = f.point := by
+  rw [total_comp1 hG hA _ _ hc] at he
+  subst he
+  have hsrc : A.src h = A.actPoint u a := hc.trans (hA.tgt_id _)
+  have hx : A.over (A.src h) = G.tgt1 u := by
+    rw [hsrc]
+    exact hA.over_actPoint _ _ ha
+  refine ⟨?_, ?_, rfl⟩
+  · show h = A.comp h (A.actArrow (G.id1 (A.over (A.src h))) (A.id (A.actPoint u a)))
+    rw [hsrc, hA.actArrow_id _ _ (hG.src1_id1 _).symm, hA.actPoint_id1, ← hsrc, hA.comp_id]
+  · show u = G.comp1 (G.id1 (A.over (A.src h))) u
+    rw [hx]
+    exact (hG.id1_comp1 u).symm
+
+end Fibres
+
+section Lifting
+
+variable {G : TwoCategoryData} {A : ActionData G}
+
+/-- **A 2-cell with a source lift has one target lift** (support; ledger L.encoding; H8-13b,
+l. 19: "for every base 2-cell and source lift there is UNIQUE target lift and cell"): the target
+arrow is `h ∘ (A_θ)_a⁻¹`, by the inverses of the fibres. -/
+theorem lift_source (hG : G.IsStrict) (hA : A.IsStrict) (θ : G.Cell2) (f : TotalArrow G A)
+    (hf : f.cell = G.src2 θ) :
+    ∃ Θ : TotalCell G A, Θ.base = θ ∧ Θ.source = f ∧
+      ∀ Θ' : TotalCell G A, Θ'.base = θ → Θ'.source = f → Θ' = Θ := by
+  have ha : A.over f.point = G.src1 (G.src2 θ) := f.over_point.trans (congrArg G.src1 hf)
+  obtain ⟨k, hk₁, hk₂, hk₃, hk₄⟩ := hA.inv (A.component θ f.point)
+  have hfk : A.src f.arrow = A.tgt k := by
+    rw [hk₂, hA.src_component _ _ ha, f.src_arrow, hf]
+  let g : TotalArrow G A := ⟨f.point, G.tgt2 θ, A.comp f.arrow k,
+    ha.trans (hG.src1_src2 θ), by
+      rw [hA.src_comp _ _ hfk, hk₁, hA.tgt_component _ _ ha]⟩
+  have hgα : A.src g.arrow = A.tgt (A.component θ f.point) := by
+    show A.src (A.comp f.arrow k) = _
+    rw [hA.src_comp _ _ hfk, hk₁]
+  have hkα : A.src k = A.tgt (A.component θ f.point) := hk₁
+  let Θ : TotalCell G A := ⟨θ, f, g, hf, rfl, rfl, by
+    show f.arrow = A.comp (A.comp f.arrow k) (A.component θ f.point)
+    rw [← hA.comp_assoc _ _ _ hfk hkα, hk₃, hA.src_component _ _ ha, ← hf, ← f.src_arrow,
+      hA.comp_id]⟩
+  refine ⟨Θ, rfl, rfl, fun Θ' hb hs => ?_⟩
+  subst hb
+  subst hs
+  refine TotalCell.ext (x := Θ') (y := Θ) rfl rfl ?_
+  have ht := Θ'.target_composable hA
+  apply TotalArrow.ext
+  · exact Θ'.point_eq.symm
+  · exact Θ'.target_cell
+  · show Θ'.target.arrow = A.comp Θ'.source.arrow k
+    have hαk : A.src (A.component Θ'.base Θ'.source.point) = A.tgt k := hk₂.symm
+    rw [Θ'.arrow_eq, ← hA.comp_assoc _ _ _ ht hαk, hk₄, ← ht, hA.comp_id]
+
+/-- **A 2-cell with a target lift has one source lift** (support; ledger L.encoding): the source
+arrow is `k ∘ (A_θ)_a`. -/
+theorem lift_target (hG : G.IsStrict) (hA : A.IsStrict) (θ : G.Cell2) (g : TotalArrow G A)
+    (hg : g.cell = G.tgt2 θ) :
+    ∃ Θ : TotalCell G A, Θ.base = θ ∧ Θ.target = g ∧
+      ∀ Θ' : TotalCell G A, Θ'.base = θ → Θ'.target = g → Θ' = Θ := by
+  have ha : A.over g.point = G.src1 (G.src2 θ) :=
+    g.over_point.trans ((congrArg G.src1 hg).trans (hG.src1_src2 θ).symm)
+  have hgα : A.src g.arrow = A.tgt (A.component θ g.point) := by
+    rw [g.src_arrow, hA.tgt_component _ _ ha, hg]
+  let f : TotalArrow G A := ⟨g.point, G.src2 θ, A.comp g.arrow (A.component θ g.point), ha, by
+    rw [hA.src_comp _ _ hgα, hA.src_component _ _ ha]⟩
+  let Θ : TotalCell G A := ⟨θ, f, g, rfl, hg, rfl, rfl⟩
+  refine ⟨Θ, rfl, rfl, fun Θ' hb ht => ?_⟩
+  subst hb
+  subst ht
+  refine TotalCell.ext (x := Θ') (y := Θ) rfl ?_ rfl
+  apply TotalArrow.ext
+  · exact Θ'.point_eq
+  · exact Θ'.source_cell
+  · show Θ'.source.arrow = A.comp Θ'.target.arrow (A.component Θ'.base Θ'.target.point)
+    rw [Θ'.arrow_eq, Θ'.point_eq]
+
+end Lifting
+
+end CentralTwoCategories
+
+/-! ## The statements, proved -/
+
+section Holds
+
+open CentralLaws CentralTables CentralBundles CentralTwoCategories CentralComparison
+
+/-- **(1a) holds** (generated; ledger G1.rel, given L.encoding): each operation is the entry, by
+definition. -/
+theorem centralComparison_decode_holds : centralComparison_decode := fun _ =>
+  ⟨rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl,
+    fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ => rfl,
+    fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl,
+    fun _ _ => rfl⟩
+
+/-- **(1b) holds** (generated; ledger G1.rel, given L.encoding): both ways, group by group. -/
+theorem centralComparison_laws_holds : centralComparison_laws := fun C =>
+  have hB : (decodeBase C).IsStrictTwoGroupoid ↔
+      CellsStrict C.tables ∧ VerticalStrict C.tables ∧ HorizontalStrict C.tables :=
+    ⟨strict_of_decodeBase C, fun ⟨h1, h2, h3⟩ => decodeBase_of_strict C h1 h2 h3⟩
+  have hA : (decodeAction C).IsStrict ↔
+      FibresStrict C.tables ∧ ActionStrict C.tables ∧ ComponentsStrict C.tables :=
+    ⟨strict_of_decodeAction C, fun ⟨h1, h2, h3⟩ => decodeAction_of_strict C h1 h2 h3⟩
+  ⟨hB, hA, by
+    rw [hB, hA]
+    exact ⟨fun ⟨⟨h1, h2, h3⟩, ⟨h4, h5, h6⟩⟩ => ⟨h1, h2, h3, h4, h5, h6⟩,
+      fun ⟨h1, h2, h3, h4, h5, h6⟩ => ⟨⟨h1, h2, h3⟩, ⟨h4, h5, h6⟩⟩⟩⟩
+
+
+/-- **(1c) holds** (generated; ledger G1.rel, given L.encoding): #540's characterisation of the
+coordinates (`centralLaws_normalisation`), read at the decoded cells, with #540's identity tests
+as `CentralTwoCategories`' identities at well-formed tables. -/
+theorem centralComparison_coordinates_holds : centralComparison_coordinates := fun C => by
+  obtain ⟨-, hc, hb, ht, hz, -⟩ := centralLaws_normalisation_holds C.tables
+  refine ⟨fun k h => ?_, fun u h => ?_, fun w u p => ?_, fun θ p => ?_⟩
+  · rw [hc]
+    constructor
+    · rintro ⟨hk, hh, hkh, nk, nh⟩
+      exact ⟨⟨k, hk⟩, ⟨h, hh⟩, rfl, rfl, Fin.ext (composable_iff.mp hkh),
+        (not_isIdentity_iff C ⟨k, hk⟩).mpr nk, (not_isIdentity_iff C ⟨h, hh⟩).mpr nh⟩
+    · rintro ⟨k', h', rfl, rfl, hkh, nk, nh⟩
+      exact ⟨Fin.isLt k', Fin.isLt h', composable_iff.mpr (congrArg Fin.val hkh),
+        (not_isIdentity_iff C k').mp nk, (not_isIdentity_iff C h').mp nh⟩
+  · rw [hb]
+    constructor
+    · rintro ⟨hu, hh, nu, ho, nh⟩
+      exact ⟨⟨u, hu⟩, ⟨h, hh⟩, rfl, rfl, Fin.ext (arrowOver_iff.mp ho),
+        (not_isIdentity1_iff C ⟨u, hu⟩).mpr nu, (not_isIdentity_iff C ⟨h, hh⟩).mpr nh⟩
+    · rintro ⟨u', h', rfl, rfl, ho, nu, nh⟩
+      exact ⟨Fin.isLt u', Fin.isLt h', (not_isIdentity1_iff C u').mp nu,
+        arrowOver_iff.mpr (congrArg Fin.val ho), (not_isIdentity_iff C h').mp nh⟩
+  · rw [ht]
+    constructor
+    · rintro ⟨hw, hu, hp, hwu, nw, nu, ho⟩
+      exact ⟨⟨w, hw⟩, ⟨u, hu⟩, ⟨p, hp⟩, rfl, rfl, rfl, Fin.ext (composable1_iff.mp hwu),
+        Fin.ext (pointOver_iff.mp ho), (not_isIdentity1_iff C ⟨w, hw⟩).mpr nw,
+        (not_isIdentity1_iff C ⟨u, hu⟩).mpr nu⟩
+    · rintro ⟨w', u', p', rfl, rfl, rfl, hwu, ho, nw, nu⟩
+      exact ⟨Fin.isLt w', Fin.isLt u', Fin.isLt p', composable1_iff.mpr (congrArg Fin.val hwu),
+        (not_isIdentity1_iff C w').mp nw, (not_isIdentity1_iff C u').mp nu,
+        pointOver_iff.mpr (congrArg Fin.val ho)⟩
+  · rw [hz]
+    constructor
+    · rintro ⟨hθ, hp, nθ, ho⟩
+      exact ⟨⟨θ, hθ⟩, ⟨p, hp⟩, rfl, rfl, Fin.ext (pointOver_iff.mp ho),
+        (not_isIdentity2_iff C ⟨θ, hθ⟩).mpr nθ⟩
+    · rintro ⟨θ', p', rfl, rfl, ho, nθ⟩
+      exact ⟨Fin.isLt θ', Fin.isLt p', (not_isIdentity2_iff C θ').mp nθ,
+        pointOver_iff.mpr (congrArg Fin.val ho)⟩
+
+/-- **(2) holds** (generated; ledger G1.rel, given L.encoding): `B²(Z/m)` and the total category
+are strict 2-groupoids (`bTwo_isStrictTwoGroupoid`, `total_isStrictTwoGroupoid`), the projection
+is strict, the vertical arrows are the fibres (`vertical_comp`, `vertical_id`, `eq_vertical`), and
+at checked tables with `StrictLaws` the decoded data has its laws (`centralComparison_laws`). -/
+theorem centralComparison_total_holds : centralComparison_total :=
+  ⟨fun m hm => bTwo_isStrictTwoGroupoid m hm,
+    fun _ _ _ _ _ hG hA =>
+      ⟨total_isStrictTwoGroupoid hG hA,
+        fun g f h => total_comp1_cell hG.toIsStrict hA g f h,
+        fun _ => rfl,
+        fun _ => rfl,
+        fun η θ h => total_vcomp_base hG.toIsStrict hA η θ h,
+        fun φ θ h => total_hcomp_base hG.toIsStrict hA φ θ h,
+        fun k h hkh => vertical_comp hG.toIsStrict hA k h hkh,
+        fun a => vertical_id hG.toIsStrict hA a,
+        fun _ _ he => congrArg TotalArrow.arrow he,
+        fun f hf => eq_vertical hG.toIsStrict hA f hf⟩,
+    fun C hS =>
+      have h := (centralComparison_laws_holds C).2.2.mpr hS
+      ⟨h.1, h.2, total_isStrictTwoGroupoid h.1 h.2⟩⟩
+
+/-- **(2) The factorisation and the liftings hold** (generated; ledger G1.rel, given
+L.encoding): `factor`, `factor_unique`, `lift_source` and `lift_target`. -/
+theorem centralComparison_factorisation_holds : centralComparison_factorisation :=
+  fun _ _ _ _ _ hG hA =>
+    ⟨fun f => factor hG.toIsStrict hA f,
+      fun f h u a ha hc he => factor_unique hG.toIsStrict hA f h u a ha hc he,
+      fun θ f hf => lift_source hG.toIsStrict hA θ f hf,
+      fun θ g hg => lift_target hG.toIsStrict hA θ g hg⟩
+end Holds
+
+end TranscendentalSyntax.MLL.CaseTyped

@@ -195,6 +195,7 @@ import Experiments.CaseTyped.CentralBundleProofs
 import Experiments.CaseTyped.CentralBundleCalibration
 import Experiments.CaseTyped.CentralTwoCategories
 import Experiments.CaseTyped.CentralComparison
+import Experiments.CaseTyped.CentralComparisonProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
