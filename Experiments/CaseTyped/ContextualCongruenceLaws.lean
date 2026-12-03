@@ -63,22 +63,26 @@ newly derived identity or multiplicity from the shadow pole alone. Prove indepen
 these premises"). Read off the proof terms of the built modules: a declaration *uses* a fact when
 its proof names it, and *rests on* it when it reaches it through other declarations of the
 track's modules. `CaseTyped.ContextualCongruenceProofs` has 131 public declarations.
-- *The split condition*, H3_c (i), enters through HD4a's `not_psh_of_not_splitsWellShaped` and
-  `equivC_of_not_splitsWellShaped` only. Four lemmas of that module use them:
-  `equivC_of_poleView` (two arrows with ill-shaped splits are `≃_c`, their relations not being
-  compared), `guardSeparatedAt_of_covers` (T3's second composite fails every test),
+- *The split condition*, H3_c (i). An arrow with ill-shaped splits is rejected through HD4a's
+  `not_psh_of_not_splitsWellShaped` and `equivC_of_not_splitsWellShaped`, and, once, through D1-a
+  (`rcShaped_of_arrowSequent`: a member's splits are well-shaped). Four lemmas of that module use
+  these: `equivC_of_poleView` (two arrows with ill-shaped splits are `≃_c`, their relations not
+  being compared), `guardSeparatedAt_of_covers` (T3's second composite fails every test),
   `not_equivC_of_rcShaped_of_not_splitsWellShaped` and `sameHitsAt_unit_of_equivC` (the pole
-  tells "several" from "one" and from "none"). Seventeen more rest on them: through
-  `equivC_of_poleView`, the lemmas whose conclusion is `≃_c` or a context equivalence
-  (`equivC_of_pointCover`, `equivC_of_sameHitsAt_points`, `contextEquiv_of_pointCover`,
-  `equivC_selected_right_of_pointCover`, `contextEquiv_of_sameRel_sameGuards`,
-  `contextEquiv_refl`, T2, T4, T5, T6 and T8, `contextEquiv_iff_sameHitting`,
-  `contextEquiv_selected_left`, `contextEquiv_selected_right`, `contextEquiv_selected`); and T3
-  and T7, through the second and the fourth. So do the three fixtures. The other 110
-  declarations do not: T1 with its support, the keyed join (`keyedJoin_of_selected`), covering
-  and its composition (`pointCover_composite`, `pointCover_bracketings`,
-  `sameHitting_of_pointCover`), existence, the counting step and the windows,
-  `hits_between_oneStars`, `unit_arrow_cases`, `psh_empty_point`, `contextEquiv_symm`,
+  tells "several" from "one" and from "none"; it is the one that uses D1-a so). On the other
+  side, an arrow with a star and no two stars at one input is shown to meet the condition, with
+  the rest of R_c-shapedness, by `rcShaped_of_no_overlap`, before D1-b or membership is applied
+  to it (`equivC_of_poleView`, `guardSeparation_core`, `unit_arrow_cases`). Seventeen more
+  lemmas rest on the four. Through `equivC_of_poleView`: the lemmas whose conclusion is `≃_c` or
+  a context equivalence (`equivC_of_pointCover`, `equivC_of_sameHitsAt_points`,
+  `contextEquiv_of_pointCover`, `equivC_selected_right_of_pointCover`,
+  `contextEquiv_of_sameRel_sameGuards`, `contextEquiv_refl`, T2, T4, T5, T6 and T8,
+  `contextEquiv_iff_sameHitting`, `contextEquiv_selected_left`, `contextEquiv_selected_right`,
+  `contextEquiv_selected`). Through the second and the fourth: T3 and T7. So do the three
+  fixtures. The other 110 declarations rest on none of the four: T1 with its support, the keyed
+  join (`keyedJoin_of_selected`), covering and its composition (`pointCover_composite`,
+  `pointCover_bracketings`, `sameHitting_of_pointCover`), existence, the counting step and the
+  windows, `hits_between_oneStars`, `unit_arrow_cases`, `psh_empty_point`, `contextEquiv_symm`,
   `contextEquiv_trans` and `contextEquiv_of_respected`. Four of these derive that a split is
   ill-shaped and conclude nothing of the pole from it (`not_splitsWellShaped_of_starRelates`,
   `splitsWellShaped_iff_admitsInput_apart`, `guardSeparation_core`, `unit_arrow_cases`).
