@@ -43,6 +43,14 @@ reconstruction in the main library. This module proves the targets of
   (`pmUnified_of_linear`), extended at the wire's variable (`PMCuts.extendAt`,
   `PMCuts.principal_extendAt`), is one, by the wire equations; its other alternative, no
   unifier, contradicts the diagram's correctness.
+- *Step 6, executions by the representative-family construction*
+  (`PMCuts.linearCutExecutions_holds`): #536's constructor (`tableExecution_of_principalFamily`)
+  at the family of the solvable pairs, coded below the product of the supports' bounds, each
+  with a correct saturated diagram through it and that diagram's principal solution, gives an
+  execution of the cut (`PMCuts.cut_exists_execution`); at the owner's fixed typing, at R00's
+  root relocations, a `CompositeExecution 1` of every two representatives with a linear side at
+  each facing pair, in particular of every first representative with every second one whose
+  guards are linear (`PMCuts.facingLinear_of_linearGuards`).
 
 **Source contract.** `CaseTyped.Naturals.PMCutsTargets`', whose statements these are the proofs
 of: the review of #542 (6171532939), item 8 (iv); the review of #538 (6169801694), item 7; the
@@ -65,20 +73,25 @@ or univalence, and no closure of C3 or B1.5.
 **Choice.** No `Classical.choice` in `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`,
 `PMCuts.subst_inScope`, `PMCuts.joinCtx` and its two lemmas, `PMCuts.reified_iff_solves`,
 `PMCuts.cellOutputsGuards_holds`, `PMCuts.apartScopedVariables_holds`, `PMCuts.pairChoice`,
-`PMCuts.principalFamily_of_unscoped`, `PMCuts.extendAt` and `PMCuts.principal_extendAt`.
-`PMCuts.wireEquations_holds`, `PMCuts.vertex_eq_pairChoice`, `PMCuts.diagramClasses_holds` and
+`PMCuts.principalFamily_of_unscoped`, `PMCuts.extendAt`, `PMCuts.principal_extendAt` and
+`PMCuts.facingLinear_of_linearGuards`. `PMCuts.wireEquations_holds`,
+`PMCuts.vertex_eq_pairChoice`, `PMCuts.diagramClasses_holds` and
 `PMCuts.principalFactorisation_holds` mention the cut union, whose relocations use it; the
-principal solutions themselves are given, not chosen.
+principal solutions themselves are given, not chosen. `PMCuts.cut_exists_execution` and
+`PMCuts.linearCutExecutions_holds` mention executions (`LocalisedStellar.freezeRay`), and #536's
+constructor chooses a diagram for each index and, of the principal solutions proved to exist, one
+for each diagram.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `PMCuts.cellOutputsGuards_holds`,
-`PMCuts.wireEquations_holds`, `PMCuts.diagramClasses_holds` and
-`PMCuts.principalFactorisation_holds` (G3.PM, given S0.* and S1.wire);
+`PMCuts.wireEquations_holds`, `PMCuts.diagramClasses_holds`,
+`PMCuts.principalFactorisation_holds`, `PMCuts.cut_exists_execution` and
+`PMCuts.linearCutExecutions_holds` (G3.PM, given S0.* and S1.wire);
 `PMCuts.apartScopedVariables_holds` (G3.PM, given S0.*). Support, proved:
 `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`, `PMCuts.subst_inScope`,
-`PMCuts.reified_iff_solves`, `PMCuts.pairChoice`, `PMCuts.vertex_eq_pairChoice` and
-`PMCuts.principalFamily_of_unscoped` (S0.exec); `PMCuts.joinCtx`, `PMCuts.joinCtx_left` and
-`PMCuts.joinCtx_right` (S0.sorts); `PMCuts.extendAt` and `PMCuts.principal_extendAt` (G3.PM).
-Supplied here: nothing.
+`PMCuts.reified_iff_solves`, `PMCuts.pairChoice`, `PMCuts.vertex_eq_pairChoice`,
+`PMCuts.principalFamily_of_unscoped` and `PMCuts.facingLinear_of_linearGuards` (S0.exec);
+`PMCuts.joinCtx`, `PMCuts.joinCtx_left` and `PMCuts.joinCtx_right` (S0.sorts); `PMCuts.extendAt`
+and `PMCuts.principal_extendAt` (G3.PM). Supplied here: nothing.
 
 **Imports.** `CaseTyped.Naturals.PMCutsTargets`, for the statements, and through it the owner,
 the base's composite lemmas, `liftTerm` and #538's unifier; `CaseTyped.CutDischarge`, for #536's
@@ -510,6 +523,108 @@ theorem principalFactorisation_holds : principalFactorisation := by
         (Term.subst θ₁ (inScope δ.graph.vertexCount v₀ t)))
       ((hwire _).mpr ⟨hs₁, hs₂⟩) fun ρ hρ' => hp ρ ((hwire ρ).mp hρ')
     exact ⟨Δ, θ₁, hθ₁, w, hw⟩
+
+/-! ## Step 6: executions, by the representative-family construction -/
+
+/-- **A second factor with linear guards gives every facing pair a linear side** (support; ledger
+S0.exec): whatever the first factor. No choice. -/
+theorem facingLinear_of_linearGuards {f g : RawConstellation signature} (h : LinearGuards g) :
+    FacingLinear f g :=
+  fun _ _ _ j q' u _ hu => .inr (h j q' u hu)
+
+/-- **A cut whose facing pairs have a linear side has an execution, with no `HMGU`** (generated;
+ledger G3.PM, given S0.* and S1.wire; the review of #538, 6169801694, item 7: "then
+representative-family construction as in #536"): #536's constructor
+(`tableExecution_of_principalFamily`) at the family indexed by the solvable pairs, coded
+`j + N·k` below `M·N` for bounds `M` and `N` of the two supports:
+- the diagram of an index is a correct saturated diagram through its pair, chosen
+  (`PMCuts.diagramClasses_holds`, clause 2);
+- two indices whose diagrams are isomorphic are one, isomorphic diagrams passing through one pair
+  (clause 3), and every correct saturated diagram is isomorphic to the diagram of the index of its
+  pair (clauses 1 and 3);
+- each diagram has a principal solution, #538's unifier extended at the wire's variable
+  (`PMCuts.principalFactorisation_holds`, at the chain that `PMCuts.cellOutputsGuards_holds`
+  reads).
+An actual execution, `IsExecution` as defined; the constructor chooses the diagrams and, among
+the principal solutions proved to exist, one for each. No `HMGU`, and nothing inferred from
+`pmCompPresentation`. -/
+theorem cut_exists_execution {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)}
+    {a b c : Nat} {B : CaseSort S.Base} {ρ₀ ρ₁ : SiteRelocation} {f g : RawConstellation signature}
+    (hcut : CutOf κ a b c B ρ₀ ρ₁ f g) (hlin : FacingLinear f g) :
+    ∃ E, WiredCutExecution (.negAtom b) (2, []) (3, []) (ρ₀.relocate f) (ρ₁.relocate g) E := by
+  obtain ⟨M, hM⟩ := hcut.2.1.support
+  obtain ⟨N, hN⟩ := hcut.2.2.2.1.support
+  have hcl := diagramClasses_holds S κ a b c B ρ₀ ρ₁ f g hcut
+  have hD : ∀ m : {m : Nat // m < M * N ∧ SolvablePair f g (m / N) (m % N)},
+      ∃ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD,
+        δ.CorrectSaturated ∧ PassesThrough δ (m.1 / N) (m.1 % N) :=
+    fun m => hcl.2.1 _ _ m.2.2
+  show ∃ E, IsExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+    (compositeUnion b ρ₀ ρ₁ f g) E
+  refine tableExecution_of_principalFamily Subtype.val (fun _ _ h => Subtype.ext h)
+    (fun m => Classical.choose (hD m)) (fun m => (Classical.choose_spec (hD m)).1)
+    (fun m m' h => ?_) (fun δ hδ => ?_) fun m => ?_
+  · obtain ⟨e₁, e₂⟩ := (hcl.2.2 _ _ _ _ _ _ (Classical.choose_spec (hD m)).1
+      (Classical.choose_spec (hD m')).1 (Classical.choose_spec (hD m)).2
+      (Classical.choose_spec (hD m')).2).mp h
+    exact Subtype.ext (by rw [← Nat.mod_add_div m.1 N, ← Nat.mod_add_div m'.1 N, e₁, e₂])
+  · obtain ⟨k, j, hp, hkj⟩ := hcl.1 δ hδ
+    have hk : (f k).isSome = true := by
+      obtain ⟨_, _, _, _, hq, -⟩ := hkj
+      exact RawConstellation.isSome_of_rayRef hq
+    have hj : (g j).isSome = true := by
+      obtain ⟨_, _, _, _, -, hq', -⟩ := hkj
+      exact RawConstellation.isSome_of_rayRef hq'
+    have hkM := hM k hk
+    have hjN := hN j hj
+    have hN0 : 0 < N := by omega
+    have hmk : (j + N * k) / N = k := by
+      rw [Nat.add_mul_div_left _ _ hN0, Nat.div_eq_of_lt hjN, Nat.zero_add]
+    have hmj : (j + N * k) % N = j := by
+      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hjN]
+    have hlt : j + N * k < M * N := by
+      have h := Nat.mul_le_mul_left N (show k + 1 ≤ M by omega)
+      rw [Nat.mul_add_one, Nat.mul_comm N M] at h
+      omega
+    refine ⟨⟨j + N * k, hlt, by rw [hmk, hmj]; exact hkj⟩, ?_⟩
+    have hspec := Classical.choose_spec (hD ⟨j + N * k, hlt, by rw [hmk, hmj]; exact hkj⟩)
+    exact (hcl.2.2 _ _ _ _ _ _ hδ hspec.1 hp hspec.2).mpr ⟨hmk.symm, hmj.symm⟩
+  · have hδ := (Classical.choose_spec (hD m)).1
+    obtain ⟨v₀, v₁, v₂, k, j, q, q', t, u, -, -, hv₀, hv₁, hv₂, hcases, hq, hq', -⟩ :=
+      cellOutputsGuards_holds.2 S κ a b c B ρ₀ ρ₁ f g hcut _ hδ
+    obtain ⟨-, -, -, w, -⟩ := principalFactorisation_holds.2 S κ a b c B ρ₀ ρ₁ f g hcut hlin _ hδ
+      v₀ v₁ v₂ k j q q' t u hv₀ hv₁ hv₂ hcases hq hq'
+    exact ⟨w⟩
+
+/-- **`PMCuts.linearCutExecutions`, proved** (generated; ledger G3.PM, given S0.* and S1.wire; the
+review of #538, 6169801694, item 7; the review of #542, 6171532939, item 8 (iv)):
+1. `PMCuts.cut_exists_execution`;
+2. at the owner's fixed typing, the two representatives at the assignment `[A, B, C]`
+   (`arrowQuotientCaseArrow_typing_iff`) are R_c-shaped, so per-star arrows with a star
+   (`perStarArrow_of_rcShaped`, `exists_occurs_of_rcShaped`), and R00's root relocations are
+   relocations of a composite (`compositeRelocations_root`): the cut has an execution, a
+   `CompositeExecution 1`, as the owner's `arrowQuotientExecutions_at` builds one under `HMGU`;
+3. a second factor with linear guards gives every facing pair a linear side
+   (`PMCuts.facingLinear_of_linearGuards`).
+For every pair with a linear side, not for every pair: this is not the owner's
+`arrowQuotientExecutionsAt`. No `HMGU`. -/
+theorem linearCutExecutions_holds : linearCutExecutions := by
+  have h2 : ∀ (S : SortSignature) (A B C : CaseSort S.Base) (f : ArrowQuotientRep A B)
+      (g : ArrowQuotientRep B C), FacingLinear f.1 g.1 → ∃ E, CompositeExecution 1 f.1 g.1 E := by
+    intro S A B C f g hlin
+    let κ : Nat → Option (CaseSort S.Base) := fun n => [A, B, C][n]?
+    have h0 : κ 0 = some A := rfl
+    have h1 : κ 1 = some B := rfl
+    have h2 : κ 2 = some C := rfl
+    have hf := ((arrowQuotientCaseArrow_typing_iff h0 h1).mpr f.2).1.toRcShaped
+    have hg := ((arrowQuotientCaseArrow_typing_iff h1 h2).mpr g.2).1.toRcShaped
+    obtain ⟨E, hE⟩ := cut_exists_execution (κ := κ) (a := 0) (b := 1) (c := 2)
+      ⟨h1, perStarArrow_of_rcShaped h0 hf, exists_occurs_of_rcShaped hf,
+        perStarArrow_of_rcShaped h1 hg, exists_occurs_of_rcShaped hg, compositeRelocations_root⟩
+      hlin
+    exact ⟨E, _, _, compositeRelocations_root, hE⟩
+  exact ⟨fun _ _ _ _ _ _ _ _ _ _ hcut hlin => cut_exists_execution hcut hlin, h2,
+    fun S A B C f g hlin => h2 S A B C f g (facingLinear_of_linearGuards hlin)⟩
 
 end PMCuts
 
