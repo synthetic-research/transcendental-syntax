@@ -28,14 +28,18 @@ Nothing imports this module.
 - *A nonempty incompatible selected join* (`calIncompatibleJoin`; items 3 and 8):
   `[+i(⋆), −o(l)] : 1 → 2` then `[+i(r), −o(⋆)] : 2 → 1`, each with a star and with no compatible
   pair. Every selected composite, and every ordinary one, is the empty constellation; one exists,
-  with no `HMGU`; and every further composite with a per-star arrow is empty by absorption.
+  with no `HMGU`; and every further selected composite with a per-star arrow on its right is
+  empty by absorption. Ordinary composition with an empty intermediate need not be empty (#512's
+  counts).
 - *Sorted anti-unification* (`calAntiUnify_diagonal`, `calAntiUnify_antiDiagonal`,
   `calAntiUnify_sorts`; item 2). At `2 × 2`, the least typed pattern of `(l, l)` and `(r, r)` is
   `(x, x)`, whose instances are those two; that of `(l, r)` and `(r, l)` is `(x, y)` with two
   distinct variables, whose instances are all four values. At `(1 + 2) × (1 + (1 + 2))`, one
   pair of terms that disagrees at both components gives two distinct variables, the sorts being
-  different, and one variable at `(1 + 2) × (1 + 2)`. Each is stated as the term that `antiUnify`
-  computes and, for every anti-unifier, as its instance set.
+  different, and one variable at `(1 + 2) × (1 + 2)`. The first two are stated as the term that
+  `antiUnify` computes and, for every anti-unifier, as its instance set. The third is stated as
+  the terms that `antiUnify` computes and by the instance that tells them apart, the mixed pair;
+  the full instance sets are not characterised there.
 - *The pair of the product-context note, on its rectangle side* (`calIdentityLR_threePoints`,
   with `calIdentityLR_sameHitting` and `calIdentityLR_pointCover`; item 9). At `2 → 2`, `F`, the
   identity star with the star `l ↦ r` (`calIdentityLR`), and `F′`, the three stars `l ↦ l`,

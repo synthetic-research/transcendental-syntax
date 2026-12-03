@@ -52,7 +52,8 @@ pole, observation or execution is defined. The calibrations are in
   (`sameHitsAtPoints_of_sameHitting`; item 9): two per-star arrows with the same capped hitting
   function hit alike the windows of pairs and of inputs (`SameHitsAtPoints`), and so do their
   selected composites in every left, right and two-sided context. The statement names no test, no
-  `P_sh` and no `≃_c`; T6 is this theorem followed by `equivC_of_sameHitsAt_points`.
+  `P_sh` and no `≃_c`. Mathematically, T6 is this statement followed by
+  `equivC_of_sameHitsAt_points`; T6's own proof is unchanged, and does not call this theorem.
 - *Ordinary execution where no factor is empty* (`keyedJoin_of_composite`; item 9): with a star in
   each factor, an ordinary composite of per-star arrows is a per-star arrow and a keyed join, with
   no selection.
@@ -62,7 +63,10 @@ pole, observation or execution is defined. The calibrations are in
 newly derived identity or multiplicity from the shadow pole alone. Prove independence/scope of
 these premises"). Read off the proof terms of the built modules: a declaration *uses* a fact when
 its proof names it, and *rests on* it when it reaches it through other declarations of the
-track's modules. `CaseTyped.ContextualCongruenceProofs` has 131 public declarations.
+track's modules. `CaseTyped.ContextualCongruenceProofs` has 131 public declarations. The counts
+are references in the proof terms as built at the head db86bf50, read by the scripts `deps.lean`,
+`depsum.py` and `deps_raw.lean` of the porter's notes. They are not statements of logical
+independence, and no check maintains them: a refactoring can change them with no change of meaning.
 - *The split condition*, H3_c (i). An arrow with ill-shaped splits is rejected through HD4a's
   `not_psh_of_not_splitsWellShaped` and `equivC_of_not_splitsWellShaped`, and, once, through D1-a
   (`rcShaped_of_arrowSequent`: a member's splits are well-shaped). Four lemmas of that module use
@@ -649,8 +653,9 @@ This is T6's proof without its last step: the composites are keyed joins
 (`keyedJoin_of_selected`), the counting step carries hitting alike through a context
 (`sameHitsAt_keyedJoin_left`, `sameHitsAt_keyedJoin_right`), and the transported windows are
 rectangles of typed patterns, where `SameHitting` applies (`sameHitsAt_of_sameHitting`). No test,
-no `P_sh` and no `≃_c` is named, so neither the split condition nor D1-b is used: T6 is this
-theorem followed by `equivC_of_sameHitsAt_points`, four times. Of the selection it uses what the
+no `P_sh` and no `≃_c` is named, so neither the split condition nor D1-b is used. Mathematically,
+T6 is this statement followed by `equivC_of_sameHitsAt_points`, four times; T6's own proof is
+unchanged, and does not call this theorem. Of the selection it uses what the
 keyed join uses. What is proved is agreement of the stars' hits at those windows, none, one or
 several alike; no equivalence under the pole is concluded here. For every selected execution of
 each side; no `HMGU`. -/
