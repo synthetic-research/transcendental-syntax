@@ -14,7 +14,7 @@ bridge that the reviews of #543 and #544 set (review 6172297401, items 6, 8 and 
 map satisfies `Respects`, and the extra equation that #543's composition takes, so that #543's
 theorems apply with the bridge in place of the supplied equations. Every target and every fixture
 is a `def … : Prop`, stated here before any proof. The thirteen targets are since **proved**,
-each by its `_holds` theorem, in `CaseTyped.CentralStrictMapProofs`; the fixtures are to be
+each by its `_holds` theorem, in `CaseTyped.CentralStrictMapProofs`; the fixtures are
 proved in `CaseTyped.CentralStrictMapCalibration`. Nothing is proved in this module, and no
 existing module or statement changes.
 
@@ -251,7 +251,7 @@ computations on lists and numbers, and the statements are `Prop`s.
 target rows stand only in `CaseTyped.Targets`: the thirteen statements (G1.rel, given
 L.encoding; given S0.* and L.encoding for (R1), (R2) and (R3), on records, admission and
 members). Calibration: the fixtures' tables and maps (L.encoding; lean target, as #540's fixture
-data), and the four fixtures (G1.rel, given L.encoding; lean target until proved in
+data), and the four fixtures (G1.rel, given L.encoding; lean proved, in
 `CaseTyped.CentralStrictMapCalibration`).
 
 **Imports.** `CaseTyped.CentralRestriction`, for #543's maps of tables, read lists, equations,
@@ -706,7 +706,7 @@ namespace CentralStrictMaps
 open CentralLaws CentralRestriction CentralTables
 
 /-- **(C1) #543's two inclusions are strict maps of well-formed tables** (calibration; ledger
-G1.rel, given L.encoding; to be proved in `CaseTyped.CentralStrictMapCalibration`:
+G1.rel, given L.encoding; proved in `CaseTyped.CentralStrictMapCalibration`:
 `CentralStrictMaps.fixtureInclusions_holds`; the review of #543, item 7): the identity map of
 tables, from #543's `fixtureOneUnit`, fixture 1 cut to its unit 1-cell, to #540's
 `fixtureOne`, and from #543's `fixtureTwoTrivial`, fixture 2 cut to its identity 2-cell, to #540's
@@ -760,7 +760,7 @@ def pathTables : Tables where
 both arrows from `p0` to `p1`. No two arrows are composable, so the tables have no coordinate. -/
 def parallelTables : Tables := { pathTables with sources := [0, 0], targets := [1, 1] }
 
-/-- **(C3) The composite's counterexample** (calibration; ledger G1.rel, given L.encoding; to be
+/-- **(C3) The composite's counterexample** (calibration; ledger G1.rel, given L.encoding;
 proved in `CaseTyped.CentralStrictMapCalibration`: `CentralStrictMaps.fixtureComposite_holds`; the
 review of #543, item 6: "Please promote the reported scratch counterexample to a checked
 calibration in the next relevant PR"): with `τ` the identity map from `pathTables` to
@@ -861,7 +861,7 @@ loops to the loop: the arrow `h` to `h / 2`. Not injective, on points or on arro
 def foldMap : TableMap := ⟨fun u => u, fun θ => θ, fun _ => 0, fun h => h / 2⟩
 
 /-- **(C4) A strict map that is not injective makes an ill-typed unknown a coordinate**
-(calibration; ledger G1.rel, given L.encoding; to be proved in
+(calibration; ledger G1.rel, given L.encoding; proved in
 `CaseTyped.CentralStrictMapCalibration`: `CentralStrictMaps.fixtureFold_holds`; the review of
 #543, item 6: "Do not impose preservation of *all* ill-typed or out-of-range unknowns: a valid
 noninjective map can turn previously noncomposable arguments into composable ones"): with
@@ -928,7 +928,7 @@ cell. -/
 def toLoop : TableMap := ⟨fun u => u, fun θ => θ, fun p => p, fun _ => 2⟩
 
 /-- **(C4) A strict map sends an ill-typed unknown that reads as normalised to a coordinate**
-(calibration; ledger G1.rel, given L.encoding; to be proved in
+(calibration; ledger G1.rel, given L.encoding; proved in
 `CaseTyped.CentralStrictMapCalibration`: `CentralStrictMaps.fixtureEmptySource_holds`; the review
 of #543, item 6: "Do not impose preservation of *all* ill-typed or out-of-range unknowns"): with
 `noCells`, `twoLoops` and `toLoop`,

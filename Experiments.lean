@@ -164,6 +164,7 @@ import Experiments.CaseTyped.CentralTableProofs
 import Experiments.CaseTyped.CentralTableCalibration
 import Experiments.CaseTyped.CentralStrictMaps
 import Experiments.CaseTyped.CentralStrictMapProofs
+import Experiments.CaseTyped.CentralStrictMapCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
