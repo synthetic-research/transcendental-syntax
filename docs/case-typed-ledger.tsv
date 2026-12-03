@@ -5185,6 +5185,14 @@ CaseTyped.starRelates_genericStar_iff	Experiments.CaseTyped.ContextualCongruence
 CaseTyped.Fixtures.fixtureJointHittingStrict	Experiments.CaseTyped.PairingContexts	base	calibration	G1.comp	S0.*	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.JointWindowHit	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.JointWindowHitTwice	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.PairingContextEquiv	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.PairingContexts.Context	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.PairingContexts.Context.Sends	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.PairingContexts.Context.compLeft	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.PairingContexts.Context.compRight	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.PairingContexts.Context.hole	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.PairingContexts.Context.pairLeft	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.PairingContexts.Context.pairRight	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.PairingContexts.PerStarSameJointHitting	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.PairingContexts.RespectedByFormers	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.SameJointHitting	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
@@ -5197,6 +5205,9 @@ CaseTyped.jointHittingRefinesRectangles	Experiments.CaseTyped.PairingContexts	ba
 CaseTyped.jointHittingSelected	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.wire	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingSeparation	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointWindowRead	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.pairingContextCompleteness	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.pairingContextGreatest	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.pairingContextSoundness	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.selectedPairingsExist	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.PairingContexts.IsJointUnionWindow	Experiments.CaseTyped.PairingContextProofs	base	support	S0.pres	-	-	proved
 CaseTyped.PairingContexts.KeyedPairing	Experiments.CaseTyped.PairingContextProofs	base	support	S0.exec	-	-	proved

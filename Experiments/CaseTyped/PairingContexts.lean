@@ -594,4 +594,158 @@ def fixtureJointHittingStrict : Prop :=
 
 end Fixtures
 
+/-! ## The grammar of one-hole contexts, as data
+
+Added after the statements above were proved, and stated before its own proofs; the statements
+above are unchanged. (J6) fixes the four formers and the observation. Here the contexts they
+generate are a datatype, what a context does to an arrow is a relation, executions not being
+functions, and the contextual equivalence quantifies over all of them. -/
+
+namespace PairingContexts
+
+/-- **The one-hole contexts over the atoms of one assignment** (support; ledger S0.interface; the
+brief of this step, item 3: "contexts with one hole, built from the hole by selected composition
+with a per-star arrow on either side and by pairing with a fixed per-star arrow on either side";
+the review of #532, item 7: "Make the context grammar and observation domain explicit … State
+whether the grammar permits multiple occurrences of the hole; prove one-hole congruence first"):
+`Context κ a b a' b'` is a context that takes an arrow at the atoms `(a, b)` to an arrow at
+`(a', b')`. It is the hole, or a context wrapped in one former:
+- `compLeft`: selected composition with a per-star arrow `p : U → A'` in front, `x` an atom of
+  sort `U`; the result stands at `(x, b')`;
+- `compRight`: selected composition with a per-star arrow `h : B' → V` behind, `c` an atom of
+  sort `V`; the result stands at `(a', c)`;
+- `pairLeft`: the selected pairing `⟨□, G⟩` with a fixed per-star arrow `G : A' → V`, at
+  `(a', c)`; the result stands at `(a', d)`, `d` an atom of sort `B' × V`;
+- `pairRight`: the selected pairing `⟨G, □⟩`; the result stands at `(a', d)`, `d` of sort
+  `V × B'`.
+
+**The hole occurs exactly once:** a context is a list of formers around one hole, and the fixed
+arrows are constants, in which the hole does not occur. So `⟨□, □⟩`, the pairing of an arrow with
+itself, is no context of this grammar; contexts with several holes are not part of this
+specification. Each former carries the typing that makes it apply: its atoms are sorted by `κ`,
+and its fixed arrow is a per-star arrow at them. The contexts of `ContextEquiv` are the three of
+depth at most two built by `compLeft` and `compRight`. -/
+inductive Context (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) :
+    Nat → Nat → Type
+  /-- The hole: an arrow at `(a, b)`, as it is. -/
+  | hole : Context κ a b a b
+  /-- Selected composition with a per-star arrow `p`, at `(x, a')`, in front. -/
+  | compLeft {a' b' : Nat} (x : Nat) (U : CaseSort genSignature.Base)
+      (p : RawConstellation signature) (hx : κ x = some U) (hp : PerStarArrow κ x a' p)
+      (C : Context κ a b a' b') : Context κ a b x b'
+  /-- Selected composition with a per-star arrow `h`, at `(b', c)`, behind. -/
+  | compRight {a' b' : Nat} (c : Nat) (V : CaseSort genSignature.Base)
+      (h : RawConstellation signature) (hc : κ c = some V) (hh : PerStarArrow κ b' c h)
+      (C : Context κ a b a' b') : Context κ a b a' c
+  /-- The selected pairing `⟨□, G⟩` with a fixed per-star arrow `G`, at `(a', c)`; the result
+  stands at `(a', d)`, with `d` of sort `B' × V`. -/
+  | pairLeft {a' b' : Nat} (c d : Nat) (B' V : CaseSort genSignature.Base)
+      (G : RawConstellation signature) (hb : κ b' = some B') (hc : κ c = some V)
+      (hd : κ d = some (.prod B' V)) (hG : PerStarArrow κ a' c G) (C : Context κ a b a' b') :
+      Context κ a b a' d
+  /-- The selected pairing `⟨G, □⟩` with a fixed per-star arrow `G`, at `(a', c)`; the result
+  stands at `(a', d)`, with `d` of sort `V × B'`. -/
+  | pairRight {a' b' : Nat} (c d : Nat) (B' V : CaseSort genSignature.Base)
+      (G : RawConstellation signature) (hb : κ b' = some B') (hc : κ c = some V)
+      (hd : κ d = some (.prod V B')) (hG : PerStarArrow κ a' c G) (C : Context κ a b a' b') :
+      Context κ a b a' d
+
+/-- **A context sends `F` to `E`** (support; ledger S0.interface; the brief of this step, item 3:
+"what it is for a context to send an arrow to a constellation, as a relation, since executions
+are not functions"): by recursion on the context. The hole sends `F` to `F` alone. A context
+wrapped in a former sends `F` to every selected execution of that former on a constellation that
+the inner context sends `F` to: a selected composite with the fixed arrow in front, or behind
+(`SelectedCompositeExecution`), or a selected pairing with it, the hole on the left or on the
+right (`SelectedPairingExecution`). A relation: a context may send `F` to several constellations,
+one for each choice of executions, or, without `HMGU`, to none. -/
+def Context.Sends {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat} :
+    {a' b' : Nat} → Context κ a b a' b' → RawConstellation signature →
+      RawConstellation signature → Prop
+  | _, _, .hole, F, E => E = F
+  | _, _, .compLeft (a' := a') _ _ p _ _ C, F, E =>
+      ∃ E₁, C.Sends F E₁ ∧ SelectedCompositeExecution a' p E₁ E
+  | _, _, .compRight (b' := b') _ _ h _ _ C, F, E =>
+      ∃ E₁, C.Sends F E₁ ∧ SelectedCompositeExecution b' E₁ h E
+  | _, _, .pairLeft (a' := a') _ _ _ _ G _ _ _ _ C, F, E =>
+      ∃ E₁, C.Sends F E₁ ∧ SelectedPairingExecution a' E₁ G E
+  | _, _, .pairRight (a' := a') _ _ _ _ G _ _ _ _ C, F, E =>
+      ∃ E₁, C.Sends F E₁ ∧ SelectedPairingExecution a' G E₁ E
+
+end PairingContexts
+
+/-- **`F` and `F'` are equivalent in every one-hole context with pairing** (support; ledger
+S0.interface; the brief of this step, item 3: "the equivalence 'every result of F is ≃_c to every
+result of F′'"; the review of #533, item 8: "define the expanded one-hole context relation"): for
+every context `C` of `PairingContexts.Context`, to any atoms `(a', b')`, every constellation that
+`C` sends `F` to is `≃_c`, at `⊢ A'^⊥, B'`, to every constellation that `C` sends `F'` to. The
+hole gives `≃_c` itself; the contexts of depth at most two with composition alone give
+`ContextEquiv`. The observation is `≃_c` alone, at the result's location. A relation between raw
+constellations: no quotient is taken, and each context has one hole. -/
+def PairingContextEquiv (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (F F' : RawConstellation signature) : Prop :=
+  ∀ (a' b' : Nat) (C : PairingContexts.Context κ a b a' b') (E E' : RawConstellation signature),
+    C.Sends F E → C.Sends F' E' → EquivC (arrowLocation κ a' b') E E'
+
+/-- **Soundness: the capped hitting function on joint patterns gives equivalence in every
+one-hole context with pairing** (generated, to be proved in `CaseTyped.PairingContextProofs`;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire; the brief of this step, item 3: "Then: it is
+the relation of (J6)"): two per-star arrows `A → B` between generated types, with or without a
+star, that have the same capped hitting function on joint patterns are equivalent in every
+context of the grammar, of any depth. By hand: by induction on the context, (J3) and (J4) carry
+the invariant through each former, and (J2) reads it. For every selected execution of each side
+at each former. Stated with no `HMGU`. -/
+def pairingContextSoundness : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ F F', PerStarArrow κ a b F → PerStarArrow κ a b F' → SameJointHitting κ a b F F' →
+      PairingContextEquiv κ a b F F'
+
+/-- **Completeness: equivalence in every one-hole context with pairing gives the capped hitting
+function on joint patterns** (generated, to be proved in `CaseTyped.PairingContextProofs`; ledger
+G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU): with principal unifiers, an atom `u` of sort
+`1` and an atom `d` of sort `B × A`, two per-star arrows `A → B` between generated types that
+are equivalent in every context of the grammar have the same capped hitting function on joint
+patterns. By hand: (J5)'s reading context is a context of the grammar, of depth three. `HMGU`
+makes its results exist. -/
+def pairingContextCompleteness : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (u a b d : Nat)
+    (A B : CaseSort genSignature.Base), κ u = some .one → κ a = some A → κ b = some B →
+    κ d = some (.prod B A) →
+    ∀ F F', PerStarArrow κ a b F → PerStarArrow κ a b F' → HMGU →
+      PairingContextEquiv κ a b F F' → SameJointHitting κ a b F F'
+
+/-- **The equivalence in one-hole contexts with pairing is the greatest relation inside `≃_c`
+that the four formers keep, and it is the relation of (J6)** (generated, to be proved in
+`CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the
+brief of this step, item 3: "Then: it is the relation of (J6)"; the review of #533, item 8:
+"define the expanded one-hole context relation and prove strict refinement"): for one assignment
+`κ`, four clauses, each with the hypotheses it takes and no other.
+1. *It is one of the relations that the four formers keep*
+   (`PairingContexts.RespectedByFormers`): inside `≃_c`, by the hole, and kept by each former,
+   a context of a result being a context. No hypothesis: no `HMGU`, and nothing asked of the
+   related constellations.
+2. *It contains every such relation.* No hypothesis.
+3. *It refines `ContextEquiv`*, whose contexts are among the grammar's. No hypothesis.
+4. *On the per-star arrows between generated types it is `SameJointHitting`.* **`HMGU`, an atom
+   of sort `1` and an atom of sort `B × A`**, for the direction from the contexts to the
+   invariant; the other direction, `pairingContextSoundness`, takes none.
+
+By 1 and 2 it is the greatest relation inside `≃_c` that the four formers keep, with no
+hypothesis, which `ContextEquiv` is for composition alone only under `HMGU`: its contexts stop at
+depth two, and a context of a composite has to be rebracketed. That the refinement of clause 3 is
+strict is `calPairingContext_strict`, in `CaseTyped.PairingContextCalibration`. No quotient is
+taken, no category is claimed, and each context has one hole. -/
+def pairingContextGreatest : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)),
+    PairingContexts.RespectedByFormers κ (PairingContextEquiv κ) ∧
+    (∀ R, PairingContexts.RespectedByFormers κ R →
+      ∀ (a b : Nat) (F F' : RawConstellation signature), R a b F F' →
+        PairingContextEquiv κ a b F F') ∧
+    (∀ (a b : Nat) (F F' : RawConstellation signature), PairingContextEquiv κ a b F F' →
+      ContextEquiv κ a b F F') ∧
+    (HMGU → ∀ (u a b d : Nat) (A B : CaseSort genSignature.Base)
+      (F F' : RawConstellation signature), κ u = some .one → κ a = some A → κ b = some B →
+      κ d = some (.prod B A) → PerStarArrow κ a b F → PerStarArrow κ a b F' →
+        (PairingContextEquiv κ a b F F' ↔ SameJointHitting κ a b F F'))
+
 end TranscendentalSyntax.MLL.CaseTyped
