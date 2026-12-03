@@ -165,8 +165,8 @@ the five composition targets, `compositionExecutionsNat`, `compositionLemmaANat`
 code and values; Result S, `separationNat`, in `CaseTyped.Naturals.Instances`, as D1-b at N on the
 admissible arrows; and the failure of exactness at `N × N`, `notExactNatPair`, in
 `CaseTyped.Naturals.Exactness`, by the base's exactness theorem at the diagonal. The composition
-laws are laws of composition by execution up to `≃_c`: that step bundled no category at N, and no
-embedding of `M_c^gen` or equivalence is constructed. In P3's third proof wave (the reviews of #521
+laws are laws of composition by execution up to `≃_c`: that step bundled no category at N, and
+constructed no embedding of `M_c^gen` or equivalence. In P3's third proof wave (the reviews of #521
 and #524, in their order): the split lemma and the realisable sets, `splitLemma` and
 `realisableNat`, in `CaseTyped.Naturals.SplitLemma`; Lemma L and the term lemma, `linearisation`
 and `termLemma`, in `CaseTyped.Naturals.Linearisation`, Lemma L as the base's exactness theorem,
@@ -196,7 +196,16 @@ initial object, `noInitialObject`, in `CaseTyped.Naturals.NoInitialObject`, as t
 of the base's form over any sort signature (`CaseTyped.ConstantArrowsAt`), apart from the initial
 algebra (`parityNoMember`); and the exact sorts, `exactNaturalSorts` and `exactListsOverTwo`, in
 `CaseTyped.Naturals.ExactSorts`, by the base's exactness theorem, its condition (iii) checked sort
-by sort. No embedding of `M_c^gen` and no functor to or from it is constructed.
+by sort. That wave constructed no embedding of `M_c^gen`. In the quotient owner's step (the review
+of #531, 6165264900, items 7 and 8): the category at N as the instance at N's signature, by
+`rfl`, of one quotient of the case-defined arrows up to `≃_c` over any sort signature
+(`CaseTyped.ArrowQuotient`), in `CaseTyped.Naturals.ArrowQuotient`; and the embedding of
+`M_c^gen`, stated apart in `CaseTyped.Naturals.GeneratedEmbeddingTargets` and proved in
+`CaseTyped.Naturals.GeneratedEmbedding`: the map from the classes of arrows between generated
+types to the classes between their lifts, the identity on constellations, is injective and
+surjective and keeps identities and, under `HMGU`, composition, and is bundled as a fully
+faithful transfer from the generated types' category to the category at N. No equivalence of
+categories is constructed, and that step has nothing about arrows from or to `N`.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs

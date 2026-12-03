@@ -158,6 +158,7 @@ every number below now is. H8-15d's own numbers are evidence of nothing: its aut
   here compares them with pseudofunctors, with the reproduction's total system, or with H8-13, and
   nothing concerns icons, weak names, dependent or higher types, identity types or univalence.
 - Anything of H8-15c: no selector, no variable endpoint, and no restriction along a map of bases.
+  They are `CaseTyped.Selectors`' and `CaseTyped.CentralRestriction`'s, which import this module.
 - A derived unknown. The reproduction's form of fixture 1 with ten coordinates, where `z` at one
   2-cell is derived by the vertical law, is not expressed, so its 228 distinct cylinders have no
   counterpart here: the form with fourteen coordinates has no reference count of cylinders.
@@ -170,8 +171,9 @@ every number below now is. H8-15d's own numbers are evidence of nothing: its aut
 - A model of `Z/0`: at `m = 0` the theorems hold as stated, with equality of integers and no
   allowed value at any coordinate, which is no finite model of the group `Z`.
 - A validation of the tables. The record's scopes are checked; the tables' entries are not, and
-  an absent or ill-typed read is the literal zero, as a normalised unknown is. A validated table
-  interface, which would keep the two apart, is a later step.
+  an absent or ill-typed read is the literal zero, as a normalised unknown is. The validated
+  table interface that keeps the two apart is `CaseTyped.CentralTables`', a later module; this
+  one's theorems are about any tables.
 - Internal type formation. The carriers, the laws and the encoding are supplied data; what
   interaction supplies is admission and the classification, in the stipulated guard regime.
 
@@ -181,7 +183,9 @@ every number below now is. H8-15d's own numbers are evidence of nothing: its aut
   only, so at any other tables the conventions are this module's reading of the note: the typing
   tests, the fibre that an index lies over, and the roles of `u`, `u′`, `w` and `w′` in the
   naturality and horizontal laws. The calibration has one regression at two objects
-  (`CentralLaws.fixtureTwoObjects`), and none with a 2-cell between different 1-cells.
+  (`CentralLaws.fixtureTwoObjects`), and none with a 2-cell between different 1-cells. That one
+  is `CaseTyped.CentralTables`' (`CentralTables.indiscrete`), where the generated forms of those
+  two laws agree with H8-15b's equations at every row that it lists.
 - *Total tables with typing tests*, not `Option`: a composite is read at any pair, an entry
   beyond a table is `0`, and each law lists its instances at its well-typed indices only. An arrow
   is over the source of a 1-cell when its source point is.
