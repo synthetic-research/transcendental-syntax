@@ -1,5 +1,4 @@
 import Experiments.CaseTyped.NegativeGuards
-import Experiments.CaseTyped.ArrowCategory
 
 /-!
 # R_c⁺: the finite local constraint compiler, statement first (H8-15a, H8-15c)
@@ -16,6 +15,15 @@ a `def … : Prop`, stated here before any proof, and since **proved**, each by 
 the statements in `CaseTyped.ConstraintCompilerProofs`, and the fixtures in
 `CaseTyped.ConstraintCompilerCalibration`. Nothing is proved in this module, no Gate 0 definition,
 base target or existing module changes, and `CaseTyped.NegativeGuards` is not edited.
+
+**Since the review of #530** (review 6164795280, items 3 and 8), two things are elsewhere.
+- *The twelfth statement,* `constraintCompiler_composition`, operational composition on admitted
+  inputs, is `CaseTyped.ConstraintCompilerCategory`'s, with its name and its statement, and its
+  proof `CaseTyped.ConstraintCompilerCategoryProofs`'s. So this module no longer imports
+  `CaseTyped.ArrowCategory`: the compiler's specification, its arithmetic, exact admission and the
+  classification do not depend on the arrow category.
+- *The checked entry point* is `CaseTyped.ConstraintCompilerChecked`'s. `RecordShape.compile`, here,
+  is the unchecked primitive: it does not validate scopes (`Fixtures.fixtureIllScoped`).
 
 **Two things are kept apart.**
 - *What is supplied*, by this module: the fields, their values, the comb encoding with its reserved
@@ -61,8 +69,9 @@ base target or existing module changes, and `CaseTyped.NegativeGuards` is not ed
   field to one value is the pullback along `fixSource`.
 - *A permutation of a field's allowed values*: `LocalConstraint.permuteValues`.
 
-**What it states,** in the brief's order. Each is a `Prop`; none is proved here. All are proved,
-each by its `_holds` theorem, in `CaseTyped.ConstraintCompilerProofs`.
+**What it states,** in the brief's order, eleven groups, twenty statements. Each is a `Prop`; none
+is proved here. All are proved, each by its `_holds` theorem, in
+`CaseTyped.ConstraintCompilerProofs`.
 1. `constraintCompiler_records`: the supplied encoding is exact. The closed values of a shape's
    sort are its records, two records give one value iff they agree at every coordinate up to the
    reserved leaf, and the values with a reserved leaf are those with a coordinate at or beyond its
@@ -100,10 +109,9 @@ each by its `_holds` theorem, in `CaseTyped.ConstraintCompilerProofs`.
     depends on its family only through the admitted values, so two systems with the same
     satisfying values have one behaviour; and `constraintCompiler_permuteValues`, permuting a
     field's allowed values.
-12. `constraintCompiler_composition` (H8-15c, l. 31): operational composition on admitted inputs.
-    For classes of case-defined arrows between the sorts of three shapes that keep the admitted
-    values, equality on the admitted inputs is a congruence for composition by execution, under
-    `HMGU`.
+
+The twelfth of #530, `constraintCompiler_composition` (H8-15c, l. 31), is stated in
+`CaseTyped.ConstraintCompilerCategory` since the review of #530 (item 8).
 
 **The fixtures,** in `Fixtures`, each a `Prop`, proved in `CaseTyped.ConstraintCompilerCalibration`:
 `fixtureCompiledC2`, #513's C2 family as the compiled family of the one constraint `e·a = 0` on
@@ -129,17 +137,15 @@ constraint outside the shape's coordinates, for which exact admission fails.
   coordinates or constants yield empty preimage (discard guard); otherwise merge agreeing
   assignments and retain the resulting cylinder. This proves exact preimage at the level of closed
   codes and hence rigid behaviours, not equality of raw guard lists, and gives strict composition
-  of restrictions on record values"; and the restricted quotient, "For admitted subsets and
-  ambient CaseHom, restrict to subset-preserving maps then quotient by equality on admitted
-  inputs; toFun_comp gives congruence (HMGU)" (l. 31).
+  of restrictions on record values" (l. 31). The restricted quotient of the same line is
+  `CaseTyped.ConstraintCompilerCategory`'s.
 - The correction (7343109274): H8-15d's computations had no substantiated run when posted, and
   "What stands: H8-15a–c as hand arguments only" (l. 13). The blind reproduction (7343331874; its
   README on `research/h8-evidence`, ll. 47 and 51) reproduced each reported count but one: Fixture
   2's "45 local instances" is reached only by counting three of the seven law families, and all
   seven give 67 [computed, by that reproduction; not checked here]. That correction stands as
   recorded. None of H8-15b's law families and none of H8-15d's counts is stated or used here.
-- H8-14 (7341973333): §b, ll. 23–26, the C2 encoding and its fibres, which the fixtures recover;
-  §d, l. 38, the restricted quotient, "f∼_S g iff ∀ x∈S, toFun f x=toFun g x".
+- H8-14 (7341973333): §b, ll. 23–26, the C2 encoding and its fibres, which the fixtures recover.
 - The review of #513: its point 5, "explicitly handle the zero-field product as unit with no
   reserve guards and false empty-scope constraint as wildcard, rather than encoding it as comb 0";
   its point 7, "exact admitted closed records for a family of local forbidden assignments,
@@ -168,9 +174,9 @@ constraint outside the shape's coordinates, for which exact admission fails.
   (H8-15a, l. 13: "No minimality assertion").
 - An equality of guard lists under substitution: the correspondence is of admitted values and of
   `≃_c`-classes (H8-15c, l. 31: "not equality of raw guard lists").
-- A native empty arrow, a restricted category as a bundled structure, the realisation of every map
-  of admitted values, or a compiler from guards to case-defined arrows:
-  `constraintCompiler_composition` is the congruence alone, in #498's bundled category.
+- Anything about arrows: operational composition on admitted inputs and the restricted category
+  are `CaseTyped.ConstraintCompilerCategory`'s, and no compiler from guards to case-defined arrows
+  is claimed anywhere.
 - H8-15c's variable endpoints, the selectors of l. 29, and #504's selected executions of closed
   tables of admitted codes.
 
@@ -200,28 +206,24 @@ constraint outside the shape's coordinates, for which exact admission fails.
 - *The equality levels*: lists for the C2 family, for restriction in place, for aliasing and for
   the composition of pullbacks; the same admitted values for a pullback, hence `≃_c`-classes for
   the behaviours, since the two families stand at different sorts.
-- *Operational composition* is read as H8-15c's quotient "by equality on admitted inputs" of #498's
-  `CaseHom`, whose composition is by an execution of the wired cut.
 
-**Choice.** `constraintCompiler_composition` uses `Classical.choice`, through #498's `CaseHom.comp`
-and `CaseHom.toFun`. No other declaration of this module does.
+**Choice.** No declaration of this module uses `Classical.choice`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: the fields, shapes and their values (S0.sorts,
 S0.pres), the constraints and their operations (L.encoding), and the compiler (S0.pres).
 Generated here, each stated here and proved in `CaseTyped.ConstraintCompilerProofs` (lean proved),
 none a target row, since in the base scope target rows stand only in `CaseTyped.Targets`: the
-statements (G1.rel, given S0.* and L.encoding; `constraintCompiler_composition` G1.comp, given
-S0.*, S1.wire, L.hMGU and L.encoding). Calibration: the fixtures (G1.rel, given S0.* and
+statements (G1.rel, given S0.* and L.encoding). Calibration: the fixtures (G1.rel, given S0.* and
 L.encoding), proved in `CaseTyped.ConstraintCompilerCalibration`, and their data (S0.sorts,
 S0.pres, L.encoding; lean target, as #513's fixture data).
 
 **Imports.** `CaseTyped.NegativeGuards`, for cylinders, right combs and their products, the
-reserve cylinders, the guarded behaviour, `GuardAdmitted`, `CoversReserves` and the C2 data;
-`CaseTyped.ArrowCategory`, for `constraintCompiler_composition` alone (`CaseHom`, `CaseHom.comp`,
-`CaseHom.toFun`, `ValueSet`, and `HMGU` through `CaseTyped.Execution`). No proof module and no
-calibration module: `CaseTyped.ConstraintCompilerProofs` proves the statements, importing this
-module with `CaseTyped.NegativeGuardProofs`, and `CaseTyped.ConstraintCompilerCalibration` the
-fixtures.
+reserve cylinders, the guarded behaviour, `GuardAdmitted`, `CoversReserves` and the C2 data.
+Nothing else: `CaseTyped.ArrowCategory` is no longer imported, since
+`constraintCompiler_composition` moved to `CaseTyped.ConstraintCompilerCategory`, which imports it.
+No proof module and no calibration module: `CaseTyped.ConstraintCompilerProofs` proves the
+statements, importing this module with `CaseTyped.NegativeGuardProofs`, and
+`CaseTyped.ConstraintCompilerCalibration` the fixtures.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -867,7 +869,7 @@ def constraintCompiler_substitution_comp : Prop :=
     (∀ a : Nat → Nat, readThrough ρ (readThrough ρ' a) = readThrough (composeSources ρ ρ') a) ∧
     ∀ c : LocalConstraint, (c.pull ρ).pull ρ' = c.pull (composeSources ρ ρ')
 
-/-! ## The statements: encoding independence, two cases, and operational composition -/
+/-! ## The statements: encoding independence, two cases -/
 
 /-- **11a. A guarded behaviour depends on its family through the admitted values only** (generated,
 proved in `CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_sameAdmitted_holds`; ledger
@@ -905,35 +907,6 @@ def constraintCompiler_permuteValues : Prop :=
         (GuardAdmitted S.sort (S.guards (cs.map (LocalConstraint.permuteValues i π)))
             (S.value fun j => if j = i then π (a j) else a j) ↔
           GuardAdmitted S.sort (S.guards cs) (S.value a))
-
-/-- **12. Operational composition on admitted inputs** (generated, proved in
-`CaseTyped.ConstraintCompilerProofs`: `constraintCompiler_composition_holds`; ledger G1.comp, given
-S0.*, S1.wire, L.hMGU and L.encoding; #58 record 7342327667, H8-15c, l. 31: "For admitted subsets
-and ambient CaseHom, restrict to subset-preserving maps then quotient by equality on admitted
-inputs; toFun_comp gives congruence (HMGU)"; record 7341973333, H8-14d, l. 38: "f∼_S g iff ∀ x∈S,
-toFun f x=toFun g x"; the review of #520, item 5): under `HMGU`, for three shapes with a system
-each, and classes of case-defined arrows `f, f'` from the first sort to the second and `g, g'` from
-the second to the third in #498's bundled category, whose composition is by an execution of the
-wired cut: if `f` and `g` send admitted values to admitted values, `f` and `f'` agree on the
-admitted values of the first system and `g` and `g'` on those of the second, then the composite of
-`f` and `g` sends admitted values to admitted values, and the two composites agree on the admitted
-values of the first system. So equality on the admitted inputs is a congruence for operational
-composition, among the classes that keep the admitted values.
-
-This is an external restriction of the ambient category, as H8-15c says: no native empty arrow,
-no arrow defined on the admitted values alone, and no compiler from guards to arrows. -/
-def constraintCompiler_composition : Prop :=
-  ∀ (hMGU : HMGU) (S T U : RecordShape) (cs ds es : List LocalConstraint)
-    (f f' : CaseHom S.sort T.sort) (g g' : CaseHom T.sort U.sort),
-    (∀ x : ValueSet S.sort, GuardAdmitted S.sort (S.guards cs) x.1 →
-      GuardAdmitted T.sort (T.guards ds) (f.toFun x).1) →
-    (∀ y : ValueSet T.sort, GuardAdmitted T.sort (T.guards ds) y.1 →
-      GuardAdmitted U.sort (U.guards es) (g.toFun y).1) →
-    (∀ x : ValueSet S.sort, GuardAdmitted S.sort (S.guards cs) x.1 → f.toFun x = f'.toFun x) →
-    (∀ y : ValueSet T.sort, GuardAdmitted T.sort (T.guards ds) y.1 → g.toFun y = g'.toFun y) →
-    ∀ x : ValueSet S.sort, GuardAdmitted S.sort (S.guards cs) x.1 →
-      GuardAdmitted U.sort (U.guards es) ((CaseHom.comp hMGU f g).toFun x).1 ∧
-      (CaseHom.comp hMGU f g).toFun x = (CaseHom.comp hMGU f' g').toFun x
 
 /-! ## The fixtures -/
 

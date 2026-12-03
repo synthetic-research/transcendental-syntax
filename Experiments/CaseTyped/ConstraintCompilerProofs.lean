@@ -6,13 +6,15 @@ import Experiments.CaseTyped.NegativeGuardProofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the twenty-one statements of the
+reconstruction in the main library. This module proves the twenty statements of the
 statement-first specification `CaseTyped.ConstraintCompiler`, H8-15a's uniform compiler (#58
 record 7342327667, ll. 7–13) with H8-15c's restriction and substitution (l. 31), each by its
 `_holds` theorem, in the specification's order. No Gate 0 definition, base target, existing module
-or checker changes, and no proof uses `HMGU` except that of `constraintCompiler_composition`,
-which takes it as its statement does. The fixtures are proved in
-`CaseTyped.ConstraintCompilerCalibration`.
+or checker changes, and no proof uses `HMGU`. The fixtures are proved in
+`CaseTyped.ConstraintCompilerCalibration`. The proof of #530's twenty-first statement,
+`constraintCompiler_composition_holds`, is `CaseTyped.ConstraintCompilerCategoryProofs`'s since the
+review of #530 (review 6164795280, item 8), with its statement; neither this module nor the
+specification imports `CaseTyped.ArrowCategory` any more.
 
 **Two things are kept apart,** as in the specification.
 - *The supplied encoding*: sections 1 to 3, 5, 6, 8 and most of 9 are about lists, records and
@@ -69,17 +71,14 @@ which takes it as its statement does. The fixtures are proved in
     `pullScope_composeSources`, `pullTuple_composeSources`).
 11. *Encoding independence, two cases* (`constraintCompiler_sameAdmitted_holds`,
     `constraintCompiler_permuteValues_holds`, through `LocalConstraint.permuteValues_holds_iff`).
-12. *Operational composition on admitted inputs* (`constraintCompiler_composition_holds`), by
-    #498's `CaseHom.toFun_comp`.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body, as in
 `CaseTyped.ConstraintCompiler`.
 - H8-15 (7342327667): §a, ll. 5–13: the fields, the constraints and the compiler (l. 7), the
   admitted values (l. 9), the classification (l. 11), the size and aliasing (l. 13); §c, l. 31:
   the pullback along a coordinate map, its exact preimage "at the level of closed codes and hence
-  rigid behaviours, not equality of raw guard lists", the "strict composition of restrictions on
-  record values", and the quotient "by equality on admitted inputs; toFun_comp gives congruence
-  (HMGU)".
+  rigid behaviours, not equality of raw guard lists", and the "strict composition of restrictions on
+  record values".
 - H8-14 (7341973333), §b, l. 26: the fibres over a fixed `(e, a)`.
 - The correction (7343109274) and the blind reproduction (7343331874): H8-15a–c stand as hand
   arguments, which this module replaces by proofs for part a and for the substitution of part c;
@@ -95,8 +94,8 @@ which takes it as its statement does. The fixtures are proved in
   `constraintCompiler_permuteValues`; minimality or deduplication of the compiled family.
 - An equality of guard lists under substitution or restriction to a fibre: the admitted values
   correspond, and the behaviours up to `≃_c`.
-- A restricted category, the realisation of every map of admitted values, a native empty arrow, or
-  a compiler from guards to arrows: `constraintCompiler_composition_holds` is the congruence alone.
+- Anything about arrows: `constraintCompiler_composition_holds` and the restricted category are
+  `CaseTyped.ConstraintCompilerCategoryProofs`'s.
 - Anything about dependent or higher types, central extensions or 2-groupoids, H8-15b's law
   families, or H8-15c's variable endpoints.
 
@@ -117,27 +116,24 @@ which takes it as its statement does. The fixtures are proved in
   `List.getElem?_eraseIdx`, replaced by the private `getD_eraseIdx`, and `List.nodup_range`,
   avoided in `nodup_tuplesBelow` by an induction on the first bound.
 
-**Choice.** Nine theorems use `Classical.choice`, each through #520's theorems on the pole, which
-use it, or through #498's `CaseHom`: `guardedBehaviour_classification_one`,
-`constraintCompiler_classification_holds`, `constraintCompiler_emptyRelation_holds`,
-`constraintCompiler_emptyField_holds`, `constraintCompiler_zeroCoordinates_holds`,
-`constraintCompiler_zeroCoordinates_false_holds`,
-`constraintCompiler_substitution_behaviours_holds`, `constraintCompiler_sameAdmitted_holds` and
-`constraintCompiler_composition_holds`. Every other declaration uses at most `propext` and
-`Quot.sound`: the encoding, well-formedness, reserve coverage, exact admission, the size,
-aliasing, the empty scope, both restrictions, the admitted values under substitution and its
-composition, and the permutation of a field's values.
+**Choice.** Eight theorems use `Classical.choice`, each through #520's theorems on the pole, which
+use it: `guardedBehaviour_classification_one`, `constraintCompiler_classification_holds`,
+`constraintCompiler_emptyRelation_holds`, `constraintCompiler_emptyField_holds`,
+`constraintCompiler_zeroCoordinates_holds`, `constraintCompiler_zeroCoordinates_false_holds`,
+`constraintCompiler_substitution_behaviours_holds` and `constraintCompiler_sameAdmitted_holds`.
+Every other declaration uses at most `propext` and `Quot.sound`: the encoding, well-formedness,
+reserve coverage, exact admission, the size, aliasing, the empty scope, both restrictions, the
+admitted values under substitution and its composition, and the permutation of a field's values.
 
-**Ledger** (plan §4). Scope: base. Generated here: the twenty-one `_holds` theorems, each with
-its statement's row, which is now proved (G1.rel, given S0.* and L.encoding;
-`constraintCompiler_composition_holds` G1.comp, given S0.*, S1.wire, L.hMGU and L.encoding).
-Support, proved: the lemmas on leaves, records, cylinders and the compiled family (S0.pres), on
-sizes and sorts (S0.sorts), on scopes, tuples, aliasing, pullbacks and permutations (L.encoding),
-and `guardedBehaviour_classification_one` (G1.rel). Supplied here: nothing.
+**Ledger** (plan §4). Scope: base. Generated here: the twenty `_holds` theorems, each with its
+statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
+lemmas on leaves, records, cylinders and the compiled family (S0.pres), on sizes and sorts
+(S0.sorts), on scopes, tuples, aliasing, pullbacks and permutations (L.encoding), and
+`guardedBehaviour_classification_one` (G1.rel). Supplied here: nothing.
 
-**Imports.** `CaseTyped.ConstraintCompiler`, for the statements and the supplied definitions, and
-through it `CaseTyped.ArrowCategory` (`CaseHom.toFun_comp`); `CaseTyped.NegativeGuardProofs`, for
-#520's theorems (`guardedBehaviour_members_iff_holds`, `guardedBehaviour_classification_holds`,
+**Imports.** `CaseTyped.ConstraintCompiler`, for the statements and the supplied definitions;
+`CaseTyped.NegativeGuardProofs`, for #520's theorems (`guardedBehaviour_members_iff_holds`,
+`guardedBehaviour_classification_holds`,
 `guardedBehaviour_closedPoint_iff`, `familyCovers_guards_iff`, `wellSortedFamily_guards`,
 `coversReserves_of_reserveCylinders`, `CombProduct.hasReservedLeaf_iff_mem_reserveCylinders`,
 `CombProduct.reserveCylinders_wellFormed`, `CombProduct.reserveCylinders_sort`, the all-wildcard
@@ -1902,7 +1898,7 @@ theorem constraintCompiler_fix_holds : constraintCompiler_fix := fun S S' cs i k
   have hreads := RecordShape.readsFrom_fixSource hi hk h
   ⟨hreads, (constraintCompiler_substitution_holds S' S (fixSource i k) cs hreads hcs).2⟩
 
-/-! ## 10. Encoding independence, two cases, and operational composition -/
+/-! ## 10. Encoding independence, two cases -/
 
 /-- **11a. A guarded behaviour depends on its family through the admitted values only, proved**
 (generated; ledger G1.rel, given S0.* and L.encoding; the review of #520, item 5; H8-15a, l. 9):
@@ -1994,20 +1990,5 @@ theorem constraintCompiler_permuteValues_holds : constraintCompiler_permuteValue
     · intro h c hc
       obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
       exact (d.permuteValues_holds_iff hinj a).mpr (h d hd)
-
-/-- **12. Operational composition on admitted inputs, proved** (generated; ledger G1.comp, given
-S0.*, S1.wire, L.hMGU and L.encoding; #58 record 7342327667, H8-15c, l. 31: "toFun_comp gives
-congruence (HMGU)"): `constraintCompiler_composition`. In #498's bundled category the function of
-a composite, an execution of the wired cut, is the composite of the functions
-(`CaseHom.toFun_comp`, under `HMGU`). So the composite keeps the admitted values when its factors
-do, and two composites agree on the admitted inputs when their factors agree on admitted values,
-the first factor's values being admitted. The systems enter through their admitted values only.
-It uses `Classical.choice`, through `CaseHom.comp` and `CaseHom.toFun`. -/
-theorem constraintCompiler_composition_holds : constraintCompiler_composition := by
-  intro hMGU S T U cs ds es f f' g g' hf hg hff' hgg' x hx
-  rw [CaseHom.toFun_comp hMGU f g, CaseHom.toFun_comp hMGU f' g']
-  refine ⟨hg _ (hf x hx), ?_⟩
-  show g.toFun (f.toFun x) = g'.toFun (f'.toFun x)
-  rw [← hff' x hx, hgg' _ (hf x hx)]
 
 end TranscendentalSyntax.MLL.CaseTyped
