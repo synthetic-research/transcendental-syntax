@@ -8,14 +8,16 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the four fixtures that the specification
 `CaseTyped.CentralStrictMaps` states, each by its `_holds` theorem, and states and proves two of
-its own, which read #543's calibration: the audit of `CommutesOnTyped`, and #543's regression read
-through the validated interface. No module imports it, and no Gate 0 definition, base target,
-existing statement or checker changes.
+its own: the audit of `CommutesOnTyped`, and #543's regression read through the validated
+interface, which reads #543's calibration. No module imports it, and no Gate 0 definition, base
+target, existing statement or checker changes.
 
 **What it proves,** each fixture saying which equalities it proves.
 - *The audit* (`CentralStrictMaps.fixtureAudit`, stated here): `CentralStrictMaps.Commutes` is
   #543's `CentralRestriction.TableMap.CommutesOnTyped`, and `CentralStrictMaps.Strict` is it with
-  equal moduli, at every map and every two tables: one proposition each, by `Iff.rfl`.
+  equal moduli, at every map and every two tables: one proposition each, by `Iff.rfl`. Since the
+  consolidation after #549 (the review of #549, review 6174340533, item 8), `CommutesOnTyped` is
+  defined as `Commutes`, in the specification, and the proof is unchanged.
 - *(C1) #543's two inclusions* (`CentralStrictMaps.fixtureInclusions_holds`): fixture 1 with its
   unit 1-cell and fixture 2 with its identity 2-cell are strict maps of well-formed tables, by the
   kernel's evaluation of #544's `validate` and of `strict`; so their `Respects` follows from (B1).
@@ -71,10 +73,11 @@ makes an ill-typed c-read vanish, although its image is nonzero. It proves failu
 tables, not failure of restriction along actual strict functors … That predicate currently does
 not require modulus equality; the fixture has equal modulus." The review of #544 (review
 6172458328), item 7. #543's calibration, `CaseTyped.SelectorCalibration`:
-`CentralRestriction.TableMap.CommutesOnTyped` (ll. 821–848), `CentralRestriction.unvalidatedTables`
-(ll. 856–878), `CentralRestriction.collapseMap` (l. 883) and
-`CentralRestriction.fixtureUnvalidated_holds` (ll. 923–937); and, for the decision of equality of
-field sources, #543's derived instance in `CaseTyped.Selectors` (l. 243). #543's restriction,
+`CentralRestriction.unvalidatedTables` (ll. 829–851), `CentralRestriction.collapseMap` (l. 856)
+and `CentralRestriction.fixtureUnvalidated_holds` (ll. 896–910); and, for the decision of
+equality of field sources, #543's derived instance in `CaseTyped.Selectors` (l. 243).
+`CentralRestriction.TableMap.CommutesOnTyped`, which that calibration stated, is defined in
+`CaseTyped.CentralStrictMaps` since the consolidation. #543's restriction,
 `CaseTyped.CentralRestriction`: `fixtureOneUnit` and `fixtureTwoTrivial`. #544's validation and
 its decision, `CaseTyped.CentralTables` and `CaseTyped.CentralTableProofs`.
 
@@ -91,9 +94,10 @@ its decision, `CaseTyped.CentralTables` and `CaseTyped.CentralTableProofs`.
 - *The kernel computes*, by `decide +kernel` or by `rfl`: every test, every list and every
   equality of field sources is a computation on closed terms, with no `native_decide`; the
   families' equations of (C3)'s vacuous maps are decided family by family, as #543's are.
-- *(C2) and the audit are stated here*, since they read #543's calibration, which the
-  specification cannot import; the corrected tables `CentralStrictMaps.unvalidatedCorrected` are
-  this module's data.
+- *(C2) and the audit are stated here*: (C2) reads #543's calibration, which the specification
+  cannot import; the audit read #543's `CommutesOnTyped`, which was in that calibration until the
+  consolidation and is now in the specification, and it stays here with its proof. The corrected
+  tables `CentralStrictMaps.unvalidatedCorrected` are this module's data.
 - *(C1)'s, (C2)'s and (C4)'s `Respects` and strictness are read through the tests*, #544's
   (V1) and this branch's (S1), and the bridge gives `Respects`; only (C2)'s failure of `Respects`
   is #543's own, from its regression.
@@ -107,10 +111,10 @@ with their proofs (G1.rel, given L.encoding; proved); and their data (L.encoding
 nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.CentralStrictMapProofs`, for the bridge and (S1), and through it #544's
-`CaseTyped.CentralTableProofs`, for (V1) and the decidability of the kinds of unknown;
-`CaseTyped.SelectorCalibration`, #543's calibration, for `CommutesOnTyped`, its regression's
-tables and map, and through `CaseTyped.Selectors` the decision of equality of field sources. No
-module imports this one.
+`CaseTyped.CentralTableProofs`, for (V1) and the decidability of the kinds of unknown, and the
+specification, for `CommutesOnTyped`; `CaseTyped.SelectorCalibration`, #543's calibration, for its
+regression's tables, map and proof, and through `CaseTyped.Selectors` the decision of equality of
+field sources. No module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -126,10 +130,13 @@ open CentralLaws CentralRestriction CentralTables
 /-- **The audit, checked: `Commutes` is #543's `CommutesOnTyped`, and `Strict` adds equal moduli**
 (calibration; ledger G1.rel, given L.encoding; the review of #543, review 6172297401, item 6: "do
 not infer it just from the name CommutesOnTyped. That predicate currently does not require
-modulus equality"), stated here, since #543's predicate is in its calibration: at every map and
+modulus equality"), stated here, where #543's predicate was in its calibration: at every map and
 every two tables, `Commutes` and #543's `TableMap.CommutesOnTyped` are one proposition, and
 `Strict` is it with `Δ.modulus = Γ.modulus`. *Equivalences of propositions*, each by `Iff.rfl`:
-the specification wrote `CommutesOnTyped` out clause by clause in the same order. -/
+the specification wrote `CommutesOnTyped` out clause by clause in the same order, and since the
+consolidation after #549 `CommutesOnTyped` is defined as `Commutes`. The audit is then a
+definitional check of compatibility, not an independent one: #549's head, where the two were
+written apart, is its evidence. -/
 def fixtureAudit : Prop :=
   ∀ (σ : TableMap) (Δ Γ : Tables),
     (Commutes σ Δ Γ ↔ TableMap.CommutesOnTyped σ Δ Γ) ∧

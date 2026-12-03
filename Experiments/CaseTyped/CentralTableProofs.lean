@@ -12,7 +12,10 @@ next (review 6170157907, item 8 (a), with its item 3), each by its `_holds` theo
 specification was committed before any of these proofs, and its statements' code has not changed
 since. No Gate 0 definition, base target, existing statement or checker changes, no statement of
 #540 changes, and no proof uses `HMGU`. The fixtures are proved in
-`CaseTyped.CentralTableCalibration`, with the support of this module's last two sections.
+`CaseTyped.CentralTableCalibration`, with the support of this module's last two sections. Since
+the consolidation after #549 (the review of #549, review 6174340533, item 8), it also holds five
+of #549's lemmas on sized tables and typed unknowns, moved here from
+`CaseTyped.CentralStrictMapProofs`, whose names for them are their thin wrappers.
 
 **Four things are kept apart,** as in the specification.
 - *What is supplied*: the tables, the coefficients, the coordinates, the normalisation, the seven
@@ -36,10 +39,14 @@ since. No Gate 0 definition, base target, existing statement or checker changes,
    in its range (`entry_lt`, `entry2_lt`); the seventeen ranges (`WellFormed.src1_lt`, …,
    `WellFormed.actCell_lt`), the typing tests as equations (`composable_iff`,
    `composable1_iff`, `composable2_iff`, `pointOver_iff`, `arrowOver_iff`), and the incidence of
-   each lookup (`WellFormed.src_comp1`, …, `WellFormed.tgt_actCell`).
+   each lookup (`WellFormed.src_comp1`, …, `WellFormed.tgt_actCell`). Moved here from #549's
+   `CaseTyped.CentralStrictMapProofs`: the identity test of a 1-cell as equations
+   (`isIdent1_iff`), and the three ranges of sources that a sized table's lists give alone
+   (`Sized.src_lt`, `Sized.src2_lt`, `Sized.src1_lt`).
 3. *The kinds of unknown* (`mem_coordinates_iff`, `read_eq_zero_iff`): an unknown is a
    coordinate iff it is well-typed and not normalised, and reads as the zero form iff it is no
-   coordinate. Of any tables.
+   coordinate. Of any tables. Moved here from #549's `CaseTyped.CentralStrictMapProofs`: so a
+   typed unknown that is no coordinate is normalised (`normalised_of_not_mem`).
 4. *What the instances read.* The unknowns of a reading (`forall_mem_unknowns_read`,
    `forall_mem_unknowns_add`, `forall_mem_unknowns_sub`); the forms of the readings
    (`map_form_readings`); at well-formed tables, each family's instance at a well-typed index
@@ -103,9 +110,9 @@ declaration uses at most `propext` and `Quot.sound`: the three `_holds` theorems
 
 **Ledger** (plan §4). Scope: base. Generated here: the three `_holds` theorems, each with its
 statement's row, which is now proved (G1.rel, given L.encoding). Support, proved: the lemmas on
-the tests, the lookups, the kinds of unknown, the readings and the moduli (L.encoding),
-`size_modulus_zero` (S0.sorts) and `no_member_modulus_zero` (G1.rel, given S0.* and L.encoding).
-Supplied here: nothing.
+the tests, the lookups, the kinds of unknown, the readings and the moduli (L.encoding), the five
+moved from #549's proofs among them, `size_modulus_zero` (S0.sorts) and `no_member_modulus_zero`
+(G1.rel, given S0.* and L.encoding). Supplied here: nothing.
 
 **Imports.** `CaseTyped.CentralTables`, for the statements and the supplied definitions;
 `CaseTyped.CentralLawProofs`, for #540's lemmas on the index lists, the coordinates and the
@@ -294,6 +301,45 @@ theorem pointOver_iff {T : Tables} {u a : Nat} :
 L.encoding). -/
 theorem arrowOver_iff {T : Tables} {u h : Nat} :
     T.arrowOver u h = true ↔ T.over (T.src h) = T.src1 u := beq_iff_eq
+
+/-- **A 1-cell is an identity iff it is a loop at an object and that object's identity**
+(support; ledger L.encoding): #540's test, as equations. Moved here from #549's
+`CaseTyped.CentralStrictMapProofs`, where `CentralStrictMaps.isIdent1_iff` is its thin
+wrapper. -/
+theorem isIdent1_iff {T : Tables} {u : Nat} :
+    T.isIdent1 u = true ↔ T.src1 u = T.tgt1 u ∧ u = T.ident1 (T.src1 u) := by
+  unfold Tables.isIdent1
+  simp only [Bool.and_eq_true, beq_iff_eq]
+
+/-! The lookups that the ranges alone give, at a table that is `Sized`: moved here from #549's
+`CaseTyped.CentralStrictMapProofs`, whose names for them are their thin wrappers. -/
+
+namespace Sized
+
+variable {T : Tables}
+
+/-- **The source of an arrow of a sized table is a point** (support; ledger L.encoding):
+`WellFormed.src_lt`, from the ranges alone. `CentralStrictMaps.src_lt_of_sized` is its thin
+wrapper. -/
+theorem src_lt (hT : Sized T) {h : Nat} (hh : h < T.arrows) : T.src h < T.points :=
+  let ⟨_, _, _, _, _, _, _, _, _, _, hs, _⟩ := hT
+  entry_lt hs hh
+
+/-- **The source of a 2-cell of a sized table is a 1-cell** (support; ledger L.encoding):
+`WellFormed.src2_lt`, from the ranges alone. `CentralStrictMaps.src2_lt_of_sized` is its thin
+wrapper. -/
+theorem src2_lt (hT : Sized T) {θ : Nat} (hθ : θ < T.cells2) : T.src2 θ < T.cells1 :=
+  let ⟨_, _, _, _, hs, _⟩ := hT
+  entry_lt hs hθ
+
+/-- **The source of a 1-cell of a sized table is an object** (support; ledger L.encoding):
+`WellFormed.src1_lt`, from the ranges alone. `CentralStrictMaps.src1_lt_of_sized` is its thin
+wrapper. -/
+theorem src1_lt (hT : Sized T) {u : Nat} (hu : u < T.cells1) : T.src1 u < objects T :=
+  let ⟨hs, _⟩ := hT
+  entry_lt hs hu
+
+end Sized
 
 namespace WellFormed
 
@@ -548,6 +594,14 @@ theorem mem_coordinates_iff (T : Tables) (x : Unknown) :
       rw [Bool.not_eq_true]
       exact ⟨fun ⟨h₁, h₂, h₃, h₄⟩ => ⟨⟨h₁, h₂, h₄⟩, h₃⟩,
         fun ⟨⟨h₁, h₂, h₄⟩, h₃⟩ => ⟨h₁, h₂, h₃, h₄⟩⟩
+
+/-- **A typed unknown that is no coordinate is normalised** (support; ledger L.encoding; the
+review of #540, item 3): `mem_coordinates_iff`, read at a typed unknown. With the decidability of
+`Normalised`, and no axiom of choice. Moved here from #549's `CaseTyped.CentralStrictMapProofs`,
+where `CentralStrictMaps.normalised_of_not_mem` is its thin wrapper. -/
+theorem normalised_of_not_mem {T : Tables} {x : Unknown} (hx : WellTyped T x)
+    (hnot : x ∉ T.coordinates) : Normalised T x :=
+  Decidable.byContradiction fun hn => hnot ((mem_coordinates_iff T x).mpr ⟨hx, hn⟩)
 
 /-- **An unknown reads as the literal zero iff it is no coordinate** (support; ledger
 L.encoding): #540's device. The form of a coordinate has a term, and the zero form has none. -/

@@ -6864,10 +6864,17 @@ CaseTyped.CentralLaws.Tables.horizontalForm_within	Experiments.CaseTyped.Central
 CaseTyped.CentralLaws.Tables.horizontalForm_zeroAt_iff	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.horizontalForms_zeroAt_iff	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.isRecord_iff	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralLaws.Tables.mem_associativityIndices	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralLaws.Tables.mem_cocycleIndices	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralLaws.Tables.mem_compositorIndices	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.mem_coordinates_b	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.mem_coordinates_c	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.mem_coordinates_t	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.mem_coordinates_z	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralLaws.Tables.mem_functorIndices	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralLaws.Tables.mem_horizontalIndices	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralLaws.Tables.mem_naturalityIndices	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralLaws.Tables.mem_verticalIndices	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.naturalityForm_within	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.naturalityForm_zeroAt_iff	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralLaws.Tables.naturalityForms_zeroAt_iff	Experiments.CaseTyped.CentralLawProofs	base	support	L.encoding	-	-	proved
@@ -7036,6 +7043,9 @@ CaseTyped.CentralTables.verticalStrict	Experiments.CaseTyped.CentralTables	base	
 CaseTyped.centralTables_noSilentZero	Experiments.CaseTyped.CentralTables	base	generated	G1.rel	L.encoding	7342327667,6170157907	proved
 CaseTyped.centralTables_validateStrict_iff	Experiments.CaseTyped.CentralTables	base	generated	G1.rel	L.encoding	7342327667,6170157907	proved
 CaseTyped.centralTables_validate_iff	Experiments.CaseTyped.CentralTables	base	generated	G1.rel	L.encoding	7342327667,6170157907	proved
+CaseTyped.CentralTables.Sized.src1_lt	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTables.Sized.src2_lt	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTables.Sized.src_lt	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.WellFormed.actArr_lt	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.WellFormed.actCell_lt	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.WellFormed.actObj_lt	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
@@ -7101,6 +7111,7 @@ CaseTyped.CentralTables.imp_eq_true	Experiments.CaseTyped.CentralTableProofs	bas
 CaseTyped.CentralTables.imp₂_eq_true	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.imp₃_eq_true	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.incident_iff	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTables.isIdent1_iff	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.isRecord_modulus_one	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.isRow_iff	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.isTable_iff	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
@@ -7109,6 +7120,7 @@ CaseTyped.CentralTables.map_form_readings	Experiments.CaseTyped.CentralTableProo
 CaseTyped.CentralTables.mem_coordinates_iff	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.no_member_modulus_zero	Experiments.CaseTyped.CentralTableProofs	base	support	G1.rel	S0.*,L.encoding	-	proved
 CaseTyped.CentralTables.normal_one	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralTables.normalised_of_not_mem	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.not_admitted_modulus_zero	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.not_holds_modulus_zero	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralTables.not_isRecord_modulus_zero	Experiments.CaseTyped.CentralTableProofs	base	support	L.encoding	-	-	proved
@@ -7440,6 +7452,7 @@ CaseTyped.CentralRestriction.TableMap.isRecord_reindex	Experiments.CaseTyped.Cen
 CaseTyped.CentralRestriction.TableMap.naturalityReads_map_iff	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.onUnknown_comp	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.onUnknown_identity	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralRestriction.TableMap.readThrough_congr	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.readsFrom_reindex	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.reindex_comp	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.reindex_const	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
@@ -7448,6 +7461,7 @@ CaseTyped.CentralRestriction.TableMap.reindex_identity	Experiments.CaseTyped.Cen
 CaseTyped.CentralRestriction.TableMap.reindex_of_none	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.respects_identity	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.value_reindex	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
+CaseTyped.CentralRestriction.TableMap.value_restrict_congr	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.TableMap.verticalReads_map_iff	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.associativityEquation	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
 CaseTyped.CentralRestriction.associativityLaw_iff	Experiments.CaseTyped.CentralRestrictionProofs	base	support	L.encoding	-	-	proved
@@ -7466,7 +7480,6 @@ CaseTyped.CentralRestriction.verticalLaw_iff	Experiments.CaseTyped.CentralRestri
 CaseTyped.centralRestriction_admitted_holds	Experiments.CaseTyped.CentralRestrictionProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667,6164795280,6166690965,6170157907	proved
 CaseTyped.centralRestriction_identity_comp_holds	Experiments.CaseTyped.CentralRestrictionProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667,6164795280,6166690965,6170157907	proved
 CaseTyped.centralRestriction_laws_holds	Experiments.CaseTyped.CentralRestrictionProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667,6164795280,6166690965,6170157907	proved
-CaseTyped.CentralRestriction.TableMap.CommutesOnTyped	Experiments.CaseTyped.SelectorCalibration	base	calibration	L.encoding	-	7342327667	target
 CaseTyped.CentralRestriction.collapseMap	Experiments.CaseTyped.SelectorCalibration	base	calibration	L.encoding	-	7342327667	target
 CaseTyped.CentralRestriction.fixtureNotConverse_holds	Experiments.CaseTyped.SelectorCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874,7343109274,6164795280	proved
 CaseTyped.CentralRestriction.fixtureOneUnit_admitted_values	Experiments.CaseTyped.SelectorCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874	proved
@@ -7513,6 +7526,7 @@ CaseTyped.Selectors.fixtureOne_scopes	Experiments.CaseTyped.SelectorCalibration	
 CaseTyped.Selectors.fixtureOne_wellScoped	Experiments.CaseTyped.SelectorCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.Selectors.fixtureRegressions_holds	Experiments.CaseTyped.SelectorCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874,7343109274,6164795280,6166690965	proved
 CaseTyped.Selectors.lt_two	Experiments.CaseTyped.SelectorCalibration	base	calibration	L.encoding	-	7342327667	proved
+CaseTyped.CentralRestriction.TableMap.CommutesOnTyped	Experiments.CaseTyped.CentralStrictMaps	base	supplied	L.encoding	-	7342327667	target
 CaseTyped.CentralStrictMaps.Commutes	Experiments.CaseTyped.CentralStrictMaps	base	supplied	L.encoding	-	7342327667,6172297401,6172458328	target
 CaseTyped.CentralStrictMaps.Strict	Experiments.CaseTyped.CentralStrictMaps	base	supplied	L.encoding	-	7342327667,6172297401,6172458328	target
 CaseTyped.CentralStrictMaps.commutes	Experiments.CaseTyped.CentralStrictMaps	base	supplied	L.encoding	-	7342327667,6172297401,6172458328	target
