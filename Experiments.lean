@@ -111,6 +111,7 @@ import Experiments.CaseTyped.ContextualCongruenceCalibration
 import Experiments.CaseTyped.ConstraintCompiler
 import Experiments.CaseTyped.ConstraintCompilerProofs
 import Experiments.CaseTyped.ConstraintCompilerCalibration
+import Experiments.CaseTyped.ConstraintCompilerChecked
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

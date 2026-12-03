@@ -529,6 +529,7 @@ Experiments.CaseTyped.ContextualCongruenceCalibration	X
 Experiments.CaseTyped.ConstraintCompiler	X
 Experiments.CaseTyped.ConstraintCompilerProofs	X
 Experiments.CaseTyped.ConstraintCompilerCalibration	X
+Experiments.CaseTyped.ConstraintCompilerChecked	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

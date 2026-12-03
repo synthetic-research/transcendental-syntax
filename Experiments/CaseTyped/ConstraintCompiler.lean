@@ -424,7 +424,14 @@ def constraintCylinders (S : RecordShape) (c : LocalConstraint) : List Cylinder 
 "Compile (i) one reserve cylinder fixing j_i for each i, (ii) one cylinder for each locally
 forbidden tuple"): the reserve cylinders, in the order of the fields, then the cylinders of each
 constraint, aliased first, in the order of the constraints. A function on lists: it enumerates the
-assignments of each scope, never the records. -/
+assignments of each scope, never the records.
+
+*It is the unchecked primitive: it does not validate scopes.* A constraint that reads a coordinate
+the shape lacks compiles to no cylinder, whatever its relation, so the family then admits values
+that do not satisfy the system (`Fixtures.fixtureIllScoped`); exact admission and the
+classification take `LocalConstraint.WellScoped` as a hypothesis. The checked entry points are
+`WellScopedSystem.compile`, which takes a well-scoped system, and `RecordShape.compileChecked`,
+which returns an explicit error on an ill-scoped input (`CaseTyped.ConstraintCompilerChecked`). -/
 def compile (S : RecordShape) (cs : List LocalConstraint) : List Cylinder :=
   S.reserveCylinders ++ cs.flatMap fun c => S.constraintCylinders c.alias
 
