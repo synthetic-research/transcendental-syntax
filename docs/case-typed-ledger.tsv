@@ -5182,6 +5182,9 @@ CaseTyped.perStarArrow_unitTwice	Experiments.CaseTyped.ContextualCongruenceLawsC
 CaseTyped.starRelates_calIdentityLR_iff	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.starRelates_calThreePoints_iff	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.starRelates_genericStar_iff	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	support	S0.sequent	-	-	proved
+CaseTyped.calIdentityLR_eq_calDiagSplit	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*	7357204609,6166037431	proved
+CaseTyped.calPairingContext_joined	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.calThreePoints_eq_calTriple	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*	7357204609,6166037431	proved
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CombProduct.hasReservedLeaf_iff_mem_reserveCylinders	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
