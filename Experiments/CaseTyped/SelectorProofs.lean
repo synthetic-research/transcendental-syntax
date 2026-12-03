@@ -57,9 +57,10 @@ existing statement or checker changes, and no proof uses `HMGU`. The fixtures ar
 
 **Source contract.** As in `CaseTyped.Selectors`: H8-15 (#58 record 7342327667), §c, l. 29, and
 §a, l. 13; the review of #530 (review 6164795280), item 10; the review of #535 (review
-6166690965), items 1 and 9; the review of #540, items 3 and 8 (b). And #530's, #535's and #540's
-theorems, used as stated: `slotValue_map`, `mem_of_slotValue_eq_some`, `mem_distinctCoordinates`,
-`nodup_distinctCoordinates`, `map_mem_tuplesBelow`, `lt_of_slotValue_of_mem_tuplesBelow`,
+6166690965), items 1 and 9; the review of #540 (review 6170157907), items 3 and 8 (b). And
+#530's, #535's and #540's theorems, used as stated: `slotValue_map`,
+`mem_of_slotValue_eq_some`, `mem_distinctCoordinates`, `nodup_distinctCoordinates`,
+`map_mem_tuplesBelow`, `lt_of_slotValue_of_mem_tuplesBelow`,
 `eq_map_of_mem_tuplesBelow`, `nodup_tuplesBelow`, `LocalConstraint.alias_eq_self`,
 `RecordShape.satisfies_value_iff`, `RecordShape.value_eq_iff`, `RecordShape.eq_of_value_eq`,
 `constraintCompiler_admitted_iff_holds`, `RecordShape.validate_iff`,

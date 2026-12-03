@@ -127,7 +127,7 @@ own numbers are evidence of nothing: its author withdrew them (7343109274).
   (finite valid selector tuples, ill-typed selector rejection, aliasing before complement
   enumeration), and typed reindexing identities/composition." Its item 3: "do not conflate an
   empty allowed relation with malformed scope".
-- The review of #540 (posted on #540 after its head 174cfb91), item 8 (b): "Proceed to H8-15c's
+- The review of #540 (review 6170157907, of its head 174cfb91), item 8 (b): "Proceed to H8-15c's
   variable-endpoint branch compiler with typed selector rejection, aliasing of selector/output/read
   slots, constants/normalizations, exact branch completeness and read-through restriction. … Do
   not require polynomial complexity for arbitrary local scope." Its item 3: "This is checked

@@ -130,10 +130,10 @@ the two fixtures now are. H8-15d's own numbers are evidence of nothing: its auth
 - The review of #535 (review 6166690965), item 5: "For a future category of typed record maps
   use finite-coordinate extensional equality (ρ is currently Nat→FieldSource and off-shape
   readings are irrelevant), and distinguish syntactic maps from their action on allowed records".
-- The review of #540, item 8 (b): "Prove source validity implies pulled-back validity under the
-  actual strict base-map conditions, not the converse." Its item 3: "This is checked
-  construction of record scopes, not checked interpretation of table entries. … require a
-  separate valid-table interface … Do not equate absent/ill-typed unknowns with legitimately
+- The review of #540 (review 6170157907), item 8 (b): "Prove source validity implies pulled-back
+  validity under the actual strict base-map conditions, not the converse." Its item 3: "This is
+  checked construction of record scopes, not checked interpretation of table entries. … require
+  a separate valid-table interface … Do not equate absent/ill-typed unknowns with legitimately
   normalized zeros in that validated interface." Its item 1: "the present implementation is for
   cyclic coefficients Z/m, with finite carrier representatives 0,...,m−1 when m>0".
 - `CaseTyped.CentralLaws` (#540): `Tables`, `Unknown`, `Tables.coordinates`, `Tables.slot`,

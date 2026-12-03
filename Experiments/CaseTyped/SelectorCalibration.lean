@@ -81,10 +81,12 @@ image is a coordinate of the target. The specification's form holds: the equatio
 the arguments that the laws read, and an unknown read as the literal zero must go to one read as
 the literal zero. For validated tables the two forms should agree [hand; not proved].
 
-**Source contract.** As in `CaseTyped.Selectors`: H8-15 (#58 record 7342327667), §c, l. 29, and
-§d, l. 36, for the fixture's description; the correction (7343109274): "none of the following is
-evidence"; the blind reproduction (7343331874; `evidence/h8-15` on `research/h8-evidence`), its
-`reproduce.py`, ll. 351–385, and `reproduce.out`, ll. 18–20, for the reference numbers. And
+**Source contract.** As in `CaseTyped.Selectors` and `CaseTyped.CentralRestriction`: H8-15 (#58
+record 7342327667), §c, ll. 29 and 31, and §d, l. 36, for the fixtures' descriptions; the review
+of #540 (review 6170157907), items 3, 7 and 8 (b); the correction (7343109274): "none of the
+following is evidence"; the blind reproduction (7343331874; `evidence/h8-15` on
+`research/h8-evidence`), its `reproduce.py`, ll. 345–403, and `reproduce.out`, ll. 18–23, for
+the reference numbers. And
 #540's calibration, used as stated: `CentralLaws.fixtureOneCounts_holds`,
 `CentralLaws.fixtureOne_record_laws`, `CentralLaws.fixtureOne_record_cover` and
 `CentralLaws.fixtureOneRecord`.

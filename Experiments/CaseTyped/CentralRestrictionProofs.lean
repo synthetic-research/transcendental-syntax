@@ -51,8 +51,8 @@ in `CaseTyped.SelectorCalibration`.
 
 **Source contract.** As in `CaseTyped.CentralRestriction`: H8-15 (#58 record 7342327667), §c,
 l. 31, and §b, ll. 17–24; the review of #530 (review 6164795280), items 6 and 10; the review of
-#535 (review 6166690965), item 5; the review of #540, items 1, 3 and 8 (b). And #530's and
-#540's theorems, used as stated: `readThrough_coord`, `readThrough_const`,
+#535 (review 6166690965), item 5; the review of #540 (review 6170157907), items 1, 3 and 8 (b).
+And #530's and #540's theorems, used as stated: `readThrough_coord`, `readThrough_const`,
 `composeSources_coord`, `composeSources_const`, `readThrough_composeSources`,
 `LocalConstraint.pull_holds_iff`, `LocalConstraint.pull_wellScoped`,
 `constraintCompiler_substitution_holds`, `constraintCompiler_classification_holds`,
