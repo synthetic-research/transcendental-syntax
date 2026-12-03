@@ -72,15 +72,15 @@ docstring, mark the ones that are proved.
   `HMGU`, a `LocalisedStellar.CategoryData` on the carriers and the classes of table arrows, whose
   identities are the identity tables' classes, whose composition every selected composite computes,
   and in which the empty carrier is initial.
-- *Conservativity on the overlap with the base* (`tableConservative`): when `X` and `Y` are all the
-  closed values of two generated types, each inhabited, a table arrow's row table is a case-defined
-  arrow whose relation is the table's pairs; the explicit equality is `≃_c` on those row tables;
-  every case-defined arrow is `≃_c` to one; and the selected composites of two such row tables are
-  their composites.
-- *The contrast* (`tableEmptyContrast`): the empty table's constellation is the empty constellation,
-  which at inhabited generated types is no member of `⊢ A^⊥, B`, is `≃_c` to no case-defined arrow
-  and is no table arrow out of the carrier of `A`, while it is the one table arrow out of the empty
-  carrier.
+- *Conservativity on the overlap with the base* (`tableConservative`; proved,
+  `tableConservative_holds`): when `X` and `Y` are all the closed values of two generated types,
+  each inhabited, a table arrow's row table is a case-defined arrow whose relation is the table's
+  pairs; the explicit equality is `≃_c` on those row tables; every case-defined arrow is `≃_c` to
+  one; and the selected composites of two such row tables are their composites.
+- *The contrast* (`tableEmptyContrast`; proved, `tableEmptyContrast_holds`): the empty table's
+  constellation is the empty constellation, which at inhabited generated types is no member of
+  `⊢ A^⊥, B`, is `≃_c` to no case-defined arrow and is no table arrow out of the carrier of `A`,
+  while it is the one table arrow out of the empty carrier.
 
 **Source contract.**
 - The review of #512 (review 6149883564), item 8: "Next prove the finite total-function table
@@ -550,12 +550,13 @@ def tableCategoryBundled : Prop :=
     ∀ Y : TableCarrier, ∃ f : 𝒞.Hom (obj emptyCarrier) (obj Y),
       ∀ f' : 𝒞.Hom (obj emptyCarrier) (obj Y), f' = f
 
-/-- **The statement: conservativity on the overlap with the base** (target; ledger G1.eqc, given
-S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); #58 record 7327471280,
-H3c.2, l. 21: "full comparison to the old EquivC quotient for the *extended signature* needs a
-separate proof, not inferred from #496's generated-only D1-b"). The overlap is at the carriers of
-the generated types (`TableCarrier.IsValuesOf`), each of which has a closed value, read at #498's
-typing `arrowTyping A B`.
+/-- **The statement: conservativity on the overlap with the base** (target, proved in
+`CaseTyped.TableCategoryProofs`: `tableConservative_holds`; ledger G1.eqc, given S0.*, S1.wire, with
+the supplied selection `IsSelectedExecution` (S0.exec); #58 record 7327471280, H3c.2, l. 21: "full
+comparison to the old EquivC quotient for the *extended signature* needs a separate proof, not
+inferred from #496's generated-only D1-b"). The overlap is at the carriers of the generated types
+(`TableCarrier.IsValuesOf`), each of which has a closed value, read at #498's typing
+`arrowTyping A B`.
 - Every generated type has a carrier.
 - For carriers `X` of `A` and `Y` of `B`: `X` is nonempty; the row table of a table arrow `X → Y`
   is a case-defined arrow `A → B` (`CaseArrow`), and its relation is the table's pairs; two table
@@ -588,10 +589,11 @@ def tableConservative : Prop :=
       SelectedCompositeExecution b (rowTable F) (rowTable G) E ↔
         CompositeExecution b (rowTable F) (rowTable G) E
 
-/-- **The statement: the contrast, one constellation in two readings** (target; ledger G1.comp,
-given S0.*; the review of #522, item 3: "Source inhabitation is essential; do not confuse an empty
-constellation at inhabited sorts with a function out of an empty carrier"; the review of #510, P2:
-"An empty constellation at an inhabited sort is not an empty mathematical type"):
+/-- **The statement: the contrast, one constellation in two readings** (target, proved in
+`CaseTyped.TableCategoryProofs`: `tableEmptyContrast_holds`; ledger G1.comp, given S0.*; the review
+of #522, item 3: "Source inhabitation is essential; do not confuse an empty constellation at
+inhabited sorts with a function out of an empty carrier"; the review of #510, P2: "An empty
+constellation at an inhabited sort is not an empty mathematical type"):
 - the empty table's constellation is the empty constellation;
 - at generated types `A` and `B`, each inhabited, the empty constellation is no member of
   `⊢ A^⊥, B`, is `≃_c` to no case-defined arrow `A → B` (#522 has both), and, as the empty table,

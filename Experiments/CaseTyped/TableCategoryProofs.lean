@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.TableCategory
 import Experiments.CaseTyped.ArrowCategory
+import Experiments.CaseTyped.ContextSelected
 
 /-!
 # R_c⁺: the finite category of total-function tables, with empty carriers (the proofs)
@@ -71,6 +72,18 @@ proved. No statement is changed. Composition is by H3c's selected execution, #51
   presents compute the composite class (`TableHom.comp_ofRep`). The unit laws and associativity are
   equations of classes (`TableHom.id_comp`, `TableHom.comp_id`, `TableHom.comp_assoc`), and the
   empty carrier has exactly one arrow to every object (`TableHom.eq_ofRep_nil`), with no unifier.
+- *Conservativity on the overlap with the base* (`tableConservative_holds`), at the carriers of
+  generated types, each of which has a closed value: every generated type has a carrier
+  (`valuesCarrier`), nonempty (`TableCarrier.IsValuesOf.ne_nil`); the row table of a table arrow
+  between two such carriers is #495's ground split of its inputs (`rowTable_eq_groundSplit`), so a
+  case-defined arrow whose relation is the table's pairs (`caseArrow_rowTable`); the explicit
+  equality is `≃_c` on these row tables, by D1-b (`tableEq_iff_equivC`); every case-defined arrow
+  is `≃_c` to one (`exists_tableArrow_equivC`); and their selected composites are their composites
+  (#512's `selectedConservativeNonempty_holds`).
+- *The contrast* (`tableEmptyContrast_holds`): the empty table's constellation is the empty
+  constellation; at generated types it is no member of `⊢ A^⊥, B` (#522's
+  `not_arrowSequent_empty`), is `≃_c` to no case-defined arrow, and is no table arrow out of a
+  carrier of `A`; and it is the one table arrow out of the empty carrier.
 
 **Source contract.**
 - The statements, and the reviews and the record they come from, are
@@ -86,9 +99,11 @@ proved. No statement is changed. Composition is by H3c's selected execution, #51
   (`CaseTyped.CutDischarge`); the rest is proved here, for total functions.
 
 **What is not claimed.** What `CaseTyped.TableCategory` does not claim: no extension of `EquivC`
-or of D1-b to empty sorts, no initial object among sequent members and no hom-set theorem for
-unrestricted membership, no internal empty type, nothing about the typed boundary obligations, and
-no justification of the supplied selection. Closure is for table arrows, tables of total functions:
+or of D1-b to empty sorts (D1-b is used in `tableEq_iff_equivC` and `exists_tableArrow_equivC`
+only, at generated types, each with a closed value), no initial object among sequent members and
+no hom-set theorem for unrestricted membership, no internal empty type, nothing about the typed
+boundary obligations, and no justification of the supplied selection. Closure is for table arrows,
+tables of total functions:
 nothing is proved here about tables of partial functions or of relations, whose selected composites
 `selectedExecutionConserves_holds` describes pair by pair. No definition of Gate 0, no target of
 `CaseTyped.Targets`, no `EquivC`, `PSh` or `SelectedCompositeExecution`, and no statement of an
@@ -119,7 +134,11 @@ union's relocations and `freezeRay`, as in `CaseTyped.CutDischarge`): `tableComp
 `exists_presented_composite`, and with them the bundled composition, which also chooses its
 representative (`Classical.choose`): `TableArrowRep.comp`, `TableArrowRep.comp_spec`,
 `TableHom.comp`, `TableHom.comp_ofRep`, `TableHom.id_comp`, `TableHom.comp_id`,
-`TableHom.comp_assoc`, `tableCategory` and `tableCategoryBundled_holds`.
+`TableHom.comp_assoc`, `tableCategory` and `tableCategoryBundled_holds`. It is used by
+`rowTable_eq_groundSplit`, which reads a map of terms off the rows
+(`exists_fun_of_forall_mem`, deciding equality of terms classically), and through it, IC6, D1-b
+and D1-a by `caseArrow_rowTable`, `tableEq_iff_equivC`, `exists_tableArrow_equivC`,
+`tableConservative_holds` and `tableEmptyContrast_holds`.
 Choice-free: the three list lemmas, the grammar's lemmas
 (`IsTableArrow.nodup_inputs`, `IsTableArrow.nodup`, `IsTableArrow.input_mem`,
 `IsTableArrow.output_mem`, `IsTableArrow.total`, `IsTableArrow.functional`,
@@ -134,8 +153,9 @@ initial object's (`rowTable_nil`, `TableCarrier.eq_emptyCarrier`, `isTableArrow_
 `TableCarrier.mem_iff_get`, `TableFunction.mem_iff`, `TableFunction.unique`,
 `exists_tableFunction`, `tableEq_iff_tableFunction_eq`, `exists_tableArrow_of_function`,
 `tableFunction_idTable`, `valuesCarrier`, `valuesCarrier_isValuesOf`,
-`exists_tableCarrier_length`), and, of the bundled interface, `TableArrowRep.id`, `TableHom.id`,
-`TableHom.ofRep_eq_ofRep_iff` and `TableHom.eq_ofRep_nil`.
+`exists_tableCarrier_length`), of the bundled interface, `TableArrowRep.id`, `TableHom.id`,
+`TableHom.ofRep_eq_ofRep_iff` and `TableHom.eq_ofRep_nil`, and `TableCarrier.IsValuesOf.ne_nil`:
+47 of this module's 71 public declarations.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing; the grammar is
 `CaseTyped.TableCategory`'s, and the selection is #512's `IsSelectedExecution` (supplied, S0.exec).
@@ -146,7 +166,11 @@ Generated here, with the H3c record: `tableEqRowOrder_holds`, `tablePresentation
 (G1.cmor, given S0.*, S1.wire); and the bundled category's: `tableEq_of_presented` (G1.comp, given
 S0.*, S1.wire), `exists_presented_composite`, `TableHom.comp_ofRep`, `TableHom.id_comp`,
 `TableHom.comp_id`, `TableHom.comp_assoc` and `tableCategoryBundled_holds` (G1.comp, given S0.*,
-S1.wire, L.hMGU), and `TableHom.eq_ofRep_nil` (G1.comp, given S0.*). Support: the bundled
+S1.wire, L.hMGU), and `TableHom.eq_ofRep_nil` (G1.comp, given S0.*); conservativity's:
+`caseArrow_rowTable` and `exists_tableArrow_equivC` (G1.cmor, given S0.*), `tableEq_iff_equivC`
+(G1.eqc, given S0.*) and `tableConservative_holds` (G1.eqc, given S0.*, S1.wire); and
+`tableEmptyContrast_holds` (G1.comp, given S0.*). Support: `rowTable_eq_groundSplit` (S0.sequent),
+`TableCarrier.IsValuesOf.ne_nil` (S0.pres), the bundled
 interface's definitions and lemmas (G1.comp: `TableArrowRep.id`, `TableArrowRep.comp`,
 `TableArrowRep.comp_spec`, `TableHom.id`, `TableHom.comp`, `TableHom.ofRep_eq_ofRep_iff`,
 `tableCategory`), the grammar's lemmas, the units' and the initial object's
@@ -156,12 +180,20 @@ presentation's lemmas (S0.exec), the comparison's lemmas on functions (G1.cmor) 
 `valuesCarrier_isValuesOf`, `exists_tableCarrier_length`), and the three list lemmas (no item).
 
 **Imports.** `CaseTyped.TableCategory`, for the specification; `CaseTyped.ArrowCategory`, for
-#498's sized types (`sizedType`, `length_genValues_sizedType`). Through them
-`CaseTyped.PointBiorthogonals` (`genValues`, `mem_genValues_iff`, `genValues_nodup`),
-`CaseTyped.Grounding` (`ground_of_isValue`),
+#498's sized types (`sizedType`, `length_genValues_sizedType`), D1-b at the fixed typing
+(`equivC_iff_arrowRel_arrowTyping`), `valueFunction_arrowRel` and `exists_fun_of_forall_mem`;
+`CaseTyped.ContextSelected`, for #522's `not_arrowSequent_empty`. Through them
+`CaseTyped.Members` (`equivC_caseArrow_iff_arrowSequent_functional`), `CaseTyped.Realisation`
+(`groundSplit`, `groundSplit_eq_some`, `arrowShape_groundSplit`, `rcShaped_groundSplit`,
+`arrowRel_groundSplit_iff`), `CaseTyped.DeterminacyCriterion` (`arrowSequent_iff_exhaustiveAt`),
+`CaseTyped.ArrowRelations` (`exhaustiveAt_iff_arrowRel`), `CaseTyped.CoPoints` (`genValue`,
+`isValue_genValue`), `CaseTyped.PointBiorthogonals` (`genValues`, `mem_genValues_iff`,
+`genValues_nodup`, `instanceSet_value_iff`), `CaseTyped.Grounding` (`ground_of_isValue`,
+`InTWith.exists_of_hasVar`),
 `CaseTyped.CutDischarge` (`rowTable`, `ClosedRows`, `occurs_rowTable`, `rowTable_apply`,
 `ClosedRows.plainArrowShape`, `SelectedCompositeExecution`, `selectedExecutionConserves_holds`,
-`selectedEmptyAbsorbs_holds`, `selectedExecutionExists_holds`), `CaseTyped.Composition`
+`selectedEmptyAbsorbs_holds`, `selectedExecutionExists_holds`,
+`selectedConservativeNonempty_holds`), `CaseTyped.Composition`
 (`compositeRelocations_root`), `CaseTyped.Realisation` (`groundStar`), `CaseTyped.Sorts`
 (`exists_fin_family`, `eq_nil_of_forall_not_mem`, `unitTerm`, `InTWith.plainTerm`),
 `LocalisedStellar.GNetCells` (`nodup_of_map`), the localised model's `siteRay_inj` and
@@ -1192,5 +1224,202 @@ theorem tableCategoryBundled_holds : tableCategoryBundled := fun hMGU =>
     fun _ _ => rfl,
     fun _ _ _ _ F G _ _ hE hH => TableHom.comp_ofRep hMGU F G hE hH,
     fun Y => ⟨TableHom.ofRep ⟨[], isTableArrow_nil Y⟩, TableHom.eq_ofRep_nil Y⟩⟩
+
+/-! ## Conservativity on the overlap with the base
+
+At the carriers of two generated types `A` and `B`, each of which has a closed value, the row
+table of a table arrow is #495's ground split of its inputs, with the row's output at each input.
+So it is a case-defined arrow, as #498's ground split of `genValues A` is, and its relation is the
+table's pairs; D1-b, at these inhabited types, then makes the explicit equality `≃_c`. -/
+
+section Conservative
+
+variable {A B : CaseSort genSignature.Base} {X Y : TableCarrier}
+  {F F' : List (Term signature × Term signature)}
+
+/-- **The row table of a table arrow is the ground split of its inputs** (support; ledger
+S0.sequent): for some map `u` of terms with `u c = d` at each row `(c, d)`, `rowTable F` is
+`groundSplit (F.map Prod.fst) u`, the star `[+i(c), −o(u c)]` at the position of `c`. The map is
+read off the rows by `exists_fun_of_forall_mem`, which decides equality of terms classically:
+`Classical.choice`. -/
+theorem rowTable_eq_groundSplit (hF : IsTableArrow X Y F) :
+    ∃ u : Term signature → Term signature, (∀ r ∈ F, u r.1 = r.2) ∧
+      rowTable F = groundSplit (F.map Prod.fst) u := by
+  obtain ⟨u, hu⟩ := exists_fun_of_forall_mem (l := F.map Prod.fst)
+    (P := fun x y => (x, y) ∈ F) fun x hx => by
+      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
+      exact ⟨r.2, hr⟩
+  have hu' : ∀ r ∈ F, u r.1 = r.2 := fun r hr =>
+    hF.functional (hu r.1 (List.mem_map.mpr ⟨r, hr, rfl⟩)) hr
+  refine ⟨u, hu', ?_⟩
+  unfold rowTable groundSplit
+  rw [List.map_map]
+  refine congrArg RawConstellation.ofList (List.map_congr_left fun r hr => ?_)
+  show groundStar r.1 r.2 = groundStar r.1 (u r.1)
+  rw [hu' r hr]
+
+/-- **A carrier of a generated type is nonempty** (support; ledger S0.pres): the type has a closed
+value (`isValue_genValue`). No choice. -/
+theorem TableCarrier.IsValuesOf.ne_nil (hX : X.IsValuesOf A) : X.elems ≠ [] := fun h => by
+  have hx := (hX (genValue A)).mpr (isValue_genValue A)
+  rw [h] at hx
+  exact List.not_mem_nil hx
+
+/-- **The row table of a table arrow between the carriers of two generated types is a
+case-defined arrow, and its relation is the table's pairs** (generated; ledger G1.cmor, given S0.*;
+TFb report l. 127, "every function is a ground split"; DT report §1.5, l. 222): for carriers `X` of
+`A` and `Y` of `B` and a table arrow `F : X → Y`, at #498's typing `arrowTyping A B`. Its row table
+is the ground split of its inputs with closed outputs (`rowTable_eq_groundSplit`), R_c-shaped
+(`rcShaped_groundSplit`: the inputs are distinct closed values of `A`, and there is one, `A` having
+a value), determinate, having no variable, and a member, being exhaustive at `A` (IC6 on
+R_c-shaped arrows, `arrowSequent_iff_exhaustiveAt`): its inputs are all the values of `A`. Its
+relation relates `x` to `y` exactly when `(x, y)` is a row (`arrowRel_groundSplit_iff`,
+`instanceSet_value_iff`). This is `caseArrow_groundSplit_values` (#498), for the inputs in the
+table's order instead of `genValues`'. With choice. -/
+theorem caseArrow_rowTable (hX : X.IsValuesOf A) (hY : Y.IsValuesOf B)
+    (hF : IsTableArrow X Y F) :
+    CaseArrow (arrowTyping A B) 0 1 (rowTable F) ∧ ∀ x y,
+      ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1)
+        (rowTable F) x y ↔ (x, y) ∈ F := by
+  obtain ⟨u, hu, e⟩ := rowTable_eq_groundSplit hF
+  rw [e]
+  have h0 : arrowTyping A B 0 = some A := rfl
+  have h1 : arrowTyping A B 1 = some B := rfl
+  have hdomA : ∀ c ∈ F.map Prod.fst, IsValue genSignature A c := fun c hc =>
+    (hX c).mp (hF.1.mem_iff.mp hc)
+  have huB : ∀ c ∈ F.map Prod.fst, IsValue genSignature B (u c) := fun c hc => by
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hc
+    rw [hu r hr]
+    exact (hY _).mp (hF.2 r hr)
+  have hdom : ∀ c ∈ F.map Prod.fst, IsValue genSignature A c ∧
+      InT genSignature ((fun _ => fun _ => none) c) B (u c) := fun c hc =>
+    ⟨hdomA c hc, InTWith.mono (fun _ _ h => h.elim) (huB c hc)⟩
+  have hne : F.map Prod.fst ≠ [] := fun h =>
+    hX.ne_nil (hF.eq_nil_iff.mp (List.map_eq_nil_iff.mp h))
+  have hshaped := rcShaped_groundSplit h0 h1 hne hF.nodup_inputs hdom
+  have hrel : ∀ x y, ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0)
+      (rootSite 1) (groundSplit (F.map Prod.fst) u) x y ↔ (x, y) ∈ F := fun x y => by
+    rw [arrowRel_groundSplit_iff h0 h1 hdom]
+    constructor
+    · rintro ⟨hx, hinst⟩
+      have hy := (instanceSet_value_iff (huB x hx)).mp hinst
+      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
+      rw [hy, hu r hr]
+      exact hr
+    · intro h
+      have hx : x ∈ F.map Prod.fst := List.mem_map.mpr ⟨(x, y), h, rfl⟩
+      exact ⟨hx, (instanceSet_value_iff (huB x hx)).mpr (hu (x, y) h).symm⟩
+  refine ⟨⟨⟨hshaped, ?_⟩, ?_⟩, hrel⟩
+  · intro k s hs Γ _ x τ i _ hxi
+    exfalso
+    obtain ⟨c, hc, rfl⟩ := groundSplit_eq_some.mp hs
+    have hcd := List.mem_of_getElem? hc
+    revert hxi
+    show ((if i.val = 0 then LocalisedStellar.siteRay true (rootSite 0) c
+      else LocalisedStellar.siteRay false (rootSite 1) (u c) : Term signature)).HasVar x → False
+    split
+    · intro hxi
+      obtain ⟨_, hx⟩ := hxi
+      exact (InTWith.exists_of_hasVar (hdomA c hcd) hx).elim fun _ h => h
+    · intro hxi
+      obtain ⟨_, hx⟩ := hxi
+      exact (InTWith.exists_of_hasVar (huB c hcd) hx).elim fun _ h => h
+  · exact (arrowSequent_iff_exhaustiveAt h0 h1 hshaped).mpr
+      ((exhaustiveAt_iff_arrowRel arrowShape_groundSplit).mpr fun c hc => by
+        obtain ⟨y, hy⟩ := hF.total ((hX c).mpr hc)
+        exact ⟨y, (hrel c y).mpr hy⟩)
+
+/-- **On the overlap, the explicit equality is `≃_c`** (generated; ledger G1.eqc, given S0.*; #58
+record 7327471280, H3c.2, l. 21: "full comparison to the old EquivC quotient … needs a separate
+proof"): for carriers `X` of `A` and `Y` of `B` and table arrows `F`, `F'` from `X` to `Y`, the two
+have the same pairs iff their row tables are `≃_c` at `⊢ A^⊥, B`. D1-b at #498's typing
+(`equivC_iff_arrowRel_arrowTyping`) makes `≃_c` of the two case-defined arrows the equality of
+their relations, which are the tables' pairs (`caseArrow_rowTable`). D1-b is used here, at
+generated types, each with a closed value, and nowhere else. With choice. -/
+theorem tableEq_iff_equivC (hX : X.IsValuesOf A) (hY : Y.IsValuesOf B)
+    (hF : IsTableArrow X Y F) (hF' : IsTableArrow X Y F') :
+    TableEq F F' ↔
+      EquivC (arrowLocation (arrowTyping A B) 0 1) (rowTable F) (rowTable F') := by
+  obtain ⟨hc, hrel⟩ := caseArrow_rowTable hX hY hF
+  obtain ⟨hc', hrel'⟩ := caseArrow_rowTable hX hY hF'
+  rw [equivC_iff_arrowRel_arrowTyping hc hc']
+  exact ⟨fun h x y => (hrel x y).trans ((h x y).trans (hrel' x y).symm),
+    fun h x y => (hrel x y).symm.trans ((h x y).trans (hrel' x y))⟩
+
+/-- **On the overlap, every case-defined arrow is `≃_c` to a row table** (generated; ledger G1.cmor,
+given S0.*): for carriers `X` of `A` and `Y` of `B`, a case-defined arrow `f : A → B` has a table
+arrow `F : X → Y` with `f ≃_c rowTable F`. The relation of `f` is a function `V_A → V_B`
+(`valueFunction_arrowRel`), read as a list of rows on `X` (`exists_rows_of_forall_mem`); the row
+table of that list has the same relation (`caseArrow_rowTable`), so D1-b applies
+(`equivC_iff_arrowRel_arrowTyping`). With choice. -/
+theorem exists_tableArrow_equivC (hX : X.IsValuesOf A) (hY : Y.IsValuesOf B)
+    {f : RawConstellation signature} (hf : CaseArrow (arrowTyping A B) 0 1 f) :
+    ∃ F, IsTableArrow X Y F ∧
+      EquivC (arrowLocation (arrowTyping A B) 0 1) f (rowTable F) := by
+  have hR := valueFunction_arrowRel hf
+  obtain ⟨F, hFX, hP⟩ := exists_rows_of_forall_mem (l := X.elems)
+    (P := ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1) f)
+    fun x hx => hR.2.1 x ((hX x).mp hx)
+  have hF : IsTableArrow X Y F :=
+    ⟨by rw [hFX], fun r hr => (hY _).mpr (hR.1 _ _ (hP r hr)).2⟩
+  obtain ⟨hc, hrel⟩ := caseArrow_rowTable hX hY hF
+  refine ⟨F, hF, (equivC_iff_arrowRel_arrowTyping hf hc).mpr fun x y => ?_⟩
+  rw [hrel]
+  constructor
+  · intro h
+    obtain ⟨y', hy'⟩ := hF.total ((hX x).mpr (hR.1 x y h).1)
+    rw [hR.2.2 x y y' h (hP _ hy')]
+    exact hy'
+  · intro h
+    exact hP _ h
+
+end Conservative
+
+/-- **`tableConservative`, proved** (generated; ledger G1.eqc, given S0.*, S1.wire, with the
+supplied selection `IsSelectedExecution` (S0.exec); #58 record 7327471280, H3c.2, l. 21): every
+generated type has a carrier (`valuesCarrier`), nonempty (`TableCarrier.IsValuesOf.ne_nil`); at
+such carriers a table arrow's row table is a case-defined arrow whose relation is the table's pairs
+(`caseArrow_rowTable`), the explicit equality is `≃_c` (`tableEq_iff_equivC`), and every
+case-defined arrow is `≃_c` to a row table (`exists_tableArrow_equivC`); and the selected
+composites of two such row tables are their composites, both tables having a row (#512's
+`selectedConservativeNonempty_holds`). D1-b is used at the generated types only, each inhabited.
+With choice. -/
+theorem tableConservative_holds : tableConservative := by
+  refine ⟨fun A => ⟨valuesCarrier A, valuesCarrier_isValuesOf A⟩,
+    fun A B X Y hX hY => ⟨hX.ne_nil, fun F hF => caseArrow_rowTable hX hY hF,
+      fun F F' hF hF' => tableEq_iff_equivC hX hY hF hF',
+      fun f hf => exists_tableArrow_equivC hX hY hf⟩,
+    fun A B X Y Z F G hX hY hF hG b E => ?_⟩
+  have hne : ∀ {V W : TableCarrier} {K : List (Term signature × Term signature)},
+      IsTableArrow V W K → V.elems ≠ [] → ∃ k, Occurs (rowTable K) k := fun hK hV =>
+    ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr fun h => hV (hK.eq_nil_iff.mp h))⟩
+  exact (selectedConservativeNonempty_holds b _ _ hF.closedRows.plainArrowShape
+    hG.closedRows.plainArrowShape (hne hF hX.ne_nil) (hne hG hY.ne_nil)).2 E
+
+/-! ## The contrast: one constellation in two readings
+
+The empty constellation is the empty table's constellation. Between inhabited generated types it
+is no arrow: no member of `⊢ A^⊥, B`, `≃_c` to no case-defined arrow (#522), and no table arrow out
+of a carrier of `A`. It is the table arrow out of the empty carrier, which is the carrier of no
+generated type. -/
+
+/-- **`tableEmptyContrast`, proved** (generated; ledger G1.comp, given S0.*; the review of #522,
+item 3: "Source inhabitation is essential; do not confuse an empty constellation at inhabited sorts
+with a function out of an empty carrier"): the empty table's constellation is the empty
+constellation (`rowTable_nil`); at generated types it is no member (#522's
+`not_arrowSequent_empty`, which takes a closed value of `A`), so `≃_c` to no case-defined arrow,
+`≃_c` to one making a member (`equivC_caseArrow_iff_arrowSequent_functional`); and the empty table
+is no table arrow out of a carrier of `A`, which is nonempty
+(`TableCarrier.IsValuesOf.ne_nil`); while out of the empty carrier it is the table arrow, and the
+only one (`isTableArrow_nil`, `IsTableArrow.eq_nil_iff`). With choice, through
+`not_arrowSequent_empty` (D1-a with IC6). -/
+theorem tableEmptyContrast_holds : tableEmptyContrast := by
+  refine ⟨rowTable_nil, fun A B X Y hX => ⟨?_, fun h => ?_, fun h => ?_⟩,
+    fun Y => ⟨isTableArrow_nil Y, fun F hF => hF.eq_nil_iff.mpr rfl⟩⟩
+  · exact not_arrowSequent_empty (κ := arrowTyping A B) (g := 0) (b := 1) rfl rfl
+  · exact not_arrowSequent_empty (κ := arrowTyping A B) (g := 0) (b := 1) rfl rfl
+      ((equivC_caseArrow_iff_arrowSequent_functional (κ := arrowTyping A B) (a := 0) (b := 1)
+        rfl rfl).mp h).1
+  · exact hX.ne_nil (h.eq_nil_iff.mp rfl)
 
 end TranscendentalSyntax.MLL.CaseTyped
