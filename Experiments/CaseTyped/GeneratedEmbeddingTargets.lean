@@ -16,6 +16,10 @@ the review of #548 sets next (6173764333, item 6). Its instance at N, for the tw
 categories, stays `CaseTyped.Naturals.GeneratedEmbeddingTargets`'
 (`arrowQuotientGeneratedEmbedding`).
 
+**What `S` ranges over.** A sort signature, as for the quotient owner (`CaseTyped.ArrowQuotient`):
+the raw signature of terms, R00's `signature`, is the same for every `S`, and nothing here
+abstracts over the syntax of terms.
+
 **What it defines**, over a sort signature `S`.
 - *The two statements that the map reads* (`arrowQuotientLiftArrowsAt`,
   `arrowQuotientLiftEquivCAt`): at the fixed typing, a constellation is a case-defined arrow

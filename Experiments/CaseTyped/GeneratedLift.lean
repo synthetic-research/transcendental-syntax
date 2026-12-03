@@ -14,6 +14,10 @@ generated-sort extension, then the generic embedding spec/proofs can live below 
 and the review of #548 sets next (6173764333, item 6). Its proofs are
 `CaseTyped.GeneratedLiftProofs`'.
 
+**What `S` ranges over.** A sort signature: base sorts, and base constructors with their sorts and
+the codes of their symbols. The raw signature of terms, R00's `signature`, is the same for every
+`S`; nothing here abstracts over the syntax of terms, or is claimed of an extension of it.
+
 **What it defines**, over a sort signature `S`.
 - *The lift of a generated type* (`liftGenSort S`): `1`, sums and products, unchanged;
   `genSignature` has no base sort.
