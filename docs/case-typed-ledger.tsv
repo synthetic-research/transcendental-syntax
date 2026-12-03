@@ -4656,12 +4656,8 @@ CaseTyped.CoproductContexts.sameHitsAt_taggedJoin	Experiments.CaseTyped.Coproduc
 CaseTyped.CoproductContexts.sameHitting_copair_iff	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.sameHitting_copair_typing	Experiments.CaseTyped.CoproductContextProofs	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7355264998	proved
 CaseTyped.CoproductContexts.sameHitting_of_sameHitsAt_rectWindow	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
-CaseTyped.CoproductContexts.sameHitting_refl	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
-CaseTyped.CoproductContexts.sameHitting_symm	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
-CaseTyped.CoproductContexts.sameHitting_trans	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.sameHitting_typing	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.starHitsWindow_iff_starHits	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
-CaseTyped.CoproductContexts.starHits_congr	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.starHits_taggedJoin	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.starRelates_injArrow	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.starRelates_tagged	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved

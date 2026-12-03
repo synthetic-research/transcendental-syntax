@@ -19,11 +19,10 @@ object in `CaseTyped.NoInitialObject`.
   `perStarArrow_typing`, `pointCover_typing`, `sameHitting_typing`): `StarRelates`, `PerStarArrow`,
   `PointCover` and `SameHitting` mention a typing only in the arrows' location and in the two
   sorts. This is the transport between the typings of the operands and of the copairing.
-- *The capped hitting function* is an equivalence (`sameHitting_refl`, `sameHitting_symm`,
-  `sameHitting_trans`), covering is transitive (`pointCover_trans`), and a window of two typed
-  patterns is read as #526's counting step reads a window (`rectWindow`,
-  `starHitsWindow_iff_starHits`, `windowHit_iff_hitOnce`, `windowHitTwice_iff_hitTwice`,
-  `sameHitsAt_rectWindow`, `sameHitting_of_sameHitsAt_rectWindow`, `starHits_congr`).
+- *Covering is transitive* (`pointCover_trans`), and a window of two typed patterns is read as
+  #526's counting step reads a window (`rectWindow`, `starHitsWindow_iff_starHits`,
+  `windowHit_iff_hitOnce`, `windowHitTwice_iff_hitTwice`, `sameHitsAt_rectWindow`,
+  `sameHitting_of_sameHitsAt_rectWindow`).
 - *The stars of a copairing, by their relations* (`starRelates_tagged`, `TaggedJoin`,
   `taggedJoin_of_copairOf`, with `instanceSet_injTerm_iff`): a copairing of two per-star arrows is
   their tagged sum. Each of its stars relates `inl u`, or `inr u`, to what its source star relates
@@ -86,18 +85,19 @@ facts used are named in each docstring.
   `CaseTyped.ArrowCategory` and `CaseTyped.Coproducts` write it in a `let`.
 - *Namespace.* Every declaration here is in `CoproductContexts`, general helpers included, so
   that none meets a name of the parallel work on #526's follow-ups. Candidates to move, none with
-  a second consumer yet: the four `_typing` lemmas, the equivalence laws of `SameHitting` and
-  `pointCover_trans`, and the window lemmas, beside `sameHitting_of_pointCover` in
-  `CaseTyped.ContextualCongruenceProofs`; `instanceSet_injTerm_iff`, beside `injTerm`;
-  `perStarArrow_twoRayStar`, beside `caseArrow_twoRayStar`; `starRelates_injArrow`, beside
-  `arrowRel_injArrow`; and `cutTyping`, beside `arrowTyping`.
+  a second consumer yet: the four `_typing` lemmas, `pointCover_trans` and the window lemmas,
+  beside `sameHitting_of_pointCover` in `CaseTyped.ContextualCongruenceProofs`;
+  `instanceSet_injTerm_iff`, beside `injTerm`; `perStarArrow_twoRayStar`, beside
+  `caseArrow_twoRayStar`; `starRelates_injArrow`, beside `arrowRel_injArrow`; and `cutTyping`,
+  beside `arrowTyping`. The equivalence laws of `SameHitting` are not stated here: nothing in this
+  step uses them.
 
 **Choice.** Seven declarations use `Classical.choice`: the six that mention a selected composite
 or a context equivalence, whose definitions depend on it in the library (`pointCover_copairBeta`,
 `copairBetaHitting_holds`, `copairBetaContext_holds`, `copairBetaExists_holds`,
 `copairContextEquiv_holds`, `copairContextEquivReflects_holds`), and
 `unitUniquenessMembers_holds`, through D1-a, IC6 and D1-b. Everything else uses `propext` and
-`Quot.sound` at most, or no axiom: the transport of typings, the hitting function's laws and
+`Quot.sound` at most, or no axiom: the transport of typings, covering's transitivity, the
 windows, the tagged sum and its counting step, `isPatternWindow_summand`,
 `sameHitting_copair_iff`, `sameHitting_copair_typing`, `copairOf_perStarArrow_typing`,
 `starRelates_injArrow`, `perStarArrow_twoRayStar`, `perStarArrow_injArrow_copair`, and (a) itself,
@@ -109,8 +109,8 @@ windows, the tagged sum and its counting step, `isPatternWindow_summand`,
   `copairBetaExists_holds` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
   `pointCover_copairBeta`, `copairBetaHitting_holds` and `copairBetaContext_holds` (G1.comp, given
   S0.*, S1.syntax and S1.wire); `unitUniquenessMembers_holds` (G1.comp, given S0.* and S1.syntax).
-- Support, proved: the transport of typings, the hitting function's laws, covering's
-  transitivity, the windows, the tagged sum and its counting step, `sameHitting_copair_iff`,
+- Support, proved: the transport of typings, covering's transitivity, the windows, the tagged
+  sum and its counting step, `hit_taggedJoin_injTerm`, `sameHitting_copair_iff`,
   `copairOf_perStarArrow_typing`, `starRelates_injArrow`, `perStarArrow_twoRayStar`, `cutTyping`
   and `perStarArrow_injArrow_copair` (S0.sequent); `instanceSet_injTerm_iff`,
   `isPatternWindow_summand` and `summandWindow_rectWindow_injTerm` (S0.pres).
@@ -174,31 +174,12 @@ theorem sameHitting_typing (ha : κ a = κ' a') (hb : κ b = κ' b') :
 
 end Typings
 
-/-! ## The capped hitting function: an equivalence, and its windows -/
+/-! ## Covering is transitive, and the windows of the capped hitting function -/
 
 section Hitting
 
 variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
-  {F F' F'' : RawConstellation signature} {W W' : Term signature → Term signature → Prop}
-
-/-- **The same capped hitting function, reflexively** (support; ledger S0.sequent). No choice. -/
-theorem sameHitting_refl (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
-    (F : RawConstellation signature) : SameHitting κ a b F F :=
-  fun _ _ _ _ _ _ _ _ _ _ => ⟨Iff.rfl, Iff.rfl⟩
-
-/-- **The same capped hitting function, symmetrically** (support; ledger S0.sequent). No
-choice. -/
-theorem sameHitting_symm (h : SameHitting κ a b F F') : SameHitting κ a b F' F :=
-  fun A B ha hb ΓP P ΓQ Q hP hQ =>
-    ⟨(h A B ha hb ΓP P ΓQ Q hP hQ).1.symm, (h A B ha hb ΓP P ΓQ Q hP hQ).2.symm⟩
-
-/-- **The same capped hitting function, transitively** (support; ledger S0.sequent). No
-choice. -/
-theorem sameHitting_trans (h : SameHitting κ a b F F') (h' : SameHitting κ a b F' F'') :
-    SameHitting κ a b F F'' :=
-  fun A B ha hb ΓP P ΓQ Q hP hQ =>
-    ⟨(h A B ha hb ΓP P ΓQ Q hP hQ).1.trans (h' A B ha hb ΓP P ΓQ Q hP hQ).1,
-      (h A B ha hb ΓP P ΓQ Q hP hQ).2.trans (h' A B ha hb ΓP P ΓQ Q hP hQ).2⟩
+  {F F' F'' : RawConstellation signature}
 
 /-- **Covering is transitive** (support; ledger S0.sequent): a pair goes from star to star, and
 two pairs of two distinct stars to two distinct stars. No choice. -/
@@ -261,12 +242,6 @@ theorem sameHitting_of_sameHitsAt_rectWindow
     ⟨windowHit_iff_hitOnce.trans ((h A B ha hb ΓP P ΓQ Q hP hQ).1.trans windowHit_iff_hitOnce.symm),
       windowHitTwice_iff_hitTwice.trans
         ((h A B ha hb ΓP P ΓQ Q hP hQ).2.trans windowHitTwice_iff_hitTwice.symm)⟩
-
-/-- **A star's hits read a window up to equivalence** (support; ledger S0.sequent). No choice. -/
-theorem starHits_congr (h : ∀ x z, W x z ↔ W' x z) (k : Nat) :
-    StarHits κ a b F W k ↔ StarHits κ a b F W' k :=
-  ⟨fun ⟨x, z, hw, hr⟩ => ⟨x, z, (h x z).mp hw, hr⟩,
-    fun ⟨x, z, hw, hr⟩ => ⟨x, z, (h x z).mpr hw, hr⟩⟩
 
 end Hitting
 
