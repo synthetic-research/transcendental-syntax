@@ -10,10 +10,12 @@ reconstruction in the main library. This module continues #534's copairing under
 congruences (`CaseTyped.CoproductContexts`, `CaseTyped.CoproductJointContexts`), after the review
 of #541 (review 6170615542), items 7 and 5. It is a statement-first specification, as those
 modules are: the definitions, and every target and fixture as a `def … : Prop`, stated before any
-proof. The proofs are to be in `CaseTyped.CoproductEtaProofs`, and the fixtures' in
-`CaseTyped.CoproductJointContextCalibration`; each docstring names where its statement is to be
-proved. **Status: stated; no statement of this module is proved yet.** No statement of #534, of
-#537 or of #541 is changed, and every declaration here is in the namespace `CoproductEta`.
+proof. The proofs are in `CaseTyped.CoproductEtaProofs`, and the fixtures' are to be in
+`CaseTyped.CoproductJointContextCalibration`; each docstring names its proof. **Status: the six
+statements are proved, as stated, and none was found false; the two fixtures are stated and not
+proved yet.** The code of this module has not changed since the commit that stated it. No
+statement of #534, of #537 or of #541 is changed, and every declaration here is in the namespace
+`CoproductEta`.
 
 **The question.** #534 proves that η fails for the supplied copairing up to `ContextEquiv`, at
 the arrow `2 → 1`: the one generic star `x ↦ ⋆` and a copairing of its two restrictions are
@@ -45,7 +47,8 @@ restrictions; and a copairing `F` of `E₁` and `E₂`. Every statement holds fo
   star relates at the inputs under that tag; distinct stars have distinct keys; and every pair
   of a tag and a star of `h` that relates an input under it is a key.
 
-**What it states.** None is proved here.
+**What it states.** None is proved here; the six statements are proved in
+`CaseTyped.CoproductEtaProofs`.
 - *Existence, apart* (`etaCopairingsExist`): under `HMGU` the two restrictions exist; a
   copairing of any two constellations exists with no hypothesis.
 - (H1) `etaKeySplitting`: `F` is a per-star arrow `B + C → A`, and `h` split by tags
@@ -158,7 +161,7 @@ two fixtures. The six definitions and `summandPatternRestriction` depend on `pro
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: `StarHitsThroughTag`,
 `HitThroughBothTags`, `SoleStarThroughBothTags`, `EtaCriterion` and `EtaCriterionTwoStars`
-(S0.sequent); `TagSplit` (S0.exec). Generated here, each stated here and to be proved in
+(S0.sequent); `TagSplit` (S0.exec). Generated here, each stated here and proved in
 `CaseTyped.CoproductEtaProofs`, none a target row, since in the base scope target rows stand only
 in `CaseTyped.Targets`: `etaKeySplitting`, `etaCounting` and `etaCriterionJointHitting` (G1.comp,
 given S0.*, S1.syntax and S1.wire); `etaCopairingsExist` and `etaPairingContextEquiv` (G1.comp,
@@ -268,9 +271,9 @@ end Criterion
 
 /-! ## Existence, stated apart -/
 
-/-- **The restrictions exist under `HMGU`, and a copairing exists** (generated; lean target, to
-be proved in `CaseTyped.CoproductEtaProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
-L.hMGU; the brief of this step: "Existence apart, under HMGU"): for a per-star arrow
+/-- **The restrictions exist under `HMGU`, and a copairing exists** (generated, proved in
+`CaseTyped.CoproductEtaProofs`: `etaCopairingsExist_holds`; ledger G1.comp, given S0.*, S1.syntax,
+S1.wire and L.hMGU; the brief of this step: "Existence apart, under HMGU"): for a per-star arrow
 `h : B + C → A` between generated types, with or without a star,
 - with principal unifiers (`HMGU`), each injection has a selected composite with `h`;
 - any two constellations have a copairing, with no hypothesis (`exists_copairOf`).
@@ -287,11 +290,11 @@ def etaCopairingsExist : Prop :=
 
 /-! ## (H1) and (H2): the splitting of keys, and the counting -/
 
-/-- **(H1) The splitting of keys** (generated; lean target, to be proved in
-`CaseTyped.CoproductEtaProofs`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the review of
-#541, item 7: "Prove the exact per-key splitting and counting before making the iff a theorem";
-the brief of this step, (H1)): for a per-star arrow `h : B + C → A` between generated types, at
-the atoms `a` and `b`, selected composites `E₁` of `ι₁` then `h` and `E₂` of `ι₂` then `h`, and a
+/-- **(H1) The splitting of keys** (generated, proved in `CaseTyped.CoproductEtaProofs`:
+`etaKeySplitting_holds`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the review of #541,
+item 7: "Prove the exact per-key splitting and counting before making the iff a theorem"; the
+brief of this step, (H1)): for a per-star arrow `h : B + C → A` between generated types, at the
+atoms `a` and `b`, selected composites `E₁` of `ι₁` then `h` and `E₂` of `ι₂` then `h`, and a
 copairing `F` of `E₁` and `E₂`,
 - `F` is a per-star arrow `B + C → A`, at `(a, b)`;
 - `F` is `h` split by tags, under some key (`TagSplit`): each star of `F` comes from one star of
@@ -317,12 +320,12 @@ def etaKeySplitting : Prop :=
         PerStarArrow κ a b F ∧ ∃ key, TagSplit κ a b h F key ∧
           ∀ n c k, Occurs F n → key n = (c, k) → ∃ u z, StarRelates κ a b h k (injTerm c u) z
 
-/-- **(H2) The counting at a joint pattern** (generated; lean target, to be proved in
-`CaseTyped.CoproductEtaProofs`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the review of
-#541, item 7: "Multiple original hits cannot become fewer; splitting preserves zero/nonzero";
-the brief of this step, (H2): "F hits W iff h does; and F hits W twice iff h hits it twice, or
-one star of h hits it through both tags"): in the setting of `etaKeySplitting`, for every sort
-context `Γ` and every term `W`,
+/-- **(H2) The counting at a joint pattern** (generated, proved in
+`CaseTyped.CoproductEtaProofs`: `etaCounting_holds`; ledger G1.comp, given S0.*, S1.syntax and
+S1.wire; the review of #541, item 7: "Multiple original hits cannot become fewer; splitting
+preserves zero/nonzero"; the brief of this step, (H2): "F hits W iff h does; and F hits W twice
+iff h hits it twice, or one star of h hits it through both tags"): in the setting of
+`etaKeySplitting`, for every sort context `Γ` and every term `W`,
 - some star of `F` hits `W` iff some star of `h` does;
 - two distinct stars of `F` hit `W` iff two distinct stars of `h` do, or one star of `h` hits
   `W` through both tags (`HitThroughBothTags`).
@@ -347,11 +350,11 @@ def etaCounting : Prop :=
 /-! ## (H3) and (H4): the criterion -/
 
 /-- **(H3) The exact η criterion, for the capped hitting function on joint patterns**
-(generated; lean target, to be proved in `CaseTyped.CoproductEtaProofs`; ledger G1.comp, given
-S0.*, S1.syntax and S1.wire; the review of #541, item 7: "a direct exact eta criterion from the
-key-splitting argument: for every joint window on sum×output, a sole original hitting occurrence
-must not contribute a hit through both tags"; the brief of this step, (H3)): in the setting of
-`etaKeySplitting`,
+(generated, proved in `CaseTyped.CoproductEtaProofs`: `etaCriterionJointHitting_holds`; ledger
+G1.comp, given S0.*, S1.syntax and S1.wire; the review of #541, item 7: "a direct exact eta
+criterion from the key-splitting argument: for every joint window on sum×output, a sole original
+hitting occurrence must not contribute a hit through both tags"; the brief of this step, (H3)):
+in the setting of `etaKeySplitting`,
 - `h` and `F` have the same capped hitting function on joint patterns (`SameJointHitting`) iff
   for no typed pattern `W` of `(B + C) × A` exactly one star of `h` hits `W` and that star hits
   it through both tags (`EtaCriterion`);
@@ -372,11 +375,12 @@ def etaCriterionJointHitting : Prop :=
         (SameJointHitting κ a b h F ↔ EtaCriterion κ a b h) ∧
         (EtaCriterion κ a b h ↔ EtaCriterionTwoStars κ a b h)
 
-/-- **(H4) η up to the one-hole contexts with pairing** (generated; lean target, to be proved in
-`CaseTyped.CoproductEtaProofs`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the
-brief of this step, (H4): "h and F are PairingContextEquiv iff the criterion holds, with the
-hypotheses that the two directions take said: soundness takes none, and completeness takes HMGU
-and a product atom, as #541's (R5)"): in the setting of `etaKeySplitting`,
+/-- **(H4) η up to the one-hole contexts with pairing** (generated, proved in
+`CaseTyped.CoproductEtaProofs`: `etaPairingContextEquiv_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU; the brief of this step, (H4): "h and F are PairingContextEquiv iff
+the criterion holds, with the hypotheses that the two directions take said: soundness takes none,
+and completeness takes HMGU and a product atom, as #541's (R5)"): in the setting of
+`etaKeySplitting`,
 - *soundness*: if the criterion holds (`EtaCriterion`), `h` and `F` are equivalent in every
   one-hole context with pairing (`PairingContextEquiv`). No hypothesis: (H3), then #537's
   `pairingContextSoundness`.
@@ -404,8 +408,9 @@ def etaPairingContextEquiv : Prop :=
 /-! ## The exact one-pattern restriction, where it has a pair -/
 
 /-- **The window of a joint pattern at `(B + C) × A`, restricted to a summand, is one typed
-pattern's window exactly when it has a pair** (generated; lean target, to be proved in
-`CaseTyped.CoproductEtaProofs`; ledger G1.comp, given S0.*; the review of #541, item 5:
+pattern's window exactly when it has a pair** (generated, proved in
+`CaseTyped.CoproductEtaProofs`: `summandPatternRestriction_holds`; ledger G1.comp, given S0.*;
+the review of #541, item 5:
 "Nonempty exact pattern restriction is worth proving separately by decomposing W into pair(P,Q);
 when P is a variable of sum sort, specialize it to the chosen tag of a fresh variable THROUGHOUT
 P and Q, preserving any shared occurrences in Q; constructor cases use tag inversion. A

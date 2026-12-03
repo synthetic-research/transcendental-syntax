@@ -148,6 +148,7 @@ import Experiments.CaseTyped.PairingContextReadingCalibration
 import Experiments.CaseTyped.CoproductJointContexts
 import Experiments.CaseTyped.CoproductJointContextProofs
 import Experiments.CaseTyped.CoproductEta
+import Experiments.CaseTyped.CoproductEtaProofs
 import Experiments.CaseTyped.CoproductJointContextCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
