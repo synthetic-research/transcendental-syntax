@@ -24,7 +24,10 @@ declaration is in the namespace `CoproductJointContexts`.
   the two components' anti-unifiers at the summand is a typed pattern through the two pairs whose
   window is inside the restriction. The brief's hand argument, that the restriction is one typed
   pattern's window by substituting the tagged variable, is not formalised: it needs a
-  substitution under the sort context, and the counting does not need it.
+  substitution under the sort context, and the counting does not need it. By hand, not in
+  Lean: it can hold only where the restriction has a pair, the restriction of
+  `pair(inl P₀, Q)` to `inr` being empty, and no typed pattern at generated types having an
+  empty window.
 - *A window under one tag* (`taggedWindow`, `summandWindow_taggedWindow`,
   `hit_taggedJoin_taggedWindow`, `jointWindow_injTerm`): the stars of a copairing inside a
   window that holds inputs under one tag only are that operand's stars inside the window

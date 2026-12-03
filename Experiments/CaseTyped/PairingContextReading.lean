@@ -636,15 +636,15 @@ def pairingContextWitnessIndependence : Prop :=
 /-! ## The typed bundle -/
 
 /-- **The typed bundle: on the per-star arrows between generated types, equivalence in every
-one-hole context with pairing is an equivalence relation that the four formers keep** (generated,
-proved in `CaseTyped.PairingContextReadingProofs`: `pairingContextEquivTyped_holds`; ledger
-G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #537, item 6: "Typed
-reflexivity follows from J2/J3/J4 and soundness, symmetry from EquivC, transitivity under
-sufficient existence … bundle typed equivalence and witness independence independently of the
-reading atoms"; the brief of this step, item 2: "PairingContextEquiv is reflexive and symmetric
-with no hypothesis, and transitive through a per-star arrow under HMGU, by totality. No atom of
-sort 1 and no atom of a product sort"): for one assignment `κ`, five clauses, each with the
-hypotheses it takes and no other.
+one-hole context with pairing is reflexive, symmetric and, under `HMGU`, transitive, and the four
+formers keep it** (generated, proved in `CaseTyped.PairingContextReadingProofs`:
+`pairingContextEquivTyped_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the
+review of #537, item 6: "Typed reflexivity follows from J2/J3/J4 and soundness, symmetry from
+EquivC, transitivity under sufficient existence … bundle typed equivalence and witness independence
+independently of the reading atoms"; the brief of this step, item 2: "PairingContextEquiv is
+reflexive and symmetric with no hypothesis, and transitive through a per-star arrow under HMGU, by
+totality. No atom of sort 1 and no atom of a product sort"): for one assignment `κ`, five clauses,
+each with the hypotheses it takes and no other.
 1. *Reflexive* on the per-star arrows between generated types: witness independence. No `HMGU`.
 2. *Symmetric*, as `≃_c` is. No hypothesis: nothing is asked of the two constellations.
 3. *Transitive* through a per-star arrow between generated types. **`HMGU`**: the middle arrow

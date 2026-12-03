@@ -1019,10 +1019,10 @@ theorem pairingContextWitnessIndependence_holds : pairingContextWitnessIndepende
     pairingContextSoundness_holds κ a b A B ha hb F F hF hF
       (fun _ _ _ _ _ _ _ => ⟨Iff.rfl, Iff.rfl⟩) a' b' C E E' hE hE'
 
-/-- **The typed bundle, proved: on the per-star arrows between generated types, equivalence in
-every one-hole context with pairing is an equivalence relation that the four formers keep**
-(generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the statement
-`pairingContextEquivTyped`). Clause by clause, with the hypotheses each takes:
+/-- **The typed bundle, proved: on the per-star arrows between generated types, equivalence in every
+one-hole context with pairing is reflexive, symmetric and, under `HMGU`, transitive, and the four
+formers keep it** (generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the
+statement `pairingContextEquivTyped`). Clause by clause, with the hypotheses each takes:
 1. reflexive on those arrows: witness independence
    (`pairingContextWitnessIndependence_holds`). No `HMGU`.
 2. symmetric: `≃_c` is (`EquivC.symm`). None.
