@@ -66,6 +66,7 @@ import Experiments.CaseTyped.GeneratedLift
 import Experiments.CaseTyped.GeneratedLiftProofs
 import Experiments.CaseTyped.GeneratedEmbeddingTargets
 import Experiments.CaseTyped.GeneratedEmbedding
+import Experiments.CaseTyped.ArrowQuotientUniversal
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
