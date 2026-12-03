@@ -74,8 +74,10 @@ generated types is read in `S` (`liftCtx`), with the same closed sorted substitu
 - *Anything about arrows from or to `N`*, an equivalence of categories, or an inverse functor.
 - *A new enumeration of the values at N*: no carrier is listed, and no value type is built.
 - *Products, a terminal object or coproducts*, at N or at the owner, or that the embedding keeps
-  them: `LocalisedStellar.FullyFaithfulTransfer`'s theorems carry isomorphisms, pullbacks and
-  products between the indexed objects, and none is instantiated here.
+  them: `LocalisedStellar.FullyFaithfulTransfer`'s theorems carry isomorphisms, and pullbacks and
+  products with the indexed objects as the only test objects. So they do not show that a product
+  of generated types stays a product against the sorts in which a base sort occurs; and none is
+  instantiated here.
 - *Anything about PM beyond #531 and #538*, a natural-number object, recursion, or anything about
   dependent or higher types or univalence.
 - *That composites exist with no `HMGU`*: `arrowQuotientLift_comp` takes the existence of
@@ -396,7 +398,8 @@ of the same constellation: injective, surjective onto the classes between lifted
 composition and identities (`arrowQuotientGeneratedEmbedding_holds`). `HMGU` is the parameter of
 both categories' composition. Full and faithful on the generated types: nothing about the arrows
 from or to `N`, and no equivalence of categories. With it `FullyFaithfulTransfer`'s theorems carry
-isomorphisms, pullbacks and products between the two categories, on the generated types; none is
+isomorphisms, and pullbacks and products with the lifted generated types as the only test objects:
+universality against every object of the category at N does not follow from them. None is
 instantiated here. -/
 def arrowQuotientGeneratedTransfer (hMGU : HMGU) :
     LocalisedStellar.FullyFaithfulTransfer (caseArrowCategory hMGU)

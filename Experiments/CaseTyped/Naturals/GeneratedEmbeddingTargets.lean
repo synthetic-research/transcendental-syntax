@@ -81,7 +81,9 @@ of the constellations, at two signatures. Identities and composition: equalities
   constellations.
 - *"The finite types" are the lifted generated types.* A sort of `S` is `liftGenSort S A` for a
   generated type `A` exactly when no base sort occurs in it (`unliftGenSort`); at N these are the
-  types with no `N`. The embedding is indexed by the generated types.
+  types with no `N`. This reads "finite" syntactically. That every sort with finitely many closed
+  values has that form is another assertion: no statement here needs it, and none makes it. The
+  embedding is indexed by the generated types.
 - *Stated at the owner, then at N.* Targets 1 and 2 are over every sort signature, between the
   owner's instances; target 3 is their instance at `natSignature`, read at `CaseHom` and `NatHom`,
   which are the owner's hom-types by definition (`CaseTyped.ArrowQuotientGenerated`,
@@ -103,7 +105,9 @@ of the constellations, at two signatures. Identities and composition: equalities
 - *A new enumeration of the values at N*: the values of a lifted sort are those of the generated
   type, by `isValue_liftGenSort_iff`, and no carrier is listed.
 - *Products, a terminal object or coproducts at N or at the owner*, or that the embedding keeps
-  them: the next step, on the owner.
+  them: the next step, on the owner. Full faithfulness does not give it: a product of generated
+  types has to be shown a product against every object of the target, the sorts in which a base
+  sort occurs included.
 - *Anything about PM beyond #531 and #538*, a natural-number object, recursion, or anything about
   dependent or higher types or univalence.
 - *That composites exist with no `HMGU`.*

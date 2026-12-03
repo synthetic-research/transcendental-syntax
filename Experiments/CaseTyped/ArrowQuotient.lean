@@ -25,7 +25,16 @@ is a hypothesis of a definition of an existing module. The statements were commi
 proof; the six targets are now proved, each in full, five in `CaseTyped.ArrowQuotientProofs` and
 `arrowQuotientNoInitial` in `CaseTyped.ArrowQuotientNoInitial`. Neither existing category is
 edited: that each is this construction's instance, by definition, is
-`CaseTyped.ArrowQuotientGenerated`'s and `CaseTyped.Naturals.ArrowQuotient`'s to prove.
+`CaseTyped.ArrowQuotientGenerated`'s and `CaseTyped.Naturals.ArrowQuotient`'s to prove. So "one
+owner" is the target of the consolidation, and not yet the state: until the two categories are
+defined from this module, each builds its own quotient beside it, and the typing lemmas exist
+three times.
+
+**What `S` ranges over.** A sort signature: base sorts, and base constructors with their sorts and
+the codes of their symbols. The raw signature of terms, R00's `signature`, is the same for every
+`S`: a constructor is one of its symbols. Each statement holds under the premises that it names,
+a sort oracle, a code of the sorts or a closed value of each sort. Nothing here abstracts over
+the syntax of terms, or is claimed of an extension of it.
 
 **What it defines**, over a sort signature `S`.
 - *The hom-types*: the typing of `⊢ A^⊥, B` fixed for the arrows `A → B` (`arrowQuotientTyping`),
