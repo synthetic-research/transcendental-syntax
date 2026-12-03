@@ -142,6 +142,11 @@ import Experiments.CaseTyped.ConstraintCompilerCategoryCalibration
 import Experiments.CaseTyped.CentralLaws
 import Experiments.CaseTyped.CentralLawProofs
 import Experiments.CaseTyped.CentralLawCalibration
+import Experiments.CaseTyped.PairingContextReading
+import Experiments.CaseTyped.PairingContextReadingProofs
+import Experiments.CaseTyped.PairingContextReadingCalibration
+import Experiments.CaseTyped.CoproductJointContexts
+import Experiments.CaseTyped.CoproductJointContextProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
