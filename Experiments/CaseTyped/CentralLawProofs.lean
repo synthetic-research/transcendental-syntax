@@ -51,6 +51,9 @@ in `CaseTyped.CentralLawCalibration`, with the support of this module's last sec
    zero form, so it reads coordinates of the record only, and its value is the record's accessor.
 7. *The enumerated lists* (`mem_loop₂`, `mem_loop₃`, `mem_loop₄`, `Tables.forall_cocycleIndices`
    and its six companions): the listed indices of each law are those that pass its typing tests.
+   So an index that passes them is listed (`Tables.mem_cocycleIndices` and its six companions),
+   moved here from #549's `CaseTyped.CentralStrictMapProofs` at the consolidation after #549 (the
+   review of #549, review 6174340533, item 8), whose names for them are their thin wrappers.
 8. *(T1)* `centralLaws_wellScoped_holds`: every generated form is within the coordinates
    (`Tables.forms_within`), so every generated constraint is well-scoped (`Tables.wellScoped`);
    `Tables.system` is the `WellScopedSystem`, and #535's validation and checked compiler succeed
@@ -121,7 +124,8 @@ theorems on the pole. Every other declaration uses at most `propext` and `Quot.s
 **Ledger** (plan §4). Scope: base. Generated here: the thirteen `_holds` theorems, each with its
 statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
 lemmas on congruences, forms, positions, the enumerated lists, the generators and the coordinates
-(L.encoding), those on the shape (S0.sorts), `Tables.admitted_iff` and `Tables.admitted_values`
+(L.encoding), the seven `Tables.mem_…Indices` moved from #549's proofs among them, those on the
+shape (S0.sorts), `Tables.admitted_iff` and `Tables.admitted_values`
 (L.encoding) and `Tables.admitted_classes` (G1.rel); and the definitions `Form.Sorted`,
 `Form.Within`, `Form.smul`, `Form.combine`, `Form.spanCheck`, `Form.reduction` and `Tables.system`
 (L.encoding). Supplied here: nothing.
@@ -974,6 +978,62 @@ theorem forall_horizontalIndices (T : Tables) (P : Nat → Nat → Nat → Prop)
     obtain ⟨η, θ, p, hη, hθ, hp, hq, rfl⟩ := mem_loop₃.mp hi
     obtain ⟨h₁, h₂⟩ := Bool.and_eq_true_iff.mp hq
     exact H η θ p hη hθ hp h₁ h₂
+
+/-! ### An index from its typing tests
+
+Each family's `forall_…Indices`, read at membership: moved here from #549's
+`CaseTyped.CentralStrictMapProofs`, whose names for them, `CentralStrictMaps.mem_…Indices`, are
+their thin wrappers. -/
+
+/-- **A composable triple of arrows is a cocycle index** (support; ledger L.encoding):
+`forall_cocycleIndices`, read at membership. -/
+theorem mem_cocycleIndices {T : Tables} {h k l : Nat} (hh : h < T.arrows) (hk : k < T.arrows)
+    (hl : l < T.arrows) (h₁ : T.composable k h = true) (h₂ : T.composable l k = true) :
+    (h, k, l) ∈ T.cocycleIndices :=
+  (T.forall_cocycleIndices fun h k l => (h, k, l) ∈ T.cocycleIndices).mp (fun _ hi => hi)
+    h k l hh hk hl h₁ h₂
+
+/-- **A functor index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_functorIndices {T : Tables} {u h k : Nat} (hu : u < T.cells1) (hh : h < T.arrows)
+    (hk : k < T.arrows) (h₁ : T.arrowOver u h = true) (h₂ : T.composable k h = true) :
+    (u, h, k) ∈ T.functorIndices :=
+  (T.forall_functorIndices fun u h k => (u, h, k) ∈ T.functorIndices).mp (fun _ hi => hi)
+    u h k hu hh hk h₁ h₂
+
+/-- **A naturality index, from its typing test** (support; ledger L.encoding). -/
+theorem mem_naturalityIndices {T : Tables} {θ h : Nat} (hθ : θ < T.cells2) (hh : h < T.arrows)
+    (h₁ : T.arrowOver (T.src2 θ) h = true) : (θ, h) ∈ T.naturalityIndices :=
+  (T.forall_naturalityIndices fun θ h => (θ, h) ∈ T.naturalityIndices).mp (fun _ hi => hi)
+    θ h hθ hh h₁
+
+/-- **A vertical index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_verticalIndices {T : Tables} {θ η p : Nat} (hθ : θ < T.cells2) (hη : η < T.cells2)
+    (hp : p < T.points) (h₁ : T.composable2 η θ = true)
+    (h₂ : T.pointOver (T.src2 θ) p = true) : (θ, η, p) ∈ T.verticalIndices :=
+  (T.forall_verticalIndices fun θ η p => (θ, η, p) ∈ T.verticalIndices).mp (fun _ hi => hi)
+    θ η p hθ hη hp h₁ h₂
+
+/-- **A compositor naturality index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_compositorIndices {T : Tables} {w u h : Nat} (hw : w < T.cells1) (hu : u < T.cells1)
+    (hh : h < T.arrows) (h₁ : T.composable1 w u = true) (h₂ : T.arrowOver u h = true) :
+    (w, u, h) ∈ T.compositorIndices :=
+  (T.forall_compositorIndices fun w u h => (w, u, h) ∈ T.compositorIndices).mp
+    (fun _ hi => hi) w u h hw hu hh h₁ h₂
+
+/-- **An associativity index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_associativityIndices {T : Tables} {v w u p : Nat} (hv : v < T.cells1)
+    (hw : w < T.cells1) (hu : u < T.cells1) (hp : p < T.points) (h₁ : T.composable1 v w = true)
+    (h₂ : T.composable1 w u = true) (h₃ : T.pointOver u p = true) :
+    (v, w, u, p) ∈ T.associativityIndices :=
+  (T.forall_associativityIndices fun v w u p => (v, w, u, p) ∈ T.associativityIndices).mp
+    (fun _ hi => hi) v w u p hv hw hu hp h₁ h₂ h₃
+
+/-- **A horizontal index, from its typing tests** (support; ledger L.encoding). -/
+theorem mem_horizontalIndices {T : Tables} {η θ p : Nat} (hη : η < T.cells2) (hθ : θ < T.cells2)
+    (hp : p < T.points) (h₁ : T.composable1 (T.src2 η) (T.src2 θ) = true)
+    (h₂ : T.pointOver (T.src2 θ) p = true) : (η, θ, p) ∈ T.horizontalIndices :=
+  (T.forall_horizontalIndices fun η θ p => (η, θ, p) ∈ T.horizontalIndices).mp
+    (fun _ hi => hi) η θ p hη hθ hp h₁ h₂
 
 /-! ### The generated forms read coordinates of the record only -/
 

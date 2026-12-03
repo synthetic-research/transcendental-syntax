@@ -13,7 +13,8 @@ reconstruction in the main library. This module proves the eight fixtures that t
 written out by hand, its solved form and its admitted values; the fixtures' validity; and the
 defective tables. It also states and proves, as its own, the clause on #540's tables at two
 objects, the regressions for the affine device that the review's item 2 asks for, and the
-example's solved form at every modulus. No module imports it, and no Gate 0 definition, base
+example's solved form at every modulus. No module imports it but the calibration
+`CaseTyped.CentralFixtureCalibration`, which reads its tables; and no Gate 0 definition, base
 target, existing statement or checker changes.
 
 **The numbers, and their standing.** Every number below is [Lean]: a theorem of this module
@@ -147,7 +148,8 @@ nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.CentralTableProofs`, for (V1), the lemmas at the moduli `1` and `0` and
 the span check over the integers; `CaseTyped.CentralLawCalibration`, for #540's tables at two
-objects, `solvedForms` and its lemmas on equations in `Z/3`. No module imports this one.
+objects, `solvedForms` and its lemmas on equations in `Z/3`. No module imports this one but the
+calibration `CaseTyped.CentralFixtureCalibration`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

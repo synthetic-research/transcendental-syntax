@@ -173,6 +173,9 @@ import Experiments.CaseTyped.SelectorCalibration
 import Experiments.CaseTyped.CentralTables
 import Experiments.CaseTyped.CentralTableProofs
 import Experiments.CaseTyped.CentralTableCalibration
+import Experiments.CaseTyped.CentralFixtures
+import Experiments.CaseTyped.CentralFixtureProofs
+import Experiments.CaseTyped.CentralFixtureCalibration
 import Experiments.CaseTyped.CoproductEta
 import Experiments.CaseTyped.CoproductEtaProofs
 import Experiments.CaseTyped.PairingContextLaws
@@ -184,6 +187,9 @@ import Experiments.CaseTyped.CentralStrictMapCalibration
 import Experiments.CaseTyped.CaseArrowContexts
 import Experiments.CaseTyped.CaseArrowContextProofs
 import Experiments.CaseTyped.CaseArrowContextCalibration
+import Experiments.CaseTyped.CaseDefinedContexts
+import Experiments.CaseTyped.CaseDefinedContextProofs
+import Experiments.CaseTyped.CaseDefinedContextCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

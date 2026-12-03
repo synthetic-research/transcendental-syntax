@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.CentralLaws
+import Experiments.CaseTyped.CentralTables
 
 /-!
 # R_c⁺: restriction of the central laws along a map of bases, statement first (H8-15c)
@@ -36,7 +37,11 @@ Nothing is proved in this module, and no existing module or statement changes.
   reads the image as zero; a map `ρ` of records in #530's sense (`FieldSource`).
 - *The unknowns that a law instance reads* (`cocycleReads`, `functorReads`, `naturalityReads`,
   `verticalReads`, `compositorReads`, `associativityReads`, `horizontalReads`): for each of
-  #540's seven families, the unknowns of its law at an index, in the order of the law.
+  #540's seven families, the unknowns of its law at an index, in the order of the law. Since
+  the consolidation after #549 (the reviews of #544, review 6172458328, item 7, and of #549,
+  review 6174340533, items 1 and 8), each is the list of unknowns of #544's reading at the index
+  (`CentralTables.Reading.unknowns`), the one descriptor of what a law reads: a thin wrapper,
+  with its name and type unchanged.
 - *The equations* (`TableMap.RespectsFamily`, `TableMap.RespectsCocycle`, …,
   `TableMap.RespectsHorizontal`, `TableMap.Respects`): for a family, at every listed index of
   `Δ`, (i) the image index is a listed index of `Γ`, (ii) the unknowns read go to the unknowns
@@ -140,7 +145,9 @@ the two fixtures now are. H8-15d's own numbers are evidence of nothing: its auth
   `Tables.value`, the seven families' indices and laws, `Tables.shape`, `Tables.constraints`,
   `fixtureOne` and `fixtureTwo`. `CaseTyped.ConstraintCompiler` (#530): `FieldSource`,
   `readThrough`, `composeSources`, `RecordShape.ReadsFrom`, `LocalConstraint.pull` and
-  `constraintCompiler_substitution`.
+  `constraintCompiler_substitution`. `CaseTyped.CentralTables` (#544): `Reading`, its unknowns
+  `Reading.unknowns`, and the seven readings, `cocycleReading` to `horizontalReading`, whose
+  unknowns the read lists are.
 
 **What is not claimed.**
 - Any proof in this module.
@@ -175,8 +182,9 @@ the two fixtures now are. H8-15d's own numbers are evidence of nothing: its auth
   family. Stated at every well-typed argument instead, they do not give (R1) for tables that are
   not validated [Lean: `CentralRestriction.fixtureUnvalidated_holds`, a regression of the
   calibration]: a law of `Δ` reads `c(l, kh)`, and nothing says that `kh` is in range or
-  composable with `l` in `Δ`. For validated tables a strict map should satisfy the equations
-  [hand; not proved, the validated interface being a later task].
+  composable with `l` in `Δ`. At a well-formed source, a map that commutes with the tables
+  respects each family, and a strict map satisfies the equations: #549's (B1),
+  `centralStrictMaps_respects_holds`, in `CaseTyped.CentralStrictMapProofs`.
 - *Identities enter through the literal zeros.* An unknown with an identity among its indices is
   no coordinate, and reads as zero; so "σ respects identities" is used as (iii): what `Δ` reads
   as zero, `Γ` reads as zero at the image. The image of a coordinate of `Δ` may itself be read as
@@ -209,6 +217,8 @@ L.encoding; lean proved), proved in `CaseTyped.SelectorCalibration`.
 
 **Imports.** `CaseTyped.CentralLaws`, for the tables, the laws and the two fixtures; through it
 `CaseTyped.ConstraintCompilerChecked` and `CaseTyped.ConstraintCompiler`, for maps of records.
+`CaseTyped.CentralTables`, #544's specification, for the readings, whose unknowns the read lists
+are; it imports `CaseTyped.CentralLaws` alone, so no cycle arises.
 Nothing of the restricted category: `CaseTyped.ConstraintCompilerCategory` and
 `CaseTyped.ArrowCategory` are not imported. No proof module and no calibration module.
 -/
@@ -283,57 +293,53 @@ end TableMap
 
 For each of #540's seven families, the unknowns of the law at an index, in the order in which
 `CaseTyped.CentralLaws` writes the law. The index is the family's tuple, as its list of indices
-has it. -/
+has it. Each list is the list of unknowns of #544's reading at the index
+(`CentralTables.Reading.unknowns`), the one descriptor of what a law reads: a thin wrapper, with
+its name and type unchanged (the review of #544, review 6172458328, item 7). -/
 
 /-- **The unknowns of the cocycle law at `(h, k, l)`** (supplied; ledger L.encoding; H8-15b,
-l. 18): `c(k, h)`, `c(l, kh)`, `c(l, k)` and `c(lk, h)`. -/
+l. 18): `c(k, h)`, `c(l, kh)`, `c(l, k)` and `c(lk, h)`, the unknowns of #544's
+`CentralTables.cocycleReading` at the index. -/
 def cocycleReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.c i.2.1 i.1, .c i.2.2 (T.comp i.2.1 i.1), .c i.2.2 i.2.1, .c (T.comp i.2.2 i.2.1) i.1]
+  (CentralTables.cocycleReading T i.1 i.2.1 i.2.2).unknowns
 
 /-- **The unknowns of the functor law at `(u, h, k)`** (supplied; ledger L.encoding; H8-15b,
-l. 19): `b_u(k)`, `b_u(h)`, `b_u(kh)`, `c(k, h)` and `c(A_u k, A_u h)`. -/
+l. 19): `b_u(k)`, `b_u(h)`, `b_u(kh)`, `c(k, h)` and `c(A_u k, A_u h)`, the unknowns of #544's
+`CentralTables.functorReading` at the index. -/
 def functorReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.b i.1 i.2.2, .b i.1 i.2.1, .b i.1 (T.comp i.2.2 i.2.1), .c i.2.2 i.2.1,
-    .c (T.actArr i.1 i.2.2) (T.actArr i.1 i.2.1)]
+  (CentralTables.functorReading T i.1 i.2.1 i.2.2).unknowns
 
 /-- **The unknowns of the naturality law at `(θ, h)`** (supplied; ledger L.encoding; H8-15b,
 l. 20): `b_u′(h)`, `b_u(h)`, `z_θ(b)`, `z_θ(a)`, `c(α_b, A_u h)` and `c(A_u′ h, α_a)`, for
-`θ : u ⇒ u′` with components `α` and `h : a → b`. -/
+`θ : u ⇒ u′` with components `α` and `h : a → b`, the unknowns of #544's
+`CentralTables.naturalityReading` at the index. -/
 def naturalityReads (T : Tables) (i : Nat × Nat) : List Unknown :=
-  [.b (T.tgt2 i.1) i.2, .b (T.src2 i.1) i.2, .z i.1 (T.tgt i.2), .z i.1 (T.src i.2),
-    .c (T.actCell i.1 (T.tgt i.2)) (T.actArr (T.src2 i.1) i.2),
-    .c (T.actArr (T.tgt2 i.1) i.2) (T.actCell i.1 (T.src i.2))]
+  (CentralTables.naturalityReading T i.1 i.2).unknowns
 
 /-- **The unknowns of the vertical law at `(θ, η, p)`** (supplied; ledger L.encoding; H8-15b,
-l. 21): `z_(η∘θ)(p)`, `z_θ(p)`, `z_η(p)` and `c((Aη)_p, (Aθ)_p)`. -/
+l. 21): `z_(η∘θ)(p)`, `z_θ(p)`, `z_η(p)` and `c((Aη)_p, (Aθ)_p)`, the unknowns of #544's
+`CentralTables.verticalReading` at the index. -/
 def verticalReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.z (T.vcomp i.2.1 i.1) i.2.2, .z i.1 i.2.2, .z i.2.1 i.2.2,
-    .c (T.actCell i.2.1 i.2.2) (T.actCell i.1 i.2.2)]
+  (CentralTables.verticalReading T i.1 i.2.1 i.2.2).unknowns
 
 /-- **The unknowns of the compositor naturality law at `(w, u, h)`** (supplied; ledger
 L.encoding; H8-15b, l. 22): `b_wu(h)`, `b_u(h)`, `b_w(A_u h)`, `t_(w,u)(a)` and `t_(w,u)(b)`, for
-`h : a → b`. -/
+`h : a → b`, the unknowns of #544's `CentralTables.compositorReading` at the index. -/
 def compositorReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.b (T.comp1 i.1 i.2.1) i.2.2, .b i.2.1 i.2.2, .b i.1 (T.actArr i.2.1 i.2.2),
-    .t i.1 i.2.1 (T.src i.2.2), .t i.1 i.2.1 (T.tgt i.2.2)]
+  (CentralTables.compositorReading T i.1 i.2.1 i.2.2).unknowns
 
 /-- **The unknowns of the associativity law at `(v, w, u, p)`** (supplied; ledger L.encoding;
-H8-15b, l. 23): `t_(w,u)(p)`, `t_(v,wu)(p)`, `t_(v,w)(A_u p)` and `t_(vw,u)(p)`. -/
+H8-15b, l. 23): `t_(w,u)(p)`, `t_(v,wu)(p)`, `t_(v,w)(A_u p)` and `t_(vw,u)(p)`, the unknowns of
+#544's `CentralTables.associativityReading` at the index. -/
 def associativityReads (T : Tables) (i : Nat × Nat × Nat × Nat) : List Unknown :=
-  [.t i.2.1 i.2.2.1 i.2.2.2, .t i.1 (T.comp1 i.2.1 i.2.2.1) i.2.2.2,
-    .t i.1 i.2.1 (T.actObj i.2.2.1 i.2.2.2), .t (T.comp1 i.1 i.2.1) i.2.2.1 i.2.2.2]
+  (CentralTables.associativityReading T i.1 i.2.1 i.2.2.1 i.2.2.2).unknowns
 
 /-- **The unknowns of the horizontal law at `(η, θ, p)`** (supplied; ledger L.encoding; H8-15b,
 l. 24): `z_η(A_u′ p)`, `z_θ(p)`, `b_w(α_p)`, `c(β_(A_u′ p), A_w α_p)`, `t_(w′,u′)(p)`,
 `z_(η*θ)(p)` and `t_(w,u)(p)`, for `η : w ⇒ w′` with components `β` and `θ : u ⇒ u′` with
-components `α`. -/
+components `α`, the unknowns of #544's `CentralTables.horizontalReading` at the index. -/
 def horizontalReads (T : Tables) (i : Nat × Nat × Nat) : List Unknown :=
-  [.z i.1 (T.actObj (T.tgt2 i.2.1) i.2.2), .z i.2.1 i.2.2,
-    .b (T.src2 i.1) (T.actCell i.2.1 i.2.2),
-    .c (T.actCell i.1 (T.actObj (T.tgt2 i.2.1) i.2.2))
-      (T.actArr (T.src2 i.1) (T.actCell i.2.1 i.2.2)),
-    .t (T.tgt2 i.1) (T.tgt2 i.2.1) i.2.2, .z (T.hcomp i.1 i.2.1) i.2.2,
-    .t (T.src2 i.1) (T.src2 i.2.1) i.2.2]
+  (CentralTables.horizontalReading T i.1 i.2.1 i.2.2).unknowns
 
 /-! ## The equations that a map of tables satisfies -/
 

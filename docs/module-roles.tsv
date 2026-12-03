@@ -591,6 +591,9 @@ Experiments.CaseTyped.SelectorCalibration	X
 Experiments.CaseTyped.CentralTables	X
 Experiments.CaseTyped.CentralTableProofs	X
 Experiments.CaseTyped.CentralTableCalibration	X
+Experiments.CaseTyped.CentralFixtures	X
+Experiments.CaseTyped.CentralFixtureProofs	X
+Experiments.CaseTyped.CentralFixtureCalibration	X
 Experiments.CaseTyped.CoproductEta	X
 Experiments.CaseTyped.CoproductEtaProofs	X
 Experiments.CaseTyped.PairingContextLaws	X
@@ -602,6 +605,9 @@ Experiments.CaseTyped.CentralStrictMapCalibration	X
 Experiments.CaseTyped.CaseArrowContexts	X
 Experiments.CaseTyped.CaseArrowContextProofs	X
 Experiments.CaseTyped.CaseArrowContextCalibration	X
+Experiments.CaseTyped.CaseDefinedContexts	X
+Experiments.CaseTyped.CaseDefinedContextProofs	X
+Experiments.CaseTyped.CaseDefinedContextCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

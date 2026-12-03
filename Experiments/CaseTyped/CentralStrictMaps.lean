@@ -16,7 +16,11 @@ theorems apply with the bridge in place of the supplied equations. Every target 
 is a `def … : Prop`, stated here before any proof. The thirteen targets are since **proved**,
 each by its `_holds` theorem, in `CaseTyped.CentralStrictMapProofs`; the fixtures are
 proved in `CaseTyped.CentralStrictMapCalibration`. Nothing is proved in this module, and no
-existing module or statement changes.
+statement of another module changes. Since the consolidation after #549 (the reviews of #543,
+review 6172297401, item 8, and of #549, review 6174340533, item 8), this module also defines
+#543's `CentralRestriction.TableMap.CommutesOnTyped`, as `Commutes`, with its name and type
+unchanged; #543's calibration, `CaseTyped.SelectorCalibration`, stated it, and now imports it
+from here.
 
 **Four things are kept apart.**
 - *What is supplied*: the tables, the map of tables and the coefficients `Z/m`; #543's maps of
@@ -31,11 +35,15 @@ existing module or statement changes.
 - *What the pole gives*: the clauses on members, through #543's (R2) and #530's classification,
   which read #520's theorems. Nothing about `P_sh` is stated again.
 
-**What it defines.** All in the namespace `CentralStrictMaps`.
+**What it defines.** All in the namespace `CentralStrictMaps`, but #543's name for `Commutes`,
+in #543's namespace `CentralRestriction`.
 - *A map that commutes with the tables* (`Commutes`, with its test `commutes`): #543's
-  `CentralRestriction.TableMap.CommutesOnTyped` (`CaseTyped.SelectorCalibration`, ll. 821–848),
-  written out clause by clause in the same order, a specification importing no calibration; the
-  calibration states that the two are one proposition (`fixtureAudit`).
+  `CentralRestriction.TableMap.CommutesOnTyped`, which #543's calibration stated, written out
+  clause by clause in the same order, a specification importing no calibration; the calibration
+  states that the two are one proposition (`fixtureAudit`).
+- *#543's name for it* (`CentralRestriction.TableMap.CommutesOnTyped`): since the consolidation
+  after #549, defined here as `Commutes`, a thin wrapper, in #543's namespace, and no longer in
+  a calibration.
 - *A strict map* (`Strict`, with its test `strict`): `Commutes` with one modulus. A decidable
   predicate on a map of tables. It is not a proof that the tables are a strict 2-groupoid or the
   map a strict 2-functor, and it is compared with no formal definition.
@@ -124,9 +132,9 @@ positive modulus. *No statement takes a strict law of #544* (`CentralTables.Stri
   point is a member.
 
 **The fixtures,** each a `Prop`, proved in `CaseTyped.CentralStrictMapCalibration`, which states
-two more of its own, those that read #543's calibration: `fixtureAudit`, that `Commutes` is
-#543's `CommutesOnTyped`, and `fixtureUnvalidatedRejected`, #543's regression read through the
-interface.
+two more of its own: `fixtureAudit`, that `Commutes` is #543's `CommutesOnTyped`, which #543's
+calibration stated and which is now defined here as `Commutes`; and `fixtureUnvalidatedRejected`,
+#543's regression read through the interface, which reads #543's calibration.
 - (C1) `CentralStrictMaps.fixtureInclusions`: #543's two inclusions, fixture 1 with its unit
   1-cell and fixture 2 with its identity 2-cell, are strict maps of well-formed tables, so their
   `Respects` follows from the bridge.
@@ -174,15 +182,17 @@ interface.
   Identity-normal fields may be literal zeros. … gives strict composition of restrictions on
   record values. Source validity implies restricted validity, NOT converse in general." A hand
   statement, taken as written.
-- `CaseTyped.CentralRestriction` (#543): `TableMap` (ll. 232–240), `TableMap.identity` and
-  `TableMap.comp` (ll. 246–252), `TableMap.onUnknown` (ll. 256–260), `TableMap.images` and
-  `TableMap.reindex` (ll. 266–278), the seven read lists (ll. 290–336),
-  `TableMap.RespectsFamily` (ll. 357–361), the seven families' equations and `TableMap.Respects`
-  (ll. 366–423), `centralRestriction_laws` (ll. 451–471), `centralRestriction_admitted`
-  (ll. 494–515), `centralRestriction_identity_comp` (ll. 533–546), `fixtureOneUnit` (ll. 566–588)
-  and `fixtureTwoTrivial` (ll. 655–677). #543's calibration, `CaseTyped.SelectorCalibration`:
-  `TableMap.CommutesOnTyped` (ll. 821–848), `unvalidatedTables` (ll. 856–878), `collapseMap`
-  (l. 883) and `fixtureUnvalidated` (ll. 904–914), read in this module's calibration only.
+- `CaseTyped.CentralRestriction` (#543): `TableMap` (ll. 242–250), `TableMap.identity` and
+  `TableMap.comp` (ll. 256–262), `TableMap.onUnknown` (ll. 266–270), `TableMap.images` and
+  `TableMap.reindex` (ll. 276–288), the seven read lists (ll. 303–342), since the consolidation
+  the readings' unknowns, `TableMap.RespectsFamily` (ll. 363–367), the seven families' equations
+  and `TableMap.Respects` (ll. 372–429), `centralRestriction_laws` (ll. 457–477),
+  `centralRestriction_admitted` (ll. 500–521), `centralRestriction_identity_comp`
+  (ll. 539–552), `fixtureOneUnit` (ll. 572–594) and `fixtureTwoTrivial` (ll. 661–683). #543's
+  calibration, `CaseTyped.SelectorCalibration`: `unvalidatedTables` (ll. 829–851),
+  `collapseMap` (l. 856) and `fixtureUnvalidated` (ll. 877–887), read in this module's
+  calibration only. #543's `TableMap.CommutesOnTyped`, which that calibration stated, is defined
+  in this module since the consolidation.
 - `CaseTyped.CentralTables` (#544): `Sized` (ll. 278–289), `Incident` (ll. 327–350),
   `WellFormed` (l. 387), `validate` (l. 393), `StrictLaws` (ll. 601–603), `WellTyped`
   (ll. 625–630), `Normalised` (ll. 637–641), `Reading` with its form and unknowns (ll. 647–675),
@@ -246,7 +256,9 @@ interface.
 computations on lists and numbers, and the statements are `Prop`s.
 
 **Ledger** (plan §4). Scope: base. Supplied here: `Commutes`, `commutes`, `Strict`, `strict` and
-`objectMap` (L.encoding). Generated here, each stated here and proved in
+`objectMap` (L.encoding); and, since the consolidation, #543's
+`CentralRestriction.TableMap.CommutesOnTyped` (L.encoding), whose row keeps its records, with
+this module and the kind supplied. Generated here, each stated here and proved in
 `CaseTyped.CentralStrictMapProofs` (lean proved), none a target row, since in the base scope
 target rows stand only in `CaseTyped.Targets`: the thirteen statements (G1.rel, given
 L.encoding; given S0.* and L.encoding for (R1), (R2) and (R3), on records, admission and
@@ -273,11 +285,13 @@ open CentralLaws CentralRestriction CentralTables
 /-- **A map of tables commutes with the tables at every well-typed argument** (supplied; ledger
 L.encoding; #58 record 7342327667, H8-15c, l. 31: "Aσ strictly respects compositions, endpoints,
 identities and 2-actions"; the review of #543, review 6172297401, item 6): #543's
-`CentralRestriction.TableMap.CommutesOnTyped`, written out clause by clause in the same order,
-since a specification imports no calibration. Fourteen clauses: the four maps keep the ranges;
-the map keeps the typing tests and commutes with the composite of arrows, of 1-cells and of
-2-cells at every composable pair, and with the horizontal composite; it commutes with the source
-and the target of every arrow and of every 2-cell; it sends identities to identities; and it
+`CentralRestriction.TableMap.CommutesOnTyped`, which #543's calibration stated, written out
+clause by clause in the same order, since a specification imports no calibration; since the
+consolidation, `CommutesOnTyped` is defined as this predicate, below. Fourteen clauses: the four
+maps keep the ranges; the map keeps the typing tests and commutes with the composite of arrows,
+of 1-cells and of 2-cells at every composable pair, and with the horizontal composite; it
+commutes with the source and the target of every arrow and of every 2-cell; it sends identities
+to identities; and it
 commutes with the action on points, on arrows and by components wherever the action is read.
 Each clause is a decidable statement about table entries at declared cells. Moduli are not
 compared: that is `Strict`. -/
@@ -368,6 +382,26 @@ def objectMap (σ : TableMap) (Δ Γ : Tables) (x : Nat) : Nat := Γ.src1 (σ.on
 
 end CentralStrictMaps
 
+/-! ## #543's name for `Commutes` -/
+
+namespace CentralRestriction
+
+open CentralLaws
+
+/-- **A map of tables that is strict at every well-typed argument** (supplied; ledger L.encoding;
+#58 record 7342327667, H8-15c, l. 31: "Aσ strictly respects compositions, endpoints, identities
+and 2-actions"; the review of #543, review 6172297401, item 8: "Move CommutesOnTyped to the
+validated interface when that exists"; the review of #549, review 6174340533, item 8:
+"CommutesOnTyped wrapper"): #543's name for `CentralStrictMaps.Commutes`, defined as it, with its
+name and type unchanged. #543 stated it in its calibration, `CaseTyped.SelectorCalibration`,
+clause by clause, for its regression `CentralRestriction.fixtureUnvalidated`; `Commutes` wrote the
+same fourteen clauses in the same order, and is now its one definition. Moduli are not compared:
+that is `CentralStrictMaps.Strict`. -/
+def TableMap.CommutesOnTyped (σ : TableMap) (Δ Γ : Tables) : Prop :=
+  CentralStrictMaps.Commutes σ Δ Γ
+
+end CentralRestriction
+
 /-! ## The statements
 
 Each is a `Prop`, stated here before any proof; `CaseTyped.CentralStrictMapProofs` proves them,
@@ -385,8 +419,11 @@ missing from #543: after integration prove each #543 ordered read list equals
 Reading.unknowns"): for every tables, each of the seven families, and every index, #543's ordered
 read list is the list of unknowns of #544's reading at that index, *an equality of lists of
 unknowns*, in order and with repetitions. So the unknowns that `TableMap.Respects` reads are those
-of `Reading`, whose form is the generated form. #543's lists are not removed or redefined here.
-Of any tables; no hypothesis. -/
+of `Reading`, whose form is the generated form. #543's lists are not removed; since the
+consolidation after #549, each is defined as its reading's unknowns, a thin wrapper, in
+`CaseTyped.CentralRestriction`, so this equality now holds by definition: a check of
+compatibility, not independent evidence that two descriptions agree. That evidence is #549's
+head, where the lists and the readings were written apart. Of any tables; no hypothesis. -/
 def centralStrictMaps_reads : Prop :=
   ∀ T : Tables,
     (∀ i, cocycleReads T i = (cocycleReading T i.1 i.2.1 i.2.2).unknowns) ∧
