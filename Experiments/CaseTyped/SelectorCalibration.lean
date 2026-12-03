@@ -14,9 +14,10 @@ reconstruction in the main library. This module proves the four fixtures that th
 counts of cylinders and of admitted values, and the regressions on three fields. It also proves
 the two fixtures that `CaseTyped.CentralRestriction` states: (R5) fixture 1 restricted to its
 unit 1-cell, and (R3) fixture 2 restricted to its identity 2-cell, where the converse of
-restriction fails. No module imports it but the calibration
-`CaseTyped.CentralStrictMapCalibration`, which reads its regression; and no Gate 0 definition,
-base target, existing statement or checker changes.
+restriction fails. No module imports it but two calibrations:
+`CaseTyped.CentralStrictMapCalibration`, which reads its regression, and
+`CaseTyped.CentralFixtureCalibration`, which reads its fixtures and the parametrisation theorem;
+and no Gate 0 definition, base target, existing statement or checker changes.
 
 **The numbers, and their standing.** Every number below is now [Lean]: a theorem of this module
 proves it. [computed] is the blind reproduction's `reproduce.out` (ll. 18–20), on its form of
@@ -146,7 +147,8 @@ the restriction's two fixtures, whose proofs read the reindexing by the kernel a
 of `CaseTyped.CentralRestrictionProofs`; `CaseTyped.CentralStrictMaps`, #549's specification,
 for `CentralRestriction.TableMap.CommutesOnTyped`, which the regression reads;
 `CaseTyped.CentralLawCalibration`, for the two fixtures' solved forms and fixture 1's 81 records.
-No module imports this one but the calibration `CaseTyped.CentralStrictMapCalibration`.
+No module imports this one but the calibrations `CaseTyped.CentralStrictMapCalibration` and
+`CaseTyped.CentralFixtureCalibration`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
