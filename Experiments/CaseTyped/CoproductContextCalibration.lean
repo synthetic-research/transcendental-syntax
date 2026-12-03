@@ -9,8 +9,9 @@ reconstruction in the main library. This module proves the fixture that
 `CaseTyped.CoproductContexts` states, (d), at `2 → 1`: the one that the review of #529 proposes in
 its item 7, "at B=C=1, h:2→1 the single generic terminal star x↦⋆. The copairing of its two
 restrictions has two tagged singleton branches l↦⋆, r↦⋆. They are EquivC by the present eta
-theorem, but the generic input rectangle × unit output hits one versus two stars". Nothing imports
-this module.
+theorem, but the generic input rectangle × unit output hits one versus two stars". No module
+imports this one but `CaseTyped.CoproductJointContextCalibration`, a calibration module that joins
+its fixture with the contexts with pairing.
 
 **What it proves.** Let `h = toUnitArrow`, the arrow `2 → 1`, `E₁` and `E₂` be any selected
 composites of `ι₁` and of `ι₂` then `h`, and `F` be any copairing of `E₁` and `E₂`.
@@ -103,7 +104,8 @@ tagged sum (`taggedJoin_of_copairOf`), the transport of typings, `perStarArrow_t
 `cutTyping` and `copairBetaExists_holds`; through it `CaseTyped.CoproductContexts` (the
 statements), `CaseTyped.ContextualCongruenceProofs` (#526's toolkit, T3 and T4),
 `CaseTyped.Coproducts` (`copairOf_eta`, `copairOf_caseArrow`, `copairOf_perStarArrow`) and
-`CaseTyped.TerminalObject`. No module imports this one.
+`CaseTyped.TerminalObject`. No module imports this one but the calibration
+`CaseTyped.CoproductJointContextCalibration`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

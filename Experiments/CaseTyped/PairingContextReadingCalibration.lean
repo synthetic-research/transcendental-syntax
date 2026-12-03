@@ -11,7 +11,8 @@ reconstruction in the main library. This module holds the regressions that the r
 empty/incompatible pairing, mixed sorts with repeated variables and the doubled closed-endpoint
 separator." Each is the general theory of `CaseTyped.PairingContextReading`, proved in
 `CaseTyped.PairingContextReadingProofs`, at concrete arrows, at one typing that has no atom of
-sort `1`. Nothing imports this module.
+sort `1`. No module imports this one but `CaseTyped.CoproductJointContextCalibration`, a
+calibration module.
 
 **What it proves.** Every theorem states existence apart, under `HMGU`, from its clauses about
 every execution.
@@ -122,7 +123,8 @@ product-context note at the diagonal (`Fixtures.fixtureJointHittingStrict_holds`
 `CaseTyped.PairingContextReadingProofs`, for the general statements and
 `PairingContextReading.jointHits_pairingLeft`; through it `CaseTyped.PairingContextProofs`
 (`keyedPairing_of_selected`, `genericPairCtx`, `instanceSet_pair_iff`). The first is a
-calibration module, and this is one: no module imports it.
+calibration module, and this is one; no module imports it but the calibration
+`CaseTyped.CoproductJointContextCalibration`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

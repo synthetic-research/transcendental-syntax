@@ -165,6 +165,11 @@ import Experiments.CaseTyped.SelectorCalibration
 import Experiments.CaseTyped.CentralTables
 import Experiments.CaseTyped.CentralTableProofs
 import Experiments.CaseTyped.CentralTableCalibration
+import Experiments.CaseTyped.CoproductEta
+import Experiments.CaseTyped.CoproductEtaProofs
+import Experiments.CaseTyped.PairingContextLaws
+import Experiments.CaseTyped.PairingContextLawProofs
+import Experiments.CaseTyped.CoproductJointContextCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
