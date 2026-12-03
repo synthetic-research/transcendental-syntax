@@ -484,6 +484,10 @@ Experiments.CaseTyped.GeneratedLift	X
 Experiments.CaseTyped.GeneratedLiftProofs	X
 Experiments.CaseTyped.GeneratedEmbeddingTargets	X
 Experiments.CaseTyped.GeneratedEmbedding	X
+Experiments.CaseTyped.ArrowQuotientUniversal	X
+Experiments.CaseTyped.ArrowQuotientUniversalProofs	X
+Experiments.CaseTyped.ArrowQuotientUniversalInstances	X
+Experiments.CaseTyped.ArrowQuotientUniversalCalibration	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -560,6 +564,7 @@ Experiments.CaseTyped.Naturals.GeneratedEmbedding	X
 Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets	X
 Experiments.CaseTyped.Naturals.GeneratedEmbeddingImage	X
 Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration	X
+Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
@@ -600,6 +605,9 @@ Experiments.CaseTyped.CentralStrictMapCalibration	X
 Experiments.CaseTyped.CaseArrowContexts	X
 Experiments.CaseTyped.CaseArrowContextProofs	X
 Experiments.CaseTyped.CaseArrowContextCalibration	X
+Experiments.CaseTyped.CaseDefinedContexts	X
+Experiments.CaseTyped.CaseDefinedContextProofs	X
+Experiments.CaseTyped.CaseDefinedContextCalibration	X
 Experiments.CaseTyped.CentralBundles	X
 Experiments.CaseTyped.CentralBundleProofs	X
 Experiments.CaseTyped.CentralBundleCalibration	X
