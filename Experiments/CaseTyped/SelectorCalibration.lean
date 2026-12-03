@@ -1,5 +1,5 @@
 import Experiments.CaseTyped.SelectorProofs
-import Experiments.CaseTyped.CentralRestrictionProofs
+import Experiments.CaseTyped.CentralRestriction
 import Experiments.CaseTyped.CentralLawCalibration
 
 /-!
@@ -114,9 +114,10 @@ L.encoding), each with its statement's row, which is now proved; their lemmas (G
 L.encoding; proved); and their data (L.encoding). Supplied here: nothing. Generated here:
 nothing.
 
-**Imports.** `CaseTyped.SelectorProofs`, for (S3) and (S5); `CaseTyped.CentralRestrictionProofs`,
-for the reindexing's lemmas; `CaseTyped.CentralLawCalibration`, for the two fixtures' solved
-forms and fixture 1's 81 records. No module imports this one.
+**Imports.** `CaseTyped.SelectorProofs`, for (S3) and (S5); `CaseTyped.CentralRestriction`, for
+the restriction's two fixtures, whose proofs read the reindexing by the kernel and use nothing
+of `CaseTyped.CentralRestrictionProofs`; `CaseTyped.CentralLawCalibration`, for the two
+fixtures' solved forms and fixture 1's 81 records. No module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

@@ -222,7 +222,7 @@ fixtures' data (S0.sorts, L.encoding; lean target, as #530's fixture data) and t
 
 **Imports.** `CaseTyped.CentralLaws`, for the fixture's tables, and through it
 `CaseTyped.ConstraintCompilerChecked` and `CaseTyped.ConstraintCompiler`, for the constraints,
-the shapes, the checked compiler and `Fixtures.unaliasedFamily`. Nothing of the restricted
+the shapes and the checked compiler. Nothing of the restricted
 category: `CaseTyped.ConstraintCompilerCategory` and `CaseTyped.ArrowCategory` are not imported.
 No proof module and no calibration module.
 -/
