@@ -98,8 +98,8 @@ is asked anywhere.
   the mediator's uniqueness fail up to ContextEquiv (#534), so they fail up to
   PairingContextEquiv, which lies inside it."
 - #534, in the library: `CoproductContexts.copairSameHitting` and
-  `CoproductContexts.copairBetaHitting` (`CaseTyped.CoproductContexts`, ll. 217 and 296), whose
-  form (a′) and (c′) take; `CoproductContexts.copairContextEquiv` (l. 248), for (b′);
+  `CoproductContexts.copairBetaHitting` (`CaseTyped.CoproductContexts`, ll. 222 and 301), whose
+  form (a′) and (c′) take; `CoproductContexts.copairContextEquiv` (l. 253), for (b′);
   `CoproductContexts.summandWindow` and `CoproductContexts.TaggedJoin`
   (`CaseTyped.CoproductContextProofs`, ll. 372 and 323).
 - #537, in the library: `SameJointHitting` and `PairingContextEquiv`

@@ -145,11 +145,11 @@ asked.
   'terminal' quantifies over: which arrows, and which relation. Nothing about the nonexistence of
   a coproduct is asked here." The definitions: `ContextEquiv` and `SameHitting`
   (`CaseTyped.ContextualCongruence`, ll. 227 and 289); `CaseArrow` (`CaseTyped.Behaviours`,
-  l. 211); `CoproductContexts.constArrow` (`CaseTyped.CoproductContexts`, l. 528) and
-  `groundSplit` (`CaseTyped.Realisation`, l. 164); the notion it parametrises,
-  `CoproductContexts.noInitialGeneratedType` (`CaseTyped.CoproductContexts`, l. 557); #529's
-  `toUnitArrow_terminal_at` (`CaseTyped.TerminalObject`, l. 435); and #534's
-  `CoproductContexts.unitUniquenessMembers` (`CaseTyped.CoproductContexts`, l. 519).
+  l. 211); `CoproductContexts.constArrow` (`CaseTyped.ConstantArrowsAt`, l. 280, its module since
+  the helpers' consolidation) and `groundSplit` (`CaseTyped.Realisation`, l. 164); the notion it
+  parametrises, `CoproductContexts.noInitialGeneratedType` (`CaseTyped.CoproductContexts`,
+  l. 555); #529's `toUnitArrow_terminal_at` (`CaseTyped.TerminalObject`, l. 336); and #534's
+  `CoproductContexts.unitUniquenessMembers` (`CaseTyped.CoproductContexts`, l. 524).
 
 **What is not claimed.**
 - Any proof here: every statement and fixture is a `Prop`.

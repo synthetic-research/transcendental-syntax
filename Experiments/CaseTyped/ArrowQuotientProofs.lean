@@ -1,17 +1,21 @@
 import Experiments.CaseTyped.ArrowQuotient
 import Experiments.CaseTyped.Composition
+import Experiments.CaseTyped.ConstantArrowsAt
 
 /-!
 # R_c⁺: one quotient of case-defined arrows up to `≃_c`, over any sort signature, proved
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves five of the six targets of
+reconstruction in the main library. This module proves the six targets of
 `CaseTyped.ArrowQuotient`, each in full: the owner that the review of #531 asks (6165264900,
 item 7: "extract one signature-general fixed-typing quotient owner, parameterized by SortOracle,
 typed filler and the hypotheses used by generic composition/separation, not by an enumeration of
-values"). The sixth, `arrowQuotientNoInitial`, is proved in `CaseTyped.ArrowQuotientNoInitial`:
-the constant arrows that it uses are above `CaseTyped.ArrowCategory`, and this module is below it.
+values"). The sixth, `arrowQuotientNoInitial`, was proved apart, in
+`CaseTyped.ArrowQuotientNoInitial`, until the helpers' consolidation (the review of #548,
+6173764333, item 6: "fold ArrowQuotientNoInitial into the appropriate quotient proof layer"): the
+constant arrows that it reads are now `CaseTyped.ConstantArrowsAt`'s, below this module, which
+imports them.
 
 **What it proves.**
 - *The typing is immaterial, over a sort signature*: the location of `⊢ A^⊥, B` and its
@@ -53,6 +57,14 @@ the constant arrows that it uses are above `CaseTyped.ArrowCategory`, and this m
   above, a `LocalisedStellar.CategoryData` on the sorts of `S`, for a sort oracle `O`, a code of
   the sorts `K`, closed values `hd` and `HMGU`; it is the same category for every such choice
   (`arrowQuotientCategory_eq`, by `rfl`); and the target `arrowQuotientCategoryExists_holds`.
+- *No initial object*, over a signature with a sort oracle and a closed value of each sort: every
+  sort has two distinct classes into `2 = 1 + 1`, those of the two constant arrows, which are not
+  `≃_c` (`ArrowQuotientHom.exists_ne_two`, from `CoproductContexts.constArrowsApart_at`); and no
+  sort has exactly one class into every sort (`ArrowQuotientHom.no_initial`): such a sort would be
+  initial on representatives at every typing, which `CoproductContexts.noInitialType_at` refutes.
+  Together, the target `arrowQuotientNoInitial_holds`. The instances at the generated types and at
+  N, `CoproductContexts.noInitialCaseHom_holds`, `Naturals.NatHom.exists_ne_two` and
+  `Naturals.NatHom.no_initial`, are these theorems at their signatures.
 
 **Which hypothesis each law reads**, as its arguments say. An operation or a law takes the
 statements at the fixed typing that it reads, and nothing else: the identity class
@@ -61,15 +73,23 @@ statements at the fixed typing that it reads, and nothing else: the identity cla
 besides, and associativity `arrowQuotientAssocAt`; the relation of a class
 `arrowQuotientSeparationAt`. The statements come from a sort signature's data as listed above:
 values for the identity; `HMGU` for existence; an oracle, a code and values for Lemma A and the
-laws; an oracle for Result S. `arrowQuotientCategory` takes them all.
+laws; an oracle for Result S. `arrowQuotientCategory` takes them all. The absence of an initial
+object reads the hom-types only, with an oracle and values: no `HMGU`, and no composite.
 
 **Source contract.** `CaseTyped.ArrowQuotient`'s, whose statements these are the proofs of: the
 review of #531 (6165264900), items 5, 7 and 8; TFa's brief, l. 99; IK's report, l. 76, §1.4,
-ll. 265–272, and §1.5, l. 286. The proofs are those that `CaseTyped.ArrowCategory` had at the
-generated types (the reviews of #496 and #498) and `CaseTyped.Naturals.Category` at N (the review
-of #525), with the sort signature as a parameter. Since the switch-over (the review of #542,
-6171532939, item 3) both modules take theirs from here: each of their laws and of their lemmas
-on classes is a theorem of this module at its signature, in a line.
+ll. 265–272, and §1.5, l. 286; for the absence of an initial object, IK's report, l. 90
+("Obstruction: there is no initial object") and l. 335 ("No initial object. Every type has a
+closed value, and const a ≄_c const b : I → 2"), and VIK's report, l. 185 ("No initial object:
+const a ≠ const b out of any inhabited I"), read-only in the Gate 0 notes
+(reports/IK-final-report.md, reports/VIK-final-report.md). The placement of that proof here is
+the review of #542's (6171532939, item 4: "then initiality can depend only on that and the
+quotient") and of #548's (6173764333, item 6). The proofs are those that
+`CaseTyped.ArrowCategory` had at the generated types (the reviews of #496 and #498) and
+`CaseTyped.Naturals.Category` at N (the review of #525), with the sort signature as a parameter.
+Since the switch-over (the review of #542, 6171532939, item 3) both modules take theirs from here:
+each of their laws and of their lemmas on classes is a theorem of this module at its signature,
+in a line.
 
 **What is not claimed.**
 - *Anything that `CaseTyped.ArrowQuotient` does not state*: no product, terminal object or
@@ -77,7 +97,13 @@ on classes is a theorem of this module at its signature, in a line.
   recursion, no equivalence of categories, nothing about dependent or higher types or univalence.
 - *That composites exist with no `HMGU`*: `arrowQuotientExecutions_at` takes it, and
   `arrowQuotientCategory` with it.
-- *That the laws hold at a signature with an uninhabited sort, or with no code of its sorts.*
+- *That the laws hold at a signature with an uninhabited sort, or with no code of its sorts.* Nor
+  the absence of an initial object at a signature with an uninhabited sort: an empty sort would be
+  a source with no closed value, at which the two constant arrows have one relation, the empty
+  one.
+- *An initial algebra, recursion, or an `IsInitial` in `LocalisedStellar.CategoryData`*: the
+  absence of an initial *object* is written out on the hom-types. That `[z, s] : 1 + N → N` is no
+  initial algebra is `Naturals.parityNoMember`'s, another result.
 - *Anything of the two instances' own*: the comparison with finite sets and "objects are syntax"
   at the generated types, the specification `IsNatArrowCategory` and the comparison with PM at N.
   This module imports neither `CaseTyped.ArrowCategory` nor `CaseTyped.Naturals.Category`; both
@@ -104,6 +130,12 @@ on classes is a theorem of this module at its signature, in a line.
 - *The atom of a cut is immaterial by definition*: `CompositeExecution b` reads the cut formula's
   leaves, not its atom's index, so the units' and associativity's cuts are read at the atom `1`
   with no lemma.
+- *The absence of an initial object is proved here, with the other targets*, since the constant
+  arrows are below this module (`CaseTyped.ConstantArrowsAt`). `CaseTyped.ArrowQuotientNoInitial`,
+  the module of its own that held the proof while they were above `CaseTyped.ArrowCategory`, is
+  folded into this one and removed; its three theorems keep their names and statements.
+- *`no_initial` is derived from `noInitialType_at`*, the statement on representatives, to show
+  that the two forms agree; it also follows from `exists_ne_two` at once.
 
 **Choice.** No `Classical.choice`: the six typing lemmas, `arrowQuotientLocation_typing`,
 `arrowQuotientCaseArrow_typing_iff`, `arrowQuotientRel_idArrow`,
@@ -112,7 +144,8 @@ on classes is a theorem of this module at its signature, in a line.
 which take their statements as hypotheses. Every other declaration here uses it: through
 `CompositeExecution` (`SiteRelocation.relocate`, `freezeRay`), through the base's composition
 theorems, the identity's membership (IC6) and D1-b, and, in `ArrowQuotientRep.comp`, through the
-choice of a composite.
+choice of a composite. The three theorems on the initial object use it through the constant
+arrows' IC6 (`arrowSequent_iff_exhaustiveAt_at`) and D1-b (`equivC_iff_arrowRel`).
 
 **Ledger** (plan §4). Scope: base. Generated here: `arrowQuotientTypingImmaterial_holds` and
 `arrowQuotientIdentity_at` (G1.comp, given S0.*); `arrowQuotientExecutions_at`,
@@ -123,13 +156,15 @@ choice of a composite.
 `arrowQuotientUnits_at` and `arrowQuotientAssoc_at` (G1.comp, given S0.* and S1.wire);
 `arrowQuotientSeparation_at` and `ArrowQuotientHom.rel_injective` (G1.eqc, given S0.*);
 `arrowQuotientRelation_holds` (G1.eqc, given S0.*, S1.wire and L.hMGU); `ArrowQuotientHom.rel_id`
-(G1.rel, given S0.*). Support, proved: the six typing lemmas, `arrowQuotientLocation_typing`,
+(G1.rel, given S0.*); `ArrowQuotientHom.exists_ne_two`, `ArrowQuotientHom.no_initial` and
+`arrowQuotientNoInitial_holds` (G1.comp, given S0.*), whose rows keep their values, with this
+module. Support, proved: the six typing lemmas, `arrowQuotientLocation_typing`,
 `arrowQuotientCaseArrow_typing_iff` and `arrowQuotientRel_idArrow` (S0.sequent);
 `ArrowQuotientRep.comp_spec`, `ArrowQuotientHom.ofRep_eq_ofRep_iff` and
 `ArrowQuotientHom.exists_rep` (G1.comp); `ArrowQuotientHom.rel_ofRep` (G1.eqc);
 `arrowQuotientCategory_eq` (G1.comp, given L.hMGU). Support, data: `arrowQuotientCategory`
-(G1.comp, given S0.*, S1.wire and L.hMGU). Five targets of
-`CaseTyped.ArrowQuotient` are proved here. Supplied here: nothing.
+(G1.comp, given S0.*, S1.wire and L.hMGU). The six targets of `CaseTyped.ArrowQuotient` are
+proved here. Supplied here: nothing.
 
 **Imports.** `CaseTyped.ArrowQuotient`, for the statements and the definitions.
 `CaseTyped.Composition`, for the base's theorems over a sort signature
@@ -138,9 +173,10 @@ choice of a composite.
 `arrowRel_idArrow_at`, `idArrow_eq_listStar`); through it `CaseTyped.ArrowRelations`
 (`equivC_iff_arrowRel`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`) and
 `CaseTyped.ArrowPlacement` (the typing transport, `arrowLocation_transport` to
-`caseArrow_transport`). Core's `Quotient` (with
-`Quotient.inductionOn₃`) and `Function.Injective`. No module of an extension, no calibration
-module, and not `CaseTyped.ArrowCategory`.
+`caseArrow_transport`). `CaseTyped.ConstantArrowsAt`, for the constant arrows over a sort
+signature (`CoproductContexts.constArrowsApart_at`, `CoproductContexts.noInitialType_at`). Core's
+`Quotient` (with `Quotient.inductionOn₃`) and `Function.Injective`. No module of an extension, no
+calibration module, and not `CaseTyped.ArrowCategory`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -582,5 +618,60 @@ theorem arrowQuotientCategoryExists_holds : arrowQuotientCategoryExists :=
     arrowQuotientLemmaA_at O K hd, arrowQuotientCongr_at O K hd,
     arrowQuotientClassLaws_at _ _ _ _ (arrowQuotientUnits_at O K hd)
       (arrowQuotientAssoc_at O K hd)⟩
+
+/-! ## No initial object
+
+The sixth target, from the hom-types and the constant arrows over a sort signature
+(`CaseTyped.ConstantArrowsAt`), and nothing of composition. The three theorems were
+`CaseTyped.ArrowQuotientNoInitial`'s until the helpers' consolidation, and are unchanged. -/
+
+namespace ArrowQuotientHom
+
+variable {S : SortSignature} (O : SortOracle S) {d : CaseSort S.Base → Term signature}
+  (hd : ∀ s, IsValue S s (d s))
+include O hd
+
+/-- **Every sort has two distinct classes into `2`, over a sort signature with a sort oracle and a
+closed value of each sort** (generated; ledger G1.comp, given S0.*; IK report l. 335: "Every type
+has a closed value, and const a ≄_c const b : I → 2"): the classes of the two constant arrows
+`A → 1 + 1`, which are case-defined and not `≃_c` at the fixed typing
+(`CoproductContexts.constArrowsApart_at`, `ArrowQuotientHom.ofRep_eq_ofRep_iff`). An inequality of
+classes. No `HMGU`: the hom-types do not depend on it. `Naturals.NatHom.exists_ne_two` is its
+instance at N. -/
+theorem exists_ne_two (A : CaseSort S.Base) :
+    ∃ f g : ArrowQuotientHom A (.sum .one .one), f ≠ g :=
+  let ⟨hl, hr, hne⟩ := CoproductContexts.constArrowsApart_at O hd
+    (κ := arrowQuotientTyping A (.sum .one .one)) (a := 0) (b := 1) rfl rfl
+  ⟨ofRep ⟨_, hl⟩, ofRep ⟨_, hr⟩, fun e => hne (ofRep_eq_ofRep_iff.mp e)⟩
+
+/-- **No sort is initial among the classes, over such a signature** (generated; ledger G1.comp,
+given S0.*; IK report l. 90, "there is no initial object"): no sort `I` has exactly one class of
+case-defined arrows into every sort. If it had, then at every assignment of `I` and `B` to two
+atoms a representative of the one class `I → B` would be a case-defined arrow to which every
+case-defined arrow is `≃_c`, the typing being immaterial (`arrowQuotientCaseArrow_typing_iff`,
+`arrowQuotientLocation_typing`): `I` would be initial on representatives, against
+`CoproductContexts.noInitialType_at`. The dual of `LocalisedStellar.CategoryData`'s `IsTerminal`,
+relative to every object, written out on the hom-types. No `HMGU`, and no composite.
+`Naturals.NatHom.no_initial` is its instance at N. -/
+theorem no_initial (I : CaseSort S.Base) :
+    ¬ ∀ Z : CaseSort S.Base, ∃ f : ArrowQuotientHom I Z, ∀ f' : ArrowQuotientHom I Z, f' = f := by
+  intro h
+  refine CoproductContexts.noInitialType_at O hd I fun κ i b B hi hb => ?_
+  obtain ⟨p, hp⟩ := h B
+  obtain ⟨f, rfl⟩ := exists_rep p
+  refine ⟨f.1, (arrowQuotientCaseArrow_typing_iff hi hb).mpr f.2, fun g hg => ?_⟩
+  rw [arrowQuotientLocation_typing hi hb]
+  exact ofRep_eq_ofRep_iff.mp (hp (ofRep ⟨g, (arrowQuotientCaseArrow_typing_iff hi hb).mp hg⟩))
+
+end ArrowQuotientHom
+
+/-- **`arrowQuotientNoInitial`, proved** (generated; ledger G1.comp, given S0.*; IK report l. 90
+and l. 335; VIK report l. 185; the review of #531, 6165264900, item 8): over every sort signature
+with a sort oracle and a closed value of each sort, every sort has two distinct classes into `2`
+(`ArrowQuotientHom.exists_ne_two`), and no sort has exactly one class into every sort
+(`ArrowQuotientHom.no_initial`). The initial *object* only.
+`CoproductContexts.noInitialCaseHom_holds` is its instance at the generated types. -/
+theorem arrowQuotientNoInitial_holds : arrowQuotientNoInitial :=
+  fun _ O _ hd => ⟨ArrowQuotientHom.exists_ne_two O hd, ArrowQuotientHom.no_initial O hd⟩
 
 end TranscendentalSyntax.MLL.CaseTyped
