@@ -906,6 +906,171 @@ theorem pullbacksHMGU_holds : pullbacksHMGU := by
 
 end Pullbacks
 
+/-! ## TS's recogniser, and the pieces of `D ∘ (σ × q)` -/
+
+section Pieces
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **`D`'s star is typed at `⊢ (B × B)^⊥, 1`** (support; ledger S0.universe): under `z : B`, #555's
+context `projArrowCtx B B`, its guard `pair(z, z)` is in `T_{B × B}` and its output `⋆` in `T_1`
+(`twoRayStar_rayTyped`). No choice. -/
+theorem recogniser_typed (hd : ∀ s, IsValue S s (d s)) {κ : Nat → Option (CaseSort S.Base)}
+    {a b : Nat} {B : CaseSort S.Base} (ha : κ a = some (.prod B B)) (hb : κ b = some .one) :
+    Typed S (arrowLocation κ a b) recogniser := fun k st hst => by
+  obtain ⟨rfl, rfl⟩ := twoRayStar_apply hst
+  exact ⟨ArrowQuotientUniversal.projArrowCtx B B, twoRayStar_rayTyped ha hb
+    (.pair (.var ⟨rfl, ⟨d B, hd B⟩⟩) (.var ⟨rfl, ⟨d B, hd B⟩⟩)) .unit⟩
+
+/-- **`D` is a per-star arrow `B × B → 1`** (support; ledger S0.sequent): one star, typed
+(`recogniser_typed`), of the arrow shape (`arrowShape_twoRayStar`). No choice. -/
+theorem recogniser_perStar (hd : ∀ s, IsValue S s (d s)) {κ : Nat → Option (CaseSort S.Base)}
+    {a b : Nat} {B : CaseSort S.Base} (ha : κ a = some (.prod B B)) (hb : κ b = some .one) :
+    PerStarArrow κ a b recogniser :=
+  ⟨⟨1, fun k hk => by rw [twoRayStar_isSome hk]; decide⟩, recogniser_typed hd ha hb,
+    arrowShape_twoRayStar⟩
+
+/-- **`D` is R_c-shaped** (support; ledger S0.sequent): one star, so no two guards to unify
+(`rcShaped_of_arrowShape`). No choice. -/
+theorem recogniser_rcShaped (hd : ∀ s, IsValue S s (d s)) {κ : Nat → Option (CaseSort S.Base)}
+    {a b : Nat} {B : CaseSort S.Base} (ha : κ a = some (.prod B B)) (hb : κ b = some .one) :
+    RcShaped κ (arrowPlacement a b) recogniser :=
+  rcShaped_of_arrowShape ha hb arrowShape_twoRayStar (recogniser_typed hd ha hb)
+    ⟨1, fun k hk => by rw [twoRayStar_isSome hk]; decide⟩ ⟨0, rfl⟩ fun hne h h' =>
+      absurd ((twoRayStar_rayRef h).1.trans (twoRayStar_rayRef h').1.symm) hne
+
+/-- **`D` is determinate** (support; ledger S0.sequent): its output `⋆` has no variable
+(`determinate_iff_outputs`). No choice. -/
+theorem recogniser_determinate (hd : ∀ s, IsValue S s (d s))
+    {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {B : CaseSort S.Base}
+    (ha : κ a = some (.prod B B)) (hb : κ b = some .one) :
+    Determinate (arrowLocation κ a b) (arrowPlacement a b) recogniser := by
+  refine (determinate_iff_outputs ha hb (recogniser_rcShaped hd ha hb)).mpr ?_
+  intro k p q π u _ hq x hx
+  rcases (twoRayStar_rayRef hq).2 with ⟨-, he⟩ | ⟨-, he⟩
+  · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+  · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
+    exact (InTWith.exists_of_hasVar (InTWith.unit : IsValue S .one unitTerm) hx).elim
+      fun _ h => h.elim
+
+/-- **The relation of `D`: the diagonal, to `⋆`** (support; ledger S0.sequent): `pair(w, w) ↦ ⋆`
+for the closed values `w` of `B`, and nothing else (`arrowRel_twoRayStar_inv`,
+`arrowRel_twoRayStar`, #555's `closedSorted_projArrowCtx`). No choice. -/
+theorem arrowRel_recogniser (hd : ∀ s, IsValue S s (d s)) (B : CaseSort S.Base)
+    (x z : Term signature) :
+    arrowQuotientRel (.prod B B) .one recogniser x z ↔
+      ∃ w, IsValue S B w ∧ x = pairTerm w w ∧ z = unitTerm := by
+  have hg := ground_of_isValue (InTWith.unit : IsValue S .one unitTerm)
+  constructor
+  · intro h
+    have hv := (ArrowQuotientUniversal.isValue_of_rel h).1
+    obtain ⟨σ, rfl, rfl⟩ := arrowRel_twoRayStar_inv h
+    rw [subst_pairTerm] at hv ⊢
+    exact ⟨_, (InTWith.prod_pairTerm_inv hv).1, rfl,
+      LocalisedStellar.subst_eq_self_of_ground hg σ⟩
+  · rintro ⟨w, hw, rfl, rfl⟩
+    have h := arrowRel_twoRayStar (κ := arrowQuotientTyping (.prod B B) .one) (a := 0) (b := 1)
+      (s := pairTerm X X) (t := unitTerm) rfl rfl (Γ := ArrowQuotientUniversal.projArrowCtx B B)
+      (.pair (.var ⟨rfl, ⟨d B, hd B⟩⟩) (.var ⟨rfl, ⟨d B, hd B⟩⟩)) .unit
+      (ArrowQuotientUniversal.closedSorted_projArrowCtx hw hw)
+    rw [subst_pairTerm, LocalisedStellar.subst_eq_self_of_ground hg] at h
+    exact h
+
+/-- **`D` is no member at a sort with two distinct values** (generated; ledger G1.comp, given S0.*
+and S1.syntax): a member is exhaustive (IC6 over any signature, `arrowSequent_iff_exhaustiveAt_at`),
+and `pair(w, w')` is related by `D` to nothing (`arrowRel_recogniser`, `pairTerm_inj`). -/
+theorem recogniser_not_member (hd : ∀ s, IsValue S s (d s)) {B : CaseSort S.Base}
+    {w w' : Term signature} (hw : IsValue S B w) (hw' : IsValue S B w') (hne : w ≠ w') :
+    ¬ arrowSequent (arrowQuotientTyping (.prod B B) .one) 0 1 recogniser := by
+  intro hm
+  obtain ⟨z, hz⟩ := (exhaustiveAt_iff_arrowRel arrowShape_twoRayStar).mp
+    ((arrowSequent_iff_exhaustiveAt_at hd rfl rfl (recogniser_rcShaped hd rfl rfl)).mp hm)
+    (pairTerm w w') (.pair hw hw')
+  obtain ⟨u, -, h, -⟩ := (arrowRel_recogniser hd B _ z).mp hz
+  obtain ⟨h₁, h₂⟩ := pairTerm_inj h
+  exact hne (h₁.trans h₂.symm)
+
+/-- **`recogniserSupplied`, proved** (generated; ledger G1.comp, given S0.* and S1.syntax): a
+per-star arrow (`recogniser_perStar`), R_c-shaped and determinate (`recogniser_rcShaped`,
+`recogniser_determinate`), with the diagonal for relation (`arrowRel_recogniser`), and no member,
+so no case-defined arrow, at a sort with two distinct values (`recogniser_not_member`). -/
+theorem recogniserSupplied_holds : recogniserSupplied := fun _ _ hd _ =>
+  ⟨recogniser_perStar hd rfl rfl, ⟨recogniser_rcShaped hd rfl rfl, recogniser_determinate hd rfl rfl⟩,
+    arrowRel_recogniser hd _, fun _ _ hw hw' hne =>
+      ⟨recogniser_not_member hd hw hw' hne, fun h => recogniser_not_member hd hw hw' hne h.2⟩⟩
+
+/-- **The class `⟨σ ∘ π₁, q ∘ π₂⟩` has the joint relation** (generated; ledger G1.comp, given S0.*,
+S1.syntax and S1.wire): where Result S holds, at every proof of the statements that its operations
+read, `pair(δ, x) ↦ pair(σ δ, q x)` (#559's `rel_pair`, `ArrowQuotientHom.rel_comp`, `rel_fst`,
+`rel_snd`). Its representatives are TS's joint splits, up to `≃_c`. -/
+theorem jointSplit_rel (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (hs : arrowQuotientSeparationAt S) (hπ : ProjectionsAt S) (hpc : PairingClassesAt S)
+    (hpk : PairingClosureAt S) (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) {Δ X B : CaseSort S.Base} (σ : ArrowQuotientHom Δ B)
+    (q : ArrowQuotientHom X B) (y z : Term signature) :
+    ArrowQuotientHom.rel hs (ArrowQuotientUniversal.pair hpc hpk
+        (ArrowQuotientHom.comp hex hA hc (ArrowQuotientUniversal.fst hπ Δ X) σ)
+        (ArrowQuotientHom.comp hex hA hc (ArrowQuotientUniversal.snd hπ Δ X) q)) y z ↔
+      JointRel hs σ q y z := by
+  rw [ArrowQuotientDistributive.rel_pair O K hd hs hpc hpk]
+  constructor
+  · rintro ⟨e₁, e₂, rfl, h₁, h₂⟩
+    obtain ⟨m, hm, hmσ⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc _ _ y e₁).mp h₁
+    obtain ⟨b, c, hy, -, -, hmb⟩ := (rel_fst hd hs hπ _ _ y m).mp hm
+    obtain ⟨m', hm', hm'q⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc _ _ y e₂).mp h₂
+    obtain ⟨b', c', hy', -, -, hmc⟩ := (rel_snd hd hs hπ _ _ y m').mp hm'
+    obtain ⟨-, hcc⟩ := pairTerm_inj (hy.symm.trans hy')
+    refine ⟨b, c, e₁, e₂, hy, rfl, ?_, ?_⟩
+    · rw [← hmb]
+      exact hmσ
+    · rw [hcc, ← hmc]
+      exact hm'q
+  · rintro ⟨δ, x, w, w', rfl, rfl, hσ, hq⟩
+    have hδ := (rel_isValue_class hs σ hσ).1
+    have hx := (rel_isValue_class hs q hq).1
+    exact ⟨w, w', rfl, (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+        ⟨δ, (rel_fst hd hs hπ _ _ _ _).mpr ⟨δ, x, rfl, hδ, hx, rfl⟩, hσ⟩,
+      (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+        ⟨x, (rel_snd hd hs hπ _ _ _ _).mpr ⟨δ, x, rfl, hδ, hx, rfl⟩, hq⟩⟩
+
+/-- **`pieces`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU):
+the joint relation on the classes (`jointSplit_rel`); for a representative `J` with it, read at the
+typing `[Δ × X, B × B, 1]`, `J` is a per-star arrow with a star (`perStarArrow_of_rcShaped`,
+`exists_occurs_of_rcShaped`) and so is `D` (`recogniser_perStar`); the base's per-star composition
+(`composite_perStarArrows_at`) gives the existence with `HMGU`, every execution a per-star arrow
+with the relational composite, the diagonal through `D` (`arrowRel_recogniser`), and the
+occurrences one to one the solvable pairs. -/
+theorem pieces_holds : pieces := by
+  intro S O K d hd hs Δ X B σ q
+  refine ⟨fun hπ hpc hpk hex hA hc y z => jointSplit_rel O K hd hs hπ hpc hpk hex hA hc σ q y z,
+    fun J hJ => ?_⟩
+  let κ : Nat → Option (CaseSort S.Base) := fun n => [.prod Δ X, .prod B B, .one][n]?
+  have h0 : κ 0 = some (.prod Δ X) := rfl
+  have h1 : κ 1 = some (.prod B B) := rfl
+  have h2 : κ 2 = some .one := rfl
+  have hfs := ((arrowQuotientCaseArrow_typing_iff h0 h1).mpr J.2).1.toRcShaped
+  obtain ⟨hexist, hall⟩ := composite_perStarArrows_at O K hd h0 h1 h2
+    (perStarArrow_of_rcShaped h0 hfs) (exists_occurs_of_rcShaped hfs)
+    (recogniser_perStar hd h1 h2) ⟨0, rfl⟩
+  refine ⟨fun hMGU => ?_, fun E hE => ?_⟩
+  · obtain ⟨E, hE⟩ := hexist hMGU _ _ compositeRelocations_root
+    exact ⟨E, _, _, compositeRelocations_root, hE⟩
+  · obtain ⟨hEp, hrel, pairOf, hinj, hsolv, -⟩ := hall E hE
+    refine ⟨⟨hEp.support, by rw [← arrowQuotientLocation_typing h0 h2]; exact hEp.typed,
+      hEp.shape⟩, fun y z => ?_, pairOf, hinj, hsolv⟩
+    have hyz := hrel y z
+    rw [arrowQuotientLocation_typing h0 h2, arrowQuotientLocation_typing h0 h1,
+      arrowQuotientLocation_typing h1 h2] at hyz
+    refine hyz.trans ⟨fun ⟨m, hJm, hDm⟩ => ?_, fun ⟨δ, x, w, hy, hσ, hq, hz⟩ => ?_⟩
+    · obtain ⟨δ, x, w, w', hy, hm, hσ, hq⟩ := (hJ y m).mp hJm
+      obtain ⟨u, -, h, hz⟩ := (arrowRel_recogniser hd B m z).mp hDm
+      obtain ⟨h₁, h₂⟩ := pairTerm_inj (hm.symm.trans h)
+      exact ⟨δ, x, w, hy, hσ, by rw [h₁, ← h₂]; exact hq, hz⟩
+    · exact ⟨pairTerm w w, (hJ y _).mpr ⟨δ, x, w, w, hy, rfl, hσ, hq⟩,
+        (arrowRel_recogniser hd B _ z).mpr ⟨w, (rel_isValue_class hs σ hσ).2, rfl, hz⟩⟩
+
+end Pieces
+
 end FibreComprehension
 
 end TranscendentalSyntax.MLL.CaseTyped
