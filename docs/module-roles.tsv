@@ -608,6 +608,9 @@ Experiments.CaseTyped.CaseArrowContextCalibration	X
 Experiments.CaseTyped.CaseDefinedContexts	X
 Experiments.CaseTyped.CaseDefinedContextProofs	X
 Experiments.CaseTyped.CaseDefinedContextCalibration	X
+Experiments.CaseTyped.CentralBundles	X
+Experiments.CaseTyped.CentralBundleProofs	X
+Experiments.CaseTyped.CentralBundleCalibration	X
 Experiments.CaseTyped.ConstantSplitCensus	X
 Experiments.CaseTyped.ConstantSplitCensusProofs	X
 Experiments.CaseTyped.ConstantSplitCensusCalibration	X
