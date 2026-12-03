@@ -6526,7 +6526,7 @@ CaseTyped.ContextualSufficiency.entriesKernel	Experiments.CaseTyped.ContextualSu
 CaseTyped.ContextualSufficiency.entryCensus	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.entryCensusAt	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiency.epsilonEntriesKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
-CaseTyped.ContextualSufficiency.finConstant	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	target
+CaseTyped.ContextualSufficiency.finConstant	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.fragmentCharacterised	Experiments.CaseTyped.ContextualSufficiency	base	generated	G0.exhaustive	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.functionOf	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
 CaseTyped.ContextualSufficiency.functionSeparator	Experiments.CaseTyped.ContextualSufficiency	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	target
@@ -6541,10 +6541,10 @@ CaseTyped.ContextualSufficiency.multiplicityKernel	Experiments.CaseTyped.Context
 CaseTyped.ContextualSufficiency.observationCensus	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.observationCensusAt	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiency.oneStar	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
-CaseTyped.ContextualSufficiency.orthogonalOneKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
+CaseTyped.ContextualSufficiency.orthogonalOneKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.outputEntry	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiency.poleConstant	Experiments.CaseTyped.ContextualSufficiency	base	generated	G0.roles	S0.*	6177802951	proved
-CaseTyped.ContextualSufficiency.rootsKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
+CaseTyped.ContextualSufficiency.rootsKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.sharing	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
 CaseTyped.ContextualSufficiency.sharingSeparator	Experiments.CaseTyped.ContextualSufficiency	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	target
 CaseTyped.ContextualSufficiency.starCount	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
@@ -6581,7 +6581,10 @@ CaseTyped.ContextualSufficiency.rayRef_union_point	Experiments.CaseTyped.Context
 CaseTyped.ContextualSufficiency.supportBelow_union	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.testClassAdmissible_holds	Experiments.CaseTyped.ContextualSufficiencyProofs	base	generated	G0.roles	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.countSeparator_holds	Experiments.CaseTyped.ContextualSufficiencyCalibration	base	calibration	G1.eqc	S0.*	6177802951	proved
+CaseTyped.ContextualSufficiency.finConstant_holds	Experiments.CaseTyped.ContextualSufficiencyKernels	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.observationCensus_holds	Experiments.CaseTyped.ContextualSufficiencyKernels	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
+CaseTyped.ContextualSufficiency.orthogonalOneKernel_holds	Experiments.CaseTyped.ContextualSufficiencyKernels	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
+CaseTyped.ContextualSufficiency.rootsKernel_holds	Experiments.CaseTyped.ContextualSufficiencyKernels	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyKernels.eq_of_outputEntry_eq	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.exists_matched	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.exists_unmatched	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved

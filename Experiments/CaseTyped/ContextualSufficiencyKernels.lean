@@ -11,7 +11,8 @@ reconstruction in the main library. This module proves statements of
 two-ray stars, over B18's sequent tests with a closed input point and the co-point `∅` or `ε`. Each
 proof has the name that the statement's docstring gives, in the namespace `ContextualSufficiency`;
 every other declaration is in the namespace `ContextualSufficiencyKernels`. No statement or
-definition of any module is changed. **Status: `observationCensus` is proved, as stated.**
+definition of any module is changed. **Status: `observationCensus`, `orthogonalOneKernel`,
+`rootsKernel` and `finConstant` are proved, as stated, and none was found false.**
 
 **What it proves.**
 - *Closed matching and renamings* (`unifiable_rename_iff`, `unifiable_rename`): a guard and its
@@ -32,6 +33,11 @@ definition of any module is changed. **Status: `observationCensus` is proved, as
   sets of entries holds exactly at one star. Every ray is coloured, so `Roots` is the empty star
   (#561's `roots_eq_empty`): `⊥R` in both readings holds exactly at one star against `ε`, where the
   one entry is `[]`, and never against `∅`, where an entry is the output `[−o(f c)]`.
+- *The kernels of `⊥1`, `⊥R` and `⊥fin`* (`orthogonalOneKernel_holds`, `rootsKernel_holds`,
+  `finConstant_holds`): read off the census of the observations at one test. Two arrows agree in
+  `⊥1`, in both readings, exactly when both or neither have one star; in `⊥R`, in both readings,
+  always against `∅`, and against `ε` exactly when both or neither have one star; and every arrow
+  is `⊥fin`-orthogonal to every test.
 
 **Where `HMGU` enters.** Only where an entry is read, through #564's `entryCensus_holds`.
 
@@ -67,13 +73,15 @@ identity types; nothing at N.
 
 **Choice.** The class carrier depends on `Classical.choice`, through the library's correctness
 (`SourceDiagram.correct2022`), and so do the entries. As the axiom probe reports, it is in
-`observationCensus_holds`, through the carrier, and in `exists_matched`, `exists_unmatched`,
+`observationCensus_holds`, through the carrier, and so in `orthogonalOneKernel_holds`,
+`rootsKernel_holds` and `finConstant_holds`; and in `exists_matched`, `exists_unmatched`,
 `matched_of_length_one`, `exists_value_of_mem`, `not_unifiable_of_ne`, `exists_unmatchedValue` and
 `subst_output_eq`, through #564's `caseConditions_of_inFragment`. The terms and the entries up to
 renaming rest on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
-`observationCensus_holds` (G1.eqc, given S0.* and L.hMGU). Support, proved: the terms and the
+`observationCensus_holds`, `orthogonalOneKernel_holds` and `rootsKernel_holds` (G1.eqc, given S0.*
+and L.hMGU), and `finConstant_holds` (G1.eqc, given S0.*). Support, proved: the terms and the
 entries up to renaming, and the census read at a test (S0.exec). The private helpers have no rows.
 
 **Imports.** `CaseTyped.ContextualSufficiencyProofs`, for #564's census and the statements; through
@@ -392,6 +400,51 @@ theorem observationCensus_holds : observationCensus := by
     obtain ⟨d, hd⟩ := hone.mpr h1
     exact ⟨_, supportBelow_union, d, hd, by rw [hroots]; exact (hεone he h1 hMGU _).mp ⟨d, rfl⟩⟩
   exact ⟨hone, hfin, fun hMGU => ⟨hOne hMGU, hRoots hMGU, hRootsC hMGU⟩⟩
+
+/-! ## The kernels of `⊥1`, `⊥R` and `⊥fin` -/
+
+/-- **`⊥1`, in both readings: one test decides, by `oneStar`, proved** (generated; ledger G1.eqc,
+given S0.* and L.hMGU; the statement `orthogonalOneKernel`): at the test, each arrow is
+`⊥1`-orthogonal, counting classes and on sets of entries, exactly when it has one star
+(`observationCensus_holds`), so two agree exactly when both or neither have one star. Choice:
+through `observationCensus_holds`. -/
+theorem orthogonalOneKernel_holds : orthogonalOneKernel := by
+  rintro A B Asel hA l l' hf hf' X ⟨c, e, hc, rfl⟩
+  have hO := observationCensus_holds A B l hf c hc e Asel hA
+  have hO' := observationCensus_holds A B l' hf' c hc e Asel hA
+  refine ⟨?_, fun hMGU => ?_⟩
+  · unfold AgreeOneClasses oneStar
+    rw [hO.1, hO'.1, decide_eq_decide]
+  · unfold AgreeOne oneStar
+    rw [(hO.2.2 hMGU).1, (hO'.2.2 hMGU).1, decide_eq_decide]
+
+/-- **`⊥R`, in both readings: always at `∅`, by `oneStar` at `ε`, proved** (generated; ledger
+G1.eqc, given S0.* and L.hMGU; the statement `rootsKernel`): at the test, each arrow is
+`⊥R`-orthogonal, on sets of entries and counting classes, exactly when the co-point is `ε` and the
+arrow has one star (`observationCensus_holds`); so against `∅` no arrow is, and all agree, and
+against `ε` two agree exactly when both or neither have one star. Choice: through
+`observationCensus_holds`. -/
+theorem rootsKernel_holds : rootsKernel := by
+  intro A B Asel hA l l' hf hf' c hc e hMGU
+  have hO := (observationCensus_holds A B l hf c hc e Asel hA).2.2 hMGU
+  have hO' := (observationCensus_holds A B l' hf' c hc e Asel hA).2.2 hMGU
+  have key : ∀ a b : Prop, ((e = true ∧ a ↔ e = true ∧ b) ↔ (e = true → (a ↔ b))) := by
+    intro a b
+    cases e
+    · exact ⟨fun _ h => absurd h Bool.false_ne_true,
+        fun _ => ⟨fun h => absurd h.1 Bool.false_ne_true, fun h => absurd h.1 Bool.false_ne_true⟩⟩
+    · exact ⟨fun h _ => ⟨fun ha => (h.mp ⟨rfl, ha⟩).2, fun hb => (h.mpr ⟨rfl, hb⟩).2⟩,
+        fun h => ⟨fun ha => ⟨rfl, (h rfl).mp ha.2⟩, fun hb => ⟨rfl, (h rfl).mpr hb.2⟩⟩⟩
+  unfold AgreeRoots AgreeRootsClasses oneStar
+  rw [hO.2.1, hO'.2.1, hO.2.2, hO'.2.2, decide_eq_decide]
+  exact ⟨key _ _, key _ _⟩
+
+/-- **`⊥fin` holds at every test, proved** (generated; ledger G1.eqc, given S0.*; the statement
+`finConstant`): the classes are listed by the stars (`observationCensus_holds`). Choice: through
+`observationCensus_holds`. -/
+theorem finConstant_holds : finConstant := by
+  rintro A B Asel hA l hf X ⟨c, e, hc, rfl⟩
+  exact (observationCensus_holds A B l hf c hc e Asel hA).2.1
 
 end ContextualSufficiency
 
