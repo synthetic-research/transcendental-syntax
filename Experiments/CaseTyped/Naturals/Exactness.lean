@@ -31,7 +31,8 @@ notes (reports/IF-final-report.md, reports/VIF-final-report.md).
   through IC7's two implications. That SC's set `{closed (p, q) : p ≠ q} ∪ {pair(x, y)}` puts the
   diagonal in its biorthogonal is the fixture `Fixtures.fixtureDiagonalInClosure`, which stays
   stated.
-- *The other targets of item 2*: `exactNaturalSorts` and `exactListsOverTwo` stay stated; nor IC4's
+- *The other targets of item 2*: `exactNaturalSorts` and `exactListsOverTwo` are not proved here
+  (`CaseTyped.Naturals.ExactSorts` proves them, P3's fifth proof wave); nor IC4's
   escape criterion for `pair(sⁱx, sʲx)`.
 - *Anything at a term of `N × N` that repeats no variable*: there the pointwise criterion holds
   (`CaseTyped.Naturals.ClosedPointsCalibration`, at a closed pair).

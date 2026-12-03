@@ -184,9 +184,19 @@ on the cells of a presentation; PM as the relations of the functional members, o
 `CaseTyped.Naturals.CategoryTargets`: IK's K1, as `LocalisedStellar.CategoryData` under `HMGU`
 (`natArrowCategory`), the immateriality of its typing (`natArrowTypingImmaterial`) and K2's
 comparison with PM on it (`natArrowCategoryComparison`); the three are proved in
-`CaseTyped.Naturals.Category`. So a category at N is now bundled, with its comparison with PM on
-objects, homs, identities and composition; no embedding of `M_c^gen`, no functor to or from it and
-no category of PM is constructed.
+`CaseTyped.Naturals.Category`. So a category at N is bundled, with its comparison with PM on
+objects, homs, identities and composition; that wave constructed no category of PM. In P3's fifth
+proof wave (the review of #531, 6165264900, items 6 and 8): PM as its own homs, stated apart in
+`CaseTyped.Naturals.PMCategoryTargets` and proved in `CaseTyped.Naturals.PMCategory`, the
+identity, the closure of PM under relational composition with no `HMGU`, by composing
+presentations (`CaseTyped.Naturals.PMUnification`), and through actual cuts under `HMGU`, the
+laws, the category of PM with no hypothesis, and #531's comparison as a fully faithful functor to
+it that is the identity on objects, full onto PM and not full into sets; the absence of an
+initial object, `noInitialObject`, in `CaseTyped.Naturals.NoInitialObject`, as the instance at N
+of the base's form over any sort signature (`CaseTyped.ConstantArrowsAt`), apart from the initial
+algebra (`parityNoMember`); and the exact sorts, `exactNaturalSorts` and `exactListsOverTwo`, in
+`CaseTyped.Naturals.ExactSorts`, by the base's exactness theorem, its condition (iii) checked sort
+by sort. No embedding of `M_c^gen` and no functor to or from it is constructed.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -607,7 +617,8 @@ def compositionAssocNat : Prop := compositionAssocAt natSignature
 
 /-! ## Item 2: exactness at N, N + N, 1 + N, 2 × N and lists over 2, and its failure at N × N -/
 
-/-- **Theorem 2's formula holds at N, N + N, 1 + N, 2 × N and every finite type** (target; ledger
+/-- **Theorem 2's formula holds at N, N + N, 1 + N, 2 × N and every finite type** (target, proved
+in `CaseTyped.Naturals.ExactSorts`: `exactNaturalSorts_holds`; ledger
 G3.exact; IF report §1.3, l. 191: "Exact: N, N + N, 1 + N, 2 × N, L2, and every finite sort"; IF
 report ll. 157–166, Theorem 2_N; VIF report ll. 13–16 and l. 86; IF record 7238256438 §2): at
 every site, for every set of points, finite or infinite, `X^⊥⊥` is given by instance sets. By the
@@ -621,7 +632,8 @@ def exactNaturalSorts : Prop :=
       theorem2Formula natSignature (.prod sortTwo sortNat) o ∧
       ∀ τ : CaseSort natSignature.Base, FiniteSort natSignature τ → theorem2Formula natSignature τ o
 
-/-- **Theorem 2's formula holds at lists over 2** (target; ledger G3.exact; IF report l. 191 and
+/-- **Theorem 2's formula holds at lists over 2** (target, proved in
+`CaseTyped.Naturals.ExactSorts`: `exactListsOverTwo_holds`; ledger G3.exact; IF report l. 191 and
 §1.7, l. 330: "It is exact: each term has one L2-position, and only variables of sort 2 are
 shared"; VIF report l. 86 and l. 238). -/
 def exactListsOverTwo : Prop := ∀ o : StableSite, theorem2Formula listTwoSignature sortList o
@@ -1083,7 +1095,8 @@ def IsInitialType (I : CaseSort natSignature.Base) : Prop :=
     κ i = some I → κ b = some B →
       ∃ f, CaseArrow κ i b f ∧ ∀ g, CaseArrow κ i b g → EquivC (arrowLocation κ i b) g f
 
-/-- **`M_c^N` has no initial object** (target; ledger G3.noinit, its first result, the initial
+/-- **`M_c^N` has no initial object** (target, proved in `CaseTyped.Naturals.NoInitialObject`:
+`noInitialObject_holds`; ledger G3.noinit, its first result, the initial
 *object*, IK's K3; IK report l. 90: "Obstruction: there is no initial object"; l. 335: "Every type
 has a closed value, and const a ≄_c const b : I → 2"; VIK report l. 185; the synthesis's §4,
 7240184179 l. 74, "the absence of an initial object"). Not the initial algebra: that `[z, s] : 1 +
@@ -1370,7 +1383,8 @@ def pmExponentials : Prop :=
 /-! ## The fixtures: the sources' computed cases at N, and L′ as a calibration only
 
 Each fixture is a `Prop` that restates a verdict of the sources' computations or hand cases; its
-constellations are calibration data (ledger kind calibration). None is proved. -/
+constellations are calibration data (ledger kind calibration). None is proved in this module:
+`fixtureNotPM` is proved in `CaseTyped.Naturals.PMCalibration`, and the others stay stated. -/
 
 namespace Fixtures
 
