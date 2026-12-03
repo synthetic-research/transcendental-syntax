@@ -11,7 +11,9 @@ statement-first specification `CaseTyped.ConstraintCompiler`, H8-15a's uniform c
 record 7342327667, ll. 7–13) with H8-15c's restriction and substitution (l. 31), each by its
 `_holds` theorem, in the specification's order. No Gate 0 definition, base target, existing module
 or checker changes, and no proof uses `HMGU`. The fixtures are proved in
-`CaseTyped.ConstraintCompilerCalibration`. The proof of #530's twenty-first statement,
+`CaseTyped.ConstraintCompilerCalibration`. Two theorems on typed record maps, the identity law and
+the closure of `RecordShape.ReadsFrom` under composition, stand beside the composition of pullbacks
+(the review of #530, item 6). The proof of #530's twenty-first statement,
 `constraintCompiler_composition_holds`, is `CaseTyped.ConstraintCompilerCategoryProofs`'s since the
 review of #530 (review 6164795280, item 8), with its statement; neither this module nor the
 specification imports `CaseTyped.ArrowCategory` any more.
@@ -68,7 +70,21 @@ specification imports `CaseTyped.ArrowCategory` any more.
     the constraint holds of the record read through the map (`pullTuple_eq_some_map_iff`,
     `LocalConstraint.pull_holds_iff`), a map of records keeps allowed values
     (`RecordShape.ReadsFrom.allowed`), and pullbacks compose (`readThrough_composeSources`,
-    `pullScope_composeSources`, `pullTuple_composeSources`).
+    `pullScope_composeSources`, `pullTuple_composeSources`). *Typed record maps* (the review of
+    #530, item 6; `constraintCompiler_recordMaps_identity`,
+    `constraintCompiler_recordMaps_comp`): the identity map `FieldSource.coord` is a map of
+    records (`RecordShape.readsFrom_identity`), a unit of the composition of maps
+    (`constraintCompiler_composeSources_identity`) and of reading
+    (`constraintCompiler_readThrough_identity`); pulling back along it keeps the rows of the
+    scope's length (`LocalConstraint.pull_identity`, through
+    `constraintCompiler_pullScope_identity` and `constraintCompiler_pullTuple_identity`), so it
+    changes no constraint whose rows have that length (`LocalConstraint.pull_identity_of_lengths`),
+    and on any constraint it keeps the records (`LocalConstraint.pull_identity_holds_iff`), the
+    aliased form (`LocalConstraint.alias_pull_identity`) and the compiled family
+    (`RecordShape.compile_map_pull_identity`), and is a strict unit on pullbacks
+    (`LocalConstraint.pull_pull_identity`, `LocalConstraint.pull_identity_pull`); and maps of
+    records compose (`RecordShape.ReadsFrom.comp`), associatively
+    (`constraintCompiler_composeSources_assoc`).
 11. *Encoding independence, two cases* (`constraintCompiler_sameAdmitted_holds`,
     `constraintCompiler_permuteValues_holds`, through `LocalConstraint.permuteValues_holds_iff`).
 
@@ -96,6 +112,11 @@ specification imports `CaseTyped.ArrowCategory` any more.
   correspond, and the behaviours up to `≃_c`.
 - Anything about arrows: `constraintCompiler_composition_holds` and the restricted category are
   `CaseTyped.ConstraintCompilerCategoryProofs`'s.
+- A structure, or a category, of typed record maps: the identity law and the closure under
+  composition are stated on `RecordShape.ReadsFrom`, to package them later.
+- That pulling back along the identity map changes no constraint: it drops the rows of a length
+  other than the scope's, `⟨[0], [[0, 0]]⟩` becoming `⟨[0], []⟩`. What holds is stated in
+  `constraintCompiler_recordMaps_identity`.
 - Anything about dependent or higher types, central extensions or 2-groupoids, H8-15b's law
   families, or H8-15c's variable endpoints.
 
@@ -126,7 +147,8 @@ reserve coverage, exact admission, the size, aliasing, the empty scope, both res
 admitted values under substitution and its composition, and the permutation of a field's values.
 
 **Ledger** (plan §4). Scope: base. Generated here: the twenty `_holds` theorems, each with its
-statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
+statement's row, which is now proved (G1.rel, given S0.* and L.encoding), and the two theorems on
+typed record maps (G1.rel, given S0.* and L.encoding; proved). Support, proved: the
 lemmas on leaves, records, cylinders and the compiled family (S0.pres), on sizes and sorts
 (S0.sorts), on scopes, tuples, aliasing, pullbacks and permutations (L.encoding), and
 `guardedBehaviour_classification_one` (G1.rel). Supplied here: nothing.
@@ -1823,6 +1845,294 @@ theorem constraintCompiler_substitution_comp_holds : constraintCompiler_substitu
       LocalConstraint.mk (pullScope (composeSources ρ ρ') c.scope)
         (c.allowed.filterMap (pullTuple (composeSources ρ ρ') c.scope))
     rw [pullScope_composeSources, List.filterMap_filterMap, h]⟩
+
+/-! ### Typed record maps: the identity and composition (the review of #530, item 6)
+
+A map of records from `S` to `T` is a `ρ` with `T.ReadsFrom S ρ`: every coordinate of `T` reads a
+coordinate of `S` or holds a constant. The identity map is `FieldSource.coord`, where every
+coordinate reads itself, and two maps compose by `composeSources`. This section adds what the
+review asks for "to package typed record maps later": the identity laws, and the closure of
+`RecordShape.ReadsFrom` under composition. No structure of record maps is defined here.
+
+*Pulling back along the identity changes no constraint whose rows have the scope's length.* On any
+constraint it drops exactly the rows of another length, which hold of no record: the pulled-back
+constraint holds of the same records, has the same aliased form, and compiles to the same family,
+*as lists*. And the identity is a strict unit on the pulled-back constraints. -/
+
+/-- **Reading through the identity map changes no record** (support; ledger L.encoding; the review
+of #530, item 6, "identity law"): an equality of functions, by definition. -/
+theorem constraintCompiler_readThrough_identity (a : Nat → Nat) :
+    readThrough FieldSource.coord a = a :=
+  rfl
+
+/-- **The identity map is a unit of the composition of maps, on both sides** (support; ledger
+L.encoding; the review of #530, item 6, "identity law"): equalities of functions. -/
+theorem constraintCompiler_composeSources_identity (ρ : Nat → FieldSource) :
+    composeSources FieldSource.coord ρ = ρ ∧ composeSources ρ FieldSource.coord = ρ :=
+  ⟨rfl, funext fun j => by
+    cases h : ρ j with
+    | coord i => exact composeSources_coord h
+    | const k => exact composeSources_const h⟩
+
+/-- **The composition of maps is associative** (support; ledger L.encoding): an equality of
+functions, by cases on what each map gives. -/
+theorem constraintCompiler_composeSources_assoc (ρ ρ' ρ'' : Nat → FieldSource) :
+    composeSources (composeSources ρ ρ') ρ'' = composeSources ρ (composeSources ρ' ρ'') :=
+  funext fun j => by
+    cases h : ρ j with
+    | coord i =>
+        rw [composeSources_coord (ρ' := composeSources ρ' ρ'') h]
+        cases h' : ρ' i with
+        | coord i' =>
+            rw [composeSources_coord h', composeSources_coord ((composeSources_coord h).trans h')]
+        | const k =>
+            rw [composeSources_const h', composeSources_const ((composeSources_coord h).trans h')]
+    | const k =>
+        rw [composeSources_const h, composeSources_const (composeSources_const h)]
+
+/-- **Pulling a scope back along the identity map changes nothing** (support; ledger
+L.encoding): an equality of lists. -/
+theorem constraintCompiler_pullScope_identity : ∀ J : List Nat,
+    pullScope FieldSource.coord J = J
+  | [] => rfl
+  | j :: J => by
+      rw [pullScope_cons_coord (ρ := FieldSource.coord) J rfl,
+        constraintCompiler_pullScope_identity J]
+
+/-- **Pulling a tuple back along the identity map keeps it iff it has the scope's length**
+(support; ledger L.encoding): a tuple with one value for each slot is pulled back to itself, and
+a tuple of another length to nothing. -/
+theorem constraintCompiler_pullTuple_identity : ∀ J t : List Nat,
+    pullTuple FieldSource.coord J t = if t.length = J.length then some t else none
+  | [], [] => rfl
+  | [], _ :: _ => (ite_eq_right (Nat.succ_ne_zero _)).symm
+  | _ :: _, [] => (ite_eq_right (Nat.succ_ne_zero _).symm).symm
+  | j :: J, x :: t => by
+      rw [pullTuple_cons_coord (ρ := FieldSource.coord) J x t rfl,
+        constraintCompiler_pullTuple_identity J t]
+      show (if t.length = J.length then some t else none).map (x :: ·) =
+        if t.length + 1 = J.length + 1 then some (x :: t) else none
+      by_cases h : t.length = J.length
+      · rw [ite_eq_left h, ite_eq_left (congrArg Nat.succ h)]
+        rfl
+      · rw [ite_eq_right h, ite_eq_right fun h' => h (Nat.succ.inj h')]
+        rfl
+
+/-- A `filter` by a decided property keeps a head that has it. -/
+private theorem filter_decide_cons_of_pos {α : Type} (p : α → Prop) [DecidablePred p] {a : α}
+    (l : List α) (h : p a) :
+    (a :: l).filter (fun x => decide (p x)) = a :: l.filter fun x => decide (p x) :=
+  List.filter_cons_of_pos (p := fun x => decide (p x)) (decide_eq_true h)
+
+/-- A `filter` by a decided property drops a head that does not have it. -/
+private theorem filter_decide_cons_of_neg {α : Type} (p : α → Prop) [DecidablePred p] {a : α}
+    (l : List α) (h : ¬ p a) :
+    (a :: l).filter (fun x => decide (p x)) = l.filter fun x => decide (p x) :=
+  List.filter_cons_of_neg (p := fun x => decide (p x)) (by
+    rw [decide_eq_false h]
+    exact Bool.false_ne_true)
+
+/-- Pulling the rows of a relation back along the identity map keeps those of the scope's
+length. -/
+private theorem filterMap_pullTuple_identity (J : List Nat) : ∀ L : List (List Nat),
+    L.filterMap (pullTuple FieldSource.coord J) =
+      L.filter fun t => decide (t.length = J.length)
+  | [] => rfl
+  | t :: L => by
+      have ih := filterMap_pullTuple_identity J L
+      by_cases h : t.length = J.length
+      · rw [List.filterMap_cons_some (b := t)
+            ((constraintCompiler_pullTuple_identity J t).trans (ite_eq_left h)),
+          filter_decide_cons_of_pos (fun t : List Nat => t.length = J.length) L h, ih]
+      · rw [List.filterMap_cons_none
+            ((constraintCompiler_pullTuple_identity J t).trans (ite_eq_right h)),
+          filter_decide_cons_of_neg (fun t : List Nat => t.length = J.length) L h, ih]
+
+/-- **A constraint pulled back along the identity map** (support; ledger L.encoding; the review
+of #530, item 6, "identity law"): the same scope, and the rows of the scope's length, *an equality
+of constraints*. A row of another length is dropped; it held of no record. -/
+theorem LocalConstraint.pull_identity (c : LocalConstraint) :
+    c.pull FieldSource.coord =
+      ⟨c.scope, c.allowed.filter fun t => decide (t.length = c.scope.length)⟩ := by
+  show LocalConstraint.mk (pullScope FieldSource.coord c.scope)
+      (c.allowed.filterMap (pullTuple FieldSource.coord c.scope)) = _
+  rw [constraintCompiler_pullScope_identity, filterMap_pullTuple_identity]
+
+/-- **Pulling back along the identity map changes no constraint whose rows have the scope's
+length** (support; ledger L.encoding; the review of #530, item 6, "identity law"): *an equality of
+constraints*, scope and list. -/
+theorem LocalConstraint.pull_identity_of_lengths {c : LocalConstraint}
+    (h : ∀ t ∈ c.allowed, t.length = c.scope.length) : c.pull FieldSource.coord = c := by
+  rw [c.pull_identity, List.filter_eq_self.mpr fun t ht => decide_eq_true (h t ht)]
+
+/-- **A constraint pulled back along the identity map holds of the same records** (support;
+ledger L.encoding), whatever its rows: `LocalConstraint.pull_holds_iff`, reading through the
+identity being the identity. -/
+theorem LocalConstraint.pull_identity_holds_iff (c : LocalConstraint) (a : Nat → Nat) :
+    (c.pull FieldSource.coord).Holds a ↔ c.Holds a :=
+  c.pull_holds_iff FieldSource.coord a
+
+/-- **The identity map is a right unit on pulled-back constraints** (support; ledger L.encoding;
+the review of #530, item 6, "identity law"): pulling a pulled-back constraint back along the
+identity changes nothing, *an equality of constraints*, since its rows have its scope's length. By
+`constraintCompiler_substitution_comp` and the unit law of the composition of maps. -/
+theorem LocalConstraint.pull_pull_identity (ρ : Nat → FieldSource) (c : LocalConstraint) :
+    (c.pull ρ).pull FieldSource.coord = c.pull ρ := by
+  rw [(constraintCompiler_substitution_comp_holds ρ FieldSource.coord).2 c,
+    (constraintCompiler_composeSources_identity ρ).2]
+
+/-- **The identity map is a left unit on pullbacks** (support; ledger L.encoding; the review of
+#530, item 6, "identity law"): pulling back along the identity and then along a map is pulling
+back along the map, *an equality of constraints*, whatever the constraint's rows. By
+`constraintCompiler_substitution_comp`. -/
+theorem LocalConstraint.pull_identity_pull (ρ : Nat → FieldSource) (c : LocalConstraint) :
+    (c.pull FieldSource.coord).pull ρ = c.pull ρ :=
+  (constraintCompiler_substitution_comp_holds FieldSource.coord ρ).2 c
+
+/-- Among the rows of the scope's length, the consistent rows are the consistent rows: a
+consistent row has one value for each slot. -/
+private theorem filter_consistent_filter_length (J : List Nat) : ∀ L : List (List Nat),
+    ((L.filter fun t => decide (t.length = J.length)).filter fun t =>
+        decide (J.map (slotValue J t) = t.map some)) =
+      L.filter fun t => decide (J.map (slotValue J t) = t.map some)
+  | [] => rfl
+  | t :: L => by
+      have ih := filter_consistent_filter_length J L
+      by_cases hp : J.map (slotValue J t) = t.map some
+      · have hlen : t.length = J.length := by
+          have h := congrArg List.length hp
+          rw [List.length_map, List.length_map] at h
+          exact h.symm
+        rw [filter_decide_cons_of_pos (fun t : List Nat => t.length = J.length) L hlen,
+          filter_decide_cons_of_pos (fun t : List Nat => J.map (slotValue J t) = t.map some) _ hp,
+          filter_decide_cons_of_pos (fun t : List Nat => J.map (slotValue J t) = t.map some) L hp,
+          ih]
+      · rw [filter_decide_cons_of_neg (fun t : List Nat => J.map (slotValue J t) = t.map some) L
+          hp]
+        by_cases hlen : t.length = J.length
+        · rw [filter_decide_cons_of_pos (fun t : List Nat => t.length = J.length) L hlen,
+            filter_decide_cons_of_neg (fun t : List Nat => J.map (slotValue J t) = t.map some) _
+              hp, ih]
+        · rw [filter_decide_cons_of_neg (fun t : List Nat => t.length = J.length) L hlen, ih]
+
+/-- **A constraint pulled back along the identity map has the same aliased form** (support;
+ledger L.encoding; H8-15a, l. 13), *an equality of constraints*, whatever its rows: aliasing keeps
+the consistent rows, which have the scope's length, so the rows that the identity drops were
+dropped by aliasing already. -/
+theorem LocalConstraint.alias_pull_identity (c : LocalConstraint) :
+    (c.pull FieldSource.coord).alias = c.alias := by
+  rw [c.pull_identity]
+  show LocalConstraint.mk (distinctCoordinates c.scope)
+      (((c.allowed.filter fun t => decide (t.length = c.scope.length)).filter fun t =>
+        decide (c.scope.map (slotValue c.scope t) = t.map some)).map fun t =>
+          (distinctCoordinates c.scope).map fun i => (slotValue c.scope t i).getD 0) = c.alias
+  rw [filter_consistent_filter_length]
+  rfl
+
+/-- **Pulling a system back along the identity map changes no compiled family** (support; ledger
+S0.pres; the review of #530, item 6, "identity law"), *as lists*, whatever the rows of its
+relations: the compiler aliases each constraint (`LocalConstraint.alias_pull_identity`). -/
+theorem RecordShape.compile_map_pull_identity (S : RecordShape) (cs : List LocalConstraint) :
+    S.compile (cs.map (LocalConstraint.pull FieldSource.coord)) = S.compile cs := by
+  show S.reserveCylinders ++ (cs.map (LocalConstraint.pull FieldSource.coord)).flatMap
+      (fun c => S.constraintCylinders c.alias) =
+    S.reserveCylinders ++ cs.flatMap fun c => S.constraintCylinders c.alias
+  rw [List.flatMap_map]
+  have h : (fun c : LocalConstraint =>
+      S.constraintCylinders (c.pull FieldSource.coord).alias) =
+      fun c => S.constraintCylinders c.alias := funext fun c => by rw [c.alias_pull_identity]
+  rw [h]
+
+/-- **The identity map is a map of records from a shape to itself** (support; ledger L.encoding;
+the review of #530, item 6, "identity law"): every coordinate reads itself, a coordinate of the
+shape with as many allowed values. -/
+theorem RecordShape.readsFrom_identity (S : RecordShape) : S.ReadsFrom S FieldSource.coord :=
+  fun _ hj => ⟨hj, Nat.le_refl _⟩
+
+/-- **Maps of records compose** (support; ledger L.encoding; the review of #530, item 6, "closure
+of ReadsFrom under composition"). *The orientation*: `U.ReadsFrom T ρ` says that `ρ` is a map of
+records from `T` to `U`, each coordinate of `U` reading a coordinate of `T`. So for `ρ` from `T`
+to `U` and `ρ'` from `S` to `T`, `composeSources ρ ρ'`, which is `ρ` read through `ρ'`, is a map
+of records from `S` to `U`: a record of `S` is read through `ρ'`, then through `ρ`
+(`readThrough_composeSources`). A coordinate of `U` reads a coordinate of `T` with at most as many
+allowed values, which reads a coordinate of `S` with at most as many, or holds a constant allowed
+in `T`, hence in `U`; or it holds a constant allowed in `U`. -/
+theorem RecordShape.ReadsFrom.comp {S T U : RecordShape} {ρ ρ' : Nat → FieldSource}
+    (hρ : U.ReadsFrom T ρ) (hρ' : T.ReadsFrom S ρ') :
+    U.ReadsFrom S (composeSources ρ ρ') := by
+  intro j hj
+  have h := hρ j hj
+  cases hρj : ρ j with
+  | coord i =>
+      rw [hρj] at h
+      have hi : i < T.arity ∧ T.size i ≤ U.size j := h
+      have h' := hρ' i hi.1
+      rw [composeSources_coord hρj]
+      cases hρi : ρ' i with
+      | coord i' =>
+          rw [hρi] at h'
+          have hi' : i' < S.arity ∧ S.size i' ≤ T.size i := h'
+          exact ⟨hi'.1, Nat.le_trans hi'.2 hi.2⟩
+      | const k =>
+          rw [hρi] at h'
+          have hk : k < T.size i := h'
+          exact Nat.lt_of_lt_of_le hk hi.2
+  | const k =>
+      rw [hρj] at h
+      rw [composeSources_const hρj]
+      exact h
+
+/-- **Typed record maps: the identity** (generated; ledger G1.rel, given S0.* and L.encoding; the
+review of #530, item 6: "Add identity law and closure of ReadsFrom under composition to package
+typed record maps later"): the identity map of records, `FieldSource.coord`,
+- is a map of records from every shape to itself;
+- changes no record read through it, and is a unit of the composition of maps on both sides,
+  *equalities of functions*;
+- pulls a constraint back to the constraint with the rows of its scope's length, *an equality of
+  constraints*; so it changes no constraint whose rows all have that length;
+- on any constraint, gives one that holds of the same records and has the same aliased form;
+- is a strict unit on pullbacks: pulling back along it after, or before, a map is pulling back
+  along the map, *equalities of constraints*;
+- and changes no compiled family, *as lists*.
+
+That `pull` along the identity changes no constraint at all is false: a row of the wrong length is
+dropped, `⟨[0], [[0, 0]]⟩` being pulled back to `⟨[0], []⟩`. The third and fourth clauses are what
+holds instead. No axiom of choice. -/
+theorem constraintCompiler_recordMaps_identity :
+    (∀ S : RecordShape, S.ReadsFrom S FieldSource.coord) ∧
+    (∀ a : Nat → Nat, readThrough FieldSource.coord a = a) ∧
+    (∀ ρ : Nat → FieldSource,
+      composeSources FieldSource.coord ρ = ρ ∧ composeSources ρ FieldSource.coord = ρ) ∧
+    (∀ c : LocalConstraint,
+      c.pull FieldSource.coord =
+          ⟨c.scope, c.allowed.filter fun t => decide (t.length = c.scope.length)⟩ ∧
+      ((∀ t ∈ c.allowed, t.length = c.scope.length) → c.pull FieldSource.coord = c) ∧
+      (∀ a : Nat → Nat, (c.pull FieldSource.coord).Holds a ↔ c.Holds a) ∧
+      (c.pull FieldSource.coord).alias = c.alias ∧
+      ∀ ρ : Nat → FieldSource,
+        (c.pull ρ).pull FieldSource.coord = c.pull ρ ∧
+          (c.pull FieldSource.coord).pull ρ = c.pull ρ) ∧
+    ∀ (S : RecordShape) (cs : List LocalConstraint),
+      S.compile (cs.map (LocalConstraint.pull FieldSource.coord)) = S.compile cs :=
+  ⟨RecordShape.readsFrom_identity, constraintCompiler_readThrough_identity,
+    constraintCompiler_composeSources_identity,
+    fun c => ⟨c.pull_identity, LocalConstraint.pull_identity_of_lengths,
+      c.pull_identity_holds_iff, c.alias_pull_identity,
+      fun ρ => ⟨c.pull_pull_identity ρ, c.pull_identity_pull ρ⟩⟩,
+    RecordShape.compile_map_pull_identity⟩
+
+/-- **Typed record maps: composition** (generated; ledger G1.rel, given S0.* and L.encoding; the
+review of #530, item 6: "closure of ReadsFrom under composition"): maps of records compose, and
+their composition is associative. *The orientation*: `ρ` from `T` to `U` and `ρ'` from `S` to `T`
+give `composeSources ρ ρ'` from `S` to `U` (`RecordShape.ReadsFrom.comp`). With
+`constraintCompiler_substitution_comp`, reading and pulling back along the composite are reading
+and pulling back twice. No structure of record maps is defined, and no axiom of choice is used. -/
+theorem constraintCompiler_recordMaps_comp :
+    (∀ (S T U : RecordShape) (ρ ρ' : Nat → FieldSource),
+      U.ReadsFrom T ρ → T.ReadsFrom S ρ' → U.ReadsFrom S (composeSources ρ ρ')) ∧
+    ∀ ρ ρ' ρ'' : Nat → FieldSource,
+      composeSources (composeSources ρ ρ') ρ'' = composeSources ρ (composeSources ρ' ρ'') :=
+  ⟨fun _ _ _ _ _ hρ hρ' => hρ.comp hρ', constraintCompiler_composeSources_assoc⟩
 
 /-! ### The fibre: a field fixed to one allowed value, and removed (H8-14b, l. 26) -/
 
