@@ -76,8 +76,9 @@ for every representative and principal solution that `IsExecution` admits:
 - That a composite is a case-defined arrow (`CaseArrow`): the characterisation is up to `≃_c`, and
   the case-defined arrow it names is the normal form `E°`. A composite with a fresh output variable
   of a one-value type is not determinate, so not a case-defined arrow itself.
-- HD4e's extensional repair and HD4f's labelled bundles (the P3 of the review of #510), empty
-  factors (#504), and HD4c's single flat contextual probe.
+- HD4e's extensional repair, which `CaseTyped.ContextRepair` proves; HD4f's labelled bundles (the
+  P3 of the review of #510); empty factors (#504); and HD4c's single flat contextual probe, which
+  is in `CaseTyped.ContextProbe`.
 - That `ContextOK` or `ReachablyFunctional` is a test, a pole, a typing judgement or an internal
   contextual judgement; comprehension, dependent types, or descent of dependent types.
 - No definition of Gate 0 (`P_sh`, `RcShaped`, `H3_c`, `≃_c`, `IsExecution`, `CompositeExecution`),

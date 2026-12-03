@@ -63,10 +63,14 @@ import Experiments.CaseTyped.ContextProbe
 import Experiments.CaseTyped.ContextNaturalityCalibration
 import Experiments.CaseTyped.ContextDeterminacy
 import Experiments.CaseTyped.ContextDeterminacyCalibration
+import Experiments.CaseTyped.ContextRepair
+import Experiments.CaseTyped.ContextRepairCalibration
 import Experiments.CaseTyped.PerStarCalibration
 import Experiments.CaseTyped.OccurrenceCalibration
 import Experiments.CaseTyped.CutDischarge
 import Experiments.CaseTyped.CutDischargeCalibration
+import Experiments.CaseTyped.ContextSelected
+import Experiments.CaseTyped.ContextSelectedCalibration
 import Experiments.CaseTyped.Naturals.Sorts
 import Experiments.CaseTyped.Naturals.Grid
 import Experiments.CaseTyped.Naturals.Formation
