@@ -6018,6 +6018,16 @@ CaseTyped.CaseArrowContexts.perStarArrow_twice	Experiments.CaseTyped.CaseArrowCo
 CaseTyped.CaseArrowContexts.starRelates_constArrow	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
 CaseTyped.CaseArrowContexts.starRelates_twice_iff	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
 CaseTyped.CaseArrowContexts.tagConfined_groundSplit_two	Experiments.CaseTyped.CaseArrowContextCalibration	base	calibration	G1.comp	S0.*	7230026267,7355264998,7357204609,6173378116	proved
+CaseTyped.CaseDefinedContexts.FixedCaseDefined	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.RestrictedContextEquiv	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.copairContextResultsTyped	Experiments.CaseTyped.CaseDefinedContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.fixtureConstantSplitRestricted	Experiments.CaseTyped.CaseDefinedContexts	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.fixtureFreshSeparator	Experiments.CaseTyped.CaseDefinedContexts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.freshPair	Experiments.CaseTyped.CaseDefinedContexts	base	calibration	G1.comp	-	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.restrictedClosure	Experiments.CaseTyped.CaseDefinedContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.restrictedContextEquivIsEquivC	Experiments.CaseTyped.CaseDefinedContexts	base	generated	G1.eqc	S0.*,S1.syntax,S1.wire	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.restrictedEquivC	Experiments.CaseTyped.CaseDefinedContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	6173378116,6175160045	target
+CaseTyped.CaseDefinedContexts.restrictedTotality	Experiments.CaseTyped.CaseDefinedContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	6173378116,6175160045	target
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CombProduct.hasReservedLeaf_iff_mem_reserveCylinders	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
