@@ -3344,6 +3344,11 @@ CaseTyped.Naturals.arrowQuotientLift_rel	Experiments.CaseTyped.Naturals.Generate
 CaseTyped.Naturals.arrowQuotientLift_surjective	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	generated	G3.PM	S0.*	7238107856,7238822093,7238256438,6165264900	proved
 CaseTyped.Naturals.arrowQuotientLocation_liftGen	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	support	G3.IC	-	-	proved
 CaseTyped.Naturals.arrowQuotientRel_liftGen_iff	Experiments.CaseTyped.Naturals.GeneratedEmbedding	naturals	generated	G3.PM	S0.*	7238107856,7238822093,7238256438,6165264900	proved
+CaseTyped.Naturals.generatedEmbeddingBaseSortsNotIsomorphic	Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6171532939	target
+CaseTyped.Naturals.generatedEmbeddingFiniteSorts	Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6171532939	target
+CaseTyped.Naturals.generatedEmbeddingNatNotIsomorphic	Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6171532939	target
+CaseTyped.Naturals.generatedEmbeddingNoInverseRelations	Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6171532939	target
+CaseTyped.Naturals.generatedEmbeddingNotEssentiallySurjective	Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6171532939	target
 CaseTyped.ClosedRows	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	7327471280	target
 CaseTyped.ClosedRows.plainArrowShape	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	-	proved
 CaseTyped.IsSelectedExecution	Experiments.CaseTyped.CutDischarge	base	supplied	S0.exec	-	7327471280,7327009857	target
