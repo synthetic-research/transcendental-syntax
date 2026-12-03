@@ -22,10 +22,12 @@ location (`liftGenLocation natSignature`), the second through `conservativeVerdi
   `[+r(x)]` and `[+r(s(z))]` are typed in both signatures; `[−r(z)]` links to `[+r(x)]` and the
   pair passes, while it has no link to `[+r(s(z))]`, `z` and `s(z)` not unifying, and that pair
   fails.
-- *Pads are inert* (`pad_no_partner`, `paddedPoint_verdict`, `paddedPoint_codes`): a pad has no
-  partner under `D_c` at any location, and at `{o : 1}`, `o = (1, [])`, the point `[−o(⋆), c]`
-  with a closed pad `c` passes `ε = [+o(x)]` whatever the pad's code, `z` or `s(z)`, as `[−o(⋆)]`
-  does: `~E` erases the pad.
+- *Pads are inert* (`pad_no_partner`, `paddedPoint_verdict`, `paddedPoint_codes`,
+  `paddedPoint_equivC`, `paddedPoint_codes_equivC`): a pad has no partner under `D_c` at any
+  location, and at `{o : 1}`, `o = (1, [])`, the point `[−o(⋆), c]` with a closed pad `c` passes
+  `ε = [+o(x)]` whatever the pad's code, `z` or `s(z)`, as `[−o(⋆)]` does: `~E` erases the pad.
+  After the review of #509 (issuecomment-7342955052, item 5), the full statement: two differently
+  padded points are `≃_c`, the same verdict against every interface test, in both signatures.
 - *Generated-type positions reject the codes* (`genPosition_rejects`): `z` is in no `T_1` and
   `inl(z)` in no `T_{1+1}`, under any sort context, in either signature; so the point `[−o(z)]`
   fails every test at `{o : 1}`, in both.
@@ -39,23 +41,25 @@ each kind of position does with them, as the review of #506 asks (its P2).
 **What is not claimed.** That the sources compute these pairs: they are the review's calibration of
 the Lean reading, not script verdicts.
 
-**Choice.** `paddedPoint_verdict` and `paddedPoint_codes` use `Classical.choice`, through R00's
-erasure `~E` (`LocalisedStellar.erasePlain`, `forgetSite`). The rest uses none.
+**Choice.** `paddedPoint_verdict`, `paddedPoint_codes`, `paddedPoint_equivC` and
+`paddedPoint_codes_equivC` use `Classical.choice`, through R00's erasure `~E`
+(`LocalisedStellar.erasePlain`, `forgetSite`). The rest uses none.
 
 **Ledger** (plan §4). Scope: naturals. Calibrations (kind calibration): the data `r00CodeLocation`,
 `r00CodeSite`, `r00CodePoint`, `r00VarConsumer`, `r00SuccConsumer` and `paddedPoint`, and the
 theorems above (G3.IC, proved). Support, proved: `noGenCtor_ctorTerm`, `noGenCtor_zeroTerm`,
 `noGenCtor_succTerm`, `typed_oneRay_r00` and `not_inTWith_one_baseSymbol` (S0.universe, S0.sorts).
 
-**Imports.** `CaseTyped.Naturals.Conservativity` (`conservativeVerdicts_at`);
+**Imports.** `CaseTyped.Naturals.Conservativity` (`conservativeVerdicts_at`,
+`conservativeEquivC_at`);
 `CaseTyped.Naturals.Constructors`, for N's values and constructors (`isValue_zeroTerm`,
 `inTWith_succTerm`, `zeroTerm_ne_succTerm`); `CaseTyped.Members`,
 for `not_shadowClassCount_one_of_isolated`, and through it `CaseTyped.Roles` (the one-edge diagram
 of a point and a consumer, `pointConsumerDiagram`, `shadowEquiv_pointConsumerDiagram`,
 `h3c_point_consumer`, `partnerC_point_consumer`, `psh_point_discardStar`, `typed_point`,
 `typed_discardStar`) and `CaseTyped.Grounding` (`noGenCtor_branchTerm`);
-`CaseTyped.ErasureInvariance`, for `psh_iff_of_erasedEquivalent`. No calibration module of the base
-is imported.
+`CaseTyped.ErasureInvariance`, for `psh_iff_of_erasedEquivalent` and `equivC_of_erasedEquivalent`.
+No calibration module of the base is imported.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -301,8 +305,10 @@ theorem paddedPoint_verdict {c : Term signature} (hc : PlainTerm c) (hn : NoGenC
       (psh_point_discardStar hinh (Γ := fun _ => none) InTWith.unit)
   exact ⟨hP, (conservativeVerdicts_at natSignature _ _ _).mpr hP⟩
 
-/-- **The pads `z` and `s(z)` give the same verdicts** (calibration; ledger G3.IC): both points
-pass `ε` at `{o : 1}`, in both signatures; a pad's code is invisible to the pole. -/
+/-- **With the pad `z` or the pad `s(z)`, the point passes `ε`** (calibration; ledger G3.IC): both
+points pass `ε` at `{o : 1}`, in both signatures. This states the discard verdict alone (the review
+of #509, issuecomment-7342955052, item 5); that the two points have the same verdict against every
+interface test, a pad's code being invisible to the pole, is `paddedPoint_codes_equivC`. -/
 theorem paddedPoint_codes :
     (PSh Fixtures.locUnit (paddedPoint zeroTerm) (discardStar (rootSite 1)) ∧
       PSh (liftGenLocation natSignature Fixtures.locUnit) (paddedPoint zeroTerm)
@@ -314,6 +320,53 @@ theorem paddedPoint_codes :
       (Term.ground_iff_forall_not_hasVar.mp ground_zeroTerm),
     paddedPoint_verdict plainTerm_succZero (noGenCtor_succTerm noGenCtor_zeroTerm)
       (Term.ground_iff_forall_not_hasVar.mp ground_succZero)⟩
+
+/-- **A padded point is typed at `{o : 1}`** (calibration; ledger G3.IC): its payload `⋆` is in
+`T_1`, and a plain closed pad with no generated constructor is an R00 payload. -/
+theorem paddedPoint_typed {c : Term signature} (hc : PlainTerm c) (hn : NoGenCtor c)
+    (hcl : ∀ x, ¬ c.HasVar x) : Typed genSignature Fixtures.locUnit (paddedPoint c) := by
+  intro k s hs
+  cases k with
+  | zero =>
+      cases hs
+      refine ⟨fun _ => none, fun i => ?_⟩
+      match i with
+      | ⟨0, _⟩ => exact .inl ⟨false, rootSite 1, unitTerm, rfl, rfl,
+          .inl ⟨.one, rfl, InTWith.unit⟩⟩
+      | ⟨1, _⟩ => exact .inr ⟨hc, fun x hx => absurd hx (hcl x), hn⟩
+  | succ k => cases hs
+
+/-- **Differently padded points are `≃_c`, at `{o : 1}`, in either signature** (calibration; ledger
+G3.IC; the review of #509, issuecomment-7342955052, item 5: "Add the full EquivC for differently
+padded points via ErasedEquivalent (all interface tests)"): two points `[−o(⋆), c]` and
+`[−o(⋆), c']`, with plain closed pads with no generated constructor, are `~E`, both erasing to
+`[−o(⋆)]` (`erasePlain_paddedPoint`), and typed (`paddedPoint_typed`), so they have the same
+verdict against every interface test (F2's `equivC_of_erasedEquivalent`); and so at the lifted
+location, in N's signature (`conservativeEquivC_at`). -/
+theorem paddedPoint_equivC {c c' : Term signature} (hc : PlainTerm c) (hn : NoGenCtor c)
+    (hcl : ∀ x, ¬ c.HasVar x) (hc' : PlainTerm c') (hn' : NoGenCtor c')
+    (hcl' : ∀ x, ¬ c'.HasVar x) :
+    EquivC Fixtures.locUnit (paddedPoint c) (paddedPoint c') ∧
+      EquivC (liftGenLocation natSignature Fixtures.locUnit) (paddedPoint c) (paddedPoint c') := by
+  have hE : LocalisedStellar.ErasedEquivalent (paddedPoint c) (paddedPoint c') := by
+    unfold LocalisedStellar.ErasedEquivalent
+    rw [erasePlain_paddedPoint hc, erasePlain_paddedPoint hc']
+    exact LocalisedStellar.PlainSiteEquivalent.refl _
+  have h := equivC_of_erasedEquivalent (paddedPoint_typed hc hn hcl)
+    (paddedPoint_typed hc' hn' hcl') hE
+  exact ⟨h, (conservativeEquivC_at natSignature _ _ _).mpr h⟩
+
+/-- **The pads `z` and `s(z)` give `≃_c` points: the same verdict against every interface test**
+(calibration; ledger G3.IC; the review of #509, item 5): `[−o(⋆), z] ≃_c [−o(⋆), s(z)]` at
+`{o : 1}`, in the base and, at the lifted location, in N's signature (`paddedPoint_equivC`). A
+pad's code is invisible to the pole. -/
+theorem paddedPoint_codes_equivC :
+    EquivC Fixtures.locUnit (paddedPoint zeroTerm) (paddedPoint (succTerm zeroTerm)) ∧
+      EquivC (liftGenLocation natSignature Fixtures.locUnit) (paddedPoint zeroTerm)
+        (paddedPoint (succTerm zeroTerm)) :=
+  paddedPoint_equivC plainTerm_zeroTerm noGenCtor_zeroTerm
+    (Term.ground_iff_forall_not_hasVar.mp ground_zeroTerm) plainTerm_succZero
+    (noGenCtor_succTerm noGenCtor_zeroTerm) (Term.ground_iff_forall_not_hasVar.mp ground_succZero)
 
 /-! ## Generated-type positions: the codes are rejected -/
 
