@@ -31,7 +31,10 @@ helper is in the namespace `PairingContextReading`.
   and `.pairTransportFst_identity_guard`): the stars of `⟨F, id⟩` inside the rectangle of the
   variable of `A` and of the guard `pair(Q, P)` are the stars of `F` inside the joint pattern
   `pair(P, Q)`; and the same for `⟨id, F⟩` and the guard `pair(P, Q)`. The guard's two components
-  share one substitution, which is what a joint pattern adds to a rectangle.
+  share one substitution, which is what a joint pattern adds to a rectangle. And the stars of
+  `⟨F, id⟩` inside the joint pattern `pair(P, pair(Q, P))`, which repeats the input, are again
+  the stars of `F` inside `pair(P, Q)` (`PairingContextReading.jointHits_pairingLeft`): a
+  reading context around a pairing with the identity reads the arrow in the hole.
 - *(R1) and (R3), the reading* (`jointWindowReadClosedEndpoints_holds`,
   `jointWindowReadClosedEndpointsRight_holds`, from `PairingContextReading.PointedHits`,
   `.pointedHits_readsLeft`, `.pointedHits_readsRight` and `.readsJointWindow_of_pointedHits`):
@@ -117,9 +120,9 @@ The library facts used are #537's, in `CaseTyped.PairingContextProofs`:
   type, carrying their typing proofs.
 - *Closure is read off #537's induction* rather than proved by a second one.
 
-**Choice.** Twenty-eight of the 41 public declarations use `Classical.choice`: the thirteen
+**Choice.** Twenty-nine of the 42 public declarations use `Classical.choice`: the thirteen
 `_holds` theorems, and `PairingContextReading.hits_closedEndpointsAt`,
-`.exists_closedEndpointsAt`, `.hits_pairingLeft`, `.hits_pairingRight`,
+`.exists_closedEndpointsAt`, `.hits_pairingLeft`, `.hits_pairingRight`, `.jointHits_pairingLeft`,
 `.pointedHits_readsLeft`, `.pointedHits_readsRight`, `.hitTwice_iff_of_pointedHits`,
 `.hit_iff_of_pointedHits_doubled`, `.exists_readsLeft`, `.exists_readsRight`,
 `.separation_of_pointedHits`, `.sameJointHitting_of_pointedHits`, `.sends_leftContext`,
@@ -134,15 +137,14 @@ contexts as data.
 `_holds` theorems, with their statements' items and given ids;
 `PairingContextReading.hits_closedEndpointsAt` (G1.comp, given S0.* and S1.wire);
 `.exists_closedEndpointsAt` (G1.comp, given S0.*, S1.wire and L.hMGU); `.hits_pairingLeft`,
-`.hits_pairingRight`, `.pointedHits_readsLeft` and `.pointedHits_readsRight` (G1.comp, given
-S0.*, S1.syntax and S1.wire); `.exists_readsLeft`, `.exists_readsRight` and `.exists_sends`
-(G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU); `.hitTwice_iff_of_pointedHits`,
-`.hit_iff_of_pointedHits_doubled`, `.separation_of_pointedHits` and
+`.hits_pairingRight`, `.jointHits_pairingLeft`, `.pointedHits_readsLeft` and
+`.pointedHits_readsRight` (G1.comp, given S0.*, S1.syntax and S1.wire); `.exists_readsLeft`,
+`.exists_readsRight` and `.exists_sends` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
+`.hitTwice_iff_of_pointedHits`, `.hit_iff_of_pointedHits_doubled`, `.separation_of_pointedHits` and
 `.sameJointHitting_of_pointedHits` (G1.eqc, given S0.*). Support, proved, all in the namespace
 `PairingContextReading`: the pieces, their relations, the two pull-backs along the identity,
-`PointedHits` and `readsJointWindow_of_pointedHits` (S0.sequent);
-`hit_keyedPairing_snd_oneStar` (S0.exec); the two contexts and what they send an arrow to
-(S0.interface).
+`PointedHits` and `readsJointWindow_of_pointedHits` (S0.sequent); `hit_keyedPairing_snd_oneStar`
+(S0.exec); the two contexts and what they send an arrow to (S0.interface).
 
 **Imports.** `CaseTyped.PairingContextReading`, for the statements.
 `CaseTyped.PairingContextProofs`, for #537's lemmas named above; through it
@@ -471,6 +473,44 @@ theorem hits_pairingRight (ha : κ a = some A) (hb : κ b = some B) (hd : κ d =
         ⟨k, k', hkk, ⟨x, w, ⟨h₁, h₂⟩, hr⟩, ⟨x', w', ⟨h₁', h₂'⟩, hr'⟩⟩,
       fun ⟨k, k', hkk, ⟨x, w, ⟨h₁, h₂⟩, hr⟩, ⟨x', w', ⟨h₁', h₂'⟩, hr'⟩⟩ =>
         ⟨k, k', hkk, ⟨x, w, h₁, h₂, hr⟩, ⟨x', w', h₁', h₂', hr'⟩⟩⟩ p₂⟩
+
+/-- **The stars of `⟨F, id⟩` inside the joint pattern `pair(P, pair(Q, P))` are the stars of `F`
+inside `pair(P, Q)`** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire): for a per-star
+arrow `F : A → B` between generated types, an atom `d` of sort `B × A`, and typed patterns `P` of
+`T_A` and `Q` of `T_B` under one context, every selected pairing `P₁` of `F` with the identity is a
+per-star arrow `A → B × A` that hits the pattern `pair(P, pair(Q, P))` of `A × (B × A)`, which
+repeats the input's pattern, once, and twice, as `F` hits `pair(P, Q)`. The keyed pairing, counted
+through the identity's one star (`hit_keyedPairing_fst_oneStar`): the pattern's window, pulled back
+along that star, is the window of `pair(P, Q)`. So a reading context around a pairing with the
+identity reads `F` again. No `HMGU`. -/
+theorem jointHits_pairingLeft (ha : κ a = some A) (hb : κ b = some B)
+    (hd : κ d = some (.prod B A)) (hF : PerStarArrow κ a b F) (hP : InT genSignature Γ A P)
+    (hP₁ : SelectedPairingExecution a F (oneStarArrow X X) P₁) :
+    PerStarArrow κ a d P₁ ∧
+      (JointWindowHit κ a d P₁ Γ (pairTerm P (pairTerm Q P)) ↔
+        JointWindowHit κ a b F Γ (pairTerm P Q)) ∧
+      (JointWindowHitTwice κ a d P₁ Γ (pairTerm P (pairTerm Q P)) ↔
+        JointWindowHitTwice κ a b F Γ (pairTerm P Q)) := by
+  obtain ⟨hP₁p, key, hk⟩ := keyedPairing_of_selected ha hb ha hd hF (perStarArrow_identity ha) hP₁
+  obtain ⟨p₁, p₂⟩ := hit_keyedPairing_fst_oneStar hk
+    (fun l _ _ hr => occurs_oneStarArrow.mp hr.occurs)
+    (jointWindow Γ (pairTerm P (pairTerm Q P)))
+  have hwin : pairTransportSnd κ a a (oneStarArrow X X) 0
+      (jointWindow Γ (pairTerm P (pairTerm Q P))) = jointWindow Γ (pairTerm P Q) := by
+    funext x₀ e₁
+    refine propext ⟨?_, fun hw => ?_⟩
+    · rintro ⟨e₂, hid, hinst⟩
+      obtain ⟨-, -, rfl⟩ := (starRelates_identity_iff ha _ _).mp hid
+      obtain ⟨σ, hσ, h1, h2⟩ := instanceSet_pair_iff.mp hinst
+      rw [subst_pairTerm] at h2
+      exact instanceSet_pair_iff.mpr ⟨σ, hσ, h1, (pairTerm_inj h2).1⟩
+    · obtain ⟨σ, hσ, h1, h2⟩ := instanceSet_pair_iff.mp hw
+      have hx₀ : IsValue genSignature A x₀ := h1 ▸ isValue_subst_of_closedSorted hσ hP
+      refine ⟨x₀, (starRelates_identity_iff ha _ _).mpr ⟨rfl, hx₀, rfl⟩,
+        instanceSet_pair_iff.mpr ⟨σ, hσ, h1, ?_⟩⟩
+      rw [subst_pairTerm, h2, h1]
+  rw [hwin] at p₁ p₂
+  exact ⟨hP₁p, p₁, p₂⟩
 
 end PairingWithIdentity
 
