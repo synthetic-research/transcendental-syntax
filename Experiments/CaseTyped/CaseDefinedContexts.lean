@@ -11,7 +11,9 @@ after the review of #550 (review 6175160045), items 3 and 5. It is a statement-f
 specification: two definitions, one constellation for a fixture, and every target and fixture as
 a `def … : Prop`, stated before any proof. The proofs are in `CaseTyped.CaseDefinedContextProofs`,
 and the fixtures' in `CaseTyped.CaseDefinedContextCalibration`, which nothing imports; each
-docstring names its proof. **Status: stated; no statement is proved in this module.** No statement
+docstring names its proof. **Status: the five statements and the two fixtures are proved, as
+stated, and none was found false: the review's conjecture holds.** The module's code has not
+changed since the commit that stated it, all three parts at once, before any proof. No statement
 of #550 or of any earlier step is changed, and every declaration here is in the namespace
 `CaseDefinedContexts`.
 
