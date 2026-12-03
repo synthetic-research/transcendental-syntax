@@ -50,8 +50,8 @@ finite-signature embedding follows only once defined"). It proves the three targ
   the last given an execution.
 - *The comparison on the bundled hom-types*: a class goes to its relation (`NatHom.rel`,
   `NatHom.rel_ofRep`), a function of PM (`NatHom.isPMFunction_rel`); the map is injective
-  (`NatHom.rel_injective`), faithful, and onto PM (`NatHom.exists_rel_iff`); it sends the identity
-  to the diagonal (`NatHom.rel_id`) and a composite to the relational composite
+  (`NatHom.rel_injective`), faithful, and onto PM (`NatHom.exists_rel_of_isPMFunction`); it sends
+  the identity to the diagonal (`NatHom.rel_id`) and a composite to the relational composite
   (`NatHom.rel_comp`).
 
 **Source contract.** IK report l. 76 and §1.5, l. 286 (K1: "M_c^N is a category, by A4.
@@ -106,7 +106,8 @@ given S0.* and S3.N); `exists_composite_natTyping`, `natArrowCategory_holds`,
 and S3.N); `composite_natTyping`, `composite_congr_natTyping`, `units_natTyping`,
 `assoc_natTyping` and `natArrowCategoryComparison_holds` (G3.PM, given S0.*, S1.wire and S3.N);
 `caseArrow_idArrow_natTyping`, `equivC_iff_natArrowRel`, `NatHom.isPMFunction_rel`,
-`NatHom.rel_injective`, `NatHom.exists_rel_iff` and `NatHom.rel_id` (G3.PM, given S0.* and S3.N).
+`NatHom.rel_injective`, `NatHom.exists_rel_of_isPMFunction` and `NatHom.rel_id` (G3.PM, given S0.*
+and S3.N).
 Support, proved: the six typing lemmas over a signature, `arrowLocation_natArrowTyping`,
 `caseArrow_natArrowTyping_iff` and `natArrowRel_idArrow` (S0.sequent), `NatHom.ofRep_eq_ofRep_iff`,
 `NatHom.exists_rep`, `NatArrowRep.comp_spec` and `NatHom.rel_ofRep` (G3.PM). Support, data:
@@ -266,7 +267,8 @@ theorem exists_composite_natTyping (hMGU : HMGU) (hf : CaseArrow (natArrowTyping
 /-- **Lemma A at the fixed typing** (generated; ledger G3.PM, given S0.*, S1.wire and S3.N; IK
 report §1.4, ll. 266–270, A4: "the executed wired cut g∘f is an arrow … and it computes ḡ∘f̄"):
 every composite of `f : A → B` and `g : B → C` is a case-defined arrow `A → C` with relation
-`R_g ∘ R_f` (`compositionLemmaANat_holds` at the typing `[A, B, C]`). No principal unifiers. -/
+`R_g ∘ R_f` (`compositionLemmaANat_holds` at the typing `[A, B, C]`). No global `HMGU` premise: a
+supplied execution still contains its own principal solution. -/
 theorem composite_natTyping (hf : CaseArrow (natArrowTyping A B) 0 1 f)
     (hg : CaseArrow (natArrowTyping B C) 0 1 g) (hE : CompositeExecution 1 f g E) :
     CaseArrow (natArrowTyping A C) 0 1 E ∧ ∀ x z,
@@ -546,7 +548,7 @@ S3.N; IK report l. 78 and §1.5, ll. 299–304, Theorem K2; VIK report l. 18; th
 - *composition*: given an execution `E` of the two representatives, the composite class is `E`'s,
   so a representative of it is `≃_c` to `E`, whose relation is the relational composite (Lemma A,
   `composite_natTyping`).
-No principal unifiers: the last clause takes the execution as its hypothesis. -/
+No global `HMGU` premise: the last clause takes the execution as its hypothesis. -/
 theorem natArrowCategoryComparison_holds : natArrowCategoryComparison := by
   rintro 𝒞 o cls ⟨⟨hinj, -⟩, -, hcls, hid, hcomp⟩
   have hrel : ∀ A B (f g : NatArrowRep A B),
@@ -605,8 +607,8 @@ theorem rel_injective : Function.Injective (rel : NatHom A B → _) := by
 /-- **The comparison is onto PM** (generated; ledger G3.PM, given S0.* and S3.N; IK report l. 304,
 "PM ⊆ image"): every function of `PM(A, B)` is the relation of a class, that of the split of a
 presentation (`exists_caseArrow_of_isPMFunction`). -/
-theorem exists_rel_iff {R : Term signature → Term signature → Prop} (hR : IsPMFunction A B R) :
-    ∃ p : NatHom A B, ∀ x y, rel p x y ↔ R x y := by
+theorem exists_rel_of_isPMFunction {R : Term signature → Term signature → Prop}
+    (hR : IsPMFunction A B R) : ∃ p : NatHom A B, ∀ x y, rel p x y ↔ R x y := by
   obtain ⟨f, hf, hfR⟩ := exists_caseArrow_of_isPMFunction (κ := natArrowTyping A B) (a := 0)
     (b := 1) rfl rfl hR
   exact ⟨ofRep ⟨f, hf⟩, hfR⟩

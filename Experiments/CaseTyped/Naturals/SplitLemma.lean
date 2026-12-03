@@ -53,8 +53,10 @@ guard families of `N`. That the guards of an arrow out of `N` are such a split i
 realisable set need not be finite or cofinite, and exactness fails (`notExactNatPair`).
 
 **Choices made here.**
-- *No value of `N` is enumerated.* The proofs read the guards, which are finitely many terms, each
-  a numeral or a tail (`inT_nat_iff`); a family with no tail misses the numeral above its bound.
+- *The carrier of `N` is not enumerated.* The proofs read the guards, which are finitely many
+  terms, each a numeral or a tail (`inT_nat_iff`); a family with no tail misses the numeral above
+  its bound. A realising family does list a finite prefix of numerals
+  (`realisable_nat_of_decidable`).
 - *"Finite" and "cofinite"* are read as the target states them: bounded (`∃ m, ∀ n, Y (numeral n)
   → n < m`), or containing every numeral from some `m` on.
 - *The split's order.* The target states the split up to a permutation of the guards; the proof
@@ -497,9 +499,10 @@ decidable-predicate variant would be useful"): the (⇐) of `realisableNat` for 
 are decided, with no excluded middle. The numerals of the set below the bound `m`, listed without
 repetition (`exists_list_below_of_decidable`), are pairwise non-unifiable guards; for a cofinite
 set the tail `s^m(x₀)` joins them, which unifies with none of them
-(`unifiable_numeral_succIter_var_iff`). No value of `N` is enumerated. The hypothesis is a
-proposition, `Y (numeral n) ∨ ¬ Y (numeral n)` for each `n`; a `DecidablePred` gives it
-(`Decidable.em`), and it is necessary (`shape_of_realisable_nat`). -/
+(`unifiable_numeral_succIter_var_iff`). A finite prefix of numerals is listed; the carrier of `N`
+is not enumerated. The hypothesis is a proposition, `Y (numeral n) ∨ ¬ Y (numeral n)` for each
+`n`; a `DecidablePred` gives it (`Decidable.em`), and it is necessary
+(`shape_of_realisable_nat`). -/
 theorem realisable_nat_of_decidable {Y : Term signature → Prop}
     (hdec : ∀ n, Y (numeral n) ∨ ¬ Y (numeral n))
     (hval : ∀ v, Y v → IsValue natSignature sortNat v) (hne : ∃ v, Y v)
@@ -599,7 +602,8 @@ every numeral from `k` on is covered; if none is, the guards are numerals below 
 
 (⇐) `realisable_nat_of_decidable`, the numerals of the set being decided by excluded middle: the
 numerals of the set below the bound `m`, listed without repetition, are pairwise non-unifiable
-guards; for a cofinite set the tail `s^m(x₀)` joins them. No value of `N` is enumerated. -/
+guards; for a cofinite set the tail `s^m(x₀)` joins them. A finite prefix of numerals is listed;
+the carrier of `N` is not enumerated. -/
 theorem realisableNat_holds : realisableNat := fun _ =>
   ⟨fun h => (shape_of_realisable_nat h).2, fun ⟨hval, hne, hfc⟩ =>
     realisable_nat_of_decidable (fun _ => Classical.em _) hval hne hfc⟩

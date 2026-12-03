@@ -3172,7 +3172,7 @@ CaseTyped.Naturals.NatHom.comp	Experiments.CaseTyped.Naturals.Category	naturals	
 CaseTyped.Naturals.NatHom.comp_assoc	Experiments.CaseTyped.Naturals.Category	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6157092229,6164060826	proved
 CaseTyped.Naturals.NatHom.comp_id	Experiments.CaseTyped.Naturals.Category	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6157092229,6164060826	proved
 CaseTyped.Naturals.NatHom.comp_ofRep	Experiments.CaseTyped.Naturals.Category	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6157092229,6164060826	proved
-CaseTyped.Naturals.NatHom.exists_rel_iff	Experiments.CaseTyped.Naturals.Category	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6157092229,6164060826	proved
+CaseTyped.Naturals.NatHom.exists_rel_of_isPMFunction	Experiments.CaseTyped.Naturals.Category	naturals	generated	G3.PM	S0.*,S3.N	7238107856,7238822093,6157092229,6164060826	proved
 CaseTyped.Naturals.NatHom.exists_rep	Experiments.CaseTyped.Naturals.Category	naturals	support	G3.PM	-	-	proved
 CaseTyped.Naturals.NatHom.id	Experiments.CaseTyped.Naturals.Category	naturals	support	G3.PM	-	-	proved
 CaseTyped.Naturals.NatHom.id_comp	Experiments.CaseTyped.Naturals.Category	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6157092229,6164060826	proved
