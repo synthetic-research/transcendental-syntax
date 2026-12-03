@@ -134,6 +134,7 @@ import Experiments.CaseTyped.Naturals.PMCategory
 import Experiments.CaseTyped.Naturals.NoInitialObject
 import Experiments.CaseTyped.Naturals.ExactSorts
 import Experiments.CaseTyped.Naturals.ArrowQuotient
+import Experiments.CaseTyped.Naturals.GeneratedEmbeddingTargets
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
