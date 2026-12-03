@@ -66,13 +66,15 @@ imports this module.
   distinguish joint-pattern hits despite equal rectangle hits. Pairing in the function quotient
   remains sound; no cartesian product for all relational members or ContextEquiv congruence for
   pairing claimed."
-- The product-context note, #58 comment 7357204609, "A smallest separated pair": "F: the identity
-  star x ↦ x, with the star l ↦ r. F′: the three stars l ↦ l, l ↦ r and r ↦ r. Both are ill-split,
-  and every context by composition gives one verdict on both. The context that separates them:
-  pair with the identity; then one star whose guard is pair(y, y) and whose output is ⋆; all after
-  the generic star ⋆ ↦ x from 1. With F the result has one occurrence, relating ⋆ to ⋆. With F′
-  it has two occurrences with one guard, so it fails every test." The note computes in an abstract
-  model, which is not Lean; this module is the Lean side of that one pair and that one context.
+- The product-context note, #58 comment 7357204609, ll. 25–34, "A smallest separated pair": "F:
+  the identity star x ↦ x, with the star l ↦ r. F′: the three stars l ↦ l, l ↦ r and r ↦ r. Both
+  are ill-split, and every context by composition gives one verdict on both. The context that
+  separates them: pair with the identity; then one star whose guard is pair(y, y) and whose output
+  is ⋆; all after the generic star ⋆ ↦ x from 1. With F the result has one occurrence, relating ⋆
+  to ⋆. With F′ it has two occurrences with one guard, so it fails every test. The context reads
+  the diagonal of 2 × 2: one star of F meets it, and two stars of F′ do." The note computes in an
+  abstract model, which is not Lean; this module is the Lean side of that one pair and that one
+  context.
 - The review of #526 (6164129859), item 9: "Formalize SameHitting and a separating paired context
   once per-star pairing (including ill-split factors and empty case) is proved. Do NOT assert
   general pairing congruence, arbitrary joint-pattern closure or exact class counts from C1."
