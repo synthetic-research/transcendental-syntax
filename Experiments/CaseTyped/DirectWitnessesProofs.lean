@@ -11,8 +11,9 @@ reconstruction in the main library. This module proves the three targets of
 signature of terms fixed: the review of #559's item 6 (6178183346), its first focused experiment.
 
 **What it proves.**
-- *The direct arrow*: its stars (`DirectWitnesses.distArrow_apply`, `DirectWitnesses.distArrow_toNat`)
-  and rays (`DirectWitnesses.rayRef_distArrow`); it has the arrow shape
+- *The direct arrow*: its stars (`DirectWitnesses.distArrow_apply`,
+  `DirectWitnesses.distArrow_toNat`) and rays (`DirectWitnesses.rayRef_distArrow`); it has the arrow
+  shape
   (`DirectWitnesses.arrowShape_distArrow`), is typed star by star under `x : A`, `y : B` or
   `y : C` (`DirectWitnesses.distStar_rayTyped`, `DirectWitnesses.typed_distArrow`), and its guards
   `inl(pair(x, y))` and `inr(pair(x, y))` do not unify, so it is R_c-shaped
@@ -58,8 +59,9 @@ types, identity types or univalence; no closure of C3 or B1.5.
   (`ArrowQuotientHom.rel_injective`), so that the equation holds at every proof of the statements
   that `dist` reads.
 
-**Choice.** By the axiom probe, no `Classical.choice` in the direct arrow's shape, typing, R_c-shape,
-relation and determinacy (`DirectWitnesses.distArrow_apply`, `DirectWitnesses.distArrow_toNat`,
+**Choice.** By the axiom probe, no `Classical.choice` in the direct arrow's shape, typing,
+R_c-shape, relation and determinacy (`DirectWitnesses.distArrow_apply`,
+`DirectWitnesses.distArrow_toNat`,
 `DirectWitnesses.rayRef_distArrow`, `DirectWitnesses.arrowShape_distArrow`,
 `DirectWitnesses.distStar_rayTyped`, `DirectWitnesses.typed_distArrow`,
 `DirectWitnesses.rcShaped_distArrow`, `DirectWitnesses.arrowRel_distArrow`,
@@ -81,9 +83,9 @@ targets of `CaseTyped.DirectWitnesses` are proved here. Supplied here: nothing.
 
 **Imports.** `CaseTyped.DirectWitnesses`, for the statements; and
 `CaseTyped.ArrowQuotientDistributiveProofs`, for #559's lemmas (`distRel_total`, `rel_dist`,
-`distributionExecution_caseArrow`, `undist_comp_of_rel`, `comp_undist_of_rel`), and through it #555's
-(`isValue_of_rel`, `projArrowCtx`, `closedSorted_projArrowCtx`, `side`, `inTWith_injTerm_iff`) and
-the owner's (`arrowQuotientLemmaA_at`, `arrowQuotientSeparation_at`,
+`distributionExecution_caseArrow`, `undist_comp_of_rel`, `comp_undist_of_rel`), and through it
+#555's (`isValue_of_rel`, `projArrowCtx`, `closedSorted_projArrowCtx`, `side`,
+`inTWith_injTerm_iff`) and the owner's (`arrowQuotientLemmaA_at`, `arrowQuotientSeparation_at`,
 `ArrowQuotientHom.rel_injective`), the one-star typing (`twoRayStar_rayTyped`), the shape converse
 (`rcShaped_of_arrowShape`), IC6 (`arrowSequent_iff_exhaustiveAt_at`), `exhaustiveAt_iff_arrowRel`
 and the term lemmas. No module of an extension and no calibration module.
@@ -311,10 +313,11 @@ theorem distArrow_at (hd : ∀ s, IsValue S s (d s)) : DistAt S :=
 
 end Arrow
 
-/-- **`DirectWitnesses.directArrow`, proved** (generated; ledger G1.comp, given S0.*): R_c-shaped and
-a member (`DirectWitnesses.rcShaped_distArrow`, `DirectWitnesses.distArrow_member`), determinate
-apart (`DirectWitnesses.determinate_distArrow`), so a representative (`DirectWitnesses.distArrow_at`),
-with the relation `distRel` (`DirectWitnesses.arrowRel_distArrow`). -/
+/-- **`DirectWitnesses.directArrow`, proved** (generated; ledger G1.comp, given S0.*): R_c-shaped
+and a member (`DirectWitnesses.rcShaped_distArrow`, `DirectWitnesses.distArrow_member`),
+determinate apart (`DirectWitnesses.determinate_distArrow`), so a representative
+(`DirectWitnesses.distArrow_at`), with the relation `distRel`
+(`DirectWitnesses.arrowRel_distArrow`). -/
 theorem directArrow_holds : directArrow :=
   fun _ _ hd => ⟨fun A B C => ⟨rcShaped_distArrow hd A B C, distArrow_member hd A B C⟩,
     fun _ _ _ => determinate_distArrow, distArrow_at hd,
