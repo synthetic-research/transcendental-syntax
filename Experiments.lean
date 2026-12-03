@@ -198,6 +198,9 @@ import Experiments.CaseTyped.CaseDefinedContextCalibration
 import Experiments.CaseTyped.CentralBundles
 import Experiments.CaseTyped.CentralBundleProofs
 import Experiments.CaseTyped.CentralBundleCalibration
+import Experiments.CaseTyped.ConstantSplitCensus
+import Experiments.CaseTyped.ConstantSplitCensusProofs
+import Experiments.CaseTyped.ConstantSplitCensusCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
