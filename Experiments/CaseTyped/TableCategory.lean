@@ -41,16 +41,17 @@ docstring, mark the ones that are proved.
 
 **What it states.** Each is a target; one marked proved has its proof in
 `CaseTyped.TableCategoryProofs`.
-- *The explicit equality and the order of the rows* (`tableEqRowOrder`): two table arrows `X → Y`
-  are equal iff one is the other with its rows in another order.
-- *What presenting identifies* (`tablePresentation`): a row table presents its rows; a constellation
-  that presents a table arrow presents exactly the table arrows equal to it; the empty constellation
-  presents the empty table only; and two constellations that present one table differ by the indices
-  of their stars and by a variant of each star.
-- *Closure* (`tableClosure`): for table arrows `F : X → Y` and `G : Y → Z`, the composite function
-  has a table, and every selected composite of `rowTable F` then `rowTable G` presents exactly the
-  table arrows `X → Z` of the composite function. With an empty `X` it is the empty constellation,
-  by absorption.
+- *The explicit equality and the order of the rows* (`tableEqRowOrder`; proved,
+  `tableEqRowOrder_holds`): two table arrows `X → Y` are equal iff one is the other with its rows
+  in another order.
+- *What presenting identifies* (`tablePresentation`; proved, `tablePresentation_holds`): a row
+  table presents its rows; a constellation that presents a table arrow presents exactly the table
+  arrows equal to it; the empty constellation presents the empty table only; and two constellations
+  that present one table differ by the indices of their stars and by a variant of each star.
+- *Closure* (`tableClosure`; proved, `tableClosure_holds`): for table arrows `F : X → Y` and
+  `G : Y → Z`, the composite function has a table, and every selected composite of `rowTable F`
+  then `rowTable G` presents exactly the table arrows `X → Z` of the composite function. With an
+  empty `X` it is the empty constellation, by absorption.
 - *Existence, apart* (`tableCompositeExists`): a selected composite exists under `HMGU`; with an
   empty table it exists with no `HMGU`; and one of the two tables is empty exactly when the source
   is. So `HMGU` is needed exactly at a nonempty source.
@@ -324,16 +325,17 @@ def TableCarrier.IsValuesOf (X : TableCarrier) (A : CaseSort genSignature.Base) 
 
 /-! ## The targets -/
 
-/-- **The statement: the explicit equality is the equality of rows up to their order** (target;
-ledger G1.comp, given S0.*; the review of #522, item 6: "explicit table equality/quotient"): two
-table arrows `X → Y` have the same pairs iff one is a permutation of the other (`List.Perm`). So the
-classes of the explicit equality are the table arrows up to the order of their rows, and nothing
-else is identified. -/
+/-- **The statement: the explicit equality is the equality of rows up to their order** (target,
+proved in `CaseTyped.TableCategoryProofs`: `tableEqRowOrder_holds`; ledger G1.comp, given S0.*; the
+review of #522, item 6: "explicit table equality/quotient"): two table arrows `X → Y` have the same
+pairs iff one is a permutation of the other (`List.Perm`). So the classes of the explicit equality
+are the table arrows up to the order of their rows, and nothing else is identified. -/
 def tableEqRowOrder : Prop :=
   ∀ (X Y : TableCarrier) (F F' : List (Term signature × Term signature)),
     IsTableArrow X Y F → IsTableArrow X Y F' → (TableEq F F' ↔ F.Perm F')
 
-/-- **The statement: what presenting identifies** (target; ledger G1.comp, given S0.*; #58 record
+/-- **The statement: what presenting identifies** (target, proved in
+`CaseTyped.TableCategoryProofs`: `tablePresentation_holds`; ledger G1.comp, given S0.*; #58 record
 7327471280, H3c.2, l. 21: "At the table presentation quotient"):
 - a row table presents its rows;
 - a constellation that presents a table arrow `H : X → Y` presents a table arrow `H' : X → Y` iff
@@ -357,11 +359,12 @@ def tablePresentation : Prop :=
         ∀ o, (E.starAt o).Variant (E'.starAt (e.forward o))
 
 /-- **The statement: closure, the selected composites of two table arrows present the composite
-function** (target; ledger G1.comp, given S0.*, S1.wire, with the supplied selection
-`IsSelectedExecution` (S0.exec); the review of #517, item 8: "selected-execution closure"; #58
-record 7327471280, H3c.2, l. 19: "the result is precisely the closed table of partial-function
-composition up to presentation. For total functions this is total, including empty source"): for
-table arrows `F : X → Y` and `G : Y → Z`, at any atom of the cut,
+function** (target, proved in `CaseTyped.TableCategoryProofs`: `tableClosure_holds`; ledger G1.comp,
+given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); the review of
+#517, item 8: "selected-execution closure"; #58 record 7327471280, H3c.2, l. 19: "the result is
+precisely the closed table of partial-function composition up to presentation. For total functions
+this is total, including empty source"): for table arrows `F : X → Y` and `G : Y → Z`, at any atom
+of the cut,
 - the composite function has a table: some table arrow `X → Z` is a table of the composite function
   (`IsCompositeTable`), a fact about lists of rows, with no execution;
 - every selected composite `E` of `rowTable F` then `rowTable G` (`SelectedCompositeExecution`)

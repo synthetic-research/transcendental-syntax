@@ -1,0 +1,631 @@
+import Experiments.CaseTyped.TableCategory
+
+/-!
+# R_c⁺: the finite category of total-function tables, with empty carriers (the proofs)
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves the statements of
+`CaseTyped.TableCategory`, the specification of the finite category of total-function tables with
+empty carriers that the reviews of #512, #517 and #522 name next (review 6149883564, item 8;
+review 6154361203, item 8; review 6157090838, item 6). Each statement `X` of the specification is
+proved here as `X_holds`, in the specification's order; a statement with no `X_holds` here is not
+proved. No statement is changed. Composition is by H3c's selected execution, #512's supplied rule.
+
+**What it proves.**
+- *The explicit equality and the order of the rows* (`tableEqRowOrder_holds`): two table arrows
+  `X → Y` have the same pairs iff one is a permutation of the other (`tableEq_iff_perm`), each
+  repeating no row. With it the grammar's facts: a table arrow is total and functional, has one
+  row for each element of its source, has closed rows, and is empty iff its source is
+  (`IsTableArrow.total`, `IsTableArrow.functional`, `IsTableArrow.length_eq`,
+  `IsTableArrow.closedRows`, `IsTableArrow.eq_nil_iff`); and the composite function of two table
+  arrows has a table (`exists_compositeTable`), with no execution.
+- *What presenting identifies* (`tablePresentation_holds`): a row table presents its rows
+  (`presentsTable_rowTable`); a constellation that presents a table arrow presents exactly the
+  table arrows equal to it (`PresentsTable.of_tableEq`, `mem_of_presentsTable`); the empty
+  constellation presents the empty table only (`presentsTable_empty_iff`); and two constellations
+  that present one table correspond occurrence by occurrence, each star a variant of its
+  counterpart. A star with the two ground rays `+i(c)` and `−o(d)`, in either order, is a variant
+  of the row's star `[+i(c), −o(d)]` (`variant_groundStar_of_rays`), and of no other row's
+  (`eq_of_variant_groundStar`).
+- *Closure* (`tableClosure_holds`): for table arrows `F : X → Y` and `G : Y → Z`, every selected
+  composite `E` of `rowTable F` then `rowTable G` has, at its occurrences, the rows of the composite
+  function, each once (`tableComposite_rows`, from #512's `selectedExecutionConserves_holds`); so
+  `E` presents a list `H` iff `H` is a table arrow `X → Z` and a table of the composite function.
+  With `X` empty, `E` is the empty constellation, by #512's `selectedEmptyAbsorbs_holds`.
+
+**Source contract.**
+- The statements, and the reviews and the record they come from, are
+  `CaseTyped.TableCategory`'s: the review of #512 (review 6149883564), item 8; the review of #517
+  (review 6154361203), item 8; the review of #522 (review 6157090838), items 3 and 6; the H3c
+  record, #58 comment 7327471280, H3c.2, ll. 19 and 21, and H3c.3, l. 27.
+- For closure, H3c.2, l. 19: "every selected execution has exactly one occurrence for each
+  compatible pair, whose output is the two ground external rays, irrespective of principal
+  solution and variant … For finite closed tables of partial *functions* with distinct guards,
+  compatible pairs have distinct first guards, hence the result is precisely the closed table of
+  partial-function composition up to presentation. For total functions this is total, including
+  empty source". Its first sentence is #512's `selectedExecutionConserves_holds`
+  (`CaseTyped.CutDischarge`); the rest is proved here, for total functions.
+
+**What is not claimed.** What `CaseTyped.TableCategory` does not claim: no extension of `EquivC`
+or of D1-b to empty sorts, no initial object among sequent members and no hom-set theorem for
+unrestricted membership, no internal empty type, nothing about the typed boundary obligations, and
+no justification of the supplied selection. Closure is for table arrows, tables of total functions:
+nothing is proved here about tables of partial functions or of relations, whose selected composites
+`selectedExecutionConserves_holds` describes pair by pair. No definition of Gate 0, no target of
+`CaseTyped.Targets`, no `EquivC`, `PSh` or `SelectedCompositeExecution`, and no statement of an
+existing theorem is changed: every declaration here is new.
+
+**Choices made here.**
+- *The rows of a selected composite* (`tableComposite_rows`) are read through #512's key, the
+  compatible pair of an occurrence: the row is the first row's input with the second row's output.
+  Its four clauses are what closure uses: the star's two rays, the pair of rows behind it, coverage
+  of every such pair, and one occurrence for each input.
+- *A presentation is built from rows* (`presentsTable_of_rows`): a row at each occurrence, the
+  rows those of the table, each once. The position of an occurrence's row in the table is chosen,
+  the library's terms having no decidable equality.
+- *The generic list lemmas* stay here, each with one consumer: `perm_of_nodup_of_mem_iff`,
+  `exists_indexBijection_of_mem_iff` and `exists_rows_of_forall_mem`. The library's
+  `LocalisedStellar.nodup_of_map` and `ProofStructure.inj_of_nodup_map` are used as they stand.
+
+**Choice.** `Classical.choice` is used by `presentsTable_of_rows`, which chooses the position of
+each occurrence's row and the inverse of the correspondence (`IndexBijection.ofBijective`), and by
+the declarations that mention a selected composite, through `SelectedCompositeExecution` (the cut
+union's relocations and `freezeRay`, as in `CaseTyped.CutDischarge`): `tableComposite_rows` and
+`tableClosure_holds`. Choice-free: the three list lemmas, the grammar's lemmas
+(`IsTableArrow.nodup_inputs`, `IsTableArrow.nodup`, `IsTableArrow.input_mem`,
+`IsTableArrow.output_mem`, `IsTableArrow.total`, `IsTableArrow.functional`,
+`IsTableArrow.length_eq`, `IsTableArrow.closedRows`, `IsTableArrow.eq_nil_iff`,
+`IsTableArrow.source_eq_nil`, `tableEq_iff_perm`, `exists_compositeTable`),
+`tableEqRowOrder_holds`, `eq_of_variant_groundStar`, `variant_groundStar_of_rays`,
+`presentsTable_rowTable`, `presentsTable_empty_iff`, `mem_of_presentsTable`,
+`PresentsTable.of_tableEq` and `tablePresentation_holds`.
+
+**Ledger** (plan §4). Scope: base. Supplied here: nothing; the grammar is
+`CaseTyped.TableCategory`'s, and the selection is #512's `IsSelectedExecution` (supplied, S0.exec).
+Generated here, with the H3c record: `tableEqRowOrder_holds` and `tablePresentation_holds`
+(G1.comp, given S0.*); `tableComposite_rows` and `tableClosure_holds` (G1.comp, given S0.*,
+S1.wire). Support: the grammar's lemmas (S0.sequent; `tableEq_iff_perm` S0.interface), the
+presentation's lemmas (S0.exec), and the three list lemmas (no item).
+
+**Imports.** `CaseTyped.TableCategory`, for the specification; through it
+`CaseTyped.CutDischarge` (`rowTable`, `ClosedRows`, `occurs_rowTable`, `rowTable_apply`,
+`ClosedRows.plainArrowShape`, `SelectedCompositeExecution`, `selectedExecutionConserves_holds`,
+`selectedEmptyAbsorbs_holds`), `CaseTyped.Realisation` (`groundStar`), `CaseTyped.Sorts`
+(`exists_fin_family`, `eq_nil_of_forall_not_mem`, `unitTerm`), `LocalisedStellar.GNetCells`
+(`nodup_of_map`), the localised model's `siteRay_inj` and `rename_siteRay`, and the library's
+`ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`, `IndexBijection.ofBijective`,
+`starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`, `Term.subst_of_ground` and
+`RawStar.Variant`'s lemmas. It imports no calibration module; no foundation module imports it.
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+/-! ## Lists: permutations of lists with no repetition, and rows with distinct inputs -/
+
+section Lists
+
+/-- **Two lists with no repetition and the same members are permutations of one another** (support;
+ledger `-`): by induction on the first, splitting the second at the first's head
+(`List.append_of_mem`, `List.perm_middle`). The library's `List.perm_ext_iff_of_nodup` states it
+with `Classical.choice`; this proof uses none. -/
+theorem perm_of_nodup_of_mem_iff {α : Type} : ∀ {l₁ l₂ : List α}, l₁.Nodup → l₂.Nodup →
+    (∀ a, a ∈ l₁ ↔ a ∈ l₂) → l₁.Perm l₂
+  | [], l₂, _, _, h => by
+      have : l₂ = [] := eq_nil_of_forall_not_mem fun a ha => List.not_mem_nil ((h a).mpr ha)
+      rw [this]
+  | a :: t, l₂, h₁, h₂, h => by
+      obtain ⟨s₁, s₂, rfl⟩ := List.append_of_mem ((h a).mp List.mem_cons_self)
+      have ht := List.nodup_cons.mp h₁
+      have hs := List.nodup_cons.mp (List.perm_middle.nodup h₂)
+      refine List.perm_cons_append_cons a (perm_of_nodup_of_mem_iff ht.2 hs.2 fun c => ?_)
+      constructor
+      · intro hc
+        have hc' := (h c).mp (List.mem_cons_of_mem a hc)
+        rcases List.mem_cons.mp (List.perm_middle.mem_iff.mp hc') with rfl | hc''
+        · exact absurd hc ht.1
+        · exact hc''
+      · intro hc
+        have hc' := (h c).mpr (List.perm_middle.mem_iff.mpr (List.mem_cons_of_mem a hc))
+        rcases List.mem_cons.mp hc' with rfl | hc''
+        · exact absurd hc hs.1
+        · exact hc''
+
+/-- **The positions of two lists with no repetition and the same members correspond** (support;
+ledger `-`): a bijection of positions that keeps the entries. Each way is a finite choice of a
+position (`exists_fin_family`), and the two are inverse because no entry is repeated. No choice. -/
+theorem exists_indexBijection_of_mem_iff {α : Type} {l l' : List α} (hl : l.Nodup)
+    (hl' : l'.Nodup) (h : ∀ a, a ∈ l ↔ a ∈ l') :
+    ∃ σ : IndexBijection (Fin l.length) (Fin l'.length), ∀ i, l'.get (σ.forward i) = l.get i := by
+  obtain ⟨f, hf⟩ := exists_fin_family
+    (P := fun (i : Fin l.length) (j : Fin l'.length) => l'.get j = l.get i) fun i => by
+      obtain ⟨j, hj, e⟩ := List.mem_iff_getElem.mp ((h _).mp (List.getElem_mem i.isLt))
+      exact ⟨⟨j, hj⟩, e⟩
+  obtain ⟨g, hg⟩ := exists_fin_family
+    (P := fun (j : Fin l'.length) (i : Fin l.length) => l.get i = l'.get j) fun j => by
+      obtain ⟨i, hi, e⟩ := List.mem_iff_getElem.mp ((h _).mpr (List.getElem_mem j.isLt))
+      exact ⟨⟨i, hi⟩, e⟩
+  exact ⟨⟨f, g, fun i => Fin.ext ((List.Nodup.getElem_inj hl).mp ((hg (f i)).trans (hf i))),
+    fun j => Fin.ext ((List.Nodup.getElem_inj hl').mp ((hf (g j)).trans (hg j)))⟩, hf⟩
+
+/-- **Finite choice, into lists of rows** (support; ledger `-`): a relation total on a list is read
+as a list of rows with those inputs, in order. By induction on the list, with no choice: the rows
+are a list, not a map of terms, so no equality of terms is decided (`exists_fun_of_forall_mem`, in
+`CaseTyped.ArrowCategory`, reads a map and decides it classically). -/
+theorem exists_rows_of_forall_mem {α β : Type} {P : α → β → Prop} : ∀ {l : List α},
+    (∀ x ∈ l, ∃ y, P x y) → ∃ F : List (α × β), F.map Prod.fst = l ∧ ∀ r ∈ F, P r.1 r.2
+  | [], _ => ⟨[], rfl, fun _ h => absurd h List.not_mem_nil⟩
+  | x :: l, h => by
+      obtain ⟨y, hy⟩ := h x List.mem_cons_self
+      obtain ⟨F, hF, hP⟩ := exists_rows_of_forall_mem fun z hz => h z (List.mem_cons_of_mem x hz)
+      refine ⟨(x, y) :: F, by rw [List.map_cons, hF], fun r hr => ?_⟩
+      rcases List.mem_cons.mp hr with rfl | hr'
+      · exact hy
+      · exact hP r hr'
+
+end Lists
+
+/-! ## The grammar: a table arrow is a total function, given by its rows -/
+
+section Grammar
+
+variable {X Y Z : TableCarrier} {F F' G H : List (Term signature × Term signature)}
+
+/-- **The inputs of a table arrow are distinct** (support; ledger S0.sequent). -/
+theorem IsTableArrow.nodup_inputs (hF : IsTableArrow X Y F) : (F.map Prod.fst).Nodup :=
+  hF.1.nodup_iff.mpr X.nodup
+
+/-- **A table arrow repeats no row** (support; ledger S0.sequent). -/
+theorem IsTableArrow.nodup (hF : IsTableArrow X Y F) : F.Nodup :=
+  LocalisedStellar.nodup_of_map hF.nodup_inputs
+
+/-- **The input of a row of a table arrow `X → Y` is in `X`** (support; ledger S0.sequent). -/
+theorem IsTableArrow.input_mem (hF : IsTableArrow X Y F) {x y : Term signature}
+    (h : (x, y) ∈ F) : x ∈ X.elems :=
+  hF.1.mem_iff.mp (List.mem_map.mpr ⟨(x, y), h, rfl⟩)
+
+/-- **The output of a row of a table arrow `X → Y` is in `Y`** (support; ledger S0.sequent). -/
+theorem IsTableArrow.output_mem (hF : IsTableArrow X Y F) {x y : Term signature}
+    (h : (x, y) ∈ F) : y ∈ Y.elems :=
+  hF.2 (x, y) h
+
+/-- **A table arrow is total: every element of `X` has a row** (support; ledger S0.sequent). -/
+theorem IsTableArrow.total (hF : IsTableArrow X Y F) {x : Term signature} (hx : x ∈ X.elems) :
+    ∃ y, (x, y) ∈ F := by
+  obtain ⟨r, hr, rfl⟩ := List.mem_map.mp (hF.1.mem_iff.mpr hx)
+  exact ⟨r.2, hr⟩
+
+/-- **A table arrow is a function: an input has one output** (support; ledger S0.sequent). -/
+theorem IsTableArrow.functional (hF : IsTableArrow X Y F) {x y y' : Term signature}
+    (h : (x, y) ∈ F) (h' : (x, y') ∈ F) : y = y' :=
+  congrArg Prod.snd (ProofStructure.inj_of_nodup_map hF.nodup_inputs h h' rfl)
+
+/-- **A table arrow has one row for each element of its source** (support; ledger S0.sequent). -/
+theorem IsTableArrow.length_eq (hF : IsTableArrow X Y F) : F.length = X.elems.length := by
+  have h := hF.1.length_eq
+  rwa [List.length_map] at h
+
+/-- **The rows of a table arrow are closed** (support; ledger S0.sequent): the carriers' elements
+are plain and ground. So its row table is a factor of H3c's fragment
+(`ClosedRows.plainArrowShape`). -/
+theorem IsTableArrow.closedRows (hF : IsTableArrow X Y F) : ClosedRows F :=
+  fun r hr => ⟨X.closed r.1 (hF.input_mem (y := r.2) hr), Y.closed r.2 (hF.2 r hr)⟩
+
+/-- **A table arrow is the empty table iff its source is empty** (support; ledger S0.sequent). -/
+theorem IsTableArrow.eq_nil_iff (hF : IsTableArrow X Y F) : F = [] ↔ X.elems = [] := by
+  constructor
+  · rintro rfl
+    exact (hF.1.nil_eq).symm
+  · intro h
+    have h1 := hF.1
+    rw [h] at h1
+    exact List.map_eq_nil_iff.mp h1.eq_nil
+
+/-- **A table arrow into an empty carrier has an empty source** (support; ledger S0.sequent): a row
+would have its output in the target. -/
+theorem IsTableArrow.source_eq_nil (hF : IsTableArrow X Y F) (hY : Y.elems = []) :
+    X.elems = [] :=
+  hF.eq_nil_iff.mp (eq_nil_of_forall_not_mem fun r hr =>
+    List.not_mem_nil (hY ▸ hF.2 r hr))
+
+/-- **The explicit equality of two table arrows is the equality of their rows up to order**
+(support; ledger S0.interface): each repeats no row, so the same pairs make a permutation
+(`perm_of_nodup_of_mem_iff`). No choice. -/
+theorem tableEq_iff_perm (hF : IsTableArrow X Y F) (hF' : IsTableArrow X Y F') :
+    TableEq F F' ↔ F.Perm F' :=
+  ⟨fun h => perm_of_nodup_of_mem_iff hF.nodup hF'.nodup fun r => h r.1 r.2,
+    fun h _ _ => h.mem_iff⟩
+
+/-- **The composite function of two table arrows has a table** (support; ledger S0.sequent): for
+`F : X → Y` and `G : Y → Z`, a table arrow `X → Z` whose pairs are the composite's
+(`IsCompositeTable`), with `F`'s inputs in `F`'s order: each row `(x, y)` of `F` gives the row
+`(x, z)` with `(y, z)` the row of `G` at `y`. A fact about lists of rows: no execution, and no
+choice (`exists_rows_of_forall_mem`). -/
+theorem exists_compositeTable (hF : IsTableArrow X Y F) (hG : IsTableArrow Y Z G) :
+    ∃ H, IsTableArrow X Z H ∧ IsCompositeTable F G H := by
+  obtain ⟨K, hK, hP⟩ := exists_rows_of_forall_mem (l := F)
+    (P := fun r z => (r.2, z) ∈ G) fun r hr => hG.total (hF.2 r hr)
+  -- `K` pairs each row of `F` with its output through `G`
+  refine ⟨K.map fun p => (p.1.1, p.2), ⟨?_, fun r hr => ?_⟩, fun x z => ⟨fun h => ?_, ?_⟩⟩
+  · rw [List.map_map]
+    have e : (K.map (Prod.fst ∘ fun p : (Term signature × Term signature) × Term signature =>
+        (p.1.1, p.2))) = (K.map Prod.fst).map Prod.fst := by
+      rw [List.map_map]
+      rfl
+    rw [e, hK]
+    exact hF.1
+  · obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hr
+    exact hG.2 (p.1.2, p.2) (hP p hp)
+  · obtain ⟨p, hp, e⟩ := List.mem_map.mp h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
+    have hpF : p.1 ∈ F := hK ▸ List.mem_map.mpr ⟨p, hp, rfl⟩
+    exact ⟨p.1.2, hpF, hP p hp⟩
+  · rintro ⟨y, hxy, hyz⟩
+    obtain ⟨p, hp, e⟩ := List.mem_map.mp (hK ▸ hxy : (x, y) ∈ K.map Prod.fst)
+    refine List.mem_map.mpr ⟨p, hp, ?_⟩
+    have h1 : (y, p.2) ∈ G := by
+      have h1 := hP p hp
+      rw [e] at h1
+      exact h1
+    have hz : p.2 = z := hG.functional h1 hyz
+    rw [e, hz]
+
+end Grammar
+
+/-- **`tableEqRowOrder`, proved** (generated; ledger G1.comp, given S0.*; the review of #522, item
+6: "explicit table equality/quotient"): `tableEq_iff_perm`. No choice. -/
+theorem tableEqRowOrder_holds : tableEqRowOrder :=
+  fun _ _ _ _ hF hF' => tableEq_iff_perm hF hF'
+
+/-! ## Reading a constellation as a table
+
+A row's star `[+i(c), −o(d)]` (`groundStar`) against a star with the two ground rays `+i(c)` and
+`−o(d)`, in either order: the second is a variant of the first, and of no other row's star. Then
+presentations from a row at each occurrence, and what presenting identifies
+(`tablePresentation_holds`). -/
+
+section Presentation
+
+variable {X Y : TableCarrier} {E E' : RawConstellation signature}
+  {H H' : List (Term signature × Term signature)}
+
+/-- **A star with the ground rays `+i(c)` and `−o(d)` is a variant of the row's star
+`[+i(c'), −o(d')]` only for the row `(c, d)`** (support; ledger S0.exec): a variant renames
+variables, of which a ground ray has none, and reindexes the rays, which keeps each ray's sign and
+site (`LocalisedStellar.siteRay_inj`). So a presented row is determined by its star. No choice. -/
+theorem eq_of_variant_groundStar {s : RawStar signature} {c d c' d' : Term signature}
+    (hc : Term.Ground c) (hd : Term.Ground d)
+    (h₀ : ∃ i, s.2 i = LocalisedStellar.siteRay true (rootSite 0) c)
+    (h₁ : ∃ i, s.2 i = LocalisedStellar.siteRay false (rootSite 1) d)
+    (h : s.Variant (groundStar c' d')) : c' = c ∧ d' = d := by
+  obtain ⟨π, ρ, hρ⟩ := h
+  obtain ⟨i₀, hi₀⟩ := h₀
+  obtain ⟨i₁, hi₁⟩ := h₁
+  have e₀ := hρ i₀
+  rw [hi₀, LocalisedStellar.rename_siteRay, Term.rename_eq_subst, Term.subst_of_ground hc] at e₀
+  have e₁ := hρ i₁
+  rw [hi₁, LocalisedStellar.rename_siteRay, Term.rename_eq_subst, Term.subst_of_ground hd] at e₁
+  constructor
+  · revert e₀
+    show _ = (if (π.forward i₀).val = 0 then _ else _) → _
+    split
+    · intro e
+      exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+    · intro e
+      exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+  · revert e₁
+    show _ = (if (π.forward i₁).val = 0 then _ else _) → _
+    split
+    · intro e
+      exact absurd (LocalisedStellar.siteRay_inj e).1 (by decide)
+    · intro e
+      exact ((LocalisedStellar.siteRay_inj e).2.2).symm
+
+/-- **A star that is the two rays `+i(c)` and `−o(d)`, in either order, is a variant of the row's
+star `[+i(c), −o(d)]`** (support; ledger S0.exec): the two rays differ in sign, so they are at the
+star's two positions, and the reindexing that puts the `+` ray first, with no renaming, carries
+the star to `groundStar c d`. This is what `IsSelectedExecution` leaves free in a star of a
+selected composite of closed tables (`selectedExecutionConserves_holds`). No choice. -/
+theorem variant_groundStar_of_rays {s : RawStar signature} {c d : Term signature}
+    (hsize : s.1 = 2) (h₀ : ∃ i, s.2 i = LocalisedStellar.siteRay true (rootSite 0) c)
+    (h₁ : ∃ i, s.2 i = LocalisedStellar.siteRay false (rootSite 1) d) :
+    s.Variant (groundStar c d) := by
+  obtain ⟨n, star⟩ := s
+  dsimp only at hsize
+  subst hsize
+  obtain ⟨i₀, hi₀⟩ := h₀
+  obtain ⟨i₁, hi₁⟩ := h₁
+  dsimp only at hi₀ hi₁
+  have hne : i₀ ≠ i₁ := fun e => by
+    rw [e, hi₁] at hi₀
+    exact absurd (LocalisedStellar.siteRay_inj hi₀).1 (by decide)
+  have hcover : ∀ x : Fin 2, x = i₀ ∨ x = i₁ := fun x => by
+    have hv : i₀.val ≠ i₁.val := fun e => hne (Fin.ext e)
+    have hb₀ : i₀.val < 2 := i₀.isLt
+    have hb₁ : i₁.val < 2 := i₁.isLt
+    by_cases hx : x.val = i₀.val
+    · exact .inl (Fin.ext hx)
+    · exact .inr (Fin.ext (by omega))
+  refine RawStar.Variant.symm ⟨IndexBijection.ofTwo i₀ i₁ hne hcover,
+    VariablePermutation.identity, fun w => ?_⟩
+  show Term.rename id (if w.val = 0 then LocalisedStellar.siteRay true (rootSite 0) c
+    else LocalisedStellar.siteRay false (rootSite 1) d) = star (if w.val = 0 then i₀ else i₁)
+  rw [Term.rename_id]
+  by_cases hw : w.val = 0
+  · rw [ite_eq_left hw, ite_eq_left hw, hi₀]
+  · rw [ite_eq_right hw, ite_eq_right hw, hi₁]
+
+/-- **A constellation presents a table when each occurrence has a row of it, star for row**
+(support; ledger S0.exec): given a row at each occurrence, the star there a variant of the row's
+star, the rows those of `H`, each row of `H` at some occurrence and at one only, and `H` with no
+repetition, the occurrences correspond one to one to the positions of `H`. The position of an
+occurrence's row is chosen (`Classical.choose`), the library's terms having no decidable equality,
+and the correspondence is a bijection with a chosen inverse (`IndexBijection.ofBijective`). -/
+theorem presentsTable_of_rows (row : E.Occurrence → Term signature × Term signature)
+    (hvar : ∀ o, (E.starAt o).Variant (groundStar (row o).1 (row o).2))
+    (hmem : ∀ o, row o ∈ H) (hsurj : ∀ r ∈ H, ∃ o, row o = r)
+    (hinj : ∀ o o', row o = row o' → o = o') (hH : H.Nodup) : PresentsTable E H := by
+  have hidx : ∀ o, ∃ i : Fin H.length, H.get i = row o := fun o => by
+    obtain ⟨i, hi, e⟩ := List.mem_iff_getElem.mp (hmem o)
+    exact ⟨⟨i, hi⟩, e⟩
+  let f : E.Occurrence → Fin H.length := fun o => Classical.choose (hidx o)
+  have hf : ∀ o, H.get (f o) = row o := fun o => Classical.choose_spec (hidx o)
+  have finj : Function.Injective f := fun o o' h =>
+    hinj o o' ((hf o).symm.trans ((congrArg H.get h).trans (hf o')))
+  have fsurj : ∀ i, ∃ o, f o = i := fun i => by
+    obtain ⟨o, ho⟩ := hsurj (H.get i) (List.getElem_mem i.isLt)
+    exact ⟨o, Fin.ext ((List.Nodup.getElem_inj hH).mp ((hf o).trans ho))⟩
+  refine ⟨IndexBijection.ofBijective f finj fsurj, fun o => ?_⟩
+  show (E.starAt o).Variant (groundStar (H.get (f o)).1 (H.get (f o)).2)
+  rw [hf o]
+  exact hvar o
+
+/-- **A row table presents its rows** (support; ledger S0.exec): its star at `k` is the star of
+the `k`-th row (`rowTable_apply`), and its occurrences are the positions of the rows
+(`occurs_rowTable`). No choice. -/
+theorem presentsTable_rowTable (F : List (Term signature × Term signature)) :
+    PresentsTable (rowTable F) F := by
+  refine ⟨⟨fun o => ⟨o.val, occurs_rowTable.mp o.property⟩,
+    fun i => ⟨i.val, occurs_rowTable.mpr i.isLt⟩, fun _ => rfl, fun _ => rfl⟩, fun o => ?_⟩
+  have hk : o.val < F.length := occurs_rowTable.mp o.property
+  have hs : rowTable F o.val = some (groundStar F[o.val].1 F[o.val].2) := by
+    rw [rowTable_apply, List.getElem?_eq_getElem hk]
+    rfl
+  rw [starAt_of_eq_some hs]
+  exact RawStar.Variant.refl _
+
+/-- **The empty constellation presents the empty table, and no other list** (support; ledger
+S0.exec): it has no occurrence, and a presented table has as many rows as the constellation has
+occurrences. No choice. -/
+theorem presentsTable_empty_iff :
+    PresentsTable (emptyConstellation signature) H ↔ H = [] := by
+  constructor
+  · rintro ⟨e, -⟩
+    cases H with
+    | nil => rfl
+    | cons r t =>
+        exact absurd (e.backward ⟨0, Nat.succ_pos _⟩).property
+          (not_occurs_empty signature _)
+  · rintro rfl
+    exact ⟨⟨fun o => absurd o.property (not_occurs_empty signature _), fun i => i.elim0,
+      fun o => absurd o.property (not_occurs_empty signature _), fun i => i.elim0⟩,
+      fun o => absurd o.property (not_occurs_empty signature _)⟩
+
+/-- **The rows of a presented table with ground rows are rows of every table that the
+constellation presents** (support; ledger S0.exec): at each occurrence the two presentations give
+two rows' stars that are variants of one star, so of one another, and a ground row's star is a
+variant of no other row's (`eq_of_variant_groundStar`). No choice. -/
+theorem mem_of_presentsTable (hE : PresentsTable E H) (hE' : PresentsTable E H')
+    (hH : ∀ r ∈ H, Term.Ground r.1 ∧ Term.Ground r.2) : ∀ r ∈ H, r ∈ H' := by
+  obtain ⟨e, hvar⟩ := hE
+  obtain ⟨e', hvar'⟩ := hE'
+  intro r hr
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hr
+  have h := hvar (e.backward ⟨i, hi⟩)
+  rw [e.rightInv] at h
+  have h' := h.symm.trans (hvar' (e.backward ⟨i, hi⟩))
+  have hg := hH _ (List.getElem_mem hi)
+  obtain ⟨e₁, e₂⟩ := eq_of_variant_groundStar (s := groundStar (H[i]).1 (H[i]).2) hg.1 hg.2
+    ⟨⟨0, Nat.zero_lt_two⟩, rfl⟩ ⟨⟨1, Nat.one_lt_two⟩, rfl⟩ h'
+  have : H'.get (e'.forward (e.backward ⟨i, hi⟩)) = H[i] := Prod.ext e₁ e₂
+  rw [← this]
+  exact List.getElem_mem _
+
+/-- **Presenting does not see the order of the rows** (support; ledger S0.exec): a constellation
+that presents a table arrow `H` presents every table arrow with the same pairs, the positions of
+the two tables corresponding row for row (`exists_indexBijection_of_mem_iff`). No choice. -/
+theorem PresentsTable.of_tableEq (hH : IsTableArrow X Y H) (hH' : IsTableArrow X Y H')
+    (hE : PresentsTable E H) (heq : TableEq H H') : PresentsTable E H' := by
+  obtain ⟨e, hvar⟩ := hE
+  obtain ⟨σ, hσ⟩ := exists_indexBijection_of_mem_iff hH.nodup hH'.nodup fun r => heq r.1 r.2
+  refine ⟨e.trans σ, fun o => ?_⟩
+  show (E.starAt o).Variant (groundStar (H'.get (σ.forward (e.forward o))).1
+    (H'.get (σ.forward (e.forward o))).2)
+  rw [hσ]
+  exact hvar o
+
+end Presentation
+
+/-- **`tablePresentation`, proved** (generated; ledger G1.comp, given S0.*; #58 record 7327471280,
+H3c.2, l. 21: "At the table presentation quotient"): a row table presents its rows
+(`presentsTable_rowTable`); a constellation that presents a table arrow presents exactly the table
+arrows equal to it (`PresentsTable.of_tableEq`, and `mem_of_presentsTable` both ways, a table
+arrow's rows being ground); the empty constellation presents the empty table only
+(`presentsTable_empty_iff`); and two presentations of one table compose to a correspondence of
+occurrences with variant stars. No choice. -/
+theorem tablePresentation_holds : tablePresentation := by
+  refine ⟨presentsTable_rowTable, fun X Y E H H' hH hH' hE => ⟨fun hE' x y => ?_, fun heq =>
+    hE.of_tableEq hH hH' heq⟩, fun H => presentsTable_empty_iff, ?_⟩
+  · have g : ∀ {K : List (Term signature × Term signature)}, IsTableArrow X Y K →
+        ∀ r ∈ K, Term.Ground r.1 ∧ Term.Ground r.2 := fun hK r hr =>
+      ⟨(hK.closedRows r hr).1.2, (hK.closedRows r hr).2.2⟩
+    exact ⟨mem_of_presentsTable hE hE' (g hH) (x, y),
+      mem_of_presentsTable hE' hE (g hH') (x, y)⟩
+  · rintro E E' H ⟨e, hvar⟩ ⟨e', hvar'⟩
+    refine ⟨e.trans e'.symm, fun o => ?_⟩
+    have h' := hvar' (e'.backward (e.forward o))
+    rw [e'.rightInv] at h'
+    exact (hvar o).trans h'.symm
+
+/-! ## Closure: the selected composites of two table arrows present the composite function
+
+#512's conservation (`selectedExecutionConserves_holds`) gives every selected execution of a cut
+of closed tables one star for each compatible pair of rows, the two ground external rays. Between
+table arrows `F : X → Y` and `G : Y → Z` the compatible pairs are the rows of `F`, each with the one
+row of `G` at its output, so the stars are the rows of the composite function, each once. -/
+
+section Closure
+
+variable {X Y Z : TableCarrier} {F G : List (Term signature × Term signature)} {b : Nat}
+  {E : RawConstellation signature}
+
+/-- **The rows of a selected composite of two table arrows** (generated; ledger G1.comp, given
+S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec); #58 record 7327471280,
+H3c.2, l. 19: "every selected execution has exactly one occurrence for each compatible pair, whose
+output is the two ground external rays"): for table arrows `F : X → Y` and `G : Y → Z` and a
+selected composite `E` of their row tables, a row `(x, z)` at each occurrence of `E`, such that
+- the star there has exactly two rays, `+i(x)` and `−o(z)`;
+- `(x, y)` is a row of `F` and `(y, z)` a row of `G`, for some `y`;
+- every such pair of rows is at some occurrence;
+- and two occurrences with one input are one.
+
+From #512's `selectedExecutionConserves_holds`, whose key names the compatible pair of an
+occurrence; a table arrow's inputs are distinct, so the pair is determined by the row of `F`. With
+choice, through the selected composite. -/
+theorem tableComposite_rows (hF : IsTableArrow X Y F) (hG : IsTableArrow Y Z G)
+    (hE : SelectedCompositeExecution b (rowTable F) (rowTable G) E) :
+    ∃ row : E.Occurrence → Term signature × Term signature,
+      (∀ o, (E.starAt o).1 = 2 ∧
+        (∃ i, (E.starAt o).2 i = LocalisedStellar.siteRay true (rootSite 0) (row o).1) ∧
+        ∃ i, (E.starAt o).2 i = LocalisedStellar.siteRay false (rootSite 1) (row o).2) ∧
+      (∀ o, ∃ y, ((row o).1, y) ∈ F ∧ (y, (row o).2) ∈ G) ∧
+      (∀ x y z, (x, y) ∈ F → (y, z) ∈ G → ∃ o, row o = (x, z)) ∧
+      ∀ o o', (row o).1 = (row o').1 → o = o' := by
+  obtain ⟨ρ₀, ρ₁, hρ, hsel⟩ := hE
+  obtain ⟨key, hinj, hQ, hstar⟩ :=
+    (selectedExecutionConserves_holds b ρ₀ ρ₁ F G hρ hF.closedRows hG.closedRows).2 E hsel
+  let row : E.Occurrence → Term signature × Term signature := fun o =>
+    (((F[(key o).1]?).map Prod.fst).getD unitTerm, ((G[(key o).2]?).map Prod.snd).getD unitTerm)
+  -- the two rows at an occurrence's key, compatible, with the star's rays
+  have hrow : ∀ o, ∃ r r', F[(key o).1]? = some r ∧ G[(key o).2]? = some r' ∧ r.2 = r'.1 ∧
+      row o = (r.1, r'.2) ∧ (E.starAt o).1 = 2 ∧
+      (∃ i, (E.starAt o).2 i = LocalisedStellar.siteRay true (rootSite 0) r.1) ∧
+      ∃ i, (E.starAt o).2 i = LocalisedStellar.siteRay false (rootSite 1) r'.2 := fun o => by
+    obtain ⟨r, r', hk, hj, hsize, h₀, h₁⟩ := hstar o
+    obtain ⟨r₁, r₁', hk₁, hj₁, hrr⟩ := (hQ (key o).1 (key o).2).mpr ⟨o, rfl⟩
+    obtain rfl := Option.some.inj (hk.symm.trans hk₁)
+    obtain rfl := Option.some.inj (hj.symm.trans hj₁)
+    refine ⟨r, r', hk, hj, hrr, ?_, hsize, h₀, h₁⟩
+    show (((F[(key o).1]?).map Prod.fst).getD unitTerm,
+      ((G[(key o).2]?).map Prod.snd).getD unitTerm) = (r.1, r'.2)
+    rw [hk, hj]
+    rfl
+  refine ⟨row, fun o => ?_, fun o => ?_, fun x y z hxy hyz => ?_, fun o o' h => ?_⟩
+  · obtain ⟨r, r', -, -, -, e, hsize, h₀, h₁⟩ := hrow o
+    rw [e]
+    exact ⟨hsize, h₀, h₁⟩
+  · obtain ⟨r, r', hk, hj, hrr, e, -⟩ := hrow o
+    rw [e]
+    exact ⟨r.2, List.mem_of_getElem? hk, by rw [hrr]; exact List.mem_of_getElem? hj⟩
+  · obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hxy
+    obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hyz
+    obtain ⟨o, ho⟩ := (hQ k j).mp ⟨(x, y), (y, z), hk, hj, rfl⟩
+    obtain ⟨r, r', hk', hj', -, e, -⟩ := hrow o
+    rw [ho] at hk' hj'
+    obtain rfl := Option.some.inj (hk.symm.trans hk')
+    obtain rfl := Option.some.inj (hj.symm.trans hj')
+    exact ⟨o, e⟩
+  · obtain ⟨r, r', hk, hj, hrr, e, -⟩ := hrow o
+    obtain ⟨s, s', hk', hj', hss, e', -⟩ := hrow o'
+    rw [e, e'] at h
+    have hrs : r = s := ProofStructure.inj_of_nodup_map hF.nodup_inputs (List.mem_of_getElem? hk)
+      (List.mem_of_getElem? hk') h
+    have hr's' : r' = s' := ProofStructure.inj_of_nodup_map hG.nodup_inputs
+      (List.mem_of_getElem? hj) (List.mem_of_getElem? hj') (by rw [← hrr, ← hss, hrs])
+    have hk1 : (key o).1 = (key o').1 :=
+      (List.Nodup.getElem?_inj (List.getElem?_eq_some_iff.mp hk).1 hF.nodup).mp
+        (by rw [hk, hk', hrs])
+    have hk2 : (key o).2 = (key o').2 :=
+      (List.Nodup.getElem?_inj (List.getElem?_eq_some_iff.mp hj).1 hG.nodup).mp
+        (by rw [hj, hj', hr's'])
+    exact hinj o o' (Prod.ext hk1 hk2)
+
+end Closure
+
+/-- **`tableClosure`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, with the supplied
+selection `IsSelectedExecution` (S0.exec); the review of #517, item 8: "selected-execution
+closure"; #58 record 7327471280, H3c.2, l. 19): the composite function has a table
+(`exists_compositeTable`); a selected composite has the rows of the composite function at its
+occurrences, each once (`tableComposite_rows`), so it presents every table arrow `X → Z` of the
+composite function (`presentsTable_of_rows`, `variant_groundStar_of_rays`), and a list that it
+presents has those rows at its positions (`eq_of_variant_groundStar`), so is such a table arrow;
+with `X` empty, `F` is the empty table and #512's absorption applies
+(`selectedEmptyAbsorbs_holds`). With choice, through the selected composite. -/
+theorem tableClosure_holds : tableClosure := by
+  intro b X Y Z F G hF hG
+  refine ⟨exists_compositeTable hF hG, fun E hE => ⟨fun H => ?_, fun hX => ?_⟩⟩
+  · obtain ⟨row, hstar, hmid, hcov, hinj⟩ := tableComposite_rows hF hG hE
+    have hground : ∀ o, Term.Ground (row o).1 ∧ Term.Ground (row o).2 := fun o => by
+      obtain ⟨y, hy, hy'⟩ := hmid o
+      exact ⟨(X.closed _ (hF.input_mem hy)).2, (Z.closed _ (hG.output_mem hy')).2⟩
+    constructor
+    · rintro ⟨e, hvar⟩
+      -- each row of `H` is the row of its occurrence
+      have hrow : ∀ o, H.get (e.forward o) = row o := fun o => by
+        obtain ⟨-, h₀, h₁⟩ := hstar o
+        obtain ⟨e₁, e₂⟩ := eq_of_variant_groundStar (hground o).1 (hground o).2 h₀ h₁ (hvar o)
+        exact Prod.ext e₁ e₂
+      have hget : ∀ (i : Nat) (hi : i < H.length), H[i] = row (e.backward ⟨i, hi⟩) :=
+        fun i hi => by
+          rw [← hrow, e.rightInv]
+          rfl
+      have hmem : ∀ r, r ∈ H ↔ ∃ o, row o = r := fun r => by
+        constructor
+        · intro hr
+          obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hr
+          exact ⟨e.backward ⟨i, hi⟩, (hget i hi).symm⟩
+        · rintro ⟨o, rfl⟩
+          rw [← hrow]
+          exact List.getElem_mem _
+      have hcomp : IsCompositeTable F G H := fun x z => by
+        rw [hmem]
+        constructor
+        · rintro ⟨o, ho⟩
+          obtain ⟨y, hy, hy'⟩ := hmid o
+          rw [ho] at hy hy'
+          exact ⟨y, hy, hy'⟩
+        · rintro ⟨y, hy, hy'⟩
+          exact hcov x y z hy hy'
+      refine ⟨⟨perm_of_nodup_of_mem_iff ?_ X.nodup fun x => ⟨fun hx => ?_, fun hx => ?_⟩,
+        fun r hr => ?_⟩, hcomp⟩
+      · refine List.pairwise_map.mpr (List.pairwise_iff_getElem.mpr fun i j hi hj hij h => ?_)
+        rw [hget i hi, hget j hj] at h
+        have := e.backward_injective (hinj _ _ h)
+        exact absurd (congrArg Fin.val this) (Nat.ne_of_lt hij)
+      · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
+        obtain ⟨o, rfl⟩ := (hmem r).mp hr
+        obtain ⟨y, hy, -⟩ := hmid o
+        exact hF.input_mem hy
+      · obtain ⟨y, hy⟩ := hF.total hx
+        obtain ⟨z, hz⟩ := hG.total (hF.output_mem hy)
+        exact List.mem_map.mpr ⟨(x, z), (hcomp x z).mpr ⟨y, hy, hz⟩, rfl⟩
+      · obtain ⟨o, rfl⟩ := (hmem r).mp hr
+        obtain ⟨y, -, hy'⟩ := hmid o
+        exact hG.output_mem hy'
+    · rintro ⟨hH, hcomp⟩
+      refine presentsTable_of_rows row
+        (fun o => variant_groundStar_of_rays (hstar o).1 (hstar o).2.1 (hstar o).2.2)
+        (fun o => ?_) (fun r hr => ?_) (fun o o' h => hinj o o' (congrArg Prod.fst h)) hH.nodup
+      · obtain ⟨y, hy, hy'⟩ := hmid o
+        exact (hcomp _ _).mpr ⟨y, hy, hy'⟩
+      · obtain ⟨y, hy, hy'⟩ := (hcomp r.1 r.2).mp hr
+        exact hcov r.1 y r.2 hy hy'
+  · have hFnil := hF.eq_nil_iff.mpr hX
+    subst hFnil
+    exact ((selectedEmptyAbsorbs_holds b _ _ hF.closedRows.plainArrowShape
+      hG.closedRows.plainArrowShape
+      (.inl fun k hk => Nat.not_lt_zero _ (occurs_rowTable.mp hk))).2 E).mp hE
+
+end TranscendentalSyntax.MLL.CaseTyped
