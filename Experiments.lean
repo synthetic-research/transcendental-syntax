@@ -118,6 +118,7 @@ import Experiments.CaseTyped.Naturals.CategoryTargets
 import Experiments.CaseTyped.Naturals.Category
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
+import Experiments.CaseTyped.PairingContexts
 import Experiments.CaseTyped.PairingContextCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
