@@ -89,13 +89,14 @@ about comprehension, dependent types, identity types or univalence.
   of some representatives only; that the class of every actual construction is `dist` is proved
   construction by construction (`dist_ofRep`), with no relation computed.
 
-**Choice.** No `Classical.choice` in the relation's lemmas (`distRel_isValue`, `distRel_total`,
-`distRel_onto`, `distRel_functional`, `distRel_injective`, `distRel_iff_branches`) nor in the
-inverse's shape and typing (`undistArrow_apply`, `undistArrow_toNat`, `rayRef_undistArrow`,
-`arrowShape_undistArrow`, `undistStar_rayTyped`, `typed_undistArrow`, `determinate_undistArrow`);
-IC6 (`arrowSequent_iff_exhaustiveAt_at`), D1-b, the shape converse's disjointness, the mention of
-`CompositeExecution` and `PairingExecution`, and #555's lemmas bring it into the others, by the
-axiom probe.
+**Choice.** By the axiom probe, no `Classical.choice` in the relation's lemmas (`distRel_isValue`,
+`distRel_total`, `distRel_onto`, `distRel_functional`, `distRel_injective`,
+`distRel_iff_branches`), in the inverse's shape, typing, R_c-shape, relation and determinacy
+(`undistArrow_apply`, `undistArrow_toNat`, `rayRef_undistArrow`, `arrowShape_undistArrow`,
+`undistStar_rayTyped`, `typed_undistArrow`, `rcShaped_undistArrow`, `arrowRel_undistArrow`,
+`determinate_undistArrow`), nor in `branchRel_iff` and `rel_copair`. IC6
+(`arrowSequent_iff_exhaustiveAt_at`, so the inverse's membership), D1-b, the mention of
+`CompositeExecution` and `PairingExecution`, and #555's other lemmas bring it into the others.
 
 **Ledger** (plan §4). Scope: base. Generated here: `inverseArrow_holds`, `caseArrow_undistArrow`
 and `undist_at` (G1.comp, given S0.*); `canonicalArrow_holds`, `distributive_holds` and

@@ -17,7 +17,10 @@ and binary products (`CaseTyped.ArrowQuotientUniversal`): the `≃_c`-classes of
 arrows at the fixed typing over a sort signature `S`, composition by execution. It is one typed
 category built from interaction, not the unique or a logically prior calculus. Statement first:
 this module holds the definitions and every target as a `def … : Prop`, **with no proof but those
-a definition needs**. The statements are committed before any proof.
+a definition needs**. The statements were committed before any proof; the five targets are now
+proved, each in full, in `CaseTyped.ArrowQuotientDistributiveProofs`, and P3's
+`Naturals.distributiveNat` from them, as stated, in
+`CaseTyped.Naturals.ArrowQuotientDistributiveInstances`.
 
 **What it defines**, over a sort signature `S`.
 - *The distribution's relation* (`distRel`): `inl(pair(u, v)) ↦ pair(u, inl v)` and
@@ -35,7 +38,7 @@ a definition needs**. The statements are committed before any proof.
   `(a, inr c) ↦ inr (a, c)`; that it is a representative at every three sorts (`UndistAt`), and its
   class (`undist`).
 
-**What it states.** Each is a target, to be proved as `X_holds`.
+**What it states.** Each is a target, proved as `X_holds`.
 - *The canonical arrow* (`canonicalArrow`): an actual construction exists with `HMGU`; every one
   is R_c-shaped, a member of `⊢ ((A × B) + (A × C))^⊥, A × (B + C)` and has the relation `distRel`,
   at every three sorts, its determinacy apart; its class is `dist`, at every proof of the statements
@@ -117,7 +120,7 @@ other targets. `dist` reads #555's `pair` and the owner's composition, which cho
 `distRel`, `UndistAt` and `undist` (G1.comp); `undistStar` and `undistArrow` (G1.comp, given S0.*);
 `BranchExecution` and `DistributionExecution` (G1.comp, given S0.*, S1.syntax and S1.wire); `dist`
 (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU, the existence of pairings being its
-hypothesis). Targets (generated, lean target until proved, each by its `X_holds`): `inverseArrow`
+hypothesis). Targets (generated, lean proved, each by its `X_holds`): `inverseArrow`
 (G1.comp, given S0.*); `inverseLaws` (G1.comp, given S0.*, S1.syntax and S1.wire); `canonicalArrow`
 and `distributive` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU); `noEqualiser` (G1.comp,
 given S0.*, S1.syntax and S1.wire).
@@ -231,7 +234,7 @@ def undist {S : SortSignature} (hu : UndistAt S) (A B C : CaseSort S.Base) :
 
 /-! ## The targets: the canonical arrow and its inverse -/
 
-/-- **The statement: the canonical arrow, by actual constructions, its parts apart** (target, to be
+/-- **The statement: the canonical arrow, by actual constructions, its parts apart** (target,
 proved in `CaseTyped.ArrowQuotientDistributiveProofs`: `canonicalArrow_holds`; ledger G1.comp,
 given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #555, 6176968952, item 6 (a), "the
 canonical distribution arrow built from injections/pairings"; IK report l. 333), over every sort
@@ -280,7 +283,7 @@ def canonicalArrow : Prop :=
         ArrowQuotientHom.rel hs (dist hj hk hkc hπ hpc hpk hex hA hc A B C) x y ↔
           distRel S A B C x y
 
-/-- **The statement: the written-out inverse, its parts apart** (target, to be proved in
+/-- **The statement: the written-out inverse, its parts apart** (target, proved in
 `CaseTyped.ArrowQuotientDistributiveProofs`: `inverseArrow_holds`; ledger G1.comp, given S0.*; the
 review of #555, 6176968952, item 6 (a), "has an explicit inverse"; VIK report l. 184), over every
 sort signature with a closed value of each sort, at every three sorts `A`, `B` and `C`:
@@ -307,7 +310,7 @@ def inverseArrow : Prop :=
       arrowQuotientRel (.prod A (.sum B C)) (.sum (.prod A B) (.prod A C)) undistArrow x y ↔
         distRel S A B C y x
 
-/-- **The statement: the inverse laws, through actual cuts and on the classes** (target, to be
+/-- **The statement: the inverse laws, through actual cuts and on the classes** (target,
 proved in `CaseTyped.ArrowQuotientDistributiveProofs`: `inverseLaws_holds`; ledger G1.comp, given
 S0.*, S1.syntax and S1.wire; the review of #555, 6176968952, item 6 (a), "with actual-cut inverse
 laws, not inferred merely from products/coproducts"; VIK report l. 191, "both composites equal the
@@ -352,7 +355,7 @@ def inverseLaws : Prop :=
       (arrowQuotientCategoryOf hι hex hA hc hl).IsIso (dist hj hk hkc hπ hpc hpk hex hA hc A B C)
 
 /-- **The statement: with principal unifiers, the canonical arrow is an isomorphism in the owner's
-category, at every three sorts** (target, to be proved in
+category, at every three sorts** (target, proved in
 `CaseTyped.ArrowQuotientDistributiveProofs`: `distributive_holds`; ledger G1.comp, given S0.*,
 S1.syntax, S1.wire and L.hMGU; IK report l. 88, "the category is distributive"), over every sort
 signature with a sort oracle, a code of its sorts and a closed value of each sort:
@@ -371,7 +374,7 @@ def distributive : Prop :=
 /-! ## The target: no equaliser of the injections `1 → 2` -/
 
 /-- **The statement: the injections `ι₁, ι₂ : 1 → 2` have no equaliser, no cone and no pullback, in
-this inhabited owner** (target, to be proved in `CaseTyped.ArrowQuotientDistributiveProofs`:
+this inhabited owner** (target, proved in `CaseTyped.ArrowQuotientDistributiveProofs`:
 `noEqualiser_holds`; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the review of #555,
 6176968952, item 6 (c): "the two injections i0,i1:1→2 are distinct; any e:E→1 equals the terminal
 arrow, hence i0∘e≠i1∘e since a closed value supplies a point 1→E. There is no equalizer (nor

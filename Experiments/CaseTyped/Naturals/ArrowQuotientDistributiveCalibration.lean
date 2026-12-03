@@ -1,6 +1,9 @@
-import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances
+import Experiments.CaseTyped.ArrowQuotientUniversalProofs
+import Experiments.CaseTyped.Naturals.Instances
+import Experiments.CaseTyped.Naturals.InternalCompletenessAt
 import Experiments.CaseTyped.Naturals.Presentations
 import Experiments.CaseTyped.Naturals.SplitLemma
+import Experiments.CaseTyped.Naturals.Targets
 
 /-!
 # R_c⁺ with N: a product fixture at N, `n ↦ (n, s n)`
@@ -58,16 +61,19 @@ given S0.* and S3.N); `arrowQuotientDistributive_fixtureSuccPair` and
 `arrowQuotientDistributive_fixtureEtaSuccPair` (G3.PM, given S0.*, S1.syntax, S1.wire, L.hMGU and
 S3.N).
 
-**Imports.** `CaseTyped.Naturals.ArrowQuotientDistributiveInstances`, and through it #555's products
-(`pairing_caseArrow`, `pairing_beta`, `pairing_congr`, `pairings_at`, `pair_ofRep`, `rel_total`,
-`isValue_of_rel`), the owner (`arrowQuotientLemmaA_at`, `arrowQuotientSeparation_at`,
-`arrowQuotientIdentity_at`, `arrowQuotientRel_idArrow`), the one-star arrows
-(`caseArrow_twoRayStar_at`, `arrowRel_twoRayStar`, `arrowRel_twoRayStar_inv`), the generic point,
-N's sort oracle, code and values, and `Fixtures.succArrow`; `CaseTyped.Naturals.Presentations`, for
-`cellSplit`, `caseArrow_cellSplit` and `arrowRel_cellSplit_iff`; `CaseTyped.Naturals.SplitLemma`,
-for `unifiable_numeral_succIter_var_iff`, and through it N's constructors (`isValue_nat_iff`,
+**Imports.** `CaseTyped.ArrowQuotientUniversalProofs`, for #555's products (`pairing_caseArrow`,
+`pairing_beta`, `pairing_congr`, `pairings_at`, `pair_ofRep`, `rel_total`, `isValue_of_rel`,
+`caseArrow_projArrow`), and through it the owner (`arrowQuotientLemmaA_at`,
+`arrowQuotientSeparation_at`, `arrowQuotientIdentity_at`, `arrowQuotientRel_idArrow`), the one-star
+arrows (`caseArrow_twoRayStar_at`, `arrowRel_twoRayStar`, `arrowRel_twoRayStar_inv`) and the
+generic point; `CaseTyped.Naturals.Instances`, for `natOracle` and `SortCode.nat`;
+`CaseTyped.Naturals.InternalCompletenessAt`, for `isValue_natValue`;
+`CaseTyped.Naturals.Presentations`, for `cellSplit`, `caseArrow_cellSplit` and
+`arrowRel_cellSplit_iff`; `CaseTyped.Naturals.SplitLemma`, for
+`unifiable_numeral_succIter_var_iff`, and through it N's constructors (`isValue_nat_iff`,
 `instanceSet_numeral_iff`, `instanceSet_succIter_var_iff`, `inTWith_succTerm`,
-`isValue_zeroTerm`). No calibration module.
+`isValue_zeroTerm`); `CaseTyped.Naturals.Targets`, for `Fixtures.succArrow`. Not the module of
+`distributiveNat`, whose declarations it does not use. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
