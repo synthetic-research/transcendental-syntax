@@ -36,6 +36,10 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
   factor relates a value to one that a star of the second relates on.
 - *Anti-unifiers up to their instances* (`IsAntiUnifier.instanceSet_iff`; item 2): two
   anti-unifiers of the same two values have the same instances. Nothing is said of their syntax.
+- *Tables of typed rows* (`perStarArrow_rowTable`, `starRelates_rowTable_iff`,
+  `starRelates_rowTable_value_iff`): H3c's `rowTable`, with rows that are typed patterns, is a
+  per-star arrow whose stars' relations are read row by row. Unlike `groundSplit`, a table may
+  give one guard two outputs, which the pair of the product-context note needs.
 
 **Source contract.**
 - The review of #526 (review 6164129859), whose follow-ups these are.
@@ -87,6 +91,8 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
   other stars, which may depend on the pair. The review's form, one pair of stars for all pairs,
   is the corollary `contextEquiv_of_maskedBranch`. "Added or removed" is the two orientations of
   the conclusion; the new star stands at an index where the arrow has none, as in T5.
+- *A table of typed rows* is taken to be a per-star arrow where a star's relation is read
+  (`starRelates_rowTable_iff`), for its shape, which `perStarArrow_rowTable` gives.
 
 **Choice.** `PerStarContextEquiv` and `RespectedInsideEquivC` mention a selected composite, whose
 definition depends on `Classical.choice`, and `contextEquiv_greatestCongruence` uses it through
@@ -97,6 +103,7 @@ So does `contextEquiv_bracketings`.
 `Quot.sound` at most.
 `selected_perStar_cases` and `selected_eq_empty_iff` use it through the selected execution;
 `IsAntiUnifier.instanceSet_iff` uses none.
+The tables' three lemmas use none.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `contextEquiv_greatestCongruence` (G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved:
@@ -107,11 +114,15 @@ S0.* and S1.wire). Support, proved: `SameHitting.symm` and `pointCover_of_masked
 (S0.sequent).
 Support, proved: `selected_perStar_cases` and `selected_eq_empty_iff` (S0.exec);
 `IsAntiUnifier.instanceSet_iff` (S0.pres).
+Support, proved: `perStarArrow_rowTable`, `starRelates_rowTable_iff` and
+`starRelates_rowTable_value_iff` (S0.sequent).
 
 **Imports.** `CaseTyped.ContextualCongruenceProofs`, for the track's theorems; through it
 `CaseTyped.ContextualCongruence`, for the statements and definitions.
 Through it also `CaseTyped.CutDischarge` (`selectedConservativeNonempty_holds`,
 `selectedEmptyAbsorbs_holds`, `PlainArrowShape.of_perStarArrow`).
+`CaseTyped.CutDischarge` gives `rowTable` with its stars and rays too (`rowTable_apply`,
+`occurs_rowTable`, `rayRef_rowTable`, `plainArrowShape_rowTable`).
 No calibration module.
 `CaseTyped.ContextualCongruenceLawsCalibration` imports this one.
 -/
@@ -442,5 +453,70 @@ theorem IsAntiUnifier.instanceSet_iff {τ : CaseSort genSignature.Base} {u v : T
   ⟨h.2.2.2 Γ' ℓ' h'.1 h'.2.1 h'.2.2.1 w, h'.2.2.2 Γ ℓ h.1 h.2.1 h.2.2.1 w⟩
 
 end AntiUnifiers
+
+/-! ## Tables of typed rows
+
+`groundSplit dom u` gives each guard one output, `u` being a function of the guard. H3c's
+`rowTable` takes a list of rows, so two rows may share a guard; with rows that are typed patterns
+it is a per-star arrow, as a split of typed patterns is (`perStarArrow_groundSplit`). -/
+
+section Tables
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {A B : CaseSort genSignature.Base} {rows : List (Term signature × Term signature)}
+
+/-- **A table of typed rows is a per-star arrow** (support; ledger S0.sequent): H3c's `rowTable`,
+the star `[+i(c), −o(d)]` for each row `(c, d)`, with each row's guard in `T_A` and its output in
+`T_B` under a sort context of its own. The guards need not be closed, distinct or disjoint, and
+two rows may have one guard. `perStarArrow_groundSplit` is the case of one output for each guard. -/
+theorem perStarArrow_rowTable (ha : κ a = some A) (hb : κ b = some B)
+    (h : ∀ r ∈ rows, ∃ Γ : SortCtx genSignature, InT genSignature Γ A r.1 ∧
+      InT genSignature Γ B r.2) : PerStarArrow κ a b (rowTable rows) where
+  support := ⟨rows.length, fun _ hk => occurs_rowTable.mp hk⟩
+  typed k s hs := by
+    rw [rowTable_apply] at hs
+    obtain ⟨r, hr, rfl⟩ := Option.map_eq_some_iff.mp hs
+    obtain ⟨Γ, hπ, ht⟩ := h r (List.mem_of_getElem? hr)
+    exact ⟨Γ, rayTyped_patternStar ha hb hπ ht⟩
+  shape := (plainArrowShape_rowTable fun r hr =>
+    let ⟨_, hπ, ht⟩ := h r hr
+    ⟨hπ.plainTerm, ht.plainTerm⟩).shape
+
+/-- **The relation of a star of a table of typed rows** (support; ledger S0.sequent): the star at
+`k`, of the row `r = rows[k]`, typed under `Γ`, relates `x` to `z` exactly when a closed sorted
+substitution for `Γ` sends the row's guard to `x` and its output to `z`
+(`starRelates_iff_of_typed`). The table is taken to be a per-star arrow, for its shape. -/
+theorem starRelates_rowTable_iff (ha : κ a = some A) (hb : κ b = some B)
+    (hT : PerStarArrow κ a b (rowTable rows)) {k : Nat} {r : Term signature × Term signature}
+    (hr : rows[k]? = some r) {Γ : SortCtx genSignature} (hπ : InT genSignature Γ A r.1)
+    (ht : InT genSignature Γ B r.2) (x z : Term signature) :
+    StarRelates κ a b (rowTable rows) k x z ↔
+      ∃ σ, ClosedSorted genSignature Γ σ ∧ Term.subst σ r.1 = x ∧ Term.subst σ r.2 = z :=
+  starRelates_iff_of_typed ha hb hT.shape
+    (by rw [rowTable_apply, hr]; rfl)
+    (rayRef_rowTable.mpr ⟨r, hr, .inl ⟨rfl, rfl⟩⟩) (rayRef_rowTable.mpr ⟨r, hr, .inr ⟨rfl, rfl⟩⟩)
+    (rayTyped_patternStar ha hb hπ ht) x z
+
+/-- **The star of a row of closed values relates that pair alone** (support; ledger S0.sequent):
+for a row `(c, d)` of a value of `A` and a value of `B`, the star at its index relates `x` to `z`
+iff `x = c` and `z = d` (`starRelates_rowTable_iff` under the empty context, closed terms being
+fixed by every substitution). -/
+theorem starRelates_rowTable_value_iff (ha : κ a = some A) (hb : κ b = some B)
+    (hT : PerStarArrow κ a b (rowTable rows)) {k : Nat} {r : Term signature × Term signature}
+    (hr : rows[k]? = some r) (hc : IsValue genSignature A r.1) (hd : IsValue genSignature B r.2)
+    (x z : Term signature) :
+    StarRelates κ a b (rowTable rows) k x z ↔ x = r.1 ∧ z = r.2 := by
+  rw [starRelates_rowTable_iff ha hb hT hr (isValue_iff_inT_none.mp hc)
+    (isValue_iff_inT_none.mp hd)]
+  constructor
+  · rintro ⟨σ, -, rfl, rfl⟩
+    exact ⟨LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hc) σ,
+      LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hd) σ⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨fun y => .var y, (fun _ _ h => by cases h),
+      LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hc) _,
+      LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hd) _⟩
+
+end Tables
 
 end TranscendentalSyntax.MLL.CaseTyped

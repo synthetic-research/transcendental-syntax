@@ -35,6 +35,14 @@ Nothing imports this module.
   pair of terms that disagrees at both components gives two distinct variables, the sorts being
   different, and one variable at `(1 + 2) × (1 + 2)`. Each is stated as the term that `antiUnify`
   computes and, for every anti-unifier, as its instance set.
+- *The pair of the product-context note, on its rectangle side* (`calIdentityLR_threePoints`,
+  with `calIdentityLR_sameHitting` and `calIdentityLR_pointCover`; item 9). At `2 → 2`, `F`, the
+  identity star with the star `l ↦ r` (`calIdentityLR`), and `F′`, the three stars `l ↦ l`,
+  `l ↦ r` and `r ↦ r` (`calThreePoints`), have the same capped hitting function, so they are
+  context-equivalent (T6). `F′` covers `F`, and `F` does not cover `F′`: they do not cover each
+  other, so covering does not give this equivalence. **The brief of this step asks to state that
+  neither covers the other; that is false in one direction**, and the theorem states what holds.
+  Both have ill-shaped splits.
 
 **Source contract.**
 - The review of #526 (review 6164129859), quoted in each docstring. Item 8: "Add a general
@@ -42,8 +50,15 @@ Nothing imports this module.
   0/1/2 and nonempty incompatible selected-join calibration if desired."
   Item 2: "Recommend explicit diagonal-vs-antidiagonal and different-sort disagreement
   calibration later; avoid claiming a unique syntactic normal form or a general syntactic MGU."
+  Item 9: "The product-context note 7357204609 supplies an abstract-model candidate F={x→x,l→r},
+  F'={l→l,l→r,r→r}: same rectangle hits, different diagonal hits. Formalize SameHitting and a
+  separating paired context once per-star pairing … is proved. Do NOT assert general pairing
+  congruence, arbitrary joint-pattern closure or exact class counts from C1."
 - The brief of this step (porter C1B, wave 6 of #58's C3 programme): the fixtures and their
   wording.
+- The product-context note, #58 record 7357204609, ll. 25–29: "A smallest separated pair. `F`:
+  the identity star `x ↦ x`, with the star `l ↦ r`. `F′`: the three stars `l ↦ l`, `l ↦ r` and
+  `r ↦ r`. Both are ill-split, and every context by composition gives one verdict on both."
 - The statement of the track's third fixture, `Fixtures.fixtureContainedBranch`
   (`CaseTyped.ContextualCongruence`).
 
@@ -51,6 +66,8 @@ Nothing imports this module.
 - Anything beyond these instances. No identity type, quotient type, higher structure or category,
   and nothing about univalence.
 - Anything with pairing in the contexts.
+  The note separates `F` from `F′` by a context with a pairing; only the rectangle side is here,
+  and no pairing congruence or closure of joint patterns is asserted.
 - A normal form of anti-unifiers, or a most general unifier: the T1 fixtures compare instance
   sets, and name the term that `antiUnify` computes without calling it the only one.
 - A new pole, observation or execution; no existing statement changes.
@@ -69,6 +86,10 @@ Nothing imports this module.
   shares two values with different heads: `inl ⋆` and `inr (inl ⋆)`.
 - *"The least typed pattern"* is read as: an anti-unifier (`IsAntiUnifier`), and what every
   anti-unifier's instances are.
+- *The pair's constellations* are tables (`rowTable`), since `F′` gives the guard `l` two
+  outputs. `F`'s identity star has the variable `X`.
+- *"Neither covers the other"* is replaced by what holds: one cover, and not the other.
+- *Existence* in the pair's fixture is stated for left and for right contexts.
 
 **Choice.** `calContainedBranch_masked` uses `Classical.choice`, through
 `contextEquiv_of_maskedBranch`; `starRelates_genericStar_iff` and `perStarArrow_constSplit` use
@@ -79,6 +100,8 @@ the selected execution. `calUnit_shadowCount`, the three T1 fixtures and their s
 (`closedSorted_ctxVW`, `instanceSet_pairVV_iff`, `instanceSet_pairVW_iff`,
 `instanceSet_pairVars_mix`, `antiUnify_pairVars_mix`), `perStarArrow_unitTwice` and
 `admitsInput_unit_of_occurs` use none.
+`calIdentityLR_threePoints` uses it, through T6 and existence; `calIdentityLR_sameHitting`,
+`calIdentityLR_pointCover` and the four lemmas on the pair's stars use none.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing.
 Calibration, proved: `calContainedBranch_masked` (G1.comp, given S0.* and S1.wire). Support,
@@ -89,6 +112,10 @@ S0.*), with their data `calWide` and `calWider` (S0.sorts). Support, proved:
 `perStarArrow_unitTwice` and `admitsInput_unit_of_occurs` (S0.sequent); `closedSorted_ctxVW`,
 `instanceSet_pairVV_iff`, `instanceSet_pairVW_iff`, `instanceSet_pairVars_mix` and
 `antiUnify_pairVars_mix` (S0.pres).
+Calibration, proved: `calIdentityLR_sameHitting` and `calIdentityLR_pointCover` (G1.comp, given
+S0.*) and `calIdentityLR_threePoints` (G1.comp, given S0.*, S1.wire and L.hMGU), with their data
+`calIdentityLR` and `calThreePoints` (G1.comp). Support, proved: the four lemmas on the pair's
+stars (S0.sequent).
 
 **Imports.** `CaseTyped.ContextualCongruenceLaws`, for the masked-branch lemma and the track's
 follow-ups; through it `CaseTyped.ContextualCongruenceProofs` (`perStarArrow_groundSplit`,
@@ -783,5 +810,365 @@ theorem calAntiUnify_sorts :
   exact inlTerm_ne_inrTerm (e₁.trans e₂.symm)
 
 end AntiUnifiers
+
+/-! ## The pair of the product-context note, on its rectangle side
+
+At `2 → 2`: `F`, the identity star with the star `l ↦ r`, and `F′`, the three stars `l ↦ l`,
+`l ↦ r` and `r ↦ r`. Their stars relate the same pairs in every rectangle of typed patterns, and
+the same number of them up to two. Only that side is here: nothing is said of a context with
+pairing. -/
+
+section RectanglePair
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+
+/-- **`F`: the identity star with the star `l ↦ r`** (calibration; ledger G1.comp; the
+product-context note, #58 record 7357204609, l. 26: "the identity star `x ↦ x`, with the star
+`l ↦ r`"): the table of the two rows `(x, x)` and `(l, r)`, at `2 → 2`. -/
+def calIdentityLR : RawConstellation signature :=
+  rowTable [(X, X), (inlTerm unitTerm, inrTerm unitTerm)]
+
+/-- **`F′`: the three stars `l ↦ l`, `l ↦ r` and `r ↦ r`** (calibration; ledger G1.comp; the
+product-context note, #58 record 7357204609, l. 27): the table of the three closed rows, at
+`2 → 2`. Its first two rows have one guard, which `groundSplit` cannot write. -/
+def calThreePoints : RawConstellation signature :=
+  rowTable [(inlTerm unitTerm, inlTerm unitTerm), (inlTerm unitTerm, inrTerm unitTerm),
+    (inrTerm unitTerm, inrTerm unitTerm)]
+
+/-- **`F` is a per-star arrow `2 → 2`** (support; ledger S0.sequent): `perStarArrow_rowTable`,
+the identity's variable at `2` under the generic point's context. -/
+theorem perStarArrow_calIdentityLR (ha : κ a = some Fixtures.two) (hb : κ b = some Fixtures.two) :
+    PerStarArrow κ a b calIdentityLR :=
+  perStarArrow_rowTable ha hb fun r hr => by
+    rcases List.mem_cons.mp hr with h | h
+    · rw [h]
+      exact ⟨genericCtx Fixtures.two, inT_genericPoint (sortInhabited_gen _),
+        inT_genericPoint (sortInhabited_gen _)⟩
+    · rw [List.mem_singleton.mp h]
+      exact ⟨fun _ => none, isValue_iff_inT_none.mp (.inl .unit),
+        isValue_iff_inT_none.mp (.inr .unit)⟩
+
+/-- **`F′` is a per-star arrow `2 → 2`** (support; ledger S0.sequent): `perStarArrow_rowTable`,
+its rows closed. -/
+theorem perStarArrow_calThreePoints (ha : κ a = some Fixtures.two)
+    (hb : κ b = some Fixtures.two) : PerStarArrow κ a b calThreePoints :=
+  perStarArrow_rowTable ha hb fun r hr => by
+    rcases List.mem_cons.mp hr with h | h
+    · rw [h]
+      exact ⟨fun _ => none, isValue_iff_inT_none.mp (.inl .unit),
+        isValue_iff_inT_none.mp (.inl .unit)⟩
+    · rcases List.mem_cons.mp h with h | h
+      · rw [h]
+        exact ⟨fun _ => none, isValue_iff_inT_none.mp (.inl .unit),
+          isValue_iff_inT_none.mp (.inr .unit)⟩
+      · rw [List.mem_singleton.mp h]
+        exact ⟨fun _ => none, isValue_iff_inT_none.mp (.inr .unit),
+          isValue_iff_inT_none.mp (.inr .unit)⟩
+
+/-- **The stars of `F`** (support; ledger S0.sequent): the star `0`, the identity, relates each
+value of `2` to itself, and the star `1` relates `l` to `r`; there is no other star
+(`starRelates_rowTable_iff`, `starRelates_rowTable_value_iff`). -/
+theorem starRelates_calIdentityLR_iff (ha : κ a = some Fixtures.two)
+    (hb : κ b = some Fixtures.two) (k : Nat) (x z : Term signature) :
+    StarRelates κ a b calIdentityLR k x z ↔
+      (k = 0 ∧ IsValue genSignature Fixtures.two x ∧ z = x) ∨
+        (k = 1 ∧ x = inlTerm unitTerm ∧ z = inrTerm unitTerm) := by
+  have hT := perStarArrow_calIdentityLR (κ := κ) ha hb
+  have h0 : ∀ x' z', StarRelates κ a b calIdentityLR 0 x' z' ↔
+      IsValue genSignature Fixtures.two x' ∧ z' = x' := by
+    intro x' z'
+    rw [calIdentityLR, starRelates_rowTable_iff ha hb hT (r := (X, X)) rfl
+      (inT_genericPoint (sortInhabited_gen _)) (inT_genericPoint (sortInhabited_gen _))]
+    constructor
+    · rintro ⟨σ, hσ, rfl, rfl⟩
+      exact ⟨hσ 0 _ (ite_eq_left rfl), rfl⟩
+    · rintro ⟨hx, hz⟩
+      rw [hz]
+      refine ⟨fun n => if n = 0 then x' else .var n, fun n s hn => ?_, ?_, ?_⟩
+      · have hn' : (if n = 0 then some Fixtures.two else none) = some s := hn
+        by_cases hn0 : n = 0
+        · rw [ite_eq_left hn0] at hn'
+          cases hn'
+          show IsValue genSignature Fixtures.two (if n = 0 then x' else .var n)
+          rw [ite_eq_left hn0]
+          exact hx
+        · rw [ite_eq_right hn0] at hn'
+          cases hn'
+      · show (if (0 : Nat) = 0 then x' else .var 0) = x'
+        exact ite_eq_left rfl
+      · show (if (0 : Nat) = 0 then x' else .var 0) = x'
+        exact ite_eq_left rfl
+  have h1 : ∀ x' z', StarRelates κ a b calIdentityLR 1 x' z' ↔
+      x' = inlTerm unitTerm ∧ z' = inrTerm unitTerm := fun x' z' =>
+    starRelates_rowTable_value_iff ha hb hT
+      (r := (inlTerm unitTerm, inrTerm unitTerm)) rfl (.inl .unit) (.inr .unit) x' z'
+  constructor
+  · intro h
+    have hk : k < 2 := occurs_rowTable.mp h.occurs
+    match k, hk with
+    | 0, _ => exact .inl ⟨rfl, (h0 x z).mp h⟩
+    | 1, _ => exact .inr ⟨rfl, (h1 x z).mp h⟩
+  · rintro (⟨rfl, h⟩ | ⟨rfl, h⟩)
+    · exact (h0 x z).mpr h
+    · exact (h1 x z).mpr h
+
+/-- **The stars of `F′`** (support; ledger S0.sequent): the stars `0`, `1` and `2` relate `l` to
+`l`, `l` to `r` and `r` to `r`, and nothing else; there is no other star
+(`starRelates_rowTable_value_iff`). -/
+theorem starRelates_calThreePoints_iff (ha : κ a = some Fixtures.two)
+    (hb : κ b = some Fixtures.two) (k : Nat) (x z : Term signature) :
+    StarRelates κ a b calThreePoints k x z ↔
+      (k = 0 ∧ x = inlTerm unitTerm ∧ z = inlTerm unitTerm) ∨
+        (k = 1 ∧ x = inlTerm unitTerm ∧ z = inrTerm unitTerm) ∨
+        (k = 2 ∧ x = inrTerm unitTerm ∧ z = inrTerm unitTerm) := by
+  have hT := perStarArrow_calThreePoints (κ := κ) ha hb
+  have h0 : ∀ x' z', StarRelates κ a b calThreePoints 0 x' z' ↔
+      x' = inlTerm unitTerm ∧ z' = inlTerm unitTerm := fun x' z' =>
+    starRelates_rowTable_value_iff ha hb hT
+      (r := (inlTerm unitTerm, inlTerm unitTerm)) rfl (.inl .unit) (.inl .unit) x' z'
+  have h1 : ∀ x' z', StarRelates κ a b calThreePoints 1 x' z' ↔
+      x' = inlTerm unitTerm ∧ z' = inrTerm unitTerm := fun x' z' =>
+    starRelates_rowTable_value_iff ha hb hT
+      (r := (inlTerm unitTerm, inrTerm unitTerm)) rfl (.inl .unit) (.inr .unit) x' z'
+  have h2 : ∀ x' z', StarRelates κ a b calThreePoints 2 x' z' ↔
+      x' = inrTerm unitTerm ∧ z' = inrTerm unitTerm := fun x' z' =>
+    starRelates_rowTable_value_iff ha hb hT
+      (r := (inrTerm unitTerm, inrTerm unitTerm)) rfl (.inr .unit) (.inr .unit) x' z'
+  constructor
+  · intro h
+    have hk : k < 3 := occurs_rowTable.mp h.occurs
+    match k, hk with
+    | 0, _ => exact .inl ⟨rfl, (h0 x z).mp h⟩
+    | 1, _ => exact .inr (.inl ⟨rfl, (h1 x z).mp h⟩)
+    | 2, _ => exact .inr (.inr ⟨rfl, (h2 x z).mp h⟩)
+  · rintro (⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩)
+    · exact (h0 x z).mpr h
+    · exact (h1 x z).mpr h
+    · exact (h2 x z).mpr h
+
+/-- **`F` and `F′` have the same capped hitting function** (calibration; ledger G1.comp, given
+S0.*; the product-context note, #58 record 7357204609, l. 29: "every context by composition gives
+one verdict on both"; the review of #526, item 9: "same rectangle hits, different diagonal hits.
+Formalize SameHitting"): for every window of two typed patterns `P` and `Q` at `2`, each under its
+own context, a star of `F` has a pair inside it iff a star of `F′` has, and two distinct stars of
+`F` have iff two distinct stars of `F′` have.
+- A star's pairs inside the window are read off the three points `(l, l)`, `(l, r)` and `(r, r)`
+  (`starRelates_calIdentityLR_iff`, `starRelates_calThreePoints_iff`): `F`'s identity star hits it
+  at `(l, l)` or `(r, r)` and its second star at `(l, r)`; `F′`'s three stars at one point each.
+- Two stars of `F′` at `(l, l)` and `(r, r)` give two stars of `F` because the window is a
+  rectangle: it holds `l` on the left and `r` on the right, so it holds `(l, r)`, where `F`'s
+  second star is. This is the one step that uses the product form of the windows.
+
+No typed pattern is classified: only whether `l` and `r` are instances of `P` and of `Q` is read.
+The equality is of the two hitting functions; no execution enters, and no choice. -/
+theorem calIdentityLR_sameHitting (ha : κ a = some Fixtures.two) (hb : κ b = some Fixtures.two) :
+    SameHitting κ a b calIdentityLR calThreePoints := by
+  intro A B _ _ ΓP P ΓQ Q _ _
+  -- the stars of `F` inside the window
+  have hF : ∀ k, StarHitsWindow κ a b calIdentityLR ΓP P ΓQ Q k ↔
+      (k = 0 ∧ ((InstanceSet genSignature ΓP P (inlTerm unitTerm) ∧
+          InstanceSet genSignature ΓQ Q (inlTerm unitTerm)) ∨
+        (InstanceSet genSignature ΓP P (inrTerm unitTerm) ∧
+          InstanceSet genSignature ΓQ Q (inrTerm unitTerm)))) ∨
+      (k = 1 ∧ InstanceSet genSignature ΓP P (inlTerm unitTerm) ∧
+        InstanceSet genSignature ΓQ Q (inrTerm unitTerm)) := by
+    intro k
+    constructor
+    · rintro ⟨x, z, hx, hz, hr⟩
+      rcases (starRelates_calIdentityLR_iff ha hb k x z).mp hr with ⟨rfl, hv, rfl⟩ |
+        ⟨rfl, rfl, rfl⟩
+      · rcases isValue_sum_inv hv with ⟨c, rfl, hc⟩ | ⟨c, rfl, hc⟩
+        · rw [eq_unitTerm_of_isValue_one hc] at hx hz
+          exact .inl ⟨rfl, .inl ⟨hx, hz⟩⟩
+        · rw [eq_unitTerm_of_isValue_one hc] at hx hz
+          exact .inl ⟨rfl, .inr ⟨hx, hz⟩⟩
+      · exact .inr ⟨rfl, hx, hz⟩
+    · rintro (⟨rfl, ⟨hx, hz⟩ | ⟨hx, hz⟩⟩ | ⟨rfl, hx, hz⟩)
+      · exact ⟨_, _, hx, hz, (starRelates_calIdentityLR_iff ha hb _ _ _).mpr
+          (.inl ⟨rfl, .inl .unit, rfl⟩)⟩
+      · exact ⟨_, _, hx, hz, (starRelates_calIdentityLR_iff ha hb _ _ _).mpr
+          (.inl ⟨rfl, .inr .unit, rfl⟩)⟩
+      · exact ⟨_, _, hx, hz, (starRelates_calIdentityLR_iff ha hb _ _ _).mpr
+          (.inr ⟨rfl, rfl, rfl⟩)⟩
+  -- the stars of `F′` inside the window
+  have hF' : ∀ k, StarHitsWindow κ a b calThreePoints ΓP P ΓQ Q k ↔
+      (k = 0 ∧ InstanceSet genSignature ΓP P (inlTerm unitTerm) ∧
+        InstanceSet genSignature ΓQ Q (inlTerm unitTerm)) ∨
+      (k = 1 ∧ InstanceSet genSignature ΓP P (inlTerm unitTerm) ∧
+        InstanceSet genSignature ΓQ Q (inrTerm unitTerm)) ∨
+      (k = 2 ∧ InstanceSet genSignature ΓP P (inrTerm unitTerm) ∧
+        InstanceSet genSignature ΓQ Q (inrTerm unitTerm)) := by
+    intro k
+    constructor
+    · rintro ⟨x, z, hx, hz, hr⟩
+      rcases (starRelates_calThreePoints_iff ha hb k x z).mp hr with ⟨rfl, rfl, rfl⟩ |
+        ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+      · exact .inl ⟨rfl, hx, hz⟩
+      · exact .inr (.inl ⟨rfl, hx, hz⟩)
+      · exact .inr (.inr ⟨rfl, hx, hz⟩)
+    · rintro (⟨rfl, hx, hz⟩ | ⟨rfl, hx, hz⟩ | ⟨rfl, hx, hz⟩)
+      · exact ⟨_, _, hx, hz, (starRelates_calThreePoints_iff ha hb _ _ _).mpr
+          (.inl ⟨rfl, rfl, rfl⟩)⟩
+      · exact ⟨_, _, hx, hz, (starRelates_calThreePoints_iff ha hb _ _ _).mpr
+          (.inr (.inl ⟨rfl, rfl, rfl⟩))⟩
+      · exact ⟨_, _, hx, hz, (starRelates_calThreePoints_iff ha hb _ _ _).mpr
+          (.inr (.inr ⟨rfl, rfl, rfl⟩))⟩
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · rintro ⟨k, hk⟩
+    rcases (hF k).mp hk with ⟨-, ⟨hpl, hql⟩ | ⟨hpr, hqr⟩⟩ | ⟨-, hpl, hqr⟩
+    · exact ⟨0, (hF' 0).mpr (.inl ⟨rfl, hpl, hql⟩)⟩
+    · exact ⟨2, (hF' 2).mpr (.inr (.inr ⟨rfl, hpr, hqr⟩))⟩
+    · exact ⟨1, (hF' 1).mpr (.inr (.inl ⟨rfl, hpl, hqr⟩))⟩
+  · rintro ⟨k, hk⟩
+    rcases (hF' k).mp hk with ⟨-, hpl, hql⟩ | ⟨-, hpl, hqr⟩ | ⟨-, hpr, hqr⟩
+    · exact ⟨0, (hF 0).mpr (.inl ⟨rfl, .inl ⟨hpl, hql⟩⟩)⟩
+    · exact ⟨1, (hF 1).mpr (.inr ⟨rfl, hpl, hqr⟩)⟩
+    · exact ⟨0, (hF 0).mpr (.inl ⟨rfl, .inr ⟨hpr, hqr⟩⟩)⟩
+  · rintro ⟨k, k', hkk, hk, hk'⟩
+    -- the two stars are the identity star and `l ↦ r`
+    have key : ((InstanceSet genSignature ΓP P (inlTerm unitTerm) ∧
+          InstanceSet genSignature ΓQ Q (inlTerm unitTerm)) ∨
+        (InstanceSet genSignature ΓP P (inrTerm unitTerm) ∧
+          InstanceSet genSignature ΓQ Q (inrTerm unitTerm))) ∧
+        InstanceSet genSignature ΓP P (inlTerm unitTerm) ∧
+        InstanceSet genSignature ΓQ Q (inrTerm unitTerm) := by
+      rcases (hF k).mp hk with ⟨rfl, h0⟩ | ⟨rfl, h1⟩ <;>
+        rcases (hF k').mp hk' with ⟨rfl, h0'⟩ | ⟨rfl, h1'⟩
+      · exact absurd rfl hkk
+      · exact ⟨h0, h1'⟩
+      · exact ⟨h0', h1⟩
+      · exact absurd rfl hkk
+    obtain ⟨⟨hpl, hql⟩ | ⟨hpr, hqr⟩, hpl', hqr'⟩ := key
+    · exact ⟨0, 1, by decide, (hF' 0).mpr (.inl ⟨rfl, hpl, hql⟩),
+        (hF' 1).mpr (.inr (.inl ⟨rfl, hpl', hqr'⟩))⟩
+    · exact ⟨2, 1, by decide, (hF' 2).mpr (.inr (.inr ⟨rfl, hpr, hqr⟩)),
+        (hF' 1).mpr (.inr (.inl ⟨rfl, hpl', hqr'⟩))⟩
+  · rintro ⟨k, k', hkk, hk, hk'⟩
+    -- two of the three points are inside the window; a rectangle that holds `(l, l)` and
+    -- `(r, r)` holds `(l, r)`
+    have key : (InstanceSet genSignature ΓP P (inlTerm unitTerm) ∧
+          InstanceSet genSignature ΓQ Q (inrTerm unitTerm)) ∧
+        ((InstanceSet genSignature ΓP P (inlTerm unitTerm) ∧
+          InstanceSet genSignature ΓQ Q (inlTerm unitTerm)) ∨
+        (InstanceSet genSignature ΓP P (inrTerm unitTerm) ∧
+          InstanceSet genSignature ΓQ Q (inrTerm unitTerm))) := by
+      rcases (hF' k).mp hk with ⟨rfl, c⟩ | ⟨rfl, c⟩ | ⟨rfl, c⟩ <;>
+        rcases (hF' k').mp hk' with ⟨rfl, c'⟩ | ⟨rfl, c'⟩ | ⟨rfl, c'⟩
+      · exact absurd rfl hkk
+      · exact ⟨c', .inl c⟩
+      · exact ⟨⟨c.1, c'.2⟩, .inl c⟩
+      · exact ⟨c, .inl c'⟩
+      · exact absurd rfl hkk
+      · exact ⟨c, .inr c'⟩
+      · exact ⟨⟨c'.1, c.2⟩, .inl c'⟩
+      · exact ⟨c', .inr c⟩
+      · exact absurd rfl hkk
+    exact ⟨0, 1, by decide, (hF 0).mpr (.inl ⟨rfl, key.2⟩), (hF 1).mpr (.inr ⟨rfl, key.1⟩)⟩
+
+/-- **`F′` covers `F`, and `F` does not cover `F′`** (calibration; ledger G1.comp, given S0.*;
+the brief of this step: "State also that neither covers the other (`PointCover`)"; the review of
+#526, item 9: "PointCover is a useful sufficient congruence, not the complete rectangle
+invariant"). The brief's statement is false in one direction, and this theorem states what
+holds.
+- `F′` covers `F` (`PointCover κ a b F F′`): a pair of the identity star is `(l, l)` or `(r, r)`,
+  which the star `0` or the star `2` of `F′` relates, and the pair `(l, r)` of `F`'s second star
+  is related by the star `1` of `F′`; two pairs of `F`'s two stars so go to two distinct stars.
+- `F` does not cover `F′`: the pairs `(l, l)` and `(r, r)` of the distinct stars `0` and `2` of
+  `F′` are both related by the identity star of `F` alone.
+
+So the two arrows do not cover each other, and `contextEquiv_of_pointCover` does not apply to
+them, though they have the same capped hitting function (`calIdentityLR_sameHitting`): covering
+each other is sufficient for context equivalence and not necessary. No choice. -/
+theorem calIdentityLR_pointCover (ha : κ a = some Fixtures.two) (hb : κ b = some Fixtures.two) :
+    PointCover κ a b calIdentityLR calThreePoints ∧
+      ¬ PointCover κ a b calThreePoints calIdentityLR := by
+  have img : ∀ {k : Nat} {x z : Term signature}, StarRelates κ a b calIdentityLR k x z →
+      (k = 0 ∨ k = 1) ∧ ∃ k', StarRelates κ a b calThreePoints k' x z ∧ (k = 1 ↔ k' = 1) := by
+    intro k x z h
+    rcases (starRelates_calIdentityLR_iff ha hb k x z).mp h with ⟨rfl, hv, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩
+    · refine ⟨.inl rfl, ?_⟩
+      rcases isValue_sum_inv hv with ⟨c, rfl, hc⟩ | ⟨c, rfl, hc⟩
+      · rw [eq_unitTerm_of_isValue_one hc]
+        exact ⟨0, (starRelates_calThreePoints_iff ha hb _ _ _).mpr (.inl ⟨rfl, rfl, rfl⟩),
+          by decide⟩
+      · rw [eq_unitTerm_of_isValue_one hc]
+        exact ⟨2, (starRelates_calThreePoints_iff ha hb _ _ _).mpr
+          (.inr (.inr ⟨rfl, rfl, rfl⟩)), by decide⟩
+    · exact ⟨.inr rfl, 1, (starRelates_calThreePoints_iff ha hb _ _ _).mpr
+        (.inr (.inl ⟨rfl, rfl, rfl⟩)), by decide⟩
+  refine ⟨⟨fun k x z h => let ⟨_, k', h', _⟩ := img h; ⟨k', h'⟩,
+    fun k₁ k₂ x₁ z₁ x₂ z₂ hkk h₁ h₂ => ?_⟩, fun hc => ?_⟩
+  · obtain ⟨hk₁, j₁, g₁, e₁⟩ := img h₁
+    obtain ⟨hk₂, j₂, g₂, e₂⟩ := img h₂
+    refine ⟨j₁, j₂, fun e => ?_, g₁, g₂⟩
+    rcases hk₁ with rfl | rfl <;> rcases hk₂ with rfl | rfl
+    · exact hkk rfl
+    · exact absurd (e₁.mpr (e.trans (e₂.mp rfl))) (by decide)
+    · exact absurd (e₂.mpr (e.symm.trans (e₁.mp rfl))) (by decide)
+    · exact hkk rfl
+  · obtain ⟨k₁, k₂, hkk, h₁, h₂⟩ := hc.2 0 2 (inlTerm unitTerm) (inlTerm unitTerm)
+      (inrTerm unitTerm) (inrTerm unitTerm) (by decide)
+      ((starRelates_calThreePoints_iff ha hb _ _ _).mpr (.inl ⟨rfl, rfl, rfl⟩))
+      ((starRelates_calThreePoints_iff ha hb _ _ _).mpr (.inr (.inr ⟨rfl, rfl, rfl⟩)))
+    rcases (starRelates_calIdentityLR_iff ha hb _ _ _).mp h₁ with ⟨rfl, -, -⟩ | ⟨-, -, hlr⟩
+    · rcases (starRelates_calIdentityLR_iff ha hb _ _ _).mp h₂ with ⟨rfl, -, -⟩ | ⟨-, hrl, -⟩
+      · exact hkk rfl
+      · exact inlTerm_ne_inrTerm hrl.symm
+    · exact inlTerm_ne_inrTerm hlr
+
+/-- **The pair of the product-context note, on its rectangle side** (calibration; ledger G1.comp,
+given S0.*, S1.wire and L.hMGU; the product-context note, #58 record 7357204609, ll. 25–29: "A
+smallest separated pair … Both are ill-split, and every context by composition gives one verdict
+on both"; the review of #526, item 9: "Formalize SameHitting and a separating paired context once
+per-star pairing … is proved"; the brief of this step: "Only this side"): at `2 → 2`, for `F`
+(`calIdentityLR`) and `F′` (`calThreePoints`),
+- both are per-star arrows;
+- they have the same capped hitting function (`calIdentityLR_sameHitting`);
+- *every execution*: they are context-equivalent, by T6 (`contextSoundnessHitting_holds`): `≃_c`,
+  and equivalent in every left, right and two-sided context of per-star arrows, for every
+  selected execution of each side, with no `HMGU`;
+- `F′` covers `F` and `F` does not cover `F′` (`calIdentityLR_pointCover`), so T6 is needed:
+  covering does not give this equivalence;
+- both have ill-shaped splits, two stars of each relating `l`: the pair is outside the R_c-shaped
+  arrows, where T4 would compare guards;
+- *existence, apart*: under `HMGU`, every left context and every right context has a selected
+  composite with each of the two (`exists_selected_perStar`).
+
+Nothing is said of a context with pairing, in which the note separates the two: that side is not
+here, and no pairing congruence, closure of joint patterns or class count is claimed. -/
+theorem calIdentityLR_threePoints (ha : κ a = some Fixtures.two) (hb : κ b = some Fixtures.two) :
+    PerStarArrow κ a b calIdentityLR ∧ PerStarArrow κ a b calThreePoints ∧
+      SameHitting κ a b calIdentityLR calThreePoints ∧
+      ContextEquiv κ a b calIdentityLR calThreePoints ∧
+      PointCover κ a b calIdentityLR calThreePoints ∧
+      ¬ PointCover κ a b calThreePoints calIdentityLR ∧
+      ¬ SplitsWellShaped (arrowLocation κ a b) calIdentityLR ∧
+      ¬ SplitsWellShaped (arrowLocation κ a b) calThreePoints ∧
+      (HMGU → ∀ (x : Nat) (X' : CaseSort genSignature.Base) (p : RawConstellation signature),
+        κ x = some X' → PerStarArrow κ x a p →
+          (∃ E, SelectedCompositeExecution a p calIdentityLR E) ∧
+            ∃ E', SelectedCompositeExecution a p calThreePoints E') ∧
+      (HMGU → ∀ (c : Nat) (C : CaseSort genSignature.Base) (h : RawConstellation signature),
+        κ c = some C → PerStarArrow κ b c h →
+          (∃ E, SelectedCompositeExecution b calIdentityLR h E) ∧
+            ∃ E', SelectedCompositeExecution b calThreePoints h E') := by
+  have hF := perStarArrow_calIdentityLR (κ := κ) ha hb
+  have hF' := perStarArrow_calThreePoints (κ := κ) ha hb
+  have hSH := calIdentityLR_sameHitting (κ := κ) ha hb
+  obtain ⟨c₁, c₂⟩ := calIdentityLR_pointCover (κ := κ) ha hb
+  refine ⟨hF, hF', hSH, contextSoundnessHitting_holds κ a b _ _ ha hb _ _ hF hF' hSH, c₁, c₂,
+    not_splitsWellShaped_of_starRelates ha hF (by decide : (0 : Nat) ≠ 1)
+      ((starRelates_calIdentityLR_iff ha hb _ _ _).mpr (.inl ⟨rfl, .inl .unit, rfl⟩))
+      ((starRelates_calIdentityLR_iff ha hb _ _ _).mpr (.inr ⟨rfl, rfl, rfl⟩)),
+    not_splitsWellShaped_of_starRelates ha hF' (by decide : (0 : Nat) ≠ 1)
+      ((starRelates_calThreePoints_iff ha hb _ _ _).mpr (.inl ⟨rfl, rfl, rfl⟩))
+      ((starRelates_calThreePoints_iff ha hb _ _ _).mpr (.inr (.inl ⟨rfl, rfl, rfl⟩))),
+    fun hMGU x X' p hx hp => ⟨exists_selected_perStar hMGU hx ha hb hp hF,
+      exists_selected_perStar hMGU hx ha hb hp hF'⟩,
+    fun hMGU c C h hc hh => ⟨exists_selected_perStar hMGU ha hb hc hF hh,
+      exists_selected_perStar hMGU ha hb hc hF' hh⟩⟩
+
+end RectanglePair
 
 end TranscendentalSyntax.MLL.CaseTyped
