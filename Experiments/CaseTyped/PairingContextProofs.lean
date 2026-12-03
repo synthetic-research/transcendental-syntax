@@ -66,8 +66,9 @@ is the set of common instances of two typed patterns, projected. The brief expec
 a most general unifier of two typed patterns, so that the pull-back is one typed pattern's
 instances, and so `HMGU`. **No unifier is used, and no `HMGU`.** What is proved instead:
 - any two pairs of the pull-back lie in a typed joint pattern inside it
-  (`PairingContexts.IsJointUnionWindow`; `PairingContexts.isJointUnionWindow_transportLeft`,
-  `_transportRight`, `_pairTransportSnd`, `_pairTransportFst`): the pattern is made of the
+  (`PairingContexts.IsTwoPointPatternWindow`;
+  `PairingContexts.isTwoPointPatternWindow_transportLeft`, `_transportRight`,
+  `_pairTransportSnd`, `_pairTransportFst`): the pattern is made of the
   anti-unifiers of the two pairs' components, typed under one context with the anti-unifier of
   their witnesses (`PairingContexts.exists_antiUnifier_triple`, from #526's T1), and its
   instances are inside each of the two patterns by minimality
@@ -77,10 +78,12 @@ instances, and so `HMGU`. **No unifier is used, and no `HMGU`.** What is proved 
   "some star" being witnessed by one pair and "two distinct stars" by two
   (`PairingContexts.sameHitsAt_of_sameJointHitting`).
 The invariant is not weakened: on per-star arrows, `SameJointHitting` is hitting alike every
-window of that class (`PairingContexts.sameJointHitting_iff_jointUnionWindows`). The cap at two
-is what makes two pairs enough: a count capped higher would ask for a typed pattern through more
-pairs, and T1 is about two values. That the pull-back *is* one typed pattern's window, where it
-has a pair, is not proved here.
+window of that class (`PairingContexts.sameJointHitting_iff_twoPointPatternWindows`). The cap
+at two is the pole's own threshold, none, one or several, and it is what makes two pairs enough
+here. A count capped at `n` would ask for one typed pattern through `n` pairs. That is not
+attempted: T1 is stated for two values. Nothing here shows that an anti-unifier of `n` values
+could not do it. That the pull-back *is* one typed pattern's window, where it has a pair, is not
+proved here.
 
 **Source contract.** The statements are `CaseTyped.PairingContexts`'s, from the brief of this
 step (porter C2, wave 6 of #58's C3 programme); its source contract is theirs. The shape of the
@@ -114,6 +117,8 @@ selected form (`CaseTyped.ProductPairing`).
   reading their atom.
 - *The window class* is stated by existence of a joint pattern through two pairs, rather than by
   the anti-unifier itself, so that the window of a joint pattern belongs to it by definition.
+  It is not the class of all unions of joint patterns' windows
+  (`PairingContexts.IsTwoPointPatternWindow`).
 - *The counting step for a pairing* is derived from one abstract lemma on keyed correspondences;
   #526's lemmas for keyed joins are used as they are, their module not being edited.
 - *(J2)* is proved through the windows of pairs and of inputs; it also follows from (J1) and T6.
@@ -429,7 +434,7 @@ theorem jointHittingRefinesRectangles_holds : jointHittingRefinesRectangles := b
 
 namespace PairingContexts
 
-/-! ## Windows that are unions of joint patterns, two pairs at a time
+/-! ## Windows in which any two pairs lie in one joint pattern
 
 The crux of (J3) and (J4). The counting step carries hitting alike through a context window by
 window (`sameHitsAt_keyedJoin_left`, `sameHitsAt_keyedJoin_right`, for any window), so it is enough
@@ -437,7 +442,7 @@ that the two arrows hit alike the pull-back of a joint pattern's window along a 
 context. That pull-back is the set of common instances of two typed patterns, projected. It is
 one typed pattern's window when the two have a most general unifier whose instances are the common
 instances; no such unifier is used here. What is used is weaker and is enough: *any two pairs of
-the pull-back lie in a typed joint pattern inside it* (`IsJointUnionWindow`), namely the
+the pull-back lie in a typed joint pattern inside it* (`IsTwoPointPatternWindow`), namely the
 anti-unifier of the two pairs with their witnesses (T1, `antiUnify`), whose instances are inside
 each of the two patterns by minimality. And the capped hitting function on joint patterns decides
 hitting alike at every such window, since "some star" is witnessed by one pair and "two distinct
@@ -450,15 +455,22 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {x a b c : Nat}
   {U A B C : CaseSort genSignature.Base} {p F F' h : RawConstellation signature}
   {W : Term signature → Term signature → Prop}
 
-/-- **A window that holds, with any two of its pairs of values, a typed joint pattern through
-both** (support; ledger S0.pres): for any two pairs of values of `A` and `B` inside `W`, equal or
-not, some typed pattern of `T_{A × B}` has both in its window, and its window lies inside `W`. So
-`W` is, on values, a union of joint patterns' windows in which any two pairs are found together.
-The window of a joint pattern is one (`isJointUnionWindow_jointWindow`), and so are the pull-backs
-of such a window along a star of a per-star arrow (`isJointUnionWindow_transportLeft`,
-`isJointUnionWindow_transportRight`, `isJointUnionWindow_pairTransportSnd`,
-`isJointUnionWindow_pairTransportFst`), which are not shown to be one joint pattern's window. -/
-def IsJointUnionWindow (A B : CaseSort genSignature.Base)
+/-- **A window in which any two pairs of values lie in one typed joint pattern inside it**
+(support; ledger S0.pres; the review of #537, item 3: "any two typed points in a window lie in
+ONE typed pattern window contained in it (including coincident points)"): for any two pairs of
+values of `A` and `B` inside `W`, equal or not, some typed pattern of `T_{A × B}` has both in its
+window, and its window lies inside `W`. The window of a joint pattern is one
+(`isTwoPointPatternWindow_jointWindow`), and so are the pull-backs of such a window along a star
+of a per-star arrow (`isTwoPointPatternWindow_transportLeft`,
+`isTwoPointPatternWindow_transportRight`, `isTwoPointPatternWindow_pairTransportSnd`,
+`isTwoPointPatternWindow_pairTransportFst`), which are not shown to be one joint pattern's
+window.
+
+*It is not the class of all unions of joint patterns' windows.* Every set of pairs of values is
+such a union, of the windows of its closed pairs. By hand, not proved here: the anti-diagonal of
+`2 × 2` is not in the class, the least general pattern through its two pairs being `pair(x, y)`,
+whose window is all of `2 × 2`. -/
+def IsTwoPointPatternWindow (A B : CaseSort genSignature.Base)
     (W : Term signature → Term signature → Prop) : Prop :=
   ∀ x₁ z₁ x₂ z₂, IsValue genSignature A x₁ → IsValue genSignature B z₁ →
     IsValue genSignature A x₂ → IsValue genSignature B z₂ → W x₁ z₁ → W x₂ z₂ →
@@ -467,20 +479,21 @@ def IsJointUnionWindow (A B : CaseSort genSignature.Base)
 
 /-- **The window of a typed joint pattern is such a window** (support; ledger S0.pres): the
 pattern itself goes through any two of its pairs. -/
-theorem isJointUnionWindow_jointWindow {Γ : SortCtx genSignature} {T : Term signature}
-    (hT : InT genSignature Γ (.prod A B) T) : IsJointUnionWindow A B (jointWindow Γ T) :=
+theorem isTwoPointPatternWindow_jointWindow {Γ : SortCtx genSignature} {T : Term signature}
+    (hT : InT genSignature Γ (.prod A B) T) : IsTwoPointPatternWindow A B (jointWindow Γ T) :=
   fun _ _ _ _ _ _ _ _ h₁ h₂ => ⟨Γ, T, hT, h₁, h₂, fun _ _ h => h⟩
 
-/-- **The capped hitting function on joint patterns decides hitting alike at every union of joint
-patterns** (support; ledger S0.sequent): two per-star arrows `A → B` between generated types with
-`SameJointHitting` hit alike every window of `IsJointUnionWindow`. A star inside the window has a
+/-- **The capped hitting function on joint patterns decides hitting alike at every window with
+the two-point property** (support; ledger S0.sequent): two per-star arrows `A → B` between
+generated types with `SameJointHitting` hit alike every window of `IsTwoPointPatternWindow`. A
+star inside the window has a
 pair there, through which a joint pattern inside the window goes: the other arrow has a star
 inside that pattern, so inside the window. Two distinct stars inside the window have two pairs
 there, through both of which one joint pattern inside the window goes: the other arrow has two
 distinct stars inside it. Stars relate values only (`StarRelates.isValue`). No choice. -/
 theorem sameHitsAt_of_sameJointHitting (ha : κ a = some A) (hb : κ b = some B)
     (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F')
-    (hSJ : SameJointHitting κ a b F F') (hW : IsJointUnionWindow A B W) :
+    (hSJ : SameJointHitting κ a b F F') (hW : IsTwoPointPatternWindow A B W) :
     SameHitsAt κ a b F F' W := by
   have key : ∀ {G G' : RawConstellation signature}, PerStarArrow κ a b G →
       (∀ (Γ : SortCtx genSignature) (T : Term signature), InT genSignature Γ (.prod A B) T →
@@ -505,22 +518,23 @@ theorem sameHitsAt_of_sameJointHitting (ha : κ a = some A) (hb : κ b = some B)
   have h₂ := key hF' fun Γ T hT => ⟨(hSJ A B ha hb Γ T hT).1.mpr, (hSJ A B ha hb Γ T hT).2.mpr⟩
   exact ⟨⟨h₁.1, h₂.1⟩, ⟨h₁.2, h₂.2⟩⟩
 
-/-- **The invariant on joint patterns and on their unions compare: they are one** (support;
+/-- **The invariant on joint patterns and on the two-point windows compare: they are one**
+(support;
 ledger S0.sequent; the brief of this step: "If the invariant must instead be stated on a class of
 windows that is closed under these pull-backs without unification, say so, state both, and prove
 how they compare"): for per-star arrows `A → B` between generated types, having the same capped
-hitting function on joint patterns is hitting alike every window of `IsJointUnionWindow`. The
+hitting function on joint patterns is hitting alike every window of `IsTwoPointPatternWindow`. The
 class is closed under the pull-backs along stars, with no unification; the invariant stays
 `SameJointHitting`, as stated. -/
-theorem sameJointHitting_iff_jointUnionWindows (ha : κ a = some A) (hb : κ b = some B)
+theorem sameJointHitting_iff_twoPointPatternWindows (ha : κ a = some A) (hb : κ b = some B)
     (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F') :
     SameJointHitting κ a b F F' ↔
-      ∀ W, IsJointUnionWindow A B W → SameHitsAt κ a b F F' W := by
+      ∀ W, IsTwoPointPatternWindow A B W → SameHitsAt κ a b F F' W := by
   refine ⟨fun hSJ W hW => sameHitsAt_of_sameJointHitting ha hb hF hF' hSJ hW,
     fun hall A' B' ha' hb' Γ T hT => ?_⟩
   obtain rfl : A = A' := Option.some.inj (ha.symm.trans ha')
   obtain rfl : B = B' := Option.some.inj (hb.symm.trans hb')
-  exact hall _ (isJointUnionWindow_jointWindow hT)
+  exact hall _ (isTwoPointPatternWindow_jointWindow hT)
 
 /-- **Minimality of the anti-unifier, under any context that types it** (support; ledger S0.pres):
 if `antiUnify τ u v` is a term of `T_τ` under `Γ`, each of its closed instances under `Γ` is an
@@ -621,21 +635,21 @@ theorem exists_graph_pattern (ha : κ a = some A) (hb : κ b = some B) (hF : Per
   obtain ⟨Γ, π, t, hπ, ht, hiff⟩ := exists_typed_payloads ha hb hF hk
   exact ⟨Γ, pairTerm π t, .pair hπ ht, fun x₀ z => (hiff x₀ z).trans instanceSet_pair_iff.symm⟩
 
-/-- **The pull-back of a union of joint patterns along a star of a left context is one** (support;
+/-- **The pull-back of a two-point window along a star of a left context is one** (support;
 ledger S0.pres; the brief of this step: "a pulled-back window must again be a typed pattern's
 instances"; what is proved is weaker, and enough): for a per-star `p : U → A` between generated
-types and a window `W` at `U × B` of `IsJointUnionWindow`, the window `transportLeft` of `W` along
-the star `i` of `p`, the pairs `(y, z)` such that the star relates some `x₀` to `y` with
-`(x₀, z)` inside `W`, is of `IsJointUnionWindow` at `A × B`. Two of its pairs, with their
+types and a window `W` at `U × B` of `IsTwoPointPatternWindow`, the window `transportLeft` of `W`
+along the star `i` of `p`, the pairs `(y, z)` such that the star relates some `x₀` to `y` with
+`(x₀, z)` inside `W`, is of `IsTwoPointPatternWindow` at `A × B`. Two of its pairs, with their
 witnesses `x₁` and `x₂`: the pattern `pair(ℓ_A, ℓ_B)` of the anti-unifiers of the two `y` and of
 the two `z`, under the context that also types the anti-unifier `ℓ_U` of the two witnesses
 (`exists_antiUnifier_triple`). An instance of it comes with an instance of `ℓ_U`, which the star
 relates to its first component and which lies with its second inside `W`, by minimality against
 the star's own pattern and against a joint pattern through `(x₁, z₁)` and `(x₂, z₂)` inside `W`
 (`instanceSet_of_antiUnify_pair`). No unification, no `HMGU` and no choice. -/
-theorem isJointUnionWindow_transportLeft (hx : κ x = some U) (ha : κ a = some A)
-    (hp : PerStarArrow κ x a p) (i : Nat) (hW : IsJointUnionWindow U B W) :
-    IsJointUnionWindow A B (transportLeft κ x a p i W) := by
+theorem isTwoPointPatternWindow_transportLeft (hx : κ x = some U) (ha : κ a = some A)
+    (hp : PerStarArrow κ x a p) (i : Nat) (hW : IsTwoPointPatternWindow U B W) :
+    IsTwoPointPatternWindow A B (transportLeft κ x a p i W) := by
   rintro y₁ z₁ y₂ z₂ hy₁ hz₁ hy₂ hz₂ ⟨x₁, hr₁, hw₁⟩ ⟨x₂, hr₂, hw₂⟩
   have hx₁ := (hr₁.isValue hx ha hp.shape).1
   have hx₂ := (hr₂.isValue hx ha hp.shape).1
@@ -652,16 +666,16 @@ theorem isJointUnionWindow_transportLeft (hx : κ x = some U) (ha : κ a = some 
       ((hgraph _ _).mp hr₂) hσ),
     hsub _ _ (instanceSet_of_antiUnify_pair hM₀ hM₂ hT₀ h₀₁ h₀₂ hσ)⟩
 
-/-- **The pull-back of a union of joint patterns along a star of a right context is one**
+/-- **The pull-back of a two-point window along a star of a right context is one**
 (support; ledger S0.pres): for a per-star `h : B → C` between generated types and a window `W` at
-`A × C` of `IsJointUnionWindow`, the window `transportRight` of `W` along the star `j` of `h`, the
-pairs `(x₀, y)` such that the star relates `y` to some `z` with `(x₀, z)` inside `W`, is of
-`IsJointUnionWindow` at `A × B`. As on the left: for two of its pairs with their witnesses `z₁`
-and `z₂`, the pattern `pair(ℓ_A, ℓ_B)` under the context that also types the anti-unifier of the
-two witnesses. No unification, no `HMGU` and no choice. -/
-theorem isJointUnionWindow_transportRight (hb : κ b = some B) (hc : κ c = some C)
-    (hh : PerStarArrow κ b c h) (j : Nat) (hW : IsJointUnionWindow A C W) :
-    IsJointUnionWindow A B (transportRight κ b c h j W) := by
+`A × C` of `IsTwoPointPatternWindow`, the window `transportRight` of `W` along the star `j` of
+`h`, the pairs `(x₀, y)` such that the star relates `y` to some `z` with `(x₀, z)` inside `W`,
+is of `IsTwoPointPatternWindow` at `A × B`. As on the left: for two of its pairs with their
+witnesses `z₁` and `z₂`, the pattern `pair(ℓ_A, ℓ_B)` under the context that also types the
+anti-unifier of the two witnesses. No unification, no `HMGU` and no choice. -/
+theorem isTwoPointPatternWindow_transportRight (hb : κ b = some B) (hc : κ c = some C)
+    (hh : PerStarArrow κ b c h) (j : Nat) (hW : IsTwoPointPatternWindow A C W) :
+    IsTwoPointPatternWindow A B (transportRight κ b c h j W) := by
   rintro x₁ y₁ x₂ y₂ hx₁ hy₁ hx₂ hy₂ ⟨z₁, hr₁, hw₁⟩ ⟨z₂, hr₂, hw₂⟩
   have hz₁ := (hr₁.isValue hb hc hh.shape).2
   have hz₂ := (hr₂.isValue hb hc hh.shape).2
@@ -679,9 +693,10 @@ theorem isJointUnionWindow_transportRight (hb : κ b = some B) (hc : κ c = some
     hsub _ _ (instanceSet_of_antiUnify_pair hM₀ hM₂ hT₀ h₀₁ h₀₂ hσ)⟩
 
 /-- **The window of one pair is the window of a joint pattern** (support; ledger S0.pres): the
-closed pattern `pair(x₀, z₀)`, where the pair is of values. So it is of `IsJointUnionWindow`. -/
-theorem isJointUnionWindow_pointWindow (A B : CaseSort genSignature.Base)
-    (x₀ z₀ : Term signature) : IsJointUnionWindow A B (pointWindow x₀ z₀) := by
+closed pattern `pair(x₀, z₀)`, where the pair is of values. So it is of
+`IsTwoPointPatternWindow`. -/
+theorem isTwoPointPatternWindow_pointWindow (A B : CaseSort genSignature.Base)
+    (x₀ z₀ : Term signature) : IsTwoPointPatternWindow A B (pointWindow x₀ z₀) := by
   intro x₁ z₁ x₂ z₂ hx₁ hz₁ _ _ h₁ h₂
   obtain ⟨e₁, f₁⟩ := id h₁
   obtain ⟨e₂, f₂⟩ := id h₂
@@ -694,9 +709,9 @@ theorem isJointUnionWindow_pointWindow (A B : CaseSort genSignature.Base)
 
 /-- **The window of one input is the window of a joint pattern** (support; ledger S0.pres): the
 pattern `pair(x₀, y)`, `y` a variable of sort `B`, where the input is a value. So it is of
-`IsJointUnionWindow`. -/
-theorem isJointUnionWindow_inputWindow (A B : CaseSort genSignature.Base) (x₀ : Term signature) :
-    IsJointUnionWindow A B (inputWindow x₀) := by
+`IsTwoPointPatternWindow`. -/
+theorem isTwoPointPatternWindow_inputWindow (A B : CaseSort genSignature.Base)
+    (x₀ : Term signature) : IsTwoPointPatternWindow A B (inputWindow x₀) := by
   intro x₁ z₁ x₂ z₂ hx₁ hz₁ _ hz₂ h₁ h₂
   have e₁ : x₁ = x₀ := h₁
   have e₂ : x₂ = x₀ := h₂
@@ -721,32 +736,32 @@ end PairingContexts
 /-- **(J2), proved: the invariant decides the pole** (generated; ledger G1.eqc, given S0.*; the
 statement `jointHittingEquivC`): the pole's verdict on two per-star arrows is decided by their
 hits at the windows of pairs and of inputs (`equivC_of_sameHitsAt_points`), which are windows of
-joint patterns (`PairingContexts.isJointUnionWindow_pointWindow`,
-`PairingContexts.isJointUnionWindow_inputWindow`), where `SameJointHitting` applies
+joint patterns (`PairingContexts.isTwoPointPatternWindow_pointWindow`,
+`PairingContexts.isTwoPointPatternWindow_inputWindow`), where `SameJointHitting` applies
 (`PairingContexts.sameHitsAt_of_sameJointHitting`). It also follows from (J1) and T6. No
 `HMGU`. -/
 theorem jointHittingEquivC_holds : jointHittingEquivC :=
   fun _ _ _ A B ha hb _ _ hF hF' hSJ =>
     equivC_of_sameHitsAt_points ha hb hF hF'
       (fun x₀ z₀ => sameHitsAt_of_sameJointHitting ha hb hF hF' hSJ
-        (isJointUnionWindow_pointWindow A B x₀ z₀))
+        (isTwoPointPatternWindow_pointWindow A B x₀ z₀))
       (fun x₀ => sameHitsAt_of_sameJointHitting ha hb hF hF' hSJ
-        (isJointUnionWindow_inputWindow A B x₀))
+        (isTwoPointPatternWindow_inputWindow A B x₀))
 
 /-- **(J3), proved: selected composition keeps the invariant, on each side** (generated; ledger
 G1.comp, given S0.* and S1.wire; the statement `jointHittingSelected`). A selected composite is a
 keyed join (`keyedJoin_of_selected`), and the counting step carries hitting alike through it,
 window by window (`sameHitsAt_keyedJoin_left`, `sameHitsAt_keyedJoin_right`). The window of a
-joint pattern, pulled back along a star of the context, is a union of joint patterns, two pairs at
-a time (`PairingContexts.isJointUnionWindow_transportLeft`,
-`PairingContexts.isJointUnionWindow_transportRight`), where `SameJointHitting` applies
+joint pattern, pulled back along a star of the context, has the two-point property
+(`PairingContexts.isTwoPointPatternWindow_transportLeft`,
+`PairingContexts.isTwoPointPatternWindow_transportRight`), where `SameJointHitting` applies
 (`PairingContexts.sameHitsAt_of_sameJointHitting`). **No `HMGU`:** the pull-back is not shown to
 be one typed pattern's window, which would take a most general unifier of two typed patterns; any
 two of its pairs lie in a typed pattern inside it, their anti-unifier's (T1), and that is enough
 for a count capped at two. For every selected execution of each side. -/
 theorem jointHittingSelected_holds : jointHittingSelected := by
   intro κ a b A B ha hb F F' hF hF' hSJ
-  have hall : ∀ W, IsJointUnionWindow A B W → SameHitsAt κ a b F F' W :=
+  have hall : ∀ W, IsTwoPointPatternWindow A B W → SameHitsAt κ a b F F' W :=
     fun W hW => sameHitsAt_of_sameJointHitting ha hb hF hF' hSJ hW
   refine ⟨fun x U p E E' hx hp hE hE' U' B' hx' hb' Γ W hW => ?_,
     fun c C h E E' hc hh hE hE' A' C' ha' hc' Γ W hW => ?_⟩
@@ -755,13 +770,15 @@ theorem jointHittingSelected_holds : jointHittingSelected := by
     obtain ⟨-, key, hk⟩ := keyedJoin_of_selected hx ha hb hp hF hE
     obtain ⟨-, key', hk'⟩ := keyedJoin_of_selected hx ha hb hp hF' hE'
     exact sameHitsAt_keyedJoin_left hk hk' (jointWindow Γ W) fun i =>
-      hall _ (isJointUnionWindow_transportLeft hx ha hp i (isJointUnionWindow_jointWindow hW))
+      hall _ (isTwoPointPatternWindow_transportLeft hx ha hp i
+        (isTwoPointPatternWindow_jointWindow hW))
   · obtain rfl : A = A' := Option.some.inj (ha.symm.trans ha')
     obtain rfl : C = C' := Option.some.inj (hc.symm.trans hc')
     obtain ⟨-, key, hk⟩ := keyedJoin_of_selected ha hb hc hF hh hE
     obtain ⟨-, key', hk'⟩ := keyedJoin_of_selected ha hb hc hF' hh hE'
     exact sameHitsAt_keyedJoin_right hk hk' (jointWindow Γ W) fun j =>
-      hall _ (isJointUnionWindow_transportRight hb hc hh j (isJointUnionWindow_jointWindow hW))
+      hall _ (isTwoPointPatternWindow_transportRight hb hc hh j
+        (isTwoPointPatternWindow_jointWindow hW))
 
 namespace PairingContexts
 
@@ -1135,10 +1152,10 @@ theorem hit_keyedPairing_fst_oneStar {key : Nat → Nat × Nat}
       exact ⟨k, k', hkk, g, g'⟩
     · exact absurd ((h0 g).trans (h0 g').symm) hll
 
-/-- **The pull-back of a union of joint patterns along a star of a pairing's fixed second factor
+/-- **The pull-back of a two-point window along a star of a pairing's fixed second factor
 is one** (support; ledger S0.pres): for a per-star `G : A → C` between generated types and a
-window `W` at `A × (B × C)` of `IsJointUnionWindow`, the window `pairTransportSnd` of `W` along
-the star `l` of `G` is of `IsJointUnionWindow` at `A × B`. Two of its pairs `(x₁, e₁)` and
+window `W` at `A × (B × C)` of `IsTwoPointPatternWindow`, the window `pairTransportSnd` of `W` along
+the star `l` of `G` is of `IsTwoPointPatternWindow` at `A × B`. Two of its pairs `(x₁, e₁)` and
 `(x₂, e₁')`, with their witnesses in `C`: the pattern `pair(ℓ_A, ℓ_B)` of the anti-unifiers, under
 the context that also types the anti-unifier `ℓ_C` of the two witnesses
 (`exists_antiUnifier_triple`). An instance of it comes with an instance of `ℓ_C` that the star
@@ -1147,9 +1164,9 @@ star's pattern and against a joint pattern of `A × (B × C)` through the two tr
 (`instanceSet_of_antiUnify_pair`, twice nested). The input is shared between the two factors: the
 one variable-sharing that a pairing adds, read here with no unification, no `HMGU` and no
 choice. -/
-theorem isJointUnionWindow_pairTransportSnd (ha : κ a = some A) (hc : κ c = some C)
-    (hG : PerStarArrow κ a c G) (l : Nat) (hW : IsJointUnionWindow A (.prod B C) W) :
-    IsJointUnionWindow A B (pairTransportSnd κ a c G l W) := by
+theorem isTwoPointPatternWindow_pairTransportSnd (ha : κ a = some A) (hc : κ c = some C)
+    (hG : PerStarArrow κ a c G) (l : Nat) (hW : IsTwoPointPatternWindow A (.prod B C) W) :
+    IsTwoPointPatternWindow A B (pairTransportSnd κ a c G l W) := by
   rintro x₁ e₁ x₂ e₁' hx₁ he₁ hx₂ he₁' ⟨e₂, hr₁, hw₁⟩ ⟨e₂', hr₂, hw₂⟩
   have he₂ := (hr₁.isValue ha hc hG.shape).2
   have he₂' := (hr₂.isValue ha hc hG.shape).2
@@ -1171,14 +1188,14 @@ theorem isJointUnionWindow_pairTransportSnd (ha : κ a = some A) (hc : κ c = so
   rw [antiUnify_pair, subst_pairTerm] at h
   exact h
 
-/-- **The pull-back of a union of joint patterns along a star of a pairing's fixed first factor
+/-- **The pull-back of a two-point window along a star of a pairing's fixed first factor
 is one** (support; ledger S0.pres): for a per-star `G : A → C` between generated types and a
-window `W` at `A × (C × B)` of `IsJointUnionWindow`, the window `pairTransportFst` of `W` along
-the star `k` of `G` is of `IsJointUnionWindow` at `A × B`. As for the second factor, the two
+window `W` at `A × (C × B)` of `IsTwoPointPatternWindow`, the window `pairTransportFst` of `W` along
+the star `k` of `G` is of `IsTwoPointPatternWindow` at `A × B`. As for the second factor, the two
 components of the product exchanged. No unification, no `HMGU` and no choice. -/
-theorem isJointUnionWindow_pairTransportFst (ha : κ a = some A) (hc : κ c = some C)
-    (hG : PerStarArrow κ a c G) (k : Nat) (hW : IsJointUnionWindow A (.prod C B) W) :
-    IsJointUnionWindow A B (pairTransportFst κ a c G k W) := by
+theorem isTwoPointPatternWindow_pairTransportFst (ha : κ a = some A) (hc : κ c = some C)
+    (hG : PerStarArrow κ a c G) (k : Nat) (hW : IsTwoPointPatternWindow A (.prod C B) W) :
+    IsTwoPointPatternWindow A B (pairTransportFst κ a c G k W) := by
   rintro x₁ e₂ x₂ e₂' hx₁ he₂ hx₂ he₂' ⟨e₁, hr₁, hw₁⟩ ⟨e₁', hr₂, hw₂⟩
   have he₁ := (hr₁.isValue ha hc hG.shape).2
   have he₁' := (hr₂.isValue ha hc hG.shape).2
@@ -1241,15 +1258,15 @@ theorem selectedPairingsExist_holds : selectedPairingsExist := by
 (`PairingContexts.keyedPairing_of_selected`), and the counting step carries hitting alike through
 it, window by window (`PairingContexts.sameHitsAt_keyedPairing_fst`,
 `PairingContexts.sameHitsAt_keyedPairing_snd`). The window of a joint pattern of `A × (B × C)`,
-pulled back along a star of the fixed factor, is a union of joint patterns of `A × B`, two pairs
-at a time (`PairingContexts.isJointUnionWindow_pairTransportSnd`,
-`PairingContexts.isJointUnionWindow_pairTransportFst`), where `SameJointHitting` applies. **No
+pulled back along a star of the fixed factor, has the two-point property at `A × B`
+(`PairingContexts.isTwoPointPatternWindow_pairTransportSnd`,
+`PairingContexts.isTwoPointPatternWindow_pairTransportFst`), where `SameJointHitting` applies. **No
 `HMGU`**, as for (J3): the two factors of a pairing share their input, and the pull-back is the
 set of common instances of two typed patterns, which is read two pairs at a time through
 anti-unifiers. For every selected execution of each side. -/
 theorem jointHittingPairing_holds : jointHittingPairing := by
   intro κ a b c d A B C ha hb hc F F' G hF hF' hG hSJ
-  have hall : ∀ W, IsJointUnionWindow A B W → SameHitsAt κ a b F F' W :=
+  have hall : ∀ W, IsTwoPointPatternWindow A B W → SameHitsAt κ a b F F' W :=
     fun W hW => sameHitsAt_of_sameJointHitting ha hb hF hF' hSJ hW
   refine ⟨fun hd P P' hP hP' A' D ha' hd' Γ W hW => ?_,
     fun hd P P' hP hP' A' D ha' hd' Γ W hW => ?_⟩
@@ -1258,13 +1275,15 @@ theorem jointHittingPairing_holds : jointHittingPairing := by
     obtain ⟨-, key, hk⟩ := keyedPairing_of_selected ha hb hc hd hF hG hP
     obtain ⟨-, key', hk'⟩ := keyedPairing_of_selected ha hb hc hd hF' hG hP'
     exact sameHitsAt_keyedPairing_fst hk hk' (jointWindow Γ W) fun l =>
-      hall _ (isJointUnionWindow_pairTransportSnd ha hc hG l (isJointUnionWindow_jointWindow hW))
+      hall _ (isTwoPointPatternWindow_pairTransportSnd ha hc hG l
+        (isTwoPointPatternWindow_jointWindow hW))
   · obtain rfl : A = A' := Option.some.inj (ha.symm.trans ha')
     obtain rfl : CaseSort.prod C B = D := Option.some.inj (hd.symm.trans hd')
     obtain ⟨-, key, hk⟩ := keyedPairing_of_selected ha hc hb hd hG hF hP
     obtain ⟨-, key', hk'⟩ := keyedPairing_of_selected ha hc hb hd hG hF' hP'
     exact sameHitsAt_keyedPairing_snd hk hk' (jointWindow Γ W) fun k =>
-      hall _ (isJointUnionWindow_pairTransportFst ha hc hG k (isJointUnionWindow_jointWindow hW))
+      hall _ (isTwoPointPatternWindow_pairTransportFst ha hc hG k
+        (isTwoPointPatternWindow_jointWindow hW))
 
 namespace PairingContexts
 
@@ -1523,10 +1542,10 @@ clause, with the hypotheses each takes:
    `B × A`**, where the context starts, ends and pairs.
 7. it refines the rectangle invariant: (J1). None.
 
-So only clause 6 takes a hypothesis. That its atom of the product sort is needed is shown at a
+So only clause 6 takes a hypothesis. That some atom of a product sort is needed is shown at a
 typing that has an atom of sort `1` and none of a product sort (`calNoProductAtom_greatest`, in
-`CaseTyped.PairingContextCalibration`). Whether its atom of sort `1` is needed is not settled
-here. -/
+`CaseTyped.PairingContextCalibration`); that it must be of sort `B × A` is not shown. Whether
+the atom of sort `1` is needed is not settled here. -/
 theorem jointHittingGreatest_holds : jointHittingGreatest := by
   intro κ
   refine ⟨fun a b A B F F' ha hb hF hF' h => jointHittingEquivC_holds κ a b A B ha hb F F' hF hF' h,

@@ -46,11 +46,11 @@ one pair. Nothing imports this module.
   `calPoint_eq_oneStarArrow`, `calDiagGuard_eq_oneStarArrow`, by `rfl`), and the general reading
   (J5) at the fixture gives its two verdicts (`calPairingContext_read`): a member for `F`, and a
   constellation that fails every test for `F′`, for every selected execution.
-- *The atom of the product sort is needed* (`calNoProductAtom_greatest`): at a typing with an
+- *Some atom of a product sort is needed* (`calNoProductAtom_greatest`): at a typing with an
   atom of sort `1` and none of a product sort (`calNoProductTyping`), under `HMGU`, context
   equivalence on per-star arrows is kept by the four formers, the pairing ones having nowhere to
   land, and relates `F` and `F′`, which do not have `SameJointHitting`. So the greatest clause
-  of (J6) cannot drop that atom.
+  of (J6) fails at such a typing. That its atom must be of sort `B × A` is not shown.
 - *The one-hole contexts with pairing refine `ContextEquiv` strictly*
   (`calPairingContext_strict`): `F` and `F′` are context-equivalent, and under `HMGU` they are
   not equivalent in the one-hole contexts with pairing (`PairingContextEquiv`).
@@ -90,8 +90,9 @@ one pair. Nothing imports this module.
   case-defined arrows pairing respects `≃_c` (#519's `pairing_congr`): nothing here bears on it.
 - A general statement: every theorem here is about one pair of arrows. The general statements
   are `CaseTyped.PairingContexts`'s, proved in `CaseTyped.PairingContextProofs`.
-- That an atom of sort `1` is needed for (J5) or (J6): only the atom of the product sort is
-  shown to be needed.
+- That an atom of sort `1` is needed for (J5) or (J6), or that the product atom must be of sort
+  `B × A`: only that some atom of a product sort is needed is shown. An atom of sort `A × B`
+  supports the pairing in the other order, and other product atoms may suffice.
 - A category, a quotient type or an identity type, anything about univalence, anything about
   coproducts, or a context with more than one hole.
 - The product-context note's class counts (120 against 124, and the others). They are computed
@@ -390,7 +391,7 @@ theorem calPairingContext_read :
       (genericCtx Fixtures.two) X X hX hX
     exact (hread P₁ Q₁ E hP₁ hQ₁ hE).2.2.2.2.2 hF'2
 
-/-! ## The atom of the product sort is needed for the greatest relation -/
+/-! ## With no atom of a product sort, the formers see what composition sees -/
 
 /-- **A typing with an atom of sort `2` and an atom of sort `1`, and none of a product sort**
 (calibration; ledger G1.comp): the atom `0 : 2` and the atom `1 : 1`. -/
@@ -412,10 +413,11 @@ a product sort,
   clauses hold of every relation there, no pairing having an atom to land at;
 - and it relates `F` and `F′`.
 
-So (J6)'s greatest clause (`jointHittingGreatest_holds`, clause 6) cannot drop its atom of the
-product sort `B × A`, even with `HMGU` and an atom of sort `1`: where no pairing can be formed,
-the greatest relation that the formers keep is the composition one, which is coarser. Nothing is
-claimed at a typing that has an atom of another product sort. -/
+So (J6)'s greatest clause (`jointHittingGreatest_holds`, clause 6) fails where no atom has a
+product sort, even with `HMGU` and an atom of sort `1`: where no pairing can be formed, the
+greatest relation that the formers keep is the composition one, which is coarser. This does not
+show that the atom must be of sort `B × A`: an atom of sort `A × B` supports the pairing in the
+other order, and nothing is claimed at a typing that has an atom of another product sort. -/
 theorem calNoProductAtom_greatest :
     (∀ (d : Nat) (B C : CaseSort genSignature.Base), calNoProductTyping d ≠ some (.prod B C)) ∧
     calNoProductTyping 1 = some .one ∧

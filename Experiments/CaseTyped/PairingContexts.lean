@@ -150,9 +150,13 @@ separating context starts and ends at `1`, and its pairing lands at `B × A`.
   relation between raw per-star arrows and what four operations do to it.
 - A context with more than one hole: each former has one hole, and a fixed arrow beside it, and
   the grammar's contexts have exactly one. The pairing of an arrow with itself is no context here.
-- That the atom of the product sort can be dropped from (J5) and (J6): it cannot
-  (`calNoProductAtom_greatest`, in `CaseTyped.PairingContextCalibration`). Whether their atom of
-  sort `1` can is not stated; for the contexts by composition it can
+- That (J5) and (J6)'s greatest clause hold at every assignment `κ`. They are full abstraction
+  where `κ` has the sorts that the reading context uses, an atom of sort `1` and one of sort
+  `B × A`. With no atom of a product sort the greatest clause fails
+  (`calNoProductAtom_greatest`, in `CaseTyped.PairingContextCalibration`). That the atom must be
+  of sort `B × A` is not shown: an atom of sort `A × B` supports the pairing in the other order,
+  and other product atoms may suffice. No product type is formed. Whether the atom of sort `1`
+  can be dropped is not stated; for the contexts by composition it can
   (`contextEquivIffSameHittingClosedEndpoints`).
 - That the pole tells the empty constellation from an R_c-shaped arrow with a star outside
   `1 → 1`: the statements with closed endpoints are arranged not to need it.
@@ -574,7 +578,10 @@ of generated types to atoms, seven clauses, each with the hypotheses it takes an
 
 So, under `HMGU` and where `κ` has those two atoms, `SameJointHitting` is the greatest relation of
 clause 6's kind on the per-star arrows between generated types: one of them, and containing every
-other. Every clause about composites or pairings is for every selected execution of each side.
+other. That is full abstraction where the assignment has the sorts that the reading context
+uses, not a characterisation at every `κ`: with no atom of a product sort clause 6 fails
+(`calNoProductAtom_greatest`), and that the atom must be of sort `B × A` is not shown. Every
+clause about composites or pairings is for every selected execution of each side.
 The relation is between raw constellations: no quotient is taken, no category is claimed, each
 former has one hole, and nothing is said of the case-defined arrows. -/
 def jointHittingGreatest : Prop :=
@@ -603,9 +610,10 @@ arrows that cover each other have SameJointHitting"; the review of #533, item 2:
 PointCover preserves one/two hits for ANY window of pairs, not just rectangles"): two
 constellations each of which covers the other (`PointCover`) have the same capped hitting function
 on joint patterns. So the masked-star rule (`pointCover_of_maskedStar`), T5 and the two
-bracketings of three arrows (`pointCover_bracketings`) give `SameJointHitting`. The converse
-fails already for `SameHitting` (`calIdentityLR_pointCover`). No hypothesis on the two
-constellations, and no `HMGU`. -/
+bracketings of three arrows (`pointCover_bracketings`) give `SameJointHitting`. Whether the
+converse holds is not settled: #533's witness against the converse for `SameHitting`
+(`calIdentityLR_pointCover`) lacks `SameJointHitting`, the diagonal separating its two arrows,
+so it says nothing here. No hypothesis on the two constellations, and no `HMGU`. -/
 def jointHittingOfPointCover : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (F F' : RawConstellation signature), PointCover κ a b F F' → PointCover κ a b F' F →
@@ -742,7 +750,13 @@ every context `C` of `PairingContexts.Context`, to any atoms `(a', b')`, every c
 `C` sends `F` to is `≃_c`, at `⊢ A'^⊥, B'`, to every constellation that `C` sends `F'` to. The
 hole gives `≃_c` itself; the contexts of depth at most two with composition alone give
 `ContextEquiv`. The observation is `≃_c` alone, at the result's location. A relation between raw
-constellations: no quotient is taken, and each context has one hole. -/
+constellations: no quotient is taken, and each context has one hole.
+
+*It is not claimed to be an equivalence relation on raw constellations.* It compares every result
+with every result, so it is reflexive at `F` only where all the results of each context at `F`
+are `≃_c`. On the per-star arrows between generated types it is reflexive, by
+`pairingContextSoundness`, and it is symmetric as `≃_c` is; transitivity there is through the
+invariant, under the hypotheses of `pairingContextGreatest`'s fourth clause. -/
 def PairingContextEquiv (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
     (F F' : RawConstellation signature) : Prop :=
   ∀ (a' b' : Nat) (C : PairingContexts.Context κ a b a' b') (E E' : RawConstellation signature),
