@@ -5611,7 +5611,7 @@ CaseTyped.LocalConstraint.permuteValues	Experiments.CaseTyped.ConstraintCompiler
 CaseTyped.LocalConstraint.pull	Experiments.CaseTyped.ConstraintCompiler	base	supplied	L.encoding	-	7342327667	target
 CaseTyped.LocalConstraint.scope	Experiments.CaseTyped.ConstraintCompiler	base	supplied	L.encoding	-	7342327667	target
 CaseTyped.RecordShape	Experiments.CaseTyped.ConstraintCompiler	base	supplied	S0.sorts	-	7342327667	target
-CaseTyped.RecordShape.ClassesCorrespond	Experiments.CaseTyped.ConstraintCompiler	base	calibration	G1.rel	-	7342327667	proved
+CaseTyped.RecordShape.ClassesCorrespond	Experiments.CaseTyped.ConstraintCompiler	base	support	G1.rel	-	7342327667	proved
 CaseTyped.RecordShape.ReadsFrom	Experiments.CaseTyped.ConstraintCompiler	base	supplied	L.encoding	-	7342327667	target
 CaseTyped.RecordShape.Satisfies	Experiments.CaseTyped.ConstraintCompiler	base	supplied	S0.pres	-	7342327667	target
 CaseTyped.RecordShape.arity	Experiments.CaseTyped.ConstraintCompiler	base	supplied	S0.sorts	-	7342327667	target
@@ -5727,7 +5727,7 @@ CaseTyped.composeSources_coord	Experiments.CaseTyped.ConstraintCompilerProofs	ba
 CaseTyped.constraintCompiler_admitted_iff_holds	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.constraintCompiler_aliasing_holds	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.constraintCompiler_classification_holds	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
-CaseTyped.constraintCompiler_closedPoint_iff_admitted	Experiments.CaseTyped.ConstraintCompilerProofs	base	calibration	G1.rel	-	7342327667	proved
+CaseTyped.constraintCompiler_closedPoint_iff_admitted	Experiments.CaseTyped.ConstraintCompilerProofs	base	support	G1.rel	-	7342327667	proved
 CaseTyped.constraintCompiler_composeSources_assoc	Experiments.CaseTyped.ConstraintCompilerProofs	base	support	L.encoding	-	-	proved
 CaseTyped.constraintCompiler_composeSources_identity	Experiments.CaseTyped.ConstraintCompilerProofs	base	support	L.encoding	-	-	proved
 CaseTyped.constraintCompiler_coversReserves_holds	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
@@ -5736,11 +5736,11 @@ CaseTyped.constraintCompiler_emptyRelation_holds	Experiments.CaseTyped.Constrain
 CaseTyped.constraintCompiler_emptyScope_holds	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.constraintCompiler_fix_holds	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667,7341973333	proved
 CaseTyped.constraintCompiler_keep_holds	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
-CaseTyped.constraintCompiler_permuteValues_classes	Experiments.CaseTyped.ConstraintCompilerProofs	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
+CaseTyped.constraintCompiler_permuteValues_classes	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.constraintCompiler_permuteValues_holds	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.constraintCompiler_pullScope_identity	Experiments.CaseTyped.ConstraintCompilerProofs	base	support	L.encoding	-	-	proved
 CaseTyped.constraintCompiler_pullTuple_identity	Experiments.CaseTyped.ConstraintCompilerProofs	base	support	L.encoding	-	-	proved
-CaseTyped.constraintCompiler_reaches_of_injective_range	Experiments.CaseTyped.ConstraintCompilerProofs	base	calibration	L.encoding	-	7342327667	proved
+CaseTyped.constraintCompiler_reaches_of_injective_range	Experiments.CaseTyped.ConstraintCompilerProofs	base	support	L.encoding	-	7342327667	proved
 CaseTyped.constraintCompiler_readThrough_identity	Experiments.CaseTyped.ConstraintCompilerProofs	base	support	L.encoding	-	-	proved
 CaseTyped.constraintCompiler_recordMaps_comp	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.constraintCompiler_recordMaps_identity	Experiments.CaseTyped.ConstraintCompilerProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667	proved

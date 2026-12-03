@@ -555,8 +555,10 @@ and then along `ρ'` is pulling it back along the composite: *an equality of wel
 that is, the same shape and the same list of constraints, scope by scope and row by row.
 
 This is `constraintCompiler_substitution_comp`, an equality of constraints, read on well-scoped
-systems, with `RecordShape.ReadsFrom.comp` for the composite map. It is strict: no row is lost or
-reordered by pulling back in two steps. -/
+systems, with `RecordShape.ReadsFrom.comp` for the composite map. It is strict: pulling back in
+two steps loses and reorders no row that the one pull-back along the composite keeps. Either can
+drop rows, those that an aliasing makes inconsistent and those of the wrong length: that every
+row of `C` survives is not claimed. -/
 def constraintCompiler_pullback_comp : Prop :=
   ∀ (C : WellScopedSystem) (T S : RecordShape) (ρ ρ' : Nat → FieldSource)
     (hρ : C.shape.ReadsFrom T ρ) (hρ' : T.ReadsFrom S ρ'),

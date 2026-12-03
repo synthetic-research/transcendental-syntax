@@ -226,9 +226,9 @@ Generated here, each stated here and proved in `CaseTyped.ConstraintCompilerProo
 none a target row, since in the base scope target rows stand only in `CaseTyped.Targets`: the
 statements (G1.rel, given S0.* and L.encoding). Calibration: the fixtures (G1.rel, given S0.* and
 L.encoding), proved in `CaseTyped.ConstraintCompilerCalibration`, and their data (S0.sorts,
-S0.pres, L.encoding; lean target, as #513's fixture data); and `RecordShape.ClassesCorrespond`,
-whose row is the one it had in the calibration (calibration, G1.rel, lean proved), with this
-module for its module (the review of #535, item 8).
+S0.pres, L.encoding; lean target, as #513's fixture data). Support: `RecordShape.ClassesCorrespond`
+(G1.rel, lean proved), moved from the calibration (the review of #535, item 8), whose row is a
+support row since the review of #539 (item 7).
 
 **Imports.** `CaseTyped.NegativeGuards`, for cylinders, right combs and their products, the
 reserve cylinders, the guarded behaviour, `GuardAdmitted`, `CoversReserves` and the C2 data.
@@ -928,7 +928,7 @@ The definition that the corollary on a permutation of a field's allowed values i
 definition, not a statement: nothing is asserted here. -/
 
 /-- **A relabelling of records gives a bijection between the `≃_c`-classes of two guarded
-behaviours** (calibration; ledger G1.rel; the review of #530, item 7, "a bijection on admitted
+behaviours** (support; ledger G1.rel; the review of #530, item 7, "a bijection on admitted
 classes"): for two systems on one shape, at two sites, and a map `p` of records,
 - the closed point of a record is a member of the first behaviour iff the closed point of its
   image is a member of the second;
@@ -946,7 +946,8 @@ cylinders.
 Moved here from `CaseTyped.ConstraintCompilerCalibration`, its name and its statement unchanged
 (the review of #535, review 6166690965, item 8: "Move general ClassesCorrespond and its three
 supporting lemmas/theorem to compiler spec/proofs rather than leave general results inside
-calibration"). Its row of the ledger keeps its values, and changes module. -/
+calibration"). Its row of the ledger changed module then, and is a support row since the review
+of #539 (item 7): the definition is general, and no fixture's. -/
 def RecordShape.ClassesCorrespond (S : RecordShape) (cs cs' : List LocalConstraint)
     (p : (Nat → Nat) → Nat → Nat) (o o' : StableSite) : Prop :=
   (∀ a : Nat → Nat,

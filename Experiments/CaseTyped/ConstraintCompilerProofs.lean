@@ -172,9 +172,10 @@ typed record maps (G1.rel, given S0.* and L.encoding; proved). Support, proved: 
 lemmas on leaves, records, cylinders and the compiled family (S0.pres), on sizes and sorts
 (S0.sorts), on scopes, tuples, aliasing, pullbacks and permutations (L.encoding), and
 `guardedBehaviour_classification_one` (G1.rel). And, since the review of #535 (item 8), the
-corollary on the classes of members with its two lemmas, whose rows are those they had in the
-calibration (calibration; G1.rel, given S0.* and L.encoding for the corollary; L.encoding for the
-counting lemma; proved), with this module for their module. Supplied here: nothing.
+corollary on the classes of members with its two lemmas, moved from the calibration. Since the
+review of #539 (item 7) the corollary's row is a generated row (G1.rel, given S0.* and
+L.encoding; proved) and the two lemmas' are support rows (G1.rel; L.encoding for the counting
+lemma; proved): they are general, and no fixture. Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConstraintCompiler`, for the statements and the supplied definitions;
 `CaseTyped.NegativeGuardProofs`, for #520's theorems (`guardedBehaviour_members_iff_holds`,
@@ -2338,7 +2339,7 @@ correspondence between the `≃_c`-classes of two guarded behaviours, the specif
 compiler spec/proofs rather than leave general results inside calibration"), with their names,
 their statements and their proofs. Their rows of the ledger keep their values. -/
 
-/-- **The closed point of a record is a member iff the record's value is admitted** (calibration;
+/-- **The closed point of a record is a member iff the record's value is admitted** (support;
 ledger G1.rel): #520's `guardedBehaviour_closedPoint_iff` at a compiled family, whose guards are
 well-sorted, and a record's value, which is a value of the sort. Moved here from
 `CaseTyped.ConstraintCompilerCalibration`, unchanged (the review of #535, item 8). -/
@@ -2349,7 +2350,7 @@ theorem constraintCompiler_closedPoint_iff_admitted (S : RecordShape) (cs : List
   (guardedBehaviour_closedPoint_iff (S.wellSorted_guards cs) (S.isValue_value a)).trans
     ⟨fun h => ⟨S.isValue_value a, h⟩, fun h => h.2⟩
 
-/-- **An injective map that keeps a finite range reaches every value of it** (calibration; ledger
+/-- **An injective map that keeps a finite range reaches every value of it** (support; ledger
 L.encoding): the images of `0`, …, `n - 1` are `n` distinct numbers below `n`, so none is missing;
 if `y` were, they would be `n` distinct elements of a list of length `n - 1`. By counting, on
 lists, with core's `List.Nodup.length_le_of_subset`. It uses `Classical.choice`, through core's
@@ -2375,7 +2376,7 @@ theorem constraintCompiler_reaches_of_injective_range {π : Nat → Nat} {n : Na
   exact ⟨x, hx⟩
 
 /-- **A permutation of a field's allowed values gives a bijection on the classes of members**
-(calibration; ledger G1.rel, given S0.* and L.encoding; the review of #530, item 7: "A finite
+(generated; ledger G1.rel, given S0.* and L.encoding; the review of #530, item 7: "A finite
 allowed-range permutation gives a bijection on admitted classes; bundle that as a corollary if
 needed"): let `π` be injective and keep the allowed values of the field `i`, the hypotheses of
 `constraintCompiler_permuteValues`. Then, for a system of well-scoped constraints, at any two
