@@ -34,7 +34,11 @@ order. No Gate 0 definition, base target, existing statement or checker changes,
    (`RecordShape.scopeErrorFrom_eq_some`, `RecordShape.firstScopeError_eq_some`).
 4. *On success, exact admission* (`constraintCompiler_checked_admitted_holds`): #530's
    `constraintCompiler_admitted_iff_holds`, its hypothesis given by the success; on a well-scoped
-   system, by the structure's field (`WellScopedSystem.admitted_iff`).
+   system, by the structure's field (`WellScopedSystem.admitted_iff`). Two lemmas on a system's
+   sort stand beside it since the review of #535 (review 6166690965, item 8), moved from
+   `CaseTyped.ConstraintCompilerCategoryProofs`, since they do not need the arrow category: an
+   admitted value is a value of the sort (`WellScopedSystem.Admitted.isValue`), and the sort is
+   inhabited, whatever the system admits (`WellScopedSystem.exists_isValue`).
 5. *On success, the classification* (`constraintCompiler_checked_classification_holds`): #530's
    `constraintCompiler_classification_holds`, likewise.
 
@@ -62,13 +66,14 @@ through #520's theorems on the pole. Every other declaration uses at most `prope
 
 **Ledger** (plan §4). Scope: base. Generated here: the five `_holds` theorems, each with its
 statement's row, which is now proved (G1.rel, given S0.* and L.encoding). Support, proved: the
-lemmas on the validation, the scope error and the checked compiler (L.encoding, S0.pres), and
-`WellScopedSystem.admitted_iff` (S0.pres). Supplied here: nothing.
+lemmas on the validation, the scope error and the checked compiler (L.encoding, S0.pres),
+`WellScopedSystem.admitted_iff` (S0.pres), and the two lemmas on a system's sort (S0.pres), whose
+rows changed module only. Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConstraintCompilerChecked`, for the statements and the supplied
 definitions; `CaseTyped.ConstraintCompilerProofs`, for #530's
-`constraintCompiler_admitted_iff_holds` and `constraintCompiler_classification_holds`. No
-calibration module is imported, and nothing of the arrow category.
+`constraintCompiler_admitted_iff_holds`, `constraintCompiler_classification_holds` and
+`RecordShape.isValue_value`. No calibration module is imported, and nothing of the arrow category.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -240,6 +245,23 @@ choice. -/
 theorem WellScopedSystem.admitted_iff (A : WellScopedSystem) (v : Term signature) :
     A.Admitted v ↔ A.Satisfies v :=
   (constraintCompiler_admitted_iff_holds A.shape A.constraints A.wellScoped).1 v
+
+/-- **An admitted value is a value of the object's sort** (support; ledger S0.pres). Moved here
+from `CaseTyped.ConstraintCompilerCategoryProofs`, unchanged (the review of #535, review
+6166690965, item 8: "Move Admitted.isValue and exists_isValue to the lower checked/system layer;
+these do not need ArrowCategory"). -/
+theorem WellScopedSystem.Admitted.isValue {A : WellScopedSystem} {v : Term signature}
+    (h : A.Admitted v) : IsValue genSignature A.sort v :=
+  h.1
+
+/-- **The sort of an object is inhabited** (support; ledger S0.pres; H8-15c, l. 31, "generated
+ambient target is inhabited"): it has the value of every record (#530's
+`RecordShape.isValue_value`), whatever the constraints and whether or not any value is admitted.
+No axiom of choice. Moved here from `CaseTyped.ConstraintCompilerCategoryProofs`, unchanged (the
+review of #535, item 8). -/
+theorem WellScopedSystem.exists_isValue (A : WellScopedSystem) :
+    ∃ v, IsValue genSignature A.sort v :=
+  ⟨A.shape.value fun _ => 0, A.shape.isValue_value _⟩
 
 /-! ## 3. The statements -/
 

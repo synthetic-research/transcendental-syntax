@@ -227,7 +227,7 @@ H8-14d, l. 38: "define f∼_S g iff ∀ x∈S, toFun f x=toFun g x"; H8-15c, l. 
 equality on admitted inputs"): two classes of case-defined arrows out of an object's sort are
 identified when their functions agree on the object's admitted values. It reads the source only,
 and it is coarser than the equality of classes: two different classes may agree there
-(`Fixtures.fixtureRestrictedArrows`, in `CaseTyped.ConstraintCompilerCalibration`). -/
+(`Fixtures.fixtureRestrictedArrows`, in `CaseTyped.ConstraintCompilerCategoryCalibration`). -/
 def SameOnAdmitted (A : WellScopedSystem) {τ : CaseSort genSignature.Base}
     (f g : CaseHom A.sort τ) : Prop :=
   ∀ x : ValueSet A.sort, A.Admitted x.1 → f.toFun x = g.toFun x

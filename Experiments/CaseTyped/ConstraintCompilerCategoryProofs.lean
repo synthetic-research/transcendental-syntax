@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.ConstraintCompilerCategory
+import Experiments.CaseTyped.ConstraintCompilerCheckedProofs
 import Experiments.CaseTyped.ConstraintCompilerProofs
 
 /-!
@@ -41,7 +42,7 @@ four results on composition only, where it is an argument of #498's `CaseHom.com
 6. *The comparison with functions* (`constraintCompiler_restricted_functions_holds`). Realisation
    (`WellScopedSystem.exists_preservingArrow_restrict_eq`): a function on the admitted values is
    extended to every value of the source's sort by a default value of the target's sort, which is
-   inhabited (`WellScopedSystem.exists_isValue`, from #530's `RecordShape.isValue_value`), and the
+   inhabited (#530's `RecordShape.isValue_value`, as in `WellScopedSystem.exists_isValue`), and the
    extension is the function of a class by the finite realisation of the base, #498's
    `CaseHom.toFun_surjective`, which rests on #495's ground split. The equality
    (`WellScopedSystem.sameOnAdmitted_iff_restrict_eq`) and the identity
@@ -93,22 +94,27 @@ review of #530 (review 6164795280), items 8 and 10.
   no composite is chosen here beyond #498's.
 
 **Choice.** Every declaration of this module uses `Classical.choice`, through #498's
-`CaseHom.toFun`, `CaseHom.comp` and their theorems, but two, which use at most `propext` and
-`Quot.sound`: `WellScopedSystem.Admitted.isValue` and `WellScopedSystem.exists_isValue`.
+`CaseHom.toFun`, `CaseHom.comp` and their theorems. The two that did not,
+`WellScopedSystem.Admitted.isValue` and `WellScopedSystem.exists_isValue`, are
+`CaseTyped.ConstraintCompilerCheckedProofs`'s since the review of #535 (review 6166690965, item 8:
+"Move Admitted.isValue and exists_isValue to the lower checked/system layer; these do not need
+ArrowCategory").
 
 **Ledger** (plan §4). Scope: base. Generated here: the nine `_holds` theorems, each with its
 statement's row, which is now proved (G1.comp, given S0.* and L.encoding, with S1.wire and L.hMGU
 for the composition, the laws and the bundle; the comparison with functions G1.cmor). Support,
 proved: the lemmas on the equality, the preserving arrows and the classes, and the record's data
-(G1.comp), the lemmas on the restriction (G1.cmor), and the two on the sort's values (S0.pres).
+(G1.comp), and the lemmas on the restriction (G1.cmor). The two lemmas on the sort's values
+(S0.pres) changed module, to `CaseTyped.ConstraintCompilerCheckedProofs`, with their rows.
 Supplied here: nothing.
 
 **Imports.** `CaseTyped.ConstraintCompilerCategory`, for the statements and the definitions, and
 through it `CaseTyped.ArrowCategory` (`CaseHom.toFun_id`, `CaseHom.toFun_comp`,
 `CaseHom.toFun_surjective`, `CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`) and
-`LocalisedStellar.CategoryData`; `CaseTyped.ConstraintCompilerProofs`, for
-`RecordShape.isValue_value`. No calibration module is imported, and nothing of
-`CaseTyped.TableCategory`.
+`LocalisedStellar.CategoryData`; `CaseTyped.ConstraintCompilerCheckedProofs`, for
+`WellScopedSystem.Admitted.isValue` and `WellScopedSystem.exists_isValue`;
+`CaseTyped.ConstraintCompilerProofs`, for `RecordShape.isValue_value`. No calibration module is
+imported, and nothing of `CaseTyped.TableCategory`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -137,18 +143,6 @@ theorem constraintCompiler_composition_holds : constraintCompiler_composition :=
 /-! ## 2. The equality, the identity and composition on the preserving arrows -/
 
 namespace WellScopedSystem
-
-/-- **An admitted value is a value of the object's sort** (support; ledger S0.pres). -/
-theorem Admitted.isValue {A : WellScopedSystem} {v : Term signature} (h : A.Admitted v) :
-    IsValue genSignature A.sort v :=
-  h.1
-
-/-- **The sort of an object is inhabited** (support; ledger S0.pres; H8-15c, l. 31, "generated
-ambient target is inhabited"): it has the value of every record (#530's
-`RecordShape.isValue_value`), whatever the constraints and whether or not any value is admitted.
-No axiom of choice. -/
-theorem exists_isValue (A : WellScopedSystem) : ∃ v, IsValue genSignature A.sort v :=
-  ⟨A.shape.value fun _ => 0, A.shape.isValue_value _⟩
 
 /-- **The equality is reflexive** (support; ledger G1.comp). -/
 theorem sameOnAdmitted_refl (A : WellScopedSystem) {τ : CaseSort genSignature.Base}
