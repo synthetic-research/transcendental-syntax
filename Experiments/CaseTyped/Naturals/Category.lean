@@ -64,7 +64,9 @@ reviews of #496 and #498 that `CaseTyped.ArrowCategory` follows at the generated
 
 **What is not claimed.**
 - *An embedding of the generated types' category*, a functor to or from it, or a comparison of
-  `natCaseArrowCategory` with `CaseTyped.ProductUniversal`'s `caseArrowCategory`: none is stated.
+  `natCaseArrowCategory` with `CaseTyped.ArrowCategory`'s `caseArrowCategory`: none is stated
+  here. The embedding is `CaseTyped.Naturals.GeneratedEmbedding`'s, a fully faithful transfer
+  from that category to this one.
 - *PM as a category*, or an isomorphism of categories as one object: here PM stays a predicate on
   relations, and the comparison is the map `NatHom.rel` with its properties. PM's own hom-types
   and category, and the comparison bundled as a fully faithful transfer, are P3's fifth proof
@@ -82,10 +84,13 @@ reviews of #496 and #498 that `CaseTyped.ArrowCategory` follows at the generated
 **Choices made here.**
 - *The bundle is N's, built here*, as the brief of this wave asks: `CaseTyped.ArrowCategory` is not
   edited. A bundle over a sort signature, with a sort oracle, a code of its sorts and a value of
-  each sort, would have `CaseTyped.ArrowCategory`'s (`CaseArrowRep`, `CaseHom` and its operations
-  and laws, `caseArrowCategory`, the five laws at the fixed typing) and this module's as its
-  instances at `genSignature` and at `natSignature`; only the two comparisons, with FinSet there
-  and with PM here, are particular. The typing lemmas over a signature are stated here for it.
+  each sort, came after this module: `CaseTyped.ArrowQuotient`'s owner has
+  `CaseTyped.ArrowCategory`'s (`CaseArrowRep`, `CaseHom` and its operations and laws,
+  `caseArrowCategory`, the five laws at the fixed typing) and this module's as its instances at
+  `genSignature` and at `natSignature`, by `rfl` (`CaseTyped.ArrowQuotientGenerated`,
+  `CaseTyped.Naturals.ArrowQuotient`). Neither module is defined from the owner; only the two
+  comparisons, with FinSet there and with PM here, are particular. The typing lemmas over a
+  signature are stated here, and the owner proves its own copies of them.
 - *Composition is written `NatHom.comp hMGU f g`, `f` first*, as `CompositeExecution` reads its
   factors and as `CaseHom.comp` does; `natCaseArrowCategory`'s `comp g f` is `g ∘ f`.
 - *The comparison's map goes to relations*, `Term → Term → Prop`, with `IsPMFunction` as a
@@ -496,8 +501,9 @@ the quotient interface (`NatHom`, `NatHom.id`, `NatHom.comp`, with its unit and 
 equations) read as `LocalisedStellar.CategoryData`, whose `comp g f` is `g ∘ f`, so
 `NatHom.comp hMGU f g`. Its objects are the types of `M_c^N`, its arrows the `≃_c`-classes of
 case-defined arrows at the fixed typing. `HMGU` is its parameter, the existence of composites. The
-analogue at N of `CaseTyped.ProductUniversal`'s `caseArrowCategory`; no functor between the two is
-defined. -/
+analogue at N of `CaseTyped.ArrowCategory`'s `caseArrowCategory`; no functor between the two is
+defined here. `CaseTyped.Naturals.GeneratedEmbedding`'s `arrowQuotientGeneratedTransfer` is a
+fully faithful transfer from that category to this one. -/
 noncomputable def natCaseArrowCategory (hMGU : HMGU) : LocalisedStellar.CategoryData where
   Obj := CaseSort natSignature.Base
   Hom := NatHom

@@ -109,7 +109,7 @@ presentations. #531's comparison, `CaseTyped.Naturals.Category` (`NatHom.rel`,
   about universal properties. That PM has no initial object is `noInitialObject`'s, on
   representatives.
 - *An embedding of the generated types' category*, or one quotient owner over a sort signature:
-  the next steps, not this one.
+  later steps, not this one (`CaseTyped.Naturals.GeneratedEmbedding`, `CaseTyped.ArrowQuotient`).
 - *Anything unconditional about `M_c^N` as a category, or univalent.*
 
 **Choice.** `pmIdRel`, `pmCompRel`, `PMHom`, `pmIdentity`, `pmComposition`, `pmLaws`, `PMHom.id`,
