@@ -123,10 +123,16 @@ l. 1237), `ground_of_isValue` (`CaseTyped.Grounding`, l. 561) and `InTWith.plain
 - *`⊥R` is refuted on sets of entries*, which refutes it counting classes too, through
   `OrthogonalRootsClasses.orthogonalRoots`.
 
-**Choice.** `unlinkedCensus` is noncomputable, and the entries go through `rayInjectiveExecution`'s
-chosen presentation, so the theorems that read an entry or the census at the raw empty test use
-`Classical.choice`; so do the contract's, through `constantSplitApart_holds` and `CaseHom.toFun`.
-The axiom probe of the final checks lists them.
+**Choice.** The class carrier depends on `Classical.choice`, through the library's correctness
+(`SourceDiagram.correct2022`), and so do the entries (`rayInjectiveExecution`), `unlinkedCensus`
+and #498's `CaseHom.toFun`. Of the 41 public declarations here, 18 use it: the six `_holds`
+theorems; `onStars_of_single`, `eq_single_of_unlinked`, `single_ne_single`,
+`exists_singleClass_of_isolated`, `ne_of_onStars`, `exists_linkClass`, `not_singleClass_of_two`,
+`not_orthogonalRoots_of_entry` and `not_agreeMultiplicity`, through the carrier or the entries;
+`not_contract_of_witnesses` and `exists_constSplit_reps`, through `CaseHom.toFun` and #546's
+separation; and `rootRays_eq_nil`, through `simp`'s lemmas on lists. The other 23 rest on `propext`
+and `Quot.sound` at most: the links, the stars, the one-link lemmas, `not_singleEntry_of_two` and
+`mem_starRays`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `emptyTestCensus_holds`, `inputPointCensus_holds`, `orthogonalOneCensus_holds` and
@@ -248,14 +254,14 @@ theorem rayRef_splitArrow {k p : Nat} {x : Term signature}
       exact .inr ⟨rfl, hx⟩
   | n + 2, hc => simp at hc
 
-/-- **The rays of the empty test**: none (support; ledger S0.exec). No choice. -/
+/-- **The rays of the empty test**: none (a private helper). -/
 private theorem rayRef_emptyTest {k p : Nat} {x : Term signature}
     (h : emptyTest.rayRef k p = some x) :
     False := by
   simp [RawConstellation.rayRef, emptyTest, emptyConstellation] at h
 
-/-- **The rays of `x ↦ v` against the raw empty test** (support; ledger S0.exec): the constant's
-`+i(x)` at `(0, 0)` and `−o(v)` at `(0, 1)`. No choice. -/
+/-- **The rays of `x ↦ v` against the raw empty test** (a private helper): the constant's `+i(x)` at
+`(0, 0)` and `−o(v)` at `(0, 1)`. -/
 private theorem rayRef_constEmpty {k p : Nat} {x : Term signature}
     (h : ((CoproductContexts.constArrow v).disjointUnion emptyTest).rayRef k p = some x) :
     k = 0 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) X) ∨
@@ -268,8 +274,8 @@ private theorem rayRef_constEmpty {k p : Nat} {x : Term signature}
   · rw [ite_eq_right hk] at h
     exact (rayRef_emptyTest h).elim
 
-/-- **The rays of the split against the raw empty test** (support; ledger S0.exec): `+i(inl ⋆)`
-and `−o(v)` at `0`, `+i(inr ⋆)` and `−o(v)` at `2`. No choice. -/
+/-- **The rays of the split against the raw empty test** (a private helper): `+i(inl ⋆)` and `−o(v)`
+at `0`, `+i(inr ⋆)` and `−o(v)` at `2`. -/
 private theorem rayRef_splitEmpty {k p : Nat} {x : Term signature}
     (h : ((splitArrow v).disjointUnion emptyTest).rayRef k p = some x) :
     (k = 0 ∧ ((p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) (inlTerm unitTerm)) ∨
@@ -285,9 +291,8 @@ private theorem rayRef_splitEmpty {k p : Nat} {x : Term signature}
   · rw [ite_eq_right hk] at h
     exact (rayRef_emptyTest h).elim
 
-/-- **The rays of `x ↦ v` against the closed input point** (support; ledger S0.exec): the
-constant's `+i(x)` at `(0, 0)` and `−o(v)` at `(0, 1)`, and the point's `−i(inl ⋆)` at `(1, 0)`. No
-choice. -/
+/-- **The rays of `x ↦ v` against the closed input point** (a private helper): the constant's
+`+i(x)` at `(0, 0)` and `−o(v)` at `(0, 1)`, and the point's `−i(inl ⋆)` at `(1, 0)`. -/
 private theorem rayRef_constPoint {k p : Nat} {x : Term signature}
     (h : ((CoproductContexts.constArrow v).disjointUnion inputPoint).rayRef k p = some x) :
     (k = 0 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) X) ∨
@@ -303,9 +308,8 @@ private theorem rayRef_constPoint {k p : Nat} {x : Term signature}
     obtain ⟨h0, hp, hx⟩ := LocalisedStellar.oneRay_rayRef h
     exact .inr (.inr ⟨by omega, hp, hx⟩)
 
-/-- **The rays of the split against the closed input point** (support; ledger S0.exec):
-`+i(inl ⋆)` and `−o(v)` at `0`, the point's `−i(inl ⋆)` at `(1, 0)`, and `+i(inr ⋆)` and `−o(v)`
-at `2`. No choice. -/
+/-- **The rays of the split against the closed input point** (a private helper): `+i(inl ⋆)` and
+`−o(v)` at `0`, the point's `−i(inl ⋆)` at `(1, 0)`, and `+i(inr ⋆)` and `−o(v)` at `2`. -/
 private theorem rayRef_splitPoint {k p : Nat} {x : Term signature}
     (h : ((splitArrow v).disjointUnion inputPoint).rayRef k p = some x) :
     (k = 0 ∧ p = 0 ∧ x = LocalisedStellar.siteRay true (rootSite 0) (inlTerm unitTerm)) ∨
@@ -333,8 +337,8 @@ section Links
 
 variable {A : Bool → Nat → Prop} {v : Term signature}
 
-/-- **The arrow's guard and the point are linked** (support; ledger S0.duality), when the selection
-matches the input point and the guard unifies with `inl ⋆`. No choice. -/
+/-- **The arrow's guard and the point are linked** (a private helper), when the selection matches
+the input point and the guard unifies with `inl ⋆`. -/
 private theorem dual_guard_point (hA : MatchesInput A) {t : Term signature} (ht : PlainTerm t)
     (hu : LocalisedStellar.Unifiable t (inlTerm unitTerm)) :
     Dual A (LocalisedStellar.siteRay true (rootSite 0) t)
@@ -461,13 +465,13 @@ theorem groundStar_ne {t t' : Term signature} (hne : ∀ ρ : Nat → Nat, Term.
   · exact hne _ (LocalisedStellar.siteRay_inj h0).2.2
   · exact absurd (LocalisedStellar.siteRay_inj h0).1 (by decide)
 
-/-- **The constant's guard is no renaming of a closed value** (support; ledger S0.exec). -/
+/-- **The constant's guard is no renaming of a closed value** (a private helper). -/
 private theorem rename_X_ne {u : Term signature} (hu : Term.Ground u) (ρ : Nat → Nat) :
     Term.rename ρ X ≠ u := fun h => by
   rw [← h] at hu
   exact hu
 
-/-- **A closed term renames to itself**, so to no other term (support; ledger S0.exec). -/
+/-- **A closed term renames to itself**, so to no other term (a private helper). -/
 private theorem rename_ground_ne {u u' : Term signature} (hu : Term.Ground u) (hne : u ≠ u')
     (ρ : Nat → Nat) : Term.rename ρ u ≠ u' := by
   rw [Term.rename_eq_self fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp hu x)]
@@ -494,7 +498,7 @@ theorem outputStar_ne_groundStar (t : Term signature) :
   change 1 = 2 at h'
   omega
 
-/-- **The star at `0` of `x ↦ v ⊎ ∅` is the constant's** (support; ledger S0.exec). No choice. -/
+/-- **The star at `0` of `x ↦ v ⊎ ∅` is the constant's** (a private helper). -/
 private theorem starAt_constEmpty
     (h : (((CoproductContexts.constArrow v).disjointUnion emptyTest) 0).isSome) :
     ((CoproductContexts.constArrow v).disjointUnion emptyTest).starAt ⟨0, h⟩ =
@@ -503,15 +507,15 @@ private theorem starAt_constEmpty
     (show ((CoproductContexts.constArrow v).disjointUnion emptyTest) 0 = _ by rfl)).trans
     (listStar_eq_groundStar (v := v) X)
 
-/-- **The star at `0` of the split `⊎ X` is `[+i(inl ⋆), −o(v)]`**, whatever the test `X` (support;
-ledger S0.exec). No choice. -/
+/-- **The star at `0` of the split `⊎ X` is `[+i(inl ⋆), −o(v)]`**, whatever the test `X` (a private
+helper). -/
 private theorem starAt_splitZero {X' : RawConstellation signature}
     (h : (((splitArrow v).disjointUnion X') 0).isSome) :
     ((splitArrow v).disjointUnion X').starAt ⟨0, h⟩ = groundStar (inlTerm unitTerm) v :=
   Option.get_of_eq_some _ (show ((splitArrow v).disjointUnion X') 0 = _ by rfl)
 
-/-- **The star at `2` of the split `⊎ X` is `[+i(inr ⋆), −o(v)]`**, whatever the test `X` (support;
-ledger S0.exec). No choice. -/
+/-- **The star at `2` of the split `⊎ X` is `[+i(inr ⋆), −o(v)]`**, whatever the test `X` (a private
+helper). -/
 private theorem starAt_splitTwo {X' : RawConstellation signature}
     (h : (((splitArrow v).disjointUnion X') 2).isSome) :
     ((splitArrow v).disjointUnion X').starAt ⟨2, h⟩ = groundStar (inrTerm unitTerm) v :=
@@ -526,7 +530,7 @@ section Single
 variable {R : RawConstellation signature} {A : Bool → Nat → Prop}
 
 /-- **A class of the one-vertex diagram on `o` is on the star `o`, with no edge** (support; ledger
-S0.exec). No choice. -/
+S0.exec). Choice: through the class carrier, the library's `SourceDiagram.correct2022`. -/
 theorem onStars_of_single {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A}
     {o : R.Occurrence} (hd : sourceDiagramOf (DiagramOver.single A o) = d.val.val) :
     OnStars d [o.val] 0 :=
@@ -561,19 +565,19 @@ section Empty
 
 variable {A : Bool → Nat → Prop} {v : Term signature}
 
-/-- **No dependency edge in `x ↦ v ⊎ ∅`** (support; ledger S0.duality). No choice. -/
+/-- **No dependency edge in `x ↦ v ⊎ ∅`** (a private helper). -/
 private theorem noEdge_constEmpty (hv : PlainTerm v) :
     DependencyEdge ((CoproductContexts.constArrow v).disjointUnion emptyTest) A → False :=
   fun d => not_linkedRefs_constEmpty hv (d.source, d.left.index.val)
     (d.target, d.right.index.val) ⟨_, _, d.left.rayRef_eq, d.right.rayRef_eq, d.dual⟩
 
-/-- **No dependency edge in the split `⊎ ∅`** (support; ledger S0.duality). No choice. -/
+/-- **No dependency edge in the split `⊎ ∅`** (a private helper). -/
 private theorem noEdge_splitEmpty (hv : PlainTerm v) :
     DependencyEdge ((splitArrow v).disjointUnion emptyTest) A → False :=
   fun d => not_linkedRefs_splitEmpty hv (d.source, d.left.index.val)
     (d.target, d.right.index.val) ⟨_, _, d.left.rayRef_eq, d.right.rayRef_eq, d.dual⟩
 
-/-- **The one star of `x ↦ v ⊎ ∅` is at `0`** (support; ledger S0.exec). No choice. -/
+/-- **The one star of `x ↦ v ⊎ ∅` is at `0`** (a private helper). -/
 private theorem eq_zero_of_constEmpty {i : Nat}
     (h : (((CoproductContexts.constArrow v).disjointUnion emptyTest) i).isSome) : i = 0 := by
   unfold RawConstellation.disjointUnion at h
@@ -584,8 +588,7 @@ private theorem eq_zero_of_constEmpty {i : Nat}
   · rw [ite_eq_right hi] at h
     simp [emptyTest, emptyConstellation] at h
 
-/-- **The two stars of the split `⊎ ∅` are at `0` and `2`** (support; ledger S0.exec). No
-choice. -/
+/-- **The two stars of the split `⊎ ∅` are at `0` and `2`** (a private helper). -/
 private theorem eq_zero_or_two_of_splitEmpty {i : Nat}
     (h : (((splitArrow v).disjointUnion emptyTest) i).isSome) : i = 0 ∨ i = 2 := by
   unfold RawConstellation.disjointUnion at h
@@ -771,7 +774,8 @@ theorem linksSolved_of_oneLink {g : Term signature} (hg : PlainTerm g)
 
 /-- **The one-vertex diagram on a star with no link is saturated and correct**, whatever links the
 other stars have (support; ledger S0.exec): no port of it is linkable
-(`rayInjectiveSaturated_of_not_linkable`), and it has no equation. Choice: none of its own. -/
+(`rayInjectiveSaturated_of_not_linkable`), and it has no equation. Choice: through the class
+carrier, the library's `SourceDiagram.correct2022`. -/
 theorem exists_singleClass_of_isolated (o : R.Occurrence)
     (hiso : ∀ a b, R.LinkedRefs A a b → a.1 ≠ o.val ∧ b.1 ≠ o.val) :
     ∃ c : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A,
@@ -789,7 +793,7 @@ theorem exists_singleClass_of_isolated (o : R.Occurrence)
   exact ⟨⟨_, hsat, DiagramOver.single_correct o⟩, rfl⟩
 
 /-- **Two classes on lists of stars of different lengths are distinct** (support; ledger S0.exec):
-isomorphic representatives have as many vertices. No choice. -/
+isomorphic representatives have as many vertices. Choice: through the class carrier. -/
 theorem ne_of_onStars {d d' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A}
     {l l' : List Nat} {e e' : Nat} (h : OnStars d l e) (h' : OnStars d' l' e')
     (hne : l.length ≠ l'.length) : d ≠ d' := by
@@ -961,8 +965,7 @@ section Point
 
 variable {A : Bool → Nat → Prop} {v : Term signature}
 
-/-- **The stars of `x ↦ v ⊎ [−i(inl ⋆)]` are at `0` and `1`** (support; ledger S0.exec). No
-choice. -/
+/-- **The stars of `x ↦ v ⊎ [−i(inl ⋆)]` are at `0` and `1`** (a private helper). -/
 private theorem occ_constPoint {i : Nat}
     (h : (((CoproductContexts.constArrow v).disjointUnion inputPoint) i).isSome) :
     i = 0 ∨ i = 1 := by
@@ -976,8 +979,7 @@ private theorem occ_constPoint {i : Nat}
     simp only [List.length_cons, List.length_nil] at this
     omega
 
-/-- **The stars of the split `⊎ [−i(inl ⋆)]` are at `0`, `1` and `2`** (support; ledger S0.exec).
-No choice. -/
+/-- **The stars of the split `⊎ [−i(inl ⋆)]` are at `0`, `1` and `2`** (a private helper). -/
 private theorem occ_splitPoint {i : Nat}
     (h : (((splitArrow v).disjointUnion inputPoint) i).isSome) : i = 0 ∨ i = 1 ∨ i = 2 := by
   unfold RawConstellation.disjointUnion at h
@@ -1121,7 +1123,7 @@ section Orthogonality
 variable {R : RawConstellation signature} {A : Bool → Nat → Prop}
 
 /-- **Two distinct classes rule out exactly one** (support; ledger S0.exec): `⊥1` counting classes
-fails. No choice. -/
+fails. Choice: through the class carrier. -/
 theorem not_singleClass_of_two {c₁ c₂ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A}
     (hne : c₁ ≠ c₂) : ¬ R.SingleClass A := fun ⟨_, hd⟩ => hne ((hd c₁).trans (hd c₂).symm)
 
@@ -1135,7 +1137,7 @@ theorem not_singleEntry_of_two {E : UnorderedAlphaStar signature → Prop}
 theorem mem_starRays {n : Nat} {f : Fin n → Term signature} {t : Term signature}
     (h : t ∈ starRays n f) : ∃ k, f k = t := by
   induction n with
-  | zero => exact absurd h (by simp [starRays])
+  | zero => exact absurd h List.not_mem_nil
   | succ n ih =>
       rcases List.mem_cons.mp h with rfl | h
       · exact ⟨0, rfl⟩
@@ -1143,7 +1145,8 @@ theorem mem_starRays {n : Nat} {f : Fin n → Term signature} {t : Term signatur
         exact ⟨k.succ, rfl⟩
 
 /-- **With every ray coloured, the star of uncoloured rays is empty** (support; ledger S0.exec):
-`Roots(Φ)` of ES2022 Def 5.1, as `Orthogonality` states it. No choice. -/
+`Roots(Φ)` of ES2022 Def 5.1, as `Orthogonality` states it. Choice: through `simp`'s lemmas on
+lists. -/
 theorem rootRays_eq_nil (h : ∀ i p x, R.rayRef i p = some x → x.hasColour = true) (N : Nat) :
     R.rootRays N = [] := by
   unfold RawConstellation.rootRays
@@ -1158,8 +1161,8 @@ theorem rootRays_eq_nil (h : ∀ i p x, R.rayRef i p = some x → x.hasColour = 
     simp [h i k.val _ hk]
 
 /-- **With every ray coloured, `⊥R` asks for the empty star as the one entry** (support; ledger
-S0.exec): so a union whose entries are exactly one nonempty star is not `⊥R`-orthogonal. No
-choice. -/
+S0.exec): so a union whose entries are exactly one nonempty star is not `⊥R`-orthogonal. Choice:
+through the entries, `rayInjectiveExecution`. -/
 theorem not_orthogonalRoots_of_entry (hMGU : HMGU) {Φ X : RawConstellation signature}
     (hcol : ∀ i p x, (Φ.disjointUnion X).rayRef i p = some x → x.hasColour = true)
     {e : UnorderedAlphaStar signature}
@@ -1224,8 +1227,8 @@ section Contract
 variable {A : Bool → Nat → Prop}
 
 /-- **One class against two distinct ones: class multiplicity disagrees** (support; ledger
-S0.interface): a bijection would send the two back to the one class and forward again. No
-choice. -/
+S0.interface): a bijection would send the two back to the one class and forward again. Choice:
+through the class carrier. -/
 theorem not_agreeMultiplicity {Φ Ψ X : RawConstellation signature} {c : Classes A Φ X}
     (hc : ∀ d, d = c) {c₁ c₂ : Classes A Ψ X} (hne : c₁ ≠ c₂) : ¬ AgreeMultiplicity A Φ Ψ X :=
   fun ⟨b⟩ => hne ((b.rightInv c₁).symm.trans
@@ -1233,7 +1236,8 @@ theorem not_agreeMultiplicity {Φ Ψ X : RawConstellation signature} {c : Classe
 
 /-- **Two arrows with one function that an admissible test tells apart refute the contract for an
 interface that sees only the function** (support; ledger S0.interface): such an interface gives
-them one value, and the contract then asks that they agree on the test. No choice. -/
+them one value, and the contract then asks that they agree on the test. Choice: through
+`CaseHom.toFun` in the statement. -/
 theorem not_contract_of_witnesses {ι : Type} {T : CaseSort genSignature.Base}
     {I : CaseArrowRep Fixtures.two T → ι} (hI : SeesOnlyFunction I)
     {Adm : RawConstellation signature → Prop}

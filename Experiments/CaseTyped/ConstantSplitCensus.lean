@@ -181,10 +181,14 @@ provenance, observation, a separate one (the review's item 5).
 - *`HMGU` is a hypothesis* of the entries' statements only, as #281's, since `Experiments` may not
   import the bridge; the counting statements take none.
 
-**Choice.** `CaseHom.toFun` is defined by `Classical.choose`, and `CaseArrow` membership rests on
-IC6, so `SeesOnlyFunction`, `inputPointContractFails`, `rawEmptyTestContractFails` and
-`fixtureUnitCensus` depend on `Classical.choice`; `rayInjectiveExecution` chooses a presentation,
-so the statements that read an entry do too.
+**Choice.** The library's class carrier depends on `Classical.choice`, through its correctness
+(`SourceDiagram.correct2022`), and so do `OrthogonalOneClasses`, `OrthogonalOne`,
+`rayInjectiveExecution`, which chooses a presentation, and #498's `CaseHom.toFun`, defined by
+`Classical.choose`. So every declaration here that mentions a class, an entry, `⊥1` or the arrow's
+function depends on it: `Classes`, `OnStars`, the four census bodies and their statements, the
+three agreements, `SeesOnlyFunction`, the contract's two statements and the fixture. `splitArrow`,
+`inputPoint`, `emptyTest`, `MatchesInput` and `Contract` rest on `propext` and `Quot.sound` at
+most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support, lean targets, as a statement
 module's definitions are: `splitArrow`, `inputPoint`, `emptyTest`, `MatchesInput`, `Classes`,
