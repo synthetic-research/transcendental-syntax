@@ -4613,7 +4613,7 @@ CaseTyped.exists_two_of_bijection	Experiments.CaseTyped.CoproductCalibration	bas
 CaseTyped.occurrence_idArrow_eq	Experiments.CaseTyped.CoproductCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.occurrence_twoRayStar_eq	Experiments.CaseTyped.CoproductCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.constArrow	Experiments.CaseTyped.CoproductContexts	base	support	S0.sequent	-	7238107856	target
-CaseTyped.CoproductContexts.constArrowsApart	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*	7238107856,7238822093	target
+CaseTyped.CoproductContexts.constArrowsApart	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*	7238107856,7238822093	proved
 CaseTyped.CoproductContexts.copairBetaContext	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998	proved
 CaseTyped.CoproductContexts.copairBetaExists	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998	proved
 CaseTyped.CoproductContexts.copairBetaHitting	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998	proved
@@ -4626,8 +4626,8 @@ CaseTyped.CoproductContexts.fixtureGenericRestrictions	Experiments.CaseTyped.Cop
 CaseTyped.CoproductContexts.fixtureGenericRestrictions_exist	Experiments.CaseTyped.CoproductContexts	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998	target
 CaseTyped.CoproductContexts.fixtureGenericRestrictions_mediators	Experiments.CaseTyped.CoproductContexts	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998	target
 CaseTyped.CoproductContexts.fixtureGenericRestrictions_separated	Experiments.CaseTyped.CoproductContexts	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998	target
-CaseTyped.CoproductContexts.noInitialCaseHom	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*	7238107856,7238822093	target
-CaseTyped.CoproductContexts.noInitialGeneratedType	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*	7238107856,7238822093	target
+CaseTyped.CoproductContexts.noInitialCaseHom	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*	7238107856,7238822093	proved
+CaseTyped.CoproductContexts.noInitialGeneratedType	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*	7238107856,7238822093	proved
 CaseTyped.CoproductContexts.unitUniquenessMembers	Experiments.CaseTyped.CoproductContexts	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7229504670,7238107856	proved
 CaseTyped.CoproductContexts.TaggedJoin	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.copairBetaContext_holds	Experiments.CaseTyped.CoproductContextProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7230026267,7355264998	proved
@@ -4672,6 +4672,12 @@ CaseTyped.CoproductContexts.taggedJoin_of_copairOf	Experiments.CaseTyped.Coprodu
 CaseTyped.CoproductContexts.unitUniquenessMembers_holds	Experiments.CaseTyped.CoproductContextProofs	base	generated	G1.comp	S0.*,S1.syntax	7230026267,7229504670,7238107856	proved
 CaseTyped.CoproductContexts.windowHitTwice_iff_hitTwice	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductContexts.windowHit_iff_hitOnce	Experiments.CaseTyped.CoproductContextProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.CoproductContexts.arrowRel_constArrow	Experiments.CaseTyped.NoInitialObject	base	support	S0.sequent	-	-	proved
+CaseTyped.CoproductContexts.caseArrow_constArrow	Experiments.CaseTyped.NoInitialObject	base	generated	G1.comp	S0.*	7238107856,7238822093	proved
+CaseTyped.CoproductContexts.constArrow_not_equivC	Experiments.CaseTyped.NoInitialObject	base	generated	G1.comp	S0.*	7238107856,7238822093	proved
+CaseTyped.CoproductContexts.constArrowsApart_holds	Experiments.CaseTyped.NoInitialObject	base	generated	G1.comp	S0.*	7238107856,7238822093	proved
+CaseTyped.CoproductContexts.noInitialCaseHom_holds	Experiments.CaseTyped.NoInitialObject	base	generated	G1.comp	S0.*	7238107856,7238822093	proved
+CaseTyped.CoproductContexts.noInitialGeneratedType_holds	Experiments.CaseTyped.NoInitialObject	base	generated	G1.comp	S0.*	7238107856,7238822093	proved
 CaseTyped.CombProduct	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
 CaseTyped.CombProduct.HasReservedLeaf	Experiments.CaseTyped.NegativeGuards	base	support	S0.pres	-	7342327667,7341973333	target
 CaseTyped.CombProduct.comb	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target

@@ -519,10 +519,10 @@ variable taking the sort of the input, as for `toUnitArrow`, which is `constArro
 def constArrow (v : Term signature) : RawConstellation signature :=
   twoRayStar (rootSite 0) X (rootSite 1) v
 
-/-- **The two constant arrows into `2` are case-defined and not `≃_c`** (generated, stated here,
-not yet proved; to be proved in `CaseTyped.NoInitialObject`; ledger G1.comp, given S0.*; the review
-of #529, item 9: "two distinct constant maps to 2 from any inhabited source"; IK report l. 335:
-"Every type has a closed value, and const a ≄_c const b : I → 2"): for every generated type `A`,
+/-- **The two constant arrows into `2` are case-defined and not `≃_c`** (generated, proved in
+`CaseTyped.NoInitialObject`: `constArrowsApart_holds`; ledger G1.comp, given S0.*; the review of
+#529, item 9: "two distinct constant maps to 2 from any inhabited source"; IK report l. 335: "Every
+type has a closed value, and const a ≄_c const b : I → 2"): for every generated type `A`,
 `constArrow (inl ⋆)` and `constArrow (inr ⋆)` are case-defined arrows `A → 2`, and they are not
 `≃_c`: `A` has a closed value, which one relates to `inl ⋆` and the other to `inr ⋆`, and `≃_c` is
 equality of the relations (D1-b). -/
@@ -533,13 +533,13 @@ def constArrowsApart : Prop :=
     ¬ EquivC (arrowLocation (arrowTyping A Fixtures.two) 0 1) (constArrow (inlTerm unitTerm))
       (constArrow (inrTerm unitTerm))
 
-/-- **No generated type is initial** (generated, stated here, not yet proved; to be proved in
-`CaseTyped.NoInitialObject`; ledger G1.comp, given S0.*; the review of #529, item 9: "Separately
-prove no initial object among inhabited generated case-defined sorts"; IK report l. 335, "No
-initial object"): P3's target `Naturals.noInitialObject`, read at the generated types, its
-`IsInitialType` written out. No generated type `I` has, at every typing and into every generated
-type `B`, a case-defined arrow `I → B` to which every case-defined arrow `I → B` is `≃_c`: into
-`2` there are two that are not `≃_c` (`constArrowsApart`).
+/-- **No generated type is initial** (generated, proved in `CaseTyped.NoInitialObject`:
+`noInitialGeneratedType_holds`; ledger G1.comp, given S0.*; the review of #529, item 9: "Separately
+prove no initial object among inhabited generated case-defined sorts"; IK report l. 335, "No initial
+object"): P3's target `Naturals.noInitialObject`, read at the generated types, its `IsInitialType`
+written out. No generated type `I` has, at every typing and into every generated type `B`, a
+case-defined arrow `I → B` to which every case-defined arrow `I → B` is `≃_c`: into `2` there are
+two that are not `≃_c` (`constArrowsApart`).
 
 It is the absence of an initial object among the generated types, which are all inhabited. No
 empty type is formed, and nothing is said of a category with other objects: #528's finite tables
@@ -551,10 +551,10 @@ def noInitialGeneratedType : Prop :=
       (B : CaseSort genSignature.Base), κ i = some I → κ b = some B →
         ∃ f, CaseArrow κ i b f ∧ ∀ g, CaseArrow κ i b g → EquivC (arrowLocation κ i b) g f
 
-/-- **No object of the bundled category is initial** (generated, stated here, not yet proved; to
-be proved in `CaseTyped.NoInitialObject`; ledger G1.comp, given S0.*; the review of #529, item 9):
-in #498's bundled category of case-defined arrows up to `≃_c` (`caseArrowCategory`, whose
-hom-types are `CaseHom`),
+/-- **No object of the bundled category is initial** (generated, proved in
+`CaseTyped.NoInitialObject`: `noInitialCaseHom_holds`; ledger G1.comp, given S0.*; the review of
+#529, item 9): in #498's bundled category of case-defined arrows up to `≃_c` (`caseArrowCategory`,
+whose hom-types are `CaseHom`),
 - every object `A` has two distinct arrows into `2`, the classes of the two constant arrows;
 - so no object `I` has exactly one arrow into every object: the dual of
   `LocalisedStellar.CategoryData`'s `IsTerminal`, relative to every object, written out on the
