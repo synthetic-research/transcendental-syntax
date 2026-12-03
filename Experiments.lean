@@ -97,6 +97,7 @@ import Experiments.CaseTyped.Naturals.PM
 import Experiments.CaseTyped.Naturals.PMQuadrant
 import Experiments.CaseTyped.Naturals.PMMembers
 import Experiments.CaseTyped.Naturals.PMCalibration
+import Experiments.CaseTyped.Naturals.CategoryTargets
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

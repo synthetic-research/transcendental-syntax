@@ -3156,6 +3156,13 @@ CaseTyped.Naturals.not_isPMFunction_halvingGraph	Experiments.CaseTyped.Naturals.
 CaseTyped.Naturals.not_isPMFunction_parityGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved
 CaseTyped.Naturals.subst_pair_values	Experiments.CaseTyped.Naturals.PMCalibration	naturals	support	S0.sorts	-	-	proved
 CaseTyped.Naturals.twoCtx	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	-	6164060826	proved
+CaseTyped.Naturals.IsNatArrowCategory	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	support	G3.PM	-	7238107856,7238822093,6157092229,6164060826	target
+CaseTyped.Naturals.NatArrowRep	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	support	G3.PM	-	7238107856,7238822093,6157092229,6164060826	target
+CaseTyped.Naturals.natArrowCategory	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	target	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6157092229,6164060826	target
+CaseTyped.Naturals.natArrowCategoryComparison	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	target	G3.PM	S0.*,S1.wire,S3.N	7238107856,7238822093,6157092229,6164060826	target
+CaseTyped.Naturals.natArrowRel	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	support	G3.PM	-	7238107856,7238822093,6157092229,6164060826	target
+CaseTyped.Naturals.natArrowTyping	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	support	G3.PM	-	7238107856,7238822093,6157092229,6164060826	target
+CaseTyped.Naturals.natArrowTypingImmaterial	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	target	G3.PM	S0.*,S3.N	7238107856,6164060826	target
 CaseTyped.ClosedRows	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	7327471280	target
 CaseTyped.ClosedRows.plainArrowShape	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	-	proved
 CaseTyped.IsSelectedExecution	Experiments.CaseTyped.CutDischarge	base	supplied	S0.exec	-	7327471280,7327009857	target
