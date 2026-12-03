@@ -23,9 +23,33 @@ raw signature of terms fixed: the review of #555's item 6 (a) and (c) (617696895
   total, so it is a member by IC6 (`undistArrow_member`), with no determinacy; determinacy apart,
   each output's variables being its guard's (`determinate_undistArrow`); so it is a representative
   (`caseArrow_undistArrow`, `undist_at`). Together the target `inverseArrow_holds`.
+- *The canonical arrow, by actual constructions.* The cut of `π₂` against `ι_c` in a branch is a
+  representative with the relational composite (`branchCut_caseArrow`, Lemma A); a branch
+  `⟨π₁, ι_c ∘ π₂⟩` by execution is an R_c-shaped member with the relation
+  `pair(a, b) ↦ pair(a, inj_c b)` (`branch_rcShaped_member`, `branchRel_iff`), its determinacy apart
+  (`branch_determinate`); so every actual construction is an R_c-shaped member with the relation
+  `distRel` (`distributionExecution_rcShaped_member`, `distRel_iff_branches`), its determinacy apart
+  (`distributionExecution_determinate`), case-defined (`distributionExecution_caseArrow`); and one
+  exists with `HMGU` (`exists_distributionExecution`).
+- *On the classes.* The relations of #555's copairing and chosen pairing of classes (`rel_copair`,
+  `rel_pair`); the class `dist` has the relation `distRel` (`rel_dist`), and every actual
+  construction lies in it, construction by construction (`dist_ofRep`). Together the target
+  `canonicalArrow_holds`.
+- *The inverse laws.* For a case-defined arrow with the relation `distRel`, every execution of its
+  cut against the inverse, and of the inverse's against it, is `≃_c` to the identity star
+  (`undist_comp_of_rel`, `comp_undist_of_rel`): Lemma A gives the relational composite, the
+  diagonal of the closed values, and D1-b `≃_c`; so for every actual construction
+  (`distributionExecution_inverse`). On the classes, `undist ∘ dist = 1` and `dist ∘ undist = 1`
+  (`dist_undist`, `undist_dist`), the relation of a class being injective; so `dist` is an
+  isomorphism in the owner's category (`isIso_dist`). Together the targets `inverseLaws_holds` and,
+  with `HMGU`, `distributive_holds`.
 
 **Hypotheses.** Each theorem takes what its proof reads: closed values `hd`, for typing (Z2 asks
-inhabited sorts) and IC6.
+inhabited sorts) and IC6; a sort oracle `O`, for D1-b (`arrowQuotientSeparation_at`); a code of the
+sorts `K`, for #555's pairing lemmas and Lemma A (`arrowQuotientLemmaA_at`); Lemma A at the fixed
+typing, `hA`, where the targets take it; and the statements that the operations on classes read.
+`HMGU` is taken by `exists_distributionExecution`, an existence statement, and by
+`distributive_holds` through the category `arrowQuotientCategory`; by no law.
 
 **Source contract.** `CaseTyped.ArrowQuotientDistributive`'s, whose targets these prove: the review
 of #555 (6176968952), item 6 (a) and (c); IK's report, l. 88 and l. 333; VIK's report, ll. 184 and
@@ -33,7 +57,11 @@ of #555 (6176968952), item 6 (a) and (c); IK's report, l. 88 and l. 333; VIK's r
 (`caseArrow_twoRayStar_at`) and `CaseTyped.Realisation`'s ground split (`rayRef_groundSplit`,
 `arrowShape_groundSplit`) for two stars whose guards need not be closed, as
 `CaseTyped.Naturals.Presentations`' `cellSplit` does at any signature in the naturals' scope, which
-the base may not import.
+the base may not import. The canonical arrow's are #555's closure lemmas
+(`CaseTyped.ArrowQuotientUniversalProofs`: `pairing_rcShaped_member`, `pairing_determinate`,
+`copairOf_rcShaped_member`, `copairOf_determinate`, `arrowRel_copairOf`, `pairing_caseArrow`,
+`pairings_at`, `pair_ofRep`, `copair_ofRep`), as they stand; the laws read Lemma A and D1-b at the
+fixed typing, as #555's β and η do.
 
 **What is not claimed.** What `CaseTyped.ArrowQuotientDistributive` does not state: no exponentials,
 no cartesian closure, no initial object, nothing without a closed value of each sort, and nothing
@@ -44,24 +72,49 @@ about comprehension, dependent types, identity types or univalence.
   of cells: the general split is `Naturals.cellSplit`'s, out of the base's reach.
 - *The typing context of the `c`-th star is #555's `projArrowCtx A (side c B C)`*, `x : A` and
   `y : B` or `y : C`.
+- *The branches are indexed by the side `c`*, at the sorts `A × side c B C`, so that one lemma
+  serves both; `side false B C` is `B` and `side true B C` is `C` by definition.
+- *The existence of an actual construction is shown at the sorts `1`*: the syntax reads no sort,
+  and every construction is one at every three sorts.
+- *The inverse laws on the classes are proved on the classes' relations*, which are injective by
+  D1-b, so that they hold at every proof of `PairingClassesAt`, the chosen pairing being a pairing
+  of some representatives only; that the class of every actual construction is `dist` is proved
+  construction by construction (`dist_ofRep`), with no relation computed.
 
 **Choice.** No `Classical.choice` in the relation's lemmas (`distRel_isValue`, `distRel_total`,
-`distRel_onto`, `distRel_functional`, `distRel_injective`) nor in the inverse's shape and typing
-(`undistArrow_apply`, `undistArrow_toNat`, `rayRef_undistArrow`, `arrowShape_undistArrow`,
-`undistStar_rayTyped`, `typed_undistArrow`, `determinate_undistArrow`); IC6
-(`arrowSequent_iff_exhaustiveAt_at`) and the shape converse's disjointness bring it into the
-others, by the axiom probe.
+`distRel_onto`, `distRel_functional`, `distRel_injective`, `distRel_iff_branches`) nor in the
+inverse's shape and typing (`undistArrow_apply`, `undistArrow_toNat`, `rayRef_undistArrow`,
+`arrowShape_undistArrow`, `undistStar_rayTyped`, `typed_undistArrow`, `determinate_undistArrow`);
+IC6 (`arrowSequent_iff_exhaustiveAt_at`), D1-b, the shape converse's disjointness, the mention of
+`CompositeExecution` and `PairingExecution`, and #555's lemmas bring it into the others, by the
+axiom probe.
 
 **Ledger** (plan §4). Scope: base. Generated here: `inverseArrow_holds`, `caseArrow_undistArrow`
-and `undist_at` (G1.comp, given S0.*). Support, proved: `distRel_isValue`, `distRel_total`,
-`distRel_onto`, `distRel_functional` and `distRel_injective` (S0.pres); `undistArrow_apply`,
-`undistArrow_toNat`, `rayRef_undistArrow`, `arrowShape_undistArrow`, `rcShaped_undistArrow`,
-`arrowRel_undistArrow`, `undistArrow_member` and `determinate_undistArrow` (S0.sequent);
-`undistStar_rayTyped` and `typed_undistArrow` (S0.universe). Supplied here: nothing.
+and `undist_at` (G1.comp, given S0.*); `canonicalArrow_holds`, `distributive_holds` and
+`exists_distributionExecution` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
+`inverseLaws_holds`, `branch_rcShaped_member`, `branch_determinate`,
+`distributionExecution_rcShaped_member`, `distributionExecution_determinate`,
+`distributionExecution_caseArrow`, `dist_ofRep`, `rel_dist`, `distributionExecution_inverse`,
+`dist_undist`, `undist_dist` and `isIso_dist` (G1.comp, given S0.*, S1.syntax and S1.wire; the
+statements on classes take the existence of pairings on the classes, not `HMGU`). Support, proved:
+`distRel_isValue`, `distRel_total`, `distRel_onto`, `distRel_functional`, `distRel_injective` and
+`distRel_iff_branches` (S0.pres); `undistArrow_apply`, `undistArrow_toNat`, `rayRef_undistArrow`,
+`arrowShape_undistArrow`, `rcShaped_undistArrow`, `arrowRel_undistArrow`, `undistArrow_member`,
+`determinate_undistArrow` and `branchRel_iff` (S0.sequent); `undistStar_rayTyped` and
+`typed_undistArrow` (S0.universe); `rel_copair` (G1.comp, given S0.* and S1.syntax); `rel_pair`,
+`branchCut_caseArrow`, `undist_comp_of_rel` and `comp_undist_of_rel` (G1.comp, given S0.*, S1.syntax
+and S1.wire). Supplied here: nothing.
 
 **Imports.** `CaseTyped.ArrowQuotientDistributive`, for the statements; and
 `CaseTyped.ArrowQuotientUniversalProofs`, for #555's lemmas (`isValue_of_rel`, `projArrowCtx`,
-`closedSorted_projArrowCtx`, `side`, `inTWith_injTerm_iff`), and through it the one-star typing
+`closedSorted_projArrowCtx`, `side`, `inTWith_injTerm_iff`, `caseArrow_projArrow`,
+`arrowRel_projArrow`, `caseArrow_injArrow`, `arrowRel_injArrow`, `arrowRel_copairOf`,
+`copairOf_rcShaped_member`, `copairOf_determinate`, `copair_ofRep`, `pairing_rcShaped_member`,
+`pairing_determinate`, `pairing_caseArrow`, `pairings_at`, `pair_ofRep`), and through it the owner
+(`CaseTyped.ArrowQuotientProofs`: `arrowQuotientLemmaA_at`, `arrowQuotientSeparation_at`,
+`arrowQuotientIdentity_at`, `arrowQuotientExecutions_at`, `arrowQuotientUnits_at`,
+`arrowQuotientAssoc_at`, `arrowQuotientClassLaws_at`, `arrowQuotientRel_idArrow`, and
+`ArrowQuotientHom`'s `comp_ofRep`, `rel_comp`, `rel_id` and `rel_injective`), the one-star typing
 (`twoRayStar_rayTyped`, `CaseTyped.ConstantArrowsAt`), the shape converse
 (`rcShaped_of_arrowShape`, `CaseTyped.ArrowPlacement`), IC6 (`arrowSequent_iff_exhaustiveAt_at`),
 `exhaustiveAt_iff_arrowRel`, `determinate_iff_outputs` and the term lemmas (`subst_injTerm`,
@@ -357,6 +410,495 @@ theorem inverseArrow_holds : inverseArrow :=
   fun _ _ hd => ⟨fun A B C => ⟨rcShaped_undistArrow hd A B C, undistArrow_member hd A B C⟩,
     fun _ _ _ => determinate_undistArrow, undist_at hd,
     fun A B C x y => arrowRel_undistArrow hd A B C x y⟩
+
+/-! ## The canonical arrow, by actual constructions
+
+A branch `⟨π₁, ι_c ∘ π₂⟩` by execution is an R_c-shaped member with the relation
+`pair(a, b) ↦ pair(a, inj_c b)`, its determinacy apart, by Lemma A on the cut of `π₂` against `ι_c`
+and #555's pairing closure; the copairing of the two branches is then an R_c-shaped member with
+the relation `distRel`, by #555's copairing closure, its determinacy apart. -/
+
+section Canonical
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **The relation `⟨R_{π₁}, R_{ι_c} ∘ R_{π₂}⟩` on `A × B` or `A × C`, computed** (support; ledger
+S0.sequent): the pairs `(pair(a, b), y)` with an `e₁` that `π₁` gives and an `e₂` that `ι_c` gives
+from what `π₂` gives, `y = pair(e₁, e₂)`, are those with `y = pair(a, inj_c b)`, for closed values
+`a` of `A` and `b` of the summand (#555's `arrowRel_projArrow`, `arrowRel_injArrow`). An equality
+of relations. -/
+theorem branchRel_iff (hd : ∀ s, IsValue S s (d s)) (A B C : CaseSort S.Base) (c : Bool)
+    (u y : Term signature) :
+    (∃ e₁ e₂, y = pairTerm e₁ e₂ ∧
+        arrowQuotientRel (.prod A (side c B C)) A (projArrow false) u e₁ ∧
+        ∃ m, arrowQuotientRel (.prod A (side c B C)) (side c B C) (projArrow true) u m ∧
+          arrowQuotientRel (side c B C) (.sum B C) (injArrow c) m e₂) ↔
+      ∃ a b, u = pairTerm a b ∧ IsValue S A a ∧ IsValue S (side c B C) b ∧
+        y = pairTerm a (injTerm c b) := by
+  constructor
+  · rintro ⟨e₁, e₂, rfl, h₁, m, h₂, h₃⟩
+    obtain ⟨a, b, rfl, ha, hb, rfl⟩ :=
+      (ArrowQuotientUniversal.arrowRel_projArrow hd false A (side c B C) _ _).mp h₁
+    obtain ⟨a', b', e, -, -, rfl⟩ :=
+      (ArrowQuotientUniversal.arrowRel_projArrow hd true A (side c B C) _ _).mp h₂
+    obtain ⟨rfl, rfl⟩ := pairTerm_inj e
+    obtain ⟨-, rfl⟩ := (ArrowQuotientUniversal.arrowRel_injArrow hd c B C _ _).mp h₃
+    exact ⟨_, _, rfl, ha, hb, rfl⟩
+  · rintro ⟨a, b, rfl, ha, hb, rfl⟩
+    exact ⟨a, injTerm c b, rfl,
+      (ArrowQuotientUniversal.arrowRel_projArrow hd false A (side c B C) _ _).mpr
+        ⟨a, b, rfl, ha, hb, rfl⟩,
+      b, (ArrowQuotientUniversal.arrowRel_projArrow hd true A (side c B C) _ _).mpr
+        ⟨a, b, rfl, ha, hb, rfl⟩,
+      (ArrowQuotientUniversal.arrowRel_injArrow hd c B C _ _).mpr ⟨hb, rfl⟩⟩
+
+/-- **The distribution's relation, branch by branch** (support; ledger S0.pres): `distRel` is the
+copairing of the branches' relations `pair(a, b) ↦ pair(a, inj_c b)`, under `inl` and under `inr`.
+An equality of relations. No choice. -/
+theorem distRel_iff_branches {A B C : CaseSort S.Base} (x y : Term signature) :
+    distRel S A B C x y ↔
+      (∃ u, x = inlTerm u ∧ ∃ a b, u = pairTerm a b ∧ IsValue S A a ∧
+        IsValue S (side false B C) b ∧ y = pairTerm a (injTerm false b)) ∨
+      (∃ u, x = inrTerm u ∧ ∃ a b, u = pairTerm a b ∧ IsValue S A a ∧
+        IsValue S (side true B C) b ∧ y = pairTerm a (injTerm true b)) := by
+  constructor
+  · rintro (⟨u, v, hu, hv, rfl, rfl⟩ | ⟨u, w, hu, hw, rfl, rfl⟩)
+    · exact .inl ⟨_, rfl, u, v, rfl, hu, hv, rfl⟩
+    · exact .inr ⟨_, rfl, u, w, rfl, hu, hw, rfl⟩
+  · rintro (⟨_, rfl, a, b, rfl, ha, hb, rfl⟩ | ⟨_, rfl, a, b, rfl, ha, hb, rfl⟩)
+    · exact .inl ⟨a, b, ha, hb, rfl, rfl⟩
+    · exact .inr ⟨a, b, ha, hb, rfl, rfl⟩
+
+/-- **The cut of `π₂` against `ι_c` in a branch is a representative, with the relational composite,
+over a signature with a sort oracle, a code of its sorts and a closed value of each sort**
+(support; ledger G1.comp, given S0.*, S1.syntax and S1.wire): Lemma A at the fixed typing
+(`arrowQuotientLemmaA_at`), `π₂` and `ι_c` being representatives (#555's `caseArrow_projArrow`,
+`caseArrow_injArrow`). -/
+theorem branchCut_caseArrow (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (A B C : CaseSort S.Base) {c : Bool} {E : RawConstellation signature}
+    (hE : CompositeExecution 1 (projArrow true) (injArrow c) E) :
+    CaseArrow (arrowQuotientTyping (.prod A (side c B C)) (.sum B C)) 0 1 E ∧
+      ∀ u e, arrowQuotientRel (.prod A (side c B C)) (.sum B C) E u e ↔
+        ∃ m, arrowQuotientRel (.prod A (side c B C)) (side c B C) (projArrow true) u m ∧
+          arrowQuotientRel (side c B C) (.sum B C) (injArrow c) m e :=
+  arrowQuotientLemmaA_at O K hd (.prod A (side c B C)) (side c B C) (.sum B C)
+    ⟨_, ArrowQuotientUniversal.caseArrow_projArrow hd true A (side c B C)⟩
+    ⟨_, ArrowQuotientUniversal.caseArrow_injArrow hd c B C⟩ E hE
+
+/-- **Typing, membership and relation: a branch `⟨π₁, ι_c ∘ π₂⟩` by execution is an R_c-shaped
+member of `⊢ (A × B)^⊥, A × (B + C)`, or of `⊢ (A × C)^⊥, A × (B + C)`, over a signature with a sort
+oracle, a code of its sorts and a closed value of each sort** (generated; ledger G1.comp, given
+S0.*, S1.syntax and S1.wire): #555's pairing closure (`pairing_rcShaped_member`), its operands
+`π₁` and the cut of `π₂` against `ι_c` (`branchCut_caseArrow`) being R_c-shaped members; its
+relation `pair(a, b) ↦ pair(a, inj_c b)` (`branchRel_iff`). Determinacy is neither asked nor
+given. -/
+theorem branch_rcShaped_member (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (A B C : CaseSort S.Base) {c : Bool} {P : RawConstellation signature}
+    (hP : BranchExecution c P) :
+    RcShaped (arrowQuotientTyping (.prod A (side c B C)) (.prod A (.sum B C))) (arrowPlacement 0 1)
+        P ∧
+      arrowSequent (arrowQuotientTyping (.prod A (side c B C)) (.prod A (.sum B C))) 0 1 P ∧
+      ∀ u y, arrowQuotientRel (.prod A (side c B C)) (.prod A (.sum B C)) P u y ↔
+        ∃ a b, u = pairTerm a b ∧ IsValue S A a ∧ IsValue S (side c B C) b ∧
+          y = pairTerm a (injTerm c b) := by
+  obtain ⟨E, hE, hPE⟩ := hP
+  obtain ⟨hEc, hErel⟩ := branchCut_caseArrow O K hd A B C hE
+  have hπ₁ : CaseArrow (arrowQuotientTyping (.prod A (side c B C)) A) 0 1 (projArrow false) :=
+    ArrowQuotientUniversal.caseArrow_projArrow hd false A (side c B C)
+  obtain ⟨hs, hm, hrel⟩ := ArrowQuotientUniversal.pairing_rcShaped_member O K hd
+    hπ₁.1.toRcShaped hπ₁.2 hEc.1.toRcShaped hEc.2 hPE
+  refine ⟨hs, hm, fun u y => (hrel u y).trans (Iff.trans ?_ (branchRel_iff hd A B C c u y))⟩
+  exact exists_congr fun e₁ => exists_congr fun e₂ => and_congr_right fun _ =>
+    and_congr Iff.rfl (hErel u e₂)
+
+/-- **Determinacy: a branch by execution is determinate, over such a signature** (generated; ledger
+G1.comp, given S0.*, S1.syntax and S1.wire): #555's `pairing_determinate`, `π₁` and the cut of
+`π₂` against `ι_c` being case-defined (`branchCut_caseArrow`). -/
+theorem branch_determinate (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (A B C : CaseSort S.Base) {c : Bool} {P : RawConstellation signature}
+    (hP : BranchExecution c P) :
+    Determinate (arrowLocation (arrowQuotientTyping (.prod A (side c B C))
+      (.prod A (.sum B C))) 0 1) (arrowPlacement 0 1) P := by
+  obtain ⟨E, hE, hPE⟩ := hP
+  exact ArrowQuotientUniversal.pairing_determinate O K hd
+    (ArrowQuotientUniversal.caseArrow_projArrow hd false A (side c B C))
+    (branchCut_caseArrow O K hd A B C hE).1 hPE
+
+/-- **Typing, membership and relation: every actual construction of the canonical arrow is an
+R_c-shaped member of `⊢ ((A × B) + (A × C))^⊥, A × (B + C)`, with the relation `distRel`, over a
+signature with a sort oracle, a code of its sorts and a closed value of each sort** (generated;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire; IK report l. 333): #555's copairing closure
+(`copairOf_rcShaped_member`), its two branches being R_c-shaped members
+(`branch_rcShaped_member`); its relation the copairing of theirs (`arrowRel_copairOf`), which is
+`distRel` (`distRel_iff_branches`). Determinacy is neither asked nor given. -/
+theorem distributionExecution_rcShaped_member (O : SortOracle S) (K : SortCode S)
+    (hd : ∀ s, IsValue S s (d s)) (A B C : CaseSort S.Base) {F : RawConstellation signature}
+    (hF : DistributionExecution F) :
+    RcShaped (arrowQuotientTyping (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C)))
+        (arrowPlacement 0 1) F ∧
+      arrowSequent (arrowQuotientTyping (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C))) 0 1 F ∧
+      ∀ x y, arrowQuotientRel (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C)) F x y ↔
+        distRel S A B C x y := by
+  obtain ⟨P₀, P₁, h₀, h₁, hcop⟩ := hF
+  obtain ⟨hs₀, hm₀, hr₀⟩ := branch_rcShaped_member O K hd A B C h₀
+  obtain ⟨hs₁, hm₁, hr₁⟩ := branch_rcShaped_member O K hd A B C h₁
+  obtain ⟨hs, hm⟩ := ArrowQuotientUniversal.copairOf_rcShaped_member hd hs₀ hm₀ hs₁ hm₁ hcop
+  refine ⟨hs, hm, fun x y => (ArrowQuotientUniversal.arrowRel_copairOf
+    (perStarArrow_of_rcShaped rfl hs₀) (perStarArrow_of_rcShaped rfl hs₁) hcop x y).trans ?_⟩
+  rw [distRel_iff_branches]
+  exact or_congr (exists_congr fun u => and_congr_right fun _ => hr₀ u y)
+    (exists_congr fun u => and_congr_right fun _ => hr₁ u y)
+
+/-- **Determinacy: every actual construction of the canonical arrow is determinate, over such a
+signature** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire): #555's
+`copairOf_determinate`, its two branches being determinate (`branch_determinate`). -/
+theorem distributionExecution_determinate (O : SortOracle S) (K : SortCode S)
+    (hd : ∀ s, IsValue S s (d s)) (A B C : CaseSort S.Base) {F : RawConstellation signature}
+    (hF : DistributionExecution F) :
+    Determinate (arrowLocation (arrowQuotientTyping (.sum (.prod A B) (.prod A C))
+      (.prod A (.sum B C))) 0 1) (arrowPlacement 0 1) F := by
+  obtain ⟨P₀, P₁, h₀, h₁, hcop⟩ := hF
+  exact ArrowQuotientUniversal.copairOf_determinate (branch_rcShaped_member O K hd A B C h₀).1
+    (branch_rcShaped_member O K hd A B C h₁).1 hcop (branch_determinate O K hd A B C h₀)
+    (branch_determinate O K hd A B C h₁)
+
+/-- **Every actual construction of the canonical arrow is a case-defined arrow
+`(A × B) + (A × C) → A × (B + C)`, with the relation `distRel`, over such a signature** (generated;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire): `distributionExecution_rcShaped_member` and
+`distributionExecution_determinate`. -/
+theorem distributionExecution_caseArrow (O : SortOracle S) (K : SortCode S)
+    (hd : ∀ s, IsValue S s (d s)) (A B C : CaseSort S.Base) {F : RawConstellation signature}
+    (hF : DistributionExecution F) :
+    CaseArrow (arrowQuotientTyping (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C))) 0 1 F ∧
+      ∀ x y, arrowQuotientRel (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C)) F x y ↔
+        distRel S A B C x y :=
+  let h := distributionExecution_rcShaped_member O K hd A B C hF
+  ⟨⟨⟨h.1, distributionExecution_determinate O K hd A B C hF⟩, h.2.1⟩, h.2.2⟩
+
+/-- **An actual construction of the canonical arrow exists, with principal unifiers, over a
+signature with a sort oracle, a code of its sorts and a closed value of each sort** (generated;
+ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU): the cuts of `π₂` against `ι₁` and `ι₂`
+have executions (`arrowQuotientExecutions_at`), which are representatives by Lemma A; their pairing
+executions with `π₁` exist (#555's `pairings_at`); the copairing is written out
+(`copairOf_copairing`). `HMGU` enters here only. The syntax reads no sort: the representatives are
+taken at `1`, and the construction is one at every three sorts (`distributionExecution_caseArrow`).
+-/
+theorem exists_distributionExecution (hMGU : HMGU) (O : SortOracle S) (K : SortCode S)
+    (hd : ∀ s, IsValue S s (d s)) : ∃ F, DistributionExecution F := by
+  have hbranch : ∀ c : Bool, ∃ P, BranchExecution c P := fun c => by
+    obtain ⟨E, hE⟩ := arrowQuotientExecutions_at (S := S) hMGU (.prod .one (side c .one .one))
+      (side c .one .one) (.sum .one .one)
+      ⟨_, ArrowQuotientUniversal.caseArrow_projArrow hd true .one (side c .one .one)⟩
+      ⟨_, ArrowQuotientUniversal.caseArrow_injArrow hd c .one .one⟩
+    obtain ⟨P, hP⟩ := ArrowQuotientUniversal.pairings_at hMGU O K hd
+      (.prod .one (side c .one .one)) .one (.sum .one .one)
+      ⟨_, ArrowQuotientUniversal.caseArrow_projArrow hd false .one (side c .one .one)⟩
+      ⟨E, (branchCut_caseArrow O K hd .one .one .one hE).1⟩
+    exact ⟨P, E, hE, hP⟩
+  obtain ⟨P₀, h₀⟩ := hbranch false
+  obtain ⟨P₁, h₁⟩ := hbranch true
+  exact ⟨_, P₀, P₁, h₀, h₁, copairOf_copairing (rootSite 0) P₀ P₁⟩
+
+end Canonical
+
+/-! ## The canonical arrow on the classes
+
+The relation of #555's copairing and pairing on the classes; the class `dist` is that of every
+actual construction, and its relation is `distRel`. -/
+
+section Classes
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **The relation of a copairing of classes** (support; ledger G1.comp, given S0.* and S1.syntax):
+where Result S holds, the relation of #555's `copair p q` relates `inl u` to what `p` relates `u`
+to, `inr u` to what `q` relates `u` to, and nothing else: #555's `arrowRel_copairOf` on the
+written-out copairing of two representatives. An equality of relations. -/
+theorem rel_copair (hs : arrowQuotientSeparationAt S) (hk : CopairingsAt S)
+    (hkc : CopairCongrAt S) {A B C : CaseSort S.Base} (p : ArrowQuotientHom B A)
+    (q : ArrowQuotientHom C A) (x y : Term signature) :
+    ArrowQuotientHom.rel hs (ArrowQuotientUniversal.copair hk hkc p q) x y ↔
+      (∃ u, x = inlTerm u ∧ ArrowQuotientHom.rel hs p u y) ∨
+        (∃ u, x = inrTerm u ∧ ArrowQuotientHom.rel hs q u y) :=
+  Quotient.inductionOn₂ p q fun f g =>
+    ArrowQuotientUniversal.arrowRel_copairOf (perStarArrow_of_rcShaped rfl f.2.1.toRcShaped)
+      (perStarArrow_of_rcShaped rfl g.2.1.toRcShaped) (copairOf_copairing (rootSite 0) f.1 g.1) x y
+
+/-- **The relation of the chosen pairing of classes, over a signature with a sort oracle, a code of
+its sorts and a closed value of each sort** (support; ledger G1.comp, given S0.*, S1.syntax and
+S1.wire): where Result S holds, the relation of #555's `pair p q` relates `x` to `pair(e₁, e₂)`
+exactly when `p` relates `x` to `e₁` and `q` relates `x` to `e₂`: the chosen pairing is a pairing
+execution of representatives of `p` and `q` (`PairingClassesAt`), whose relation #555's
+`pairing_caseArrow` gives. An equality of relations. -/
+theorem rel_pair (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (hs : arrowQuotientSeparationAt S) (hpc : PairingClassesAt S) (hpk : PairingClosureAt S)
+    {A B C : CaseSort S.Base} (p : ArrowQuotientHom A B) (q : ArrowQuotientHom A C)
+    (x y : Term signature) :
+    ArrowQuotientHom.rel hs (ArrowQuotientUniversal.pair hpc hpk p q) x y ↔
+      ∃ e₁ e₂, y = pairTerm e₁ e₂ ∧ ArrowQuotientHom.rel hs p x e₁ ∧
+        ArrowQuotientHom.rel hs q x e₂ := by
+  obtain ⟨f, g, hfp, hgq, hP⟩ := Classical.choose_spec (hpc A B C p q)
+  refine ((ArrowQuotientUniversal.pairing_caseArrow O K hd f.2 g.2 hP).2 x y).trans ?_
+  rw [← hfp, ← hgq]
+  rfl
+
+/-- **The relation of the canonical arrow's class is `distRel`, over a signature with a sort
+oracle, a code of its sorts and a closed value of each sort** (generated; ledger G1.comp, given
+S0.*, S1.syntax and S1.wire; the existence of pairings on the classes is a hypothesis, not `HMGU`):
+at every proof of the statements that `dist` reads, its relation is the copairing (`rel_copair`) of
+the chosen pairings' (`rel_pair`), whose second components are composites of classes, related by
+Lemma A on the chosen execution (`ArrowQuotientHom.rel_comp`); so it is `distRel`
+(`branchRel_iff`, `distRel_iff_branches`). An equality of relations. -/
+theorem rel_dist (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (hs : arrowQuotientSeparationAt S) (hj : InjectionsAt S) (hk : CopairingsAt S)
+    (hkc : CopairCongrAt S) (hπ : ProjectionsAt S) (hpc : PairingClassesAt S)
+    (hpk : PairingClosureAt S) (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) (A B C : CaseSort S.Base) (x y : Term signature) :
+    ArrowQuotientHom.rel hs (dist hj hk hkc hπ hpc hpk hex hA hc A B C) x y ↔
+      distRel S A B C x y := by
+  have hbr : ∀ (c : Bool) (ι : ArrowQuotientHom (side c B C) (.sum B C)),
+      (∀ m e, ArrowQuotientHom.rel hs ι m e ↔
+        arrowQuotientRel (side c B C) (.sum B C) (injArrow c) m e) →
+      ∀ u y, ArrowQuotientHom.rel hs (ArrowQuotientUniversal.pair hpc hpk
+          (ArrowQuotientUniversal.fst hπ A (side c B C))
+          (ArrowQuotientHom.comp hex hA hc (ArrowQuotientUniversal.snd hπ A (side c B C)) ι)) u y ↔
+        ∃ a b, u = pairTerm a b ∧ IsValue S A a ∧ IsValue S (side c B C) b ∧
+          y = pairTerm a (injTerm c b) := by
+    intro c ι hι u y
+    rw [rel_pair O K hd hs hpc hpk]
+    refine Iff.trans ?_ (branchRel_iff hd A B C c u y)
+    refine exists_congr fun e₁ => exists_congr fun e₂ => and_congr_right fun _ =>
+      and_congr Iff.rfl ?_
+    rw [ArrowQuotientHom.rel_comp hs hex hA hc]
+    exact exists_congr fun m => and_congr Iff.rfl (hι m e₂)
+  unfold dist
+  rw [rel_copair hs hk hkc, distRel_iff_branches]
+  exact or_congr
+    (exists_congr fun u => and_congr_right fun _ =>
+      hbr false (ArrowQuotientUniversal.inl hj B C) (fun _ _ => Iff.rfl) u y)
+    (exists_congr fun u => and_congr_right fun _ =>
+      hbr true (ArrowQuotientUniversal.inr hj B C) (fun _ _ => Iff.rfl) u y)
+
+/-- **Every actual construction computes the class `dist`, over a signature with a sort oracle, a
+code of its sorts and a closed value of each sort** (generated; ledger G1.comp, given S0.*,
+S1.syntax and S1.wire): at every proof of the statements that `dist` reads, for every actual
+construction that is a representative, the class of each of its cuts of `π₂` against an injection
+is the composite class (`ArrowQuotientHom.comp_ofRep`), the class of each of its pairing executions
+the chosen pairing (#555's `pair_ofRep`), and its own class the copairing (#555's `copair_ofRep`).
+An equality of classes, construction by construction, with no relation computed. -/
+theorem dist_ofRep (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (hj : InjectionsAt S) (hk : CopairingsAt S) (hkc : CopairCongrAt S) (hπ : ProjectionsAt S)
+    (hpc : PairingClassesAt S) (hpk : PairingClosureAt S) (hex : arrowQuotientExecutionsAt S)
+    (hA : arrowQuotientLemmaAAt S) (hc : arrowQuotientCongrAt S) (A B C : CaseSort S.Base)
+    (F : ArrowQuotientRep (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C)))
+    (hF : DistributionExecution F.1) :
+    dist hj hk hkc hπ hpc hpk hex hA hc A B C = ArrowQuotientHom.ofRep F := by
+  obtain ⟨P₀, P₁, ⟨E₀, hE₀, hP₀⟩, ⟨E₁, hE₁, hP₁⟩, hcop⟩ := hF
+  have hE₀c := (hA (.prod A B) B (.sum B C) ⟨projArrow true, (hπ A B).2⟩
+    ⟨injArrow false, (hj B C).1⟩ E₀ hE₀).1
+  have hE₁c := (hA (.prod A C) C (.sum B C) ⟨projArrow true, (hπ A C).2⟩
+    ⟨injArrow true, (hj B C).2⟩ E₁ hE₁).1
+  have h₀ : ArrowQuotientHom.comp hex hA hc (ArrowQuotientUniversal.snd hπ A B)
+      (ArrowQuotientUniversal.inl hj B C) = ArrowQuotientHom.ofRep ⟨E₀, hE₀c⟩ :=
+    ArrowQuotientHom.comp_ofRep hex hA hc ⟨projArrow true, (hπ A B).2⟩ ⟨injArrow false, (hj B C).1⟩
+      hE₀
+  have h₁ : ArrowQuotientHom.comp hex hA hc (ArrowQuotientUniversal.snd hπ A C)
+      (ArrowQuotientUniversal.inr hj B C) = ArrowQuotientHom.ofRep ⟨E₁, hE₁c⟩ :=
+    ArrowQuotientHom.comp_ofRep hex hA hc ⟨projArrow true, (hπ A C).2⟩ ⟨injArrow true, (hj B C).2⟩
+      hE₁
+  have g₀ : ArrowQuotientUniversal.pair hpc hpk (ArrowQuotientUniversal.fst hπ A B)
+      (ArrowQuotientHom.ofRep ⟨E₀, hE₀c⟩) =
+        ArrowQuotientHom.ofRep ⟨P₀, hpk _ _ _ ⟨projArrow false, (hπ A B).1⟩ ⟨E₀, hE₀c⟩ P₀ hP₀⟩ :=
+    ArrowQuotientUniversal.pair_ofRep hpc hpk O K hd ⟨projArrow false, (hπ A B).1⟩ ⟨E₀, hE₀c⟩ hP₀
+  have g₁ : ArrowQuotientUniversal.pair hpc hpk (ArrowQuotientUniversal.fst hπ A C)
+      (ArrowQuotientHom.ofRep ⟨E₁, hE₁c⟩) =
+        ArrowQuotientHom.ofRep ⟨P₁, hpk _ _ _ ⟨projArrow false, (hπ A C).1⟩ ⟨E₁, hE₁c⟩ P₁ hP₁⟩ :=
+    ArrowQuotientUniversal.pair_ofRep hpc hpk O K hd ⟨projArrow false, (hπ A C).1⟩ ⟨E₁, hE₁c⟩ hP₁
+  unfold dist
+  rw [h₀, h₁, g₀, g₁]
+  exact ArrowQuotientUniversal.copair_ofRep hk hkc _ _ hcop
+
+end Classes
+
+/-! ## The inverse laws
+
+Through actual cuts: Lemma A gives every execution of either cut its relation, the composite of
+`distRel` and its converse, which is the diagonal of the closed values since `distRel` is a
+bijection of them; D1-b at the fixed typing (`arrowQuotientSeparation_at`) makes the execution
+`≃_c` to the identity star. On the classes: the same composite, read on the classes' relations,
+which are injective. Not inferred from the universal properties. -/
+
+section Laws
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **`undist ∘ F ≃_c 1`, for every actual cut, for a case-defined `F` with the relation `distRel`,
+over a signature with a sort oracle and a closed value of each sort, given Lemma A** (support;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire): every execution of the wired cut of `F` against
+the inverse is a representative with the relation `R_undist ∘ distRel` (Lemma A), the diagonal of
+the closed values of `(A × B) + (A × C)` (`distRel_injective`, `distRel_total`), which is the
+identity star's (`arrowQuotientRel_idArrow`); D1-b gives `≃_c`. No `HMGU`: the execution is
+supplied. -/
+theorem undist_comp_of_rel (O : SortOracle S) (hd : ∀ s, IsValue S s (d s))
+    (hA : arrowQuotientLemmaAAt S) {A B C : CaseSort S.Base} {F E : RawConstellation signature}
+    (hF : CaseArrow (arrowQuotientTyping (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C))) 0 1 F)
+    (hFrel : ∀ x y, arrowQuotientRel (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C)) F x y ↔
+      distRel S A B C x y)
+    (hE : CompositeExecution 1 F undistArrow E) :
+    EquivC (arrowLocation (arrowQuotientTyping (.sum (.prod A B) (.prod A C))
+      (.sum (.prod A B) (.prod A C))) 0 1) E Fixtures.idArrow := by
+  obtain ⟨hEc, hErel⟩ := hA _ _ _ ⟨F, hF⟩ ⟨undistArrow, caseArrow_undistArrow hd A B C⟩ E hE
+  refine (arrowQuotientSeparation_at O _ _ ⟨E, hEc⟩
+    ⟨_, arrowQuotientIdentity_at hd (.sum (.prod A B) (.prod A C))⟩).mpr fun x z => ?_
+  rw [hErel, arrowQuotientRel_idArrow]
+  constructor
+  · rintro ⟨y, h₁, h₂⟩
+    have h₁' := (hFrel x y).mp h₁
+    exact ⟨distRel_injective h₁' ((arrowRel_undistArrow hd A B C y z).mp h₂),
+      (distRel_isValue h₁').1⟩
+  · rintro ⟨rfl, hx⟩
+    obtain ⟨y, hy⟩ := distRel_total hx
+    exact ⟨y, (hFrel x y).mpr hy, (arrowRel_undistArrow hd A B C y x).mpr hy⟩
+
+/-- **`F ∘ undist ≃_c 1`, for every actual cut, for a case-defined `F` with the relation `distRel`,
+over a signature with a sort oracle and a closed value of each sort, given Lemma A** (support;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire): every execution of the wired cut of the inverse
+against `F` has the relation `distRel ∘ R_undist` (Lemma A), the diagonal of the closed values of
+`A × (B + C)` (`distRel_functional`, `distRel_onto`); D1-b gives `≃_c`. No `HMGU`. -/
+theorem comp_undist_of_rel (O : SortOracle S) (hd : ∀ s, IsValue S s (d s))
+    (hA : arrowQuotientLemmaAAt S) {A B C : CaseSort S.Base} {F E : RawConstellation signature}
+    (hF : CaseArrow (arrowQuotientTyping (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C))) 0 1 F)
+    (hFrel : ∀ x y, arrowQuotientRel (.sum (.prod A B) (.prod A C)) (.prod A (.sum B C)) F x y ↔
+      distRel S A B C x y)
+    (hE : CompositeExecution 1 undistArrow F E) :
+    EquivC (arrowLocation (arrowQuotientTyping (.prod A (.sum B C)) (.prod A (.sum B C))) 0 1) E
+      Fixtures.idArrow := by
+  obtain ⟨hEc, hErel⟩ := hA _ _ _ ⟨undistArrow, caseArrow_undistArrow hd A B C⟩ ⟨F, hF⟩ E hE
+  refine (arrowQuotientSeparation_at O _ _ ⟨E, hEc⟩
+    ⟨_, arrowQuotientIdentity_at hd (.prod A (.sum B C))⟩).mpr fun y z => ?_
+  rw [hErel, arrowQuotientRel_idArrow]
+  constructor
+  · rintro ⟨x, h₁, h₂⟩
+    have h₁' := (arrowRel_undistArrow hd A B C y x).mp h₁
+    exact ⟨distRel_functional h₁' ((hFrel x z).mp h₂), (distRel_isValue h₁').2⟩
+  · rintro ⟨rfl, hy⟩
+    obtain ⟨x, hx⟩ := distRel_onto hy
+    exact ⟨x, (arrowRel_undistArrow hd A B C y x).mpr hx, (hFrel x y).mpr hx⟩
+
+/-- **`undist ∘ F ≃_c 1` and `F ∘ undist ≃_c 1`, for every actual construction `F` of the canonical
+arrow and every actual cut, over a signature with a sort oracle, a code of its sorts and a closed
+value of each sort, given Lemma A** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire;
+VIK report l. 191, "both composites equal the identity exactly"): an actual construction is
+case-defined with the relation `distRel` (`distributionExecution_caseArrow`), so
+`undist_comp_of_rel` and `comp_undist_of_rel`. No `HMGU`: the executions are supplied. -/
+theorem distributionExecution_inverse (O : SortOracle S) (K : SortCode S)
+    (hd : ∀ s, IsValue S s (d s)) (hA : arrowQuotientLemmaAAt S) (A B C : CaseSort S.Base)
+    {F E : RawConstellation signature} (hF : DistributionExecution F) :
+    (CompositeExecution 1 F undistArrow E →
+        EquivC (arrowLocation (arrowQuotientTyping (.sum (.prod A B) (.prod A C))
+          (.sum (.prod A B) (.prod A C))) 0 1) E Fixtures.idArrow) ∧
+      (CompositeExecution 1 undistArrow F E →
+        EquivC (arrowLocation (arrowQuotientTyping (.prod A (.sum B C)) (.prod A (.sum B C))) 0 1)
+          E Fixtures.idArrow) :=
+  have h := distributionExecution_caseArrow O K hd A B C hF
+  ⟨undist_comp_of_rel O hd hA h.1 h.2, comp_undist_of_rel O hd hA h.1 h.2⟩
+
+variable (hu : UndistAt S) (hj : InjectionsAt S) (hk : CopairingsAt S) (hkc : CopairCongrAt S)
+  (hπ : ProjectionsAt S) (hpc : PairingClassesAt S) (hpk : PairingClosureAt S)
+  (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S) (hc : arrowQuotientCongrAt S)
+
+/-- **`undist ∘ dist = 1`, as an equation of classes, through the owner's composition** (generated;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire; the existence of pairings on the classes is a
+hypothesis, not `HMGU`): at every proof of the statements that the operations read, over a signature
+with a sort oracle, a code of its sorts and a closed value of each sort, the composite's relation
+is `R_undist ∘ distRel` (`ArrowQuotientHom.rel_comp`, Lemma A on the chosen execution; `rel_dist`),
+the diagonal, which is the identity class's (`ArrowQuotientHom.rel_id`); the relation of a class is
+injective (`ArrowQuotientHom.rel_injective`, D1-b). -/
+theorem dist_undist (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (hι : arrowQuotientIdentityAt S) (A B C : CaseSort S.Base) :
+    ArrowQuotientHom.comp hex hA hc (dist hj hk hkc hπ hpc hpk hex hA hc A B C) (undist hu A B C) =
+      ArrowQuotientHom.id hι (.sum (.prod A B) (.prod A C)) := by
+  have hs := arrowQuotientSeparation_at O
+  refine ArrowQuotientHom.rel_injective hs (funext fun x => funext fun z => propext ?_)
+  rw [ArrowQuotientHom.rel_comp hs hex hA hc, ArrowQuotientHom.rel_id hs hι]
+  constructor
+  · rintro ⟨y, h₁, h₂⟩
+    have h₁' := (rel_dist O K hd hs hj hk hkc hπ hpc hpk hex hA hc A B C x y).mp h₁
+    exact ⟨distRel_injective h₁' ((arrowRel_undistArrow hd A B C y z).mp h₂),
+      (distRel_isValue h₁').1⟩
+  · rintro ⟨rfl, hx⟩
+    obtain ⟨y, hy⟩ := distRel_total hx
+    exact ⟨y, (rel_dist O K hd hs hj hk hkc hπ hpc hpk hex hA hc A B C x y).mpr hy,
+      (arrowRel_undistArrow hd A B C y x).mpr hy⟩
+
+/-- **`dist ∘ undist = 1`, as an equation of classes, through the owner's composition** (generated;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire): as `dist_undist`, the composite's
+relation being `distRel ∘ R_undist`, the diagonal of the closed values of `A × (B + C)`. -/
+theorem undist_dist (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (hι : arrowQuotientIdentityAt S) (A B C : CaseSort S.Base) :
+    ArrowQuotientHom.comp hex hA hc (undist hu A B C) (dist hj hk hkc hπ hpc hpk hex hA hc A B C) =
+      ArrowQuotientHom.id hι (.prod A (.sum B C)) := by
+  have hs := arrowQuotientSeparation_at O
+  refine ArrowQuotientHom.rel_injective hs (funext fun y => funext fun z => propext ?_)
+  rw [ArrowQuotientHom.rel_comp hs hex hA hc, ArrowQuotientHom.rel_id hs hι]
+  constructor
+  · rintro ⟨x, h₁, h₂⟩
+    have h₁' := (arrowRel_undistArrow hd A B C y x).mp h₁
+    exact ⟨distRel_functional h₁'
+      ((rel_dist O K hd hs hj hk hkc hπ hpc hpk hex hA hc A B C x z).mp h₂),
+      (distRel_isValue h₁').2⟩
+  · rintro ⟨rfl, hy⟩
+    obtain ⟨x, hx⟩ := distRel_onto hy
+    exact ⟨x, (arrowRel_undistArrow hd A B C y x).mpr hx,
+      (rel_dist O K hd hs hj hk hkc hπ hpc hpk hex hA hc A B C x y).mpr hx⟩
+
+omit hu in
+/-- **The canonical arrow is an isomorphism in the owner's category** (generated; ledger G1.comp,
+given S0.*, S1.syntax and S1.wire): at every proof of the category's hypotheses, with
+inverse the class of the written-out inverse (`undist_at`), by `undist_dist` and `dist_undist`;
+`LocalisedStellar.CategoryData`'s `comp g f` is `g ∘ f`, the owner's composition with `f` first. -/
+theorem isIso_dist (O : SortOracle S) (K : SortCode S) (hd : ∀ s, IsValue S s (d s))
+    (hι : arrowQuotientIdentityAt S) (hl : arrowQuotientClassLawsAt hι hex hA hc)
+    (A B C : CaseSort S.Base) :
+    (arrowQuotientCategoryOf hι hex hA hc hl).IsIso (dist hj hk hkc hπ hpc hpk hex hA hc A B C) :=
+  ⟨undist (undist_at hd) A B C, undist_dist (undist_at hd) hj hk hkc hπ hpc hpk hex hA hc O K hd hι
+      A B C, dist_undist (undist_at hd) hj hk hkc hπ hpc hpk hex hA hc O K hd hι A B C⟩
+
+end Laws
+
+/-- **`canonicalArrow`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+L.hMGU): existence under `HMGU` (`exists_distributionExecution`); typing, membership and relation
+(`distributionExecution_rcShaped_member`); determinacy (`distributionExecution_determinate`); the
+class of every actual construction (`dist_ofRep`); and the relation of the class (`rel_dist`). -/
+theorem canonicalArrow_holds : canonicalArrow :=
+  fun _ => ⟨fun hMGU O K _ hd => exists_distributionExecution hMGU O K hd,
+    fun O K _ hd => ⟨fun A B C _ hF => distributionExecution_rcShaped_member O K hd A B C hF,
+      fun A B C _ hF => distributionExecution_determinate O K hd A B C hF,
+      fun hj hk hkc hπ hpc hpk hex hA hc A B C F hF =>
+        dist_ofRep O K hd hj hk hkc hπ hpc hpk hex hA hc A B C F hF,
+      fun hs hj hk hkc hπ hpc hpk hex hA hc A B C x y =>
+        rel_dist O K hd hs hj hk hkc hπ hpc hpk hex hA hc A B C x y⟩⟩
+
+/-- **`inverseLaws`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire):
+through actual cuts (`distributionExecution_inverse`); on the classes (`dist_undist`,
+`undist_dist`); and in the owner's category (`isIso_dist`). -/
+theorem inverseLaws_holds : inverseLaws :=
+  fun _ O K _ hd hA => ⟨fun A B C _ _ hF => distributionExecution_inverse O K hd hA A B C hF,
+    fun hu hι hj hk hkc hπ hpc hpk hex hc A B C =>
+      ⟨dist_undist hu hj hk hkc hπ hpc hpk hex hA hc O K hd hι A B C,
+        undist_dist hu hj hk hkc hπ hpc hpk hex hA hc O K hd hι A B C⟩,
+    fun hj hk hkc hπ hpc hpk hι hex hc hl A B C =>
+      isIso_dist hj hk hkc hπ hpc hpk hex hA hc O K hd hι hl A B C⟩
+
+/-- **`distributive`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+L.hMGU): `arrowQuotientCategory O K hd hMGU` is `arrowQuotientCategoryOf` at the owner's proofs, at
+which `isIso_dist` holds. `HMGU` gives the existence of composites, and nothing else of it is used
+here. -/
+theorem distributive_holds : distributive :=
+  fun _ O K _ hd _ hj hk hkc hπ hpc hpk hex hA hc A B C =>
+    isIso_dist hj hk hkc hπ hpc hpk hex hA hc O K hd (arrowQuotientIdentity_at hd)
+      (arrowQuotientClassLaws_at _ hex hA hc (arrowQuotientUnits_at O K hd)
+        (arrowQuotientAssoc_at O K hd)) A B C
 
 end ArrowQuotientDistributive
 
