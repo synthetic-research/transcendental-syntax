@@ -465,6 +465,9 @@ Experiments.CaseTyped.ProductCopyLaw	X
 Experiments.CaseTyped.LiteralCopyLaw	X
 Experiments.CaseTyped.ProductLiteralCopyLaw	X
 Experiments.CaseTyped.LiteralCalibration	X
+Experiments.CaseTyped.ProductPairing	X
+Experiments.CaseTyped.ProductUniversal	X
+Experiments.CaseTyped.PairingCalibration	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -498,6 +501,7 @@ Experiments.CaseTyped.Sliced.Universe	X
 Experiments.CaseTyped.Sliced.Execution	X
 Experiments.CaseTyped.Sliced.Targets	X
 Experiments.CaseTyped.NegativeGuards	X
+Experiments.CaseTyped.NegativeGuardProofs	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
