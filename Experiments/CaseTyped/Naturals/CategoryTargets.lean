@@ -86,7 +86,9 @@ explicit HMGU").
 - *An embedding of the generated types' category `M_c^gen`*, a functor to or from it, or that
   `M_c^gen` is the full subcategory of `M_c^N` on the finite types: `conservativeArrows` and
   `conservativeEquivC` are about arrows and `≃_c`, and no functor is stated. The review of #525:
-  "explicit finite-signature embedding follows only once defined".
+  "explicit finite-signature embedding follows only once defined". The embedding is defined in
+  `CaseTyped.Naturals.GeneratedEmbeddingTargets` and proved full and faithful in
+  `CaseTyped.Naturals.GeneratedEmbedding`; no target of this module states it.
 - *PM as a category*, or an isomorphism of categories `M_c^N ≅ PM` as one statement: the
   comparison's clauses are the functor's action on objects and on homs, its faithfulness, its image
   and the two functor laws, on relations. That PM is closed under composition follows from them
