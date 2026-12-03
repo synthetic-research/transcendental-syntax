@@ -90,10 +90,13 @@ explicit HMGU").
 - *PM as a category*, or an isomorphism of categories `M_c^N ≅ PM` as one statement: the
   comparison's clauses are the functor's action on objects and on homs, its faithfulness, its image
   and the two functor laws, on relations. That PM is closed under composition follows from them
-  only where executions exist.
+  only where executions exist. PM's own hom-types and category, with the closure under
+  composition proved directly, are `CaseTyped.Naturals.PMCategoryTargets`' and
+  `CaseTyped.Naturals.PMCategory`'s (P3's fifth proof wave).
 - *Exponentials, formation, a natural-number object, recursion, an initial object or its
-  absence*: `pmExponentials`, `pmEvaluationMisses`, `noInitialObject` and the Kleene targets stay
-  stated. Products, coproducts, the terminal object and distributivity of `M_c^N` (`productsNat`,
+  absence*: `pmExponentials`, `pmEvaluationMisses` and the Kleene targets stay stated, and
+  `noInitialObject` is not proved here (`CaseTyped.Naturals.NoInitialObject` proves it).
+  Products, coproducts, the terminal object and distributivity of `M_c^N` (`productsNat`,
   `coproductsNat`, `terminalNat`, `distributiveNat`) stay stated too, on representatives; nothing
   here restates them in the category.
 - *That the arrows are the classes of all the members of `⊢ A^⊥, B`*: they are those of the
