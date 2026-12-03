@@ -36,14 +36,14 @@ the oracle's value (`z`) and the code (`r`) alone.
 
 **What is not claimed.** The other targets of item 1. IC2, IC3 and IC6 are in
 `CaseTyped.Naturals.InternalCompletenessAt`, and IF's IC5 in `CaseTyped.Naturals.ClosedPoints`.
-D1-a (`arrowMembersRcShapedNat`) and the five composition targets stay stated. Their base proofs
-read the generated types only through `genValue`, `sortInhabited_gen`, `SortOracle.gen` and
-`SortCode.gen`, never through their finiteness. Since the signature generalisation (the review of
-#509, item 6 (ii)), D1-a's is stated over any sort signature with a value of each sort
-(`CaseTyped.Members`' `arrowMembersRcShaped_at`, with IC6 on R_c-shaped arrows over any signature,
-`arrowSequent_iff_exhaustiveAt_at`), so D1-a at N is its instance at `natValue`, a proof left to
-P3's second wave; `CaseTyped.Composition`'s section is still written at `genSignature`, and is
-generalised separately.
+D1-a (`arrowMembersRcShapedNat`) is proved in `CaseTyped.Naturals.Members`, and the five
+composition targets stay stated. Their base proofs read the generated types only through
+`genValue`, `sortInhabited_gen`, `SortOracle.gen` and `SortCode.gen`, never through their
+finiteness. Since the signature generalisation (the review of #509, item 6 (ii)), D1-a's is stated
+over any sort signature with a value of each sort (`CaseTyped.Members`' `arrowMembersRcShaped_at`,
+with IC6 on R_c-shaped arrows over any signature, `arrowSequent_iff_exhaustiveAt_at`), so D1-a at N
+is its instance at `natValue`, proved in P3's second wave; `CaseTyped.Composition`'s section is
+still written at `genSignature`, and is generalised separately.
 
 **Choices made here.** *The code of `N`* is `r = h_3`, R00's `branchTerm .right`, the one nullary
 plain symbol the generated types' code does not use; any term that decodes back would do.

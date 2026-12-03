@@ -106,9 +106,10 @@ signature with a value of each sort.
 - Anything beyond the arrows' placement (DT §3): `⅋`-codomains and `⅋`-domains, non-located
   constellations; sort signatures with an empty sort (the general forms ask a value of every
   sort). D1-a at N, `CaseTyped.Naturals.Targets`' `arrowMembersRcShapedNat`, is
-  `arrowMembersRcShaped_at`'s statement at N; its proof, by that instance, is left to P3's second
-  wave. The criterion with two test families, the member classes and the K3 corollaries below stay
-  at the generated types.
+  `arrowMembersRcShaped_at`'s statement at N; its proof, by that instance, is P3's second wave's,
+  in `CaseTyped.Naturals.Members` (`arrowMembersRcShapedNat_holds`), which imports this module. The
+  criterion with two test families, the member classes and the K3 corollaries below stay at the
+  generated types.
 - An equivalence on the quotient of the members by `≃_c`, or a category: `memberClasses_correspond`
   states the correspondence of classes by its three clauses, and total relations with realisable
   fibres need not be closed under relational composition (the review of #495).
