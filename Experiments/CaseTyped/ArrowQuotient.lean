@@ -21,9 +21,9 @@ generated types (`CaseTyped.ArrowCategory`: `CaseHom`, `caseArrowCategory`) and 
 (`CaseTyped.Naturals.Category`: `NatHom`, `natCaseArrowCategory`). This is the one construction,
 over a sort signature `S`, that both repeated. Statement first: this module holds the definitions
 and every target as a `def … : Prop`, **with no proof but those a definition needs**. The
-statements were committed before any proof; the six targets are now proved, each in full, five in
-`CaseTyped.ArrowQuotientProofs` and `arrowQuotientNoInitial` in
-`CaseTyped.ArrowQuotientNoInitial`.
+statements were committed before any proof; the six targets are now proved, each in full, in
+`CaseTyped.ArrowQuotientProofs`: `arrowQuotientNoInitial` was proved apart, in a module that the
+helpers' consolidation folded into that one (the review of #548, 6173764333, item 6).
 
 **It is the owner in fact, since the switch-over** (the review of #542, 6171532939, item 3: "Now
 make ArrowQuotient/Proofs the actual canonical owner, keeping old public names as thin
@@ -72,8 +72,7 @@ the syntax of terms, or is claimed of an extension of it.
   as `LocalisedStellar.CategoryData`, with the sorts of `S` as objects and `ArrowQuotientHom` as
   hom-types; its hypothesis is the unit and associativity equations of the classes.
 
-**What it states.** Each is a target, proved as `X_holds`: the first five in
-`CaseTyped.ArrowQuotientProofs`, the sixth in `CaseTyped.ArrowQuotientNoInitial`.
+**What it states.** Each is a target, proved as `X_holds` in `CaseTyped.ArrowQuotientProofs`.
 1. `arrowQuotientTypingImmaterial`: at every assignment of `A` and `B` to two atoms, the location
    of `⊢ A^⊥, B` and its case-defined arrows are the fixed typing's; and the atom of a cut is
    immaterial to its composites.
@@ -192,7 +191,7 @@ composite by `Classical.choose`, and `ArrowQuotientHom.comp`, `arrowQuotientClas
 `arrowQuotientCategoryOf` inherit it.
 
 **Ledger** (plan §4). Scope: base. Targets (kind generated, lean proved: each is proved in
-`CaseTyped.ArrowQuotientProofs`, but the last, in `CaseTyped.ArrowQuotientNoInitial`):
+`CaseTyped.ArrowQuotientProofs`):
 `arrowQuotientTypingImmaterial` (G1.comp, given S0.*); `arrowQuotientStatements`,
 `arrowQuotientClasses` and `arrowQuotientCategoryExists` (G1.comp, given S0.*, S1.wire and
 L.hMGU); `arrowQuotientRelation` (G1.eqc, given S0.*, S1.wire and L.hMGU, its clause on composites
@@ -573,7 +572,7 @@ def arrowQuotientRelation : Prop :=
         ∃ y, ArrowQuotientHom.rel hs p x y ∧ ArrowQuotientHom.rel hs q y z
 
 /-- **The statement: no sort is initial among the classes** (target, proved in
-`CaseTyped.ArrowQuotientNoInitial`: `arrowQuotientNoInitial_holds`; ledger G1.comp, given S0.*;
+`CaseTyped.ArrowQuotientProofs`: `arrowQuotientNoInitial_holds`; ledger G1.comp, given S0.*;
 IK report l. 335, "No initial object. Every type has a closed value, and const a ≄_c const b :
 I → 2"; the review of #531, 6165264900, item 8: "no-initial-object theorem via two distinct
 constants to 2 from any inhabited source"; the base's `CoproductContexts.noInitialCaseHom` and

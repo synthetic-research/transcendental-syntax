@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.Naturals.Grid
 import Experiments.CaseTyped.Naturals.Formation
+import Experiments.CaseTyped.GeneratedLift
 import Experiments.CaseTyped.Targets
 
 /-!
@@ -21,7 +22,8 @@ an initial object; Theorem U", 7240184179 l. 74).
    - `conservativeVerdicts`, `conservativeEquivC` (G3.IC) and `conservativeArrows` (G3.PM): adding
      N, or lists over 2, changes no pair verdict, no `≃_c` and no member or case-defined arrow at
      the generated types and R00 sites (IF report ll. 423–439; IK report ll. 443–451). All three
-     are proved, for every signature, in `CaseTyped.Naturals.Conservativity`.
+     are proved in `CaseTyped.Naturals.Conservativity`, as instances of the base's statements for
+     every signature (`CaseTyped.GeneratedLiftProofs`).
    - At every type of `M_c^N`, the base's generated-type targets, each through its statement over a
      signature (`…At`), whose generated instance is the base target by `rfl`: the co-points
      `copointsNat`, the members `typeMembersNat` and IC6 `memberIffExhaustiveNat` (G3.IC); D1-a
@@ -144,7 +146,8 @@ whether every verdict at `{i : N, o : N}` is decidable.
 
 **Proved elsewhere**, in P3's first proof wave (the review of #506's order: conservativity first),
 each docstring naming its proof: `conservativeVerdicts`, `conservativeEquivC` and
-`conservativeArrows`, for every sort signature, in `CaseTyped.Naturals.Conservativity`;
+`conservativeArrows`, in `CaseTyped.Naturals.Conservativity`, from the base's forms for every sort
+signature (`CaseTyped.GeneratedLiftProofs`);
 `equivCIffRelNat`, `copyLawNat` and `copyLawExecutionsNat`, in `CaseTyped.Naturals.Instances`, by
 the base's proofs for every signature through N's sort oracle and code; and `copointsNat`,
 `typeMembersNat` and `memberIffExhaustiveNat`, in `CaseTyped.Naturals.InternalCompletenessAt`, as
@@ -228,7 +231,9 @@ L.hMGU, S3.N, S3.grid, S3.phi). G3.noinit's two results are told apart: the init
 K3), `noInitialObject` with its support `IsInitialType`, and the initial algebra (IK's K5),
 `parityNoMember` with its support `valueA`, `valueB` and `parityGraph`. Support: the statements
 over a signature (`…At`), the lifts of the generated types (`liftGenSort`, `liftGenLocation`,
-`liftGenAtoms`) and the conservativity shapes, `IsPMFunction`, `CoversValue`, `spine`,
+`liftGenAtoms`) and the conservativity shapes (since the helpers' consolidation the base's, in
+`CaseTyped.GeneratedLift`, under the same names, and these six their wrappers at their types),
+`IsPMFunction`, `CoversValue`, `spine`,
 `listGenericSeed`, `IsoArrows`, `IsInitialType`, `HasAtLeast`, `valueA`, `valueB`, `parityGraph`,
 `tFixTest`, `HasClosedWalk`, VIK's machine and its encoding, and `IsPMTranspose`,
 `IsPMExponential` and `HasPMExponential`; the twelve `rfl` instances are proved. Calibrations: the
@@ -238,7 +243,9 @@ fixtures and their data. Supplied here: nothing. Generated here: nothing.
 through them `CaseTyped.Naturals.Sorts` (S3.N); `CaseTyped.Targets`, the base's targets (for their
 `rfl` instances), `rootSite`, `leafSite`, `theorem2Formula`, `CompositeRelocations`,
 `CompositeExecution` and `Fixtures.idArrow`, and through it `CaseTyped.Execution` and
-`CaseTyped.Behaviours`. No proof or calibration module is imported.
+`CaseTyped.Behaviours`; `CaseTyped.GeneratedLift`, the base's definitions of the lifts and of the
+conservativity shapes, which the six old names here wrap. No proof or calibration module is
+imported.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -248,46 +255,43 @@ open SourceStellar
 /-! ## Item 1: conservativity on the overlap with the base -/
 
 /-- **A generated type as a type of an extended signature** (support; ledger G3.IC): `1`, sums and
-products, unchanged; `genSignature` has no base sort. -/
-def liftGenSort (S : SortSignature) : CaseSort genSignature.Base → CaseSort S.Base
-  | .one => .one
-  | .sum a b => .sum (liftGenSort S a) (liftGenSort S b)
-  | .prod a b => .prod (liftGenSort S a) (liftGenSort S b)
-  | .base b => nomatch (b : Empty)
+products, unchanged; `genSignature` has no base sort. The base's `CaseTyped.liftGenSort`
+(`CaseTyped.GeneratedLift`), under its old name, since the helpers' consolidation. -/
+def liftGenSort (S : SortSignature) : CaseSort genSignature.Base → CaseSort S.Base :=
+  CaseTyped.liftGenSort S
 
 /-- **A location of the generated types, read in an extended signature** (support; ledger G3.IC):
-the same sites, each case-typed one with its type lifted, and the R00 sites unchanged. -/
-def liftGenLocation (S : SortSignature) (L : Location genSignature) : Location S where
-  sites := L.sites
-  sortAt := fun ℓ => (L.sortAt ℓ).map (liftGenSort S)
+the same sites, each case-typed one with its type lifted, and the R00 sites unchanged. The base's
+`CaseTyped.liftGenLocation` (`CaseTyped.GeneratedLift`), under its old name. -/
+def liftGenLocation (S : SortSignature) (L : Location genSignature) : Location S :=
+  CaseTyped.liftGenLocation S L
 
 /-- **An assignment of generated types to atoms, read in an extended signature** (support; ledger
-G3.IC): each case-typed atom's type lifted, and the R00 atoms unchanged. -/
+G3.IC): each case-typed atom's type lifted, and the R00 atoms unchanged. The base's
+`CaseTyped.liftGenAtoms` (`CaseTyped.GeneratedLift`), under its old name. -/
 def liftGenAtoms (S : SortSignature) (κ : Nat → Option (CaseSort genSignature.Base)) :
     Nat → Option (CaseSort S.Base) :=
-  fun i => (κ i).map (liftGenSort S)
+  CaseTyped.liftGenAtoms S κ
 
 /-- **Pair verdicts are unchanged on the generated fragment** (support, the statement's shape;
 ledger G3.IC): at every location of the generated types and R00 sites, read in `S`, a member and a
-test pass in `S` exactly when they pass in R_c⁺. -/
+test pass in `S` exactly when they pass in R_c⁺. The base's `CaseTyped.ConservativeVerdicts`
+(`CaseTyped.GeneratedLift`), under its old name. -/
 def ConservativeVerdicts (S : SortSignature) : Prop :=
-  ∀ (L : Location genSignature) (M T : RawConstellation signature),
-    PSh (liftGenLocation S L) M T ↔ PSh L M T
+  CaseTyped.ConservativeVerdicts S
 
 /-- **`≃_c` is unchanged on the generated fragment** (support, the statement's shape; ledger G3.IC).
--/
+The base's `CaseTyped.ConservativeEquivC` (`CaseTyped.GeneratedLift`), under its old name. -/
 def ConservativeEquivC (S : SortSignature) : Prop :=
-  ∀ (L : Location genSignature) (f g : RawConstellation signature),
-    EquivC (liftGenLocation S L) f g ↔ EquivC L f g
+  CaseTyped.ConservativeEquivC S
 
 /-- **The members of `⊢ A^⊥, B` and the case-defined arrows are unchanged on the generated
 fragment** (support, the statement's shape; ledger G3.PM), at every assignment of generated types
 and R00 atoms. Composition is unchanged by definition: `CompositeExecution` does not mention the
-signature. -/
+signature. The base's `CaseTyped.ConservativeArrows` (`CaseTyped.GeneratedLift`), under its old
+name. -/
 def ConservativeArrows (S : SortSignature) : Prop :=
-  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (f : RawConstellation signature),
-    (arrowSequent (liftGenAtoms S κ) a b f ↔ arrowSequent κ a b f) ∧
-      (CaseArrow (liftGenAtoms S κ) a b f ↔ CaseArrow κ a b f)
+  CaseTyped.ConservativeArrows S
 
 /-- **Conservativity, the verdicts** (target, proved in `CaseTyped.Naturals.Conservativity`:
 `conservativeVerdicts_holds`; ledger G3.IC; IF report §1.11, ll. 423–426: "With

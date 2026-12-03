@@ -1,5 +1,5 @@
 import Experiments.CaseTyped.Naturals.Targets
-import Experiments.CaseTyped.Grounding
+import Experiments.CaseTyped.GeneratedLiftProofs
 
 /-!
 # R_c⁺ with N: conservativity on the overlap with the base
@@ -12,24 +12,33 @@ conservativity theorem on the overlap with the base"), in the review of #506's o
 (issuecomment-7339544419: "Prioritize conservativity, …").
 
 **What it proves.**
-- *The pole sees a location through two things only* (`LocationsAgree`): its case-typed sites and
-  its typed constellations. Two locations, over two sort signatures, that agree on both have the
-  same pair verdicts (`LocationsAgree.psh_iff`), the same tests and members (`testsOf_eq`,
-  `membersOf_eq`) and the same `≃_c` (`equivC_iff`). The case-typed sites alone fix the typed
-  duality, the splits, H3_c, the skeleton and the trace shadows (`dualC_eq_of_caseTyped`, …,
-  `shadowClassCount_iff_of_caseTyped`); the diagrams are carried across by reading their links in
-  the other duality (`relinkDiagram`), which keeps the graph, the stars and the edges.
-- *A generated location read in any signature agrees with itself*
-  (`locationsAgree_liftGenLocation`): its case-typed sites are the same, and a constellation is
-  typed there in `S` iff it is in the base. A sort context is carried both ways (`liftCtx`,
-  `unliftCtx`): a variable at a position of a lifted type has a lifted type (`inT_unliftCtx`), and
-  an R00 variable stays one.
-- *The sequents of generated atoms are the base's* (`interpC_liftGenAtoms`, `placedC_liftGenAtoms`,
-  `arrowSequent_liftGenAtoms`), and so are R_c-shapedness, determinacy and the case-defined arrows
-  (`rcShaped_liftGenAtoms_iff`, `rcAdmissible_liftGenAtoms_iff`, `caseArrow_liftGenAtoms_iff`).
-- *The three targets*, for every sort signature (`conservativeVerdicts_at`,
-  `conservativeEquivC_at`, `conservativeArrows_at`), so for N and for lists over 2
-  (`conservativeVerdicts_holds`, `conservativeEquivC_holds`, `conservativeArrows_holds`).
+- *The three targets*, for N and for lists over 2 (`conservativeVerdicts_holds`,
+  `conservativeEquivC_holds`, `conservativeArrows_holds`): adding N, or lists over 2, to the
+  signature changes no pair verdict, no `≃_c`, no member of `⊢ A^⊥, B` and no case-defined arrow at
+  a location or an assignment of the generated types and R00 sites. Each is the instance at the
+  two signatures of the statement over every sort signature (`conservativeVerdicts_at`,
+  `conservativeEquivC_at`, `conservativeArrows_at`).
+
+**The infrastructure over any signature, and its old names here.** Everything that this module
+proved over a sort signature is the base's since the helpers' consolidation (the review of #548,
+6173764333, item 6; the review of #542, 6171532939, item 7: "Move the generic lift, unlift and
+conservativity infrastructure out of Naturals to an owner for generated-sort extension"): the lifts
+are `CaseTyped.GeneratedLift`'s, and the rest, with the same text and the same names in the base
+namespace, `CaseTyped.GeneratedLiftProofs`'. This module keeps every old name at its type:
+- *as a thin wrapper*, `Naturals.X` being `CaseTyped.X` at its arguments: the definitions
+  `unliftGenSort`, `liftCtx`, `unliftCtx`, `relinkDiagram` and `shadowIsoRelink`, and every
+  theorem, from `unliftGenSort_liftGenSort` to `conservativeArrows_at`;
+- *with its own text*, the structure `LocationsAgree`: a structure cannot be another's wrapper
+  without changing its kind and losing its constructor and fields. Its eight lemmas, and
+  `locationsAgree_liftGenLocation`, are the base's through the structure's two fields, which are
+  the base structure's.
+
+A wrapper is the base's declaration by definition, but a proof that unfolds the old name by its
+equations now meets the base's name: one proof above, `generatedEmbeddingInjectiveValues`
+(`CaseTyped.Naturals.GeneratedEmbeddingImage`), unfolded `unliftGenSort` so in two places, and now
+rewrites with the wrapper's equation first. Keeping `unliftGenSort`'s own text instead would have
+cost a second proof of each of its two lemmas: the elaborator does not identify two recursive
+definitions at a variable argument, so they could not be the base's.
 
 **Source contract.** The P3 reports, read-only in the Gate 0 notes (reports/IF-final-report.md,
 reports/IK-final-report.md, reports/VIF-final-report.md, reports/VIK-final-report.md):
@@ -49,10 +58,11 @@ no new variable occurs at finite-type or R00 sites. In Lean the new codes may oc
 and in pads (`NoGenCtor` keeps only the generated constructors out; #506's reading choice, "Pads"),
 in both signatures alike: `R00Payload` reads no code. So the proof does not exclude them; it shows
 that both signatures type the same constellations, and that the pole reads nothing else of the
-signature. What happens where the new codes stand, at R00 positions, in pads and at generated-type
-positions, is pinned by `CaseTyped.Naturals.ConservativityCalibration` (the review of #506, its P2):
-an R00 payload's code is read by the verdict, a pad's is not, and a generated-type position rejects
-it, in both signatures.
+signature (`CaseTyped.GeneratedLiftProofs`). What happens where the new codes stand, at R00
+positions, in pads and at generated-type positions, is pinned by
+`CaseTyped.Naturals.ConservativityCalibration` (the review of #506, its P2): an R00 payload's code
+is read by the verdict, a pad's is not, and a generated-type position rejects it, in both
+signatures.
 
 **What is not claimed.** Anything at a location with a site of a sort outside the generated types:
 there the signatures differ, as they should. Nothing about executions or composition, which no
@@ -61,23 +71,27 @@ signature enters (`CompositeExecution` does not mention one). Conservativity ove
 signatures of R_c⁺.
 
 **Choices made here.**
-- *The unlift of a sort context keeps the lifted sorts and drops the others* (`unliftCtx`): a
-  variable of a sort with a base sort occurs at no position of a generated location, so dropping
-  its sort changes no typing.
-- *The diagrams are carried by relinking* (`LinkDiagram.relink`) rather than by casting along the
-  equality of the two dualities, so that the shadows' labels can be compared field by field.
+- *The old names stay, as wrappers*, as the switch-over kept the old names of the category at N
+  (the review of #542, 6171532939, item 3: "keeping old public names as thin instances/wrappers and
+  their exact types"). Removing them is an API decision gated on its own (the review of #548,
+  6173764333, item 3).
+- *The unlift of a sort context keeps the lifted sorts and drops the others* (`unliftCtx`), as the
+  base's does: a variable of a sort with a base sort occurs at no position of a generated location,
+  so dropping its sort changes no typing.
 
 **Choice.** No declaration here uses `Classical.choice`.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: the three targets, proved
 (`conservativeVerdicts_holds` and `conservativeEquivC_holds`, G3.IC; `conservativeArrows_holds`,
-G3.PM; given S0.* and S3.N), with their forms for every signature. Support, proved: the rest
-(`LocationsAgree` and its lemmas, the relinking of diagrams, the lifts of sorts, contexts and
-locations).
+G3.PM; given S0.* and S3.N), with their forms for every signature (`conservativeVerdicts_at`,
+`conservativeEquivC_at`, `conservativeArrows_at`, given S0.*), now the base's under their old
+names. Support, proved: the rest (`LocationsAgree` and its lemmas, the relinking of diagrams, the
+lifts of sorts, contexts and locations), each row unchanged; the base declarations of the same
+names have rows of their own.
 
-**Imports.** `CaseTyped.Naturals.Targets`, for the targets and the lifts (`liftGenSort`,
-`liftGenLocation`, `liftGenAtoms`), and through it the base's definitions; `CaseTyped.Grounding`,
-for `InTWith.exists_of_hasVar`.
+**Imports.** `CaseTyped.Naturals.Targets`, for the targets and the old names of the lifts
+(`liftGenSort`, `liftGenLocation`, `liftGenAtoms`); `CaseTyped.GeneratedLiftProofs`, for the base's
+declarations, and through it `CaseTyped.GeneratedLift`.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
@@ -91,161 +105,83 @@ section Lift
 variable {S : SortSignature}
 
 /-- **A sort of `S` read back as a generated type** (support; ledger G3.IC): `1`, sums and products
-of generated types; `none` as soon as a base sort occurs. The partial inverse of `liftGenSort`. -/
-def unliftGenSort (S : SortSignature) : CaseSort S.Base → Option (CaseSort genSignature.Base)
-  | .one => some .one
-  | .sum a b => (unliftGenSort S a).bind fun a' => (unliftGenSort S b).map fun b' => .sum a' b'
-  | .prod a b => (unliftGenSort S a).bind fun a' => (unliftGenSort S b).map fun b' => .prod a' b'
-  | .base _ => none
+of generated types; `none` as soon as a base sort occurs. The partial inverse of `liftGenSort`.
+The base's `CaseTyped.unliftGenSort`, under its old name. A proof that unfolds this name by its
+equations now reaches the base's definition, whose equations it unfolds in turn. -/
+def unliftGenSort (S : SortSignature) : CaseSort S.Base → Option (CaseSort genSignature.Base) :=
+  CaseTyped.unliftGenSort S
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.unliftGenSort_liftGenSort`, under its old
+name. -/
 theorem unliftGenSort_liftGenSort :
-    ∀ σ : CaseSort genSignature.Base, unliftGenSort S (liftGenSort S σ) = some σ
-  | .one => rfl
-  | .sum a b => by
-      show (unliftGenSort S (liftGenSort S a)).bind _ = _
-      rw [unliftGenSort_liftGenSort a, unliftGenSort_liftGenSort b]
-      rfl
-  | .prod a b => by
-      show (unliftGenSort S (liftGenSort S a)).bind _ = _
-      rw [unliftGenSort_liftGenSort a, unliftGenSort_liftGenSort b]
-      rfl
-  | .base b => nomatch (b : Empty)
+    ∀ σ : CaseSort genSignature.Base, unliftGenSort S (liftGenSort S σ) = some σ :=
+  CaseTyped.unliftGenSort_liftGenSort (S := S)
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.liftGenSort_of_unliftGenSort`, under its old
+name. -/
 theorem liftGenSort_of_unliftGenSort :
     ∀ {τ : CaseSort S.Base} {σ : CaseSort genSignature.Base},
-      unliftGenSort S τ = some σ → liftGenSort S σ = τ
-  | .one, _, h => by cases h; rfl
-  | .sum a b, _, h => by
-      cases ha : unliftGenSort S a with
-      | none => simp [unliftGenSort, ha] at h
-      | some a' =>
-          cases hb : unliftGenSort S b with
-          | none => simp [unliftGenSort, ha, hb] at h
-          | some b' =>
-              simp only [unliftGenSort, ha, hb, Option.bind_some, Option.map_some,
-                Option.some.injEq] at h
-              subst h
-              show CaseSort.sum (liftGenSort S a') (liftGenSort S b') = _
-              rw [liftGenSort_of_unliftGenSort ha, liftGenSort_of_unliftGenSort hb]
-  | .prod a b, _, h => by
-      cases ha : unliftGenSort S a with
-      | none => simp [unliftGenSort, ha] at h
-      | some a' =>
-          cases hb : unliftGenSort S b with
-          | none => simp [unliftGenSort, ha, hb] at h
-          | some b' =>
-              simp only [unliftGenSort, ha, hb, Option.bind_some, Option.map_some,
-                Option.some.injEq] at h
-              subst h
-              show CaseSort.prod (liftGenSort S a') (liftGenSort S b') = _
-              rw [liftGenSort_of_unliftGenSort ha, liftGenSort_of_unliftGenSort hb]
-  | .base _, _, h => by cases h
+      unliftGenSort S τ = some σ → liftGenSort S σ = τ :=
+  CaseTyped.liftGenSort_of_unliftGenSort (S := S)
 
 /-- **A term of a generated type stays one, read in `S`** (support; ledger G3.IC), for conditions on
-variables that correspond. -/
+variables that correspond. The base's `CaseTyped.inTWith_liftGenSort`, under its old name. -/
 theorem inTWith_liftGenSort {V : Nat → CaseSort S.Base → Prop}
     {V' : Nat → CaseSort genSignature.Base → Prop} (hV : ∀ x σ, V' x σ → V x (liftGenSort S σ))
     {σ : CaseSort genSignature.Base} {t : Term signature} (h : InTWith genSignature V' σ t) :
-    InTWith S V (liftGenSort S σ) t := by
-  induction h with
-  | var hv => exact .var (hV _ _ hv)
-  | unit => exact .unit
-  | inl _ ih => exact .inl ih
-  | inr _ ih => exact .inr ih
-  | pair _ _ ih₁ ih₂ => exact .pair ih₁ ih₂
-  | @base c => exact nomatch (c : Empty)
+    InTWith S V (liftGenSort S σ) t :=
+  CaseTyped.inTWith_liftGenSort hV h
 
 /-- **A term of `S` at a lifted generated type is a term of that type** (support; ledger G3.IC): no
-base constructor builds a lifted type. -/
+base constructor builds a lifted type. The base's `CaseTyped.inTWith_of_liftGenSort`, under its old
+name. -/
 theorem inTWith_of_liftGenSort {V : Nat → CaseSort S.Base → Prop}
     {V' : Nat → CaseSort genSignature.Base → Prop} (hV : ∀ x σ, V x (liftGenSort S σ) → V' x σ)
     {σ : CaseSort genSignature.Base} {t : Term signature}
-    (h : InTWith S V (liftGenSort S σ) t) : InTWith genSignature V' σ t := by
-  generalize hτ : liftGenSort S σ = τ at h
-  induction h generalizing σ with
-  | var hv =>
-      subst hτ
-      exact .var (hV _ _ hv)
-  | unit =>
-      cases σ with
-      | one => exact .unit
-      | sum _ _ => cases hτ
-      | prod _ _ => cases hτ
-      | base b => exact nomatch (b : Empty)
-  | inl _ ih =>
-      cases σ with
-      | sum a b =>
-          injection hτ with ha _
-          exact .inl (ih ha)
-      | one => cases hτ
-      | prod _ _ => cases hτ
-      | base b => exact nomatch (b : Empty)
-  | inr _ ih =>
-      cases σ with
-      | sum a b =>
-          injection hτ with _ hb
-          exact .inr (ih hb)
-      | one => cases hτ
-      | prod _ _ => cases hτ
-      | base b => exact nomatch (b : Empty)
-  | pair _ _ ih₁ ih₂ =>
-      cases σ with
-      | prod a b =>
-          injection hτ with ha hb
-          exact .pair (ih₁ ha) (ih₂ hb)
-      | one => cases hτ
-      | sum _ _ => cases hτ
-      | base b => exact nomatch (b : Empty)
-  | base _ _ =>
-      cases σ with
-      | one => cases hτ
-      | sum _ _ => cases hτ
-      | prod _ _ => cases hτ
-      | base b => exact nomatch (b : Empty)
+    (h : InTWith S V (liftGenSort S σ) t) : InTWith genSignature V' σ t :=
+  CaseTyped.inTWith_of_liftGenSort hV h
 
-/-- **The values of a lifted generated type are its values** (support; ledger G3.IC). -/
+/-- **The values of a lifted generated type are its values** (support; ledger G3.IC). The base's
+`CaseTyped.isValue_liftGenSort_iff`, under its old name. -/
 theorem isValue_liftGenSort_iff {σ : CaseSort genSignature.Base} {v : Term signature} :
     IsValue S (liftGenSort S σ) v ↔ IsValue genSignature σ v :=
-  ⟨inTWith_of_liftGenSort (V := fun _ _ => False) (V' := fun _ _ => False) fun _ _ h => h,
-    inTWith_liftGenSort (V := fun _ _ => False) (V' := fun _ _ => False) fun _ _ h => h⟩
+  CaseTyped.isValue_liftGenSort_iff
 
-/-- **A lifted generated type is inhabited** (support; ledger G3.IC). -/
+/-- **A lifted generated type is inhabited** (support; ledger G3.IC). The base's
+`CaseTyped.sortInhabited_liftGenSort`, under its old name. -/
 theorem sortInhabited_liftGenSort (σ : CaseSort genSignature.Base) :
     SortInhabited S (liftGenSort S σ) :=
-  let ⟨v, hv⟩ := sortInhabited_gen σ
-  ⟨v, isValue_liftGenSort_iff.mpr hv⟩
+  CaseTyped.sortInhabited_liftGenSort σ
 
-/-- **A sort context of the generated types, read in `S`** (support; ledger G3.IC). -/
+/-- **A sort context of the generated types, read in `S`** (support; ledger G3.IC). The base's
+`CaseTyped.liftCtx`, under its old name. -/
 def liftCtx (S : SortSignature) (Γ : SortCtx genSignature) : SortCtx S :=
-  fun x => (Γ x).map (liftGenSort S)
+  CaseTyped.liftCtx S Γ
 
 /-- **A sort context of `S`, cut down to the generated types** (support; ledger G3.IC): the
-variables of a lifted generated type keep it, and the others become R00 variables. -/
-def unliftCtx (Γ : SortCtx S) : SortCtx genSignature := fun x => (Γ x).bind (unliftGenSort S)
+variables of a lifted generated type keep it, and the others become R00 variables. The base's
+`CaseTyped.unliftCtx`, under its old name. -/
+def unliftCtx (Γ : SortCtx S) : SortCtx genSignature := CaseTyped.unliftCtx Γ
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.inT_liftCtx`, under its old name. -/
 theorem inT_liftCtx {Γ : SortCtx genSignature} {σ : CaseSort genSignature.Base}
     {t : Term signature} (h : InT genSignature Γ σ t) : InT S (liftCtx S Γ) (liftGenSort S σ) t :=
-  inTWith_liftGenSort (fun x s hx => ⟨show (Γ x).map _ = _ by rw [hx.1]; rfl,
-    sortInhabited_liftGenSort s⟩) h
+  CaseTyped.inT_liftCtx h
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.inT_unliftCtx`, under its old name. -/
 theorem inT_unliftCtx {Γ : SortCtx S} {σ : CaseSort genSignature.Base} {t : Term signature}
     (h : InT S Γ (liftGenSort S σ) t) : InT genSignature (unliftCtx Γ) σ t :=
-  inTWith_of_liftGenSort (fun x s hx => ⟨show (Γ x).bind _ = _ by
-    rw [hx.1, Option.bind_some, unliftGenSort_liftGenSort], sortInhabited_gen s⟩) h
+  CaseTyped.inT_unliftCtx h
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.r00Payload_liftCtx`, under its old name. -/
 theorem r00Payload_liftCtx {Γ : SortCtx genSignature} {t : Term signature}
     (h : R00Payload genSignature Γ t) : R00Payload S (liftCtx S Γ) t :=
-  ⟨h.1, fun x hx => show (Γ x).map _ = none by rw [h.2.1 x hx]; rfl, h.2.2⟩
+  CaseTyped.r00Payload_liftCtx h
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.r00Payload_unliftCtx`, under its old name. -/
 theorem r00Payload_unliftCtx {Γ : SortCtx S} {t : Term signature} (h : R00Payload S Γ t) :
     R00Payload genSignature (unliftCtx Γ) t :=
-  ⟨h.1, fun x hx => show (Γ x).bind _ = none by rw [h.2.1 x hx]; rfl, h.2.2⟩
+  CaseTyped.r00Payload_unliftCtx h
 
 end Lift
 
@@ -255,81 +191,52 @@ section Locations
 
 variable {S : SortSignature}
 
-/-- **The case-typed sites of a lifted location are its own** (support; ledger G3.IC). -/
+/-- **The case-typed sites of a lifted location are its own** (support; ledger G3.IC). The base's
+`CaseTyped.isCaseTyped_liftGenLocation`, under its old name. -/
 theorem isCaseTyped_liftGenLocation {L : Location genSignature} {ℓ : StableSite} :
-    (liftGenLocation S L).IsCaseTyped ℓ ↔ L.IsCaseTyped ℓ := by
-  constructor
-  · rintro ⟨τ, hℓ, hτ⟩
-    obtain ⟨σ, hσ, -⟩ := Option.map_eq_some_iff.mp hτ
-    exact ⟨σ, hℓ, hσ⟩
-  · rintro ⟨σ, hℓ, hσ⟩
-    exact ⟨liftGenSort S σ, hℓ, show (L.sortAt ℓ).map _ = _ by rw [hσ]; rfl⟩
+    (liftGenLocation S L).IsCaseTyped ℓ ↔ L.IsCaseTyped ℓ :=
+  CaseTyped.isCaseTyped_liftGenLocation
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.rayTyped_liftGenLocation`, under its old name. -/
 theorem rayTyped_liftGenLocation {L : Location genSignature} {Γ : SortCtx genSignature}
     {r : Term signature} (h : RayTyped genSignature L Γ r) :
-    RayTyped S (liftGenLocation S L) (liftCtx S Γ) r := by
-  rcases h with ⟨b, ℓ, t, rfl, hℓ, ⟨τ, hτ, ht⟩ | ⟨hτ, ht⟩⟩ | hpad
-  · exact .inl ⟨b, ℓ, t, rfl, hℓ, .inl ⟨liftGenSort S τ,
-      show (L.sortAt ℓ).map _ = _ by rw [hτ]; rfl, inT_liftCtx ht⟩⟩
-  · exact .inl ⟨b, ℓ, t, rfl, hℓ, .inr ⟨show (L.sortAt ℓ).map _ = _ by rw [hτ]; rfl,
-      r00Payload_liftCtx ht⟩⟩
-  · exact .inr (r00Payload_liftCtx hpad)
+    RayTyped S (liftGenLocation S L) (liftCtx S Γ) r :=
+  CaseTyped.rayTyped_liftGenLocation h
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.rayTyped_unliftCtx`, under its old name. -/
 theorem rayTyped_unliftCtx {L : Location genSignature} {Γ : SortCtx S} {r : Term signature}
-    (h : RayTyped S (liftGenLocation S L) Γ r) : RayTyped genSignature L (unliftCtx Γ) r := by
-  rcases h with ⟨b, ℓ, t, rfl, hℓ, ⟨τ, hτ, ht⟩ | ⟨hτ, ht⟩⟩ | hpad
-  · obtain ⟨σ, hσ, rfl⟩ := Option.map_eq_some_iff.mp hτ
-    exact .inl ⟨b, ℓ, t, rfl, hℓ, .inl ⟨σ, hσ, inT_unliftCtx ht⟩⟩
-  · exact .inl ⟨b, ℓ, t, rfl, hℓ, .inr ⟨Option.map_eq_none_iff.mp hτ, r00Payload_unliftCtx ht⟩⟩
-  · exact .inr (r00Payload_unliftCtx hpad)
+    (h : RayTyped S (liftGenLocation S L) Γ r) : RayTyped genSignature L (unliftCtx Γ) r :=
+  CaseTyped.rayTyped_unliftCtx h
 
 /-- **A sorted variable of a ray typed at a lifted location has a lifted type** (support; ledger
 G3.IC): at a case-typed site it sits at a position of a lifted generated type, and an R00 position
-holds no sorted variable. -/
+holds no sorted variable. The base's `CaseTyped.unliftCtx_of_rayTyped`, under its old name. -/
 theorem unliftCtx_of_rayTyped {L : Location genSignature} {Γ : SortCtx S} {r : Term signature}
     (h : RayTyped S (liftGenLocation S L) Γ r) {x : Nat} (hx : r.HasVar x) {τ : CaseSort S.Base}
-    (hτx : Γ x = some τ) : ∃ σ, unliftCtx Γ x = some σ := by
-  rcases h with ⟨b, ℓ, t, rfl, -, ⟨τ', hτ', ht⟩ | ⟨-, ht⟩⟩ | hpad
-  · obtain ⟨σ, -, rfl⟩ := Option.map_eq_some_iff.mp hτ'
-    obtain ⟨s, hs⟩ := InTWith.exists_of_hasVar (inT_unliftCtx ht) (let ⟨_, h⟩ := hx; h)
-    exact ⟨s, hs.1⟩
-  · rw [ht.2.1 x (let ⟨_, h⟩ := hx; h)] at hτx
-    cases hτx
-  · rw [hpad.2.1 x hx] at hτx
-    cases hτx
+    (hτx : Γ x = some τ) : ∃ σ, unliftCtx Γ x = some σ :=
+  CaseTyped.unliftCtx_of_rayTyped h hx hτx
 
 /-- **A constellation is typed at a lifted location iff it is at the location** (support; ledger
-G3.IC). -/
+G3.IC). The base's `CaseTyped.typed_liftGenLocation_iff`, under its old name. -/
 theorem typed_liftGenLocation_iff {L : Location genSignature} {Φ : RawConstellation signature} :
     Typed S (liftGenLocation S L) Φ ↔ Typed genSignature L Φ :=
-  ⟨fun h k s hs => let ⟨Γ, hΓ⟩ := h k s hs; ⟨unliftCtx Γ, fun i => rayTyped_unliftCtx (hΓ i)⟩,
-    fun h k s hs => let ⟨Γ, hΓ⟩ := h k s hs
-      ⟨liftCtx S Γ, fun i => rayTyped_liftGenLocation (hΓ i)⟩⟩
+  CaseTyped.typed_liftGenLocation_iff
 
-/-- **The union of lifted locations is the lifted union** (support; ledger G3.IC). -/
+/-- **The union of lifted locations is the lifted union** (support; ledger G3.IC). The base's
+`CaseTyped.liftGenLocation_union`, under its old name. -/
 theorem liftGenLocation_union (L₁ L₂ : Location genSignature) :
-    liftGenLocation S (L₁.union L₂) = (liftGenLocation S L₁).union (liftGenLocation S L₂) := by
-  show Location.mk _ _ = Location.mk _ _
-  congr 1
-  funext ℓ
-  show ((L₁.sortAt ℓ).or (L₂.sortAt ℓ)).map _ = ((L₁.sortAt ℓ).map _).or ((L₂.sortAt ℓ).map _)
-  cases L₁.sortAt ℓ <;> rfl
+    liftGenLocation S (L₁.union L₂) = (liftGenLocation S L₁).union (liftGenLocation S L₂) :=
+  CaseTyped.liftGenLocation_union L₁ L₂
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.liftGenLocation_single`, under its old name. -/
 theorem liftGenLocation_single (ℓ : StableSite) (τ : CaseSort genSignature.Base) :
-    liftGenLocation S (Location.single ℓ τ) = Location.single ℓ (liftGenSort S τ) := by
-  show Location.mk _ _ = Location.mk _ _
-  congr 1
-  funext ℓ'
-  show (if ℓ' = ℓ then some τ else none).map _ = if ℓ' = ℓ then some _ else none
-  split <;> rfl
+    liftGenLocation S (Location.single ℓ τ) = Location.single ℓ (liftGenSort S τ) :=
+  CaseTyped.liftGenLocation_single ℓ τ
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.liftGenLocation_empty`, under its old name. -/
 theorem liftGenLocation_empty : liftGenLocation S (Location.empty : Location genSignature) =
     Location.empty :=
-  rfl
+  CaseTyped.liftGenLocation_empty (S := S)
 
 end Locations
 
@@ -339,54 +246,29 @@ section Atoms
 
 variable {S : SortSignature} (κ : Nat → Option (CaseSort genSignature.Base))
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.literalLocation_liftGenAtoms`, under its old
+name. -/
 theorem literalLocation_liftGenAtoms (i : Nat) (ℓ : StableSite) :
-    literalLocation (liftGenAtoms S κ) i ℓ = liftGenLocation S (literalLocation κ i ℓ) := by
-  show Location.mk _ _ = Location.mk _ _
-  congr 1
-  funext ℓ'
-  show (if ℓ' = ℓ then (κ i).map _ else none) = (if ℓ' = ℓ then κ i else none).map _
-  split <;> rfl
+    literalLocation (liftGenAtoms S κ) i ℓ = liftGenLocation S (literalLocation κ i ℓ) :=
+  CaseTyped.literalLocation_liftGenAtoms κ i ℓ
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.formulaLocation_liftGenAtoms`, under its old
+name. -/
 theorem formulaLocation_liftGenAtoms : ∀ (C : Formula) (w : SequentVertex),
-    formulaLocation (liftGenAtoms S κ) C w = liftGenLocation S (formulaLocation κ C w)
-  | .atom i, w => by
-      show Location.mk _ _ = Location.mk _ _
-      congr 1
-      funext ℓ'
-      show (if ℓ' = .address w then (κ i).map _ else none) =
-        (if ℓ' = .address w then κ i else none).map _
-      split <;> rfl
-  | .negAtom i, w => by
-      show Location.mk _ _ = Location.mk _ _
-      congr 1
-      funext ℓ'
-      show (if ℓ' = .address w then (κ i).map _ else none) =
-        (if ℓ' = .address w then κ i else none).map _
-      split <;> rfl
-  | .tensor a b, w => by
-      show (formulaLocation _ a _).union (formulaLocation _ b _) = _
-      rw [formulaLocation_liftGenAtoms a, formulaLocation_liftGenAtoms b, ← liftGenLocation_union]
-      rfl
-  | .par a b, w => by
-      show (formulaLocation _ a _).union (formulaLocation _ b _) = _
-      rw [formulaLocation_liftGenAtoms a, formulaLocation_liftGenAtoms b, ← liftGenLocation_union]
-      rfl
+    formulaLocation (liftGenAtoms S κ) C w = liftGenLocation S (formulaLocation κ C w) :=
+  CaseTyped.formulaLocation_liftGenAtoms κ
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.placedLocation_liftGenAtoms`, under its old
+name. -/
 theorem placedLocation_liftGenAtoms : ∀ Θ : Placement,
-    placedLocation (liftGenAtoms S κ) Θ = liftGenLocation S (placedLocation κ Θ)
-  | [] => rfl
-  | (C, w) :: Θ => by
-      show (formulaLocation _ C w).union (placedLocation _ Θ) = _
-      rw [formulaLocation_liftGenAtoms, placedLocation_liftGenAtoms Θ, ← liftGenLocation_union]
-      rfl
+    placedLocation (liftGenAtoms S κ) Θ = liftGenLocation S (placedLocation κ Θ) :=
+  CaseTyped.placedLocation_liftGenAtoms κ
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.arrowLocation_liftGenAtoms`, under its old
+name. -/
 theorem arrowLocation_liftGenAtoms (a b : Nat) :
     arrowLocation (liftGenAtoms S κ) a b = liftGenLocation S (arrowLocation κ a b) :=
-  placedLocation_liftGenAtoms κ _
+  CaseTyped.arrowLocation_liftGenAtoms κ a b
 
 end Atoms
 
@@ -401,252 +283,179 @@ section Congruence
 variable {S₁ S₂ : SortSignature} {L₁ : Location S₁} {L₂ : Location S₂}
 
 /-- **Two locations, possibly over two sort signatures, that the pole does not tell apart**
-(support; ledger G3.IC): the same case-typed sites, and the same typed constellations. -/
+(support; ledger G3.IC): the same case-typed sites, and the same typed constellations. It keeps its
+own text: the base's `CaseTyped.LocationsAgree` has the same two fields, and each of the lemmas
+below reads this structure through them. -/
 structure LocationsAgree (L₁ : Location S₁) (L₂ : Location S₂) : Prop where
   /-- The same case-typed sites. -/
   caseTyped : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ
   /-- The same typed constellations. -/
   typed : ∀ Φ, Typed S₁ L₁ Φ ↔ Typed S₂ L₂ Φ
 
-/-- **The typed duality reads only the case-typed sites** (support; ledger G3.IC). -/
+/-- **The typed duality reads only the case-typed sites** (support; ledger G3.IC). The base's
+`CaseTyped.dualC_eq_of_caseTyped`, under its old name. -/
 theorem dualC_eq_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ) :
-    DualC L₁ = DualC L₂ := by
-  funext x y
-  apply propext
-  constructor
-  · rintro ⟨b, ℓ, t, u, hx, hy, ht, hu, hc⟩
-    exact ⟨b, ℓ, t, u, hx, hy, ht, hu, hc.imp_left (hct ℓ).mp⟩
-  · rintro ⟨b, ℓ, t, u, hx, hy, ht, hu, hc⟩
-    exact ⟨b, ℓ, t, u, hx, hy, ht, hu, hc.imp_left (hct ℓ).mpr⟩
+    DualC L₁ = DualC L₂ :=
+  CaseTyped.dualC_eq_of_caseTyped hct
 
-/-- **The alternatives read only the case-typed sites** (support; ledger G3.IC). -/
+/-- **The alternatives read only the case-typed sites** (support; ledger G3.IC). The base's
+`CaseTyped.isAlternative_eq_of_caseTyped`, under its old name. -/
 theorem isAlternative_eq_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ) :
-    IsAlternative L₁ = IsAlternative L₂ := by
-  funext Φ k d
-  apply propext
-  unfold IsAlternative
-  rw [hct d]
+    IsAlternative L₁ = IsAlternative L₂ :=
+  CaseTyped.isAlternative_eq_of_caseTyped hct
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.splitsWellShaped_iff_of_caseTyped`, under its
+old name. -/
 theorem splitsWellShaped_iff_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ)
-    {Φ : RawConstellation signature} : SplitsWellShaped L₁ Φ ↔ SplitsWellShaped L₂ Φ := by
-  have e := isAlternative_eq_of_caseTyped hct
-  constructor
-  · intro h
-    exact ⟨by rw [← e]; exact h.oneGuard, by rw [← e]; exact h.disjoint,
-      by rw [← e]; exact h.oneSplit, by rw [← e]; exact h.even⟩
-  · intro h
-    exact ⟨by rw [e]; exact h.oneGuard, by rw [e]; exact h.disjoint,
-      by rw [e]; exact h.oneSplit, by rw [e]; exact h.even⟩
+    {Φ : RawConstellation signature} : SplitsWellShaped L₁ Φ ↔ SplitsWellShaped L₂ Φ :=
+  CaseTyped.splitsWellShaped_iff_of_caseTyped hct
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.altIn_eq_of_caseTyped`, under its old name. -/
 theorem altIn_eq_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ) :
-    AltIn L₁ = AltIn L₂ := by
-  funext M T k d
-  unfold AltIn
-  rw [isAlternative_eq_of_caseTyped hct]
+    AltIn L₁ = AltIn L₂ :=
+  CaseTyped.altIn_eq_of_caseTyped hct
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.skelOf_eq_of_caseTyped`, under its old name. -/
 theorem skelOf_eq_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ) :
-    SkelOf L₁ = SkelOf L₂ := by
-  funext M T k p K
-  unfold SkelOf
-  rw [altIn_eq_of_caseTyped hct]
+    SkelOf L₁ = SkelOf L₂ :=
+  CaseTyped.skelOf_eq_of_caseTyped hct
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.partnerC_eq_of_caseTyped`, under its old name. -/
 theorem partnerC_eq_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ) :
-    PartnerC L₁ = PartnerC L₂ := by
-  funext X k p j q
-  unfold PartnerC
-  rw [dualC_eq_of_caseTyped hct]
+    PartnerC L₁ = PartnerC L₂ :=
+  CaseTyped.partnerC_eq_of_caseTyped hct
 
-/-- **H3_c reads only the case-typed sites** (support; ledger G3.IC). -/
+/-- **H3_c reads only the case-typed sites** (support; ledger G3.IC). The base's
+`CaseTyped.h3c_iff_of_caseTyped`, under its old name. -/
 theorem h3c_iff_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ)
-    {M T : RawConstellation signature} : H3c L₁ M T ↔ H3c L₂ M T := by
-  have hs := fun {Φ} => splitsWellShaped_iff_of_caseTyped (Φ := Φ) hct
-  have e₁ := skelOf_eq_of_caseTyped hct
-  have e₂ := partnerC_eq_of_caseTyped hct
-  constructor
-  · intro h
-    exact ⟨hs.mp h.splitsMember, hs.mp h.splitsTest, by rw [← e₁, ← e₂]; exact h.skeleton,
-      by rw [← e₂]; exact h.oneRayPerStar⟩
-  · intro h
-    exact ⟨hs.mpr h.splitsMember, hs.mpr h.splitsTest, by rw [e₁, e₂]; exact h.skeleton,
-      by rw [e₂]; exact h.oneRayPerStar⟩
+    {M T : RawConstellation signature} : H3c L₁ M T ↔ H3c L₂ M T :=
+  CaseTyped.h3c_iff_of_caseTyped hct
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.isBranch_iff_of_caseTyped`, under its old
+name. -/
 theorem isBranch_iff_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ)
-    {Φ B : RawConstellation signature} : IsBranch L₁ Φ B ↔ IsBranch L₂ Φ B := by
-  unfold IsBranch
-  rw [isAlternative_eq_of_caseTyped hct]
+    {Φ B : RawConstellation signature} : IsBranch L₁ Φ B ↔ IsBranch L₂ Φ B :=
+  CaseTyped.isBranch_iff_of_caseTyped hct
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.noInternalLinks_iff_of_caseTyped`, under its old
+name. -/
 theorem noInternalLinks_iff_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ)
-    {T : RawConstellation signature} : NoInternalLinks L₁ T ↔ NoInternalLinks L₂ T := by
-  unfold NoInternalLinks
-  rw [dualC_eq_of_caseTyped hct]
+    {T : RawConstellation signature} : NoInternalLinks L₁ T ↔ NoInternalLinks L₂ T :=
+  CaseTyped.noInternalLinks_iff_of_caseTyped hct
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.vertexLabelOf_eq_of_caseTyped`, under its old
+name. -/
 theorem vertexLabelOf_eq_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ) :
-    VertexLabelOf L₁ = VertexLabelOf L₂ := by
-  funext M T k lab
-  unfold VertexLabelOf
-  rw [altIn_eq_of_caseTyped hct]
+    VertexLabelOf L₁ = VertexLabelOf L₂ :=
+  CaseTyped.vertexLabelOf_eq_of_caseTyped hct
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.endLabelOf_eq_of_caseTyped`, under its old
+name. -/
 theorem endLabelOf_eq_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ) :
-    EndLabelOf L₁ = EndLabelOf L₂ := by
-  funext M T k p lab
-  unfold EndLabelOf
-  rw [altIn_eq_of_caseTyped hct]
+    EndLabelOf L₁ = EndLabelOf L₂ :=
+  CaseTyped.endLabelOf_eq_of_caseTyped hct
 
 /-! ### Diagrams, read over another link relation -/
 
 /-- **A diagram over `R`, read over `R'`** (support; ledger G3.IC), along `R ⊆ R'`: the same graph,
-the same stars and the same edges, each edge's link read in `R'`. -/
+the same stars and the same edges, each edge's link read in `R'`. The base's
+`CaseTyped.relinkDiagram`, under its old name. -/
 def relinkDiagram {X : RawConstellation signature} {R R' : LinkRelation}
-    (h : ∀ x y, R x y → R' x y) (δ : LinkDiagram X R) : LinkDiagram X R' where
-  graph := δ.graph
-  map :=
-    { vertex := δ.map.vertex
-      vertexDefined := δ.map.vertexDefined
-      edge := fun e =>
-        { source := (δ.map.edge e).source
-          target := (δ.map.edge e).target
-          left := (δ.map.edge e).left
-          right := (δ.map.edge e).right
-          link := h _ _ (δ.map.edge e).link }
-      preservesSource := δ.map.preservesSource
-      preservesTarget := δ.map.preservesTarget }
-  connected := δ.connected
-  rayInjective e f b c hbc := δ.rayInjective e f b c (by cases b <;> cases c <;> exact hbc)
+    (h : ∀ x y, R x y → R' x y) (δ : LinkDiagram X R) : LinkDiagram X R' :=
+  CaseTyped.relinkDiagram h δ
 
 section Relink
 
 variable {X : RawConstellation signature} {R R' : LinkRelation}
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.relinkDiagram_endPort`, under its old name. -/
 theorem relinkDiagram_endPort (h : ∀ x y, R x y → R' x y) (δ : LinkDiagram X R)
     (e : Fin δ.graph.edgeCount) (b : Bool) :
-    (relinkDiagram h δ).map.endPort e b = δ.map.endPort e b := by
-  cases b <;> rfl
+    (relinkDiagram h δ).map.endPort e b = δ.map.endPort e b :=
+  CaseTyped.relinkDiagram_endPort h δ e b
 
-/-- **Relinking back gives the diagram** (support; ledger G3.IC): links are proofs. -/
+/-- **Relinking back gives the diagram** (support; ledger G3.IC): links are proofs. The base's
+`CaseTyped.relinkDiagram_relinkDiagram`, under its old name. -/
 theorem relinkDiagram_relinkDiagram (h : ∀ x y, R x y → R' x y) (h' : ∀ x y, R' x y → R x y)
     (δ : LinkDiagram X R) : relinkDiagram h' (relinkDiagram h δ) = δ :=
-  rfl
+  CaseTyped.relinkDiagram_relinkDiagram h h' δ
 
 /-- **Relinking keeps correctness and saturation**, for the same links both ways (support; ledger
-G3.IC). -/
+G3.IC). The base's `CaseTyped.relinkDiagram_correctSaturated`, under its old name. -/
 theorem relinkDiagram_correctSaturated (h : ∀ x y, R x y → R' x y)
     (h' : ∀ x y, R' x y → R x y) (δ : LinkDiagram X R) :
-    (relinkDiagram h δ).CorrectSaturated ↔ δ.CorrectSaturated := by
-  refine and_congr Iff.rfl ⟨fun hs p hp => ?_, fun hs p hp => ?_⟩
-  · obtain ⟨out, d, h₁, h₂⟩ := hp
-    obtain ⟨e, b, he⟩ := hs p ⟨out, ⟨d.source, d.target, d.left, d.right, h _ _ d.link⟩, h₁, h₂⟩
-    exact ⟨e, b, (relinkDiagram_endPort h δ e b).symm.trans he⟩
-  · obtain ⟨out, d, h₁, h₂⟩ := hp
-    obtain ⟨e, b, he⟩ := hs p ⟨out, ⟨d.source, d.target, d.left, d.right, h' _ _ d.link⟩, h₁, h₂⟩
-    exact ⟨e, b, (relinkDiagram_endPort h δ e b).trans he⟩
+    (relinkDiagram h δ).CorrectSaturated ↔ δ.CorrectSaturated :=
+  CaseTyped.relinkDiagram_correctSaturated h h' δ
 
 end Relink
 
 /-- **A shadow isomorphism, at a location with the same case-typed sites** (support; ledger
-G3.IC): the same bijections, between the relinked diagrams. -/
+G3.IC): the same bijections, between the relinked diagrams. The base's
+`CaseTyped.shadowIsoRelink`, under its old name. -/
 def shadowIsoRelink (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ)
     (hD : ∀ x y, DualC L₁ x y → DualC L₂ x y) {M T : RawConstellation signature}
     {δ ε : PairDiagram L₁ M T} (i : ShadowIso L₁ M T δ ε) :
-    ShadowIso L₂ M T (relinkDiagram hD δ) (relinkDiagram hD ε) where
-  vertex := i.vertex
-  edge := i.edge
-  vertexLabel v lab := by
-    rw [← vertexLabelOf_eq_of_caseTyped hct]
-    exact i.vertexLabel v lab
-  edgeEnds e := by
-    have hE : ∀ k p lab, EndLabelOf L₂ M T k p lab ↔ EndLabelOf L₁ M T k p lab :=
-      fun k p lab => by rw [endLabelOf_eq_of_caseTyped hct]
-    obtain ⟨c, hc⟩ := i.edgeEnds e
-    exact ⟨c, fun b => ⟨(hc b).1, fun lab =>
-      (hE _ _ lab).trans (((hc b).2 lab).trans (hE _ _ lab).symm)⟩⟩
+    ShadowIso L₂ M T (relinkDiagram hD δ) (relinkDiagram hD ε) :=
+  CaseTyped.shadowIsoRelink hct hD i
 
 /-- **The shadow classes read only the case-typed sites** (support; ledger G3.IC): relinking the
 diagrams in the other location's duality carries the correct saturated diagrams and their trace
-shadows both ways. -/
+shadows both ways. The base's `CaseTyped.shadowClassCount_iff_of_caseTyped`, under its old name. -/
 theorem shadowClassCount_iff_of_caseTyped (hct : ∀ ℓ, L₁.IsCaseTyped ℓ ↔ L₂.IsCaseTyped ℓ)
     {M T : RawConstellation signature} {n : Nat} :
-    ShadowClassCount L₁ M T n ↔ ShadowClassCount L₂ M T n := by
-  have hD := dualC_eq_of_caseTyped hct
-  have h₁₂ : ∀ x y, DualC L₁ x y → DualC L₂ x y := fun x y h => hD ▸ h
-  have h₂₁ : ∀ x y, DualC L₂ x y → DualC L₁ x y := fun x y h => hD ▸ h
-  have hct' : ∀ ℓ, L₂.IsCaseTyped ℓ ↔ L₁.IsCaseTyped ℓ := fun ℓ => (hct ℓ).symm
-  constructor
-  · exact ClassCount.transfer (relinkDiagram h₁₂) (relinkDiagram h₂₁)
-      (fun δ hδ => (relinkDiagram_correctSaturated h₁₂ h₂₁ δ).mpr hδ)
-      (fun δ hδ => (relinkDiagram_correctSaturated h₂₁ h₁₂ δ).mpr hδ)
-      (fun _ _ ⟨i⟩ => ⟨shadowIsoRelink hct' h₂₁ i⟩) (fun _ _ ⟨i⟩ => ⟨shadowIsoRelink hct h₁₂ i⟩)
-  · exact ClassCount.transfer (relinkDiagram h₂₁) (relinkDiagram h₁₂)
-      (fun δ hδ => (relinkDiagram_correctSaturated h₂₁ h₁₂ δ).mpr hδ)
-      (fun δ hδ => (relinkDiagram_correctSaturated h₁₂ h₂₁ δ).mpr hδ)
-      (fun _ _ ⟨i⟩ => ⟨shadowIsoRelink hct h₁₂ i⟩) (fun _ _ ⟨i⟩ => ⟨shadowIsoRelink hct' h₂₁ i⟩)
+    ShadowClassCount L₁ M T n ↔ ShadowClassCount L₂ M T n :=
+  CaseTyped.shadowClassCount_iff_of_caseTyped hct
 
 namespace LocationsAgree
 
 variable (h : LocationsAgree L₁ L₂)
 include h
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.LocationsAgree.universeOne_iff`, at the base
+structure with this one's fields. -/
 theorem universeOne_iff {Φ : RawConstellation signature} :
     UniverseOne L₁ Φ ↔ UniverseOne L₂ Φ :=
-  and_congr (h.typed Φ) Iff.rfl
+  (⟨h.caseTyped, h.typed⟩ : CaseTyped.LocationsAgree L₁ L₂).universeOne_iff
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.LocationsAgree.pairUniverseCore_iff`, at the base
+structure with this one's fields. -/
 theorem pairUniverseCore_iff {M T : RawConstellation signature} :
     PairUniverseCore L₁ M T ↔ PairUniverseCore L₂ M T :=
-  ⟨fun hU => ⟨h.universeOne_iff.mp hU.member, h.universeOne_iff.mp hU.test,
-      (h3c_iff_of_caseTyped h.caseTyped).mp hU.h3c⟩,
-    fun hU => ⟨h.universeOne_iff.mpr hU.member, h.universeOne_iff.mpr hU.test,
-      (h3c_iff_of_caseTyped h.caseTyped).mpr hU.h3c⟩⟩
+  (⟨h.caseTyped, h.typed⟩ : CaseTyped.LocationsAgree L₁ L₂).pairUniverseCore_iff
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.LocationsAgree.pairUniverse_iff`, at the base
+structure with this one's fields. -/
 theorem pairUniverse_iff {M T : RawConstellation signature} :
     PairUniverse L₁ M T ↔ PairUniverse L₂ M T :=
-  ⟨fun hU => ⟨h.pairUniverseCore_iff.mp hU.core,
-      let ⟨n, hn⟩ := hU.finite; ⟨n, (shadowClassCount_iff_of_caseTyped h.caseTyped).mp hn⟩⟩,
-    fun hU => ⟨h.pairUniverseCore_iff.mpr hU.core,
-      let ⟨n, hn⟩ := hU.finite; ⟨n, (shadowClassCount_iff_of_caseTyped h.caseTyped).mpr hn⟩⟩⟩
+  (⟨h.caseTyped, h.typed⟩ : CaseTyped.LocationsAgree L₁ L₂).pairUniverse_iff
 
-/-- **Locations that agree have the same pair verdicts** (support; ledger G3.IC). -/
+/-- **Locations that agree have the same pair verdicts** (support; ledger G3.IC). The base's
+`CaseTyped.LocationsAgree.psh_iff`, at the base structure with this one's fields. -/
 theorem psh_iff {M T : RawConstellation signature} : PSh L₁ M T ↔ PSh L₂ M T :=
-  and_congr h.pairUniverse_iff (shadowClassCount_iff_of_caseTyped h.caseTyped)
+  (⟨h.caseTyped, h.typed⟩ : CaseTyped.LocationsAgree L₁ L₂).psh_iff
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.LocationsAgree.testUniverse_iff`, at the base
+structure with this one's fields. -/
 theorem testUniverse_iff {T : RawConstellation signature} :
     TestUniverse L₁ T ↔ TestUniverse L₂ T :=
-  and_congr h.universeOne_iff (noInternalLinks_iff_of_caseTyped h.caseTyped)
+  (⟨h.caseTyped, h.typed⟩ : CaseTyped.LocationsAgree L₁ L₂).testUniverse_iff
 
 /-- **Locations that agree have the same `≃_c`** (support; ledger G3.IC): the same tests, with the
-same verdicts. -/
-theorem equivC_iff {f g : RawConstellation signature} : EquivC L₁ f g ↔ EquivC L₂ f g := by
-  constructor
-  · intro hfg T hT
-    rw [← h.psh_iff, ← h.psh_iff]
-    exact hfg T (h.testUniverse_iff.mpr hT)
-  · intro hfg T hT
-    rw [h.psh_iff, h.psh_iff]
-    exact hfg T (h.testUniverse_iff.mp hT)
+same verdicts. The base's `CaseTyped.LocationsAgree.equivC_iff`, at the base structure with this
+one's fields. -/
+theorem equivC_iff {f g : RawConstellation signature} : EquivC L₁ f g ↔ EquivC L₂ f g :=
+  (⟨h.caseTyped, h.typed⟩ : CaseTyped.LocationsAgree L₁ L₂).equivC_iff
 
 /-- **Locations that agree have the same tests of every set of members** (support; ledger G3.IC).
--/
-theorem testsOf_eq : testsOf L₁ = testsOf L₂ := by
-  funext A Φ
-  apply propext
-  exact and_congr h.testUniverse_iff (forall_congr' fun _ => imp_congr_right fun _ => h.psh_iff)
+The base's `CaseTyped.LocationsAgree.testsOf_eq`, at the base structure with this one's fields. -/
+theorem testsOf_eq : testsOf L₁ = testsOf L₂ :=
+  (⟨h.caseTyped, h.typed⟩ : CaseTyped.LocationsAgree L₁ L₂).testsOf_eq
 
-/-- **Locations that agree have the same members of every set of tests** (support; ledger G3.IC). -/
-theorem membersOf_eq : membersOf L₁ = membersOf L₂ := by
-  funext B Φ
-  apply propext
-  exact and_congr h.universeOne_iff (forall_congr' fun _ => imp_congr_right fun _ => h.psh_iff)
+/-- **Locations that agree have the same members of every set of tests** (support; ledger G3.IC).
+The base's `CaseTyped.LocationsAgree.membersOf_eq`, at the base structure with this one's
+fields. -/
+theorem membersOf_eq : membersOf L₁ = membersOf L₂ :=
+  (⟨h.caseTyped, h.typed⟩ : CaseTyped.LocationsAgree L₁ L₂).membersOf_eq
 
 end LocationsAgree
 
@@ -659,203 +468,123 @@ section Generated
 variable {S : SortSignature}
 
 /-- **A generated location, read in any signature, agrees with itself** (support; ledger G3.IC): the
-same case-typed sites, and the same typed constellations. -/
+same case-typed sites, and the same typed constellations. The two fields of the base's
+`CaseTyped.locationsAgree_liftGenLocation`. -/
 theorem locationsAgree_liftGenLocation (L : Location genSignature) :
     LocationsAgree (liftGenLocation S L) L :=
-  ⟨fun _ => isCaseTyped_liftGenLocation, fun _ => typed_liftGenLocation_iff⟩
+  ⟨(CaseTyped.locationsAgree_liftGenLocation L).caseTyped,
+    (CaseTyped.locationsAgree_liftGenLocation L).typed⟩
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.psh_liftGenLocation_iff`, under its old name. -/
 theorem psh_liftGenLocation_iff {L : Location genSignature} {M T : RawConstellation signature} :
     PSh (liftGenLocation S L) M T ↔ PSh L M T :=
-  (locationsAgree_liftGenLocation L).psh_iff
+  CaseTyped.psh_liftGenLocation_iff
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.equivC_liftGenLocation_iff`, under its old
+name. -/
 theorem equivC_liftGenLocation_iff {L : Location genSignature} {f g : RawConstellation signature} :
     EquivC (liftGenLocation S L) f g ↔ EquivC L f g :=
-  (locationsAgree_liftGenLocation L).equivC_iff
+  CaseTyped.equivC_liftGenLocation_iff
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.testsOf_liftGenLocation`, under its old name. -/
 theorem testsOf_liftGenLocation (L : Location genSignature) :
     testsOf (liftGenLocation S L) = testsOf L :=
-  (locationsAgree_liftGenLocation L).testsOf_eq
+  CaseTyped.testsOf_liftGenLocation L
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.membersOf_liftGenLocation`, under its old
+name. -/
 theorem membersOf_liftGenLocation (L : Location genSignature) :
     membersOf (liftGenLocation S L) = membersOf L :=
-  (locationsAgree_liftGenLocation L).membersOf_eq
+  CaseTyped.membersOf_liftGenLocation L
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.basisPoints_liftGenSort`, under its old name. -/
 theorem basisPoints_liftGenSort (τ : CaseSort genSignature.Base) (ℓ : StableSite) :
-    basisPoints S (liftGenSort S τ) ℓ = basisPoints genSignature τ ℓ := by
-  funext Φ
-  apply propext
-  exact exists_congr fun _ => and_congr isValue_liftGenSort_iff Iff.rfl
+    basisPoints S (liftGenSort S τ) ℓ = basisPoints genSignature τ ℓ :=
+  CaseTyped.basisPoints_liftGenSort τ ℓ
 
-/-- **The type of a lifted generated type is its type** (support; ledger G3.IC). -/
+/-- **The type of a lifted generated type is its type** (support; ledger G3.IC). The base's
+`CaseTyped.caseType_liftGenSort`, under its old name. -/
 theorem caseType_liftGenSort (τ : CaseSort genSignature.Base) (ℓ : StableSite) :
-    caseType (liftGenSort S τ) ℓ = caseType τ ℓ := by
-  show membersOf (Location.single ℓ (liftGenSort S τ))
-      (testsOf (Location.single ℓ (liftGenSort S τ)) (basisPoints S (liftGenSort S τ) ℓ)) =
-    membersOf (Location.single ℓ τ) (testsOf (Location.single ℓ τ) (basisPoints genSignature τ ℓ))
-  rw [← liftGenLocation_single, membersOf_liftGenLocation, testsOf_liftGenLocation,
-    basisPoints_liftGenSort]
+    caseType (liftGenSort S τ) ℓ = caseType τ ℓ :=
+  CaseTyped.caseType_liftGenSort τ ℓ
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.tensorC_liftGenLocation`, under its old name. -/
 theorem tensorC_liftGenLocation (L₁ L₂ : Location genSignature) (A B : PreBehaviour signature) :
-    tensorC (liftGenLocation S L₁) (liftGenLocation S L₂) A B = tensorC L₁ L₂ A B := by
-  unfold tensorC
-  rw [← liftGenLocation_union, membersOf_liftGenLocation, testsOf_liftGenLocation]
+    tensorC (liftGenLocation S L₁) (liftGenLocation S L₂) A B = tensorC L₁ L₂ A B :=
+  CaseTyped.tensorC_liftGenLocation L₁ L₂ A B
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.parC_liftGenLocation`, under its old name. -/
 theorem parC_liftGenLocation (L₁ L₂ : Location genSignature) (A B : PreBehaviour signature) :
-    parC (liftGenLocation S L₁) (liftGenLocation S L₂) A B = parC L₁ L₂ A B := by
-  unfold parC
-  rw [← liftGenLocation_union, membersOf_liftGenLocation, testsOf_liftGenLocation,
-    testsOf_liftGenLocation, testsOf_liftGenLocation]
+    parC (liftGenLocation S L₁) (liftGenLocation S L₂) A B = parC L₁ L₂ A B :=
+  CaseTyped.parC_liftGenLocation L₁ L₂ A B
 
 variable (κ : Nat → Option (CaseSort genSignature.Base))
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.posLiteral_liftGenAtoms`, under its old name. -/
 theorem posLiteral_liftGenAtoms (i : Nat) (ℓ : StableSite) :
-    posLiteral (liftGenAtoms S κ) i ℓ = posLiteral κ i ℓ := by
-  unfold posLiteral
-  rw [literalLocation_liftGenAtoms]
-  cases h : κ i with
-  | none =>
-      have h' : liftGenAtoms S κ i = none := by
-        show (κ i).map _ = none
-        rw [h]
-        rfl
-      rw [h']
-      dsimp only
-      rw [membersOf_liftGenLocation, testsOf_liftGenLocation]
-  | some τ =>
-      have h' : liftGenAtoms S κ i = some (liftGenSort S τ) := by
-        show (κ i).map _ = _
-        rw [h]
-        rfl
-      rw [h']
-      dsimp only
-      rw [membersOf_liftGenLocation, caseType_liftGenSort]
+    posLiteral (liftGenAtoms S κ) i ℓ = posLiteral κ i ℓ :=
+  CaseTyped.posLiteral_liftGenAtoms κ i ℓ
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.negLiteral_liftGenAtoms`, under its old name. -/
 theorem negLiteral_liftGenAtoms (i : Nat) (ℓ : StableSite) :
-    negLiteral (liftGenAtoms S κ) i ℓ = negLiteral κ i ℓ := by
-  unfold negLiteral
-  cases h : κ i with
-  | none =>
-      have h' : liftGenAtoms S κ i = none := by
-        show (κ i).map _ = none
-        rw [h]
-        rfl
-      rw [h']
-      dsimp only
-      rw [literalLocation_liftGenAtoms, membersOf_liftGenLocation, posLiteral_liftGenAtoms]
-  | some τ =>
-      have h' : liftGenAtoms S κ i = some (liftGenSort S τ) := by
-        show (κ i).map _ = _
-        rw [h]
-        rfl
-      rw [h']
-      dsimp only
-      rw [caseType_liftGenSort]
+    negLiteral (liftGenAtoms S κ) i ℓ = negLiteral κ i ℓ :=
+  CaseTyped.negLiteral_liftGenAtoms κ i ℓ
 
 /-- **The interpretation of a formula over generated atoms is the base's** (support; ledger
-G3.IC). -/
+G3.IC). The base's `CaseTyped.interpC_liftGenAtoms`, under its old name. -/
 theorem interpC_liftGenAtoms : ∀ (C : Formula) (w : SequentVertex),
-    interpC (liftGenAtoms S κ) C w = interpC κ C w
-  | .atom i, _ => posLiteral_liftGenAtoms κ i _
-  | .negAtom i, _ => negLiteral_liftGenAtoms κ i _
-  | .tensor a b, w => by
-      rw [interpC, interpC, formulaLocation_liftGenAtoms, formulaLocation_liftGenAtoms,
-        interpC_liftGenAtoms a, interpC_liftGenAtoms b, tensorC_liftGenLocation]
-  | .par a b, w => by
-      rw [interpC, interpC, formulaLocation_liftGenAtoms, formulaLocation_liftGenAtoms,
-        interpC_liftGenAtoms a, interpC_liftGenAtoms b, parC_liftGenLocation]
+    interpC (liftGenAtoms S κ) C w = interpC κ C w :=
+  CaseTyped.interpC_liftGenAtoms κ
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.testsC_liftGenAtoms`, under its old name. -/
 theorem testsC_liftGenAtoms (C : Formula) (w : SequentVertex) :
-    testsC (liftGenAtoms S κ) C w = testsC κ C w := by
-  unfold testsC
-  rw [formulaLocation_liftGenAtoms, interpC_liftGenAtoms, testsOf_liftGenLocation]
+    testsC (liftGenAtoms S κ) C w = testsC κ C w :=
+  CaseTyped.testsC_liftGenAtoms κ C w
 
-/-- (support; ledger G3.IC) -/
+/-- (support; ledger G3.IC) The base's `CaseTyped.placedTestsC_liftGenAtoms`, under its old
+name. -/
 theorem placedTestsC_liftGenAtoms : ∀ Θ : Placement,
-    placedTestsC (liftGenAtoms S κ) Θ = placedTestsC κ Θ
-  | [] => rfl
-  | (C, w) :: Θ => by
-      rw [placedTestsC, placedTestsC, testsC_liftGenAtoms, placedTestsC_liftGenAtoms Θ]
+    placedTestsC (liftGenAtoms S κ) Θ = placedTestsC κ Θ :=
+  CaseTyped.placedTestsC_liftGenAtoms κ
 
-/-- **The members of a placement of generated atoms are the base's** (support; ledger G3.IC). -/
-theorem placedC_liftGenAtoms (Θ : Placement) : placedC (liftGenAtoms S κ) Θ = placedC κ Θ := by
-  unfold placedC
-  rw [placedLocation_liftGenAtoms, placedTestsC_liftGenAtoms, membersOf_liftGenLocation]
+/-- **The members of a placement of generated atoms are the base's** (support; ledger G3.IC). The
+base's `CaseTyped.placedC_liftGenAtoms`, under its old name. -/
+theorem placedC_liftGenAtoms (Θ : Placement) : placedC (liftGenAtoms S κ) Θ = placedC κ Θ :=
+  CaseTyped.placedC_liftGenAtoms κ Θ
 
-/-- **The members of `⊢ A^⊥, B` between generated types are the base's** (support; ledger G3.PM). -/
+/-- **The members of `⊢ A^⊥, B` between generated types are the base's** (support; ledger G3.PM).
+The base's `CaseTyped.arrowSequent_liftGenAtoms`, under its old name. -/
 theorem arrowSequent_liftGenAtoms (a b : Nat) :
     arrowSequent (liftGenAtoms S κ) a b = arrowSequent κ a b :=
-  placedC_liftGenAtoms κ _
+  CaseTyped.arrowSequent_liftGenAtoms κ a b
 
 variable {κ}
 
 /-- **Determinacy at a lifted location** (support; ledger G3.PM): a sorted variable of a typed star
-has a lifted type, so the two readings quantify over the same variables. -/
+has a lifted type, so the two readings quantify over the same variables. The base's
+`CaseTyped.determinate_liftGenLocation_iff`, under its old name. -/
 theorem determinate_liftGenLocation_iff {L : Location genSignature} {Θ : Placement}
     {Φ : RawConstellation signature} :
-    Determinate (liftGenLocation S L) Θ Φ ↔ Determinate L Θ Φ := by
-  constructor
-  · intro h k s hs Γ hΓ x τ i hx hv
-    exact h k s hs (liftCtx S Γ) (fun j => rayTyped_liftGenLocation (hΓ j)) x (liftGenSort S τ) i
-      (show (Γ x).map _ = _ by rw [hx]; rfl) hv
-  · intro h k s hs Γ hΓ x τ i hx hv
-    obtain ⟨σ, hσ⟩ := unliftCtx_of_rayTyped (hΓ i) hv hx
-    exact h k s hs (unliftCtx Γ) (fun j => rayTyped_unliftCtx (hΓ j)) x σ i hσ hv
+    Determinate (liftGenLocation S L) Θ Φ ↔ Determinate L Θ Φ :=
+  CaseTyped.determinate_liftGenLocation_iff
 
-/-- **R_c-shapedness over generated atoms is the base's** (support; ledger G3.PM). -/
+/-- **R_c-shapedness over generated atoms is the base's** (support; ledger G3.PM). The base's
+`CaseTyped.rcShaped_liftGenAtoms_iff`, under its old name. -/
 theorem rcShaped_liftGenAtoms_iff {Θ : Placement} {Φ : RawConstellation signature} :
-    RcShaped (liftGenAtoms S κ) Θ Φ ↔ RcShaped κ Θ Φ := by
-  have hL := placedLocation_liftGenAtoms (S := S) κ Θ
-  have hct : ∀ ℓ, (placedLocation (liftGenAtoms S κ) Θ).IsCaseTyped ℓ ↔
-      (placedLocation κ Θ).IsCaseTyped ℓ := fun ℓ => by
-    rw [hL]
-    exact isCaseTyped_liftGenLocation
-  have hT : Typed S (placedLocation (liftGenAtoms S κ) Θ) Φ ↔
-      Typed genSignature (placedLocation κ Θ) Φ := by
-    rw [hL]
-    exact typed_liftGenLocation_iff
-  have e := isAlternative_eq_of_caseTyped hct
-  constructor
-  · intro h
-    exact ⟨h.support, hT.mp h.typed, (splitsWellShaped_iff_of_caseTyped hct).mp h.splits,
-      h.oneInput, by rw [← e]; exact h.splitsAtInputs,
-      fun B hB => h.branches B ((isBranch_iff_of_caseTyped hct).mpr hB)⟩
-  · intro h
-    exact ⟨h.support, hT.mpr h.typed, (splitsWellShaped_iff_of_caseTyped hct).mpr h.splits,
-      h.oneInput, by rw [e]; exact h.splitsAtInputs,
-      fun B hB => h.branches B ((isBranch_iff_of_caseTyped hct).mp hB)⟩
+    RcShaped (liftGenAtoms S κ) Θ Φ ↔ RcShaped κ Θ Φ :=
+  CaseTyped.rcShaped_liftGenAtoms_iff
 
-/-- **R_c-admissibility over generated atoms is the base's** (support; ledger G3.PM). -/
+/-- **R_c-admissibility over generated atoms is the base's** (support; ledger G3.PM). The base's
+`CaseTyped.rcAdmissible_liftGenAtoms_iff`, under its old name. -/
 theorem rcAdmissible_liftGenAtoms_iff {Θ : Placement} {Φ : RawConstellation signature} :
-    RcAdmissible (liftGenAtoms S κ) Θ Φ ↔ RcAdmissible κ Θ Φ := by
-  have hL := placedLocation_liftGenAtoms (S := S) κ Θ
-  constructor
-  · intro h
-    refine ⟨rcShaped_liftGenAtoms_iff.mp h.toRcShaped, ?_⟩
-    have hd := h.determinate
-    rw [hL] at hd
-    exact determinate_liftGenLocation_iff.mp hd
-  · intro h
-    refine ⟨rcShaped_liftGenAtoms_iff.mpr h.toRcShaped, ?_⟩
-    show Determinate (placedLocation (liftGenAtoms S κ) Θ) Θ Φ
-    rw [hL]
-    exact determinate_liftGenLocation_iff.mpr h.determinate
+    RcAdmissible (liftGenAtoms S κ) Θ Φ ↔ RcAdmissible κ Θ Φ :=
+  CaseTyped.rcAdmissible_liftGenAtoms_iff
 
-/-- **The case-defined arrows between generated types are the base's** (support; ledger G3.PM). -/
+/-- **The case-defined arrows between generated types are the base's** (support; ledger G3.PM). The
+base's `CaseTyped.caseArrow_liftGenAtoms_iff`, under its old name. -/
 theorem caseArrow_liftGenAtoms_iff {a b : Nat} {f : RawConstellation signature} :
-    CaseArrow (liftGenAtoms S κ) a b f ↔ CaseArrow κ a b f := by
-  unfold CaseArrow
-  rw [arrowSequent_liftGenAtoms]
-  exact and_congr rcAdmissible_liftGenAtoms_iff Iff.rfl
+    CaseArrow (liftGenAtoms S κ) a b f ↔ CaseArrow κ a b f :=
+  CaseTyped.caseArrow_liftGenAtoms_iff
 
 end Generated
 
@@ -863,19 +592,22 @@ end Generated
 
 /-- **Conservativity of the verdicts, for every sort signature** (generated; ledger G3.IC, given
 S0.*; IF report §1.11, ll. 423–426; IK report §1.9, ll. 443–444): a generated location, read in `S`,
-gives every pair the base's verdict. -/
+gives every pair the base's verdict. The base's `CaseTyped.conservativeVerdicts_at`, under its old
+name. -/
 theorem conservativeVerdicts_at (S : SortSignature) : ConservativeVerdicts S :=
-  fun _ _ _ => psh_liftGenLocation_iff
+  CaseTyped.conservativeVerdicts_at S
 
 /-- **Conservativity of `≃_c`, for every sort signature** (generated; ledger G3.IC, given S0.*; IF
-report ll. 425–426; IK report l. 112). -/
+report ll. 425–426; IK report l. 112). The base's `CaseTyped.conservativeEquivC_at`, under its old
+name. -/
 theorem conservativeEquivC_at (S : SortSignature) : ConservativeEquivC S :=
-  fun _ _ _ => equivC_liftGenLocation_iff
+  CaseTyped.conservativeEquivC_at S
 
 /-- **Conservativity of the members and of the case-defined arrows, for every sort signature**
-(generated; ledger G3.PM, given S0.*; IK report l. 445; IF report l. 426). -/
+(generated; ledger G3.PM, given S0.*; IK report l. 445; IF report l. 426). The base's
+`CaseTyped.conservativeArrows_at`, under its old name. -/
 theorem conservativeArrows_at (S : SortSignature) : ConservativeArrows S :=
-  fun κ a b f => ⟨by rw [arrowSequent_liftGenAtoms], caseArrow_liftGenAtoms_iff⟩
+  CaseTyped.conservativeArrows_at S
 
 /-- **`conservativeVerdicts`, proved** (generated; ledger G3.IC, given S0.* and S3.N): for N and for
 lists over 2, the instances of `conservativeVerdicts_at`. -/

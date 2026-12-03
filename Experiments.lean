@@ -61,8 +61,11 @@ import Experiments.CaseTyped.NoInitialObject
 import Experiments.CaseTyped.ConstantArrowsAt
 import Experiments.CaseTyped.ArrowQuotient
 import Experiments.CaseTyped.ArrowQuotientProofs
-import Experiments.CaseTyped.ArrowQuotientNoInitial
 import Experiments.CaseTyped.ArrowQuotientGenerated
+import Experiments.CaseTyped.GeneratedLift
+import Experiments.CaseTyped.GeneratedLiftProofs
+import Experiments.CaseTyped.GeneratedEmbeddingTargets
+import Experiments.CaseTyped.GeneratedEmbedding
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes

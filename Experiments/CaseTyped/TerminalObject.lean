@@ -1,5 +1,5 @@
 import Experiments.CaseTyped.ArrowCategory
-import Experiments.CaseTyped.LiteralCopyLaw
+import Experiments.CaseTyped.ConstantArrowsAt
 import Experiments.CaseTyped.HubChains
 import Experiments.CaseTyped.Exactness
 
@@ -19,12 +19,15 @@ of inhabited generated types under HMGU, not all members or Ex_sl, not initial/e
 cartesian closure".
 
 **What it proves.**
-- *One-star arrows* (`twoRayStar_apply`, `arrowShape_twoRayStar`, `twoRayStar_rayTyped`,
-  `arrowRel_twoRayStar`, `arrowRel_twoRayStar_inv`, `caseArrow_twoRayStar`): a constellation
-  `[+i(s), −o(t)]` (`CaseTyped.HubChains`' `twoRayStar`) is a case-defined arrow `A → B` as soon as
-  its star is typed, the variables of `t` occur in `s`, and every closed value of `A` is an
-  instance of `s`; its relation holds the pairs of instances of `s` and `t` under one substitution.
-  The arrow `A → 1` here and the injections of `CaseTyped.Coproducts` are its instances.
+- *One-star arrows, at the generated types* (`caseArrow_twoRayStar`): a constellation
+  `[+i(s), −o(t)]` (`CaseTyped.HubChains`' `twoRayStar`) is a case-defined arrow `A → B` between
+  generated types as soon as its star is typed, the variables of `t` occur in `s`, and every closed
+  value of `A` is an instance of `s`: `CaseTyped.ConstantArrowsAt`'s `caseArrow_twoRayStar_at` at
+  the generated types. That module owns the one-star arrows over any sort signature, with their one
+  star, their shape, their typing and their relation, the pairs of instances of `s` and `t` under
+  one substitution (`twoRayStar_apply`, `arrowShape_twoRayStar`, `twoRayStar_rayTyped`,
+  `arrowRel_twoRayStar`, `arrowRel_twoRayStar_inv`), which were this module's until the helpers'
+  consolidation. The arrow `A → 1` here and the injections of `CaseTyped.Coproducts` are instances.
 - *The arrow `A → 1`* (`toUnitArrow`, supplied): the one star `[+(0)(x), −(1)(⋆)]`, whose guard is
   a variable and whose output is `⋆` (`toUnitArrow_eq_listStar`). It is a case-defined arrow
   `A → 1` at every generated type `A` (`caseArrow_toUnitArrow`), and its relation relates every
@@ -112,25 +115,25 @@ the plan's labels (§0).
   of the other's kind, rather than a fixture at one type: it holds at every generated type.
 - *The discard law is cited, not restated*: `discard_law` is an iff under `HMGU`, and a law about
   every execution takes none here.
-- *The one-star lemmas are stated once*, for any guard and output, and owned here, the first
-  module that needs them with a second consumer (`CaseTyped.Coproducts`).
-  `CaseTyped.ProductPairing`'s `caseArrow_projArrow` and `CaseTyped.Composition`'s
-  `caseArrow_idArrow` are instances too, and are left as they are.
+- *The one-star lemmas are stated once*, for any guard and output, over any sort signature, in
+  `CaseTyped.ConstantArrowsAt`, a module below the quotient owner's proofs (the review of #548,
+  6173764333, item 6). This module, which owned them first, the first that needed them with a
+  second consumer (`CaseTyped.Coproducts`), keeps their form at the generated types,
+  `caseArrow_twoRayStar`, as an instance. `CaseTyped.ProductPairing`'s `caseArrow_projArrow` and
+  `CaseTyped.Composition`'s `caseArrow_idArrow` are instances too, and are left as they are.
 - *The check through FinSet is a second derivation*, as for products: through the comparison's
   fullness and faithfulness on the hom-types, not a transport along `arrowCategoryEquivFinSet`.
 
-**Choice.** `Classical.choice` enters through IC6 and determinacy (`arrowSequent_iff_exhaustiveAt`,
-`determinate_iff_outputs`' consumers), D1-b (`equivC_iff_arrowRel_arrowTyping`), D1-a
+**Choice.** `Classical.choice` enters through IC6 (`caseArrow_twoRayStar_at`,
+`arrowSequent_iff_exhaustiveAt`), D1-b (`equivC_iff_arrowRel_arrowTyping`), D1-a
 (`arrowMembersRcShaped_holds`), `CompositeExecution`, and #498's comparison (`CaseArrowRep.toFun`).
 Its users here: `caseArrow_twoRayStar`, `caseArrow_toUnitArrow`, `arrowRel_of_caseArrow_one`,
 `equivC_toUnitArrow`, `equivC_toUnitArrow_of_member`, `equivC_toUnitArrow_of_member_at`,
 `toUnitArrow_terminal_at`, `composite_toUnitArrow`,
 `exists_composite_toUnitArrow`, `toUnitArrow_discardStar_contrast`, `CaseArrowRep.toUnit`,
 `CaseHom.toUnit`, `CaseHom.eq_toUnit`, `CaseHom.comp_toUnit`, `caseArrowCategory_isTerminal`,
-`CaseHom.toFun_toUnit` and `caseArrowCategory_isTerminal_of_toFun`. Choice-free:
-`twoRayStar_apply`, `arrowShape_twoRayStar`, `twoRayStar_rayTyped`, `arrowRel_twoRayStar`,
-`arrowRel_twoRayStar_inv`, `toUnitArrow`, `toUnitArrow_eq_listStar`, `arrowRel_toUnitArrow`,
-`valueUnit` and `valueSet_one_eq`.
+`CaseHom.toFun_toUnit` and `caseArrowCategory_isTerminal_of_toFun`. Choice-free: `toUnitArrow`,
+`toUnitArrow_eq_listStar`, `arrowRel_toUnitArrow`, `valueUnit` and `valueSet_one_eq`.
 
 **Ledger** (plan §4). Scope: base.
 - Supplied here: `toUnitArrow` (S1.syntax; TFb record 7230026267 §2, l. 59).
@@ -146,11 +149,11 @@ Its users here: `caseArrow_twoRayStar`, `caseArrow_toUnitArrow`, `arrowRel_of_ca
     S1.wire and L.hMGU);
   - `CaseHom.toFun_toUnit` (G1.cmor, given S0.* and S1.syntax), and
     `caseArrowCategory_isTerminal_of_toFun` (G1.cmor, given S0.*, S1.wire and L.hMGU).
-- Support, proved: `twoRayStar_apply` and `toUnitArrow_eq_listStar` (S1.syntax);
-  `arrowShape_twoRayStar`, `arrowRel_twoRayStar`, `arrowRel_twoRayStar_inv`,
-  `arrowRel_toUnitArrow` and `arrowRel_of_caseArrow_one` (S0.sequent); `twoRayStar_rayTyped`
-  (S0.universe); `CaseArrowRep.toUnit` and `CaseHom.toUnit` (G1.comp); `valueUnit` and
-  `valueSet_one_eq` (S0.pres).
+- Support, proved: `toUnitArrow_eq_listStar` (S1.syntax); `arrowRel_toUnitArrow` and
+  `arrowRel_of_caseArrow_one` (S0.sequent); `CaseArrowRep.toUnit` and `CaseHom.toUnit` (G1.comp);
+  `valueUnit` and `valueSet_one_eq` (S0.pres). The five one-star lemmas that this module owned,
+  `twoRayStar_apply` to `arrowRel_twoRayStar_inv`, keep their rows, with
+  `CaseTyped.ConstantArrowsAt`.
 
 **Imports.** `CaseTyped.ArrowCategory`, for #498's bundled category (`CaseArrowRep`, `CaseHom`,
 `CaseHom.ofRep`, `CaseHom.comp`, `caseArrowCategory`, `ValueSet`, `CaseHom.toFun`,
@@ -161,11 +164,12 @@ the fixed typing (`composite_arrowTyping`, `exists_composite_arrowTyping`,
 `IsTerminal`; through it `CaseTyped.Composition`, `CaseTyped.Members` (D1-a),
 `CaseTyped.DeterminacyCriterion` (IC6 on R_c-shaped arrows), `CaseTyped.ArrowRelations`
 (`isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`, and D1-b for R_c-shaped arrows,
-`equivC_iff_arrowRel`), `CaseTyped.ArrowPlacement` (`ArrowShape`, `rcShaped_of_arrowShape`,
-`arrowShape_of_rcShaped`), `CaseTyped.PointBiorthogonals` (`eq_unitTerm_of_isValue_one`),
+`equivC_iff_arrowRel`), `CaseTyped.ArrowPlacement` (`arrowShape_of_rcShaped`),
+`CaseTyped.PointBiorthogonals` (`eq_unitTerm_of_isValue_one`),
 `CaseTyped.Roles` (`discardStar_coPoints`) and `CaseTyped.PointTests`
-(`siteRay_of_typed_single`). `CaseTyped.LiteralCopyLaw`, for `determinate_iff_outputs`.
-`CaseTyped.HubChains`, for `twoRayStar` and its rays. `CaseTyped.Exactness`, for the generic
+(`siteRay_of_typed_single`). `CaseTyped.ConstantArrowsAt`, for the one-star arrows over any sort
+signature (`caseArrow_twoRayStar_at`, `arrowRel_twoRayStar`). `CaseTyped.HubChains`, for
+`twoRayStar` and its rays. `CaseTyped.Exactness`, for the generic
 point's context (`genericCtx`, `inT_genericPoint`, `instanceSet_genericPoint_iff`). No calibration
 module is imported, and no foundation module imports this one.
 -/
@@ -174,93 +178,12 @@ namespace TranscendentalSyntax.MLL.CaseTyped
 
 open SourceStellar
 
-/-! ## One-star arrows `[+i(s), −o(t)]` -/
+/-! ## One-star arrows `[+i(s), −o(t)]`, at the generated types
 
-section OneStar
-
-variable {S : SortSignature} {s t : Term signature}
-
-/-- **A one-star arrow has one star** (support; ledger S1.syntax): `[+i(s), −o(t)]`, at the index
-`0`. No choice. -/
-theorem twoRayStar_apply {i o : StableSite} {k : Nat} {st : RawStar signature}
-    (h : twoRayStar i s o t k = some st) :
-    k = 0 ∧
-      st = listStar [LocalisedStellar.siteRay true i s, LocalisedStellar.siteRay false o t] := by
-  match k, h with
-  | 0, h => exact ⟨rfl, (Option.some.inj h).symm⟩
-  | k + 1, h => simp [twoRayStar, RawConstellation.ofList] at h
-
-/-- **A one-star arrow has the single-leaf arrow shape** (support; ledger S0.sequent): one `+` ray
-at `i` and one `−` ray at `o`. No choice. -/
-theorem arrowShape_twoRayStar {i o : StableSite} : ArrowShape i o (twoRayStar i s o t) :=
-  ⟨fun {k p c ℓ u} h => by
-      rcases (twoRayStar_rayRef h).2 with ⟨-, he⟩ | ⟨-, he⟩
-      · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
-        exact .inl ⟨rfl, rfl⟩
-      · obtain ⟨rfl, rfl, -⟩ := LocalisedStellar.siteRay_inj he
-        exact .inr ⟨rfl, rfl⟩,
-    fun k hk => by
-      obtain rfl := twoRayStar_isSome hk
-      exact ⟨0, _, twoRayStar_rayRef_zero⟩,
-    fun k hk => by
-      obtain rfl := twoRayStar_isSome hk
-      exact ⟨1, _, twoRayStar_rayRef_one⟩,
-    fun {k p p' c ℓ u u'} h h' => by
-      rcases (twoRayStar_rayRef h).2 with ⟨rfl, he⟩ | ⟨rfl, he⟩ <;>
-        rcases (twoRayStar_rayRef h').2 with ⟨rfl, he'⟩ | ⟨rfl, he'⟩
-      · rfl
-      · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
-          (LocalisedStellar.siteRay_inj he').1) (by decide)
-      · exact absurd ((LocalisedStellar.siteRay_inj he).1.symm.trans
-          (LocalisedStellar.siteRay_inj he').1) (by decide)
-      · rfl⟩
-
-variable {κ : Nat → Option (CaseSort S.Base)} {a b : Nat} {A B : CaseSort S.Base}
-
-/-- **The star of a one-star arrow is typed at `⊢ A^⊥, B`** (support; ledger S0.universe), under a
-sort context that puts its guard in `T_A` and its output in `T_B`. No choice. -/
-theorem twoRayStar_rayTyped (ha : κ a = some A) (hb : κ b = some B) {Γ : SortCtx S}
-    (hs : InT S Γ A s) (ht : InT S Γ B t) :
-    ∀ j, RayTyped S (arrowLocation κ a b) Γ
-      ((listStar [LocalisedStellar.siteRay true (rootSite 0) s,
-        LocalisedStellar.siteRay false (rootSite 1) t]).2 j)
-  | ⟨0, _⟩ => .inl ⟨true, rootSite 0, _, rfl, arrowLocation_sites.mpr (.inl rfl),
-      .inl ⟨A, arrowLocation_sortAt_input.trans ha, hs⟩⟩
-  | ⟨1, _⟩ => .inl ⟨false, rootSite 1, _, rfl, arrowLocation_sites.mpr (.inr rfl),
-      .inl ⟨B, arrowLocation_sortAt_output.trans hb, ht⟩⟩
-  | ⟨n + 2, h⟩ => absurd h (by simp [listStar])
-
-/-- **A one-star arrow relates the instances of its guard to those of its output** (support; ledger
-S0.sequent): under a typing of its star and a closed sorted substitution. No choice. -/
-theorem arrowRel_twoRayStar (ha : κ a = some A) (hb : κ b = some B) {Γ : SortCtx S}
-    (hs : InT S Γ A s) (ht : InT S Γ B t) {σ : Nat → Term signature}
-    (hσ : ClosedSorted S Γ σ) :
-    ArrowRel S (arrowLocation κ a b) (rootSite 0) (rootSite 1)
-      (twoRayStar (rootSite 0) s (rootSite 1) t) (Term.subst σ s) (Term.subst σ t) :=
-  ⟨0, _, Γ, rfl, twoRayStar_rayTyped ha hb hs ht, ⟨0, by simp [listStar]⟩,
-    ⟨1, by simp [listStar]⟩, _, _, rfl, rfl, σ, hσ, rfl, rfl⟩
-
-/-- **Every pair of a one-star arrow's relation is a pair of instances** (support; ledger
-S0.sequent): of its guard and of its output, under one substitution. No choice. -/
-theorem arrowRel_twoRayStar_inv {L : Location S} {i o : StableSite} {x y : Term signature}
-    (h : ArrowRel S L i o (twoRayStar i s o t) x y) :
-    ∃ σ : Nat → Term signature, Term.subst σ s = x ∧ Term.subst σ t = y := by
-  obtain ⟨k, st, Γ, hst, -, p, q, π, t', hp, hq, σ, -, rfl, rfl⟩ := h
-  obtain ⟨rfl, rfl⟩ := twoRayStar_apply hst
-  have hπ : π = s := by
-    match p, hp with
-    | ⟨0, _⟩, hp => exact ((LocalisedStellar.siteRay_inj hp).2.2).symm
-    | ⟨1, _⟩, hp => exact absurd (LocalisedStellar.siteRay_inj hp).1 (by decide)
-    | ⟨n + 2, h⟩, _ => exact absurd h (by simp [listStar])
-  have ht : t' = t := by
-    match q, hq with
-    | ⟨0, _⟩, hq => exact absurd (LocalisedStellar.siteRay_inj hq).1 (by decide)
-    | ⟨1, _⟩, hq => exact ((LocalisedStellar.siteRay_inj hq).2.2).symm
-    | ⟨n + 2, h⟩, _ => exact absurd h (by simp [listStar])
-  subst hπ ht
-  exact ⟨σ, rfl, rfl⟩
-
-end OneStar
+The one-star arrows' lemmas over any sort signature are `CaseTyped.ConstantArrowsAt`'s
+(`twoRayStar_apply`, `arrowShape_twoRayStar`, `twoRayStar_rayTyped`, `arrowRel_twoRayStar`,
+`arrowRel_twoRayStar_inv`, `caseArrow_twoRayStar_at`); this module owned the first five until the
+helpers' consolidation. Their form at the generated types stays here, under its name. -/
 
 section OneStarGen
 
@@ -269,40 +192,18 @@ variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
 
 /-- **A one-star arrow `[+i(s), −o(t)]` is a case-defined arrow `A → B`** (generated; ledger
 G1.comp, given S0.*), when its star is typed, with `s ∈ T_A` and `t ∈ T_B` under one sort context,
-every variable of `t` occurs in `s`, and every closed value of `A` is an instance of `s`. It is
-R_c-shaped, having the arrow shape and one star (`rcShaped_of_arrowShape`); determinate
-(`determinate_iff_outputs`); and exhaustive, so a member (IC6 on R_c-shaped arrows,
-`arrowSequent_iff_exhaustiveAt`). `CaseTyped.ProductPairing`'s `caseArrow_projArrow` and
+every variable of `t` occurs in `s`, and every closed value of `A` is an instance of `s`.
+`caseArrow_twoRayStar_at` (`CaseTyped.ConstantArrowsAt`) at the generated types and
+`isValue_genValue`: R_c-shaped, having the arrow shape and one star; determinate; and exhaustive,
+so a member (IC6 on R_c-shaped arrows). `CaseTyped.ProductPairing`'s `caseArrow_projArrow` and
 `CaseTyped.Composition`'s `caseArrow_idArrow` are instances, proved before it and left as they
 are. -/
 theorem caseArrow_twoRayStar (ha : κ a = some A) (hb : κ b = some B) {Γ : SortCtx genSignature}
     (hs : InT genSignature Γ A s) (ht : InT genSignature Γ B t)
     (hdet : ∀ x, t.HasVar x → s.HasVar x)
     (hexh : ∀ v, IsValue genSignature A v → InstanceSet genSignature Γ s v) :
-    CaseArrow κ a b (twoRayStar (rootSite 0) s (rootSite 1) t) := by
-  have hshape : ArrowShape (rootSite 0) (rootSite 1) (twoRayStar (rootSite 0) s (rootSite 1) t) :=
-    arrowShape_twoRayStar
-  have htyped : Typed genSignature (arrowLocation κ a b)
-      (twoRayStar (rootSite 0) s (rootSite 1) t) := fun k st hst => by
-    obtain ⟨rfl, rfl⟩ := twoRayStar_apply hst
-    exact ⟨Γ, twoRayStar_rayTyped ha hb hs ht⟩
-  have hshaped : RcShaped κ (arrowPlacement a b) (twoRayStar (rootSite 0) s (rootSite 1) t) :=
-    rcShaped_of_arrowShape ha hb hshape htyped
-      ⟨1, fun k hk => by rw [twoRayStar_isSome hk]; decide⟩ ⟨0, rfl⟩ fun hne h h' =>
-        absurd ((twoRayStar_rayRef h).1.trans (twoRayStar_rayRef h').1.symm) hne
-  refine ⟨⟨hshaped, ?_⟩, (arrowSequent_iff_exhaustiveAt ha hb hshaped).mpr
-    ((exhaustiveAt_iff_arrowRel hshape).mpr fun v hv => ?_)⟩
-  · refine (determinate_iff_outputs ha hb hshaped).mpr ?_
-    intro k p q π u hp hq x hx
-    rcases (twoRayStar_rayRef hp).2 with ⟨-, he⟩ | ⟨-, he⟩
-    · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he
-      rcases (twoRayStar_rayRef hq).2 with ⟨-, he'⟩ | ⟨-, he'⟩
-      · exact absurd (LocalisedStellar.siteRay_inj he').1 (by decide)
-      · obtain ⟨-, -, rfl⟩ := LocalisedStellar.siteRay_inj he'
-        exact hdet x hx
-    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
-  · obtain ⟨σ, hσ, rfl⟩ := hexh v hv
-    exact ⟨_, arrowRel_twoRayStar ha hb hs ht hσ⟩
+    CaseArrow κ a b (twoRayStar (rootSite 0) s (rootSite 1) t) :=
+  caseArrow_twoRayStar_at isValue_genValue ha hb hs ht hdet hexh
 
 end OneStarGen
 
