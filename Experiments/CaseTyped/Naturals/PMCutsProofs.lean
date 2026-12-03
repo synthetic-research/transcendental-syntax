@@ -81,12 +81,12 @@ or univalence, and no closure of C3 or B1.5.
   variable `z / n` of the vertex `z % n`, read in the first context at `v₀`, in the second at
   `v₂`, and unsorted elsewhere.
 
-**Choice.** No `Classical.choice` in `PMCuts.linearGuards_cellSplit`, `PMCuts.hasVar_inScope`,
-`PMCuts.subst_inScope`, `PMCuts.joinCtx` and its two lemmas, `PMCuts.reified_iff_solves`,
-`PMCuts.cellOutputsGuards_holds`, `PMCuts.apartScopedVariables_holds`, `PMCuts.pairChoice`,
+**Choice.** No `Classical.choice` in 13 of the 25 declarations: `PMCuts.linearGuards_cellSplit`,
+`PMCuts.hasVar_inScope`, `PMCuts.subst_inScope`, `PMCuts.joinCtx` and its two lemmas,
+`PMCuts.reified_iff_solves`, `PMCuts.apartScopedVariables_holds`, `PMCuts.pairChoice`,
 `PMCuts.principalFamily_of_unscoped`, `PMCuts.extendAt`, `PMCuts.principal_extendAt` and
-`PMCuts.facingLinear_of_linearGuards`. `PMCuts.wireEquations_holds`,
-`PMCuts.vertex_eq_pairChoice`, `PMCuts.diagramClasses_holds` and
+`PMCuts.facingLinear_of_linearGuards`. `PMCuts.cellOutputsGuards_holds`,
+`PMCuts.wireEquations_holds`, `PMCuts.vertex_eq_pairChoice`, `PMCuts.diagramClasses_holds` and
 `PMCuts.principalFactorisation_holds` mention the cut union, whose relocations use it; the
 principal solutions themselves are given, not chosen. `PMCuts.cut_exists_execution` and
 `PMCuts.linearCutExecutions_holds` mention executions (`LocalisedStellar.freezeRay`), and #536's

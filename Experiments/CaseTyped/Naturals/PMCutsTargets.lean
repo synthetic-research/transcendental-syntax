@@ -154,13 +154,15 @@ and Result S are the owner's, read as they are.
 - *Any change* to Gate 0, a target, `EquivC`, `CaseArrow`, `CompositeExecution`, the owner's
   hypotheses or the statement of an existing theorem: every declaration here is new.
 
-**Choice.** `LinearGuards`, `FacingLinear`, `CutOf`, `inScope`, `PassesThrough` and
-`ClassExecutionsAt` use no `Classical.choice`, nor do the statements `cellOutputsGuards` and
-`apartScopedVariables`. `classComp` chooses its representatives and execution by
-`Classical.choose`. The statements that mention an execution or a diagram's output
-(`WiredCutExecution`, `CompositeExecution`, the owner's statements) use it through
-`LocalisedStellar.freezeRay` and the relocations, as the base's do; those that mention `NatHom.rel`
-or `NatHom.comp` through Result S and the chosen composite.
+**Choice.** `LinearGuards`, `FacingLinear`, `CutOf`, `inScope` and `PassesThrough` use no
+`Classical.choice`, nor does the statement `apartScopedVariables`, which mentions no diagram.
+`classComp` chooses its representatives and execution by `Classical.choose`. The statements that
+mention the cut union, an execution or a diagram's output (`compositeUnion`, `WiredCutExecution`,
+`CompositeExecution`, the owner's statements) use it through `SiteRelocation.relocate` and
+`LocalisedStellar.freezeRay`, as the base's do: `cellOutputsGuards`, `wireEquations`,
+`diagramClasses`, `principalFactorisation`, `linearCutExecutions`, `ClassExecutionsAt`,
+`classComposition` and `classExecutionsNat`; `classCompositionNat` also through Result S and the
+chosen composite of `NatHom.comp`.
 
 **Ledger** (plan §4). Scope: naturals. Support: `PMCuts.LinearGuards`, `PMCuts.FacingLinear`,
 `PMCuts.CutOf`, `PMCuts.inScope` and `PMCuts.PassesThrough` (S0.exec); `PMCuts.ClassExecutionsAt`
@@ -413,7 +415,8 @@ S0.* and S1.wire; the review of #542, 6171532939, item 8 (iv): "design a weaker 
 existence interface"): over `S`, for every two classes `p : A → B` and `q : B → C`, some
 representatives `f` of `p` and `g` of `q` have an execution of their wired cut. Weaker than the
 owner's `arrowQuotientExecutionsAt S`, which asks it of every two representatives. An existence on
-classes, said as such. No choice in the statement. -/
+classes, said as such. It mentions `CompositeExecution`, so it uses `Classical.choice`, as the
+owner's statements do. -/
 def ClassExecutionsAt (S : SortSignature) : Prop :=
   ∀ (A B C : CaseSort S.Base) (p : ArrowQuotientHom A B) (q : ArrowQuotientHom B C),
     ∃ (f : ArrowQuotientRep A B) (g : ArrowQuotientRep B C) (E : RawConstellation signature),

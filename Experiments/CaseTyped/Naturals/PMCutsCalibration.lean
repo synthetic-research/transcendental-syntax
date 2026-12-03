@@ -48,9 +48,9 @@ types or univalence, or the closure of C3 or B1.5.
   substitution into the closed values of `s`; the ground cells take the empty context.
 - *The diagonal is one definition at every sort* (`PMCuts.calDiagCells`), used at `N` and at `2`.
 
-**Choice.** The cells, their lemmas on typing, linearity, disjointness and exhaustiveness use no
-`Classical.choice`; the representatives use it through IC6 (`caseArrow_cellSplit`), and the
-fixtures through the executions.
+**Choice.** The cells and `PMCuts.not_linearTerm_pairTerm_self` use no `Classical.choice`; the
+lemmas that the splits are case-defined arrows and the representatives use it through IC6
+(`caseArrow_cellSplit`), and the fixtures through the executions as well.
 
 **Ledger** (plan §4). Scope: naturals. Calibration: the cells and the representatives
 (`PMCuts.calDiagCells`, `PMCuts.calDiag`, `PMCuts.calOffsetCells`, `PMCuts.calOffset`,
