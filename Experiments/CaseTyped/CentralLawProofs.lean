@@ -1333,6 +1333,260 @@ theorem centralLaws_classification_holds : centralLaws_classification := by
 
 namespace CentralLaws
 
+/-! ## 10. The coordinates, and the normalisation -/
+
+/-- **A range has no number twice** (support; ledger L.encoding), with no axiom of choice. -/
+theorem nodup_range : ∀ n : Nat, (List.range n).Nodup
+  | 0 => List.nodup_nil
+  | n + 1 => by
+      rw [List.range_succ]
+      refine List.nodup_append.mpr
+        ⟨nodup_range n, List.pairwise_singleton _ _, fun a ha b hb e => ?_⟩
+      rw [List.mem_singleton.mp hb] at e
+      rw [e] at ha
+      exact Nat.lt_irrefl n (List.mem_range.mp ha)
+
+/-- **A list of lists without repetition, pairwise disjoint, has no element twice when joined**
+(support; ledger L.encoding). -/
+theorem nodup_flatMap {α β : Type} {f : α → List β} : ∀ {l : List α}, l.Nodup →
+    (∀ x ∈ l, (f x).Nodup) → (∀ x ∈ l, ∀ y ∈ l, x ≠ y → ∀ b ∈ f x, b ∉ f y) →
+      (l.flatMap f).Nodup
+  | [], _, _, _ => List.nodup_nil
+  | x :: l, hl, hf, hd => by
+      obtain ⟨hx, hl'⟩ := List.nodup_cons.mp hl
+      rw [List.flatMap_cons]
+      refine List.nodup_append.mpr ⟨hf x List.mem_cons_self,
+        nodup_flatMap hl' (fun y hy => hf y (List.mem_cons_of_mem _ hy))
+          (fun y hy z hz => hd y (List.mem_cons_of_mem _ hy) z (List.mem_cons_of_mem _ hz)), ?_⟩
+      intro b hb c hc hbc
+      obtain ⟨y, hy, hcy⟩ := List.mem_flatMap.mp hc
+      refine hd x List.mem_cons_self y (List.mem_cons_of_mem _ hy) (fun e => hx ?_) b hb ?_
+      · rw [e]
+        exact hy
+      · rw [hbc]
+        exact hcy
+
+/-- **A list enumerated by two loops has no element twice** (support; ledger L.encoding), when
+the indices are read back from an element. -/
+theorem nodup_loop₂ {α : Type} {n₁ n₂ : Nat} {p : Nat → Nat → Bool} {g : Nat → Nat → α}
+    (hg : ∀ x y x' y', g x y = g x' y' → x = x' ∧ y = y') :
+    ((List.range n₁).flatMap fun x =>
+      ((List.range n₂).filter fun y => p x y).map fun y => g x y).Nodup := by
+  refine nodup_flatMap (nodup_range n₁) (fun x _ => ?_) (fun x _ x' _ hxx' b hb hb' => ?_)
+  · exact List.Pairwise.map _ (fun y y' hyy' e => hyy' (hg x y x y' e).2)
+      (List.Pairwise.filter _ (nodup_range n₂))
+  · obtain ⟨y, -, rfl⟩ := List.mem_map.mp hb
+    obtain ⟨y', -, e⟩ := List.mem_map.mp hb'
+    exact hxx' (hg x' y' x y e).1.symm
+
+/-- **A list enumerated by three loops has no element twice** (support; ledger L.encoding). -/
+theorem nodup_loop₃ {α : Type} {n₁ n₂ n₃ : Nat} {p : Nat → Nat → Nat → Bool}
+    {g : Nat → Nat → Nat → α}
+    (hg : ∀ x y z x' y' z', g x y z = g x' y' z' → x = x' ∧ y = y' ∧ z = z') :
+    ((List.range n₁).flatMap fun x => (List.range n₂).flatMap fun y =>
+      ((List.range n₃).filter fun z => p x y z).map fun z => g x y z).Nodup := by
+  refine nodup_flatMap (nodup_range n₁)
+    (fun x _ => nodup_loop₂ fun y z y' z' e => (hg x y z x y' z' e).2)
+    (fun x _ x' _ hxx' b hb hb' => ?_)
+  obtain ⟨y, z, -, -, -, rfl⟩ := mem_loop₂.mp hb
+  obtain ⟨y', z', -, -, -, e⟩ := mem_loop₂.mp hb'
+  exact hxx' (hg x' y' z' x y z e).1.symm
+
+/-- **A negated test passes iff the test fails** (support; ledger L.encoding). -/
+theorem not_eq_true_iff {b : Bool} : (!b) = true ↔ b = false := by
+  cases b <;> decide
+
+/-- **A test does not both pass and fail** (support; ledger L.encoding). -/
+theorem false_of_true_of_false {b : Bool} (h₁ : b = true) (h₂ : b = false) : False :=
+  Bool.noConfusion (h₁.symm.trans h₂)
+
+namespace Tables
+
+/-- **The coordinates `c(k, h)`** (support; ledger L.encoding; H8-15b, l. 17): the composable
+pairs of arrows neither of which is an identity. -/
+theorem mem_coordinates_c (T : Tables) (k h : Nat) :
+    Unknown.c k h ∈ T.coordinates ↔
+      k < T.arrows ∧ h < T.arrows ∧ T.composable k h = true ∧ T.isIdent k = false ∧
+        T.isIdent h = false := by
+  show Unknown.c k h ∈ T.cUnknowns ++ T.bUnknowns ++ T.tUnknowns ++ T.zUnknowns ↔ _
+  rw [List.mem_append, List.mem_append, List.mem_append]
+  constructor
+  · rintro (((hm | hm) | hm) | hm)
+    · obtain ⟨k', h', hk, hh, hp, he⟩ := mem_loop₂.mp hm
+      obtain ⟨rfl, rfl⟩ := Unknown.c.inj he
+      obtain ⟨h₁₂, h₃⟩ := Bool.and_eq_true_iff.mp hp
+      obtain ⟨h₁, h₂⟩ := Bool.and_eq_true_iff.mp h₁₂
+      exact ⟨hk, hh, h₁, not_eq_true_iff.mp h₂, not_eq_true_iff.mp h₃⟩
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+    · obtain ⟨_, _, _, _, _, _, _, he⟩ := mem_loop₃.mp hm
+      exact nomatch he
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+  · rintro ⟨hk, hh, h₁, h₂, h₃⟩
+    exact .inl (.inl (.inl (mem_loop₂.mpr ⟨k, h, hk, hh, Bool.and_eq_true_iff.mpr
+      ⟨Bool.and_eq_true_iff.mpr ⟨h₁, not_eq_true_iff.mpr h₂⟩, not_eq_true_iff.mpr h₃⟩, rfl⟩)))
+
+/-- **The coordinates `b_u(h)`** (support; ledger L.encoding; H8-15b, l. 17): `u` no identity,
+and `h` an arrow of the fibre over its source, no identity. -/
+theorem mem_coordinates_b (T : Tables) (u h : Nat) :
+    Unknown.b u h ∈ T.coordinates ↔
+      u < T.cells1 ∧ h < T.arrows ∧ T.isIdent1 u = false ∧ T.arrowOver u h = true ∧
+        T.isIdent h = false := by
+  show Unknown.b u h ∈ T.cUnknowns ++ T.bUnknowns ++ T.tUnknowns ++ T.zUnknowns ↔ _
+  rw [List.mem_append, List.mem_append, List.mem_append]
+  constructor
+  · rintro (((hm | hm) | hm) | hm)
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+    · obtain ⟨u', h', hu, hh, hp, he⟩ := mem_loop₂.mp hm
+      obtain ⟨rfl, rfl⟩ := Unknown.b.inj he
+      obtain ⟨h₁₂, h₃⟩ := Bool.and_eq_true_iff.mp hp
+      obtain ⟨h₁, h₂⟩ := Bool.and_eq_true_iff.mp h₁₂
+      exact ⟨hu, hh, not_eq_true_iff.mp h₁, h₂, not_eq_true_iff.mp h₃⟩
+    · obtain ⟨_, _, _, _, _, _, _, he⟩ := mem_loop₃.mp hm
+      exact nomatch he
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+  · rintro ⟨hu, hh, h₁, h₂, h₃⟩
+    exact .inl (.inl (.inr (mem_loop₂.mpr ⟨u, h, hu, hh, Bool.and_eq_true_iff.mpr
+      ⟨Bool.and_eq_true_iff.mpr ⟨not_eq_true_iff.mpr h₁, h₂⟩, not_eq_true_iff.mpr h₃⟩, rfl⟩)))
+
+/-- **The coordinates `t_(w,u)(a)`** (support; ledger L.encoding; H8-15b, l. 17): composable
+1-cells neither of which is an identity, and a point of the fibre over the source of `u`. -/
+theorem mem_coordinates_t (T : Tables) (w u p : Nat) :
+    Unknown.t w u p ∈ T.coordinates ↔
+      w < T.cells1 ∧ u < T.cells1 ∧ p < T.points ∧ T.composable1 w u = true ∧
+        T.isIdent1 w = false ∧ T.isIdent1 u = false ∧ T.pointOver u p = true := by
+  show Unknown.t w u p ∈ T.cUnknowns ++ T.bUnknowns ++ T.tUnknowns ++ T.zUnknowns ↔ _
+  rw [List.mem_append, List.mem_append, List.mem_append]
+  constructor
+  · rintro (((hm | hm) | hm) | hm)
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+    · obtain ⟨w', u', p', hw, hu, hp, hq, he⟩ := mem_loop₃.mp hm
+      obtain ⟨rfl, rfl, rfl⟩ := Unknown.t.inj he
+      obtain ⟨h₁₂₃, h₄⟩ := Bool.and_eq_true_iff.mp hq
+      obtain ⟨h₁₂, h₃⟩ := Bool.and_eq_true_iff.mp h₁₂₃
+      obtain ⟨h₁, h₂⟩ := Bool.and_eq_true_iff.mp h₁₂
+      exact ⟨hw, hu, hp, h₁, not_eq_true_iff.mp h₂, not_eq_true_iff.mp h₃, h₄⟩
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+  · rintro ⟨hw, hu, hp, h₁, h₂, h₃, h₄⟩
+    exact .inl (.inr (mem_loop₃.mpr ⟨w, u, p, hw, hu, hp, Bool.and_eq_true_iff.mpr
+      ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨h₁, not_eq_true_iff.mpr h₂⟩,
+        not_eq_true_iff.mpr h₃⟩, h₄⟩, rfl⟩))
+
+/-- **The coordinates `z_θ(a)`** (support; ledger L.encoding; H8-15b, l. 17): `θ` no identity,
+and `a` a point of the fibre over the source of its 1-cells. -/
+theorem mem_coordinates_z (T : Tables) (θ p : Nat) :
+    Unknown.z θ p ∈ T.coordinates ↔
+      θ < T.cells2 ∧ p < T.points ∧ T.isIdent2 θ = false ∧
+        T.pointOver (T.src2 θ) p = true := by
+  show Unknown.z θ p ∈ T.cUnknowns ++ T.bUnknowns ++ T.tUnknowns ++ T.zUnknowns ↔ _
+  rw [List.mem_append, List.mem_append, List.mem_append]
+  constructor
+  · rintro (((hm | hm) | hm) | hm)
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+    · obtain ⟨_, _, _, _, _, he⟩ := mem_loop₂.mp hm
+      exact nomatch he
+    · obtain ⟨_, _, _, _, _, _, _, he⟩ := mem_loop₃.mp hm
+      exact nomatch he
+    · obtain ⟨θ', p', hθ, hp, hq, he⟩ := mem_loop₂.mp hm
+      obtain ⟨rfl, rfl⟩ := Unknown.z.inj he
+      obtain ⟨h₁, h₂⟩ := Bool.and_eq_true_iff.mp hq
+      exact ⟨hθ, hp, not_eq_true_iff.mp h₁, h₂⟩
+  · rintro ⟨hθ, hp, h₁, h₂⟩
+    exact .inr (mem_loop₂.mpr ⟨θ, p, hθ, hp,
+      Bool.and_eq_true_iff.mpr ⟨not_eq_true_iff.mpr h₁, h₂⟩, rfl⟩)
+
+/-- **No unknown is a coordinate twice** (support; ledger L.encoding): each of the four lists is
+enumerated by loops whose indices are read back from the unknown, and the four families are
+distinct. -/
+theorem nodup_coordinates (T : Tables) : T.coordinates.Nodup := by
+  have hc : T.cUnknowns.Nodup := nodup_loop₂ fun _ _ _ _ e => Unknown.c.inj e
+  have hb : T.bUnknowns.Nodup := nodup_loop₂ fun _ _ _ _ e => Unknown.b.inj e
+  have ht : T.tUnknowns.Nodup := nodup_loop₃ fun _ _ _ _ _ _ e => Unknown.t.inj e
+  have hz : T.zUnknowns.Nodup := nodup_loop₂ fun _ _ _ _ e => Unknown.z.inj e
+  have kc : ∀ x ∈ T.cUnknowns, ∃ k h, Unknown.c k h = x := fun x hx =>
+    let ⟨k, h, _, _, _, e⟩ := mem_loop₂.mp hx
+    ⟨k, h, e⟩
+  have kb : ∀ x ∈ T.bUnknowns, ∃ u h, Unknown.b u h = x := fun x hx =>
+    let ⟨u, h, _, _, _, e⟩ := mem_loop₂.mp hx
+    ⟨u, h, e⟩
+  have kt : ∀ x ∈ T.tUnknowns, ∃ w u p, Unknown.t w u p = x := fun x hx =>
+    let ⟨w, u, p, _, _, _, _, e⟩ := mem_loop₃.mp hx
+    ⟨w, u, p, e⟩
+  have kz : ∀ x ∈ T.zUnknowns, ∃ θ p, Unknown.z θ p = x := fun x hx =>
+    let ⟨θ, p, _, _, _, e⟩ := mem_loop₂.mp hx
+    ⟨θ, p, e⟩
+  show (T.cUnknowns ++ T.bUnknowns ++ T.tUnknowns ++ T.zUnknowns).Nodup
+  refine List.nodup_append.mpr ⟨List.nodup_append.mpr
+    ⟨List.nodup_append.mpr ⟨hc, hb, ?_⟩, ht, ?_⟩, hz, ?_⟩
+  · intro x hx y hy e
+    obtain ⟨_, _, rfl⟩ := kc x hx
+    obtain ⟨_, _, rfl⟩ := kb y hy
+    exact nomatch e
+  · intro x hx y hy e
+    obtain ⟨_, _, _, rfl⟩ := kt y hy
+    rcases List.mem_append.mp hx with hx | hx
+    · obtain ⟨_, _, rfl⟩ := kc x hx
+      exact nomatch e
+    · obtain ⟨_, _, rfl⟩ := kb x hx
+      exact nomatch e
+  · intro x hx y hy e
+    obtain ⟨_, _, rfl⟩ := kz y hy
+    rcases List.mem_append.mp hx with hx | hx
+    · rcases List.mem_append.mp hx with hx | hx
+      · obtain ⟨_, _, rfl⟩ := kc x hx
+        exact nomatch e
+      · obtain ⟨_, _, rfl⟩ := kb x hx
+        exact nomatch e
+    · obtain ⟨_, _, _, rfl⟩ := kt x hx
+      exact nomatch e
+
+/-- **An unknown that is no coordinate has the value `0`** (support; ledger L.encoding; H8-15c,
+l. 31, "Identity-normal fields may be literal zeros"). -/
+theorem value_of_not_mem (T : Tables) (a : Nat → Nat) {x : Unknown} (hx : x ∉ T.coordinates) :
+    T.value a x = 0 :=
+  T.value_of_slot_none a (position_eq_none_iff.mpr hx)
+
+end Tables
+
+end CentralLaws
+
+/-- **The coordinates and the normalisation are what H8-15b says, proved** (generated; ledger
+G1.rel, given S0.* and L.encoding; H8-15b, l. 17): `centralLaws_normalisation`. The coordinates
+have no unknown twice (`CentralLaws.Tables.nodup_coordinates`), and are the unknowns that pass
+the typing tests and are no identity (`CentralLaws.Tables.mem_coordinates_c` and its three
+companions); in a list without repetition the place of the `i`-th unknown is `i`
+(`CentralLaws.position_of_getElem?`), and an unknown that does not occur has no place
+(`CentralLaws.position_eq_none_iff`), so it reads `0`. No axiom of choice. -/
+theorem centralLaws_normalisation_holds : centralLaws_normalisation := fun T =>
+  ⟨T.nodup_coordinates, T.mem_coordinates_c, T.mem_coordinates_b, T.mem_coordinates_t,
+    T.mem_coordinates_z, fun a =>
+    ⟨fun _ _ h => T.value_of_slot_some a (CentralLaws.position_of_getElem? T.nodup_coordinates h),
+      fun _ hx => T.value_of_not_mem a hx,
+      fun k h hid => T.value_of_not_mem a fun hm =>
+        have h' := (T.mem_coordinates_c k h).mp hm
+        hid.elim (fun e => CentralLaws.false_of_true_of_false e h'.2.2.2.1)
+          (fun e => CentralLaws.false_of_true_of_false e h'.2.2.2.2),
+      fun u h hid => T.value_of_not_mem a fun hm =>
+        have h' := (T.mem_coordinates_b u h).mp hm
+        hid.elim (fun e => CentralLaws.false_of_true_of_false e h'.2.2.1)
+          (fun e => CentralLaws.false_of_true_of_false e h'.2.2.2.2),
+      fun θ p hid => T.value_of_not_mem a fun hm =>
+        CentralLaws.false_of_true_of_false hid ((T.mem_coordinates_z θ p).mp hm).2.2.1,
+      fun w u p hid => T.value_of_not_mem a fun hm =>
+        have h' := (T.mem_coordinates_t w u p).mp hm
+        hid.elim (fun e => CentralLaws.false_of_true_of_false e h'.2.2.2.2.1)
+          (fun e => CentralLaws.false_of_true_of_false e h'.2.2.2.2.2.1)⟩⟩
+
+namespace CentralLaws
+
 end CentralLaws
 
 end TranscendentalSyntax.MLL.CaseTyped
