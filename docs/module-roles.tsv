@@ -468,6 +468,9 @@ Experiments.CaseTyped.LiteralCalibration	X
 Experiments.CaseTyped.ProductPairing	X
 Experiments.CaseTyped.ProductUniversal	X
 Experiments.CaseTyped.PairingCalibration	X
+Experiments.CaseTyped.TerminalObject	X
+Experiments.CaseTyped.Coproducts	X
+Experiments.CaseTyped.CoproductCalibration	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -489,6 +492,9 @@ Experiments.CaseTyped.CutDischarge	X
 Experiments.CaseTyped.CutDischargeCalibration	X
 Experiments.CaseTyped.ContextSelected	X
 Experiments.CaseTyped.ContextSelectedCalibration	X
+Experiments.CaseTyped.TableCategory	X
+Experiments.CaseTyped.TableCategoryProofs	X
+Experiments.CaseTyped.TableCategoryCalibration	X
 Experiments.CaseTyped.Naturals.Sorts	X
 Experiments.CaseTyped.Naturals.Grid	X
 Experiments.CaseTyped.Naturals.Formation	X
@@ -520,6 +526,9 @@ Experiments.CaseTyped.Naturals.PMCalibration	X
 Experiments.CaseTyped.ContextualCongruence	X
 Experiments.CaseTyped.ContextualCongruenceProofs	X
 Experiments.CaseTyped.ContextualCongruenceCalibration	X
+Experiments.CaseTyped.ConstraintCompiler	X
+Experiments.CaseTyped.ConstraintCompilerProofs	X
+Experiments.CaseTyped.ConstraintCompilerCalibration	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.ColouredResidualRealisation	X

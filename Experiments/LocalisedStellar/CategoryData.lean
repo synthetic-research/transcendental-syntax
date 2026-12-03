@@ -35,6 +35,10 @@ experiments (role X).
   `Ob` (`NoWeak`);
 - products relative to a class `Ob` of test objects (`IsProd`: every pair of arrows from an object
   of `Ob` factors through the two projections, uniquely);
+- coproducts relative to a class `Ob` of test objects (`IsCoprod`, the dual of `IsProd`: every pair
+  of arrows into an object of `Ob` factors through the two injections, uniquely), which R_c⁺'s
+  bundled category of case-defined arrows states its binary coproducts with
+  (`CaseTyped.Coproducts`);
 - terminal objects relative to a class `Ob` of objects (#468's S4; `IsTerminal`: an object of `Ob`
   into which every object of `Ob` has exactly one arrow), those of the full subcategory on `Ob`;
 - `Reach Ob Ob'`: every object of `Ob` receives an isomorphism from an object of `Ob'`;
@@ -118,7 +122,8 @@ lemmas that #468's S1 adds to `CategoryData`'s namespace, `IsIso.cancel_left`, `
 `IsProd.assoc`; and the seven declarations that #468's S3 adds to it, the structure `SliceCone`
 (with its field `over`, and its parent `Cone`'s fields), `SliceCone.over_snd`,
 `SliceCone.IsPullback`, `HasSlicePullback`, `SliceCarrable`, `hasSlicePullback_iff` and
-`sliceCarrable_iff`; and the definition that #468's S4 adds to it, `IsTerminal`. The headline
+`sliceCarrable_iff`; the definition that #468's S4 adds to it, `IsTerminal`; and the definition
+that R_c⁺'s coproducts add to it, `IsCoprod` (the last paragraph below). The headline
 theorems are the transfer theorems of `FullyFaithfulTransfer` and the link lemma. The invariance
 theorems are what the bridge uses to change the stages and the objects up to isomorphism, S1's
 three are what the bridge's product lemmas wrap, `IsIso.comp`, `carrable_of_isIso` and
@@ -321,6 +326,25 @@ Section 2 made it the owner of `CategoryData` and of its relative universal prop
 carrability is one, so it now bears the record's name, as its adapters do. No declaration is
 renamed or changed, and nothing is split or added: only the module's name, its title and its scope
 sentence change, with the imports and the references to it.
+
+**Changes for R_c⁺'s coproducts** (the review of #519, 6156069189, item 9: "then bundled
+IsCoprod/IsTerminal and independent comparison"). One definition is new, in `CategoryData`'s
+namespace, with no axiom; no other declaration changes, and the import is unchanged. The modules
+that import this one see it, and nothing else changes for them.
+- *Coproducts*, after `IsProd`: `IsCoprod Ob ι₁ ι₂` says that every pair of arrows from the two
+  summands into an object of `Ob` factors through `(ι₁, ι₂)`, uniquely. It is `IsProd` with every
+  arrow reversed, written as `IsProd` is, an arrow with its two equations and every such arrow
+  equal to it, and relative to a class `Ob` of test objects as `IsProd` is.
+- *Why.* R_c⁺'s bundled category of case-defined arrows (`CaseTyped.ArrowCategory`'s
+  `caseArrowCategory`) has binary coproducts (`CaseTyped.Coproducts`'
+  `caseArrowCategory_isCoprod`), stated in the record in which its products
+  (`CaseTyped.ProductUniversal`) and its terminal object (`CaseTyped.TerminalObject`) are, with no
+  other category record.
+- *Scope.* Only what that statement needs: the definition. No lemma about coproducts is added, no
+  invariance under isomorphism or change of test objects, no transfer along
+  `FullyFaithfulTransfer`, and no initial object or general colimit. The module stays what it was,
+  the notions that its consumers state and the lemmas they use, not a library of general category
+  theory.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -400,6 +424,13 @@ def IsProd (Ob : 𝒞.Obj → Prop) {P Γ B : 𝒞.Obj} (π₁ : 𝒞.Hom P Γ) 
   ∀ Z, Ob Z → ∀ (f : 𝒞.Hom Z Γ) (g : 𝒞.Hom Z B), ∃ h : 𝒞.Hom Z P,
     (𝒞.comp π₁ h = f ∧ 𝒞.comp π₂ h = g) ∧
       ∀ h' : 𝒞.Hom Z P, 𝒞.comp π₁ h' = f → 𝒞.comp π₂ h' = g → h' = h
+
+/-- **A coproduct** of `Γ` and `B`, relative to the class `Ob` of test objects: every pair of
+arrows into an object of `Ob` factors through `(ι₁, ι₂)`, uniquely. The dual of `IsProd`. -/
+def IsCoprod (Ob : 𝒞.Obj → Prop) {P Γ B : 𝒞.Obj} (ι₁ : 𝒞.Hom Γ P) (ι₂ : 𝒞.Hom B P) : Prop :=
+  ∀ Z, Ob Z → ∀ (f : 𝒞.Hom Γ Z) (g : 𝒞.Hom B Z), ∃ h : 𝒞.Hom P Z,
+    (𝒞.comp h ι₁ = f ∧ 𝒞.comp h ι₂ = g) ∧
+      ∀ h' : 𝒞.Hom P Z, 𝒞.comp h' ι₁ = f → 𝒞.comp h' ι₂ = g → h' = h
 
 /-- **A terminal object**, relative to the class `Ob` of objects: an object of `Ob` into which
 every object of `Ob` has exactly one arrow, that is, a terminal object of the full subcategory on

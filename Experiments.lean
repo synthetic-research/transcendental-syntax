@@ -50,6 +50,9 @@ import Experiments.CaseTyped.LiteralCalibration
 import Experiments.CaseTyped.ProductPairing
 import Experiments.CaseTyped.ProductUniversal
 import Experiments.CaseTyped.PairingCalibration
+import Experiments.CaseTyped.TerminalObject
+import Experiments.CaseTyped.Coproducts
+import Experiments.CaseTyped.CoproductCalibration
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -71,6 +74,9 @@ import Experiments.CaseTyped.CutDischarge
 import Experiments.CaseTyped.CutDischargeCalibration
 import Experiments.CaseTyped.ContextSelected
 import Experiments.CaseTyped.ContextSelectedCalibration
+import Experiments.CaseTyped.TableCategory
+import Experiments.CaseTyped.TableCategoryProofs
+import Experiments.CaseTyped.TableCategoryCalibration
 import Experiments.CaseTyped.Naturals.Sorts
 import Experiments.CaseTyped.Naturals.Grid
 import Experiments.CaseTyped.Naturals.Formation
@@ -102,6 +108,9 @@ import Experiments.CaseTyped.Naturals.PMCalibration
 import Experiments.CaseTyped.ContextualCongruence
 import Experiments.CaseTyped.ContextualCongruenceProofs
 import Experiments.CaseTyped.ContextualCongruenceCalibration
+import Experiments.CaseTyped.ConstraintCompiler
+import Experiments.CaseTyped.ConstraintCompilerProofs
+import Experiments.CaseTyped.ConstraintCompilerCalibration
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.ColouredResidualRealisation
