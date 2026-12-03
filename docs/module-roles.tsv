@@ -520,6 +520,9 @@ Experiments.CaseTyped.Naturals.UnaryArrows	X
 Experiments.CaseTyped.Naturals.Parity	X
 Experiments.CaseTyped.Naturals.PM	X
 Experiments.CaseTyped.Naturals.PMCalibration	X
+Experiments.CaseTyped.ContextualCongruence	X
+Experiments.CaseTyped.ContextualCongruenceProofs	X
+Experiments.CaseTyped.ContextualCongruenceCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

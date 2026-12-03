@@ -102,6 +102,9 @@ import Experiments.CaseTyped.Naturals.UnaryArrows
 import Experiments.CaseTyped.Naturals.Parity
 import Experiments.CaseTyped.Naturals.PM
 import Experiments.CaseTyped.Naturals.PMCalibration
+import Experiments.CaseTyped.ContextualCongruence
+import Experiments.CaseTyped.ContextualCongruenceProofs
+import Experiments.CaseTyped.ContextualCongruenceCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
