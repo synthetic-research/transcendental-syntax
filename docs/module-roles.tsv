@@ -594,6 +594,9 @@ Experiments.CaseTyped.CoproductJointContextCalibration	X
 Experiments.CaseTyped.CentralStrictMaps	X
 Experiments.CaseTyped.CentralStrictMapProofs	X
 Experiments.CaseTyped.CentralStrictMapCalibration	X
+Experiments.CaseTyped.CaseArrowContexts	X
+Experiments.CaseTyped.CaseArrowContextProofs	X
+Experiments.CaseTyped.CaseArrowContextCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
