@@ -5250,7 +5250,6 @@ CaseTyped.PairingContexts.isJointUnionWindow_pointWindow	Experiments.CaseTyped.P
 CaseTyped.PairingContexts.isJointUnionWindow_transportLeft	Experiments.CaseTyped.PairingContextProofs	base	support	S0.pres	-	-	proved
 CaseTyped.PairingContexts.isJointUnionWindow_transportRight	Experiments.CaseTyped.PairingContextProofs	base	support	S0.pres	-	-	proved
 CaseTyped.PairingContexts.isValue_of_jointWindow	Experiments.CaseTyped.PairingContextProofs	base	support	S0.pres	-	-	proved
-CaseTyped.PairingContexts.isValue_pairTerm_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.pres	-	-	proved
 CaseTyped.PairingContexts.jointWindow	Experiments.CaseTyped.PairingContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.PairingContexts.jointWindow_genericPair_iff	Experiments.CaseTyped.PairingContextProofs	base	support	S0.pres	-	-	proved
 CaseTyped.PairingContexts.keyedPairing_of_selected	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7355264998,7357204609,6165622414,6166037431	proved

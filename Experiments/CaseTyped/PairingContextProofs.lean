@@ -78,8 +78,9 @@ instances, and so `HMGU`. **No unifier is used, and no `HMGU`.** What is proved 
   (`PairingContexts.sameHitsAt_of_sameJointHitting`).
 The invariant is not weakened: on per-star arrows, `SameJointHitting` is hitting alike every
 window of that class (`PairingContexts.sameJointHitting_iff_jointUnionWindows`). The cap at two
-is what makes two pairs enough; an exact count would need the unifier. That the pull-back *is*
-one typed pattern's window, where it has a pair, is not proved here.
+is what makes two pairs enough: a count capped higher would ask for a typed pattern through more
+pairs, and T1 is about two values. That the pull-back *is* one typed pattern's window, where it
+has a pair, is not proved here.
 
 **Source contract.** The statements are `CaseTyped.PairingContexts`'s, from the brief of this
 step (porter C2, wave 6 of #58's C3 programme); its source contract is theirs. The shape of the
@@ -118,7 +119,7 @@ selected form (`CaseTyped.ProductPairing`).
 - *(J2)* is proved through the windows of pairs and of inputs; it also follows from (J1) and T6.
 - *The closed endpoints* are the generated types' values `genValue`.
 
-**Choice.** Twenty-six of the 79 public declarations use `Classical.choice`, through
+**Choice.** Twenty-six of the 78 public declarations use `Classical.choice`, through
 `SelectedCompositeExecution` and `SelectedPairingExecution`, whose definitions depend on it,
 through #526's keyed join and its pole lemmas, or by a classical case distinction (whether a
 factor has a star; which window two arrows differ at): the twelve `_holds` theorems other than
@@ -128,9 +129,12 @@ factor has a star; which window two arrows differ at): the twelve `_holds` theor
 `PairingContexts.hitOnce_iff_of_equivC_doubled`; and the eight lemmas on what a context sends an
 arrow to (`PairingContexts.Context.sends_hole`, `.sends_compLeft`, `.sends_compRight`,
 `.sends_pairLeft`, `.sends_pairRight`, `.sends_comp`, `.respected_of_sends`,
-`.sameJointHitting_of_sends`). The other 53 use `propext` and `Quot.sound` at most, or no axiom:
-(J1) and (J7), the windows of joint patterns, the whole of "the crux" (the window class, the
-anti-unifiers and the four pull-backs), the capped counts and the counting step for a pairing.
+`.sameJointHitting_of_sends`). The other 52 use `propext` and `Quot.sound` at most, or no axiom:
+(J1) and (J7); the windows of joint patterns; the whole of "the crux" (the window class, the
+anti-unifiers and the four pull-backs); the capped counts, `PairingContexts.KeyedPairing`, the
+pair transports and the counting step for a pairing; the arrows read at a fixed typing; the
+relations and the typing of the contexts' one-star arrows;
+`PairingContexts.pointed_arrow_cases`; and `PairingContexts.Context.comp`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `jointHittingRefinesRectangles_holds` and `jointHittingOfPointCover_holds` (G1.comp, given S0.*);
@@ -146,8 +150,10 @@ S1.wire); `selectedPairingsExist_holds`, `jointWindowRead_holds`,
 `PairingContexts.exists_pairingContext` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
 `hittingSeparationClosedEndpoints_holds` and `contextEquivIffSameHittingClosedEndpoints_holds`
 (G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved, all in the namespace
-`PairingContexts`: the windows of joint patterns, covering at any window, the stars' relations
-of the contexts' one-star arrows and the arrows read at a fixed typing (S0.sequent); the
+`PairingContexts`: the windows of joint patterns and the invariant read through them, covering
+at any window, a star's relation as a joint pattern, the pair transports, the arrows read at a
+fixed typing, the relations and the typing of the contexts' one-star arrows and the three kinds
+of arrow whose stars relate one pair (S0.sequent); the
 instances of pairs, the window class with its pull-backs and the anti-unifiers (S0.pres;
 `genericPairCtx` and `inT_genericPair` S0.sorts); the capped counts, `KeyedPairing` and the
 counting step for a pairing (S0.exec); what a context sends an arrow to, `Context.comp` and the
@@ -227,13 +233,6 @@ theorem instanceSet_pair_iff {P Q x z : Term signature} :
     exact ⟨σ, hσ, h₁, h₂⟩
   · rintro ⟨σ, hσ, rfl, rfl⟩
     exact ⟨σ, hσ, subst_pairTerm σ P Q⟩
-
-/-- **The pair of two values is a value of the product** (support; ledger S0.pres), and
-conversely: `isValue_pair_inv`, as an equivalence. -/
-theorem isValue_pairTerm_iff {x z : Term signature} :
-    IsValue genSignature (.prod A B) (pairTerm x z) ↔
-      IsValue genSignature A x ∧ IsValue genSignature B z :=
-  ⟨isValue_pair_inv, fun h => .pair h.1 h.2⟩
 
 /-- **A pair inside a joint pattern is a pair of values** (support; ledger S0.pres): an instance
 of a term of `T_{A × B}` is a value of `A × B` (`isValue_of_instanceSet`). -/
@@ -1524,8 +1523,10 @@ clause, with the hypotheses each takes:
    `B × A`**, where the context starts, ends and pairs.
 7. it refines the rectangle invariant: (J1). None.
 
-So only clause 6 takes a hypothesis. That its atoms are needed is shown at a typing with no atom
-of a product sort (`calNoProductAtom_greatest`, in `CaseTyped.PairingContextCalibration`). -/
+So only clause 6 takes a hypothesis. That its atom of the product sort is needed is shown at a
+typing that has an atom of sort `1` and none of a product sort (`calNoProductAtom_greatest`, in
+`CaseTyped.PairingContextCalibration`). Whether its atom of sort `1` is needed is not settled
+here. -/
 theorem jointHittingGreatest_holds : jointHittingGreatest := by
   intro κ
   refine ⟨fun a b A B F F' ha hb hF hF' h => jointHittingEquivC_holds κ a b A B ha hb F F' hF hF' h,

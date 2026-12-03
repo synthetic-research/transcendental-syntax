@@ -90,7 +90,7 @@ smallest pattern that is none. This module states that invariant and what is to 
   any depth; `pairingContextCompleteness`, the converse, under `HMGU` with the two atoms;
   `pairingContextGreatest`, `PairingContextEquiv` is the greatest relation inside `≃_c` that the
   four formers keep, with no hypothesis, it refines `ContextEquiv`, and on per-star arrows it is
-  `SameJointHitting`.
+  `SameJointHitting` under `HMGU` with the two atoms.
 - *With no atom of sort `1`*: `hittingSeparationClosedEndpoints`, two per-star arrows `A → B`
   without `SameHitting` are separated by a two-sided context by composition that starts at `A`
   and ends at `B`; `contextEquivIffSameHittingClosedEndpoints`, so #526's iff holds under `HMGU`
@@ -135,8 +135,8 @@ separating context starts and ends at `1`, and its pairing lands at `B × A`.
 - The product-context note, #58 record 7357204609, "The invariant, and why", ll. 36–43: "A star
   A → B is one pattern of sort A × B, and a family is a multiset of them … Counts transport … Each
   count is read by one context: the one above, with z as the guard"; and ll. 25–34, "A smallest
-  separated pair". The note computes in an abstract model, which is not Lean: it is the source of
-  the conjectures, and is cited nowhere as evidence.
+  separated pair". The note computes in a bounded abstract model, which is not Lean: it is the
+  source of the conjectures and evidence for them, and nowhere a checked result.
 - The definitions it builds on: `SameHitting`, `StarRelates`, `ContextEquiv`, `oneStarArrow`
   (`CaseTyped.ContextualCongruence`); `PointCover` (`CaseTyped.ContextualCongruenceProofs`);
   `RespectedInsideEquivC` (`CaseTyped.ContextualCongruenceLaws`); `SelectedPairingExecution`
