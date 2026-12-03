@@ -500,6 +500,10 @@ Experiments.CaseTyped.Sliced.Execution	X
 Experiments.CaseTyped.Sliced.Targets	X
 Experiments.CaseTyped.NegativeGuards	X
 Experiments.CaseTyped.NegativeGuardProofs	X
+Experiments.CaseTyped.Naturals.ClosedPointsCalibration	X
+Experiments.CaseTyped.Naturals.Members	X
+Experiments.CaseTyped.Naturals.Normalisation	X
+Experiments.CaseTyped.Naturals.NormalisationCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
