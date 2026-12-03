@@ -10,8 +10,9 @@ reconstruction in the main library. This module proves the eight fixtures that t
 each by its `_holds` theorem: the tables, the counts (T5), the solved forms, the admitted values,
 and the 67 instances against the 45 by explicit counting (T6, the review of #535, review
 6166690965, item 9). It also states and proves one regression of its own, at tables with two
-objects. No module imports it, and no Gate 0 definition, base target, existing statement or
-checker changes.
+objects. No module imports it but two calibration modules that use its fixtures,
+`CaseTyped.SelectorCalibration` and `CaseTyped.CentralTableCalibration`; and no Gate 0 definition,
+base target, existing statement or checker changes.
 
 **The numbers, and their standing.** Every number below is now [Lean]: a theorem of this module
 proves it. [computed] is the blind reproduction's `reproduce.out`, which they agree with; it was
@@ -133,7 +134,8 @@ proved), with its data and its lemmas. Supplied here: nothing. Generated here: n
 **Imports.** `CaseTyped.CentralLawProofs`, for (T3)'s `Tables.forms_zeroAt_iff` and its
 companions, the span check and `Tables.admitted_values` and `Tables.admitted_classes`; through it
 `CaseTyped.CentralLaws`, for the fixtures' statements and data, and the checked layer of the
-constraint compiler. No calibration module is imported, and no module imports this one.
+constraint compiler. No calibration module is imported, and no module imports this one but
+`CaseTyped.SelectorCalibration` and `CaseTyped.CentralTableCalibration`, for their fixtures.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

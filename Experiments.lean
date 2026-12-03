@@ -154,6 +154,14 @@ import Experiments.CaseTyped.PairingContextReadingProofs
 import Experiments.CaseTyped.PairingContextReadingCalibration
 import Experiments.CaseTyped.CoproductJointContexts
 import Experiments.CaseTyped.CoproductJointContextProofs
+import Experiments.CaseTyped.Selectors
+import Experiments.CaseTyped.SelectorProofs
+import Experiments.CaseTyped.CentralRestriction
+import Experiments.CaseTyped.CentralRestrictionProofs
+import Experiments.CaseTyped.SelectorCalibration
+import Experiments.CaseTyped.CentralTables
+import Experiments.CaseTyped.CentralTableProofs
+import Experiments.CaseTyped.CentralTableCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
