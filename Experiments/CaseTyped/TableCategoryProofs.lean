@@ -134,9 +134,10 @@ no hom-set theorem for unrestricted membership, no internal empty type, nothing 
 boundary obligations, and no justification of the supplied selection. Closure is for table arrows,
 tables of total functions: nothing is proved here about tables of partial functions or of
 relations, whose selected composites `selectedExecutionConserves_holds` describes pair by pair.
-Nor is the cut of a selected composite itself treated: a selected composite presents a table, and
-the next cut is of that table's row table, which #512's conservation covers; the composite's own
-stars have their two rays in either order, at indices that the execution does not fix. No
+Nor is the cut of a selected composite itself treated here: a selected composite presents a table,
+and the next cut is of that table's row table, which #512's conservation covers; the composite's
+own stars have their two rays in either order, at indices that the execution does not fix
+(`CaseTyped.TableRawComposites`, the review of #528's third follow-up, treats that cut). No
 definition of Gate 0, no target of `CaseTyped.Targets`, no `EquivC`, `PSh` or
 `SelectedCompositeExecution`, and no statement of an existing theorem is changed: every
 declaration here is new. The follow-up of the review of #528 shows that the table category needs no
