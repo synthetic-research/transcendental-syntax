@@ -9,8 +9,9 @@ reconstruction in the main library. This module proves the eight fixtures that t
 `CaseTyped.CentralLaws` states on H8-15d's two fixtures (#58 record 7342327667, ll. 35 and 37),
 each by its `_holds` theorem: the tables, the counts (T5), the solved forms, the admitted values,
 and the 67 instances against the 45 by explicit counting (T6, the review of #535, review
-6166690965, item 9). No module imports it, and no Gate 0 definition, base target, existing
-statement or checker changes.
+6166690965, item 9). It also states and proves one regression of its own, at tables with two
+objects. No module imports it, and no Gate 0 definition, base target, existing statement or
+checker changes.
 
 **The numbers, and their standing.** Every number below is now [Lean]: a theorem of this module
 proves it. [computed] is the blind reproduction's `reproduce.out`, which they agree with; it was
@@ -31,6 +32,9 @@ not run here. H8-15d's own numbers stay withdrawn (7343109274).
   cocycle, naturality and vertical instances, the 13 are zero forms, and the 9 horizontal
   instances are the negatives of the 9 vertical ones; so the 45 have the satisfying records of
   all 67. The brief's hand analysis holds in every clause.
+- *At two objects* (`fixtureTwoObjects_holds`), this module's own tables, with no reference: 5
+  coordinates; 35, 13, 5, 2, 5, 2 and 2 instances, in all 64; and 27 admitted values, 3 times 9,
+  the numbers of normalised 2-cocycles of `C2` and of `C3` with values in `Z/3` [hand].
 
 **What it proves.**
 - *The tables* (`fixtureTables_holds`): the lists as written are the formulas of the two
@@ -57,6 +61,11 @@ not run here. H8-15d's own numbers stay withdrawn (7343109274).
   are computed by the kernel; that the cocycle, naturality and vertical laws have the satisfying
   assignments of the seven is `fixtureTwo_laws_iff_three`, by the brief's route; and that the
   vertical law alone has them is `fixtureTwo_laws_iff_vertical`.
+- *A regression at two objects* (`fixtureTwoObjects_holds`), stated here: at `twoObjects`, two
+  objects with identities only and the fibres `BC2` and `BC3`, each law's instances are listed
+  fibre by fibre, the cocycle family having `2³ + 3³` instances and not `5³`; and the compiled
+  family admits 27 values, 3 for one fibre times 9 for the other, through the solved form. It
+  exercises the typing tests beyond one object; it has no 2-cell between different 1-cells.
 
 **Findings.**
 - *The brief's hand analysis of fixture 2 is right in every clause.* One reason is to be read
@@ -104,17 +113,21 @@ verify the 67/45 discrepancy with explicit incidence/normalization counting".
 - *Equations in `Z/3` between numbers below 3 are read by the nine or 27 cases*
   (`eqMod_three_coord` and its three companions).
 - *The free coordinates of fixture 2 are `z_1` and `z_2`*: `c(1, 1)` and `z_1` would do as well.
+- *The regression at two objects is stated in this module*, not in the specification, as the
+  constraint compiler's regressions are: it is a check of the typing tests, added after the
+  specification was committed, and nothing is to be proved about it elsewhere.
 
 **Choice.** `Classical.choice` is used by the two theorems that state the classes of members,
 `fixtureOneAdmitted_holds` and `fixtureTwoAdmitted_holds`, through #520's classification by way of
 `Tables.admitted_classes`. Every other declaration uses at most `propext` and `Quot.sound`: the
-six other fixtures' proofs, and the counts `fixtureOne_admitted_values` and
-`fixtureTwo_admitted_values` among them.
+six other fixtures' proofs, the counts `fixtureOne_admitted_values` and
+`fixtureTwo_admitted_values`, and the regression `fixtureTwoObjects_holds` among them.
 
 **Ledger** (plan §4). Scope: base. Calibration: the eight fixtures' proofs (G1.rel, given S0.* and
 L.encoding), each with its statement's row, which is now proved; their lemmas (G1.rel, L.encoding;
-proved); and their data, the certificates, the solved forms' forms and the two records
-(L.encoding). Supplied here: nothing. Generated here: nothing.
+proved); their data, the certificates, the solved forms' forms and the two records (L.encoding);
+and the regression at two objects, stated and proved here (G1.rel, given S0.* and L.encoding;
+proved), with its data and its lemmas. Supplied here: nothing. Generated here: nothing.
 
 **Imports.** `CaseTyped.CentralLawProofs`, for (T3)'s `Tables.forms_zeroAt_iff` and its
 companions, the span check and `Tables.admitted_values` and `Tables.admitted_classes`; through it
@@ -594,6 +607,169 @@ theorem fixtureOneAdmitted_holds : fixtureOneAdmitted := by
   obtain ⟨L, hnodup, hlength, hadm, hcls⟩ := fixtureOne.admitted_classes fixtureOneFree
     fixtureOneRecord fixtureOne_free_lt fixtureOne_record_laws fixtureOne_record_cover
   exact ⟨L, hnodup, hlength.trans (by decide +kernel), hadm, hcls⟩
+
+/-! ## 3. A regression at two objects
+
+The two fixtures of H8-15d have one object, and their 2-cells are automorphisms. This regression,
+stated and proved here, exercises the typing tests at tables with two objects: each law's
+instances are listed fibre by fibre. It is this module's own, with no reference count. -/
+
+/-- **Tables with two objects** (calibration; ledger L.encoding): two objects `x` and `y` with
+their identity 1-cells and identity 2-cells only; the fibre over `x` is one point with the two
+arrows of `C2`, the numbers `0` and `1`, and the fibre over `y` one point with the three arrows of
+`C3`, the numbers `2`, `3` and `4`; the 1-cells act as the identity. `m = 3`. Entries at pairs
+that are not well-typed are `0`, or the identity's, and no law reads them. -/
+def twoObjects : Tables where
+  modulus := 3
+  cells1 := 2
+  cells2 := 2
+  points := 2
+  arrows := 5
+  sources1 := [0, 1]
+  targets1 := [0, 1]
+  identities1 := [0, 1]
+  composites1 := [[0, 0], [0, 1]]
+  sources2 := [0, 1]
+  targets2 := [0, 1]
+  identities2 := [0, 1]
+  verticals := [[0, 0], [0, 1]]
+  horizontals := [[0, 0], [0, 1]]
+  bases := [0, 1]
+  sources := [0, 0, 1, 1, 1]
+  targets := [0, 0, 1, 1, 1]
+  identities := [0, 2]
+  composites := [[0, 1, 0, 0, 0], [1, 0, 0, 0, 0], [0, 0, 2, 3, 4], [0, 0, 3, 4, 2],
+    [0, 0, 4, 2, 3]]
+  pointImages := [[0, 1], [0, 1]]
+  arrowImages := [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]]
+  components := [[0, 2], [0, 2]]
+
+/-- **The free coordinates at two objects** (calibration; ledger L.encoding): `c(1, 1)` over `x`,
+and `c(3, 3)` and `c(3, 4)` over `y`. -/
+def twoObjectsFree : List Nat := [0, 1, 2]
+
+/-- **The solved form at two objects** (calibration; ledger L.encoding): `c(4, 3) = c(3, 4)` and
+`c(4, 4) = c(3, 4) − c(3, 3)`, in `Z/3`; the cocycle over `x` is free. -/
+def twoObjectsSolution : List (Nat × Form) := [(3, .coord 2), (4, ⟨[(1, 2), (2, 1)], 0⟩)]
+
+/-- **The certificates at two objects** (calibration; ledger L.encoding): each solved form as a
+multiple of one cocycle instance, by its place among the 64 generated forms. -/
+def twoObjectsCertificates : List (List (Int × Nat)) := [[(2, 21)], [(2, 30)]]
+
+/-- **At two objects, the instances are listed fibre by fibre, and the system is the two fibres'**
+(calibration; ledger G1.rel, given S0.* and L.encoding; H8-15b, l. 17, "Enumerate all well-typed
+indices of each law"): at `twoObjects`, *equalities of lists and of numbers*, each computed by the
+kernel, and one count of admitted values.
+- The coordinates are `c(1, 1)` in the fibre over `x`, and `c(3, 3)`, `c(3, 4)`, `c(4, 3)` and
+  `c(4, 4)` in the fibre over `y`: 5. No `c` pairs arrows of two fibres, and there is no `b`, `t`
+  or `z`, every 1-cell and 2-cell being an identity.
+- The instances by family are 35, 13, 5, 2, 5, 2 and 2, in all 64: the cocycle family has
+  `2³ + 3³` instances and not `5³`, the functor family `2² + 3²`, the naturality and compositor
+  naturality families `2 + 3`, and the vertical, associativity and horizontal families one for
+  each object. So the typing tests keep an index in one fibre, over the right object.
+- 8 instances have a form that is not zero, all in the cocycle family and in the fibre over `y`;
+  the largest scope is 3.
+- The compiled family admits exactly 27 values: 3 for the fibre over `x` times 9 for the fibre
+  over `y`. These are the numbers of normalised 2-cocycles of `C2` and of `C3` with values in
+  `Z/3` [hand, by this module's author: a normalised 2-cochain of `C2` is one value and is a
+  cocycle; those of `C3` are the 3 coboundaries times `H²(C3; Z/3)`, of order 3].
+
+New numbers [Lean], with no reference in the reproduction, which has no table with two objects;
+*admission* in the last clause, with no pole and no axiom of choice. -/
+def fixtureTwoObjects : Prop :=
+  twoObjects.coordinates = [.c 1 1, .c 3 3, .c 3 4, .c 4 3, .c 4 4] ∧
+  twoObjects.instanceCounts = [35, 13, 5, 2, 5, 2, 2] ∧
+  twoObjects.instanceCounts = [2 ^ 3 + 3 ^ 3, 2 ^ 2 + 3 ^ 2, 2 + 3, 2, 2 + 3, 2, 2] ∧
+  twoObjects.constraints.length = 64 ∧
+  twoObjects.nonzeroCounts = [8, 0, 0, 0, 0, 0, 0] ∧
+  twoObjects.largestScope = 3 ∧
+  ∃ L : List (Term signature), L.Nodup ∧ L.length = 27 ∧ 27 = 3 * 9 ∧
+    ∀ v, GuardAdmitted twoObjects.shape.sort (twoObjects.shape.guards twoObjects.constraints)
+      v ↔ v ∈ L
+
+/-- **At two objects, the solved forms are combinations of the generated forms** (calibration;
+ledger L.encoding), computed by the kernel. -/
+theorem twoObjects_solved_of_forms :
+    Form.spanCheck 3 twoObjects.forms (solvedForms twoObjectsSolution) twoObjectsCertificates =
+      true := by
+  decide +kernel
+
+/-- **At two objects, every generated form is a combination of the solved forms** (calibration;
+ledger L.encoding), computed by the kernel. -/
+theorem twoObjects_forms_of_solved :
+    Form.spanCheck 3 (solvedForms twoObjectsSolution) twoObjects.forms
+      (twoObjects.forms.map (Form.reduction (twoObjectsSolution.map fun p => p.1))) = true := by
+  decide +kernel
+
+/-- **A coordinate equal to twice one coordinate plus another, in `Z/3`** (calibration; ledger
+L.encoding). -/
+theorem eqMod_three_doublePlus : ∀ x : Nat, x < 3 → ∀ y : Nat, y < 3 → ∀ z : Nat, z < 3 →
+    (EqMod 3 (x : Int) (0 + (2 * (y : Int) + (1 * (z : Int) + 0))) ↔ x = (2 * y + z) % 3) := by
+  decide
+
+/-- **At two objects, the seven laws of a record are two equations between numbers below 3**
+(calibration; ledger G1.rel, given S0.* and L.encoding): through the solved form, as at the two
+fixtures. -/
+theorem twoObjects_records_iff {a : Nat → Nat} (ha : twoObjects.IsRecord a) :
+    twoObjects.Laws a ↔ a 3 = a 2 ∧ a 4 = (2 * a 1 + a 2) % 3 := by
+  have hlen : twoObjects.coordinates.length = 5 := by decide +kernel
+  have r : ∀ i, i < 5 → a i < 3 := fun i hi => ha i (by rw [hlen]; exact hi)
+  have c3 := eqMod_three_coord _ (r 3 (by decide)) _ (r 2 (by decide))
+  have c4 := eqMod_three_doublePlus _ (r 4 (by decide)) _ (r 1 (by decide)) _ (r 2 (by decide))
+  have hlaws : twoObjects.Laws a ↔
+      ∀ p ∈ twoObjectsSolution, EqMod 3 (a p.1) (p.2.eval a) :=
+    (twoObjects.forms_zeroAt_iff a).symm.trans
+      (Iff.trans ⟨Form.zeroAt_of_spanCheck twoObjects_solved_of_forms,
+          Form.zeroAt_of_spanCheck twoObjects_forms_of_solved⟩
+        (solvedForms_zeroAt_iff 3 twoObjectsSolution a))
+  rw [hlaws]
+  show (∀ p ∈ [((3 : Nat), Form.coord 2), (4, ⟨[(1, 2), (2, 1)], 0⟩)],
+    EqMod 3 (a p.1) (p.2.eval a)) ↔ _
+  rw [List.forall_mem_cons, List.forall_mem_cons]
+  exact ⟨fun ⟨h3, h4, _⟩ => ⟨c3.mp h3, c4.mp h4⟩,
+    fun ⟨h3, h4⟩ => ⟨c3.mpr h3, c4.mpr h4, fun _ h => absurd h List.not_mem_nil⟩⟩
+
+/-- **The record of a choice of the three free coordinates at two objects** (calibration; ledger
+L.encoding). -/
+def twoObjectsRecord (u : List Nat) : Nat → Nat := fun i =>
+  [u.getD 0 0, u.getD 1 0, u.getD 2 0, u.getD 2 0, (2 * u.getD 1 0 + u.getD 2 0) % 3].getD i 0
+
+/-- **The 27 records of the solved form at two objects** (calibration; ledger L.encoding): by the
+27 cases, computed by the kernel. -/
+theorem twoObjectsRecord_spec : ∀ u ∈ tuplesBelow [3, 3, 3],
+    twoObjectsFree.map (twoObjectsRecord u) = u ∧ (∀ i, i < 5 → twoObjectsRecord u i < 3) ∧
+      twoObjectsRecord u 3 = twoObjectsRecord u 2 ∧
+      twoObjectsRecord u 4 = (2 * twoObjectsRecord u 1 + twoObjectsRecord u 2) % 3 := by
+  decide +kernel
+
+/-- **At two objects, the instances are listed fibre by fibre, and the system is the two fibres',
+proved** (calibration; ledger G1.rel, given S0.* and L.encoding): `fixtureTwoObjects`. The counts
+are computed by the kernel; the 27 admitted values are counted by `Tables.admitted_values` at the
+solved form (`twoObjects_records_iff`, `twoObjectsRecord_spec`), as at the two fixtures. No axiom
+of choice. -/
+theorem fixtureTwoObjects_holds : fixtureTwoObjects := by
+  have hlen : twoObjects.coordinates.length = 5 := by decide +kernel
+  have h := twoObjects.admitted_values twoObjectsFree twoObjectsRecord
+    (by rw [hlen]; decide)
+    (fun u hu => by
+      obtain ⟨h₁, h₂, h₃⟩ := twoObjectsRecord_spec u hu
+      have hr : twoObjects.IsRecord (twoObjectsRecord u) := fun i hi =>
+        h₂ i (by rw [← hlen]; exact hi)
+      exact ⟨h₁, hr, (twoObjects_records_iff hr).mpr h₃⟩)
+    (fun a ha hl i hi => by
+      obtain ⟨h3, h4⟩ := (twoObjects_records_iff ha).mp hl
+      rw [hlen] at hi
+      match i, hi with
+      | 0, _ => rfl
+      | 1, _ => rfl
+      | 2, _ => rfl
+      | 3, _ => exact h3
+      | 4, _ => exact h4
+      | i + 5, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 5 i)))
+  unfold fixtureTwoObjects
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel,
+    _, h.1, (List.length_map _).trans (by decide +kernel), by decide, h.2⟩
 
 end CentralLaws
 

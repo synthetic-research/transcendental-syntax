@@ -6111,6 +6111,7 @@ CaseTyped.centralLaws_vertical_holds	Experiments.CaseTyped.CentralLawProofs	base
 CaseTyped.centralLaws_wellScoped_holds	Experiments.CaseTyped.CentralLawProofs	base	generated	G1.rel	S0.*,L.encoding	7342327667,6166690965	proved
 CaseTyped.CentralLaws.eqMod_three_coord	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.CentralLaws.eqMod_three_double	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
+CaseTyped.CentralLaws.eqMod_three_doublePlus	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.CentralLaws.eqMod_three_doubleSum	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.CentralLaws.eqMod_three_sum	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.CentralLaws.fixtureOneAdmitted_holds	Experiments.CaseTyped.CentralLawCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874,7343109274,6166690965	proved
@@ -6132,6 +6133,8 @@ CaseTyped.CentralLaws.fixtureTwoAdmitted_holds	Experiments.CaseTyped.CentralLawC
 CaseTyped.CentralLaws.fixtureTwoCertificates	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	target
 CaseTyped.CentralLaws.fixtureTwoCounts_holds	Experiments.CaseTyped.CentralLawCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874,7343109274,6166690965	proved
 CaseTyped.CentralLaws.fixtureTwoIncidence_holds	Experiments.CaseTyped.CentralLawCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874,7343109274,6166690965	proved
+CaseTyped.CentralLaws.fixtureTwoObjects	Experiments.CaseTyped.CentralLawCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
+CaseTyped.CentralLaws.fixtureTwoObjects_holds	Experiments.CaseTyped.CentralLawCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
 CaseTyped.CentralLaws.fixtureTwoRecord	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	target
 CaseTyped.CentralLaws.fixtureTwoRecord_spec	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.CentralLaws.fixtureTwoSolved_holds	Experiments.CaseTyped.CentralLawCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667,7343331874,7343109274,6166690965	proved
@@ -6149,3 +6152,12 @@ CaseTyped.CentralLaws.fixtureTwo_solved_of_forms	Experiments.CaseTyped.CentralLa
 CaseTyped.CentralLaws.fixtureTwo_solved_of_vertical	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
 CaseTyped.CentralLaws.solvedForms	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	target
 CaseTyped.CentralLaws.solvedForms_zeroAt_iff	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
+CaseTyped.CentralLaws.twoObjects	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	target
+CaseTyped.CentralLaws.twoObjectsCertificates	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	target
+CaseTyped.CentralLaws.twoObjectsFree	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	target
+CaseTyped.CentralLaws.twoObjectsRecord	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	target
+CaseTyped.CentralLaws.twoObjectsRecord_spec	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
+CaseTyped.CentralLaws.twoObjectsSolution	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	target
+CaseTyped.CentralLaws.twoObjects_forms_of_solved	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved
+CaseTyped.CentralLaws.twoObjects_records_iff	Experiments.CaseTyped.CentralLawCalibration	base	calibration	G1.rel	S0.*,L.encoding	7342327667	proved
+CaseTyped.CentralLaws.twoObjects_solved_of_forms	Experiments.CaseTyped.CentralLawCalibration	base	calibration	L.encoding	-	7342327667	proved

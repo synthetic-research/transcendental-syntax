@@ -170,7 +170,8 @@ every number below now is. H8-15d's own numbers are evidence of nothing: its aut
   different 1-cells, flat and decidable. The reproduction covers one object and 2-automorphisms
   only, so at any other tables the conventions are this module's reading of the note: the typing
   tests, the fibre that an index lies over, and the roles of `u`, `u′`, `w` and `w′` in the
-  naturality and horizontal laws.
+  naturality and horizontal laws. The calibration has one regression at two objects
+  (`CentralLaws.fixtureTwoObjects`), and none with a 2-cell between different 1-cells.
 - *Total tables with typing tests*, not `Option`: a composite is read at any pair, an entry
   beyond a table is `0`, and each law lists its instances at its well-typed indices only. An arrow
   is over the source of a 1-cell when its source point is.
