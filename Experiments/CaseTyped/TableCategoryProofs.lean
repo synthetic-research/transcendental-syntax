@@ -61,6 +61,16 @@ proved. No statement is changed. Composition is by H3c's selected execution, #51
   presents has the composite of the factors' functions, by closure; and every finite size, zero
   included, is a carrier's (`exists_tableCarrier_length`, by the carriers of the generated types,
   `valuesCarrier`, at #498's `sizedType`).
+- *The category, bundled* (`tableCategoryBundled_holds`), under `HMGU`: the record
+  `tableCategory hMGU`, a `LocalisedStellar.CategoryData` on the carriers and the classes of table
+  arrows (`TableHom`). Its identity is the identity table's class (`TableHom.id`). Its composition
+  (`TableHom.comp`) chooses a table arrow presented by a selected composite of two
+  representatives' row tables (`exists_presented_composite`, `TableArrowRep.comp`), and is well
+  defined because tables read off selected composites of equal factors are equal
+  (`tableEq_of_presented`); every selected composite, at any atom, and every table arrow that it
+  presents compute the composite class (`TableHom.comp_ofRep`). The unit laws and associativity are
+  equations of classes (`TableHom.id_comp`, `TableHom.comp_id`, `TableHom.comp_assoc`), and the
+  empty carrier has exactly one arrow to every object (`TableHom.eq_ofRep_nil`), with no unifier.
 
 **Source contract.**
 - The statements, and the reviews and the record they come from, are
@@ -92,6 +102,10 @@ existing theorem is changed: every declaration here is new.
 - *A presentation is built from rows* (`presentsTable_of_rows`): a row at each occurrence, the
   rows those of the table, each once. The position of an occurrence's row in the table is chosen,
   the library's terms having no decidable equality.
+- *The bundled composition takes `HMGU`*, as #498's `CaseHom.comp` does, and cuts at the atom
+  `1`, as #498 does; `TableHom.comp_ofRep` is at every atom. The chosen representative is a table
+  arrow presented by a selected composite, so two choices are made, the composite and the table;
+  neither is seen on the classes.
 - *The generic list lemmas* stay here, each with one consumer: `perm_of_nodup_of_mem_iff`,
   `exists_indexBijection_of_mem_iff` and `exists_rows_of_forall_mem`. The library's
   `LocalisedStellar.nodup_of_map` and `ProofStructure.inj_of_nodup_map` are used as they stand.
@@ -100,8 +114,12 @@ existing theorem is changed: every declaration here is new.
 each occurrence's row and the inverse of the correspondence (`IndexBijection.ofBijective`), and by
 the declarations that mention a selected composite, through `SelectedCompositeExecution` (the cut
 union's relocations and `freezeRay`, as in `CaseTyped.CutDischarge`): `tableComposite_rows`,
-`tableClosure_holds`, `tableCompositeExists_holds`, `tableUnits_holds`, `tableAssoc_holds` and
-`tableComparison_holds`, the last in its composition clause only.
+`tableClosure_holds`, `tableCompositeExists_holds`, `tableUnits_holds`, `tableAssoc_holds`,
+`tableComparison_holds`, in its composition clause only, `tableEq_of_presented`,
+`exists_presented_composite`, and with them the bundled composition, which also chooses its
+representative (`Classical.choose`): `TableArrowRep.comp`, `TableArrowRep.comp_spec`,
+`TableHom.comp`, `TableHom.comp_ofRep`, `TableHom.id_comp`, `TableHom.comp_id`,
+`TableHom.comp_assoc`, `tableCategory` and `tableCategoryBundled_holds`.
 Choice-free: the three list lemmas, the grammar's lemmas
 (`IsTableArrow.nodup_inputs`, `IsTableArrow.nodup`, `IsTableArrow.input_mem`,
 `IsTableArrow.output_mem`, `IsTableArrow.total`, `IsTableArrow.functional`,
@@ -116,15 +134,22 @@ initial object's (`rowTable_nil`, `TableCarrier.eq_emptyCarrier`, `isTableArrow_
 `TableCarrier.mem_iff_get`, `TableFunction.mem_iff`, `TableFunction.unique`,
 `exists_tableFunction`, `tableEq_iff_tableFunction_eq`, `exists_tableArrow_of_function`,
 `tableFunction_idTable`, `valuesCarrier`, `valuesCarrier_isValuesOf`,
-`exists_tableCarrier_length`).
+`exists_tableCarrier_length`), and, of the bundled interface, `TableArrowRep.id`, `TableHom.id`,
+`TableHom.ofRep_eq_ofRep_iff` and `TableHom.eq_ofRep_nil`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing; the grammar is
 `CaseTyped.TableCategory`'s, and the selection is #512's `IsSelectedExecution` (supplied, S0.exec).
 Generated here, with the H3c record: `tableEqRowOrder_holds`, `tablePresentation_holds` and
 `tableInitial_holds` (G1.comp, given S0.*); `tableComposite_rows`, `tableClosure_holds`,
 `tableUnits_holds` and `tableAssoc_holds` (G1.comp, given S0.*, S1.wire);
-`tableCompositeExists_holds` (G1.comp, given S0.*, S1.wire, L.hMGU); and `tableComparison_holds`
-(G1.cmor, given S0.*, S1.wire). Support: the grammar's lemmas, the units' and the initial object's
+`tableCompositeExists_holds` (G1.comp, given S0.*, S1.wire, L.hMGU); `tableComparison_holds`
+(G1.cmor, given S0.*, S1.wire); and the bundled category's: `tableEq_of_presented` (G1.comp, given
+S0.*, S1.wire), `exists_presented_composite`, `TableHom.comp_ofRep`, `TableHom.id_comp`,
+`TableHom.comp_id`, `TableHom.comp_assoc` and `tableCategoryBundled_holds` (G1.comp, given S0.*,
+S1.wire, L.hMGU), and `TableHom.eq_ofRep_nil` (G1.comp, given S0.*). Support: the bundled
+interface's definitions and lemmas (G1.comp: `TableArrowRep.id`, `TableArrowRep.comp`,
+`TableArrowRep.comp_spec`, `TableHom.id`, `TableHom.comp`, `TableHom.ofRep_eq_ofRep_iff`,
+`tableCategory`), the grammar's lemmas, the units' and the initial object's
 (S0.sequent; `tableEq_iff_perm` S0.interface; `TableCarrier.eq_emptyCarrier` S0.pres), the
 presentation's lemmas (S0.exec), the comparison's lemmas on functions (G1.cmor) and on carriers
 (S0.pres: `TableCarrier.get_injective`, `TableCarrier.mem_iff_get`, `valuesCarrier`,
@@ -139,11 +164,11 @@ presentation's lemmas (S0.exec), the comparison's lemmas on functions (G1.cmor) 
 `selectedEmptyAbsorbs_holds`, `selectedExecutionExists_holds`), `CaseTyped.Composition`
 (`compositeRelocations_root`), `CaseTyped.Realisation` (`groundStar`), `CaseTyped.Sorts`
 (`exists_fin_family`, `eq_nil_of_forall_not_mem`, `unitTerm`, `InTWith.plainTerm`),
-`LocalisedStellar.GNetCells`
-(`nodup_of_map`), the localised model's `siteRay_inj` and `rename_siteRay`, and the library's
-`ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`, `IndexBijection.ofBijective`,
-`starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`, `Term.subst_of_ground` and
-`RawStar.Variant`'s lemmas. It imports no calibration module; no foundation module imports it.
+`LocalisedStellar.GNetCells` (`nodup_of_map`), the localised model's `siteRay_inj` and
+`rename_siteRay`, and the library's `ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`,
+`IndexBijection.ofBijective`, `starAt_of_eq_some`, `not_occurs_empty`, `Term.rename_eq_subst`,
+`Term.subst_of_ground` and `RawStar.Variant`'s lemmas; and `LocalisedStellar.CategoryData`, for the
+record. It imports no calibration module; no foundation module imports it.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -984,5 +1009,188 @@ theorem tableComparison_holds : tableComparison := by
     exact ⟨φ, hφ, fun φ' hφ' => TableFunction.unique hφ hφ' hF⟩
   · exact ((((tableClosure_holds b X Y Z F G hF hG).2 E hE).1 H).mp hH).2 _ _ |>.mpr
       ⟨_, hφ i, hψ (φ i)⟩
+
+/-! ## The bundled category, under `HMGU`
+
+The quotient interface, as #498's `CaseHom` has it for the case-defined arrows: the hom-types are
+the specification's `TableHom`, the classes of table arrows under the explicit equality.
+Composition takes `HMGU` as an explicit argument and composes by selected execution: it chooses a
+selected composite of the row tables of two representatives and a table arrow that it presents
+(`exists_presented_composite`, `TableArrowRep.comp`), and it is well defined because every table
+read off every selected composite of equal factors is equal (`tableEq_of_presented`). The chosen
+composite is the only choice made: every actual selected composite, at any atom, and every table
+arrow that it presents compute the same class (`TableHom.comp_ofRep`). The laws are equations of
+classes, and the record is `tableCategory`. -/
+
+section Bundled
+
+variable {W X Y Z : TableCarrier}
+
+/-- **Tables read off selected composites of equal factors are equal** (generated; ledger G1.comp,
+given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec)): for table arrows
+`F`, `F'` from `X` to `Y` and `G`, `G'` from `Y` to `Z`, equal in the explicit equality pair by
+pair, every list presented by a selected composite of `F` then `G`, at any atom, is equal to every
+list presented by a selected composite of `F'` then `G'`, at any atom: each is a table of its
+composite function (`tableClosure_holds`), and the two composite functions have the same pairs. So
+composition by selected execution is well defined on the classes, and does not depend on the
+execution, on the table read off it, or on the cut's atom. -/
+theorem tableEq_of_presented {F F' G G' H H' : List (Term signature × Term signature)}
+    (hF : IsTableArrow X Y F) (hF' : IsTableArrow X Y F') (hG : IsTableArrow Y Z G)
+    (hG' : IsTableArrow Y Z G') (hFF : TableEq F F') (hGG : TableEq G G') {b b' : Nat}
+    {E E' : RawConstellation signature}
+    (hE : SelectedCompositeExecution b (rowTable F) (rowTable G) E) (hH : PresentsTable E H)
+    (hE' : SelectedCompositeExecution b' (rowTable F') (rowTable G') E')
+    (hH' : PresentsTable E' H') : TableEq H H' := by
+  have hc := ((((tableClosure_holds b X Y Z F G hF hG).2 E hE).1 H).mp hH).2
+  have hc' := ((((tableClosure_holds b' X Y Z F' G' hF' hG').2 E' hE').1 H').mp hH').2
+  intro x z
+  rw [hc x z, hc' x z]
+  exact ⟨fun ⟨y, h₁, h₂⟩ => ⟨y, (hFF x y).mp h₁, (hGG y z).mp h₂⟩,
+    fun ⟨y, h₁, h₂⟩ => ⟨y, (hFF x y).mpr h₁, (hGG y z).mpr h₂⟩⟩
+
+/-- **With principal unifiers, some selected composite of two table arrows presents a table arrow**
+(generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU, with the supplied selection
+`IsSelectedExecution` (S0.exec)): a selected composite exists (`tableCompositeExists_holds`), at
+the atom `1`, as #498 cuts, and it presents the composite function's table
+(`tableClosure_holds`). -/
+theorem exists_presented_composite (hMGU : HMGU) (F : TableArrowRep X Y)
+    (G : TableArrowRep Y Z) :
+    ∃ H : TableArrowRep X Z, ∃ E, SelectedCompositeExecution 1 (rowTable F.1) (rowTable G.1) E ∧
+      PresentsTable E H.1 := by
+  obtain ⟨E, hE⟩ := (tableCompositeExists_holds 1 X Y Z F.1 G.1 F.2 G.2).1 hMGU
+  obtain ⟨⟨H, hH, hc⟩, hcl⟩ := tableClosure_holds 1 X Y Z F.1 G.1 F.2 G.2
+  exact ⟨⟨H, hH⟩, E, hE, ((hcl E hE).1 H).mpr ⟨hH, hc⟩⟩
+
+namespace TableArrowRep
+
+/-- **The identity table, as a representative** (support; ledger G1.comp). No choice. -/
+def id (X : TableCarrier) : TableArrowRep X X :=
+  ⟨idTable X, isTableArrow_idTable X⟩
+
+/-- **A composite by selected execution, chosen** (support; ledger G1.comp, given L.hMGU): with
+principal unifiers some selected composite of the two row tables presents a table arrow
+(`exists_presented_composite`); one such table arrow is chosen, by `Classical.choose`. `F` comes
+first: this is `G ∘ F`. -/
+noncomputable def comp (hMGU : HMGU) (F : TableArrowRep X Y) (G : TableArrowRep Y Z) :
+    TableArrowRep X Z :=
+  Classical.choose (exists_presented_composite hMGU F G)
+
+/-- **The chosen composite is presented by a selected composite of the row tables** (support;
+ledger G1.comp). -/
+theorem comp_spec (hMGU : HMGU) (F : TableArrowRep X Y) (G : TableArrowRep Y Z) :
+    ∃ E, SelectedCompositeExecution 1 (rowTable F.1) (rowTable G.1) E ∧
+      PresentsTable E (comp hMGU F G).1 :=
+  Classical.choose_spec (exists_presented_composite hMGU F G)
+
+end TableArrowRep
+
+namespace TableHom
+
+/-- **Two table arrows have one class exactly when they are equal in the explicit equality**
+(support; ledger G1.comp). -/
+theorem ofRep_eq_ofRep_iff {F F' : TableArrowRep X Y} :
+    ofRep F = ofRep F' ↔ TableEq F.1 F'.1 :=
+  ⟨fun h => Quotient.exact (s := tableSetoid X Y) h,
+    fun h => Quotient.sound (s := tableSetoid X Y) h⟩
+
+/-- **The identity class at `X`**, that of the identity table (support; ledger G1.comp). -/
+def id (X : TableCarrier) : TableHom X X :=
+  ofRep (TableArrowRep.id X)
+
+/-- **Composition on the classes, by selected execution, with principal unifiers** (support; ledger
+G1.comp, given S0.*, S1.wire and L.hMGU): the class of the chosen table arrow presented by a
+selected composite of two representatives' row tables (`TableArrowRep.comp`), the same for all
+representatives (`tableEq_of_presented`). `f` comes first, as in `SelectedCompositeExecution`: this
+is `g ∘ f`. -/
+noncomputable def comp (hMGU : HMGU) : TableHom X Y → TableHom Y Z → TableHom X Z :=
+  Quotient.lift₂ (fun F G => ofRep (TableArrowRep.comp hMGU F G)) fun F G F' G' hF hG => by
+    obtain ⟨E, hE, hH⟩ := TableArrowRep.comp_spec hMGU F G
+    obtain ⟨E', hE', hH'⟩ := TableArrowRep.comp_spec hMGU F' G'
+    exact Quotient.sound (tableEq_of_presented F.2 F'.2 G.2 G'.2 hF hG hE hH hE' hH')
+
+/-- **Every selected composite computes the composite class** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU, with the supplied selection `IsSelectedExecution` (S0.exec)): for table
+arrows `F` and `G`, every selected composite `E` of their row tables, at any atom, and every table
+arrow `H` that `E` presents, the class `comp hMGU [F] [G]` is the class of `H`, whichever composite
+and table `comp` chose (`tableEq_of_presented`). So the choice of a representative composite is
+invisible on the classes. -/
+theorem comp_ofRep (hMGU : HMGU) (F : TableArrowRep X Y) (G : TableArrowRep Y Z) {b : Nat}
+    {E : RawConstellation signature} {H : TableArrowRep X Z}
+    (hE : SelectedCompositeExecution b (rowTable F.1) (rowTable G.1) E)
+    (hH : PresentsTable E H.1) : comp hMGU (ofRep F) (ofRep G) = ofRep H := by
+  obtain ⟨E₀, hE₀, hH₀⟩ := TableArrowRep.comp_spec hMGU F G
+  exact Quotient.sound (tableEq_of_presented F.2 F.2 G.2 G.2 (fun _ _ => Iff.rfl)
+    (fun _ _ => Iff.rfl) hE₀ hH₀ hE hH)
+
+/-- **The identity is a left unit, as an equation of classes** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU): `tableUnits_holds`, on the chosen composite. -/
+theorem id_comp (hMGU : HMGU) (f : TableHom X Y) : comp hMGU (id X) f = f :=
+  Quotient.inductionOn f fun F => by
+    obtain ⟨E, hE, hH⟩ := TableArrowRep.comp_spec hMGU (TableArrowRep.id X) F
+    exact Quotient.sound ((((tableUnits_holds X).2 1 Y F.1 F.2).1 E hE).2 _ hH)
+
+/-- **The identity is a right unit, as an equation of classes** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU): `tableUnits_holds`, on the chosen composite. -/
+theorem comp_id (hMGU : HMGU) (f : TableHom X Y) : comp hMGU f (id Y) = f :=
+  Quotient.inductionOn f fun F => by
+    obtain ⟨E, hE, hH⟩ := TableArrowRep.comp_spec hMGU F (TableArrowRep.id Y)
+    exact Quotient.sound ((((tableUnits_holds X).2 1 Y F.1 F.2).2 E hE).2 _ hH)
+
+/-- **Composition is associative, as an equation of classes** (generated; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU): `tableAssoc_holds`, on the four chosen composites. -/
+theorem comp_assoc (hMGU : HMGU) (f : TableHom W X) (g : TableHom X Y) (h : TableHom Y Z) :
+    comp hMGU (comp hMGU f g) h = comp hMGU f (comp hMGU g h) :=
+  Quotient.inductionOn₃ f g h fun F G H => by
+    obtain ⟨E₁, hE₁, hK₁⟩ := TableArrowRep.comp_spec hMGU F G
+    obtain ⟨E₂, hE₂, hL⟩ := TableArrowRep.comp_spec hMGU (TableArrowRep.comp hMGU F G) H
+    obtain ⟨E₃, hE₃, hK₂⟩ := TableArrowRep.comp_spec hMGU G H
+    obtain ⟨E₄, hE₄, hL'⟩ := TableArrowRep.comp_spec hMGU F (TableArrowRep.comp hMGU G H)
+    exact Quotient.sound (tableAssoc_holds 1 1 W X Y Z F.1 G.1 H.1 F.2 G.2 H.2 E₁ E₂ E₃ E₄ _ _ _ _
+      hE₁ hK₁ hE₂ hL hE₃ hK₂ hE₄ hL').2.2
+
+/-- **There is exactly one class of table arrows out of the empty carrier** (generated; ledger
+G1.comp, given S0.*): the empty table's, by `tableInitial_holds`. No unifier is asked. -/
+theorem eq_ofRep_nil (Y : TableCarrier) (f : TableHom emptyCarrier Y) :
+    f = ofRep ⟨[], isTableArrow_nil Y⟩ :=
+  Quotient.inductionOn f fun F =>
+    Quotient.sound (s := tableSetoid emptyCarrier Y) ((tableInitial_holds.2.2 Y).2.1 F.1 F.2)
+
+end TableHom
+
+/-- **The table category, as data, with principal unifiers** (support; ledger G1.comp, given S0.*,
+S1.wire and L.hMGU; the review of #512, item 8): the record `LocalisedStellar.CategoryData` whose
+objects are the carriers, whose arrows `X → Y` are the classes of table arrows under the explicit
+equality (`TableHom`), whose identities are the identity tables' classes (`TableHom.id`), and whose
+composition is by selected execution (`TableHom.comp`: the record's `comp g f` is
+`TableHom.comp hMGU f g`). Its unit laws and associativity are `TableHom.comp_id`,
+`TableHom.id_comp` and `TableHom.comp_assoc`. `HMGU` is its one hypothesis, for the existence of a
+selected composite of two nonempty tables; it is not used out of the empty carrier
+(`TableHom.eq_ofRep_nil`). -/
+noncomputable def tableCategory (hMGU : HMGU) : LocalisedStellar.CategoryData where
+  Obj := TableCarrier
+  Hom := TableHom
+  comp g f := TableHom.comp hMGU f g
+  id := TableHom.id
+  id_comp f := TableHom.comp_id hMGU f
+  comp_id f := TableHom.id_comp hMGU f
+  assoc h g f := (TableHom.comp_assoc hMGU f g h).symm
+
+end Bundled
+
+/-- **`tableCategoryBundled`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU, with
+the supplied selection `IsSelectedExecution` (S0.exec); the review of #512, item 8): the record
+`tableCategory hMGU`, with the identity maps as the identification of its objects with the carriers
+and of its arrows with the classes of table arrows. Its identity at `X` is the class of the
+identity table, by definition; its composition is computed by every selected composite
+(`TableHom.comp_ofRep`); and the empty carrier has exactly one arrow to every object
+(`TableHom.eq_ofRep_nil`). With choice, through the selected composite and the chosen
+representative. -/
+theorem tableCategoryBundled_holds : tableCategoryBundled := fun hMGU =>
+  ⟨tableCategory hMGU, fun X => X, fun _ _ f => f,
+    ⟨fun _ _ h => h, fun O => ⟨O, rfl⟩⟩,
+    fun _ _ => ⟨fun _ _ h => h, fun g => ⟨g, rfl⟩⟩,
+    fun _ _ => rfl,
+    fun _ _ _ _ F G _ _ hE hH => TableHom.comp_ofRep hMGU F G hE hH,
+    fun Y => ⟨TableHom.ofRep ⟨[], isTableArrow_nil Y⟩, TableHom.eq_ofRep_nil Y⟩⟩
 
 end TranscendentalSyntax.MLL.CaseTyped

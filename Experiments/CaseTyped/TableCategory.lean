@@ -68,10 +68,10 @@ docstring, mark the ones that are proved.
   between positions; two table arrows are equal iff their functions are; every function is a table
   arrow's; identities go to identities and composites, by selected execution, to composite
   functions; and every finite size, zero included, is a carrier's.
-- *The category, bundled* (`tableCategoryBundled`): under `HMGU`, a `LocalisedStellar.CategoryData`
-  on the carriers and the classes of table arrows, whose identities are the identity tables'
-  classes, whose composition every selected composite computes, and in which the empty carrier is
-  initial.
+- *The category, bundled* (`tableCategoryBundled`; proved, `tableCategoryBundled_holds`): under
+  `HMGU`, a `LocalisedStellar.CategoryData` on the carriers and the classes of table arrows, whose
+  identities are the identity tables' classes, whose composition every selected composite computes,
+  and in which the empty carrier is initial.
 - *Conservativity on the overlap with the base* (`tableConservative`): when `X` and `Y` are all the
   closed values of two generated types, each inhabited, a table arrow's row table is a case-defined
   arrow whose relation is the table's pairs; the explicit equality is `≃_c` on those row tables;
@@ -514,11 +514,12 @@ def tableComparison : Prop :=
         TableFunction X Z H fun i => ψ (φ i)) ∧
   ∀ n : Nat, ∃ X : TableCarrier, X.elems.length = n
 
-/-- **The statement: the table category, bundled as data, under `HMGU`** (target; ledger G1.comp,
-given S0.*, S1.wire, L.hMGU, with the supplied selection `IsSelectedExecution` (S0.exec); the review
-of #512, item 8; the review of #498 for the bundled form): with principal unifiers, there is a
-category as data (`LocalisedStellar.CategoryData`), with a map `obj` from the carriers to its
-objects and maps `hom` from the classes of table arrows (`TableHom`) to its arrows, such that
+/-- **The statement: the table category, bundled as data, under `HMGU`** (target, proved in
+`CaseTyped.TableCategoryProofs`: `tableCategoryBundled_holds`, by the record `tableCategory`; ledger
+G1.comp, given S0.*, S1.wire, L.hMGU, with the supplied selection `IsSelectedExecution` (S0.exec);
+the review of #512, item 8; the review of #498 for the bundled form): with principal unifiers,
+there is a category as data (`LocalisedStellar.CategoryData`), with a map `obj` from the carriers
+to its objects and maps `hom` from the classes of table arrows (`TableHom`) to its arrows, such that
 - `obj` is a bijection, and each `hom` is: its objects are the carriers and its arrows the classes
   of table arrows under the explicit equality;
 - its identity at `X` is the class of the identity table;
