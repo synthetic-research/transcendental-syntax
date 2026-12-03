@@ -81,6 +81,71 @@ theorem fixtureTranslationSign_holds : fixtureTranslationSign := by
   unfold fixtureTranslationSign
   decide +kernel
 
+/-! ## 1 (b). The order of composition (the review of #544, item 6) -/
+
+/-- **(b) The `S3` tables are well-formed and satisfy the strict laws, proved** (calibration;
+ledger G1.rel, given L.encoding): `fixtureSymmetricValid`, as `fixtureTranslationValid_holds`.
+No axiom of choice. -/
+theorem fixtureSymmetricValid_holds : fixtureSymmetricValid := fun m => by
+  have h : validate (symmetric 3) = true ∧ validateStrict (symmetric 3) = true := by
+    decide +kernel
+  have hv : validate (symmetric m) = true := (validate_modulus (symmetric 3) m).trans h.1
+  have hs : validateStrict (symmetric m) = true :=
+    (validateStrict_modulus (symmetric 3) m).trans h.2
+  exact ⟨(validate_iff _).mp hv, (validateStrict_iff _).mp hs⟩
+
+/-- **(b) The `S3` tables, counted, proved** (calibration; ledger G1.rel, given S0.* and
+L.encoding): `fixtureSymmetricCounts`, computed by the kernel. So the 49 coordinates, the 586
+instances by family, the 266 whose form is not zero, 24, 45, 0, 0, 75, 122 and 0, and the largest
+scope 5 are [Lean]: new numbers, with no reference. No axiom of choice. -/
+theorem fixtureSymmetricCounts_holds : fixtureSymmetricCounts := by
+  unfold fixtureSymmetricCounts
+  decide +kernel
+
+/-- **(b) The order of the composite of 1-cells, proved** (calibration; ledger G1.rel, given S0.*
+and L.encoding; the review of #544, item 6; H8-15b, ll. 22 and 23): `fixtureSymmetricOrder`,
+computed by the kernel, clause by clause. `1` after `3` is `4` and `3` after `1` is `5`; at the
+eight compositor naturality rows and the eight associativity rows the generator reads the hand
+lists and the instances have the hand forms, which were derived before any evaluation at these
+tables and agreed at the first comparison. *Nothing is found against #540's reading of the
+note.* No axiom of choice. -/
+theorem fixtureSymmetricOrder_holds : fixtureSymmetricOrder := by
+  unfold fixtureSymmetricOrder
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- **(b) The 2-group's tables are well-formed and satisfy the strict laws, proved** (calibration;
+ledger G1.rel, given L.encoding): `fixtureSemidirectValid`, as `fixtureTranslationValid_holds`.
+No axiom of choice. -/
+theorem fixtureSemidirectValid_holds : fixtureSemidirectValid := fun m => by
+  have h : validate (semidirect 3) = true ∧ validateStrict (semidirect 3) = true := by
+    decide +kernel
+  have hv : validate (semidirect m) = true := (validate_modulus (semidirect 3) m).trans h.1
+  have hs : validateStrict (semidirect m) = true :=
+    (validateStrict_modulus (semidirect 3) m).trans h.2
+  exact ⟨(validate_iff _).mp hv, (validateStrict_iff _).mp hs⟩
+
+/-- **(b) The 2-group's tables, counted, proved** (calibration; ledger G1.rel, given S0.* and
+L.encoding): `fixtureSemidirectCounts`, computed by the kernel. So the 11 coordinates, the 137
+instances by family, the 50 whose form is not zero, 8, 4, 4, 8, 2, 0 and 24, and the largest scope
+5 are [Lean]: new numbers, with no reference. No axiom of choice. -/
+theorem fixtureSemidirectCounts_holds : fixtureSemidirectCounts := by
+  unfold fixtureSemidirectCounts
+  decide +kernel
+
+/-- **(b) The order of the horizontal composite, proved** (calibration; ledger G1.rel, given S0.*
+and L.encoding; the review of #544, item 6; H8-15b, l. 24): `fixtureSemidirectOrder`, computed by
+the kernel. `4 * 5` is `2` and `5 * 4` is `1`, both read at a coordinate `z`; at the sixteen
+horizontal rows at pairs of 2-cells that are no identity the generator reads the hand lists and
+the instances have the hand forms, which were derived before any evaluation at these tables and
+agreed at the first comparison. *Nothing is found against #540's reading of the note.* No axiom
+of choice. -/
+theorem fixtureSemidirectOrder_holds : fixtureSemidirectOrder := by
+  unfold fixtureSemidirectOrder
+  decide +kernel
+
 end CentralFixtures
 
 end TranscendentalSyntax.MLL.CaseTyped
