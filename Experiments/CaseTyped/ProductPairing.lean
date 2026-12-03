@@ -19,7 +19,14 @@ the copy `Diag_A`, then `f × g`, the joint refinement of the executed `f ∘ π
 result about executions holds for every execution, whatever its representatives, principal
 unifiers and solutions; existence is under explicit `HMGU`, in statements of its own. After the
 review of #519 (item 7), what this module shared with `CaseTyped.ProductExecutions` is read there
-once, and the lemmas here are its instances, their statements unchanged.
+once, and the lemmas here are its instances, their statements unchanged. After the review of #527
+(item 6), `f × g` and the pairing are also proved for per-star factors (`PerStarArrow`: typed,
+finite arrows with no condition on their splits) with a star each: shape, typing, support and
+relation; the keyed correspondences, as actual maps of occurrences; and the splits, apart.
+Uniqueness by relation stays under `RcShaped`. Factors with no star are apart: the ordinary
+pairing has no execution there, and the selected pairing, the same construction with each cut's
+execution selected, is the ordinary one when both factors have a star and the empty constellation
+when one has none.
 
 **What it proves.**
 - *`f × g`, supplied* (`ProdOf`): an execution `G₁` of `f ∘ π₁`, one `G₂` of `g ∘ π₂`, and a joint
@@ -69,6 +76,64 @@ once, and the lemmas here are its instances, their statements unchanged.
   and the joint relation is the product relation on the diagonal (`prodStarRel_diag_iff`).
   `prodOf_bijection` is `prodOf_keys` read through the first, and `pairing_bijection` is the
   diagonal cut's key followed by `prodOf_keys`.
+- *For per-star factors* (the review of #527, item 6): `f : A → B` and `g : A → C` per-star
+  arrows with a star each, and no condition on their splits.
+  - *`f × g`* exists under `HMGU` (`exists_prodOf_perStar`); every one has the shape of an arrow
+    from `(5, [])` to `(1, [])`, is typed at `prodOfLoc` with finite support, has a star, and has
+    the relation `R_f × R_g` (`prodOf_execution_perStar`): an equality of relations.
+    `prodOf_execution` adds the splits, for R_c-shaped factors.
+  - *Its keyed correspondence* (`prodOf_keys_perStar`): a map from the occurrences of `f × g` to
+    the pairs of an occurrence of `f` and one of `g`, injective and onto all the pairs, each
+    occurrence's joint relation equal to its pair's independent product (`ProdStarRel`), which
+    has a tuple for every pair. A correspondence of occurrences, with an equality of relations
+    at each key. `prodOf_keys` is its R_c-shaped case.
+  - *Its splits* (`prodOf_splitsWellShaped_iff`): well-shaped exactly when `f`'s and `g`'s are.
+  - *The pairing's cut* (`pairingCut_execution_perStar`): every execution against a typed, finite
+    `F` of the joint shape with a star is typed, finite and of the joint shape, with `F`'s
+    relation on the diagonal. `pairingCut_execution` adds the splits.
+  - *The pairing exists* under `HMGU` (`pairing_exists_execution_perStar`): an `f × g`, an
+    execution of its cut against `Diag_A` for every one, and so a pairing execution.
+  - *Every pairing execution is a per-star arrow* `A → B × C`, relating `x` to `pair(e₁, e₂)`
+    exactly when `f` relates `x` to `e₁` and `g` relates `x` to `e₂`
+    (`pairing_execution_perStarArrow`): an equality of relations. It may have no star, two
+    factors with no compatible pair. `pairing_execution` adds the splits.
+  - *Its keyed correspondence* (`pairing_keys_perStar`): for every `f × g` and every execution of
+    its cut against `Diag_A`, a map from the execution's occurrences to the compatible pairs,
+    those whose joint relation `PairStarRel` has a tuple, injective and onto them, each
+    occurrence's joint relation equal to its pair's. A correspondence of occurrences, with an
+    equality of relations at each key. It does not say that a pair is named by its relation:
+    with a duplicated star, two keys have one relation. That uniqueness is
+    `pairStarRel_key_unique`'s, under `RcShaped`, and `pairing_bijection` is this correspondence
+    read through it (`exists_bijection_of_relations`).
+  - *Its splits* (`pairing_splitsWellShaped_iff`): well-shaped exactly when two compatible pairs
+    whose joint relations have tuples at one input are one pair. So an ill-split factor may give
+    an ill-split pairing.
+  - `JointShape.starShape`: a constellation of the joint shape has it star by star.
+- *Empty factors: the ordinary pairing* (the review of #527, item 6), read on the cut's own
+  diagrams, not through selected composition. When `f` has no star, every ordinary execution of
+  `f ∘ π_j` has a star, the projection linked to the wire, whose site rays are the projection's
+  input's alone: it holds no output (`projCut_execution_of_empty`, from
+  `CaseTyped.ProductExecutions`' cut with no star). That star is no arrow star, and a joint
+  refinement's operands are made of arrow stars: *there is no ordinary `f × g`, and no ordinary
+  pairing execution, when a factor has no star* (`not_prodOf_of_empty`,
+  `not_pairingExecution_of_empty`). The ordinary pairing is not empty there: it is undefined.
+- *Empty factors: the selected pairing* (`SelectedProdOf`, `SelectedPairingExecution`): the same
+  construction with each of its three cuts' executions selected (`CaseTyped.CutDischarge`'s
+  `IsSelectedExecution`). Every saturated diagram of an upstream hub chain discharges its cut
+  (`upChain_cutDischarged`), and no diagram of an upstream cut with no star does
+  (`upCut_not_cutDischarged_of_empty`); so the selected execution of a projection's cut, or of
+  the diagonal's, is the ordinary one when the arrow side has a star (`projCut_selected_iff`,
+  `diagInAt_selected_iff`), and the empty constellation when it has none
+  (`projCut_selected_iff_eq_empty`, `diagInCut_selected_iff_eq_empty`). *Nonempty
+  conservativity*: for per-star factors with a star each, the selected `f × g` and the selected
+  pairing are the ordinary ones (`selectedProdOf_iff`, `selectedPairingExecution_iff`).
+  *Absorption*: when a factor has no star, every selected `f × g` and every selected pairing
+  execution is the empty constellation (`selectedProdOf_eq_empty`,
+  `selectedPairingExecution_eq_empty`). Neither takes `HMGU`. *Existence*, apart: with a factor
+  with no star, the empty constellation is a selected pairing execution as soon as both
+  projections' cuts have selected executions made of arrow stars
+  (`selectedPairingExecution_empty`); and under `HMGU` a selected pairing execution exists for
+  per-star factors, with a star or with none (`exists_selectedPairingExecution`).
 - *Closure* (at `genSignature`). For R_c-shaped members `f` and `g`, every pairing execution is an
   R_c-shaped member of `⊢ A^⊥, B × C` with the relation above (`pairing_rcShaped_member`). For
   case-defined `f` and `g` it is itself a case-defined arrow, with relation
@@ -131,6 +196,19 @@ the plan's labels (§0).
   API; relational key characterization is not a replacement for literal provenance. Factor the
   key-composition machinery shared by prodOf_bijection and pairing_bijection into small generic
   correspondence helpers."
+- The review of #527 (6164192233), item 6: "Do not generalize pairing_bijection verbatim to
+  arbitrary per-star factors: relation-based uniqueness is FALSE for duplicated or overlapping
+  equal-relation branches. Split the next interface into a provenance-keyed correspondence valid
+  for per-star factors (actual map, injection, coverage of compatible pairs, exact per-key joint
+  relation), then relation-characterized uniqueness only under RcShaped. Likewise separate typed
+  shape/support/relational adequacy from SplitsWellShaped closure; an ill-split factor may give an
+  ill-split result. Reuse jointProjections, hub cuts and key machinery, not a new semantics. Treat
+  empty factors separately with explicit selection/absorption and nonempty conservativity if
+  needed; do not infer ordinary execution emptiness from selected composition."; "Pairing in the
+  function quotient remains sound; no cartesian product for all relational members or ContextEquiv
+  congruence for pairing claimed." The selection is #512's supplied rule (`CaseTyped.CutDischarge`;
+  #58 record 7327471280, H3c.2: "on any cut with both nonempty per-star shaped factors every
+  saturated diagram discharges").
 
 **What is not claimed.**
 - An `HMGU` discharge. Existence is under `HMGU`, an explicit hypothesis, in `exists_prodOf`,
@@ -157,6 +235,17 @@ the plan's labels (§0).
   pads, give no equality of occurrences across `≃_c` presentations, and do not replace #511's
   literal normal-form interfaces (`CaseTyped.ProductLiteralCopyLaw`'s `prodTwice_bijection`,
   `diagIn_bijection`), which are untouched.
+- For per-star factors: uniqueness by relation, which is false for a duplicated star
+  (`CaseTyped.PerStarPairingCalibration`'s `calPairing_duplicatedStar`), so `pairing_bijection`
+  and `prodOf_bijection` stay under `RcShaped`; well-shaped splits of the result
+  (`pairing_splitsWellShaped_iff` says when); that the result is a member, or any law. Closure
+  among members, witness independence, β, η and the universal property stay for R_c-shaped
+  members and case-defined arrows, as above. No product among all relational members, no
+  universal property outside the case-defined arrows, no congruence of a contextual equivalence
+  for pairing, and no invariant on joint patterns.
+- For factors with no star: that the ordinary pairing is the empty constellation (it has no
+  execution); anything of the selected pairing beyond conservativity, absorption and existence;
+  that the selection is the sources', which it is not (#512's supplied experimental rule).
 
 **Choices made here.**
 - *The `×` form.* The brief's "the copy δ_A, then f and g on the two copies" is read through the
@@ -185,6 +274,22 @@ the plan's labels (§0).
   whose two consumers are here; `caseArrow_projArrow`, which needs the determinacy criterion and
   IC6, which `CaseTyped.ProductExecutions` does not import; and `projCut_outputVarsInInput`,
   `outputVarsInInput_jointStar` and `prodOf_outputVarsInInput`, with one consumer each.
+- *The per-star forms sit beside the R_c-shaped ones* (the review of #527, item 6), with the
+  suffix `_perStar`; `pairing_execution_perStarArrow` names its conclusion. `prodOf_keys` and
+  `pairing_exists_execution` are now their per-star forms at `perStarArrow_of_rcShaped`,
+  `pairing_execution` is `pairing_execution_perStarArrow` with the splits, and
+  `pairing_bijection` is `pairing_keys_perStar` read through `exists_bijection_of_relations` with
+  `pairStarRel_key_unique`. No statement changed.
+- *A keyed correspondence is a map with its properties*, injective, onto and exact at each key,
+  not an `IndexBijection`: the inverse would be by choice, and the statement that the relations
+  characterise the bijection is the R_c-shaped one.
+- *What is true of the splits is an equivalence*, for `f × g` in the factors' splits, and for the
+  pairing in the compatible pairs, in place of a closure theorem.
+- *The selected pairing selects all three cuts*, both projections' and the diagonal's. With a
+  factor with no star the projections' selection gives the empty `f × g`, and the diagonal's
+  selection the empty pairing; an ordinary execution of the diagonal's cut against the empty
+  `f × g` would not be empty.
+- *A factor is empty when it has no star* (`∀ k, ¬ Occurs f k`): nothing else is asked of it.
 
 **Choice.** `Classical.choice` enters through executions: `WiredCutExecution` uses it through R00's
 `freezeRay` (`CaseTyped.Execution`), and so do `ProdOf` and `PairingExecution`, which mention it;
@@ -201,10 +306,20 @@ through the keys of executions, taken by `Classical.choose` (`HubChain.execution
 `pairing_rcShaped_member`, `pairing_caseArrow`, `pairing_congr`, `caseArrow_projArrow`,
 `caseArrow_projArrow_false`, `caseArrow_projArrow_true`, `pairing_caseArrow_arrowTyping`,
 `pairing_congr_arrowTyping`, `exists_pairingExecution`, `pairing_beta`, `pairing_eta`,
-`pairingLaws_executions`, `exists_pairingExecution_of_composites` and `pairingEta_executions`.
+`pairingLaws_executions`, `exists_pairingExecution_of_composites` and `pairingEta_executions`;
+and, of the declarations for per-star and empty factors, all but two:
+`pairingCut_execution_perStar`, `exists_prodOf_perStar`, `prodOf_execution_perStar`,
+`pairing_exists_execution_perStar`, `pairing_execution_perStarArrow`, `prodOf_keys_perStar`,
+`prodOf_splitsWellShaped_iff`, `pairing_keys_perStar`, `pairing_splitsWellShaped_iff`,
+`upChain_cutDischarged`, `projCut_execution_of_empty`, `not_prodOf_of_empty`,
+`not_pairingExecution_of_empty`, `SelectedProdOf`, `SelectedPairingExecution` (through
+`IsSelectedExecution`), `projCut_selected_iff`, `projCut_selected_iff_eq_empty`,
+`diagInAt_selected_iff`, `diagInCut_selected_iff_eq_empty`, `selectedProdOf_iff`,
+`selectedPairingExecution_iff`, `selectedProdOf_eq_empty`, `selectedPairingExecution_eq_empty`,
+`selectedPairingExecution_empty` and `exists_selectedPairingExecution`.
 Choice-free: `prodOfLoc`, `diagInTyping_arrow`, `jointShape_typed_pairingCut`, `PairStarRel`,
-`ProdStarRel`, `prodStarRel_diag_iff`, `prodStarRel_key_unique`, `pairStarRel_key_unique` and
-`outputVarsInInput_jointStar`.
+`ProdStarRel`, `prodStarRel_diag_iff`, `prodStarRel_key_unique`, `pairStarRel_key_unique`,
+`outputVarsInInput_jointStar`, `JointShape.starShape` and `upCut_not_cutDischarged_of_empty`.
 
 **Ledger** (plan §4). Scope: base. A support row's item is the first id of its docstring's tag.
 - Supplied here: `ProdOf` (S1.syntax): R7's product syntax for two arrows. The copy stays
@@ -230,6 +345,22 @@ Choice-free: `prodOfLoc`, `diagInTyping_arrow`, `jointShape_typed_pairingCut`, `
   - `caseArrow_projArrow_false` and `caseArrow_projArrow_true` (G1.comp);
   - `prodOfLoc` and `diagInTyping_arrow` (S0.interface);
   - `exists_bijection_of_relations` (no item).
+- Support, proved, after the review of #527, item 6:
+  - the per-star forms, each with its R_c-shaped form's values: `pairingCut_execution_perStar`,
+    `pairing_execution_perStarArrow`, `prodOf_keys_perStar` and `pairing_keys_perStar` (S0.exec);
+    `prodOf_execution_perStar` (S0.sequent); `exists_prodOf_perStar` and
+    `pairing_exists_execution_perStar` (S1.syntax);
+  - `prodOf_splitsWellShaped_iff` and `pairing_splitsWellShaped_iff` (S0.H3c);
+    `JointShape.starShape` (S0.sequent);
+  - the empty factors: `upChain_cutDischarged`, `upCut_not_cutDischarged_of_empty`,
+    `projCut_execution_of_empty`, `not_pairingExecution_of_empty`, `SelectedPairingExecution`,
+    `projCut_selected_iff`, `projCut_selected_iff_eq_empty`, `diagInAt_selected_iff`,
+    `diagInCut_selected_iff_eq_empty`, `selectedPairingExecution_iff`,
+    `selectedPairingExecution_eq_empty`, `selectedPairingExecution_empty` and
+    `exists_selectedPairingExecution` (S0.exec); `not_prodOf_of_empty`, `SelectedProdOf`,
+    `selectedProdOf_iff` and `selectedProdOf_eq_empty` (S1.syntax). The selection itself is
+    supplied in `CaseTyped.CutDischarge` (`IsSelectedExecution`, S0.exec); nothing is supplied
+    here for it.
 - Moved out in the consolidation, with their rows: the five `_two` lemmas of the joint refinement
   and the `projArrow` family, to `CaseTyped.ProductExecutions`; `OutputVarsInInput`,
   `OutputVarsInInput.variant` and `HubChain.Line.outputVarsInInput`, to `CaseTyped.HubChains`;
@@ -239,7 +370,9 @@ Choice-free: `prodOfLoc`, `diagInTyping_arrow`, `jointShape_typed_pairingCut`, `
 `projHub`, `projCut_execution_keys`, `projCut_execution`), the joint refinement of two operands
 and `f × g` unfolded (`exists_jointProjections`, `jointProjections_execution`,
 `jointRefinement_star_two`, `jointStar_ray_cases`, `jointAt_solves`), the general diagonal-in cut
-(`diagInCut`, `DiagInTyping`, `diagInAtChain`, `diagInAtSorted` and the `diagInAt` lemmas), the
+(`diagInCut`, `DiagInTyping`, `diagInAtChain`, `diagInAtSorted` and the `diagInAt` lemmas), their
+per-star forms (`_perStar`), the cut with no star (`upCut_exists_freeCutPort_of_empty`,
+`upCut_outputStar_siteRay_of_empty`), the
 projections at the arrows' placement (`projArrow`, `projSort`, `arrowRel_projArrow`) and
 `ArrowShape.of_jointShape`; through it `CaseTyped.HubChains` (`HubChain.execution_keys`,
 `OutputVarsInInput`, `HubChain.Line.outputVarsInInput`, `twoRayStar_isSome`) and
@@ -250,8 +383,11 @@ projections at the arrows' placement (`projArrow`, `projSort`, `arrowRel_projArr
 through it D1-b (`equivC_iff_arrowRel`), IC6 (`arrowSequent_iff_exhaustiveAt`,
 `exhaustiveAt_iff_arrowRel`), `isValue_of_arrowRel`, `exists_occurs_of_rcShaped`,
 `rcShaped_of_arrowShape` and `pairTerm_inj`. `CaseTyped.Exactness`, for `isValue_prod_inv`. Core's
-`Function.Injective` and `Function.Surjective`, and the main library's `IndexBijection`. No
-calibration module is imported, and no foundation module imports this one.
+`Function.Injective` and `Function.Surjective`, and the main library's `IndexBijection`.
+`CaseTyped.CutDischarge`, for the selected pairing: `IsSelectedExecution`,
+`LinkDiagram.CutDischarged` and `LinkDiagram.cutDischarged_iff`,
+`isSelectedExecution_iff_of_discharged` and `isSelectedExecution_iff_eq_empty`. No calibration
+module is imported, and no foundation module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

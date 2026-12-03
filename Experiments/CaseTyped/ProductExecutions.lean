@@ -15,6 +15,12 @@ adequacy as separate lemmas ... Prove existence/adequacy before the iff"). After
 (`CaseTyped.ProductPairing`) share with the `×` form: the joint refinement of two operands with
 their own locations and output sorts, the diagonal-in cut at any output site, and the projections
 at the arrows' placement. The `×` form's lemmas are their instances, their statements unchanged.
+After the review of #527 (item 6) the projections' cut, the joint refinement's typing, `f × g`
+unfolded and the diagonal-in cut are also stated for per-star arrows (`PerStarArrow`: typed,
+finite, of the arrows' shape, with no condition on their splits), without the clause on the
+splits; the R_c-shaped lemmas are those with that clause added, their statements unchanged. The
+module also reads an upstream hub cut whose arrow side has no star, for the pairing's empty
+factors.
 
 **What it proves.** For a non-empty R_c-shaped `f : A → B` between sorts with inhabitants:
 - *`f ∘ π_j`* (`projCut`, an upstream hub chain, `projChain`): every execution, for every
@@ -63,6 +69,30 @@ at the arrows' placement. The `×` form's lemmas are their instances, their stat
   `projSecondStar` from `(0, [])` to `(1, [])`, `projArrow_false`, `projArrow_true`, with
   `projArrow_apply`): typed at `⊢ (B × C)^⊥, B` or `C` (`projSort`, `projArrowCtx`,
   `projArrow_typed`), relating `pair(b, c)` to `b`, and to `c` (`arrowRel_projArrow`).
+- *For per-star arrows* (the suffix `_perStar`; the review of #527, item 6), with a star each and
+  no condition on the splits: `f ∘ π_j` is the same hub chain (`upArrow_of_perStarArrow`,
+  `projChainPerStar`, `projSortedPerStar`, `perStarArrow_typed_proj`), with the same classes
+  (`proj_starShape_perStar`, `proj_starJointRel_iff_perStar`, `proj_chainSolves_perStar`), the
+  same per-source-key normal form (`projCut_execution_keys_perStar`), executions under `HMGU`
+  (`projCut_exists_execution_perStar`) and arrow stars (`projCut_isArrowStar_perStar`); every
+  execution is a non-empty, typed, finite single-leaf arrow whose relation is `f`'s on the kept
+  factor, with any value of `A` for the other (`projCut_execution_perStar`). A joint refinement
+  of two typed, finite operands of the arrows' shape is typed and finite, of the joint shape
+  (`jointRefinement_universe_two_perStar`); `f × g` unfolded exists under `HMGU`
+  (`exists_jointProjections_perStar`), and every one is non-empty, typed, finite, of the joint
+  shape, with the relation `R_f × R_g` (`jointProjections_execution_perStar`); every execution of
+  `F ∘ Diag_A`, for a typed, finite `F` of the joint shape, is typed, finite and of the joint
+  shape, with `F`'s relation on the diagonal (`diagInAt_execution_perStar`); a star of a per-star
+  arrow realises a pair of its relation (`exists_arrowRel_of_occurs_perStar`). Each R_c-shaped
+  statement above is its per-star form with the clause on the splits added: that the splits are
+  well-shaped is proved from the factors' splits, under `RcShaped` only.
+- *An upstream hub cut whose arrow side has no star* (the hub and the wire alone,
+  `upCut_rayRef_of_empty`): its one link is the hub's output with the wire
+  (`upCut_link_of_empty`), so it has a correct saturated diagram
+  (`upCut_exists_correctSaturated_of_empty`); every diagram leaves a ray free at a cut site
+  (`upCut_exists_freeCutPort_of_empty`); and the site rays of every output star are the hub's
+  input's (`upCut_outputStar_siteRay_of_empty`), the wire's free end being frozen.
+  `CaseTyped.ProductPairing` reads the pairing's empty factors from these.
 - *The target*: `copyLawProduct_executions`, `copyLawProductExecutions_holds`.
 
 **Source contract.** The review of #493, §1 ("The proof must type the actual wire payload at A×A;
@@ -73,13 +103,22 @@ l. 273 and l. 285; TFb's report l. 168 and record 7230026267 §2 (R7). The revie
 "Consolidate the generalized two-output-sort joint-refinement and diagonal-in cut APIs in
 ProductExecutions, derive old one-location/self specializations without statement changes"; "Move
 … projArrow and its relation/typing to the projection owner"; "No broad new framework; preserve
-public API wrappers, avoid a third duplicate when generalizing to N".
+public API wrappers, avoid a third duplicate when generalizing to N". The review of #527
+(6164192233), item 6: "separate typed shape/support/relational adequacy from SplitsWellShaped
+closure; an ill-split factor may give an ill-split result. Reuse jointProjections, hub cuts and
+key machinery, not a new semantics. Treat empty factors separately with explicit
+selection/absorption and nonempty conservativity if needed; do not infer ordinary execution
+emptiness from selected composition."
 
 **What is not claimed.** That `f × f` is unique up to presentation, R_c-shaped or a member; the
 universal property of products; the `×` form's laws (in `CaseTyped.ProductCopyLaw` and, not
 claimed, R1's `×` pair). That the projections are case-defined arrows: `CaseTyped.ProductPairing`'s
 `caseArrow_projArrow`, which needs the determinacy criterion. Joint refinements of more than two
-operands, or diagonal cuts of other shapes than `Diag_A` against one joint shape.
+operands, or diagonal cuts of other shapes than `Diag_A` against one joint shape. For per-star
+factors: that the splits of a projection's execution, of `f × g` or of a diagonal-in execution
+are well-shaped (they need not be: `CaseTyped.ProductPairing`'s `prodOf_splitsWellShaped_iff` and
+`pairing_splitsWellShaped_iff`). For a factor with no star: more than the diagrams and the output
+stars of its cut; what the pairing gives there is `CaseTyped.ProductPairing`'s.
 
 **Choices made here.**
 - *The joint refinement's codes* are `(M₂ + 1) k₁ + k₂` (`pairCode_inj`), for an `f × f` built
@@ -97,6 +136,18 @@ operands, or diagonal cuts of other shapes than `Diag_A` against one joint shape
 - *The typing of a diagonal-in cut is one structure* (`DiagInTyping`), eight facts about the two
   locations and the output site, so that each instance states them once. It is a record of
   hypotheses, not a framework: no lemma is about it alone.
+- *The per-star forms are the proofs, and the R_c-shaped lemmas their instances* (the review of
+  #527, item 6): each R_c-shaped lemma on the projections' cut and on `f × g` unfolded is its
+  `_perStar` form at `perStarArrow_of_rcShaped`, and `jointRefinement_universe_two` and
+  `diagInAt_execution` are theirs with the operand's splits; the clause on the splits, where a
+  statement has one, is proved from the operands' splits as before. No statement changed.
+  `projChain` and `projSorted` keep their bodies; `projChainPerStar` and `projSortedPerStar` are
+  abbreviations that agree with them by definition, a chain's hypotheses being proofs.
+- *The general forms take the suffix `_perStar`* (`PerStar` in a definition's name), as
+  `CaseTyped.Composition`'s do.
+- *The cut with no star is read on its diagrams*, not as a hub chain: a site chain needs a star
+  in each slot. Its lemmas are stated for any upstream cut union, and are here beside the hub
+  cuts that they complete.
 
 **Choice.** The executions' stars and keys (through Gate 0's `outputStar` and
 `Classical.choose`), the hub chains of the cuts and their sorted contexts (`projChain`,
@@ -112,7 +163,16 @@ its typing and relation, `exists_arrowRel_of_occurs`, the stars' typing lemmas
 the arrow-star lemmas, `eq_of_starJointRel_of_splits` and the joint refinement's star-by-star
 lemmas (`jointAt*`, `jointStar_*`, `starJointRel_jointStar_iff_two`, `starJointRel_jointStar_iff`,
 `jointRefinement_star_two`, `jointRefinement_star`, `jointRefinement_jointRel_iff_two`,
-`jointRefinement_jointRel_iff`) use none.
+`jointRefinement_jointRel_iff`) use none. Of the per-star forms, `upArrow_of_perStarArrow`,
+`perStarArrow_typed_proj` and `exists_arrowRel_of_occurs_perStar` use none, and the others use it
+as their R_c-shaped forms do: `projChainPerStar`, `projSortedPerStar`, `proj_starShape_perStar`,
+`proj_starJointRel_iff_perStar`, `proj_chainSolves_perStar`, `projCut_execution_keys_perStar`,
+`projCut_exists_execution_perStar`, `projCut_execution_perStar`, `projCut_isArrowStar_perStar`,
+`jointRefinement_universe_two_perStar`, `exists_jointProjections_perStar`,
+`jointProjections_execution_perStar` and `diagInAt_execution_perStar`. Of the cut with no star,
+`upCut_outputStar_siteRay_of_empty` uses it, through `outputStar`; `upCut_rayRef_of_empty`,
+`upCut_link_of_empty`, `upCut_exists_correctSaturated_of_empty` and
+`upCut_exists_freeCutPort_of_empty` use none.
 
 **Ledger** (plan §4). Scope: base. Generated here: `copyLawProduct_executions` and
 `copyLawProductExecutions_holds` (G1.D4, given S0.*, S1.syntax, S1.wire and L.hMGU). Support rows
@@ -124,12 +184,15 @@ new (`DiagInTyping` and `diagInTyping_prod`, S0.interface; `diagInAtChain`,
 S0.universe; `diagInAt_starShape` and `diagInAt_starJointRel_iff`, S0.sequent), so are those of
 `f × g` unfolded (`exists_jointProjections`, S1.syntax; `jointProjections_execution`, S0.sequent),
 and the rows of the five `_two` lemmas and of the `projArrow` family came with them from
-`CaseTyped.ProductPairing`, unchanged.
+`CaseTyped.ProductPairing`, unchanged. After the review of #527, item 6: the sixteen per-star
+forms are new rows, each with its R_c-shaped form's values (S0.exec, S0.sequent, S0.universe,
+S1.syntax), and so are the five lemmas on the cut with no star (S0.exec). All support, proved.
 
 **Imports.** `CaseTyped.HubChains` (the hub chains, and `OutputVarsInInput` with the line's
 lemma, `HubChain.Line.outputVarsInInput`; through it `CaseTyped.Grounding`'s `hasVar_pairTerm`);
 `CaseTyped.CopyLaw` (`starAt_eq_of_eq_some`, `eq_of_starJointRel_input`, and through it the
-one-input arrows' lemmas of `CaseTyped.ArrowPlacement` and D1-d's `CaseTyped.JointRelations`);
+one-input arrows' lemmas of `CaseTyped.ArrowPlacement`, with `PerStarArrow` and
+`perStarArrow_of_rcShaped`, and D1-d's `CaseTyped.JointRelations`);
 `CaseTyped.PointBiorthogonals`, for `pairTerm_inj`, the injectivity of `pair`.
 -/
 
