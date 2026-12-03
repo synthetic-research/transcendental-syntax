@@ -537,6 +537,7 @@ Experiments.CaseTyped.Naturals.Category	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.PairingContexts	X
+Experiments.CaseTyped.PairingContextProofs	X
 Experiments.CaseTyped.PairingContextCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
