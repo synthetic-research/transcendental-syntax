@@ -6518,12 +6518,12 @@ CaseTyped.ContextualSufficiency.SequentTestAt	Experiments.CaseTyped.ContextualSu
 CaseTyped.ContextualSufficiency.TestClass	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.sequent	-	6177802951	target
 CaseTyped.ContextualSufficiency.blockOf	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
 CaseTyped.ContextualSufficiency.caseStars	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.sequent	-	6177802951	target
-CaseTyped.ContextualSufficiency.classCensus	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	target
+CaseTyped.ContextualSufficiency.classCensus	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.classCensusAt	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiency.coPointAt	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.sequent	-	6177802951	target
 CaseTyped.ContextualSufficiency.countSeparator	Experiments.CaseTyped.ContextualSufficiency	base	calibration	G1.eqc	S0.*	6177802951	target
 CaseTyped.ContextualSufficiency.entriesKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
-CaseTyped.ContextualSufficiency.entryCensus	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
+CaseTyped.ContextualSufficiency.entryCensus	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.entryCensusAt	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiency.epsilonEntriesKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
 CaseTyped.ContextualSufficiency.finConstant	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	target
@@ -6537,7 +6537,7 @@ CaseTyped.ContextualSufficiency.guardSet	Experiments.CaseTyped.ContextualSuffici
 CaseTyped.ContextualSufficiency.guardedIncidence	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
 CaseTyped.ContextualSufficiency.guardedPartition	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
 CaseTyped.ContextualSufficiency.inputTest	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.sequent	-	6177802951	target
-CaseTyped.ContextualSufficiency.multiplicityKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	target
+CaseTyped.ContextualSufficiency.multiplicityKernel	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.observationCensus	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
 CaseTyped.ContextualSufficiency.observationCensusAt	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiency.oneStar	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
@@ -6555,6 +6555,8 @@ CaseTyped.ContextualSufficiency.arrowShape_caseStars	Experiments.CaseTyped.Conte
 CaseTyped.ContextualSufficiency.caseConditions_of_inFragment	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.caseStars_apply	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.caseStars_eq_some	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.ContextualSufficiency.classCensus_holds	Experiments.CaseTyped.ContextualSufficiencyProofs	base	generated	G1.eqc	S0.*	6177802951	proved
+CaseTyped.ContextualSufficiency.entryCensus_holds	Experiments.CaseTyped.ContextualSufficiencyProofs	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.existsUnique_matchesAt	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiency.exists_boundLegClass	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiency.exists_forkClassAt	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
@@ -6564,6 +6566,7 @@ CaseTyped.ContextualSufficiency.fragmentCharacterised_holds	Experiments.CaseType
 CaseTyped.ContextualSufficiency.hasColour_union	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiency.inFragment_of_caseConditions	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.linkedRefs_union_iff	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.duality	-	-	proved
+CaseTyped.ContextualSufficiency.multiplicityKernel_holds	Experiments.CaseTyped.ContextualSufficiencyProofs	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.occurs_caseStars	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.occurs_union	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.poleConstant_holds	Experiments.CaseTyped.ContextualSufficiencyProofs	base	generated	G0.roles	S0.*	6177802951	proved

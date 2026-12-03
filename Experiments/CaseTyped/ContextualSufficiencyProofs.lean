@@ -1280,7 +1280,401 @@ theorem exists_forkClassAt {a b c : Nat} (hab : a ≠ b) (hac : a ≠ c) (hbc : 
       d.onRaw_rayInjective fun p hni hl => hcl ⟨p, hl.portAvailable, hni⟩
     exact (Subtype.ext (Subtype.ext (h.trans d.onRaw_class))).symm
 
+/-- The labels of any representative of a class are the stars that `OnStars` names (a private
+helper): an isomorphism of representatives keeps the labels. -/
+private theorem labels_of_onStars {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A}
+    {L : List Nat} {m : Nat} (h : OnStars d L m) {δ : DiagramOver (quotientOfRaw R) A}
+    (hδ : sourceDiagramOf δ = d.val.val) :
+    (∀ a ∈ L, ∃ v, δ.diagram.presentation.map.vertex v = a) ∧
+      ∀ v, δ.diagram.presentation.map.vertex v ∈ L := by
+  obtain ⟨δ₁, hδ₁, hv₁, -, hl₁⟩ := h
+  obtain ⟨iso⟩ := Quotient.exact (hδ₁.trans hδ.symm)
+  refine ⟨fun a ha => ?_, fun v => ?_⟩
+  · obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem ha
+    let v₁ : Fin δ₁.graph.vertexCount := ⟨k, by omega⟩
+    refine ⟨iso.vertex.forward v₁, (iso.starLabel v₁).symm.trans ?_⟩
+    have h1 := hl₁ v₁
+    rw [List.getElem?_eq_getElem hk] at h1
+    exact (Option.some.inj h1).symm
+  · have h1 := hl₁ (iso.vertex.backward v)
+    rw [iso.starLabel, iso.vertex.rightInv] at h1
+    exact List.mem_of_getElem? h1
+
 end Classes
+
+/-! ## The census: one class per star
+
+For an arrow of the fragment and a test of the class, each star's class is one of the four above:
+against `∅`, the matched star's leg to the point and each unmatched star alone; against `ε`, the
+matched star's fork with the point and the consumer, and each unmatched star's leg to the consumer.
+Every class has a vertex at a star of the arrow, a test star's one ray being linked to one, so these
+are all the classes; their labels tell them apart. -/
+
+section Census
+
+variable {A B : CaseSort genSignature.Base} {l : Cases} {c : Term signature} {e : Bool}
+  {Asel : Bool → Nat → Prop}
+
+/-- The cases of a presentation that meets the conditions are plain (a private helper). -/
+private theorem plain_of (h : CaseConditions A B l) : ∀ p ∈ l, PlainTerm p.1 ∧ PlainTerm p.2 :=
+  fun p hp => by
+    obtain ⟨Γ, hg, ht⟩ := h.typed p hp
+    exact ⟨InTWith.plainTerm hg, InTWith.plainTerm ht⟩
+
+/-- The census links, from either end (private helpers). -/
+private theorem census_link_guard
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel a b ↔
+      CensusLink l c e a b ∨ CensusLink l c e b a)
+    {j : Nat} (hj : MatchesAt l c j) (b : Nat × Nat) :
+    ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel (2 * j, 0) b ↔ b = (1, 0) := by
+  rw [hL]
+  unfold CensusLink
+  constructor
+  · rintro ((⟨j', -, h1, rfl⟩ | ⟨-, j', -, h1, -⟩) | (⟨j', -, -, h2⟩ | ⟨-, j', -, -, h2⟩))
+    · rfl
+    · simp only [Prod.mk.injEq] at h1
+      omega
+    · simp only [Prod.mk.injEq] at h2
+      omega
+    · simp only [Prod.mk.injEq] at h2
+      omega
+  · rintro rfl
+    exact .inl (.inl ⟨j, hj, rfl, rfl⟩)
+
+private theorem census_not_link_guard
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel a b ↔
+      CensusLink l c e a b ∨ CensusLink l c e b a)
+    {j : Nat} (hj : ¬ MatchesAt l c j) (b : Nat × Nat) :
+    ¬ ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel (2 * j, 0) b := by
+  rw [hL]
+  unfold CensusLink
+  rintro ((⟨j', hj', h1, -⟩ | ⟨-, j', -, h1, -⟩) | (⟨j', -, -, h2⟩ | ⟨-, j', -, -, h2⟩))
+  · simp only [Prod.mk.injEq] at h1
+    have hjj : j' = j := by omega
+    exact hj (hjj ▸ hj')
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    omega
+
+private theorem census_link_output
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel a b ↔
+      CensusLink l c e a b ∨ CensusLink l c e b a)
+    {j : Nat} (hjn : j < l.length) (b : Nat × Nat) :
+    ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel (2 * j, 1) b ↔
+      e = true ∧ b = (3, 0) := by
+  rw [hL]
+  unfold CensusLink
+  constructor
+  · rintro ((⟨j', -, h1, -⟩ | ⟨he, j', -, -, rfl⟩) | (⟨j', -, -, h2⟩ | ⟨-, j', -, -, h2⟩))
+    · simp only [Prod.mk.injEq] at h1
+      omega
+    · exact ⟨he, rfl⟩
+    · simp only [Prod.mk.injEq] at h2
+      omega
+    · simp only [Prod.mk.injEq] at h2
+      omega
+  · rintro ⟨he, rfl⟩
+    exact .inl (.inr ⟨he, j, hjn, rfl, rfl⟩)
+
+private theorem census_link_test
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel a b ↔
+      CensusLink l c e a b ∨ CensusLink l c e b a)
+    {k p x y : Nat} (hk : k = 1 ∨ k = 3)
+    (h : ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel (k, p) (x, y)) :
+    ∃ j, j < l.length ∧ x = 2 * j := by
+  rw [hL] at h
+  unfold CensusLink at h
+  rcases h with ((⟨j', -, h1, -⟩ | ⟨-, j', -, h1, -⟩) |
+    (⟨j', ⟨q, hq, -⟩, h1, -⟩ | ⟨-, j', hj', h1, -⟩))
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h1
+    exact ⟨j', (List.getElem?_eq_some_iff.mp hq).1, h1.1⟩
+  · simp only [Prod.mk.injEq] at h1
+    exact ⟨j', hj', h1.1⟩
+
+private theorem census_isolated
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest c false)).LinkedRefs Asel a b ↔
+      CensusLink l c false a b ∨ CensusLink l c false b a)
+    {j : Nat} (hj : ¬ MatchesAt l c j) (a b : Nat × Nat)
+    (h : ((caseStars l).disjointUnion (inputTest c false)).LinkedRefs Asel a b) :
+    a.1 ≠ 2 * j ∧ b.1 ≠ 2 * j := by
+  rw [hL] at h
+  unfold CensusLink at h
+  rcases h with ((⟨j', hj', rfl, rfl⟩ | ⟨h, -⟩) | (⟨j', hj', rfl, rfl⟩ | ⟨h, -⟩))
+  · refine ⟨fun h1 => hj ?_, fun h1 => by change 1 = 2 * j at h1; omega⟩
+    have hjj : j' = j := by change 2 * j' = 2 * j at h1; omega
+    exact hjj ▸ hj'
+  · cases h
+  · refine ⟨fun h1 => by change 1 = 2 * j at h1; omega, fun h1 => hj ?_⟩
+    have hjj : j' = j := by change 2 * j' = 2 * j at h1; omega
+    exact hjj ▸ hj'
+  · cases h
+
+/-- The positions of the union's rays (a private helper). -/
+private theorem census_rays {k p : Nat} {x : Term signature}
+    (h : ((caseStars l).disjointUnion (inputTest c e)).rayRef k p = some x) :
+    (k % 2 = 0 → p = 0 ∨ p = 1) ∧ (k = 1 → p = 0) ∧ (k = 3 → p = 0) := by
+  rcases rayKind_union h with ⟨j, q, -, rfl, rfl, -⟩ | ⟨j, q, -, rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ |
+    ⟨-, rfl, rfl, -⟩
+  · exact ⟨fun _ => .inl rfl, fun h => by omega, fun h => by omega⟩
+  · exact ⟨fun _ => .inr rfl, fun h => by omega, fun h => by omega⟩
+  · exact ⟨fun h => by omega, fun _ => rfl, fun h => by omega⟩
+  · exact ⟨fun h => by omega, fun h => by omega, fun _ => rfl⟩
+
+/-- **The class of one star against `[−i(c)] ⊎ (Q ⊎ ∅)`** (a private helper): the matched star's
+leg to the point (`∅`) or fork (`ε`), with the output `[−o(cσ)]` or `[]` as its entry, whatever the
+matcher `σ`; an unmatched star alone (`∅`) or its leg to the consumer (`ε`), with the star or its
+guard ray as its entry; in each case equal to every class with a vertex at the star. -/
+private theorem census_starClass (h : CaseConditions A B l) (hc : IsValue genSignature A c)
+    (hA : MatchesBoth Asel) {j : Nat} {q : Term signature × Term signature}
+    (hq : l[j]? = some q) :
+    ∃ cl : Classes Asel (caseStars l) (inputTest c e),
+      (∀ d : Classes Asel (caseStars l) (inputTest c e),
+        (∃ u, d.onRaw.presentation.map.vertex u = 2 * j) → d = cl) ∧
+      (MatchesAt l c j → OnStars cl (cond e [2 * j, 1, 3] [2 * j, 1]) (cond e 2 1) ∧
+        ∀ σ : Nat → Term signature, Term.subst σ q.1 = c → ∀ hMGU : HMGU,
+          rayInjectiveExecution hMGU cl =
+            cond e UnorderedAlphaStar.empty (outputEntry (Term.subst σ q.2))) ∧
+      (¬ MatchesAt l c j → OnStars cl (cond e [2 * j, 3] [2 * j]) (cond e 1 0) ∧
+        ∀ hMGU : HMGU, rayInjectiveExecution hMGU cl = cond e (guardEntry q.1) (starEntry q)) := by
+  have pc : PlainTerm c := InTWith.plainTerm hc
+  have gc : Term.Ground c := ground_of_isValue hc
+  have hL := linkedRefs_union_iff (e := e) hA (plain_of h) pc
+  have hqm : q ∈ l := List.mem_of_getElem? hq
+  have hjn : j < l.length := (List.getElem?_eq_some_iff.mp hq).1
+  have pq1 := (plain_of h q hqm).1
+  have pq2 := (plain_of h q hqm).2
+  have hx0 : ((caseStars l).disjointUnion (inputTest c e)).rayRef (2 * j) 0 =
+      some (LocalisedStellar.siteRay true (rootSite 0) q.1) :=
+    (rayRef_union_even _ _).trans (rayRef_caseStars.mpr ⟨q, hq, .inl ⟨rfl, rfl⟩⟩)
+  have hx1 : ((caseStars l).disjointUnion (inputTest c e)).rayRef (2 * j) 1 =
+      some (LocalisedStellar.siteRay false (rootSite 1) q.2) :=
+    (rayRef_union_even _ _).trans (rayRef_caseStars.mpr ⟨q, hq, .inr ⟨rfl, rfl⟩⟩)
+  have hzg : ∀ x, (LocalisedStellar.siteRay false (rootSite 1) q.2).HasVar x → q.1.HasVar x :=
+    fun x hx => h.determinate q hqm x (hasVar_siteRay_iff.mp hx)
+  -- a class whose `OnStars` names the star `2j` has a vertex there
+  have hvertex : ∀ (cl : Classes Asel (caseStars l) (inputTest c e)) (L : List Nat) (m : Nat),
+      OnStars cl L m → 2 * j ∈ L → ∃ u, cl.onRaw.presentation.map.vertex u = 2 * j :=
+    fun cl _ _ hOn hmem => (labels_of_onStars hOn cl.onRaw_class).1 _ hmem
+  by_cases hm : MatchesAt l c j
+  · have hu : LocalisedStellar.Unifiable q.1 c := by
+      obtain ⟨p, hp, hu⟩ := hm
+      rw [hq] at hp
+      cases hp
+      exact hu
+    obtain ⟨σ₀, hσ₀⟩ := (unifiable_iff_subst gc).mp hu
+    cases e with
+    | false =>
+        have hfree : ∀ b, ¬ ((caseStars l).disjointUnion (inputTest c false)).LinkedRefs Asel
+            (2 * j, 1) b := fun b hb => absurd ((census_link_output hL hjn b).mp hb).1 (by decide)
+        have hrays : ∀ k p x, ((caseStars l).disjointUnion (inputTest c false)).rayRef k p =
+            some x → (k = 2 * j → p = 0 ∨ p = 1) ∧ (k = 1 → p = 0) :=
+          fun k p x hx => ⟨fun hk => (census_rays hx).1 (by omega), (census_rays hx).2.1⟩
+        have hleg := fun (σ : Nat → Term signature) (hσ : Term.subst σ q.1 = c) =>
+          exists_matchedLegClass (i := 2 * j) (j := 1) (qL := 0) (qF := 1) (by omega) (by decide)
+            (census_link_guard hL hm) hfree hrays pq1 pc gc hx0 rayRef_union_point hσ hx1 hzg
+        obtain ⟨cl, hOn, -, huniq⟩ := hleg σ₀ hσ₀
+        refine ⟨cl, huniq, fun _ => ⟨hOn, fun σ hσ hMGU => ?_⟩, fun hn => absurd hm hn⟩
+        obtain ⟨cl', hOn', hE', -⟩ := hleg σ hσ
+        rw [← huniq cl' (hvertex cl' _ _ hOn' (by simp))]
+        exact hE' hMGU
+    | true =>
+        have hrays : ∀ k p x, ((caseStars l).disjointUnion (inputTest c true)).rayRef k p =
+            some x → (k = 2 * j → p = 0 ∨ p = 1) ∧ (k = 1 → p = 0) ∧ (k = 3 → p = 0) :=
+          fun k p x hx => ⟨fun hk => (census_rays hx).1 (by omega), (census_rays hx).2⟩
+        have hsol : ∃ θa θb θc : Nat → Term signature,
+            Term.subst θa (Term.underlying (LocalisedStellar.siteRay true (rootSite 0) q.1)) =
+              Term.subst θb (Term.underlying (LocalisedStellar.siteRay false (rootSite 0) c)) ∧
+            Term.subst θa (Term.underlying (LocalisedStellar.siteRay false (rootSite 1) q.2)) =
+              Term.subst θc (Term.underlying (LocalisedStellar.siteRay true (rootSite 1) X)) := by
+          refine ⟨σ₀, Term.var, fun _ => Term.subst σ₀ q.2, ?_, ?_⟩
+          · rw [underlying_siteRay _ _ pq1, underlying_siteRay _ _ pc, Term.subst_var]
+            show Term.app _ (fun _ => Term.subst σ₀ q.1) = _
+            rw [hσ₀]
+          · rw [underlying_siteRay _ _ pq2, underlying_siteRay _ _ plainTerm_X]
+            rfl
+        obtain ⟨cl, hOn, hE, huniq⟩ := exists_forkClassAt (a := 2 * j) (b := 1) (c := 3)
+          (by omega) (by omega) (by decide) (census_link_guard hL hm)
+          (fun y => (census_link_output hL hjn y).trans ⟨fun h => h.2, fun h => ⟨rfl, h⟩⟩) hrays
+          hx0 hx1 rayRef_union_point rayRef_union_consumer hsol
+        exact ⟨cl, huniq, fun _ => ⟨hOn, fun _ _ hMGU => hE hMGU⟩, fun hn => absurd hm hn⟩
+  · cases e with
+    | false =>
+        have hocc : (((caseStars l).disjointUnion (inputTest c false)) (2 * j)).isSome := by
+          rw [RawConstellation.disjointUnion_even]
+          exact occurs_caseStars.mpr hjn
+        obtain ⟨cl, hOn, hE, huniq⟩ :=
+          exists_isolatedClass (A := Asel) ⟨2 * j, hocc⟩ (census_isolated hL hm)
+        have hstar : ((caseStars l).disjointUnion (inputTest c false)).starAt ⟨2 * j, hocc⟩ =
+            groundStar q.1 q.2 :=
+          Option.get_of_eq_some _ ((RawConstellation.disjointUnion_even _ _ _).trans
+            (caseStars_eq_some.mpr ⟨q, hq, rfl⟩))
+        refine ⟨cl, huniq, fun hm' => absurd hm' hm, fun _ => ⟨hOn, fun hMGU => ?_⟩⟩
+        rw [hE hMGU, hstar]
+        rfl
+    | true =>
+        have hrays : ∀ k p x, ((caseStars l).disjointUnion (inputTest c true)).rayRef k p =
+            some x → (k = 2 * j → p = 1 ∨ p = 0) ∧ (k = 3 → p = 0) :=
+          fun k p x hx => ⟨fun hk => ((census_rays hx).1 (by omega)).symm, (census_rays hx).2.2⟩
+        obtain ⟨cl, hOn, hE, huniq⟩ := exists_boundLegClass (i := 2 * j) (j := 3) (qL := 1)
+          (qF := 0) (by omega) (by decide)
+          (fun y => (census_link_output hL hjn y).trans ⟨fun h => h.2, fun h => ⟨rfl, h⟩⟩)
+          (census_not_link_guard hL hm) hrays (b := false) pq2 hx1 rayRef_union_consumer hx0
+        exact ⟨cl, huniq, fun hm' => absurd hm' hm, fun _ => ⟨hOn, fun hMGU => hE hMGU⟩⟩
+
+/-- **The classes of a presentation's union with a test of the class are its stars'** (a private
+helper): one class per star, distinct, and no other, with the shapes and entries of
+`census_starClass`. -/
+private theorem census_classes (h : CaseConditions A B l) (hc : IsValue genSignature A c)
+    (hA : MatchesBoth Asel) :
+    ∃ cls : Fin l.length → Classes Asel (caseStars l) (inputTest c e),
+      (∀ d, ∃ k, d = cls k) ∧ (∀ k k', cls k = cls k' → k = k') ∧
+      ∀ (k : Fin l.length) (q : Term signature × Term signature), l[(k : Nat)]? = some q →
+        (MatchesAt l c k →
+          OnStars (cls k) (cond e [2 * (k : Nat), 1, 3] [2 * (k : Nat), 1]) (cond e 2 1) ∧
+          ∀ σ : Nat → Term signature, Term.subst σ q.1 = c → ∀ hMGU : HMGU,
+            rayInjectiveExecution hMGU (cls k) =
+              cond e UnorderedAlphaStar.empty (outputEntry (Term.subst σ q.2))) ∧
+        (¬ MatchesAt l c k →
+          OnStars (cls k) (cond e [2 * (k : Nat), 3] [2 * (k : Nat)]) (cond e 1 0) ∧
+          ∀ hMGU : HMGU, rayInjectiveExecution hMGU (cls k) =
+            cond e (guardEntry q.1) (starEntry q)) := by
+  have hspec := fun k : Fin l.length =>
+    census_starClass (e := e) h hc hA (List.getElem?_eq_getElem k.isLt)
+  let cls := fun k => Classical.choose (hspec k)
+  have hcls : ∀ k, _ := fun k => Classical.choose_spec (hspec k)
+  have hL := linkedRefs_union_iff (e := e) hA (plain_of h) (InTWith.plainTerm hc)
+  have hsym : ∀ {a b}, ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel a b →
+      ((caseStars l).disjointUnion (inputTest c e)).LinkedRefs Asel b a :=
+    fun ⟨x, y, hx, hy, hd⟩ => ⟨y, x, hy, hx, hd.symm⟩
+  -- the stars of a class's representative
+  have hshape : ∀ k : Fin l.length, ∃ L m, OnStars (cls k) L m ∧ 2 * (k : Nat) ∈ L ∧
+      ∀ a ∈ L, a = 2 * (k : Nat) ∨ a = 1 ∨ a = 3 := fun k => by
+    by_cases hm : MatchesAt l c k
+    · refine ⟨_, _, ((hcls k).2.1 hm).1, ?_, ?_⟩ <;> cases e <;> simp
+    · refine ⟨_, _, ((hcls k).2.2 hm).1, ?_, ?_⟩ <;> cases e <;> simp
+  refine ⟨cls, fun d => ?_, fun k k' hkk => ?_, fun k q hq => ?_⟩
+  · have hsat := onRaw_sealed d
+    let v₀ : Fin d.onRaw.presentation.graph.vertexCount := ⟨0, d.onRaw.connected.1⟩
+    have hat : ∀ j (hj : j < l.length) u, d.onRaw.presentation.map.vertex u = 2 * j →
+        ∃ k, d = cls k := fun j hj u hu => ⟨⟨j, hj⟩, (hcls ⟨j, hj⟩).1 d ⟨u, hu⟩⟩
+    rcases occurs_union (d.onRaw.presentation.map.vertexDefined v₀) with ⟨h1, h2⟩ | h1 | ⟨he, h1⟩
+    · exact hat _ h2 v₀ (by omega)
+    · obtain ⟨k₀, hk₀, -⟩ := existsUnique_matchesAt h hc
+      obtain ⟨-, w, q, hlw, -⟩ := exists_edgeAt hsat v₀ (p := 0) (b := (2 * k₀, 0))
+        (by rw [h1]; exact hsym ((census_link_guard hL hk₀ _).mpr rfl))
+      rw [h1] at hlw
+      obtain ⟨j, hj, hw⟩ := census_link_test hL (.inl rfl) hlw
+      exact hat j hj w hw
+    · have hn : 0 < l.length := List.length_pos_iff.mpr h.nonempty
+      obtain ⟨-, w, q, hlw, -⟩ := exists_edgeAt hsat v₀ (p := 0) (b := (2 * 0, 1))
+        (by rw [h1]; exact hsym ((census_link_output hL hn _).mpr ⟨he, rfl⟩))
+      rw [h1] at hlw
+      obtain ⟨j, hj, hw⟩ := census_link_test hL (.inr rfl) hlw
+      exact hat j hj w hw
+  · obtain ⟨L, m, hOn, hmem, -⟩ := hshape k
+    obtain ⟨L', m', hOn', -, hsub⟩ := hshape k'
+    rw [hkk] at hOn
+    obtain ⟨v, hv⟩ := (labels_of_onStars hOn (cls k').onRaw_class).1 _ hmem
+    have hin := (labels_of_onStars hOn' (cls k').onRaw_class).2 v
+    rw [hv] at hin
+    rcases hsub _ hin with h1 | h1 | h1
+    · exact Fin.ext (by omega)
+    · omega
+    · omega
+  · have hqk : q = l[(k : Nat)] := Option.some.inj (hq.symm.trans (List.getElem?_eq_getElem k.isLt))
+    subst hqk
+    exact (hcls k).2
+
+/-- **The census of the classes, proved** (generated; ledger G1.eqc, given S0.*; the statement
+`classCensus`): the fragment's conditions (`caseConditions_of_inFragment`) give exactly one match
+(`existsUnique_matchesAt`) and the links (`linkedRefs_union_iff`); each star's class is its leg,
+fork or one-vertex diagram (`exists_matchedLegClass`, `exists_forkClassAt`, `exists_isolatedClass`,
+`exists_boundLegClass`), every class has a vertex at a star of the arrow (`exists_edgeAt`), and the
+labels of the representatives tell the classes apart. Choice: through the class carrier. -/
+theorem classCensus_holds : classCensus := by
+  intro A B l hf c hc e
+  have h := caseConditions_of_inFragment hf
+  refine ⟨existsUnique_matchesAt h hc, fun Asel hA => ?_⟩
+  obtain ⟨cls, hsurj, hinj, hspec⟩ := census_classes (e := e) h hc hA
+  exact ⟨linkedRefs_union_iff hA (plain_of h) (InTWith.plainTerm hc), cls, hsurj, hinj,
+    fun k => ⟨fun hm => ((hspec k _ (List.getElem?_eq_getElem k.isLt)).1 hm).1,
+      fun hm => ((hspec k _ (List.getElem?_eq_getElem k.isLt)).2 hm).1⟩⟩
+
+/-- **The census of the entries, proved** (generated; ledger G1.eqc, given S0.* and L.hMGU; the
+statement `entryCensus`): the entries are those of the stars' classes (`census_classes`), the
+matched star's output under any matcher, or `[]` with `ε`, and each unmatched star whole, or its
+guard ray with `ε`. Choice: through the class carrier and the entries. -/
+theorem entryCensus_holds : entryCensus := by
+  intro A B l hf c hc e Asel hA hMGU s
+  have h := caseConditions_of_inFragment hf
+  have gc : Term.Ground c := ground_of_isValue hc
+  obtain ⟨cls, hsurj, -, hspec⟩ := census_classes (e := e) h hc hA
+  constructor
+  · rintro ⟨d, rfl⟩
+    obtain ⟨k, rfl⟩ := hsurj d
+    have hk := List.getElem?_eq_getElem k.isLt
+    refine ⟨_, List.getElem_mem k.isLt, ?_⟩
+    by_cases hm : MatchesAt l c k
+    · obtain ⟨p, hp, hu⟩ := hm
+      rw [hk] at hp
+      cases hp
+      obtain ⟨σ, hσ⟩ := (unifiable_iff_subst gc).mp hu
+      exact .inl ⟨σ, hσ, ((hspec k _ hk).1 ⟨_, hk, hu⟩).2 σ hσ hMGU⟩
+    · exact .inr ⟨fun hu => hm ⟨_, hk, hu⟩, ((hspec k _ hk).2 hm).2 hMGU⟩
+  · rintro ⟨p, hp, hexp⟩
+    obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hp
+    have hkn : k < l.length := (List.getElem?_eq_some_iff.mp hk).1
+    rcases hexp with ⟨σ, hσ, rfl⟩ | ⟨hnu, rfl⟩
+    · have hm : MatchesAt l c k :=
+        ⟨p, hk, (unifiable_iff_subst gc).mpr ⟨σ, hσ⟩⟩
+      exact ⟨cls ⟨k, hkn⟩, ((hspec ⟨k, hkn⟩ p hk).1 hm).2 σ hσ hMGU⟩
+    · have hm : ¬ MatchesAt l c k := fun ⟨p', hp', hu⟩ => by
+        rw [hk] at hp'
+        cases hp'
+        exact hnu hu
+      exact ⟨cls ⟨k, hkn⟩, ((hspec ⟨k, hkn⟩ p hk).2 hm).2 hMGU⟩
+
+/-- A bijection from the stars onto the classes (a private helper). -/
+private noncomputable def starsBijection {α : Type} {n : Nat} (cls : Fin n → α)
+    (hs : ∀ d, ∃ k, d = cls k) (hi : ∀ k k', cls k = cls k' → k = k') :
+    IndexBijection (Fin n) α where
+  forward := cls
+  backward d := Classical.choose (hs d)
+  leftInv k := hi _ _ (Classical.choose_spec (hs (cls k))).symm
+  rightInv d := (Classical.choose_spec (hs d)).symm
+
+/-- `Fin n` and `Fin m` for `n = m` (a private helper). -/
+private def finCastBijection {n m : Nat} (h : n = m) : IndexBijection (Fin n) (Fin m) where
+  forward := Fin.cast h
+  backward := Fin.cast h.symm
+  leftInv _ := rfl
+  rightInv _ := rfl
+
+/-- **Class multiplicity: one test decides, by the star count, proved** (generated; ledger G1.eqc,
+given S0.*; the statement `multiplicityKernel`): against a test of the class, the classes of each
+arrow are in bijection with its stars (`census_classes`), so a bijection of the classes is one of
+`Fin n` with `Fin n'`, which forces `n = n'` (`IndexBijection.eq_of_fin`), and conversely. Choice:
+through the class carrier and the bijection. -/
+theorem multiplicityKernel_holds : multiplicityKernel := by
+  rintro A B Asel hA l l' hf hf' X ⟨c, e, hc, rfl⟩
+  obtain ⟨cls, hs, hi, -⟩ := census_classes (e := e) (caseConditions_of_inFragment hf) hc hA
+  obtain ⟨cls', hs', hi', -⟩ := census_classes (e := e) (caseConditions_of_inFragment hf') hc hA
+  constructor
+  · rintro ⟨f⟩
+    exact IndexBijection.eq_of_fin (((starsBijection cls hs hi).trans f).trans
+      (starsBijection cls' hs' hi').symm)
+  · intro hn
+    exact ⟨(((starsBijection cls hs hi).symm.trans (finCastBijection hn)).trans
+      (starsBijection cls' hs' hi'))⟩
+
+end Census
 
 end ContextualSufficiency
 
