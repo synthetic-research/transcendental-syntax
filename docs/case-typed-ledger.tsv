@@ -3402,6 +3402,9 @@ CaseTyped.Naturals.generatedEmbeddingCal_compositeExecution	Experiments.CaseType
 CaseTyped.Naturals.generatedEmbeddingCal_lift	Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093,6171532939	proved
 CaseTyped.Naturals.generatedEmbeddingCal_repeats	Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093,6171532939	proved
 CaseTyped.Naturals.generatedEmbeddingCal_sorts	Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093,6171532939	proved
+CaseTyped.Naturals.PMCuts.generatedEmbeddingNoRetraction	Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetraction	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,6171532939,6173651145	target
+CaseTyped.Naturals.PMCuts.generatedEmbeddingNoRetractionRelations	Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetraction	naturals	generated	G3.PM	S0.*,S3.N	7238107856,6171532939,6173651145	target
+CaseTyped.Naturals.PMCuts.generatedEmbeddingNotRetract	Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetraction	naturals	generated	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,6171532939,6173651145	target
 CaseTyped.ClosedRows	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	7327471280	target
 CaseTyped.ClosedRows.plainArrowShape	Experiments.CaseTyped.CutDischarge	base	support	S0.sequent	-	-	proved
 CaseTyped.IsSelectedExecution	Experiments.CaseTyped.CutDischarge	base	supplied	S0.exec	-	7327471280,7327009857	target
