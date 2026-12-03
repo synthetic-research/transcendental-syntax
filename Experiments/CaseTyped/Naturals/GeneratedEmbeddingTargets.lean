@@ -82,8 +82,9 @@ of the constellations, at two signatures. Identities and composition: equalities
 - *"The finite types" are the lifted generated types.* A sort of `S` is `liftGenSort S A` for a
   generated type `A` exactly when no base sort occurs in it (`unliftGenSort`); at N these are the
   types with no `N`. This reads "finite" syntactically. That every sort with finitely many closed
-  values has that form is another assertion: no statement here needs it, and none makes it. The
-  embedding is indexed by the generated types.
+  values has that form is another assertion: no statement here needs it, and none makes it. At N
+  it is `CaseTyped.Naturals.GeneratedEmbeddingImage`'s (`generatedEmbeddingFiniteSorts_holds`).
+  The embedding is indexed by the generated types.
 - *Stated at the owner, then at N.* Targets 1 and 2 are over every sort signature, between the
   owner's instances; target 3 is their instance at `natSignature`, read at `CaseHom` and `NatHom`,
   which are the owner's hom-types by definition (`CaseTyped.ArrowQuotientGenerated`,
@@ -98,10 +99,11 @@ of the constellations, at two signatures. Identities and composition: equalities
 - *Anything about arrows from or to `N`*, or between sorts in which a base sort occurs: the
   embedding is full and faithful on the generated types, and says nothing else of the category at
   N.
-- *An equivalence of categories*: no inverse functor is stated, and no statement says whether
-  the embedding is essentially surjective. By hand it is not: an isomorphism of the category at N
-  gives, through the relations of its two classes, a bijection of the closed values, and `N` has
-  infinitely many where a lifted sort has finitely many. That argument is not in Lean.
+- *An equivalence of categories*: no inverse functor is stated. That the embedding is not
+  essentially surjective is stated in `CaseTyped.Naturals.GeneratedEmbeddingImageTargets` and
+  proved in `CaseTyped.Naturals.GeneratedEmbeddingImage`: the relations of two classes that
+  would be inverse would give an injection of the numerals into the finitely many closed values
+  of a lifted sort. No target of this module states it.
 - *A new enumeration of the values at N*: the values of a lifted sort are those of the generated
   type, by `isValue_liftGenSort_iff`, and no carrier is listed.
 - *Products, a terminal object or coproducts at N or at the owner*, or that the embedding keeps

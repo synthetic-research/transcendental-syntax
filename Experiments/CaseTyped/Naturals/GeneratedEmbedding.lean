@@ -53,8 +53,8 @@ occurs (`unliftGenSort`, in `CaseTyped.Naturals.Conservativity`): this is the re
 "M_c^gen is the full subcategory of M_c^N on the finite types" (IK report l. 445), with a
 bijection of classes where the report has one hom-set. It says nothing about the arrows from or
 to `N`, or between any sorts in which a base sort occurs. No equivalence of categories is stated;
-that the embedding is not essentially surjective is a hand argument, not in Lean
-(`CaseTyped.Naturals.GeneratedEmbeddingTargets`' header).
+that the embedding is not essentially surjective is `CaseTyped.Naturals.GeneratedEmbeddingImage`'s
+(`generatedEmbeddingNotEssentiallySurjective_holds`).
 
 **Source contract.** `CaseTyped.Naturals.GeneratedEmbeddingTargets`', whose statements these are
 the proofs of: IK's report, §1.9, ll. 443–445, and ll. 112–113; VIK's report, l. 40 and §1.8,
