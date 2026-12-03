@@ -35,9 +35,10 @@ assumed there: the operations take the seven statements at their proofs for the 
 (`CaseTyped.ArrowQuotientProofs`). The typing lemmas, which existed three times, have one proof,
 in `CaseTyped.ArrowPlacement`. What keeps its own text in the two instances, and is this module's by
 definition: the fixed typings `arrowTyping` and `natArrowTyping`, the types of representatives
-`CaseArrowRep` and `NatArrowRep`, `natArrowRel`, and the generated types' hom-type `CaseHom`,
-which is the quotient by the owner's setoid (`CaseTyped.ArrowCategory`'s header says why);
-`NatHom` is written as `ArrowQuotientHom`. `CaseTyped.ArrowQuotientGenerated` and
+`CaseArrowRep` and `NatArrowRep`, `natArrowRel`, and the generated types' hom-type `CaseHom` with
+its class map `CaseHom.ofRep`, the quotient by the owner's setoid and its quotient map
+(`CaseTyped.ArrowCategory`'s header says why); `NatHom` and `NatHom.ofRep` are written as
+`ArrowQuotientHom` and its class map. `CaseTyped.ArrowQuotientGenerated` and
 `CaseTyped.Naturals.ArrowQuotient` check by `rfl` that every type, operation and category of the
 two is this construction's.
 

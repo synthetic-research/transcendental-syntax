@@ -118,14 +118,15 @@ reviews of #496 and #498 that `CaseTyped.ArrowCategory` follows at the generated
   one at `natSignature`, `CaseTyped.ArrowCategory` at `genSignature`. Only the two comparisons,
   with FinSet there and with PM here, and this module's specification are particular. The typing
   lemmas over a signature keep their names here, and are `CaseTyped.ArrowPlacement`'s.
-- *`NatHom` is written as the owner's hom-type*, `ArrowQuotientHom A B` at `natSignature`, where
-  `CaseTyped.ArrowCategory`'s `CaseHom` keeps its own text, the quotient by the owner's setoid.
-  The difference is in the modules above: a proof by induction on a class of `NatHom` gets its
-  representatives at the owner's type `ArrowQuotientRep A B`, which is `NatArrowRep A B` by
-  definition, and no proof above this module reads them through a lemma found by `NatArrowRep`'s
-  name, as proofs above `CaseTyped.ArrowCategory` read theirs through `CaseArrowRep`'s. So no
-  module above needed a change at the switch-over. `NatArrowRep` itself stays in
-  `CaseTyped.Naturals.CategoryTargets`, as `natArrowTyping` does.
+- *`NatHom` is written as the owner's hom-type*, `ArrowQuotientHom A B` at `natSignature`, and
+  `NatHom.ofRep` as its class map, where `CaseTyped.ArrowCategory`'s `CaseHom` and `CaseHom.ofRep`
+  keep their own text, the quotient by the owner's setoid and its quotient map. The difference is
+  in the modules above: a proof by induction on a class of `NatHom` gets its representatives at
+  the owner's type `ArrowQuotientRep A B`, which is `NatArrowRep A B` by definition, and no proof
+  above this module reads them through a lemma found by `NatArrowRep`'s name, as proofs above
+  `CaseTyped.ArrowCategory` read theirs through `CaseArrowRep`'s. So no module above needed a
+  change at the switch-over. `NatArrowRep` itself stays in `CaseTyped.Naturals.CategoryTargets`,
+  as `natArrowTyping` does.
 - *Composition is written `NatHom.comp hMGU f g`, `f` first*, as `CompositeExecution` reads its
   factors and as `CaseHom.comp` does; `natCaseArrowCategory`'s `comp g f` is `g ∘ f`.
 - *The comparison's map goes to relations*, `Term → Term → Prop`, with `IsPMFunction` as a

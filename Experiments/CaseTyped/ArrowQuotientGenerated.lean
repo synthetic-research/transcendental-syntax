@@ -20,8 +20,9 @@ definition, and not only through a bijection.
 while `CaseTyped.ArrowCategory` built its own quotient beside the owner. It is now defined from
 the owner: its setoid, its operations, its category and its laws are the owner's declarations at
 `genSignature`, under their own names. So the equalities on those hold by the definitions' own
-text, and those on `arrowTyping`, `CaseArrowRep` and `CaseHom`, which keep their own text, still
-compare two texts. All of them stay, unchanged, as the regression that the instance is
+text, and those on `arrowTyping`, `CaseArrowRep`, `CaseHom` and `CaseHom.ofRep`, which keep their
+own text, still compare two texts. All of them stay, unchanged, as the regression that the
+instance is
 definitional: a change of either module that made a type, an operation or the category of the
 generated types anything but the owner's by definition would break one.
 
@@ -46,12 +47,13 @@ generated types anything but the owner's by definition would break one.
   generated types, and the owner proves it (`arrowQuotientNoInitial_gen`).
 
 **What the switch-over replaced, and where it is recorded.** `CaseTyped.ArrowCategory`'s header
-has the account: of its 69 declarations, 29 are the owner's or the typing transport's under their
+has the account: of its 69 declarations, 28 are the owner's or the typing transport's under their
 own names, each in a line or two (the six typing lemmas, the two at the fixed typing,
 `compositeExecution_cutAtom`, the laws at the fixed typing with Result S and the identity's
-relation, the setoid, the operations, the category and the six lemmas on classes); the two types
-`CaseArrowRep` and `CaseHom` are the owner's by definition and keep their own text; five lemmas on
-the placement alone are `CaseTyped.ArrowPlacement`'s; and 33 are its own. Until the switch-over
+relation, the setoid, the operations, the category and the six lemmas on classes); the carrier,
+which is the types `CaseArrowRep` and `CaseHom` and the class map `CaseHom.ofRep`, is the owner's
+by definition and keeps its own text; five lemmas on the placement alone are
+`CaseTyped.ArrowPlacement`'s; and 33 are its own. Until the switch-over
 this module held that list as a forecast, with an `example` for each replaced theorem: its
 statement, copied, proved from the owner's declaration. Those are gone, since each is now the
 proof of the theorem itself, in its own module.
@@ -70,10 +72,10 @@ after the switch-over.
 with its proofs. No source is read here: the statement is about two Lean constructions.
 
 **What is not claimed.**
-- *That `CaseArrowRep` and `CaseHom` are written as the owner's types*: they are the owner's by
-  definition, which `arrowQuotientRep_gen` and `arrowQuotientHom_gen` check, and keep their own
-  text in `CaseTyped.ArrowCategory`, whose header says why. Every other definition of the bundled
-  category is written as the owner's.
+- *That `CaseArrowRep`, `CaseHom` and `CaseHom.ofRep` are written as the owner's*: they are the
+  owner's by definition, which `arrowQuotientRep_gen`, `arrowQuotientHom_gen` and
+  `arrowQuotientOfRep_gen` check, and keep their own text in `CaseTyped.ArrowCategory`, whose
+  header says why. Every other definition of the bundled category is written as the owner's.
 - *Anything about the comparison with FinSet_{≠∅}*, products, the terminal object or coproducts:
   they are the generated types', on `CaseHom`, and are not restated at the owner.
 - *An equivalence of categories*, or anything about N, dependent or higher types, or univalence.

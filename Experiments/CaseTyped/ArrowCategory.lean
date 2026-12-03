@@ -25,17 +25,17 @@ has one owner over a sort signature, `CaseTyped.ArrowQuotient` with its proofs i
 `CaseTyped.ArrowQuotientProofs`, and this module's category is that owner at `genSignature`, with
 the generated types' sort oracle, code and values (`SortOracle.gen`, `SortCode.gen`,
 `isValue_genValue`). Of its 69 declarations:
-- *29 are the owner's or the typing transport's, under this module's names and at its
+- *28 are the owner's or the typing transport's, under this module's names and at its
   statements, each in a line or two*: the six typing lemmas, the two at the fixed typing and
   `compositeExecution_cutAtom`; the laws at the fixed typing (`exists_composite_arrowTyping` to
   `assoc_arrowTyping`, `equivC_iff_arrowRel_arrowTyping`, `arrowRel_identity`); the setoid, the
-  identity and the chosen composite of representatives, the class map, the identity class,
-  composition on the classes and the category (`caseArrowSetoid`, `CaseArrowRep.id`,
-  `CaseArrowRep.comp`, `CaseHom.ofRep`, `CaseHom.id`, `CaseHom.comp`, `caseArrowCategory`); and
-  the six lemmas on classes (`CaseArrowRep.comp_spec`, `CaseHom.ofRep_eq_ofRep_iff`,
-  `CaseHom.comp_ofRep`, `CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`).
-- *2 are the owner's by definition, and keep their own text*: the types `CaseArrowRep` and
-  `CaseHom` (below, "Choices made here").
+  identity and the chosen composite of representatives, the identity class, composition on the
+  classes and the category (`caseArrowSetoid`, `CaseArrowRep.id`, `CaseArrowRep.comp`,
+  `CaseHom.id`, `CaseHom.comp`, `caseArrowCategory`); and the six lemmas on classes
+  (`CaseArrowRep.comp_spec`, `CaseHom.ofRep_eq_ofRep_iff`, `CaseHom.comp_ofRep`,
+  `CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`).
+- *3 are the owner's by definition, and keep their own text*: the carrier, which is the types
+  `CaseArrowRep` and `CaseHom` and the class map `CaseHom.ofRep` (below, "Choices made here").
 - *5 are the typing transport's on the placement alone* (`placedSites_arrow_congr` to
   `admissibleShaped_arrow_congr`), `CaseTyped.ArrowPlacement`'s under this module's names.
 - *33 are this module's own*: the comparison with finite sets, with its value types, and "objects
@@ -93,9 +93,10 @@ the declarations that took it.
   unit and associativity laws are equations in the quotient (`CaseHom.id_comp`, `CaseHom.comp_id`,
   `CaseHom.comp_assoc`). The interface is packaged as `LocalisedStellar.CategoryData`
   (`caseArrowCategory`), whose `comp g f` is `CaseHom.comp hMGU f g`; moved here from
-  `CaseTyped.ProductUniversal` (the review of #519, item 7). Each of these is the owner's
-  declaration at `genSignature`, and `caseArrowCategory hMGU` is the owner's
-  `arrowQuotientCategory` at the generated types' sort oracle, code and values.
+  `CaseTyped.ProductUniversal` (the review of #519, item 7). Each of these is the owner's at
+  `genSignature`, written as the owner's declaration or, for the carrier, equal to it by
+  definition, and `caseArrowCategory hMGU` is the owner's `arrowQuotientCategory` at the generated
+  types' sort oracle, code and values.
 - *The comparison on the hom-types*: a class goes to its function `ValueSet A → ValueSet B`
   (`CaseHom.toFun`, through `CaseArrowRep.toFun`, `CaseArrowRep.arrowRel_toFun` and
   `CaseArrowRep.toFun_eq_iff`), whose graph is `R_f` (`CaseHom.arrowRel_iff_toFun`). It keeps
@@ -177,18 +178,27 @@ the plan's labels (§0).
   signature at the typing of three or four atoms, `fun n => [A, B, C][n]?`, where those put all
   the factors, and carries them to the fixed typing by the typing lemmas; this module did the same
   from D-3's targets until the switch-over, and now instantiates the owner's statements.
-- *Two types keep their own text, and are the owner's by definition.* `CaseArrowRep A B` stays
-  the subtype at `arrowTyping A B`, as `arrowTyping` stays in `CaseTyped.Targets`: it is the
-  owner's `ArrowQuotientRep A B`, by `rfl`, but a statement that reads a representative's
-  constellation `f.1`, or builds a representative `⟨E, h⟩`, records this subtype's predicate, so
-  with the type defined as `ArrowQuotientRep A B`, whose predicate is at `arrowQuotientTyping A B`,
-  six statements of this module, and those of the modules above that mention a representative,
-  would change to types equal by definition only. `CaseHom A B` stays the quotient by
-  `caseArrowSetoid A B`, which is the owner's setoid: it is the owner's `ArrowQuotientHom A B`, by
-  `rfl`, but written as that the representatives of a class would have the owner's type in every
-  proof by induction on a class, where `CaseArrowRep.toFun` and its lemmas are not found by name;
-  two proofs of this module and proofs of `CaseTyped.ProductUniversal`, `CaseTyped.Coproducts`
-  and `CaseTyped.TableComparisonProofs` would not compile unchanged.
+- *The carrier keeps its own text, and is the owner's by definition*: the two types and the
+  class map. The structure on it, which is the setoid, the operations, the laws and the category,
+  is written as the owner's.
+  - `CaseArrowRep A B` stays the subtype at `arrowTyping A B`, as `arrowTyping` stays in
+    `CaseTyped.Targets`. It is the owner's `ArrowQuotientRep A B`, by `rfl`; but a statement that
+    reads a representative's constellation `f.1`, or builds a representative `⟨E, h⟩`, records
+    this subtype's predicate, so with the type defined as `ArrowQuotientRep A B`, whose predicate
+    is at `arrowQuotientTyping A B`, six statements of this module, and those of the modules
+    above that mention a representative, would change to types equal by definition only.
+  - `CaseHom A B` stays the quotient by `caseArrowSetoid A B`, which is the owner's setoid. It is
+    the owner's `ArrowQuotientHom A B`, by `rfl`; but written as that, the representatives of a
+    class would have the owner's type in every proof by induction on a class, where
+    `CaseArrowRep.toFun` and its lemmas are not found by name: two proofs of this module, two of
+    `CaseTyped.Coproducts`, one of `CaseTyped.ProductUniversal` and one of
+    `CaseTyped.TableComparisonProofs` would not compile unchanged.
+  - `CaseHom.ofRep` stays the quotient map of `caseArrowSetoid A B`, so that the quotient and its
+    class map are spelled together. It is the owner's `ArrowQuotientHom.ofRep`, by `rfl`; but
+    written as that, a proof that two classes are equal would read the owner's setoid off the
+    class map and this module's off the hom-type, and the statements of two proofs that Lean
+    lifts out of definitions above (the pairing's and the copairing's, that they respect `≃_c`)
+    would change to types equal by definition only.
 - *FinSet's functions are graphs* (`ValueFunction`), so the arrow map needs no choice; fullness
   reads a map of terms off a graph by finite choice over `genValues A`.
 - *`V_A` is listed by `genValues`*, in its order; any list of `V_A` without repetition would do.
@@ -714,7 +724,8 @@ case-defined representatives of the arrows `A → B` (`CaseArrowRep`), `≃_c` o
 (`caseArrowSetoid`), and the hom-type of their classes (`CaseHom`), with the identity class
 (`CaseHom.id`) and composition on the classes (`CaseHom.comp`). It is the owner's quotient
 (`CaseTyped.ArrowQuotient`) at `genSignature`: the setoid, the operations and the laws are the
-owner's declarations, at the proofs of its hypotheses for the generated types. Composition takes
+owner's declarations, at the proofs of its hypotheses for the generated types, and the carrier
+(`CaseArrowRep`, `CaseHom`, `CaseHom.ofRep`) keeps its own text. Composition takes
 `HMGU` as an explicit argument and composes by execution: it chooses an execution of the wired cut
 of two representatives (`CaseArrowRep.comp`), and it is well defined because every execution of
 every pair of `≃_c` representatives lies in one class (congruence). The chosen composite is the
@@ -809,10 +820,13 @@ namespace CaseHom
 
 variable {A B C D : CaseSort genSignature.Base}
 
-/-- **The class of a representative** (support; ledger G1.comp): the owner's
-`ArrowQuotientHom.ofRep`. -/
+/-- **The class of a representative** (support; ledger G1.comp): the quotient map of
+`caseArrowSetoid A B`, which is the owner's setoid. So it is the owner's
+`ArrowQuotientHom.ofRep`, by definition (`arrowQuotientOfRep_gen`). It keeps its own text, as
+`CaseHom` does, so that the quotient and its class map are spelled together (the module's header,
+"Choices made here"). -/
 def ofRep (f : CaseArrowRep A B) : CaseHom A B :=
-  ArrowQuotientHom.ofRep f
+  Quotient.mk (caseArrowSetoid A B) f
 
 /-- **Two representatives have one class exactly when they are `≃_c`** (support; ledger
 G1.comp): the owner's `ArrowQuotientHom.ofRep_eq_ofRep_iff`. -/
