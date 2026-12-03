@@ -543,6 +543,10 @@ Experiments.CaseTyped.Naturals.CategoryTargets	X
 Experiments.CaseTyped.Naturals.Category	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
+Experiments.CaseTyped.ConstraintCompilerChecked	X
+Experiments.CaseTyped.ConstraintCompilerCheckedProofs	X
+Experiments.CaseTyped.ConstraintCompilerCategory	X
+Experiments.CaseTyped.ConstraintCompilerCategoryProofs	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
