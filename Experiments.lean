@@ -101,6 +101,9 @@ import Experiments.CaseTyped.Naturals.PM
 import Experiments.CaseTyped.Naturals.PMQuadrant
 import Experiments.CaseTyped.Naturals.PMMembers
 import Experiments.CaseTyped.Naturals.PMCalibration
+import Experiments.CaseTyped.ContextualCongruence
+import Experiments.CaseTyped.ContextualCongruenceProofs
+import Experiments.CaseTyped.ContextualCongruenceCalibration
 import Experiments.CaseTyped.Naturals.CategoryTargets
 import Experiments.CaseTyped.Naturals.Category
 import Experiments.ColouredResidualRealisation

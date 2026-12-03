@@ -30,10 +30,10 @@ their executions.
   `CaseHom.pair_snd`, from `pairing_beta`), `⟨π₁ ∘ h, π₂ ∘ h⟩ = h` (`CaseHom.pair_eta`, from
   `pairing_eta`), and so uniqueness: a class `h` with `π₁ ∘ h = f` and `π₂ ∘ h = g` is `⟨f, g⟩`
   (`CaseHom.eq_pair`).
-- *The bundled category as category data* (`caseArrowCategory`): the generated types as objects,
-  the classes `CaseHom` as arrows, `CaseHom.id` as identities, and `comp g f` as #498's
-  `CaseHom.comp hMGU f g`, with #498's laws (`CaseHom.id_comp`, `CaseHom.comp_id`,
-  `CaseHom.comp_assoc`).
+- *The bundled category as category data* (`CaseTyped.ArrowCategory`'s `caseArrowCategory`, moved
+  there after the review of #519, item 7): the generated types as objects, the classes `CaseHom`
+  as arrows, `CaseHom.id` as identities, and `comp g f` as #498's `CaseHom.comp hMGU f g`, with
+  #498's laws (`CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`).
 - *The universal property* (`caseArrowCategory_isProd`): for generated types `B` and `C`, `B × C`
   with `[π₁]` and `[π₂]` is a product relative to every object (`LocalisedStellar.CategoryData`'s
   `IsProd` with every object a test object): every pair of arrows `f : Z → B` and `g : Z → C`
@@ -43,8 +43,9 @@ their executions.
   property, derived without the pairing by execution, from FinSet's cartesian product through
   #498's comparison of hom-types with functions of values. The comparison keeps composition
   (`CaseHom.toFun_comp`), is faithful (`CaseHom.toFun_injective`) and full
-  (`CaseHom.toFun_surjective`); `V_{B × C}` is the cartesian product `V_B × V_C` (`valuePair`,
-  `valuePair_bijective`), and the projections go to the cartesian projections
+  (`CaseHom.toFun_surjective`); `V_{B × C}` is the cartesian product `V_B × V_C`
+  (`CaseTyped.ArrowCategory`'s `valuePair` and `valuePair_bijective`, moved there in the same
+  consolidation), and the projections go to the cartesian projections
   (`CaseHom.toFun_fst`, `CaseHom.toFun_snd`, `CaseHom.valuePair_toFun_fst_snd`). The factorisation
   it finds is the class whose function is `x ↦ pair(f x, g x)`, which is the pairing by
   execution's (`CaseHom.toFun_pair`): the two derivations agree.
@@ -88,9 +89,9 @@ pairing (`CaseArrowRep.pair`, by `Classical.choose`), and #498's composition and
 (`CaseArrowRep.comp`, `CaseArrowRep.toFun`). Its users here: `CaseArrowRep.fst`,
 `CaseArrowRep.snd`, `CaseArrowRep.pair`, `CaseArrowRep.pair_spec`, `CaseHom.fst`, `CaseHom.snd`,
 `CaseHom.pair`, `CaseHom.pair_ofRep`, `CaseHom.pair_fst`, `CaseHom.pair_snd`, `CaseHom.pair_eta`,
-`CaseHom.eq_pair`, `caseArrowCategory`, `caseArrowCategory_isProd`, `CaseHom.toFun_fst`,
-`CaseHom.toFun_snd`, `CaseHom.toFun_pair`, `CaseHom.valuePair_toFun_fst_snd` and
-`caseArrowCategory_isProd_of_toFun`. Choice-free: `valuePair` and `valuePair_bijective`.
+`CaseHom.eq_pair`, `caseArrowCategory_isProd`, `CaseHom.toFun_fst`, `CaseHom.toFun_snd`,
+`CaseHom.toFun_pair`, `CaseHom.valuePair_toFun_fst_snd` and `caseArrowCategory_isProd_of_toFun`:
+every declaration here.
 
 **Ledger** (plan §4). Scope: base.
 - Generated here:
@@ -99,28 +100,28 @@ pairing (`CaseArrowRep.pair`, by `Classical.choose`), and #498's composition and
     L.hMGU);
   - `CaseHom.toFun_fst` and `CaseHom.toFun_snd` (G1.cmor, given S0.* and S1.syntax),
     `CaseHom.toFun_pair` and `caseArrowCategory_isProd_of_toFun` (G1.cmor, given S0.*, S1.syntax,
-    S1.wire and L.hMGU), and `valuePair_bijective` (G1.cmor, given S0.sorts and S0.pres).
+    S1.wire and L.hMGU).
 - Support, proved:
   - `CaseArrowRep.fst`, `CaseArrowRep.snd`, `CaseArrowRep.pair_spec`, `CaseHom.fst` and
     `CaseHom.snd` (G1.comp); `CaseArrowRep.pair` (G1.comp, given L.hMGU); `CaseHom.pair` (G1.comp,
-    given S0.*, S1.syntax, S1.wire and L.hMGU); `caseArrowCategory` (G1.comp, given S0.*, S1.wire
-    and L.hMGU);
-  - `CaseHom.valuePair_toFun_fst_snd` (G1.cmor, given S0.* and S1.syntax) and `valuePair`
-    (S0.pres).
+    given S0.*, S1.syntax, S1.wire and L.hMGU);
+  - `CaseHom.valuePair_toFun_fst_snd` (G1.cmor, given S0.* and S1.syntax).
 - Supplied here: nothing.
+- Moved out, with their rows, to `CaseTyped.ArrowCategory` (the review of #519, item 7):
+  `caseArrowCategory`, `valuePair` and `valuePair_bijective`.
 
 **Imports.** `CaseTyped.ProductPairing`, for the pairing and its laws (`PairingExecution`,
 `exists_pairingExecution`, `pairing_caseArrow_arrowTyping`, `pairing_congr_arrowTyping`,
-`pairing_beta`, `pairing_eta`) and the projections (`projArrow`, `caseArrow_projArrow_false`,
-`caseArrow_projArrow_true`, `arrowRel_projArrow`); through it `CaseTyped.ArrowCategory`, #498's
-bundled category (`CaseArrowRep`, `CaseHom`, `CaseHom.ofRep`, `CaseHom.id`, `CaseHom.comp`,
-`CaseArrowRep.comp_spec`, `CaseHom.id_comp`, `CaseHom.comp_id`, `CaseHom.comp_assoc`, `ValueSet`,
+`pairing_beta`, `pairing_eta`) and the projections' membership (`caseArrow_projArrow_false`,
+`caseArrow_projArrow_true`); through it `CaseTyped.ArrowCategory`, #498's bundled category
+(`CaseArrowRep`, `CaseHom`, `CaseHom.ofRep`, `CaseHom.id`, `CaseHom.comp`,
+`CaseArrowRep.comp_spec`, `caseArrowCategory`, `ValueSet`, `valuePair`, `valuePair_bijective`,
 `CaseHom.toFun`, `CaseArrowRep.toFun_eq_iff`, `CaseHom.toFun_comp`, `CaseHom.toFun_injective`,
-`CaseHom.toFun_surjective`), `CaseTyped.Exactness` (`isValue_prod_inv`) and
-`CaseTyped.PointBiorthogonals` (`pairTerm_inj`). `LocalisedStellar.CategoryData`, for the
-category interface and `IsProd`. Core's `Quotient` (`Quotient.lift₂`, `Quotient.inductionOn₂`,
-`Quotient.sound`) and `Function.Injective`, `Function.Surjective`. No calibration module is
-imported, and no foundation module imports this one.
+`CaseHom.toFun_surjective`), and `CaseTyped.ProductExecutions` (`projArrow`,
+`arrowRel_projArrow`). `LocalisedStellar.CategoryData`, for `IsProd`. Core's `Quotient`
+(`Quotient.lift₂`, `Quotient.inductionOn₂`, `Quotient.sound`) and `Function.Injective`,
+`Function.Surjective`. No calibration module is imported, and no foundation module imports this
+one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -227,21 +228,6 @@ theorem eq_pair (hMGU : HMGU) {f : CaseHom A B} {g : CaseHom A C} {h : CaseHom A
 
 end CaseHom
 
-/-- **The bundled category of case-defined arrows, as category data** (support; ledger G1.comp,
-given S0.*, S1.wire and L.hMGU): #498's quotient interface (`CaseHom`, `CaseHom.id`,
-`CaseHom.comp`, with its unit and associativity equations) read as `LocalisedStellar.CategoryData`,
-whose `comp g f` is `g ∘ f`, so `CaseHom.comp hMGU f g`. Its objects are the generated types, its
-arrows the `≃_c`-classes of case-defined arrows at the fixed typing. `HMGU` is its parameter, the
-existence of composites. -/
-noncomputable def caseArrowCategory (hMGU : HMGU) : LocalisedStellar.CategoryData where
-  Obj := CaseSort genSignature.Base
-  Hom := CaseHom
-  comp g f := CaseHom.comp hMGU f g
-  id := CaseHom.id
-  id_comp f := CaseHom.comp_id hMGU f
-  comp_id f := CaseHom.id_comp hMGU f
-  assoc h g f := (CaseHom.comp_assoc hMGU f g h).symm
-
 /-- **`B × C`, with the projections' classes, is a product in the bundled category** (generated;
 ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; TFb record 7230026267 §2, l. 57: "The
 universal properties: product, coproduct, terminal 1. Existence is by membership, and uniqueness
@@ -255,23 +241,6 @@ theorem caseArrowCategory_isProd (hMGU : HMGU) (B C : CaseSort genSignature.Base
     fun _ h₁ h₂ => CaseHom.eq_pair hMGU h₁ h₂⟩
 
 /-! ## The independent check: FinSet's product, through #498's comparison -/
-
-/-- **The pair of two values, a value of the product** (support; ledger S0.pres): `pair(b, c)`. No
-choice. -/
-def valuePair (b : ValueSet B) (c : ValueSet C) : ValueSet (.prod B C) :=
-  ⟨pairTerm b.1 c.1, .pair b.2 c.2⟩
-
-/-- **`V_{B × C}` is the cartesian product `V_B × V_C`** (generated; ledger G1.cmor, given
-S0.sorts and S0.pres): `valuePair` is a bijection, by `pair`'s injectivity (`pairTerm_inj`) and
-since every value of `B × C` is a pair of values (`isValue_prod_inv`). No choice. -/
-theorem valuePair_bijective :
-    Function.Injective (fun p : ValueSet B × ValueSet C => valuePair p.1 p.2) ∧
-      Function.Surjective (fun p : ValueSet B × ValueSet C => valuePair p.1 p.2) := by
-  refine ⟨fun p q h => ?_, fun v => ?_⟩
-  · obtain ⟨e₁, e₂⟩ := pairTerm_inj (congrArg Subtype.val h)
-    exact Prod.ext (Subtype.ext e₁) (Subtype.ext e₂)
-  · obtain ⟨b, c, hv, hb, hc⟩ := isValue_prod_inv v.2
-    exact ⟨(⟨b, hb⟩, ⟨c, hc⟩), Subtype.ext hv.symm⟩
 
 namespace CaseHom
 

@@ -519,6 +519,9 @@ Experiments.CaseTyped.Naturals.PM	X
 Experiments.CaseTyped.Naturals.PMQuadrant	X
 Experiments.CaseTyped.Naturals.PMMembers	X
 Experiments.CaseTyped.Naturals.PMCalibration	X
+Experiments.CaseTyped.ContextualCongruence	X
+Experiments.CaseTyped.ContextualCongruenceProofs	X
+Experiments.CaseTyped.ContextualCongruenceCalibration	X
 Experiments.CaseTyped.Naturals.CategoryTargets	X
 Experiments.CaseTyped.Naturals.Category	X
 Experiments.ColouredResidualRealisation	X
