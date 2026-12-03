@@ -1083,7 +1083,8 @@ def IsInitialType (I : CaseSort natSignature.Base) : Prop :=
     κ i = some I → κ b = some B →
       ∃ f, CaseArrow κ i b f ∧ ∀ g, CaseArrow κ i b g → EquivC (arrowLocation κ i b) g f
 
-/-- **`M_c^N` has no initial object** (target; ledger G3.noinit, its first result, the initial
+/-- **`M_c^N` has no initial object** (target, proved in `CaseTyped.Naturals.NoInitialObject`:
+`noInitialObject_holds`; ledger G3.noinit, its first result, the initial
 *object*, IK's K3; IK report l. 90: "Obstruction: there is no initial object"; l. 335: "Every type
 has a closed value, and const a ≄_c const b : I → 2"; VIK report l. 185; the synthesis's §4,
 7240184179 l. 74, "the absence of an initial object"). Not the initial algebra: that `[z, s] : 1 +

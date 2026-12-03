@@ -58,6 +58,7 @@ import Experiments.CaseTyped.CoproductContexts
 import Experiments.CaseTyped.CoproductContextProofs
 import Experiments.CaseTyped.CoproductContextCalibration
 import Experiments.CaseTyped.NoInitialObject
+import Experiments.CaseTyped.ConstantArrowsAt
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -126,6 +127,7 @@ import Experiments.CaseTyped.Naturals.Category
 import Experiments.CaseTyped.Naturals.PMCategoryTargets
 import Experiments.CaseTyped.Naturals.PMUnification
 import Experiments.CaseTyped.Naturals.PMCategory
+import Experiments.CaseTyped.Naturals.NoInitialObject
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked

@@ -476,6 +476,7 @@ Experiments.CaseTyped.CoproductContexts	X
 Experiments.CaseTyped.CoproductContextProofs	X
 Experiments.CaseTyped.CoproductContextCalibration	X
 Experiments.CaseTyped.NoInitialObject	X
+Experiments.CaseTyped.ConstantArrowsAt	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -544,6 +545,7 @@ Experiments.CaseTyped.Naturals.Category	X
 Experiments.CaseTyped.Naturals.PMCategoryTargets	X
 Experiments.CaseTyped.Naturals.PMUnification	X
 Experiments.CaseTyped.Naturals.PMCategory	X
+Experiments.CaseTyped.Naturals.NoInitialObject	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
