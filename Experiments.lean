@@ -90,6 +90,8 @@ import Experiments.CaseTyped.Naturals.ClosedPointsCalibration
 import Experiments.CaseTyped.Naturals.Members
 import Experiments.CaseTyped.Naturals.Normalisation
 import Experiments.CaseTyped.Naturals.NormalisationCalibration
+import Experiments.CaseTyped.Naturals.Composition
+import Experiments.CaseTyped.Naturals.Exactness
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

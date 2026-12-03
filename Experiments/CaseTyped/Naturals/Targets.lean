@@ -153,7 +153,16 @@ proofs, and the naturals' `…_at` names are compatibility aliases of the base's
 proof wave (the reviews of #509 and #518): D1-a, `arrowMembersRcShapedNat`, in
 `CaseTyped.Naturals.Members`, by the base's D1-a over any sort signature with a value of each sort;
 and semantic determinacy, `semanticDeterminacyNat`, in `CaseTyped.Naturals.Normalisation`, by the
-base's normalisation over a sort signature, at N's explicit singleton-sort classifier.
+base's normalisation over a sort signature, at N's explicit singleton-sort classifier. After the
+generalisation of `CaseTyped.Composition` over the sort signature (the review of #518, item 5 (ii)):
+the five composition targets, `compositionExecutionsNat`, `compositionLemmaANat`,
+`compositionCongrNat`, `compositionUnitsNat` and `compositionAssocNat`, in
+`CaseTyped.Naturals.Composition`, as the instances of the base's general forms at N's sort oracle,
+code and values; Result S, `separationNat`, in `CaseTyped.Naturals.Instances`, as D1-b at N on the
+admissible arrows; and the failure of exactness at `N × N`, `notExactNatPair`, in
+`CaseTyped.Naturals.Exactness`, by the base's exactness theorem at the diagonal. The composition
+laws are laws of composition by execution up to `≃_c`: no category at N is bundled, and no
+embedding of `M_c^gen` or equivalence is constructed.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -478,8 +487,9 @@ types. -/
 theorem compositionExecutions_eq_compositionExecutionsAt :
     compositionExecutions = compositionExecutionsAt genSignature := rfl
 
-/-- **Composites of arrows of `M_c^N` exist and lie in the universe** (target; ledger G3.PM; IK
-report §1.4, ll. 266–270; VIK report l. 191 and §1.5): the non-vacuity of the laws below. -/
+/-- **Composites of arrows of `M_c^N` exist and lie in the universe** (target, proved in
+`CaseTyped.Naturals.Composition`: `compositionExecutionsNat_holds`; ledger G3.PM; IK report §1.4,
+ll. 266–270; VIK report l. 191 and §1.5): the non-vacuity of the laws below. -/
 def compositionExecutionsNat : Prop := compositionExecutionsAt natSignature
 
 /-- **Lemma A's statement over a signature** (support; ledger G3.PM): `compositionLemmaA` with `S`.
@@ -501,7 +511,8 @@ def compositionLemmaAAt (S : SortSignature) : Prop :=
 theorem compositionLemmaA_eq_compositionLemmaAAt :
     compositionLemmaA = compositionLemmaAAt genSignature := rfl
 
-/-- **IK's A4, Lemma A at N** (target; ledger G3.PM; IK report §1.4, ll. 266–270: "For arrows f
+/-- **IK's A4, Lemma A at N** (target, proved in `CaseTyped.Naturals.Composition`:
+`compositionLemmaANat_holds`; ledger G3.PM; IK report §1.4, ll. 266–270: "For arrows f
 and g of M_c^N, the executed wired cut g∘f is an arrow: typed, by A_N(iii); determinate, with
 non-unifiable guards …; exhaustive, and it computes ḡ∘f̄; nothing is frozen"; VIK report l. 190;
 IK's K1, l. 286): composition by execution keeps the arrows of `M_c^N`, and computes the composite
@@ -523,7 +534,8 @@ def compositionCongrAt (S : SortSignature) : Prop :=
 theorem compositionCongr_eq_compositionCongrAt :
     compositionCongr = compositionCongrAt genSignature := rfl
 
-/-- **`≃_c` is a congruence for composition at N** (target; ledger G3.PM; IK report l. 272:
+/-- **`≃_c` is a congruence for composition at N** (target, proved in
+`CaseTyped.Naturals.Composition`: `compositionCongrNat_holds`; ledger G3.PM; IK report l. 272:
 "Congruence: f ≃_c f′ ⟹ f̄ = f̄′ ⟹ (g∘f)‾ = (g∘f′)‾ ⟹ g∘f ≃_c g∘f′, by S both times"). -/
 def compositionCongrNat : Prop := compositionCongrAt natSignature
 
@@ -543,7 +555,8 @@ def compositionUnitsAt (S : SortSignature) : Prop :=
 theorem compositionUnits_eq_compositionUnitsAt :
     compositionUnits = compositionUnitsAt genSignature := rfl
 
-/-- **The identity is a unit at N** (target; ledger G3.PM; IK report l. 271: "Laws: associativity
+/-- **The identity is a unit at N** (target, proved in `CaseTyped.Naturals.Composition`:
+`compositionUnitsNat_holds`; ledger G3.PM; IK report l. 271: "Laws: associativity
 and units, with the single-star identity, hold up to ~ps"; only `≃_c` is claimed here). -/
 def compositionUnitsNat : Prop := compositionUnitsAt natSignature
 
@@ -561,9 +574,10 @@ def compositionAssocAt (S : SortSignature) : Prop :=
 theorem compositionAssoc_eq_compositionAssocAt :
     compositionAssoc = compositionAssocAt genSignature := rfl
 
-/-- **Composition is associative at N** (target; ledger G3.PM; IK report l. 271; only `≃_c` is
-claimed, not `~ps`): with `compositionUnitsNat`, IK's K1, "M_c^N is a category" (IK report l. 286).
--/
+/-- **Composition is associative at N** (target, proved in `CaseTyped.Naturals.Composition`:
+`compositionAssocNat_holds`; ledger G3.PM; IK report l. 271; only `≃_c` is claimed, not `~ps`): with
+`compositionUnitsNat`, IK's K1, "M_c^N is a category" (IK report l. 286). The laws are proved; the
+category itself is not bundled. -/
 def compositionAssocNat : Prop := compositionAssocAt natSignature
 
 /-! ## Item 2: exactness at N, N + N, 1 + N, 2 × N and lists over 2, and its failure at N × N -/
@@ -587,7 +601,8 @@ def exactNaturalSorts : Prop :=
 shared"; VIF report l. 86 and l. 238). -/
 def exactListsOverTwo : Prop := ∀ o : StableSite, theorem2Formula listTwoSignature sortList o
 
-/-- **Theorem 2's formula fails at N × N** (target; ledger G3.exact; IF report §1.3, l. 192: "Not
+/-- **Theorem 2's formula fails at N × N** (target, proved in `CaseTyped.Naturals.Exactness`:
+`notExactNatPair_holds`; ledger G3.exact; IF report §1.3, l. 192: "Not
 exact: N × N (pair(x, x))"; §1.8 (a), ll. 357–361, SC's counterexample; VIF report l. 31 and ll.
 184–186; IF record §2): at every site there is a set of points of `N × N` whose biorthogonal is not
 given by instance sets. SC's set is the fixture `Fixtures.fixtureDiagonalInClosure`. -/
@@ -625,12 +640,14 @@ def linearisation : Prop :=
     WellSortedFamily natSignature τ G → DisjointFamily natSignature G →
     ExhaustiveFamily natSignature τ G → ∀ g ∈ G, ¬ RepeatsInfiniteVar natSignature g.1 g.2
 
-/-- **Result S, separation at N** (target; ledger G3.PM; IK report §1.2, ll. 179–190: "For
+/-- **Result S, separation at N** (target, proved in `CaseTyped.Naturals.Instances`:
+`separationNat_holds`; ledger G3.PM; IK report §1.2, ll. 179–190: "For
 determinate admissible f and g, possibly partial: f ≃_c g iff f̄ = ḡ as partial functions", with
 TFb's probes for (⇒) and, for (⇐), η-refinement to common guards, expansion of the non-`N`
 variables and the term lemma; VIK report l. 21 and §1.2, ll. 97–116): on R_c-admissible arrows
 between types of `M_c^N`, exhaustive or not, `≃_c` is equality of the computed functions. It is
-`equivCIffRelNat` on the admissible arrows; IK's proof is a different route. -/
+`equivCIffRelNat` on the admissible arrows, which is how it is proved; IK's proof is a different
+route, through the term lemma (`termLemma`), which stays stated. -/
 def separationNat : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base),
     κ a = some A → κ b = some B → ∀ f g, RcAdmissible κ (arrowPlacement a b) f →
