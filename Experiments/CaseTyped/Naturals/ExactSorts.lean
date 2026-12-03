@@ -30,11 +30,13 @@ a variable of an infinite sort, its condition (iii), and (iii) is checked sort b
   the summands' terms have; and a term of `N` is a numeral or a tail `sⁿ(y)`. A term with at most
   one variable occurrence repeats no variable (`natNotRepeats_of_length_le_one`).
 - *Condition (iii) at each sort of the target*: at `N`, `N + N` and `1 + N` by the count of
-  occurrences; at `2 × N` (`natNotRepeats_two_nat`), where a pair `pair(a, n)` may hold two
-  variables, the one of `a` having a finite sort; at a finite type, every variable having a
-  finite sort (`natNotRepeats_of_finiteSort`); and at lists over 2 (`natList_count_le_one`), where
-  the heads `a` of `cons(a, l)` hold variables of the finite sorts `2` and `1` only, which may be
-  shared, and the spine ends in at most one variable of sort `L2`.
+  occurrences; at `2 × N` (`natNotRepeats_two_nat`), where a term is a variable or a pair
+  `pair(a, n)`, the variables of `a` have finite sorts and `n` holds at most one variable
+  occurrence, with no count of the pair's variables asked; at a finite type, every variable
+  having a finite sort (`natNotRepeats_of_finiteSort`); and at lists over 2
+  (`natList_count_le_one`), where each variable of an infinite sort occurs at most once: the
+  heads `a` of `cons(a, l)` hold variables of the finite sorts `2` and `1` only, which may be
+  shared and are not counted.
 - *The targets* (`exactNaturalSorts_holds`, `exactListsOverTwo_holds`), from (iii) by the base's
   exactness theorem at N's and L2's signatures, which have finitely many constructors and
   inhabited base sorts (`natTheorem2Formula_of_not_repeats`).
@@ -365,8 +367,9 @@ N + N, 1 + N, 2 × N, L2, and every finite sort"; ll. 157–166, Theorem 2_N; VI
 and l. 86): at every site. By the base's exactness theorem, each case is its condition (iii): at
 `N`, `N + N` and `1 + N` a term holds at most one variable occurrence
 (`natVarOccurrences_length_nat`, `natVarOccurrences_length_sum`, `natVarOccurrences_length_one`);
-at `2 × N` the two variables of a pair have different sorts, one finite
-(`natNotRepeats_two_nat`); at a finite type every variable has a finite sort
+at `2 × N` the variables of a pair's first component have finite sorts, and its second
+component holds at most one variable occurrence (`natNotRepeats_two_nat`); at a finite type
+every variable has a finite sort
 (`natNotRepeats_of_finiteSort`). Exactness only: nothing about Kleene's closed form, formation or
 recursion follows from it here. -/
 theorem exactNaturalSorts_holds : exactNaturalSorts := fun o =>

@@ -26,6 +26,8 @@ Nothing here is special to N: every statement is over any sort signature.
   the image of the next (`PMPrincipal.seq`; `pmUnified_family` for a base constructor's
   arguments). Linearity of `u` is what makes the recursion structural: an argument of `u` is
   untouched by the unifier of the arguments before it, and no occurs-check can fail.
+  The statement is a proposition, a disjunction with an existential: the unifier is built in the
+  proof, and no function that computes it or decides the alternative is defined.
 - *The unifier keeps linear tuples linear* (`PMKeepsLinear`, the second clause of `PMUnified`):
   a list of distinct variables that holds those of `t` and none of `u` has, under `θ`, images
   with no variable repeated (`pmKeepsLinear_bind`, `PMKeepsLinear.seq`). So a linear guard over
@@ -70,8 +72,11 @@ second.
 - *Exhaustiveness.* It is not a hypothesis here and not a conclusion: the composite's guards are
   exhaustive when both lists' are, the relations being composed, which
   `CaseTyped.Naturals.PMCategory` reads at N.
-- *A canonical or least presentation*: the composite has one cell for each pair of cells whose
-  output and guard unify, in the lists' order.
+- *A canonical or least presentation, a count of the composite's cells, or a correspondence
+  with pairs of cells*: the proofs build one cell for each pair of cells whose output and guard
+  unify, in the lists' order, and the statements assert none of it. `pmCompPresentation` says
+  that each guard of the composite is an instance of a guard of the first list, and what the
+  relation is.
 - *Anything about arrows, `≃_c` or verdicts*: lists of cells and their relations only.
 
 **Choices made here.**
@@ -755,8 +760,9 @@ theorem pmComp_not_unifiable {π t π₁ π₂ g₁ g₂ : Term signature}
 
 /-- **The composite of two cells** (support; ledger G3.PM; the review of #531, 6165264900, item 6):
 for a cell `(Γ, π, t)`, `π ∈ T_A` linear and `t ∈ T_B` over its variables, and a cell
-`(Γ', π', t')`, `π' ∈ T_B` linear and `t' ∈ T_C` over its variables, a list of at most one cell
-`A → C`, with a linear guard that is an instance `πρ` of `π`, `tρ` being an instance of `π'`, and
+`(Γ', π', t')`, `π' ∈ T_B` linear and `t' ∈ T_C` over its variables, a list of cells `A → C`,
+which the proof takes empty or of one cell and whose length the statement does not bound, each
+with a linear guard that is an instance `πρ` of `π`, `tρ` being an instance of `π'`, and
 an output over its guard's variables, whose relation is the composite of the two cells': `x` is
 related to `z` when an instance of the first cell takes `x` to an instance of `π'` that the second
 cell takes to `z`. The two cells are read under `pmJoinCtx Γ Γ'`, and `t` is unified with `π'`
@@ -877,8 +883,9 @@ theorem pmCompCell {Γ Γ' : SortCtx S} {π t π' t' : Term signature} (hπ : In
 `(Γ, π, t)` and a list of cells `B → C` with linear, pairwise non-unifiable guards, a list of cells
 `A → C` with linear, pairwise non-unifiable guards (`pmComp_not_unifiable`), each an instance of
 `π` that comes from a cell of the list, whose relation takes an instance `πσ` to what the list's
-relation takes `tσ` to. One composite (`pmCompCell`) for each cell of the list that the output
-meets, in the list's order. No choice. -/
+relation takes `tσ` to. The proof takes one composite (`pmCompCell`) for each cell of the list
+that the output meets, in the list's order; the statement gives no count and no correspondence
+of cells. No choice. -/
 theorem pmCompCells_of_cell {Γ : SortCtx S} {π t : Term signature} (hπ : InT S Γ A π)
     (hlinπ : LinearTerm π) (ht : InT S Γ B t) (hvars : ∀ x, t.HasVar x → π.HasVar x) :
     ∀ cells' : List (SortCtx S × Term signature × Term signature),
@@ -927,9 +934,10 @@ theorem pmCompCells_of_cell {Γ : SortCtx S} {π t : Term signature} (hπ : InT 
 `B → C`, each with guards in its input type, linear and pairwise non-unifiable, and outputs in its
 output type over their guards' variables, have a list of cells `A → C` of the same kind, each of
 its guards an instance of a guard of the first list, whose relation is the relational composite
-of the two lists' relations. Each cell of the composite comes from a cell of the first list and a
-cell of the second whose guard meets the first's output (`pmCompCells_of_cell`), and the lists of
-the first list's cells are put end to end (#525's `exists_refinement`). Exhaustiveness is not a
+of the two lists' relations. In the proof each cell of the composite comes from a cell of the
+first list and a cell of the second whose guard meets the first's output
+(`pmCompCells_of_cell`), and the lists of the first list's cells are put end to end (#525's
+`exists_refinement`); the statement names no such pair and gives no count. Exhaustiveness is not a
 hypothesis: the guards of the composite are exhaustive when both lists' are, the relation being
 the composite. No `HMGU`, no execution and no choice. -/
 theorem pmCompPresentation {cells cells' : List (SortCtx S × Term signature × Term signature)}

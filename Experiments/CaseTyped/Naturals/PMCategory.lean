@@ -75,7 +75,8 @@ ll. 78–79 (K2 and PM), §1.5, ll. 299–304 (Theorem K2) and l. 307 ("Not full
 - *That `M_c^N` is a category with no hypothesis*: `natCaseArrowCategory` and `NatHom.comp` take
   `HMGU`, and so do `NatHom.toPMHom_comp` and `natPMTransfer`. Only PM's own composition takes
   none. That the execution of a cut of two case-defined arrows exists with no `HMGU` is not
-  derived from the direct closure here.
+  derived from the direct closure here. "No hypothesis" is about PM's own composition: the types
+  of N's signature, the linear patterns and the regime stay supplied.
 - *Universal properties in PM*: products, coproducts, a terminal object, exponentials
   (`pmExponentials`, `pmEvaluationMisses`), a natural-number object, formation, recursion.
 - *An embedding of the generated types' category*, or one quotient owner over a sort signature.
