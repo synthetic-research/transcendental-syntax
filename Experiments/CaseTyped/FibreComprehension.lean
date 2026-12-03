@@ -14,7 +14,9 @@ case-defined arrows at the fixed typing over a sort signature `S`, composition b
 #555's terminal object, binary coproducts and binary products and #559's distributivity. It is one
 typed category built from interaction, not the unique or a logically prior calculus. Statement
 first: this module holds the definitions and every target as a `def … : Prop`, **with no proof but
-those a definition needs**. The statements were committed before any proof.
+those a definition needs**. The statements were committed before any proof; the eleven targets are
+now proved, each in full, in `CaseTyped.FibreComprehensionProofs`, and calibrated in
+`CaseTyped.FibreComprehensionCalibration`.
 
 **What it defines.**
 - *An admitted family* (`Admitted`), in any `LocalisedStellar.CategoryData`: a display map with a
@@ -116,8 +118,8 @@ as the review of #559 cites them: calibration and extension targets, not importe
   4): the pullbacks are along the four arrows listed.
 - *Not that `D` or the joint split is generated*: both are supplied (VTs §2, item 9); only the
   pieces come from execution.
-- *Nothing at a signature with an uninhabited sort*: the statements take a closed value of each sort.
-  The obstruction says what an empty fibre would need; it adds no empty sort.
+- *Nothing at a signature with an uninhabited sort*: the statements take a closed value of each
+  sort. The obstruction says what an empty fibre would need; it adds no empty sort.
 - *That composites or pairings exist with no `HMGU`*; nothing about HoTT, identity types or
   univalence; no closure of C3 or B1.5; no new regime.
 
@@ -138,13 +140,13 @@ as the review of #559 cites them: calibration and extension targets, not importe
 - *Statements, not data*: the operations take the statements that they read, as #555's and #559's.
 - *`2` is written `1 + 1`*, a sort of every signature.
 
-**Choice.** No `Classical.choice` in `Admitted`, `ConstAt`, `const`, `twoSort`, `totalSort`,
-`kernelSort`, `displayArrow`, `displayRel`, `DisplayAt`, `display`, `recogniser`, `ApexValues`,
-`JointRel`, `retract`, `decoderId`, `decoderB`, `kernelLeft`, `kernelRight` and the targets
-`admittedFibres`, `noConeDisjoint`, `d1Test`, `displayMap` and `displayFibres` (by the axiom probe,
-after the proofs). `decoderA`, `decoderKernel`, `PullbackByDecoder` and the other targets read the
-owner's composition or #555's pairing, which choose by `Classical.choose`, or mention
-`CompositeExecution`.
+**Choice.** By the axiom probe, no `Classical.choice` in `Admitted` and its fields, `ConstAt`,
+`const`, `twoSort`, `totalSort`, `kernelSort`, `displayArrow`, `displayRel`, `DisplayAt`, `display`,
+`recogniser`, `ApexValues`, `JointRel`, `retract`, `decoderId`, `decoderB` and the targets
+`displayMap` and `recogniserSupplied`, which mention no composite. `kernelLeft`, `kernelRight`,
+`decoderA`, `decoderKernel` and `PullbackByDecoder` read the owner's composition, and
+`decoderKernel` and `PullbackByDecoder` #555's pairing, which choose by `Classical.choose`; the
+other nine targets mention the owner's composition or category, or `CompositeExecution`.
 
 **Ledger** (plan §4). Scope: base. Support, definitions of a specification (lean target):
 `Admitted` (G1.comp); `ConstAt`, `const`, `twoSort`, `totalSort`, `kernelSort`, `DisplayAt`,
@@ -323,7 +325,8 @@ variable {S : SortSignature}
 
 /-- **The decoder along the identity, `π₂ : B × E → E`** (support; ledger G1.comp, given S0.*,
 S1.syntax and S1.wire): `pair(δ, e) ↦ e`. No choice. -/
-def decoderId (hπ : ProjectionsAt S) : ArrowQuotientHom (.prod (twoSort S) (totalSort S)) (totalSort S) :=
+def decoderId (hπ : ProjectionsAt S) :
+    ArrowQuotientHom (.prod (twoSort S) (totalSort S)) (totalSort S) :=
   ArrowQuotientUniversal.snd hπ (twoSort S) (totalSort S)
 
 /-- **A retraction of `ι₁ : 1 + 1 → E`, `[1, const_a]`** (support; ledger G1.comp, given S0.*,
@@ -421,7 +424,8 @@ def JointRel {S : SortSignature} (hs : arrowQuotientSeparationAt S) {Δ X B : Ca
 
 /-! ## The targets: the empty-fibre obstruction -/
 
-/-- **The statement: classes with disjoint images have no cone, so no pullback** (target; ledger
+/-- **The statement: classes with disjoint images have no cone, so no pullback** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `noConeDisjoint_holds`; ledger
 G1.comp, given S0.*, S1.syntax and S1.wire; the review of #559, 6178183346, item 4: "the pullback
 claim quantifies over every object"), over every sort signature with a closed value of each sort
 where Result S holds, in the owner's category at every proof of its hypotheses: for classes
@@ -444,7 +448,8 @@ def noConeDisjoint : Prop :=
         (arrowQuotientCategoryOf hι hex hA hc hl).NoCone (fun _ => True) q σ ∧
           ¬ (arrowQuotientCategoryOf hι hex hA hc hl).HasPullback (fun _ => True) q σ
 
-/-- **The statement: admitted families have inhabited fibres** (target; ledger G1.comp, given S0.*,
+/-- **The statement: admitted families have inhabited fibres** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `admittedFibres_holds`; ledger G1.comp, given S0.*,
 S1.syntax and S1.wire; the brief's item 1, "reindex along the point of that value, the constant
 arrow 1 → A"):
 1. *in any category given as data*, an admitted family is carrable relative to every object: its
@@ -467,7 +472,8 @@ def admittedFibres : Prop :=
         (arrowQuotientCategoryOf hι hex hA hc hl).Carrable (fun _ => True) p →
           ∀ c, IsValue S Γ c → ∃ e, ArrowQuotientHom.rel hs p e c
 
-/-- **The statement: the D1 test, `ι₁ : 1 → 2` reindexed along `ι₂`** (target; ledger G1.comp, given
+/-- **The statement: the D1 test, `ι₁ : 1 → 2` reindexed along `ι₂`** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `d1Test_holds`; ledger G1.comp, given
 S0.*, S1.syntax and S1.wire; the review of #559, 6178183346, item 4: "A precise next D1 test is
 whether the fibre of inl:1→2 reindexed along inr:1→2 is admitted and representable: it would force
 this missing pullback"), over every sort signature with a closed value of each sort where Result S
@@ -503,12 +509,14 @@ def d1Test : Prop :=
         ∀ P : CaseSort S.Base, (∀ D : CaseSort S.Base,
           (arrowQuotientCategoryOf hι hex hA hc hl).Hom D P →
             (arrowQuotientCategoryOf hι hex hA hc hl).Cone
-              (ArrowQuotientUniversal.inl hj .one .one) (ArrowQuotientUniversal.inr hj .one .one) D) →
+              (ArrowQuotientUniversal.inl hj .one .one)
+              (ArrowQuotientUniversal.inr hj .one .one) D) →
           False
 
 /-! ## The targets: TS's family -/
 
-/-- **The statement: TS's display map, its parts apart** (target; ledger G1.comp, given S0.* and
+/-- **The statement: TS's display map, its parts apart** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `displayMap_holds`; ledger G1.comp, given S0.* and
 S1.syntax; TS record 7229504670, §1, "p = [const_a, const_b] is the copairing. It is admissible,
 determinate and exhaustive"), over every sort signature with a closed value of each sort:
 1. *typing and membership*: `displayArrow` is R_c-shaped at `⊢ ((1 + 1) + 1)^⊥, 1 + 1` and a member
@@ -532,7 +540,8 @@ def displayMap : Prop :=
       (hb : ConstAt S .one (twoSort S) (inrTerm unitTerm)) (hp : DisplayAt S),
       display hp = ArrowQuotientUniversal.copair hk hkc (const ha) (const hb)
 
-/-- **The statement: the fibres of TS's family, inhabited and not isomorphic** (target; ledger
+/-- **The statement: the fibres of TS's family, inhabited and not isomorphic** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `displayFibres_holds`; ledger
 G1.comp, given S0.*, S1.syntax and S1.wire; TS record 7229504670, §1, "A(a) = 1+1 and A(b) = 1";
 "The invariant is the fibre sizes, (2, 1)"), over every sort signature with a sort oracle and a
 closed value of each sort, where Result S holds:
@@ -556,7 +565,8 @@ def displayFibres : Prop :=
         (hl : arrowQuotientClassLawsAt hι hex hA hc),
         ¬ ∃ f : ArrowQuotientHom (twoSort S) .one, (arrowQuotientCategoryOf hι hex hA hc hl).IsIso f
 
-/-- **The statement: the pullback along the identity of `B`** (target; ledger G1.comp, given S0.*,
+/-- **The statement: the pullback along the identity of `B`** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `pullbackAlongIdentity_holds`; ledger G1.comp, given S0.*,
 S1.syntax and S1.wire; TS record 7229504670, §1, "Along id_B, P is E itself, with legs p and
 η_E"), over every sort signature with a sort oracle, a code of its sorts and a closed value of each
 sort, where Result S holds, at every proof of the statements that the operations read: the apex
@@ -583,11 +593,12 @@ def pullbackAlongIdentity : Prop :=
           c.fst = ArrowQuotientHom.id hι (totalSort S) ∧ c.snd = display hp ∧
             (arrowQuotientCategoryOf hι hex hA hc hl).IsPullback (fun _ => True) c
 
-/-- **The statement: the pullbacks along the two points, the fibres `1 + 1` and `1`** (target;
-ledger G1.comp, given S0.*, S1.syntax and S1.wire; TS record 7229504670, §1, "A(a) = 1+1 and A(b)
-= 1"; TS's Theorem 4, "1.A[a] = 1+1 and 1.A[b] = 1"), over every sort signature with a sort oracle,
-a code of its sorts and a closed value of each sort, where Result S holds, at every proof of the
-statements that the operations read:
+/-- **The statement: the pullbacks along the two points, the fibres `1 + 1` and `1`** (target,
+proved in `CaseTyped.FibreComprehensionProofs`: `pullbackAlongPoints_holds`; ledger G1.comp, given
+S0.*, S1.syntax and S1.wire; TS record 7229504670, §1, "A(a) = 1+1 and A(b) = 1"; TS's Theorem 4,
+"1.A[a] = 1+1 and 1.A[b] = 1"), over every sort signature with a sort oracle, a code of its sorts
+and a closed value of each sort, where Result S holds, at every proof of the statements that the
+operations read:
 1. *along `a : 1 → B`*: the apex `1 + 1`, the legs `ι₁ : 1 + 1 → E` and `1 + 1 → 1`, and the
    decoder `retract ∘ π₂` (`decoderA`);
 2. *along `b : 1 → B`*: the apex `1`, the legs `ι₂ : 1 → E` and `1 → 1`, and the decoder
@@ -623,7 +634,8 @@ def pullbackAlongPoints : Prop :=
             c.snd = ArrowQuotientUniversal.toUnit hT .one ∧
             (arrowQuotientCategoryOf hι hex hA hc hl).IsPullback (fun _ => True) c
 
-/-- **The statement: the kernel pair of `p`** (target; ledger G1.comp, given S0.*, S1.syntax and
+/-- **The statement: the kernel pair of `p`** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `kernelPair_holds`; ledger G1.comp, given S0.*, S1.syntax and
 S1.wire; TS record 7229504670, §1, "TS covers all the listed cases, the kernel pair of p"), over
 every sort signature with a sort oracle, a code of its sorts and a closed value of each sort, where
 Result S holds, at every proof of the statements that the operations read: the apex
@@ -655,9 +667,10 @@ def kernelPair : Prop :=
           c.fst = kernelRight hj hk hkc hπ hex hA hc ∧ c.snd = kernelLeft hj hk hkc hπ hex hA hc ∧
             (arrowQuotientCategoryOf hι hex hA hc hl).IsPullback (fun _ => True) c
 
-/-- **The statement: with principal unifiers, the four pullbacks in the owner's category** (target;
-ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU), over every sort signature with a sort
-oracle, a code of its sorts and a closed value of each sort: in
+/-- **The statement: with principal unifiers, the four pullbacks in the owner's category** (target,
+proved in `CaseTyped.FibreComprehensionProofs`: `pullbacksHMGU_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU), over every sort signature with a sort oracle, a code of its sorts
+and a closed value of each sort: in
 `arrowQuotientCategory O K hd hMGU`, `p` has a pullback cone along the identity of `B` from `E`,
 along the point `a` from `1 + 1`, along the point `b` from `1` and along itself from
 `(1 + 1) × (1 + 1) + 1 × 1`, relative to every object, at every proof of the statements that `p`
@@ -680,7 +693,8 @@ def pullbacksHMGU : Prop :=
 
 /-! ## The targets: the pieces, from the executed cut `D ∘ (σ × q)` -/
 
-/-- **The statement: TS's recogniser is supplied, not a case-defined arrow** (target; ledger G1.comp,
+/-- **The statement: TS's recogniser is supplied, not a case-defined arrow** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `recogniserSupplied_holds`; ledger G1.comp,
 given S0.* and S1.syntax; VTs record 7230621504, §2, item 9; TS record 7229504670, §1), over every
 sort signature with a closed value of each sort, at every sort `B`:
 1. `D = [pair(z, z) ↦ ⋆]` is a per-star arrow `B × B → 1`, R_c-shaped and determinate;
@@ -700,7 +714,8 @@ def recogniserSupplied : Prop :=
         ¬ arrowSequent (arrowQuotientTyping (.prod B B) .one) 0 1 recogniser ∧
           ¬ CaseArrow (arrowQuotientTyping (.prod B B) .one) 0 1 recogniser
 
-/-- **The statement: the pieces of `D ∘ (σ × q)`** (target; ledger G1.comp, given S0.*, S1.syntax,
+/-- **The statement: the pieces of `D ∘ (σ × q)`** (target, proved in
+`CaseTyped.FibreComprehensionProofs`: `pieces_holds`; ledger G1.comp, given S0.*, S1.syntax,
 S1.wire and L.hMGU; TS record 7229504670, §1, "For exhaustive σ and q, the pieces are the guards of
 the executed cut D∘(σ×q) … Each piece J_kl = pair(π_k, χ_l)θ_kl comes from a unifiable pair of
 outputs"; VTs record 7230621504, §2, item 7, "Only the pieces come from execution"), over every

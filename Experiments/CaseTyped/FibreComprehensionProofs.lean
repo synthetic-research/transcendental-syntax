@@ -10,7 +10,122 @@ reconstruction in the main library. This module proves the targets of
 `CaseTyped.FibreComprehension` at the quotient owner, over any sort signature `S` with the raw
 signature of terms fixed: the review of #559's items 4 and 6 (6178183346).
 
-(Header to be completed with the proofs.)
+**What it proves.**
+- *The relation of a class*, as #555's and #559's lemmas give it on representatives: total on the
+  closed values of its source (`rel_total_class`, IC6), functional (`rel_functional_class`,
+  determinacy), between closed values (`rel_isValue_class`); and the relations of the constant,
+  injection, terminal and projection classes (`rel_const`, `rel_inl`, `rel_inr`, `rel_toUnit`,
+  `rel_fst`, `rel_snd`).
+- *The empty-fibre obstruction.* A commuting square from a sort `D` relates the closed value `d D`
+  through both legs to one value, which both images reach (`exists_common_of_square`); so classes
+  with disjoint images have no cone (`noCone_of_disjoint`) and no pullback. An admitted family is
+  carrable (`carrable_of_admitted`), and the fibres of a carrable class over closed values are
+  inhabited, by the pullback along the point of the value (`fibre_inhabited`). The images of
+  `ι₁, ι₂ : 1 → 2` are disjoint (`injections_disjoint`), so `ι₁` is neither admitted nor carrable,
+  and its reindexing along `ι₂` has no cone, no pullback and no representing object. Together the
+  targets `noConeDisjoint_holds`, `admittedFibres_holds` and `d1Test_holds`.
+- *TS's display map.* The copairing of the constant arrows at `a` and `b` is case-defined with the
+  relation `displayRel` (`caseArrow_displayArrow`), its class #555's copairing of the constant
+  classes (`displayMap_holds`); its class's relation, fibre by fibre (`rel_display`,
+  `rel_display_a`, `rel_display_b`, `rel_display_cases`). Two distinct points against a single arrow
+  forbid an isomorphism, in any category (`not_isIso_of_points`), so `1 + 1 ≇ 1`
+  (`displayFibres_holds`).
+- *A pullback by a decoder* (`pullbackByDecoder_of_values`): from TS's key lemma on the apex's
+  values (`ApexValues`) and a decoder that sends each pair of the pullback set to its value, the
+  square commutes, `r ∘ ⟨v, u⟩` mediates every cone, and mediators are unique, all read on
+  relations, the relation of a class being injective (D1-b). It is a pullback cone in the owner's
+  category, relative to every object (`isPullback_of_pullbackByDecoder`).
+- *TS's legs and decoders, on relations*: the retraction (`rel_retract`), the decoders
+  (`rel_decoderId`, `rel_decoderA`, `rel_decoderB`, `rel_decoderKernel_a`, `rel_decoderKernel_b`)
+  and the kernel pair's legs (`rel_kernelLeft`, `rel_kernelRight`, `kernel_legs_cases`).
+- *The four pullbacks.* TS's key lemma along the identity, the two points and `p` itself
+  (`apexValues_id`, `apexValues_a`, `apexValues_b`, `apexValues_kernel`); so the targets
+  `pullbackAlongIdentity_holds`, `pullbackAlongPoints_holds` and `kernelPair_holds`; with `HMGU`,
+  in `arrowQuotientCategory O K hd hMGU` (`pullbacksHMGU_holds`).
+- *The recogniser and the pieces.* `D` is typed under `z : B`, a per-star arrow, R_c-shaped and
+  determinate, with the diagonal for relation (`recogniser_typed`, `recogniser_perStar`,
+  `recogniser_rcShaped`, `recogniser_determinate`, `arrowRel_recogniser`), and no member at a sort
+  with two values (`recogniser_not_member`): `recogniserSupplied_holds`. The class
+  `⟨σ ∘ π₁, q ∘ π₂⟩` has the joint relation (`jointSplit_rel`); the base's per-star composition
+  (`composite_perStarArrows_at`) gives every execution of the cut of a joint split against `D` its
+  relation, the cones' points, and its occurrences, the solvable pairs: `pieces_holds`.
+
+**Hypotheses.** Each theorem takes what its proof reads: closed values `hd`, for IC6 and the
+generic point; Result S `hs`, for the relation of a class; a sort oracle `O` and a code `K` where
+#559's `rel_pair` or the base's per-star composition take them; and the statements that the
+operations on the classes read, at every proof. `HMGU` is taken by `pullbacksHMGU_holds` and by
+`pieces_holds`' existence clause; by no law. The existence of composites and of pairings on the
+classes are the hypotheses `arrowQuotientExecutionsAt` and `PairingClassesAt`; #558's class-level
+existence is not used.
+
+**Source contract.** `CaseTyped.FibreComprehension`'s, whose targets these prove: the review of
+#559 (6178183346), items 4 and 6; TS's record (7229504670), §1, Theorem 3 and the key lemma;
+VTs's record (7230621504), §2, items 7 and 9. The relations of the operations are #555's and
+#559's lemmas (`arrowRel_injArrow`, `arrowRel_toUnitArrow`, `arrowRel_projArrow`,
+`copairOf_caseArrow`, `copair_ofRep`, `rel_copair`, `rel_pair`, `arrowRel_undistArrow`,
+`inl_ne_inr`, `eq_toUnit`), as they stand; the owner's (`ArrowQuotientHom.rel_comp`,
+`ArrowQuotientHom.rel_id`, `ArrowQuotientHom.rel_injective`). The pieces rest on the base's per-star
+composition (`composite_perStarArrows_at`, HD4e, issuecomment-7327782545).
+
+**What is not claimed.** What `CaseTyped.FibreComprehension` does not state: no category with
+families, natural model or dependent type theory in general; no uniformity in `σ` and no stable
+comprehension; nothing at a signature with an uninhabited sort; nothing about HoTT, identity types
+or univalence; no closure of C3 or B1.5.
+
+**Choices made here.**
+- *Every law on the classes is proved on relations*, which D1-b makes injective, so it holds at
+  every proof of the statements that the operations read, the chosen composites and pairings
+  included.
+- *The decoders are total*: their values off the pullback set are closed values of the apex, which
+  the mediators never reach, the cone condition keeping `⟨v, u⟩` in the pullback set.
+- *The pullback criterion is stated once* (`pullbackByDecoder_of_values`), for every cospan, and
+  read at TS's four apexes; the four keep TS's objects and legs.
+- *The pieces are proved for every representative with the joint relation*, not only TS's written
+  joint split: the relation of the executed cut depends on the joint split's relation only.
+- *Names*: every declaration is in the namespace `FibreComprehension`; the class-level relation
+  lemmas end in `_class` where #555's representative-level ones have the plain name.
+
+**Choice.** By the axiom probe, no `Classical.choice` in `rel_functional_class`,
+`rel_isValue_class`, `rel_const`, `rel_inl`, `rel_inr`, `rel_toUnit`, `rel_fst`, `rel_snd`,
+`injections_disjoint`, `carrable_of_admitted`, `not_isIso_of_points`, `rel_retract`,
+`rel_decoderId`, `rel_decoderB`, `apexValues_id`, `recogniser_typed`, `recogniser_perStar`,
+`recogniser_rcShaped`, `recogniser_determinate` and `arrowRel_recogniser`. IC6
+(`rel_total_class`, `caseArrow_displayArrow`), D1-b, the owner's composition and #555's pairing,
+which choose by `Classical.choose`, and the mention of `CompositeExecution` bring it into the other
+33.
+
+**Ledger** (plan §4). Scope: base. Generated here: `noConeDisjoint_holds`, `admittedFibres_holds`,
+`d1Test_holds`, `exists_common_of_square`, `noCone_of_disjoint` and `fibre_inhabited` (G1.comp,
+given S0.*, S1.syntax and S1.wire); `carrable_of_admitted` (G1.comp); `displayMap_holds`,
+`caseArrow_displayArrow`, `apexValues_id`, `apexValues_a`, `apexValues_b`,
+`recogniserSupplied_holds` and `recogniser_not_member` (G1.comp, given S0.* and S1.syntax);
+`displayFibres_holds`, `pullbackAlongIdentity_holds`, `pullbackAlongPoints_holds`,
+`kernelPair_holds`, `pullbackByDecoder_of_values`, `isPullback_of_pullbackByDecoder`,
+`apexValues_kernel` and `jointSplit_rel` (G1.comp, given S0.*, S1.syntax and S1.wire);
+`pullbacksHMGU_holds` and `pieces_holds` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU).
+Support, proved: `rel_total_class`, `rel_functional_class`, `rel_const`, `rel_inl`, `rel_inr`,
+`rel_toUnit`, `rel_fst`, `rel_snd`, `injections_disjoint`, `rel_display`, `rel_display_a`,
+`rel_display_b`, `rel_display_cases`, `rel_decoderId`, `rel_decoderB`, `recogniser_perStar`,
+`recogniser_rcShaped`, `recogniser_determinate` and `arrowRel_recogniser` (S0.sequent);
+`rel_isValue_class` (S0.pres); `recogniser_typed` (S0.universe); `not_isIso_of_points` (G1.comp);
+`rel_retract` (G1.comp, given S0.* and S1.syntax); `rel_decoderA`, `rel_kernelLeft`,
+`rel_kernelRight`, `kernel_legs_cases`, `rel_decoderKernel_a` and `rel_decoderKernel_b` (G1.comp,
+given S0.*, S1.syntax and S1.wire). Supplied here: nothing.
+
+**Imports.** `CaseTyped.FibreComprehension`, for the statements; and
+`CaseTyped.ArrowQuotientDistributiveProofs`, for #559's lemmas (`rel_copair`, `rel_pair`,
+`arrowRel_undistArrow`, `undist_at`, `inl_ne_inr`), and through it #555's
+(`CaseTyped.ArrowQuotientUniversalProofs`: `rel_total`, `isValue_of_rel`, `arrowRel_injArrow`,
+`arrowRel_toUnitArrow`, `arrowRel_projArrow`, `projArrowCtx`, `closedSorted_projArrowCtx`,
+`copairOf_caseArrow`, `copair_ofRep`, `eq_toUnit`, `caseArrow_toUnitArrow`, `injections_at`,
+`copairings_at`, `copairCongr_at`, `projections_at`, `pairings_at`, `pairingClasses_of_pairings`,
+`pairingClosure_at`), the owner (`CaseTyped.ArrowQuotientProofs`), the constant arrows
+(`CaseTyped.ConstantArrowsAt`), the one-star arrows (`CaseTyped.HubChains`), the per-star
+composition (`CaseTyped.Composition`: `composite_perStarArrows_at`, `compositeRelocations_root`),
+`caseArrow_functional_at` (`CaseTyped.DeterminacyCriterion`), `determinate_iff_outputs`
+(`CaseTyped.LiteralCopyLaw`), `rcShaped_of_arrowShape` and `perStarArrow_of_rcShaped`
+(`CaseTyped.ArrowPlacement`), IC6 (`CaseTyped.InternalCompleteness`) and the term lemmas. No module
+of an extension and no calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -534,7 +649,8 @@ theorem rel_decoderA (hd : ∀ s, IsValue S s (d s)) (hs : arrowQuotientSeparati
     (hπ : ProjectionsAt S) (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
     (hc : arrowQuotientCongrAt S) (ha : ConstAt S .one (twoSort S) (inlTerm unitTerm))
     {u : Term signature} (hu : IsValue S (twoSort S) u) :
-    ArrowQuotientHom.rel hs (decoderA hk hkc hι hπ hex hA hc ha) (pairTerm unitTerm (inlTerm u)) u :=
+    ArrowQuotientHom.rel hs (decoderA hk hkc hι hπ hex hA hc ha)
+      (pairTerm unitTerm (inlTerm u)) u :=
   (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr ⟨inlTerm u,
     (rel_snd hd hs hπ _ _ _ _).mpr ⟨unitTerm, inlTerm u, rfl, .unit, .inl hu, rfl⟩,
     (rel_retract hd hs hk hkc hι ha _ _).mpr (.inl ⟨u, hu, rfl, rfl⟩)⟩
@@ -995,7 +1111,8 @@ per-star arrow (`recogniser_perStar`), R_c-shaped and determinate (`recogniser_r
 `recogniser_determinate`), with the diagonal for relation (`arrowRel_recogniser`), and no member,
 so no case-defined arrow, at a sort with two distinct values (`recogniser_not_member`). -/
 theorem recogniserSupplied_holds : recogniserSupplied := fun _ _ hd _ =>
-  ⟨recogniser_perStar hd rfl rfl, ⟨recogniser_rcShaped hd rfl rfl, recogniser_determinate hd rfl rfl⟩,
+  ⟨recogniser_perStar hd rfl rfl,
+    ⟨recogniser_rcShaped hd rfl rfl, recogniser_determinate hd rfl rfl⟩,
     arrowRel_recogniser hd _, fun _ _ hw hw' hne =>
       ⟨recogniser_not_member hd hw hw' hne, fun h => recogniser_not_member hd hw hw' hne h.2⟩⟩
 
