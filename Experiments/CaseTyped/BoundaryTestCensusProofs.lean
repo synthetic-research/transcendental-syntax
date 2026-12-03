@@ -13,11 +13,12 @@ census of #546's constant `x ↦ v : 2 → T` and its ground split against the t
 `[−i(inl ⋆)] ⊎ ([+o(g)] ⊎ ∅)`, at `g = v` and at `ε`, under B1.5's own execution and observations;
 the tests' admissibility by B18's typing rule; and B1.5's contract on the sequent's tests and on the
 raw domain. No statement of `CaseTyped.BoundaryTestCensus`, or of any other module, is changed here,
-and every declaration is in the namespace `BoundaryTestCensus`. **Proved so far, as stated, none
-found false: the census and the observations (`boundaryTestCensus_holds`,
+and every declaration is in the namespace `BoundaryTestCensus`. **Nine statements are proved, as
+stated, and none was found false: the census and the observations (`boundaryTestCensus_holds`,
 `boundaryObservations_holds`), the review's prediction holding as stated; the admissibility
 (`outputCoPoint_holds`, `boundaryTestAdmissible_holds`, `testKinds_holds`); and the four contract
-statements.**
+statements. The single two-ray star's statement, `singleStarCensus`, is not proved here: the
+proofs reached the brief's size limit, and its census is argued by hand in the specification.**
 
 **What it proves.**
 - *The rays, the stars and the links of the four unions* (`rayRef_boundaryTest`,
@@ -118,10 +119,17 @@ at N.
 (`SourceDiagram.correct2022`), and so do the entries and the representatives on the raw
 constellation (`RayInjectiveCorrectSaturatedDiagram.onRaw`, through `Classical.choose`);
 `exists_edgeAt` and `sourceDiagram_eq_of_embedding` decide by contradiction, and so does
-`coPoints_consumer_iff`, through Lemma B's count. So the classes, the census, the observations,
-the co-point criterion, the admissibility statements, the contracts and the lemmas through them use
-it. Which declarations rest on `propext` and `Quot.sound` at most is the axiom probe's report, given
-in the module's history and in the step's report.
+`coPoints_consumer_iff`, through Lemma B's count; `testKinds_holds` uses it through
+`typeMembers_holds`, and `roots_eq_empty` through #557's `rootRays_eq_nil`. As the axiom probe
+reports, 20 of the 37 public declarations here use it: the nine `_holds` theorems,
+`exists_edgeAt`, `sourceDiagram_eq_of_embedding`, `exists_forkClass`, `exists_legClass`,
+`constBoundary_class`, `splitBoundary_classes`, `boundaryTestCensusAt_of`, `roots_eq_empty`,
+`boundaryObservationsAt_of`, `coPoints_consumer_iff` and `typedContractFailsAt_of`, with two
+matchers of `exists_forkClass` and `exists_legClass`. The other 17 rest on `propext` and
+`Quot.sound` at most: the rays, stars and links, the correctness of every diagram,
+`exists_edge_of_linkedRefs`, `linkedRefs_of_linkable`, `empty_ne_unmatchedInputStar`,
+`sequentTest_iff`, `caseType_inputPoint`, `coPoints_empty`, `testUniverse_consumer` and
+`inputPoint_eq_union`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `boundaryTestCensus_holds`, `boundaryObservations_holds` and the four contracts'

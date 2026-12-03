@@ -15,9 +15,14 @@ observations (#557's carrier: the library's ray-injective execution of ES2022 De
 apart; and the admissibility of these tests by the regime's own typing rule for the arrows' tests,
 B18's `arrowSequentTests`, which is specified independently of `≃_c`. It is a statement-first
 specification: every target and fixture is a `def … : Prop`, stated before any proof. The proofs
-are in `CaseTyped.BoundaryTestCensusProofs`, the fixtures' in `CaseTyped.BoundaryTestCensusCalibration`;
-each docstring names its proof. Every declaration here is in the namespace `BoundaryTestCensus`.
-**Status: stated, not yet proved.**
+are in `CaseTyped.BoundaryTestCensusProofs`, the fixtures' in
+`CaseTyped.BoundaryTestCensusCalibration`; each docstring names its proof. Every declaration here is
+in the namespace `BoundaryTestCensus`. **Status: ten of the eleven statements are proved, as
+stated, and none was found false: the census and the observations, the review's prediction holding
+as stated; the co-point criterion, the two admissibility statements and the four contract
+statements; and the two fixtures. The single two-ray star's statement, `singleStarCensus`, is left
+a target: its census is argued by hand below, and the proofs had reached the brief's size limit.**
+The module's code has not changed since the commit that stated it.
 
 **What it states.** The review, item 4, by hand: "the constant has one three-vertex saturated
 correct class yielding []; the split has that class and another two-vertex class linking the right
@@ -31,14 +36,17 @@ rule."
   `ε = [+o(X)]`: the links, the classes, their saturation, correctness and entries, and which of
   `⊥1` in both readings, class multiplicity, `⊥R` in both readings and `⊥fin` separate the two
   arrows.
-- *2. A single two-ray test star, kept apart* (`singleStarCensus`): the star `[−i(inl ⋆), +o(v)]`
-  is linked twice to the constant's star, and twice to the split's first star: a cycle. Both unions
-  then have infinitely many classes, so neither `⊥fin` nor `⊥1` counting classes holds for either
-  arrow. By hand, not stated: every class of either union is a closed cover of that double link,
-  with entry `[]`, and the split's second star lies in no saturated diagram (each test vertex's two
-  ports are used, by saturation, one by a first star and one by any star, and each first star
-  uses two; so the second stars use none); so on sets of entries both have the one entry `[]`, and
-  `⊥1` on sets of entries and `⊥R` on sets of entries hold for both.
+- *2. A single two-ray test star, kept apart* (`singleStarCensus`, a target, not proved): the star
+  `[−i(inl ⋆), +o(v)]` is linked twice to the constant's star, and twice to the split's first star:
+  a cycle. Both unions then have infinitely many classes, so neither `⊥fin` nor `⊥1` counting
+  classes holds for either arrow. By hand, not stated: every class of either union is a closed
+  cover of that double link, the cycle of `2k` vertices for some `k ≥ 1`, with entry `[]`, and the
+  split's second star lies in no saturated diagram (each test vertex uses its `−i` port with a
+  first star and its `+o` port with a first or a second star, by saturation, and each first star
+  uses one port of each kind; so the second stars use none); so on sets of entries both have the
+  one entry `[]`, and `⊥1`, `⊥fin` and `⊥R` on sets of entries hold for both, and the classes
+  correspond cover to cover, so class multiplicity agrees. By hand, the single star separates none
+  of the observations that the two unary stars separate.
 - *3. Admissibility by B18's typing rule* (`outputCoPoint`, `boundaryTestAdmissible`, `testKinds`):
   the tests of `⊢ 2^⊥, T` are the unions `P ⊎ (Q ⊎ ∅)` of a member `P` of `⟦2⟧` at the input with a
   co-point `Q` of `T` at the output (`arrowSequentTests`); `[+o(v)]` is a co-point of `T` exactly
@@ -155,24 +163,26 @@ provenance, observation, a separate one.
 correctness (`SourceDiagram.correct2022`), and so do the observations, `rayInjectiveExecution` and
 #498's `CaseHom.toFun`. So every declaration here that mentions a class, an entry, an observation
 or the arrow's function depends on it: the census bodies and statements, the agreements, the
-contract statements and the fixtures. `boundaryTest`, `singleStarTest`, `MatchesBoth`,
-`SequentTest`, `unmatchedInputStar`, `outputCoPoint`, `boundaryTestAdmissible` and `testKinds`
-rest on `propext` and `Quot.sound` at most.
+contract statements and the fixtures, fifteen declarations in all, as the axiom probe reports.
+`boundaryTest`, `singleStarTest`, `SequentTest`, `unmatchedInputStar`, `outputCoPoint`,
+`boundaryTestAdmissible` and `testKinds` rest on `propext` and `Quot.sound`, and `MatchesBoth` on
+no axiom.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support, lean targets, as a statement
 module's definitions are: `boundaryTest`, `singleStarTest`, `MatchesBoth`, `unmatchedInputStar`,
 `boundaryTestCensusAt`, `boundaryObservationsAt` and `singleStarCensusAt` (S0.exec); `SequentTest`
 (S0.sequent); `AgreeRoots`, `AgreeRootsClasses` and `TypedContractFailsAt` (S0.interface).
-Generated, each stated here and proved in `CaseTyped.BoundaryTestCensusProofs`:
-`boundaryTestCensus`, `boundaryObservations` and `singleStarCensus` (G1.eqc, given S0.* and
-L.hMGU); `outputCoPoint` (G0.copoints, given S0.*); `boundaryTestAdmissible` and `testKinds`
-(G0.roles, given S0.*); `boundaryTestContractFails`, `epsilonTestContractFails`,
-`inputEvaluationContractFails` and `rawDomainContractFails` (G1.eqc, given S0.* and L.hMGU).
-Calibration, proved in `CaseTyped.BoundaryTestCensusCalibration`: `fixtureUnitBoundary` and
+Generated, each stated here and proved in `CaseTyped.BoundaryTestCensusProofs`, marked proved:
+`boundaryTestCensus` and `boundaryObservations` (G1.eqc, given S0.* and L.hMGU); `outputCoPoint`
+(G0.copoints, given S0.*); `boundaryTestAdmissible` and `testKinds` (G0.roles, given S0.*);
+`boundaryTestContractFails`, `epsilonTestContractFails`, `inputEvaluationContractFails` and
+`rawDomainContractFails` (G1.eqc, given S0.* and L.hMGU). Generated, stated here and not proved,
+lean target: `singleStarCensus` (G1.eqc, given S0.* and L.hMGU). Calibration, proved in
+`CaseTyped.BoundaryTestCensusCalibration`, marked proved: `fixtureUnitBoundary` and
 `fixtureTwoBoundary` (G1.eqc, given S0.* and L.hMGU).
 
-**Imports.** `CaseTyped.ConstantSplitCensus`, for #557's arrows, tests, carrier and contract; through
-it `CaseTyped.TerminalObject` and the regime's definitions (`coPoints`, `placedTestsC`,
+**Imports.** `CaseTyped.ConstantSplitCensus`, for #557's arrows, tests, carrier and contract;
+through it `CaseTyped.TerminalObject` and the regime's definitions (`coPoints`, `placedTestsC`,
 `arrowPlacement`, `consumer`, `arrowTyping`, `CaseArrowRep`, `CaseHom`), and
 `TranscendentalSyntax.Orthogonality`, for B1.5's observations. No proof module and no calibration
 module.
@@ -219,8 +229,8 @@ pole `P_sh`, independently of `≃_c`. -/
 abbrev SequentTest (T : CaseSort genSignature.Base) : RawConstellation signature → Prop :=
   placedTestsC (arrowTyping Fixtures.two T) (arrowPlacement 0 1)
 
-/-- **The unmatched input ray as an entry, `[+i(inr ⋆)]`** (support; ledger S0.exec): the free ray of
-the split's second class against `[+o(v)]` or `ε`. -/
+/-- **The unmatched input ray as an entry, `[+i(inr ⋆)]`** (support; ledger S0.exec): the free ray
+of the split's second class against `[+o(v)]` or `ε`. -/
 abbrev unmatchedInputStar : UnorderedAlphaStar signature :=
   Quotient.mk _ (unaryStar (LocalisedStellar.siteRay true (rootSite 0) (inrTerm unitTerm)))
 
@@ -288,16 +298,16 @@ hand (not Lean checked), the constant has one three-vertex saturated correct cla
 split has that class and another two-vertex class linking the right branch to the output point,
 yielding [+i(inr ⋆)]. The unary test stars prevent a chain joining two arrow occurrences; the
 unmatched input cannot link to the left input point"): at every closed value `v` of every generated
-type `T`, `boundaryTestCensusAt v v`, at the review's candidate `P_v`, and `boundaryTestCensusAt v X`,
-at `P_ε`.
+type `T`, `boundaryTestCensusAt v v`, at the review's candidate `P_v`, and
+`boundaryTestCensusAt v X`, at `P_ε`.
 
 *The test domain:* the raw test `[−i(inl ⋆)] ⊎ ([+o(g)] ⊎ ∅)`, two separate unary stars, `g = v`
 or `g = X`; whether it is a test of the sequent is `boundaryTestAdmissible` and `testKinds`. *The
 selected colours:* both boundary sites, in both polarities. *The carrier:* #557's. The consumer
-`[+o(g)]` has one ray, so it joins at most one arrow star in a ray-injective diagram, and the split's
-two stars compete for it: the split's union is the case that the library's census lemmas exclude,
-a ray with two partners (`ClassLinearity`'s "at most one partner"). Not a general theorem: these
-two arrows, these two tests. -/
+`[+o(g)]` has one ray, so it joins at most one arrow star in a ray-injective diagram, and the
+split's two stars compete for it: the split's union is the case that the library's census lemmas
+exclude, a ray with two partners (`ClassLinearity`'s "at most one partner"). Not a general theorem:
+these two arrows, these two tests. -/
 def boundaryTestCensus : Prop :=
   ∀ (T : CaseSort genSignature.Base) (v : Term signature), IsValue genSignature T v →
     boundaryTestCensusAt v v ∧ boundaryTestCensusAt v X
@@ -344,9 +354,9 @@ def boundaryObservations : Prop :=
 
 /-! ## 2. A single two-ray test star, kept apart -/
 
-/-- **The census at the single two-ray star `[−i(inl ⋆), +o(v)]`, at the closed value `v`** (support;
-ledger S0.exec): the body of `singleStarCensus`. For every selection `A` of both boundary sites'
-colours:
+/-- **The census at the single two-ray star `[−i(inl ⋆), +o(v)]`, at the closed value `v`**
+(support; ledger S0.exec): the body of `singleStarCensus`. For every selection `A` of both boundary
+sites' colours:
 - *the links*: in the constant's union, its `+i(x)` at `(0, 0)` with the test's `−i(inl ⋆)` at
   `(1, 0)`, and its `−o(v)` at `(0, 1)` with the test's `+o(v)` at `(1, 1)`, and no other two: two
   links between the same two stars, a cycle; in the split's union, the same two at its first star,
@@ -369,18 +379,21 @@ def singleStarCensusAt (v : Term signature) : Prop :=
     ¬ OrthogonalOneClasses A (splitArrow v) (singleStarTest v)
 
 /-- **A single two-ray test star introduces a cycle: infinitely many classes for both arrows**
-(generated, proved in `CaseTyped.BoundaryTestCensusProofs`: `singleStarCensus_holds`; ledger G1.eqc,
+(generated, a target: stated, not proved, the proofs having reached the brief's size limit; its
+proof would be `singleStarCensus_holds` in `CaseTyped.BoundaryTestCensusProofs`; ledger G1.eqc,
 given S0.* and L.hMGU; the review of #557, item 4: "Do not conflate two separate unary stars with a
 single two-ray test star, which can introduce cycles"): at every closed value `v` of every
 generated type `T`, `singleStarCensusAt v`.
 
-*The cycle:* the two-vertex diagram on the arrow's first star and the test star, with both links,
-is ray-injective, closed, so saturated, and correct; its edges lie on a cycle, so its covers are
-infinitely many classes (`RawConstellation.not_finiteClasses_of_onCycle`). *By hand, not stated:*
-every class of either union is such a cover, closed with entry `[]`, and the split's second star is
-in none (a counting argument on the ports, in the module docstring); so on sets of entries both
-arrows have the one entry `[]`, and `⊥1` and `⊥R` on sets of entries hold for both: the single star
-separates neither in these. Its admissibility is a separate question (`testKinds`). -/
+*The cycle, by hand:* the two-vertex diagram on the arrow's first star and the test star, with both
+links, is ray-injective, closed, so saturated, and correct; its edges lie on a cycle, so its covers
+are infinitely many classes (`RawConstellation.not_finiteClasses_of_onCycle`, the route a proof
+would take). *By hand, not stated:* every class of either union is such a cover, closed with entry
+`[]`, and the split's second star is in none (a counting argument on the ports, in the module
+docstring); so on sets of entries both arrows have the one entry `[]`, `⊥1` and `⊥R` on sets of
+entries hold for both, and class multiplicity agrees: the single star separates neither arrow from
+the other in these. Its admissibility is a separate question (`testKinds`: it is no sequent test).
+-/
 def singleStarCensus : Prop :=
   ∀ (T : CaseSort genSignature.Base) (v : Term signature), IsValue genSignature T v →
     singleStarCensusAt v
@@ -478,10 +491,11 @@ def epsilonTestContractFails : Prop :=
     ∀ A : Bool → Nat → Prop, MatchesBoth A →
       SequentTest T (boundaryTest X) ∧ TypedContractFailsAt T v (boundaryTest X) A
 
-/-- **Input evaluation is a test of the sequent, so #557's conditional holds on the sequent's tests**
-(generated, proved in `CaseTyped.BoundaryTestCensusProofs`: `inputEvaluationContractFails_holds`;
-ledger G1.eqc, given S0.* and L.hMGU; the review of #557, item 3: "for an independently typed domain
-it remains conditional"): for every generated type `T` with a closed value `v`, and every selection
+/-- **Input evaluation is a test of the sequent, so #557's conditional holds on the sequent's
+tests** (generated, proved in `CaseTyped.BoundaryTestCensusProofs`:
+`inputEvaluationContractFails_holds`; ledger G1.eqc, given S0.* and L.hMGU; the review of #557,
+item 3: "for an independently typed domain it remains conditional"): for every generated type `T`
+with a closed value `v`, and every selection
 of the input site's colour in both polarities, #557's closed input point is a test of `⊢ 2^⊥, T`
 (`testKinds`), and so, by #557's `inputPointContractFails` with `Adm := SequentTest T`, no
 interface that sees only the arrow's function meets the contract over the sequent's tests, for
