@@ -1014,6 +1014,325 @@ theorem centralLaws_wellScoped_holds : centralLaws_wellScoped := fun T =>
 
 namespace CentralLaws
 
+namespace Tables
+
+/-! ## 9. Each family means its law (T3) -/
+
+/-- **The constraints of forms within the coordinates hold of a record iff the forms are zero at
+it** (support; ledger L.encoding): `Form.constraint_holds_iff`, the record being in range on every
+scope. -/
+theorem holds_constraintsOf_iff (T : Tables) {fs : List Form}
+    (hfs : ∀ f ∈ fs, f.Within T.coordinates.length) {a : Nat → Nat} (ha : T.IsRecord a) :
+    (∀ c ∈ T.constraintsOf fs, c.Holds a) ↔ ∀ f ∈ fs, f.ZeroAt T.modulus a := by
+  show (∀ c ∈ fs.map (Form.constraint T.modulus), c.Holds a) ↔ _
+  rw [List.forall_mem_map]
+  refine forall_congr' fun f => imp_congr_right fun hf => ?_
+  rw [Form.constraint_holds_iff]
+  exact ⟨fun h => h.2, fun h => ⟨fun i hi => ha i ((hfs f hf).scope i hi), h⟩⟩
+
+/-- **The seven families are within the coordinates** (support; ledger L.encoding). -/
+theorem families_within (T : Tables) :
+    (∀ f ∈ T.cocycleForms, f.Within T.coordinates.length) ∧
+      (∀ f ∈ T.functorForms, f.Within T.coordinates.length) ∧
+      (∀ f ∈ T.naturalityForms, f.Within T.coordinates.length) ∧
+      (∀ f ∈ T.verticalForms, f.Within T.coordinates.length) ∧
+      (∀ f ∈ T.compositorForms, f.Within T.coordinates.length) ∧
+      (∀ f ∈ T.associativityForms, f.Within T.coordinates.length) ∧
+      (∀ f ∈ T.horizontalForms, f.Within T.coordinates.length) :=
+  (T.forall_forms_iff _).mp T.forms_within
+
+/-- **A cocycle form is zero iff the cocycle equation holds at its index** (support; ledger
+L.encoding; H8-15b, l. 18), in `Z/m`, with the record's accessors. -/
+theorem cocycleForm_zeroAt_iff (T : Tables) (a : Nat → Nat) (h k l : Nat) :
+    (T.cocycleForm h k l).ZeroAt T.modulus a ↔
+      EqMod T.modulus (T.c a k h + T.c a l (T.comp k h)) (T.c a l k + T.c a (T.comp l k) h) := by
+  simp only [cocycleForm, cForm, c, Form.zeroAt_sub_iff, Form.eval_add, eval_read]
+
+/-- **A functor form is zero iff the functor equation holds at its index** (support; ledger
+L.encoding; H8-15b, l. 19). -/
+theorem functorForm_zeroAt_iff (T : Tables) (a : Nat → Nat) (u h k : Nat) :
+    (T.functorForm u h k).ZeroAt T.modulus a ↔
+      EqMod T.modulus (T.b a u k + T.b a u h - T.b a u (T.comp k h))
+        (T.c a k h - T.c a (T.actArr u k) (T.actArr u h)) := by
+  simp only [functorForm, cForm, bForm, c, b, Form.zeroAt_sub_iff, Form.eval_add, Form.eval_sub,
+    eval_read]
+
+/-- **A naturality form is zero iff the naturality equation holds at its index** (support; ledger
+L.encoding; H8-15b, l. 20). -/
+theorem naturalityForm_zeroAt_iff (T : Tables) (a : Nat → Nat) (θ h : Nat) :
+    (T.naturalityForm θ h).ZeroAt T.modulus a ↔
+      EqMod T.modulus (T.b a (T.tgt2 θ) h - T.b a (T.src2 θ) h)
+        (T.z a θ (T.tgt h) - T.z a θ (T.src h) +
+            T.c a (T.actCell θ (T.tgt h)) (T.actArr (T.src2 θ) h) -
+          T.c a (T.actArr (T.tgt2 θ) h) (T.actCell θ (T.src h))) := by
+  simp only [naturalityForm, cForm, bForm, zForm, c, b, z, Form.zeroAt_sub_iff, Form.eval_add,
+    Form.eval_sub, eval_read]
+
+/-- **A vertical form is zero iff the vertical equation holds at its index** (support; ledger
+L.encoding; H8-15b, l. 21). -/
+theorem verticalForm_zeroAt_iff (T : Tables) (a : Nat → Nat) (θ η p : Nat) :
+    (T.verticalForm θ η p).ZeroAt T.modulus a ↔
+      EqMod T.modulus (T.z a (T.vcomp η θ) p)
+        (T.z a θ p + T.z a η p + T.c a (T.actCell η p) (T.actCell θ p)) := by
+  simp only [verticalForm, cForm, zForm, c, z, Form.zeroAt_sub_iff, Form.eval_add, eval_read]
+
+/-- **A compositor naturality form is zero iff the compositor naturality equation holds at its
+index** (support; ledger L.encoding; H8-15b, l. 22). -/
+theorem compositorForm_zeroAt_iff (T : Tables) (a : Nat → Nat) (w u h : Nat) :
+    (T.compositorForm w u h).ZeroAt T.modulus a ↔
+      EqMod T.modulus (T.b a (T.comp1 w u) h - T.b a u h - T.b a w (T.actArr u h))
+        (T.t a w u (T.src h) - T.t a w u (T.tgt h)) := by
+  simp only [compositorForm, bForm, tForm, b, t, Form.zeroAt_sub_iff, Form.eval_sub, eval_read]
+
+/-- **An associativity form is zero iff the associativity equation holds at its index** (support;
+ledger L.encoding; H8-15b, l. 23). -/
+theorem associativityForm_zeroAt_iff (T : Tables) (a : Nat → Nat) (v w u p : Nat) :
+    (T.associativityForm v w u p).ZeroAt T.modulus a ↔
+      EqMod T.modulus (T.t a w u p + T.t a v (T.comp1 w u) p)
+        (T.t a v w (T.actObj u p) + T.t a (T.comp1 v w) u p) := by
+  simp only [associativityForm, tForm, t, Form.zeroAt_sub_iff, Form.eval_add, eval_read]
+
+/-- **A horizontal form is zero iff the horizontal equation holds at its index** (support; ledger
+L.encoding; H8-15b, l. 24). -/
+theorem horizontalForm_zeroAt_iff (T : Tables) (a : Nat → Nat) (η θ p : Nat) :
+    (T.horizontalForm η θ p).ZeroAt T.modulus a ↔
+      EqMod T.modulus
+        (T.z a η (T.actObj (T.tgt2 θ) p) + T.z a θ p + T.b a (T.src2 η) (T.actCell θ p) +
+            T.c a (T.actCell η (T.actObj (T.tgt2 θ) p))
+              (T.actArr (T.src2 η) (T.actCell θ p)) -
+          T.t a (T.tgt2 η) (T.tgt2 θ) p)
+        (T.z a (T.hcomp η θ) p - T.t a (T.src2 η) (T.src2 θ) p) := by
+  simp only [horizontalForm, cForm, bForm, zForm, tForm, c, b, z, t, Form.zeroAt_sub_iff,
+    Form.eval_add, Form.eval_sub, eval_read]
+
+/-- **The cocycle family's forms are zero iff the cocycle law holds** (support; ledger
+L.encoding; H8-15b, l. 18), at every assignment. -/
+theorem cocycleForms_zeroAt_iff (T : Tables) (a : Nat → Nat) :
+    (∀ f ∈ T.cocycleForms, f.ZeroAt T.modulus a) ↔ T.CocycleLaw a :=
+  (List.forall_mem_map (P := fun f : Form => f.ZeroAt T.modulus a)).trans
+    ((T.forall_cocycleIndices fun h k l => (T.cocycleForm h k l).ZeroAt T.modulus a).trans
+      (forall_congr' fun h => forall_congr' fun k => forall_congr' fun l =>
+        imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+          imp_congr_right fun _ => imp_congr_right fun _ => T.cocycleForm_zeroAt_iff a h k l))
+
+/-- **The functor family's forms are zero iff the functor law holds** (support; ledger
+L.encoding; H8-15b, l. 19). -/
+theorem functorForms_zeroAt_iff (T : Tables) (a : Nat → Nat) :
+    (∀ f ∈ T.functorForms, f.ZeroAt T.modulus a) ↔ T.FunctorLaw a :=
+  (List.forall_mem_map (P := fun f : Form => f.ZeroAt T.modulus a)).trans
+    ((T.forall_functorIndices fun u h k => (T.functorForm u h k).ZeroAt T.modulus a).trans
+      (forall_congr' fun u => forall_congr' fun h => forall_congr' fun k =>
+        imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+          imp_congr_right fun _ => imp_congr_right fun _ => T.functorForm_zeroAt_iff a u h k))
+
+/-- **The naturality family's forms are zero iff the naturality law holds** (support; ledger
+L.encoding; H8-15b, l. 20). -/
+theorem naturalityForms_zeroAt_iff (T : Tables) (a : Nat → Nat) :
+    (∀ f ∈ T.naturalityForms, f.ZeroAt T.modulus a) ↔ T.NaturalityLaw a :=
+  (List.forall_mem_map (P := fun f : Form => f.ZeroAt T.modulus a)).trans
+    ((T.forall_naturalityIndices fun θ h => (T.naturalityForm θ h).ZeroAt T.modulus a).trans
+      (forall_congr' fun θ => forall_congr' fun h =>
+        imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+          T.naturalityForm_zeroAt_iff a θ h))
+
+/-- **The vertical family's forms are zero iff the vertical law holds** (support; ledger
+L.encoding; H8-15b, l. 21). -/
+theorem verticalForms_zeroAt_iff (T : Tables) (a : Nat → Nat) :
+    (∀ f ∈ T.verticalForms, f.ZeroAt T.modulus a) ↔ T.VerticalLaw a :=
+  (List.forall_mem_map (P := fun f : Form => f.ZeroAt T.modulus a)).trans
+    ((T.forall_verticalIndices fun θ η p => (T.verticalForm θ η p).ZeroAt T.modulus a).trans
+      (forall_congr' fun θ => forall_congr' fun η => forall_congr' fun p =>
+        imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+          imp_congr_right fun _ => imp_congr_right fun _ => T.verticalForm_zeroAt_iff a θ η p))
+
+/-- **The compositor naturality family's forms are zero iff the compositor naturality law holds**
+(support; ledger L.encoding; H8-15b, l. 22). -/
+theorem compositorForms_zeroAt_iff (T : Tables) (a : Nat → Nat) :
+    (∀ f ∈ T.compositorForms, f.ZeroAt T.modulus a) ↔ T.CompositorLaw a :=
+  (List.forall_mem_map (P := fun f : Form => f.ZeroAt T.modulus a)).trans
+    ((T.forall_compositorIndices fun w u h => (T.compositorForm w u h).ZeroAt T.modulus a).trans
+      (forall_congr' fun w => forall_congr' fun u => forall_congr' fun h =>
+        imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+          imp_congr_right fun _ => imp_congr_right fun _ => T.compositorForm_zeroAt_iff a w u h))
+
+/-- **The associativity family's forms are zero iff the associativity law holds** (support;
+ledger L.encoding; H8-15b, l. 23). -/
+theorem associativityForms_zeroAt_iff (T : Tables) (a : Nat → Nat) :
+    (∀ f ∈ T.associativityForms, f.ZeroAt T.modulus a) ↔ T.AssociativityLaw a :=
+  (List.forall_mem_map (P := fun f : Form => f.ZeroAt T.modulus a)).trans
+    ((T.forall_associativityIndices fun v w u p =>
+        (T.associativityForm v w u p).ZeroAt T.modulus a).trans
+      (forall_congr' fun v => forall_congr' fun w => forall_congr' fun u => forall_congr' fun p =>
+        imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+          imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+            imp_congr_right fun _ => T.associativityForm_zeroAt_iff a v w u p))
+
+/-- **The horizontal family's forms are zero iff the horizontal law holds** (support; ledger
+L.encoding; H8-15b, l. 24). -/
+theorem horizontalForms_zeroAt_iff (T : Tables) (a : Nat → Nat) :
+    (∀ f ∈ T.horizontalForms, f.ZeroAt T.modulus a) ↔ T.HorizontalLaw a :=
+  (List.forall_mem_map (P := fun f : Form => f.ZeroAt T.modulus a)).trans
+    ((T.forall_horizontalIndices fun η θ p => (T.horizontalForm η θ p).ZeroAt T.modulus a).trans
+      (forall_congr' fun η => forall_congr' fun θ => forall_congr' fun p =>
+        imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+          imp_congr_right fun _ => imp_congr_right fun _ => T.horizontalForm_zeroAt_iff a η θ p))
+
+/-- **The generated forms are zero iff the seven laws hold** (support; ledger L.encoding; H8-15b,
+ll. 18–24), at every assignment, in `Z/m`. -/
+theorem forms_zeroAt_iff (T : Tables) (a : Nat → Nat) :
+    (∀ f ∈ T.forms, f.ZeroAt T.modulus a) ↔ T.Laws a :=
+  (T.forall_forms_iff _).trans
+    (and_congr (T.cocycleForms_zeroAt_iff a) (and_congr (T.functorForms_zeroAt_iff a)
+      (and_congr (T.naturalityForms_zeroAt_iff a) (and_congr (T.verticalForms_zeroAt_iff a)
+        (and_congr (T.compositorForms_zeroAt_iff a)
+          (and_congr (T.associativityForms_zeroAt_iff a) (T.horizontalForms_zeroAt_iff a)))))))
+
+/-- **The generated constraints hold of a record iff the seven laws do** (support; ledger
+L.encoding; the review of #530, item 10, "prove satisfaction iff the supplied central coherence
+equations"). -/
+theorem constraints_hold_iff (T : Tables) {a : Nat → Nat} (ha : T.IsRecord a) :
+    (∀ c ∈ T.constraints, c.Holds a) ↔ T.Laws a :=
+  (T.holds_constraintsOf_iff T.forms_within ha).trans (T.forms_zeroAt_iff a)
+
+/-- **The value of an assignment satisfies the generated system iff the assignment is a record of
+which the seven laws hold** (support; ledger L.encoding): #530's
+`RecordShape.satisfies_value_iff`, read through `Tables.constraints_hold_iff`. -/
+theorem satisfies_value_iff (T : Tables) (a : Nat → Nat) :
+    T.shape.Satisfies T.constraints (T.shape.value a) ↔ T.IsRecord a ∧ T.Laws a := by
+  rw [RecordShape.satisfies_value_iff T.shape T.wellScoped a, ← T.isRecord_iff]
+  exact and_congr_right fun ha => T.constraints_hold_iff ha
+
+/-- **A value satisfies the generated system iff it is the value of a record of which the seven
+laws hold** (support; ledger L.encoding). -/
+theorem satisfies_iff (T : Tables) (v : Term signature) :
+    T.shape.Satisfies T.constraints v ↔
+      ∃ a : Nat → Nat, v = T.shape.value a ∧ T.IsRecord a ∧ T.Laws a := by
+  show (∃ a : Nat → Nat, v = T.shape.value a ∧
+    (∀ i, i < T.shape.arity → a i < T.shape.size i) ∧ ∀ c ∈ T.constraints, c.Holds a) ↔ _
+  refine exists_congr fun a => and_congr_right fun _ => ?_
+  rw [← T.isRecord_iff]
+  exact and_congr_right fun ha => T.constraints_hold_iff ha
+
+/-- **Two records have one value iff they agree at every coordinate** (support; ledger
+L.encoding): #530's `RecordShape.value_eq_iff`, the two being in range. -/
+theorem value_eq_iff (T : Tables) {a a' : Nat → Nat} (ha : T.IsRecord a) (ha' : T.IsRecord a') :
+    T.shape.value a = T.shape.value a' ↔ ∀ i, i < T.coordinates.length → a i = a' i := by
+  rw [RecordShape.value_eq_iff, T.arity_shape]
+  refine forall_congr' fun i => imp_congr_right fun hi => ?_
+  rw [T.size_shape hi, Nat.min_eq_left (Nat.le_of_lt (ha i hi)),
+    Nat.min_eq_left (Nat.le_of_lt (ha' i hi))]
+
+end Tables
+
+end CentralLaws
+
+/-- **(T3.1) The cocycle family means the cocycle law, proved** (generated; ledger G1.rel, given
+S0.* and L.encoding; H8-15b, l. 18): `centralLaws_cocycle`, by
+`CentralLaws.Tables.cocycleForms_zeroAt_iff` and, for the constraints,
+`CentralLaws.Tables.holds_constraintsOf_iff`. No axiom of choice. -/
+theorem centralLaws_cocycle_holds : centralLaws_cocycle := fun T a =>
+  ⟨T.cocycleForms_zeroAt_iff a, fun ha =>
+    (T.holds_constraintsOf_iff T.families_within.1 ha).trans (T.cocycleForms_zeroAt_iff a)⟩
+
+/-- **(T3.2) The functor family means the functor law, proved** (generated; ledger G1.rel, given
+S0.* and L.encoding; H8-15b, l. 19): `centralLaws_functor`, by
+`CentralLaws.Tables.functorForms_zeroAt_iff`. No axiom of choice. -/
+theorem centralLaws_functor_holds : centralLaws_functor := fun T a =>
+  ⟨T.functorForms_zeroAt_iff a, fun ha =>
+    (T.holds_constraintsOf_iff T.families_within.2.1 ha).trans (T.functorForms_zeroAt_iff a)⟩
+
+/-- **(T3.3) The naturality family means the naturality law, proved** (generated; ledger G1.rel,
+given S0.* and L.encoding; H8-15b, l. 20): `centralLaws_naturality`, by
+`CentralLaws.Tables.naturalityForms_zeroAt_iff`. No axiom of choice. -/
+theorem centralLaws_naturality_holds : centralLaws_naturality := fun T a =>
+  ⟨T.naturalityForms_zeroAt_iff a, fun ha =>
+    (T.holds_constraintsOf_iff T.families_within.2.2.1 ha).trans
+      (T.naturalityForms_zeroAt_iff a)⟩
+
+/-- **(T3.4) The vertical family means the vertical law, proved** (generated; ledger G1.rel,
+given S0.* and L.encoding; H8-15b, l. 21): `centralLaws_vertical`, by
+`CentralLaws.Tables.verticalForms_zeroAt_iff`. No axiom of choice. -/
+theorem centralLaws_vertical_holds : centralLaws_vertical := fun T a =>
+  ⟨T.verticalForms_zeroAt_iff a, fun ha =>
+    (T.holds_constraintsOf_iff T.families_within.2.2.2.1 ha).trans
+      (T.verticalForms_zeroAt_iff a)⟩
+
+/-- **(T3.5) The compositor naturality family means the compositor naturality law, proved**
+(generated; ledger G1.rel, given S0.* and L.encoding; H8-15b, l. 22): `centralLaws_compositor`,
+by `CentralLaws.Tables.compositorForms_zeroAt_iff`. No axiom of choice. -/
+theorem centralLaws_compositor_holds : centralLaws_compositor := fun T a =>
+  ⟨T.compositorForms_zeroAt_iff a, fun ha =>
+    (T.holds_constraintsOf_iff T.families_within.2.2.2.2.1 ha).trans
+      (T.compositorForms_zeroAt_iff a)⟩
+
+/-- **(T3.6) The associativity family means the associativity law, proved** (generated; ledger
+G1.rel, given S0.* and L.encoding; H8-15b, l. 23): `centralLaws_associativity`, by
+`CentralLaws.Tables.associativityForms_zeroAt_iff`. No axiom of choice. -/
+theorem centralLaws_associativity_holds : centralLaws_associativity := fun T a =>
+  ⟨T.associativityForms_zeroAt_iff a, fun ha =>
+    (T.holds_constraintsOf_iff T.families_within.2.2.2.2.2.1 ha).trans
+      (T.associativityForms_zeroAt_iff a)⟩
+
+/-- **(T3.7) The horizontal family means the horizontal law, proved** (generated; ledger G1.rel,
+given S0.* and L.encoding; H8-15b, l. 24): `centralLaws_horizontal`, by
+`CentralLaws.Tables.horizontalForms_zeroAt_iff`. No axiom of choice. -/
+theorem centralLaws_horizontal_holds : centralLaws_horizontal := fun T a =>
+  ⟨T.horizontalForms_zeroAt_iff a, fun ha =>
+    (T.holds_constraintsOf_iff T.families_within.2.2.2.2.2.2 ha).trans
+      (T.horizontalForms_zeroAt_iff a)⟩
+
+/-- **(T3) The generated system means the seven laws, proved** (generated; ledger G1.rel, given
+S0.* and L.encoding; the review of #530, item 10; H8-15b, ll. 18–24): `centralLaws_system`, by
+`CentralLaws.Tables.forms_zeroAt_iff`, `CentralLaws.Tables.constraints_hold_iff` and
+`CentralLaws.Tables.satisfies_value_iff`. No axiom of choice. -/
+theorem centralLaws_system_holds : centralLaws_system := fun T a =>
+  ⟨T.forms_zeroAt_iff a, fun ha => T.constraints_hold_iff ha, T.satisfies_value_iff a⟩
+
+/-- **(T4) Admission, through #535, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; H8-15a, l. 9; the review of #535, item 9): `centralLaws_admitted`. The checked
+compiler succeeds (`centralLaws_wellScoped_holds`); on that success #535's
+`constraintCompiler_checked_admitted_holds` reads admission as satisfaction of the system, which
+`CentralLaws.Tables.satisfies_iff` and `CentralLaws.Tables.satisfies_value_iff` read as the seven
+laws. Nothing about the pole, and no axiom of choice. -/
+theorem centralLaws_admitted_holds : centralLaws_admitted := fun T =>
+  have hok := (centralLaws_wellScoped_holds T).2.2.2.2.2.2
+  have hadm := (constraintCompiler_checked_admitted_holds.1 T.shape T.constraints _ hok).1
+  ⟨_, hok, fun v => (hadm v).trans (T.satisfies_iff v),
+    fun a => (hadm _).trans (T.satisfies_value_iff a)⟩
+
+/-- **(T4) The classification, through #535, proved** (generated; ledger G1.rel, given S0.* and
+L.encoding; H8-15a, ll. 9 and 11; the review of #535, item 9): `centralLaws_classification`. The
+checked compiler succeeds (`centralLaws_wellScoped_holds`); on that success #535's
+`constraintCompiler_checked_classification_holds` gives the five clauses for the satisfying
+values, which `CentralLaws.Tables.satisfies_iff` reads as the values of the records of which the
+seven laws hold, and `CentralLaws.Tables.value_eq_iff` reads equality of values as agreement at
+every coordinate. *What the pole gives is #520's*, through #530 and #535; nothing about it is
+proved here. It uses `Classical.choice`, as they do. -/
+theorem centralLaws_classification_holds : centralLaws_classification := by
+  intro T
+  have hok := (centralLaws_wellScoped_holds T).2.2.2.2.2.2
+  refine ⟨_, hok, fun o => ?_⟩
+  obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ :=
+    constraintCompiler_checked_classification_holds T.shape T.constraints _ hok o
+  refine ⟨fun a ha hl => h₁ _ ((T.satisfies_value_iff a).mpr ⟨ha, hl⟩), fun Φ hΦ => ?_,
+    fun a a' ha hl ha' hl' => ?_, fun Φ => ?_, ?_⟩
+  · obtain ⟨v, hv, he⟩ := h₂ Φ hΦ
+    obtain ⟨a, rfl, ha, hl⟩ := (T.satisfies_iff v).mp hv
+    exact ⟨a, ha, hl, he⟩
+  · exact (h₃ _ _ ((T.satisfies_value_iff a).mpr ⟨ha, hl⟩)
+      ((T.satisfies_value_iff a').mpr ⟨ha', hl'⟩)).trans (T.value_eq_iff ha ha')
+  · have hpred : (fun (_ : SortCtx genSignature) v => T.shape.Satisfies T.constraints v) =
+        fun _ v => ∃ a : Nat → Nat, v = T.shape.value a ∧ T.IsRecord a ∧ T.Laws a :=
+      funext fun _ => funext fun v => propext (T.satisfies_iff v)
+    rw [← hpred]
+    exact h₄ Φ
+  · exact h₅.trans ⟨fun ⟨v, hv⟩ =>
+        let ⟨a, _, ha, hl⟩ := (T.satisfies_iff v).mp hv
+        ⟨a, ha, hl⟩,
+      fun ⟨a, ha, hl⟩ => ⟨_, (T.satisfies_value_iff a).mpr ⟨ha, hl⟩⟩⟩
+
+namespace CentralLaws
+
 end CentralLaws
 
 end TranscendentalSyntax.MLL.CaseTyped
