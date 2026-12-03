@@ -13,9 +13,10 @@ bridge that the reviews of #543 and #544 set (review 6172297401, items 6, 8 and 
 #544's validated table interface (`CaseTyped.CentralTables`): between well-formed tables, a strict
 map satisfies `Respects`, and the extra equation that #543's composition takes, so that #543's
 theorems apply with the bridge in place of the supplied equations. Every target and every fixture
-is a `def … : Prop`, stated here before any proof: the targets are to be proved in
-`CaseTyped.CentralStrictMapProofs`, and the fixtures in `CaseTyped.CentralStrictMapCalibration`.
-Nothing is proved in this module, and no existing module or statement changes.
+is a `def … : Prop`, stated here before any proof. The thirteen targets are since **proved**,
+each by its `_holds` theorem, in `CaseTyped.CentralStrictMapProofs`; the fixtures are to be
+proved in `CaseTyped.CentralStrictMapCalibration`. Nothing is proved in this module, and no
+existing module or statement changes.
 
 **Four things are kept apart.**
 - *What is supplied*: the tables, the map of tables and the coefficients `Z/m`; #543's maps of
@@ -245,9 +246,9 @@ interface.
 computations on lists and numbers, and the statements are `Prop`s.
 
 **Ledger** (plan §4). Scope: base. Supplied here: `Commutes`, `commutes`, `Strict`, `strict` and
-`objectMap` (L.encoding). Generated here, each stated here and to be proved in
-`CaseTyped.CentralStrictMapProofs` (lean target until then), none a target row, since in the base
-scope target rows stand only in `CaseTyped.Targets`: the thirteen statements (G1.rel, given
+`objectMap` (L.encoding). Generated here, each stated here and proved in
+`CaseTyped.CentralStrictMapProofs` (lean proved), none a target row, since in the base scope
+target rows stand only in `CaseTyped.Targets`: the thirteen statements (G1.rel, given
 L.encoding; given S0.* and L.encoding for (R1), (R2) and (R3), on records, admission and
 members). Calibration: the fixtures' tables and maps (L.encoding; lean target, as #540's fixture
 data), and the four fixtures (G1.rel, given L.encoding; lean target until proved in
@@ -378,7 +379,7 @@ section Statements
 open CentralLaws CentralRestriction CentralTables CentralStrictMaps
 
 /-- **(D1) #543's read lists are #544's readings' unknowns** (generated; ledger G1.rel, given
-L.encoding; to be proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_reads_holds`;
+L.encoding; proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_reads_holds`;
 the review of #544, review 6172458328, item 7: "Reading is exactly the shared law descriptor
 missing from #543: after integration prove each #543 ordered read list equals
 Reading.unknowns"): for every tables, each of the seven families, and every index, #543's ordered
@@ -397,7 +398,7 @@ def centralStrictMaps_reads : Prop :=
       (associativityReading T i.1 i.2.1 i.2.2.1 i.2.2.2).unknowns) ∧
     (∀ i, horizontalReads T i = (horizontalReading T i.1 i.2.1 i.2.2).unknowns)
 
-/-- **(S1) The test decides the predicate** (generated; ledger G1.rel, given L.encoding; to be
+/-- **(S1) The test decides the predicate** (generated; ledger G1.rel, given L.encoding;
 proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_strict_iff_holds`; the review of
 #543, item 6): for every map and every two tables, `commutes` is `true` iff the map commutes with
 the tables, and `strict` is `true` iff the map is strict. So strictness of a supplied map is
@@ -407,7 +408,7 @@ def centralStrictMaps_strict_iff : Prop :=
   ∀ (σ : TableMap) (Δ Γ : Tables),
     (commutes σ Δ Γ = true ↔ Commutes σ Δ Γ) ∧ (strict σ Δ Γ = true ↔ Strict σ Δ Γ)
 
-/-- **(O) A map on objects, induced** (generated; ledger G1.rel, given L.encoding; to be proved in
+/-- **(O) A map on objects, induced** (generated; ledger G1.rel, given L.encoding; proved in
 `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_objects_holds`; the review of #544, item 7:
 "use an explicit base object map if the intended notion is a strict 2-functor with action map"):
 at a well-formed source, for a map that commutes with the tables, `objectMap`
@@ -429,8 +430,8 @@ def centralStrictMaps_objects : Prop :=
       ∀ x, x < objects Δ → f x = objectMap σ Δ Γ x) ∧
     (Sized Γ → ∀ x, x < objects Δ → objectMap σ Δ Γ x < objects Γ)
 
-/-- **(K1) Typed unknowns go to typed unknowns** (generated; ledger G1.rel, given L.encoding; to
-be proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_typed_holds`; the review of
+/-- **(K1) Typed unknowns go to typed unknowns** (generated; ledger G1.rel, given L.encoding;
+proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_typed_holds`; the review of
 #543, item 6: "prove strict maps preserve typed unknowns … on that universe"; the review of #544,
 item 7: "establish preservation of WellTyped … on typed unknowns"): at a source whose lists have
 their ranges, for a map that commutes with the tables, the image of a well-typed unknown is
@@ -442,7 +443,7 @@ def centralStrictMaps_typed : Prop :=
     ∀ x, WellTyped Δ x → WellTyped Γ (σ.onUnknown x)
 
 /-- **(K2) Normalised typed unknowns stay normalised** (generated; ledger G1.rel, given
-L.encoding; to be proved in `CaseTyped.CentralStrictMapProofs`:
+L.encoding; proved in `CaseTyped.CentralStrictMapProofs`:
 `centralStrictMaps_normalised_holds`; the review of #544, item 7: "establish preservation of …
 Normalised on typed unknowns"): for a map that commutes with the tables, the image of a typed
 unknown that H8-15b's normalisation makes zero is one that it makes zero. No hypothesis on the
@@ -452,7 +453,7 @@ def centralStrictMaps_normalised : Prop :=
   ∀ (Δ Γ : Tables) (σ : TableMap), Commutes σ Δ Γ →
     ∀ x, WellTyped Δ x → Normalised Δ x → Normalised Γ (σ.onUnknown x)
 
-/-- **(K3) Legitimate zeros are kept** (generated; ledger G1.rel, given L.encoding; to be proved in
+/-- **(K3) Legitimate zeros are kept** (generated; ledger G1.rel, given L.encoding; proved in
 `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_zeros_holds`; the review of #543, item 6:
 "prove strict maps preserve … normalized zeros on that universe"): for a map that commutes with the
 tables,
@@ -473,7 +474,7 @@ def centralStrictMaps_zeros : Prop :=
       WellTyped Γ (σ.onUnknown x) ∧ Normalised Γ (σ.onUnknown x))
 
 /-- **(K4) The instances and their ordered reads are kept** (generated; ledger G1.rel, given
-L.encoding; to be proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_instances_holds`;
+L.encoding; proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_instances_holds`;
 the review of #544, item 7: "establish preservation of … incidence and ordered reads"): at a
 well-formed source, for a map that commutes with the tables, for each of the seven families and
 each listed index of the source,
@@ -518,7 +519,7 @@ def centralStrictMaps_instances : Prop :=
         (horizontalReading Γ (σ.two i.1) (σ.two i.2.1) (σ.point i.2.2)).unknowns)
 
 /-- **(B1) A strict map between validated tables satisfies `Respects`** (generated; ledger
-G1.rel, given L.encoding; to be proved in `CaseTyped.CentralStrictMapProofs`:
+G1.rel, given L.encoding; proved in `CaseTyped.CentralStrictMapProofs`:
 `centralStrictMaps_respects_holds`; the review of #543, item 6: "derive both per-family Respects
 and hzero from those facts"; the review of #544, item 7: "derive Respects"): at a well-formed
 source,
@@ -540,7 +541,7 @@ def centralStrictMaps_respects : Prop :=
     (Strict σ Δ Γ → σ.Respects Δ Γ)
 
 /-- **(B2) The extra equation of #543's composition** (generated; ledger G1.rel, given L.encoding;
-to be proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_compositeZeros_holds`; the
+proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_compositeZeros_holds`; the
 review of #543, item 6: "derive both per-family Respects and hzero from those facts"; the review
 of #544, item 7: "the stronger intermediate-zero premise of reindex_comp"): for maps `τ : Ε → Δ`
 and `σ : Δ → Γ` that commute with the tables, at a first source `Ε` whose lists have their
@@ -556,7 +557,7 @@ def centralStrictMaps_compositeZeros : Prop :=
       σ.onUnknown (τ.onUnknown x) ∉ Γ.coordinates
 
 /-- **(B3) Strict maps compose, and the identity is strict** (generated; ledger G1.rel, given
-L.encoding; to be proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_comp_holds`;
+L.encoding; proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_comp_holds`;
 #58 record 7342327667, H8-15c, l. 31: "gives strict composition of restrictions on record
 values"; the review of #543, item 6: "Do not call Respects alone a category with strictly
 functorial reindexing"):
@@ -582,7 +583,7 @@ def centralStrictMaps_comp : Prop :=
     (Strict τ Ε Δ → Strict σ Δ Γ → Strict (σ.comp τ) Ε Γ)
 
 /-- **(R1) Strict restriction keeps the laws** (generated; ledger G1.rel, given S0.* and
-L.encoding; to be proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_laws_holds`;
+L.encoding; proved in `CaseTyped.CentralStrictMapProofs`: `centralStrictMaps_laws_holds`;
 #58 record 7342327667, H8-15c, l. 31: "Source validity implies restricted validity"): at a
 well-formed source `Δ`, along a strict map `σ`, with `ρ` the reindexing, for every assignment `a`
 of `Γ`'s coordinates,
@@ -609,7 +610,7 @@ def centralStrictMaps_laws : Prop :=
       Δ.IsRecord (readThrough (σ.reindex Δ Γ) a) ∧ Δ.Laws (readThrough (σ.reindex Δ Γ) a))
 
 /-- **(R2) Strict restriction on admitted values and on members** (generated; ledger G1.rel, given
-S0.* and L.encoding; to be proved in `CaseTyped.CentralStrictMapProofs`:
+S0.* and L.encoding; proved in `CaseTyped.CentralStrictMapProofs`:
 `centralStrictMaps_admitted_holds`; the review of #544, item 7: "then strict restriction on
 admitted codes"): at a well-formed source `Δ`, along a strict map `σ`, for a positive modulus,
 with `ρ` the reindexing, the clauses of #543's `centralRestriction_admitted`:
@@ -648,7 +649,7 @@ def centralStrictMaps_admitted : Prop :=
             (point o' (Δ.shape.value (readThrough (σ.reindex Δ Γ) a)))
 
 /-- **(R3) Restriction on classes: independence of the representative** (generated; ledger
-G1.rel, given S0.* and L.encoding; to be proved in `CaseTyped.CentralStrictMapProofs`:
+G1.rel, given S0.* and L.encoding; proved in `CaseTyped.CentralStrictMapProofs`:
 `centralStrictMaps_classes_holds`; the review of #543, item 5: "Export independence of the
 representative and a quotient-level restriction map when needed, using coordinatewise equality of
 in-range codes"): for any two tables `Δ` and `Γ` and any map of tables `σ`, with `ρ` the
