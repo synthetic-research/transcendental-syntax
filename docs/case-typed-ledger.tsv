@@ -5611,7 +5611,7 @@ CaseTyped.ArrowQuotientDistributive.distRel	Experiments.CaseTyped.ArrowQuotientD
 CaseTyped.ArrowQuotientDistributive.distributive	Experiments.CaseTyped.ArrowQuotientDistributive	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.inverseArrow	Experiments.CaseTyped.ArrowQuotientDistributive	base	generated	G1.comp	S0.*	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.inverseLaws	Experiments.CaseTyped.ArrowQuotientDistributive	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
-CaseTyped.ArrowQuotientDistributive.noEqualiser	Experiments.CaseTyped.ArrowQuotientDistributive	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	target
+CaseTyped.ArrowQuotientDistributive.noEqualiser	Experiments.CaseTyped.ArrowQuotientDistributive	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.undist	Experiments.CaseTyped.ArrowQuotientDistributive	base	support	G1.comp	-	7238107856,7238822093,6176968952	target
 CaseTyped.ArrowQuotientDistributive.undistArrow	Experiments.CaseTyped.ArrowQuotientDistributive	base	support	G1.comp	S0.*	7238107856,7238822093,6176968952	target
 CaseTyped.ArrowQuotientDistributive.undistStar	Experiments.CaseTyped.ArrowQuotientDistributive	base	support	G1.comp	S0.*	7238107856,7238822093,6176968952	target
@@ -5623,6 +5623,7 @@ CaseTyped.ArrowQuotientDistributive.branch_determinate	Experiments.CaseTyped.Arr
 CaseTyped.ArrowQuotientDistributive.branch_rcShaped_member	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.canonicalArrow_holds	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.caseArrow_undistArrow	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*	7238107856,7238822093,6176968952	proved
+CaseTyped.ArrowQuotientDistributive.comp_inl_ne_comp_inr	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.comp_undist_of_rel	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	support	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.determinate_undistArrow	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	support	S0.sequent	-	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.distRel_functional	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	support	S0.pres	-	7238107856,7238822093,6176968952	proved
@@ -5639,9 +5640,14 @@ CaseTyped.ArrowQuotientDistributive.distributionExecution_inverse	Experiments.Ca
 CaseTyped.ArrowQuotientDistributive.distributionExecution_rcShaped_member	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.distributive_holds	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.exists_distributionExecution	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7238107856,7238822093,6176968952	proved
+CaseTyped.ArrowQuotientDistributive.inl_ne_inr	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.inverseArrow_holds	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.inverseLaws_holds	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.isIso_dist	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
+CaseTyped.ArrowQuotientDistributive.noCone_injections	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
+CaseTyped.ArrowQuotientDistributive.noEqualiser_holds	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
+CaseTyped.ArrowQuotientDistributive.no_equaliser	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
+CaseTyped.ArrowQuotientDistributive.not_hasPullback_injections	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.rayRef_undistArrow	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	support	S0.sequent	-	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.rcShaped_undistArrow	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	support	S0.sequent	-	7238107856,7238822093,6176968952	proved
 CaseTyped.ArrowQuotientDistributive.rel_copair	Experiments.CaseTyped.ArrowQuotientDistributiveProofs	base	support	G1.comp	S0.*,S1.syntax	7238107856,7238822093,6176968952	proved

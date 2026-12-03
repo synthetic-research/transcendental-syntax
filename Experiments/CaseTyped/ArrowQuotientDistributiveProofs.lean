@@ -43,6 +43,14 @@ raw signature of terms fixed: the review of #555's item 6 (a) and (c) (617696895
   (`dist_undist`, `undist_dist`), the relation of a class being injective; so `dist` is an
   isomorphism in the owner's category (`isIso_dist`). Together the targets `inverseLaws_holds` and,
   with `HMGU`, `distributive_holds`.
+- *No equaliser of the injections `1 → 2`, in this inhabited owner.* The injections are distinct
+  classes (`inl_ne_inr`); for every class `e : E → 1`, `ι₁ ∘ e ≠ ι₂ ∘ e`, since `e` relates the
+  closed value `d E`, the review's point `1 → E`, to something (`comp_inl_ne_comp_inr`); so the
+  injections have no equaliser (`no_equaliser`, written out on the hom-types), no cone from any
+  object, the two legs of a cone being the arrow into `1` (`noCone_injections`), and no pullback
+  (`not_hasPullback_injections`). Together the target `noEqualiser_holds`. An obstruction in this
+  inhabited owner, which motivates a separately admitted family or an extension with an empty type;
+  nothing about every category with families.
 
 **Hypotheses.** Each theorem takes what its proof reads: closed values `hd`, for typing (Z2 asks
 inhabited sorts) and IC6; a sort oracle `O`, for D1-b (`arrowQuotientSeparation_at`); a code of the
@@ -96,7 +104,10 @@ and `undist_at` (G1.comp, given S0.*); `canonicalArrow_holds`, `distributive_hol
 `distributionExecution_rcShaped_member`, `distributionExecution_determinate`,
 `distributionExecution_caseArrow`, `dist_ofRep`, `rel_dist`, `distributionExecution_inverse`,
 `dist_undist`, `undist_dist` and `isIso_dist` (G1.comp, given S0.*, S1.syntax and S1.wire; the
-statements on classes take the existence of pairings on the classes, not `HMGU`). Support, proved:
+statements on classes take the existence of pairings on the classes, not `HMGU`); `inl_ne_inr`
+(G1.comp, given S0.* and S1.syntax); `noEqualiser_holds`, `comp_inl_ne_comp_inr`, `no_equaliser`,
+`noCone_injections` and `not_hasPullback_injections` (G1.comp, given S0.*, S1.syntax and S1.wire).
+Support, proved:
 `distRel_isValue`, `distRel_total`, `distRel_onto`, `distRel_functional`, `distRel_injective` and
 `distRel_iff_branches` (S0.pres); `undistArrow_apply`, `undistArrow_toNat`, `rayRef_undistArrow`,
 `arrowShape_undistArrow`, `rcShaped_undistArrow`, `arrowRel_undistArrow`, `undistArrow_member`,
@@ -899,6 +910,124 @@ theorem distributive_holds : distributive :=
     isIso_dist hj hk hkc hπ hpc hpk hex hA hc O K hd (arrowQuotientIdentity_at hd)
       (arrowQuotientClassLaws_at _ hex hA hc (arrowQuotientUnits_at O K hd)
         (arrowQuotientAssoc_at O K hd)) A B C
+
+/-! ## No equaliser of the injections `1 → 2`
+
+The review of #555's hand argument (item 6 (c)): `e : E → 1` is the terminal arrow, and a closed
+value of `E` gives a point `1 → E`, so `ι₁ ∘ e` and `ι₂ ∘ e` differ as `ι₁` and `ι₂` do. Read on the
+relations: `e` relates the closed value `d E` to `⋆` (IC6), so `ι₁ ∘ e` relates it to `inl ⋆` and
+`ι₂ ∘ e` only to an `inr`. An obstruction in this inhabited owner, and nothing about every
+category with families. -/
+
+section Obstruction
+
+variable {S : SortSignature} {d : CaseSort S.Base → Term signature}
+
+/-- **The injections `ι₁, ι₂ : 1 → 2` are distinct classes, over a signature with a sort oracle and
+a closed value of each sort** (generated; ledger G1.comp, given S0.* and S1.syntax; the review of
+#555, 6176968952, item 6 (c), "the two injections i0,i1:1→2 are distinct"): `≃_c` representatives
+have one relation (D1-b, `arrowQuotientSeparation_at`), and `ι₁` relates `⋆` to `inl ⋆`, which
+`ι₂` does not (#555's `arrowRel_injArrow`, `inlTerm_ne_inrTerm`). An inequality of classes. No
+`HMGU`: no composite enters. -/
+theorem inl_ne_inr (O : SortOracle S) (hd : ∀ s, IsValue S s (d s)) (hj : InjectionsAt S) :
+    ArrowQuotientUniversal.inl hj .one .one ≠ ArrowQuotientUniversal.inr hj .one .one := by
+  intro h
+  have hr := (arrowQuotientSeparation_at O .one (.sum .one .one) ⟨_, (hj .one .one).1⟩
+    ⟨_, (hj .one .one).2⟩).mp (ArrowQuotientHom.ofRep_eq_ofRep_iff.mp h)
+  obtain ⟨-, he⟩ := (ArrowQuotientUniversal.arrowRel_injArrow hd true .one .one _ _).mp
+    ((hr unitTerm (inlTerm unitTerm)).mp
+      ((ArrowQuotientUniversal.arrowRel_injArrow hd false .one .one _ _).mpr ⟨.unit, rfl⟩))
+  exact inlTerm_ne_inrTerm he
+
+/-- **No arrow into `1` equalises the injections: `ι₁ ∘ e ≠ ι₂ ∘ e` for every class `e : E → 1`,
+over a signature with a sort oracle and a closed value of each sort** (generated; ledger G1.comp,
+given S0.*, S1.syntax and S1.wire; the review of #555, 6176968952, item 6 (c), "hence i0∘e≠i1∘e
+since a closed value supplies a point 1→E"): at every proof of the statements that composition
+reads, `e` relates the closed value `d E` to some `y` (#555's `rel_total`, IC6), so `ι₁ ∘ e`
+relates `d E` to `inl y` (`ArrowQuotientHom.rel_comp`, Lemma A on the chosen execution), while
+every pair of `ι₂ ∘ e` has an `inr` on the right. The relation of a class being well defined
+(D1-b), the two classes differ. The closed value `d E` is the review's point `1 → E`. An inequality
+of classes, for every sort `E`. -/
+theorem comp_inl_ne_comp_inr (O : SortOracle S) (hd : ∀ s, IsValue S s (d s))
+    (hj : InjectionsAt S) (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) {E : CaseSort S.Base} (e : ArrowQuotientHom E .one) :
+    ArrowQuotientHom.comp hex hA hc e (ArrowQuotientUniversal.inl hj .one .one) ≠
+      ArrowQuotientHom.comp hex hA hc e (ArrowQuotientUniversal.inr hj .one .one) := by
+  intro h
+  have hs := arrowQuotientSeparation_at O
+  obtain ⟨f, rfl⟩ := ArrowQuotientHom.exists_rep e
+  obtain ⟨y, hy⟩ := ArrowQuotientUniversal.rel_total hd f.2.1.toRcShaped f.2.2 (d E) (hd E)
+  have h₁ : ArrowQuotientHom.rel hs (ArrowQuotientHom.comp hex hA hc (ArrowQuotientHom.ofRep f)
+      (ArrowQuotientUniversal.inl hj .one .one)) (d E) (inlTerm y) :=
+    (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mpr
+      ⟨y, hy, (ArrowQuotientUniversal.arrowRel_injArrow hd false .one .one y _).mpr
+        ⟨(ArrowQuotientUniversal.isValue_of_rel hy).2, rfl⟩⟩
+  rw [h] at h₁
+  obtain ⟨y', -, hy'⟩ := (ArrowQuotientHom.rel_comp hs hex hA hc _ _ _ _).mp h₁
+  obtain ⟨-, he⟩ := (ArrowQuotientUniversal.arrowRel_injArrow hd true .one .one y' _).mp hy'
+  exact inlTerm_ne_inrTerm he
+
+/-- **So the injections have no equaliser, written out on the hom-types** (generated; ledger
+G1.comp, given S0.*, S1.syntax and S1.wire; the review of #555, 6176968952, item 6 (c), "There is no
+equalizer"): no class `e : E → 1` has `ι₁ ∘ e = ι₂ ∘ e` (`comp_inl_ne_comp_inr`), let alone one
+through which every such class factors uniquely. `LocalisedStellar.CategoryData` has no equaliser,
+and none is added: the property is written out, with the owner's composition, `f` first. -/
+theorem no_equaliser (O : SortOracle S) (hd : ∀ s, IsValue S s (d s)) (hj : InjectionsAt S)
+    (hex : arrowQuotientExecutionsAt S) (hA : arrowQuotientLemmaAAt S)
+    (hc : arrowQuotientCongrAt S) :
+    ¬ ∃ (E : CaseSort S.Base) (e : ArrowQuotientHom E .one),
+      ArrowQuotientHom.comp hex hA hc e (ArrowQuotientUniversal.inl hj .one .one) =
+          ArrowQuotientHom.comp hex hA hc e (ArrowQuotientUniversal.inr hj .one .one) ∧
+        ∀ (Z : CaseSort S.Base) (z : ArrowQuotientHom Z .one),
+          ArrowQuotientHom.comp hex hA hc z (ArrowQuotientUniversal.inl hj .one .one) =
+              ArrowQuotientHom.comp hex hA hc z (ArrowQuotientUniversal.inr hj .one .one) →
+            ∃ m : ArrowQuotientHom Z E, ArrowQuotientHom.comp hex hA hc m e = z ∧
+              ∀ m' : ArrowQuotientHom Z E, ArrowQuotientHom.comp hex hA hc m' e = z → m' = m :=
+  fun ⟨_, e, he, _⟩ => comp_inl_ne_comp_inr O hd hj hex hA hc e he
+
+/-- **No cone over `1 →ι₁ 2 ←ι₂ 1` in the owner's category, from any object** (generated; ledger
+G1.comp, given S0.*, S1.syntax and S1.wire): at every proof of the category's hypotheses, the two
+legs of a cone from `D` are classes `D → 1`, both the arrow `D → 1` (#555's `eq_toUnit`), so the
+square would make `ι₁ ∘ e = ι₂ ∘ e` (`comp_inl_ne_comp_inr`). `LocalisedStellar.CategoryData`'s
+`NoCone`, relative to every object. -/
+theorem noCone_injections (O : SortOracle S) (hd : ∀ s, IsValue S s (d s)) (hj : InjectionsAt S)
+    (hι : arrowQuotientIdentityAt S) (hex : arrowQuotientExecutionsAt S)
+    (hA : arrowQuotientLemmaAAt S) (hc : arrowQuotientCongrAt S)
+    (hl : arrowQuotientClassLawsAt hι hex hA hc) :
+    (arrowQuotientCategoryOf hι hex hA hc hl).NoCone (fun _ => True)
+      (ArrowQuotientUniversal.inl hj .one .one) (ArrowQuotientUniversal.inr hj .one .one) := by
+  intro D _ c
+  have hT : ArrowQuotientUniversal.ToUnitAt S := ArrowQuotientUniversal.caseArrow_toUnitArrow hd
+  have hcomm : ArrowQuotientHom.comp hex hA hc c.fst (ArrowQuotientUniversal.inl hj .one .one) =
+      ArrowQuotientHom.comp hex hA hc c.snd (ArrowQuotientUniversal.inr hj .one .one) := c.comm
+  rw [ArrowQuotientUniversal.eq_toUnit O hd hT c.snd,
+    ← ArrowQuotientUniversal.eq_toUnit O hd hT c.fst] at hcomm
+  exact comp_inl_ne_comp_inr O hd hj hex hA hc c.fst hcomm
+
+/-- **So the injections have no pullback in the owner's category** (generated; ledger G1.comp, given
+S0.*, S1.syntax and S1.wire; the review of #555, 6176968952, item 6 (c), "nor pullback of the two
+injections"): a pullback has a cone (`noCone_injections`). `LocalisedStellar.CategoryData`'s
+`HasPullback`, relative to every object. An obstruction in this inhabited owner only. -/
+theorem not_hasPullback_injections (O : SortOracle S) (hd : ∀ s, IsValue S s (d s))
+    (hj : InjectionsAt S) (hι : arrowQuotientIdentityAt S) (hex : arrowQuotientExecutionsAt S)
+    (hA : arrowQuotientLemmaAAt S) (hc : arrowQuotientCongrAt S)
+    (hl : arrowQuotientClassLawsAt hι hex hA hc) :
+    ¬ (arrowQuotientCategoryOf hι hex hA hc hl).HasPullback (fun _ => True)
+      (ArrowQuotientUniversal.inl hj .one .one) (ArrowQuotientUniversal.inr hj .one .one) :=
+  fun ⟨P, _, c, _⟩ => noCone_injections O hd hj hι hex hA hc hl P trivial c
+
+end Obstruction
+
+/-- **`noEqualiser`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire): the
+injections are distinct (`inl_ne_inr`); no arrow into `1` equalises them (`comp_inl_ne_comp_inr`);
+so no equaliser (`no_equaliser`), no cone (`noCone_injections`) and no pullback
+(`not_hasPullback_injections`). -/
+theorem noEqualiser_holds : noEqualiser :=
+  fun _ O _ hd hj => ⟨inl_ne_inr O hd hj,
+    fun hex hA hc _ e => comp_inl_ne_comp_inr O hd hj hex hA hc e,
+    fun hex hA hc => no_equaliser O hd hj hex hA hc,
+    fun hι hex hA hc hl => ⟨noCone_injections O hd hj hι hex hA hc hl,
+      not_hasPullback_injections O hd hj hι hex hA hc hl⟩⟩
 
 end ArrowQuotientDistributive
 
