@@ -1,16 +1,20 @@
 import Experiments.CaseTyped.SelectorProofs
+import Experiments.CaseTyped.CentralRestrictionProofs
 import Experiments.CaseTyped.CentralLawCalibration
 
 /-!
-# R_c⁺: selectors with variable endpoints, calibrated (H8-15c)
+# R_c⁺: selectors with variable endpoints, and restriction along a map of bases, calibrated (H8-15c)
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the four fixtures that the specification
 `CaseTyped.Selectors` states, each by its `_holds` theorem: (S6) H8-15b's lookup
 `q = b_u(h : a → d)` at #540's `CentralLaws.fixtureOne` (#58 record 7342327667, l. 36), with its
-counts of cylinders and of admitted values, and the regressions on three fields. No module
-imports it, and no Gate 0 definition, base target, existing statement or checker changes.
+counts of cylinders and of admitted values, and the regressions on three fields. It also proves
+the two fixtures that `CaseTyped.CentralRestriction` states: (R5) fixture 1 restricted to its
+unit 1-cell, and (R3) fixture 2 restricted to its identity 2-cell, where the converse of
+restriction fails. No module imports it, and no Gate 0 definition, base target, existing
+statement or checker changes.
 
 **The numbers, and their standing.** Every number below is now [Lean]: a theorem of this module
 proves it. [computed] is the blind reproduction's `reproduce.out` (ll. 18–20), on its form of
@@ -26,6 +30,14 @@ fixture 1 with ten coordinates; it was not run here. H8-15d's own numbers stay w
 - *The candidates* (`fixtureEndpointsCandidates_holds`): 1,944 = 81 × 8 × 3, as [computed]
   ("candidates (admitted records × selectors × q): 1,944"). Here they are the admitted values of
   fixture 1's 196 constraints alone on the shape with 18 fields.
+- *The restriction to the unit 1-cell* (`CentralRestriction.fixtureUnitCell_holds`): `Δ` has 6
+  coordinates, the brief's hand count, where the reproduction's form has 4 [computed]; 9 values
+  are admitted, as [computed] ("valid Δ-records 9"); and each record of `Δ` that satisfies the
+  laws has exactly the 3 × 3 = 9 lifts among the records of `Γ` that do, as [computed] ("lifts
+  per hit record [9]").
+- *Not the converse* (`CentralRestriction.fixtureNotConverse_holds`): a fixture of this branch,
+  with no reference; `Δ` has 4 coordinates. By hand, not stated: 9 records satisfy its laws, 3
+  of them restrictions.
 
 **What it proves.**
 - *The lookup at fixture 1* (`fixtureEndpoints_holds`): the shape, the lookup as a list of rows,
@@ -43,6 +55,20 @@ fixture 1 with ten coordinates; it was not run here. H8-15d's own numbers stay w
   system by a parametrisation (`admitted_values_of_parametrisation`), at the records of the four
   free coordinates of fixture 1 and of the four new fields (`candidateRecord`).
 - *The regressions* (`fixtureRegressions_holds`): each clause is computed by the kernel.
+- *Fixture 1 restricted to its unit 1-cell* (`CentralRestriction.fixtureUnitCell_holds`): the
+  tables, the coordinates, the equations of the inclusion, family by family
+  (`CentralRestriction.fixtureOneUnit_respects`), and the places that the reindexing reads are
+  computed by the kernel. `Δ`'s laws are solved as #540's fixtures are, by certificates in both
+  directions (`CentralRestriction.fixtureOneUnit_laws_iff`,
+  `CentralRestriction.fixtureOneUnit_records_iff`), which gives the 9 admitted values
+  (`CentralRestriction.fixtureOneUnit_admitted_values`, by #540's `Tables.admitted_values`). A
+  lift of a record of `Δ` is #540's record of fixture 1's solved form at the record's two free
+  coordinates and any two values of `b_s(ab)` and `t_(s,s)(a)`; and a lift is determined by its
+  restriction and those two values, by #540's `fixtureOne_record_cover`.
+- *Not the converse* (`CentralRestriction.fixtureNotConverse_holds`): the record `(1, 1, 1, 0)`
+  satisfies the laws of fixture 2 restricted to its identity 2-cell, its 45 forms being zero at
+  it by the kernel; a record of fixture 2 that satisfies the laws has `c(1, 1) = c(2, 2)`, by
+  #540's `fixtureTwo_records_iff`, and the restriction reads those two coordinates.
 
 **Source contract.** As in `CaseTyped.Selectors`: H8-15 (#58 record 7342327667), §c, l. 29, and
 §d, l. 36, for the fixture's description; the correction (7343109274): "none of the following is
@@ -56,7 +82,10 @@ evidence"; the blind reproduction (7343331874; `evidence/h8-15` on `research/h8-
 - That fixture 1 is a strict 2-groupoid with a strict action: its tables are #540's, supplied and
   not validated. What is checked here is that no row of this lookup reads an absent or ill-typed
   unknown, for these tables.
-- Anything beyond the four fixtures; a comparison with the reproduction's form with ten
+- That either restricted table is a strict 2-groupoid with a strict action, or the inclusion a
+  strict 2-functor: what is checked is the equations of `CaseTyped.CentralRestriction`, at these
+  tables.
+- Anything beyond the six fixtures; a comparison with the reproduction's form with ten
   coordinates, whose 24 cylinders are distinct cylinders and whose candidates are enumerated.
 - Minimality or deduplication: the 24 are forbidden assignments.
 - That a stellar variable indexes a field, or anything about dependent or higher types.
@@ -71,17 +100,23 @@ evidence"; the blind reproduction (7343331874; `evidence/h8-15` on `research/h8-
   `CentralLaws.Tables.admitted_values` without the tables, which the review of #540 (item 7)
   asks to move to the checked layer. It is a candidate to merge with that move.
 - *This module imports #540's calibration*, for the 81 records of fixture 1's solved form.
+- *The restriction's fixtures are proved here*, the brief naming one calibration module; they
+  need #540's calibration as the selectors' do. A calibration of their own is a move to
+  consider.
+- *The equations of a map of tables are decided family by family*: the seven at once are beyond
+  the instance search's size.
 
 **Choice.** No declaration of this module uses `Classical.choice`: the fixtures state admission
 and counts, and the classes of members are (S4)'s, in `CaseTyped.SelectorProofs`.
 
-**Ledger** (plan §4). Scope: base. Calibration: the four fixtures' proofs (G1.rel, given S0.* and
+**Ledger** (plan §4). Scope: base. Calibration: the six fixtures' proofs (G1.rel, given S0.* and
 L.encoding), each with its statement's row, which is now proved; their lemmas (G1.rel,
 L.encoding; proved); and their data (L.encoding). Supplied here: nothing. Generated here:
 nothing.
 
-**Imports.** `CaseTyped.SelectorProofs`, for (S3) and (S5); `CaseTyped.CentralLawCalibration`,
-for fixture 1's solved form and its 81 records. No module imports this one.
+**Imports.** `CaseTyped.SelectorProofs`, for (S3) and (S5); `CaseTyped.CentralRestrictionProofs`,
+for the reindexing's lemmas; `CaseTyped.CentralLawCalibration`, for the two fixtures' solved
+forms and fixture 1's 81 records. No module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -506,5 +541,245 @@ theorem fixtureEndpointsCandidates_holds : fixtureEndpointsCandidates := by
   decide
 
 end Selectors
+
+namespace CentralRestriction
+
+open CentralLaws
+
+/-! ## 5. Fixture 1 restricted to its unit 1-cell (R5) -/
+
+/-- **The inclusion of fixture 1's unit 1-cell satisfies the equations** (calibration; ledger
+L.encoding; H8-15c, l. 31): each family's equations, computed by the kernel. -/
+theorem fixtureOneUnit_respects : TableMap.identity.Respects fixtureOneUnit fixtureOne := by
+  refine ⟨by decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold TableMap.RespectsCocycle TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsFunctor TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsNaturality TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsVertical TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsCompositor TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsAssociativity TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsHorizontal TableMap.RespectsFamily
+    decide +kernel
+
+/-- **The restricted fixture has six coordinates** (calibration; ledger L.encoding). -/
+theorem fixtureOneUnit_length : fixtureOneUnit.coordinates.length = 6 := by
+  decide +kernel
+
+/-- **Where the inclusion reads the six coordinates** (calibration; ledger L.encoding): at the
+coordinates 0, 1, 6, 7, 8 and 9 of fixture 1. Computed by the kernel. -/
+theorem fixtureOneUnit_reindex : ∀ j : Nat, j < 6 →
+    TableMap.identity.reindex fixtureOneUnit fixtureOne j =
+      .coord ([0, 1, 6, 7, 8, 9].getD j 0) := by
+  decide +kernel
+
+/-- **The free coordinates of the restricted fixture** (calibration; ledger L.encoding):
+`c(ab, ba)` and `z_1(a)`. -/
+def unitFree : List Nat := [0, 2]
+
+/-- **The solved form of the restricted fixture** (calibration; ledger L.encoding):
+`c(ba, ab) = c(ab, ba)`, `z_1(b) = z_1(a)` and `z_2(a) = z_2(b) = 2 z_1(a)`, in `Z/3`. -/
+def unitSolution : List (Nat × Form) :=
+  [(1, .coord 0), (3, .coord 2), (4, ⟨[(2, 2)], 0⟩), (5, ⟨[(2, 2)], 0⟩)]
+
+/-- **The certificates of the restricted fixture** (calibration; ledger L.encoding): each solved
+form as a combination of at most two of the 78 generated forms, by their places: a cocycle
+instance, the naturality instance at `(1, ab)`, the vertical instance at `(1, 1, a)`, and for the
+last the naturality instance at `(2, ab)` with that vertical instance. They were found by a
+search, and are checked by `fixtureOneUnit_solved_of_forms`. -/
+def unitCertificates : List (List (Int × Nat)) :=
+  [[(1, 5)], [(2, 29)], [(1, 44)], [(2, 33), (1, 44)]]
+
+/-- **At the restricted fixture, the solved forms are combinations of the generated forms**
+(calibration; ledger L.encoding), computed by the kernel. -/
+theorem fixtureOneUnit_solved_of_forms :
+    Form.spanCheck 3 fixtureOneUnit.forms (solvedForms unitSolution) unitCertificates = true := by
+  decide +kernel
+
+/-- **At the restricted fixture, every generated form is a combination of the solved forms**
+(calibration; ledger L.encoding), computed by the kernel. -/
+theorem fixtureOneUnit_forms_of_solved :
+    Form.spanCheck 3 (solvedForms unitSolution) fixtureOneUnit.forms
+      (fixtureOneUnit.forms.map (Form.reduction (unitSolution.map fun p => p.1))) = true := by
+  decide +kernel
+
+/-- **At the restricted fixture, the seven laws are the solved form** (calibration; ledger
+G1.rel, given S0.* and L.encoding), at every assignment, in `Z/3`: as #540's
+`fixtureOne_laws_iff`. -/
+theorem fixtureOneUnit_laws_iff (a : Nat → Nat) :
+    fixtureOneUnit.Laws a ↔ ∀ p ∈ unitSolution, EqMod 3 (a p.1) (p.2.eval a) :=
+  (fixtureOneUnit.forms_zeroAt_iff a).symm.trans
+    (Iff.trans ⟨Form.zeroAt_of_spanCheck fixtureOneUnit_solved_of_forms,
+        Form.zeroAt_of_spanCheck fixtureOneUnit_forms_of_solved⟩
+      (solvedForms_zeroAt_iff 3 unitSolution a))
+
+/-- **At the restricted fixture, the seven laws of a record are four equations between numbers
+below 3** (calibration; ledger G1.rel, given S0.* and L.encoding). -/
+theorem fixtureOneUnit_records_iff {a : Nat → Nat} (ha : fixtureOneUnit.IsRecord a) :
+    fixtureOneUnit.Laws a ↔
+      a 1 = a 0 ∧ a 3 = a 2 ∧ a 4 = (2 * a 2) % 3 ∧ a 5 = (2 * a 2) % 3 := by
+  have r : ∀ i, i < 6 → a i < 3 := fun i hi => ha i (by rw [fixtureOneUnit_length]; exact hi)
+  have c1 := eqMod_three_coord _ (r 1 (by decide)) _ (r 0 (by decide))
+  have c3 := eqMod_three_coord _ (r 3 (by decide)) _ (r 2 (by decide))
+  have c4 := eqMod_three_double _ (r 4 (by decide)) _ (r 2 (by decide))
+  have c5 := eqMod_three_double _ (r 5 (by decide)) _ (r 2 (by decide))
+  rw [fixtureOneUnit_laws_iff]
+  show (∀ p ∈ [((1 : Nat), Form.coord 0), (3, Form.coord 2), (4, ⟨[(2, 2)], 0⟩),
+    (5, ⟨[(2, 2)], 0⟩)], EqMod 3 (a p.1) (p.2.eval a)) ↔ _
+  rw [List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_cons]
+  exact ⟨fun ⟨h1, h3, h4, h5, _⟩ => ⟨c1.mp h1, c3.mp h3, c4.mp h4, c5.mp h5⟩,
+    fun ⟨h1, h3, h4, h5⟩ => ⟨c1.mpr h1, c3.mpr h3, c4.mpr h4, c5.mpr h5,
+      fun _ h => absurd h List.not_mem_nil⟩⟩
+
+/-- **The record of a choice of the two free coordinates at the restricted fixture**
+(calibration; ledger L.encoding): the six coordinates that the solved form gives. -/
+def unitRecord (u : List Nat) : Nat → Nat := fun i =>
+  [u.getD 0 0, u.getD 0 0, u.getD 1 0, u.getD 1 0, (2 * u.getD 1 0) % 3,
+    (2 * u.getD 1 0) % 3].getD i 0
+
+/-- **The nine records of the restricted fixture's solved form** (calibration; ledger
+L.encoding): by the nine cases, computed by the kernel. -/
+theorem unitRecord_spec : ∀ u ∈ tuplesBelow [3, 3],
+    unitFree.map (unitRecord u) = u ∧ (∀ i, i < 6 → unitRecord u i < 3) ∧
+      unitRecord u 1 = unitRecord u 0 ∧ unitRecord u 3 = unitRecord u 2 ∧
+      unitRecord u 4 = (2 * unitRecord u 2) % 3 ∧ unitRecord u 5 = (2 * unitRecord u 2) % 3 := by
+  decide +kernel
+
+/-- **The restricted fixture admits exactly 9 values** (calibration; ledger G1.rel, given S0.*
+and L.encoding; `reproduce.out`, l. 23, "valid Δ-records 9"): by #540's
+`Tables.admitted_values` at the solved form. *Admission* only: no pole, and no axiom of
+choice. -/
+theorem fixtureOneUnit_admitted_values :
+    ∃ L : List (Term signature), L.Nodup ∧ L.length = 9 ∧
+      ∀ v, GuardAdmitted fixtureOneUnit.shape.sort
+        (fixtureOneUnit.shape.guards fixtureOneUnit.constraints) v ↔ v ∈ L :=
+  have h := fixtureOneUnit.admitted_values unitFree unitRecord
+    (by rw [fixtureOneUnit_length]; decide)
+    (fun u hu => by
+      obtain ⟨h₁, h₂, h₃⟩ := unitRecord_spec u hu
+      have hr : fixtureOneUnit.IsRecord (unitRecord u) := fun i hi =>
+        h₂ i (by rw [← fixtureOneUnit_length]; exact hi)
+      exact ⟨h₁, hr, (fixtureOneUnit_records_iff hr).mpr h₃⟩)
+    (fun a ha hl i hi => by
+      obtain ⟨h1, h3, h4, h5⟩ := (fixtureOneUnit_records_iff ha).mp hl
+      rw [fixtureOneUnit_length] at hi
+      match i, hi with
+      | 0, _ => rfl
+      | 1, _ => exact h1
+      | 2, _ => rfl
+      | 3, _ => exact h3
+      | 4, _ => exact h4
+      | 5, _ => exact h5
+      | i + 6, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 6 i)))
+  ⟨_, h.1, (List.length_map _).trans (by decide +kernel), h.2⟩
+
+/-- **(R5) Fixture 1 restricted to its unit 1-cell, proved** (calibration; ledger G1.rel, given
+S0.* and L.encoding; H8-15d, l. 36; `reproduce.out`, ll. 22–23): `fixtureUnitCell`. The tables,
+the coordinates, the equations (`fixtureOneUnit_respects`) and the places read are computed by
+the kernel; `Δ`'s laws are solved (`fixtureOneUnit_records_iff`), and 9 values are admitted
+(`fixtureOneUnit_admitted_values`). A lift of a record `b` of `Δ` at the values `x` and `y` is
+#540's record of fixture 1's solved form at `(b 0, x, y, b 2)`, which the reindexing reads to
+`b` at the six coordinates; and a record of `Γ` that satisfies the laws is #540's record at its
+own four free coordinates (`fixtureOne_record_cover`), two of which the restriction reads. So
+the 6 coordinates, the 9 admitted values and the 3 × 3 = 9 lifts of each are [Lean], the two 9
+agreeing with the reproduction's [computed] numbers. No axiom of choice. -/
+theorem fixtureUnitCell_holds : fixtureUnitCell := by
+  have hread : ∀ (a : Nat → Nat) (j : Nat), j < 6 →
+      readThrough (TableMap.identity.reindex fixtureOneUnit fixtureOne) a j =
+        a ([0, 1, 6, 7, 8, 9].getD j 0) := fun a j hj =>
+    readThrough_coord a (fixtureOneUnit_reindex j hj)
+  have hlen := fixtureOneCounts_holds.2.1
+  unfold fixtureUnitCell
+  refine ⟨by decide, by decide +kernel, fixtureOneUnit_respects, by decide +kernel,
+    fun b hb => fixtureOneUnit_records_iff hb, fixtureOneUnit_admitted_values,
+    fun b hb hl x y hx hy => ?_, fun a a' ha hl ha' hl' hres h2 h4 i hi => ?_, by decide⟩
+  · obtain ⟨h1, h3, h4, h5⟩ := (fixtureOneUnit_records_iff hb).mp hl
+    have r : ∀ i, i < 6 → b i < 3 := fun i hi => hb i (by rw [fixtureOneUnit_length]; exact hi)
+    have hmem : [b 0, x, y, b 2] ∈ tuplesBelow [3, 3, 3, 3] :=
+      mem_tuplesBelow_cons.mpr ⟨_, _, r 0 (by decide), mem_tuplesBelow_cons.mpr ⟨_, _, hx,
+        mem_tuplesBelow_cons.mpr ⟨_, _, hy, mem_tuplesBelow_cons.mpr ⟨_, _, r 2 (by decide),
+          List.mem_singleton.mpr rfl, rfl⟩, rfl⟩, rfl⟩, rfl⟩
+    obtain ⟨-, hrec, hlaws⟩ := fixtureOne_record_laws [b 0, x, y, b 2] hmem
+    refine ⟨fixtureOneRecord [b 0, x, y, b 2], hrec, hlaws, rfl, rfl, fun j hj => ?_⟩
+    rw [hread _ j hj]
+    match j, hj with
+    | 0, _ => rfl
+    | 1, _ => exact h1.symm
+    | 2, _ => rfl
+    | 3, _ => exact h3.symm
+    | 4, _ => exact h4.symm
+    | 5, _ => exact h5.symm
+    | j + 6, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 6 j))
+  · have h0 : a 0 = a' 0 := by
+      have h := hres 0 (by decide)
+      rw [hread a 0 (by decide), hread a' 0 (by decide)] at h
+      exact h
+    have h6 : a 6 = a' 6 := by
+      have h := hres 2 (by decide)
+      rw [hread a 2 (by decide), hread a' 2 (by decide)] at h
+      exact h
+    have hfree : fixtureOneFree.map a = fixtureOneFree.map a' := by
+      show [a 0, a 2, a 4, a 6] = [a' 0, a' 2, a' 4, a' 6]
+      rw [h0, h2, h4, h6]
+    rw [fixtureOne_record_cover a ha hl i (by rw [hlen]; exact hi),
+      fixtureOne_record_cover a' ha' hl' i (by rw [hlen]; exact hi), hfree]
+
+/-! ## 6. Not the converse: fixture 2 restricted to its identity 2-cell (R3) -/
+
+/-- **The inclusion of fixture 2's identity 2-cell satisfies the equations** (calibration;
+ledger L.encoding; H8-15c, l. 31): each family's equations, computed by the kernel. -/
+theorem fixtureTwoTrivial_respects : TableMap.identity.Respects fixtureTwoTrivial fixtureTwo := by
+  refine ⟨by decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold TableMap.RespectsCocycle TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsFunctor TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsNaturality TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsVertical TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsCompositor TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsAssociativity TableMap.RespectsFamily
+    decide +kernel
+  · unfold TableMap.RespectsHorizontal TableMap.RespectsFamily
+    decide +kernel
+
+/-- **(R3) Not the converse, proved** (calibration; ledger G1.rel, given S0.* and L.encoding;
+H8-15c, l. 31: "Source validity implies restricted validity, NOT converse in general"):
+`fixtureNotConverse`. The tables, the coordinates, the equations
+(`fixtureTwoTrivial_respects`) and the places read are computed by the kernel. The record
+`(1, 1, 1, 0)` satisfies `Δ`'s laws: its 45 generated forms are zero at it, by the kernel, which
+is the laws by #540's `Tables.forms_zeroAt_iff`. A record of fixture 2 that satisfies the laws
+has `c(1, 1) = c(2, 2)`, both being `z_1 + z_2` (#540's `fixtureTwo_records_iff`), and the
+restriction reads these two coordinates at the places 0 and 3, where the record has `1` and
+`0`. So the converse of (R1) fails at this fixture [Lean]. No axiom of choice. -/
+theorem fixtureNotConverse_holds : fixtureNotConverse := by
+  unfold fixtureNotConverse
+  refine ⟨by decide, by decide +kernel, fixtureTwoTrivial_respects, by decide +kernel, ?_, ?_,
+    fun a ha hl H => ?_⟩
+  · unfold Tables.IsRecord
+    decide +kernel
+  · refine (fixtureTwoTrivial.forms_zeroAt_iff _).mp ?_
+    have h : ∀ f ∈ fixtureTwoTrivial.forms,
+        EqMod 3 (f.eval (fun i => [1, 1, 1, 0].getD i 0)) 0 := by
+      decide +kernel
+    exact h
+  · obtain ⟨h0, -, -, h3⟩ := (fixtureTwo_records_iff ha).mp hl
+    have e0 := H 0 (by decide)
+    have e3 := H 3 (by decide)
+    rw [readThrough_coord a (show TableMap.identity.reindex fixtureTwoTrivial fixtureTwo 0 =
+      .coord 0 by decide +kernel)] at e0
+    rw [readThrough_coord a (show TableMap.identity.reindex fixtureTwoTrivial fixtureTwo 3 =
+      .coord 3 by decide +kernel)] at e3
+    have h : (1 : Nat) = 0 := e0.symm.trans (h0.trans (h3.symm.trans e3))
+    exact absurd h (by decide)
+
+end CentralRestriction
 
 end TranscendentalSyntax.MLL.CaseTyped

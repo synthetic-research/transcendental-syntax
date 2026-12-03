@@ -11,8 +11,8 @@ a record of `Γ` back to a record of `Δ` by reindexing its coordinates, and a r
 satisfies `Γ`'s seven central laws (#540, `CaseTyped.CentralLaws`) is pulled back to one that
 satisfies `Δ`'s; not conversely. It is specified as the central laws were: every result and every
 fixture is a `def … : Prop`, stated here before any proof. The three statements are since
-**proved**, each by its `_holds` theorem, in `CaseTyped.CentralRestrictionProofs`; the fixtures
-are to be proved in `CaseTyped.SelectorCalibration`.
+**proved**, each by its `_holds` theorem, in `CaseTyped.CentralRestrictionProofs`; the two
+fixtures are proved in `CaseTyped.SelectorCalibration`.
 Nothing is proved in this module, and no existing module or statement changes.
 
 **Three things are kept apart.**
@@ -82,7 +82,7 @@ see the choices.
   reindexing of a composite is #530's `composeSources` of the two, when the second map keeps the
   literal zeros among the first map's images of coordinates.
 
-**The fixtures,** each a `Prop`, to be proved in `CaseTyped.SelectorCalibration`:
+**The fixtures,** each a `Prop`, proved in `CaseTyped.SelectorCalibration`:
 - (R5) `CentralRestriction.fixtureUnitCell`: #540's `CentralLaws.fixtureOne` restricted to its
   unit 1-cell with its three 2-cells.
 - (R3) `CentralRestriction.fixtureNotConverse`: #540's `CentralLaws.fixtureTwo` restricted to its
@@ -91,14 +91,16 @@ see the choices.
 
 **The numbers, and their standing.** [computed] is the blind reproduction's `reproduce.out`
 (ll. 22–23), on its form of fixture 1 with ten coordinates, where `Δ` has 4 coordinates; [hand]
-is a hand count; a number becomes [Lean] when its fixture's `_holds` theorem is proved. H8-15d's
-own numbers are evidence of nothing: its author withdrew them (7343109274).
-- (R5), at #540's form with fourteen coordinates: `Δ` has 6 coordinates [hand, the brief's; to be
-  Lean]; 9 records satisfy `Δ`'s laws [as computed: "valid Δ-records 9"; to be Lean]; each is the
-  restriction of 9 of the 81 records that satisfy `Γ`'s [as computed: "lifts per hit record
-  [9]"; to be Lean].
-- (R3): `Δ` has 4 coordinates, and 9 records satisfy its laws, of which 3 are restrictions [hand,
-  this module's; only the one record of the fixture is stated].
+is a hand count; a number is [Lean] once its fixture's `_holds` theorem is proved, and those of
+the two fixtures now are. H8-15d's own numbers are evidence of nothing: its author withdrew them
+(7343109274).
+- (R5), at #540's form with fourteen coordinates: `Δ` has 6 coordinates [Lean; first by hand,
+  the brief's]; 9 records satisfy `Δ`'s laws [Lean, as computed: "valid Δ-records 9"]; each is
+  the restriction of 9 of the 81 records that satisfy `Γ`'s [Lean, as computed: "lifts per hit
+  record [9]"].
+- (R3): `Δ` has 4 coordinates [Lean], and one record that satisfies its laws is no restriction
+  [Lean]. That 9 records satisfy its laws, of which 3 are restrictions, is by hand, this
+  module's, and not stated.
 
 **Source contract.** The #58 records, by comment id, with the lines of the comment body.
 - H8-15 (7342327667), §c, l. 31: "Strict σ:Δ→Γ pulls back c,b,z,t by coordinate reindexing (Aσ
@@ -201,7 +203,7 @@ and action on unknowns, the reindexing, the unknowns that each family reads, and
 `CaseTyped.CentralRestrictionProofs` (lean proved), none a target row: the three statements
 (G1.rel, given S0.* and L.encoding). Calibration: the two fixtures' tables
 (L.encoding; lean target, as #530's fixture data) and the two fixtures (G1.rel, given S0.* and
-L.encoding), to be proved in `CaseTyped.SelectorCalibration`.
+L.encoding; lean proved), proved in `CaseTyped.SelectorCalibration`.
 
 **Imports.** `CaseTyped.CentralLaws`, for the tables, the laws and the two fixtures; through it
 `CaseTyped.ConstraintCompilerChecked` and `CaseTyped.ConstraintCompiler`, for maps of records.
@@ -543,10 +545,11 @@ def centralRestriction_identity_comp : Prop :=
 
 /-! ## The fixtures (calibration)
 
-The tables are data; each fixture is a `Prop`, stated here and to be proved in
-`CaseTyped.SelectorCalibration`. Every number is labelled: [computed] where it is the blind
-reproduction's (`reproduce.out`), [hand] otherwise, and [Lean] once its fixture's `_holds` theorem
-is proved. None is H8-15d's own: the correction (7343109274) withdrew those. -/
+The tables are data; each fixture is a `Prop`, stated here and proved in
+`CaseTyped.SelectorCalibration`. Every number is labelled: [Lean] now that its fixture's `_holds`
+theorem is proved, with [computed] where it is also the blind reproduction's (`reproduce.out`),
+and [hand] where it is not stated. None is H8-15d's own: the correction (7343109274) withdrew
+those. -/
 
 namespace CentralRestriction
 
@@ -583,24 +586,24 @@ def fixtureOneUnit : Tables where
   components := [[0, 3], [0, 3], [0, 3]]
 
 /-- **(R5) Fixture 1 restricted to its unit 1-cell** (calibration; ledger G1.rel, given S0.* and
-L.encoding; to be proved in `CaseTyped.SelectorCalibration`:
+L.encoding; proved in `CaseTyped.SelectorCalibration`:
 `CentralRestriction.fixtureUnitCell_holds`; H8-15d, l. 36; `reproduce.out`, ll. 22–23): with `Δ`
 the restricted tables, `Γ` fixture 1 and the identity map of tables, the inclusion,
 - *the tables are fixture 1's, cut*: equalities of lists;
 - `Δ` has 6 coordinates, `c(ab, ba)`, `c(ba, ab)`, and `z_θ(a)`, `z_θ(b)` for the two 2-cells
-  that are no identity [hand, the brief's; to be Lean]; the reproduction's form has 4, one `z`
-  being derived there;
+  that are no identity [Lean; first by hand, the brief's]; the reproduction's form has 4, one
+  `z` being derived there;
 - the inclusion satisfies the equations, and reads the six coordinates at the coordinates 0, 1,
   6, 7, 8 and 9 of `Γ`: none is a literal zero;
 - *`Δ`'s laws, solved*: of a record of `Δ`, the seven laws hold iff `c(ba, ab) = c(ab, ba)`,
   `z_1(b) = z_1(a)` and `z_2(a) = z_2(b) = 2 z_1(a)`, equations between numbers below 3; so the
-  compiled family of `Δ` admits exactly 9 values [as computed: "valid Δ-records 9"; to be Lean];
+  compiled family of `Δ` admits exactly 9 values [Lean, as computed: "valid Δ-records 9"];
 - *every record of `Δ` that satisfies the laws is a restriction, of 9 of the 81*: for each choice
   of two numbers below 3 there is a record of `Γ` that satisfies `Γ`'s laws, has those values at
   the coordinates `b_s(ab)` and `t_(s,s)(a)`, and is read to the record of `Δ`; and two records
   of `Γ` that satisfy the laws, are read to one record of `Δ` and agree at those two coordinates
-  agree at all fourteen. So the lifts of a record are the 3 × 3 choices [as computed: "lifts per
-  hit record [9]"; to be Lean].
+  agree at all fourteen. So the lifts of a record are the 3 × 3 choices [Lean, as computed:
+  "lifts per hit record [9]"].
 
 A bijection in the last clause; *admission* in the count of 9; no pole. At this fixture the
 converse of (R1) holds, so none is stated; `fixtureNotConverse` is where it fails. -/
@@ -671,7 +674,7 @@ def fixtureTwoTrivial : Tables where
   arrowImages := [[0, 1, 2]]
   components := [[0]]
 
-/-- **(R3) Not the converse** (calibration; ledger G1.rel, given S0.* and L.encoding; to be
+/-- **(R3) Not the converse** (calibration; ledger G1.rel, given S0.* and L.encoding;
 proved in `CaseTyped.SelectorCalibration`: `CentralRestriction.fixtureNotConverse_holds`; #58
 record 7342327667, H8-15c, l. 31: "Source validity implies restricted validity, NOT converse in
 general"): with `Δ` fixture 2 restricted to its identity 2-cell, `Γ` fixture 2 and the identity
@@ -685,8 +688,8 @@ map of tables, the inclusion,
 - *and it is the restriction of no record of `Γ` that satisfies `Γ`'s seven laws*: `Γ`'s laws
   give `c(1, 1) = c(2, 2)` (#540's `fixtureTwoSolved`), and here they are `1` and `0`.
 
-So the converse of (R1) fails at this fixture [Lean, once proved; a fixture of this module's
-author, with no reference]. By hand, not stated: 9 records satisfy `Δ`'s laws, and 3 of them are
+So the converse of (R1) fails at this fixture [Lean; a fixture of this module's author, with
+no reference]. By hand, not stated: 9 records satisfy `Δ`'s laws, and 3 of them are
 restrictions. -/
 def fixtureNotConverse : Prop :=
   (fixtureTwoTrivial.sources2 = fixtureTwo.sources2.take 1 ∧
