@@ -401,4 +401,33 @@ theorem calNoProductAtom_greatest :
       fun a b c d B C G F₀ F₀' P P' _ _ hd => absurd hd (hno d C B)⟩,
       ⟨Fixtures.two, rfl⟩, ⟨Fixtures.two, rfl⟩, hF, hF', hCE⟩⟩
 
+/-! ## The one-hole contexts with pairing refine the composition contexts strictly -/
+
+/-- **The equivalence in one-hole contexts with pairing is strictly finer than context
+equivalence** (calibration; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review
+of #533, item 8: "define the expanded one-hole context relation and prove strict refinement"; the
+review of #532, item 7: "A minimal counterexample is enough for strict refinement if the expanded
+grammar includes the old contexts"): at `calCtxTyping`, for the pair `F`, `F′` of the
+product-context note, read as arrows `2 → 2` at the atom `0`,
+- they are context-equivalent (`ContextEquiv`), with no `HMGU`;
+- under `HMGU` they are not equivalent in the one-hole contexts with pairing
+  (`PairingContextEquiv`): that equivalence would give them the same capped hitting function on
+  joint patterns (`pairingContextCompleteness_holds`, the typing having an atom of sort `1` and
+  one of sort `2 × 2`), which they do not have (`Fixtures.fixtureJointHittingStrict_holds`).
+
+The expanded grammar includes `ContextEquiv`'s contexts, and `PairingContextEquiv` implies
+`ContextEquiv` on every pair of constellations (`pairingContextGreatest_holds`, clause 3); so
+this one pair makes the refinement strict. The separating context is the one of
+`calPairingContext_joined`. Both arrows are ill-split and neither is a member: nothing follows
+for the case-defined arrows. -/
+theorem calPairingContext_strict :
+    ContextEquiv calCtxTyping 0 0 calDiagSplit calTriple ∧
+    (HMGU → ¬ PairingContextEquiv calCtxTyping 0 0 calDiagSplit calTriple) :=
+  ⟨calPairingContext_joined.1, fun hMGU h =>
+    (Fixtures.fixtureJointHittingStrict_holds calCtxTyping 0 0 rfl rfl).2.2.2.2.2.2
+      (pairingContextCompleteness_holds calCtxTyping 2 0 0 1 Fixtures.two Fixtures.two rfl rfl
+        rfl rfl calDiagSplit calTriple
+        (perStarArrow_calIdentityLR (κ := calCtxTyping) (a := 0) (b := 0) rfl rfl)
+        (perStarArrow_calThreePoints (κ := calCtxTyping) (a := 0) (b := 0) rfl rfl) hMGU h)⟩
+
 end TranscendentalSyntax.MLL.CaseTyped

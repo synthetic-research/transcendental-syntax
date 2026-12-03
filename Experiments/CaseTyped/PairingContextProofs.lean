@@ -1421,4 +1421,275 @@ theorem jointHittingGreatest_holds : jointHittingGreatest := by
     exact (jointHittingSeparation_holds κ u a b d A B hu ha hb hd F F' hF hF').1 Γ' P Q hP hQ
       P₁ Q₁ E P₁' Q₁' E' hP₁ hQ₁ hE hP₁' hQ₁' hE' (hR.1.1 u u E E' r₃)
 
+namespace PairingContexts
+
+/-! ## The grammar of one-hole contexts
+
+What a context sends an arrow to, former by former; a context plugged into a context; and the
+two inductions on a context: a relation that the four formers keep is kept by every context, and
+the capped hitting function on joint patterns is carried through every context. -/
+
+section Grammar
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b : Nat}
+  {F F' E E' : RawConstellation signature}
+
+/-- **The hole sends an arrow to itself alone** (support; ledger S0.interface), by definition. -/
+theorem Context.sends_hole : (Context.hole : Context κ a b a b).Sends F E ↔ E = F :=
+  Iff.rfl
+
+/-- **What a context wrapped in a composition in front sends an arrow to** (support; ledger
+S0.interface), by definition: the selected composites of the fixed arrow then a result of the
+inner context. -/
+theorem Context.sends_compLeft {a' b' x : Nat} {U : CaseSort genSignature.Base}
+    {p : RawConstellation signature} {hx : κ x = some U} {hp : PerStarArrow κ x a' p}
+    {C : Context κ a b a' b'} :
+    (Context.compLeft x U p hx hp C).Sends F E ↔
+      ∃ E₁, C.Sends F E₁ ∧ SelectedCompositeExecution a' p E₁ E :=
+  Iff.rfl
+
+/-- **What a context wrapped in a composition behind sends an arrow to** (support; ledger
+S0.interface), by definition. -/
+theorem Context.sends_compRight {a' b' c : Nat} {V : CaseSort genSignature.Base}
+    {h : RawConstellation signature} {hc : κ c = some V} {hh : PerStarArrow κ b' c h}
+    {C : Context κ a b a' b'} :
+    (Context.compRight c V h hc hh C).Sends F E ↔
+      ∃ E₁, C.Sends F E₁ ∧ SelectedCompositeExecution b' E₁ h E :=
+  Iff.rfl
+
+/-- **What a context wrapped in a pairing, the hole on the left, sends an arrow to** (support;
+ledger S0.interface), by definition. -/
+theorem Context.sends_pairLeft {a' b' c d : Nat} {B' V : CaseSort genSignature.Base}
+    {G : RawConstellation signature} {hb : κ b' = some B'} {hc : κ c = some V}
+    {hd : κ d = some (.prod B' V)} {hG : PerStarArrow κ a' c G} {C : Context κ a b a' b'} :
+    (Context.pairLeft c d B' V G hb hc hd hG C).Sends F E ↔
+      ∃ E₁, C.Sends F E₁ ∧ SelectedPairingExecution a' E₁ G E :=
+  Iff.rfl
+
+/-- **What a context wrapped in a pairing, the hole on the right, sends an arrow to** (support;
+ledger S0.interface), by definition. -/
+theorem Context.sends_pairRight {a' b' c d : Nat} {B' V : CaseSort genSignature.Base}
+    {G : RawConstellation signature} {hb : κ b' = some B'} {hc : κ c = some V}
+    {hd : κ d = some (.prod V B')} {hG : PerStarArrow κ a' c G} {C : Context κ a b a' b'} :
+    (Context.pairRight c d B' V G hb hc hd hG C).Sends F E ↔
+      ∃ E₁, C.Sends F E₁ ∧ SelectedPairingExecution a' G E₁ E :=
+  Iff.rfl
+
+/-- **A context plugged into the hole of another** (support; ledger S0.interface): `C₀.comp C`
+is `C` with `C₀` for its hole, so it applies `C₀` first. It has one hole, `C₀`'s. -/
+def Context.comp {x y : Nat} (C₀ : Context κ a b x y) :
+    {a' b' : Nat} → Context κ x y a' b' → Context κ a b a' b'
+  | _, _, .hole => C₀
+  | _, _, .compLeft x' U p hx hp C => .compLeft x' U p hx hp (C₀.comp C)
+  | _, _, .compRight c V h hc hh C => .compRight c V h hc hh (C₀.comp C)
+  | _, _, .pairLeft c d B' V G hb hc hd hG C => .pairLeft c d B' V G hb hc hd hG (C₀.comp C)
+  | _, _, .pairRight c d B' V G hb hc hd hG C => .pairRight c d B' V G hb hc hd hG (C₀.comp C)
+
+/-- **A context of a result is a context** (support; ledger S0.interface): if `C₀` sends `F` to
+`E` and `C` sends `E` to `D`, then `C₀.comp C` sends `F` to `D`. By induction on `C`. So the
+equivalence in every context is kept by each former with no rebracketing, and no `HMGU`. -/
+theorem Context.sends_comp {x y : Nat} {C₀ : Context κ a b x y} (h₀ : C₀.Sends F E) :
+    ∀ {a' b' : Nat} (C : Context κ x y a' b') {D : RawConstellation signature},
+      C.Sends E D → (C₀.comp C).Sends F D := by
+  intro a' b' C
+  induction C with
+  | hole =>
+      intro D h
+      have e : D = E := h
+      rw [e]
+      exact h₀
+  | compLeft x' U p hx hp C ih =>
+      rintro D ⟨E₁, h₁, hE⟩
+      exact ⟨E₁, ih h₁, hE⟩
+  | compRight c V h hc hh C ih =>
+      rintro D ⟨E₁, h₁, hE⟩
+      exact ⟨E₁, ih h₁, hE⟩
+  | pairLeft c d B' V G hb hc hd hG C ih =>
+      rintro D ⟨E₁, h₁, hE⟩
+      exact ⟨E₁, ih h₁, hE⟩
+  | pairRight c d B' V G hb hc hd hG C ih =>
+      rintro D ⟨E₁, h₁, hE⟩
+      exact ⟨E₁, ih h₁, hE⟩
+
+/-- **A relation that the four formers keep is kept by every context** (support; ledger
+S0.interface): if `R` is of `RespectedByFormers` and relates `F` and `F'` at `(a, b)`, it relates
+every result of `F` and every result of `F'` in every context of the grammar. By induction on the
+context, one clause of `RespectedByFormers` for each former. Nothing is asked of `F` and `F'`. -/
+theorem Context.respected_of_sends
+    {R : Nat → Nat → RawConstellation signature → RawConstellation signature → Prop}
+    (hR : RespectedByFormers κ R) (h : R a b F F') :
+    ∀ {a' b' : Nat} (C : Context κ a b a' b') {D D' : RawConstellation signature},
+      C.Sends F D → C.Sends F' D' → R a' b' D D' := by
+  intro a' b' C
+  induction C with
+  | hole =>
+      intro D D' hD hD'
+      have e : D = F := hD
+      have e' : D' = F' := hD'
+      rw [e, e']
+      exact h
+  | compLeft x' U p hx hp C ih =>
+      rintro D D' ⟨E₁, h₁, hD⟩ ⟨E₁', h₁', hD'⟩
+      exact hR.1.2.1 _ _ _ U p E₁ E₁' D D' hx hp (ih h₁ h₁') hD hD'
+  | compRight c V g hc hh C ih =>
+      rintro D D' ⟨E₁, h₁, hD⟩ ⟨E₁', h₁', hD'⟩
+      exact hR.1.2.2 _ _ _ V g E₁ E₁' D D' hc hh (ih h₁ h₁') hD hD'
+  | pairLeft c d B' V G hb hc hd hG C ih =>
+      rintro D D' ⟨E₁, h₁, hD⟩ ⟨E₁', h₁', hD'⟩
+      exact hR.2.1 _ _ c d B' V G E₁ E₁' D D' hb hc hd hG (ih h₁ h₁') hD hD'
+  | pairRight c d B' V G hb hc hd hG C ih =>
+      rintro D D' ⟨E₁, h₁, hD⟩ ⟨E₁', h₁', hD'⟩
+      exact hR.2.2 _ _ c d B' V G E₁ E₁' D D' hb hc hd hG (ih h₁ h₁') hD hD'
+
+/-- **The capped hitting function on joint patterns is carried through every context** (generated;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire): for per-star arrows `F` and `F'` from `A` to
+`B`, generated types, with `SameJointHitting`, every result of `F` and every result of `F'` in a
+context of the grammar are per-star arrows between generated types with `SameJointHitting`. By
+induction on the context: (J3) for a composition (`jointHittingSelected_holds`, with
+`keyedJoin_of_selected`), (J4) for a pairing (`jointHittingPairing_holds`, with
+`keyedPairing_of_selected`). Nested contexts, and contexts through an empty factor, are covered:
+the induction asks nothing of the fixed arrows but their typing. No `HMGU`. -/
+theorem Context.sameJointHitting_of_sends {A B : CaseSort genSignature.Base} (ha : κ a = some A)
+    (hb : κ b = some B) (hF : PerStarArrow κ a b F) (hF' : PerStarArrow κ a b F')
+    (hSJ : SameJointHitting κ a b F F') :
+    ∀ {a' b' : Nat} (C : Context κ a b a' b') {D D' : RawConstellation signature},
+      C.Sends F D → C.Sends F' D' →
+      ∃ A' B', κ a' = some A' ∧ κ b' = some B' ∧ PerStarArrow κ a' b' D ∧
+        PerStarArrow κ a' b' D' ∧ SameJointHitting κ a' b' D D' := by
+  intro a' b' C
+  induction C with
+  | hole =>
+      intro D D' hD hD'
+      have e : D = F := hD
+      have e' : D' = F' := hD'
+      rw [e, e']
+      exact ⟨A, B, ha, hb, hF, hF', hSJ⟩
+  | compLeft x' U p hx hp C ih =>
+      rintro D D' ⟨E₁, h₁, hD⟩ ⟨E₁', h₁', hD'⟩
+      obtain ⟨A', B', ha', hb', hE₁, hE₁', hS⟩ := ih h₁ h₁'
+      exact ⟨U, B', hx, hb', (keyedJoin_of_selected hx ha' hb' hp hE₁ hD).1,
+        (keyedJoin_of_selected hx ha' hb' hp hE₁' hD').1,
+        (jointHittingSelected_holds κ _ _ A' B' ha' hb' E₁ E₁' hE₁ hE₁' hS).1 x' U p D D' hx hp
+          hD hD'⟩
+  | compRight c V g hc hh C ih =>
+      rintro D D' ⟨E₁, h₁, hD⟩ ⟨E₁', h₁', hD'⟩
+      obtain ⟨A', B', ha', hb', hE₁, hE₁', hS⟩ := ih h₁ h₁'
+      exact ⟨A', V, ha', hc, (keyedJoin_of_selected ha' hb' hc hE₁ hh hD).1,
+        (keyedJoin_of_selected ha' hb' hc hE₁' hh hD').1,
+        (jointHittingSelected_holds κ _ _ A' B' ha' hb' E₁ E₁' hE₁ hE₁' hS).2 c V g D D' hc hh
+          hD hD'⟩
+  | pairLeft c d B'' V G hb'' hc hd hG C ih =>
+      rintro D D' ⟨E₁, h₁, hD⟩ ⟨E₁', h₁', hD'⟩
+      obtain ⟨A', B', ha', hb', hE₁, hE₁', hS⟩ := ih h₁ h₁'
+      exact ⟨A', .prod B'' V, ha', hd, (keyedPairing_of_selected ha' hb'' hc hd hE₁ hG hD).1,
+        (keyedPairing_of_selected ha' hb'' hc hd hE₁' hG hD').1,
+        (jointHittingPairing_holds κ _ _ c d A' B'' V ha' hb'' hc E₁ E₁' G hE₁ hE₁' hG hS).1 hd
+          D D' hD hD'⟩
+  | pairRight c d B'' V G hb'' hc hd hG C ih =>
+      rintro D D' ⟨E₁, h₁, hD⟩ ⟨E₁', h₁', hD'⟩
+      obtain ⟨A', B', ha', hb', hE₁, hE₁', hS⟩ := ih h₁ h₁'
+      exact ⟨A', .prod V B'', ha', hd, (keyedPairing_of_selected ha' hc hb'' hd hG hE₁ hD).1,
+        (keyedPairing_of_selected ha' hc hb'' hd hG hE₁' hD').1,
+        (jointHittingPairing_holds κ _ _ c d A' B'' V ha' hb'' hc E₁ E₁' G hE₁ hE₁' hG hS).2 hd
+          D D' hD hD'⟩
+
+end Grammar
+
+end PairingContexts
+
+/-- **Soundness, proved: the capped hitting function on joint patterns gives equivalence in every
+one-hole context with pairing** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire;
+the statement `pairingContextSoundness`): the invariant is carried through every context
+(`PairingContexts.Context.sameJointHitting_of_sends`), whose results are per-star arrows between
+generated types, and it decides the pole (J2, `jointHittingEquivC_holds`). For every selected
+execution at each former, at any depth. No `HMGU`. -/
+theorem pairingContextSoundness_holds : pairingContextSoundness := by
+  intro κ a b A B ha hb F F' hF hF' hSJ a' b' C E E' hE hE'
+  obtain ⟨A', B', ha', hb', hEp, hEp', hS⟩ :=
+    Context.sameJointHitting_of_sends ha hb hF hF' hSJ C hE hE'
+  exact jointHittingEquivC_holds κ a' b' A' B' ha' hb' E E' hEp hEp' hS
+
+/-- **Completeness, proved: equivalence in every one-hole context with pairing gives the capped
+hitting function on joint patterns** (generated; ledger G1.comp, given S0.*, S1.syntax, S1.wire
+and L.hMGU; the statement `pairingContextCompleteness`): (J5)'s reading context is the context
+`compRight` of the guard around `compLeft` of the generic point around `pairLeft` of the
+identity around the hole. Under `HMGU` it sends each of the two arrows to a constellation
+(`PairingContexts.exists_pairingContext`); the two are `≃_c` by hypothesis; so the two arrows hit
+alike the joint pattern that the guard reads (`jointHittingSeparation_holds`), and every joint
+pattern has the window of one that a guard reads
+(`PairingContexts.exists_pair_of_jointPattern`). -/
+theorem pairingContextCompleteness_holds : pairingContextCompleteness := by
+  intro κ u a b d A B hu ha hb hd F F' hF hF' hMGU hPC A' B' ha' hb' Γ W hW
+  obtain rfl : A = A' := Option.some.inj (ha.symm.trans ha')
+  obtain rfl : B = B' := Option.some.inj (hb.symm.trans hb')
+  obtain ⟨Γ', P, Q, hP, hQ, hiff⟩ := exists_pair_of_jointPattern hW
+  have hfun : jointWindow Γ W = jointWindow Γ' (pairTerm P Q) :=
+    funext fun x₀ => funext fun z => propext (hiff x₀ z)
+  obtain ⟨hid, hpt, hgd⟩ := perStarArrow_contextPieces hu ha hd hP hQ
+  obtain ⟨P₁, Q₁, E, hP₁, hQ₁, hE⟩ := exists_pairingContext hMGU hu ha hb hd hF hP hQ
+  obtain ⟨P₁', Q₁', E', hP₁', hQ₁', hE'⟩ := exists_pairingContext hMGU hu ha hb hd hF' hP hQ
+  have heq : EquivC (arrowLocation κ u u) E E' :=
+    hPC u u (.compRight u .one _ hu hgd (.compLeft u .one _ hu hpt
+      (.pairLeft a d B A _ hb ha hd hid .hole))) E E'
+      (Context.sends_compRight.mpr ⟨Q₁, Context.sends_compLeft.mpr
+        ⟨P₁, Context.sends_pairLeft.mpr ⟨F, rfl, hP₁⟩, hQ₁⟩, hE⟩)
+      (Context.sends_compRight.mpr ⟨Q₁', Context.sends_compLeft.mpr
+        ⟨P₁', Context.sends_pairLeft.mpr ⟨F', rfl, hP₁'⟩, hQ₁'⟩, hE'⟩)
+  show SameHitsAt κ a b F F' (jointWindow Γ W)
+  rw [hfun]
+  exact (jointHittingSeparation_holds κ u a b d A B hu ha hb hd F F' hF hF').1 Γ' P Q hP hQ
+    P₁ Q₁ E P₁' Q₁' E' hP₁ hQ₁ hE hP₁' hQ₁' hE' heq
+
+/-- **The equivalence in one-hole contexts with pairing is the greatest relation inside `≃_c`
+that the four formers keep, and the relation of (J6), proved** (generated; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU; the statement `pairingContextGreatest`). Clause by clause:
+1. it is kept by the four formers: inside `≃_c` by the hole; and a context of a result of a
+   former is a context (`PairingContexts.Context.sends_comp`). No hypothesis.
+2. it contains every relation that they keep
+   (`PairingContexts.Context.respected_of_sends`). No hypothesis.
+3. it refines `ContextEquiv`: the hole, `compLeft`, `compRight`, and `compRight` around
+   `compLeft` are its four clauses. No hypothesis.
+4. on per-star arrows between generated types it is `SameJointHitting`:
+   `pairingContextSoundness_holds`, with no hypothesis, and `pairingContextCompleteness_holds`,
+   under `HMGU` with the two atoms.
+
+So clauses 1 and 2 need no `HMGU`, where the composition-only `ContextEquiv` needs it to be kept
+by composition (`contextEquiv_greatestCongruence`, clause 5): a grammar of every depth is closed
+under plugging, and `ContextEquiv`'s three contexts are not. -/
+theorem pairingContextGreatest_holds : pairingContextGreatest := by
+  intro κ
+  refine ⟨⟨⟨fun a b F F' h => h a b .hole F F' rfl rfl, ?_, ?_⟩, ?_, ?_⟩,
+    fun R hR a b F F' h a' b' C E E' hE hE' =>
+      hR.1.1 a' b' E E' (Context.respected_of_sends hR h C hE hE'),
+    fun a b F F' h => ⟨h a b .hole F F' rfl rfl, ?_, ?_, ?_⟩,
+    fun hMGU u a b d A B F F' hu ha hb hd hF hF' =>
+      ⟨pairingContextCompleteness_holds κ u a b d A B hu ha hb hd F F' hF hF' hMGU,
+        pairingContextSoundness_holds κ a b A B ha hb F F' hF hF'⟩⟩
+  · intro x a b U p F F' E E' hx hp h hE hE' a' b' C D D' hD hD'
+    exact h a' b' ((Context.compLeft x U p hx hp .hole).comp C) D D'
+      (Context.sends_comp (Context.sends_compLeft.mpr ⟨F, Context.sends_hole.mpr rfl, hE⟩) C hD)
+      (Context.sends_comp (Context.sends_compLeft.mpr ⟨F', Context.sends_hole.mpr rfl, hE'⟩) C hD')
+  · intro a b c V g F F' E E' hc hg h hE hE' a' b' C D D' hD hD'
+    exact h a' b' ((Context.compRight c V g hc hg .hole).comp C) D D'
+      (Context.sends_comp (Context.sends_compRight.mpr ⟨F, Context.sends_hole.mpr rfl, hE⟩) C hD)
+      (Context.sends_comp (Context.sends_compRight.mpr ⟨F', Context.sends_hole.mpr rfl, hE'⟩) C hD')
+  · intro a b c d B V G F F' P P' hb hc hd hG h hP hP' a' b' C D D' hD hD'
+    exact h a' b' ((Context.pairLeft c d B V G hb hc hd hG .hole).comp C) D D'
+      (Context.sends_comp (Context.sends_pairLeft.mpr ⟨F, Context.sends_hole.mpr rfl, hP⟩) C hD)
+      (Context.sends_comp (Context.sends_pairLeft.mpr ⟨F', Context.sends_hole.mpr rfl, hP'⟩) C hD')
+  · intro a b c d B V G F F' P P' hb hc hd hG h hP hP' a' b' C D D' hD hD'
+    exact h a' b' ((Context.pairRight c d B V G hb hc hd hG .hole).comp C) D D'
+      (Context.sends_comp (Context.sends_pairRight.mpr ⟨F, Context.sends_hole.mpr rfl, hP⟩) C hD)
+      (Context.sends_comp (Context.sends_pairRight.mpr ⟨F', Context.sends_hole.mpr rfl, hP'⟩) C hD')
+  · intro x U hx p hp E E' hE hE'
+    exact h x b (.compLeft x U p hx hp .hole) E E' (Context.sends_compLeft.mpr ⟨F, rfl, hE⟩)
+      (Context.sends_compLeft.mpr ⟨F', rfl, hE'⟩)
+  · intro c V hc g hg E E' hE hE'
+    exact h a c (.compRight c V g hc hg .hole) E E' (Context.sends_compRight.mpr ⟨F, rfl, hE⟩)
+      (Context.sends_compRight.mpr ⟨F', rfl, hE'⟩)
+  · intro x c U V hx hc p g hp hg E₁ E₁' E E' hE₁ hE₁' hE hE'
+    exact h x c (.compRight c V g hc hg (.compLeft x U p hx hp .hole)) E E'
+      (Context.sends_compRight.mpr ⟨E₁, Context.sends_compLeft.mpr ⟨F, rfl, hE₁⟩, hE⟩)
+      (Context.sends_compRight.mpr ⟨E₁', Context.sends_compLeft.mpr ⟨F', rfl, hE₁'⟩, hE'⟩)
+
 end TranscendentalSyntax.MLL.CaseTyped
