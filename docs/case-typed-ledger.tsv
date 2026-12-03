@@ -6549,7 +6549,7 @@ CaseTyped.ContextualSufficiency.sharing	Experiments.CaseTyped.ContextualSufficie
 CaseTyped.ContextualSufficiency.sharingSeparator	Experiments.CaseTyped.ContextualSufficiency	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.starCount	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.interface	-	6177802951	target
 CaseTyped.ContextualSufficiency.starEntry	Experiments.CaseTyped.ContextualSufficiency	base	support	S0.exec	-	6177802951	target
-CaseTyped.ContextualSufficiency.statedRefinements	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	target
+CaseTyped.ContextualSufficiency.statedRefinements	Experiments.CaseTyped.ContextualSufficiency	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.testClassAdmissible	Experiments.CaseTyped.ContextualSufficiency	base	generated	G0.roles	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiency.arrowShape_caseStars	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualSufficiency.caseConditions_of_inFragment	Experiments.CaseTyped.ContextualSufficiencyProofs	base	support	S0.sequent	-	-	proved
@@ -6587,6 +6587,7 @@ CaseTyped.ContextualSufficiency.finConstant_holds	Experiments.CaseTyped.Contextu
 CaseTyped.ContextualSufficiency.observationCensus_holds	Experiments.CaseTyped.ContextualSufficiencyKernels	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.orthogonalOneKernel_holds	Experiments.CaseTyped.ContextualSufficiencyKernels	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.rootsKernel_holds	Experiments.CaseTyped.ContextualSufficiencyKernels	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
+CaseTyped.ContextualSufficiency.statedRefinements_holds	Experiments.CaseTyped.ContextualSufficiencyKernels	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyKernels.emptyEntries_iff	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.emptyEntries_of_length_one	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.epsilonEntries_iff	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
@@ -6597,10 +6598,15 @@ CaseTyped.ContextualSufficiencyKernels.exists_unmatched	Experiments.CaseTyped.Co
 CaseTyped.ContextualSufficiencyKernels.exists_unmatchedValue	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.exists_value_of_mem	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.expectedEntry_of_starEntry_eq	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiencyKernels.functionOf_eq_of_sharing	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.functionOf_of_emptyEntries	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.functionOf_of_matched	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.guardEntry_eq_iff	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiencyKernels.guardSet_eq_of_sharing	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.guardSet_of_epsilonEntries	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiencyKernels.length_one_iff_of_guardSet	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.interface	-	-	proved
+CaseTyped.ContextualSufficiencyKernels.length_one_iff_of_sharing	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.interface	-	-	proved
+CaseTyped.ContextualSufficiencyKernels.length_one_iff_single	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.length_one_of_emptyEntries	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.length_one_of_epsilonEntries	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyKernels.matched_of_functionOf	Experiments.CaseTyped.ContextualSufficiencyKernels	base	support	S0.exec	-	-	proved

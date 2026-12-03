@@ -11,9 +11,10 @@ reconstruction in the main library. This module proves statements of
 two-ray stars, over B18's sequent tests with a closed input point and the co-point `∅` or `ε`. Each
 proof has the name that the statement's docstring gives, in the namespace `ContextualSufficiency`;
 every other declaration is in the namespace `ContextualSufficiencyKernels`. No statement or
-definition of any module is changed. **Status: `observationCensus`, `orthogonalOneKernel`,
-`rootsKernel`, `finConstant`, `epsilonEntriesKernel` and `entriesKernel` are proved, as stated, and
-none was found false.**
+definition of any module is changed. **Status: the seven statements of #564's that this module
+covers are proved, as stated, and none was found false: `observationCensus`, `orthogonalOneKernel`,
+`rootsKernel`, `finConstant`, `epsilonEntriesKernel`, `entriesKernel` and `statedRefinements`.** The
+three separators are proved in `CaseTyped.ContextualSufficiencyKernelsCalibration`.
 
 **What it proves.**
 - *Closed matching and renamings* (`unifiable_rename_iff`, `unifiable_rename`): a guard and its
@@ -57,6 +58,14 @@ none was found false.**
   at input evaluation forces, the stars up to renaming, not a solution; the review of #557, item 5:
   "do not use the whole original constellation or the entire observation profile as a vacuous
   solution".
+- *The stated refinements* (`length_one_iff_single`, `length_one_iff_of_sharing`,
+  `length_one_iff_of_guardSet`, `functionOf_eq_of_sharing`, `guardSet_eq_of_sharing`,
+  `statedRefinements_holds`): distinct stars of an arrow have non-unifiable guards, so distinct
+  classes up to renaming, and one value of the stars or of the guards up to renaming keeps one star
+  apart from two or more; the stars up to renaming give the function and the guards up to renaming.
+  So the sharing refines both kernels of entry support, and the guard set and the guarded incidence
+  refine the kernel at `ε`. With the kernels, these maps meet the contracts for entry support; that
+  step from a refinement to the contract is #564's hand argument (`RefinesOn`), not stated here.
 
 **Where `HMGU` enters.** Only where an entry is read, through #564's `entryCensus_holds`.
 
@@ -98,6 +107,8 @@ identity types; nothing at N.
   for one star against two or more.
 - *The function at one star is read off the matched outputs*, `R_f` being total and functional on
   the fragment (`valueFunction_arrowRel`).
+- *One star is told apart from two or more by the number of values* of the stated map, a set of
+  classes up to renaming: one value exactly at one star (`length_one_iff_single`).
 
 **Choice.** The class carrier depends on `Classical.choice`, through the library's correctness
 (`SourceDiagram.correct2022`), and so do the entries. As the axiom probe reports, it is in
@@ -105,17 +116,20 @@ identity types; nothing at N.
 `rootsKernel_holds` and `finConstant_holds`; in `epsilonEntriesKernel_holds`, `entriesKernel_holds`
 and the lemmas on the entries of a test, through the entries; and in `exists_matched`,
 `exists_unmatched`, `matched_of_length_one`, `exists_value_of_mem`, `not_unifiable_of_ne`,
-`exists_unmatchedValue`, `subst_output_eq` and `functionOf_of_matched`, through #564's
-`caseConditions_of_inFragment`. The terms, the entries up to renaming, `matched_of_functionOf`,
-`expectedEntry_of_starEntry_eq` and `unmatchedGuard_of_guardSet` rest on `propext` and `Quot.sound`
-at most, as the axiom probe reports.
+`exists_unmatchedValue`, `subst_output_eq`, `functionOf_of_matched`, `length_one_iff_single`,
+`length_one_iff_of_sharing`, `length_one_iff_of_guardSet`, `functionOf_eq_of_sharing` and
+`statedRefinements_holds`, through #564's `caseConditions_of_inFragment`, which reaches it through
+`exists_occurs_of_rcShaped` and `memberIffExhaustive_holds`. The terms, the entries up to renaming,
+`matched_of_functionOf`, `expectedEntry_of_starEntry_eq`, `unmatchedGuard_of_guardSet` and
+`guardSet_eq_of_sharing` rest on `propext` and `Quot.sound` at most, as the axiom probe reports.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `observationCensus_holds`, `orthogonalOneKernel_holds`, `rootsKernel_holds`,
 `epsilonEntriesKernel_holds` and `entriesKernel_holds` (G1.eqc, given S0.* and L.hMGU), and
-`finConstant_holds` (G1.eqc, given S0.*). Support, proved: the terms and the entries up to
-renaming, the census read at a test, the function and the entries of a test, and what the entries
-determine (S0.exec). The private helpers have no rows.
+`finConstant_holds` and `statedRefinements_holds` (G1.eqc, given S0.*). Support, proved: the terms
+and the entries up to renaming, the census read at a test, the function and the entries of a test,
+and what the entries determine (S0.exec); what the stated maps determine (S0.interface). The
+private helpers have no rows.
 
 **Imports.** `CaseTyped.ContextualSufficiencyProofs`, for #564's census and the statements; through
 it #561's and #557's lemmas, the main library's execution and orthogonality, and the regime's
@@ -823,6 +837,141 @@ theorem entriesKernel_holds : entriesKernel := by
       · rintro ⟨p, hp, hE⟩
         obtain ⟨p', hp', he⟩ := Eq.mpr (congrFun hsh _) ⟨p, hp, rfl⟩
         exact ⟨p', hp', expectedEntry_of_starEntry_eq gc he hE⟩
+
+end ContextualSufficiency
+
+/-! ## What the stated maps determine -/
+
+namespace ContextualSufficiencyKernels
+
+open ContextualSufficiency ConstantSplitCensus BoundaryTestCensus
+
+section Refinements
+
+variable {A B : CaseSort genSignature.Base} {l l' : Cases}
+
+/-- **A map of the stars that keeps their guards up to renaming has one value exactly at one star**
+(support; ledger S0.interface): for a map `F` of the cases whose equal values have guards that a
+renaming identifies, the values of `F` at an arrow's stars are one exactly when the arrow has one
+star; two stars at distinct positions with one value would have unifiable guards
+(`unifiable_rename`), which the fragment excludes. Choice: through
+`caseConditions_of_inFragment`. -/
+theorem length_one_iff_single {F : Term signature × Term signature → UnorderedAlphaStar signature}
+    (hF : ∀ p p', F p = F p' → ∃ ρ : VariablePermutation, Term.rename ρ.forward p.1 = p'.1)
+    (hf : InFragment A B l) :
+    l.length = 1 ↔ ∃ s, ∀ s', (∃ p ∈ l, s' = F p) ↔ s' = s := by
+  constructor
+  · intro h1
+    obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp h1
+    exact ⟨F a, fun s' => by simp⟩
+  · rintro ⟨s, hs⟩
+    have hpos := List.length_pos_iff.mpr (caseConditions_of_inFragment hf).nonempty
+    rcases Nat.lt_or_ge 1 l.length with h2 | h2
+    · have e0 := (hs _).mp ⟨l[0]'(by omega), List.getElem_mem (by omega), rfl⟩
+      have e1 := (hs _).mp ⟨l[1]'h2, List.getElem_mem h2, rfl⟩
+      obtain ⟨ρ, hρ⟩ := hF _ _ (e0.trans e1.symm)
+      exact absurd (hρ ▸ unifiable_rename ρ.forward _)
+        ((caseConditions_of_inFragment hf).disjoint 0 1 _ _ (List.getElem?_eq_getElem (by omega))
+          (List.getElem?_eq_getElem h2) (by decide))
+    · omega
+
+/-- **The stars up to renaming tell one star from two or more** (support; ledger S0.interface):
+`length_one_iff_single` at the stars' classes (`starEntry_eq_iff`). Choice: through
+`caseConditions_of_inFragment`. -/
+theorem length_one_iff_of_sharing (hf : InFragment A B l) (hf' : InFragment A B l')
+    (h : sharing l = sharing l') : l.length = 1 ↔ l'.length = 1 := by
+  have hF : ∀ p p' : Term signature × Term signature, starEntry p = starEntry p' →
+      ∃ ρ : VariablePermutation, Term.rename ρ.forward p.1 = p'.1 :=
+    fun _ _ he => let ⟨ρ, h1, _⟩ := starEntry_eq_iff.mp he; ⟨ρ, h1⟩
+  have e := length_one_iff_single hF hf
+  have e' := length_one_iff_single hF hf'
+  change l.length = 1 ↔ ∃ s, ∀ s', sharing l s' ↔ s' = s at e
+  change l'.length = 1 ↔ ∃ s, ∀ s', sharing l' s' ↔ s' = s at e'
+  rw [e, e', h]
+
+/-- **The guards up to renaming tell one star from two or more** (support; ledger S0.interface):
+`length_one_iff_single` at the guards' classes (`guardEntry_eq_iff`). Choice: through
+`caseConditions_of_inFragment`. -/
+theorem length_one_iff_of_guardSet (hf : InFragment A B l) (hf' : InFragment A B l')
+    (h : guardSet l = guardSet l') : l.length = 1 ↔ l'.length = 1 := by
+  have hF : ∀ p p' : Term signature × Term signature, guardEntry p.1 = guardEntry p'.1 →
+      ∃ ρ : VariablePermutation, Term.rename ρ.forward p.1 = p'.1 :=
+    fun _ _ he => guardEntry_eq_iff.mp he
+  have e := length_one_iff_single (F := fun p => guardEntry p.1) hF hf
+  have e' := length_one_iff_single (F := fun p => guardEntry p.1) hF hf'
+  change l.length = 1 ↔ ∃ s, ∀ s', guardSet l s' ↔ s' = s at e
+  change l'.length = 1 ↔ ∃ s, ∀ s', guardSet l' s' ↔ s' = s at e'
+  rw [e, e', h]
+
+/-- **The stars up to renaming give the function** (support; ledger S0.interface): a pair of `R_f`
+is a matched output of a star (`matched_of_functionOf`), and the other arrow's variant of that star
+matches the value with the same output (`starEntry_eq_iff`, `functionOf_of_matched`). Choice:
+through `functionOf_of_matched`. -/
+theorem functionOf_eq_of_sharing (hf : InFragment A B l) (hf' : InFragment A B l')
+    (h : sharing l = sharing l') : functionOf A B l = functionOf A B l' := by
+  have key : ∀ {l l' : Cases}, InFragment A B l → InFragment A B l' → sharing l = sharing l' →
+      ∀ c y, functionOf A B l c y → functionOf A B l' c y := by
+    intro l l' hf hf' h c y hy
+    obtain ⟨hc, -⟩ := (valueFunction_arrowRel hf).1 c y hy
+    obtain ⟨p, hp, σ, hσ, rfl⟩ := matched_of_functionOf hy
+    obtain ⟨p', hp', he⟩ := Eq.mp (congrFun h _) ⟨p, hp, rfl⟩
+    obtain ⟨ρ, h1, h2⟩ := starEntry_eq_iff.mp he
+    have hy' := functionOf_of_matched hf' hc hp' (σ := fun x => σ (ρ.backward x))
+      (by rw [← h1, subst_rename_backward]; exact hσ)
+    rwa [← h2, subst_rename_backward] at hy'
+  funext c y
+  exact propext ⟨key hf hf' h c y, key hf' hf h.symm c y⟩
+
+/-- **The stars up to renaming give the guards up to renaming** (support; ledger S0.interface): a
+renaming of a star is one of its guard (`starEntry_eq_iff`, `guardEntry_eq_iff`). No choice. -/
+theorem guardSet_eq_of_sharing (h : sharing l = sharing l') : guardSet l = guardSet l' := by
+  have key : ∀ {l l' : Cases}, sharing l = sharing l' → ∀ s, guardSet l s → guardSet l' s := by
+    rintro l l' h s ⟨p, hp, rfl⟩
+    obtain ⟨p', hp', he⟩ := Eq.mp (congrFun h _) ⟨p, hp, rfl⟩
+    obtain ⟨ρ, h1, -⟩ := starEntry_eq_iff.mp he
+    exact ⟨p', hp', guardEntry_eq_iff.mpr ⟨ρ, h1⟩⟩
+  funext s
+  exact propext ⟨key h s, key h.symm s⟩
+
+end Refinements
+
+end ContextualSufficiencyKernels
+
+/-! ## The stated maps that refine the kernels of entry support -/
+
+namespace ContextualSufficiency
+
+open ContextualSufficiencyKernels
+
+/-- **The stated maps that refine the entries' kernels, proved** (generated; ledger G1.eqc, given
+S0.*; the statement `statedRefinements`): one value of the stars up to renaming, or of the guards up
+to renaming, keeps one star apart from two or more (`length_one_iff_of_sharing`,
+`length_one_iff_of_guardSet`), distinct stars of an arrow having non-unifiable guards; at one star
+the stars up to renaming give the function (`functionOf_eq_of_sharing`), and at two or more they
+are the kernel's relation, and give the guards up to renaming (`guardSet_eq_of_sharing`); the
+guarded incidence holds the guard set. Choice: through `caseConditions_of_inFragment`. -/
+theorem statedRefinements_holds : statedRefinements := by
+  intro A B
+  have hpos : ∀ {l : Cases}, InFragment A B l → 0 < l.length := fun hf =>
+    List.length_pos_iff.mpr (caseConditions_of_inFragment hf).nonempty
+  have hg : RefinesOn A B guardSet SameEpsilonEntries := by
+    intro l l' hf hf' h
+    have hl := length_one_iff_of_guardSet hf hf' h
+    by_cases h1 : l.length = 1
+    · exact .inl ⟨h1, hl.mp h1⟩
+    · have h1' : l'.length ≠ 1 := fun h1' => h1 (hl.mpr h1')
+      have := hpos hf
+      have := hpos hf'
+      exact .inr ⟨by omega, by omega, h⟩
+  refine ⟨fun l l' hf hf' h => ?_, fun l l' hf hf' h => hg l l' hf hf' (guardSet_eq_of_sharing h),
+    hg, fun l l' hf hf' h => hg l l' hf hf' (congrArg Prod.snd h)⟩
+  have hl := length_one_iff_of_sharing hf hf' h
+  by_cases h1 : l.length = 1
+  · exact .inl ⟨h1, hl.mp h1, functionOf_eq_of_sharing hf hf' h⟩
+  · have h1' : l'.length ≠ 1 := fun h1' => h1 (hl.mpr h1')
+    have := hpos hf
+    have := hpos hf'
+    exact .inr ⟨by omega, by omega, h⟩
 
 end ContextualSufficiency
 
