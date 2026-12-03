@@ -74,6 +74,7 @@ import Experiments.CaseTyped.ArrowQuotientDistributive
 import Experiments.CaseTyped.ArrowQuotientDistributiveProofs
 import Experiments.CaseTyped.FibreComprehension
 import Experiments.CaseTyped.FibreComprehensionProofs
+import Experiments.CaseTyped.FibreComprehensionCalibration
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes

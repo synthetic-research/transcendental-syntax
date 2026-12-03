@@ -5819,6 +5819,11 @@ CaseTyped.FibreComprehension.rel_retract	Experiments.CaseTyped.FibreComprehensio
 CaseTyped.FibreComprehension.rel_snd	Experiments.CaseTyped.FibreComprehensionProofs	base	support	S0.sequent	-	7229504670,7230621504,6178183346	proved
 CaseTyped.FibreComprehension.rel_toUnit	Experiments.CaseTyped.FibreComprehensionProofs	base	support	S0.sequent	-	7229504670,7230621504,6178183346	proved
 CaseTyped.FibreComprehension.rel_total_class	Experiments.CaseTyped.FibreComprehensionProofs	base	support	S0.sequent	-	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehension.fixtureD1TestGen	Experiments.CaseTyped.FibreComprehensionCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehension.fixtureEmptyNoClosedValues	Experiments.CaseTyped.FibreComprehensionCalibration	base	calibration	G1.comp	S0.*	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehension.fixtureEmptyNoIdentity	Experiments.CaseTyped.FibreComprehensionCalibration	base	calibration	G1.comp	S0.*	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehension.fixtureFibreSizes	Experiments.CaseTyped.FibreComprehensionCalibration	base	calibration	G1.comp	S0.*,S1.syntax	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehension.fixturePullbacksGen	Experiments.CaseTyped.FibreComprehensionCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7229504670,7230621504,6178183346	proved
 CaseTyped.CombProduct	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
 CaseTyped.CombProduct.HasReservedLeaf	Experiments.CaseTyped.NegativeGuards	base	support	S0.pres	-	7342327667,7341973333	target
 CaseTyped.CombProduct.comb	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
