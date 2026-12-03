@@ -30,6 +30,12 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
   can be added to a per-star arrow, or removed from it, without leaving its context-equivalence
   class; in particular a star whose relation lies inside those of two distinct other stars. T5,
   a further copy of a repeated star, and the track's third fixture are instances.
+- *What the selection does* (`selected_perStar_cases`, `selected_eq_empty_iff`): the selected
+  composites of two per-star arrows are the ordinary composites when each has a star, and the empty
+  constellation alone otherwise; and a selected composite has no star iff no star of the first
+  factor relates a value to one that a star of the second relates on.
+- *Anti-unifiers up to their instances* (`IsAntiUnifier.instanceSet_iff`; item 2): two
+  anti-unifiers of the same two values have the same instances. Nothing is said of their syntax.
 
 **Source contract.**
 - The review of #526 (review 6164129859), whose follow-ups these are.
@@ -43,10 +49,16 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
     contextEquiv_of_pointCover (no global HMGU for supplied bracketings)".
   - Item 8: "Add a general masked-branch lemma (T relation contained in two distinct existing
     stars)".
+  - Item 3: "Empty-factor absorption is handled separately, and nonempty incompatible factors are
+    allowed to have no output occurrence."
+  - Item 2: "avoid claiming a unique syntactic normal form or a general syntactic MGU."
 - The brief of this step (porter C1B, wave 6 of #58's C3 programme), which fixes the order and
   the wording of the items.
 - The track's record on #58, the C1 note, 7355264998, l. 4: "what is the coarsest equivalence,
   finer than `≃_c`, that composition respects?"
+- H3c.2, #58 record 7327471280, l. 19, for the two clauses of the selected execution ("on any cut
+  with both nonempty per-star shaped factors every saturated diagram discharges, so selected
+  execution and IsExecution have the same admissible outputs"), in `CaseTyped.CutDischarge`.
 - The library facts used are named in each docstring.
 
 **What is not claimed.**
@@ -57,6 +69,8 @@ The calibrations are in `CaseTyped.ContextualCongruenceLawsCalibration`.
   the right, or on both, as the track fixes them.
 - A new pole or observation. `P_sh`, `≃_c`, `SelectedCompositeExecution`, Gate 0, the targets and
   every existing statement are unchanged; no class count enters a definition.
+- A unique or syntactically normal anti-unifier: `IsAntiUnifier.instanceSet_iff` compares instance
+  sets only.
 
 **Choices made here.**
 - *The bundled theorem's domain*: one assignment `κ`, and the per-star arrows between atoms that
@@ -81,6 +95,8 @@ So does `contextEquiv_bracketings`.
 `contextEquiv_of_maskedStar` and `contextEquiv_of_maskedBranch` use it through
 `contextEquiv_of_pointCover`; `SameHitting.symm` and `pointCover_of_maskedStar` use `propext` and
 `Quot.sound` at most.
+`selected_perStar_cases` and `selected_eq_empty_iff` use it through the selected execution;
+`IsAntiUnifier.instanceSet_iff` uses none.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `contextEquiv_greatestCongruence` (G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved:
@@ -89,9 +105,13 @@ Generated, proved: `contextEquiv_bracketings` (G1.comp, given S0.* and S1.wire).
 Generated, proved: `contextEquiv_of_maskedStar` and `contextEquiv_of_maskedBranch` (G1.comp, given
 S0.* and S1.wire). Support, proved: `SameHitting.symm` and `pointCover_of_maskedStar`
 (S0.sequent).
+Support, proved: `selected_perStar_cases` and `selected_eq_empty_iff` (S0.exec);
+`IsAntiUnifier.instanceSet_iff` (S0.pres).
 
 **Imports.** `CaseTyped.ContextualCongruenceProofs`, for the track's theorems; through it
 `CaseTyped.ContextualCongruence`, for the statements and definitions.
+Through it also `CaseTyped.CutDischarge` (`selectedConservativeNonempty_holds`,
+`selectedEmptyAbsorbs_holds`, `PlainArrowShape.of_perStarArrow`).
 No calibration module.
 `CaseTyped.ContextualCongruenceLawsCalibration` imports this one.
 -/
@@ -344,5 +364,83 @@ theorem contextEquiv_of_maskedBranch (ha : κ a = some A) (hb : κ b = some B)
     ⟨k₁, k₂, hkk, (hsub x z h).1, (hsub x z h).2⟩
 
 end Masked
+
+/-! ## What the selection does
+
+The two facts about the selected execution that the track uses, for per-star arrows, and what
+they give when no two stars of the factors meet. -/
+
+section Selection
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
+  {A B C : CaseSort genSignature.Base} {f g E : RawConstellation signature}
+
+/-- **The two clauses of the selected execution, for per-star arrows** (support; ledger S0.exec;
+the review of #526, item 9: "driven by supplied H3c split condition and selected cut"; H3c.2, #58
+record 7327471280): for per-star arrows `f` and `g`,
+- with a star in each, the selected composites are the ordinary composites
+  (`selectedConservativeNonempty_holds`);
+- with no star in one, the one selected composite is the empty constellation
+  (`selectedEmptyAbsorbs_holds`).
+
+Both through `PlainArrowShape.of_perStarArrow`, with no sort asked and no `HMGU`. These two facts
+are all that the track uses of the selection, in `keyedJoin_of_selected` and in its existence
+lemmas; the second is where the selected execution differs from ordinary execution. -/
+theorem selected_perStar_cases (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g) :
+    (((∃ k, Occurs f k) ∧ ∃ j, Occurs g j) →
+      ∀ E, SelectedCompositeExecution b f g E ↔ CompositeExecution b f g E) ∧
+    (((∀ k, ¬ Occurs f k) ∨ ∀ j, ¬ Occurs g j) →
+      ∀ E, SelectedCompositeExecution b f g E ↔ E = emptyConstellation signature) :=
+  ⟨fun ⟨hfne, hgne⟩ => (selectedConservativeNonempty_holds b f g
+      (PlainArrowShape.of_perStarArrow hf) (PlainArrowShape.of_perStarArrow hg) hfne hgne).2,
+    fun hemp => (selectedEmptyAbsorbs_holds b f g (PlainArrowShape.of_perStarArrow hf)
+      (PlainArrowShape.of_perStarArrow hg) hemp).2⟩
+
+/-- **A selected composite has no star iff no two stars of its factors meet** (support; ledger
+S0.exec; the review of #526, item 3: "nonempty incompatible factors are allowed to have no output
+occurrence"): for per-star arrows `f : A → B` and `g : B → C` between generated types and a
+selected composite `E`, `E` is the empty constellation iff no star of `f` relates a value to one
+that a star of `g` relates on. By the keyed join (`keyedJoin_of_selected`): a meeting pair of
+stars keys a star of `E`, and a star of `E` relates some pair
+(`exists_starRelates_of_occurs`), through a meeting pair. An empty factor is one way to have no
+meeting pair, and not the only one. -/
+theorem selected_eq_empty_iff (ha : κ a = some A) (hb : κ b = some B) (hc : κ c = some C)
+    (hf : PerStarArrow κ a b f) (hg : PerStarArrow κ b c g)
+    (hE : SelectedCompositeExecution b f g E) :
+    E = emptyConstellation signature ↔
+      ∀ k j x y z, StarRelates κ a b f k x y → ¬ StarRelates κ b c g j y z := by
+  obtain ⟨hEp, key, hrel, -, honto⟩ := keyedJoin_of_selected ha hb hc hf hg hE
+  constructor
+  · intro hE0 k j x y z hxy hyz
+    obtain ⟨o, ho, -⟩ := honto k j x y z hxy hyz
+    rw [hE0] at ho
+    exact not_occurs_empty signature o ho
+  · intro hno
+    refine eq_emptyConstellation_of_forall_not_occurs fun o ho => ?_
+    obtain ⟨x, z, hr⟩ := exists_starRelates_of_occurs hEp ho
+    obtain ⟨y, hxy, hyz⟩ := (hrel o ho x z).mp hr
+    exact hno _ _ x y z hxy hyz
+
+end Selection
+
+/-! ## Anti-unifiers up to their instances -/
+
+section AntiUnifiers
+
+/-- **Two anti-unifiers of the same two values have the same instances** (support; ledger
+S0.pres; the review of #526, item 2: "avoid claiming a unique syntactic normal form or a general
+syntactic MGU"): if `ℓ` under `Γ` and `ℓ'` under `Γ'` are both anti-unifiers of `u` and `v` at
+`τ`, a closed value is an instance of one iff it is an instance of the other: each is a typed
+pattern that contains both values, and each lies inside every such pattern. So an anti-unifier is
+determined up to its instance set, which is all that `IsAntiUnifier` reads. Nothing is said of the
+two terms: they may differ in their variables' names and in their contexts, and no normal form is
+chosen. -/
+theorem IsAntiUnifier.instanceSet_iff {τ : CaseSort genSignature.Base} {u v : Term signature}
+    {Γ Γ' : SortCtx genSignature} {ℓ ℓ' : Term signature} (h : IsAntiUnifier τ u v Γ ℓ)
+    (h' : IsAntiUnifier τ u v Γ' ℓ') (w : Term signature) :
+    InstanceSet genSignature Γ ℓ w ↔ InstanceSet genSignature Γ' ℓ' w :=
+  ⟨h.2.2.2 Γ' ℓ' h'.1 h'.2.1 h'.2.2.1 w, h'.2.2.2 Γ ℓ h.1 h.2.1 h.2.2.1 w⟩
+
+end AntiUnifiers
 
 end TranscendentalSyntax.MLL.CaseTyped

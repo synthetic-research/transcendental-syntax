@@ -18,11 +18,30 @@ Nothing imports this module.
   the generic star and `T` the star at `l`, are per-star arrows with the same capped hitting
   function and are context-equivalent, by `contextEquiv_of_maskedBranch`: every pair of `T` is a
   pair of each `R`.
+- *The unit arrow with no star, one star and two* (`calUnit_none`, `calUnit_one`, `calUnit_two`;
+  item 8): the three cases of `unit_arrow_cases`, on the empty constellation, on
+  `[+i(⋆), −o(⋆)]` and on that star twice. The first passes the point `[−i(⋆)]` and is no member;
+  the second is a member of `⊢ 1^⊥, 1`; the third has ill-shaped splits and fails every test.
+  They are pairwise not `≃_c` (`calUnit_not_equivC`), while against the point each has exactly
+  one shadow class (`calUnit_shadowCount`): the shadow count does not tell them apart there.
+- *A nonempty incompatible selected join* (`calIncompatibleJoin`; items 3 and 8):
+  `[+i(⋆), −o(l)] : 1 → 2` then `[+i(r), −o(⋆)] : 2 → 1`, each with a star and with no compatible
+  pair. Every selected composite, and every ordinary one, is the empty constellation; one exists,
+  with no `HMGU`; and every further composite with a per-star arrow is empty by absorption.
+- *Sorted anti-unification* (`calAntiUnify_diagonal`, `calAntiUnify_antiDiagonal`,
+  `calAntiUnify_sorts`; item 2). At `2 × 2`, the least typed pattern of `(l, l)` and `(r, r)` is
+  `(x, x)`, whose instances are those two; that of `(l, r)` and `(r, l)` is `(x, y)` with two
+  distinct variables, whose instances are all four values. At `(1 + 2) × (1 + (1 + 2))`, one
+  pair of terms that disagrees at both components gives two distinct variables, the sorts being
+  different, and one variable at `(1 + 2) × (1 + 2)`. Each is stated as the term that `antiUnify`
+  computes and, for every anti-unifier, as its instance set.
 
 **Source contract.**
 - The review of #526 (review 6164129859), quoted in each docstring. Item 8: "Add a general
   masked-branch lemma (T relation contained in two distinct existing stars), and explicit unit
   0/1/2 and nonempty incompatible selected-join calibration if desired."
+  Item 2: "Recommend explicit diagonal-vs-antidiagonal and different-sort disagreement
+  calibration later; avoid claiming a unique syntactic normal form or a general syntactic MGU."
 - The brief of this step (porter C1B, wave 6 of #58's C3 programme): the fixtures and their
   wording.
 - The statement of the track's third fixture, `Fixtures.fixtureContainedBranch`
@@ -32,6 +51,8 @@ Nothing imports this module.
 - Anything beyond these instances. No identity type, quotient type, higher structure or category,
   and nothing about univalence.
 - Anything with pairing in the contexts.
+- A normal form of anti-unifiers, or a most general unifier: the T1 fixtures compare instance
+  sets, and name the term that `antiUnify` computes without calling it the only one.
 - A new pole, observation or execution; no existing statement changes.
 
 **Choices made here.**
@@ -39,19 +60,45 @@ Nothing imports this module.
   statement module between: the review asks for calibrations of theorems already stated.
 - *The third fixture's constellations* are those of `Fixtures.fixtureContainedBranch`, and the
   theorem states that fixture's first four clauses, in its orientation.
+- *The unit arrows* are the empty constellation, `oneStarArrow ⋆ ⋆` and
+  `groundSplit [⋆, ⋆] fun _ => ⋆`; "none, one, several" is read at the window `(⋆, ⋆)`, as
+  `unit_arrow_cases` states it.
+- *The incompatible join* is the smallest: one closed star on each side, `l` against `r` at `2`.
+  Its existence clause needs no `HMGU`, through H3c's class count for closed tables.
+- *The two sorts* of the third T1 fixture are `1 + 2` and `1 + (1 + 2)`, the smallest pair that
+  shares two values with different heads: `inl ⋆` and `inr (inl ⋆)`.
+- *"The least typed pattern"* is read as: an anti-unifier (`IsAntiUnifier`), and what every
+  anti-unifier's instances are.
 
 **Choice.** `calContainedBranch_masked` uses `Classical.choice`, through
 `contextEquiv_of_maskedBranch`; `starRelates_genericStar_iff` and `perStarArrow_constSplit` use
 `propext` and `Quot.sound` at most.
+`calUnit_none`, `calUnit_one`, `calUnit_two` and `calUnit_not_equivC` use it, through D1-a and
+IC6 (a member is R_c-shaped and has a star) and `unit_arrow_cases`; `calIncompatibleJoin` through
+the selected execution. `calUnit_shadowCount`, the three T1 fixtures and their support
+(`closedSorted_ctxVW`, `instanceSet_pairVV_iff`, `instanceSet_pairVW_iff`,
+`instanceSet_pairVars_mix`, `antiUnify_pairVars_mix`), `perStarArrow_unitTwice` and
+`admitsInput_unit_of_occurs` use none.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here: nothing.
 Calibration, proved: `calContainedBranch_masked` (G1.comp, given S0.* and S1.wire). Support,
 proved: `starRelates_genericStar_iff` and `perStarArrow_constSplit` (S0.sequent).
+Calibration, proved: the five theorems on the unit arrows (G1.eqc, given S0.*);
+`calIncompatibleJoin` (G1.comp, given S0.* and S1.wire); the three T1 fixtures (G1.rel, given
+S0.*), with their data `calWide` and `calWider` (S0.sorts). Support, proved:
+`perStarArrow_unitTwice` and `admitsInput_unit_of_occurs` (S0.sequent); `closedSorted_ctxVW`,
+`instanceSet_pairVV_iff`, `instanceSet_pairVW_iff`, `instanceSet_pairVars_mix` and
+`antiUnify_pairVars_mix` (S0.pres).
 
 **Imports.** `CaseTyped.ContextualCongruenceLaws`, for the masked-branch lemma and the track's
 follow-ups; through it `CaseTyped.ContextualCongruenceProofs` (`perStarArrow_groundSplit`,
 `starRelates_groundSplit_iff`, `StarRelates.isValue`) and `CaseTyped.Exactness`
 (`inT_genericPoint`, `genericCtx`).
+Through it also `CaseTyped.PointBiorthogonals` (`Fixtures.pairVV`, `Fixtures.pairVW`,
+`Fixtures.ctxVW`, `Fixtures.twoTwo`, `pairTerm_inj`), `CaseTyped.CutDischarge` (`ClosedRows`,
+`TableCompatible`, `cutTableClassesComplete_holds`, `isSelectedExecution_iff_eq_empty`),
+`CaseTyped.AnchoredProbes` (`shadowClassCount_probe_one`) and `CaseTyped.Members`
+(`rcShaped_of_arrowSequent`).
 It is a calibration module: it imports no other calibration module, and no module imports it.
 -/
 
@@ -169,5 +216,572 @@ theorem calContainedBranch_masked (ha : κ a = some Fixtures.two) (hb : κ b = s
   exact ⟨h3, h2, h₃.symm, h₂⟩
 
 end MaskedBranch
+
+/-! ## The unit arrow with no star, one star and two
+
+The three cases that `unit_arrow_cases` distinguishes, each on a named constellation at `1 → 1`:
+the empty constellation, the one star `[+i(⋆), −o(⋆)]`, and that star twice. No execution enters
+these statements. -/
+
+section UnitArrows
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {u : Nat}
+
+/-- **The star `[+i(⋆), −o(⋆)]` twice is a per-star arrow `1 → 1`** (support; ledger
+S0.sequent). -/
+theorem perStarArrow_unitTwice (hu : κ u = some .one) :
+    PerStarArrow κ u u (groundSplit [unitTerm, unitTerm] fun _ => unitTerm) :=
+  perStarArrow_groundSplit hu hu fun c hc => by
+    have hc' : c = unitTerm := by
+      rcases List.mem_cons.mp hc with h | h
+      · exact h
+      · exact List.mem_singleton.mp h
+    rw [hc']
+    exact ⟨fun _ => none, InTWith.unit, InTWith.unit⟩
+
+/-- **Every star of a per-star arrow `1 → 1` admits `⋆`** (support; ledger S0.sequent): it relates
+some pair of values of `1` (`exists_starRelates_of_occurs`), and `⋆` is the only one. -/
+theorem admitsInput_unit_of_occurs {E : RawConstellation signature} (hu : κ u = some .one)
+    (hE : PerStarArrow κ u u E) {o : Nat} (ho : Occurs E o) :
+    AdmitsInput genSignature (arrowLocation κ u u) (rootSite 0) E unitTerm o := by
+  obtain ⟨x, z, hr⟩ := exists_starRelates_of_occurs hE ho
+  have hx := eq_unitTerm_of_isValue_one (hr.isValue hu hu hE.shape).1
+  rw [hx] at hr
+  exact hr.admitsInput hE.shape
+
+/-- **The unit arrow with no star** (calibration; ledger G1.eqc, given S0.*; the review of #526,
+item 8: "explicit unit 0/1/2 … calibration"; item 6: "empty passes a typed point test, exactly
+one is a member, many fail every test"): the empty constellation is a per-star arrow `1 → 1`
+with no star inside the window `(⋆, ⋆)`, the first case of `unit_arrow_cases`. It passes the
+point `[−i(⋆)]` (`psh_empty_point`), and it is no member of `⊢ 1^⊥, 1`, a member being R_c-shaped
+and so having a star. -/
+theorem calUnit_none (hu : κ u = some .one) :
+    PerStarArrow κ u u (emptyConstellation signature) ∧
+      ¬ HitOnce κ u u (emptyConstellation signature) (pointWindow unitTerm unitTerm) ∧
+      PSh (arrowLocation κ u u) (emptyConstellation signature) (point (rootSite 0) unitTerm) ∧
+      ¬ arrowSequent κ u u (emptyConstellation signature) :=
+  ⟨perStarArrow_emptyConstellation, fun ⟨o, ho⟩ => not_occurs_empty signature o ho.occurs,
+    (psh_empty_point hu InTWith.unit).2, fun hm => by
+      obtain ⟨k, hk⟩ := exists_occurs_of_rcShaped (rcShaped_of_arrowSequent hu hu hm)
+      exact not_occurs_empty signature k hk⟩
+
+/-- **The unit arrow with one star** (calibration; ledger G1.eqc, given S0.*; the review of #526,
+item 8, with item 6): `[+i(⋆), −o(⋆)]` is a per-star arrow `1 → 1` with a star, and no two
+distinct stars, inside the window `(⋆, ⋆)`; so it is a member of `⊢ 1^⊥, 1`, the second case of
+`unit_arrow_cases`. -/
+theorem calUnit_one (hu : κ u = some .one) :
+    PerStarArrow κ u u (oneStarArrow unitTerm unitTerm) ∧
+      HitOnce κ u u (oneStarArrow unitTerm unitTerm) (pointWindow unitTerm unitTerm) ∧
+      ¬ HitTwice κ u u (oneStarArrow unitTerm unitTerm) (pointWindow unitTerm unitTerm) ∧
+      arrowSequent κ u u (oneStarArrow unitTerm unitTerm) := by
+  have hE : PerStarArrow κ u u (oneStarArrow unitTerm unitTerm) :=
+    perStarArrow_oneStarArrow (Γ := fun _ => none) hu hu InTWith.unit InTWith.unit
+  have h1 : HitOnce κ u u (oneStarArrow unitTerm unitTerm) (pointWindow unitTerm unitTerm) :=
+    ⟨0, (starHits_unit_iff hu hE).mpr (occurs_oneStarArrow.mpr rfl)⟩
+  have h2 : ¬ HitTwice κ u u (oneStarArrow unitTerm unitTerm) (pointWindow unitTerm unitTerm) :=
+    fun ⟨o, o', hoo, ho, ho'⟩ => hoo ((occurs_oneStarArrow.mp ho.occurs).trans
+      (occurs_oneStarArrow.mp ho'.occurs).symm)
+  exact ⟨hE, h1, h2, (unit_arrow_cases hu hE).2.1 h1 h2⟩
+
+/-- **The unit arrow with two stars** (calibration; ledger G1.eqc, given S0.*; the review of #526,
+item 8, with item 6): `[+i(⋆), −o(⋆)]` twice is a per-star arrow `1 → 1` with two distinct stars
+inside the window `(⋆, ⋆)`; so its splits are ill-shaped, the third case of `unit_arrow_cases`,
+and it fails every test (`not_psh_of_not_splitsWellShaped`). -/
+theorem calUnit_two (hu : κ u = some .one) :
+    PerStarArrow κ u u (groundSplit [unitTerm, unitTerm] fun _ => unitTerm) ∧
+      HitTwice κ u u (groundSplit [unitTerm, unitTerm] fun _ => unitTerm)
+        (pointWindow unitTerm unitTerm) ∧
+      ¬ SplitsWellShaped (arrowLocation κ u u)
+        (groundSplit [unitTerm, unitTerm] fun _ => unitTerm) ∧
+      ∀ T, ¬ PSh (arrowLocation κ u u) (groundSplit [unitTerm, unitTerm] fun _ => unitTerm) T := by
+  have hE := perStarArrow_unitTwice hu
+  have h2 : HitTwice κ u u (groundSplit [unitTerm, unitTerm] fun _ => unitTerm)
+      (pointWindow unitTerm unitTerm) :=
+    ⟨0, 1, by decide, (starHits_unit_iff hu hE).mpr (occurs_groundSplit.mpr (by decide)),
+      (starHits_unit_iff hu hE).mpr (occurs_groundSplit.mpr (by decide))⟩
+  have hsw := (unit_arrow_cases hu hE).2.2 h2
+  exact ⟨hE, h2, hsw, fun _ => not_psh_of_not_splitsWellShaped hsw⟩
+
+/-- **One shadow class against the point, with no star, one or two** (calibration; ledger G1.eqc,
+given S0.*; the review of #526, item 9: "not newly derived identity or multiplicity from the
+shadow pole alone"): against the point `[−i(⋆)]` at `⊢ 1^⊥, 1`, the correct saturated diagrams
+form exactly one shadow class for each of the three unit arrows: the point alone for the empty
+constellation (`psh_empty_point`), and one class of anchored diagrams however many stars admit
+`⋆` (`shadowClassCount_probe_one`). So the count clause of `P_sh` does not tell the three apart
+at this test. The two-star arrow fails it by the universe clause (`calUnit_two`); the empty
+constellation passes it (`calUnit_none`). No choice. -/
+theorem calUnit_shadowCount (hu : κ u = some .one) :
+    ShadowClassCount (arrowLocation κ u u) (emptyConstellation signature)
+        (point (rootSite 0) unitTerm) 1 ∧
+      ShadowClassCount (arrowLocation κ u u) (oneStarArrow unitTerm unitTerm)
+        (point (rootSite 0) unitTerm) 1 ∧
+      ShadowClassCount (arrowLocation κ u u) (groundSplit [unitTerm, unitTerm] fun _ => unitTerm)
+        (point (rootSite 0) unitTerm) 1 := by
+  have hv : IsValue genSignature .one unitTerm := InTWith.unit
+  have hct : (arrowLocation κ u u).IsCaseTyped (rootSite 0) :=
+    ⟨.one, arrowLocation_sites.mpr (.inl rfl), arrowLocation_sortAt_input.trans hu⟩
+  have h1 : PerStarArrow κ u u (oneStarArrow unitTerm unitTerm) :=
+    perStarArrow_oneStarArrow (Γ := fun _ => none) hu hu InTWith.unit InTWith.unit
+  have h2 := perStarArrow_unitTwice hu
+  exact ⟨(psh_empty_point hu hv).2.2,
+    shadowClassCount_probe_one rootSite_zero_ne_one hct h1.shape h1.typed (InTWith.plainTerm hv)
+      (ground_of_isValue hv) (admitsInput_unit_of_occurs hu h1 (occurs_oneStarArrow.mpr rfl)),
+    shadowClassCount_probe_one rootSite_zero_ne_one hct h2.shape h2.typed (InTWith.plainTerm hv)
+      (ground_of_isValue hv)
+      (admitsInput_unit_of_occurs hu h2 (o := 0) (occurs_groundSplit.mpr (by decide)))⟩
+
+/-- **The three unit arrows are pairwise not `≃_c`** (calibration; ledger G1.eqc, given S0.*; the
+review of #526, item 6: "Membership preservation and the empty nonmember proof keep all three
+distinct"): the empty constellation, the one star and the two stars at `1 → 1` have none, one and
+several stars inside the window `(⋆, ⋆)`, and two per-star arrows `1 → 1` that are `≃_c` have none,
+one or several alike (`sameHitsAt_unit_of_equivC`). -/
+theorem calUnit_not_equivC (hu : κ u = some .one) :
+    ¬ EquivC (arrowLocation κ u u) (emptyConstellation signature)
+        (oneStarArrow unitTerm unitTerm) ∧
+      ¬ EquivC (arrowLocation κ u u) (oneStarArrow unitTerm unitTerm)
+        (groundSplit [unitTerm, unitTerm] fun _ => unitTerm) ∧
+      ¬ EquivC (arrowLocation κ u u) (emptyConstellation signature)
+        (groundSplit [unitTerm, unitTerm] fun _ => unitTerm) := by
+  obtain ⟨h0, n0, -, -⟩ := calUnit_none hu
+  obtain ⟨h1, o1, n1, -⟩ := calUnit_one hu
+  obtain ⟨h2, t2, -, -⟩ := calUnit_two hu
+  have o2 : HitOnce κ u u (groundSplit [unitTerm, unitTerm] fun _ => unitTerm)
+      (pointWindow unitTerm unitTerm) :=
+    let ⟨o, _, _, ho, _⟩ := t2
+    ⟨o, ho⟩
+  exact ⟨fun h => n0 ((sameHitsAt_unit_of_equivC hu h0 h1 h).1.mpr o1),
+    fun h => n1 ((sameHitsAt_unit_of_equivC hu h1 h2 h).2.mpr t2),
+    fun h => n0 ((sameHitsAt_unit_of_equivC hu h0 h2 h).1.mpr o2)⟩
+
+end UnitArrows
+
+/-! ## A nonempty incompatible selected join -/
+
+section IncompatibleJoin
+
+variable {κ : Nat → Option (CaseSort genSignature.Base)} {u a : Nat}
+
+/-- **Two per-star arrows with a star each and no compatible pair** (calibration; ledger G1.comp,
+given S0.* and S1.wire; the review of #526, item 8: "explicit … nonempty incompatible
+selected-join calibration"; item 3: "nonempty incompatible factors are allowed to have no output
+occurrence"): `f = [+i(⋆), −o(l)] : 1 → 2` and `g = [+i(r), −o(⋆)] : 2 → 1`, with `l = inl ⋆` and
+`r = inr ⋆`.
+- Each is a per-star arrow with a star.
+- No star of `f` relates a value to one that a star of `g` relates on: `f`'s outputs are `l`, and
+  `g` admits `r` alone.
+- *Every execution*: every selected composite of `f` then `g` is the empty constellation
+  (`selected_eq_empty_iff`), and so is every ordinary composite, the two having the same
+  composites (`selected_perStar_cases`): this emptiness is not empty absorption.
+- *Existence, apart*: a selected composite exists, with no `HMGU`. The two arrows are the closed
+  tables `[(⋆, l)]` and `[(r, ⋆)]`, whose correct saturated diagrams are the compatible pairs'
+  (`cutTableClassesComplete_holds`), of which there is none; so the empty constellation is a
+  selected execution (`isSelectedExecution_iff_eq_empty`).
+- *A further context composes by absorption*: every selected composite of (a selected composite of
+  `f` then `g`) then a per-star `h : 1 → C` is the empty constellation, by empty absorption
+  (`selected_perStar_cases`), whether or not `h` has a star. So the track's two-sided contexts use
+  the selected execution's second clause even where all three arrows have a star. -/
+theorem calIncompatibleJoin (hu : κ u = some .one) (ha : κ a = some Fixtures.two) :
+    PerStarArrow κ u a (oneStarArrow unitTerm (inlTerm unitTerm)) ∧
+      PerStarArrow κ a u (oneStarArrow (inrTerm unitTerm) unitTerm) ∧
+      (∃ k, Occurs (oneStarArrow unitTerm (inlTerm unitTerm)) k) ∧
+      (∃ j, Occurs (oneStarArrow (inrTerm unitTerm) unitTerm) j) ∧
+      (∀ k j x y z, StarRelates κ u a (oneStarArrow unitTerm (inlTerm unitTerm)) k x y →
+        ¬ StarRelates κ a u (oneStarArrow (inrTerm unitTerm) unitTerm) j y z) ∧
+      (∀ E, SelectedCompositeExecution a (oneStarArrow unitTerm (inlTerm unitTerm))
+        (oneStarArrow (inrTerm unitTerm) unitTerm) E → E = emptyConstellation signature) ∧
+      (∀ E, CompositeExecution a (oneStarArrow unitTerm (inlTerm unitTerm))
+        (oneStarArrow (inrTerm unitTerm) unitTerm) E → E = emptyConstellation signature) ∧
+      (∃ E, SelectedCompositeExecution a (oneStarArrow unitTerm (inlTerm unitTerm))
+        (oneStarArrow (inrTerm unitTerm) unitTerm) E) ∧
+      ∀ (c : Nat) (C : CaseSort genSignature.Base) (h E₁ E : RawConstellation signature),
+        κ c = some C → PerStarArrow κ u c h →
+        SelectedCompositeExecution a (oneStarArrow unitTerm (inlTerm unitTerm))
+          (oneStarArrow (inrTerm unitTerm) unitTerm) E₁ →
+        SelectedCompositeExecution u E₁ h E → E = emptyConstellation signature := by
+  have hv : IsValue genSignature .one unitTerm := InTWith.unit
+  have hl : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  have hr : IsValue genSignature Fixtures.two (inrTerm unitTerm) := .inr .unit
+  have hf : PerStarArrow κ u a (oneStarArrow unitTerm (inlTerm unitTerm)) :=
+    perStarArrow_oneStarArrow hu ha (isValue_iff_inT_none.mp hv) (isValue_iff_inT_none.mp hl)
+  have hg : PerStarArrow κ a u (oneStarArrow (inrTerm unitTerm) unitTerm) :=
+    perStarArrow_oneStarArrow ha hu (isValue_iff_inT_none.mp hr) (isValue_iff_inT_none.mp hv)
+  have hfne : ∃ k, Occurs (oneStarArrow unitTerm (inlTerm unitTerm)) k :=
+    ⟨0, occurs_oneStarArrow.mpr rfl⟩
+  have hgne : ∃ j, Occurs (oneStarArrow (inrTerm unitTerm) unitTerm) j :=
+    ⟨0, occurs_oneStarArrow.mpr rfl⟩
+  have hno : ∀ k j x y z, StarRelates κ u a (oneStarArrow unitTerm (inlTerm unitTerm)) k x y →
+      ¬ StarRelates κ a u (oneStarArrow (inrTerm unitTerm) unitTerm) j y z := by
+    intro k j x y z hxy hyz
+    obtain ⟨-, σ, -, -, hy⟩ := (starRelates_oneStarArrow_iff hu ha (isValue_iff_inT_none.mp hv)
+      (isValue_iff_inT_none.mp hl) x y).mp hxy
+    obtain ⟨-, τ, -, hy', -⟩ := (starRelates_oneStarArrow_iff ha hu (isValue_iff_inT_none.mp hr)
+      (isValue_iff_inT_none.mp hv) y z).mp hyz
+    rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hl)] at hy
+    rw [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hr)] at hy'
+    exact inlTerm_ne_inrTerm (hy.trans hy'.symm)
+  have hsel : ∀ E, SelectedCompositeExecution a (oneStarArrow unitTerm (inlTerm unitTerm))
+      (oneStarArrow (inrTerm unitTerm) unitTerm) E → E = emptyConstellation signature :=
+    fun E hE => (selected_eq_empty_iff hu ha hu hf hg hE).mpr hno
+  refine ⟨hf, hg, hfne, hgne, hno, hsel,
+    fun E hE => hsel E (((selected_perStar_cases hf hg).1 ⟨hfne, hgne⟩ E).mpr hE), ?_,
+    fun c C h E₁ E _ hh hE₁ hE => ?_⟩
+  · -- existence, with no `HMGU`: the two arrows are closed tables with no compatible pair
+    have hF : ClosedRows [(unitTerm, inlTerm unitTerm)] := by
+      intro r hr'
+      rw [List.mem_singleton] at hr'
+      subst hr'
+      exact ⟨⟨InTWith.plainTerm hv, ground_of_isValue hv⟩,
+        ⟨InTWith.plainTerm hl, ground_of_isValue hl⟩⟩
+    have hG : ClosedRows [(inrTerm unitTerm, unitTerm)] := by
+      intro r hr'
+      rw [List.mem_singleton] at hr'
+      subst hr'
+      exact ⟨⟨InTWith.plainTerm hr, ground_of_isValue hr⟩,
+        ⟨InTWith.plainTerm hv, ground_of_isValue hv⟩⟩
+    have hnc : ∀ k j, ¬ TableCompatible [(unitTerm, inlTerm unitTerm)]
+        [(inrTerm unitTerm, unitTerm)] k j := by
+      rintro k j ⟨r, r', hk, hj, he⟩
+      have h1 := List.mem_singleton.mp (List.mem_of_getElem? hk)
+      have h2 := List.mem_singleton.mp (List.mem_of_getElem? hj)
+      subst h1 h2
+      exact inlTerm_ne_inrTerm he
+    obtain ⟨D, -, -, hcov⟩ := cutTableClassesComplete_holds a LocalisedStellar.rootOut
+      LocalisedStellar.rootIn _ _ compositeRelocations_root hF hG (List.cons_ne_nil _ _)
+      (List.cons_ne_nil _ _)
+    have hemp : IsSelectedExecution DualD (cutSites (.negAtom a) (2, []) (3, []))
+        (compositeUnion a LocalisedStellar.rootOut LocalisedStellar.rootIn
+          (rowTable [(unitTerm, inlTerm unitTerm)]) (rowTable [(inrTerm unitTerm, unitTerm)]))
+        (emptyConstellation signature) :=
+      (isSelectedExecution_iff_eq_empty fun δ hδ _ => by
+        obtain ⟨q, -⟩ := hcov δ hδ
+        exact hnc _ _ q.2).mpr rfl
+    exact ⟨_, _, _, compositeRelocations_root, hemp⟩
+  · rw [hsel E₁ hE₁] at hE
+    exact ((selected_perStar_cases (a := u) perStarArrow_emptyConstellation hh).2
+      (.inl (not_occurs_empty signature)) E).mp hE
+
+end IncompatibleJoin
+
+/-! ## Sorted anti-unification at the diagonal, at the anti-diagonal and at two sorts
+
+T1's pattern, `antiUnify`, names a variable by the sort and the ordered pair of the two values
+that disagree. So one ordered pair at one sort gives one variable, the reversed pair another, and
+the same pair at another sort a third. Each case is read twice: as the term that `antiUnify`
+computes, and, for every anti-unifier, as its instance set, which does not depend on the term
+(`IsAntiUnifier.instanceSet_iff`). -/
+
+section AntiUnifiers
+
+/-- **A closed sorted substitution for the context of `v` and `w`** (support; ledger S0.pres): a
+value of `σ` at each of the two variables that `Fixtures.ctxVW σ` sorts. -/
+theorem closedSorted_ctxVW {σ : CaseSort genSignature.Base} {θ : Nat → Term signature}
+    (h0 : IsValue genSignature σ (θ 0)) (h1 : IsValue genSignature σ (θ 1)) :
+    ClosedSorted genSignature (Fixtures.ctxVW σ) θ := by
+  intro y s hy
+  by_cases hle : y ≤ 1
+  · rw [Fixtures.ctxVW, ite_eq_left hle] at hy
+    cases hy
+    match y, hle with
+    | 0, _ => exact h0
+    | 1, _ => exact h1
+  · rw [Fixtures.ctxVW, ite_eq_right hle] at hy
+    cases hy
+
+/-- **The instances of `pair(v, v)`** (support; ledger S0.pres): at `σ × σ`, the pairs `(c, c)` of
+a value `c` of `σ`, the diagonal. -/
+theorem instanceSet_pairVV_iff (σ : CaseSort genSignature.Base) (w : Term signature) :
+    InstanceSet genSignature (Fixtures.ctxVW σ) Fixtures.pairVV w ↔
+      ∃ c, IsValue genSignature σ c ∧ w = pairTerm c c := by
+  constructor
+  · rintro ⟨θ, hθ, rfl⟩
+    exact ⟨θ 0, hθ 0 σ (Fixtures.ctxVW_zero σ), subst_pairTerm θ _ _⟩
+  · rintro ⟨c, hc, rfl⟩
+    exact ⟨fun _ => c, closedSorted_ctxVW hc hc, subst_pairTerm _ _ _⟩
+
+/-- **The instances of `pair(v, w)`** (support; ledger S0.pres): at `σ × σ`, every pair of two
+values of `σ`. -/
+theorem instanceSet_pairVW_iff (σ : CaseSort genSignature.Base) (w : Term signature) :
+    InstanceSet genSignature (Fixtures.ctxVW σ) Fixtures.pairVW w ↔
+      ∃ c d, IsValue genSignature σ c ∧ IsValue genSignature σ d ∧ w = pairTerm c d := by
+  constructor
+  · rintro ⟨θ, hθ, rfl⟩
+    exact ⟨θ 0, θ 1, hθ 0 σ (Fixtures.ctxVW_zero σ), hθ 1 σ (Fixtures.ctxVW_one σ),
+      subst_pairTerm θ _ _⟩
+  · rintro ⟨c, d, hc, hd, rfl⟩
+    refine ⟨fun y => if y = 0 then c else d, closedSorted_ctxVW ?_ ?_, subst_pairTerm _ _ _⟩
+    · show IsValue genSignature σ (if (0 : Nat) = 0 then c else d)
+      rw [ite_eq_left rfl]
+      exact hc
+    · show IsValue genSignature σ (if (1 : Nat) = 0 then c else d)
+      rw [ite_eq_right (by decide)]
+      exact hd
+
+/-- **A pair of two distinct variables has the mixed pairs as instances** (support; ledger
+S0.pres): for two closed sorted substitutions `θ` and `θ'` of one context, `(θ x, θ' y)` is an
+instance of `pair(x, y)` when `x ≠ y`: the substitution that follows `θ'` at `y` and `θ`
+elsewhere is closed and sorted. The sorts of `x` and `y` are not asked. -/
+theorem instanceSet_pairVars_mix {Γ : SortCtx genSignature} {x y : Nat} (hxy : x ≠ y)
+    {θ θ' : Nat → Term signature} (hθ : ClosedSorted genSignature Γ θ)
+    (hθ' : ClosedSorted genSignature Γ θ') :
+    InstanceSet genSignature Γ (pairTerm (.var x) (.var y)) (pairTerm (θ x) (θ' y)) := by
+  refine ⟨fun n => if n = y then θ' n else θ n, fun n s hn => ?_, ?_⟩
+  · show IsValue genSignature s (if n = y then θ' n else θ n)
+    by_cases h : n = y
+    · rw [ite_eq_left h]
+      exact hθ' n s hn
+    · rw [ite_eq_right h]
+      exact hθ n s hn
+  · rw [subst_pairTerm]
+    show pairTerm (if x = y then θ' x else θ x) (if y = y then θ' y else θ y) = _
+    rw [ite_eq_right hxy, ite_eq_left rfl]
+
+/-- **Where T1's pattern at a product is two distinct variables, the mixed pairs are its
+instances** (support; ledger S0.pres): if `antiUnify` sends `(u₁, u₂)` and `(v₁, v₂)`, values of
+`s × s'`, to `pair(x, y)` with `x ≠ y`, then, under a context for which that term is an
+anti-unifier of the two (`isAntiUnifier_antiUnify`), `(u₁, v₂)` and `(v₁, u₂)` are instances of
+it: T1's two substitutions, mixed (`instanceSet_pairVars_mix`). The two components are then
+independent. No choice. -/
+theorem antiUnify_pairVars_mix {s s' : CaseSort genSignature.Base}
+    {u₁ v₁ u₂ v₂ : Term signature} (hu₁ : IsValue genSignature s u₁)
+    (hv₁ : IsValue genSignature s v₁) (hu₂ : IsValue genSignature s' u₂)
+    (hv₂ : IsValue genSignature s' v₂) {x y : Nat} (hxy : x ≠ y)
+    (he : antiUnify (.prod s s') (pairTerm u₁ u₂) (pairTerm v₁ v₂) =
+      pairTerm (.var x) (.var y)) :
+    ∃ Γ, IsAntiUnifier (.prod s s') (pairTerm u₁ u₂) (pairTerm v₁ v₂) Γ
+        (pairTerm (.var x) (.var y)) ∧
+      InstanceSet genSignature Γ (pairTerm (.var x) (.var y)) (pairTerm u₁ v₂) ∧
+      InstanceSet genSignature Γ (pairTerm (.var x) (.var y)) (pairTerm v₁ u₂) := by
+  obtain ⟨Γ, hAU, θ, θ', hθ, hθ', e, e', -, -⟩ :=
+    isAntiUnifier_antiUnify (InTWith.pair hu₁ hu₂ : IsValue genSignature (.prod s s') _)
+      (InTWith.pair hv₁ hv₂ : IsValue genSignature (.prod s s') _)
+  rw [he] at hAU e e'
+  rw [subst_pairTerm] at e e'
+  obtain ⟨a₁, a₂⟩ := pairTerm_inj e
+  obtain ⟨b₁, b₂⟩ := pairTerm_inj e'
+  have a₁' : θ x = u₁ := a₁
+  have a₂' : θ y = u₂ := a₂
+  have b₁' : θ' x = v₁ := b₁
+  have b₂' : θ' y = v₂ := b₂
+  refine ⟨Γ, hAU, ?_, ?_⟩
+  · have h := instanceSet_pairVars_mix hxy hθ hθ'
+    rw [a₁', b₂'] at h
+    exact h
+  · have h := instanceSet_pairVars_mix hxy hθ' hθ
+    rw [b₁', a₂'] at h
+    exact h
+
+/-- **T1 at the diagonal of `2 × 2`: `(x, x)`** (calibration; ledger G1.rel, given S0.*; the
+review of #526, item 2: "for (l,l) and (r,r) the least typed pattern is (x,x), not (x,y) …
+Recommend explicit diagonal-vs-antidiagonal … calibration later"): for the values `(l, l)` and
+`(r, r)` of `2 × 2`,
+- `antiUnify` gives `pair(x, x)`, `x` the variable of the disagreement `(l, r)` at `2`, twice;
+- `pair(v, v)`, `v` the variable `0`, is an anti-unifier too (`Fixtures.pairVV`, under
+  `Fixtures.ctxVW`): the name of the variable is free;
+- every anti-unifier of the two, under any context, has exactly `(l, l)` and `(r, r)` as
+  instances.
+
+So the least typed pattern of the two is `(x, x)` up to its instance set, which is the diagonal;
+`(l, r)` is not an instance. No normal form is claimed: the first two clauses give two
+anti-unifiers that are different terms. No `HMGU`, and no choice. -/
+theorem calAntiUnify_diagonal :
+    antiUnify Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (inrTerm unitTerm) (inrTerm unitTerm)) =
+      pairTerm (.var (disagreementVar Fixtures.two (inlTerm unitTerm) (inrTerm unitTerm)))
+        (.var (disagreementVar Fixtures.two (inlTerm unitTerm) (inrTerm unitTerm))) ∧
+    IsAntiUnifier Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+      (pairTerm (inrTerm unitTerm) (inrTerm unitTerm)) (Fixtures.ctxVW Fixtures.two)
+      Fixtures.pairVV ∧
+    ∀ (Γ : SortCtx genSignature) (ℓ : Term signature),
+      IsAntiUnifier Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (inrTerm unitTerm) (inrTerm unitTerm)) Γ ℓ →
+      ∀ w, InstanceSet genSignature Γ ℓ w ↔
+        (w = pairTerm (inlTerm unitTerm) (inlTerm unitTerm) ∨
+          w = pairTerm (inrTerm unitTerm) (inrTerm unitTerm)) := by
+  have hl : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  have hr : IsValue genSignature Fixtures.two (inrTerm unitTerm) := .inr .unit
+  -- the instances of `pair(v, v)` at `2 × 2`: the two diagonal values
+  have hVV : ∀ w, InstanceSet genSignature (Fixtures.ctxVW Fixtures.two) Fixtures.pairVV w ↔
+      (w = pairTerm (inlTerm unitTerm) (inlTerm unitTerm) ∨
+        w = pairTerm (inrTerm unitTerm) (inrTerm unitTerm)) := by
+    intro w
+    rw [instanceSet_pairVV_iff]
+    constructor
+    · rintro ⟨c, hc, rfl⟩
+      rcases isValue_sum_inv hc with ⟨c', rfl, hc'⟩ | ⟨c', rfl, hc'⟩
+      · rw [eq_unitTerm_of_isValue_one hc']
+        exact .inl rfl
+      · rw [eq_unitTerm_of_isValue_one hc']
+        exact .inr rfl
+    · rintro (rfl | rfl)
+      · exact ⟨_, hl, rfl⟩
+      · exact ⟨_, hr, rfl⟩
+  have hAU : IsAntiUnifier Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+      (pairTerm (inrTerm unitTerm) (inrTerm unitTerm)) (Fixtures.ctxVW Fixtures.two)
+      Fixtures.pairVV :=
+    ⟨Fixtures.inT_pairVV Fixtures.two, (hVV _).mpr (.inl rfl), (hVV _).mpr (.inr rfl),
+      fun Δ t _ h₁ h₂ w hw => by
+        rcases (hVV w).mp hw with rfl | rfl
+        · exact h₁
+        · exact h₂⟩
+  exact ⟨rfl, hAU, fun Γ ℓ h w => (h.instanceSet_iff hAU w).trans (hVV w)⟩
+
+/-- **T1 at the anti-diagonal of `2 × 2`: `(x, y)`** (calibration; ledger G1.rel, given S0.*; the
+review of #526, item 2: "Equal ordered disagreements reuse a variable, whereas reversed or
+differently sorted disagreements do not collide … Recommend explicit diagonal-vs-antidiagonal …
+calibration later"; the brief of this step: "that of (l, r) and (r, l) is not the same pattern.
+Say what it is"): for the values `(l, r)` and `(r, l)` of `2 × 2`,
+- `antiUnify` gives `pair(x, y)`, `x` the variable of the disagreement `(l, r)` at `2` and `y`
+  that of the reversed disagreement `(r, l)`;
+- `x ≠ y`: a variable stands for one ordered pair (`disagreementVar_inj`);
+- `pair(v, w)`, of the variables `0` and `1`, is an anti-unifier too (`Fixtures.pairVW`);
+- every anti-unifier of the two, under any context, has every value of `2 × 2` as an instance,
+  and nothing else: the least typed pattern is the generic pair, and it contains the diagonal;
+- `pair(v, v)` is not an anti-unifier of `(l, r)` and `(r, l)`, having neither as an instance;
+  and `pair(v, w)` is not one of `(l, l)` and `(r, r)`, its instance `(l, r)` being outside
+  `pair(v, v)`.
+
+So the anti-diagonal's least typed pattern is `(x, y)`, with all four values, where the
+diagonal's is `(x, x)`, with two: no typed pattern has exactly the anti-diagonal as instances.
+Up to instance sets only; no normal form and no most general unifier is claimed. No `HMGU`, and
+no choice. -/
+theorem calAntiUnify_antiDiagonal :
+    antiUnify Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))
+        (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) =
+      pairTerm (.var (disagreementVar Fixtures.two (inlTerm unitTerm) (inrTerm unitTerm)))
+        (.var (disagreementVar Fixtures.two (inrTerm unitTerm) (inlTerm unitTerm))) ∧
+    disagreementVar Fixtures.two (inlTerm unitTerm) (inrTerm unitTerm) ≠
+      disagreementVar Fixtures.two (inrTerm unitTerm) (inlTerm unitTerm) ∧
+    IsAntiUnifier Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))
+      (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) (Fixtures.ctxVW Fixtures.two)
+      Fixtures.pairVW ∧
+    (∀ (Γ : SortCtx genSignature) (ℓ : Term signature),
+      IsAntiUnifier Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))
+        (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) Γ ℓ →
+      ∀ w, InstanceSet genSignature Γ ℓ w ↔ IsValue genSignature Fixtures.twoTwo w) ∧
+    ¬ IsAntiUnifier Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))
+      (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) (Fixtures.ctxVW Fixtures.two)
+      Fixtures.pairVV ∧
+    ¬ IsAntiUnifier Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+      (pairTerm (inrTerm unitTerm) (inrTerm unitTerm)) (Fixtures.ctxVW Fixtures.two)
+      Fixtures.pairVW := by
+  have hl : IsValue genSignature Fixtures.two (inlTerm unitTerm) := .inl .unit
+  have hr : IsValue genSignature Fixtures.two (inrTerm unitTerm) := .inr .unit
+  have hne : disagreementVar Fixtures.two (inlTerm unitTerm) (inrTerm unitTerm) ≠
+      disagreementVar Fixtures.two (inrTerm unitTerm) (inlTerm unitTerm) :=
+    fun h => inlTerm_ne_inrTerm (disagreementVar_inj hl hr hr hl h).2.1
+  have he : antiUnify (.prod Fixtures.two Fixtures.two)
+      (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))
+      (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) =
+      pairTerm (.var (disagreementVar Fixtures.two (inlTerm unitTerm) (inrTerm unitTerm)))
+        (.var (disagreementVar Fixtures.two (inrTerm unitTerm) (inlTerm unitTerm))) := rfl
+  obtain ⟨Γ₀, hAU₀, hll, hrr⟩ := antiUnify_pairVars_mix hl hr hr hl hne he
+  -- every value of `2 × 2` is an instance of T1's pattern
+  have hall : ∀ w, IsValue genSignature Fixtures.twoTwo w → InstanceSet genSignature Γ₀
+      (pairTerm (.var (disagreementVar Fixtures.two (inlTerm unitTerm) (inrTerm unitTerm)))
+        (.var (disagreementVar Fixtures.two (inrTerm unitTerm) (inlTerm unitTerm)))) w := by
+    intro w hw
+    obtain ⟨c, d, rfl, hc, hd⟩ := isValue_prod_inv hw
+    rcases isValue_sum_inv hc with ⟨c', rfl, hc'⟩ | ⟨c', rfl, hc'⟩ <;>
+      rcases isValue_sum_inv hd with ⟨d', rfl, hd'⟩ | ⟨d', rfl, hd'⟩ <;>
+      rw [eq_unitTerm_of_isValue_one hc', eq_unitTerm_of_isValue_one hd']
+    · exact hll
+    · exact hAU₀.2.1
+    · exact hAU₀.2.2.1
+    · exact hrr
+  have hVW : IsAntiUnifier Fixtures.twoTwo (pairTerm (inlTerm unitTerm) (inrTerm unitTerm))
+      (pairTerm (inrTerm unitTerm) (inlTerm unitTerm)) (Fixtures.ctxVW Fixtures.two)
+      Fixtures.pairVW :=
+    ⟨Fixtures.inT_pairVW Fixtures.two, (instanceSet_pairVW_iff _ _).mpr ⟨_, _, hl, hr, rfl⟩,
+      (instanceSet_pairVW_iff _ _).mpr ⟨_, _, hr, hl, rfl⟩,
+      fun Δ t ht h₁ h₂ w hw => hAU₀.2.2.2 Δ t ht h₁ h₂ w
+        (hall w (isValue_of_instanceSet (Fixtures.inT_pairVW Fixtures.two) hw))⟩
+  refine ⟨rfl, hne, hVW, fun Γ ℓ h w => ⟨isValue_of_instanceSet h.1,
+    fun hw => (h.instanceSet_iff hAU₀ w).mpr (hall w hw)⟩, fun h => ?_, fun h => ?_⟩
+  · obtain ⟨c, -, e⟩ := (instanceSet_pairVV_iff _ _).mp h.2.1
+    obtain ⟨e₁, e₂⟩ := pairTerm_inj e
+    exact inlTerm_ne_inrTerm (e₁.trans e₂.symm)
+  · have hlr : InstanceSet genSignature (Fixtures.ctxVW Fixtures.two) Fixtures.pairVW
+        (pairTerm (inlTerm unitTerm) (inrTerm unitTerm)) :=
+      (instanceSet_pairVW_iff _ _).mpr ⟨_, _, hl, hr, rfl⟩
+    rcases (calAntiUnify_diagonal.2.2 _ _ h _).mp hlr with e | e
+    · exact inlTerm_ne_inrTerm (pairTerm_inj e).2.symm
+    · exact inlTerm_ne_inrTerm (pairTerm_inj e).1
+
+/-- **The generated type `1 + 2`** (calibration; ledger S0.sorts), with the three values `inl ⋆`,
+`inr l` and `inr r`. -/
+def calWide : CaseSort genSignature.Base := .sum .one Fixtures.two
+
+/-- **The generated type `1 + (1 + 2)`** (calibration; ledger S0.sorts). The terms `inl ⋆` and
+`inr (inl ⋆)` are values of it and of `calWide`. -/
+def calWider : CaseSort genSignature.Base := .sum .one calWide
+
+/-- **T1 at one disagreement at two sorts** (calibration; ledger G1.rel, given S0.*; the review of
+#526, item 2: "reversed or differently sorted disagreements do not collide … Recommend explicit …
+different-sort disagreement calibration later"): the terms `u = inl ⋆` and `v = inr (inl ⋆)` are
+values of the two distinct types `1 + 2` (`calWide`) and `1 + (1 + 2)` (`calWider`), and disagree
+at the head in both. Then
+- at `(1 + 2) × (1 + (1 + 2))`, `antiUnify` sends `(u, u)` and `(v, v)` to `pair(x, y)`, `x` the
+  variable of the disagreement `(u, v)` at the first sort and `y` that of the same disagreement at
+  the second, and `x ≠ y`: the sort is part of a variable's name (`disagreementVar_inj`), a sort
+  context giving a variable one sort;
+- at `(1 + 2) × (1 + 2)`, it sends them to `pair(x, x)`;
+- every anti-unifier of `(u, u)` and `(v, v)` at the first product has the mixed pair `(u, v)` as
+  an instance, and none at the second has: the two components are independent exactly when their
+  sorts differ.
+
+Up to instance sets; no normal form is claimed. No `HMGU`, and no choice. -/
+theorem calAntiUnify_sorts :
+    IsValue genSignature calWide (inlTerm unitTerm) ∧
+    IsValue genSignature calWide (inrTerm (inlTerm unitTerm)) ∧
+    IsValue genSignature calWider (inlTerm unitTerm) ∧
+    IsValue genSignature calWider (inrTerm (inlTerm unitTerm)) ∧
+    calWide ≠ calWider ∧
+    antiUnify (.prod calWide calWider) (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (inrTerm (inlTerm unitTerm)) (inrTerm (inlTerm unitTerm))) =
+      pairTerm (.var (disagreementVar calWide (inlTerm unitTerm) (inrTerm (inlTerm unitTerm))))
+        (.var (disagreementVar calWider (inlTerm unitTerm) (inrTerm (inlTerm unitTerm)))) ∧
+    disagreementVar calWide (inlTerm unitTerm) (inrTerm (inlTerm unitTerm)) ≠
+      disagreementVar calWider (inlTerm unitTerm) (inrTerm (inlTerm unitTerm)) ∧
+    antiUnify (.prod calWide calWide) (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (inrTerm (inlTerm unitTerm)) (inrTerm (inlTerm unitTerm))) =
+      pairTerm (.var (disagreementVar calWide (inlTerm unitTerm) (inrTerm (inlTerm unitTerm))))
+        (.var (disagreementVar calWide (inlTerm unitTerm) (inrTerm (inlTerm unitTerm)))) ∧
+    (∀ (Γ : SortCtx genSignature) (ℓ : Term signature),
+      IsAntiUnifier (.prod calWide calWider) (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (inrTerm (inlTerm unitTerm)) (inrTerm (inlTerm unitTerm))) Γ ℓ →
+      InstanceSet genSignature Γ ℓ (pairTerm (inlTerm unitTerm) (inrTerm (inlTerm unitTerm)))) ∧
+    ∀ (Γ : SortCtx genSignature) (ℓ : Term signature),
+      IsAntiUnifier (.prod calWide calWide) (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+        (pairTerm (inrTerm (inlTerm unitTerm)) (inrTerm (inlTerm unitTerm))) Γ ℓ →
+      ¬ InstanceSet genSignature Γ ℓ
+        (pairTerm (inlTerm unitTerm) (inrTerm (inlTerm unitTerm))) := by
+  have hu : IsValue genSignature calWide (inlTerm unitTerm) := .inl .unit
+  have hv : IsValue genSignature calWide (inrTerm (inlTerm unitTerm)) := .inr (.inl .unit)
+  have hu' : IsValue genSignature calWider (inlTerm unitTerm) := .inl .unit
+  have hv' : IsValue genSignature calWider (inrTerm (inlTerm unitTerm)) := .inr (.inl .unit)
+  have hss : calWide ≠ calWider := by
+    intro h
+    injection h with _ h
+    injection h with _ h
+    cases h
+  have hne : disagreementVar calWide (inlTerm unitTerm) (inrTerm (inlTerm unitTerm)) ≠
+      disagreementVar calWider (inlTerm unitTerm) (inrTerm (inlTerm unitTerm)) :=
+    fun h => hss (disagreementVar_inj hu hv hu' hv' h).1
+  have he : antiUnify (.prod calWide calWider) (pairTerm (inlTerm unitTerm) (inlTerm unitTerm))
+      (pairTerm (inrTerm (inlTerm unitTerm)) (inrTerm (inlTerm unitTerm))) =
+      pairTerm (.var (disagreementVar calWide (inlTerm unitTerm) (inrTerm (inlTerm unitTerm))))
+        (.var (disagreementVar calWider (inlTerm unitTerm) (inrTerm (inlTerm unitTerm)))) := rfl
+  obtain ⟨Γ₀, hAU₀, hmix, -⟩ := antiUnify_pairVars_mix hu hv hu' hv' hne he
+  refine ⟨hu, hv, hu', hv', hss, he, hne, rfl,
+    fun Γ ℓ h => (h.instanceSet_iff hAU₀ _).mpr hmix, fun Γ ℓ h hw => ?_⟩
+  have hVV : ∀ c, IsValue genSignature calWide c →
+      InstanceSet genSignature (Fixtures.ctxVW calWide) Fixtures.pairVV (pairTerm c c) :=
+    fun c hc => (instanceSet_pairVV_iff _ _).mpr ⟨c, hc, rfl⟩
+  obtain ⟨c, -, e⟩ := (instanceSet_pairVV_iff calWide _).mp
+    (h.2.2.2 _ _ (Fixtures.inT_pairVV calWide) (hVV _ hu) (hVV _ hv) _ hw)
+  obtain ⟨e₁, e₂⟩ := pairTerm_inj e
+  exact inlTerm_ne_inrTerm (e₁.trans e₂.symm)
+
+end AntiUnifiers
 
 end TranscendentalSyntax.MLL.CaseTyped
