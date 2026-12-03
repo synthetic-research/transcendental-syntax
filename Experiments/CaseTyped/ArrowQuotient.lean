@@ -22,9 +22,10 @@ generated types (`CaseTyped.ArrowCategory`: `CaseHom`, `caseArrowCategory`) and 
 over a sort signature `S`, that both repeat. Statement first: this module holds the definitions and
 every target as a `def … : Prop`, **with no proof but those a definition needs**, and nothing here
 is a hypothesis of a definition of an existing module. The statements were committed before any
-proof. Neither existing category is edited: that each is this construction's instance, by
-definition, is `CaseTyped.ArrowQuotientGenerated`'s and `CaseTyped.Naturals.ArrowQuotient`'s to
-prove.
+proof; the six targets are now proved, each in full, five in `CaseTyped.ArrowQuotientProofs` and
+`arrowQuotientNoInitial` in `CaseTyped.ArrowQuotientNoInitial`. Neither existing category is
+edited: that each is this construction's instance, by definition, is
+`CaseTyped.ArrowQuotientGenerated`'s and `CaseTyped.Naturals.ArrowQuotient`'s to prove.
 
 **What it defines**, over a sort signature `S`.
 - *The hom-types*: the typing of `⊢ A^⊥, B` fixed for the arrows `A → B` (`arrowQuotientTyping`),
@@ -50,7 +51,8 @@ prove.
   as `LocalisedStellar.CategoryData`, with the sorts of `S` as objects and `ArrowQuotientHom` as
   hom-types; its hypothesis is the unit and associativity equations of the classes.
 
-**What it states.** Each is a target.
+**What it states.** Each is a target, proved as `X_holds`: the first five in
+`CaseTyped.ArrowQuotientProofs`, the sixth in `CaseTyped.ArrowQuotientNoInitial`.
 1. `arrowQuotientTypingImmaterial`: at every assignment of `A` and `B` to two atoms, the location
    of `⊢ A^⊥, B` and its case-defined arrows are the fixed typing's; and the atom of a cut is
    immaterial to its composites.
@@ -164,7 +166,8 @@ and the statement `arrowQuotientNoInitial`. The five statements `arrowQuotientEx
 composite by `Classical.choose`, and `ArrowQuotientHom.comp`, `arrowQuotientClassLawsAt` and
 `arrowQuotientCategoryOf` inherit it.
 
-**Ledger** (plan §4). Scope: base. Targets (kind generated, lean target: each is stated here):
+**Ledger** (plan §4). Scope: base. Targets (kind generated, lean proved: each is proved in
+`CaseTyped.ArrowQuotientProofs`, but the last, in `CaseTyped.ArrowQuotientNoInitial`):
 `arrowQuotientTypingImmaterial` (G1.comp, given S0.*); `arrowQuotientStatements`,
 `arrowQuotientClasses` and `arrowQuotientCategoryExists` (G1.comp, given S0.*, S1.wire and
 L.hMGU); `arrowQuotientRelation` (G1.eqc, given S0.*, S1.wire and L.hMGU, its clause on composites
@@ -415,7 +418,8 @@ end Operations
 
 /-! ## The targets -/
 
-/-- **The statement: the fixed typing is immaterial, and so is the atom of a cut** (target; ledger
+/-- **The statement: the fixed typing is immaterial, and so is the atom of a cut** (target, proved
+in `CaseTyped.ArrowQuotientProofs`: `arrowQuotientTypingImmaterial_holds`; ledger
 G1.comp, given S0.*; the review of #496, for the generated types: "account for the fixed typing
 assignment/indexing"; the base's `arrowCategoryEquivFinSet`, its clauses 1 and 2, and
 `Naturals.natArrowTypingImmaterial`, of which this is the form over a sort signature): over every
@@ -431,7 +435,8 @@ def arrowQuotientTypingImmaterial : Prop :=
     ∀ (b b' : Nat) (f g E : RawConstellation signature),
       CompositeExecution b f g E ↔ CompositeExecution b' f g E
 
-/-- **The statement: the seven statements hold, each from exactly what it reads** (target; ledger
+/-- **The statement: the seven statements hold, each from exactly what it reads** (target, proved
+in `CaseTyped.ArrowQuotientProofs`: `arrowQuotientStatements_holds`; ledger
 G1.comp, given S0.*, S1.wire and L.hMGU; the review of #531, 6165264900, item 7: "parameterized by
 SortOracle, typed filler and the hypotheses used by generic composition/separation, not by an
 enumeration of values"), over every sort signature `S`:
@@ -457,7 +462,8 @@ def arrowQuotientStatements : Prop :=
           arrowQuotientAssocAt S) ∧
     (SortOracle S → arrowQuotientSeparationAt S)
 
-/-- **The statement: the classes, and their laws** (target; ledger G1.comp, given S0.*, S1.wire
+/-- **The statement: the classes, and their laws** (target, proved in
+`CaseTyped.ArrowQuotientProofs`: `arrowQuotientClasses_holds`; ledger G1.comp, given S0.*, S1.wire
 and L.hMGU; the review of #498, for the generated types: "with comp chosen from
 exists_composite_arrowTyping and well-defined by composite_congr_arrowTyping"), over every sort
 signature `S`:
@@ -488,7 +494,8 @@ def arrowQuotientClasses : Prop :=
           ArrowQuotientHom.ofRep E) ∧
       (arrowQuotientUnitsAt S → arrowQuotientAssocAt S → arrowQuotientClassLawsAt hι hex hA hc)
 
-/-- **The statement: the category exists, with principal unifiers** (target; ledger G1.comp, given
+/-- **The statement: the category exists, with principal unifiers** (target, proved in
+`CaseTyped.ArrowQuotientProofs`: `arrowQuotientCategoryExists_holds`; ledger G1.comp, given
 S0.*, S1.wire and L.hMGU; IK report l. 76 and l. 286, K1, for `M_c^N`; the review of #498, for the
 generated types: "construct the thin quotient interface under explicit HMGU"): over every sort
 signature with a sort oracle, a code of the sorts and a closed value of each sort, and with
@@ -508,8 +515,9 @@ def arrowQuotientCategoryExists : Prop :=
         (hA : arrowQuotientLemmaAAt S) (hc : arrowQuotientCongrAt S),
         arrowQuotientClassLawsAt hι hex hA hc
 
-/-- **The statement: the relation of a class** (target; ledger G1.eqc, given S0.*, S1.wire and
-L.hMGU; IK report §1.5, ll. 299–301, "[f] ↦ f̄ … a functor, by A4; faithful, by S"; #531's
+/-- **The statement: the relation of a class** (target, proved in
+`CaseTyped.ArrowQuotientProofs`: `arrowQuotientRelation_holds`; ledger G1.eqc, given S0.*, S1.wire
+and L.hMGU; IK report §1.5, ll. 299–301, "[f] ↦ f̄ … a functor, by A4; faithful, by S"; #531's
 `NatHom.rel`, of which this is the form over a sort signature), over every sort signature `S` at
 which Result S holds at the fixed typing (`arrowQuotientSeparationAt S`, the hypothesis of the
 relation's definition; a sort oracle gives it):
@@ -538,7 +546,8 @@ def arrowQuotientRelation : Prop :=
       ArrowQuotientHom.rel hs (ArrowQuotientHom.comp hex hA hc p q) x z ↔
         ∃ y, ArrowQuotientHom.rel hs p x y ∧ ArrowQuotientHom.rel hs q y z
 
-/-- **The statement: no sort is initial among the classes** (target; ledger G1.comp, given S0.*;
+/-- **The statement: no sort is initial among the classes** (target, proved in
+`CaseTyped.ArrowQuotientNoInitial`: `arrowQuotientNoInitial_holds`; ledger G1.comp, given S0.*;
 IK report l. 335, "No initial object. Every type has a closed value, and const a ≄_c const b :
 I → 2"; the review of #531, 6165264900, item 8: "no-initial-object theorem via two distinct
 constants to 2 from any inhabited source"; the base's `CoproductContexts.noInitialCaseHom` and
