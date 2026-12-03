@@ -73,6 +73,7 @@ import Experiments.CaseTyped.ArrowQuotientUniversalCalibration
 import Experiments.CaseTyped.ArrowQuotientDistributive
 import Experiments.CaseTyped.ArrowQuotientDistributiveProofs
 import Experiments.CaseTyped.DirectWitnesses
+import Experiments.CaseTyped.DirectWitnessesProofs
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
