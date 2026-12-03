@@ -162,6 +162,7 @@ import Experiments.CaseTyped.SelectorCalibration
 import Experiments.CaseTyped.CentralTables
 import Experiments.CaseTyped.CentralTableProofs
 import Experiments.CaseTyped.CentralTableCalibration
+import Experiments.CaseTyped.CentralStrictMaps
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

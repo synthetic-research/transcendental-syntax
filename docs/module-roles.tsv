@@ -580,6 +580,7 @@ Experiments.CaseTyped.SelectorCalibration	X
 Experiments.CaseTyped.CentralTables	X
 Experiments.CaseTyped.CentralTableProofs	X
 Experiments.CaseTyped.CentralTableCalibration	X
+Experiments.CaseTyped.CentralStrictMaps	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
