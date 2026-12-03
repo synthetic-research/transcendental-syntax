@@ -50,6 +50,7 @@ import Experiments.CaseTyped.LiteralCalibration
 import Experiments.CaseTyped.ProductPairing
 import Experiments.CaseTyped.ProductUniversal
 import Experiments.CaseTyped.PairingCalibration
+import Experiments.CaseTyped.TerminalObject
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
