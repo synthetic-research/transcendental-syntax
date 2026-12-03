@@ -136,6 +136,9 @@ import Experiments.CaseTyped.Naturals.ExactSorts
 import Experiments.CaseTyped.Naturals.ArrowQuotient
 import Experiments.CaseTyped.Naturals.GeneratedEmbeddingTargets
 import Experiments.CaseTyped.Naturals.GeneratedEmbedding
+import Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets
+import Experiments.CaseTyped.Naturals.GeneratedEmbeddingImage
+import Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
@@ -162,6 +165,11 @@ import Experiments.CaseTyped.SelectorCalibration
 import Experiments.CaseTyped.CentralTables
 import Experiments.CaseTyped.CentralTableProofs
 import Experiments.CaseTyped.CentralTableCalibration
+import Experiments.CaseTyped.CoproductEta
+import Experiments.CaseTyped.CoproductEtaProofs
+import Experiments.CaseTyped.PairingContextLaws
+import Experiments.CaseTyped.PairingContextLawProofs
+import Experiments.CaseTyped.CoproductJointContextCalibration
 import Experiments.CaseTyped.CentralStrictMaps
 import Experiments.CaseTyped.CentralStrictMapProofs
 import Experiments.CaseTyped.CentralStrictMapCalibration
