@@ -630,6 +630,7 @@ Experiments.CaseTyped.ContextualSufficiency	X
 Experiments.CaseTyped.ContextualSufficiencyProofs	X
 Experiments.CaseTyped.ContextualSufficiencyCalibration	X
 Experiments.CaseTyped.ContextualSufficiencyKernels	X
+Experiments.CaseTyped.ContextualSufficiencyKernelsCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
