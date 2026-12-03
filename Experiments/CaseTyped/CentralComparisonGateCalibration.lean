@@ -26,12 +26,19 @@ statements of `CaseTyped.CentralComparisonProofs` and `CaseTyped.CentralComparis
   `n` (`CentralComparisonGate.vectors`); the kernel counts those.
 - *`CentralComparison.fixtureSplittingThree_holds`*: at `n = 3`, the counts `[3, 3, 3]` at `ε = 0`
   and `[3, 0, 0]` at `ε = 1`, and `splitting 3 1` is #540's `fixtureTwo`.
+- *`CentralComparison.fixtureSlices_holds`*: at #552's `translation 3`, `symmetric 3` and
+  `semidirect 3`, the coboundary's code is admitted and not zero, and its decoding is normal-unit
+  and factorisation-normal with the code as its encoding (`CentralComparisonGate.sliceAt_of`, from
+  computed data, and `CentralComparisonGate.sliceTranslation`, `sliceSymmetric` and
+  `sliceSemidirect`, one table each).
 
 **Source contract.** As in `CaseTyped.CentralComparison`: H8-13 (#58 record 7341828593), §d, ll. 43
 and 53: "Fibre cocycles c_a(k,h)=a floor((k+h)/n) … For ε=0 there are n such homomorphisms for
 every a. For ε=1 a splitting exists iff a=0 … counts [2,2], [2,0], [3,3,3], [3,0,0]"; the review of
-#556 (review 6177271465), item 6: "Use H8-13's C2 and C3 splitting obstruction". The tables
-`CentralComparison.splitting` and `FibreClass` as the specification defines them; #544's
+#556 (review 6177271465), item 6: "Use H8-13's C2 and C3 splitting obstruction and mixed cocycle,
+plus nontrivial base 2-action/noncommuting order fixtures from #552". The tables
+`CentralComparison.splitting`, `FibreClass`, `coboundaryCode` and `SliceAt` as the specification
+defines them, and #552's `CentralFixtures.translation`, `symmetric` and `semidirect`; #544's
 `validateStrict_iff`; #556's `check_of_validate`, `codeOf`, `Code.toRecord_of_le`,
 `toRecord_codeOf_of_lt`, `codeOf_toRecord` and `admitted_value_iff`; #540's
 `Tables.forms_zeroAt_iff` and `centralLaws_normalisation`; and #563's
@@ -40,9 +47,13 @@ every a. For ε=1 a splitting exists iff a=0 … counts [2,2], [2,0], [3,3,3], [
 **The numbers, and their standing.** [Lean]: the six coordinates of `splitting 3 ε`, `c(1, 1)`,
 `c(1, 2)`, `c(2, 1)`, `c(2, 2)`, `z_1(0)` and `z_2(0)`; and the counts `[3, 3, 3]` and `[3, 0, 0]`,
 which are H8-13d's (l. 53) at `C3`. They count pseudofunctor data, objects, not classes up to icons
-or cohomology (H8-13d: "counts are normalized functor OBJECTS, not homotopy classes").
+or cohomology (H8-13d: "counts are normalized functor OBJECTS, not homotopy classes"). The
+admitted `z`-values at each class are `[0, 0]`, `[1, 2]` and `[2, 1]`, the homomorphisms
+`C3 → Z/3`. At #552's tables, the coboundary codes are admitted, their first values `1`, `2` and
+`2`.
 
-**What is not claimed.** Nothing beyond the fixtures proved here. No mapping bicategory is
+**What is not claimed.** H8-12e's mixed cocycle, `CentralComparison.fixtureMixed`, is not proved
+here and stays a target. Nothing beyond the fixtures proved here. No mapping bicategory is
 compared; nothing is claimed for an arbitrary `W`, about stellar execution, or about dependent or
 higher types, identity types or univalence; and no item of C3, B1.5 or H8 is closed.
 
@@ -56,6 +67,9 @@ higher types, identity types or univalence; and no item of C3, B1.5 or H8 is clo
   computation per record, read through `Tables.forms_zeroAt_iff`.
 - *Admission is read through #556's `CentralBundles.admitted_value_iff`*, the clause of
   `centralBundles_classes` that uses no choice.
+- *The slices are computed one table at a time*, each in its own theorem, and the declarations from
+  there on are elaborated one after the other (`Elab.async false`), as #552's calibration does: the
+  module builds in about 40 seconds, with a peak of about 4.7 GB.
 
 **Duplication.** `CentralComparisonGate.splittingCounts_of` generalises #563's
 `CentralComparison.splittingTwo_counts`, and its proof does the work of
@@ -64,10 +78,11 @@ imported, so its lemmas are redone here. An `example` checks that it gives the `
 
 **Choice.** No declaration of this module uses `Classical.choice`.
 
-**Ledger** (plan §4). Scope: base. Calibration, proved: `fixtureSplittingThree_holds`, with its
-fixture's row, which is now proved (G1.rel, given S0.* and L.encoding); the counting lemmas
-(L.encoding). Calibration, target: the enumerations and records (`vectors`, `lawsHold`,
-`classRecord`, `classVectors`, `zPart`), as fixture data (L.encoding).
+**Ledger** (plan §4). Scope: base. Calibration, proved: `fixtureSplittingThree_holds` and
+`fixtureSlices_holds`, each with its fixture's row, which is now proved (G1.rel, given S0.* and
+L.encoding); the counting lemmas, `sliceAt_of` and the three slices (L.encoding). Calibration,
+target: the enumerations and records (`vectors`, `lawsHold`, `classRecord`, `classVectors`,
+`zPart`), as fixture data (L.encoding).
 
 **Imports.** `CaseTyped.CentralComparisonGate`, and through it `CaseTyped.CentralComparisonProofs`,
 the specification, the independent data and #540's to #556's modules. No other calibration module.
@@ -356,11 +371,33 @@ theorem splittingCounts_of {n ε : Nat} {counts : List Nat} (ps : List (Nat × N
         exact hlw)
   exact ⟨L, hL, by rw [hlenL, List.length_map, hcounts a ha], hmemL⟩
 
+/-! ## 3. An admitted code, decoded and encoded back -/
+
+/-- **A slice from computed data** (calibration; ledger L.encoding; the review of #556, item 6):
+`SliceAt T onArrows onCells` follows from the validations, the coboundary's code being in range,
+its laws, and one coordinate where it is not `0`: at checked tables its decoding is normal-unit
+and factorisation-normal, and its encoding is the code, by `centralComparison_equivalence`. -/
+theorem sliceAt_of {T : Tables} {onArrows onCells : List Int} (hv : validate T = true)
+    (hs : validateStrict T = true)
+    (hr : ∀ i, i < T.coordinates.length →
+      (coboundaryCode T onArrows onCells).toRecord i < T.modulus)
+    (hl : lawsHold T (coboundaryCode T onArrows onCells).toRecord = true)
+    {j : Fin T.coordinates.length} (hj : coboundaryCode T onArrows onCells j ≠ 0) :
+    SliceAt T onArrows onCells := by
+  have hlaws := (lawsHold_iff T _).mp hl
+  refine ⟨by rw [check_of_validate hv]; rfl, (validateStrict_iff _).mp hs,
+    (admitted_value_iff T _).mpr ⟨hr, hlaws⟩, ⟨j, hj⟩, ?_⟩
+  intro C hC hm hG hA
+  obtain ⟨T', hwf⟩ := C
+  subst hC
+  obtain ⟨hNU, hFN, -, hED, -⟩ := centralComparison_equivalence_holds ⟨T', hwf⟩ hm hG hA
+  exact ⟨(hNU _).mp hlaws, hFN _, hED _ hr⟩
+
 end CentralComparisonGate
 
 namespace CentralComparison
 
-open CentralLaws CentralTables CentralComparisonGate
+open CentralLaws CentralTables CentralFixtures CentralComparisonGate
 
 /-- **H8-13d's obstruction at `C3`, proved** (calibration; ledger G1.rel, given S0.* and
 L.encoding; H8-13d, l. 53: "[3,3,3], [3,0,0]"): `CentralComparison.fixtureSplittingThree`. The
@@ -376,6 +413,41 @@ theorem fixtureSplittingThree_holds : fixtureSplittingThree :=
       (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
       (by decide +kernel),
     rfl⟩
+
+set_option Elab.async false
+
+/-- **The slice at `translation 3`** (calibration; ledger L.encoding; #552's base 2-action that
+is not trivial): `β` the indicator of the arrow `0 → 1`, `λ` that of `s`. Computed by the
+kernel. -/
+theorem CentralComparisonGate.sliceTranslation :
+    SliceAt (translation 3) [0, 1, 0, 0, 0, 0, 0, 0, 0] [0, 1, 0] :=
+  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
+
+/-- **The slice at `symmetric 3`** (calibration; ledger L.encoding; #552's base composite whose
+order matters): `β` and `λ` the indicators of the arrow and the 1-cell `1`. Computed by the
+kernel. -/
+theorem CentralComparisonGate.sliceSymmetric :
+    SliceAt (symmetric 3) [0, 1, 0, 0] [0, 1, 0, 0, 0, 0] :=
+  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
+
+/-- **The slice at `semidirect 3`** (calibration; ledger L.encoding; #552's horizontal composite
+whose order matters): `β` and `λ` the indicators of `1`. Computed by the kernel. -/
+theorem CentralComparisonGate.sliceSemidirect : SliceAt (semidirect 3) [0, 1, 0] [0, 1] :=
+  sliceAt_of (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (j := ⟨0, by decide +kernel⟩) (by decide +kernel)
+
+/-- **#552's three tables, each with an admitted code decoded and encoded back, proved**
+(calibration; ledger G1.rel, given S0.* and L.encoding; the review of #556, item 6: "nontrivial base
+2-action/noncommuting order fixtures from #552"): `CentralComparison.fixtureSlices`. At
+`translation 3`, `symmetric 3` and `semidirect 3`, the kernel computes the validations, that the
+coboundary's code is in range and satisfies the seven laws on #540's generated forms, and its
+first coordinate, which is not `0` (`CentralComparisonGate.sliceTranslation`, `sliceSymmetric`,
+`sliceSemidirect`); `CentralComparisonGate.sliceAt_of` gives the rest. No axiom of choice. -/
+theorem fixtureSlices_holds : fixtureSlices :=
+  ⟨CentralComparisonGate.sliceTranslation, CentralComparisonGate.sliceSymmetric,
+    CentralComparisonGate.sliceSemidirect⟩
 
 -- The generalisation at `n = 2` gives #563's `C2` counts again, `fixtureSplittingTwo`: a check
 -- that it generalises `CentralComparison.splittingTwo_counts`, with no declaration.
