@@ -189,22 +189,25 @@ namespace CoproductContexts
 
 /-! ## (a) and (b): the copairing and the capped hitting function -/
 
-/-- **(a) The copairing respects and reflects the capped hitting function** (generated, stated
-here, not yet proved; ledger G1.comp, given S0.* and S1.syntax; the review of #529, item 7:
-"Investigate whether tag copairing preserves the stronger contextual relation separately"): for
-per-star arrows `f, f' : B → A` and `g, g' : C → A` between generated types, a copairing `F` of `f`
-and `g`, and a copairing `F'` of `f'` and `g'`,
+/-- **(a) The copairing respects and reflects the capped hitting function** (generated, proved in
+`CaseTyped.CoproductContextProofs`: `copairSameHitting_holds`; ledger G1.comp, given S0.* and
+S1.syntax; the review of #529, item 7: "Investigate whether tag copairing preserves the stronger
+contextual relation separately"): for per-star arrows `f, f' : B → A` and `g, g' : C → A` between
+generated types, a copairing `F` of `f` and `g`, and a copairing `F'` of `f'` and `g'`,
 `SameHitting F F'` iff `SameHitting f f'` and `SameHitting g g'`.
 
-By hand. A typed pattern at `B + C` is a variable, `inl` of a pattern at `B`, or `inr` of a
+The argument. A typed pattern at `B + C` is a variable, `inl` of a pattern at `B`, or `inr` of a
 pattern at `C`. At a window under `inl` only the tagged stars of `f` hit, and they hit as `f`'s
 stars do at the pattern underneath; under `inr`, the same with `g`; at a variable the stars that
 hit are those of `f` at the variable of `B` together with those of `g` at the variable of `C`, and
-"none, one, several" of a disjoint union is determined by "none, one, several" of each part.
+"none, one, several" of a disjoint union is determined by "none, one, several" of each part. In
+the proof this is a counting step for any window (`hitOnce_taggedJoin`, `hitTwice_taggedJoin`),
+with typed patterns in one lemma (`isPatternWindow_summand`).
 
-It takes no `HMGU`, the copairing being no execution, and no split condition on the operands. At
-the fixed typing, where #529's copairing lives (`copairOf_perStarArrow`); `SameHitting` reads a
-typing through the sorts of its two atoms only. -/
+It takes no `HMGU`, the copairing being no execution, and no split condition on the operands; its
+proof uses no `Classical.choice`. At the fixed typing, where #529's copairing lives
+(`copairOf_perStarArrow`); `SameHitting` reads a typing through the sorts of its two atoms only,
+and `sameHitting_copair_typing` is the same statement at a typing for each arrow. -/
 def copairSameHitting : Prop :=
   ∀ (A B C : CaseSort genSignature.Base) (f f' g g' F F' : RawConstellation signature),
     PerStarArrow (arrowTyping B A) 0 1 f → PerStarArrow (arrowTyping B A) 0 1 f' →
@@ -213,11 +216,11 @@ def copairSameHitting : Prop :=
       (SameHitting (arrowTyping (.sum B C) A) 0 1 F F' ↔
         SameHitting (arrowTyping B A) 0 1 f f' ∧ SameHitting (arrowTyping C A) 0 1 g g')
 
-/-- **(b) The copairing respects context equivalence in each argument** (generated, stated here,
-not yet proved; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #529,
-item 7): for per-star arrows `f, f' : B → A` at a typing `κf`, `g, g' : C → A` at a typing `κg`,
-a copairing `F` of `f` and `g` and a copairing `F'` of `f'` and `g'`, and a typing `κF` with atoms
-of the sorts `B + C` and `A`,
+/-- **(b) The copairing respects context equivalence in each argument** (generated, proved in
+`CaseTyped.CoproductContextProofs`: `copairContextEquiv_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU; the review of #529, item 7): for per-star arrows `f, f' : B → A` at a
+typing `κf`, `g, g' : C → A` at a typing `κg`, a copairing `F` of `f` and `g` and a copairing `F'`
+of `f'` and `g'`, and a typing `κF` with atoms of the sorts `B + C` and `A`,
 - `F` and `F'` are per-star arrows `B + C → A` at `κF`;
 - if `f` and `f'` have the same capped hitting function, and `g` and `g'` have, then `F` and `F'`
   are context-equivalent at `κF`, with no `HMGU`;
@@ -248,12 +251,13 @@ def copairContextEquiv : Prop :=
         (HMGU → ∀ uf ug : Nat, κf uf = some .one → κg ug = some .one →
           ContextEquiv κf af bf f f' → ContextEquiv κg ag bg g g' → ContextEquiv κF aF bF F F')
 
-/-- **(b), conversely: the copairing reflects context equivalence** (generated, stated here, not
-yet proved; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; beyond the brief's list,
-from (a)'s "only if"): in the setting of `copairContextEquiv`, with principal unifiers (`HMGU`) and
-an atom of sort `1` in `κF`, if `F` and `F'` are context-equivalent at `κF`, then `f` and `f'` are
-context-equivalent at `κf`, and `g` and `g'` at `κg`. #526's iff is read from `ContextEquiv` to
-`SameHitting` at `κF`, where `HMGU` and the atom enter; (a) and T6 give the rest. -/
+/-- **(b), conversely: the copairing reflects context equivalence** (generated, proved in
+`CaseTyped.CoproductContextProofs`: `copairContextEquivReflects_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU; beyond the brief's list, from (a)'s "only if"): in the setting of
+`copairContextEquiv`, with principal unifiers (`HMGU`) and an atom of sort `1` in `κF`, if `F` and
+`F'` are context-equivalent at `κF`, then `f` and `f'` are context-equivalent at `κf`, and `g` and
+`g'` at `κg`. #526's iff is read from `ContextEquiv` to `SameHitting` at `κF`, where `HMGU` and the
+atom enter; (a) and T6 give the rest. -/
 def copairContextEquivReflects : Prop :=
   ∀ (κf κg κF : Nat → Option (CaseSort genSignature.Base)) (af bf ag bg aF bF : Nat)
     (A B C : CaseSort genSignature.Base), κf af = some B → κf bf = some A → κg ag = some C →
@@ -266,16 +270,18 @@ def copairContextEquivReflects : Prop :=
 
 /-! ## (c): β, for the capped hitting function -/
 
-/-- **(c) β holds for the capped hitting function** (generated, stated here, not yet proved;
-ledger G1.comp, given S0.*, S1.syntax and S1.wire): for per-star arrows `f : B → A` and
-`g : C → A` between generated types and a copairing `F` of them, every selected composite of the
-injection `ι₁` then `F` is a per-star arrow `B → A` with the same capped hitting function as `f`,
-and every selected composite of `ι₂` then `F` is one `C → A` with that of `g`.
+/-- **(c) β holds for the capped hitting function** (generated, proved in
+`CaseTyped.CoproductContextProofs`: `copairBetaHitting_holds`; ledger G1.comp, given S0.*, S1.syntax
+and S1.wire): for per-star arrows `f : B → A` and `g : C → A` between generated types and a
+copairing `F` of them, every selected composite of the injection `ι₁` then `F` is a per-star arrow
+`B → A` with the same capped hitting function as `f`, and every selected composite of `ι₂` then `F`
+is one `C → A` with that of `g`.
 
-By hand. A selected composite is a join keyed by the pairs of stars whose relations meet (#526's
-`keyedJoin_of_selected`). The injection's one star relates `x` to `inl x`, which the tagged stars
-of `f` relate as `f`'s stars relate `x`, and which no tagged star of `g` relates. So the
-composite's stars are those of `f`, one for one, with the same relations.
+The argument. A selected composite is a join keyed by the pairs of stars whose relations meet
+(#526's `keyedJoin_of_selected`). The injection's one star relates `x` to `inl x`, which the tagged
+stars of `f` relate as `f`'s stars relate `x`, and which no tagged star of `g` relates. So the
+composite's stars are those of `f`, one for one, with the same relations: the composite and `f`
+cover each other (`pointCover_copairBeta`), which is more than the same capped hitting function.
 
 For every selected execution, with no `HMGU`; existence is `copairBetaExists`. With a star in the
 copairing the selected composites are the composites by execution
@@ -290,12 +296,14 @@ def copairBetaHitting : Prop :=
       ∀ E, SelectedCompositeExecution 1 (injArrow true) F E →
         PerStarArrow (arrowTyping C A) 0 1 E ∧ SameHitting (arrowTyping C A) 0 1 E g
 
-/-- **(c), read through T6: β holds for context equivalence** (generated, stated here, not yet
-proved; ledger G1.comp, given S0.*, S1.syntax and S1.wire): for per-star arrows `f : B → A` at a
-typing `κf` and `g : C → A` at a typing `κg`, and a copairing `F` of them, every selected composite
-of `ι₁` then `F` is context-equivalent to `f` at `κf`, and every selected composite of `ι₂` then
-`F` to `g` at `κg`. No `HMGU`, and no atom of sort `1`: the soundness of the hitting function
-takes neither. Existence is `copairBetaExists`. -/
+/-- **(c), for context equivalence: β holds** (generated, proved in
+`CaseTyped.CoproductContextProofs`: `copairBetaContext_holds`; ledger G1.comp, given S0.*, S1.syntax
+and S1.wire): for per-star arrows `f : B → A` at a typing `κf` and `g : C → A` at a typing `κg`, and
+a copairing `F` of them, every selected composite of `ι₁` then `F` is context-equivalent to `f` at
+`κf`, and every selected composite of `ι₂` then `F` to `g` at `κg`. No `HMGU`, and no atom of sort
+`1`: the composite and the operand cover each other, and covering gives `ContextEquiv` with neither
+(`contextEquiv_of_pointCover`), as the soundness of the hitting function, T6, would from (c).
+Existence is `copairBetaExists`. -/
 def copairBetaContext : Prop :=
   ∀ (κf κg : Nat → Option (CaseSort genSignature.Base)) (af bf ag bg : Nat)
     (A B C : CaseSort genSignature.Base), κf af = some B → κf bf = some A → κg ag = some C →
@@ -304,12 +312,12 @@ def copairBetaContext : Prop :=
       (∀ E, SelectedCompositeExecution 1 (injArrow false) F E → ContextEquiv κf af bf E f) ∧
       ∀ E, SelectedCompositeExecution 1 (injArrow true) F E → ContextEquiv κg ag bg E g
 
-/-- **β's composites exist, with principal unifiers** (generated, stated here, not yet proved;
-ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU): for per-star arrows `f : B → A` and
-`g : C → A` between generated types and a copairing `F` of them, each injection has a selected
-composite with `F`. So `copairBetaHitting` and `copairBetaContext`, quantified over every selected
-composite, do not hold by vacuity. A copairing of any two constellations exists with no hypothesis
-(`exists_copairOf`). `HMGU` enters here only. -/
+/-- **β's composites exist, with principal unifiers** (generated, proved in
+`CaseTyped.CoproductContextProofs`: `copairBetaExists_holds`; ledger G1.comp, given S0.*, S1.syntax,
+S1.wire and L.hMGU): for per-star arrows `f : B → A` and `g : C → A` between generated types and a
+copairing `F` of them, each injection has a selected composite with `F`. So `copairBetaHitting` and
+`copairBetaContext`, quantified over every selected composite, do not hold by vacuity. A copairing
+of any two constellations exists with no hypothesis (`exists_copairOf`). `HMGU` enters here only. -/
 def copairBetaExists : Prop :=
   HMGU → ∀ (A B C : CaseSort genSignature.Base) (f g F : RawConstellation signature),
     PerStarArrow (arrowTyping B A) 0 1 f → PerStarArrow (arrowTyping C A) 0 1 g →
@@ -486,13 +494,14 @@ def copairMediatorNotUnique : Prop :=
 
 /-! ## Two corollaries about `≃_c`: the unit at members, and no initial object -/
 
-/-- **Unit uniqueness at every member** (generated, stated here, not yet proved; to be proved in
-`CaseTyped.TerminalObject`, beside `equivC_toUnitArrow`; ledger G1.comp, given S0.* and S1.syntax;
-the review of #529, item 1: "A named extension of unit uniqueness to arbitrary members via
-D1-a/IC6/D1-b is a useful nonblocking corollary"): at every typing of `⊢ A^⊥, 1`, `A` a generated
-type, every member is `≃_c` to the arrow `A → 1`. A member is R_c-shaped (D1-a) and exhaustive
-(IC6), so its relation is `{(x, ⋆)}`, the one value of `1` being `⋆`; D1-b for R_c-shaped arrows
-gives `≃_c`. Determinacy is not asked: the members that are no case-defined arrows are included.
+/-- **Unit uniqueness at every member** (generated, proved in `CaseTyped.CoproductContextProofs`:
+`unitUniquenessMembers_holds`, from `CaseTyped.TerminalObject`'s `equivC_toUnitArrow_of_member`,
+beside `equivC_toUnitArrow`; ledger G1.comp, given S0.* and S1.syntax; the review of #529, item 1:
+"A named extension of unit uniqueness to arbitrary members via D1-a/IC6/D1-b is a useful nonblocking
+corollary"): at every typing of `⊢ A^⊥, 1`, `A` a generated type, every member is `≃_c` to the arrow
+`A → 1`. A member is R_c-shaped (D1-a) and exhaustive (IC6), so its relation is `{(x, ⋆)}`, the one
+value of `1` being `⋆`; D1-b for R_c-shaped arrows gives `≃_c`. Determinacy is not asked: the
+members that are no case-defined arrows are included.
 
 A statement about `≃_c` only. It fails with `ContextEquiv` in its place: the copairing of
 `fixtureGenericRestrictions` is a member, and a case-defined arrow, that is not context-equivalent
