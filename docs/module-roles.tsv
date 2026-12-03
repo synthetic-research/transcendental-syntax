@@ -468,6 +468,9 @@ Experiments.CaseTyped.LiteralCalibration	X
 Experiments.CaseTyped.ProductPairing	X
 Experiments.CaseTyped.ProductUniversal	X
 Experiments.CaseTyped.PairingCalibration	X
+Experiments.CaseTyped.TerminalObject	X
+Experiments.CaseTyped.Coproducts	X
+Experiments.CaseTyped.CoproductCalibration	X
 Experiments.CaseTyped.PerStarPairingCalibration	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
