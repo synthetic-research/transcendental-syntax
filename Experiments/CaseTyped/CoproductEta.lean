@@ -10,10 +10,10 @@ reconstruction in the main library. This module continues #534's copairing under
 congruences (`CaseTyped.CoproductContexts`, `CaseTyped.CoproductJointContexts`), after the review
 of #541 (review 6170615542), items 7 and 5. It is a statement-first specification, as those
 modules are: the definitions, and every target and fixture as a `def … : Prop`, stated before any
-proof. The proofs are in `CaseTyped.CoproductEtaProofs`, and the fixtures' are to be in
+proof. The proofs are in `CaseTyped.CoproductEtaProofs`, and the fixtures' in
 `CaseTyped.CoproductJointContextCalibration`; each docstring names its proof. **Status: the six
-statements are proved, as stated, and none was found false; the two fixtures are stated and not
-proved yet.** The code of this module has not changed since the commit that stated it. No
+statements and the two fixtures are proved, as stated, and none was found false.** The code of
+this first part of the module has not changed since the commit that stated it. No
 statement of #534, of #537 or of #541 is changed, and every declaration here is in the namespace
 `CoproductEta`.
 
@@ -166,7 +166,7 @@ two fixtures. The six definitions and `summandPatternRestriction` depend on `pro
 in `CaseTyped.Targets`: `etaKeySplitting`, `etaCounting` and `etaCriterionJointHitting` (G1.comp,
 given S0.*, S1.syntax and S1.wire); `etaCopairingsExist` and `etaPairingContextEquiv` (G1.comp,
 given S0.*, S1.syntax, S1.wire and L.hMGU); `summandPatternRestriction` (G1.comp, given S0.*).
-Calibration, to be proved in `CaseTyped.CoproductJointContextCalibration`:
+Calibration, proved in `CaseTyped.CoproductJointContextCalibration`:
 `fixtureEtaCriterionFails` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU) and
 `fixtureEtaCriterionHolds` (G1.comp, given S0.*, S1.syntax and S1.wire).
 
@@ -441,11 +441,11 @@ def summandPatternRestriction : Prop :=
 
 /-! ## (H5): the fixtures, stated -/
 
-/-- **Fixture: at #534's arrow `2 → 1` the criterion fails** (calibration; lean target, to be
-proved in `CaseTyped.CoproductJointContextCalibration`; ledger G1.comp, given S0.*, S1.syntax,
-S1.wire and L.hMGU; the brief of this step, (H5): "At #534's fixture the criterion fails, which
-gives (a)'s first clause again"): at a typing with atoms `a` of sort `2` and `b` of sort `1`,
-for `h = toUnitArrow`, the one generic star `x ↦ ⋆`,
+/-- **Fixture: at #534's arrow `2 → 1` the criterion fails** (calibration, proved in
+`CaseTyped.CoproductJointContextCalibration`: `fixtureEtaCriterionFails_holds`; ledger G1.comp,
+given S0.*, S1.syntax, S1.wire and L.hMGU; the brief of this step, (H5): "At #534's fixture the
+criterion fails, which gives (a)'s first clause again"): at a typing with atoms `a` of sort `2`
+and `b` of sort `1`, for `h = toUnitArrow`, the one generic star `x ↦ ⋆`,
 - the pattern `pair(x, ⋆)`, `x` the variable of `2`, is a typed pattern of `2 × 1`;
 - exactly one star of `h` hits it, and it hits it through both tags
   (`SoleStarThroughBothTags`): at `(inl ⋆, ⋆)` and at `(inr ⋆, ⋆)`;
@@ -474,12 +474,12 @@ def fixtureEtaCriterionFails : Prop :=
               κ d = some (.prod Fixtures.two .one)) →
             ¬ PairingContextEquiv κ a b toUnitArrow F)
 
-/-- **Fixture: an arrow that is no copairing, at which the criterion and η hold** (calibration;
-lean target, to be proved in `CaseTyped.CoproductJointContextCalibration`; ledger G1.comp, given
-S0.*, S1.syntax and S1.wire; the brief of this step, (H5): "one fixture where it holds and η
-holds, with an arrow that is no copairing by construction"): at a typing with atoms `a` and `b`
-of sort `2`, for `h` the table of the rows `(x, y)` and `(x, x)`, the two stars `x ↦ y` and
-`x ↦ x` at `2 → 2`,
+/-- **Fixture: an arrow that is no copairing, at which the criterion and η hold** (calibration,
+proved in `CaseTyped.CoproductJointContextCalibration`: `fixtureEtaCriterionHolds_holds`; ledger
+G1.comp, given S0.*, S1.syntax and S1.wire; the brief of this step, (H5): "one fixture where it
+holds and η holds, with an arrow that is no copairing by construction"): at a typing with atoms
+`a` and `b` of sort `2`, for `h` the table of the rows `(x, y)` and `(x, x)`, the two stars
+`x ↦ y` and `x ↦ x` at `2 → 2`,
 - `h` is a per-star arrow `2 → 2`;
 - *no copairing, by construction*: its star `x ↦ y` relates an input under each tag, `inl ⋆` to
   `inr ⋆` and `inr ⋆` to `inl ⋆`; so `h` is a copairing of no two per-star arrows, each star of
