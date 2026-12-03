@@ -5697,6 +5697,12 @@ CaseTyped.CoproductJointContexts.summandInterpolation_holds	Experiments.CaseType
 CaseTyped.CoproductJointContexts.summandWindowClosure_holds	Experiments.CaseTyped.CoproductJointContextProofs	base	generated	G1.comp	S0.*	7230026267,7355264998,7357204609,6169025961	proved
 CaseTyped.CoproductJointContexts.summandWindow_taggedWindow	Experiments.CaseTyped.CoproductJointContextProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.CoproductJointContexts.taggedWindow	Experiments.CaseTyped.CoproductJointContextProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.CoproductEta.calEtaMediator_joined	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.CoproductEta.calEtaNotPairingContextual	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.CoproductEta.calMediatorNotUniquePairingContext	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.CoproductEta.genericPointContext	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	-	7230026267,7355264998,7357204609,6170615542	proved
+CaseTyped.CoproductEta.not_equivC_of_member_of_fails	Experiments.CaseTyped.CoproductJointContextCalibration	base	support	S0.interface	-	-	proved
+CaseTyped.CoproductEta.sends_genericPointContext	Experiments.CaseTyped.CoproductJointContextCalibration	base	calibration	G1.comp	S0.*,S1.wire	7230026267,7355264998,7357204609,6170615542	proved
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
 CaseTyped.CombProduct.hasReservedLeaf_iff_mem_reserveCylinders	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
