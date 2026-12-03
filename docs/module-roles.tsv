@@ -554,6 +554,9 @@ Experiments.CaseTyped.Naturals.ExactSorts	X
 Experiments.CaseTyped.Naturals.ArrowQuotient	X
 Experiments.CaseTyped.Naturals.GeneratedEmbeddingTargets	X
 Experiments.CaseTyped.Naturals.GeneratedEmbedding	X
+Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets	X
+Experiments.CaseTyped.Naturals.GeneratedEmbeddingImage	X
+Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
