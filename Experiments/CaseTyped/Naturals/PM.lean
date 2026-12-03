@@ -26,6 +26,12 @@ adequacy"): IK's K2, the target `pmAdequacy`, its three clauses.
 - *The target* (`pmAdequacy_holds`): `pmAdequacy`.
 - *A function of PM out of `N` has A2's shape* (`isUnaryNormalForm_of_isPMFunction`), by
   `PM ⊆ image` and A2.
+- *The linearisation, apart from the arrow* (P3's fourth proof wave; the review of #525,
+  6164060826, item 6): a list of cells whose guards repeat only variables of finite sorts has a
+  linear refinement, over any sort signature (`exists_linear_presentation`), so, its guards being
+  exhaustive, the relation of a function of PM (`isPMFunction_of_cells`). The image clause is this
+  step at the arrow's cells, with Lemma L. Being a function of PM is a property of the relation
+  (`IsPMFunction.congr`).
 
 Its support, over any sort signature: instances of non-unifiable terms do not unify
 (`not_unifiable_subst`); the relation of two lists of cells (`cellRel_append`); refining each item
@@ -47,11 +53,13 @@ objects: V_{A+B} and V_{A×B} determine their factors, since every type is inhab
 reports/VIK-final-report.md).
 
 **What is not claimed.**
-- *An isomorphism or equivalence of categories.* No category at N is bundled, PM is no category
-  here (it is a predicate on relations, `IsPMFunction`), and no functor is constructed. The three
+- *An isomorphism or equivalence of categories.* No category is bundled here, PM is no category
+  (it is a predicate on relations, `IsPMFunction`), and no functor is constructed. The three
   clauses are K2's image and objects; with `separationNat` (faithful) and `compositionLemmaANat`
   (composition computes relational composition), both proved, they are the content of IK's
-  `M_c^N ≅ PM`, which is not stated as one theorem.
+  `M_c^N ≅ PM`. The category `M_c^N` is bundled, under `HMGU`, in `CaseTyped.Naturals.Category`,
+  where these clauses are its comparison with PM (`natArrowCategoryComparison`); an isomorphism of
+  categories is not stated as one theorem.
 - *That every function `V_A → V_B` is realised*: only the functions of PM, from their finite
   presentations. The split of a presentation is no table over the values of `N`: its guards are
   the presentation's patterns. Parity is no function of PM (`parityNoMember`).
@@ -71,17 +79,20 @@ reports/VIK-final-report.md).
 - *The general statements stay here* (candidates to move beside `CaseTyped.Exactness`'
   `exists_lpats_at`).
 
-**Choice.** `exists_values_nodup`, `exists_linear_cells`, `isPMFunction_of_caseArrow`,
-`exists_caseArrow_of_isPMFunction` and `pmAdequacy_holds` use `Classical.choice`: the first two by
-excluded middle on values, the image clause through them, Lemma L (the base's Ramsey step) and
-IC6, and the realisation clause through IC6; `isUnaryNormalForm_of_isPMFunction` uses it through
-the realisation clause and A2. Injectivity on objects, `not_unifiable_subst`,
-`cellRel_append`, `exists_refinement`, `subst_subst_closed` and `nodup_or_two_le_count` use none.
+**Choice.** `exists_values_nodup`, `exists_linear_cells`, `exists_linear_presentation`,
+`isPMFunction_of_cells`, `isPMFunction_of_caseArrow`, `exists_caseArrow_of_isPMFunction` and
+`pmAdequacy_holds` use `Classical.choice`: the first two by excluded middle on values, the next
+two through them, the image clause through them, Lemma L (the base's Ramsey step) and IC6, and
+the realisation clause through IC6; `isUnaryNormalForm_of_isPMFunction` uses it through the
+realisation clause and A2. Injectivity on objects, `not_unifiable_subst`, `cellRel_append`,
+`exists_refinement`, `subst_subst_closed`, `nodup_or_two_le_count` and `IsPMFunction.congr` use
+none.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `sort_eq_of_values_eq`,
 `isPMFunction_of_caseArrow`, `exists_caseArrow_of_isPMFunction`,
-`isUnaryNormalForm_of_isPMFunction` and `pmAdequacy_holds` (G3.PM, given S0.* and S3.N), and
-`exists_linear_cells` (G3.PM, given S0.*). Support, proved:
+`isUnaryNormalForm_of_isPMFunction`, `isPMFunction_of_cells` and `pmAdequacy_holds` (G3.PM, given
+S0.* and S3.N), and `exists_linear_cells` and `exists_linear_presentation` (G3.PM, given S0.*).
+Support, proved: `IsPMFunction.congr` (G3.PM),
 `not_unifiable_subst` (S0.H3c), `cellRel_append` and `exists_refinement` (S0.sequent),
 `exists_values_nodup` (S0.pres), `subst_subst_closed` (S0.sorts) and `nodup_or_two_le_count` (no
 ledger item). The kinds of types and of head symbols (`sortKind`, `symbolKind`, `isValue_head`,
@@ -558,8 +569,9 @@ end Adequacy
 (`sort_eq_of_values_eq`); the relation of every case-defined arrow `A → B` is a function of
 `PM(A, B)` (`isPMFunction_of_caseArrow`, by Lemma L); and every function of `PM(A, B)` is the
 relation of a case-defined arrow (`exists_caseArrow_of_isPMFunction`, by IC6). No category is
-bundled and no isomorphism of categories is constructed: with `separationNat` and
-`compositionLemmaANat`, both proved, these clauses are the content of IK's `M_c^N ≅ PM`. -/
+bundled here and no isomorphism of categories is constructed: with `separationNat` and
+`compositionLemmaANat`, both proved, these clauses are the content of IK's `M_c^N ≅ PM`, and on
+the category bundled in `CaseTyped.Naturals.Category` they are its comparison with PM. -/
 theorem pmAdequacy_holds : pmAdequacy :=
   ⟨sort_eq_of_values_eq, fun _ _ _ _ _ ha hb =>
     ⟨fun _ hf => isPMFunction_of_caseArrow ha hb hf,

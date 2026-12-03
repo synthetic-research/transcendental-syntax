@@ -66,9 +66,11 @@ an initial object; Theorem U", 7240184179 l. 74).
     verified by VDG, 7284614656 §6): Proposition S, `pmEvaluationMisses`, and `pmExponentials`:
     `Y^X` exists in PM iff `X` is finite or `Y` has one closed value.
 
-**The fixtures** (`Naturals.Fixtures`, ledger kind calibration, none proved): SC's diagonal at
+**The fixtures** (`Naturals.Fixtures`, ledger kind calibration; one is proved, `fixtureNotPM`,
+the others are stated): SC's diagonal at
 N × N (`fixtureDiagonalInClosure`); parity, doubling, halving and addition outside PM
-(`fixtureNotPM`); `T_fix` against `succ` and `pred` and at the finite types (`fixtureTFix`,
+(`fixtureNotPM`, proved in `CaseTyped.Naturals.PMCalibration`); `T_fix` against `succ` and `pred`
+and at the finite types (`fixtureTFix`,
 `fixtureTFixFinite`); a fresh output before `pred`, out of `𝒰_c` (`fixtureFreshThenPred`); IF's
 sparse operator (`fixtureSparseOperator`); and, at `L′`, `T_m` and `C(0, 1)`.
 
@@ -163,7 +165,7 @@ the five composition targets, `compositionExecutionsNat`, `compositionLemmaANat`
 code and values; Result S, `separationNat`, in `CaseTyped.Naturals.Instances`, as D1-b at N on the
 admissible arrows; and the failure of exactness at `N × N`, `notExactNatPair`, in
 `CaseTyped.Naturals.Exactness`, by the base's exactness theorem at the diagonal. The composition
-laws are laws of composition by execution up to `≃_c`: no category at N is bundled, and no
+laws are laws of composition by execution up to `≃_c`: that step bundled no category at N, and no
 embedding of `M_c^gen` or equivalence is constructed. In P3's third proof wave (the reviews of #521
 and #524, in their order): the split lemma and the realisable sets, `splitLemma` and
 `realisableNat`, in `CaseTyped.Naturals.SplitLemma`; Lemma L and the term lemma, `linearisation`
@@ -171,8 +173,20 @@ and `termLemma`, in `CaseTyped.Naturals.Linearisation`, Lemma L as the base's ex
 its Ramsey step, read at each guard of an exhaustive family; A2, `arrowsOutOfNat`, in
 `CaseTyped.Naturals.UnaryArrows`, on the arrow's cells (`CaseTyped.Naturals.Presentations`); parity,
 `parityNoMember`, in `CaseTyped.Naturals.Parity`, through semantic determinacy; and K2's image and
-objects, `pmAdequacy`, in `CaseTyped.Naturals.PM`. `pmAdequacy` is three clauses on relations: no
-category at N is bundled, and no equivalence with PM as categories is constructed.
+objects, `pmAdequacy`, in `CaseTyped.Naturals.PM`. `pmAdequacy` is three clauses on relations: that
+wave bundled no category at N, and no equivalence with PM as categories is constructed. In P3's
+fourth proof wave (the review of #525, 6164060826, items 1, 6 and 7): the fixture
+`Fixtures.fixtureNotPM`, in `CaseTyped.Naturals.PMCalibration`, its fourth conjunct, addition, by
+the tail of a function of `PM(N × N, B)` on a far quadrant (`CaseTyped.Naturals.PMQuadrant`), read
+on the cells of a presentation; PM as the relations of the functional members, one theorem, in
+`CaseTyped.Naturals.PMMembers`; and the realisable sets of N with no excluded middle, beside
+`realisableNat`, in `CaseTyped.Naturals.SplitLemma`. The category `M_c^N` is stated apart, in
+`CaseTyped.Naturals.CategoryTargets`: IK's K1, as `LocalisedStellar.CategoryData` under `HMGU`
+(`natArrowCategory`), the immateriality of its typing (`natArrowTypingImmaterial`) and K2's
+comparison with PM on it (`natArrowCategoryComparison`); the three are proved in
+`CaseTyped.Naturals.Category`. So a category at N is now bundled, with its comparison with PM on
+objects, homs, identities and composition; no embedding of `M_c^gen`, no functor to or from it and
+no category of PM is constructed.
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -586,8 +600,9 @@ theorem compositionAssoc_eq_compositionAssocAt :
 
 /-- **Composition is associative at N** (target, proved in `CaseTyped.Naturals.Composition`:
 `compositionAssocNat_holds`; ledger G3.PM; IK report l. 271; only `≃_c` is claimed, not `~ps`): with
-`compositionUnitsNat`, IK's K1, "M_c^N is a category" (IK report l. 286). The laws are proved; the
-category itself is not bundled. -/
+`compositionUnitsNat`, IK's K1, "M_c^N is a category" (IK report l. 286). The laws are proved, on
+representatives; the category is bundled from them, under `HMGU`, in `CaseTyped.Naturals.Category`
+(the target `natArrowCategory` of `CaseTyped.Naturals.CategoryTargets`). -/
 def compositionAssocNat : Prop := compositionAssocAt natSignature
 
 /-! ## Item 2: exactness at N, N + N, 1 + N, 2 × N and lists over 2, and its failure at N × N -/
@@ -637,7 +652,8 @@ def splitLemma : Prop :=
 `realisableNat_holds`; ledger G3.IC; IF report l. 142, Lemma R_N: "The
 realisable subsets of ℕ are exactly the non-empty finite and cofinite sets"; IF record 7238256438,
 l. 11; VIF report l. 36): a set of values of `N` is `⟦G⟧` for a nonempty disjoint family of guards
-iff it is nonempty and finite or cofinite. -/
+iff it is nonempty and finite or cofinite. Its (⇐) needs excluded middle (`em_of_realisableNat`);
+for a set whose numerals are decided it needs none (`realisable_nat_iff_decidable`). -/
 def realisableNat : Prop :=
   ∀ Y : Term signature → Prop, Realisable natSignature sortNat Y ↔
     (∀ v, Y v → IsValue natSignature sortNat v) ∧ (∃ v, Y v) ∧
@@ -757,7 +773,8 @@ presentation is admissible and exhaustive, hence a member (A1). So M_c^N ≅ PM"
 - *image ⊆ PM*: the relation of every case-defined arrow `A → B` is a function of `PM(A, B)`;
 - *PM ⊆ image*: every function of `PM(A, B)` is the relation of a case-defined arrow.
 With `separationNat` (faithful) and `compositionLemmaANat` (the functor), this is IK's isomorphism
-of categories. -/
+of categories; on the bundled category it is the comparison `natArrowCategoryComparison`
+(`CaseTyped.Naturals.CategoryTargets`). -/
 def pmAdequacy : Prop :=
   (∀ τ τ' : CaseSort natSignature.Base,
       (∀ v, IsValue natSignature τ v ↔ IsValue natSignature τ' v) → τ = τ') ∧

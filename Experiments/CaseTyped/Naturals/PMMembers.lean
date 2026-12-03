@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.Naturals.PMQuadrant
-import Experiments.CaseTyped.Naturals.Parity
+import Experiments.CaseTyped.Naturals.Normalisation
+import Experiments.CaseTyped.Naturals.Members
 
 /-!
 # R_c⁺ with N: PM, as the functional members
@@ -33,7 +34,7 @@ members of `⊢ A^⊥, B` whose relation is functional.
 
 **Source contract.** IK report §1.5, ll. 299–304, Theorem K2 ("Its image is PM. Image ⊆ PM is
 Lemma L. PM ⊆ image holds because a PM presentation is admissible and exhaustive, hence a member
-(A1)"); §1.3, ll. 216–218, A3 ("DT's D4 equivalences hold up to ≃_c. The K3 analogue holds:
+(A1)"); §1.3, ll. 218–219, A3 ("DT's D4 equivalences hold up to ≃_c. The K3 analogue holds:
 M_c^N(A, B) = {members satisfying the copy law}/≃_c"); DT report §1.10, l. 324 (the admissible
 partner) and l. 331 ("M_c^gen(A,B) = (members satisfying the copy law)/≃_c"); VIK report l. 138
 ("the K3 analogue … None uses the size of a sort"). Read-only in the Gate 0 notes
@@ -69,10 +70,10 @@ and S3.N). No target is proved here.
 
 **Imports.** `CaseTyped.Naturals.PMQuadrant`, for the quadrant tail (`HasQuadrantTail`,
 `hasQuadrantTail_of_isPMFunction`), and through it `CaseTyped.Naturals.PM` (K2's two clauses,
-`IsPMFunction.congr`); `CaseTyped.Naturals.Parity`, and through it
-`CaseTyped.Naturals.Normalisation` (`semanticDeterminacyNat_holds`), `CaseTyped.Naturals.Members`
-(`arrowMembersRcShapedNat_holds`) and `CaseTyped.DeterminacyCriterion`
-(`caseArrow_functional_at`).
+`IsPMFunction.congr`); `CaseTyped.Naturals.Normalisation`, for semantic determinacy at N
+(`semanticDeterminacyNat_holds`), and through it `CaseTyped.DeterminacyCriterion`
+(`caseArrow_functional_at`); `CaseTyped.Naturals.Members`, for D1-a at N
+(`arrowMembersRcShapedNat_holds`).
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals

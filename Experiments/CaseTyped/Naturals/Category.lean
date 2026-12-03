@@ -93,11 +93,11 @@ reviews of #496 and #498 that `CaseTyped.ArrowCategory` follows at the generated
   (`NatHom.comp_ofRep`).
 
 **Choice.** The typing lemmas over a signature, `arrowLocation_natArrowTyping`,
-`caseArrow_natArrowTyping_iff`, `natArrowSetoid`, `NatHom`, `NatHom.ofRep`,
+`caseArrow_natArrowTyping_iff`, `natArrowRel_idArrow`, `natArrowSetoid`, `NatHom`, `NatHom.ofRep`,
 `NatHom.ofRep_eq_ofRep_iff` and `NatHom.exists_rep` use no choice. Every other declaration here
 uses `Classical.choice`: through `CompositeExecution` (`SiteRelocation.relocate`, `freezeRay`),
-through the composition targets at N, Result S and K2's clauses (IC6, D1-b, Lemma L's Ramsey step),
-and, in `NatArrowRep.comp`, through the choice of a composite.
+through the composition targets at N, the identity's membership, Result S and K2's clauses (IC6,
+D1-b, Lemma L's Ramsey step), and, in `NatArrowRep.comp`, through the choice of a composite.
 
 **Ledger** (plan §4). Scope: naturals. Generated here: `natArrowTypingImmaterial_holds` (G3.PM,
 given S0.* and S3.N); `exists_composite_natTyping`, `natArrowCategory_holds`,

@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.Naturals.PMMembers
+import Experiments.CaseTyped.Naturals.Parity
 
 /-!
 # R_c⁺ with N: calibrations of PM adequacy and of A2
@@ -100,11 +101,11 @@ values in `exists_linear_cells`. `not_isPMFunction_additionGraph`, `additionGrap
 **Imports.** `CaseTyped.Naturals.PMMembers`, for the functional members
 (`isPMFunction_of_functionalMember`), and through it `CaseTyped.Naturals.PMQuadrant` (the far
 quadrant of `N × N`), `CaseTyped.Naturals.PM` (K2's two clauses, A2 on PM, `isPMFunction_of_cells`,
-`exists_linear_cells`, `exists_linear_presentation`), `CaseTyped.Naturals.Parity` (parity's graph,
-`not_isUnaryNormalForm_parityGraph`), `CaseTyped.Naturals.UnaryArrows`
+`exists_linear_cells`, `exists_linear_presentation`), `CaseTyped.Naturals.UnaryArrows`
 (`IsUnaryNormalForm.tail_nat`), `CaseTyped.Naturals.SplitLemma` (`tailCtx`, `inT_tail`) and
-`CaseTyped.NegativeGuardProofs` (`varOccurrences_pairTerm`). No calibration module is imported, and
-no module imports this one.
+`CaseTyped.NegativeGuardProofs` (`varOccurrences_pairTerm`); `CaseTyped.Naturals.Parity`, for
+parity's graph (`not_isUnaryNormalForm_parityGraph`) and `valueA_ne_valueB`. No calibration module
+is imported, and no module imports this one.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
