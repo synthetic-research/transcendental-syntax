@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.PerStarPairingCalibration
+import Experiments.CaseTyped.PairingContextProofs
 
 /-!
 # R_c⁺: contexts with pairing, calibration over both halves of the product-context pair
@@ -247,5 +248,157 @@ theorem calPairingContext_joined :
   obtain ⟨Q', E', hQ', hE'⟩ := hexC hMGU (hperF' P' hP')
   exact ⟨⟨Q, Q', E, E', hQ, hQ', hE, hE'⟩,
     (hnot P P' hP hP' ⟨Q, Q', E, E', hQ, hQ', hE, hE'⟩).2⟩
+
+/-! ## (J1) is strict: the pair at the diagonal -/
+
+namespace Fixtures
+
+/-- **Fixture, proved: the pair of the product-context note has one hitting function on
+rectangles and two on joint patterns** (calibration; ledger G1.comp, given S0.*; the statement
+`Fixtures.fixtureJointHittingStrict`): `SameHitting` is #533's `calIdentityLR_sameHitting`, the
+two tables being `calIdentityLR` and `calThreePoints` by definition. At the diagonal `pair(x, x)`
+a pair inside the pattern has equal components (`PairingContexts.instanceSet_pair_iff`): the
+identity star of `F` has `(l, l)` there and its star `l ↦ r` has nothing, while the stars
+`l ↦ l` and `r ↦ r` of `F′` both have a pair there (`starRelates_calIdentityLR_iff`,
+`starRelates_calThreePoints_iff`). So one star of `F` hits the diagonal, and two of `F′`. No
+execution enters, and no choice. -/
+theorem fixtureJointHittingStrict_holds : fixtureJointHittingStrict := by
+  intro κ a b ha hb
+  have hl : IsValue genSignature two (inlTerm unitTerm) := .inl .unit
+  have hr : IsValue genSignature two (inrTerm unitTerm) := .inr .unit
+  have hX : InT genSignature (genericCtx two) two X := inT_genericPoint (sortInhabited_gen two)
+  -- the diagonal's window: the pairs of one value of `2` with itself
+  have hdiag : ∀ {c : Term signature}, IsValue genSignature two c →
+      InstanceSet genSignature (genericCtx two) (pairTerm X X) (pairTerm c c) := fun {c} hc => by
+    obtain ⟨σ, hσ, hσ0⟩ := (instanceSet_genericPoint_iff (sortInhabited_gen two) c).mpr hc
+    exact PairingContexts.instanceSet_pair_iff.mpr ⟨σ, hσ, hσ0, hσ0⟩
+  have heq : ∀ {x z : Term signature},
+      InstanceSet genSignature (genericCtx two) (pairTerm X X) (pairTerm x z) → x = z :=
+    fun {x z} h => by
+      obtain ⟨σ, -, h₁, h₂⟩ := PairingContexts.instanceSet_pair_iff.mp h
+      exact h₁.symm.trans h₂
+  have hF0 : StarHitsJointWindow κ a b calIdentityLR (genericCtx two) (pairTerm X X) 0 :=
+    ⟨_, _, hdiag hl, (starRelates_calIdentityLR_iff ha hb _ _ _).mpr (.inl ⟨rfl, hl, rfl⟩)⟩
+  have hF'0 : StarHitsJointWindow κ a b calThreePoints (genericCtx two) (pairTerm X X) 0 :=
+    ⟨_, _, hdiag hl, (starRelates_calThreePoints_iff ha hb _ _ _).mpr (.inl ⟨rfl, rfl, rfl⟩)⟩
+  have hF'2 : StarHitsJointWindow κ a b calThreePoints (genericCtx two) (pairTerm X X) 2 :=
+    ⟨_, _, hdiag hr,
+      (starRelates_calThreePoints_iff ha hb _ _ _).mpr (.inr (.inr ⟨rfl, rfl, rfl⟩))⟩
+  have honly : ∀ {k : Nat},
+      StarHitsJointWindow κ a b calIdentityLR (genericCtx two) (pairTerm X X) k → k = 0 := by
+    rintro k ⟨x, z, hi, hr'⟩
+    rcases (starRelates_calIdentityLR_iff ha hb k x z).mp hr' with ⟨rfl, -, -⟩ | ⟨-, rfl, rfl⟩
+    · rfl
+    · exact absurd (heq hi) inlTerm_ne_inrTerm
+  have hnot : ¬ JointWindowHitTwice κ a b calIdentityLR (genericCtx two) (pairTerm X X) :=
+    fun ⟨_, _, hkk, g, g'⟩ => hkk ((honly g).trans (honly g').symm)
+  have htwo : JointWindowHitTwice κ a b calThreePoints (genericCtx two) (pairTerm X X) :=
+    ⟨0, 2, by decide, hF'0, hF'2⟩
+  exact ⟨calIdentityLR_sameHitting ha hb, .pair hX hX, ⟨0, hF0⟩, ⟨0, hF'0⟩, hnot, htwo,
+    fun h => hnot ((h two two ha hb (genericCtx two) (pairTerm X X) (.pair hX hX)).2.mpr htwo)⟩
+
+end Fixtures
+
+/-! ## The reading context at the diagonal is #532's -/
+
+/-- **#532's identity is the reading context's** (calibration; ledger G1.comp): the table of the
+row `(x, x)` is the one-star arrow `[+i(x), −o(x)]`. By `rfl`. -/
+theorem calIdRow_eq_oneStarArrow : calIdRow = oneStarArrow X X := rfl
+
+/-- **#532's generic point is the reading context's** (calibration; ledger G1.comp): the table of
+the row `(⋆, x)` is the one-star arrow `[+i(⋆), −o(x)]`. By `rfl`. -/
+theorem calPoint_eq_oneStarArrow : calPoint = oneStarArrow unitTerm X := rfl
+
+/-- **#532's diagonal guard is the reading context's guard at the diagonal** (calibration; ledger
+G1.comp): the table of the row `(pair(x, x), ⋆)` is the one-star arrow
+`[+i(pair(x, x)), −o(⋆)]`, (J5)'s guard `pair(Q, P)` at `P = Q = x`. By `rfl`. -/
+theorem calDiagGuard_eq_oneStarArrow : calDiagGuard = oneStarArrow (pairTerm X X) unitTerm := rfl
+
+/-- **The general reading, at #532's fixture** (calibration; ledger G1.comp, given S0.*,
+S1.syntax and S1.wire; the brief of this step, (J5): "This is #532's fixture with the diagonal
+replaced by any W"): (J5) (`jointWindowRead_holds`) at `calCtxTyping`, at the diagonal
+`pair(x, x)`, with the hits of `Fixtures.fixtureJointHittingStrict_holds`. For every *selected*
+pairing of `F` with the identity, and every selected composite through the generic point and the
+diagonal guard, the result is a member of `⊢ 1^⊥, 1`, one star of `F` hitting the diagonal; and
+for `F′` it fails every test, two stars hitting it. This recovers the two verdicts of #532's
+`calPairing_diagonalContext` from the general theorem, on the selected pairing, which is the
+ordinary one here; that theorem also gives the occurrences and the guards, which this does not.
+No `HMGU`. -/
+theorem calPairingContext_read :
+    (∀ P₁ Q₁ E, SelectedPairingExecution 0 calDiagSplit calIdRow P₁ →
+      SelectedCompositeExecution 0 calPoint P₁ Q₁ →
+      SelectedCompositeExecution 1 Q₁ calDiagGuard E → arrowSequent calCtxTyping 2 2 E) ∧
+    ∀ P₁ Q₁ E, SelectedPairingExecution 0 calTriple calIdRow P₁ →
+      SelectedCompositeExecution 0 calPoint P₁ Q₁ →
+      SelectedCompositeExecution 1 Q₁ calDiagGuard E →
+        ∀ T, ¬ PSh (arrowLocation calCtxTyping 2 2) E T := by
+  obtain ⟨-, hT, hF1, -, hFno, hF'2, -⟩ :=
+    Fixtures.fixtureJointHittingStrict_holds calCtxTyping 0 0 rfl rfl
+  have hX : InT genSignature (genericCtx Fixtures.two) Fixtures.two X :=
+    inT_genericPoint (sortInhabited_gen _)
+  constructor
+  · intro P₁ Q₁ E hP₁ hQ₁ hE
+    obtain ⟨-, -, -, hread, -⟩ := jointWindowRead_holds calCtxTyping 2 0 0 1 Fixtures.two
+      Fixtures.two rfl rfl rfl rfl calDiagSplit
+      (perStarArrow_calIdentityLR (κ := calCtxTyping) (a := 0) (b := 0) rfl rfl)
+      (genericCtx Fixtures.two) X X hX hX
+    exact (hread P₁ Q₁ E hP₁ hQ₁ hE).2.2.2.2.1 hF1 hFno
+  · intro P₁ Q₁ E hP₁ hQ₁ hE
+    obtain ⟨-, -, -, hread, -⟩ := jointWindowRead_holds calCtxTyping 2 0 0 1 Fixtures.two
+      Fixtures.two rfl rfl rfl rfl calTriple
+      (perStarArrow_calThreePoints (κ := calCtxTyping) (a := 0) (b := 0) rfl rfl)
+      (genericCtx Fixtures.two) X X hX hX
+    exact (hread P₁ Q₁ E hP₁ hQ₁ hE).2.2.2.2.2 hF'2
+
+/-! ## The atom of the product sort is needed for the greatest relation -/
+
+/-- **A typing with an atom of sort `2` and an atom of sort `1`, and none of a product sort**
+(calibration; ledger G1.comp): the atom `0 : 2` and the atom `1 : 1`. -/
+def calNoProductTyping : Nat → Option (CaseSort genSignature.Base)
+  | 0 => some Fixtures.two
+  | 1 => some .one
+  | _ => none
+
+/-- **Without an atom of a product sort, the capped hitting function on joint patterns is not the
+greatest relation that the four formers keep** (calibration; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU; the brief of this step, (J6): "Say which clauses take HMGU and
+which an atom of sort 1"): at `calNoProductTyping`, which has an atom of sort `1` and no atom of
+a product sort,
+- `F` and `F′`, the pair of the product-context note, are per-star arrows `2 → 2` without
+  `SameJointHitting`;
+- under `HMGU`, context equivalence on the per-star arrows (#533's `PerStarContextEquiv`) is a
+  relation inside `≃_c` that the four formers keep (`PairingContexts.RespectedByFormers`): the
+  two composition clauses are #533's (`contextEquiv_greatestCongruence`), and the two pairing
+  clauses hold of every relation there, no pairing having an atom to land at;
+- and it relates `F` and `F′`.
+
+So (J6)'s greatest clause (`jointHittingGreatest_holds`, clause 6) cannot drop its atom of the
+product sort `B × A`, even with `HMGU` and an atom of sort `1`: where no pairing can be formed,
+the greatest relation that the formers keep is the composition one, which is coarser. Nothing is
+claimed at a typing that has an atom of another product sort. -/
+theorem calNoProductAtom_greatest :
+    (∀ (d : Nat) (B C : CaseSort genSignature.Base), calNoProductTyping d ≠ some (.prod B C)) ∧
+    calNoProductTyping 1 = some .one ∧
+    PerStarArrow calNoProductTyping 0 0 calDiagSplit ∧
+    PerStarArrow calNoProductTyping 0 0 calTriple ∧
+    ¬ SameJointHitting calNoProductTyping 0 0 calDiagSplit calTriple ∧
+    (HMGU → PairingContexts.RespectedByFormers calNoProductTyping
+        (PerStarContextEquiv calNoProductTyping) ∧
+      PerStarContextEquiv calNoProductTyping 0 0 calDiagSplit calTriple) := by
+  have hno : ∀ (d : Nat) (B C : CaseSort genSignature.Base),
+      calNoProductTyping d ≠ some (.prod B C) := by
+    intro d B C hd
+    match d, hd with
+    | 0, hd => cases hd
+    | 1, hd => cases hd
+    | _ + 2, hd => cases hd
+  obtain ⟨hF, hF', -, hCE, -, -, -, -, -, -⟩ :=
+    calIdentityLR_threePoints (κ := calNoProductTyping) (a := 0) (b := 0) rfl rfl
+  refine ⟨hno, rfl, hF, hF',
+    (Fixtures.fixtureJointHittingStrict_holds calNoProductTyping 0 0 rfl rfl).2.2.2.2.2.2,
+    fun hMGU => ⟨⟨(contextEquiv_greatestCongruence calNoProductTyping).2.2.2.2.1 hMGU,
+      fun a b c d B C G F₀ F₀' P P' _ _ hd => absurd hd (hno d B C),
+      fun a b c d B C G F₀ F₀' P P' _ _ hd => absurd hd (hno d C B)⟩,
+      ⟨Fixtures.two, rfl⟩, ⟨Fixtures.two, rfl⟩, hF, hF', hCE⟩⟩
 
 end TranscendentalSyntax.MLL.CaseTyped

@@ -5182,7 +5182,7 @@ CaseTyped.perStarArrow_unitTwice	Experiments.CaseTyped.ContextualCongruenceLawsC
 CaseTyped.starRelates_calIdentityLR_iff	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.starRelates_calThreePoints_iff	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	support	S0.sequent	-	-	proved
 CaseTyped.starRelates_genericStar_iff	Experiments.CaseTyped.ContextualCongruenceLawsCalibration	base	support	S0.sequent	-	-	proved
-CaseTyped.Fixtures.fixtureJointHittingStrict	Experiments.CaseTyped.PairingContexts	base	calibration	G1.comp	S0.*	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.Fixtures.fixtureJointHittingStrict	Experiments.CaseTyped.PairingContexts	base	calibration	G1.comp	S0.*	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.JointWindowHit	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.JointWindowHitTwice	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.PairingContexts.PerStarSameJointHitting	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
@@ -5257,8 +5257,15 @@ CaseTyped.jointHittingSelected_holds	Experiments.CaseTyped.PairingContextProofs	
 CaseTyped.jointHittingSeparation_holds	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointWindowRead_holds	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.selectedPairingsExist_holds	Experiments.CaseTyped.PairingContextProofs	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.Fixtures.fixtureJointHittingStrict_holds	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.calDiagGuard_eq_oneStarArrow	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*	7357204609,6165622414	proved
+CaseTyped.calIdRow_eq_oneStarArrow	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*	7357204609,6165622414	proved
 CaseTyped.calIdentityLR_eq_calDiagSplit	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*	7357204609,6166037431	proved
+CaseTyped.calNoProductAtom_greatest	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.calNoProductTyping	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	-	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.calPairingContext_joined	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.calPairingContext_read	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*,S1.syntax,S1.wire	7355264998,7357204609,6165622414,6166037431	proved
+CaseTyped.calPoint_eq_oneStarArrow	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*	7357204609,6165622414	proved
 CaseTyped.calThreePoints_eq_calTriple	Experiments.CaseTyped.PairingContextCalibration	base	calibration	G1.comp	S0.*	7357204609,6166037431	proved
 CaseTyped.CombProduct.exists_instanceSet_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	G1.rel	-	-	proved
 CaseTyped.CombProduct.exists_isValue_hasReservedLeaf	Experiments.CaseTyped.NegativeGuardProofs	base	support	S0.pres	-	-	proved
