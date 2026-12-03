@@ -113,6 +113,317 @@ theorem fixtureOne_forms_of_solved :
       (fixtureOne.forms.map (Form.reduction (fixtureOneSolution.map fun p => p.1))) = true := by
   decide +kernel
 
+/-! ### Equations in `Z/3` between numbers below 3 -/
+
+/-- **A coordinate equal to another, in `Z/3`** (calibration; ledger L.encoding): between numbers
+below 3 it is equality, by the nine cases. -/
+theorem eqMod_three_coord : ∀ x : Nat, x < 3 → ∀ y : Nat, y < 3 →
+    (EqMod 3 (x : Int) (0 + (1 * (y : Int) + 0)) ↔ x = y) := by
+  decide
+
+/-- **A coordinate equal to twice another, in `Z/3`** (calibration; ledger L.encoding). -/
+theorem eqMod_three_double : ∀ x : Nat, x < 3 → ∀ y : Nat, y < 3 →
+    (EqMod 3 (x : Int) (0 + (2 * (y : Int) + 0)) ↔ x = (2 * y) % 3) := by
+  decide
+
+/-- **A coordinate equal to the sum of two others, in `Z/3`** (calibration; ledger
+L.encoding). -/
+theorem eqMod_three_sum : ∀ x : Nat, x < 3 → ∀ y : Nat, y < 3 → ∀ z : Nat, z < 3 →
+    (EqMod 3 (x : Int) (0 + (1 * (y : Int) + (1 * (z : Int) + 0))) ↔ x = (y + z) % 3) := by
+  decide
+
+/-- **A coordinate equal to twice the sum of two others, in `Z/3`** (calibration; ledger
+L.encoding). -/
+theorem eqMod_three_doubleSum : ∀ x : Nat, x < 3 → ∀ y : Nat, y < 3 → ∀ z : Nat, z < 3 →
+    (EqMod 3 (x : Int) (0 + (2 * (y : Int) + (2 * (z : Int) + 0))) ↔ x = (2 * (y + z)) % 3) := by
+  decide
+
+/-! ### Fixture 2 -/
+
+/-- **At fixture 2, the seven laws are the solved form** (calibration; ledger G1.rel, given S0.*
+and L.encoding), at every assignment, in `Z/3`: the generated forms and the solved forms are
+combinations of each other (`fixtureTwo_solved_of_forms`, `fixtureTwo_forms_of_solved`), so they
+are zero at the same assignments (`Form.zeroAt_of_spanCheck`), and the generated forms are zero
+iff the laws hold (`Tables.forms_zeroAt_iff`). -/
+theorem fixtureTwo_laws_iff (a : Nat → Nat) :
+    fixtureTwo.Laws a ↔ ∀ p ∈ fixtureTwoSolution, EqMod 3 (a p.1) (p.2.eval a) :=
+  (fixtureTwo.forms_zeroAt_iff a).symm.trans
+    (Iff.trans ⟨Form.zeroAt_of_spanCheck fixtureTwo_solved_of_forms,
+        Form.zeroAt_of_spanCheck fixtureTwo_forms_of_solved⟩
+      (solvedForms_zeroAt_iff 3 fixtureTwoSolution a))
+
+/-- **At fixture 2, the seven laws of a record are four equations between numbers below 3**
+(calibration; ledger G1.rel, given S0.* and L.encoding). -/
+theorem fixtureTwo_records_iff {a : Nat → Nat} (ha : fixtureTwo.IsRecord a) :
+    fixtureTwo.Laws a ↔
+      a 0 = (a 4 + a 5) % 3 ∧ a 1 = (2 * (a 4 + a 5)) % 3 ∧ a 2 = (2 * (a 4 + a 5)) % 3 ∧
+        a 3 = (a 4 + a 5) % 3 := by
+  have r : ∀ i, i < 6 → a i < 3 := fun i hi => ha i (by rw [fixtureTwoCounts_holds.2.1]; exact hi)
+  have c0 := eqMod_three_sum _ (r 0 (by decide)) _ (r 4 (by decide)) _ (r 5 (by decide))
+  have c1 := eqMod_three_doubleSum _ (r 1 (by decide)) _ (r 4 (by decide)) _ (r 5 (by decide))
+  have c2 := eqMod_three_doubleSum _ (r 2 (by decide)) _ (r 4 (by decide)) _ (r 5 (by decide))
+  have c3 := eqMod_three_sum _ (r 3 (by decide)) _ (r 4 (by decide)) _ (r 5 (by decide))
+  rw [fixtureTwo_laws_iff]
+  show (∀ p ∈ [((0 : Nat), (⟨[(4, 1), (5, 1)], 0⟩ : Form)), (1, ⟨[(4, 2), (5, 2)], 0⟩),
+    (2, ⟨[(4, 2), (5, 2)], 0⟩), (3, ⟨[(4, 1), (5, 1)], 0⟩)], EqMod 3 (a p.1) (p.2.eval a)) ↔ _
+  rw [List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_cons]
+  exact ⟨fun ⟨h0, h1, h2, h3, _⟩ => ⟨c0.mp h0, c1.mp h1, c2.mp h2, c3.mp h3⟩,
+    fun ⟨h0, h1, h2, h3⟩ => ⟨c0.mpr h0, c1.mpr h1, c2.mpr h2, c3.mpr h3,
+      fun _ h => absurd h List.not_mem_nil⟩⟩
+
+/-- **Fixture 2, solved, proved** (calibration; ledger G1.rel, given S0.* and L.encoding):
+`fixtureTwoSolved`. The first three clauses are computed by the kernel; the fourth is
+`fixtureTwo_laws_iff`, and the fifth `fixtureTwo_records_iff`. So the solved form of fixture 2,
+`c(1, 1) = c(2, 2) = z_1 + z_2` and `c(1, 2) = c(2, 1) = 2(z_1 + z_2)`, is [Lean]. No axiom of
+choice. -/
+theorem fixtureTwoSolved_holds : fixtureTwoSolved := by
+  unfold fixtureTwoSolved
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, fixtureTwo_laws_iff,
+    fun _ ha => fixtureTwo_records_iff ha⟩
+
+/-- **The record of a choice of `z_1` and `z_2` at fixture 2** (calibration; ledger L.encoding):
+the six coordinates that the solved form gives. -/
+def fixtureTwoRecord (u : List Nat) : Nat → Nat := fun i =>
+  [(u.getD 0 0 + u.getD 1 0) % 3, (2 * (u.getD 0 0 + u.getD 1 0)) % 3,
+    (2 * (u.getD 0 0 + u.getD 1 0)) % 3, (u.getD 0 0 + u.getD 1 0) % 3, u.getD 0 0,
+    u.getD 1 0].getD i 0
+
+/-- **The nine records of fixture 2's solved form** (calibration; ledger L.encoding): at each
+choice of two numbers below 3, the record has the chosen values at the free coordinates, is in
+range, and satisfies the four equations; by the nine cases, computed by the kernel. -/
+theorem fixtureTwoRecord_spec : ∀ u ∈ tuplesBelow [3, 3],
+    fixtureTwoFree.map (fixtureTwoRecord u) = u ∧ (∀ i, i < 6 → fixtureTwoRecord u i < 3) ∧
+      fixtureTwoRecord u 0 = (fixtureTwoRecord u 4 + fixtureTwoRecord u 5) % 3 ∧
+      fixtureTwoRecord u 1 = (2 * (fixtureTwoRecord u 4 + fixtureTwoRecord u 5)) % 3 ∧
+      fixtureTwoRecord u 2 = (2 * (fixtureTwoRecord u 4 + fixtureTwoRecord u 5)) % 3 ∧
+      fixtureTwoRecord u 3 = (fixtureTwoRecord u 4 + fixtureTwoRecord u 5) % 3 := by
+  decide +kernel
+
+/-- **Fixture 2's admitted records, proved** (calibration; ledger G1.rel, given S0.* and
+L.encoding; H8-15d, l. 37; `reproduce.out`, l. 30): `fixtureTwoAdmitted`, by
+`Tables.admitted_classes` at the solved form: the nine records of `fixtureTwoRecord_spec` satisfy
+the laws, and every record of which the laws hold is the record of its own `z_1` and `z_2`
+(`fixtureTwo_records_iff`). So fixture 2's 9 admitted values are [Lean], and agree with the
+reproduction's [computed] 9 of 729. The classes of members are #520's classification, through
+#530 and #535, and use `Classical.choice`, as it does. -/
+theorem fixtureTwoAdmitted_holds : fixtureTwoAdmitted := by
+  have hlen : fixtureTwo.coordinates.length = 6 := fixtureTwoCounts_holds.2.1
+  obtain ⟨L, hnodup, hlength, hadm, hcls⟩ := fixtureTwo.admitted_classes fixtureTwoFree
+    fixtureTwoRecord (by rw [hlen]; decide)
+    (fun u hu => by
+      obtain ⟨h₁, h₂, h₃⟩ := fixtureTwoRecord_spec u hu
+      have hr : fixtureTwo.IsRecord (fixtureTwoRecord u) := fun i hi =>
+        h₂ i (by rw [← hlen]; exact hi)
+      exact ⟨h₁, hr, (fixtureTwo_records_iff hr).mpr h₃⟩)
+    (fun a ha hl i hi => by
+      obtain ⟨h0, h1, h2, h3⟩ := (fixtureTwo_records_iff ha).mp hl
+      rw [hlen] at hi
+      match i, hi with
+      | 0, _ => exact h0
+      | 1, _ => exact h1
+      | 2, _ => exact h2
+      | 3, _ => exact h3
+      | 4, _ => rfl
+      | 5, _ => rfl
+      | i + 6, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 6 i)))
+  exact ⟨L, hnodup, hlength, hadm, hcls⟩
+
+/-! ### Fixture 2: the 67 instances against the 45 (T6) -/
+
+/-- **At fixture 2, the vertical law alone has the satisfying assignments of the seven laws**
+(calibration; ledger G1.rel, given S0.* and L.encoding): the solved forms are combinations of
+vertical forms (`fixtureTwo_solved_of_vertical`), and every generated form is a combination of
+the solved forms (`fixtureTwo_forms_of_solved`). -/
+theorem fixtureTwo_laws_iff_vertical (a : Nat → Nat) :
+    fixtureTwo.Laws a ↔ fixtureTwo.VerticalLaw a :=
+  ⟨fun h => h.2.2.2.1, fun h =>
+    (fixtureTwo.forms_zeroAt_iff a).mp
+      (Form.zeroAt_of_spanCheck fixtureTwo_forms_of_solved
+        (Form.zeroAt_of_spanCheck fixtureTwo_solved_of_vertical
+          ((fixtureTwo.verticalForms_zeroAt_iff a).mpr h)))⟩
+
+/-- **At fixture 2, the cocycle, naturality and vertical laws have the satisfying assignments of
+the seven laws** (calibration; ledger G1.rel, given S0.* and L.encoding), by the brief's hand
+analysis: every functor, compositor naturality and associativity form is the zero form in `Z/3`,
+so those three laws hold of every assignment (`Form.zeroAt_of_isZero`); and each horizontal form
+has the normal form of the negative of a vertical form, so it is zero where that one is
+(`Form.zeroAt_congr`, `Form.zeroAt_neg_iff`). -/
+theorem fixtureTwo_laws_iff_three (a : Nat → Nat) :
+    fixtureTwo.Laws a ↔
+      fixtureTwo.CocycleLaw a ∧ fixtureTwo.NaturalityLaw a ∧ fixtureTwo.VerticalLaw a := by
+  have hzero : ∀ f ∈ fixtureTwo.functorForms ++ fixtureTwo.compositorForms ++
+      fixtureTwo.associativityForms, f.isZero 3 = true := by
+    decide +kernel
+  have hneg : ∀ i ∈ fixtureTwo.horizontalIndices,
+      (i.2.1, i.1, i.2.2) ∈ fixtureTwo.verticalIndices ∧
+        (fixtureTwo.horizontalForm i.1 i.2.1 i.2.2).normal 3 =
+          (-(fixtureTwo.verticalForm i.2.1 i.1 i.2.2)).normal 3 := by
+    decide +kernel
+  constructor
+  · exact fun h => ⟨h.1, h.2.2.1, h.2.2.2.1⟩
+  · rintro ⟨hc, hn, hv⟩
+    have hV := (fixtureTwo.verticalForms_zeroAt_iff a).mpr hv
+    have hz : ∀ f ∈ fixtureTwo.functorForms ++ fixtureTwo.compositorForms ++
+        fixtureTwo.associativityForms, f.ZeroAt 3 a := fun f hf =>
+      Form.zeroAt_of_isZero (hzero f hf) a
+    rw [List.forall_mem_append, List.forall_mem_append] at hz
+    refine ⟨hc, (fixtureTwo.functorForms_zeroAt_iff a).mp hz.1.1, hn, hv,
+      (fixtureTwo.compositorForms_zeroAt_iff a).mp hz.1.2,
+      (fixtureTwo.associativityForms_zeroAt_iff a).mp hz.2,
+      (fixtureTwo.horizontalForms_zeroAt_iff a).mp fun f hf => ?_⟩
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hf
+    obtain ⟨hmem, hnorm⟩ := hneg i hi
+    exact (Form.zeroAt_congr hnorm a).mpr ((Form.zeroAt_neg_iff 3 _ a).mpr
+      (hV _ (List.mem_map.mpr ⟨(i.2.1, i.1, i.2.2), hmem, rfl⟩)))
+
+/-- **(T6) Fixture 2: the 67 against the 45, by explicit counting, proved** (calibration; ledger
+G1.rel, given S0.* and L.encoding; the review of #535, item 9; the reproduction's README, ll. 47
+and 51): `fixtureTwoIncidence`. The nine clauses on counts and normal forms are computed by the
+kernel; the three on satisfying assignments are `fixtureTwo_laws_iff_three`, its reading on the
+constraints through `Tables.constraints_hold_iff` and `Tables.holds_constraintsOf_iff`, and
+`fixtureTwo_laws_iff_vertical`. So the brief's hand analysis is [Lean], clause by clause:
+67 = 45 + 13 + 9, the 13 are zero forms, 19 of the 27 cocycle instances are zero forms, a
+naturality instance is `c(h, θ) − c(θ, h)`, a horizontal instance is the negative of a vertical
+one, and the 45 instances of the cocycle, naturality and vertical families have the satisfying
+records of all 67. That the 45 are H8-15d's stays a reading of the note. No axiom of choice. -/
+theorem fixtureTwoIncidence_holds : fixtureTwoIncidence := by
+  unfold fixtureTwoIncidence
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    fixtureTwo_laws_iff_three, fun a ha => ?_, fixtureTwo_laws_iff_vertical⟩
+  have hw : ∀ f ∈ fixtureTwo.cocycleForms ++ fixtureTwo.naturalityForms ++
+      fixtureTwo.verticalForms, f.Within fixtureTwo.coordinates.length := by
+    rw [List.forall_mem_append, List.forall_mem_append]
+    exact ⟨⟨fixtureTwo.families_within.1, fixtureTwo.families_within.2.2.1⟩,
+      fixtureTwo.families_within.2.2.2.1⟩
+  refine (fixtureTwo.constraints_hold_iff ha).trans (Iff.trans ?_
+    (fixtureTwo.holds_constraintsOf_iff hw ha).symm)
+  rw [List.forall_mem_append, List.forall_mem_append]
+  exact (fixtureTwo_laws_iff_three a).trans
+    ⟨fun ⟨hc, hn, hv⟩ => ⟨⟨(fixtureTwo.cocycleForms_zeroAt_iff a).mpr hc,
+        (fixtureTwo.naturalityForms_zeroAt_iff a).mpr hn⟩,
+        (fixtureTwo.verticalForms_zeroAt_iff a).mpr hv⟩,
+      fun ⟨⟨hc, hn⟩, hv⟩ => ⟨(fixtureTwo.cocycleForms_zeroAt_iff a).mp hc,
+        (fixtureTwo.naturalityForms_zeroAt_iff a).mp hn,
+        (fixtureTwo.verticalForms_zeroAt_iff a).mp hv⟩⟩
+
+/-! ### Fixture 1 -/
+
+/-- **At fixture 1, the seven laws are the solved form** (calibration; ledger G1.rel, given S0.*
+and L.encoding), at every assignment, in `Z/3`: as `fixtureTwo_laws_iff`, by
+`fixtureOne_solved_of_forms` and `fixtureOne_forms_of_solved`. -/
+theorem fixtureOne_laws_iff (a : Nat → Nat) :
+    fixtureOne.Laws a ↔ ∀ p ∈ fixtureOneSolution, EqMod 3 (a p.1) (p.2.eval a) :=
+  (fixtureOne.forms_zeroAt_iff a).symm.trans
+    (Iff.trans ⟨Form.zeroAt_of_spanCheck fixtureOne_solved_of_forms,
+        Form.zeroAt_of_spanCheck fixtureOne_forms_of_solved⟩
+      (solvedForms_zeroAt_iff 3 fixtureOneSolution a))
+
+/-- **At fixture 1, the seven laws of a record are ten equations between numbers below 3**
+(calibration; ledger G1.rel, given S0.* and L.encoding). -/
+theorem fixtureOne_records_iff {a : Nat → Nat} (ha : fixtureOne.IsRecord a) :
+    fixtureOne.Laws a ↔
+      a 1 = a 0 ∧ a 3 = (2 * a 2) % 3 ∧ a 5 = a 4 ∧ a 7 = a 6 ∧ a 8 = (2 * a 6) % 3 ∧
+        a 9 = (2 * a 6) % 3 ∧ a 10 = a 6 ∧ a 11 = a 6 ∧ a 12 = (2 * a 6) % 3 ∧
+        a 13 = (2 * a 6) % 3 := by
+  have r : ∀ i, i < 14 → a i < 3 := fun i hi =>
+    ha i (by rw [fixtureOneCounts_holds.2.1]; exact hi)
+  have c1 := eqMod_three_coord _ (r 1 (by decide)) _ (r 0 (by decide))
+  have c3 := eqMod_three_double _ (r 3 (by decide)) _ (r 2 (by decide))
+  have c5 := eqMod_three_coord _ (r 5 (by decide)) _ (r 4 (by decide))
+  have c7 := eqMod_three_coord _ (r 7 (by decide)) _ (r 6 (by decide))
+  have c8 := eqMod_three_double _ (r 8 (by decide)) _ (r 6 (by decide))
+  have c9 := eqMod_three_double _ (r 9 (by decide)) _ (r 6 (by decide))
+  have c10 := eqMod_three_coord _ (r 10 (by decide)) _ (r 6 (by decide))
+  have c11 := eqMod_three_coord _ (r 11 (by decide)) _ (r 6 (by decide))
+  have c12 := eqMod_three_double _ (r 12 (by decide)) _ (r 6 (by decide))
+  have c13 := eqMod_three_double _ (r 13 (by decide)) _ (r 6 (by decide))
+  rw [fixtureOne_laws_iff]
+  show (∀ p ∈ [((1 : Nat), Form.coord 0), (3, ⟨[(2, 2)], 0⟩), (5, Form.coord 4),
+    (7, Form.coord 6), (8, ⟨[(6, 2)], 0⟩), (9, ⟨[(6, 2)], 0⟩), (10, Form.coord 6),
+    (11, Form.coord 6), (12, ⟨[(6, 2)], 0⟩), (13, ⟨[(6, 2)], 0⟩)],
+      EqMod 3 (a p.1) (p.2.eval a)) ↔ _
+  rw [List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_cons,
+    List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_cons,
+    List.forall_mem_cons, List.forall_mem_cons]
+  exact ⟨fun ⟨h1, h3, h5, h7, h8, h9, h10, h11, h12, h13, _⟩ =>
+      ⟨c1.mp h1, c3.mp h3, c5.mp h5, c7.mp h7, c8.mp h8, c9.mp h9, c10.mp h10, c11.mp h11,
+        c12.mp h12, c13.mp h13⟩,
+    fun ⟨h1, h3, h5, h7, h8, h9, h10, h11, h12, h13⟩ =>
+      ⟨c1.mpr h1, c3.mpr h3, c5.mpr h5, c7.mpr h7, c8.mpr h8, c9.mpr h9, c10.mpr h10,
+        c11.mpr h11, c12.mpr h12, c13.mpr h13, fun _ h => absurd h List.not_mem_nil⟩⟩
+
+/-- **Fixture 1, solved, proved** (calibration; ledger G1.rel, given S0.* and L.encoding):
+`fixtureOneSolved`. The first three clauses are computed by the kernel; the fourth is
+`fixtureOne_laws_iff`, and the fifth `fixtureOne_records_iff`. So the solved form of fixture 1,
+with its four free coordinates, is [Lean]. No axiom of choice. -/
+theorem fixtureOneSolved_holds : fixtureOneSolved := by
+  unfold fixtureOneSolved
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, fixtureOne_laws_iff,
+    fun _ ha => fixtureOne_records_iff ha⟩
+
+/-- **The record of a choice of the four free coordinates at fixture 1** (calibration; ledger
+L.encoding): the fourteen coordinates that the solved form gives. -/
+def fixtureOneRecord (u : List Nat) : Nat → Nat := fun i =>
+  [u.getD 0 0, u.getD 0 0, u.getD 1 0, (2 * u.getD 1 0) % 3, u.getD 2 0, u.getD 2 0, u.getD 3 0,
+    u.getD 3 0, (2 * u.getD 3 0) % 3, (2 * u.getD 3 0) % 3, u.getD 3 0, u.getD 3 0,
+    (2 * u.getD 3 0) % 3, (2 * u.getD 3 0) % 3].getD i 0
+
+/-- **The 81 records of fixture 1's solved form** (calibration; ledger L.encoding): at each
+choice of four numbers below 3, the record has the chosen values at the free coordinates, is in
+range, and satisfies the ten equations; by the 81 cases, computed by the kernel. -/
+theorem fixtureOneRecord_spec : ∀ u ∈ tuplesBelow [3, 3, 3, 3],
+    fixtureOneFree.map (fixtureOneRecord u) = u ∧ (∀ i, i < 14 → fixtureOneRecord u i < 3) ∧
+      fixtureOneRecord u 1 = fixtureOneRecord u 0 ∧
+      fixtureOneRecord u 3 = (2 * fixtureOneRecord u 2) % 3 ∧
+      fixtureOneRecord u 5 = fixtureOneRecord u 4 ∧
+      fixtureOneRecord u 7 = fixtureOneRecord u 6 ∧
+      fixtureOneRecord u 8 = (2 * fixtureOneRecord u 6) % 3 ∧
+      fixtureOneRecord u 9 = (2 * fixtureOneRecord u 6) % 3 ∧
+      fixtureOneRecord u 10 = fixtureOneRecord u 6 ∧
+      fixtureOneRecord u 11 = fixtureOneRecord u 6 ∧
+      fixtureOneRecord u 12 = (2 * fixtureOneRecord u 6) % 3 ∧
+      fixtureOneRecord u 13 = (2 * fixtureOneRecord u 6) % 3 := by
+  decide +kernel
+
+/-- **Fixture 1's admitted records, proved** (calibration; ledger G1.rel, given S0.* and
+L.encoding; H8-15d, l. 35; `reproduce.out`, l. 16): `fixtureOneAdmitted`, by
+`Tables.admitted_classes` at the solved form: the 81 records of `fixtureOneRecord_spec` satisfy
+the laws, and every record of which the laws hold is the record of its own four free coordinates
+(`fixtureOne_records_iff`). So fixture 1's 81 admitted values are [Lean], and agree with the
+reproduction's [computed] 81; no assignment is enumerated beyond the 81 choices. The classes of
+members are #520's classification, through #530 and #535, and use `Classical.choice`, as it
+does. -/
+theorem fixtureOneAdmitted_holds : fixtureOneAdmitted := by
+  have hlen : fixtureOne.coordinates.length = 14 := fixtureOneCounts_holds.2.1
+  obtain ⟨L, hnodup, hlength, hadm, hcls⟩ := fixtureOne.admitted_classes fixtureOneFree
+    fixtureOneRecord (by rw [hlen]; decide)
+    (fun u hu => by
+      obtain ⟨h₁, h₂, h₃⟩ := fixtureOneRecord_spec u hu
+      have hr : fixtureOne.IsRecord (fixtureOneRecord u) := fun i hi =>
+        h₂ i (by rw [← hlen]; exact hi)
+      exact ⟨h₁, hr, (fixtureOne_records_iff hr).mpr h₃⟩)
+    (fun a ha hl i hi => by
+      obtain ⟨h1, h3, h5, h7, h8, h9, h10, h11, h12, h13⟩ := (fixtureOne_records_iff ha).mp hl
+      rw [hlen] at hi
+      match i, hi with
+      | 0, _ => rfl
+      | 1, _ => exact h1
+      | 2, _ => rfl
+      | 3, _ => exact h3
+      | 4, _ => rfl
+      | 5, _ => exact h5
+      | 6, _ => rfl
+      | 7, _ => exact h7
+      | 8, _ => exact h8
+      | 9, _ => exact h9
+      | 10, _ => exact h10
+      | 11, _ => exact h11
+      | 12, _ => exact h12
+      | 13, _ => exact h13
+      | i + 14, h => exact absurd h (Nat.not_lt_of_le (Nat.le_add_left 14 i)))
+  exact ⟨L, hnodup, hlength.trans (by decide +kernel), hadm, hcls⟩
+
 end CentralLaws
 
 end TranscendentalSyntax.MLL.CaseTyped
