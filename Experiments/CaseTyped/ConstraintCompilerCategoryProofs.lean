@@ -5,9 +5,10 @@ import Experiments.CaseTyped.ConstraintCompilerCategory
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the statement of the specification
-`CaseTyped.ConstraintCompilerCategory`, by its `_holds` theorem. No Gate 0 definition, base target,
-existing statement or checker changes.
+reconstruction in the main library. This module proves the first statement of the specification
+`CaseTyped.ConstraintCompilerCategory`, `constraintCompiler_composition`, by its `_holds` theorem;
+the specification's eight statements on the restricted category are not proved yet. No Gate 0
+definition, base target, existing statement or checker changes.
 
 **What it proves.**
 - *Operational composition on admitted inputs* (`constraintCompiler_composition_holds`), by #498's
