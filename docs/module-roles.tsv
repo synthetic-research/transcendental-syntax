@@ -627,6 +627,7 @@ Experiments.CaseTyped.BoundaryTestCensus	X
 Experiments.CaseTyped.BoundaryTestCensusProofs	X
 Experiments.CaseTyped.BoundaryTestCensusCalibration	X
 Experiments.CaseTyped.ContextualSufficiency	X
+Experiments.CaseTyped.ContextualSufficiencyProofs	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
