@@ -25,8 +25,8 @@ no `native_decide`; the rest reads the statements of `CaseTyped.CentralBundlePro
 - `CentralBundles.fixtureCodes_holds` (item 4): the composite of the identity carriers between
   #549's `pathTables` and `parallelTables` is the identity carrier, which restricts the code `1` to
   itself, while the two restrictions in turn give the code `0`, the one coordinate `c(1, 0)` of
-  `pathTables` being no coordinate of `parallelTables`; neither carrier commutes and neither table is
-  checked. And #543's identity's reindexing reads the total assignment `1` at the place `10` of
+  `pathTables` being no coordinate of `parallelTables`; neither carrier commutes and neither table
+  is checked. And #543's identity's reindexing reads the total assignment `1` at the place `10` of
   `indiscrete 3`, beyond its ten coordinates, as `0`.
 
 **Source contract.** As in `CaseTyped.CentralBundles`: the reviews of #549 (review 6174340533,

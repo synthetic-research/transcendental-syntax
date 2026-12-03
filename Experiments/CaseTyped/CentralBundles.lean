@@ -14,11 +14,12 @@ checked tables returns a typed result with its proof; maps between tables are ty
 finite components on the declared ranges, with #549's `Commutes` and `Strict` as predicates on
 them; and the reindexing along a carrier acts on finite codes and on admitted classes, with its
 identity and its composition. Every target and every fixture is a `def … : Prop`, stated here
-before any proof: `CaseTyped.CentralBundleProofs` proves the targets, and
-`CaseTyped.CentralBundleCalibration`, which nothing imports, the fixtures. No existing module or
-statement changes: the raw functions, #540's compiler, #544's validation and readings and #543's
-restriction, stay as they are, usable on any tables. The bundles add proofs; no raw definition
-changes.
+before any proof, and since **proved**, each by its `_holds` theorem: the targets in
+`CaseTyped.CentralBundleProofs`, and the fixtures in `CaseTyped.CentralBundleCalibration`, which
+nothing imports. None was found false, and the module's code is that of the commit that stated
+it. No existing module or statement changes: the raw functions, #540's compiler, #544's
+validation and readings and #543's restriction, stay as they are, usable on any tables. The
+bundles add proofs; no raw definition changes.
 
 **Four things are kept apart.**
 - *What is supplied*: the tables, the maps and the coefficients `Z/m`; #540's, #543's, #544's and
@@ -77,7 +78,9 @@ agreement on the declared ranges. The finite components are chosen.
   the declared ranges; their dependence on agreement alone is a statement here
   (`centralBundles_carriers`, its fourth clause), at a source whose lists have their ranges.
 
-**What it states.** Each is a `Prop`; none is proved here.
+**What it states.** Each is a `Prop`; none is proved here. All six are proved, each by its
+`_holds` theorem, in `CaseTyped.CentralBundleProofs`, which also packages the strict carriers
+between checked tables as a category (`CentralBundles.strictCategory`), from statements 4 and 5.
 1. `centralBundles_checked` (item 1): the checked constructor succeeds iff the tables are
    well-formed, iff #544's validation passes, and keeps the tables; two bundles are equal iff
    their tables are; and every bundle is the constructor's result at its tables.
@@ -126,9 +129,9 @@ agreement on the declared ranges. The finite components are chosen.
   the coordinates of `CentralTables.indiscrete 3`.
 
 **The numbers, and their standing.** A number is [Lean] once its fixture's `_holds` theorem is
-proved. The fixtures' numbers are small and new, chosen by this module's author: the coordinate
-`0` of `c(ab, ba)` at the review's example, its ten coordinates, and the codes `1` and `0`. None is
-a reproduction's.
+proved, and every number below now is. The fixtures' numbers are small and new, chosen by this
+module's author: the coordinate `0` of `c(ab, ba)` at the review's example, its ten coordinates,
+and the codes `1` and `0`. None is a reproduction's.
 
 **Source contract.**
 - The review of #549 (review 6174340533), item 6, l. 8: "Next bundle validated tables and typed
@@ -231,11 +234,11 @@ computations on lists, numbers and finite functions, and the statements are `Pro
 results and the lookup, the carriers with their total components, identity, composite,
 predicates and the carrier of a map that commutes, agreement on the declared ranges, and the
 codes with their restriction and admission (L.encoding). Generated here, each stated here and
-proved in `CaseTyped.CentralBundleProofs` (lean target until proved), none a target row, since in
-the base scope target rows stand only in `CaseTyped.Targets`: the six statements (G1.rel, given
+proved in `CaseTyped.CentralBundleProofs` (lean proved), none a target row, since in the base
+scope target rows stand only in `CaseTyped.Targets`: the six statements (G1.rel, given
 L.encoding; given S0.* and L.encoding for the classes, on admission and members). Calibration:
-the fixtures' tables (L.encoding; lean target, as #540's fixture data), and the four fixtures
-(G1.rel, given L.encoding; lean target until `CaseTyped.CentralBundleCalibration` proves them).
+the fixtures' tables and carriers (L.encoding; lean target, as #540's fixture data), and the four
+fixtures (G1.rel, given L.encoding; lean proved, in `CaseTyped.CentralBundleCalibration`).
 
 **Imports.** `CaseTyped.CentralStrictMaps`, #549's specification, for `Commutes` and `Strict`,
 and through it #543's maps of tables and reindexing, #544's validation, kinds of unknown and
