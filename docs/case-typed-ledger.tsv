@@ -5197,6 +5197,8 @@ CaseTyped.PairingContexts.PerStarSameJointHitting	Experiments.CaseTyped.PairingC
 CaseTyped.PairingContexts.RespectedByFormers	Experiments.CaseTyped.PairingContexts	base	support	S0.interface	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.SameJointHitting	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.StarHitsJointWindow	Experiments.CaseTyped.PairingContexts	base	support	S0.sequent	-	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.contextEquivIffSameHittingClosedEndpoints	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	target
+CaseTyped.hittingSeparationClosedEndpoints	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	target
 CaseTyped.jointHittingEquivC	Experiments.CaseTyped.PairingContexts	base	generated	G1.eqc	S0.*	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingGreatest	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7355264998,7357204609,6165622414,6166037431	proved
 CaseTyped.jointHittingOfPointCover	Experiments.CaseTyped.PairingContexts	base	generated	G1.comp	S0.*	7355264998,7357204609,6165622414,6166037431	proved

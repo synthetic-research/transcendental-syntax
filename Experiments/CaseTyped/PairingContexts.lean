@@ -748,4 +748,61 @@ def pairingContextGreatest : Prop :=
       κ d = some (.prod B A) → PerStarArrow κ a b F → PerStarArrow κ a b F' →
         (PairingContextEquiv κ a b F F' ↔ SameJointHitting κ a b F F'))
 
+/-! ## Completeness without an atom of sort `1`
+
+Added last, and stated before its own proofs; the statements above are unchanged. #526's
+completeness (T7, `hittingSeparation`) and its iff take an atom of sort `1`: the separating
+contexts start and end at `1`, where a per-star arrow is the empty constellation, a member, or
+ill-split, and the pole tells the three apart. The review of #533, item 10, asks whether closed
+endpoints at any sort do as well. By hand they do, with two contexts instead of one, and the
+statements below say so for the contexts by composition. -/
+
+/-- **Separation by the hitting function, with closed endpoints at the arrow's own sorts**
+(generated, to be proved in `CaseTyped.PairingContextProofs`; ledger G1.comp, given S0.*, S1.wire
+and L.hMGU; the review of #533, item 10: "test if the unit-atom premise can be removed using
+arbitrary closed endpoints and three distinct verdicts"; the brief of this step, item 4): for
+per-star arrows `F` and `F'` from `A` to `B`, generated types, at the atoms `a` and `b`, that do
+not have the same capped hitting function on rectangles, there are a per-star arrow `p : A → A`,
+at `(a, a)`, and a per-star arrow `h : B → B`, at `(b, b)`, such that
+- no selected composite of (a selected composite of `p` then `F`) then `h` is `≃_c`, at
+  `⊢ A^⊥, B`, to a selected composite of (a selected composite of `p` then `F'`) then `h`;
+- under `HMGU`, such composites exist on both sides.
+
+No atom of sort `1` is asked: the contexts start at `A` and end at `B`. By hand: for typed
+patterns `P` and `Q` at which the two differ, `h` is `[+i(Q), −o(c')]` with `c'` a closed value
+of `B`, and `p` is `[+i(c), −o(P)]` with `c` a closed value of `A`, once or twice. With `p` once,
+the composite has as many stars as the arrow has stars inside the window, all at the input `c`:
+"several" is ill-split, which is `≃_c` neither to the empty constellation nor to an R_c-shaped
+arrow with a star. With `p` twice, each star inside the window gives two stars at `c`: "none" is
+the empty constellation and "at least one" is ill-split. So "none" against "one" is read by the
+second context, and the pole is not asked to tell the empty constellation from an R_c-shaped
+arrow with a star, which the library proves at `1 → 1` only. -/
+def hittingSeparationClosedEndpoints : Prop :=
+  ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ F F', PerStarArrow κ a b F → PerStarArrow κ a b F' → ¬ SameHitting κ a b F F' →
+      ∃ p h, PerStarArrow κ a a p ∧ PerStarArrow κ b b h ∧
+        (∀ E₁ E₁' E E', SelectedCompositeExecution a p F E₁ →
+          SelectedCompositeExecution a p F' E₁' → SelectedCompositeExecution b E₁ h E →
+          SelectedCompositeExecution b E₁' h E' → ¬ EquivC (arrowLocation κ a b) E E') ∧
+        (HMGU → ∃ E₁ E₁' E E', SelectedCompositeExecution a p F E₁ ∧
+          SelectedCompositeExecution a p F' E₁' ∧ SelectedCompositeExecution b E₁ h E ∧
+          SelectedCompositeExecution b E₁' h E')
+
+/-- **On all per-star arrows, context equivalence is the same capped hitting function, with no
+atom of sort `1`** (generated, to be proved in `CaseTyped.PairingContextProofs`; ledger G1.comp,
+given S0.*, S1.wire and L.hMGU; the review of #533, item 10; the brief of this step, item 4:
+"For #526's iff … a statement, or a fixture that shows the premise is needed"): with principal
+unifiers, two per-star arrows `A → B` between generated types, with or without a star, are
+context-equivalent iff they have the same capped hitting function on rectangles. #526's
+`contextEquiv_iff_sameHitting` without its atom of sort `1`: the direction from the contexts to
+the invariant is `hittingSeparationClosedEndpoints`, whose contexts are two-sided contexts of
+`ContextEquiv` at the atoms `a` and `b` themselves. `HMGU` is a hypothesis of that direction
+only. -/
+def contextEquivIffSameHittingClosedEndpoints : Prop :=
+  HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat)
+    (A B : CaseSort genSignature.Base), κ a = some A → κ b = some B →
+    ∀ F F', PerStarArrow κ a b F → PerStarArrow κ a b F' →
+      (ContextEquiv κ a b F F' ↔ SameHitting κ a b F F')
+
 end TranscendentalSyntax.MLL.CaseTyped
