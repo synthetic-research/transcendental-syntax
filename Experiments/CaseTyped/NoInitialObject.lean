@@ -1,3 +1,4 @@
+import Experiments.CaseTyped.ConstantArrowsAt
 import Experiments.CaseTyped.CoproductContexts
 
 /-!
@@ -15,19 +16,26 @@ of that module is changed here.
 - *Constant arrows* (`caseArrow_constArrow`, `arrowRel_constArrow`, `constArrow_not_equivC`): for
   a closed value `v` of `B`, the constant arrow `constArrow v = [+(0)(x), −(1)(v)]` is a
   case-defined arrow `A → B` at every generated type `A`, a one-star arrow whose guard is a
-  variable and whose output has none (`caseArrow_twoRayStar`); its relation relates every closed
-  value of `A` to `v`, and nothing else; and the constant arrows at two distinct values are not
-  `≃_c`, `A` having a closed value and `≃_c` being equality of the relations (D1-b,
-  `equivC_iff_arrowRel_arrowTyping`).
+  variable and whose output has none; its relation relates every closed value of `A` to `v`, and
+  nothing else; and the constant arrows at two distinct values are not `≃_c`, `A` having a closed
+  value and `≃_c` being equality of the relations (D1-b).
 - *`constArrowsApart_holds`*: the two constant arrows `A → 2`, at `inl ⋆` and at `inr ⋆`, are
   case-defined and not `≃_c`.
 - *`noInitialGeneratedType_holds`*: no generated type `I` has, at every typing and into every
   generated type, a case-defined arrow to which every case-defined arrow is `≃_c`: at `2`, both
   constant arrows would be `≃_c` to it. P3's target `Naturals.noInitialObject`, read at the
   generated types.
+
+  These five are `CaseTyped.ConstantArrowsAt`'s theorems over any sort signature
+  (`caseArrow_constArrow_at`, `arrowRel_constArrow_at`, `constArrow_not_equivC_at`,
+  `constArrowsApart_at`, `noInitialType_at`) at the generated types, their sort oracle
+  (`SortOracle.gen`) and their values (`isValue_genValue`), a line each since the helpers'
+  consolidation (the review of #548, 6173764333, item 6); their statements are unchanged.
 - *`noInitialCaseHom_holds`*: in #498's bundled category of case-defined arrows up to `≃_c`, every
-  object has two distinct arrows into `2`, the classes of the two constant arrows
-  (`CaseHom.ofRep_eq_ofRep_iff`); so no object has exactly one arrow into every object.
+  object has two distinct arrows into `2`, the classes of the two constant arrows; so no object
+  has exactly one arrow into every object. It is the quotient owner's `arrowQuotientNoInitial_holds`
+  (`CaseTyped.ArrowQuotientProofs`) at the generated types, since the helpers' consolidation:
+  `CaseHom` is the owner's hom-type there, by definition (`CaseTyped.ArrowQuotientGenerated`).
 
 **Source contract.**
 - The review of #529 (6164738061), item 9, quoted above.
@@ -63,25 +71,30 @@ of that module is changed here.
   The two are `≃_c`, having one relation.
 - *The first two lemmas are for any closed value of any generated type*; the statements read them
   at `inl ⋆` and `inr ⋆`.
+- *By instance.* No proof over a signature is restated here: each theorem on the constant arrows
+  is the form over any sort signature at `genSignature`, and the typing is the fixed one,
+  `arrowTyping A B`.
 - *`noInitialCaseHom` needs no `HMGU`*: the hom-types do not depend on it, and no composite
   enters.
 - *Namespace.* Every declaration here is in `CoproductContexts`, with its statements.
 
 **Choice.** `caseArrow_constArrow`, `constArrow_not_equivC` and the three statement theorems use
-`Classical.choice`, through IC6 (`caseArrow_twoRayStar`) and D1-b
-(`equivC_iff_arrowRel_arrowTyping`). `arrowRel_constArrow` uses `propext` and `Quot.sound` only.
+`Classical.choice`, through IC6 (`arrowSequent_iff_exhaustiveAt_at`) and D1-b
+(`equivC_iff_arrowRel`), which the forms over a signature read. `arrowRel_constArrow` uses
+`propext` and `Quot.sound` only.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved (G1.comp, given
 S0.*): `caseArrow_constArrow`, `constArrow_not_equivC`, `constArrowsApart_holds`,
 `noInitialGeneratedType_holds` and `noInitialCaseHom_holds`. Support, proved:
 `arrowRel_constArrow` (S0.sequent).
 
-**Imports.** `CaseTyped.CoproductContexts`, for the statements and `constArrow`; through it
-`CaseTyped.TerminalObject` (`caseArrow_twoRayStar`, `arrowRel_twoRayStar`,
-`arrowRel_twoRayStar_inv`), `CaseTyped.ArrowCategory` (`CaseHom`, `CaseHom.ofRep`,
-`CaseHom.ofRep_eq_ofRep_iff`, `equivC_iff_arrowRel_arrowTyping`), `CaseTyped.Exactness` (the
-generic point's context, `inlTerm_ne_inrTerm`) and `CaseTyped.CoPoints` (`genValue`). No proof or
-calibration module of this step.
+**Imports.** `CaseTyped.ConstantArrowsAt`, for the forms over any sort signature
+(`caseArrow_constArrow_at`, `arrowRel_constArrow_at`, `constArrow_not_equivC_at`,
+`constArrowsApart_at`, `noInitialType_at`) and `constArrow`; through it `CaseTyped.Grounding`
+(`SortOracle.gen`), `CaseTyped.Sorts` (`sortInhabited_gen`) and `CaseTyped.CoPoints`
+(`isValue_genValue`). `CaseTyped.CoproductContexts`, for the statements; through it
+`CaseTyped.ArrowCategory` (`arrowTyping`, `CaseHom`) and `CaseTyped.ArrowQuotientProofs` (the
+owner's `arrowQuotientNoInitial_holds`). No proof or calibration module of this step.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -98,84 +111,59 @@ variable {A B : CaseSort genSignature.Base} {v w : Term signature}
 
 /-- **The constant arrow at a closed value is a case-defined arrow** (generated; ledger G1.comp,
 given S0.*): for a closed value `v` of `B`, `constArrow v = [+(0)(x), −(1)(v)]` is a case-defined
-arrow `A → B` at every generated type `A`: a one-star arrow (`caseArrow_twoRayStar`) whose guard
-`x` has every closed value of `A` as an instance, and whose output `v` has no variable. -/
+arrow `A → B` at every generated type `A`. `caseArrow_constArrow_at`
+(`CaseTyped.ConstantArrowsAt`) at the generated types, their values (`isValue_genValue`) and the
+fixed typing. -/
 theorem caseArrow_constArrow (hv : IsValue genSignature B v) :
     CaseArrow (arrowTyping A B) 0 1 (constArrow v) :=
-  caseArrow_twoRayStar rfl rfl (inT_genericPoint (sortInhabited_gen A))
-    (InTWith.mono (fun _ _ h => h.elim) hv)
-    (fun _ hx => (hv.exists_of_hasVar hx).elim fun _ h => h.elim)
-    fun u hu => (instanceSet_genericPoint_iff (sortInhabited_gen A) u).mpr hu
+  caseArrow_constArrow_at isValue_genValue rfl rfl hv
 
 /-- **The relation of a constant arrow** (support; ledger S0.sequent): `constArrow v` relates every
-closed value of `A` to `v`, and nothing else. An equality of relations. No choice. -/
+closed value of `A` to `v`, and nothing else. An equality of relations. `arrowRel_constArrow_at`
+(`CaseTyped.ConstantArrowsAt`) at the generated types and the fixed typing. No choice. -/
 theorem arrowRel_constArrow (hv : IsValue genSignature B v) (x y : Term signature) :
     ArrowRel genSignature (arrowLocation (arrowTyping A B) 0 1) (rootSite 0) (rootSite 1)
-        (constArrow v) x y ↔ IsValue genSignature A x ∧ y = v := by
-  constructor
-  · intro h
-    have hx := (isValue_of_arrowRel (arrowLocation_sortAt_input.trans rfl)
-      (arrowLocation_sortAt_output.trans rfl) h).1
-    obtain ⟨σ, rfl, rfl⟩ := arrowRel_twoRayStar_inv h
-    exact ⟨hx, LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv) σ⟩
-  · rintro ⟨hx, rfl⟩
-    obtain ⟨σ, hσ, rfl⟩ := (instanceSet_genericPoint_iff (sortInhabited_gen A) x).mpr hx
-    have h := arrowRel_twoRayStar (κ := arrowTyping A B) (a := 0) (b := 1) rfl rfl
-      (inT_genericPoint (sortInhabited_gen A)) (InTWith.mono (fun _ _ h => h.elim) hv) hσ
-    rwa [LocalisedStellar.subst_eq_self_of_ground (ground_of_isValue hv) σ] at h
+        (constArrow v) x y ↔ IsValue genSignature A x ∧ y = v :=
+  arrowRel_constArrow_at (sortInhabited_gen A) rfl rfl hv x y
 
 /-- **The constant arrows at two distinct values are not `≃_c`** (generated; ledger G1.comp, given
 S0.*; IK report l. 335: "Every type has a closed value, and const a ≄_c const b"): for distinct
 closed values `v` and `w` of `B`, `constArrow v` and `constArrow w` are not `≃_c` at `⊢ A^⊥, B`.
-`≃_c` is equality of the relations (D1-b, `equivC_iff_arrowRel_arrowTyping`), and the closed value
-`genValue A` of `A` is related to `v` by one and to `w` by the other (`arrowRel_constArrow`). -/
+`constArrow_not_equivC_at` (`CaseTyped.ConstantArrowsAt`) at the generated types, their sort
+oracle (`SortOracle.gen`), their values and the fixed typing: `≃_c` is equality of the relations
+(D1-b), and the closed value `genValue A` of `A` is related to `v` by one and to `w` by the
+other. -/
 theorem constArrow_not_equivC (hv : IsValue genSignature B v) (hw : IsValue genSignature B w)
     (hne : v ≠ w) :
-    ¬ EquivC (arrowLocation (arrowTyping A B) 0 1) (constArrow v) (constArrow w) := by
-  intro h
-  have hrel := (equivC_iff_arrowRel_arrowTyping (A := A) (caseArrow_constArrow hv)
-    (caseArrow_constArrow hw)).mp h
-  exact hne ((arrowRel_constArrow hw _ _).mp
-    ((hrel (genValue A) v).mp ((arrowRel_constArrow hv _ _).mpr ⟨isValue_genValue A, rfl⟩))).2
+    ¬ EquivC (arrowLocation (arrowTyping A B) 0 1) (constArrow v) (constArrow w) :=
+  constArrow_not_equivC_at SortOracle.gen isValue_genValue rfl rfl hv hw hne
 
 end ConstantArrows
 
 /-! ## No initial object -/
 
 /-- **The two constant arrows into `2` are case-defined and not `≃_c`, proved** (generated; ledger
-G1.comp, given S0.*; the statement `constArrowsApart`): `caseArrow_constArrow` and
-`constArrow_not_equivC` at the two values `inl ⋆` and `inr ⋆` of `2`, which are distinct
-(`inlTerm_ne_inrTerm`). -/
+G1.comp, given S0.*; the statement `constArrowsApart`): `constArrowsApart_at`
+(`CaseTyped.ConstantArrowsAt`) at the generated types, their sort oracle, their values and the
+fixed typing of `⊢ A^⊥, 2`: the two values `inl ⋆` and `inr ⋆` of `2` are distinct. -/
 theorem constArrowsApart_holds : constArrowsApart := fun _ =>
-  ⟨caseArrow_constArrow (.inl .unit : IsValue genSignature Fixtures.two (inlTerm unitTerm)),
-    caseArrow_constArrow (.inr .unit : IsValue genSignature Fixtures.two (inrTerm unitTerm)),
-    constArrow_not_equivC (.inl .unit : IsValue genSignature Fixtures.two (inlTerm unitTerm))
-      (.inr .unit : IsValue genSignature Fixtures.two (inrTerm unitTerm)) inlTerm_ne_inrTerm⟩
+  constArrowsApart_at SortOracle.gen isValue_genValue rfl rfl
 
 /-- **No generated type is initial, proved** (generated; ledger G1.comp, given S0.*; the statement
-`noInitialGeneratedType`; IK report l. 335, "No initial object"): if `I` had, at the fixed typing
-of `⊢ I^⊥, 2`, a case-defined arrow to which every case-defined arrow is `≃_c`, the two constant
-arrows `I → 2` would be `≃_c` to it, hence to each other, against `constArrowsApart_holds`. -/
-theorem noInitialGeneratedType_holds : noInitialGeneratedType := by
-  intro I h
-  obtain ⟨f, -, hf⟩ := h (arrowTyping I Fixtures.two) 0 1 Fixtures.two rfl rfl
-  obtain ⟨hl, hr, hne⟩ := constArrowsApart_holds I
-  exact hne ((hf _ hl).trans (hf _ hr).symm)
+`noInitialGeneratedType`; IK report l. 335, "No initial object"): `noInitialType_at`
+(`CaseTyped.ConstantArrowsAt`) at the generated types, their sort oracle and their values. If `I`
+were initial, the two constant arrows `I → 2` would be `≃_c` to one arrow, hence to each other. -/
+theorem noInitialGeneratedType_holds : noInitialGeneratedType := fun I =>
+  noInitialType_at SortOracle.gen isValue_genValue I
 
 /-- **No object of the bundled category is initial, proved** (generated; ledger G1.comp, given
-S0.*; the statement `noInitialCaseHom`): the classes of the two constant arrows `A → 2` are
-distinct, two representatives having one class exactly when they are `≃_c`
-(`CaseHom.ofRep_eq_ofRep_iff`); so an object with exactly one arrow into `2` does not exist. No
-`HMGU`: the hom-types do not depend on it. -/
-theorem noInitialCaseHom_holds : noInitialCaseHom := by
-  have two : ∀ A : CaseSort genSignature.Base, ∃ f g : CaseHom A Fixtures.two, f ≠ g := fun A =>
-    let ⟨hl, hr, hne⟩ := constArrowsApart_holds A
-    ⟨CaseHom.ofRep ⟨_, hl⟩, CaseHom.ofRep ⟨_, hr⟩,
-      fun e => hne (CaseHom.ofRep_eq_ofRep_iff.mp e)⟩
-  refine ⟨two, fun I h => ?_⟩
-  obtain ⟨f, g, hfg⟩ := two I
-  obtain ⟨k, hk⟩ := h Fixtures.two
-  exact hfg ((hk f).trans (hk g).symm)
+S0.*; the statement `noInitialCaseHom`): the quotient owner's `arrowQuotientNoInitial_holds`
+(`CaseTyped.ArrowQuotientProofs`) at the generated types, their sort oracle and their values,
+`CaseHom` being the owner's hom-type and `Fixtures.two` the sort `1 + 1` by definition: the classes
+of the two constant arrows `A → 2` are distinct, so an object with exactly one arrow into every
+object does not exist. No `HMGU`: the hom-types do not depend on it. -/
+theorem noInitialCaseHom_holds : noInitialCaseHom :=
+  arrowQuotientNoInitial_holds genSignature SortOracle.gen genValue isValue_genValue
 
 end CoproductContexts
 
