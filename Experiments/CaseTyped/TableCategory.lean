@@ -52,16 +52,17 @@ docstring, mark the ones that are proved.
   `G : Y → Z`, the composite function has a table, and every selected composite of `rowTable F`
   then `rowTable G` presents exactly the table arrows `X → Z` of the composite function. With an
   empty `X` it is the empty constellation, by absorption.
-- *Existence, apart* (`tableCompositeExists`): a selected composite exists under `HMGU`; with an
-  empty table it exists with no `HMGU`; and one of the two tables is empty exactly when the source
-  is. So `HMGU` is needed exactly at a nonempty source.
-- *Units* (`tableUnits`): the identity table is a table arrow, and every selected composite with it,
-  on either side of `F`, presents `F`, and only tables equal to `F`.
-- *Associativity* (`tableAssoc`), in the explicit equality, for every execution of each side and
-  every table read off it.
-- *The initial object* (`tableInitial`): the empty table is a table arrow from the empty carrier to
-  every carrier, every such arrow is equal to it, and no table arrow goes from a nonempty carrier to
-  the empty one.
+- *Existence, apart* (`tableCompositeExists`; proved, `tableCompositeExists_holds`): a selected
+  composite exists under `HMGU`; with an empty table it exists with no `HMGU`; and one of the two
+  tables is empty exactly when the source is. So `HMGU` is needed exactly at a nonempty source.
+- *Units* (`tableUnits`; proved, `tableUnits_holds`): the identity table is a table arrow, and
+  every selected composite with it, on either side of `F`, presents `F`, and only tables equal to
+  `F`.
+- *Associativity* (`tableAssoc`; proved, `tableAssoc_holds`), in the explicit equality, for every
+  execution of each side and every table read off it.
+- *The initial object* (`tableInitial`; proved, `tableInitial_holds`): the empty table is a table
+  arrow from the empty carrier to every carrier, every such arrow is equal to it, and no table
+  arrow goes from a nonempty carrier to the empty one.
 - *The comparison with finite sets* (`tableComparison`): the positions of a carrier number its
   elements, each once; a table arrow has exactly one function between positions; two table arrows
   are equal iff their functions are; every function is a table arrow's; identities go to identities
@@ -382,10 +383,11 @@ def tableClosure : Prop :=
       (∀ H, PresentsTable E H ↔ IsTableArrow X Z H ∧ IsCompositeTable F G H) ∧
       (X.elems = [] → E = emptyConstellation signature)
 
-/-- **The statement: existence, apart, and where `HMGU` is needed** (target; ledger G1.comp, given
-S0.*, S1.wire, L.hMGU, with the supplied selection `IsSelectedExecution` (S0.exec); the review of
-#522, item 5: "Keep existence conditional on HMGU only for nonempty M"; #58 record 7327471280,
-H3c.2, l. 19: "Under HMGU every finite table cut has an ordinary execution … Restrict it to get
+/-- **The statement: existence, apart, and where `HMGU` is needed** (target, proved in
+`CaseTyped.TableCategoryProofs`: `tableCompositeExists_holds`; ledger G1.comp, given S0.*, S1.wire,
+L.hMGU, with the supplied selection `IsSelectedExecution` (S0.exec); the review of #522, item 5:
+"Keep existence conditional on HMGU only for nonempty M"; #58 record 7327471280, H3c.2, l. 19:
+"Under HMGU every finite table cut has an ordinary execution … Restrict it to get
 selected-execution existence"): for table arrows `F : X → Y` and `G : Y → Z`, at any atom of the
 cut,
 - with principal unifiers (`HMGU`), a selected composite of `rowTable F` then `rowTable G` exists;
@@ -402,10 +404,10 @@ def tableCompositeExists : Prop :=
     ((F = [] ∨ G = []) → ∃ E, SelectedCompositeExecution b (rowTable F) (rowTable G) E) ∧
     ((F = [] ∨ G = []) ↔ X.elems = [])
 
-/-- **The statement: units** (target; ledger G1.comp, given S0.*, S1.wire, with the supplied
-selection `IsSelectedExecution` (S0.exec); the review of #522, item 6: "units"): the identity table
-of a carrier is a table arrow from it to itself, and for a table arrow `F : X → Y`, at any atom of
-the cut,
+/-- **The statement: units** (target, proved in `CaseTyped.TableCategoryProofs`: `tableUnits_holds`;
+ledger G1.comp, given S0.*, S1.wire, with the supplied selection `IsSelectedExecution` (S0.exec);
+the review of #522, item 6: "units"): the identity table of a carrier is a table arrow from it to
+itself, and for a table arrow `F : X → Y`, at any atom of the cut,
 - every selected composite of the identity table of `X` then `F` presents `F`, and every list it
   presents is equal to `F` in the explicit equality;
 - every selected composite of `F` then the identity table of `Y` presents `F`, and every list it
@@ -421,10 +423,10 @@ def tableUnits : Prop :=
       ∀ E, SelectedCompositeExecution b (rowTable F) (rowTable (idTable Y)) E →
         PresentsTable E F ∧ ∀ H, PresentsTable E H → TableEq H F
 
-/-- **The statement: associativity** (target; ledger G1.comp, given S0.*, S1.wire, with the supplied
-selection `IsSelectedExecution` (S0.exec); the review of #522, item 6: "associativity"): for table
-arrows `F : W → X`, `G : X → Y` and `H : Y → Z`, cut at the atoms `b` and `c` as in
-`compositionAssoc`,
+/-- **The statement: associativity** (target, proved in `CaseTyped.TableCategoryProofs`:
+`tableAssoc_holds`; ledger G1.comp, given S0.*, S1.wire, with the supplied selection
+`IsSelectedExecution` (S0.exec); the review of #522, item 6: "associativity"): for table arrows
+`F : W → X`, `G : X → Y` and `H : Y → Z`, cut at the atoms `b` and `c` as in `compositionAssoc`,
 - on one side, any selected composite `E₁` of `F` then `G`, any table `K₁` that it presents, any
   selected composite `E₂` of `K₁` then `H`, and any table `L` that it presents;
 - on the other, any selected composite `E₃` of `G` then `H`, any table `K₂` that it presents, any
@@ -446,8 +448,9 @@ def tableAssoc : Prop :=
       SelectedCompositeExecution b (rowTable F) (rowTable K₂) E₄ → PresentsTable E₄ L' →
       IsTableArrow W Z L ∧ IsTableArrow W Z L' ∧ TableEq L L'
 
-/-- **The statement: the empty carrier is initial** (target; ledger G1.comp, given S0.*; the review
-of #522, item 6: "initial-object universal property"; #58 record 7327471280, H3c.2, l. 21: "The
+/-- **The statement: the empty carrier is initial** (target, proved in
+`CaseTyped.TableCategoryProofs`: `tableInitial_holds`; ledger G1.comp, given S0.*; the review of
+#522, item 6: "initial-object universal property"; #58 record 7327471280, H3c.2, l. 21: "The
 empty-domain table is unique by the table grammar, NOT by unrestricted sequent membership"):
 - the empty table's constellation is the empty constellation;
 - a carrier with no element is the empty carrier;

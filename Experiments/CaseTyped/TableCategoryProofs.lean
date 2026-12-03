@@ -33,6 +33,23 @@ proved. No statement is changed. Composition is by H3c's selected execution, #51
   function, each once (`tableComposite_rows`, from #512's `selectedExecutionConserves_holds`); so
   `E` presents a list `H` iff `H` is a table arrow `X → Z` and a table of the composite function.
   With `X` empty, `E` is the empty constellation, by #512's `selectedEmptyAbsorbs_holds`.
+- *Existence, apart* (`tableCompositeExists_holds`): under `HMGU` a selected composite of the row
+  tables of two table arrows exists (#512's `selectedExecutionExists_holds`, at R00's root
+  relocations); with an empty table one exists with no hypothesis on unifiers, the empty
+  constellation; and one of the two tables is empty exactly when the source is. `HMGU` enters the
+  first clause only.
+- *Units* (`tableUnits_holds`): the identity table is a table arrow (`isTableArrow_idTable`), and
+  every selected composite of it with `F`, on either side, presents `F`, and only tables equal to
+  `F` in the explicit equality (`isCompositeTable_idTable_left`, `isCompositeTable_idTable_right`,
+  with closure).
+- *Associativity* (`tableAssoc_holds`), in the explicit equality, for every execution of each side
+  and every table read off it: closure, four times, and the associativity of relational
+  composition on the tables' pairs.
+- *The initial object* (`tableInitial_holds`): the empty table is the one table arrow out of the
+  empty carrier (`isTableArrow_nil`, `IsTableArrow.eq_nil_iff`), its constellation is the empty
+  constellation (`rowTable_nil`), a carrier with no element is the empty carrier
+  (`TableCarrier.eq_emptyCarrier`), and no table arrow goes from a nonempty carrier to the empty
+  one (`IsTableArrow.source_eq_nil`).
 
 **Source contract.**
 - The statements, and the reviews and the record they come from, are
@@ -71,27 +88,35 @@ existing theorem is changed: every declaration here is new.
 **Choice.** `Classical.choice` is used by `presentsTable_of_rows`, which chooses the position of
 each occurrence's row and the inverse of the correspondence (`IndexBijection.ofBijective`), and by
 the declarations that mention a selected composite, through `SelectedCompositeExecution` (the cut
-union's relocations and `freezeRay`, as in `CaseTyped.CutDischarge`): `tableComposite_rows` and
-`tableClosure_holds`. Choice-free: the three list lemmas, the grammar's lemmas
+union's relocations and `freezeRay`, as in `CaseTyped.CutDischarge`): `tableComposite_rows`,
+`tableClosure_holds`, `tableCompositeExists_holds`, `tableUnits_holds` and `tableAssoc_holds`.
+Choice-free: the three list lemmas, the grammar's lemmas
 (`IsTableArrow.nodup_inputs`, `IsTableArrow.nodup`, `IsTableArrow.input_mem`,
 `IsTableArrow.output_mem`, `IsTableArrow.total`, `IsTableArrow.functional`,
 `IsTableArrow.length_eq`, `IsTableArrow.closedRows`, `IsTableArrow.eq_nil_iff`,
 `IsTableArrow.source_eq_nil`, `tableEq_iff_perm`, `exists_compositeTable`),
 `tableEqRowOrder_holds`, `eq_of_variant_groundStar`, `variant_groundStar_of_rays`,
 `presentsTable_rowTable`, `presentsTable_empty_iff`, `mem_of_presentsTable`,
-`PresentsTable.of_tableEq` and `tablePresentation_holds`.
+`PresentsTable.of_tableEq`, `tablePresentation_holds`, the units' lemmas (`mem_idTable`,
+`isTableArrow_idTable`, `isCompositeTable_idTable_left`, `isCompositeTable_idTable_right`), and the
+initial object's (`rowTable_nil`, `TableCarrier.eq_emptyCarrier`, `isTableArrow_nil`,
+`tableInitial_holds`).
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing; the grammar is
 `CaseTyped.TableCategory`'s, and the selection is #512's `IsSelectedExecution` (supplied, S0.exec).
-Generated here, with the H3c record: `tableEqRowOrder_holds` and `tablePresentation_holds`
-(G1.comp, given S0.*); `tableComposite_rows` and `tableClosure_holds` (G1.comp, given S0.*,
-S1.wire). Support: the grammar's lemmas (S0.sequent; `tableEq_iff_perm` S0.interface), the
-presentation's lemmas (S0.exec), and the three list lemmas (no item).
+Generated here, with the H3c record: `tableEqRowOrder_holds`, `tablePresentation_holds` and
+`tableInitial_holds` (G1.comp, given S0.*); `tableComposite_rows`, `tableClosure_holds`,
+`tableUnits_holds` and `tableAssoc_holds` (G1.comp, given S0.*, S1.wire); and
+`tableCompositeExists_holds` (G1.comp, given S0.*, S1.wire, L.hMGU). Support: the grammar's lemmas,
+the units' and the initial object's (S0.sequent; `tableEq_iff_perm` S0.interface;
+`TableCarrier.eq_emptyCarrier` S0.pres), the presentation's lemmas (S0.exec), and the three list
+lemmas (no item).
 
 **Imports.** `CaseTyped.TableCategory`, for the specification; through it
 `CaseTyped.CutDischarge` (`rowTable`, `ClosedRows`, `occurs_rowTable`, `rowTable_apply`,
 `ClosedRows.plainArrowShape`, `SelectedCompositeExecution`, `selectedExecutionConserves_holds`,
-`selectedEmptyAbsorbs_holds`), `CaseTyped.Realisation` (`groundStar`), `CaseTyped.Sorts`
+`selectedEmptyAbsorbs_holds`, `selectedExecutionExists_holds`), `CaseTyped.Composition`
+(`compositeRelocations_root`), `CaseTyped.Realisation` (`groundStar`), `CaseTyped.Sorts`
 (`exists_fin_family`, `eq_nil_of_forall_not_mem`, `unitTerm`), `LocalisedStellar.GNetCells`
 (`nodup_of_map`), the localised model's `siteRay_inj` and `rename_siteRay`, and the library's
 `ProofStructure.inj_of_nodup_map`, `IndexBijection.ofTwo`, `IndexBijection.ofBijective`,
@@ -627,5 +652,182 @@ theorem tableClosure_holds : tableClosure := by
     exact ((selectedEmptyAbsorbs_holds b _ _ hF.closedRows.plainArrowShape
       hG.closedRows.plainArrowShape
       (.inl fun k hk => Nat.not_lt_zero _ (occurs_rowTable.mp hk))).2 E).mp hE
+
+/-! ## Existence, apart
+
+A selected composite of two table arrows exists under `HMGU` (#512's
+`selectedExecutionExists_holds`, at R00's root relocations). With an empty table it exists with no
+hypothesis on unifiers: the empty constellation, by #512's absorption. And one of two composable
+table arrows is the empty table exactly when the source is empty, so `HMGU` is used exactly at a
+nonempty source. -/
+
+/-- **`tableCompositeExists`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU,
+with the supplied selection `IsSelectedExecution` (S0.exec); the review of #522, item 5: "Keep
+existence conditional on HMGU only for nonempty M"; #58 record 7327471280, H3c.2, l. 19): under
+`HMGU`, #512's `selectedExecutionExists_holds` at R00's root relocations
+(`compositeRelocations_root`), the row tables of table arrows being closed tables
+(`IsTableArrow.closedRows`); with an empty table, the empty constellation is a selected composite
+(`selectedEmptyAbsorbs_holds`), with no unifier; and `F` is empty iff `X` is
+(`IsTableArrow.eq_nil_iff`), while an empty `G` has an empty source `Y`, which leaves `F` no output
+(`IsTableArrow.source_eq_nil`). `HMGU` enters the first clause only. With choice, through the
+selected composite. -/
+theorem tableCompositeExists_holds : tableCompositeExists := by
+  intro b X Y Z F G hF hG
+  have hnil : ∀ {K : List (Term signature × Term signature)}, K = [] →
+      ∀ k, ¬ Occurs (rowTable K) k := fun e k hk => by
+    have h := occurs_rowTable.mp hk
+    rw [e] at h
+    exact Nat.not_lt_zero _ h
+  refine ⟨fun hMGU => ?_, fun h => ?_, fun h => ?_, fun hX => .inl (hF.eq_nil_iff.mpr hX)⟩
+  · obtain ⟨E, hE⟩ := selectedExecutionExists_holds b _ _ F G compositeRelocations_root
+      hF.closedRows hG.closedRows hMGU
+    exact ⟨E, _, _, compositeRelocations_root, hE⟩
+  · exact ⟨_, ((selectedEmptyAbsorbs_holds b _ _ hF.closedRows.plainArrowShape
+      hG.closedRows.plainArrowShape (h.imp hnil hnil)).2 _).mpr rfl⟩
+  · rcases h with h | h
+    · exact hF.eq_nil_iff.mp h
+    · exact hF.source_eq_nil (hG.eq_nil_iff.mp h)
+
+/-! ## Units
+
+The identity table of a carrier, the row `(v, v)` for each element, is a table arrow, and a table
+of the composite function of the identity table with `F`, on either side, is a table with `F`'s
+pairs. So by closure every selected composite presents `F`, and only tables equal to `F`. -/
+
+section Units
+
+variable {X Y : TableCarrier} {F H : List (Term signature × Term signature)}
+
+/-- **The pairs of the identity table** (support; ledger S0.sequent): `(x, x)` for `x` in the
+carrier. No choice. -/
+theorem mem_idTable {x y : Term signature} : (x, y) ∈ idTable X ↔ x ∈ X.elems ∧ y = x := by
+  unfold idTable
+  rw [List.mem_map]
+  constructor
+  · rintro ⟨v, hv, e⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
+    exact ⟨hv, rfl⟩
+  · rintro ⟨hx, e⟩
+    exact ⟨x, hx, by rw [e]⟩
+
+/-- **The identity table is a table arrow from a carrier to itself** (support; ledger S0.sequent):
+its inputs are the carrier's elements, in the carrier's order, and each output is its input. No
+choice. -/
+theorem isTableArrow_idTable (X : TableCarrier) : IsTableArrow X X (idTable X) := by
+  refine ⟨?_, fun r hr => ?_⟩
+  · have e : (idTable X).map Prod.fst = X.elems := by
+      unfold idTable
+      rw [List.map_map]
+      exact List.map_id X.elems
+    rw [e]
+  · have h := (mem_idTable (x := r.1) (y := r.2)).mp hr
+    rw [h.2]
+    exact h.1
+
+/-- **A table of the composite of the identity table then `F` is a table with `F`'s pairs**
+(support; ledger S0.sequent): an input of `F` is in the source. No choice. -/
+theorem isCompositeTable_idTable_left (hF : IsTableArrow X Y F) :
+    IsCompositeTable (idTable X) F H ↔ TableEq H F := by
+  have key : ∀ x z, (∃ y, (x, y) ∈ idTable X ∧ (y, z) ∈ F) ↔ (x, z) ∈ F := fun x z =>
+    ⟨fun ⟨y, hy, hyz⟩ => by rw [(mem_idTable.mp hy).2] at hyz; exact hyz,
+      fun h => ⟨x, mem_idTable.mpr ⟨hF.input_mem h, rfl⟩, h⟩⟩
+  exact ⟨fun h x z => (h x z).trans (key x z), fun h x z => (h x z).trans (key x z).symm⟩
+
+/-- **A table of the composite of `F` then the identity table is a table with `F`'s pairs**
+(support; ledger S0.sequent): an output of `F` is in the target. No choice. -/
+theorem isCompositeTable_idTable_right (hF : IsTableArrow X Y F) :
+    IsCompositeTable F (idTable Y) H ↔ TableEq H F := by
+  have key : ∀ x z, (∃ y, (x, y) ∈ F ∧ (y, z) ∈ idTable Y) ↔ (x, z) ∈ F := fun x z =>
+    ⟨fun ⟨y, hxy, hy⟩ => by rw [(mem_idTable.mp hy).2]; exact hxy,
+      fun h => ⟨z, h, mem_idTable.mpr ⟨hF.output_mem h, rfl⟩⟩⟩
+  exact ⟨fun h x z => (h x z).trans (key x z), fun h x z => (h x z).trans (key x z).symm⟩
+
+end Units
+
+/-- **`tableUnits`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, with the supplied
+selection `IsSelectedExecution` (S0.exec); the review of #522, item 6: "units"): the identity
+table is a table arrow (`isTableArrow_idTable`); by closure (`tableClosure_holds`) a selected
+composite of it with `F`, on either side, presents exactly the table arrows of the composite
+function, which are the table arrows with `F`'s pairs (`isCompositeTable_idTable_left`,
+`isCompositeTable_idTable_right`), `F` among them. The equality is the explicit table equality.
+With choice, through the selected composite. -/
+theorem tableUnits_holds : tableUnits := by
+  intro X
+  refine ⟨isTableArrow_idTable X, fun b Y F hF => ⟨fun E hE => ?_, fun E hE => ?_⟩⟩
+  · have hcl := ((tableClosure_holds b X X Y (idTable X) F (isTableArrow_idTable X) hF).2 E hE).1
+    exact ⟨(hcl F).mpr ⟨hF, (isCompositeTable_idTable_left hF).mpr fun _ _ => Iff.rfl⟩,
+      fun H hH => (isCompositeTable_idTable_left hF).mp ((hcl H).mp hH).2⟩
+  · have hcl := ((tableClosure_holds b X Y Y F (idTable Y) hF (isTableArrow_idTable Y)).2 E hE).1
+    exact ⟨(hcl F).mpr ⟨hF, (isCompositeTable_idTable_right hF).mpr fun _ _ => Iff.rfl⟩,
+      fun H hH => (isCompositeTable_idTable_right hF).mp ((hcl H).mp hH).2⟩
+
+/-! ## Associativity
+
+By closure each table read off a selected composite is a table arrow of the composite function, so
+the tables read off the two bracketings have the pairs of one relational composite. -/
+
+/-- **`tableAssoc`, proved** (generated; ledger G1.comp, given S0.*, S1.wire, with the supplied
+selection `IsSelectedExecution` (S0.exec); the review of #522, item 6: "associativity"): closure
+(`tableClosure_holds`), four times. `K₁` is a table arrow `W → Y` of `G ∘ F` and `L` one of
+`H ∘ K₁`; `K₂` is a table arrow `X → Z` of `H ∘ G` and `L'` one of `K₂ ∘ F`; and the two relational
+composites have the same pairs. The equality is the explicit table equality, for every execution
+of each side and every table read off it. With choice, through the selected composites. -/
+theorem tableAssoc_holds : tableAssoc := by
+  intro b c W X Y Z F G H hF hG hH E₁ E₂ E₃ E₄ K₁ K₂ L L' hE₁ hK₁ hE₂ hL hE₃ hK₂ hE₄ hL'
+  obtain ⟨hK₁a, hK₁c⟩ := (((tableClosure_holds b W X Y F G hF hG).2 E₁ hE₁).1 K₁).mp hK₁
+  obtain ⟨hLa, hLc⟩ := (((tableClosure_holds c W Y Z K₁ H hK₁a hH).2 E₂ hE₂).1 L).mp hL
+  obtain ⟨hK₂a, hK₂c⟩ := (((tableClosure_holds c X Y Z G H hG hH).2 E₃ hE₃).1 K₂).mp hK₂
+  obtain ⟨hL'a, hL'c⟩ := (((tableClosure_holds b W X Z F K₂ hF hK₂a).2 E₄ hE₄).1 L').mp hL'
+  refine ⟨hLa, hL'a, fun w z => ?_⟩
+  rw [hLc w z, hL'c w z]
+  constructor
+  · rintro ⟨y, hwy, hyz⟩
+    obtain ⟨x, hwx, hxy⟩ := (hK₁c w y).mp hwy
+    exact ⟨x, hwx, (hK₂c x z).mpr ⟨y, hxy, hyz⟩⟩
+  · rintro ⟨x, hwx, hxz⟩
+    obtain ⟨y, hxy, hyz⟩ := (hK₂c x z).mp hxz
+    exact ⟨y, (hK₁c w y).mpr ⟨x, hwx, hxy⟩, hyz⟩
+
+/-! ## The initial object
+
+The empty table is the one table arrow out of the empty carrier, and no table arrow goes from a
+nonempty carrier to the empty one: facts about lists of rows, with no execution, no pole and no
+sort. -/
+
+section Initial
+
+/-- **The empty table's constellation is the empty constellation** (support; ledger S0.sequent):
+a row table has a star for each row. No choice. -/
+theorem rowTable_nil :
+    rowTable ([] : List (Term signature × Term signature)) = emptyConstellation signature :=
+  rfl
+
+/-- **A carrier with no element is the empty carrier** (support; ledger S0.pres). No choice. -/
+theorem TableCarrier.eq_emptyCarrier {X : TableCarrier} (h : X.elems = []) : X = emptyCarrier := by
+  obtain ⟨elems, closed, nodup⟩ := X
+  dsimp only at h
+  subst h
+  rfl
+
+/-- **The empty table is a table arrow from the empty carrier to every carrier** (support; ledger
+S0.sequent). No choice. -/
+theorem isTableArrow_nil (Y : TableCarrier) : IsTableArrow emptyCarrier Y [] :=
+  ⟨List.Perm.refl _, fun _ h => absurd h List.not_mem_nil⟩
+
+end Initial
+
+/-- **`tableInitial`, proved** (generated; ledger G1.comp, given S0.*; the review of #522, item 6:
+"initial-object universal property"; #58 record 7327471280, H3c.2, l. 21: "The empty-domain table
+is unique by the table grammar, NOT by unrestricted sequent membership"): the empty table's
+constellation is the empty constellation (`rowTable_nil`); a carrier with no element is the empty
+carrier (`TableCarrier.eq_emptyCarrier`); the empty table is a table arrow out of the empty carrier
+(`isTableArrow_nil`), and a table arrow out of it is the empty table (`IsTableArrow.eq_nil_iff`),
+so equal to it; and a table arrow into the empty carrier has an empty source
+(`IsTableArrow.source_eq_nil`). No choice. -/
+theorem tableInitial_holds : tableInitial := by
+  refine ⟨rowTable_nil, fun X h => X.eq_emptyCarrier h, fun Y => ⟨isTableArrow_nil Y,
+    fun F hF => ?_, fun X F hX hF => hX (hF.source_eq_nil rfl)⟩⟩
+  rw [hF.eq_nil_iff.mpr rfl]
+  exact fun _ _ => Iff.rfl
 
 end TranscendentalSyntax.MLL.CaseTyped
