@@ -32,9 +32,10 @@ reports/VIK-final-report.md).
 
 **What is not claimed.** That a member is case-defined: a member need not be determinate, and
 determinacy up to `≃_c` is semantic determinacy at N (`semanticDeterminacyNat`, proved in
-`CaseTyped.Naturals.Normalisation`). The criterion with two test families, the member classes and
-the K3 corollaries of `CaseTyped.Members`, which stay at the generated types. The five composition
-targets at N, which wait for `CaseTyped.Composition`'s generalisation.
+`CaseTyped.Naturals.Normalisation`). The criterion with two test families and the member classes
+of `CaseTyped.Members`, which stay at the generated types; its K3 corollaries are stated over a
+sort signature there, and are not restated at N. The five composition targets at N are proved in
+`CaseTyped.Naturals.Composition`.
 
 **Choices made here.** None: the statements are the base's general forms at `natSignature`.
 

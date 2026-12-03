@@ -481,6 +481,8 @@ Experiments.CaseTyped.ContextProbe	X
 Experiments.CaseTyped.ContextNaturalityCalibration	X
 Experiments.CaseTyped.ContextDeterminacy	X
 Experiments.CaseTyped.ContextDeterminacyCalibration	X
+Experiments.CaseTyped.ContextRepair	X
+Experiments.CaseTyped.ContextRepairCalibration	X
 Experiments.CaseTyped.PerStarCalibration	X
 Experiments.CaseTyped.OccurrenceCalibration	X
 Experiments.CaseTyped.CutDischarge	X
@@ -509,6 +511,15 @@ Experiments.CaseTyped.Naturals.ClosedPointsCalibration	X
 Experiments.CaseTyped.Naturals.Members	X
 Experiments.CaseTyped.Naturals.Normalisation	X
 Experiments.CaseTyped.Naturals.NormalisationCalibration	X
+Experiments.CaseTyped.Naturals.Composition	X
+Experiments.CaseTyped.Naturals.Exactness	X
+Experiments.CaseTyped.Naturals.SplitLemma	X
+Experiments.CaseTyped.Naturals.Linearisation	X
+Experiments.CaseTyped.Naturals.Presentations	X
+Experiments.CaseTyped.Naturals.UnaryArrows	X
+Experiments.CaseTyped.Naturals.Parity	X
+Experiments.CaseTyped.Naturals.PM	X
+Experiments.CaseTyped.Naturals.PMCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
