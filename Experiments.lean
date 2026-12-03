@@ -70,6 +70,8 @@ import Experiments.CaseTyped.ArrowQuotientUniversal
 import Experiments.CaseTyped.ArrowQuotientUniversalProofs
 import Experiments.CaseTyped.ArrowQuotientUniversalInstances
 import Experiments.CaseTyped.ArrowQuotientUniversalCalibration
+import Experiments.CaseTyped.ArrowQuotientDistributive
+import Experiments.CaseTyped.ArrowQuotientDistributiveProofs
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -147,6 +149,13 @@ import Experiments.CaseTyped.Naturals.GeneratedEmbeddingImageTargets
 import Experiments.CaseTyped.Naturals.GeneratedEmbeddingImage
 import Experiments.CaseTyped.Naturals.GeneratedEmbeddingCalibration
 import Experiments.CaseTyped.Naturals.ArrowQuotientUniversalInstances
+import Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetraction
+import Experiments.CaseTyped.Naturals.GeneratedEmbeddingRetractionProofs
+import Experiments.CaseTyped.Naturals.PMCutsTargets
+import Experiments.CaseTyped.Naturals.PMCutsProofs
+import Experiments.CaseTyped.Naturals.PMCutsCalibration
+import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances
+import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
@@ -193,6 +202,9 @@ import Experiments.CaseTyped.CaseDefinedContextCalibration
 import Experiments.CaseTyped.CentralBundles
 import Experiments.CaseTyped.CentralBundleProofs
 import Experiments.CaseTyped.CentralBundleCalibration
+import Experiments.CaseTyped.ConstantSplitCensus
+import Experiments.CaseTyped.ConstantSplitCensusProofs
+import Experiments.CaseTyped.ConstantSplitCensusCalibration
 import Experiments.CaseTyped.CentralTwoCategories
 import Experiments.CaseTyped.CentralComparison
 import Experiments.CaseTyped.CentralComparisonProofs

@@ -213,7 +213,10 @@ universal properties at the quotient owner (the review of #551, 6175459804, item
 `terminalNat`, `coproductsNat` and `productsNat`, each proved as stated, in
 `CaseTyped.Naturals.ArrowQuotientUniversalInstances`, as instances at N's signature of the
 owner's terminal object, coproducts and products over any sort signature
-(`CaseTyped.ArrowQuotientUniversal`).
+(`CaseTyped.ArrowQuotientUniversal`). In distributivity at the quotient owner (the review of
+#555, 6176968952, item 6 (a)): `distributiveNat`, proved as stated, in
+`CaseTyped.Naturals.ArrowQuotientDistributiveInstances`, as the instance at N's signature of the
+owner's distributivity over any sort signature (`CaseTyped.ArrowQuotientDistributive`).
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -1096,10 +1099,12 @@ def terminalNat : Prop :=
       LocalisedStellar.siteRay false (rootSite 1) unitTerm]] →
     CaseArrow κ a u bang ∧ ∀ f, CaseArrow κ a u f → EquivC (arrowLocation κ a u) f bang
 
-/-- **`M_c^N` is distributive** (target; ledger G3.PM; IK report l. 88 and l. 333, "the category is
-distributive"; VIK report l. 184, "Distributivity: the inverse map is PM", and l. 191, "N × (2 + N)
-≅ N × 2 + N × N … checked exactly"): the canonical arrow `A × B + A × C → A × (B + C)`, given by its
-relation, has a case-defined presentation with a case-defined inverse up to `≃_c`. -/
+/-- **`M_c^N` is distributive** (target, proved in
+`CaseTyped.Naturals.ArrowQuotientDistributiveInstances`:
+`arrowQuotientDistributive_distributiveNat`; ledger G3.PM; IK report l. 88 and l. 333, "the
+category is distributive"; VIK report l. 184, "Distributivity: the inverse map is PM", and l. 191,
+"N × (2 + N) ≅ N × 2 + N × N … checked exactly"): the canonical arrow `A × B + A × C → A × (B + C)`,
+given by its relation, has a case-defined presentation with a case-defined inverse up to `≃_c`. -/
 def distributiveNat : Prop :=
   HMGU → ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (d e : Nat)
     (A B C : CaseSort natSignature.Base), κ d = some (.sum (.prod A B) (.prod A C)) →
