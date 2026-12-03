@@ -208,7 +208,12 @@ of #531, 6165264900, items 7 and 8): the category at N as the instance at N's si
 types to the classes between their lifts, the identity on constellations, is injective and
 surjective and keeps identities and, under `HMGU`, composition, and is bundled as a fully
 faithful transfer from the generated types' category to the category at N. No equivalence of
-categories is constructed, and that step has nothing about arrows from or to `N`.
+categories is constructed, and that step has nothing about arrows from or to `N`. In the
+universal properties at the quotient owner (the review of #551, 6175459804, item 6):
+`terminalNat`, `coproductsNat` and `productsNat`, each proved as stated, in
+`CaseTyped.Naturals.ArrowQuotientUniversalInstances`, as instances at N's signature of the
+owner's terminal object, coproducts and products over any sort signature
+(`CaseTyped.ArrowQuotientUniversal`).
 
 **What is not claimed.** That any other target or fixture holds: they are statements for review.
 The fixtures restate the sources' verdicts; that the definitions reproduce them is what the proofs
@@ -1023,7 +1028,9 @@ def notIsomorphicNat : Prop :=
     (κ a = some (.sum sortNat sortNat) → ¬ ∃ f g, IsoArrows κ a n f g) ∧
       (κ a = some (.prod sortNat sortNat) → ¬ ∃ f g, IsoArrows κ a n f g)
 
-/-- **Products** (target; ledger G3.PM; IK report ll. 329–334: "A × B is a product, with π_i and
+/-- **Products** (target, proved in `CaseTyped.Naturals.ArrowQuotientUniversalInstances`:
+`arrowQuotientUniversal_productsNat`; ledger G3.PM; IK report ll. 329–334: "A × B is a product, with
+π_i and
 ⟨f, g⟩ the joint refinement … existence by membership (A1); β by execution …; uniqueness by S"; VIK
 report l. 31 and l. 183; TFb's R7, the joint refinement, as `IsJointRefinement`): at every types
 `A`, `B`, `C` of `M_c^N`, the projections `π₁ = [+i(pair(x, y)), −o(x)]` and `π₂` are case-defined;
@@ -1051,7 +1058,9 @@ def productsNat : Prop :=
               EquivC (arrowLocation κ c b) E g) →
             EquivC (arrowLocation κ c p) k h
 
-/-- **Coproducts** (target; ledger G3.PM; IK report l. 331 and l. 334: "A + B is a coproduct, with
+/-- **Coproducts** (target, proved in `CaseTyped.Naturals.ArrowQuotientUniversalInstances`:
+`arrowQuotientUniversal_coproductsNat`; ledger G3.PM; IK report l. 331 and l. 334: "A + B is a
+coproduct, with
 [f, g] … β by execution ([f, g]∘inl ~ps f …); uniqueness by S"; VIK report l. 183): the injections
 `ι₁ = [+i(x), −o(inl x)]` and `ι₂`, written out, are case-defined, and for case-defined
 `f : A → C` and `g : B → C` there is a case-defined `h : A + B → C` with `h ∘ ι₁ ≃_c f` and
@@ -1075,7 +1084,9 @@ def coproductsNat : Prop :=
             (∃ E, CompositeExecution s ι₂ k E ∧ EquivC (arrowLocation κ b c) E g) →
             EquivC (arrowLocation κ s c) k h
 
-/-- **`1` is terminal** (target; ledger G3.PM; IK report l. 88 and l. 332; VIK report l. 183; DG
+/-- **`1` is terminal** (target, proved in `CaseTyped.Naturals.ArrowQuotientUniversalInstances`:
+`arrowQuotientUniversal_terminalNat`; ledger G3.PM; IK report l. 88 and l. 332; VIK report l. 183;
+DG
 record 7283809000 §1.2, l. 66, "!_A = [+i(x), −o(⋆)] is a pad-free PM arrow"): `!_A`, written out,
 is a case-defined arrow `A → 1`, and every case-defined arrow `A → 1` is `≃_c` to it. -/
 def terminalNat : Prop :=
