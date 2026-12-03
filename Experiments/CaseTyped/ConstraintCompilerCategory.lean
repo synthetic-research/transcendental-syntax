@@ -11,10 +11,10 @@ reconstruction in the main library. This module holds what the finite local cons
 (`CaseTyped.ArrowCategory`): operational composition on admitted inputs, which #530 stated, and
 the restricted category that H8-15c and H8-14d describe and the review of #530 asks to finish
 (review 6164795280, items 8 and 10). It is a statement-first specification: every result is a
-`def … : Prop`, stated here before any proof. `constraintCompiler_composition` is **proved**, by
-`constraintCompiler_composition_holds`; the eight statements on the restricted category are to be
-proved in `CaseTyped.ConstraintCompilerCategoryProofs`, each by its `_holds` theorem. Nothing is
-proved in this module but what a definition needs, and no existing statement changes.
+`def … : Prop`, stated here before any proof, and since **proved**, each by its `_holds` theorem, in
+`CaseTyped.ConstraintCompilerCategoryProofs`: `constraintCompiler_composition`, which #530 proved,
+and the eight statements on the restricted category. Nothing is proved in this module but what a
+definition needs, and no existing statement changes.
 
 **Why it is a module of its own.** The review of #530 decides it (item 8): "I recommend moving the
 composition target and proof to a separate RestrictedArrows/ConstraintCompilerCategory module,
@@ -49,8 +49,9 @@ no longer imports `CaseTyped.ArrowCategory`.
 - *The restriction of a preserving arrow* (`WellScopedSystem.restrict`): its function between the
   admitted values.
 
-**What it states.** Each is a `Prop`; none is proved here.
-1. `constraintCompiler_composition` (H8-15c, l. 31; proved): operational composition on admitted
+**What it states.** Each is a `Prop`; none is proved here. All nine are proved, each by its
+`_holds` theorem, in `CaseTyped.ConstraintCompilerCategoryProofs`.
+1. `constraintCompiler_composition` (H8-15c, l. 31): operational composition on admitted
    inputs, on shapes and lists of constraints. For classes of case-defined arrows between the
    sorts of three shapes that keep the admitted values, equality on the admitted inputs is a
    congruence for composition by execution, under `HMGU`.
@@ -97,7 +98,7 @@ that object is inhabited, its ambient hom-types are inhabited, and nothing of R_
   EquivC. … (5) restriction Setoid/comp congruence/empty behaviour category … selected cut
   existence and quotient composition explicitly HMGU. No native empty arrows."
 - The correction (7343109274): H8-15a–c stand as hand arguments. This module states part c's
-  restricted quotient, to be proved in Lean.
+  restricted quotient, which `CaseTyped.ConstraintCompilerCategoryProofs` proves.
 - The review of #530 (review 6164795280): item 8, quoted above, and "This is the congruence for an
   EXTERNAL restriction of CaseHom, not closure for arbitrary raw guarded arrows or a selected table
   cut theorem"; item 10: "In parallel finish the restricted category: subtype of preserving
@@ -109,7 +110,8 @@ that object is inhabited, its ambient hom-types are inhabited, and nothing of R_
   the record `LocalisedStellar.CategoryData`.
 
 **What is not claimed.**
-- Any proof in this module.
+- Any proof in this module: the statements are proved in
+  `CaseTyped.ConstraintCompilerCategoryProofs`.
 - An initial object among the members of a sequent, an internal empty type, or type formation:
   see "The object with no admitted value".
 - A native empty arrow, or an arrow defined on the admitted values alone: every arrow here is a
@@ -149,12 +151,12 @@ every definition and every statement of this module mentions but `WellScopedSyst
 **Ledger** (plan §4). Scope: base. Supplied here: nothing; the objects are
 `CaseTyped.ConstraintCompilerChecked`'s. Support: the admitted values as a type (S0.pres), the
 preserving arrows, the equality and the hom-types (G1.comp), and the restriction (G1.cmor).
-Generated here, each stated here, none a target row: `constraintCompiler_composition` (G1.comp,
-given S0.*, S1.wire, L.hMGU and L.encoding; lean proved); the statements on the equality, the
-identity and the two empty admitted sets (G1.comp, given S0.* and L.encoding), on composition, the
-laws and the bundle (G1.comp, given S0.*, S1.wire, L.hMGU and L.encoding), and the comparison with
-functions (G1.cmor, given S0.* and L.encoding), lean target until proved in
-`CaseTyped.ConstraintCompilerCategoryProofs`.
+Generated here, each stated here and proved in `CaseTyped.ConstraintCompilerCategoryProofs` (lean
+proved), none a target row: `constraintCompiler_composition` (G1.comp, given S0.*, S1.wire, L.hMGU
+and L.encoding); the statements on the equality, the identity and the two empty admitted sets
+(G1.comp, given S0.* and L.encoding), on composition, the laws and the bundle (G1.comp, given
+S0.*, S1.wire, L.hMGU and L.encoding), and the comparison with functions (G1.cmor, given S0.* and
+L.encoding).
 
 **Imports.** `CaseTyped.ConstraintCompilerChecked`, for well-scoped systems and their admitted
 values, and through it `CaseTyped.ConstraintCompiler`, for the shapes, the constraints and the
@@ -269,9 +271,10 @@ end WellScopedSystem
 
 /-! ## The statements on the restricted category -/
 
-/-- **The equality is an equivalence relation** (generated; ledger G1.comp, given S0.* and
-L.encoding; #58 record 7341973333, H8-14d, l. 38; the review of #530, item 10, "equality on
-admitted source"): between the sorts of two objects,
+/-- **The equality is an equivalence relation** (generated, proved in
+`CaseTyped.ConstraintCompilerCategoryProofs`: `constraintCompiler_restricted_equivalence_holds`;
+ledger G1.comp, given S0.* and L.encoding; #58 record 7341973333, H8-14d, l. 38; the review of #530,
+item 10, "equality on admitted source"): between the sorts of two objects,
 - the equality on the admitted source is reflexive, symmetric and transitive;
 - a class identified with one that keeps the admitted values keeps them;
 - and two preserving arrows have one class in the hom-type iff they are identified.
@@ -290,16 +293,18 @@ def constraintCompiler_restricted_equivalence : Prop :=
       WellScopedSystem.RestrictedHom.ofRep f = WellScopedSystem.RestrictedHom.ofRep g ↔
         A.SameOnAdmitted f.1 g.1
 
-/-- **Identities** (generated; ledger G1.comp, given S0.* and L.encoding; the review of #530,
-item 10, "identity/composition laws"): the identity class of an object's sort, #498's
-`CaseHom.id`, keeps the object's admitted values. No `HMGU`. -/
+/-- **Identities** (generated, proved in `CaseTyped.ConstraintCompilerCategoryProofs`:
+`constraintCompiler_restricted_identity_holds`; ledger G1.comp, given S0.* and L.encoding; the
+review of #530, item 10, "identity/composition laws"): the identity class of an object's sort,
+#498's `CaseHom.id`, keeps the object's admitted values. No `HMGU`. -/
 def constraintCompiler_restricted_identity : Prop :=
   ∀ A : WellScopedSystem, A.KeepsAdmitted A (CaseHom.id A.sort)
 
-/-- **Composition** (generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU and L.encoding; #58
-record 7342327667, H8-15c, l. 31: "toFun_comp gives congruence (HMGU)"; the review of #530,
-item 8): under `HMGU`, for classes `f, f'` between the sorts of the objects `A` and `B` and
-`g, g'` between those of `B` and `C`, with `f` and `g` keeping the admitted values,
+/-- **Composition** (generated, proved in `CaseTyped.ConstraintCompilerCategoryProofs`:
+`constraintCompiler_restricted_composition_holds`; ledger G1.comp, given S0.*, S1.wire, L.hMGU and
+L.encoding; #58 record 7342327667, H8-15c, l. 31: "toFun_comp gives congruence (HMGU)"; the review
+of #530, item 8): under `HMGU`, for classes `f, f'` between the sorts of the objects `A` and `B`
+and `g, g'` between those of `B` and `C`, with `f` and `g` keeping the admitted values,
 - the composite of `f` and `g`, #498's `CaseHom.comp`, by an execution of the wired cut, keeps
   the admitted values, and its restriction is the composite of the two restrictions, as
   functions;
@@ -319,9 +324,10 @@ def constraintCompiler_restricted_composition : Prop :=
     (A.SameOnAdmitted f f' → B.SameOnAdmitted g g' →
       A.SameOnAdmitted (CaseHom.comp hMGU f g) (CaseHom.comp hMGU f' g'))
 
-/-- **The laws** (generated; ledger G1.comp, given S0.*, S1.wire, L.hMGU and L.encoding; the
-review of #530, item 10, "identity/composition laws"): under `HMGU`, up to the equality on the
-admitted source,
+/-- **The laws** (generated, proved in `CaseTyped.ConstraintCompilerCategoryProofs`:
+`constraintCompiler_restricted_laws_holds`; ledger G1.comp, given S0.*, S1.wire, L.hMGU and
+L.encoding; the review of #530, item 10, "identity/composition laws"): under `HMGU`, up to the
+equality on the admitted source,
 - the identity class is a left unit and a right unit of composition;
 - and composition is associative.
 
@@ -335,9 +341,11 @@ def constraintCompiler_restricted_laws : Prop :=
     A.SameOnAdmitted (CaseHom.comp hMGU (CaseHom.comp hMGU f g) h)
       (CaseHom.comp hMGU f (CaseHom.comp hMGU g h))
 
-/-- **The comparison with functions on the admitted values** (generated; ledger G1.cmor, given
-S0.* and L.encoding; #58 record 7342327667, H8-15c, l. 31: "toFun_surjective realizes default
-extensions since generated ambient target is inhabited"; record 7341973333, H8-14d, l. 38:
+/-- **The comparison with functions on the admitted values** (generated, proved in
+`CaseTyped.ConstraintCompilerCategoryProofs`: `constraintCompiler_restricted_functions_holds`;
+ledger G1.cmor, given S0.* and L.encoding; #58 record 7342327667, H8-15c, l. 31: "toFun_surjective
+realizes default extensions since generated ambient target is inhabited"; record 7341973333,
+H8-14d, l. 38:
 "toFun_surjective realizes every finite admitted map by arbitrary default extension on invalid
 inputs (ambient inhabited)"; the review of #530, item 10): for two objects `A` and `B`,
 - *realisation*: every function from the admitted values of `A` to those of `B` is the
@@ -357,9 +365,11 @@ def constraintCompiler_restricted_functions : Prop :=
   ∀ (A : WellScopedSystem) (h : A.KeepsAdmitted A (CaseHom.id A.sort)),
     WellScopedSystem.restrict (A := A) (B := A) ⟨CaseHom.id A.sort, h⟩ = fun x => x
 
-/-- **An empty admitted source** (generated; ledger G1.comp, given S0.* and L.encoding; #58 record
-7342327667, H8-15c, l. 31, "Empty source allowed"; the review of #530, item 10: "Empty admitted
-source has unique class"): for an object `A` with no admitted value and any object `B`,
+/-- **An empty admitted source** (generated, proved in
+`CaseTyped.ConstraintCompilerCategoryProofs`: `constraintCompiler_restricted_emptySource_holds`;
+ledger G1.comp, given S0.* and L.encoding; #58 record 7342327667, H8-15c, l. 31, "Empty source
+allowed"; the review of #530, item 10: "Empty admitted source has unique class"): for an object
+`A` with no admitted value and any object `B`,
 - the sort of `A` has a closed value: the object is not an empty sort;
 - every class of case-defined arrows from the sort of `A` to that of `B` keeps the admitted
   values, and any two are identified;
@@ -376,10 +386,11 @@ def constraintCompiler_restricted_emptySource : Prop :=
     (∀ f g : CaseHom A.sort B.sort, A.SameOnAdmitted f g) ∧
     ∃ p : A.RestrictedHom B, ∀ q : A.RestrictedHom B, q = p
 
-/-- **A nonempty admitted source and an empty admitted target** (generated; ledger G1.comp, given
-S0.* and L.encoding; #58 record 7342327667, H8-15c, l. 31, "nonempty-to-empty no preserving map";
-the review of #530, item 10): for an object `A` with an admitted value and an object `B` with
-none,
+/-- **A nonempty admitted source and an empty admitted target** (generated, proved in
+`CaseTyped.ConstraintCompilerCategoryProofs`: `constraintCompiler_restricted_emptyTarget_holds`;
+ledger G1.comp, given S0.* and L.encoding; #58 record 7342327667, H8-15c, l. 31,
+"nonempty-to-empty no preserving map"; the review of #530, item 10): for an object `A` with an
+admitted value and an object `B` with none,
 - there are classes of case-defined arrows from the sort of `A` to that of `B`: the ambient
   hom-type is inhabited, the sort of `B` being inhabited;
 - none of them keeps the admitted values;
@@ -393,10 +404,12 @@ def constraintCompiler_restricted_emptyTarget : Prop :=
     (∀ f : CaseHom A.sort B.sort, ¬ A.KeepsAdmitted B f) ∧
     (A.RestrictedHom B → False)
 
-/-- **The restricted category, bundled as data, under `HMGU`** (generated; ledger G1.comp, given
-S0.*, S1.wire, L.hMGU and L.encoding; #58 record 7342327667, H8-15c, l. 31: "This is an external
-restricted category construction using existing comparison"; the review of #530, item 10, "finish
-the restricted category"): with principal unifiers, there is a category as data
+/-- **The restricted category, bundled as data, under `HMGU`** (generated, proved in
+`CaseTyped.ConstraintCompilerCategoryProofs`: `constraintCompiler_restricted_bundled_holds`, by the
+record `WellScopedSystem.restrictedCategory`; ledger G1.comp, given S0.*, S1.wire, L.hMGU and
+L.encoding; #58 record 7342327667, H8-15c, l. 31: "This is an external restricted category
+construction using existing comparison"; the review of #530, item 10, "finish the restricted
+category"): with principal unifiers, there is a category as data
 (`LocalisedStellar.CategoryData`), with a map `obj` from the well-scoped systems to its objects
 and maps `hom` from the classes of preserving arrows (`WellScopedSystem.RestrictedHom`) to its
 arrows, such that
