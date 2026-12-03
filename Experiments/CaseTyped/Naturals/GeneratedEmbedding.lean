@@ -48,10 +48,13 @@ enumeration at N)").
 
 **What it is, and what it is not.** Full and faithful on the generated types: a bijection of
 classes on each hom-type between two lifted sorts, the identity on the underlying constellations,
-keeping identities and composition. Injective on objects, so `M_c^gen` is the full subcategory of
-`M_c^N` on the types with no `N` (IK report l. 445). It says nothing about the arrows from or to
-`N`, or between any sorts in which a base sort occurs; it is not essentially surjective, and no
-equivalence of categories is stated.
+keeping identities and composition. Injective on objects, onto the sorts in which no base sort
+occurs (`unliftGenSort`, in `CaseTyped.Naturals.Conservativity`): this is the reading here of
+"M_c^gen is the full subcategory of M_c^N on the finite types" (IK report l. 445), with a
+bijection of classes where the report has one hom-set. It says nothing about the arrows from or
+to `N`, or between any sorts in which a base sort occurs. No equivalence of categories is stated;
+that the embedding is not essentially surjective is a hand argument, not in Lean
+(`CaseTyped.Naturals.GeneratedEmbeddingTargets`' header).
 
 **Source contract.** `CaseTyped.Naturals.GeneratedEmbeddingTargets`', whose statements these are
 the proofs of: IK's report, §1.9, ll. 443–445, and ll. 112–113; VIK's report, l. 40 and §1.8,

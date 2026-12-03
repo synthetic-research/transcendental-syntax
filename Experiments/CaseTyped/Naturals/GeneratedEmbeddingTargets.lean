@@ -96,8 +96,10 @@ of the constellations, at two signatures. Identities and composition: equalities
 - *Anything about arrows from or to `N`*, or between sorts in which a base sort occurs: the
   embedding is full and faithful on the generated types, and says nothing else of the category at
   N.
-- *An equivalence of categories*: the embedding is not essentially surjective, `N` being no lifted
-  type; and no inverse functor is stated.
+- *An equivalence of categories*: no inverse functor is stated, and no statement says whether
+  the embedding is essentially surjective. By hand it is not: an isomorphism of the category at N
+  gives, through the relations of its two classes, a bijection of the closed values, and `N` has
+  infinitely many where a lifted sort has finitely many. That argument is not in Lean.
 - *A new enumeration of the values at N*: the values of a lifted sort are those of the generated
   type, by `isValue_liftGenSort_iff`, and no carrier is listed.
 - *Products, a terminal object or coproducts at N or at the owner*, or that the embedding keeps
