@@ -26,8 +26,11 @@ comparison as a map on them.
   `inputRayAt_arrow_congr`, `admissibleShaped_arrow_congr`, `rcShaped_arrow_congr`,
   `determinate_arrow_congr`, `rcAdmissible_arrow_congr`), and membership reads it through the
   literals' interpretations, which at a case-typed atom read only its sort
-  (`arrowSequent_congr`). The atom of a cut is immaterial to its composites, by definition
-  (`compositeExecution_cutAtom`): R00's wiring reads only the leaves of the cut formula.
+  (`arrowSequent_congr`). These eleven are `CaseTyped.ArrowPlacement`'s typing transport
+  (`placedSites_arrow_transport` to `caseArrow_transport`), which proves each over any sort
+  signature; here each keeps its name and its statement at the generated types, in a line. The
+  atom of a cut is immaterial to its composites, by definition (`compositeExecution_cutAtom`):
+  R00's wiring reads only the leaves of the cut formula.
 - *The category, at the fixed typing*, from the composition targets of D-3 at a typing of three or
   four atoms, transported by the above: composites exist under `HMGU`
   (`exists_composite_arrowTyping`), each is a case-defined arrow with relation `R_g ∘ R_f`
@@ -235,8 +238,9 @@ Choice-free: the typing lemmas (`arrowLocation_congr` to `caseArrow_arrowTyping_
 `CaseTyped.DeterminacyCriterion` (`caseArrow_functional`, `arrowSequent_iff_exhaustiveAt`),
 `CaseTyped.ArrowRelations` (D1-b, `isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`),
 `CaseTyped.InternalCompleteness` (`memberIffExhaustive_holds`, `exists_occurs_of_rcShaped`),
-`CaseTyped.ArrowPlacement` (`placedSites_arrow`, `inputSite_arrow_iff`, the location's sorts,
-`arrowShape_of_rcShaped`) and F1's `CaseTyped.Grounding` (`InTWith.exists_of_hasVar`,
+`CaseTyped.ArrowPlacement` (the typing transport, `placedSites_arrow_transport` to
+`caseArrow_transport`; the location's sorts; `arrowShape_of_rcShaped`) and F1's
+`CaseTyped.Grounding` (`InTWith.exists_of_hasVar`,
 `SortOracle.gen`). `CaseTyped.Realisation`, for #495's ground split (`groundSplit`,
 `groundSplit_eq_some`, `arrowShape_groundSplit`, `rcShaped_groundSplit`,
 `arrowRel_groundSplit_iff`); through it `CaseTyped.PointBiorthogonals` (`genValues`,
@@ -255,122 +259,97 @@ open SourceStellar
 
 The location of `⊢ A^⊥, B` and its case-defined arrows read the assignment `κ` at the two atoms
 only, through their sorts, and the placement through its sites and signs only, which are the same
-for every pair of atoms. -/
+for every pair of atoms. The first eleven lemmas are `CaseTyped.ArrowPlacement`'s typing
+transport, which proves each over any sort signature, under the names and at the statements that
+this module gave them. -/
 
 section Typing
 
 variable {κ κ' : Nat → Option (CaseSort genSignature.Base)} {a b a' b' : Nat}
 
 /-- **The location of `⊢ A^⊥, B` reads `κ` at its two atoms only** (support; ledger S0.sequent):
-the location is the two roots, at the sorts `κ a` and `κ b`. No choice. -/
+the location is the two roots, at the sorts `κ a` and `κ b`. `arrowLocation_transport`
+(`CaseTyped.ArrowPlacement`) at the generated types. No choice. -/
 theorem arrowLocation_congr (ha : κ a = κ' a') (hb : κ b = κ' b') :
-    arrowLocation κ a b = arrowLocation κ' a' b' := by
-  simp only [arrowLocation, placedLocation, arrowPlacement, rootPlacement, formulaLocation, ha, hb]
+    arrowLocation κ a b = arrowLocation κ' a' b' :=
+  arrowLocation_transport ha hb
 
 /-- **The sites of `⊢ A^⊥, B` do not depend on its atoms** (support; ledger S0.sequent): they are
-the two roots (`placedSites_arrow`). No choice. -/
+the two roots. `placedSites_arrow_transport` (`CaseTyped.ArrowPlacement`), under this module's
+name. No choice. -/
 theorem placedSites_arrow_congr :
     placedSites (arrowPlacement a b) = placedSites (arrowPlacement a' b') :=
-  funext fun _ => propext (placedSites_arrow.trans placedSites_arrow.symm)
+  placedSites_arrow_transport
 
 /-- **Nor do its signs** (support; ledger S0.sequent): a leaf's sign reads whether it is an atom
-or a negated atom, not its index, so the two are equal by definition. No axiom. -/
+or a negated atom, not its index, so the two are equal by definition.
+`placedSign_arrow_transport` (`CaseTyped.ArrowPlacement`), under this module's name. No axiom. -/
 theorem placedSign_arrow_congr :
     placedSign (arrowPlacement a b) = placedSign (arrowPlacement a' b') :=
-  rfl
+  placedSign_arrow_transport
 
-/-- **Nor its input site** (support; ledger S0.sequent): the first root (`inputSite_arrow_iff`).
-No choice. -/
+/-- **Nor its input site** (support; ledger S0.sequent): the first root.
+`inputSite_arrow_transport` (`CaseTyped.ArrowPlacement`), under this module's name. No choice. -/
 theorem inputSite_arrow_congr :
     InputSite (arrowPlacement a b) = InputSite (arrowPlacement a' b') :=
-  funext fun _ => propext (inputSite_arrow_iff.trans inputSite_arrow_iff.symm)
+  inputSite_arrow_transport
 
 /-- **Nor R00's admissible shape over it** (support; ledger S0.sequent), which reads the placement
-through its sites and signs only. No choice. -/
+through its sites and signs only. `admissibleShaped_arrow_transport` (`CaseTyped.ArrowPlacement`),
+under this module's name. No choice. -/
 theorem admissibleShaped_arrow_congr {Φ : RawConstellation signature} :
     LocalisedStellar.AdmissibleShaped (arrowPlacement a b) Φ ↔
-      LocalisedStellar.AdmissibleShaped (arrowPlacement a' b') Φ := by
-  have hs := placedSites_arrow_congr (a := a) (b := b) (a' := a') (b' := b')
-  constructor
-  · intro h
-    exact ⟨h.support, hs ▸ h.located, h.sign, h.uniq, fun ℓ hℓ => h.cover ℓ (hs ▸ hℓ), h.holds⟩
-  · intro h
-    exact ⟨h.support, hs ▸ h.located, h.sign, h.uniq, fun ℓ hℓ => h.cover ℓ (hs ▸ hℓ), h.holds⟩
+      LocalisedStellar.AdmissibleShaped (arrowPlacement a' b') Φ :=
+  admissibleShaped_arrow_transport
 
-/-- **Nor its input rays** (support; ledger S0.sequent). No choice. -/
+/-- **Nor its input rays** (support; ledger S0.sequent). `inputRayAt_arrow_transport`
+(`CaseTyped.ArrowPlacement`), under this module's name. No choice. -/
 theorem inputRayAt_arrow_congr :
-    InputRayAt (arrowPlacement a b) = InputRayAt (arrowPlacement a' b') := by
-  funext s p
-  unfold InputRayAt
-  rw [inputSite_arrow_congr (a := a) (b := b) (a' := a') (b' := b')]
+    InputRayAt (arrowPlacement a b) = InputRayAt (arrowPlacement a' b') :=
+  inputRayAt_arrow_transport
 
 /-- **R_c-shape at `⊢ A^⊥, B` reads `κ` at its two atoms only** (support; ledger S0.sequent): its
-location through `arrowLocation_congr`, and its placement through the sites, the input site and
-R00's admissible shape. No choice. -/
+location, and its placement through the sites, the input site and R00's admissible shape.
+`rcShaped_arrow_transport` (`CaseTyped.ArrowPlacement`) at the generated types. No choice. -/
 theorem rcShaped_arrow_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
     {f : RawConstellation signature} :
-    RcShaped κ (arrowPlacement a b) f ↔ RcShaped κ' (arrowPlacement a' b') f := by
-  have hL : placedLocation κ (arrowPlacement a b) = placedLocation κ' (arrowPlacement a' b') :=
-    arrowLocation_congr ha hb
-  have hI := inputSite_arrow_congr (a := a) (b := b) (a' := a') (b' := b')
-  have hR := inputRayAt_arrow_congr (a := a) (b := b) (a' := a') (b' := b')
-  constructor
-  · intro h
-    refine ⟨h.support, hL ▸ h.typed, hL ▸ h.splits, ?_, fun k d hd => ?_, fun B hB => ?_⟩
-    · unfold OneInputPerStar
-      rw [← hR]
-      exact h.oneInput
-    · rw [← hI]
-      exact h.splitsAtInputs k d (hL ▸ hd)
-    · exact admissibleShaped_arrow_congr.mp (h.branches B (hL ▸ hB))
-  · intro h
-    refine ⟨h.support, hL ▸ h.typed, hL ▸ h.splits, ?_, fun k d hd => ?_, fun B hB => ?_⟩
-    · unfold OneInputPerStar
-      rw [hR]
-      exact h.oneInput
-    · rw [hI]
-      exact h.splitsAtInputs k d (hL ▸ hd)
-    · exact admissibleShaped_arrow_congr.mp (h.branches B (hL ▸ hB))
+    RcShaped κ (arrowPlacement a b) f ↔ RcShaped κ' (arrowPlacement a' b') f :=
+  rcShaped_arrow_transport ha hb
 
 /-- **So does determinacy** (support; ledger S0.sequent): through the location and the input site.
-No choice. -/
+`determinate_arrow_transport` (`CaseTyped.ArrowPlacement`) at the generated types. No choice. -/
 theorem determinate_arrow_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
     {f : RawConstellation signature} :
     Determinate (arrowLocation κ a b) (arrowPlacement a b) f ↔
-      Determinate (arrowLocation κ' a' b') (arrowPlacement a' b') f := by
-  unfold Determinate
-  rw [arrowLocation_congr ha hb, inputSite_arrow_congr (a := a) (b := b) (a' := a') (b' := b')]
+      Determinate (arrowLocation κ' a' b') (arrowPlacement a' b') f :=
+  determinate_arrow_transport ha hb
 
-/-- **And R_c-admissibility** (support; ledger S0.sequent). No choice. -/
+/-- **And R_c-admissibility** (support; ledger S0.sequent). `rcAdmissible_arrow_transport`
+(`CaseTyped.ArrowPlacement`) at the generated types. No choice. -/
 theorem rcAdmissible_arrow_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
     {f : RawConstellation signature} :
     RcAdmissible κ (arrowPlacement a b) f ↔ RcAdmissible κ' (arrowPlacement a' b') f :=
-  ⟨fun h => ⟨(rcShaped_arrow_congr ha hb).mp h.toRcShaped,
-      (determinate_arrow_congr ha hb).mp h.determinate⟩,
-    fun h => ⟨(rcShaped_arrow_congr ha hb).mpr h.toRcShaped,
-      (determinate_arrow_congr ha hb).mpr h.determinate⟩⟩
+  rcAdmissible_arrow_transport ha hb
 
 /-- **The members of `⊢ A^⊥, B` read `κ` at its two atoms only, through their sorts** (support;
 ledger S0.sequent): at a case-typed atom, the positive literal is the co-points' orthogonal and the
 negative literal the type, both at the literal's location, and neither reads the atom's index
 (`posLiteral`, `negLiteral`). At an R00 atom R00's generators read the index, which is why both
-atoms are asked to be case-typed. No choice. -/
+atoms are asked to be case-typed. `arrowSequent_transport` (`CaseTyped.ArrowPlacement`) at the
+generated types. No choice. -/
 theorem arrowSequent_congr {A B : CaseSort genSignature.Base} (ha : κ a = some A)
     (ha' : κ' a' = some A) (hb : κ b = some B) (hb' : κ' b' = some B) :
-    arrowSequent κ a b = arrowSequent κ' a' b' := by
-  simp only [arrowSequent, sequentC, placedC, placedTestsC, testsC, interpC, posLiteral,
-    negLiteral, formulaLocation, placedLocation, literalLocation, rootPlacement, ha, hb, ha', hb']
+    arrowSequent κ a b = arrowSequent κ' a' b' :=
+  arrowSequent_transport ha ha' hb hb'
 
 /-- **The case-defined arrows `A → B` do not depend on the typing** (support; ledger S0.sequent):
 at every `κ`, `a` and `b` with `κ a = some A` and `κ b = some B` they are the same constellations.
-No choice. -/
+`caseArrow_transport` (`CaseTyped.ArrowPlacement`) at the generated types. No choice. -/
 theorem caseArrow_congr {A B : CaseSort genSignature.Base} (ha : κ a = some A)
     (ha' : κ' a' = some A) (hb : κ b = some B) (hb' : κ' b' = some B)
     {f : RawConstellation signature} :
-    CaseArrow κ a b f ↔ CaseArrow κ' a' b' f := by
-  unfold CaseArrow
-  rw [rcAdmissible_arrow_congr (ha.trans ha'.symm) (hb.trans hb'.symm),
-    arrowSequent_congr ha ha' hb hb']
+    CaseArrow κ a b f ↔ CaseArrow κ' a' b' f :=
+  caseArrow_transport ha ha' hb hb'
 
 /-- **The atom of a cut is immaterial to its composites** (support; ledger S0.exec): R00's wiring
 and the cut sites read the cut formula's leaves, not its atom's index, so the two are equal by

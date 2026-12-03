@@ -18,9 +18,10 @@ the constant arrows that it uses are above `CaseTyped.ArrowCategory`, and this m
   case-defined arrows read the assignment `κ` at the two atoms only, through their sorts
   (`arrowQuotientLocation_congr`, `arrowQuotientRcShaped_congr`,
   `arrowQuotientDeterminate_congr`, `arrowQuotientRcAdmissible_congr`,
-  `arrowQuotientSequent_congr`, `arrowQuotientCaseArrow_congr`); so they are the fixed typing's
-  (`arrowQuotientLocation_typing`, `arrowQuotientCaseArrow_typing_iff`), which is the target
-  `arrowQuotientTypingImmaterial_holds`.
+  `arrowQuotientSequent_congr`, `arrowQuotientCaseArrow_congr`: the owner's names for the six
+  lemmas of the typing transport that `CaseTyped.ArrowPlacement` proves); so they are the fixed
+  typing's (`arrowQuotientLocation_typing`, `arrowQuotientCaseArrow_typing_iff`), which is the
+  target `arrowQuotientTypingImmaterial_holds`.
 - *The seven statements, each from what it reads*:
   - `arrowQuotientIdentity_at`, from a closed value of each sort: the base's
     `caseArrow_idArrow_at`, moved from the atoms `(0, 0)` to the atoms `(0, 1)`; with it the
@@ -81,14 +82,14 @@ at the generated types (the reviews of #496 and #498) and `CaseTyped.Naturals.Ca
   `CaseTyped.Naturals.ArrowQuotient`'s.
 
 **Choices made here.**
-- *The six typing lemmas are proved here, under the owner's names.* They are
-  `CaseTyped.Naturals.Category`'s `arrowLocation_congr_at` to `caseArrow_congr_at`, which are in a
-  module of an extension, and `CaseTyped.ArrowCategory`'s six at the generated types. A base
-  module may import neither a naturals module nor, to stay below it, `CaseTyped.ArrowCategory`;
-  so the lemmas on the placement alone that those proofs take from `CaseTyped.ArrowCategory`
-  (its `placedSites_arrow_congr`, `inputSite_arrow_congr`, `inputRayAt_arrow_congr` and
-  `admissibleShaped_arrow_congr`) are derived inline, from `CaseTyped.ArrowPlacement`'s
-  `placedSites_arrow` and `inputSite_arrow_iff`. At the switch-over the three sets become one.
+- *The six typing lemmas are stated here under the owner's names, and proved below.* Their one
+  proof is `CaseTyped.ArrowPlacement`'s (`arrowLocation_transport` to `caseArrow_transport`), with
+  the five lemmas on the placement alone that it rests on; each of the six here is that lemma, in
+  a line. `CaseTyped.ArrowCategory`'s six at the generated types and
+  `CaseTyped.Naturals.Category`'s `arrowLocation_congr_at` to `caseArrow_congr_at` are the same
+  lemmas under their own names. Until the switch-over each of the three modules proved its own
+  copy: this one could import neither a naturals module nor `CaseTyped.ArrowCategory`, which is
+  above it.
 - *Existence is read through the lemma that proves it.* `compositionExecutions_at` takes a sort
   oracle, a code and values for its clause on the members' universe; its existence clause is
   `composite_exists_execution_at`, which takes `HMGU` alone, and is what is instantiated here.
@@ -132,7 +133,8 @@ choice of a composite.
 `compositionCongr_at`, `compositionUnits_at`, `compositionAssoc_at`, `caseArrow_idArrow_at`,
 `arrowRel_idArrow_at`, `idArrow_eq_listStar`); through it `CaseTyped.ArrowRelations`
 (`equivC_iff_arrowRel`), `CaseTyped.InternalCompleteness` (`exists_occurs_of_rcShaped`) and
-`CaseTyped.ArrowPlacement` (`placedSites_arrow`, `inputSite_arrow_iff`). Core's `Quotient` (with
+`CaseTyped.ArrowPlacement` (the typing transport, `arrowLocation_transport` to
+`caseArrow_transport`). Core's `Quotient` (with
 `Quotient.inductionOn₃`) and `Function.Injective`. No module of an extension, no calibration
 module, and not `CaseTyped.ArrowCategory`.
 -/
@@ -145,92 +147,63 @@ open SourceStellar
 
 The location of `⊢ A^⊥, B` and its case-defined arrows read the assignment `κ` at the two atoms
 only, through their sorts, and the placement through its sites and signs only, which are the same
-for every pair of atoms. -/
+for every pair of atoms. The six lemmas are `CaseTyped.ArrowPlacement`'s typing transport, under
+the owner's names; the two after them read it at the owner's fixed typing. -/
 
 section Typing
 
 variable {S : SortSignature} {κ κ' : Nat → Option (CaseSort S.Base)} {a b a' b' : Nat}
 
 /-- **The location of `⊢ A^⊥, B` reads `κ` at its two atoms only, over a sort signature** (support;
-ledger S0.sequent): the location is the two roots, at the sorts `κ a` and `κ b`. The owner's copy
-of `Naturals.arrowLocation_congr_at`. No choice. -/
+ledger S0.sequent): the location is the two roots, at the sorts `κ a` and `κ b`. The owner's name
+for `arrowLocation_transport`, which proves it in `CaseTyped.ArrowPlacement`. No choice. -/
 theorem arrowQuotientLocation_congr (ha : κ a = κ' a') (hb : κ b = κ' b') :
-    arrowLocation κ a b = arrowLocation κ' a' b' := by
-  simp only [arrowLocation, placedLocation, arrowPlacement, rootPlacement, formulaLocation, ha, hb]
+    arrowLocation κ a b = arrowLocation κ' a' b' :=
+  arrowLocation_transport ha hb
 
 /-- **R_c-shape at `⊢ A^⊥, B` reads `κ` at its two atoms only, over a sort signature** (support;
-ledger S0.sequent): its location through `arrowQuotientLocation_congr`, and its placement through
-the sites, the input site and R00's admissible shape, which do not depend on the atoms' indices
-(`placedSites_arrow`, `inputSite_arrow_iff`). The owner's copy of
-`Naturals.rcShaped_arrow_congr_at`. No choice. -/
+ledger S0.sequent): its location, and its placement through the sites, the input site and R00's
+admissible shape, which do not depend on the atoms' indices. The owner's name for
+`rcShaped_arrow_transport`, which proves it in `CaseTyped.ArrowPlacement`. No choice. -/
 theorem arrowQuotientRcShaped_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
     {f : RawConstellation signature} :
-    RcShaped κ (arrowPlacement a b) f ↔ RcShaped κ' (arrowPlacement a' b') f := by
-  have dir : ∀ {κ₁ κ₂ : Nat → Option (CaseSort S.Base)} {a₁ b₁ a₂ b₂ : Nat},
-      κ₁ a₁ = κ₂ a₂ → κ₁ b₁ = κ₂ b₂ → RcShaped κ₁ (arrowPlacement a₁ b₁) f →
-        RcShaped κ₂ (arrowPlacement a₂ b₂) f := by
-    intro κ₁ κ₂ a₁ b₁ a₂ b₂ h₁ h₂ h
-    have hL : placedLocation κ₁ (arrowPlacement a₁ b₁) =
-        placedLocation κ₂ (arrowPlacement a₂ b₂) := arrowQuotientLocation_congr h₁ h₂
-    have hP : placedSites (arrowPlacement a₁ b₁) = placedSites (arrowPlacement a₂ b₂) :=
-      funext fun _ => propext (placedSites_arrow.trans placedSites_arrow.symm)
-    have hI : InputSite (arrowPlacement a₁ b₁) = InputSite (arrowPlacement a₂ b₂) :=
-      funext fun _ => propext (inputSite_arrow_iff.trans inputSite_arrow_iff.symm)
-    refine ⟨h.support, hL ▸ h.typed, hL ▸ h.splits, ?_, fun k d hd => ?_, fun B hB => ?_⟩
-    · have hR : InputRayAt (arrowPlacement a₁ b₁) = InputRayAt (arrowPlacement a₂ b₂) := by
-        funext s p
-        unfold InputRayAt
-        rw [hI]
-      unfold OneInputPerStar
-      rw [← hR]
-      exact h.oneInput
-    · rw [← hI]
-      exact h.splitsAtInputs k d (hL ▸ hd)
-    · have hB' := h.branches B (hL ▸ hB)
-      exact ⟨hB'.support, hP ▸ hB'.located, hB'.sign, hB'.uniq,
-        fun ℓ hℓ => hB'.cover ℓ (hP ▸ hℓ), hB'.holds⟩
-  exact ⟨dir ha hb, dir ha.symm hb.symm⟩
+    RcShaped κ (arrowPlacement a b) f ↔ RcShaped κ' (arrowPlacement a' b') f :=
+  rcShaped_arrow_transport ha hb
 
 /-- **So does determinacy** (support; ledger S0.sequent): through the location and the input
-site. The owner's copy of `Naturals.determinate_arrow_congr_at`. No choice. -/
+site. The owner's name for `determinate_arrow_transport`, which proves it in
+`CaseTyped.ArrowPlacement`. No choice. -/
 theorem arrowQuotientDeterminate_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
     {f : RawConstellation signature} :
     Determinate (arrowLocation κ a b) (arrowPlacement a b) f ↔
-      Determinate (arrowLocation κ' a' b') (arrowPlacement a' b') f := by
-  have hI : InputSite (arrowPlacement a b) = InputSite (arrowPlacement a' b') :=
-    funext fun _ => propext (inputSite_arrow_iff.trans inputSite_arrow_iff.symm)
-  unfold Determinate
-  rw [arrowQuotientLocation_congr ha hb, hI]
+      Determinate (arrowLocation κ' a' b') (arrowPlacement a' b') f :=
+  determinate_arrow_transport ha hb
 
-/-- **And R_c-admissibility** (support; ledger S0.sequent). The owner's copy of
-`Naturals.rcAdmissible_arrow_congr_at`. No choice. -/
+/-- **And R_c-admissibility** (support; ledger S0.sequent). The owner's name for
+`rcAdmissible_arrow_transport`, which proves it in `CaseTyped.ArrowPlacement`. No choice. -/
 theorem arrowQuotientRcAdmissible_congr (ha : κ a = κ' a') (hb : κ b = κ' b')
     {f : RawConstellation signature} :
     RcAdmissible κ (arrowPlacement a b) f ↔ RcAdmissible κ' (arrowPlacement a' b') f :=
-  ⟨fun h => ⟨(arrowQuotientRcShaped_congr ha hb).mp h.toRcShaped,
-      (arrowQuotientDeterminate_congr ha hb).mp h.determinate⟩,
-    fun h => ⟨(arrowQuotientRcShaped_congr ha hb).mpr h.toRcShaped,
-      (arrowQuotientDeterminate_congr ha hb).mpr h.determinate⟩⟩
+  rcAdmissible_arrow_transport ha hb
 
 /-- **The members of `⊢ A^⊥, B` read `κ` at its two atoms only, through their sorts, over a sort
 signature** (support; ledger S0.sequent): at a case-typed atom the two literals read the sort, not
-the atom's index. The owner's copy of `Naturals.arrowSequent_congr_at`. No choice. -/
+the atom's index. The owner's name for `arrowSequent_transport`, which proves it in
+`CaseTyped.ArrowPlacement`. No choice. -/
 theorem arrowQuotientSequent_congr {A B : CaseSort S.Base} (ha : κ a = some A)
     (ha' : κ' a' = some A) (hb : κ b = some B) (hb' : κ' b' = some B) :
-    arrowSequent κ a b = arrowSequent κ' a' b' := by
-  simp only [arrowSequent, sequentC, placedC, placedTestsC, testsC, interpC, posLiteral,
-    negLiteral, formulaLocation, placedLocation, literalLocation, rootPlacement, ha, hb, ha', hb']
+    arrowSequent κ a b = arrowSequent κ' a' b' :=
+  arrowSequent_transport ha ha' hb hb'
 
 /-- **The case-defined arrows `A → B` do not depend on the typing, over a sort signature**
 (support; ledger S0.sequent): at every `κ`, `a` and `b` with `κ a = some A` and `κ b = some B`
-they are the same constellations. The owner's copy of `Naturals.caseArrow_congr_at`. No choice. -/
+they are the same constellations. The owner's name for `caseArrow_transport`, which proves it in
+`CaseTyped.ArrowPlacement`. No choice. -/
 theorem arrowQuotientCaseArrow_congr {A B : CaseSort S.Base} (ha : κ a = some A)
     (ha' : κ' a' = some A) (hb : κ b = some B) (hb' : κ' b' = some B)
     {f : RawConstellation signature} :
-    CaseArrow κ a b f ↔ CaseArrow κ' a' b' f := by
-  unfold CaseArrow
-  rw [arrowQuotientRcAdmissible_congr (ha.trans ha'.symm) (hb.trans hb'.symm),
-    arrowQuotientSequent_congr ha ha' hb hb']
+    CaseArrow κ a b f ↔ CaseArrow κ' a' b' f :=
+  caseArrow_transport ha ha' hb hb'
 
 /-- **The location of `⊢ A^⊥, B` is the fixed typing's** (support; ledger S0.sequent): the form
 over a sort signature of `arrowLocation_arrowTyping` and `Naturals.arrowLocation_natArrowTyping`.
