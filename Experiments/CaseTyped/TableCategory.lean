@@ -56,8 +56,10 @@ docstring, mark the ones that are proved.
   empty `X` it is the empty constellation, by absorption.
 - *Existence, apart* (`tableCompositeExists`; proved, `tableCompositeExists_holds`): a selected
   composite exists under `HMGU`; with an empty table it exists with no `HMGU`; and one of the two
-  tables is empty exactly when the source is. So the proof uses `HMGU` exactly at a nonempty
-  source. That it is necessary there is not claimed.
+  tables is empty exactly when the source is. The statement takes `HMGU` in its first clause, at a
+  nonempty source. It is not necessary there: `CaseTyped.TableCategoryProofs` proves that clause
+  with no hypothesis on unifiers (`tableCompositeExistsUnconditional_holds`, the review of #528's
+  follow-up), and this statement, kept as it was, is its corollary.
 - *Units* (`tableUnits`; proved, `tableUnits_holds`): the identity table is a table arrow, and
   every selected composite with it, on either side of `F`, presents `F`, and only tables equal to
   `F`.
@@ -74,7 +76,10 @@ docstring, mark the ones that are proved.
 - *The category, bundled* (`tableCategoryBundled`; proved, `tableCategoryBundled_holds`): under
   `HMGU`, a `LocalisedStellar.CategoryData` on the carriers and the classes of table arrows, whose
   identities are the identity tables' classes, whose composition every selected composite computes,
-  and in which the empty carrier is initial.
+  and in which the empty carrier is initial. The hypothesis is not needed:
+  `CaseTyped.TableCategoryProofs` proves the same statement with none
+  (`tableCategoryBundledUnconditional_holds`), by a record that is equal to this one for every proof
+  of `HMGU` (`tableCategoryAgrees_holds`).
 - *Conservativity on the overlap with the base* (`tableConservative`; proved,
   `tableConservative_holds`): when `X` and `Y` are all the closed values of two generated types,
   each inhabited, a table arrow's row table is a case-defined arrow whose relation is the table's
@@ -167,7 +172,10 @@ docstring, mark the ones that are proved.
   composite of two nonempty tables exists under `HMGU`. So the record is stated under `HMGU`, its
   composition a function that every selected composite computes, as #498's `CaseHom.comp` is; it is
   stated through an identification of its objects with the carriers and of its arrows with the
-  classes of table arrows, so that no equation between types is asked.
+  classes of table arrows, so that no equation between types is asked. Since the review of #528's
+  follow-up a selected composite is known to exist with no hypothesis, and the record is built with
+  none (`CaseTyped.TableCategoryProofs`' `tableCategoryUnconditional`); the statements here are
+  kept as they were.
 - *The overlap with the base* is read at #498's fixed typing `arrowTyping A B`, for generated
   types, each of which has a closed value (`sortInhabited_gen`), with `X` and `Y` listing all the
   closed values of `A` and of `B` in any order.
@@ -399,9 +407,11 @@ cut,
   constellation;
 - one of the two tables is empty exactly when the source `X` is empty.
 
-So the existence proof uses `HMGU` exactly when the source is nonempty, where both tables have a
-row and the selected composite has a star for each element of `X`. Necessity is not claimed: no
-theorem here shows that a nonempty table cut has no selected composite without `HMGU`. -/
+So the statement takes `HMGU` exactly when the source is nonempty, where both tables have a row
+and the selected composite has a star for each element of `X`. `HMGU` is not necessary there:
+`CaseTyped.TableCategoryProofs`' `tableCompositeExistsUnconditional_holds` proves the first clause
+with no hypothesis on unifiers (the review of #528, item 3), the principal solutions of a cut of
+closed tables being given explicitly; this statement, kept as it was, is its corollary. -/
 def tableCompositeExists : Prop :=
   ∀ (b : Nat) (X Y Z : TableCarrier) (F G : List (Term signature × Term signature)),
     IsTableArrow X Y F → IsTableArrow Y Z G →
@@ -539,7 +549,10 @@ The unit laws and associativity are the record's fields, equations of classes. W
 above lack for a record with no hypothesis is a total composition: a selected composite of two
 nonempty tables exists under `HMGU` (`tableCompositeExists`), so the record is stated under it, as
 #498's `CaseHom.comp` takes it. With an empty source no unifier is needed, and the composite is
-the empty table's class whatever was chosen. -/
+the empty table's class whatever was chosen. The hypothesis is not needed at a nonempty source
+either (the review of #528's follow-up): `CaseTyped.TableCategoryProofs`'
+`tableCategoryBundledUnconditional_holds` is this statement with no `HMGU`, of which this one, kept
+as it was, is a consequence. -/
 def tableCategoryBundled : Prop :=
   HMGU → ∃ (𝒞 : LocalisedStellar.CategoryData) (obj : TableCarrier → 𝒞.Obj)
       (hom : (X Y : TableCarrier) → TableHom X Y → 𝒞.Hom (obj X) (obj Y)),

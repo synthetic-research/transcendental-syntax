@@ -472,6 +472,10 @@ Experiments.CaseTyped.TerminalObject	X
 Experiments.CaseTyped.Coproducts	X
 Experiments.CaseTyped.CoproductCalibration	X
 Experiments.CaseTyped.PerStarPairingCalibration	X
+Experiments.CaseTyped.CoproductContexts	X
+Experiments.CaseTyped.CoproductContextProofs	X
+Experiments.CaseTyped.CoproductContextCalibration	X
+Experiments.CaseTyped.NoInitialObject	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -496,6 +500,9 @@ Experiments.CaseTyped.ContextSelectedCalibration	X
 Experiments.CaseTyped.TableCategory	X
 Experiments.CaseTyped.TableCategoryProofs	X
 Experiments.CaseTyped.TableCategoryCalibration	X
+Experiments.CaseTyped.TableComparison	X
+Experiments.CaseTyped.TableComparisonProofs	X
+Experiments.CaseTyped.TableRawComposites	X
 Experiments.CaseTyped.Naturals.Sorts	X
 Experiments.CaseTyped.Naturals.Grid	X
 Experiments.CaseTyped.Naturals.Formation	X
@@ -536,6 +543,10 @@ Experiments.CaseTyped.Naturals.CategoryTargets	X
 Experiments.CaseTyped.Naturals.Category	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
+Experiments.CaseTyped.ConstraintCompilerChecked	X
+Experiments.CaseTyped.ConstraintCompilerCheckedProofs	X
+Experiments.CaseTyped.ConstraintCompilerCategory	X
+Experiments.CaseTyped.ConstraintCompilerCategoryProofs	X
 Experiments.CaseTyped.PairingContexts	X
 Experiments.CaseTyped.PairingContextProofs	X
 Experiments.CaseTyped.PairingContextCalibration	X

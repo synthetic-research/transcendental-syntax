@@ -37,6 +37,14 @@ cartesian closure".
   (`equivC_iff_arrowRel_arrowTyping`). Determinacy is not used: totality and the one value of `1`
   give the relation. At every typing of `⊢ A^⊥, 1` it is P3's `Naturals.terminalNat` read at the
   generated types (`toUnitArrow_terminal_at`).
+- *Uniqueness at every member, up to `≃_c`* (`equivC_toUnitArrow_of_member`,
+  `equivC_toUnitArrow_of_member_at`; the review of #529, item 1): every member of `⊢ A^⊥, 1`,
+  determinate or not, is `≃_c` to the arrow `A → 1`. A member is R_c-shaped (D1-a,
+  `arrowMembersRcShaped_holds`) and exhaustive (IC6, `arrowSequent_iff_exhaustiveAt`), so its
+  relation is `{(x, ⋆)}`, and D1-b for R_c-shaped arrows (`equivC_iff_arrowRel`) gives `≃_c`. It is
+  the statement `CoproductContexts.unitUniquenessMembers` of `CaseTyped.CoproductContexts`. It is
+  about `≃_c` only: under #526's `ContextEquiv` it fails, at the copairing of the two restrictions
+  of the arrow `2 → 1` (`CaseTyped.CoproductContextCalibration`).
 - *Composition* (`composite_toUnitArrow`): for a case-defined `f : A → B`, every composite of `f`
   with the arrow `B → 1`, by execution (`CompositeExecution`), is `≃_c` to the arrow `A → 1`: it
   is a case-defined arrow `A → 1` (Lemma A, `composite_arrowTyping`), so uniqueness applies. No
@@ -78,13 +86,17 @@ the plan's labels (§0).
   ll. 307–318, D3, the discard law, "Location and equality: {i}; ≃_c".
 - The review of #519 (6156069189), item 9, quoted above; item 7 for the bundled category's owner;
   the review of #500 (7338860782) for the boundary at empty types.
+- The review of #529 (6164738061), item 1: "Uniqueness via D1-b and totality into the singleton
+  does not require the determinacy property mathematically … A named extension of unit uniqueness
+  to arbitrary members via D1-a/IC6/D1-b is a useful nonblocking corollary".
 
 **What is not claimed.**
 - An initial object, or anything about empty types: every generated type has a closed value, and
   the review of #500 fixes that boundary (`CaseTyped.EmptyTypeCalibration`).
 - Terminality among all the members of `⊢ A^⊥, 1`, or under GC's `Ex_sl`: the arrows are the
-  classes of case-defined arrows. (The uniqueness proof reads only totality, but no category of
-  members is asserted here.)
+  classes of case-defined arrows. Every member is `≃_c` to the arrow `A → 1`
+  (`equivC_toUnitArrow_of_member`), the uniqueness proof reading only totality, but no category of
+  members is asserted here, and no terminal object among members.
 - That the arrow `A → 1` is the co-point discard, or that either computes the other without a
   cut: they are different constellations at different locations.
 - Coproducts, which are `CaseTyped.Coproducts`'; naturality, an associator or a symmetry; a
@@ -111,7 +123,8 @@ the plan's labels (§0).
 `determinate_iff_outputs`' consumers), D1-b (`equivC_iff_arrowRel_arrowTyping`), D1-a
 (`arrowMembersRcShaped_holds`), `CompositeExecution`, and #498's comparison (`CaseArrowRep.toFun`).
 Its users here: `caseArrow_twoRayStar`, `caseArrow_toUnitArrow`, `arrowRel_of_caseArrow_one`,
-`equivC_toUnitArrow`, `toUnitArrow_terminal_at`, `composite_toUnitArrow`,
+`equivC_toUnitArrow`, `equivC_toUnitArrow_of_member`, `equivC_toUnitArrow_of_member_at`,
+`toUnitArrow_terminal_at`, `composite_toUnitArrow`,
 `exists_composite_toUnitArrow`, `toUnitArrow_discardStar_contrast`, `CaseArrowRep.toUnit`,
 `CaseHom.toUnit`, `CaseHom.eq_toUnit`, `CaseHom.comp_toUnit`, `caseArrowCategory_isTerminal`,
 `CaseHom.toFun_toUnit` and `caseArrowCategory_isTerminal_of_toFun`. Choice-free:
@@ -122,8 +135,9 @@ Its users here: `caseArrow_twoRayStar`, `caseArrow_toUnitArrow`, `arrowRel_of_ca
 **Ledger** (plan §4). Scope: base.
 - Supplied here: `toUnitArrow` (S1.syntax; TFb record 7230026267 §2, l. 59).
 - Generated here:
-  - `caseArrow_twoRayStar` (G1.comp, given S0.*); `caseArrow_toUnitArrow`, `equivC_toUnitArrow`
-    and `toUnitArrow_terminal_at` (G1.comp, given S0.* and S1.syntax);
+  - `caseArrow_twoRayStar` (G1.comp, given S0.*); `caseArrow_toUnitArrow`, `equivC_toUnitArrow`,
+    `equivC_toUnitArrow_of_member`, `equivC_toUnitArrow_of_member_at` and
+    `toUnitArrow_terminal_at` (G1.comp, given S0.* and S1.syntax);
   - `composite_toUnitArrow` (G1.comp, given S0.*, S1.syntax and S1.wire), and
     `exists_composite_toUnitArrow` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU);
   - `toUnitArrow_discardStar_contrast` and `CaseHom.eq_toUnit` (G1.comp, given S0.* and
@@ -143,10 +157,11 @@ Its users here: `caseArrow_twoRayStar`, `caseArrow_toUnitArrow`, `arrowRel_of_ca
 `CaseArrowRep.toFun_eq_iff`, `CaseHom.toFun_injective`, `CaseHom.toFun_surjective`), the laws at
 the fixed typing (`composite_arrowTyping`, `exists_composite_arrowTyping`,
 `equivC_iff_arrowRel_arrowTyping`, `valueFunction_arrowRel`, `caseArrow_arrowTyping_iff`,
-`arrowLocation_arrowTyping`) and `LocalisedStellar.CategoryData`'s `IsTerminal`; through it
-`CaseTyped.Composition`, `CaseTyped.Members` (D1-a), `CaseTyped.DeterminacyCriterion` (IC6 on
-R_c-shaped arrows), `CaseTyped.ArrowRelations` (`isValue_of_arrowRel`,
-`exhaustiveAt_iff_arrowRel`), `CaseTyped.ArrowPlacement` (`ArrowShape`, `rcShaped_of_arrowShape`,
+`arrowLocation_arrowTyping`, `arrowSequent_congr`) and `LocalisedStellar.CategoryData`'s
+`IsTerminal`; through it `CaseTyped.Composition`, `CaseTyped.Members` (D1-a),
+`CaseTyped.DeterminacyCriterion` (IC6 on R_c-shaped arrows), `CaseTyped.ArrowRelations`
+(`isValue_of_arrowRel`, `exhaustiveAt_iff_arrowRel`, and D1-b for R_c-shaped arrows,
+`equivC_iff_arrowRel`), `CaseTyped.ArrowPlacement` (`ArrowShape`, `rcShaped_of_arrowShape`,
 `arrowShape_of_rcShaped`), `CaseTyped.PointBiorthogonals` (`eq_unitTerm_of_isValue_one`),
 `CaseTyped.Roles` (`discardStar_coPoints`) and `CaseTyped.PointTests`
 (`siteRay_of_typed_single`). `CaseTyped.LiteralCopyLaw`, for `determinate_iff_outputs`.
@@ -366,6 +381,51 @@ theorem equivC_toUnitArrow (hf : CaseArrow (arrowTyping A .one) 0 1 f) :
     EquivC (arrowLocation (arrowTyping A .one) 0 1) f toUnitArrow :=
   (equivC_iff_arrowRel_arrowTyping hf caseArrow_toUnitArrow).mpr fun x y =>
     (arrowRel_of_caseArrow_one hf x y).trans (arrowRel_toUnitArrow x y).symm
+
+/-- **Unit uniqueness at every member: every member of `⊢ A^⊥, 1` is `≃_c` to the arrow `A → 1`**
+(generated; ledger G1.comp, given S0.* and S1.syntax; the review of #529, item 1: "A named
+extension of unit uniqueness to arbitrary members via D1-a/IC6/D1-b is a useful nonblocking
+corollary"; the statement `CoproductContexts.unitUniquenessMembers`, at the fixed typing): a
+member is R_c-shaped (D1-a, `arrowMembersRcShaped_holds`) and exhaustive (IC6,
+`arrowSequent_iff_exhaustiveAt`), so its relation, which lies between `V_A` and `V_1`
+(`isValue_of_arrowRel`), relates every value of `A` to `⋆`, the one value of `1`
+(`eq_unitTerm_of_isValue_one`), and nothing else: the relation of the arrow `A → 1`
+(`arrowRel_toUnitArrow`). D1-b for R_c-shaped arrows (`equivC_iff_arrowRel`) gives `≃_c`.
+Determinacy is neither asked nor used: the members that are no case-defined arrows are included,
+and `equivC_toUnitArrow` is its instance at a case-defined arrow. About `≃_c` only: no category of
+members is defined, no terminal object among members is claimed, and under #526's `ContextEquiv`
+the statement fails (`CaseTyped.CoproductContextCalibration`). -/
+theorem equivC_toUnitArrow_of_member (hf : arrowSequent (arrowTyping A .one) 0 1 f) :
+    EquivC (arrowLocation (arrowTyping A .one) 0 1) f toUnitArrow := by
+  obtain ⟨hfs, -⟩ := arrowMembersRcShaped_holds (arrowTyping A .one) 0 1 A .one rfl rfl f hf
+  have hts := (caseArrow_toUnitArrow (A := A)).1.toRcShaped
+  refine (equivC_iff_arrowRel SortOracle.gen rfl rfl hfs hts (exists_occurs_of_rcShaped hfs)
+    (exists_occurs_of_rcShaped hts)).mpr fun x y => ?_
+  rw [arrowRel_toUnitArrow]
+  constructor
+  · intro h
+    have hv := isValue_of_arrowRel (arrowLocation_sortAt_input.trans rfl)
+      (arrowLocation_sortAt_output.trans rfl) h
+    exact ⟨hv.1, eq_unitTerm_of_isValue_one hv.2⟩
+  · rintro ⟨hx, rfl⟩
+    obtain ⟨d, hd⟩ := (exhaustiveAt_iff_arrowRel (arrowShape_of_rcShaped rfl rfl hfs)).mp
+      ((arrowSequent_iff_exhaustiveAt rfl rfl hfs).mp hf) x hx
+    have hv := isValue_of_arrowRel (arrowLocation_sortAt_input.trans rfl)
+      (arrowLocation_sortAt_output.trans rfl) hd
+    rwa [eq_unitTerm_of_isValue_one hv.2] at hd
+
+/-- **Unit uniqueness at every member, at every typing of `⊢ A^⊥, 1`** (generated; ledger G1.comp,
+given S0.* and S1.syntax; the review of #529, item 1; the statement
+`CoproductContexts.unitUniquenessMembers`): at every assignment `κ` with `κ a = some A` and
+`κ u = some 1`, every member of `⊢ A^⊥, 1` is `≃_c` to the arrow `A → 1`:
+`equivC_toUnitArrow_of_member`, the members and the location being the fixed typing's
+(`arrowSequent_congr`, `arrowLocation_arrowTyping`). `toUnitArrow_terminal_at`'s uniqueness is its
+instance at the case-defined arrows. -/
+theorem equivC_toUnitArrow_of_member_at {κ : Nat → Option (CaseSort genSignature.Base)}
+    {a u : Nat} (ha : κ a = some A) (hu : κ u = some .one) {g : RawConstellation signature}
+    (hg : arrowSequent κ a u g) : EquivC (arrowLocation κ a u) g toUnitArrow := by
+  rw [arrowLocation_arrowTyping ha hu]
+  exact equivC_toUnitArrow_of_member ((congrFun (arrowSequent_congr ha rfl hu rfl) g).mp hg)
 
 /-- **`1` is terminal, at every typing of `⊢ A^⊥, 1`** (generated; ledger G1.comp, given S0.* and
 S1.syntax; IK report l. 332, "1 is terminal"): P3's target `Naturals.terminalNat`, read at the

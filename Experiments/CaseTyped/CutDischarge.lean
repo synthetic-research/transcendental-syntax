@@ -15,7 +15,9 @@ follow-ups of the review of #504 (issuecomment-7339542342): nonempty conservativ
 absorption beyond closed tables, and the restriction with its representative-index correspondence,
 with ordinary table executions in all four presence cases; and two follow-ups of the review of #512
 (review 6149883564): the restriction as a bijection onto the discharged occurrences, unique for one
-family of representatives, and per-star arrows as factors. Each result is stated first, as a
+family of representatives, and per-star arrows as factors; and one follow-up of the review of #528
+(review 6164388961, items 3 and 7): explicit principal solutions for the cuts of closed tables, with
+which their executions exist with no `HMGU`. Each result is stated first, as a
 `def … : Prop`, and then proved; no statement is added to `CaseTyped.Targets`. The regressions and
 the blank bystander are in `CaseTyped.CutDischargeCalibration`.
 
@@ -105,6 +107,23 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   - *per-star arrows are factors* (`PlainArrowShape.of_perStarArrow`): #503's `PerStarArrow`, by its
     shape and its typing (`PerStarArrow.rays`), so that nonempty conservativity and empty absorption
     hold for per-star arrows.
+- *The review of #528's follow-up* (review 6164388961, items 3 and 7), whether a cut of closed
+  tables needs `HMGU`: it does not.
+  - *An explicit principal solution* (`tableCutPrincipal_holds`): every correct diagram of the cut
+    union of two closed tables has a principal solution of its equations, with no hypothesis on
+    unifiers. Each edge's equation is between the wire's variable and a closed cut payload
+    (`tableCut_edgeHolds_iff`), so the substitution that sends the wire's variable to that payload
+    and fixes every other variable solves them, and every solution agrees with it there: it is
+    principal (`LinkDiagram.exists_principal_of_groundValues`, read through
+    `LinkDiagram.satisfied_iff_edgeHolds`). Only the groundness of the cut payloads is used
+    (`tableCut_exists_principal`).
+  - *Executions with no `HMGU`* (`tableExecutionExistsUnconditional_holds`,
+    `tableSelectedExecutionExistsUnconditional_holds`): by the four-case class count, which takes no
+    `HMGU`, and a family of representatives whose principal solutions are given
+    (`tableExecution_of_principalFamily`), the cut union of two closed tables has an execution and a
+    selected execution, in all four presence cases. `tableExecutionExists` and
+    `selectedExecutionExists` are corollaries (`tableExecutionExists_of_unconditional`); their
+    statements and their proofs are unchanged.
 
 **Source contract.**
 - The record 7327471280 (H3c/HD2e), lines of the comment body: H3c.1, l. 7 (the fragment: "Assume
@@ -127,6 +146,12 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   subtype and uniqueness for a fixed rep family; do not claim raw index invariance under arbitrary
   choices of representative family or full intermediate-value provenance") and item 6 ("Add
   PlainArrowShape.of_perStarArrow by reuse of #503's shape and typing").
+- The review of #528 (review 6164388961): item 3 ("No theorem proves HMGU necessary for nonempty
+  closed-table cuts; explicit principal solutions for ground paths may remove the global
+  hypothesis") and item 7 ("Consider local ground unifier existence before adding a second execution
+  abstraction"); and the review of #517 (review 6154361203), item 7 ("a general
+  exists_isExecution_of_principalFamilies beside Execution, with HMGU version as wrapper"), for the
+  family of representatives with given principal solutions.
 - The record 7327009857 (H3b), §3, ll. 17–23 (the incomplete cuts under ordinary execution) and §4,
   ll. 25–34 (option (B), endpoint-complete table execution: "the explicitly restricted predicate
   correct ∧ saturated ∧ has each of the three slots"). On the fragment the selected execution's
@@ -159,6 +184,13 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   consolidation of the shape, geometry and table helpers shared with `CaseTyped.ArrowPlacement`,
   `CaseTyped.Composition` and `CaseTyped.Realisation`. No extension of `EquivC`, and no universal
   property of an empty type.
+- Anything about `HMGU` outside the cuts of closed tables (the review of #528's follow-up). The
+  explicit principal solutions are for cut unions whose cut payloads are ground, and executions
+  with no `HMGU` are proved for closed tables only. Nothing is shown about a cut of row tables with
+  variables, whose equations are matching or unification problems, nor about any other cut union:
+  `HMGU` stays the hypothesis of every other existence theorem, and it is not shown false, unneeded
+  or provable there. Nor is the general family of representatives a second execution rule:
+  `tableExecution_of_principalFamily` builds an `IsExecution`.
 
 **Choices made here.**
 - *A located site ray at `ℓ`* (H3c.1) is read as any site ray at `ℓ` (`SiteRayAt`), of either sign
@@ -196,6 +228,20 @@ the blank bystander are in `CaseTyped.CutDischargeCalibration`.
   representatives discharge the cut, `{o : E.Occurrence // (rep o).CutDischarged Lcut}`, and keeps
   the index both ways; *its uniqueness* is stated for any two constellations with such bijections
   that carry the execution's stars, without the selected-execution clauses, which it does not need.
+- *The explicit principal solution* is stated for every correct diagram, saturated or not, and
+  moves the wire's variable exactly when the diagram has an edge: with none it has no equation, and
+  the identity is its principal solution. Its value `m` is given with what determines it: it is
+  ground, a cut payload (for tables, the output of a row of `F` or the input of a row of `G`), and
+  the wire's value under every solution. "Principal" is the library's
+  `ScopedEquation.PrincipalFamilySolution`, unchanged.
+- *The unconditional statements* are new names beside the ones they strengthen:
+  `tableExecutionExists` and `selectedExecutionExists` are not restated, and their proofs are kept.
+  The family of representatives of `tableExecution_of_principalFamily` is indexed by any type coded
+  in the naturals, so that the four class counts are used with their own indexings.
+- *Two lemmas are proved again under another name*: `tableLiftTerm_toSource` and
+  `LinkDiagram.satisfied_iff_edgeHolds` are `CaseTyped.EmptyTypeCalibration`'s `liftTerm_toSource`
+  and `LinkDiagram.satisfied_equation_iff`. A calibration module is not imported, and the review of
+  #517 (item 7) leaves their one owner to the consolidation.
 
 **Choice.** Every statement that mentions the cut union uses `Classical.choice`, through
 `SiteRelocation.relocate`'s renaming of colours, as in `CaseTyped.Composition`;
@@ -205,7 +251,10 @@ their witnesses and principal solutions. The review of #504's follow-ups use it 
 of their eleven declarations mentions an output star, through `IsExecution`, `IsSelectedExecution`
 or the cut union, and `exists_frozenOutputs` chooses its principal solutions. Of the review of
 #512's, `isSelectedExecution_restrict_bijection` uses it through
-`isSelectedExecution_restrict_reps`. Choice-free: `LinkDiagram.CutDischarged`,
+`isSelectedExecution_restrict_reps`. Of the review of #528's fourteen, ten use it: nine through the
+cut union, whose principal solutions are given and not chosen, and
+`tableExecution_of_principalFamily`, which chooses a principal solution of each representative,
+among those it is given, and the index of each code. Choice-free: `LinkDiagram.CutDischarged`,
 `LinkDiagram.cutDischarged_iff`, `LinkDiagram.lt_of_rayRef_vertex`, `LinkDiagram.Iso.portUsed_iff`,
 `LinkDiagram.Iso.cutDischarged_iff`, `cutDischargedIsoInvariant` and its proof,
 `PlainArrowShape` with its fields, `PlainArrowShape.ray_cases`, `plainArrowShape_empty`,
@@ -214,9 +263,10 @@ or the cut union, and `exists_frozenOutputs` chooses its principal solutions. Of
 `sameUndirectedLink_of_ends`, `LinkDiagram.subst_eq_of_solves`, `cutUnion_slots_apart`, `rowTable`,
 `ClosedRows`, `TableCompatible`, `rowTable_apply`, `occurs_rowTable`, `rayRef_rowTable`,
 `plainArrowShape_rowTable`, `ClosedRows.plainArrowShape`, `exists_row_of_occurs`,
-`PlainArrowShape.of_perStarArrow`, `eq_some_iff_of_indexBijection` and
-`isSelectedExecution_restrict_unique`: 32 of this module's 110 public declarations, counting
-`PlainArrowShape`'s two fields.
+`PlainArrowShape.of_perStarArrow`, `eq_some_iff_of_indexBijection`,
+`isSelectedExecution_restrict_unique`, `tableLiftTerm_toSource`, `tableLiftTerm_subst_of_ground`,
+`LinkDiagram.satisfied_iff_edgeHolds` and `LinkDiagram.exists_principal_of_groundValues`: 36 of this
+module's 124 public declarations, counting `PlainArrowShape`'s two fields.
 
 **Ledger** (plan §4). Scope: base. Supplied here: S0.exec, `LinkDiagram.CutDischarged` and
 `IsSelectedExecution`, the supplied selection rule beside B21's execution (record 7327471280,
@@ -224,9 +274,12 @@ H3c.1–H3c.2). Generated here, each stated before its proof and proved: the sta
 `cutDischargedIsoInvariant`, `cutUnionVertices`, `cutUnionDischarge`, the four counts,
 `cutTableDischargedClasses`, `selectedExecutionExists` and `selectedExecutionConserves`, and the
 review of #504's `selectedConservativeNonempty`, `selectedEmptyAbsorbs` and `tableExecutionExists`,
-with their `_holds` proofs (G1.comp, given S0.* and S1.wire, with L.hMGU for existence). None is a
-target: targets live in `CaseTyped.Targets`. Support, proved: every other declaration (S0.exec,
-S0.psh, S0.sequent).
+with their `_holds` proofs (G1.comp, given S0.* and S1.wire, with L.hMGU for existence); and the
+review of #528's `tableCutPrincipal`, `tableExecutionExistsUnconditional` and
+`tableSelectedExecutionExistsUnconditional`, with their `_holds` proofs and
+`tableExecutionExists_of_unconditional` (G1.comp, given S0.* and S1.wire, with no L.hMGU: they take
+none). None is a target: targets live in `CaseTyped.Targets`. Support, proved: every other
+declaration (S0.exec, S0.psh, S0.sequent).
 
 **Imports.** `CaseTyped.Composition`, for the cut union of a composite (`compositeUnion`,
 `compositeUnion_rayRef_first`, `compositeUnion_rayRef_second`, the wire's rays,
@@ -235,15 +288,16 @@ S0.psh, S0.sequent).
 through it
 `CaseTyped.CopyLawExecutions` (`cutUnion_rayRef`, `wire_negAtom_rayRef`, `relocate_rayRef_siteRay`,
 `oneCutSlot`, `oneCutSlot_arrow`), `CaseTyped.CopyLaw` (`freezeRay_siteRay`),
-`CaseTyped.ChainExecutions` (`LinkDiagram.rayRef_starAt`), `CaseTyped.Grounding`
-(`LinkDiagram.correct_of_solves`, `LinkDiagram.solves_of_correct`,
-`LinkDiagram.edgeHolds_iff_endTerm`), `CaseTyped.RelationalInvariance`
+`CaseTyped.ChainExecutions` (`LinkDiagram.rayRef_starAt`, `liftTerm`, `toSource_liftTerm`),
+`CaseTyped.Grounding` (`LinkDiagram.correct_of_solves`, `LinkDiagram.solves_of_correct`,
+`LinkDiagram.edgeHolds_iff_endTerm`, `LinkDiagram.Solves`), `CaseTyped.RelationalInvariance`
 (`subst_eq_of_underlying_siteRay`), `CaseTyped.ErasureInvariance` (`eq_siteRay_of_rename`),
 `CaseTyped.Realisation` (`groundStar`), `CaseTyped.ArrowPlacement` (`ArrowShape`,
 `arrowShape_of_rcShaped`, `arrow_rays`, `PerStarArrow`), `CaseTyped.Execution` (`IsExecution`,
 `HMGU`, the output stars) and `CaseTyped.Diagrams`; and the library's `RayPort.ext`,
 `FiniteMultigraph.Walk`, `Term.subst_of_ground`, `fin_le_of_injective`, `starAt_of_eq_some`,
-`IndexBijection` and `ScopedEquation.PrincipalFamilySolution`.
+`IndexBijection`, `ScopedEquation.PrincipalFamilySolution`, `ScopeCode.forFinDecode_encode`,
+`SourceDualDescent.toSource_subst_fromTerm` and the localised model's `arity_site`.
 `CaseTyped.CutDischargeCalibration` imports this module; no foundation module does.
 -/
 
@@ -3309,5 +3363,493 @@ theorem tableExecutionExists_holds : tableExecutionExists := by
       exact ⟨E, ((selectedConservativeNonempty_holds b _ _ hF.plainArrowShape hG.plainArrowShape
         ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr hFe)⟩
         ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr hGe)⟩).1 ρ₀ ρ₁ E hρ).mp hE⟩
+
+/-! ## Explicit principal solutions: a cut of closed tables needs no `HMGU` (review of #528)
+
+The user's review of #528 (review 6164388961) asks, in its items 3 and 7, whether a cut of closed
+tables needs `HMGU` at all: "No theorem proves HMGU necessary for nonempty closed-table cuts;
+explicit principal solutions for ground paths may remove the global hypothesis", and "Consider local
+ground unifier existence before adding a second execution abstraction". It does not. Every edge of
+a diagram of the cut union joins the wire's `X` to a cut payload (`cutUnion_edge_cases`), and a
+closed table's cut payloads are ground. So an edge's equation says that the wire's variable is that
+payload (`tableCut_edgeHolds_iff`), and the substitution that sends the wire's variable to it and
+fixes every other variable is a principal solution, given explicitly
+(`tableCutPrincipal_holds`): every solution sends the wire's variable there, so it factors through
+this one by itself. With the four-case class count, which takes no `HMGU`, the cut union then has
+an execution, and a selected one, in all four presence cases, with no hypothesis on unifiers
+(`tableExecutionExistsUnconditional_holds`, `tableSelectedExecutionExistsUnconditional_holds`).
+`tableExecutionExists` and `selectedExecutionExists` keep their statements, and are corollaries
+(`tableExecutionExists_of_unconditional`). Each stated first, then proved. -/
+
+section GroundPrincipal
+
+/-- **Decoding a reified scoped term gives it back** (support; ledger S0.exec): `liftTerm` is a left
+inverse of the reification `ScopedTerm.toSource (ScopeCode.forFin n)`, which is therefore injective.
+`CaseTyped.EmptyTypeCalibration` proves the same as `liftTerm_toSource`; a calibration module is not
+imported, so it is proved here, under another name. No choice. -/
+theorem tableLiftTerm_toSource {n : Nat} (hn : 0 < n) :
+    ∀ s : ScopedTerm signature (Fin n), liftTerm hn (s.toSource (ScopeCode.forFin n)) = s
+  | .var v y => by
+      show ScopedTerm.var (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v y)).1
+        (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v y)).2 = .var v y
+      rw [ScopeCode.forFinDecode_encode]
+  | .app h args => congrArg (ScopedTerm.app h) (funext fun i => tableLiftTerm_toSource hn (args i))
+
+/-- **A ground term, decoded, is fixed by every scoped substitution** (support; ledger S0.exec): it
+has no variable. No choice. -/
+theorem tableLiftTerm_subst_of_ground {n : Nat} (hn : 0 < n)
+    (η : Fin n → Nat → ScopedTerm signature (Fin n)) :
+    ∀ t : Term signature, Term.Ground t → ScopedTerm.subst η (liftTerm hn t) = liftTerm hn t
+  | .var _, h => h.elim
+  | .app head args, h => congrArg (ScopedTerm.app head)
+      (funext fun i => tableLiftTerm_subst_of_ground hn η (args i) (h i))
+
+namespace LinkDiagram
+
+variable {X : RawConstellation signature} {R : LinkRelation} (δ : LinkDiagram X R)
+
+/-- **A scoped substitution solves an edge's equation iff the edge holds under its reified reading**
+(support; ledger S0.psh): reified, the two sides are the edge's rays under the reified substitution
+(`SourceDualDescent.toSource_subst_fromTerm`), and the reification is injective
+(`tableLiftTerm_toSource`). `CaseTyped.EmptyTypeCalibration` proves the same as
+`LinkDiagram.satisfied_equation_iff`; a calibration module is not imported. No choice. -/
+theorem satisfied_iff_edgeHolds
+    (θ : Fin δ.graph.vertexCount → Nat → ScopedTerm signature (Fin δ.graph.vertexCount))
+    (e : Fin δ.graph.edgeCount) :
+    ScopedEquation.Satisfied θ (δ.equation e) ↔
+      δ.EdgeHolds (fun v y => (θ v y).toSource (ScopeCode.forFin δ.graph.vertexCount)) e := by
+  have key : ∀ (v : Fin δ.graph.vertexCount) (t : Term signature),
+      (ScopedTerm.subst θ (ScopedTerm.fromTerm v t)).toSource
+          (ScopeCode.forFin δ.graph.vertexCount) =
+        Term.subst (fun y => (θ v y).toSource (ScopeCode.forFin δ.graph.vertexCount)) t :=
+    fun v t => SourceDualDescent.toSource_subst_fromTerm _ θ v t
+  constructor
+  · intro h
+    have h' := congrArg (ScopedTerm.toSource (ScopeCode.forFin δ.graph.vertexCount)) h
+    change ScopedTerm.toSource _ (ScopedTerm.subst θ (ScopedTerm.fromTerm _ _)) =
+      ScopedTerm.toSource _ (ScopedTerm.subst θ (ScopedTerm.fromTerm _ _)) at h'
+    rw [key, key] at h'
+    exact h'
+  · intro h
+    have h' : (ScopedTerm.subst θ (ScopedTerm.fromTerm (δ.graph.source e)
+          (Term.underlying (δ.map.edge e).left.value))).toSource
+            (ScopeCode.forFin δ.graph.vertexCount) =
+        (ScopedTerm.subst θ (ScopedTerm.fromTerm (δ.graph.target e)
+          (Term.underlying (δ.map.edge e).right.value))).toSource
+            (ScopeCode.forFin δ.graph.vertexCount) := by
+      rw [key, key]
+      exact h
+    have h'' := congrArg (liftTerm δ.connected.1) h'
+    rw [tableLiftTerm_toSource, tableLiftTerm_toSource] at h''
+    exact h''
+
+/-- **A principal solution, given explicitly, from the ground values that every solution takes**
+(support; ledger S0.exec; the review of #528, item 7: "Consider local ground unifier existence"):
+let `det` pick some variables of the diagram's vertices and `t` give a ground term at each. If
+sending those variables to their terms and fixing every other variable solves the diagram's
+equations, and every solution of them takes the value `t v y` at each picked variable `(v, y)`,
+then that substitution is a principal solution: a solution `η` factors through it by `η` itself,
+which agrees with it at the picked variables and fixes their ground images. No unifier is asked
+for, and nothing is chosen. -/
+theorem exists_principal_of_groundValues (det : Fin δ.graph.vertexCount → Nat → Prop)
+    [∀ v y, Decidable (det v y)] (t : Fin δ.graph.vertexCount → Nat → Term signature)
+    (hground : ∀ v y, det v y → Term.Ground (t v y))
+    (hsolves : δ.Solves fun v y => if det v y then t v y
+      else .var ((ScopeCode.forFin δ.graph.vertexCount).encode v y))
+    (hforced : ∀ ξ, δ.Solves ξ → ∀ v y, det v y → ξ v y = t v y) :
+    ∃ u : ScopedEquation.PrincipalFamilySolution δ.equation, ∀ v y, u.substitution v y =
+      if det v y then liftTerm δ.connected.1 (t v y) else .var v y := by
+  have hn := δ.connected.1
+  let θ : Fin δ.graph.vertexCount → Nat → ScopedTerm signature (Fin δ.graph.vertexCount) :=
+    fun v y => if det v y then liftTerm hn (t v y) else .var v y
+  have hread : (fun v y => (θ v y).toSource (ScopeCode.forFin δ.graph.vertexCount)) =
+      fun v y => if det v y then t v y
+        else .var ((ScopeCode.forFin δ.graph.vertexCount).encode v y) := by
+    funext v y
+    show (if det v y then liftTerm hn (t v y) else ScopedTerm.var v y).toSource _ = _
+    by_cases h : det v y
+    · rw [ite_eq_left h, ite_eq_left h, toSource_liftTerm]
+    · rw [ite_eq_right h, ite_eq_right h]
+      rfl
+  refine ⟨⟨θ, fun e => (δ.satisfied_iff_edgeHolds θ e).mpr (by rw [hread]; exact hsolves e),
+    fun η hη => ⟨η, fun v y => ?_⟩⟩, fun _ _ => rfl⟩
+  show η v y = ScopedTerm.subst η (if det v y then liftTerm hn (t v y) else .var v y)
+  by_cases h : det v y
+  · rw [ite_eq_left h, tableLiftTerm_subst_of_ground hn η _ (hground v y h)]
+    have hη' : δ.Solves fun v y => (η v y).toSource (ScopeCode.forFin δ.graph.vertexCount) :=
+      fun e => (δ.satisfied_iff_edgeHolds η e).mp (hη e)
+    rw [← hforced _ hη' v y h, tableLiftTerm_toSource]
+  · rw [ite_eq_right h]
+    rfl
+
+end LinkDiagram
+
+end GroundPrincipal
+
+section CutPrincipal
+
+variable {b : Nat} {ρ₀ ρ₁ : SiteRelocation} {f g : RawConstellation signature}
+
+/-- **An edge of a cut union with ground cut payloads holds iff the wire's variable is the payload**
+(support; ledger S0.exec; H3c.1: "Each incomplete path is correct by assigning the wire its attached
+closed value"): for factors in the fragment whose cut payloads are ground, `f`'s outputs and `g`'s
+inputs, every edge of a diagram of the cut union has an end `c` at the wire and its other end at a
+cut ray whose payload `m` is ground, an output of `f` or an input of `g`; and a substitution makes
+the edge hold iff it sends the wire's variable, the variable `0` of that vertex, to `m`. Each
+equation is between the wire's `X` and a ground payload (`cutUnion_edge_cases`). -/
+theorem tableCut_edgeHolds_iff (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g)
+    (hfg : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      Term.Ground t)
+    (hgg : ∀ j q u, g.rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) u) →
+      Term.Ground u)
+    (δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD) (e : Fin δ.graph.edgeCount) :
+    ∃ (c : Bool) (m : Term signature), δ.map.vertex (δ.map.endPort e c).vertex = 2 ∧
+      Term.Ground m ∧
+      ((∃ k p, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) m)) ∨
+        ∃ j q, g.rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) m)) ∧
+      ∀ ξ : Fin δ.graph.vertexCount → Nat → Term signature,
+        δ.EdgeHolds ξ e ↔ ξ (δ.map.endPort e c).vertex 0 = m := by
+  obtain ⟨c, hc, hcase⟩ := cutUnion_edge_cases hρ hf hg δ e
+  have ray : ∀ (bb : Bool) {x : Term signature},
+      (compositeUnion b ρ₀ ρ₁ f g).rayRef (δ.map.vertex (δ.map.endPort e bb).vertex)
+        (δ.map.endPort e bb).position = some x → δ.endRay e bb = x :=
+    fun bb _ h => Option.some.inj ((δ.rayRef_endPort e bb).symm.trans h)
+  -- the equation of the two ends, read at the wire's end
+  have key : ∀ {bw bo : Bool} {ℓ : StableSite} {m : Term signature}, PlainTerm m → Term.Ground m →
+      δ.endRay e c = LocalisedStellar.siteRay bw ℓ X →
+      δ.endRay e (!c) = LocalisedStellar.siteRay bo ℓ m →
+      ∀ ξ : Fin δ.graph.vertexCount → Nat → Term signature,
+        δ.EdgeHolds ξ e ↔ ξ (δ.map.endPort e c).vertex 0 = m := by
+    intro bw bo ℓ m hpm hgm hw ho ξ
+    have h₁ : δ.endTerm ξ e c =
+        .app (.plain ℓ.colour) (fun _ => ξ (δ.map.endPort e c).vertex 0) := by
+      unfold LinkDiagram.endTerm
+      rw [hw, LocalisedStellar.subst_underlying_siteRay _ _ _ (show PlainTerm X from .var 0)]
+      rfl
+    have h₂ : δ.endTerm ξ e (!c) = .app (.plain ℓ.colour) (fun _ => m) := by
+      unfold LinkDiagram.endTerm
+      rw [ho, LocalisedStellar.subst_underlying_siteRay _ _ _ hpm, Term.subst_of_ground hgm]
+    have h₃ : δ.endTerm ξ e c = δ.endTerm ξ e (!c) ↔ ξ (δ.map.endPort e c).vertex 0 = m := by
+      rw [h₁, h₂]
+      constructor
+      · intro h
+        injection h with _ h'
+        exact congrFun h' ⟨0, LocalisedStellar.arity_site ℓ⟩
+      · intro h
+        rw [h]
+    rw [LinkDiagram.edgeHolds_iff_endTerm]
+    cases c
+    · exact h₃
+    · exact ⟨fun h => h₃.mp h.symm, fun h => (h₃.mpr h).symm⟩
+  rcases hcase with ⟨hp, h4, t, ht⟩ | ⟨hp, h1, u, hu⟩
+  · have hpt := (cutUnion_siteRay_cases hρ hf hg ht).1
+    have hft : ∃ k p, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) := by
+      rcases cutUnion_ray_cases hρ hf hg ht with
+        ⟨-, ⟨π, he, -⟩ | ⟨t', he, hr, -⟩ | ⟨hp', -⟩⟩ | ⟨h2, -⟩ | ⟨h1', -⟩
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+      · rw [(LocalisedStellar.siteRay_inj he).2.2]
+        exact ⟨_, _, hr⟩
+      · exact absurd hp' LocalisedStellar.siteRay_not_plain
+      · omega
+      · omega
+    obtain ⟨k, p, hr⟩ := hft
+    have hgt := hfg k p t hr
+    exact ⟨c, t, hc, hgt, .inl ⟨k, p, hr⟩, key hpt hgt
+      (ray c (by rw [hc, hp]; exact compositeUnion_rayRef_wire_zero)) (ray (!c) ht)⟩
+  · have hpu := (cutUnion_siteRay_cases hρ hf hg hu).1
+    have hgu' : ∃ j q, g.rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) u) := by
+      rcases cutUnion_ray_cases hρ hf hg hu with
+        ⟨h4, -⟩ | ⟨h2, -⟩ | ⟨-, ⟨u', he, hr, -⟩ | ⟨s, he, -⟩ | ⟨hp', -⟩⟩
+      · omega
+      · omega
+      · rw [(LocalisedStellar.siteRay_inj he).2.2]
+        exact ⟨_, _, hr⟩
+      · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+      · exact absurd hp' LocalisedStellar.siteRay_not_plain
+    obtain ⟨j, q, hr⟩ := hgu'
+    have hgu := hgg j q u hr
+    exact ⟨c, u, hc, hgu, .inr ⟨j, q, hr⟩, key hpu hgu
+      (ray c (by rw [hc, hp]; exact compositeUnion_rayRef_wire_one)) (ray (!c) hu)⟩
+
+/-- **The principal solution of a correct diagram of a cut union with ground cut payloads, given
+explicitly** (support; ledger S0.exec; the review of #528, item 3: "explicit principal solutions
+for ground paths may remove the global hypothesis"): for factors in the fragment whose cut payloads
+are ground, a correct diagram `δ` of the cut union, saturated or not, has a principal solution of
+its equations, with no hypothesis on unifiers: the substitution that sends the wire's variable, the
+variable `0` of the vertex at the star `2`, to a term `m` when the diagram has an edge, and fixes
+every other variable. With an edge, `m` is ground, a cut payload of a factor, and the value of the
+wire's variable under every solution; with none, the diagram has no equation and the substitution
+is the identity. One wire vertex per diagram (`cutUnion_vertex_eq_of_slot`), each edge's equation
+by `tableCut_edgeHolds_iff`, then `LinkDiagram.exists_principal_of_groundValues`. The factors need
+not be closed tables: only the cut payloads are asked to be ground. -/
+theorem tableCut_exists_principal (hρ : CompositeRelocations ρ₀ ρ₁) (hf : PlainArrowShape f)
+    (hg : PlainArrowShape g)
+    (hfg : ∀ k p t, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+      Term.Ground t)
+    (hgg : ∀ j q u, g.rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) u) →
+      Term.Ground u)
+    {δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ f g) DualD} (hcor : δ.Correct) :
+    ∃ (m : Term signature) (u : ScopedEquation.PrincipalFamilySolution δ.equation),
+      (∀ v y, u.substitution v y =
+        if δ.map.vertex v = 2 ∧ y = 0 ∧ 0 < δ.graph.edgeCount then liftTerm δ.connected.1 m
+        else .var v y) ∧
+      (0 < δ.graph.edgeCount → Term.Ground m ∧
+        ((∃ k p, f.rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) m)) ∨
+          ∃ j q, g.rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) m)) ∧
+        ∀ ξ, δ.Solves ξ → ∀ w, δ.map.vertex w = 2 → ξ w 0 = m) := by
+  obtain ⟨ξ₀, hξ₀⟩ := δ.solves_of_correct hcor
+  by_cases hpos : 0 < δ.graph.edgeCount
+  · obtain ⟨c, m, hc, hgm, hfrom, hiff⟩ :=
+      tableCut_edgeHolds_iff hρ hf hg hfg hgg δ ⟨0, hpos⟩
+    -- every solution sends the wire's variable to `m`
+    have hm : ∀ ξ, δ.Solves ξ → ∀ w, δ.map.vertex w = 2 → ξ w 0 = m := fun ξ hξ w hw => by
+      obtain rfl : (δ.map.endPort ⟨0, hpos⟩ c).vertex = w :=
+        cutUnion_vertex_eq_of_slot hρ hf hg δ (by rw [hc, hw])
+      exact (hiff ξ).mp (hξ _)
+    obtain ⟨u, hu⟩ := δ.exists_principal_of_groundValues
+      (fun v y => δ.map.vertex v = 2 ∧ y = 0 ∧ 0 < δ.graph.edgeCount) (fun _ _ => m)
+      (fun _ _ _ => hgm)
+      (fun e => by
+        obtain ⟨c', m', hc', -, -, hiff'⟩ := tableCut_edgeHolds_iff hρ hf hg hfg hgg δ e
+        refine (hiff' _).mpr ?_
+        show (if δ.map.vertex (δ.map.endPort e c').vertex = 2 ∧ 0 = 0 ∧ 0 < δ.graph.edgeCount
+          then m else _) = m'
+        rw [ite_eq_left ⟨hc', rfl, hpos⟩]
+        exact (hm ξ₀ hξ₀ _ hc').symm.trans ((hiff' ξ₀).mp (hξ₀ e)))
+      (fun ξ hξ v y h => by
+        obtain ⟨hv, rfl, -⟩ := h
+        exact hm ξ hξ v hv)
+    exact ⟨m, u, hu, fun _ => ⟨hgm, hfrom, hm⟩⟩
+  · obtain ⟨u, hu⟩ := δ.exists_principal_of_groundValues
+      (fun v y => δ.map.vertex v = 2 ∧ y = 0 ∧ 0 < δ.graph.edgeCount) (fun _ _ => .var 0)
+      (fun _ _ h => absurd h.2.2 hpos)
+      (fun e => absurd (Nat.lt_of_le_of_lt (Nat.zero_le _) e.isLt) hpos)
+      (fun _ _ _ _ h => absurd h.2.2 hpos)
+    exact ⟨.var 0, u, hu, fun h => absurd h hpos⟩
+
+end CutPrincipal
+
+/-- **The statement: a correct diagram of a cut of closed tables has a principal solution, given
+explicitly** (the review of #528, review 6164388961, item 3: "No theorem proves HMGU necessary for
+nonempty closed-table cuts; explicit principal solutions for ground paths may remove the global
+hypothesis"; stated before its proof, `tableCutPrincipal_holds`): for closed tables `F` and `G`,
+either possibly empty, at the relocations of a composite, every correct diagram `δ` of the cut
+union has a principal solution `u` of its equations, with no hypothesis on unifiers:
+- `u` sends the variable `0` of the vertex at the wire, the wire's `X`, to a term `m` when `δ` has
+  an edge, and fixes every other variable;
+- when `δ` has an edge, `m` is ground, it is the output of a row of `F` or the input of a row of
+  `G`, and every solution of `δ`'s equations sends the wire's variable to `m`.
+
+So each equation is between the wire's variable and a closed payload, and the principal solution
+is read off the diagram. In the library's sense (`ScopedEquation.PrincipalFamilySolution`): `u`
+solves every equation, and every solution factors through it. -/
+def tableCutPrincipal : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G →
+    ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD, δ.Correct →
+      ∃ (m : Term signature) (u : ScopedEquation.PrincipalFamilySolution δ.equation),
+        (∀ v y, u.substitution v y =
+          if δ.map.vertex v = 2 ∧ y = 0 ∧ 0 < δ.graph.edgeCount then liftTerm δ.connected.1 m
+          else .var v y) ∧
+        (0 < δ.graph.edgeCount → Term.Ground m ∧ ((∃ r ∈ F, r.2 = m) ∨ ∃ r ∈ G, r.1 = m) ∧
+          ∀ ξ, δ.Solves ξ → ∀ w, δ.map.vertex w = 2 → ξ w 0 = m)
+
+/-- **A correct diagram of a cut of closed tables has a principal solution, given explicitly** (the
+review of #528, item 3; generated; ledger G1.comp, given S0.* and S1.wire; the statement
+`tableCutPrincipal`): `tableCut_exists_principal`, a closed table's cut payloads being the outputs
+of its rows as the first factor and their inputs as the second (`rayRef_rowTable`), each ground. No
+`HMGU`. With choice only through the cut union's relocations: the solution is not chosen. -/
+theorem tableCutPrincipal_holds : tableCutPrincipal := by
+  intro b ρ₀ ρ₁ F G hρ hF hG δ hcor
+  -- a table's ray at the output is a row's output, and its ray at the input a row's input
+  have out : ∀ {K : List (Term signature × Term signature)} {k p : Nat} {t : Term signature},
+      (rowTable K).rayRef k p = some (LocalisedStellar.siteRay false (rootSite 1) t) →
+        ∃ r ∈ K, r.2 = t := by
+    intro K k p t h
+    obtain ⟨r, hr, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_rowTable.mp h
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+    · exact ⟨r, List.mem_of_getElem? hr, ((LocalisedStellar.siteRay_inj he).2.2).symm⟩
+  have inp : ∀ {K : List (Term signature × Term signature)} {j q : Nat} {u : Term signature},
+      (rowTable K).rayRef j q = some (LocalisedStellar.siteRay true (rootSite 0) u) →
+        ∃ r ∈ K, r.1 = u := by
+    intro K j q u h
+    obtain ⟨r, hr, ⟨-, he⟩ | ⟨-, he⟩⟩ := rayRef_rowTable.mp h
+    · exact ⟨r, List.mem_of_getElem? hr, ((LocalisedStellar.siteRay_inj he).2.2).symm⟩
+    · exact absurd (LocalisedStellar.siteRay_inj he).1 (by decide)
+  obtain ⟨m, u, hu, hm⟩ := tableCut_exists_principal hρ hF.plainArrowShape hG.plainArrowShape
+    (fun k p t h => by
+      obtain ⟨r, hr, rfl⟩ := out h
+      exact (hF r hr).2.2)
+    (fun j q t h => by
+      obtain ⟨r, hr, rfl⟩ := inp h
+      exact (hG r hr).1.2) hcor
+  refine ⟨m, u, hu, fun hpos => ?_⟩
+  obtain ⟨hgm, hfrom, hall⟩ := hm hpos
+  refine ⟨hgm, ?_, hall⟩
+  rcases hfrom with ⟨k, p, h⟩ | ⟨j, q, h⟩
+  · exact .inl (out h)
+  · exact .inr (inp h)
+
+section Constructor
+
+variable {X : RawConstellation signature} {R : LinkRelation} {Lcut : StableSite → Prop}
+
+/-- **An execution from a family of representatives with principal solutions** (support; ledger
+S0.exec; the review of #517, item 7: "a general exists_isExecution_of_principalFamilies beside
+Execution, with HMGU version as wrapper"): given a correct saturated diagram for each index of a
+type coded in the naturals, pairwise not isomorphic, covering every correct saturated diagram, and
+each with a principal solution of its equations, the constellation of their frozen outputs, the
+star of an index at its code, is an execution (`IsExecution`). `exists_isExecution` with the
+principal solutions given in place of `HMGU`; no site chain is asked, and the index type may be
+empty. With choice: a principal solution of each diagram and the index of each code are chosen. -/
+theorem tableExecution_of_principalFamily {ι : Type} (code : ι → Nat)
+    (hcode : ∀ i i', code i = code i' → i = i') (D : ι → LinkDiagram X R)
+    (hcs : ∀ i, (D i).CorrectSaturated) (hsep : ∀ i i', (D i).IsoRel (D i') → i = i')
+    (hcov : ∀ δ : LinkDiagram X R, δ.CorrectSaturated → ∃ i, δ.IsoRel (D i))
+    (hu : ∀ i, Nonempty (ScopedEquation.PrincipalFamilySolution (D i).equation)) :
+    ∃ E, IsExecution R Lcut X E := by
+  classical
+  let E : RawConstellation signature := fun k =>
+    if h : ∃ i, code i = k then
+      some ((D (Classical.choose h)).outputStar (Classical.choice (hu _)) Lcut)
+    else none
+  have hex : ∀ o : E.Occurrence, ∃ i, code i = o.val := fun o => by
+    have h := o.property
+    refine Classical.byContradiction fun hn => ?_
+    simp only [E, dite_eq_right hn] at h
+    cases h
+  let idx : E.Occurrence → ι := fun o => Classical.choose (hex o)
+  have hidx : ∀ o, code (idx o) = o.val := fun o => Classical.choose_spec (hex o)
+  have hsome : ∀ i, (E (code i)).isSome = true := fun i => by
+    simp only [E, dite_eq_left (⟨i, rfl⟩ : ∃ i', code i' = code i)]
+    rfl
+  refine ⟨E, fun o => D (idx o), fun o => hcs _, fun o o' h => Subtype.ext ?_, fun δ hδ => ?_,
+    fun o => ⟨Classical.choice (hu (idx o)), ?_⟩⟩
+  · rw [← hidx o, ← hidx o', hsep _ _ h]
+  · obtain ⟨i, hi⟩ := hcov δ hδ
+    refine ⟨⟨code i, hsome i⟩, ?_⟩
+    have e : idx ⟨code i, hsome i⟩ = i := hcode _ _ (hidx ⟨code i, hsome i⟩)
+    show δ.IsoRel (D (idx ⟨code i, hsome i⟩))
+    rw [e]
+    exact hi
+  · have hs : E.starAt o = (D (idx o)).outputStar (Classical.choice (hu (idx o))) Lcut := by
+      unfold RawConstellation.starAt
+      simp only [E, dite_eq_left (hex o)]
+      rfl
+    rw [hs]
+    exact RawStar.Variant.refl _
+
+end Constructor
+
+/-- **The statement: a cut of closed tables has an execution, in all four presence cases, with no
+hypothesis on unifiers** (the review of #528, review 6164388961, items 3 and 7; stated before its
+proof, `tableExecutionExistsUnconditional_holds`; #58 record 7327471280, H3c.2, l. 19: "construct
+finite family of representatives, using the four-case class count; the incomplete cases need no
+nonempty SiteChain"): for closed tables `F` and `G` at the relocations of a composite, whether both
+are nonempty, only `F` is empty, only `G` is, or both are, the cut union has an execution
+(`IsExecution`). It is `tableExecutionExists` with no `HMGU`, which that statement takes and this
+one does not. -/
+def tableExecutionExistsUnconditional : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G →
+    ∃ E, IsExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+      (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) E
+
+/-- **The statement: a cut of closed tables has a selected execution, with no hypothesis on
+unifiers** (the review of #528, review 6164388961, items 3 and 7; stated before its proof,
+`tableSelectedExecutionExistsUnconditional_holds`): for closed tables `F` and `G`, either possibly
+empty, at the relocations of a composite, the cut union has a selected execution
+(`IsSelectedExecution`). It is `selectedExecutionExists` with no `HMGU`. -/
+def tableSelectedExecutionExistsUnconditional : Prop :=
+  ∀ (b : Nat) (ρ₀ ρ₁ : SiteRelocation) (F G : List (Term signature × Term signature)),
+    CompositeRelocations ρ₀ ρ₁ → ClosedRows F → ClosedRows G →
+    ∃ E, IsSelectedExecution DualD (cutSites (.negAtom b) (2, []) (3, []))
+      (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) E
+
+/-- **A cut of closed tables has an execution, in all four presence cases, with no hypothesis on
+unifiers** (the review of #528, items 3 and 7; generated; ledger G1.comp, given S0.* and S1.wire;
+the statement `tableExecutionExistsUnconditional`): by the four-case class count, which takes no
+`HMGU`, a family of distinct representatives that cover every correct saturated diagram: the
+complete paths, one for each compatible pair `(k, j)`, coded by `j + |G| · k`
+(`cutTableClassesComplete_holds`); the wire–`g` paths (`cutTableClassesFirstEmpty_holds`); the
+`f`–wire paths (`cutTableClassesSecondEmpty_holds`); or the bare wire
+(`cutTableClassesBothEmpty_holds`). Each has a principal solution, given explicitly
+(`tableCutPrincipal_holds`), so their frozen outputs are an execution
+(`tableExecution_of_principalFamily`). With choice, through the witnesses and the output stars:
+that constructor chooses, for each diagram, one of the principal solutions proved to exist. No
+`HMGU` is assumed, and no unifier is searched for. -/
+theorem tableExecutionExistsUnconditional_holds : tableExecutionExistsUnconditional := by
+  intro b ρ₀ ρ₁ F G hρ hF hG
+  have hu : ∀ δ : LinkDiagram (compositeUnion b ρ₀ ρ₁ (rowTable F) (rowTable G)) DualD,
+      δ.CorrectSaturated → Nonempty (ScopedEquation.PrincipalFamilySolution δ.equation) :=
+    fun δ hδ => by
+      obtain ⟨-, u, -⟩ := tableCutPrincipal_holds b ρ₀ ρ₁ F G hρ hF hG δ hδ.1
+      exact ⟨u⟩
+  by_cases hFe : F = []
+  · by_cases hGe : G = []
+    · -- both empty: the bare wire, one class
+      obtain ⟨δ₀, ⟨hcs, -⟩, hcov⟩ := cutTableClassesBothEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+      exact tableExecution_of_principalFamily (ι := Unit) (fun _ => 0) (fun _ _ _ => rfl)
+        (fun _ => δ₀) (fun _ => hcs) (fun _ _ _ => rfl) (fun δ hδ => ⟨(), hcov δ hδ⟩)
+        fun _ => hu _ hcs
+    · -- only `F` empty: the wire–`g` paths, one for each row of `G`
+      obtain ⟨D, hD, hsep, hcov⟩ := cutTableClassesFirstEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+      exact tableExecution_of_principalFamily Fin.val (fun _ _ => Fin.ext) D (fun j => (hD j).1)
+        hsep hcov fun j => hu _ (hD j).1
+  · by_cases hGe : G = []
+    · -- only `G` empty: the `f`–wire paths, one for each row of `F`
+      obtain ⟨D, hD, hsep, hcov⟩ := cutTableClassesSecondEmpty_holds b ρ₀ ρ₁ F G hρ hF hG hGe hFe
+      exact tableExecution_of_principalFamily Fin.val (fun _ _ => Fin.ext) D (fun k => (hD k).1)
+        hsep hcov fun k => hu _ (hD k).1
+    · -- both nonempty: the complete paths, one for each compatible pair
+      obtain ⟨D, hD, hsep, hcov⟩ := cutTableClassesComplete_holds b ρ₀ ρ₁ F G hρ hF hG hFe hGe
+      refine tableExecution_of_principalFamily (fun q => q.1.2 + G.length * q.1.1)
+        (fun q q' h => ?_) D (fun q => (hD q).1) hsep hcov fun q => hu _ (hD q).1
+      -- the code of a compatible pair names it: the second row's index is below `|G|`
+      have hlt : ∀ q : {kj : Nat × Nat // TableCompatible F G kj.1 kj.2}, q.1.2 < G.length :=
+        fun q => by
+          obtain ⟨-, r', -, hj, -⟩ := q.2
+          exact (List.getElem?_eq_some_iff.mp hj).1
+      have hN : 0 < G.length := Nat.lt_of_le_of_lt (Nat.zero_le _) (hlt q)
+      have hk : q.1.1 = q'.1.1 := by
+        have e := congrArg (· / G.length) h
+        simp only [Nat.add_mul_div_left _ _ hN, Nat.div_eq_of_lt (hlt q),
+          Nat.div_eq_of_lt (hlt q'), Nat.zero_add] at e
+        exact e
+      have hj : q.1.2 = q'.1.2 := by
+        have e := congrArg (· % G.length) h
+        simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hlt q),
+          Nat.mod_eq_of_lt (hlt q')] at e
+        exact e
+      exact Subtype.ext (Prod.ext hk hj)
+
+/-- **A cut of closed tables has a selected execution, with no hypothesis on unifiers** (the review
+of #528, items 3 and 7; generated; ledger G1.comp, given S0.* and S1.wire; the statement
+`tableSelectedExecutionExistsUnconditional`): with an empty table, the empty constellation
+(`cutTable_selected_incomplete`); with both nonempty, every class discharges the cut, so an
+execution (`tableExecutionExistsUnconditional_holds`) is a selected one
+(`selectedConservativeNonempty_holds`). With choice, through the witnesses and the output stars,
+as for the ordinary execution. No `HMGU` is assumed. -/
+theorem tableSelectedExecutionExistsUnconditional_holds :
+    tableSelectedExecutionExistsUnconditional := by
+  intro b ρ₀ ρ₁ F G hρ hF hG
+  by_cases h : F = [] ∨ G = []
+  · exact ⟨_, (cutTable_selected_incomplete hρ hF hG h).1⟩
+  · obtain ⟨E, hE⟩ := tableExecutionExistsUnconditional_holds b ρ₀ ρ₁ F G hρ hF hG
+    exact ⟨E, ((selectedConservativeNonempty_holds b _ _ hF.plainArrowShape hG.plainArrowShape
+      ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr fun e => h (.inl e))⟩
+      ⟨0, occurs_rowTable.mpr (List.length_pos_iff.mpr fun e => h (.inr e))⟩).1 ρ₀ ρ₁ E hρ).mpr
+        hE⟩
+
+/-- **`tableExecutionExists` and `selectedExecutionExists` are corollaries** (the review of #528,
+item 3; generated; ledger G1.comp, given S0.* and S1.wire): each is its unconditional form with a
+hypothesis `HMGU` that the proof does not use. Their statements, and their proofs above, are
+unchanged; this is their second proof, from `tableExecutionExistsUnconditional_holds` and
+`tableSelectedExecutionExistsUnconditional_holds`. -/
+theorem tableExecutionExists_of_unconditional : tableExecutionExists ∧ selectedExecutionExists :=
+  ⟨fun b ρ₀ ρ₁ F G hρ hF hG _ => tableExecutionExistsUnconditional_holds b ρ₀ ρ₁ F G hρ hF hG,
+    fun b ρ₀ ρ₁ F G hρ hF hG _ =>
+      tableSelectedExecutionExistsUnconditional_holds b ρ₀ ρ₁ F G hρ hF hG⟩
 
 end TranscendentalSyntax.MLL.CaseTyped
