@@ -7,10 +7,123 @@ import Experiments.CaseTyped.BoundaryTestCensusProofs
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the statements of
-`CaseTyped.ContextualSufficiency`, after the review of #557 (review 6177802951), item 5. No
-statement of `CaseTyped.ContextualSufficiency`, or of any other module, is changed here, and every
-declaration is in the namespace `ContextualSufficiency`. Work in progress: its status is in the
-docstrings of the statements.
+`CaseTyped.ContextualSufficiency`, after the review of #557 (review 6177802951), item 5: positive
+B1.5 for the case-defined arrows presented by lists of two-ray stars, over B18's sequent tests with
+a closed input point and the co-point `∅` or `ε`. No statement of `CaseTyped.ContextualSufficiency`,
+or of any other module, is changed here, and every declaration is in the namespace
+`ContextualSufficiency`. **Six statements are proved, as stated, and none was found false: the
+fragment's characterisation, the tests' admissibility, the pole's constancy, the general census of
+the classes and of the entries against `∅` and `ε`, and the kernel of class multiplicity. The
+other seven of the module's statements are left targets, the proofs having passed the brief's size
+limit (its item 5); their hand arguments are in their docstrings.**
+
+**What it proves.**
+- *The fragment* (`caseConditions_of_inFragment`, `inFragment_of_caseConditions`,
+  `fragmentCharacterised_holds`): a list of two-ray stars is a case-defined arrow `A → B` exactly
+  when its cases are typed and determinate, with pairwise non-unifiable guards that cover `V_A`:
+  R_c-shapedness with determinacy (`rcShaped_of_arrowShape`), and membership as exhaustiveness
+  (`memberIffExhaustive_holds`). So exactly one star matches each closed value
+  (`existsUnique_matchesAt`).
+- *The tests and the pole* (`testClassAdmissible_holds`, `poleConstant_holds`): `[−i(c)] ⊎ (Q ⊎ ∅)`
+  is a test of `⊢ A^⊥, B` by `arrowSequentTests`, for `Q` the co-point `∅` or `ε`; every arrow of
+  the fragment passes it under `P_sh`, being a member.
+- *The rays and the links of the unions* (`rayRef_caseStars`, `rayRef_union`, `rayKind_union`,
+  `occurs_union`, `linkedRefs_union_iff`): the guard of a star with the point exactly when they
+  unify, and, with `ε`, every output with the consumer; nothing else.
+- *Classes around one star, over any raw constellation* (`exists_isolatedClass`,
+  `exists_boundLegClass`, `exists_matchedLegClass`, `exists_forkClassAt`): a star with no link
+  alone; a leg, one link from a star to a one-ray star whose ray's payload is a variable, or a
+  closed term matched by the star's; and a fork, both rays of a star each linked to a one-ray star.
+  Each is a correct saturated class, equal to every class with a vertex at its centre, by #561's
+  embedding argument (`exists_edgeAt`, `sourceDiagram_eq_of_embedding`) for any stars and
+  positions, with the correctness of the one diagram from one substitution per vertex, where
+  #561's ask every diagram correct, which fails here: the consumer `ε` meets outputs that no one
+  substitution per star solves at once. The entries come from principal solutions
+  (`rayInjectiveExecution_of_actualisation`): the leg to a variable keeps its free ray, a principal
+  solution binding the variable to the linked payload; the leg to a matched closed payload
+  instantiates its free ray by the matcher, every solution agreeing with it on the guard's
+  variables; the fork is closed, with entry `[]`.
+- *The census* (`classCensus_holds`, `entryCensus_holds`): one class per star, the matched star's
+  leg to the point or fork, each unmatched star alone or its leg to the consumer; every class has a
+  vertex at a star of the arrow, a test star's ray being linked to one; and the labels of the
+  representatives tell the classes apart. The entries are the matched output `[−o(f c)]`, or `[]`
+  with `ε`, and each unmatched star whole, or its guard ray with `ε`.
+- *Class multiplicity* (`multiplicityKernel_holds`): the classes being in bijection with the stars,
+  two arrows have equally many classes at a test exactly when they have equally many stars.
+
+**Where `HMGU` enters.** Only where an entry is read: the entries of the legs and of the census.
+
+**Source contract.** The statements are `CaseTyped.ContextualSufficiency`'s, from the review of
+#557 (review 6177802951), item 5; its source contract is theirs. The facts used: from #561
+(`CaseTyped.BoundaryTestCensusProofs`): `exists_edge_of_linkedRefs`, `exists_edgeAt`,
+`sourceDiagram_eq_of_embedding`, `linkedRefs_of_linkable` and `coPoints_empty` (ll. 528, 541, 584,
+921 and 1341); from #557 (`CaseTyped.ConstantSplitCensusProofs`): `dual_siteRay_iff_at`,
+`not_dual_sameSign`, `not_dual_of_site_ne`, `onStars_of_single` and `exists_singleClass_of_isolated`
+(ll. 174, 192, 199, 527 and 772). From the main library: `rayInjectiveSaturated_of_not_linkable`,
+`rayInjectiveSaturated_iff_not_linkable` and `portAvailable_of_ray`
+(`TranscendentalSyntax.RayInjectiveSaturation`, ll. 930, 954 and 965);
+`RayInjectiveCorrectSaturatedDiagram.ofClosed`, `rayInjectiveExecution_ofClosed`,
+`OutputEquivalent.variant`, `outputRawStar` and `rayInjectiveExecution_eq`
+(`TranscendentalSyntax.Execution`, ll. 403, 689, 165, 470 and 668); `PresentedDiagram.single` and
+`rayInjectiveExecution_of_single` (`TranscendentalSyntax.ExecutionIdempotence`, ll. 85 and 246);
+`ScopedTerm.subst_fromTerm_fromTerm` (`TranscendentalSyntax.ExecutionLinkPaths`, l. 252);
+`DiagramOver.freeRayTerm_eq_freeRayValue`, `DiagramOver.freeRayValue_eq` and
+`ScopedTerm.subst_fromTerm_of_ground` (`TranscendentalSyntax.ExecutionOneVariable`, ll. 232, 245
+and 363); `DiagramOver.principalProblemSolution_exists_of_singleMGU`
+(`TranscendentalSyntax.FinitePrincipalMGUExistence`, l. 117); `IndexBijection.eq_of_fin`
+(`TranscendentalSyntax.CyclicCovers`, l. 80). From R00: `arity_site`, `siteRay_inj`, `unifiable_X`,
+`oneRay_rayRef` and `value_of_rayRef` (`LocalisedStellar.Core`, ll. 488, 491, 514, 660 and 731) and
+`subst_eq_self_of_ground` (`LocalisedStellar.TestFrames`, l. 112). From R_c⁺:
+`memberIffExhaustive_holds` and `exists_occurs_of_rcShaped` (`CaseTyped.InternalCompleteness`,
+ll. 1847 and 1664); `isAlternative_input`, `inputSite_arrow_iff`, `arrowLocation_sites`,
+`arrowLocation_sortAt_input`, `arrowLocation_sortAt_output` and `rcShaped_of_arrowShape`
+(`CaseTyped.ArrowPlacement`, ll. 416, 191, 203, 209, 215 and 825); `inT_of_rayTyped`
+(`CaseTyped.Constellations`, l. 222); `instanceSet_of_unifiable` and `isValue_genValue`
+(`CaseTyped.CoPoints`, ll. 134 and 186);
+`arrowSequentTests_holds`, `caseType_of_basisPoints` and `discardStar_coPoints` (`CaseTyped.Roles`,
+ll. 707, 592 and 610); `InTWith.exists_of_hasVar` and `ground_of_isValue` (`CaseTyped.Grounding`,
+ll. 510 and 561); `InTWith.plainTerm` and `sortInhabited_gen` (`CaseTyped.Sorts`, ll. 410 and 961).
+
+**What is not claimed.** Anything beyond the statements proved: the fragment of list presentations,
+the test class with `∅` and `ε`, and selections of both boundary sites' colours. Not proved here,
+and so not claimed beyond their hand arguments: the observations' census (`⊥1`, `⊥fin`, `⊥R`), their
+kernels, the kernels of entry support, and the refinements among the stated maps. No universal
+property at the finer observation; no closure of B1.5 or of C3; nothing about HoTT, dependent or
+identity types; nothing at N.
+
+**Choices made here.**
+- *The classes are found by saturation and embeddings*, #561's method, not by the components of the
+  links: with `ε` the consumer's ray has one partner per star.
+- *Correctness is asked of the one diagram*, from one substitution per vertex
+  (`correct_of_vertexSubst`), since no one substitution per star solves every link with `ε`.
+- *The entries come from principal solutions given or found*: the leg to a variable's is written
+  down, the matched leg's is the one `hMGU` gives, read through its agreement with the matcher.
+- *The classes are told apart by their labels*, an isomorphism of representatives keeping them.
+
+**Choice.** The class carrier depends on `Classical.choice`, through the library's correctness
+(`SourceDiagram.correct2022`), and so do the entries and the representatives on the raw
+constellation (`RayInjectiveCorrectSaturatedDiagram.onRaw`). As the axiom probe reports, it is in
+twelve of the module's 29 public declarations: `caseConditions_of_inFragment`,
+`inFragment_of_caseConditions` and `fragmentCharacterised_holds`, through
+`exists_occurs_of_rcShaped` and `memberIffExhaustive_holds`; `existsUnique_matchesAt`, by
+contradiction; and `rayInjectiveExecution_of_actualisation`, the four classes around one star,
+`classCensus_holds`, `entryCensus_holds` and `multiplicityKernel_holds`, through the carrier; and in
+three auxiliary declarations of the classes around one star. The rays, the stars, the links, the
+arrow shape, `testClassAdmissible_holds` and `poleConstant_holds` rest on `propext` and `Quot.sound`
+at most.
+
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
+`fragmentCharacterised_holds` (G0.exhaustive, given S0.*); `testClassAdmissible_holds` and
+`poleConstant_holds` (G0.roles, given S0.*); `classCensus_holds` and `multiplicityKernel_holds`
+(G1.eqc, given S0.*); `entryCensus_holds` (G1.eqc, given S0.* and L.hMGU). Support, proved: the
+rays and stars, the arrow shape and the fragment's two directions (S0.sequent); the colours, the
+match, the classes around one star and the entry from a principal solution (S0.exec); the links
+(S0.duality). The private helpers have no rows.
+
+**Imports.** `CaseTyped.ContextualSufficiency`, for the statements;
+`CaseTyped.BoundaryTestCensusProofs`, for #561's and #557's lemmas, and through it the main
+library's execution facts above, `CaseTyped.InternalCompleteness` and the regime's co-points, roles
+and arrow placement.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
