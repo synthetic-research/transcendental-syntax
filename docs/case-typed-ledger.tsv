@@ -6316,8 +6316,8 @@ CaseTyped.BoundaryTestCensus.boundaryTestCensus	Experiments.CaseTyped.BoundaryTe
 CaseTyped.BoundaryTestCensus.boundaryTestCensusAt	Experiments.CaseTyped.BoundaryTestCensus	base	support	S0.exec	-	6177802951	target
 CaseTyped.BoundaryTestCensus.boundaryTestContractFails	Experiments.CaseTyped.BoundaryTestCensus	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.BoundaryTestCensus.epsilonTestContractFails	Experiments.CaseTyped.BoundaryTestCensus	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
-CaseTyped.BoundaryTestCensus.fixtureTwoBoundary	Experiments.CaseTyped.BoundaryTestCensus	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	target
-CaseTyped.BoundaryTestCensus.fixtureUnitBoundary	Experiments.CaseTyped.BoundaryTestCensus	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	target
+CaseTyped.BoundaryTestCensus.fixtureTwoBoundary	Experiments.CaseTyped.BoundaryTestCensus	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
+CaseTyped.BoundaryTestCensus.fixtureUnitBoundary	Experiments.CaseTyped.BoundaryTestCensus	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.BoundaryTestCensus.inputEvaluationContractFails	Experiments.CaseTyped.BoundaryTestCensus	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.BoundaryTestCensus.outputCoPoint	Experiments.CaseTyped.BoundaryTestCensus	base	generated	G0.copoints	S0.*	6177802951	proved
 CaseTyped.BoundaryTestCensus.rawDomainContractFails	Experiments.CaseTyped.BoundaryTestCensus	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
@@ -6363,6 +6363,10 @@ CaseTyped.BoundaryTestCensus.splitBoundary_classes	Experiments.CaseTyped.Boundar
 CaseTyped.BoundaryTestCensus.testKinds_holds	Experiments.CaseTyped.BoundaryTestCensusProofs	base	generated	G0.roles	S0.*	6177802951	proved
 CaseTyped.BoundaryTestCensus.testUniverse_consumer	Experiments.CaseTyped.BoundaryTestCensusProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.BoundaryTestCensus.typedContractFailsAt_of	Experiments.CaseTyped.BoundaryTestCensusProofs	base	support	S0.interface	-	-	proved
+CaseTyped.BoundaryTestCensus.fixtureTwoBoundary_holds	Experiments.CaseTyped.BoundaryTestCensusCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
+CaseTyped.BoundaryTestCensus.fixtureUnitBoundary_holds	Experiments.CaseTyped.BoundaryTestCensusCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
+CaseTyped.BoundaryTestCensus.matchesBoth_all	Experiments.CaseTyped.BoundaryTestCensusCalibration	base	calibration	G1.eqc	S0.*	6177802951	proved
+CaseTyped.BoundaryTestCensus.matchesBoth_selectStable	Experiments.CaseTyped.BoundaryTestCensusCalibration	base	calibration	G1.eqc	S0.*	6177802951	proved
 CaseTyped.CaseDefinedContexts.FixedCaseDefined	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target
 CaseTyped.CaseDefinedContexts.RestrictedContextEquiv	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target
 CaseTyped.CaseDefinedContexts.copairContextResultsTyped	Experiments.CaseTyped.CaseDefinedContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	6173378116,6175160045	proved
