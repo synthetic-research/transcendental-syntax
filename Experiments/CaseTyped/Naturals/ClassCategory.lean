@@ -16,7 +16,9 @@ holds with no `HMGU`; and the relation of its composite `PMCuts.classComp` is th
 composite (`PMCuts.classCompositionNat`). Statement first: this module holds the definitions and
 every target as a `def … : Prop`, **with no proof but those a definition needs**, and nothing here
 is a hypothesis of a definition of an existing module. Every name is in the namespace
-`Naturals.ClassCategory`.
+`Naturals.ClassCategory`. The statements were committed before any proof; item 1's three targets,
+`ClassCategory.laws`, `ClassCategory.congruence` and `ClassCategory.comparison`, are now proved,
+each in full, in `CaseTyped.Naturals.ClassCategoryProofs`, each as `ClassCategory.X_holds`.
 
 **What it defines.**
 - `ClassCategory.comp hcl`: #558's class-level composite at N, at a proof `hcl` of the interface
@@ -27,7 +29,11 @@ is a hypothesis of a definition of an existing module. Every name is in the name
   identities, as `LocalisedStellar.CategoryData`, given the equations: the sorts of N's signature as
   objects and the owner's hom-types `ArrowQuotientHom` as arrows, as in `arrowQuotientCategoryOf`.
   Its composition is #558's class-level composite, not the owner's `ArrowQuotientHom.comp`, which
-  reads `arrowQuotientExecutionsAt`.
+  reads `arrowQuotientExecutionsAt`. *An experimental bundle*, the one this module adds: exactly
+  the objects, hom-types and identities of `natCaseArrowCategory`, with the class-level composite
+  as composition, to be consolidated at the owner once the laws are proved; not a second permanent
+  category API (the review of #558, its item 4: "Do not create a second permanent competing
+  category API; consolidate at the owner once laws are proved").
 
 **What it states**, each a target, in the brief's order.
 1. *Composition on the classes at N, with no `HMGU`.*
@@ -89,8 +95,8 @@ only.
   arrowQuotientExecutionsAt, and pairing reads PairingClassesAt"), item 1 ("pair_ofRep,
   pair_fst_snd, pair_eta and isProd … establish witness independence and beta/eta using actual
   CompositeExecution and PairingExecution") and its verdict ("not an indiscriminate proliferation
-  of categorical wrappers"); the review of #542 (6171532939), item 8 (iv): "If needed design a weaker
-  class-level existence interface and prove compatibility when both hold; don't weaken the
+  of categorical wrappers"); the review of #542 (6171532939), item 8 (iv): "If needed design a
+  weaker class-level existence interface and prove compatibility when both hold; don't weaken the
   all-witness operational laws silently"; the review of #538 (6169801694), item 7: "choosing
   equivalent linear representatives may suffice for total composition on quotient classes, but not
   for existence of cuts of every original representative. Establish those claims separately"; the
@@ -147,7 +153,8 @@ target mention it, or an execution (`CompositeExecution`, `PairingExecution`,
 
 **Ledger** (plan §4). Scope: naturals. Support, lean target, as a statement module's definitions
 are: `ClassCategory.comp`, `ClassCategory.ClassLaws` and `ClassCategory.categoryOf` (G3.PM, given
-S0.*, S1.wire and S3.N). Targets (kind generated, lean target until their proofs):
+S0.*, S1.wire and S3.N). Targets (kind generated, lean target until their proofs; lean proved:
+item 1's three, proved in `CaseTyped.Naturals.ClassCategoryProofs`):
 `ClassCategory.laws` and `ClassCategory.congruence` (G3.PM, given S0.*, S1.wire and S3.N: a cut
 enters); `ClassCategory.comparison` (G3.PM, given S0.*, S1.wire, L.hMGU and S3.N);
 `ClassCategory.linearPairings` (G3.PM, given S0.*, S1.syntax and S1.wire: a pairing enters, over
@@ -193,14 +200,17 @@ def ClassLaws (hcl : PMCuts.ClassExecutionsAt natSignature) : Prop :=
       ClassCategory.comp hcl (ClassCategory.comp hcl p q) r =
         ClassCategory.comp hcl p (ClassCategory.comp hcl q r)
 
-/-- **The category on the classes at N, given its equations** (support; ledger G3.PM, given S0.*,
-S1.wire and S3.N; the review of #555, 6176968952, item 6 (b)): the sorts of N's signature as
-objects, the owner's hom-types `ArrowQuotientHom` as arrows, the owner's identity classes, and the
-class-level composite `ClassCategory.comp hcl` as composition, read as
+/-- **The category on the classes at N, given its equations: an experimental bundle** (support;
+ledger G3.PM, given S0.*, S1.wire and S3.N; the review of #555, 6176968952, item 6 (b); the review
+of #558, item 4: "Bundle the same objects/Hom/id, with `classComp` as composition"): the sorts of
+N's signature as objects, the owner's hom-types `ArrowQuotientHom` as arrows, the owner's identity
+classes, and the class-level composite `ClassCategory.comp hcl` as composition, read as
 `LocalisedStellar.CategoryData`, whose `comp g f` is `g ∘ f`, so `ClassCategory.comp hcl f g`. Its
 hypotheses are a proof of the class-level interface and the unit and associativity equations. No
 `HMGU`: the owner's `arrowQuotientCategoryOf` is the same record with the owner's composition,
-which reads `arrowQuotientExecutionsAt`. -/
+which reads `arrowQuotientExecutionsAt`, the owner's representative-existence contract, which stays
+apart and untouched. To be consolidated at the owner once the laws are proved; not a second
+permanent category API. -/
 noncomputable def categoryOf (hcl : PMCuts.ClassExecutionsAt natSignature) (hl : ClassLaws hcl) :
     LocalisedStellar.CategoryData where
   Obj := CaseSort natSignature.Base
@@ -214,8 +224,10 @@ noncomputable def categoryOf (hcl : PMCuts.ClassExecutionsAt natSignature) (hl :
 /-! ## Item 1: composition on the classes at N, with no `HMGU` -/
 
 /-- **The statement: the unit and associativity equations of the class-level composite at N, with
-no `HMGU`** (target; ledger G3.PM, given S0.*, S1.wire and S3.N; the review of #555, 6176968952,
-item 6 (b)): for every proof `hcl` of the class-level interface at N, `ClassCategory.ClassLaws hcl`
+no `HMGU`** (target, proved in `CaseTyped.Naturals.ClassCategoryProofs`:
+`ClassCategory.laws_holds`; ledger G3.PM, given S0.*, S1.wire and S3.N; the review of #555,
+6176968952, item 6 (b)): for every proof `hcl` of the class-level interface at N,
+`ClassCategory.ClassLaws hcl`
 holds: the owner's identity class is a unit on both sides of `ClassCategory.comp hcl`, and it is
 associative. Equalities of `≃_c`-classes. No `HMGU`, and no existence for every representative: the
 interface is existence on classes. So `ClassCategory.categoryOf hcl` is a category at every such
@@ -223,9 +235,10 @@ proof. -/
 def laws : Prop :=
   ∀ hcl : PMCuts.ClassExecutionsAt natSignature, ClassLaws hcl
 
-/-- **The statement: every actual cut computes the class-level composite at N** (target; ledger
-G3.PM, given S0.*, S1.wire and S3.N; the review of #555, 6176968952, item 6 (b): "not a silent
-weakening of the old contract"): for every proof `hcl` of the class-level interface at N, every two
+/-- **The statement: every actual cut computes the class-level composite at N** (target, proved in
+`CaseTyped.Naturals.ClassCategoryProofs`: `ClassCategory.congruence_holds`; ledger G3.PM, given
+S0.*, S1.wire and S3.N; the review of #555, 6176968952, item 6 (b): "not a silent weakening of the
+old contract"): for every proof `hcl` of the class-level interface at N, every two
 representatives `f : A → B` and `g : B → C`, and every execution `E` of their wired cut, a
 representative by Lemma A at N, `ClassCategory.comp hcl [f] [g]` is `E`'s class, whichever
 representatives and execution the composite chose. #558's `PMCuts.classComposition`, its second
@@ -240,9 +253,10 @@ def congruence : Prop :=
       ArrowQuotientHom.ofRep ⟨E, (arrowQuotientLemmaA_at natOracle SortCode.nat isValue_natValue
         A B C f g E hE).1⟩
 
-/-- **The statement: under `HMGU`, the category on the classes is the category at N** (target;
-ledger G3.PM, given S0.*, S1.wire, L.hMGU and S3.N; the review of #542, 6171532939, item 8 (iv):
-"prove compatibility when both hold"): for every proof of the class-level interface and of its
+/-- **The statement: under `HMGU`, the category on the classes is the category at N** (target,
+proved in `CaseTyped.Naturals.ClassCategoryProofs`: `ClassCategory.comparison_holds`; ledger G3.PM,
+given S0.*, S1.wire, L.hMGU and S3.N; the review of #542, 6171532939, item 8 (iv): "prove
+compatibility when both hold"): for every proof of the class-level interface and of its
 equations, and every proof of `HMGU`, `ClassCategory.categoryOf hcl hl` is
 `natCaseArrowCategory hMGU`, as `LocalisedStellar.CategoryData`. Component by component: the
 objects (the sorts of N's signature), the arrows (the owner's hom-types) and the identities (the
