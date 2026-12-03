@@ -9,8 +9,10 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 reconstruction in the main library. This module is a statement-first specification, as
 `CaseTyped.ContextualCongruence` is: one definition, and every target and fixture as a
 `def … : Prop`, stated before any proof. It follows the review of #529 (the terminal object and
-binary coproducts of the case-defined arrows, up to `≃_c`), in its items 7, 1 and 9. Each docstring
-says where its statement is to be proved, and whether it is.
+binary coproducts of the case-defined arrows, up to `≃_c`), in its items 7, 1 and 9. The proofs
+are in `CaseTyped.CoproductContextProofs` ((a), (b), (c) and the unit at members), the fixture's in
+`CaseTyped.CoproductContextCalibration`, and the absence of an initial object in
+`CaseTyped.NoInitialObject`; each docstring names its statement's proof.
 
 **The question.** Two relations on per-star arrows are in the library, and they differ.
 - `≃_c` (`EquivC`): the same verdict of the pole against every interface test. #529's coproduct
@@ -25,8 +27,9 @@ must stay distinct even for these familiar constructions … Investigate whether
 preserves the stronger contextual relation separately, without assuming eta there or claiming a
 universal property among all members."
 
-**What it states.** Existence is stated apart from every statement about composites. All of it is
-by hand so far: no statement here is proved in this module.
+**What it states.** Existence is stated apart from every statement about composites. Every
+statement is proved, in the three modules named above. None was found false, and the code of this
+module has not changed since the commit that stated it.
 - (a) `copairSameHitting`: for per-star arrows, a copairing of `f` and `g` and a copairing of `f'`
   and `g'` have the same capped hitting function iff `f` and `f'` have, and `g` and `g'` have. No
   `HMGU`, and no split condition.
@@ -62,12 +65,13 @@ by hand so far: no statement here is proved in this module.
   has, at every typing, one case-defined arrow into every generated type up to `≃_c`, and in the
   bundled category of #498 every object has two distinct arrows into `2`.
 
-**What the four say together** [hand, until the proofs land]. Under `ContextEquiv`, the copairing
-is well defined on per-star arrows (b) and β holds (c), and η and the uniqueness of the mediating
-arrow fail at the smallest example (d): the generic star and the copairing of its two restrictions
-are `≃_c`, by #529's η, and their composites with each injection are context-equivalent, yet the
-generic point of `2` in front separates them. No universal property up to `ContextEquiv` is
-claimed either way beyond this.
+**What the four say together** [Lean; (b)'s clause from context equivalence, its converse, and
+(d)'s two failures under `HMGU`]. Under `ContextEquiv`, the copairing is well defined on per-star
+arrows (b) and β holds (c), and η and the uniqueness of the mediating arrow fail at the smallest
+example (d): the generic star and the copairing of its two restrictions are `≃_c`, by #529's η,
+and their composites with each injection are context-equivalent, yet the generic point of `2` in
+front separates them. No universal property up to `ContextEquiv` is claimed either way beyond
+this.
 
 **Source contract.**
 - The review of #529 (pull request review 6164738061).
@@ -88,7 +92,8 @@ claimed either way beyond this.
     distinct constant maps to 2 from any inhabited source); coordinate with #528's external
     empty-carrier initial object."
 - The brief of this step (porter R7D, wave 6 of #58's C3 programme), which fixes the four
-  statements (a)–(d) as hand arguments, to be reported with a counterexample if one is false.
+  statements (a)–(d) as hand arguments, to be reported with a counterexample if one is false. None
+  is.
 - #526, in the library: `CaseTyped.ContextualCongruence` (`ContextEquiv`, `SameHitting`,
   `SameGuards`, `SameRel`, `WindowHit`, `WindowHitTwice`, `StarRelates`, `GuardSeparatedAt`,
   `oneStarArrow`), with the track's note, #58 record 7355264998, l. 31: "The capped hitting function
@@ -107,7 +112,8 @@ claimed either way beyond this.
   generated types.
 
 **What is not claimed.**
-- Any proof here: every statement and fixture is a `Prop`.
+- Any proof here: every statement and fixture is a `Prop`, proved in the module that its docstring
+  names.
 - A universal property, a coproduct or a terminal object up to `ContextEquiv`, or a category up to
   it: (b) and (c) are two laws of the construction, and (d) is one instance where two others fail.
   That `ContextEquiv` is a congruence for composition is #526's, under `HMGU`.
@@ -159,8 +165,8 @@ its two companions, the four fixture statements, `copairEtaNotContextual` and
 on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support: `constArrow` (S0.sequent).
-Generated here, each stated here, none a target row, since in the base scope target rows stand
-only in `CaseTyped.Targets`; lean `target` until proved:
+Generated here, each stated here and proved in the module that its docstring names, none a target
+row, since in the base scope target rows stand only in `CaseTyped.Targets`:
 - `copairSameHitting` (G1.comp, given S0.* and S1.syntax);
 - `copairContextEquiv` and `copairContextEquivReflects` (G1.comp, given S0.*, S1.syntax, S1.wire
   and L.hMGU);
@@ -328,13 +334,13 @@ def copairBetaExists : Prop :=
 /-! ## (d): the fixture of the review, at `2 → 1` -/
 
 /-- **Fixture: the generic star `x ↦ ⋆` against a copairing of its two restrictions**
-(calibration, stated here, not yet proved; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the
-review of #529, item 7: "Proposed example at B=C=1, h:2→1 the single generic terminal star x↦⋆. The
-copairing of its two restrictions has two tagged singleton branches l↦⋆, r↦⋆. They are EquivC by
-the present eta theorem, but the generic input rectangle × unit output hits one versus two
-stars"): at a typing with atoms `a` of sort `2` and `b` of sort `1`, let `h = toUnitArrow`, the
-arrow `2 → 1`, `E₁` and `E₂` be any selected composites of `ι₁` and of `ι₂` then `h`, and `F` be
-any copairing of `E₁` and `E₂`. Then
+(calibration, proved in `CaseTyped.CoproductContextCalibration`: `fixtureGenericRestrictions_holds`;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire; the review of #529, item 7: "Proposed example at
+B=C=1, h:2→1 the single generic terminal star x↦⋆. The copairing of its two restrictions has two
+tagged singleton branches l↦⋆, r↦⋆. They are EquivC by the present eta theorem, but the generic
+input rectangle × unit output hits one versus two stars"): at a typing with atoms `a` of sort `2`
+and `b` of sort `1`, let `h = toUnitArrow`, the arrow `2 → 1`, `E₁` and `E₂` be any selected
+composites of `ι₁` and of `ι₂` then `h`, and `F` be any copairing of `E₁` and `E₂`. Then
 - `h` and `F` are case-defined arrows `2 → 1`;
 - `h` has one star, at `0`, which relates every value of `2` to `⋆`;
 - `F` has exactly two stars, one relating `inl ⋆` to `⋆` and nothing else, the other `inr ⋆` to
@@ -368,12 +374,12 @@ def fixtureGenericRestrictions : Prop :=
         ¬ SameHitting κ a b toUnitArrow F ∧ ¬ SameGuards κ a b toUnitArrow F
 
 /-- **Fixture: the context that separates the generic star from the copairing of its
-restrictions** (calibration, stated here, not yet proved; ledger G1.comp, given S0.*, S1.syntax,
-S1.wire and L.hMGU; the review of #529, item 7: "#526's capped hitting characterization
-predicts/establishes separation once the concrete residual occurrence characterization is
-supplied"): in the setting of `fixtureGenericRestrictions`, with an atom `u` of sort `1`, let
-`p = [+i(⋆), −o(x)]`, the generic point of `2` as a one-star arrow `1 → 2`
-(`oneStarArrow unitTerm X`). Then
+restrictions** (calibration, proved in `CaseTyped.CoproductContextCalibration`:
+`fixtureGenericRestrictions_separated_holds`; ledger G1.comp, given S0.*, S1.syntax, S1.wire and
+L.hMGU; the review of #529, item 7: "#526's capped hitting characterization predicts/establishes
+separation once the concrete residual occurrence characterization is supplied"): in the setting of
+`fixtureGenericRestrictions`, with an atom `u` of sort `1`, let `p = [+i(⋆), −o(x)]`, the generic
+point of `2` as a one-star arrow `1 → 2` (`oneStarArrow unitTerm X`). Then
 - `p` is a per-star arrow `1 → 2`;
 - every selected composite of `p` then `h` is a member of `⊢ 1^⊥, 1`, with exactly one star,
   which relates `⋆` to `⋆`;
@@ -408,13 +414,14 @@ def fixtureGenericRestrictions_separated : Prop :=
         (HMGU → ¬ ContextEquiv κ a b toUnitArrow F)
 
 /-- **Fixture: the generic star and the copairing of its restrictions have the same restrictions,
-up to the capped hitting function** (calibration, stated here, not yet proved; ledger G1.comp,
-given S0.*, S1.syntax and S1.wire): in the setting of `fixtureGenericRestrictions`, with an atom
-`u` of sort `1`, every selected composite of `ι₁` then `F` has the same capped hitting function as
-every selected composite of `ι₁` then `h`, and is context-equivalent to it, at `1 → 1`; and the
-same with `ι₂`. It is (c) at `F`, whose operands are composites of the injections with `h`, two
-selected composites of one pair having the same capped hitting function. No `HMGU`; existence is
-`fixtureGenericRestrictions_exist`. So `h` and `F` are two mediating arrows of one pair. -/
+up to the capped hitting function** (calibration, proved in `CaseTyped.CoproductContextCalibration`:
+`fixtureGenericRestrictions_mediators_holds`; ledger G1.comp, given S0.*, S1.syntax and S1.wire): in
+the setting of `fixtureGenericRestrictions`, with an atom `u` of sort `1`, every selected composite
+of `ι₁` then `F` has the same capped hitting function as every selected composite of `ι₁` then `h`,
+and is context-equivalent to it, at `1 → 1`; and the same with `ι₂`. It is (c) at `F`, whose
+operands are composites of the injections with `h`, two selected composites of one pair having the
+same capped hitting function. No `HMGU`; existence is `fixtureGenericRestrictions_exist`. So `h` and
+`F` are two mediating arrows of one pair. -/
 def fixtureGenericRestrictions_mediators : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (u a b : Nat), κ u = some .one →
     κ a = some Fixtures.two → κ b = some .one →
@@ -428,13 +435,14 @@ def fixtureGenericRestrictions_mediators : Prop :=
           SelectedCompositeExecution a (injArrow true) F G →
             SameHitting κ u b G D ∧ ContextEquiv κ u b G D
 
-/-- **Fixture: the composites exist, with principal unifiers** (calibration, stated here, not yet
-proved; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU): under `HMGU`, each injection
-has a selected composite with the arrow `2 → 1`; any two constellations have a copairing, with no
-hypothesis (`exists_copairOf`); and for every copairing `F` of two such composites, each injection
-has a selected composite with `F`, and the generic point `[+i(⋆), −o(x)]` has one with the arrow
-`2 → 1` and one with `F`. So no clause of the three fixtures above holds by vacuity. The cut's atom
-`a` is immaterial. -/
+/-- **Fixture: the composites exist, with principal unifiers** (calibration, proved in
+`CaseTyped.CoproductContextCalibration`: `fixtureGenericRestrictions_exist_holds`; ledger G1.comp,
+given S0.*, S1.syntax, S1.wire and L.hMGU): under `HMGU`, each injection has a selected composite
+with the arrow `2 → 1`; any two constellations have a copairing, with no hypothesis
+(`exists_copairOf`); and for every copairing `F` of two such composites, each injection has a
+selected composite with `F`, and the generic point `[+i(⋆), −o(x)]` has one with the arrow `2 → 1`
+and one with `F`. So no clause of the three fixtures above holds by vacuity. The cut's atom `a` is
+immaterial. -/
 def fixtureGenericRestrictions_exist : Prop :=
   HMGU → ∀ a : Nat,
     (∃ E₁, SelectedCompositeExecution a (injArrow false) toUnitArrow E₁) ∧
@@ -448,16 +456,17 @@ def fixtureGenericRestrictions_exist : Prop :=
         (∃ E, SelectedCompositeExecution a (oneStarArrow unitTerm X) toUnitArrow E) ∧
         ∃ E', SelectedCompositeExecution a (oneStarArrow unitTerm X) F E'
 
-/-- **η fails for context equivalence, at the arrow `2 → 1`** (calibration, stated here, not yet
-proved; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU; the review of #529, item 7:
-"EquivC and ContextEquiv must stay distinct even for these familiar constructions … Likewise
-terminal uniqueness in CaseHom does not mean uniqueness under the unrestricted per-star contextual
-congruence"): with principal unifiers (`HMGU`), at a typing with atoms of the sorts `1`, `2` and
-`1`, there are selected composites `E₁` and `E₂` of the two injections with the arrow `2 → 1` and
-a copairing `F` of them such that `F` is a case-defined arrow `2 → 1`, `F ≃_c toUnitArrow`, and
-`F` and `toUnitArrow` are not context-equivalent. So #529's η (`copairOf_eta`) and terminal
-uniqueness (`equivC_toUnitArrow`), which give `≃_c`, do not give `ContextEquiv`. By the fixture it
-is so for every such `E₁`, `E₂` and `F`; this statement gathers one, with its existence. -/
+/-- **η fails for context equivalence, at the arrow `2 → 1`** (calibration, proved in
+`CaseTyped.CoproductContextCalibration`: `copairEtaNotContextual_holds`; ledger G1.comp, given S0.*,
+S1.syntax, S1.wire and L.hMGU; the review of #529, item 7: "EquivC and ContextEquiv must stay
+distinct even for these familiar constructions … Likewise terminal uniqueness in CaseHom does not
+mean uniqueness under the unrestricted per-star contextual congruence"): with principal unifiers
+(`HMGU`), at a typing with atoms of the sorts `1`, `2` and `1`, there are selected composites `E₁`
+and `E₂` of the two injections with the arrow `2 → 1` and a copairing `F` of them such that `F` is a
+case-defined arrow `2 → 1`, `F ≃_c toUnitArrow`, and `F` and `toUnitArrow` are not
+context-equivalent. So #529's η (`copairOf_eta`) and terminal uniqueness (`equivC_toUnitArrow`),
+which give `≃_c`, do not give `ContextEquiv`. By the fixture it is so for every such `E₁`, `E₂` and
+`F`; this statement gathers one, with its existence. -/
 def copairEtaNotContextual : Prop :=
   HMGU → ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (u a b : Nat), κ u = some .one →
     κ a = some Fixtures.two → κ b = some .one →
@@ -466,10 +475,10 @@ def copairEtaNotContextual : Prop :=
       CopairOf (rootSite 0) E₁ E₂ F ∧ CaseArrow κ a b F ∧
       EquivC (arrowLocation κ a b) F toUnitArrow ∧ ¬ ContextEquiv κ a b F toUnitArrow
 
-/-- **Under context equivalence a mediating arrow is not unique** (calibration, stated here, not
-yet proved; ledger G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU): with principal unifiers
-(`HMGU`), at a typing with atoms of the sorts `1`, `2` and `1`, there are two case-defined arrows
-`k, k' : 2 → 1` such that
+/-- **Under context equivalence a mediating arrow is not unique** (calibration, proved in
+`CaseTyped.CoproductContextCalibration`: `copairMediatorNotUnique_holds`; ledger G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU): with principal unifiers (`HMGU`), at a typing with atoms of
+the sorts `1`, `2` and `1`, there are two case-defined arrows `k, k' : 2 → 1` such that
 - every selected composite of `ι₁` then `k` is context-equivalent to every selected composite of
   `ι₁` then `k'`, at `1 → 1`, and the same with `ι₂`;
 - those four composites exist;
