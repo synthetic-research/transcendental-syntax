@@ -445,4 +445,542 @@ theorem loopCoverAutTwo_holds : loopCoverAutTwo :=
   deckShift_autTwo (presentedDiagramOver loopDiagram) loopEdge (.refl _) fin1_eq
     (fun e => fin1_eq e loopEdge) Nat.zero_ne_one
 
+
+/-! ## `Φloop` itself is rigid -/
+
+/-- Whether a ray's head is a positive colour. -/
+private def headPositive : Term sig → Bool
+  | .var _ => false
+  | .app (.plain _) _ => false
+  | .app (.colour p _ _) _ => p
+
+private theorem headPositive_rename (ρ : Nat → Nat) (t : Term sig) :
+    headPositive (Term.rename ρ t) = headPositive t := by
+  cases t with
+  | var x => rfl
+  | app head args => cases head <;> rfl
+
+/-- **A variant self-map of `[+b(X), −b(X)]` fixes both rays and `X`**: renaming keeps the
+polarity of a ray's head, and `X` is the one variable of `+b(X)`. -/
+private theorem loopStar_variantMap
+    (f : RawStar.VariantMap (⟨2, starLoop⟩ : RawStar sig) ⟨2, starLoop⟩) :
+    (∀ j, (f.rays.forward j).val = j.val) ∧ f.permutation.forward 0 = 0 := by
+  have hpol : ∀ j : Fin 2,
+      headPositive (starLoop (f.rays.forward j)) = headPositive (starLoop j) := fun j =>
+    (congrArg headPositive (f.maps j)).symm.trans (headPositive_rename _ _)
+  have hfix : ∀ j : Fin 2, f.rays.forward j = j := by
+    intro j
+    have h := hpol j
+    rcases fin2_cases j with rfl | rfl <;> rcases fin2_cases (f.rays.forward _) with h' | h' <;>
+      rw [h'] at h ⊢ <;> first | rfl | exact absurd h (by decide)
+  refine ⟨fun j => congrArg Fin.val (hfix j), ?_⟩
+  have hv := Term.HasVar.rename f.permutation.forward
+    (show (starLoop 0).HasVar 0 from ⟨⟨0, Nat.zero_lt_one⟩, rfl⟩)
+  have hm : Term.rename f.permutation.forward (starLoop 0) = starLoop (f.rays.forward 0) := f.maps 0
+  rw [hm, hfix 0] at hv
+  obtain ⟨_, hi⟩ := hv
+  exact Eq.symm hi
+
+/-- **`Φloop` has no nontrivial symmetry**: it has one occurrence, and a variant self-map of
+its star fixes both rays and `X` (`loopStar_variantMap`). -/
+theorem loopStarRigid_holds : loopStarRigid := by
+  have hocc : ∀ o : Φloop.Occurrence, o.val = 0 := by
+    rintro ⟨i, hi⟩
+    by_cases h : i = 0
+    · exact h
+    · have hn : Φloop i = none := by simp [Φloop, h]
+      rw [hn] at hi
+      cases hi
+  have key : ∀ (o o' : Φloop.Occurrence) (f : (Φloop.starAt o).VariantMap (Φloop.starAt o')),
+      (∀ j, (f.rays.forward j).val = j.val) ∧ f.permutation.forward 0 = 0 := by
+    rintro ⟨i, hi⟩ ⟨i', hi'⟩ f
+    obtain rfl : i = 0 := hocc ⟨i, hi⟩
+    obtain rfl : i' = 0 := hocc ⟨i', hi'⟩
+    exact loopStar_variantMap f
+  intro e o
+  exact ⟨Subtype.ext ((hocc _).trans (hocc o).symm), (key o _ (e.star o)).1,
+    (key o _ (e.star o)).2⟩
+
+/-! ## 4. The action downstream (E1b) -/
+
+/-! ### The covers of `Φ⁺` -/
+
+/-- A ray of `Φ⁺` is at its star `0`, at a position below `3`, and is the star's ray there. -/
+private theorem plus_value {j : Nat} (r : IndexedRay Φplus j) :
+    j = 0 ∧ ∃ h : r.index.val < 3, r.value = starPlus ⟨r.index.val, h⟩ := by
+  have hlt := r.index.isLt
+  by_cases h0 : j = 0
+  · subst h0
+    have hs : Φplus 0 = some ⟨3, starPlus⟩ := rfl
+    have hc : r.count = 3 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+    have hb : r.index.val < 3 := by omega
+    exact ⟨rfl, hb, IndexedRay.value_eq_of_position r
+      { count := 3, star := starPlus, found := hs, index := ⟨r.index.val, hb⟩ } rfl⟩
+  · have hn : Φplus j = none := by simp [Φplus, h0]
+    have hf := r.found
+    rw [hn] at hf
+    cases hf
+
+/-- **The rays of `Φ⁺`**: `+b(X)`, `−b(X)` and `+e(X)`, at the positions `0`, `1` and `2`. -/
+private theorem plus_ray_cases {j : Nat} (r : IndexedRay Φplus j) :
+    (r.index.val = 0 ∧ r.value = colB true X) ∨ (r.index.val = 1 ∧ r.value = colB false X) ∨
+      (r.index.val = 2 ∧ r.value = colE true X) := by
+  obtain ⟨-, hb, hv⟩ := plus_value r
+  rw [hv]
+  generalize r.index.val = m at hb ⊢
+  rcases (by omega : m = 0 ∨ m = 1 ∨ m = 2) with rfl | rfl | rfl
+  · exact Or.inl ⟨rfl, rfl⟩
+  · exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+  · exact Or.inr (Or.inr ⟨rfl, rfl⟩)
+
+/-- **A ray of `Φ⁺` with a colour of `{±b}` is `+b(X)` or `−b(X)`**: `+e(X)` has none. -/
+private theorem plus_selected {j : Nat} (r : IndexedRay Φplus j)
+    (h : HasSelectedColour Sb r.value) :
+    r.index.val < 2 ∧ Term.underlying r.value = Term.underlying (colB true X) := by
+  rcases plus_ray_cases r with ⟨hi, hv⟩ | ⟨hi, hv⟩ | ⟨-, hv⟩
+  · exact ⟨by omega, (congrArg Term.underlying hv).trans rfl⟩
+  · exact ⟨by omega, (congrArg Term.underlying hv).trans rfl⟩
+  · rw [hv] at h
+    rcases h with h | ⟨_, h⟩
+    · exact absurd h (by decide)
+    · exact (h : False).elim
+
+theorem plus_rayInjective : DiagramRayInjective (presentedDiagramOver plusDiagram) :=
+  fun _ e f _ _ => fin1_eq e f
+
+/-- **`Φ⁺`'s loop is saturated**: its `b` rays are at the loop, and `+e(X)` has no link for
+`{±b}`. -/
+theorem plus_saturated :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver plusDiagram),
+      plus_rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw Φplus) Sb) := by
+  apply rayInjectiveSaturated_of_not_linkable
+  rintro ⟨v, k⟩ hfree ⟨out, d, -, hk⟩
+  apply hfree
+  have hk' : cond out d.left.index.val d.right.index.val = k := hk
+  have hlt : k < 2 := by
+    rw [← hk']
+    cases out
+    · exact (plus_selected d.right d.dual.2.1).1
+    · exact (plus_selected d.left d.dual.1).1
+  rw [fin1_eq v ⟨0, Nat.zero_lt_one⟩]
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
+  · exact ⟨loopEdge, Or.inl rfl⟩
+  · exact ⟨loopEdge, Or.inr rfl⟩
+
+/-- **`Φ⁺`'s loop is correct**: its equation `b(X) = b(X)` holds already. -/
+theorem plus_correct : (presentedDiagramOver plusDiagram).correct2022 :=
+  ⟨fun v x => .var v x, fun _ => rfl⟩
+
+/-- **The covers of `Φ⁺`'s loop are objects of `Wit(Φ⁺)`, and their automorphisms are the powers
+of the shift** (`eq_pow_deckShift`). -/
+theorem plusCoverWitness_holds : plusCoverWitness := fun k =>
+  ⟨⟨(presentedDiagramOver plusDiagram).cyclicCover_rayInjective loopEdge (.refl _) k
+      plus_rayInjective,
+    (presentedDiagramOver plusDiagram).cyclicCover_saturated loopEdge (.refl _) k
+      plus_rayInjective plus_saturated,
+    (presentedDiagramOver plusDiagram).cyclicCover_correct loopEdge (.refl _) k plus_correct⟩,
+   fun a => ⟨_, (pairLevel _).isLt, eq_pow_deckShift (presentedDiagramOver plusDiagram) loopEdge
+     (.refl _) k fin1_eq (fun e => fin1_eq e loopEdge) Nat.zero_ne_one a⟩⟩
+
+private theorem rayPort_ext {g : FiniteMultigraph} {p q : RayPort g}
+    (hv : p.vertex = q.vertex) (hp : p.position = q.position) : p = q := by
+  cases p
+  cases q
+  cases hv
+  cases hp
+  rfl
+
+/-- **The free ports of `Φ⁺`'s loop are its `+e(X)`**: `+b(X)` and `−b(X)` are at the loop. -/
+private theorem plus_freePort_iff (p : RayPort (presentedDiagramOver plusDiagram).graph) :
+    FreePort (presentedDiagramOver plusDiagram) p ↔ p.position = 2 := by
+  constructor
+  · rintro ⟨⟨s, hs, hlt⟩, hinc⟩
+    have hs' := Option.some.inj hs
+    subst hs'
+    change p.position < 3 at hlt
+    rcases (by omega : p.position = 0 ∨ p.position = 1 ∨ p.position = 2) with h | h | h
+    · exact absurd ⟨loopEdge, Or.inl (rayPort_ext (fin1_eq _ _) h.symm)⟩ hinc
+    · exact absurd ⟨loopEdge, Or.inr (rayPort_ext (fin1_eq _ _) h.symm)⟩ hinc
+    · exact h
+  · intro h
+    refine ⟨⟨alphaClassOfRaw ⟨3, starPlus⟩, rfl, by show p.position < 3; omega⟩, ?_⟩
+    rintro ⟨e, he | he⟩
+    · have h0 : (0 : Nat) = 2 := (congrArg RayPort.position he).trans h
+      exact absurd h0 (by decide)
+    · have h1 : (1 : Nat) = 2 := (congrArg RayPort.position he).trans h
+      exact absurd h1 (by decide)
+
+/-- **A port of a cover is free exactly when it is a `+e(X)`.** -/
+theorem plusCover_freePort_iff (k : Nat) (p : RayPort (plusCover k).graph) :
+    FreePort (plusCover k) p ↔ p.position = 2 :=
+  ((presentedDiagramOver plusDiagram).cyclicCover_freePort_iff loopEdge (.refl _) k p).trans
+    (plus_freePort_iff _)
+
+/-- **The free rays of the cover are the `+e(X)`, one at each level, each `+e(X)`.** -/
+theorem plusCoverFreeRays_holds : plusCoverFreeRays := by
+  intro k
+  refine ⟨fun p => ⟨fun h => ⟨pairLevel p.vertex, rayPort_ext
+      (pairIndex_of_base (fun y => fin1_eq y _) p.vertex).symm
+      ((plusCover_freePort_iff k p).mp h)⟩, ?_⟩, fun i j h => ?_, fun i h => ?_⟩
+  · rintro ⟨i, rfl⟩
+    exact (plusCover_freePort_iff k _).mpr rfl
+  · have := congrArg (fun q : RayPort (plusCover k).graph => pairLevel q.vertex) h
+    change pairLevel (pairIndex i (⟨0, Nat.zero_lt_one⟩ : Fin 1)) =
+      pairLevel (pairIndex j (⟨0, Nat.zero_lt_one⟩ : Fin 1)) at this
+    rwa [pairLevel_pairIndex, pairLevel_pairIndex] at this
+  · exact (plusCover k).freeRayValue_eq ⟨_, h⟩
+      { count := 3, star := starPlus, found := rfl, index := ⟨2, by decide⟩ } rfl
+
+/-- The free ports of the cover with `k + 1` levels, numbered by their levels. -/
+def plusFreePortOrder (k : Nat) :
+    IndexBijection (Fin (k + 1)) {p : RayPort (plusCover k).graph // FreePort (plusCover k) p} where
+  forward i := ⟨plusFreePortAt k i, (plusCover_freePort_iff k _).mpr rfl⟩
+  backward p := pairLevel p.val.vertex
+  leftInv i := pairLevel_pairIndex i _
+  rightInv p := Subtype.ext (rayPort_ext (pairIndex_of_base (fun y => fin1_eq y _) _)
+    ((plusCover_freePort_iff k p.val).mp p.property).symm)
+
+/-- `+b(X)`, `−b(X)` and `+e(X)` each have the one variable `X`. -/
+private theorem oneVariable_app (h : Head sig) (hpos : 0 < h.arity) :
+    (Term.app h (fun _ => .var 0)).HasVar 0 ∧
+      ∀ x, (Term.app h (fun _ => .var 0)).HasVar x → x = 0 :=
+  ⟨⟨⟨0, hpos⟩, rfl⟩, fun _ ⟨_, hx⟩ => Eq.symm hx⟩
+
+private theorem plus_oneVariable : Φplus.OneVariable := by
+  intro i r
+  rcases plus_ray_cases r with ⟨-, hv⟩ | ⟨-, hv⟩ | ⟨-, hv⟩ <;> rw [hv] <;>
+    exact oneVariable_app _ (by decide)
+
+private theorem plus_equalLinked : Φplus.EqualLinked Sb := fun s s' hd =>
+  (plus_selected s hd.1).2.trans (plus_selected s' hd.2.1).2.symm
+
+/-- **The entry of the cover with `k + 1` levels is `[+e(X), …, +e(X)]`**: every ray of `Φ⁺` has
+the one variable `X` and its links join equal colour-erased terms, so the entry is the star of
+the free rays (`rayInjectiveExecution_oneVariable_eq`), the `+e(X)` of each level. -/
+theorem plusCoverEntry_holds : plusCoverEntry := fun hMGU k _ hd =>
+  rayInjectiveExecution_oneVariable_eq hMGU (plusCover k) hd.symm plus_oneVariable
+    plus_equalLinked _ (plusFreePortOrder k) fun i =>
+      (plusCoverFreeRays_holds k).2.2 i ((plusCover_freePort_iff k _).mpr rfl)
+
+/-- **The shift induces `entryShift`**: it moves the `+e(X)` of each level to the next level's;
+for `k ≥ 1` the next level of `0` is `1`, and with two levels the two rays are exchanged. -/
+theorem plusShiftOnEntry_holds : plusShiftOnEntry := by
+  refine ⟨fun k i => rayPort_ext ?_ rfl, fun k hk h => ?_, Fin.ext rfl, Fin.ext rfl⟩
+  · show pairIndex (nextLevel (pairLevel (pairIndex i (⟨0, Nat.zero_lt_one⟩ : Fin 1))))
+        (pairBase (pairIndex i (⟨0, Nat.zero_lt_one⟩ : Fin 1))) =
+      pairIndex (nextLevel i) (⟨0, Nat.zero_lt_one⟩ : Fin 1)
+    rw [pairLevel_pairIndex, pairBase_pairIndex]
+  · have h0 := congrArg Fin.val (congrFun h ⟨0, Nat.succ_pos k⟩)
+    change (0 + 1) % (k + 1) = 0 at h0
+    rw [Nat.mod_eq_of_lt (by omega)] at h0
+    exact absurd h0 (by decide)
+
+/-! ### The entry against the test -/
+
+private theorem fin3_cases (v : Fin 3) : v.val = 0 ∨ v.val = 1 ∨ v.val = 2 := by
+  have := v.isLt
+  omega
+
+/-- The two ports of the link from the entry's ray `e`. -/
+private theorem entryTest_leftPort (x y : Bool) (e : Fin 2) :
+    (presentedDiagramOver (entryTestDiagram x y)).diagram.presentation.leftPort e =
+      ⟨(0 : Fin 3), e.val⟩ := by
+  rcases fin2_cases e with rfl | rfl <;> rfl
+
+private theorem entryTest_rightPort (x y : Bool) (e : Fin 2) :
+    (presentedDiagramOver (entryTestDiagram x y)).diagram.presentation.rightPort e =
+      ⟨e.succ, 0⟩ := by
+  rcases fin2_cases e with rfl | rfl <;> cases x <;> cases y <;> rfl
+
+/-- The star labels: the entry `0` at the vertex `0` only. -/
+private theorem entryTest_vertex (x y : Bool) (v : Fin 3) :
+    (entryTestDiagram x y).presentation.map.vertex v =
+      if v.val = 0 then 0 else if v.val = 1 then testOcc x else testOcc y :=
+  rfl
+
+private theorem testOcc_ne_zero (x : Bool) : testOcc x ≠ 0 := by
+  cases x <;> decide
+
+private theorem testOcc_injective {x x' : Bool} (h : testOcc x = testOcc x') : x = x' := by
+  cases x <;> cases x' <;> first | rfl | exact absurd h (by decide)
+
+private theorem entryTest_vertex_eq_zero (x y : Bool) (v : Fin 3) :
+    (entryTestDiagram x y).presentation.map.vertex v = 0 ↔ v.val = 0 := by
+  rw [entryTest_vertex]
+  by_cases h0 : v.val = 0
+  · simp [h0]
+  · by_cases h1 : v.val = 1
+    · simp [h1, testOcc_ne_zero]
+    · simp [h0, h1, testOcc_ne_zero]
+
+/-- **A ray of the entry beside the test with a colour of `{±e}`** is a ray of the entry, or the
+`−e(a)` of a test star: not `f`. -/
+private theorem entryTest_selected {i : Nat} (r : IndexedRay entryTest i)
+    (h : HasSelectedColour Se r.value) : (i = 0 ∧ r.index.val < 2) ∨ (i ≠ 0 ∧ r.index.val = 0) := by
+  have hlt := r.index.isLt
+  by_cases h0 : i = 0
+  · subst h0
+    have hc : r.count = 2 :=
+      congrArg Sigma.fst (Option.some.inj (r.found.symm.trans (rfl : entryTest 0 = some _)))
+    exact Or.inl ⟨rfl, by omega⟩
+  · refine Or.inr ⟨h0, ?_⟩
+    by_cases h1 : i = 1
+    · subst h1
+      have hc : r.count = 1 :=
+        congrArg Sigma.fst (Option.some.inj (r.found.symm.trans (rfl : entryTest 1 = some _)))
+      omega
+    · by_cases h2 : i = 2
+      · subst h2
+        have hs : entryTest 2 = some ⟨2, starT2⟩ := rfl
+        have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+        have hb : r.index.val < 2 := by omega
+        have hv : r.value = starT2 ⟨r.index.val, hb⟩ := IndexedRay.value_eq_of_position r
+          { count := 2, star := starT2, found := hs, index := ⟨r.index.val, hb⟩ } rfl
+        rw [hv] at h
+        revert h
+        generalize r.index.val = m at hb ⊢
+        rcases (by omega : m = 0 ∨ m = 1) with rfl | rfl
+        · exact fun _ => rfl
+        · rintro ⟨i, -⟩
+          exact Fin.elim0 i
+      · have hn : entryTest i = none := by simp [entryTest, h0, h1, h2]
+        have hf := r.found
+        rw [hn] at hf
+        cases hf
+
+theorem entryTest_rayInjective (x y : Bool) :
+    DiagramRayInjective (presentedDiagramOver (entryTestDiagram x y)) := by
+  intro p e f he hf
+  have hl := entryTest_leftPort x y
+  have hr := entryTest_rightPort x y
+  rcases he with he | he <;> rcases hf with hf | hf
+  · exact Fin.ext (congrArg RayPort.position ((hl e).symm.trans (he.trans (hf.symm.trans (hl f)))))
+  · exact absurd (congrArg (fun q : RayPort entryTestGraph => q.vertex.val)
+      ((hl e).symm.trans (he.trans (hf.symm.trans (hr f))))) (fun h => Nat.succ_ne_zero _ h.symm)
+  · exact absurd (congrArg (fun q : RayPort entryTestGraph => q.vertex.val)
+      ((hl f).symm.trans (hf.trans (he.symm.trans (hr e))))) (fun h => Nat.succ_ne_zero _ h.symm)
+  · exact Fin.ext (Nat.succ.inj (congrArg (fun q : RayPort entryTestGraph => q.vertex.val)
+      ((hr e).symm.trans (he.trans (hf.symm.trans (hr f))))))
+
+/-- **Each class of the entry against the test is saturated**: a linkable port has a ray with
+the colour `e` (`entryTest_selected`), so it is a ray of the entry, at the vertex `0`, or the
+`−e(a)` of a test star, and each of those is at a link. -/
+theorem entryTest_saturated (x y : Bool) :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (entryTestDiagram x y)),
+      entryTest_rayInjective x y⟩ : RayInjectiveDiagram (quotientOfRaw entryTest) Se) := by
+  apply rayInjectiveSaturated_of_not_linkable
+  rintro ⟨v, j⟩ hfree ⟨out, d, hd, hk⟩
+  apply hfree
+  obtain ⟨r, hr, hsel⟩ : ∃ r : IndexedRay entryTest ((entryTestDiagram x y).presentation.map.vertex v),
+      r.index.val = j ∧ HasSelectedColour Se r.value := by
+    cases out
+    · exact ⟨d.right.castOcc hd, hk, d.dual.2.1⟩
+    · exact ⟨d.left.castOcc hd, hk, d.dual.1⟩
+  rcases entryTest_selected r hsel with ⟨hi, hlt⟩ | ⟨hi, h0⟩
+  · have hv := (entryTest_vertex_eq_zero x y v).mp hi
+    refine ⟨⟨j, show j < 2 by omega⟩,
+      Or.inl ((entryTest_leftPort x y _).trans (rayPort_ext ?_ rfl))⟩
+    exact Fin.ext hv.symm
+  · have hv : v.val ≠ 0 := fun h => hi ((entryTest_vertex_eq_zero x y v).mpr h)
+    have hv3 : v.val < 3 := v.isLt
+    refine ⟨⟨v.val - 1, show v.val - 1 < 2 by omega⟩, Or.inr ((entryTest_rightPort x y _).trans
+      (rayPort_ext (Fin.ext ?_) (hr.symm.trans h0).symm))⟩
+    show v.val - 1 + 1 = v.val
+    omega
+
+/-- **Each class of the entry against the test is correct**: `X := a` solves both links. -/
+theorem entryTest_correct (x y : Bool) :
+    (presentedDiagramOver (entryTestDiagram x y)).correct2022 := by
+  refine ⟨fun _ _ => .app (.plain 0) Fin.elim0, fun e => ?_⟩
+  rcases fin2_cases e with rfl | rfl <;> cases x <;> cases y <;>
+    exact congrArg (ScopedTerm.app (.plain 4)) (funext fun _ =>
+      congrArg (ScopedTerm.app (.plain 0)) (funext fun i => Fin.elim0 i))
+
+theorem entryTestWitness_holds : entryTestWitness := fun x y =>
+  ⟨entryTest_rayInjective x y, entryTest_saturated x y, entryTest_correct x y⟩
+
+/-- **The four classes are different**: an isomorphism keeps the entry's vertex, the only one
+labelled `0`, and the positions of its rays, so the link from the entry's ray `j` goes to the
+link from its ray `j`, and the test star at its other end keeps its label. -/
+theorem entryTestDistinct_holds : entryTestDistinct := by
+  intro x y x' y' h
+  obtain ⟨iso⟩ := Quotient.exact h
+  have lab : ∀ v : Fin 3, (entryTestDiagram x y).presentation.map.vertex v =
+      (entryTestDiagram x' y').presentation.map.vertex (iso.vertex.forward v) := iso.starLabel
+  -- The link from the entry's ray `j` goes to a link whose ends match its ends, either way.
+  have ends : ∀ j : Fin 2,
+      (j.val = (iso.edge.forward j).val ∧ iso.vertex.forward j.succ = (iso.edge.forward j).succ) ∨
+        (iso.vertex.forward (0 : Fin 3) = (iso.edge.forward j).succ ∧ j.val = 0) := by
+    intro j
+    rcases iso.rayLink j with ⟨a1, a2⟩ | ⟨a1, -⟩
+    · refine Or.inl ⟨?_, ?_⟩
+      · exact (congrArg RayPort.position (entryTest_leftPort x y j)).symm.trans
+          ((congrArg RayPort.position a1).trans
+            (congrArg RayPort.position (entryTest_leftPort x' y' (iso.edge.forward j))))
+      · exact (congrArg (fun p : RayPort (presentedDiagramOver (entryTestDiagram x y)).graph =>
+          iso.vertex.forward p.vertex) (entryTest_rightPort x y j)).symm.trans
+          ((congrArg RayPort.vertex a2).trans
+            (congrArg RayPort.vertex (entryTest_rightPort x' y' (iso.edge.forward j))))
+    · refine Or.inr ⟨?_, ?_⟩
+      · exact (congrArg (fun p : RayPort (presentedDiagramOver (entryTestDiagram x y)).graph =>
+          iso.vertex.forward p.vertex) (entryTest_leftPort x y j)).symm.trans
+          ((congrArg RayPort.vertex a1).trans
+            (congrArg RayPort.vertex (entryTest_rightPort x' y' (iso.edge.forward j))))
+      · exact (congrArg RayPort.position (entryTest_leftPort x y j)).symm.trans
+          ((congrArg RayPort.position a1).trans
+            (congrArg RayPort.position (entryTest_rightPort x' y' (iso.edge.forward j))))
+  -- The ray `j`'s test vertex keeps its label.
+  have keep : ∀ j : Fin 2, (j.val = (iso.edge.forward j).val ∧
+      iso.vertex.forward j.succ = (iso.edge.forward j).succ) →
+      (entryTestDiagram x y).presentation.map.vertex j.succ =
+        (entryTestDiagram x' y').presentation.map.vertex j.succ := by
+    rintro j ⟨hp, hv⟩
+    have hτ : iso.edge.forward j = j := Fin.ext hp.symm
+    have hv' : iso.vertex.forward j.succ = j.succ := hv.trans (congrArg Fin.succ hτ)
+    have l := lab j.succ
+    rw [hv'] at l
+    exact l
+  -- The entry's vertex is not moved to a test vertex.
+  have notMoved : ∀ j : Fin 2, iso.vertex.forward (0 : Fin 3) ≠ (iso.edge.forward j).succ := by
+    intro j hv
+    have l0 : (entryTestDiagram x' y').presentation.map.vertex (iso.edge.forward j).succ = 0 :=
+      ((lab 0).trans (congrArg (entryTestDiagram x' y').presentation.map.vertex hv)).symm
+    exact Nat.succ_ne_zero _ ((entryTest_vertex_eq_zero x' y' _).mp l0)
+  refine ⟨?_, ?_⟩
+  · rcases ends 0 with h0 | ⟨hv, -⟩
+    · exact testOcc_injective (keep 0 h0)
+    · exact absurd hv (notMoved 0)
+  · rcases ends 1 with h1 | ⟨-, hj⟩
+    · exact testOcc_injective (keep 1 h1)
+    · exact absurd hj (by decide)
+
+/-! ### The self-map of the entry, downstream -/
+
+/-- At the entry's occurrence, `extendEntry f` reindexes the rays by `f`. -/
+private theorem extendEntry_rays_zero (f : (entryStar 2).VariantMap (entryStar 2))
+    (o : entryTest.Occurrence) (h : o.val = 0) (k : Fin (entryTest.starAt o).1) (j : Fin 2)
+    (hj : k.val = j.val) : (((extendEntry f).star o).rays.forward k).val = (f.rays.forward j).val := by
+  have hs : (extendEntry f).star o =
+      (RawStar.VariantMap.ofEq (entryTest_starAt_zero h)).trans
+        (f.trans (RawStar.VariantMap.ofEq (entryTest_starAt_zero h).symm)) := dite_eq_left h
+  rw [hs]
+  show ((RawStar.VariantMap.ofEq (entryTest_starAt_zero h).symm).rays.forward
+    (f.rays.forward ((RawStar.VariantMap.ofEq (entryTest_starAt_zero h)).rays.forward k))).val = _
+  rw [RawConstellation.PresentationEquiv.ofEq_rays_val]
+  congr 2
+  exact Fin.ext ((RawConstellation.PresentationEquiv.ofEq_rays_val _ k).trans hj)
+
+/-- Elsewhere it reindexes nothing. -/
+private theorem extendEntry_rays_ne (f : (entryStar 2).VariantMap (entryStar 2))
+    (o : entryTest.Occurrence) (h : o.val ≠ 0) (k : Fin (entryTest.starAt o).1) :
+    (((extendEntry f).star o).rays.forward k).val = k.val := by
+  have hs : (extendEntry f).star o = RawStar.VariantMap.refl _ := dite_eq_right h
+  rw [hs]
+  rfl
+
+/-- A ray of the entry, transported along `extendEntry f`, moves by `f`. -/
+private theorem port_entry (f : (entryStar 2).VariantMap (entryStar 2))
+    (D : DiagramPresentation entryTest Se) (v : Fin D.graph.vertexCount) (j : Fin 2)
+    (hv : D.map.vertex v = 0) :
+    (extendEntry f).port D ⟨v, j.val⟩ = ⟨v, (f.rays.forward j).val⟩ := by
+  have hlt : j.val < (entryTest.starAt
+      (RawConstellation.PresentationEquiv.vertexOccurrence D.map v)).1 := by
+    rw [entryTest_starAt_zero (o := RawConstellation.PresentationEquiv.vertexOccurrence D.map v) hv]
+    exact j.isLt
+  unfold RawConstellation.PresentationEquiv.port
+  split
+  · exact rayPort_ext rfl (extendEntry_rays_zero f _ hv _ j rfl)
+  · next hn => exact absurd hlt hn
+
+/-- A ray of a test star, transported along `extendEntry f`, stays. -/
+private theorem port_test (f : (entryStar 2).VariantMap (entryStar 2))
+    (D : DiagramPresentation entryTest Se) (v : Fin D.graph.vertexCount) (j : Nat)
+    (hv : D.map.vertex v ≠ 0) : (extendEntry f).port D ⟨v, j⟩ = ⟨v, j⟩ := by
+  unfold RawConstellation.PresentationEquiv.port
+  split
+  · exact rayPort_ext rfl (extendEntry_rays_ne f _ hv _)
+  · rfl
+
+/-- Exchanging the two test vertices. -/
+private def swapTests (v : Fin 3) : Fin 3 :=
+  if v.val = 1 then ⟨2, by decide⟩ else if v.val = 2 then ⟨1, by decide⟩ else v
+
+private theorem swapTests_swapTests (v : Fin 3) : swapTests (swapTests v) = v := by
+  rcases fin3_cases v with h | h | h <;> exact Fin.ext (by simp [swapTests, h])
+
+/-- **The transported class `(x, y)` is the class `(y, x)`**: exchange the two test vertices
+and the two links. The links from the entry's rays move by `f`, which exchanges the rays, and
+the test stars stay. -/
+private def transportIso (f : (entryStar 2).VariantMap (entryStar 2))
+    (hf : f.rays.forward 0 = 1) (x y : Bool) :
+    DiagramOverIsomorphism ((presentedDiagramOver (entryTestDiagram x y)).transport (extendEntry f))
+      (presentedDiagramOver (entryTestDiagram y x)) where
+  vertex := ⟨swapTests, swapTests, swapTests_swapTests, swapTests_swapTests⟩
+  edge := ⟨Fin.rev, Fin.rev, Fin.rev_rev, Fin.rev_rev⟩
+  starLabel := fun (v : Fin 3) => by
+    show (if v.val = 0 then 0 else if v.val = 1 then testOcc x else testOcc y) =
+      (if (swapTests v).val = 0 then 0 else if (swapTests v).val = 1 then testOcc y
+        else testOcc x)
+    rcases fin3_cases v with h | h | h <;> simp [swapTests, h]
+  rayLink := fun (e : Fin 2) => by
+    have hf1 : f.rays.forward 1 = 0 := by
+      rcases fin2_cases (f.rays.forward 1) with h | h
+      · exact h
+      · exact absurd (f.rays.forward_injective (h.trans hf.symm)) (by decide)
+    have hfe : (f.rays.forward e).val = (Fin.rev e).val := by
+      rcases fin2_cases e with rfl | rfl
+      · exact congrArg Fin.val hf
+      · exact congrArg Fin.val hf1
+    refine Or.inl ⟨?_, ?_⟩
+    · have hP : (entryTestDiagram x y).presentation.leftPort e = ⟨(0 : Fin 3), e.val⟩ :=
+        entryTest_leftPort x y e
+      have hQ : (entryTestDiagram y x).presentation.leftPort (Fin.rev e) =
+          ⟨(0 : Fin 3), (Fin.rev e).val⟩ := entryTest_leftPort y x (Fin.rev e)
+      have hT : ((extendEntry f).presentation (entryTestDiagram x y).presentation).leftPort e =
+          ⟨⟨0, Nat.succ_pos 2⟩, (f.rays.forward e).val⟩ :=
+        ((extendEntry f).leftPort_presentation (entryTestDiagram x y).presentation e).trans
+          ((congrArg ((extendEntry f).port (entryTestDiagram x y).presentation) hP).trans
+            (port_entry f (entryTestDiagram x y).presentation ⟨0, Nat.succ_pos 2⟩ e rfl))
+      have hR : mapRayPort (g := entryTestGraph) (h := entryTestGraph)
+          ⟨swapTests, swapTests, swapTests_swapTests, swapTests_swapTests⟩
+          ⟨⟨0, Nat.succ_pos 2⟩, (f.rays.forward e).val⟩ = ⟨(0 : Fin 3), (Fin.rev e).val⟩ :=
+        rayPort_ext rfl hfe
+      exact (congrArg (mapRayPort _) hT).trans (hR.trans hQ.symm)
+    · have hP : (entryTestDiagram x y).presentation.rightPort e = ⟨e.succ, 0⟩ :=
+        entryTest_rightPort x y e
+      have hQ : (entryTestDiagram y x).presentation.rightPort (Fin.rev e) =
+          ⟨(Fin.rev e).succ, 0⟩ := entryTest_rightPort y x (Fin.rev e)
+      have hne : (entryTestDiagram x y).presentation.map.vertex e.succ ≠ 0 := fun h =>
+        Nat.succ_ne_zero _ ((entryTest_vertex_eq_zero x y _).mp h)
+      have hT : ((extendEntry f).presentation (entryTestDiagram x y).presentation).rightPort e =
+          ⟨e.succ, 0⟩ :=
+        ((extendEntry f).rightPort_presentation (entryTestDiagram x y).presentation e).trans
+          ((congrArg ((extendEntry f).port (entryTestDiagram x y).presentation) hP).trans
+            (port_test f (entryTestDiagram x y).presentation e.succ 0 hne))
+      have hR : mapRayPort (g := entryTestGraph) (h := entryTestGraph)
+          ⟨swapTests, swapTests, swapTests_swapTests, swapTests_swapTests⟩ ⟨e.succ, 0⟩ =
+            ⟨(Fin.rev e).succ, 0⟩ := by
+        refine rayPort_ext ?_ rfl
+        rcases fin2_cases e with rfl | rfl <;> rfl
+      exact (congrArg (mapRayPort _) hT).trans (hR.trans hQ.symm)
+
+/-- **A self-map of the entry that moves its first ray exchanges the classes `(x, y)` and
+`(y, x)`**: the class of a diagram presented on the entry beside the test is transported by
+transporting the diagram (`SourceDiagram.transport_presented`), and `transportIso` relates it
+to the class `(y, x)`. -/
+theorem entrySwapExchanges_holds : entrySwapExchanges := fun f hf x y =>
+  (SourceDiagram.transport_presented (extendEntry f) (entryTestDiagram x y)).trans
+    (sourceDiagram_eq_of_iso (transportIso f hf x y))
+
+/-- **The shift acts nontrivially downstream**: `entryShift 1` moves the entry's first ray, so it
+carries the class `(false, true)` to the class `(true, false)`, which is a different class. -/
+theorem shiftActsNontrivially_holds : shiftActsNontrivially := by
+  refine ⟨⟨⟨sourceDiagramOf (presentedDiagramOver (entryTestDiagram false true)),
+    entryTest_rayInjective false true⟩, entryTest_saturated false true,
+    entryTest_correct false true⟩, fun h => ?_⟩
+  have h' := congrArg (fun d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw entryTest) Se =>
+    d.val.val) h
+  have hx := entrySwapExchanges_holds (entryShift 1) (Fin.ext rfl) false true
+  exact Bool.noConfusion (entryTestDistinct_holds true false false true (hx.symm.trans h')).1
+
 end TranscendentalSyntax.SourceStellar.WitnessSymmetry
