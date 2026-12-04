@@ -673,6 +673,12 @@ Experiments.CaseTyped.ContextualSharingCalibration	X
 Experiments.CaseTyped.ContextualCutContexts	X
 Experiments.CaseTyped.ContextualCutContextsProofs	X
 Experiments.CaseTyped.ContextualCutContextsCalibration	X
+Experiments.CaseTyped.InputEquality	X
+Experiments.CaseTyped.Empty.Regime	X
+Experiments.CaseTyped.Empty.Category	X
+Experiments.CaseTyped.Empty.Targets	X
+Experiments.CaseTyped.InputEquality.ProbeInclusion	X
+Experiments.CaseTyped.Empty.Conservativity	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
