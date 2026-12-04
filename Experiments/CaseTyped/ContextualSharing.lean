@@ -19,10 +19,11 @@ invariance and the existing variable-point separators." It is a statement-first 
 every target and every fixture is a `def … : Prop`, stated before any proof. The proofs are in
 `CaseTyped.ContextualSharingProofs`, the fixtures' in `CaseTyped.ContextualSharingCalibration`,
 which nothing imports. Every declaration here is in the namespace `ContextualSharing`. **Status:
-the three statements of item 1 are proved as stated, and none was found false: `distinctVariants`,
-`sharingBridge` and `presentsSharing`, in `CaseTyped.ContextualSharingProofs`; each docstring names
-its proof. The others are targets.** The module's code has not changed since the commit that
-stated it.
+the five statements of items 1 and 2 are proved as stated, and none was found false:
+`distinctVariants`, `sharingBridge`, `presentsSharing`, `sharingCongruence` and
+`compositesEquivalent`, in `CaseTyped.ContextualSharingProofs`; each docstring names its proof. So
+the stronger congruence that the review asks to prove or refute holds. The others are targets.**
+The module's code has not changed since the commit that stated it.
 
 **What the sharing is.** `sharing l` is the set of the stars `[+i(gₖ), −o(tₖ)]` of `l` up to
 renaming and reindexing of their rays. On the fragment it is the constellation up to the library's
@@ -225,7 +226,7 @@ def presentsSharing : Prop :=
 
 /-! ## 2. The congruence -/
 
-/-- **The sharing is a congruence for composition** (generated, a target, its proof due in
+/-- **The sharing is a congruence for composition** (generated, proved in
 `CaseTyped.ContextualSharingProofs`: `sharingCongruence_holds`; ledger G1.comp, given S0.* and
 S1.wire; the review of #572, next item 3: "Then either prove or refute the stronger congruence"):
 for arrows `l, l' : A → B` of the fragment with one sharing and `m, m' : B → C` of the fragment with
@@ -246,7 +247,7 @@ def sharingCongruence : Prop :=
       ∀ n n', Presents E n → Presents E' n' → sharing n = sharing n'
 
 /-- **The actual-cut transport: composites of factors with one sharing are equivalent
-presentations** (generated, a target, its proof due in `CaseTyped.ContextualSharingProofs`:
+presentations** (generated, proved in `CaseTyped.ContextualSharingProofs`:
 `compositesEquivalent_holds`; ledger G1.comp, given S0.* and S1.wire; the review of #572, next item
 3: "via presentation equivalence and actual-cut transport"): for arrows `l, l' : A → B` of the
 fragment with one sharing and `m, m' : B → C` of the fragment with one sharing, every composite of

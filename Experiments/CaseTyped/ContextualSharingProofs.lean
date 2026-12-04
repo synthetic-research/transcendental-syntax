@@ -11,14 +11,17 @@ reconstruction in the main library. This module proves the generated statements 
 `CaseTyped.ContextualSharing`, after the review of #572 (6187045648), next research item 3, and the
 review of #571 (7409005871). Every declaration is in the namespace `ContextualSharing`, and no
 statement or definition of any module is changed here. **Proved so far, as stated, and none found
-false: item 1, `distinctVariants`, `sharingBridge` and `presentsSharing`.**
+false: item 1, `distinctVariants`, `sharingBridge` and `presentsSharing`; item 2,
+`sharingCongruence` and `compositesEquivalent`. The stronger congruence that the review asks to
+prove or refute holds.**
 
 **What it proves.**
 - *1. The sharing and presentation equivalence*:
   - *no duplicate variants* (`distinctVariants_holds`): every block is nonempty, a guard having a
-    closed value of `A` as an instance (`exists_value_of_mem`); two blocks at distinct positions are
-    disjoint, a common closed value unifying the two guards (`not_unifiable_of_ne`); and a variant of
-    a star renames its guard, whose block is the same (`unifiable_rename_iff`), so shared;
+    closed value of `A` as an instance (`exists_value_of_mem`); two blocks at distinct positions
+    are disjoint, a common closed value unifying the two guards (`not_unifiable_of_ne`); and a
+    variant of a star renames its guard, whose block is the same (`unifiable_rename_iff`), so
+    shared;
   - *the bridge* (`sharingBridge_holds`): (⇒) is #571's `presentationEquivalent_of_sharing`. It
     builds the occurrence bijection from the two inclusions of the sets of star variants: each star
     of `l` is a variant of some star of `l'`, a choice, and conversely; the two maps are mutually
@@ -29,6 +32,22 @@ false: item 1, `distinctVariants`, `sharingBridge` and `presentsSharing`.**
     occurrence to one whose star is a variant of it;
   - *representative invariance* (`presentsSharing_holds`): two presentations of one constellation
     are equivalent presentations of each other, through it.
+- *2. The congruence*:
+  - *mutual instances are variants* (`exists_perm_of_undo`): two terms whose instance under `ν₁`
+    `ν₂` gives back are renamed to it by one permutation, `ν₁` sending their variables to
+    variables injectively;
+  - *the principal case of a renamed pair* (`starEntry_principalCase`): renamings `ρ` of a star of
+    the first factor and `μ` of one of the second carry a principal unifier `(σ, τ)` of the pair to
+    a unifier `(σρ⁻¹, τμ⁻¹)` of the renamed pair, and back; principal unifiers factoring through
+    each other (`principalUnifier_factor`), the two principal cases are instances of each other, so
+    variants: one star up to renaming;
+  - *the congruence* (`sharingCongruence_holds`): every presentation of every composite has the
+    principal cases of the unifiable pairs, one per pair (#572's `presents_principalCases`), and
+    one sharing on each side pairs the stars, keeping unifiability
+    (`CaseTyped.unifiable_rename_iff`) and the principal cases up to renaming;
+  - *the actual-cut transport* (`compositesEquivalent_holds`): two composites' presentations are in
+    the fragment with one sharing, so equivalent (#571's `presentationEquivalent_of_sharing`), and
+    so are the composites, through them.
 
 **Source contract.** The statements are `CaseTyped.ContextualSharing`'s; its source contract is
 theirs. The facts used, none changed:
@@ -36,18 +55,27 @@ theirs. The facts used, none changed:
   (`CaseTyped.ContextualSufficiencyKernels`): `unifiable_rename_iff`, `starEntry_eq_iff`,
   `not_unifiable_of_ne` and `exists_value_of_mem` (ll. 172, 197, 281 and 312); #571
   (`CaseTyped.ContextualSufficiencyFullTable`): `presentationEquivalent_of_sharing` (l. 746); #572
-  (`CaseTyped.ContextualCutsProofs`): `starAt_caseStars` and `positionsOccurrences` (ll. 578 and
-  585).
-- Terms: `LocalisedStellar.unifiable_ground_iff` (`LocalisedStellar.InstanceTerms`, l. 131),
-  `ground_of_isValue` (`CaseTyped.Grounding`, l. 561).
+  (`CaseTyped.ContextualCutsProofs`): `eq_var_of_subst_eq_var`, `principalUnifier_factor`,
+  `starAt_caseStars`, `positionsOccurrences`, `presents_principalCases`, `inFragment_of_presents`
+  and `exists_presents` (ll. 169, 177, 578, 585, 624, 675 and 768).
+- Terms: `CaseTyped.unifiable_rename_iff` (`CaseTyped.ErasureInvariance`, l. 260);
+  `LocalisedStellar.unifiable_ground_iff` and `LocalisedStellar.Term.subst_var_of_subst_subst`
+  (`LocalisedStellar.InstanceTerms`, ll. 131 and 141); `ground_of_isValue` (`CaseTyped.Grounding`,
+  l. 561); `VariablePermutation.exists_extending` (`TranscendentalSyntax.Syntax`, l. 230);
+  `Term.subst_rename` (`TranscendentalSyntax.RayDuality`, l. 93); `Term.subst_congr_hasVar`
+  (`TranscendentalSyntax.TermVariables`, l. 93); `Term.rename_eq_subst`, `Term.varList`,
+  `Term.mem_varList` and `Term.hasVar_of_mem_varList`
+  (`TranscendentalSyntax.PartialExecutionFragment`, ll. 95, 225, 229 and 236).
 - Presentations: `RawConstellation.PresentationEquiv.symm` and `trans`
   (`TranscendentalSyntax.ConstellationIdentity`, ll. 383 and 388).
 
 **What is not claimed.** Nothing beyond the statements: the sharing is no compression and no
-solution to the interface problem; no category or quotient by it; no converse or full abstraction.
-The raw observations stay apart from `P_sh`, and `≃_c` stays the equality for functional
-substitution. No closure of B1.5 or of C3; nothing at N; nothing about HoTT, dependent types or
-identity types.
+solution to the interface problem, and its congruence is the library's identity of constellations
+respected by the actual cut on the fragment; no category or quotient by it; no converse or full
+abstraction. The raw observations stay apart from `P_sh`, and `≃_c` stays the equality for
+functional substitution. One composition step only: a chained form follows the same way, and is not
+stated. No closure of B1.5 or of C3; nothing at N; nothing about HoTT, dependent types or identity
+types.
 
 **Choices made here.**
 - *Disjointness through the blocks*, as `distinctVariants` states it: the blocks' nonemptiness and
@@ -55,18 +83,30 @@ identity types.
   bridge reads the same fact through the guards' non-unification.
 - *(⇐) of the bridge for every two lists*, as a support lemma, so that representative invariance
   needs no fragment.
+- *The congruence through the principal cases*, #572's reading of every presentation, and not
+  through a transport of the cut along the factors' equivalences of presentations, which would read
+  the execution again.
+- *Mutual instances for a pair of terms* (`exists_perm_of_undo`): the argument of
+  `LocalisedStellar.variantOn_of_instanceOn`, which reads tuples on sites, written for the guard and
+  the output of one star.
+- *A private helper*, `sharing_le_of_principalCases`, one inclusion of the congruence.
 
 **Choice.** `Classical.choice` is in `distinctVariants_holds` and `sharingBridge_holds`, through
-`caseConditions_of_inFragment` and #571's chosen bijection; `sharing_eq_of_presentationEquivalent`
-and `presentsSharing_holds` rest on `propext` and `Quot.sound`.
+`caseConditions_of_inFragment` and #571's chosen bijection, and in `sharingCongruence_holds` and
+`compositesEquivalent_holds`, through `CompositeExecution` and the presentations' bijections.
+Choice-free: `sharing_eq_of_presentationEquivalent`, `presentsSharing_holds`,
+`exists_perm_of_undo` and `starEntry_principalCase`.
 
-**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated, proved: `distinctVariants_holds`
-(G0.exhaustive, given S0.*); `sharingBridge_holds` (G1.eqc, given S0.*); `presentsSharing_holds`
-(G1.comp, given S0.*). Support, proved: `sharing_eq_of_presentationEquivalent` (S0.interface).
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated, proved:
+`distinctVariants_holds` (G0.exhaustive, given S0.*); `sharingBridge_holds` (G1.eqc, given S0.*);
+`presentsSharing_holds` (G1.comp, given S0.*); `sharingCongruence_holds` and
+`compositesEquivalent_holds` (G1.comp, given S0.* and S1.wire). Support, proved:
+`sharing_eq_of_presentationEquivalent` (S0.interface); `exists_perm_of_undo` (S0.pres);
+`starEntry_principalCase` (S0.exec). The private helper has no row.
 
 **Imports.** `CaseTyped.ContextualSharing`, the statements; `CaseTyped.ContextualCutsProofs`, for
-#572's presentations of composites, and through it #564's and #566's lemmas and the library's
-presentations; `CaseTyped.ContextualSufficiencyFullTable`, for #571's
+#572's presentations of composites, and through it #564's and #566's lemmas, the regime's terms and
+the library's presentations; `CaseTyped.ContextualSufficiencyFullTable`, for #571's
 `presentationEquivalent_of_sharing`. No calibration module.
 -/
 
@@ -127,8 +167,8 @@ theorem distinctVariants_holds : distinctVariants := by
   · exact hkk
   · exact absurd ⟨⟨hc, hu⟩, hc, hu'⟩ (hdisj k k' p p' hk hk' hkk c)
 
-/-- **The bridge, proved** (generated; ledger G1.eqc, given S0.*; the statement `sharingBridge`): (⇒)
-is #571's `presentationEquivalent_of_sharing`, whose occurrence bijection inverts the two
+/-- **The bridge, proved** (generated; ledger G1.eqc, given S0.*; the statement `sharingBridge`):
+(⇒) is #571's `presentationEquivalent_of_sharing`, whose occurrence bijection inverts the two
 inclusions of the sets of star variants, no two stars of one arrow being variants; (⇐) is
 `sharing_eq_of_presentationEquivalent`. Choice: through #571's chosen bijection and variant maps. -/
 theorem sharingBridge_holds : sharingBridge := fun _ _ _ _ hf hf' =>
@@ -143,6 +183,182 @@ theorem presentsSharing_holds : presentsSharing := by
   exact sharing_eq_of_presentationEquivalent ⟨e.symm.trans e'⟩
 
 end Bridge
+
+/-! ## 2. The congruence -/
+
+section Congruence
+
+/-- **Mutual instances of two terms are variants of them** (support; ledger S0.pres): if `ν₂` undoes
+`ν₁` on `G` and on `T`, then `ν₁` sends each variable of `G` and `T` to a variable, injectively
+(`LocalisedStellar.Term.subst_var_of_subst_subst`, `eq_var_of_subst_eq_var`), and that partial
+bijection extends to a permutation (`VariablePermutation.exists_extending`), one for both terms.
+The argument of `LocalisedStellar.variantOn_of_instanceOn`, for a pair of terms. No choice. -/
+theorem exists_perm_of_undo {ν₁ ν₂ : Nat → Term signature} {G T : Term signature}
+    (hG : Term.subst ν₂ (Term.subst ν₁ G) = G) (hT : Term.subst ν₂ (Term.subst ν₁ T) = T) :
+    ∃ π : VariablePermutation, Term.rename π.forward G = Term.subst ν₁ G ∧
+      Term.rename π.forward T = Term.subst ν₁ T := by
+  -- `ν₂` undoes `ν₁` at every variable of `G` and `T`
+  have undo : ∀ x, G.HasVar x ∨ T.HasVar x → Term.subst ν₂ (ν₁ x) = .var x := by
+    rintro x (hx | hx)
+    · exact LocalisedStellar.Term.subst_var_of_subst_subst hG x hx
+    · exact LocalisedStellar.Term.subst_var_of_subst_subst hT x hx
+  -- so `ν₁` sends each of them to a variable
+  let r : Nat → Nat := fun x => match ν₁ x with
+    | .var y => y
+    | .app _ _ => x
+  have hr : ∀ x, G.HasVar x ∨ T.HasVar x → ν₁ x = .var (r x) := by
+    intro x hx
+    obtain ⟨y, hy⟩ := eq_var_of_subst_eq_var (undo x hx)
+    simp only [r, hy]
+  let L : List (Nat × Nat) := (G.varList ++ T.varList).map fun x => (x, r x)
+  have hmem : ∀ q ∈ L, ∃ x, (G.HasVar x ∨ T.HasVar x) ∧ q = (x, r x) := by
+    intro q hq
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hq
+    rcases List.mem_append.mp hx with hx | hx
+    · exact ⟨x, .inl (Term.hasVar_of_mem_varList hx), rfl⟩
+    · exact ⟨x, .inr (Term.hasVar_of_mem_varList hx), rfl⟩
+  obtain ⟨π, hπ⟩ := VariablePermutation.exists_extending L (by
+    intro p hp q hq
+    obtain ⟨x, hx, rfl⟩ := hmem p hp
+    obtain ⟨y, hy, rfl⟩ := hmem q hq
+    constructor
+    · rintro rfl
+      rfl
+    · intro e
+      change r x = r y at e
+      have ex := undo x hx
+      have ey := undo y hy
+      rw [hr x hx, e] at ex
+      rw [hr y hy] at ey
+      exact Term.var.inj (ex.symm.trans ey))
+  have hπx : ∀ x, x ∈ G.varList ++ T.varList → G.HasVar x ∨ T.HasVar x →
+      Term.var (π.forward x) = ν₁ x := fun x hx hv => by
+    rw [hr x hv, hπ (x, r x) (List.mem_map.mpr ⟨x, hx, rfl⟩)]
+  refine ⟨π, ?_, ?_⟩
+  · rw [Term.rename_eq_subst]
+    exact Term.subst_congr_hasVar _ _ fun x hx =>
+      hπx x (List.mem_append_left _ (Term.mem_varList hx)) (.inl hx)
+  · rw [Term.rename_eq_subst]
+    exact Term.subst_congr_hasVar _ _ fun x hx =>
+      hπx x (List.mem_append_right _ (Term.mem_varList hx)) (.inr hx)
+
+/-- **The principal case of a renamed pair is a renaming of the principal case** (support; ledger
+S0.exec): for cases `p, p₁` of one star up to renaming, `q, q₁` of one star up to renaming, a
+principal unifier `(σ, τ)` of `p`'s output and `q`'s guard and one `(σ₁, τ₁)` of `p₁`'s and `q₁`'s,
+the cases `(σgₚ, τt_q)` and `(σ₁gₚ₁, τ₁t_q₁)` are one star up to renaming. With `ρ` renaming `p` to
+`p₁` and `μ` renaming `q` to `q₁`, `(σ₁ρ, τ₁μ)` unifies `p`'s output and `q`'s guard and factors
+through `(σ, τ)` by some `ν₁`, and `(σρ⁻¹, τμ⁻¹)` unifies `p₁`'s and `q₁`'s and factors through
+`(σ₁, τ₁)` by some `ν₂` (`principalUnifier_factor`); so the second case is `ν₁` of the first, which
+`ν₂` gives back, and mutual instances are variants (`exists_perm_of_undo`). No choice. -/
+theorem starEntry_principalCase {p p₁ q q₁ : Term signature × Term signature}
+    (hp : starEntry p = starEntry p₁) (hq : starEntry q = starEntry q₁)
+    {σ τ σ₁ τ₁ : Nat → Term signature} (h : PrincipalUnifier p.2 q.1 σ τ)
+    (h₁ : PrincipalUnifier p₁.2 q₁.1 σ₁ τ₁) :
+    starEntry (Term.subst σ p.1, Term.subst τ q.2) =
+      starEntry (Term.subst σ₁ p₁.1, Term.subst τ₁ q₁.2) := by
+  obtain ⟨ρ, hρ1, hρ2⟩ := starEntry_eq_iff.mp hp
+  obtain ⟨μ, hμ1, hμ2⟩ := starEntry_eq_iff.mp hq
+  -- `(σ₁ρ, τ₁μ)` unifies `p`'s output and `q`'s guard, so factors through `(σ, τ)`
+  have e₁ : Term.subst (fun x => σ₁ (ρ.forward x)) p.2 =
+      Term.subst (fun y => τ₁ (μ.forward y)) q.1 := by
+    rw [← Term.subst_rename p.2 ρ.forward σ₁, ← Term.subst_rename q.1 μ.forward τ₁, hρ2, hμ1]
+    exact h₁.1
+  obtain ⟨ν₁, hν₁σ, hν₁τ⟩ := principalUnifier_factor h e₁
+  -- `(σρ⁻¹, τμ⁻¹)` unifies `p₁`'s output and `q₁`'s guard, so factors through `(σ₁, τ₁)`
+  have e₂ : Term.subst (fun x => σ (ρ.backward x)) p₁.2 =
+      Term.subst (fun y => τ (μ.backward y)) q₁.1 := by
+    rw [← hρ2, ← hμ1, Term.subst_rename, Term.subst_rename]
+    simp only [ρ.leftInv, μ.leftInv]
+    exact h.1
+  obtain ⟨ν₂, hν₂σ, hν₂τ⟩ := principalUnifier_factor h₁ e₂
+  -- the second case is `ν₁` of the first
+  have hG₁ : Term.subst σ₁ p₁.1 = Term.subst ν₁ (Term.subst σ p.1) := by
+    rw [← hρ1, Term.subst_rename]
+    exact hν₁σ p.1
+  have hT₁ : Term.subst τ₁ q₁.2 = Term.subst ν₁ (Term.subst τ q.2) := by
+    rw [← hμ2, Term.subst_rename]
+    exact hν₁τ q.2
+  -- and `ν₂` gives the first back
+  have hG : Term.subst ν₂ (Term.subst ν₁ (Term.subst σ p.1)) = Term.subst σ p.1 := by
+    rw [← hG₁, ← hν₂σ, ← hρ1, Term.subst_rename]
+    simp only [ρ.leftInv]
+  have hT : Term.subst ν₂ (Term.subst ν₁ (Term.subst τ q.2)) = Term.subst τ q.2 := by
+    rw [← hT₁, ← hν₂τ, ← hμ2, Term.subst_rename]
+    simp only [μ.leftInv]
+  obtain ⟨π, hπG, hπT⟩ := exists_perm_of_undo hG hT
+  exact starEntry_eq_iff.mpr ⟨π, hπG.trans hG₁.symm, hπT.trans hT₁.symm⟩
+
+/-- One sharing's inclusion between two presentations with principal cases (a private helper): a
+case of `n` is the principal case of a unifiable pair `(k, j)` of `l` and `m`; the stars `k` of `l`
+and `j` of `m` have partners in `l'` and `m'`, up to renaming, whose output and guard unify
+(`CaseTyped.unifiable_rename_iff`); that pair's case in `n'` is a renaming of `n`'s
+(`starEntry_principalCase`). -/
+private theorem sharing_le_of_principalCases {l l' m m' n n' : Cases}
+    (hsl : sharing l = sharing l') (hsm : sharing m = sharing m')
+    (π : IndexBijection (Fin n.length) {kj : Nat × Nat // UnifiablePair l m kj})
+    (hπ : ∀ i : Fin n.length, PrincipalCase l m (π.forward i).1 n[(i : Nat)])
+    (π' : IndexBijection (Fin n'.length) {kj : Nat × Nat // UnifiablePair l' m' kj})
+    (hπ' : ∀ i : Fin n'.length, PrincipalCase l' m' (π'.forward i).1 n'[(i : Nat)]) :
+    ∀ s, sharing n s → sharing n' s := by
+  rintro s ⟨r, hr, rfl⟩
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hr
+  obtain ⟨p, q, σ, τ, hp, hq, hpu, hrc⟩ := hπ ⟨i, hi⟩
+  obtain ⟨p₁, hp₁, hpe⟩ := Eq.mp (congrFun hsl _) ⟨p, List.mem_of_getElem? hp, rfl⟩
+  obtain ⟨q₁, hq₁, hqe⟩ := Eq.mp (congrFun hsm _) ⟨q, List.mem_of_getElem? hq, rfl⟩
+  obtain ⟨k₁, hk₁⟩ := List.mem_iff_getElem?.mp hp₁
+  obtain ⟨j₁, hj₁⟩ := List.mem_iff_getElem?.mp hq₁
+  -- the partners' output and guard unify
+  have hu₁ : UnifiablePair l' m' (k₁, j₁) := by
+    obtain ⟨ρ, -, hρ2⟩ := starEntry_eq_iff.mp hpe
+    obtain ⟨μ, hμ1, -⟩ := starEntry_eq_iff.mp hqe
+    refine ⟨p₁, q₁, hk₁, hj₁, ?_⟩
+    rw [← hρ2, ← hμ1]
+    exact (CaseTyped.unifiable_rename_iff ρ μ p.2 q.1).mpr ⟨σ, τ, hpu.1⟩
+  -- their case in `n'`
+  let i₁ := π'.backward ⟨(k₁, j₁), hu₁⟩
+  obtain ⟨p₂, q₂, σ₁, τ₁, hp₂, hq₂, hpu₁, hrc₁⟩ := hπ' i₁
+  rw [π'.rightInv] at hp₂ hq₂
+  rw [hk₁] at hp₂
+  rw [hj₁] at hq₂
+  obtain rfl := Option.some.inj hp₂
+  obtain rfl := Option.some.inj hq₂
+  refine ⟨n'[(i₁ : Nat)], List.getElem_mem i₁.isLt, ?_⟩
+  rw [hrc, hrc₁]
+  exact starEntry_principalCase hpe hqe hpu hpu₁
+
+/-- **The sharing is a congruence for composition, proved** (generated; ledger G1.comp, given S0.*
+and S1.wire; the statement `sharingCongruence`): every presentation of every composite has the
+principal cases of the unifiable pairs, one per pair (`presents_principalCases`); with one sharing
+on each side, each case of one is a renaming of a case of the other, and conversely
+(`sharing_le_of_principalCases`, `starEntry_principalCase`). Choice: through `CompositeExecution`
+and the presentations' bijections. -/
+theorem sharingCongruence_holds : sharingCongruence := by
+  intro A B C l l' m m' hl hl' hm hm' hsl hsm b b' E E' hE hE' n n' hn hn'
+  obtain ⟨π, hπ⟩ := presents_principalCases hl hm hE hn
+  obtain ⟨π', hπ'⟩ := presents_principalCases hl' hm' hE' hn'
+  funext s
+  exact propext ⟨sharing_le_of_principalCases hsl hsm π hπ π' hπ' s,
+    sharing_le_of_principalCases hsl.symm hsm.symm π' hπ' π hπ s⟩
+
+/-- **The actual-cut transport, proved** (generated; ledger G1.comp, given S0.* and S1.wire; the
+statement `compositesEquivalent`): each composite has a presentation (`exists_presents`), in the
+fragment at `A → C` (`inFragment_of_presents`); the two presentations have one sharing
+(`sharingCongruence_holds`), so equivalent constellations (#571's
+`presentationEquivalent_of_sharing`); and the composites are equivalent presentations through them
+(`PresentationEquiv.trans`, `PresentationEquiv.symm`). Choice: through `CompositeExecution` and
+#571's chosen bijection. -/
+theorem compositesEquivalent_holds : compositesEquivalent := by
+  intro A B C l l' m m' hl hl' hm hm' hsl hsm b b' E E' hE hE'
+  obtain ⟨n, hn⟩ := exists_presents hl hm hE
+  obtain ⟨n', hn'⟩ := exists_presents hl' hm' hE'
+  obtain ⟨f⟩ := presentationEquivalent_of_sharing (inFragment_of_presents hl hm hE hn)
+    (inFragment_of_presents hl' hm' hE' hn')
+    (sharingCongruence_holds A B C l l' m m' hl hl' hm hm' hsl hsm b b' E E' hE hE' n n' hn hn')
+  obtain ⟨e⟩ := hn
+  obtain ⟨e'⟩ := hn'
+  exact ⟨(e.trans f).trans e'.symm⟩
+
+end Congruence
 
 end ContextualSharing
 
