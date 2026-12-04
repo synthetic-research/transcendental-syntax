@@ -6650,9 +6650,9 @@ CaseTyped.ContextualSufficiencyFull.sharedGuardsTwo	Experiments.CaseTyped.Contex
 CaseTyped.ContextualSufficiencyFull.splitCensus	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitCensusAt	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.splitConstTwo	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
-CaseTyped.ContextualSufficiencyFull.splitCountSeparator	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*	6177802951	target
+CaseTyped.ContextualSufficiencyFull.splitCountSeparator	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitIdTwo	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
-CaseTyped.ContextualSufficiencyFull.splitKernelCoarser	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*	6177802951	target
+CaseTyped.ContextualSufficiencyFull.splitKernelCoarser	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitMultiplicityAt	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitMultiplicityStated	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitPoleConstant	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G0.roles	S0.*	6177802951	proved
@@ -6691,6 +6691,8 @@ CaseTyped.ContextualSufficiencyFull.splitPoleConstant_holds	Experiments.CaseType
 CaseTyped.ContextualSufficiencyFull.splitTestAdmissible_holds	Experiments.CaseTyped.ContextualSufficiencyFullProofs	base	generated	G0.roles	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.testUniverse_familyConsumers	Experiments.CaseTyped.ContextualSufficiencyFullProofs	base	support	S0.universe	-	-	proved
 CaseTyped.ContextualSufficiencyFull.unifiable_of_commonInstance	Experiments.CaseTyped.ContextualSufficiencyFullProofs	base	support	S0.pres	-	-	proved
+CaseTyped.ContextualSufficiencyFull.splitCountSeparator_holds	Experiments.CaseTyped.ContextualSufficiencyFullCalibration	base	calibration	G1.eqc	S0.*	6177802951	proved
+CaseTyped.ContextualSufficiencyFull.splitKernelCoarser_holds	Experiments.CaseTyped.ContextualSufficiencyFullCalibration	base	calibration	G1.eqc	S0.*	6177802951	proved
 CaseTyped.CaseDefinedContexts.FixedCaseDefined	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target
 CaseTyped.CaseDefinedContexts.RestrictedContextEquiv	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target
 CaseTyped.CaseDefinedContexts.copairContextResultsTyped	Experiments.CaseTyped.CaseDefinedContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	6173378116,6175160045	proved
