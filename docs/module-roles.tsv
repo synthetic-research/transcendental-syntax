@@ -574,6 +574,9 @@ Experiments.CaseTyped.Naturals.PMCutsProofs	X
 Experiments.CaseTyped.Naturals.PMCutsCalibration	X
 Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances	X
 Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	X
+Experiments.CaseTyped.Naturals.ClassCategory	X
+Experiments.CaseTyped.Naturals.ClassCategoryProofs	X
+Experiments.CaseTyped.Naturals.ClassCategoryCalibration	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
