@@ -509,7 +509,9 @@ theorem not_arrowSequent_of_target_uninhabited (ha : κ a = some A) (hb : κ b =
 ET record l. 33: "At an inhabited domain, ∅ fails [−p(c)] ⊎ ε"; ET report §1.2, R1 (c), l. 117):
 `∅` would pass `[−i(v)] ⊎ ∅` and `[−i(v)] ⊎ ε` (`placedTestsC_point_coPoint`, `∅` and `ε` being
 co-points), and a constellation that passes both has a `+` ray at the input (DT's step 1,
-`hasPlusInput_of_pSh_at`, which reads no value of any sort). No choice. -/
+`hasPlusInput_of_pSh_at`, which reads no value of any sort). `∅` is read as a co-point off the
+basis (`coPoints_iff_testsOf_basis`, `psh_point_empty`), as the base's point/empty tests read it, so
+with no choice. -/
 theorem not_arrowSequent_empty_of_inhabited (ha : κ a = some A) (hb : κ b = some B)
     (hA : SortInhabited S A) (hB : SortInhabited S B) :
     ¬ arrowSequent κ a b (emptyConstellation signature) := by
@@ -517,8 +519,11 @@ theorem not_arrowSequent_empty_of_inhabited (ha : κ a = some A) (hb : κ b = so
   obtain ⟨v, hv⟩ := hA
   have hemp : PSh (arrowLocation κ a b) (emptyConstellation signature)
       (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S)) := by
-    have h := hmem.2 _ (placedTestsC_point_coPoint ha hb ⟨v, hv⟩ hv
-      (coPoints_of_shape_at testUniverse_empty (.inl (LocalisedStellar.ErasedEquivalent.refl _))))
+    have hQ : coPoints B (rootSite 1) (emptyConstellation signature) :=
+      (coPoints_iff_testsOf_basis _).mpr ⟨testUniverse_empty, fun _ ⟨w, hw, hM⟩ => by
+        rw [hM]
+        exact psh_point_empty (isValue_iff_inT_none.mp hw)⟩
+    have h := hmem.2 _ (placedTestsC_point_coPoint ha hb ⟨v, hv⟩ hv hQ)
     rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := S) (rootSite 1)] at h
     exact h
   have hε : PSh (arrowLocation κ a b) (emptyConstellation signature)

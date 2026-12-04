@@ -37,7 +37,9 @@ and its correctness (`correct_of_solves`, `edgeHolds_iff_payloads`, `CaseTyped.G
 ll. 1331 and 1374), as `exists_correctSaturated_pointHolder` (`CaseTyped.Members`, l. 375) reads
 them.
 
-**What is not claimed.** No resolution among A, B and C: the trilemma is a constraint, not a choice;
+**What is not claimed.** VET's proposition (`trilemmaPassingArrows`) and the two blank stars
+(`blankPairMeetsAll`) stay targets: they are not proved here. No resolution among A, B and C: the
+trilemma is a constraint, not a choice;
 neither Resolution B's pole, nor GC's `Ex_sl`, nor GC's dead constellation is defined or used. No
 global congruence of `EquivInBy`, and no replacement of `EquivC`. No closure of any gate, and nothing
 about identity types.
@@ -48,8 +50,9 @@ about identity types.
 - *The tree route*: the one shadow class is F3's, through the stars' labels given explicitly (no
   star is an alternative), so with no choice, rather than by a shadow isomorphism built by hand.
 
-**Choice.** `trilemmaAtEmpty_holds`, `pSh_emptyClosure` and the lemmas on the union use
-`Classical.choice` through `SiteRelocation.relocate`, whose colour renaming uses it, as every
+**Choice.** `closureLocation_sortAt` and `closureLocation_sites` use none. The lemmas on the union,
+`rayRef_emptyClosure` to `typed_emptyClosure`, `pSh_emptyClosure` and `trilemmaAtEmpty_holds` use
+`Classical.choice`, through `SiteRelocation.relocate`, whose colour renaming uses it, as every
 statement with a relocated constellation does.
 
 **Ledger** (plan §4). Scope: empty. Generated, proved: `trilemmaAtEmpty_holds` (G2.trilemma, given
