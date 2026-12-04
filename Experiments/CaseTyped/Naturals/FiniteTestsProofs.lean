@@ -1,5 +1,6 @@
 import Experiments.CaseTyped.Naturals.FiniteTests
-import Experiments.CaseTyped.Naturals.Members
+import Experiments.CaseTyped.Naturals.InternalCompletenessAt
+import Experiments.CaseTyped.Members
 import Experiments.CaseTyped.Naturals.SplitLemma
 
 /-!
@@ -96,16 +97,16 @@ typing (`typed_holeArrow`; S0.universe), its shape (`rcShaped_holeArrow`; S0.seq
 S3.N) and the bound (`exists_bound_of_placedTestsC`; S3.N). The six targets of
 `CaseTyped.Naturals.FiniteTests` are proved here.
 
-**Imports.** `CaseTyped.Naturals.FiniteTests`, the specification; `CaseTyped.Naturals.Members`, for
-N's values (`natValue`, `isValue_natValue`) and, through it, IC2 and IC3 at N
-(`copointsNat_holds`, `typeMembersNat_holds`), `CaseTyped.Members`' point tests
-(`pSh_pointEmpty_of_arrowSequent_at`, `placedTestsC_of_pointEmptyTests`,
-`placedTestsC_of_pointDiscardTests`, `arrowSequent_iff_pointTests`),
+**Imports.** `CaseTyped.Naturals.FiniteTests`, the specification;
+`CaseTyped.Naturals.InternalCompletenessAt`, for N's values (`natValue`, `isValue_natValue`) and IC2
+and IC3 at N (`copointsNat_holds`, `typeMembersNat_holds`), and through it
 `CaseTyped.InternalCompleteness`' verdicts of an arrow against a point with consumers, F2's
-transfer (`psh_iff_of_erasedEquivalent`) and `CaseTyped.Roles`' sequent tests;
-`CaseTyped.Naturals.SplitLemma`, for unification at N (`unifiable_numeral_numeral_iff`,
-`unifiable_numeral_succIter_var_iff`), the numerals under substitution (`subst_numeral`,
-`succIter_numeral`) and `tailCtx` with `inT_tail`. No calibration module.
+transfer (`psh_iff_of_erasedEquivalent`) and `CaseTyped.Roles`' sequent tests; `CaseTyped.Members`,
+for the point tests (`pSh_pointEmpty_of_arrowSequent_at`, `placedTestsC_of_pointEmptyTests`,
+`placedTestsC_of_pointDiscardTests`, `arrowSequent_iff_pointTests`); `CaseTyped.Naturals.SplitLemma`,
+for unification at N (`unifiable_numeral_numeral_iff`, `unifiable_numeral_succIter_var_iff`), the
+numerals under substitution (`subst_numeral`, `succIter_numeral`) and `tailCtx` with `inT_tail`. No
+proof module of D1-a at N (`CaseTyped.Naturals.Members`) is needed, and no calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Naturals
