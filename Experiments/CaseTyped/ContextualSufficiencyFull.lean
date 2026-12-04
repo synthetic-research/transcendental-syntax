@@ -178,7 +178,8 @@ B18's tests, restricted only as stated below.
 - *That the sharing is a solution*: it is the constellation up to renaming and reindexing; the table
   states that the entries over `SplitOrVarPointTestClass` need it among the stated maps, not that
   it compresses.
-- *Compositionality in Lean*: by hand only.
+- *Compositionality in Lean* here: none. `CaseTyped.ContextualCuts` proves the guarded partition's
+  law and the star count's counterexample over every composite; the rest stays by hand.
 - No closure of B1.5 or of C3; nothing about HoTT, dependent types or identity types; nothing at N.
   No universal property at the raw observation.
 - A change to any definition or statement: Gate 0, the targets, `OrthogonalOne`, `EquivC`,
