@@ -13,16 +13,17 @@ constellation or the entire observation profile as a vacuous solution." It is a 
 specification: every target and every fixture is a `def … : Prop`, stated before any proof. The
 proofs are in `CaseTyped.ContextualSufficiencyProofs`, the fixtures' and separators' in
 `CaseTyped.ContextualSufficiencyCalibration`, which nothing imports; each docstring names its proof.
-Every declaration here is in the namespace `ContextualSufficiency`. **Status: seven statements are
-proved as stated, and none was found false: `fragmentCharacterised`, `testClassAdmissible`,
-`poleConstant`, `classCensus`, `entryCensus` and `multiplicityKernel`, in
-`CaseTyped.ContextualSufficiencyProofs`, and the separator `countSeparator`, in
-`CaseTyped.ContextualSufficiencyCalibration`. Ten are left targets, stated and not proved, the
-proofs having passed the brief's size limit (its item 5: "stop after item 1, the census of item 2
-for ∅ and ε, and item 3 for class multiplicity"): `observationCensus`, `orthogonalOneKernel`,
-`rootsKernel`, `finConstant`, `epsilonEntriesKernel`, `entriesKernel` and `statedRefinements`, and
-the separators `functionSeparator`, `sharingSeparator` and `guardSeparator`; each docstring gives
-its hand argument.** The module's code has not changed since the commit that stated it.
+Every declaration here is in the namespace `ContextualSufficiency`. **Status: all seventeen
+statements are proved as stated, and none was found false. Seven in the first step:
+`fragmentCharacterised`, `testClassAdmissible`, `poleConstant`, `classCensus`, `entryCensus` and
+`multiplicityKernel`, in `CaseTyped.ContextualSufficiencyProofs`, and the separator
+`countSeparator`, in `CaseTyped.ContextualSufficiencyCalibration`. The ten that the first step left
+as targets, in the second: `observationCensus`, `orthogonalOneKernel`, `rootsKernel`,
+`finConstant`, `epsilonEntriesKernel`, `entriesKernel` and `statedRefinements`, in
+`CaseTyped.ContextualSufficiencyKernels`, and the separators `functionSeparator`,
+`sharingSeparator` and `guardSeparator`, in `CaseTyped.ContextualSufficiencyKernelsCalibration`;
+each docstring names its proof.** The module's code has not changed since the commit that stated
+it.
 
 **B1.5's contract.** #58's B1.5 asks for an interface `I`, a context operation, here `⊎`, and a
 class of admissible external tests, and, for each selected observation `O`, tests "the falsifiable
@@ -93,6 +94,8 @@ forgets is stated, so that none is vacuous.
   `ε`, linked to the consumer). The entries are the matched output `[−o(f c)]` (with `ε`, `[]`) and
   each unmatched star whole (with `ε`, its guard ray `[+i(gⱼ)]`). So `⊥1` in both readings holds
   exactly at one star, `⊥R` in both readings exactly at one star against `ε`, and `⊥fin` always.
+  `⊥fin` counts classes; the entries' finiteness is no separate statement, following from the
+  finite carrier.
 - *The kernels* (`multiplicityKernel`, `orthogonalOneKernel`, `rootsKernel`, `finConstant`,
   `epsilonEntriesKernel`, `entriesKernel`): for each observation, exactly when two arrows of the
   fragment agree over the class. Class multiplicity agrees at a test exactly when the star counts
@@ -103,18 +106,23 @@ forgets is stated, so that none is vacuous.
   to renaming (`SameEntries`).
 - *The stated interfaces* (`statedRefinements`, and the calibration's four separators): an interface
   meets the contract for an observation exactly when it refines the observation's kernel on the
-  fragment, since the contract asks that one interface give agreement at every test, and the
-  kernel says when two arrows agree there (by hand; not a stated theorem). So `starCount` is the
-  minimum for class multiplicity, `oneStar` for `⊥1` and `⊥R`, the trivial interface suffices for
-  `⊥fin`, `guardSet` for entries at `ε`, and `sharing` for entries over the class. The separators:
-  the function fails for multiplicity, `⊥1` and `⊥R` (`functionSeparator`, #557's constant and its
-  split); `oneStar` and the function fail for multiplicity (`countSeparator`); the guarded
-  incidence, the guarded partition and the guard set fail for entries over the class
-  (`sharingSeparator`: an output that shares the guard's variable of sort `1` against the constant
-  `⋆`); the guarded partition fails for entries at `ε` (`guardSeparator`: the guards `inl x` and
-  `inl ⋆` at a variable of sort `1`, one block).
+  fragment, since the contract asks that one interface give agreement at every test, and the kernel
+  says when two arrows agree there (by hand; not a stated theorem). So `starCount` is the kernel of
+  class multiplicity, `oneStar` that of `⊥1` and `⊥R`, and the trivial interface suffices for
+  `⊥fin`. For the entries the stated maps are sufficient, not exact. `guardSet` suffices at `ε` and
+  is the minimum among the stated maps there, but not the kernel, which identifies all the arrows
+  with one star (`SameEpsilonEntries`). `sharing` suffices over the class and is forced only at two
+  stars or more; at one star the kernel is the function (`SameEntries`). At `1 → 1`, `[(x, x)]` and
+  `[(⋆, ⋆)]` have one function and different guards and stars up to renaming, and their entries
+  agree at both tests. The separators: the function fails for multiplicity, `⊥1` and `⊥R`
+  (`functionSeparator`, #557's constant and its split); `oneStar` and the function fail for
+  multiplicity (`countSeparator`); the guarded incidence, the guarded partition and the guard set
+  fail for entries over the class (`sharingSeparator`: an output that shares the guard's variable of
+  sort `1` against the constant `⋆`); the guarded partition fails for entries at `ε`
+  (`guardSeparator`: the guards `inl x` and `inl ⋆` at a variable of sort `1`, one block).
 
-**The brief's hand analysis, checked here** ([Lean] where proved here, [hand] where only argued).
+**The brief's hand analysis, checked here** ([Lean] where proved, here or in
+`CaseTyped.ContextualSufficiencyKernels` and its calibration; [hand] where only argued).
 - *One class per star*: right, against `∅` and `ε`, for a selection of both sites' colours, with
   the entries the brief names [Lean: `classCensus`, `entryCensus`]. With pads, which the fragment
   excludes, every entry would carry its star's pads [hand].
@@ -122,17 +130,18 @@ forgets is stated, so that none is vacuous.
   classes"*: right, and more holds: the star count alone suffices for multiplicity and is its
   kernel, one test deciding [Lean: `multiplicityKernel`], and neither `oneStar` nor the function
   suffices [Lean: `countSeparator`]; `oneStar` alone suffices for `⊥1` in both readings and for
-  `⊥R` in both readings [hand: `orthogonalOneKernel`, `rootsKernel`].
+  `⊥R` in both readings [Lean: `orthogonalOneKernel`, `rootsKernel`].
 - *"Guarded star incidence" names two different maps*: the guard partition (blocks as sets of
   values) and the guards up to renaming. They differ at sorts with one closed value, where the
   guards `inl x` (`x : 1`) and `inl ⋆` have one block. The difference matters: entries at `ε` need
-  the guards up to renaming [hand: `guardSeparator`], and the partition is compositional while
+  more than the guard partition [Lean: `guardSeparator`], and the partition is compositional while
   the guards are not [hand, below].
 - *"Entries need variable sharing"*: right at input evaluation, where an unmatched star is an entry
-  whole [Lean: `entryCensus`; hand: `sharingSeparator`]; and at `ε` the outputs are not seen at all
-  [Lean: `entryCensus`], so `guardSet` suffices there [hand]. For two stars or more, the sharing is
-  then forced: entry support over the class agrees exactly when the stars agree up to renaming
-  [hand: `entriesKernel`]. At one star the function suffices [hand].
+  whole [Lean: `entryCensus`, `sharingSeparator`]; and at `ε` the outputs are not seen at all [Lean:
+  `entryCensus`], so `guardSet` suffices there [Lean: `epsilonEntriesKernel`]. For two stars or
+  more, the sharing is then forced: entry support over the class agrees exactly when the stars agree
+  up to renaming [Lean: `entriesKernel`]. At one star the function suffices, and is the kernel there
+  [Lean: `entriesKernel`].
 - *"The interface would be compositional: the composite's blocks are `f`'s blocks intersected with
   the preimages of `g`'s"*: right for the function with the guard partition, wrong for the guards up
   to renaming [hand, below].
@@ -224,7 +233,9 @@ construction is an analogy of motivation only, and not used.
   (`CaseTyped.Targets`, l. 869) and D-3's Lemma A (`CaseTyped.Composition`).
 
 **What is not claimed.**
-- Any proof here: every statement is a `Prop`.
+- *A proof in this module*: every statement here is a `Prop`; the proofs are in
+  `CaseTyped.ContextualSufficiencyProofs`, `CaseTyped.ContextualSufficiencyKernels` and the two
+  calibrations.
 - *Anything beyond the fragment and the test class*: no theorem about pads, other presentations,
   split co-points, points with variables or other selections; the hand analyses above are not
   statements.
@@ -458,9 +469,8 @@ def observationCensusAt (l : Cases) (c : Term signature) (e : Bool) : Prop :=
       (OrthogonalRoots hMGU A (caseStars l) (inputTest c e) ↔ e = true ∧ l.length = 1) ∧
       (OrthogonalRootsClasses hMGU A (caseStars l) (inputTest c e) ↔ e = true ∧ l.length = 1)
 
-/-- **The observations, in general** (generated, a target: stated, not proved, the proofs having
-passed the brief's size limit; its proof would be `observationCensus_holds` in
-`CaseTyped.ContextualSufficiencyProofs`; ledger G1.eqc, given S0.* and L.hMGU): for every arrow of
+/-- **The observations, in general** (generated, proved in `CaseTyped.ContextualSufficiencyKernels`:
+`observationCensus_holds`; ledger G1.eqc, given S0.* and L.hMGU): for every arrow of
 the fragment and every test of the class, `observationCensusAt l c e`. *By hand, from the proved
 census:* with one star there is one class, so `⊥1` counting classes and on entries, whose entry is
 `[]` against `ε`, the star of uncoloured rays `Roots`, every ray being coloured, so `⊥R` in both
@@ -611,9 +621,8 @@ def multiplicityKernel : Prop :=
     ∀ l l', InFragment A B l → InFragment A B l' → ∀ X, TestClass A X →
       (AgreeMultiplicity Asel (caseStars l) (caseStars l') X ↔ starCount l = starCount l')
 
-/-- **`⊥1`, in both readings: one test decides, by `oneStar`** (generated, a target: stated, not
-proved, the proofs having passed the brief's size limit; its proof would be
-`orthogonalOneKernel_holds` in `CaseTyped.ContextualSufficiencyProofs`; ledger G1.eqc, given S0.*
+/-- **`⊥1`, in both readings: one test decides, by `oneStar`** (generated, proved in
+`CaseTyped.ContextualSufficiencyKernels`: `orthogonalOneKernel_holds`; ledger G1.eqc, given S0.*
 and L.hMGU): two arrows of the fragment agree in `⊥1` counting classes, and on sets of entries for
 every `hMGU`, against a test of the class exactly when both or neither have one star. *By hand:*
 `observationCensus` at the test, each side `⊥1` exactly at one star. -/
@@ -623,9 +632,9 @@ def orthogonalOneKernel : Prop :=
       (AgreeOneClasses Asel (caseStars l) (caseStars l') X ↔ oneStar l = oneStar l') ∧
       ∀ hMGU : HMGU, (AgreeOne hMGU Asel (caseStars l) (caseStars l') X ↔ oneStar l = oneStar l')
 
-/-- **`⊥R`, in both readings: always at `∅`, by `oneStar` at `ε`** (generated, a target: stated,
-not proved, the proofs having passed the brief's size limit; its proof would be `rootsKernel_holds`
-in `CaseTyped.ContextualSufficiencyProofs`; ledger G1.eqc, given S0.* and L.hMGU): against
+/-- **`⊥R`, in both readings: always at `∅`, by `oneStar` at `ε`** (generated, proved in
+`CaseTyped.ContextualSufficiencyKernels`: `rootsKernel_holds`; ledger G1.eqc, given S0.* and
+L.hMGU): against
 `[−i(c)] ⊎ (∅ ⊎ ∅)` no arrow of the fragment is `⊥R`-orthogonal, so all agree; against
 `[−i(c)] ⊎ (ε ⊎ ∅)` two agree, on sets of entries and counting classes, exactly when both or neither
 have one star. *By hand:* `observationCensus` at the test. -/
@@ -638,18 +647,16 @@ def rootsKernel : Prop :=
         (AgreeRootsClasses hMGU Asel (caseStars l) (caseStars l') (inputTest c e) ↔
           (e = true → oneStar l = oneStar l'))
 
-/-- **`⊥fin` holds at every test, so every interface meets the contract for it** (generated, a
-target: stated, not proved, the proofs having passed the brief's size limit; its proof would be
-`finConstant_holds` in `CaseTyped.ContextualSufficiencyProofs`; ledger G1.eqc, given S0.*): every
+/-- **`⊥fin` holds at every test, so every interface meets the contract for it** (generated, proved
+in `CaseTyped.ContextualSufficiencyKernels`: `finConstant_holds`; ledger G1.eqc, given S0.*): every
 arrow of the fragment has finitely many classes against every test of the class, one per star.
 *By hand:* the proved `classCensus` lists the classes by the stars, so finitely many. -/
 def finConstant : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (Asel : Bool → Nat → Prop), MatchesBoth Asel →
     ∀ l, InFragment A B l → ∀ X, TestClass A X → OrthogonalFinClasses Asel (caseStars l) X
 
-/-- **Entry support at the `ε` tests: the guards up to renaming** (generated, a target: stated, not
-proved, the proofs having passed the brief's size limit; its proof would be
-`epsilonEntriesKernel_holds` in `CaseTyped.ContextualSufficiencyProofs`; ledger G1.eqc, given S0.*
+/-- **Entry support at the `ε` tests: the guards up to renaming** (generated, proved in
+`CaseTyped.ContextualSufficiencyKernels`: `epsilonEntriesKernel_holds`; ledger G1.eqc, given S0.*
 and L.hMGU): two arrows of the fragment have the same entries against every `[−i(c)] ⊎ (ε ⊎ ∅)`
 exactly when both have one star (the one entry `[]`), or both have two or more and one guard set.
 The outputs are not seen at `ε`. *By hand, from the proved `entryCensus`:* the entries at `c` are
@@ -665,8 +672,8 @@ def epsilonEntriesKernel : Prop :=
         SameEpsilonEntries l l')
 
 /-- **Entry support over the class: the function at one star, the stars up to renaming at two or
-more** (generated, a target: stated, not proved, the proofs having passed the brief's size limit;
-its proof would be `entriesKernel_holds` in `CaseTyped.ContextualSufficiencyProofs`; ledger G1.eqc,
+more** (generated, proved in `CaseTyped.ContextualSufficiencyKernels`: `entriesKernel_holds`; ledger
+G1.eqc,
 given S0.* and L.hMGU): two arrows of the fragment have the same entries against every test of the
 class exactly when both have one star and one function, or both have two or more and the same
 stars up to renaming. At input evaluation an unmatched star is an entry whole, so for two stars or
@@ -681,9 +688,9 @@ def entriesKernel : Prop :=
       ((∀ X, TestClass A X → AgreeEntries hMGU Asel (caseStars l) (caseStars l') X) ↔
         SameEntries A B l l')
 
-/-- **The stated maps that refine the entries' kernels** (generated, a target: stated, not proved,
-the proofs having passed the brief's size limit; its proof would be `statedRefinements_holds` in
-`CaseTyped.ContextualSufficiencyProofs`; ledger G1.eqc, given S0.*): on the fragment, the sharing
+/-- **The stated maps that refine the entries' kernels** (generated, proved in
+`CaseTyped.ContextualSufficiencyKernels`: `statedRefinements_holds`; ledger G1.eqc, given S0.*): on
+the fragment, the sharing
 refines both kernels of entry support, and the guard set and the guarded incidence refine the
 kernel at `ε`. With the kernels, these meet the contracts; the calibration's separators show that
 the other stated maps do not. *By hand:* distinct stars of an arrow have non-unifiable guards, so
@@ -697,9 +704,9 @@ def statedRefinements : Prop :=
 
 /-! ## The separators, calibration -/
 
-/-- **The function does not meet the contract for multiplicity, `⊥1` or `⊥R`** (calibration,
-a target: stated, not proved, the proofs having passed the brief's size limit; its proof would be
-`functionSeparator_holds` in `CaseTyped.ContextualSufficiencyCalibration`; ledger G1.eqc, given S0.*
+/-- **The function does not meet the contract for multiplicity, `⊥1` or `⊥R`** (calibration, proved
+in `CaseTyped.ContextualSufficiencyKernelsCalibration`: `functionSeparator_holds`; ledger G1.eqc,
+given S0.*
 and L.hMGU; #557's and #561's constant and its split, read on the fragment): at `2 → B`, for every
 closed value `v` of `B`, the constant `[(x, v)]` and its split `[(inl ⋆, v), (inr ⋆, v)]` are in the
 fragment with one function, and one star against two; so for every selection of both boundary
@@ -743,9 +750,9 @@ def countSeparator : Prop :=
       ¬ FragmentContract (.sum Fixtures.two .one) .one (functionOf (.sum Fixtures.two .one) .one)
         (TestClass (.sum Fixtures.two .one)) (AgreeMultiplicity Asel)
 
-/-- **Entries over the class need the variable sharing** (calibration, a target: stated, not proved,
-the proofs having passed the brief's size limit; its proof would be `sharingSeparator_holds` in
-`CaseTyped.ContextualSufficiencyCalibration`; ledger G1.eqc, given S0.* and L.hMGU; the brief: "At a
+/-- **Entries over the class need the variable sharing** (calibration, proved in
+`CaseTyped.ContextualSufficiencyKernelsCalibration`: `sharingSeparator_holds`; ledger G1.eqc, given
+S0.* and L.hMGU; the brief: "At a
 sort with one closed value, an output variable shared with the guard and the constant `⋆` give one
 function but different unmatched stars"): at `2 → 1`, with `x : 1`, `[(inl x, x), (inr x, ⋆)]` and
 `[(inl x, ⋆), (inr x, ⋆)]` are in the fragment with one guarded incidence, one guarded partition,
@@ -775,9 +782,9 @@ def sharingSeparator : Prop :=
       ¬ FragmentContract Fixtures.two .one oneStar (TestClass Fixtures.two)
         (AgreeEntries hMGU Asel)
 
-/-- **Entries at `ε` need the guards up to renaming, not the guard partition** (calibration, a
-target: stated, not proved, the proofs having passed the brief's size limit; its proof would be
-`guardSeparator_holds` in `CaseTyped.ContextualSufficiencyCalibration`; ledger G1.eqc, given S0.*
+/-- **Entries at `ε` need the guards up to renaming, not the guard partition** (calibration, proved
+in `CaseTyped.ContextualSufficiencyKernelsCalibration`: `guardSeparator_holds`; ledger G1.eqc, given
+S0.*
 and L.hMGU): at `2 → 1`, with `x : 1`, `[(inl x, ⋆), (inr x, ⋆)]` and #557's split
 `[(inl ⋆, ⋆), (inr ⋆, ⋆)]` are in the fragment with one guarded partition (one function, the
 blocks `{inl ⋆}` and `{inr ⋆}`) and one star count, and different guard sets; so for every
