@@ -130,12 +130,12 @@ needs a census at a generic point (Lemma G's territory) and stays [hand] and [sc
   `equivInRecIffOutputs`, `recMemberIffMember` and `recRelEqArrowRel`, as the base names its target
   statements.
 
-**Choice.** No `Classical.choice` in `OutputMeets`, `Partnerless`, `ClosedPointCensusAt`, the
-fixtures' data and the statements of items 1–5, 7's first half, 10 and 11, by the axiom probe.
-`parityExecution` and `doublingExecution` mention `IsExecution`, whose output stars freeze with
-R00's `freezeRay`, which decides by excluded middle; the composites of items 8–9 relocate
-(`SiteRelocation.relocate`), which renames colours by choice; `fixtureDoublingEquivIn`, through
-`EquivInRec`, uses none.
+**Choice.** By the axiom probe, `OutputMeets`, `Partnerless`, `ClosedPointCensusAt`, the fixtures
+and the statements of items 1–5, 7, 10 and 11 use no `Classical.choice` (`propext` and
+`Quot.sound` only). Five statements use it: `parityExecution` and `doublingExecution` mention
+`IsExecution`, whose output stars freeze with R00's `freezeRay`, which decides by excluded middle;
+`cutUnionPre`, `cutUnionPost` and `cutUnionCongr` relocate their factors
+(`SiteRelocation.relocate`), which renames colours by choice.
 
 **Ledger** (plan §4). Scope: recursion. Targets (generated, lean target until their proofs):
 `parityMemberShape`, `doublingMemberShape`, `parityMemberRuns`, `doublingMemberRuns`,
