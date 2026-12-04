@@ -23,8 +23,9 @@ committed before any proof; some are now proved, elsewhere: conservativity, in
 `CaseTyped.Empty.Conservativity` (`conservativity_holds`); P2's item 1, in
 `CaseTyped.InputEquality.ProbeInclusion`; and the empty-sort convention's two, in
 `CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`, `normalisedInstances_holds`); and
-E6's first two, in `CaseTyped.Empty.HomSetProofs` (`zeroTypeEmpty_holds`,
-`noTestOutOfEmpty_holds`). The others are not proved.
+E6's first two, the hom-sets and strictness, in `CaseTyped.Empty.HomSetProofs`
+(`zeroTypeEmpty_holds`, `noTestOutOfEmpty_holds`, `homSets_holds`, `strictness_holds`). The
+others are not proved.
 
 **The targets, in the plan's P2 order.**
 0. *Conservativity on the overlap with the base* (`conservativity`; ET's record ll. 85–93; ET's
@@ -46,10 +47,11 @@ E6's first two, in `CaseTyped.Empty.HomSetProofs` (`zeroTypeEmpty_holds`,
    `Bas_τ^⊥⊥ = ∅` at an uninhabited `τ`); `noTestOutOfEmpty` (at an uninhabited domain the sequent
    has no test, every located constellation is a member, and the only RA arrow is `∅`);
    `relaxedMemberIffExhaustive` (an RA arrow is a member iff it is exhaustive, in all cases); and
-   `homSets` (M⁰'s hom-sets). `zeroTypeEmpty` and `noTestOutOfEmpty` are proved, in
+   `homSets` (M⁰'s hom-sets). `zeroTypeEmpty`, `noTestOutOfEmpty` and `homSets` are proved, in
    `CaseTyped.Empty.HomSetProofs`.
 3. *E9, strictness* (l. 661): `strictness`, no member of `⊢ A^⊥, B` at an inhabited `A` and an
-   uninhabited `B`, so arrows into `0` come only from uninhabited types.
+   uninhabited `B`, so arrows into `0` come only from uninhabited types. Proved, in
+   `CaseTyped.Empty.HomSetProofs`.
 4. *Ex⁰, absorption on the nose, and `0` as a strict initial object* (l. 662):
    `concealedIsSelected` (at M⁰'s cuts Ex⁰ is H3c's selected execution), `absorption` (on the nose,
    with the empty wiring immaterial under Ex⁰), `zeroCategory` (M⁰ is a category under Ex⁰) and
@@ -230,8 +232,8 @@ relocate (`SiteRelocation.relocate`), and the other statements mention a relocat
 **Ledger** (plan §4). Scope: empty. Targets (generated, lean target until their proofs):
 `conservativity` (G2.FinSet: "M_c^gen ≃ FinSet_{≠∅} is unchanged", ET's record l. 88; proved);
 `contextComparison`, `normalisedInstances` and `zeroTypeEmpty` (G2.T0; proved);
-`noTestOutOfEmpty` (G2.notest; proved), `relaxedMemberIffExhaustive` and `homSets` (G2.notest); `strictness` and `zeroStrictInitial`
-(G2.strict); `concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`,
+`noTestOutOfEmpty` and `homSets` (G2.notest; proved) and `relaxedMemberIffExhaustive`
+(G2.notest); `strictness` (G2.strict; proved) and `zeroStrictInitial` (G2.strict); `concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`,
 `trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma); `emptyFibrePullbacks` (G2.FinSet,
 E10). Each row's `given` is the supplied items its statement reads. Support (lean target):
 `zeroLocation` (G2.notest), `closureLocation`, `closureTest` and `ClosurePrinciple` (G2.trilemma).
@@ -399,15 +401,14 @@ def relaxedMemberIffExhaustive : Prop :=
       (arrowSequent (arrowQuotientTyping A B) 0 1 f ↔
         ExhaustiveAt emptyBaseSignature (zeroLocation A B) (rootSite 0) A f)
 
-/-- **The statement: M⁰'s hom-sets** (target; ledger G2.notest, given S0.*, S2.zero and S2.RA; ET
-record ll. 35–38: "M⁰(A, B) := RA members / ≃_c are: M_c^gen(A, B) for inhabited A; {[∅]} for
+/-- **The statement: M⁰'s hom-sets** (target, proved in `CaseTyped.Empty.HomSetProofs`:
+`homSets_holds`; ledger G2.notest, given S0.*, S2.zero and S2.RA; ET record ll. 35–38: "M⁰(A, B) := RA members / ≃_c are: M_c^gen(A, B) for inhabited A; {[∅]} for
 uninhabited A; empty for inhabited A and uninhabited B"; ET report §1.2, R1 (d), ll. 120–123, and
 §1.3, R2, l. 143, "M⁰(A, B) is a singleton, on the nose"):
 1. at an inhabited `A`, the arrows `A → B` of M⁰ are the case-defined arrows of R_c⁺ at the same
    types;
 2. at an uninhabited `A`, the one arrow `A → B` is `∅`, on the nose;
-3. at an inhabited `A` and an uninhabited `B`, there is none.
-Not proved here. -/
+3. at an inhabited `A` and an uninhabited `B`, there is none. -/
 def homSets : Prop :=
   (∀ A B : ZeroSort, inhabited A = true →
     ∀ f, ZeroArrow A B f ↔ CaseArrow (arrowQuotientTyping A B) 0 1 f) ∧
@@ -416,14 +417,14 @@ def homSets : Prop :=
 
 /-! ## 3. E9, strictness -/
 
-/-- **The statement: arrows into an uninhabited type come only from uninhabited types** (target;
-ledger G2.strict, given S0.* and S2.zero; ET record ll. 72–75: "For inhabited A and uninhabited B,
+/-- **The statement: arrows into an uninhabited type come only from uninhabited types** (target,
+proved in `CaseTyped.Empty.HomSetProofs`: `strictness_holds`; ledger G2.strict, given S0.* and S2.zero; ET record ll. 72–75: "For inhabited A and uninhabited B,
 ⊢ A^⊥, B has no member, under Z2 and under Z1. B has no point, so ∅ and [] are both co-points. A
 blank star adds exactly one class, so nothing passes both [−p(a)] ⊎ ∅ and [−p(a)] ⊎ []"; ET report
 §1.5, R8, ll. 262–267; VET report §1.4, ll. 233–240): at an inhabited `A` and an uninhabited `B`,
 `⊢ A^⊥, B` has no member of any shape, RA or not. Under Z2 only: Z1 is not the regime here. With
 `homSets` and `zeroStrictInitial`, the arrows into `0` come only from uninhabited types, and those
-are `≅ 0`. Not proved here. -/
+are `≅ 0`. -/
 def strictness : Prop :=
   ∀ A B : ZeroSort, inhabited A = true → inhabited B = false →
     ∀ f : RawConstellation signature, ¬ arrowSequent (arrowQuotientTyping A B) 0 1 f
