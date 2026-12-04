@@ -141,6 +141,7 @@ TranscendentalSyntax.RelativeConnectives	P	root
 TranscendentalSyntax.LocatedBehaviours	P	root
 TranscendentalSyntax.LinearLocated	P	root
 TranscendentalSyntax.LinearTrefoil	P	root
+TranscendentalSyntax.TrefoilMeasurement	P	root
 TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
