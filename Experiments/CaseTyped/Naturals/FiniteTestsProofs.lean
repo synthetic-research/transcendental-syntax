@@ -4,7 +4,7 @@ import Experiments.CaseTyped.Members
 import Experiments.CaseTyped.Naturals.SplitLemma
 
 /-!
-# R_c⁺ with N: no finite family of sequent tests certifies membership at `N`, proved
+# R_c⁺ with N: no finite family of placed sequent tests certifies membership at `⊢ N^⊥, 1`, proved
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established

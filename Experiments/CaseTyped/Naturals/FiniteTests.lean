@@ -2,7 +2,7 @@ import Experiments.CaseTyped.Naturals.Sorts
 import Experiments.CaseTyped.Realisation
 
 /-!
-# R_c⁺ with N: no finite family of sequent tests certifies membership at `N`, stated
+# R_c⁺ with N: no finite family of placed sequent tests certifies membership at `⊢ N^⊥, 1`, stated
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -46,11 +46,16 @@ value of `N` but `m`.
    passed exactly by the members (`arrowSequent_iff_pointTests`, `CaseTyped.Members`): FG's
    direction (⇐) at the generated types.
 
-**What it means.** At `⊢ N^⊥, 1` no finite set of sequent tests, Girard's gabarit, certifies
-membership under `P_sh`; membership is still decided there, by the symbolic certificate
-`RcShaped ∧ ExhaustiveAt` (`arrowSequent_iff_rcShaped_exhaustiveAt_nat`), a certificate carried by
-the object. The witness of item 4 is R_c-shaped, so not even the shape check with finitely many
-tests certifies membership: exhaustiveness is what the tests cannot see.
+**What it means.** At `⊢ N^⊥, 1`, under `P_sh`, no finite family of placed sequent tests, a fixed
+gabarit in Girard's sense, certifies membership; between the original generated types a finite
+family does (item 5). Membership at `N` is still characterised by `RcShaped ∧ ExhaustiveAt`
+(`arrowSequent_iff_rcShaped_exhaustiveAt_nat`), a candidate symbolic certificate instead of a fixed
+finite battery of sequent tests; a decidable checker for it, and the soundness, completeness and
+composition of its certificates, are separate claims. The witness of item 4 is R_c-shaped, so
+shape alone is not enough: exhaustiveness is what the tests cannot see. The failure is not only
+`N`'s cardinality: a test whose point has a variable observes that some instance succeeds, not that
+every instance is covered. Nothing here excludes raw tests outside `placedTestsC`, an
+object-dependent testing procedure, another observation or a compound test language.
 
 **Source contract.**
 - FC's study (#58 record 7411803118), `evidence/certification-FC/certification.md` on
