@@ -2,9 +2,109 @@ import Experiments.CaseTyped.Empty.TrilemmaProofs
 import Experiments.CaseTyped.ContextProbe
 
 /-!
-# R_c⁰: the trilemma at the located arrows out of `0` that pass a test, proved
+# R_c⁰: the trilemma at every located arrow out of `0` that passes a test, proved
 
-(Docstring to be completed.)
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves `trilemmaPassingArrows` of
+`CaseTyped.Empty.Targets`, VET's proposition, in the third step of the review of #577's proof order
+(§4, item 3: "Prove `trilemmaAtEmpty`, then VET's passing-arrow version and the two-blank
+counterexample. These settle a real Question III/IV constraint and should remain independent of any
+chosen resolution"). It is a proofs module, apart from the specification, which was committed before
+it.
+
+**What it proves.** *VET's proposition* (`trilemmaPassingArrows_holds`): for every inhabited `B`,
+every member `e` of `⊢ 0^⊥, B`, every relocations of a composite and constellations `Eid`, `Ea` and
+`Eb`, if `Eid ≃_c e`, `Ea ≃_c Eb` and GC's closure principle holds, with the pole unchanged, at
+`(e, id_B)` for `Eid` and at `(e, const_a)` and `(e, const_b)` for `Ea` and `Eb`, then `e` fails
+every interface test at `⊢ 0^⊥, B`. By VET's hand proof (VET report §1.1 (c), ll. 121–131): if `e`
+passes `T`, the identity's cut union, `e` relocated against `K ⊎ id_B ⊎ T`, passes too, and
+1. *case 1, a `−` ray at the output beside another ray there*: H3_c fails in every cut union with
+   R00's wire `K` (`not_h3c_of_minus`). A `−` ray meets `K`'s `+(2)(x)` and the member's own `+`
+   ray, two skeleton keys (H3_c (ii)); two `−` rays both meet `K`'s, in one star (H3_c (iii)) or in
+   two, whose keys differ unless one is an alternative, which then holds a `+` ray;
+2. *case 2, no `−` ray at the output*: no ray at the cut site has a partner
+   (`not_partnerC_cutSite`), so each star of `e` is alone a correct saturated diagram of the cut
+   union, while `K`'s component carries one of two or three vertices, `K–id_B`, or `K–id_B–τ`
+   through a `+` ray of the test, kept to one per star by H3_c (iii) (`exists_wireDiagram`): two
+   classes, unless `e` has no star (`noStar_of_noMinus`); and `e = ∅` meets the trilemma at `∅`
+   (`trilemmaAtEmpty_holds`);
+3. *case 3, one `−` ray, in a star `σ`, and no other ray at the output*: two more stars would be
+   two classes (`not_pSh_of_two_singles`); with one more star, or none, the closure principle at
+   the two constants tells them apart (`constants_apart`), at `[+(1)(inl ⋆)]` or at
+   `[+(1)(inl ⋆)] ⊎ []`. Against `const_a` the forced tree `σ–K–const_a–[+(1)(inl ⋆)]` is a
+   correct saturated diagram of four vertices (`exists_chainDiagram`) beside the isolated star's;
+   against `const_b` saturation carries every diagram that meets the tree to the link of
+   `−(1)(inr ⋆)` with `+(1)(inl ⋆)`, which has no solution (`not_chainVertex`), so the isolated
+   star's diagram is the one class and the union passes.
+Only the composites' verdicts against interface tests are used, so it holds for every execution.
+
+**Source contract.** The target's, in `CaseTyped.Empty.Targets`: VET's record
+(issuecomment-7238094827), ll. 42–51; VET's report, §1.1 (c), ll. 115–137, the proposition, its hand
+proof in three cases and its notes; ET's record (issuecomment-7237443079), l. 70. The supplied items
+read: S1's sort `0` with Z2, through the member's typing at `zeroLocation`; S1's syntax, the
+constants `CoproductContexts.constArrow`; R00's wire (S1.wire), in `closureTest`; the relocations of
+a composite (`CompositeRelocations`). The base's F3 (`CaseTyped.TreeComponents`:
+`shadowEquiv_of_isolated`, `LinkDiagram.linkable_of_hasPartner`, `LinkDiagram.partnerC_endPort`,
+`not_not_exists_vertexLabelOf`'s argument), the diagrams of one, two and three links
+(`LinkDiagram.ofLink` and `LinkDiagram.ofPath`, `CaseTyped.Diagrams`; `LinkDiagram.ofChain3`,
+`CaseTyped.ContextProbe`), their correctness (`LinkDiagram.correct_of_solves`,
+`LinkDiagram.edgeHolds_iff_payloads`, `CaseTyped.Grounding`) and the argument of
+`Fixtures.fixtureBlankPair_holds` (`CaseTyped.Examples`).
+
+**What is not claimed.** The two blank stars (`blankPairMeetsAll`) stay a target: they are not
+proved here. No resolution among A, B and C: the trilemma is a constraint, not a choice; neither
+Resolution B's pole, nor GC's `Ex_sl`, nor GC's dead constellation is defined or used. No congruence
+claim, no closure of any gate, and nothing about identity types beyond the target's own wording. Not
+the review of #577's step 4 (`concealedIsSelected`, `absorption`, `zeroCategory`,
+`zeroStrictInitial`, `emptyFibrePullbacks`).
+
+**Choices made here.**
+- *VET's cases, as the definitions read them.* Case 1 is "a `−` ray at the output and another ray
+  there", VET's two conditions in one; case 3 is the rest that has a `−` ray. VET's (∗) is used at
+  the test that `e` passes, and (∗∗) at two consumer tests.
+- *Case 2 at the test that `e` passes*, not at `T = ∅` as VET's: `K`'s component always carries a
+  correct saturated diagram there, so no class count of `e ⊎ ∅` is read.
+- *Case 3's tests*: `[+(1)(inl ⋆)]`, VET's `T′ = [+q(a)]`, beside one more star;
+  `[+(1)(inl ⋆)] ⊎ []` beside none. In both the union with `const_b` passes with one class and the
+  union with `const_a` fails with two; with `[+(1)(inl ⋆)]` alone and no other star, the union with
+  `const_a` would pass, and its one class would need the forced tree's uniqueness.
+- *The private helper copies*: `rayRef_of_relocate'` and `rootSite_ne'`, of
+  `CaseTyped.Empty.TrilemmaProofs`' private `rayRef_of_relocate` (itself a copy of
+  `CaseTyped.EmptyTypeCalibration`'s `exists_rayRef_of_relocate`) and `rootSite_ne`.
+- *The cut union, named* (`closureUnion`): the relocated member beside `closureTest` at a one-star
+  `g = [+(0)(x), −(1)(v)]`; `Fixtures.idArrow` and `CoproductContexts.constArrow v` are such stars
+  by definition.
+
+**Choice.** No `Classical.choice` in `rays_of_typed_zero`, `not_pSh_of_vertexCount_lt`,
+`not_pSh_of_two_singles`, `not_not_exists_skelOf`, `closureLocation_isCaseTyped`,
+`single_correctSaturated_of_noPartner`, `typed_of_rays` and `plain_star_isolated`. The others use it
+through `SiteRelocation.relocate`, whose colour renaming uses it, as every statement with a
+relocated constellation does; no proof here decides a proposition by excluded middle: its case
+splits are on equalities of numbers, or prove `False`.
+
+**Ledger** (plan §4). Scope: empty. Generated, proved: `trilemmaPassingArrows_holds` (G2.trilemma,
+given S0.*, S1.syntax, S1.wire and S2.zero), so the target `trilemmaPassingArrows` is proved.
+Support, proved: `relocate_rays_of_typed_zero`, `rayRef_closureUnion_member`, `rayRef_closureUnion`,
+`occurs_closureUnion`, `siteRay_closureUnion`, `closureUnion_fixedRays`, `closureUnion` and
+`siteRay_chain` (S1.wire); `not_altIn_wire`, `not_not_exists_skelOf`, `plus_of_altIn_member`,
+`not_h3c_of_minus_plus`, `not_h3c_of_minus`, `not_partnerC_cutSite`, `not_hasPartner_member`,
+`plain_star_isolated`, `partnerC_chain`, `not_altIn_chain` and `h3c_chain` (S0.H3c);
+`closureLocation_isCaseTyped` (S0.interface); `rays_of_typed_zero`, `typed_of_rays`,
+`typed_relocate_zero`, `typed_closureTest` and `supportBelow_closureTest` (S0.universe);
+`not_pSh_of_vertexCount_lt`, `not_pSh_of_two_singles`, `single_correctSaturated_of_noPartner`,
+`exists_wireDiagram`, `noStar_of_noMinus`, `exists_chainDiagram`, `not_chainVertex` and
+`constants_apart` (S0.psh). The private helpers have no rows. Supplied here: nothing.
+
+**Imports.** `CaseTyped.Empty.TrilemmaProofs` (`trilemmaAtEmpty_holds`, `closureLocation_sortAt`,
+`closureLocation_sites`), and through it `CaseTyped.Empty.HomSetProofs` (`noTest_of_uninhabited`,
+`not_sortInhabited_base`, `inhabited_iff_sortInhabited`) and the base: `CaseTyped.TreeComponents`
+(F3), `CaseTyped.CoPoints` (`familyConsumers` and the consumer beside a blank star's lemmas),
+`CaseTyped.InternalCompleteness` (`hasPartner_of_linkable`, `LinkDiagram.fin_three_cases`),
+`CaseTyped.CopyLawExecutions` (`wire_negAtom_rayRef`, `relocate_rayRef_siteRay`, `inT_X`),
+`CaseTyped.HubChains` (`twoRayStar` and its rays), `CaseTyped.Exactness` (`inlTerm_ne_inrTerm`);
+`CaseTyped.ContextProbe`, for `LinkDiagram.ofChain3`, the diagram of three links in a row, which it
+declares. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Empty
@@ -165,7 +265,8 @@ theorem siteRay_closureUnion (hρ : CompositeRelocations ρ₀ ρ₁) {B C : Zer
     (ℓ = rootSite 2 ∧ ((m % 2 = 0 ∧
         e.rayRef (m / 2) p = some (LocalisedStellar.siteRay b (rootSite 1) t)) ∨
         (m = 1 ∧ p = 0 ∧ b = true ∧ t = X))) ∨
-      (ℓ = rootSite 3 ∧ ((m = 1 ∧ p = 1 ∧ b = false ∧ t = X) ∨ (m = 5 ∧ p = 0 ∧ b = true ∧ t = X))) ∨
+      (ℓ = rootSite 3 ∧ ((m = 1 ∧ p = 1 ∧ b = false ∧ t = X) ∨
+        (m = 5 ∧ p = 0 ∧ b = true ∧ t = X))) ∨
       (ℓ = rootSite 1 ∧ ((m = 5 ∧ p = 1 ∧ b = false ∧ t = v) ∨
         (m % 4 = 3 ∧ T.rayRef (m / 4) p = some (LocalisedStellar.siteRay b (rootSite 1) t)))) := by
   rcases rayRef_closureUnion hρ h with ⟨hm, hM⟩ | ⟨rfl, ⟨rfl, hy⟩ | ⟨rfl, hy⟩⟩ |
@@ -190,7 +291,8 @@ theorem siteRay_closureUnion (hρ : CompositeRelocations ρ₀ ρ₁) {B C : Zer
 /-- **`K` is no alternative of the cut's test** (support; ledger S0.H3c): of the test's stars, `K`
 alone holds a `+` ray at the cut site `(2, [])`; `g`'s are at `(3, [])` and the test's at the
 output. No choice beyond the relocation's. -/
-theorem not_altIn_wire (hρ : CompositeRelocations ρ₀ ρ₁) {C : ZeroSort} {L : Location emptyBaseSignature}
+theorem not_altIn_wire (hρ : CompositeRelocations ρ₀ ρ₁) {C : ZeroSort}
+    {L : Location emptyBaseSignature}
     {M T : RawConstellation signature} (hT : Typed emptyBaseSignature (zeroLocation zero C) T)
     {v : Term signature} (d : StableSite) :
     ¬ AltIn L M (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T) 1 d := by
@@ -735,8 +837,8 @@ end CaseTwo
 
 /-- **The cut union of GC's closure principle at `(f, [+(0)(x), −(1)(v)])` and the test `T`**
 (support; ledger S1.wire): `f`, relocated by `ρ₀`, beside `K ⊎ g ⊎ T` (`closureTest`). -/
-noncomputable abbrev closureUnion (ρ₀ ρ₁ : SiteRelocation) (f : RawConstellation signature) (v : Term signature)
-    (T : RawConstellation signature) : RawConstellation signature :=
+noncomputable abbrev closureUnion (ρ₀ ρ₁ : SiteRelocation) (f : RawConstellation signature)
+    (v : Term signature) (T : RawConstellation signature) : RawConstellation signature :=
   pairUnion (ρ₀.relocate f) (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)
 
 section Universe
@@ -985,11 +1087,12 @@ theorem h3c_chain {v : Term signature} :
 
 end CaseThree
 
-/-- **`inl ⋆` and `inr ⋆` are closed plain terms** (support; ledger S0.pres). No choice. -/
+/-- **`inl ⋆` and `inr ⋆` are closed plain terms** (support; no ledger item). No choice. -/
 private theorem ground_inl_inr :
     Term.Ground (inlTerm unitTerm : Term signature) ∧
       Term.Ground (inrTerm unitTerm : Term signature) ∧
-      PlainTerm (inlTerm unitTerm : Term signature) ∧ PlainTerm (inrTerm unitTerm : Term signature) :=
+      PlainTerm (inlTerm unitTerm : Term signature) ∧
+      PlainTerm (inrTerm unitTerm : Term signature) :=
   ⟨ground_of_isValue (S := emptyBaseSignature) (τ := .sum .one .one) (.inl .unit),
     ground_of_isValue (S := emptyBaseSignature) (τ := .sum .one .one) (.inr .unit),
     InTWith.plainTerm (S := emptyBaseSignature) (V := fun _ _ => False) (τ := .sum .one .one)
@@ -1259,7 +1362,8 @@ theorem trilemmaPassingArrows_holds : trilemmaPassingArrows := by
       k = k₁ ∧ p = p₁ := fun k p b t h =>
     Decidable.byContradiction fun hne => hn1 ⟨k₁, p₁, t₁, k, p, b, t, h₁, h, by omega⟩
   have hplain : ∀ v T' k, k ≠ k₁ → ∀ p y,
-      (closureUnion ρ₀ ρ₁ e v T').rayRef (2 * k) p = some y → PlainTerm y := fun v T' k hk p y h => by
+      (closureUnion ρ₀ ρ₁ e v T').rayRef (2 * k) p = some y → PlainTerm y :=
+    fun v T' k hk p y h => by
     rw [rayRef_pairUnion, ite_eq_left (by omega), show 2 * k / 2 = k by omega] at h
     rcases relocate_rays_of_typed_zero hρ het h with ⟨b, t, -, -, he'⟩ | ⟨hpl, -⟩
     · exact absurd (honly _ _ _ _ he').1 hk
